@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 1889c953ce024d7f0440aab3316da853
++       *플레인*은 값이 사는 공간입니다. 경로에 대한 파일 시스템(`Path on Linux`,
++       `Path on Classpath`), 클래스로더의 검색 공간, 그래프가 그려지는 노드들이 그렇습니다.
++       타입클래스나 값 타입은 `on`이 플레인을 지정할 수 있도록 `Planar`를 확장하며, galilei의
++       파일 시스템 정책(`CreateParents`, `DeleteRecursively`)은 파일 시스템마다
++       정책 하나가 선택되도록 `Planar`입니다.
++   entry #Plane   파일 시스템이나 클래스패스처럼 값이 위치하는 공간

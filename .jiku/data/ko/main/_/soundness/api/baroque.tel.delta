@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 7 0 0e6934e5897be4871ae798a1d6a160c9
++     산술은 `Complex` 자체에 정의되지 않고 symbolism의 타입클래스를 통해 정의됩니다.
++     `Complex`의 컴패니언은 `Addable`, `Subtractable`, `Multiplicable`, `Divisible`,
++     `Negatable` given을 담고 있으며, 이들은 구성 요소가 대응하는 연산을 가질 때에만
++     정확히 존재하고, 그 결과는 구성 요소 결과 타입의 복소수입니다. 두 복소 길이의 곱은 복소
++     넓이이고, 인치와 피트의 합은 미터 단위의 복소 길이입니다. 모든 given이 암시적 스코프에
++     있으므로 `soundness.*` 외에는 아무것도 임포트할 필요가 없습니다.
+
+@ 0 15 0 1de19b2f3e77998601228b76f62ece1e
++   entry .inspectable   복소수를 `1+3i`로 나타낸 디버그 표현, 각 부분은 그 자신의 디버그 표현대로
++       `Inspectable`인 모든 성분에 대해 쓰입니다. 두 부분은 `+`로, 허수부의 디버그 표현이
++       빼기 기호로 시작하면 `-`로 이어지고, 뒤에 `i`가 붙습니다: `1.0-3.0i`.
++   entry .addable   성분끼리 더할 수 있을 때 두 복소수를 부분별로 더함
++       인라인 given입니다. `a is Addable by b to r`일 때마다 `Complex[a] + Complex[b]`는
++       `Complex[r]`이므로, 단위가 다른 복소수 길이끼리 더하면 복소수 길이가 됩니다. 성분에
++       매크로로 생성된 `AddOp`가 있으면(물리량에는 있습니다) `Addable`보다 그것을 우선합니다.
++   entry .subtractable   성분끼리 뺄 수 있을 때 두 복소수를 부분별로 뺌
++       인라인 given입니다. `a is Subtractable by b to r`일 때마다 `Complex[a] - Complex[b]`는
++       `Complex[r]`입니다.
++   entry .multiplicable   두 복소수를 곱함, (a + bℐ)(c + dℐ) = (ac − bd) + (ad + bc)ℐ
++       인라인 given입니다. 성분들이 곱 타입으로 `Multiplicable`이어야 하고, 그 곱은 자기
++       자신과 `Addable`이고 `Subtractable`이어야 합니다. 결과는 곱의 합 타입과 차 타입으로 된
++       복소수이므로, 복소수 미터에 복소수 초를 곱하면 미터·초의 복소수가 됩니다.
+
+@ 0 5 0 00921ddaeac233d20776236218a28553
++   entry .divisible   두 복소수를 나눔, 제수의 켤레를 분자와 분모에 곱하여
++       인라인 given입니다. 몫은 `(ac + bd)/(c² + d²) + (bc − ad)/(c² + d²)ℐ`이므로, 두 성분
++       타입이 모두 곱해질 수 있어야 하고, 피제수의 성분이 `Negatable`이어야 하며, 곱들이
++       더해질 수 있어야 하고, 피제수의 합이 제수의 합으로 나누어질 수 있어야 합니다. 복소수
++       미터를 복소수 피트로 나누면 무차원 복소수가 됩니다.

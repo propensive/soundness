@@ -1,0 +1,324 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1acedd231e89c7d705a5c65e1625afb7
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 12cf4099ba8dd085122513165ab3907a
++ info   TeX 패턴 파일에 대한 Liang 알고리즘 기반 하이픈 처리: 분리 지점, 소프트 하이픈, 음절
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 1da156422b65704216f4e9ab4379ae9d
++     _Polysyllabic_은 TeX가 사용하는 알고리즘과 패턴 파일로, 줄 끝에서 단어를 어디서 나눌 수
++     있는지 찾습니다. 단어가 나뉘는 위치는 철자만 보고 알 수 없으므로, Liang 알고리즘은 실제
++     하이픈 처리 사전에서 도출한 수천 개의 작은 패턴으로 이루어진 사전에 대해 글자 사이의 모든
++     틈에 점수를 매기고, 가장 높은 점수가 홀수인 곳마다 분리를 허용합니다. 언어는 컨텍스트
++     `Hyphenation`이며, `Text`의 세 확장이 이를 사용합니다. `hyphenate`는 허용되는 분리 지점마다
++     하이픈을 넣고, `syllables`는 텍스트를 부분들로 나누며, `breakPoints`는 원시 위치를 줍니다.
+
+% 2 1 0 03723a808ebc72fc07ac196dbdb78556
+
+% 3 1 0 1d19a29c8c119fc01093e47c03ff0179
+
+% 4 1 0 059ecc8b12296a7a144c203de7d5647a
+
+% 0 1 0 13992425f04cc99d0fab42777b11e2eb
+
+% 0 1 0 0e28d4c979ae163c1962e1d5498c80d3
+
+% 0 1 0 19340d047010097a19c2cd4ca90e2b1a
+
+% 1 1 0 1b5c3da20bf8f8541d7e6a841860408e
+
+@ 0 7 0 0f53087ed56686db0586e044844dd34e
++     미국 영어는 `hyphenations.englishHyphenation`으로 제공되며, 클래스패스에 번들된 CTAN
++     hyph-utf8 패턴 파일에서 파싱됩니다. 선택 패키지에 있는 given이므로 이름으로 임포트합니다.
++     `import hyphenations.*`는 given을 임포트하지 않습니다. 다른 언어는 `Hyphenation.fromTex`로
++     해당 TeX 패턴 파일에서 불러오고, 어떤 집합이든 `Hyphenation#extending`으로 추가 패턴이나
++     예외를 더해 바로잡습니다. 언어를 임포트하지 않으면 컴패니언의 `Hyphenation.fallback`이
++     아무것도 하이픈 처리하지 않으므로, 텍스트는 프로그램이 갖고 있지 않은 규칙으로 나뉘는
++     대신 바뀌지 않고 그대로 통과합니다.
+
+@ 0 4 0 1c67b1b397824a5d160118c8d038beb7
++     글자의 각 연속 구간은 독립적으로 하이픈 처리되며, 공백, 구두점, 숫자는 손대지 않고
++     통과합니다. 이 라이브러리에는 모든 플랫폼을 위한 소스 집합 `polysyllabic.core` 하나가
++     있으며, 모든 것이 `soundness` 우산 패키지로 익스포트되고, 그곳에서 `hyphenations` 패키지는
++     우산 패키지 자체의 같은 이름 패키지와 합쳐집니다.
+
+% 0 1 0 137993f06410fb67033c0e5c5eeb0c17
+
+% 0 1 0 1d2517adc1a8137f127a5234448b34c0
+
+% 0 1 0 07972c3deecfa7ac1d4c1405c0309cb9
+
+@ 0 1 0 0a856f6f88e58a5b1ad2fe0202456ce3
++ entry .Hyphenation   최소 조각 길이를 갖춘, 한 언어의 하이픈 처리 패턴과 예외
+
+% 1 1 0 069f9a029e36920d1716965eb42fc51f
+
+@ 0 5 0 0f832fdd444630bb10d62907cf1f38ac
++       `Hyphenation`은 이 라이브러리의 모든 연산이 읽는 컨텍스트 값입니다. 언어의 점수
++       매기기용 `#patterns`, 분리 위치가 그대로 명시된 단어 목록인 `#exceptions`, 그리고 분리
++       앞뒤에 남겨야 하는 글자 수인 `#leftMin`과 `#rightMin`으로 이루어집니다. given으로
++       선택하며(보통 이름으로 임포트한 `hyphenations.englishHyphenation`), 불변입니다.
++       `#extending`은 새 인스턴스를 만듭니다.
+
+% 2 1 0 16997e4b8fe3e59a070ed76f7a126cfe
+
+% 3 1 0 00802a4835e7ce95112db416ada78fa5
+
+% 4 1 0 1642c7534ec96c6b060dbafae507123a
+
+% 0 1 0 07c696d2e895de0a14efca041998754e
+
+% 0 1 0 037638fb1d31757c075f669236486d27
+
+% 1 1 0 08ce28f651919cc0013a40ff83d49667
+
+@ 0 6 0 006fcca133232503033cd5637adda8e1
++       새 언어는 `Hyphenation(patterns, exceptions)`로 원시 패턴에서 만들거나, `.fromTex`로 TeX
++       패턴 파일 전체에서 읽습니다. 패턴은 TeX 표기법을 따릅니다. 조각의 글자 사이 아무 틈에나
++       숫자가 들어가므로 `hy3ph`는 `y`와 `p` 사이의 틈에 3점을 매기고, `.`는 단어 경계를
++       표시합니다(`.ach4`, `ion5.`). 예외는 `as-so-ciate`처럼 분리 지점에 하이픈을 넣은
++       단어입니다. ASCII 글자 `a`부터 `z`까지만 패턴 트라이에 참여하며, 단어는 찾아보기 전에
++       소문자로 바뀝니다.
+
+% 0 1 0 12d3e61bc99acf39146fdadb0e4a0f82
+
+% 0 1 0 1e6d556594631c45039e927e078c3948
+
+@ 0 15 0 171f6744d15bba500c94b410a20f7e71
++   entry .fallback   아무것도 임포트하지 않았을 때 암시적 스코프에 있는 하이픈 처리: 어떤 분리도 허용하지 않음
++       다른 `Hyphenation`이 렉시컬 스코프에 없을 때 찾아지는 컴패니언의 given입니다. 사전은
++       비어 있고 최소 조각 길이는 `Int`가 가질 수 있는 가장 큰 값이므로, `hyphenate`는 텍스트를
++       바꾸지 않고 반환하며, `syllables`는 글자가 아닌 곳에서만 나누고, `breakPoints`는
++       비어 있습니다. 따라서 줄 바꿈 알고리즘은 공백에서 나누는 방식으로 물러납니다.
++       `hyphenations.englishHyphenation` 같은 임포트된 given이 이것보다 우선합니다.
++   entry .alphabet   패턴 트라이의 알파벳: 소문자 ASCII 글자 다음에 `.` 경계
++       `abcdefghijklmnopqrstuvwxyz.`을 이 순서로 담은 gossamer `Dictionary.Alphabet`입니다.
++       알고리즘의 내부 루프가 이 알파벳에 대한 슬롯을 직접 계산하므로, 모든 `Hyphenation`은
++       이 알파벳 위에 만들어집니다. 알파벳 밖의 문자는 트라이 탐색을 초기화합니다.
++   entry .apply   TeX 형식의 패턴과 예외로 하이픈 처리를 만듦
++       `patterns`(`t"hy3ph"` 등), 선택적인 `exceptions`(`t"as-so-ciate"` 등), 그리고 최소 조각
++       길이인 `leftMin`(기본값 2)과 `rightMin`(기본값 3)을 받습니다. 패턴은 Aho–Corasick
++       트라이로 컴파일되므로, 각 단어는 한 번의 전진 패스로 점수가 매겨집니다.
+
+% 2 1 0 0634226245bcbc6e1d99f04cbdc3331d
+
+% 3 1 0 05f60505f421d61f07b2b8ace8b5fc9a
+
+% 0 1 0 1a4eeb69da675b8a0e320c9fcbb32ac7
+
+% 0 1 0 097e12bad3508c2f0efc4807cba6415e
+
+% 0 1 0 0d85d2dd4191752a0aac57514f537e00
+
+% 1 1 0 08484f9e81af2d5c1d238a367b9cf041
+
+@ 0 6 0 1221e49371f9071114e3563227134ae7
++   entry .fromTex   TeX 하이픈 처리 패턴 파일 전체의 텍스트에서 하이픈 처리를 읽음
++       CTAN의 hyph-utf8이 배포하는 형식의 파일을 읽습니다. `%` 주석을 제거하고,
++       `\patterns{…}` 블록에서 패턴을, `\hyphenation{…}` 블록에서 예외를 가져오며, 최소 조각
++       길이는 `\lefthyphenmin`과 `\righthyphenmin`에서 가져오는데, 파일이 이를 설정하지 않으면
++       기본값은 2와 3입니다. TeX용으로 배포된 언어는 모두 이 방법으로 사용할 수 있습니다.
+
+% 2 1 0 1260cd9c9de744c30e03082a49ec9d3a
+
+% 3 1 0 0c61ac2aa2f3d1c108298dfbb082e6d8
+
+% 0 1 0 1b2fc40646840a3f068e0180d211f5ea
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 19a0ea94c9f2227808a72baf39f905b0
+
+% 1 1 0 01afd9d2e58dad1a1ccb1553305edf58
+
+@ 0 15 0 07323e3ebb9f3ec51d7ad3d143080b52
++   entry .breakPoints   명시적인 최소 조각 길이에서 한 단어를 나눌 수 있는 위치
++       함수로 제공되는 알고리즘 그 자체입니다. `Hyphenation.breakPoints(word, hyphenation,
++       leftMin, rightMin)`은 단어 안의 오프셋을 오름차순으로 담은 불변 `Array[Int]`를
++       반환합니다. 오프셋 `p`는 글자 `p` 앞에 하이픈을 넣을 수 있다는 뜻입니다. 예외 목록에서
++       정확히 일치하면 패턴 탐색을 건너뜁니다. 오버로드 하나는 오프셋과 길이가 있는 `String`을
++       받아, 부분 문자열을 할당하지 않고 슬라이스에 대해 동작합니다. 대부분의 코드에는
++       given `Hyphenation`에서 최소 길이를 읽는 `Text`의 `breakPoints` 확장이 알맞습니다.
++   entry .breakPointsInto   한 단어의 분리 위치를 호출자가 준 버퍼에 쓰며, 아무것도 할당하지 않음
++       `hyphenate` 확장처럼 많은 단어를 하이픈 처리하는 코드를 위한 `.breakPoints`의 할당 없는
++       형태입니다. `String` 슬라이스와 가변 임시 배열 세 개, 즉 `padded`(최소한 단어 길이에
++       2를 더한 크기), `scores`(길이에 3을 더한 크기), `breaks`(길이)를 받아 오프셋을 `breaks`에
++       쓰고, 쓴 개수를 반환합니다. 버퍼는 텍스트의 모든 단어에 걸쳐 재사용할 수 있습니다.
++   entry .Error   하이픈 처리 리소스를 클래스패스에서 불러올 수 없을 때 발생함
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 17 0 0e78f82f6a8f56a41e67aadddd90ad19
++         _the hyphenation resource `resource` could not be loaded from the classpath_. 번들된
++         `hyphenations.englishHyphenation`은 이 오류를 발생시키지 않습니다. 번들된 패턴
++         파일이 없는 것은 패키징 결함이므로, 대신 패닉합니다.
++     entry #resource   불러올 수 없었던 리소스의 클래스패스 경로
++   entry #patterns   글자를 키로 하는 Aho–Corasick 트라이로 컴파일된 점수 매기기 패턴
++       각 패턴의 글자(단어 경계는 `.`)에서 그 점수로 가는 gossamer `Dictionary`이며, 점수는
++       첫 글자 앞과 마지막 글자 뒤를 포함해 틈마다 하나씩입니다.
++   entry #exceptions   분리 위치가 그대로 명시된 단어들, 각각 분리 오프셋에 대응함
++       예외는 패턴보다 우선하므로, 패턴이 잘못 나누는 단어를 다른 단어에 영향을 주지 않고
++       바로잡습니다.
++   entry #leftMin   분리 앞에 남겨야 하는 최소 문자 수
++   entry #rightMin   분리 뒤에 남겨야 하는 최소 문자 수
++   entry #extending   추가 패턴과 예외, 그리고 선택적으로 새 최소 길이를 갖춘 새 하이픈 처리
++       이 하이픈 처리의 패턴과 예외 위에 `patterns`와 `exceptions`를 덧씌우고, `leftMin`이나
++       `rightMin`이 주어지면 이를 바꿉니다. 패턴은 틈마다 더 높은 점수를 택해 합치므로, 홀수
++       점수로 추가한 패턴은 짝수 점수의 표준 패턴이 금지한 분리를 되살립니다. 예외는 단어의
++       분리 위치를 그대로 명시합니다.
+
+% 2 1 0 1b62f3cc50e975a11b1d7407338f0d06
+
+% 3 1 0 14a747097c96406d0920d902b0ac7368
+
+% 4 1 0 121d0a1aa2c11ad011c01d80e81b77da
+
+% 0 1 0 1dc528685ea6d0e012c0583ef67392d7
+
+% 0 1 0 1c5c3737470eb7e11b853a4918356142
+
+% 1 1 0 16028378309946cd1ddd538784b3622a
+
+@ 0 1 0 0ef8312be51a95301209d979c50d911e
++ entry .hyphenate   텍스트의 글자 연속 구간마다 허용되는 모든 분리 지점에 하이픈을 넣음
+
+% 1 1 0 092a7cf722ee573a00a85bf7d1b13a8c
+
+@ 0 6 0 1ff7829fb65520290f9bbdb458a15739
++       `Text`에 대한 확장으로, 스코프에 있는 `Hyphenation` given을 사용합니다. 하이픈은
++       기본적으로 유니코드 소프트 하이픈 U+00AD이며, 실제로 그곳에서 줄이 나뉘지 않는 한 보이지
++       않습니다. 보이는 문자를 넘기면 분리 지점이 드러납니다. `leftMin`과 `rightMin`은 하이픈
++       처리 자체의 최소 조각 길이를 재정의하므로, 분리가 한두 글자만 따로 남기는 일은 없습니다.
++       글자의 각 연속 구간은 독립적으로 하이픈 처리되며, 나머지는 모두 바뀌지 않고 통과합니다.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 16268dd5aae49ea10b54baea04a7d9b5
++         label 허용되는 모든 분리 지점
+
+% 1 1 0 12654915d74f3d250a2138aa57a11c74
+
+% 2 1 0 1be31981a91dd64517c51681418cac6a
+
+% 3 1 0 14d229424a202cfa138d67c2a003a593
+
+% 0 1 0 1665b2d7fc541cb519a91faa32293826
+
+% 1 1 0 05b8871d91d04a411623c30da2ee88fb
+
+@ 0 1 0 0ee6e8b8f169dc771ecd2f303b60c6d8
++         label 첫 분리 앞에 최소 네 글자
+
+% 1 1 0 005dc1122d0ea00c1d21e5c2f43e9780
+
+% 2 1 0 091753953f3b2d8f02b7d85921c72220
+
+% 3 1 0 15ccecea0d958a6e16b5d5d67cd4648b
+
+% 0 1 0 125191af62511d8f0a499fff507a4889
+
+% 1 1 0 1512c9ea528ca721140c486586c88148
+
+@ 0 1 0 134a10410b89e5421a991f8f4b89ba1d
++         label 마지막 분리 뒤에 최소 여섯 글자
+
+% 1 1 0 1b148371d7a2069219bef38018138c7e
+
+% 2 1 0 009b96492a27859213b107e9c8ab086f
+
+% 3 1 0 0a13c100f583390c08d15e555c4238af
+
+% 0 1 0 0e972117d9d7ce5e0687dc5a1a4f8b41
+
+% 1 1 0 14707f1653bd26081e6c52ff2e7c0921
+
+@ 0 1 0 052be5c84b4c55c303ee9e5b62078681
++         label 이어지는 텍스트에서 단어마다
+
+% 1 1 0 1bd7f4e57f8a0a22195fd76e926b99b8
+
+% 2 1 0 1298f8ae7a7e5aa51dec3cf65aa3e6d7
+
+% 3 1 0 14a8356633ff6bdb0b8b66bef5c11610
+
+% 0 1 0 1a4908707c1b3c030b4682e50652e465
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 2 0 112d688775560a7100804852ae7ef208
++       임시 버퍼는 한 호출의 모든 단어가 공유하며 더 긴 단어가 올 때만 커지므로, 긴 텍스트를
++       하이픈 처리해도 결과 외에는 거의 할당하지 않습니다.
+
+% 0 1 0 14a0a67bfad34f91157d7a7e3c8decdd
+
+% 0 1 0 00ae6f27e3fa253a0450dac366a481fc
+
+@ 0 4 0 199a034e7002f5070443794491a41726
++ entry .syllables   텍스트를 음절로 나누며, 글자가 아닌 것의 각 연속 구간은 별도의 조각이 됨
++     `Text`에 대한 확장으로, 스코프에 있는 `Hyphenation` given을 사용하며 `Sequence[Text]`를
++     반환합니다. 글자의 각 연속 구간은 분리 지점에서 나뉘고, 글자가 아닌 것의 각 연속 구간은
++     하나의 조각이 되므로, 조각들을 이어 붙이면 원래 텍스트가 정확히 재현됩니다.
+
+% 2 1 0 04884696ce53db8c1568e6d7f6e6f25f
+
+% 3 1 0 0782ea631fbc620e1c20ad1aa72be3c7
+
+% 4 1 0 0515ff661c3c5b0a1aa833922448138e
+
+% 0 1 0 13d262b70fa3f1811d96c9b3865a44f1
+
+% 1 1 0 0fe07311044af0d107cd6365aecb3d20
+
+@ 0 6 0 098d181082bc4e840bb60b3bc960474f
++ entry .breakPoints   스코프에 있는 하이픈 처리에서 한 단어를 나눌 수 있는 오프셋
++     `Text`에 대한 확장으로, 문자를 넣는 대신 분리 위치를 스스로 정하는 줄 바꿈 알고리즘 같은
++     코드를 위한 것입니다. 오름차순 오프셋의 불변 `Array[Int]`를 반환합니다. 오프셋 `p`는
++     글자 `p - 1`과 `p` 사이에 하이픈이 들어갈 수 있다는 뜻입니다. 텍스트 전체를 한 단어로
++     다루며, given `Hyphenation` 자체의 `leftMin`과 `rightMin`을 씁니다. 이어지는 텍스트에는
++     `syllables`나 `hyphenate`를 사용합니다.
+
+% 2 1 0 032b05fb124b3d310e67d3ce01eea9e0
+
+% 3 1 0 0761755d7bade41f02d42462ebe5fce0
+
+% 4 1 0 0dd5653c3d509c900d6d109ad6ae1f47
+
+% 0 1 0 189ca7324de5f65d1b1feb2adba09e4e
+
+% 1 1 0 03035af83cee2edb1066057674f7051d
+
+@ 0 1 0 1444a2e1ffe13bc500f57881fa33c0ce
++ entry .hyphenations   번들된 하이픈 처리 언어들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 1629fae86b6f60190fd75896fb785205
+
+@ 0 3 0 0d534221c1d237750dbafe6d6493f19f
++       선택 패키지입니다. 어느 언어의 규칙이 적용될지는 스코프에 있는 `Hyphenation` given이
++       정하며, `import hyphenations.*`는 given을 임포트하지 않으므로 하나를 이름으로
++       임포트합니다. `soundness` 우산 패키지의 `hyphenations` 패키지와 합쳐집니다.
+
+% 2 1 0 0f040206f73090f00257a612fca9a2ab
+
+% 3 1 0 09ed33ebc8ddc78c149a8c596300265b
+
+% 4 1 0 1dd50837050f28301f65fc87498adc20
+
+% 1 1 0 0d6ff2d3864c33ef17b1d3fe0f640cf6
+
+@ 0 6 0 18d7f3badfdfd25f06ab3365761d8f15
++   entry .englishHyphenation   CTAN hyph-utf8 패턴과 TeX의 예외 목록에서 가져온 미국 영어
++       given이 처음 사용될 때 `polysyllabic/hyph-en-us.tex`에서 파싱되며, 이 파일은
++       클래스패스에 번들되어 있고 헤더에 있는 FSF all-permissive 라이선스에 따라 원문 그대로
++       재배포됩니다. TeX가 함께 제공하는 예외를 담고 있으므로, 패턴만으로는 그렇게 되지 않을
++       `associate`가 `as-so-ciate`로, `table`이 `ta-ble`로 나뉩니다. 번들된 파일이
++       클래스패스에 없으면 given이 패닉합니다.

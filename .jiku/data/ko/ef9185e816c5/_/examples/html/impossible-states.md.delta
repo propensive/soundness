@@ -1,0 +1,47 @@
+jiku 2 language
+
+@ 0 1 0 0eed8c76e71b11d5112b5ffce676edd4
++ # 항목만 담을 수 있는 목록
+
+@ 0 2 0 14bca778bcab49cd03f0abbece703fed
++ 각 HTML 요소는 명세가 그러하듯 자신이 무엇을 담을 수 있는지 타입으로 말하는 값입니다.
++ `<ul>`은 `<li>` 자식을 받고 텍스트는 받지 않으므로, 잘못된 형식의 페이지는 만들 수
++ 없습니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 1f9bd140badda4ea1b8a1ef596bad0e7
++   label 목록 바로 안의 텍스트
+
+% 0 1 0 1477c34ff41c7c99183443e1d3238ae1
+
+% 1 1 0 0960c596329e4eb20a0b442aaa85c43a
+
+% 2 1 0 0cea4217e59d24a7197e54d66301a04d
+
+% 0 1 0 102c7a43e6317a1e02d747fae61b6991
+
+% 1 1 0 169ff39adf7a46550c6f013c0d1246f7
+
+@ 0 1 0 1d720cf8f1a3292d0ef2443aa34ef28e
++   label 항목 안의 텍스트
+
+% 0 1 0 12785d8d6b41d2b20a39f2ad9c3ae9af
+
+% 1 1 0 14113d939d1a80960232f54bbf5f5456
+
+% 2 1 0 017bec2a58a609e117b250018bf53c8e
+
+% 0 1 0 021823af7784d0f805ab0dee45d8dee2
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 2 0 181d4a30d3f139170c3d86f74b05b89d
++ [컴파일 타임 검사](../../soundness/modules/html.md#compiletime-checking)는 요소 타입이 그 밖에
++ 무엇을 배제하는지 보여 줍니다.

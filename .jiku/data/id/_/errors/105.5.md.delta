@@ -1,0 +1,78 @@
+jiku 2 language
+
+% 0 1 0 09fbcbdae03a5ca4160f26a8aac8c980
+
+@ 0 1 0 140a0843629ce8ad000b7aca0f860cda
++ Dimunculkan ketika Enigmatic tidak dapat membangun sertifikat X.509.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 5 0 109ba2ec04242b9d1b29dca8a55c460a
++ Pembuatan sertifikat menolak input yang akan menghasilkan sertifikat yang valid secara struktural
++ tetapi tidak akan diterima oleh verifier mana pun — nomor seri di luar rentang yang diizinkan X.509,
++ periode validitas yang tidak pernah dimulai, kunci yang pengodeannya bukan `SubjectPublicKeyInfo`,
++ atau cipher dan digest yang pasangannya tidak memiliki object identifier. Pesannya adalah
+
+% 0 1 0 18f357765cc292a10935caee9eca15a5
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varian
+
+% 0 1 0 13f2fc8bb3f129f51b3286c1a6a6888a
+
+@ 0 3 0 16ca40573160779407d7a418b13715f1
++ Cipher dan `SignatureDigest` yang berlaku tidak memiliki object identifier algoritma tanda tangan
++ bersama. RSA dan ECDSA hanya memiliki identifier untuk SHA-256, SHA-384, dan SHA-512.
+
+@ 0 1 0 1e3541f31b0b2cea07832466a53fc17f
++ **Contoh.** `[↯/s.105.5.1] could not build the certificate because no signature algorithm is assigned to SHA1`
+
+@ 0 2 0 0e6d79dc6137c72a1917c733f541f398
++ **Penyelesaian.** Pilih salah satu digest yang memiliki identifier; nilai bawaannya, SHA-256,
++ adalah yang diwajibkan oleh setiap profil sertifikat saat ini.
+
+% 0 1 0 0e3b55bc87972f5619c65cd151e06819
+
+@ 0 2 0 013b4903dd15e17c1d7a70a431d43ee7
++ Bagian publik kunci bukan `SubjectPublicKeyInfo` DER, sehingga tidak dapat disematkan dalam
++ sertifikat.
+
+@ 0 1 0 145083d0aa97c2e71805504b23f997cb
++ **Contoh.** `[↯/s.105.5.2] could not build the certificate because the public key was not a SubjectPublicKeyInfo`
+
+@ 0 2 0 1a6125439d32eb8d05d83319ac57335b
++ **Penyelesaian.** Ini menandakan provider yang tidak mengikuti pengodean kunci dalam kontrak
++ `Crypto`; periksa provider mana yang berada dalam cakupan.
+
+% 0 1 0 0687947107d0cfa20c8c5b10dee7df02
+
+@ 0 2 0 04f2172e95419ae81cb809723a4a2bc9
++ Nomor serinya nol atau negatif. RFC 5280 mensyaratkan integer positif.
+
+@ 0 1 0 128703b3715221d419087741274c5711
++ **Contoh.** `[↯/s.105.5.3] could not build the certificate because the serial number was negative or zero`
+
+@ 0 2 0 0c4d9ea341a3aa5b01fce545c3e21ae9
++ **Penyelesaian.** Gunakan nomor seri positif; bagi otoritas sertifikat, nomor itu juga harus unik
++ di antara sertifikat-sertifikat yang telah diterbitkannya.
+
+% 0 1 0 0ca4125e71421fb70cbaf68a43c535e9
+
+@ 0 1 0 0bd7218162cbd6d70ddfb404c25a5a7b
++ Akhir periode validitas tidak berada setelah awalnya.
+
+@ 0 1 0 1b374f263443b1431f1e13e6248298c6
++ **Contoh.** `[↯/s.105.5.4] could not build the certificate because the validity period ended before it began`
+
+@ 0 1 0 1e2bdc5cedc6f20d12bd5e6ee8db20b3
++ **Penyelesaian.** Bangun periode itu dengan instan yang lebih awal terlebih dahulu, seperti
+
+% 0 1 0 1d3a78aeaab612710a06ec94591520e7
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 3 0 1cfce0c752685a200ce00f0c359faa8f
++ - Sumber: `lib/enigmatic/src/x509/enigmatic.Certificate.scala`
++ - `↯/s.105.4` — `Asn1Error`, dimunculkan ketika DER sertifikat tidak dapat dibaca kembali

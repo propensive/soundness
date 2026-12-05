@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0cdce99d3254dbbf1ac28dda57138c7e
++ entry .over   값에 그것이 실려 가는 형식의 태그를 붙임, `value.over[Json]`, 이로써 응답이 그 형식으로 직렬화됨
++     `over`는 팬텀 타입 멤버이므로 `value.over[Json]`은 `value over Json`으로의 아무 일도 하지
++     않는 캐스트이며, 이는 `Reply`나 `Conclude`에 대해 `overTransmissible`을 선택하고
++     `(ping: Ping over Json)` 타입의 핸들러 매개변수에 매칭됩니다. `soundness`로 내보내지며,
++     거기서 모든 값의 `over`입니다. `Instant`처럼 타입에 `Transferable` 인스턴스가 있는 값은
++     캐스트되지 않고 그 인스턴스를 통해 전환되므로, `instant.over[Tai]`는 순간을 변환합니다.

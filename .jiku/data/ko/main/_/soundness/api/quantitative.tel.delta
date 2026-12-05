@@ -1,0 +1,438 @@
+jiku 2 language
+
+@ 0 1 0 1296f4fcd17bf52b1dca0f95bfa29e33
++ info   단위가 타입 안에 있고, 코드가 컴파일될 때 차원 분석이 이루어지는 물리량
+
+@ 0 9 0 036e669f10f280d305b19aa8ce0ed883
++     _Quantitative_는 거리, 질량, 속력, 에너지 같은 물리량을 **단위가 타입의 일부인**
++     `Quantity`로 나타냅니다. `Quantity[Metres[1]]`은 길이이고,
++     `Quantity[Metres[1] & Seconds[-1]]`은 속도이며, 차원 분석은 컴파일러가 수행합니다.
++     길이에 시간을 더하면 컴파일 오류가 나고 그 메시지는 불일치를 말로 설명합니다. 힘에 길이를
++     곱하면 에너지가 되고, 그 타입은 자동으로 계산됩니다. 같은 차원의 서로 다른 단위로 된
++     물리량, 이를테면 피트와 미터는 만나는 순간 자동으로 변환됩니다. 이 모든 것은 런타임에 남지
++     않습니다. `Quantity`는 불투명한 `Double`이고, 모든 연산은 `inline`이며, 테스트 스위트는
++     산술 연산의 바이트코드를 검사해 그것이 맨 `Double`이 만들어 낼 것과 같은 `dadd`/`dmul`임을
++     확인합니다.
+
+@ 0 1 0 073211fa52fb9128051aa9f201bc3723
++ entry .Units   거듭제곱한 단위 하나, `Units[power, dimension]`: `Metres[1]`, `Seconds[-2]`
+
+@ 0 6 0 00514f2299f9a7d202abcf2e5da9fd1a
++       모든 단위는 지수, 곧 `Nat`(`Int & Singleton`)에 대한 타입 생성자입니다. `Metres`는
++       `Distance`의 SI 단위이고, `Metres[2]`는 제곱미터, `Metres[-1]`은 미터당입니다.
++       `Measure`는 이들 중 하나이거나 여러 개의 교차입니다. SI 기본 단위, 곧 `Metres`,
++       `Kilograms`, `Seconds`, `Amperes`, `Kelvins`, `Candelas`, `Moles`는 여기에서 봉인된
++       트레이트이며, `quantitative.units`가 영국식 단위, 시간 단위, 타이포그래피 단위(`Feet`,
++       `Pounds`, `Hours`, `Points`, …)를 더합니다.
+
+@ 0 23 0 05d6552dfb3619bc1a73ca4248ff986b
++ entry .Metres   미터, `Distance`의 SI 단위이자 주 단위: `Metres[power]`
++     기호는 `m`(`Designation.metres`)이며, 단위가 섞인 거리가 변환되는 단위입니다.
++ entry .Kilograms   킬로그램, `Mass`의 SI 단위이자 주 단위: `Kilograms[power]`
++     기호는 `kg`입니다. 그 `Designation`은 `Kilo` 접두사가 붙은 `g`이며, 그래서 단위 *값*은
++     `Gram`(킬로그램의 1000분의 1)이고 1킬로그램은 `Kilo(Gram)`으로 씁니다. 질량은 언제나
++     킬로그램으로 정규화되고 킬로그램으로 표시됩니다.
++ entry .Seconds   초, `Time`의 SI 단위이자 주 단위: `Seconds[power]`
++     기호는 `s`입니다. `Seconds[1]`은 `Radix.Regular`이기도 하므로, SI 초는 평범한 단위로 남으면서
++     aviation의 기간이나 타임스탬프의 한 단계가 될 수 있습니다.
++ entry .Amperes   암페어, `Current`의 SI 단위이자 주 단위: `Amperes[power]`
++     기호는 `A`입니다.
++ entry .Kelvins   켈빈, `Heat`의 SI 단위이자 주 단위: `Kelvins[power]`
++     기호는 `K`입니다. `Quantity[Kelvins[1]]`은 온도의 *차이*이고, 절대 온도는
++     `Temperature`입니다.
++ entry .Candelas   칸델라, `Luminosity`의 SI 단위이자 주 단위: `Candelas[power]`
++     기호는 `cd`입니다.
++ entry .Moles   몰, `AmountOfSubstance`의 SI 단위이자 주 단위: `Moles[power]`
++     기호는 `mol`입니다.
++ entry .Bytes   바이트, `Information`의 주 단위: `Bytes[power]`
++     기호는 `B`입니다. 바이트 수는 `512.0*Byte`나 `14.2*Mebi(Byte)`로 만드는
++     `Quantity[Bytes[1]]`이고, 전송률은 `Quantity[Bytes[1] & Seconds[-1]]`입니다. rudiments의
++     `Memory`는 바이트의 정확한 정수 개수이고, 이것은 측정된 물리량입니다.
++ entry .Rankines   랭킨도, `Heat`의 단위: `Rankines[power]`
+
+@ 0 6 0 0a8825e743f6ae17100074dd3e4bb829
++       기호는 `°R`이며, 1켈빈은 1.8랭킨도입니다(`.ratio`). 켈빈처럼 절대 영도에서부터 재므로,
++       `Quantity[Rankines[1]]`은 온도 차이이면서 `Temperature`가 더하고 빼는 물리량이기도
++       합니다. `Rankine`은 이에 대응하는 `TemperatureScale`입니다.
++   entry .designation   기호 `°R`
++   entry .ratio   `Ratio[Rankines[1] & Kelvins[-1], 1.8]`: 1켈빈은 1.8랭킨도
+
+@ 0 1 0 12ae8aded7009de70643393a2504fd1c
++ entry .Principal   차원의 단위가 섞인 결과가 어느 단위를 취하는지: 각 기본 차원의 SI 단위
+
+@ 0 17 0 1747787157f3d5e9121a6231b15a4453
++       `Principal[dimension, unit]`은 두 단위가 만날 때 그 차원의 물리량이 정규화되는 단위를
++       지정합니다. `Principal.distance`가 `Metres`를 지정하므로 `2*Metre + 2*Foot`와
++       `2*Foot + 2*Metre`는 모두 미터로 나오고, `(2*Metre)*(3*Foot)`는 제곱미터로 나옵니다.
++       변환도 중개합니다. 주 단위가 아닌 두 단위 사이의 `Ratio`는 없어도 됩니다. 각각을 주 단위를
++       거쳐 변환할 수 있기 때문입니다. 일곱 given은 SI 기본 단위입니다. 단위가 둘 이상인 직접 만든
++       차원에는 스코프에 given `Principal[MyDimension, MyUnits]()`가 필요하며, 없으면 그 단위들
++       사이의 산술이 다음 오류로 실패합니다: _the operands both represent the physical quantity …,
++       but there is no principal unit specified for this dimension_.
++   entry .distance   `Metres`가 `Distance`의 주 단위
++   entry .mass   `Kilograms`가 `Mass`의 주 단위
++   entry .time   `Seconds`가 `Time`의 주 단위
++   entry .current   `Amperes`가 `Current`의 주 단위
++   entry .luminosity   `Candelas`가 `Luminosity`의 주 단위
++   entry .heat   `Kelvins`가 `Heat`의 주 단위
++   entry .amountOfSubstance   `Moles`가 `AmountOfSubstance`의 주 단위
++   entry .information   `Bytes`가 `Information`의 주 단위
+
+@ 0 12 0 0a8639b334a2a8971f10af9f651b40af
++ entry .Ratio   한 차원의 두 단위 사이의 변환 비율, 싱글턴 `Double` 타입으로
++     `Ratio[From[1] & To[-1], rate]`는 `To` 하나가 `From`의 `rate`배라는 뜻입니다.
++     `Ratio[Metres[1] &
++     Feet[-1], 0.3048]`(교차의 순서는 상관없으므로 `Ratio[Feet[-1] & Metres[1], 0.3048]`도
++     같습니다)은 1피트가 0.3048미터라는 뜻입니다. 비율은 *타입*, 곧 `Double & Singleton`
++     리터럴이므로 given은 소거되고, 변환은 그것이 나타내는 곱셈 하나로 접힙니다.
++     `quantitative.units`의 모든 `ratio` given은 `erased`로 선언되어 있습니다. 산술 매크로는
++     암시적 스코프에서 비율을 찾는데, 두 순서를 모두 시도하고 없으면 차원의 `Principal` 단위를
++     거치며, 어느 것도 없으면 컴파일 오류를 냅니다: _both operands represent the physical quantity distance,
++     but the conversion ratio between them is not known. To provide the conversion ratio,
++     please provide a contextual instance in scope, with the type `Ratio[Feet[1] &
++     Metres[-1]]` or `Ratio[Metres[1] & Feet[-1]]`._
+
+@ 0 22 0 19f6eb729a128b3a1174fb19b9c05c32
++ entry .Metre   미터, `Metres[1]` 하나: 거리의 SI 단위, `MetricUnit`
++     `5*Metre`는 5미터, `Kilo(Metre)`는 1킬로미터, `Metre*Metre`는 1제곱미터입니다. 기호는
++     `m`입니다.
++ entry .Gram   그램, `Kilograms[1]`의 1000분의 1: 질량의 단위 값, `MetricUnit`
++     질량의 SI 기본 단위는 킬로그램이며, 그 자체가 접두사가 붙은 단위입니다. 그래서 다른 모든
++     단위와 일관되도록 값은 그램이고, 1킬로그램은 `Kilo(Gram)`입니다. 질량은 언제나 `kg`로
++     표시됩니다: `(10.4*Kilo(Gram)/Second).show`는 `10.4 kg·s¯¹`입니다.
++ entry .Second   초, `Seconds[1]` 하나: 시간의 SI 단위, `MetricUnit`
++     `2*Second`, 속도인 `Metre/Second`, 1밀리초인 `Milli(Second)`처럼 씁니다. 기호는 `s`입니다.
++     물리량으로서의 시간과 분은 `Quantity[Hours[1]](1.0)`과 `Quantity[Minutes[1]](1.0)`입니다.
++     `Hour`와 `Minute`라는 이름은 aviation의 기수이기 때문입니다.
++ entry .Byte   바이트, `Bytes[1]` 하나: 정보의 단위, `MetricUnit`
++     `512.0*Byte`, 이진 접두사를 붙이면 `4.0*Mebi(Byte)`처럼 씁니다. 기호는 `B`입니다.
++ entry .Ampere   암페어, `Amperes[1]` 하나: 전류의 SI 단위, `MetricUnit`
++ entry .Kelvin   켈빈, `Kelvins[1]` 하나: 온도 차이의 SI 단위, `MetricUnit`
++     `300*Kelvin`은 `Temperature`가 더하고 빼는 *차이*인 `Quantity[Kelvins[1]]`이고,
++     `Kelvin(303.15)`(`import quantitative.*`와 함께)는 절대 `Temperature`입니다.
++ entry .Candela   칸델라, `Candelas[1]` 하나: 광도의 SI 단위, `MetricUnit`
++ entry .Mole   몰, `Moles[1]` 하나: 물질량의 SI 단위, `MetricUnit`
++ entry .Em   타이포그래피 em, `Ems[1]` 하나: 어떤 물리 단위와도 비율이 없는 상대 길이
++     CSS와 글꼴 메트릭이 공유하는 `Typometry` 차원의 `Quantity[Ems[1]]`입니다. 설계상 미터나
++     포인트로 변환할 수 없습니다.
+
+@ 0 21 0 044c5e569cc54ad9146f7219032fbdcb
++ entry .Hertz   헤르츠, 초당 1: 진동수의 SI 단위, `MetricUnit`
++ entry .Newton   뉴턴, kg·m·s⁻²: 힘의 SI 단위, `MetricUnit`, `N`으로 표시됨
++ entry .Pascal   파스칼, 제곱미터당 1뉴턴: 압력의 SI 단위, `MetricUnit`
++ entry .Joule   줄, 1뉴턴미터: 에너지의 SI 단위, `MetricUnit`, `J`로 표시됨
++ entry .Calorie   칼로리, 4.184줄, `MetricUnit`
++ entry .Watt   와트, 초당 1줄: 일률의 SI 단위, `MetricUnit`
++ entry .Coulomb   쿨롬, 1암페어초: 전하의 SI 단위, `MetricUnit`
++ entry .Volt   볼트, 암페어당 1와트: 전위의 SI 단위, `MetricUnit`
++ entry .Farad   패럿, 볼트당 1쿨롬: 전기 용량의 SI 단위, `MetricUnit`
++ entry .Ohm   옴, 암페어당 1볼트: 저항의 SI 단위, `MetricUnit`
++ entry .Siemens   지멘스, 볼트당 1암페어: 컨덕턴스의 SI 단위, `MetricUnit`
++ entry .Weber   웨버, 1볼트초: 자기 선속의 SI 단위, `MetricUnit`
++ entry .Tesla   테슬라, 제곱미터당 1웨버: 자기 선속 밀도의 SI 단위, `MetricUnit`
++ entry .Henry   헨리, 암페어당 1웨버: 인덕턴스의 SI 단위, `MetricUnit`
++ entry .Lux   럭스, 제곱미터당 1칸델라: 조도의 SI 단위, `MetricUnit`
++ entry .Becquerel   베크렐, 초당 1: 방사능의 SI 단위, `MetricUnit`
++     차원으로는 진동수이므로 `Hertz`와 같은 타입입니다.
++ entry .Gray   그레이, 킬로그램당 1줄: 흡수선량의 SI 단위, `MetricUnit`
++ entry .Sievert   시버트, 킬로그램당 1줄: 등가선량의 SI 단위, `MetricUnit`
++     `Gray`와 같은 타입입니다. 둘의 구별은 차원에 있지 않습니다.
++ entry .Katal   카탈, 초당 1몰: 촉매 활성의 SI 단위, `MetricUnit`
+
+@ 0 19 0 0d5a7cf2c1bb268e11e5130bf5b530ef
++ entry .Dyne   다인, 힘의 CGS 단위, `MetricUnit`
++ entry .Erg   에르그, 에너지의 CGS 단위, `MetricUnit`
++ entry .Barye   바리, 파스칼의 10분의 1: 압력의 CGS 단위, `MetricUnit`
++ entry .Poise   푸아즈, 파스칼초의 10분의 1: 점성도의 CGS 단위, `MetricUnit`
++ entry .Galileo   갈, 초 제곱당 1센티미터: 가속도의 CGS 단위, `MetricUnit`
++ entry .Stokes   스토크스, 동점성도의 CGS 단위, `MetricUnit`
++ entry .Gauss   가우스, 자기 선속 밀도의 CGS 단위, `MetricUnit`
++ entry .Maxwell   맥스웰, 자기 선속의 CGS 단위, `MetricUnit`
++ entry .Oersted   에르스텟, 미터당 1000/4π암페어: 자기장 세기의 CGS 단위, `MetricUnit`
++ entry .Gilbert   길버트, 10/4π암페어: 기자력의 CGS 단위, `MetricUnit`
++ entry .Biot   비오, 10암페어: 전류의 CGS 단위, `MetricUnit`
++ entry .Emu   자기 모멘트의 전자기 단위, 10⁻³암페어 제곱미터, `MetricUnit`
++ entry .Franklin   프랭클린, 3.33564×10⁻¹⁰쿨롬: 전하의 CGS 단위, `MetricUnit`
++ entry .Debye   디바이, 3.33564×10⁻³⁰쿨롬미터: 전기 쌍극자 모멘트의 단위, `MetricUnit`
++ entry .Lambert   램버트, 휘도의 CGS 단위, `MetricUnit`
++ entry .Phot   포트, 조도의 CGS 단위, `MetricUnit`
++ entry .Langley   랭글리, 제곱미터당 41840줄, `MetricUnit`
++ entry .Kayser   카이저, 센티미터당 1의 파수, `MetricUnit`
++ entry .Darcy   다르시, 9.869233×10⁻¹³제곱미터: 투과율의 단위, `MetricUnit`
+
+@ 0 24 0 17a8d482831ba62d195f8ada705fb974
++ entry .Inch   인치, `Inches[1]` 하나
++ entry .Foot   피트, `Feet[1]` 하나
++     `3*Foot`는 미터를 만나면 미터로 변환됩니다: `2*Metre + 2*Foot`는 2.61 m입니다.
++ entry .Yard   야드, `Yards[1]` 하나
++ entry .Mile   마일, `Miles[1]` 하나
++     `Mile === 1760*Yard`는 참입니다.
++ entry .Furlong   펄롱, `Furlongs[1]` 하나
++ entry .NauticalMile   해리, `NauticalMiles[1]` 하나
++ entry .Lightyear   광년, `Lightyears[1]` 하나
++ entry .Grain   그레인, `Grains[1]` 하나
++ entry .Ounce   온스, `Ounces[1]` 하나
++ entry .Pound   파운드, `Pounds[1]` 하나
++ entry .Stone   스톤, `Stones[1]` 하나
++ entry .Hundredweight   헌드레드웨이트, `Hundredweights[1]` 하나
++ entry .Ton   영국톤(롱톤), `Tons[1]` 하나
++ entry .SolarDay   태양일, `Days[1]` 하나
++ entry .Are   아르, 100제곱미터, `MetricUnit[Metres[2]]`
++ entry .Acre   에이커, 제곱펄롱의 10분의 1, `Quantity[Furlongs[2]]`
++ entry .Litre   리터, 세제곱미터의 1000분의 1, `MetricUnit[Metres[3]]`
++     `Milli(Litre)`는 밀리리터이며, 영국식 부피 단위는 이것을 바탕으로 정의됩니다.
++ entry .FluidOunce   영국식 액량 온스, 28.41밀리리터, `Quantity[Metres[3]]`
++ entry .Pint   영국식 파인트, 568.26밀리리터, `Quantity[Metres[3]]`
++ entry .Quart   영국식 쿼트, 1136.52밀리리터, `Quantity[Metres[3]]`
++ entry .Gallon   영국식 갤런, 4546.09밀리리터, `Quantity[Metres[3]]`
+
+@ 0 4 0 11ec22c8c62dafbf189774340f69da5c
++       기호는 `in`이며, 1인치는 0.0254미터입니다. 단위 값은 `Inch`입니다.
++   entry .designation   기호 `in`
++   entry .ratio   `Ratio[Inches[-1] & Metres[1], 0.0254]`: 1인치는 0.0254미터
++ entry .Feet   피트, `Distance`의 영국식 단위: `Feet[power]`
+
+@ 0 5 0 1ae97188e04e17b60bdfd2c6ef274914
++       기호는 `ft`이며, 1피트는 0.3048미터입니다. 단위 값은 `Foot`이며, `(3*Metre).convert[Feet]`는
++       9.84 ft입니다.
++   entry .designation   기호 `ft`
++   entry .ratio   `Ratio[Feet[-1] & Metres[1], 0.3048]`: 1피트는 0.3048미터
++ entry .Yards   야드, `Distance`의 영국식 단위: `Yards[power]`
+
+@ 0 4 0 07670de69f1263d71ce5796d585070ec
++       기호는 `yd`이며, 1야드는 0.9144미터입니다. 단위 값은 `Yard`입니다.
++   entry .designation   기호 `yd`
++   entry .ratio   `Ratio[Yards[-1] & Metres[1], 0.9144]`: 1야드는 0.9144미터
++ entry .Miles   마일, `Distance`의 영국식 단위: `Miles[power]`
+
+@ 0 4 0 05f99adb1a5b58a30d9bde44dcde008c
++       기호는 `mi`이며, 1마일은 1609.344미터입니다. 단위 값은 `Mile`입니다.
++   entry .designation   기호 `mi`
++   entry .ratio   `Ratio[Miles[-1] & Metres[1], 1609.344]`: 1마일은 1609.344미터
++ entry .Furlongs   펄롱, `Distance`의 영국식 단위: `Furlongs[power]`
+
+@ 0 4 0 0aeb0cdc46c7ad330ef22d75b207263a
++       기호는 `fur`이며, 1펄롱은 201.168미터입니다. 단위 값은 `Furlong`입니다.
++   entry .designation   기호 `fur`
++   entry .ratio   `Ratio[Metres[1] & Furlongs[-1], 201.168]`: 1펄롱은 201.168미터
++ entry .NauticalMiles   해리, `Distance`의 단위: `NauticalMiles[power]`
+
+@ 0 4 0 0c074fb594e87ed31d0f05145ee68084
++       기호는 `NM`이며, 1해리는 1852미터입니다. 단위 값은 `NauticalMile`입니다.
++   entry .designation   기호 `NM`
++   entry .ratio   `Ratio[NauticalMiles[1] & Metres[-1], 5.399568034557236E-4]`: 1미터는 그만큼의 해리
++ entry .Lightyears   광년, `Distance`의 단위: `Lightyears[power]`
+
+@ 0 4 0 187fc3a321fb51b810f16480f41ff509
++       기호는 `ly`입니다. 단위 값은 `Lightyear`입니다.
++   entry .designation   기호 `ly`
++   entry .ratio   `Ratio[Lightyears[1] & Metres[-1], 1.0570008340246154E-16]`: 1미터는 1.057×10⁻¹⁶광년
++ entry .Points   타이포그래피 포인트, `Distance`의 단위: `Points[power]`
+
+@ 0 5 0 1276620b1e4c7f3d0c824cda70687f96
++       기호는 `pt`이며, 1포인트는 1인치의 72분의 1, 곧 0.3528밀리미터입니다. 상대적인 `Ems`와
++       달리 인치와 미터로 변환할 수 있는 실제 길이입니다.
++   entry .designation   기호 `pt`
++   entry .ratio   `Ratio[Points[-1] & Metres[1], 3.5277777777777776E-4]`: 1포인트는 그만큼의 미터
++ entry .Picas   타이포그래피 파이카, `Distance`의 단위: `Picas[power]`
+
+@ 0 3 0 0bd65ac019010d33125fe068851bdc2c
++       기호는 `pc`이며, 1파이카는 12포인트, 곧 1인치의 6분의 1입니다.
++   entry .designation   기호 `pc`
++   entry .ratio   `Ratio[Picas[-1] & Metres[1], 0.004233333333333333]`: 1파이카는 그만큼의 미터
+
+@ 0 8 0 1c27bcdc9bdb901715736dabc08ef67d
++       직접 사용하는 것이 아닙니다. 이 객체는 세 불투명 타입이 `Double`이라는 표현이 보이는
++       스코프를 갖도록, 그리고 (`protointernal`에서 상속한) 산술 매크로가 안정된 자리를 갖도록
++       존재합니다. `Quantity`, `MetricUnit`, `Temperature`는 여기에서 `quantitative` 패키지로
++       익스포트되며, 자세한 설명은 그곳의 각 페이지에 있습니다. 여기에서 선언된 확장 메서드,
++       곧 `Temperature`의 `kelvin`, `celsius`, `fahrenheit`, `rankine`과 `Quantity`의
++       `underlying`, `value`, `amount`는 `import soundness.*`로 쓸 수 있습니다.
++   entry .Quantity   불투명한 `Quantity[units] = Double`, `quantitative.Quantity` 참고
+
+@ 0 71 0 1eadb7d9631e90e9060650dcf1afc400
++         불투명 타입 `Quantity`의 컴패니언이며, 그 타입과 함께 `quantitative` 패키지로
++         익스포트됩니다.
++     entry .apply   `Quantity[units](value)`: `Double`에서 만든, 주어진 단위의 물리량
++         `Double`은 암시적으로 변환되지 않으므로, 맨 숫자에서 물리량을 만드는 유일한 방법입니다.
++         `Quantity[Metres[1]](5.0)`은 5미터이고, `Quantity(1)/(2*Metre/Second)`는
++         무차원 물리량을 속력으로 나눕니다. 인라인이므로 비용이 들지 않습니다.
++     entry .units   텍스트로 나타낸 측정 단위의 단위 기호: `Quantity.units[units]`
++         `Quantity.units[Metres[1] & Seconds[-2]]`는 텍스트 `m·s¯²`이며, 기호는 각 단위의
++         `Designation` given(또는 측정 단위 전체에 대한 `Redesignation`이므로
++         `Kilograms[1] & Metres[2] & Seconds[-2]`는 `J`)을 통해 찾습니다. 코드가 컴파일될 때
++         결정되는 매크로입니다. 인스턴스의 `quantity.units`, 곧 기호-지수 맵은 확장
++         `internal2.Protoquantity#units`입니다.
++     entry .unitsMap   측정 단위의 기호-지수 맵, `Quantity.unitsMap[units]`
++         측정 단위의 단위 기호와 그 지수로 이루어진 `Map[Text, Int]`로, 컴파일 타임에
++         `Designation` given들로부터 계산됩니다. `expressUnits`가 이것을 텍스트로 렌더링합니다.
++     entry .expressUnits   기호-지수 맵을 `m·s¯²`로 렌더링함
++         기호들을 `·`로 잇고, `1`이 아닌 지수는 위 첨자 숫자로 쓰며 음의 부호는 `¯`로 씁니다.
++     entry .dimension   측정 단위의 물리적 이름: `velocity`, `area`, `chemical potential`
++         `Quantity.dimension[units]`는 `Optional[Text]`이며, 그 차원 조합에 이름을 붙이는
++         `Amount` given이 없으면 `Unset`입니다. 측정 단위의 차원 구성을 `Amount` given들
++         사이에서 찾아보는 매크로이므로, 직접 만든 차원에는 그런 given을 하나 선언해 이름을
++         붙입니다. 인스턴스의 `quantity.dimension`은 확장 `internal2.Protoquantity#dimension`입니다.
++     entry .zeroic   `zero[Quantity[units]]`: 어떤 단위로든 0인 물리량
++     entry .underlying   물리량이 `Double`을 대신할 수 있게 하는 `Underlying` given
++         그 표현을 가진 것은 무엇이든 받는 API를 위해, `Quantity[units]`의 바탕이 `Double`임을
++         표시합니다.
++     entry .canEqual   엄격한 동등성 아래에서, 단위 타입이 같은 두 물리량 사이의 `==`를 허용함
++         단위 타입이 일치하는 물리량만 `==`로 비교할 수 있습니다. 한 차원의 서로 다른 단위로 된 두
++         물리량에는 `==`가 없으며(`import language.strictEquality` 아래에서는 컴파일되지
++         않습니다), 그 빈자리를 `===`가 채웁니다.
++     entry .numeric   표준 라이브러리의 `Numeric[Quantity[units]]`, 그것을 대상으로 작성된 코드를 위함
++     entry .addable   한 차원의 물리량 사이의 `+`, 주 단위로 변환함
++         차원을 검사하고 결과 타입을 계산하는 매크로가 전개하는 투명 인라인 given입니다.
++         `2*Metre + 2*Foot`와 `2*Foot + 2*Metre`는 피트가 SI 단위로 변환되어 둘 다 2.61 m입니다.
++         서로 다른 두 차원은 둘을 말로 밝히는 컴파일 오류가 됩니다. `quantityAddOp`는 같은 연산을
++         `AddOp`로 나타낸 것으로, symbolism의 `+`가 `dadd` 하나로 인라인하는 형태입니다.
++     entry .subtractable   한 차원의 물리량 사이의 `-`, 주 단위로 변환함
++         뺄셈에 대한 `.addable`과 같습니다: `2*Metre - 2*Foot`는 1.39 m입니다. `quantitySubOp`는
++         그 `SubOp` 형태입니다.
++     entry .multiplicable   두 물리량 사이의 `*`: 단위가 곱해지거나, 약분되어 `Double`이 됨
++         투명 인라인 given입니다. `2*Second*3*Metre`는 `Quantity[Metres[1] & Seconds[1]]`이며,
++         양쪽이 서로 다른 단위로 재는 차원은 먼저 주 단위로 변환되므로 `2*Metre*3*Foot`는
++         1.83 m²입니다. 모든 지수가 약분되면 결과는 평범한 `Double`입니다. `multiplicable2`부터
++         `multiplicable5`까지는 `quantity*Double`, `Double*quantity`, `Int*quantity`,
++         `quantity*Int`이며 각각 단위가 같은 `Quantity`를 내고, `quantityMulOp`는 `MulOp`
++         형태입니다.
++     entry .multiplicable2   `quantity*Double`, 단위가 같은 물리량
++     entry .multiplicable3   `Double*quantity`, 단위가 같은 물리량
++     entry .multiplicable4   `Int*quantity`, 단위가 같은 물리량
++     entry .multiplicable5   `quantity*Int`, 단위가 같은 물리량
++     entry .divisible   두 물리량 사이의 `/`: 단위가 나뉘거나, 약분되어 `Double`이 됨
++         `.multiplicable`과 같되 지수를 뺍니다. `(2*Metre*Metre)/(3*Foot)`는 2.19 m이고,
++         `(20*Metre*Second)/(Metre*Second)`는 `Double` 20.0입니다. `divisible2`와 `divisible3`은
++         `Double`이나 `Int`를 물리량으로 나누며 그 단위를 뒤집습니다. `divisibleDouble`과
++         `divisibleInt`는 물리량을 평범한 수로 나눕니다. `quantityDivOp`는 `DivOp` 형태입니다.
++     entry .divisible2   `Double/quantity`, 물리량의 단위가 뒤집힘
++     entry .divisible3   `Int/quantity`, 물리량의 단위가 뒤집힘
++     entry .divisibleDouble   `quantity/Double`, 단위가 같은 물리량
++     entry .divisibleInt   `quantity/Int`, 단위가 같은 물리량
++     entry .negatable   물리량에 대한 단항 `-`, 단위가 같은 물리량
++         `dneg` 하나로 인라인됩니다.
++     entry .squareRoot   `Rootable[2]`: 물리량의 제곱근, 모든 지수를 절반으로 줄임
++         `sqrt` 뒤에 있는 투명 인라인 given입니다. 지수가 홀수이면 컴파일 오류
++         _only quantities with units
++         in even powers can have square roots calculated_가 납니다.
++     entry .cubeRoot   `Rootable[3]`: 물리량의 세제곱근, 모든 지수를 3으로 나눔
++     entry .commensurable   한 차원의 물리량 사이의 `<`, `>`, `<=`, `>=`, 산술처럼 변환함
++         `6*Foot < 2*Metre`와 `9*Foot*Foot < Metre*Metre`는 둘 다 참입니다. 서로 다른 두 차원,
++         또는 한 차원의 서로 다른 두 지수를 비교하면 둘을 밝히는 컴파일 오류가 납니다:
++         _the left operand represents distance, but the right operand represents area; these are
+
+@ 0 34 0 14ea1d07cc147e0a17adeef00694a7aa
++     entry .checkable   한 차원의 물리량 사이의 `===`: 같은 양을 재는가?
++         `Mile === 1760*Yard`는 참이고 `Mile === Inch`는 거짓이며, `Mile === Joule`은 컴파일되지
++         않습니다. 비교는 변환을 거치며 정확하므로, 반올림 차이를 만드는 변환이 끼면 서류상 같은 두
++         물리량이 같지 않게 됩니다.
++     entry .quantityAddOp   `.addable`의 `AddOp` 형태, symbolism의 `+`가 `dadd`로 인라인함
++         전개 결과가 `QuantityAddOp` 인스턴스인 투명 인라인 given입니다. 차원이 호환되지 않으면
++         탐색이 `.addable`로 넘어가고, 그것이 오류를 한 번 보고합니다.
++     entry .quantitySubOp   `.subtractable`의 `SubOp` 형태
++     entry .quantityMulOp   `.multiplicable`의 `MulOp` 형태, `QuantityMulOp`이거나 단위가 약분되면 `QuantityMulOpDouble`
++     entry .quantityDivOp   `.divisible`의 `DivOp` 형태, `QuantityDivOp`이거나 단위가 약분되면 `QuantityDivOpDouble`
++     entry .QuantityAddOp   `+` 뒤에 있는 `AddOp` 클래스, `dadd` 하나인 인라인 `op`를 가짐
++         투명 given `quantityAddOp`가 전개되는 클래스로, 호출 지점의 정적 타입이 인라인 `op`를
++         지니도록 이름이 붙어 있습니다. 직접 생성하는 것이 아닙니다.
++     entry .QuantitySubOp   `-` 뒤에 있는 `SubOp` 클래스
++     entry .QuantityMulOp   곱에 단위가 있을 때 `*` 뒤에 있는 `MulOp` 클래스
++     entry .QuantityMulOpDouble   단위가 약분되어 `Double`이 될 때 `*` 뒤에 있는 `MulOp` 클래스
++     entry .QuantityDivOp   몫에 단위가 있을 때 `/` 뒤에 있는 `DivOp` 클래스
++     entry .QuantityDivOpDouble   단위가 약분되어 `Double`이 될 때 `/` 뒤에 있는 `DivOp` 클래스
++     entry .showable   물리량을 `value units`로 렌더링함, `Decimalizer`가 필요함
++         `Decimalizer(3)`과 함께라면 `(7.567*Metre).show`는 `7.57 m`, `(1.4*Metre*Metre).show`는
++         `1.40 m²`, `(45*Joule).show`는 `45.0 J`입니다. 스코프에 `Prefixes` given이 있으면
++         접두사에 맞춰 크기를 조정합니다. `express`를 참고하십시오.
++     entry .inspectable   물리량의 디버그 표현, `show`와 같음
++     entry .ShowableQuantity   `showable` given이 인스턴스화하는 `Showable` 클래스
++     entry .InspectableQuantity   `inspectable` given이 인스턴스화하는 `Inspectable` 클래스
++     entry .genericDuration   지속 시간을 받는 API를 위해, 시간의 물리량을 나노초 단위의 지속 시간으로 나타냄
++         단위가 `Normalizable to Seconds[1]`인 모든 `Quantity`(초, 분, 시간, 밀리초)는
++         `Abstractable across Durations to Long`이므로, sleep이나 타임아웃처럼 일반적인 지속
++         시간을 받는 곳이면 어디든 넘길 수 있습니다.
++     entry .specificDuration   나노초 단위의 지속 시간으로 만든 시간의 물리량
++         `.genericDuration`의 역입니다. `Instantiable across Durations from Long`이며, 요청한
++         시간 단위의 `Quantity`를 줍니다.
++   entry .MetricUnit   불투명한 `MetricUnit[units] <: Quantity[units]`, `quantitative.MetricUnit` 참고
++   entry .Temperature   켈빈 단위의 불투명한 `Temperature = Double`, `quantitative.Temperature` 참고
+
+@ 0 26 0 0da72fa37e70edca07229964ae861721
++         불투명 타입 `Temperature`의 컴패니언이며, 그 타입과 함께 `quantitative` 패키지로
++         익스포트됩니다.
++     entry .apply   `Temperature(kelvins)`: 켈빈으로 읽은 값에서 만든 온도
++     entry .showable   스코프에 있는 `TemperatureScale`로 온도를 렌더링함: `30.0 °C`
++         `TemperatureScale` given(`temperatureScales` 중 하나)과 `Decimalizer`가 필요하며,
++         그 눈금으로 읽은 값 뒤에 접미사를 붙여 씁니다.
++     entry .zeroic   `zero[Temperature]`: 절대 영도
++     entry .addable   `temperature + kelvins`: 온도를 `Quantity[Kelvins[1]]`만큼 올림
++     entry .addable2   `temperature + rankines`: 온도를 `Quantity[Rankines[1]]`만큼 올림
++     entry .subtractable   `temperature - kelvins`: 온도를 `Quantity[Kelvins[1]]`만큼 내림
++     entry .subtractable2   `temperature - rankines`: 온도를 `Quantity[Rankines[1]]`만큼 내림
++     entry .subtractable3   `temperature - temperature`: 그 차이, `Quantity[Kelvins[1]]`
++   entry .kelvin   온도를 켈빈으로 읽은 값
++       `Celsius(30).kelvin`은 303.15로, 저장된 값입니다.
++   entry .celsius   온도를 섭씨도로 읽은 값: 켈빈 값에서 273.15를 뺀 값
++   entry .fahrenheit   온도를 화씨도로 읽은 값
++   entry .rankine   온도를 랭킨도로 읽은 값: 켈빈 값에 5분의 9를 곱한 값
++   entry .underlying   물리량이 감싸는 `Double`, 메서드로
++       `quantity.underlying`는 단위를 잊은 맨 숫자로, 매크로가 산술을 만들 때 씁니다. `value`는
++       그 인라인 형태입니다.
++   entry .value   물리량이 감싸는 `Double`, 인라인
++       `(5*Metre).value`는 단위 없는 5.0이며, 숫자를 꺼내는 유일한 방법입니다. 인라인이므로
++       비용이 들지 않습니다.
++   entry .amount   `quantity.amount[name]`: 물리량의 측정 단위의 물리적 이름, 매크로로
++       `Amount[units]`와 같습니다. `Amount` given들에서 얻은 이름이거나, 컴파일 오류 _the name of
++       this amount is not known_입니다.
+
+@ 0 1 0 1b59400357b9c5f71ea605d9f820ea4d
++ entry .internal2   `Quantity` 컴패니언이 상속하는 확장 메서드의 트레이트
+
+@ 0 35 0 06933516b53ee6990d86aeefef9812ab
++       직접 사용하는 것이 아닙니다. `Protoquantity`는 물리량의 인스턴스 쪽 연산, 곧 `convert`,
++       `invert`, `normalize`, `sqrt`, `cbrt`, `units`, `express`, `dimension`을 확장 메서드로
++       담으며, `quantitative.internal.Quantity`가 이를 확장하므로 이 메서드들은 컴패니언에서
++       결정됩니다.
++   entry .Protoquantity   확장 메서드 `convert`, `invert`, `normalize`, `sqrt`, `cbrt`, `units`, `express`, `dimension`
++     entry #convert   `quantity.convert[Feet]`: 같은 물리량을 그 차원 중 하나의 다른 단위로 나타냄
++         `Feet`, `Metres`, `Rankines` 같은 단위 타입 생성자를 받아, 물리량에서 그 단위의
++         차원으로 재는 모든 성분을 그 단위로 다시 맞추고, 다른 차원의 성분은 그대로 둡니다.
++         `(3*Foot).convert[Metres]`는 0.914 m이고, `(π*Metre*Metre).convert[Feet]`는
++         제곱피트로 나옵니다. 물리량에 없는 차원의 단위를 지정하면 변환할 것이 없으므로 컴파일
++         오류가 납니다: _a
++         quantity of distance cannot be converted to units of time_. 비율은 `Ratio` given에서
++         직접, 또는 차원의 주 단위를 거쳐 얻으며, 없으면 컴파일 오류 _both operands represent the physical quantity distance, but the
++         conversion ratio between them is not known_가 납니다. 투명 인라인이므로 결과 타입은
++         코드가 컴파일될 때 계산됩니다.
++     entry #normalize   `quantity.normalize[Seconds[1]]`: 한 차원을 지수와 함께 쓴 단위로 변환함
++         `convert`와 같지만, 대상이 지수까지 모두 갖춘 `Units` 타입이며 `Normalizable` given을
++         통해 결정됩니다. `(2*Hour).normalize[Seconds[1]]`는 7200 s이고,
++         `(1*Inch).normalize[Metres[1]]`는 0.0254 m입니다. 다른 차원의 성분은 건드리지
++         않습니다.
++     entry #invert   역수, 모든 지수의 부호가 바뀜
++         `(2*Metre/Second).invert`는 미터당 0.5초, 곧 `Quantity[Seconds[1] &
++         Metres[-1]]`입니다. 투명 인라인입니다.
++     entry #express   텍스트로 나타낸 물리량, 스코프에 `Prefixes`가 있으면 미터법 접두사에 맞춰 크기를 조정함
++         `show`가 호출하는 것입니다. 스코프에 `Prefixes on units` given(또는 어떤 `Prefixes`든)이
++         있으면 값을 선택된 접두사의 배수로 나누고 단위 앞에 접두사 기호를 씁니다(`5.00 kB`).
++         그렇지 않으면 값을 `Decimalizer`가 서식화하는 대로 쓰며, 아주 크거나 작은 수에는 과학적
++         표기법으로 바꿉니다(`3.00×10⁸ m·s¯¹`).
++     entry #sqrt   제곱근, 모든 지수를 절반으로 줄임, 지수가 홀수이면 컴파일 오류
++         `(4*Metre*Metre).sqrt`는 2 m입니다. `Quantity.squareRoot`를 통해 결정되며, 이것은
++         지수가 홀수인 측정 단위를 거부합니다: _only quantities with units in even powers can have square
++         roots calculated_.
++     entry #cbrt   세제곱근, 모든 지수를 3으로 나눔, 나누어떨어지지 않으면 컴파일 오류
++         `Quantity.cubeRoot`를 통해 결정됩니다: _only quantities with units whose powers are
+
+@ 0 9 0 01095fb832b8bc9119fbf39a40849331
++     entry #units   물리량 뒤에 있는 기호-지수 맵, `Map[Text, Int]`로
++         인스턴스의 `quantity.units`는 그 뒤에 있는 기호에서 지수로 가는 `Map[Text, Int]`,
++         곧 `Map(t"m" -> 1, t"s" -> -2)`입니다. 코드가 컴파일될 때 결정되는 매크로입니다. 측정
++         단위의 단위를 텍스트로 나타낸 형태는 `Quantity.units[units]`입니다.
++     entry #dimension   물리량의 측정 단위의 물리적 이름: `velocity`, `area`, `chemical potential`
++         인스턴스의 `quantity.dimension`은 `Text`이며, 이름이 없으면 컴파일 오류
++         _quantitative:
++         there is no descriptive name for this physical quantity_가 납니다.
++         `Quantity.dimension[units]`처럼, 측정 단위의 차원 구성을 `Amount` given들 사이에서
++         찾아보는 매크로입니다.

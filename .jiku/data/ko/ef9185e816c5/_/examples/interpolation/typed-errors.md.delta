@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 1 0 0473520046be12b8037a232db8a5c380
++ # 컴파일할 때도 실행할 때도 하나의 파서
+
+@ 0 2 0 193aa5597461eb571ebbf1edc412db78
++ 리터럴은 컴파일러가 검사하므로 나중에 실패할 수 없습니다. 런타임에 도착하는 텍스트는 같은
++ 코드로 파싱되며, 그때의 실패는 타입에 이름이 드러난 오류입니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+@ 0 2 0 0edde055d4a237681176a6548da9d6fb
++ alternative 실패할 수 없는 리터럴
++   highlight media"text/plain"  컴파일러가 검사함
+
+% 1 1 0 11e94fd6b6287f5f0a9b1c51e083c96e
+
+% 0 1 0 092e8500674d196d07471e4af9cc2776
+
+@ 0 2 0 153918556aaf10cc03b237542858c6bf
++ alternative 실패할 수 있는 바깥의 텍스트
++   highlight raises..MediaType.Error  런타임의 같은 파서
+
+% 1 1 0 0e515908d7179a4301f2f59ceea06524
+
+% 0 1 0 038787ffebd303ad0f902c49214f1713
+
+% 0 1 0 139a61ed403091e118559c15f41a4c66
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 2 0 1fe9db3c956c3dd4054222989d109db3
++ [컴파일 타임과 런타임 사이에서 선택하기](../../soundness/modules/interpolation.md#choosing-between-compiletime-and-runtime)는
++ 둘 다 제공하는 관례를 설명합니다.

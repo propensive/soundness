@@ -1,0 +1,153 @@
+jiku 2 language
+
+@ 0 1 0 1f8691b1782495660b01673b3ac9d434
++   entry .Absement   거리·시간
+
+@ 0 1 0 0edadcd7e13188130ec3c32ae9d558c0
++   entry .Capacitance   거리⁻²·질량⁻¹·시간⁴·전류²
+
+@ 0 1 0 1e245efcb44da6420c310e395f81f5dc
++ entry .TemperatureScale   `Temperature`를 읽는 눈금: 접미사와 읽은 값
+
+@ 0 6 0 161c3d23bcbbd1ec0e6853ee867cd79c
++       네 눈금, 곧 `Celsius`, `Fahrenheit`, `Rankine`, 그리고 `temperatureScales`에서
++       given으로 주어지는 켈빈 눈금이 구현하는 트레이트이며, `Temperature.showable`이 스코프에
++       필요로 하는 given입니다. `suffix`는 읽은 값 뒤에 쓰이고(`°C`), `reading(temperature)`는
++       온도를 *이 눈금으로* 읽은 값이며(`Celsius.reading(Celsius(30))`는 30.0),
++       `unapply`는 눈금을 추출자로 쓸 수 있게 합니다: `case Celsius(reading) =>`. 각 눈금 객체에는
++       그 눈금으로 읽은 값에서 `Temperature`를 만드는 `apply`도 있습니다.
+
+@ 0 3 0 04812de87fd322af0d841a8215f10d35
++   entry #suffix   읽은 값 뒤에 쓰는 텍스트: `K`, `°C`, `°F`, `°R`
++   entry #reading   이 눈금으로 읽은 온도 값, `Double`로
++   entry #unapply   이 눈금으로 읽은 값을 추출함: `case Celsius(degrees) =>`
+
+@ 0 19 0 1bd8f1fe3387733e199f115b1c724aa7
++ entry .Dyne   다인, 힘의 CGS 단위, `MetricUnit`
++ entry .Erg   에르그, 에너지의 CGS 단위, `MetricUnit`
++ entry .Barye   바리, 파스칼의 10분의 1: 압력의 CGS 단위, `MetricUnit`
++ entry .Poise   푸아즈, 파스칼초의 10분의 1: 점성도의 CGS 단위, `MetricUnit`
++ entry .Galileo   갈, 초 제곱당 1센티미터: 가속도의 CGS 단위, `MetricUnit`
++ entry .Stokes   스토크스, 동점성도의 CGS 단위, `MetricUnit`
++ entry .Gauss   가우스, 자기 선속 밀도의 CGS 단위, `MetricUnit`
++ entry .Maxwell   맥스웰, 자기 선속의 CGS 단위, `MetricUnit`
++ entry .Oersted   에르스텟, 미터당 1000/4π암페어: 자기장 세기의 CGS 단위, `MetricUnit`
++ entry .Gilbert   길버트, 10/4π암페어: 기자력의 CGS 단위, `MetricUnit`
++ entry .Biot   비오, 10암페어: 전류의 CGS 단위, `MetricUnit`
++ entry .Emu   자기 모멘트의 전자기 단위, 10⁻³암페어 제곱미터, `MetricUnit`
++ entry .Franklin   프랭클린, 3.33564×10⁻¹⁰쿨롬: 전하의 CGS 단위, `MetricUnit`
++ entry .Debye   디바이, 3.33564×10⁻³⁰쿨롬미터: 전기 쌍극자 모멘트의 단위, `MetricUnit`
++ entry .Lambert   램버트, 휘도의 CGS 단위, `MetricUnit`
++ entry .Phot   포트, 조도의 CGS 단위, `MetricUnit`
++ entry .Langley   랭글리, 제곱미터당 41840줄, `MetricUnit`
++ entry .Kayser   카이저, 센티미터당 1의 파수, `MetricUnit`
++ entry .Darcy   다르시, 9.869233×10⁻¹³제곱미터: 투과율의 단위, `MetricUnit`
+
+@ 0 1 0 1c8e57c81e5d40151b971358c4543260
++ entry .Inches   인치, `Distance`의 영국식 단위: `Inches[power]`
+
+@ 0 4 0 1006221974ee76111588e3dcbbb26de8
++       기호는 `in`이며, 1인치는 0.0254미터입니다. 단위 값은 `Inch`입니다.
++   entry .designation   기호 `in`
++   entry .ratio   `Ratio[Inches[-1] & Metres[1], 0.0254]`: 1인치는 0.0254미터
++ entry .Feet   피트, `Distance`의 영국식 단위: `Feet[power]`
+
+@ 0 5 0 1038246be1a18d3b0c20c2daa857a701
++       기호는 `ft`이며, 1피트는 0.3048미터입니다. 단위 값은 `Foot`이며, `(3*Metre).convert[Feet]`는
++       9.84 ft입니다.
++   entry .designation   기호 `ft`
++   entry .ratio   `Ratio[Feet[-1] & Metres[1], 0.3048]`: 1피트는 0.3048미터
++ entry .Yards   야드, `Distance`의 영국식 단위: `Yards[power]`
+
+@ 0 4 0 05810d374dd32a2919d6e91604990478
++       기호는 `yd`이며, 1야드는 0.9144미터입니다. 단위 값은 `Yard`입니다.
++   entry .designation   기호 `yd`
++   entry .ratio   `Ratio[Yards[-1] & Metres[1], 0.9144]`: 1야드는 0.9144미터
++ entry .Miles   마일, `Distance`의 영국식 단위: `Miles[power]`
+
+@ 0 4 0 04139a2bc91c1ef50a8d4ded89269418
++       기호는 `mi`이며, 1마일은 1609.344미터입니다. 단위 값은 `Mile`입니다.
++   entry .designation   기호 `mi`
++   entry .ratio   `Ratio[Miles[-1] & Metres[1], 1609.344]`: 1마일은 1609.344미터
++ entry .Furlongs   펄롱, `Distance`의 영국식 단위: `Furlongs[power]`
+
+@ 0 4 0 11dd2cb54430e583136b34be56733427
++       기호는 `ly`입니다. 단위 값은 `Lightyear`입니다.
++   entry .designation   기호 `ly`
++   entry .ratio   `Ratio[Lightyears[1] & Metres[-1], 1.0570008340246154E-16]`: 1미터는 1.057×10⁻¹⁶광년
++ entry .Points   타이포그래피 포인트, `Distance`의 단위: `Points[power]`
+
+@ 0 5 0 1b23cd8c69831f5c19935f000201786f
++       기호는 `pt`이며, 1포인트는 1인치의 72분의 1, 곧 0.3528밀리미터입니다. 상대적인 `Ems`와
++       달리 인치와 미터로 변환할 수 있는 실제 길이입니다.
++   entry .designation   기호 `pt`
++   entry .ratio   `Ratio[Points[-1] & Metres[1], 3.5277777777777776E-4]`: 1포인트는 그만큼의 미터
++ entry .Picas   타이포그래피 파이카, `Distance`의 단위: `Picas[power]`
+
+@ 0 3 0 1bd25f3d6fedce9512688126411e91d5
++       기호는 `pc`이며, 1파이카는 12포인트, 곧 1인치의 6분의 1입니다.
++   entry .designation   기호 `pc`
++   entry .ratio   `Ratio[Picas[-1] & Metres[1], 0.004233333333333333]`: 1파이카는 그만큼의 미터
+
+@ 0 1 0 0ce73ad1f7acccc41fff345ba3421349
++ entry .Grains   그레인, `Mass`의 영국식 단위: `Grains[power]`
+
+@ 0 4 0 06684336247de2650612dacbfebbbc39
++       기호는 `gr`이며, 1그레인은 64.8밀리그램입니다. 단위 값은 `Grain`입니다.
++   entry .designation   기호 `gr`
++   entry .ratio   `Ratio[Kilograms[1] & Grains[-1], 0.00006479891]`: 1그레인은 그만큼의 킬로그램
++ entry .Drams   드램, `Mass`의 영국식 단위: `Drams[power]`
+
+@ 0 5 0 103598ef8008ad601813f577497716b8
++       기호는 `dr`이며, 1드램은 1.772그램입니다. 단위 값은 없으며, 1드램은
++       `Quantity[Drams[1]](1.0)`입니다.
++   entry .designation   기호 `dr`
++   entry .ratio   `Ratio[Kilograms[1] & Drams[-1], 0.0017718451953125]`: 1드램은 그만큼의 킬로그램
++ entry .Ounces   온스, `Mass`의 영국식 단위: `Ounces[power]`
+
+@ 0 4 0 1c659626824ed96b04fbdbfa23244631
++       기호는 `oz`이며, 1온스는 28.35그램입니다. 단위 값은 `Ounce`입니다.
++   entry .designation   기호 `oz`
++   entry .ratio   `Ratio[Kilograms[1] & Ounces[-1], 0.028349523125]`: 1온스는 그만큼의 킬로그램
++ entry .Pounds   파운드, `Mass`의 영국식 단위: `Pounds[power]`
+
+@ 0 4 0 03d0034fee54f8a40b28d3214e5c0819
++       기호는 `lb`이며, 1파운드는 0.4536킬로그램입니다. 단위 값은 `Pound`입니다.
++   entry .designation   기호 `lb`
++   entry .ratio   `Ratio[Kilograms[1] & Pounds[-1], 0.45359237]`: 1파운드는 0.45359237킬로그램
++ entry .Stones   스톤, `Mass`의 영국식 단위: `Stones[power]`
+
+@ 0 4 0 13475d0ca60fbcf61a349a13598cca0e
++       기호는 `st`이며, 1스톤은 14파운드, 곧 6.35킬로그램입니다. 단위 값은 `Stone`입니다.
++   entry .designation   기호 `st`
++   entry .ratio   `Ratio[Kilograms[1] & Stones[-1], 6.35029318]`: 1스톤은 6.35킬로그램
++ entry .Quarters   쿼터, `Mass`의 영국식 단위: `Quarters[power]`
+
+@ 0 4 0 1008a4c9eb8087b2018f81e92b30155e
++       기호는 `qr`이며, 1쿼터는 2스톤, 곧 12.7킬로그램입니다. 단위 값은 없습니다.
++   entry .designation   기호 `qr`
++   entry .ratio   `Ratio[Kilograms[1] & Quarters[-1], 12.70058636]`: 1쿼터는 12.7킬로그램
++ entry .Hundredweights   헌드레드웨이트, `Mass`의 영국식 단위: `Hundredweights[power]`
+
+@ 0 5 0 09970a4071038bdc157a994448059d12
++       기호는 `cwt`이며, 1헌드레드웨이트는 8스톤, 곧 50.8킬로그램입니다. 단위 값은
++       `Hundredweight`입니다.
++   entry .designation   기호 `cwt`
++   entry .ratio   `Ratio[Kilograms[1] & Hundredweights[-1], 50.80234544]`: 1헌드레드웨이트는 50.8킬로그램
++ entry .Tons   영국톤(롱톤), `Mass`의 영국식 단위: `Tons[power]`
+
+@ 0 3 0 12812edc6f5f501b11d72b235eb87bf8
++       기호는 `ton`이며, 20헌드레드웨이트, 곧 1016킬로그램입니다. 단위 값은 `Ton`입니다.
++   entry .designation   기호 `ton`
++   entry .ratio   `Ratio[Kilograms[1] & Tons[-1], 1016.0469088]`: 1톤은 1016킬로그램
+
+@ 0 4 0 0e85e9f1e929b9550cd3e5aa24c19a0d
++       기호는 `sd`이며, 86164.0905초로, 별에 대한 지구의 자전 주기입니다. 단위 값은
++       없습니다.
++   entry .designation   기호 `sd`
++   entry .ratio   `Ratio[Seconds[1] & SiderealDays[-1], 86164.0905]`: 항성일 하루는 86164.0905초
+
+@ 0 3 0 12f8597aaa26af821243e5cc625c3273
++   entry .MagneticConstant   μ₀, 진공의 투자율, 1.25663706127×10⁻⁶ N·A⁻²
++   entry .ElectricConstant   ε₀, 진공의 유전율, 8.8541878188×10⁻¹² F·m⁻¹
++   entry .CharacteristicImpedanceOfVacuum   Z₀, 376.730313412 Ω

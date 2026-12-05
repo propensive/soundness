@@ -1,0 +1,174 @@
+jiku 2 language
+
+@ 0 1 0 03e11e70016f3c9e06b420d724906b93
++ # Konvensi penamaan metode
+
+@ 0 5 0 0adab9a619d1f8cc0fe657a8151b4bb3
++ Dokumen ini mendefinisikan makna kanonis dari metode factory dan inisialisasi bernama yang
++ digunakan secara konsisten di seluruh basis kode. Untuk alasan *mengapa* nama-nama dipilih seperti
++ adanya — metode pembentuk frasa, parameter tipe sepanjang kata, dan keunikan di seluruh namespace
++ — lihat [penamaan](../philosophy/naming.md) dan [prosa yang elegan](../philosophy/elegant-prose.md).
+
+@ 0 1 0 03d183e4e326b30919e360b515dd8617
++ ## Nama standar
+
+@ 0 1 0 15bdca24cb76d3bf12dff81f81950fea
++ Setiap nama memiliki satu makna; bagian-bagian di bawah ini memberikan masing-masing secara lengkap:
+
+% 2 1 0 05111a77653eae0513c69c39cf24d309
+
+@ 0 12 0 0e1142eed29bfea40ff65219120a1c2f
++ column  Nama
++ column  Status
++ column  Makna
++ column  Contoh
++ row  `apply`  standar  factory bawaan, digunakan bila memungkinkan
++ row  `build`  standar  perakitan yang digerakkan oleh callback dari pemanggil  `Data.build`, `Text.build`, `Specification.build`
++ row  `create`  standar  mewujudkan sumber daya di sistem eksternal  direktori, berkas, socket, FIFO
++ row  `make`  standar  konstruksi dari input bernama dinamis, di samping `apply` yang sudah ada
++ row  `initialize`  standar  konteks baru untuk satu eksekusi operasi yang dapat diulang  `Hash.initialize`, `Aes.initialize`
++ row  `init`  nonstandar  hanya `Git.init`, mengikuti perintah `git init`  `Git.init`
++ row  `construct`  nonstandar  hanya `wisteria.ProductDerivation.construct`  `ProductDerivation.construct`
++ row  `of`  nonstandar  cast privat yang mempersempit tipe menjadi `X of Y`
+
+% 1 1 0 0f33c31fcdee626301644907633d969a
+
+% 0 1 0 17a0192866c35e6b00588126be21f3f3
+
+@ 0 3 0 194f1dfb395f601919e8db1318a5e76e
++ Metode factory standar Scala. Digunakan bila memungkinkan. Semua nama lain dalam dokumen ini ada
++ karena `apply` tidak dapat digunakan — biasanya karena konflik resolusi overload dengan `apply` yang
++ sudah ada.
+
+% 0 1 0 1587cb14a269644a11f50580bfb3040b
+
+@ 0 2 0 1b4ef045e70539751d169607489ca6c5
++ Merakit sebuah instans melalui callback dari pemanggil yang menggerakkan konstruksinya. Dua bentuk
++ konkretnya adalah:
+
+@ 0 6 0 0732f7cd3592b8bf1056d759a3a43a21
++ - **Alokasi → mutasi → pembekuan**: struktur antara yang mutabel dialokasikan, diteruskan ke lambda
++   pemanggil untuk diisi, lalu dibekukan menjadi hasil yang imutabel. Contoh: `Data.build`,
++   `Array.scribe`, `Text.build`.
++ - **Perakitan yang digerakkan callback dari data sumber**: pemanggil menyediakan fungsi yang
++   menentukan cara mengekstrak atau mentransformasi field dari nilai asal. Contoh:
++   `Specification.build`, `Addressable.build`.
+
+@ 0 2 0 132ea1f351cdc8be119bc29194023d6d
++ Dalam kedua bentuk, pemanggil mengendalikan proses perakitan melalui argumen fungsi alih-alih
++ menyediakan nilai jadi secara langsung.
+
+% 0 1 0 0f0f0e2fb7f320fa1cc5a63efc05fc2c
+
+@ 0 4 0 05087d5dcc2e87cd0df908e02785ea74
++ Mewujudkan sumber daya di sistem eksternal, dan selalu memiliki efek samping. Digunakan untuk sumber
++ daya sistem berkas (direktori, berkas, socket, FIFO). Padanan dari `apply`/`build` untuk operasi
++ yang tidak murni.
+
+% 0 1 0 1873a23489c3c36b0f199470c3d85b28
+
+@ 0 4 0 072c23fdde042b491ce667733c2a2e64
++ Membangun nilai dari input bernama dinamis, dan berpadanan dengan implementasi
++ `applyDynamicNamed`. Meskipun factory lain dapat menggunakan parameter dengan nama dinamis, `make`
++ digunakan jika sudah ada metode `apply` lain yang tidak dinamis.
+
+% 0 1 0 09dadde8cb66d43d047503c45ea29022
+
+@ 0 7 0 0bac543749c63a2019f4c54eac969217
++ Mengembalikan konteks operasional baru untuk operasi yang dapat diulang. Contohnya antara lain
++ eksekusi hash-digest baru (`Hash.initialize`), instans cipher (`Aes.initialize`), transport berkas
++ yang terbuka (`Openable.initialize`), atau sesi baru (`McpServer.initialize`). Operasinya dapat
++ murni atau melibatkan perolehan sumber daya; yang menyatukan kasus-kasus ini adalah bahwa hasilnya
++ mewakili awal dari satu penggunaan operasi yang dapat dimulai lagi dari awal.
+
+@ 0 1 0 1a58b0e6bb5f83d00fed5a36a97e4ad0
++ ## Nama nonstandar
+
+% 0 1 0 15dad777cf39f0a4010ae37861b9fb27
+
+@ 0 2 0 1855054d6b9a80c70c3839961d6576b4
++ Hanya digunakan untuk `Git.init`, yang mengikuti penamaan perintah CLI `git init`. Di tempat lain,
++ `initialize` lebih diutamakan.
+
+% 0 1 0 1e92a0c0e4f46ce8181792b70b39f4d0
+
+@ 0 3 0 18e5aff42653ad911f8af18a8862e953
++ Dicadangkan khusus untuk `wisteria.ProductDerivation.construct`. Ini adalah kasus khusus yang
++ disengaja yang digunakan dalam derivasi typeclass waktu kompilasi dan tidak mengikuti skema
++ penamaan factory yang umum.
+
+% 0 1 0 14e2e0a3a949744e08288c970ed8c21a
+
+@ 0 4 0 0e5462cb1c2bad5a14d377b49f92ad18
++ Hanya digunakan sebagai metode instans yang mempersempit tipe menjadi bentuk berparameter phantom
++ `X of Y`. Body-nya selalu berupa cast (`asInstanceOf`), dan tipe kembaliannya secara harfiah adalah
++ `this.type of topic`. Metode-metode ini privat bagi paketnya masing-masing.
+
+@ 0 1 0 09851360f6913ae00e36d0bb49639d4a
++ ## Prefiks `unsafe`
+
+@ 0 5 0 1c3e739d695f9de00fe56df7961f0db7
++ Metode yang menerima `vacuous.Unsafe` sebagai parameter `using` digerbangi: pemanggilnya harus
++ memegang token tersebut, yang dalam praktiknya berarti menulis `(using Unsafe)` atau berada di dalam
++ blok `unsafely`. Setiap metode seperti itu dinamai dengan prefiks `unsafe` diikuti huruf kapital —
++ `unsafeBuffer`, `unsafeAttested`, `unsafeChild` — sehingga batasnya terlihat di lokasi pemanggilan
++ dan tidak hanya dalam signature.
+
+@ 0 4 0 0a3b769253dacf9919964dd01c8de7ea
++ Hal ini diperiksa. Aturan Consequent `S1.1` bersifat `strict` untuk setiap komponen, sehingga
++ metode yang digerbangi dengan nama biasa menggagalkan build. Jika namanya tidak dapat diberi
++ prefiks, metodenya diganti nama alih-alih dikecualikan: `Regex.apply(parts)(using Unsafe)` menjadi
++ `Regex.unsafeFrom(parts)`.
+
+@ 0 3 0 036ec849c45cffc50eaa0c7faba0005c
++ Dua definisi berada di luar aturan ini karena keduanya tidak memiliki nama untuk diberi prefiks:
++ konstruktor, dan `given`, yang di-summon berdasarkan tipe. Keduanya tetap digerbangi, dan argumen
++ tentang mengapa gerbangnya sahih ditempatkan dalam komentar di sampingnya.
+
+@ 0 2 0 02fd982e0c8f66941ead3185c26de225
++ Kebalikannya — metode berprefiks `unsafe` harus digerbangi — adalah `S1.2`, dan untuk saat ini
++ bersifat advisory alih-alih ketat. Delapan definisi melanggarnya:
+
+% 2 1 0 0fe376c0e9ac1b3618138b344e57a631
+
+@ 0 2 0 04d97bbd107ea5781a8c8760265dea44
++ column  Komponen
++ column  Definisi
+
+% 0 1 0 01f22307b9002ced1028d7065ee284ee
+
+@ 0 1 0 0c8223e0db0ff23a17af6ed4966fec93
++ row  vacuous  `Optional.unsafeGet` (privat bagi kelompok ekstensinya)
+
+% 0 1 0 03baf2dc658d817f0cf9d236a3d8bd2c
+
+% 0 1 0 04a20e72f90900330a4a0c029413c786
+
+% 1 1 0 1c0e93a3adfa6c2814bd846956d56b4d
+
+@ 0 1 0 04d3eea5f681c6011b566c011fc7a9ac
++ (`archimedes.Ergo.unsafeInterpolate` sudah digerbangi sejak pengurasan strategi ambien.)
+
+@ 0 8 0 125d0e603d9b774006380070d124d5eb
++ Menggerbangi definisi-definisi itu memang diinginkan dan dilacak sebagai tindak lanjut, bukan
++ ditolak: sebuah uji coba menemukan bahwa perubahan itu menjangkau ratusan lokasi pemanggilan,
++ sebagian besar berupa pemanggilan blok titik dua (`Array.unsafeFrozen:` atas argumen yang
++ diindentasi) yang tidak dapat menerima daftar argumen tambahan tanpa distrukturkan ulang.
++ `Optional.unsafeGet` membutuhkan perubahannya sendiri terlebih dahulu: metode itu berada dalam
++ kelompok ekstensi yang membawa klausa `using Optionality[optional.type]`, dan `(using Unsafe)` yang
++ eksplisit malah terikat pada klausa terdepan itu, sehingga metode tersebut harus keluar dari
++ kelompoknya sebelum dapat digerbangi.
+
+@ 0 3 0 0cd3d8201553f7c51ec5e69b9ac52c78
++ Sampai saat itu, sensus menghitungnya sebagai `unsafe-ungated`, yang merupakan catatan yang dapat
++ diandalkan: peringatan `S1.2` dibuang setiap kali kompiler sudah melaporkan sesuatu pada posisi
++ yang melingkupinya di berkas yang sama.
+
+@ 0 2 0 00480bd6a9cd8336001ec06974cbccb7
++ Prefiks itu adalah penanda, bukan izin. Prefiks itu menyatakan bahwa sebuah jaminan berhenti di
++ sini, yang merupakan awal dari argumen tentang mengapa hal itu sahih, bukan akhirnya.
+
+@ 0 3 0 1e60644f1f450d7e0a0431151fd8460a
++ `unsafely` sendiri tidak tercakup: prefiksnya harus berupa kata utuh — `unsafe` saja, atau `unsafe`
++ diikuti huruf kapital — sehingga blok yang menyediakan token itu dikecualikan secara konstruksi,
++ sedangkan metode yang dinamai `unsafe` saja tidak.

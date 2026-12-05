@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 16 0 18f036c6a2fc3b720614cc7c50eae447
++ column  Kode
++ column  Alasan
++ column  Makna
++ column  Pesan
++ column  Penyelesaian
++ row  `↯/s.89.1.1`  `MissingTable`  Tabel wajib yang diidentifikasi oleh `tag` tidak ditemukan dalam berkas fon.  `↯/s.89.1.1 the font could not be used because the table cmap was not found`  Gunakan fon yang memuat tabel-tabel wajib; banyak alat subsetting fon dapat membuang tabel wajib.
++ row  `↯/s.89.1.2`  `UnknownFormat`  Sebuah tabel ditemukan, tetapi isinya tidak cocok dengan versi format mana pun yang dapat dibaca Phoenicia.  `↯/s.89.1.2 the font could not be used because the table contains data in an unknown format`  Gunakan fon yang mematuhi versi spesifikasi OpenType/TrueType yang didukung.
++ row  `↯/s.89.1.3`  `MagicNumber`  Byte awal fon tidak cocok dengan magic number yang diharapkan, yang menandakan bahwa berkas itu bukan fon yang dikenali Phoenicia.  `↯/s.89.1.3 the font could not be used because the font did not contain expected check data`  Pastikan berkas itu fon TrueType atau OpenType dan tidak rusak; periksa bahwa berkas dibuka dalam mode biner.
++ row  `↯/s.89.1.4`  `MissingEncoding`  Fon itu tidak mendeklarasikan pemetaan karakter-ke-glif yang dapat dipakai pembaca ini.  `↯/s.89.1.4 the font contains no usable character encoding`  Gunakan fon dengan subtabel `cmap` Unicode. Fon yang hanya membawa pengodean Macintosh lama atau pengodean simbol tidak dapat memetakan karakter ke glif.
++ row  `↯/s.89.1.5`  `UncoveredWeight`  Penyediaan itu tidak menawarkan face pada ketebalan yang diminta.  `↯/s.89.1.5 the font could not be used because Inter is not provided at weight 700`  Sematkan berkas dengan ketebalan itu (atau fon variabel yang sumbu `wght`-nya mencakupnya), deklarasikan ketebalan itu dalam cakupan penyediaan yang ditautkan, atau minta ketebalan yang dimiliki penyediaan itu.
++ row  `↯/s.89.1.6`  `UncoveredSlant`  Penyediaan itu tidak memiliki face miring (atau face tegak).  `↯/s.89.1.6 the font could not be used because Inter is not provided in an italic face`  Tambahkan berkas miring ke penyediaan itu, atau atur face menjadi tegak.
++ row  `↯/s.89.1.7`  `UncoveredStretch`  Penyediaan itu tidak menawarkan face pada lebar yang diminta.  `↯/s.89.1.7 the font could not be used because Inter is not provided at a stretch of 75.0%`  Tambahkan berkas condensed atau expanded, atau gunakan lebar normal.
++ row  `↯/s.89.1.8`  `UnknownAxis`  Face itu memvariasikan sumbu yang tidak dimiliki fon.  `↯/s.89.1.8 the font could not be used because Inter has no variation axis opsz`  Periksa tabel `fvar` fon untuk melihat sumbu yang didefinisikannya; `Sfnt.fvar` mendaftarkannya.
++ row  `↯/s.89.1.9`  `AxisOutOfRange`  Face itu menetapkan sebuah sumbu ke nilai di luar rentang yang diterima fon.  `↯/s.89.1.9 the font could not be used because Inter does not admit 950.0 on its wght axis`  Jaga nilainya di antara minimum dan maksimum sumbu itu.
++ row  `↯/s.89.1.10`  `MissingFeature`  Face itu mengaktifkan fitur tata letak yang tidak diimplementasikan oleh tabel `GSUB` dan `GPOS` fon.  `↯/s.89.1.10 the font could not be used because Inter does not implement the layout feature onum`  Gunakan fon yang mengimplementasikan fitur itu, atau hapus pengaturannya; `Sfnt.features` mendaftarkan apa yang diimplementasikan sebuah berkas.
++ row  `↯/s.89.1.11`  `TruncatedTable`  Sebuah tabel bertata letak tetap, yang diidentifikasi oleh `tag`, lebih pendek daripada tata letak itu.  `↯/s.89.1.11 the font could not be used because the table head is shorter than its layout`  Berkas itu terpotong atau direktori tabelnya salah; dapatkan salinan fon yang utuh.

@@ -1,0 +1,53 @@
+jiku 2 language
+
+@ 0 9 0 1a241fe6c66dbd9507172f836d70279f
++       Antrean dan daemon penulis menjadi milik **lokasi pemanggilan** dan tujuannya: setiap
++       `Logger` yang dibangun pada posisi sumber yang sama untuk tujuan yang setara berbagi satu,
++       sehingga given yang dievaluasi ulang pada setiap summon tidak memulai thread baru setiap
++       kali, dan helper yang membangun `Logger(path)` untuk path yang berbeda dari satu baris
++       mendapatkan satu antrean untuk masing-masing.
++   entry #accepts   apakah logger mencatat peristiwa pada sebuah level: pada atau di atas ambangnya
++   entry #submit   mengantrekan peristiwa yang telah ditranskripsikan untuk diformat dan ditulis, pada sebuah level dan timestamp
++       Dipanggil oleh `Loggable.fanOut` begitu `#accepts` dan `admits` lolos; peristiwa diformat
++       pada thread pemanggil dan rekamannya diantrekan untuk daemon penulis. Biasanya tidak
++       dipanggil langsung.
+
+@ 0 4 0 1f408433dcd1404302e9905c86c98c22
++ entry .dateFormat   pola tanggal dan waktu dari format-format bertimestamp: `2026-Nov-04 09:30:00.250`
++     Sebuah `java.time.format.DateTimeFormatter` untuk `yyyy-MMM-dd HH:mm:ss.SSS` dalam zona
++     waktu bawaan JVM, yang dipakai oleh `timestampedLogFormat` dan `ansiTimestampedLogFormat`.
++     Ia imutabel, sehingga aman dipakai dari beberapa thread.
+
+@ 0 18 0 04ccd8bc38e978cb08d9b89461024798
++       `timestampedLogFormat` dan `untimestampedLogFormat` memformat nilai `Communicable` apa
++       pun, `ansiTimestampedLogFormat` dan `googleCloudPlatformLogFormat` hanya `Message`, yang
++       menjadi tujuan transkripsi setiap peristiwa oleh `Logger[…, Message]`.
++       `textLevelLogFormat` dan `teletypeableLogFormat`, yang menampilkan `Log.Level`, dipakai
++       oleh yang lain.
++   entry .timestampedLogFormat   satu baris teks: tanggal dan waktu, level dalam kurung siku, dan pesannya
++       `2026-Nov-04 09:30:00.250 [INFO] server listening on 8080`, diakhiri baris baru, untuk
++       peristiwa `Communicable` apa pun, dengan timestamp yang diformat oleh `dateFormat`.
++   entry .untimestampedLogFormat   satu baris teks: level dalam kurung siku, dan pesannya
++       `[INFO] server listening on 8080`, diakhiri baris baru, untuk peristiwa `Communicable`
++       apa pun. Cocok untuk tujuan yang menambahkan timestamp sendiri, seperti `Syslog`.
++   entry .textLevelLogFormat   menampilkan `Log.Level` sebagai `FINE`, `INFO`, `WARN` atau `FAIL`
++       `Showable` untuk `Log.Level` yang disisipkan oleh format-format teks.
++   entry .ansiTimestampedLogFormat   teletype: tanggal dan waktu yang diredupkan, level dengan latar berwarna, `>` dan pesannya
++       Sebuah `Message is Inscribable in Teletype`, untuk terminal, di `eucalyptus.ansi`. Ia
++       memerlukan `LogPalette` dalam cakupan untuk warnanya. Pesan dipotong menjadi baris-baris
++       paling panjang 76 karakter, dan setiap baris lanjutan diindentasi agar sejajar di bawah
++       pesan pada baris pertama. Dengan `Out` sebagai tujuan, ia juga memerlukan
++       `writables.outTeletypeWritable` dan sebuah `Stdio`.
+
+@ 0 11 0 190478ab175d462714e45d0774375a5a
++       Setiap rekaman diakhiri baris baru.
++   entry .teletypeableLogFormat   menampilkan `Log.Level` sebagai label tebal dengan warna `LogPalette` untuk level-nya
++       `Teletypeable` untuk `Log.Level` yang dipakai `ansiTimestampedLogFormat`, di
++       `eucalyptus.ansi`. Ia memerlukan `LogPalette`.
++   entry .googleCloudPlatformLogFormat   satu objek JSON ringkas per peristiwa, dengan `severity` dan `message`
++       Sebuah `Message is Inscribable in Text`, di `eucalyptus.gcp`, yang menulis
++       `{"severity":"WARNING","message":"…"}`, bentuk terstruktur yang dibaca agen logging Google
++       Cloud dari output standar sebuah kontainer. Level-level dipetakan ke `DEBUG`, `INFO`,
++       `WARNING` dan `ERROR`; pesannya berupa teks polos, tanpa gaya. Tidak ada timestamp yang
++       ditulis, karena agen mencatat timestamp sendiri. Setiap rekaman diakhiri baris baru: satu
++       objek per baris.

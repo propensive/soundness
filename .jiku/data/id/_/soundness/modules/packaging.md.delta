@@ -1,0 +1,204 @@
+jiku 2 language
+
+@ 0 1 0 1b0daa41894eebb60b141f4b1a00beab
++ ## Pengemasan
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 4 0 14c51e664a414f8219ceff17526464f2
++ Aplikasi yang dibangun dengan pustaka-pustaka ini adalah sebuah JAR, dan JAR yang membawa setiap
++ dependensi yang dibutuhkannya berukuran besar. Sebuah tool baris perintah sepanjang beberapa
++ ratus baris mengirimkan puluhan megabyte kode pustaka, yang sebagian besarnya sudah diterbitkan
++ di suatu tempat publik. Burdock membuat JAR itu *ramping*, tanpa membuatnya rapuh, dalam tiga
++ langkah:
+
+% 2 1 0 14230c6cb7c210f11a5a165d650cee1e
+
+@ 0 6 0 1cb9b19d19c31b8c1219693b03342423
++ column  Kapan
++ column  Langkah
++ column  Yang dilakukan
++ row  pada waktu kompilasi  `externalize`  mencatat dependensi-dependensi yang dipakai untuk membangun aplikasi, sebagai hash konten alih-alih koordinat
++ row  setelah build  `repackage`  menulis ulang JAR, mengganti setiap dependensi yang memiliki rumah publik dengan referensi ke sana, dan mempertahankan yang tidak memilikinya
++ row  pada waktu eksekusi  pemuat bootstrap  mengambil dependensi yang direferensikan, memverifikasi masing-masing terhadap hash-nya, menyimpannya di cache, lalu memulai aplikasi
+
+% 1 1 0 16555012e229a10a05448c95cad92d25
+
+@ 0 2 0 04a0d0d3b5d6878810e5bd7095ec2f9d
++ Jadi peluncuran pertama mengunduh, setiap peluncuran berikutnya instan, dan dependensi yang telah
++ berubah sejak build tidak dapat dimuat.
+
+@ 0 1 0 0d19f320e2d0d2620a52941822eb4c9c
++ ### Tentang hash konten
+
+@ 0 6 0 10cf97c561130af41976a159c6e3b898
++ Tool build mengidentifikasi dependensi menurut koordinat, yaitu sebuah grup, nama dan versi, dan
++ percaya bahwa koordinat yang sama akan di-resolve menjadi byte yang sama di mana pun. Burdock
++ mengidentifikasinya menurut SHA-256 dari JAR yang benar-benar dibaca kompiler. Itulah klaim yang
++ lebih kuat. Referensi dalam JAR yang dikemas ulang menamai byte-byte yang persis, dan bootstrap
++ menolak hal lain, baik karena sebuah registry menyajikan build yang berbeda di bawah versi yang
++ sama, maupun karena sebuah unduhan dirusak di tengah jalan.
+
+@ 0 6 0 02fa5a079449d24b1a0994ec2ede1e1c
++ Hash itu juga memisahkan *di mana* sebuah dependensi berada dari *apa* dependensi itu.
++ Pengemas ulang menanyakan kepada [deps.dev](https://deps.dev/) artefak Maven mana yang memiliki
++ hash itu, dan mengonsultasikan aset rilis dari repositori GitHub mana pun yang disebut sebagai
++ petunjuk. Dependensi yang tidak ditemukan di keduanya di-inline dari cache lokal. Dengan demikian
++ invarian kelengkapan terjaga: setiap dependensi direferensikan atau hadir. Hash yang bukan
++ keduanya menghentikan pengemasan ulang dengan galat, dan tidak menghasilkan JAR yang akan gagal
++ kemudian.
+
+@ 0 1 0 0bba43e332729c3b196875394a062140
++ ### Mengeksternalisasi sebuah aplikasi
+
+@ 0 5 0 1f3541be5335c0a81b5d8db805f62a61
++ Aplikasi membungkus titik masuknya dalam `externalize`. Pada [waktu eksekusi][runtime], makro
++ itu membiarkan body-nya. Pada [waktu kompilasi][compiletime], ia menangkap classpath build,
++ menghitung hash setiap JAR dependensi, membuat hard link-nya ke dalam cache Burdock di
++ `~/.cache/soundness/jars/<sha256>.jar`, sehingga byte-byte itu tetap dapat diambil menurut hash
++ di mesin build, dan menyematkan daftar hash sebagai sumber daya `META-INF/burdock.deps` dalam
++ output kompilasi:
+
+% 0 1 0 0647b574ba405a220c6097163df25100
+
+% 0 1 0 05f2ae76781bc53c0f28815590cdc90c
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 033fe44ed6e01bfd0c3efead550afbdf
+
+% 0 1 0 057e78b5bd6b542d17e4fa1cb19ac86f
+
+% 0 1 0 16e3cb87267665ba0c4fcb222abd3350
+
+% 0 1 0 069065b92fc2f0791e5da167e0dd364f
+
+% 0 1 0 105555d1194126fb1d16e5cc7cf5e7d5
+
+% 1 1 0 037343ccca56c0231345cf72d35c1a77
+
+@ 0 2 0 06760153eb9b24d015468b3853df424c
++ Tidak ada hal lain pada aplikasi yang berubah. Aplikasi itu tetap dibangun, diuji dan
++ dijalankan sebagai JAR biasa, dan sumber daya yang disematkan itu tidak berpengaruh hingga
++ pengemas ulang membacanya.
+
+@ 0 1 0 0c38defe50d79b5d049c0720d2f06f55
++ ### Pengemasan ulang
+
+@ 0 3 0 059a71266612d0eb1c8be089cc937792
++ Titik masuk `soundness.repackage` diluncurkan terhadap JAR aplikasi. Ia menemukan JAR itu dengan
++ mencari sumber daya `META-INF/burdock.deps` di classpath-nya sendiri, lalu menulisnya ulang di
++ tempat:
+
+% 0 1 0 15a5f1f7e49cceab1ba03bc009fa86b5
+
+% 0 1 0 0acc1b6ee82e24010c5e73c2e658d1cc
+
+% 1 1 0 1244ad88a31f11cf040180aabb4fe2cb
+
+@ 0 6 0 0f80287225b88ea21681ef380db91aec
++ Setiap petunjuk `--github owner/repo` menamai sebuah repositori yang aset rilisnya menjadi sumber
++ unduhan. Opsi itu boleh diulang, atau nilai-nilainya dipisahkan dengan koma. GitHub tidak
++ menyimpan indeks global menurut hash, sehingga petunjuk-petunjuk itu diindeks di awal, dengan
++ beberapa permintaan untuk setiap repositori, dengan memperhatikan variabel lingkungan
++ `GITHUB_TOKEN` jika ditetapkan. Petunjuk itu dikonsultasikan sebelum deps.dev, karena repositori
++ yang disebut pengguna lebih diutamakan daripada indeks global. Dalam JAR yang ditulis ulang,
++ setiap kelas mengalami salah satu dari tiga nasib:
+
+% 2 1 0 18319e59cbae003d08f8712c7f829971
+
+@ 0 5 0 1f9795c7f46832720aaa14f5665010a5
++ column  Kelas milik
++ column  Diperlakukan
++ row  aplikasi  dipertahankan
++ row  dependensi yang dapat di-resolve  dibuang, dan direferensikan sebagai gantinya
++ row  dependensi yang tidak dapat di-resolve  di-inline
+
+% 1 1 0 190ca61ee517f40b0019590a1fe52ed7
+
+@ 0 2 0 00a9ca4d7968cb9f1bd5196f9cb8380e
++ JAR itu membawa tepat satu kelas tambahan, `burdock.Bootstrap`, yaitu pemuat waktu eksekusi.
++ Manifesnya mencatat pengaturan itu:
+
+% 2 1 0 02c089334ab5b7ac1160e14e6911203c
+
+@ 0 2 0 16dd1442bc0882550fa8fd2a0f993127
++ column  Atribut
++ column  Memuat
+
+% 0 1 0 07c5312ccffc52c505f68bf1447cfc34
+
+@ 0 3 0 10c276d9415b46a71c2434564d7dbb7e
++ row  `Burdock-Main`  titik masuk milik aplikasi itu sendiri, yang dimulai bootstrap begitu classpath terakit
++ row  `Burdock-Require`  setiap dependensi yang dieksternalisasi sebagai `<sha256>:<url>`, dalam urutan classpath
++ row  `Burdock-Verbosity`  apa yang dicetak bootstrap selama mengambil: `silent`, sebagaimana ditulis pengemas ulang, atau `error`, `info` atau `debug`
+
+% 1 1 0 18003f635349f7941247abb38da0ad66
+
+@ 0 3 0 07102712227a7234180a15743d9e732b
++ Perintah itu mencetak ringkasan, berisi entri yang dibaca dan ditulis, kelas yang dipertahankan,
++ di-inline dan dibuang, serta setiap persyaratan yang dieksternalisasi. Ia menggambar bilah
++ kemajuan selama me-resolve, hanya pada terminal sungguhan, sehingga output yang dialihkan tetap
++ bersih.
+
+@ 0 6 0 1a07fe67f310e6511400d8dcca75b306
++ Pekerjaan yang sama tersedia sebagai panggilan pustaka, `Repackager.repackage`. Ia menerima path
++ input dan output, sebuah `Repackager.Resolver` dari hash ke URL, sebuah `Repackager.CacheReader`
++ untuk cache lokal, byte-byte kelas bootstrap dan sebuah callback kemajuan, lalu mengembalikan
++ `Repackager.Summary` alih-alih mencetak apa pun. Titik masuk baris perintah adalah penampilan
++ tipis dari panggilan itu, dan `DepsDev.mavenUrl` serta `GitHub.index` adalah dua resolver yang
++ dikomposisikannya.
+
+@ 0 1 0 05dc6fafc04f6a6b1aecf946de1c9304
++ ### Menjalankan JAR yang dikemas ulang
+
+@ 0 6 0 18e7bde3f55af00002ab7c2c83a9da7c
++ JAR yang dikemas ulang dijalankan dengan `java -jar app.jar`, persis seperti sebelumnya.
++ Bootstrap membaca `Burdock-Require`, dan mengunduh setiap persyaratan yang belum ada di
++ `~/.cache/soundness/jars/`, secara paralel, dibatasi pada segelintir koneksi untuk setiap host.
++ Ia memverifikasi SHA-256 setiap unduhan terhadap hash di manifes, membangun classpath dalam
++ urutan manifes, lalu memanggil `Burdock-Main`. Ketidakcocokan checksum menghentikan peluncuran.
++ Aplikasi tidak pernah dimulai dengan byte selain yang dipakai untuk membangunnya.
+
+@ 0 4 0 003aff3be9ee4b4d1aeadaeb2dd32062
++ Peluncur yang menyupervisi proses awal, seperti yang dilakukan peluncur [daemon](daemons.md),
++ dapat memantau kemajuan unduhan dengan menetapkan properti sistem `burdock.progress` ke sebuah
++ path berkas. Bootstrap menulis `<completed> <total> <bytes>` ke berkas itu secara atomik sambil
++ berjalan. Peluncur yang tidak dapat membaca berkas itu beralih ke tenggat tetapnya.
+
+@ 0 1 0 0cc2c6ad40b665a60a8186deeb082e3f
++ ### Galat
+
+@ 0 1 0 0f63fc85c4e5152d02f32e91b9b452e7
++ Pengemasan ulang melaporkan kegagalannya dengan dua galat, dan pencarian yang tidak menemukan
++ apa pun dengan galat ketiga:
+
+% 2 1 0 0fcbd9c7a4a9b4ee09a50c0abc72d8da
+
+@ 0 5 0 14eb225712cef7a0089e226236b9612e
++ column  Galat
++ column  Dimunculkan ketika
++ row  `Repackager.UserError`  JAR tidak dibangun dengan Burdock, berupa direktori dan bukan berkas, sebuah argumen cacat, atau rilis sebuah repositori GitHub tidak dapat didaftar
++ row  `Repackager.RepackageError`  JAR tidak dapat ditulis ulang: tidak memiliki manifes atau `Main-Class`, atau sebuah dependensi tidak diterbitkan maupun di-cache
++ row  `DepsDev.Unresolved`  pencarian di deps.dev tidak menemukan apa pun, yang diperlakukan pengemas ulang sebagai "tidak diterbitkan" alih-alih sebagai kegagalan
+
+% 1 1 0 1ccbc407bde80021149bb8ce9ce1ae99
+
+@ 0 2 0 088c01e63b0a1abd12fcd42b0fa0820b
++ Resolusi dicatat melalui `DepsEvent`, dengan satu peristiwa untuk setiap hash yang di-resolve,
++ sehingga sebuah eksekusi dapat diaudit sesudahnya.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 8 0 1c481219ae82588b1d1d8261e53dbff3
++ - [Arsip](archives.md) mendeskripsikan format ZIP yang merupakan wujud sebuah JAR, dan prefiks
++   yang membuatnya dapat dieksekusi.
++ - [Kompiler](compiler.md#producing-artifacts) membangun JAR yang kemudian dikemas ulang.
++ - [Daemon](daemons.md) dan [LSP](lsp.md#a-thin-launcher) mendeskripsikan peluncur-peluncur yang
++   dikirimkan sebagai JAR tipis.
++ - [Hashing](hashing.md) mendeskripsikan digest SHA-256 yang mengidentifikasi setiap dependensi.
++ - [Classpath](classpath.md) mendeskripsikan classpath yang dirakit bootstrap.
++ - [CLI](cli.md) dan [pengelolaan versi](versioning.md) mendeskripsikan aplikasi dan manifes yang
++   dikemas.

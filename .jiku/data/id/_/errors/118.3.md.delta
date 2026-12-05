@@ -1,0 +1,40 @@
+jiku 2 language
+
+% 0 1 0 0ea178d04a4a16ec15d0310b2e2d3f79
+
+@ 0 1 0 0cf274ebaf50c602078b422cb38c74b0
++ Dimunculkan ketika data yang dikodekan dalam BASE-256 cacat.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 2 0 04fd27da3bfacb0101fd011a0a62a992
++ BASE-256 adalah pengodean yang dipakai TEL untuk membawa data biner di dalam dokumen teks. Galat ini
++ berarti teks yang dikodekan berisi karakter yang tidak didefinisikan oleh alfabetnya.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varian
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 3 0 17c5dabcf166ec4616e8785a29a4a26d
++ column  Kode
++ column  Alasan
++ column  Pesan
+
+% 0 1 0 08f71c23d37628030451b628b817bac4
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Penyelesaian
+
+@ 0 3 0 0e110156a8b688a90e8b0a51d78a5d94
++ Data telah diubah selama transit, atau dikodekan ulang oleh sesuatu yang tidak mempertahankan nilai
++ byte — penyunting teks yang mengubah akhir baris, atau transport yang tidak bersih delapan bit.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 08a5aafb5cff918116fe6d428e2ea5fa
++ - Sumber: `lib/stratiform/src/base256/stratiform.Base256.scala`

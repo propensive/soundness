@@ -1,0 +1,132 @@
+jiku 2 language
+
+@ 0 1 0 14283ee1d8cf6c9f0a4520bf5e7cfb14
++ # Kebenaran
+
+@ 0 7 0 0c5ec7bd955b5ff00f3ff6c626261577
++ Kebenaran (correctness) adalah tujuan yang dilayani oleh prinsip-prinsip Soundness lainnya:
++ sebuah program seharusnya dibatasi agar berperilaku benar, dan bahasa seharusnya membantu
++ memastikan hal itu. Ketika sebagian besar pustaka sekadar memungkinkan kebenaran, Soundness
++ berusaha membuat ketidakbenaran menjadi mustahil — memindahkan pemeriksaan ke waktu kompilasi,
++ menyingkirkan keadaan yang tidak valid, dan membuat kegagalan terlihat di dalam tipe — sehingga
++ program yang berhasil dikompilasi sudah diketahui benar dalam banyak hal. Inilah makna "sound by
++ default": keamanan adalah titik awal, bukan tambahan yang dipasang belakangan.
+
+@ 0 1 0 05b69dece367ec5008326498a5fd66f6
++ ## Seberapa banyak "banyak hal" itu
+
+@ 0 3 0 1048e5bd278380e011062c350d898e18
++ Klaim ini patut dibuat konkret. Dalam program yang dibangun di atas Soundness — setiap baris di
++ bawah ini dengan nama-nama dari modul yang relevan dalam cakupan — hal-hal berikut merupakan
++ galat kompilasi, bukan kemungkinan:
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1460ddc5c9f921c51716cc9f0e2f9d0b
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 1c1ac2fe50f70bed0195f80fd5715f3e
+
+% 0 1 0 04ddada148f7825306a00e220fb30ab0
+
+% 0 1 0 13379b40670a9e4a0cc8954e52c26716
+
+% 0 1 0 09183272e3c853e009185c563172228d
+
+% 0 1 0 0cefb7b60337643418b46bfd243def63
+
+% 0 1 0 15844555d046587e02525e422bca14ed
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 3 0 05c79083f48833f50898f18e8d989ee6
++ Dan hal-hal berikut *terlihat dalam signature*, sehingga pemanggil tidak mungkin tidak
++ mengetahuinya: bahwa sebuah operasi dapat gagal dan bagaimana caranya; bahwa operasi itu dapat
++ memblokir; bahwa operasi itu membutuhkan jaringan, sistem berkas, atau sumber acak; bahwa operasi
++ itu melakukan logging, dan apa yang di-log.
+
+@ 0 2 0 0aba391197bd369517d17de8b38c7e0c
++ Tidak ada yang eksotis di sini. Masing-masing adalah kesalahan biasa yang dibuat program biasa,
++ yang tertangkap oleh konstruksinya, bukan oleh tinjauan.
+
+@ 0 1 0 1bbdb574387374ca0c8279e482824b13
++ ## Di mana pemeriksaan terjadi
+
+@ 0 2 0 09766765c0d3d95118b266162813ed2d
++ Tiga mekanisme memikul sebagian besar bebannya, dan ketiganya dijelaskan tersendiri di tempat
++ lain.
+
+@ 0 2 0 0d13a777184eeb041cba8588c7d40383
++ Nilai diperiksa **saat dikonstruksi**, sehingga memiliki sebuah nilai adalah bukti bahwa nilai
++ itu well-formed — pokok bahasan [keamanan melalui konstruksi](safety-by-construction.md).
+
+@ 0 3 0 0d4600042babf2d403e30e677f216ece
++ Tipe dibentuk sedemikian rupa sehingga **keadaan yang tidak valid tidak memiliki representasi**,
++ dan setiap transisi antarkeadaan bersifat **total** — dua aturan emas, dalam
++ [keadaan mustahil](impossible-states.md) dan [transisi total](total-transitions.md).
+
+@ 0 2 0 0355becbf8d65c180f978799d5e9a20d
++ Persyaratan dinyatakan **secara jujur dalam signature**, sehingga tidak ada yang dibutuhkan sebuah
++ operasi yang tersembunyi dan tidak ada yang dideklarasikannya yang tidak terpakai —
++ [signature jujur](honest-signatures.md).
+
+@ 0 1 0 1f9f6722a070f80d0c2a2601d465fdc7
++ ## Keyakinan yang mendasarinya
+
+@ 0 2 0 1e5e04936ba198cd0f53adcd189b677b
++ Analisis statis apa pun yang dapat dilakukan seorang pemrogram, dapat dilakukan kompiler dengan
++ lebih baik; dan analisis apa pun yang dapat dilakukan kompiler, seharusnya dilakukannya.
+
+@ 0 5 0 187668fe8bfac9b0093edbf3a06ba28f
++ Pemrogram yang memeriksa dengan mata bahwa setiap `match` mencakup setiap case sedang mengerjakan
++ tugas kompiler, dengan kurang andal, dan mengerjakannya lagi setelah setiap perubahan. Kompiler
++ melakukannya pada setiap build, secara menyeluruh, dan melaporkan setiap tempat yang terdampak oleh
++ penambahan sebuah case enumerasi. Karena itu pertanyaannya tidak pernah *apakah* analisis itu
++ dilakukan, melainkan *siapa* yang melakukannya — dan jawabannya selalu sama.
+
+@ 0 4 0 1a5688aa6892d7c303c82ea5fc0d85f9
++ Inilah sebabnya peringatan exhaustivity diperlakukan sebagai galat, bukan sebagai gangguan,
++ mengapa `-Wunused` diaktifkan, dan mengapa match yang sengaja parsial harus menyatakannya dengan
++ `.absolve`, alih-alih diizinkan diam-diam. Disiplin ini tidak memakan biaya apa pun kecuali
++ keparsialan yang tidak disengaja, yaitu jenis keparsialan yang berubah menjadi bug.
+
+@ 0 1 0 18261a5df1330e7217e28b9aa96cce01
++ ## Apa yang bukan kebenaran
+
+@ 0 4 0 091d3e724139e37d08f7a741cbad5d66
++ **Ini bukan verifikasi.** Soundness tidak membuktikan bahwa sebuah program menghitung jawaban
++ yang benar. Soundness menyingkirkan golongan besar kesalahan yang dipahami dengan baik — nilai yang
++ cacat, keadaan mustahil, kegagalan yang tidak ditangani, sumber daya yang lolos — dan menyerahkan
++ logika domain kepada pemrogram dan tes.
+
+@ 0 4 0 0855caa53baee4431c105249cd26f675
++ **Ini bukan jaminan tentang dunia luar.** Sebuah `Hostname` valid secara sintaksis; apakah ia
++ dapat di-resolve bukanlah pertanyaan statis. Disiplinnya adalah mengodekan apa yang benar-benar
++ ditentukan oleh nilai tersebut dan melaporkan sisanya sebagai kegagalan bertipe, alih-alih
++ menciptakan tipe yang menjanjikan lebih dari yang dapat dipenuhinya.
+
+@ 0 4 0 0c7d70df3d7592d51c3afefc3cc0e6b2
++ **Ini tidak lepas dari pertimbangan.** Setiap pemeriksaan yang dipindahkan ke waktu kompilasi
++ adalah batasan atas apa yang dapat ditulis, dan batasan yang menyingkirkan lebih banyak kesalahan
++ daripada program yang sah adalah batasan yang baik. Pertukaran itu dibuat kasus demi kasus, dan
++ dapat keliru ke kedua arah.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Apa biayanya
+
+@ 0 3 0 04c789ca2bedfa3b0cf927bf4c159014
++ Sebagian besar waktu kompilasi. Komputasi tingkat tipe, inlining, dan ekspansi makro adalah
++ pekerjaan yang dilakukan kompiler pada setiap build agar mesin tidak perlu melakukannya pada setiap
++ eksekusi, dan proyek Soundness dikompilasi lebih lambat daripada proyek setara yang ditulis secara
++ longgar.
+
+@ 0 5 0 14c623f97401975e149d63da59736eb9
++ Biaya kedua adalah awal yang lebih curam. Pustaka yang menerima `String` di mana-mana lebih mudah
++ untuk dimulai daripada pustaka yang menginginkan `Path on Linux`, `Port`, dan `MediaType`;
++ imbalannya kembali pada saat versi yang longgar akan sedang men-debug insiden produksi. Itu
++ pertukaran yang nyata, dan layak dibuat dengan sadar, bukan berdasarkan asumsi.
+
+@ 0 1 0 0701c4247139d34c1dbf2c33b4c54ea1
++ Lihat [tanpa biaya](zero-cost.md) untuk alasan mengapa tagihan waktu eksekusi, setidaknya, nyaris
++ nol.

@@ -1,0 +1,76 @@
+jiku 2 language
+
+@ 0 6 0 0e2d0338413ecc681a6ecde38b6f0f24
++ entry .txt   `txt"…"` 보간자: 여러 소스 줄로 감싼 내용을 하나로 접은 `Text`
++     `t"…"`와 같지만, 여러 소스 줄에 걸쳐 쓴 리터럴의 공백을 정규화합니다. 모든 공백
++     연속(줄 바꿈 하나와 그 뒤의 들여쓰기 포함)은 공백 하나가 되고, 빈 줄, 즉 줄 바꿈 두 개는
++     `\n` 하나가 됩니다. 따라서 소스를 읽는 사람을 위해 줄 바꿈한 문단은 출력을 읽는 사람을
++     위해 다시 이어지고, 빈 줄은 문단을 구분합니다.
+
+@ 0 2 0 1d4a75facd04359911baa100a2b5c9e2
++     치환은 `t"…"`에서처럼 `Showable`을 통해 렌더링되며, 텍스트의 나머지 부분과 함께
++     정규화됩니다.
+
+@ 0 2 0 15c577c6a5fd7c4905bcf6be36a32d14
++ entry .utf16   `Data`를 UTF-16 텍스트로 디코딩하며, 바이트 순서 표시를 따름
++     `bytes.utf16`: 표시가 없으면 바이트를 빅 엔디언으로 읽습니다.
+
+@ 0 4 0 1c1ffdcb7ef9ea1a0c349024f2a802ab
++ entry .pascal   파스칼 표기로 이어 붙인 단어들: 각각 대문자로 시작하고 구분자 없음
++     `Char` 요소를 가진 텍스트 타입의 모든 `Traversable`에 대한 확장입니다.
++     `List(t"one", t"two").pascal`은 `t"OneTwo"`입니다. 각 단어를 소문자로 바꾼 뒤 첫 글자를
++     대문자로 바꾸므로, `List(t"ONE", t"two").pascal`도 `t"OneTwo"`입니다.
+
+@ 0 2 0 1dbfa2c0f3f6c16018eda046c6c63d56
++ entry .punycode   국제화 도메인 이름의 ASCII(Punycode) 형태
++     `t"www.äpfel.com".punycode`는 `java.net.IDN`을 통해 `t"www.xn--pfel-koa.com"`이 됩니다.
+
+@ 0 6 0 1e70b99a2d1ef4cf0fa7c48cdbd51675
++ entry .proximity   스코프 안의 `Proximity` 측정 방식에 따른 두 `Text` 사이의 거리
++     `t"Hello world".proximity(t"Hello orld")`는 `proximities.levenshteinProximity`(그리고
++     `caseSensitivity.caseSensitive`) 아래에서 `1`입니다. 결과 타입은 측정 방식의
++     `Operand`로, Levenshtein과 접두사 측정에는 `Int`, Jaro, Jaro–Winkler, 정규화된
++     Levenshtein에는 `Double`입니다. `Proximity`와 `CaseSensitivity`를 모두 이름으로 임포트해야
++     합니다.
+
+@ 0 1 0 14f9cace7f3310491124ff447b4135fe
++ entry .Proximity   두 `Text` 사이의 거리 측정 방식: `proximity`, `fuzzy`, `Lexicon` 뒤의 타입클래스
+
+@ 0 5 0 1cdce734ddd4e7bf172cdec9597dee3e
++       `Proximity by operand`에는 메서드 `#distance(left, right)` 하나가 있으며, 그 결과 타입은
++       `#Operand`입니다. 편집 횟수나 일치하는 문자 수에는 `Int`, 정규화된 점수에는 `Double`을
++       씁니다. 기본값은 없습니다. 측정 방식은 `proximities` 패키지에서 이름으로 임포트하며,
++       모든 측정 방식은 두 문자가 같은지 판단하기 위해 스코프 안의 `CaseSensitivity`를
++       참조하므로 그것도 임포트합니다.
+
+@ 0 23 0 0f658887098539e00508808fb6b39924
++       Levenshtein과 접두사 거리는 `Int`이고 0은 동일함을 뜻합니다. Jaro, Jaro–Winkler, 정규화된
++       Levenshtein 측정은 `Double`입니다. Jaro와 Jaro–Winkler는 *유사도*(1이 동일함)이고,
++       정규화된 Levenshtein은 *거리*(0이 동일함)입니다. 값이 가장 작은 케이스를 고르는
++       `fuzzy`는 거리를 기대합니다.
++   entry .levenshteinProximity   Levenshtein 편집 거리: 한 문자의 삽입, 삭제, 치환
++       `t"kitten".proximity(t"sitting")`은 `3`입니다. 텍스트와 빈 텍스트 사이의 거리는 텍스트의
++       길이입니다. 진정한 거리 함수(`Triangulable = true`)이므로 `Lexicon`이 이 위에 구축됩니다.
++       정수 두 행으로 계산하므로 메모리는 더 짧은 텍스트에 대해 선형입니다.
++   entry .normalizedLevenshteinProximity   Levenshtein 거리를 더 긴 텍스트의 길이로 나눈 값, `0.0`에서 `1.0` 사이
++       동일한 텍스트에는 `0.0`, 공통점이 없는 텍스트에는 `1.0`, 빈 텍스트 두 개에는 `0.0`입니다.
++       이 측정 방식에 대한 임계값은 텍스트 길이에 좌우되지 않으므로, `fuzzy`와 보통 함께 쓰는
++       측정 방식입니다.
++   entry .jaroProximity   Jaro 유사도: 윈도 안에서 일치하는 문자, 전치 수만큼 차감
++       동일한 텍스트에는 `1.0`, 서로 더 긴 길이의 절반 안에서 공유하는 문자가 없는 텍스트에는
++       `0.0`입니다. 거리가 아니라 유사도입니다.
++   entry .jaroWinklerProximity   최대 네 문자의 공통 접두사에 대해 가산한 Jaro 유사도
++       Jaro에, 공통 접두사 길이(최대 4)의 10분의 1에 Jaro가 `1.0`에 못 미치는 만큼을 곱한
++       값을 더합니다. 철자 오류가 흔히 그렇듯 앞부분이 같은 텍스트를 우대합니다.
++   entry .prefixProximity   두 텍스트의 공통 접두사 길이
++       `t"interview".proximity(t"internal")`은 `5`입니다. 수가 클수록 *더* 비슷하다는 뜻이며,
++       `fuzzy`를 위한 거리라기보다 `jaroWinklerProximity`의 구성 요소입니다.
+
+@ 0 3 0 1d65287266df1ebc05c70198068bbe05
++     세분화는 보이는 대로 괄호로 감싸야 하며, 그렇지 않으면 중괄호가 given의 본문으로
++     파싱됩니다. 뒤집기는 타입의 `Builder`를 통해 결과를 요소 하나씩 구축하므로, 스타일이
++     적용된 텍스트는 스타일을 유지합니다.
+
+@ 0 3 0 121340b2cc18548c0c13880318cdb123
++       디코딩은 스네이크 표기 given과 마찬가지로 `_`를 단어 경계로 취급한 뒤 다시 대문자화합니다.
++   entry .pascalCaseIdentifiable   `VeryLoud` ↔ `VeryLoud`: 선언된 그대로의 케이스 이름

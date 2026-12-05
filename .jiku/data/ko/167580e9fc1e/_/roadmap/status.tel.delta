@@ -1,0 +1,58 @@
+jiku 2 language
+
+% 0 1 0 0f9f7606100f273e166695bc9dbb2a10
+
+@ 0 2 0 1150a678e12de40b1108079fd587f3ad
++   baseline  lib 코어에 while 루프 1669개, readUnchecked 993개, charAt 514개 (2026-10-21, #2274가 동결된 Array를 유일한 불변 배열로 만든 뒤; 2026-09-25에 1606, 476, 507)
++   criterion  어떤 컬렉션도 부분적인 인덱스 apply를 노출하지 않음 (issue #1666); 남은 모든 while은 doc/work/standards/loops.md가 허가하는 형태이며, 그 불변식을 밝히는 주석이 달려 있음
+
+@ 0 1 0 00b880a91082413204e9196c41d2f096
++   criterion  doc/work/standards/capabilities.md가 존재하고, 집계가 인식하는 모든 태그를 정의하며, rep/DECISIONS.md의 비법 절들이 그 문서로 링크함
+
+@ 0 2 0 0dc0dcbd00f7c47016ed4ce89be1e923
++   baseline  145개 행 중 104개가 JavaScript용으로, 108개가 Native용으로 빌드됨, 사유가 있는 JavaScript 제외 34개; etc/check-compatibility.py가 make build에서 파일을 재생성하고 검사함 (2026-10-21; 2026-09-25에 144개 중 101개; 2026-08-01에 132개 중 94개)
++   criterion  CI가 etc/compatibility.tsv를 재생성하고, 차이가 있으면 실패하며, 사유가 없는 제외가 없음
+
+@ 0 1 0 1d5dac460d0144ed0e9ce85ab7f751a9
++   criterion  etc/compatibility.tsv의 모든 제외 사유가 본질적임; 사유 어휘 검사가 CI에서 이를 강제함
+
+@ 0 2 0 173a4b08b8f1520e09515e59d4878c6f
++   baseline  이름이 바뀐 이름 4개가 아직 최상위에 있음; 이름 210개로 이루어진 접두사 계열 61개와 단독 이름 216개가 나열됨 (2026-09-25)
++   criterion  etc/api-nesting-proposal.md의 이름 변경 표가 완전히 적용되고, etc/api-reduction-candidates.md의 "Remaining names by prefix family" 절에 "Reviewed items which should not be moved" 밖의 이름이 하나도 나열되지 않음
+
+@ 0 2 0 0675b33ae36d6a561117a05e02987c2d
++   baseline  C2 약어 3개가 나열됨 (2026-09-25)
++   criterion  etc/api-reduction-candidates.md의 C2 절이 비어 있음 (C3과 C3b는 etc/api-nesting-proposal.md로 대체되어 그것과 함께 종결됨)
+
+@ 0 1 0 06c6c31327182c871e92b37f5e2c26af
++   criterion  etc/api-reduction-candidates.md가 더 이상 존재하지 않음
+
+@ 0 2 0 0051b6e0c43f7f740580661bc8f6c07d
++   baseline  두 라이브러리가 익스포트하는 이름 0개; 신뢰도 높은 R8 행 22개 중 19개 완료; Tag/Renderable은 아직 @unexported (2026-11-12, 나중; 같은 날 앞서서는 이름 6개, @unexported 동음이의어 2개, R8 후보 약 110개)
++   criterion  어떤 이름도 둘 이상의 라이브러리가 익스포트하지 않고, 어떤 @unexported도 충돌을 회피하는 데 쓰이지 않으며, etc/api-nesting-proposal.md의 R8 표의 모든 행이 적용되었거나 검토 후 유지됨
+
+% 0 1 0 131794d631e522870773aff16ae8aac7
+
+@ 0 2 0 07a6b381d30a92cb023b924906e9d974
++   baseline  doc/work/soundness/modules/에 주제 101개; 라이브러리 145개 중 145개를 다룸 (2026-10-21; 2026-09-25에 144개 중 1개 미포함; 2026-08-01에 주제 91개와 미포함 35개)
++   criterion  python3 etc/check-doc-coverage.py가 모든 라이브러리가 다뤄졌다고 보고하고 0으로 종료함
+
+@ 0 2 0 1154d170629482bb139ba48e21c12602
++   baseline  스크립트로 작성된 DAP 스위트가 Inspectable 인스턴스를 통해 중단, 단계 실행, 값을 살펴봄; 주제 doc/work/soundness/modules/debugging.md (2026-10-21; 2026-09-25에는 객체가 JVM 클래스 이름으로 디버그 표현되고 주제 없음)
++   criterion  스크립트로 작성된 DAP 세션(중단점, 단계 실행, Soundness로 출력된 값 살펴보기)이 CI에서 실행 중인 애플리케이션에 대해 통과함
+
+@ 0 2 0 07448ba163d12a581789fe21f1724c6c
++   baseline  doc/work/migration.md와 0.65.0.md–0.73.0.md가 존재함; etc/release의 마이그레이션 지시문이 릴리스를 게이트함; 풀 리퀘스트 검사 없음 (2026-10-21; 2026-09-25에 0.68.0까지의 노트)
++   criterion  doc/work/migration.md가 존재함; 릴리스(etc/release의 마이그레이션 지시문)가 doc/work/migration/<version>.md 없이는 태그를 거부함; CI 검사가 릴리스되지 않은 doc/work/migration/<version>.md를 건드리지 않고 lib/**/src를 바꾸는 모든 풀 리퀘스트를 실패시킴
+
+@ 0 2 0 196b66a1e2f12f001fec8234a42c1ee3
++   baseline  lib/reliquary (7387줄)와 anthology.lira, degustation.lira, mandible.lira, xenophile.lira 및 그 테스트 (2026-09-25)
++   criterion  lib/reliquary가 없고, lib/*/src/lira 디렉터리가 남아 있지 않으며, build.mill, etc/, doc/work/soundness/modules가 reliquary를 언급하지 않음
+
+@ 0 3 0 1022043b4940d100089e5ec885e64e12
++   status done
++   done  #2530 (2026-11-20)
++   baseline  lib/sigillate: Jws, Jwe, Jwk, Jwt와 `http`, `server` 컴포넌트; RFC 7515 §A.1–A.7, RFC 7516 §A.1–A.5, RFC 7517, RFC 7638, RFC 8037에서 벡터를 가져온 테스트 95개; `↯/s.147.1`; doc/work/soundness/modules/jose.md (2026-11-20)
+
+@ 0 1 0 0b21a7d8349a92fd16fa9db438708eef
++   baseline  lib/chatelaine: WebAuthn.registration/register와 authentication/authenticate, `none`과 `packed` 증명, `server` 컴포넌트; W3C 명세의 테스트 벡터(§16.2–16.11)의 등록 및 인증 세리머니가 통과하며, 테스트 소스의 소프트웨어 인증기에 대한 스크립트화된 세리머니도 통과함; 브라우저의 가상 인증기는 아직 구동해 보지 않음; `↯/s.148.1`; doc/work/soundness/modules/webauthn.md (2026-11-20)

@@ -1,0 +1,768 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1e8bbf48ecb8ae4b17d80e9572aae0cc
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0d1a657f9da0f8ab1bb0692d104ddbe3
++ info   불변 값으로서의 ZIP 아카이브와 JAR: 타입이 있는 항목 경로, 스트리밍되는 내용, 스코프 한정 읽기
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 0b0a295f7248a9ca1543ebb169ddfae1
++     _Zeppelin_은 `java.util.zip`의 가변 임의 접근 객체 없이 ZIP 아카이브와, 매니페스트를 가진
++     ZIP 아카이브인 JAR 파일을 읽고 씁니다. `Zipfile`은 `Zip.Entry`의 불변 리스트이며, 각
++     항목은 검증된 아카이브 상대 경로와 읽을 때 스트림으로 만들어지는 내용을 가집니다. 그 경로는
++     `Path on Zip`으로, 절대 경로일 수 없고 아카이브의 루트 위로 올라갈 수 없으므로,
++     `../../etc/passwd` 같은 항목 이름은 추출되지 않고 거부됩니다. 아카이브는 바이트 스트림으로
++     직렬화되므로 아카이브를 쓰는 것은 다른 어떤 값을 쓰는 것과 같으며, 아카이브를 읽으면 각
++     항목은 그 항목을 읽을 때에만, 크기가 제한된 청크 단위로 점진적으로 압축 해제됩니다.
+
+% 2 1 0 1a448366d47d40d70434e60dc1e4bb1a
+
+% 3 1 0 0c514026b44fe92912664c42ba7f454e
+
+% 0 1 0 0b1e22680a708fa418dc46e682b2353f
+
+% 0 1 0 1ce543c070756ca7033d2356903af397
+
+% 1 1 0 09c267d03fbd154c133e88f6b7f1fda4
+
+% 0 1 0 1d2af722c8e4b261066c45ab5c60c654
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 1 1 0 1f5fcfc0ea8e3f9f0728c798d9ffcd49
+
+% 0 1 0 12c5c459f0fc46b61a922ccc93d29672
+
+% 0 1 0 0d5bf406e74cd04a13d75d4030990ef7
+
+% 0 1 0 1bea4071f15eeb820f218f7a33ce6017
+
+% 0 1 0 07d57cd5146c8b3616aa98ff287388ae
+
+% 0 1 0 02bacfd70fe85ef60f817389619d9d23
+
+% 0 1 0 1d9f9d44d85c577f051a097907178a9d
+
+% 1 1 0 1001f2843aa2f9b811ddbf46a0cc52c3
+
+@ 0 6 0 0656958534e0338108c6f61897b02023
++     아카이브는 두 가지 방식 중 하나로 사용됩니다. `Zipfile.read`는 분리된 `Zipfile`을 주며,
++     그 항목들은 읽을 때마다 파일을 다시 열므로 어디서든 계속 쓸 수 있습니다. 반면
++     `path.open[Zip]()`(또는 `data.open[Zip]()`)은 스코프를 열고, 그 안에서 `zipfile`은 블록
++     동안 열려 있는 파일의 단일 뷰를 통해 읽는 `Zip.Handle`이므로, 항목은 그 안에서 소비되어야
++     합니다. `path.open[Jar]()`는 `Jar.JarHandle`, 즉 파싱된 매니페스트를 가진 같은 핸들을
++     줍니다. `directory.archive[Zip]()`은 디렉터리 트리 전체를 결정적으로 아카이브합니다.
+
+@ 0 6 0 1e8df00c17681147197e6078ec97cad7
++     아카이브에서 읽은 항목은 내용 주위의 모든 헤더 필드를 간직하므로, 그것을 다시 쓰면 다시
++     만들어지는 ZIP64 레코드를 제외하고 원본이 바이트 단위까지 그대로 재현됩니다. 항목은
++     Android의 `zipalign`처럼 메모리 매핑을 위해 정렬할 수 있습니다. 아카이브는 앞쪽 바이트로
++     이루어진 `prefix`를 지닐 수 있으며, 자동 압축 해제 아카이브나 직접 실행 가능한 아카이브는
++     이렇게 만들어집니다. 원래 형식의 4 GiB 한도와 항목 65,535개 한도를 넘는 아카이브는 ZIP64
++     레코드로 쓰고 읽습니다.
+
+@ 0 4 0 1d860c69c21c0dcf17bed53b4c0d90c1
++     압축은 컨텍스트에 있는 `Zip.Compression` 정책입니다. 기본값은 pneumatic의 순수 Scala
++     deflate 압축기를 통한 deflate 압축이며, deflate 압축으로 항목이 더 작아지지 않을 때는 언제나
++     저장 방식으로 물러납니다. 모든 실패는 무엇이 잘못되었는지 말해 주는 `Zip.Error.Reason`을
++     가진 `Zip.Error`입니다.
+
+@ 0 4 0 0d810cea298ed0b3016139afafeb01cf
++     이 라이브러리에는 소스 집합이 `zeppelin.core` 하나뿐이며, 모든 파일을 스코프에 있는 백엔드를
++     통해 읽으므로 galilei의 `FilesystemBackend`가 컴파일되는 곳이면 어디서든 컴파일됩니다.
++     아카이브는 당분간 읽기 전용으로만 열립니다. `Write` 모드는 거부됩니다. 모든 것이 `soundness`
++     우산 패키지로 익스포트됩니다.
+
+% 0 1 0 18aabcbb4496be941e25c71009534a0e
+
+% 0 1 0 012a33d9804eb76f1c243a7d444b58d5
+
+% 0 1 0 13daa7adc91d932c0cc858f4a7e49723
+
+% 0 1 0 1804693b49c7c27a174ad557d9dbc257
+
+@ 0 1 0 09a4cee687f134831e159c172205cb22
++ entry .Zip   ZIP 형식이자 플레인: 항목, 압축, 오류, 스코프 한정 아카이브 핸들
+
+% 1 1 0 13353c89dab52cb2128c08c932ebbc9f
+
+@ 0 6 0 0a96c1a227dd97121b50d34c6d25af3e
++       `Zip`은 이름을 공유하는 두 가지입니다. **타입**으로서는 `path.open[Zip]()`과
++       `directory.archive[Zip]()`에서 이름이 쓰이는 아카이브의 _형식_이며, 아카이브 안 경로들의
++       **플레인**입니다. 항목의 경로는 `Path on Zip`으로, `/`로 구분되고 아카이브의 루트에 대해
++       상대적이며, 각 세그먼트는 `.Rules`를 따릅니다. **객체**로서는 모든 아카이브가 쓰는 타입들,
++       즉 `Entry`, `Compression`, `Method`, `Error`, `Event`, `Handle`과, 임포트 없이 형식과
++       플레인이 동작하게 하는 given들을 담습니다.
+
+% 2 1 0 1ac6c56b08ffcf431d0b13f203c703a8
+
+% 3 1 0 13228830c744fdef0bf066c875f0616b
+
+% 4 1 0 008aa55b73960d2c09d9b27515fdf029
+
+% 5 1 0 035977da03a6b64e1909beebaae088b4
+
+% 1 1 0 032851a103b17b3b10f22217df890ee2
+
+% 0 1 0 07669de67c0de995108800a72ecdeaba
+
+% 0 1 0 1962f3b4d9401952177858ac5562ac2a
+
+% 0 1 0 00c483949672a8770beaf3bf2c44f07a
+
+% 0 1 0 03cf93040e3573620320233fd4821b27
+
+% 0 1 0 001a3686c3052a84139808bc642561cc
+
+% 1 1 0 1b721ea274c782721df4fd666ed3b79a
+
+@ 0 3 0 050b64c25121dd580618e430aa51797b
++       ZIP 항목 이름은 상대 경로이고 `java -jar`는 절대 경로를 거부하므로, `Zip` 플레인 위의
++       경로는 앞에 `/` 없이 인코딩됩니다. 절대 경로를 가리키거나, `..`로 위로 올라가거나,
++       Windows나 형식이 금지하는 문자를 담은 텍스트는 디코딩되지 않습니다.
+
+% 1 1 0 10b43204e6a55c57093a6b12f542bf0a
+
+% 1 1 0 11706be789f004c60c219e20a1fb6d7b
+
+% 2 1 0 19a16cf2a8500ccc04e10250a65e7aa9
+
+@ 0 33 0 14c78ca3aea3b356174b9d1e2247dba5
++   entry .Rules   ZIP 아카이브 안 경로의 세그먼트가 될 수 있는 것
++       세그먼트는 `\`, `"`, `/`, `:`, `*`, `?`, `<`, `>`, `|`를 담아서는 안 되며, `.`이나 `..`이어서도
++       안 됩니다. 이 규칙은 아카이브를 읽을 때의 모든 항목 이름에 적용되므로, 경로를 거슬러
++       올라가는 (Zip Slip) 이름은 아카이브를 빠져나가는 경로를 만들지 않고 사유가
++       `InvalidName`인 `Zip.Error`를 발생시킵니다.
++   entry .compliant   Linux 경로 세그먼트가 유효한 ZIP 항목 세그먼트임을 알림
++       `Linux is Compliant on Zip` given으로, Linux 파일 시스템 위의 경로를 아카이브 안의
++       경로로 다시 해석할 수 있게 합니다.
++   entry .compliant2   macOS 경로 세그먼트가 유효한 ZIP 항목 세그먼트임을 알림
++       `MacOs is Compliant on Zip` given으로, `.compliant`가 Linux에 대해 하는 일을 합니다.
++   entry .nominative   ZIP 경로 세그먼트가 `.Rules`를 따르게 하는 given
++   entry .submissible   `path.on[Zip]`으로 ZIP 플레인에 옮겨진 임의 경로의 루트 `%`를 받아들임
++       경로의 루트는 경로를 다른 플레인으로 옮길 때 검사됩니다. 아카이브의 루트는 암시적이므로
++       이 검사는 언제나 통과합니다.
++   entry .filesystem   `Filesystem`으로서의 ZIP 플레인: `/`로 구분되며, 고유한 루트가 없음
++       이름은 `ZIP`이고, 구분자는 `/`이며, 자기 자신과 부모 세그먼트는 `.`과 `..`입니다.
++   entry .radical   아카이브 루트를 빈 텍스트로 쓰므로, 경로는 `a/b.txt`로 인코딩됨
++   entry .eradicable   텍스트에서 아카이브 루트를 읽음, 실패할 수 없음
++       아카이브의 루트는 모든 항목의 이름에 암시되어 있으므로 문자를 전혀 차지하지 않으며, 어떤
++       텍스트든 루트 `%`로 디코딩됩니다.
++   entry .openable   어떤 경로의 아카이브를 `Zip`으로 엶: `path.open[Zip]()`
++       `FilesystemBackend`가 스코프에 있는 플레인 위의 임의 경로 타입에 대한 `Openable`
++       given입니다. 그 백엔드, `Tactic[Zip.Error]`, `Tactic[Io.Error]`가 필요하며, `Zip`의 동반
++       객체에 있으므로 임포트가 필요 없습니다. 결과는 `Zip.Handle`이며, 블록 안에서 `zipfile`로
++       접근합니다.
++   entry .dataOpenable   메모리 안의 아카이브를 `Zip`으로 엶: `data.open[Zip]()`
++       `Data`에 대한 `Openable` given이며, `Tactic[Zip.Error]`가 필요합니다. 채널은 관여하지
++       않지만, 경로에서 연 아카이브와의 일관성을 위해 접근은 마찬가지로 스코프로 한정됩니다.
++   entry .archivable   디렉터리 트리를 `Zipfile`로 아카이브함: `directory.archive[Zip]()`
++       `Zip`의 동반 객체에 있으므로 임포트가 필요 없습니다. `FilesystemBackend`,
++       `Tactic[Io.Error]`, `Tactic[Zip.Error]`, `Zip.Compression`(기본 deflate 압축은 암시적
++       스코프에 있음)이 필요합니다. 무엇이 아카이브되는지는 `Zip.Archivable`을 참조합니다.
++   entry .Archivable   `directory.archive[Zip]()` 뒤의 아카이버: 모든 하위 항목을, 고정된 순서로
+
+% 1 1 0 07bce91f7192965f0ecfb47021733a90
+
+@ 0 5 0 1746e3ad45796ff0140a51da7ffa8529
++         디렉터리의 모든 하위 항목이 항목이 됩니다. 디렉터리는 디렉터리 항목으로, 파일은 그 내용과
++         수정 시각과 함께입니다. 순서는 전위 순회이며 각 디렉터리의 자식은 코드 포인트 순서로
++         정렬되므로, 같은 트리는 언제나 바이트 단위까지 같은 아카이브를 만듭니다. zeppelin이 쓰는
++         ZIP에는 심벌릭 링크가 없으므로 링크는 따라갑니다. 플래그로 전달되지 않는 한 컨텍스트에
++         있는 `Zip.Compression`이 적용됩니다.
+
+% 2 1 0 1a2e5668e97a9b1f13a2aea256138ddc
+
+% 3 1 0 0ef5c8b703113b7a1971dd1ea7462194
+
+% 4 1 0 024d0cb38cfcf8210c8b7a66eb624cc7
+
+% 5 1 0 10f2c2cffd437c2a0c54e5faec466292
+
+% 0 1 0 1fc240acafda73dd16e0bbcd13b68942
+
+% 0 1 0 134eb99f061417b01184bb4cedcc9aba
+
+% 0 1 0 034a7bf5dcaa67e2007122258741e1f3
+
+% 0 1 0 0bac0e053e933caa0a2f8aca728e1848
+
+% 1 1 0 091a4b29c6c3c14105e6d7e825932934
+
+@ 0 4 0 0ac60586bb6559740a0fac6da36eaf5b
++         `Path on Zip`이 될 수 없는 이름은 사유가 `InvalidName`인 `Zip.Error`를 발생시키며,
++         읽을 수 없는 파일은 `Io.Error`를 발생시킵니다.
++     entry #archive   어떤 경로 아래의 트리를 아카이브함, 선택적인 `Zip.Compression` 플래그와 함께
++   entry .Method   항목에 기록된 압축 방식: `Stored` 또는 `Deflate`
+
+% 1 1 0 1abce7a9b40c70f807b0bec7b123c5db
+
+@ 0 6 0 03ff912a447de2130bf0cc3c101cc531
++         요청한 `Zip.Compression` 정책과 달리, 아카이브 안 항목의 바이트가 실제로 무엇인지를
++         나타냅니다. deflate 압축한 형태가 내용보다 작지 않을 항목은 정책과 관계없이 `Stored`입니다.
++         그 밖의 방식을 쓰는 아카이브는 읽을 때 사유가 `UnsupportedMethod`인 `Zip.Error`를
++         발생시킵니다.
++     entry #id   ZIP 헤더에서의 방식 번호: `Stored`이면 `0`, `Deflate`이면 `8`
++   entry .Compression   새 항목을 압축하는 정책: 그대로 저장하거나, deflate로 압축함
+
+% 1 1 0 0020eec6def441a6081909b1f388391f
+
+@ 0 5 0 1be7479db49a124b1d83bcc51c5b0ac5
++         원시 내용으로 `Zip.Entry`를 만들 때 컨텍스트 값으로 참조되며, `directory.archive[Zip]`에
++         플래그로 전달됩니다. `Stored`는 모든 항목의 바이트를 그대로 두고, `Deflate(level)`은
++         deflate로 압축하되 deflate 압축으로 더 작아지지 않을 항목은 저장 방식으로 물러납니다.
++         deflate 압축은 압축 수준이 하나뿐인 pneumatic의 것이므로, `Deflate(0)`은 zlib의 수준
++         0처럼 저장하고, 그 밖의 모든 수준은 똑같이 deflate로 압축합니다.
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+@ 0 1 0 1a6fba7ec3b71bd81f5deb1485204af9
++         alternative 기본값
+
+% 1 1 0 0cd1aba26319078c140ac2cb1c113554
+
+% 2 1 0 147a87a87b21c5c4040d47e3c180225c
+
+% 0 1 0 1c78a6f7f43d5ba11f3f8d0ead58c5dd
+
+% 0 1 0 03277e74cabbf3650feacd7afde9a504
+
+@ 0 1 0 0f00e7dc253c4a000ef8be9a86d23b3a
++         alternative 저장
+
+% 1 1 0 01d3090a793502d41149cf9101647381
+
+% 2 1 0 1a7baf6b5554e22c1f69cc3447bcd5cc
+
+% 4 1 0 04383e9f3746d6410a35fc2250c3fca4
+
+% 0 1 0 0802c79896e2e59107d65f54d69c8e34
+
+% 1 1 0 0ed9573c86708cb1118a9e13e9ff9c2d
+
+% 2 1 0 0dde70f3a15f360316e4a275ff04d616
+
+% 0 1 0 1f4d6e8610fe8c731e1e0379d9d4d31d
+
+% 1 1 0 1281c1be559e2d791a62fb1771bd5123
+
+% 2 1 0 1d02534c76211bbb116a687110487a27
+
+% 4 1 0 0fdf24510c43849f13fd6bd0aca2eb95
+
+% 0 1 0 050869e88ce8b8311dedc5aad66b4347
+
+% 1 1 0 0fa8148b4d43057a1fe3836eb1289b70
+
+% 2 1 0 0f649d006a58f34d19d06d22de61a7a9
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 4 0 0a6eba7c67b3e4751189320a82837c66
++     entry .default   기본 정책 `Deflate(-1)`, 임포트 없이 암시적 스코프에서 찾아짐
++     entry .Deflate   각 항목을 deflate로 압축함, deflate 압축으로 더 작아지지 않는 경우는 제외
++       entry #level   요청한 수준; `0`은 저장하고, 그 밖의 모든 수준은 똑같이 deflate로 압축함
++   entry .Entry   ZIP 아카이브의 항목 하나: 경로, 압축된 내용, 헤더 필드
+
+% 1 1 0 060056013e5b2b6e170b588431b19a92
+
+@ 0 5 0 1ea0fd054bc474e30a9e771752efbf70
++         불변 값입니다. 아카이브 상대 경로 `#ref`, 바이트가 저장된 방식 `#method`, 그 CRC-32와
++         크기들, 저장된 바이트의 생산자, DOS 타임스탬프, 그리고 아카이브가 지닐 수 있는 그 밖의
++         모든 헤더 필드를 가집니다. 항목은 `Streamable by Data`인 임의의 내용으로 만들어지며,
++         컨텍스트의 `Zip.Compression`에 따라 한 번 압축되고, `.streamable` given을 통해 점진적으로
++         압축 해제되면서 임의의 타입으로 읽힙니다.
+
+% 2 1 0 1b8b0377d0b08924065604fb7bfe2b4e
+
+% 3 1 0 1a3f2b71ffbbd23f1a1aa45feada48ba
+
+% 4 1 0 196da67c7a875d5904ad04af9abd89ca
+
+% 0 1 0 15c01b294fb63eeb12f214421a322d6b
+
+% 0 1 0 09a207a70e7ba39814ab584185d9547d
+
+% 0 1 0 0cdde7fb0901bfc502360e39466648ea
+
+% 0 1 0 051aed030c7067db0c583232446896a7
+
+% 0 1 0 03c84cd7fcd484cb0bc3348cce4bfdc9
+
+% 1 1 0 060d5a3ef4d9d5dc1fcb2cb3f9f06ac6
+
+@ 0 8 0 0c2cac832d51aeb4199cd625f07fdf71
++         `#alignment` 뒤의 헤더 필드들은 따로 읽은 아카이브를 바이트 단위까지 그대로 다시 쓸 수
++         있도록 존재합니다. `Unset`은 zeppelin이 스스로 정하는 값(이름에 필요할 때에만 정확히
++         UTF-8 플래그, 버전 20 또는 ZIP64 항목이면 45, 디렉터리이면 외부 속성 `0x10` 그렇지
++         않으면 0, 추가 필드 없음)을 뜻하며, 값을 주면 그대로 씁니다. 이 필드들은 `#withHeaders`로,
++         정렬은 `#aligned`로, 디렉터리 플래그는 `#asDirectory`로 바꿉니다. case 클래스 자체의
++         `copy`는 `#storedBytes` 생산자를 순수 매개변수를 통해 넘기게 되므로 캡처 검사된 코드에서
++         호출할 수 없습니다.
+
+% 0 1 0 171463546db9ece10cc4ddf84f6d2fb6
+
+% 0 1 0 065ddf38b7b25ce11485515cf3f3cde0
+
+@ 0 10 0 0ec81c24b319b3f30ac42b8b2ec58c76
++     entry .apply   스트리밍 가능한 임의의 내용으로 만들어, 스코프의 정책에 따라 압축한 항목
++         `Zip.Entry(ref, content)`는 내용을 한 번 읽어 CRC-32를 계산하고, 컨텍스트의
++         `Zip.Compression`이 말하는 대로 저장하거나 deflate로 압축하며, 타임스탬프로는 DOS
++         기원(1980년 1월 1일)을 씁니다. 모든 필드를 명시적으로 받는 case 클래스의 전체 생성자도
++         같은 이름입니다.
++     entry .at   내용으로 만들되, 수정 시각을 임의의 시점 타입으로 준 항목
++         `.apply`와 같되, ZIP 타임스탬프는 시간대를 기록하지 않으므로 시각을 UTC로 항목의 DOS
++         날짜 및 시각 필드에 기록합니다. 시점은 `Abstractable across Instants to Long`인 임의의
++         타입일 수 있습니다. DOS가 표현할 수 없는 1980년 이전의 시점은 1980년의 첫 초로 기록되며,
++         DOS 시각은 2초 정밀도로 저장됩니다.
+
+% 2 1 0 0830a6e334adf5a40076ce1e8c68dd77
+
+% 3 1 0 0d45bbae3a69ca710185d596c5ddf0c8
+
+% 0 1 0 0c67f2a717400322177809ffaa236967
+
+% 1 1 0 116c96e182f70ef809aa058f34cf18aa
+
+@ 0 43 0 1af734adab5eeb4717fe597d53d200dc
++     entry .streamable   항목의 압축 해제된 내용을 바이트로, 또는 디코딩 가능한 임의의 타입으로 읽음
++         `Streamable by Data over Credit` given이므로, 항목은 `read[Text]`, `read[Data]`로, 또는
++         스트림에서 디코딩할 수 있는 무엇으로든 읽을 수 있습니다. 읽을 때마다 `#contents`의 새
++         스트림입니다.
++     entry #ref   아카이브 안에서 항목의 경로
++     entry #method   바이트가 저장된 압축 방식, `Zip.Method`로
++     entry #crc32   압축되지 않은 내용의 CRC-32
++     entry #uncompressedSize   내용의 크기, 바이트 단위
++     entry #compressedSize   아카이브에 저장된 바이트의 크기
++     entry #storedBytes   저장된 (압축되었을 수 있는) 바이트의 생산자, 읽을 때마다 한 번 호출됨
++         읽을 때마다 새로 호출되므로, 분리된 `Zipfile`에서 읽은 항목은 매번 원천을 다시 열어
++         재사용 가능한 상태로 남습니다. `#contents`는 압축 해제된 형태입니다.
++     entry #dosTime   수정 시각, 패킹된 DOS 시각 형식으로
++     entry #dosDate   수정 날짜, 패킹된 DOS 날짜 형식으로
++     entry #directory   항목이 디렉터리인지 여부, 이름 끝에 `/`를 붙여 기록됨
++     entry #comment   항목의 주석, 또는 `Unset`
++     entry #alignment   항목의 데이터가 시작해야 하는 바이트 배수; 없으면 `1`
++     entry #flags   범용 비트 플래그, 또는 zeppelin이 정하는 것에 대해서는 `Unset`
++         비트 3은 항목을 스트리밍된 것(`#streamed`)으로 표시합니다. 그 CRC와 크기들은 페이로드 뒤의
++         데이터 디스크립터에 기록되며, 탐색할 수 없는 싱크에 아카이브를 쓰는 방식이 이것입니다.
++         이름이 UTF-8임을 나타내는 비트 11은 기본적으로 이름에 필요할 때에만 정확히 설정됩니다.
++     entry #versionMadeBy   중앙 헤더의 "version made by", 또는 zeppelin 자체의 값이면 `Unset`
++     entry #localVersion   로컬 헤더의 "version needed to extract", 또는 zeppelin 자체의 값이면 `Unset`
++     entry #centralVersion   중앙 헤더의 "version needed to extract", 또는 zeppelin 자체의 값이면 `Unset`
++     entry #internalAttributes   내부 파일 속성, 또는 없으면 `Unset`
++     entry #externalAttributes   Unix 모드가 들어가는 외부 파일 속성, 또는 기본값이면 `Unset`
++         기본값은 디렉터리이면 DOS 디렉터리 속성인 `0x10`, 그렇지 않으면 0입니다. Unix 모드는
++         상위 16비트에 담깁니다.
++     entry #localExtra   로컬 헤더의 추가 필드, ZIP64 레코드를 뺀 것, 또는 `Unset`
++     entry #centralExtra   중앙 헤더의 추가 필드, ZIP64 레코드를 뺀 것, 또는 `Unset`
++         라이터가 항목의 크기와 오프셋으로 ZIP64 레코드를 다시 만들기 때문에, 두 추가 필드 모두에서
++         ZIP64 레코드는 빠집니다.
++     entry #localSizes   스트리밍된 항목의 로컬 헤더가 CRC와 크기들을 반복하는지 여부
++         라이터마다 다릅니다. 반복하는 것도 있고, 데이터 디스크립터에만 맡기고 0으로 두는 것도
++         있습니다. 스트리밍되지 않은 항목에서는 무시됩니다.
++     entry #streamed   `#flags`의 비트 3에 따라, 항목의 페이로드 뒤에 데이터 디스크립터가 오는지 여부
++     entry #contents   항목의 압축 해제된 내용, 호출할 때마다 새 스트림으로
++         `Deflate` 항목은 점진적으로 압축 해제되므로, 2 GiB를 넘는 것을 포함하여 어떤 크기의
++         페이로드든 크기가 제한된 청크 단위로 읽히고, 압축 해제되고, 소비됩니다.
++     entry #aligned   같은 항목, 그 데이터가 바이트 오프셋의 배수에서 시작하도록 요구됨
++         `zipalign`이 하듯 로컬 헤더의 추가 필드를 0 바이트로 채워 이룹니다. 이것은 리더가 바이트를
++         직접 메모리 매핑할 수 있는 저장된 항목에서만 의미가 있습니다. 정렬된 `classes.dex`나
++         `resources.arsc`, 또는 페이지 정렬(`4096`)된 네이티브 라이브러리는 복사가 필요 없습니다.
+
+% 2 1 0 1b910724c891c639093b71f62918262e
+
+% 3 1 0 0cfbc21604f5c37e1839b97802068a81
+
+% 4 1 0 14358a597b70e2d106b3bbe05ecc19c7
+
+% 0 1 0 0bcd14ac3af2545219185a5b360c9820
+
+% 0 1 0 1ff27b9257ecc4e217ec9f07a585be08
+
+% 1 1 0 013461966d21e51b012dacdda0f16c01
+
+@ 0 7 0 1365bc334ebe1b420c19c5a60d07a42e
++     entry #asDirectory   같은 항목, 디렉터리로 기록됨
++         이름은 끝에 `/`를 붙여 직렬화되고 DOS 디렉터리 속성이 설정됩니다.
++     entry #withHeaders   헤더 필드 일부를 바꾼 같은 항목
++         각 매개변수, 즉 `flags`, `versionMadeBy`, `localVersion`, `centralVersion`,
++         `internalAttributes`, `externalAttributes`, `localExtra`, `centralExtra`,
++         `localSizes`는 항목의 현재 값을 기본값으로 가지므로, 호출에서는 설정하는 필드만
++         이름으로 지정합니다.
+
+% 2 1 0 14ecc634ccbd903f1202918070364eed
+
+% 3 1 0 06185d486e293e941c0ccb7eca2ada6e
+
+% 4 1 0 12fb9f6a70d9a07b0e02fb46819a4403
+
+% 0 1 0 1414bc1c113341ec1d7137992d78882d
+
+% 0 1 0 1401e9bea5172c7a078d35a08d979aee
+
+% 1 1 0 10d597a2b4981ed50fa5d485c205dde6
+
+@ 0 1 0 086dcc165fe69fb000d5727ffdcec60f
++   entry .Error   ZIP 아카이브를 읽거나, 쓰거나, 여는 데 실패함, 사유와 함께
+
+% 1 1 0 110d78b99dc114a01b574d1883464cf6
+
+@ 0 4 0 1859a4047b9eaf381569c1b9b9332fd9
++         오류 `↯/s.136.1`: _the ZIP operation failed because `reason`_이며,
++         `Zip.Error.Reason`의 번호를 하위 코드로 가집니다. `Zipfile.read`, `Zipfile#entry`,
++         `Zipfile`의 직렬화, 아카이브를 `Zip`이나 `Jar`로 열기, `Zipfile.rebase`가 발생시킵니다.
+
+% 2 1 0 1fd4dfd08a6b8e341db528bf0ac6b558
+
+% 3 1 0 0c5622044e6cf7c50df77b4a7a2c5e31
+
+% 1 1 0 10c75085845bdbdf08b47c1db265ea53
+
+% 0 1 0 0192ef8f5c8f67f2163d849f2e5ab4c4
+
+% 0 1 0 19f616cedf5fd96c1eb49b733b60b39d
+
+% 1 1 0 1b024bb482f12f020ff5eeedee48e2bb
+
+@ 0 1 0 19aa2ea90119289003f3c5f9ccca9d39
++     entry .Reason   ZIP 아카이브나 연산에서 잘못된 것, 각각 고정된 번호를 가짐
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 1 0 1dc99bc41c9997701b7c6ca7547e3b49
++           각 케이스는 고정된 번호를 가집니다.
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 5 0 045dad35057d87ef163dd9869d22cadf
++           column  케이스
++           column  코드
++           column  메시지
++           column  비고
++           row  `DuplicateEntry(path)`  1  _the path `path` is a duplicate entry_  어떤 바이트든 직렬화되기 전에 거부됨
+
+% 0 1 0 133d54a35e467a211464d3a9124c88c5
+
+@ 0 3 0 0e3a229cb87bcbe102ecf874290a3aba
++           row  `InvalidName(name)`  3  _the name `name` is not valid for a ZIP entry_  유효한 `Path on Zip`이 아님
++           row  `UnsupportedMethod(method)`  4  _the compression method `method` is not supported_  저장이나 deflate 외의 모든 방식
++           row  `MissingEocd`  5  _no end-of-central-directory record could be found_  따라서 그 바이트는 ZIP 아카이브가 아님
+
+% 0 1 0 10cc00bda4dbac7a1e1d21b6ec1f7fe1
+
+% 0 1 0 1910ab939c0cc6181c26bfec0309caae
+
+% 0 1 0 17ab75001486a54a110a31afb0a967d2
+
+@ 0 1 0 1b29a216d3ec3e580b8b8a97deda3bf5
++           row  `WriteUnsupported`  9  _ZIP archives cannot yet be opened for writing_  `Write`가 포함된 모드로 연 아카이브
+
+% 0 1 0 1e1142f93520fd4f15bfab13e688393a
+
+% 0 1 0 06eefce5ebc9bdf9143d81cdaad67e8c
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 16 0 1d4a16a2c3cf626b1a534384cd0e5ee3
++       entry .DuplicateEntry   한 아카이브의 두 항목이 경로를 공유함
++         entry #path   중복된 경로
++       entry .NotFound   요청한 경로에 아카이브의 항목이 없음
++         entry #path   요청한 경로
++       entry .InvalidName   항목 이름이 아카이브 안의 유효한 경로가 아님
++         entry #name   아카이브에 적힌 그대로의 이름
++       entry .UnsupportedMethod   항목이 저장이나 deflate 외의 압축 방식을 씀
++         entry #method   항목의 헤더에 있는 방식 번호
++       entry .BadSignature   레코드의 시그니처가 그 위치에서 기대한 것이 아님
++         entry #expected   기대했던 시그니처
++       entry .CannotWrite   아카이브를 쓸 수 없음
++         entry #detail   무엇이 잘못되었는지
++       entry #number   사유의 하위 코드, 1부터 11까지
++     entry .communicable   각 `Zip.Error.Reason`을 _the ZIP archive ended unexpectedly_ 같은 문장으로 표현함
++     entry #reason   잘못된 것, `Zip.Error.Reason`으로
++   entry .Event   ZIP 아카이브를 읽을 때 로그에 남기는 것
+
+% 1 1 0 078b72eed5bccc321c02bc337c0d88ca
+
+@ 0 8 0 0d370e517fb84fbd15ef8174de2aa148
++         경로에서 `Zipfile.read`를 하면 `Log.Serialization` 태그를 붙여 `info` 수준으로
++         `Read`를 로그에 남깁니다. 그렇게 읽으려면 `Zip.Event is Loggable`이 스코프에 있어야
++         하며, `logging.silentLogging`은 이를 버립니다.
++     entry .communicable   각 이벤트를 메시지로 표현함
++     entry .Read   아카이브를 읽었음: _read `entries` entries from the zip archive `path`_
++       entry #path   아카이브의 경로, 텍스트로
++       entry #entries   아카이브에 들어 있던 항목 수
++   entry .Handle   블록이 실행되는 동안 열려 있는 아카이브, `zipfile`로 접근함
+
+% 1 1 0 12c958ba9ea3ee8000258b12e0172abd
+
+@ 0 5 0 15ea76fa7f4921ad01b7a5787c0e9c46
++         `path.open[Zip]()`과 `data.open[Zip]()`이 제공하는 스코프 한정 핸들로, 블록 안에서는
++         `zipfile`이 이를 가리킵니다. 항목이 읽힐 때마다 파일을 다시 여는 분리된 `Zipfile`과 달리,
++         `Zip.Handle`은 블록 동안 파일 시스템 백엔드가 열어 두는 파일의 단일 뷰를 통해 읽으므로,
++         항목을 읽을 때마다 열고 닫는 일이 없습니다. 그 대신 항목은 블록 안에서 소비되어야
++         합니다.
+
+% 2 1 0 0c08b6e60940bc8d0448fa40f0be5578
+
+% 3 1 0 075f5224f7690df801afb4aa4864e425
+
+% 4 1 0 09f61b59ca1fb8991de5e3a86e5b7307
+
+% 5 1 0 1d0e2bbf007d91cf080bbea4ba128071
+
+% 1 1 0 1df72dbc1dce8f6407bf7b8e5628418d
+
+% 0 1 0 0ce457194c18199d0a664f021fe2a429
+
+% 0 1 0 0ff4261ea2b89eb30e4e1c9af76c72a3
+
+% 0 1 0 167de41d58746bc719076025ec9d0fa8
+
+% 0 1 0 12d9f97331248bd71fb79675402ce514
+
+% 1 1 0 1bb7b8c50a4e2fe010aca076dd6a0642
+
+@ 0 2 0 0d3fc781ab6f5a2319f185aa126d4680
++         이것은 케이퍼빌리티이므로, 캡처 검사로 컴파일된 호출자에게는 핸들과 그것이 내주는 항목이
++         블록 안에 갇힙니다.
+
+% 0 1 0 05b78bb8bce360c70daa5fa4c47c4629
+
+% 0 1 0 02598879ef218ece01db3985c3f0735a
+
+@ 0 4 0 13ba76083714c01e07326f507f0dfe40
++     entry #entries   아카이브의 항목들, 중앙 디렉터리의 순서대로
++     entry #entry   어떤 경로의 항목, 없으면 사유가 `NotFound`인 `Zip.Error`를 발생시킴
++     entry #comment   아카이브의 주석, 또는 `Unset`
++   entry .Openable   `path.open[Zip]()` 뒤의 오프너, 파일 시스템 백엔드를 가진 임의 플레인 위의 경로에 대해
+
+% 1 1 0 1986abdca09a669d083309930d9fdfa8
+
+@ 0 4 0 1c8158d0d386abc10188cfe4a8135c07
++         `Zip.openable` given이 만들며, 호출자는 이 클래스의 이름을 쓰지 않습니다. 아카이브는
++         당분간 읽기 전용으로만 열리므로, `Write`가 포함된 모드는 사유가 `WriteUnsupported`인
++         `Zip.Error`를 발생시킵니다.
++     entry #open   백엔드의 파일 뷰를 통해 아카이브를 파싱하고, 블록을 실행함
++   entry .DataOpenable   `data.open[Zip]()` 뒤의 오프너, 이미 메모리에 있는 아카이브에 대해
+
+% 1 1 0 0c6d618b6bee5be5054451f1a3f1e335
+
+@ 0 3 0 0957840be91c536b07c05fba15506441
++         `Zip.dataOpenable` given이 만듭니다. `Write`가 포함된 모드는 사유가
++         `WriteUnsupported`인 `Zip.Error`를 발생시킵니다.
++     entry #open   바이트에서 아카이브를 파싱하고, 그 핸들과 함께 블록을 실행함
+
+@ 0 1 0 05f315dc490d349f078e29dc482b0793
++ entry .Zipfile   불변 값으로서의 ZIP 아카이브: 항목, 주석, 앞쪽 바이트
+
+% 1 1 0 133736b562abd07f12c853da278e6731
+
+@ 0 5 0 0cb81c70b78e75890be3a4dc88b55dff
++       `Zipfile`은 손에 든 아카이브 전체입니다. `Zip.Entry`의 `List`, 선택적인 아카이브 주석,
++       그리고 아카이브 본체 앞에 둘 원시 바이트로 된 선택적인 `prefix`로 이루어집니다. 항목에서
++       직접 만들거나, `.read`로 경로나 바이트에서 읽거나, `directory.archive[Zip]()`으로
++       만들어 내며, 스트림으로 직렬화되므로 `write`로 어떤 대상에든 씁니다.
+
+% 2 1 0 128d018e3eced88b14642f855795377c
+
+% 3 1 0 15381a93ddc6e8a0095551b1cf498501
+
+% 4 1 0 0a5085fb407d2284176445729e8cbc87
+
+% 5 1 0 13df7869f2c0e00c061047eceb55aa46
+
+% 6 1 0 1ce3d14f3ef38ae10bc1cfe5b845204c
+
+% 0 1 0 0b1a7e211e92884b152d013f713fb2b2
+
+% 1 1 0 041863eca0f6d4e71b29eb621b1a83f0
+
+% 2 1 0 0be81e5794b1ee14108c0284f63e7871
+
+% 0 1 0 1c0776b8e34a019e0658cd09129183c4
+
+% 0 1 0 0e4e84be3dad8958021eba426c1ae340
+
+% 0 1 0 0493806620a27ab903a45370e2590736
+
+% 0 1 0 1c19913b0acf881b1050932e304f238b
+
+% 0 1 0 0f9802a621b9fcd915b974e515a98840
+
+% 0 1 0 10d7d3e3e15d6777141a49f0ce1f29c9
+
+% 1 1 0 0f078e4e5eac7d311809ad5f92ac5810
+
+@ 0 3 0 0c67c64b9f93d06317107c3fbf942d68
++       경로에서 읽은 `Zipfile`의 항목들은 분리되어 있습니다. 읽을 때마다 백엔드를 통해 파일을
++       다시 열므로, 읽을 때마다 한 번 여는 비용을 치르는 대신 값을 어디서든 쓸 수 있습니다.
++       `path.open[Zip]()`은 그 대신 블록 동안 열려 있는 단일 뷰를 통해 읽습니다.
+
+@ 0 5 0 13e3dd5612e983250edc1bfd71ac2287
++       ZIP 리더는 아카이브의 디렉터리를 파일의 시작이 아니라 끝에서부터 찾으며, 기록된 모든
++       오프셋은 상대적이므로, 임의의 앞쪽 바이트 뒤에 이어 붙인 아카이브도 여전히 읽힙니다.
++       `prefix`는 바로 이를 위한 것입니다. 자동 압축 해제 아카이브나 직접 실행 가능한 아카이브는
++       런처 뒤에 ZIP이 오는 것입니다. 앞쪽 바이트가 있는 아카이브를 읽으면 그 바이트가
++       `prefix`로 돌아옵니다.
+
+% 1 1 0 166c77553d0abd5619d549a5acfe5d78
+
+% 2 1 0 0f092eb3504f211f022695f81be2f8a2
+
+@ 0 7 0 17a6f13b79e8aee711e0018884dabd5a
++   entry .read   경로에서, 또는 메모리의 바이트에서 아카이브를 읽음
++       `Zipfile.read(path)`는 스코프에 있는 `FilesystemBackend`를 통해 중앙 디렉터리를 읽으며,
++       `Tactic[Io.Error]`와 `Tactic[Zip.Error]`가 필요하고, `Zip.Event.Read`를 로그에 남기므로
++       `Zip.Event is Loggable`도 스코프에 있어야 합니다. `Zipfile.read(data)`는 바이트에서 읽으며
++       아무것도 로그에 남기지 않습니다. 여기서는 디렉터리와 각 항목의 로컬 헤더만 읽으며,
++       페이로드는 항목을 읽을 때 읽힙니다. ZIP 아카이브가 아닌 바이트에 대해서는 사유가
++       `MissingEocd`인, 아카이브를 빠져나갈 항목 이름에 대해서는 `InvalidName`인
++       `Zip.Error`를 발생시킵니다.
+
+% 2 1 0 1dd3b76c34af240a14d497ce3a078a6d
+
+% 3 1 0 05e8e2a67a921b5d10bd9bb7142c84f3
+
+% 1 1 0 08179c3df5912f8c1f58536a294a48ae
+
+% 0 1 0 1196fba2dd8f4bfd10ac74e8e9957175
+
+% 1 1 0 1061ce2d980c10d10d8cc7f9e9ce55aa
+
+@ 0 10 0 1902e1fc5787a7260878ba30a130cf07
++   entry .rebase   앞에 바이트가 덧붙은 뒤, ZIP64 아카이브의 유일한 물리적 오프셋을 옮김
++       ZIP 아카이브가 기록하는 모든 오프셋은 중앙 디렉터리에 대해 상대적인데, 예외가 하나
++       있습니다. ZIP64 로케이터가 ZIP64 중앙 디렉터리 끝 레코드를 가리키는 포인터는 파일 안의
++       물리적 오프셋입니다. 아카이브 앞에 접두사를 이어 붙이거나 바이트를 잘라 내면 바로 그 필드가
++       무효가 됩니다. Zeppelin의 리더는 이를 용인하지만, JDK의 리더는 그 포인터를 따라간 뒤 아무런
++       진단 없이 아카이브 열기를 거절합니다. `Zipfile.rebase(path, delta)`는 스코프에 있는
++       `FilesystemBackend`를 통해 그 포인터를 제자리에서 `delta` 바이트만큼 옮깁니다. ZIP64
++       로케이터가 없는 아카이브, 즉 항목이 65,535개 미만이고 4 GiB 미만인 거의 모든 아카이브는
++       건드리지 않습니다. 파일을 벗어나게 될 포인터는 사유가 `Zip64Error`인 `Zip.Error`를
++       발생시킵니다.
+
+@ 0 17 0 00c985ea42edd9960a44e96a0076ab34
++       `prefix`와 함께 쓴 `Zipfile`은 오프셋이 접두사를 둔 상태로 계산되므로 리베이스가 필요
++       없습니다.
++   entry .streamable   `Zipfile`을 바이트 스트림으로 직렬화하므로 어디에든 쓸 수 있음
++       `Streamable by Data over Credit` given이며, 직렬화는 중복된 항목 이름을 거부하므로
++       `Tactic[Zip.Error]`가 필요합니다. `Zipfile`의 동반 객체에 있으므로 `path.write(zipfile)`에는
++       임포트가 필요 없습니다.
++   entry #entries   아카이브의 항목들, 쓰이는 순서대로
++   entry #comment   아카이브의 주석, 또는 `Unset`
++   entry #prefix   아카이브 본체 앞에 두는 원시 바이트, 또는 `Unset`
++   entry #entry   어떤 경로의 항목, 없으면 사유가 `NotFound`인 `Zip.Error`를 발생시킴
++   entry #serialize   지연 바이트 스트림으로서의 아카이브, 항목의 페이로드는 차례로 열림
++       두 항목이 경로를 공유하면 어떤 리더도 이를 해석할 수 없으므로, 어떤 바이트도 만들기 전에
++       사유가 `DuplicateEntry`인 `Zip.Error`를 발생시킵니다. 접두사가 먼저 오고, 그다음 각 항목의
++       로컬 헤더, 페이로드, 데이터 디스크립터가 오며(각 페이로드는 스트림이 그곳에 이르렀을 때에만
++       열리고 크기가 제한된 청크 단위로 소진됨), 그다음 중앙 디렉터리와 끝 레코드들이 오는데,
++       항목, 오프셋, 항목 수가 원래 형식을 넘어서는 곳마다 ZIP64 레코드가 붙습니다.
+
+@ 0 1 0 181845abf83ae2b51af592b209e1c946
++ entry .Jar   Java 아카이브의 형식: `path.open[Jar]()`는 파싱된 매니페스트를 가진 ZIP 핸들을 줌
+
+% 1 1 0 1fd6bd6bf6dc9c7b1ddb4350b5d3dee3
+
+@ 0 4 0 11a64dcfc709cf1d015adb33ec7fc9d4
++       JAR은 ZIP이므로, `Jar`로 열면 `META-INF/MANIFEST.MF`의 주 속성들로 세분된 `Zip.Handle`인
++       `Jar.JarHandle`을 줍니다. 항목과 그 내용은 `Zip` 형식에서와 똑같이 동작합니다. JAR은
++       `Jar.manifest`가 만드는 항목을 맨 앞에 둔, 다른 여느 `Zipfile`처럼 씁니다.
+
+% 2 1 0 1aacd1083e7d329d0a9df3137e2281da
+
+% 3 1 0 1903f8e0bf945b251680fbd494de3546
+
+% 4 1 0 10e9e30f6c5ca83810768e9fbbbd79e2
+
+% 5 1 0 12f235b16154c3a414cfff25e78f7476
+
+% 6 1 0 1c13324f10efa80317b18932d3152765
+
+% 1 1 0 09b61aaf44ce2be11b600e13eb868346
+
+% 2 1 0 1048afc7b48242b60b74171c696ebe01
+
+% 0 1 0 1d9dba871db33e261045fd93bd8a9c54
+
+% 0 1 0 01f4842cf4f321aa12bb2c4e1f60ef5f
+
+% 0 1 0 009b058abbc575c6004ef491e6a7d1b2
+
+% 0 1 0 0ca07f862bff4ebc0efa056d5cdc19e2
+
+% 0 1 0 07a36df3657642d80750581d3bbd0857
+
+% 1 1 0 0d46e106fdf179c81fda7e1239a320f5
+
+% 1 1 0 11cd4683cd52e9b6136115739f4d3e32
+
+% 1 1 0 18397302048da7ed0147a291589430b2
+
+@ 0 6 0 17bf4c589d7529ea15b9fcdcbac270a8
++   entry .manifest   주 속성 목록에 대한 `META-INF/MANIFEST.MF` 항목
++       각 속성은 `Key: value`로 쓰이며, 줄은 JAR 명세의 72바이트에서 공백으로 시작하는 연속 줄로
++       줄 바꿈되고, 줄 끝은 `\r\n`이며, 빈 줄이 주 섹션을 끝냅니다. 항목은 스코프에 있는
++       `Zip.Compression`에 따라 압축되며, 관례상 `Zipfile`의 맨 앞에 둡니다.
++   entry .JarHandle   열린 JAR: 매니페스트의 주 속성들을 가진 `Zip.Handle`
+
+% 1 1 0 05e94faea536d34c07514d505fc36c61
+
+@ 0 7 0 104e6021f622271406e605171275f9cf
++         `path.open[Jar]()`나 `data.open[Jar]()` 블록 안에서 `zipfile`이 가리키는 것입니다. 그
++         항목들과 그것을 읽는 방식은 `Zip.Handle`의 것과 같습니다.
++     entry #manifest   매니페스트의 주 속성들, 아카이브에 매니페스트가 없으면 빈 맵
++         `META-INF/MANIFEST.MF`에서 읽습니다. 연속 줄(공백으로 시작함)은 명세가 요구하는 대로 그
++         앞의 속성에 다시 이어지며, 파싱은 주 섹션을 끝내는 첫 빈 줄에서 멈추므로 항목별 섹션은
++         포함되지 않습니다.
++   entry .JarOpenable   `path.open[Jar]()` 뒤의 오프너, 파일 시스템 백엔드를 가진 임의 플레인 위의 경로에 대해
+
+% 1 1 0 1d010e583ae55e9a0073bc5e84050080
+
+@ 0 4 0 1ac2c74acd579ddf1a17d368f5d530e1
++         `Jar.openable` given이 만듭니다. `Write`가 포함된 모드는 사유가 `WriteUnsupported`인
++         `Zip.Error`를 발생시킵니다.
++     entry #open   백엔드의 파일 뷰를 통해 아카이브를 파싱하고, 블록을 실행함
++   entry .JarDataOpenable   `data.open[Jar]()` 뒤의 오프너, 이미 메모리에 있는 JAR에 대해
+
+% 1 1 0 05deddc83025555b03c3f80f6064b941
+
+@ 0 7 0 0939113282c865220d799a87cab2222c
++         `Jar.dataOpenable` given이 만듭니다.
++     entry #open   바이트에서 아카이브를 파싱하고, 그 핸들과 함께 블록을 실행함
++   entry .openable   어떤 경로의 JAR을 `Jar`로 엶: `path.open[Jar]()`
++       경로의 플레인에 대한 `FilesystemBackend`, `Tactic[Zip.Error]`, `Tactic[Io.Error]`가
++       필요합니다. `Jar`의 동반 객체에 있으므로 임포트가 필요 없습니다.
++   entry .dataOpenable   메모리 안의 JAR을 `Jar`로 엶: `data.open[Jar]()`
++       `Tactic[Zip.Error]`가 필요합니다. `Jar`의 동반 객체에 있으므로 임포트가 필요 없습니다.
+
+@ 0 4 0 0457a0ae1821056f0440a90e4e93a454
++ entry .zipfile   `path.open[Zip]()`이나 `open[Jar]` 블록 안에서, 스코프에 있는 아카이브 핸들
++     galilei의 `file`이 열린 파일을 가리키듯, 컨텍스트의 `Zip.Handle`을 가리킵니다. 투명하므로
++     그 타입은 핸들 자체의 정확한 타입이며, `open[Jar]` 블록 안에서는 `manifest`를 가진
++     `Jar.JarHandle`입니다.
+
+% 2 1 0 05d096a49379936c1bd44a6010244f15
+
+% 3 1 0 1cfbe987c1d0012707a3ab56d49eadcc
+
+% 1 1 0 0131c69c6998e20b073cb77c91c7dfbd
+
+% 1 1 0 07780dfd83bc4a2306ed804b6de043b1
+
+% 0 1 0 0bf6db96624e2cda0e2f2ce05bb912a3
+
+% 0 1 0 105a46f3f55eb1f617c3717ba8e2564f
+
+% 0 1 0 1d14c913af4e82a11ef36885e9790056
+
+% 0 1 0 134a594970cb4c031733a19a40b45e13
+
+% 1 1 0 078bc06d88eacf88186e10b746cc98dd

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 11f8eac5354ac26d09f58580eba3a54e
++ 전체 표는
++ [규칙 참조](https://github.com/propensive/consequent/blob/main/doc/rules/README.md#migrating-from-the-sn--identifiers)에
++ 있습니다. [`doc/work/errors/`](../errors/) 아래의 폐기된 각 `SN-nnn` 페이지도 그 대체 규칙을
++ 명시하므로, 예전 참조도 여전히 해석됩니다.

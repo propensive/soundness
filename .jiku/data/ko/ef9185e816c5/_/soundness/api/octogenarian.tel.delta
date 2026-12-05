@@ -1,0 +1,79 @@
+jiku 2 language
+
+% 11 1 0 12f0b6a46ac30c570075726fd1049cda
+
+% 11 1 0 0aa2bcdb707ccbfb1013210319629afd
+
+% 11 1 0 14d532e2f3ec76ae136592ad1ffd0eed
+
+% 11 1 0 0f82ee5e016f99400ae761e8259e2462
+
+% 11 1 0 0358b51f0f2a2dc00688858b670beaeb
+
+% 2 1 0 18f731e3e8e569400bbc729834ef2a50
+
+% 11 1 0 113c660237e5a93410b34d0b1c473ab1
+
+% 11 1 0 0da5433ff19843e8152c6ee3de35b45b
+
+% 4 1 0 152753925682d8640c3dbec5b955ff2d
+
+% 11 1 0 11b85443902a7de201b75e8481301547
+
+% 11 1 0 097828c65e73ad361ea0369c27b09175
+
+% 11 1 0 0bf2d9a1adf2706a0006ac3daeab50e0
+
+% 11 1 0 0ff14f99e4031c4c1ee65b2981009cc9
+
+% 4 1 0 150d1545bf6c19a80ed4d343a76bad07
+
+% 11 1 0 13bfebd5f95226c402fa19917199ea2c
+
+@ 0 8 0 15b94684ad2c914e1ecdd19a0e317477
++   entry .clone   경로, URL, 또는 `SshUrl`에서 저장소를 경로로 클론함
++       `Git.clone(source, target, branch, depth, bare, recursive, activity)`: 소스는 로컬 경로
++       (임의의 경로 타입), URL(임의의 URL 타입, 또는 텍스트), 또는 `SshUrl`입니다. `branch`는
++       리모트의 HEAD가 아닌 다른 브랜치를 체크아웃하고, `depth`는 얕은 클론을 만들며,
++       `recursive`는 서브모듈을 클론합니다(명령줄 백엔드 전용). `Internet`, `Git.Backend^`,
++       `Tactic[Git.Error]`가 필요하며, `activity`가 주어지면 진행 상황을 그것을 통해 보고합니다.
++       네이티브 백엔드에서 원격 URL에는 백엔드를 만들 때 준 `Transport`가 필요하며
++       (`Native(List(SmartHttp()))`), 그렇지 않으면 `Unsupported`입니다.
+
+% 4 1 0 0c70bd06e989db6e0f4d4d078ef92e14
+
+% 11 1 0 12692f12a397ea1402b2e58ba58c6e9b
+
+% 11 1 0 0a0fcf02c66baba003ccf346fca01f3b
+
+% 0 1 0 00b79850e461a53501afc28fc3a10209
+
+% 13 1 0 1b76f5af80100a8101e9cf05d2318db4
+
+% 2 1 0 185a6dc4ea50fbb410b1a6e4bf99c2cb
+
+% 2 1 0 1230d761abec3c2716266deba3db8fd1
+
+@ 0 1 0 0d3175a2cf84c49e05aa08bd54d3fb24
++   entry .Channel   띄운 `ssh`로 닿는 저장소 하나: 교환마다 프로세스 하나
+
+@ 0 9 0 02f6193e27d07443176064e0cf5c52a9
++         프로토콜이 구동하는 `Channel`입니다. 서버는 모든 연결을 알림으로 시작하며, `#advertise`는
++         이를 반환하고 `#exchange`는 이를 읽어 넘긴 뒤 자신이 쓴 요청에 대한 응답을 반환합니다.
++         `ssh`를 시작하지 못하거나 응답이 도중에 끊기면 `Git.Error(Unreachable(host))`입니다.
++     entry #advertise   서비스를 시작하고 그 알림을 패킷 줄 리더로 반환함
++     entry #exchange   서비스를 시작하고 요청을 쓴 뒤, 알림을 지나 그 응답을 반환함
++     entry #close   닫을 것이 없음: 각 교환이 별도의 프로세스임
++   entry #accepts   URL이 두 형태 중 어느 것으로든 SSH 주소인지 여부
++   entry #connect   주소에 대한 `Peer`, SSH 주소가 아닌 URL에는 `Git.Error(Unsupported)`를 발생시킴
+
+% 0 3 0 1c44801136d82e42087b45354ad95882
+
+% 2 1 0 087ef0896473a1e00316ae8f0fd1937d
+
+@ 0 5 0 027884cf2fc84d9703be74c4ee7fc38e
++   entry .searchpathGitCommand   `which git`으로 검색 경로에서 찾은 `git`
++       given이 처음 쓰일 때 스코프 안의 `WorkingDirectory`와 `Environment`에서 해석되며,
++       `Commandline.Event`로 로그에 남습니다. 스코프에 `Tactic[Exec.Error]`,
++       `Tactic[Path.Error]`, `Tactic[Io.Error]`(`strategies.throwUnsafely`가 모두 충족함)와,
++       텍스트에서 인스턴스화할 수 있는 `Path on Linux`가 필요합니다.

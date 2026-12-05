@@ -1,0 +1,264 @@
+jiku 2 language
+
+% 7 1 0 1a1956cb84a7ec440c0f256248e53526
+
+@ 0 5 0 1c0025c9eaaf9fe40e98071d332871be
++     Di luar path tunggal: `Cas` adalah penyimpanan beralamat konten berisi blob di bawah sebuah
++     direktori; `Searchpaths.Stems` me-resolve plane searchpath XDG (`Xdg.Data`, `Xdg.Config`)
++     ke direktori nyata dengan `discover`, `locations`, `listing`, dan `destination`; `Umask`
++     dan `Fdtable` adalah nilai kontekstual yang disediakan daemon atas nama klien (mask yang
++     dihormati pembuatan-pembuatannya, dan tabel deskriptor yang dipakai untuk membuka path
++     `/dev/fd/N`-nya).
+
+@ 0 1 0 1c8da259e422f1b709b3e5f37c7338a2
++ entry .filesystemOptions   kebijakan untuk kasus-kasus canggung, masing-masing given yang diimpor menurut nama
+
+@ 0 10 0 014f9df73eaa0e1e1ec1313fd4d24eae
++       Memindahkan berkas ke path yang sudah berisi sesuatu akan menghancurkan sesuatu itu atau
++       menolak melakukannya; menghapus direktori akan mengosongkannya atau menolak; menyalin
++       symlink akan mengikutinya atau menyalin tautannya. Tidak ada jawaban yang benar secara
++       umum, sehingga galilei tidak pernah memilih diam-diam: setiap pertanyaan adalah trait
++       kebijakan — `OverwritePreexisting`, `DeleteRecursively`, `CreateParents`,
++       `DereferenceSymlinks`, `MoveAtomically`, `CopyAttributes` — dan operasi yang harus
++       menjawabnya menerima kebijakan itu sebagai parameter kontekstual. Memanggil `moveTo`
++       tanpa `overwritePreexisting` maupun `failOnPreexisting` dalam cakupan adalah galat
++       kompilasi yang menyebutkan kebijakan yang hilang. Kebijakan-kebijakan ini datang
++       berpasangan, satu permisif dan satu ketat, dan diimpor menurut nama
++       (`import soundness.*` tidak mengimpor given), untuk seluruh berkas atau dipersempit ke
++       satu blok.
+
+@ 0 5 0 17e0ab60fee4267f02c273f107304bef
++       - `copyTo`, `moveTo`, `hardLinkTo`, `symlinkTo`: `OverwritePreexisting` dan
++         `CreateParents` (serta `DereferenceSymlinks` untuk penyalinan dan pemindahan,
++         `MoveAtomically` untuk pemindahan).
++       - `copyInto`, `moveInto`, `symlinkInto`: `OverwritePreexisting` dan `DereferenceSymlinks`
++         (serta `MoveAtomically`); induknya dibuat, karena direktori tujuan disebutkan.
+
+@ 0 3 0 0ac53c76d610908a177e3bb3183b3f73
++       - `create[…]`: tidak ada yang diwajibkan. `CreateFlag.Parents` dan `CreateFlag.Replace`
++         menyatakan maksudnya di lokasi pemanggilan; kebijakan `CreateParents`, bila ada dalam
++         cakupan tempat `create` dipanggil, juga dihormati.
+
+% 0 1 0 1abd1fb2681a63ba0899f5a16108fec1
+
+@ 0 3 0 02ecf796bcf878a302a4342d74a8d626
++       Dengan `deleteOnlyEmpty` sebagai pengganti `deleteRecursively`, langkah terakhir akan
++       memunculkan `Io.Error` dengan `DirectoryNotEmpty`. `overwritePreexisting` sendiri
++       memerlukan `DeleteRecursively` dalam cakupan, karena mengganti direktori berarti
++       mengosongkannya.
+
+% 0 1 0 0757fee2b534bf971c9e195a7d37d8a0
+
+@ 0 48 0 01453ece02b6183508e6ad33388a35cd
++   entry .dereferenceSymlinks   ikuti tautan simbolik pada komponen terakhir: beroperasi pada apa yang ditunjuknya
++       `DereferenceSymlinks` yang permisif: `entry()` melaporkan tipe target, `copyTo` menyalin
++       konten target, `descendants` dan `checksum` menelusuri direktori yang ditautkan,
++       `hardLinks()` menghitung tautan milik target.
++   entry .preserveSymlinks   jangan ikuti tautan simbolik: beroperasi pada tautan itu sendiri
++       `DereferenceSymlinks` yang ketat: `entry()` melaporkan `Symlink`, `copyTo` menyalin
++       tautannya, penelusuran tidak turun melalui direktori yang ditautkan. `filesize()` selalu
++       memakai ini, sehingga ukuran sebuah tautan adalah ukuran tautan itu.
++   entry .moveAtomically   `moveTo` harus atomik, dan menjadi `Unsupported` bila tidak dapat atomik
++       `MoveAtomically` yang meminta backend melakukan rename atomik (`ATOMIC_MOVE` di JVM).
++       Pembaca tidak pernah melihat entri yang setengah dipindahkan; pemindahan antar-volume,
++       yang tidak dapat atomik, memunculkan `Io.Error` dengan `Unsupported` alih-alih jatuh
++       kembali ke penyalinan.
++   entry .moveNonAtomically   `moveTo` boleh berupa penyalinan yang diikuti penghapusan
++       `MoveAtomically` yang mengizinkan pemindahan non-atomik, sehingga pemindahan
++       antar-volume berhasil, dengan risiko bahwa kegagalan di tengah jalan dapat meninggalkan
++       sumber sekaligus tujuan yang belum lengkap.
++   entry .copyAttributes   salinan membawa serta atribut sumber (stempel waktu, izin)
++       `CopyAttributes` yang permisif. Saat ini tidak ada operasi yang berkonsultasi padanya:
++       kebijakan ini ada agar perlakuan salinan terhadap atribut dinyatakan begitu backend
++       menghormatinya.
++   entry .discardAttributes   salinan hanya mengambil konten; atribut salinan masih baru
++       `CopyAttributes` yang ketat; lihat `.copyAttributes` untuk kedudukannya saat ini.
++   entry .deleteRecursively   `delete` dan `wipe` pada direktori lebih dulu menghapus segala isinya
++       `DeleteRecursively on <plane>` yang permisif, untuk plane apa pun yang memiliki
++       `Explorable` dan backend. Ia menghapus anak-anak secara depth-first sebelum operasi yang
++       dijaganya, sehingga `wipe()` menghapus seluruh pohon. Ia juga yang diperlukan
++       `overwritePreexisting`, agar penggantian direktori dapat mengosongkannya.
++   entry .deleteOnlyEmpty   `delete` dan `wipe` menolak direktori yang memiliki anak
++       `DeleteRecursively` yang ketat: direktori dengan anak apa pun memunculkan `Io.Error`
++       dengan `Operation.Delete` dan `Reason.DirectoryNotEmpty` sebelum apa pun disentuh.
++       Program yang tidak boleh menghapus lebih dari satu entri sekaligus mengimpor ini.
++   entry .overwritePreexisting   tujuan yang sudah ada dihapus lebih dulu
++       `OverwritePreexisting on <plane>` yang permisif, yang memerlukan `DeleteRecursively on
++       <plane>` dalam cakupan (untuk mengosongkan direktori yang diganti). `copyTo`, `moveTo`,
++       `hardLinkTo`, `symlinkTo`, dan `Device.create` kemudian tidak dapat memunculkan
++       `AlreadyExists`.
++   entry .failOnPreexisting   tujuan yang sudah ada adalah `Io.Error`
++       `OverwritePreexisting` yang ketat: operasi berjalan tanpa campur tangan, dan backend
++       memunculkan `Io.Error` dengan `Reason.AlreadyExists` ketika bertabrakan dengan entri
++       yang sudah ada, yang kemudian harus ditangani pemanggil.
++   entry .createParents   direktori leluhur tujuan yang belum ada akan dibuat
++       `CreateParents on <plane>` yang permisif, yang memerlukan backend. Sebelum operasi,
++       setiap leluhur tujuan yang tidak ada dibuat, naik mulai dari yang terdekat.
++       Direktori-direktori itu dibuat dengan mask milik proses. `copyInto`, `moveInto`, dan
++       `symlinkInto` memakainya secara implisit, karena direktori tujuannya disebutkan. Dengan
++       kebijakan ini dalam cakupan, `create[…]` juga membuat leluhur yang belum ada, seolah-olah
++       `CreateFlag.Parents` telah diberikan.
++   entry .requireParents   tujuan yang induknya tidak ada adalah `Io.Error`
++       `CreateParents` yang ketat: tidak ada yang dibuat, dan backend memunculkan `Io.Error`
++       dengan `Reason.Nonexistent` untuk induk yang tidak ada.
+
+@ 0 1 0 1296882510845f1b1289f7a791a2f225
++ entry .CreateParents   kebijakan untuk tujuan yang induknya tidak ada: buat induknya, atau gagal
+
+@ 0 8 0 1d4190ed60324ddb174e9b361d6bd755
++       Kebijakan planar (`CreateParents on Linux`) yang `#apply`-nya membungkus operasi.
++       `filesystemOptions.createParents` membuat setiap leluhur yang belum ada;
++       `filesystemOptions.requireParents` membiarkan backend memunculkan `Nonexistent`.
++       Diperlukan oleh `copyTo`, `moveTo`, `hardLinkTo`, `symlinkTo`, dan `Device.create`.
++       Operasi `create[…]` tidak memerlukannya, tetapi menghormati kebijakan yang ada dalam
++       cakupan tempat operasi itu dipanggil: di bawah `createParents`, operasi tersebut membuat
++       leluhur yang belum ada tanpa `CreateFlag.Parents`.
++   entry #apply   menjalankan operasi pada `path`, setelah membuat atau tidak membuat leluhurnya yang belum ada
+
+@ 0 9 0 0a2294adcdf9815c0b76589ef0ac24d3
++       Ketiadaan flag berarti ketat: membuat entri yang induknya tidak ada memunculkan
++       `Io.Error` dengan `Nonexistent` (kecuali `filesystemOptions.createParents` berada dalam
++       cakupan), dan membuat entri yang sudah ada memunculkan `AlreadyExists`, kecuali pemanggil
++       menyatakan lain di lokasi pemanggilan. `Parents` membuat setiap direktori leluhur yang
++       belum ada (di bawah `Umask` dalam cakupan); `Replace` lebih dulu menghapus entri yang
++       sudah ada pada path itu — secara rekursif, bila berupa direktori. Flag adalah argumen
++       sesudah bentuknya: `path.create[Directory](CreateFlag.Parents)`,
++       `path.create[File](CreateFlag.Replace)`. `Replace` dengan sengaja bukan kebijakan dari
++       `filesystemOptions`: maksud destruktif saat pembuatan dinyatakan di tempat terjadinya.
+
+@ 0 8 0 17a4139b13863d8611fb563a80109d2e
++ entry .copyTo   `path.copyTo(destination)`: menyalin entri ke suatu path, dengan berkonsultasi pada kebijakan dalam cakupan
++     Metode ekstensi pada `Path on <plane: Filesystem>` apa pun, yang memerlukan
++     `OverwritePreexisting on plane`, `DereferenceSymlinks`, `CreateParents on plane`, backend,
++     `Tactic[Io.Error]`, dan `Io.Event is Loggable`. Di bawah `failOnPreexisting`, tujuan
++     yang sudah ada memunculkan `AlreadyExists`; di bawah `overwritePreexisting`, tujuan itu
++     dihapus lebih dulu. Di bawah `requireParents`, induk yang tidak ada memunculkan
++     `Nonexistent`. Direktori disalin sebagai direktori kosong (`Files.copy` milik JVM), tidak
++     secara rekursif. Mencatat `Io.Event.Copy` ke log dan mengembalikan tujuan.
+
+% 7 1 0 0245801bb2136c841da686b0680d804a
+
+@ 0 8 0 1ab020043205a63e14aceafbbfc0774c
++ entry .moveTo   `path.moveTo(destination)`: memindahkan entri ke suatu path, dengan berkonsultasi pada kebijakan dalam cakupan
++     Metode ekstensi pada `Path on <plane: Filesystem>` apa pun, yang memerlukan
++     `OverwritePreexisting on plane`, `MoveAtomically`, `DereferenceSymlinks`,
++     `CreateParents on plane`, backend, `Tactic[Io.Error]`, dan `Io.Event is Loggable`.
++     Dengan `moveAtomically`, pemindahan berupa satu rename, dan pemindahan antar-volume
++     menjadi `Unsupported`; dengan `moveNonAtomically`, pemindahan boleh berupa penyalinan dan
++     penghapusan. `AlreadyExists` dan `Nonexistent` muncul di bawah kebijakan ketat seperti
++     pada `copyTo`. Mencatat `Io.Event.Move` ke log dan mengembalikan tujuan.
+
+% 7 1 0 15e5d40e31eead1b00c12857e960f691
+
+@ 0 6 0 1bbf9af2231e9434158c38a7e76496d9
++ entry .hardLinkTo   `path.hardLinkTo(link)`: membuat hard link di `link` ke entri ini
++     Metode ekstensi pada `Path on <plane: Filesystem>` apa pun, yang memerlukan
++     `OverwritePreexisting on plane`, `CreateParents on plane`, backend, `Tactic[Io.Error]`,
++     dan `Io.Event is Loggable`. Receiver-nya adalah entri yang sudah ada dan argumennya nama
++     baru; sesudahnya keduanya memiliki `entryIdentity` yang sama. Mencatat
++     `Io.Event.HardLink` ke log dan mengembalikan path tautan.
+
+@ 0 6 0 1c6f69fde0af460216c7f82989bfdf38
++ entry .symlinkTo   `path.symlinkTo(link)`: membuat tautan simbolik di `link` yang menunjuk ke path ini
++     Metode ekstensi pada `Path on <plane: Filesystem>` apa pun, yang memerlukan
++     `OverwritePreexisting on plane`, `CreateParents on plane`, backend, `Tactic[Io.Error]`,
++     dan `Io.Event is Loggable`. Receiver-nya adalah target dan argumennya tautan, yang
++     dibuat; tautan menyimpan teks lengkap receiver. Mencatat `Io.Event.Symlink` ke log dan
++     mengembalikan path tautan.
+
+% 7 1 0 1d0dc59b173b45101e4a5a641f4d9ca0
+
+@ 0 8 0 14255f9cbc7e5a441a48337417dc0a10
++       Banyak berkas dicari bukan di satu lokasi, melainkan di sepanjang daftar lokasi — sebuah
++       ikon di direktori data XDG mana pun yang memuatnya, sebuah berkas konfigurasi di tempat
++       pertama dari beberapa tempat. Plane `Searchpath` dari ambience (`Xdg.Data`, `Xdg.Config`)
++       adalah daftar semacam itu yang disajikan sebagai satu pohon yang dapat dinavigasi, dan
++       resolusi ke platform nyata berjalan melalui `Searchpaths.Stems` kontekstual: direktori
++       berurutan yang dicoba, dengan stem pertama sebagai stem yang dapat ditulisi. Path relatif
++       pada plane tersebut lalu di-resolve dengan `discover()` ke stem pertama yang memuatnya,
++       dengan `locations()` ke setiap stem yang memuatnya, dengan `listing()` ke daftar isi
++       direktori gabungan, dan dengan `destination()` ke tempatnya di bawah stem pertama.
+
+% 0 1 0 1ef3712c378c838d0276d43da971c5a5
+
+% 0 1 0 18568f6ddf325ebe0118d8fa232ea4d0
+
+@ 0 5 0 1b3a0d5251df1ee909b8890539b540b6
++ entry .discover   `path.discover()`: direktori nyata pertama dari sebuah searchpath tempat path itu ada, atau `Unset`
++     Metode ekstensi pada `Path on <plane <: Searchpath>`, yang memerlukan `Searchpaths.Stems`
++     untuk plane tersebut dan `FilesystemBackend` untuk targetnya. Kecocokan pertama menang,
++     sesuai spesifikasi XDG; hasilnya adalah `Path on stems.Target`. Dinamai `discover`, bukan
++     `locate` atau `search`, yang diekspor zephyrine dan gossamer pada payung.
+
+@ 0 4 0 0b310b54a9ef907a1147f3cf8ca85ee0
++ entry .destination   `path.destination()`: tempat path di bawah stem pertama, tempat penulisan menurut spesifikasi XDG
++     Metode ekstensi pada `Path on <plane <: Searchpath>`. Total: tidak ada yang diperiksa di
++     disk. Membuat direktori perantara yang belum ada adalah urusan pemanggil, melalui
++     `filesystemOptions.createParents` pada penulisan itu sendiri.
+
+@ 0 4 0 08affb08ea0beeb1106b596931ca7264
++       Di `galilei.jvm`. `Device.create(path, Device.Kind.Block, major, minor)` menjalankan
++       perintah `mknod`, dengan berkonsultasi pada kebijakan `CreateParents` dan
++       `OverwritePreexisting` dalam cakupan, dan memunculkan `Io.Error` dengan
++       `PermissionDenied` bila perintah itu gagal — membuat node perangkat biasanya memerlukan
++       root.
+
+% 0 1 0 1bfc186d2c6371b41faa2d6a22a08838
+
+@ 0 5 0 0eb553b78dd028881026bb9c909cfbaa
++ entry .mapped   `path.mapped { view => … }`: seluruh berkas dipetakan ke memori, hanya-baca, sebagai `Terrain` selama sebuah blok
++     Tidak ada yang disalin: bilangan bulat dimuat langsung dari page cache di tempatnya, dan
++     proses-proses yang memetakan satu berkas berbagi satu salinannya. Pemetaan berkas dilepas
++     ketika blok berakhir, dan view-nya adalah kapabilitas yang terkurung di dalam blok itu.
++     Backend JVM dan Scala Native memetakan berkas; WASI memunculkan `Io.Error` dengan alasan
++     `Unsupported`.
+
+@ 0 6 0 0319e67535d2aa521b0832ad7f582d74
++ entry .hold   `path.hold(reserve) { holding => … }`: seluruh berkas dipetakan untuk diubah di tempat, sebagai `Holding`, di bawah kunci eksklusif
++     Berkas dibuat bila belum ada, dan diperpanjang hingga `reserve` byte bila lebih pendek;
++     `expand` milik holding memperpanjangnya lebih jauh. Kuncinya berada pada berkas itu
++     sendiri, dan dipegang selama blok: `hold` kedua atas berkas itu, dalam proses ini maupun
++     proses lain, memunculkan `Io.Error` dengan alasan `Busy`. Apa yang disimpan bersifat
++     tahan lama ketika blok berakhir. Hanya backend JVM dan Scala Native yang memetakan berkas
++     untuk diubah; backend WASI memunculkan `Unsupported`.
+
+@ 0 5 0 15a3d430ea8c7ec50db26d8e610c81a5
++ entry .claim   `path.claim[record] { owner => … }`: kepemilikan sebuah nama selama sebuah blok, untuk menerbitkan versi-versi `record` di bawahnya
++     Kunci eksklusif sistem operasi dipegang pada berkas saudara `<name>.lock` sepanjang waktu,
++     sehingga hanya satu proses, dan satu cakupan di dalamnya, yang menerbitkan di bawah nama
++     itu pada satu waktu; yang kedua memunculkan `Io.Error` dengan alasan `Busy`. Kunci ini
++     bersifat advisori, dan dapat diandalkan di antara proses-proses yang bekerja sama pada
++     sistem berkas lokal.
+
+@ 0 4 0 00e9fb594f49f696182f1a9cda4f790c
++ entry .observe   `path.observe[record] { observer => … }`: versi sebuah nama yang kini diterbitkan, dalam keadaan dipetakan, beserta sarana untuk beralih ke versi yang lebih baru
++     Tidak ada kunci yang diambil, sehingga observer tidak pernah menunda pemilik, begitu pula
++     pemilik tidak pernah menunda observer. Apa pun yang dipetakan akan dilepas pemetaannya
++     ketika blok berakhir. Nama yang belum pernah menjadi tempat penerbitan apa pun
++     memunculkan `Io.Error`.
+
+@ 0 2 0 16b4996b5b09ee631003a445d8029a27
++ entry .Edition   identitas satu versi yang diterbitkan: berkas mana yang dituju nama itu, dan kapan berkas itu ditulis
++     Dua edisi adalah versi yang sama tepat ketika keduanya sama; edisi tidak memiliki urutan.
+
+@ 0 4 0 16c024220c7964ec153f02eb5e566de4
++ entry .Owner   kepemilikan sebuah nama, untuk blok `claim`: kapabilitas untuk menerbitkan versi-versi `record` di bawahnya
++   entry #publish   mengganti berkas yang diterbitkan dengan pengodean sebuah nilai, secara atomik, dan menjawab dengan `Edition` yang baru
++       Nilai ditulis ke berkas saudara sementara `.<name>.part`, secara sinkron, lalu
++       dipindahkan menimpa nama itu, sehingga observer yang telah memetakan versi sebelumnya
++       tidak terganggu.
+
+@ 0 1 0 17f48f2f57de485414f06b97d1cabc9a
++ entry .Observer   pegangan pembaca atas sebuah nama yang diterbitkan, untuk blok `observe`: versi saat ini, dalam keadaan dipetakan, beserta sarana untuk beralih
+
+% 1 1 0 004ef53efa407ece0a665176c19bce70
+
+@ 0 8 0 1be53bb2b72a06bb1b4200b6b7c0448e
++       Kapabilitas bersama: ia tidak mengambil kunci, dan dapat dipakai dari beberapa thread. Ia
++       menjaga versi yang telah dipetakannya tetap ada sampai ia beralih, atau bloknya berakhir.
++   entry #edition   edisi dari versi yang dipetakan
++   entry #map   meminjamkan view `Terrain` atas versi yang dipetakan selama sebuah blok, yang tidak terganggu oleh `refresh` di sela-selanya
++   entry #refresh   memetakan versi yang kini dituju nama itu, bila bukan versi yang sudah dipetakan, dan menjawab apakah hal itu dilakukan
++   entry #open   membuka versi yang dipetakan sebagai `record`, melalui instans `zephyrine.Surveyable`-nya, selama sebuah blok
++       Tipe yang diberikan kepada observer adalah bentuk tempat versinya dibaca: observer atas
++       `Ratel of Playbill` membuka image sebuah `Playbill`, dan menolak yang lain.

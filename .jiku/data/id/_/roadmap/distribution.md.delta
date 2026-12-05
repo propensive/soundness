@@ -1,0 +1,238 @@
+jiku 2 language
+
+@ 0 1 0 0122525de495157400daf57bf5e47678
++ # Distribusi dan rilis
+
+@ 0 7 0 12d70c9037649d1210f46bbf2f2a72b5
++ Kepercayaan pada sebuah platform adalah kepercayaan pada rilisnya: bahwa rilis itu datang secara
++ terduga, bahwa rilis itu menyebutkan apa yang berubah, bahwa perubahan yang merusak datang
++ bersama jalan keluarnya, dan bahwa apa yang Anda unduh adalah apa yang dibangun. Soundness sudah
++ memiliki yang paling langka di antaranya — setiap rilis disertai atestasi berupa catatan
++ bertanda tangan yang dapat diverifikasi, yang mencatat secara persis apa yang dibangun dan dites —
++ tetapi bagian lainnya masih tipis: catatan rilis hanya ada di body pull request, dan tidak ada
++ konvensi yang dipublikasikan untuk bermigrasi melintasi perubahan yang merusak, padahal migrasi
++ yang murah adalah satu-satunya jawaban platform ini untuk stabilitas API.
+
+@ 0 13 0 0fa8e171bc927f9e098251a038e3b627
++ Stabilitas yang mengutamakan migrasi adalah batu kuncinya. API berubah setiap kali ada desain yang
++ lebih baik atau lebih aman; yang membuat hal itu dapat dipertahankan adalah bahwa setiap perubahan
++ yang merusak dikirim bersama instruksi yang cukup presisi untuk dijalankan sebuah agen terhadap
++ basis kode hilir. Di luar itu terdapat distribusi itu sendiri: LIRA — satu berkas per rilis
++ pustaka yang membawa setiap representasi terkompilasi, dengan manifes TEL, pemversian yang
++ diturunkan dari API, dan tanda tangan yang dapat diverifikasi — menggantikan Maven Central.
++ Implementasinya dimulai di sini sebagai pustaka reliquary, tetapi LIRA adalah format dan alat
++ tersendiri, seperti fury; kini ia berada di repositori `lira` (`dist-10`), dan peta jalan ini
++ hanya melacak apa yang harus dilakukan Soundness agar dapat dipublikasikan melaluinya. Publikasi
++ ke Maven Central sudah dimatikan: setiap versi yang diberi tag dipublikasikan sebagai rilis GitHub
++ yang aset-asetnya adalah jar komponen masing-masing, sebagai saluran sementara sampai LIRA aktif.
++ Setiap jar yang dirilis menyematkan POM dan ivy.xml-nya, dan `make sync-releases` memasang sebuah
++ rilis ke `~/.ivy2/local`, tempat Mill menemukan komponen-komponennya berdasarkan versi tanpa
++ konfigurasi repositori. Gerbangnya mensyaratkan publikasi LIRA beratestasi sudah aktif.
+
+@ 0 1 0 0c0d9dd5db7d32ca0190c6fa32c2b6a2
++ Butir-butir jalur ini, beserta horizon dan dependensi kerasnya; [`status.tel`](status.tel) mencatat posisi masing-masing:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 2 0 19713a418b5f653b07d58e9a0583f064
++ column  Butir
++ column  Judul
+
+% 0 1 0 1d660ee4e7a7cab803a3c88e3fac2fde
+
+@ 0 11 0 1389af2f942b282707e76f15f0deb8f7
++ column  Membutuhkan
++ row  dist-1  rilis memiliki changelog  dekat
++ row  dist-2  konvensi migrasi  dekat
++ row  dist-3  LIRA ada  dekat → menengah
++ row  dist-4  pemversian yang diturunkan dari API  menengah  doc-5
++ row  dist-5  fury memublikasikan LIRA  menengah  tool-4
++ row  dist-6  infrastruktur kepercayaan  menengah → jauh
++ row  dist-7  publikasi LIRA, beratestasi  menengah  dist-3
++ row  dist-8  Maven Central dipensiunkan  jauh  dist-5, dist-6, dist-7
++ row  dist-9  kepercayaan dapat diverifikasi pihak luar  jauh
++ row  dist-10  implementasi LIRA keluar dari repositori ini  dekat
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 08d7680cb99acf9e1394ac98fa6939a8
++ ## dist-1: rilis memiliki changelog
+
+@ 0 2 0 04dd90fd236e2dfb0abcbb88b730334c
++ Horizon: dekat
++ Garis dasar: belum ada changelog; catatan rilis ada di body pull request (diukur 2026-08-01)
+
+@ 0 4 0 0c372c00fe33d868162d4db24dec3b14
++ Catatan rilis yang sudah ditulis per pull request terakumulasi menjadi changelog, dan rilis
++ menolak berjalan tanpanya. Sebuah rilis kini dibuat dengan mendorong tag bertanda tangan (#2040):
++ `.github/workflows/release.yml` menyerahkan kendali kepada `scala-release.yml` bersama di
++ propensive/.github, yang dikonfigurasi oleh `etc/release`.
+
+@ 0 4 0 1b8ac9a2cdfc69c0004f9430aafd260b
++ Selesai bila: sebuah berkas changelog ada, dan rilis gagal ketika versi yang dirilis tidak
++ memiliki entri. Sebagian selesai: `release_notes.py` (propensive/.github) menyusun bagian
++ **Changes** setiap rilis dari body setiap pull request yang digabungkan sejak tag sebelumnya,
++ sehingga changelog dibangun, bukan dipelihara; belum ada yang *menolak* rilis karena changelog
++ yang kosong.
+
+@ 0 1 0 03d3c33d950fccf41f5617d8793c7646
++ ## dist-2: konvensi migrasi
+
+@ 2 1 0 086ad677d6e91ece184f11f53c69fee0
++ Horizon: dekat
+
+@ 0 5 0 12b07005b19fd9f4086b961ca82bf6ed
++ Butir batu kunci: `doc/migration.md` mendefinisikan format instruksi migrasi yang dapat
++ dijalankan agen — apa yang berubah, cara mendeteksi kode yang terdampak, penulisan ulang yang
++ persis, dan cara memverifikasinya — dan CI menegakkan bahwa pull request berlabel breaking membawa
++ instruksi dalam format itu. Beberapa jalur berakhir di sini: inilah yang dilalui `api-6` dan yang
++ disajikan `tool-5` kepada agen.
+
+@ 0 8 0 193338df9b9d6e260a1d606e3672a277
++ Selesai bila: `doc/migration.md` mendefinisikan konvensinya, rilis menolak berjalan tanpa
++ `doc/migration/<version>.md`, dan sebuah pemeriksaan CI menggagalkan setiap pull request yang
++ mengubah `lib/**/src` tanpa menyentuh catatan migrasi yang belum dirilis. Dua yang pertama sudah
++ terpenuhi: konvensinya sudah ditulis, `0.65.0.md` dan seterusnya sudah ada, dan direktif
++ `migration` di `etc/release` menolak sebuah tag selama catatan versi itu tidak ada atau catatan
++ versi lain belum dirilis. Yang tersisa adalah pemeriksaan pull request: `main.yml` hanya
++ memverifikasi atestasi dan tidak lebih. Konvensinya tidak berbasis label: setiap perubahan yang
++ material mencatat dirinya di `doc/migration/<version>.md` milik rilis berikutnya, yang dinamai
++ sesuai rilis itu sejak awal.
+
+@ 0 1 0 1f4d5b3fde26985607bcf2a216639771
++ ## dist-3: LIRA ada
+
+@ 0 2 0 0eaa4072dbb35307110c1ecf34866e67
++ Horizon: dekat → menengah
++ Garis dasar: implementasi format LIRA (saat itu reliquary) membaca dan merakit berkas `*.lira`, dengan round-trip unit atas pohon, atom, delta, dan manifes; belum ada round-trip untuk satu rilis utuh (diukur 2026-09-25)
+
+@ 0 6 0 1baab3bfb59c67381461b49077ef7a3a
++ Spesifikasinya mendapatkan implementasi rujukan: pembaca dan penulis untuk berkas `*.lira` yang
++ membawa classfile, TASTy, IR Scala.js, dan IR Native dengan manifes TEL, yang dapat melakukan
++ round-trip atas artefak Soundness saat ini. Modul-modul format di repositori `lira` (`Lira`,
++ `LiraAssembler`, dan disiplin atas anthology, degustation, mandible, dan xenophile) adalah
++ implementasi itu; yang masih dituntut kriterianya adalah tes terskrip atas rilis sungguhan yang
++ dijalankan terhadapnya.
+
+@ 0 2 0 11c5cec345744519068110c50d24a729
++ Selesai bila: implementasi rujukan melakukan round-trip atas sebuah rilis Soundness — setiap
++ komponen yang dipublikasikan dikemas ke dalam berkas `*.lira` dan dibongkar kembali dengan byte
++ yang identik — dalam sebuah tes terskrip.
+
+@ 0 1 0 046d427ae35763d611a8271421b86c80
++ ## dist-4: pemversian yang diturunkan dari API
+
+@ 0 2 0 06ab1430e3efcb971bc38b6799146a7c
++ Horizon: menengah
++ Membutuhkan: doc-5
+
+@ 0 2 0 0ccefb5cf8b9491c1423164bca7c2ba0
++ Nomor versi menjadi pernyataan tentang kompatibilitas, yang dihitung dari permukaan API melalui
++ pipeline ekstraksi, bukan pernyataan niat.
+
+@ 0 3 0 1dce9cee051aeebe11d239eeb1d1048e
++ Selesai bila: pipeline rilis menghitung versi setiap komponen dari permukaan API yang diekstrak,
++ dan sebuah tes terskrip menunjukkan bahwa perubahan yang tidak kompatibel memaksakan versi yang
++ semestinya.
+
+@ 0 1 0 0132b5ecc59267e31b8f56a656b45d4a
++ ## dist-5: fury memublikasikan LIRA
+
+@ 0 2 0 1b9b06cdfe4fbe0209b7889e06b5ffa4
++ Horizon: menengah
++ Membutuhkan: tool-4
+
+@ 0 2 0 064732993cc27e290fbe8be75ac24ba8
++ Publikasi adalah urusan alat build: fury mengemas, menandatangani, dan memublikasikan berkas
++ `*.lira` sebagai bagian dari alur rilisnya yang biasa.
+
+@ 0 1 0 1f78c95bb53248f1028c12327c20d513
++ Selesai bila: `fury publish` menghasilkan dan memublikasikan berkas `*.lira` bertanda tangan untuk
++ sebuah rilis sungguhan.
+
+@ 0 1 0 0ecffdbc89b54dea0e171baeab35e650
++ ## dist-6: infrastruktur kepercayaan
+
+@ 0 1 0 0315e8ae4f26388c058da978ec42a29d
++ Horizon: menengah → jauh
+
+@ 0 2 0 1eeb3e2018ea0440104440f9b4adbde1
++ Sisa desain distribusi LIRA: tanda tangan yang aman terhadap komputer kuantum, namespace yang
++ diverifikasi melalui DNS, dan log transparansi, dalam skala yang layak minimum.
+
+@ 0 2 0 0f2ed1556147faa31bdcfa1c3ffba3dc
++ Selesai bila: tanda tangan, namespace, dan keberadaan dalam log transparansi sebuah berkas
++ `*.lira` semuanya diverifikasi oleh satu perintah yang dikirim bersama perkakasnya.
+
+@ 0 1 0 106d9c4a23383aae09a51279ed4a73d6
++ ## dist-7: publikasi LIRA, beratestasi
+
+@ 0 2 0 00236ff2e98d13600da2fc9e3a175f21
++ Horizon: menengah
++ Membutuhkan: dist-3
+
+@ 0 3 0 1d76df3f59a577bd17cb4edd8c551d64
++ Setiap rilis dipublikasikan sebagai berkas `*.lira`, diatestasi dengan disiplin git-note yang sama
++ seperti build itu sendiri. Inilah persyaratan gerbangnya: saluran yang menggantikan Maven Central,
++ aktif dan dapat diverifikasi.
+
+@ 0 2 0 119eca31266c4e810c859b4f82ea79e5
++ Selesai bila: sebuah rilis dikirim ke LIRA, beratestasi, dan `make verify-attest` mencakup
++ artefak yang dipublikasikan.
+
+@ 0 1 0 1879521f70cdf4d208c6136742c0e3eb
++ ## dist-8: Maven Central dipensiunkan
+
+@ 0 2 0 179a0fa429a95cc61227af902ddac131
++ Horizon: jauh
++ Membutuhkan: dist-5, dist-6, dist-7
+
+@ 0 2 0 0813beefa66a097c0245e39cc549790a
++ Di luar gerbang: fury menyelesaikan dependensi dari LIRA, proyek baru dapat dibangun tanpa satu
++ pun resolusi Maven, dan pipeline rilis sama sekali tidak lagi memublikasikan ke Maven Central.
+
+@ 0 2 0 06c526a0250cb6f61e7c2b4268d55069
++ Selesai bila: skrip rilis tidak memuat langkah publikasi ke Maven Central, dan proyek fury baru
++ dapat dibangun dan dijalankan dengan resolver Maven dinonaktifkan.
+
+@ 0 1 0 0a795ddfac7869a000af7041642956c5
++ ## dist-9: kepercayaan dapat diverifikasi pihak luar
+
+@ 2 1 0 176d452a000040f21b61580999f492d1
++ Horizon: jauh
+
+@ 0 2 0 104c5290e4ad3e41099ac78f53ec11a1
++ Proses rilis didokumentasikan dari awal hingga akhir sehingga pihak ketiga — bukan pengelola —
++ dapat memverifikasi atestasi rilis mana pun hanya dari informasi publik.
+
+@ 0 2 0 1d7df400e60021d201e9b8fb70b58d38
++ Selesai bila: instruksi verifikasi dipublikasikan, dan verifikasi pihak ketiga yang terskrip
++ (tanpa kredensial pengelola, hanya data publik) lolos untuk rilis terbaru.
+
+@ 0 1 0 1587bb27432f3b2c045e83aecb5feee4
++ ## dist-10: implementasi LIRA keluar dari repositori ini
+
+@ 0 2 0 06d4692f4a08f9761822a686cfb7d47f
++ Selesai: #2111 (2026-09-30)
++ Garis dasarnya adalah `lib/reliquary` (7.387 baris di `core`, `derive`, dan `test`) ditambah empat komponen adaptor `lira` — `anthology.lira`, `degustation.lira`, `mandible.lira`, `xenophile.lira` — beserta tesnya (diukur 2026-09-25)
+
+@ 0 9 0 0654c2e39d08b32f1b492fb609c6ea0d
++ reliquary ditulis di sini (#1700) karena pustaka-pustaka yang dibutuhkannya ada di sini, tetapi
++ tidak ada bagian Soundness yang bergantung padanya: satu-satunya konsumennya di dalam pohon ini
++ adalah empat komponen adaptor yang memasang atomizer dan disiplin setiap bahasa ke SPI-nya, bundel
++ `soundness.tool` yang mendaftarkannya, serta suite degustation dan mandible yang menguji adaptor
++ tersebut. Mengembangkan LIRA bukanlah pekerjaan Soundness, sama halnya dengan mengembangkan fury.
++ reliquary dan keempat adaptornya pindah ke repositori `lira`, yang menyematkan Soundness sebagai
++ konsumen biasa; topik `library-archives`, ekspor payung, baris kompatibilitas, dan entri
++ cakupan dokumentasi ikut pindah bersamanya. Semuanya tiba di sana dalam propensive/lira#26
++ sebagai modul `format`, `derive`, `tasty`, `classfile`, `foreign`, dan `bundle`, semuanya dalam
++ paket `lira`, beserta suite-nya.
+
+@ 0 1 0 157f55259fa9405e02329e0c993f9b8e
++ Selesai bila:
+
+% 0 1 0 00b9091f4514ddb90c48fdb9b42aae3f
+
+% 0 1 0 0848d2dda93556c3184c0c8693b0eaae
+
+% 0 1 0 1aa70d1cbe9b6170158adeb862d93e5c

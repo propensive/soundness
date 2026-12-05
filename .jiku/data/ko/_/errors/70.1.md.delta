@@ -1,0 +1,73 @@
+jiku 2 language
+
+% 0 1 0 07d17661ab6f927810e909c47890bda0
+
+@ 0 2 0 0c1f6fd9310e6ee11b1a5aca51348139
++ 경로가 어떤 식으로든 유효하지 않아서 경로 연산을 진행할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 5 0 09ab203f412b9c9b04622755ac757fe9
++ Serpentine은 경로의 구조적 문제, 즉 루트에 대한 연산, 경로 사이의 루트 불일치, 잘못된
++ 루트, 유효하지 않은 이름 구성 요소에 대해 `Path.Error`를 보고합니다. 메시지는 `the path $path
++ was invalid because $reason`입니다(`path`를 모를 때는 그 접두 부분이 생략됩니다).
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 06669ac8cc4566a91cfcf1093c8ed096
+
+@ 0 1 0 1a867460c8b14ef90dacd466a8d072b7
++ 부모가 없는 루트 경로에 대해 `parent`를 호출했습니다.
+
+@ 0 1 0 1e1eee2fb2b89e96193a1ab1b4b59dd1
++ **예시.** `[↯/s.70.1.1] the path /  was invalid because the root has no parent`
+
+@ 0 2 0 1b8bac8a6ce1ec820dc23017f3eb772b
++ **해결 방법.** 부모를 요청하기 전에 경로가 루트인지 확인하거나, `Optional`을 반환하는
++ 접근자를 사용하십시오.
+
+% 0 1 0 0c7452db5b66215e1866b41c13edb468
+
+@ 0 2 0 0dea288e2726c4c91ae7097c193c7d4b
++ 루트 구성 요소 자체가 잘못되었습니다(예: 드라이브 문자나 UNC 루트로 시작하지 않는
++ Windows 경로).
+
+@ 0 1 0 0c139622aed11a4a1f2c22acef1fb0d9
++ **예시.** `[↯/s.70.1.2] the path was invalid because the root is not valid`
+
+@ 0 2 0 0b72f78959dd27ef06a1ea5c8538e113
++ **해결 방법.** 임의의 텍스트를 파싱하지 말고 타입이 있는 `Path` API로 경로를 구성하거나,
++ 문법적으로 유효한 루트를 전달하십시오.
+
+% 0 1 0 12373971629e29f010b493539dde83da
+
+@ 0 2 0 1ff6ae6204dddb8d0beb6eedfb50eca2
++ 호환되지 않는 루트를 가진 두 경로 사이에서 상대 경로화나 결합을 시도했습니다.
+
+@ 0 1 0 027cd48cb009de2506d078f9eaf18895
++ **예시.** `[↯/s.70.1.3] the path was invalid because it does not have the same root as the source`
+
+@ 0 2 0 1487aa37b7e7aa98048a0930dacac1c9
++ **해결 방법.** 상대 경로화하기 전에 두 경로가 같은 루트를 공유하는지 확인하십시오. 그렇지
++ 않다면 처음부터 끝까지 절대 경로로 작업하십시오.
+
+% 0 1 0 1dfe4030ebaaa88f0e0de7cdc844abfd
+
+@ 0 2 0 18d93388d9f6a19c140f0bc9557af98f
++ 경로 구성 요소(이름)가 대상 파일 시스템에서 유효하지 않습니다. 예를 들어 허용되지 않는
++ 문자를 포함하거나 예약된 이름입니다.
+
+@ 0 1 0 1e945241a69c08bb0140b59f29da68af
++ **예시.** `[↯/s.70.1.4] the path was invalid because the name is not valid`
+
+@ 0 2 0 06bafd02dbe1ce7f10c349ed2a8f72ca
++ **해결 방법.** 구성 요소 이름을 경로로 조합하기 전에 대상 플랫폼의 규칙에 맞게
++ 정리하십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 0c655e0e19e1deec1f14b42b088269eb
++ - 소스: `lib/serpentine/src/core/serpentine.Path.scala`

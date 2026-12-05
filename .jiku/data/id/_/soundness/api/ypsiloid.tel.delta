@@ -1,0 +1,2001 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1d0d8ca941a31ee70408ad32cbc2dc15
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0214c8453750cfed17af47e6d60e67d9
++ info   YAML yang diurai menjadi nilai bertipe dan ditampilkan kembali: dokumen, path, codec, dan literal `y"…"`
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 0128a72293a0d31703cb49c464d77029
++     _Ypsiloid_ menangani YAML sebagaimana Soundness menangani JSON: teks diurai menjadi nilai
++     `Yaml`, sebuah `Yaml` didekode menjadi case class (atau tipe apa pun yang memiliki
++     `Decodable in Yaml`) dan dikodekan kembali darinya, dan interpolator `y"…"` menulis YAML
++     yang diperiksa saat kode dikompilasi. Parser ini mencakup bahasa itu sebagaimana benar-benar
++     dipakai — gaya blok dan gaya flow, ketiga cara pengutipan skalar, skalar blok dengan
++     indikator chomping-nya, tag, anchor dan alias, direktif, serta stream multi-dokumen — dan
++     sebuah `Yaml` ditampilkan kembali dengan `show` menjadi teks bergaya blok yang bersih dan
++     dapat diurai ulang.
+
+@ 0 5 0 18eb69c022983355006b86281def88e9
++     Tipe utamanya adalah `Yaml`, sebuah dokumen: pohon imutabel (`Yaml.Ast`) ditambah, bila
++     dokumen diurai dengan pelacakan posisi aktif, sebuah indeks yang darinya baris dan kolom
++     node mana pun dapat dipulihkan. Sebuah node di dalam dokumen dialamatkan dengan `YamlPath`
++     (escaping RFC 6901 yang sama dengan JSON Pointer, ditulis `#/a/b`), yang menjadi cara galat
++     dekode menyatakan _di mana_ galat itu terjadi, dan cara `locate` menemukan posisi sumber
++     sebuah node.
+
+% 2 1 0 10b088ef36c5bd93168e18f2f616e1b2
+
+% 3 1 0 12e7f0036e7d3fb41f07f4afb744d5e5
+
+% 4 1 0 05a392bbea2c8ddc0e73ca91cac5eddf
+
+% 0 1 0 11c5e85304224b291919158842bfcc37
+
+% 2 1 0 07369ca7273e357d12f70de4115af217
+
+% 0 1 0 12f48d4397330d0e1830511436b2f200
+
+% 0 1 0 1d2f5ba770af861417eadb0f93db5c41
+
+% 0 1 0 018df32a66755b81072501e976745a09
+
+% 1 1 0 1e289d3441566c0b0b0ffdecd97892d3
+
+@ 0 8 0 03451fdf9c3e4e750dc67e75aed5838e
++     Dekode adalah derivasi yang dipakai setiap format lain (milik wisteria, atas
++     `Decodable in Yaml` dan `Encodable in Yaml`), sehingga rekaman tidak memerlukan anotasi:
++     `@name` mengganti nama field atau varian dalam transmisi, enumerasi dikodekan dengan field
++     diskriminator yang dinamai oleh given `discriminables` dalam cakupan, dan field `Optional`
++     atau `Option` membaca kunci yang tidak ada atau `null` sebagai `Unset`/`None` di bawah
++     kebijakan yang divariasikan oleh paket `optionalityOptions`. Di bawah strategi akumulatif
++     (`validate`), dekode mengumpulkan setiap kesalahan dalam dokumen, masing-masing ditandai
++     dengan `Yaml.Focus` — path-nya dan, untuk dokumen yang dilacak, posisinya — alih-alih
++     berhenti pada yang pertama.
+
+@ 0 5 0 17c547bc817ecd3307371a524bf2b0e1
++     Sebuah rekaman juga dapat membawa parser dan pencetak _langsung_ (`Yaml.Parsable` dan
++     `Yaml.Printable`), yang membaca field langsung dari pohon hasil penguraian dan menulis teks
++     tanpa membangun pohon: `derives Yaml.Direct` menderivasi keduanya ke dalam objek
++     pendamping, dan `import codecs.direct` memilih jalur langsung untuk setiap rekaman dalam
++     cakupan (`codecs.derived` dan `codecs.strict` adalah mode lainnya).
+
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     Pustaka ini memiliki dua source set:
+
+@ 0 6 0 030f6dd187537efb0bb9921d0311a5d6
++     - `ypsiloid.core` — `Yaml` dan segala isinya, `YamlPath`, interpolator `y"…"` dan `yp"…"`,
++       serta paket pilihan `formatting`, `optionalityOptions`, `discriminables`, `dynamicAccess`
++       dan `conversions`. Modul ini dikompilasi untuk JVM, Scala.js dan Scala Native.
++     - `ypsiloid.http` — given `postables`, `servables` dan `construables` yang memungkinkan
++       sebuah `Yaml` berpindah sebagai body permintaan atau respons `application/yaml`.
+
+@ 0 7 0 0e51d3c6b3c40e3018400f84c3183729
++     Beberapa given adalah pilihan dan harus diimpor berdasarkan nama, karena
++     `import soundness.*` tidak mengimpor given: `formatting.blockYamlFormatting` mengaktifkan
++     `show` dan pengodean HTTP, `dynamicAccess.dynamicYaml` mengaktifkan akses `yaml.field` dan
++     pembaruan `yaml.field = value`, `discriminables.yamlByTypeDiscriminable` (atau `…ByKind…`)
++     diperlukan untuk mengodekan atau mendekode tipe sum, dan `parsing.trackPositions` (dari
++     zephyrine) mengaktifkan pelacakan posisi. Semuanya diekspor ke payung `soundness`, tempat
++     paket-paket pilihan bergabung dengan paket pilihan format-format lain.
+
+% 0 1 0 085bf2d0276d003f0660c91fe77fcc54
+
+% 0 1 0 12c3866784f7c7c417874414782cf51c
+
+% 0 1 0 1c8e84636d7bb7281d87a4ca699f575d
+
+% 0 1 0 042a927df2aa0d9b048d0ace9ac048e4
+
+% 0 1 0 0e265cd0376176bb1cb8c20c86a5204e
+
+@ 0 1 0 044f4bb1f2be96e11bf61b1a2aa131ed
++ entry .Yaml   dokumen YAML: pohon imutabel, didekode dengan `as`, diperbarui melalui lensa, ditampilkan dengan `show`
+
+% 1 1 0 1f7d324046f346dd12b77385e4c612b8
+
+@ 0 5 0 1338d267587be13b1d906e1d217886f6
++       Sebuah `Yaml` membungkus pohon hasil penguraian (`#root`, sebuah `Yaml.Ast`) dan, bila
++       diurai dengan `parsing.trackPositions` dalam cakupan, sebuah `#positionIndex` yang
++       darinya `locate(path)` menemukan baris dan kolom node mana pun. Ia dihasilkan oleh
++       `text.read[Yaml]`, `data.read[Yaml]`, literal `y"…"`, `value.in[Yaml]`, atau
++       `Yaml.make(field = …)`, dan dikonsumsi oleh `#as`, yang mendekodenya sebagai tipe apa pun
++       yang memiliki `Decodable in Yaml`.
+
+% 2 1 0 1cd4cbfa57671f1511601280a48b779c
+
+% 3 1 0 0e2c6ad7f613f45b153823017bd740d2
+
+% 4 1 0 1ad245904164345812ca45acba6eb126
+
+% 5 1 0 113a9ada597ed58a032d1a8a95f83c33
+
+% 1 1 0 18e48abd5d11822406275060e2c54a4e
+
+% 2 1 0 09621152b30aaf7c1f9157e21c2240a5
+
+% 0 1 0 130a7ec3f188c872100f2979b6c6548c
+
+% 0 1 0 131b807994bfd51811b98fa4b2adf1a2
+
+% 0 1 0 05784f9e48fdd56e07082a1bffe5a351
+
+% 0 1 0 0846fa03d2a4d886085d80c38b3098fd
+
+% 0 1 0 084ddf1c12b224b113af4f95f3c9c707
+
+% 0 1 0 08207439c1c43e141c75f1faf502a3a1
+
+% 1 1 0 0207864e7070362d0dece850b3d66535
+
+@ 0 3 0 10ab3fb3c6a8fca70ece824a386a3a18
++       Dokumen adalah sebuah nilai: setiap pembaruan (`#update`, `#updateDynamic`, sebuah
++       `lens`) membangun `Yaml` baru dan membiarkan yang lama seperti semula. Dua dokumen sama
++       bila pohon mereka sama secara struktural (`Yaml.Ast.deepEquals`), apa pun posisinya.
+
+@ 0 5 0 0e4f116c4d3bbab014d87392905b7eb6
++       Pembacaan: `.decodable` dan `.aggregable` mengurai teks, `.aggregableData` mengurai byte
++       tanpa transkode, dan `.aggregableAll` membaca stream yang dipisahkan `---` sebagai
++       `List[Yaml]`. Sumber stream diurai begitu datang, tidak pernah digabungkan terlebih dahulu,
++       sehingga berkas besar diurai tanpa dimuat secara utuh. Penguraian memunculkan
++       `Parse.Error`, yang isu-nya berupa `Yaml.Ast.Issue` yang menyebutkan apa yang salah dan di
++       mana.
+
+@ 0 5 0 1d5529f08fbd18480bb9bb8ada9fc6b4
++       Dekode: `#as` dan codec primitif, koleksi, `Option`/`Optional`, serta codec hasil
++       derivasi memunculkan `Yaml.Error` — `Reason.NotType(found, expected)` untuk nilai
++       berbentuk salah, `Reason.Absent` untuk field yang tidak ada — dan melacak `Yaml.Focus`,
++       sehingga strategi akumulatif melaporkan setiap kesalahan pada path-nya. Singkatannya:
++       `text.read[Person in Yaml]` membaca dan mendekode dalam satu langkah, dan
++       `person.in[Text over Yaml]` mengodekan dan menampilkan dalam satu langkah.
+
+@ 0 5 0 0d05d6c50cd38cc1010a61d5d51424f0
++       Penampilan: `show` memerlukan `Yaml.Formatting` dalam cakupan
++       (`formatting.blockYamlFormatting`, satu-satunya) dan memancarkan gaya blok — indentasi dua
++       spasi, `{}` dan `[]` untuk koleksi kosong, string polos hanya bila tidak dapat dikira
++       sebagai bilangan, boolean, atau null, dan berkutip ganda bila sebaliknya — yang dipilih
++       agar teksnya terurai ulang menjadi pohon yang sama. `.emit` menampilkan satu blok setiap
++       kali, dan `.streamable` menjadikan `Yaml` sebuah `Stream[Text]`.
+
+@ 0 4 0 157573ea90f91a2c1bed74e53922464e
++       Akses dinamis (`#selectDynamic`, `#applyDynamic`, `#updateDynamic`, `#update` dan given
++       `.lens`) digerbangi oleh `Yaml is Dynamical`, yang diberikan `dynamicAccess.dynamicYaml`
++       kepada sebuah cakupan dan `dynamically[Yaml]:` kepada sebuah blok, sehingga `doc.name`
++       tidak pernah secara tidak sengaja dikira sebagai anggota `Yaml`.
+
+@ 0 5 0 0b8dfdc8b2d07efd033580bf75a89fff
++       Codec cadangan yang dicapai setiap tipe — `decodable`, `encodable`, `optional`,
++       `optionalEncodable`, `encodableOver` dan `aggregableIn` — diwarisi dari lapisan prioritas
++       `Yaml2`, dan titik masuk codec langsung (`aggregableParsed`, `encodableOverPrinted` dan
++       kedua kegagalan `codecs.strict`) dari `Yaml1`; semuanya didokumentasikan pada trait-trait
++       tersebut.
+
+% 0 1 0 1f2cb2afea28e87f1e5592d38c60d312
+
+% 0 1 0 0b7a15c9748b21171f2074cd664c8c1d
+
+% 1 1 0 0b2c93c8349311d801ccf433bf8d3aa6
+
+% 0 1 0 13c52c996820ed0d1459221f10c2e969
+
+% 0 1 0 064d04157cc1492c0c4ced497604ed1e
+
+@ 0 17 0 052f4e94fc3d9bbe02f93d73a7db3ba7
++   entry #root   pohon dokumen, sebuah `Yaml.Ast`
++       Pohon hasil penguraian, untuk accessor di objek pendamping `Yaml.Ast` (`isObject`,
++       `objectKey`, `arrayElement`, `string`, …) dan untuk jembatan ke format pohon lain.
++       `Yaml.unseal` adalah node yang sama, sebagai tindakan bernama untuk menembus abstraksi.
++   entry #positionIndex   indeks posisi yang dibangun oleh penguraian terlacak, atau `Unset`
++       Diisi hanya bila dokumen diurai dengan `parsing.trackPositions` dalam cakupan; `Unset`
++       untuk penguraian tak terlacak dan untuk setiap `Yaml` yang dibangun dari sebuah nilai.
++       Indeks inilah yang ditelusuri `locate(path)` dan `locateKey(path)` (ekstensi
++       `Positionable` milik zephyrine, melalui `.positionable`) untuk menemukan
++       `Yaml.Ast.Position` sebuah node.
++   entry #as   mendekode dokumen sebagai tipe apa pun yang memiliki `Decodable in Yaml`
++       `doc.as[Person]` mendekode melalui `Person is Decodable in Yaml` dalam cakupan — hasil
++       derivasi untuk case class atau enumerasi, atau salah satu given objek pendamping untuk
++       tipe primitif, `Text`, `List`, `Set`, `Map[Text, _]`, `Option` dan `Optional`. Ia
++       memunculkan `Yaml.Error` dan melacak `Yaml.Focus`: di bawah `strategies.throwUnsafely`
++       kesalahan pertama dilempar; di dalam blok `validate[Yaml.Focus]` setiap kesalahan
++       diakumulasi, dan setiap fokus membawa path field (`#/address/city`) dan, untuk dokumen
++       yang dilacak, posisi sumbernya, yang diisi `#as` untuk setiap fokus terdaftar sebelum
++       kembali.
+
+% 2 1 0 15015301203c1eec06cf06c75728c778
+
+% 3 1 0 0966984aa2158aa91b129e2fbc70eb0b
+
+% 4 1 0 05ca27befdc997ad1788fef807d83659
+
+% 0 1 0 0708fc4f50b5ca920d184bac07ff48d1
+
+% 0 1 0 1a2d0f72970e49d01ca3795f4ae9f3c1
+
+% 0 1 0 06fff591b2b92c8b168cc33d7ff098a4
+
+% 0 1 0 1c944975948c07eb0be2701fece91a6a
+
+% 1 1 0 1ab25955b9f1064c14b79b6f0b143ea0
+
+@ 0 6 0 0eb9f644e3d62a080272eaf3be6d3c00
++   entry #apply   `doc(index)` adalah item sequence; `doc(field)` adalah nilai mapping, atau tidak ada
++       `doc(1)` adalah item kedua sebuah sequence, memunculkan `Yaml.Error` dengan
++       `Reason.NotType(found, Sequence)` bila akarnya bukan sequence. `doc(t"name")` adalah nilai
++       di bawah sebuah kunci string, atau `Yaml` yang tidak ada (yang akarnya `isAbsent`) bila
++       kuncinya tidak ada atau akarnya bukan mapping; mendekode dokumen yang tidak ada sebagai
++       `Option` atau `Optional` menghasilkan `None`/`Unset`, dan sebagai tipe lain apa pun
++       memunculkan `Reason.Absent`.
+
+% 2 1 0 02e65292817fd45a0d774b1afd6c1721
+
+% 3 1 0 1d83e45764321d8804895c7bb59b0611
+
+% 4 1 0 1076452ed6d981d419ea1fd46e69dbc0
+
+% 0 1 0 07c761273c729c2e035958882bc45aa2
+
+% 0 1 0 0af26c38cd44da040100d7bd4e775b9b
+
+% 1 1 0 0254d975c6c4095f11bc80bf20d2e1b7
+
+@ 0 18 0 12001cb827a3f6a718f689ec79965f78
++   entry #selectDynamic   `doc.field`: nilai mapping berdasarkan nama, dengan akses dinamis aktif
++       `doc.name` di-desugar menjadi `selectDynamic("name")` dan merupakan `#apply` dengan kunci
++       teks, sehingga kunci yang tidak ada menghasilkan dokumen yang tidak ada alih-alih galat.
++       Memerlukan `Yaml is Dynamical` dalam cakupan: `import dynamicAccess.dynamicYaml`, atau
++       blok `dynamically[Yaml]:`.
++   entry #applyDynamic   `doc.field(index)`: item dari field yang bernilai sequence
++       `doc.items(1)` adalah `doc(t"items")(1)`: field berdasarkan nama, lalu item berdasarkan
++       indeks, memunculkan `Yaml.Error` bila field itu bukan sequence. Memerlukan
++       `Yaml is Dynamical`.
++   entry #update   `doc(index) = value`: dokumen baru dengan satu item sequence diganti
++       Mengodekan `value` melalui `Encodable in Yaml`-nya dan mengembalikan salinan dokumen
++       dengan item pada `index` diganti; indeks yang melewati akhir membiarkan sequence seperti
++       semula. Akar yang bukan sequence memunculkan `Yaml.Error`. Memerlukan
++       `Yaml is Dynamical`.
++   entry #updateDynamic   `doc.field = value` menambah atau mengganti entri mapping; `= Unset` menghapusnya
++       `doc.age = 31` di-desugar menjadi `updateDynamic("age")(31)`: nilainya dikodekan melalui
++       `Encodable in Yaml`-nya, dan hasilnya adalah dokumen baru tempat `age` diganti bila ada
++       dan ditambahkan di akhir bila tidak. `doc.age = Unset` menghapus entri itu, dan tidak
++       berbuat apa-apa untuk kunci yang tidak ada. Akar yang bukan mapping memunculkan
++       `Yaml.Error`. Memerlukan `Yaml is Dynamical`.
+
+% 2 1 0 1a1419b4b02fcb8c0b23cd75170cf4bc
+
+% 3 1 0 0aa893ffae4205400d1be53437f3b2ce
+
+% 4 1 0 052aedb7f4d9272d13e2f1fee39e2cde
+
+% 5 1 0 135fd59a43b3ecf404659f82867f564c
+
+% 0 1 0 05b423974bb715c51847ca7349fe613c
+
+% 0 1 0 17dee4b2bf04f7df0b860854726758a0
+
+% 0 1 0 0307b8544db4e72506e1dc18519dd40f
+
+% 1 1 0 1ec50315ae200b5516725702bc760eab
+
+@ 0 8 0 180f456d6ee9e5da0a7052e0e7c6d0d5
++   entry .apply   membungkus pohon sebagai dokumen: `Yaml(ast)` atau `Yaml(ast, positions)`
++       Membangun `Yaml` atas sebuah node, secara opsional dengan `Yaml.PositionIndex` dari
++       penguraian terlacak. Parameternya bertipe `Any` karena `object Yaml` memperluas `Dynamic`
++       (untuk `.make`), yang menekan proksi konstruktor; nilainya harus benar-benar berupa
++       `Yaml.Ast`. `.ast` adalah bentuk bertipe untuk node yang sudah ada di tangan.
++   entry .ast   membungkus node `Yaml.Ast` sebagai dokumen
++       `Yaml.ast(node)` adalah `Yaml(node)` dengan tipe node diperiksa: cara optik dan codec
++       membangun ulang dokumen setelah mengganti sebagian pohonnya.
+
+% 2 1 0 11ecc29c0aed7aac157415062c853869
+
+% 3 1 0 0ad8d3327b5c0758037b26b72b1a9389
+
+% 0 1 0 19a4c74648573bbf02fa8ae66012f864
+
+% 1 1 0 080135330bb01d230ad23ba64c470976
+
+@ 0 4 0 17ef56c6a4d975460dec8c7018496fe2
++   entry .unseal   pohon di dalam dokumen, sebagai tindakan bernama untuk menembus abstraksi
++       `Yaml.unseal(doc)` adalah `doc.root`: `Yaml.Ast`, untuk pencocokan pola dengan extractor
++       `Yaml.Ast.Sequence`, `Mapping`, `Str`, …, atau untuk membandingkan dua hasil penguraian
++       dengan `Yaml.Ast.deepEquals`.
+
+% 2 1 0 1239461f34d35bf000bf7f6bd8ae57fe
+
+% 3 1 0 13991127ed72613b162710bb3b943f82
+
+% 4 1 0 002212948307c1c21718b40b2da0dbbb
+
+% 0 1 0 0258461e74211c1c19e7021345efd19f
+
+% 0 1 0 089b53a8636118b302f3ffa43a055baa
+
+% 0 1 0 190dc2e37be2c8810919d531930a90af
+
+% 1 1 0 136d2eb7a34391ee1f94f941e0fa7fea
+
+@ 0 5 0 1765ab25193035520e2cff4bab092c56
++   entry .applyDynamicNamed   `Yaml.make(field = yaml, …)`: dokumen mapping dari argumen bernama
++       `Yaml.make(name = t"Kate".in[Yaml], age = 30.in[Yaml])` di-desugar menjadi
++       `applyDynamicNamed("make")(("name", …), ("age", …))` dan membangun mapping dengan entri
++       dalam urutan penulisannya; setiap argumen sudah berupa `Yaml`, jadi sarangkan pemanggilan
++       `Yaml.make` untuk mapping bersarang. Satu-satunya nama metode yang diterima adalah `make`.
+
+% 2 1 0 003871fc4905414f0eec05e7cac9778d
+
+% 3 1 0 13bc82a8dd0fb66b15ea6c16947f8289
+
+% 4 1 0 075947571faa8dba1b543ae125671723
+
+% 2 1 0 06d49e6868c23b361b2e008133c9245e
+
+% 0 1 0 19843350e1e735c70bb99714ae082d0f
+
+% 1 1 0 0c794dda82f6f3bd0829f4489819c0cb
+
+@ 0 10 0 078cccef73611a881084415c4ca49725
++   entry .showable   menampilkan dokumen sebagai teks YAML bergaya blok, bila ada `Yaml.Formatting`
++       `Showable` di objek pendamping `Yaml`, sehingga `doc.show` berfungsi di mana pun
++       `Yaml.Formatting` ada dalam cakupan (`import formatting.blockYamlFormatting`). Output-nya
++       adalah gaya blok yang konservatif, dipilih agar terurai ulang menjadi pohon yang identik
++       secara struktural: bilangan bulat sebagai digit polos, desimal melalui `Double.toString`
++       atau `.inf`, `-.inf`, `.nan`, boolean sebagai `true`/`false`, null sebagai `null`, string
++       polos hanya bila berupa deretan huruf, digit, `_` dan `-` yang diawali huruf dan tidak
++       mengeja boolean atau null, dan berkutip ganda (dengan escape `\"`, `\\`, `\n`, `\r`, `\t`
++       dan `\uXXXX`) bila sebaliknya; mapping dan sequence adalah koleksi blok berindentasi dua
++       spasi, dan yang kosong `{}` dan `[]`. Teksnya selalu diakhiri baris baru.
+
+% 2 1 0 11e37f7c9553bdaf123befec2a19032f
+
+% 3 1 0 0a70fdb68c3c569d1526d31aaec1b2c5
+
+% 4 1 0 13a6ebd6bc66d1fa1e8f52027bff7b77
+
+% 5 1 0 1bede710b434a43d1a831b536d69c307
+
+% 0 1 0 06abb0e796672d971420d824ae360190
+
+% 0 1 0 05128144eefb843c00791e3e06024593
+
+% 0 1 0 05304d35f2d69e6501f62360dc399bec
+
+% 0 1 0 03b2ce708b11c5580705a2e49c65b36b
+
+% 0 1 0 03b2ce708b11c5590705a2e49c65b36c
+
+% 0 1 0 0bfc3b0e7ea5ea1b0c829df367b24a10
+
+% 1 1 0 025f36634efffd30095f97cf4f9c49e6
+
+@ 0 11 0 1a105a387a26d638181ea4c395888c7e
++   entry .inspectable   tampilan debug sebuah dokumen dalam satu baris: `yaml"name: Percy\nage: 30\n"`
++       Tidak memerlukan `Formatting`, sehingga debugger atau kegagalan tes selalu dapat
++       menampilkan dokumen: teks bergaya blok dengan pemisah barisnya di-escape, dibungkus sebagai
++       `yaml"…"`, sehingga dokumen dapat dibedakan dari `Text` yang memuat karakter yang sama.
++   entry .emit   menampilkan dokumen satu blok setiap kali, ditarik sebagai iterator atau didorong ke sebuah fungsi
++       `Yaml.emit(doc)` adalah `Iterator[Text]` yang menampilkan entri-entri berikutnya dari pohon
++       setiap kali ditarik, berhenti di antara dua entri begitu sebuah blok mencapai kapasitas
++       `Buffering` dalam cakupan (satu skalar panjang dapat melampauinya). `Yaml.emit(doc, deliver)`
++       adalah bentuk dorong: ia menampilkan pada thread pemanggil dan menyerahkan setiap blok ke
++       `deliver` begitu penuh, bentuk yang cocok untuk menulis ke berkas, socket, atau
++       `OutputStream`. Gabungan blok-blok itu persis sama dengan apa yang ditampilkan `show`.
++       Keduanya memerlukan `Yaml.Formatting` dan `Buffering`.
+
+% 2 1 0 0f04110ac9ca92370adccf1ab61043e3
+
+% 3 1 0 0d2e4f8458139bda1910133d976e665e
+
+% 4 1 0 1bd2da3c4cae3ee012ff93d7830af7e9
+
+% 5 1 0 13ddb60a6c089faa07a3407fb3f0fe81
+
+% 0 1 0 1cfe894df37d86cc0ad108bef861a2fa
+
+% 0 1 0 086e4e85c767a6e71bc0243e66c0789a
+
+% 1 1 0 0447032ca98b05500e7f0a1279667eb1
+
+@ 0 27 0 0ad22f65cfeaca4c17b9888f7306695c
++   entry .streamable   dokumen sebagai `Stream[Text] over Credit`, ditampilkan saat ditarik
++       Dibangun di atas `.emit`, sehingga chunk stream itu adalah blok-blok emitter; memerlukan
++       `Yaml.Formatting` dan `Buffering`. Inilah yang memungkinkan `Yaml` ditulis ke sink teks
++       apa pun yang menerima stream.
++   entry .Formatting   opsi yang dipakai untuk menampilkan dokumen: saat ini hanya gaya blok
++       `Yaml.Formatting` (sebuah `zephyrine.Formatting`) harus ada dalam cakupan untuk `show`,
++       `in[Text over Yaml]`, `.emit`, `.streamable`, `.abstractable` dan given HTTP. Gaya blok
++       YAML bersifat tetap dan dibatasi oleh round trip, sehingga trait ini belum membawa opsi;
++       `formatting.blockYamlFormatting` adalah satu-satunya instans, diimpor berdasarkan nama.
++   entry .decodable   `Yaml is Decodable in Text`: `text.as[Yaml]` mengurai seluruh teks sebagai dokumen
++       Sebagai `Yaml is Decodable in Text`, inilah `text.as[Yaml]`: ia mengurai seluruh teks
++       dengan `Yaml.Parser`, di bawah `PositionTracking` dalam cakupan (posisi hanya dicatat bila
++       `parsing.trackPositions` diimpor), dan memunculkan `Parse.Error` untuk input yang cacat.
++   entry .aggregable   mengurai stream teks sebagai satu dokumen, begitu datang
++       `Yaml is Aggregable by Text` di balik `text.read[Yaml]` dan `stream.read[Yaml]`:
++       `Chain[Text]` digabungkan dan diurai secara utuh, tetapi `Stream[Text] over Credit`
++       ditranskode ke UTF-8 dan diumpankan ke kursor parser saat ditarik, sehingga dokumen besar
++       tidak pernah dimuat secara utuh dan penanda `---` yang terbelah di antara dua chunk tetap
++       menjadi batas. Memerlukan `Tactic[Parse.Error]` dan mematuhi `PositionTracking` dalam
++       cakupan.
++   entry .aggregableData   mengurai stream byte sebagai satu dokumen, tanpa transkode
++       `Yaml is Aggregable by Data` di balik `data.read[Yaml]` dan pembacaan berkas atau body
++       HTTP: parser ini berbasis byte UTF-8, sehingga byte dibaca sebagaimana dikirimkan, dan
++       penanda urutan byte di awal diserap. Memerlukan `Tactic[Parse.Error]`.
++   entry .aggregableAll   membaca stream yang dipisahkan `---` sebagai `List[Yaml]`, satu per dokumen
++       `text.read[List[Yaml]]`: setiap dokumen dari sebuah stream YAML, secara berurutan.
++       Direktif (`%YAML`, `%TAG`) hanya berlaku pada dokumen yang mengikutinya, sebagaimana
++       dinyatakan spesifikasi, dan teks kosong menghasilkan list kosong. Mematuhi
++       `PositionTracking` sebagaimana `.aggregable`.
+
+% 2 1 0 18d1959754dc1dcf13b664e748065c0c
+
+% 3 1 0 088b6555b5714cb01aeea86d5690194a
+
+% 4 1 0 11af3eec742ca04d1e6bf443587a3e87
+
+% 0 1 0 1134632dfcc627970d5873de1f24332a
+
+% 1 1 0 1e30276c1245d76e1cd77a414c361898
+
+@ 0 52 0 1192b65d8c07621805d4743c2b399414
++   entry .aggregableDerived   `import codecs.derived`: jalur pohon bahkan ketika parser langsung ada dalam cakupan
++       Mengungguli `.aggregableParsed` hanya di bawah `Codecs.Derived`, dan mengirimkan
++       pembacaan melalui `.aggregableIn`.
++   entry .aggregableStrict   `import codecs.strict`: parser langsung, atau galat kompilasi
++       Di bawah `Codecs.Strict`, tipe yang memiliki `Yaml.Parsable` dibaca langsung melaluinya,
++       dan tipe yang tidak memilikinya bertemu `.aggregableStrictFailure`, yang melaporkan
++       _has no direct codec_ dengan menamai tipe tersebut di lokasi pemakaian alih-alih
++       kembali ke pohon.
++   entry .encodableOverDerived   `import codecs.derived`: jalur pohon bahkan ketika pencetak langsung ada dalam cakupan
++   entry .encodableOverStrict   `import codecs.strict`: pencetak langsung, atau galat kompilasi
++       Berpasangan dengan `.encodableOverStrictFailure`, yang menggagalkan kompilasi untuk tipe
++       tanpa `Yaml.Printable` — misalnya enumerasi, yang tidak memiliki refleksi produk sehingga
++       tidak memiliki pencetak turunan.
++   entry .encodableOverData   `person.in[Data over Yaml]`: teks YAML sebagai byte dalam `Codepage` yang ada dalam cakupan
++       Mengodekan melalui `in[Text over Yaml]` lalu melalui `Codepage` (seperti
++       `codepages.utf8Codepage`); `data.read[Person in Yaml]` membacanya kembali.
++   entry .abstractable   dokumen sebagai body HTTP, dengan tipe konten `application/yaml`
++       `Yaml is Abstractable across HttpStreams to HttpStreams.Content`: body-nya adalah teks
++       yang ditampilkan dalam `Codepage` yang ada dalam cakupan, dengan tipe konten
++       `application/yaml; charset=<encoding>`. Membutuhkan `Yaml.Formatting`; given `postables`
++       dan `servables` dari `ypsiloid.http` adalah instans telekinesis yang dibangun dari
++       tampilan yang sama.
++   entry .instantiable   membaca kembali body permintaan atau respons HTTP sebagai dokumen
++       `Yaml is Instantiable across HttpRequests from Text`: teks body diurai sebagai
++       `text.read[Yaml]`, dengan memunculkan `Parse.Error`, di bawah `PositionTracking` yang ada
++       dalam cakupan.
++   entry .yaml   `Yaml is Decodable in Yaml`: `doc.as[Yaml]` adalah dokumen itu sendiri
++       Dekoder identitas, sehingga field bertipe `Yaml` dalam case class mempertahankan bagian
++       pohon itu tanpa didekode, untuk diperiksa atau didekode belakangan.
++   entry .yamlEncodable   `Yaml is Encodable in Yaml`: dokumen dikodekan sebagai dirinya sendiri
++       Enkoder identitas, pasangan dari `.yaml`: field bertipe `Yaml` di-splice ke dalam mapping
++       apa adanya, dan `Yaml.make` menerima argumennya melaluinya.
++   entry .int   `Int is Decodable in Yaml`: skalar bilangan bulat atau desimal, dipotong menjadi `Int`
++       Bilangan bulat YAML (`42`, `0x2A`, `0o17`) atau desimal (dipotong) dibaca sebagai `Int`;
++       node lain apa pun mencatat `Yaml.Error` dengan `Reason.NotType(found, Integer)` — atau
++       `Reason.Absent` untuk field yang hilang — dan berlanjut dengan `0` agar field-field
++       saudaranya dapat mengakumulasi kesalahannya sendiri di dalam blok `validate`. Di bawah
++       `throwUnsafely`, kesalahan pertama langsung dilempar.
++   entry .long   `Long is Decodable in Yaml`: skalar bilangan bulat atau desimal sebagai `Long`
++       Seperti `.int`. Bilangan bulat di luar jangkauan `Long` disimpan sebagai `Bcd` di dalam
++       pohon dan dipotong di sini; bacalah sebagai `Yaml.Ast#bcd` melalui `Yaml.unseal` untuk
++       presisi penuhnya.
++   entry .double   `Double is Decodable in Yaml`: skalar desimal atau bilangan bulat sebagai `Double`
++       `.inf`, `-.inf` dan `.nan` dibaca sebagai nilai IEEE. Node yang bentuknya salah mencatat
++       `Reason.NotType(found, Decimal)` dan berlanjut dengan `0.0`.
++   entry .float   `Float is Decodable in Yaml`: skalar desimal atau bilangan bulat sebagai `Float`
++   entry .boolean   `Boolean is Decodable in Yaml`: skalar boolean
++       Hanya `true`/`false` (dalam ejaan YAML mana pun) yang di-resolve sebagai boolean;
++       `"true"` yang berkutip adalah string dan mencatat `Reason.NotType(Str, Bool)`.
++   entry .text   `Text is Decodable in Yaml`: skalar string
++       Skalar berkutip, skalar blok, skalar polos yang tidak di-resolve sebagai angka, boolean,
++       atau null, atau skalar apa pun yang bertag `!!str`. Angka tidak dikonversi paksa: `42`
++       mencatat `Reason.NotType(Integer, Str)`; tulis `!!str 42` atau `"42"` untuk teksnya.
++   entry .string   `String is Decodable in Yaml`: skalar string, sebagai `String` Java
++   entry .unit   `Unit is Decodable in Yaml`: skalar null
++       `null`, `~`, nilai kosong, atau apa pun yang bertag `!!null`; node lain apa pun mencatat
+
+% 0 1 0 0f368cde3bc4b6d9053f804d16f2abf1
+
+@ 0 18 0 1aa754b092b735ba0c235f0d2153d101
++   entry .memory   `Memory is Decodable in Yaml`: jumlah byte dari skalar bilangan bulat
++       Membaca node sebagai `Long` dan membuat `Memory` (jumlah byte rudiments) darinya.
++   entry .listDecodable   `List[T] is Decodable in Yaml` untuk elemen apa pun yang memiliki dekoder
++       Membaca urutan, dengan memfokuskan setiap elemen menurut ordinalnya sehingga kesalahan
++       sebuah elemen dilaporkan di `#/items/2`. Node yang bukan urutan mencatat
++       `Reason.NotType(found, Sequence)`. `List` adalah list milik Soundness sendiri (opaque),
++       sehingga ini given yang terpisah dari `.iterable`, yang mencakup koleksi stdlib.
++   entry .setDecodable   `Set[T] is Decodable in Yaml`: urutan yang dibaca menjadi `Set`
++   entry .seriesDecodable   `Sequence[T] is Decodable in Yaml`: urutan yang dibaca menjadi `Sequence`
++   entry .iterable   `Iterable` stdlib apa pun yang memiliki `Factory` dapat didekode dari urutan
++       Given umum untuk tipe-tipe `scala.collection` (`Vector`, `scala.List`, …) yang dibangun
++       melalui `Factory`-nya; `.listDecodable`, `.setDecodable` dan `.seriesDecodable` adalah
++       instansnya untuk koleksi milik Soundness sendiri.
++   entry .map   `Map[Text, T] is Decodable in Yaml`: mapping yang dibaca dengan kuncinya sebagai teks
++       Setiap kunci harus berupa skalar: string diambil apa adanya, kunci angka atau boolean
++       ditampilkan sebagai teks, dan kunci `null` menjadi `t"null"`; kunci koleksi menghentikan
++       pembacaan dengan `Reason.NotType(found, Str)`. Node yang bukan mapping mencatat
++       `Reason.NotType(found, Mapping)` dan berlanjut dengan map kosong.
+
+% 2 1 0 187dd25b5bffbf5e03054c437db9f063
+
+% 3 1 0 07129a6f3c13100412378b1989c3a29d
+
+% 4 1 0 0419986cbdd77ebf011d08c981586a22
+
+% 0 1 0 0b50139662f54c161324b6b6448037cd
+
+% 1 1 0 109fe04cf50bbb9e1d9628856966d65a
+
+@ 0 34 0 19b3de8f579b5e0314ba5b937ed53138
++   entry .option   `Option[T] is Decodable in Yaml`, di bawah kebijakan `optionalityOptions`
++       Kunci yang hilang dibaca sebagai `None` kecuali `strictYamlAbsence` ada dalam cakupan
++       (maka `Yaml.Error(Absent)`); `null` YAML dibaca sebagai `None` kecuali `strictYamlNulls`
++       ada dalam cakupan (maka dekoder di dalamnya yang melihatnya, dan gagal untuk apa pun
++       selain `Unit`); dan nilai yang ditolak dekoder di dalamnya adalah galat kecuali
++       `lenientYamlFaults` ada dalam cakupan (maka `None`). Ketiga kebijakan itu adalah
++       `Decodable.Absence`, `Nullity` dan `Fault` `in Yaml`, dengan bawaan ketiadaan longgar,
++       null longgar, dan kesalahan ketat di distillate.
++   entry .optionEncodable   `Option[T] is Encodable in Yaml`: `None` dikodekan sebagai absen
++   entry .intEncodable   `Int is Encodable in Yaml`: skalar bilangan bulat
++   entry .longEncodable   `Long is Encodable in Yaml`: skalar bilangan bulat
++   entry .integralEncodable   tipe `Integral` apa pun dikodekan sebagai skalar bilangan bulat, melalui `toLong`
++   entry .doubleEncodable   `Double is Encodable in Yaml`: skalar desimal, dengan `.inf` dan `.nan` dieja seperti dalam YAML
++   entry .floatEncodable   `Float is Encodable in Yaml`: skalar desimal
++   entry .booleanEncodable   `Boolean is Encodable in Yaml`: `true` atau `false`
++   entry .textEncodable   `Text is Encodable in Yaml`: skalar string, dikutip bila tampilannya memerlukan
++       Pohon menyimpan teks apa adanya; `show` yang memutuskan apakah teks itu dapat berupa
++       skalar polos atau harus dikutip ganda, sehingga `t"42"` melakukan round trip sebagai
++       string `"42"` dan bukan sebagai angka.
++   entry .stringEncodable   `String is Encodable in Yaml`: skalar string
++   entry .unitEncodable   `Unit is Encodable in Yaml`: skalar `null`
++   entry .listEncodable   `List[T] is Encodable in Yaml`: urutan dari hasil pengodean elemen-elemennya
++   entry .setAliasEncodable   `Set[T] is Encodable in Yaml`: urutan, dalam urutan iterasi set
++   entry .seriesAliasEncodable   `Sequence[T] is Encodable in Yaml`: urutan
++   entry .iterableEncodable   `Iterable` stdlib apa pun dikodekan sebagai urutan
++   entry .mapEncodable   `Map[K, V] is Encodable in Yaml` untuk kunci apa pun yang memiliki `Encodable in Text`
++       Kunci ditampilkan sebagai teks melalui `Encodable in Text`-nya dan menjadi skalar string;
++       nilai dikodekan melalui `Encodable in Yaml`-nya. Entri-entrinya mengikuti urutan iterasi
++       map.
++   entry .discriminatedUnion   `Discriminable in Yaml` yang berkunci pada field mapping dengan nama apa pun
++       `Yaml.discriminatedUnion[Shape](t"kind")` adalah cara varian sebuah tipe sum dinamai dalam
++       transmisi: `discriminate` membaca string di bawah `kind`, `rewrite` menambahkan atau
++       mengganti field itu dengan nama varian saat mengodekan, dan `variant` membuangnya sebelum
++       dekoder milik varian itu sendiri berjalan. Paket `discriminables` menyimpan dua pilihan
++       yang umum, `type` dan `kind`, sebagai given yang dapat diimpor; panggil ini untuk nama
++       field lain dan ikat hasilnya sebagai given lokal.
+
+% 2 1 0 184b182b6e258f470a12ec0275a8ca8b
+
+% 3 1 0 1906a9ce531cbcdf1c80af49da1fdf3e
+
+% 4 1 0 0726afee39ff4dad07dbe8defcfb5568
+
+% 2 1 0 000bab8c145243510224c7e43c8eee95
+
+% 3 1 0 0adf95eb4b3275f704c512680b2081b4
+
+% 4 1 0 05950d897e2bf8500339ccf8c6482f02
+
+% 0 1 0 09c7f57a2d63104e0e71ddd2e8b09669
+
+% 0 1 0 1cf46dd188d3407405f2945b937a4c79
+
+% 1 1 0 05b23888426263c604a474b03fc2b8f6
+
+@ 0 6 0 050715945b4436040b5ab697ea44fe98
++   entry .positionable   `doc.locate(path)` dan `doc.locateKey(path)`: posisi sumber sebuah node
++       `Yaml is Positionable by YamlPath to Yaml.Ast.Position` di balik ekstensi `locate` milik
++       zephyrine. `locate` memberikan posisi nilai pada sebuah `YamlPath` dan `locateKey`
++       posisi kunci mapping yang menyimpannya; keduanya `Unset` untuk dokumen yang tidak
++       dilacak (diurai tanpa `parsing.trackPositions`), untuk path yang tidak dapat di-resolve,
++       dan, untuk `locateKey`, untuk akar. Baris dan kolom berbasis 1.
+
+% 2 1 0 1ec83dfd65b0fd570309cac6abd00636
+
+% 3 1 0 10fa4a71e1fe878606cb2719890710ef
+
+% 4 1 0 0f7cff86875458d61ad32b239f4e724f
+
+% 0 1 0 1cdc57769a14db061e8c86d90120bb16
+
+% 0 1 0 05f98e0bb0f14cdb1f237a9160991405
+
+% 0 1 0 110f751c8ce651890d616782501a6f05
+
+% 0 1 0 06f1c5193a09e6a51141c3d4dcf735a7
+
+% 1 1 0 08b5cb5221a1c36117c95831f9408c29
+
+@ 0 13 0 04cd522bbd9896e61e7229e5bcd67641
++   entry .interpolator   given di balik `y"…"`: literal YAML yang diurai saat kode dikompilasi
++       `Yaml is Interpolable`, dengan `Yaml` sebagai hasilnya. Lihat `ypsiloid.y` untuk apa saja
++       yang diterima interpolator.
++   entry .extrapolator   given di balik `case y"…" =>`: literal YAML sebagai pola
++       `Yaml is Extrapolable`: pola `y"…"` mencocokkan dokumen secara struktural, dan lubang
++       `$x` di dalamnya mengikat node pada posisi itu sebagai `Yaml`. Lihat `ypsiloid.y`.
++   entry .lens   `"field" is Lens from Yaml onto Yaml`: entri mapping sebagai lensa, menurut labelnya
++       Given yang membuat `doc.lens(_.inner.n = value)` berfungsi: setiap label dalam path
++       adalah lensa yang getter-nya `#selectDynamic` dan yang setter-nya mengganti (atau
++       menyisipkan) entri, sehingga pembaruan bersarang membangun ulang mapping di setiap
++       tingkat dan mengembalikan dokumen baru. Ia digerbangi oleh `Yaml is Dynamical`
++       (`dynamicAccess.dynamicYaml`) dan membutuhkan `Tactic[Yaml.Error]`. Nilai yang
++       ditetapkan harus berupa `Yaml`: kodekan dengan `in[Yaml]`, atau impor
++       `conversions.encodableToYaml` untuk menetapkan nilai apa pun yang dapat dikodekan secara
++       langsung.
+
+% 2 1 0 139b4c5b6637a64013f26f9ad3681e2f
+
+% 3 1 0 164b6a1b84ceef510ac185ac0deb76e9
+
+% 4 1 0 07168ea46f30457403dabc7ae8ef348a
+
+% 5 1 0 0a06584cbca6af3c06868f47c8a3c950
+
+% 6 1 0 146481280e455f151b1582830ad1d712
+
+% 0 1 0 0d5ccecbbce63eb0005561572df9b843
+
+% 0 1 0 0c2b61eb37bed9ac0a5a4a2c5432f55e
+
+% 0 1 0 01d011873b3e634a0c2b9f2b3564f811
+
+% 0 1 0 13a77b3b4aa789d10db3ef0594ed6ea0
+
+% 0 1 0 0bbf50a6e7fdf0f51ba990be532b2b73
+
+% 1 1 0 1f5e5f42300658d61616cc7ab2d45669
+
+@ 0 10 0 06193cb5ec8a98880f716ef094fcf36b
++   entry .ordinalOptical   `Ordinal is Optical from Yaml onto Yaml`: satu butir urutan, menurut posisinya
++       Membuat `doc.lens(_.items(Prim) = value)` memperbarui butir pertama dari field yang
++       bernilai urutan; ordinal yang melewati akhir, atau node yang bukan urutan, membiarkan
++       dokumen tidak berubah.
++   entry .eachOptical   `Each is Optical from Yaml onto Yaml`: setiap butir sebuah urutan
++       `doc.lens(_.items(Each) = 0)` menerapkan pembaruan pada setiap butir urutan, dan tidak
++       berbuat apa-apa pada apa pun yang bukan urutan.
++   entry .filterOptical   `Filter[Yaml] is Optical from Yaml onto Yaml`: butir-butir yang dipilih sebuah predikat
++       `doc.lens(_.items(Filter[Yaml](_.as[Int] > 15)) = 0)` hanya memperbarui butir yang
++       memenuhi predikat dan membiarkan sisanya apa adanya.
+
+% 2 1 0 162138cc8e17f8041181792bd3251fc1
+
+% 3 1 0 0ceb13c6bb9c86310da4a8c589b8efc2
+
+% 4 1 0 126871836a9aaa121bdb1a18d903c8cc
+
+% 5 1 0 14dcf9053d61302d04a9381b93b951d6
+
+% 6 1 0 099105aa768d57011e50c8f070d15bbd
+
+% 0 1 0 0d7cc3952bcaf225025db1ccf7e3fea3
+
+% 0 1 0 1f27403983e982870fd9c93d1919cd56
+
+% 1 1 0 15698275119db0230c5f537f11e85f0b
+
+@ 0 27 0 1dd524c08b840b580a5cf1bdc8941e11
++   entry .primitive   jenis `Yaml.Primitive` dari sebuah node: apa yang dilaporkan galat sebagai _found_
++       `Yaml.primitive(ast)` menggolongkan node sebagai `Null`, `Bool`, `Integer`, `Decimal`,
++       `Str`, `Sequence` atau `Mapping`; angka `Bcd` berpresisi tinggi dilaporkan sebagai
++       `Decimal`, dan node absen sebagai `Null`.
++   entry .YamlString   representasi JVM dari skalar string di dalam pohon: `String`
++   entry .YamlInteger   representasi skalar bilangan bulat: `Long`, atau `Bcd` di luar jangkauan `Long`
++   entry .YamlDecimal   representasi skalar desimal: `Double`, atau `Bcd` di atas 17 digit signifikan
++   entry .YamlBoolean   representasi skalar boolean: `Boolean`
++   entry .YamlNull   sentinel untuk `null` YAML di dalam pohon, berbeda dari node absen
++       Objek ini dan tipe singleton-nya. `null` YAML dan nilai absen (field yang hilang,
++       direpresentasikan sebagai `Unset`) harus tetap berbeda — field `Optional` memperlakukan
++       keduanya di bawah kebijakan yang berbeda — sehingga null adalah sentinel ini dan bukan
++       `null` milik JVM. `Yaml.Ast.Null` adalah node-nya, dan `isNull` pengujiannya.
++   entry .YamlSequence   representasi urutan: `Array[Any]` beku dengan panjang ganjil
++       Urutan dan mapping berbagi satu representasi array dan dibedakan menurut paritas
++       panjangnya: array urutan selalu berpanjang ganjil, diberi padding sebuah sentinel bila
++       jumlah butirnya genap. `Yaml.Ast.sequenceLength` memberikan jumlah yang sebenarnya.
++   entry .YamlMapping   representasi mapping: `Array[Any]` beku berisi kunci dan nilai yang berselang-seling
++       Selalu berpanjang genap, `[k0, v0, k1, v1, …]`, dalam urutan dokumen. Kunci adalah node,
++       dan hanya kunci string yang dapat dialamatkan oleh `Yaml#apply`, `YamlPath` dan
++       dekoder-dekoder turunan.
++   entry .PositionIndex   indeks datar posisi sumber yang dicatat penguraian terlacak di samping pohon
++       `Array[Int]` beku yang opaque berisi deskriptor posisi, satu per node, yang ditata
++       sedemikian rupa sehingga irisan pada batas deskriptor mana pun merupakan indeks yang
++       valid. Indeks ini hanya dibangun ketika `parsing.trackPositions` ada dalam cakupan,
++       dibawa sebagai `Yaml#positionIndex`, dan ditelusuri oleh `.positionable` untuk menjawab
++       `locate` dan `locateKey`; tidak ada cara publik untuk membacanya secara langsung.
++   entry .Focus   tempat terjadinya kesalahan dekode: `YamlPath`-nya, dan posisinya bila dokumen dilacak
+
+% 1 1 0 1bd46c3a967d0b9015549a78035fdced
+
+@ 0 4 0 14ffc6efe7012f370362650ea02f7bc0
++         Fokus yang dilacak `Yaml#as`, agar strategi akumulatif dapat melaporkan setiap kesalahan
++         di tempatnya: `pointer` adalah path menuju field (`#/address/city`, dimulai dari akar),
++         dan `position` adalah baris dan kolomnya, yang diisi oleh `#withPosition` untuk setiap
++         fokus yang tercatat bila dokumen memiliki `positionIndex`, dan `Unset` bila tidak.
+
+% 2 1 0 127151345d3d955812bb9ae005bd3d4d
+
+% 3 1 0 06f27788d97735bf0a55b09649774a2d
+
+% 4 1 0 0d613a8f3fd16b1e0d41447f509ad8b3
+
+% 0 1 0 0c5e7da21545287f0200475c5c26fe72
+
+% 0 1 0 079224546a6c87c70db325ed7be30c2f
+
+% 0 1 0 0b45670b200971d0029006fbbde5e807
+
+% 0 1 0 0c76e6da84827bd1029b9d73ed16aeb7
+
+% 0 1 0 056661f221c689760705c0a04124abb1
+
+% 0 1 0 1bec820d92b8ed9c061b1cb2911abb6c
+
+% 0 1 0 1ccb69a10bd7dcf614719dbef4d0dc7c
+
+% 0 1 0 1b1514e39c4cd0891d2117d2f1181f36
+
+% 0 1 0 0d61d5cc56fb87080a7c852d06fed419
+
+% 1 1 0 133e3cddd4242a5b1596e27a71a3583f
+
+@ 0 6 0 1fc06564ac1ca5e813ad6f083dd904ea
++     entry #pointer   path node yang bermasalah, dimulai dari akar
++     entry #position   posisi sumber node, atau `Unset` untuk dokumen yang tidak dilacak
++     entry #withPosition   salinan dengan `position` yang di-resolve terhadap indeks sebuah dokumen
++         `focus.withPosition(doc)` adalah `focus` dengan `position` yang diatur ke
++         `doc.locate(pointer)`; `Yaml#as` menerapkannya pada setiap fokus yang tercatat,
++         sehingga handler jarang perlu melakukannya.
++   entry .Ast   node pohon: skalar tanpa boxing, urutan atau mapping, yang diperiksa melalui ekstensi
+
+% 1 1 0 07fc6f7d4e57c0e6013f7b0aeed820a7
+
+@ 0 8 0 1b168ada4ce061320470e283be4da4a8
++         `Yaml.Ast` adalah tipe opaque di atas representasi JVM dari nilai-nilai YAML — skalar
++         `String`, `Long`, `Double`, `Boolean` atau `Bcd`, sentinel `YamlNull`, array beku untuk
++         urutan atau mapping, dan `Unset` untuk nilai absen — sehingga skalar disimpan tanpa
++         pembungkus. Objek pendampingnya adalah seluruh API: konstruktor (`Str`, `Integer`,
++         `Sequence`, …) yang sekaligus berfungsi sebagai extractor untuk pencocokan pola,
++         predikat (`isString`, `isObject`, …) dan accessor (`string`, `arrayElement`,
++         `objectIndexOf`, …) sebagai metode ekstensi, `deepEquals` untuk perbandingan struktural,
++         serta tipe `Position` dan `Issue` yang dilaporkan penguraian.
+
+% 2 1 0 12f91a919dbdb998182858bddfb54c89
+
+% 3 1 0 125472d507e8d3c9187ec5c8673e7214
+
+% 4 1 0 134abc7d4f817db6113fc2c0023126c3
+
+% 0 1 0 1676aada3da7f5ee14a6d61366e7771a
+
+% 0 1 0 17afc517ae3eb63e19b508574616c426
+
+% 0 1 0 021e82497336572e12f0a89aa9021240
+
+% 0 1 0 0f07c1f573ab1aa61d9a8ef3a68eb3ff
+
+% 0 1 0 06af713f955fe5500df007cd82b916cc
+
+% 0 1 0 0decc8ae50b06f401c98cf70ff4a8e6a
+
+% 0 1 0 1a12fc32ecb0f8e114b58c6cfe378f0f
+
+% 0 1 0 01eaf633481877090f646482e7e75c3d
+
+% 1 1 0 0b5896b535cb06a61623af9e0896adc2
+
+@ 0 4 0 1aec19c4def2d80d02fbb44a4947cfc8
++         Dokumen (`Yaml`) membungkus sebuah node; sebagian besar kode bekerja melalui dokumen dan
++         codec-codecnya, dan menyentuh node hanya untuk mencocokkan struktur atau untuk membaca
++         angka berpresisi tinggi sebagai `Bcd`. Objek pendampingnya juga merupakan `Format` dari
++         penguraian YAML, bernama `YAML`, yang `Parse.Error`-nya membawa `Yaml.Ast.Issue` dan
++         `Yaml.Ast.Position`.
+
+% 0 1 0 0b3060986179f3db1a547ce673d9103b
+
+% 0 1 0 1f3cf91c242f7b15103b43655ce639d6
+
+% 0 1 0 07878f1aaec1bf3b1c743feef0aaa515
+
+@ 0 74 0 1a4495f701a10fbd09b2a1aa42ffe122
++     entry .name   nama format, `YAML`, sebagaimana dilaporkan pesan `Parse.Error`
++     entry .showable   menampilkan node sebagai teks YAML bergaya blok, dengan sebuah `Yaml.Formatting`
++         Emitter yang sama dengan `showable` milik `Yaml`, pada node polos.
++     entry .inspectable   tampilan debug sebuah node dalam satu baris, berakhiran `ᵃˢᵗ`
++         Seperti cara dokumen diperiksa, dengan pemisah barisnya di-escape, ditambah superskrip
++         `ᵃˢᵗ` agar node polos dapat dibedakan dari `Yaml` yang akan membungkusnya.
++     entry .apply   membungkus nilai representasi apa pun sebagai node
++         `Yaml.Ast(value)` untuk `Long`, `Double`, `Bcd`, `Boolean`, `String`, `Array[Any]` beku,
++         `YamlNull` atau `Unset`; konstruktor bertipe `.Str`, `.Integer`, … lebih jelas bila
++         jenisnya diketahui.
++     entry .Null   node `null`
++     entry .Bool   `Yaml.Ast.Bool(true)` membuat node boolean; `case Yaml.Ast.Bool(b)` mencocokkannya
++     entry .Integer   `Yaml.Ast.Integer(42L)` membuat node bilangan bulat; `case Yaml.Ast.Integer(n)` mencocokkannya
++         Extractor ini hanya mencocokkan bilangan bulat dalam jangkauan `Long`; bilangan bulat
++         yang disimpan sebagai `Bcd` cocok dengan `.BcdValue`.
++     entry .Decimal   `Yaml.Ast.Decimal(3.14)` membuat node desimal; `case Yaml.Ast.Decimal(d)` mencocokkannya
++     entry .BcdValue   node angka berpresisi tinggi, disimpan sebagai `Bcd`; mencocokkannya dalam pola
++         Bilangan bulat di luar jangkauan `Long`, atau desimal dengan lebih dari 17 digit
++         signifikan, diurai menjadi `Bcd` alih-alih dibulatkan; ini membangun atau mengekstrak
++         node semacam itu.
++     entry .Str   `Yaml.Ast.Str(t"x")` membuat node string; `case Yaml.Ast.Str(text)` mencocokkannya
++     entry .Sequence   `Yaml.Ast.Sequence(items)` membuat urutan dari array node yang beku; mencocokkannya
++         Extractor ini menghasilkan butir-butirnya sebagai `Array[Yaml.Ast]` beku, tanpa sentinel
++         padding yang mungkin dibawa representasinya; baik konstruktor maupun extractor menyalin
++         bila jumlahnya genap.
++     entry .Mapping   `Yaml.Ast.Mapping(entries)` membuat mapping dari pasangan kunci-nilai; mencocokkannya
++         Konstruktor ini menerima `Array[(Yaml.Ast, Yaml.Ast)]` beku dan meratakannya; extractor
++         menghasilkan pasangan-pasangannya, dalam urutan dokumen.
++     entry .sequenceLength   jumlah butir sebuah array urutan, tidak termasuk sentinel padding
++         Accessor tingkat rendah pada representasi (`Array[Any]`); `arrayLength` adalah hal yang
++         sama pada sebuah node.
++     entry .mappingSize   jumlah entri sebuah array mapping: setengah dari panjangnya
++     entry .foreachItem   menerapkan body inline pada setiap butir sebuah array urutan
++         Loop jalur panas untuk dekoder koleksi, tanpa iterator dan tanpa boxing indeks.
++     entry .foreachEntry   menerapkan body inline pada setiap kunci dan nilai sebuah array mapping
++     entry .deepEquals   kesetaraan struktural dua node, dengan menelusuri urutan dan mapping
++         Dua penguraian atas teks yang sama adalah instans array yang berbeda; ini
++         membandingkannya menurut isi, dan inilah yang digunakan `Yaml#equals`. Angka
++         dibandingkan menurut jenis dan nilainya, sehingga `Integer(1)` dan `Decimal(1.0)` tidak
++         setara.
++     entry .deepHash   hash yang konsisten dengan `.deepEquals`, digunakan oleh `Yaml#hashCode`
++     entry .isAbsent   apakah node adalah sentinel absen: field yang hilang, atau `Yaml#apply` pada kunci yang hilang
++     entry .isNull   apakah node adalah `null` YAML
++     entry .isLong   apakah node adalah bilangan bulat dalam jangkauan `Long`
++     entry .isDouble   apakah node adalah desimal yang disimpan sebagai `Double`
++     entry .isBcd   apakah node adalah angka berpresisi tinggi yang disimpan sebagai `Bcd`
++     entry .isNumber   apakah node adalah bilangan bulat atau desimal dengan presisi apa pun
++     entry .isString   apakah node adalah skalar string
++     entry .isBoolean   apakah node adalah skalar boolean
++     entry .isObject   apakah node adalah mapping
++     entry .isArray   apakah node adalah urutan
++     entry .arrayLength   jumlah butir sebuah node urutan; tidak terdefinisi pada node lain
++         Accessor `arrayLength`, `arrayElement`, `objectSize`, `objectKey` dan `objectValue`
++         tidak diperiksa demi kecepatan: uji `isArray` atau `isObject` terlebih dahulu, atau
++         gunakan `array`, `string`, `long`, … yang diperiksa, yang mencatat `Yaml.Error`.
++     entry .arrayElement   butir pada suatu indeks dari node urutan, tanpa pemeriksaan
++     entry .objectSize   jumlah entri sebuah node mapping, tanpa pemeriksaan
++     entry .objectKey   kunci pada indeks pasangan dari node mapping, sebagai `String`, tanpa pemeriksaan
++         `String` milik kunci; kunci non-string menggagalkan cast, jadi gunakan `objectIndexOf`
++         atau cocokkan dengan `.Mapping` untuk mapping yang mungkin memiliki kunci skalar dari
++         jenis lain.
++     entry .objectValue   nilai pada indeks pasangan dari node mapping, tanpa pemeriksaan
++     entry .objectIndexOf   indeks pasangan dari kunci string dalam mapping, atau `-1`
++         Pemindaian linear yang hanya mencocokkan kunci string; `-1` untuk kunci yang hilang dan
++         untuk node yang bukan mapping. Indeks ini menjadi masukan bagi `objectKey` dan
++         `objectValue`.
++     entry .array   butir-butir sebuah node urutan, atau `Yaml.Error` yang tercatat dan array kosong
++         Membutuhkan `Tactic[Yaml.Error]`: node yang bukan urutan mencatat
++         `Reason.NotType(found, Sequence)` (atau `Reason.Absent`) dan berlanjut tanpa butir.
++     entry .double   node sebagai `Double`, dari desimal, bilangan bulat atau `Bcd`; selain itu `Yaml.Error` yang tercatat
++     entry .long   node sebagai `Long`, dari bilangan bulat, desimal atau `Bcd`; selain itu `Yaml.Error` yang tercatat
++     entry .bcd   node sebagai `Bcd`, dengan presisi penuh, dari angka apa pun; selain itu `Yaml.Error` yang tercatat
++         Cara membaca angka yang terlalu besar untuk `Long` atau terlalu presisi untuk `Double`
++         tanpa kehilangan: `Yaml.unseal(doc).bcd.toBigDecimal`.
++     entry .string   node sebagai `Text`, dari skalar string; selain itu `Yaml.Error` yang tercatat
++     entry .boolean   node sebagai `Boolean`; selain itu `Yaml.Error` yang tercatat
++     entry .primitive   jenis `Yaml.Primitive` dari node
++     entry .Position   posisi sumber: baris dan kolom (berbasis 1), beserta offset dan panjang node
+
+% 1 1 0 16517a3fc7b9680f1bf5ce50bec124b5
+
+@ 0 10 0 134bbee2ed4b6b921189bb78c1998691
++           `Format.Position` dari penguraian YAML, dibawa oleh setiap `Parse.Error` dan
++           dikembalikan oleh `locate`. `line` dan `column` berbasis 1 seperti yang ditampilkan
++           editor; `span` adalah rentang berbasis 0 yang disorot diagnostik. `describe`
++           menampilkan `line 2, column 10`.
++       entry #line   baris berbasis 1
++       entry #column   kolom berbasis 1
++       entry #offset   offset karakter dari awal sumber, bila diketahui
++       entry #length   panjang teks sumber node, bila diketahui
++       entry #describe   posisi sebagai teks: `line 2, column 10`
++       entry #span   posisi sebagai `Span` berbasis 0 sepanjang `length` karakter
++     entry .Issue   hal-hal yang dapat ditemukan salah oleh penguraian, masing-masing dengan pesannya
+
+% 1 1 0 152f15f51715856518b9bde543a2978b
+
+@ 0 18 0 1154a15b7fc10b59190d86ad4ed57828
++           `Format.Issue` dari penguraian YAML: `issue` milik sebuah `Parse.Error` adalah salah
++           satunya, dan `describe` memberikan pesannya. Case-case ini mencakup struktur dokumen
++           (`---` yang hilang di antara dokumen, konten setelah `...`, direktif yang salah tempat
++           atau cacat, `%YAML` yang berulang atau tanpa versi `major.minor`, `%TAG` tanpa handle
++           dan prefiks), properti node (dua anchor atau dua tag pada satu node, anchor pada
++           alias, tag verbatim yang tidak ditutup, `UndefinedTagHandle(handle)`,
++           `UnknownAlias(name)`, indikator yang dicadangkan di awal node), struktur blok (tab
++           dalam indentasi, mapping yang dimulai pada baris `---`, urutan pada baris sebuah kunci,
++           kunci tanpa `:`-nya, kunci implisit multibaris, nilai berantai dalam satu baris,
++           lanjutan yang indentasinya kurang), skalar berkutip (kutip tunggal atau ganda yang
++           tidak ditutup, escape yang tidak ditutup, tidak valid atau terpotong, digit heksadesimal
++           yang salah, konten tersisa setelah kutip penutup, penanda dokumen di dalam skalar
++           multibaris), koleksi flow (`[` atau `{` yang tidak ditutup, entri kosong, `,` atau
++           penutup yang diharapkan, kunci dan `:`-nya pada baris yang berbeda, konten yang
++           indentasinya kurang, penanda dokumen dalam konteks flow), skalar blok (header yang
++           tidak valid, indikator indentasi di luar 1–9 atau berulang, indikator chomping yang
++           berulang, baris kosong di awal yang indentasinya berlebih, komentar header tanpa spasi
++           putih sebelumnya), dan komentar yang tidak didahului spasi putih.
+
+% 0 1 0 1347c58a42787fa91b2b19aa23e9089b
+
+% 0 1 0 16c0b404a7d26af80d6112a507e67420
+
+% 0 1 0 169a67029de3597111dd5ef561c10396
+
+% 0 1 0 045412dfde465a9c01b6523a99947589
+
+% 0 1 0 0d86740dc839cbc21d228ae5723842cd
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 2 0 129c79489b6abbff15c7d5ddcd138abb
++       entry #describe   pesan masalah tersebut, seperti _the alias *name does not refer to a known anchor_
++     entry .Byte   konstanta byte ASCII yang menjadi dasar percabangan parser
+
+% 0 1 0 1dbd995455f497aa1e6b704af81ae91c
+
+% 1 1 0 0cfae82a36adc9830abbf88f939f135b
+
+@ 0 3 0 0a4d454ddd19342e0e989ad501b29fa7
++           Bukan untuk penggunaan langsung: konstanta bernama (`Colon`, `Minus`, `OpenBracket`, …)
++           untuk nilai-nilai byte yang dibandingkan oleh tabel dispatch parser.
++   entry .Error   dimunculkan ketika sebuah dokumen tidak dapat didekode sebagai tipe yang diminta
+
+% 1 1 0 1083fe3b0cf7f553168ac5d0aeb681e2
+
+@ 0 3 0 0beb5940c1269ca81df067fa8163648b
++         Galat `↯/s.134.1`: _could not access the YAML value because `reason`_. Dimunculkan oleh
++         `Yaml#as`, `Yaml#apply`, pembaruan, dan setiap `Decodable in Yaml` ketika sebuah node
++         berbentuk salah atau field yang wajib hilang. Alasannya salah satu dari dua:
+
+% 0 1 0 1c363898e56cd85d05fc22a22e2bac92
+
+@ 0 5 0 1a92ccf832bc80340e36f3266fd8a9f2
++         `expected`_, keduanya `Yaml.Primitive` — dan `Reason.Absent` — _the YAML value was not
++         present_. Dekoder primitif mencatat galat lalu berlanjut dengan sebuah sentinel,
++         sehingga di bawah strategi akumulatif, rekaman dengan tiga field yang salah melaporkan
++         tiga galat, masing-masing berfokus pada field-nya; konstruksi yang digerbangi tidak
++         pernah menjalankan konstruktor rekaman pada nilai-nilai sentinel.
+
+@ 0 2 0 052feaaa0124c1a716e8494568b5faf8
++         Kegagalan penguraian bukan `Yaml.Error`: teks yang cacat memunculkan `Parse.Error`
++         milik zephyrine, dengan `Yaml.Ast.Issue` dan `Yaml.Ast.Position`.
+
+% 0 1 0 0109a0417f4887e2035fb6c53fa01b33
+
+% 0 1 0 009656fc58dc334e0f89f24549e288e7
+
+@ 0 2 0 037e92a72eb8b1b21f1cbf1d14a712e6
++     entry #reason   mengapa nilai tidak dapat dibaca: `NotType(found, expected)` atau `Absent`
++     entry .Reason   dua alasan: node dengan jenis yang salah, atau nilai yang hilang
+
+% 1 1 0 03e277bae24edb6e1f350eef62208f9e
+
+@ 0 7 0 0e936ae9c9875e91037681f65d232770
++           `NotType(found: Yaml.Primitive, expected: Yaml.Primitive)` (nomor 1) adalah node
++           dengan jenis yang salah, seperti string di tempat yang semestinya bilangan bulat;
++           `Absent` (nomor 2) adalah field yang tidak dimiliki mapping, atau nilai `null` atau
++           hilang di bawah kebijakan opsionalitas yang ketat. Keduanya adalah `Clarification`,
++           sehingga nomor sebuah galat adalah `31.1` atau `31.2`.
++       entry .communicable   menampilkan alasan sebagai pesannya
++   entry .Primitive   tujuh jenis node, sebagaimana galat menamai apa yang ditemukan dan diharapkannya
+
+% 1 1 0 08ca8cca139f2a2a11d1c0f423738faf
+
+@ 0 5 0 1e0cc947306fdb140d914e2341183d21
++         `Null`, `Bool`, `Integer`, `Decimal`, `Str`, `Sequence` dan `Mapping`.
++         `Yaml.primitive(node)` menggolongkan sebuah node; angka `Bcd` adalah `Decimal`, dan
++         node absen adalah `Null`.
++     entry .communicable   menampilkan nama primitif dalam sebuah pesan
++   entry .Direct   pembawa `derives` untuk parser dan pencetak langsung sebuah rekaman
+
+% 1 1 0 009789d88eabde241dee1b50d096bd88
+
+@ 0 7 0 008f7e321d7228d21b7e8c3cf13d879c
++         `case class Config(…) derives Yaml.Direct` menurunkan `Yaml.Parsable` dan
++         `Yaml.Printable` milik `Config` satu kali, ke dalam objek pendampingnya, tempat keduanya
++         melayani setiap `read[Config in Yaml]` dan `in[Text over Yaml]` — dengan atau tanpa
++         `import codecs.direct`, yang jika tidak akan menurunkannya ulang di setiap pemakaian,
++         dan mendahuluinya, karena instans di objek pendamping mengungguli impor. Typeclass
++         bertipe `Self` tidak dapat muncul sendiri di klausa `derives`, itulah sebabnya pembawa
++         berparameter ini ada; `.declared` di `Parsable` dan `Printable` membongkarnya.
+
+% 2 1 0 05cb1563abaadfaa15e202bac203291f
+
+% 3 1 0 116f853c75c6539b1a42b14d0ee85920
+
+% 4 1 0 184b3cd584ffeb78148ef3b3a77eaaa7
+
+% 0 1 0 14227f9931bcb39c051f8bb27a242664
+
+% 0 1 0 1549984e4ca98bd403d825711ccbe19d
+
+% 0 1 0 09cedd63fe9f39ca1488f87cb9cb5d76
+
+% 1 1 0 0e898c958af186c612e17f25fadd11aa
+
+@ 0 4 0 0c591c821103ad60175af6e3f76cc321
++     entry .derived   menurunkan `Direct` untuk sebuah produk: parser dan pencetaknya, field demi field
++     entry #parsable   parser langsung milik rekaman
++     entry #printable   pencetak langsung milik rekaman
++   entry .Parsable   tipe yang dibaca langsung dari pohon hasil penguraian, tanpa membangun `Yaml` di sekitar setiap node
+
+% 1 1 0 0ef3e74adfc8042e0a301301531b1e68
+
+@ 0 10 0 1e7c4ce63990b77d19697fcdf2880f60
++         Permukaan opt-in dari pembacaan langsung: tipe yang memiliki `Yaml.Parsable` dibaca oleh
++         `read[T in Yaml]` melalui `.aggregableParsed` alih-alih melalui `Decodable in Yaml`.
++         Instansnya berasal dari `derives Yaml.Direct`, dari `Parsable.derived[T]` yang diikat
++         sebagai given, dari `import codecs.direct` (setiap produk, diturunkan di lokasi
++         pemakaian), atau dari jembatan `fromField` dan `fromDecodable`. Sebuah `Parsable`
++         adalah `Yaml.Field`, sehingga parser sebuah rekaman juga berfungsi sebagai parser field
++         di dalam rekaman lain. Parser langsung memberikan hasil yang sama dan galat berfokus
++         yang sama dengan jalur pohon, serta mematuhi `@name`, nilai bawaan dan kebijakan
++         `optionalityOptions`.
++         Given `generated` diwarisi dari lapisan prioritas `Parsable2`, dan didokumentasikan di
++         sana.
+
+% 0 1 0 14a1c4c16860b2260aebc2e25693a016
+
+% 1 1 0 18340ec162d509fc0d295b5dda850726
+
+% 1 1 0 1997a5954cd3841d067eef03b8e5f237
+
+@ 0 7 0 1832eb99da023202018c9e0179d61fc9
++     entry .derived   menurunkan parser langsung untuk sebuah produk dari `ProductReflection`-nya
++     entry .fromField   `Parsable` dari sebuah `Yaml.Field`: permukaan opt-in dari permukaan yang selalu ter-resolve
++     entry .fromDecodable   `Parsable` yang mendekode node sebagai `Yaml` melalui `Decodable in Yaml`
++         Jembatan utuh dari dunia pohon: untuk tipe yang pembacaannya tidak dapat langsung
++         tetapi harus memenuhi `codecs.strict`.
++     entry .declared   parser dari tipe yang `derives Yaml.Direct`, dari `Direct` milik objek pendampingnya
++   entry .Field   nilai yang dibaca dari sebuah node pohon, sebagaimana parser turunan membaca setiap field
+
+% 1 1 0 061e54ce96924d3802ba1c9d1804c5ab
+
+@ 0 8 0 0ddb4164275674ca08295c030e5f63cd
++         Supertipe `Yaml.Parsable` yang selalu ter-resolve: setiap tipe memiliki `Yaml.Field` —
++         given objek pendamping untuk tipe-tipe primitif, `Text`, `Unit`, `Option`, `Optional`,
++         `List`, `Set`, `Sequence`, `Map[Text, _]` dan `Iterable` stdlib apa pun, satu yang
++         diturunkan untuk produk apa pun (`.product`), dan jembatan dari `Decodable in Yaml` apa
++         pun (`.decodable`) — sehingga parser turunan dapat membaca tipe field apa pun. Sebuah
++         `Field` membaca dari `(reader, node)`, dengan node berupa sentinel absen untuk kunci
++         yang tidak dimiliki mapping.
++         Given `product` dan `decodable` diwarisi dari lapisan prioritas `Field1` dan `Field2`,
++         dan didokumentasikan di sana.
+
+% 0 1 0 0d9faa42677074af08476f8e3bd1a3bb
+
+% 1 1 0 0c82b4dd7259d53604ad2f70523e8b2b
+
+@ 0 11 0 1f1b1eff0ac7d6231f1454250ab7ab9d
++     entry #Transport   format tempat field dibaca: `Yaml`
++     entry #Reader   reader yang digunakan untuk membaca field: `Yaml.Reader`
++     entry #parse   membaca nilai dari sebuah node, atau dari node absen bila dipanggil hanya dengan reader
++     entry .parseField   membaca satu field melalui `Field`-nya, dari reader yang dibawa sebagai `AnyRef`
++         Titik panggil di tepi untuk kode turunan, yang tidak dapat memegang reader bertipe
++         kapabilitas dalam parameter fungsi.
++     entry .readerOf   reader, dari pembawa `AnyRef`-nya
++     entry .lookup   nilai di bawah kunci string dalam node mapping, atau `null`
++         Juga `null` untuk node yang bukan mapping. Hanya kunci string yang cocok, seperti
++         pencarian milik dekoder pohon.
++     entry .int   `Int is Yaml.Field`: node bilangan bulat atau desimal
+
+% 0 1 0 09c3e518abc980dd1cf6eb5754cee75b
+
+% 0 1 0 1ecfd89eab23d9ac1cbe27d293f4dc43
+
+% 0 1 0 136f9d666b32f8fa1361ac4b9a437fa9
+
+% 0 1 0 02364c9b9de7248f0c05ff23d9a80027
+
+@ 0 1 0 07b844636b6d8c51011453b7304cb985
++     entry .text   `Text is Yaml.Field`: node string
+
+% 0 1 0 1a8fec41bfa5c82f1854d66aefb18451
+
+@ 0 12 0 1d5fc1c2015181a2055b8971222ac550
++     entry .unit   `Unit is Yaml.Field`: node null
++     entry .optional   `Optional[T] is Yaml.Field`, di bawah kebijakan `optionalityOptions`
++         Seperti `Yaml.optional` milik dekoder pohon: absen dan `null` dibaca sebagai `Unset`
++         kecuali `strictYamlAbsence` atau `strictYamlNulls` ada dalam cakupan, dan nilai yang
++         ditolak adalah kesalahan kecuali `lenientYamlFaults` ada dalam cakupan.
++     entry .option   `Option[T] is Yaml.Field`, di bawah kebijakan yang sama, menghasilkan `None`
++     entry .iterable   `Iterable` stdlib apa pun yang memiliki `Factory`, dari node urutan, setiap butir difokuskan menurut ordinal
++     entry .list   `List[T] is Yaml.Field`: node urutan
++     entry .set   `Set[T] is Yaml.Field`: node urutan
++     entry .series   `Sequence[T] is Yaml.Field`: node urutan
++     entry .map   `Map[Text, T] is Yaml.Field`: node mapping dengan kunci string
++   entry .Reader   konteks tempat parser langsung membaca: taktik dan fokus-fokus pembacaan
+
+% 1 1 0 02582c3dce9e1db6183ed09fa70118e9
+
+@ 0 15 0 03ac89965a128a0d0059f9b82c9c291c
++         `Yaml.Parsable` membaca node-node-nya melalui sebuah `Reader`, yang memegang
++         `Tactic[Yaml.Error]` dan `Foci[Yaml.Focus]` dari pembacaan, sehingga instansnya bebas
++         konstruksi dan parser yang sama melayani setiap pembacaan. Metode-metode skalarnya
++         mencatat kesalahan jenis yang salah atau absen melalui taktik dan berlanjut dengan
++         sebuah sentinel, seperti yang dilakukan dekoder pohon, sehingga field-field saudara
++         mengakumulasi galatnya sendiri. Hanya `.aggregableParsed` yang membuatnya; `Parsable`
++         yang ditulis tangan menerimanya.
++     entry #int   node bilangan bulat atau desimal sebagai `Int`, atau kesalahan yang tercatat dan `0`
++     entry #long   node bilangan bulat atau desimal sebagai `Long`, atau kesalahan yang tercatat dan `0`
++     entry #double   node desimal atau bilangan bulat sebagai `Double`, atau kesalahan yang tercatat dan `0.0`
++     entry #float   node desimal atau bilangan bulat sebagai `Float`, atau kesalahan yang tercatat dan `0.0f`
++     entry #boolean   node boolean, atau kesalahan yang tercatat dan `false`
++     entry #string   node string sebagai `String`, atau kesalahan yang tercatat dan `""`
++     entry #unit   memeriksa bahwa node adalah `null`, dan mencatat kesalahan bila bukan
++     entry #shape   mencatat node berbentuk salah — skalar di tempat yang semestinya urutan atau mapping — lalu berlanjut
++   entry .Printable   tipe yang ditulis langsung menjadi teks YAML dari field-field-nya, tanpa membangun pohon
+
+% 1 1 0 0c3134bbcf41336a0911e47aa75a42eb
+
+@ 0 8 0 0d2fe23ca3e7f6ef129728e49eec9954
++         Permukaan opt-in dari penulisan langsung: tipe yang memiliki `Yaml.Printable` ditulis
++         oleh `in[Text over Yaml]` melalui `.encodableOverPrinted`, dan oleh `Printable.print`
++         serta `Printable.emit`, alih-alih melalui `Encodable in Yaml` dan `show`. Instansnya
++         berasal dari `derives Yaml.Direct`, dari `Printable.derived[T]`, dari `import
++         codecs.direct`, atau dari jembatan `fromWritable` dan `fromEncodable`. Teksnya persis
++         seperti yang ditampilkan `show` untuk pohon nilai tersebut.
++         Given `generated` diwarisi dari lapisan prioritas `Printable2`, dan didokumentasikan di
++         sana.
+
+% 0 1 0 0aed4b9c9c3d5e150620104efac7f396
+
+% 1 1 0 16ede631f73c075703ad81af65df57dd
+
+% 1 1 0 0641919829278e3e17b3f0ef9498a8bc
+
+@ 0 5 0 11adc020b90c7b6314f66aa6918bd4b3
++     entry .derived   menurunkan pencetak langsung untuk sebuah produk dari `ProductReflection`-nya
++     entry .fromWritable   `Printable` dari sebuah `Yaml.Writable`
++     entry .fromEncodable   `Printable` yang mengodekan nilai menjadi pohon lalu menuliskannya di tempat
++     entry .declared   pencetak dari tipe yang `derives Yaml.Direct`, dari `Direct` milik objek pendampingnya
++     entry .print   seluruh teks YAML sebuah nilai melalui `Printable`-nya
+
+% 1 1 0 126d1845504fe2400da4ff9323f5cb68
+
+% 2 1 0 0c7bc8fe78286e70020f1c4a1cb4cca9
+
+% 0 1 0 0e3ea85a8a7d33b90596b0f230e7ff82
+
+% 0 1 0 082aa163bac3d4221e7ddc601aa143d9
+
+% 1 1 0 061735f34cb0755c05f361ffb8e321aa
+
+@ 0 4 0 169c319a7e8c08900543372c8adb2c44
++     entry .emit   menulis teks sebuah nilai dalam blok-blok sebesar kapasitas `Buffering`, menyerahkan masing-masing ke sebuah fungsi
++         Bentuk push untuk nilai yang besar: setiap baris yang selesai diserahkan ke `deliver`
++         begitu teks mencapai kapasitas, sehingga teks dari keseluruhan nilai tidak pernah
++         dibangun.
++   entry .Writable   nilai yang ditulis sebagai nilai mapping, butir urutan, atau dokumen, sebagaimana pencetak turunan menulis setiap field
+
+% 1 1 0 1b0f65fba968df581291bb24f6b621b0
+
+@ 0 8 0 1e5574a77f6b90e01bfd226ff1e85541
++         Supertipe `Yaml.Printable` yang selalu ter-resolve: setiap tipe memiliki
++         `Yaml.Writable` — given objek pendamping untuk tipe-tipe primitif, `Text`, `Unit`,
++         `Option`, `Optional`, `List`, `Set`, `Sequence`, `Map` dan `Iterable` stdlib apa pun,
++         satu yang diturunkan untuk produk apa pun (`.product`), dan jembatan dari `Encodable in
++         Yaml` apa pun (`.encodable`). Sebuah `Writable` menulis ke dalam `Yaml.Out` sebagai
++         nilai yang semestinya muncul setelah penanda `key:` atau `-`, dan menyatakan melalui
++         `#absent` apakah ia harus dihilangkan sama sekali dari mapping.
++         Given `product` dan `encodable` diwarisi dari lapisan prioritas `Writable1` dan
++         `Writable2`, dan didokumentasikan di sana.
+
+% 0 1 0 0e18938cdda29ce00a3267e3d20c4cfe
+
+% 1 1 0 0b7b2e17c59ddda80c9e891ae8209019
+
+@ 0 4 0 02328be6ca2a56481fc25c6baf1e99ac
++     entry #absent   apakah sebuah nilai dihilangkan dari mapping: field `Unset` atau `None`
++     entry #write   menulis nilai ke dalam `Yaml.Out`, sebagai nilai yang semestinya muncul setelah penanda atau sebagai dokumen
++     entry .writeField   menulis satu field melalui `Writable`-nya, ke dalam writer yang dibawa sebagai `AnyRef`
++     entry .keyOf   menulis penanda `key:` ke dalam writer yang dibawa sebagai `AnyRef`
+
+% 0 1 0 11259f7017a6e8d00fdd22978ac02243
+
+% 0 1 0 1c70a13b9e21bd1d0e95f5172f23deec
+
+% 0 1 0 1c206b4ef28661e51d72df995aaa872c
+
+% 0 1 0 1731fbd2a0bd81890bb4f7873f12cc54
+
+% 0 1 0 0dba5689e8e07f060e27314a5c31cf58
+
+@ 0 1 0 1d874e236ecbb1ff08f6881dc72eb50a
++     entry .text   `Text is Yaml.Writable`: polos atau berkutip ganda, sesuai keputusan `show`
+
+% 0 1 0 11380873112f7d221979410356c691d3
+
+@ 0 9 0 0e2fd59c9cba919f0c4271a5078fab11
++     entry .unit   `Unit is Yaml.Writable`: menulis `null`
++     entry .optional   `Optional[T] is Yaml.Writable`: `Unset` adalah absen, dan dihilangkan dari mapping
++     entry .option   `Option[T] is Yaml.Writable`: `None` adalah absen
++     entry .iterable   `Iterable` stdlib apa pun ditulis sebagai urutan blok, `[]` bila kosong
++     entry .list   `List[T] is Yaml.Writable`: urutan blok
++     entry .set   `Set[T] is Yaml.Writable`: urutan blok
++     entry .series   `Sequence[T] is Yaml.Writable`: urutan blok
++     entry .map   `Map[K, V] is Yaml.Writable` untuk kunci apa pun yang memiliki `Encodable in Text`: mapping blok, `{}` bila kosong
++   entry .Out   writer tempat pencetak langsung menulis: teks sejauh ini, indentasi, dan penanda yang menunggu nilainya
+
+% 1 1 0 0b0132399818568707550de650037b55
+
+@ 0 7 0 18f2cd9f1ab39fb10e1b912ee71cd453
++         Menata teks persis seperti emitter blok menata sebuah pohon: `#key` atau `#item`
++         menulis penanda `key:` atau `-` dan menyisakan nilai yang semestinya muncul setelahnya;
++         skalar lalu ditulis pada baris yang sama, dan koleksi yang tidak kosong pada baris-baris
++         di bawahnya, satu tingkat lebih dalam, di antara `#open` dan `#close`. Setiap baris yang
++         selesai diserahkan begitu teks mencapai batas writer, sehingga `Printable.emit` dapat
++         menulis sebuah nilai satu blok demi satu blok. Hanya `Printable.print` dan
++         `Printable.emit` yang membuatnya; `Writable` yang ditulis tangan menerimanya.
+
+% 2 1 0 0e9c179f18881ded0ec31413e50a86c6
+
+% 3 1 0 1c7f592ae4d507cc1b7e8c9fef2752f4
+
+% 0 1 0 0843c77b25fe644403e9a0df7c04b14f
+
+% 0 1 0 02ba4bca7ed46a51079322d4dc2410f5
+
+% 0 1 0 0e2d452d7fcfda58037b122277fa65e2
+
+% 0 1 0 09269c94ea3dcf0108769b249fbbafe1
+
+% 0 1 0 0324789defe21dfd128feb74e3a5dcf6
+
+% 0 1 0 1a8dc7550d7c1b7c0453af00c2b9c6b0
+
+% 0 1 0 0b3e0df251be8bce05fc10d52b4ecc1f
+
+% 0 1 0 0c1ecb925b292114168010d1c1fce27b
+
+% 1 1 0 167d11cbc293fdb8148c0f7773988e1a
+
+@ 0 13 0 03a636442b32cc27033a052eca91a2a5
++     entry #long   menulis bilangan bulat sebagai nilai yang semestinya muncul
++     entry #double   menulis desimal sebagai nilai yang semestinya muncul, dengan `.inf`, `-.inf` dan `.nan` seperti ejaan YAML
++     entry #boolean   menulis `true` atau `false` sebagai nilai yang semestinya muncul
++     entry #string   menulis string sebagai nilai yang semestinya muncul, polos atau berkutip ganda sesuai keputusan `show`
++     entry #nullValue   menulis `null` sebagai nilai yang semestinya muncul
++     entry #empty   menulis `{}` atau `[]` sebagai nilai yang semestinya muncul
++     entry #key   menulis penanda `key:` dari sebuah entri mapping, pada indentasi saat ini
++     entry #item   menulis penanda `-` dari sebuah butir urutan
++     entry #open   membuka koleksi yang tidak kosong pada baris-baris di bawah penandanya, dan mengembalikan apa yang dipulihkan `#close`
++         Di puncak dokumen tidak ada nilai yang menunggu, dan entri-entri ditulis di margin.
++     entry #close   memulihkan indentasi yang dikembalikan `#open`
++     entry #tree   menulis sebuah `Yaml.Ast` sebagai nilai yang semestinya muncul, seperti yang akan dilakukan emitter blok
++   entry .FieldDerivation   derivasi `Yaml.Field` milik sebuah produk, di balik penguraian langsung
+
+% 1 1 0 109300d85ad823d102be755760c94cae
+
+% 2 1 0 1737c542fa263b4710620f953a0dad98
+
+@ 0 4 0 000cdbf73abcdb49131e670f8d20cd8e
++         Bukan untuk penggunaan langsung: `Yaml.Field.product` dan `Yaml.Parsable.derived`
++         menjangkaunya.
++     entry .conjunction   parser field sebuah produk: setiap field dibaca dari node-node mapping
++     entry .FieldProductParser   `Field` yang menjadi wujud parser turunan, di atas lambda yang menerima reader sebagai `AnyRef`
++   entry .WritableDerivation   derivasi `Yaml.Writable` milik sebuah produk, di balik pencetakan langsung
+
+% 1 1 0 0a56dfadd90b740e088051de8b93cbb1
+
+% 2 1 0 1d8cf9b56ade53050f13136ee02663d9
+
+@ 0 4 0 09c4a19102e0768e139259b1f4b3da98
++         Bukan untuk penggunaan langsung: `Yaml.Writable.product` dan `Yaml.Printable.derived`
++         menjangkaunya.
++     entry .conjunction   penulis field sebuah produk: setiap field yang ada ditulis setelah penanda `key:`-nya
++     entry .WritableProductPrinter   `Writable` yang menjadi wujud pencetak turunan, di atas lambda yang menerima writer sebagai `AnyRef`
++   entry .Field1   lapisan prioritas yang memegang `Yaml.Field.product`
+
+% 1 1 0 1c987de824baee6b1573690c96c8885d
+
+% 2 1 0 121fdcc180d8cbcf1f15b69307c39088
+
+@ 0 6 0 09292b45e0ef47031ed806fe76fd9552
++         Bukan untuk penggunaan langsung: induk dari `object Yaml.Field`, agar parser produk
++         turunan berperingkat di bawah given milik objek pendamping sendiri dan di atas
++         jembatan `Decodable`.
++     entry #product   parser field turunan untuk produk apa pun, dari `ProductReflection`-nya
++         Inline, di `Yaml.Field1`, sehingga rekaman bersarang di dalam parser langsung juga
++         dibaca secara langsung, tanpa codec yang di-dispatch untuknya.
++   entry .Field2   lapisan prioritas yang memegang `Yaml.Field.decodable`
+
+% 1 1 0 0dbe4a55b1686ff512bce85bddde5d54
+
+% 2 1 0 17e4eda90d502c1f0f701fdbeef7da1f
+
+@ 0 6 0 152a69a5c40a343c11aafeea19be9f8f
++         Bukan untuk penggunaan langsung: induk terendah dari `object Yaml.Field`.
++     entry #decodable   jembatan: `Decodable in Yaml` apa pun membaca node yang dibungkus sebagai `Yaml`
++         Di `Yaml.Field2`, dengan prioritas terendah, sehingga tipe tanpa parser field langsung
++         miliknya sendiri — enumerasi, atau tipe dengan dekoder yang ditulis tangan — tetap
++         terbaca di dalam parser langsung, melalui jalur pohon untuk satu field itu.
++   entry .Writable1   lapisan prioritas yang memegang `Yaml.Writable.product`
+
+% 1 1 0 196216b99d2c0bc716b9d2d3e256edaa
+
+% 2 1 0 17d6575882ee87dc1e67823e76d055c4
+
+@ 0 3 0 1b7241ebd65e9b4f173009f8bb3c0414
++         Bukan untuk penggunaan langsung: induk dari `object Yaml.Writable`.
++     entry #product   penulis field turunan untuk produk apa pun, di `Yaml.Writable1`
++   entry .Writable2   lapisan prioritas yang memegang `Yaml.Writable.encodable`
+
+% 1 1 0 01c9c31ff8d666f30c24c7d61477ae5c
+
+% 2 1 0 0e771ea0ca88db600dca7701b1969e17
+
+@ 0 3 0 12ef5bd140c15eb615ca1a801896c333
++         Bukan untuk penggunaan langsung: induk terendah dari `object Yaml.Writable`.
++     entry #encodable   jembatan: `Encodable in Yaml` apa pun menulis pohonnya di tempat, di `Yaml.Writable2`
++   entry .Parsable2   lapisan prioritas yang memegang `Yaml.Parsable.generated`
+
+% 1 1 0 0177ffee425a2caa078a719809d5f8a5
+
+% 2 1 0 19b6c02a506eefd20693e06879ed97ab
+
+@ 0 7 0 0ef4d36ca17f83580161dd32b3d4655d
++         Bukan untuk penggunaan langsung: induk dari `object Yaml.Parsable`, agar `import
++         codecs.direct` berperingkat di bawah instans objek pendamping atau `derives Yaml.Direct`.
++     entry #generated   `import codecs.direct`: parser turunan untuk setiap produk, di lokasi pemakaian
++         Hanya ter-resolve di bawah `Codecs.Direct`, dan hanya untuk tipe yang memiliki
++         `ProductReflection`; enumerasi tetap memakai jalur pohon. Instans objek pendamping atau
++         `derives Yaml.Direct` mengunggulinya.
++   entry .Printable2   lapisan prioritas yang memegang `Yaml.Printable.generated`
+
+% 1 1 0 0edce4bcb896248e0a949548de54b074
+
+% 2 1 0 138c7b3f5c180e861c8b6bf3bd1dabdb
+
+@ 0 2 0 1cc486da5448a9ab0b80290d5753898b
++         Bukan untuk penggunaan langsung: induk dari `object Yaml.Printable`.
++     entry #generated   `import codecs.direct`: pencetak turunan untuk setiap produk, di lokasi pemakaian
+
+@ 0 1 0 176fcd50d53705ae0adae45fe355bfc3
++ entry .Yaml1   lapisan prioritas `object Yaml` yang memegang titik masuk codec langsung
+
+% 1 1 0 0d3593f206208f8813ee72ce1180cdcf
+
+% 2 1 0 0db8cc48c90030d400d2524178e58a37
+
+@ 0 17 0 05bb7e528574a97603eb2bfbbffddc5d
++       Bukan untuk penggunaan langsung: induk dari `object Yaml`, yang memegang
++       `aggregableParsed`, `encodableOverPrinted` dan dua kegagalan `codecs.strict`, agar tipe
++       yang memiliki codec langsung memakainya lebih dulu daripada codec pohon di `Yaml2`.
++   entry #aggregableParsed   `text.read[Person in Yaml]` melalui parser langsung, bila ada
++       Untuk tipe yang memiliki `Yaml.Parsable` — yang `derives Yaml.Direct`, memiliki instans
++       di objek pendampingnya, atau merupakan produk di bawah `import codecs.direct` — dokumen
++       tetap diurai secara utuh (alias YAML dapat merujuk kembali ke node mana pun sebelumnya,
++       sehingga tidak ada rekaman yang dapat dibaca sebelum dokumen dipegang), tetapi field-field
++       rekaman kemudian dibaca langsung dari node-node pohon tanpa membangun `Yaml` di sekitar
++       satu pun dari node itu dan tanpa codec yang di-dispatch per field. Galat membawa fokus dan
++       posisi yang sama dengan galat jalur pohon.
++   entry #encodableOverPrinted   `in[Text over Yaml]` melalui pencetak langsung, bila ada
++       Untuk tipe yang memiliki `Yaml.Printable`, teks ditulis langsung dari field-field-nya,
++       tanpa membangun pohon, melalui `Yaml.Printable.print`; teksnya sama dengan hasil jalur
++       pohon.
++   entry #aggregableStrictFailure   galat kompilasi yang dimunculkan `codecs.strict` untuk tipe tanpa parser langsung
++       Inline dan di atas entri-entri pohon, sehingga di bawah `Codecs.Strict` tipe apa pun yang
++       tidak diambil `.aggregableStrict` mencapainya dan gagal dikompilasi, dengan menamai tipe
++       tersebut.
++   entry #encodableOverStrictFailure   galat kompilasi yang dimunculkan `codecs.strict` untuk tipe tanpa pencetak langsung
+
+@ 0 1 0 1b879b89b8fce12b1a3cee3d92e9729f
++ entry .Yaml2   lapisan prioritas terendah `object Yaml`: codec pohon dan derivasi
+
+% 1 1 0 1509d40f7183251a0ecb0ae3b0f52b2f
+
+% 2 1 0 11d998c2b101b0030cd57c84b5cbef8c
+
+@ 0 21 0 0154ded40a29c9b208723117f7132e04
++       Bukan untuk penggunaan langsung: induk terendah dari `object Yaml`, yang memegang given
++       cadangan `decodable` dan `encodable` untuk setiap tipe, `optional`, `optionalEncodable`,
++       `encodableOver`, `aggregableIn` dan kedua objek derivasi.
++   entry #decodable   `Decodable in Yaml` milik tipe apa pun, dari dekoder teksnya atau melalui derivasi
++       Sebagai `[value] => value is Decodable in Yaml`, inline dan dengan prioritas terendah, ia
++       memberi setiap tipe sebuah dekoder: tipe yang memiliki `Decodable in Text` dibaca dari
++       skalar string YAML (sehingga enumerasi yang memiliki dekoder teks dibaca dari namanya),
++       dan tipe yang memiliki `Reflection` wisteria — case class atau hierarki sealed —
++       diturunkan oleh `#DecodableDerivation`. Case class dibaca dari mapping, field demi field,
++       dengan mengambil nilai bawaan field untuk kunci yang tidak dimiliki mapping dan
++       memunculkan `Yaml.Error(Absent)` untuk field tanpa nilai bawaan; tipe sum membaca
++       variannya dari field diskriminator yang dinamai oleh `Discriminable in Yaml` dalam
++       cakupan (`discriminables.yamlByTypeDiscriminable`). Anotasi `@name[Yaml](t"full_name")`
++       dan `@name` polos mengganti nama field atau varian dalam transmisi.
++   entry #encodable   `Encodable in Yaml` milik tipe apa pun, dari enkoder teksnya atau melalui derivasi
++       Inline dan dengan prioritas terendah: tipe yang memiliki `Encodable in Text` dikodekan
++       sebagai skalar string, dan tipe yang memiliki `Reflection` diturunkan oleh
++       `#EncodableDerivation` — case class menjadi mapping dalam urutan field, dengan
++       menghilangkan field yang pengodeannya absen (`Unset` atau `None`), dan tipe sum menjadi
++       mapping variannya dengan field diskriminator yang ditambahkan oleh `Discriminable in Yaml`
++       dalam cakupan. Penggantian nama `@name` berlaku saat keluar seperti saat masuk.
+
+% 2 1 0 05df8af5104270d90b2bc030f3725221
+
+% 3 1 0 0ecbfae7a90d8bc019bac405a1dccabd
+
+% 4 1 0 0959c93c082228cb184b8aa6aa625c4d
+
+% 5 1 0 0e98daca6ee3531d140c4ee2c24a416c
+
+% 1 1 0 10ac75edd6ea97b11ccd8697a9fcd66d
+
+% 3 1 0 05a8496a680bfa950bd3cbd6606594f8
+
+% 4 1 0 1db08ff0d85f884a1c1c9415880d6d89
+
+% 5 1 0 0b934b0e4f1bcea817020a95c536f86a
+
+% 0 1 0 19185b83d136147d072c28bad180e8a9
+
+% 1 1 0 060bc4d3042b7b8c12a3d5c7dbefdeec
+
+@ 0 4 0 03d36fea4262c3f704d77576dfde04c8
++   entry #optional   `Optional[T] is Decodable in Yaml`: seperti `.option`, menghasilkan `Unset`
++       Tiga kebijakan yang sama, untuk field bertipe `Optional[Int]` (atau `value >: Unset.type`
++       apa pun yang `Mandatable to inner`): absen dan `null` dibaca sebagai `Unset` secara
++       bawaan, dan nilai yang tipenya salah adalah kesalahan kecuali `lenientYamlFaults`
++       diimpor.
+
+% 2 1 0 01a8c8fed174cbf41a829ac4ecedcd46
+
+% 3 1 0 0b37423985f93b8c1aa57f32eab93d89
+
+% 4 1 0 14deb678b4c14f3d0fbba6254e51f918
+
+% 0 1 0 044c487d699586481700b3ec44ca98de
+
+% 0 1 0 18aae1ca0f3c449608756a0d57516cc8
+
+% 0 1 0 007382f27533bf6f1f4528acb2cf6a0e
+
+% 0 1 0 0cb407862da8a7350ffade9d65c64e68
+
+% 0 1 0 0c394ec49b4955470a094a00da593eda
+
+% 0 1 0 00a44b73b5e1e64516e3c24f9618b497
+
+% 1 1 0 13f23cd646f7645211501a4c18bd4a81
+
+@ 0 13 0 1d3880370ca1756916ffa8e2c0829afe
++   entry #optionalEncodable   `Optional[T] is Encodable in Yaml`: `Unset` dikodekan sebagai absen
++       Field `Unset` dikodekan sebagai node absen, yang dihilangkan sama sekali oleh mapping
++       turunan; nilai yang ada dikodekan melalui `Encodable in Yaml` di dalamnya.
++   entry #encodableOver   `person.in[Text over Yaml]`: mengodekan menjadi pohon lalu menampilkannya, dalam satu langkah
++       Cermin sisi tulis dari `read[Person in Yaml]`: `Encodable in Yaml` milik nilai itu
++       membangun pohon dan `Yaml.Formatting` dalam cakupan menampilkannya, menghasilkan teks yang
++       persis sama dengan yang ditampilkan `show`. Tipe yang memiliki `Yaml.Printable` memakai
++       `.encodableOverPrinted` sebagai gantinya.
++   entry #aggregableIn   `text.read[Person in Yaml]`: mengurai dan mendekode dalam satu langkah, melalui pohon
++       `(value in Yaml) is Aggregable by Text` untuk tipe apa pun yang memiliki `Decodable in
++       Yaml`: teks (atau stream) diurai menjadi `Yaml` lalu didekode dengan `as`, sehingga ia
++       membutuhkan `Tactic[Parse.Error]` dan `Tactic[Yaml.Error]`. Tipe yang memiliki
++       `Yaml.Parsable` memakai `.aggregableParsed` sebagai gantinya, yang mengungguli ini.
++   entry #DecodableDerivation   derivasi wisteria untuk `Decodable in Yaml` bagi produk dan sum
+
+% 1 1 0 0fa01dae0cb9e7110ba0e0ff2ef59c15
+
+% 2 1 0 166e098dfe330e2504cb833079930b0f
+
+@ 0 9 0 015067784390e789043882f083db539f
++         Bukan untuk penggunaan langsung: `Yaml.decodable` menjangkaunya untuk tipe apa pun yang
++         memiliki `Reflection`. `conjunction` menurunkan dekoder sebuah produk — setiap field
++         dibaca pada fokusnya sendiri, field yang hilang mengambil nilai bawaannya atau mencatat
++         `Absent`, dan konstruksinya digerbangi sehingga konstruktor tidak pernah berjalan pada
++         nilai-nilai sentinel — dan `disjunction` menurunkan dekoder sebuah sum, melalui
++         `Discriminable in Yaml` dalam cakupan, dengan `Variant.Error` untuk diskriminator yang
++         tidak dikenal atau hilang dilebur menjadi satu `Yaml.Error` pada fokus sum tersebut.
++     entry .conjunction   dekoder sebuah produk, dari mapping, field demi field
++     entry .disjunction   dekoder sebuah sum, menurut field diskriminator
++   entry #EncodableDerivation   derivasi wisteria untuk `Encodable in Yaml` bagi produk dan sum
+
+% 1 1 0 1b47f030c1619ded1aa4c4452798a271
+
+% 2 1 0 09abe7f65c50ebac0faa56ae6332199d
+
+@ 0 5 0 101eac54384b01370d5d079f79033f45
++         Bukan untuk penggunaan langsung: `Yaml.encodable` menjangkaunya untuk tipe apa pun yang
++         memiliki `Reflection`. `conjunction` menulis produk sebagai mapping dalam urutan field,
++         dengan menghilangkan pengodean yang absen; `disjunction` menulis varian sebuah sum dan
++         menambahkan field diskriminator.
++     entry .conjunction   enkoder sebuah produk, menjadi mapping
++     entry .disjunction   enkoder sebuah sum, dengan diskriminator ditambahkan
+
+@ 0 1 0 1edcd51b9cce269a0f055b2cd3ca99ce
++ entry .YamlPath   alamat sebuah node dalam dokumen, ditulis `#/a/0/b` dengan escaping JSON Pointer
+
+% 1 1 0 01031578375f970d1db08b7308dfffa7
+
+@ 0 8 0 05b97668bb0c90aa066cd43c9e4e4625
++       Sebuah `YamlPath` menamai node menurut kunci dan indeks dari akar: `YamlPath()` adalah
++       seluruh dokumen (`#`), dan `YamlPath()(t"servers")(Prim)(t"port")` adalah `port` dari
++       server pertama (`#/servers/0/port`). Ia adalah path serpentine pada plane-nya sendiri,
++       sehingga dibangun dengan `/` atau metode `apply`, ditulis dengan interpolator `yp"…"`
++       (diperiksa saat kode dikompilasi), didekode dari teks dengan `as[YamlPath]`, dan
++       dikodekan dengan `encode`. Segmen-segmennya memakai escaping RFC 6901 — `~0` untuk `~`
++       dan `~1` untuk `/` — sehingga sebuah path adalah JSON Pointer dari node yang sama ketika
++       dokumen diperlakukan sebagai JSON. Hanya kunci mapping berupa string yang dapat
++       dialamatkan.
+
+@ 0 2 0 1497faae67820ea41a54451afb5ddc3c
++       Path adalah apa yang dibawa `Yaml.Focus`, sehingga galat dekode yang terakumulasi
++       menyebutkan `#/age`; dan path adalah apa yang diterima `locate` untuk menemukan posisi
++       sumber sebuah node dalam dokumen yang dilacak.
+
+% 2 1 0 0455933ce53f230a1178df5b92256e50
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0e37a6e02fcaceea05257b0a4130b121
++         label Dokumen, diurai dengan posisi yang dicatat
+
+% 1 1 0 1999497d5f290cac14f8b78b370002a5
+
+% 2 1 0 18412c62fe15cc0319c6b7b21d60b19a
+
+% 3 1 0 00e84ab971127b9418c2d7b9b1fdf42b
+
+% 4 1 0 1774477afe03bd981701d1b999139009
+
+% 6 1 0 0af0eb0269b74554110087ffa3979ae6
+
+% 1 1 0 05e8aac36550572611c7a53b89cbbc1c
+
+@ 0 1 0 1bea6d4c71ed304c19eb454f2ee6cb46
++         label Path menuju port server pertama
+
+% 1 1 0 0ab4792faf524ebe09e8f1d5d365bd97
+
+% 2 1 0 05bf45b0519617400b75f7e725927047
+
+% 3 1 0 11e9d38809f882130b83e315f064e1ff
+
+% 4 1 0 1b4584bec4698dc01ad0c582912f90fb
+
+% 6 1 0 132d862d69890f4519f9834723616ed7
+
+% 7 1 0 1b9bd2086f622606005952fb59bdb992
+
+% 0 1 0 17e219426ef9234d0cd15e6ccabca21b
+
+% 1 1 0 01c3daaf242b7e5e10d7349787af8137
+
+@ 0 1 0 05a4642e2969e48d090477d2a7fe9e68
++         label Letak node itu di dalam sumber
+
+% 1 1 0 041a30bf4f982cbe1d8359daeb5b94fb
+
+% 2 1 0 0268effb54fe220c17e8a50f47a1796c
+
+% 3 1 0 046da1b9b8bd481e0f403a87bf336230
+
+% 4 1 0 08d1ec25a931228604617eb503606905
+
+% 6 1 0 0105204f691e902f1b794a526ca58f8d
+
+% 7 1 0 00544635c6916c331c2a09166c0a0792
+
+% 8 1 0 063a6b4c6cbb7d271233cdbd641234bd
+
+% 1 1 0 1fbfad3ad03e115907ec86174328f528
+
+@ 0 1 0 0b98dd5305f9605318f37a3358a724b3
++         label Node itu sendiri, dinavigasi dan didekode
+
+% 1 1 0 0bfcab7f6e47afcd0a7fb8c19bbd9888
+
+% 2 1 0 16a8e1d0f49217ac1007d562f60495fc
+
+% 3 1 0 1478450f1edd4fc41330b621bd93e676
+
+% 4 1 0 0ae8d0cb759145eb13b5e3c97823ec2e
+
+% 6 1 0 1f44852f41eb0bd814f76d895ad69b94
+
+% 7 1 0 1ddc835584a16408084dcd536837cfb8
+
+% 8 1 0 0f52cf210d410a3e1d9452bb87a3fbd3
+
+% 0 1 0 1271967b918e326415d259c3c733ef57
+
+% 1 1 0 081977c35b1369791e2a67c11e25e83e
+
+% 2 1 0 0a999c6a39654932041442241184edf8
+
+@ 0 2 0 025713f4c0a71e77040b47c3604ea05c
++       Mendekode teks memunculkan `YamlPath.Error` bila teks tidak diawali `#`, bila fragmennya
++       tidak diawali `/`, atau bila sebuah `~` tidak diikuti `0` atau `1`.
+
+% 0 1 0 04f7ad819037c3f8164d522f86e7e86a
+
+% 1 1 0 10af99ba747cc2e910203e58f3cd433c
+
+% 0 1 0 071aa137f3f0031f05b0b4770db576ed
+
+@ 0 23 0 12ebbd1c0cc150a71d6dcf2bf66a0356
++   entry .Plane   plane path YAML: `YamlPath` itu sendiri
++   entry .navigable   sebuah `Ordinal` sebagai segmen path: indeks berbasis nolnya sebagai teks
++       `YamlPath()(Prim)` dikodekan sebagai `#/0`, sehingga indeks ditulis seperti cara JSON
++       Pointer menuliskannya.
++   entry .admissible   `Ordinal` apa pun adalah segmen yang dapat diterima
++   entry .admissible2   `Text` apa pun adalah segmen yang dapat diterima; escaping terjadi saat pengodean
++   entry .filesystem   tata bahasa path: dipisahkan `/`, `#` sebagai diri sendiri, `..` sebagai induk, escaping RFC 6901
++       Bernama `YAML`. `escape` mengubah `~` menjadi `~0` dan `/` menjadi `~1`, dan `unescape`
++       membalikkannya, sehingga kunci yang mengandung salah satu karakter itu dapat dialamatkan.
++   entry .interpolable   given di balik `yp"…"`; lihat `ypsiloid.yp`
++   entry .decodable   membaca path dari teks: `#`, `#/`, atau `#/a/b`
++       `t"#/a/b".as[YamlPath]`, dengan memunculkan `YamlPath.Error` beserta offset karakter
++       kesalahannya: `ExpectedHash` di 0 untuk teks yang tidak diawali `#`, `ExpectedSlash` di 1
++       untuk fragmen yang tidak diawali `/`, dan `BadEscape` di `~` untuk escape yang cacat.
++       Segmen di-unescape saat dibaca, dan segmen kosong dibuang. Path juga memiliki given
++       `Encodable in Text` anonim di objek pendampingnya, sehingga `path.encode` menampilkan
++       `#/a/b` (dan `#` untuk akar) dengan segmen-segmen yang di-escape.
++   entry .unsafeParse   mendekode path yang sudah terbukti valid, tanpa taktik
++       Untuk interpolator `yp"…"`, yang telah mengurai literalnya saat kompilasi: token
++       `Unsafe` menegaskan bahwa penguraian ulang pada waktu eksekusi tidak mungkin gagal.
++   entry .divisible   `path / t"key"`: path yang diperpanjang dengan segmen teks
++   entry .divisible2   `path / ordinal`: path yang diperpanjang dengan segmen indeks
++   entry .Error   dimunculkan ketika teks bukan path YAML yang valid
+
+% 1 1 0 1d26370fe0f033aa19f94a8850ac95e1
+
+@ 0 6 0 1403027d7c47376f1e530ab5254a5489
++         Galat `↯/s.134.2`: _the YAML path was not valid because `reason`_. Dimunculkan oleh
++         `.decodable` dan dilaporkan, tepat pada karakternya, oleh interpolator `yp"…"` saat
++         kode dikompilasi. `offset` adalah indeks di dalam teks tempat kesalahan ditemukan.
++     entry #reason   `ExpectedHash`, `ExpectedSlash` atau `BadEscape`
++     entry #offset   indeks karakter kesalahan di dalam teks
++     entry .Reason   tiga cara sebuah path dapat cacat
+
+% 1 1 0 1bddb00d6511c2dd0f0babcc48b248f9
+
+@ 0 2 0 096aa9c0baf164af054a6b75b78e993f
++           `ExpectedHash` (nomor 2): _a YAML path must begin with '#'_. `ExpectedSlash`
++           (nomor 3): _a YAML path fragment must begin with '/'_. `BadEscape` (nomor 4): _a
+
+% 0 1 0 1b6b2345aa22cd6b1c0cfb3e5d3d0f05
+
+@ 0 4 0 1b4ad8fda2f98b0b0bf68e7bb819c712
++     entry .communicable   menampilkan alasan sebagai pesannya
++   entry #path   `Path on YamlPath` serpentine yang mendasarinya
++   entry #apply   `path(t"key")` atau `path(ordinal)`: path yang diperpanjang satu segmen
++       Sama dengan `/`, dalam bentuk metode: `YamlPath()(t"servers")(Prim)(t"port")`.
+
+@ 0 10 0 0edba9a5b77f8c2f15cd1f25c8a3d527
++ entry .y   interpolator `y"…"`: literal YAML, diperiksa saat kode dikompilasi, dengan lubang `$`; juga sebuah pola
++     `y"name: $name\nage: $age"` adalah dokumen `Yaml` yang teksnya diurai saat kode
++     dikompilasi — literal yang cacat adalah galat kompilasi yang sorotannya tepat pada rentang
++     templat yang salah — dan yang lubang-lubang `$`-nya diisi pada waktu eksekusi. Lubang pada
++     posisi nilai menerima `Yaml` apa pun (atau nilai yang memiliki `Encodable in Yaml`, yang
++     dikodekan melaluinya); lubang di dalam skalar polos (`greeting: hello $name`) men-splice
++     teks nilai itu ke dalam string; dan `$xs*`, sebagai elemen terakhir sebuah urutan,
++     menebarkan butir-butir sebuah `Iterable` ke dalamnya (masing-masing dikodekan melalui
++     `Encodable in Yaml`-nya). Nilai tanpa enkoder, atau penebaran yang bukan terakhir atau
++     bukan `Iterable`, adalah galat kompilasi yang disorot pada lubangnya. Hasilnya tidak
++     membawa posisi.
+
+% 2 1 0 069e84a59d82eea61bb37d8edc91d5ab
+
+% 3 1 0 0a72ff7ff4ccc46411c710c62336bfa2
+
+% 4 1 0 192636d81c283ccb0b62db76c1faf00c
+
+% 2 1 0 00f505b5977fdfc716086145bdee8b14
+
+% 0 1 0 1ad7cdac55026673175edc020ebc20e7
+
+% 0 1 0 09de2ddcbeaf2a7e086d95a6ebb563f6
+
+% 0 1 0 1651633ab1be7c9f1ec5d7c65fc78bef
+
+% 0 1 0 004cbdb6de44020e077742172c6e549d
+
+% 0 1 0 0cf6363626a940a20bbd081b74ff0b02
+
+% 0 1 0 0d5c45be77eb80c61cc22f1e5ddaeade
+
+% 0 1 0 0e647005598b6313055dc8fd6c75ccd4
+
+% 0 1 0 096ac16adb8a9fa00682330d9776fac2
+
+% 1 1 0 07a259e5997241bd1fb37843d61e26b4
+
+@ 0 3 0 04072fcca866b7580c4fdddc934aecaf
++     Dalam pola, `case y"name: $n" =>` mencocokkan dokumen yang strukturnya sama dengan
++     struktur literal dan mengikat `n` ke node pada lubang itu, sebagai `Yaml`; literal tanpa
++     lubang mencocokkan berdasarkan kesetaraan struktural.
+
+% 2 1 0 0a74c3ad605febc30803409d2c4870f9
+
+% 3 1 0 01d6f69d28488b4509aa896c1513529e
+
+% 4 1 0 0fd207f016a6c1511241ca449df9f93d
+
+% 0 1 0 1337a2a542ed3adb126c4d141148a3f2
+
+% 0 1 0 00ce88689107a696023b065dd42432e7
+
+% 0 1 0 12d7ff39898546740606521632477dd0
+
+% 1 1 0 14e13ba9f512de0e0604e7bc22c8b556
+
+@ 0 5 0 0059857b850a1f5a06a019bfc47f0892
++ entry .yp   interpolator `yp"…"`: literal `YamlPath`, diperiksa saat kode dikompilasi
++     `yp"#/servers/0/port"` adalah `YamlPath` dari teks itu, didekode saat kode dikompilasi
++     melalui dekoder milik `YamlPath` sendiri, sehingga path yang cacat adalah galat kompilasi
++     yang menunjuk karakter yang bermasalah: `yp"/servers"` ditolak di `/` (_a YAML path must
++     begin with '#'_), dan `yp"#/a~2b"` di `~`. Interpolator ini tidak menerima substitusi `$`.
+
+% 2 1 0 0cd1dd6b32e8783b017cc6b31eff1549
+
+% 3 1 0 086810ef3b64821b04515d4c4b563079
+
+% 0 1 0 17f5a684a426b18c0c0883e23778ba43
+
+% 0 1 0 165f094f69277ac10d4b6a1c1288270a
+
+% 1 1 0 0a112d042d85d5c412963de3fe85aac2
+
+@ 0 1 0 01509f6e2ded94240c6a516906383dad
++ entry .formatting   cara sebuah dokumen ditampilkan: satu given, diimpor berdasarkan nama
+
+% 1 1 0 0f9a23bf979b91f601f6a41b1bcec9b8
+
+@ 0 2 0 1bdd09da5c14eb321dfa5ba8dfc2f49c
++       `show`, `in[Text over Yaml]`, `Yaml.emit` dan given-given HTTP membutuhkan
++       `Yaml.Formatting` dalam cakupan, dan `import soundness.*` tidak membawa satu pun,
++       sehingga pilihannya selalu eksplisit:
+
+% 2 1 0 027756a3ca1a5acf0e6d2786827d5149
+
+% 3 1 0 1079ccdcd3b8b45e10fc92d2e5562f39
+
+% 4 1 0 18416278aaaffad512c0a60ada1ea058
+
+% 5 1 0 0acef7a8988726911b989e0b6f5fe46e
+
+% 0 1 0 0988ef323304845104dfe8b8a5385fd1
+
+% 1 1 0 171fc357231024a3133dadd38028bad9
+
+@ 0 8 0 01ee872303904f0c1d58b81e4780be37
++       Gaya blok adalah satu-satunya format tampilan saat ini; paket ini ada agar format
++       bergaya flow atau yang membawa opsi dapat ditambahkan di sampingnya tanpa mengubah
++       lokasi pemanggilan mana pun. Di payung `soundness`, paket ini bergabung dengan paket
++       `formatting` milik format-format lain (`indentedJsonFormatting`, …).
++   entry .blockYamlFormatting   gaya blok dengan indentasi dua spasi, dengan `{}` dan `[]` untuk koleksi kosong
++       `Yaml.Formatting` bawaan dan satu-satunya. Keluarannya dipilih agar terurai kembali
++       menjadi pohon yang sama: skalar ditulis sedemikian rupa sehingga parser me-resolve-nya
++       kembali ke jenis yang sama, dan string ditulis polos hanya bila tidak mungkin dikira
++       sebagai hal lain.
+
+@ 0 1 0 00750fd5d246e3e312b2b3246f557d30
++ entry .optionalityOptions   cara field `Optional` atau `Option` membaca kunci yang hilang, `null`, atau nilai yang salah
+
+% 1 1 0 07545dd1c31188b51077f4abaa970aaa
+
+@ 0 5 0 1e1ed2ff01cb446109d5efdb6dad7724
++       Tiga kebijakan independen, masing-masing sepasang given yang salah satunya diimpor
++       berdasarkan nama; bawaannya (dari distillate) adalah ketiadaan longgar, null longgar, dan
++       kesalahan ketat. Kebijakan ini mengatur `Yaml.optional`, `Yaml.option` serta
++       `Yaml.Field.optional` dan `Yaml.Field.option` yang langsung secara sama. Di payung, paket
++       ini bergabung dengan `optionalityOptions` milik format-format lain, sehingga nama-namanya
++       memuat `Yaml` agar tetap berbeda.
+
+% 2 1 0 08539d7b39f9fac6158a688a23033235
+
+@ 0 1 0 1a64040dc63845e7121043dd67139bee
++       alternative Bawaan
+
+% 1 1 0 18e1e17281ab535916c544b433820b5e
+
+% 2 1 0 10daf487394b362d0a7dfc1520c696de
+
+% 3 1 0 18028c8a797c631f0db117c5d6113570
+
+% 2 1 0 17c7e518b8b9df410c77e6bddcf66cd7
+
+% 0 1 0 1ca27e4057528e84133eb07a179322c6
+
+% 0 1 0 0f13b2d297538a76178b238c0f2d8947
+
+% 0 1 0 0309e14355e7383005ab8e7b0248e95a
+
+% 0 1 0 03c61282620ea78616295d7c855a951c
+
+@ 0 1 0 07e253f3624b8da30eab6cc67e48a7b8
++       alternative Null ketat
+
+% 1 1 0 07efe15c21df60c115ea8ae4dbd88690
+
+% 2 1 0 1756d680ec28f6a5077c212f83658f9d
+
+% 3 1 0 133db89c7e21d089012a04b69db5bd15
+
+% 0 1 0 1b304068ed8d2ddc192028286ab334d4
+
+% 2 1 0 12db348d5077cd141fe405d0edf3a1ef
+
+% 0 1 0 1c4594c3e0ccc4b80a0547246696c293
+
+% 0 1 0 10b09172fb6555b616dfbf7322563850
+
+@ 0 1 0 08cf580088938a470696e6e0a7198fd8
++       alternative Ketiadaan ketat
+
+% 1 1 0 0c4b511dbe2f67191e7306802be6583a
+
+% 2 1 0 0af76077936f5100097a156d594d003f
+
+% 3 1 0 03d198faee4dda8a142bd64d7aefbc86
+
+% 0 1 0 06d67c447ad5ffea1029911f8d975292
+
+% 2 1 0 1a79e624038858391fb5bb84944d175e
+
+% 0 1 0 09cf5e054fd09c5c0abf8cb4bf48a985
+
+% 0 1 0 0793af297d81d277159e0c3a0cacd25b
+
+@ 0 1 0 17f5b2fbd0fdd4d6187da5973c1ea22e
++       alternative Kesalahan longgar
+
+% 1 1 0 0ee7add46e08edf207590826f772d947
+
+% 2 1 0 01bb6839ede799f81d9bc9317563e368
+
+% 3 1 0 1e4557722bdaad6707a253e01f9c9655
+
+% 0 1 0 004553ec98f23fbc12835eae2aced976
+
+% 2 1 0 0ceb24e9b899ed1006ff9754fbd46dec
+
+% 0 1 0 1ccf92c7773f6ccd12dbd6c294138d38
+
+% 1 1 0 05fe7decfc6399eb0e19d97ff82fcc5e
+
+% 2 1 0 1c8b034f77e2398a00a72c690b074459
+
+@ 0 8 0 07e0521a7613f480015a1905f0bd5fbd
++   entry .strictYamlAbsence   kunci yang hilang adalah `Yaml.Error(Absent)`, bahkan untuk field `Optional`
++   entry .lenientYamlAbsence   kunci yang hilang dibaca sebagai `Unset` atau `None`: bawaannya
++   entry .strictYamlNulls   `null` diserahkan ke dekoder di dalamnya, yang gagal untuk apa pun selain `Unit`
++   entry .lenientYamlNulls   `null` dibaca sebagai `Unset` atau `None`: bawaannya
++   entry .strictYamlFaults   nilai yang ditolak dekoder di dalamnya adalah galat: bawaannya
++   entry .lenientYamlFaults   nilai yang ditolak dekoder di dalamnya dibaca sebagai `Unset` atau `None`
++       Dekode di dalamnya berjalan di bawah `tactic.tolerate`, sehingga di bawah strategi
++       akumulatif kesalahannya juga tidak dicatat.
+
+@ 0 1 0 1d7d94b304b9fc5718c75151300ea5dd
++ entry .discriminables   cara varian sebuah tipe sum dinamai dalam transmisi: melalui field `type` atau `kind`
+
+% 1 1 0 028579f07827cb730fd6135b7ea40b3a
+
+@ 0 6 0 06e959c6caef313607543db7a6699337
++       Mengodekan atau mendekode enumerasi atau hierarki sealed membutuhkan `Discriminable in
++       Yaml` dalam cakupan, yang tidak dibawa oleh `import soundness.*`; impor salah satu dari
++       ini berdasarkan nama, atau bangun satu untuk field lain dengan `Yaml.discriminatedUnion`.
++       Nama varian (atau `@name`-nya) ditulis sebagai skalar string di bawah field tersebut,
++       bersama field-field milik varian itu sendiri; saat mendekode, field itu dibaca lalu
++       dibuang sebelum dekoder varian berjalan. Payung menggabungkan paket ini dengan paket
++       milik format-format lain.
+
+% 2 1 0 1e5f9366842461bb02cdcb5a52a9c3d1
+
+% 3 1 0 1633353ba32ccb7d1ff7ebbc3c846b5d
+
+% 4 1 0 1d46735e8c60663810b88d76ea9495c5
+
+% 1 1 0 03ef21726064b27d151a0e22f05c7b44
+
+% 3 1 0 1b6a0d1d6d7b809d1cf61cf18fd75b75
+
+% 4 1 0 10cc1c5ade49260205f2734cffe0bf51
+
+% 5 1 0 1600afcf722ced4a099a04050887cca2
+
+% 0 1 0 0068d7efa3baacb61021362bc885c659
+
+% 1 1 0 1cbd1eea153a0f0c1ee35990bdfca9c5
+
+@ 0 2 0 02164e2c66e89931033f549fc591905f
++   entry .yamlByTypeDiscriminable   nama varian di bawah field `type`
++   entry .yamlByKindDiscriminable   nama varian di bawah field `kind`
+
+@ 0 1 0 1149eb61152317351925088cf20f5f4f
++ entry .dynamicAccess   given yang memungkinkan pembacaan `doc.field` dan pembaruan `doc.field = value`
+
+% 1 1 0 1ffa6779dd83afc61e73867075c3b527
+
+@ 0 5 0 0c38f8c5fba2ce4914cdf1628a45d4fb
++       `Yaml#selectDynamic`, `#applyDynamic`, `#update`, `#updateDynamic` dan given `Yaml.lens`
++       semuanya digerbangi oleh `Yaml is Dynamical`, sehingga nama anggota yang salah eja menjadi
++       galat kompilasi alih-alih pencarian field yang diam-diam. Impor `dynamicYaml` untuk
++       memberikannya ke sebuah cakupan, atau bungkus sebuah blok dalam `dynamically[Yaml]:` (atau
++       `dynamically:` untuk setiap format) untuk memberikannya hanya di sana.
+
+% 2 1 0 0cae3c1356df26a504043263326de904
+
+% 3 1 0 1f5c34c630a49c911ccd13ae3abd79d7
+
+% 4 1 0 19b78f1f337df27700dd73fafafd15b4
+
+% 5 1 0 073cb8fe28f10fb516f8158b5ce55036
+
+% 0 1 0 1f0c443514ea8eb11e01017913ac87bb
+
+% 0 1 0 05670f506d953e4411dd43afd4381828
+
+% 1 1 0 0ed2a04af3d55e091ca6861be0641cdf
+
+@ 0 2 0 1fa126fcb69b2e8a0508855818efc040
++   entry .dynamicYaml   `Yaml is Dynamical`: akses anggota dinamis pada dokumen, untuk cakupan tempat ia diimpor
++       Given yang di-erase: tidak memakan biaya apa pun pada waktu eksekusi dan hanya ada untuk
++       berada dalam cakupan.
+
+@ 0 1 0 138c4197261fceef04019abf4c5f36c6
++ entry .conversions   konversi yang memungkinkan nilai apa pun yang dapat dikodekan ditetapkan melalui lensa
+
+% 1 1 0 0441db24722861b41490612ec462b95c
+
+@ 0 5 0 170c10ce55073f7e0bfdf0e8e347fe72
++       `doc.lens(_.field = value)` menginginkan `Yaml` di sisi kanan; dengan `encodableToYaml`
++       diimpor, nilai apa pun yang memiliki `Encodable in Yaml` dikonversi seketika, sehingga
++       `doc.lens(_.age = 31)` terbaca sebagaimana mestinya alih-alih
++       `doc.lens(_.age = 31.in[Yaml])`. Konversi ini terbatas pada cakupan impornya.
++   entry .encodableToYaml   `Conversion[T, Yaml]` untuk `T` apa pun yang memiliki `Encodable in Yaml`
+
+@ 0 1 0 1c0794cfd3b44eb716f03002a20e8cbb
++ entry .postables   dokumen sebagai body permintaan HTTP, untuk set sumber `ypsiloid.http`
+
+% 1 1 0 102a7ea4a9d4ae8703a22509718916d6
+
+@ 0 5 0 15cde5173f9cfc650c025966a739f7ed
++       Diimpor berdasarkan nama, seperti setiap pilihan `Postable` telekinesis:
++       `import postables.yamlPostable` memungkinkan `Yaml` menjadi body dari `post` atau `put`.
++   entry .yamlPostable   `Yaml is Postable` dengan tipe media `application/yaml; charset=UTF-8`
++       Body-nya adalah teks yang ditampilkan (`show`) dalam `Codepage` dalam cakupan, sehingga
++       `Codepage` dan `Yaml.Formatting` keduanya dibutuhkan.
+
+@ 0 1 0 1277a2ec1182c86f042c82f74cbbb8cb
++ entry .servables   dokumen sebagai body respons HTTP, untuk set sumber `ypsiloid.http`
+
+% 1 1 0 0da97d18db27677319bab95e0a1d761e
+
+@ 0 5 0 0e0a0de1299a16ca140fb42be12ce4e4
++       `import servables.yamlServable` memungkinkan handler merespons dengan nilai `Yaml`;
++       responsnya adalah teks yang ditampilkan sebagai body berpanjang tetap dengan tipe media
++       `application/yaml; charset=UTF-8`.
++   entry .yamlServable   `Yaml is Servable` dengan tipe media `application/yaml; charset=UTF-8`
++       Membutuhkan `Codepage` dan `Yaml.Formatting` dalam cakupan.
+
+@ 0 1 0 0c8da4dd9ffc5de6151f7a1882986f5b
++ entry .construables   membaca body `application/yaml` sebagai `Yaml`, untuk set sumber `ypsiloid.http`
+
+% 1 1 0 1c0b31f2b84c74a20d5383b011473ef1
+
+@ 0 3 0 04c309dd72f19bf6077e1063c209e658
++       `import construables.yamlConstruable` memberi tahu negosiasi konten gesticulate bahwa
++       body bertipe media `application/yaml` dikonstruksi sebagai `Yaml`, sehingga body
++       permintaan atau respons bertipe itu terurai saat tiba. Tidak tersedia di Scala.js.
+
+% 0 1 0 1ea759b6169f018700c45ee2c15be266
+
+@ 0 1 0 04c92de5aa4c4f530f6e54aeac8819ca
++ entry .internal   implementasi makro di balik `y"…"` dan `yp"…"`
+
+% 1 1 0 1143f714a9375f9f1bf06031bca54bb2
+
+% 2 1 0 0ce38ebf4ed3f1f80994db9290a5e9b4
+
+@ 0 7 0 0747efa0d4b0d4501a76a15942b4389a
++       Bukan untuk penggunaan langsung: objek ini ada agar makro-makronya memiliki rumah yang
++       stabil. `y"…"` menggabungkan bagian-bagian literal dengan sebuah penanda sentinel,
++       mengurai hasilnya dengan parser yang sesungguhnya, dan mengenali sentinel di dalam pohon
++       sebagai lubang; offset galat penguraian dipetakan kembali melalui bagian-bagian itu ke
++       rentang sumber templat.
++   entry .interpolator   makro di balik `y"…"` sebagai ekspresi
++   entry .extractor   makro di balik `y"…"` sebagai pola
++   entry .yamlPath   makro di balik `yp"…"`: mendekode literal saat kompilasi dan melaporkan karakter kesalahannya

@@ -1,0 +1,35 @@
+jiku 2 language
+
+% 0 1 0 113f6629ea75225a0c3f59d5485dc6ac
+
+@ 0 8 0 03761a0f847170a7182bc227592fd281
++   entry .Rules   POSIX 이름이 될 수 있는 것: `/`와 `:`를 포함하지 않으며 `.`, `..`, 빈 이름, `Icon\r`이 아님
++   entry .filesystem   `Filesystem` 인스턴스: 이름은 `POSIX`, `/`로 구분, `.`와 `..`, 단일 루트
++   entry .radical   루트 `%`를 `/`로 인코딩함
++   entry .eradicable   `/`로 시작하는 텍스트에서 루트를 디코딩하며, 그렇지 않으면 `Path.Error(InvalidRoot)`를 발생시킴
++       `Tactic[Path.Error]`가 필요하며 이를 보유하므로, 텍스트를 `Path on Posix`로
++       디코딩하는 일은 루트나 `.Rules`를 어기는 이름에서만 실패할 수 있습니다.
++   entry .submissible   `/`로 만드는 `Path on Posix`의 루트로 `%`를 쓸 수 있게 함
++   entry #UniqueRoot   `true`: 모든 POSIX 경로는 하나의 루트 `%`를 가짐
+
+% 0 1 0 06621efca3ab375417b6e0a65ed85e3f
+
+@ 0 9 0 147d0effc4e6e2bb1dace4418809b159
++   entry .Rules   `Windows.Rules & MacOs.Rules`: 모든 플랫폼에서 올바른 이름
++   entry .nominative   로컬 경로가 `.Rules`를 지키게 하는 given
++   entry .pathOnLocal   `Path on Local`을 `Paths` 도메인의 대표로 표시함
++   entry .filesystem   스코프에 있는 `System`에서 읽은 `Filesystem` 인스턴스
++       `os.name` 속성으로 이름을 정하고 `file.separator`로 구분하며, `.`와 `..`를 자기
++       자신과 부모의 이름으로 쓰고, 루트가 여럿입니다. `System`이 필요합니다.
++   entry .radical   루트를 인코딩함: `%`는 `/`로, `Drive`는 `C:\`로
++   entry .eradicable   루트를 디코딩함: 앞의 `/`에서 `%`로, `C:\`에서 `Drive`로
++       루트의 길이는 그에 따라 1 또는 3이며, 그 밖의 텍스트는 `Path.Error(InvalidRoot)`를
++       발생시킵니다.
+
+@ 0 6 0 1904848723f57d291021f5f64fe09543
++ entry .filesize   `path.filesize()`: 파일의 크기, 또는 디렉터리 아래 모든 것의 크기, `Memory`로
++     임의의 `Path on <plane: Filesystem>`에 대한 확장으로, 플레인의 `Explorable`과 백엔드가
++     필요하며 `Io.Error`를 발생시킵니다. 파일의 크기는 그 자신의 크기이고, 디렉터리의
++     크기는 그 자신의 크기에 모든 후손의 크기를 더한 것으로, 심볼릭 링크를 따라가지 않고
++     순회합니다. `soundness` 우산 패키지에서 컬렉션의 `size`와 경쟁하지 않도록 `size`가
++     아니라 `filesize`라는 이름을 씁니다.

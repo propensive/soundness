@@ -1,0 +1,1386 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 163e2256c62e436a130065bf0aabf169
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0d2e51cd5d32e15215fd3e547ae3cbc3
++ info   Markdown CommonMark sebagai pohon sintaks bertipe, dengan tampilan HTML, terminal, dan sumber Markdown
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 1d1caf39c7678e6d08bfc5d499dc8c0b
++     _Punctuation_ mengurai Markdown [CommonMark](https://commonmark.org/) — format prosa teks
++     polos untuk readme, komentar, dan dokumentasi — menjadi pohon sintaks bertipe, dan
++     menampilkan pohon itu dengan tiga cara: ke HTML melalui honeycomb, kembali ke sumber
++     Markdown, dan ke teks bergaya untuk terminal melalui escapade. Parser-nya lulus setiap
++     contoh dalam spesifikasi CommonMark, baik atas teks utuh maupun ketika teks yang sama
++     datang sebagai stream satu karakter demi satu karakter.
+
+@ 0 8 0 196d8f035a7b432115cbe6b531a9883c
++     Pohon itu memisahkan dua tingkat Markdown di dalam tipenya. Struktur **blok** — heading,
++     paragraf, list, kutipan blok, blok kode, pemisah tematik, dan blok HTML mentah — adalah
++     enumerasi `Layout`, dan struktur **inline** — teks, penekanan, penekanan kuat, span kode,
++     tautan, gambar, jeda baris, dan HTML inline — adalah enumerasi `Prose`. Sebuah nilai
++     `Markdown` mencatat mana yang dimuatnya sebagai `Topic`-nya: `Markdown of Layout` adalah
++     dokumen utuh dan `Markdown of Prose` adalah deret konten inline, dan keduanya tidak dapat
++     tertukar. Masing-masing ditampilkan sebagai jenis HTML yang valid di tempatnya: konten
++     alir untuk dokumen, konten frasa untuk prosa.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1cfd4d01eab56c010506e2970721145a
+
+% 0 1 0 014d7960b58e42670a590831d6739cc9
+
+% 0 1 0 1b6facd8afdb8834045e991450da4068
+
+% 0 1 0 0cdd779ece1c6f0905454deef6180f13
+
+% 0 1 0 10c1d7dd9c7e4c100ebd8d5fde93a249
+
+% 0 1 0 006a5b215609fb6c1cec890af24a6f38
+
+% 1 1 0 1fb7d2d0ecb29ffb0e06dae9bbafa158
+
+@ 0 5 0 11da16ddb043baf818585ea96d7f4fa8
++     `Parser.parse` adalah pintu masuknya, dari `Text`, `Chain[Text]`, `Iterator[Text]` berisi
++     chunk, atau `Stream[Text]` milik zephyrine, dan karena `Markdown of Layout` adalah
++     `Aggregable by Text`, sebuah dokumen juga dapat dibaca langsung dari sumber apa pun dengan
++     `read[Markdown of Layout]`. Penguraiannya total: tidak ada galat penguraian, karena setiap
++     teks adalah suatu dokumen Markdown, dan dokumen Markdown tidak mengenal galat sintaks.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+@ 0 1 0 133c778a98e02623005b8062066358c5
++     alternative Pohon sintaks
+
+% 1 1 0 1356362cd67f75301892394897711388
+
+% 2 1 0 010f59c0289ac35b0475c68764d71583
+
+% 3 1 0 11ba2fcd656ad67814416ef7130fd28b
+
+% 5 1 0 11c8141074f6ece81f007fdd32edcad0
+
+% 6 1 0 01a58a7507073b751257e95557211f5a
+
+% 0 1 0 0b58d060709c6819145c01a2c7a7ac78
+
+% 0 1 0 1d1e4ef816a233e0180edbfac1d1d6eb
+
+% 0 1 0 0e80fa514942fa0c0f10e272624f1666
+
+% 0 1 0 05cfc9819dc0b08e02f355ca084885c5
+
+% 0 1 0 1eb9bfbccae4270f11693c7478645a38
+
+% 0 1 0 139de6d904f3bd7117766ccaeaa80b80
+
+% 1 1 0 07505e52e43166c706f3433165e48624
+
+% 2 1 0 1d192ed7910a01600fd268a5ab01362e
+
+% 3 1 0 0ed21f15dc3debba11ad67ea99026eb2
+
+% 5 1 0 143fa81993e538f90bf123c05b32ad9e
+
+% 6 1 0 1af46bb26884824817213ce741b5a780
+
+% 0 1 0 13c52e49abd80da604e4ebf74a2d76cf
+
+% 0 1 0 0793583a3df15cde0dc7bda0b3947f67
+
+% 0 1 0 0f6c217ddc16a30918decfcde53010ed
+
+% 0 1 0 1fe7aa168209db4513e35b9ab8cf584f
+
+% 0 1 0 16a791a15c88fc570d2381fbdbe26c4d
+
+% 0 1 0 10526702cb02284c16e3f9b45890d138
+
+% 0 1 0 1baab1c5f74a74b80dfb597d14c855d5
+
+% 0 1 0 14721c54896d45ee0afe785f83e16217
+
+% 1 1 0 006671ce5024abe100b846203ca4dea7
+
+% 2 1 0 192d46ea14d5797f00d31430c6ec2fdb
+
+% 3 1 0 1a41c8dd85dd2b0c021e5c06295db740
+
+% 0 1 0 15d0d3ab74c4e4a80e144675765b1e80
+
+% 2 1 0 0002b31e18584b1201c4729854f4f672
+
+% 3 1 0 171f5a23ad05768a047ee9d90f72f199
+
+% 0 1 0 06c7d239df96ff0a0f58a4e7872ffcbf
+
+% 0 1 0 1dcfb0b61070de6d0078ee90ed5398ff
+
+% 0 1 0 0c4c94039d93a33703371c50808fb6e6
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 1 0 087fd13eaa7cbd931588927c1a85c2f3
++     Pustaka ini dibagi menjadi komponen-komponen menurut apa yang menjadi dependensi
++     masing-masing:
+
+@ 0 13 0 1a8356864e7f993606cb5610fde699f9
++     - `punctuation.core` — `Markdown`, `Layout`, `Prose`, `Parser`, `Formattable`, dan
++       `Translator`, given `Renderable` untuk HTML, given `Showable` yang menulis kembali sumber
++       Markdown, given `Aggregable` yang membaca dokumen dari sebuah stream, serta paket pilihan
++       `formatting` dan `construables`. Komponen ini bergantung pada honeycomb dan netral
++       terhadap platform.
++     - `punctuation.ansi` — penampil terminal: `Renderer`, `MarkdownPalette`,
++       `TeletypeFormattable`, ekstensi `terminal`, given `markdownPrintable`, dan paket pilihan
++       `teletypeFormattables`. Komponen ini bergantung pada escapade, polysyllabic (untuk
++       pemenggalan kata di titik pembungkusan), tessellate (untuk pembungkusan yang
++       memperhitungkan lebar), dan harlequin (untuk blok kode dengan penyorotan sintaks),
++       sehingga hanya tersedia di JVM.
++     - `harlequin.md`, bagian dari pustaka harlequin, menyumbangkan paket `formattables` ke
++       paket ini: `scalaFormattable` dan `javaFormattable` menyorot sintaks blok kode berpagar
++       `scala` dan `java` ketika sebuah dokumen ditampilkan ke HTML.
+
+@ 0 5 0 0c2680c0beda68601f5120bc551e5e28
++     Semuanya diekspor ke payung `soundness`. Paket-paket pilihan — `formatting`,
++     `construables`, `teletypeFormattables`, dan `formattables` — memuat given yang diimpor
++     berdasarkan nama, karena `import soundness.*` (seperti impor wildcard mana pun) tidak
++     mengimpor given; given yang dibutuhkan pembaca tanpa impor, seperti
++     `Markdown.Formatting.unbounded` dan `MarkdownPalette.default`, berada di objek pendamping
++     dan ter-resolve melalui cakupan implisit.
+
+@ 0 5 0 1ead496357f1edec1d3576b91766d253
++     Menampilkan dokumen ke HTML (`html`) tidak memerlukan impor; menuliskannya kembali sebagai
++     sumber (`show`) membungkus paragraf pada lebar `Markdown.Formatting` dalam cakupan, yang
++     tidak terbatas kecuali `Markdown.Formatting.bounded(columns)` diberikan; dan
++     menampilkannya untuk terminal (`terminal`) memenggal kata di ujung baris menurut
++     `Hyphenation` dalam cakupan, yang tidak memenggal apa pun kecuali ada yang diimpor, seperti
++     `hyphenations.englishHyphenation`.
+
+% 0 1 0 125075ad1466b9bb03be953d478df68b
+
+% 0 1 0 1881a547a0c70ca31d082c924d8e5e96
+
+% 0 1 0 0604450104c2f7a50a4b9b8bdaad96ff
+
+% 0 1 0 1e4f8e15698691601125ff3a2c6afd09
+
+% 0 1 0 048c1865be468d2f095d1b4258f0708b
+
+% 0 1 0 16aefb07b432163d12c25be790a16380
+
+% 0 1 0 1ace33d1615ce6db0e2bbb5380b8da2f
+
+@ 0 1 0 0821979f77af5db714468a68e01d56fe
++ entry .Markdown   dokumen Markdown hasil penguraian atau deret konten inline: list node dan referensi tautan
+
+% 1 1 0 172e16d54a4210770b01668fb470ff25
+
+@ 0 6 0 0e9594254fc47b4f1fa6511bd731dcb2
++       Sebuah nilai `Markdown` adalah list `#children`, masing-masing berupa `Markdown.Node`,
++       beserta `#linkRefs` — definisi `[label]: destination "title"` yang dikumpulkan dari
++       seluruh input — yang telah di-resolve oleh parser menjadi tautan-tautan yang
++       menggunakannya. Anggota tipe `#Topic`-nya menyatakan jenis node yang dimuatnya, dan
++       dengan itulah kedua jenis Markdown dibedakan: `Markdown of Layout` adalah dokumen utuh,
++       yang anak-anaknya berupa blok, dan `Markdown of Prose` adalah deret konten inline.
+
+@ 0 3 0 1fe422a985e157d905abdc90a2be3574
++       Dokumen berasal dari `Parser.parse`, dari `read[Markdown of Layout]` pada sumber apa pun
++       yang dapat di-stream (`.aggregable`), atau dari `.apply` atas node yang dibangun dengan
++       tangan; deret inline berasal dari `Markdown(prose*)`.
+
+% 2 1 0 18290a653716e5ee1587982aa559cdc8
+
+% 3 1 0 0ea7bba2f66afc4104eef6850b436288
+
+% 4 1 0 1f0cd60f58a41bf512d3e5d3988fa721
+
+% 0 1 0 1892fca24b7a22c203ef3243ce16a523
+
+% 0 1 0 1eed2b1ac2a33bca1c559dfdb37572c5
+
+% 0 1 0 190cf8023fbb63b217c5d40fd6120664
+
+% 0 1 0 1e9b8fbaffe7f4930529f9a8656a4fb6
+
+% 0 1 0 021e74f18b05205f16c5882318cdff12
+
+% 0 1 0 1646bfebe31b49c91bb23a15d1cead1b
+
+% 1 1 0 17e0c87320a63d150d76e9dff60667dc
+
+@ 0 7 0 170a337cd00593751ae6dd6851e17b63
++       Tiga tampilan tersedia pada setiap `Markdown`. `html` (`Renderable` milik honeycomb,
++       melalui `.layout` dan `.prose`) memberikan `Html of Flow` untuk dokumen dan `Html of
++       Phrasing` untuk prosa, sehingga masing-masing well-formed di tempatnya; `show`
++       (`.layoutShowable` dan `.proseShowable`) menulis sumber CommonMark yang bila diurai ulang
++       menghasilkan pohon yang sama, dibungkus pada lebar `Markdown.Formatting` dalam cakupan;
++       dan `inspect` (`.inspectable`) menampilkan pohon itu sendiri, node demi node, beserta
++       baris asal setiap blok. Di `punctuation.ansi`, `terminal` menampilkan dokumen untuk
++       terminal.
+
+@ 0 2 0 05fcd2d75ba52b1a0e8f427bb45e9014
++       Dua nilai `Markdown` sama ketika anak-anaknya sama: referensi tautan tidak ikut
++       diperhitungkan, karena sudah di-resolve ke dalam pohon.
+
+% 1 1 0 15ef6641842cde991c988e3e7fddbdbb
+
+% 1 1 0 0219881f917597520ab5f5cd33db728d
+
+% 0 1 0 050a5805c86d82211552b9f4177417d9
+
+% 1 1 0 0d7eb9ae4133c16b03f248f12675553f
+
+@ 0 1 0 046dc419bbe3f60704fc16f3415a6207
++   entry .Formatting   cara dokumen ditulis kembali sebagai sumber: kolom tempat paragraf dibungkus
+
+% 1 1 0 0a67acc44161e04b179dc403a5e630a7
+
+@ 0 7 0 0a04af1511b4f64f057d1eb9119ce63b
++         Nilai kontekstual yang dirujuk oleh `show` pada sebuah `Markdown`. Satu-satunya
++         pengaturannya adalah `#width`, kolom tempat teks paragraf dibungkus per kata, atau
++         `Unset` untuk membiarkan setiap paragraf pada satu baris. Given `.unbounded` milik objek
++         pendamping adalah bawaannya, dalam cakupan implisit, sehingga `show` bekerja tanpa
++         impor; formatting terbatas, `Markdown.Formatting.bounded(columns)`, diikat sebagai
++         given lokal ketika keluaran yang dibungkus diinginkan. Bawaan yang sama tersedia
++         sebagai `formatting.unboundedMarkdownFormatting`, untuk diimpor berdasarkan nama guna
++         menimpa formatting terbatas di cakupan yang melingkupinya.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 0c873eaf7edd697d1e942ce792459d64
+
+% 0 1 0 02171808f66c8b19130ea33dd020f46a
+
+% 0 1 0 1bac8baa5acbe6d305ff0039830c895b
+
+% 0 1 0 160a4b682efe8d69167c47b3e27be515
+
+% 0 1 0 154a3a151942b7391720ab81cbadd5ed
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 16 0 107bedf61c2d78641c86e1974e7548e3
++         Pembungkusan hanya mengubah spasi putih di antara kata — bagi parser, softbreak tetap
++         sebuah spasi — sehingga dokumen yang dibungkus diurai menjadi pohon yang sama dengan
++         sumbernya yang tidak dibungkus. `Markdown.Formatting` adalah `Formatting` milik
++         zephyrine, sehingga ia berdampingan dengan nilai-nilai formatting dari serializer lain.
++     entry .apply   formatting dengan lebar yang diberikan, atau `Unset` untuk tanpa pembungkusan
++     entry .bounded   formatting yang membungkus paragraf pada suatu kolom: `Markdown.Formatting.bounded(80)`
++     entry .unbounded   given formatting bawaan: paragraf tetap pada satu baris
++         Berada dalam cakupan implisit melalui objek pendamping, sehingga `markdown.show` tidak
++         memerlukan impor. Nilai yang sama tersedia sebagai
++         `formatting.unboundedMarkdownFormatting`, untuk diimpor berdasarkan nama guna menimpa
++         formatting terbatas di cakupan yang melingkupinya.
++     entry #width   kolom pembungkusan, atau `Unset` untuk tanpa pembungkusan
++   entry .Node   supertipe bersama dari `Layout` dan `Prose`
++       Trait terbuka yang diperluas oleh kedua enumerasi itu, dan batas atas dari `Topic`
++       sebuah `Markdown`. Sebuah `Markdown` biasanya berupa `Markdown of Layout` atau `Markdown
++       of Prose`; node yang bukan keduanya diinspeksi sebagai `toString` berkutip.
++   entry .LinkRef   definisi referensi tautan: `[label]: destination "title"`
+
+% 1 1 0 1c11433350cbb87513cf1e57be01f797
+
+@ 0 14 0 0a27023d6ffecb1d0cd8974a110d5ae6
++         Definisi tautan bergaya referensi, sebagaimana dikumpulkan parser dari input.
++         Definisi yang dideklarasikan sebuah dokumen disimpan di `Markdown#linkRefs` setelah
++         tautan-tautan yang merujuknya di-resolve — sebuah referensi dapat muncul sebelum
++         definisinya, itulah sebabnya dokumen yang di-stream baru lengkap di akhir inputnya —
++         dan `show` menuliskannya kembali di akhir dokumen.
++     entry #label   label yang digunakan untuk mencari referensi, sebagaimana ditulis
++     entry #title   judul tautan, atau `Unset` jika definisinya tidak memberikannya
++     entry #destination   URL yang diwakili label itu
++   entry .aggregable   membaca `Markdown of Layout` dari stream teks apa pun
++       Given `Aggregable by Text` yang memungkinkan dokumen dibaca dari berkas, sumber daya,
++       atau sumber lain yang dapat di-stream dengan `read[Markdown of Layout]`, dan yang
++       menjadi dasar `construables.markdownConstruable`. Given ini tanpa syarat, karena
++       penguraiannya total, dan jalur streaming-nya mengurai chunk saat chunk itu tiba, hanya
++       menyimpan pohon dan teks setiap paragraf yang masih terbuka, sehingga dokumen panjang
++       tidak pernah ditampung utuh.
+
+% 2 1 0 1f102ade59f1841d0a68badf69e10357
+
+% 3 1 0 19a422430451992a13bebade372fe8d7
+
+% 4 1 0 0feef228da931bd61c179a9c24470472
+
+% 5 1 0 170155e6af927390116715c84fc2907e
+
+% 0 1 0 108e06a0979d85d607629d1580942cb9
+
+% 0 1 0 07a0b4a530b94bc9134e57c3cb874ea6
+
+% 1 1 0 04e7e4847406203509f6db2b92519555
+
+@ 0 16 0 1c828b68e4cc4aa3141291606cad72a3
++   entry .layoutShowable   menulis kembali dokumen sebagai sumber CommonMark, dibungkus menurut `Markdown.Formatting`
++       Given `Showable` untuk `Markdown of Layout`. Keluarannya bukan teks yang dikonsumsi
++       parser — ia dibangkitkan ulang dari pohon, dengan escape backslash yang konservatif
++       sebelum setiap karakter yang dapat membuka konstruksi inline atau blok — tetapi bila
++       diurai kembali menghasilkan pohon yang sama. Teks paragraf dibungkus pada `#width` dari
++       `Markdown.Formatting` dalam cakupan, tidak terbatas secara bawaan, dan referensi tautan
++       ditulis setelah blok-blok. Given ini berada dalam cakupan implisit melalui objek
++       pendamping.
++   entry .proseShowable   menulis kembali deret konten inline sebagai sumber CommonMark
++       Given `Showable` untuk `Markdown of Prose`: seperti `.layoutShowable`, hanya untuk konten
++       inline, sehingga `Markdown(Prose.Strong(Prose.Textual(t"x"))).show` adalah `t"**x**"`.
++   entry .inspectable   menampilkan `Markdown` sebagai pohonnya, node demi node, beserta baris setiap blok
++       Given `Inspectable`, untuk `Markdown` apa pun. Sementara `show` memberikan sumber lagi,
++       yang tidak mengatakan apa pun tentang cara ia diurai, `inspect` memberikan pohon dalam
++       bentuk produk, yang dilihat programmer untuk mengetahui apa yang dihasilkan parser dari
++       suatu input: setiap node berdasarkan nama case-nya, dengan field-field yang dipisahkan
++       oleh `╱`, `Optional` yang tidak ada sebagai `○`, dan setiap blok dengan baris `Ordinal`
++       tempat ia dimulai.
+
+% 2 1 0 0661d2f5d661e60c19dc2505ba347b65
+
+% 3 1 0 1d50e0127fcb7f9a0e489d1f9589fc74
+
+% 0 1 0 1a0d5d5a15c5bf7c15127fc87e7f06cb
+
+% 0 1 0 12e9051621ffa531176f92a3afa7cc0f
+
+% 1 1 0 08d3e7797a1839d71acaa5e951c70b82
+
+@ 0 13 0 0719020a4deef33d00ddf9baa208003e
++   entry .prose   menampilkan `Markdown of Prose` sebagai konten frasa HTML
++       Given `Renderable` yang memberikan `prose.html` sebagai `Html of Phrasing`. Teks menjadi
++       node teks, `Emphasis` menjadi `em`, `Strong` menjadi `strong`, `Code` menjadi `code`,
++       `Link` menjadi `a` dengan `href`-nya (dan `title`, jika ada), `Image` menjadi `img`
++       dengan `src`, `alt` (teks polos dari kontennya), dan `title`-nya, `Linebreak` menjadi
++       `br`, `Softbreak` menjadi baris baru, dan `HtmlInline` diteruskan sebagaimana ditulis.
++       Tujuan sebuah tautan di-percent-encode sebagaimana diwajibkan spesifikasi CommonMark.
++   entry .layout   menampilkan `Markdown of Layout` sebagai konten alir HTML, dengan blok kode diformat oleh `Formattable` dalam cakupan
++       Given `Renderable` yang memberikan `document.html` sebagai `Html of Flow`. Heading menjadi
++       `h1` hingga `h6`, paragraf menjadi `p`, kutipan blok menjadi `blockquote`, list menjadi
++       `ul` atau `ol` (dengan atribut `start` ketika list tidak dimulai dari 1), pemisah tematik
++       menjadi `hr`, dan blok HTML diteruskan apa adanya. Item list yang rapat memuat konten
++       frasa paragrafnya secara langsung, tanpa elemen `p`; item list yang longgar
++       mempertahankannya, sebagaimana dinyatakan spesifikasi.
+
+@ 0 6 0 002a6e89796d492f1d751907b05598d9
++       Sebuah blok kode ditawarkan kepada setiap given `Formattable` yang terlihat di lokasi
++       pemanggilan (di-summon bersama sebagai `Every[Formattable]`), secara bergiliran, sampai
++       ada yang menerima info string-nya; bila tidak ada, atau tidak ada yang menerima, blok itu
++       menjadi `pre` dan `code`, dengan kelas `language-…` dari kata pertama info string-nya.
++       `formattables.scalaFormattable` dan `formattables.javaFormattable` (dari `harlequin.md`)
++       adalah yang standar, dan diimpor berdasarkan nama.
+
+% 2 1 0 11f857dcf67b31d80aafde46cb6da17a
+
+% 3 1 0 0e50ee3938277fe61475e90b065dd7da
+
+% 0 1 0 1e0628804613fc050acf27853468e6a3
+
+% 0 1 0 0c86e896cba480360250fe8439b61ed7
+
+% 1 1 0 17ea3943420ae0491481305e3a2d1c60
+
+@ 0 6 0 143ca59efb61c8a31410adc4addd2a9f
++   entry .apply   dokumen dari referensi tautan dan blok, atau deret inline dari prosa
++       `Markdown(linkRefs, layout*)` membangun `Markdown of Layout` dari list `Markdown.LinkRef`
++       dan sejumlah blok `Layout`; `Markdown(prose*)` membangun `Markdown of Prose` dari node
++       inline, tanpa referensi tautan. Inilah cara mengonstruksi pohon dengan tangan — untuk
++       membangkitkan Markdown dengan `show`, atau untuk transformasi yang membangun ulang
++       dokumen hasil penguraian dari `#children`-nya.
+
+% 2 1 0 1005bd00244aa29c07ce8d2367c0b933
+
+% 3 1 0 199b7a7fc753f23d03fcfb59fa006b0c
+
+% 0 1 0 1eace010e3e75aa919cd33fd65720ac5
+
+% 0 1 0 17f127cc04ba1587112bda79530f2bb5
+
+% 1 1 0 0f5acc5107ebaaf31b9913f73a437ab2
+
+@ 0 5 0 0356a124c4a00817087ba0ecc30df756
++   entry .sections   memecah dokumen pada pemisah tematiknya menjadi list dokumen
++       Ekstensi pada `Markdown of Layout`. Blok-blok di antara satu `Layout.ThematicBreak` dan
++       berikutnya menjadi dokumen tersendiri, tanpa pemisahnya; hasilnya memiliki satu dokumen
++       per bagian, masing-masing tanpa referensi tautannya sendiri. Dokumen tanpa pemisah
++       adalah satu bagian.
+
+% 2 1 0 182d9366a78d33c013ad0c8dc2f9c451
+
+% 3 1 0 1896f7989dedd0510b775dd6a2ff8f09
+
+% 0 1 0 072838831ece8513061deec45499cdce
+
+% 1 1 0 141d625cde8339781842cdc450724471
+
+@ 0 9 0 13d9f7367a92decc12f3091577a3f049
++   entry #Topic   jenis node yang dimuatnya: `Layout` untuk dokumen, `Prose` untuk konten inline
++       Anggota tipe yang diperhalus oleh `Markdown of Layout` dan `Markdown of Prose`. Batasnya
++       adalah `Markdown.Node`.
++   entry #Domain   anggota tipe label, tidak diperhalus oleh parser
++   entry #linkRefs   definisi referensi tautan yang dideklarasikan di dalam dokumen
++       Definisi `[label]: destination "title"` yang dikumpulkan parser, yang sudah di-resolve
++       menjadi tautan-tautan yang menggunakannya. `show` menuliskannya kembali di akhir
++       dokumen; `Markdown of Prose` tidak memilikinya.
++   entry #children   node-node, sesuai urutan: blok `Layout` untuk dokumen, `Prose` untuk konten inline
+
+@ 0 1 0 070977b51e5ef0650586b8439516a8fb
++ entry .Layout   node tingkat blok dari sebuah dokumen: heading, paragraf, list, kutipan, kode, pemisah, HTML
+
+% 1 1 0 05ff2948a412ffcc1ef554ef7558b7bc
+
+@ 0 4 0 10451648436740f413b23808d754bca4
++       Enumerasi struktur blok CommonMark. Anak-anak dari `Markdown of Layout` adalah `Layout`,
++       dan setiap case membawa `#line` berupa `Ordinal` dari input tempat ia dimulai, sehingga
++       sebuah alat dapat melaporkan posisi blok yang dipersoalkannya. Ketika sebuah blok memuat
++       konten inline, konten itu dimuat sebagai node `Prose`; ketika memuat blok lain, sebagai
++       `Layout`.
+
+% 2 1 0 0614544f2f667a440b9db2e53ff1f8d3
+
+% 3 1 0 14a47d97d4d76f4f131af70458a3189e
+
+@ 0 10 0 002ca9d97c59f10f14c9822599223bd4
++       column  Blok
++       column  Catatan
++       row  `BlockQuote(line, layout*)`  kutipan `>`  memuat blok
++       row  `OrderedList(line, start, tight, delimiter, items*)`  list bernomor  `start` adalah nomor item pertama; `tight` menyatakan apakah item ditampilkan tanpa pembungkus paragraf (tanpa baris kosong di antaranya); `delimiter` adalah `.` atau `)` setelah setiap nomor; setiap item adalah `List[Layout]` berisi blok
++       row  `BulletList(line, tight, items*)`  list `-`, `*`, atau `+`  item seperti pada `OrderedList`
++       row  `CodeBlock(line, info, content)`  blok kode berpagar atau berindentasi  `info` adalah info string pagar yang dipotong pada spasi putih (`List(t"scala")` untuk pagar `scala`, `Nil` untuk blok berindentasi); `content` adalah kode mentah, dengan baris baru di akhir
++       row  `Paragraph(line, prose*)`  paragraf berisi konten inline
++       row  `Heading(line, level, prose*)`  heading ATX atau setext  `level` bertipe `1 | 2 | 3 | 4 | 5 | 6`
++       row  `ThematicBreak(line)`  garis `---`, `***`, atau `___`
++       row  `HtmlBlock(line, html)`  blok HTML mentah  disimpan sebagaimana ditulis
+
+% 1 1 0 004a64aa95ddbd2f0b5db69c78eb471d
+
+% 3 1 0 0b5f5e60e225ea76047a108f6a639b24
+
+% 4 1 0 10bb3f51eb2e53ef165e559b12ac594c
+
+% 0 1 0 06c60a3ad9cd56ab1fc89af16fc6882d
+
+% 0 1 0 0a93959bf9bfa3a1179825f518772f5c
+
+% 0 1 0 1e3cb54be9f113951b32d3bfd500b248
+
+% 1 1 0 01227ac98ca263100b9265518a8e97b6
+
+@ 0 2 0 0a44d33a5352af650b4bfb3bdb5edac9
++       Sebuah `Layout` ditampilkan ke konten alir HTML sebagai bagian dari `Markdown of Layout`
++       (melalui `Markdown.layout`); ia diinspeksi, di dalam dokumennya, sebagai nama case dan
++       field-nya.
+
+% 1 1 0 0365c25a00defcb509acbab1cbe337d9
+
+% 1 1 0 154916bdd9da75011929a562ea4aa420
+
+@ 0 8 0 1da316b6796f5b000f274dbaefee0d64
++   entry #line   baris input tempat blok ini dimulai, sebagai `Ordinal`
++       `Prim` untuk baris pertama. Baris dihitung hanya pada `\n`, dan `\r` sebelumnya
++       dipertahankan sebagai bagian dari baris. Dua pohon yang hanya berbeda pada barisnya
++       dianggap sama, karena `Markdown` yang memuatnya membandingkan anak-anaknya berdasarkan
++       nilai.
++   entry #children   konten inline dari paragraf, heading, atau kutipan blok; `Nil` untuk blok lain
++       `Paragraph` atau `Heading` memberikan `Prose`-nya sendiri; `BlockQuote` memberikan konten
++       inline dari blok-blok yang dimuatnya, diratakan; list, blok kode, pemisah tematik, atau
++       blok HTML memberikan `Nil`, karena kontennya berupa blok atau sama sekali bukan prosa.
+
+@ 0 1 0 03827b57afcc1dfc1f419ea2ad761b49
++ entry .Prose   node inline Markdown: teks, penekanan, span kode, tautan, gambar, jeda baris, HTML
+
+% 1 1 0 059d3cac8c8b59920780b0a28cc35534
+
+@ 0 2 0 0d7de7166ed5c0bd130163f81de1a58d
++       Enumerasi struktur inline CommonMark, yang dimuat oleh `Layout.Paragraph` atau
++       `Layout.Heading` dan didaftar oleh `Markdown of Prose`. Case-case-nya adalah:
+
+% 2 1 0 1e71c18a17296cb41eeb3b8657b8aee6
+
+% 3 1 0 1f1914448ed975b40061dbb58c570cff
+
+% 0 1 0 0066ff9f5c0d5c6e027be8f64cfcfdcf
+
+@ 0 10 0 1797abe8d5ab4a7c1cfa6464c98c6243
++       column  Catatan
++       row  `Textual(text)`  teks polos  escape dan referensi entitas sudah didekode, sehingga `\*` adalah `*` dan `&amp;` adalah `&`
++       row  `Softbreak`  akhir baris di dalam paragraf  ditampilkan sebagai baris baru di HTML dan sebagai spasi di terminal
++       row  `Linebreak`  jeda keras: dua spasi di akhir, atau backslash sebelum akhir baris  ditampilkan sebagai `br`
++       row  `Code(code)`  span kode dengan backtick
++       row  `Emphasis(prose*)`  `*text*` atau `_text_`
++       row  `Strong(prose*)`  `**text**` atau `__text__`
++       row  `Link(destination, title, prose*)`  tautan inline, referensi, atau otomatis  referensinya sudah di-resolve ke tujuan dan judul opsionalnya
++       row  `Image(destination, title, prose*)`  `![alt](src "title")`  kontennya adalah teks alternatif
++       row  `HtmlInline(html)`  tag HTML inline mentah  disimpan sebagaimana ditulis
+
+% 1 1 0 00f3794d0050f8cf15a1e497291511ec
+
+% 3 1 0 1b0a8df79ced085409b27c4b8dc83ddb
+
+% 4 1 0 06381a0e6bd9210013d6027663752284
+
+% 0 1 0 0db3f4bd5dc4c2b11a625272e9287a7e
+
+% 0 1 0 1aca8ee6b7e0f063103c5bd318126b4a
+
+% 0 1 0 0e95a8206f713130052d41910c6cea66
+
+% 0 1 0 122d208d308d74a40582fd00c15bce90
+
+% 1 1 0 04dcc4deb839c0840ca72d119c82d948
+
+@ 0 2 0 0409ceb4ac5a915609d71ae425822852
++       Deret `Prose` ditampilkan ke konten frasa HTML sebagai `Markdown of Prose` (melalui
++       `Markdown.prose`), dan ke sumber dengan `show`.
+
+% 1 1 0 0c3c8de278e8c6cc051d831908e7fb15
+
+% 2 1 0 15bc901c2eed33641329ab536f6efc82
+
+@ 0 3 0 14823812223bbb751efd9696f8f84712
++   entry #children   konten sebuah tautan atau gambar; `Nil` untuk setiap node lain
++       Hanya `Link` dan `Image` yang mengekspos kontennya di sini: `Emphasis` dan `Strong`
++       memuat kontennya sebagai field varargs, yang dicocokkan sebagai `Prose.Emphasis(prose*)`.
+
+@ 0 1 0 025f74728648dc640220fcc66e4880b2
++ entry .Parser   parser CommonMark: `Parser.parse` dari teks, chain, iterator, atau stream
+
+% 1 1 0 00964c9c8488fc2e1ec7b193531a1e62
+
+@ 0 4 0 167f7c9fcf0c25c90ba2fd1b09fe95f7
++       Titik masuk penguraian. `Parser.parse` menerima `Text` utuh, atau input dalam chunk
++       sebagai `Chain[Text]`, `Iterator[Text]`, atau `Stream[Text] over Credit` milik zephyrine
++       (yang juga memerlukan `Buffering`), dan mengembalikan `Markdown of Layout`. Penguraiannya
++       total — setiap teks adalah suatu dokumen — sehingga tidak ada yang dimunculkan, dan tidak
++       diperlukan `Tactic`.
+
+% 2 1 0 0f7f3afe063030230ff470fa61d8edc1
+
+% 3 1 0 046cdf2f004e36861bbc6e472a172a49
+
+% 4 1 0 10a6954db0415f7618336edb17b2dc15
+
+% 5 1 0 0d30b557e7198eb31c54452fb4144859
+
+% 0 1 0 01d71f8508e54188026a1e7c0017d4e5
+
+% 0 1 0 161d62f2ad2f10da09dd0898bb343896
+
+% 1 1 0 10ce28879aafd64b0e96d676633c81a5
+
+@ 0 8 0 11b2f17aadf9821a0c6e566e1a725522
++       Bentuk-bentuk berbasis chunk mengonsumsi inputnya secara inkremental, baris demi baris,
++       hanya menyimpan pohon dan teks setiap paragraf yang masih terbuka, sehingga dokumen
++       panjang diurai tanpa ditampung utuh. Hasilnya tetap berupa pohon utuh: referensi tautan
++       dapat didefinisikan setelah tautan yang menggunakannya, sehingga tidak ada blok yang final
++       sampai input berakhir. Seluruh suite kesesuaian CommonMark lulus melalui titik masuk
++       streaming dengan satu karakter per chunk, sehingga dokumen yang dipecah di mana pun
++       diurai sama seperti teks utuhnya. Membaca dokumen langsung dari sebuah sumber dengan
++       `read[Markdown of Layout]` (`Markdown.aggregable`) menggunakan parser streaming yang sama.
+
+@ 0 2 0 1e4d412a22b096ed1fd358ff2a3ca476
++       Baris dipecah hanya pada `\n`; `\r` sebelumnya tetap berada di dalam baris. Tab dihitung
++       sebagai maju ke batas empat kolom berikutnya untuk indentasi, sebagaimana dinyatakan
++       spesifikasi.
+
+% 1 1 0 0424cdca566f39da031d43af3b8002e8
+
+% 2 1 0 01a807ce5cdc72430bfe5dfc71926691
+
+@ 0 6 0 0e521a40d6f21f500418e93bac050e73
++   entry .parse   mengurai Markdown menjadi `Markdown of Layout`, dari teks atau dari chunk
++       Empat overload: `parse(text: Text)`, `parse(chain: Chain[Text])`,
++       `parse(iterator: Iterator[Text])`, dan `parse(stream: Stream[Text] over Credit)(using
++       Buffering)`, yang terakhir mengonsumsi stream-nya. Bentuk teks memindai dengan pencarian
++       baris tervektorisasi milik JVM dan paling cepat untuk teks yang sudah ada di memori;
++       bentuk lainnya membaca secara inkremental. Keempatnya menghasilkan pohon yang sama untuk
++       input yang sama.
+
+@ 0 1 0 00d0ee77698e59df1f22cd5722a09568
++ entry .Formattable   menampilkan blok kode berpagar ke HTML, untuk bahasa-bahasa yang dikenalnya
+
+% 1 1 0 1e61f81cf644ef0303ba92ffdfc4e8d7
+
+@ 0 7 0 14b75fe82e944a4a1c120f325e3c0ec7
++       Typeclass untuk blok kode penampil HTML. Ketika `Markdown of Layout` ditampilkan
++       (`Markdown.layout`), setiap given `Formattable` yang terlihat di lokasi pemanggilan
++       dikumpulkan menjadi `Every[Formattable]`, dan setiap `Layout.CodeBlock` ditawarkan kepada
++       mereka secara bergiliran: `#format` menerima info string blok itu (dipotong pada spasi
++       putih) dan kontennya, lalu mengembalikan HTML yang akan digunakan atau `Unset` untuk
++       menolak, yang dalam hal itu given berikutnya ditanya, dan pada akhirnya blok itu menjadi
++       `pre` dan `code` biasa. `Self` adalah tipe label bahasa itu, sehingga sebuah given
++       terbaca sebagai `"scala" is Formattable`.
+
+@ 0 4 0 18545ba0fa930d3910c09d2c139b5803
++       Instans standar ada di paket `formattables`, disumbangkan oleh `harlequin.md`:
++       `scalaFormattable` dan `javaFormattable` menyorot Scala dan Java melalui tokenizer
++       harlequin, dan diimpor berdasarkan nama. `Formattable` untuk bahasa lain adalah given
++       dari trait ini dalam cakupan di tempat `html` dipanggil.
+
+% 2 1 0 079e83c6531907df13928ae15b2fb801
+
+% 3 1 0 0e3ad2dd00dbf79215f9230b44c6e79e
+
+% 0 1 0 021a74b94d26ea1b106ad53969623773
+
+% 0 1 0 0105e740c7c7d39d193d13d608755a48
+
+% 0 1 0 1ed9b93ad6fa3f2f05d351571bcb609e
+
+% 1 1 0 111161250b6aa10d1e601566619c3f3b
+
+@ 0 1 0 066a3e06a5965428171f51bfb689d192
++       Padanannya pada penampil terminal adalah `TeletypeFormattable`, di `punctuation.ansi`.
+
+% 0 1 0 0a5f72de21bf013213391b46f04b22d7
+
+% 1 1 0 1e400b5c5a333a7e11da512a43f04cb2
+
+@ 0 6 0 1eefe6a94b7864b112e971719ff2dd12
++   entry #Self   tipe label dari bahasa yang ditangani formattable ini
++   entry #format   HTML untuk blok kode dengan info string dan konten ini, atau `Unset` untuk menolak
++       `language` adalah info string yang dipotong pada spasi putih, sehingga blok yang dibuka
++       dengan ` ```scala title ` memberikan `List(t"scala", t"title")` dan blok berindentasi
++       memberikan `Nil`; `content` adalah kodenya, dengan baris baru di akhir. Sebuah
++       implementasi memeriksa kata pertama dan mengembalikan `Unset` untuk bahasa yang tidak
++       ditanganinya.
+
+@ 0 1 0 12ec20c97f69e21b1448dc6a6215b572
++ entry .Translator   strategi untuk menerjemahkan node `Markdown` ke HTML, untuk penampil kustom
+
+% 1 1 0 18f222d44d4ebbcb17ac71bb2ff7d8e6
+
+@ 0 7 0 13785cc1467d27470717ae434bed699e
++       Antarmuka untuk penampil yang memetakan list nilai `Markdown` ke konten alir HTML
++       (`#translate`) dan deret konten inline ke konten frasa (`#phrasing`). Tidak ada bagian
++       pustaka yang memanggilnya: tampilan HTML standar adalah given `Renderable`
++       `Markdown.layout` dan `Markdown.prose`, dan trait ini adalah kontrak yang dapat
++       diimplementasikan oleh terjemahan milik sebuah program agar dapat dipasang sebagai
++       pengganti oleh pemanggilnya.
++   entry #translate   konten alir HTML untuk list nilai `Markdown`
++   entry #phrasing   konten frasa HTML untuk `Markdown of Prose`
+
+@ 0 1 0 010edcf63f720ecc087829350a2e6088
++ entry .formatting   `Markdown.Formatting` untuk diimpor berdasarkan nama, untuk menulis kembali Markdown sebagai sumber
+
+% 1 1 0 049105a43b00d5fa02bf8a1014c06356
+
+@ 0 7 0 0d4195363da466351c16d8b9033acde9
++       Paket pilihan untuk `show` pada sebuah `Markdown`. Satu-satunya anggotanya menyatakan
++       ulang bawaannya — tanpa pembungkusan — sebagai given bernama, untuk diimpor menimpa
++       formatting terbatas yang telah ditetapkan oleh cakupan yang melingkupinya. Lebar terbatas
++       bukan anggota paket: ia menerima parameter, sehingga diikat secara lokal sebagai
++       `given Markdown.Formatting = Markdown.Formatting.bounded(80)`.
++   entry .unboundedMarkdownFormatting   setiap paragraf ditulis pada satu baris, sepanjang apa pun
++       Nilai yang sama dengan `Markdown.Formatting.unbounded`, yang sudah berada dalam cakupan
++       implisit; nama ini ada untuk diimpor di tempat formatting terbatas akan ditemukan jika
++       tidak demikian.
+
+@ 0 1 0 13b38d1346703afd0b733ae0cf3e5fbc
++ entry .construables   pemetaan tipe media yang menjadikan respons `text/markdown` sebuah `Markdown of Layout`
+
+% 1 1 0 13bb440d1fe087d61f64b3cf0ca600d4
+
+@ 0 5 0 1ce50ada772719411d8aec2f80a6d9d2
++       Paket pilihan untuk klien OpenAPI milik apoplexy, yang operasi hasil generasinya
++       mendekode body respons menurut tipe medianya melalui given `Construable` dalam cakupan.
++       Mengimpor `markdownConstruable` berdasarkan nama memetakan `text/markdown` ke sebuah
++       dokumen, yang dibaca melalui `Markdown.aggregable`.
++   entry .markdownConstruable   `text/markdown` ditafsirkan sebagai `Markdown of Layout`
+
+@ 0 1 0 1cda17469f8c60e80e2bd4835527c88f
++ entry .Renderer   menampilkan dokumen sebagai teks terminal bergaya: `Renderer.render(markdown, width)`
+
+% 1 1 0 131c21c29a3e7fbd1987e6644f6489e6
+
+@ 0 13 0 1596ada80342d0131bbc33cb0e45e7f7
++       Penampil terminal di `punctuation.ansi`, yang digerakkan oleh ekstensi `terminal` dan
++       given `markdownPrintable`. Ia mengubah `Markdown of Layout` menjadi `Teletype` milik
++       escapade dengan lebar kolom tertentu: heading dicetak tebal dan berwarna, dengan garis
++       `━` di bawah heading tingkat 1, garis `─` di bawah heading tingkat 2, dan prefiks `###`
++       yang redup untuk sisanya; paragraf dibungkus pada lebar itu, dengan karakter lebar
++       diukur sebagai dua sel dan kata panjang dipenggal di ujung baris melalui `Hyphenation`
++       dalam cakupan; penekanan dicetak miring dan penekanan kuat dicetak tebal; span kode
++       diwarnai di atas latar; tautan digarisbawahi, diwarnai, dan dibungkus dalam hyperlink
++       OSC 8 ke tujuannya, begitu pula gambar, yang ditampilkan sebagai teks alternatifnya di
++       dalam kurung siku; kutipan blok diindentasi di belakang batang `▎`; item list
++       menggantung dari `•` atau nomornya; pemisah tematik adalah garis `─` selebar penuh; dan
++       blok kode diindentasi dua kolom, dengan penyorotan sintaks oleh `TeletypeFormattable`
++       pertama dalam cakupan yang menerima bahasanya, atau diredupkan bila tidak ada. Blok-blok
++       dipisahkan oleh baris kosong, sedangkan item list yang rapat tidak.
+
+% 2 1 0 1a88e928a5ab6dd8120acd2cb581bee6
+
+% 3 1 0 1b4382a9850635c50ab71640c41c4c39
+
+% 4 1 0 1fad8e40a257203c11ecd5ae1c0458a6
+
+% 0 1 0 15255cea8bdc7495133393d528ae15ae
+
+% 0 1 0 18d9492a361ec7c316e12c9168e0f11b
+
+% 1 1 0 1458d16819feaa6118d4ba6374be4cd2
+
+@ 0 6 0 1cf93d630124c095031f7babc4fe5a07
++       Warnanya berasal dari `MarkdownPalette` dalam cakupan, yang bawaan objek pendampingnya
++       cocok untuk terminal true-colour dengan latar terang maupun gelap; `Hyphenation`
++       diperlukan, dan cadangan milik objek pendamping tidak memenggal apa pun, sehingga
++       `hyphenations.englishHyphenation` diimpor untuk teks bahasa Inggris; dan
++       `TeletypeFormattable` yang dipakai adalah yang terlihat di lokasi pemanggilan, dengan
++       `teletypeFormattables.scalaTeletypeFormattable` dan
++       `teletypeFormattables.javaTeletypeFormattable` sebagai dua yang standar.
+
+% 1 1 0 093e18c2c40d219b1a0b480e986b0ea8
+
+% 1 1 0 1f636b737b305a5a1b47e315b3773f26
+
+% 0 1 0 1175179f3a379bba0841a98adb6ebf8b
+
+% 1 1 0 16b766c2fe22b7e10ea070e1ba789be5
+
+@ 0 1 0 1d1c5feebabc16a510bf89a4a584f4bd
++   entry .render   dokumen sebagai `Teletype` dengan lebar tertentu, dengan palet, pemenggalan kata, dan formattable dalam cakupan
+
+% 0 1 0 0153df828f5b2bee159fb046c6fd113c
+
+@ 0 4 0 05961a1708ff555803da2be4eda73157
++       MarkdownPalette)`. Lebarnya dalam kolom terminal; konten kutipan blok atau item list
++       dibungkus pada sisa lebar setelah batang atau penandanya. Hasilnya adalah `Teletype` yang
++       `plain`-nya adalah teks tanpa gaya dan yang `render(termcap)`-nya adalah teks dengan
++       escape yang dipahami terminal.
+
+@ 0 1 0 13c0d0c57edaf5af073b876076a19eb0
++ entry .terminal   menampilkan dokumen untuk terminal: `markdown.terminal(width = 80)`
+
+% 1 1 0 0e78ebc470b090a1183b87ea2cee97fc
+
+@ 0 5 0 1c092ab47db5f7f203e6e9d32108a6e6
++       Ekstensi pada `Markdown of Layout` di `punctuation.ansi`, dan cara yang lazim untuk
++       menampilkan dokumen di konsol: `Renderer.render` dengan lebar bawaan 80 kolom. Ia
++       memerlukan `Hyphenation` (cadangan milik objek pendamping tidak memenggal apa pun;
++       `hyphenations.englishHyphenation` diimpor untuk bahasa Inggris), `MarkdownPalette`
++       (bawaannya disediakan oleh objek pendampingnya), dan `TeletypeFormattable` dalam cakupan
++       untuk blok kode.
+
+% 2 1 0 16d1a101b6237c5c184a2529215b1b90
+
+% 3 1 0 1a48b6842a9acb2403c2f267728c6ce2
+
+% 4 1 0 06c629a591d955ba0dcdac38136c3fe9
+
+% 2 1 0 0e180f801c389b92008e87b949c0bda3
+
+% 0 1 0 0a55c2087e3bdd1e009c5ca6ae741001
+
+% 0 1 0 0d3325e1510458cc1566db13c41c9f4a
+
+% 0 1 0 0bb62fce2de1c3eb09ac1c2807aac532
+
+% 1 1 0 1d4cc6c4a9daedb2107ea9d7c9a64516
+
+@ 0 2 0 1787774d7ec2e6b01f8db7f2406d9906
++       Mencetak dokumen langsung ke terminal, dengan lebar yang dibaca dari `Termcap` terminal
++       itu, adalah tugas `markdownPrintable`.
+
+% 1 1 0 109754ec814619c812648c44a7da04c3
+
+% 1 1 0 083ab43067bd83b00202a5170951a8a5
+
+@ 0 1 0 0f767605befe82150cec68a6e117530e
++ entry .markdownPrintable   mencetak dokumen ke terminal pada lebar yang dilaporkan `Termcap`-nya
+
+% 1 1 0 16587193b37e0d2912e6349ceca8daa0
+
+@ 0 7 0 07697856cca0e64807a9897d42d7fd73
++       Given `Printable` untuk `Markdown of Layout` di `punctuation.ansi`, yang memungkinkan
++       dokumen ditulis langsung ke `Out` terminal, ditampilkan oleh `Renderer` pada lebar
++       `Termcap` dalam cakupan dan dikonversi menjadi escape ANSI oleh `Teletype is Printable`
++       milik escapade. Termcap yang tidak mengetahui lebarnya (`termcapDefinitions` bawaan
++       melaporkan `Int.MaxValue`) ditampilkan pada 80 kolom, alih-alih menggambar garis selebar
++       rentang bilangan bulat. Ia memerlukan `Hyphenation`, `MarkdownPalette`, dan
++       `TeletypeFormattable` yang sama seperti `terminal`.
+
+@ 0 3 0 1b8a8a60a476786208fc09ab7f943088
++       Ia adalah given tingkat teratas alih-alih anggota objek pendamping karena subjeknya,
++       `Printable`, dan topiknya sama-sama dimiliki di tempat lain, sehingga ia diimpor
++       berdasarkan nama: `import soundness.markdownPrintable`.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 0 1 0 1e68eb373a2ffd470f28c08befbade08
+
+% 1 1 0 18455b578085f0e10295d0b7709162b5
+
+% 2 1 0 01c22748c565f76c0e0ba9a16e1c709c
+
+% 0 1 0 0cdfa7ed1df6857e0042f95ab0f97fad
+
+% 1 1 0 16111dfdef9124f2069d50c81b4d0f35
+
+% 2 1 0 1a13062825d58b710ec4ea52e2563f6b
+
+% 1 1 0 06d4dbf99c41c231049bfe888092bdde
+
+@ 0 1 0 12c23ca9cdb0c6bc1e448ca91575eec1
++ entry .MarkdownPalette   warna-warna yang digunakan penampil terminal, sebagai case class dengan nilai bawaan
+
+% 1 1 0 0429fd81a698dac01e08540f1dd76f2f
+
+@ 0 2 0 14e67aea1a08e90e11d70f7be34bef36
++       Tujuh warna `Chroma` 24-bit, masing-masing berupa field dengan nilai bawaan yang dipilih
++       agar terbaca pada latar terang maupun gelap di terminal true-colour:
+
+% 2 1 0 1351be2af8304db8029739b882c0a95f
+
+% 0 1 0 137a1b243415d368185624d2d6ee7618
+
+@ 0 9 0 0ac56bb45cd8e849140c3eab736d5546
++       column  Yang diwarnai
++       column  Bawaan
++       row  `#heading`  teks heading, serta garis di bawah heading tingkat 1 dan tingkat 2  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#link`  teks tautan  `Chroma(0x80, 0xcb, 0xc4)`
++       row  `#code`  warna latar depan span kode  `Chroma(0xff, 0xcb, 0x6b)`
++       row  `#codeBg`  warna latar belakang span kode  `Chroma(0x2a, 0x2a, 0x2a)`
++       row  `#quoteBar`  `▎` di samping kutipan blok  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#rule`  pemisah tematik  `Chroma(0x60, 0x60, 0x60)`
++       row  `#subdued`  penanda list, prefiks heading, label gambar, HTML inline dan blok, serta blok kode tanpa penyorotan  `Chroma(0x80, 0x80, 0x80)`
+
+% 1 1 0 0097279934781ad51581082cb52c5d5d
+
+@ 0 3 0 0fc0580e5e1fd05b1fb418de0aeeb11d
++       Given `.default` milik objek pendamping berada dalam cakupan implisit, sehingga
++       `terminal` tidak memerlukan impor palet; palet lain diikat sebagai given lokal, biasanya
++       dengan menyalin bawaan dan mengubah satu field.
+
+% 2 1 0 0c0ee11b086020541389e5db8ae919e8
+
+% 3 1 0 0580030e0af28eba172151036db19634
+
+% 4 1 0 0c02d9077e3e164e045f86bc2827b4fd
+
+% 0 1 0 1ee2ae236684dd0814d3bdac88ad6e00
+
+% 0 1 0 0930f99c70c3258612192ff5ea4e657c
+
+% 1 1 0 1aed59b251a50b29080617ee89109d0f
+
+% 2 1 0 02bbb2f46005a72510eccd6d82e62ea1
+
+@ 0 8 0 01d9f19c92a67b4e0eeecb5724742b1d
++   entry .default   palet standar, dalam cakupan implisit
++   entry #heading   teks heading dan garis di bawah heading tingkat 1 dan tingkat 2
++   entry #link   teks tautan
++   entry #code   teks span kode
++   entry #codeBg   warna latar belakang span kode
++   entry #quoteBar   batang `▎` di samping kutipan blok
++   entry #rule   pemisah tematik
++   entry #subdued   penanda list, prefiks heading, label gambar, HTML mentah, dan kode tanpa penyorotan
+
+@ 0 1 0 1220608f41646d6d1dac884c0e009e5d
++ entry .TeletypeFormattable   menampilkan blok kode berpagar sebagai teks terminal bergaya, untuk bahasa-bahasa yang dikenalnya
+
+% 1 1 0 1b0826b8c56b51f603560fa1f387140b
+
+@ 0 6 0 1659219afdc5c8201392db0a80881b01
++       Padanan terminal dari `Formattable`. Ketika `Renderer` menjumpai `Layout.CodeBlock`,
++       setiap given `TeletypeFormattable` yang terlihat di lokasi pemanggilan dikumpulkan
++       menjadi `Every[TeletypeFormattable]` dan masing-masing ditawari info string dan konten
++       blok itu secara bergiliran; `#format` mengembalikan `Teletype` yang akan ditampilkan,
++       atau `Unset` untuk menolak, dan blok yang tidak diterima formattable mana pun
++       ditampilkan dalam warna redup dari palet. `Self` adalah tipe label bahasa itu, sehingga
++       sebuah given terbaca sebagai `"scala" is TeletypeFormattable`.
+
+@ 0 3 0 01d533dbbc36fa6b1c18fe08b047cc2d
++       Instans standarnya adalah `teletypeFormattables.scalaTeletypeFormattable` dan
++       `teletypeFormattables.javaTeletypeFormattable`, yang menyorot melalui harlequin dan
++       memerlukan `ScalaSyntaxPalette` dalam cakupan; keduanya diimpor berdasarkan nama.
+
+% 2 1 0 1f82f9d11bdc905d0805865ab2e51fb9
+
+% 3 1 0 1491f0035da1c2650087ebd1e48aa51a
+
+% 0 1 0 0a00cc129f570cee0457acec12124cd8
+
+% 0 1 0 05acaa93776c216c184028fa6110f7fe
+
+% 0 1 0 15a061065a82fced1ea81a383369951a
+
+% 1 1 0 0c3e32e4cc3d51b81d2b7e9726230034
+
+% 0 1 0 02b365f9c5bccd2902211791e36204a7
+
+% 1 1 0 03634a76777141a00ce0bccfda83a007
+
+@ 0 5 0 081f57c27772f8a6012e9e484dd11b51
++   entry #Self   tipe label dari bahasa yang ditangani formattable ini
++   entry #format   teks bergaya untuk blok kode dengan info string dan konten ini, atau `Unset` untuk menolak
++       `language` adalah info string pagar yang dipotong pada spasi putih (`Nil` untuk blok
++       berindentasi) dan `content` adalah kode dengan baris baru di akhirnya. Sebuah
++       implementasi memeriksa kata pertama dan menolak bahasa lain dengan `Unset`.
+
+@ 0 1 0 00335077824c8b7e00517b621d272612
++ entry .teletypeFormattables   penyorotan sintaks untuk blok kode `scala` dan `java` dalam keluaran terminal, untuk diimpor berdasarkan nama
+
+% 1 1 0 13b9eef5d767b3be0d451123dae3079f
+
+@ 0 6 0 113d4b755af7538112c3a4c4a168421b
++       Paket pilihan berisi given `TeletypeFormattable` untuk `Renderer` dan `terminal`.
++       Masing-masing mengklaim satu bahasa berdasarkan kata pertama info string sebuah pagar,
++       menjalankan blok itu melalui tokenizer harlequin, dan mewarnai token-tokennya menurut
++       given `ScalaSyntaxPalette` dalam cakupan — sebuah `Palette` milik iridescence dengan satu
++       warna untuk setiap aksen (`scalaKeyword`, `scalaString`, `scalaType`, …) — sehingga
++       sebuah palet harus disediakan bersama impor itu. Tanpa impor apa pun, blok kode
++       ditampilkan tanpa penyorotan dalam warna redup.
+
+% 2 1 0 09104c12ea13f54f14c9d0c2e5728f61
+
+% 3 1 0 1826dc50ae74f8a715c9a96f0ce8b5a0
+
+% 0 1 0 1981d85b6a484e5607212536c2cd1a77
+
+% 1 1 0 00f67a14966813b71b5977b472017c7c
+
+% 0 1 0 17a455bb0bde96af017a8be93f37dd11
+
+% 0 1 0 0b4daaf07ee83e5d097c1d72c83a34a8
+
+% 0 1 0 00c5712aa18ba3dc0e69dbe2536603bb
+
+% 0 1 0 0a5e92d2040ff4b81adb7ecc5d5e3f30
+
+% 0 1 0 1e3251f4c4a879a6036b1016234457f4
+
+% 0 1 0 156ff9da83bc0f6e0d2c121c6b0fb1a5
+
+% 0 1 0 1c02d66c88d9b0771810f1d2033182c2
+
+% 0 1 0 002eef6ee655e8771eb95f6029d5cac6
+
+% 0 1 0 00f87acfc708bd381a6f978612e2d22c
+
+% 0 1 0 154737504811550e0353498ee66c6997
+
+% 0 1 0 05b0b608b5b09384010d06a0d6e12141
+
+% 0 1 0 0e19de08a7db278019bbdb5875a3e34f
+
+% 0 1 0 0facccb3415a5bbb035655786976986c
+
+% 0 1 0 0f38ed28169accd0106d5f76d55c646a
+
+% 0 1 0 0153d6849f43bbb0023795b5530ea905
+
+% 0 1 0 0ac423ec5c85a7681be2d1ce520dae2f
+
+% 0 1 0 1151b4c3c8ef02ad1ebae31831cfb370
+
+% 0 1 0 19056e698e8cab351aaa2049f98ccc10
+
+% 1 1 0 023a70fe56ccbdbd08a6965077c1a6bf
+
+@ 0 2 0 0c7ee2048bd63e630c3dd11595ae63c6
++       Tidak ada given `ScalaSyntaxPalette` standar yang disertakan pustaka ini, sehingga palet
++       selalu menjadi milik pemanggil.
+
+% 1 1 0 04018cea5e24327412dd75d77ef80878
+
+% 1 1 0 19d5804dcb5486f9184e100cd749a4be
+
+@ 0 6 0 1d8e32b593fc9a6417dd108001184b9f
++   entry .scalaTeletypeFormattable   menyorot blok kode `scala` dengan harlequin, diwarnai oleh `ScalaSyntaxPalette` dalam cakupan
++       Menerima blok yang info string-nya diawali `scala` dan menolak yang lain. Memerlukan given
++       `ScalaSyntaxPalette`.
++   entry .javaTeletypeFormattable   menyorot blok kode `java` dengan harlequin, diwarnai oleh `ScalaSyntaxPalette` dalam cakupan
++       Menerima blok yang info string-nya diawali `java` dan menolak yang lain. Memerlukan given
++       `ScalaSyntaxPalette`.
+
+@ 0 1 0 00b0edf1519dd95e13d7a85356a900e1
++ entry .formattables   penyorotan sintaks untuk blok kode `scala` dan `java` dalam output HTML, untuk diimpor menurut nama
+
+% 1 1 0 048f2b34f55b3141108463b05e850595
+
+@ 0 9 0 1cc926efdf0b3f99068397cf04dc5b40
++       Paket pilihan berisi given `Formattable` untuk `html` pada `Markdown of Layout`, yang
++       disumbangkan ke paket ini oleh komponen `harlequin.md` milik pustaka harlequin.
++       Masing-masing mengklaim satu bahasa berdasarkan kata pertama info string sebuah fence,
++       men-tokenisasi blok dengan harlequin, dan mengeluarkan `div` berkelas `amok` yang memuat
++       `pre` berisi satu `span.line` per baris, dengan setiap token berupa elemen `code` yang
++       kelas-kelasnya menyebut aksennya (`keyword`, `string`, `type`, …) dan, untuk term atau
++       tipe, perannya (`binding` atau `usage`), sehingga stylesheet yang menentukan warnanya.
++       Keduanya adalah `CommonFormattable`, basis harlequin untuk formattable HTML semacam itu.
++       Tanpa impor tersebut, blok kode ditampilkan sebagai `pre` dan `code` polos dengan kelas
++       `language-scala`.
+
+% 2 1 0 0d8011a435673c431470bc582ae1936b
+
+% 3 1 0 19ce5d3108cc60cb028f9736dccd0a2d
+
+% 0 1 0 140d3025188fe23c1673327f094c0280
+
+% 0 1 0 1bd5a9fed498d08d13bb343f54211fed
+
+% 0 1 0 060f2e9fb1a183830ed4efcdfe3f0cbd
+
+% 1 1 0 0d9ea6265143042112b7c55a97486228
+
+% 1 1 0 13b822186d00d62e19bca0b9f0cbfe69
+
+@ 0 4 0 125d6a32994c8eee02c73dbd1ffb72de
++   entry .scalaFormattable   menyorot blok kode `scala` sebagai elemen `code` berkelas
++       Menerima blok yang info string-nya diawali `scala` dan menolak yang lain.
++   entry .javaFormattable   menyorot blok kode `java` sebagai elemen `code` berkelas
++       Menerima blok yang info string-nya diawali `java` dan menolak yang lain.
+
+@ 0 1 0 1e0230b6478b6673039d9d2f4ddf0f77
++ entry .LeafBuilder   builder internal parser untuk blok yang memuat teks: paragraf atau blok kode
+
+% 1 1 0 049f6a728d69fd3c095f0e5c6b8c7d0c
+
+% 2 1 0 17432b352b2dba1a1e6c18d0b2fe0801
+
+@ 0 4 0 0f637888a792c1f51378f01a0e57d6dc
++       Bukan untuk digunakan langsung: bagian dari keadaan kerja parser blok, yang
++       mengakumulasi baris-baris sebuah blok daun dan menyelesaikannya menjadi `Layout`.
++       `finish`-nya me-resolve blok terhadap referensi tautan yang telah dijumpai sejauh ini.
++       `ParagraphBuilder`, `FencedCodeBlockBuilder` dan `IndentedCodeBlockBuilder` adalah
++       case-nya.
+
+@ 0 1 0 1f6f94f1750d210c12d582950d320768
++ entry .ContainerBuilder   builder internal parser untuk blok yang memuat blok lain
+
+% 1 1 0 18568ed14d62370d0d0768592320aff6
+
+% 2 1 0 0811cfc3a842e9da0e69a0adf4f54a08
+
+@ 0 4 0 094b3e9dd209e6491a324572904e4381
++       Bukan untuk digunakan langsung: keadaan kerja parser blok untuk dokumen, block quote,
++       list, dan butir list. Ia memegang buffer `children` yang sudah selesai, `tryContinue`
++       menentukan apakah sebuah baris melanjutkan kontainer dan melucuti prefiksnya, `finish`
++       menghasilkan `Layout`, dan `closesOnBlank` menyatakan apakah baris kosong mengakhirinya.
+
+@ 0 1 0 0924c3d8f7a3980a191eff6fc1fde062
++ entry .DocumentBuilder   kontainer akar internal parser, terbuka hingga akhir input
+
+% 1 1 0 055cc6e0313344c70dcb1252ca6f359a
+
+% 2 1 0 1f8001ae56f60f2c1bedd21c8e02d31c
+
+@ 0 2 0 1f196833796b02b61235dce8d5f558fb
++       Bukan untuk digunakan langsung. Berlanjut pada setiap baris dan selesai tanpa
++       menghasilkan apa pun: anak-anaknya adalah dokumen itu sendiri.
+
+@ 0 1 0 1ff4b1fd544b6d86013f9a04908dd064
++ entry .BlockQuoteBuilder   builder internal parser untuk `Layout.BlockQuote`
+
+% 1 1 0 0f89b251ce990dfb1051c3f7131f2cb9
+
+% 2 1 0 1a7ac161e516a40f1c0af1585c7c74a4
+
+@ 0 3 0 18a9d8d8b77e977500cda224af61d219
++       Bukan untuk digunakan langsung. Berlanjut pada baris yang diawali hingga tiga spasi dan
++       `>`, dengan melucuti penanda itu beserta satu spasi sesudahnya, dan selesai menjadi
++       `Layout.BlockQuote` dari anak-anaknya.
+
+@ 0 1 0 08ba52be2b70ba4618add5c1f633bae3
++ entry .ListItemBuilder   builder internal parser untuk satu butir list
+
+% 1 1 0 09ac06128a0f433c0b40c639638eaa53
+
+% 2 1 0 0f05f345c6beeb5a107db26d8d06392e
+
+@ 0 4 0 1aa558242c3b3db6043d62d1b47db70c
++       Bukan untuk digunakan langsung. Berlanjut pada baris yang diindentasi setidaknya hingga
++       kolom konten butir (`indent`), atau pada baris kosong; `hadBlank` mencatat baris kosong
++       yang setelahnya butir kosong ditutup. `finish`-nya hanyalah placeholder: builder list
++       yang melingkupinya mengumpulkan sendiri anak-anak sebuah butir.
+
+@ 0 1 0 166ac8929b5071730e35e9b3bf862585
++ entry .BulletListBuilder   builder internal parser untuk `Layout.BulletList`
+
+% 1 1 0 168ce8b95911492c0e40efc4edc9b0bd
+
+% 2 1 0 148309ae60b61701182d195f5042e211
+
+@ 0 4 0 03ce5d19736dd317185adc9e0d80165a
++       Bukan untuk digunakan langsung. Mengumpulkan `items`, masing-masing berupa list blok,
++       untuk list dengan satu karakter `marker` (`-`, `*` atau `+`); `loose` disetel bila baris
++       kosong memisahkan butir-butir, dan `pendingBlank` selama hal itu sedang ditentukan.
++       Selesai menjadi `Layout.BulletList` yang rapat kecuali longgar.
+
+@ 0 1 0 1bb5c2779b7996d50260236e9bd66f36
++ entry .OrderedListBuilder   builder internal parser untuk `Layout.OrderedList`
+
+% 1 1 0 1e4fc4fc08cf43971da797a75ba70ba0
+
+% 2 1 0 0b4f99c3c6c53695001fec0dfd20d0ef
+
+@ 0 2 0 14f096d3c188b4210bde337611c696d7
++       Bukan untuk digunakan langsung. Seperti `BulletListBuilder`, untuk list bernomor dengan
++       angka `start` dan `delimiter` `.` atau `)`. Selesai menjadi `Layout.OrderedList`.
+
+@ 0 1 0 064cab8a42f8170117c6e8545b6d11dd
++ entry .ParagraphBuilder   builder internal parser untuk `Layout.Paragraph` atau heading setext
+
+% 1 1 0 14a258291c01df020b19e6fb9562277f
+
+% 2 1 0 1de76b3dede09b771249a6735d30f70e
+
+@ 0 7 0 1b800c905ce010e019b32fa719b54695
++       Bukan untuk digunakan langsung. Mengakumulasi baris dengan `addLine`, dengan melucuti
++       spasi putih di awal; `isEmpty` menyatakan apakah ia tidak memiliki baris. Saat `finish`
++       ia lebih dulu mengekstrak definisi referensi tautan dari awal teksnya, menambahkannya ke
++       referensi dokumen, dan menghasilkan `Layout.Paragraph` dari teks yang tersisa — atau
++       tidak menghasilkan apa pun, jika paragraf itu hanya berisi definisi.
++       `toHeading(level, refs)` melakukan hal yang sama untuk garis bawah setext, dengan
++       menghasilkan `Layout.Heading`. Teks paragraf diurai untuk konten inline belakangan,
++       setelah referensinya lengkap.
+
+@ 0 1 0 05a2501224674fc40a1d310220df65bc
++ entry .FencedCodeBlockBuilder   builder internal parser untuk `Layout.CodeBlock` ber-fence
+
+% 1 1 0 122b924478cea5030144bf0a54cf3319
+
+% 2 1 0 129d42ccf15b8f8e188fe70f5044f232
+
+@ 0 3 0 0a181cb6fe1616951d3dd82f25e786e5
++       Bukan untuk digunakan langsung. Mengingat karakter, panjang, dan indentasi fence, serta
++       info string yang dipotong pada spasi putih, mengumpulkan baris dengan `addLine`, dan
++       selesai menjadi `Layout.CodeBlock` yang isinya adalah baris-baris tersebut yang
++       digabungkan dengan baris baru setelah masing-masing.
+
+@ 0 1 0 0b47d69bd56341c508c78cca523b9698
++ entry .IndentedCodeBlockBuilder   builder internal parser untuk `Layout.CodeBlock` berindentasi
+
+% 1 1 0 196c30aab5f5cf930b4cd523df4d41ba
+
+% 2 1 0 07381a89c773e3da084b9259c170073c
+
+@ 0 2 0 116037408d0b2ace0562415b605fbd03
++       Bukan untuk digunakan langsung. Mengumpulkan baris dengan `addLine`, membuang baris
++       kosong di akhir saat `finish`, dan menghasilkan `Layout.CodeBlock` dengan info string
++       kosong.
+
+@ 0 1 0 1c64e7b384e2530b18d32d908513394b
++ entry .InlineData   payload internal parser untuk sebuah node dalam list kerja parser inline
+
+% 1 1 0 0a6721d177a3799919cba330d345054b
+
+% 2 1 0 1dee7f5cba0a356601cabf6378762649
+
+@ 0 7 0 13205e4bc4ff02fa08342b855661c562
++       Bukan untuk digunakan langsung: sealed trait berisi bentuk-bentuk antara parser inline.
++       Parser inline men-tokenisasi paragraf menjadi linked list ganda berisi `InlineNode`,
++       masing-masing memegang sebuah `InlineData` — teks, code span, HTML inline, jeda baris,
++       tautan atau gambar, penanda kurung siku, atau deret pemisah — lalu me-resolve penekanan
++       dengan algoritma pemisah CommonMark dan mengonversi list tersebut menjadi `Prose`.
++       `TextData`, `CodeData`, `HtmlInlineData`, `SoftbreakData`, `LinebreakData`, `LinkData`,
++       `ImageData`, `EmphasisData`, `StrongData`, `BracketData` dan `DelimData` adalah case-nya.
+
+@ 0 1 0 00d95a814f22aedf005b41cc6f9f2c57
++ entry .TextData   internal parser: deret teks literal dalam list inline
+
+% 1 1 0 0dcfea5a7e24ded604fa5915c0e31f95
+
+% 2 1 0 1f814b23f77e38de08d9cf15b564823f
+
+@ 0 1 0 1457a1077f621c130322e168c3a7afb5
++       Bukan untuk digunakan langsung; menjadi `Prose.Textual`.
+
+@ 0 1 0 1fce4bd07b0f322f1e5059dd16149c00
++ entry .CodeData   internal parser: code span dalam list inline
+
+% 1 1 0 1913c4ff48b2922e069ed238e94f31ce
+
+% 2 1 0 09d7c76602a6230617936d19c0b08551
+
+@ 0 1 0 05327157d186a41207475908e1b95775
++       Bukan untuk digunakan langsung; menjadi `Prose.Code`.
+
+@ 0 1 0 1dd58aa4095343c800fb3ca9f2b6a8f6
++ entry .HtmlInlineData   internal parser: tag HTML inline mentah dalam list inline
+
+% 1 1 0 1430b6f706c320021f24d2f63113c420
+
+% 2 1 0 1b0beb091b31e3bb0c0b3700bd045d62
+
+@ 0 1 0 15bd0cf48d986d60072de3bcb6d1ce00
++       Bukan untuk digunakan langsung; menjadi `Prose.HtmlInline`.
+
+@ 0 1 0 08599711858959891433c27b369063f0
++ entry .SoftbreakData   internal parser: jeda baris lunak dalam list inline
+
+% 1 1 0 1fc500690d2a8c0b08dd9ef2e94cbd9c
+
+% 2 1 0 119425d66b824bec0ae05e1f5cccd7f5
+
+@ 0 1 0 189d36dbdd0246cb166a2ca2dfb21ef3
++       Bukan untuk digunakan langsung; menjadi `Prose.Softbreak`.
+
+@ 0 1 0 0ea037f85c9e225d15ffd9ea533c9339
++ entry .LinebreakData   internal parser: jeda baris keras dalam list inline
+
+% 1 1 0 02b58459e0c207c41f3f88381e500f31
+
+% 2 1 0 19bcb7a3e4ffe65701c7e58edeeb0fb4
+
+@ 0 1 0 0c8e3686d97ebc6301f1c71a66899a43
++       Bukan untuk digunakan langsung; menjadi `Prose.Linebreak`.
+
+@ 0 1 0 052a1a20ff9402e71dccb6d0e171d49c
++ entry .LinkData   internal parser: tautan yang sudah di-resolve, dengan tujuan, judul, dan node kontennya
+
+% 1 1 0 09cc2903c9fe739d1dad9baed406072a
+
+% 2 1 0 0ead3b5771e4c95707211f701b2e598c
+
+@ 0 1 0 1ac7f5c1227ebd171a7be85b6061461e
++       Bukan untuk digunakan langsung; menjadi `Prose.Link`.
+
+@ 0 1 0 0d91dbd2a3aaa79f1f64b978aa6ac1e2
++ entry .ImageData   internal parser: gambar yang sudah di-resolve, dengan tujuan, judul, dan node kontennya
+
+% 1 1 0 055a98c672cfe8c4140a1c102eaa155e
+
+% 2 1 0 03fe4f15feb6e3d9142bf150949828e7
+
+@ 0 1 0 1d270e4694be1a3e0eaf8aac45b5442f
++       Bukan untuk digunakan langsung; menjadi `Prose.Image`.
+
+@ 0 1 0 07df411491eda7330b67be2a933fb550
++ entry .EmphasisData   internal parser: penekanan yang membungkus list node inline
+
+% 1 1 0 00048d946170103e154d4d167c343077
+
+% 2 1 0 0195201de8f6252b087def08a87befeb
+
+@ 0 2 0 18c6d39e08f5f2c30f3fc291cb1521ba
++       Bukan untuk digunakan langsung; disisipkan oleh algoritma penekanan sebagai pengganti
++       sepasang deret pemisah yang cocok, dan menjadi `Prose.Emphasis`.
+
+@ 0 1 0 140cfd017f61cb661d94d30107d23fad
++ entry .StrongData   internal parser: penekanan kuat yang membungkus list node inline
+
+% 1 1 0 1500dcf4b30704201c8376cf35e91c13
+
+% 2 1 0 0ca85185133af0e308f1ecf3bbae7dd6
+
+@ 0 1 0 188fb6d1904e792814e4206244121144
++       Bukan untuk digunakan langsung; menjadi `Prose.Strong`.
+
+@ 0 1 0 1011d0b8f3aeaa3c156f036cff8b90f8
++ entry .BracketData   internal parser: penanda `[` atau `![` yang menunggu kurung siku penutupnya
+
+% 1 1 0 15fe67f741a3b8f816c956fb22e45d6e
+
+% 2 1 0 15c9ac4c07d0decb06a7fce91ec99d48
+
+@ 0 3 0 1a2ec64808f1a8ee065cd092b293adba
++       Bukan untuk digunakan langsung. `isImage` menyatakan apakah kurung siku itu membuka
++       gambar; begitu kurung siku penutup terlihat, penanda itu diganti dengan tautan atau
++       gambar, dibiarkan sebagai teks literal, atau dilewati jika tautan yang memuatnya telah
++       menonaktifkannya.
+
+@ 0 1 0 13db23491bb9e0f20a08e7de085805a7
++ entry .DelimData   internal parser: deret pemisah `*` atau `_`, dengan sifat flanking-nya
+
+% 1 1 0 1aa7153daa20741407f15c046f0d9905
+
+% 2 1 0 1b8935ee30bcd90c1840e0b6ea3b52c6
+
+@ 0 3 0 129859f4b3a8d43a1864872d1fa97dfd
++       Bukan untuk digunakan langsung. Memegang `char` pemisah, `length` deret yang tersisa
++       (dikurangi seiring algoritma penekanan memakainya), dan apakah deret itu dapat membuka
++       (`canOpen`) atau menutup (`canClose`) penekanan menurut aturan left-flanking dan
++       right-flanking.
+
+@ 0 1 0 19675bf800290d7c11edcbcfd33f08f3
++ entry .InlineNode   internal parser: sebuah node dari linked list ganda milik parser inline
+
+% 1 1 0 0cb386d46cd4be9c1861206697df0112
+
+% 2 1 0 027a58e4a48dca2318f06a635bfac66c
+
+@ 0 2 0 1f964a2914992a900fed0a9d0a0b28f4
++       Bukan untuk digunakan langsung. Memegang `data`, `prev` dan `next` yang mutabel, yang
++       ditulis ulang di tempat oleh algoritma penekanan.
+
+@ 0 1 0 07aced0a4fd9ae0d1e776c5ae8716161
++ entry .InlineList   internal parser: linked list ganda berisi node milik parser inline
+
+% 1 1 0 1e92513cd5f9920416e6541b346caea8
+
+% 2 1 0 11f8d0b40536c480119a4529213bc8b9
+
+@ 0 3 0 163dd1a8171b62060f5b28eb45bc9f7d
++       Bukan untuk digunakan langsung. `first` dan `last` adalah ujung-ujungnya; `append`
++       menambahkan node yang memegang sebuah `InlineData`, `insertAfter` dan `remove`
++       menyambung ulang list, dan `iterator` menelusurinya dari node pertama.
+
+@ 0 1 0 01f82dd88a5e6bef0af97de0dc0e314b
++ entry .BulletMarker   internal parser: penanda bullet list yang dikenali pada sebuah baris
+
+% 1 1 0 0df8782086ccf24d0a80dea97c9947f0
+
+% 2 1 0 1ec26a6b15de333713954f1c81462ae2
+
+@ 0 2 0 060673e7d6c048a60bfa49aaed02d88d
++       Bukan untuk digunakan langsung. `char` penanda, kolom tempat konten butir dimulai
++       (`contentIndent`), dan sisa baris (`rest`) setelah penanda.
+
+@ 0 1 0 1ff7ce3e4a43381913cd8ee3b389e85a
++ entry .OrderedMarker   internal parser: penanda list berurutan yang dikenali pada sebuah baris
+
+% 1 1 0 089afe79f7c8ae9209dc31aeb8f7e3d8
+
+% 2 1 0 078a0d79b5636eb201ad93ae269f1a39
+
+@ 0 2 0 039b4d978084f4d508084502cc7fe82d
++       Bukan untuk digunakan langsung. Angka `start`, `delimiter` `.` atau `)`, kolom tempat
++       konten butir dimulai (`contentIndent`), dan sisa baris (`rest`).
+
+@ 0 1 0 17580ed67b314a150ab2a58bec2a6720
++ entry .EntityMatch   internal parser: entitas HTML atau referensi karakter numerik yang sudah didekode
+
+% 1 1 0 15dc2fba3f2f6f721bd2089ac295da46
+
+% 2 1 0 08adc2922e9e3a9d1e7f4a72d6c9b547
+
+@ 0 1 0 09ab7336038313f00090b288830cff49
++       Bukan untuk digunakan langsung. Teks `decoded` dan offset `end` setelah referensi.
+
+@ 0 1 0 1d3eecce990e7d261705e7284a444377
++ entry .CodeSpanMatch   internal parser: code span backtick yang dikenali
+
+% 1 1 0 16b40fe40d2d6f720bc352401d42b3a0
+
+% 2 1 0 01c7bdf01f40081c0e9e202e01ab57e6
+
+@ 0 2 0 05b6b499f524e9b31a808142c508e4b0
++       Bukan untuk digunakan langsung. `content` span itu, dengan pelucutan satu spasi di
++       sekelilingnya sesuai spesifikasi sudah diterapkan, dan offset `end` setelah backtick
++       penutup.
+
+@ 0 1 0 1e5b266793867bf91cbabf0bdfc22066
++ entry .AutolinkMatch   internal parser: autolink `<…>` yang dikenali
+
+% 1 1 0 1006c5937d0fe81d12aa9ca933f24cf5
+
+% 2 1 0 0a488cda5a0864610bc214757de7e983
+
+@ 0 2 0 043b03e7dc51bd5609a511c7dba31943
++       Bukan untuk digunakan langsung. `Prose.Link` untuk URL atau alamat email, dan offset
++       `end` setelah `>` penutup.

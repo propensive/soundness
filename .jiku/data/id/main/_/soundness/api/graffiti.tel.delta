@@ -1,0 +1,56 @@
+jiku 2 language
+
+@ 0 36 0 198a1bd6115e94501dc202c78e443e14
++   entry .media   tipe media setiap halaman: `text/html; charset=UTF-8`
++       Given `Media` untuk setiap `page <: Archetype`, dalam cakupan implisit, yang darinya
++       `Servable` disintesis di mana pun handler HTTP mengembalikan sebuah halaman.
++   entry .renderable   menampilkan halaman apa pun sebagai elemen `<html>` yang lengkap
++       Given `Renderable in "html"` untuk setiap `page <: Archetype`, dalam cakupan implisit:
++       given inilah yang dipanggil oleh ekstensi `page.html` milik honeycomb, menghasilkan
++       elemen `<html>` dengan `<head>`-nya (judul, stylesheet, metadata) dan `<body dir="…">`.
++       Halaman yang mendefinisikan anggota `html`-nya sendiri membayangi ekstensi itu alih-alih
++       gagal dikompilasi.
++   entry .streamable   mengalirkan dokumen halaman apa pun yang telah ditampilkan sebagai teks
++       Given `Streamable by Text` untuk setiap `page <: Archetype`, yang memerlukan `Monitor`
++       dan `Probate` dalam cakupan: `document` halaman ditampilkan sambil dialirkan, di dalam
++       cakupan pengawasan tempat server berjalan, tanpa ada yang di-buffer. `page.read[Text]` di
++       bawah `supervise` adalah seluruh dokumen, diawali doctype.
++   entry #content   materi utama halaman; satu-satunya anggota yang harus didefinisikan halaman konkret
++       Konten flow: sebuah `P`, sebuah `Div`, fragmen berisi beberapa elemen. `frame` setiap fitur
++       membungkus atau mengapit konten ini.
++   entry #pageTitle   `<title>` dokumen; kosong kecuali di-override atau diatur oleh `Headline` atau `Dashboard`
++   entry #direction   arah penulisan, `HDir.Ltr` secara bawaan
++       Diatur sebagai `dir` pada `<body>`, karena `<html>` tidak menerima atribut global di
++       sini. Setiap tata letak hanya memakai properti logis (`inline-size`, `inline-start`),
++       sehingga `HDir.Rtl` menukar verso dan recto di peramban dan CSS yang dihasilkan sama
++       persis byte demi byte.
++   entry #frame   pipeline pembungkusan: konten sebagaimana dibingkai oleh setiap fitur sejauh ini; protected
++       `content` pada dasarnya. Trait tata letak meng-override-nya sebagai dekorasi atas
++       `super.frame`, sehingga fitur-fitur bersarang dalam urutan linearisasi; penulis halaman
++       memakai hook fitur-fitur itu sebagai gantinya.
++   entry #styles   akumulator stylesheet: aturan setiap fitur sejauh ini; protected
++       Kosong pada dasarnya; setiap fitur meng-override-nya sebagai `super.styles + ownRules`.
++       `css` adalah nilai akhirnya.
++   entry #head   akumulator metadata `<head>`: elemen setiap fitur sejauh ini; protected
++       Fragmen kosong pada dasarnya; trait metadata meng-override-nya sebagai fragmen berisi
++       `<meta>` atau `<link>` miliknya sendiri dan `super.head`.
++   entry #stylesheetUrl   tempat stylesheet disajikan, jika halaman menautkannya alih-alih menyematkannya
++       `Unset` secara bawaan, sehingga stylesheet disematkan dalam elemen `<style>` dan halaman
++       bersifat mandiri. Bila diatur, bagian kepala merujuknya dengan `<link rel="stylesheet">`
++       sebagai gantinya, dan aplikasi menyajikan `css` di alamat itu, sehingga situs dengan
++       banyak halaman menyajikan satu stylesheet.
+
+@ 0 3 0 042cb0ec4bbf559d0c353e3d899b9538
++       `Hero(headline)` menambahkan di depan sebuah `<section class="graffiti-hero">` yang memuat
++       `<h1>` berisi headline dan apa pun yang disediakan slot `#hero` di bawahnya, diratakan ke
++       tengah dengan padding vertikal yang lapang.
+
+@ 0 4 0 160e1e4281b84aa303afc428fa3197f6
++   entry .heroClass   kelas CSS spanduk: `graffiti-hero`
++   entry #hero   materi spanduk tambahan di bawah headline; kosong hingga di-override
++   entry #heroBanner   spanduk yang ditampilkan, sebuah `<section>`; protected, override untuk menyusun ulang strukturnya
++   entry #heroStyles   aturan fitur ini, padding dan teks rata tengah; protected, override untuk mengubah gayanya
+
+@ 0 2 0 185101f9c058401b05c3e95671507d7f
++ entry .ThemeColor   menambahkan `<meta name="theme-color">` ke bagian kepala
++     `ThemeColor(color)` menerima warna sebagai teks warna CSS, seperti `t"#336699"`.

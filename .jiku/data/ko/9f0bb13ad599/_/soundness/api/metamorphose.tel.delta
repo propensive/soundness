@@ -1,0 +1,75 @@
+jiku 2 language
+
+@ 0 1 0 156914880018765e15b73637402051e7
++ info   되돌릴 수 있는 재배열로서의 순열, 계승 진법 역위 테이블로 압축 저장됨
+
+@ 0 7 0 0b0b3fa346652b010b400ba0e2dc5136
++     내부적으로 순열은 계승 진법으로 쓴
++     [역위 테이블](https://en.wikipedia.org/wiki/Inversion_(discrete_mathematics)),
++     즉 `Factoradic`입니다. 순열을 유일하게 식별하는 정수 하나이므로 순열은 저장하고 열거하기에
++     간결하며, `Permutation.bySize(n)`은 `n!`개의 순열 모두를 순서대로 나열합니다. *n*개
++     요소의 순열은 정보 이론적 최솟값인 O(*n* log *n*) 비트를 차지합니다. `Factorial`은 이
++     인코딩의 바탕이 되는 계승을 제공합니다.
+
+@ 0 1 0 1d26461196f23b53060f7a77f7f68e42
++ entry .Permutation   시퀀스의 되돌릴 수 있는 재배열, 계승 진법 역위 테이블로 저장됨
+
+% 0 1 0 12f1691e82eb607a119924e35c1f9b25
+
+% 0 3 0 191ec179f21eac24041f768279364dba
+
+@ 0 7 0 15bf6ad78c4a6277137f8ef993e37197
++       리스트에 적용하면 요소들을 재배열하며(`#apply`), `#inverse`는 그것을 되돌립니다. 순열은
++       자신이 만들어진 길이를 기록하지 않고, 자신이 재배열하는 앞쪽 위치들, 즉 `#extent`만
++       기록합니다. 어떤 크기의 항등 순열이든 `Permutation(Factoradic(0))`이며,
++       `Permutation(Sequence(0, 2, 1))`은 `Permutation(Sequence(0, 2, 1, 3, 4))`와 같습니다.
++       이는 유한 개의 자연수만 옮기는 자연수의 순열입니다. 더 긴 리스트에 적용하면 처음
++       `#extent`개 요소를 재배열하고 나머지는 그대로 둡니다.
+
+@ 0 8 0 08eefffb16b65507134784a8c70cfbc2
++         column  케이스
++         column  코드
++         column  메시지
++         column  참고
++         row  `BaseRange(value, base)`  1  _the value `value` is too large for its positional base `base`_  `Factoradic(List(…))`에 주어진 자릿수가 그 자리의 기수보다 작지 않음
++         row  `DuplicateIndex(index, element)`  2  _the index `index` was duplicated at `element`_  `Permutation(Sequence(…))`가 어떤 인덱스를 두 번째로 만남; `element`는 그것이 다시 나타난 위치
++         row  `InvalidIndex(last, max)`  3  _the index `last` appears, but every index should be in the range 0-`max`_  `Permutation(Sequence(…))`에 주어진 인덱스가 음수이거나 시퀀스 길이보다 작지 않음
++         row  `TooShort(length, min)`  4  _the input, of size `length`, is too short for the permutation of size `min`_  `Permutation#apply`에 순열의 범위보다 짧은 리스트가 주어짐
+
+@ 0 23 0 0231e4924be1658c1bc45d381f39ea72
++           `BaseRange`, `DuplicateIndex`, `InvalidIndex`, `TooShort`의 열거형으로, 각각 메시지가
++           언급하는 값들을 가집니다. 각각이 언제 발생하는지는 `Permutation.Error`를
++           참고하십시오. 각 케이스는 오류의 보조 코드인 1부터 4까지의 `#number`를 가집니다.
++       entry #number   사유의 보조 오류 코드, 1부터 4까지
++     entry .communicable   각 `Permutation.Error.Reason`을 메시지로 렌더링함
++     entry #reason   순열을 만들거나 적용할 수 없었던 이유
++   entry #factoradic   계승 진법으로 나타낸 순열의 수
++   entry #extent   순열이 재배열하는 앞쪽 위치의 수: 옮기는 마지막 위치보다 하나 큼
++       항등 순열이면 0입니다. `#extent`부터의 모든 위치는 고정됩니다.
++   entry #inversions   역위 테이블: 각 위치에 대해, 더 큰 인덱스를 가진 앞쪽 위치의 개수
++       처음 `#extent`개 위치마다 하나씩, 순서대로 항목이 있습니다. 위치 *i*의 항목은 최대
++       *i*이므로 기수 *i* + 1의 자릿수이며, 이것들이 최하위 자리부터 나열한 `#factoradic`의
++       자릿수입니다. 옮겨진 모든 위치 뒤에서 제자리에 머무는 위치는 그 앞에 더 큰 인덱스가
++       없으며, 그래서 뒤쪽의 고정된 위치는 수에 아무것도 더하지 않습니다.
++   entry #expansion   재배열된 인덱스: `0`부터 `extent - 1`까지에 순열을 적용한 것
++       `.apply`에 주어진 인덱스들 중 옮겨지는 마지막 것까지입니다.
++       `Permutation(Sequence(3, 1, 4, 2, 0, 5))`에 대해서는 `List(3, 1, 4, 2, 0)`입니다.
++       `#extent`와 길이가 같으므로, 순열이 제자리에 두는 뒤쪽 인덱스는 생략됩니다.
++   entry #apply   리스트를 재배열하거나, 한 위치가 요소를 가져오는 인덱스를 냄
++       `permutation(list)`는 `#extent` 이상의 길이를 가진 리스트를 재배열하며, 그렇지 않으면
++       `TooShort`로 `Permutation.Error`를 발생시킵니다. 더 긴 리스트는 처음 `#extent`개 요소가
++       재배열되고 나머지는 제자리에 남습니다.
+
+@ 0 1 0 01cf5a1c79149f4814f8f1324782e4d9
++ entry .Factoradic   계승 진법으로 나타낸 음이 아닌 정수, 역위 테이블을 쓰는 방식
+
+@ 0 9 0 09b0fffac4d2358314803651c90f4b7a
++   entry .apply   자릿수로 만든 계승 진법 수, 최상위 자리부터이며 각각 기수보다 작은지 검사됨
++       마지막 자릿수는 기수가 1이므로 0이어야 하고, 그 앞의 자릿수는 기수가 2이며, 그런
++       식입니다. 기수보다 작지 않은 자릿수는 `BaseRange`로 `Permutation.Error`를 발생시키므로
++       `Tactic[Permutation.Error]`가 필요합니다. case 클래스 생성자 `Factoradic(number)`는
++       `BigInt`를 직접 받습니다.
++   entry #number   `BigInt`로 나타낸 정수
++   entry #expand   수의 자릿수, 최상위 자리부터이며 앞쪽 0 없음
++       `Factoradic(0).expand`는 `Nil`이며, 그 밖에는 리스트가 항상 0인 일의 자리로 끝납니다.
++       이를 뒤집은 것이 순열의 `#inversions`입니다.

@@ -1,0 +1,154 @@
+jiku 2 language
+
+@ 0 1 0 1ae441d23767a7ca1696a7c3722999e9
++ entry .Ratel   RaTEL 이미지: 매핑된 파일에서 임의 접근할 수 있도록 배치된 TEL 문서와 그 스키마
+
+@ 0 9 0 0d52bfbd3f8c06af1604bc618e01e9e1
++       RaTEL은 TEL의 임의 접근 인코딩입니다. BinTEL이 앞에서 뒤로 읽히는 데 비해, RaTEL
++       이미지는 제자리에서 읽힙니다. 모든 구조체 타입은 고정 너비의 *행*을 가지며, 행에는
++       스키마가 정하는 오프셋에 멤버마다 *슬롯*이 있습니다. 한 레코드 타입의 인스턴스들은
++       *테이블*을 이루고, 가변 너비 값은 오프셋으로 주소가 지정되는 영역에 놓이며, 키가 있는
++       멤버와 `index`로 선언된 멤버에 대한 *인덱스*(각각 B+트리)는 조회를 몇 페이지를 거치는
++       하강으로 만듭니다. `Ratel`은 값으로서의 이미지(그 바이트 `data`)이며
++       `Encodable in Data`이므로, galilei의 `claim`이 그것을 게시합니다. 객체 `Ratel`이 이미지를
++       쓰며(`encode`), 이미지는 그것을 담은 무엇이든 aperture의 `open`으로 `Ratel`로서 열어
++       읽고, 쓰기용으로 열어 제자리에서 변경합니다.
+
+@ 0 5 0 198128dbfdf7e814075d0cf618c1553c
++       이미지는 명세의 상태 중 하나에 있습니다. 쓰이는 것과 게시되는 것은 *봉인된* 이미지로,
++       조밀하고, 결코 바뀌지 않으며, 얼마든지 많은 리더가 공유합니다. 문서를 소유하는 단 하나의
++       프로세스는 *봉인되지 않은* 작업 이미지를 유지하며, 그것을 있는 자리에서 변경하고, 게시할
++       때 봉인합니다. 변경되고 있는 이미지는 *더티*이며, 어떤 리더도 그것을 열지 않습니다.
+
+@ 0 4 0 187696732fd02be50d880edc17213d9b
++       `Ratel of T`는 `T` 타입 값의 이미지로, `T`에서 파생된 스키마 아래 쓰인 것이며
++       `value.ratel`이 주는 것입니다. 그것을 위해 확보한 이름으로 게시되고 그 타입으로 열리므로,
++       case 클래스가 게시자와 그 리더들이 공유하는 유일한 선언이 됩니다.
+
+@ 0 58 0 041d8a79c0f609020f6021c492d1c381
++       이미지는 항상 합성된 스키마를 그 시그니처와 함께 지니며, 봉인된 이미지는 문서의 값 해시를
++       지니고 본문과 헤더의 다이제스트를 지닐 수 있습니다. 작업 이미지는 바이트 결정적이지
++       않지만, 봉인된 이미지는 바이트 결정적입니다. 그 바이트는 문서만의 함수입니다.
++   entry #Topic   알려져 있다면 이미지가 담는 값의 타입: `Ratel of Cast`
++   entry .encode   타입이 할당된 `Tel.Element` 루트를 명세의 정규 라이터로 만든 RaTEL 이미지
++       `Ratel.encode(element, schema, codecs, digests)`는 문서를 `schema` 아래에 배치하는데,
++       스키마는 선언된 그대로(계층과 함께) 주어지며 시그니처 옆에 BinTEL로 내장됩니다. `codecs`의
++       기본값은 `Tel.Codec.Bindings.all`이고, `digests`(기본값 `true`)는 다이제스트 섹션을
++       추가합니다. 쓰는 것은 봉인된 이미지입니다. `Ratel.Error`를 발생시킵니다.
++       `SchemaUnlayoutable`(`↯/t.5.11`), `CodecUnresolved`(`↯/t.5.19`), 바이트가 스칼라가 선언한
++       너비가 아닌 값에 대한 `WidthMismatch`
++       (`↯/t.5.22`), 스키마가 기술하지 않는 모델에 대한 `Unencodable`, 2 GiB 이상의 이미지에 대한
++       `Oversized`가 그것입니다. 그리고 코덱이 거부하는 값에 대해서는
++       `Tel.Error(EncodingRejected)`를 발생시킵니다. 확장 `tel.ratel(schema)`,
++       `element.ratel(schema)`, `value.ratel`이 이것을 호출합니다.
++   entry .openable   `Viewable`인 것(경로, 이미지, 손에 든 `Terrain`)을 제자리에서 읽기 위해 `Ratel`로 엶
++       `source.open[Ratel]()`은 소스의 `zephyrine.Viewable` 인스턴스를 통해 소스의 `Terrain`
++       뷰를 빌려주고, 헤더를 복사해 검사하고, 내장된 스키마를 디코딩하고, 시그니처를 다시
++       계산하고, 레이아웃을 도출해 테이블 디렉터리와 인덱스 디렉터리를 그에 대조해
++       검사한 뒤(`↯/t.5.1`–`↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28`, `↯/t.5.29`), 블록에
++       `Ratel.Reader`를 주며, 접근자 `ratel`이 그것을 가리킵니다. 요청받기 전에는 그 밖의
++       아무것도 읽지 않습니다. 리더는 뷰를 캡처하며, 블록보다 오래 살 수 없습니다. 플래그는
++       `Ratel.Flag`입니다.
++
++       `Write`를 포함하는 모드로 열면, 소스는 `Viewable#hold`를 통해 변경할 바이트를
++       빌려주며(파일은 배타적 잠금 아래 매핑되고, `Holding`은 있는 그대로 취해짐), 이미지는
++       소유자가 엽니다. 봉인된 이미지는 봉인이 풀리고, 블록이 이어지는 동안 더티로 표시되며,
++       리더는 `Ratel.Row`와 `Ratel.Rows`의 변경을 받아들입니다. `Ratel` 값처럼 변경할 수 없는
++       소스는 `Unwritable`로 거부됩니다.
++   entry .typedOpenable   `Viewable`인 것을 `Ratel of topic`으로 엶: `topic` 타입 값의 이미지이며, 다른 것은 아님
++       `openable`과 같지만, 스키마 시그니처가 `topic`에서 파생된 스키마의 시그니처가 아닌 이미지는
++       블록이 실행되기 전에 `Mismatched`로 거부됩니다.
++   entry .surveyable   다른 무언가가 빌려주는 뷰에서 이미지를 제자리에서 읽음: 게시된 이름의 `Observer`가 이미지를 열 때 거치는 것
++   entry .typedSurveyable   `surveyable`과 같지만, `topic` 타입 값의 이미지를 위한 것이며 다른 것은 `Mismatched`로 거부함
++   entry .State   이미지를 읽는 상태: `Sealed` 또는 `Unsealed`
++       봉인된 이미지는 조밀하고 변하지 않으며 공유될 수 있습니다. 봉인되지 않은 이미지는
++       소유자가 닫은 작업 이미지입니다. 변경되고 있는 이미지는 더티이며, 아예 읽히지 않습니다.
++   entry .Flag   `open[Ratel]`에 요청할 수 있는 것: `Verify`, `Codecs(bindings)`
++       `Verify`는 블록 전에 리더의 `verify`를 실행해, 명세가 말하는 의미의 검증하는 리더로
++       만듭니다. `Codecs(bindings)`는 이 모듈이 정의하지 않는 인코딩을 위한 코덱을
++       `Tel.Codec.Bindings.all`보다 앞서 바인딩합니다.
++   entry .viewable   이미지를 힙에 놓인 바이트의 뷰로 삼아, 파일처럼 열리게 함
++   entry .Reader   열린 이미지: 그 스키마, 루트 행, 문서 전체에 대한 연산
++     entry #Topic   이 리더의 브랜드: 자기만의 타입으로, 리더가 주는 모든 행이 이것을 지님
++     entry #root   `Ratel.Row of reader.Topic`으로서의 문서 루트
++     entry #schema   이미지가 지닌 합성된 스키마
++     entry #signature   이미지가 지닌 스키마 시그니처, 신뢰된 스키마를 요구하는 리더가 비교함
++     entry #valueHash   헤더가 지니고 있다면 문서의 값 해시
++     entry #materialise   이미지가 인코딩하는 의미 모델, `Bintel.decode`가 줄 형태로
++     entry #verify   다이제스트, 문서 전체, 각 행의 헤더, 각 인덱스를 트리로서 그리고 그 행들에 대조해, 값 해시를 검사함
++     entry #state   이미지가 봉인된 상태로 열렸는지, 작업 이미지로 열렸는지
++     entry #seal   이 이미지의 문서를 봉인된 이미지로 새로 쓴 것: 이력과 상관없이 같은 바이트
++     entry #sealAs   `seal`과 같지만, 한 타입 값의 이미지를 위한 것: `Ratel of topic`, 또는 `Mismatched`
++     entry #repack   이 이미지의 문서를 작업 이미지로 새로 쓴 것: 자랄 여유가 있고 쓰레기가 없음
++   entry .Row   제자리에서 읽는 레코드 하나: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
+
+@ 0 28 0 1dd4ed84314c571a05bb804f43e08b14
++         레코드가 어디에 있는지 말하는 평범한 값(테이블 하나와 레코드 인덱스 하나)입니다. 모든
++         접근자는 `open[Ratel]`의 블록이 주는 대로 `Ratel.Reader`를 컨텍스트로 받으므로, 행은
++         보관하거나 수집하거나 반환할 수 있지만 리더가 주어진 곳에서만 읽힙니다. 그 타입은
++         `Ratel.Row of brand`이며, 브랜드는 행이 나온 리더의 `Topic`이고, 각 접근자는
++         `Ratel.Reader of brand`를 요구합니다. 여러 이미지가 열려 있는 곳에서 행은 자기 리더를
++         통해 읽히며, 다른 이미지의 리더를 통해서도, 블록이 끝난 뒤에도 읽힐 수 없습니다.
++
++         쓰기용으로 열린 이미지에서는 `set`, `unset`, `delete`, `replace`가 레코드를 변경합니다.
++         각각은 무엇이든 쓰기 전에 검사되며(값은 그 스칼라에, 키는 레코드의 형제들의 키에 대조하고,
++         없어서는 안 되는 멤버인지 검사함), `Tel.Error`와 함께 거부된 것은 이미지를 원래대로
++         둡니다. 쓰기용으로 열리지 않은 리더를 통해서는 각각이 사유 `Unwritable`과 함께
++         `Ratel.Error`를 발생시킵니다.
++     entry #Topic   이 행이 나온 리더의 브랜드
++     entry #set   스칼라 멤버에 값을, 반복 가능한 스칼라에 값들을 주거나, 플래그를 있게 만듦
++     entry #updateDynamic   멤버 이름에 대한 대입으로서의 `set`: `row.firstLine = value`는 `first-line`을 설정함
++     entry #unset   없어도 되는 스칼라 멤버를 값 없이 두거나, 플래그를 없게 만듦
++     entry #delete   컬렉션의 일원이어야 하는 레코드를, 그 안의 모든 레코드와 함께 컬렉션에서 빼냄
++     entry #replace   컬렉션에서 레코드의 자리에 값을 넣고, 이제 거기 있는 레코드를 답함
++   entry .Rows   반복 가능한 멤버의 레코드들: `size`, `apply`, `each`, `find`, `where`, `sorted`, 그리고 `insert`와 `move`
++     entry #count   지금 있는 레코드의 개수, 변경 중인 이미지에서는 `size`가 아닐 수 있음
++     entry #insert   값을 새 레코드로서 다른 레코드들 뒤에, 또는 한 위치 앞에 컬렉션에 넣고, 그 레코드를 답함
++         이미지는 쓰기용으로 열렸어야 합니다. 값은 레코드 타입의 문서가 검사되는 것처럼
++         검사되고, 그 키는 다른 레코드들의 키에 대조해 검사되며, 이 모두가 무엇이든 쓰기 전에
++         이루어집니다.
++     entry #move   한 위치의 레코드를 다른 위치로 옮김
++   entry .Cell   `Ratel.Provider`의 레코드가 그 위에 만들어지고, 멤버를 읽어 오는 대상
+
+@ 0 18 0 1fd517c11046daf4088b0b1360dbad9c
++         오류 `↯/s.118.11`: _the RaTEL image cannot be used because `reason`_. `Ratel.Error.Reason`은
++         케이스에 RaTEL 명세의 `↯/t.5` 코드에 따라 1부터 30까지 번호를 매기며, 오류의 볼트 코드가
++         그 코드를 지닙니다(`BadMagic`, `UnsupportedVersion`, `ReservedSet`,
++         `BadLength`, `BadDirectory`, `ExtentsOverlap`, `DigestMismatch`, `BadSignature`,
++         `SchemaUndecodable`, `SignatureMismatch`, `SchemaUnlayoutable`, `BadTableDirectory`,
++         `BadRootTable`, `BadRef`, `BadRecordIndex`, `RowRevisited`, `BadTag`, `BadUtf8`,
++         `CodecUnresolved`, `CodecDecodeFailed`, `CodecNoncanonical`, `WidthMismatch`,
++         `BadIndex`, `BadTree`, `IndexDisagrees`, `NonzeroPadding`, `ValueHashMismatch`,
++         `InvalidState`, `Dirty`, `BadRowHeader`). 그리고 그 분류 밖의 것들로 이어집니다.
++         `NestingLimitExceeded`(31), `Unencodable`(32), `Oversized`(33), 어떤 인덱스도 답하지
++         못하는 조회에 대한 `Unindexed`(34), 행에 없거나, 다른 종류로 있거나, 값이 없는 멤버에
++         대한 `Unknown`(35), `Inapplicable`(36), `Absent`(37), 변경할 수 없는 이미지나 쓰기용으로
++         열리지 않은 리더를 통한 변경에 대한 `Unwritable`(38), 읽을 때 쓰는 스키마와 다른
++         스키마로 쓰인 이미지에 대한 `Mismatched`(39)입니다. `↯/t.5.1`부터
++         `↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28`, `↯/t.5.29`는 이미지를 열 때 발생하고, 나머지는 그것을
++         만나는 접근이나 `verify`가 발생시킵니다. 명세의 선택적 검사인 `CodecNoncanonical`과
++         `NonzeroPadding`은 아직 발생하지 않습니다.
+
+@ 0 3 0 12c36a225e7c93c80260ddc224eb75de
++ entry .key   `@key`: case 클래스 필드를, 그로부터 파생된 스키마에서 그 레코드의 키로 표시함
++     필드가 `key`로 선언되므로, 한 컬렉션의 두 레코드가 그 값을 공유할 수 없으며, 그 타입의
++     RaTEL 이미지는 `find`가 레코드를 조회할 때 쓰는 기본 인덱스를 가집니다.
+
+@ 0 4 0 152d378fa25368d40facdfb2dffe24fa
++ entry .index   `@index(paths)`: 컬렉션인 case 클래스 필드에 대한 보조 인덱스를 선언함
++     각 경로는 `/play`나 `/stage/city` 같은 TELP로, 컬렉션의 요소에서 그 스칼라 멤버로
++     갑니다. 루트 경로 `/`는 스칼라 컬렉션의 값 자체를 인덱싱합니다. 필드는 여러 개를 지닐
++     수 있으며, 각각이 인덱스 하나입니다.
+
+@ 0 3 0 1367738ce54d3f221416bb95346fc53e
++ entry .encoding   `@encoding(name)`: 스칼라인 case 클래스 필드의 바이너리 인코딩을 지정함
++     BinTEL과 RaTEL은 그 값을 텍스트가 아니라 이름에 바인딩된 코덱의 바이트로 저장합니다.
++     코덱은 `u32`, `uuid`와 그 밖의 표준 코덱이거나, 애플리케이션이 바인딩한 것입니다.
+
+@ 0 3 0 11934fe7d1436cd111b3ee05fe22b1da
++ entry .width   `@width(bytes)`: 인코딩된 스칼라 필드의 모든 값이 그 바이트 수임을 약속해, RaTEL이 그 값을 레코드 안에 저장하게 함
++     다른 길이의 값은 쓸 때 거부됩니다. 인코딩이 없거나 `@intern`과 함께 쓴 너비는
++     컴파일되지 않습니다.
+
+@ 0 1 0 1252a394c260c43a081e065f0c23ea7d
++ entry .intern   `@intern`: RaTEL이 스칼라 필드의 서로 다른 각 값을 이미지의 문자열 테이블에 한 번씩 저장하게 함

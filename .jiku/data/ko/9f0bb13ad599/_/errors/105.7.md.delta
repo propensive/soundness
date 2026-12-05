@@ -1,0 +1,53 @@
+jiku 2 language
+
+% 0 1 0 1990139d61bdf161086f5ce67fae7634
+
+@ 0 1 0 16dc2dddf29445001dc821951b256700
++ 키 문서를 요청한 암호의 개인 키로 읽을 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 4 0 17a1300885da038210c3354899399f75
++ 개인 키는 PKCS#8, PKCS#1, SEC1 또는 OpenSSH 고유의 컨테이너 문서에서, 그대로 또는 PEM
++ 아머로 감싼 채로, `PrivateKey[Ecdsa[256]]`처럼 이름 있는 암호의 키로 읽힙니다. 이 오류는
++ 아예 키가 아닌 문서, 다른 알고리즘이나 크기의 키를 담은 문서, 그대로는 쓸 수 없는 문서를
++ 다룹니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 3 0 17c5dabcf166ec4616e8785a29a4a26d
++ column  코드
++ column  사유
++ column  메시지
+
+% 0 1 0 113bacf08540a99b1e1b2539f1a4bcbb
+
+% 0 1 0 1ee3e6184817505f0dbc96517d266c97
+
+% 0 1 0 0fa9ef46e80437d017db764b8505bc8b
+
+% 0 1 0 05cded517bb34cdc02a5ac57e833f631
+
+% 0 1 0 02ad2fb73a0cce881e1f919498ae904a
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 해결 방법
+
+@ 0 5 0 1c8e66a4e6bb00060b81f525c0ea6261
++ `Mismatch`는 문서에 담긴 것을 알려 줍니다. 키를 그 암호로 읽거나, 의도한 키를 제공하십시오.
++ 암호 문구로 보호된 키는 읽기 전에 `ssh-keygen -p`나 `openssl pkcs8` 등으로 복호화해야 합니다.
++ 공개 부분 없이 기록된 EC, Ed25519 또는 ML-DSA 키는 `public`에 답할 수 없습니다. `openssl pkey`처럼
++ 공개 키를 포함하는 도구로 키를 다시 기록하십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 2 0 1bd9ab0cbbc3852511b7d13e82a75913
++ - 소스: `lib/enigmatic/src/core/enigmatic.PrivateKey.scala`
++ - `↯/s.105.8` — 공개 키에 대한 같은 오류인 `PublicKey.Error`

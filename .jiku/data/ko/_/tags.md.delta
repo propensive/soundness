@@ -1,0 +1,148 @@
+jiku 2 language
+
+@ 0 145 0 1eac3b5143d22de705f5ec848ba3f436
++ abacist: 복합-단위 혼합-기수 시간-분해 물리량
++ acyclicity: 그래프 dag 방향-그래프 poset graphviz dot 하위-그래프
++ adversaria: 애너테이션 메타데이터 리플렉션 컴파일-타임-리플렉션
++ ambience: 환경-변수 시스템-속성 설정 xdg 디렉터리 환경
++ anamnesis: 데이터베이스 엔터티 영속성 저장소 데이터-접근
++ anthology: scala-컴파일러 컴파일 프로그래밍-방식-컴파일러 진단
++ anticipation: 통합 타입클래스-브리지 추상-타입클래스 모듈-간
++ aperture: 열기 생성 스코프-리소스 핸들 케이퍼빌리티 접근-권한 모드
++ apoplexy: openapi swagger api-명세 rest 스키마
++ archimedes: mathml 방정식 수학-표기법 렌더링
++ austronesian: pojo java-상호-운용 직렬화 클래스로더-격리
++ aviation: 시간 날짜 달력 시간대 iso8601 rfc1123 공휴일 윤초 tzdb
++ baroque: 복소수 수학 허수 대수
++ beneficence: 빌드-플러그인 게시 아티팩트 배포
++ bitumen: tar 아카이브 pax tar-아카이브 유닉스-권한
++ breviloquence: cbor 바이너리-json 간결한-바이너리 직렬화
++ burdock: 부트스트랩 설치-프로그램 자체-설치
++ cacophony: 오디오 소리 aiff wav 재생 녹음 스테레오 파형
++ caduceus: 이메일 smtp mime 발신자 첨부-파일 봉투
++ caesura: csv tsv dsv 스프레드시트 시트 구분된-값
++ camouflage: 캐시 lru-캐시 메모이제이션
++ capricious: 무작위 난수-생성기 확률 가우스 감마 배포 표본-추출 시드
++ cardinality: 세분화-타입 수치-범위 유계-수 범위
++ cartouche: 레이블-배치 캡션 장애물 배치기 충돌-회피 차트-레이블
++ cataclysm: css 스타일시트 선택자 키프레임 미디어-쿼리 폰트 타입-안전-css
++ charisma: 화학 주기율표 화학-반응식 분자 화학식
++ chiaroscuro: diff 비교 대조 유사도 테스트-단언 분해
++ clavichord: 키보드 키-입력 키 수정자-키 입력
++ coaxial: 소켓 tcp udp 멀티캐스트 dns 네트워킹 도메인-소켓 바인딩-가능 연결
++ concordance: 컬렉션 이어-붙이기 덧붙이기 앞에-붙이기 결합
++ contextual: 문자열-보간 보간자 타입-안전-보간 사용자-정의-보간자
++ contingency: 오류-처리 예외 전술 복구 검증 효과
++ corpuscular: 체크섬 crc32 crc64 adler32 비암호학적-해시 무결성
++ cosmopolite: i18n 국제화 로캘 언어 다국어 l10n
++ degustation: tasty api-표면 api-원자 살펴보기 라이브러리-정체성
++ delicious: 의미-진단 컴파일러-오류 설명 진단
++ dendrology: 트리-다이어그램 dag-다이어그램 ascii-트리 시각화 트리-렌더링
++ denominative: 서수 인덱싱 0부터-시작 1부터-시작 구간
++ digression: 스택-트레이스 코드-포인트 fqcn 내부-검사 디버깅
++ dissonance: diff myers-diff 텍스트-diff 편집-거리 변경-감지
++ distillate: 디코더 인코더 타입클래스 변환 추출
++ diuretic: java-상호-운용 어댑터 레거시-java 호환성 java-타입
++ embarcadero: docker 컨테이너 컨테이너-런타임
++ enigmatic: 암호학 aes rsa hmac 암호화 서명 pem 공개-키
++ escapade: ansi-이스케이프 터미널-스타일 색 텍스트-스타일 하이퍼링크 리본 텔레타입
++ escritoire: 표 표-만들기 격자 상자-그리기 터미널-표 열-정렬
++ espionage: acp 에이전트-클라이언트-프로토콜 코딩-에이전트 ide-통합 json-rpc
++ ethereal: 데몬 ipc 백그라운드-프로세스 서비스-설치 클라이언트-서버
++ eucalyptus: 로깅 로그 영역 로거 구조화된-로깅
++ exegesis: lsp 언어-서버-프로토콜 ide-통합
++ exoskeleton: cli 명령줄 애플리케이션-프레임워크 진입점 셸-자동-완성
++ facsimile: pdf cos 문서 페이지-트리 텍스트-추출 애너테이션 북마크
++ frontier: 암시 given-탐색 컴파일-타임-리플렉션 열거형
++ fulminate: 오류-메시지 진단 빠른-실패 구조화된-메시지 국제화-메시지
++ galilei: 파일-시스템 입출력 파일 디렉터리 심볼릭-링크 볼륨 posix
++ gastronomy: 해싱 다이제스트 sha256 md5 crc32 feistel 체크섬
++ geodesy: 지리적-위치 나침반 좌표 방향 지리 방위
++ gesticulate: mime 미디어-타입 멀티파트 콘텐츠-타입 애셋
++ gigantism: 매크로 메타프로그래밍 컴파일-타임 scala-컴파일러-내부
++ gnossienne: 참조 외래-키 엔터티-참조 해석-가능
++ gossamer: 텍스트 문자열 텍스트-유틸리티 십진수-서식 양방향-텍스트 유니코드 결합
++ graffiti: 페이지 원형 html-페이지 히어로 마스트헤드 이동-경로 콜로폰 파비콘 대시보드
++ guillotine: 셸 프로세스 하위-프로세스 명령-실행 posix sh
++ hallucination: 이미지 png jpeg gif bmp 래스터 이미지-io
++ harlequin: 구문-강조 소스-코드 토큰화 scala-파서
++ hellenism: 클래스패스 클래스로더 jvm 리소스 jar
++ hieroglyph: 유니코드 인코딩 문자-인코딩 utf8 자소 텍스트-인코딩
++ honeycomb: html html5 dom 타입-안전-html 태그 속성
++ hyperbole: tasty scala-컴파일러 내부-검사 ast 매크로-디버깅
++ hypotenuse: 수치 오버플로 나눗셈 정수-산술 순서-있는
++ imperial: 디렉터리-레이아웃 홈-디렉터리 기본-디렉터리 파일-시스템-레이아웃 xdg
++ inimitable: uuid 식별자 guid
++ iridescence: 색 색-공간 rgb cielab hsl srgb 팔레트 테마 색채-측정
++ jacinta: json 파서 직렬화 json-포인터 json-스키마 스키마-검증 동적-접근
++ kaleidoscope: 정규식 glob 패턴-매칭 스캐너 정규-표현식
++ larceny: 컴파일러-플러그인 컴파일-오류 테스트 컴파일-타임-테스트
++ legerdemain: 폼 위젯 html-폼 입력 필드
++ locomotion: protobuf 프로토콜-버퍼 전송-형식 바이너리-직렬화
++ mandible: 바이트코드 jvm 클래스-파일
++ mercator: 펑터 모나드 어플리커티브 타입클래스 함수형-프로그래밍
++ metamorphose: 순열 조합론 계승-진법 레머
++ monotonous: base64 base32 16진수 바이너리-인코딩 기수-인코딩 직렬화
++ mosquito: 행렬 선형대수 수학 벡터
++ murmuration: 컬렉션 타입클래스 순회-가능 폴드-가능 매핑-가능 필터링-가능
++ nomenclature: 이름-검증 타입-수준 제약 세분화-타입 문자열-리터럴-타입
++ obligatory: rpc json-rpc sse 서버-전송-이벤트 프레이밍 길이-접두사 프로토콜
++ octogenarian: git 버전-관리 git-저장소 커밋 ssh-url
++ orthodoxy: oauth 인증 인가 oauth2 스코프
++ panopticon: 렌즈 옵틱 합성-가능 case-클래스 접근자
++ parasite: 비동기 스레딩 동시성 작업 프로미스 데몬 감독
++ perihelion: websocket 프레임 ws-프로토콜
++ phoenicia: 폰트 타이포그래피 ttf truetype 폰트-메트릭 opentype
++ plutocrat: 통화 화폐 가격 금융 luhn-알고리즘 isin 고정소수점
++ pneumatic: 압축 deflate gzip zlib brotli xz lzma2 lzw
++ polaris: 바이너리-직렬화 버퍼 패킹 언패킹 바이트-버퍼
++ polysyllabic: 하이픈-넣기 liang-알고리즘 줄-바꿈 조판
++ polyvinyl: 구조적-타입 레코드 익명-레코드 타입-프로바이더
++ praxinoscope: 정규식 re2 오토마톤 선형-시간 정규식-엔진 redos
++ prepositional: 타입클래스 타입-기반-구조 세분화-타입 추상-타입
++ prescience: 스테이징 매크로-타입클래스 코드-생성 전개-시점
++ probably: 테스트 테스트-실행기 속성-기반-테스트 벤치마크 단언
++ profanity: 터미널 tui 키보드 줄-편집기 대화형 콘솔
++ prophesy: 자동-완성 동적-타입 탭-완성 ide-제안
++ proscenium: 다시-내보내기 표준-라이브러리 유틸리티 상용구-줄이기
++ punctuation: markdown commonmark 산문 텍스트-서식
++ quantitative: 단위 물리량 차원-분석 si-단위 측정 물리학
++ querencia: dom 브라우저 타입-있는-dom 웹-ui 클라이언트-측
++ revolution: jar-매니페스트 semver 버전-관리
++ rudiments: 유틸리티 핵심-라이브러리 전단사 반복문 인덱싱-가능
++ savagery: svg 벡터-그래픽 2d-그래픽 경로 도형
++ scintillate: http-서버 servlet 웹-프레임워크 http-라우팅
++ sedentary: 벤치마킹 성능-테스트 마이크로-벤치마크
++ serpentine: 경로 파일-시스템-경로 posix windows linux 상대-경로 절대-경로
++ sibylline: llm anthropic openai gemini 채팅-완성 도구-사용 구조화된-출력 스트리밍
++ spectacular: 표시 보기-좋은-출력 살펴보기
++ stenography: 타입-이름 정규화된-이름 임포트 기호-렌더링 scala-타입
++ stratiform: tel 설정-언어 레코드 스키마 바이너리-tel
++ superlunary: 스테이징 원격-실행 다단계-프로그래밍 분산-컴퓨팅
++ surveillance: 파일-감시 파일-시스템 파일-이벤트 디렉터리-감시 nio
++ susurration: ssh ssh-클라이언트 알려진-호스트 신원 전송-계층 세션 원격-명령
++ symbolism: 연산자 산술 타입클래스 연산자-오버로딩 대수
++ syndesis: mdns dns-sd zeroconf bonjour 서비스-탐색 멀티캐스트
++ synesthesia: mcp 모델-컨텍스트-프로토콜 llm ai-프로토콜
++ tarantula: webdriver 브라우저-자동화 chrome firefox safari 엣지 selenium 헤드리스
++ tasseomancy: 차트 그래프 플로팅 데이터-시각화 svg 벤치마크 막대-차트 꺾은선-차트 원형-차트 히스토그램
++ telekinesis: http http-클라이언트 쿠키 인증 rest-클라이언트 웹-요청
++ tessellate: 레이아웃 상자-그리기 리플로 정렬 플렉스 텍스트-레이아웃
++ turbulence: 스트림 입출력 stdio 스트리밍 반응형 줄-구분
++ typonym: 타입-수준 타입-리스트 타입-맵 이종 리플렉션
++ ultimatum: 터미널-레이아웃 창 진행-막대 스피너 게이지 스파크라인 tui
++ ulysses: 블룸-필터 확률적-자료-구조 팰림프세스트
++ umbrageous: 컴파일러-플러그인 셰이딩 네임스페이스-격리
++ urticose: 호스트-이름 이메일-주소 ip-주소 mac-주소 포트 네트워크-식별자 엔드포인트 dns
++ vacuous: 선택적 널-안전성 옵션 널-가능
++ vexillology: 비트-플래그 플래그 열거형 비트-필드
++ vicarious: 카탈로그 프록시 타입-인덱스 레코드
++ virility: roff 매뉴얼-페이지 troff 문서화 cli-도움말
++ vivisection: 디버깅 jdi 중단점 단계-실행 dap 디버그-어댑터 변수
++ wisteria: 파생 곱-타입 합-타입 case-클래스 타입클래스-파생 magnolia
++ xenophile: ffi 외부-언어-상호-운용 wit webidl typescript kotlin wasm 네이티브
++ xylophone: xml xml-스키마 타입-안전-xml 동적-xml
++ yossarian: pty 터미널-에뮬레이터 ansi-이스케이프 화면-버퍼 vt100 커서
++ ypsiloid: yaml 파서 직렬화 yaml-ast 앵커
++ zephyrine: 파서 파싱 커서 방출기 희소-형식
++ zeppelin: zip 아카이브 zip-파일 압축

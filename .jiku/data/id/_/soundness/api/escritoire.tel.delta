@@ -1,0 +1,1527 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 095928856a7b87c9003c19e125c116bf
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0ab9b4e793d8620f0360221cd123c3d0
++ info   tabel untuk terminal: kolom yang dibungkus, dipotong, atau diruntuhkan agar muat dalam suatu lebar, digambar dengan gaya pilihan
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 07c8ec3f64fbd260183c44fb32c515d5
++     _Escritoire_ merender data tabular sebagai teks, untuk terminal atau log, dengan
++     menangani secara serius bagian yang tidak dapat ditangani string format: memuatkan
++     kolom-kolom berisi konten yang tidak rata ke dalam lebar yang tetap. Setiap kolom
++     menyatakan sebuah **strategi penentuan ukuran** — dibungkus sebagai paragraf, dipotong
++     dengan elipsis, berlebar tetap, atau runtuh seluruhnya ketika ruang habis — dan mesin
++     tata letak merundingkan lebar di antara kolom-kolom itu, membungkus dengan pemenggalan
++     kata di tempat pembungkusan diizinkan, lalu menggambar hasilnya dengan karakter kotak
++     dalam `Table.Style` yang dipilih dalam cakupan.
+
+@ 0 7 0 099bf17699c0603d09f9f104b8a0ed99
++     Tiga tipe membawa sebuah tabel dari definisi hingga menjadi teks. `Scaffold` menyatakan
++     bagaimana sebuah tipe baris dimasukkan ke dalam `Column` — judul, konten, perataan,
++     penentuan ukuran — dan tidak memuat data. `Tabulation` adalah data yang disusun oleh
++     sebuah scaffold: teks sel-selnya, yang tidak lagi merujuk ke tipe baris. `Grid` adalah
++     tabulasi yang dimuatkan ke satu lebar, tempat sebuah kolom dapat menyusut atau
++     menghilang, dan `Grid#render` adalah baris-baris teksnya. Ekstensi `tabulation`
++     menurunkan scaffold untuk sebuah case class — satu kolom per field, berjudul dari nama
++     field — dan menerapkannya dalam satu langkah:
+
+% 2 1 0 1c3c8d7641c3f563143392f9774375fb
+
+% 3 1 0 1be9bf7f82fa416300ecb43cb486e17e
+
+% 4 1 0 1daa686917ff022c1dd36492ec2edf93
+
+% 5 1 0 000ef79821b8cd6d058181be67717b10
+
+% 6 1 0 16990b46201f130f04b8a7638afe083f
+
+% 8 1 0 174949716ea3a4a902ea3a36cf56fd16
+
+% 0 1 0 0a933c99969146971adbeaff0d952e13
+
+% 0 1 0 0bdd87296f72401b14056af9e197f6cc
+
+% 0 1 0 0cb201a1a7e5888c1061dc4977756647
+
+% 0 1 0 0d4cc19e4ed8877a19cc6bbd56648ba5
+
+% 0 1 0 1928acc9c6f2122d1df7445f4aca7428
+
+% 0 1 0 10f6c0240f02f2a705538c8d31fbf9f0
+
+% 0 1 0 1ae9ecd62d2a9feb09e794a025b4d9d1
+
+% 0 1 0 1a08a429a3ab57f71dbcd27abb2979ad
+
+% 1 1 0 18afac828d31cd7a0795ddb0031c5988
+
+@ 0 2 0 1bc6747350bd78f7192800a52cfc8d77
++     Menata letak tabel memerlukan empat nilai kontekstual, tiga di antaranya dipilih dengan
++     mengimpor sebuah given berdasarkan nama, karena `import soundness.*` tidak mengimpor
++     given:
+
+@ 0 8 0 0d4c11a38e758cb0180f62cb2bc77f82
++     - sebuah `Table.Style`, dari paket `tableStyles` — garis, sudut, dan padding;
++     - sebuah `Attenuation`, dari `columnAttenuation` — apa yang terjadi bila tidak ada susunan
++       kolom yang muat dalam lebar: `ignoreAttenuation` tetap merender, `failAttenuation`
++       memunculkan `Table.Error`;
++     - sebuah `Text is Measurable`, dari `textMetrics` milik hieroglyph — seberapa lebar sebuah
++       karakter, sehingga `wideCharacterWidthMetric` mengukur teks CJK berdasarkan glifnya yang
++       selebar dua sel;
++     - sebuah `Hyphenation`, dari polysyllabic, yang beralih ke tanpa pemenggalan kata kecuali
++       `hyphenations.englishHyphenation` diimpor.
+
+@ 0 4 0 06088f054990026607cb291e9ac59484
++     Tipe sel adalah `Textual` apa pun yang elemennya `Char`: `Text`, atau `Teletype` milik
++     escapade untuk warna dan gaya, dan dalam hal itu lebar sebuah sel adalah lebar yang
++     terlihat, bukan panjang kode escape-nya. Sebuah tabel bersifat `Printable`, sehingga
++     `Out.println(table)` menata letaknya pada lebar terminal itu sendiri.
+
+@ 0 7 0 035a5b3d3f75435310fe574fa344dfe5
++     Pustaka ini adalah satu set sumber, `escritoire.core`, yang dibangun untuk JVM, Scala.js,
++     dan Scala Native. Semuanya diekspor ke payung `soundness` kecuali `Layout` dan `Cells`,
++     yang merupakan kosakata milik mesin tata letak inkremental dan dinamai sebagai
++     `escritoire.Layout` dan `escritoire.Cells`, sedangkan tiga paket pilihan `tableStyles`,
++     `columnAttenuation` dan `columnar` bergabung dengan paket-paket payung yang bernama sama
++     (`columnar` milik payung mencerminkan setiap strategi kecuali `ParagraphOrBreak`, yang
++     dinamai sebagai `escritoire.columnar.ParagraphOrBreak`).
+
+% 0 1 0 1533ba9a29e0837e05db9d84f90e1060
+
+% 0 1 0 0654786614c3936a0ed4b258ec28fe33
+
+% 0 1 0 0714919cbb0535390fb3f75ed5409dac
+
+% 0 1 0 0e190ac85cab1872158b6732c0e5e9f3
+
+% 0 1 0 08aac7f4e8505b5d0a1d38fd36dec3fa
+
+% 0 1 0 0acadc7925c00f6b05e7fb5c71f5da09
+
+% 0 1 0 1fb4685c37dd819d126e4427ef269fc0
+
+@ 0 1 0 186f893db4258575159952949d4cdcb1
++ entry .Scaffold   bagaimana sebuah tipe baris dimasukkan ke dalam kolom: definisi tabel yang tidak memuat data
+
+% 1 1 0 0ad772aeafca1b3617c541337ccf2dfa
+
+@ 0 5 0 13cf69a209f26bd41947094245e5571e
++       `Scaffold[row, text]` adalah list berurutan `Column[row, text]`, yang dibangun dengan
++       `Scaffold[row](columns*)`: tipe baris diberikan, dan tipe teks — `Text` atau `Teletype`
++       — diinferensi dari judul-judulnya. Scaffold adalah tahap sebelum data: `#tabulate`
++       menerapkannya pada `List[row]` untuk membuat `Tabulation`, dan `#layout` menyelesaikan
++       lebar kolom dari judulnya saja, untuk tabel yang menerima barisnya satu per satu.
+
+% 2 1 0 0f4149b848f5baf200f30e6d4c9a750f
+
+% 3 1 0 032480b63252201705113db01b1201db
+
+% 4 1 0 1e5bc76c94dbc19a09b80c5279a9497e
+
+% 5 1 0 0a25cac0393d3a9113c6c0e30b8270c7
+
+% 6 1 0 156f791df8f1b80514f9ab3f3d06e044
+
+% 8 1 0 0f7b5df121917c241731d1da2bacc239
+
+% 0 1 0 05dd48c5e8f0a3a2163bdecd6d8b193c
+
+% 0 1 0 09bc0e714a96f3f2010eaac0ef5ae138
+
+% 1 1 0 1f99f7c6115c03371a96a563695153e3
+
+% 0 1 0 13fdd414253f330913c545a2056fb514
+
+% 0 1 0 1597df9ff60f7ac817ffe0247a785546
+
+% 1 1 0 1cc41f59339d113612c4955002f54d81
+
+@ 0 4 0 0803097aa840cfce17637153262cb5e8
++       Instans `Tabulable` untuk sebuah tipe adalah fungsi yang mengembalikan scaffold-nya,
++       sehingga tipe yang kolomnya bukan field-nya — rekaman yang dibaca dari skema, atau kolom
++       tampilan yang dihitung — ditabulasi dengan memberikan satu instans. Instans turunan
++       untuk sebuah case class membangun scaffold dengan satu kolom per field.
+
+% 1 1 0 032a86194560c7860e1141455ac2f106
+
+% 1 1 0 150cf24210914690152e681b3e9aad8e
+
+% 1 1 0 02aadae0a18d7bad17a9a03bf5e40f31
+
+@ 0 24 0 02c8541d9fc4e7bd0f5d25717623c16e
++   entry .apply   `Scaffold[row](columns*)`: scaffold dari kolom-kolom yang diberikan, secara berurutan
++       Tipe baris adalah satu-satunya argumen tipe eksplisit; tipe teks diinferensi dari
++       kolom-kolom, yang semuanya memakai tipe yang sama. Judul yang ditulis sebagai `t"…"`
++       menghasilkan `Scaffold[row, Text]`; judul yang ditulis sebagai `e"…"` menghasilkan
++       `Scaffold[row, Teletype]`. Metode ini menerima parameter `Void` yang di-erase di antara
++       kedua daftar parameter tipenya semata-mata agar tipe baris dapat diberikan tanpa tipe
++       teks.
++   entry #columns0   kolom-kolomnya, sebagaimana diberikan kepada konstruktor
++       Parameter berulang yang menjadi bahan pembangun scaffold; `#columns` adalah kolom yang
++       sama sebagai array, yang dibaca oleh mesin tata letak.
++   entry #columns   kolom-kolomnya, sebagai array, secara berurutan
++   entry #titles   sel-sel judul, satu baris, setiap judul dipotong menjadi baris-barisnya
++       Judul dapat memuat `\n`, yang menghasilkan judul beberapa baris; judul-judul disimpan
++       sebagai list satu elemen agar dapat diukur dan dirender seperti baris lain mana pun.
++   entry #cells   sebuah baris yang diungkapkan melalui kolom-kolom, sebelum tata letak apa pun
++       `scaffold.cells(row)` membaca konten setiap kolom dari baris, memotong masing-masing
++       menjadi baris-baris teks dan mengukur lebarnya, sehingga menghasilkan `Cells[text]`.
++       Sel-sel ini tidak bergantung pada lebar apa pun, sehingga dapat diuji terhadap sebuah
++       `Layout` dengan `Layout#accommodates`, diterima dengan `Layout#extend`, dan dirender
++       terhadapnya kemudian. Memerlukan `Text is Measurable`.
++   entry #layout   tata letak judul saja, pada suatu lebar
++       `scaffold.layout(width)` menyelesaikan lebar kolom dari klaim judul-judulnya saja, untuk
++       tabel yang dibangun secara inkremental: setiap baris kemudian diungkapkan dengan
++       `#cells` dan diterima dengan `Layout#extend`, yang menyelesaikan ulang lebar hanya bila
++       sel-sel baris itu melampaui apa yang sudah dilihat tata letak. Memerlukan
++       `Table.Style`, `Text is Measurable`, dan `Attenuation` dalam cakupan.
+
+% 2 1 0 0a4e0130f39777230b9a5b284669ba00
+
+% 3 1 0 1f9c6d572d99634716a7200b6589a799
+
+% 4 1 0 0ac1f2f5bcaa87321a6cee6aad92ff60
+
+% 5 1 0 019cdfdc7944953d1875ac2f3bdf29b3
+
+% 6 1 0 0fd0126b046b38b10ee4d1385de47f61
+
+% 8 1 0 178d970dc95073b110e79ec24a6354ac
+
+% 9 1 0 12567b76eecab5b31ff61933855e6e54
+
+% 0 1 0 1aabe5dc8dd9c08d08e78dbc28afdf0a
+
+% 0 1 0 065fc42d5e73752e10e305f0a46eb3b1
+
+% 0 1 0 14443d6e4b917b4e0687c7d4091e91b4
+
+% 0 1 0 0bc9a9e06b8026e317e42d57188c9208
+
+% 0 1 0 1c603a6e5fb78e4c159b91a58652087e
+
+% 1 1 0 1b256aedaec410cd1bf1d49fc63afe41
+
+@ 0 4 0 0c33ddfa64a14ade051236ae8e000ba1
++   entry #tabulate   scaffold yang diterapkan pada data: sebuah `Tabulation`
++       `scaffold.tabulate(rows)` membaca setiap kolom dari setiap baris menjadi teks sekaligus,
++       dan mencatat dekorasi sel setiap baris, sehingga hasilnya merujuk ke tipe baris hanya
++       sebagai anggota tipe `Row`-nya. Jumlah baris diambil sekali, saat tabulasi dibangun.
+
+@ 0 1 0 16e5c43b2c514e561bc0330455edda74
++ entry .Column   satu kolom tabel: judulnya, cara ia membaca sel dari baris, dan cara ukurannya ditentukan
+
+% 1 1 0 0557c6ce0ab8bcb4138503d1f9b19622
+
+@ 0 4 0 15b9300eba125c04110460fbdec7eed6
++       `Column[row, text]` adalah sebuah judul, fungsi `#get` dari baris ke teks sel, perataan
++       horizontal dan vertikal, strategi penentuan ukuran `Columnar`, dan `#decorate` per baris
++       yang opsional, yang diterapkan pada seluruh sel yang dirender. Factory `Column.apply`
++       adalah cara yang lazim untuk membuatnya; konstruktor case class menerima setiap field
++       secara eksplisit.
+
+% 2 1 0 11b1789dad1e720319df90e33df20d3b
+
+% 3 1 0 1e23ffd19478818811fe238001204a40
+
+% 5 1 0 09f467296f15370c14474a4b406b41d6
+
+% 0 1 0 0735403db3d8866212fc89930ee2a1b5
+
+% 0 1 0 0c190945140937950b5334aebd736637
+
+% 0 1 0 085e11c0e92c2c061131cebbc2031e39
+
+% 0 1 0 1d5583d6e492b43e1c71df13ab47ca38
+
+% 0 1 0 1b5878396222e05e048afc64dec266e4
+
+% 1 1 0 03dabe431fce24d207cdad5e7b9d94c1
+
+@ 0 4 0 1fbb6521811ddeb519b3875b4f4b47ef
++       Hasil lambda tidak harus berupa teks: judul menetapkan tipe teks, dan nilainya
++       ditampilkan melalui `Show` tipe itu, sehingga `_.age` menghasilkan kolom `Int` yang
++       ditampilkan sebagai teks. Perataan bawaan berasal dari `Column.Alignment[cell]` — angka
++       ke kanan, teks ke kiri — kecuali `textAlign` atau `verticalAlign` diberikan.
+
+% 1 1 0 0f5ad073c14a9b9112a1cdcf37372a23
+
+% 1 1 0 096d0ba24084c2ef0a29bfce5f8c59ea
+
+% 1 1 0 0cda5ed0e31c2ccd1e7fe3527d953176
+
+@ 0 6 0 07f16acfce9ae77a1102251eabb74558
++   entry .apply   `Column(title, textAlign, verticalAlign, sizing, decorate)(get)`: membuat sebuah kolom
++       Daftar parameter pertama adalah judul dan empat pengaturan opsional; yang kedua adalah
++       fungsi dari baris ke nilai sel, yang ditampilkan melalui `Show` milik tipe `Textual`
++       judul. `textAlign` dan `verticalAlign` secara bawaan mengikuti given `Column.Alignment`
++       untuk tipe sel (`topLeft` bila tidak ada yang didefinisikan); `sizing` secara bawaan
++       `columnar.Paragraph`; `decorate` secara bawaan tanpa dekorasi.
+
+@ 0 3 0 19b3bf3f887550b61ef40c173df847ef
++       `decorate` adalah fungsi dari baris ke transformasi opsional atas sel yang dirender —
++       konten dan padding bersama-sama, setelah perataan — sehingga tabel `Teletype` dapat
++       mewarnai latar belakang seluruh sel per baris, dan padding-nya ikut diwarnai:
+
+% 2 1 0 059beb5c4ddb65ba1087e86b2a4c6622
+
+% 3 1 0 130d093f823229c80fe45e4dfa4ff64d
+
+% 5 1 0 184f6f4f0e8e74fe098a646fc42b0bcb
+
+% 0 1 0 0cac9ec5634d4f46112fc40f2df5f30c
+
+% 0 1 0 1c94a3eebac7e4091da800c020dd43b0
+
+% 0 1 0 0db6d05ecd08f0650dfe3ea2d3d6f6ef
+
+% 0 1 0 1c7e2b6baf7058fc19c7b67bed0c7a2e
+
+% 0 1 0 1a370630b445212719da4ea3b65218a2
+
+% 1 1 0 0c42fea1f322cf541a4d8bdb3f4c7d2f
+
+@ 0 4 0 05e4621897b799e21c3ef6820b9e555e
++       Tipe baris diinferensi dari lambda atau diberikan secara eksplisit sebagai
++       `Column[Person, Text, Text](t"Name")(_.name)`, yang ketiga argumen tipenya adalah baris,
++       nilai sel, dan tipe teks.
++   entry .Alignment   perataan teks dan vertikal bawaan untuk suatu tipe sel
+
+% 1 1 0 16ec30c3096a105b0634eca98d6ad2a0
+
+@ 0 6 0 0b48c95074446f950f26e428d35535fc
++         `Column.Alignment[cell]` adalah perataan yang dipakai kolom berisi nilai `cell` bila
++         `Column.apply` tidak diberi `textAlign` maupun `verticalAlign`: `Byte`, `Short`, `Int`
++         dan `Long` rata kanan, `Text` rata kiri, semuanya di atas. Given-nya berada di objek
++         pendamping, sehingga kolom `Int` rata kanan tanpa impor; `topLeft` adalah bawaan untuk
++         tipe lain mana pun. Ia kontravarian pada tipe sel, sehingga perataan untuk `Any`
++         melayani setiap tipe.
+
+% 2 1 0 1ec2d955ba95b00312f4e19a44156de4
+
+% 3 1 0 12053bc4cb4aa54d080c5da5a2c09b9d
+
+% 2 1 0 154bbffdbd406e7e08281b5343c93cce
+
+% 0 1 0 09d91827be7882e51c6b831e0a3b9838
+
+% 0 1 0 01db5c232c2b009a01bf2ee72d19b9d3
+
+% 1 1 0 1058f95304f4d6df1336876734d6f75f
+
+@ 0 25 0 0283022d080cdde10c0ecffdea677e7a
++     entry .topLeft   rata kiri, di atas: bawaan untuk tipe yang tidak memiliki perataan sendiri
++     entry .byte   sel `Byte` rata kanan
++     entry .short   sel `Short` rata kanan
++     entry .int   sel `Int` rata kanan
++     entry .long   sel `Long` rata kanan
++     entry .text   sel `Text` rata kiri
++     entry #text   perataan horizontal: `Left`, `Right`, `Center` atau `Justify`
++     entry #vertical   perataan vertikal: `Top`, `Middle` atau `Bottom`
++   entry #title   judul kolom, dalam tipe teks tabel
++   entry #get   teks sel untuk sebuah baris
++       Fungsi dari baris ke sel, yang sudah ditampilkan sebagai teks. Pada kolom yang dibuat
++       dengan `Column.apply`, ini adalah lambda yang dikomposisikan dengan `Show` milik tipe
++       sel.
++   entry #textAlign   bagaimana baris-baris sebuah sel ditempatkan dalam lebar kolom
++   entry #verticalAlign   di mana sel yang pendek ditempatkan dalam baris yang dibuat lebih tinggi oleh sel lain
++   entry #sizing   strategi `Columnar` yang menentukan klaim kolom atas lebar
++   entry #decorate   transformasi per baris atas sel yang dirender, atau `Unset` bila tidak ada
++       Diterapkan oleh renderer setelah perataan dan padding, pada seluruh sel termasuk
++       gutter-nya, sehingga latar belakang yang diwarnai di sini menutupi sel dari tepi ke
++       tepi sementara garis-garisnya tetap tanpa dekorasi. Renderer tidak tahu apa-apa tentang
++       gaya: fungsinya berada dalam tipe teks tabel itu sendiri.
++   entry #contramap   kolom yang sama yang membaca dari tipe baris lain
++       `column.contramap(lambda)` menyesuaikan kolom yang didefinisikan untuk satu tipe baris
++       ke tipe apa pun yang darinya `lambda` dapat menghasilkan baris itu, dengan
++       mempertahankan judul, perataan, penentuan ukuran, dan dekorasi. Dengan cara inilah
++       kolom yang didefinisikan sekali melayani setiap tipe yang dapat menyediakan nilainya:
+
+% 2 1 0 1716170d519c666d00426226fd43c0e4
+
+% 3 1 0 118137077992d9750ff3221bc17777da
+
+% 5 1 0 0424ba4d38d02fb817ae0e1d3c184a65
+
+% 0 1 0 1710987aa763233a12f8ea48d417f67a
+
+% 0 1 0 02df3ca5f32b5bd8155d22148c4f3680
+
+% 1 1 0 09f2700158de481f005d7dc115d9bb1c
+
+@ 0 3 0 156bf7bbed29b2a61e22c9d87876fa0e
++   entry #retitle   kolom yang sama dengan judul lain
++       Untuk definisi tabel bersama ketika salah satu pemanggil menginginkan judul yang
++       berbeda. `Tabulable` turunan untuk sebuah case class memakainya untuk memberi judul pada
++       kolom setiap field.
+
+@ 0 1 0 097cf5f8e7936e9410e5dda4d4d62fc3
++ entry .Columnar   strategi penentuan ukuran kolom: bagaimana kolom mengklaim lebar, dan bagaimana sel dimuatkan ke dalamnya
+
+% 1 1 0 06dd487dc8259f1a013b2b6688529fea
+
+@ 0 5 0 126c4ecca2e4ef5d1dbc709678d76e43
++       Sebuah `Columnar` menjawab dua pertanyaan. `#flex` menggambarkan klaim kolom atas lebar
++       tabel — lebar minimum dan alaminya, seleranya terhadap ruang sisa, dan apakah ia boleh
++       runtuh seluruhnya — dari `Metrics` agregat semua baris teks yang akan ditampilkan kolom
++       itu. `#fit` kemudian menyusun baris-baris satu sel ke dalam lebar yang ditetapkan
++       tabel: membungkus, memotong, memendekkan dengan elipsis, atau membiarkannya apa adanya.
+
+@ 0 7 0 0514a8fe66de1a5905d6084bb09739bb
++       Klaim tersebut adalah fungsi dari metrik agregat saja, yaitu max-fold dari metrik setiap
++       baris teks, sehingga sebuah tata letak dapat membawa agregatnya, menerima baris baru
++       dengan melipatkan sel-selnya ke dalamnya, dan mengetahui — melalui `#accommodates` —
++       kapan sebuah baris sama sekali tidak dapat menggeser kolom. Strategi yang disediakan ada
++       di paket `columnar`: `Paragraph`, `ParagraphOrBreak`, `Fixed`, `Shortened` dan
++       `Collapsible`. Konsepnya terbuka: strategi buatan sendiri adalah objek atau kelas yang
++       meng-extend `Columnar` dan mengimplementasikan `flex(metrics, maxWidth)` dan `fit`.
+
+@ 0 3 0 1e413edd5687623a06499fd664254f18
++       Lebar diselesaikan oleh `Flex.solve` milik tessellate: selama minimum kolom-kolom tidak
++       muat dalam lebar, kolom yang dapat diruntuhkan dengan peringkat terendah dibuang; kolom
++       yang tersisa kemudian berbagi lebar secara proporsional terhadap bobotnya, dalam
++       batas-batasnya.
+
+% 1 1 0 03716a0d61bc0e910a6bfb4b2119572d
+
+% 1 1 0 1cda5137271126701c8af3b62e016f5c
+
+@ 0 18 0 167319ef49a50cac0bed215b0a6393aa
++   entry .metrics   lebar intrinsik agregat dari sejumlah baris teks
++       `Columnar.metrics(lines)` adalah max-fold dari `Flow.metrics` setiap baris: sebuah
++       `Metrics` yang `min`-nya adalah kata tak terpenggal terlebar dan `natural`-nya adalah
++       baris terlebar. Klaim setiap strategi diturunkan darinya. Memerlukan
++       `Text is Measurable`.
++   entry #flex   klaim kolom atas lebar, dari metrik kontennya
++       Bentuk abstraknya, `flex(metrics, maxWidth)`, mengembalikan `Flex` milik tessellate:
++       lebar minimum dan alami kolom, bobotnya ketika ruang sisa dibagi, maksimum opsional, dan
++       apakah ia runtuh, dengan peringkat yang menyatakan seberapa mudah. Overload yang
++       menerima array baris teks mengukurnya terlebih dahulu dengan `Columnar.metrics`.
++   entry #accommodates   apakah sebuah sel sudah berada dalam klaim agregat kolom
++       `accommodates(aggregate, cell)` bernilai true bila menerima sel dengan lebar intrinsik
++       `cell` membiarkan klaim itu — dan dengan demikian lebar yang diselesaikan — tidak
++       berubah: secara bawaan, bila lebar minimum dan alaminya keduanya berada dalam milik
++       agregat. Strategi yang klaimnya mengabaikan kontennya meng-override-nya menjadi `true`,
++       seperti yang dilakukan `columnar.Fixed`.
++   entry #fit   baris-baris satu sel yang disusun ke dalam lebar yang ditetapkan kolom
++       `fit(lines, width, textAlign)` menghasilkan baris-baris yang ditampilkan sebuah sel pada
++       `width`: dibungkus, dipotong, dipendekkan, atau tidak berubah, sesuai strateginya.
++       Memerlukan `Text is Measurable` dan `Hyphenation`, yang dipakai strategi pembungkusan
++       pada titik pemenggalan lunak.
+
+@ 0 1 0 0a4015177a533e4608d86863f262e1e9
++ entry .columnar   strategi penentuan ukuran, masing-masing sebuah `Columnar` untuk disebut di `sizing` sebuah `Column`
+
+% 1 1 0 001c6a9016030d801c5074159e08cad4
+
+@ 0 4 0 015c4ee1d2532c3a0d0aaa94ee0443a5
++       Strategi-strategi yang dapat diberikan kepada kolom, sebagai
++       `sizing = columnar.Paragraph`. Semuanya berupa objek dan case class, bukan given,
++       sehingga `columnar.Paragraph` disebut pada kolom; paket ini ada untuk menyatukan kelima
++       nama itu. Setiap `Column` secara bawaan memakai `Paragraph`.
+
+@ 0 5 0 1fd7e0ca8fee1f150d7ff8a6df87ae62
++       Kolom mana yang lebih dulu dikorbankan bila tabel terlalu sempit ditentukan oleh
++       strategi-strategi itu bersama-sama: kolom `Collapsible` dibuang sebelum apa pun
++       dipersempit, yang ambangnya tertinggi lebih dulu; kolom `Paragraph` menyusut hingga
++       selebar kata terpanjangnya; kolom `Fixed` tidak pernah bergeser. Di bawah lebar tempat
++       minimum-minimumnya muat, `Attenuation` dalam cakupan menentukan apa yang terjadi.
+
+% 2 1 0 054026c74a041d8f0594813067e0b13f
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0507dbfb6e78679212b4d09427049036
++         label Empat kolom pada lebar yang memuat semuanya
+
+% 1 1 0 1f16c9492479bbfc1d8bb797f4d28dfa
+
+% 0 1 0 1808f1bc7a8d73be1e8552eecae778a7
+
+% 0 1 0 005e222dbd25f2d2051a12a129516222
+
+% 0 1 0 10ae11b7cd79fc430a817a2c431e17fa
+
+% 0 1 0 01ab3e628e2569af1d53b50b294be591
+
+% 0 1 0 1d32d0a653503b0617ccfc7fdc17876c
+
+% 0 1 0 0b720ddcee37421b1f6b71fad8964cad
+
+% 0 1 0 1158d1ee4590c91002c1cf394d8458dc
+
+% 0 1 0 0ca047fc40646cfc0d671c109389e25b
+
+% 0 1 0 095d49149687c8840e8dacd9ed2f5b31
+
+% 0 1 0 1e6a62d8ab955360047302060286fee1
+
+% 0 1 0 1c708dddfaa5c7f41fb6619975d05f80
+
+% 0 1 0 1ee50527a28a9b861406f328bfb27e52
+
+% 0 1 0 11d29021897434ea15b2a22261487afb
+
+% 0 1 0 128748c668ca2bd71f3948b5ff2c89b2
+
+% 1 1 0 07dbc942c065af100461933a737fc0c1
+
+@ 0 1 0 0a09a81f3dcbd9e9035b0ec0e04da198
++         label Lebih sempit: identifier, kolom yang paling mudah diruntuhkan, dibuang lebih dulu
+
+% 1 1 0 1ada8590e5d9ce951f38b8798cc3f879
+
+% 0 1 0 1934c501c05d223100702cf5011292c2
+
+% 1 1 0 0ce406f58ae96a31126e7a9299eb6212
+
+@ 0 1 0 1f08d76234bb391509ce642a3ace22a1
++         label Lebih sempit lagi: deskripsi dibungkus, karena paragraf menyusut sebelum kolom yang dapat diruntuhkan dengan ambang rendah dibuang
+
+% 1 1 0 0a2ea88228bcbe0714159f25cb8837aa
+
+% 0 1 0 14c8357ec235a03c073f4ad4f70fb4bd
+
+% 1 1 0 044e78c215e9b0a71f3553355a1f1fa3
+
+@ 0 1 0 1e90a930e0e8e46d0d82deb6b3bf12a4
++         label Pada lebar tersempit, jumlah baris juga dibuang, dan hanya nama serta deskripsi yang dibungkus yang tersisa
+
+% 1 1 0 1236c97b55ce37a11c976ce308d9abff
+
+% 0 1 0 0338ff5ac3b993b91242835383eba058
+
+% 1 1 0 1bf991069964165518af02c262661706
+
+% 2 1 0 1e077409cb89f9890611e67c37cb31fa
+
+% 1 1 0 044ea6d591bc7a141c88b52f6d5a9f9b
+
+% 1 1 0 0eec5046767cbe731ba2298f19e0086f
+
+@ 0 14 0 114924438bcca27e0f990064751c1335
++   entry .Paragraph   membungkus pada batas kata; dapat menyusut hingga selebar kata terpanjangnya, tidak pernah melebar melampaui baris terpanjangnya
++       Bawaan. Klaimnya adalah `Flex.content`: minimum selebar kata tak terpenggal terlebar,
++       lebar alami selebar baris terlebar, dan bobot sebesar selisihnya, sehingga kolom yang
++       lebih banyak harus menampung mengambil lebih banyak lebar sisa. Sel dimuatkan dengan
++       `Flow.wrap`, yang memenggal pada spasi dan pada titik pemenggalan lunak dari
++       `Hyphenation` dalam cakupan, dan tidak pernah di bawah minimum: kata yang lebih panjang
++       daripada lebarnya meluap alih-alih dipotong.
++   entry .ParagraphOrBreak   membungkus pada batas kata bila bisa, dan memotong di tengah kata alih-alih meluap
++       Elastis antara satu sel dan lebar alaminya, sehingga tidak memiliki batas bawah kata
++       terpanjang: di bawah tekanan yang cukup, sel yang lebih sempit daripada kata
++       terlebarnya dimuatkan dengan `Flow.chop`, memotong baris pada lebar itu, sedangkan
++       `Paragraph` akan meluap. Untuk kolom berisi identifier, URL, atau hash yang buruk bila
++       dibungkus tetapi tidak boleh tumpah. Strategi ini tidak dicerminkan di paket `columnar`
++       milik payung, sehingga dinamai lengkap sebagai `escritoire.columnar.ParagraphOrBreak`.
++   entry .Fixed   kolom yang tepat selebar `fixedWidth`, apa pun kontennya, dipendekkan dengan elipsis
+
+% 1 1 0 04b3a6e54a31b32816ce612144768a23
+
+@ 0 3 0 19895faf7531634715f3327bedf6eea2
++         Klaim kolom ini kaku pada `fixedWidth` dan ia menampung setiap sel, karena lebarnya
++         sama sekali tidak bergantung pada kontennya; sel yang lebih panjang daripada lebarnya
++         dipendekkan dengan `Flow.shorten` dan diakhiri `ellipsis` (`…` kecuali diberikan yang
++         lain).
+
+% 2 1 0 0a5c25c6509bc736150b967d5614e2e8
+
+% 3 1 0 1443911d7ee360661b7e130f8c6b6ee4
+
+% 4 1 0 04a9949514b7f4dc101169577292b593
+
+% 5 1 0 1a274662a76c000a11a3cb650316931c
+
+% 6 1 0 07ba6fc13d8b4723176a7ac9cb4be9d3
+
+% 0 1 0 1f34de467f7a85a71bb142beaf713df3
+
+% 0 1 0 1877e07315af70d41f8890f954653e03
+
+% 1 1 0 17e7b11b56fccf401348b255c9462f0e
+
+@ 0 3 0 08d7fc6e80f6961f0a34aee6471203df
++     entry #fixedWidth   lebarnya, dalam sel
++     entry #ellipsis   teks yang mengakhiri sel yang dipendekkan: `…` secara bawaan
++   entry .Shortened   elastis antara satu sel dan lebar alaminya; apa pun yang melampaui lebar yang ditetapkan dipotong dengan elipsis
+
+% 1 1 0 1128db5dbeb5872c10f0d02f446d3066
+
+@ 0 7 0 0054b19fac2002d30ca16d24269cf17b
++         Seperti `Fixed`, sel yang tidak muat dipendekkan dengan elipsis, tetapi lebarnya
++         dirundingkan, bukan tetap: kolom mengklaim lebar alaminya, dapat menyusut hingga satu
++         sel, dan mengambil lebar sisa secara proporsional terhadap selisihnya. `fixedWidth`
++         menamai field-nya, tetapi bukan batas bagi klaimnya.
++     entry #fixedWidth   field yang dipakai untuk mengonstruksi strategi ini
++     entry #ellipsis   teks yang mengakhiri sel yang dipendekkan: `…` secara bawaan
++   entry .Collapsible   kaku pada lebar alaminya, tetapi dibuang sepenuhnya dari tabel ketika ruang habis
+
+% 1 1 0 04e6f4a8fbd45d1f02e4341cd5e4fa10
+
+@ 0 5 0 00d8bc6178cbd5691b7b91aaea526861
++         Kolom ini mengklaim tepat lebar alaminya dan tidak pernah dibungkus; bila minimum
++         kolom-kolom tidak muat dalam lebar tabel, kolom-kolom yang dapat diruntuhkan dibuang
++         satu per satu, yang `threshold`-nya tertinggi lebih dulu, hingga sisanya muat. Kolom
++         yang dibuang tidak memakan padding maupun garis. Ambang-ambang itu hanya bermakna
++         relatif satu sama lain, sehingga kolom-kolom yang dapat diruntuhkan dalam sebuah tabel
++         diperingkat menurutnya:
+
+% 2 1 0 07210a736482574011441052ffb53ea0
+
+% 3 1 0 0fc4c770ec58ca5f0b77a4ac41b94548
+
+% 4 1 0 095ae08837b61744066543167d71f33e
+
+% 5 1 0 09e2ca62c93c29721ba166d81205a9cb
+
+% 6 1 0 0f280dc4db892a3104a69afd2a203c88
+
+% 8 1 0 1819a4da142194c404845b49d46fd620
+
+% 0 1 0 0eee517777d7d4a80ca270d7320ce348
+
+% 1 1 0 082d8a8a18f888e3160c41afb3f89601
+
+% 0 1 0 160cd6177b032e08161b934045eaec10
+
+% 0 1 0 185172cd372f257405ccbaa6fd04a960
+
+% 0 1 0 1320f329659aa52c0d72d83eebf33fc5
+
+% 0 1 0 124ba8310c717c161af266b571b68b2c
+
+% 1 1 0 1d7d4e797b9a8b1d0140e64645386b75
+
+@ 0 1 0 08b23285abf54b7e148b5af9c64a1f43
++     entry #threshold   antara `0` dan `1`: seberapa mudah kolom runtuh, yang lebih tinggi lebih dulu
+
+@ 0 1 0 1f6137fa530e9ef606d5d2a9341795dd
++ entry .Tabulation   data yang disusun oleh sebuah scaffold: teks sel-selnya, siap ditata letak pada lebar berapa pun
+
+% 1 1 0 11345f57ffb54bd31bcbadce0f198614
+
+@ 0 5 0 112d17664124374d0d3afb4bc289704b
++       `Tabulation[text]` adalah hasil `Scaffold#tabulate` (atau ekstensi `tabulation`) dari
++       sebuah list baris: setiap sel sudah dibaca menjadi teks dan dipotong menjadi baris-baris
++       teks, begitu pula judul-judulnya, serta dekorasi setiap baris, dengan tipe baris hanya
++       bertahan sebagai anggota tipe `#Row`. Tabulasi tidak bergantung pada lebar apa pun:
++       `#grid` memuatkannya ke satu lebar, dan `#layout` menyelesaikan lebar tanpa merender.
+
+% 2 1 0 1ecbcdbdc6db018811d8f46ec2e36f97
+
+% 3 1 0 1ca7b69f0bfced04035f1ca0bca69935
+
+% 4 1 0 0dd4820d7cb0fde10b7cd1e59cd6b5ae
+
+% 5 1 0 0ef23bac71bcfcb110640da5c6ab0747
+
+% 6 1 0 1c15b595355a9c0b169d0e5220d257ee
+
+% 8 1 0 00515848cfda9fad1292156fed00b111
+
+% 5 1 0 1f9bd3aaf70f887e0c99225205c32eda
+
+% 0 1 0 1b67d5af736278e513743a77366ff6e0
+
+% 0 1 0 1746775bdd709a191a15be972bb7fea3
+
+% 0 1 0 0bbdabd5b5efcf790eb431c6289c98b0
+
+% 1 1 0 13fa4905c4d736b61189f141d8ab70b5
+
+@ 0 3 0 10d8b4da85e699ae14eae9a58f819416
++       Sebuah tabulasi bersifat `Printable` melalui `.printable`, sehingga
++       `Out.println(tabulation)` menata letaknya pada lebar terminal dengan gaya, metrik,
++       atenuasi, dan pemenggalan kata yang ada dalam cakupan.
+
+% 1 1 0 00714b1e281bb8db17c2ced00d3bcd3d
+
+% 0 1 0 1a068b2df139f5b01d502af0b09eac40
+
+% 1 1 0 0536447c4a20415b14970f03d53a54f4
+
+@ 0 23 0 1adbd874e7f0a2410b16350c54f03142
++   entry .printable   mencetak tabulasi pada lebar terminal
++       Given `Printable`, yang menata letak tabel pada `termcap.width` dan mencetak setiap
++       baris melalui `Printable` milik tipe teks. Ia memerlukan `Table.Style`,
++       `Text is Measurable`, `Attenuation`, dan `Hyphenation` dalam cakupan, serta `Printable`
++       milik tipe teks.
++   entry #Row   tipe baris yang menjadi asal tabulasi
++   entry #columns   kolom-kolom scaffold
++   entry #titles   baris judul: baris-baris teks setiap judul
++   entry #rows   setiap baris data: baris-baris teks setiap sel
++   entry #dataLength   jumlah baris, dihitung sekali saat tabulasi dibangun
++   entry #decorations   dekorasi per kolom setiap baris, sejajar dengan `#rows`; kosong bila tidak ada
++       Dievaluasi saat tabulasi dibangun, titik terakhir ketika nilai-nilai baris masih ada.
++   entry #layout   lebar kolom yang diselesaikan pada suatu lebar, dari klaim judul dan setiap baris
++       `tabulation.layout(width)` melipatkan sel-sel setiap baris ke dalam klaim agregat
++       kolom-kolom dan menyelesaikan lebarnya sekali, sehingga menghasilkan `Layout`.
++       `widths`-nya adalah lebar yang dipakai `#grid` untuk merender. Memerlukan
++       `Table.Style`, `Text is Measurable`, dan `Attenuation`.
++   entry #grid   tabulasi yang dimuatkan ke suatu lebar: `Grid` yang `render`-nya adalah baris-baris teksnya
++       `tabulation.grid(width)` menyelesaikan tata letak seperti `#layout`, memuatkan setiap
++       sel ke lebar kolomnya, dan membangun `Grid` dengan dua bagian — judul dan baris — yang
++       berbagi lebar yang sama. Bila minimum kolom-kolom melampaui `width` bahkan setelah
++       setiap kolom yang dapat diruntuhkan dibuang, `Attenuation` dalam cakupan diberi tahu:
++       `columnAttenuation.failAttenuation` memunculkan `Table.Error` dan `ignoreAttenuation`
++       membiarkan tabel meluap. Memerlukan `Table.Style`, `Text is Measurable`, `Attenuation`,
++       dan `Hyphenation`.
+
+@ 0 1 0 0e22b3ea3c15208c18048050e9a7f69a
++ entry .Grid   tabel yang dimuatkan ke suatu lebar: bagian-bagian berisi baris pada lebar kolom yang sudah ditetapkan, dalam suatu gaya
+
+% 1 1 0 00c501401e9a49c11e10af9d2f8592cd
+
+@ 0 5 0 101774de23f5d44a07e6c14d24e6b20a
++       Tahap terakhir sebelum teks. `Grid[text]` adalah list `Table.Section` — masing-masing
++       sederet `Table.Row` dengan lebar kolom yang mereka bagi bersama — dan `Table.Style`
++       untuk menggambarnya. `Tabulation#grid` membuat grid dengan dua bagian, judul dan data;
++       `#render` menggambarnya sebagai `Chain` baris teks, dengan garis di antara bagian-bagian
++       dan garis atas serta bawah gaya itu di sekelilingnya.
+
+% 2 1 0 092b3d09d4cc014007c1cb4025b904fe
+
+% 3 1 0 09a7ddf98732fe9803281bbb30cd2609
+
+% 4 1 0 11403dd6ee13d8e601440286f6ae596d
+
+% 5 1 0 115841f681753e9f0023da675d56d13a
+
+% 6 1 0 0943881071d320691f3ee1eb4aa52b8a
+
+% 8 1 0 0ad60f9609fa8c4f07acfc6d02603abd
+
+% 0 1 0 1dee97abd17142e21f28c06cb952d17a
+
+% 0 1 0 10c11ccd5a8dea4a062bb23c21c5dfb3
+
+% 0 1 0 0d9e0785fd10999d15ac727c40f55ebb
+
+% 1 1 0 03c5423c9a472566137d46c0232732e1
+
+@ 0 1 0 0cda048cd1c5789b09c450ea6eea8091
++       Sebuah grid bersifat `Printable` melalui `.printable`, sehingga dapat dicetak langsung.
+
+% 1 1 0 11d0fb94e45637fc0a7a7b93d109b719
+
+% 1 1 0 0e9a7ab812d3c8ab126136cb51e2eb9f
+
+% 1 1 0 13a100aa32ae45951227d185f42c9046
+
+@ 0 21 0 1ccb62efffcbbe7f0d43a1fce2e372d3
++   entry .printable   mencetak grid, satu baris yang dirender per baris terminal
++       Given `Printable`: `render` yang digabung dengan baris baru, setiap baris dicetak melalui
++       `Printable` milik tipe teks. Memerlukan `Text is Measurable` dan `Printable` milik tipe
++       teks.
++   entry .rowLines   baris-baris visual satu baris tabel terhadap lebar kolom-kolomnya
++       `Grid.rowLines(style, widths, row)` adalah `row.height` baris teks: setiap sel diberi
++       padding hingga selebar kolomnya dan diratakan secara vertikal, dibungkus dalam padding
++       gaya, didekorasi bila sel memiliki dekorasi, dan digabung dengan glif tepi gaya itu.
++       Padding gutter termasuk milik sel, sehingga dekorasi menutupi sel dari tepi ke tepi
++       sementara garis-garisnya tetap polos. Dipakai oleh `Grid#render` dan `Layout#lines`.
++   entry .rule   garis horizontal melintasi kolom-kolom dengan lebar yang diberikan
++       `Grid.rule(style, widths, above, below)` menggambar garis selebar kolom-kolom beserta
++       bingkainya, dengan glif sambungan di setiap tempat tepi kolom bertemu dengannya; `above`
++       dan `below` menyatakan di sisi mana kolom-kolom bersebelahan, sehingga garis atas hanya
++       memiliki cabang ke bawah, garis bawah hanya cabang ke atas, dan garis di bawah judul
++       keduanya. Ketebalan garisnya sesuai dengan `topLine`, `bottomLine` atau `titleLine`
++       milik gaya.
++   entry #sections   bagian-bagiannya, secara berurutan, masing-masing dengan baris-barisnya dan lebar yang mereka bagi bersama
++   entry #style   gaya yang dipakai untuk menggambar grid
++   entry #render   grid sebagai baris-baris teks
++       Sebuah `Chain[text]`: garis atas gaya (bila ada), baris-baris setiap bagian dengan garis
++       di antara bagian-bagian, dan garis bawah (bila ada). Memerlukan `Text is Measurable`.
+
+@ 0 1 0 0031ca1d6b9043fd0fd4891f26225cf5
++ entry .Layout   lebar kolom tabel yang sudah ditetapkan, dan klaim yang menjadi dasar penyelesaiannya
+
+% 1 1 0 0bfe58a789b298cf19974c50a0038367
+
+@ 0 8 0 0a32731d8c18bbdc13d5dad9ccc5959a
++       `Layout[row, text]` adalah nilai di antara pengukuran tabel dan perenderannya: kolom
++       mana yang bertahan (`#survivors`, dengan lebarnya), klaim agregat yang menjadi dasar
++       penyelesaiannya, serta lebar dan gaya saat ia diselesaikan. Nilai ini imutabel dan
++       inkremental: baris yang diungkapkan sebagai `Cells` diuji dengan `#accommodates` — bila
++       berada dalam agregat setiap kolom, ia tidak dapat menggeser kolom mana pun — dan
++       diterima dengan `#extend`, yang menghasilkan tata letak yang sama bila tidak ada yang
++       bergeser dan tata letak yang diselesaikan ulang bila sebaliknya. Baris-baris kemudian
++       dirender satu per satu dengan `#lines`, dan tinggi sebuah baris diketahui dari
++       `#height` tanpa merendernya bila tidak ada selnya yang dibungkus.
+
+@ 0 5 0 16d4adca32d96d9d145ae6f80bd552be
++       Inilah mesin di balik `Tabulation#grid`, yang dibuka untuk tabel yang dibangun atau
++       ditampilkan baris demi baris — log yang terus bertambah, layar yang digambar ulang — di
++       mana menata ulang seluruh tabel untuk setiap baris akan boros. `Scaffold#layout`
++       membuat tata letak pertama dari judul saja. `Layout` tidak diekspor ke payung
++       `soundness`, sehingga tipe ini dinamai sebagai `escritoire.Layout` di tempat ia harus
++       ditulis.
+
+% 2 1 0 0da178ca35c6642d100af13cd380b491
+
+% 3 1 0 0cf69e3a2bfe2408081352c8499c1f15
+
+% 4 1 0 1b19f9ee650f318d12bdf92f08e0acae
+
+% 5 1 0 17c616517b28026d1bc8c08c90bc8451
+
+% 6 1 0 1e44d93c4ef8c1f908c7c250fc60b916
+
+% 8 1 0 0ec55c6d3955d1d203f48ac622b4c47b
+
+% 9 1 0 1b00b63163bf2c8d1d75c37ad66a958f
+
+% 1 1 0 1e44b10e0876b88909392ddcb68bc7de
+
+% 0 1 0 15435f1a707d242708708f2f1db47140
+
+% 0 1 0 096a0f437ab1fe9f021fdd15d6476d5c
+
+% 0 1 0 1f0350717c5fc7840c9101e3e14ca4cb
+
+% 0 1 0 11ec26587e55e3660a7470d55042df43
+
+% 1 1 0 028ac0f034713aa9062abaf1495b1f0a
+
+% 1 1 0 117c261f2f35d258097b705c62845d88
+
+% 0 1 0 07561285f8f13f5e0b4d73a7c5c109e5
+
+% 1 1 0 19c256660f1ee591183e4b390f66793e
+
+@ 0 52 0 0bc5b7315d3eca5410019b731a459f26
++   entry .nothing   agregat kosong, satu per kolom, untuk tata letak yang belum menerima apa pun
++   entry .aggregate   agregat yang diperlebar oleh sel-sel sebuah baris, kolom demi kolom
++       `Layout.aggregate(aggregates, cells)` adalah `Metrics.max` per elemen dari keduanya,
++       sehingga hasilnya mengklaim setidaknya sebanyak klaim masing-masing.
++   entry .solve   menyelesaikan lebar kolom pada suatu lebar dari klaim agregat
++       `Layout.solve(columns, titles, aggregates, width, style)` meminta `Flex` dari `Columnar`
++       setiap kolom berdasarkan agregatnya, membuang kolom yang sama sekali tidak dapat
++       menempati lebar (misalnya kolom `Paragraph` yang semua selnya kosong), mengurangi
++       bingkai gaya, dan membiarkan `Flex.solve` milik tessellate meruntuhkan dan membagikan
++       sisanya. Bila minimum kolom-kolom yang bertahan masih melampaui lebar, `Attenuation`
++       dalam cakupan dipanggil dengan minimum yang dibutuhkan tabel dan lebar yang tersedia.
++       Memerlukan `Text is Measurable` dan `Attenuation`.
++   entry #columns   kolom-kolom yang menjadi sasaran penyelesaian tata letak
++   entry #titles   sel-sel baris judul
++   entry #aggregates   klaim agregat per kolom yang menjadi dasar penyelesaian lebar
++   entry #width   lebar saat tata letak diselesaikan
++   entry #survivors   kolom-kolom yang bertahan, sebagai pasangan `(index, width)` secara berurutan
++       Kolom yang dibuang karena runtuh tidak ada; `#widths` adalah elemen kedua setiap
++       pasangan.
++   entry #style   gaya, yang padding dan garisnya menjadi dasar perhitungan biaya bingkai
++   entry #widths   lebar kolom-kolom yang bertahan, secara berurutan
++   entry #cells   sebuah baris yang diungkapkan melalui kolom-kolom tata letak
++       Sama dengan `Scaffold#cells`: konten setiap kolom untuk baris itu, dipotong menjadi
++       baris-baris teks dan diukur.
++   entry #accommodates   apakah sel-sel sebuah baris berada dalam klaim agregat setiap kolom
++       Bernilai true bila menerima baris itu tidak dapat mengubah klaim kolom mana pun, menurut
++       `Columnar#accommodates` setiap kolom; `#extend` lalu mengembalikan tata letak ini
++       sendiri.
++   entry #extend   tata letak ini, atau tata letak yang diselesaikan ulang dengan sel-sel baris dilipatkan ke dalamnya
++       `layout.extend(cells)` adalah `layout` itu sendiri bila `#accommodates` terpenuhi, dan
++       selain itu `Layout.solve` atas agregat yang diperlebar oleh sel-sel itu, pada lebar yang
++       sama. Penyelesaian ulang dapat membiarkan setiap lebar seperti semula — klaim yang lebih
++       lebar pada kolom yang sudah dikunci oleh lebar tidak mengubah apa pun — dan hal itu
++       dideteksi oleh `#stable`. Memerlukan `Text is Measurable` dan `Attenuation`.
++   entry #resize   klaim yang sama yang diselesaikan pada lebar lain
++   entry #stable   apakah dua tata letak menampilkan kolom yang sama dengan lebar yang sama
++       Membandingkan `#survivors`: penggambaran ulang dapat melewati baris-baris yang sudah
++       digambar bila tata letak yang diperluas oleh baris baru stabil terhadap tata letak yang
++       dipakai untuk menggambarnya.
++   entry #tableRow   sel-sel sebuah baris yang dimuatkan ke lebar kolom-kolom yang bertahan, sebagai `TableRow`
++       `layout.tableRow(cells, decorations)` memuatkan baris-baris teks setiap kolom yang
++       bertahan dengan `Columnar#fit`-nya, memasangkan masing-masing dengan dekorasinya (dibaca
++       dari `decorations` menurut posisi kolom, `Unset` setelah ujungnya), dan mengukur tinggi
++       baris. Memerlukan `Text is Measurable` dan `Hyphenation`.
++   entry #lines   sebuah baris yang dirender terhadap tata letak: baris-baris teksnya
++       `layout.lines(cells, decorations)` adalah `Grid.rowLines` atas `#tableRow`: baris-baris
++       visual baris itu, dengan tepi gaya, sebagai `List`. Berikan `Nil` bila tanpa dekorasi.
++   entry #height   tinggi sebuah baris dalam baris teks, tanpa merendernya bila memungkinkan
++       Sel yang lebar alaminya muat dalam kolomnya tidak dibungkus, sehingga tingginya sama
++       dengan jumlah baris yang dimilikinya; hanya sel yang harus dibungkus yang dimuatkan
++       untuk mengetahuinya. Tinggi baris adalah tinggi sel tertinggi.
++   entry #titleLines   baris-baris judul yang dirender terhadap tata letak
++   entry #topRule   garis di atas judul, atau `Unset` bila gaya tidak memiliki garis atas
++   entry #titleRule   garis di antara judul dan baris-baris
++   entry #bottomRule   garis di bawah baris terakhir, atau `Unset` bila gaya tidak memiliki garis bawah
+
+@ 0 1 0 0ec157371fdc31dc1ffa4bf99ff75457
++ entry .Cells   sel-sel satu baris sebagai baris-baris teks yang akan ditampilkan masing-masing, dengan lebar intrinsik setiap sel
+
+% 1 1 0 04459079ac9403a30aa7ed3648a01443
+
+@ 0 5 0 0a60d8a01842c7eb01b879d36cda9d3c
++       `Cells[text]` adalah baris yang diungkapkan sekali dari nilai barisnya — konten setiap
++       kolom dipotong menjadi baris-baris teks, dan `Metrics` setiap sel (kata terpanjang dan
++       baris terpanjangnya) — dan tidak bergantung pada lebar apa pun, sehingga sebuah tata
++       letak dapat mengujinya dengan `Layout#accommodates`, menerimanya dengan
++       `Layout#extend`, dan merendernya pada lebar apa pun yang ditetapkannya.
++       `Scaffold#cells` dan `Layout#cells` membuatnya dari sebuah baris; `Cells.of` dari
++       baris-baris teks yang sudah dipotong.
+
+@ 0 2 0 01e9484c8b6675831a02c35485539dfc
++       `Cells` tidak diekspor ke payung `soundness`: ia adalah kosakata milik mesin tata letak,
++       dijangkau sebagai `escritoire.Cells` ketika program menggerakkan `Layout` secara
++       langsung.
+
+% 1 1 0 1bf2745827140ca11637086fa357772b
+
+@ 0 5 0 09e26f703a2ed38d1020bf6c69fb2acc
++   entry .of   sel dari baris-baris teks yang sudah dipotong, atau dari sebuah baris melalui kolom-kolomnya
++       `Cells.of(lines)` mengukur baris-baris teks setiap sel; `Cells.of(columns, row)` terlebih
++       dahulu membaca konten setiap kolom dari baris. Keduanya memerlukan `Text is Measurable`.
++   entry #lines   baris-baris teks setiap sel, menurut kolom
++   entry #metrics   lebar intrinsik setiap sel, menurut kolom
+
+@ 0 1 0 1afb71c47d68fc9313a5774f964970ce
++ entry .Columnation   list datar yang disusun dalam kolom-kolom, seperti `ls` mendaftar isi direktori
+
+% 1 1 0 0b5d9690b7fd87ee1d96ee5e3c89b4cc
+
+@ 0 5 0 03755ed03e65aa281c28c0e47b69aa8e
++       Tidak setiap susunan teks dalam kolom adalah tabel. List berisi butir-butir pendek —
++       nama berkas, entri sebuah legenda — paling mudah dibaca bila disusun seperti `ls`
++       menata isi direktori: sebanyak mungkin kolom yang diizinkan lebar, setiap butir dalam
++       satu sel, tanpa garis dan tanpa judul. `Columnation.layout` melakukan ini untuk list
++       berisi nilai tekstual; ekstensi `columnate` adalah operasi yang sama sebagai metode
++       pada list.
+
+% 2 1 0 085520feec2df4f81a42503ded675462
+
+% 3 1 0 0ffad1b447eaae590d2bf6580fddfb43
+
+% 4 1 0 03376ea00520011906e1ac5250b25b94
+
+% 0 1 0 0101b07e86b55daa086adea1b4471053
+
+% 0 1 0 0adb5616908bde7b066482567bcb10df
+
+% 1 1 0 05edaf3adca1c7bd0cd142f38b58f1d7
+
+% 0 1 0 1446c8f20319f7a90544060b25fb8aa3
+
+@ 0 12 0 080320126412540f1aa4fe705433c969
++   entry .layout   butir-butir dalam kolom sebanyak yang muat dalam suatu lebar, satu baris teks per baris
++       `Columnation.layout(items, width, gap, uniform, downward, align)` memilih jumlah kolom
++       terbesar yang membuat konten setiap kolom muat berdampingan dengan yang lain, dengan
++       `gap` sel (dua secara bawaan) di antara kolom yang bertetangga. Kolom berlebar sama —
++       masing-masing selebar butir terlebar — diutamakan, tetapi tata letak dengan satu kolom
++       lebih banyak diterima bila butir-butir yang jatuh di suatu kolom kebetulan lebih
++       sempit; lebar sisa kemudian dibagikan kembali menuju kesetaraan, tanpa ada kolom yang
++       melebar melampaui butir terlebar. `uniform = true` hanya mempertimbangkan tata letak
++       berlebar sama; `downward = true` membaca butir-butir ke bawah setiap kolom, bukan
++       melintasi setiap baris; `align` memberi padding pada setiap sel dalam kolomnya, dan
++       baris yang rata kiri tidak membawa padding di belakang butir terakhirnya. Butir yang
++       lebih lebar daripada lebarnya tetap menempati satu kolom, dan tanpa butir tidak ada
++       baris teks. Memerlukan `Text is Measurable`.
+
+@ 0 4 0 032b6dd650fe0b970a219ebbaad352bf
++ entry .columnate   `items.columnate(width)`: list teks dalam kolom sebanyak yang muat, satu baris teks per baris
++     Ekstensi pada `List[text]` untuk teks `Textual` apa pun dengan elemen `Char`, yang
++     memanggil `Columnation.layout` dengan parameter yang sama: `gap` (bawaan 2), `uniform`,
++     `downward` dan `align` (bawaan `TextAlignment.Left`). Memerlukan `Text is Measurable`.
+
+% 2 1 0 0e7d00ae53db530a1a47ade535d07ded
+
+% 3 1 0 19c8239f1edf0c0c0111a20072503359
+
+% 4 1 0 1b017a3ce5fadea618929e83cf1bf835
+
+% 0 1 0 190a5b6e9007f2e617c1fae1d3b3a2fb
+
+% 0 1 0 1390c8fe0c491cd4046960afb18070e6
+
+% 0 1 0 01a3af942173c13d0d79201d80d95cf2
+
+% 0 1 0 16d5edd67043601e1aac056bfa822d3a
+
+% 1 1 0 0c9e62515a913b061f8c945ca876758d
+
+@ 0 7 0 12d4c1f2a951913117c27896fe20c9a0
++ entry .tabulation   `rows.tabulation`: list yang ditabulasi oleh `Tabulable` tipe elemennya, atau nilai oleh `Tabular`-nya
++     Dua ekstensi. Pada `List[row]`, `rows.tabulation` memerlukan `row is Tabulable[text]` —
++     diturunkan untuk case class apa pun, dan disediakan untuk `Int`, `Double` dan `Text` —
++     dan menghasilkan `Tabulation[text]` dari scaffold yang diterapkan pada baris-baris itu.
++     Pada nilai apa pun, `value.tabulation` memerlukan `value is Tabular[text]`, yang
++     menyediakan scaffold sekaligus baris-barisnya dari nilai itu sendiri. Tipe teks
++     diinferensi dari instansnya, atau diberikan sebagai `rows.tabulation[Text]`.
+
+% 2 1 0 09103ff98c007bcf12f622df2b10e572
+
+% 3 1 0 14572310d18ddf1e0563fff8a11b7a6e
+
+% 4 1 0 1429e9389e94118d18d2d61c41f1d940
+
+% 5 1 0 1521453040be78e00668c920671bf8b4
+
+% 6 1 0 16baaadfaf46c19a09c82b390deb2da4
+
+% 8 1 0 12e10e68635ad90914af806a9a6745f9
+
+% 0 1 0 153366e790c43c4019b33ebfcf6570b1
+
+% 0 1 0 09fbf520876774db16cf7119b8e37a31
+
+% 1 1 0 0bfcc9d75a6a77d514b44d823c9574d8
+
+@ 0 1 0 0c47fb8f3bdea26a1a72ebe62dcf93dc
++ entry .Tabulable   sebuah typeclass: bagaimana sebuah tipe dimasukkan ke dalam kolom, sehingga list berisi tipe itu dapat ditabulasi
+
+% 1 1 0 03f5dfe5c405d61e1c6d84245fb9ebad
+
+@ 0 8 0 001dc88ebdaf431c044292867d6a8690
++       `row is Tabulable[text]` adalah fungsi `#table()` yang mengembalikan
++       `Scaffold[row, text]` untuk tipe itu; `#tabulate` menerapkannya pada sebuah list. Objek
++       pendampingnya menurunkan instans untuk case class apa pun — satu kolom per field,
++       masing-masing berjudul nama field-nya yang dipisah dari camelCase dan dikapitalisasi
++       (`linesOfCode` menjadi `Lines Of Code`), kecuali `Table.Relabelling` untuk tipe itu
++       dalam cakupan menyatakan lain — dan menyediakan instans untuk `Int`, `Double` dan
++       `Text`, masing-masing satu kolom tanpa judul. Kolom sebuah field adalah scaffold
++       `Tabulable` milik tipe field itu sendiri, yang disesuaikan dengan rekaman melalui
++       `Column#contramap`, sehingga field bertipe case class pada gilirannya menyumbangkan
++       kolom-kolom tipe itu.
+
+% 2 1 0 00f0833e57cb05540ca8d390d63ae212
+
+% 3 1 0 02665e3c438129761f74d934ba58db04
+
+% 4 1 0 10d6ade31d68f2a60a20b0569223921e
+
+% 5 1 0 00cdc2fedb82eff6112a933d9dc85d18
+
+% 6 1 0 1ba099b59eace20102c3045219dad201
+
+% 8 1 0 036763a341a22bd71e231455266dfa4a
+
+% 0 1 0 0cb87fe46047e4c31f447933b7e952ab
+
+% 1 1 0 1cd5f24293bdd17b1ae2b62c5ca7e766
+
+@ 0 1 0 198e514cf1cfbb6812ffcc9783e17419
++       Instans buatan sendiri adalah sambungan bagi tipe yang kolomnya bukan field-nya:
+
+% 2 1 0 09c864bde7d45a7e1f5f31ee9475acec
+
+% 3 1 0 13b8fce14cda7dcc03c174445fcaf84d
+
+% 5 1 0 11a93fb44c0c63140d65cc0024284657
+
+% 0 1 0 1c5bbb395f608e0808899c97e264ce21
+
+% 0 1 0 18cd771cc8e8dfb30665a18088515510
+
+% 1 1 0 16374e28dd338be4000ae60aef4e8049
+
+@ 0 2 0 1a2891397b70614c18a5a524fc56effc
++       Hanya instans bersel `Text` yang diturunkan: tabel `Teletype` ditulis sebagai `Scaffold`
++       secara manual.
+
+% 1 1 0 1fe79681b46ba7f3151f61be72112e35
+
+% 0 1 0 19471b843a9b1a4313446d19a24a66ff
+
+% 1 1 0 11022a05d60ca920162e754f336802c0
+
+@ 0 1 0 05f17f0a5b58c54513682b1a63108560
++   entry .JoinTabulable   instans turunan untuk tipe produk, atas kolom-kolom field-nya
+
+% 1 1 0 1d6c5ad79e269a8b074d55726266842d
+
+@ 0 18 0 1d85e65eb2ac618005c8018a8ac0db98
++         Kelas yang dibangun oleh derivasi: `Tabulable[Text]` yang scaffold-nya adalah
++         kolom-kolom yang diberikan. Biasanya tidak disebut oleh pengguna; `conjunction`
++         membuatnya.
++     entry #table   scaffold dari kolom-kolom yang digabungkan
++   entry .conjunction   menurunkan instans untuk case class, satu kolom per field
++       `Tabulable` setiap field memberikan kolom-kolomnya, yang disesuaikan dengan rekaman dan
++       diberi judul ulang dari label field — melalui `Table.Relabelling[derivation]` bila ada
++       dalam cakupan, dan selain itu dipisah dari camelCase dan dikapitalisasi. Inilah yang
++       dipanggil oleh given `derived` yang diwarisi dari `ProductDerivation` milik wisteria,
++       sehingga case class tidak memerlukan anotasi untuk ditabulasi.
++   entry .int   `Int` sebagai satu kolom tanpa judul, rata kanan, dan dapat diruntuhkan
++       Kolom ini runtuh pada ambang `0.3`, sehingga sebuah angka tunggal adalah yang pertama
++       dibuang ketika rekaman dengan beberapa field dipersempit.
++   entry .double   `Double` sebagai satu kolom tanpa judul, rata kanan, dan dapat diruntuhkan
++       Memerlukan `Decimalizer` dalam cakupan, yang menentukan berapa banyak angka desimal yang
++       ditampilkan.
++   entry .text   `Text` sebagai satu kolom paragraf tanpa judul dan rata kiri
++   entry #table   scaffold untuk tipe itu
++   entry #tabulate   scaffold yang diterapkan pada list berisi tipe itu: sebuah `Tabulation`
++       Scaffold dibangun sekali, secara malas, dan dipakai ulang untuk setiap pemanggilan.
+
+@ 0 1 0 07fdddede2dd914e1bc8c064f03844f4
++ entry .Tabular   sebuah typeclass: nilai yang dengan sendirinya adalah tabel, yang menyediakan kolom sekaligus barisnya
+
+% 1 1 0 0131919259ce44d6009b765cbe44621c
+
+@ 0 5 0 0bc38037935b732b1bc8b36781298d5b
++       Bila `Tabulable` menabulasi *list* berisi suatu tipe, `value is Tabular[text]`
++       menabulasi satu nilai yang memuat baris-barisnya: `#table` memberikan scaffold untuk
++       tipe `#Element`-nya dan `#rows` mengekstrak elemen-elemennya, lalu `#tabulate`
++       menerapkan yang satu pada yang lain. Objek laporan, hasil kueri, atau matriks
++       ditabulasi dengan memberikan satu instans, lalu `value.tabulation` melalui ekstensi
++       `tabulation`.
+
+% 0 1 0 14cf5b0f7cd386ae154b325859c91b76
+
+% 1 1 0 076129e3dbb377c706a737d356bc0735
+
+@ 0 4 0 11ec415a9f41b87b13762a839f9f1714
++   entry #Element   tipe baris yang dimiliki baris-baris nilai itu
++   entry #table   scaffold untuk baris-baris nilai itu
++   entry #rows   baris-baris nilai itu, sebagai list `Element`
++   entry #tabulate   nilai itu sebagai `Tabulation`: `table(value).tabulate(rows(value))`
+
+@ 0 1 0 121792c0835d63381047c7ab2a1e49d0
++ entry .Table   namespace sebuah tabel yang dirender: sel, baris, bagian, dan gayanya, serta `Table.Error`
+
+% 1 1 0 1d9c2610075da2f1025644e482225de1
+
+@ 0 4 0 080122ef88e152320fa74953abaaeffe
++       `Table` adalah namespace, bukan tipe: definisi tabel adalah `Scaffold`, data yang
++       disusun olehnya adalah `Tabulation`, dan hasil yang sudah dimuatkan adalah `Grid`.
++       `Table` memuat bagian-bagian yang menjadi bahan penggambaran grid (`Cell`, `Row`,
++       `Section`), `Style` yang dipakai untuk menggambarnya, `Relabelling` yang menamai ulang
++       kolom turunan, dan `Error` yang dimunculkan bila tabel tidak dapat dimuatkan.
+
+% 1 1 0 18245c07c19fc87c025b4eaa570c242f
+
+% 1 1 0 08ac4623f24de3261236ba8714246cde
+
+@ 0 1 0 15efd5fe6440b7f404b22a587de8aaa1
++   entry .Error   tabel memerlukan lebar lebih besar daripada yang diberikan
+
+% 1 1 0 13c64e7422b4aa3b1fe310c77283c596
+
+% 0 1 0 1c3baf28a1a67aaa19c60f3a9019a59a
+
+@ 0 7 0 1711d7736a8abba21bdd1822b76168ec
++         available_. Dimunculkan melalui `columnAttenuation.failAttenuation` bila, setelah
++         setiap kolom yang dapat diruntuhkan dibuang, lebar minimum kolom-kolom yang bertahan
++         ditambah bingkai gaya masih melampaui lebar yang diminta untuk grid atau tata letak.
++         Batasnya konkret: kolom `Paragraph` tidak pernah dapat lebih sempit daripada kata
++         terpanjangnya, sehingga tabel yang kolom deskripsinya memuat `Statically-checked`
++         tidak dapat dimuatkan di bawah lebar kata itu ditambah sisanya. Di bawah
++         `ignoreAttenuation`, galat ini tidak pernah dimunculkan dan tabel justru meluap.
+
+% 2 1 0 1678493ba205a3a20f9080eaa791a75e
+
+% 3 1 0 076b4200ea0a8cb209b08fe1f6e114af
+
+% 4 1 0 011f6d213f9a682c0faf0a7119f00436
+
+% 5 1 0 02f17a392685209c10738e4ace138e8d
+
+% 0 1 0 19dca18fec62fa2c0915fdaab9366f6a
+
+% 0 1 0 042c7f5eddbd6eb81fde4c13f24bb080
+
+% 0 1 0 1ffe5c415422113702a4a9b03386f84a
+
+% 0 1 0 074cb3daeb2bac671b9b9c2132727c65
+
+% 0 1 0 10668dddf3dbacb90364827279b84605
+
+% 0 1 0 1fe95e04628d69d902bfb9092fe2aa4b
+
+% 1 1 0 19c650f5c79797251faa76176f18cb4f
+
+@ 0 2 0 1b787198aa7d471009d76340f5614bea
++     entry #minimumWidth   lebar tersempit yang membuat semua kolom tabel dapat muat
++     entry #availableWidth   lebar yang diminta untuk memuatkan tabel
+
+@ 0 1 0 1414895c1ddb502a1456fd705f93cbbb
++   entry .Cell   satu sel sebagaimana dirender: baris-baris yang sudah dimuatkan, lebar, perataan, dan dekorasinya
+
+% 1 1 0 0b5b192f1f0494480011d8135555d2e2
+
+@ 0 3 0 0452a5c779584ad70bac5cc01f8b5984
++         Catatan renderer tentang sebuah sel setelah `Layout#tableRow` memuatkannya:
++         baris-baris yang ditampilkannya pada lebar kolomnya, berapa jumlahnya, bagaimana
++         perataannya, dan dekorasinya. Pengguna `Grid` atau `Layout` melihatnya di dalam sebuah
++         `Row`; tidak ada hal lain yang membuatnya.
+
+% 0 1 0 0a69cc2976d15e111ff6bc44f2184551
+
+@ 0 9 0 1d721a5df34263d01f119498b34a53c2
++     entry #width   lebar kolom yang sudah ditetapkan, dalam sel
++     entry #span   berapa banyak kolom yang direntangi sel; selalu `1`
++     entry #lines   baris-baris yang sudah dimuatkan
++     entry #minHeight   jumlah baris teks
++     entry #textAlign   bagaimana setiap baris diberi padding hingga selebar kolom
++     entry #verticalAlign   di mana baris-baris ditempatkan bila baris tabel lebih tinggi daripada `minHeight`
++     entry #decorate   transformasi yang diterapkan pada setiap baris yang dirender, atau `Unset`
++     entry #apply   baris teks pada suatu indeks, yang sudah diperiksa pemanggil terhadap `minHeight`
++   entry .Row   satu baris berisi sel-sel yang sudah dimuatkan, dengan tingginya dalam baris teks
+
+% 1 1 0 01e83dd3cede32ad08989e93b96bd865
+
+@ 0 3 0 1fb3144f25849e38198c4b9a0b85fd4c
++         Dibuat oleh `Layout#tableRow`, dan dirender oleh `Grid.rowLines`. Tinggi baris adalah
++         jumlah baris teks sel tertingginya, dan sel yang lebih pendek ditempatkan di dalamnya
++         menurut perataan vertikalnya.
+
+% 0 1 0 116b240365aeef2f161801b468515628
+
+% 1 1 0 19c6bbfca8ad0a6d021a7a733d2fa05d
+
+@ 0 5 0 16cdc910f92ba7be0cab12b34824cc6d
++     entry #cells   sel-sel yang sudah dimuatkan, satu per kolom yang bertahan
++     entry #title   apakah ini baris judul
++     entry #height   jumlah baris visual yang ditempati baris tabel
++     entry #apply   sel pada suatu indeks kolom
++   entry .Section   sederet baris yang berbagi lebar kolom
+
+% 1 1 0 1083d41494980b170ad5c2c57d0af3ef
+
+@ 0 3 0 1882c036e97ed7c61f8f2fca8bf2c6db
++         `Grid` adalah list bagian, yang digambar dengan garis di antara setiap pasangnya.
++         `Tabulation#grid` membuat dua bagian — judul dan data — dengan lebar yang sama;
++         baris-baris setiap bagian dirender terhadap `widths` milik bagian itu sendiri.
+
+% 1 1 0 1575eaf3883b166b1a099395ea7c99b1
+
+@ 0 3 0 1590c183f9c3a58e06dd7ba2d45b13d0
++     entry #widths   lebar kolom yang menjadi ukuran pemuatan baris-baris bagian itu
++     entry #rows   baris-barisnya, secara malas, sebagai `Chain`
++   entry .Style   garis, sudut, dan padding yang dipakai untuk menggambar tabel
+
+% 1 1 0 197a508a5a57297001599647d4f08502
+
+@ 0 6 0 13d6dd5dba11bd6d055f7c62216179b1
++         `Style` menyatakan berapa banyak padding yang dimiliki setiap sel di kedua sisinya,
++         ketebalan garis mana — `Blank`, `Thin`, `Thick` atau `Double`, atau `Unset` untuk tanpa
++         garis sama sekali — yang menggambar tepi atas, tepi bawah, garis di bawah judul, sisi
++         luar, dan tepi kolom bagian dalam, serta `LineCharset` mana (`Default`, `Rounded` atau
++         `Ascii`) yang menyediakan glifnya. Enam gaya dalam paket `tableStyles` mencakup
++         pilihan yang lazim; gaya buatan sendiri adalah nilai `Style` yang diberikan secara
++         lokal.
+
+@ 0 3 0 003b78a55ef773171593fd24f15b7fab
++         Gaya adalah nilai kontekstual: `Tabulation#grid`, `Scaffold#layout` dan given
++         `Printable` menerimanya, dan `import soundness.*` tidak membawa satu pun, sehingga
++         salah satu given `tableStyles` diimpor berdasarkan nama.
+
+% 2 1 0 128dbd9f2c98837b054971c3baa3a692
+
+% 3 1 0 19c13802f1b329310d9ce34cae072d76
+
+% 0 1 0 1df9e0cdb273238d0289668a0347f8df
+
+% 0 1 0 1ae3d9f893e21b8e07020f237ffcaf7f
+
+% 1 1 0 1670080bce36129e0a50bdcdc22364c6
+
+@ 0 3 0 004f7b32eb8ea83002489ce0fcbd8adb
++         `Blank` dan `Unset` berbeda: garis atas `Blank` digambar sebagai baris kosong, yang
++         mempertahankan jarak vertikal tabel, sedangkan `Unset` tidak menggambar apa pun. Konten
++         `Teletype` bergaya ditata letak menurut lebar terlihatnya dalam setiap gaya.
+
+% 0 1 0 0d3a2cbc8f3d6c5b094da7c81299bf57
+
+% 1 1 0 0ba4d0bdebcb60b613bc4638f35370d9
+
+@ 0 10 0 19e906402cfd8a7205f0fe814106363a
++     entry #padding   sel di kiri dan kanan konten setiap sel
++     entry #topLine   ketebalan tepi atas, atau `Unset` untuk tanpa tepi atas
++     entry #bottomLine   ketebalan tepi bawah, atau `Unset` untuk tanpa tepi bawah
++     entry #titleLine   ketebalan garis di antara judul dan baris-baris, atau `Unset` untuk tanpa garis
++     entry #sideLines   ketebalan tepi luar kiri dan kanan; `Blank` untuk tanpa tepi
++     entry #innerLines   ketebalan tepi di antara kolom; `Blank` untuk tanpa tepi
++     entry #charset   set glif mana yang menggambar garis: `Default`, `Rounded` atau `Ascii`
++     entry #columnCost   bingkai yang ditambahkan satu kolom: padding di kedua sisinya dan satu tepi
++     entry #cost   bingkai sejumlah kolom tertentu: biaya masing-masing dan tepi penutup
++   entry .Relabelling   mengganti judul kolom yang diambil tabel turunan dari nama field-nya
+
+% 1 1 0 11637f8e1f26852519c1d957778011ea
+
+@ 0 5 0 0a7818469f6d8b651f7e492e0c6b7d18
++         `Relabelling[target]` adalah fungsi `#relabelling()` dari nama field ke judul yang
++         diinginkan sebagai gantinya, yang dirujuk oleh `Tabulable` turunan untuk `target`:
++         field yang disebut dalam map mengambil judul hasil pemetaan, dan field lain mengambil
++         namanya yang dipisah dari camelCase dan dikapitalisasi. Given dalam cakupan pada titik
++         derivasi sudah cukup; trait ini kovarian pada target-nya, sehingga relabelling untuk
++         sebuah supertipe berlaku bagi subtipe-subtipenya.
+
+% 2 1 0 0998b877742fad331769518095dd6358
+
+% 3 1 0 0606af2da98ed383058b56b8df5ffc9d
+
+% 4 1 0 18fffb517059ddb90d02af10134741d3
+
+% 5 1 0 007592fd79472c551975019da01e4060
+
+% 6 1 0 0bf86d6bb649dd331f3e5d4a77f1e9a0
+
+% 8 1 0 1872d32dc08fa5c30f0923ac6db8a1ff
+
+% 0 1 0 1ea399f97a94e0a215a7ed0446376a78
+
+% 0 1 0 085f4f4bf3dd92bc0be6df7de671526f
+
+% 1 1 0 0d1c317203c3c31a0768a0fbcabfb462
+
+% 0 1 0 161798c74f8e8f74066f72a21cca1ffe
+
+@ 0 3 0 1c20d3c2fe905c3810964c545b05e6fe
++     entry #relabelling   map dari nama field ke judul
++         Dipanggil sekali dan di-cache; field yang tidak ada dalam map mempertahankan judul
++         turunannya.
++     entry #apply   judul untuk sebuah nama field, atau `Unset` bila map tidak menyebutnya
+
+@ 0 1 0 175531554e2e8f13120cef02c838f6c9
++ entry .Attenuation   apa yang terjadi bila kolom-kolom tabel tidak dapat muat dalam lebar yang diberikan
+
+% 1 1 0 06a8e325cbbc46ba0dd7ce04cda3a8cf
+
+@ 0 7 0 1cd9b847a9e55c041e098a96e39c02cd
++       `Attenuation` dipanggil oleh `Layout.solve` dengan lebar minimum yang dibutuhkan tabel
++       dan lebar yang tersedia, bila yang pertama melampaui yang kedua bahkan setelah setiap
++       kolom yang dapat diruntuhkan dibuang. Ini adalah kebijakan, bukan perilaku yang
++       ditetapkan oleh pustaka: laporan yang ditulis ke berkas, tempat tak seorang pun akan
++       melihat bahwa kolom-kolomnya rusak, menginginkan kegagalan; tampilan interaktif, tempat
++       pengguna dapat melebarkan jendela, menginginkan renderingnya. Kedua kebijakan itu adalah
++       given dalam paket `columnAttenuation`, yang diimpor berdasarkan nama; setiap `grid`,
++       `layout`, `extend` dan `resize` memerlukan salah satunya dalam cakupan.
+
+% 1 1 0 098e1dbf0fb6648a08e03fdfa4d3d415
+
+% 1 1 0 05d79cc39dd275a419b9c3b55bc8ff92
+
+@ 0 1 0 09736303e5339f940debcfe184e9fc32
++   entry #apply   dipanggil dengan lebar minimum yang dibutuhkan tabel dan lebar yang tersedia
+
+@ 0 1 0 0b7cc8d4da01974118882d16100dca51
++ entry .columnAttenuation   dua kebijakan untuk tabel yang tidak muat, masing-masing sebuah given yang diimpor berdasarkan nama
+
+% 1 1 0 1c60b8536f776713151cfaadb71cfc5e
+
+% 1 1 0 129f526836097231016708ddcda3f573
+
+% 2 1 0 0bc97b6e16268c230d2159d6da92bed9
+
+% 1 1 0 067cf51cd6536cf5114d37a57402baae
+
+% 1 1 0 11e8a22fbadf82c30229d8d2d55d36a4
+
+@ 0 5 0 0a09fcc5df60bee10d178cbeb58ead70
++       `ignoreAttenuation` tetap merender tabel, sebaik yang diizinkan lebarnya, dan tidak
++       dapat gagal, sehingga memilihnya tidak memerlukan penanganan galat; `failAttenuation`
++       memunculkan `Table.Error` alih-alih menghasilkan sesuatu yang menyesatkan, sehingga
++       memerlukan `Tactic[Table.Error]` — sebuah `recover`, `safely`, atau
++       `strategies.throwUnsafely` — dalam cakupan. Tak satu pun ada dalam cakupan tanpa impor,
++       karena `import soundness.*` tidak mengimpor given.
+
+% 0 1 0 12a33ae65ce44b370c91c9f43b59baa7
+
+% 1 1 0 01fe6d3f165dc39b1730ca685925d016
+
+@ 0 7 0 15b5f964e0a741021c4141a5bb244d43
++   entry .failAttenuation   memunculkan `Table.Error` bila tabel tidak dapat muat
++       Fungsi kontekstual dari `Tactic[Table.Error]` ke `Attenuation` yang menangkapnya,
++       sehingga mengimpor given ini juga menuntut taktik itu di tempat tabel ditata letak.
++       Galatnya membawa lebar minimum yang dibutuhkan dan lebar yang tersedia.
++   entry .ignoreAttenuation   tetap merender tabel, meluap melampaui lebarnya
++       Tidak melakukan apa pun saat diberi tahu bahwa tabel tidak muat: kolom-kolom yang
++       bertahan mempertahankan lebar minimumnya dan baris-barisnya melewati lebar yang diminta.
+
+@ 0 1 0 023ae57f100c5c371a10eff64c97be3a
++ entry .tableStyles   enam gaya tabel siap pakai, masing-masing sebuah given yang diimpor berdasarkan nama
+
+% 1 1 0 16b2f2af4972eaf518024ac765b83532
+
+@ 0 3 0 1a30d33dbe85af1d04d689c4568e7308
++       Gambar kotak dipilih oleh given `Table.Style` dalam cakupan, dan pilihan itu tidak
++       pernah implisit: `import soundness.*` tidak membawa satu pun dari gaya-gaya ini, dan
++       salah satunya diimpor berdasarkan nama. Tabel yang sama dalam keenam gaya:
+
+% 2 1 0 1af3453ca8730d5f0c26b557e1f321a2
+
+% 3 1 0 1362fc11a94297c40dbd29532fc52714
+
+% 4 1 0 0679ace4905d57a919c3fb0114b6ef9a
+
+% 2 1 0 0a39c0a79a98347209cbd0118637da64
+
+% 4 1 0 09f908ef9a5543ef196a29005ef0547a
+
+% 5 1 0 13eb0ad9d87244530dc55918a7b95778
+
+% 1 1 0 13b6574b0ce8d5cd0db290e720262e46
+
+% 2 1 0 02534176a96c8b0c186dfffa6f1daf35
+
+@ 0 1 0 13563984c42cfb9614ebeba62a577d2a
++       alternative Tebal
+
+% 1 1 0 1dfeac7ecce8bbeb100e438c5ed4f402
+
+% 2 1 0 0185533d60613d921462c8ca2787d761
+
+% 0 1 0 19553389edd59bcb0640c004cbc6ea56
+
+% 1 1 0 0122fdb9f215c52c083e1853c591f57a
+
+% 0 1 0 0e60d91504b1554f13a77ad5caf7d466
+
+% 0 1 0 07aa1c07de347efb1827c123b90199c6
+
+% 0 1 0 09f18bc181aee3e31fca864317f1064f
+
+% 0 1 0 0b541a8d9e5eea2803aee1f394990811
+
+% 0 1 0 1547473fbc86976c0842ea068851e7f2
+
+% 0 1 0 1e771c0b413f3e210a07fcfd36d599e1
+
+@ 0 1 0 17d879d7be8270e10e36028e2eeda5c0
++       alternative Tipis membulat
+
+% 1 1 0 10fa8d3ca1d4596c0f517b8e82037ef7
+
+% 2 1 0 1ed51d07c91432d90b3dc5617bfc718e
+
+% 0 1 0 1f8b34474e85522a0a9145f99c2d095a
+
+% 1 1 0 1a9d933ca2dc92ee1b4d7d5efd6caefd
+
+% 0 1 0 0814c6a7953579240497149b8ae10393
+
+% 0 1 0 0b00da2589fdfa2708c3334339f49e4d
+
+% 0 1 0 148b71cfb44202c5122c7cb15e361174
+
+% 0 1 0 0eaad8ab4a286554144a5413158c0c97
+
+% 0 1 0 189e055d6850129818de5c260944ec78
+
+% 0 1 0 156b692f90fb488f11f20accce9516f9
+
+% 0 1 0 09a4571d16ae92d20331184dea6b563d
+
+% 1 1 0 06210e63e5bf5d3704bf758e04809535
+
+% 2 1 0 08e9fc68da2fe9d80f232768f28f2f2c
+
+% 0 1 0 04f1f84475e3bbb31857f0d0d9748c0c
+
+% 1 1 0 074002f0648e052f0c5da28c2ee2abc7
+
+% 1 1 0 1a0557f3cdbfc6c81591cec54facc84f
+
+% 1 1 0 162952dd784305ca11b576f82f02fae5
+
+% 2 1 0 0e73d5549e2300db1daaafa6f1736346
+
+% 3 1 0 1f17c20487eaf32f05a130bcd147d2ba
+
+% 4 1 0 07cdcbabe8dd637f13db551c2a5dafc4
+
+% 1 1 0 14df755ca0c96bed13230f2a8873d2c2
+
+@ 0 1 0 1663d25d0c3fdc771fc0613084d608d1
++       alternative Vertikal
+
+% 1 1 0 052ab5edc1c5a53a1b36c8d3d54c7ed4
+
+% 2 1 0 09424f56406982b31b6a920c388378d4
+
+% 0 1 0 15095dde40d6dbff12352129d2f06538
+
+% 1 1 0 08c97684fab165650d306f7922830b45
+
+@ 0 1 0 14ddc487a6feff3c1b5a2bafb3493848
++       alternative Hanya tengah
+
+% 1 1 0 0491dd816ec88a4a0284873dcdaf8f52
+
+% 2 1 0 110e4bf5aeca63261edf33b4afd378b5
+
+% 0 1 0 0c631bda6fe23b980501043abb67887a
+
+% 1 1 0 0df106ef07a423fd0733b809ca96aceb
+
+% 0 1 0 0dac36ff7bea52e6153f98fe1f80f62d
+
+% 1 1 0 135ec5837037683c18323f3429d93d17
+
+% 2 1 0 0413200090607bc41fdbe6c4f51a4a69
+
+% 0 1 0 1195dc1266cf29500f9dea72dc7e596e
+
+% 1 1 0 12dde3c08a999ff6060edeb3317be5f6
+
+% 1 1 0 10f5ba6f9852ec3a1bb3d00cf40c6897
+
+% 2 1 0 050c9229527e74bd099910bbfb057d5c
+
+% 3 1 0 1f95c5cdb1a54cdb096eba700d5db4b4
+
+% 4 1 0 040390d3fc3729611a836678906c70b9
+
+% 1 1 0 06ee91f4c98efe8c1cd849b9caf57231
+
+% 2 1 0 0fb3060a8198217c0ccfd1eb4d15db06
+
+@ 0 1 0 0f5e091dfc0c7e7a19d55ee32a305ba2
++       Gaya buatan sendiri adalah nilai `Table.Style` yang diikat sebagai given lokal sebagai
++       gantinya.
+
+% 1 1 0 04cdd2954a74ae4306f31d18cdd77f9a
+
+@ 0 14 0 1a754cf3dea95e3c1253ef9d5f4d9f53
++   entry .thickTableStyle   atas, bawah, dan sisi tebal; garis judul dan tepi kolom tipis; sudut persegi
++   entry .thinRoundedTableStyle   garis tipis di seluruhnya, dengan sudut membulat
++   entry .horizontalTableStyle   garis atas, bawah, dan judul yang tipis; tanpa garis vertikal
++       Sel-sel mempertahankan padding-nya, sehingga kolom-kolom dipisahkan oleh dua spasi di
++       tempat yang semestinya ditempati tepi.
++   entry .midOnlyTableStyle   garis tipis di bawah judul; baris kosong di atas dan di bawah tabel
++       Garis atas dan bawahnya `Blank`, bukan tidak ada, sehingga tabel mempertahankan jarak
++       vertikal yang dimiliki tabel berbingkai tanpa menggambar bingkainya.
++   entry .verticalTableStyle   sisi dan tepi kolom tipis; tanpa garis horizontal
++       Garis-garis horizontalnya `Blank`, sehingga masing-masing adalah baris berisi potongan
++       tepi: `╷` di atas dan `╵` di bawah.
++   entry .minimalTableStyle   garis tipis di bawah judul dan tidak ada yang lain
++       Garis atas dan bawahnya `Unset`, sehingga tabel terdiri atas baris judulnya, satu garis,
++       dan baris-barisnya.
+
+@ 0 8 0 1427dc48855fcea81e2dc08904f52889
++ entry .TextAlignment   bagaimana baris-baris sebuah sel ditempatkan dalam lebar kolom: `Alignment` milik tessellate
++     `TextAlignment` adalah alias untuk `tessellate.Alignment`, dengan `TextAlignment` sebagai
++     nilai `tessellate.Alignment` sehingga case-nya dinamai sebagai `TextAlignment.Left`.
++     `Left` memberi padding di kanan; `Right` memberi padding di kiri; `Center` membagi
++     padding, dengan menempatkan sel ganjil di kanan; `Justify` menyebarkan spasi di antara
++     kata-kata sehingga setiap baris kecuali yang terakhir mencapai lebar penuh — tata letak
++     koran, yang cocok untuk kolom prosa dan tidak untuk yang lain. Masing-masing memiliki
++     `pad(content, width, last)` yang melakukan pemberian padding, dengan `last` menyatakan
++     apakah baris itu adalah baris terakhir sebuah sel, yang dibiarkan tidak rata oleh
++     `Justify`.
+
+% 2 1 0 01f41f52f60330951879d5b129b4dfde
+
+% 3 1 0 13b7c178a3752d360fc537edbe43ddec
+
+% 4 1 0 10258df820161faf19ad0c15da42dfa3
+
+% 0 1 0 05c19e16da48abc80f3703ec2316bc1b
+
+% 0 1 0 007fbf1e4cbb9bf21c7368e36bc20247
+
+% 0 1 0 07bfe80b3b763c7c0ecb581be49abb46
+
+% 0 1 0 14ddb12460c63c6f148e06e30e045aae
+
+% 1 1 0 0c68b523c7d2cba00957571a1d7f5a18
+
+@ 0 5 0 0df185897b4a3888029b99aef2733af0
++ entry .VerticalAlignment   di mana sebuah sel ditempatkan dalam baris yang dibuat lebih tinggi oleh sel lain: `Alignment.Vertical` milik tessellate
++     Alias untuk `tessellate.Alignment.Vertical`, dengan case `Top`, `Middle` dan `Bottom`.
++     Sel yang dibungkus membuat seluruh barisnya lebih tinggi, dan sel-sel lain di baris itu
++     ditempatkan di atas, tengah, atau bawah tinggi tambahan itu sesuai dengan
++     `verticalAlign` kolomnya; `Top` adalah bawaan untuk setiap tipe.

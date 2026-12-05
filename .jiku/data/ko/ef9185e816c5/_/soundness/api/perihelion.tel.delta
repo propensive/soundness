@@ -1,0 +1,161 @@
+jiku 2 language
+
+@ 0 3 0 0aca68f72ad8780301275b74365a3673
++     `Sec-WebSocket-Key`가 없는 요청은 업그레이드할 수 없으므로, `webSocket`에는
++     `Tactic[Websocket.Error]`가 필요하며, 그런 요청에 대해서는 어떤 응답이 만들어지기 전에 사유
++     `Handshake`를 발생시킵니다. 이를 복구하는 핸들러는 `400 Bad Request`로 응답할 수 있습니다.
+
+@ 0 5 0 1012511b7e0bd4f815e9491f27af77ab
++       생성자는 요청, 그 키, 초기 상태, `Message`에서 핸들러의 타입으로 가는 디코더, 그리고
++       핸들러를 받습니다. `webSocket`은 `.key`로 키를 읽고 디코더를 만들며, 이것을 만드는 의도된
++       방법입니다. 컴패니언에는 프로토콜의 다른 부분들, 즉 클라이언트의 `.Url`과 `.Connection`,
++       전송 수준의 `.Frame`, 그리고 `.Error`와 `.Event` 타입이 있습니다.
+
+@ 0 20 0 1efd62ca3403bea8031b1b674f31c404
++   entry .magic   RFC 6455가 키 뒤에 덧붙이는 GUID, `258EAFA5-E914-47DA-95CA-C5AB0DC85B11`
++       `Sec-WebSocket-Accept`는 클라이언트의 `Sec-WebSocket-Key` 뒤에 이 텍스트를 붙인 것의
++       SHA-1을 Base64로 나타낸 것입니다. 서버는 `.servable`에서 이를 계산하고 클라이언트는
++       `wsClient`에서 이를 확인합니다.
++   entry .key   업그레이드 요청의 `Sec-WebSocket-Key`
++       헤더가 없거나 비어 있는 요청에 대해 사유 `Handshake`와 함께 `Websocket.Error`를
++       발생시킵니다. 헤더는 클라이언트가 보내야 하는 것이므로, 그 부재는 잘못된 입력입니다.
++   entry .servable   `Websocket`을 본문이 나가는 프레임 스트림인 `101` 핸드셰이크로 제공함
++       핸들러가 `Websocket`을 반환할 수 있게 하는 given입니다. 본문은 `Flowing`이며, 그 소스는
++       채널의 유일한 리더 끝점으로, 서버의 응답 라이터가 정확히 한 번 구체화합니다.
++   entry .Url   `ws://` 또는 `wss://` URL: `urticose.Url["ws" | "wss"]`
++       다른 모든 `Url`과 마찬가지로 텍스트에서 디코딩되며
++       (`t"ws://localhost:8080/".as[Websocket.Url]`), 별도의 스킴 장치가 없습니다. 권한 부분에
++       포트가 없으면 `ws`는 `80`, `wss`는 `443`이 기본값입니다. `wss://` 연결은 coaxial의
++       `SecureEndpoint`를 통해 TLS 위에서 열리며, 스코프의 `Tls` given으로 설정됩니다. 기본값은
++       호스트 이름 검증이 있는 시스템 신뢰 저장소이고, 자체 서명된 테스트 서버에는
++       `Tls(context, verify = false)`를 씁니다. `wsClient`가 스코프에 있으면 URL은 `Duplexable`
++       전송 계층이므로, `url.react`, `url.exchange`, 그리고 (`wsSessional`과 함께) `url.session`이
++       적용됩니다.
++   entry .Connection   살아 있는 클라이언트 연결: 재조립된 들어오는 메시지, `send`와 `close`
+
+@ 0 5 0 1669897b3aff7ae3124e10a10f6d669e
++         `wsClient`가 `Websocket.Url`에 연결하여 만드는 것이자 `url.session`이 대여하는 것입니다.
++         핸드셰이크는 끝났고, 백그라운드 데몬이 스풀된 모든 프레임을 소켓으로 퍼 올리며, 들어오는
++         스트림은 `101` 너머로 진행되어 있습니다. coaxial의 `react`와 `exchange`는 이를 상태
++         기계로 구동하고, 세션 스코프는 `#messages`, `#send`, `#close`를 직접 씁니다.
+
+@ 0 15 0 05db54e392aa24e615e89981cf69eca3
++           column  케이스
++           column  코드
++           column  메시지
++           column  비고
++           row  `Unmasked`  1  _the client sent an unmasked frame_  닫기 코드 1002
++           row  `BadOpcode(code)`  2  _the frame used the reserved opcode `code`_  닫기 코드 1002
++           row  `BadControl`  3  _a control frame was fragmented or exceeded 125 bytes_  닫기 코드 1002
++           row  `BadFragmentation`  4  _the message fragmentation was invalid_  닫기 코드 1002: 조각난 메시지가 열려 있는 동안 데이터 프레임이 도착했거나, 연속 프레임이 이어 갈 대상이 없었음
++           row  `TooLarge(size)`  5  _the frame payload of `size` bytes exceeded the limit_  닫기 코드 1009: 16 MiB를 넘는 페이로드
++           row  `InvalidText`  6  _a text frame contained invalid UTF-8_  닫기 코드 1007: 잘못된 닫기 사유도 해당됨
++           row  `ReservedBits`  7  _a reserved header bit (RSV1/2/3) was set_  닫기 코드 1002: 협상된 확장이 없었음
++           row  `BadClose`  8  _the close frame had a malformed payload or invalid code_  닫기 코드 1002: 1바이트짜리 닫기 페이로드, 또는 잘못된 닫기 코드
++           row  `Masked`  9  _the server sent a masked frame_  닫기 코드 1002
++           row  `Handshake(detail)`  10  _the WebSocket handshake failed because `detail`_  닫기 코드 1002: URL에 호스트가 없었거나, 서버가 `101`로 응답하지 않았거나, 그 `Sec-WebSocket-Accept`가 틀렸거나, 업그레이드 요청에 `Sec-WebSocket-Key`가 없었음
++           row  `Truncated`  11  _the connection closed before the frame was complete_  닫기 코드 1006: 연결의 바이트가 프레임 중간에서 끝남
+
+@ 0 5 0 0cf314acb91d2b84115f28f042a165c7
++       entry #number   사유의 번호, 오류의 세부 번호이기도 함
++       entry #closeCode   닫기 전에 상대에게 보내는 RFC 6455 닫기 코드
++     entry .communicable   각 사유를 메시지로 렌더링함
++     entry #reason   프로토콜이 위반된 이유
++   entry .Event   연결이 기록하는 것: 보내고 받은 메시지, 그리고 닫기
+
+@ 0 13 0 120a8bde4ceb98c11cd04801e063b0e6
++         모든 `Event`에는 `Log.Network`와 `Log.Protocol` 태그가 붙습니다. `Sent`는
++         `Channel#send`가 메시지의 바이트 수와 함께 `fine` 수준으로, `Received`는 서버의 루프가
++         처리하는 메시지마다 `fine` 수준으로, `Closed`는 `Channel#close`가 닫기 코드와 함께 `info`
++         수준으로 기록합니다. `Channel#send`나 `Channel#close`를 호출하는 곳마다
++         `Websocket.Event is Loggable`이 스코프에 있어야 하며, `logging.silentLogging`은 이를
++         버립니다.
++     entry .communicable   각 이벤트를 메시지로 렌더링함
++     entry .Sent   메시지를 보냄: _sent a `bytes`-byte websocket message_
++       entry #bytes   메시지의 길이
++     entry .Received   메시지를 받음: _received a `bytes`-byte websocket message_
++       entry #bytes   메시지의 길이
++     entry .Closed   연결이 닫힘: _closed the websocket connection with code `code`_
++       entry #code   보낸 닫기 코드
++   entry .Frame   WebSocket 프레임 하나: 커서에서 파싱되고 바이트로 인코딩되는 전송 형식
+
+@ 0 8 0 007635fc33a18362080a6a22f966a5da
++         프레임 타입의 열거형으로, 각각 `#opcode`와 `#payload`를 가집니다. `Continuation(last,
++         data)`, `Text(last, data)`, `Binary(last, data)`는 데이터 프레임이며 `last`는 FIN
++         비트입니다. `Close(code, reason)`는 2바이트 코드와 사유를 담고, `Ping(data)`와
++         `Pong(data)`는 제어 프레임입니다. `.parse`는 마스킹 방향과 모든 구조 규칙을 강제하며
++         `Cursor`에서 프레임 하나를 읽고, `#encode`는 마스킹하지 않고 프레임 하나를 씁니다.
++         `Masking.Client#outbound`는 클라이언트에서 보내기 위해 인코딩된 프레임을 마스킹합니다.
++         `webSocket`이나 `wsClient`를 쓰는 프로그램은 프레임을 다루지 않으며, 프레임은 프로토콜
++         테스트나 확장을 위한 것입니다.
+
+@ 0 9 0 03c11ec7a5a7184310281b906aa15f6a
++   entry .Message   완전한 WebSocket 메시지: 재조립되고 UTF-8로 디코딩된 `Text`, 또는 바이트로서의 `Binary`
++     detail
++         핸들러의 메시지 타입이 `Message` 자체일 때 핸들러가 보는 두 메시지 종류의 열거형입니다.
++         텍스트 메시지는 조각이 재조립되고 디코딩된 `Message.Text(text)`이고, 바이너리 메시지는
++         `Message.Binary(data)`입니다. 제어 프레임과 조각화는 여기에 결코 드러나지 않습니다.
++         `Message`는 `Ingressive`이면서 `Transmissible`이므로, 핸들러의 매개변수 타입과 `Reply`의
++         인자가 될 수 있고, `Channel#send`가 이를 받습니다. `soundness`로는 내보내지지 않으며
++         (우산 패키지에서는 fulminate의 `Message`가 그 이름을 차지함), 따라서 이름으로
++         임포트합니다: `import perihelion.Websocket.Message`.
+
+% 0 3 0 105477f718694768199d83dcababcce3
+
+@ 0 11 0 153c72d6d809a64d096c30341c33a4c6
++         def describe(message: Message): Text = message match
++           case Message.Text(text)   => t"text: $text"
++           case Message.Binary(data) => t"${data.length} bytes"
++         ```
++     entry .ingressive   형식적인 `Message is Ingressive`, 이로써 `Message`가 `webSocket`의 메시지 바운드를 만족함
++         리더가 이미 `Message`를 만들어 내므로 `Message` 채널은 항등 디코딩되며, 이 인스턴스는
++         결코 적용되지 않습니다. 원시 타입이 `Ingressive` 요건을 충족하도록 존재하며, 임포트가
++         필요 없도록 컴패니언에 있습니다.
++     entry .transmissible   메시지를 마스킹되지 않은 완전한 프레임 하나로 직렬화함
++         `Text`는 UTF-8 바이트로 된 텍스트 프레임이, `Binary`는 바이너리 프레임이 되므로, `Message`는
++         `Reply`나 `Conclude`의 인자가 될 수 있고 그대로 쓰입니다.
+
+@ 0 19 0 1893c3ff97b916690ffcf1d8c5fffdb6
++   entry .Channel   연결의 나가는 쪽: 소켓으로 퍼 올려지는 스레드 안전한 프레임 큐
++     detail
++         `Channel`은 인코딩된 프레임의 크기가 제한된 통로입니다. 리더(`Ping`과 `Close`에 응답함),
++         핸들러 루프(`Reply`와 `Conclude`), 그리고 프로그램 자신의 `#send`가 모두 잠금 아래에서
++         여기에 넣고, 하나의 펌프(서버의 응답 라이터나 클라이언트의 데몬)가 이를 소켓으로 비우므로,
++         큐가 가득 차면 모든 생산자에게 역압이 걸립니다. 각 프레임은 이 경계에서 스코프의
++         `Websocket.Masking`에 의해 한 번 마스킹됩니다. `Websocket.Masking.Server`는 그대로
++         통과시키고, `Websocket.Masking.Client`는 새 키로 마스킹합니다. `Websocket.Masking`과
++         `Buffering`으로 생성되며, `Websocket#channel`과 클라이언트 연결이 각자의 연결을 위한 채널을
++         보유하므로, 프로그램은 그것들을 통해 채널에 닿습니다. 패키지 안에서 공개되어 있으며
++         `soundness`로는 내보내지지 않습니다.
++     refer perihelion.Websocket
++     refer perihelion.Websocket.Masking
++     entry #send   메시지 하나를 완전한 프레임 하나로 큐에 넣고 `Websocket.Event.Sent`를 기록함
++         `Message`를 받습니다. 대화형 프로토콜은 블록을 채우기보다 각 프레임을 즉시 전달해야
++         하므로, 프레임은 곧바로 플러시됩니다. `Websocket.Event is Loggable`이 필요합니다.
++     entry #stop   나가는 스트림을 끝내어 펌프가 마치고 연결의 본문이 끝나게 함
++     entry #close   코드(기본값 `1000`)와 함께 닫기 프레임을 큐에 넣고, `Websocket.Event.Closed`를 기록하고, 멈춤
+
+@ 0 14 0 0d99cb022e5a4b9f0bd2973ebe181820
++   entry .Reader   상대의 프레임을 메시지로 읽음: 재조립, `Ping`/`Pong`, `Close`, UTF-8 검증
++     detail
++         `Reader(body, channel)`은 서버와 클라이언트가 공유하는 들어오는 쪽 절반입니다. 그
++         `#messages`는 `body`(체인이 강제될 때마다 다시 대여되는 `Spring[Data]`)에서 파싱한 프레임에
++         대한 지연 `Chain[Message]`입니다. 데이터 프레임은 FIN이 있는 프레임까지 누적되고, 텍스트
++         메시지는 잘못된 바이트가 즉시 연결을 실패시키도록 점진적으로 UTF-8 검증되며, `Ping`에는
++         채널을 통해 `Pong`으로 응답하고, `Pong`은 버리며, `Close`는 (코드가 없으면 `1000`으로)
++         되돌려 보내고 채널을 멈추고 체인을 끝냅니다. 위반은 `Websocket.Error`를 발생시키며, 본문이
++         중간에 잘리면 `Truncated`입니다. `Tactic[Websocket.Error]`와 자기 쪽의 `Websocket.Masking`이
++         필요합니다. 본문에 대한 커서는 첫 메시지가 강제될 때에야 만들어지므로, 서버는 `101`을,
++         클라이언트는 첫 프레임을 어떤 읽기가 블록되기 전에 보낼 수 있습니다. 패키지 안에서
++         공개되어 있으며 `soundness`로는 내보내지지 않습니다.
+
+% 2 3 0 15bb63a56a6e7e6f0a9503bdb5260988
+
+% 0 4 0 00c478669b4906510696be516edc2cb4
+
+@ 0 5 0 1fc5c6c795607f6b17a137640838335b
++         Reader(spring, Channel()).messages.to[List]
++         ```
++     refer perihelion.Websocket.Channel
++     refer perihelion.Websocket.Message
++     entry #messages   재조립된 메시지들, 상대가 닫거나 본문이 끝날 때까지 지연 방식으로

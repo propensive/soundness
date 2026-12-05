@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 4 0 188f40ab5630d38503c0f225647af087
++ Plutocrat은 ISIN이 열두 문자 길이인지, 인정된 두 글자 국가 코드로 시작하는지, 숫자와
++ 대문자만 포함하는지, Luhn 체크섬을 통과하는지 검사합니다. 메시지는 `the ISIN
++ number is not valid because $reason`입니다.
+
+@ 0 2 0 19b579315f7887200a8054a7d5075021
++ 처음 두 문자가 인정된 ISO 3166-1 alpha-2 국가 코드가 아닙니다.

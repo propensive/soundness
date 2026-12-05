@@ -1,0 +1,69 @@
+jiku 2 language
+
+@ 0 1 0 0799143bd50238300440f8892ee978d0
++ # 메서드 하나로 파일을 어떤 타입으로든 읽기
+
+@ 0 3 0 087d31ffe67ab2090048c5f6acb53515
++ 파일 전체는 원하는 타입을 받는 `read`로 읽습니다. 텍스트는 스코프 안의 문자 집합으로 디코딩하고,
++ 바이트는 그대로 가져오며, JSON은 파싱하는데, 모두 같은 메서드 하나로 합니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 2 0 0705cb3cc5b5bb761adc79474529abd3
++   label 텍스트로
++   highlight read[Text]  스코프 안의 문자 집합으로 디코딩됨
+
+% 1 1 0 1f21cd2f2f320c5c1d1fdddf7d076086
+
+% 2 1 0 1dc0334ae7b18c1f114d416942a97a44
+
+% 3 1 0 085d26fa411753f91a63b900c84eb138
+
+% 5 1 0 156cd9f0ba6588fa10a225819ab1ba72
+
+% 1 1 0 083fce38a5a1a9e4073f30826436cf3d
+
+@ 0 2 0 06f60d532454734f181f40a7fd913315
++   label 바이트로
++   highlight read[Data]  있는 그대로의 바이트
+
+% 1 1 0 0cb2a967a6dcc34103e77c2e927279e3
+
+% 2 1 0 0c3ec8bee6ccacb60b605b06b3c908de
+
+% 3 1 0 008db6c082efbc3f19d38bf422f781a4
+
+% 5 1 0 0c278c561380029c13d13740447545b1
+
+% 6 1 0 16fd66fe52199e1408747d4c5ced7a2c
+
+% 1 1 0 1297e0c561d8ef811ab7042c6039e8b1
+
+@ 0 2 0 1cc69e233fe7a357175390952430a43f
++   label JSON으로
++   highlight read[Json]  파싱됨
+
+% 1 1 0 0fab1446fc92ac900e11b3ac8d991416
+
+% 2 1 0 0553e8e3cbafa764189025c20d0bd35c
+
+% 3 1 0 00ab6898ba18d5ee1cb76e5b97637554
+
+% 5 1 0 007c6832130abae709192898354a5e85
+
+% 6 1 0 117d352b5b3932300cb59876e4ba664b
+
+% 0 1 0 093408a701f9278f10354440c40dbc41
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 4 0 12fb0b24cd15fbce1a43850b27af9dd2
++ 이 예제는 읽을 파일이 없으므로 컴파일만 하고 실행하지는 않습니다.
++ [읽기와 쓰기](../../soundness/modules/filesystem.md#reading-and-writing)에 더 큰 파일을 위한
++ 핸들이 있고, [작은 API](../../philosophy/small-apis.md)에 이름이 하나인 이유가 있습니다.

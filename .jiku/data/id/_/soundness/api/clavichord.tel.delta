@@ -1,0 +1,145 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0e19b7240e172a6e1463acb32379e7ac
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 063a3596783b20131d69b01224a6e921
++ info   tekanan tombol sebagai nilai: karakter, tombol bernama, atau salah satunya yang ditahan bersama modifier
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 0efe6de3f1f70f371af3ddfbeb67db53
++     _Clavichord_ adalah kosakata tombol yang dipakai bersama oleh segala sesuatu dalam
++     Soundness yang membaca atau menghasilkan tekanan tombol. Terminal dan peramban sepakat
++     tentang *apa* tekanan tombol itu dan hanya berbeda dalam cara mengodekannya, sehingga
++     modelnya ditempatkan di sini, terpisah dari keduanya: profanity mendekode escape sequence
++     terminal menjadi nilai-nilai `Keypress`, dan tarantula menampilkannya sebagai aksi tombol
++     yang didefinisikan oleh protokol WebDriver, tanpa saling mengetahui satu sama lain.
+
+@ 0 4 0 0ea79d899386dc941817dbf5c87a79db
++     Sebuah `Keypress` adalah karakter biasa, tombol fungsi, salah satu tombol penyuntingan
++     bernama, escape sequence yang tidak memiliki nama lain, atau salah satu dari itu yang
++     dibungkus oleh modifier yang ditahan bersamanya. Modifier hanya menerima apa yang dapat
++     dimodifikasi secara bermakna, sehingga tipenya mengecualikan tekanan tombol yang tidak dapat
++     dihasilkan oleh papan ketik mana pun.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 15d368505870e3a012812d963994c34f
+
+% 0 1 0 169a12b3996d22b0179b7a905e7e6d82
+
+% 0 1 0 19bf92dcb243647102e720d640f1e9a4
+
+% 0 1 0 0b529f0937e59b90116797642b8bff06
+
+% 0 1 0 1fbd72a8ddff10a310486df01b93ba27
+
+% 0 1 0 031a60e29e1b9e9d11d4498a3d7ad264
+
+% 0 1 0 00a9c40e90ef63420dc566ed2819459e
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 2 0 0988c78676b29c9616fc770106d48833
++     Pustaka ini memiliki satu set sumber, `clavichord.core`, untuk setiap platform, dan
++     semuanya diekspor ke payung `soundness`.
+
+% 0 1 0 1797ecdbacccb8871a70287d860932f0
+
+@ 0 1 0 01ef4a600c61beaf0db47951246721ff
++ entry .Keypress   tombol yang ditekan: karakter, tombol bernama atau tombol fungsi, atau salah satunya yang ditahan bersama modifier
+
+% 0 1 0 0d66ee75ebc1a706051aa7278dbe12c1
+
+@ 0 1 0 1a3edbe14cc6ae741f850ab21f80c425
++       Sebuah enum dengan case-case berikut:
+
+@ 0 12 0 197f4c1e7fe6fbd40e510d2185344002
++       - tombol-tombol penyuntingan bernama, `Tab`, `Enter`, `Backspace`, `Delete`, `Escape`,
++         `Insert`, `Home`, `End`, `PageUp`, `PageDown`, `Left`, `Right`, `Up`, dan `Down`,
++         masing-masing juga merupakan `Keypress.Editing`;
++       - `CharKey(char)`, karakter biasa, dengan shift yang sudah diterapkan (`a` yang di-shift
++         adalah `CharKey('A')`);
++       - `FunctionKey(number)`, `F1` sampai `F12` dan seterusnya;
++       - `EscapeSeq(id, content*)`, escape sequence tanpa nama lain, berdasarkan karakter
++         pengenal terakhirnya dan parameter-parameternya;
++       - dan modifier-modifier, yang bersarang ke luar dalam urutan tetap: `Shift` dari tombol
++         penyuntingan atau tombol fungsi; `Alt` dari tombol-tombol itu atau dari `Shift`; `Ctrl`
++         dari tombol-tombol itu, dari `Alt`, atau dari salah satu karakter yang dapat dibawa oleh
++         kode kontrol (`'A'` sampai `'Z'`, `'['`, `'\\'`, `']'`, `'^'`, `'_'`, dan `'@'`); dan
++         `Meta` dari modifier atau tombol lainnya.
+
+@ 0 3 0 0657a17d75c0e35919d9a6890a72b74b
++       Tipe parameter para modifier mengikuti urutan itu, sehingga `Shift(CharKey('a'))` dan
++       `Alt(Ctrl('C'))` tidak dapat dikompilasi: `Ctrl(Alt(Left))` adalah satu-satunya cara
++       menulis kombinasi tersebut, dan sebuah pencocokan hanya perlu mempertimbangkan satu bentuk.
+
+% 2 1 0 0d8b1e8e210b2d1508ab325110f737a3
+
+% 3 1 0 041f8e6f552a761003d54f0f1074e4bb
+
+% 0 1 0 1f7168d7f274c1161a30132b4f38702f
+
+% 0 1 0 0a196065917af3f7001103e8390ad348
+
+% 0 1 0 1ddd345b3dbcedbb039244e6b992d4c0
+
+% 0 1 0 068952870237f92419293fde76cf245e
+
+% 1 1 0 0ebd7dddb460b16415faa26ac9806383
+
+@ 0 2 0 1195a3af426db294001d85d0d1be812f
++       Tekanan tombol ditampilkan (`.showable`) dengan simbol Unicode dalam kurung siku untuk
++       setiap tombol dan modifier, yang digabungkan dengan apa yang dimodifikasinya menggunakan
++       `+`.
+
+% 0 1 0 1c9d1c65cabd3eb50d6a5eb7ea530f12
+
+@ 0 1 0 078b40196188994018974d296aff8a3b
++   entry .Editing   trait penanda bagi empat belas tombol penyuntingan bernama
+
+% 0 1 0 19f0e0850734ee0607af1e6b11e19e4c
+
+@ 0 6 0 16c530073929bb3810a7ef935b69b3ae
++       `Escape`, `Left`, `Right`, `Up`, dan `Down` masing-masing meng-extend-nya. Trait ini adalah
++       penanda nominal, bukan union dari tipe singleton case-case tersebut, agar tetap menerima
++       case-case itu ketika dijangkau melalui penerus ekspor payung, seperti
++       `soundness.Keypress.Enter`.
++   entry .EditKey   salah satu tombol penyuntingan bernama: `Keypress & Keypress.Editing`
++       Tipe tombol yang boleh dibungkus oleh `Shift`, `Alt`, `Ctrl`, dan `Meta` selain tombol
++       fungsi, dan tipe yang digunakan untuk metode yang hanya menangani tombol penyuntingan.
+
+% 2 1 0 16e50cf5e9d5283e1c6596040a22ec65
+
+% 3 1 0 18d471cf1506c5160340b77345b659db
+
+% 0 1 0 01c15004a9254e4705dd1d962ebd8f4e
+
+% 1 1 0 144cc6a51f545b640b7e21ec44708d2d
+
+@ 0 6 0 06a94eb15b160eb41e5cd8dc29505f20
++   entry .showable   menampilkan tekanan tombol dengan simbol Unicode dalam kurung untuk setiap tombol dan modifier
++       Shift adalah `[⇧]`, Alt `[⌥]`, Ctrl `[⌃]`, dan Meta `[⌘]`, masing-masing digabungkan
++       dengan apa yang dimodifikasinya menggunakan `+`. Tombol-tombol penyuntingan adalah `[⇥]`,
++       `[↵]`, `[⌫]`, `[⌦]`, `[⎋]`, `[⎀]`, tanda panah `[↑]` `[↓]` `[←]` `[→]`, `[↖]` untuk Home,
++       `[↘]` untuk End, dan `[⇞]` `[⇟]` untuk tombol halaman. Karakter ditampilkan dalam kurung
++       sebagai dirinya sendiri, kecuali spasi, `[␣]`; tombol fungsi adalah `[F5]`; dan escape
++       sequence adalah `[⎋R]`, yang menampilkan pengenalnya tetapi tidak isinya.
+
+% 2 1 0 12a877f071a1d453010a6a5da1882093
+
+% 3 1 0 0f7718bab312c784163a8750f172c866
+
+% 0 1 0 17193a38b9c9f04b0d3beb8a79d0b32b
+
+% 0 1 0 13f3e03f02164f42177e61987e191e1d
+
+% 0 1 0 1f35362f0be6a3900e1e704277629d69
+
+% 1 1 0 1f47777353954f371d878b4fa9e4d53d

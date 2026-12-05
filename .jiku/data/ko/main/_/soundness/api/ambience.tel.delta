@@ -1,0 +1,77 @@
+jiku 2 language
+
+@ 0 2 0 06e8fdd19787f0c714b4d5de651204e1
++   entry .decodable   `os.arch` 텍스트를 `Architecture`로 읽음
++       디코딩은 결코 실패하지 않으며, 알아보지 못한 이름은 `Other(name)`으로 간직됩니다.
+
+@ 0 7 0 035ca613a11c84a311b88f85f0dbc87e
++       XDG 기본 디렉터리 명세는 프로그램의 데이터, 설정, 캐시, 상태가 어디에 있어야 하는지
++       정합니다. 사용자의 환경(`XDG_DATA_HOME`, `XDG_CONFIG_DIRS`, …)이 설정되어 있으면 그것을
++       따르고, 그렇지 않으면 홈 디렉터리(`user.home` 속성에서 옴) 아래의 명세 기본값을 씁니다.
++       각 메서드는 반환할 경로 타입을 타입 인자로 받으며, 스코프 안에 `Environment`와
++       `System`이 필요합니다. `Directories`는 같은 디렉터리 집합이되, Windows에서는 Windows의
++       위치로 대체한 것입니다.
+
+@ 0 27 0 0310c934d37696b51676f2a12d066e91
++       `javaBaseEnvironment`는 평범한 프로그램에 맞습니다. `emptyEnvironment`는 테스트와
++       샌드박스를 위한 것입니다. 다른 라이브러리가 제공하는 두 데몬 환경은 호출의 환경과
++       데몬을 띄운 환경을 구별합니다. `Environment`는 이름에서 `Optional[Text]`로 가는 단일
++       함수이므로, 직접 만든 환경은 지역 given으로 바인딩한 람다입니다.
++   entry .javaBaseEnvironment   `java.lang.System.getenv`에서 얻은, JVM이 시작될 때의 환경
++       열거할 수 있습니다. `entries`는 환경 전체입니다. 데몬 안에서 이것은 어느 호출의 환경도
++       아닙니다. 런처는 정리된 환경으로 데몬을 시작하며, 각 호출 자신의 환경은 호출과 함께
++       `daemonClientEnvironment`로 도착합니다.
++   entry .emptyEnvironment   아무것도 정의하지 않는 환경; `entries`는 빈 맵
++       테스트나 샌드박스를 위한 것입니다. 모든 읽기가 `Unset`이므로, 모든 타입 있는 읽기는
++       `Environment.Error`를 발생시킵니다.
++   entry .wasiEnvironment   `wasi:cli/environment`의 `get-environment`에서 얻은 Wasm 컴포넌트의 환경
++       `ambience.wasi` 소스 집합에 있습니다. `inline` given이므로, Wasm 컴포넌트 임포트가 Wasm
++       대상용으로 컴파일된 코드 안에서 이것을 소환하는 자리에 구체화됩니다. WASI에 링크된
++       애플리케이션은 이것을 한 번 소환합니다. 열거할 수 없으므로 `entries`는 `Unset`입니다.
++   entry .daemonEnvironment   데몬을 시작한 호출의 환경; `ethereal`이 제공함
++       런처는 데몬의 상태가 누가 시작했는지에 좌우되지 않도록 자신만의 정리된 환경으로 데몬을
++       시작하고, 런처 자신이 시작될 때의 환경을 데몬의 표준 입력으로 보냅니다. 이 given은
++       메모리에 담긴 그 환경입니다. 현재 호출의 환경인 `daemonClientEnvironment` 대신 이것을
++       원하는 경우는 드뭅니다. 런처 없이(JVM을 직접 실행하면) 이것은 JVM 자신의 환경입니다.
++   entry .daemonClientEnvironment   데몬의 현재 호출의 환경; `exoskeleton`이 제공함
++       스코프 안에 호출인 `Cli`가 필요하며, 그 호출의 환경입니다. 데몬을 시작한 셸이 아니라
++       명령을 실행한 셸의 변수들입니다. 데몬의 명령 핸들러가 읽어야 하는 환경이 이것입니다.
+
+@ 0 14 0 0d1c0b0d730eae0312b1d558128a0748
++       데몬 안에서 각 호출이 이루어진 디렉터리는 JVM의 것이 아니라
++       `daemonClientWorkingDirectory`입니다.
++   entry .javaBaseWorkingDirectory   JVM의 `user.dir` 속성
++       `systems.javaBaseSystem`으로 특수화한 `systemWorkingDirectory`입니다.
++   entry .systemWorkingDirectory   스코프 안의 `System`에서 읽은 `user.dir`
++       `System`이 필요하며, 그래서 테스트는 시스템을 고정함으로써 작업 디렉터리를 고정할 수
++       있습니다. 속성이 설정되지 않았으면 패닉합니다.
++   entry .wasiWorkingDirectory   `wasi:cli/environment`의 `initial-cwd`에서 얻은 Wasm 컴포넌트의 초기 디렉터리
++       `ambience.wasi` 소스 집합에 있으며, 소환되는 곳에서 구체화되는 `inline` given입니다.
++       초기 디렉터리가 없는 컴포넌트는 `/`로 대체합니다.
++   entry .daemonClientWorkingDirectory   현재 데몬 호출이 이루어진 디렉터리; `ethereal`이 제공함
++       스코프 안에 호출인 `Cli`가 필요하며, 그 호출의 작업 디렉터리입니다. 데몬의 각
++       클라이언트에는 자신만의 작업 디렉터리가 있으며, 데몬이 시작된 디렉터리인 JVM의
++       `user.dir`은 그에 대해 아무것도 말해 주지 않습니다.
+
+@ 0 5 0 1cf185e7706a5ef316c2c42463246b40
++       `Termcap`은 터미널이 무엇을 할 수 있는지(ANSI 이스케이프를 받는지, 색 깊이, 너비와
++       높이) 말해 주며, 스타일이 적용된 출력은 그에 맞게 렌더링됩니다. 고정된 것들
++       (`basicTermcap`, `xterm256Termcap`, `xtermTrueColorTermcap`)은 `anticipation`
++       라이브러리의 `termcapDefinitions` 패키지에 있고, 이 패키지의 `environmentTermcap`은
++       환경에서 기능을 알아냅니다.
+
+@ 0 7 0 1d49c9f4a1e4cb970d6217def81b07d9
++   entry .environmentTermcap   `COLUMNS`와 `COLORTERM`, 또는 `tput colors`로 서술한 터미널
++       `Environment`가 필요합니다. ANSI 이스케이프를 가정합니다. 너비는 호출한 컨텍스트가
++       설정했다면 `COLUMNS`이고, 그것이 없거나 형식이 잘못되었으면(예를 들어 출력이 파일이나
++       파이프로 리디렉션된 경우) 너비는 무제한이며 아무것도 줄 바꿈되지 않습니다. 색 깊이는
++       `COLORTERM`이 `truecolor`이면 `TrueColor`이고, 그렇지 않으면 `tput colors`를 실행해
++       읽으며, 그것이 실패하면 `NoColor`로 대체합니다. 둘 다 처음 요청될 때 한 번, 지연
++       계산됩니다.
+
+@ 0 5 0 063781ae1370a98c018282a814eef652
++       WASI 임포트의 `call` 구체화기는 함수의 모듈 ID를 얻기 위해 스코프 안의 인터페이스를
++       참조합니다. `ambience.wasi` 소스 집합에만 있습니다.
++   entry .wasiEnvironmentApi   번들된 `/ambience/environment.wit`에서 얻은 `wasi:cli/environment` 인터페이스
++       클래스패스 리소스에서 읽은 `WasiEnvironmentApi`입니다. `environments.wasiEnvironment`나
++       `workingDirectories.wasiWorkingDirectory`를 쓰는 곳에서 이름으로 임포트하십시오.

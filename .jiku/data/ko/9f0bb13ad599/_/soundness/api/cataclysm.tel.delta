@@ -1,0 +1,53 @@
+jiku 2 language
+
+% 10 1 0 0910609b9679525c13cff87a432f4ae2
+
+@ 0 1 0 01f2937430ea5de6122c05929733c097
++         label 프로비전과 짝을 이룬 페이스: 웹을 위한 폰트
+
+% 10 1 0 1cb9e1b064257f0f16b50789eafee86e
+
+% 10 1 0 109f42a57f87821b140bc3d53c7858ea
+
+@ 0 6 0 049bb7a47a646cb60f770042f48e549f
++       이름 붙은 given의 타입은 제한된 given 타입 문법으로 파싱되는데, 이 문법에서는 중위
++       피연산자가 리터럴 타입일 수 없으므로 서체를 괄호로 감쌉니다:
++       `given inter: (Typeface of "Inter") is Typesettable in Web = …`. 브라우저 이외의
++       렌더러(SVG의 `<style>`, PDF)도 쓸 수 있는 프로비전은 `Typesettable in (? >: Web)`을
++       요구하며, `Web` 프로비전과 내장된 `Medium` 프로비전이 모두 이를 충족합니다.
+
+@ 0 1 0 1cd8e0a12386afb5193d73e99a82a0ba
++   entry .Provision   값으로서의 웹 프로비전: 그 소스들과 선언된 지원 범위
+
+@ 0 32 0 0b5c195f738b6d571cb44228d729119f
++         `Web`의 모든 팩토리가 반환하는 클래스로, 프로비전이 안정된 타입을 갖게 합니다.
++         `Web.Provision[family](sources, coverage)`는 `(Typeface of family) is Typesettable
++         in Web`이며, `#sources`는 브라우저가 서체를 얻는 `Typesettable.Source`들이고
++         `#coverage`는 선언할 때 쓴 `Font.Coverage`입니다. `FontFace.rules`는 소스를 한 번에
++         하나씩 렌더링합니다.
++     entry #sources   브라우저가 서체를 얻는 곳: 링크, 임포트, 로컬 또는 제네릭
++     entry #coverage   프로비전이 제공한다고 선언된 굵기, 기울기, 너비, 축
++     entry #Self   제공되는 서체, `Typeface of family`
++     entry #Form   매체, `Web`
++   entry .sansSerif   제네릭 `sans-serif` 계열, 선언 없이 웹에서 제공됨
++       브라우저는 각 제네릭 계열을 자신이 가진 것으로 정하므로, 이 프로비전에는 `Generic` 소스
++       하나와 모든 페이스를 허용하는 `Font.Coverage.Unknown`이 있습니다. at-규칙은 렌더링하지
++       않으며, 따옴표 없는 `font-family: sans-serif`를 렌더링합니다.
++   entry .serif   제네릭 `serif` 계열, 선언 없이 제공됨
++   entry .monospace   제네릭 `monospace` 계열, 선언 없이 제공됨
++   entry .cursive   제네릭 `cursive` 계열, 선언 없이 제공됨
++   entry .fantasy   제네릭 `fantasy` 계열, 선언 없이 제공됨
++   entry .systemUi   제네릭 `system-ui` 계열, 선언 없이 제공됨
++   entry .linked   브라우저가 URL에서 가져오는 폰트 파일로 만든 프로비전
++       `Web.linked[family](url, coverage, format)`은 `Abstractable across Urls to Text`인 어떤
++       URL 타입(`url"…"`로 만든 `HttpUrl`, 또는 텍스트), 파일이 가진다고 선언된
++       `Font.Coverage`, 그리고 `format()` 힌트를 위한 선택적 `Typesettable.Source.Format`
++       (`Ttf`, `Otf`, `Woff`, `Woff2`)을 받습니다. 파일을 손에 넣어 읽을 수 없으므로 선언된
++       것만 허용되며, 그래서 한 굵기로 선언된 폰트는 브라우저가 다른 굵기를 합성하게 두지 않고
++       그 요청을 거부합니다. `family` 타입 인자는 보통 given의 선언된 타입에서 추론됩니다.
++       `src`가 `url("…") format("woff2")`인 `@font-face`로 렌더링됩니다.
++   entry .local   독자가 설치해 두었으리라 기대되는 폰트로 만든 프로비전
++       `Web.local[family](coverage)`는 `src: local("Name")`에서 서체를 지칭하며, 서체의 계열
++       이름은 `family` 리터럴입니다. 독자가 그 폰트를 가지고 있다는 보장은 없으므로 가장 약한
++       프로비전이며, 그 지원 범위(주어지지 않으면 모든 페이스를 허용하는
++       `Font.Coverage.Unknown`)는 선언된 것만을 말합니다.

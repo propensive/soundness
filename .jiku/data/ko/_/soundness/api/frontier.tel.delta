@@ -1,0 +1,226 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1839d307a452d6e40b6426e09bb0c989
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1d5d77e097f4a573135aea5c8b4ecee4
++ info   누락된 given을 시도한 후보들과 일치할 클래스패스 given들의 트리로 설명함
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 15781cd8e8cd524117f24b34ea0c8644
++     _Frontier_는 컴파일러의 간결한 _no given instance of type `T` was found_를 탐색에 대한
++     설명으로 대체합니다. 어떤 후보를 시도했는지, 그 후보들 자신의 컨텍스트 매개변수 중 무엇을
++     찾지 못했는지, 그리고 클래스패스의 다른 곳에 있는(임포트되지 않았거나 선택 패키지에 있는)
++     어떤 given이 누락된 값을 공급할 수 있는지를, 각각을 지정하는 임포트와 함께 보여 줍니다.
+
+% 0 1 0 121f5d49fa83450310393c10f05ce4fa
+
+% 0 1 0 1b9261087ab5c65c00494e8c15158853
+
+% 0 1 0 003b0f83b764717304597eb74f0aacc5
+
+% 0 1 0 1a1aad2b12e3225a03151ad4b70d251e
+
+% 1 1 0 10f0167f8011fb52161242df18c834d2
+
+@ 0 6 0 0e4302b1c58e79600cb440ac0084a4ac
++     이는 모든 탐색의 후보가 되는 `[any] => any` 타입의 포괄 given 하나,
++     `explainMissingContext`를 통해 작동합니다. 이 given이 시도되면 탐색 자체를 다시 실행하여,
++     자신 없이도 탐색이 성공한다는 것을 확인하면 실패하여 컴파일러가 타입 추론을 온전히 유지한
++     채 인스턴스를 고르게 하고, 그렇지 않으면 무엇이 누락되었는지를 담은 `Diagnostic` 트리를
++     만들어 그 트리를 표현한 것을 메시지로 삼아 중단합니다. 포괄 given은 프로그램에
++     결코 항을 제공하지 않으며, 순수하게 진단용입니다.
+
+@ 0 7 0 078b94650e82336d0a4c194a77e1e2f2
++     이는 Soundness를 빌드하는 Proscala 컴파일러에 있는 애너테이션
++     `@scala.annotation.internal.diagnostic`에 의존합니다. 이 애너테이션이 붙은 given이 암묵적
++     탐색 중에 중단하면 평범한 후보처럼 실패하므로, `summonFrom`, 기본 `using` 인자,
++     `NotGiven`은 이 애너테이션이 없을 때와 똑같이 동작합니다. 하지만 컴파일러는 그 오류를
++     `DiagnosticFailure`로 보관하며, 탐색 전체가 실패하면 그 메시지를 컴파일러 자신의
++     메시지(그리고 모든 `@implicitNotFound`) 대신 그대로 보고합니다. 이 애너테이션이 없는
++     컴파일러에서는 포괄 given을 쓸 수 없습니다.
+
+@ 0 1 0 063ed4f4d045da3e04b5beaf4ec2366a
++     포괄 given은 다음 두 가지 방법 중 하나로 스코프에 들어옵니다:
+
+@ 0 4 0 17473136a501065a08e47c2ac175fac4
++     - `import soundness.*`는 `soundness.explainMissingContext`를 가져옵니다. 이것은
++       와일드카드 임포트에 포함되도록 하려고 일부러 `given`이 아니라 옛 방식의 `implicit
++       def`로 되어 있습니다.
++     - `import frontier.context.explainMissingContext`는 우산 패키지를 임포트하지 않는 코드를
++       위해 `given`을 이름으로 가져옵니다.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 12921236bce385d40855562298c83f0e
+
+% 1 1 0 1ce8b8e2cc9e49dd052da87a9b8e52e8
+
+@ 0 5 0 0ad980165e6bd28b173fb26df2620255
++     `using` 절의 연쇄에서 보여 주는 설명은 가장 깊은 곳에서 누락된 값, 즉 가장 안쪽의 원인에
++     대한 것입니다. 포괄 given이 그곳에서 먼저 전개되기 때문입니다. 설명에는 한도가
++     있습니다. 여섯 단계보다 깊은 후보 연쇄나, 설명 하나에서 256번을 넘는 암묵적 탐색은 따라가지
++     않고 누락으로 보고하며, 표현된 트리는 100줄에서 잘립니다.
+
+@ 0 3 0 1995f22dc81cceef0ca99943218a7b68
++     라이브러리는 단일 소스 집합 `frontier.core`입니다. `Diagnostic`은 `harlequin.Diagnostic`과
++     충돌하므로 일부러 `soundness` 우산 패키지로 내보내지 않습니다. `frontier.Diagnostic`으로
++     도달하십시오.
+
+% 0 1 0 194151561e25ce5919101cdcc2b88ded
+
+% 0 1 0 0f221ed2717ac3a9100b15b50965dad6
+
+@ 0 1 0 143f892d26c7f152076ee372cd452cfa
++ entry .context   포괄 given `explainMissingContext`를 담은 선택 패키지로, 이름으로 임포트함
+
+% 1 1 0 0250e6d3bec738dc1f6e99a441ce4524
+
+@ 0 3 0 1df638e1da7a94dd01c6a065c74420a9
++       `import frontier.context.*`는 given을 임포트하지 않으므로, 이 패키지의 유일한 given은
++       이름으로 임포트합니다. `soundness` 우산 패키지를 임포트하는 코드에는 필요 없습니다.
++       `import soundness.*`가 그와 동등한 `soundness.explainMissingContext`를 가져오기
++       때문입니다.
+
+% 0 1 0 0d9fb0b7a1b2e2741a9a29ca5ceafd0b
+
+@ 0 10 0 13ba0b5714ff1e5017f905e65dccb707
++   entry .explainMissingContext   실패한 암묵적 탐색을 후보들과 클래스패스 제안들의 트리로 설명함
++       `@scala.annotation.internal.diagnostic`이 붙은 `[any] => any` 타입의
++       `transparent inline given`이므로, 모든 암묵적 탐색의 후보가 됩니다. 시도되면 자신을 뺀
++       채 탐색을 반복합니다. 탐색이 성공하면 포괄 given은 실패하여, 컴파일러가 타입
++       변수가 아직 열린 상태로 인스턴스를 직접 고르게 합니다. 탐색이 실패하면 표현된
++       `Diagnostic` 트리와 함께 중단하며, 다른 어떤 후보도 성공하지 않으면 컴파일러가 이를
++       오류로 보고합니다. 대상이 `NotGiven[X]`이면 자명하게 성공하므로, 컴파일러의 후보별
++       부정이 이를 실패로 바꾸고 `NotGiven` 자신의 인스턴스가 결정하게 되어, `NotGiven[X]`는
++       정확히 `X`가 없을 때 성립합니다.
+
+% 2 1 0 06cf5b78f266969317260c70d1be036e
+
+% 0 1 0 00973241d22ea8a4012caaf81aeec69a
+
+% 0 1 0 08ee91ce048da1c30d2890f29f3caf49
+
+% 0 1 0 08ee91ce048da1c40d2890f29f3caf4a
+
+% 0 1 0 12689b8f01a131a817529a2fc39db27f
+
+% 0 1 0 001296c3f114510b1dcb0810a6100700
+
+% 1 1 0 173abe80ab8de7320a022afa3ad9a82f
+
+@ 0 3 0 040e488b9dfa1b2209cd459f85f02a20
++       메시지는 가장 안쪽의 원인인 누락된 `B`를 보고합니다. 다형적 given에 대한 제안은 그 타입
++       매개변수 바인딩(`textual = Char`)을 지정하며, 후보의 `NotGiven[X]` 요구 사항은 그것을
++       위반하는 given과 함께 _prohibits X_로 표시됩니다.
+
+@ 0 1 0 112679f98c94cf5e029814da099941fd
++ entry .Diagnostic   실패한 암묵적 탐색을 기술하는 미리 표현된 트리와 그 렌더러
+
+% 1 1 0 111ccd669e24327e0e2215c7b3f5a7e6
+
+@ 0 5 0 1af5b916d8cd9dbc0744090e38b9c065
++       설명의 형식 중립적인 모델입니다. 각 노드에는 종류, 이미 `Text`로 표현된 `#name`,
++       선택적인 `#label`, 그리고 `#children`이 있습니다. 이름이 이미 표현되어 있으므로
++       렌더러는 컴파일러에 의존하지 않으며, 실패를 설명해야 하는 어떤 매크로든 같은 모델을
++       만들 수 있습니다. Wisteria의 제네릭 파생은 각 노드에 필드나 변형의 이름을 레이블로
++       붙입니다.
+
+@ 0 2 0 0583359f1acf43ba1ad88239ce325dfc
++       열거형의 여섯 케이스가 노드의 종류이며, 각각 이름, 선택적 레이블, 자식 리스트를
++       받습니다:
+
+% 0 1 0 16a4f2fae7bcd8cc1df54f58ca7e7d4d
+
+@ 0 9 0 10a5462555db93a905f090192d9fd9a6
++       column  케이스
++       column  표시 형태
++       column  노드
++       row  `Resolving`  _■ resolving T_  루트: 해석하려는 타입
++       row  `Candidate`  _▪ candidate g_  시도한, 스코프 안의 given
++       row  `Requires`  _✗ requires T_  찾지 못한, 후보의 컨텍스트 매개변수
++       row  `Propose`  _▸ propose pkg.g_  스코프에는 없지만 값을 공급할 수 있는 클래스패스의 given
++       row  `Prohibits`  _⊘ prohibits X_  `X`로 풀어낸 `NotGiven[X]` 요구 사항; 자식은 이를 위반하는 `Found`이며, 요구 사항이 성립하면 자식이 없고 레이블은 `absent`임
++       row  `Found`  _✓ found T_  찾은 값
+
+% 1 1 0 085a396440b94d5306c5eeced83a5004
+
+% 2 1 0 0673280dafa8be1405a02105a60e7489
+
+% 3 1 0 1b4080545ef535db03e59e50845d3623
+
+% 0 1 0 159b8d4e6cbaeaa113aac703fafd78db
+
+% 0 1 0 0c010ed7b57d2432034695f2df013319
+
+% 0 1 0 074caed5ee138b4b1f3de4bb9a5c300f
+
+% 0 1 0 0144d3b883890cf6199de2eb989393b7
+
+% 0 1 0 1ac6c91edfd6628f153d3499d8dd5942
+
+% 1 1 0 189bdac6354e2b190f71ebae5e8f5b8a
+
+@ 0 2 0 090a9e23fefe70e41403e95bb193df9c
++       `Diagnostic`은 `harlequin.Diagnostic`과 충돌하므로 `soundness` 우산 패키지로 내보내지
++       않습니다.
+
+% 0 1 0 149718fb9e8fd11705bdc5d2784127e8
+
+@ 0 7 0 0f5e55e677ee66fd1d4195833f518f79
++   entry .render   진단 트리를 표제 아래에 ANSI 색상 텍스트로, 최대 줄 수까지 표현함
++       루트는 _■ resolving T_ 줄을 제공하는 `Resolving` 노드여야 하며, 그 밖의 노드는
++       그런 노드 하나로 감쌉니다. `headline`의 기본값은 _contextual value not found_이고,
++       `limit`의 기본값은 100입니다. 트리는 최대 그만큼의 줄까지 쓰이며, 생략된 줄이 있으면 그
++       뒤에 _… n more_가 붙습니다. 이미 쓴 것과 동일한 잎이 아닌 하위 트리는 첫 줄만 쓰고
++       _as above_라는 레이블을 붙입니다. 그렇지 않으면 큰 스코프에서의 설명이 수천 줄에 이를 수
++       있기 때문입니다.
+
+% 2 1 0 019e19c47039c5bf1abf90decbf575e6
+
+% 3 1 0 09191a818f4814431c9d16f104a5c608
+
+% 0 1 0 03d6c89fab88062410e2e91683f1cc17
+
+% 0 1 0 0496797d163b904a1aee7903434fe546
+
+% 0 1 0 172dc24bf11f412d152e2648b4ff9f32
+
+% 1 1 0 04344e64d8e0e93c0151bedc6c1ff3a0
+
+@ 0 6 0 0beef1a9cb55de5b058ededce6df918f
++   entry .treeStyle   진단 트리를 그릴 때 쓰는 상자 그리기 스타일
++   entry .expandable   `Diagnostic`을 자식들로 전개할 수 있게 하여 트리로 그릴 수 있게 함
++   entry #name   노드의 타입이나 given을 표현한 이름
++   entry #label   필드 이름이나 `absent`처럼 이름 뒤에 표시되는 선택적 주석
++   entry #children   노드의 자식 노드들
++   entry #rebuild   같은 이름의 같은 종류 노드로, 레이블과 자식만 새로운 것
+
+@ 0 1 0 121f77e66ff8a44e0911ee9a30e423e0
++ entry .internal   `explainMissingContext` 뒤에 있는 매크로
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 0faa10a70af475360a95cad1e69d78dc
++       직접 쓰기 위한 것이 아닙니다. 포괄 given에서 그 매크로에 이르는 모든 단계는
++       `transparent
++       inline`이어야 합니다. 타이핑 중에는 transparent inline 호출만 전개되므로, transparent가
++       아닌 단계가 하나라도 있으면 포괄 given이 시도되는 동안 매크로가 전개되지 않은
++       채 남아 탐색이 잘못 성공하게 됩니다.
++   entry .explanation   설명하는 매크로의 transparent inline 진입점
++   entry .explain   탐색을 다시 실행하고 그 `Diagnostic`을 만들어 표현하는 매크로
++   entry .NoCandidates   후보가 없었던 암묵적 탐색 실패와 일치하며, 그 설명을 제공함
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 2 0 1e1fd34ade08fb8e132b0c4df5ca9693
++         `quotes.reflect.ImplicitSearchFailure`에 대한 추출자로, 매크로가 씁니다.
++     entry .unapply   후보가 없는 탐색 실패라면 그 설명

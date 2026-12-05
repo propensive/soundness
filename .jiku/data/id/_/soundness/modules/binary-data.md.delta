@@ -1,0 +1,308 @@
+jiku 2 language
+
+@ 0 1 0 1c696909bd4341ce0381291a93d5b6f6
++ ## Data biner
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 3 0 0dada82510aa678f1092922894cd7b91
++ Data biner terstruktur terdiri dari rekaman-rekaman dengan lebar tetap: header berkas, paket
++ jaringan, pesan protokol perangkat. Data itu dibaca melalui sebuah [typeclass][typeclass] yang
++ memetakan byte ke tipe-tipe Scala.
+
+@ 0 3 0 05fd6f9b835b6ac80716eed97943e8a3
++ Case class yang terdiri dari [tipe numerik](numbers.md#numeric-types) berukuran menggambarkan
++ tata letak biner. Setiap field menyatakan lebarnya yang persis dan bagaimana byte-bytenya harus
++ dibaca, sehingga bentuk rekaman adalah definisinya, dan membaca sebuah nilai hanyalah soal
++ menyebut tipenya pada sebuah offset.
+
+@ 0 1 0 020e83f6d3bf79e3099f4eefbdebdd08
++ ### Tentang tata letak biner
+
+@ 0 4 0 149efb825f23ffeb01fc8fa79052f9c7
++ Mengurai struktur biner secara manual adalah aritmetika atas indeks. Byte 4 sampai 7 adalah
++ panjang, little-endian. Byte 8 adalah flag. Setiap offset dihitung relatif terhadap offset
++ sebelumnya, setiap lebar adalah konstanta yang harus diselaraskan dengan sebuah spesifikasi, dan
++ perubahan pada satu field diam-diam menggeser setiap field sesudahnya.
+
+@ 0 6 0 04895b72c268a9af03f1e6d4c1856ccb
++ Di sini tata letak [diturunkan][derivation] dari sebuah case class. Tipe-tipe berukuran
++ menyatakan berapa byte yang ditempati setiap field dan bagaimana byte itu dibaca: `U32` adalah
++ empat byte yang dibaca sebagai integer tak bertanda, dan `B16` adalah dua byte mentah. Derivasi
++ menyusun field-field menurut urutan deklarasinya, dan menghitung setiap offset. Menggambarkan
++ tata letak sekali, dan menurunkan pembaca maupun penulisnya dari situ, menjaga keduanya agar
++ tidak menyimpang satu sama lain, yaitu [kebenaran](../../philosophy/correctness.md) dengan
++ memiliki satu definisi.
+
+@ 0 2 0 0dab7bfd8ab0ef2001c3e80a89f0c88d
++ Semuanya berasal dari paket `soundness`. Impor kedua memungkinkan contoh-contoh mencetak
++ hasilnya:
+
+% 2 1 0 0f745224983699021dac04bbe844e68e
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 11ea3e0a24506b7019ada128db10be95
++ ### Menggambarkan tata letak
+
+@ 0 2 0 07f67a6206d27a08112d69d3f5b3a08c
++ Rekaman biner adalah case class yang terdiri dari field-field berlebar tetap, yang diberi instans
++ `Debufferable` melalui derivasi:
+
+% 2 1 0 11b1a2068929ac9d087d1c38908ea155
+
+% 0 1 0 139241d4db4d97351b28452e6aa1d402
+
+% 0 1 0 02bd61b63a8907370d582cb446f30099
+
+% 0 1 0 107de0e09508d7550f7ef3c9632e2608
+
+% 1 1 0 1abb4c5bb1b49e6619f8c64b057e36b5
+
+@ 0 2 0 02890d5a9b94ff641de377049e0f6cef
++ Lebar setiap field mengikuti dari tipenya. Di sini lebarnya empat, dua, dua, dan empat byte,
++ sehingga rekaman itu dua belas byte. `byteWidth` menyatakannya, tanpa perlu ada nilai di tangan:
+
+% 2 1 0 04cebf9846ba1eef0200fc91cf163611
+
+% 3 1 0 14b698d43b30b2370be5b13fd9242d4e
+
+% 4 1 0 0fd2d4d9df4115e80ab3b202bec66f00
+
+% 0 1 0 1b8a8e4e282a10cf1b676f54669a437b
+
+% 0 1 0 0adfbffcaecc29ca04dfb4d89e0e252a
+
+% 1 1 0 17eb65bd811a5a0f12a83c159164459c
+
+@ 0 2 0 1cb758ca251380401bcc6660cc4e1cb9
++ Rekaman dapat bersarang. Field yang tipenya sendiri adalah rekaman `Debufferable` menyumbangkan
++ seluruh lebarnya, sehingga sebuah tata letak disusun dari tata letak yang lebih kecil, dan tidak
++ perlu diratakan secara manual.
+
+@ 0 1 0 08c941c3efc87d830104e747fd7bc7b2
++ ### Membaca
+
+@ 0 1 0 06ddfcccbb613bd21cbacb48b5fd9ec2
++ `unpackFrom` membaca nilai dengan tipe yang dipilih dari byte, pada sebuah offset:
+
+% 2 1 0 198aebf43aca210a1b38ee4563291af1
+
+% 0 1 0 144fa10c1bc85d1f04ce5d49cd502e62
+
+% 0 1 0 0a8618b702ce80570f7aaa8baa74042a
+
+% 1 1 0 0365bc83869c51c31831a9fb625e9bdb
+
+% 3 1 0 07034649838a4ee11bd9a9f397da0e8a
+
+% 4 1 0 0dea941356a9a51f0ce841946786792a
+
+% 5 1 0 093e0852a15ddf8701389d83cec6a421
+
+% 0 1 0 1f19f3b42ac63e0c0c6dcf7512b94078
+
+% 0 1 0 11f5a6f06c6cc9580cea7810a33087e9
+
+% 0 1 0 17eb49a3ba34b04600a8e4a56e010fd5
+
+% 1 1 0 138639e8e14fe47804a4f47405da3911
+
+@ 0 2 0 0422fc80bd14a36e1f3e61e5c9e570cb
++ Di dalam blok `sextant`, yang dinamai menurut instrumen pembaca posisi, pemanggilan `unpack`
++ yang berturut-turut membaca satu nilai demi satu nilai. Posisinya maju sebesar lebar setiap
++ nilai:
+
+% 2 1 0 0a64394ff8ba55510ae1347468df57ca
+
+% 0 1 0 1d682ece67ec18bb153acae711f8d72a
+
+% 0 1 0 02c323d8ba32cc1a1c4c80724b80913d
+
+% 0 1 0 1b601fe5b0b8be8513a6e93ada7b0486
+
+% 1 1 0 003878100c6a57800413730978d656e6
+
+@ 0 3 0 12c85bac81eb53a7119985e556f78c91
++ Format biner menyukai bagian-bagian yang berulang, dan array rekaman dibuka menurut jumlahnya.
++ Hasil dari `unpack[Array[Pair]]` adalah fungsi dari jumlah ke array, sehingga array dibaca
++ begitu jumlahnya diketahui:
+
+% 2 1 0 0228f61d92c879710df6173be784622f
+
+% 0 1 0 18810e3d3ff829971680f33f88c1a657
+
+% 0 1 0 041cb2dbda85b4dd0de1720dd68708f7
+
+% 0 1 0 076e00d140ed59fd095815a121f0f803
+
+% 0 1 0 08c68d91746915350c3da06e2b370342
+
+% 0 1 0 131b0490ef919d291aec8f99af47208e
+
+% 0 1 0 143467146de84dfc1dbc5860cc65cdef
+
+% 1 1 0 0ea0ec97b9029207148e61860e181054
+
+% 3 1 0 132f34cdde6bd1071fc62d133ecd5304
+
+% 4 1 0 0450dd7bc3e64c311f9599219dd268c2
+
+% 5 1 0 0ec75f00187c678f13280a95acaa480a
+
+% 0 1 0 15a1fd3dfeb312b911d72250bd743390
+
+% 0 1 0 06924912a4ad1e3b1f9d23295368206e
+
+% 1 1 0 0703fc5266c24a5c0a34bc804bb8bb59
+
+@ 0 1 0 11926a309d48dff805211f857b0fbca1
++ ### Typeclass-typeclass
+
+@ 0 1 0 058d60929b6bf4cb08563604ef3a428b
++ Tiga typeclass melakukan pekerjaannya:
+
+% 2 1 0 1fd759874e19a36915a79a8f07517fbd
+
+% 0 1 0 106b930e7af8f6c60e2eeb2d44c2c31f
+
+@ 0 4 0 0fb864adfaa2d3c11b6a0748605fdcbe
++ column  Menggambarkan
++ row  `Debufferable`  membaca nilai dari byte; keenam belas tipe numerik berukuran memiliki instans, dan case class menurunkan instansnya dari field-field-nya
++ row  `Bufferable`  menulis nilai ke byte, dengan derivasi yang sama
++ row  `Unpackable`  apa yang diminta `unpack`: satu nilai `Debufferable`, atau array darinya
+
+% 1 1 0 0b911620ae75395f17f7b8c14d3b0683
+
+@ 0 2 0 13a4717e5c34138205e96fa1dc448647
++ `Unpackable` adalah yang memungkinkan bagian yang diawali jumlahnya dibaca dengan satu
++ pemanggilan alih-alih sebuah loop.
+
+@ 0 4 0 05176fa1fae1111d15fcfacf9c9ecc16
++ Sebuah instans menyatakan dua hal: `width`, jumlah byte yang ditempati nilai itu, dan cara
++ membaca byte-byte itu dari sebuah `Sextant`, atau menuliskannya ke sana. Keduanya terlihat oleh
++ derivasi. Lebar total sebuah rekaman adalah jumlah lebar field-field-nya, dan setiap offset di
++ dalamnya dihitung pada [waktu kompilasi][compiletime].
+
+@ 0 2 0 198d5e016f168c3f01f2448ba044d8aa
++ `Debufferable.apply` membangun instans dari sebuah lebar, dan fungsi atas byte dan sebuah
++ offset. Instans-instans primitif didefinisikan dengan cara ini:
+
+% 2 1 0 16237db12c92c6c105f88c0a219721e2
+
+% 0 1 0 12dfed929269776716973385c9f2f8ad
+
+% 0 1 0 1a71256a0d65e34713c2e8780aee5dde
+
+% 0 1 0 04106ea8e5150d2f0a7f901009b431f9
+
+% 0 1 0 034399488307589406f957ea755c963d
+
+% 0 1 0 09476e015abd24620b104f03ac87351f
+
+% 1 1 0 14df198d94b18228073ce32dc61487c8
+
+@ 0 3 0 1aaff2c857d7834a040c51499dcb2a34
++ Format yang field-field-nya membutuhkan lebih dari pembacaan berlebar tetap, seperti string yang
++ diawali panjangnya, mendefinisikan instansnya sendiri dengan cara yang sama. Instans itu lalu
++ tersusun ke dalam rekaman turunan seperti primitif mana pun.
+
+@ 0 3 0 00b23091f1f57aac0057c37a10bf0249
++ Tipe-tipe berukuran menetapkan bagaimana byte *ditafsirkan*, bukan sekadar berapa banyak
++ jumlahnya. `B32` adalah empat byte mentah, `U32` membacanya sebagai integer tak bertanda, dan
++ `S32` membacanya sebagai integer bertanda. Tipe-tipe Scala biasa juga memiliki instans, untuk tata
++ letak yang lebih mudah dinyatakan dengannya:
+
+% 2 1 0 00e1b3fcd90584d001ab147f2c976023
+
+@ 0 5 0 079d3603c3cc63e91a2d7c1038ca2ab0
++ column  Lebar dalam byte
++ column  Bit mentah
++ column  Tak bertanda
++ column  Bertanda
++ column  Tipe Scala
+
+% 0 1 0 080ed74fe9ffb7600a099bb590b5aa56
+
+% 0 1 0 16e5d4df692360ec15c3b0ce395aeac1
+
+% 0 1 0 09767375c3e6a6c2198a132d884001d0
+
+% 0 1 0 193ed2757ef747f20156a786659603cc
+
+% 1 1 0 0f9e81ed0bc8cd8b19e0680e86e68143
+
+@ 0 2 0 0a83adcc18df5960111907b3466ad013
++ `Bufferable` adalah sisi penulisan, dan diturunkan atas case class dengan cara yang sama,
++ sehingga sebuah tata letak dideklarasikan sekali dan melayani kedua arah.
+
+@ 0 1 0 017137edaf3b91e000ffad69ca2e946c
++ ### Sextant adalah sebuah kapabilitas
+
+@ 0 5 0 0c2c6a64afbdf16b0a0ad26eacb595c5
++ Sebuah `Sextant` membawa posisi baca yang mutabel. Itu membuat pembukaan (unpacking) menjadi
++ sebuah efek, bukan pembacaan murni, dan posisi itulah yang membuat pemanggilan `unpack` yang
++ berturut-turut terus maju. Karena itu sebuah sextant diperkenalkan oleh blok `sextant` yang
++ membatasi cakupannya, dan ia adalah [kapabilitas][capability] yang *eksklusif*. Dua pembaca yang
++ berbagi satu posisi masing-masing akan mengonsumsi byte yang diharapkan pembaca lainnya, sehingga
++ kompiler mencegah sebuah sextant di-alias, atau lolos dari bloknya.
+
+@ 0 2 0 1ec5fddf4c12503d0d2a1e6cc7368759
++ `offset` melaporkan posisi saat ini, untuk format yang harus menyatakan di mana sebuah bagian
++ dimulai. `advance` melompati padding, atau field yang tidak dibutuhkan pembaca ini:
+
+% 2 1 0 193e2400f6add9b300bf7fc490d37488
+
+% 0 1 0 0fc08bf2d0db1c64122bdc87166ac4e9
+
+% 0 1 0 058a5f83f5b740540fc89c2f14141c4d
+
+% 0 1 0 095b4b3f5f6cf782056fd0e0db8cb143
+
+% 0 1 0 07d7e918eb0ce3470633934b8c1f1454
+
+% 1 1 0 11ca1e5735f9fe75125ed92bc6f0be86
+
+% 3 1 0 14bec06bf3a9d9ae141d1804dfe2349a
+
+% 4 1 0 1974c3a5eaacb1190200a2261abb57a9
+
+% 5 1 0 0aa308d0cc37fb4b0a4f518176962879
+
+% 0 1 0 1a3ff6adacdcf1e21f54fc69eb5f3e6b
+
+% 1 1 0 05f67ab38f6ab0080a6bc9b9aa0885ee
+
+@ 0 1 0 06dd6d731c46c0d11a8e206f5c8c4b77
++ Di luar blok `sextant` tidak ada posisi untuk dibaca, dan `unpack` tidak dapat dikompilasi:
+
+% 2 1 0 0b197c623930b09c1416eb8c44b2985a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 0a4d642b26d9e7e50441d745a016c878
+
+% 1 1 0 15ce26665291dc570c3ffd9d6e6b0846
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 8 0 0adff5aec64a6a2a1d1aeab32a9cddbb
++ - [Bilangan](numbers.md#numeric-types) menjelaskan tipe-tipe berukuran yang dipakai untuk
++   mendeklarasikan field.
++ - [Flag bit](flags.md) menamai bit-bit sebuah word menurut case-case sebuah enumerasi.
++ - [Stream](streams.md#parsing-with-a-cursor) membaca format yang rekaman-rekamannya tidak
++   berlebar tetap.
++ - [CBOR](cbor.md) dan [Protocol Buffers](protobuf.md) adalah format biner yang menggambarkan
++   dirinya sendiri.
++ - [Audio](audio.md), [citra](images.md) dan [pengodean basis](base-encoding.md) membaca dan
++   menulis byte-bytenya sebagai `Data`.

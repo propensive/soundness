@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 9 0 0ffe1fa729118f45146c25fc4b506118
++ - `s` adalah huruf yang dipakai kode bolt untuk menamai Soundness;
++ - `m` adalah nomor modul tempat galat itu berada, sebagaimana diberikan oleh [daftar
++   modul](modules.md) dan `bolt.tel`: modul-modul diberi nomor dalam urutan yang menempatkan
++   setiap modul setelah modul-modul yang menjadi dependensinya, sebagaimana keadaannya saat
++   masing-masing diberi nomor, dan modul baru mengambil nomor berikutnya;
++ - `n` adalah nomor galat di dalam modulnya, yaitu nomor bebas berikutnya saat galat itu ditulis;
++ - `v`, jika ada, mengidentifikasi varian tertentu dari galat itu (biasanya case dari enum
++   `Reason`).
+
+@ 0 7 0 19239ceeee840daf1daea4de2c57bdad
++ `bolt.tel`, yang berada di samping berkas ini, adalah catatan setiap kode: nomor dan nama setiap
++ modul, galat, dan varian, dalam skema `bolt`. Indeks kode bolt menyebutnya sebagai milik
++ Soundness dan tidak menyimpan salinannya, sehingga galat yang ditambahkan, diganti namanya, atau
++ dihentikan dicatat di sana, dalam perubahan yang sama. Sebuah nama ditulis dalam kebab-case dan
++ mengeja bentuk panjang sebuah kode: `↯/s.87.2.1` adalah `↯/soundness.legerdemain.query.missing`.
++ Tipe galat `Query.Error` dinamai `query`, dan `Reason` seperti `BadSignature` dinamai
+
+% 0 1 0 13a00bd0af4a090a018d4561c3cf4948
+
+@ 0 6 0 0e6d996121bd51fd0c84762bd81f5efa
++ Sebuah kode tidak pernah dipakai ulang. Ketika sebuah galat dihapus, halamannya tetap ada, ditandai
++ `(retired)`, dan menjelaskan apa yang terjadi padanya, dan nomornya ditandai sebagai dihentikan
++ di `bolt.tel`: rujukan ke kode itu dari rilis lama tetap dapat diselesaikan, dan nomor itu tidak
++ dapat dialokasikan lagi secara tidak sengaja. Halaman yang dihentikan menyebutkan apa yang
++ menggantikan kode itu dalam tabel `Was` dan `Now`, dengan satu baris untuk kode itu dan untuk
++ setiap variannya yang memiliki pengganti, bahkan jika hanya ada satu.

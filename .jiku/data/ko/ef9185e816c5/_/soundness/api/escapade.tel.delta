@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 129cbaf9dceac3b00bcac50656597358
++         메시지가 `#detail`인 `Exception`입니다. `e"…"`
++         매크로는 컴파일 타임에 파서를 실행하여 같은 세부 내용을 컴파일 오류로 보고하므로,
++         런타임에는 `Runtime`을 직접 구동할 때만 발생합니다.
++     entry #detail   무엇이 잘못되었는지, `Message`로
++   entry .Escapes   각 스타일 속성을 이스케이프 시퀀스로 표기하는 방법: 트레이트와 `Standard` SGR 표기

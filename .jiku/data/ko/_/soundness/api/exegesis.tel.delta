@@ -1,0 +1,2635 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0cc810470cd6afba122df81c9322cbb6
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0c321ee2df17494216b450ab82f76241
++ info   Language Server Protocol을 타입 있는 값으로: 핸들러로 만든 서버, 세션으로서의 클라이언트, 그 사이의 프록시
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 10 0 03d5e98a24a431a61c2abf0900a4d7f4
++     _Exegesis_는 [Language Server
++     Protocol](https://microsoft.github.io/language-server-protocol/)을 세 방향으로
++     구현합니다. **서버**는 `Lsp.listen` 호출 하나로, 그 블록은 언어가 제공하는 기능마다 타입
++     있는 핸들러를 등록하고, 이후 편집기가 파이프를 닫을 때까지 표준 입력과 출력으로
++     `Content-Length` 프레이밍된 JSON-RPC를 서비스합니다. **클라이언트**는 `Lsp.Server`(실행할
++     명령, 또는 이미 서버에 연결된 스트림 한 쌍)와의 세션으로, 블록이 실행되는 동안
++     `Lsp.Connection`을 빌려주며, 편집기가 보내는 모든 요청과 알림에 대해 타입 있는 메서드를
++     가집니다. **프록시**인 `Lsp.proxy`는 둘을 동시에 합니다. 실제 서버와 세션을 유지하면서
++     편집기를 서비스하고, 모든 것을 전달하되 `rewrite` 조합자들이 등록한 것은 수정합니다.
+
+@ 0 8 0 07ae692186b83c0e19a11db4020b6e16
++     프로토콜의 어휘는 `object Lsp` 안의 평범한 case 클래스와 열거형으로 모델링됩니다.
++     `Lsp.Position`, `Lsp.Range`, `Lsp.Diagnostic`, `Lsp.Hover`, `Lsp.CompletionList`,
++     `Lsp.ServerCapabilities` 등이 각각 파생된 JSON 코덱을 가지므로, 핸들러는 타입 있는 값을
++     받아 타입 있는 값을 반환하며 JSON을 손으로 조립하는 일이 없습니다. 전송 표면 자체는 일곱
++     개의 `@rpc` 트레이트(`LspLifecycle`, `LspLanguage`, `LspNavigation`, `LspEditing`,
++     `LspAdvanced`, `LspWorkspace`, `LspResolve`)이며, 이것들이 `Lsp` 트레이트로 합쳐집니다.
++     `Lsp.Dispatch`는 그 트레이트의 어떤 구현이든 JSON-RPC 디스패처로 바꾸고,
++     `Lsp.Connection`은 각 트레이트에 대해 생성된 클라이언트 프록시를 보유합니다.
+
+% 2 1 0 0e0e6e69189fd5b70116b3734886599c
+
+% 3 1 0 112bfad9b91ada8406410077eb445581
+
+% 0 1 0 1aa05f11c17f63e30d5bb160adc03709
+
+% 0 1 0 0eef447a7950324718eb36afb77fd276
+
+% 0 1 0 08c7f00dd9208f390009f73a3cdf697e
+
+% 0 1 0 02a57c8420bac1e31d073b19d12e24b0
+
+% 0 1 0 09447586849c1c59027fa70d4e1aff8c
+
+% 0 1 0 1547a6ee2d14948e1c2a9eb14ce23f10
+
+% 0 1 0 048fd973c07dd78d1d3ecec1f719e927
+
+% 0 1 0 106b16fdbfa0b94c1bc7565e42dc7e91
+
+% 0 1 0 1c8d001c6c78a47b129da179c8f8ae3e
+
+% 0 1 0 0ddf53bbec95052918c9e306f1cfc33e
+
+% 0 1 0 1008c452dd585fee1703b1010b6772c2
+
+% 0 1 0 135581dff005d63d069f9a04fb8f49c0
+
+% 1 1 0 1b49628c0e22547713c550d4ff6c7fdc
+
+@ 0 8 0 189bc276752a87a209f4b784c826d076
++     서버의 형태는 **레지스트리**입니다. `Lsp.listen`에 주어진 블록은 `Lsp.Registry`를
++     대여받고, `hover`, `complete`, `opened`, `command` 등의 각 조합자는 그곳에 자신의
++     핸들러를 기록합니다. 서버의 `ServerCapabilities`는 등록된 것으로부터 파생되므로, 편집기에
++     알리는 기능이 실제로 존재하는 핸들러와 어긋날 수 없습니다. 기능이 단순한
++     존재 이상으로 필요로 하는 옵션(완성 트리거 문자, 의미 토큰 범례, 진단 옵션)은 등록의
++     매개변수입니다. 블록이 반환되면 레지스트리는 소비됩니다. 서비스가 시작된 뒤에는 아무것도
++     등록할 수 없습니다.
+
+@ 0 10 0 034c05f96525a37115e059110df862f6
++     **핸들러**는 컨텍스트 함수입니다. 문서 범위(`Focused`) 핸들러는 현재 `Document`,
++     `Workspace`, 그리고 `Emit[Lsp.Error]`를 대여받고, 워크스페이스 범위(`Ambient`) 핸들러는
++     워크스페이스와 방출기만 대여받습니다. 각 요청의 페이로드는 태그가 붙은 컨텍스트
++     매개변수로 도착하며, 같은 이름의 접근자(`position`, `range`, `options`, `arguments`,
++     `item` 등)로 읽습니다. 핸들은 하나의 디스패치에 갇힌 케이퍼빌리티이므로 핸들러는
++     `document`나 `client`를 나중을 위해 숨겨 둘 수 없지만(캡처 검사가 이를 거부합니다),
++     그것들에서 읽은 순수한 값, 즉 `document.text`나 `Hover`는 자유롭게 밖으로 나갈 수
++     있습니다. 응답할 수 없는 핸들러는 `Lsp.Error`를 발생시키며, 이는 요청이면 사유의 전송
++     코드를 담은 오류 응답이 되고, 알림이면 `window/logMessage`가 됩니다.
+
+@ 0 5 0 0fa2caec5032850217c57d1ee08932e2
++     접근자 `document`, `workspace`, `client`, `position`, `context`, `arguments`, `query`와
++     타입 `Document`는 다른 Soundness 라이브러리의 멤버와 이름이 같으므로, `soundness` 우산
++     패키지는 `Lsp`의 멤버를 평탄화하지 않습니다. 위의 `DemoServer`처럼 서버 자신의 객체
++     **안에서** `import Lsp.*`를 작성하십시오. 그곳에서는 중첩된 와일드카드가 우산 패키지의
++     것을 정당하게 가립니다.
+
+@ 0 7 0 14d1f486ae823df80bbe5cacc8c9dcbb
++     같은 어휘를 반대 방향으로도 읽습니다. `Lsp.Server(command)`나
++     `Lsp.Server.streams(in, out)`는 서버를 기술하고, `session`(`Lsp.Server.sessional`이
++     제공하는 aperture의 `Sessional` 확장)은 채널을 열고 `Lsp.Connection`을 대여합니다.
++     요청은 핸들러와 마찬가지로 `Optional[Hover]`, `CompletionList`, `List[Location]`을
++     반환하며, 오류 응답은 `Lsp.Error`로 발생합니다. 서버가 요청받지 않고 보내는 것은
++     컨텍스트로 제공되는 `Lsp.Listener`에 도달하고, `Lsp.Observer`는 양방향의 원시 트래픽을
++     봅니다.
+
+% 2 1 0 18098fc29d09e07206cb265601460b82
+
+% 3 1 0 01ab08a6ec5c5d870604dd80bde2d461
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 0 1 0 0a521d99b45fc7d610917706d09c2d5c
+
+% 0 1 0 15d9e9539b91fada08baa01cab1bcfc5
+
+% 0 1 0 1daff35678ce6b8600453c8e520497ad
+
+% 0 1 0 1fc8caa31dddf31c0d4ed3cae383aa63
+
+% 0 1 0 18d9b46ca13dd19e1944675028f38782
+
+% 0 1 0 1741688c07b6d9150acfce3feacfba0e
+
+% 0 1 0 175b24fcc0a4b7dd0fab3c6ba8dac660
+
+% 0 1 0 0f981e368c1deb17145d1a1f7813f6d6
+
+% 0 1 0 0d229f22cb4036921387f711dea7678a
+
+% 0 1 0 0e031022ef04df2316b8d371659d5a0e
+
+% 1 1 0 0636ac6bd80f77f41cb3dae835455500
+
+@ 0 1 0 1f464efe1917bf091a914ec7f5969566
++     이 라이브러리에는 두 개의 구성 요소가 있습니다.
+
+@ 0 6 0 18e3533597adb3ae146e534505d84444
++     - `exegesis.core`: 위의 모든 것, 즉 `Lsp`, 일곱 개의 전송 트레이트, `LspSessional`,
++       `rewrite`, `upstream`입니다. JVM 전용입니다(Scala.js 빌드가 없는 `obligatory.json`에
++       의존합니다).
++     - `exegesis.demo`: `DemoLspServer`와 `DemoLspProxy`로, 상주 데몬 관용구(ethereal의
++       `cli`/`execute`)로 작성된 완전한 프로그램 두 개입니다. 하나는 최소한의 언어 서버이고,
++       다른 하나는 인자로 지정된 서버를 실행하는 프록시입니다.
+
+@ 0 5 0 00ed8b6e5fb5ddbf190b28417d9e1bd9
++     `Lsp`, `LspSessional`, `rewrite`, `upstream`은 `soundness` 우산 패키지로 익스포트됩니다.
++     전송 트레이트와 데모는 그렇지 않으며 `import exegesis.*`로 접근합니다. 세션에 필요한
++     given인 `Lsp.Listener.quiet`, `Lsp.Observer.silent`, `Lsp.Server.sessional`은 각 주체의
++     컴패니언에 있으므로 어느 것도 이름으로 임포트하지 않습니다. 직접 만든 리스너나
++     옵서버는 지역 `given`으로 바인딩하며, 그것이 이들보다 우선합니다.
+
+% 0 1 0 09f4f14b56f236a20f082955fe2d71a4
+
+% 0 1 0 011c5c9a13697ccd1a1abffadd0f53e1
+
+% 0 1 0 0777938784819126077a50b6de7635e6
+
+% 0 1 0 1952fe1b1b3fdd9d1258b07e91749ca2
+
+% 0 1 0 15ffbe15dc74649f0d00d300c0a79e13
+
+% 0 1 0 11a21a92fed618c101ee666bd4a88091
+
+% 0 1 0 1586f40001c12b700f776b33c37b88ec
+
+@ 0 1 0 083cbe68ee8b31dd0d27d3044b2fd91c
++ entry .Lsp   프로토콜: 그 타입들, 핸들러 레지스트리, `listen`, `proxy`, 그리고 클라이언트 쪽 절반
+
+% 1 1 0 07c81b808275b48401e2ee8c5852ef88
+
+@ 0 6 0 17da59a998cf97010aeece197c6524fc
++       `Lsp`는 이름을 공유하는 두 가지입니다. **트레이트**로서는 Language Server Protocol의
++       전체 전송 표면으로, `LspLifecycle`, `LspLanguage`, `LspNavigation`, `LspEditing`,
++       `LspAdvanced`, `LspWorkspace`, `LspResolve`의 합에 obligatory의 `JsonRpc`를 섞고
++       `#Origin`을 `Lsp.Client`로 고정한 것이며, `Lsp.listen`의 세션이 이를 구현하고
++       `Lsp.Dispatch`가 이를 서비스합니다. 직접 구현하는 것도 가능하지만(`dispatcher`가
++       라우팅합니다) 서버를 만드는 의도된 방법은 등록 API입니다.
+
+@ 0 1 0 1a81df26a0faa92316d9e51f4b88a3aa
++       **객체**로서는 어휘입니다. 이곳에는 세 묶음의 멤버가 있습니다.
+
+@ 0 2 0 1d116f45571444a919727c2aa105b5fd
++       - **프로토콜 타입**: LSP 구조마다 하나씩, 각각 JSON 코덱을 갖춘 case 클래스나
++         열거형으로, `Position`, `Range`, `Location`, `Diagnostic`, `Hover`, `CompletionItem`,
+
+% 0 1 0 0f0264bbe2d3a24c1d254e6f76798afc
+
+@ 0 9 0 1328192333ac269816f5c873733a166d
++         `DiagnosticSeverity` 등입니다.
++       - **서버 쪽**: 핸들러 타입(`Focused`, `Ambient`, `HoverHandler` 등), 핸들러가 읽는
++         주변 접근자(`document`, `workspace`, `client`, `position` 등), 등록 조합자(`hover`,
++         `complete`, `opened`, `command` 등), 그것들이 기록하는 `Registry`, 서비스를 하는
++         `listen`, 그리고 핸들러가 발생시키는 `Error`입니다.
++       - **클라이언트 쪽**: 대화할 서버를 기술하는 `Server`, 세션이 대여하는 핸들인
++         `Connection`, `Listener`와 `Observer`, 그리고 서버가 편집기로 보내는 알림인
++         `Client`입니다. 또한 편집기와 서버 사이에 프로세스 하나를 두는 `Proxy`와 `proxy`도
++         있습니다.
+
+% 2 1 0 0aafc00fae589bab1cd66aa79b7a0acc
+
+% 3 1 0 1347fef257597af51b339ad52d72e4f5
+
+% 5 1 0 11853d9cf286480d012ac485cbc36000
+
+% 6 1 0 12fa3238bd1ded7c088d1f3d996a81c2
+
+% 8 1 0 080c321809c8600d06b45a559f9a04ba
+
+% 9 1 0 0660c98f4003de03116c07af10a91ea3
+
+% 10 1 0 096700d9cb0c9f7808cc9ece64df64a1
+
+% 0 1 0 133cd2f10de3e46c0a070192c753dcb8
+
+% 0 1 0 040442f9949fc651076d26dc6bd14193
+
+% 1 1 0 1c8c74f70fa3f3840881bf5db3311459
+
+% 2 1 0 1e741c340c21475b1082a29a88add546
+
+% 3 1 0 0ec45109e01ac4911fc1782c57150825
+
+% 4 1 0 1857f130283f07fe018711786f0a4023
+
+% 5 1 0 1d3b25797407f8450dee834d72e374d8
+
+@ 0 3 0 0165d58b991d3eb615c4f1f9a6e52e3b
++       등록은 `Lsp.Registry^`가 스코프에 있는 곳이라면 어디서든 가능합니다. `listen`의 블록이나,
++       위의 `register`처럼 레지스트리를 받는 도우미에서 가능하므로, 큰 서버는 기능을 여러
++       메서드에 나누어 둡니다.
+
+@ 0 3 0 13a5c5728e3076de0009a78e19856b13
++       `Lsp.*`는 그것을 사용하는 객체 안에서 임포트하십시오. 그 멤버 중 여럿(`document`,
++       `context`, `arguments`, `query`, `Document`)이 `soundness` 우산 패키지에서 다른
++       라이브러리의 이름과 충돌하며, 그래서 우산 패키지는 그 내용이 아니라 `Lsp`를 익스포트합니다.
+
+% 0 1 0 033ece319d80b85e01daa275b853f81c
+
+% 1 1 0 1e21d980519065cc170782cdc9b18a4c
+
+% 1 1 0 1f9d4847cf3942010711c04fdfe5dba4
+
+% 1 1 0 0e01538b0859f32617d45472977f6054
+
+% 1 1 0 0fd74705f93b0dda1e2eafeccc17cac5
+
+@ 0 4 0 086eec1efc86891b1073c9473f40b0bc
++   entry #Origin   서버의 관점에서 본 프로토콜의 반대편 끝: `Lsp.Client`
++       `JsonRpc`의 출처 타입으로, `Lsp` 구현이 자신에게 메시지를 보낸 상대편에게 다시 호출할
++       수 있는 메서드들의 인터페이스입니다. 서버의 `client` 핸들이 그 하나입니다.
++   entry .Position   줄과 문자, 둘 다 0부터 시작하며 UTF-16 코드 단위로 셈
+
+% 1 1 0 0deaae0e87cf915c146e7d62ae87194f
+
+@ 0 12 0 1f55f4699b14aa2f0e8db21cd13e2b26
++         프로토콜의 위치입니다. `line`과 `character`는 0부터 세며, `character`는 UTF-16 코드
++         단위의 오프셋입니다. 이는 프로토콜의 기본 인코딩이자 `Text`의 기반 문자 단위이므로,
++         라이브러리 어디에서도 트랜스코딩이 일어나지 않습니다. `Document#offset`과
++         `Document#position`은 위치와 문서 텍스트 안의 오프셋 사이를 변환하며, 프로토콜이
++         요구하는 대로 범위를 제한합니다. `#span`과 `.from`은 역시 0부터 시작하는 zephyrine의
++         `Span`과 서로 변환합니다.
++     entry .from   `Span`의 시작에서 얻은 위치, 또는 스팬에 줄이 없으면 `Unset`
++         스팬의 시작 줄과 시작 열을 취합니다(없으면 0).
++     entry #line   0부터 시작하는 줄
++     entry #character   줄 안에서 0부터 시작하는 오프셋, UTF-16 코드 단위
++     entry #span   위치를 그 줄 위의 폭이 0인 `Span`으로 나타낸 것
++   entry .Range   두 위치, 시작은 포함하고 끝은 제외함
+
+% 1 1 0 11974fcd911257f710a3899af908aa34
+
+@ 0 12 0 0ea4ac1f16ea66091d7d272fe2f90c2b
++         프로토콜의 범위입니다. `Document#apply(range)`는 범위 안의 텍스트를 읽고,
++         `Document#fullRange`는 문서 전체의 범위입니다. `.from`은 `Span`을 변환하며, 끝이
++         없으면 시작 줄과 열을 사용하고, `#span`은 반대로 변환합니다. 컴패니언의
++         `encodable`과 `decodable`이 JSON 코덱이며, 여기서 한 번 파생되므로 모든 사용처가
++         이를 공유합니다.
++     entry .from   `Span`에서 얻은 범위, 또는 스팬에 시작 줄이 없으면 `Unset`
++     entry .encodable   범위에 대해 파생된 JSON 인코더
++     entry .decodable   범위에 대해 파생된 JSON 디코더, 형식이 잘못된 범위는 `Json.Error`를 던짐
++     entry #start   범위가 시작하는 곳
++     entry #end   범위가 끝나는 곳, 제외됨
++     entry #span   범위를 그 영역에 걸친 `Span`으로 나타낸 것
++   entry .Location   URI로 지정된 문서 안의 범위
+
+% 1 1 0 0765b6ce320403631fb9d22e8e261afa
+
+@ 0 7 0 1422d7841ff9b63800e8cbf820577a50
++         `definition`, `declaration`, `references`, `typeDefinition`, `implementation`이
++         목록으로 반환하는 것입니다. 컴패니언이 파생된 JSON 코덱을 보유합니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 위치는 `Json.Error`를 던짐
++     entry #uri   편집기가 표기하는 그대로의 문서 URI(`file:///…`)
++     entry #range   그 문서 안의 범위
++   entry .Envelope   모든 JSON-RPC 메시지에서 처리 방식을 결정하는 두 멤버
+
+% 1 1 0 094453f1eb948e921e6465e9678dfe6e
+
+@ 0 11 0 0990bb33e899c2941215f65808347d47
++         응답에는 없는 `method`와 알림에는 없는 `id`만을 위해 읽는 메시지입니다. 둘 다
++         선택적이므로 모든 메시지가 디코딩되며, 프록시는 이것으로 형태를 몰라도 메시지를
++         분류합니다. 메서드가 없으면 응답이고, id가 없으면 알림입니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더
++     entry #method   메시지가 지정하는 메서드, 또는 응답이면 `Unset`
++     entry #id   메시지를 대응시키는 id, 원시 JSON으로, 또는 알림이면 `Unset`
++   entry .TextDocumentIdentifier   URI로 지정된 문서
++     entry #uri   문서의 URI
++   entry .VersionedTextDocumentIdentifier   URI와 버전으로 지정된 문서
+
+% 1 1 0 0eb4bf58ca53684e16f050aa01c46289
+
+@ 0 5 0 1cdbdfcb2e68078718442b84a1aab941
++         `textDocument/didChange`가 담는 것입니다. 버전은 편집기가 센 편집 횟수이며, 세션은
++         이를 `Document#version`으로 기록합니다.
++     entry #uri   문서의 URI
++     entry #version   편집기가 매긴 문서의 버전 번호
++   entry .TextDocumentItem   열린 문서 전체: URI, 언어, 버전, 텍스트
+
+% 1 1 0 1a4cda347f26513008a6e369857dd811
+
+@ 0 7 0 032162b68103606b1ba32bb85ce67be1
++         `textDocument/didOpen`이 담는 것이자, `Workspace#document`가 세션이 보유한 문서의
++         스냅숏으로 반환하는 것입니다.
++     entry #uri   문서의 URI
++     entry #languageId   `scala`나 `rust` 같은 편집기의 언어 식별자
++     entry #version   편집기가 매긴 문서의 버전 번호
++     entry #text   문서의 전체 텍스트
++   entry .TextDocumentContentChangeEvent   하나의 편집: 텍스트로 대체된 범위, 또는 대체된 전체 텍스트
+
+% 1 1 0 1d3f786d8670f25a1781167e126e6beb
+
+@ 0 10 0 033be843badda27a1922ed8c9a7fefc4
++         `range`가 있는 이벤트는 범위의 UTF-16 오프셋에서 텍스트를 이어 붙이고, 없는 이벤트는
++         문서 전체를 대체합니다. 전체 동기화를 쓰는 편집기는 이 방식으로 모든 변경을
++         알립니다. `Connection#edit`은 이것들의 목록을 보내고, `Connection#replace`는 범위가
++         없는 형태를 보냅니다.
++     entry #range   대체되는 범위, 또는 문서 전체를 대체하려면 `Unset`
++     entry #text   대체할 텍스트
++   entry .ClientInfo   초기화 때 알린 편집기의 이름과 버전
++     entry #name   편집기의 이름
++     entry #version   편집기의 버전, 알렸다면
++   entry .ServerInfo   `initialize` 결과에서 알린 서버의 이름과 버전
+
+% 1 1 0 0605eb6c8c0742231331f7c457fe497b
+
+@ 0 8 0 02b0e836544bedab07250ec70e074524
++         `Lsp.listen(name, version)`이 이것들을 보내고, `Connection#initialize`는
++         `InitializeResult` 안에 담아 반환합니다.
++     entry #name   서버의 이름
++     entry #version   서버의 버전, 알렸다면
++   entry .Folder   워크스페이스 폴더: URI와 표시 이름
++     entry #uri   폴더의 URI
++     entry #name   폴더의 표시 이름
++   entry .CompletionOptions   서버가 완성하는 방식: 트리거 문자와 항목 해석 여부
+
+% 1 1 0 1ac3c60071f3ad0213d815046b4d1a03
+
+@ 0 11 0 1a281ec47fae715a1aa47a6945e66145
++         `Registry#capabilities`가 `complete(triggers*)` 등록으로부터 파생하며,
++         `resolveCompletion`도 등록되었으면 `resolveProvider`가 설정됩니다.
++     entry #triggerCharacters   입력하면 완성을 요청하는 문자들, 있다면
++     entry #resolveProvider   `completionItem/resolve`를 서비스하는지 여부
++   entry .SignatureHelpOptions   시그니처 도움말을 트리거하는 문자들
++     entry #triggerCharacters   트리거 문자들, 있다면
++   entry .DocumentLinkOptions   문서 링크를 지연 해석하는지 여부
++     entry #resolveProvider   `documentLink/resolve`를 서비스하는지 여부
++   entry .CodeLensOptions   코드 렌즈를 지연 해석하는지 여부
++     entry #resolveProvider   `codeLens/resolve`를 서비스하는지 여부
++   entry .DocumentOnTypeFormattingOptions   입력하면 서식 지정을 트리거하는 문자들
+
+% 1 1 0 1ac9e032554279db0d9a0b609ec769cc
+
+@ 0 5 0 1382f48c85468d771cfcf9d80e9c7d04
++         `formatOnType(first, more*)`에서 파생됩니다. 프로토콜은 트리거 문자 하나를 요구하고
++         그 이상을 허용합니다.
++     entry #firstTriggerCharacter   서식 지정을 반드시 트리거하는 문자
++     entry #moreTriggerCharacter   추가 트리거 문자들, 있다면
++   entry .SemanticTokensOptions   서버의 의미 토큰이 쓰는 범례와 서비스하는 요청
+
+% 1 1 0 10841ac69d37e1e7002c91403c24a467
+
+@ 0 6 0 1e81ba4ba33dec4412afbf3fa739403e
++         `semanticTokens(legend)`에서 파생되며, 그 핸들러가 있으면 `full`이,
++         `semanticTokensRange`가 등록되었으면 `range`가 설정됩니다.
++     entry #legend   서버의 토큰 데이터가 색인으로 가리키는 토큰 타입과 수정자
++     entry #range   `textDocument/semanticTokens/range`를 서비스하는지 여부
++     entry #full   `textDocument/semanticTokens/full`을 서비스하는지 여부
++   entry .DiagnosticOptions   서버의 풀 방식 진단이 동작하는 방식
+
+% 1 1 0 12e1d0b84943a6910462f7decb01fc68
+
+@ 0 7 0 08db8dbc8aa23d12029254b6ebbcf6f2
++         `diagnostics(options)`가 등록 때 받는 옵션입니다. 프로토콜은 서버가 문서의 진단이
++         다른 파일에 의존하는지, 그리고 워크스페이스 전체에 대해 보고할 수 있는지를 밝히도록
++         요구합니다.
++     entry #identifier   클라이언트가 결과를 보관하는 식별자, 있다면
++     entry #interFileDependencies   한 파일의 변경이 다른 파일의 진단을 바꿀 수 있는지 여부
++     entry #workspaceDiagnostics   서버가 워크스페이스 전체의 진단을 보고하는지 여부
++   entry .ExecuteCommandOptions   서버가 실행하는 명령
+
+% 1 1 0 0b318d732622af281e7c0e8689d29f48
+
+@ 0 3 0 0a22787d85ed650d125a8a61864a2a88
++         모든 `command(name)` 등록에서 파생되며, 등록이 없으면 존재하지 않습니다.
++     entry #commands   등록된 명령 이름들
++   entry .ServerCapabilities   서버가 편집기에 자신이 할 수 있다고 알리는 것
+
+% 1 1 0 17b8db6a248ad58506523bc659836471
+
+@ 0 6 0 01586a9c75c8717801a4cfae2251a2a4
++         `initialize` 결과로 보내는 레코드입니다. `Lsp.listen`으로 만든 서버는 이것을 직접
++         작성하지 않습니다. `Registry#capabilities`가 등록된 핸들러로부터 이를 파생하며, 각
++         프로바이더 플래그는 해당 핸들러가 있을 때 정확히 설정되고, `textDocumentSync`는 항상
++         `Incremental`이며, `capabilities(adjust)` 등록이 파생된 레코드를 마지막으로
++         수정합니다. 프록시는 `rewrite.capabilities`로 업스트림 서버의 레코드를 수정하고,
++         클라이언트는 `Connection#initialize`에서 이를 읽습니다.
+
+% 2 1 0 0a9b7b28d74ca6bf005bf64723c32d6d
+
+% 3 1 0 0b116db7fe0ebb4405e1ab16ad884ee1
+
+% 0 1 0 05f3f18729d91c431d1da6b341e36773
+
+% 0 1 0 18e06184449b199013aa1af8d1767c64
+
+% 0 1 0 0cdd36f399563c62133e203508d9c721
+
+% 1 1 0 15e979bcbf392c3509c401b07a387086
+
+@ 0 33 0 1e9d6c7f1ed822180803b8233b76728f
++         모든 필드는 선택적이며 기본값은 `Unset`이고, 코덱은 이를 생략합니다.
++     entry #textDocumentSync   서버가 문서 변경을 보고받고자 하는 방식
++     entry #completionProvider   완성, 그 옵션과 함께
++     entry #hoverProvider   호버
++     entry #definitionProvider   정의로 이동
++     entry #referencesProvider   참조 찾기
++     entry #documentSymbolProvider   문서 심벌
++     entry #documentFormattingProvider   문서 전체 서식 지정
++     entry #renameProvider   이름 바꾸기
++     entry #codeActionProvider   코드 액션
++     entry #signatureHelpProvider   시그니처 도움말, 그 트리거 문자들과 함께
++     entry #declarationProvider   선언으로 이동
++     entry #typeDefinitionProvider   타입 정의로 이동
++     entry #implementationProvider   구현으로 이동
++     entry #documentHighlightProvider   문서 강조 표시
++     entry #foldingRangeProvider   접기 범위
++     entry #selectionRangeProvider   선택 범위
++     entry #colorProvider   문서 색상과 색상 표현
++     entry #documentRangeFormattingProvider   범위 서식 지정
++     entry #documentLinkProvider   문서 링크, 그 옵션과 함께
++     entry #codeLensProvider   코드 렌즈, 그 옵션과 함께
++     entry #documentOnTypeFormattingProvider   입력 시 서식 지정, 그 트리거 문자들과 함께
++     entry #callHierarchyProvider   호출 계층
++     entry #typeHierarchyProvider   타입 계층
++     entry #semanticTokensProvider   의미 토큰, 그 범례와 함께
++     entry #inlayHintProvider   인레이 힌트
++     entry #inlineValueProvider   인라인 값
++     entry #linkedEditingRangeProvider   연결된 편집 범위
++     entry #monikerProvider   모니커
++     entry #diagnosticProvider   풀 방식 진단, 그 옵션과 함께
++     entry #workspaceSymbolProvider   워크스페이스 심벌
++     entry #executeCommandProvider   명령, 그 이름들과 함께
++   entry .InitializeResult   `initialize`에 대한 서버의 응답: 기능과 신원
+
+% 1 1 0 10d51af5abb576220ebd73ae2e19ed1a
+
+@ 0 7 0 0b98865e07cfa9a902d2b30b478cec00
++         `Connection#initialize`가 반환하며, 프록시에서 `rewrite.capabilities`가 수정하는
++         페이로드입니다. 컴패니언이 파생된 JSON 코덱을 보유합니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 결과는 `Json.Error`를 던짐
++     entry #capabilities   서버가 할 수 있는 것
++     entry #serverInfo   서버의 이름과 버전, 알렸다면
++   entry .MarkupContent   표시용 텍스트, 종류가 달리 말하지 않으면 Markdown
+
+% 1 1 0 051a3345236cdb990206b0f9f4447b1b
+
+@ 0 5 0 0cd7de541061bd0c0ea78f90cbc4e66f
++         `Hover`와 `CompletionItem`의 문서화가 담는 것입니다. `kind`의 기본값은
++         `markdown`이며, 프로토콜이 아는 다른 값은 `plaintext`입니다.
++     entry #kind   `markdown`(기본값) 또는 `plaintext`
++     entry #value   텍스트
++   entry .CompletionContext   편집기가 완성을 요청한 이유
+
+% 1 1 0 16b6bad6f068596d0954a6396445a870
+
+@ 0 6 0 0909a51e203048c8078a6b68d41ce522
++         `triggerKind`는 프로토콜의 번호입니다. 1은 명시적 요청, 2는 트리거 문자(이때
++         `triggerCharacter`에 주어짐), 3은 불완전한 목록의 재요청입니다. `complete` 핸들러는
++         이를 `context`로 읽으며, 편집기가 보내지 않았으면 `Unset`입니다.
++     entry #triggerKind   트리거 종류를 나타내는 프로토콜의 번호
++     entry #triggerCharacter   트리거 문자가 완성을 요청했을 때 입력된 문자
++   entry .CompletionItem   하나의 완성: 레이블, 종류, 세부 정보, 문서화, 삽입 텍스트
+
+% 1 1 0 1de14105d72edd77070e69c137a9b709
+
+@ 0 3 0 1f7235018a9c082813434e0f8c9a6132
++         `CompletionList`가 담는 것이자 `resolveCompletion`이 나중에 채우는 것입니다. 문서화를
++         필요할 때 계산하는 서버는 `complete`에서 빈 항목을 반환하고 `resolveCompletion`에서
++         이를 완성하며, 필요한 것은 무엇이든 `data`에 담아 둡니다.
+
+% 2 1 0 1ac53f4df635e7c508f9e44cc5c13dc0
+
+% 3 1 0 1501487f40b4d9670dc6e0319c9ce682
+
+% 0 1 0 0e460df07746c85506a1fc77fb0c44c8
+
+% 1 1 0 03202d9800b2296e04459beee3edbe1e
+
+@ 0 9 0 185027609091ad9c000f1b17d1efe518
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 항목은 `Json.Error`를 던짐
++     entry #label   목록에 표시되는 텍스트, `insertText`가 달리 말하지 않으면 삽입되기도 함
++     entry #kind   항목의 종류, 편집기는 이를 아이콘으로 표시함
++     entry #detail   레이블 옆에 표시되는 짧은 타입이나 시그니처
++     entry #documentation   마크업으로 된 더 긴 문서화
++     entry #insertText   레이블과 다를 때 삽입되는 텍스트
++     entry #data   서버가 `completionItem/resolve`에서 돌려받고자 하는 것, 원시 JSON으로
++   entry .CompletionList   완성 요청이 반환하는 항목들, 그리고 더 있는지 여부
+
+% 1 1 0 0dad51dc7ffd7605029ccf1433732e1c
+
+@ 0 7 0 0454fce04485c4c012c3ce2844e240f3
++         `complete` 핸들러가 반환하는 것입니다. `isIncomplete`는 편집기가 가진 목록을 걸러 내지
++         말고 사용자가 입력하는 대로 다시 요청하라고 알립니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 목록은 `Json.Error`를 던짐
++     entry #isIncomplete   이어지는 입력이 서버에 다시 요청해야 하는지 여부
++     entry #items   완성 항목들
++   entry .Hover   호버가 보여 주는 것: 마크업과 그것이 적용되는 범위
+
+% 1 1 0 089e54ec651ca1d40547f2349c53d041
+
+@ 0 9 0 0e327d7a59929ae61c342c577c4bbb03
++         `hover` 핸들러가 `Optional`에 담아 반환하는 것입니다. `Unset`은 보여 줄 것이 없음을
++         뜻하며, 전송될 때는 `null`이 됩니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 호버는 `Json.Error`를 던짐
++     entry #contents   표시되는 마크업
++     entry #range   호버가 설명하는 범위, 편집기가 강조할 수 있음, 주어졌다면
++   entry .ReferenceContext   참조 요청이 선언을 포함하기를 원하는지 여부
++     entry #includeDeclaration   심벌 자신의 선언을 참조로 칠지 여부
++   entry .DocumentSymbol   문서 안의 심벌, 그 종류, 범위, 자식과 함께
+
+% 1 1 0 08b62d9d325271fa10566d15c6a4c527
+
+@ 0 16 0 1bccd600e985fd13110635eabed24612
++         `documentSymbols` 핸들러가 목록으로 반환하는 것이며, 프로토콜 심벌의 계층적
++         형태입니다(평탄한 `WorkspaceSymbol`과 대비됨). 심벌은 `children`을 중첩해 담고,
++         `range`는 정의 전체를 감싸는 반면 `selectionRange`는 그 이름을 가리킵니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 심벌은 `Json.Error`를 던짐
++     entry #name   심벌의 이름
++     entry #kind   심벌의 종류
++     entry #range   정의 전체
++     entry #selectionRange   정의 안의 심벌 이름
++     entry #detail   타입이나 시그니처, 있다면
++     entry #children   중첩된 심벌들, 있다면
++   entry .FormattingOptions   편집기의 서식 지정 선호: 탭 크기와 공백 또는 탭 사용
++     entry #tabSize   탭의 너비
++     entry #insertSpaces   들여쓰기에 탭 대신 공백을 쓰는지 여부
++   entry .TextEdit   새 텍스트로 대체되는 문서의 범위
+
+% 1 1 0 0efcd25d5f179d980e549cab24f703b3
+
+@ 0 7 0 19e552dfe419f7631e32a7750463bcab
++         `format`, `formatRange`, `formatOnType`, `savingEdits`가 목록으로 반환하는 것이자,
++         `WorkspaceEdit`이 문서마다 담는 것입니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 편집은 `Json.Error`를 던짐
++     entry #range   대체되는 범위
++     entry #newText   대체할 텍스트
++   entry .WorkspaceEdit   여러 문서에 걸친 편집, URI를 키로 함
+
+% 1 1 0 0b5502bde7997e671494a548beea0f65
+
+@ 0 8 0 0ca30f4c757104ad013e09ba931c14ec
++         `rename`이 반환하는 것이자, `creatingFiles`, `renamingFiles`, `deletingFiles`
++         핸들러가 파일 작업이 일어나기 전에 이를 수정하려고 반환할 수 있는 것입니다. 프로토콜
++         편집 중 `changes` 형태만 모델링되며, 버전이 붙은 문서 변경은 모델링되지 않습니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 편집은 `Json.Error`를 던짐
++     entry #changes   각 문서에 대한 편집, URI별로, 있다면
++   entry .CodeActionContext   코드 액션이 요청된 범위의 진단
+
+% 1 1 0 1731ef674e3bf0da109e145fdee067fe
+
+@ 0 4 0 1e56933b8c88b1e103fe5efdfcbdbf21
++         `codeActions` 핸들러는 이를 `context`로 읽습니다. 빠른 수정은 대개 이 진단들로부터
++         계산됩니다.
++     entry #diagnostics   편집기가 그 범위에 표시하는 진단
++   entry .CodeAction   편집기가 제안할 수 있는 제목이 붙은 액션: 종류 아래의 편집
+
+% 1 1 0 1b3131017c331b9417900155c8b8f239
+
+@ 0 16 0 16bcda28eb75d90d18f75a4581c71071
++         `codeActions` 핸들러가 목록으로 반환하는 것입니다. `kind`는 `quickfix`나
++         `refactor.extract` 같은 점으로 구분된 프로토콜 문자열이며, `edit`은 `Unset`으로 두었다가
++         `resolveCodeAction`이 채우게 할 수 있고, 필요한 것은 `data`에 담아 둡니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 액션은 `Json.Error`를 던짐
++     entry #title   사용자에게 표시되는 제목
++     entry #kind   `quickfix` 같은 액션의 종류
++     entry #edit   액션이 적용하는 편집, 계산되었다면
++     entry #data   서버가 `codeAction/resolve`에서 돌려받고자 하는 것, 원시 JSON으로
++   entry .ParameterInformation   레이블로 나타낸 시그니처의 매개변수 하나
++     entry #label   시그니처에 나타나는 그대로의 매개변수 레이블
++   entry .SignatureInformation   하나의 시그니처: 레이블, 문서화, 매개변수
++     entry #label   텍스트로 된 시그니처
++     entry #documentation   마크업으로 된 문서화, 있다면
++     entry #parameters   매개변수들, 나열되었다면
++   entry .SignatureHelp   호출 지점의 시그니처들과 그중 활성인 것
+
+% 1 1 0 189021e05e73e1fc0f19b030e24812d6
+
+@ 0 7 0 0ae5dad27a9fd59106ea5667f1dca553
++         `signatureHelp` 핸들러가 `Optional`에 담아 반환하는 것입니다. `Unset`은 보여 줄 것이
++         없음을 뜻합니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 값은 `Json.Error`를 던짐
++     entry #signatures   후보 시그니처들
++     entry #activeSignature   먼저 보여 줄 시그니처의 인덱스, 있다면
++   entry .DocumentHighlight   강조할 범위, 읽기, 쓰기, 또는 일반 텍스트로
+
+% 1 1 0 19b46a408b59ccbb0417cc1b0130d024
+
+@ 0 7 0 08533b117d3e88bb0daf5ba94bc2e471
++         `documentHighlights` 핸들러가 목록으로 반환하는 것으로, 커서 아래 심벌의 모든
++         출현입니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 강조는 `Json.Error`를 던짐
++     entry #range   강조할 범위
++     entry #kind   출현이 읽기인지, 쓰기인지, 일반 텍스트인지
++   entry .FoldingRange   접을 수 있는 줄 영역, 선택적으로 종류를 가짐
+
+% 1 1 0 01bc93c2a2783b7a0465dd42e53ee52a
+
+@ 0 11 0 0b2ead50dcc4bc391dba05b1666bc0cb
++         `foldingRanges` 핸들러가 목록으로 반환하는 것입니다. `kind`는 `comment`, `imports`,
++         `region` 같은 프로토콜 문자열입니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 범위는 `Json.Error`를 던짐
++     entry #startLine   접히는 첫 줄
++     entry #startCharacter   첫 줄에서 접기가 시작되는 문자, 줄 끝이 아니라면
++     entry #endLine   접히는 마지막 줄
++     entry #endCharacter   마지막 줄에서 접기가 끝나는 문자, 줄 끝이 아니라면
++     entry #kind   `comment`, `imports`, `region`, 또는 서버 고유의 종류
++     entry #collapsedText   접힌 줄 대신 표시되는 텍스트, 있다면
++   entry .SelectionRange   범위와 그것이 확장되는 바깥 범위
+
+% 1 1 0 1943a7bba71096cd0cfe5b2598d9639e
+
+@ 0 8 0 049ae03ab403a0941fd406395ab9dbb5
++         `selectionRanges` 핸들러가 요청된 위치마다 하나씩 반환하는 것으로, 점점 넓어지는
++         범위들의 사슬이며 각각은 앞의 것의 `parent`입니다. 편집기의 선택 확장 명령이 이
++         사슬을 따라갑니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 범위는 `Json.Error`를 던짐
++     entry #range   이 범위
++     entry #parent   다음으로 넓은 범위, 있다면
++   entry .Command   임의의 인자를 갖는 제목이 붙은 명령, 코드 렌즈나 액션이 담는 것처럼
+
+% 1 1 0 16b90d01cc1f2ad914fa854346a17651
+
+@ 0 7 0 1a9f8c7a10036d511044cfa8aad76c7c
++         `arguments`는 프로토콜의 `LSPAny[]`이며 원시 `Json`으로 보관됩니다. 편집기는
++         `workspace/executeCommand`를 보내 명령을 실행하며, `command(name)` 등록이 이에
++         응답합니다.
++     entry #title   사용자에게 표시되는 제목
++     entry #command   명령의 이름
++     entry #arguments   원시 JSON 배열로 된 인자들, 있다면
++   entry .CodeLens   범위에 인라인으로 표시되는 명령
+
+% 1 1 0 174ded89327152dd1e43009a47e1d83b
+
+@ 0 8 0 0d0f48672b28c64204363723364227e6
++         `codeLenses` 핸들러가 목록으로 반환하는 것입니다. `command`는 `Unset`으로 두었다가
++         `resolveCodeLens`가 채우게 할 수 있고, 필요한 것은 `data`에 담아 둡니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 렌즈는 `Json.Error`를 던짐
++     entry #range   렌즈가 표시되는 곳
++     entry #command   렌즈가 실행하는 명령, 계산되었다면
++     entry #data   서버가 `codeLens/resolve`에서 돌려받고자 하는 것, 원시 JSON으로
++   entry .DocumentLink   대상으로 연결되는 범위
+
+% 1 1 0 0136c50863e60ea508c6e9bab311cc9c
+
+@ 0 14 0 0cc8551087d1498519094f7cdadc76f7
++         `documentLinks` 핸들러가 목록으로 반환하는 것입니다. `target`은 `Unset`으로 두었다가
++         `resolveDocumentLink`가 채우게 할 수 있습니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 링크는 `Json.Error`를 던짐
++     entry #range   연결된 범위
++     entry #target   범위가 연결되는 URI, 계산되었다면
++     entry #tooltip   링크 위에 마우스를 올렸을 때 표시되는 텍스트, 있다면
++     entry #data   서버가 `documentLink/resolve`에서 돌려받고자 하는 것, 원시 JSON으로
++   entry .Color   빨강, 초록, 파랑, 알파로 나타낸 색상, 각각 0에서 1까지
++     entry #red   빨강 성분
++     entry #green   초록 성분
++     entry #blue   파랑 성분
++     entry #alpha   알파 성분
++   entry .ColorInformation   문서 안의 색상 리터럴: 그 범위와 값
+
+% 1 1 0 1d0d302ad3ee16621f413064badab3b4
+
+@ 0 7 0 116dc11e594c537c174b2eaa0b6938bc
++         `documentColors` 핸들러가 목록으로 반환하는 것이며, 편집기는 각 위치에 색상 견본을
++         표시합니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 값은 `Json.Error`를 던짐
++     entry #range   색상 리터럴이 있는 곳
++     entry #color   리터럴이 나타내는 색상
++   entry .ColorPresentation   색상을 쓰는 한 가지 방법, 레이블이 붙은 편집으로
+
+% 1 1 0 00144ee3e08302ce04e449d1c478e276
+
+@ 0 8 0 18a8dc698b4b3309177fea124c3dc122
++         `colorPresentations` 핸들러가 목록으로 반환하는 것으로, 각각은 사용자가 고른 색상의
++         표기(`#ff0000`, `rgb(255, 0, 0)` 등)와 그것을 쓰는 편집입니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 값은 `Json.Error`를 던짐
++     entry #label   사용자에게 표시되는 표기
++     entry #textEdit   표기를 쓰는 편집, 레이블을 삽입하는 것과 다르다면
++     entry #additionalTextEdits   임포트 같은 추가 편집, 있다면
++   entry .CallHierarchyItem   호출 계층 안의 호출 가능한 것: 위치를 갖춘 심벌
+
+% 1 1 0 1becdebe912e47ae1f038dbf590d3d25
+
+@ 0 24 0 121ca0023ebc2bd90b6b2dabe7c9cb8e
++         `callHierarchy`의 준비 핸들러가 목록으로 반환하는 것이자, 들어오는 호출과 나가는
++         호출 핸들러가 `item`으로 받는 것입니다. `data`는 편집기가 호출자나 피호출자를 요청할
++         때 서버가 그 호출 가능한 것을 다시 찾는 데 필요한 무엇이든 담습니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 항목은 `Json.Error`를 던짐
++     entry #name   호출 가능한 것의 이름
++     entry #kind   심벌의 종류
++     entry #tags   폐기 예정 같은 심벌의 태그, 있다면
++     entry #detail   시그니처나 타입, 있다면
++     entry #uri   호출 가능한 것이 정의된 문서
++     entry #range   정의 전체
++     entry #selectionRange   정의 안의 호출 가능한 것의 이름
++     entry #data   서버가 항목과 함께 돌려받고자 하는 것, 원시 JSON으로
++   entry .CallHierarchyIncomingCall   항목의 호출자, 그리고 호출자 안에서 호출이 있는 곳
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 값은 `Json.Error`를 던짐
++     entry #from   호출하는 항목
++     entry #fromRanges   호출자 안에서 호출이 일어나는 범위들
++   entry .CallHierarchyOutgoingCall   항목의 피호출자, 그리고 항목 안에서 호출이 있는 곳
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 값은 `Json.Error`를 던짐
++     entry #to   호출되는 항목
++     entry #fromRanges   호출자 안에서 호출이 일어나는 범위들
++   entry .TypeHierarchyItem   타입 계층 안의 타입: 위치를 갖춘 심벌
+
+% 1 1 0 1cd6f2debc0cff801772c6f513a1e055
+
+@ 0 13 0 06d2b3152f6236881bffb0f7188ea50e
++         `typeHierarchy`의 준비 핸들러가 목록으로 반환하는 것이자, 상위 타입과 하위 타입
++         핸들러가 `item`으로 받는 것입니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 항목은 `Json.Error`를 던짐
++     entry #name   타입의 이름
++     entry #kind   심벌의 종류
++     entry #tags   심벌의 태그, 있다면
++     entry #detail   추가 세부 정보, 있다면
++     entry #uri   타입이 정의된 문서
++     entry #range   정의 전체
++     entry #selectionRange   정의 안의 타입 이름
++     entry #data   서버가 항목과 함께 돌려받고자 하는 것, 원시 JSON으로
++   entry .SemanticTokensLegend   서버의 토큰 데이터가 색인으로 가리키는 토큰 타입과 수정자
+
+% 1 1 0 11f3ed5241f24dc6088f9a256f421982
+
+@ 0 6 0 06d9ecd997751ace1b65a340fcbce21e
++         등록 때 `semanticTokens(legend)`로 주어지고 기능에서 알려집니다.
++         `SemanticTokens#data`의 각 토큰은 이 목록들의 인덱스로 자신의 타입과 수정자를
++         지정합니다.
++     entry #tokenTypes   인덱스 순서의 토큰 타입들
++     entry #tokenModifiers   비트 순서의 토큰 수정자들
++   entry .SemanticTokens   문서의 의미 토큰, 프로토콜의 평탄한 정수 배열로
+
+% 1 1 0 17de607efb6edc251b41b43ebac6406e
+
+@ 0 12 0 07033fd9efedacf91b9e69b1fb6fb51e
++         `semanticTokens`와 `semanticTokensRange` 핸들러가 반환하는 것입니다. `data`는
++         프로토콜의 인코딩으로, 토큰마다 다섯 개의 정수, 즉 줄 차이, 시작 문자 차이, 길이,
++         토큰 타입 인덱스, 수정자 비트 집합을 이전 토큰에 대한 상대값으로 담습니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 값은 `Json.Error`를 던짐
++     entry #resultId   이 결과의 식별자, 이후의 델타 요청이 이를 지정함
++     entry #data   토큰들, 각각 다섯 개의 정수, 이전 토큰에 대한 상대값
++   entry .SemanticTokensEdit   이전 토큰 배열에 대한 이어 붙이기
++     entry #start   편집이 시작되는 이전 데이터의 인덱스
++     entry #deleteCount   제거되는 정수의 개수
++     entry #data   삽입되는 정수들, 있다면
++   entry .SemanticTokensDelta   이전 토큰 배열을 현재 배열로 바꾸는 편집들
+
+% 1 1 0 1124e2b60d5eed4d084813f6c6c0dc7e
+
+@ 0 6 0 18705961d4a78d551b51442ac47ae834
++         `previousResultId`가 주어졌을 때 `semanticTokensDelta` 핸들러가 반환하는 것입니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 값은 `Json.Error`를 던짐
++     entry #resultId   편집을 적용한 뒤의 결과의 식별자
++     entry #edits   적용할 이어 붙이기들
++   entry .InlayHint   추론된 타입처럼 위치에 인라인으로 표시되는 레이블
+
+% 1 1 0 1fa9bf6b9e0147971a64a5e89da18595
+
+@ 0 17 0 05a822aaf455def9130e8c5f22aea3c3
++         `inlayHints` 핸들러가 목록으로 반환하는 것입니다. `tooltip`은 `Unset`으로 두었다가
++         `resolveInlayHint`가 채우게 할 수 있습니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 힌트는 `Json.Error`를 던짐
++     entry #position   힌트가 표시되는 곳
++     entry #label   힌트의 텍스트
++     entry #kind   힌트가 타입인지 매개변수 이름인지
++     entry #tooltip   힌트 위에 마우스를 올렸을 때 표시되는 텍스트, 있다면
++     entry #paddingLeft   힌트 앞에 여백을 둘지 여부
++     entry #paddingRight   힌트 뒤에 여백을 둘지 여부
++     entry #data   서버가 `inlayHint/resolve`에서 돌려받고자 하는 것, 원시 JSON으로
++   entry .InlineValueContext   인라인 값 요청이 이루어지는 디버거의 상태
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 값은 `Json.Error`를 던짐
++     entry #frameId   디버거가 멈춰 있는 스택 프레임
++     entry #stoppedLocation   디버거가 멈춰 있는 문장의 범위
++   entry .InlineValueText   디버깅 중 범위에 인라인으로 표시되는 값
+
+% 1 1 0 16b938231d1db4410f2757135b7d1af5
+
+@ 0 19 0 1a28203a9717d146114b5d054350fa9e
++         `inlineValues` 핸들러가 목록으로 반환하는 것입니다. 프로토콜의 인라인 값 중 리터럴
++         텍스트 형태만 모델링됩니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 값은 `Json.Error`를 던짐
++     entry #range   값이 표시되는 곳
++     entry #text   표시되는 텍스트
++   entry .LinkedEditingRanges   태그의 두 이름처럼 함께 편집되는 범위들
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 값은 `Json.Error`를 던짐
++     entry #ranges   함께 바뀌는 범위들
++     entry #wordPattern   연결된 텍스트가 일치해야 하는 정규 표현식, 있다면
++   entry .Moniker   프로젝트를 넘나드는 심벌의 안정적인 신원
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 모니커는 `Json.Error`를 던짐
++     entry #scheme   `tsc`나 `.NET` 같은 모니커 체계
++     entry #identifier   체계 안의 식별자
++     entry #unique   모니커가 얼마나 고유한지: `document`, `project`, `group`, `scheme`, `global`
++     entry #kind   `import`, `export`, `local` 중 하나, 주어졌다면
++   entry .DocumentDiagnosticReport   한 문서에 대한 풀 방식 진단의 응답
+
+% 1 1 0 0b3054613efa892a0d0d4074479026e3
+
+@ 0 9 0 1fa4f7d7fcd980b119aa0c336fcd2d94
++         `diagnostics` 핸들러가 반환하고 `Connection#diagnostics`가 요청하는 것입니다. `full`
++         종류만 모델링됩니다. `kind`의 기본값이 그것이며, 변경되지 않은 보고는 같은
++         `resultId`를 반환하는 것으로 표현합니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 보고는 `Json.Error`를 던짐
++     entry #kind   기본값인 `full`
++     entry #resultId   이 결과의 식별자, 이후의 요청이 이를 지정함
++     entry #items   진단들
++   entry .WorkspaceSymbol   워크스페이스 어디에든 있는 심벌, 그 위치와 함께
+
+% 1 1 0 0bd94553b78ea57a1af74fcebe1f7115
+
+@ 0 12 0 005830f09d1d1ca51227d71ba0470069
++         `workspaceSymbols` 핸들러가 `query`에 대한 응답으로 목록으로 반환하는 것이며,
++         `DocumentSymbol`의 평탄한 대응물입니다. `resolveWorkspaceSymbol`이 위치를 나중에
++         채울 수 있습니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 심벌은 `Json.Error`를 던짐
++     entry #name   심벌의 이름
++     entry #kind   심벌의 종류
++     entry #tags   심벌의 태그, 있다면
++     entry #location   심벌이 있는 곳
++     entry #containerName   심벌을 담은 컨테이너의 이름, 있다면
++     entry #data   서버가 `workspaceSymbol/resolve`에서 돌려받고자 하는 것, 원시 JSON으로
++   entry .FileEvent   생성, 변경, 삭제된 감시 대상 파일
+
+% 1 1 0 1446d0dee6f1b3c714975da753cc4221
+
+@ 0 7 0 15dcdce70243c45e151e67275f7bc9c0
++         `watchedFiles` 핸들러가 `changes`로 목록을 받는 것입니다. 이 필드는 프로토콜에서처럼
++         Scala에서 `` `type` ``으로 표기됩니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 이벤트는 `Json.Error`를 던짐
++     entry #uri   파일의 URI
++     entry #type   파일이 생성되었는지, 변경되었는지, 삭제되었는지
++   entry .WorkspaceFoldersChangeEvent   워크스페이스에 추가되고 제거된 폴더들
+
+% 1 1 0 181ac064d8e05c721db513b81ffa1e18
+
+@ 0 6 0 140c6504347d29e5071b7ce9cba018f3
++         `foldersChanged` 핸들러가 `event`로 받는 것입니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 이벤트는 `Json.Error`를 던짐
++     entry #added   추가된 폴더들
++     entry #removed   제거된 폴더들
++   entry .FileCreate   곧 생성될, 또는 방금 생성된 파일
+
+% 1 1 0 1c483b7fe62ce8ac1fdc8dcd0afca7a1
+
+@ 0 5 0 1685e1b9eb9515a713e9b7d69ee6ebae
++         `creatingFiles`와 `createdFiles` 핸들러가 `files`로 목록을 받는 것입니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 값은 `Json.Error`를 던짐
++     entry #uri   파일의 URI
++   entry .FileRename   곧 이름이 바뀔, 또는 방금 이름이 바뀐 파일
+
+% 1 1 0 043123ae2f4fa02302c5511d2021b565
+
+@ 0 6 0 0bc6901a1b32149b149e6fa5571a772a
++         `renamingFiles`와 `renamedFiles` 핸들러가 `files`로 목록을 받는 것입니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 값은 `Json.Error`를 던짐
++     entry #oldUri   이름을 바꾸기 전의 URI
++     entry #newUri   이름을 바꾼 뒤의 URI
++   entry .FileDelete   곧 삭제될, 또는 방금 삭제된 파일
+
+% 1 1 0 17878dd0477c936e0e18c63b6d9bf37f
+
+@ 0 5 0 17a90903bd9a093007e0a8b3d2dac6b2
++         `deletingFiles`와 `deletedFiles` 핸들러가 `files`로 목록을 받는 것입니다.
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 값은 `Json.Error`를 던짐
++     entry #uri   파일의 URI
++   entry .Diagnostic   범위에 있는 문제: 그 심각도, 코드, 출처, 메시지
+
+% 1 1 0 0ff878951b3c017b036e6c070d5aaccd
+
+@ 0 2 0 1a2416e32e80803e0ff4f09faa243eab
++         서버가 `client.publishDiagnostics`로 게시하고, `diagnostics` 핸들러에서 반환하며,
++         클라이언트의 `Listener#diagnostics`에 도달하는 것입니다.
+
+% 2 1 0 11e7dbcdaf2aca7a00b21a02da98cc16
+
+% 3 1 0 166474dd48a55cbf1107e4c4a6a418bd
+
+% 0 1 0 1380e6796f1b26ad19ed9f56ef85fd06
+
+% 0 1 0 12cbd396243af70611d1b5d969d4904e
+
+% 0 1 0 00ac009b165f3756151ebe651e016b0c
+
+% 0 1 0 037ab3350a98f5bf09005031deb28e60
+
+% 1 1 0 1ceeef6e45cf698b1d18b0497f0f7ed1
+
+@ 0 10 0 05df4f0468ec0cca1bab3357ed235448
++     entry .encodable   파생된 JSON 인코더
++     entry .decodable   파생된 JSON 디코더, 형식이 잘못된 진단은 `Json.Error`를 던짐
++     entry #range   문제가 있는 곳
++     entry #severity   오류, 경고, 정보, 힌트 중 하나, 주어졌다면
++     entry #code   텍스트로 된 문제의 코드, 있다면
++     entry #source   컴파일러 이름처럼 문제를 보고한 주체, 주어졌다면
++     entry #message   사용자에게 표시되는 메시지
++   entry .MessageActionItem   `window/showMessageRequest`의 버튼 하나, 그 제목으로
++     entry #title   버튼의 제목
++   entry .DiagnosticSeverity   진단의 심각도: `Error`, `Warning`, `Information`, `Hint`
+
+% 1 1 0 0924c7e0a7fa222f09123c223c63fdd5
+
+@ 0 7 0 190bcb73411267bc06ef763aa7d3b758
++         정수 값을 갖는 프로토콜 열거형입니다. 전송될 때 1부터 번호가 매겨지므로 `Error`는
++         `1`로, `Warning`은 `2`로 인코딩됩니다. 컴패니언의 `encodable`과 `decodable`이 코덱이며,
++         디코더는 호출자의 `Tactic[Json.Error]`를 받아 캡처하므로 디코딩에는 스코프 안의 전술이
++         필요하고, 범위를 벗어난 전송 정수는 그 전술을 통해 오류를 발생시킵니다.
++     entry .encodable   심각도를 1부터 시작하는 프로토콜 번호로 인코딩함
++     entry .decodable   프로토콜 번호를 디코딩하며, 호출자의 전술을 통해 `Json.Error`를 발생시킴
++   entry .MessageType   창 메시지나 로그 메시지의 수준: `Error`, `Warning`, `Info`, `Log`
+
+% 1 1 0 1bec23ffcc77b52b05d6d5cab4bca272
+
+@ 0 6 0 04b0f2c123f910de14fbdc7097bcb3f0
++         전송될 때 1부터 번호가 매겨집니다. `Client#showMessage`는 `Info`를,
++         `Client#logMessage`는 `Log`를 보내며, 전송 메서드는 어떤 수준이든 받습니다. 디코더는
++         호출자의 `Tactic[Json.Error]`를 캡처합니다.
++     entry .encodable   수준을 1부터 시작하는 프로토콜 번호로 인코딩함
++     entry .decodable   프로토콜 번호를 디코딩하며, 호출자의 전술을 통해 `Json.Error`를 발생시킴
++   entry .TextDocumentSyncKind   문서 변경을 보고하는 방식: `None`, `Full`, `Incremental`
+
+% 1 1 0 1d757bf6570eab760f4f82bc2ce7c9e9
+
+@ 0 7 0 1877b98f6b42da8e0345298e7b9aea6f
++         전송될 때 0부터 번호가 매겨지는 유일한 열거형이므로, `None`은 `0`, `Full`은 `1`,
++         `Incremental`은 `2`입니다. `Lsp.listen`으로 만든 서버는 항상 `Incremental`을
++         알리며, 문서의 상태는 어느 형태의 변경 이벤트에서든 올바르게 유지됩니다. 디코더는
++         호출자의 `Tactic[Json.Error]`를 캡처합니다.
++     entry .encodable   종류를 0부터 시작하는 프로토콜 번호로 인코딩함
++     entry .decodable   프로토콜 번호를 디코딩하며, 호출자의 전술을 통해 `Json.Error`를 발생시킴
++   entry .CompletionItemKind   완성의 종류: `Text`, `Method`, `Function`, …, `TypeParameter`
+
+% 1 1 0 12b31ab84b30dda00d2a2bb04cf511ed
+
+@ 0 10 0 1b308f53ffba5c051abbc6decce86255
++         프로토콜의 스물다섯 가지 종류로, 1부터 시작하는 전송 순서대로 `Text`, `Method`,
++         `Function`, `Constructor`, `Field`, `Variable`, `Class`, `Interface`, `Module`,
++         `Property`, `Unit`, `Value`, `Enum`, `Keyword`, `Snippet`, `Color`, `File`,
++         `Reference`, `Folder`, `EnumMember`, `Constant`, `Struct`, `Event`, `Operator`,
++         `TypeParameter`입니다. 일부는 Scala 타입과 이름이 같으며(`Text`, `Unit`), 열거형
++         케이스로서는 무해하지만 `CompletionItemKind.Unit`처럼 한정해서 써야 합니다. 디코더는
++         호출자의 `Tactic[Json.Error]`를 캡처합니다.
++     entry .encodable   종류를 1부터 시작하는 프로토콜 번호로 인코딩함
++     entry .decodable   프로토콜 번호를 디코딩하며, 호출자의 전술을 통해 `Json.Error`를 발생시킴
++   entry .SymbolKind   심벌의 종류: `File`, `Module`, `Namespace`, `Package`, `Class`, …, `TypeParameter`
+
+% 1 1 0 13a117883daf552d0e85c1c6a5e651c2
+
+@ 0 9 0 1513cc3f252e8d58105a2a183578fdd4
++         프로토콜의 스물여섯 가지 종류로, 1부터 시작하는 전송 순서대로 `File`, `Module`,
++         `Namespace`, `Package`, `Class`, `Method`, `Property`, `Field`, `Constructor`, `Enum`,
++         `Interface`, `Function`, `Variable`, `Constant`, `String`, `Number`, `Boolean`,
++         `Array`, `Object`, `Key`, `Null`, `EnumMember`, `Struct`, `Event`, `Operator`,
++         `TypeParameter`입니다. Scala 타입의 이름을 가진 케이스는 소스에서 백틱으로 작성되며
++         한정해서 써야 합니다(`SymbolKind.String`). 디코더는 호출자의 `Tactic[Json.Error]`를
++         캡처합니다.
++     entry .encodable   종류를 1부터 시작하는 프로토콜 번호로 인코딩함
++     entry .decodable   프로토콜 번호를 디코딩하며, 호출자의 전술을 통해 `Json.Error`를 발생시킴
++   entry .DocumentHighlightKind   출현이 하는 일: `Text`, `Read`, `Write`
+
+% 1 1 0 09dc00ce562eae700c566de512429aa6
+
+@ 0 4 0 1f52e916d4fc15e51d67d1171b933019
++         전송될 때 1부터 번호가 매겨집니다. 디코더는 호출자의 `Tactic[Json.Error]`를
++         캡처합니다.
++     entry .encodable   종류를 1부터 시작하는 프로토콜 번호로 인코딩함
++     entry .decodable   프로토콜 번호를 디코딩하며, 호출자의 전술을 통해 `Json.Error`를 발생시킴
++   entry .TextDocumentSaveReason   문서가 저장되는 이유: `Manual`, `AfterDelay`, `FocusOut`
+
+% 1 1 0 0ea8e8b5f500858a1419535881d66e61
+
+@ 0 5 0 0531de880e6acaa10fc3d7c27b143a7a
++         `saving`과 `savingEdits` 핸들러가 `reason`으로 읽는 것입니다. 전송될 때 1부터 번호가
++         매겨집니다. 디코더는 호출자의 `Tactic[Json.Error]`를 캡처합니다.
++     entry .encodable   사유를 1부터 시작하는 프로토콜 번호로 인코딩함
++     entry .decodable   프로토콜 번호를 디코딩하며, 호출자의 전술을 통해 `Json.Error`를 발생시킴
++   entry .SymbolTag   심벌에 붙는 태그, `Deprecated`만 정의됨
+
+% 1 1 0 12c9611bcd9299ae07ac1b6e181e79f8
+
+@ 0 4 0 1d182ef0181866a5062fef8309aabe22
++         전송될 때 1부터 번호가 매겨집니다. 디코더는 호출자의 `Tactic[Json.Error]`를
++         캡처합니다.
++     entry .encodable   태그를 1부터 시작하는 프로토콜 번호로 인코딩함
++     entry .decodable   프로토콜 번호를 디코딩하며, 호출자의 전술을 통해 `Json.Error`를 발생시킴
++   entry .InlayHintKind   인레이 힌트가 보여 주는 것: `Type` 또는 `Parameter` 이름
+
+% 1 1 0 1f31d9a93d3c3f2603193f5e1dccec9b
+
+@ 0 4 0 19be0012e11f10f71adf537ed8b8daf6
++         전송될 때 1부터 번호가 매겨집니다. 디코더는 호출자의 `Tactic[Json.Error]`를
++         캡처합니다.
++     entry .encodable   종류를 1부터 시작하는 프로토콜 번호로 인코딩함
++     entry .decodable   프로토콜 번호를 디코딩하며, 호출자의 전술을 통해 `Json.Error`를 발생시킴
++   entry .FileChangeType   감시 대상 파일에 일어난 일: `Created`, `Changed`, `Deleted`
+
+% 1 1 0 080e0759c0cfb14a1455a96d5e947a6f
+
+@ 0 5 0 0a8f8283f5b0550115c675ecd7934678
++         `FileEvent`의 `type`입니다. 전송될 때 1부터 번호가 매겨집니다. 디코더는 호출자의
++         `Tactic[Json.Error]`를 캡처합니다.
++     entry .encodable   변경을 1부터 시작하는 프로토콜 번호로 인코딩함
++     entry .decodable   프로토콜 번호를 디코딩하며, 호출자의 전술을 통해 `Json.Error`를 발생시킴
++   entry .Document   핸들러가 다루는 열린 문서의 실시간 뷰, 한 번의 디스패치 동안 대여됨
+
+% 1 1 0 10321c547fdd0aa802b5c70ebae0b033
+
+@ 0 7 0 0d58cf5967bf46d710b182c41ea51bca
++         문서 범위 핸들러가 `document`로 읽는 핸들입니다. 요청이 지정한 문서에 대해 편집기가
++         지금까지 보고한 텍스트에 증분 변경을 UTF-16 오프셋에서 적용한 것이며, 줄 접근,
++         프로토콜 위치와 오프셋 사이의 변환, 위치 아래의 단어를 함께 제공합니다. 이것은 배타적
++         케이퍼빌리티로, 핸들러 하나가 실행되는 동안 대여되고 그 안에 갇힙니다. `document`를
++         바깥 변수에 대입하거나 작업 안에 캡처하면 컴파일 오류가 되지만, 그것이 반환하는 모든
++         값(`Text`, `Position`, `Range`)은 밖으로 나갈 수 있는 순수한 스냅숏입니다.
+
+% 2 1 0 0d34d435439ca74507908d39a06a730b
+
+% 3 1 0 0d8c8aeed391078a0b0a4a29b89529d2
+
+% 5 1 0 04401f72a07823b2068be4a302f803df
+
+% 6 1 0 0fa06b4a8ba87b160d84294f9d4ebe64
+
+% 8 1 0 0356dbea7d58d15d0c937980af2731dd
+
+% 0 1 0 19274639e54b221b19121d8b739c63b3
+
+% 0 1 0 1792055b29582ae70770bd06d1debc0b
+
+% 0 1 0 02e6b160d5ac3a3c041033911b1223f3
+
+% 0 1 0 075e9cd26be316de17a6b63ade28da36
+
+% 1 1 0 1cd3f5836c19e20211ef19536d1737af
+
+@ 0 4 0 16ca23a044b2e614065f8c6dbaa2d38a
++         위치와 오프셋은 UTF-16 코드 단위이며, 이는 프로토콜의 기본 위치 인코딩이자 `Text`의
++         문자 단위입니다. 텍스트나 줄의 끝을 넘어선 위치는 프로토콜이 요구하는 대로 범위가
++         제한됩니다. 줄은 `\n`, `\r\n`, `\r`로 구분됩니다.
+
+@ 0 3 0 1f517b9420a46c49064c5c6aba0c03fa
++         편집기가 연 적이 없는 문서를 지정하는 요청은 어떤 핸들러에도 도달하지 않습니다. 세션은
++         사유가 `InvalidParams`인 `Lsp.Error`, 즉 _the document `uri` is not open_을 기록하고
++         그것으로 응답합니다.
+
+% 1 1 0 1af829cb09a2019f10571ff1f3fc14df
+
+% 0 1 0 01d5e0fe46cab8d111e3f32839b9d622
+
+@ 0 17 0 196c03cb22a5fcbd063f35f3167fde9e
++     entry #uri   문서의 URI
++     entry #language   편집기가 매긴 문서의 언어 식별자
++     entry #version   편집기가 마지막으로 보고한 버전
++     entry #text   편집기가 지금까지 보고한 그대로의 전체 텍스트
++     entry #lineCount   줄의 개수, 끝나지 않은 마지막 줄도 셈
++     entry #line   0부터 시작하는 번호로 지정한 줄의 텍스트, 종결자 제외, 또는 `Unset`
++     entry #apply   범위 안의 텍스트: `document(range)`
++         끝은 시작보다 앞서지 않도록 제한되므로, 뒤집힌 범위는 빈 텍스트를 줍니다.
++     entry #offset   위치에 해당하는 텍스트 안의 서수 오프셋, 문서 범위로 제한됨
++     entry #position   텍스트 안의 서수 오프셋에 해당하는 위치
++     entry #word   위치 아래에 있는 글자, 숫자, 밑줄의 연속, 또는 `Unset`
++         단어는 위치에서 왼쪽과 오른쪽으로 확장하여 찾습니다. 공백이나 구두점 위의 위치는
++         `Unset`을 줍니다.
++     entry #fullRange   첫 위치부터 텍스트 끝까지의 범위
++         문서 전체를 덮는 진단이 사용하는 것입니다.
++   entry .Workspace   핸들러가 보는 세션의 상태: 열린 문서들, 편집기의 세부 정보, 클라이언트
+
+% 1 1 0 124c5be15b0dec5d0215ffc3964d4f2b
+
+@ 0 5 0 132c9a22d95e8ff50d21937eff8fdcc1
++         모든 핸들러가 `workspace`로 읽는 핸들입니다. 열린 문서들의 URI, 그중 어느 하나의
++         스냅숏, 편집기가 `initialize` 때 보고한 것(프로세스 id, 이름과 버전, 루트, 폴더,
++         기능, 추적 설정), 그리고 편집기로 돌아가는 채널인 `#client`를 제공합니다.
++         `Document`처럼 한 번의 디스패치에 갇힌 배타적 케이퍼빌리티이며, 반환하는 값은 순수한
++         스냅숏입니다.
+
+% 2 1 0 0cd36334fe1a86350911582b4b524e5f
+
+% 3 1 0 01527bf79a0702581d1953f3c94628c3
+
+% 5 1 0 1ca6cfc824b8a36a1ad135f3552c8757
+
+% 6 1 0 0f289bc42dcdb324137c5b23d3a9ab1f
+
+% 8 1 0 077be7f4564b628619763e7c1a269755
+
+% 0 1 0 1854822f7b2231d515f304075de2582d
+
+% 0 1 0 123cf29cffe533e31924003498bd33bb
+
+% 0 1 0 1a10c88bcd1ce3d700e16510e1011367
+
+% 1 1 0 0a4bf5e9e561d0b91524327f3cb60e06
+
+% 0 1 0 0a27b3f29b54626d185e91584e7788d5
+
+% 0 1 0 1451039b6f096e8f1d36f4e0ba7011d3
+
+@ 0 17 0 0d1b7f07dfce3c2e06803e9a20397c3a
++     entry #documents   편집기가 열고 닫지 않은 모든 문서의 URI
++     entry #document   URI로 지정한 열린 문서의 스냅숏, `TextDocumentItem`으로, 또는 `Unset`
++     entry #processId   편집기의 프로세스 id, 보고했다면
++     entry #clientInfo   편집기의 이름과 버전, 보고했다면
++     entry #root   편집기가 보고한 워크스페이스 루트 URI, 있다면
++     entry #folders   편집기가 보고한 워크스페이스 폴더들
++     entry #clientCapabilities   편집기의 기능, 보낸 그대로의 원시 JSON으로
++         클라이언트 기능 레코드는 크고 서버는 관심 있는 구석만 읽으므로 모델링되지
++         않습니다. `dynamicAccess.dynamicJson` 임포트로 그 안을 들여다볼 수 있습니다.
++     entry #trace   편집기가 `$/setTrace`로 마지막으로 설정한 추적 수준, 있다면
++     entry #client   서버가 편집기로 보낼 수 있는 알림들, `Lsp.Client`로
++         워크스페이스와 함께 갇혀 있습니다. 그것을 읽어 온 핸들을 캡처합니다.
++   entry .Focused   페이로드가 없는 문서 범위 핸들러의 형태
++       `(document: Document^, workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result`.
++       핸들러는 요청이 지정한 문서, 워크스페이스, 그리고 `raise(Lsp.Error(…))`가 보고하는
++       통로인 방출기를 대여받습니다. 결과는 순수하므로, 대여된 어떤 것도 반환값, 클로저, 작업을
++       통해 밖으로 나갈 수 없습니다. `OpenedHandler`, `ClosedHandler`,
+
+% 0 1 0 0f0ec058da104e990e7eb44287bfcad5
+
+@ 0 130 0 1f5404ab827f5d98042be8931821f80e
++       `CodeLensesHandler`, `DocumentColorsHandler`, `SemanticTokensHandler`가 그 사례입니다.
++   entry .Focused1   태그가 붙은 페이로드 하나를 갖는 문서 범위 핸들러
++       `Focused`와 같되, 첫 번째 컨텍스트 매개변수 `payload: payload`가 태그
++       (`Position aka "position"`, `Range aka "range"` 등)를 지니며 그 이름의 접근자로 읽힙니다.
++       `HoverHandler`는 `Focused1[Position aka "position", Optional[Hover]]`입니다.
++   entry .Focused2   태그가 붙은 페이로드 두 개를 갖는 문서 범위 핸들러
++       `Focused1`과 같되 페이로드가 두 개입니다. `CompleteHandler`는 `position`과 선택적인
++       `context`를, `RenameHandler`는 `position`과 `newName`을 받습니다.
++   entry .Focused3   태그가 붙은 페이로드 세 개를 갖는 문서 범위 핸들러
++       `Focused1`과 같되 페이로드가 세 개입니다. `FormatOnTypeHandler`는 `position`, 입력된
++       `character`, 서식 지정 `options`를 받습니다.
++   entry .Ambient   페이로드가 없는 워크스페이스 범위 핸들러의 형태
++       `(workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result`: 하나의 문서가 대상이
++       아니므로 워크스페이스와 방출기만 대여됩니다. `ReadyHandler`와 `TerminatingHandler`가 그
++       사례입니다.
++   entry .Ambient1   태그가 붙은 페이로드 하나를 갖는 워크스페이스 범위 핸들러
++       `Ambient`와 같되 태그가 붙은 페이로드가 있습니다. `WorkspaceSymbolsHandler`는
++       `query`를, `CommandHandler`는 `arguments`를, `ResolveHandler`는 `item`을 읽습니다.
++   entry .ReadyHandler   `initialized`의 핸들러: `Ambient[Unit]`
++   entry .TerminatingHandler   `shutdown`의 핸들러: `Ambient[Unit]`
++   entry .OpenedHandler   `textDocument/didOpen`의 핸들러: `Focused[Unit]`
++   entry .ChangedHandler   `textDocument/didChange`의 핸들러, `changes`가 적용된 상태
++       `Focused1[List[TextDocumentContentChangeEvent] aka "changes", Unit]`. 핸들러가 실행될
++       때는 세션이 이미 변경을 적용했으므로 `document.text`는 최신입니다.
++   entry .SavedHandler   `textDocument/didSave`의 핸들러, 편집기가 보냈다면 `savedText`와 함께
++   entry .ClosedHandler   `textDocument/didClose`의 핸들러: `Focused[Unit]`
++       핸들러가 실행되는 동안에는 문서를 여전히 읽을 수 있으며, 그 뒤에 제거됩니다.
++   entry .SavingHandler   `textDocument/willSave`의 핸들러, `reason`과 함께
++   entry .SavingEditsHandler   `textDocument/willSaveWaitUntil`의 핸들러: 저장 전에 적용할 편집
++   entry .HoverHandler   `textDocument/hover`의 핸들러: `position`에서 선택적인 `Hover`로
++   entry .CompleteHandler   `textDocument/completion`의 핸들러: `position`과 `context`에서 목록으로
++   entry .DefinitionHandler   `textDocument/definition`의 핸들러: `position`에서 위치들로
++   entry .ReferencesHandler   `textDocument/references`의 핸들러, `includeDeclaration`과 함께
++   entry .DocumentSymbolsHandler   `textDocument/documentSymbol`의 핸들러
++   entry .FormatHandler   `textDocument/formatting`의 핸들러, 편집기의 `options`와 함께
++   entry .RenameHandler   `textDocument/rename`의 핸들러: `position`과 `newName`에서 `WorkspaceEdit`으로
++   entry .CodeActionsHandler   `textDocument/codeAction`의 핸들러: `range`와 그 `context`
++   entry .SignatureHelpHandler   `textDocument/signatureHelp`의 핸들러
++   entry .DeclarationHandler   `textDocument/declaration`의 핸들러
++   entry .TypeDefinitionHandler   `textDocument/typeDefinition`의 핸들러
++   entry .ImplementationHandler   `textDocument/implementation`의 핸들러
++   entry .DocumentHighlightsHandler   `textDocument/documentHighlight`의 핸들러
++   entry .FoldingRangesHandler   `textDocument/foldingRange`의 핸들러
++   entry .SelectionRangesHandler   `textDocument/selectionRange`의 핸들러: `positions`에서 범위들로
++   entry .DocumentLinksHandler   `textDocument/documentLink`의 핸들러
++   entry .CodeLensesHandler   `textDocument/codeLens`의 핸들러
++   entry .DocumentColorsHandler   `textDocument/documentColor`의 핸들러
++   entry .ColorPresentationsHandler   `textDocument/colorPresentation`의 핸들러: `color`와 그 `range`
++   entry .FormatRangeHandler   `textDocument/rangeFormatting`의 핸들러: `range`와 `options`
++   entry .FormatOnTypeHandler   `textDocument/onTypeFormatting`의 핸들러: `position`, `character`, `options`
++   entry .PrepareRenameHandler   `textDocument/prepareRename`의 핸들러: 이름을 바꿀 범위, 또는 `Unset`
++   entry .CallHierarchyHandler   `callHierarchy`의 준비 핸들러: `position`에서 계층 항목들로
++   entry .IncomingCallsHandler   `callHierarchy`의 들어오는 호출 핸들러: `item`에서 그 호출자들로
++   entry .OutgoingCallsHandler   `callHierarchy`의 나가는 호출 핸들러: `item`에서 그 피호출자들로
++   entry .TypeHierarchyHandler   `typeHierarchy`의 준비 핸들러: `position`에서 계층 항목들로
++   entry .SupertypesHandler   `typeHierarchy`의 상위 타입 핸들러: `item`에서 그 상위 타입들로
++   entry .SubtypesHandler   `typeHierarchy`의 하위 타입 핸들러: `item`에서 그 하위 타입들로
++   entry .SemanticTokensHandler   `textDocument/semanticTokens/full`의 핸들러
++   entry .SemanticTokensDeltaHandler   `textDocument/semanticTokens/full/delta`의 핸들러, `previousResultId`와 함께
++   entry .SemanticTokensRangeHandler   `textDocument/semanticTokens/range`의 핸들러, `range`와 함께
++   entry .InlayHintsHandler   `textDocument/inlayHint`의 핸들러, `range`와 함께
++   entry .InlineValuesHandler   `textDocument/inlineValue`의 핸들러: `range`와 그 `context`
++   entry .LinkedEditingRangeHandler   `textDocument/linkedEditingRange`의 핸들러
++   entry .MonikersHandler   `textDocument/moniker`의 핸들러
++   entry .DiagnosticsHandler   `textDocument/diagnostic`의 핸들러: `identifier`와 `previousResultId`
++   entry .WorkspaceSymbolsHandler   `workspace/symbol`의 핸들러: `query`에서 심벌들로
++   entry .CommandHandler   `workspace/executeCommand` 이름 하나의 핸들러: `arguments`에서 선택적인 결과로
++   entry .ConfigurationHandler   `workspace/didChangeConfiguration`의 핸들러, `settings`와 함께
++   entry .WatchedFilesHandler   `workspace/didChangeWatchedFiles`의 핸들러, `changes`와 함께
++   entry .FoldersChangedHandler   `workspace/didChangeWorkspaceFolders`의 핸들러, `event`와 함께
++   entry .CreatingFilesHandler   `workspace/willCreateFiles`의 핸들러: `files`에서 선택적인 편집으로
++   entry .CreatedFilesHandler   `workspace/didCreateFiles`의 핸들러
++   entry .RenamingFilesHandler   `workspace/willRenameFiles`의 핸들러: `files`에서 선택적인 편집으로
++   entry .RenamedFilesHandler   `workspace/didRenameFiles`의 핸들러
++   entry .DeletingFilesHandler   `workspace/willDeleteFiles`의 핸들러: `files`에서 선택적인 편집으로
++   entry .DeletedFilesHandler   `workspace/didDeleteFiles`의 핸들러
++   entry .ResolveHandler   `*/resolve` 요청의 핸들러: 채워진 채로 반환되는 `item`
++       `ResolveHandler[item] = Ambient1[item aka "item", item]`: 편집기는 앞서 받은 항목을 돌려
++       보내고, 핸들러는 지연 계산되는 필드를 설정해 그것을 반환합니다. 접근자가 제네릭이므로
++       항목은 `item[CompletionItem]`(또는 해당 타입)으로 읽습니다.
++   entry .document   문서 범위 핸들러 안의 현재 문서
++       `Document^` 컨텍스트 매개변수에 대한 transparent 인라인 접근자로, `document.text`,
++       `document.word(position)`, `document.uri`처럼 씁니다. `Focused` 핸들러의 매개변수가
++       스코프에 있는 곳에서만 사용할 수 있습니다.
++   entry .workspace   모든 핸들러 안의 워크스페이스 핸들
++       `Workspace^` 컨텍스트 매개변수에 대한 transparent 인라인 접근자입니다.
++   entry .client   모든 핸들러 안의 편집기, `Lsp.Client`로
++       `workspace.client`: `publishDiagnostics`, `showMessage`, `logMessage` 및 서버가 요청받지
++       않고 보내는 그 밖의 알림을 위한 채널입니다. 워크스페이스 핸들을 캡처하며 그것과 함께
++       갇혀 있습니다.
++   entry .position   호버, 정의, 이름 바꾸기 등의 요청의 `position` 페이로드
++       `Position aka "position"` 컨텍스트 매개변수에 대한 인라인 접근자입니다.
++   entry .range   코드 액션, 인레이 힌트, 범위 서식 지정 등의 요청의 `range` 페이로드
++   entry .options   서식 지정 요청의 `FormattingOptions` 페이로드
++   entry .newName   이름 바꾸기 요청이 요구하는 새 이름
++   entry .character   입력 시 서식 지정 요청에서 입력된 문자
++   entry .savedText   편집기가 `didSave`와 함께 보낸 텍스트, 포함했다면
++   entry .reason   `saving`이나 `savingEdits` 핸들러에서 문서가 저장되는 이유
++   entry .color   색상 표현 요청이 다루는 `Color`
++   entry .positions   선택 범위 요청이 묻는 위치들
++   entry .previousResultId   의미 토큰 델타 요청이 기반으로 삼는 결과 id
++   entry .identifier   풀 방식 진단 요청이 지정하는 진단 식별자, 있다면
++   entry .query   워크스페이스 심벌 요청의 질의 텍스트
++   entry .arguments   명령의 인자들, 원시 JSON 값의 목록으로, 있다면
++   entry .settings   설정 변경이 전달하는 설정, 원시 JSON으로
++   entry .event   폴더 변경 이벤트
++   entry .includeDeclaration   참조 요청이 선언을 포함하기를 원하는지 여부
++   entry .item   resolve, 호출 계층, 타입 계층 요청이 다루는 항목
++       항목의 타입에 대해 제네릭이므로 핸들러가 그 타입을 지정합니다. `item[CompletionItem]`,
++       `item[CallHierarchyItem]`, `item[TypeHierarchyItem]`처럼 씁니다.
++   entry .context   완성, 코드 액션, 인라인 값 요청의 컨텍스트
++       제네릭입니다. `complete` 핸들러에서는 `Optional[CompletionContext]`, `codeActions`에서는
++       `CodeActionContext`, `inlineValues`에서는 `InlineValueContext`이며, 타입은 핸들러로부터
++       추론됩니다.
++   entry .changes   `changed` 핸들러의 내용 변경들, 또는 `watchedFiles`의 파일 이벤트들
++   entry .files   파일 작업 핸들러가 다루는 파일들
++   entry .ready   편집기가 `initialized`를 보내면 실행될 것을 등록함
++       모든 등록 조합자는 핸들러를 받고 스코프 안에 `Lsp.Registry^`가 필요하며(`listen`의
++       블록, 또는 `(using Lsp.Registry^)`를 받는 메서드), 핸들러를 그곳에 기록합니다. 조합자는
++       인라인이 아닌 평범한 메서드이므로 핸들러의 컨텍스트 함수는 정의에서 한 번 타입이
++       정해집니다. 같은 기능을 두 번 등록하면 두 번째가 첫 번째를 대체합니다. `ready`는
++       `ReadyHandler`이며, 핸드셰이크 뒤에 실행되어 서버가 인덱싱을 시작하거나 편집기에 설정을
++       요청하는 곳입니다.
++   entry .terminating   편집기가 `shutdown`을 보내면 실행될 것을 등록함
++       `TerminatingHandler`입니다. 뒤따르는 `exit` 알림이 프로세스의 입력을 끝내고, 그로써
++       `listen` 루프도 끝납니다.
++   entry .opened   편집기가 문서를 열면 실행될 것을 등록함
++       `OpenedHandler`입니다. 핸들러가 실행되기 전에 문서는 저장소에 있으므로, 그 문서에 대한
++       진단을 게시하는 것이 일반적인 본문입니다.
+
+% 2 1 0 03334fa33a154d8f09222a73609a61ae
+
+% 3 1 0 00b8b15c0f979ed2161562b6682d885f
+
+% 5 1 0 1e755b8f9bb8d190095fe9dae3e72ddb
+
+% 6 1 0 0ca5d18d0b9f1fd70ea9caae9937e863
+
+% 8 1 0 1be5e71c0ed67b8004205da3917041f7
+
+% 0 1 0 1a19e4e4e35d73340bd4dea71f776009
+
+% 0 1 0 0366afb6f78ecf10163f5e8a12f54486
+
+% 0 1 0 051514f4ba2a401c14190170f167c8d7
+
+% 0 1 0 10742f2393ecd0941ad69c3264589e1f
+
+% 0 1 0 0493c741dca554f40ee6ec6b760236cb
+
+% 0 1 0 07db2162dd91a09d12826cc4c2addb35
+
+% 0 1 0 05954c76bfdb18dd03ba79e0fd6b9711
+
+% 0 1 0 1c3aecafd66fd99d08fc303e2aac9a9d
+
+% 1 1 0 0a690ca90c9aa0fd0665540bb310a6fb
+
+@ 0 14 0 18dc6a13dbc1d55a1723400ba5be1983
++   entry .changed   편집기의 문서 변경이 적용된 뒤 실행될 것을 등록함
++       `ChangedHandler`입니다. `changes`는 편집기가 보낸 묶음이며, `document.text`에는 이미
++       그것이 반영되어 있습니다.
++   entry .saved   편집기가 문서를 저장하면 실행될 것을 등록함
++       `SavedHandler`입니다. 편집기가 포함하면 `savedText`가 저장된 내용입니다.
++   entry .closed   편집기가 문서를 닫으면 실행될 것을 등록함
++       `ClosedHandler`입니다. 핸들러가 실행된 뒤 문서는 저장소에서 제거됩니다.
++   entry .saving   문서가 저장되기 전에 실행될 것을 등록함
++       `reason`이 주어지는 `SavingHandler`입니다.
++   entry .savingEdits   문서가 저장되기 전에 적용될 편집을 등록함
++       `SavingEditsHandler`로, 편집기가 기다리는 `textDocument/willSaveWaitUntil`입니다.
++   entry .hover   호버 핸들러를 등록하고 `hoverProvider`를 알림
++       `HoverHandler`: `position`에서 `Optional[Hover]`로 가며, `Unset`은 보여 줄 것이 없음을
++       뜻합니다.
+
+% 2 1 0 18cb8cef23f7622511a055bf4b61b4e8
+
+% 3 1 0 03484bcd60158f661da7effb77baf037
+
+% 5 1 0 1fc195a9340a86dc1d19b98f01c260e3
+
+% 6 1 0 0b57385b8a81ac330f98a0c17ed3c3f7
+
+% 8 1 0 06e8710f411773e7147af394665adfbf
+
+% 9 1 0 1425cf1264a036900885ab718005243d
+
+% 10 1 0 1fae8fae79f4b0ed06031b94472e9b53
+
+% 0 1 0 0f9083c9ad9a7754164f12794914bb6e
+
+% 1 1 0 0a61419d48220f881c1276a0c26a82c1
+
+@ 0 4 0 08d67569fb7ba5ad0dd20f43b771fa2f
++   entry .complete   완성 핸들러를 그 트리거 문자들과 함께 등록함
++       `complete(triggers*)(handler)`: 트리거 문자들은 알려지는 `CompletionOptions`가 되고,
++       `resolveCompletion`이 등록되면 `resolveProvider`가 설정됩니다. 핸들러는
++       `CompleteHandler`이며 `position`과 선택적인 `context`를 읽습니다.
+
+% 2 1 0 1321bfea5707b43b03186be3bb5337be
+
+% 3 1 0 0274fc900930e7311677445614d566fb
+
+% 5 1 0 10a37d7ad91f6dbe03cdc5f291c5dc6e
+
+% 6 1 0 123a9042ddb0fc28177f5217417ff3b5
+
+% 8 1 0 027cc9b6ce79912c0eeac1dd90d1137a
+
+% 0 1 0 16e2c933fd9a24810f5509c9a0961c88
+
+% 0 1 0 1ff8e315236d62950e3db754cb86ce02
+
+% 1 1 0 13fd52d64fdbcead1ddf93f9807b2483
+
+@ 0 61 0 12fbc3530e1c09a8083cb55d44d8d82d
++   entry .definition   정의로 이동 핸들러를 등록함
++       `DefinitionHandler`: `position`에서 `Location`의 목록으로 가며, 없으면 빈 목록입니다.
++   entry .references   참조 찾기 핸들러를 등록함
++       `position`과 `includeDeclaration`을 읽는 `ReferencesHandler`입니다.
++   entry .documentSymbols   문서 심벌 핸들러를 등록함
++   entry .format   문서 전체 서식 지정 핸들러를 등록함
++       편집기의 `options`를 읽고 적용할 편집을 반환하는 `FormatHandler`입니다.
++   entry .rename   이름 바꾸기 핸들러를 등록함
++       `position`과 `newName`을 읽고 `WorkspaceEdit`을 반환하는 `RenameHandler`입니다.
++   entry .codeActions   코드 액션 핸들러를 등록함
++       `range`와 그 진단을 담은 `context`를 읽는 `CodeActionsHandler`입니다.
++   entry .signatureHelp   시그니처 도움말 핸들러를 그 트리거 문자들과 함께 등록함
++       `signatureHelp(triggers*)(handler)`: 트리거들은 알려지는 `SignatureHelpOptions`가
++       됩니다.
++   entry .declaration   선언으로 이동 핸들러를 등록함
++   entry .typeDefinition   타입 정의로 이동 핸들러를 등록함
++   entry .implementation   구현으로 이동 핸들러를 등록함
++   entry .documentHighlights   문서 강조 표시 핸들러를 등록함
++   entry .foldingRanges   접기 범위 핸들러를 등록함
++   entry .selectionRanges   선택 범위 핸들러를 등록함
++       `SelectionRangesHandler`: `positions`의 위치마다 `SelectionRange` 사슬 하나를
++       반환합니다.
++   entry .documentLinks   문서 링크 핸들러를 등록함
++   entry .codeLenses   코드 렌즈 핸들러를 등록함
++       `resolveCodeLens`가 등록되면 알려지는 `CodeLensOptions`의 `resolveProvider`가
++       설정됩니다.
++   entry .documentColors   문서 색상 핸들러를 등록하고 `colorProvider`를 알림
++   entry .colorPresentations   색상 표현 핸들러를 등록함
++   entry .formatRange   범위 서식 지정 핸들러를 등록함
++   entry .formatOnType   입력 시 서식 지정 핸들러를 그 트리거 문자들과 함께 등록함
++       `formatOnType(first, more*)(handler)`: 프로토콜은 트리거 문자 하나를 요구하며,
++       핸들러는 `position`, 입력된 `character`, `options`를 읽습니다.
++   entry .prepareRename   어떤 위치에서의 이름 바꾸기가 무엇을 포괄할지 알려 주는 핸들러를 등록함
++   entry .callHierarchy   세 개의 호출 계층 핸들러를 함께 등록함
++       `callHierarchy(prepare)(incoming, outgoing)`: 기능이 원자적이므로 준비 핸들러
++       (`position`에서 항목들로), 들어오는 호출 핸들러, 나가는 호출 핸들러(각각 `item`에서
++       호출들로)를 한꺼번에 등록합니다.
++   entry .typeHierarchy   세 개의 타입 계층 핸들러를 함께 등록함
++       `callHierarchy`와 같은 방식의 `typeHierarchy(prepare)(supertypes, subtypes)`입니다.
++   entry .semanticTokens   전체 의미 토큰 핸들러를 그 범례와 함께 등록함
++       `semanticTokens(legend)(handler)`: 토큰 데이터가 `SemanticTokensLegend`를 색인으로
++       가리키므로 범례는 필수이며, `SemanticTokensOptions`에서 알려집니다.
++   entry .semanticTokensDelta   의미 토큰 델타 핸들러를 등록함
++       `previousResultId`를 읽는 `SemanticTokensDeltaHandler`입니다.
++   entry .semanticTokensRange   범위 지정 의미 토큰 핸들러를 등록함
++       알려지는 `SemanticTokensOptions`에 `range`를 설정하며, 이 옵션은 `semanticTokens`도
++       등록되었을 때만 존재합니다.
++   entry .inlayHints   인레이 힌트 핸들러를 등록함
++   entry .inlineValues   인라인 값 핸들러를 등록함
++   entry .linkedEditingRange   연결된 편집 범위 핸들러를 등록함
++   entry .monikers   모니커 핸들러를 등록함
++   entry .diagnostics   풀 방식 진단 핸들러를 그 옵션과 함께 등록함
++       `diagnostics(options)(handler)`: `DiagnosticOptions`는 프로토콜이 요구하며 주어진
++       그대로 알려집니다.
++   entry .workspaceSymbols   워크스페이스 심벌 검색 핸들러를 등록함
++       `query`를 읽는 `WorkspaceSymbolsHandler`입니다.
++   entry .command   명령을 이름으로 등록함
++       `command(name)(handler)`: `workspace/executeCommand` 요청은 등록된 이름들에 걸쳐
++       다중화되며, 그 이름들은 `ExecuteCommandOptions`에서 알려집니다. 핸들러는
++       `CommandHandler`이며, `arguments`(원시 JSON의 선택적 목록)를 읽고 선택적인 JSON 결과를
++       반환합니다. 아무도 등록하지 않은 이름에 대한 요청에는 `InvalidParams` 오류,
++       _the command `name` is not registered_로 응답합니다.
+
+% 2 1 0 16241594d97982b803af8a07bf3e523a
+
+% 3 1 0 199a6611c763e30f1886fc5380ffc63f
+
+% 5 1 0 103959c885711af80d9ce0dbcf8b08b4
+
+% 6 1 0 0fb9d77cded6743b101688ae652dbab5
+
+% 8 1 0 162af4bb793453e40753cf66b1eccfeb
+
+% 1 1 0 0cdbec88e639b4340e81e744a9cf623a
+
+% 2 1 0 1a19f0ca1a1c9eaa1929520f71425082
+
+% 3 1 0 18570dcb539b76d40e82918d5369057c
+
+% 4 1 0 1cff1d835d12fd6d123b367d3203571d
+
+% 5 1 0 1f02f59b8c6a074802acb5a3f3e34f0f
+
+@ 0 14 0 07c1320446d98cc90d70b6cbc9f33467
++   entry .configuration   편집기의 설정이 바뀌면 실행될 것을 등록함
++       `settings`를 원시 JSON으로 읽는 `ConfigurationHandler`입니다.
++   entry .watchedFiles   감시 대상 파일이 바뀌면 실행될 것을 등록함
++       `FileEvent`의 목록인 `changes`를 읽는 `WatchedFilesHandler`입니다.
++   entry .foldersChanged   워크스페이스 폴더가 추가되거나 제거되면 실행될 것을 등록함
++   entry .creatingFiles   파일이 생성되기 전에 실행될 것을 등록함, 선택적인 편집을 반환함
++   entry .createdFiles   파일이 생성된 뒤 실행될 것을 등록함
++   entry .renamingFiles   파일의 이름이 바뀌기 전에 실행될 것을 등록함, 선택적인 편집을 반환함
++   entry .renamedFiles   파일의 이름이 바뀐 뒤 실행될 것을 등록함
++   entry .deletingFiles   파일이 삭제되기 전에 실행될 것을 등록함, 선택적인 편집을 반환함
++   entry .deletedFiles   파일이 삭제된 뒤 실행될 것을 등록함
++   entry .resolveCompletion   요청 시 완성 항목을 채우는 핸들러를 등록함
++       `item[CompletionItem]`으로 읽는 `ResolveHandler[CompletionItem]`입니다. 이를 등록하면
++       알려지는 `CompletionOptions`에 `resolveProvider`가 설정됩니다.
+
+% 2 1 0 1616ca4c2dde8844082bbd65517b44a6
+
+% 3 1 0 0e519a29f9a819cd1777bbc6e23a81fb
+
+% 5 1 0 0f216965ffb54f32028e544aba5886f9
+
+% 6 1 0 0909d9920250f7b61b25916ffca6c434
+
+% 8 1 0 19718545d2b9ad9007b42bc1050f56c2
+
+% 0 1 0 0d608133bcaf7c6610d8a49a75eac6f5
+
+% 1 1 0 036c2b44c4b1f48403fdb2cf0a9e16f2
+
+@ 0 17 0 0bf9dc406ff50aee186bb5789c5e3129
++   entry .resolveCodeAction   요청 시 코드 액션을 채우는 핸들러를 등록함
++   entry .resolveCodeLens   요청 시 코드 렌즈를 채우는 핸들러를 등록함
++       알려지는 `CodeLensOptions`에 `resolveProvider`를 설정합니다.
++   entry .resolveDocumentLink   요청 시 문서 링크를 채우는 핸들러를 등록함
++       알려지는 `DocumentLinkOptions`에 `resolveProvider`를 설정합니다.
++   entry .resolveInlayHint   요청 시 인레이 힌트를 채우는 핸들러를 등록함
++   entry .resolveWorkspaceSymbol   요청 시 워크스페이스 심벌을 채우는 핸들러를 등록함
++   entry .capabilities   파생된 기능에 대한 조정을 등록함, 마지막에 적용됨
++       `capabilities(adjust)`: 파생이 다루지 않는 구석을 위한 탈출구입니다. 함수는
++       순수하며(`ServerCapabilities -> ServerCapabilities`), `initialize` 때 한 번,
++       `Registry#capabilities`가 파생한 레코드에 대해 실행됩니다.
++   entry .dispatcher   `Lsp` 트레이트의 어떤 구현에 대해서든 쓰는 JSON-RPC 디스패처
++       `Lsp.Dispatch(server)`: 각 메시지를 그 메서드가 지정하는 `server`의 전송 메서드로
++       라우팅하고 응답을 반환하는, 알림이면 `Unset`을 반환하는 `Json => Optional[Json]`입니다.
++       `Lsp`를 손으로 구현하는 클래스로 작성된 서버를 위한 저수준 탈출구이며, `listen`
++       자신의 세션도 같은 방식으로 디스패치됩니다.
++   entry .Observer   원시 트래픽에 대한 훅: 전송 계층을 지나는 모든 메시지
+
+% 1 1 0 07e8203d16a2a4a4008158af3c06ed92
+
+@ 0 7 0 1abbffacd2f23ba60b5cc218b1352a09
++         서버의 표준 출력이 곧 전송 경로이므로, 서버는 주고받는 내용의 로그를 출력할 수
++         없습니다. 대신 옵서버가 각 메시지를 그것이 실려 온 JSON 본문으로 봅니다. 들어오는
++         메시지는 파싱 전에 보므로 디코딩에 실패하는 메시지도 관찰되고, 나가는 메시지는
++         프레이밍 전에 보므로 두 방향이 똑같이 읽힙니다. `listen`, `proxy`, `LspSessional`이
++         옵서버를 받습니다. 두 메서드 모두 추상이며, 옵서버는 쓰기 작업과 읽기 작업에서 동시에
++         호출되므로 구현은 두 스레드에서 호출해도 안전해야 합니다.
+
+% 2 1 0 0b7520e3d3853914014718034208317d
+
+% 3 1 0 1ec7113406534eb00339196edc4142c1
+
+% 0 1 0 0e7d577587a86efd0cd4d71c3e25ae0c
+
+% 0 1 0 1d0b3b528ae9096c06dc99c6a9f1d14c
+
+% 0 1 0 165b1ebab8a216ec1f603e4ac86a1e61
+
+% 1 1 0 16302dfd130ab2a707735c23ae9fc12a
+
+@ 0 7 0 1a507d40128ec8fe0db021eedbf1553d
++         기본값은 `Observer.Silent`이며, `Observer.silent`가 이를 세션에 컨텍스트로
++         제공합니다.
++     entry .Silent   아무것도 하지 않는 옵서버, 순수한 값으로
++     entry .silent   `Silent`를 `LspSessional`에 제공하는 given, 암시적 스코프에 있음
++     entry #received   전송 경로에서 읽은 각 메시지를 받아 호출됨, 파싱 전에
++     entry #sent   쓰인 각 메시지를 인코딩된 본문으로 받아 호출됨, 프레이밍 전에
++   entry .Listener   서버가 요청받지 않고 보내는 메시지로 클라이언트가 하는 일
+
+% 1 1 0 1d012cd328c0e1671c53b233f9e01550
+
+@ 0 6 0 19fb56a7097870b91f9f916b96dcb7c3
++         클라이언트가 주고받는 것 중 들어오는 절반입니다. 서버가 요청받지 않고 보내는
++         알림(진단, 창 메시지와 로그 메시지, 추적, 원격 측정, 진행 상황, 취소)과 서버가
++         클라이언트에게 하는 요청입니다. 모든 메서드에 아무것도 하지 않는 기본 구현이 있으므로
++         리스너는 자신이 처리하는 것만 구현하며, 기본값은 given `Listener.quiet`가 제공하는
++         `Listener.Quiet`입니다. 리스너는 지역 given으로 바인딩되며, 세션이 열릴 때
++         `Lsp.Server.sessional`이 이를 찾습니다.
+
+% 2 1 0 052d661673a1c7f00a202da414f6535b
+
+% 3 1 0 17d052471a7b0fca00977bd4baffa3cf
+
+% 0 1 0 1f12497ea2fd8b711ff16574a4e48c25
+
+% 0 1 0 0a6c05271ef6805009e5de1df4c2190c
+
+% 0 1 0 00c81b158b0303d6103fb7a8cf906442
+
+% 0 1 0 037ebeb413dbe2860cb41d807c7f5b29
+
+% 1 1 0 107c8cf0bf6da4b00101df3f371e6f30
+
+@ 0 12 0 1f2eefc9f7ece5df06554a85d0a46263
++         리스너는 세션의 읽기 작업에서 실행되므로, 메서드는 같은 연결의 요청을 기다려서는 안
++         됩니다. 응답이 바로 그 메서드가 막고 있는 스레드로 도착하기 때문입니다.
++     entry .Quiet   모든 것을 무시하는 리스너
++     entry .quiet   `Quiet`를 제공하는 given, 암시적 스코프에 있음
++     entry #diagnostics   서버가 문서에 대해 게시한 진단, 주어졌다면 그 버전과 함께
++     entry #message   사용자에게 보여 줄 `window/showMessage`, 그 수준과 함께
++     entry #log   편집기의 로그를 위한 `window/logMessage`, 그 수준과 함께
++     entry #trace   `$/logTrace` 메시지
++     entry #telemetry   원시 JSON으로 된 `telemetry/event`
++     entry #progress   `$/progress` 알림: 그 토큰과 값, 원시 JSON으로
++     entry #cancel   서버가 취소하려는 id를 담은 `$/cancelRequest`
++     entry #request   서버가 클라이언트에게 한 요청, 원시 형태로 응답함
+
+% 0 1 0 1cb9f903fa75f16f14e14622f48757d0
+
+@ 0 8 0 0ac6d1a25b8a444f165f381c091e8f63
++         `client/registerCapability`를 비롯해 서버가 요청하는 무엇이든입니다. 이 집합은
++         열려 있으므로 메서드와 매개변수는 원시 형태이고 응답은 원시 JSON입니다. 기본값인
++         `Unset`은 JSON `null`로 응답하며, 서버는 클라이언트가 주장한 적 없는 기능에
++         대해 이를 용인해야 합니다.
++     entry #intercept   모든 메시지를 먼저 봄, `true`는 처리되었으니 더 라우팅하지 않는다는 뜻
++         프록시가 메시지에 반응하지 않고 응답을 포함한 메시지를 중계하는 데 쓰는 것이며,
++         일반 클라이언트는 기본값 `false`를 그대로 둡니다.
++   entry .Transit   훅에 보여진 메시지로 프록시가 하는 일
+
+% 1 1 0 0f987421882c95b40d319e80db473630
+
+@ 0 7 0 1b0923b472a0bc951339bd0140503c50
++         `rewrite.outbound`나 `rewrite.inbound` 훅의 결과입니다. `Forward`는 메시지를 그대로
++         전달하며, 어떤 훅도 보지 않는 모든 것에도 이렇게 됩니다. `Rewrite(message)`는 대신 다른
++         메시지를 전달합니다. `Drop`은 메시지를 삼킵니다. 나가는 길에 버려진 요청은 결코 응답을
++         받지 못하므로, 알림을 버리거나 아니면 요청에 대신 응답하십시오. `Answer(result)`는
++         나가는 요청에 이곳에서 응답하므로 서버는 그것을 결코 보지 않으며, 요청이 아닌
++         메시지와 들어오는 메시지에 대해서는 무시됩니다.
+
+% 2 1 0 17347700a6c111e7193066d9011b9a8e
+
+% 3 1 0 0914a94f4a6e58991f78b16c8242c4ff
+
+% 4 1 0 1f6d71b4c1cd13ac12c36fb1e7b2147b
+
+% 1 1 0 0ee17493e9a2b8cc0e583160014e42c8
+
+% 2 1 0 01033e463435a3051703a6b25cf94dd9
+
+% 1 1 0 0834f02fd5d0356a182b833822d0389c
+
+@ 0 1 0 19f786c9cc563cc7014c8e91960cfb6d
++   entry .Server   이 프로세스가 대화할 수 있는 언어 서버: 명령, 또는 한 쌍의 스트림
+
+% 1 1 0 14b4e5a305afa4980cb26c95a99146ec
+
+@ 0 6 0 1f363ea6c56f0a2e1589b862c9435b46
++         서버가 어디에 있는지 기술하는 평범한 값으로, 자신의 채널을 갖지 않습니다.
++         `Server.Process(command)`는 하위 프로세스로 실행되어 표준 입력과 출력으로 프로토콜을
++         주고받는 서버이고, `Server.Streams(input, output)`는 이 프로세스 안이든, 소켓
++         뒤이든, 테스트의 픽스처이든, 한 쌍의 `java.io` 스트림 뒤에서 이미 실행 중인
++         서버입니다. `Server(command)`와 `Server.streams(input, output)`는 각각을 만들어
++         `Server`로 넓힙니다.
+
+@ 0 5 0 0896ff13674425221a0db24a8f61dcf7
++         서버와의 세션은 aperture의 `Sessional` 확장인 `session`이 given `.sessional`을 통해
++         엽니다. 채널은 세션이 열릴 때 만들어지고, 블록이 실행되는 동안 `Lsp.Connection`이
++         대여되며, 그 뒤에 둘 다 폐기되므로 연결이 서버보다 오래 살 수 없습니다. 하위
++         프로세스는 세션이 끝날 때 기다리지 않고 종료시킵니다.
+
+% 2 1 0 0fda4c55f05c0c5201fa7142a53dd815
+
+% 3 1 0 09430e86edc01ecc09a981ff1ecf1ec6
+
+% 4 1 0 1f3a5ad13e9beb440d2824c53621051b
+
+% 5 1 0 0fccf37e2f7e7a0d01bed714b7e4fe0b
+
+% 6 1 0 1f2aac086b1a0ea91e2cb7c336aef8a5
+
+% 7 1 0 08c904c9985e628f10c081dae40ba8d4
+
+% 8 1 0 1008b480e0fbcccf013fd8ba98424239
+
+% 9 1 0 1c06717c426d125e1e519dedacfcd73c
+
+% 0 1 0 1ddbe24ca96966e71e52f5d6ca9d7a17
+
+% 1 1 0 06d5aff9c8db707b1ff46de5fa393322
+
+% 2 1 0 16e3982b1e0188831a9baadfd6e71959
+
+% 3 1 0 133808a6501b82bd103c1e7b4490535d
+
+% 0 1 0 1e688bf456239579158b966fde385b61
+
+% 0 1 0 19e212d379b14eec0053367c70b3279f
+
+% 1 1 0 0b91ea214f5d86e1000aed7287c6b299
+
+% 0 1 0 08c609db6451cb0f1f7b5e210eabd747
+
+% 0 1 0 1c67198f4eaff9790220baa21dd1e901
+
+@ 0 12 0 135aeea629a59a44048c38d82284bafd
++     entry .apply   하위 프로세스로 실행되는 서버: `Lsp.Server(command)`
++     entry .streams   입력 스트림과 출력 스트림 뒤에서 이미 실행 중인 서버
++         어느 스트림이 어느 것인지는 이 프로세스의 관점에서 정해집니다. `input`은 서버가 쓰는
++         것이고, `output`은 서버가 읽는 것입니다.
++     entry .sessional   `Server`와 세션을 여는 given, 암시적 스코프에 있음
++         컨텍스트로부터 만들어지는 `LspSessional`입니다. `Monitor`, `Probate`,
++         `Diagnostics`, (하위 프로세스를 실행하기 위한) `WorkingDirectory`와 `Environment`,
++         `Tactic[Lsp.Error]`, 그리고 `Listener^`와 `Observer^`가 필요합니다. 마지막 둘은
++         직접 만든 given이 스코프에 없으면 조용한 리스너와 침묵하는 옵서버입니다. 리스너나
++         옵서버는 인자로 넘기지 않고 언제나 given으로 바인딩하여 제공합니다. 세션의
++         모니터를 캡처하는 인스턴스는 사용 지점에서 이름에 바인딩될 수 없기 때문입니다.
++   entry .proxy   stdio로 편집기를 서비스하면서 모든 것을 업스트림 서버로 전달함
+
+% 1 1 0 118efc54647e9d030ec6d3ba3f805036
+
+@ 0 7 0 1729652e040f379d10deb6215c20da2a
++         `Lsp.proxy(upstream, observer)(register)`: 이 프로세스는 표준 입력에서 편집기의
++         메시지를 읽고 표준 출력에 쓰며, `upstream`과 세션을 유지하고 그 사이의 모든 메시지를
++         중계합니다. 이때 블록이 대여받은 `Lsp.Proxy`에 `rewrite` 조합자로 등록한 대로 메시지를
++         수정합니다. 중계는 양방향으로 비동기이므로 요청은 몇 개든 동시에 진행되고 어떤
++         순서로든 응답되며, 요청 id는 바뀌지 않고 통과합니다. 등록되지 않은 모든 것, 즉 이
++         라이브러리가 모델링하지 않는 메서드와 알지 못하는 기능은 바이트 그대로
++         건너갑니다.
+
+% 2 1 0 04c0e151decffc911f9fa44863fcc4be
+
+% 3 1 0 10e762dec02663d5152c71667de3368b
+
+% 4 1 0 051c790f759decfe11c12b0e74f507b8
+
+% 0 1 0 1f371d1a8b4fa01e13f9eb97373920e1
+
+% 0 1 0 0ba9e7e9094042730f4394ec10336976
+
+% 0 1 0 0b354b055b5a380b07433702b914be12
+
+% 0 1 0 14f1fe3111aaef9f146a11f2c1ca7bc5
+
+% 0 1 0 071ac86c8523db690178f84eeb48d5d3
+
+% 1 1 0 0743e4a03610271404c91f97fe7ac9f9
+
+@ 0 6 0 04eed49bdc5a99080446596aed8ade11
++         이것에는 `Stdio^`, `Monitor^`, `Probate`, `WorkingDirectory`, `Environment`,
++         `Diagnostics`, 그리고 `Lsp.Error`(실행에 실패한 서버는 `Reason.Unstarted`),
++         `Framing.Error`(형식이 잘못된 프레임), `Truncation.Error`(도중에 끊긴 스트림)에 대한
++         전술이 필요합니다. 등록 블록은 세션이 열리기 전에 한 번 동기적으로 실행되며, 모니터를
++         캡처할 수 있습니다. `Lsp.Proxy.run`은 옵서버를 명시적으로 받는 같은 호출입니다.
+
+% 1 1 0 0d02c67c9275f88a1234b2b6a46613cb
+
+% 0 1 0 189a7320130ac64d142135fed43fe992
+
+% 1 1 0 0b733a69f665541b12a304d1001f2c1d
+
+@ 0 1 0 0dc3e29e3a8795971bad8b458c63b80d
++   entry .listen   등록된 핸들러로 표준 입력과 출력을 통해 언어 서버를 서비스함
+
+% 1 1 0 02aad66074733b311e55d14e1451bd4a
+
+@ 0 9 0 1ac352f74de99dd40f33e757a5d9f6dc
++         `Lsp.listen(name, version, observer)(register)`: 블록은 대여받은 `Lsp.Registry`에
++         서버의 핸들러를 등록합니다. 블록이 반환되면 레지스트리는 소비되고, 그로부터
++         `ServerCapabilities`가 파생되며, 루프는 표준 입력이 소진될 때까지 `Content-Length`로
++         프레이밍된 JSON-RPC를 읽어 각 메시지를 읽기 스레드에서 해당 핸들러로 디스패치합니다.
++         하나의 쓰기 작업이 나가는 채널, 즉 응답과 핸들러가 `client`를 통해 보내는 알림을 모두
++         비워 내며 각각을 표준 출력에 프레이밍하므로, 쓰기가 서로 뒤섞이지 않습니다. `name`과
++         `version`은 `initialize` 결과가 `ServerInfo`로 알리는 것이며, 옵서버가 주어지면
++         양방향의 모든 메시지를 봅니다.
+
+@ 0 1 0 01964d6d8ef88cb215a07d412f04afc3
++         서버는 등록으로 자라나고, 그 기능도 함께 자랍니다.
+
+% 2 1 0 0cbf2aeca1005f621d9c4c1986b3a79c
+
+% 1 1 0 158e85274d8cd94c0c04d4c98d8066a7
+
+@ 0 1 0 0454df2350dae15901103323ce368467
++           label 기능이 없는 서버도 initialize에 응답하고 문서를 추적함
+
+% 1 1 0 14850d9483d8e108122e21d0eaf93a51
+
+% 2 1 0 1526481ae2a43a83162247ee1dd46337
+
+% 4 1 0 1e298e6b50b98d891e06d427c9d8f27f
+
+% 5 1 0 15ba92caf11f4516040af6eb57ce267e
+
+% 0 1 0 127dfd1783380b721436ceac4554ba69
+
+% 1 1 0 1972fe720b5a76b01b2e8319e6c73f30
+
+@ 0 1 0 0a496198195670ff1cc9d805c51052e1
++           label hover를 등록하면 hoverProvider를 알림
+
+% 1 1 0 00376128669414de1c798d3ba30b1aba
+
+% 2 1 0 085d6fa3cad68cf703481a40d6f2451f
+
+% 4 1 0 1db68548bf2e86fd1f8e1f3e4859651f
+
+% 5 1 0 14dbde92e83f04000bf0f85b802ae34b
+
+% 7 1 0 05dd4bf02c2262941554544c870e1043
+
+% 8 1 0 0be4dcc0584b641c16988a82bece1c47
+
+% 9 1 0 0f9bdfa18e6a4e540bf43db154af0e6d
+
+% 10 1 0 11a1ef430704a82e0de6eebbd548fbaa
+
+% 1 1 0 18e79dbcf2177a361b17cd0043d57163
+
+@ 0 1 0 1b1a944bec37f3250b8a850cc8ab33c1
++           label completion을 등록하면 그 트리거와 함께 completionProvider를 알림
+
+% 1 1 0 033bae419d20dc2201721a2a42a73e2b
+
+% 2 1 0 171214164bebf7d1124e9d7bf9dbdfdb
+
+% 4 1 0 0820dd1e707bb96e0a5726cc301723f1
+
+% 5 1 0 03bb1d31a3b24d7d18e6e635cc5e486f
+
+% 7 1 0 1ebcbe0a04cdaceb1cae19012b7f11f1
+
+% 8 1 0 033e85cf2f86490e192373a1b53bba75
+
+% 9 1 0 1dd33e72bb55fb320fb97fa24c11acf1
+
+% 10 1 0 0e9831b9722c2a0b13cd0b2df05f8ee8
+
+% 12 1 0 1cd10ce50f6c11261b59323ade1c4903
+
+% 13 1 0 157bfc9f6aaede371103cdf5474ee91e
+
+% 1 1 0 19c38b68fb5048db1b93e3bf5249ed21
+
+@ 0 1 0 0f446e4fabd4df391a5cd6fd57bcc302
++           label opened 핸들러는 문서가 도착할 때마다 진단을 게시함
+
+% 1 1 0 0bad3a2a8dd6f230078c1727af7c649e
+
+% 2 1 0 0fe6a024dadad07e0ad22a1417ade748
+
+% 4 1 0 01d95c4c1445bba516993971efc6ece6
+
+% 5 1 0 0702d78635251748051e59b3a51a7f7e
+
+% 7 1 0 14f27edcb196dddf0bb86dc2b6405535
+
+% 8 1 0 161ed44ebf943b2010a0ee3d90a67490
+
+% 9 1 0 0e37b57f63504e1e0326da1c30e35516
+
+% 10 1 0 1c7c77045b58f56401b1bb27f4a337f0
+
+% 12 1 0 1d6271df54c153031de12b0b8e54cb32
+
+% 13 1 0 0d10149a19cf36ed0890b09aa3431912
+
+% 0 1 0 1c2a962998584aba06b895d882d19062
+
+% 0 1 0 09b795548343e5740c0b35ad091df0ad
+
+% 0 1 0 0cecb9d671b793991268cdfba8302b14
+
+% 0 1 0 00022712d7b3a48e144e0db63bc5252f
+
+% 0 1 0 00ffa211450fbedb0cb973a7969144eb
+
+% 0 1 0 0410d44f398231dc014071be633dd149
+
+% 0 1 0 16740b2abc85031c0a4d0abff979a5fd
+
+% 0 1 0 022ce80379162f8f0812d2f3eef56708
+
+% 1 1 0 039a23ebea1f92c61ecb7ce27d8624ab
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 2 0 0471e39fd6207f561a6b400969e1138c
++         그러면 서버 전체는 상주 데몬 관용구로 작성된 `main`이 되므로, 언어 서버를 자주 다시
++         시작하는 편집기는 이미 실행 중인 JVM에 다시 연결됩니다.
+
+% 2 1 0 0c3ed027f65958271357831c610511c0
+
+% 3 1 0 002ce9a4631d59da01c87c24d1f39d72
+
+% 4 1 0 1aee365729636589000f2c8a1c15c146
+
+% 0 1 0 0853818f349b023003bb3bad9860badb
+
+% 0 1 0 0c332fad946d7e811c4c167bc5bf460b
+
+% 0 1 0 0deb762eb28b035101e67765529e6b7f
+
+% 0 1 0 05f3106ad4f8d4410c9c647c1794144f
+
+% 0 1 0 1d9724ee372a96b90c32bcca99559b44
+
+% 0 1 0 174a8f123f7a85c2153eefb4572f83a8
+
+% 0 1 0 08770c8d2d48ab3c1cecaf6dd69ac37e
+
+% 1 1 0 136c825de807cea601cfbb1cb9f7eea9
+
+@ 0 9 0 0849ee8d890988fe046901d02967d902
++         이것에는 `Stdio`, `Monitor`, `Probate`(쓰기 담당이 작업이므로), 그리고
++         `Framing.Error`와 `Truncation.Error`에 대한 전술이 필요합니다. 결함은 던져지지 않고
++         응답됩니다. JSON이 아닌 메시지는 `-32700` 파싱 오류를, 디코딩되지 않는 페이로드는
++         `-32602` 잘못된 매개변수 오류를, 핸들러 안의 그 밖의 예외는 `-32603` 내부 오류를
++         받으며, 핸들러가 발생시킨 `Lsp.Error`는 사유의 전송 코드와 요청의 id를 담은 오류
++         응답이 되고, 알림이면 `window/logMessage`가 됩니다. 레지스트리, 세션, 디스패처는 모두
++         호출의 지역 값입니다. 케이퍼빌리티를 보유한 어떤 것도 애플리케이션 수명의 객체에
++         저장되지 않으며, 그렇게 하려는 핸들러는 캡처 검사가 거부합니다(`Document`와
++         `Workspace` 참고).
+
+% 1 1 0 0b788b8e3f79b82209d62678660a63be
+
+% 0 1 0 074486cf5dc3b5c50d443ce27c7e96da
+
+% 0 1 0 1244cd5c4a3610fe040c475b4db11e36
+
+% 0 1 0 10540b2f5fab4d2e15a7f9e83212a3ba
+
+% 1 1 0 1491c7ee695919fb0e724076c84237e9
+
+@ 0 1 0 19fd781253d050a213a1e7a1975e43d1
++   entry .Client   서버가 편집기로 보내는 알림들
+
+% 1 1 0 07b8cf75389e133411a6101b52ffe0c0
+
+@ 0 7 0 07fdc07bbd2b32e21824b627b71004dc
++         서버가 호출하는 쪽에서 본, 프로토콜의 서버에서 클라이언트로 가는 절반입니다.
++         핸들러는 이것을 `client`로 접근하여 `publishDiagnostics`, `showMessage`,
++         `logMessage`, `telemetry`, `logTrace`, `progress`, `cancelRequest`를 보냅니다. 알림만
++         노출되며 요청은 결코 노출되지 않습니다. 핸들러는 편집기의 메시지를 읽는 스레드에서
++         실행되므로, 핸들러 안에서 왕복을 기다리면 바로 그 스레드가 읽어야 할 응답을 기다리게
++         되어 교착 상태에 빠집니다. 어떤 것에 대한 편집기의 응답이 필요한 클라이언트는
++         `ready`에서 요청하고, 편집기의 알림이 도착하면 결과를 읽습니다.
+
+@ 0 1 0 1420b84d4d617d0411015883419ce632
++         전송 메서드, 즉 `` `textDocument/publishDiagnostics` ``, `` `window/showMessage` ``,
+
+% 0 1 0 0ff6a9d9cbbc4cb608ac2c678fa1346b
+
+@ 0 4 0 05ba84e4df7ae69713dd4a38ab0529c0
++         `` `$/progress` ``, `` `$/cancelRequest` ``는 생성된 프록시가 구현하는 `@rpc`
++         표면이며, 이름이 붙은 메서드들은 이것들을 일반적인 기본값(버전 없음, `Info`와 `Log`
++         수준, 상세 추적 없음)으로 감쌉니다. 이 메시지들을 *받는* 클라이언트, 즉
++         `LspSessional`의 읽기 담당은 같은 트레이트를 `Lsp.Listener`로 디스패치합니다.
+
+@ 0 4 0 167d958bf21dfaf4024da3665b843789
++         `Client`는 공유 케이퍼빌리티입니다. 나가는 채널이 다중 생산자를 지원하므로 핸들러에서
++         생성한 작업에서 게시하는 것은 정당하지만, 핸들은 그것을 만든 서비스 스코프에 갇혀
++         있어 세션이 끝난 뒤에 쓰려고 숨겨 둘 수 없습니다.
+
+% 2 1 0 01053b29009ef078024b1499c65ed403
+
+% 3 1 0 1ccf052b950807f10744ce6e013e427b
+
+% 5 1 0 06804e1591bb55f30ffc43622ab1fef8
+
+% 6 1 0 0307ac1b42f723941808847edfc593ea
+
+% 8 1 0 08deb739b73d3da61565151292cd5ecf
+
+% 0 1 0 1be769be29548ae40a09ff67f8cec2b2
+
+% 0 1 0 031c084d92574c041dc4beffc3452d46
+
+% 0 1 0 1a1f83abc872849102db4b6e752255fe
+
+% 1 1 0 0b46d44493d958e0048c208b5d82d1d6
+
+% 1 1 0 085873e8b01f19ca1e80eb57afaec4cc
+
+% 1 1 0 1fbf7a2122f3cec806061bd0ebeee091
+
+@ 0 11 0 1383dcbfba0eb46718c37d789a4ea998
++     entry #publishDiagnostics   문서에 대한 진단을 보내 표시된 진단을 대체함
++         빈 목록은 진단을 지웁니다. 문서의 버전은 보내지 않습니다.
++     entry #showMessage   사용자에게 `Info` 수준의 메시지를 보여 줌
++     entry #logMessage   편집기의 로그에 `Log` 수준으로 한 줄을 씀
++     entry #telemetry   원시 JSON 페이로드로 `telemetry/event`를 보냄
++     entry #logTrace   상세 부분 없이 `$/logTrace` 메시지를 보냄
++     entry #progress   `$/progress` 알림을 보냄: 토큰과 값, 둘 다 원시 JSON
++         진행 토큰은 문자열이나 정수이고 값은 프로토콜마다 다르므로 둘 다 원시 형태입니다.
++     entry #cancelRequest   편집기가 한 요청을 id로 취소하도록 요청함
++   entry .Connection   실행 중인 서버에 대한 클라이언트의 핸들, 세션 동안 대여됨
+
+% 1 1 0 1a5c5ff60ca0c42e0eaacc88adaa5bb5
+
+@ 0 8 0 14f13545e49e86d015d76cee64cd762e
++         서버 세션의 거울상으로, 세션이 열려 있는 동안 `session`이 편집기나 프록시에 대여하는
++         것입니다. 프로토콜이 정의하는 모든 요청에 메서드(`#hover`, `#complete`,
++         `#definition`, `#rename` 등)가 있으며, 문서의 URI와 요청의 매개변수를 받아 서버의
++         핸들러가 반환하는 것과 같은 타입을 반환합니다. 모든 알림(`#open`, `#edit`, `#save`,
++         `#close`, `#initialized`, `#exit`, `#configure`)은 아무것도 반환하지 않습니다. 요청은
++         응답이 도착할 때까지 호출자를 막지만 읽기 작업은 결코 막지 않으므로, 여러 작업에서
++         여러 요청이 동시에 진행될 수 있고 순서와 다르게 응답될 수 있습니다.
+
+% 2 1 0 08ae80dd6d601da419003671ac74b7d9
+
+% 3 1 0 0836aa669619b00014202a784e9ea79d
+
+% 4 1 0 063986b6adab519f02e58d76beae5513
+
+% 5 1 0 194c2b9a65f1eb720c3099d302010dfc
+
+% 6 1 0 1c66c31b70ca806d05b74135ecd8f8c0
+
+% 7 1 0 149ce61b1cee07a71065d5fcb67a4c1f
+
+% 8 1 0 10b3c975708323d20d0f424d1c69bc24
+
+% 9 1 0 1b1ee3f6dff265b81512a8141402cdda
+
+% 0 1 0 0dc3f8ebd3b4942c123f887505d415e0
+
+% 1 1 0 03a6525eefc2989801cc3b504dabe259
+
+% 2 1 0 17a2eb098e8b8a6b14740682acd4ba1a
+
+% 3 1 0 19b5133c3b99898e11b113ca3911af86
+
+% 0 1 0 03bb6ccd9e747a2d07e2047ea83afff9
+
+% 0 1 0 0f009b303b07ea0805cc4c54c5f0b4ec
+
+% 1 1 0 1b18d2658efd4fc11f52ff4bc55000f2
+
+@ 0 6 0 13332a385b3d6a68106b51d84e20b5fa
++         모든 요청에는 `Tactic[Lsp.Error]`가 필요합니다. 서버의 오류 응답은 영원히 기다려지는
++         대신 `Lsp.Error`로 발생하며, 그 사유는 전송 코드가 가리키는 사유(`Lsp.Error.reason`)이거나,
++         표준 집합 밖의 코드이면 서버 자신의 메시지를 세부 정보로 담은 `Internal`입니다. 연결은
++         쓰기 담당, 읽기 담당, 호출자가 동시에 구동하는 공유 케이퍼빌리티이자 `JsonRpc`이므로,
++         `#send`는 원시 메시지를 그 채널에 올립니다.
+
+@ 0 5 0 060efc87ad2e06a10c4eb724ffab0946
++         메서드 뒤에 있는 생성된 프록시들은 공개 `vals`인 `#lifecycle`, `#language`,
++         `#navigation`, `#editing`, `#advanced`, `#workspace`, `#resolve`로, 전송 트레이트마다
++         하나씩 있으며, 이름이 붙은 메서드가 다루지 않는 요청(선택 범위, 색상, 계층, resolve,
++         파일 작업)에 씁니다. 각 전송 메서드는 프로토콜 고유의 매개변수를 받고, 호출의 전술
++         아래에서 결과의 디코더를 소환합니다.
+
+% 0 1 0 11d44f593765ad63128f4769f78bacdb
+
+% 0 1 0 1f3ad2b097f1bd00027a72d8cef2d90d
+
+% 1 1 0 14beec1ed1f342940cb7a15172e3f932
+
+@ 0 20 0 173f7710ca6f55801d24f3e7da872aef
++     entry #Origin   연결의 반대편 끝: `Lsp`
++     entry #lifecycle   `LspLifecycle`을 위해 생성된 클라이언트: 초기화, 종료, 문서 동기화
++     entry #language   `LspLanguage`를 위해 생성된 클라이언트: 완성, 호버, 정의 등
++     entry #navigation   `LspNavigation`을 위해 생성된 클라이언트: 선언, 접기, 링크, 색상
++     entry #editing   `LspEditing`을 위해 생성된 클라이언트: 범위 서식 지정과 입력 시 서식 지정, 계층
++     entry #advanced   `LspAdvanced`를 위해 생성된 클라이언트: 의미 토큰, 인레이 힌트, 진단
++     entry #workspace   `LspWorkspace`를 위해 생성된 클라이언트: 심벌, 명령, 파일 작업
++     entry #resolve   `LspResolve`를 위해 생성된 클라이언트: `*/resolve` 요청들
++     entry #send   메시지를 주어진 그대로 보냄, id를 만들지 않고 응답을 기다리지 않음
++         프록시가 메시지를 전달하는 원시 이음매로, 편집기 자신의 id와 이 라이브러리가
++         모델링하지 않는 메서드가 바뀌지 않고 건너갑니다.
++     entry #initialize   핸드셰이크: `initialize`를 보내고 서버의 기능을 반환함
++         `initialize(root, name, version, folders, capabilities)`: 모두 선택적입니다.
++         달리 지정하지 않으면 클라이언트는 자신을 버전과 기능이 없는 `soundness`로
++         알리며, 서버의 응답은 `InitializeResult`입니다. 이어서 `#initialized`를 호출하십시오.
++     entry #initialized   서버에 핸드셰이크가 완료되었음을 알림
++     entry #shutdown   서버에 종료를 요청하고 그 확인을 기다림
++     entry #exit   서버에 끝내라고 알림, 제대로 동작하는 서버를 끝내는 알림
++     entry #open   서버에 문서가 열렸음을 그 언어, 텍스트, 버전과 함께 알림
+
+% 0 1 0 1dbec817ca679e721996e254bb97957f
+
+@ 0 27 0 1c59cd009604a07e03b4a376d9a53661
++     entry #edit   열린 문서에 대한 변경 묶음을 새 버전과 함께 보냄
++     entry #replace   `#edit`의 문서 전체 형태: 새 버전으로 텍스트를 대체함
++     entry #save   서버에 문서가 저장되었음을 알림, 서버가 원하면 텍스트와 함께
++     entry #close   서버에 문서가 닫혔음을 알림
++     entry #hover   위치의 호버, 또는 `Unset`
++     entry #complete   위치의 완성 항목들, 선택적인 `CompletionContext`와 함께
++     entry #definition   위치에 있는 심벌의 정의 위치들
++     entry #references   위치에 있는 심벌에 대한 참조들, 기본적으로 선언을 포함함
++     entry #symbols   문서의 심벌들
++     entry #format   주어진 옵션에 따라 문서의 서식을 지정하는 편집들
++     entry #rename   위치에 있는 심벌의 이름을 바꾸는 워크스페이스 편집
++     entry #codeActions   범위의 코드 액션들, 그 컨텍스트가 주어졌을 때
++     entry #signatureHelp   위치의 시그니처 도움말, 또는 `Unset`
++     entry #declaration   위치에 있는 심벌의 선언 위치들
++     entry #typeDefinition   위치에 있는 심벌의 타입 정의 위치들
++     entry #implementation   위치에 있는 심벌의 구현 위치들
++     entry #highlights   위치에 있는 심벌에 대한 문서 강조 표시들
++     entry #foldingRanges   문서의 접기 범위들
++     entry #documentLinks   문서의 링크들
++     entry #codeLenses   문서의 코드 렌즈들
++     entry #semanticTokens   문서의 전체 의미 토큰
++     entry #inlayHints   범위 안의 인레이 힌트들
++     entry #diagnostics   문서의 풀 방식 진단, 전체 보고로
++     entry #search   질의와 일치하는 워크스페이스 심벌들
++     entry #execute   원시 JSON 인자로 명령을 이름으로 실행하고 원시 결과를 반환함
++     entry #configure   서버에 설정이 바뀌었음을 원시 JSON 설정과 함께 알림
++   entry .Dispatch   `Lsp` 구현을 위한 JSON-RPC 디스패처를 만듦
+
+% 1 1 0 16e046c099394b061eaa192e52160ad3
+
+@ 0 10 0 170cc971c87e25dc19ba5f2cf9ae3934
++         `Lsp.Dispatch(server)`는 `Json => Optional[Json]`입니다. 메시지가 지정하는 메서드를
++         읽고, 그 메서드를 선언한 전송 트레이트의 생성된 디스패처로 메시지를 라우팅하며,
++         응답을, 알림이면 `Unset`을 반환합니다. 메서드가 없는 메시지는 응답이며 생명 주기
++         디스패처가 처리하고, 알 수 없는 메서드는 `Unset`을 줍니다. 디스패치는 프로토콜 전체에
++         대해 한 번이 아니라 하위 트레이트마다 생성됩니다. obligatory의 `JsonRpc.serve`가 모든
++         메서드에 대해 코덱을 인라인하므로, LSP 전체를 위한 클래스 하나는 JVM의 상수 풀 한도를
++         넘기 때문이며, 트레이트가 일곱 개로 나뉜 이유도 이것입니다. `Lsp.dispatcher`는 같은
++         호출입니다.
++     entry .apply   서버를 위한 디스패처, 각 메시지를 그 메서드를 선언한 트레이트에 따라 라우팅함
++   entry .Error   핸들러가 발생시키는 결함, 그리고 서버가 응답하는 오류 응답
+
+% 1 1 0 1edd8b3be46c791d1d05cc7b874ce431
+
+@ 0 7 0 19eb896038bc768d1a195f7ca79b6235
++         오류 `↯/s.114.1`: _the LSP operation failed because `reason`_이며, 사유에 따라
++         번호가 매겨집니다(`Parse`의 147.1부터 `Unstarted`의 147.11까지). 각 `Reason`은
++         프로토콜이 부여한 JSON-RPC 전송 코드를 지닙니다. `Parse` −32700, `InvalidRequest`
++         −32600, `MethodNotFound` −32601, `InvalidParams` −32602, `Internal` −32603,
++         `ServerNotInitialized` −32002, `RequestCancelled` −32800, `ContentModified` −32801,
++         `ServerCancelled` −32802, `RequestFailed` −32803, 그리고 실행에 실패한 서버 하위
++         프로세스를 위한 이 라이브러리 고유의 `Unstarted` −32000입니다.
+
+@ 0 5 0 0982444fdab0ed4b08320118abb2ce15
++         핸들러는 대여받은 `Emit[Lsp.Error]`를 통해 이를 발생시키며, `Lsp.listen`은 사유의
++         코드와 메시지로서의 `#response`를 담은 오류 응답으로 요청에 응답하고, 알림이면
++         `window/logMessage`를 보냅니다. 세션은 열려 있지 않은 문서에 대한 요청과 아무도 등록하지
++         않은 명령에 대해서는 스스로 `InvalidParams`를 발생시킵니다.
+
+% 2 1 0 0644a382edb9fa3516e481d69153d89c
+
+% 3 1 0 0e27b027e0fdc6bc03d05e7fbf5d1990
+
+% 1 1 0 108d7f683c90f3a204a6a908c9094992
+
+% 2 1 0 036c1c815340d144036e8063510f203e
+
+% 3 1 0 1c3745d5829aa7d818c77010d6bed788
+
+% 5 1 0 0b27f7a1c487fe470c1cfb4656f40099
+
+% 0 1 0 0e15f59c924c39861d75cf2d7d05b65b
+
+% 0 1 0 1c8109307b1404881b930e8eff3906e6
+
+% 0 1 0 10d77b885f3fbc410652ab48f8eeb12c
+
+% 1 1 0 1cce2f8e7a9a440c077b266de4e6e748
+
+@ 0 15 0 07cd998e7acba9f51fbeb7452a72a2a4
++         클라이언트 쪽에서는 `Connection`의 요청이 오류 응답에 대해 이 오류를 발생시키며,
++         그 사유는 `.reason`이 전송 코드로부터 복원합니다. 또한 `LspSessional`은 서버의
++         명령을 포크할 수 없을 때 `Unstarted`를 발생시킵니다. 이 오류를 생성하려면 모든
++         fulminate 오류와 마찬가지로 스코프에 `Diagnostics`가 있어야 합니다.
++     entry .Reason   연산이 실패한 이유, 각각 JSON-RPC 전송 `code`와 `number`를 가짐
++         위의 열한 가지 사유입니다. `code`는 전송 코드이고, `number`는 오류 147의 하위
++         번호입니다.
++     entry .reason   전송 코드가 가리키는 사유, 표준 집합 밖의 코드이면 `Unset`
++         `Reason#code`의 역으로, 오류 응답을 읽는 클라이언트를 위한 것입니다. 서버는 구현이
++         정의한 코드로 답할 수 있으며, `Connection`은 이를 `Internal`로 보고합니다.
++     entry .communicable   사유를 _the request failed_ 같은 메시지로 표현함
++     entry #reason   연산이 실패한 이유
++     entry #details   오류가 발생할 때 주어진 메시지, 있는 경우
++     entry #response   오류 응답으로 보내는 메시지: 상세 내용, 또는 사유의 설명
++   entry .Registry   서버의 핸들러가 기록되는 곳, `listen`에 주어진 블록에 대여됨
+
+% 1 1 0 016ccb68a090ae5700635ae4a99aa78b
+
+@ 0 6 0 1f9deeb56b2bda8417e619465f6fe636
++         등록 조합자들의 대상입니다. `Lsp.listen`은 레지스트리를 발행하여 등록 블록에
++         컨텍스트 매개변수로 대여하고, 블록이 반환될 때 소비하므로, 서비스가 시작된 뒤의
++         등록은 구성상 불가능합니다. 블록을 벗어날 수 없는 공유 케이퍼빌리티이며(캡처 검사는
++         `summon[Lsp.Registry]`를 바깥 변수에 대입하는 `listen` 블록을 거부합니다),
++         `#capabilities`는 등록된 내용으로부터 서버가 광고하는 `ServerCapabilities`를
++         도출합니다.
+
+% 2 1 0 0ffe0314e61fefa91ea6a9f99f3a7694
+
+% 3 1 0 0a0bd57c27d1e4cb1ae362289ef554f9
+
+% 5 1 0 079bc46bd6b0657519a449c257baa143
+
+% 6 1 0 1344a8cff4610c321005f87d41757908
+
+% 0 1 0 19e14c4110fb36931aff3dbd16aa0eb7
+
+% 0 1 0 0626b4911eb701e20f2d09574715e5cd
+
+% 0 1 0 010e9010fb5dca7a1bc71b6c899e531f
+
+% 2 1 0 1ed35fe2b3844cf70b435d77565c605e
+
+% 0 1 0 1bc805b7f681605f1c7517f93e00aadb
+
+% 0 1 0 0587dc15d27f3e2615c2f1b3cbe886ec
+
+% 1 1 0 0460980a0c23d3a902d7a5ad2f07f0a2
+
+@ 0 7 0 10e9d534e7f843601c18c469ef05336f
++         레지스트리의 슬롯(기능마다 하나씩, 조합자 이름 뒤에 `0`을 붙여 이름 지은 공개
++         `var`와, 핸들러 옆에 등록되는 옵션들)이 공개된 것은 오직 조합자가 그것들에 대입하기
++         때문이며, 각 핸들러 슬롯의 타입은 `AnyRef | Null`입니다. 컨텍스트 함수 타입을
++         언급하는 유니언은 적응될 때마다 캡처 집합이 새로워지므로, 타입이 있는 경계는
++         조합자의 매개변수이고, 거기서 레지스트리를 포획하는 핸들러가 거부되며, 세션은
++         디스패치할 때 타입을 복원합니다. 슬롯은 직접 읽지 말고 조합자를 통해 읽으십시오.
+
+% 0 1 0 073bc69dacded9bf09699d6e40b16635
+
+% 0 1 0 054515abb6b0eab110f6c8eb4a8e439f
+
+@ 0 1 0 08141d298360e799074715f67b9efc01
++     entry .Slot   등록된 핸들러를 보관하는 상자
+
+% 1 1 0 0ab9dab1c683023501c59a63f933ef5c
+
+@ 0 80 0 1ac1fc778d9a4f1a14e27472af2d161e
++           컨텍스트 함수 값은 컨텍스트 함수가 아닌 기대 타입에는 적용됨으로써 적응하므로,
++           핸들러는 `Optional`이나 `AnyRef` 슬롯에 직접 들어갈 수 없습니다.
++           `Slot[handler](value)`가 핸들러를 온전히 담고, 세션이 그것을 꺼냅니다.
++       entry #value   핸들러
++     entry #capabilities   등록 내용이 함의하는 `ServerCapabilities`, 조정이 마지막에 적용됨
++         각 프로바이더 플래그는 그 핸들러가 등록되었을 때에만 정확히 설정됩니다. 등록 때
++         주어진 옵션(완성과 시그니처 도움말의 트리거, 입력 시 트리거 문자, 시맨틱 토큰
++         범례, 진단 옵션, 명령 이름)이 구조화된 프로바이더를 채우고, `textDocumentSync`는
++         항상 `Incremental`이며, `capabilities(adjust)`가 등록되어 있으면 그 결과에 대해
++         실행됩니다.
++     entry #ready0   `ready` 핸들러, 박싱된 것, 또는 `null`
++     entry #terminating0   `terminating` 핸들러, 박싱된 것, 또는 `null`
++     entry #opened0   `opened` 핸들러, 박싱된 것, 또는 `null`
++     entry #changed0   `changed` 핸들러, 박싱된 것, 또는 `null`
++     entry #saved0   `saved` 핸들러, 박싱된 것, 또는 `null`
++     entry #closed0   `closed` 핸들러, 박싱된 것, 또는 `null`
++     entry #saving0   `saving` 핸들러, 박싱된 것, 또는 `null`
++     entry #savingEdits0   `savingEdits` 핸들러, 박싱된 것, 또는 `null`
++     entry #hover0   `hover` 핸들러, 박싱된 것, 또는 `null`
++     entry #complete0   `complete` 핸들러, 박싱된 것, 또는 `null`
++     entry #completeTriggers0   `complete`가 등록될 때 함께 주어진 트리거 문자
++     entry #definition0   `definition` 핸들러, 박싱된 것, 또는 `null`
++     entry #references0   `references` 핸들러, 박싱된 것, 또는 `null`
++     entry #documentSymbols0   `documentSymbols` 핸들러, 박싱된 것, 또는 `null`
++     entry #format0   `format` 핸들러, 박싱된 것, 또는 `null`
++     entry #rename0   `rename` 핸들러, 박싱된 것, 또는 `null`
++     entry #codeActions0   `codeActions` 핸들러, 박싱된 것, 또는 `null`
++     entry #signatureHelp0   `signatureHelp` 핸들러, 박싱된 것, 또는 `null`
++     entry #signatureHelpTriggers0   `signatureHelp`가 등록될 때 함께 주어진 트리거 문자
++     entry #declaration0   `declaration` 핸들러, 박싱된 것, 또는 `null`
++     entry #typeDefinition0   `typeDefinition` 핸들러, 박싱된 것, 또는 `null`
++     entry #implementation0   `implementation` 핸들러, 박싱된 것, 또는 `null`
++     entry #documentHighlights0   `documentHighlights` 핸들러, 박싱된 것, 또는 `null`
++     entry #foldingRanges0   `foldingRanges` 핸들러, 박싱된 것, 또는 `null`
++     entry #selectionRanges0   `selectionRanges` 핸들러, 박싱된 것, 또는 `null`
++     entry #documentLinks0   `documentLinks` 핸들러, 박싱된 것, 또는 `null`
++     entry #codeLenses0   `codeLenses` 핸들러, 박싱된 것, 또는 `null`
++     entry #documentColors0   `documentColors` 핸들러, 박싱된 것, 또는 `null`
++     entry #colorPresentations0   `colorPresentations` 핸들러, 박싱된 것, 또는 `null`
++     entry #formatRange0   `formatRange` 핸들러, 박싱된 것, 또는 `null`
++     entry #formatOnType0   `formatOnType` 핸들러, 박싱된 것, 또는 `null`
++     entry #formatOnTypeFirst0   `formatOnType`이 등록될 때 함께 주어진 첫 트리거 문자
++     entry #formatOnTypeMore0   `formatOnType`이 등록될 때 함께 주어진 추가 트리거 문자
++     entry #prepareRename0   `prepareRename` 핸들러, 박싱된 것, 또는 `null`
++     entry #prepareCallHierarchy0   `callHierarchy`의 준비 핸들러, 박싱된 것, 또는 `null`
++     entry #incomingCalls0   `callHierarchy`의 들어오는 호출 핸들러, 박싱된 것, 또는 `null`
++     entry #outgoingCalls0   `callHierarchy`의 나가는 호출 핸들러, 박싱된 것, 또는 `null`
++     entry #prepareTypeHierarchy0   `typeHierarchy`의 준비 핸들러, 박싱된 것, 또는 `null`
++     entry #supertypes0   `typeHierarchy`의 상위 타입 핸들러, 박싱된 것, 또는 `null`
++     entry #subtypes0   `typeHierarchy`의 하위 타입 핸들러, 박싱된 것, 또는 `null`
++     entry #semanticTokens0   `semanticTokens` 핸들러, 박싱된 것, 또는 `null`
++     entry #semanticTokensLegend0   `semanticTokens`가 등록될 때 함께 주어진 범례
++     entry #semanticTokensDelta0   `semanticTokensDelta` 핸들러, 박싱된 것, 또는 `null`
++     entry #semanticTokensRange0   `semanticTokensRange` 핸들러, 박싱된 것, 또는 `null`
++     entry #inlayHints0   `inlayHints` 핸들러, 박싱된 것, 또는 `null`
++     entry #inlineValues0   `inlineValues` 핸들러, 박싱된 것, 또는 `null`
++     entry #linkedEditingRange0   `linkedEditingRange` 핸들러, 박싱된 것, 또는 `null`
++     entry #monikers0   `monikers` 핸들러, 박싱된 것, 또는 `null`
++     entry #diagnostics0   `diagnostics` 핸들러, 박싱된 것, 또는 `null`
++     entry #diagnosticOptions0   `diagnostics`가 등록될 때 함께 주어진 옵션
++     entry #workspaceSymbols0   `workspaceSymbols` 핸들러, 박싱된 것, 또는 `null`
++     entry #commands0   등록된 명령들: 각 이름과 박싱된 핸들러
++     entry #commandNames0   등록된 명령 이름들, 기능을 위해 따로 보관됨
++     entry #configuration0   `configuration` 핸들러, 박싱된 것, 또는 `null`
++     entry #watchedFiles0   `watchedFiles` 핸들러, 박싱된 것, 또는 `null`
++     entry #foldersChanged0   `foldersChanged` 핸들러, 박싱된 것, 또는 `null`
++     entry #creatingFiles0   `creatingFiles` 핸들러, 박싱된 것, 또는 `null`
++     entry #createdFiles0   `createdFiles` 핸들러, 박싱된 것, 또는 `null`
++     entry #renamingFiles0   `renamingFiles` 핸들러, 박싱된 것, 또는 `null`
++     entry #renamedFiles0   `renamedFiles` 핸들러, 박싱된 것, 또는 `null`
++     entry #deletingFiles0   `deletingFiles` 핸들러, 박싱된 것, 또는 `null`
++     entry #deletedFiles0   `deletedFiles` 핸들러, 박싱된 것, 또는 `null`
++     entry #resolveCompletion0   `resolveCompletion` 핸들러, 박싱된 것, 또는 `null`
++     entry #resolveCodeAction0   `resolveCodeAction` 핸들러, 박싱된 것, 또는 `null`
++     entry #resolveCodeLens0   `resolveCodeLens` 핸들러, 박싱된 것, 또는 `null`
++     entry #resolveDocumentLink0   `resolveDocumentLink` 핸들러, 박싱된 것, 또는 `null`
++     entry #resolveInlayHint0   `resolveInlayHint` 핸들러, 박싱된 것, 또는 `null`
++     entry #resolveWorkspaceSymbol0   `resolveWorkspaceSymbol` 핸들러, 박싱된 것, 또는 `null`
++     entry #adjust0   등록된 순수한 기능 조정 `capabilities(adjust)`, 있는 경우
++   entry .Proxy   프록시의 재작성기와 훅이 기록되는 곳, `Lsp.proxy`에 주어진 블록에 대여됨
+
+% 1 1 0 060409b47c49974a0641ad51c1c756d0
+
+@ 0 8 0 0b02770e318932040f3bc003d9bec1c4
++         `Lsp.Registry`가 서버의 조합자들의 대상이듯, 이것은 `rewrite` 조합자들의
++         대상입니다. 여기에는 두 계층의 가로채기가 있습니다. 타입이 있는 재작성기
++         (`rewrite.hover`, `rewrite.capabilities`, `rewrite.diagnostics`, …)는 메서드를 키로
++         하여 디코딩된 페이로드에 작용하고, 원시 훅(`rewrite.outbound`, `rewrite.inbound`)은
++         이 라이브러리가 모델링하지 않는 메서드를 포함한 메시지 전체에 작용합니다. 어느
++         쪽도 다루지 않는 것은 바이트 그대로 전달됩니다. 등록 블록에 한정된 배타적
++         케이퍼빌리티이며, 그 공개 슬롯은 조합자가 대입하고, 등록이 끝나면 `Proxy.run`이
++         한 번 읽습니다.
+
+@ 0 3 0 09de8f4ed59b77951161414e081dab99
++         업스트림 서버와의 세션은 프록시와 함께 들어오며 `upstream`을 통해 접근합니다.
++         재작성기나 훅은 세션이 존재하기 전에 등록되지만 세션이 존재하는 동안 실행되므로,
++         프록시는 편집기가 묻지 않은 것을 서버에 물을 수 있습니다.
+
+% 0 1 0 1f553d1071f1b70d184df0b8bf490462
+
+% 0 1 0 0977dda287fa43aa1518cc04908b8adc
+
+% 0 1 0 18fa3e638764a8d71a104bda16f48886
+
+@ 0 1 0 09973a0048af76470d6d9351c69e7105
++     entry .Rewriter   페이로드 하나의 재작성기, 프록시의 테이블에서 메서드를 키로 함
+
+% 1 1 0 0cb85bd8a0878dc30c7396cd561285b8
+
+@ 0 22 0 0b8b0f31335aff1b116fa32fd7424d5b
++           `rewrite.hover`와 다른 타입이 있는 조합자들이 생성하는 것입니다.
++           `rewrite(json)`은 호출할 때마다 그것을 적용하는 루프로부터 `Tactic[Json.Error]`를
++           받으므로, 프록시가 보관하는 인스턴스는 자기 전술을 갖지 않으며, 디코딩할 수 없는
++           페이로드는 바뀌지 않고 통과합니다. 예를 들어 `null` 호버는 `null` 그대로
++           전달됩니다.
++       entry #rewrite   수정된 페이로드, 또는 주어진 전술을 통해 발생시킨 `Json.Error`
++     entry .run   명시적인 옵서버로 프록시를 실행함: `Lsp.proxy`가 호출하는 것
++         `Proxy.run(upstream, observer)(register)`이며, 컨텍스트 요구 사항은 `Lsp.proxy`와
++         같습니다. 블록은 한 번 실행됩니다. 그 뒤 규칙들을 프록시에서 읽어 내고, `upstream`과의
++         세션이 열리며, `rewrite.connected`의 블록이 자기 작업에서 시작되고, 루프가 표준
++         입력에서 편집기의 메시지를 소진될 때까지 읽습니다. 편집기의 메시지는 메서드별로
++         분류되어 원래 id로 전달됩니다. 서버의 메시지는 리스너가 가로채는데, 리스너는 각
++         응답을 그것이 답하는 요청의 메서드에 따라 다시 타입을 부여하고, 맞는 재작성기를
++         적용하고, 결과를 표준 출력에 씁니다. 프록시 자신이 보낸 요청에 대한 응답(id가
++         obligatory가 발행한 문자열인 것)은 대신 그것을 기다리는 호출자에게 전달되므로,
++         편집기에는 결코 도달하지 않습니다.
++     entry #results   응답용 재작성기들, 응답이 답하는 요청의 메서드별
++     entry #notices   알림과 서버에서 클라이언트로 가는 요청용 재작성기들, 메서드별
++     entry #outbound0   `rewrite.outbound` 훅, 박싱된 것, 또는 `null`
++     entry #inbound0   `rewrite.inbound` 훅, 박싱된 것, 또는 `null`
++     entry #connected0   `rewrite.connected` 블록, 박싱된 것, 또는 `null`
+
+@ 0 10 0 0201fc521e3235c80c47ee5deb063068
++ entry .LspLifecycle   생명 주기와 문서 동기화 메서드를 위한 전송 트레이트
++     `Lsp`에서 유니언으로 묶여 전송 표면을 이루는 일곱 개의 `@rpc` 트레이트 가운데
++     하나입니다. obligatory의 `JsonRpc.serve`와 `JsonRpc.proxy`가 트레이트마다 다룰 만한
++     크기의 클래스를 생성하도록 나뉘어 있습니다. `initialize`, `initialized`, `shutdown`,
++     `exit`, `textDocument/didOpen`, `textDocument/didChange`, `textDocument/didSave`,
++     `textDocument/didClose`를 선언하며, 각각 프로토콜 자체의 매개변수 이름과 타입
++     (`textDocument: Lsp.TextDocumentIdentifier` 등)을 받습니다. `Lsp.Connection#lifecycle`이
++     이에 대해 생성된 클라이언트이고, `Lsp.listen`의 세션이 이를 구현합니다. `soundness` 우산
++     패키지로 익스포트되지 않습니다. `import exegesis.*`로 접근하며, `Lsp`로 직접 작성하는
++     서버나 전송 메서드를 직접 호출하는 클라이언트에만 필요합니다.
+
+@ 0 1 0 0e42d4e6e9d412c30b52c6f801cda11c
++ entry .LspLanguage   핵심 언어 기능을 위한 전송 트레이트
+
+% 0 1 0 02d6b40fdb2209bf0bc9e887b720ead8
+
+% 0 1 0 11352fc695fe45a5094ffc326b1e12f5
+
+@ 0 2 0 193333b6689912e90f08ee2b68558c45
++     `textDocument/rename`, `textDocument/codeAction`, `textDocument/signatureHelp`입니다.
++     표면이 나뉜 이유는 `LspLifecycle`을 보십시오. `Lsp.Connection#language`가 그
++     클라이언트입니다.
+
+@ 0 1 0 00463cdaa0b8bf1b14ce68d4d8813029
++ entry .LspNavigation   탐색, 접기, 링크, 렌즈, 색상을 위한 전송 트레이트
+
+% 0 1 0 15b0a80a94a4f65f0d621fce9080e08b
+
+% 0 1 0 04f208053d8559e407dfb47ee65512ed
+
+% 0 1 0 04c461db4bd725b20de8fbd57cbbb89b
+
+@ 0 2 0 054e43c1840bff410ae0a02988b723c8
++     `textDocument/codeLens`, `textDocument/documentColor`,
++     `textDocument/colorPresentation`입니다. `Lsp.Connection#navigation`이 그 클라이언트입니다.
+
+@ 0 1 0 0ec8e241b2eeb7381718f55ca51d3a59
++ entry .LspEditing   범위 및 입력 시 서식 지정, 이름 바꾸기 준비, 저장, 계층 구조를 위한 전송 트레이트
+
+% 0 1 0 155067010d95f0540eba3ba0c7c937fb
+
+% 0 1 0 108f42fadefa36000685294024726b68
+
+% 0 1 0 1fdb322fbf2f609606c9a92a6fa3950d
+
+% 0 1 0 13b0e2ac3684a7d7024d4fcd63585db6
+
+@ 0 2 0 040a42f6f786eca41b690dcb25b9a2c3
++     `typeHierarchy/supertypes`, `typeHierarchy/subtypes`입니다. `Lsp.Connection#editing`이
++     그 클라이언트입니다.
+
+@ 0 1 0 1c28ae2c8b17aba018e18ca605126b78
++ entry .LspAdvanced   시맨틱 토큰, 인레이 힌트, 인라인 값, 모니커, 풀 진단을 위한 전송 트레이트
+
+% 0 1 0 081f373edb916d8f18d055a9117be843
+
+% 0 1 0 0f511e33b8b8eed0194cf6cb90b0f05d
+
+@ 0 2 0 1519a662cd71b6c11f1ad7d94286138e
++     `textDocument/inlineValue`, `textDocument/linkedEditingRange`, `textDocument/moniker`,
++     `textDocument/diagnostic`입니다. `Lsp.Connection#advanced`가 그 클라이언트입니다.
+
+@ 0 1 0 1dcb2c53e5aac051185dfbfe75822fc5
++ entry .LspWorkspace   워크스페이스 심볼, 명령, 설정, 파일 연산을 위한 전송 트레이트
+
+% 0 1 0 1f3b3b9781a7f4b0122250b82d571c8f
+
+@ 0 3 0 09df94e6886a58a315814b0b062b2ef9
++     `workspace/didChangeWatchedFiles`, `workspace/didChangeWorkspaceFolders`, 여섯 개의
++     `workspace/willCreateFiles`…`workspace/didDeleteFiles` 메서드, 그리고 `$/setTrace`입니다.
++     `Lsp.Connection#workspace`가 그 클라이언트입니다.
+
+@ 0 1 0 1d25357cc6dc003e0d2701761495dcf4
++ entry .LspResolve   `*/resolve` 요청을 위한 전송 트레이트
+
+% 0 1 0 15e434a40c05baf417b8ca78046f600b
+
+@ 0 3 0 00f580525397abf616c62ca8485efd0c
++     `documentLink/resolve`, `inlayHint/resolve`, `workspaceSymbol/resolve`입니다. 각각 이름
++     있는 필드를 가진 객체가 아니라 항목 자체를 `params`로 받으므로, 매개변수에 `@bare`가
++     표시되어 있습니다. `Lsp.Connection#resolve`가 그 클라이언트입니다.
+
+@ 0 1 0 1a271315a2f1c15213cc209bd00bf55c
++ entry .LspSessional   `Lsp.Server`와의 세션을 여는 `Sessional` 인스턴스
+
+% 1 1 0 16ea887c297fc7431eabdf63b03b6230
+
+@ 0 6 0 1afee598f39eae08037318bdc28fcdea
++       `session`이 `Lsp.Server`에 대해 실행하는 것입니다. 서버로 가는 채널(`Server.Process`에
++       대해서는 포크한 하위 프로세스의 파이프, `Server.Streams`에 대해서는 주어진 스트림)을
++       발행하고, 연결의 나가는 메시지를 그 채널로 내보내는 작성기 작업과 돌아오는 것을
++       전달하는 판독기 작업을 시작하며, 블록에 `Lsp.Connection^`을 대여하고, 그 뒤 두
++       작업을 모두 취소합니다. 하위 프로세스는 기다리지 않고 중단합니다. `Self`는
++       `Lsp.Server`이고 `Result`는 `Lsp.Connection^`입니다.
+
+@ 0 5 0 1860c86f7429158808a64f072859fd8b
++       판독기는 서버가 보내는 것을 인스턴스가 만들어질 때 받은 `Lsp.Listener`로
++       디스패치합니다. `Lsp.Client` 트레이트가 모델링하는 알림은 리스너의 해당 이름의
++       메서드에 도달하고, 그 밖의 메서드는 서버가 클라이언트에 하는 요청으로서
++       `Listener#request`가 답하며, 응답은 그것을 기다리는 요청과 짝지어집니다. 옵서버는
++       양방향의 모든 메시지를 봅니다.
+
+@ 0 3 0 145e3592cae0fcf21929915300711562
++       기본 인스턴스는 given `Lsp.Server.sessional`이며, 스코프에 있는 리스너와 옵서버
++       given으로 만들어집니다. 리스너나 옵서버를 값으로 전달할 때에만 인스턴스를 명시적으로
++       생성하고, 지역 given으로 바인딩하십시오.
+
+% 2 1 0 1da39dd0f34a0899014da3237505c4a7
+
+% 3 1 0 1c991fbaddfbaf2f01e3c6b40d070c1f
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 0501b13bd2211d43198087765cafdd33
+
+% 0 1 0 11738106f6d88b28149224b62d875beb
+
+% 0 1 0 0116a331765d22681fde66f1f935428d
+
+% 0 1 0 0d7f1e4b8b541f5918a614304decdd48
+
+% 0 1 0 1127b14c14fb4ec81dbeb7f7a40648e7
+
+% 0 1 0 0a6f46602ce0cfc21eb2242da9e90df1
+
+% 0 1 0 0c60ac168c84c0b21d277c50f1b7a7cb
+
+% 0 1 0 0f12f01fd76c24ca122a442b6e8e8309
+
+% 0 1 0 1dfe7bdbf2cbdaea1da06ac1ccaab8bd
+
+% 0 1 0 13cc264b0e9e75430f7e78525d9f0449
+
+% 0 1 0 03477018f7d3c1f3172accaec474d532
+
+% 0 1 0 190748b913b6447a073e2abd9ea0ebc5
+
+% 1 1 0 12b7177654d2a81c042be60082fca283
+
+@ 0 5 0 10874093d6c2343d113e2ca192a3bd4c
++       `Monitor`, `Probate`, `Diagnostics`, `WorkingDirectory`, `Environment`,
++       `Tactic[Lsp.Error]`가 필요합니다. 시작할 수 없는 하위 프로세스는 전술을 통해
++       `Lsp.Error(Reason.Unstarted, details)`로 보고됩니다. 형식이 잘못된 프레임이나 잘린
++       스트림은 판독기나 작성기의 결함으로서 유산 처리에 보고됩니다.
+
+% 1 1 0 18ebe41efc92d071032d030b5874455d
+
+% 1 1 0 18f732ae4e9d067004553b63837cd7d3
+
+% 0 1 0 13553857db4f71f017ab9f948adab767
+
+% 0 1 0 0ded34ea2a61e6c701e5d26195452abd
+
+@ 0 3 0 021683acfb84110a0d86ad7a0f76d19d
++   entry #Self   주체: `Lsp.Server`
++   entry #Result   세션이 대여하는 것: `Lsp.Connection^`
++   entry #session   서버로 가는 채널을 열고, 블록에 연결을 대여하며, 그 뒤 닫음
+
+@ 0 1 0 05af13e05968858b0c1a94787abe1ceb
++ entry .rewrite   프록시의 등록 조합자: 업스트림 서버가 말하는 것을 수정함
+
+% 1 1 0 10d0f551dd0b4c1e1a44aba3f0b8d50c
+
+@ 0 7 0 0b7870cd0c948ad403be468ee34d94d8
++       `rewrite.hover`(서버가 반환한 호버를 수정)와 `Lsp.hover`(호버를 제공)가 결코 충돌하지
++       않도록 별도의 네임스페이스를 둡니다. 타입이 있는 각 조합자는 메서드를 키로 하며,
++       페이로드를 서버 쪽이 쓰는 것과 같은 `Lsp` 타입으로 디코딩하고, 함수를 적용한 뒤 다시
++       인코딩합니다. 재작성기가 없는 메서드는 손대지 않고 전달되며, 디코딩되지 않는
++       페이로드(호버가 없을 때 서버가 보내는 `null`)는 그대로 통과하므로, 재작성기는 빈
++       경우를 따로 적을 필요가 없습니다. 각 조합자는 스코프에 `Lsp.Proxy^`, 즉
++       `Lsp.proxy`의 블록이 있어야 합니다.
+
+% 2 1 0 1b87c04aca99c9e20becb6b63ba35a79
+
+% 3 1 0 03f2cac45f504f3414a1272fa6f71626
+
+% 4 1 0 09d3118c559d2882034f12530e6636d2
+
+% 0 1 0 14e653c0ce7803660ea4420dc55a6095
+
+% 0 1 0 0b20bfe3ef89853e0ea8baaa9c4fa618
+
+% 0 1 0 1ea56c684fd8f741053addd60dd67568
+
+% 0 1 0 1c26f3f967864300092b381e39a6e320
+
+% 0 1 0 0df7c86d58e81ebd0d0165e40c453d31
+
+% 1 1 0 1f03ec98160a34bf0df8854fc8f798a7
+
+% 2 1 0 1e21488fd04d885916b8f5f0c5eb2a73
+
+% 1 1 0 1e45d784727937141ffe9eb362eb8766
+
+@ 0 4 0 11290b8a85880bf50ee27d7f6f373f75
++       `.result`와 `.notification`은 조합자가 없는 메서드를 위한 탈출구이고, `.outbound`,
++       `.inbound`, `.connected`는 메시지 전체에 대한 훅입니다. 훅은 그것이 수정하는 메시지를
++       전달한 스레드에서 실행되며, 이것이 훅이 `upstream`을 어떻게 쓸 수 있는지를
++       결정합니다. `exegesis.upstream`을 보십시오.
+
+% 1 1 0 010054bc9edbe6e71476a951f0196f3c
+
+% 0 1 0 0cd5ab48f2e17d860ee2527ef40a310a
+
+% 1 1 0 04aae8c5d4b16dbd0877af345d6a0009
+
+% 0 1 0 1935ccc92138372a1e9d61bc29e69b69
+
+@ 0 37 0 1b7c3dab38632ab51845b1cc66061190
++   entry .capabilities   업스트림 서버가 광고한 기능을 수정함
++       `initialize` 결과를 재작성합니다. 기능을 추가하는 프록시는 그 기능을 주장해야 하고,
++       기능을 제거하는 프록시는 그 기능의 주장을 멈춰야 합니다.
++   entry .hover   서버가 반환하는 각 호버를 수정함
++   entry .completions   서버가 반환하는 각 완성 목록을 수정함
++   entry .definitions   서버가 반환하는 각 정의 위치 목록을 수정함
++   entry .symbols   서버가 반환하는 각 문서 심볼 목록을 수정함
++   entry .codeActions   서버가 반환하는 각 코드 액션 목록을 수정함
++   entry .codeLenses   서버가 반환하는 각 코드 렌즈 목록을 수정함
++   entry .inlayHints   서버가 반환하는 각 인레이 힌트 목록을 수정함
++   entry .signatureHelp   서버가 반환하는 각 시그니처 도움말을 수정함
++   entry .diagnostics   서버가 게시하는 진단을 수정함
++       타입이 있는 재작성기 가운데 유일한 알림입니다. 서버가 보고한 `uri`와 `version`은
++       유지되며, 보고 목록만 프록시가 바꿀 수 있습니다.
++   entry .result   어떤 요청의 결과든 메서드별로 원시 JSON으로 수정함
++       `rewrite.result(method)(lambda)`: 이 라이브러리가 모델링하지 않는 메서드, 또는
++       프록시가 JSON으로 다루기를 원하는 페이로드를 위한 것입니다. 람다는 호출할 때마다
++       프록시로부터 `Tactic[Json.Error]`를 받으므로, 읽을 수 없는 페이로드는 바뀌지 않고
++       통과합니다. `error`를 담은 응답은 건드리지 않습니다.
++   entry .notification   서버가 보내는 어떤 알림의 매개변수든 메서드별로 수정함
++       `rewrite.notification(method)(lambda)`로, 알림이나 서버가 클라이언트에 하는 요청의
++       `params`에 대해 `.result`처럼 작동합니다. 메시지는 id가 있었다면 그 id와 함께 다시
++       만들어집니다.
++   entry .outbound   편집기가 보내는 모든 메시지를 전달되기 전에 봄
++       `rewrite.outbound { (method, message) => … }`이며 `Transit`을 반환합니다. 전달하거나,
++       재작성하거나, 버리거나, 요청에 여기서 답하여 서버가 결코 보지 못하게 합니다. 편집기를
++       읽는 루프에서 실행되므로 `upstream`으로의 요청을 기다릴 수 있지만, 편집기도 함께
++       기다립니다.
++   entry .inbound   서버가 보내는 모든 메시지를 재작성기를 거친 뒤, 전달되기 전에 봄
++       `rewrite.inbound { (method, message) => … }`이며, 메서드는 알림의 메서드이거나, 응답이
++       답하는 요청의 메서드이거나, `Unset`입니다. `Transit`을 반환하며, 여기서 `Answer`는
++       무시됩니다. 서버를 읽는 작업에서 실행되는데, 그 작업이 바로 `upstream`에 한 요청의
++       답을 전달할 작업이므로, 그런 요청은 `async` 블록 안에서 해야 하며 인라인으로
++       기다려서는 안 됩니다.
++   entry .connected   업스트림 세션이 열리자마자 자기 작업에서 블록을 한 번 실행함
++       프록시가 무언가를 수정하기 전에 서버에 물어야 하는 것을 위한 자리이며, 답을
++       자유롭게 기다릴 수 있는 유일한 훅입니다. 편집기의 첫 요청이 서버의 시작이 끝나기 전에
++       도착할 수 있으므로, 편집기를 읽는 루프는 이것을 기다리지 않습니다.
+
+% 2 1 0 1035467aa47cb9ba15e6e2e7de40366c
+
+% 3 1 0 0b022f1db3ed7d270b54fbfef9017369
+
+% 4 1 0 03eea4d67ce43ded0b0415b2c25aebe1
+
+% 0 1 0 0eb82e49ce6346bc0350c060e8a9a3cc
+
+% 0 1 0 070d5f043497d3d8176480697ea23d19
+
+% 0 1 0 0c642a30c01d343d047e1965f25812f6
+
+% 0 1 0 0c50126a661234090e58732bbafae7d2
+
+% 1 1 0 0ad251233b1defec05340de559f6c8af
+
+@ 0 7 0 1bab954bc1004bf202a78c5ead97cf13
++ entry .upstream   프록시 자신의 질문을 위한, 업스트림 서버와의 프록시 세션
++     `upstream`(스코프에 `Lsp.Proxy^`가 필요함)은 프록시가 전달 대상 서버에 대해 가진
++     `Lsp.Connection`입니다. 훅이 편집기가 묻지 않은 것, 대개 서버만 아는 프로젝트 상태를
++     서버에 묻는 방법입니다. 답은 질문한 호출자에게 돌아가며 편집기에는 결코 도달하지
++     않습니다. 값이 아니라 메서드인 이유는, 등록이 프록시가 대화할 서버를 갖기 전에
++     실행되기 때문입니다. 세션이 존재하기 전에 등록 블록 안에서, 훅 밖에서 이것을 호출하면
++     패닉입니다.
+
+@ 0 5 0 01016f36a8651cc30faa3ab2b4a52e1a
++     어느 훅이 이것을 호출하느냐가 답을 기다려도 되는지를 결정합니다. `rewrite.connected`는
++     자기 작업을 가지므로 자유롭게 기다릴 수 있습니다. `rewrite.outbound`는 편집기를 읽는
++     루프에서 실행되므로 기다려도 안전하지만 편집기를 붙잡아 둡니다. `rewrite.inbound`는
++     서버를 읽는 작업, 즉 응답을 전달할 바로 그 작업에서 실행되므로, 거기서 기다리는 요청은
++     영원히 기다리게 되며, `async` 블록 안에서 해야 합니다.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 0 1 0 00e0c08cbea4883f020550fe3638cae1
+
+% 0 1 0 1fa4ecd06c010031191be1c127209223
+
+% 0 1 0 114717083af5ecb108497712f7b97f45
+
+% 0 1 0 1a97cb6095ab2ac50cc43b4dc1b28b87
+
+% 0 1 0 18a7f376eca22d400ee057786049022b
+
+% 1 1 0 0cd28fbb870536b5120f93437cd1a43b

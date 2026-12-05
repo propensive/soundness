@@ -1,0 +1,143 @@
+jiku 2 language
+
+@ 0 6 0 18bde842eaafb6c2030a76a358be455a
++     Semuanya diekspor ke payung `soundness` kecuali tipe-tipe kolasi, dan kelima paket pilihan —
++     `charsets`, `codepages`, `textSanitizers`, `textMetrics`, dan `communication` — bergabung
++     dengan paket-paket payung yang bernama sama. Karena `import soundness.*` tidak mengimpor
++     given, sebuah program menamai pengodean, sanitizer, dan metrik yang diinginkannya:
++     `import codepages.utf8Codepage`, `import textSanitizers.strictSanitizer`,
++     `import textMetrics.uniformMetric`.
+
+@ 0 23 0 1d873dff0e4308d807341aebad2d1951
++         `encoding`_. Dimunculkan melalui `Tactic[Charset.Error]` oleh
++         `textSanitizers.strictSanitizer` pada urutan pertama yang tidak dapat didekode, dan oleh
++         `textSanitizers.accrueSanitizer` pada setiap urutan semacam itu (yang terus mendekode).
++         Posisinya adalah offset byte ke dalam input, dihitung lintas chunk ketika sebuah stream
++         didekode, dan urutan yang tersisa belum lengkap di akhir input dilaporkan pada panjang
++         input. Sanitizer yang melewati dan yang mengganti tidak pernah memunculkannya.
++     entry #position   offset byte dari urutan yang tidak dapat didekode
++     entry #encoding   pengodean yang tidak dapat mendekodenya
++   entry #encoding   pengodean yang didekode oleh charset ini
++   entry #sanitizer   sanitizer yang dikonsultasikan pada setiap urutan byte yang tidak dapat didekode
++       `TextSanitizer` yang ada dalam cakupan saat charset dibuat. Given `charsets` mengambilnya
++       dari lokasi penggunaan, sehingga `charsets.utf8Charset` yang sama bersifat ketat di satu
++       blok dan toleran di blok lain sesuai dengan sanitizer yang diimpor di sana.
++   entry #Self   apa yang dihasilkan charset ini: `Text`
++   entry #Form   apa yang dikonsumsi charset ini: `Data`
++   entry #decoded   teks dari sejumlah byte, atau stream teks dari stream byte
++       `decoded(bytes)` mendekode seluruh `Data` sebagai satu `Text`. `decoded(stream)` menerima
++       `Chain[Data]` dan memberikan `Chain[Text]`, mendekode setiap muatan buffer saat tiba dan
++       membawa urutan multi-byte yang belum lengkap ke chunk berikutnya, sehingga pembagian
++       chunk pada input tidak pernah memengaruhi teks; chunk kosong dibuang dari output. Keduanya
++       berkonsultasi dengan `#sanitizer` pada setiap kesalahan, sehingga dapat memunculkan
++       `Charset.Error` melalui taktiknya di bawah `strictSanitizer` atau `accrueSanitizer`.
++       Overload dua parameter `decoded(bytes, omit)` sama dengan `decoded(bytes)`.
+
+@ 0 6 0 027a366880bc28e70fdf77d69d3c289f
++       Karakter yang tidak dapat direpresentasikan oleh pengodean diganti (dengan pengganti milik
++       pengodean itu, `?` untuk ASCII) secara bawaan. Di bawah
++       `encodingSanitizers.strictEncodingSanitizer`, karakter itu justru memunculkan
++       `Codepage.Error`; `EncodingSanitizer` dalam cakupan di tempat codepage di-summon yang
++       menentukan. Pengodean sebuah stream bersifat inkremental dan menampung karakter-karakter
++       melalui buffer, sehingga pasangan surrogate yang terbelah di antara dua chunk dikodekan
++       sebagai satu karakter astral, sedangkan mengodekan setiap chunk secara terpisah akan
++       merusaknya.
+
+@ 0 20 0 0ccaf61ff7ef5bc905e5ba9b37da6bdb
++         Galat `↯/s.35.1`: _character `char` cannot be encoded with the encoding `encoding`_.
++         Tipe galat untuk karakter di luar repertoar sebuah pengodean. `Codepage#encoded`
++         memunculkannya di bawah `encodingSanitizers.strictEncodingSanitizer`; secara bawaan,
++         karakter yang tidak dapat dipetakan diganti, sebagaimana `String#getBytes` menggantinya.
++     entry #char   karakter yang tidak dapat dikodekan
++     entry #encoding   pengodean yang tidak dapat mengodekannya
++   entry #encoding   pengodean yang dipakai codepage ini untuk mengodekan, diketahui dapat mengodekan
++       Bertipe `Encoding { type CanEncode = true }`.
++   entry #sanitizer   `EncodingSanitizer` yang dikonsultasikan pada setiap karakter yang tidak dapat dikodekan
++   entry #sanitized   codepage yang sama di bawah `EncodingSanitizer` lain
++   entry #Self   apa yang dikonsumsi codepage ini: `Text`
++   entry #Form   apa yang dihasilkan codepage ini: `Data`
++   entry #encoded   byte dari sebuah teks, atau stream byte dari stream teks
++       `encoded(text)` mengodekan seluruh `Text` sebagai satu `Data`, melalui `String#getBytes`
++       dengan charset yang telah di-resolve. `encoded(stream)` menerima `Chain[Text]` dan
++       memberikan `Chain[Data]`, mengodekan muatan buffer demi muatan buffer: pasangan surrogate
++       yang kedua paruhnya jatuh di chunk berbeda dibawa melintas dan dikodekan utuh, pengodean
++       yang memiliki state di-flush sekali di akhir, dan chunk kosong dibuang dari output. Input
++       yang cacat atau tidak dapat dipetakan diganti, atau dilaporkan kepada `EncodingSanitizer`
++       milik codepage, yang versi ketatnya memunculkannya sebagai `Codepage.Error`.
+
+@ 0 5 0 138fc8d8625833211edf37a0e1c0bbaf
++       Pengodean yang dipakai untuk membaca byte ditentukan oleh given `Charset` dalam cakupan,
++       dan pilihan itu tidak pernah implisit: `import soundness.*` tidak membawa satu pun dari
++       given ini, dan salah satunya diimpor berdasarkan nama. Masing-masing me-resolve
++       `TextSanitizer` dalam cakupan di lokasi penggunaan, sehingga `utf8Charset` yang sama
++       bersifat ketat di tempat `strictSanitizer` diimpor dan toleran di tempat `skipSanitizer`
++       diimpor.
+
+@ 0 9 0 1dda4ae744c35904149839a2db4da54c
++   entry .utf8Charset   UTF-8, dengan sanitizer dalam cakupan
++   entry .utf16Charset   UTF-16, membaca byte-order mark dan secara bawaan big-endian, dengan sanitizer dalam cakupan
++   entry .utf16LeCharset   UTF-16 little-endian, dengan sanitizer dalam cakupan
++   entry .utf16BeCharset   UTF-16 big-endian, dengan sanitizer dalam cakupan
++   entry .asciiCharset   US-ASCII, dengan sanitizer dalam cakupan
++       Setiap byte di atas `0x7f` adalah kesalahan, yang ditangani sesuai kata sanitizer.
++   entry .iso88591Charset   ISO-8859-1 (Latin-1), dengan sanitizer dalam cakupan
++       Setiap byte adalah karakter Latin-1 yang valid, sehingga sanitizer tidak pernah
++       dikonsultasikan, tetapi harus ada satu dalam cakupan, seperti untuk charset lainnya.
+
+@ 0 5 0 0c97b3626f1d4e1c1543be1670b76195
++   entry .utf16Codepage   UTF-16, ditulis big-endian dengan byte-order mark
++   entry .utf16LeCodepage   UTF-16 little-endian, tanpa byte-order mark
++   entry .utf16BeCodepage   UTF-16 big-endian, tanpa byte-order mark
++   entry .asciiCodepage   US-ASCII; karakter di atas `0x7f` ditulis sebagai `?`
++   entry .iso88591Codepage   ISO-8859-1 (Latin-1); karakter di atas `0xff` ditulis sebagai `?`
+
+@ 0 1 0 1bc692221253160f18d8f7ecab39c967
++ entry .encodingSanitizers   kebijakan untuk karakter yang tidak dapat dikodekan, masing-masing sebuah given `EncodingSanitizer` yang diimpor berdasarkan nama
+
+% 1 1 0 1ab2e89e538479b9199f81ef40088bc0
+
+@ 0 4 0 055f70e00e9156cf02611047e6f9478c
++       `Codepage` berkonsultasi dengan `EncodingSanitizer` dalam cakupan di tempat ia di-summon,
++       untuk setiap karakter yang tidak dapat direpresentasikan oleh pengodeannya. Tidak seperti
++       `TextSanitizer`, selalu ada satu yang tersedia: yang bawaan, di objek pendamping
++       `EncodingSanitizer`, mengganti tanpa suara, sehingga mengimpor dari sini hanya diperlukan
++       untuk bersikap ketat.
+
+% 2 1 0 0d265841fd66f0660ee65995c72b9c46
+
+% 3 1 0 06005ff627f1186c053afedd24b76537
+
+% 4 1 0 03853ef122c99fb50c5e2b25bfa3e36b
+
+% 0 1 0 0c7b755c69ee0d141ba010d0da8a937c
+
+% 0 1 0 0e6e5d8e1e031ce3087b20699ab0bd3f
+
+% 1 1 0 0c530ade344c65d91c67e27daf40aeaf
+
+% 0 1 0 0baccc87ced1e1611112b9893061fec9
+
+% 1 1 0 01ee8f0601beefb10a5954e97f18f3c5
+
+@ 0 2 0 18d3d243c215bd8109ed481526b17f43
++   entry .strictEncodingSanitizer   karakter yang tidak dapat dikodekan memunculkan `Codepage.Error`; memerlukan `Tactic[Codepage.Error]`
++   entry .substituteEncodingSanitizer   karakter yang tidak dapat dikodekan ditulis sebagai pengganti milik pengodean: yang bawaan, berdasarkan nama
+
+@ 0 1 0 068c32a217fbcc0805caabeb0770c513
++ entry .EncodingSanitizer   apa yang dilakukan `Codepage` terhadap karakter yang tidak dapat direpresentasikan oleh pengodeannya
+
+% 1 1 0 0eb394207208d7b719dec6109c4e1d5d
+
+@ 0 5 0 19d8ad7719c3f5bd16cde99f8119495b
++       Padanan pengodean dari `TextSanitizer`. Codepage memanggil `#unmappable` dengan setiap
++       karakter yang tidak dapat dikodekannya; jika pemanggilan itu kembali, pengganti milik
++       pengodean ditulis di tempat karakter itu. Instans yang `#substitutes`-nya `true` tidak
++       pernah dipanggil, dan penggantiannya diserahkan kepada enkoder milik JDK, yaitu jalur
++       cepat yang diambil oleh yang bawaan.
+
+% 0 1 0 14ea65ce9236353e0f565d84047c5f16
+
+@ 0 3 0 0f10f4f4f142417a1415e654ec1b327e
++   entry .substitute   yang bawaan: mengganti tanpa suara
++   entry #substitutes   apakah karakter yang tidak dapat dikodekan diganti tanpa `#unmappable` dipanggil
++   entry #unmappable   dipanggil dengan setiap karakter yang tidak dapat dikodekan, dan pengodeannya

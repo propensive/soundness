@@ -1,0 +1,518 @@
+jiku 2 language
+
+% 0 1 0 1df526ef6ac41180167c8b1f34683745
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 4 0 032d4c23fa2a1ddd12906f9c1328108b
++ [YAML](https://en.wikipedia.org/wiki/YAML) ditangani dengan cara yang sama seperti [JSON](json.md).
++ Teks diurai menjadi nilai `Yaml`. Nilai `Yaml` dikonversi ke dan dari case class dengan codec yang
++ [diturunkan][derivation]. [Interpolator][interpolator] `y"…"` menulis YAML yang diperiksa pada
++ [waktu kompilasi][compiletime].
+
+@ 0 3 0 0a4ad8fb0dbe06a20897cbbaebfd91c2
++ Parser-nya mencakup bahasa ini sebagaimana benar-benar digunakan: gaya block dan flow, pengutipan,
++ skalar block, tag, anchor dan alias, serta stream berisi beberapa dokumen. Nilai `Yaml` ditulis
++ kembali sebagai teks bergaya block yang bersih.
+
+@ 0 3 0 00730b62891bf59e1c9a1d2974ca49f7
++ Navigasi, pembaruan melalui lensa, pelacakan posisi sumber, dan pengumpulan beberapa galat dekode
++ sekaligus semuanya memiliki bentuk yang sama seperti untuk JSON. Mengenal satu format berarti
++ mengenal format yang lain.
+
+@ 0 1 0 176abbc22bd24ca91e2100497b6d26ce
++ ### Tentang YAML
+
+@ 0 5 0 1e3dab077af347c5041f647675a71c73
++ YAML adalah bahasa konfigurasi bagi separuh toolchain modern, dan terkenal mudah dikonsumsi dengan
++ buruk. Indentasinya adalah struktur. Skalarnya diberi tipe berdasarkan tebakan. Fitur-fitur
++ tambahannya, seperti anchor, tag, dan berkas multidokumen, mengalahkan parser yang dibuat
++ sembarangan. Seorang konsumen biasanya membacanya ke dalam pohon tanpa tipe dan memungut nilai
++ berdasarkan kunci string, lalu menemukan ketidakcocokan apa pun pada [waktu eksekusi][runtime].
+
+@ 0 5 0 00a054d672fd8a841395cf6956b178cb
++ Di sini bahasanya diurai dengan benar, lalu pohon tanpa tipe itu ditinggalkan. Sebuah dokumen
++ didekode menjadi case class yang semestinya. Jika tidak bisa, galat bertipe menyebutkan apa yang
++ hilang atau bertipe salah dan, bila pelacakan aktif, baris dan kolom tempatnya berada. Mendekode
++ langsung ke nilai bertipe, melalui derivasi yang sama dengan setiap format lainnya, adalah
++ [kebenaran](../../philosophy/correctness.md) dengan satu definisi data.
+
+@ 0 2 0 0c17d3ff00e9ad521a168794996ea02d
++ Semuanya berasal dari paket `soundness`. Contoh-contoh melempar galat apa pun sebagai eksepsi,
++ dan impor terakhir memungkinkannya mencetak hasilnya:
+
+% 2 1 0 0a014aa077766c0e19cc2515b4eb1aa8
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 126ea9b3e0450b920c7880db223bf337
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 1b7d339cdfb21c4305d099dcef66f4fa
++ ### Mengurai dan mendekode
+
+@ 0 3 0 081bfa8c83f78fbf11db222b34222020
++ `read[Yaml]` mengurai teks menjadi nilai `Yaml`, dan `as` mendekodenya ke tipe Scala. Membaca
++ langsung ke sebuah tipe, dengan `read[Person in Yaml]`, menggabungkan kedua langkah itu. Gaya flow
++ dan gaya block memberikan hasil yang sama:
+
+% 2 1 0 18bd1eb54208a80201ce01061709f8c1
+
+% 0 1 0 11d3fce420acb6b31579ecde9a021563
+
+% 0 1 0 0679310f3ec4aedd196767cea3ba251e
+
+% 0 1 0 0c6fa16666364f20042d0b512e91da9b
+
+% 1 1 0 127ce773e0f19fe7010037633c0c0358
+
+% 3 1 0 1ab2591c812e809f0a131d423b2ab90b
+
+% 4 1 0 1f48d05b3c34c2990bd9be2001434659
+
+% 5 1 0 022b018200ef220f13e899aa131310b7
+
+% 0 1 0 02d90a7699600a3f1ff9373d77403406
+
+% 0 1 0 1a8b049430f69fb817d4bbd64b2d14ff
+
+% 1 1 0 0bee6bda6e440c261952c24c0973a99b
+
+@ 0 2 0 1d8eefbc2030ff9104ed676766ea35f3
++ Dokumen yang tidak memiliki field wajib, atau memuat nilai dengan tipe yang salah, tidak dapat
++ didekode, dan galatnya menyatakan alasannya:
+
+% 2 1 0 049cf67b74bb1d1f0a7783e2e1780db0
+
+% 3 1 0 01a2636fdd0299ce1b7576df78b78c3a
+
+% 4 1 0 05ae2d59e08121be198fa7af7ca55980
+
+% 5 1 0 15d29aa82b7833830db4317497a53840
+
+% 0 1 0 12fb2af1ca47cdbd0a8d3e62f2ec37e9
+
+% 1 1 0 0027c7c69a174c2e1adf2793a72c2e75
+
+% 3 1 0 07ab9bc7a5f019ad10f1160af4c4f721
+
+% 4 1 0 0309a41f7efc620903c73a326158e7f6
+
+% 4 1 0 1a9f83f12eec02ae09166b7e3f404843
+
+% 5 1 0 057f515273fa81610fd007f7e6cca82c
+
+% 0 1 0 051764728a0c7245150f3d41e51f4cdd
+
+% 1 1 0 16e8df65da8eff3c187e23b20efb230f
+
+@ 0 1 0 0b82a69df0d0e55f0300841267e00d60
++ Stream berisi beberapa dokumen, yang dipisahkan oleh `---`, dibaca sebagai list:
+
+% 2 1 0 1c46847d2f270df81f49dfd008214735
+
+% 3 1 0 0724a3e778d19ce91a95af150dc723e1
+
+% 4 1 0 186e83fba13e3743192e45069dee1e55
+
+% 0 1 0 191a11c9ba0f3ec30f3829a5891a5143
+
+% 1 1 0 04297d2c48f8d92915d1ed7c9b86c949
+
+@ 0 4 0 027ed9a358409a990d550e7169e97ac0
++ Sumber tidak harus berupa teks yang disimpan di memori. Parser membaca langsung dari
++ [stream](streams.md) byte atau karakter, mengisi ulang sambil berjalan, tanpa terlebih dahulu
++ menyatukan input. Karena itu, dokumen yang besar diurai tanpa pernah disimpan secara utuh, dan
++ penanda `---` yang terbelah di antara dua chunk tetap menjadi batas dokumen.
+
+@ 0 1 0 196677f70196bdf61933b52d135abadd
++ ### Mengodekan
+
+@ 0 2 0 10a757e817a7e0f71f021534b6f033ab
++ `in[Yaml]` mengodekan nilai sebagai `Yaml`, dan `show` menuliskannya sebagai teks bergaya block,
++ dalam pemformatan dalam cakupan:
+
+% 2 1 0 18f7511b017abb8f1c478f8eed1b5cc1
+
+% 0 1 0 0dd199fba6079d380f53b48f83fb7a3d
+
+% 1 1 0 007cdeada2b97dbc0e638085af6f5061
+
+% 3 1 0 013ee040875606021870f263b29e0685
+
+% 4 1 0 1b6344a1c3f0d2a602034d181caccb36
+
+% 5 1 0 19ea9008fd34d35918ed104caf2402e1
+
+% 0 1 0 119d173953674c651947ff72257da50d
+
+% 1 1 0 04f513faea47c28006aca06a3ca0ff4c
+
+@ 0 2 0 0c67c1365724b09d153f72795ec60201
++ `in[Text over Yaml]` mengodekan nilai langsung ke teks YAML, dalam `Yaml.Formatting` dalam cakupan,
++ dan `in[Data over Yaml]` menulis teks yang sama sebagai byte, dalam `Codepage` dalam cakupan.
+
+@ 0 4 0 0cc7d2559bed5cc6106f3066eaf1640c
++ Anotasi `@name` mengganti nama field dalam dokumen, persis seperti untuk
++ [JSON](json.md#renaming-fields). Sebuah enumerasi dikodekan dengan field diskriminator, yang dipilih
++ dengan mengimpor `yamlByTypeDiscriminable` atau `yamlByKindDiscriminable`, seperti halnya
++ [tagged union](json.md#tagged-unions).
+
+@ 0 1 0 144fe1e096ebc90c106331620bc1b49e
++ ### Field opsional
+
+@ 0 2 0 00da43a1c39f8650152b43b426b1a0b0
++ Field `Optional` memiliki tiga kebijakan, dari paket `optionalityOptions`, sebagaimana dijelaskan
++ dalam [Dekode](decoding.md#policies-for-optional-fields):
+
+% 2 1 0 1ff5e61f994af8121ff43395e4a39323
+
+@ 0 6 0 036317af79d8cacb11e020573f42104d
++ column  Kunci yang
++ column  Dibaca sebagai
++ column  Kecuali
++ row  dihilangkan dari mapping  `Unset`  `strictYamlAbsence` menjadikannya galat
++ row  diberi `null` eksplisit  `Unset`  `strictYamlNulls` menyerahkannya ke dekoder di dalamnya
++ row  ada tetapi ditolak oleh dekoder di dalamnya  galat  `lenientYamlFaults` membacanya sebagai `Unset`
+
+% 1 1 0 1108f27a8ae9366f01023988250e3bad
+
+% 2 1 0 08a7f2ed1d747c8615a9dad5db38053c
+
+% 0 1 0 195aba314ddcc2cc02bed8f4b63d5882
+
+% 0 1 0 011a29bfb6df42140902f24b44480b73
+
+% 0 1 0 0786e7004c1af1c81d2c1e55a8457ed5
+
+% 0 1 0 1f642bece0f7f0f90c065fdc4b2e77a7
+
+% 0 1 0 018cc1224ee4ef13106f0801feee552b
+
+% 1 1 0 1f8d0b13609f14b7147baa99657b53af
+
+% 3 1 0 0e08145c3e9adb6d1f72ac91115576a3
+
+% 4 1 0 039b58e7697a1f310135a04af4a32b80
+
+% 5 1 0 00fee5e4ba274ec20ff2ce3d635662f7
+
+% 0 1 0 02e8d6b67100447e1405fcbd9ea217f7
+
+% 0 1 0 1f2a89d1afebd467031e1c016c6ba9ae
+
+% 1 1 0 07661fb9861c46ee0c745ac12530a0d2
+
+@ 0 1 0 0d2f1e153cbfefce0b7d5dd9ce281ee9
++ ### Skalar, pengutipan, dan gaya block
+
+@ 0 1 0 02db47b9e5545f5d0f6471f7f7df413d
++ Sebagian besar kejutan YAML terletak pada skalarnya. Setiap gaya ditangani sebagaimana dinyatakan
++ spesifikasi:
+
+% 2 1 0 0f719eb6d1d474530f924bee4adf0ab1
+
+@ 0 7 0 1500b883a444c8fa1a98172c4f3e8af1
++ column  Skalar
++ column  Di-resolve sebagai
++ row  `true` polos  boolean
++ row  `42` polos  bilangan bulat
++ row  `~` atau `null` polos  null
++ row  `'…'`, berkutip tunggal  teks, tanpa escape; tanda kutip digandakan untuk menyertakannya
++ row  `"…"`, berkutip ganda  teks, dengan himpunan escape lengkap
+
+% 1 1 0 0c3fbeceeba0bbf903c568b1b7e6337d
+
+@ 0 1 0 087d225fac337bcd17742aafdec18c4c
++ Skalar berkutip selalu berupa teks, sehingga `"42"` tetap menjadi string:
+
+% 2 1 0 14f3ad7c92cfb81310410067295aa960
+
+% 3 1 0 1de6c70c5ead05d10d14e5250f002516
+
+% 4 1 0 1f379725da7c35401e621825af3e278a
+
+% 5 1 0 1dd9a43c42ec18751f6450e071c00e33
+
+% 0 1 0 10660e0f622b434405cbd932e1e19c9e
+
+% 1 1 0 14847fd70936fad819affa3280802e02
+
+@ 0 2 0 1a27437cc12161b518bda77aee87dcdc
++ Skalar block membawa penanganan baris barunya sendiri. Skalar ini memiliki indikator gaya, dan
++ indikator *chomping* opsional untuk baris baru di akhir:
+
+% 2 1 0 08e0836100477ac415cfad6546759e77
+
+@ 0 7 0 0e7320a2a9d100731dc5d8ed793deb0a
++ column  Indikator
++ column  Efek
++ row  `|`  mempertahankan pemisah baris
++ row  `>`  melipat pemisah baris menjadi spasi
++ row  tanpa indikator chomping  mempertahankan satu baris baru di akhir
++ row  `-`  membuang baris baru di akhir
++ row  `+`  mempertahankan setiap baris baru di akhir
+
+% 1 1 0 0c614b84d15a61d51369e3caf97ccf7c
+
+% 3 1 0 149ee8c3742cfc64044750a4201e7f1b
+
+% 4 1 0 0aa08463912ed75713e8caf5ecb0b910
+
+% 5 1 0 177f095b5470fb351d8bc32cea7168bc
+
+% 0 1 0 09edc3d4d1c6818700e2318be9369ddd
+
+% 0 1 0 0b533adee1be45a315ba9cfbd9d25c03
+
+% 0 1 0 0f8598b4fee101c60feb72c54f5f69d6
+
+% 1 1 0 16e9b7b74042a09a00b1919cf0f6c403
+
+@ 0 3 0 1af17e0d05449bb20b8b081a1a0a09db
++ Komentar diabaikan di mana pun komentar boleh muncul, baik setelah skalar maupun pada barisnya
++ sendiri. Spasi putih di awal, spasi putih di akhir, dan spasi putih di ujung baris semuanya
++ diperlakukan sebagaimana diwajibkan oleh spesifikasi.
+
+@ 0 1 0 140952e0eb3777530cc4641fed18cda7
++ ### Tag
+
+@ 0 2 0 0a1735fd28f6416416faf12c75ef59c7
++ Sebuah tag menggantikan tipe yang seharusnya diberikan kepada konten skalar. Dengan cara inilah YAML
++ menyatakan "bilangan ini adalah string", dan kebalikannya:
+
+% 2 1 0 1cfc57b7d017e3a21b061bac5bd51c07
+
+% 0 1 0 149748a466abfd5a142dc31eb38f88c8
+
+@ 0 6 0 1a32d64ca2a6096400fbbc056562c917
++ column  Me-resolve skalar sebagai
++ row  `!!str`, `!`, `!!`  teks
++ row  `!!int`  bilangan bulat
++ row  `!!float`  desimal
++ row  `!!bool`  boolean, dari `true`, `True`, atau `TRUE`, dan demikian pula `false`
++ row  `!!null`  null
+
+% 1 1 0 02d23883da0f8c64149e2ad0a56e7891
+
+% 3 1 0 13127530e1b962021cc87632979728a8
+
+% 4 1 0 1222240f98d00d861f3c4254133ac655
+
+% 5 1 0 054f1938d53d6cfa0e02209ac49566ef
+
+% 0 1 0 0f3ef0f8c21aeb8e095ac03312f0b850
+
+% 0 1 0 0f3ffc644122cdad0ce3e778117c60b6
+
+% 0 1 0 054f76e243e996391d145fb52e0b45fc
+
+% 1 1 0 1aff50b91d71deb70f2336eae6842d3c
+
+@ 0 1 0 1e19762dff34ff1209e9778a33ecd666
++ ### Anchor dan alias
+
+@ 0 3 0 0dc19db19923f1170ed13afc722f4cde
++ Sebuah anchor menamai sebuah node, dan sebuah alias merujuk kembali kepadanya, sehingga dokumen
++ tidak perlu mengulang dirinya. Alias di-resolve saat dokumen dibaca, apa pun node yang diberi anchor:
++ skalar, sequence atau mapping bergaya flow, atau seluruh block.
+
+% 2 1 0 005ac46d00a3283c0120a3665fcaa617
+
+% 0 1 0 19353408f6c119d81fd66cf85d05416e
+
+% 1 1 0 110eb69c35ba84e603869b3547279dbf
+
+% 3 1 0 02129245b0517c740b91d9aab5c80209
+
+% 4 1 0 16a6fe3414d75d3e1db844c8996f9852
+
+% 5 1 0 13fa45e9374488f30222b67c549d80f9
+
+% 0 1 0 118ac1016899fe650220ea0a2c1bc324
+
+% 0 1 0 1a837f5cc2c02f830c6ddf1b05f70605
+
+% 1 1 0 0599f514b21d9ae30ebb37d3f14518d3
+
+@ 0 2 0 0bde4e4e52ae69b70394c02fe1e5b535
++ Inilah yang membuat berkas konfigurasi YAML ringkas, dan yang membuat parser yang naif salah
++ menanganinya.
+
+@ 0 1 0 0046f691710be508029fc35f23a44a2f
++ ### Menulis YAML secara literal
+
+@ 0 3 0 1ae542b9791d466b06273847791da2ec
++ Interpolator `y"…"` menulis YAML secara langsung. YAML itu diperiksa pada waktu kompilasi, dan
++ nilai-nilai disubstitusikan ke dalamnya. Literal yang sama membongkar dokumen dalam sebuah pola,
++ seperti halnya [`j"…"`](json.md#matching-json):
+
+% 2 1 0 0676ca010bfd7fee07badf49bec2d40c
+
+% 0 1 0 1a8b5d78ec8ed14c1c6038f705c9cca6
+
+% 0 1 0 1c6e9dd709006e4a15132d4a3007ff3f
+
+% 0 1 0 1ce64b2cb893507c030499b2e96ad96a
+
+% 0 1 0 1b7b4d6360cc336e15b0932c0f404fb3
+
+% 0 1 0 0a99ce6c794dab090d03d402ed727236
+
+% 1 1 0 1b5f2a7c888a90871c3fdd676412b333
+
+% 3 1 0 113b5dda3b701dd8037be254519c743c
+
+% 4 1 0 1e1aec30a23987b41db608d9083dbd89
+
+% 5 1 0 0ca39a0a7c7e180c156e9b8917caa143
+
+% 0 1 0 0a13a1c94aae08d60f8da4ea07113a73
+
+% 1 1 0 077384d7df096f431798fb4b39247d3b
+
+@ 0 1 0 0a429356bc825bc3171873cfbd26352d
++ ### Menavigasi dan memperbarui
+
+@ 0 2 0 13c3e803a0d934c11fa514204fdf7bd0
++ Dengan akses dinamis diaktifkan, sebuah field dibaca sebagai anggota, dan memberikan nilai ke sebuah
++ field menghasilkan dokumen baru. Memberikan `Unset` menghapus sebuah field:
+
+% 2 1 0 10cf9f7d25c4178c0d0929ca7572059c
+
+% 0 1 0 179cf107e87a2dd21e14f123c29d7d36
+
+% 0 1 0 19576eb6051b3d5e02fc63895d25d6a6
+
+% 1 1 0 1a5a35a1d3af0c0410e939de94a4b3b5
+
+% 3 1 0 0c18e7c98c204c9c07b2268d0aaf96c6
+
+% 4 1 0 0ef06e91458b6b56106586f039c2028e
+
+% 5 1 0 0db392656218f9f508b015427e49addf
+
+% 0 1 0 19141bb6c6eda77b037c4104871ad0b3
+
+% 0 1 0 1fbd83c807dc6ad811b2f8a90ab43165
+
+% 1 1 0 11a7c1d47a2fcd4b16682871442d585b
+
+@ 0 3 0 0d5522b8ed25ec6a0b3f1abd6e6f7b96
++ Impor ini memberikan izin `Yaml is Dynamical` kepada sisa cakupannya. `dynamically[Yaml]:` justru
++ memberikannya kepada satu blok saja, sebagaimana dijelaskan dalam
++ [JSON](json.md#fields-as-members).
+
+@ 0 2 0 0f798bd7b491b4100061060129799de8
++ Perubahan yang lebih dalam melalui [lensa](optics.md), dengan optik seperti `Each` dan `Filter` untuk
++ menjangkau banyak elemen sekaligus:
+
+% 2 1 0 0e08bbad3911c06d138bf0dea8dc7598
+
+% 0 1 0 0678876c8cd11ffb1ea44b7fda0845a7
+
+% 1 1 0 08f1c9525685563b03f49b50ae7e40c5
+
+@ 0 1 0 0dcce88508e255700e2daae9d9475b9b
++ ### Posisi dan galat yang terakumulasi
+
+@ 0 3 0 1bfce378ea970beb03deef3d4b959ac0
++ Membawa `parsing.trackPositions` ke dalam cakupan menyalakan pelacakan, seperti halnya untuk
++ [JSON](json.md#source-positions). Setiap nilai kemudian mengingat baris dan kolomnya, sehingga
++ kegagalan dekode dapat menunjuk ke dalam berkas sumber. Itulah perbedaan antara "field missing" dan
+
+% 0 1 0 0d1f88dd0cfcf8421acffdad585f5cf5
+
+% 2 1 0 1403d13b18232b2319b85782f41d09c9
+
+% 0 1 0 0486d8c05db7d50203b07ad1a55e9c35
+
+% 0 1 0 1203640f67749f1d1b345b2ac19c757e
+
+% 0 1 0 13604c4013e97f0d122a8823bd8805c3
+
+% 1 1 0 093d4239de9086a21f55f012eb26af56
+
+@ 0 4 0 0a69bcbfccc87d1d1a2833f23022b4fe
++ Di bawah strategi yang [mengakumulasi kegagalan](errors.md#accumulating-failures), dekode
++ mengumpulkan setiap kesalahan dalam dokumen alih-alih berhenti pada yang pertama. Masing-masing diberi
++ tag dengan path-nya, seperti `#/age` atau `#/email`, sehingga masalah-masalah seluruh berkas
++ konfigurasi dilaporkan bersama-sama.
+
+@ 0 1 0 1b0aa8579bdb15441c061be469a6523b
++ ### Bilangan
+
+@ 0 3 0 128ea99a1019848a141c524d371386d0
++ Bilangan YAML, seperti bilangan JSON, tidak memiliki batas presisi. Bilangan di luar jangkauan `Long`
++ atau `Double` disimpan dengan tepat, sebagai desimal berkode biner. Karena itu, identifier yang
++ panjang atau desimal yang presisi yang dibaca dari berkas konfigurasi tidak pernah dibulatkan diam-diam
++ di tengah jalan.
+
+@ 0 1 0 10246ca00ae1b3ed129e48cb651099b9
++ ### Melewati pohon
+
+@ 0 4 0 06b64ce2c29df0a51edfb64bb8ad29c5
++ Konversi di atas semuanya melalui pohon. Teks diurai menjadi `Yaml` lalu didekode, atau nilai
++ dikodekan menjadi `Yaml` lalu dituliskan. Sebagai gantinya, sebuah rekaman dapat membawa parser dan
++ pencetak *langsung*, yang diturunkan sekali ke dalam pendampingnya dengan `derives Yaml.Direct`. Satu
++ impor kemudian memilih jalur untuk setiap rekaman dalam cakupan, seperti halnya untuk
+
+% 0 1 0 147b7492476da1b40c2661c55ecfbb2e
+
+% 2 1 0 078bdc01d0a64fed18c8f1781f0c270e
+
+@ 0 6 0 131ebd53d09d6dd5169459d744636d9f
++ column  Impor
++ column  Untuk rekaman
++ column  Untuk tipe lain apa pun
++ row  `codecs.direct`  parser dan pencetak langsung  codec pohon, kecuali tipe itu memiliki instans langsungnya sendiri
++ row  `codecs.derived`  codec pohon, bahkan ketika instans langsung berada dalam cakupan  codec pohon
++ row  `codecs.strict`  parser dan pencetak langsung  galat kompilasi yang menyebutkan tipenya, kecuali tipe itu memiliki instans langsungnya sendiri
+
+% 1 1 0 099c17edc222ba160e60ca5c9e2bcb67
+
+@ 0 2 0 0a2e10fc7effec92067b334e1ca139c9
++ Tipe yang bukan rekaman adalah enumerasi atau hierarki sealed. Mode-mode ini saling menggantikan,
++ jadi impor salah satunya saja.
+
+@ 0 2 0 0d3ccd1237a9d65d0942f5fe99678afa
++ Pencetak langsung menulis teks sebuah rekaman langsung dari field-field-nya, tanpa membangun pohon.
++ Teksnya sama dengan yang ditulis oleh `show`.
+
+@ 0 4 0 0b8e90037d9172f30e531b6d7fe34745
++ Parser langsung membaca field-field langsung dari node-node dokumen yang telah diurai. Tidak ada
++ `Yaml` yang dibangun di sekitar node mana pun, dan tidak ada codec yang dicari untuk setiap field.
++ Namun dokumen tetap diurai secara utuh terlebih dahulu. Anchor dan alias berarti sebuah node dapat
++ merujuk kembali ke node mana pun sebelumnya, sehingga sebuah rekaman tidak dapat dibaca sebelum
++ seluruh dokumen tersedia.
+
+@ 0 1 0 0c7fa39597dc86da02895b6f5b8714e7
++ ### Kesesuaian
+
+@ 0 4 0 0edab5b3016405931dc7bb7627a543b5
++ Parser diperiksa terhadap [suite tes YAML](https://github.com/yaml/yaml-test-suite), kumpulan kasus
++ bersama milik komunitas, termasuk kasus-kasus yang dirancang untuk merusak parser. Kasus di luar
++ subset yang didukung dicatat sebagai celah yang diketahui, bukan dilewati diam-diam, sehingga
++ cakupannya dinyatakan dan bukan sekadar diklaim.
+
+@ 0 1 0 000bdbf872001d411d65b3d1651c5343
++ ### YAML melalui HTTP
+
+@ 0 3 0 1a06c494c5d2416e0ce5aa68e2d05a46
++ Nilai `Yaml` adalah body permintaan atau body respons, dengan tipe media `application/yaml`, dan body
++ diurai kembali menjadi `Yaml` saat tiba. Karena itu, API YAML dikonsumsi dan ditawarkan dengan kode
++ yang sama seperti [API JSON](json.md#json-over-http). Hanya tipe formatnya yang berbeda.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 1 0 1a899cd431eeb2681e3b2cac7892b702
++ - [Anotasi](annotations.md), [CBOR](cbor.md), [CSV](csv.md), [XML](xml.md),
++   [alamat jaringan](network-addresses.md), dan [OpenAPI](openapi.md) berbagi codec YAML dan membawa
++   dokumennya.

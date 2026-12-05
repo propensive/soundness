@@ -1,0 +1,373 @@
+jiku 2 language
+
+@ 0 1 0 02ecc937dbb159b71208afd09a136979
++ ## Lingkungan
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 5 0 1f4a0217595030e30da9f9c695495c16
++ Lingkungan sekitar sebuah program tersedia sebagai [nilai kontekstual][contextual value]
++ bertipe: variabel lingkungannya, properti sistem JVM, dan direktori kerja tempat program itu
++ dijalankan. Membaca sebuah variabel memberikan nilai dengan tipe yang seharusnya dipegangnya. Itu
++ adalah `Int` di tempat yang mengharapkan bilangan bulat, dan path di tempat yang mengharapkan
++ path. Variabel yang tidak diset memunculkan galat bertipe. Ia tidak pernah memberikan `null` atau
++ string kosong.
+
+@ 0 3 0 015f26dff1bbb7000c829477fb8cc651
++ Setiap sumber input ambien adalah sebuah [kapabilitas][capability], yang disediakan sebagai
++ [given]. Karena itu, ketergantungan program pada lingkungannya terlihat dalam signature-nya, dan
++ sebuah tes dapat memberinya lingkungan yang tetap sebagai pengganti lingkungan yang sebenarnya.
+
+@ 0 1 0 0cd6373e452f926a1c374fa2b2758408
++ ### Tentang lingkungan
+
+@ 0 5 0 03075a674c05ac7b1d5716868a67c5b5
++ Nilai-nilai yang diwarisi program ketika dimulai, dalam bentuk mentahnya, adalah sekumpulan string
++ tanpa tipe yang dijangkau melalui pemanggilan statis global. `System.getenv` mengembalikan
++ `String` atau `null`. Properti yang seharusnya berupa bilangan datang sebagai teks. Tidak ada yang
++ mencatat bahwa sepotong kode bergantung pada diset-nya variabel tertentu. Ketergantungan itu tidak
++ terlihat, dan penguraiannya diserahkan kepada setiap pemanggil untuk dikerjakan dengan benar.
+
+@ 0 6 0 03b320b4b5d134b2107de4928afb4bf1
++ Di sini setiap sumber adalah sebuah kapabilitas. `Environment`, `System`, dan `WorkingDirectory`
++ adalah nilai kontekstual yang dibutuhkan sebuah metode ketika metode itu membaca darinya, sehingga
++ ketergantungannya ada di dalam tipe, sebagaimana dituntut oleh
++ [signature jujur](../../philosophy/honest-signatures.md). Setiap pembacaan didekode ke tipe yang
++ diharapkan, dan gagal secara terang-terangan ketika nilai yang wajib tidak ada. Dan karena
++ kapabilitas itu adalah given, mengganti lingkungan dengan lingkungan yang terkendali, untuk sebuah
++ tes atau untuk men-sandbox sebuah komponen, cukup dengan impor yang berbeda.
+
+@ 0 2 0 11a1ece0411a31510d2d668c2872ebdb
++ Semuanya berasal dari paket `soundness`. Lingkungan dan properti sistem yang sebenarnya disediakan
++ melalui impor, dan impor terakhir memungkinkan contoh-contoh mencetak hasilnya:
+
+% 2 1 0 14a3807827e8d0921cc320532bb7433e
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 18ae396b9904f6e1093e5037604e75ac
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 049ee78ccae9490c10df891508d8f166
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 059ff7877f398f380499306372d8cd5d
++ ### Variabel lingkungan
+
+@ 0 3 0 0af32cce4486a0a405e09a36f59aafb2
++ Sebuah variabel dibaca sebagai anggota dari `Environment`. Namanya ditulis dalam camel case, lalu
++ diterjemahkan ke bentuk konvensional huruf besar dengan garis bawah, sehingga `Environment.editor`
++ membaca `EDITOR`. Hasilnya memiliki tipe yang diketahui dipegang oleh variabel tersebut, didekode
++ dari teksnya:
+
+% 2 1 0 1622687a52eca0db15555bd26a895da6
+
+% 3 1 0 09dd93c4b093930502c88e3a5e2426fe
+
+% 4 1 0 09db27c50f51f26b13639ad956ca1963
+
+% 0 1 0 01fb7de4eedb635b1e2169faee540e72
+
+% 0 1 0 05875ba84d77f669016a0911ae2b2153
+
+% 1 1 0 1565295db44408190e6645dd8b567bc7
+
+@ 0 2 0 1a4c3cb60f40553603cec9d2753ddaef
++ Variabel yang tidak diset memunculkan `Environment.Error`. [Strategi][strategy] dalam cakupan
++ mengubahnya menjadi eksepsi, nilai yang absen, atau kegagalan yang ditangani, sesuai pilihan
++ pemanggil:
+
+% 2 1 0 005526aacc341e93070f69f1d603de05
+
+% 3 1 0 1dd9aac1ce5b73e712aaf85c09a7e7b7
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 1dd6fbdc73f73ea20de1428bafef190e
+
+% 1 1 0 14159f5d34f7cdc30e5283652bee8098
+
+@ 0 1 0 02498f0f4c0d2bc70bd3a361d1aa1ec7
++ ### Menimpa untuk satu blok
+
+@ 0 4 0 09d4af88062f38c30497c62be36a06aa
++ Lingkungan adalah sebuah kapabilitas, sehingga sebuah blok dapat dijalankan terhadap lingkungan
++ yang berbeda. `Environment` adalah satu fungsi, dari nama variabel ke nilainya yang
++ [opsional](optional-values.md). Lingkungan yang dibangun untuk sebuah tes, atau yang melapisi
++ penimpaan di atas lingkungan sebenarnya, hanya beberapa baris, dan given dalam cakupan yang lebih
++ sempit lebih diutamakan:
+
+% 2 1 0 138ea1627817115f0332fa7b7787290a
+
+% 3 1 0 147f3b0df5e7948b0ca2474de7eec801
+
+% 4 1 0 1d5f65d053b3ce62149218c65a6fdde0
+
+% 0 1 0 0e34db07470cb8631aaef2f9ede40b25
+
+% 0 1 0 033031f22ce2c04c131b7483cf8efa39
+
+% 0 1 0 0087b51859712c2608cc53ba6fb67a42
+
+% 1 1 0 072cb5b236d114051fc277f608e8ff1f
+
+@ 0 5 0 13ff13aa9c7d67f01032cff008ed98e2
++ Mengganti dengan lingkungan yang sama sekali berbeda menggantikan setiap pencarian di dalam
++ cakupannya. `environments.emptyEnvironment` adalah salah satunya, dan kode yang membaca lingkungan
++ kemudian dapat diuji tanpa bergantung pada mesin tempat kode itu berjalan.
++ `systems.emptySystem` melakukan hal yang sama untuk properti sistem, sehingga sebuah tes juga
++ tidak perlu bergantung pada JVM yang kebetulan menjalankannya. [Pengujian](testing.md) membahas
++ sisa hal yang dibutuhkan sebuah tes.
+
+@ 0 5 0 1a79c57c68d77d881b37af5256ef852d
++ Tes bukan satu-satunya kasus. Sebuah [daemon](daemons.md) yang tetap berjalan melayani invokasi
++ dari banyak shell berbeda sepanjang masa hidupnya, masing-masing dengan lingkungannya sendiri, dan
++ lingkungan global JVM adalah milik shell mana pun yang kebetulan memulai daemon tersebut.
++ Mengambil lingkungan sebagai kapabilitas itulah yang memungkinkan setiap invokasi dilayani
++ terhadap lingkungan tempat invokasi itu sebenarnya berasal.
+
+@ 0 4 0 129db9435ba56ff2015a28d047e34c3c
++ `variables` menetapkan satu variabel untuk satu blok. Variabel itu dinamai dalam camel case, dan
++ ditetapkan dalam bentuk konvensional huruf besar, sehingga `gitIndexFile` menjadi
++ `GIT_INDEX_FILE`. Variabel itu ditetapkan di atas `Environment` dalam cakupan, sehingga
++ [subproses](processes.md) yang dijalankan di dalam blok tersebut mewarisinya:
+
+% 2 1 0 14e8550b371122631713b6c24a85df20
+
+% 3 1 0 0f67e7573e9ffbc01982fa8b21844203
+
+% 4 1 0 14d9066ba7ff653f1bbaaab438a59449
+
+% 0 1 0 12c41bd8f0a8a87c083c5d2f3853f2d0
+
+% 0 1 0 0197cf45f52c25220823cc6a42dee232
+
+% 1 1 0 0fd3e3b2e98054ab0b2ace85ab89e483
+
+@ 0 1 0 0ed839fb011403a807775b4744f0fa8a
++ ### Properti sistem
+
+@ 0 2 0 09eb88b654cc44b0094ebc3776c88bf8
++ Kedua sumber ini serupa karena sama-sama membawa pasangan kunci dan nilai tekstual ke dalam JVM.
++ Keduanya berbeda dalam asal-usulnya, dan dalam cara penamaannya:
+
+% 2 1 0 13f8425e361347c91bed84ca7f8e5658
+
+@ 0 7 0 166f134acec770990b725c61ca0f3bf2
++ column  Sumber
++ column  Berasal dari
++ column  Dinamai dalam
++ column  Contoh
++ column  Jika tidak ada
++ row  variabel lingkungan  shell yang memulai proses  huruf besar  `PATH`, `XDG_CONFIG_HOME`  `Environment.Error`
++ row  properti sistem  argumen `-D` untuk `java` itu sendiri  huruf kecil atau camel case bertitik  `default.log.directory`  `Property.Error`
+
+% 1 1 0 1d4dcaac7ef68757140a4e8055501f85
+
+@ 0 3 0 1b040e52040c7ea30837920da41841d3
++ Keduanya datang sebagai teks, dalam format yang hanya diketahui oleh program yang membacanya.
++ Itulah alasan untuk [mendekode](decoding.md) keduanya menjadi tipe terstruktur di tempat keduanya
++ dibaca, dan tidak meneruskan string ke dalam.
+
+@ 0 2 0 052c4c47566bf506132320769f497613
++ Properti sistem dibaca melalui `System.properties`. Nama bertitiknya ditulis sebagai path anggota,
++ yang diakhiri dengan sebuah aplikasi. Setiap properti didekode ke tipe alaminya:
+
+% 2 1 0 0747710122f72776171fe5727905c923
+
+% 3 1 0 060e573a5d07f6dd1a1dffcb54569acc
+
+% 4 1 0 0501bfd203b798c1112f9bae18bec90d
+
+% 0 1 0 12a1e1bc491721630f04516594eeda1f
+
+% 0 1 0 137db50d2b6d4a601342a6b8ec774e03
+
+% 0 1 0 0064dafdba23f7b00b67264a4a43b6f7
+
+% 1 1 0 092aec3eb777c1fb1d15f73594568c0a
+
+@ 0 2 0 0793ace4eafa190e17b4699158e9f8cb
++ Properti yang tidak didefinisikan memunculkan `Property.Error`, yang ditangani seperti galat
++ lainnya.
+
+@ 0 1 0 182fee2537af9aac12dad11599dbe861
++ ### Direktori kerja
+
+@ 0 4 0 0740a89be5aa137f1f20295a7dc38666
++ Direktori tempat sebuah program diluncurkan adalah kapabilitas `WorkingDirectory`. Kapabilitas
++ itu diminta di tempat ia dibutuhkan, dan tidak dibaca dari sebuah global. Dengan
++ `workingDirectories.javaBaseWorkingDirectory` dalam cakupan, metode yang me-resolve
++ [path](paths.md) relatif terhadap direktori kerja mendeklarasikan kebutuhan itu dalam
++ signature-nya.
+
+@ 0 2 0 12752bb2d3e98e77070575a1ebd23cd8
++ `workingDirectory` memberikan direktori itu sendiri, dan `temporaryDirectory` memberikan direktori
++ sementara. Masing-masing di-resolve ke tipe path yang diminta.
+
+@ 0 1 0 0c79b0e645bd89551392f4a70e1320bf
++ ### Direktori standar
+
+@ 0 5 0 14151918d5c4235110523d5b3dcb48bd
++ [Spesifikasi direktori dasar XDG](https://specifications.freedesktop.org/basedir-spec/latest/)
++ menyatakan di mana data, konfigurasi, cache, dan status sebuah program seharusnya berada.
++ Spesifikasi itu menghormati lingkungan pengguna jika diset, dan kembali ke nilai bawaan
++ spesifikasi jika tidak. `Xdg` memberikan masing-masing direktori tersebut, beserta path pencarian
++ untuk data dan konfigurasi:
+
+% 2 1 0 098de8c5715a23291d6659f73d12e37f
+
+% 3 1 0 057fd012f73d8b7c05d28005b9ab4e17
+
+% 4 1 0 11b54c9161f7ec600dc0d9e5ee21f89d
+
+% 0 1 0 192f76a6c5156586131e417dd782493b
+
+% 0 1 0 040e2398c7e282e71d27fecdf295b29f
+
+% 0 1 0 158bf2ea191b01f40ad32bdc36d074df
+
+% 0 1 0 1cc5de73f635c2421a290e57eec26083
+
+% 1 1 0 0918ab30f32f7a531043523f2bfd8870
+
+@ 0 3 0 16c7fadb436e4b5a11ae698a0fd51099
++ `configHome` adalah `~/.config`, kecuali `XDG_CONFIG_HOME` menyatakan lain. Menggunakan
++ direktori-direktori ini, alih-alih `~/.myapp` yang ditulis langsung dalam kode, membuat
++ berkas-berkas program berada di tempat yang diharapkan oleh alat pengguna untuk pencadangan,
++ sinkronisasi, dan pembersihan.
+
+@ 0 4 0 1ae741f8dc6565dd0e9082fd49c48b6e
++ Tata letak konvensional sistem Unix juga bertipe. `Home` dan `Base` masing-masing adalah
++ `BaseLayout`: pohon objek bersarang yang menamai direktori-direktori di bawah home pengguna, dan di
++ bawah root sistem berkas. Menerapkan salah satunya, dengan tipe path sebagai argumen tipenya,
++ me-resolve-nya terhadap `Environment` dan `System` dalam cakupan:
+
+% 2 1 0 16c95cdda096b18f07ac59441a0c185c
+
+% 3 1 0 020f462c8f4d4c4e05dc6d9030fbef08
+
+% 4 1 0 02589c1a23f07d9f11d18552d5b6d7c8
+
+% 0 1 0 1b177e988e78ec5c01f37e110f6724ff
+
+% 0 1 0 18aa5d66544cfcc415815032b469bda7
+
+% 0 1 0 02711bf9ed7c1b7116c2f89e8d76e8f6
+
+% 1 1 0 0bff173fda8d7e340d87154680adaa5d
+
+@ 0 3 0 1537129b03aa494d1ae381b091fc2cea
++ Ini adalah `~/.config`, `~/.local/share`, dan `/var/log`. Setiap tata letak juga mengetahui apakah
++ ia dimaksudkan untuk ditulisi. `readOnly` bernilai `true` untuk `/usr` dan segala sesuatu di
++ bawahnya, di antara yang lain, sehingga sebuah program dapat memeriksa sebelum mencoba:
+
+% 2 1 0 0b84e0f9201153020ad97e450efd5ab4
+
+% 3 1 0 1587fb5048df5d1c1c93530af99e12ea
+
+% 4 1 0 13c6442abd98870b1e9bcf81e27223b5
+
+% 0 1 0 01e27cf7aa410f7e1a1b5dc22f7bb01e
+
+% 0 1 0 1a5bc83eb82777e80a3ca2ac669c43a9
+
+% 1 1 0 0f03157811fde5630b7e36e4aea0bafc
+
+@ 0 2 0 1959a177ca929bde1a2651b424e44be2
++ Tata letak tersebut tercantum selengkapnya, beserta nilai `readOnly`-nya, di bawah
++ [direktori standar](filesystem.md#standard-directories).
+
+@ 0 1 0 13486d6f9a5b7b740dde3aa3ee6c18d1
++ ### Mesin
+
+@ 0 5 0 1cfcc022a80c8dbf1364fe0f6fa71664
++ `Architecture` menamai prosesor tempat sebuah program berjalan. Nilainya diurai dari laporan
++ platform itu sendiri menjadi nilai bertipe, seperti `X86(64)`, `Arm(64)`, atau
++ `Ppc(64, littleEndian = true)`. Karena itu, kode yang harus memilih pustaka native, atau jalur
++ dalam kode, berdasarkan arsitektur, melakukan pencocokan pada sebuah nilai, dan bukan pada string
++ yang ejaannya berbeda-beda antarplatform.
+
+@ 0 2 0 17eb266b7d8e03df0326ab3a4b615ca0
++ `Os` melakukan hal yang sama untuk sistem operasi. Nilainya didekode dari berbagai ejaan yang
++ dapat dimiliki properti `os.name`, dengan mencocokkan awalnya, tanpa memedulikan huruf besar-kecil:
+
+% 2 1 0 1cd02157f38cd6cb1e84b3829323f10c
+
+% 0 1 0 1503943567fd01b60ea504684a530e76
+
+@ 0 2 0 0f7c72458f9673a010554150aa17e4ef
++ column  Ketika `os.name` diawali
++ column  Contoh
+
+% 0 1 0 024196069791c3ff17cd76cd7e5aacb5
+
+@ 0 1 0 0d06f25253aecfc41d8bdbfe7f7efb5e
++ row  `Os.MacOs`  `mac` atau `darwin`  `Mac OS X`
+
+% 0 1 0 0fcdc034bcb2abf104e692e41060fcaa
+
+% 0 1 0 1022241faf4c037f155d24ddc90b373c
+
+% 0 1 0 140ef6718ad3c2f9083e41f3bc5d8927
+
+% 0 1 0 0fe65a713aa341341f76818171a8a466
+
+@ 0 1 0 1e44bd1021c2ff85100b5961ec34dbed
++ row  `Os.Solaris`  `sunos` atau `solaris`  `SunOS`
+
+% 0 1 0 053188984e93bd3d1018cd907db7e46c
+
+@ 0 1 0 04aa89d2b7f5c79014d8911a5748ef7f
++ row  `Os.Other(name)`  hal lainnya, disimpan sebagai `name`
+
+% 1 1 0 15f08a2f64092c5a1a6546301aaf8ca6
+
+@ 0 3 0 1d44edf3ba7b445b097c335495c5ca69
++ Keduanya dibaca dari `System` dalam cakupan, sehingga sebuah tes dapat menjalankan kode yang sama
++ seolah-olah di platform lain, dengan memberinya `System` yang tetap. Program yang, misalnya,
++ menentukan rilis yang akan diunduh, melakukan pencocokan pada pasangan tersebut, dan bukan pada
++ teks mentah sebuah properti:
+
+% 2 1 0 17052f3236c1cfcd06bec1fb1882caa4
+
+% 0 1 0 01aee804b461ce5e145cbaa09d16540e
+
+% 0 1 0 06064934c25a5a2b0968cff6ffacb827
+
+% 0 1 0 160922db636a257d18651f073eb95a22
+
+% 0 1 0 14f497c0d0407be51ca8861e7a488e45
+
+% 0 1 0 1674bbfce8add2730c02ae647ff8ca43
+
+% 0 1 0 1c28eeef0e96b6710c212bf3fa90d339
+
+% 1 1 0 16f735493bdba72402ae30a43ed9824e
+
+@ 0 3 0 1e7ae87f5522e3121732680ee020df69
++ Aspek ketiga dari platform adalah mesin virtual itu sendiri. `Vm` menamainya, dan di sanalah
++ peristiwa-peristiwa yang dimunculkan VM dicegat: penghentiannya, eksepsi yang tidak tertangkap,
++ dan garbage collection. [Konkurensi](concurrency.md) menjelaskan `Vm.intercept`.
+
+@ 0 3 0 1088402f2d869fb401cbaf32c021fbc2
++ `termcaps.environmentTermcap` melaporkan apa yang dapat dilakukan [terminal](terminal.md).
++ Ia menentukan kedalaman warna dari `COLORTERM` jika diset, dan dari `tput` jika tidak, sehingga
++ keluaran bergaya menurun dengan benar pada terminal yang tidak dapat menampilkannya.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 4 0 0b77120f3bb4482b0cac5a6b24ab3926
++ - [Antarmuka baris perintah](cli.md) membaca argumen program dengan cara bertipe yang sama.
++ - [Proses](processes.md) memulai program lain, yang mewarisi lingkungan dalam cakupan.
++ - [Sistem berkas](filesystem.md) membaca dan menulis berkas-berkas yang disimpan di direktori ini.
++ - [Classpath](classpath.md) membaca classpath dari properti sistem, dan
++   [internasionalisasi](internationalization.md) membaca locale dari lingkungan.

@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 15 0 1a577346faef63ba19f24433df1356b1
++ - [JSON](json.md) — penguraian, akses bertipe, pembangunan, skema dan validasi
++ - [YAML](yaml.md) — penguraian, tag, anchor dan pengodean
++ - [XML](xml.md) — node, namespace, XPath dan skema
++ - [CBOR](cbor.md) — pengodean biner mirip JSON, dengan tag dan notasi diagnostik
++ - [CSV](csv.md) — baris, header dan format, didekode menjadi case class
++ - [TEL](tel.md) — bahasa data berbasis indentasi, skema-skemanya dan penyuntingannya
++ - [Protocol Buffers](protobuf.md) — pesan, field dan kompatibilitas
++ - [Markdown](markdown.md) — penguraian, penampilan dan penulisan kembali
++ - [Pengodean basis](base-encoding.md) — Base64, heksadesimal dan alfabet lainnya
++ - [Data biner](binary-data.md) — mendeskripsikan, membaca dan menulis tata letak biner
++ - [Kompresi](compression.md) — mengompresi nilai dan stream
++ - [Arsip](archives.md) — ZIP, tar dan ar
++ - [Hashing](hashing.md) — digest, checksum dan hashing cepat
++ - [Kriptografi](cryptography.md) — enkripsi, penandatanganan, kunci dan sertifikat
++ - [Tipe media](media-types.md) — tipe media, dan tipe-tipe yang mengetahui tipe medianya sendiri

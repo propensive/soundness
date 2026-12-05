@@ -1,0 +1,103 @@
+jiku 2 language
+
+@ 0 12 0 10414adda7f6030c1052878bb4b577d8
++       산술은 타입클래스 인스턴스로 이루어지며, 각각 `inline`이고 크기를 키로 하므로, 크기가
++       맞지 않으면 컴파일되지 않습니다. 같은 크기의 두 벡터 사이의 `+`와 `-`(`.addable`,
++       `.subtractable`), 단항 `-`(`.negatable`), 그리고 스칼라에 의한(`.scalarMultiplicable`,
++       `.scalarDivisible`) 또는 같은 크기의 다른 벡터와의 요소별(`.vectorMultiplicable`,
++       `.vectorDivisible`) `*`와 `/`가 있습니다. 두 벡터의
++       스칼라곱은 `*`가 아니라 `dot`입니다. 스칼라는 오른쪽에 오며(`2*v`가 아니라 `v*2`),
++       결과는 요소가 결정하므로, 피트의 벡터에 미터의 벡터를 더하면 미터가 되고, 미터의 두
++       벡터의 요소별 곱은 제곱미터의 벡터입니다. 인스턴스가 아닌 연산인 `element`, `apply`,
++       `list`, `iarray`, `size`, `norm`, `map`, `unitary`, `dot`, `cross`는
++       `mosquito.internal`에 선언된 확장 메서드로, `import soundness.*`로 쓸 수 있으며,
++       각각 그곳에 페이지가 있습니다.
+
+@ 0 19 0 051f4a986e9269f30432c9e429db3606
++   entry .apply   `Affine[Double](a, b, c, d, e, f)`: 여섯 항목으로 만든 변환
++       고정된 맨 아래 행을 위해 요소의 `Zeroic`과 `Unital`, 그리고 `ClassTag`가 필요합니다.
++       `Matrix` 생성자와 달리 인라인이 아니므로, 호출 지점에서 그 결과가 `Affine`으로
++       보입니다.
++   entry .identity   `Affine.identity[Double]`: 항등 변환
++   entry .a   첫째 항목: x 배율
++   entry .b   둘째 항목: y 기울임
++   entry .c   셋째 항목: x 기울임
++   entry .d   넷째 항목: y 배율
++   entry .e   다섯째 항목: x 평행 이동
++   entry .f   여섯째 항목: y 평행 이동
++   entry .transform   `affine.transform(x, y)`: 점 `(a·x + c·y + e, b·x + d·y + f)`
++       인라인이며, 요소 자신의 타입에서 `Multiplicable`과 `Addable`이 필요합니다.
++       `Affine[Double]`은 점 하나를 `dmul` 여섯 번과 `dadd` 네 번으로 변환합니다. 이름으로
++       임포트합니다: `import mosquito.Affine.transform`.
++   entry .andThen   `first.andThen(next)`: `first`를 적용한 다음 `next`를 적용하는 변환
++       열 벡터 곱 `next*first`로, PDF의 행 벡터 곱 `first*next`에 해당하며, 여섯 개의 유효
++       항목에 맞게 특수화되어 있습니다. 요소의 `Multiplicable`, `Addable`, `Zeroic`,
++       `Unital`, 그리고 `ClassTag`가 필요합니다. 이름으로 임포트합니다:
++       `import mosquito.Affine.andThen`.
+
+@ 0 65 0 1b809a1fa94c090107ca8fa22b1778b5
++     entry .addable   같은 크기의 두 벡터 사이의 `v + w`: 요소를 쌍별로 더함
++         두 요소 타입에 대한 `value is Addable by value2 to result`와 `ClassTag[result]`가
++         필요한 인라인 인스턴스이며, 결과는 `Vector[result, size]`입니다. 요소 덧셈은 전개
++         지점에서 해석되므로, 두 `Vector[Double, n]`은 `dadd`의 루프로 더해지고, 물리량의 두
++         벡터는 quantitative의 단위 검사된 합으로 더해집니다:
++         `Vector(1.0*Foot, 1.0*Foot) + Vector(3.0*Metre, 4.0*Metre)`는 미터 단위입니다.
++         크기가 다르면 컴파일되지 않습니다.
++     entry .subtractable   같은 크기의 두 벡터 사이의 `v - w`: 요소를 쌍별로 뺌
++         `.addable`과 같으며, `value is Subtractable by value2 to result`가 필요합니다.
++     entry .negatable   `-v`: 모든 요소의 부호를 바꿈
++         `value is Negatable to result`가 필요합니다. `-Vector(1, -2, 3)`은 `Vector(-1, 2, -3)`입니다.
++     entry .scalarMultiplicable   `v*scalar`: 모든 요소에 스칼라를 곱함
++         `value is Multiplicable by scalar to result`가 필요합니다. `Vector(1, 2, 3)*2`는
++         `Vector(2, 4, 6)`이고, `Vector(1.0*Metre, 2.0*Metre)*2.0`은 미터의 벡터입니다.
++         스칼라는 오른쪽에만 오며, `2*v`는 정의되지 않습니다. 어떤 요소도 벡터와 곱해지지
++         않으므로, `Vector` 피연산자는 대신 `.vectorMultiplicable`에 도달합니다.
++     entry .scalarDivisible   `v/scalar`: 모든 요소를 스칼라로 나눔
++         `value is Divisible by scalar to result`가 필요합니다. `Vector(2.0, 4.0)/2.0`은
++         `Vector(1.0, 2.0)`이고, `Vector(7, 8, 9)/2`는 `Vector(3, 4, 4)`로, 요소가 나누는
++         방식대로 정수 나눗셈이 됩니다.
++     entry .vectorMultiplicable   같은 크기의 두 벡터 사이의 `v*w`: 요소를 쌍별로 곱함
++         아다마르 곱으로, `value is Multiplicable by value2 to result`가 필요합니다.
++         `Vector(1, 2, 3)*Vector(4, 5, 6)`은 `Vector(4, 10, 18)`이고, 미터의 두 벡터를 곱하면
++         제곱미터의 벡터가 됩니다. 스칼라곱은 `dot`입니다. 크기가 다르면 컴파일되지 않습니다.
++     entry .vectorDivisible   같은 크기의 두 벡터 사이의 `v/w`: 요소를 쌍별로 나눔
++         `Vector(8, 9)/Vector(2, 3)`은 `Vector(4, 3)`입니다.
++     entry .inspectable   한 줄짜리 디버그 표현: `⟨1 ∣ 2 ∣ 3⟩`
++         요소가 `Inspectable`인 모든 벡터에 쓸 수 있습니다. `∣` 구분자는 `Matrix`가 한 행의
++         요소 사이에 쓰는 것과 같습니다.
++     entry .showable   벡터를 높은 괄호 사이의 열로 렌더링함
++         `Vector(1, 3, 6).show`는 `⎛ 1 ⎞`, `⎜ 3 ⎟`, `⎝ 6 ⎠`의 세 줄이며, 요소는 가장 넓은
++         것에 맞춰 오른쪽 정렬됩니다. 요소가 둘인 벡터에는 가운데 줄이 없고, 요소가 하나인
++         벡터는 `( 42 )`입니다. 요소가 `Showable`이어야 하고, 크기가 `ValueOf`로 있어야 하며,
++         요소의 너비를 재기 위해 스코프에 `Text is Measurable`이 있어야 합니다
++         (`import textMetrics.uniformMetric`).
++     entry #data   요소 자신의 클래스로 된 동결된 `Array[element]^{}`로서의 구성 요소들
++   entry .element   `v.element(i)`: 0부터 세는 구성 요소 하나
++       인라인이므로 `Vector[Double, n]`에서의 읽기는 `daload`입니다. 범위 증명은 필요하지
++       않으며, 범위를 벗어난 인덱스는 예외를 던집니다.
++   entry .apply   `v(i)`: 0부터 세는 구성 요소 하나. `element`와 같음
++   entry .list   `List[element]`로서의 구성 요소들
++   entry .iarray   저장된 형태 그대로인 동결된 `Array[element]^{}`로서의 구성 요소들
++   entry .size   타입에 있는 크기에서 얻은, 값으로서의 구성 요소 개수
++   entry .norm   유클리드 길이: 구성 요소들의 제곱합의 제곱근
++       인라인이며, 요소로 되돌아오는 요소의 `Multiplicable`, `Addable`, `Rootable[2]`가
++       필요합니다. `Vector(3.0, 4.0).norm`은 5.0이며, 미터의 벡터는 미터 단위의 노름을
++       가집니다.
++   entry .map   `v.map(f)`: 각 구성 요소에 `f`를 적용한 같은 크기의 벡터
++       함수는 인라인이며 `Function1`을 거치지 않고 루프 본문에서 적용되므로, 기본 타입
++       요소가 도중에 박싱되지 않습니다. 결과의 `ClassTag`가 주어지면 요소 타입을 바꿀 수도
++       있습니다(`Vector(1, 2, 3).map(_.toString)`).
++       `Vector(1.0*Metre, 2.0*Metre).map(_*Metre)`는 제곱미터의 벡터입니다.
++   entry .unitary   같은 방향의 단위 벡터. `Vector[Double, size]`
++       각 구성 요소를 `norm`으로 나눕니다. `Vector(3.0, 4.0).unitary`는 `Vector(0.6, 0.8)`입니다.
++   entry .dot   `v.dot(w)`: 같은 크기의 두 벡터의 스칼라곱
++       쌍별 곱의 합으로, 요소의 `Multiplicable`이 주는 타입입니다.
++       `Vector(1, 2, 3).dot(Vector(4, 3, 7))`은 31이고,
++       `Vector(5*Inch, 2*Inch, Inch).dot(Vector(2*Inch, 3*Inch, 6*Inch))`는 22제곱인치입니다.
++       인라인이며 요소 산술은 호출 지점에서 해석됩니다. 크기가 다르면 컴파일되지 않습니다.
++   entry .cross   `v.cross(w)`: 3차원 또는 7차원의 벡터곱
++       벡터곱이 존재하는 유일한 차원인 `Vector[left, 3]`과 `Vector[left, 7]`에 대한 두
++       오버로드가 있으며, 각각 요소의 `Multiplicable`, `Addable`, `Subtractable`이
++       필요합니다. `Vector(1, 2, 3).cross(Vector(4, 3, 7))`은 `Vector(5, 5, -5)`로, 반교환적이며
++       두 피연산자 모두에 직교합니다. 7차원 곱은 파노 평면의 인덱스 삼중쌍을 따릅니다. 다른
++       크기는 컴파일되지 않습니다.

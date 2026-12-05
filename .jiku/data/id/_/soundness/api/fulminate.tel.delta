@@ -1,0 +1,825 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 13823121897fee7e15809ea5817ec9a2
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 087361cc8a07c1141306004178086fd1
++ info   galat sebagai nilai dengan pesan terstruktur: `Error`, `Message` dan `m"…"`, `Panic`, `Diagnostics`
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 0f5446647d39c8da0c3697c1cfbddf52
++     _Fulminate_ adalah kosakata kegagalan yang dipakai bersama oleh setiap pustaka Soundness.
++     Sebuah **galat** adalah nilai — case class yang memperluas `Error` — yang membawa field-field
++     bertipe yang menjelaskan apa yang salah serta sebuah **pesan** yang dibangun darinya; sebuah
++     `Message` bukan string melainkan nilai terstruktur, ditulis dengan interpolator `m"…"`, yang
++     menjaga setiap bagian yang diinterpolasi tetap terpisah dari kata-kata di sekitarnya
++     sehingga pesan yang sama dapat ditampilkan sebagai teks polos, teks terminal bergaya,
++     Markdown, atau HTML. Apa pun yang memiliki instans `Communicable` dapat diinterpolasi, dan
++     dengan cara itulah sebuah tipe memutuskan, sekali saja, bagaimana ia terbaca dalam prosa.
+
+% 2 1 0 0f9e3d4c5531ab800d01d764ae661f1f
+
+% 3 1 0 1ad955a1beb7cc0e140de402cb78b4d9
+
+% 0 1 0 15d9e9539b91fada08baa01cab1bcfc5
+
+% 0 1 0 020a0412c73473b41777c60a4749ff18
+
+% 0 1 0 180e0cad3e7b2b590a536e40f52fbaac
+
+% 0 1 0 144efdc0424766891a05274f1b987c82
+
+% 1 1 0 0b44d0d6bfba20d703b0e50008dd914d
+
+@ 0 6 0 0ae7822513db22b804469eb30be867c2
++     Sebuah tipe galat memiliki kode bolt — `Error(25, 1, 0)`, galat pertama dari modul kedua
++     puluh lima, adalah `↯/s.25.1` — yang stabil antarrilis, tidak pernah dipakai ulang, dan
++     didokumentasikan di `doc/errors/25.1.md`; penyebab-penyebabnya yang berbeda adalah case dari
++     enum `Reason` yang memperluas `Clarification`, masing-masing diberi nomor di dalam galat itu
++     (`↯/s.25.1.1`), dan masing-masing ditampilkan melalui `Communicable`-nya sendiri. Sebuah
++     galat lengkap, dibangun langkah demi langkah (900 mewakili nomor modul tempat galat itu
++     berada):
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 0ae1a21f912c45ef17a8dd4ca99a798a
++       label Galat dengan sebuah pesan
+
+% 1 1 0 0328d1534a36af590237e09ac5593eea
+
+% 2 1 0 0b11842f1e079a7c10806ffb42ea1fc2
+
+% 4 1 0 1743357d284a3aed0122a77f73a2ac3d
+
+% 0 1 0 09fabbabb96b7b7b1f9f53862768f12a
+
+% 0 1 0 01c2873408e850f10adc1b68e6bab1c1
+
+% 1 1 0 19a8dc7a790845e70c37c28bf854a679
+
+@ 0 1 0 15e0d275ed3ff6400dd1654f8419c734
++       label Dengan sebuah nomor, untuk katalog
+
+% 1 1 0 068e2a721018f5a6190b9cd3a332965d
+
+% 2 1 0 0fd7c9b0199bb0830e02c95064297f92
+
+% 4 1 0 127eda6eff15b0541b2f45911cc4a3e3
+
+% 0 1 0 003cadc07451c21106f2dcb9aaff95fe
+
+% 0 1 0 16b6f5bddc917a791598712c48679a21
+
+% 0 1 0 1f3bf6b677165efc094c7326fac365e8
+
+% 1 1 0 139e2da6efee7c150d71e0cf12b4f3ec
+
+@ 0 1 0 1106b721b26c20a10a190d88c308de62
++       label Dengan sebuah alasan, yang diberi nomor di dalamnya
+
+% 1 1 0 194f8f947e6be87311bb8378d41d49c1
+
+% 2 1 0 111706587623671c018395dd8f0c261a
+
+% 0 1 0 02fdb30f117464470d5d8a10d9e87e3d
+
+% 0 1 0 0dc8cc56619eac3006f2dd8a8de719e0
+
+% 0 1 0 1c39d16e0c8758041335b87d90f12820
+
+% 0 1 0 0081504e0ee4283b0465561120fecbdd
+
+% 0 1 0 1b83e0dcd82ee60e0939f836a29d75fd
+
+% 0 1 0 134c90bd9a042ba40e2fcb6a137c9839
+
+% 0 1 0 1550269f423e76200f45c7f468d2237d
+
+% 0 1 0 0561cb2b10556e9f1abdb66112fbdb6a
+
+% 0 1 0 082e02a5b551f3c51ea1bf779ac2214d
+
+% 0 1 0 1bee96452562dac91666b59056c4dcac
+
+% 0 1 0 1953fc3e63191b981e019cb162594b10
+
+% 0 1 0 1551a45598799c7a05325a7f27b76e86
+
+% 0 1 0 1eccf6e29bf99c3a057fd856cc64c0fa
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 8 0 0ff8be92e706d8b10761ea9376e7e0c6
++     Setiap galat adalah sebuah `Hazard` — `Exception` yang bersifat `caps.Pure` — sehingga ia
++     tidak pernah dapat membawa kapabilitas hidup keluar dari cakupan yang mengurungnya: sebuah
++     galat memegang path yang tidak dapat dibuka, bukan handle yang terbuka. Apakah sebuah galat
++     menangkap stack trace adalah pilihan kontekstual, yaitu given `Diagnostics`:
++     `errorDiagnostics.stackTracesDiagnostics` merekamnya, dan `errorDiagnostics.emptyDiagnostics`
++     menghilangkannya, dan karena itulah konstruktor setiap galat menerima `(using Diagnostics)`,
++     dan karena itu pula galat yang diharapkan dan ditangani tidak lebih mahal untuk dibangun
++     daripada nilai lain. Sebuah `Panic` adalah satu-satunya kegagalan yang tidak dimaksudkan
++     untuk ditangani: sebuah `java.lang.Error` yang menyatakan mengapa suatu situasi diyakini
++     mustahil.
+
+@ 0 4 0 1586d1bdf9786f63023aab263d37bce5
++     Untuk makro, `halt` dan `warn` melaporkan sebuah `Message` sebagai diagnostik waktu
++     kompilasi, dengan kode bolt yang sama sebagai awalannya, dan `Throwable` asing dibungkus
++     sebagai `Error.Unchecked` agar menjadi sebuah `Hazard`. Cara *memunculkan* dan *menangani*
++     galat — `raises`, `Tactic`, `safely`, `recover`… — adalah urusan `contingency`, yang dibangun
++     di atas pustaka ini.
+
+@ 0 7 0 11cd230cad243b911130fd8957f4282d
++     Pustaka ini terdiri dari dua set sumber. `fulminate.core` memuat semua yang disebutkan di
++     atas dan dikompilasi untuk JVM, Scala.js, dan Scala Native; `fulminate.print` menambahkan
++     `printables.messagePrintable`, instans `Printable` yang memungkinkan sebuah `Message`
++     dicetak, dipisahkan agar kosakata galat tidak bergantung pada pencetakan. Semuanya diekspor
++     ke payung `soundness`, dan paket pilihan `errorDiagnostics` dan `printables` bergabung
++     dengan milik payung itu sendiri, sehingga given-nya diimpor berdasarkan nama
++     (`import errorDiagnostics.stackTracesDiagnostics`): impor wildcard tidak pernah mengimpor
++     given.
+
+% 0 1 0 0afc6443f648f4f31ac1dc48d6a16eab
+
+% 0 1 0 178d51de9e4ed77d1a55624949f5e859
+
+% 0 1 0 05a4f924dcf33d8305bf103c78caed92
+
+% 0 1 0 1795a2df43e7052d13f20017cfafffd2
+
+% 0 1 0 1a67ed30f0cf88061235702b5f37216a
+
+% 0 1 0 1a4262049dd395cd1d61a31a45add749
+
+% 0 1 0 0db7ca6617f1b5c50f03c89938e496e6
+
+@ 0 1 0 04b35377cdce06240778ca0777d8309a
++ entry .Error   dasar setiap galat Soundness: sebuah nomor, pesan terstruktur, dan diagnostik opsional
+
+% 1 1 0 0803f60870d2a7b90024267a53d67d95
+
+@ 0 5 0 1f074a11e3e9b0710bf04738c1f23f3d
++       Sebuah galat adalah case class yang memperluas `Error`, yang membawa sebagai field-nya
++       nilai-nilai yang menjelaskannya, dengan pesannya ditulis dengan `m"…"` dari field-field
++       yang sama, sehingga pesan itu tidak pernah dapat menggambarkan keadaan yang tidak sedang
++       dialami nilai itu. Konstruktor utamanya adalah
++       `Error(d, e)(message, cause)(using Diagnostics)`, dengan dua bentuk yang lebih pendek:
++       `Error(d, e)(message)` dan `Error(message, cause = null)`, yang terakhir untuk galat tanpa
++       nomor.
+
+% 2 1 0 0d491ab674b9a5380ff5a11d66332cf2
+
+% 3 1 0 0ad95af81941bd8a0976297a3f25774b
+
+% 4 1 0 17a6e8a7f0f327f11db3743f9a229561
+
+% 2 1 0 157983f23aaa21770fa5dc6e236bb050
+
+% 3 1 0 16267d4ca443c23104e6be7c52e21938
+
+% 0 1 0 144443d7e7968e081a8a4faf96943c68
+
+% 0 1 0 0aa90aad8bcdce76139490af670e2891
+
+% 0 1 0 155ff78dba9cf8d209f73b4d00d46ccb
+
+% 0 1 0 1a047e92dd258538077154b7641bee1f
+
+% 1 1 0 01068e5a799be0741ef8acac3b160a47
+
+@ 0 11 0 19d0a8d2167931e0146293929bc0aa5c
++       Sebuah galat diidentifikasi oleh tiga angka, yang membentuk kode bolt-nya. `module` adalah
++       nomor pustaka tempat galat itu berada, sebagaimana dicatat oleh `s.tel` dalam registri
++       `bolt`; `number` adalah nomor milik galat itu sendiri di dalam pustaka tersebut, yaitu
++       nomor bebas berikutnya saat tipe galat ditulis, dan tidak pernah dipakai ulang (nomor yang
++       dihentikan tetap berada di registri, dengan tanda demikian); dan `variant` adalah nomor
++       alasan galat — `number` dari case `Reason`-nya, sebuah enum yang memperluas
++       `Clarification` — atau 0 jika galat tidak memiliki alasan. Galat itu didokumentasikan di
++       `doc/errors/<module>.<number>.md` beserta penyebabnya dan penyelesaian yang lazim, sehingga
++       `↯/s.25.1` dalam laporan pengguna dapat dicari alih-alih ditebak. Galat yang ditulis
++       `Error(message)` memiliki `module = 0`: tidak ada kode, dan `getMessage` sebagai gantinya
++       memberi awalan berupa komponennya. Kode itu ditampilkan dalam awalan `[↯/s.25.1.2]` dari
++       `#labelled`, dari `getMessage`, dan dari `halt` waktu kompilasi.
+
+@ 0 7 0 0cb182ea64cce1430eb008e342a52635
++       Sebuah `Error` bersifat `caps.Pure`: ia tidak boleh pernah memegang kapabilitas hidup,
++       karena `throw` adalah satu-satunya saluran yang tidak dapat dilihat oleh pemeriksaan
++       capture, dan eksepsi yang ditangkap di luar sebuah cakupan tiba dengan capture-nya sudah
++       di-erase. Given `Diagnostics` menentukan apakah konstruktor menangkap stack trace
++       (`writableStackTrace` milik `Exception` ditetapkan darinya), yang merupakan satu-satunya
++       seremoni yang dibebankan oleh pendefinisian sebuah galat. Teks pesan juga menjadi
++       `getMessage` milik eksepsi, sehingga galat yang memang lolos sebagai eksepsi yang dilempar
++       tetap terbaca dengan baik.
+
+@ 0 4 0 0b6f654c48ede4541a940cb6f02515e6
++       Gaya baku untuk pesan adalah `doc/standards/messages.md`: huruf kecil, tanpa titik di
++       akhir, kala kini, sumber daya spesifik yang bermasalah diinterpolasi sebagai nilai bertipe,
++       dan tidak pernah *invalid* atau *bad* sebagai keseluruhan predikat. Galat dimaksudkan untuk
++       dicocokkan dengan pola: handler mendekonstruksi case class dan `Reason`-nya, tidak pernah
++       teksnya.
+
+% 1 1 0 18189a56275f46ee09dbb519c6d80e16
+
+% 0 1 0 13030e7e0f0a6e1d17173d1683e2a7d9
+
+% 0 1 0 1bebfe4fcc5efa011d455316ccc24d13
+
+% 1 1 0 11f7e8def6ea75820429a1e912688a47
+
+% 0 1 0 16e18ae3bbfc914a05958525dfac50ce
+
+% 0 1 0 1198682780fae52b0e4b6a6ec7658ed1
+
+@ 0 14 0 0380284be7a7a72803034fec37b75571
++   entry .apply   `Throwable` apa pun sebagai `Error`: dirinya sendiri jika sudah merupakan galat, jika tidak dibungkus sebagai `Error.Unchecked`
++       `Error(throwable)` meneruskan sebuah `Error` tanpa perubahan dan membungkus `Throwable`
++       lain apa pun dalam sebuah `Error.Unchecked`, yang mempertahankan pesan dan stack trace-nya.
++       Dengan cara inilah eksepsi JDK menjadi `Hazard` yang dapat dimunculkan.
++   entry #module   nomor pustaka galat: `25` dari `↯/s.25.1.2`, atau 0 untuk galat tanpa nomor
++   entry #number   nomor galat di dalam pustakanya: `1` dari `↯/s.25.1.2`
++   entry #variant   nomor alasan di dalam galat: `2` dari `↯/s.25.1.2`, atau 0
++   entry #bolt   kode bolt galat; `Bolt.Uncoded` untuk galat tanpa nomor
++       Galat yang dilaporkan karena galat milik proyek lain menimpa ini untuk membawa kode galat
++       tersebut: `Tel.Error` milik Stratiform untuk alasan yang diberi nomor oleh Spesifikasi TEL
++       adalah `↯/s.118.1/t.1.7`.
++   entry #message   pesan galat, sebagai `Message` terstruktur
++   entry #diagnostics   `Diagnostics` yang dipakai untuk membangun galat
++       Tersedia agar galat yang diterjemahkan dapat dibangun dengan pilihan milik galat asli:
+
+% 0 1 0 1ede76ea97142b3516e12338955250a7
+
+@ 0 11 0 1bf99e43201bc3b7156075d72056dd47
++   entry #fullClass   nama lengkap kelas galat, sebagai segmen-segmennya
++   entry #className   nama sederhana kelas galat
++   entry #component   segmen pertama nama kelas: pustaka yang mendefinisikannya
++       Segmen pertama nama lengkap kelas, yang bagi galat Soundness adalah paket tingkat atas.
++       Segmen ini menjadi awalan `getMessage` untuk galat tanpa nomor, sehingga pesan seperti
++       `galilei: the path is not a directory` menyatakan dari mana galat itu berasal.
++   entry #errorCode   kode sebagai teks, `↯/s.25.1` atau `↯/s.25.1.2`; kosong untuk galat tanpa nomor
++   entry #colourCode   kode sebagai `[↯/s.25.1.2]`, dengan warna ANSI; kosong untuk galat tanpa nomor
++   entry #labelled   pesan dengan awalan kodenya: `[↯/s.25.1.2] message`
++       Hanya pesannya ketika galat tidak memiliki nomor. Inilah yang dilaporkan `HaltTactic`
++       ketika sebuah galat menjadi galat kompilasi.
+
+@ 0 1 0 03960099997858210b9ce1c3b49cb5e8
++   entry .Unchecked   `Throwable` asing yang dibungkus sebagai `Error`, agar dapat dimunculkan
+
+% 1 1 0 1a8e31cb4c0ed5290069f711cffe3d26
+
+@ 0 8 0 0d897d164659fe66000941c9f328707e
++         Galat `↯/s.15.1`: _unchecked error with message, `text`_, atau _unchecked error with no
++         message_. `Unchecked(throwable)` mempertahankan pesan aslinya sebagai `#text` dan
++         mengadopsi stack trace-nya, dan dibangun dengan `emptyDiagnostics`, karena trace yang
++         dibawanya adalah milik aslinya. `Error(throwable)` adalah cara yang lazim untuk membuatnya:
++         ia meneruskan `Error` yang sesungguhnya dan membungkus yang lain. Eksepsi aslinya sendiri
++         tidak disimpan — `getCause` bernilai `null` — hanya pesan dan stack trace-nya, sehingga
++         handler yang menjumpainya sebaiknya memunculkannya sebagai galat bertipe, atau
++         memperbaiki sumber pelemparannya, alih-alih mencocokkan kelas aslinya.
+
+% 0 1 0 17eb8adb6e00f77a1f587e115ef02545
+
+@ 0 4 0 053bdffe1fadcf9a1753321ec16bfa03
++     entry .describe   pesan untuk teks pesan asli; _with no message_ ketika teks itu kosong
++     entry .apply   membungkus sebuah `Throwable`, dengan mempertahankan pesan dan stack trace-nya
++     entry #text   pesan aslinya, atau teks kosong
++     entry #stackTrace   stack trace aslinya, sebagai array JVM
+
+@ 0 1 0 0a15ebd0a2c74600140a0a32e30c6b48
++ entry .Bolt   kode bolt: nama sebuah diagnostik, seperti `↯/s.25.1.2` atau `↯/s.118.1/t.1.7`
+
+% 1 1 0 1f0d6c72542d251d1bcc2584f1d88024
+
+@ 0 7 0 080d3de261e544db02582b5e4fe1ecd0
++       Kode bolt menamai diagnostik dari salah satu proyek Propensive dalam satu bentuk yang sama
++       di semua proyek itu: `↯`, dan satu grup atau lebih, masing-masing diawali dengan `/`.
++       Sebuah grup adalah huruf sebuah proyek (`s` adalah Soundness) beserta angka-angkanya:
++       subdivisi proyek — bagi Soundness, sebuah pustaka — sebuah galat di dalamnya, dan secara
++       opsional varian galat itu serta situs tempat galat itu dilaporkan. Kode dengan beberapa
++       grup adalah kode majemuk: grup pertama adalah galat yang dilaporkan, dan grup-grup
++       sesudahnya adalah `cause` yang menjadi alasan galat itu dilaporkan, yang merupakan kode
++       tersendiri.
+
+% 2 1 0 114a44ee8640f6901f7a6fa0ef0d6e8a
+
+% 0 1 0 0b44719f5c0e5542150760ac6398e922
+
+% 0 1 0 01b0f8eef48ddda00537354cab44d844
+
+% 0 1 0 1be5994cf971a7af0d77f31987577ded
+
+% 0 1 0 1ed8496af1986f400900f16f4d9b5170
+
+% 1 1 0 03c28723925ab5a601cff9e98da20d82
+
+@ 0 2 0 1e42b06c995d9a4f0576039facd8d8f9
++       Catatan tentang arti setiap kode adalah repositori
++       [bolt](https://github.com/propensive/bolt).
+
+% 1 1 0 14ef3baace8ad76611a2a923841d290a
+
+@ 0 18 0 106991bec040f6231d360a4858b9239a
++   entry .Soundness   huruf yang dipakai kode bolt untuk menamai Soundness, `s`
++   entry .Uncoded   kode untuk diagnostik yang tidak memiliki kode
++   entry .prefix   kode yang mengawali sebuah teks, berkurung atau tidak, dan berapa karakter yang ditempatinya
++       `Uncoded` dan nol jika teks tidak diawali dengan kode. Hitungannya mencakup spasi yang
++       mengikuti kode, sehingga membuang karakter sebanyak itu menyisakan pesannya.
++   entry .parse   kode yang membentuk sebuah teks; `Uncoded` jika teks itu bukan tepat sebuah kode
++   entry #project   huruf proyek
++   entry #subdivision   nomor bagian proyek: bagi Soundness, nomor pustaka
++   entry #error   nomor galat di dalam subdivisi
++   entry #variant   nomor varian galat, atau 0
++   entry #site   nomor situs tempat galat dilaporkan, atau 0
++   entry #cause   kode yang menjadi alasan galat ini dilaporkan, atau `null`
++   entry #coded   apakah ini memang sebuah kode: false hanya untuk `Uncoded`
++   entry #carrier   galat yang dilaporkan, tanpa penyebabnya
++   entry #carrying   kode ini yang membawa kode lain, yang ditempatkan paling dalam pada kode majemuk
++   entry #text   kode sebagaimana ditulis, `↯/s.25.1.2`; kosong untuk `Uncoded`
++   entry #label   kode dalam kurung siku, sebagaimana ditulis sebelum sebuah pesan
++   entry #colorLabel   kode berkurung dengan warna ANSI
+
+@ 0 6 0 030e4cdbe1b56ebf10763fe927280a2a
++ entry .Hazard   domain nilai yang dapat dimunculkan: `Exception` murni apa pun
++     `type Hazard = Exception & caps.Pure`. `Error` bersifat murni melalui pewarisan, sehingga
++     setiap galat Soundness adalah sebuah `Hazard`; eksepsi JDK harus dibungkus (oleh
++     `Error(throwable)`, sebagai `Error.Unchecked`) agar dapat dimunculkan, karena kemurnian
++     tidak dapat dipastikan untuk subkelas `Throwable` sembarang. Setiap `Tactic[error]`,
++     `raises error`, dan `Attempt[_, error]` membatasi galatnya dengan `Hazard`.
+
+@ 0 1 0 09c9082abae7915e18aadca4f81573b1
++ entry .Message   pesan terstruktur: teks tetap dengan bagian-bagian bertipe yang dapat dibedakan tertanam di dalamnya
+
+% 1 1 0 15debc45561bf9c1146c2a54f2a91563
+
+@ 0 5 0 0189ba36a7c0b6ef1c10bc666e6fd479
++       Sebuah `Message` adalah `texts` — potongan-potongan literal — yang diselang-seling dengan
++       `messages`, bagian-bagian yang tertanam, satu lebih sedikit daripada texts, sehingga batas
++       antara bagian tetap dan bagian variabel sebuah pesan bertahan hingga saat penampilan.
++       `m"…"` membangunnya; `#text` meratakannya menjadi teks polos; `#colorText` menampilkan
++       bagian-bagian yang tertanam dalam huruf miring di terminal; penampil untuk Markdown, HTML,
++       atau teks bergaya menelusuri `#segments` atau `#fold`.
+
+% 2 1 0 1e5ebdf183347edf016dc5b6ba415ea3
+
+% 3 1 0 18a00485b3bd795109723048a65d4651
+
+% 0 1 0 0c89b7db98b1a0900b2b2275eb90ce1f
+
+% 0 1 0 1a629175e24703eb162d1df7c3696cc0
+
+% 0 1 0 12fe8bc0056773cc0c0409a42b56f88d
+
+% 0 1 0 08f0fb5b1b87372706da73b8680fb7a9
+
+% 0 1 0 1cb02e80b139288615f4942410df34c0
+
+% 0 1 0 1affb38f10a25488036fea45773a287a
+
+% 1 1 0 1d059076dba91a221e7b9ecb2fb6c92a
+
+@ 0 5 0 182a91470a7448d11ce9375c63ce33f6
++       Bagian-bagian sebuah pesan boleh bersarang hingga kedalaman berapa pun: `Message` yang
++       tertanam mempertahankan strukturnya sendiri, dan `m"…"` juga menanamkan teks di antara
++       backtick sebagai sebuah bagian, sehingga `m"the
++       field `name` is absent"` menampilkan `name` sebagai bagian yang dapat dibedakan. `Message`
++       bersifat `Communicable` (sebagai dirinya sendiri), sehingga sebuah pesan dapat
++       diinterpolasi ke dalam pesan lain, dan sebuah `List[Message]` diinterpolasi sebagai butir
++       berpoin. Mencetak sebuah `Message` memerlukan `printables.messagePrintable`, dari
+
+% 0 1 0 1b30dc9d95bcffd305fc879643ca512c
+
+% 1 1 0 0191588842b204f60e516a039c14fc8d
+
+% 0 1 0 18dde09716a20df30516406192b1045a
+
+% 0 1 0 0923ba834fc086d7131f4446fa6e0b57
+
+@ 0 25 0 0e2d8fad0c1269ce12bf5d7408984145
++   entry .apply   pesan berupa satu teks literal
++       `Message(text)` adalah pesan tanpa bagian tertanam. Overload `Message[tuple]
++       (messages, done)` adalah helper inline yang dipakai makro `m"…"` untuk mengonversi tuple
++       substitusi melalui instans `Communicable` masing-masing; ia bukan untuk penggunaan
++       langsung.
++   entry .communicable   sebuah `Message` diinterpolasi ke dalam pesan lain sebagai dirinya sendiri
++       Berada di objek pendamping milik `Message` sendiri agar berada dalam cakupan implisit untuk
++       `Message is Transcribable to Message`, yang memungkinkan sebuah logger mencatat pesan
++       polos.
++   entry #texts   potongan-potongan literal, satu lebih banyak daripada bagian tertanam; teks kosong di tempat bagian-bagian bersentuhan
++   entry #messages   bagian-bagian yang tertanam, secara berurutan
++   entry #+   `left + right`: penggabungan, dengan teks-teks di sambungannya dilebur menjadi satu potongan
++   entry #segments   pesan sebagai satu list datar berisi teks dan bagiannya, diselang-seling
++   entry #fold   menampilkan pesan secara depth-first, dengan fungsi yang menerima setiap teks beserta tingkat kedalamannya
++       `message.fold(initial)((accumulator, text, level) => …)`: setiap potongan literal dari
++       pesan dan dari bagian-bagiannya, dalam urutan baca, beserta kedalaman tempat ia tertanam
++       (0 untuk tingkat teratas). `#text` dan `#colorText` adalah fold.
++   entry #text   pesan yang diratakan menjadi teks polos, dengan literal multibaris dibuka bungkusnya
++       Baris-baris dari `m"""…"""` bertanda kutip tiga dipangkas dan digabungkan dengan spasi
++       tunggal, dan baris kosong menjadi baris baru, sehingga sebuah pesan boleh ditata melintasi
++       beberapa baris dalam kode sumber tanpa tata letak itu sampai ke pembaca.
++   entry #colorText   pesan sebagai teks terminal, bagian tertanam dalam huruf miring dan bagian yang lebih dalam dalam huruf miring tebal
++       Hanya gaya ANSI — tanpa warna, meskipun namanya demikian — dengan kedalaman 1 dalam huruf
++       miring dan kedalaman 2 atau lebih dalam huruf miring tebal. `halt` milik makro
++       menggunakannya ketika pengaturan warna kompiler aktif.
++   entry #unwrap   meruntuhkan string multibaris: baris dipangkas dan digabungkan dengan spasi, baris kosong menjadi baris baru
++       Normalisasi yang diterapkan `#text`; publik agar sebuah penampil dapat menerapkan aturan
++       yang sama pada sebuah literal.
+
+@ 0 8 0 1c1df70cf8ee7f600922f9b8d1c61768
++ entry .m   interpolator `m"…"`: sebuah `Message` dari teks literal dan substitusi `Communicable`
++     `m"the port $port is not available"` membangun sebuah `Message` yang potongan literalnya
++     adalah teks di antara substitusi dan yang bagian-bagiannya adalah substitusi itu,
++     masing-masing dikonversi melalui instans `Communicable`-nya — sehingga hanya nilai yang
++     tahu cara terbaca dalam prosa yang dapat diinterpolasi, dan nilai tanpa instans adalah galat
++     kompilasi. Sebuah `Message` diinterpolasi sebagai dirinya sendiri, `Text` sebagai dirinya
++     sendiri (dikutip dengan `“ ”` jika kosong atau berpadding), tipe primitif sebagai teks
++     desimal atau karakternya, `Textualizable` apa pun melalui teksnya, dan sebuah
++     `List[Message]` sebagai butir berpoin.
+
+% 2 1 0 080c4aaaa4c040640b7ce0b1a22d961c
+
+% 3 1 0 19b5b883b99f339d03b4bd0375ed741c
+
+% 0 1 0 1c9769053f0173fb0ac0d060dce26e0b
+
+% 0 1 0 1957adcee2ee33bc15698fd933c27fed
+
+% 0 1 0 0d7f55b364d8676219fd5d8ad3ba5257
+
+% 0 1 0 1b4ca5974a7ce9cb0bdce535e23e7a72
+
+% 0 1 0 01129071b6926718054f47e47f430891
+
+% 1 1 0 19c6788aff86530210f0e17f282e907d
+
+@ 0 7 0 133e6fedf1262b801427114ec24a2e3c
++     Teks di antara sepasang backtick menjadi bagian yang tertanam — pesan tersendiri, yang
++     dapat memuat substitusi — sehingga sebuah identifier atau fragmen literal dalam prosa dapat
++     dibedakan dari kata-kata di sekitarnya, dan ditampilkan dalam huruf miring di terminal atau
++     sebagai kode dalam Markdown. Backtick tanpa pasangan adalah galat kompilasi, _the m""
++     interpolator has an unmatched backtick_. Escape `\n`, `\r`, `\t`, `\f`, `\b`, `\e`, `\\`,
++     `\"`, `\'`, dan `\uXXXX` didekode pada waktu kompilasi, dan escape lain apa pun adalah galat
++     kompilasi. `m"""…"""` bertanda kutip tiga boleh melintasi beberapa baris; `Message#text`
++     membuka bungkusnya.
+
+@ 0 1 0 02edaaeae12f74cb148e8582e38cd76e
++     Gaya baku untuk isi sebuah pesan adalah `doc/standards/messages.md`.
+
+@ 0 1 0 1ed2cedd19f1bfd41f4b8d393016c907
++ entry .Communicable   typeclass bagi nilai yang dapat terbaca dalam prosa: sebuah nilai menjadi sebuah `Message`
+
+% 1 1 0 1d2b3e510214c40b10fa0a74b662e9ac
+
+@ 0 9 0 078416fbea8a2473102a655c7a055549
++       `value is Communicable` mengonversi sebuah nilai menjadi sebuah `Message`, dan itulah yang
++       diminta `m"…"` dari setiap substitusi. Tipe yang muncul dalam pesan memberikan instans di
++       objek pendampingnya, biasanya diturunkan dari tampilan teksnya, sehingga setiap pesan
++       tentang nilai semacam itu sepakat tentang cara nilai itu terbaca; enum `Reason` memberikan
++       instans yang merumuskan setiap case. Instans-instans di objek pendamping mencakup `Text`
++       (dikutip dengan `“ ”` ketika kosong atau berpadding, sehingga nilai yang tidak ada atau
++       berupa spasi putih tetap terlihat), `String`, `Char`, `Int`, `Long`, `Message`,
++       `Textualizable` apa pun, sebuah `List[Message]` (sebagai butir berpoin, satu per baris),
++       sebuah `Specializable` (`Int` sebagai `int`, untuk pesan yang menyebutkan tipe primitif),
++       dan — di dalam makro, dengan `Quotes` dalam cakupan — sebuah `Term` atau sebuah `Expr`.
+
+% 2 1 0 17a79ecbe06f0424055063d142788481
+
+% 3 1 0 08efc07760e9826a14aff92fedfee4a5
+
+% 0 1 0 1a088d7cc72006e01e0a5862f787f2e8
+
+% 0 1 0 04b489e8f8b2598d05b85d18b94e76e6
+
+% 0 1 0 19e392dc58a773c3150da8aecea29e32
+
+% 0 1 0 19530c5f2e80b89301864330a462617f
+
+% 0 1 0 05e2cc5f8e8480ae1f13313b0cd976d0
+
+% 0 1 0 00563016e218e12012782ccbf7fae300
+
+% 0 1 0 02a4671c3b4336fa19b991f3f5441f27
+
+% 1 1 0 0f8d4bb18f16ad66039819d8169ffd0a
+
+@ 0 4 0 0bafdbabfe80d9801d152a5a07a7e9e9
++       Sebuah `Communicable` adalah sebuah `Transcribable to Message`: mengonversi nilai menjadi
++       pesan persis merupakan cara sebuah peristiwa yang dapat dicatat ditranskripsikan ke pembawa
++       log, dan itulah yang memungkinkan sebuah logger mencatat peristiwa `Communicable` apa pun
++       tanpa jembatan tambahan. `value.communicate` adalah konversi itu sebagai metode ekstensi.
+
+% 1 1 0 0e4b266afb969cec00bf40d80d875b24
+
+% 1 1 0 0047eae1946031b21ae3485cb292b614
+
+% 0 1 0 175ffc5341b679381ab2db8c43261eeb
+
+@ 0 13 0 062682d45547079012e487f3207c9f25
++   entry .text   `Text` sebagai dirinya sendiri, dikutip dengan `“ ”` jika kosong atau diawali atau diakhiri dengan spasi
++   entry .string   `String` sebagai teksnya
++   entry .char   sebuah `Char` sebagai karakternya
++   entry .int   sebuah `Int` dalam desimal
++   entry .long   sebuah `Long` dalam desimal
++   entry .textualizable   nilai `Textualizable` apa pun, sebagai teksnya
++   entry .term   sebuah `quotes.reflect.Term`, sebagaimana kompiler menampilkannya; untuk makro, dengan `Quotes` dalam cakupan
++   entry .expr   sebuah `Expr[T]`, sebagaimana kompiler menampilkannya; untuk makro, dengan `Quotes` dalam cakupan
++   entry .specializable   objek pendamping sebuah tipe primitif (`Int`, `Boolean`…) sebagai namanya dalam huruf kecil
++       Untuk pesan yang menyebutkan tipe primitif, seperti yang dilakukan _is not a valid int_
++       milik `Number.Error`.
++   entry .listMessage   sebuah `List[Message]` sebagai butir berpoin, satu pesan per baris
++       Setiap pesan berada di barisnya sendiri dengan awalan ` - `, sehingga galat yang
++       menghimpun galat-galat lain menyatakan berapa jumlahnya dan mendaftarkannya di bawahnya.
++       Jangan menggabungkan pesan dengan koma secara manual.
+
+% 0 1 0 0ea6bcfa716420281516b24b1c0b6be1
+
+@ 0 4 0 08990125b0a8706b0976bcdb7f23c4dc
++   entry #message   pesan untuk sebuah nilai
++   entry #record   pesan untuk sebuah nilai: nama `Transcribable` untuk konversi yang sama
++   entry #contramap   sebuah `Communicable` untuk tipe lain, dengan memetakannya ke tipe ini
++       `Communicable.text.contramap(_.tt)` adalah cara instans `String` dibuat.
+
+@ 0 1 0 0cff86a3a4b102110dd2f7bd3935ec42
++ entry .communicate   `value.communicate`: nilai itu sebagai sebuah `Message`, melalui `Communicable`-nya
+
+@ 0 8 0 063f0d9811f50917072f41f93b8399e8
++ entry .Clarification   trait yang diperluas oleh enum `Reason`: sebuah nomor untuk setiap penyebab berbeda dari sebuah galat
++     `trait Clarification { def number: Int }`. Penyebab-penyebab berbeda dari sebuah galat
++     adalah case dari enum `Reason` yang memperluas `Clarification`, masing-masing dengan nomor
++     yang unik di dalam galat itu, sehingga `Error(25, 1, reason.number)` ditampilkan sebagai
++     `↯/s.25.1.1`, `↯/s.25.1.2`… dan masing-masing memiliki subbagian di halaman galat itu dalam
++     `doc/errors`. Sebuah `Reason` membawa datanya sendiri ketika diagnosis membutuhkannya
++     (`Ipv4ByteOutOfRange(byte: Int)`), dan memberikan instans `Communicable`-nya sendiri yang
++     merumuskan setiap case, yang diinterpolasi oleh pesan galat. `halt` atau `warn` yang diberi
++     sebuah `Clarification` menempatkan nomornya dalam awalan diagnostik.
+
+% 2 1 0 069206f7c6c020f4099a571186506b26
+
+% 3 1 0 0fbf3143ec95d19016fc04b4ad326e05
+
+% 0 1 0 07d9fda9feeb831d0a87d5e164fe64a7
+
+% 0 1 0 05c0ffa24de6952504546b3171e81a7e
+
+% 0 1 0 083d0e91463131ba1900514871565603
+
+% 0 1 0 0c848d71488e01f00a2feedc0163f9c0
+
+% 0 1 0 099dc5fd05ccda9e191dbfa63f172dc0
+
+% 1 1 0 192aba54fb29f9071c9d65c73dc6d584
+
+@ 0 1 0 00b1797ec363f38f1cc845d241e6ffdf
++ entry .Diagnostics   apakah sebuah galat menangkap stack trace: `Diagnostics.capture` atau `Diagnostics.omit`
+
+% 1 1 0 158c494051901ff51503c5e4ec4b676d
+
+@ 0 7 0 00d88eef3e76a0771264152124aa6693
++       Sebuah tipe opaque (diekspor dari `fulminate.internal`) dengan dua nilai. Konstruktor setiap
++       galat menerima salah satunya sebagai parameter kontekstual dan meneruskan `captureStack` ke
++       `writableStackTrace` milik `Exception`, sehingga galat yang dibangun di bawah `omit` tidak
++       memiliki stack trace dan tidak lebih mahal daripada nilai lain, dan itulah yang membuat
++       galat bertipe terjangkau di jalur panas tempat galat itu diharapkan dan ditangani.
++       Taktik-taktik yang membuang galatnya (`safely`, `recover`) menyuplai `omit` sendiri; yang
++       menyimpannya menerima `Diagnostics` dalam cakupan; taktik yang melempar menggunakan
++       `capture`.
+
+% 2 1 0 19255ec83813cd8602bac62e933075e5
+
+% 3 1 0 053132de18aa422c0137ee68f7c5c9c6
+
+% 2 1 0 0823b74bc01c96280b75760f51f37a5e
+
+% 3 1 0 0e8235c20bbe3d261b34b55af9c9ba63
+
+% 2 1 0 13fbc5e5eab3450c037f10b023def64f
+
+% 0 1 0 11420fbb5e6b718f1b3000e7ba19486d
+
+% 0 1 0 1d186ac06c9efc2c183862503ad8f05f
+
+% 2 1 0 07e7157a20592ac10d2ab440d4c58977
+
+% 0 1 0 18f5aa26b33b5d75164ce04461dfd972
+
+% 0 1 0 070f2f1622bcba18198bfe3101efaf84
+
+% 1 1 0 184e6f4731ecd69b1ca8ae95e669190d
+
+@ 0 1 0 0618eefdbf505c8f1bf4710b1d86daef
++       Cara yang lazim untuk memilih adalah mengimpor salah satu given `errorDiagnostics`
++       berdasarkan nama.
+
+% 0 1 0 0163c571e04c5920016250c9a29905d9
+
+% 1 1 0 0f5b5c3dba37cd33097787c06bb357be
+
+@ 0 1 0 0ce7812318f2ee01164abe240b930fe8
++ entry .errorDiagnostics   kedua pilihan `Diagnostics`, sebagai given yang diimpor berdasarkan nama
+
+% 1 1 0 050075c64a0d0bb2033622194eab7f03
+
+@ 0 4 0 10529abb7c13359f04d0e9794ac19037
++       `import soundness.*` tidak membawa masuk keduanya, karena impor wildcard tidak pernah
++       mengimpor given; salah satunya diimpor berdasarkan nama di mana pun galat dibangun di luar
++       thunk sebuah taktik — sebuah tes, sebuah case `mitigate`, sebuah `PortError(80)` langsung.
++       Di dalam `abort(…)` dan `raise(…)`, taktik menyuplai miliknya sendiri, sehingga metode
++       `raises` tidak memerlukan impor.
+
+% 2 1 0 0d009dc699db24b30b36facdba45a437
+
+% 3 1 0 16a30e40476cb7461b1fc20fdcedca9b
+
+% 4 1 0 1181d99ce6e347bc1611e67ace7585f3
+
+% 1 1 0 052232952f6381a509d59a6b8923d0ea
+
+% 1 1 0 188adf8a7b6bbcb015a45b8075c63871
+
+@ 0 2 0 096d425e068f30590b9dffec7b90b222
++   entry .emptyDiagnostics   `Diagnostics.omit`: tanpa stack trace; lebih murah ketika sebuah galat diharapkan dan ditangani
++   entry .stackTracesDiagnostics   `Diagnostics.capture`: dengan stack trace, untuk debugging
+
+@ 0 1 0 128419ef4c220f6e0e1f05b57a43650e
++ entry .Panic   galat yang tidak dimaksudkan untuk ditangkap: pemahaman seorang pemrogram ternyata keliru
+
+% 1 1 0 059e8192a6599bd318f2cf778861f834
+
+@ 0 5 0 04141182da23a0b114ed062babd7aea2
++       Sebuah `java.lang.Error` (bukan `Exception`, dan karenanya bukan `Hazard`) yang membawa
++       sebuah `Message` yang menyatakan mengapa situasi itu diyakini mustahil. Menjumpainya bukan
++       kegagalan yang perlu ditangani: ia tidak muncul dalam klausa `raises` mana pun, dan tidak
++       ada taktik yang menangkapnya. `panic(message)` melemparnya; `Panic(exception)` membungkus
++       eksepsi yang dilempar secara tak terduga, dengan pesan yang menyebutkan kelas dan teksnya.
+
+% 2 1 0 07c20c3533221db51fc08bcf80a2070a
+
+% 3 1 0 117bb1af2b37062c11d9fd1064757790
+
+% 0 1 0 112c373021ddc262094ba15ce932f6f7
+
+% 0 1 0 190999d6c15d389512c8529b26a450df
+
+% 1 1 0 1ee3e3fee7720165092e298baebc545c
+
+% 0 1 0 1d647f153b0a0b80114ef4de132142df
+
+@ 0 4 0 18da0ee4f86e7a6a05cd99cd4e636a34
++   entry .apply   panic untuk eksepsi yang dilempar secara tak terduga
++       `Panic(exception)` memiliki pesan _an `ClassName` exception was unexpectedly thrown;
++       the error was: `text`_, dengan `[null]` untuk eksepsi tanpa pesan.
++   entry #message   mengapa situasi itu diyakini mustahil
+
+@ 0 4 0 0b7ad92bb8e1673115424ab29d53f6a5
++ entry .panic   melempar sebuah `Panic` dengan sebuah pesan: situasi itu diyakini mustahil
++     `panic(m"…")` bertipe `Nothing`, sehingga ia dapat berdiri di mana pun sebuah nilai
++     dibutuhkan — cabang pencocokan yang tak terjangkau, `else` dari pemeriksaan yang telah
++     dijamin oleh langkah sebelumnya. Ia bukan galat untuk ditangani, dan tidak dideklarasikan
++     dalam signature.
+
+@ 0 5 0 06a986df60bc43f118aed91ae4cc3ed5
++ entry .halt   melaporkan galat kompilasi dari sebuah makro dan membatalkan ekspansi
++     Untuk implementasi makro, dengan `Quotes` dalam cakupan. `halt(message)` melaporkan teks
++     `Message` itu (berwarna, melalui `Message#colorText`, ketika pengaturan `-color` kompiler
++     aktif) dengan `report.errorAndAbort`; `halt(message, position)` melampirkan sebuah posisi.
++     Overload bernomor memberi awalan pada diagnostik berupa kode galat sebagai
+
+% 0 1 0 1adee700988d423800fd441ac7a87453
+
+@ 0 6 0 0574e19adbf704d11b1e779eddd22708
++     position)` — atau berupa nomor alasannya sebagai `[↯/s.25.1.2] `: `halt(module, number,
++     reason, message)` dan `halt(module, number, reason, message, position)`, dengan `reason`
++     berupa sebuah `Clarification`. Parameter posisi dari bentuk bernomor bertipe `Matchable`,
++     dan nilai yang bukan `quotes.reflect.Position` (atau `null`) dilaporkan tanpa posisi. Setiap
++     kode yang dimunculkan makro memiliki halaman di `doc/errors`, seperti galat waktu eksekusi.
+
+% 2 1 0 02a48611362d461e0226da392ed47025
+
+% 3 1 0 0f5a51c74283bfb01e202aaebfd8c2e9
+
+% 0 1 0 17aa25563b6ef5f20ef33c4527c8861e
+
+% 0 1 0 08813f89405a48fe137845c61f358491
+
+% 0 1 0 0546aea4ca06a0af18dbf62dc8b35ac8
+
+% 0 1 0 0b9e627db83890290c01ace59d03f955
+
+% 1 1 0 1848c1bae463f99a116720e6b4b1ab22
+
+@ 0 2 0 003a54a1a6f71e711f73f89ef05fae3f
++     `HaltTactic`, dari `contingency`, mengubah `Error` yang dimunculkan menjadi `halt` atas pesan
++     `labelled`-nya, sehingga parser yang memunculkan galat pada waktu eksekusi melaporkan galat
++     yang sama pada waktu kompilasi.
+
+@ 0 2 0 17d88d36455f88b61e8141a4d00cf237
++ entry .warn   melaporkan peringatan kompilasi dari sebuah makro
++     Untuk implementasi makro, dengan `Quotes` dalam cakupan. Overload yang sama dengan `halt` —
+
+% 0 1 0 1b777fec019f227b1ea08b1562f18e87
+
+@ 0 2 0 00f6e86db2926d610ccdcb725ce98b74
++     position)`, `warn(d, reason, message)`, dan `warn(d, reason, message, position)` — dengan
++     `report.warning` sebagai pengganti `report.errorAndAbort`, sehingga ekspansi berlanjut.
+
+@ 0 1 0 190937ab60c2efc21d27a888d07ef0e0
++ entry .TextEscapes   mendekode escape sequence standar dalam teks: `\n`, `\t`, `\uXXXX`…
+
+% 1 1 0 05ccedeec59996f706a0998634b04290
+
+@ 0 6 0 0be3696d0b3895eb041277c1ea3f608f
++       Aturan escape yang dipakai bersama oleh `m"…"` dan interpolator lain, sebagai fungsi waktu
++       eksekusi untuk parser yang menjumpai escape dalam inputnya. `escape(text)` mendekode setiap
++       escape dalam sebuah teks; `standardEscape` adalah satu langkah dari perulangan itu. Escape
++       yang dikenali adalah `\\`, `\n`, `\r`, `\f`, `\b`, `\t`, `\e`, `\"`, `\'`, dan `\uXXXX`.
++       Fungsi-fungsi ini melempar `TextEscapes.Error` sebagai checked exception (`throws`, bukan
++       `raises`), sehingga pemanggil memerlukan `CanThrow[TextEscapes.Error]` atau
++       `unsafeExceptions.canThrowAny` dalam cakupan.
+
+% 2 1 0 109f345d18a7136c1f52072e71ad3ab3
+
+% 3 1 0 005bab09caa0ce24134048893f2a5328
+
+% 0 1 0 04730089dbbde68612610fed08563f9c
+
+% 0 1 0 0bd017d0658991251a7f82e999e63b67
+
+% 1 1 0 14475c7abac07d9011552f07177ea691
+
+@ 0 8 0 1beba6f02770085a130796775b2cf341
++   entry .standardEscape   mendekode satu karakter pada sebuah posisi: karakternya (atau -1), posisi berikutnya, dan apakah sebuah escape sedang terbuka
++       `standardEscape(text, cursor, escaping)` membaca karakter pada `cursor` dalam keadaan yang
++       dinyatakan `escaping`, lalu mengembalikan karakter yang didekode (`-1` ketika karakter itu
++       membuka escape dan tidak menghasilkan apa pun), posisi untuk melanjutkan, dan keadaan baru.
++   entry .escape   mendekode setiap escape dalam sebuah teks
++       Melempar `TextEscapes.Error` untuk escape yang tidak dikenali, sequence `\u` yang tidak
++       lengkap, atau teks yang berakhir dengan backslash tunggal.
++   entry .Error   dimunculkan ketika sebuah escape sequence tidak sah
+
+% 1 1 0 141f933cd84fa62f1b2dcef1cc040760
+
+@ 0 2 0 07419053c601e48009addf7a12b8d9ab
++         Galat `↯/s.15.2`: _the character `c` should not be escaped_, _the unicode escape is
++         incomplete_, atau _the final character cannot be an escape_. Dilempar oleh `escape` dan
+
+% 0 1 0 14dda8c01d2d97c50f1fb35fb908834f
+
+@ 0 1 0 02d3fd9288283cf517c79f63fc71e95c
++     entry #initMessage   pesan yang menggambarkan escape yang tidak sah
+
+@ 0 1 0 1f35cb9cff96be8d13521e886490e7c9
++ entry .printables   instans `Printable` untuk `Message`, sebagai given yang diimpor berdasarkan nama
+
+% 1 1 0 07202c24b97677a716a590ba4ccd47fb
+
+@ 0 4 0 0ad22b61728ef04f05511227c479e515
++       Berada di `fulminate.print`, set sumber terpisah, agar kosakata galat yang menjadi
++       dependensi setiap modul tidak juga bergantung pada pencetakan. Dari sana, given itu tidak
++       berada dalam cakupan implisit `Message`, sehingga harus diimpor; `Printable` tidak memiliki
++       fallback generik, sehingga tempat pemanggilan yang lupa mengimpornya gagal dikompilasi
++       alih-alih mencetak sesuatu yang terdegradasi.
+
+% 2 1 0 1120688565fc7439065ee4629797c2dc
+
+% 3 1 0 0b85761646101d900481e52c0d117a50
+
+% 0 1 0 034be053725dc6ad1c679036533262ec
+
+% 0 1 0 1f48a0a0e8c01b3b10f4167929a40652
+
+% 0 1 0 1ce570b588c2901109d732798d700c35
+
+% 1 1 0 0261860c9fbf98de1830bc17e3ff3d8a
+
+@ 0 1 0 083e30d1576601f100a2143c462d8fe1
++   entry .messagePrintable   mencetak sebuah `Message` sebagai `text` polosnya, apa pun terminalnya
+
+@ 0 1 0 1638be5e5c2552021a7e1795d7fdae06
++ entry .internal   tempat `Diagnostics` dan makro `m"…"` berada
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 4 0 1c8fccd0051fb4cf19fe6cbcf88e7d25
++       Bukan untuk penggunaan langsung. `Diagnostics` dideklarasikan di sini, sebagai tipe opaque
++       atas `Boolean`, dan diekspor ke paket `fulminate`; makro di balik `m"…"` dan helper-nya
++       berada di sampingnya.
++   entry .Diagnostics   tipe opaque `Diagnostics`; lihat `fulminate.Diagnostics`
+
+% 1 1 0 1566a1c3d7dc599305a0634541514e9c
+
+@ 0 7 0 073d79aedef5ebbe14ce35114a387d99
++         Dideklarasikan di sini dan diekspor; halamannya di bawah paket `fulminate` memuat
++         penjelasannya.
++     entry .capture   galat merekam stack trace-nya
++     entry .omit   galat tidak merekam stack trace
++   entry .captureStack   ekstensi pada `Diagnostics`: apakah stack trace akan ditangkap
++       `Boolean` yang diteruskan konstruktor `Error` ke `writableStackTrace` milik `Exception`.
++   entry .mSubMessages   mengonversi sebuah substitusi, atau tuple substitusi, menjadi pesan melalui `Communicable`
++   entry .mMacro   makro di balik `m"…"`: mendekode escape, memisahkan pada backtick, lalu men-splice sebuah `Message`

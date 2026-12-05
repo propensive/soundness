@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 1 0 190a7b3e136785300b0ba9bdf33c6bbe
++ # 실패할 수 없는 순서
+
+@ 0 3 0 1e5663f37a3f35b7184c5472a09e2e64
++ 위상 순서는 순환이 없는 그래프에만 존재합니다. 따라서 `linearized`는 어떤 그래프에서는
++ 실패하는 메서드가 아닙니다. 순환이 없는 `Dag`에서는 제공되고, 순환이 있을 수 있는
++ `Digraph`에서는 제공되지 않습니다.
+
+% 2 1 0 0910bd28ecd3f2210fa283aff5e9920a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 04d8ce7f8e665fc60e1e036cf78713f2
++   label 순환을 담을 수 있는 그래프
+
+% 0 1 0 1477c34ff41c7c99183443e1d3238ae1
+
+% 1 1 0 0960c596329e4eb20a0b442aaa85c43a
+
+% 1 1 0 183069666c7223be18439ffa38ad50db
+
+% 0 1 0 1cd54b0162c9a16e1032d4026b9253a5
+
+% 1 1 0 069a0b9ccb4f405e1d096aac9e335cb6
+
+@ 0 2 0 13e2d7738c6a7fec1c5b981d92ca4f0e
++   label 순환을 담지 않는 그래프
++   highlight acyclic  순환을 찾아보는 유일한 곳
+
+% 1 1 0 0cee1f1ead3f93060d296efb7d935b27
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 1 1 0 1d05f684231f1d541c8d8a051401b937
+
+% 0 1 0 11a652e84c5e8b1400f1a35381d8cd6f
+
+% 1 1 0 01581a4fc96de2a5147ca9dd52906d04
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 0 1 0 08a86cbdc9b8cb0109ed8ce5b435ce67
+
+% 1 1 0 0cd6459499a6bd5203d659b3bcc1b6aa
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 0 1 0 037483a0290b8bfc19ab2342b06a879c
+
+% 1 1 0 101228fad57da8b31825001160a2f604
+
+@ 0 3 0 0b8548a85b788cc91e008efe40e653da
++ 모든 장면은 자신이 의존하는 장면들 뒤에 옵니다.
++ [순서와 도달 가능성](../../soundness/modules/graphs.md#ordering-and-reachability)에는 다른
++ 질의들이 있고, [전체 전이](../../philosophy/total-transitions.md)에는 그 원칙이 있습니다.

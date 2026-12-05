@@ -1,0 +1,59 @@
+jiku 2 language
+
+% 0 1 0 1b20ccfadbfed0500d96cfd162acb9cd
+
+@ 0 1 0 1ed6ee8637ae50810a4aaf966372439e
++ Cacophony가 오디오 피드에서 녹음할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 4 0 1260e6a6efd9e5de114814780cb4eebf
++ Cacophony는 오디오 캡처 라인을 열고 그로부터 샘플을 읽습니다. 이 오류는 라인 자체의 문제,
++ 요청한 설정의 문제, 또는 녹음이 멈춘 뒤에 수행한 연산의 문제를 보고합니다. 메시지는
++ `could not record from feed $feed because $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 1ec234f5d6b936cb078edc535e66f43a
+
+@ 0 3 0 119987e16bd6e26c01ba47eb0cd8160f
++ 요청한 오디오 라인을 열 수 없었습니다. 대개 입력 장치가 연결되어 있지 않거나, 다른
++ 프로세스가 그것을 독점하고 있기 때문입니다.
+
+@ 0 1 0 1ae3a649be3e11c117d2dc71becb6cf1
++ **예시.** `[↯/s.82.2.1] could not record from feed default because the audio line could not be opened`
+
+@ 0 2 0 0a10bcc644f2110819ae012c0fef4a2e
++ **해결 방법.** 입력 장치가 연결되어 있고, 프로세스에 그 장치를 사용할 권한이 있는지
++ 확인하십시오.
+
+% 0 1 0 17a89aeecb2adaf11df666e3e6d95a15
+
+@ 0 2 0 10a144670334fe270f186c4d12c25b3b
++ 샘플 레이트, 채널 수, 샘플 크기의 조합을 장치가 지원하지 않았습니다.
+
+@ 0 1 0 169ac148e6a2000e14290360dcc9e904
++ **예시.** `[↯/s.82.2.2] could not record from feed default because the requested configuration is not supported`
+
+@ 0 2 0 07c3168e3c7dad8208346ff928cd990c
++ **해결 방법.** 장치가 지원하는 설정을 고르십시오. 장치의 기능을 질의하여 호환되는 형식을
++ 선택하십시오.
+
+% 0 1 0 00984a0c1c2dde020c24e67e75e3eb12
+
+@ 0 1 0 101e052d0bb1c9c711ed493b2a965ade
++ 녹음이 멈춘 뒤에 연산을 시도했습니다.
+
+@ 0 1 0 1980b764b112e78a171f0eee0f986cd9
++ **예시.** `[↯/s.82.2.3] could not record from feed default because the recording has already been stopped`
+
+@ 0 2 0 008b1787c228ffcf12a5df7e017ff113
++ **해결 방법.** 멈춘 녹음을 재사용하지 말고 새 녹음을 여십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 06e02ba3712ad3c4132026a245feb3ae
++ - 소스: `lib/cacophony/src/core/cacophony.Feed.scala`

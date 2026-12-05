@@ -1,0 +1,38 @@
+jiku 2 language
+
+% 0 1 0 0942075fc1bf46591e1dfb62e67d7605
+
+@ 0 2 0 1afcb839f03442ff03e37412aea25d73
++ Dimunculkan ketika sebuah panggilan RPC gagal karena alasan yang tidak dapat dinyatakan oleh tipe
++ galat JSON-RPC.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 4 0 1c7cdeddfb635e880e72815f4e359389
++ Kegagalan tingkat transport di Obligatory — koneksi yang tidak dapat dibuat, respons yang tidak
++ pernah tiba, pesan yang tidak dapat di-frame — tidak memiliki kode galat JSON-RPC yang dapat
++ membawanya, karena objek galat JSON-RPC menggambarkan kesalahan dalam panggilan yang memang
++ selesai. Galat ini mencakup sisanya.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Contoh pesan
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0bfa767c0dad9d901fed392a3c098f58
+
+% 1 1 0 0f3a70848a4ab4760d5f72936e4996a7
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Penyelesaian
+
+@ 0 1 0 14c9c86596f7732f1b08faf65861b08d
++ Periksa rantai penyebab untuk detail tingkat transport atau protokol.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 2 0 158eb4cc4bdc4670121a36b2972970eb
++ - Sumber: `lib/obligatory/src/core/obligatory.Rpc.scala`
++ - `↯/s.112.7` — kegagalan khusus JSON-RPC

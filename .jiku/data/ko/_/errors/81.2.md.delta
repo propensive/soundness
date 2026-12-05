@@ -1,0 +1,82 @@
+jiku 2 language
+
+% 0 1 0 134735d34eb71cf017d174d515b950fb
+
+@ 0 1 0 1d875e78cb65a32f0633838315ab108a
++ 멀티파트 MIME 데이터를 파싱할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 5 0 17a4469920ca3ccb04bef3165c787bb6
++ Gesticulate는 `Content-Type` 헤더에 선언된 구분자로 경계가 나뉜 멀티파트 본문을
++ 파싱합니다. 각 파트에는 자체 헤더와 본문이 있습니다. 이 오류는 멀티파트 스트림의 구조적
++ 문제를 보고합니다. 메시지는 `multipart data could not be read because
++ $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 03b81b73ddd7267518f25999a3ba4dd8
+
+@ 0 2 0 06de294ad6efdc0f08541bbf0c9df6e8
++ 파서의 위치에 특정 문자가 와야 했지만 다른 문자를 만났습니다.
+
+@ 0 1 0 179cd578b684d6f91fa543e88d229f51
++ **예시.** `[↯/s.81.2.1] multipart data could not be read because the character ':' was expected`
+
+@ 0 2 0 1b1f8d2a051f110b1c2d1b7caffa7abd
++ **해결 방법.** 생산자가 유효한 멀티파트 데이터를 내보내는지 확인하고, CRLF나 경계가
++ 빠지지 않았는지 살펴보십시오.
+
+% 0 1 0 06327e7539aefd3e1c54a53a8580d6df
+
+@ 0 1 0 19b8128eddd2072519b2007300c69d1d
++ 닫는 경계 뒤에 바이트가 나타났습니다.
+
+@ 0 1 0 1447cfdebb48387c11532467976372f2
++ **예시.** `[↯/s.81.2.2] multipart data could not be read because the stream continues beyond the last part`
+
+@ 0 2 0 146a6b0c128621d01fcafbcc843d5a91
++ **해결 방법.** 닫는 경계에서 본문을 자르거나, 그 뒤로 바이트를 내보내지 마십시오.
+
+% 0 1 0 045ffbc24f719ee916ada862b714fe96
+
+@ 0 2 0 1079b41110a9b279025e8043caaf632c
++ 문서화된 종결자 형식과 일치하지 않는 내용이 경계 뒤에 왔습니다.
+
+@ 0 1 0 0875a7f4316e7e7410f6451484f34424
++ **예시.** `[↯/s.81.2.3] multipart data could not be read because unexpected content followed the boundary`
+
+@ 0 2 0 1b0fd42990acc13616be6c9c63d00662
++ **해결 방법.** 경계 뒤에는 `\r\n`(다음 파트의 시작)이나 `--\r\n`(본문의 끝)이 와야
++ 합니다. 생산자를 고치십시오.
+
+% 0 1 0 0706709ad094f8f608b4209d08210c02
+
+@ 0 1 0 06502d9c18b588a51e4ccb50e9bf5dd4
++ 어떤 파트의 `Content-Type` 헤더가 유효한 미디어 타입이 아닙니다.
+
+@ 0 1 0 004dc69806bbad6c06a819903e709254
++ **예시.** `[↯/s.81.2.4] multipart data could not be read because the media type is invalid`
+
+@ 0 1 0 089ccafbd17c28bf0ec2d540f2916ec7
++ **해결 방법.** 미디어 타입 규칙은 `↯/s.81.1`을 참고하십시오.
+
+% 0 1 0 1c2ada53b6f13e370a507d969d35893f
+
+@ 0 1 0 1db8dfa05ca0a9e217d749a66e3b58a7
++ 어떤 파트의 `Content-Disposition` 헤더 형식이 잘못되었습니다.
+
+@ 0 1 0 0eda9a5f2afde8180e9ed8487d17192b
++ **예시.** `` [↯/s.81.2.5] multipart data could not be read because the `Content-Disposition` header has the wrong format ``
+
+@ 0 2 0 126204f5d620df1008ccccac0cb9082f
++ **해결 방법.** `form-data; name="field"; filename="x.txt"` 같은 표준 형식을
++ 사용하십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 09952908d92f8c7f0ebacac01d6389de
++ - 소스: `lib/gesticulate/src/core/gesticulate.Multipart.scala`

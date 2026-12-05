@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 10 0 08a840ffa04193fc0f496ea79bc2fda1
++ column  연산
++ column  결과
++ row  `Uuid()`  스코프 안의 `Random`에서 얻은 새 무작위 식별자
++ row  `uuid"…"`  코드가 컴파일될 때 검사되는 리터럴 식별자
++ row  `Uuid.parse(text)`  식별자, 또는 발생한 `Uuid.Error`
++ row  `Uuid.extract(text)`  `Optional` 식별자. 패턴에서는 `Uuid(id)`가 같은 역할
++ row  `id.text`  정규 텍스트
++ row  `id.in[Data]`  16바이트. 상위 절반이 먼저
++ row  `id.msb`, `id.lsb`  상위 64비트와 하위 64비트
++ row  `a ^ b`, `~a`  두 식별자의 배타적 논리합, 그리고 한 식별자의 반전
+
+@ 0 4 0 1242b0e2d60bf27801eb0b791e38cecb
++ `Uuid()`는 매번 다른 새 무작위 식별자를 만들어 냅니다. 스코프 안의 `Random`에서 값을 뽑으므로
++ `stochastic` 블록 안에서 호출하며, 그 블록의 원천은 임포트로 고릅니다. 추측하기 어려워야 하는
++ 식별자에는 안전한 원천을, 테스트가 다시 보게 될 식별자에는 시드가 있는 원천을 씁니다.
+
+% 0 3 0 118da8fef94429a91b6a8b0f6346dde8

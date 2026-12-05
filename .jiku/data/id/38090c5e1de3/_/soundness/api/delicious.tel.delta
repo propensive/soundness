@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 1 0 1a26dee1d32c457f154f39a6cd8b8097
++   entry #trees   setiap `Markup.Tree` dalam pesan, di mana pun ia bersarang
+
+@ 0 2 0 06d9964a216b63ce0ea8450093d7ce20
++       row  `Tree(omitted, children)`  pohon yang menjelaskan resolusi kontekstual yang gagal; `omitted` menghitung node yang ditinggalkan karena panjangnya
++       row  `Node(role, name, note, repeated, children)`  satu node dari pohon semacam itu: `Role`-nya, `name` dari apa yang dicari, ditemukan, atau diusulkan, sebuah `note` tentangnya, dan apakah subpohonnya sudah ditampilkan sebelumnya sehingga ditinggalkan
+
+@ 0 3 0 19bd5f1a17ead8801f0d056cc9832871
++       Anak-anak sebuah `Tree` atau `Node` adalah `Node` anaknya, diselingi baris baru `Textual` dan
++       karakter box-drawing yang menggambar pohon yang sama sebagai teks biasa; `#nodes` hanya
++       memberikan `Node`-nya.
+
+@ 0 21 0 097f0e9e07a724d7170810e6bafc0c7c
++   entry .marked   apakah sebuah teks mengandung salah satu penanda yang dibaca `parse`
++       Karakter dalam rentang penggunaan pribadi `U+E000` hingga `U+E003`.
++   entry .parse   mengurai teks bermarkup menjadi list node, sebagaimana dilakukan parser milik kompiler sendiri
++       Mengikuti `DiagnosticMarkup.parse` milik kompiler secara persis: sebuah penanda dibuka dengan
++       karakter awal, jenisnya, pemisah atribut, atribut `key=value` (di-percent-encode bila sebuah
++       nilai memuat karakter yang dicadangkan, didekode di sini), dan pemisah teks, lalu ditutup
++       dengan karakter akhir. Apa pun yang tidak membentuk penanda lengkap dibuang dan konten di
++       sekitarnya dipertahankan sebagai teks — karakter awal atau akhir yang tersesat lenyap, header
++       yang terpotong terbaca sebagai teks biasa — dan anak-anak penanda yang tidak pernah ditutup
++       di-splice ke induknya, sehingga pesan yang terpotong tetap dapat diurai. Jenisnya menentukan
++       node: `type`, `sym`, `name`, `code`, dan `tree` memiliki kasusnya sendiri, demikian pula
++       `node` yang `role`-nya salah satu dari `.Role`, dan jenis lain apa pun menjadi `Spanned`.
++   entry .plain   teks dengan setiap penanda dibuang, hanya menyisakan konten yang terlihat
++       Teks tanpa penanda dikembalikan apa adanya, tanpa diurai.
++   entry .wrap   membungkus teks dalam penanda dengan suatu jenis, beserta atribut, sebagaimana dilakukan penulis milik kompiler sendiri
++       Untuk makro yang pesannya harus mempertahankan strukturnya: di bawah `-Zsemantic-diagnostics`
++       penanda itu sampai ke `.parse` secara utuh, dan setiap pembaca lain hanya melihat teks di
++       dalamnya.
++   entry .Role   peran sebuah `Node` dalam pohon: `Resolving`, `Candidate`, `Requires`, `Propose`, `Prohibits`, atau `Found`
++     entry #glyph   simbol yang dipakai untuk menggambar peran itu
++     entry #word   nama peran dalam huruf kecil, sebagaimana tertulis di atribut `role` sebuah penanda
++   entry #plain   teks yang terlihat dari node ini: teksnya sendiri, atau gabungan teks anak-anaknya
+
+@ 0 1 0 0040f586709e95720edf25cba05cb8b5
++   entry #nodes   `Node` anak dari sebuah `Tree` atau `Node`, tanpa teks yang menggambarnya

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0e984adb3e9ef6d901bd4d4c2f5a5a74
++ **Typeclass menyediakan maknanya.** `read` adalah satu metode yang perilakunya berasal dari instans
++ `Readable`; `as` dari `Decodable`; `show` dari `Showable`. Metode itu adalah nama bagi sebuah
++ *hubungan*, bukan bagi sebuah implementasi.

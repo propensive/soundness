@@ -1,0 +1,76 @@
+jiku 2 language
+
+@ 0 35 0 03261e84c62179100fb9660ef066d070
++   entry .int   10진수 텍스트에서 `Int`를 디코딩함, 파싱 불가와 범위 초과를 구별함
++       `Tactic[Number.Error]`가 필요합니다. `Numerals.int`로 파싱하므로, 텍스트는 앞뒤
++       공백 없이 부호가 선택적으로 붙은 ASCII 10진 숫자로 된 정수여야 합니다. 정수가 아닌
++       텍스트는 `Reason.Unparseable`과 함께 `Number.Error`를 발생시키고, `Int`의 범위 밖의
++       정수는 `Reason.OutOfRange`와 함께 발생시킵니다.
++   entry .byte   10진수 텍스트에서 `Byte`를 디코딩함, 파싱 불가와 범위 초과를 구별함
++       `Tactic[Number.Error]`가 필요합니다. 정수가 아닌 텍스트는 `Reason.Unparseable`과
++       함께 `Number.Error`를 발생시키고, −128에서 127 밖의 정수는 `Reason.OutOfRange`와
++       함께 발생시킵니다.
++   entry .short   10진수 텍스트에서 `Short`를 디코딩함, 파싱 불가와 범위 초과를 구별함
++       `Tactic[Number.Error]`가 필요합니다. 정수가 아닌 텍스트는 `Reason.Unparseable`과
++       함께 `Number.Error`를 발생시키고, `Short`의 범위 밖의 정수는
++       `Reason.OutOfRange`와 함께 발생시킵니다.
++   entry .long   10진수 텍스트에서 `Long`을 디코딩함, 파싱 불가와 범위 초과를 구별함
++       `Tactic[Number.Error]`가 필요하며, `Numerals.long`으로 파싱합니다. 정수가 아닌
++       텍스트는 `Reason.Unparseable`과 함께 `Number.Error`를 발생시키고, `Long`의 범위 밖의
++       정수는 `Reason.OutOfRange`와 함께 발생시킵니다.
++   entry .memory   HTTP `Content-Length`처럼 쓴 바이트 수의 평범한 10진수에서 `Memory`를 디코딩함
++       `Tactic[Number.Error]`가 필요하며, 숫자를 `.long`처럼 읽으므로 `Memory`가 표시되는
++       텍스트인 `1024 bytes`는 파싱할 수 없습니다. distillate 아래에 있는 rudiments에 속한
++       `Memory`의 동반 객체가 아니라 여기에 있습니다.
++   entry .double   텍스트에서 `Double`을 디코딩함, 파싱할 수 없으면 `Number.Error`를 발생시킴
++       `Tactic[Number.Error]`가 필요하며, `Numerals.double`로 파싱하므로 지수,
++       `NaN`, `Infinity`를 Java가 받아들이는 대로 받아들입니다.
++   entry .float   텍스트에서 `Float`를 디코딩함, 파싱할 수 없으면 `Number.Error`를 발생시킴
++       `Tactic[Number.Error]`가 필요하며, `Numerals.float`로 파싱합니다.
++   entry .char   정확히 한 문자로 된 텍스트에서 `Char`를 디코딩함, `Character.Error`를 발생시킴
++       `Tactic[Character.Error]`가 필요합니다. 빈 텍스트와 둘 이상의 문자로 된 텍스트는
++       `Character.Error`를 발생시킵니다. 기본 다국어 평면 밖의 문자는 두 개의 `Char`이므로
++       역시 거부됩니다.
++   entry .boolean   스코프의 모든 `Truth` 표기에서 대소문자 구별 없이 `Boolean`을 디코딩함, `Truth.Error`를 발생시킴
++       `Tactic[Truth.Error]`가 필요하며, 스코프의 모든 `Truth`를 모읍니다(`Every[Truth]`).
++       텍스트는 앞뒤 공백을 자르고 소문자로 바꾼 뒤 각 표기에 차례로 제시되며, 어느 것도
++       인식하지 못하는 텍스트는 `Truth.Error`를 발생시킵니다. `Truth` 동반 객체에 있는
++       `Truth.trueFalse`는 언제나 스코프에 있으며, 임포트한 각 `truths` given은 이를 대체하지
++       않고 그 옆에 표기를 추가합니다.
+
+@ 0 1 0 03c90180411201a10743b73badbef784
++ entry .Character   텍스트가 단일 문자가 아닐 때 발생하는 `Character.Error`를 담는 곳
+
+% 1 1 0 1af8a64f4a04c0cf14ad562b439b86b1
+
+@ 0 4 0 01d28ce6f514016f0fe05fcdc05bf1ae
++       오류 타입 외에는 멤버가 없는 객체입니다. 이름은 `java.lang.Character`에서 따왔으며,
++       `distillate`나 `soundness`를 임포트한 곳에서는 그것을 가립니다. 그 객체의 멤버 중
++       `Char`를 받는 것들은 _Hieroglyph_에 있는 `Char`의 확장 메서드로 제공되며,
++       `char.letter`, `char.majuscule`, `char.highSurrogate`가 그 예입니다.
+
+% 0 1 0 1e66bd18ff8f4cd00d4f4620b0662892
+
+@ 0 1 0 0314aa9ea8cf3be003d3c1a61e009dbd
++   entry .Error   `Char`로 디코딩할 수 없었던 텍스트
+
+% 1 1 0 019f76a401ace2e41e5f74354b3b8d05
+
+@ 0 2 0 008fb76b81dba337006b8e19a0d80dc4
++         오류 `↯/s.25.4`: _`text` is not a single character_. 빈 텍스트와 두 글자 이상의
++         텍스트에 대해 `Char` 디코더가 발생시킵니다.
+
+% 2 1 0 18bd6afd7f9aacd010d8d225e33599ea
+
+% 3 1 0 11a6dcb8ad29c32b106106b9b240c0eb
+
+% 4 1 0 1fb9b7fe1e9f72b21250b67ad8f0c1ea
+
+% 0 1 0 093dd729e9dc48ba1ee67a06b8370f09
+
+% 0 1 0 0ffe6f19cf9454fc1ff12505c53b25dd
+
+% 1 1 0 0a820dfab13051451a380b7cec7798f2
+
+@ 1 1 0 1f5a1d0965674a161ee6780b1157fc7a
++     entry #text   주어진 그대로의 텍스트

@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 1 0 1cd0452aa829907c177687c5ae83e7c4
++ # `↯/s.68.7` — Nama gagal validasi aturan pada waktu kompilasi
+
+@ 0 3 0 117a460a0ba9c12311a4707ebb3a4d25
++ Dimunculkan pada waktu kompilasi oleh makro `parse` milik Nomenclature ketika sebuah nilai literal
++ tidak memenuhi aturan sistem yang menjadi acuan penguraian.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 3 0 1a040c48a3668e591aee558a0947bb1c
++ Makro itu mengevaluasi aturan terhadap teks literal. Ketika aturan menolaknya, makro berhenti
++ dengan pesan yang dihasilkan dari `rule.describe(text)`.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Contoh pesan
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0274c0d4cad3ede11c6dc5b02a758951
+
+% 1 1 0 14886039425c0d73061fec8c58246f4b
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Penyelesaian
+
+@ 0 1 0 0d12c3a652629e171f071f8f29345ab0
++ Sunting literal itu agar memenuhi aturan.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 0e50947c1477812413044192b1714eb2
++ - Sumber: `lib/nomenclature/src/core/nomenclature.protointernal.scala`

@@ -1,0 +1,12 @@
+jiku 2 language
+
+% 0 1 0 04edaa4762b37e2b0e385af5f0551258
+
+@ 0 1 0 1ac5cb23e93a044c173a5d922a49a802
++ 모든 문자 집합은 스코프에 있는 새니타이저를 씁니다.
+
+@ 0 4 0 02e014dd225711831e5e0dc01eba7d8d
++ 인코딩에는 반대의 문제가 있습니다. ASCII의 `é`처럼 인코딩에 해당하는 바이트가 없는 문자입니다.
++ 기본적으로 `Codepage`는 그 자리에 인코딩의 대체 문자 `?`를 씁니다.
++ `encodingSanitizers.strictEncodingSanitizer`를 임포트하면 대신 그 문자를 알려 주는
++ `Codepage.Error`를 발생시킵니다.

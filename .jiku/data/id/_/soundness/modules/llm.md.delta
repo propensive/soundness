@@ -1,0 +1,476 @@
+jiku 2 language
+
+@ 0 1 0 099a27b3435c5ba9184896cf9f837c54
++ ## Model bahasa
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 5 0 0a4221457f5a9c9f1a80a786376fcc0f
++ Percakapan dengan model bahasa besar bertipe di setiap langkahnya. Penyedia dan model adalah
++ nilai. Percakapan adalah sebuah [sesi][session] yang mengakumulasi riwayatnya dan pemakaian
++ tokennya. Balasan adalah nilai yang menyatakan mengapa model berhenti. Keluaran yang di-stream
++ ditarik dari koneksi yang hidup. Tool adalah metode Scala biasa yang boleh dipanggil model.
++ Jawaban terstruktur didekode menjadi case class, terhadap skema yang diturunkan darinya.
+
+@ 0 2 0 0c556fbabbc11e510382172760e057c1
++ Satu kosakata melayani Messages API milik Anthropic, Chat Completions API dan Responses API milik
++ OpenAI, server apa pun yang kompatibel dengan yang disebut pertama, seperti vLLM, Ollama atau
++ Groq, serta Gemini milik Google.
+
+@ 0 1 0 066815b296d6c4430e5100949029c0ac
++ ### Tentang model bahasa
+
+@ 0 5 0 0c98d4ad2ce65a54124315db63d58178
++ API setiap penyedia adalah sebuah dialek JSON: permintaan berisi model, pesan-pesan sejauh ini,
++ dan segelintir kenop penyetelan; balasan berisi blok-blok konten, alasan berhenti, dan jumlah
++ token; varian streaming yang mengirimkan delta; dan protokol untuk pemanggilan tool, yang
++ mengembalikan argumen sebagai JSON agar program bertindak atasnya lalu melaporkannya kembali.
++ Dialek-dialek itu berbeda dalam setiap detail dan sepakat dalam setiap konsep, dan konsep-konsep
++ itulah yang dipedulikan sebuah program.
+
+@ 0 4 0 0496f347f5bdea6f04e2dac4078b4533
++ Konsep-konsep itu dimodelkan satu kali di sini, sebagai pesan, balasan, pemakaian, tool, dan
++ alasan berhenti, lalu diterjemahkan ke setiap format transmisi oleh sebuah *dialek* untuk setiap
++ penyedia. Percakapan adalah sesi yang hidup di dalam sebuah blok. Nilai-nilai murni yang
++ dihasilkannya bebas keluar, sedangkan sesi itu sendiri, dan stream apa pun yang sedang berjalan,
++ milik blok tersebut, sehingga koneksi tidak tertahan terbuka secara tidak sengaja.
+
+@ 0 2 0 1e0912a3180b9bef035d618b13008fa8
++ Semuanya berasal dari paket `soundness`, beserta backend HTTP, akses jaringan, dan logging yang
++ dibutuhkan sebuah klien:
+
+% 2 1 0 06b8a357c051570a02586d4d42f435a3
+
+% 0 1 0 05379442125b483c0fa7601737add2cc
+
+% 1 1 0 061f46f1715a4dd90ed41003438e268c
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 126ea9b3e0450b920c7880db223bf337
+
+% 0 1 0 033fe44ed6e01bfd0c3efead550afbdf
+
+% 0 1 0 057e78b5bd6b542d17e4fa1cb19ac86f
+
+% 0 1 0 08a1699a28eaa36e15c02fc5fa78fa3d
+
+% 0 1 0 0ef43ebb468b6866066a6976c6eee4e9
+
+% 0 1 0 0189ca70729c68090dc6a72473b09ed5
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 1 1 0 0045ba5e0e884f5015701daeaf81f134
+
+@ 0 1 0 06f59d068edc64e818cec45727f90a65
++ Contoh-contoh di halaman ini memanggil penyedia melalui jaringan, sehingga contoh-contoh itu
++ dikompilasi tetapi tidak dijalankan.
+
+@ 0 1 0 08e723d0e72c8bbe13470c8bb31ca652
++ ### Penyedia dan model
+
+@ 0 3 0 1d5d2b0fe186e81512462aa302a0f735
++ Nilai penyedia menamai model dan membawa kunci API. Penyetelannya diterapkan oleh metode-metode
++ yang masing-masing mengembalikan nilai baru, sehingga model yang telah dikonfigurasi adalah nilai
++ [imutabel][immutable] biasa yang dapat dibagikan dan dipakai ulang:
+
+% 2 1 0 0eecf5d7249e6df3166f8d311a7a7be5
+
+% 0 1 0 1ef74efacb78b1c013799128df22164f
+
+% 0 1 0 0a39e5268a8609bb0b0dccdd0a46437e
+
+% 0 1 0 1777593eda1ff38c1b20a10703d7307b
+
+% 0 1 0 052f5b4a54d86e79038370c6e673441e
+
+% 0 1 0 135d552a2200f309079dbbcd7618d84a
+
+% 1 1 0 1f81f6f6c45c1a7d14c81406ada2ec87
+
+@ 0 1 0 06e6a804239a394e0f17efd43383d4ce
++ Setiap metode mengatur satu kenop:
+
+% 2 1 0 1111f47760bf8a0813a486a754d2aebf
+
+@ 0 10 0 19decda93a85a81b0e0a21ed7a7e4700
++ column  Metode
++ column  Mengatur
++ row  `prompted`  prompt sistem
++ row  `limit`  jumlah maksimum token keluaran
++ row  `warmth`  suhu (temperature)
++ row  `sampling`  ambang nucleus
++ row  `stopping`  urutan-urutan penghenti
++ row  `iterating`  batas loop tool
++ row  `primed`  riwayat sebagai titik awal
++ row  `on`  URL dasar alternatif
+
+% 1 1 0 191b56f17de257be0ef9a01f08e1900e
+
+@ 0 3 0 19f6b55e844a49af1a605513115a0355
++ Kenop yang tidak diatur dihilangkan dari permintaan, dan tidak dikirim sebagai nilai bawaan,
++ sehingga bawaan milik penyedia sendiri yang berlaku. Server yang kompatibel dengan OpenAI menerima
++ kunci yang opsional. Responses API milik OpenAI dijangkau dari nilai `OpenAI` dengan `responses`.
+
+@ 0 1 0 1876c9e669faffa10a7c296b38fc1fed
++ ### Sebuah percakapan
+
+@ 0 3 0 1c8b40bfa4c6c4dc1e004b30d7ce3d44
++ Sesi dibuka pada sebuah penyedia dengan `session`, dan di dalam bloknya accessor `llm`
++ menjangkaunya. `ask` mengirim pesan dan mengembalikan `Reply` dari model. Sesi mencatat keduanya,
++ sehingga `ask` kedua melanjutkan percakapan:
+
+% 2 1 0 192dafd00f81b12d0fd3dd7dae67e33f
+
+% 3 1 0 17c5570a7b35a0e6169c4c788da6d0e0
+
+% 4 1 0 07900500726945b719df31fe01fafe9a
+
+% 0 1 0 017d7c8d54ded9e20491e8b0322c94cb
+
+% 0 1 0 14866ad13c694e0a123cf213b27699bd
+
+% 0 1 0 0c4232df745f59b509d2189dc068d23e
+
+% 0 1 0 0548e8ba215badfa1230ca6aef182106
+
+% 0 1 0 13c821883addd369144fd887f860affc
+
+% 0 1 0 085d15367d71d9b81621308f5d927393
+
+% 1 1 0 139af6745a5a7d1d0789a8d023d58068
+
+@ 0 2 0 0135c79afca492421a228a9168448423
++ `text` adalah jawaban asisten. `stop` adalah `Llm.Stop.Ended`, atau alasan model berhenti lebih
++ awal. `usage` memuat token-token yang dihabiskan giliran terakhir.
+
+@ 0 4 0 0e80e18c3cfc9ee2194844849d0cfa09
++ Sebuah `Reply` adalah data murni: pesannya, alasan berhentinya, pemakaiannya, serta model dan
++ identifier yang dilaporkan penyedia. Karena itu, ia boleh keluar dari blok, begitu pula snapshot
++ `llm.history` atau `llm.usage` yang telah diakumulasi. Sesi itu sendiri milik blok tersebut.
++ Koneksi ditutup ketika blok berakhir, sehingga sesi tidak boleh disimpan melampauinya.
+
+% 0 1 0 149fa53478ac7054186e42a6d5f98f07
+
+@ 0 6 0 1ae29c2c28414a0003e63f6830b43d3e
++ `stream` mengirim pesan dan mengembalikan sebuah `Response`. `text`-nya adalah
++ [iterator](collections.md) berisi fragmen-fragmen, yang ditarik secara sinkron dari koneksi
++ seiring kedatangannya, dan `events`-nya adalah delta-delta yang lebih halus. Ketika stream telah
++ dikonsumsi, `reply()` merakit balasan lengkap dan menyimpan giliran itu ke riwayat. Ia tetap
++ melakukannya bahkan setelah konsumsi parsial, karena sisanya dibaca sesuai permintaan. Stream
++ yang ditinggalkan tidak menyimpan apa pun, sehingga giliran yang gagal cukup dicoba ulang:
+
+% 2 1 0 16e771f277258a8e133e50d273b045b6
+
+% 3 1 0 0642ecd125f79c131a52ec275240f0c9
+
+% 4 1 0 1216b81d9108d7c909f3f5b47db35554
+
+% 5 1 0 1ce6dd883f6169951bec57d5fa8638b0
+
+% 0 1 0 1155e6856e83824e1c862d7a330cd4ed
+
+% 0 1 0 1e18cea81026a07e18a56db14b703c39
+
+% 0 1 0 10e6b865b7e024bf0b3d9e426ca75ca3
+
+% 1 1 0 09beb48b702ddce40e98e7be500ad40b
+
+@ 0 1 0 1994a59f3249f5200e38ee721deded51
++ Respons itu, seperti sesinya, terkurung di dalam blok.
+
+@ 0 1 0 1d60d32eb8a509ff0dd39f32fda2b8c2
++ ### Tool
+
+@ 0 5 0 1a2428a7fe58eb46001fc166c0b68b52
++ Tool adalah metode yang dianotasi `@ability` dan dideskripsikan dengan `@about`, pada sebuah
++ objek yang menjadi bahan pembangun `Toolkit`. Skema JSON untuk parameter-parameter setiap tool
++ diturunkan dari tipe-tipe parameter metode itu, sehingga model diberi tahu persis apa yang
++ diterima metode tersebut. Parameter kontekstual yang dibutuhkan metode di-summon di tempat
++ toolkit dikonstruksi, dan tidak diekspos kepada model:
+
+% 2 1 0 1ba5450e93b9de920d15ddbeb5031374
+
+% 0 1 0 14ed6756e2d166a31eee3151fd3254e0
+
+% 0 1 0 1c73cc5e4d3db1071f4899d10b3528b9
+
+% 0 1 0 09c9ae11a47b29f90b402f5cd7ebdf84
+
+% 0 1 0 14d59c7f651f332a006549a1f374df47
+
+% 0 1 0 07b05b19825d7cef02a0ade9af23c5ff
+
+% 0 1 0 171990829ddc30ab189257554e965b6e
+
+% 1 1 0 135d6307bbfc155f09a95adb30ad7961
+
+% 3 1 0 03f1fb7561cd955e0c4ba86ca0078aed
+
+% 0 1 0 08a86cbdc9b8cb0109ed8ce5b435ce67
+
+% 1 1 0 0cd6459499a6bd5203d659b3bcc1b6aa
+
+% 0 1 0 15db96793be35ca90dce8ebc20c1dc8b
+
+% 1 1 0 19fb09063a131d9a17b6c1286ef8f5eb
+
+@ 0 5 0 0c23f855d5561e5203c170d918fb6eb6
++ Dengan sebuah `Toolkit` sebagai given dalam cakupan, `ask` menjalankan seluruh loop. Ia
++ menawarkan tool-tool kepada model, menjalankan tool yang dipanggil model, melaporkan hasilnya, dan
++ berlanjut sampai model menjawab dalam teks atau batas iterasi tercapai. Tool yang gagal, atau
++ pemanggilan dengan argumen yang cacat, dilaporkan kepada model sebagai hasil galat yang dapat
++ dipulihkannya, dan tidak menggagalkan percakapan:
+
+% 2 1 0 0e9c389eab823c1d10a1dd2947237595
+
+% 3 1 0 10a4bee286065dff1bbb8531ecaf19d8
+
+% 4 1 0 1af0592b33ac05d811a62f807f45d03e
+
+% 5 1 0 1375a152eed8b0ff1b50347909a9354d
+
+% 0 1 0 108cb206a52201b001477a3663d5773e
+
+% 0 1 0 00ab1c97d0f6606c0db28725f1e995c5
+
+% 1 1 0 0eaa7cada53c4c39056f22461239d161
+
+@ 0 5 0 0b9b9eb1c37bc56e0a18aa3cce8087fb
++ Di sini model akan memanggil `price` dua kali, lalu menjawab. Setiap giliran yang dibuat loop
++ disimpan ke riwayat, sehingga catatannya menunjukkan pemanggilan-pemanggilan yang dilakukan model
++ dan apa yang diberitahukan kepadanya. Loop yang tidak konvergen memunculkan `Llm.Error` dengan
++ alasan `ToolLoopExceeded`, pada batas yang diatur oleh `iterating`. Anotasi `@about` dipakai
++ bersama dengan [MCP](mcp.md), sehingga satu deskripsi melayani metode yang diekspos baik sebagai
++ tool MCP maupun sebagai kemampuan model.
+
+@ 0 1 0 118993ca0e0775a01f8a37104e5444dd
++ ### Jawaban terstruktur
+
+@ 0 6 0 14f2bb9eaf20f2721393a3e4460dc930
++ `solicit` meminta jawaban dengan tipe tertentu. Skema JSON dari tipe itu diturunkan, dan dokumen
++ yang diberikan model didekode menjadi tipe tersebut. Hasilnya adalah sebuah nilai, bukan teks
++ yang harus diurai. Cara skema itu sampai ke model adalah urusan dialek. Format transmisi Anthropic
++ membatasi balasan pada skema itu secara native, dan di tempat lain skema itu disajikan sebagai
++ satu-satunya tool yang wajib dipanggil model. Pemanggil menamai sebuah tipe dan menerima sebuah
++ nilai, pada setiap penyedia, termasuk server lokal yang tidak memiliki mode untuk keluaran
++ terstruktur:
+
+% 2 1 0 00be67cc8423cd47185afdd92efb7e5a
+
+% 0 1 0 074fab00ad99951d1777964044fcd264
+
+% 1 1 0 125aa42873a1257f1c8f3e1e32513831
+
+% 3 1 0 198eee25d4fcbbe213a1f56e8b0a2ebc
+
+% 3 1 0 1ba4ca4d3f4f3c581e95b14aed4cf220
+
+% 4 1 0 1ef3f9c56b399d0f1fcb7e5a6eea1603
+
+% 0 1 0 167593c1b24693a017842c773d348fa4
+
+% 0 1 0 0190b1db6ca33909169625b157215d76
+
+% 1 1 0 11ab251b0e6e421f1c1f6c344c666456
+
+@ 0 3 0 156f40621575559b1452194dce65dd7a
++ Balasan yang mengabaikan tool yang dipaksakan, atau dokumen yang tidak dapat didekode, memunculkan
++ `Llm.Error` dengan alasan `Malformed`. Jawaban yang cacat adalah galat yang harus ditangani, dan
++ bukan nilai yang tampak benar.
+
+@ 0 1 0 0958288bac76be5e0adeebcc8b38f416
++ ### Batch
+
+@ 0 5 0 0e1893764f0e2b7b07dab4bc61d3a157
++ Banyak pertanyaan yang tidak perlu dijawab hari ini melewati Message Batches API milik Anthropic,
++ yang menjalankannya secara asinkron dengan setengah harga. `elicitAll` menerima list permintaan,
++ masing-masing berupa prompt dengan identifier pilihan pemanggil, yang diperiksa oleh
++ `Llm.Id.request` sebelum apa pun dikirim. Ia mengembalikan sebuah batch: rekaman murni berisi
++ identifier, status, dan hitungannya, yang jawaban-jawabannya didekode menjadi tipe yang dinamai
++ begitu batch itu selesai:
+
+% 2 1 0 1fbb5805225c85d3145bc2fe74f80a59
+
+% 3 1 0 134a13272f7e88dd000d11c4f5edb8f2
+
+% 4 1 0 01a9250d8276b6780e1098def5aee738
+
+% 0 1 0 0ef428d507d09a6c0cf03961fb3c8dca
+
+% 0 1 0 126c3f1fc00dc6e51e7382fb98ec3cb6
+
+% 0 1 0 11126ee8163ddf840eb1e74a27008b45
+
+% 0 1 0 0df4ec850d3a6125065dae6b43b9c43c
+
+% 0 1 0 023385ffb3b933a401ed975be2290777
+
+% 0 1 0 0ee24ac220f08b2c153efe65ec1160c7
+
+% 0 1 0 1c8b37b27276b2c31b55f8c5b3e734af
+
+% 0 1 0 12640eef8644abc008b77419dc3a36e4
+
+% 1 1 0 18e5ede3e16d776d04e06c7a6dcf56fa
+
+@ 0 6 0 1ba4d381b0c4979a1238107225317e27
++ Hasil-hasilnya tiba dalam urutan penyedia, bukan urutan pengiriman, itulah sebabnya masing-masing
++ membawa identifier permintaannya. Sebuah batch bertahan melampaui proses yang mengirimkannya.
++ `claude.batch[Verdict](id)` menemukannya lagi menurut identifier-nya, beserta status terkininya.
++ Identifier diberi tipe menurut apa yang dinamainya, sebagai `Llm.Id[Llm.Request]`,
++ `Llm.Id[Llm.Reply]` atau `Llm.Id[Anthropic.Batch[?]]`, sehingga identifier sebuah balasan tidak
++ pernah dapat diserahkan ke metode yang mengharapkan identifier batch.
+
+@ 0 3 0 130fc839c17482ca1a36af528d27be51
++ Prompt yang dipakai bersama oleh setiap permintaan dalam sebuah batch, atau oleh setiap giliran
++ sebuah sesi yang panjang, layak di-cache di penyedia. `claude.caching` menandai prompt sistem
++ sebagai breakpoint cache, dan `Llm.Usage.cacheRead` melaporkan seberapa banyak dari setiap
++ permintaan yang dibaca dari cache.
+
+@ 0 1 0 18b9a55a6426664c06f2870154c69e98
++ ### Pesan dan konten
+
+@ 0 2 0 06027878af62b8ca101cc2cab0e782ac
++ Kosakata yang dipakai bersama oleh dialek-dialek itu kecil. Sebuah `Llm.Message` memiliki sebuah
++ `Role`, yaitu pengguna atau asisten, dan list `Llm.Content`, sehingga tidak ada yang hilang dalam
++ penerjemahan:
+
+% 2 1 0 0a57a419e15a6a40198c2bfab0419368
+
+@ 0 10 0 010ab6d0b366cf2108b3896972cc0f85
++ column  Konten
++ column  Memuat
++ row  `Textual`  teks
++ row  `Graphic`  citra, dari byte inline atau URL
++ row  `Document`  dokumen, dari byte inline atau URL
++ row  `ToolUse`  pemanggilan tool, beserta argumennya
++ row  `ToolResult`  hasil tool
++ row  `Thinking`  pemikiran model, bila penyedia mengeksposnya
++ row  `Redacted`  pemikiran yang dikembalikan penyedia hanya dalam bentuk terenkripsi
++ row  `Opaque`  konten apa pun yang dikirim penyedia yang tidak dimodelkan dengan cara lain, apa adanya
+
+% 1 1 0 0c04653beb9ccf4202f12d9467db0e90
+
+@ 0 2 0 17f46b763907d50c1dadb4e621ecc61d
++ Citra atau dokumen berasal dari sebuah `Llm.Content.Source`: byte `Inline` dengan tipe media, atau
++ URL `Remote`:
+
+% 2 1 0 0fbdb876f0a9751414e20169fc409912
+
+% 0 1 0 056baf6426ec501817dd578bd3a97705
+
+% 0 1 0 119e2a9cb4891e20073ee1c3f97beb63
+
+% 0 1 0 160f341210add5fd1a12b1c93025cd7f
+
+% 0 1 0 17b684d5ee5d60b50aa752a74dbfd91c
+
+% 0 1 0 0194d3ec276a89f7162951a63e2e43d3
+
+% 0 1 0 0c68f88e3c197497096f6d51b11dadb7
+
+% 1 1 0 0f4cbb9e46ef0b5306ee8fb0f9a25fd4
+
+@ 0 2 0 165d72e97db5dde601fa0a691d23b456
++ `ask` dan `stream` menerima pesan semudah menerima teks, dan begitulah citra dan dokumen
++ dikirim.
+
+@ 0 1 0 0604efb01e6ee4900840ccca20c73e5a
++ ### Galat dan percobaan ulang
+
+@ 0 4 0 0dd3096b4efd999f01714adeae4addc5
++ Setiap kegagalan adalah `Llm.Error` yang alasannya salah satu dari himpunan yang tetap, atau
++ `Provider`, yang membawa kode yang dilaporkan penyedia yang tidak terpetakan ke satu pun darinya,
++ sehingga galat milik format transmisi itu sendiri tidak pernah hilang. Batas laju atau kelebihan
++ beban dicoba ulang secara otomatis, sampai tiga kali dan dengan mematuhi jeda yang diminta
++ penyedia, sebelum galat dimunculkan:
+
+% 2 1 0 07cbd34fc230d1631fb3fb16fb61f707
+
+@ 0 13 0 17e176d7e4b9340510d8d63346f17865
++ column  Alasan
++ column  Makna
++ row  `Unreachable`  penyedia tidak dapat dijangkau
++ row  `Unauthorized`  kunci API hilang, tidak valid, atau kedaluwarsa
++ row  `Invalid`  penyedia menolak permintaan karena tidak valid
++ row  `NotFound`  model atau endpoint tidak ada
++ row  `TooLarge`  percakapan melampaui jendela konteks model
++ row  `RateLimited`  penyedia memberlakukan batas laju; dicoba ulang terlebih dahulu
++ row  `Overloaded`  penyedia sedang kelebihan beban untuk sementara; dicoba ulang terlebih dahulu
++ row  `Malformed`  balasan penyedia tidak dapat ditafsirkan
++ row  `Interrupted`  stream berakhir sebelum pesan lengkap
++ row  `ToolLoopExceeded`  loop pemakaian tool melampaui batas iterasinya
++ row  `Provider`  kode yang dilaporkan penyedia yang tidak terpetakan ke satu pun alasan lainnya
+
+% 1 1 0 1db6531cdacf0c720f5136515b90966f
+
+@ 0 1 0 0a3f6361c7a56a541a05683daa584b4a
++ Handler mencocokkan alasannya:
+
+% 2 1 0 129fd54e7b6d53690807c42ede1c734d
+
+% 3 1 0 0a8fd202bf6574630a153ac4302f3fb1
+
+% 4 1 0 171366183be306570a93aa2a58602f0a
+
+% 0 1 0 1286ab9e4062e2c717549c709e5e7a14
+
+% 0 1 0 177c04a0d1be821d1db015a17cf18db6
+
+% 0 1 0 0b6f709027c5729610b4920df578e08b
+
+% 0 1 0 08ad69ec89033da10a54091e8756fa21
+
+% 0 1 0 13012e3cade9d99c1916c5c60568f865
+
+% 0 1 0 04608a27162d88501f0382027e5c5d83
+
+% 0 1 0 03a659303f86a8630a3ab72d79c9c27b
+
+% 1 1 0 00bd87194b330b8b02b74fd414d0bfeb
+
+@ 0 1 0 03488de5d16c46131f92ca245c1a263a
++ ### Menghitung token
+
+@ 0 2 0 05216442a73f89a41cb6bd75070fc591
++ Anthropic melaporkan jumlah token dari percakapan yang akan datang tanpa menjalankannya, dan
++ begitulah sebuah program memutuskan apakah sebuah dokumen muat sebelum mengirimkannya:
+
+% 2 1 0 11d6cd442b4eca691a9bdf2eaacadeff
+
+% 3 1 0 04531c7785c2b91c0cd4d343d5b44cdd
+
+% 4 1 0 066f98bd350b5fba0f65f02dbc2f5a99
+
+% 0 1 0 1234eb3151e6c35606ec7834516ed1c2
+
+% 1 1 0 102beaa682e3b9cc0afe5be351ea4cde
+
+@ 0 1 0 0ab2c900aacd599618997f2240f730cf
++ ### Pengujian tanpa penyedia
+
+@ 0 6 0 1bcb9a6a18003fd21a302f633b7c5826
++ Setiap penyedia adalah dialek di atas backend HTTP, sehingga program yang berbicara dengan model
++ diuji dengan mengganti backend-nya dengan backend yang mengembalikan respons-respons yang diskrip.
++ Tes-tes dialek dalam pustaka ini melakukan persis hal itu. Tujuh puluhan tes luring memutar ulang
++ balasan-balasan terekam, delta-delta yang di-stream, dan amplop-amplop galat melalui setiap
++ dialek, serta membuktikan dengan pemeriksaan waktu kompilasi bahwa sesi atau stream yang hidup
++ tidak dapat lolos dari bloknya. Program yang dibangun di atas kosakata yang sama mewarisi
++ keterujian itu. Model adalah sebuah nilai, dan sebuah nilai dapat dipalsukan.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 6 0 09078e3f3dc13bca1e058480abb06729
++ - [MCP](mcp.md) mengekspos metode-metode beranotasi yang sama sebagai tool untuk asisten apa pun.
++ - [ACP](acp.md) menggerakkan agen pemrograman, alih-alih model secara langsung.
++ - [Klien HTTP](http-client.md) menjelaskan backend yang menjadi jalur bicara setiap dialek.
++ - [JSON](json.md#schemas) menjelaskan skema-skema yang diturunkan untuk tool dan jawaban
++   terstruktur.
++ - [Galat](errors.md) menjelaskan `recover` dan strategi-strategi lain yang menghadapi `Llm.Error`.
++ - [Diffing](diffing.md) menjelaskan redraft yang menjadi bentuk penerapan suntingan sebuah model.

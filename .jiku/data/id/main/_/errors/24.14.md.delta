@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1302e167df67759407ea6ea1ceee55f3
++ Gunakan pola case class sebagai gantinya, atau sesuaikan ekstraktor agar mengekspos tipe hasil
++ yang dikenali.

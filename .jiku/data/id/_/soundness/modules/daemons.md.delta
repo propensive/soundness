@@ -1,0 +1,546 @@
+jiku 2 language
+
+@ 0 1 0 00d5ebf732ccc10a1086b863b99df40b
++ ## Daemon
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 3 0 1424aa269bfd3d2409dd083b6a9c8ddc
++ Tool baris perintah di JVM membayar biaya startup JVM pada setiap invokasi, dan kehilangan
++ optimasi yang telah dibangun kompiler just-in-time. Akibatnya, bahkan program yang cepat pun
++ terasa lambat di shell.
+
+@ 0 4 0 13fc7d4db1ca6df30e0cdbb8fe0329c0
++ Menjadikan aplikasi tetap berjalan menghilangkan biaya itu. Invokasi pertama memulai sebuah
++ daemon. Setiap invokasi berikutnya dikirim ke proses yang sedang berjalan oleh peluncur native
++ yang kecil, dengan argumen, lingkungan, direktori kerja, stream standar, dan sinyalnya semua
++ diteruskan dengan setia.
+
+@ 0 5 0 160bedbe27605f9f003ef0bc70cbeb2c
++ Perubahan itu hanya memerlukan satu kata. Badan sebuah
++ [aplikasi baris perintah](cli.md) yang dibungkus dalam `cli`, alih-alih dalam `application`,
++ menjadi sebuah daemon. Pengemasan menghasilkan satu executable mandiri, yaitu peluncur native
++ dengan aplikasi di dalamnya, dan peluncur itu dapat memverifikasi serta menerapkan pembaruan
++ dirinya yang bertanda tangan.
+
+@ 0 1 0 07cc650b5e4d48be04178ee94e1511f4
++ ### Tentang aplikasi yang dijadikan daemon
+
+@ 0 5 0 120979d5002c115719d40b6deed0bb95
++ Gagasan ini sudah lama. Nailgun menjaga JVM tetap hangat tepat karena alasan ini. Namun
++ detailnya yang menentukan apakah ia dapat dipercaya. Setiap invokasi harus berperilaku *persis*
++ seperti proses baru: dengan lingkungan dan direktori kerjanya sendiri, input standar dan kode
++ keluarnya sendiri, dan dengan Ctrl-C yang mencapai invokasi yang tepat, bukan daemon. Dan daemon
++ harus mengelola dirinya sendiri: dimulai sesuai kebutuhan, berhenti ketika menganggur, dan
++ bertahan melewati pembaruan.
+
+@ 0 6 0 020835083f5bfa531835a3e2888f529d
++ Di sini detail-detail itu ditangani dalam peluncur native untuk setiap platform, dan dalam
++ sebuah protokol di atas [socket](sockets.md) domain Unix. Aplikasi Scala cukup berjalan, dengan
++ banyak invokasi sekaligus, masing-masing dengan konteksnya sendiri yang setia. Daemon yang
++ melayani setiap invokasi berdasarkan lingkungan milik invokasi itu sendiri adalah
++ [konteks deklaratif](../../philosophy/declarative-context.md) yang dijalankan dengan
++ sungguh-sungguh: tidak ada hal tentang pemanggil yang bersifat global.
+
+@ 0 6 0 103055221a929ab21b7a4f80e1a77b03
++ Protokolnya adalah skema [TEL](tel.md#bintel), `ethereal-launcher`, yang teksnya adalah
++ `Launcher.schemaText`. Setiap koneksi yang dibuka peluncur diawali dengan satu dokumen BinTEL
++ dari skema itu: sebuah invokasi beserta argumen dan lingkungannya, sebuah sinyal, atau permintaan
++ status keluar. Daemon menjawab dengan bentuk yang sama. Kedua sisi memeriksa signature skema
++ sebelum membaca sebuah field, sehingga peluncur dan daemon yang dibangun berdasarkan kontrak
++ berbeda saling menolak, alih-alih saling salah membaca.
+
+@ 0 2 0 1141991f69b3e9030b2ddac84ef2886f
++ Semuanya berasal dari paket `soundness`, di samping impor-impor yang dibutuhkan aplikasi baris
++ perintah:
+
+% 2 1 0 1c2dad6c98610b3e07dbdad6b48078aa
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 15108db9c092389807062bc8690bee00
+
+% 0 1 0 197f1109e7f809191be0a5e6413d8524
+
+% 0 1 0 17bef8dc1edab8da1623ee0b5deff790
+
+% 0 1 0 0cac328595c4173e1ea47b6f00edbe51
+
+% 1 1 0 1226ce93b56a9ac519a2410ef2e24599
+
+@ 0 1 0 064417b8467a34330ea4796a3be668c9
++ Contoh-contoh di halaman ini mendefinisikan program utuh, sehingga contoh tersebut dikompilasi
++ tetapi tidak dijalankan.
+
+@ 0 1 0 0d4d638dfa035798171d50cd654a2bd8
++ ### Aplikasi daemon
+
+@ 0 2 0 1714a9605dc326620630835a74dd617f
++ `cli` adalah padanan `application` dalam bentuk daemon. Badannya sama, begitu pula struktur untuk
++ [pelengkapan](cli.md#tab-completions), dan ia berjalan secara menetap:
+
+% 2 1 0 12bf5e50d0e9a2a01cbb28d7353b0904
+
+% 0 1 0 16e3cb87267665ba0c4fcb222abd3350
+
+% 0 1 0 177455db41ec14d00d74d6ef4179e8b2
+
+% 1 1 0 1e5bea3024eb985715dc05d3303f01ca
+
+% 0 1 0 1bc2f1f9e9b0230219be99110aaa0962
+
+% 1 1 0 05d6926efcb633f403b1b2cb816abbbe
+
+% 2 1 0 105d13fbaf28a3450a16efff5146e443
+
+@ 0 3 0 1600648669beffb202b74e607609cb19
++ `cli` tidak menerima argumen. Peluncur meneruskannya, bersama lingkungan, direktori kerja, dan
++ stream standar dari shell yang memanggilnya, dan badan aplikasi melihatnya melalui `arguments`,
++ `Out` dan `Exit` yang sama seperti aplikasi biasa.
+
+@ 0 3 0 02d1d04ccd11eaed0943e0622ee6b405
++ Eksekusi pertama memulai daemon. Eksekusi berikutnya terhubung kepadanya, dan selesai secepat
++ tool native. Pelengkapan tab paling diuntungkan: setiap permintaan pelengkapan adalah sebuah
++ invokasi, dan proses yang tetap berjalan menjawab dalam hitungan milidetik.
+
+% 0 1 0 1429385f03aa262e1533cc9289f06fef
+
+@ 0 4 0 1927eac06d1d76e70a4985d411d6c1cd
++ Output harus melalui `Out` dan `Err`. `println` milik Scala sendiri menulis ke `System.out`
++ global JVM, yang dimiliki proses *daemon*, bukan klien mana pun, sehingga apa pun yang
++ dicetaknya tidak sampai ke pengguna, dan biasanya hilang. `Out` dan `Err` me-resolve
++ [`Stdio`](streams.md#standard-streams) milik invokasi saat ini, yaitu milik klien.
+
+@ 0 4 0 0d41bdf3f7a12c46009048fc979c181a
++ Ketika pembaca stream itu pergi, seperti pada `mytool | head -1` setelah `head` keluar, peluncur
++ memberitahukannya. Penulisan berikutnya oleh invokasi ke stream itu memunculkan `Egress.Error`,
++ yang mengakhiri invokasi dengan status 141, sebagaimana `SIGPIPE` mengakhiri proses yang menulis
++ ke sebuah pipe.
+
+@ 0 5 0 192c6b38ebe43f7c1198d30cfd0cee65
++ Kode yang tidak dapat diubah, seperti pustaka yang mencetak ke `System.out`, dialihkan dengan
++ `Stdio.divert`. Pengalihan itu milik sebuah *thread*, bukan milik JVM. Pengalihan mengikuti
++ thread tempat ia dibuat, thread-thread yang dimulai di bawahnya, dan setiap tugas yang
++ diluncurkan di dalamnya, sehingga sebuah daemon dapat mengalihkan output beberapa klien
++ sekaligus, tanpa output mereka bersilangan.
+
+@ 0 4 0 179fa80b7171a82d161358302c345c1a
++ Argumen dan nilai variabel lingkungan datang sebagai teks. Urutan byte pada keduanya yang bukan
++ UTF-8 yang valid dikirimkan dengan U+FFFD sebagai gantinya. Itulah substitusi yang dilakukan JVM
++ sendiri untuk argumennya, sehingga aplikasi melihat apa yang akan dilihatnya seandainya
++ dijalankan secara langsung.
+
+@ 0 1 0 051ba9aa00d326cf1a43ca0d2d19c8a7
++ ### Apa yang diketahui invokasi tentang kliennya
+
+@ 0 3 0 020395c80771926b07069434138bebe9
++ Daemon memegang sebuah socket, bukan proses klien, sehingga segala yang diketahuinya tentang
++ invokasi adalah apa yang diberitahukan peluncur. `resident` milik invokasi, sebuah `Resident`,
++ adalah handle-nya atas daemon, dan di sanalah pengetahuan itu dibaca:
+
+% 2 1 0 1163e7a1d9266f800381a6d9f019ef95
+
+@ 0 7 0 1e98569599565cda109c8f254e2dfe7a
++ column  Anggota
++ column  Adalah
++ row  `resident.cliInput`, `cliOutput`, `cliError`  apakah setiap stream standar berupa `Terminus.Terminal` atau `Terminus.Pipe`
++ row  `resident.invokedAs`  nama yang dipakai untuk memanggil executable: `argv[0]` sebagaimana diberikan pemanggil
++ row  `resident.umask`  mask pembuatan berkas milik invokasi
++ row  `resident.windowSize`  ukuran terminal klien, diukur saat invokasi dimulai dan setiap kali ukurannya berubah
++ row  `resident.buildId`  pengenal build yang sedang berjalan
+
+% 1 1 0 04d4f60b46e3af231a13c045af4cb5a8
+
+@ 0 2 0 0f3a3a5e0d5834bc022c1eae2711092f
++ Satu executable yang dipasang dengan beberapa nama, melalui symlink, karenanya dapat memilih
++ perilaku berdasarkan `invokedAs`, sementara setiap alias berbagi satu daemon yang hangat:
+
+% 2 1 0 1592cca5f895a50800f56996af41a96b
+
+% 0 1 0 10b3b1ef2cf3b8da12c8bbd0493dd4c8
+
+% 0 1 0 09891fe778e9239819654084fbcc0878
+
+% 1 1 0 086f666d58746d9315de06eb3ebf7cc6
+
+% 0 1 0 16d76a08224e23f00710293ff7648662
+
+% 0 1 0 09d3262899755b8205703953d588e195
+
+% 0 1 0 110bc44b9c158b8503f8e7481dd9480e
+
+% 1 1 0 0f28b00d993e789814f3fb8607bda9f7
+
+% 2 1 0 1b637d5fa8417a5a1270f1d4d1ba1369
+
+@ 0 3 0 17a40d490a4e6cb11406eb6d51cc8fa0
++ [Sistem berkas](filesystem.md#creation-masks) menerapkan `umask` pada apa pun yang dibuat
++ invokasi. `Termcap` milik invokasi membaca pengukuran yang sama dengan `windowSize`, sehingga
++ [tabel](tables.md) dan teks yang dibungkus pas dengan terminal sebagaimana keadaannya sekarang.
+
+@ 0 1 0 1a9aaebefdb82b150d52b981ae0ba644
++ ### Sinyal dan penghentian
+
+@ 0 5 0 071aaa4546bc5ff9161ce28c97de55ec
++ Sebuah invokasi menjebak (trap) sinyal-sinyal yang dipedulikannya, dan responsnya mencapai kode
++ invokasi itu, bukan proses bersama. Sebuah trap melihat `Signal`: interupsi itu sendiri, dan apa
++ pun yang dilampirkan peluncur padanya. Itu adalah ukuran baru terminal, untuk `WINCH` dan `CONT`.
++ Di Windows, itu adalah waktu yang diberikan sistem setelah peristiwa penutupan, log off, atau
++ shutdown, sebelum sistem mengakhiri klien bagaimanapun juga:
+
+% 2 1 0 0cd7ac797d1f4909050ad519d6c6f6f5
+
+% 0 1 0 09c819007bf9c03a0f973fd7483a4333
+
+% 0 1 0 1a52bfa7829b28661278f2ec7ea8ef5f
+
+% 1 1 0 1db63a21f8ce6341193d218be87e3ff9
+
+% 0 1 0 0b84238fd1f8ec1a0099250c74469b3c
+
+% 0 1 0 108d3493474efe4f0a6ac6465f7bca65
+
+% 0 1 0 1c061aa14c1d5fd0132a4f32aa04a294
+
+% 1 1 0 0266af18b09fa2e41561a8621949455c
+
+% 0 1 0 1888ce4d20d9af9314cc5c093a44b968
+
+% 1 1 0 19a76d285daed8501fbb9374a466afff
+
+% 0 1 0 1345a6681eaa2c0f1d33564dc7ffea1f
+
+% 1 1 0 047bf575af39cb2113b7e4ee9245e555
+
+% 0 1 0 1b87eb0f8d915ff414f9eefdc58295dc
+
+% 1 1 0 02d1275a2baad30610355401f580d883
+
+@ 0 2 0 1f350e29348228981c3db7576780aa22
++ Daemon mempensiunkan dirinya sendiri setelah enam jam menganggur, atau ketika berkas-berkas
++ statusnya dihapus, atau sesuai permintaan, melalui subperintah bawaan `'{admin}'`:
+
+% 2 1 0 1e93a13447fea62b0e3299b65e37695d
+
+@ 0 5 0 13843f045c81746f13df52935b641bde
++ column  Subperintah
++ column  Efek
++ row  `pid`  melaporkan pid daemon
++ row  `kill`  mengakhiri daemon seketika
++ row  `shutdown`  tidak melayani invokasi lagi, membiarkan yang sedang berjalan selesai, lalu keluar
+
+% 1 1 0 0c259aea7fecf0d00d6fe56be45ab5a8
+
+@ 0 3 0 102cc096e72a7f661991870a4edb6acd
++ Dengan demikian, JVM hangat yang ditahan untuk perintah yang jarang dijalankan dapat diambil
++ kembali, tanpa perlu mencari pid-nya. Executable yang telah dibangun ulang menggeser daemonnya
++ dengan cara yang sama seperti `shutdown`.
+
+@ 0 1 0 0fd22315f46694590b710113f15e805a
++ ### Meminta terminal dalam mode cooked
+
+@ 0 5 0 01f7f3e8033c5e121f53001530a86ba2
++ Peluncur menempatkan terminal ke mode raw sebelum terhubung, agar tekanan tombol dapat diteruskan
++ ke [sesi terminal](terminal.md#keyboard-input) yang interaktif. Itu keliru untuk perintah yang
++ hanya menginginkan satu baris input. Tanpa bantuan driver terminal tidak ada echo, dan Backspace
++ datang sebagai byte literal di dalam baris. `cooked` meminta peluncur memakai mode kanonis
++ selama sebuah blok berlangsung, dan mode raw dipulihkan sesudahnya:
+
+% 2 1 0 1f2082da833754c21851d25ff3029a98
+
+% 0 1 0 12b0f684179125e00e19f87dfe926dd6
+
+% 1 1 0 0210de6ac9ce62d70d69db6393455e17
+
+% 0 1 0 100b18fc2341beb610cd538f0a57ba1f
+
+% 0 1 0 077c01e6d1c45f7c10cacc754e6adf93
+
+% 0 1 0 06355b4bd8ee407517fc9e4bf6eea3a3
+
+% 0 1 0 14bde17e88dddbe4132b864cc4e016d0
+
+% 1 1 0 060216e1ae7553d01c3964e1fc2c37f3
+
+% 2 1 0 02e27f50a1e78ede1bd3f06c4f61f6f9
+
+@ 0 2 0 1f43f32033b6c16b09e8ef2ed6fc7d10
++ Echo dan penyuntingan baris kemudian berasal dari driver terminal itu sendiri. Peluncur tanpa
++ kanal semacam itu, seperti pipe atau peluncur versi lama, membiarkan permintaan itu kedaluwarsa
++ tanpa akibat.
+
+@ 0 1 0 1d6423ce57fc1c25045ba3303961c849
++ ### Bus pesan
+
+@ 0 4 0 1a3b7c22ac020d41136cc03c51756755
++ Invokasi-invokasi konkuren dari satu daemon berbagi sebuah *bus* bertipe. Sebuah invokasi
++ menyiarkan pesan, dan invokasi lain mengamati stream-nya. Begitulah "perintah watch yang sedang
++ berjalan menyadari bahwa invokasi lain baru saja mengubah konfigurasi" dinyatakan. Tipe pesan
++ adalah argumen tipe untuk `cli`, sehingga setiap invokasi daemon sepakat tentang apa yang dapat
++ dikirim:
+
+% 2 1 0 0904e4049803bf7b0f0f45a2b9f8c11b
+
+% 0 1 0 1a7b46b8dbf8deaf1b5464092ffd571d
+
+% 0 1 0 1d67a6ae22ffb73017ff431124bc44f7
+
+% 0 1 0 1c6e213df81464421f86ff9c27f0ebe4
+
+% 1 1 0 1118cc907504e1640b447643b8280ebf
+
+% 0 1 0 0cc631478eb28fd81a42d94da78079c3
+
+% 0 1 0 004f9bdfca7b30c01b6d28223fcca7b1
+
+% 0 1 0 0568bca44fa769b91eb25f9c8687b302
+
+% 1 1 0 1a6c7e5cf73c062915e10f73ee7644ee
+
+% 2 1 0 087a88e1563b65c40e774e46cf79023e
+
+@ 0 1 0 1f484fdbfb10ecc90199bfab6a825d4a
++ ### Pengemasan
+
+@ 0 4 0 103faa5979e94c2e0db9ed2ca61ea662
++ Berkas yang dapat didistribusikan dirakit oleh builder `xek`. Builder ini diterbitkan, bersama
++ peluncur-peluncurnya, dari [propensive/xek](https://github.com/propensive/xek), dan dipasang dengan
++ `curl -fsSL https://propensive.dev/xek | sh`. Ia menggabungkan peluncur native platform, sebuah
++ rekaman konfigurasi kecil, dan JAR aplikasi menjadi satu berkas executable:
+
+% 2 1 0 0d4aa2192a74d0891af19c09ee284db6
+
+% 0 1 0 1e8c8ac910712b97155a9481f20159e2
+
+% 1 1 0 0eb4b6f3599b8d5010eb0cac55f26ff0
+
+@ 0 5 0 1fe3e98fafda8e1d116e5cfe47a2d21a
++ Perintah itu menulis `mytool`, untuk platform tempat `xek` berjalan.
++ `xek build -p linux-x64 -p windows-x64 mytool.jar` membangun untuk platform lain.
++ `xek build --polyglot mytool.jar` membangun satu berkas untuk semuanya, yang berjalan di `sh`,
++ serta di PowerShell dan `cmd.exe` setelah diganti namanya, dan membongkar peluncur yang tepat di
++ tempat ia dijalankan. Flag-flag yang dipakai halaman ini adalah:
+
+% 2 1 0 04b5ca65b5fcea270555657256405d02
+
+@ 0 1 0 1ac339ac65b65f410da295c54b18b83c
++ column  Perintah
+
+% 0 1 0 1c23cee35c2f4c40160c0560d2218823
+
+@ 0 12 0 00f47ae4cec5c0c21a118215a959960c
++ column  Efek
++ row  `xek build`  `-p` *platform*  membangun untuk platform itu; dapat diulang
++ row  `xek build`  `--polyglot`  membangun satu berkas untuk setiap platform
++ row  `xek build`  `--build-id` *n*  menanamkan pengenal build, yang harus meningkat dari rilis ke rilis
++ row  `xek build`  `--public-key` *berkas*  menanamkan kunci rilis
++ row  `xek build`  `--recovery-key` *berkas*  menanamkan kunci pemulihan
++ row  `xek build`  `--app-id` *id*  menanamkan pengenal aplikasi
++ row  `xek keygen`  `--out` *prefiks*  menulis `<prefix>.seed` dan `<prefix>.pub`
++ row  `xek sign`  `--key` *seed*  menandatangani dengan kunci itu
++ row  `xek sign`  `--in` *berkas*, `--out` *berkas*  menamai biner yang akan ditandatangani dan hasil yang ditandatangani
++ row  `xek sign`  `--allow-downgrade`  mengizinkan kandidat menggantikan build yang lebih baru
++ row  `xek sign`  `--foreign-key`  mengizinkan penandatanganan dengan kunci yang tidak dibawa biner
+
+% 1 1 0 1b25b4d814fde1c50164e98e5c2397cd
+
+@ 0 1 0 1d0b84be89601ddd15e93db913cc4e43
++ `xek --help` mendaftar sisanya.
+
+@ 0 4 0 12693035dd53f7b70ec743694d27358d
++ Peluncur menemukan atau mengunduh JVM yang sesuai, dan memulai daemon bila tidak ada yang sedang
++ berjalan. Bila sebuah kunci publik ditanamkan, peluncur hanya menerima biner bertanda tangan
++ ketika aplikasi [memperbarui dirinya sendiri](https://en.wikipedia.org/wiki/Digital_signature) di
++ tempat. [Pengemasan](packaging.md) membahas bentuk-bentuk lain dari berkas yang dapat
++ didistribusikan.
+
+@ 0 1 0 1525a84a63be13ca172a5beacb9690f1
++ ### Menandatangani rilis
+
+@ 0 4 0 054c5455d70cb253008ddde5fd7c5e77
++ Sebuah aplikasi dapat dikirim dengan kunci publik dan pengenal aplikasi yang tertanam. Peluncur
++ memakainya untuk memverifikasi setiap kandidat pembaruan, sebelum menukarnya ke tempatnya.
++ Verifikasi terjadi di peluncur, sebelum JVM dimulai, sehingga tidak ada kode Scala dalam aplikasi
++ yang sedang berjalan yang berada di batas kepercayaan.
+
+@ 0 2 0 16c9b93c2805579b16ab644e4fd11ec4
++ `xek` juga menandatangani rilis. Subperintah penandatanganannya memerlukan Java 24 atau yang lebih
++ baru. Ia membangkitkan sepasang kunci:
+
+% 2 1 0 1296a2ae9d314cc40d5e3098ca5d80bc
+
+% 0 1 0 18d0e6ad5e23f7f50c33002f7139d099
+
+% 0 1 0 145856911563db8f01664f856770055c
+
+% 1 1 0 0d79ab27e641a0110963fca7916d1831
+
+@ 0 6 0 0bfadc9e40e9fce00c97078f59a73864
++ Masing-masing menulis seed untuk kunci penandatanganan, sebesar 32 byte, sebagai `<prefix>.seed`,
++ dan kunci publik ML-DSA-44, sebesar 1312 byte, sebagai `<prefix>.pub`. **Seed harus disimpan
++ secara offline**, terlebih lagi seed pemulihan. Siapa pun yang memegang seed rilis dapat mengirim
++ biner yang akan diterima peluncur milik pengguna. Kunci pemulihan ada agar kehilangan atau
++ bocornya seed rilis tidak menelantarkan setiap instalasi. [Kriptografi](cryptography.md#signing)
++ menjelaskan tanda tangan ML-DSA.
+
+@ 0 2 0 1ef21b79b630921f1ee162111c9b8209
++ Setiap rilis kemudian dibangun dan ditandatangani, dalam dua langkah. Build menanamkan pengenal
++ build, kedua kunci publik, dan pengenal aplikasi:
+
+% 2 1 0 112635e9b8ea8c970a219494fd84f04a
+
+% 0 1 0 19c05dfd23bc776418d9e16d61939324
+
+% 0 1 0 168b0d9ee202cb9102262d7e674b94ea
+
+% 0 1 0 10283c7f3785962f04b5592ab902da6e
+
+% 1 1 0 1c2c3c2068d244b30baad0542ba310bc
+
+@ 0 5 0 03ac6f801004055e075bfd888909c9c9
++ `--build-id` adalah bilangan 64-bit yang harus meningkat dari rilis ke rilis. Peluncur menolak
++ kandidat yang tidak lebih baru daripada dirinya. Kandidat yang dibangun untuk pengenal aplikasi
++ lain ditolak, bahkan bila ditandatangani dengan kunci yang sama. Menghilangkan `--public-key` dan
++ `--app-id` menghasilkan biner yang peluncurnya menolak *setiap* pembaruan, yang merupakan bawaan
++ yang tepat untuk build lokal, tempat jalur pembaruan tidak pernah dipakai.
+
+@ 0 1 0 08e4693a3647c4ce12bf13d8113df9dd
++ Penandatanganan kemudian menghasilkan berkas yang akan didistribusikan:
+
+% 2 1 0 17fe5832a96c533f166350b73fda4cf5
+
+% 0 1 0 0772bfecb4c1ca0a0892604265c06727
+
+% 1 1 0 00defff2b7f8759f169a1df45bd9518d
+
+@ 0 1 0 077e714f478e77180ca91dbf98e96e8d
++ Output itu sekaligus merupakan executable yang valid dan kandidat pembaruan yang valid.
+
+@ 0 1 0 121ead2e26eb6d9d14db13398ecd1a95
++ #### Menyiapkan pembaruan
+
+@ 0 5 0 199eada87845f8210aab72ab2f428d17
++ Aplikasi menyiapkan kandidat dengan memberikan sumber byte apa pun kepada `Upgrade.stage`: sebuah
++ berkas, sebuah [respons HTTP](http-client.md), sebuah [stream](streams.md). Metode itu menulis
++ kandidat sebagai `<name>/.pending`, di direktori data aplikasi, lalu kembali. Peluncur
++ memverifikasinya pada awal invokasi berikutnya, menukarnya ke tempatnya, dan memulai daemon baru
++ menggantikan yang lama, sehingga tidak ada yang terputus:
+
+% 2 1 0 0196e90a99f48e3208c8869ce90b0ca7
+
+% 3 1 0 0faf882b7a735ba409295d61e0481f68
+
+% 4 1 0 1007e65334c6b1bd1a82a04f94d5cd4a
+
+% 0 1 0 126ea9b3e0450b920c7880db223bf337
+
+% 0 1 0 0ef43ebb468b6866066a6976c6eee4e9
+
+% 0 1 0 08a1699a28eaa36e15c02fc5fa78fa3d
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 16ad754e62114ed9009b72f25c43cc63
+
+% 0 1 0 070272e2a8f2243b08d36ae331c5156a
+
+% 0 1 0 10d8484cf76983e11a5ca703b33a2332
+
+% 0 1 0 07636102ae11429a055d4f94241d6cd3
+
+% 0 1 0 11872135f816a230160443d2c5ceec47
+
+% 0 1 0 16588fc9a68eeeb01b715e83f58bbc79
+
+% 1 1 0 164f69d3f371ba1207594ae5e1c8d98f
+
+@ 0 3 0 0b6ebd4232f8a3820e02ddf9f20fe775
++ `Upgrade.enabled` bernilai false dalam build tanpa kunci, atau tanpa pengenal aplikasi, yang
++ peluncurnya akan menolak kandidat apa pun. `resident.buildId` adalah pengenal build yang sedang
++ berjalan, untuk dibandingkan dengan pengenal rilis yang ditawarkan.
+
+@ 0 3 0 13e7f30284322acf0ab20e4c246a29d7
++ Peluncur mencatat apa yang dilakukannya terhadap kandidat, dan `Upgrade.outcome` membaca kembali
++ catatan itu: `result`, pengenal build `candidate` dan `previous`, dan `when` hal itu terjadi.
++ Hasilnya adalah salah satu dari:
+
+% 2 1 0 15009abff53e603d0ec25bef84047131
+
+@ 0 9 0 173efff5783f50f710016581ddd99150
++ column  Hasil
++ column  Makna
++ row  `Applied`  pembaruan telah diterapkan
++ row  `Disabled`  executable yang sedang berjalan tidak menerima pembaruan
++ row  `NoRecord`  kandidat bukan executable XEK
++ row  `WrongApplication`  kandidat dibangun untuk aplikasi lain
++ row  `BadSignature`  tanda tangan kandidat tidak lolos verifikasi
++ row  `NotNewer`  kandidat tidak lebih baru daripada executable yang sedang berjalan
++ row  `SwapFailed`  kandidat tidak dapat ditukar ke tempatnya
+
+% 1 1 0 124e63446d835c6111fe8717a67fba1a
+
+@ 0 1 0 128807ab0bdedc7d1ab461b5dfceffee
++ `Upgrade.acknowledge()` menghapus catatan itu, sehingga setiap hasil dilaporkan sekali saja:
+
+% 2 1 0 1971aced541562b70444d4ce1855ad52
+
+% 3 1 0 01167bf606b4ce3a050a00ec859e3dce
+
+% 4 1 0 12cc097c5994e82d197a2b9abab8e739
+
+% 0 1 0 07b8413604e17c9d11718112cd2ffb53
+
+% 0 1 0 02e243825bd43c9e0665d0e4f2d2e23c
+
+% 0 1 0 1e2f81c51831fa9c033ca6ae08c8e5a0
+
+% 0 1 0 1252b81c58c7682c03acfefe80d57dff
+
+% 1 1 0 181d1c7909426a031f7c15639d29c334
+
+@ 0 1 0 1c64121c353a8dd118b7b5c6a08dd382
++ #### Apa yang dicakup tanda tangan
+
+@ 0 1 0 0647a0e73e45efb8090d3351c6a3df7e
++ Apa yang dicakup tanda tangan dipilih sedemikian rupa sehingga setiap bagiannya menggagalkan
++ serangan tertentu:
+
+% 2 1 0 0e34f32b37ebd58b137103bb48a63c88
+
+@ 0 8 0 083be6f8b9c380791c52e10b31e5bde6
++ column  Bagian yang ditandatangani
++ column  Mencegah
++ row  kode peluncur itu sendiri  perusakan peluncur
++ row  JAR yang dibundel  perusakan aplikasi
++ row  pengenal build  pemutaran ulang rilis lama yang ditandatangani secara sah
++ row  pengenal aplikasi  pemasangan rilis aplikasi lain sebagai gantinya
++ row  byte flag yang mengizinkan downgrade  pengaktifannya setelah kejadian
++ row  kunci-kunci itu sendiri  penggantian kunci rilis yang berbeda ke dalam biner yang selebihnya sah
+
+% 1 1 0 0d012ddb7386cd290f7928533e30d9b9
+
+@ 0 2 0 1c192c2c9b8c494b183345dc82e3c3a1
++ Rollback yang disengaja, seperti mengirim 42 di atas 43 yang rusak, ditandatangani dengan
++ `--allow-downgrade`, yang menyetel flag itu di dalam payload yang ditandatangani.
+
+@ 0 6 0 15d6875064138f01090d461a2faa4ac5
++ Kunci yang dipakai untuk memeriksa kandidat selalu milik biner yang *sedang berjalan*, sehingga
++ rotasi kunci bekerja sebagai rantai. Rilis yang ditandatangani dengan kunci lama boleh membawa
++ kunci baru sebagai `--public-key`-nya, setelah itu rilis-rilis ditandatangani dengan kunci baru.
++ `xek sign` meminta `--foreign-key` untuk menandatangani dengan kunci yang tidak dibawa biner,
++ karena hal itu selain dari ini hampir selalu merupakan kesalahan. Rilis yang ditandatangani dengan
++ kunci pemulihan juga diterima, dan boleh menggantikan kunci mana pun.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 6 0 0fa2a2d1a81ca1a402377b31497d51b9
++ - [Aplikasi baris perintah](cli.md) menjelaskan badan yang dijalankan `cli`.
++ - [Lingkungan](environment.md#overriding-for-a-block) menjelaskan bagaimana setiap invokasi
++   melihat lingkungannya sendiri.
++ - [Konkurensi](concurrency.md) menjalankan invokasi-invokasi secara berdampingan.
++ - [Pengemasan](packaging.md) membangun jenis-jenis lain dari berkas yang dapat didistribusikan.
++ - [Server HTTP](http-server.md), [LSP](lsp.md), [proses](processes.md) dan
++   [penemuan layanan](service-discovery.md) menjelaskan apa yang dilayani, diluncurkan, dan
++   diiklankan sebuah daemon.

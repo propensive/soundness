@@ -1,0 +1,111 @@
+jiku 2 language
+
+@ 0 19 0 16ab3f4542a3b7a90272d382a6f58b59
++       Apa yang ditolak, dan mengapa: backreference `\1` atau `\k<name>` (`Backreference`),
++       lookaround `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), kuantifier posesif `*+`
++       (`PossessiveQuantifier`), grup atomik `(?>…)` (`AtomicGroup`), huruf flag selain `i`,
++       `m`, `s`, `U` (`Flag`), jumlah pengulangan di atas 1000 (`RepetitionTooLarge`), escape
++       atas huruf yang tidak bermakna (`InvalidEscape`), serta kesalahan struktural berupa grup,
++       kelas, atau pengulangan yang tidak ditutup, `)` yang tersasar, `[]` yang kosong, atau
++       `[z-a]` yang terbalik. `{` yang tidak diikuti digit adalah literal, sebagaimana RE2
++       membacanya, sehingga `a{x}` mencocokkan keempat karakter itu.
++   entry .apply   `Motif(text)`: sama dengan `.parse`
++   entry .staged   membangun ulang motif yang dikompilasi pada waktu kompilasi, paling banyak sekali per pola
++       `Motif.staged(pattern, captures, program)` adalah hasil ekspansi sebuah motif yang
++       di-staging: programnya by-name dan baru diwujudkan pada panggilan pertama untuk sebuah
++       pola, lalu disajikan dari cache yang dikunci oleh teks pola. Sebuah `case r"…" =>` di
++       bawah `regexBackends.re2` mengonstruksi extractor-nya pada setiap pencocokan, sehingga
++       tanpa cache, tabel hasil staging akan dibangun ulang setiap kali. `node` milik motif yang
++       di-staging adalah `Node.Empty`.
++   entry .maxRepetition   jumlah terbesar yang boleh disebut kuantifier `{n,m}`: 1000, sebagaimana ditetapkan RE2
++       Pengulangan terbatas dikompilasi melalui ekspansi, sehingga batas ini membatasi ukuran
++       program; melampauinya adalah `Motif.Error.Reason.RepetitionTooLarge`.
++   entry .Node   bentuk struktural dari pola yang telah diurai
+
+@ 0 6 0 171949d1193e6e200ce191dda36665da
++         Sebuah `Ranges` menyimpan `#spans`-nya sebagai list batas inklusif yang berselang-seling,
++         `lo :: hi :: lo :: hi :: …`, terurut, saling lepas, dan tidak pernah bersebelahan,
++         sehingga dua himpunan sama tepat ketika rentangnya sama. Konstruktornya privat;
++         `.apply`, `.point`, `.empty`, dan kelas-kelas bernama membangun himpunan yang
++         dinormalisasi, dan `#union`, `#negate`, `#intersect`, serta `#folded` mempertahankan
++         invarian itu. Simbol adalah anggota alfabet terurut yang dikodekan sebagai `Int`, yang
++         saat ini berupa code point Unicode hingga `.maxSymbol`.
+
+@ 0 18 0 11942c17c41e47f31763e084a311af56
++     entry .maxSymbol   simbol terbesar dalam domain code point Unicode: `0x10ffff`
++         Batas atas yang menjadi acuan komplemen `#negate`. Domain simbol lain mana pun lebih
++         kecil, sehingga ini adalah batas universal yang aman.
++     entry .empty   himpunan tanpa simbol
++     entry .apply   `Ranges(lo, hi)`: deret inklusif dari `lo` hingga `hi`
++     entry .point   `Ranges.point(symbol)`: himpunan berisi satu simbol
++     entry .digit   `\d`: digit ASCII `0`–`9`
++         Kelas perl milik RE2 hanya ASCII, begitu pula `.word` dan `.space`.
++     entry .word   `\w`: huruf ASCII, digit, dan `_`
++     entry .space   `\s`: tab, baris baru, tab vertikal, form feed, carriage return, dan spasi
++     entry .any   `.`: setiap code point kecuali baris baru
++         Di bawah flag `s`, `.` justru adalah `.anySymbol`.
++     entry .anySymbol   setiap code point: `\p{Any}`, dan `.` di bawah flag `s`
++     entry .where   setiap simbol yang diterima sebuah predikat, sebagai deret yang digabungkan
++         Memindai seluruh domain code point sekali, yang merupakan cara kelas-kelas Unicode dibuat
++         eksak tanpa salinan kedua basis data Unicode: tabel `Character` milik JDK sendiri yang
++         menjawab predikat itu. Satu lintasan per kelas yang berbeda, yang dimemoisasi oleh
++         `.unicode`.
++     entry .posix   kelas-kelas POSIX dari `[[:name:]]`, menurut nama, semuanya hanya ASCII
+
+@ 0 19 0 198b2d7d05b51b1d1360ff89bc83552b
++         `punct`, `space`, `upper`, `word`, dan `xdigit`, sebagai `Map[String, Ranges]`; nama
++         yang tidak ada menjadi `Motif.Error.Reason.InvalidPosixClass` saat diurai.
++     entry .unicode   kategori umum atau skrip Unicode menurut nama yang dipakai `\p{…}`, atau `Unset`
++         `Any` adalah seluruh domain; kategori dua huruf seperti `Lu` atau `Nd` dicocokkan secara
++         eksak; grup satu huruf seperti `L` adalah gabungan subkategorinya, sebagaimana
++         didefinisikan RE2; dan nama lain dicoba sebagai skrip, `Greek` atau `Han`. Hasilnya
++         dimemoisasi, karena setiap kelas membutuhkan satu lintasan atas domain. Nama yang tidak
++         dikenal menjadi `Motif.Error.Reason.UnknownUnicodeClass` saat diurai.
++     entry #spans   batas inklusif yang berselang-seling, `lo :: hi :: lo :: hi :: …`
++     entry #vacant   apakah himpunan itu kosong
++     entry #contains   apakah sebuah simbol ada di dalam himpunan
++     entry #union   simbol-simbol di salah satu himpunan, digabungkan
++     entry #negate   simbol-simbol yang tidak ada di himpunan, hingga `max` (secara default `Ranges.maxSymbol`)
++     entry #intersect   simbol-simbol yang ada di kedua himpunan
++     entry #folded   closure himpunan di bawah case folding sederhana, sebagaimana didefinisikan flag `i`
++         Orbit folding tidak selalu berupa pasangan — `K`, `k`, dan tanda Kelvin di-fold bersama —
++         sehingga closure dihitung atas orbit alih-alih dengan memetakan setiap simbol ke atas dan
++         ke bawah. Hanya code point yang memiliki variasi huruf besar-kecil yang diperiksa,
++         sehingga biayanya sebanding dengan jumlahnya, bukan dengan ukuran himpunan.
+
+@ 0 8 0 0c0295735f15395a0d9125c5f7196382
++       Dua pertanyaan yang tidak dapat dijawab mesin backtracking, yang dapat diputuskan di sini
++       karena pola RE2 adalah bahasa reguler: `.subsumes`, apakah setiap input yang dicocokkan
++       satu program juga dicocokkan program lain (eksponensial pada kasus terburuk: program
++       penutup dideterminisasi sambil berjalan, sehingga eksplorasinya dianggarkan oleh
++       `.maxStates`), dan `.intersects`, apakah ada input yang dicocokkan keduanya (polinomial).
++       `Motif#subsumes`, `Motif#intersects`, serta `Regex#subsumes` dan `Regex#intersects` milik
++       kaleidoscope adalah cara lazim untuk menanyakannya. Batas kata dan baris bergantung pada
++       konteks dengan cara yang tidak dimodelkan oleh analisis ini, sehingga program yang
++       memuat salah satunya memunculkan `Motif.Error.Reason.Unverifiable`.
+
+@ 0 12 0 079bb5d61a38538d0ff1715417bc2eb1
++   entry .maxStates   anggaran state yang dijelajahi: 100000, yang jika dilewati membuat `.subsumes` memunculkan `BudgetExceeded`
++   entry .subsumes   apakah setiap input yang dicocokkan satu program, atau oleh semua program dalam sebuah list, dicocokkan oleh penutupnya
++       `Subsumption.subsumes(first, second)` memutuskan `L(second) ⊆ L(first)`;
++       `Subsumption.subsumes(cover, candidates)` memutuskan `L(⋂candidates) ⊆ L(cover)`:
++       setiap kandidat dijelajahi program counter demi program counter sementara penutupnya
++       dideterminisasi, dan penyertaan gagal pada state terjangkau yang diterima setiap
++       kandidat tetapi tidak diterima penutupnya. List kandidat yang kosong menjawab `false`,
++       gagal secara tertutup, alih-alih memutuskan apakah penutupnya mencocokkan segalanya.
++       Memunculkan `Motif.Error` untuk `Unverifiable` atau `BudgetExceeded`.
++   entry .intersects   apakah ada input yang dicocokkan oleh kedua program
++       Keterjangkauan, dalam hasil kali kedua automaton, sebuah titik tempat keduanya menerima.
++       Memunculkan `Motif.Error` untuk `Unverifiable` atau `BudgetExceeded`.
+
+@ 0 10 0 1c9327e57ce2213806f523f6a052f466
++   entry .text   `Text is Symbolizer`: code point Unicode atas teks UTF-16
++       `codePointAt` dan `codePointBefore`, sehingga karakter astral adalah satu simbol; `find`
++       adalah `String.indexOf`, yang diintrinsifikasi JVM menjadi pemindaian tervektorisasi.
++   entry #Self   tipe input
++   entry #length   panjang input dalam offset
++   entry #symbol   simbol pada sebuah offset
++   entry #next   offset setelah simbol pada sebuah offset
++   entry #before   simbol yang berakhir pada sebuah offset
++   entry #word   apakah sebuah simbol adalah karakter kata (`\w`, ASCII), untuk `\b` dan `\B`
++   entry #find   offset kemunculan pertama sebuah literal pada atau setelah `from`, atau negatif jika tidak ada

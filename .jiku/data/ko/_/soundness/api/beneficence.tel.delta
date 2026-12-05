@@ -1,0 +1,307 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 17ce6dd5de3773731bddabb274f25ef1
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 01a13deee3ab393f0b4a3b3fb331e59c
++ info   컴파일되는 동안 given, 테스트 스위트, 테스트를 색인하여 나중에 도구가 찾을 수 있게 하는 컴파일러 플러그인
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 164616ab90af759711b6212bfea12955
++     _Beneficence_는 작은 런타임 부분을 갖춘 Scala 3 컴파일러 플러그인입니다. 각 모듈이
++     컴파일될 때 플러그인은 타입이 지정된 트리를 순회하며 세 가지 색인을 모듈의 출력
++     디렉터리에 기록하므로, 도구는 나중에 클래스패스의 어떤 것도 로드하거나 실행하지 않고
++     그 클래스패스가 무엇을 제공하는지 알 수 있습니다:
+
+@ 0 11 0 1e0d7e0fe1d394880e4a114440339458
++     - `META-INF/givens/<typeclass>`: `Findable` 타입의 모든 이름 있는 given을, 프로그래머가
++       임포트할 때 쓰는 완전한 이름으로 기록합니다. `frontier` 라이브러리는 누락된 컨텍스트
++       값을 설명할 때 이 색인을 (`givens`를 통해) 읽어, 그 값을 제공할 given을 제안합니다.
++       예를 들어 누락된 `System`에 대해 `systems.javaBaseSystem`을 제안합니다.
++     - `META-INF/services/probably.Suite`: 모든 `probably.Suite` 객체를 표준 `ServiceLoader`
++       배치로 기록합니다. 스위트에는 메인 클래스가 없습니다. fume 테스트 러너는 오직 이
++       색인으로 스위트를 찾으므로, 플러그인 없이 컴파일된 테스트 모듈에는 실행할 수 있는
++       테스트가 없습니다.
++     - `META-INF/probably/tests/<source>-<hash>`: 소스마다 파일 하나이며, 각 테스트, 그룹,
++       스위트를 계층 안의 위치, 종류, 모니커, 태그, 줄과 함께 나열하므로, 러너는 스위트를
++       실행하지 않고도 테스트를 나열하고 선택할 수 있습니다.
+
+@ 0 1 0 13d32ba7caccf15701bca3230e2de867
++     타입은 `Findable`을 확장함으로써 givens 색인에 참여합니다:
+
+% 2 1 0 1ba2836ac564cfd61c93a4ec9eb07d58
+
+% 1 1 0 1ce24c5daafd9a3201fb893f381ddb2a
+
+% 0 1 0 1e02286af3c0250a00297434acd2e40d
+
+% 0 1 0 055395efa336d90506acb78519d15f05
+
+% 0 1 0 055ea710e1e1b1b7082beeed05137e76
+
+% 0 1 0 0efc6cea83328dfe012c6ecbb9f67b1f
+
+% 1 1 0 00682fd81fe6065f082577d6ccbc25f5
+
+@ 0 2 0 077d8eea7032b6331f0655fda3b73844
++     플러그인과 함께 컴파일하면 이 코드는 `renderers.plainRenderer`를
++     `META-INF/givens/Renderer`에, 출처 파일을 명시하는 `# source:` 줄 아래에 기록합니다.
+
+@ 0 7 0 19537c386c656be614b927d611f257ce
++     플러그인은 `beneficence.plugin` jar를 가리키는 `-Xplugin:`으로 활성화되며,
++     `beneficence.Findable`이 컴파일의 클래스패스에 없으면 아무것도 하지 않습니다. 디렉터리
++     출력에만 기록하며, JAR로 바로 컴파일하면 색인은 기록되지 않습니다. 컴파일은 증분
++     컴파일에 안전합니다. 다시 컴파일되는 소스가 기여한 항목은 교체되고 다른 모든 소스의
++     항목은 유지되며, 각 파일은 그 옆의 고유한 임시 파일에 기록된 뒤 원자적으로 제자리로
++     옮겨지므로, 같은 디렉터리로 동시에 진행되는 컴파일들이 서로를 손상시키지 않습니다.
+
+@ 0 3 0 04f40904be8db8611da633857564511f
++     각 모듈이 각 색인의 자기 조각을 기록하므로, 모듈들을 JAR 하나로 합치는 빌드(어셈블리,
++     팻 jar)는 `META-INF/givens/`, `META-INF/services/`, `META-INF/probably/` 아래의 파일 중
++     하나만 남기지 말고 이어 붙여야 합니다.
+
+@ 0 1 0 1f464efe1917bf091a914ec7f5969566
++     이 라이브러리에는 두 개의 구성 요소가 있습니다.
+
+@ 0 5 0 0d8d409e1878683b12346a3a5cd41282
++     - `beneficence.core`: `Findable`과 `givens` 조회로, 거의 모든 Soundness 라이브러리의
++       의존성입니다. `soundness` 우산 패키지로 내보내집니다.
++     - `beneficence.plugin`: `BeneficencePlugin`과 그 단계로, 컴파일러를 대상으로 빌드되어
++       독립 아티팩트로 배포됩니다. `-Xplugin:` jar는 정확히 하나의 플러그인을 선언하기
++       때문입니다.
+
+% 0 1 0 0d1e1293c0f484560e6c09d2a0704e43
+
+% 0 1 0 1f163f1f18d047531b0c3e039aed5092
+
+% 0 1 0 152e77a6c4f4f6450203edc7b547674c
+
+@ 0 1 0 1b82343d5dc2225502afd3c304e54213
++ entry .Findable   이름 있는 given이 `META-INF/givens` 색인에 기록되는 타입을 표시함
+
+% 1 1 0 1112cd08c86005f61337c75d31119105
+
+@ 0 6 0 1941cb9fbc53472b0b1bc963acf5ac48
++       `Findable`은 빈 표시 트레이트입니다. 기반 클래스 중에 `Findable`이 있는 타입의 `given`은
++       beneficence 플러그인이 `META-INF/givens/<typeclass>` 아래에 기록하며, 여기서 타입클래스는
++       그 given의 첫 번째 고유 기반 클래스입니다. `given javaBaseSystem: System`이라면 파일은
++       `META-INF/givens/ambience.System`이고 줄은 `ambience.systems.javaBaseSystem`입니다.
++       세분화하는 본문과 함께 선언된 given(`given puck: T:
++       …`)은 컴파일러가 별도의 클래스로 구현하며, `T` 아래에 기록됩니다.
+
+@ 0 1 0 017b61ef16ff3b1a013538d5094f8fcb
++       선언이 바뀜에 따라 플러그인이 기록하는 것:
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0b22bee2fda1bd370dd8e3fdbd920c93
++         label 일반 트레이트: 아무것도 기록되지 않음
+
+% 1 1 0 03e897c4528b77c30bed803fc3e66695
+
+% 0 1 0 02c215b05dd756770a79fbf36090cb53
+
+% 1 1 0 126933c6f538104d15dab1270095001d
+
+% 3 1 0 1009a52b5439023608d71b134808f736
+
+% 4 1 0 0f03d28f0eac691415b55f372bf6e2ff
+
+% 5 1 0 1ce1cad46ea882351f2d779dbe0e6b8f
+
+% 6 1 0 16f8b90f8bdd7c651acfbe6a45d5c638
+
+@ 0 1 0 0b247098c05502a20677b2f3c3e2f428
++         label Findable 확장: `dialects.ansiDialect`가 META-INF/givens/Dialect에 기록됨
+
+% 1 1 0 04214016c1349ec31a166f6ba242c1e1
+
+% 2 1 0 0057b2b1bed2e2111bf11fc3095d0c5c
+
+% 3 1 0 1377c9f8d90f979a17790504417136ab
+
+% 3 1 0 1d11306c0c1ab2f6080eae67cab3f62b
+
+% 4 1 0 1479e0b48df865631325b3c4230d474b
+
+% 5 1 0 12efd14edb82022112f034422a200221
+
+% 6 1 0 09fd5c97eafd046115ebe6192b037af7
+
+@ 0 1 0 144db3b3a1101b5617168bbbd3f5c4bb
++         label 클래스 안의 given은 임포트할 수 없으므로 기록되지 않음
+
+% 1 1 0 0cebea128d9683d11fd899414b9521ef
+
+% 2 1 0 0c5ff96a61810b460064e1298c565d56
+
+% 3 1 0 0afc1735bdd775210ff93a3300a7544e
+
+% 0 1 0 07e4e070a805fd440f40f740f1a194fd
+
+% 1 1 0 14929716d901f05e0b99bac072363ecb
+
+% 2 1 0 037f6ef91a56357f0eec26c2bcec0c0a
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 0 1 0 18233de54dc657b118d1cd7c26747087
+
+@ 0 6 0 1edeb576be638d9a06ec8dd80275c02a
++       일반 `import`로 닿을 수 있는 given만 기록됩니다. 즉 감싸는 모든 스코프가 패키지나
++       객체여야 합니다. 클래스, 트레이트, 메서드 본문 안의 given은 건너뛰며, 임포트할 이름이
++       없는 익명 given도 마찬가지입니다. 많은 Soundness 컨텍스트가 `Findable`이며(`System`,
++       `Clock`, `Random`, `Timezone`, `Environment`, `Serializable`, `Deserializable`, …),
++       그 덕분에 이것들이 누락되었을 때의 컴파일 오류가 그것을 제공할 임포트를 제안할 수
++       있습니다.
+
+% 0 1 0 05d1090f77b738141f38f8bd85f66b62
+
+@ 0 7 0 07998e1c3a5dc1a814943ec9157d671a
++ entry .givens   컴파일러의 클래스패스에 타입클래스에 대해 기록된 given들, 매크로에서 쓰기 위한 것
++     `givens(typeRepr)`는 매크로 시점의 조회입니다. `Quotes` 컨텍스트 안에서 `TypeRepr`를
++     받으면, 매크로 자체의 클래스로더의 클래스패스에 있는 모든 `META-INF/givens/<typeclass>`
++     리소스를 읽고(별칭을 풀어낸 타입의 클래스가 파일 이름을 정합니다), 빈 줄과 `#` 주석을
++     건너뛰며, 중복을 제거하고, 각 완전한 이름을 그 given의 `Symbol`로, 즉 그것을 소유한
++     객체나 클래스의 메서드나 필드로 해석합니다. 더 이상 해석되지 않는 이름은 조용히
++     버려지고, 클래스 심볼이 없는 타입은 `Nil`을 돌려줍니다.
+
+% 2 1 0 0a0362e75b01ff1f11cb73c82479e5c0
+
+% 0 1 0 17aa25563b6ef5f20ef33c4527c8861e
+
+% 1 1 0 03683557f751aba6066aa7200860680a
+
+% 0 1 0 0722b7ad7eeb5eb608ce2a35db51be12
+
+% 0 1 0 0d1371cb9127a4db0b4b8071b6c7c3d9
+
+% 0 1 0 1ac5afcf3b11c11b04c7a84dec0656a0
+
+% 1 1 0 0791f32dd3968cf50e2c732b3a08e7eb
+
+@ 0 3 0 0eae0ca7c9a0d605111ed4daed8924c6
++     결과는 `quotes.reflect.Symbol`의 표준 라이브러리 `List`입니다. 매크로 코드에서만 쓰이기
++     때문입니다. `frontier`는 이것으로 누락된 컨텍스트 매개변수를 충족할 given을 제안합니다.
+
+@ 0 1 0 0ce38bb8dbf72cc81e5db8c379fd4d7a
++ entry .internal   `givens` 뒤에 있는 클래스패스 판독기
+
+% 1 1 0 030b78ab957466920386b1f7d058de82
+
+% 2 1 0 19bd283e6ee7d9681329c3ca1f511f52
+
+@ 0 2 0 02a176c8d67faa3006026c595a154328
++       직접 사용하기 위한 것이 아닙니다. `givens`가 이것에 위임합니다.
++   entry .givens   타입에 대한 `META-INF/givens` 항목을 읽고 해석함, `beneficence.givens` 참고
+
+@ 0 1 0 1d60c13ce82abe4a06d650bf901da23c
++ entry .BeneficencePlugin   givens, 스위트, 테스트 색인을 기록하는 컴파일러 플러그인
+
+% 1 1 0 029fa8236c33160815a4727de70f40f3
+
+@ 0 5 0 08fc07d985656e8d0ec4b8b6377ba1ba
++       이름이 `beneficence`인 `StandardPlugin`으로, `GivensPhase`라는 단계 하나를 설치합니다.
++       `beneficence.plugin` jar를 컴파일러에 `-Xplugin:<path to the jar>`로 넘겨 활성화하며,
++       옵션은 받지 않습니다. 플러그인은 디렉터리 출력에만 색인을 기록하고,
++       `beneficence.Findable`이 클래스패스에 있을 때만 given을 기록합니다. 스위트와 테스트는
++       `probably.Suite`(그리고 `probably.Testable`)가 있을 때만 색인됩니다.
+
+% 0 1 0 1fc086a56d77b8e1066428b52cc00c5e
+
+@ 0 1 0 1898b7dc8aa31aea035e2e77082bbf0e
++   entry #name   플러그인의 이름: `beneficence`
+
+@ 0 1 0 1d7cd6ffb4748af8030a2ad5c0dcf901
++ entry .GivensPhase   given, 스위트, 테스트를 수집하고 그 색인을 기록하는 플러그인 단계
+
+% 1 1 0 01051d0d42cbebd31fde0d82c03a1542
+
+@ 0 2 0 1a76feb8273541580a0f82a30880b3ec
++       `typer` 다음, `pickler` 이전에 실행되며, 한 실행의 모든 컴파일 단위를 한꺼번에
++       다룹니다. 다음을 기록합니다:
+
+@ 0 4 0 11807bc52c6be9f71376e96651105dcc
++       - `Findable` 타입의, 안정적으로 접근 가능한 이름 있는 given 각각을 그 타입클래스 아래에;
++       - `probably.Suite`를 확장하는 최상위 또는 객체 안에 중첩된 `object` 각각을
++         `META-INF/services/probably.Suite`에;
++       - 각 소스의 테스트를 `TestsIndex`를 통해 `META-INF/probably/tests`에.
+
+@ 0 2 0 1e0ad422b38390c9178d70fc63a26d6a
++       그런 다음 찾은 것을 `GivensWriter`로 출력 디렉터리에 병합합니다. 이 단계는 테스트를
++       색인하는 동안 두 가지 컴파일 오류를 보고할 수도 있습니다. _the suite id "…" must be a
+
+% 0 1 0 031dc51e9f3c5c1b179599f6892319b2
+
+@ 0 4 0 1bbb045de5f825c715571dbd78797905
++       command line_은 `Topic`이 그러한 식별자가 아닌 스위트에 대해, _this Testable
++       has no topic, so a test declared in this method would not be declared for it_은
++       `Topic`이 고정되지 않은 `Testable`을 받는 메서드에 대해 보고됩니다(`Testable of
++       "<suite>"`, 또는 타입 매개변수 `topic <: Label`에 대해서는 `Testable of topic`이라고
++       쓰십시오).
+
+% 0 1 0 1a96ad76e95a860f01f60bf3f59d7a99
+
+% 0 1 0 17bed36861bb978a0cd69d58a2cf0b1f
+
+@ 0 1 0 1110d9c12a487a850beb620616068f84
++   entry #phaseName   단계의 이름: `beneficenceGivens`
+
+@ 0 1 0 02d5d4d6bd360b911a512a74b0b2514a
++ entry .Entry   기록된 이름 하나와 그것을 선언한 소스 파일
+
+% 1 1 0 0d698321c1e27c3a1ebd25b7a94d8d49
+
+% 2 1 0 123bdedc5056d7b20745fd22f68a8c2a
+
+@ 0 4 0 0321f6897eb8451e0352e3475caa850d
++       플러그인의 작업용 레코드로, 색인을 병합할 때 소스별로 묶입니다. 직접 사용하기 위한
++       것이 아닙니다.
++   entry #fqn          given이나 스위트의 완전한 이름
++   entry #sourceFile   그것을 선언한 소스 파일의 경로
+
+@ 0 1 0 0fae77d68ab3274a0794f40541d5b943
++ entry .GivensWriter   플러그인이 수집한 항목을 출력 디렉터리의 색인 파일에 병합함
+
+% 1 1 0 113881db28822ad7136834e971719b3e
+
+% 2 1 0 172a23dffaa3d8601910037ced86fa3d
+
+@ 0 12 0 1cba37f38b95b6161a03df2888455df5
++       직접 사용하기 위한 것이 아닙니다. 각 색인 파일은 소스 파일마다 하나씩인 블록의
++       연속이며, 각 블록은 `# source: <path>`로 시작하고 그 뒤에 한 줄에 하나씩 완전한
++       이름이 옵니다. 병합은 다시 컴파일되는 소스의 블록을 버리고, 나머지는 순서대로
++       유지하며, 새 블록을 덧붙인 다음, 대상 옆에 고유한 임시 파일을 기록하고 원자적으로
++       제자리로 옮깁니다. JAR 출력이면 아무것도 기록하지 않습니다.
++   entry .merge         수집한 given을 `META-INF/givens/<typeclass>`에 병합함, 타입클래스마다 파일 하나
++   entry .mergeSuites   수집한 스위트를 `META-INF/services/probably.Suite`에 병합함
++       컴파일에서 스위트를 하나도 찾지 못하면 완전히 건너뛰며, 이전 파일을 그대로 둡니다.
++   entry .writeTests    각 소스의 테스트 색인을 `META-INF/probably/tests`에 기록함
++       소스마다 파일 하나이며, 이름은 소스의 파일 이름과 그 경로의 SHA-256 앞 6바이트로
++       지어지므로, 어셈블리의 두 모듈이 같은 파일을 기록하는 일은 없습니다. 이제 테스트를
++       하나도 선언하지 않는 소스는 그 파일이 삭제됩니다.
+
+@ 0 1 0 1d6caede2b3985a31118cf4f7e09e8c3
++ entry .TestsIndex   플러그인이 소스 파일마다 기록하는 Probably 테스트의 정적 색인
+
+% 1 1 0 1818a2a62282b3ca0c68779b89f5f788
+
+% 2 1 0 0317566158046d9b0b6d2eb93698dd74
+
+@ 0 10 0 0e7053813c4f56091311d23dc6c1c786
++       직접 사용하기 위한 것이 아닙니다. 이 형식은 fume 같은 테스트 러너가 읽습니다. 각 파일은
++       `# probably tests <version>`과 `# source: <path>`로 시작하고, 그 뒤에 `suite`, `group`,
++       `test`, `nest`, `call`, `open`의 여섯 종류로 된 탭 구분 줄이 이어집니다. 이 줄들은 모든
++       테스트 선언을 소스에서의 위치가 아니라 컴파일러가 그것에 대해 고른 `probably.Testable`에
++       따라 스위트의 계층 안에 배치합니다. `impromptu` 블록 안에 선언된 테스트는 제외되며,
++       `open` 줄은 그 위치에 나열된 것보다 많은 테스트가 있음을 표시합니다. 필드 안의 백슬래시,
++       탭, 줄 바꿈은 백슬래시로 이스케이프되며, `\*`는 이름 중 런타임에만 알 수 있는 부분을
++       나타냅니다.
++   entry .version   색인 형식의 버전, 각 파일의 첫 줄에 기록됨
++   entry .index     컴파일 단위 하나에 대한 색인 줄들

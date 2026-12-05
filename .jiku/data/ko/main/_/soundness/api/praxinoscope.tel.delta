@@ -1,0 +1,107 @@
+jiku 2 language
+
+@ 0 19 0 16ab3f4542a3b7a90272d382a6f58b59
++       거부되는 것과 그 이유는 다음과 같습니다. 역참조 `\1` 또는 `\k<name>`
++       (`Backreference`), 전후방 탐색 `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`),
++       소유 수량자 `*+` (`PossessiveQuantifier`), 원자 그룹 `(?>…)` (`AtomicGroup`), `i`,
++       `m`, `s`, `U` 이외의 플래그 문자(`Flag`), 1000을 넘는 반복 횟수
++       (`RepetitionTooLarge`), 의미 없는 문자의 이스케이프(`InvalidEscape`), 그리고 구조적
++       결함인 닫히지 않은 그룹, 클래스, 반복, 짝 없는 `)`, 빈 `[]`, 뒤집힌 `[z-a]`입니다.
++       숫자가 뒤따르지 않는 `{`는 RE2가 읽는 대로 리터럴이므로, `a{x}`는 그 네 문자에
++       일치합니다.
++   entry .apply   `Motif(text)`: `.parse`와 같음
++   entry .staged   컴파일 타임에 컴파일된 모티프를 다시 만듦, 패턴당 최대 한 번
++       `Motif.staged(pattern, captures, program)`은 스테이징된 모티프가 펼쳐지는 형태입니다.
++       프로그램은 이름에 의한 인자이며, 패턴에 대한 첫 호출에서만 구체화되고 그 뒤로는 패턴
++       텍스트를 키로 하는 캐시에서 제공됩니다. `regexBackends.re2` 아래의 `case r"…" =>`는
++       매칭할 때마다 추출자를 생성하므로, 캐시가 없으면 스테이징된 테이블이 매번 다시
++       만들어질 것입니다. 스테이징된 모티프의 `node`는 `Node.Empty`입니다.
++   entry .maxRepetition   `{n,m}` 수량자가 지정할 수 있는 가장 큰 횟수: RE2가 정한 대로 1000
++       제한된 반복은 펼쳐서 컴파일되므로, 이 상한이 프로그램 크기를 제한합니다. 넘으면
++       `Motif.Error.Reason.RepetitionTooLarge`입니다.
++   entry .Node   파싱된 패턴의 구조적 형태
+
+@ 0 6 0 171949d1193e6e200ce191dda36665da
++         `Ranges`는 `#spans`를 포함 경계들의 교차 배치 목록 `lo :: hi :: lo :: hi :: …`로
++         담으며, 이 목록은 정렬되고 서로소이며 결코 인접하지 않으므로, 두 집합은 구간들이
++         같을 때 정확히 같습니다. 생성자는 비공개이며, `.apply`, `.point`, `.empty`와 이름
++         붙은 클래스들이 정규화된 집합을 만들고, `#union`, `#negate`, `#intersect`,
++         `#folded`가 불변식을 보존합니다. 심볼은 순서 있는 알파벳의 `Int`로 인코딩된
++         원소이며, 현재는 `.maxSymbol`까지의 유니코드 코드 포인트입니다.
+
+@ 0 18 0 11942c17c41e47f31763e084a311af56
++     entry .maxSymbol   유니코드 코드 포인트 도메인에서 가장 큰 심볼: `0x10ffff`
++         `#negate`가 여집합을 구할 때 기준으로 삼는 상한입니다. 다른 모든 심볼 도메인은 더
++         작으므로, 안전한 보편적 상한입니다.
++     entry .empty   심볼이 없는 집합
++     entry .apply   `Ranges(lo, hi)`: `lo`부터 `hi`까지의 포함 구간
++     entry .point   `Ranges.point(symbol)`: 심볼 하나의 집합
++     entry .digit   `\d`: ASCII 숫자 `0`–`9`
++         RE2의 perl 클래스는 `.word`, `.space`와 마찬가지로 ASCII 전용입니다.
++     entry .word   `\w`: ASCII 문자, 숫자, `_`
++     entry .space   `\s`: 탭, 줄 바꿈, 수직 탭, 폼 피드, 캐리지 리턴, 스페이스
++     entry .any   `.`: 줄 바꿈을 제외한 모든 코드 포인트
++         `s` 플래그 아래에서는 `.`가 대신 `.anySymbol`입니다.
++     entry .anySymbol   모든 코드 포인트: `\p{Any}`, 그리고 `s` 플래그 아래의 `.`
++     entry .where   술어가 허용하는 모든 심볼, 병합된 구간들로
++         코드 포인트 도메인 전체를 한 번 훑으며, 이것이 유니코드 데이터베이스의 두 번째
++         사본 없이 유니코드 클래스를 정확하게 만드는 방법입니다. JDK 자신의 `Character`
++         테이블이 술어에 답합니다. 서로 다른 클래스마다 한 번씩 훑으며, `.unicode`가 이를
++         메모이즈합니다.
++     entry .posix   `[[:name:]]`의 POSIX 클래스들, 이름별로, 모두 ASCII 전용
+
+@ 0 19 0 198b2d7d05b51b1d1360ff89bc83552b
++         `punct`, `space`, `upper`, `word`, `xdigit`를 `Map[String, Ranges]`로 담습니다.
++         없는 이름은 파싱될 때 `Motif.Error.Reason.InvalidPosixClass`입니다.
++     entry .unicode   `\p{…}`가 쓰는 이름에 따른 유니코드 일반 범주나 문자 체계, 또는 `Unset`
++         `Any`는 도메인 전체입니다. `Lu`나 `Nd` 같은 두 글자 범주는 정확히 매칭되고, `L` 같은
++         한 글자 그룹은 RE2가 정의하는 대로 하위 범주들의 합집합이며, 그 밖의 이름은 문자
++         체계(`Greek`, `Han`)로 시도됩니다. 각 클래스가 도메인을 한 번 훑는 비용이 들므로
++         결과는 메모이즈됩니다. 알 수 없는 이름은 파싱될 때
++         `Motif.Error.Reason.UnknownUnicodeClass`입니다.
++     entry #spans   교차 배치된 포함 경계, `lo :: hi :: lo :: hi :: …`
++     entry #vacant   집합이 비어 있는지 여부
++     entry #contains   심볼이 집합에 있는지 여부
++     entry #union   어느 한 집합에 있는 심볼들, 병합됨
++     entry #negate   집합에 없는 심볼들, `max`(기본값 `Ranges.maxSymbol`)까지
++     entry #intersect   두 집합 모두에 있는 심볼들
++     entry #folded   `i` 플래그가 정의하는 단순 대소문자 접기에 대한 집합의 폐포
++         접기 궤도가 언제나 쌍인 것은 아니므로(`K`, `k`, 켈빈 기호가 함께 접힘), 폐포는 각
++         심볼을 위아래로 대응시키는 대신 궤도 단위로 계산됩니다. 대소문자가 달라지는 코드
++         포인트만 살펴보므로, 비용은 집합의 크기가 아니라 그런 코드 포인트의 수에 비례합니다.
+
+@ 0 8 0 0c0295735f15395a0d9125c5f7196382
++       백트래킹 엔진이 답할 수 없지만 RE2 패턴이 정규 언어이므로 여기서는 판정할 수 있는 두
++       질문입니다. `.subsumes`는 한 프로그램이 일치하는 모든 입력에 다른 프로그램도
++       일치하는지 묻고(최악의 경우 지수적: 덮는 프로그램이 실행 중에 결정화되므로 탐색은
++       `.maxStates`로 예산이 정해짐), `.intersects`는 어떤 입력이 둘 다에 일치하는지 묻습니다
++       (다항 시간). `Motif#subsumes`, `Motif#intersects`와 kaleidoscope의 `Regex#subsumes`,
++       `Regex#intersects`가 이것을 묻는 일반적인 방법입니다. 단어 경계와 줄 경계는 분석이
++       모델링하지 않는 방식으로 문맥에 의존하므로, 그런 것을 포함한 프로그램은
++       `Motif.Error.Reason.Unverifiable`을 발생시킵니다.
+
+@ 0 12 0 079bb5d61a38538d0ff1715417bc2eb1
++   entry .maxStates   탐색한 상태의 예산: 100000, 넘으면 `.subsumes`가 `BudgetExceeded`를 발생시킴
++   entry .subsumes   한 프로그램, 또는 목록의 모든 프로그램이 일치하는 모든 입력에 덮는 프로그램이 일치하는지 여부
++       `Subsumption.subsumes(first, second)`는 `L(second) ⊆ L(first)`를 판정하고,
++       `Subsumption.subsumes(cover, candidates)`는 `L(⋂candidates) ⊆ L(cover)`를 판정합니다.
++       덮는 프로그램이 결정화되는 동안 각 후보는 프로그램 카운터 단위로 탐색되며, 모든 후보가
++       수락하고 덮는 프로그램은 수락하지 않는 도달 가능한 상태에서 포함 관계가 실패합니다.
++       빈 후보 목록은 덮는 프로그램이 모든 것에 일치하는지를 판정하는 대신, 닫힌 쪽으로
++       실패하며 `false`라고 답합니다. `Unverifiable`이나 `BudgetExceeded`에 대해
++       `Motif.Error`를 발생시킵니다.
++   entry .intersects   어떤 입력이 두 프로그램 모두에 일치하는지 여부
++       두 오토마톤의 곱에서 둘 다 수락하는 지점의 도달 가능성입니다. `Unverifiable`이나
++       `BudgetExceeded`에 대해 `Motif.Error`를 발생시킵니다.
+
+@ 0 10 0 1c9327e57ce2213806f523f6a052f466
++   entry .text   `Text is Symbolizer`: UTF-16 텍스트 위의 유니코드 코드 포인트
++       `codePointAt`과 `codePointBefore`를 쓰므로 보조 평면 문자는 하나의 심볼입니다. `find`는
++       JVM이 벡터화된 탐색으로 내재화하는 `String.indexOf`입니다.
++   entry #Self   입력 타입
++   entry #length   오프셋 단위로 센 입력의 길이
++   entry #symbol   오프셋에 있는 심볼
++   entry #next   오프셋에 있는 심볼 다음의 오프셋
++   entry #before   오프셋에서 끝나는 심볼
++   entry #word   심볼이 단어 문자(`\w`, ASCII)인지 여부, `\b`와 `\B`를 위한 것
++   entry #find   `from` 또는 그 뒤에서 리터럴이 처음 나타나는 오프셋, 없으면 음수

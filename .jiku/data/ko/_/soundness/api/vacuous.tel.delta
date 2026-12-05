@@ -1,0 +1,701 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0706085bebe1c98807dce18244ccff80
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1d43a64c1a2f730d11073077cd535c3e
++ info   래퍼 없는 부재 값: `Optional`, `Unset`, 그리고 그것들을 소비하는 조합자
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 127fada871b6951209725c9cd98dedfb
++     _Vacuous_는 없을 수도 있는 값을 `Optional[value]`로 나타내며, 이것은 정확히 유니언 타입
++     `Unset | value`입니다. 존재하는 값은 값 그 자체이므로 할당하거나 풀어야 할 `Some`이 없고,
++     부재는 단 하나의 센티널 `Unset`입니다. `null`과 달리 부재는 타입에 드러나므로 실수로
++     역참조할 수 없습니다. `Option`과 달리 선택성은 *평평합니다*. 유니언은 반복된 멤버를
++     흡수하므로 `Optional[Optional[Int]]`는 `Optional[Int]`와 같은 타입이며, `Some(None)` 같은
++     "존재하는 부재"는 아예 쓸 수 없습니다.
+
+% 2 1 0 1696b11c151b1d07095889b92fd3e36c
+
+% 3 1 0 0f1d73d8431aa6e70685a680754c6b93
+
+% 5 1 0 09e723e51317da1a12c313158255c4bb
+
+% 1 1 0 0fc73d1592aeb98a0816c106166da67f
+
+% 0 1 0 02ae34b08665da771eb933bb7e7d0cfc
+
+% 0 1 0 1d779d3648026b2804962c0f82507f95
+
+% 0 1 0 18047cf2012f34a9165b98bd44f2be2e
+
+% 0 1 0 0a57ed76b535b82405c90cfdbfea28d5
+
+% 0 1 0 17c665027c78dcf303f8e59f1604342d
+
+% 1 1 0 13234b1eff6504dd170db26a8b744bc7
+
+@ 0 9 0 062d7f3a38cac862146cedfe67b77943
++     조합자는 그것이 답하는 질문처럼 읽힙니다. `or`는 대체 값을 제공합니다. `let`은 존재하는
++     값을 변환하고 `Unset`은 그대로 통과시키며, `Option`이라면 `map`과 `flatMap`이 모두 필요할
++     자리를 맡습니다. `lay`는 대체 값과 변환을 함께 받으므로 일반 값을 반환합니다. `present`와
++     `absent`는 직접 묻습니다. `mask`는 술어를 통과하지 못한 존재하는 값을 버립니다.
++     `assume`과 `presume`은 값을 요구하며, 각각 `Optional.Error`를 던지거나 타입의 `Default`로
++     대체합니다. 반대 방향으로, `unless`, `puncture`, `only`는 조건에 따라 어떤 값이든 선택적으로
++     만들고, `optional`/`option`/`javaOptional`은 `Option`이나 `java.util.Optional`을 쓰는
++     코드와의 경계에서 변환합니다.
+
+@ 0 4 0 1b45ec2358d3616210f5bda93271c2f2
++     `Optional`은 일부러 모나드가 아닙니다. `flatMap`도 없고 이것에 대한 `for` 컴프리헨션도
++     없습니다. 부재는 그것이 생겨나는 곳, 즉 값을 얻은 곳 가까이에서 처리하며, 이후의 모든
++     단계가 감당해야 하는 래퍼에 담아 프로그램 전체로 끌고 다니지 않습니다.
+
+@ 0 9 0 1ded330ed6df580e068587d180fbbef2
++     평평한 표현에는 비용이 하나 있으며, 컴파일러가 그것을 강제합니다. 흡수가 작동하는 것은
++     유니언의 두 멤버가 모두 알려져 있기 때문인데, *추상* 타입에서는 그렇지 않습니다. 나중에
++     이미 선택적인 무언가로 인스턴스화되는 `value`는 서로 구별되어야 할 두 부재를 합쳐
++     버립니다. 그래서 조합자는 수신자의 타입이 정말로 `Optional`이라는 `Optionality` 증명을
++     요구하며(일반 `Text`에 `let`을 호출하면 컴파일 오류 _the type Text is not an `Optional`_가
++     납니다), 추상 `value`에 대해 `Optional[value]`를 받는 제네릭 메서드는 시그니처에서
++     `value: Concrete`를 요구합니다. `Distinct`와 `Mandatable`은 나머지 두 가지 타입 수준의
++     사실로, 각각 타입이 유니언의 멤버가 아니라는 사실과 존재하는 값이 가지는 선택적이지 않은
++     타입을 나타냅니다.
+
+@ 0 3 0 0685b4409bf0c80601f0d88d860b391b
++     `Option`에서는 단계마다 감싸며 결과가 `Some(None)`일 수 있습니다. `Optional`에서는 존재하는
++     값이 그 자체이고, `let`은 결코 중첩되지 않으며, 대체 값이 질문을 던진 바로 그곳에서 질문을
++     끝맺습니다:
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 08fe819a6e2aebe30624e78931dfb6f9
+
+% 1 1 0 0f8f6f5776eb461a078e69d3290a8cc8
+
+% 0 1 0 0f8299b11ead136f154f73be68e00d99
+
+% 0 1 0 1a28dd72cee4dd9e1352a4892c7e0381
+
+% 0 1 0 0959ba81820bd8641e5ff330437e6d43
+
+% 0 1 0 0f9d9e3ac544c2a1116c8d1aae36a5de
+
+% 1 1 0 18c67fe897c5a8f20ca55e8b4b769272
+
+% 0 1 0 181741a316dd330109027e39c9be6112
+
+% 0 1 0 12babffaf6418d861ddb7d45170ed243
+
+% 0 1 0 07e4d399d6af781a040973cdfdd6e5e4
+
+% 0 1 0 00ccfc13e068262b0671209eaad560d8
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 3 0 09ce040e31379aa806bcfe8ff09b3e26
++     아무것도 찾지 못할 수 있는 모든 컬렉션 접근자(`Populated`임이 증명되지 않은 리스트의
++     `head`, `Map`의 `at`, `Sequence`의 인덱스)는 `Optional`을 반환하므로, 여기의 조합자는
++     컬렉션의 결과를 소비하는 일상적인 방법입니다.
+
+@ 0 6 0 0bbbe87ad454015307898ff8bd0d731b
++     라이브러리는 JVM, Scala.js, Scala Native용으로 컴파일되는 소스 집합 하나,
++     `vacuous.core`이며, 모든 것이 `soundness` 우산 패키지로 내보내집니다. given은 모두
++     컴패니언에 있으므로(뻔한 영값이 있는 타입을 위한 `Default`의 인스턴스, 매크로로 뒷받침되는
++     `Concrete`, `Distinct`, `Mandatable`, `Optionality` 증명) 임포트 없이 해석됩니다. `Unsafe`
++     케이퍼빌리티 토큰도 여기, 그것을 제공하는 contingency의 `unsafely` 아래에 있습니다.
+
+% 0 1 0 175aa1e37ddd2f8e0f205fbc28fe837e
+
+% 0 1 0 17b184332d68ddbd0ea0c7793d372402
+
+% 0 1 0 04b7fe4eeb61a72b0069899a791d11dd
+
+% 0 1 0 1bd9060f4226978912e72179cbe1526f
+
+% 0 1 0 0adb5bed2b9a74420680f8c1be1f8562
+
+% 0 1 0 0994a53cda02c88c1d64c8b550b69882
+
+@ 0 1 0 008824c8be783c4e0fd27a19676a176f
++ entry .Optional   없을 수도 있는 값, 평평한 유니언 `Unset | value`로 나타냄
+
+% 1 1 0 1a370a89e56ba4c91b322f33f41a1b4c
+
+@ 0 6 0 1a2dd6ccd9cf379e0f016bafd4a21c75
++       `Optional[value]`는 타입 별칭 `Unset | value`입니다. 존재하는 값은 그 자체로 저장되고,
++       전달되고, 읽힙니다. 부재는 `Unset`입니다. 유니언은 반복된 멤버를 흡수하므로
++       `Optional[Optional[Int]]`는 `Optional[Int]`이며, 그래서 선택성은 결코 중첩되지 않고
++       모호한 "존재하는 부재"도 없습니다. 따라서 `Optional[Text]`를 담는 데에는 `Text`를 담는
++       것 이상의 비용이 들지 않으며, 이것이 이 설계의 이유 전부입니다. `Option`은 존재하는 값마다
++       `Some`을 할당합니다.
+
+% 2 1 0 0aa9b5d506726a8a1da8e784d1b126d3
+
+% 3 1 0 019ccde94295e0f71576611a97d53df8
+
+% 0 1 0 0fd0c2aa4bf08bc112ea7bddb8a6cbfe
+
+% 0 1 0 0770ebee5149d3901254a32e3f09a2f5
+
+% 0 1 0 1a646051fd1ea16912c834c28bd2c5ea
+
+% 0 1 0 055a83a8a11c5c6d10d35412564d020e
+
+% 0 1 0 132d55f8ee76ac8913e4cc2c57b01fc5
+
+% 1 1 0 16f7ee77fab21e040cd481dbcd9904b6
+
+@ 0 6 0 01451626afe62e090f5ec27386799eb2
++       조합자(`or`, `let`, `lay`, `present`, `absent`, `mask`, `assume`, `presume`, `option`,
++       `javaOptional`, `letGiven`, `layGiven`)는 패키지 수준의 확장 메서드이며, 각각 수신자의
++       타입이 `Optional`이라는 `Optionality` 증명으로 보호됩니다. `Optional.check[value]`는 같은
++       검사를 명시적으로 수행합니다. 이 객체에는 nullable한 Java 결과를 `Optional`로 바꾸는
++       `.apply`와, 엄격한 동등성 아래에서 어떤 값이든 `Unset`과 비교할 수 있게 하는 `CanEqual`
++       given 두 개가 있습니다.
+
+@ 0 11 0 102ade784d06dce319ce660f07b60b87
++       사용자에게 중요한 캡처 검사 사실이 두 가지 있습니다. 첫째, 유니언 안의 *동결된 배열*(예를
++       들어 `Optional[Data]`를 반환하는 메서드)은 그 메서드가 케이퍼빌리티 매개변수(`Loggable`이나
++       `logs Event` 문법 설탕)도 받는 순간 모든 호출 지점에서 읽기 전용 캡처로 새로 만들어지며,
++       그러면 그 결과는 `safely`나 타입 변수에 들어갈 수 없습니다. 작동하는 형태는
++       `Optional[Data]`를 반환하는 케이퍼빌리티 없는 메서드를 로깅을 맡는 `inline` 껍데기에서
++       호출하는 것이며, 껍데기는 바이트에 대해 `let` 대신 `present`를 검사해야 합니다. 바이트를
++       다루는 람다는 그것들을 다시 새로 만들기 때문입니다. 둘째, *케이퍼빌리티*의
++       `Optional`(`Optional[Handle^]`)은 `| Null` 센티널과 흐름 타이핑이 아니라 첫 케이스가
++       `case Unset =>`인 `match`로 분기해야 합니다. 앞의 방식은 소비된 값에 대한 분리 검사기의
++       추적을 잃어버립니다.
+
+% 0 1 0 0e987195d2e6f41b1acfb781d9d7a59c
+
+% 0 1 0 154dbda59e8f4ebc1dd25f29402e5a96
+
+% 0 1 0 049564bfa1ff3328011c14af770fd337
+
+% 0 1 0 1a13a359d9eb562a1d0546da0a4c4a93
+
+% 0 1 0 0915f937c35f32e3109f1e21fc8a7d86
+
+@ 0 16 0 0fa6169b25776ccd1647fc2f5f6b2ba5
++   entry .Unset   유일한 부재 값, 그 타입은 불투명 타입 `Unset`
++       `Unset`은 불투명 타입 `Unset <: Matchable & caps.Pure`이자 그 타입의 유일한 값입니다.
++       내부 표현은 `null`이므로 존재하는 값은 결코 박싱되지 않고 부재에는 비용이 들지 않지만,
++       타입은 불투명합니다. `Unset`은 `Null`의 하위 타입이 아니므로 `nn`이 그것을 벗겨 내지
++       않으며, `Unset | value`는 given 해석에서 예측 가능하게 정규화됩니다. 순수하므로
++       `value`가 순수할 때마다 `Optional[value]`도 순수합니다. 이 이름은 패키지 수준으로도
++       내보내지므로, `import soundness.*`만으로 `Unset`에 접근할 수 있습니다.
++   entry .unsetEquality   `CanEqual[value, Unset]`: 어떤 값이든 `Unset`과 비교할 수 있음
++       엄격한 동등성 아래에서 자신의 `CanEqual`이 없는 `value`에 대한 `optional == Unset`은
++       원래 거부됩니다. 이 given과 `.equalityUnset`은 어느 순서로든 그 비교를 허용하며,
++       `absent`와 `present`가 컴파일되는 형태가 바로 이것입니다.
++   entry .equalityUnset   `CanEqual[Unset, value]`: `Unset`을 어떤 값과든 비교할 수 있음
++   entry .apply   nullable한 값을 `Optional`로 바꿈: `Optional(javaResult)`
++       `Optional(value)`는 `value`가 `null`이면 `Unset`이고 그렇지 않으면 `value`입니다. Java
++       API의 nullable한 결과를 받아들이는 진입점입니다:
+
+% 2 1 0 11035a1fed60cb4700fb59230d9db1ee
+
+% 3 1 0 08aa7682181e7c2b05c7babda83ffb9e
+
+% 0 1 0 08d2cf01bd8261fc1185d3d1d0f7df81
+
+% 1 1 0 0a32625e39e1c5451e78b7a4c87915c1
+
+@ 0 9 0 11e6f5e4079e99eb053a83d8d2f13a46
++   entry .check   타입이 `Optional`인지 컴파일 타임에 검사
++       `Optional.check[value]`는 `Unset`이 `value`의 하위 타입이면 아무것도 아닌 것으로
++       확장되고, 그렇지 않으면 오류 `↯/s.20.3`, _the type `value` is not an `Optional`_로
++       컴파일에 실패합니다. `Optionality` given이 하는 일을, 그 속성을 직접 단언하고 싶은
++       코드를 위해 노출한 것입니다.
++   entry .Error   값이 없을 때 `assume`이 발생시킴
++       오류 `↯/s.20.4`: _the value was not set_. `assume`이 던지며, 이 메서드는 바로 존재에 대한
++       검사되지 않은 단언이기 때문에 스코프에 `CanThrow[Optional.Error]`가 있어야 합니다
++       (`import unsafeExceptions.canThrowAny`, 또는 바깥의 `unsafely`).
+
+@ 0 6 0 03cf1029fb28ed7609c39196defdc2f1
++ entry .Unset   유일한 부재 값, `Optional.Unset`에서 내보냄
++     모든 `Optional`이 부재일 때 담는 값이자 그 값의 타입입니다. `Unset`이 키워드처럼 읽히도록
++     패키지 수준으로 내보낸 `Optional.Unset`입니다. `== Unset`으로 비교하고(`Optional`의
++     `CanEqual` given이 이를 허용함), `case Unset =>`로 매칭하며, 부재인 `Optional[Text]`는 타입
++     인자 없이 `Unset`으로 만듭니다. `Unset`은 모든 `Optional`에 부합하기 때문입니다.
+
+@ 0 7 0 1194b804a4d1c4631be3884c014a992f
++ entry .or   존재하면 그 값, 아니면 대체 값
++     `optional.or(fallback)`은 값이 존재하면 그 값이고 그렇지 않으면 `fallback`입니다. 대체 값은
++     이름에 의한 전달이며 필요할 때만 평가됩니다. 결과는 일반 `value`이므로, `or`는 보통
++     `let` 연쇄의 마지막 단계입니다. 이것은 매크로입니다. `optimizable` 블록인 수신자는 대체
++     값이 중간 `Optional` 없이 블록에 직접 제공되도록 재작성되며, 타입이 `Optional`이 아닌
++     수신자는 컴파일 오류(465, _the type `T` is not an `Optional`_)입니다.
+
+% 2 1 0 154890cbcddceb5d196141977e50fdc3
+
+% 3 1 0 05eab28529bd897c1c9565b417580f5d
+
+% 5 1 0 06b28d25c8cbf90f002480cd4a39b3b8
+
+% 0 1 0 11b8ab6c837786d40ff8bb792f475633
+
+% 1 1 0 1d9140308c08930708285f5e46f104c9
+
+@ 0 4 0 1c2a4e61c4b6f5550fc7e05945355a70
++ entry .let   존재하는 값을 변환, `Unset`은 그대로 통과시킴
++     `optional.let(lambda)`는 존재하는 값에 `lambda`를 적용하고, 부재인 값에 대해서는 `Unset`을
++     내놓습니다. 선택성은 평평하므로, 그 자체로 `Optional`을 반환하는 `lambda`도 층을 더하지
++     않습니다. `let`은 `Option`이라면 `map`과 `flatMap`이 모두 필요한 자리를 맡습니다:
+
+% 2 1 0 00063737a05f887d0acd5bb349cb7c59
+
+% 3 1 0 19b4aace648a99451a134943dfa2e5ad
+
+% 0 1 0 1f75af68868fa268023b184b82e9513e
+
+% 1 1 0 1db41a627153b12d0d9332747339e72d
+
+% 0 1 0 098208b9b5ab3c2f1c227c37cc2d87db
+
+% 0 1 0 1cc370ff7219bf7107782233fbb35873
+
+% 1 1 0 05747d045de6cddf1bb236cbfdc42888
+
+@ 0 2 0 0bbb0a396d3b5d2216822ad0f528619b
++     수신자의 타입에 대한 `Optionality` 증명이 필요하며, 이 증명은 모든 `Optional`에 대해 암시적
++     스코프에 있습니다.
+
+@ 0 4 0 04ddc1c208ff19a20479c1368cec815f
++ entry .lay   부재에 대한 대체 값과 존재에 대한 함수, 일반 값을 내놓음
++     `optional.lay(alternative)(lambda)`는 값이 존재하면 `lambda(value)`이고 그렇지 않으면
++     (이름에 의한 전달인) `alternative`이므로, `Optional`이 아니라 일반 `value2`를 반환합니다.
++     `let`과 `or`를 한 단계로 합친 것이며, 인라인됩니다.
+
+% 2 1 0 0229422133a20cd500369026d490e3fa
+
+% 3 1 0 1e122defefc895530144e0560223dcd7
+
+% 5 1 0 077e6267c6fb42d00aaa28e83d8a72ee
+
+% 0 1 0 0a218052f5cc87070f9aebd566abe03e
+
+% 1 1 0 1b1a10b10a00522c19e76ee0753fb13d
+
+@ 0 4 0 00776338fed22a190d1b23873d82db51
++ entry .letGiven   존재하는 값을 컨텍스트 값으로 제공하는 `let`
++     `optional.letGiven(block)`은 존재하는 값을 `given`으로 두고 `block`을 평가하며, 부재인
++     값에 대해서는 `Unset`을 내놓습니다. 값을 이름으로 부르지 않고 소환하는 본문(`Tactic`,
++     `Classloader`, 세션)을 가진 블록을 위한 것입니다.
+
+@ 0 3 0 0a93b2cf6652a9741ceaed751fe44f93
++ entry .layGiven   존재하는 값을 컨텍스트 값으로 제공하는 `lay`
++     `optional.layGiven(alternative)(block)`은 값이 존재하면 그것을 `given`으로 두고 `block`을
++     평가하고, 부재이면 (이름에 의한 전달인) `alternative`를 평가하여 일반 값을 반환합니다.
+
+@ 0 3 0 148e42899a89f8a305e2c3b226436242
++ entry .present   값이 존재하는지 여부
++     `optional.present`는 인라인된 `optional != Unset`입니다. `Optionality` 증명이 필요하므로,
++     `Optional`인 타입에 대해서만 물을 수 있습니다.
+
+@ 0 2 0 01600db13bc49ede0acb84589cc9eb5b
++ entry .absent   값이 `Unset`인지 여부
++     `optional.absent`는 인라인된 `optional == Unset`입니다.
+
+@ 0 4 0 121c748e6bef61ce0be47d43371c9c1b
++ entry .mask   술어를 만족하는 존재하는 값을 버림
++     `optional.mask(predicate)`는 값이 존재하고 `predicate`가 그 값에 대해 성립하면 `Unset`이고,
++     그렇지 않으면 수신자를 그대로 둡니다. 의미는 "가려 내기"입니다. 술어는 *제거할* 것을
++     지칭합니다.
+
+% 2 1 0 1736acea32562a280f0dba98eb6630c3
+
+% 3 1 0 1ef33fa2fa2b91a107adc64658df0e5e
+
+% 5 1 0 02c2e904bba882e309fed38ef1bf2e05
+
+% 0 1 0 1b015851dd7a433d10f3eefc8049ed00
+
+% 1 1 0 0203b8ec6e26c7f30ae76202bb52ea19
+
+@ 0 6 0 157d717b1bb0d3e7158bfa3efb12b1ca
++ entry .assume   그 값, 또는 부재라면 던져진 `Optional.Error`
++     `optional.assume`은 존재를 단언합니다. 검사되지 않은 단언이므로 스코프에
++     `CanThrow[Optional.Error]`가 있어야 하며(`import unsafeExceptions.canThrowAny`, 또는 바깥의
++     `unsafely`), 단언이 틀리면 오류 `↯/s.20.4`, _the value was not set_를 던집니다. 코드가
++     부재의 의미를 말할 수 있는 곳에서는 `or`, `lay`, 또는 매칭을 쓰는 편이 낫습니다.
+
+% 2 1 0 0bc6ff54b90c1eaf11bec9b00b60b177
+
+% 3 1 0 18af29e89a27b9e114c7b25ce71b36a5
+
+% 0 1 0 0e561fef8d61f71209e71e56fc02c68d
+
+% 2 1 0 0cfdfa664d0e752a0795ff937076fea0
+
+% 0 1 0 182ede9beda3f112152c8e76a8c04214
+
+% 1 1 0 05fd47d94d23204e05061422fe667204
+
+@ 0 4 0 1073a1592680d8381125e9545c6b75b6
++ entry .presume   그 값, 또는 부재라면 타입의 `Default`
++     `optional.presume`은 `Default` 인스턴스가 있는 `value`에 대한 `optional.or(default)`입니다:
++     빈 텍스트, 0, 빈 리스트. `Default`가 없는 타입은 presume할 수 없으며, 이는 런타임의 뜻밖의
++     일이 아니라 컴파일 오류입니다.
+
+% 2 1 0 01d6f47bb02c0f0f0d9215cff7e65386
+
+% 3 1 0 154c77a74fa292b301f9ba544823c30d
+
+% 5 1 0 1f190016da824a440c81166f24f599e6
+
+% 0 1 0 1699d8db09c995cc0b631868c525cee1
+
+% 1 1 0 0ae2ad924494b6a11e7b5f630e3a75de
+
+@ 0 4 0 0ba7ef6999aff7621b8d5130c0afa8c6
++ entry .option   값을 `Option`으로 나타냄, `Option`을 쓰는 코드와의 경계를 위한 것
++     `optional.option`은 `Some(value)`나 `None`입니다. 이 변환은 프로그램의 가장자리, 즉
++     `Option`을 반환하거나 받는 라이브러리를 위한 것이며, `optional`이 반대로 변환합니다.
++     Soundness 프로그램의 내부는 `Optional`만 씁니다.
+
+@ 0 3 0 1f4545426cec296c1349dbbd76479d36
++ entry .javaOptional   값을 `java.util.Optional`로 나타냄, Java API를 위한 것
++     `optional.javaOptional`은 `java.util.Optional.of(value)`나 `java.util.Optional.empty`입니다.
++     `java.util.Optional`에 대한 `optional`이 반대로 변환합니다.
+
+@ 0 5 0 0bf0ed8a9b2534a21bbef101d3d4fa15
++ entry .optional   `Option`이나 `java.util.Optional`을 `Optional`로 나타냄
++     두 확장 메서드가 이 이름을 공유합니다. `option.optional`은 `Some`의 값이거나 `None`에 대해
++     `Unset`이고, `javaOptional.optional`은 `java.util.Optional`에 대해 같은 일을 합니다. 둘 다
++     안쪽으로 들어오는 경계 변환이며, `option`과 `javaOptional`은 바깥으로 나가는 변환입니다.
+
+% 2 1 0 05a1b8613ed372f712ae1ef7ebb1afe6
+
+% 3 1 0 1caf706b2470b8b304465848c900e576
+
+% 0 1 0 0918ac854f2391ed1e4a76fb228686dc
+
+% 0 1 0 0bf25de79db43ae50b418d3edcb99c5d
+
+% 1 1 0 049707706f6a5c821f762df5bcee71a9
+
+@ 0 4 0 1e7aba6988ce53ed1486824b526081f0
++ entry .unless   값을 선택적으로 만듦: 술어가 성립하면 `Unset`
++     `value.unless(predicate)`는 `predicate(value)`가 성립하면(또는 `Boolean`을 받는
++     오버로드에서는 조건이 참이면) `Unset`이고 그렇지 않으면 `value`입니다. 조건은 *버릴*
++     경우를 지칭합니다.
+
+% 2 1 0 01d5c7ba1a66cdca05a842925f138f27
+
+% 3 1 0 03a786a26e45b308071163558961beef
+
+% 0 1 0 1c0cff94d43c0b190a4aaf040c3e9411
+
+% 0 1 0 1341a6fe1f5d5fc3045f14fa06d38179
+
+% 0 1 0 0592a38b0a91d56e189db32a1f2224d3
+
+% 1 1 0 1253b03de9931645109f3b27cfc94311
+
+@ 0 3 0 0c32b022741488c81ce4b20a7a4ea465
++ entry .puncture   값을 선택적으로 만듦: 특정한 값과 같으면 `Unset`
++     `value.puncture(point)`는 `value == point`이면 `Unset`이고 그렇지 않으면 `value`이며, API가
++     부재를 나타내려고 쓰는 센티널 값(빈 텍스트, `-1`, `0`)을 위한 것입니다:
+
+% 2 1 0 11c15f8f013817721c638f0403f299a6
+
+% 3 1 0 1a28160f4838bba8197b8b1d5732b16c
+
+% 0 1 0 0ba500c57ef7f1290b4a4e487c162a92
+
+% 1 1 0 1b01e82e5989ff581cc9db37b537e073
+
+@ 0 5 0 1e95a246740642da08b5a2d3ae60ac10
++ entry .only   부분 함수가 정의된 곳에서만 값을 유지하며, 그 함수를 적용함
++     `value.only { case pattern => result }`는 부분 함수가 `value`에서 정의되어 있으면
++     `result`이고 그렇지 않으면 `Unset`입니다. 필터와 변환을 매칭 하나로 합친 것입니다. 부분
++     함수는 케이퍼빌리티를 캡처할 수 있으므로(오류를 발생시키는 추출자는 그 `Tactic`을
++     캡처함), 캡처하는 값으로 받습니다.
+
+% 2 1 0 140a74f5448aba1d1aa1a61ef5aa7451
+
+% 3 1 0 06c9e65c5af499c00e7c2ee928902616
+
+% 0 1 0 1c52ea8c8e3416080e601a2b16a65de6
+
+% 1 1 0 1e21451aa471fcd70ca0144919301faa
+
+@ 0 4 0 0b0a05015b8447331c6c1b019ac197e0
++ entry .per   선택적인 두 번째 인자가 존재할 때만 값에 함수를 적용
++     `value.per(optional)(lambda)`는 `optional`이 존재하면 `lambda(value, present)`이고, 부재이면
++     `value`를 그대로 둡니다. 선택적인 설정을 빌더에 적용하는 형태입니다:
++     `element.per(start)(_.start = _)`.
+
+@ 0 7 0 07858f8200bad89d09a2dee715e48971
++ entry .compact   `Optional`의 컬렉션이나 이터레이터에서 존재하는 요소들
++     `collection.compact`는 모든 `Unset`을 버리고 존재하는 값들을 컬렉션 자체의 형태로 다시
++     만들어 내놓습니다. `List[Optional[Text]]`는 `List[Text]`로, `Set`은 `Set`으로 압축됩니다.
++     모든 `Traversable` 컬렉션에서 작동합니다. `murmuration`
++     `Iterator[Optional[value]]^`에 대한 오버로드는
++     이터레이터를 소비하고, 나아가면서 부재인 요소를 버리는 `Iterator[value]^`를 내놓습니다.
++     결과의 타입은 선택성을 제거한 요소 타입입니다.
+
+% 2 1 0 185a04424ea9be0b070cae84281630b4
+
+% 3 1 0 16381a3ed6938788075798393d530006
+
+% 0 1 0 02e3dec0b60b162617c4b60051f091aa
+
+% 1 1 0 01d93752c2b9d65f0d10fc41cd7f6193
+
+@ 0 4 0 17c73ca90c208f651caa579a7d44a06c
++ entry .entire   모든 요소가 존재하면 컬렉션 전체, 아니면 `Unset`
++     `collection.entire`는 전부 아니면 전무입니다. 빠진 요소가 없으면 모든 요소로 된,
++     컬렉션 자체 형태의 `Optional`이고, 하나라도 `Unset`이면 `Unset`입니다. 존재 여부를 한 번
++     훑고 그 답을 결과의 타입에 기록합니다. `compact`라면 빈자리를 조용히 버렸을 것입니다.
+
+@ 0 3 0 0cb8dbc1a27ef7751cc182c7a861d41f
++ entry .default   소환한 타입의 `Default` 값: `default[Text]`는 `t""`
++     `default[value]`는 타입이 대체 값으로 쓰는 값인 `summon[Default[value]]()`입니다.
++     `presume`은 부재인 `Optional`에 같은 인스턴스를 씁니다.
+
+@ 0 7 0 1209bf6be3af628f1fb4b9170b9954dd
++ entry .optimizable   `or`가 대체 값을 직접 제공할 수 있는 블록을 표시
++     `optimizable[value] { default => body }`는 대체 값을 받는 람다로부터 `Optional[value]`를
++     만들며, 처음에는 `Unset`에 적용됩니다. 결과가 곧바로 `or(fallback)`에 소비되면, `or`
++     매크로가 적용을 재작성하여 대신 `fallback`을 람다에 넘기므로 중간 `Optional`이 만들어지지
++     않습니다. concordance의 인덱스 `apply`는 이것을 써서 `xs(index).or(fallback)`이 대체 값을
++     손에 든 채 슬롯을 읽게 합니다. 라이브러리 코드용이며, 프로그램에서 쓸 일은 거의 없습니다.
+
+@ 0 5 0 0a5273359fc9400013b4813c173aa269
++ entry .invite   스코프에 있으면 타입의 인스턴스, 아니면 `Unset`
++     `invite[entity]`는 `transparent inline` 소환으로, `entity` 타입의 given이 있으면 그것을,
++     없으면 `Unset`을 내놓습니다. `summon`이라면 컴파일에 실패했을 곳입니다. 메서드가 있으면
++     쓰고 없으면 없이 지내는 선택적인 케이퍼빌리티(로거, 진단 컨텍스트)를 위한 것입니다.
+
+@ 0 1 0 0ebad75d57717f1b19a47e91868c68d7
++ entry .Default   타입이 대체 값으로 쓰는 값, `presume`과 `default`가 사용함
+
+% 1 1 0 1518a7c7e5d1b73412d931cbeaf981a3
+
+@ 0 5 0 1c6052c6b9f801b80e595c54cbae0b0f
++       `Default[value]`는 이름에 의한 썽크 `() => value`이므로, 계산 비용이 큰 기본값은 쓰이는
++       곳에서만 계산됩니다. 뻔한 영값이 있는 타입(`Int`, `Long`, `Text`, `String`, `List`,
++       `Set`, `Sequence`)과 `ValueOf`가 있는 모든 싱글턴 타입에 대한 인스턴스가 컴패니언에
++       있습니다. 타입은 자신의 인스턴스를 정의하여 선언합니다:
+
+% 2 1 0 0f05661f94fee13c0a2cbc956b3f2ffd
+
+% 3 1 0 056ac322345efad8105cf09d74a45d04
+
+% 0 1 0 1bbc976b14be7b890cead1b7da3c29cd
+
+% 0 1 0 160a122ff13371911c494fcd5593b217
+
+% 0 1 0 1c52fbca1fc1cfc3181dfa9f787e8f20
+
+% 0 1 0 186a3210d268bb5b184ded45f18c051f
+
+% 0 1 0 1fbb9c2dbb616d711da7ef2d1c0ad58e
+
+% 1 1 0 10bbb8eb1b45fbc818455a6180b759af
+
+@ 0 3 0 0ad25d6b8193b2df14f07a69b2e34a7d
++       `Default`는 공변이고 순수하며(`Self` 멤버를 통해 선택되지 않고 매개변수화되어 있으므로
++       `scala.caps.Pure`를 직접 확장함), 값이 컨텍스트로 제공되는 타입을 위한 beneficence의
++       마커인 `Findable`입니다.
+
+% 0 1 0 1ea1a6e4fb34bf8218bbad81936b4555
+
+% 0 1 0 14dbd22273c2a9b01e4e9abb10f7d318
+
+@ 0 2 0 0ce2e101ea4198021302bd4e7033282a
++   entry .apply   이름에 의한 값으로 `Default`를 만듦: `Default(Volume(0))`
++       인자는 순수한 이름에 의한 썽크(`-> value`)이며, 쓸 때마다 평가됩니다.
+
+% 0 1 0 0647daa2550cb75204ab3fbb34cde00c
+
+% 0 1 0 050309b61ae35b6c015849b5207337b3
+
+@ 0 4 0 1079248b113a25810e9f6279292c87f9
++       `Long`을 위한 given으로, 이름이 `long`이 아니라 `default`입니다.
++   entry .singleton   `ValueOf`가 있는 모든 싱글턴 타입에 대한 `Default[value]`: 그 값
++   entry .text   `Default[Text]`: 빈 텍스트
++   entry .string   `Default[String]`: 빈 문자열
+
+% 0 1 0 102c1a09c4551c2d17849fc6f3e27fe8
+
+@ 0 3 0 1d2940aed3f1e2c0014fd0b5f27bac7f
++   entry .set   `Default[Set[element]]`: 빈 집합
++   entry .sequence   `Default[Sequence[element]]`: 빈 시퀀스
++   entry #apply   기본값, 호출할 때마다 계산됨
+
+@ 0 1 0 1eab32917668c48816287297f81c8081
++ entry .Optionality   타입이 `Optional`이라는 증명, 모든 조합자가 요구함
+
+% 1 1 0 030b4530c4f5f87f1f62e1360a033bfb
+
+@ 0 7 0 073fa5a5291a854e054942429f33cb67
++       `Optionality[value]`는 봉인된 마커이며, 유일한 given인 `.default`는 `Unset`이 `value`의
++       하위 타입이면 성공하고 그렇지 않으면 오류 `↯/s.20.3`, _the type `value` is not an
++       `Optional`_로 실패하는 매크로입니다. 확장 메서드 `or`, `let`, `lay`, `present`,
++       `absent`, `mask`, `assume`, `presume`, `option`, `javaOptional`, `letGiven`,
++       `layGiven`은 `Optionality[optional.type]`을 받으므로, 정적 타입이 `Unset`을 허용하는
++       수신자에서만 해석됩니다. 일반 `Text`에는 `let`이 없습니다. 이 검사는 런타임 비용이
++       없습니다. given은 마커로 캐스트한 `null`입니다.
+
+% 2 1 0 19ac4ceff8741bad115428bcb938fc6e
+
+% 3 1 0 083b2524432479001a0c89f381080d8e
+
+% 0 1 0 0384f0978648ccf918ed6f4f3607eb74
+
+% 0 1 0 1c6ab6eac2e6e08a1752d9639c41c0dc
+
+% 1 1 0 05185c5b4ae4262b0324b24234697f34
+
+@ 0 1 0 18459422c3530d770ca70bb54ffeac9c
++   entry .default   매크로 given: `Unset <: value`일 때의 `Optionality[value]`
+
+@ 0 1 0 14b5154eec352ac10c9fcde3b3f66beb
++ entry .Concrete   타입이 추상이 아니라 확정되어 있다는 증명
+
+% 1 1 0 11451237575b31a515ebf41608ddab0c
+
+@ 0 6 0 1bf9fd7f9dd3018f1034dc30c9b08bd7
++       `self is Concrete`는 인라인 given `.concrete`가 만들어 내며, 이것은 `self`가 추상 타입이
++       아니면 성공하고 그렇지 않으면 오류 `↯/s.20.5`, _type `self` is abstract_로 실패하는
++       매크로입니다. `Optional[value]`를 받는 제네릭 메서드가 `value: Concrete`를 요구하는 것은,
++       평평한 유니언은 두 멤버가 모두 알려져 있을 때만 모호하지 않기 때문입니다. 추상 `value`는
++       나중에 이미 선택적인 타입으로 인스턴스화되어, 서로 구별되어야 할 두 부재를 합쳐 버릴 수
++       있습니다:
+
+% 2 1 0 066dab495e5b784703a90341fe220c85
+
+% 3 1 0 1f37dfaf14e979d00282b768d9aa205e
+
+% 0 1 0 08fd9ead4cf8754b167c88b6c1f8ac99
+
+% 0 1 0 14c5e020376d66d20570efe0e9b12620
+
+% 0 1 0 160dc59c15a49fd10c1b1065f6140182
+
+% 1 1 0 098380b7ddab547219f26657ef8e8f00
+
+@ 0 6 0 1a330372f6bd74df02527fb5a0dfafe4
++       `inline` 메서드 안에서는 검사가 타입 매개변수가 구체적인 확장 지점으로 미뤄지므로,
++       `inline def f[value: Concrete]`는 컴파일되고 그것에 대한 각 호출이 검사됩니다.
++       `Concrete.apply[self]()`는 그 사실을 스스로 확인한 매크로를 위해 인스턴스를 직접
++       만듭니다.
++   entry .concrete   매크로 given: 타입이 추상이 아닐 때의 `typeRef is Concrete`
++   entry .apply   단언으로 만든 인스턴스: `Concrete[self]()`
+
+@ 0 1 0 0818cde795ab805b026c92e517cb0b78
++ entry .Distinct   타입이 유니언의 멤버가 아니라는 증명: `self is Distinct from union`
+
+% 1 1 0 0fd95e598f3fffe30cdb0b4351510303
+
+@ 0 8 0 07587628a9e86c970ed74de238f24d2d
++       `typeRef is Distinct from otherType`은 인라인 given `.distinct`가 만들어 내며, 이것은
++       먼저 `typeRef`가 `Concrete`이기를 요구하고(그렇지 않으면 오류 `↯/s.20.5`), 그다음
++       `typeRef`가 `otherType`의 하위 타입이면 오류 `↯/s.20.2`, _type `typeRef` cannot be proven
++       distinct from `otherType`_로 실패하는 매크로입니다. 이것은 `Unset`을 값 타입 밖에 두는
++       검사이며, API가 "하나 또는 여러 개"를 모호함 없이 받아들이게 해 줍니다. caduceus의
++       `many[entity: Distinct from List[Any]](value: entity | List[entity])`가 단일 요소와 그
++       요소들의 리스트를 구별할 수 있는 것은 오로지 `entity` 자체가 리스트가 아님이 증명되기
++       때문입니다.
+
+% 2 1 0 1f5a0faad1e35dd01ada893c97157c65
+
+% 3 1 0 1dbfca172c73bcbe13ddc3aaf9147de4
+
+% 0 1 0 0d2c76436f2d93311fd8b53ae68b92d9
+
+% 0 1 0 17e1c637d7a9092511d3de023989900f
+
+% 0 1 0 0f68ebce9226a3d61613366643f92336
+
+% 1 1 0 16aa7662aefe7d9a0f884b697f5c3311
+
+@ 0 4 0 023b7678e77bd8680e7a6569c92e6af9
++       `Distinct`는 `Original`을 확장하므로, 다른 타입은 그 `Origin`이며 `from`으로 지칭합니다.
++       `Distinct.apply[self, origin]()`은 단언으로 인스턴스를 만듭니다.
++   entry .distinct   매크로 given: `typeRef <: otherType`이 아니면 `typeRef is Distinct from otherType`
++   entry .apply   단언으로 만든 인스턴스: `Distinct[self, origin]()`
+
+@ 0 1 0 144310bd7fcb6e97119074f91e4f6d53
++ entry .Mandatable   존재하는 값이 가지는 선택적이지 않은 타입: `self is Mandatable to result`
+
+% 1 1 0 1455b280f42ceaf419eeabf90b124c27
+
+@ 0 10 0 04563374e927d67916f22af487f29f87
++       `typeRef is Mandatable`은 transparent 인라인 given `.mandatable`이 만들어 내며, 이것은
++       유니언 타입에서 모든 `Unset`을 벗겨 내고 남은 것을 `#Result`로 기록하는 매크로입니다:
++       `Optional[Text] is Mandatable to Text`. `Unset`이 없는 타입은 오류 `↯/s.20.1`, _the value
++       is not an `Optional`_로 실패합니다. 파생 코드는 이것을 써서 선택적 필드에 대해 인코딩하거나
++       렌더링할 타입을 찾습니다. breviloquence의 CBOR 인코더와 파생된 `Inspectable`은 둘 다
++       `[inner <: value, value >: Unset.type: Mandatable to inner]`를 받습니다.
++   entry .mandatable   매크로 given: `Unset`을 제거한 `typeRef is Mandatable to result`
++   entry .apply   단언으로 만든 인스턴스: `Mandatable[self, result]()`
++   entry #Result   선택성을 제거한 타입, `Self`의 하위 타입
+
+@ 0 1 0 0c19e489ea590a080b3feb85cbcb19c2
++ entry .Extractor   `Optional`로 답하는 패턴 추출자
+
+% 1 1 0 1533a26ba143ecc507cab56923676c94
+
+@ 0 4 0 0bec58486b20617a1a510b66e5d17665
++       `case Name(value) =>` 패턴에서 쓰기 위한 객체의 트레이트입니다. `Optional[extraction]`을
++       반환하는 `#extract`를 구현하면, 패턴 매처가 요구하는 `Option`인 `#unapply`가 그것으로부터
++       파생됩니다. `Uuid`와 phoenicia의 `Otf`는 `Extractor[Text, …]`이므로, `case Uuid(uuid) =>`는
++       UUID로 파싱되는 텍스트와 매칭됩니다.
+
+% 2 1 0 11539e8998e5fa4c1a3a74685ee00e37
+
+% 3 1 0 164498c934028bf80f2f6cffc123edd1
+
+% 0 1 0 017de0490f44109109293f73b9b3aed9
+
+% 0 1 0 16f618a05cc8c0ee0c43a8a089b5d211
+
+% 0 1 0 1debc5e66369178d1357370fc9604759
+
+% 0 1 0 0e64903546a6e847148126ef33687292
+
+% 0 1 0 0d8078fa6934c44f0d12cb4d1071bb21
+
+% 1 1 0 0e7c902307a4aecd01d431a42f4ff77c
+
+@ 0 2 0 0537c8408a5f56d505e55f566d7170c1
++   entry #extract   추출 결과, 또는 검사 대상이 매칭되지 않으면 `Unset`
++   entry #unapply   패턴 매처를 위한 `extract(value).option`
+
+@ 0 10 0 02309896c3e7571c1331a4fd2bf89762
++ entry .Unsafe   안전성 보장을 우회하는 연산을 게이트하는 케이퍼빌리티 토큰
++     검사되지 않은 연산(컴파일러가 이미 검증한 리터럴의 파싱, 매크로가 부분들을 검사한 보간)을
++     수행하는 메서드는 `(using Unsafe)` 매개변수를 받고 이름이 `unsafe…`입니다. 호출자는
++     contingency의 `unsafely` 블록으로 토큰을 제공하거나, `Unsafe`를 명시적으로 넘깁니다.
++     `Unsafe`는 봉인된 트레이트이자 그 유일한 객체 값입니다. Scala.js 백엔드는 소거된 매개변수를
++     닫아 넣은 클로저를 컴파일할 수 없으므로 이것은 `erased` 값이 아니라 실제 값이지만,
++     `using erased Unsafe` 매개변수는 여전히 호출 지점에서 그것을 소거합니다. 이 토큰은
++     grep으로 찾을 수 있는 주장이며, 그것이 필요한 연산에 한정됩니다. 메서드는 자기 본문이
++     정말로 증명되지 않은 속성에 의존하는 곳에서만 이것을 받아야 합니다.
+
+@ 0 1 0 13b90761e2e31ff818eab13349c483a5
++ entry .internal   증명과 최적화된 `or` 뒤의 매크로 구현
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 9 0 19db3199a65be2b40583cbc14a2e1f3a
++       직접 쓰기 위한 것이 아닙니다. `check[value]`는 `Optionality`와 `Optional.check`의
++       매크로이고, `concrete`, `distinct`, `mandatable`은 `Concrete`, `Distinct`, `Mandatable`
++       증명을 만들어 내며, `optimizeOr`는 `or` 뒤의 매크로로, 대체 값이 `optimizable` 수신자에
++       직접 제공되도록 그 수신자를 재작성합니다.
++   entry .check   `Optionality[value]` 매크로: `Unset <: value`이면 성공, 아니면 오류 `↯/s.20.3`
++   entry .concrete   `typeRef is Concrete` 매크로: 추상 타입에서 오류 `↯/s.20.5`로 실패
++   entry .distinct   `typeRef is Distinct from union` 매크로: 하위 타입에서 오류 `↯/s.20.2`로 실패
++   entry .mandatable   `typeRef is Mandatable` 매크로: `Unset`을 벗겨 내며, 없으면 오류 `↯/s.20.1`
++   entry .optimizeOr   `or` 뒤의 매크로: 대체 값을 `optimizable` 수신자 안으로 인라인함

@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 6 0 0c2cdbbf08fea4c314498efd3a0a5b4e
++     _Superlunary_ menggeneralisasi staging Scala sehingga kode ber-quote — `'{…}` — berjalan
++     dalam *lingkungan* yang berbeda, bukan pada fase berikutnya dari program yang sama. Sebuah
++     `Rig` menyatakan cara kode terkompilasi di-deploy dan diinvokasi; metode `dispatch`-nya
++     menerima blok ber-quote, men-splice nilai-nilai dari cakupan di sekitarnya, mengompilasi
++     blok itu pada waktu eksekusi (sekali per lokasi pemanggilan dan pohon), mengirimkannya,
++     menjalankannya, dan membawa jawabannya kembali. Nilai-nilai yang melintasi batas dikodekan
++     oleh sebuah `Stageable`: sebagai JSON untuk rig `Jvm`, sebagai pohon `Pojo` untuk
++     `Isolation`.
+
+@ 0 5 0 009a1749fa0073ef03eecee88aa41960
++     Nilai yang di-splice dengan `${…}` dikonversi menjadi `Expr` oleh
++     `embeddings.automaticEmbedding`, yang diimpor berdasarkan nama: `import soundness.*` tidak
++     mengimpor given. Sebuah dispatch juga memerlukan `System` dan `TemporaryDirectory` dalam
++     cakupan, dan memunculkan `Compiler.Error` (kode yang di-stage tidak dapat dikompilasi) dan
++     `Rig.Error` (kode itu tidak dapat di-marshal, di-stage, atau diinvokasi).
+
+@ 0 7 0 192c0d8f77e100760e59378b1963d2e4
++         Galat `↯/s.121.1`: _failed to perform a remote operation because `reason`_. Ini adalah
++         kegagalan marshal dan deployment di sekitar kode yang di-stage, bukan kegagalan kode itu
++         sendiri; blok yang di-stage yang tidak dapat dikompilasi memunculkan `Compiler.Error`
++         sebagai gantinya. Alasannya adalah salah satu case dari `Rig.Error.Reason`.
++     entry #reason   mengapa operasi remote gagal
++     entry .Reason   mengapa sebuah operasi remote gagal: serialisasi, deserialisasi, staging, atau invokasi
++         Sebuah enum, masing-masing dengan nomor yang melengkapi kode galat:

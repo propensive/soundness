@@ -1,0 +1,83 @@
+jiku 2 language
+
+@ 0 2 0 06e8fdd19787f0c714b4d5de651204e1
++   entry .decodable   membaca teks `os.arch` sebagai `Architecture`
++       Dekode tidak pernah gagal; nama yang tidak dikenali disimpan sebagai `Other(name)`:
+
+@ 0 7 0 035ca613a11c84a311b88f85f0dbc87e
++       Spesifikasi direktori dasar XDG menyatakan tempat data, konfigurasi, cache, dan state sebuah
++       program berada, dengan menghormati environment pengguna (`XDG_DATA_HOME`, `XDG_CONFIG_DIRS`,
++       …) bila ditetapkan dan kembali ke nilai bawaan spesifikasi di bawah direktori home (dari
++       properti `user.home`) bila tidak. Setiap metode menerima tipe path yang dikembalikan sebagai
++       argumen tipe, dan memerlukan `Environment` serta `System` dalam cakupan. `Directories`
++       adalah himpunan direktori yang sama dengan lokasi Windows sebagai penggantinya di Windows.
+
+@ 0 27 0 0310c934d37696b51676f2a12d066e91
++       `javaBaseEnvironment` cocok untuk program biasa. `emptyEnvironment` untuk tes dan sandbox.
++       Dua environment daemon, yang disediakan pustaka lain, membedakan environment invokasi dari
++       environment yang digunakan saat daemon diluncurkan. Sebuah `Environment` adalah satu fungsi
++       dari nama ke `Optional[Text]`, sehingga environment kustom adalah lambda yang diikat sebagai
++       given lokal.
++   entry .javaBaseEnvironment   environment yang digunakan saat JVM dimulai, dari `java.lang.System.getenv`
++       Dapat dienumerasi: `entries` adalah seluruh environment. Di dalam daemon, ini bukan
++       environment invokasi mana pun: peluncur memulai daemon dengan environment yang disanitasi,
++       dan environment milik setiap invokasi tiba bersama invokasi itu sebagai
++       `daemonClientEnvironment`.
++   entry .emptyEnvironment   environment yang tidak mendefinisikan apa pun; `entries` adalah map kosong
++       Untuk tes atau sandbox: setiap pembacaan bernilai `Unset`, sehingga setiap pembacaan bertipe
++       memunculkan `Environment.Error`.
++   entry .wasiEnvironment   environment sebuah komponen Wasm, dari `get-environment` milik `wasi:cli/environment`
++       Dalam set sumber `ambience.wasi`. Sebuah given `inline`, sehingga impor Wasm Component
++       terwujud di tempat yang men-summon-nya, dalam kode yang dikompilasi untuk target Wasm;
++       aplikasi yang ditautkan dengan WASI men-summon-nya sekali. Ia tidak dapat mengenumerasi:
++       `entries` bernilai `Unset`.
++   entry .daemonEnvironment   environment dari invokasi yang memulai daemon; disediakan oleh `ethereal`
++       Peluncur memulai daemon dengan environment tersanitasi miliknya sendiri, agar state daemon
++       tidak bergantung pada siapa yang kebetulan memulainya, dan mengirimkan environment yang
++       digunakan saat peluncur itu sendiri dimulai melalui input standar daemon. Given ini adalah
++       environment tersebut, disimpan di memori. Sedikit hal yang membutuhkannya alih-alih
++       environment invokasi saat ini, yaitu `daemonClientEnvironment`; tanpa peluncur (JVM yang
++       dijalankan langsung) ini adalah environment milik JVM sendiri.
++   entry .daemonClientEnvironment   environment dari invokasi daemon saat ini; disediakan oleh `exoskeleton`
++       Memerlukan `Cli` dalam cakupan, yaitu invokasinya, dan merupakan environment-nya: variabel
++       dari shell yang menjalankan perintah itu, bukan dari shell yang memulai daemon. Inilah
++       environment yang seharusnya dibaca oleh handler perintah sebuah daemon.
+
+@ 0 14 0 0d1c0b0d730eae0312b1d558128a0748
++       Di dalam daemon, direktori tempat setiap invokasi dilakukan adalah
++       `daemonClientWorkingDirectory`, bukan milik JVM.
++   entry .javaBaseWorkingDirectory   properti `user.dir` milik JVM
++       `systemWorkingDirectory` yang dispesialisasikan ke `systems.javaBaseSystem`.
++   entry .systemWorkingDirectory   `user.dir` yang dibaca dari `System` dalam cakupan
++       Memerlukan `System`, yang memungkinkan sebuah tes menetapkan direktori kerja dengan
++       menetapkan sistemnya; panik jika properti itu tidak ditetapkan.
++   entry .wasiWorkingDirectory   direktori awal sebuah komponen Wasm, dari `initial-cwd` milik `wasi:cli/environment`
++       Dalam set sumber `ambience.wasi`; sebuah given `inline`, yang terwujud di tempat ia
++       di-summon. Komponen tanpa direktori awal kembali ke `/`.
++   entry .daemonClientWorkingDirectory   direktori tempat invokasi daemon saat ini dilakukan; disediakan oleh `ethereal`
++       Memerlukan `Cli` dalam cakupan, yaitu invokasinya, dan merupakan direktori kerjanya. Setiap
++       klien daemon memiliki direktori sendiri, yang tidak tercermin sama sekali dalam `user.dir`
++       milik JVM — direktori tempat daemon dimulai.
+
+@ 0 5 0 1cf185e7706a5ef316c2c42463246b40
++       Sebuah `Termcap` menyatakan apa yang dapat dilakukan terminal — apakah ia menerima escape
++       ANSI, kedalaman warnanya, lebar dan tingginya — dan output bergaya dirender agar sesuai
++       dengannya. Yang tetap (`basicTermcap`, `xterm256Termcap`, `xtermTrueColorTermcap`) berada
++       dalam paket `termcapDefinitions` milik pustaka `anticipation`; `environmentTermcap` dari
++       paket ini menyimpulkan kapabilitasnya dari environment.
+
+@ 0 7 0 1d49c9f4a1e4cb970d6217def81b07d9
++   entry .environmentTermcap   terminal yang dideskripsikan oleh `COLUMNS` dan `COLORTERM`, atau oleh `tput colors`
++       Memerlukan `Environment`. Escape ANSI diasumsikan. Lebarnya adalah `COLUMNS` bila konteks
++       pemanggil menetapkannya; bila tidak ada atau cacat — misalnya output dialihkan ke berkas
++       atau pipe — lebarnya tidak terbatas dan tidak ada yang dibungkus. Kedalaman warnanya adalah
++       `TrueColor` bila `COLORTERM` bernilai `truecolor`, dan selain itu dibaca dengan menjalankan
++       `tput colors`, dengan fallback ke `NoColor` jika itu gagal. Keduanya dihitung sekali, secara
++       malas, saat pertama kali diminta.
+
+@ 0 5 0 063781ae1370a98c018282a814eef652
++       Materializer `call` dari sebuah impor WASI mengonsultasikan antarmuka dalam cakupan untuk id
++       modul fungsi tersebut. Hanya ada dalam set sumber `ambience.wasi`.
++   entry .wasiEnvironmentApi   antarmuka `wasi:cli/environment`, dari `/ambience/environment.wit` yang dibundel
++       Sebuah `WasiEnvironmentApi`, dibaca dari sumber daya classpath. Impor menurut nama di tempat
++       `environments.wasiEnvironment` atau `workingDirectories.wasiWorkingDirectory` digunakan.

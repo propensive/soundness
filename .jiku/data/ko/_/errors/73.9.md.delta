@@ -1,0 +1,61 @@
+jiku 2 language
+
+% 0 1 0 113a51a0265b242f149c7b4fbd75d0cf
+
+@ 0 1 0 022d53b9c0ce7a0b0463cdcb67b66d38
++ Aviation이 타임스탬프 문자열을 파싱할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 4 0 04fc51cf560781d500e9d3ccd09ac65a
++ Aviation의 타임스탬프 파서는 ISO-8601 방식의 타임스탬프를 기대합니다. 생성자는 문제의
++ `value`와 파싱의 어느 단계가 실패했는지 나타내는 `reason: Reason`을 기록하며, 출력되는
++ 메시지는 `the time $value could not be parsed because $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 15942d5a1f413b541d517eb81a1a1b5f
+
+@ 0 2 0 00eeefdae2a273b401010a4cc6a76a0f
++ 입력이 기대한 ISO-8601 타임스탬프 패턴과 전혀 일치하지 않았습니다.
+
+@ 0 1 0 0a39f76c0f9849071dde88c38d8e251c
++ **예시.** `[↯/s.73.9.1] the time not-a-timestamp could not be parsed because the input did not match the expected timestamp format`
+
+@ 0 2 0 102997522e79412919f3e89f4ed2eb39
++ **해결 방법.** 타임스탬프를 ISO-8601 형식(`YYYY-MM-DD[T ]HH:MM:SS`)으로 제공하고,
++ 비표준 입력은 미리 처리하십시오.
+
+% 0 1 0 03e608574f3232ae0a4be5b002480ea7
+
+@ 0 3 0 1f16de59956dbc531d6e9a121dcb8675
++ 입력이 타임스탬프 패턴과는 일치했지만, 숫자 구성 요소 중 하나를 정수로 파싱할 수
++ 없었습니다(내부적으로 `Number.Error`가 발생했습니다).
+
+@ 0 1 0 0d349958f19f48470f87428053c963b0
++ **예시.** `[↯/s.73.9.2] the time 2024-XX-15T14:30:59 could not be parsed because a numeric component could not be parsed as an integer`
+
+@ 0 2 0 166d3c58c7d41b871ff4db7f31acc6dc
++ **해결 방법.** 각 구성 요소(연, 월, 일, 시, 분, 초)가 평범한 십진 정수인지
++ 확인하십시오.
+
+% 0 1 0 178c1d9c25626ddb13c59acae65983b8
+
+@ 0 2 0 127e2439b0a3012e0c433e5699c5c650
++ 날짜나 시간 구성 요소가 유효 범위를 벗어났습니다. 예를 들어 13월, 32일, 25시입니다
++ (내부적으로 `Moment.Error`가 발생했습니다).
+
+@ 0 1 0 00a751945fa005620c40389aff728de8
++ **예시.** `[↯/s.73.9.3] the time 2024-13-15T14:30:59 could not be parsed because a date or time component was outside the valid range`
+
+@ 0 3 0 0ed982eef14ef72d1392930c827c0497
++ **해결 방법.** 형식화하기 전에 구성 요소 값을 검증하거나, 값을 허용 범위로 제한하는
++ 달력에서 계산하십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 1b685d9cf86d9fb51dd03ae5247b6c58
++ - 소스: `lib/embarcadero/src/containerd/embarcadero.Timestamp.scala`

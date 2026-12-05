@@ -1,0 +1,331 @@
+jiku 2 language
+
+@ 0 1 0 005d7fa09445bfe10f069ac9767876cb
++ ## DOM peramban
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 4 0 074b97cf54f2228d1017f87c3fd2a3c4
++ Halaman web adalah pohon objek hidup: dokumen, elemen-elemennya, dan jendela yang
++ melingkupinya. Peramban memublikasikan antarmuka objek-objek itu dalam
++ [WebIDL](https://en.wikipedia.org/wiki/Web_IDL), yang menyatakan anggota apa saja yang dimiliki
++ `Document`, apa yang diterima `getElementById`, dan apa yang dikembalikannya.
+
+@ 0 4 0 09bb2b19f705827e1c0236a92471a633
++ Definisi-definisi tersebut dibaca pada [waktu kompilasi][compiletime]. Ekspresi atas halaman,
++ yang menemukan sebuah elemen, memberinya fokus, atau menggulir jendela, ditulis dalam Scala.
++ Ekspresi itu diperiksa, anggota demi anggota, terhadap deklarasi milik peramban sendiri, lalu
++ dituliskan sebagai JavaScript untuk dijalankan oleh halaman.
+
+@ 0 5 0 17efadc0699315e31d41cdb47b0f25f8
++ Global milik halaman, `document` dan `window`, adalah nilai asing dari *ekosistem* `Browser`.
++ Keduanya dinavigasi seolah-olah antarmuka DOM adalah tipe Scala, dan setiap langkah memberikan
++ nilai asing lain, dengan tipe yang dideklarasikan. Ekspresi yang dihasilkan dapat diserialisasi
++ menjadi teks JavaScript, atau ditempatkan langsung dalam atribut event-handler dari sebuah elemen
++ [HTML](html.md), seperti `onclick`.
+
+@ 0 1 0 01adf852a6ee47a70481b1a5a8f72f5d
++ ### Tentang menskrip peramban dari Scala
+
+@ 0 5 0 14325381f9e11b1004f9e38a108dd2d7
++ Program Scala yang membangkitkan sebuah halaman berjalan di JVM, tetapi perilaku yang
++ dilekatkannya pada halaman berjalan di peramban. Cara biasa untuk menjembatani celah ini adalah
++ sebuah string: `onclick="…"`, yang berisi JavaScript yang tidak pernah dilihat kompiler. Nama
++ metode yang salah eja, argumen dengan tipe yang salah, atau pemanggilan pada sesuatu yang bukan
++ elemen, masing-masing lolos dari kompilasi, lalu gagal, diam-diam atau terang-terangan, di
++ peramban orang lain.
+
+@ 0 3 0 080c8e6dab96e43801baaf1dce892686
++ Tidak ada di sini yang menjalankan DOM di JVM. Navigasi atas `document` membangun sebuah
++ *ekspresi*: pohon bertipe yang terdiri atas referensi, seleksi, dan aplikasi. Ekspresi itu sendiri
++ tidak melakukan apa pun. Ekspresi tersebut diserialisasi menjadi JavaScript, lalu diserahkan ke
++ halaman.
+
+@ 0 4 0 05c1bb138f9d1ff30aab6cb5e579b291
++ Yang diperiksa kompiler adalah konstruksinya. Sebuah anggota harus ada pada tipe asing, dan
++ sebuah argumen harus berupa nilai Scala dengan padanan asing yang diketahui. Mekanismenya adalah
++ mekanisme umum untuk [antarmuka asing](foreign-interop.md), dengan peramban sebagai ekosistemnya,
++ dan WebIDL milik DOM sebagai berkas definisinya.
+
+@ 0 2 0 0912bef352deaa6311e67b789081c2f6
++ Semuanya berasal dari paket `soundness`. Impor kedua memungkinkan contoh-contoh mencetak
++ hasilnya:
+
+% 2 1 0 1ac8246fb79068c101a1474fc737cb6e
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 12e4e53cf6e0a6e815e89a2efd82eafd
++ ### Global milik halaman
+
+@ 0 5 0 108248b68baa6735045df86f6348bb80
++ `document` dan `window` adalah nilai bertipe `Foreign of "Document" from Browser` dan
++ `Foreign of "Window" from Browser`. Masing-masing adalah nilai asing, yang *topik*-nya adalah nama
++ sebuah antarmuka WebIDL, dan yang *asal*-nya adalah ekosistem `Browser`. Masing-masing mewakili
++ global JavaScript dengan nama yang sama, dan tidak lebih: sebuah referensi, yang akan di-resolve
++ ketika halaman dijalankan.
+
+% 2 1 0 0fecee226bfa72b8067130a78fc84780
+
+% 0 1 0 189bb719b9ed07de0b3a2290d41fac0b
+
+% 0 1 0 059572b12f787fe70c067e7f7bd09f38
+
+% 1 1 0 1d8ca1de5060d65c1fc5bc332dfdf845
+
+@ 0 2 0 0713f4fc34cde3e61b8e2fa4980d27ba
++ Ekosistem `Browser` memiliki definisi antarmukanya sendiri, sehingga tidak diperlukan impor lain
++ untuk bernavigasi dari kedua nilai tersebut.
+
+@ 0 1 0 11bfb84158a274d41257ac8f3f182b31
++ ### Menavigasi DOM
+
+@ 0 5 0 093d0757a91a1f551add1f0cbebaa886
++ Anggota dari sebuah nilai asing adalah anggota yang dideklarasikan oleh antarmuka WebIDL-nya, dan
++ memilih salah satunya memberikan nilai asing dengan tipe hasil yang dideklarasikan. `Document`
++ mendeklarasikan `getElementById`, yang mengembalikan `HTMLElement`. Karena itu, hasilnya
++ dinavigasi lebih lanjut, ke anggota-anggota `HTMLElement`, seperti `focus`, `click`, dan `blur`.
++ Pewarisan diratakan, sehingga `HTMLElement` juga menawarkan semua yang dideklarasikan oleh
++ `Element` dan `Node`:
+
+% 2 1 0 092ec0c8e919d4a70d62734eaf40bf47
+
+% 0 1 0 11548e735f2931c70958ff45c93e124f
+
+% 0 1 0 194571ed9b4e548b0094724c99251f48
+
+% 0 1 0 1f0cc5383f98c252120d31767ef24956
+
+% 1 1 0 008d3320131677aa0a0e882bb2439fa8
+
+@ 0 3 0 109b4582561f0f561d5c846b51743b11
++ `querySelectorAll` mengembalikan sebuah urutan, dan urutan diindeks dengan bilangan bulat untuk
++ memberikan elemen dengan tipe yang dideklarasikannya. `Window` mendeklarasikan atribut `document`,
++ sehingga halaman yang sama dapat dijangkau melalui kedua rute:
+
+% 2 1 0 0cc432b92e86d8ee0976f68b1287947f
+
+% 0 1 0 12af19e48d1f2f0417099fa428940385
+
+% 0 1 0 01e423a5f90f50150f930f16d0da3440
+
+% 1 1 0 16661b3cc5db2f0405125a1f51bd30cb
+
+@ 0 3 0 186e67708d38129812f54995d2da60f3
++ Anggota yang tidak dideklarasikan oleh antarmuka merupakan galat kompilasi. Itulah kesalahan yang
++ jika tidak demikian akan dilaporkan peramban sebagai `undefined is not a function`, kini
++ tertangkap di tempat ekspresi itu ditulis:
+
+% 2 1 0 030766fb5497fb250918eac65e9dc760
+
+% 3 1 0 15c58706c8c08a6418e36f9bdfc7fc42
+
+% 4 1 0 0e33c72d16c47d8e16b5db2a9d5f1349
+
+% 5 1 0 1f1b5a920d5fec7d0da4d6d0f86f21e3
+
+% 0 1 0 0c0a58052422079b10fb8980a27b0d57
+
+% 1 1 0 081802b71e030752191e33cd18f4c631
+
+@ 0 1 0 0546aa46f8fb8fee10adcd7f30efaa58
++ Demikian pula argumen dengan tipe yang salah:
+
+% 2 1 0 11863798d40b39440e3d7b67d02602d0
+
+% 3 1 0 1dc8d933b46e11190eb27bb2f8eed8f0
+
+% 4 1 0 0329856f89cf99b00d144f931f7254ee
+
+% 5 1 0 19519a08a6ab684e09c8316e2e6f13fc
+
+% 0 1 0 1ffe2fa8ebaa38740ae1ea4321d63818
+
+% 1 1 0 1d167dbe8b33cf2d09e562fd0e332683
+
+@ 0 1 0 08831c81a048652c18e78a48ce133b50
++ ### Nilai yang melintasi batas
+
+@ 0 2 0 06ac5e93440a33b40f63e369493113f1
++ Nilai Scala hanya dapat diteruskan sebagai argumen jika ada instans `Interoperable` yang
++ menyatakan tipe asing mana yang menjadi padanannya:
+
+% 2 1 0 0ec669421c7d2d8d1fdbb739ceb23903
+
+@ 0 2 0 1082ebf8cc39d7150eeb471297135337
++ column  Tipe Scala
++ column  Tipe WebIDL
+
+% 0 1 0 1126ec99012c6af807be25ecc0f32ed9
+
+% 0 1 0 07dc4de44152fbf01f6b04d80962e18f
+
+% 0 1 0 10e507d18880d15814c070f3660ac305
+
+% 0 1 0 18ce2f012a33b4c30382e700c19b586e
+
+% 0 1 0 02b0b30713d242bf0edc6f6d029f8702
+
+% 0 1 0 0d0c02386db5d5a20fa8b440e74f1590
+
+% 0 1 0 01dd63dd599abe5d132aabc320a3b4ec
+
+% 0 1 0 004a452c7b6294fd0345f8975c79e627
+
+% 0 1 0 0ed0fc42ec3b3f4106cb215dc9cdbf28
+
+% 0 1 0 1f3a0e5d4ba1a8b01ba7c30f3cb23f6a
+
+% 0 1 0 1bbcc59ea0d9367502c81f8eccd75374
+
+% 0 1 0 060bafbbcfa44864077a1a65f16a1f6b
+
+% 0 1 0 06ace1e01976b47f11de60fb9ec11a15
+
+% 0 1 0 097e521a2a6095d71db3a353e88bf847
+
+@ 0 1 0 0d634fa96910c27e0e3f3e4585ec6bd2
++ row  `Optional[T]`  `T?`, dengan `Unset` sebagai `null`
+
+% 1 1 0 0495b2129035d5e01b41f0e3c782fda6
+
+@ 0 2 0 0b7737f7eb94111201697f9c2d127bdc
++ Bilangan-bilangannya [berukuran tetap](numbers.md#numeric-types), sehingga parameter yang
++ dideklarasikan sebagai `long` menerima `S32`, dan bukan `Int` yang tidak berukuran:
+
+% 2 1 0 153844ded7d683a7003ad4988942e09f
+
+% 0 1 0 1d89add1113ca3730afcf506b4740a1c
+
+% 0 1 0 11e352aaed20d95f024f4a119f3d52cd
+
+% 0 1 0 0992721f4226753f11b278ca1a7ecee9
+
+% 1 1 0 17ba4efbdda109a810ab936a6a5fe6c7
+
+@ 0 3 0 16655e9245f934461c26cf9ff8135684
++ Setiap argumen diperiksa terhadap tipe yang dideklarasikan untuk parameternya, dalam istilah
++ sistem tipe asing itu sendiri. `scrollTo` menginginkan dua nilai bertipe asing `s32`, dan `S32`
++ adalah nilai Scala yang menyediakannya.
+
+@ 0 1 0 061543aab79d3b421ab9f676ffb1f2fb
++ ### Menserialisasi ke JavaScript
+
+@ 0 2 0 0b64b1f9d664d0cb0b471dd3294e63ec
++ `expr` dari sebuah nilai asing adalah ekspresinya, sebuah `Foreign.Expression`, yaitu pohon kecil
++ yang tersusun atas node-node berikut:
+
+% 2 1 0 16adbe11a3836520115f14e5bd0dc68e
+
+% 0 1 0 1c76b338c8e73d8f0768f1f9ece3e778
+
+@ 0 7 0 0eeb9ad54e28493910a45ee7726aebff
++ column  Mewakili
++ column  Ditampilkan sebagai
++ row  `Reference(name)`  sebuah global  `document`
++ row  `Select(target, member, owner)`  anggota dari sebuah nilai  `target.member`
++ row  `Apply(target, arguments)`  sebuah pemanggilan  `target(arguments)`
++ row  `Index(target, index)`  akses indeks  `target[index]`
++ row  `Literal(value)`  sebuah konstanta  `'text'`, `42`
+
+% 1 1 0 1746897799a706c1138e2dfa22ab9395
+
+@ 0 1 0 1335f65964cbc8a8000268c505a978a4
++ `Javascript.serialize` menuliskan pohon tersebut sebagai teks sumber JavaScript:
+
+% 2 1 0 04842bd69f461128149605c5ce9b0352
+
+% 3 1 0 10481ec2f312ec0b10a9b835734694b6
+
+% 4 1 0 1c00c0d3e42a1c3706c8ace1c4c7050e
+
+% 0 1 0 1aeff8b033bbde6317de96c1e415def5
+
+% 0 1 0 0fbcf02b250e51170fdfeefd369c4fe4
+
+% 0 1 0 13296006bb9760a3147e8e72dd1d4ff7
+
+% 1 1 0 0753306c92fda43a0f3b351ac46d9023
+
+@ 0 3 0 108f2ebb5de6a375172c3d6874816275
++ Literal string ditulis dengan tanda kutip tunggal, sehingga keluarannya bersarang dengan rapi di
++ dalam tanda kutip ganda sebuah atribut HTML. Garis miring terbalik, tanda kutip, atau pemisah baris
++ dalam teks di-escape:
+
+% 2 1 0 08566c130eb30cd1069318f82721aa1e
+
+% 3 1 0 1dbc507f5a751c9b1c0e4a48e2f96cd1
+
+% 4 1 0 04ed83142694d603031e8075b9ceacae
+
+% 0 1 0 0e9e133d6f34e209160a9c9219d17e7d
+
+% 1 1 0 116cd498faa0906b1f824fc1a8671de5
+
+@ 0 4 0 1e99741084085f1114ac73aa881477e1
++ Ekspresi itu sendiri adalah data biasa, dan dapat diperiksa atau dicocokkan polanya. Contoh
++ pertama di atas adalah sebuah `Apply` dari sebuah `Select` atas `Reference` bernama `document`,
++ dengan satu argumen `Literal`, dan [tes](testing.md) atas skrip yang dibangkitkan dapat melakukan
++ asersi tepat pada struktur tersebut.
+
+@ 0 1 0 150605148ec3f18405e53c45403b02f1
++ ### Skrip dalam atribut HTML
+
+@ 0 4 0 171927562969e0b503a1412bdd26766a
++ Atribut event-handler dari elemen HTML, seperti `onclick` atau `onchange`, mengharapkan sebuah
++ *skrip*. Itu adalah tipe atribut tersendiri, yang tidak dapat dipenuhi oleh teks biasa. Ekspresi
++ DOM asing dapat memenuhinya, dan diserialisasi menjadi JavaScript ketika halaman ditampilkan:
+
+% 2 1 0 1f277e16b752848511c4a01f206895c9
+
+% 0 1 0 10a015fbb549ff8011f948ce95f0e5d2
+
+% 0 1 0 052609c9df6005f31476d42073da1093
+
+% 1 1 0 04e4d53ee1034b651a88645d9ae06439
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 3 1 0 04c049ea837a3e4c17c50ffc346d11a6
+
+% 4 1 0 1025778e8f9b9a8b0fdea80a22512f3a
+
+% 0 1 0 078de6bd1092872f1a63ab7518f04b20
+
+% 1 1 0 18e3835743be51e51e547f787d676989
+
+@ 0 3 0 14f9c93d623d92df117425fd9305eea6
++ String pada posisi yang sama ditolak, dan itulah inti dari pembedaan ini. JavaScript yang sampai
++ ke halaman dibangun dengan menavigasi definisi milik DOM sendiri, dan tidak ada teks tak terperiksa
++ yang dapat menggantikannya:
+
+% 2 1 0 0b21f50d36ac2f2c0110c50d00cad919
+
+% 3 1 0 1e3021151723d87d1ee55db30517c6ac
+
+% 4 1 0 0bf4de4ff38f5d1a0343f67c76f969c1
+
+% 5 1 0 14eb40d0eb14a03c116e143d85fb064f
+
+% 0 1 0 08f1a5c1d6f0fac9044110bbe0a13a29
+
+% 1 1 0 13a6df30577858c618a3147047bcff3c
+
+@ 0 3 0 1d4daf4891a70cf113732bc4777d6168
++ Hanya nilai asing dari ekosistem `Browser` yang diterima. Ekspresi asing dari ekosistem lain,
++ seperti deklarasi TypeScript atau antarmuka WebAssembly, memiliki bentuk yang sama, tetapi tidak
++ punya cara untuk berjalan di halaman. Ekspresi seperti itu tidak dapat menjadi event handler,
++ betapapun baik tipenya.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 4 0 1a01601560f03d7b1517463f38bccfa3
++ - [HTML](html.md#attributes) membangun elemen-elemen yang menjadi tempat skrip dilekatkan.
++ - [Antarmuka asing](foreign-interop.md) menjelaskan mekanisme umumnya, untuk ekosistem lain.
++ - [Otomasi web](web-automation.md) mengendalikan peramban sungguhan dari luar halaman.

@@ -1,0 +1,119 @@
+jiku 2 language
+
+@ 0 9 0 1200b802b80928491c1c4517f501d8e4
++     스타일은 given이며, 세 선택 패키지 중 하나에서 이름으로 임포트하여 고릅니다(`import
++     pkg.*`는 given을 임포트하지 않으므로 `import soundness.*`는 아무것도 가져오지 않습니다).
++     `TreeDiagram`에는 `treeStyles`(`squareTreeStyle`, `roundedTreeStyle`,
++     `asciiTreeStyle`), `DagDiagram`에는 `dagStyles`(`boxDrawingDagStyle`, `asciiDagStyle`),
++     `LaneDagDiagram`과 `LayeredDagDiagram`에는 `laneDagStyles`(`boxDrawingLaneDagStyle`,
++     `asciiLaneDagStyle`)입니다. 레인 스타일은 글리프를 화면 셀 단위로 측정하므로, 스코프에
++     `textMetrics.uniformMetric` 같은 `Text
++     is Measurable`도 필요합니다. 각 스타일은 렌더링하는 줄 타입으로 매개변수화되므로,
++     다이어그램은 장식 문자는 한 색으로, 레이블은 다른 색으로 하여 스타일 있는 터미널 텍스트로
++     곧바로 렌더링됩니다.
+
+@ 0 3 0 0e06b9e001906fa7192b3cd538cb2f21
++       행들은 `nodes`, `tiles`, `map`으로 노출되므로, 소비자가 줄을 직접 그릴 수 있습니다. 한
++       종류의 노드에는 색이 있는 레이블을, 다른 종류에는 주석을 붙이되, 상자 그리기 문자는 여전히
++       스타일이 맡습니다.
+
+@ 0 4 0 19db8aec390451b103bc24e87aef9de0
++   entry .apply   주어진 루트들의 다이어그램, 자식은 노드 타입의 `Expandable` 인스턴스를 통해 찾음
++       `given node is Expandable`이 있는 노드 타입을 위한 `TreeDiagram(roots*)`입니다. 노드
++       타입의 자식이 곧 그 타입이 뜻하는 자식일 때, 즉 파일 시스템 경로, 의존성, 구문 노드일 때
++       알맞은 형태입니다.
+
+@ 0 6 0 1a502b6324cd290b1ce0fa399057102b
++   entry .Tile   트리 줄 접두사의 한 조각: 가지, 마지막 가지, 연장선 또는 공백
++       케이스가 넷인 열거형입니다. `Branch`(`├─`)는 뒤에 형제가 있는 노드를, `Last`(`└─`)는
++       형제 중 마지막 노드를 표시합니다. 그 왼쪽에서 `Extender`(`│ `)는 조상에게 뒤따르는
++       형제가 있을 때 그 조상의 선을 노드 아래로 이어 내리고, 그렇지 않으면 `Space`가 그 열을
++       채웁니다. 각각이 텍스트로 무엇이 되는지는 `Style`이 정합니다.
++   entry .Style   트리 타일의 한 줄과 레이블을 한 줄로 표시하는 타입클래스
+
+@ 0 7 0 12921d871e1f9b7b040bc553b663c15c
++         `Style[line]`은 `List[Tile]`과 `line` 타입인 노드의 레이블을 표시된 한 줄로 바꾸며,
++         `TreeDiagram#render`와 `#flow`가 스코프에서 가져가는 것이 이것입니다. 줄 타입으로
++         매개변수화되어 있으므로, 다이어그램을 `Text`로도, 스타일이 입혀진 터미널 출력으로도
++         똑같이 표시할 수 있습니다. `TextualStyle`은 네 개의 짧은 텍스트 조각으로 어떤
++         `Textual` 줄 타입에 대해서든 이를 구현하며, 새 스타일에 필요한 것은 그것뿐입니다.
++         `treeStyles` 패키지에 미리 만든 것이 셋 있습니다. 스타일은 `Findable`이므로,
++         다이어그램의 `Printable` 인스턴스가 스코프에서 이를 찾습니다.
+
+@ 0 6 0 10abcaab3a97e6f7119430f46aead6af
++     entry #serialize   한 줄의 타일과 레이블을 표시된 한 줄로
++     entry #followOn   여러 줄 노드의 연속 행: 같은 레인, 가지 글리프 없음
++         `TreeDiagram#flow`가 줄 바꿈된 레이블의 두 번째 이후 행에 사용합니다. 연장선은
++         이어지고, 마지막 자식의 가지는 공백으로 바뀝니다. 기본 구현은 `serialize`를 반복하며,
++         별도의 연속 접두사를 그리지 않는 스타일을 위한 것입니다.
++   entry .TextualStyle   네 개의 텍스트 조각으로 만든, 어떤 `Textual` 줄 타입에든 쓰는 `TreeDiagram.Style`
+
+@ 0 3 0 18c40d5257f1d1b70485cf5e4d055926
++         `TextualStyle(space, last, branch, extender)`는 각 `Tile`의 텍스트를 정합니다. 한
++         줄은 타일들의 텍스트를 이은 뒤 레이블을 붙인 것입니다. 조각은 열이 맞도록 보통 두
++         문자 폭이지만, 꼭 그럴 필요는 없습니다.
+
+@ 0 4 0 0630751ce40a2c4c08076240b496cdfb
++       그리기는 실패할 수 없습니다. `Digraph`는 `acyclic`이 변환하기 전까지 그림이 없습니다.
++       스코프에 있는 `Style`을 통해 표시되며, 이는 `laneDagStyles` 패키지에서 오고
++       `Text is Measurable`도 필요합니다. 스코프에 `Style[Text]`와 `Showable` 노드가 있으면
++       다이어그램은 `Printable`이며, 각 노드는 ` node`로 레이블이 붙습니다.
+
+@ 0 19 0 125d5a4b4759da8b11257a308d64ad42
++   entry .apply   `Nodal`이고 `Topological`인 어떤 그래프든 그 레인 레이아웃
++       그래프의 `Nodal`과 `Topological` 인스턴스를 스코프에서 가져옵니다. `Dag`, 동결된
++       `Topology`, `Hasse`는 임포트 없이 이를 제공합니다. 빈 그래프에는 줄이 없습니다.
++   entry .printable   다이어그램을 터미널에 쓰며, 각 노드에 ` node` 레이블을 붙임
++       `Style[Text]`(`Text is Measurable`과 함께 `laneDagStyles` 중 하나)와 `Showable` 노드
++       타입이 필요합니다.
++   entry #lines   각 행의 타일과, 노드 행이면 그 노드. 연결 행이면 `Unset`
++   entry #size   노드 행과 연결 행을 합친 행의 수
++   entry #render   각 노드 뒤에 레이블을 붙이거나, 노드별 글리프도 함께 써서 표시한 행 텍스트
++       `render(label)`은 모든 노드를 스타일의 `node` 글리프(상자 그리기 스타일에서는 `● `)로
++       그리고 그 행에 `label(node)`를 덧붙입니다. `render(glyph, label)`은 대신 각 노드를
++       `glyph(node)`로 그리며, 노드의 열을 그 안에서 가장 넓은 글리프만큼 넓힙니다. 폭은
++       스타일의 `width`로 표시 셀 단위로 재므로 연결 행들이 정렬된 채로 남습니다.
++   entry #compact   순수하게 통과만 하는 연결 행을 버린 다이어그램
++       `Vertical` 레인(둘 이상)과 공백만으로 된 연결 행은 주변 행이 말하지 않는 것을 전혀
++       말하지 않으므로, `compact`가 이를 제거합니다. 레인이 정확히 하나인 행, 즉 다음 노드로의
++       직접 간선은 남으며, 꺾이는 행도 모두 남습니다.
++   entry #nodes   그리는 순서대로 나열한 각 노드 행의 노드
++   entry #tiles   연결 행을 포함한 모든 행의 타일
+
+@ 0 1 0 1e521d75e420412200583ba3b038576c
++ entry .LayeredDagDiagram   그래프의 계층 그림: 노드를 깊이에 따라 층에 놓고, 간선이 적게 교차하도록 정렬함
+
+@ 0 7 0 1f0a04274060272a0daf4afae9bb24c2
++       `LayeredDagDiagram(graph)`는 위상 순서를 허용하는 어떤 그래프든(`Dag`, 동결된
++       `Topology[node]^{}`, `Hasse`) 그래프의 `layered` 배치에 따라 배치합니다. 각 노드는 한
++       층에 놓이고, 의존성은 의존자 위에 오며, 한 층 안의 노드들은 교차를 최소화하도록
++       정렬되고, 여러 층에 걸친 간선은 사이의 층들을 곧게 통과합니다. 각 층은 자기 열에 놓인
++       `Node` 타일들의 행이며, 층 사이에서는 연결 행이 각 간선을 위쪽 열에서 아래쪽 열로
++       꺾습니다. 노드는 위층 이웃들의 중앙값 열을 차지하므로, 곧은 간선은 곧게 남습니다.
+
+@ 0 8 0 1c4cddb2f134529f17a6ced55937d9f3
++       층은 스코프에 있는 `Ranking`이 정합니다. 기본적으로 노드는 가장 깊은 의존성보다 한 층
++       아래에 놓이므로, 아무것에도 의존하지 않는 노드는 모두 첫 행을 공유합니다.
++       `import rankings.balancedRanking`은 의존자가 있는 각 노드를 가장 얕은 의존자 바로 위
++       층까지 끌어내리며, 이는 깊은 곳에 있는 무언가에만 공급하는 출발점에서 나오는 긴 간선을
++       짧게 합니다. 따라서 주어진 그래프의 표시된 행은 순위 지정과 교차 최소화에 따라
++       달라지므로, 둘 중 하나가 바뀌면 저장된 기댓값을 다시 생성해야 합니다. `LaneDagDiagram`처럼
++       스코프에 있는 `LaneDagDiagram.Style`을 통해 표시되며, `LaneDagDiagram.Style[Text]`와
++       `Showable` 노드가 있으면 `Printable`이고, 각 노드는 `● node`로 표시됩니다.
+
+@ 0 16 0 188f98a6d8b5238d0b36b3fd4c991ee6
++   entry .apply   스코프에 있는 `Ranking`에 따른, `Nodal`이고 `Topological`인 어떤 그래프든 그 계층 레이아웃
++       그래프의 `Nodal`과 `Topological` 인스턴스, 그리고 `Ranking`(`rankings.balancedRanking`을
++       임포트하지 않으면 동반 객체의 `Ranking.LongestPath`)을 받습니다. 빈 그래프에는 행이
++       없습니다.
++   entry .printable   다이어그램을 터미널에 쓰며, 각 노드를 `● node`로 표시함
++       `LaneDagDiagram.Style[Text]`(`Text is Measurable`과 함께 `laneDagStyles` 중 하나)와
++       `Showable` 노드 타입이 필요합니다.
++   entry #rows   각 행의 타일과 그 열에 놓인 노드들. 연결 행에는 없음
++   entry #size   층 행과 연결 행을 합친 행의 수
++   entry #render   글리프 함수로 각 노드를 그리고 열을 맞게 넓혀 표시한 행 텍스트
++       `render(glyph)`: 모든 노드를 자기 열에 `glyph(node)`로 그리며, 각 열의 폭은 그 안에서
++       가장 넓은 글리프의 폭으로, 스타일의 `width`로 표시 셀 단위로 재므로 연결 행들이 정렬된
++       채로 남습니다. 별도의 레이블은 없습니다. `t"● $node  "` 같은 글리프가 이를 담습니다.
++   entry #tiles   연결 행을 포함한 모든 행의 타일
++   entry #nodesAt   각 행에 대해 열별 노드들. 연결 행이면 비어 있음

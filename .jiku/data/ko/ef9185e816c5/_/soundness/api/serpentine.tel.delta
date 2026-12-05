@@ -1,0 +1,207 @@
+jiku 2 language
+
+@ 0 5 0 1ee7f595bf8faef81676a8d7584a7735
++     `/`로 만든 경로는 `on`이 이를 묶으며 각 이름을 검사하기 전까지 플랫폼 중립입니다. 이미
++     플레인을 가진 값(`Drive('C') / "Windows"`)에서 만든 경로는 그 플레인에 머물며, 추가되는
++     각 이름은 추가될 때 검사됩니다. 이름이 리터럴이면 검사와 `+`, `toward`, `conjunction`의
++     연산이 코드가 컴파일될 때 일어나고, 런타임 텍스트이면 `Tactic[Path.Error]`가 스코프에
++     있어야 합니다.
+
+@ 0 7 0 09e7569883f3661109a539c0f0e60853
++       `Topic`이 알려진 `Path of …`는 이름을 검사하며 플레인 위의 같은 경로로 암시적으로
++       변환되므로(`.convert`), `Path on Linux`가 필요한 곳에 리터럴 경로를 넘길 수 있습니다.
++       구분자와 규칙은 플레인이 정하므로, 텍스트는 플레인을 명시할 때에만(`as[Path on
++       Linux]`) 경로로 디코딩됩니다. 루트는 플레인의 `Eradicable`이 읽으며, 이는 스코프의
++       `Tactic[Path.Error]`를 통해 사유 `InvalidRoot`인 `Path.Error`를 발생시킵니다. 끝에 붙은
++       구분자는 무시됩니다. 각 이름은 `/`가 검사하듯 플레인의 규칙에 대해 검사됩니다.
+
+% 0 1 0 074111dad224241e1a33719958f6fba5
+
+@ 0 4 0 1601c1dcc41da618173f5338122d16ed
++       함정이 하나 있습니다. 호출 지점에서 타입이 세분화되는 이름(`dir / t"$name.txt"`, 또는
++       람다 매개변수에서 만든 경로)은 평범한 `Path on Linux`에 대한 일부 given과 일치하지 않는
++       `Topic`을 만듭니다. 경로를 `Path on Linux`로 타입 표기한 `val`에 묶거나, 안정된 값에서
++       경로를 조합한 직후 `on[Linux]`를 호출합니다.
+
+@ 0 10 0 02864fce25dc5879061d678bc706db64
++   entry .%   패키지에 `%`로 익스포트된 POSIX 경로의 루트
++       빈 `Topic`을 가진 `Path(t"/")`를 확장하는 객체로, `Limit`은 자기 자신의 타입입니다.
++       `% / "name"`은 모든 POSIX 경로의 시작이며, `serpentine`과 `soundness` 우산 패키지로
++       익스포트되므로 그대로 씁니다.
++   entry .apply   루트 텍스트와 리프부터 나열한 이름들로 만든 경로, 플레인과 타입을 골라서
++       `Path(t"/", t"capulet", t"verona")`는 case 클래스 생성자로, 루트 텍스트 다음에 가장 깊은
++       것부터 이름들을 받으며, `% / "verona" / "capulet"`과 같습니다. 오버로드
++       `Path[filesystem, root, topic](root, descent: List[Text])`는 아무것도 검사하지 않고 세
++       타입 멤버가 모두 설정된 경로를 만듭니다. 연산들과 플레인 자체의 디코더를 구성하는
++       기본 요소입니다.
+
+@ 0 40 0 0f6882833da21021115ede2192a9f5c9
++   entry .unplatformed   토픽과 루트는 알려졌지만 플레인이 없는, 검사되지 않은 경로
++       `Path.unplatformed[root, topic](root, descent*)`: 자식이 부모의 플레인에서 허용되지
++       않을 때 `/`가 만드는 것으로, 결과는 `on`이 플레인을 묶을 때까지 `Plane`이 없습니다.
++   entry .decodable   플레인의 구분자와 루트로 텍스트에서 `Path on filesystem`을 읽음
++       플레인의 `Filesystem`과, 루트 타입에 대한 `Radical`과 `Eradicable`이 필요합니다. 루트는
++       `Eradicable`이 읽고, 나머지는 구분자로 나뉘며, 끝의 빈 이름은 버려지고, 각 이름은
++       이스케이프가 해제됩니다. 그다음 각 이름을 플레인의 `Text`용 `Admissible`로 검사하므로,
++       `..`나 두 구분자 사이의 빈 이름처럼 플레인이 금지하는 이름은 `/`가 거부하듯 거부됩니다.
++       인스턴스는 `Eradicable`과 `Admissible`을, 그리고 그것들이 받은 전술을 함께 보관하므로,
++       루트가 잘못된 형식일 수 없고 모든 이름을 허용하는 플레인(웹)은 전술이 필요 없는
++       디코더를 줍니다.
++   entry .decodable2   루트 타입을 유지하며 텍스트에서 `Path on filesystem under root`를 읽음
++       `.decodable`과 같지만, `/:`를 쓰는 패턴 매칭에 필요한 `Path on Linux under %.type`처럼
++       루트도 명시하는 대상 타입을 위한 것입니다.
++   entry .instantiable   임의의 경로 타입을 받는 API를 위해 텍스트에서 `Path on filesystem`을 만듦
++       `Instantiable across Paths from Text` given입니다. 호출자가 고른 경로를 반환하는
++       라이브러리(`entry[Path on Linux]()`)는 `.decodable`과 같은 요구 사항으로 이를 통해
++       경로를 디코딩합니다.
++   entry .trustedInstantiable   이미 유효하다고 알려진 경로 텍스트에서 `Path on filesystem`을 만듦
++       `Instantiable across Paths from Paths.Trusted` given입니다. 파일 시스템 자체에서 온 경로
++       데이터는 잘못된 형식일 수 없으므로, 디코딩은 자체 `unsafely` 아래에서 실행되고 호출자는
++       `Tactic[Path.Error]`가 필요 없습니다. 플레인의 `Filesystem`, 루트의 `Radical`, 그리고
++       전술을 받는 `Eradicable`이 필요합니다.
++   entry .encodable   경로를 플레인의 표기법으로 된 텍스트로 렌더링함: 루트 다음에 구분자로 이은 이름들
++       플레인의 `Filesystem`이 필요하며, 각 이름은 `Filesystem#escape`로 이스케이프됩니다.
++       Windows 경로 `Drive('D') / "Globe"`는 `D:\Globe`로 인코딩됩니다.
++   entry .showable   `Filesystem`을 가진 플레인 위의 모든 경로를 인코딩된 텍스트로 보여 줌
++   entry .communicable   경로를 메시지, 즉 인코딩된 텍스트로 렌더링함
++   entry .inspectable   플레인이 있든 없든 모든 경로의 디버그 표현: `/verona/capulet`
++       `Filesystem`이 필요 없으므로 항상 사용할 수 있습니다. 루트는 이미 플레인의 표기법을 담고
++       있는 저장된 그대로 표시되고, 이름들은 이스케이프되지 않은 채 `/`로 이어집니다.
++       `(% / "verona" / "capulet").inspect`는 `t"/verona/capulet"`입니다.
++   entry .nominable   무언가에 이름을 붙이는 API를 위한 경로의 이름: 리프, 이름이 없으면 루트 텍스트
++   entry .generic   `Filesystem`을 가진 플레인 위의 모든 경로를 `Abstractable across Paths to Text`로 다룸
++       serpentine 경로를 임의 타입의 경로를 받는 어떤 API에든(`Classpath.Directory(path)`처럼)
++       넘길 수 있게 해 주는 것입니다. 경로는 인코딩된 텍스트로 추상화됩니다.
++   entry .convert   이름이 알려진 경로를 플레인 위의 같은 경로로 바꾸는 암시적 변환
++       `#on`을 통한 `Conversion[Path of topic under root, Path of topic on filesystem under
++       root]`이므로, 이름은 코드가 컴파일될 때 대상 플레인에 대해 검사됩니다:
+
+@ 0 13 0 0a4d2495e4f0a50719b68e22501f48be
++   entry .quotient   경로에 대한 `/:` 추출자: 루트, 그다음 나머지를 이름이나 `Relative`로
++       이름이 없는 경로는 일치하지 않습니다. 이름이 하나인 경로는 `root /: name`으로, 둘 이상인
++       경로는 `root /: relative`로 일치하며, 이때 `Relative`는 다시 `/:`로 일치하면서 매번 맨
++       위 이름을 벗겨 냅니다. 루트는 플레인의 `Eradicable`로 디코딩됩니다. 경로의 `Limit`이
++       알려진 곳(`Path on Linux under %.type`)에서는 루트가 그 타입을 가지며, 잘못된 형식일 수
++       있는 루트에는 `Tactic[Path.Error]`가 필요합니다. 타입이 플레인만 명시하는
++       경로(`Path on Linux`)는 `.quotient2`를 통해 일치하며, 이는 루트의 타입을 플레인에서
++       가져오므로 전술이 필요 없습니다.
++   entry .conjunction   두 경로의 가장 깊은 공통 조상, 가능하면 코드가 컴파일될 때 계산됨
++       모든 `Path`에 대한 확장입니다. 두 경로의 이름이 모두 알려져 있고 루트를 공유하면, 결과의
++       이름은 타입에 들어 있습니다. `(% / "home" / "work" / "data").conjunction(% / "home" /
++       "more")`는 `Path of Mono["home"]`입니다. 그렇지 않으면 런타임에 계산됩니다. 루트가 다른
++       두 경로를 위해 결과는 `Optional`입니다.
+
+@ 0 4 0 012abb066c6812390b7074a2bf0f6b27
++         텍스트를 경로로 디코딩할 때 플레인의 `Eradicable`이, 그리고 `Path#resolve`가 이를
++         발생시킵니다. 플레인의 규칙을 어기는 이름은 경로에 추가될 때든 경로의 일부로 읽힐
++         때든 역시 이를 발생시키며, 사유는 `InvalidName`이고 그 이름이 경로가 됩니다.
+
+@ 0 14 0 0cc9dd5d09c7dc09112d8194dc587262
++   entry #name  경로의 리프 이름, 이름이 없으면 루트 텍스트
++   entry #nil   경로에 이름이 없는지, 즉 루트뿐인지 여부
++   entry #knownElementTypes   일부 이름이 런타임 값이더라도 `Topic`이 알려진 튜플인지 여부
++   entry #knownElements   `Topic`의 모든 이름이 컴파일러가 아는 리터럴인지 여부
++       `(% / "verona" / "capulet").knownElements`는 `true`이고, 변수에서 온 이름이 있는 경로나
++       `Path on Linux`로 타입 표기한 경로는 `false`입니다.
++   entry #depth   경로가 가진 이름의 개수, `Topic`이 알려진 곳에서는 그로부터 계산됨
++   entry #on   각 이름을 플레인의 규칙에 대해 검사하며 플레인에 묶은 이 경로
++       `path.on[Linux]`는 각 이름을 그 `Admissible on Linux` 인스턴스로 검사하고(리터럴은
++       컴파일 타임에, 런타임 텍스트는 `Tactic[Path.Error]`를 통해), 루트도 검사합니다. 루트의
++       타입이 플레인에 `Submissible`인지, 플레인의 `Eradicable`로 디코딩되는지, 또는 플레인의
++       루트가 유일한지를 봅니다. 이미 플레인 위에 있는 경로는 그대로 반환됩니다. 다른 플레인의
++       루트는 컴파일 오류이므로 `(Drive('C') / "verona").on[Linux]`는 컴파일되지 않으며,
++       Linux 위의 경로는 `MacOs`로 자유롭게 변환됩니다.
+
+@ 0 6 0 007608d85b29ea5502ee46fa693929b4
++   entry #/   이 경로의 자식: 이름 하나를 더하며, 경로에 플레인이 있으면 그에 대해 검사됨
++       자식은 리터럴 문자열, `Text`, `Name`, 또는 `Navigable` 인스턴스를 가진 모든 값(`Uuid`,
++       JSON 포인터의 `Ordinal`)일 수 있습니다. 자식이 경로의 플레인에서 `Admissible`이면 결과는
++       플레인에 머물고 이름이 검사됩니다(리터럴은 컴파일 타임에, 런타임 텍스트는
++       `Tactic[Path.Error]`를 통해). 그렇지 않으면 결과는 플랫폼 중립이며, 자식의 싱글턴 타입이
++       `Topic`에 추가됩니다.
+
+@ 0 14 0 19cb7ba2d595acf816bdaed57c0839a3
++   entry #peer   이 경로의 형제: 리프를 다른 이름으로 바꾼 것
++       `% / "verona" / "capulet"`에 대한 `path.peer("montague")`는 `% / "verona" /
++       "montague"`입니다. 이름은 경로의 플레인에서 `Admissible`이어야 합니다. `Topic`을 읽으므로
++       `Topic`이 추상적인 경로에서는 제대로 동작하지 않습니다. 그런 경우에는 `#parent`에서
++       형제를 만듭니다.
++   entry #parent   한 단계 위의 경로, 루트이면 `Unset`
++       `Topic`이 알려진 곳에서는 그로부터 타입이 정해지므로, `Path of ("capulet", "verona")`의
++       부모는 `Path of Mono["verona"]`이고, 루트의 부모는 정적으로 `Unset`입니다.
++   entry #ancestors   이 경로의 모든 조상, 가장 가까운 것부터 루트까지
++   entry #+   상대 경로를 적용한 이 경로: 상승만큼 올라간 뒤 이름들을 따라 내려감
++       `(% / "home" / "work" / "data") + (? / ^ / "more")`는 `% / "home" / "work" / "more"`이며,
++       결과의 `Topic`은 둘로부터 계산됩니다. 둘 다 타입으로 알려진 경우, 이 경로의 깊이보다 더
++       올라가는 상대 경로는 코드가 컴파일될 때 오류이며 전술이 필요 없습니다. 알려지지 않은
++       경우에는 사유 `RootParent`인 `Path.Error`를 발생시키며, 그때는 `Tactic[Path.Error]`가
++       스코프에 있어야 합니다.
+
+@ 0 4 0 0b6db716d5aac47a07bf8a0ff9263fe7
++       상대 경로는 `Path#toward`가 만들고 `Path#+`로 적용하며, 플레인의 자기 자신, 부모, 구분자
++       이름으로 인코딩되고 디코딩되므로, `? / ^ / "verona"`는 Linux에서 `../verona`이고
++       Windows에서 `..\verona`입니다. 경로와 마찬가지로, 플레인을 명시할 때에만 텍스트에서
++       디코딩됩니다.
+
+@ 0 43 0 1e7d62af47900c7414b789fc94bcf06a
++   entry .^   한 단계 위, `?`나 다른 단계 뒤에 씀: `? / ^ / ^`
++       패키지에 `^`로 익스포트됩니다. 자기 값은 없습니다. `Ascent#/`가 이를 받아 상승에 하나를
++       더합니다.
++   entry .?   상대 경로를 만드는 출발점인 현재 위치, 빈 `Relative`
++       패키지에 `?`로 익스포트됩니다. 0인 `Ascent`이므로 `?`는 플레인의 자기 자신 이름인 `.`로
++       인코딩되고, `? / ^`는 한 단계 올라갑니다.
++   entry .apply   상승과 리프부터 나열한 이름들로 만든 상대 경로, 플레인과 타입을 골라서
++       `Relative(1, List(t"verona"))`는 case 클래스 생성자이며, `? / ^ / "verona"`와 같습니다.
++       오버로드 `Relative[filesystem, topic, limit](ascent, descent*)`는 아무것도 검사하지 않고
++       세 타입 멤버를 설정합니다.
++   entry .decodable   플레인의 자기 자신, 부모, 구분자 이름으로 텍스트에서 `Relative on filesystem`을 읽음
++       자기 자신 이름과 같은 텍스트는 `?`입니다. 그 밖에는 구분자로 나뉘고, 끝의 빈 이름과
++       앞의 자기 자신 이름은 버려지며, 앞쪽의 부모 이름들은 상승으로 세고, 나머지는 하강으로
++       받아들입니다. 하강의 각 이름은 플레인의 `Text`용 `Admissible`로 검사되므로, 첫 이름 뒤에
++       오는 부모 이름은 거부됩니다.
++   entry .encodable   상대 경로를 플레인의 표기법으로 렌더링함: Linux에서는 `../verona`, Windows에서는 `..\verona`
++       자기 자신에 대한 상대 경로는 자기 자신 이름(`.`)이고, 상승만 있고 이름이 없는 경로는
++       부모 이름을 반복한 것(`../..`)입니다.
++   entry .showable   `Filesystem`을 가진 플레인 위의 상대 경로를 인코딩된 텍스트로 보여 줌
++   entry .inspectable   모든 상대 경로의 POSIX 표기법 디버그 표현: `../../verona` 또는 `.`
++       플레인이 있든 없든 항상 사용할 수 있습니다. 한 단계 위는 각각 `..`이고, 이름은 `/`로
++       이어지며, 자기 자신에 대한 상대 경로는 `.`입니다.
++   entry .conversion   이름이 알려진 상대 경로를 플레인 위의 같은 경로로 바꾸는 암시적 변환
++       `#on`을 통하므로, 이름은 대상 플레인에 대해 검사됩니다.
++   entry .quotient   상대 경로에 대한 `/:` 추출자: 맨 위 이름, 그다음 나머지
++       이름이 둘인 상대 경로는 `name /: name`으로, 그 이상이면 `name /: relative`로 일치하므로,
++       `/:`로 매칭한 경로는 이름 하나씩 분해할 수 있습니다. 이름이 둘보다 적은 상대 경로는
++       일치하지 않습니다.
++   entry #ascent   내려가기 전에 경로가 올라가는 단계 수
++   entry #descent   리프부터 나열한 경로의 이름들
++   entry #Topic   컴파일러가 아는 경우, 가장 안쪽부터 나열한 경로 이름들의 튜플
++   entry #Limit   경로의 상승, 알려진 곳에서는 리터럴 타입
++   entry #delta   경로의 깊이 변화: 이름 수에서 상승을 뺀 값
++   entry #name   리프 이름, 경로에 이름이 없으면 `Unset`
++   entry #self   상승도 이름도 없는, 자기 자신에 대한 상대 경로인지 여부
++   entry #rename   `prior`로 읽히는 이전 이름의 함수로 리프 이름을 바꾼 이 경로
++   entry #on   각 이름을 플레인의 규칙에 대해 검사하며 플레인에 묶은 이 상대 경로
++       이미 대상 플레인에 `Compliant`인 플레인 위에 있는 상대 경로(tar 아카이브 안의 Linux
++       경로)는 검사 없이 변환됩니다. 그렇지 않으면 각 이름을 대상 플레인에 대한 `Admissible`
++       인스턴스로 검사합니다.
++   entry #unqualified   플레인을 잊은 이 상대 경로
++   entry #parent   한 단계 위의 경로: 리프를 버리거나, 이름이 없으면 상승을 한 단계 더함
++   entry #/   이 상대 경로의 자식: 이름 하나를 더하며, 플레인이 있으면 그에 대해 검사됨
+
+@ 0 5 0 1a0e3fb0cdc22aae0744a436310ec52f
++       `value is Admissible on plane`은 `Path#/`, `Path#peer`, `on`이 이름을 추가할 때, `plane`
++       위 경로의 이름이 될 텍스트를 검사합니다. 리터럴 문자열은 컴파일 타임에 플레인의
++       `Nominative` 규칙에 대해 검사되므로(`.admissible`) Linux에서 `% / "fo/o"`는 컴파일되지
++       않습니다. 런타임 `Text`는 이미 플레인의 `Name`이 아닌 한 추가될 때 검사되며, 스코프의
++       `Tactic[Path.Error]`를 통해 `Path.Error`를 발생시킵니다(`.text`).
+
+% 0 1 0 0198b387a1201e38018a3b036cfa24a5
+
+@ 0 7 0 1c7891465d02e90a079ee5d19b4d973f
++   entry .unchecked   모든 값을 받아들이는 인스턴스, 유효하지 않을 수 없는 이름 타입용
++   entry .apply   검사 함수로 만든 인스턴스로, 텍스트가 유효한 이름이 아니면 오류를 발생시킴
++   entry .text   `Tactic[Path.Error]`를 통해 런타임 `Text`를 플레인의 규칙에 대해 검사함
++       플레인의 `Name`은 검사도 전술도 필요 없습니다. 다른 텍스트는 경로에 추가될 때
++       `Name`으로서 검사되며, 규칙을 어기면 `Path.Error`를 발생시킵니다.
++   entry .admissible   코드가 컴파일될 때 리터럴 문자열을 플레인의 `Nominative` 규칙에 대해 검사함
++   entry #check   이름의 텍스트를 검사하며, 허용되지 않으면 오류를 발생시킴

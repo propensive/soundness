@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 1 0 12d030bfb837201819291d546ad82ab6
++ # 출력하려면 출력할 곳이 필요하다
+
+@ 0 3 0 1c0c4e86e5f58bdc17ea717e8596f937
++ 표준 출력은 전역이 아니라 케이퍼빌리티입니다. `Out.println`은 스코프 안의 `Stdio`를 통해
++ 출력하므로, 출력하는 메서드는 시그니처에 그렇다고 밝히며, `Stdio`를 받지 못한 코드는 아무것도
++ 출력하지 않습니다.
+
+% 2 1 0 0dc36a3f7b1ac08c1e2554bc51520472
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 0b0423bf687f31531de16545675bba9f
++   label 출력하면서 그렇다고 밝히지 않는 메서드
+
+% 0 1 0 1477c34ff41c7c99183443e1d3238ae1
+
+% 1 1 0 0960c596329e4eb20a0b442aaa85c43a
+
+% 0 1 0 07ca5cce5b4bd82f1ba7e93caa430e9b
+
+% 1 1 0 03a3013b9556c60f07d5b4e50298ee63
+
+@ 0 2 0 11d4b2518799c11215f2b30c9e68fe74
++   label 매개변수로 받은 표준 출력
++   highlight (using..Stdio)  출력이 가는 곳
+
+% 1 1 0 0aa89d321e89c8181e212b4225c0ed27
+
+% 0 1 0 170800abfdfad5d31d3df303e3b58369
+
+% 1 1 0 1b758e5a0a76ad3a1bd1d136c8a7caa1
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 0 1 0 08a86cbdc9b8cb0109ed8ce5b435ce67
+
+% 1 1 0 0cd6459499a6bd5203d659b3bcc1b6aa
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 0 1 0 0c1e78524555ad76053405e964a70a58
+
+% 1 1 0 12b3624d1898f914151cb7119bf0cc08
+
+@ 0 2 0 07b739560b7a987e0afa33ea2f004a22
++ [표준 스트림](../../soundness/modules/streams.md#standard-streams)에서 그것들을 리디렉션하고
++ 캡처하며, [정직한 시그니처](../../philosophy/honest-signatures.md)에 그 원칙이 있습니다.

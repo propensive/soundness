@@ -1,0 +1,34 @@
+jiku 2 language
+
+% 0 1 0 06a44f8aae32cf29156fecdd2aa1958c
+
+@ 0 1 0 19fa3de7535fbc0715c683f4d2d4a420
++ Dimunculkan ketika sebuah teks didekode sebagai `Char` tetapi tidak tepat satu karakter.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 3 0 0473604afbe2d9020270c585d8ddc41c
++ `distillate.Decodable.char` mendekode teks berisi satu karakter sebagai `Char` tersebut. Teks
++ kosong, dan teks yang berisi lebih dari satu karakter, memunculkan galat ini. Karakter di luar
++ Basic Multilingual Plane berupa dua `Char` dalam UTF-16, sehingga karakter tersebut juga ditolak.
++ Pesan yang ditampilkan adalah `$text is not a
+
+% 0 1 0 0df23b95ba340ed61ef06dbe082ae380
+
+@ 0 1 0 02cb59f105dad53a0eed2be5f04d6fd2
++ **Contoh.** `↯/s.25.4 xy is not a single character`
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Penyelesaian
+
+@ 0 3 0 097f2e86bb5a7a871b439b594873f857
++ Dekode teks yang telah diperiksa berisi satu karakter, atau ambil sebuah karakter dari teks yang
++ lebih panjang secara eksplisit. Sebelum galat ini ada, teks kosong melempar
++ `StringIndexOutOfBoundsException`, dan karakter apa pun setelah karakter pertama diabaikan.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 0df076afa0b1c20e1b5d1d72879c9614
++ - Sumber: `lib/distillate/src/core/distillate.Character.scala`

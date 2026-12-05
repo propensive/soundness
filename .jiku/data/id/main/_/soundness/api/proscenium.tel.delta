@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 18 0 112afb339f0d0d21093e123a7194ba65
++   entry .toExpr   mengangkat `Chain` terhingga menjadi `Expr` di dalam makro, dengan memaksa evaluasi seluruhnya
++       Pohon konstan tidak dapat bersifat malas, sehingga pengangkatan memaksa evaluasi seluruh
++       chain; ia hanya melayani chain terhingga yang telah diwujudkan oleh makro. Sengaja tidak
++       ada `FromExpr`.
++   entry .chainIsSpreadable   memungkinkan chain di-splice ke varargs: `f(chain*)`, dengan memaksa evaluasinya
++   entry .size   panjangnya, dengan memaksa evaluasi seluruh chain: primitif untuk `size` yang digerbangi `unboundedSize`
++       Operasi primitif objek pendamping adalah metode biasa untuk instans typeclass di atas;
++       `size`, `last`, dan `lead` memaksa evaluasi seluruh chain dan tidak pernah selesai pada
++       chain yang tak terhingga, itulah sebabnya ekstensinya digerbangi.
++   entry .nil   apakah chain itu kosong, hanya memaksa evaluasi node pertama: sebuah primitif
++   entry .head   elemen pertama, parsial: primitif untuk `head` yang digerbangi `Populated`
++   entry .tail   chain setelah elemen pertamanya, tanpa memaksa evaluasi isi ekornya: sebuah primitif
++   entry .last   elemen terakhir, dengan memaksa evaluasi seluruh chain: sebuah primitif
++   entry .lead   semua sebelum elemen terakhir, dengan memaksa evaluasi seluruh chain: sebuah primitif
++   entry .append   chain dengan satu elemen ditambahkan di akhir secara malas: sebuah primitif
++   entry .prepend   chain dengan satu elemen ditambahkan di depan, secara malas: sebuah primitif
++   entry .concat   dua chain yang digabungkan secara malas: sebuah primitif
++   entry .map   chain dengan sebuah fungsi diterapkan secara malas ke setiap elemen: sebuah primitif
++   entry .iterator   iterator stdlib atas chain itu: primitif untuk `Traversable`
+
+@ 0 2 0 1f7c0513e18d2382184276509a25d6b4
++ entry .boundary   `scala.util.boundary`, diekspor ulang: blok berlabel yang dapat ditinggalkan dengan `break`
++ entry .break   `scala.util.boundary.break`, diekspor ulang: meninggalkan `boundary` yang melingkupinya dengan sebuah nilai

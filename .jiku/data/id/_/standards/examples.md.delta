@@ -1,0 +1,158 @@
+jiku 2 language
+
+@ 0 1 0 00ad22d7271203d206f2ed84ead7da78
++ # Data contoh
+
+@ 0 4 0 0dfb2caf35152be70cba6baa32843441
++ Soundness mengambil contoh-contohnya dari Shakespeare. Setiap tutorial, overlay API, tes, benchmark,
++ dan komentar sumber yang membutuhkan nama, tempat, rekaman, atau string sembarang mengambilnya dari
++ drama-drama Shakespeare, dengan mengutamakan drama yang terkenal. Dengan demikian, contoh-contoh itu
++ terbaca sebagai satu kesatuan karya: pembaca yang telah bertemu `Person(t"Hamlet", 30)` dalam satu
++ tutorial akan bertemu para pemeran yang sama di tutorial berikutnya.
+
+@ 0 2 0 16e7fda2ca3598810b79d58e66e50a48
++ `etc/check-example-data.py`, yang dijalankan oleh `make build`, menjaga batasnya: tidak ada berkas
++ yang boleh mendapat contoh dari kosakata yang dihentikan melebihi apa yang dicatat oleh
++ `etc/example-data-baseline.tsv`.
+
+@ 0 1 0 00fc3e5b335d65ac1d02aa34fde5cdf1
++ ## Apa yang dihentikan
+
+@ 0 6 0 197a9c8fa2e8b8cb1bbb4edf84b59082
++ - **Orang, nyata atau rekaan.** Tidak ada Alice dan Bob, tidak ada Ada Lovelace, tidak ada Jon. Ini
++   mencakup hewan peliharaan (Rex), fiksi lain (Gondor, *Dune*), dan merek (Acme, the Beatles).
++ - **Struktur perusahaan.** Tidak ada `Company(ceo, cto)`, `Org`, `Firm`, `Employee`, `Department`,
++   `salary`, atau `boss`, dan tidak ada `Role`, `Worker`, `Team`, atau `Crew` sebagai penggantinya.
++ - **Placeholder metasintaksis.** Tidak ada `foo`, `bar`, `baz`, `qux`, `quux`, atau `bippy`, baik
++   sebagai nilai maupun sebagai tipe, dan tidak ada "lorem ipsum".
+
+@ 0 1 0 0bbd24c296df1f73154999451a5b135f
++ ## Prinsip
+
+@ 0 8 0 0b47c8c0d45d5079156d2a6dbf29cb3c
++ - **Contohkan fiturnya, bukan contoh lamanya.** Pengganti tidak harus menyerupai yang digantikannya.
++   Sebuah `Employee` tidak menjadi abdi istana: contoh lama dibuang dan contoh baru dipilih untuk apa
++   yang harus ditunjukkan oleh sampel atau tes — rekaman bersarang, dua field dengan satu tipe, list
++   yang harus diperbarui, `Int` di tempat yang mengharapkan `Text`. Sifat struktural itulah
++   satu-satunya hal yang harus dipertahankan oleh sebuah contoh.
++ - **Satu drama per contoh.** Hamlet berduel dengan Laertes, bukan Tybalt. Data yang diambil dari
++   satu drama terbaca sebagai sebuah adegan, bukan sebuah daftar.
++ - **Utamakan drama-drama yang terkenal:** *Hamlet*, *Romeo and Juliet*, *Macbeth*, *Othello*, *King
+
+% 0 1 0 03a510d8f9f189841ff62228febd9bd6
+
+@ 0 8 0 0afffd00619bc49317d81aa974894ba7
++   *The Merchant of Venice*, *Julius Caesar*, serta drama-drama *Henry IV* dan *Henry V*.
++ - **Gunakan kembali paletnya.** Bentuk-bentuk di bawah ini muncul berulang di mana-mana. Raih salah
++   satunya sebelum menciptakan yang lain, dan ciptakan yang lain setiap kali tidak ada yang
++   menunjukkan fiturnya.
++ - **Hindari tokoh yang namanya sama dengan nama yang dihentikan.** Peter Quince, John of Gaunt, dan
++   Paulina terbaca sebagai orang sembarang yang mereka gantikan, dan pemeriksaan menghitung mereka.
++ - **Perhatikan ekspor.** Sampel yang mengimpor `soundness.*` berbagi namespace-nya: `History`,
++   `Hero`, dan `Setting` sudah menjadi tipe di sana, jadi gunakan hanya sebagai nama field.
++ - **Shakespeare adalah satu-satunya orang nyata.** Sebuah buku contoh boleh menyebutnya sebagai
++   pengarangnya.
+
+@ 0 1 0 1b6bb2c7d460631708ec9493d135b961
++ ## Palet
+
+% 2 1 0 19400e55f541b63d1c784f9270a7bcb4
+
+@ 0 2 0 1ae70330393778fe0b422f1f802a3ba9
++ column  Untuk menunjukkan
++ column  Bentuk
+
+% 0 1 0 17319a05fbdd502e18f93af79ccc4f7a
+
+@ 0 19 0 1a58d56006182dee1b4f1bbe6936da7f
++ row  rekaman datar berisi `Text` dan `Int`  `Person(name: Text, age: Int)`  Hamlet 30, Juliet 13, Lear 80; usia yang masuk akal bila naskah tidak menyebutkannya
++ row  rekaman di dalam rekaman; dua field dengan satu tipe; path field  `Play(title: Text, hero: Person, villain: Person)`, `Duel(challenger: Person, opponent: Person)`  Othello dan Iago; Hamlet dan Laertes; `hero.name`, `villain.age`
++ row  field list; optik dalam; pembaruan di dalam koleksi  `Play(title: Text, acts: List[Act])`, `Act(number: Int, scenes: List[Scene])`, `Scene(number: Int, place: Text)`  *Macbeth*: "A heath", "Dunsinane"
++ row  list rekaman  `Troupe(name: Text, players: List[Person])`  Quince, Bottom, Flute, Snug, Snout, Starveling
++ row  tipe sum  `enum Genre { case Comedy, Tragedy, Romance }`; `Verse` dengan `Sonnet(number: Int)` dan `Song(title: Text)`
++ row  beberapa tipe skalar  `Speech(speaker: Text, act: Int, scene: Int, aside: Boolean)`, `Sonnet(number: Int, firstLine: Text)`  Sonnet 18, "Shall I compare thee to a summer's day?"
++ row  field opsional atau yang memiliki nilai bawaan  `Person(name: Text, age: Optional[Int])`, `aside: Boolean = false`  the Fool, the Porter
++ row  field map  `Play(title: Text, cast: Map[Text, Person])`
++ row  tipe rekursif  `Lineage(name: Text, heirs: List[Lineage])`  Lear; Goneril, Regan, Cordelia
++ row  atribut di samping elemen; rekaman berkunci  `Play(title: Text, @attribute year: Int)`  *Hamlet* 1603, *Macbeth* 1606
++ row  nama yang terdiri atas beberapa bagian  `FullName(first: Text, last: Text)`  Nick Bottom, Francis Flute, Toby Belch; Caius Martius Coriolanus
++ row  teks yang sengaja bukan ASCII    Cæsar, Æmilia (ejaan Folio)
++ row  dua pihak dan seorang penguping    Romeo, Juliet, dan Tybalt
++ row  host, pengguna, path, alamat    `elsinore.local`, pengguna `hamlet`, `/home/hamlet`, `juliet@example.com`, "Hamlet's Printer"
++ row  tempat dan institusi    Elsinore, Verona, Venice, Dunsinane, the Globe
++ row  hewan    Crab, Tray, Blanch, Sweetheart, Graymalkin
++ row  string, kunci, segmen path, identifier sembarang    nama atau tempat dari satu drama: `/verona/capulet/juliet`
++ row  nama tipe sembarang dalam aturan tentang tipe  `Play`, `Act`, `Scene`, `Sonnet`  `Play.Scene`, bukan `PlayScene`; `read[Play in Json]`
++ row  prosa pengisi    sebuah solilokui
+
+% 1 1 0 0d60d75bdac0c7a70a9416ff94da4605
+
+@ 0 2 0 16ed00497350bcc51236ed4da459fce9
++ Alamat tetap menggunakan domain contoh yang dicadangkan, seperti dalam `juliet@example.com` dan
++ `elsinore.local`: hanya bagian lokal dan label host yang berasal dari Shakespeare.
+
+@ 0 1 0 1ec809304fa7b2230fd50dd47c32fdd5
++ ## Ketika panjang string penting
+
+@ 0 5 0 18b1d5b5fd12bc160598ac14849bbb97
++ Beberapa hasil bergantung pada panjang string sampel: lebar kolom tabel yang ditampilkan, teks yang
++ diberi padding atau disejajarkan, offset byte, panjang hasil pengodean, ukuran payload benchmark.
++ Sebuah tes akan memberi tahu ketika hasil semacam itu menjadi salah; komentar `// result` dalam
++ `doc/api/*.tel` tidak, karena tidak ada yang memeriksanya. Jadi, ketika sebuah panjang menentukan,
++ pilih nama dengan panjang yang dibutuhkan, dan ketika hasil yang ditampilkan memang berubah,
++ evaluasi ulang sampelnya alih-alih menyunting hasilnya secara manual.
+
+% 2 1 0 0d5b0364aff67ccd047b6a53b6f6af30
+
+@ 0 2 0 0450793c3d276d650b87381f98d0f7db
++ column  Panjang
++ column  Nama
+
+% 0 1 0 05838b547c185a0b1d71533d94b5b7cc
+
+% 0 1 0 106f9094cb45f4b5054a72b41969bacf
+
+% 0 1 0 146bc6a46d115e0f0a559e6c01800de5
+
+% 0 1 0 044c8bab42fcffce0d75b6c9be50c5f9
+
+% 0 1 0 13ebe2d7f8a079e61e16184884e482ad
+
+% 0 1 0 18518201f294800c082b74f848c2de74
+
+% 0 1 0 1e64ea931e2adf070f1d86705728f8c0
+
+% 1 1 0 145ed1411e44af450f292420d0cd7e53
+
+@ 0 2 0 075e53839c4735311ebc169d51603f52
++ Contoh yang ada untuk menunjukkan suatu cacat tetap mempertahankan cacat itu: `verona..capulet` tetap
++ merupakan path dengan segmen kosong, dan nama Unicode rekaan tetap harus tidak ada.
+
+@ 0 1 0 09a4c025eb1262a2140c07e1c4a75d40
++ ## Apa yang bukan contoh
+
+@ 0 1 0 10f221a6a9657ba610b506bf1728a0b9
++ Pemeriksaan menghitung contoh, bukan kosakata. Hal-hal berikut tetap seperti adanya:
+
+@ 0 9 0 14f3412636e7f3a00c7e9435d140dcf6
++ - nama yang merupakan API atau protokol: satuan seperti `Newton` dan `Henry`; `Role` di harlequin,
++   sibylline, synesthesia, dan bitumen; `Bar` dan batang-batang grafik; `Worker` milik parasite;
++   `Organization` milik X.509; thread boss milik reactor;
++ - data yang di-vendor dan ditangkap: registri IANA, spesifikasi CommonMark, dokumen dan skema OpenAPI
++   pihak ketiga, sampel W3C, data Unicode, *War and Peace*;
++ - vektor tes yang diterbitkan oleh sebuah standar, yang byte-nya tetap (nama variabelnya tidak);
++ - catatan migrasi yang telah dirilis, yang merupakan catatan tentang apa yang telah ditulis;
++ - data netral generik yang tidak menyiratkan orang atau perusahaan: bentuk, warna, buah, "Hello
++   world", pangram, dan kota nyata bila geografi atau waktu adalah pokok bahasannya.
+
+@ 0 2 0 17ef14cf36f08a6519bcc4709273fc00
++ Ketika pemeriksaan menghitung salah satu dari hal-hal ini, sebutkan berkasnya dalam tabel `GENUINE`
++ milik skrip alih-alih mengubah kata-katanya.
+
+@ 0 1 0 016d3e30a66cc40012b74d6986c89b92
++ ## Menuntaskan sisa
+
+@ 0 3 0 098dfa450c90f2f50f88eb639191aaec
++ `python3 etc/check-example-data.py --list '<glob>'` mencetak setiap baris yang dihitung di bawah
++ sebuah path sebagai antrean; `--totals` mencetak indikatornya. Turunkan baris sebuah berkas dengan
++ `--update` setelah sebuah perubahan menghapus contoh-contohnya.

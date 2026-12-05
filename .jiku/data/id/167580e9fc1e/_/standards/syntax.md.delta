@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 11f8eac5354ac26d09f58580eba3a54e
++ Tabel lengkapnya ada di
++ [referensi aturan](https://github.com/propensive/consequent/blob/main/doc/rules/README.md#migrating-from-the-sn--identifiers).
++ Setiap halaman `SN-nnn` yang dihentikan di bawah [`doc/work/errors/`](../errors/) juga menyebutkan
++ penggantinya, sehingga referensi lama tetap dapat di-resolve.

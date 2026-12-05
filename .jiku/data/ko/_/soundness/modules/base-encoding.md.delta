@@ -1,0 +1,293 @@
+jiku 2 language
+
+@ 0 1 0 1d143e919d57047115dbef2b115f5242
++ ## 기수 인코딩
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### 소개
+
+@ 0 4 0 12fcee1183d020e3026936582562ab48
++ 바이너리 데이터는 URL, JSON 문자열, 이메일 헤더처럼 텍스트만 나르는 채널을 통과해야 하는 경우가
++ 많습니다. [기수 인코딩](https://en.wikipedia.org/wiki/Binary-to-text_encoding)은 바이트를 안전한
++ 문자 집합에 대응시켜 그 여정을 견디게 합니다.
+
+@ 0 3 0 063696cad69e2cd91f0816d99d92a793
++ 바이트는 Base64, Base32, 16진수, 그리고 더 작은 기수로 텍스트로 직렬화되고 다시 되돌려집니다.
++ 인코딩은 타입으로 지정하며, *알파벳*이라고 부르는 그 문자 집합은 스코프에서 고릅니다.
+
+@ 0 1 0 09e76515746de7641cf678f4df5f8080
++ ### 기수 인코딩에 관하여
+
+@ 0 5 0 16a0e512ac8e33d01b231299f0e4110a
++ "Base64"는 하나가 아닙니다. 표준 알파벳, URL 안전 알파벳, 그리고 MIME, bcrypt, IMAP이 쓰는
++ 변형들은 모두 같은 바이트를 서로 다른 문자로 인코딩하며, 이들을 섞으면 결과가 손상됩니다.
++ 디코딩에는 또 다른 문제가 있습니다. 알파벳에 아예 없는 문자를 어떻게 할 것인가입니다. 대부분의
++ API는 이런 선택을 플래그 속에 묻어 두거나 조용히 고정해 버립니다.
+
+@ 0 1 0 0423f9127da4e9d41bb7ba02abd7d851
++ 여기서는 인코딩이 타입이고, 알파벳은 명시적인 값입니다:
+
+@ 0 5 0 1addbfd2093b122118d92ddcc75fc6a1
++ - 각 문자가 나르는 비트 수인 기수는 타입 매개변수입니다.
++ - 알파벳은 임포트로 스코프에 들여오는 [given][given]이므로, Base64의 표준 형태와 URL 안전
++   형태는 한 줄 차이입니다.
++ - 디코딩은 각 문자를 검증하며, 알파벳 밖의 문자는 타입 있는 오류로 보고합니다.
+
+@ 0 2 0 1e92bbe01a610f6f0d6a3469fd0198ff
++ 플래그를 넘기는 대신 임포트로 알파벳을 지정하는 것은 전반에 걸쳐 쓰이는
++ [선언적 컨텍스트](../../philosophy/declarative-context.md) 방식입니다.
+
+@ 0 6 0 0d83c56e1eb3ea611a93f68990123b43
++ "인코딩"이라는 말은 서로 다른 두 가지 일에 쓰이므로, 이것이 어느 쪽인지 정확히 할 필요가
++ 있습니다. 여기서 일어나는 일은 *직렬화*입니다. 바이트가 텍스트가 되며, 바이트의 의미는 전혀
++ 참조되지도 보존되지도 않습니다. 같은 바이트는 그것이 이미지였든 서명이었든 똑같이
++ 직렬화됩니다. *값*을 JSON이나 XML로 바꾸는 것은 다른 일입니다. 그것은 [인코딩](json.md)이며,
++ 값이 무엇인지 알아야 합니다. 그래서 여기의 연산들은 `serialize`와 `deserialize`라는 이름을
++ 가집니다.
+
+@ 0 2 0 08f142c6dc6fdbb31f394564d8004d95
++ 모든 것은 `soundness` 패키지에서 옵니다. 마지막 임포트는 예제가 결과를 출력할 수 있게 합니다:
+
+% 2 1 0 0f745224983699021dac04bbe844e68e
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 0a42bec28543a29a1272a565021a68bf
++ ### 바이트 직렬화하기
+
+@ 0 2 0 165c043848ab7121026a63d39c5d712a
++ `serialize`는 바이트를 지정한 인코딩의 텍스트로 씁니다. 문자는 스코프에 있는 알파벳에서
++ 옵니다:
+
+% 2 1 0 0d919a20bffba2cf15cc2b949d276bf3
+
+% 0 1 0 1921fb6b9141e2261014d1e74d1c48f0
+
+% 0 1 0 03c3d5f384c61d251fab7a59dc745ba3
+
+% 1 1 0 17c11bfa83fd16d00a697beb7820127e
+
+% 3 1 0 12cf486fa04b835b1cb2e75891c56841
+
+% 4 1 0 1746fa7dcaa2ecbe02ad5b6637838229
+
+% 5 1 0 0d281da3536257be047d350336aea041
+
+% 0 1 0 0686837be74895480ad4f5489ab297c3
+
+% 1 1 0 1dd107db3c84a13413af0e823cdcbd79
+
+@ 0 2 0 1eb8235562bcc7be10cb928ea2e57bf8
++ `serialize`는 날것의 바이트뿐 아니라 바이트로 인코딩되는 모든 값에 동작합니다.
++ [다이제스트](hashing.md)처럼 `Encodable in Data` 인스턴스를 가진 값은 곧바로 직렬화됩니다.
+
+@ 0 1 0 07c314cfd56dc0941cea46136cc69cd3
++ 스코프에 해당 기수의 알파벳이 없으면 직렬화에 쓸 것이 없습니다:
+
+% 2 1 0 0e63aee57abb9e480054fc9b4def4916
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 0e92ecaeedeffbe11f2998ef28aa46b9
+
+% 2 1 0 0e12389ea3123ad90f1b569ab59b25ed
+
+% 0 1 0 17042211b66dd8a816680bb5b4b60884
+
+% 1 1 0 169994fda9c950d017e05f24d5c1c688
+
+@ 0 1 0 11056ce85ea6d02d09ae1c8a011aba0e
++ ### 역직렬화하기
+
+@ 0 2 0 1049c1279791cac104c7d01414e65000
++ `deserialize`는 같은 인코딩으로 텍스트를 다시 바이트로 읽습니다. 알파벳 밖의 문자는
++ `Serialization.Error`를 발생시키므로, 역직렬화에는 스코프에 [전략][strategy]이 있어야 합니다:
+
+% 2 1 0 19d39811b5931b0a06c79a90fbb1e95b
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 1 1 0 136db627b754cbf6014cc8648b37c4d8
+
+% 3 1 0 042e73bdc0550b5d19298413dd7d0b7b
+
+% 4 1 0 19c9b9965081e8b50118a06e4b3ee733
+
+% 5 1 0 025e7ee7206dd45e16ff93ea93595efb
+
+% 0 1 0 0dd062ae6276e45e0808f944c4eb3713
+
+% 1 1 0 01c89d42f81aed9010d03fc0c95852d6
+
+% 3 1 0 0c5a9711940bdd4d02c4942285101dc3
+
+% 4 1 0 0d0e806e88af423b193018ed1e2f2eee
+
+% 1 1 0 175051f738f725751d0e1d27d9b0cfb2
+
+% 2 1 0 139c2fbdca539ada047e80c6f060b41c
+
+% 0 1 0 0a87743c9a8dea4b17c5aecd30c5f88e
+
+% 1 1 0 147931322a1d829b1756c133b063db44
+
+@ 0 1 0 0ee7a62c0f742ae60ae06e3e852f9287
++ ### 알파벳 고르기
+
+@ 0 3 0 00a46f646055eb140bb4992945eb0fa3
++ 스코프에 있는 알파벳이 정확한 문자를 결정합니다. `base64Standard`와 `base64Url`이 흔한
++ 선택입니다. URL 안전 형태는 패딩이 없으며, URL에서 의미를 가지는 `+`와 `/`를 피합니다:
+
+% 2 1 0 1f87b918ccaa3ea512cee0a63ad83242
+
+% 3 1 0 08a2685e5535eee7006cc2e92984c13b
+
+% 4 1 0 01b872764d9049071d934cc72d65f167
+
+% 1 1 0 0aec10e0e6434631069d840d20311d4e
+
+% 0 1 0 068968989e5227490fd0ab43d0543684
+
+% 0 1 0 0900b58e7b42f2b10af9a396ab1362cd
+
+% 1 1 0 123e132970abea3302dded92da3277af
+
+% 0 1 0 0e050b7bce38fa3510acc39b2a36a0bf
+
+% 0 1 0 1c24a70cd02a3c6905c81e8ef0fa93ed
+
+% 1 1 0 10d3db50ab97fbdb05729532cf6cee9f
+
+@ 0 4 0 121a13fd2ff15dfd07e54e93ebcd354e
++ *엄격한* 알파벳은 디코딩할 때 자신의 문자만 받아들입니다. 관대한 알파벳은 대소문자 어느 쪽이든
++ 받는 16진수처럼 인정되는 동등한 문자도 받아들입니다. 따라서 디코딩의 엄격성은 임포트 사이의
++ 선택입니다. `hexLowerCase`는 대소문자를 모두 읽고, `hexStrictLowerCase`는 자신의 문자만
++ 읽습니다.
+
+@ 0 1 0 1e588572ec612396020807a8ff37a582
++ 전체 목록은 `alphabets` 패키지에 있습니다:
+
+% 2 1 0 1c78fb5d3df47eac1cc7f0c37d30faad
+
+@ 0 35 0 16c1d0ba98b758bb0852903542029c75
++ column  기수
++ column  given
++ column  변형
++ column  패딩
++ column  추가로 받아들이는 문자
++ row  `Base64`  `base64Standard`  표준  예
++ row  `Base64`  `base64Unpadded`  표준, 패딩 없음  아니요
++ row  `Base64`  `base64Url`  URL 안전, `-`와 `_` 사용  아니요
++ row  `Base64`  `base64Xml`  XML, `+`와 `-` 사용, `.`로 패딩  예
++ row  `Base64`  `base64Imap`  IMAP, `+`와 `,` 사용  아니요
++ row  `Base64`  `base64Yui`  YUI, `.`와 `_` 사용  아니요
++ row  `Base64`  `base64Radix64`  Radix-64  예
++ row  `Base64`  `base64Bcrypt`  bcrypt, `.`와 `/`가 맨 앞  아니요
++ row  `Base64`  `base64Sasl`  SASL, `+`와 `,` 사용  아니요
++ row  `Base64`  `base64Uuencoding`  uuencoding  아니요
++ row  `Base32`  `base32StrictUpperCase`  표준, 대문자  예
++ row  `Base32`  `base32StrictLowerCase`  표준, 소문자  예
++ row  `Base32`  `base32UpperCase`  표준, 대문자  예  소문자
++ row  `Base32`  `base32LowerCase`  표준, 소문자  예  대문자
++ row  `Base32`  `base32ExtendedHexUpperCase`  확장 16진수, 대문자  예  소문자
++ row  `Base32`  `base32ExtendedHexLowerCase`  확장 16진수, 소문자  예  대문자
++ row  `Base32`  `base32ZBase32`  z-base-32  예
++ row  `Base32`  `base32ZBase32Unpadded`  z-base-32, 패딩 없음  아니요
++ row  `Base32`  `base32Geohash`  Geohash  아니요
++ row  `Base32`  `base32WordSafe`  word-safe  아니요
++ row  `Base32`  `base32Crockford`  Crockford  아니요  소문자, `0`으로서의 `o`와 `O`, `1`로서의 `i`, `I`, `l`, `L`
++ row  `Hex`  `hexStrictUpperCase`  대문자  아니요
++ row  `Hex`  `hexStrictLowerCase`  소문자  아니요
++ row  `Hex`  `hexUpperCase`  대문자  아니요  소문자
++ row  `Hex`  `hexLowerCase`  소문자  아니요  대문자
++ row  `Hex`  `hexBioctal`  bioctal  아니요
++ row  `Octal`  `octalStandard`  표준  아니요
++ row  `Quaternary`  `quaternaryStandard`  `0123`  아니요
++ row  `Quaternary`  `quaternaryDnaNucleotide`  DNA 뉴클레오타이드, `ATCG`  아니요
++ row  `Binary`  `binaryStandard`  `01`  아니요
+
+% 1 1 0 0bc6cb7489d20bb81aa2f868b1f3642f
+
+@ 0 1 0 1c06c44e232d760a0f1f735162752e13
++ ### 다른 기수
+
+@ 0 2 0 191a6b41bfc6eacb01fa643302b81b17
++ 같은 `serialize`와 `deserialize`가 모든 기수를 처리하며, 기수마다 고유한 알파벳이 있습니다.
++ 기수는 각 문자가 나르는 비트 수입니다:
+
+% 2 1 0 1aa40a76328d955f00c11a941f7f7c89
+
+@ 0 2 0 068fe886bc2d186115b465ece0cbc04f
++ column  인코딩
++ column  문자당 비트 수
+
+% 0 1 0 1bc07f3c58023cb701f85b19585b9dc5
+
+% 0 1 0 16667b48b178c8980c1b18acbca7875a
+
+% 0 1 0 12c0623181158c2116ceed89c10ae6eb
+
+% 0 1 0 11a7ca1744415e6d0e62c89ac950a630
+
+% 0 1 0 0374135d4834c576008ff9e33f3d7497
+
+% 0 1 0 07eaa86b232259ee0920c5539dab1998
+
+% 1 1 0 03603ab54ccf5dea1e4b952d8af5a6fe
+
+% 2 1 0 08a7f2ed1d747c8615a9dad5db38053c
+
+% 0 1 0 175587a7f960cb7209bf0fbbdbcd86e0
+
+% 1 1 0 10bf12a5d86b358605b1ba259c8f2c99
+
+% 3 1 0 1fa55c843d35ca2e1ae5296a148f765a
+
+% 4 1 0 06a33d62794cd3d70f1eebfd2aa4fc20
+
+% 5 1 0 1bd3d4da63c9f4971ef07e80970319e3
+
+% 0 1 0 13423416dcdf23d6180ec02a126fafb0
+
+% 0 1 0 168ded439e6f2e19111a8a44510a87ca
+
+% 0 1 0 02352bd34e90060f103449014d4a4e57
+
+% 1 1 0 026239180dcb727c1447b624d2df5f01
+
+@ 0 2 0 00381214a04edfb51f73e23de5acc380
++ 바이트의 16진수 리터럴은 [바이너리 데이터](binary-data.md#reading)에서 보듯 `hex"…"` 보간자로
++ 씁니다.
+
+@ 0 1 0 1c12cb6a3eb5951802149028c1042a35
++ ### 스트림 인코딩하기
+
+@ 0 3 0 09c269883b41bdc417a3da892936884b
++ 알파벳은 [스트림](streams.md#composing-a-pipeline)의 단계이기도 합니다. 바이트는 먼저 모이지
++ 않고 흘러가는 대로 인코딩되며, 소켓에 쓰는 기수 인코딩된 본문이나 텍스트로 전송하려고 준비하는
++ 큰 파일에는 바로 이것이 필요합니다:
+
+% 2 1 0 1f4acc7b6d62e2930fa649986a117bac
+
+% 0 1 0 004f3a2e35d34d3a062a60ef6d77d50d
+
+% 1 1 0 089343e7e4993a700a034166a3a33e4d
+
+@ 0 4 0 03524f69fb472243051667a9e5d62766
++ 스트리밍 형태와 값 전체 형태는 바이트 단위로 일치합니다. 3바이트로 된 Base64 그룹이나
++ 5바이트로 된 Base32 그룹이 두 청크에 걸치는 경계도 마찬가지입니다. 디코딩도 같은 방식으로
++ 동작하므로, 스트림을 한쪽에서 인코딩하고 다른 쪽에서 디코딩할 수 있으며, 어느 쪽도 스트림
++ 전체를 붙잡고 있지 않습니다.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### 관련 문서
+
+@ 0 1 0 0125843c5adce93e1aaec3c194677576
++ - [CBOR](cbor.md), [암호학](cryptography.md), [SSH](ssh.md), [지리](geography.md),
++   [텍스트](text.md)는 이 알파벳들로 바이트와 좌표를 인코딩합니다.

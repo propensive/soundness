@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 13 0 07bf53af54ef7dfb058d0d7f6911fe89
++   entry .explainMissingContext   menjelaskan pencarian implisit yang gagal sebagai pohon kandidat dan usulan dari classpath
++       Sebuah `transparent inline given` bertipe `[any] => any`, ditandai
++       `@scala.annotation.internal.diagnostic`, sehingga ia menjadi kandidat dalam setiap
++       pencarian implisit. Ketika dicoba, ia mengulang pencarian tanpa dirinya sendiri: jika
++       pencarian berhasil, catch-all gagal, sehingga kompiler memilih instans itu sendiri dengan
++       variabel tipenya masih terbuka; jika pencarian gagal, catch-all membatalkan dengan pohon
++       `Diagnostic` yang ditampilkan, yang dilaporkan kompiler sebagai galat jika tidak ada
++       kandidat lain yang berhasil. Ketika pencarian gagal dengan keterangan dari given lain yang
++       ditandai `@scala.annotation.internal.diagnostic`, seperti yang dilakukan sebuah lens ketika
++       sebuah case class tidak memiliki field semacam itu, catch-all membatalkan dengan keterangan
++       itu dan tidak menggambar pohon. Untuk target `NotGiven[X]` ia berhasil secara trivial,
++       sehingga negasi per kandidat oleh kompiler mengubahnya menjadi kegagalan dan instans milik
++       `NotGiven` sendiri yang memutuskan, dan `NotGiven[X]` berlaku tepat ketika tidak ada `X`.
+
+@ 0 7 0 1b0960efde2b2c321c235d3887d5f90b
++   entry .render   menampilkan pohon diagnostik sebagai teks berwarna ANSI, di bawah sebuah judul utama, hingga paling banyak sejumlah baris tertentu
++       Akarnya seharusnya node `Resolving`, yang menyuplai baris _■ resolving T_; node lain apa
++       pun dibungkus di dalamnya. `headline` secara default bernilai _contextual value not found_,
++       dan `limit` 100: paling banyak sejumlah itu baris pohon yang ditulis, diikuti _… n more_
++       ketika ada baris yang dihilangkan. Subpohon bukan daun yang identik dengan subpohon yang
++       sudah ditulis hanya ditulis sebagai baris pertamanya, berlabel _as above_, karena penjelasan
++       dalam cakupan yang besar dapat mencapai ribuan baris.
+
+@ 0 5 0 12945470fc64eb0300d17119ca9757c3
++   entry .markup   menampilkan pohon diagnostik sebagai markup semantik: teks yang ditulis `.render`, tanpa warnanya, dengan strukturnya ditandai
++       Penanda `tree` mengapit pohon, dan penanda `node` mengapit baris setiap node beserta baris
++       anak-anaknya, sebagaimana `delicious.Markup` membacanya. Tanpa penanda-penanda itu, teksnya
++       sama, sehingga pembaca teks polos tidak kehilangan apa pun. Makro penjelas menulis ini
++       ketika kompiler berjalan dengan `-Zsemantic-diagnostics`.

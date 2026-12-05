@@ -1,0 +1,338 @@
+jiku 2 language
+
+% 0 1 0 1ed9f8220e20843a1230937a4ae3f670
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 6 0 112b0f4b7fb4521b0a16979cc937182d
++ Pemanggilan prosedur remote berpura-pura bahwa pemanggilan metode melintasi jaringan. Di sini
++ kepura-puraan itu bertipe di kedua ujungnya. Antarmuka RPC adalah trait biasa yang metode-metodenya
++ ditandai `@rpc`. Dari satu definisi itu, sebuah *server* mengirimkan pemanggilan yang masuk ke
++ sebuah implementasi, dan sebuah *stub klien* mengubah pemanggilan metode menjadi pesan transmisi.
++ Ini berlaku untuk [JSON-RPC 2.0](https://www.jsonrpc.org/specification) melalui HTTP, dan untuk
++ [gRPC](https://grpc.io/) melalui HTTP/2 dengan [Protocol Buffers](protobuf.md).
+
+@ 0 4 0 05d251ef412e92a419abb45ab4f9a68a
++ Di bawah protokol-protokol itu terdapat perpipaan bersama untuk stream pesan:
++ [server-sent events](https://en.wikipedia.org/wiki/Server-sent_events), dan *framing*, yang
++ memotong stream byte atau teks menjadi pesan-pesannya melalui prefiks panjang, header
++ `Content-Length`, atau akhir baris.
+
+@ 0 1 0 0e85539c26356abc00570fd462f4991c
++ ### Tentang pemanggilan remote
+
+@ 0 4 0 00c180ef443f963517d97a8a179d175c
++ Format transmisi sebuah protokol RPC bersifat mekanis: nama metode, pengodean parameter, korelasi
++ id, amplop galat. Menulisnya secara manual untuk setiap antarmuka mengundang penyimpangan yang
++ biasa, dengan klien dan server berselisih tentang nama sebuah parameter. Generator kode menghindari
++ penyimpangan itu, tetapi membawa kembali mesin build yang dihindari oleh [derivasi][derivation] di
++ dalam bahasa.
+
+@ 0 4 0 04868e8f304eb057009698858c3cbe50
++ Di sini kedua sisi diturunkan dari trait. Trait itu adalah satu-satunya sumber kebenaran. Sebuah
++ makro membaca metode-metode `@rpc`-nya, nama parameternya, dan tipenya, lalu menghasilkan kode
++ dispatch dan stub yang pengodeannya sesuai melalui konstruksi. Klien dan server tidak dapat
++ berselisih tentang metode yang mereka bagi, yaitu [kebenaran](../../philosophy/correctness.md)
++ melalui konstruksi.
+
+@ 0 2 0 0044493e8229c6c90bbd93eca1ec2429
++ Semuanya berasal dari paket `soundness`, dengan sebuah pengodean untuk byte yang melintasi
++ transmisi, dan impor terakhir memungkinkan contoh-contoh mencetak hasilnya:
+
+% 2 1 0 079793f79097ed5710291a47e9771fb8
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 043dfcd8bd81c19b0632f778285bd52b
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 0e74850a5892ceff0c5a66db76620a81
++ ### Sebuah antarmuka
+
+@ 0 1 0 02078a7832a29a4e065ae848a647017f
++ Antarmuka RPC adalah trait berisi metode-metode beranotasi, dengan case class untuk payload-nya:
+
+% 2 1 0 0483ac200eb828c318443570ca8e98f8
+
+% 0 1 0 0fab1938df50230f128efdb61ef2f135
+
+% 0 1 0 0f04079b5eb86e981af354278d159697
+
+% 0 1 0 1e4d25440edd14881b699ac1475b3d4a
+
+% 0 1 0 076f931dd18fac7f176077f0872a2c00
+
+% 1 1 0 12d32087e2dfe5471e8dfce54e8cc64d
+
+@ 0 2 0 058ba10c74fa12bf07ce844dc1048a74
++ Metode yang mengembalikan `Unit` adalah sebuah *notifikasi*. Notifikasi bersifat fire-and-forget,
++ tanpa respons yang diharapkan, sebagaimana dibedakan oleh spesifikasi JSON-RPC.
+
+% 0 1 0 19c254993f82fd3704ecdb3757aa1f6d
+
+@ 0 2 0 1aba60549336ab02079d94306f76bc5c
++ `JsonRpc.serve` mengubah sebuah implementasi menjadi dispatcher, yang siap ditempatkan di belakang
++ transport apa pun, biasanya sebuah handler [HTTP](http-server.md):
+
+% 2 1 0 153673ee5a7b49210b8120af7847a253
+
+% 0 1 0 087428175a8356e40deac13fc8194beb
+
+% 0 1 0 1c9ca5336eb0c09906535868eaead6c6
+
+% 0 1 0 1b340ee4f9d4aa5605cbd0f07ee92f2e
+
+% 1 1 0 000be0858f2f5dd1163803b96a67df10
+
+@ 0 2 0 1e5d948c01b1866c19922c5d636c51d0
++ Dispatcher adalah fungsi dari dokumen `Json` permintaan ke respons [opsional][optional]. Notifikasi
++ tidak menghasilkan respons. Handler rute memanggilnya dengan body permintaan:
+
+% 2 1 0 11b7f91fb731994d1a33ea63d313d1cf
+
+% 3 1 0 1bebf01f927ddeda0826da277aef1e60
+
+% 4 1 0 024d17106aa88d9006c0318bdc67a5af
+
+% 0 1 0 026901931200bf591262a034768d6b95
+
+% 0 1 0 0c71c3295d9a8c521734e39d9ae38460
+
+% 0 1 0 02b8916a5bbe062110c29566c0013da2
+
+% 1 1 0 1656bfdf708d97730f3eb3b3fbf3f72e
+
+@ 0 2 0 1e277a633aea3f6317ff65931854c73d
++ Di sisi pemanggil, `remote` membuat klien dari trait yang sama. Klien itu mengirim setiap
++ pemanggilan sebagai permintaan ke URL:
+
+% 2 1 0 17ae543a9288198112652d4ad2d4cae4
+
+% 3 1 0 1556999c7f5a95f9154ed0433291ad14
+
+% 4 1 0 028fb611ba6816d8064837cee8e314bf
+
+% 0 1 0 0222c0b25d9c91bd0cdaed58cf7da29b
+
+% 0 1 0 1fdff17c321725490f051bf9abc7d833
+
+% 1 1 0 08dcd545b175c3170237148a4f45d786
+
+% 0 1 0 166d528ce6a687e417ad2e1f82d0c2bd
+
+@ 0 4 0 12deeda1c4441c8609ed071cbfcd0e05
++ Bentuk trait yang sama melayani gRPC. Sebuah `Grpc.Channel` dibuka di atas koneksi
++ [HTTP/2](http-server.md), dan `Grpc.remote` menurunkan stub-nya. Metode yang mengembalikan nilai
++ melakukan pemanggilan unary, dan metode yang mengembalikan `Stream` melakukan pemanggilan
++ server-streaming. Payload-nya adalah pesan Protocol Buffers:
+
+% 2 1 0 1331bda66acee3f103a165f0fefc40da
+
+% 3 1 0 09f71529c0d2f84c08d2b7c117e82cb7
+
+% 4 1 0 1fcd138a6f6fd6141d6971735ee0cb5b
+
+% 0 1 0 10d199dc1f673997065b6030312b5591
+
+% 0 1 0 0ef43ebb468b6866066a6976c6eee4e9
+
+% 0 1 0 10b23da8489c5a5010fd6d3e77471a89
+
+% 0 1 0 07e2cd564ae26ae60d2bca9b2ff8480e
+
+% 0 1 0 11d5de95cbbb427e19f1f566cf419196
+
+% 0 1 0 1ee4229ff0327da31782794707d71a55
+
+% 0 1 0 066237b90393a95d0d3e35899c51f8b0
+
+% 0 1 0 041b32b1d11c02fd012fc7965cffa8ab
+
+% 0 1 0 1cb90ba8eef648cd0769fc57409ff7ac
+
+% 1 1 0 07f38762941c7af41d701fa8f2a9e3f6
+
+@ 0 2 0 0ace40869c202a29035bf3c58caa70ab
++ Respons yang tidak OK memunculkan `Grpc.Error`, yang membawa kode status kanonis, seperti
++ `NotFound` atau `Unauthenticated`, sebagai nilai bertipe.
+
+% 0 1 0 171e9e42aaeca50c0ac90b55493019ad
+
+@ 0 4 0 0dc7d0384d2c41c70011295a730a6c93
++ Nilai `Sse` adalah satu peristiwa dari stream SSE, dengan nama peristiwa, baris data, id, dan
++ interval percobaan ulangnya. Stream peristiwa semacam itu disajikan sebagai `text/event-stream`.
++ Sebuah `Sse.Source` menyangga peristiwa, dan memutarnya ulang mulai dari id terakhir yang dilihat
++ klien, yaitu perilaku koneksi ulang yang dituntut protokol. Klien yang terakhir melihat peristiwa
++ dengan id `0` menerima peristiwa berikutnya:
+
+% 2 1 0 119d683d54e0c3cb08192ed5a8bf39a4
+
+% 3 1 0 0b3abbf02456176d093204889d7877f0
+
+% 4 1 0 176388ad730b2b631c321ed4bfaa6216
+
+% 0 1 0 0a36da4aa286f3ac0ac2fc44e153f3e5
+
+% 0 1 0 0fa84890aac9f8920d00e60acf79b85c
+
+% 0 1 0 034540fc98568f3a0cf7695481f2ab4a
+
+% 0 1 0 0f7e367de0e41acb0340e57a1f321cc4
+
+% 1 1 0 1a22b9625aa9740d03db38d41914eebe
+
+% 0 1 0 17e9ce2f834785f50b5a3be4fb0bfc62
+
+@ 0 2 0 051a8c229e536ab0113a6f35e136d62b
++ Batas-batas pesan dalam stream mentah dipulihkan dengan `frames`, yang menyebutkan konvensinya:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 9 0 10b51eeb300581cf074a498eeea076f7
++ column  Konvensi
++ column  Mem-frame
++ column  Setiap pesan berupa
++ row  `LengthPrefix`  `Data`  panjang big-endian empat byte, lalu byte sebanyak itu
++ row  `ContentLength`  `Data`  blok header `Content-Length`, seperti yang digunakan LSP, lalu byte sebanyak itu
++ row  `CrLf`  `Text`  baris yang diakhiri CRLF
++ row  `Linefeed`  `Text` atau `Data`  baris yang diakhiri linefeed saja
++ row  `CarriageReturn`  `Text`  baris yang diakhiri CR saja
++ row  `Grpc.Framing`  `Data`  satu byte flag dan panjang empat byte, lalu byte sebanyak itu
+
+% 1 1 0 068be8d2c303b4991ea7f598e5c5bdb5
+
+% 2 1 0 08a7f2ed1d747c8615a9dad5db38053c
+
+% 0 1 0 10433ba4c17f00910151452177ee80fe
+
+% 0 1 0 1754adb1bb1142260a1ca3919f81cb55
+
+% 0 1 0 1083a43622bd99501a903ebbe97b0b12
+
+% 1 1 0 19e6bdbdd95b7a400b805584b1eaaa7f
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 3 1 0 04c049ea837a3e4c17c50ffc346d11a6
+
+% 4 1 0 1025778e8f9b9a8b0fdea80a22512f3a
+
+% 0 1 0 04863fe2239de1b41be9cb544b7a3a33
+
+% 0 1 0 0ce96c1771fc060e16184992666cd079
+
+% 0 1 0 1a72e27fde7bd20512d7ded8adff7f8e
+
+% 1 1 0 155b6d5a0682f1ce0403f7b7944b858d
+
+@ 0 1 0 1de935e186b6820e1165f4230c66caed
++ Framing milik gRPC sendiri, `Grpc.Framing`, digunakan dengan cara yang sama.
+
+@ 0 6 0 1e594ebc317a39121acf242f10112498
++ Sebuah `Duplex` yang membawa pesan BinTEL, seperti protokol sebuah daemon melalui TLS, atau melalui
++ socket domain UNIX ke tool lokal, di-`framed` dengan menyebutkan apa yang dibacanya dan apa yang
++ dikirimnya. Setiap `send` menulis satu rekaman berprefiks panjang yang body-nya adalah pengodean
++ BinTEL dari nilai tersebut. `messages` membaca rekaman-rekaman dari pihak lawan kembali sebagai
++ nilai. Skemanya diturunkan dari kedua tipe itu sekali, ketika koneksi di-frame, dan tidak untuk
++ setiap pesan. `Framed from Reply to Request` di satu ujung bertemu dengan
++ `Framed from Request to Reply` di ujung lainnya:
+
+% 2 1 0 16ae21bdca9e134c016207268a7bde21
+
+% 3 1 0 02acd111fc52af9d1a90ac9689ff0cff
+
+% 4 1 0 0f2f4adf2ecd9eff03a6617feb19d4e1
+
+% 0 1 0 18e20e64f0fa9ff5112a5b04181ee3bd
+
+% 0 1 0 0612585c9771caeb117cd1299ba8ef59
+
+% 0 1 0 10d8428c3d7a1af1003b6ae3a90e56c0
+
+% 0 1 0 0964167350c5f0b10c8c8de78048e884
+
+% 0 1 0 0fc8c1e8576e14df086997fc2e583b52
+
+% 0 1 0 1d19443449768c671c8443518df0c6fc
+
+% 0 1 0 0b33234595abbc9a15ddb0e3f756244f
+
+% 0 1 0 19b29527b09110720cb5905837fda525
+
+% 0 1 0 01116e05178d8d7813c2922f33e7111d
+
+% 0 1 0 16ebc3d39ee965c91bea8dfdfcf75c99
+
+% 1 1 0 1fdc31f62156a3e90665f98552fe622c
+
+@ 0 2 0 19c835d7873852b21852529dea82bb36
++ Rekaman yang terpotong memunculkan `Framing.Error`, dan body yang bukan pesan yang diharapkan
++ memunculkan `Bintel.Error`, masing-masing saat rekaman itu dibaca.
+
+@ 0 3 0 0c1ccc53a76aef7c076f6dce9c5bae17
++ Framing tidak bergantung pada cara byte tiba. Pesan yang terbagi ke dalam tiga chunk, dua pesan
++ dalam satu chunk, dan pesan terakhir tanpa terminator semuanya ditangani, karena framer menyimpan
++ posisinya sendiri, dan tidak berasumsi apa pun tentang batas-batas chunk:
+
+% 2 1 0 01c205ecb5caf3cb02dc071c7bf103ed
+
+% 3 1 0 19368150f1781a8403de4da95dcb55bb
+
+% 4 1 0 05793a475f874a82196f3ef72eecad96
+
+% 0 1 0 19c47730946efed6150c5d606d8f4a12
+
+% 1 1 0 1f5bb00fa8ec4b9516df626b9f14017e
+
+@ 0 2 0 08352df71f76c2391da28ad86d5dec7f
++ Frame yang terpotong atau cacat memunculkan `Framing.Error` yang menyebutkan apa yang salah,
++ sehingga kegagalan protokol menjadi diagnosis dan bukan macet.
+
+@ 0 1 0 1b9dd92133c5c1690e1232a54346dbdc
++ ### Memverifikasi format transmisi
+
+@ 0 5 0 1f27a3907a2d1c8903f10c271c71a027
++ Implementasi protokol yang hanya melakukan round trip terhadap dirinya sendiri tidak membuktikan
++ apa pun. Dua bug yang saling cocok terlihat persis seperti kebenaran. Karena itu codec HTTP/2 dan
++ gRPC diperiksa terhadap *byte emas*, yaitu oktet-oktet persis yang menjadi hasil serialisasi setiap
++ frame, yang dituliskan di dalam tes, selain juga diuji round trip. Framing sebuah pesan gRPC adalah
++ satu byte flag dan panjang empat byte, dan enkodernya diperiksa agar menghasilkan tepat itu:
+
+% 2 1 0 0464c6a4a40586221792f03a0aa880c5
+
+% 3 1 0 00e935375d3943000ba55d5dc9a53f00
+
+% 4 1 0 084733291598d0a2058f956987f66a15
+
+% 0 1 0 0b21de5890a84d8d05926f25583daec4
+
+% 0 1 0 1b158037ce0151ee0dcf4ebbb7456ee1
+
+% 1 1 0 0b41648e8e767f501e398b971fee1f6b
+
+@ 0 4 0 10b8cbabb93a0a4200138136a94ba72a
++ Kompresi header HPACK diverifikasi terhadap setiap contoh dalam lampiran
++ [RFC 7541](https://datatracker.ietf.org/doc/html/rfc7541), dengan dan tanpa pengodean Huffman, dan
++ codec `Huffman` terhadap string-string yang ditabulasikan spesifikasi. Ketika sebuah spesifikasi
++ menerbitkan vektor uji, vektor itulah yang menjadi ukuran implementasinya.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 7 0 107ab3226dabd824037d2e3eaeea929c
++ - [Server HTTP](http-server.md) menampung dispatcher JSON-RPC, dan HTTP/2 yang menjadi landasan
++   gRPC.
++ - [Klien HTTP](http-client.md) membawa permintaan sebuah stub JSON-RPC.
++ - [JSON](json.md) dan [Protobuf](protobuf.md) mengodekan payload-nya.
++ - [TEL](tel.md) menjelaskan BinTEL, yang dibawa oleh `Duplex` yang di-frame.
++ - [Socket](sockets.md) menjelaskan `Duplex` dan `Endpoint`.
++ - [MCP](mcp.md), [ACP](acp.md), dan [LSP](lsp.md) adalah protokol yang dibangun di atas JSON-RPC.
++ - [Kontainer](docker.md) berbicara gRPC dengan daemon containerd.

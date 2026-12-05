@@ -1,0 +1,452 @@
+jiku 2 language
+
+@ 0 10 0 084889c96f4521c80ddd88ba89f3a1d4
++     중심 타입은 단일 전송 값인 `Protobuf`로, `Wire(wireType, bytes)`, `Absent`, 또는 한
++     필드 번호의 모든 출현을 담은 `Repeated`입니다. 메시지 전체는 길이로 구분된 `Wire`
++     하나이며, `Encodable in Protobuf`와 `Decodable in Protobuf` 인스턴스(스칼라용은
++     `Protobuf`의 컴패니언에 있고, 메시지용은 case 클래스의 형태로부터 wisteria를 통해
++     파생됩니다)가 값을 전송 값으로 바꾸고 다시 되돌립니다. hypotenuse의 크기가 정해진 수
++     타입은 타입만으로 proto3 정수 종류를 고릅니다. `U32`와 `U64`는 `uint` varint,
++     `S32`와 `S64`는 지그재그 `sint`, `B32`와 `B64`는 `fixed32`와 `fixed64`입니다.
++     `Optional`은 명시적 존재 여부이고, `List`, `Set`, `Sequence`는 반복 필드(요소가
++     `Packable`이면 패킹됨)이며, 동결된 `Array[Long]^{}`는 박싱하지 않은 같은 필드이고,
++     `Map`은 표준 반복 항목 메시지입니다.
+
+@ 0 8 0 0c4938ea9c5e3d72128154bb11fb373f
++       컴패니언이 코덱을 담습니다. 스칼라 인스턴스는 객체 자체의 given(`intEncodable`,
++       `textDecodable`, `u32Encodable`, …)이며, 패킹된 컬렉션 인스턴스와 동결된 배열
++       인스턴스, `optionalEncodable`, `mapEncodable`, 모드 선택자도 마찬가지입니다. 우선순위가
++       낮은 계층인 `Protobuf2`(파생된 코덱, 패킹되지 않은 컬렉션 인스턴스, 트리를 구체화하는
++       `read` 경로)와 `Protobuf1`(직접 경로로, `Protobuf.Parsable`이나 `Protobuf.Printable`이
++       스코프에 있을 때마다 선택됨)은 객체가 확장하는 트레이트이므로, 그 given들도
++       `Protobuf`의 멤버이며 임포트 없이 암시적 스코프에서 해석됩니다.
+
+@ 0 79 0 140b432345a9e52e0553a454754149f4
++   entry .intEncodable   `Int`를 `int32` varint로
++       proto3 명세대로 음수 값은 10바이트를 모두 차지합니다. 음수가 예상되는 값은 지그재그
++       인코딩으로 짧게 유지되는 `S32`로 타입을 정하는 편이 낫습니다.
++   entry .longEncodable   `Long`을 `int64` varint로
++   entry .booleanEncodable   `Boolean`을 varint 1 또는 0으로
++   entry .doubleEncodable   `Double`을 리틀 엔디언 64비트 값(`I64`)으로
++   entry .floatEncodable   `Float`를 리틀 엔디언 32비트 값(`I32`)으로
++   entry .textEncodable   `Text`를 길이로 구분된 UTF-8 바이트로
++   entry .dataEncodable   `Data`를 길이로 구분된 `bytes` 필드로
++   entry .sizedDataEncodable   `Data & Sized[n]` 블록은 일반 `Data`와 똑같이 인코딩됨
++       따라서 크기가 타입 수준에서 증명된 블록은 그 증명을 잃지 않고 인코딩됩니다.
++   entry .intDecodable   `int32` varint를 `Int`로. 부재하면 0
++       `Tactic[Protobuf.Error]`를 받으며, 잘렸거나 잘못된 varint에 대해 오류를 발생시킵니다.
++       모든 스칼라 디코더는 부재하는 필드를 proto3의 0 값으로 읽습니다.
++   entry .longDecodable   `int64` varint를 `Long`으로. 부재하면 0
++   entry .booleanDecodable   varint를 `Boolean`으로: 0이 아닌 값은 모두 `true`
++   entry .doubleDecodable   64비트 고정 값을 `Double`로. 부재하면 `0.0`
++   entry .floatDecodable   32비트 고정 값을 `Float`로. 부재하면 `0.0f`
++   entry .textDecodable   길이로 구분된 페이로드를 UTF-8로 디코딩한 `Text`
++   entry .dataDecodable   길이로 구분된 페이로드를 있는 그대로의 바이트인 `Data`로
++   entry .u32Encodable   hypotenuse의 `U32`를 `uint32` varint로
++       크기가 정해진 정수 타입은 애너테이션 없이 타입으로 proto3 정수 종류를 고릅니다.
++       `U32`/`U64`는 일반 `uint` varint, `S32`/`S64`는 지그재그 `sint` varint,
++       `B32`/`B64`는 리틀 엔디언 `fixed32`/`fixed64`입니다.
++   entry .u64Encodable   `U64`를 `uint64` varint로
++   entry .s32Encodable   `S32`를 지그재그 `sint32` varint로
++       지그재그는 0, -1, 1, -2, …를 0, 1, 2, 3, …으로 대응시키므로, `Int`라면 10바이트를
++       차지할 작은 음수가 짧은 varint로 남습니다.
++   entry .s64Encodable   `S64`를 지그재그 `sint64` varint로
++   entry .b32Encodable   `B32`를 리틀 엔디언 4바이트 `fixed32`로
++   entry .b64Encodable   `B64`를 리틀 엔디언 8바이트 `fixed64`로
++   entry .u32Decodable   `uint32` varint를 `U32`로. `Tactic[Protobuf.Error]`가 필요함
++   entry .u64Decodable   `uint64` varint를 `U64`로
++   entry .s32Decodable   지그재그 `sint32` varint를 `S32`로
++   entry .s64Decodable   지그재그 `sint64` varint를 `S64`로
++   entry .b32Decodable   `fixed32`를 `B32`로
++   entry .b64Decodable   `fixed64`를 `B64`로
++   entry .optionalEncodable   `Optional[T]` 필드: 설정되어 있으면 인코딩되고, `Unset`이면 `Absent`
++       명시적 존재 여부입니다. 설정되지 않은 필드는 아무것도 쓰지 않으며, 존재하면서 0인
++       스칼라는 태그와 값을 씁니다. 내부 타입으로 `Mandatable`한 모든 타입에 적용되므로
++       `Optional[Text]`, `Optional[Point]`, `Optional[List[Int]]`가 모두 작동합니다.
++   entry .optionalDecodable   부재하는 필드는 `Unset`으로 읽고, 존재하는 필드는 내부 디코더로 읽음
++   entry .packedEncodable   `Packable` 스칼라의 컬렉션을 패킹된 `Len` 필드 하나로
++       반복되는 숫자에 대한 proto3의 기본값입니다. 모든 요소의 인코딩을 이어 붙여 길이로
++       구분된 필드 하나로 만듭니다. `Packable`이 요소를 제약하므로 패킹되지 않은
++       `Protobuf2#listEncodable`보다 우선하며, 빈 컬렉션은 `Absent`입니다.
++   entry .packedDecodable   패킹되었거나 패킹되지 않은 출현들로부터 읽은 반복 `Packable` 필드
++       proto3 명세가 리더에 요구하는 대로 두 전송 형식을 모두 받아들입니다. `Len` 출현은
++       요소의 전송 타입에 따라 `ProtobufParser.packed`로 나누고, 그 밖의 출현은 요소
++       하나입니다. 컬렉션을 위한 `Factory`와 `Tactic[Protobuf.Error]`가 필요합니다.
++   entry .packedListEncodable   `Packable` 요소로 된 프렐류드 `List`를 위한 패킹 인코더
++       불투명한 프렐류드 컬렉션은 `Iterable`이 아니므로 `List`, `Set`, `Sequence`는 각각
++       자체 패킹 인스턴스 쌍을 가지며, 기저 타입에서 `packedEncodable`에 위임합니다.
++   entry .packedListDecodable   프렐류드 `List`를 위한 패킹 디코더
++   entry .packedSetEncodable   `Packable` 요소로 된 프렐류드 `Set`을 위한 패킹 인코더
++   entry .packedSetDecodable   프렐류드 `Set`을 위한 패킹 디코더
++   entry .packedSeriesEncodable   `Packable` 요소로 된 프렐류드 `Sequence`를 위한 패킹 인코더
++   entry .packedSeriesDecodable   프렐류드 `Sequence`를 위한 패킹 디코더
++   entry .intArrayEncodable   동결된 `Array[Int]^{}`를 `List` 형태와 같은 바이트의 패킹 필드로
++       패킹 가능한 스칼라의 동결된 배열은 반복 숫자 필드의 박싱하지 않은 표현입니다. 생성된
++       파서는 박싱하지 않는 빌더로 배열을 채우고, 생성된 프린터는 인덱스로 배열을 훑으므로,
++       어느 경로에서도 요소가 박싱되지 않습니다. 바이트는 `List` 형태의 것과 정확히 같으므로
++       전송 형식에서 둘은 서로 바꿔 쓸 수 있습니다. 스칼라마다 인스턴스 한 쌍이 있으며, 각각
++       해당 스칼라의 인스턴스처럼 순수합니다. `Array[Byte]^{}`는 스칼라인 `Data`입니다.
++   entry .longArrayEncodable   동결된 `Array[Long]^{}`를 패킹 필드로
++   entry .booleanArrayEncodable   동결된 `Array[Boolean]^{}`를 패킹 필드로
++   entry .doubleArrayEncodable   동결된 `Array[Double]^{}`를 패킹 필드로
++   entry .floatArrayEncodable   동결된 `Array[Float]^{}`를 패킹 필드로
++   entry .intArrayDecodable   패킹되었거나 패킹되지 않은 반복 필드를 동결된 `Array[Int]^{}`로
++   entry .longArrayDecodable   패킹되었거나 패킹되지 않은 반복 필드를 동결된 `Array[Long]^{}`로
++   entry .booleanArrayDecodable   패킹되었거나 패킹되지 않은 반복 필드를 동결된 `Array[Boolean]^{}`로
++   entry .doubleArrayDecodable   패킹되었거나 패킹되지 않은 반복 필드를 동결된 `Array[Double]^{}`로
++   entry .floatArrayDecodable   패킹되었거나 패킹되지 않은 반복 필드를 동결된 `Array[Float]^{}`로
++   entry .mapEncodable   `Map[K, V]`를 반복 항목 메시지 `{ key = 1; value = 2 }`로
++       proto3 맵 전송 형식입니다. 각 항목은 필드 1이 키이고 필드 2가 값인, 길이로 구분된
++       메시지이므로, `Map[Text, Int]`는 전송 형식에서 `map<string, int32>`와 정확히
++       같습니다. 빈 맵은 `Absent`입니다.
+
+@ 0 4 0 0bfea1bb035732ff0091cb24bb9f99c1
++         `Chain[Data]`나 `Stream[Data]`에 대한 읽기는 입력을 먼저 조립하지 않습니다. 파서는
++         필요할 때마다 청크를 하나씩 당겨 오며, 기껏해야 읽고 있는 필드 하나만 붙들고
++         있습니다. 예외는 `oneof`로, 변형을 고르는 동안 그 메시지를 버퍼링합니다. `Data`
++         전체에 대한 읽기는 제자리에서 이루어집니다.
+
+@ 0 19 0 0df3191b1417a27608f81fca494b4237
++     entry #Transport   전송 타입, `Protobuf`
++     entry #Reader   리더 타입, `ProtobufReader`
++     entry .apply   리더에 대한 함수로부터 만든 `Parsable`
++         `Protobuf.Parsable[Point](reader => …)`: 인스턴스는 함수를 캡처합니다. 그 안에서
++         리더의 `tag`, `enterField`, `varint`, `text`, `leaveField`가 윈도를 훑습니다.
++         `ProtobufReader`를 참고하십시오.
++     entry .fromDecodable   윈도를 메시지로 구체화하여 디코딩하는 `Parsable`
++         트리 세계로부터의 다리입니다. `reader.message()`가 남은 윈도를 `Wire(Len, bytes)`로
++         복사해 내고 `Decodable`이 이를 디코딩합니다. `Decodable in Protobuf`만 있는 타입을
++         생성된 파서가 값 전체로 만났을 때 이것을 통해 읽으며, 사용자 정의 디코더가 생성된
++         파서보다 우선하게 하는 방법이기도 합니다.
++     entry .declared   `derives Protobuf.Direct`로 타입이 자신의 컴패니언에 생성한 파서
++         `Parsable2#generated`(`import codecs.direct`)보다 우선하므로, `Direct`를 파생하는
++         타입은 한 번 생성한 코덱을 사용합니다.
++     entry .parseField   생성된 파서의 필드 위치에서 명목적 `Parsable`을 호출함
++         `Protobuf.Parsable.parseField[T](parsable, reader)`는 둘 다 중립적인 `AnyRef`
++         캐리어로 받고(생성된 코드는 캡처가 소거되어 있습니다), 감사된 지점인 여기서 다시
++         단언합니다. 생성된 코드가 이것을 호출하며, 손으로 쓴 코드는 호출할 이유가 없습니다.
++     entry .Direct   리더를 중립적인 캐리어로 받는, 생성된 파서의 기반 클래스
+
+@ 0 8 0 135872de1e5f00c2180ae41eb6c91a9c
++           `Protobuf.Parsable.Direct[T]`는 리더를 `AnyRef`로서 보호된 `parseCarrier`에
++           넘겨 `parse(reader: ProtobufReader^)`를 구현하며, 생성된 코드가 그 메서드를
++           구현하고 사용할 때마다 `ProtobufReader.of`로 케이퍼빌리티를 다시 단언합니다.
++           생성된 코드가 `parse` 자체를 오버라이드하면 트레이트의 `Reader^` 매개변수가 순수
++           타입으로 좁혀지는데, 캡처 검사가 이를 거부하므로 캐리어를 한 번 거치는 것이
++           테두리가 됩니다. `Protobuf.Parsable.apply`를 쓰는 손으로 쓴 인스턴스에는 필요하지
++           않습니다.
++       entry #parse   리더를 `AnyRef`로 넘긴 `parseCarrier(reader)`
++   entry .Parsable2   `Parsable.generated`를 담은, 우선순위가 낮은 계층
+
+@ 0 9 0 1767f10e113cb80919b978a6b2e106e8
++         `Protobuf.Parsable` 객체가 확장하는 트레이트로, `import codecs.direct` given이
++         `Parsable.declared`보다 아래에 놓이게 합니다. `Protobuf.Parsable`은 여기서
++         `generated`를 상속합니다.
++     entry #generated   `import codecs.direct` 아래에서 모든 메시지와 oneof에 대해 생성된 파서
++         `Codecs.Direct` 모드와 `Inlinable.Generates[T]`를 조건으로 하는 인라인 given으로,
++         후자는 case 클래스 메시지나 그것들의 봉인된 합 타입에 대해서만
++         성립합니다. 그 밖의 타입(제네릭 case 클래스, 컬렉션)은 탐색에 실패하고 파생 경로를
++         유지합니다. 파서는 사용 지점마다 확장되므로 컴파일 시간이 들며,
++         `derives Protobuf.Direct`는 그 비용을 한 번만 치릅니다.
++   entry .Printable   직접 출력 타입클래스: 값의 필드를 측정하고 출력에 곧바로 씀
+
+@ 0 7 0 00aeeadfc6b7eb20060907de02c3c22b
++         트리를 결코 만들지 않는 `Encodable in Protobuf`의 대응물로, 두 단계로 동작합니다.
++         `#measure`는 값을 한 번 훑으며 만나는 모든 길이 구분 크기를 `ProtobufSizes` 표에
++         기록하고 값의 인코딩된 길이를 반환합니다. `#write`는 값을 다시 훑으며
++         `ProtobufPrinter`를 통해 쓰고, 크기를 같은 순서로 다시 읽습니다. 어떤 필드도 중간
++         `Protobuf`로 인코딩되지 않으며, 어떤 중첩 메시지도 인코딩된 뒤 부모로 복사되지
++         않습니다. (protobuf-java는 각 메시지 객체에 크기를 메모이즈하지만, case 클래스에는
++         크기를 보관할 곳이 없으므로 표를 씁니다.)
+
+@ 0 1 0 04da4f1f9bc02f751de9ff557d17ef2f
++ entry .Protobuf2   가장 낮은 코덱 계층: 파생된 코덱, 패킹되지 않은 컬렉션, 트리 읽기 경로
+
+@ 0 44 0 0c222161d319690502886dc394672dc5
++       `Protobuf` 객체가 확장하는 트레이트이므로, 그 given 각각은 `Protobuf`의 멤버이며
++       암시적 스코프에서 해석됩니다. 세 계층 중 가장 낮은 것으로, `Protobuf1`(직접 경로)과
++       객체 자체(스칼라, 패킹된 컬렉션, 모드 선택자)보다 아래에 있습니다. 그래서 이 계층의
++       포괄 인스턴스는 더 구체적인 것이 적용되지 않을 때에만 선택됩니다. 파생된 메시지
++       코덱은 손으로 쓴 코덱에, 패킹되지 않은 컬렉션 인스턴스는 `Packable` 요소에 대한 패킹
++       인스턴스에, 트리를 구체화하는 읽기는 직접 파서에 자리를 내줍니다. 파생이 이 트레이트를
++       이름으로 언급하므로 우산 패키지로 내보냅니다.
++   entry #encodable   wisteria `Reflection`이 있는 모든 타입에 대해 `Encodable in Protobuf`를 파생함
++       case 클래스나 봉인된 합 타입에 대해 `Protobuf.EncodableDerivation`을 확장하는 인라인
++       given입니다. 리플렉션도 다른 인스턴스도 없는 타입은 탐색에 실패합니다.
++   entry #decodable   wisteria `Reflection`이 있는 모든 타입에 대해 `Decodable in Protobuf`를 파생함
++   entry #listEncodable   모든 `Iterable`을 요소마다 태그 하나씩인 패킹되지 않은 반복 필드로
++       `Packable` 인스턴스가 없는 요소(문자열, 바이트 배열, 중첩 메시지)를 위한 대체
++       동작으로, 각 요소를 필드의 별도 출현으로 씁니다. 요소 자체의 `Repeated` 출현은 평평하게
++       펼쳐 넣고, `Absent` 출현은 버리며, 빈 컬렉션은 `Absent`입니다. 이름에 의한 요소
++       코덱을 캡처합니다.
++   entry #listDecodable   출현들로부터 `Factory`를 통해 만든 모든 `Iterable`
++       각 출현을 요소의 디코더로 디코딩합니다. 요소 디코더가 값 하나를 읽으므로, `Packable`이
++       스코프에 없어도 패킹된 필드는 여기서 여전히 왕복합니다.
++   entry #aliasListEncodable   프렐류드 `List`를 위한 패킹되지 않은 인코더
++       불투명한 프렐류드 컬렉션은 `Iterable`에 부합하지 않으므로, `List`, `Set`, `Sequence`는
++       각각 기저 stdlib 타입에서 만든 별칭 인스턴스 쌍을 가집니다.
++   entry #aliasListDecodable   프렐류드 `List`를 위한 패킹되지 않은 디코더
++   entry #aliasSetEncodable   프렐류드 `Set`을 위한 패킹되지 않은 인코더
++   entry #aliasSetDecodable   프렐류드 `Set`을 위한 패킹되지 않은 디코더
++   entry #aliasSeriesEncodable   프렐류드 `Sequence`를 위한 패킹되지 않은 인코더
++   entry #aliasSeriesDecodable   프렐류드 `Sequence`를 위한 패킹되지 않은 디코더
++   entry #arrayEncodable   메시지, 텍스트, 바이트로 된 동결된 `Array[T]^{}`를 패킹되지 않은 반복 필드로
++       `List` 형태와 같은 바이트이므로, 반복 메시지 필드를 `Array[Message]^{}`로 선언하고
++       생성된 파서가 요소마다 셀 없이 모을 수 있습니다. `ClassTag`가 필요합니다. `Packable`
++       스칼라의 동결된 배열은 대신 `Protobuf.longArrayEncodable`과 그 형제들을 통해
++       패킹됩니다.
++   entry #arrayDecodable   스칼라가 아닌 요소에 대해, 반복 필드를 동결된 `Array[T]^{}`로
++   entry #aggregableIn   트리를 통한 `read[T in Protobuf]`: 바이트를 모은 다음 `as[T]`
++       모든 `Decodable in Protobuf`에 대한 `(value in Protobuf) is Aggregable by Data`
++       given으로, 그 `Tactic[Protobuf.Error]`를 캡처합니다. 메모리 안의 단일 블록은
++       제자리에서 디코딩되고, 여러 블록의 체인은 먼저 하나의 블록으로 모이며, 스트림은
++       도착하는 대로 모입니다. `Protobuf` 값은 곧 그 바이트이므로 어느 경우든 메시지 전체를
++       붙들고 있습니다. `Parsable`이 스코프에 있으면 언제나
++       `Protobuf1#aggregableParsed`가 이것보다 우선합니다.
++   entry #encodableOver   `value.in[Data over Protobuf]`: 메시지의 전송 바이트
++       `read[T in Protobuf]`의 쓰기 쪽 거울로, 해석되는 `Encodable in
++       Protobuf`의 페이로드입니다. 따라서 `Printable`이 스코프에 있으면 직접 출력하고,
++       그렇지 않으면 트리를 통해 인코딩합니다.
+
+@ 0 1 0 18c984cffbc18cad0c5845ef4967aab2
++       `Inlinable`은 우산 패키지로 내보내지 않으므로 `import locomotion.Inlinable`을 씁니다.
+
+@ 0 16 0 1a9eecfffb61a9e21739250564c9a628
++   entry .parsable   `Inlinable.parsable[T]`: 메시지나 oneof를 위해 생성된 `Protobuf.Parsable`
++       매크로입니다. 타입은 case 클래스 메시지, 그것들의 봉인된 합 타입, 또는 `Inlinable`
++       인스턴스가 있는 타입이어야 합니다. 컬렉션은 거부되며(_a Protobuf message is the unit
++       of direct parsing_), 인스턴스도 메시지 형태도 없는 타입은 `Decodable in Protobuf`를
++       제안하는 컴파일 오류입니다. 생성된 파서는 지연 `self`에 바인딩되므로, 자기 타입의
++       재귀적 출현(`children: List[Tree]`를 가진 `Tree`)은 그것을 통해 제자리에서 읽힙니다.
++   entry .printable   `Inlinable.printable[T]`: 메시지나 oneof를 위해 생성된 `Protobuf.Printable`
++       `.parsable`과 같은 매크로입니다. 인스턴스가 출력하지 않는(`prints`가 `false`인)
++       타입은 컴파일 오류입니다: _`T` has no generated printer; a Protobuf message is the
++       unit of direct printing_.
++   entry .derived   case 클래스 메시지를 위한 구조적 인스턴스: `product is Inlinable`
++       `parse`, `measure`, `write`가 호출될 때 곱 타입을 리플렉션합니다. `Type`이 호출과 함께
++       도착하므로 자체 매크로는 없습니다. 필드는 번호로 읽히고, 타입에 따라 모이거나,
++       디스패치되거나, 이음매를 탑니다.
++   entry .ForProtobuf   `derives Inlinable.ForProtobuf` 캐리어: 컴패니언에 놓인 메시지의 구조적 인스턴스
+
+@ 0 13 0 191fc3f053c23d21163e6fb34643464c
++         `Self` 타입 타입클래스는 `derives` 절에 나타날 수 없으므로, `case class Play(…)
++         derives Inlinable.ForProtobuf`는 이 매개변수화된 하위 클래스(그 자체가 *바로*
++         `Play is Inlinable`입니다)를 `Play`의 컴패니언에 합성하며, 다른 메시지의 생성기가
++         확장 시점에 하는 소환이 그곳에서 이를 찾습니다. 모든 메서드를 `Inlinable.derived`가
++         만드는 구조적 인스턴스에 위임하며, 해석 사다리가 이를 벗겨 내므로 인스턴스는 생성기
++         정체성을 유지합니다.
++     entry .derived   `derives` 절을 위해 `Inlinable.derived[T]`를 감쌈
++     entry #parse   구조적 인스턴스에 위임함
++     entry #absent   구조적 인스턴스에 위임함
++     entry #prints   구조적 인스턴스에 위임함
++     entry #measure   구조적 인스턴스에 위임함
++     entry #write   구조적 인스턴스에 위임함
++   entry .Generates   타입의 코덱을 구조적으로 생성할 수 있다는 증거: 메시지 또는 oneof
+
+@ 0 7 0 073bf6407b322b3c1a2b411af7a433b9
++         `import codecs.direct`의 생성된 인스턴스에 붙는 조건입니다. 그 투명 given
++         `.generates`는 case 클래스 메시지나 그것들의 봉인된 합 타입에 대해서는 성공하고,
++         그 밖의 모든 것에 대해서는 실패하는(_`T` has no generated codec_) 매크로이므로,
++         생성된 인스턴스의 탐색이 실패하고 대신 파생 경로가 해석됩니다. 형태만 값싸게
++         검사하므로, 이 모드 아래의 탐색도 값싸게 유지됩니다.
++     entry .generates   매크로 given: 메시지나 oneof이면 `Generates[T]`, 그 밖에는 실패한 탐색
++   entry .Stager   `locomotion.staged`가 손으로 쓴 인스턴스를 확장 시점에 평가하는 데 쓰는 훅
+
+@ 0 41 0 0949830b91184e681218f23fd2ebeebb
++         `Inlinable.Stager`는 메서드 `#summon` 하나를 가진 트레이트로, `locomotion.staged`가
++         `InlinableStager.Implementation`으로 구현합니다. 컴패니언 객체는 처음 요청받을 때
++         매크로 자신의 클래스로더에서 그 구현을 클래스 이름으로 불러오며, 구현이 없으면
++         `.summon`이 `None`을 반환하므로 코어는 컴파일러 jar에 의존하지 않습니다. 코어가
++         Scala Native용으로 컴파일되도록 `ServiceLoader`가 아니라 이름으로 찾습니다.
++     entry .summon   필드 타입에 대해 스테이징된 `Inlinable`, `locomotion.staged`가 없으면 `None`
++     entry #summon   스테이징 컴파일러 안에서 타입에 대한 `Inlinable` given을 평가함
++   entry .int   `Int`는 varint로 읽고 varint로 출력함. 부재하면 `0`
++       리프 생성기는 트리 접근자가 필드에 기록된 페이로드를 해석하는 방식 그대로 리더의
++       윈도를 읽으며, 값 하나에 대해 조합하는 손으로 쓴 인스턴스를 위한 것입니다.
++   entry .long   `Long`은 varint로 읽고 출력함. 부재하면 `0L`
++   entry .boolean   `Boolean`은 varint로 읽고 출력함. 부재하면 `false`
++   entry .double   `Double`은 64비트 고정 값으로 읽고 출력함. 부재하면 `0.0`
++   entry .float   `Float`는 32비트 고정 값으로 읽고 출력함. 부재하면 `0.0f`
++   entry .text   `Text`는 윈도를 UTF-8로 읽고, 크기 표의 임시 공간을 통해 출력함
++       측정 단계가 문자열을 `ProtobufSizes` 임시 공간에 한 번 인코딩하여(`stashText`) 오프셋과
++       길이를 기록하고, 쓰기 단계가 이를 복사해 내므로(`ProtobufPrinter#stashedText`),
++       문자열은 정확히 한 번만 인코딩됩니다.
++   entry .data   `Data`는 윈도를 바이트로 읽고, 가공하지 않은 그대로 출력함
++   entry .iterable   반복 필드를 위해 요소의 인스턴스를 운반함. 단독으로는 결코 파싱하지 않음
++       컬렉션의 출현은 메시지 전체에 흩어져 있을 수 있고 패킹되어 있을 수도 있으므로, 단일
++       필드 윈도에서 컬렉션을 파싱할 수는 없습니다. 모으는 일은 메시지 생성기가 맡습니다. 이
++       인스턴스는 요소의 `Inlinable`을 생성기에 운반할 뿐이며, 직접 도달하면 그 `parse`는
++       컴파일 오류입니다.
++   entry #parse   리더의 윈도에서 `Self`를 읽는 코드를 생성함
++   entry #prints   인스턴스가 프린터를 생성하는지 여부. 기본값은 `false`
++       출력하지 않는 인스턴스(파싱 전용 인스턴스가 정직하게 남도록 이것이 기본값입니다)는
++       생성된 프린터에서 자기 필드를 `Encodable in Protobuf` 이음매에 올립니다.
++   entry #measure   측정 단계를 생성함: 중첩된 크기를 기록하고, 인코딩된 길이를 반환함
++       기본 구현은 컴파일 오류 _the Inlinable for `T` generates no printer_입니다.
++       `prints`를 오버라이드하는 인스턴스는 이것과 `#write`를 오버라이드해야 합니다. 표는
++       `Expr[AnyRef]`로 전달되며, `ProtobufSizes.of`로 다시 단언됩니다.
++   entry #write   프린터를 통한 쓰기 단계를 생성하며, 크기를 다시 읽음
++       생성된 코드는 캡처가 소거되어 있으므로, 프린터와 표는 `Expr[AnyRef]`로 전달되어
++       `ProtobufPrinter.of`와 `ProtobufSizes.of`로 다시 단언됩니다.
++   entry #absent   이 타입의 필드 번호가 없을 때 그 필드가 내는 값을 생성함
++       proto3에는 필수 필드가 없습니다. 리프 인스턴스는 0 값을, 메시지 인스턴스는 모든 필드가
++       부재하는 레코드를 내며, 기본 구현은 주어진 전술을 통해
++       `Protobuf.Error.Reason.MissingField(0)`으로 중단하므로, 이를 오버라이드하지 않은
++       사용자 정의 인스턴스는 조용히 틀리는 대신 요란하게 실패합니다.
+
+@ 0 82 0 04de56da5f55384c19980abf3cb4e1df
++   entry .apply   `Data` 전체, `Chain[Data]`, 또는 소비되는 `Stream[Data] over Credit`에 대한 파서
++       `Data`에 대해서는 배열이 곧 버퍼로, 빌려 쓰기만 하고 결코 쓰지 않으며, 윈도는 그
++       길이입니다. 체인이나 스트림에 대해서는 윈도에 경계가 없습니다. 메시지는 입력이 끝나는
++       곳에서 끝나며, 스트림은 끝남으로써만 그 지점을 드러냅니다. 셀은 파서가 필요로 할 때
++       당겨 옵니다. 스트림 오버로드는 인자를 `consume`으로 받습니다. 스트림은 파서가 정확히
++       한 번 사용합니다.
++   entry .of   중립적인 `AnyRef` 캐리어로 전달된 파서를 `ProtobufParser^`로 다시 단언함
++       생성된 파서를 위한 것으로, 이 파서들은 리더의 파서를 캐리어로 받으며 모든 `update`
++       호출에 배타적 케이퍼빌리티가 필요합니다. 인라인이므로 캐스트 표현식 자체가 사용자
++       모듈에 놓입니다. 손으로 쓴 코드에는 다시 단언할 캐리어가 없습니다.
++   entry .varintOf   메모리 안 페이로드의 시작에서 읽은 varint. `Tactic[Protobuf.Error]`가 필요함
++       트리 경로에서 할당 없이 스칼라를 읽는 함수로, `Protobuf.intDecodable`과 그 형제들이
++       필드에 기록된 페이로드에 대해 호출합니다. 1바이트 varint는 제자리에서 읽힙니다. 10
++       바이트를 넘으면 `MalformedVarint`, 입력이 바닥나면 `Truncated`, 열 번째 바이트가 비트
++       63을 넘는 값을 기여하면 `Overflow`입니다.
++   entry .fixed32Of   페이로드에서 읽은 리틀 엔디언 32비트 값. 4바이트보다 짧으면 `Truncated`
++   entry .fixed64Of   페이로드에서 읽은 리틀 엔디언 64비트 값. 8바이트보다 짧으면 `Truncated`
++   entry .fields   메시지 페이로드를, 필드 번호에서 모든 출현으로의 맵으로 만든 것. 첫 출현 순서를 따름
++       페이로드를 한 번 훑으며 각 필드의 페이로드를 별도의 `Protobuf.Wire`로 복사하고,
++       반복된 필드와 알 수 없는 필드를 보존합니다. `fieldOptical`은 이것으로 필드 하나를
++       다시 쓰고 나머지는 그대로 통과시킵니다. 한 필드의 출현들은 전송 순서대로
++       나열됩니다.
++   entry .packed   패킹된 연속 값을 요소의 전송 타입에 따라 요소마다 하나의 전송 값으로 나눔
++       `ProtobufParser.packed(payload, WireType.Varint)`는 varint들을 이어 붙인 `Len`
++       페이로드를 나누고, `I32`와 `I64`는 고정 너비로 나눕니다. 전송 타입은 요소의
++       `Packable` 인스턴스에서 옵니다. 마지막 요소가 잘려 있으면 `Truncated`입니다.
++   entry #directAtLimit   윈도에 더 이상 내용이 없는지 여부. 최상위에서는 입력이 끝났는지 여부
++       레코드 루프의 검사 조건입니다. `while !parser.directAtLimit`는 윈도가 모두 소비될
++       때까지 태그를 읽습니다. 경계 없는 윈도에서는 답하기 전에 커서에 더 많은 입력을
++       요청하므로, 라이브 스트림에서 완전한 필드는 다음 필드를 기다리지 않고 읽힙니다.
++   entry #directMark   현재의 절대 오프셋, `Int`로
++   entry #directBoundary   윈도의 끝 오프셋, `Int`로. 경계가 없으면 `Int.MaxValue`
++   entry #directTag   다음 필드의 태그 `(number << 3) | wireCode`. 한계 아래에서만 호출할 것
++   entry #directVarint   윈도 범위 안의 varint
++       윈도나 입력의 끝에서는 `Truncated`, 10바이트를 넘으면 `MalformedVarint`, 열 번째
++       바이트가 비트 63을 넘으면 `Overflow`이며, 각각의 오프셋은 varint가 시작된 곳입니다.
++   entry #directFixed32   윈도 안의 리틀 엔디언 4바이트를 `Int`로
++   entry #directFixed64   윈도 안의 리틀 엔디언 8바이트를 `Long`으로
++   entry #directEnterField   전송 코드에 따라 윈도를 필드 하나의 값으로 좁힘. 바깥 경계를 반환함
++       코드 0은 varint 자체의 바이트를, 1은 다음 8바이트를, 5는 다음 4바이트를 덮으며, 2는
++       길이 접두사를 소비하고 그만큼의 바이트를 덮습니다. 코드 3, 4, 6, 7은 태그의 오프셋에서
++       `UnexpectedWireType`입니다. 바깥 윈도를 넘어서는 필드는 `Truncated`입니다. 경계 없는
++       바깥 윈도는 진입 시점에 바이트가 존재함을 증명할 수 없으므로, 대신 그 안의 읽기가 같은
++       오프셋에서 잘림을 보고합니다. 반환된 토큰은 `#directLeaveField`에 씁니다.
++   entry #directLeaveField   바깥 윈도를 복원하고, 필드에서 남은 부분을 건너뜀
++       파싱은 정당하게 필드의 페이로드보다 적게 읽을 수 있으므로(트리 접근자도 페이로드의
++       뒤쪽 바이트를 무시합니다), 나머지는 버퍼링하지 않고 건너뜁니다.
++   entry #directSkipField   전송 코드에 따라 필드 하나를 통째로 건너뜀: 진입 후 이탈
++       생성된 파서가 모르는 필드 번호를 지나치는 방법입니다.
++   entry #directLong   전송 코드에 따라 읽은 필드 값, `Long`으로
++       코드 0이면 varint를 제자리에서 읽습니다. 다른 코드이면 필드의 윈도에 진입하여, 트리
++       접근자가 기록된 페이로드를 해석하는 방식 그대로 페이로드를 해석합니다. varint 하나로
++       된 `Len` 페이로드는 그 varint로 읽힙니다.
++   entry #directDouble   필드 값을 `Double`로: 코드 1이면 제자리에서, 그 밖에는 윈도를 통해
++   entry #directFloat   필드 값을 `Float`로: 코드 5이면 제자리에서, 그 밖에는 윈도를 통해
++   entry #directString   길이로 구분된 필드의 내용을 `String`으로. 코드 2에서는 융합됨
++       코드 2에서는 길이 접두사, 경계 검사, UTF-8 디코딩이 한 단계입니다. 다른 코드는 윈도
++       경로를 탑니다.
++   entry #directData   길이로 구분된 필드의 내용을 `Data`로 복사해 냄
++   entry #directWire   필드 하나의 값을 `Protobuf.Wire`로 구체화함
++       `Inlinable`이 없는 필드 타입을 위한 런타임 이음매입니다. 각 출현을 이 방식으로 모은
++       뒤, 트리 경로가 `Repeated(values)`를 디코딩하는 것과 똑같이 필드의
++       `Decodable in Protobuf`를 통해 한 번 디코딩합니다.
++   entry #directStringWindow   현재 윈도 전체를 `String`으로
++       `ProtobufReader#text` 뒤에 있는 윈도 수준의 읽기로, 이미 필드의 윈도를 소유한
++       `parse` 본문을 위한 것입니다.
++   entry #directDataWindow   현재 윈도 전체를 `Data`로 복사해 냄
++   entry #directMessage   남은 윈도를 길이로 구분된 `Protobuf.Wire` 메시지로
++       `Protobuf.Parsable.fromDecodable` 뒤에 있는 값 전체용 이음매입니다.
++   entry #directBufferWindow   oneof 탐색 전에 윈도의 남은 내용을 통째로 버퍼링함
++       경계 없는 윈도는 채우기 과정에서 찾아낸 입력의 끝으로 경계가 정해집니다. 그 뒤로는
++       탐색도 재진입도 버퍼를 다시 채울(따라서 압축할) 수 없으므로, `#directMark`가 반환한
++       오프셋은 윈도를 떠날 때까지 `#directWindow`에 대해 유효합니다. `#directWindow`와
++       `#directRestore`보다 먼저 호출해야 합니다.
++   entry #directWindow   버퍼링된 윈도 안의 절대 범위로 이동함. `#directRestore`를 위한 토큰을 반환함
++       `directWindow(start, end)`는 `start`로 이동하고 윈도의 경계를 `end`(변형의 기록된
++       범위)로 정하며, 이전 위치와 경계를 반환되는 `Long`에 담습니다.
++       `#directBufferWindow` 뒤에만 쓸 수 있습니다.
++   entry #directEmptyWindow   읽기 위치의 빈 윈도로, 부재하는 중첩 값을 여기서 파싱함
++       부재하는 메시지 필드는 빈 메시지로 파싱되므로, 생성된 파서는 빈 윈도에 진입하여 그
++       위에서 중첩 파서를 실행합니다. `#directRestore`로 복원됩니다.
++   entry #directRestore   `#directWindow`나 `#directEmptyWindow` 토큰이 담은 위치와 경계를 복원함
+
+@ 0 16 0 09508c362bfa766f095c98a76321e5e8
++   entry .of   중립적인 `AnyRef` 캐리어로 전달된 리더를 `ProtobufReader^`로 다시 단언함
++       생성된 파서의 `parseCarrier(reader: AnyRef)` 진입점으로, 사용자의 모듈에
++       스플라이스됩니다. 인라인이므로 캐스트가 그곳에 놓입니다. 캡처 검사는 하지만 분리 검사는
++       하지 않는 모듈에서는 메서드의 `^` 결과가 읽기 전용이 되기 때문입니다.
++   entry #more   윈도에 내용이 더 있는지 여부: 레코드 루프의 검사 조건
++   entry #tag   다음 필드의 태그 `(number << 3) | wireCode`
++   entry #enterField   전송 코드에 따라 윈도를 다음 필드의 값으로 좁힘. 떠날 때 쓸 토큰을 반환함
++   entry #leaveField   바깥 윈도를 복원하고, 필드의 나머지를 건너뜀
++   entry #skipField   전송 코드에 따라 다음 필드를 통째로 건너뜀
++   entry #varint   윈도에서 읽은 varint
++   entry #fixed32   리틀 엔디언 4바이트를 `Int`로
++   entry #fixed64   리틀 엔디언 8바이트를 `Long`으로
++   entry #text   윈도 전체를 UTF-8 `Text`로
++   entry #data   윈도 전체를 `Data`로 복사해 냄
++   entry #wire   필드 하나의 값을 `Protobuf`로 구체화함. `Decodable in Protobuf`를 통한 디코딩용
++   entry #message   남은 윈도를 `Protobuf` 메시지로. `Protobuf.Parsable.fromDecodable`용
+
+@ 0 38 0 13b937a69f1481c71d1fd6a399f20468
++   entry .exact   정확히 `size` 바이트인 프린터로, `#data`가 복사 없이 그 배열을 반환함
++   entry .growing   `hint` 바이트(최소 16)에서 시작하는, 늘어나는 버퍼 위의 프린터
++   entry .blocks   채워진 `size` 바이트 블록을 하나씩 소비자에게 넘기는 프린터
++       `deliver`는 `consume`으로 받으며, 프린터가 소유합니다. 블록은 최소 16바이트입니다.
++       `#flush`가 마지막 부분 블록을 전달하며, 보통 `Protobuf.Printable.emit`이 이를
++       호출합니다.
++   entry .of   중립적인 `AnyRef` 캐리어로 전달된 프린터를 `ProtobufPrinter^`로 다시 단언함
++       생성된 프린터를 위한 것으로, 그 `writeCarrier`는 프린터를 `AnyRef`로 받습니다.
++       `ProtobufParser.of`와 마찬가지로 인라인입니다.
++   entry .varintSize   부호 없는 64비트로 읽은 값의 LEB128 길이: 1~10바이트
++   entry .utf8Length   문자열을 인코딩하지 않고 구한 UTF-8 인코딩 길이
++   entry .tagSize   필드 태그의 길이: 필드 15까지는 1바이트, 그 이후는 varint
++   entry .fieldSize   번호와 전송 값에 대해 `#field`가 쓰는 바이트 수
++       `Absent`는 0, `Repeated`는 그 값들의 합, `Wire`는 태그에 (`Len`이면) 길이 접두사와
++       페이로드를 더한 값입니다.
++   entry .varintData   값의 LEB128 바이트를, 정확히 그 길이의 `Data`로
++   entry .fixedData   값의 하위 `width` 바이트를 리틀 엔디언 `Data`로
++   entry #data   정확한 크기 모드나 늘어나는 버퍼 모드에서 쓴 바이트
++       크기에 도달한 정확한 크기의 프린터는 배열을 복사 없이 반환합니다. 그 밖에는 지금까지
++       쓴 바이트를 복사해 냅니다.
++   entry #flush   블록 모드에서, 지금까지 쓴 바이트를 블록으로 소비자에게 넘김
++   entry #byte   바이트 하나를 씀
++   entry #raw   바이트를 있는 그대로 씀
++       흔한 경우(바이트가 들어맞을 때)는 비교 한 번과 복사 한 번입니다. 블록 모드에서 블록보다
++       긴 페이로드는 앞뒤를 플러시한 뒤 통째로 전달됩니다.
++   entry #chunk   길이로 구분된 페이로드를 씀: 길이를 varint로, 이어서 바이트를
++   entry #varint   값을 1~10바이트 LEB128 varint로 씀
++   entry #utf8   문자열의 UTF-8 인코딩을 출력에 바로 씀
++       프린터가 먼저 측정하는 그 길이는 `ProtobufPrinter.utf8Length`입니다.
++   entry #stashedText   측정 단계가 보관해 둔 문자열을 씀: 길이 접두사 다음에 표의 바이트를
++       `ProtobufSizes`에서 다음 오프셋과 길이를 읽어, 표의 임시 공간에서 바이트를 복사해
++       냅니다. `ProtobufSizes#stashText`의 짝입니다.
++   entry #fixed32   `Int`를 리틀 엔디언 4바이트로 씀
++   entry #fixed64   `Long`을 리틀 엔디언 8바이트로 씀
++   entry #tag   필드 태그 `(number << 3) | wireType.id`를 varint로 씀
++   entry #field   `Protobuf` 값에서 번호 붙은 필드를 씀: 태그, `Len`이면 길이 접두사, 페이로드
++       `Absent`는 아무것도 쓰지 않고, `Repeated`는 모든 값을 같은 번호 아래 쓰며, `Wire`는
++       태그와 바이트를 씁니다. 정확히 `ProtobufPrinter.fieldSize` 바이트입니다.
+
+@ 0 13 0 081c44951f7785e5023a765df787c03a
++   entry .of   중립적인 `AnyRef` 캐리어로 전달된 표를 `ProtobufSizes^`로 다시 단언함
++       생성된 프린터를 위한 것이며, `ProtobufParser.of`와 마찬가지로 인라인입니다.
++   entry #reserve   자식들을 측정한 뒤에야 알 수 있는 크기를 위한 슬롯. 그 인덱스를 반환함
++   entry #set   예약된 슬롯을 채움
++   entry #record   다음 슬롯에 크기를 기록함: `set(reserve(), size)`
++   entry #rewind   쓰기 단계를 위해 읽기 위치를 처음으로 옮김
++   entry #next   기록된 순서대로 다음에 기록된 크기
++   entry #stashText   문자열을 임시 공간에 인코딩하고 오프셋과 길이를 기록함. 인코딩된 길이를 반환함
++       문자열을 한 번만 쓰는 과정의 측정 쪽 절반입니다. 쓰기 쪽 절반은
++       `ProtobufPrinter#stashedText`로, 기록된 두 값을 `#next`로 다시 읽습니다.
++   entry #stash   쓰기 단계를 위해 참조를 순서대로 보관함
++       `Protobuf.Printable.fromEncodable`은 측정하면서 인코딩한 `Protobuf`를 보관합니다.
++   entry #unstash   보관된 순서대로 다음에 보관된 참조

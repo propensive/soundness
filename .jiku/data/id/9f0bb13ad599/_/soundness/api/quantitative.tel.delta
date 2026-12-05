@@ -1,0 +1,240 @@
+jiku 2 language
+
+@ 0 4 0 00095f2a589fd1df00436b2e8059a2bd
++       Tujuh dimensi dasarnya adalah `distance`, `mass`, `time`, `current`, `temperature`,
++       `luminosity`, dan `amount of substance`; nama-nama turunannya mengikuti daftar besaran
++       fisis, dengan `Typometry.quantity` menambahkan `em` di `quantitative.units`.
++   entry .apply   `Amount[units]`: nama sebuah ukuran, sebagai teks; galat kompilasi jika ukuran itu tidak bernama
+
+@ 0 1 0 0672aca384f6b7ee0237e04a6cf2ca94
++   entry .Absement   massa·waktu
+
+@ 0 1 0 12e1ce87a41d08ca03ea11828ce43bd8
++   entry .AbsorbedDoseRate   jarak²·waktu⁻³
+
+@ 0 1 0 0a7b5035bd6459501a61eda70d30e388
++   entry .Acceleration   jarak·waktu⁻²
+
+@ 0 1 0 001b98c10dfb624d07f2b7fffae60d2c
++   entry .Area   jarak²
+
+@ 0 1 0 11311c8a8a9f56270556a97405a0c6f5
++   entry .AreaDensity   jarak⁻²·massa
+
+@ 0 1 0 18047af951787f741102a1e4359f1a45
++   entry .Capacitance   jarak⁻²·massa⁻¹·waktu⁴·arus
+
+@ 0 1 0 0682b181469a41b911274ea945a12a83
++   entry .ChemicalPotential   jarak²·massa·waktu⁻²·zat⁻¹
+
+@ 0 1 0 0b88bff97fe2e18c17529272895afee0
++   entry .Crackle   jarak·waktu⁻⁵
+
+@ 0 1 0 06c3b6abd5d9920417765e962c37e4e1
++   entry .CurrentDensity   jarak⁻²·arus
+
+@ 0 1 0 06bb861d823864cc01b32e27d8d3bd71
++   entry .DynamicViscosity   jarak⁻¹·massa·waktu⁻¹
+
+@ 0 1 0 010cc4ead000e140124337bbd0b42a98
++   entry .ElectricCharge   waktu·arus
+
+@ 0 1 0 0b4d68922ee56c2e028032cd27c267ce
++   entry .ElectricChargeDensity   jarak⁻³·waktu·arus
+
+@ 0 1 0 1b474178b4fc0f0a1b45da5bf652c495
++   entry .ElectricDipoleMoment   jarak·waktu·arus
+
+@ 0 1 0 15347fa01464362b1aa4953aae06821b
++   entry .ElectricDisplacementField   jarak⁻²·waktu·arus
+
+@ 0 1 0 05c2f1fd7765b46c008cb9a890cbebaa
++   entry .ElectricFieldStrength   jarak·massa·waktu⁻³·arus⁻¹
+
+@ 0 1 0 0fddadb52f1d1e6b1999c84a91ba498f
++   entry .ElectricalConductance   jarak⁻²·massa⁻¹·waktu³·arus²
+
+@ 0 1 0 062345d2d8faf5c61bbae669a8174f5e
++   entry .ElectricalConductivity   jarak⁻³·massa⁻¹·waktu³·arus²
+
+@ 0 1 0 07ad78ee55b49c4a1df0ca092f5a95a6
++   entry .ElectricalPotential   jarak²·massa·waktu⁻³·arus⁻¹
+
+@ 0 1 0 0aa25885a43ba9a90e922d2f3b8f6aa8
++   entry .ElectricalResistivity   jarak³·massa·waktu⁻³·arus⁻²
+
+@ 0 1 0 08322d97f82f27711e36dc40bdd686df
++   entry .Energy   jarak²·massa·waktu⁻²
+
+@ 0 1 0 1898cac3f2bf0a710e2d1f82b00a6a39
++   entry .Entropy   jarak²·massa·waktu⁻²·suhu⁻¹
+
+@ 0 1 0 12f577dd5aa8904307bd3f1642c00350
++   entry .Force   jarak·massa·waktu⁻²
+
+@ 0 1 0 04e8e417dc90c95207433c520440d880
++   entry .Frequency   waktu⁻¹
+
+@ 0 1 0 155a86dada5e58f90f8bf64e40dcdf84
++   entry .Illuminance   jarak⁻²·luminositas
+
+@ 0 1 0 05744ff83bd22bc10192fedd3aa3c1f3
++   entry .Impedance   jarak²·massa·waktu⁻³·arus⁻²
+
+@ 0 1 0 08f41af7fe4eb5801b445b29c9e6043f
++   entry .Inductance   jarak²·massa·waktu⁻²·arus⁻²
+
+@ 0 1 0 0bab04b3eab1c02a122e32fd49df64c3
++   entry .Jerk   jarak·waktu⁻³
+
+@ 0 1 0 0ffcd483279ba6b30fd0766868c6a245
++   entry .Jounce   jarak·waktu⁻⁴
+
+@ 0 1 0 19a46b514264157e1f239af2c5352f03
++   entry .LinearDensity   jarak⁻¹·massa
+
+@ 0 1 0 0bf1cd0c2c1f411801f52d6a34d906b8
++   entry .MagneticFlux   jarak²·massa·waktu⁻²·arus⁻¹
+
+@ 0 1 0 19abed7dfa8fc93e08fc3d4af23ba367
++   entry .MagneticFluxDensity   massa·waktu⁻²·arus⁻¹
+
+@ 0 1 0 16f47993d671190f0f7e87db5202588d
++   entry .MagneticMoment   jarak²·arus
+
+@ 0 1 0 0a44d759ae4a228c014f8ffdc8836331
++   entry .Magnetization   jarak⁻¹·arus
+
+@ 0 1 0 1e226d3976d1cd0e09c1ce49a956553c
++   entry .MassDensity   jarak⁻³·massa
+
+@ 0 1 0 1e6a2de50d8e3cc80289c6f8b0c7f724
++   entry .MolarConcentration   jarak⁻³·zat
+
+@ 0 1 0 051233f85b84e7311ce4ba7139efd0b4
++   entry .MolarEntropy   jarak²·massa·waktu⁻²·suhu⁻¹·zat⁻¹
+
+@ 0 1 0 0e95e91ecc23a19111e82cc3ed0adf21
++   entry .MomentOfInertia   jarak²·massa
+
+@ 0 1 0 1e6a9d60df0551ea1d705e998740efc4
++   entry .Momentum   jarak·massa·waktu⁻¹
+
+@ 0 1 0 0dbc934a9607999b14dd2c49cd00cecc
++   entry .OpticalPower   jarak⁻¹
+
+@ 0 1 0 18f6d8df0c266d121445eb713e39731d
++   entry .Permeability   jarak·massa·waktu⁻²·arus⁻²
+
+@ 0 1 0 0b777f9ddfe6837b15b5056492d1df0b
++   entry .Permittivity   jarak⁻³·massa⁻¹·waktu⁴·arus²
+
+@ 0 1 0 068181bfb95c4bfd0a0eeca2f7eb606c
++   entry .Pop   jarak·waktu⁻⁶
+
+@ 0 1 0 0bb35618f720598d0c2ecb5bb91567e3
++   entry .Power   jarak²·massa·waktu⁻³
+
+@ 0 1 0 1d389dae16ae9b8e1158975b6d785b72
++   entry .Pressure   jarak⁻¹·massa·waktu⁻²
+
+@ 0 1 0 0d2d20a7abcaf57e123126c4cfc76fc4
++   entry .Radiance   massa·waktu⁻³
+
+@ 0 1 0 14714d26a31503d0182294304319c457
++   entry .ReactionRate   jarak⁻³·waktu⁻¹·zat
+
+@ 0 1 0 1f0f7795003a9ee7079d7062b722a087
++   entry .Reluctance   jarak⁻²·massa⁻¹·waktu²·arus²
+
+@ 0 1 0 1b287a7286edf6a00fde783d64db0a89
++   entry .SpecificEnergy   jarak²·waktu⁻²
+
+@ 0 1 0 029947ddfa9bf83105e297e3f26995f6
++   entry .SpecificHeatCapacity   jarak²·waktu⁻²·suhu⁻¹
+
+@ 0 1 0 0075a8f7b64bdf0b0421f9aa85d11dbe
++   entry .SpecificVolume   jarak³·massa⁻¹
+
+@ 0 1 0 1d1740b2b26b00981081edeecfa07a3e
++   entry .Spin   jarak²·massa·waktu⁻¹
+
+@ 0 1 0 0df22bc4ad90f1ae0faa708639af103d
++   entry .SurfaceTension   massa·waktu⁻²
+
+@ 0 3 0 01c7894b220ea59c04e5126527e7ba9f
++   entry .TemperatureGradient   jarak⁻¹·suhu
++   entry .temperatureGradient   `temperature gradient`
++   entry .ThermalConductance   jarak²·massa·waktu⁻³·suhu⁻¹
+
+@ 0 1 0 03112c6244ebc1b51e417f1b28224660
++   entry .ThermalConductivity   jarak·massa·waktu⁻³·suhu⁻¹
+
+@ 0 1 0 08ec26cb55d1a6471eea0df6134bcaa4
++   entry .ThermalResistance   jarak⁻²·massa⁻¹·waktu³·suhu
+
+@ 0 1 0 0ef9908c88f13cd416824f9614080c62
++   entry .ThermalResistivity   jarak⁻¹·massa⁻¹·waktu³·suhu
+
+@ 0 1 0 13d5f8071ec3a76e18a7b63dfb1da257
++   entry .Velocity   jarak·waktu⁻¹
+
+@ 0 1 0 099a28a5d14d343b1f6f02bf4c088095
++   entry .Volume   jarak³
+
+@ 0 1 0 046afa740a83e5da12163d441ee89101
++   entry .VolumetricFlowRate   jarak³·waktu⁻¹
+
+@ 0 20 0 069e277113fbebb615d983279506721d
++ entry .Dyne   dyne, satuan CGS untuk gaya, sebuah `MetricUnit`
++ entry .Erg   erg, satuan CGS untuk energi, sebuah `MetricUnit`
++ entry .Barye   barye, sepersepuluh pascal: satuan CGS untuk tekanan, sebuah `MetricUnit`
++ entry .Poise   poise, sepersepuluh pascal-detik: satuan CGS untuk viskositas dinamis, sebuah `MetricUnit`
++     Didefinisikan sebagai sepersepuluh `Pascal`, sehingga secara dimensional merupakan tekanan,
++     bukan viskositas.
++ entry .Galileo   gal, satu sentimeter per detik kuadrat: satuan CGS untuk percepatan, sebuah `MetricUnit`
++ entry .Stokes   stokes, satuan CGS untuk viskositas kinematik, sebuah `MetricUnit`
++ entry .Gauss   gauss, satuan CGS untuk kerapatan fluks magnetik, sebuah `MetricUnit`
++ entry .Maxwell   maxwell, satuan CGS untuk fluks magnetik, sebuah `MetricUnit`
++ entry .Oersted   oersted, 79.577 ampere per meter: satuan CGS untuk kuat medan magnet, sebuah `MetricUnit`
++ entry .Gilbert   gilbert, 0.796 ampere: satuan CGS untuk gaya gerak magnet, sebuah `MetricUnit`
++ entry .Biot   biot, sepuluh ampere: satuan CGS untuk arus, sebuah `MetricUnit`
++ entry .Emu   satuan elektromagnetik untuk magnetisasi, ampere per meter persegi, sebuah `MetricUnit`
++ entry .Franklin   franklin, 3.34×10⁻¹⁰ coulomb: satuan CGS untuk muatan, sebuah `MetricUnit`
++ entry .Debye   debye, 3.335×10⁻³⁰ coulomb-meter: satuan momen dipol listrik, sebuah `MetricUnit`
++ entry .Lambert   lambert, satuan CGS untuk luminans, sebuah `MetricUnit`
++ entry .Phot   phot, satuan CGS untuk iluminans, sebuah `MetricUnit`
++ entry .Langley   langley, 41840 joule per meter persegi, sebuah `MetricUnit`
++ entry .Kayser   kayser, bilangan gelombang satu per sentimeter, sebuah `MetricUnit`
++ entry .Darcy   darcy, 0.987×10⁻¹² meter persegi: satuan permeabilitas, sebuah `MetricUnit`
+
+@ 0 1 0 0a815b4119023a9a0da9101b1b573c7e
++ entry .Minutes   menit, satuan `Time`: `Minutes[power]`
+
+@ 0 6 0 0e790cdda03c1fd508212eb225336260
++       Simbol `min`; enam puluh detik. Tidak ada nilai `Minute` di sini (nama itu adalah radix
++       milik aviation), sehingga satu menit adalah `Quantity[Minutes[1]](1.0)`, dan
++       `(60*Second).normalize[Minutes[1]]` adalah satu menit.
++   entry .designation   simbol `min`
++   entry .ratio   `Ratio[Seconds[1] & Minutes[-1], 60.0]`: satu menit adalah enam puluh detik
++ entry .Hours   jam, satuan `Time`: `Hours[power]`
+
+@ 0 5 0 098b577b18c7b2591aebf8174d969424
++       Simbol `h`; 3600 detik. Satu jam adalah `Quantity[Hours[1]](1.0)`, dan
++       `10*Kilo(Metre)/Quantity[Hours[1]](1.0)` adalah `Quantity[Metres[1] & Hours[-1]]`.
++   entry .designation   simbol `h`
++   entry .ratio   `Ratio[Seconds[1] & Hours[-1], 3600.0]`: satu jam adalah 3600 detik
++ entry .Days   hari matahari, satuan `Time`: `Days[power]`
+
+@ 0 4 0 13e80c08f09d576b1abfa53ee4e4e537
++       86400 detik. Nilai satuannya adalah `SolarDay`.
++   entry .designation   simbol `d`
++   entry .ratio   `Ratio[Seconds[1] & Days[-1], 86400.0]`: satu hari adalah 86400 detik
++ entry .SiderealDays   hari sideris, satuan `Time`: `SiderealDays[power]`
+
+@ 0 3 0 033d00a23c1a572d16f54d706d4f19d1
++       86164.0905 detik, rotasi Bumi relatif terhadap bintang-bintang. Tidak memiliki nilai satuan
++       dan tidak memiliki `Designation`.
++   entry .ratio   `Ratio[Seconds[1] & SiderealDays[-1], 86164.0905]`: satu hari sideris adalah 86164.0905 detik
+
+% 0 1 0 146474f3019a88371bfdbc0d1ccfde49

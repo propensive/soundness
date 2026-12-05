@@ -1,0 +1,1593 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1f5833b64febbc391dfd68b455ef5b25
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 07810fa37386b2841145bd095841df34
++ info   타입 있는 값으로서의 CSS: 실제 문법에 맞춰 검사되는 스타일시트, 선택자, 속성
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 069510c983c180ea1dbd5740495f3c14
++     _Cataclysm_은 CSS(스타일시트, 그 규칙과 선택자, 그리고 속성의 값)를 타입 있는 값으로
++     표현하며, 브라우저가 무시하도록 내버려 두지 않고 각 속성의 실제 문법에 맞춰 검사합니다.
++     브라우저는 CSS를 결코 거부하지 않습니다. 철자가 틀린 속성이나 잘못된 값은 아무 일도 하지
++     않는 방식으로 실패합니다. 여기서는 같은 실수가 런타임에 텍스트를 읽을 때는 `Css.Error`가
++     되고, `css"…"` 리터럴이나 `Css.Style(…)` 생성자에 썼을 때는 컴파일 오류가 됩니다. 둘 다
++     육백 개가 넘는 속성에 대한 MDN 데이터의 값 정의 구문에 맞춰 검사됩니다.
+
+@ 0 9 0 1dd74f4461c977dd14de6fc8d94343bc
++     중심 타입은 `Css`입니다. `Css.Node`(규칙, 선언, at-규칙)의 리스트로 된 스타일시트로,
++     `read[Css]`로 텍스트에서 읽고, `css"…"` 보간자로 작성하며, `+`로 잇고, `formatting`
++     패키지에서 이름으로 고른 `Css.Formatting` 아래에서 `show`로 렌더링합니다. 규칙의 선택자는
++     `Selector`들의 `SelectorList`이며, 각 선택자는 `Selector.Combinator`로 이어진
++     `Selector.Simple` 부분들의 `Selector.Compound`로, Selectors Level 4 전체를 다룹니다. 속성
++     값에는 타입이 있습니다. 길이, 각도, 시간, 그리드 flex는 CSS 자체의 단위로 된
++     물리량이고(`4.0*Px`, `90.0*Deg`, `200.0*Ms`, `2.0*Fr`), 색은 16진수 세 쌍으로 렌더링되며,
++     `Css.Convertible` 타입클래스는 어떤 값 정의 타입에 어떤 네이티브 타입이 허용되는지를
++     정합니다.
+
+% 2 1 0 1a257b602f1fee4e0b752b96f1b70b87
+
+% 3 1 0 0aacf5c7c1e2ef2d1ddec05a106f7565
+
+% 4 1 0 1238f33caae5a3c71f32cef7fce1a5f1
+
+% 5 1 0 0359ba011e66231d1a3b756e79ace53b
+
+% 0 1 0 0b014b2c52185b23001af5573e592715
+
+% 0 1 0 1dbeabf7faf35a0207e7efe71a3bb312
+
+% 1 1 0 028065ec59253bd214e476227eea4848
+
+% 0 1 0 03c376ea4340b39b1946e5f08dffe69c
+
+% 0 1 0 12c3817e848da3db000fb963c091dfa1
+
+% 0 1 0 02e3d7ad5804118f18c3d2c26bf57487
+
+% 0 1 0 043231e68ecb1c9e01b3b2150977aa79
+
+% 0 1 0 0d01e097593e8eb8047158bf73bd9ca1
+
+% 1 1 0 12a6040a24546d660d668b8c881464b4
+
+@ 0 4 0 1d6766da4be6647913ec34be27a1c55e
++     읽기는 첫 번째 결함에서 멈추지 않고 모든 결함(알 수 없는 속성, 잘못된 값, 끝나지 않은
++     주석)을 하나의 `Css.Errors`로 누적하므로, 스타일시트를 한 번에 고칠 수 있습니다. 오류에는
++     `errorDiagnostics.stackTracesDiagnostics` 같은 `Diagnostics`가 스코프에 필요합니다.
+
+@ 0 1 0 1c2315358367c5db196b18bacc02b83e
++     이 라이브러리는 세 개의 소스 집합으로 나뉩니다.
+
+@ 0 13 0 01b86c7132a5e90d1935d62809b2a4fd
++     - `cataclysm.core`: `Css`와 그 노드, 오류, 키워드, `Css.Convertible`. 선택자
++       모델(`SelectorList`, `Selector`, `Selector.Compound`, `Selector.Simple`, …). 속성
++       데이터셋(`PropertyDef`, `Css.Syntax.Matcher`, `Css.Syntax`, `ValueToken`, `Css.Outcome`).
++       단위(`Px`, `Rem`, `Vw`, `Pct`, `Deg`, `Fr`, …). `css"…"` 보간자. `classes`와 `ids` 확장.
++       그리고 `formatting`과 `construables` 패키지. JVM, Scala.js, Scala Native용으로
++       컴파일됩니다.
++     - `cataclysm.fonts`: `Web` 매체와 그 서체 프로비전(`Web.linked`, `Web.imported`,
++       `Web.local`, 일반 글꼴 계열), `FontFace`, `Css.fontFace`와 `Css.fontFaces`, 그리고
++       phoenicia `Face`나 `Font`를 그것을 선택하는 `Css.Style`로 바꾸는 `style` 확장.
++     - `cataclysm.html`: honeycomb 바인딩. `inlineStyle`은 `Css.Style`을 `style` 속성으로 쓸 수
++       있게 하고, `cssBindings.checkedBinding`과 함께 쓰는 `Styles`는 코드가 컴파일될 때
++       템플릿의 모든 클래스 이름과 id 이름을 클래스패스에 있는 스타일시트와 대조해 검사합니다.
+
+@ 0 5 0 02e17f91ed1c8d1913eef9d1ee919f45
++     모든 것이 `soundness` 우산 모듈로 내보내집니다. `formatting`, `construables`,
++     `cssBindings` 패키지는 우산 모듈 자체의 같은 이름 패키지와 합쳐지며, `import soundness.*`는
++     given을 임포트하지 않으므로 그 given들은 이름으로 임포트합니다. 프로그램은 스타일시트를
++     렌더링하기 전에 `import formatting.indentedCssFormatting`(또는 `compactCssFormatting`)을
++     쓰고, 클래스 이름 검사를 켜려면 `import cssBindings.checkedBinding`을 씁니다.
+
+% 0 1 0 07ce35ed5adcf912137e4969eb82aa49
+
+% 0 1 0 1e76a5bc6f0eb468009d699aed48f969
+
+% 0 1 0 0dd1f832fb8c066609e118cb295c1e2f
+
+% 0 1 0 1b8b5a251a8376950c2b1b40128db44e
+
+% 0 1 0 127fa8577891928b1c4c2f045c784deb
+
+% 0 1 0 1bd33b1ba6cc0bb10f3bb8f198e4cf9e
+
+% 0 1 0 05d54a31471a1d230b48892305a6d3ce
+
+@ 0 1 0 01bbbd690e12eb2c000782917ac32410
++ entry .Css   스타일시트: 규칙, 선언, at-규칙의 리스트로, 읽고, 쓰고, 잇고, 렌더링함
+
+% 1 1 0 136b8849e2f8bbf409ab28ab3008984d
+
+@ 0 6 0 168fe9b0434d714a11d4751e499a8c85
++       `Css`는 값으로서의 스타일시트입니다. 그 `#rules`는 `Css.Node`이며, 각각은 파싱된
++       `SelectorList`와 본문을 갖춘 규칙, 속성과 그 값의 선언, 또는 이름, 프렐류드, 선택적
++       본문을 갖춘 at-규칙입니다. 텍스트를 읽어서(`.aggregable`), `css"…"` 보간자로, 글꼴로부터
++       `Css.fontFace`로, 또는 노드로부터 직접 만듭니다. 두 스타일시트는 `+`(`.addable`)로 이어
++       두 규칙 리스트를 모두 담은 하나가 됩니다.
+
+% 2 1 0 1192de110b3c8e55022837b6be00015a
+
+% 3 1 0 037ba08fce5d53300def16d5525d07f9
+
+% 4 1 0 11ea339f5674227e12ee30f3903320c4
+
+% 5 1 0 0bb9f456f3aefe10058c9f2af9eaf66f
+
+% 1 1 0 08f6eccee8d2c96b1f8e7d0b180960c8
+
+% 0 1 0 1ed2830211ce9d8a004a8e9f2cfe0fab
+
+% 0 1 0 0dee864c9f6372d519615db2552f2fde
+
+% 0 1 0 18f2111631ed00fe0d4cff22198faeec
+
+% 0 1 0 13d5fd7b18071a781219a5be4f3dc8f0
+
+% 1 1 0 01470bc32e860e400e2b8e5fcc272953
+
+@ 0 7 0 1c83e5cb6e6ca54f02bb0d5395786c47
++       읽기는 모든 선언을 속성의 문법에 맞춰 검증하고 모든 문제를 `Css.Errors` 하나에 누적하여,
++       끝에서 한 번 발생시킵니다. 렌더링은 스코프에 있는 `Css.Formatting`을 거칩니다.
++       `formatting.indentedCssFormatting`은 각 규칙과 선언을 들여쓴 별도의 줄에 놓고,
++       `formatting.compactCssFormatting`은 필수가 아닌 모든 문자를 없앱니다. 렌더링 결과는
++       `show`(`.showable`), 지연된 `Stream[Text]`(`.streamable`), 또는 HTTP `text/css`
++       본문(`.media`)입니다. 어느 스타일에서든 마지막 선언을 포함한 각 선언 뒤에 `;`가 옵니다.
+
+@ 0 4 0 1907c4649b564c571d2efdb8bc8b97ec
++       컴패니언에는 또한 치환에 쓸 타입 있는 값으로서 CSS 전역 키워드(`.inherit`, `.initial`,
++       `.unset`, `.revert`, `.revertLayer`)와 색 키워드(`.transparent`, `.currentColor`), 인라인
++       스타일을 위한 `.Style` 생성자, `.Convertible` 타입클래스, `.Syntax` 문법 타입, 그리고
++       `.Error`들이 있습니다.
+
+% 0 1 0 155d931f148ccac60ccc59a389e97b03
+
+% 1 1 0 11991a81ee71faaf17bb6a7ddc29ba8b
+
+% 0 1 0 1f88529129e197f613ba16389aeb2267
+
+% 0 1 0 11f9dd4bdb9d48741676827e28912b4a
+
+@ 0 7 0 1cf499503d2b46fb19890116cff87b34
++   entry .aggregable   텍스트에서 스타일시트를 읽으며, 모든 `Css.Error`를 하나의 `Css.Errors`로 누적함
++       텍스트를 `read[Css]`할 수 있게 하는 given입니다. 파싱은 모든 선언을 검증하며(속성은 알려진
++       것이어야 하고, 그 값은 속성의 문법을 만족해야 합니다), `track` 아래에서 실행되므로 각
++       `Css.Error`는 파싱을 멈추지 않고 누적되고, 끝에서 그 모두를 담은 `Css.Errors` 하나가
++       발생합니다. 완전히 유효한 스타일시트는 아무것도 발생시키지 않고 `Css`를 돌려줍니다.
++       `Tactic[Css.Errors]`와 `Diagnostics`가 스코프에 필요합니다.
+
+% 2 1 0 1b9332c42957904f0b8a52b91ac0fa0e
+
+% 3 1 0 021aa0602baf40e31740726eca48e9e2
+
+% 4 1 0 1b6c37c8e9c750061658a3f80f339956
+
+% 5 1 0 0490e819ae59e9cb0b9efea8e42aa841
+
+% 0 1 0 11027fce74fad78903fa89ddaa262c78
+
+% 0 1 0 0b8f2e07d4c19ddc0a13c131ad26c2ae
+
+% 0 1 0 0cb1ef552c2a79fb03dea1870d33cecb
+
+% 1 1 0 013e3e092d67b4221e995dfff9b76907
+
+@ 0 4 0 011d66183fad0553175ec738e991729b
++       사용자 정의 속성(`--name`)은 정의 없이 받아들입니다. 매처가 구현하지 않은 타입을 문법에
++       쓰는 값은 조용히 통과시키지 않고 `UnsupportedValue`로 보고합니다.
++   entry .Formatting   스타일시트를 렌더링하는 방식: 줄 바꿈과 들여쓰기를 넣거나, 간결하게
+
+% 1 1 0 008da007572e478d1f38006613174426
+
+@ 0 7 0 0d29f620ed0a56f307b5f1b8194a8fbf
++         `Css.Formatting`은 렌더링이 각 규칙과 선언을 들여쓴 별도의 줄에 놓을지(`#newlines`), 그리고
++         `:` 뒤와 `{` 앞에 미관용 공백을 넣을지(`#spaces`)를 정합니다. `Css`의 `Showable`,
++         `Streamable`, `Media` 인스턴스는 각각 이를 컨텍스트 값으로 받으므로, 렌더링하려면
++         스코프에 하나가 있어야 합니다. 표준적인 두 가지는 `formatting.indentedCssFormatting`(둘
++         다 켬)과 `formatting.compactCssFormatting`(둘 다 끔)이며 이름으로 임포트하고,
++         `Css.Formatting(newlines, spaces)`로 그 밖의 것을 만듭니다.
+
+% 2 1 0 16d8090b072a1659081c318d43984b3a
+
+% 3 1 0 0e5accbf7522106c03ee770545cae12c
+
+% 4 1 0 07da06d43d5ef99f056db17ea60481ad
+
+% 5 1 0 092aa883f49df90d1957174fe543e7a8
+
+% 0 1 0 0795dadc4571c07c10992f14d10d7e93
+
+% 2 1 0 164af54cf5c4578d1e15fa6708660f91
+
+% 0 1 0 185126c59ec9115e040f741858f0fdd6
+
+% 0 1 0 146ddad6baf7650a000763f5d824ad52
+
+% 2 1 0 07dbd12b8e200b930361b5d7b1cd3659
+
+% 0 1 0 036c2537c44262f718d7ae0561bb0e09
+
+% 0 1 0 0bf685bf123631011095e3c27eac8995
+
+% 1 1 0 1a058ef924b516fb19264eb10f3447b9
+
+% 0 1 0 13421b03ae58513a079ac2c7eb922fd2
+
+@ 0 11 0 0b62871f02deafac08e7f401587b1279
++     entry .apply   주어진 줄 바꿈과 공백 선택을 따르는 포매팅
++     entry #newlines   각 규칙과 선언을 들여쓴 별도의 줄에 놓을지 여부
++     entry #spaces   각 `:` 뒤와 각 `{` 앞에 공백을 넣을지 여부
++   entry .Node   스타일시트의 노드 하나: 규칙, 선언 또는 at-규칙
++       스타일시트가 담는 세 종류의 노드를 나타내는 열거형입니다. `Rule(selector, body)`는 파싱된
++       `SelectorList`와 하위 노드들로 된 본문을 갖춘 규칙이므로, 중첩된 규칙이 그대로 표현됩니다.
++       `Declaration(property, value)`는 속성 하나와 그 값이며, 둘 다 텍스트이고, 주석은 제거되고
++       공백은 정규화됩니다. `At(name, prelude, body)`는 이름(`@` 제외), 프렐류드 텍스트, 본문으로
++       된 at-규칙이며, 본문은 `@import url("x.css");` 같은 문장형 at-규칙이면 `Unset`이고
++       `@media screen { … }` 같은 블록형 at-규칙이면 노드 리스트입니다.
+
+% 2 1 0 1fdaefcaa7f496721a3cfa6fe2e68850
+
+% 3 1 0 16d9e95b9a6a970714a8134eb2b536d4
+
+% 0 1 0 06a707affab00f8014cd1d73980e3f8e
+
+% 0 1 0 09d1e48e204a39571e6f9116092ab652
+
+% 0 1 0 0fedb8efbdb4e9ea092ef59013b0b202
+
+% 0 1 0 15315b59c8776cd11622e421a63d394c
+
+% 1 1 0 1a47bb0d039feb2e00dca2c42ff485b6
+
+@ 0 25 0 19aa7f0d3f146299123396b2e2b72b2a
++       직접 만든 노드는 검증되지 않습니다. 검사되는 경로는 `read[Css]`와 `css"…"`입니다.
++   entry .streamable   서빙용으로 스타일시트를 `Stream[Text]`로 지연 렌더링함
++       `Css`를 청크 단위로 스트리밍할 수 있게 하는 given이므로, 큰 스타일시트도 결코 텍스트
++       하나로 보관되지 않습니다. 스트림이 소비되는 동안 생산자가 작업에서 렌더링 결과를 씁니다.
++       `Monitor`, `Probate`, `Css.Formatting`이 스코프에 필요하며, `.media`와 짝을 이루어
++       스타일시트를 HTTP 응답으로 서빙합니다.
++   entry .showable   스코프의 `Css.Formatting` 아래에서 스타일시트를 텍스트로 렌더링함
++       `css.show`는 스타일시트 전체를 `Text` 하나로 씁니다. 규칙과 선언의 레이아웃은 포매팅이
++       정합니다. `formatting.indentedCssFormatting`은 블록마다 규칙 하나를 두 칸 들여쓰기와 끝의
++       줄 바꿈과 함께 주고, `formatting.compactCssFormatting`은 `a{color:red;}`를 줍니다.
++       렌더링은 왕복 변환됩니다. 자신의 렌더링 결과에서 다시 읽은 스타일시트는 원본과 같습니다.
++   entry .interpolator   `css"…"` 뒤에 있는 `Interpolable`, `cataclysm.css` 참조
++       `css"…"` 리터럴을 확장하는 컨텍스트 보간자 given입니다. 결과 타입은 투명합니다. 맨 선언만
++       담은 리터럴은 `Css.Style`이고, 선택자나 at-규칙이 있는 리터럴은 `Css`입니다. 직접
++       호출하지 않으며, `StringContext`에 대한 `css` 확장이 그 겉면입니다.
++   entry .addable   `css + css`: 두 규칙 리스트를 순서대로 담은 스타일시트 하나
++       `Addable` given입니다. `css"a { … }" + css"b { … }"`는 두 규칙을 모두 담은 스타일시트이고,
++       `stylesheet + Css.fontFace(font)`는 글꼴의 at-규칙을 페이지 자체의 스타일 뒤에 붙입니다.
++   entry .media   HTTP용 스타일시트의 미디어 타입: `text/css; charset=UTF-8`
++       `Media` given이므로, `Css`는 올바른 콘텐츠 타입을 가진 응답 본문으로 서빙되며
++       `.streamable`을 통해 스트리밍됩니다.
++   entry .Style   인라인 `style="…"` 속성을 위한 선언 집합, 코드가 컴파일될 때 검사됨
+
+% 1 1 0 17ee461165e53d4212741f04874febee
+
+@ 0 5 0 1ab114043833e9cb07ff96d13ee4e2f8
++         `Css.Style`은 선택자가 없는 속성–값 쌍의 리스트로, 요소의 `style` 속성을 위한 것입니다.
++         이름 있는 인자로 만들며, 각 이름은 camelCase 속성 이름이고(kebab-case로 변환되어
++         `borderWidth`는 `border-width`가 됩니다), 각 값은 속성이 받아들이는 값 정의 타입을 가진
++         `Css.Convertible`이 있는 어떤 타입이든 됩니다. 길이에는 `4.0*Px`, 색에는 색, 어디에나
++         `Css.inherit`를 쓸 수 있습니다.
+
+% 2 1 0 052616ee7334d3fe1ab9d356cc877ebe
+
+% 3 1 0 1a7760d08c542f001cff893743e0eb2e
+
+% 0 1 0 16234519696ec00e19150ecf53ccdaa9
+
+% 0 1 0 0dfaedb6e96a5e430fdaf862cca82b47
+
+% 0 1 0 18451809714387020aa23527d0361fc5
+
+% 0 1 0 17bcb3d80c1cb32e1456aecc190233e1
+
+% 0 1 0 0653ac124c80f6d51bc1bc3b0234670c
+
+% 0 1 0 17891a815bc686ad1488bcff35ecdfcb
+
+% 0 1 0 0fd15cbe0f8c1bba0dfb1e0106dde0bd
+
+% 1 1 0 13ac435a43806ee3026e226bf1224557
+
+@ 0 7 0 1293d4cb4743278e0980612f9fbfe003
++         데이터셋이 모르는 속성은 컴파일 오류 _cataclysm: `name` is not a known CSS property_가
++         되고, 잘못된 종류의 값은 또 다른 컴파일 오류 _cataclysm: a `length` value is not valid
++         for the `color` property_가 됩니다. 맨 선언만 담은 `css"…"`
++         리터럴(`css"color: red; width: 4px"`)도 `Css.Style`이며, 두 스타일은 `+`로 이어집니다.
++         `cataclysm.html`과 함께 쓰면 `Css.Style`은 honeycomb `style` 속성으로 직접 받아들여지고
++         (`inlineStyle`), `cataclysm.fonts`의 `style` 확장은 phoenicia `Face`를 선택하는 스타일을
++         만듭니다.
+
+% 0 1 0 014b1384a91ba80514911d6179a23d50
+
+% 0 1 0 07ba80a1554ce3471aded571a7f4d248
+
+@ 0 15 0 050deb7b7e19b29900bd1c09e4da73ff
++     entry .of   이미 렌더링된 속성–값 쌍으로 만든 스타일, 검사 없음
++         `Css.Style.of(List(t"font-family" -> t"\"Inter\""))`는 아무 검사 없이 텍스트 쌍으로
++         스타일을 만듭니다. `Css.Style(…)` 매크로와 글꼴 `style` 확장이 내보내는 팩토리이며,
++         데이터셋이 검사할 수 없는 선언을 실어 나르는 방법입니다.
++     entry .applyDynamic   `Css.Style()`: 빈 스타일
++     entry .applyDynamicNamed   `Css.Style(property = value, …)`: 검사되는 이름 있는 인자 생성자
++         `Css.Style(borderWidth = 2.0*Px, color = red)` 뒤에 있는 매크로입니다. 각 이름은
++         리터럴로 읽혀 CSS 속성 이름으로 camelCase가 풀리고, 값의 `Css.Convertible`이
++         소환됩니다. 속성은 데이터셋에 있어야 하며 그 변환 가능 타입의 값을 받아들여야 합니다.
++         그렇지 않으면 코드가 컴파일되지 않습니다.
++     entry .addable   `style + style`: 두 속성 리스트를 순서대로 담은 스타일 하나
++     entry #properties   속성–값 쌍들, 각각 이미 텍스트로 렌더링됨
++     entry #text   `style` 속성 텍스트로서의 선언들: `color: #ff0000; width: 4px`
++         각 쌍은 `name: value`로 렌더링되어 `; `로 이어지며, 끝에 세미콜론은 없습니다.
++   entry .Value   값 정의 타입이 태그로 붙은 렌더링된 CSS 값, `Css.Value of "length"`
+
+% 1 1 0 15981be65be319151e2bfac5302e4b8b
+
+@ 0 6 0 1472ceff838454391e2903d767904e76
++         `Css.Value`는 이미 CSS용으로 렌더링된 텍스트이며, 그 `Topic` 타입 멤버가 만족하는 값 정의
++         타입을 지정합니다. `"length"`, `"color"`, `"time"`, `"angle"`, `"percentage"`,
++         `"number"`, `"integer"`, `"flex"`, 또는 CSS 전역 키워드를 위한 `"*"`입니다. 트레이트는
++         `into`이므로 `Css.Convertible`이 있는 네이티브 값(물리량, 색, `Int`)은 그 주제의
++         `Css.Value of`가 기대되는 곳 어디서나 받아들여지며, `.converter`로 리프트됩니다.
++         `Css.Value(text)`는 텍스트를 주제 없이 감쌉니다.
+
+% 0 1 0 0d1bb26d2146bbbf0944a3085d600fa6
+
+@ 0 24 0 10546eaa6861644716a326f7572e670b
++     entry .apply   이미 렌더링된 텍스트를 주제 없는 값으로 감쌈
++     entry .converter   임의의 `Css.Convertible` 타입을 그 주제의 `Css.Value of`로 리프트하는 `Conversion`
++         제네릭 given 하나이므로, 새로운 변환 가능 타입에는 `Css.Convertible` 인스턴스 하나만
++         필요하며 자체 변환은 필요 없습니다.
++     entry #text   CSS 텍스트로서의 값
++   entry .Keyword   CSS 전역 키워드 `inherit`, `initial`, `unset`, `revert`, `revert-layer`
++       케이스가 `Inherit`, `Initial`, `Unset`, `Revert`, `RevertLayer`인 열거형으로, 모든 속성의
++       유일한 값으로 유효합니다. 소문자 값 `Css.inherit`, `Css.initial`, `Css.unset`,
++       `Css.revert`, `Css.revertLayer`를 통해 사용하며, 이는 맨 `Unset`이 vacuous의 `Unset`과
++       일으킬 충돌을 피합니다. 그 `Css.Convertible`의 주제는 `"*"`이므로, `Css.Style(…)`이나
++       `css"…"`에서 알려진 어떤 속성에도 받아들여집니다.
++   entry .ColorKeyword   색 키워드 `transparent`와 `currentcolor`
++       케이스가 `Transparent`와 `CurrentColor`인 열거형으로, `Css.transparent`와
++       `Css.currentColor`로 사용하며, 주제가 `"color"`인 `Css.Convertible`을 가집니다.
++   entry .inherit   어떤 속성에든 쓸 수 있는 값으로서의 `inherit` 키워드
++   entry .initial   어떤 속성에든 쓸 수 있는 값으로서의 `initial` 키워드
++   entry .unset   어떤 속성에든 쓸 수 있는 값으로서의 `unset` 키워드
++       vacuous의 `Unset`을 가리지 않도록 소문자로 이름 붙였습니다.
++   entry .revert   어떤 속성에든 쓸 수 있는 값으로서의 `revert` 키워드
++   entry .revertLayer   어떤 속성에든 쓸 수 있는 값으로서의 `revert-layer` 키워드
++   entry .transparent   `transparent` 색 키워드
++   entry .currentColor   `currentcolor` 색 키워드
++   entry .Error   CSS 텍스트의 결함 하나, 줄, 열, 사유와 함께
+
+% 1 1 0 06c3c1cb68f6bc1f0b80b4f473d0ecaf
+
+@ 0 6 0 1f084579ffa8c4870a27b6efebc84333
++         오류 `↯/s.90.1`: _invalid CSS at line `n` column `n`: `reason`_이며, 사유 자체의 번호가
++         하위 코드입니다. 스타일시트를 읽거나 선택자, 문법, 값을 파싱하는 동안 발견된 문제마다
++         하나씩 발생합니다. `read[Css]`는 이를 모두 `Css.Errors`로 모으고, `SelectorList.parse`와
++         `Css.Syntax.Matcher.check`는 `Tactic[Css.Error]`를 통해 `Css.Error` 하나를 발생시킵니다.
++         생성하려면 `Diagnostics`가 필요합니다.
+
+% 2 1 0 0b47c26dd99ca38b00c23c0d0be03b56
+
+% 3 1 0 0318b808bd7a64da0f21f587e04ec87a
+
+% 4 1 0 17f21349a82b947400acffadb3ffc5e5
+
+% 5 1 0 1aaf28139e72c02c0515b86ace202b69
+
+% 0 1 0 008c4875626e08c00a3d5719dc6185fc
+
+% 0 1 0 0777326cdce2c61100e39c530edf78b4
+
+% 1 1 0 118bbb0ba9aaf01504e69832c9d226ea
+
+% 0 1 0 199d8570e7eb59dc0e0dc55a8037a8e8
+
+@ 0 1 0 197d6754ae7f5c75116d7cc176416a9e
++     entry .Reason   CSS가 유효하지 않았던 이유: 각각 번호가 붙은 아홉 종류의 결함
+
+% 1 1 0 03b9dc4c8e1bdebf0fdbd9d2178062e3
+
+@ 0 1 0 00d2fb736573525c1462c169294409fb
++           `Reason`은 `#number`를 가진 `Clarification`이며, 이 번호가 오류의 하위 코드가 됩니다.
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 4 0 04af6999f7a3c8f2148ac6a8f2bbcb05
++           column  케이스
++           column  코드
++           column  메시지
++           column  비고
+
+% 0 1 0 16bfc7654963ac8e0f33de3199ef0d63
+
+% 0 1 0 16788bef4b0475f20f40b9a517a9ddd9
+
+% 0 1 0 13a199f694608e1a1785cc238d8f266c
+
+% 0 1 0 068b2b0ea0adc4a1114ae978467baa03
+
+@ 0 1 0 1345781c2bcc687705f1866a368a7e9d
++           row  `EmptySelector`  5  _a selector was expected but none was found_  `{` 앞에 아무것도 없는 규칙
+
+% 0 1 0 11f732d0771ea45a01e5b21e4b936544
+
+% 0 1 0 0978b9ebefd53070004951fecbe5109a
+
+@ 0 2 0 0541151e4d5c8da9066caafc7cf5f327
++           row  `UnsupportedValue(property, types)`  8  _the value of `property` uses an unsupported type_  속성의 문법이 매처가 구현하지 않은 값 타입을 쓰며, 그 타입들은 `types`에 나열됨
++           row  `InvalidName(name)`  9  _`name` is not a valid CSS identifier_  클래스나 id
+
+% 1 1 0 1f8f5da489b3945f063fc0e11ac04b21
+
+@ 0 6 0 00832669e398a8a5106514aa1d524b98
++       entry .communicable   각 사유를 그 메시지로 렌더링함
++       entry #number   사유의 번호, 1부터 9까지이며 오류의 하위 코드가 됨
++     entry #reason   무엇이 잘못되었는지
++     entry #line   결함이 있는 줄, `Ordinal`로
++     entry #column   결함이 있는 열, `Ordinal`로
++   entry .Errors   스타일시트를 읽는 동안 발견된 모든 `Css.Error`, 한 번에 발생함
+
+% 1 1 0 09185f4ded35f1ec188d79181ea1c1b6
+
+@ 0 5 0 1c95e5dd62a786c41f96d0ab96443b70
++         _the CSS contained `n` errors_. 스타일시트 전체를 파싱한 뒤 `read[Css]`(`Css.aggregable`)가
++         발생시키며, 각 결함을 문서 순서대로 `#errors`에 담으므로, 잘못된 선언이 여럿 있는
++         스타일시트는 그 모두를 한꺼번에 보고합니다. 결함이 여럿 있는 문서에서 결함을 하나씩
++         보고하는 것은 린터나 빌드 단계에 맞지 않는 형태이므로 타입이 복수형입니다.
+
+% 2 1 0 0a6793c37fe781cc0e584a3f231ea530
+
+% 3 1 0 0a94eec2f61942751c3081d407992261
+
+% 4 1 0 010ad11590df81ae06dc7def35fd0eff
+
+% 5 1 0 04f86e3f7925cbe61596c696efbe5b48
+
+% 0 1 0 1761800b0ad8298d04d13d53927462e2
+
+% 1 1 0 1d1920b13ed0c33118d47c289a882c7f
+
+@ 0 3 0 1bf2fa2ae4c2322815fcca98e150c1a4
++     entry #errors   결함들, 문서 순서대로
++     entry #+   오류 하나를 더 덧붙인 이 집합
++   entry .Convertible   어떤 네이티브 타입이 어떤 값 정의 타입의 CSS 값으로 렌더링되는지
+
+% 1 1 0 008ca6a59c423ac219d5e842e7f3f26b
+
+@ 0 7 0 1fd7e7d1953a84651cfb01f7325dc497
++         `T is Css.Convertible of "length"`는 `T`가 값 정의 타입 `<length>`를 만족하는 CSS
++         텍스트(`#value`)로 렌더링된다는 뜻입니다. `css"…"`의 모든 치환과 `Css.Style(…)`의 모든
++         인자 뒤에 있는 타입클래스입니다. 매크로는 값 자체의 타입에 대한 인스턴스를 소환하고, 그
++         `Topic`을 읽어, 속성이 그 타입의 값을 받아들이는지 검사하므로
++         `css"a { color: $length }"`는 컴파일되지 않습니다. 제네릭 `Conversion`
++         하나(`Css.Value.converter`)가 임의의 변환 가능 타입을 `Css.Value of Topic`으로
++         리프트하므로, 새 타입에는 여기에 인스턴스 하나만 들면 됩니다.
+
+@ 0 6 0 12b112d9180208491c5a14e8f8c401ca
++         컴패니언의 인스턴스들은 CSS 단위(`Pixels`, `Rems`, `Exs`, `Chs`, 뷰포트 단위, 백분율
++         단위로 된 모든 `Quantity`, 그리고 quantitative 자체의 `Ems`, `Metres`, `Inches`,
++         `Points`, `Picas`, `Seconds`), 각도와 flex 단위, `Int`와 `Double`, 키워드, 그리고
++         `Chromatic` 인스턴스가 있는 모든 색을 다룹니다. 숫자는 불필요한 `.0` 없이
++         렌더링되며(`12.0px`가 아니라 `12px`), 변환된 물리적 길이가 부동소수점 잡음을 흘리지
++         않도록 소수점 여섯째 자리에서 반올림됩니다.
+
+% 2 1 0 0dd59ffc2177ae15191a1f021854832d
+
+% 3 1 0 1f37bb86c8f3d38e121d1cf3260d3787
+
+% 0 1 0 1d1dd5f871464c8418e211e5e71ffd1f
+
+% 0 1 0 1c49fccedb6a18f1181f92c8c2c3a538
+
+% 0 1 0 19b19d14f72935330e83da7dcff433c5
+
+% 0 1 0 13a1763fa87e92f118c57630aa45137a
+
+% 1 1 0 0251985269c0a3a3049d78b4ad74a492
+
+@ 0 4 0 01fac1821cb5ab43154e46b80ef9df22
++         사용자 정의 인스턴스의 주제는 속성의 문법이 명시하는 것이어야 합니다. `"length"`,
++         `"color"`, `"percentage"`, `"number"`, `"integer"`, `"time"`, `"angle"`, `"flex"`는
++         문법에 맞춰 검사되며, 그 밖의 주제는 검사 없이 받아들여집니다.
+
+% 0 1 0 1386a1370919716110b2b850716783a6
+
+% 0 1 0 07a2e320d6a2e7af1b5e1f20fb2bc4a2
+
+@ 0 37 0 164705d2a3b77de619c3d19ad1562656
++     entry .pixels   `<length>`로서의 `Pixels` 물리량: `4px`
++     entry .ems   `<length>`로서의 (quantitative의) `Ems` 물리량: `2em`
++     entry .rems   `<length>`로서의 `Rems` 물리량: `2rem`
++     entry .exs   `<length>`로서의 `Exs` 물리량: `1ex`
++     entry .chs   `<length>`로서의 `Chs` 물리량: `40ch`
++     entry .vws   `<length>`로서의 `ViewportWidths` 물리량: `100vw`
++     entry .vhs   `<length>`로서의 `ViewportHeights` 물리량: `100vh`
++     entry .vmins   `<length>`로서의 `ViewportMins` 물리량: `50vmin`
++     entry .vmaxes   `<length>`로서의 `ViewportMaxes` 물리량: `50vmax`
++     entry .metres   `<length>`로서의 임의의 물리적 길이(`Metres` 물리량), `mm` 단위로
++         `Distance` 물리량(`3.0*Cm`, `10.0*Mm`, `1.0*Metre` 또는 quantitative의 어떤 길이로든
++         쓴 것)은 CSS가 `cm`, `mm`, `m`를 똑같이 읽으므로 밀리미터로 렌더링됩니다. `3.0*Cm`은
++         `30mm`입니다. 인치, 포인트, 파이카는 자체 단위를 유지합니다.
++     entry .inches   `<length>`로서의 `Inches` 물리량: `1in`
++     entry .points   `<length>`로서의 `Points` 물리량: `12pt`
++     entry .picas   `<length>`로서의 `Picas` 물리량: `1pc`
++     entry .percents   `<percentage>`로서의 `Percents` 물리량: `50%`
++     entry .chromatic   `Chromatic` 인스턴스가 있는 임의의 색을 `<color>`로, 16진수로 렌더링함
++         anticipation의 `Chroma`와 iridescence의 모든 색 형태(`Srgb`, `Hsl`, `Cielab`, …, 그리고
++         `rgb"#3344ff"` 리터럴)를 그 `Color.chromatic` 인스턴스를 통해 다루며, 각각 빨강, 초록,
++         파랑 채널을 0–255로 제한하여 여섯 자리 16진수 세 쌍으로 렌더링합니다. 인스턴스는 색의
++         어떤 상위 타입에 대해서도 찾으므로, 형태로부터 `Chromatic`을 얻는 색 클래스도
++         `Css.Style(…)`이 값의 정확한 타입을 요구할 때 찾아집니다.
++     entry .seconds   `<time>`으로서의 임의의 시간(`Seconds` 물리량), `ms` 단위로
++         `200.0*Ms`는 `200ms`이고, `1.5*S`는 `1500ms`입니다.
++     entry .degrees   `<angle>`로서의 `Degrees` 물리량: `90deg`
++     entry .radians   `<angle>`로서의 `Radians` 물리량: `1rad`
++     entry .turns   `<angle>`로서의 `Turns` 물리량: `0.5turn`
++     entry .flexes   `<flex>`로서의 `Flexes` 물리량: `2fr`
++     entry .integer   `<integer>`로서의 `Int`
++     entry .decimal   `<number>`로서의 `Double`, 불필요한 `.0` 없이
++     entry .keyword   CSS 철자로 나타낸 `Css.Keyword`, 모든 속성에 유효함
++         주제는 `"*"`이며, 속성 검사는 알려진 어떤 속성에 대해서도 이를 받아들입니다.
++     entry .colorKeyword   `transparent` 또는 `currentcolor`로서의 `Css.ColorKeyword`
++     entry #value   네이티브 값을 CSS 텍스트로 렌더링함
++   entry .Syntax   CSS 값 정의 구문으로 된 속성의 값 문법, 트리로
+
+% 1 1 0 1da14e63c935b2340591ec064f796812
+
+@ 0 4 0 037f8d752d8e36460da8f47202fd71fc
++         `<line-width> || <line-style> || <color>` 같은 값 정의 구문 문자열(MDN 데이터셋에서 모든
++         속성의 허용 값을 기술하는 표기법)을 파싱한 형태이며, `Css.Syntax.Matcher`는 구체적인
++         값을 이에 맞춰 매칭합니다. `PropertyDef#grammar`는 속성의 `Css.Syntax`입니다.
+
+@ 0 10 0 05030362c8d802a01cc399a85cb549db
++         케이스들은 표기법을 따릅니다. `Keyword(name)`은 `auto` 같은 리터럴 식별자이고,
++         `Literal(token)`은 `/`, `,` 또는 따옴표로 감싼 `'+'` 같은 리터럴 토큰이며,
++         `Type(name, bounds)`는 `<length>`나 `<integer [1,4]>`로 경계는 원문 그대로 보관합니다.
++         `Property(name)`은 다른 속성의 문법에 대한 참조 `<'border-width'>`이고,
++         `Function(name, body)`는 함수 표기 `rgb( <number>#{3} )`이며, `Sequence(terms)`는 순서대로
++         나란히 놓기이고, `OneOf(options)`는 `|` 결합자(정확히 하나), `AnyOf(terms)`는 `||`
++         결합자(하나 이상, 순서 무관), `AllOf(terms)`는 `&&` 결합자(전부, 순서 무관)입니다.
++         `Repeated(term, min, max, separated)`는 배수 지정자 `?`, `*`, `+`, `{m,n}`, `#`(쉼표
++         구분)이며 제한이 없으면 `max`가 `Unset`이고, `Mandatory(term)`은 `!` 배수 지정자입니다.
+
+% 2 1 0 10169b8d97ea61760408678017d39302
+
+% 3 1 0 14a6b9e9fcaa1c9a13ee179a4639fdaa
+
+% 0 1 0 1c8a1f422922e8240f1896c3e015d21a
+
+% 1 1 0 1b3dbba6fc98b72a17aeda64f24ddda6
+
+@ 0 2 0 02aa6566c5711204046e89dcb59441fb
++         우산 모듈에서 stenography의 `Syntax`와 충돌하지 않도록 최상위가 아니라 `Css` 아래에
++         있습니다.
+
+% 0 1 0 1d0446be19eb7adf0e482ef490a27b14
+
+% 0 1 0 026b7fb46772449f1ed46aae6ce41462
+
+@ 0 2 0 0d3d6df6921ce97e07cbb50ff9ebe5c3
++   entry #rules   스타일시트의 노드들, 순서대로
++     entry .Matcher   속성 값을 그 문법에 맞춰 검사함: 유효, 무효, 또는 지원되지 않음
+
+% 1 1 0 00a70d75ba8457391414de0bc9e9b47c
+
+@ 0 11 0 056f5650113d0cc31af4bbf5dd39411f
++           `Css.Syntax.Matcher.check(property, value)`는 값을 토큰화하고(`ValueToken`) 속성의
++           `Css.Syntax`에 맞춰 백트래킹하며 매칭합니다. 복합 `<type>`은 MDN `syntaxes.json`
++           데이터셋에서 해석하고, 말단 기본 타입(`<length>`, `<percentage>`, `<number>`,
++           `<integer>`, `<angle>`, `<time>`, `<resolution>`, `<frequency>`, `<flex>`, `<ratio>`,
++           `<string>`, `<url>`, `<hex-color>`, 식별자 타입들)은 토큰 수준에서 매칭합니다. 결과는
++           `Outcome`입니다. `Valid`, `Invalid`, 또는 문법이 매처가 복합 타입으로도 기본 타입으로도
++           구현하지 않은 타입에 이르렀을 때의 `Unsupported(types)`이므로, 문법에서 구현되지 않은
++           구석은 조용히 통과하거나 실패하지 않고 보고됩니다. 이것이 `read[Css]`, `css"…"`,
++           `Css.Style(…)`이 모든 선언에 적용하는 검사입니다.
+
+@ 0 4 0 1e201df391ff98131a03b939dcca8516
++           임의 치환 함수 `var()`나 `env()`를 담은 값은 치환 대기 중인 값과 마찬가지로 항상
++           유효합니다. CSS 전역 키워드는 모든 속성의 유일한 값으로 유효하며, `calc()`, `min()`,
++           `max()`, `clamp()`와 그 밖의 수학 함수는 숫자 기본 타입이 기대되는 곳 어디서나
++           받아들여집니다.
+
+% 0 1 0 1347c58a42787fa91b2b19aa23e9089b
+
+% 1 1 0 06b2b3821b59f61500c87df20de0e769
+
+% 0 1 0 169a67029de3597111dd5ef561c10396
+
+% 0 1 0 1012e0401a4235931db671ec67f92f61
+
+% 0 1 0 03dfaca54a3b71b4088823f8e16f3484
+
+% 0 1 0 19250033e5fa0ece1479d8b37786414a
+
+% 0 1 0 10496e97d0f59c0702e448bf2160c270
+
+% 1 1 0 12c93b2706510cd21872d68bf2ce46d3
+
+% 0 1 0 0efb5e5172f3856800dcc3db18225d0d
+
+% 0 1 0 05d3a9ace20b225011950a8083d8975a
+
+% 0 1 0 086b29a4778fb6be12cac90fea05a216
+
+@ 0 5 0 0c2181a169f5ba1e137578f26a0a450e
++       entry .check   값을 속성의 문법에, 또는 `Css.Syntax`에 직접 맞춰 검사함
++           오버로드가 둘 있습니다. `check(property: PropertyDef, value)`는 속성의 파싱된 문법을
++           쓰고, `check(grammar: Css.Syntax, value)`는 임의의 문법을 씁니다. 둘 다
++           `Tactic[Css.Error]`가 필요하며, 이 오류는 값의 텍스트를 토큰화할 수 없을 때(끝나지
++           않은 문자열)에만 발생합니다.
+
+@ 0 4 0 180483d5490337ca08e1ac6f23276bc8
++   entry .Outcome   값을 문법에 맞춰 검사한 결과: `Valid`, `Invalid` 또는 `Unsupported`
++       `Css.Syntax.Matcher.check`가 돌려주는 열거형입니다. `Valid`와 `Invalid`는 확정된
++       판정이고, `Unsupported(types)`는 매처가 검증할 수 없었던 값 정의 타입들을 지정하며,
++       `read[Css]`는 이를 `Css.Error.Reason.UnsupportedValue`로 보고합니다.
+
+@ 0 7 0 1b400e3c3319883006f8dfa8729becfe
++ entry .css   `css"…"` 보간자: 코드가 컴파일될 때 검사되는 스타일시트나 인라인 스타일
++     `css"a { color: red }"`는 `Css`이고, 선택자 없이 맨 선언만 담은
++     `css"color: red; width: 4px"`는 `Css.Style`입니다. 결과 타입은 투명하며 내용에 따라
++     정해집니다. 리터럴은 코드가 컴파일되는 동안 `read[Css]`와 같은 검사로 파싱되고
++     검증됩니다. 알 수 없는 속성, 속성의 문법을 만족하지 않는 값, 끝나지 않은 주석이나 문자열,
++     잘못된 선택자는 컴파일 오류가 되며, 결함이 있는 줄과 열에서 보고됩니다.
+
+@ 0 8 0 0d3abc69314df2641b6263cac69ae728
++     치환에는 타입이 있습니다. **값** 위치에서 `$value`는 선언의 값 전체여야 하며, 그 타입에는
++     속성이 받아들이는 주제를 가진 `Css.Convertible`이 있어야 합니다. `color`에는 색,
++     `width`에는 길이, `transition-duration`에는 시간, 그리고 어디에나 CSS 전역 키워드입니다.
++     **선택자** 위치에서 `$name`은 `Name[CssClass]`나 `Name[DomId]`여야 하며, 이는 클래스
++     선택자(점과 이름)나 id 선택자(해시와 이름)로 렌더링되고 리터럴 텍스트와 복합될 수
++     있습니다(`div$button`). 그 밖의 위치(속성 이름, at-규칙 프렐류드, 또는 값 안에서 리터럴
++     텍스트와 섞인 경우(`margin: $width 0`))는 컴파일 오류입니다.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 0c8e70bf2437f7730f7b39c33f6f43ef
++       label 컴파일될 때 검사되는 리터럴 스타일시트
+
+% 1 1 0 1b02fab7a85088ee071c98206d7fc438
+
+% 2 1 0 019c679383089de2180c18171befb00f
+
+% 0 1 0 0aa0eda6dcda95d51d762d7fdd376ecf
+
+% 1 1 0 079ce60b3094a6ef067cf91954446c59
+
+@ 0 1 0 1ba70d013b74dbe91501177047a67b91
++       label 값에 치환된 색과 길이
+
+% 1 1 0 01cd5ae16189355e013370978d28112d
+
+% 2 1 0 17081356650e685d18aaf98e8b46ad93
+
+% 4 1 0 04a20c70d1b516a90a478028d0067ba0
+
+% 5 1 0 01b3ce7c349740b4066f5aa820379279
+
+% 0 1 0 05c64818bb601362085cb37a2cda11ef
+
+% 1 1 0 042c8e31f524000f16473a39107ab498
+
+@ 0 1 0 10a7f6ffe295f1050c923b44954285b7
++       label 선택자에 치환된 클래스 이름
+
+% 1 1 0 18df31a39a8496551273b6f7392aa689
+
+% 2 1 0 13942dd81dce9ca917cfb582acb95952
+
+% 4 1 0 0a72e390a626ebd9023fdc58cfd753f0
+
+% 5 1 0 0787760edd216a520b4245fe4031e429
+
+% 6 1 0 1ffebc23edc976010b6c3599e1534257
+
+% 0 1 0 19204601251d48040c6721af4adc99d7
+
+% 1 1 0 15f491b954453c0c0925e34efa186009
+
+@ 0 1 0 08386460acbc195c0e1ed695734dec0c
++       label 타입이 잘못된 치환은 컴파일되지 않음
+
+% 1 1 0 0a88442ebea951071bee4e47c6d29c46
+
+% 2 1 0 02dff1e227079d8f1379b59924869e92
+
+% 4 1 0 0d83be61ab054cf01b0d8811f540cc6a
+
+% 5 1 0 11acd002cee6fe2b09366a516ad2bad1
+
+% 6 1 0 01490461c186a04c01d38abe69b44f3e
+
+% 0 1 0 1f164169f6b5e1d61a9a5394fe759501
+
+% 0 1 0 0a13e4a3017b1f2b119dab972e32971c
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 3 0 0dda9743d00fbb9a1d073abb9f300f8e
++     결과는 파싱된 노드로 만든 `Css`이며, 각 치환은 런타임에 그 `Css.Convertible`을 통해
++     렌더링되므로 `css"a { color: $red }"`는 `t"a { color: #ff0000 }".read[Css]`와 같습니다.
++     스타일시트는 `+`로 이어지며, 인라인 스타일도 마찬가지입니다.
+
+@ 0 6 0 100d615c96ee5bc803ea4c36ef8a60e3
++ entry .classes   스타일시트의 선택자가 언급하는 클래스 이름들, `Set[Name[CssClass]]`로
++     `Css`에 대한 확장입니다. 다른 규칙과 at-규칙 본문 안에 중첩된 규칙을 포함한 모든 규칙과,
++     `:is()`, `:where()`, `:not()`, `:has()`, `:nth-child(… of …)`의 선택자 리스트 인자를
++     순회하며 각 `Selector.Simple.Class`를 모읍니다. `Styles`와 `cssBindings.checkedBinding`이
++     HTML 템플릿의 클래스 이름을 대조해 검사하는 집합이 이것입니다.
+
+% 2 1 0 1bcc9823b4d9ce55004a998a6a99fba0
+
+% 3 1 0 14f63afcfde333ac10f348d2ad541331
+
+% 4 1 0 0374ae47aceb40ea05565c698add238b
+
+% 5 1 0 1154b2e9c8b4d8740b750ce5acd4e047
+
+% 0 1 0 0f04776eed85fc821f3a0e662fdf2c73
+
+% 0 1 0 142af66c11a50d2e102a01ae90861bee
+
+% 1 1 0 163038994d2627e21013954a94f3995b
+
+@ 0 3 0 08b5b65c3732dd6e1ae15932083ad04a
++ entry .ids   스타일시트의 선택자가 언급하는 id 이름들, `Set[Name[DomId]]`로
++     `Css`에 대한 확장으로, `Selector.Simple.Id` 부분에 대한 `classes`의 짝입니다. 아무리 깊이
++     중첩되어 있어도 모든 선택자 리스트의 모든 id 선택자를 모읍니다.
+
+@ 0 1 0 0ca9228f0bc7615f1bf516c9e041b5fc
++ entry .formatting   스타일시트의 두 가지 표준 렌더링, 각각 이름으로 임포트하는 given
+
+% 1 1 0 0de3241572bfec6f1a4a6229a36305c7
+
+@ 0 3 0 19e90fd9813e7b0c0871a7e742ff6d81
++       `Css`를 렌더링하려면 스코프에 `Css.Formatting`이 필요하며, `import soundness.*`는 아무것도
++       가져오지 않습니다. 프로그램은 이들 중 하나를 이름으로 임포트하거나, 자신만의
++       `Css.Formatting(newlines, spaces)`를 지역 given으로 바인딩합니다.
+
+% 2 1 0 0b725675bf1222831d95207992f983a1
+
+@ 0 1 0 111d95d52c2ff33b11ad745df3b0669b
++       alternative 들여쓰기
+
+% 1 1 0 0e5468dda34c539e0927db36e44bd2b2
+
+% 2 1 0 124a90d7384ad360019e9671381ff0cb
+
+% 3 1 0 00729481344fc36c0a07ffb9228797d2
+
+% 4 1 0 09dde44d19c9b53f12e393424d3e5fb6
+
+% 6 1 0 02a4d189c6605bc0091a693598962989
+
+% 8 1 0 09acd21a2f6a5b9a0395df8b44e440ec
+
+% 0 1 0 06cd5fa85ead98060d34bda35ddde442
+
+% 0 1 0 08124e87a7d06c741e676479cc61a536
+
+@ 0 1 0 0595e598221146b1165c699509e4abe3
++       alternative 간결
+
+% 1 1 0 12b1f2e7519fc2c708515716d18d30a0
+
+% 2 1 0 0308e45cd2f79ed6011e3b3aee16bbab
+
+% 3 1 0 0381fc73316444e908d79e6a12e6afa4
+
+% 4 1 0 04f07c20ced178420b9a6dca9bcc6c7f
+
+% 6 1 0 0439ae00ebaebd61149ecf9be5f532d0
+
+% 8 1 0 1f539e33627c693e051f90cf67680075
+
+% 0 1 0 05f5b9421db7b90b0e9e3f2841dbe9b7
+
+% 0 1 0 016b6c73e667be1813aecb9d2ff07097
+
+% 1 1 0 0281a551ca92c3bb150ff47a16879772
+
+% 2 1 0 098f5efcc745d9ad19bd29efe8133a96
+
+@ 0 7 0 1621495164e096d81dc734183414bb6f
++   entry .indentedCssFormatting   블록마다 규칙 하나, 선언은 들여쓴 줄에, 끝에 줄 바꿈
++       `Css.Formatting(newlines = true, spaces = true)`: 각 `{` 앞과 각 `:` 뒤에 공백 하나,
++       수준마다 두 칸 들여쓰기, 최상위 규칙 사이에 빈 줄 하나, 그리고 마지막 줄 바꿈입니다.
++   entry .compactCssFormatting   줄 바꿈도 미관용 공백도 없음: `a{color:red;}`
++       `Css.Formatting(newlines = false, spaces = false)`. 블록의 마지막 선언을 포함한 모든 선언
++       뒤에는 여전히 `;`가 옵니다.
+
+@ 0 1 0 15ece9bc601c31c510ec7735ec2f0b45
++ entry .construables   스타일시트를 위한 미디어 타입 구성, 이름으로 임포트하는 given
+
+% 1 1 0 1358bdde28d0f9581dc49098f2c66b67
+
+@ 0 5 0 181519e1262c383713e80a0ede882b22
++       다른 라이브러리들도 채우는 `Construable` 패키지입니다. 여기 있는 given은 주어진 미디어
++       타입의 본문을 값으로 구성할 수 있게 합니다.
++   entry .cssConstruable   `text/css` 본문으로부터 `Css`를 구성함
++       `"text/css" is Construable to Css`: HTTP 본문이나 미디어 타입이 있는 그 밖의 CSS 텍스트
++       소스를 `Css.aggregable`을 통해 `Css`로 읽습니다.
+
+@ 0 1 0 00fe4d4904c3384913885fc06841df9f
++ entry .SelectorList   쉼표로 구분된 선택자 리스트, 규칙의 프렐류드
+
+% 1 1 0 0fdc7195c25ac353154660ac5c81cab7
+
+@ 0 5 0 17d8e8acbc54aaed09678c03312225e0
++       CSS 선택자의 세 수준 중 가장 느슨한 것입니다. `SelectorList`는 쉼표로 구분된 대안들을
++       담으며, 각 대안은 `Selector`(복잡 선택자: 결합자로 이어진 복합 선택자들)이고, 그 각
++       `Selector.Compound`는 이어진 `Selector.Simple` 부분들입니다. `Css.Node.Rule`이 지니는
++       것이 이것이며, `:is()`, `:not()`, `:has()`, `:where()`가 인자로 받는 것도 이것입니다.
+
+% 2 1 0 13852ea3d821814a052677ed1e978cff
+
+% 3 1 0 1230d45761f386d11577888a246b6067
+
+% 4 1 0 1f6728342b38caea1239a6190135e70a
+
+% 5 1 0 0f0a4ed3d59073e40f9d034e77df79af
+
+% 0 1 0 07dac6a9768e7d3f03b5307a985e74dc
+
+% 0 1 0 11f0e944e021a65b084e64cf12e867f8
+
+% 0 1 0 066e02f0885d2c130c3a404daddea0b7
+
+% 1 1 0 10cfe677a0cdc8710c37d89f2aa51fb3
+
+@ 0 5 0 154e99f52d8c47c50cccc7310ae20fc4
++       파서는 Selectors Level 4를 따릅니다. 열 결합자 `||`를 포함한 다섯 결합자 모두, 네임스페이스가
++       있는 타입 선택자와 속성 선택자, 모든 속성 매처와 `i`/`s` 수식어, 중첩된 선택자 리스트를
++       갖는 함수형 의사 클래스, `odd`, `even`, `of` 절을 갖는 `An+B` 인자, 그리고 중첩 선택자
++       `&`입니다. 잘못된 선택자는 `Css.Error`를 발생시킵니다.
+
+% 0 1 0 0f4885655bd85e700e6edf26459d456a
+
+% 0 1 0 130cea9ab6bbacd11ba99433a99fee63
+
+% 0 1 0 17c50e0f9e7997960642a37f81c30e3b
+
+@ 0 14 0 021693a79a97004a17bb995b8eb8a8ea
++   entry .showable   선택자 사이에 `, `를 넣어 리스트를 렌더링함
++   entry .focusable   선택자 리스트를 `css selector` 전략을 쓰는 tarantula 포커스로 쓸 수 있게 함
++       `Focusable` given이므로, 브라우저 자동화 조회에서 텍스트 대신 파싱된 선택자를 받을 수
++       있습니다.
++   entry .parse   선택자 텍스트를 파싱하며, 잘못되었으면 `Css.Error`를 발생시킴
++       `Tactic[Css.Error]`가 필요합니다. 텍스트는 `read[Css]`가 주석을 제거한 뒤의 규칙
++       프렐류드처럼 주석이 없고 공백이 정규화된 것으로 간주합니다. 완전한 선택자 리스트 뒤에
++       남은 입력은 `UnexpectedChar`이고, 빈 리스트는 `EmptySelector`입니다.
++   entry .unsafeRead   `css"…"` 확장이 쓰는 파싱, `Unsafe`로 게이트됨
++       보간자가 확장 시점에 이미 파싱한 텍스트로부터 런타임에 규칙의 선택자를 다시 만들므로
++       실패할 수 없습니다. `Unsafe` 토큰이 이를 단언합니다. 임의의 텍스트는 `.parse`를
++       거칩니다.
++   entry #selectors   대안들, 순서대로
+
+@ 0 1 0 163865b53faef6ef1bac16006c505b2c
++ entry .Selector   복잡 선택자: 머리 복합 선택자와 그 뒤의 결합자–복합 선택자 단계들
+
+% 1 1 0 01ec5d6d7a5edd7017306f5027f1fb65
+
+@ 0 4 0 0ab8aeac4abbe60b1ad76cd5574bf284
++       `Selector(lead, head, rest)`는 `ul > li a` 같은 선택자입니다. 그 `#head`는 첫 번째
++       `Compound`(`ul`)이고, `#rest`는 뒤따르는 단계들로, 각각 `Combinator`와 그것이 닿는
++       `Compound`입니다(`li`로 가는 `Child`, `a`로 가는 `Descendant`). `#lead`는 상대 선택자,
++       즉 `:has(> img)`의 `>`에서만 설정되며, 그 밖에는 `Unset`입니다.
+
+% 2 1 0 0e48303ae1c7115e168b31776a3fb60b
+
+% 3 1 0 10d6ea5298519fd211100d0e76846ca9
+
+% 0 1 0 08c4f3d812be396e0c3ea6104b05f826
+
+% 0 1 0 04f7b019c1f4522e0436c803e38336ab
+
+% 0 1 0 154952d1ec5d9d4b1c06bcd3e795b943
+
+% 0 1 0 038ff332b3343a151d0deb6e06cecf9f
+
+% 1 1 0 0eaa8a0dcb34c3931df09f7468ffda65
+
+% 1 1 0 09402fd84985227516e549717a8ecba4
+
+% 0 1 0 02614ea18f2de5aa1511a8d05e6f9434
+
+@ 0 4 0 15ed835fda00ecd70415bf146c1761d1
++   entry .showable   선택자를 렌더링하며, 자손 결합자를 제외한 모든 결합자 둘레에 공백을 넣음
++   entry #lead   상대 선택자의 앞 결합자, 또는 `Unset`
++   entry #head   첫 번째 복합 선택자
++   entry #rest   머리 뒤의 단계들, 각각 결합자와 그것이 닿는 복합 선택자
+
+@ 0 1 0 09b276293d0406ad0719d6b22611461b
++   entry .Compound   복합 선택자: 사이에 아무것도 없는 단순 선택자들, `li.item:hover`
+
+% 1 1 0 0403478717ac0c6210e5b2cb049feaac
+
+@ 0 7 0 010a1e6d1ef9d2aa0069f3430c290c21
++         결합자도 공백도 없이 묶인 `Simple` 부분들의 연속입니다. 타입 선택자나 전체 선택자가
++         있으면 먼저 오고, 그 뒤에 id, 클래스, 속성 선택자, 의사 클래스, 의사 요소가 옵니다.
++         `Compound(List(Simple.Type(Unset, t"a"), Simple.PseudoClass(t"hover", Unset)))`는
++         `a:hover`입니다.
++     entry .showable   부분들을 이어 붙여 렌더링함
++     entry #parts   단순 선택자들, 순서대로
++   entry .Simple   단순 선택자 하나: 타입, 클래스, id, 속성, 의사 클래스, 의사 요소, `*` 또는 `&`
+
+% 1 1 0 101c9d266cbc250800c3af4642152533
+
+@ 0 7 0 1f05807b50db4e760ed1a93ca4475d8e
++         여덟 종류의 단순 선택자를 나타내는 열거형입니다. `Universal(namespace)`는 선택적
++         네임스페이스 `Prefix`를 갖는 `*`이고, `Type(namespace, name)`은 `div`나 `svg|rect` 같은
++         요소 이름이며, `Id(name)`은 `Name[DomId]` 타입의 id 선택자(해시와 이름)이고,
++         `Class(name)`은 `Name[CssClass]` 타입의 클래스 선택자(점과 이름)입니다. `Nesting`은 중첩된
++         규칙의 `&`이고, `Attribute(namespace, name, test)`는 `^="https" i` 같은 선택적
++         `AttributeTest`를 갖는 `[name]`이며, `PseudoClass(name, argument)`는 선택적
++         `PseudoArgument`를 갖는 `:hover`나 `:nth-child(2n+1)`이고, `PseudoElement(name,
++         argument)`는 `::before`입니다.
+
+% 2 1 0 11aef3ba7f39f5e6069709031e3cdb94
+
+% 3 1 0 176c176a02168d76187fe48747cff13a
+
+% 0 1 0 0e98122967f320ad065c2370c39c9b71
+
+% 0 1 0 076db4ed83b2322d00d5ceac3ee39cfc
+
+% 0 1 0 185db11603769c830586a7fd79c373c2
+
+% 1 1 0 17fcc179ed92503019c6c650e58cafa4
+
+@ 0 3 0 00bff296fe9ef8df1172d2c44104a08f
++         클래스 이름과 id 이름은 `Name`이므로, 유효한 CSS 식별자가 아닌 이름은 파싱할 때
++         거부되고(`Css.Error.Reason.InvalidName`), `Css`에 대한 `classes`와 `ids`는 이를 타입
++         있는 값으로 돌려줍니다.
+
+% 0 1 0 1cf8a0429ccc56e413f1ddc109bddd26
+
+% 0 1 0 0afef677894ac0751b0157cf520abec2
+
+% 0 1 0 038f1466212e87a01d1927776a52dcc8
+
+@ 0 9 0 190779c347effb0f1fb451c3c82faab9
++     entry .showable   각 종류를 CSS로 렌더링함: `*`, `div`, id 또는 클래스 선택자, `&`, `[a^=b i]`, `:is(…)`, `::before`
++         `An+B` 인자는 정규화됩니다. `1n`은 `n`으로, `-1n`은 `-n`으로, `a`가 0이면 맨 `b`로
++         렌더링됩니다. 속성 값은 따옴표 없이 렌더링됩니다.
++   entry .Combinator   두 복합 선택자의 관계: 자손, 자식, 다음 형제, 후속 형제, 또는 열
++       Selectors Level 4의 다섯 결합자를 나타내는 열거형입니다. `Descendant`(공백),
++       `Child`(`>`), `NextSibling`(`+`), `SubsequentSibling`(`~`), `Column`(`||`)입니다.
++       `Selector#rest`는 머리 뒤의 각 복합 선택자와 결합자 하나를 짝짓습니다. 컴패니언의
++       `showable` given은 각각을 그 기호로 렌더링하며, 자손 결합자는 공백 하나로 렌더링합니다.
++   entry .AttributeTest   속성 선택자의 오른쪽: 매처, 값, 수식어
+
+% 1 1 0 0d9e3135c8916f7d0d5bee9cc5933fca
+
+@ 0 21 0 105b5ea8dbe68482120e563285d7a2d5
++         `AttributeTest(matcher, value, modifier)`는 `[href^="https" i]`의 `^="https" i`입니다.
++         `AttributeMatcher`, 비교하는 값(따옴표 없이), 그리고 선택적인 대소문자 구분 수식어
++         `i` 또는 `s`입니다. 검사가 없는 `Simple.Attribute`인 `[disabled]`는 대신 `Unset`을
++         담습니다.
++     entry #matcher   값을 비교하는 방식
++     entry #value   비교하는 값, 따옴표 없이
++     entry #modifier   대소문자 수식어 `i` 또는 `s`, 또는 `Unset`
++   entry .AttributeMatcher   속성 선택자가 값을 비교하는 방식: `=`, `~=`, `|=`, `^=`, `$=` 또는 `*=`
++       여섯 매처를 나타내는 열거형입니다. `Exact`(`=`), `Includes`(`~=`, 공백으로 구분된 낱말),
++       `DashMatch`(`|=`, 값 자체 또는 `value-` 접두사), `Prefix`(`^=`), `Suffix`(`$=`),
++       `Substring`(`*=`)입니다. `AttributeTest`는 비교하는 값과 함께 이 중 하나를 담습니다.
++   entry .Prefix   타입, 전체, 속성 선택자의 네임스페이스 접두사
++       세 가지 형태를 나타내는 열거형으로, 서로 다른 뜻이므로 구별해서 보관합니다. `Any`는
++       `*|`(모든 네임스페이스), `Default`는 맨 `|`(네임스페이스 없음), `Named(prefix)`는 선언된
++       네임스페이스 `svg|`입니다. 접두사가 전혀 없는 선택자는 `Unset`을 담습니다.
++   entry .PseudoArgument   함수형 의사 클래스의 인자: 선택자 리스트, `An+B`, 또는 원시 텍스트
++       세 가지 모양을 나타내는 열거형입니다. `Selectors(list)`는 `:is()`, `:where()`, `:not()`,
++       `:has()`의 중첩된 `SelectorList`이므로 그 내용 자체를 검사할 수 있습니다. `Nth(a, b, of)`는
++       `:nth-child()`와 그 형제들의 `An+B`로, `odd`는 `2n+1`로, `even`은 `2n`으로 정규화되고
++       선택적인 `of` 선택자 리스트를 함께 보관합니다. `Raw(text)`는 `:lang(en)` 같은 그 밖의
++       함수의 인자로, 텍스트로 보관합니다.
+
+@ 0 1 0 1b64f832f7e578e0173277da10afaac5
++ entry .PropertyDef   MDN 데이터셋에서 가져온 CSS 속성의 정의: 이름과 값 문법
+
+% 1 1 0 168da26e540bb2fc17e643fc2cd3752a
+
+@ 0 5 0 140024ca9d024f921154cd81ea8cbe16
++       알려진 모든 CSS 속성(빌드 시점에 MDN `css/properties.json` 데이터셋(CC0)에서 라이브러리로
++       컴파일된 육백 개 이상)은 `#name`과 `#syntax`(원시 값 정의 구문 문자열)로 된
++       `PropertyDef`이며, `#grammar`는 이를 필요할 때 `Css.Syntax`로 파싱합니다.
++       `PropertyDef.of(name)`은 속성 하나를 조회하고, `.all`은 표 전체이며 `.list`는 같은 것을
++       데이터셋 순서로 담습니다.
+
+% 2 1 0 08228765f7fcff641cb080b3410a684f
+
+% 3 1 0 1be8dd8431da57420aed9abca240056d
+
+% 4 1 0 12447d1c72aa6b740944f26eb6aca354
+
+% 5 1 0 133cb7a9aa4089f203a5829ce2dd8ffa
+
+% 0 1 0 0b0f81b16134aa9802f93a7bb8f5522c
+
+% 0 1 0 04adf092583363041da1b928e564d9e9
+
+% 0 1 0 031e0eda6d5ceb1509fe20e2154bfa02
+
+% 0 1 0 1042dfed1de4110019d80f925d1c6c41
+
+% 0 1 0 1f431b651d42916502c2a6c263cf0dd1
+
+% 1 1 0 13887cd5746beb7e0f455ca803f15741
+
+@ 0 2 0 13d4c41cee9c4f7a1cd571bf767e3a22
++       사용자 정의 속성(`--name`)은 정의 없이 유효하며 호출하는 쪽의 책임입니다. `of`는 이에 대해
++       `Unset`을 돌려줍니다.
+
+% 0 1 0 1a8a14ab85f11d760e2380a68041b00a
+
+% 0 1 0 091130df2e046a020e378b26cae4a4a5
+
+@ 0 6 0 1997c8251ae9322416b5e8df2d6cc4f5
++   entry .list   알려진 모든 속성, 데이터셋 순서로
++   entry .all   알려진 모든 속성, 이름을 키로 하는 `Dictionary`로
++   entry .of   이름 붙은 속성의 정의, 인식되는 속성이 아니면 `Unset`
++   entry #name   속성의 이름, kebab-case로
++   entry #syntax   데이터셋에 쓰인 그대로의 값 문법, `<length> | auto`
++   entry #grammar   `Css.Syntax`로 파싱한 값 문법, 처음 사용할 때 계산됨
+
+@ 0 4 0 09bc6d42674c3d0b1852b063883b99be
++ entry .ValueToken   속성 값의 토큰 하나: 식별자, 숫자, 차원 값, 문자열, 함수, …
++     매칭에 앞서 속성 값을 쪼갠 단위로, 값에 나타나는 토큰에 대해서는 CSS Syntax Module Level
++     3 토크나이저를 따릅니다. `Css.Syntax.Matcher`가 이를 소비하며, 도구가 값의 어휘적 모양을
++     검사할 수 있도록 공개되어 있습니다. 케이스는 다음과 같습니다.
+
+% 0 1 0 1b6bea430224b167173b77cbfa415e01
+
+@ 0 11 0 1883b0c626334de7150f127668e3c2c2
++     column  케이스
++     column  토큰
++     row  `Whitespace`  공백
++     row  `Ident(value)`  식별자: `auto`, `solid` 또는 `--my-var`
++     row  `Function(name)`  바로 뒤에 `(`가 오는 식별자
++     row  `Hash(value)`  `ff0000`을 담은 `#ff0000`
++     row  `Quoted(value)`  따옴표를 뺀 문자열의 내용
++     row  `Url(value)`  따옴표 없는 `url(…)`
++     row  `Number(value, integer, raw)`  숫자
++     row  `Percentage(value, raw)`  백분율
++     row  `Dimension(value, unit, raw)`  단위가 붙은 숫자: `10px`
+
+% 0 1 0 10feff17d8b2e8ce125cbb444ce19797
+
+@ 0 2 0 06d96a51dbc549c81ccc5f5ff9bbaec7
++     row  `Open`, `Close`  `(`와 `)`
++     row  `Delim(char)`  `/`나 `+` 같은 그 밖의 단일 문자
+
+% 1 1 0 0ee300beb0cd6cc91b2d4f9583171ec4
+
+@ 0 9 0 0fe4cf025239e85802df3840168328c7
++ entry .Px   CSS 픽셀 하나, `Quantity[Pixels[1]]`: 길이는 `4.0*Px`
++     숫자를 곱해 픽셀 단위 길이를 만드는 단위 값으로, `Css.Convertible.pixels`를 통해 `4px`로
++     렌더링됩니다. `Px`는 다른 어떤 차원과도 비율이 없는 새로운 차원이므로 `2.0*Px + 3.0*Cm`과
++     `(1.0*Px).convert[Metres]`는 컴파일되지 않습니다. 픽셀의 물리적 크기는 브라우저가 정할
++     일입니다. 모든 상대 단위와 뷰포트 단위(`Rem`, `Ex`, `Ch`, `Vw`, `Vh`, `Vmin`, `Vmax`,
++     `Pct`), 각도(`Deg`, `Rad`, `Turn`), 그리드 flex(`Fr`)도 마찬가지입니다. 물리 단위 `Cm`,
++     `Mm`, `Pt`, `Pc`와 quantitative 자체의 `Inch`, `Metre`는 `Distance` 차원을 공유하며
++     평소처럼 서로 변환되고, `S`와 `Ms`는 quantitative의 초입니다.
+
+% 2 1 0 093c1b33b2e7dc3802cc6979782a60af
+
+% 3 1 0 05d0e9e444e6e77d193e71c34770e0f4
+
+% 1 1 0 10a8cb6a043cf5a2049209bb9d26b579
+
+% 0 1 0 1e640e86d47efbfe003fbf990f7947c3
+
+% 0 1 0 166b78631fb5e7c61211243523a9d42f
+
+% 1 1 0 0adb8906cb3d351b0f4b0c829083b6c8
+
+@ 0 26 0 1f8194715cce01571b59a4bf043f8189
++ entry .Rem   루트 요소의 글꼴 크기 하나, `Quantity[Rems[1]]`: `2.0*Rem`은 `2rem`으로 렌더링됨
++ entry .Ex   요소 글꼴의 x-높이 하나, `Quantity[Exs[1]]`: `ex`로 렌더링됨
++ entry .Ch   요소 글꼴의 `0` 진행 폭 하나, `Quantity[Chs[1]]`: `ch`로 렌더링됨
++ entry .Vw   뷰포트 너비의 1퍼센트, `Quantity[ViewportWidths[1]]`: `vw`로 렌더링됨
++ entry .Vh   뷰포트 높이의 1퍼센트, `Quantity[ViewportHeights[1]]`: `vh`로 렌더링됨
++ entry .Vmin   뷰포트의 짧은 변의 1퍼센트, `Quantity[ViewportMins[1]]`: `vmin`으로 렌더링됨
++ entry .Vmax   뷰포트의 긴 변의 1퍼센트, `Quantity[ViewportMaxes[1]]`: `vmax`로 렌더링됨
++ entry .Cm   1센티미터, quantitative `Metres`로: `3.0*Cm`은 `30mm`로 렌더링됨
++     새 타입이 아니라 `Metres`의 편리한 크기입니다. `3.0*Cm == 0.03*Metre`이며, 모든 물리적
++     길이는 `Css.Convertible.metres`를 통해 밀리미터로 렌더링됩니다.
++ entry .Mm   1밀리미터, quantitative `Metres`로: `10.0*Mm`은 `10mm`로 렌더링됨
++ entry .Pt   타이포그래피 포인트 하나, `Quantity[Points[1]]`: `pt`로 렌더링됨
++     Quantitative의 `Points`이므로 인치, 파이카, 미터와 서로 변환됩니다.
++ entry .Pc   파이카 하나, `Quantity[Picas[1]]`: `pc`로 렌더링됨
++ entry .Pct   1퍼센트, `Quantity[Percents[1]]`: `50.0*Pct`는 `50%`로 렌더링됨
++     숫자가 아니라 새로운 차원입니다. 백분율은 길이나 `Double`에 더할 수 없으며,
++     `Css.Convertible.percents`는 이를 주제 `"percentage"`로 렌더링합니다.
++ entry .S   1초, quantitative `Seconds`로: `1.5*S`는 `1500ms`로 렌더링됨
++     시간은 어떤 크기로 썼든 밀리초로 렌더링됩니다.
++ entry .Ms   1밀리초, quantitative `Seconds`로: `200.0*Ms`는 `200ms`로 렌더링됨
++ entry .Deg   1도, `Quantity[Degrees[1]]`: `90.0*Deg`는 `90deg`로 렌더링됨
++     각도는 서로 변환되지 않는 새로운 차원들입니다. `1.0*Deg + 1.0*Rad`는 컴파일되지 않습니다.
++ entry .Rad   1라디안, `Quantity[Radians[1]]`: `rad`로 렌더링됨
++ entry .Turn   한 바퀴, `Quantity[Turns[1]]`: `0.5*Turn`은 `0.5turn`으로 렌더링됨
++ entry .Fr   그리드 트랙 여유 공간의 한 몫, `Quantity[Flexes[1]]`: `2.0*Fr`은 `2fr`로 렌더링됨
+
+@ 0 15 0 0d63ba7de70b50eb15e73bb293def779
++ entry .Pixels   CSS 픽셀의 단위, `Pixels[1]`, `CssPixel` 차원 위의
++     `Px`의 단위 타입이며, `Quantity[Pixels[1]]`은 픽셀 단위의 길이입니다. `Power` 타입
++     매개변수는 quantitative의 모든 단위 타입에서처럼 지수입니다.
++ entry .Rems   루트 요소 글꼴 크기의 단위, `CssRootFontSize` 위의
++ entry .Exs   x-높이의 단위, `CssXHeight` 위의
++ entry .Chs   문자 진행 폭의 단위, `CssCharacterWidth` 위의
++ entry .ViewportWidths   뷰포트 너비 백분율의 단위, `CssViewportWidth` 위의
++ entry .ViewportHeights   뷰포트 높이 백분율의 단위, `CssViewportHeight` 위의
++ entry .ViewportMins   뷰포트 최소 변 백분율의 단위, `CssViewportMin` 위의
++ entry .ViewportMaxes   뷰포트 최대 변 백분율의 단위, `CssViewportMax` 위의
++ entry .Percents   백분율의 단위, `CssRatio` 위의
++ entry .Degrees   도의 단위, `CssDegree` 위의
++ entry .Radians   라디안의 단위, `CssRadian` 위의
++ entry .Turns   바퀴의 단위, `CssTurn` 위의
++ entry .Flexes   그리드 flex 몫의 단위, `CssFlex` 위의
+
+@ 0 19 0 0c85157476b97a791fa10506149669e9
++ entry .CssPixel   다른 어떤 차원과도 비율이 없는 CSS 픽셀의 차원
++     독자적인 봉인된 차원이므로, 픽셀 길이는 어떤 물리적 길이나 상대 길이에도 더할 수 없고
++     변환할 수도 없습니다. CSS 전용 차원들(`CssPixel`, `CssRootFontSize`, `CssXHeight`,
++     `CssCharacterWidth`, `CssViewportWidth`, `CssViewportHeight`, `CssViewportMin`,
++     `CssViewportMax`, `CssRatio`, `CssDegree`, `CssRadian`, `CssTurn`, `CssFlex`)은 각각
++     의도적으로 변환할 수 없게 되어 있습니다. 그 물리적 크기는 스타일시트가 아니라 브라우저,
++     글꼴, 또는 뷰포트가 정하기 때문입니다.
++ entry .CssRootFontSize   `rem` 길이의 차원, 변환 불가
++ entry .CssXHeight   `ex` 길이의 차원, 변환 불가
++ entry .CssCharacterWidth   `ch` 길이의 차원, 변환 불가
++ entry .CssViewportWidth   `vw` 길이의 차원, 변환 불가
++ entry .CssViewportHeight   `vh` 길이의 차원, 변환 불가
++ entry .CssViewportMin   `vmin` 길이의 차원, 변환 불가
++ entry .CssViewportMax   `vmax` 길이의 차원, 변환 불가
++ entry .CssRatio   백분율의 차원, 평범한 숫자로 변환 불가
++ entry .CssDegree   도 단위 각도의 차원, 라디안이나 바퀴로 변환 불가
++ entry .CssRadian   라디안 단위 각도의 차원, 변환 불가
++ entry .CssTurn   바퀴 단위 각도의 차원, 변환 불가
++ entry .CssFlex   그리드 flex 몫의 차원, 변환 불가
+
+@ 0 1 0 0eb0db0b7aa8f81913033a3ec608564c
++ entry .internal   `css"…"`와 `Css.Style(…)` 뒤에 있는 매크로 구현
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 15 0 018f5c2ca1a16d630bf2e3d76306c20b
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 매크로에 안정적인 거처를 주기 위해 존재합니다.
++   entry .expand   `css"…"` 뒤의 매크로: 확장 시점에 리터럴을 파싱하고 `Css` 또는 `Css.Style`로 다시 만듦
++       각 치환 자리에 감시 값을 넣어 리터럴 부분들을 잇고, 컴파일 타임에 전체를 파싱하고
++       검증한 뒤(결함은 그 줄과 열에서 보고됩니다), 노드들을 표현식으로 다시 스플라이스합니다.
++       치환 하나만으로 된 선언 값은 타입 있는 값이 되어 `propertyIssue`를 통해 속성과 대조해
++       검사되며, 선택자 안의 치환은 `Name[CssClass]`나 `Name[DomId]`여야 합니다.
++   entry .style   `Css.Style(property = value, …)` 뒤의 매크로
++       각 리터럴 이름의 camelCase를 풀어 속성으로 바꾸고, 값의 `Css.Convertible`을 소환하고,
++       속성이 그 변환 가능 타입의 주제를 받아들이는지 검사한 뒤, `Css.Style.of`를 내보냅니다.
++   entry .topicOf   `Css.Convertible` 인스턴스의 타입이 지니는 값 정의 주제, 또는 빈 값
++   entry .propertyIssue   속성이 어떤 주제의 값을 받아들이면 `Unset`, 그렇지 않으면 그 이유를 말하는 메시지
++       알 수 없는 속성, 또는 속성의 문법이 거부하는 주제의 견본(`"length"`에는 `1px`,
++       `"color"`에는 `#000000`, …)입니다. 주제 `"*"`는 알려진 모든 속성에 대해 받아들여지며,
++       견본이 없는 주제는 검사하지 않습니다.
+
+@ 0 1 0 0d8fc098bc89a68c12f621c1e765daf6
++ entry .Web   조판 매체로서의 웹: 브라우저가 서체를 얻는 방법, 그리고 일반 글꼴 계열
+
+% 1 1 0 1e786ab39f5f92ac14d2893d600b0b9e
+
+@ 0 11 0 0fb32b7cf68e852e1896cb520cb7dd68
++       `Web`은 phoenicia `Medium`입니다. 브라우저가 CSS에 따라 텍스트를 배치하는 매체로, 페이지가
++       서체에 대한 `@font-face`를 지니거나, 그런 스타일시트를 임포트하거나, 일반 글꼴 계열을
++       지정하면 그 서체를 쓸 수 있습니다. 웹용 서체는 given `(Typeface of "Inter") is
++       Typesettable in Web`으로 제공하며, 이는 컴패니언의 팩토리 중 하나(URL에 있는 글꼴 파일에는
++       `.linked`, 글꼴 서비스의 스타일시트에는 `.imported`, 독자가 설치한 글꼴에는 `.local`)로,
++       또는 페이지에 담긴 파일의 경우 phoenicia의 `Typesettable.embedded`를 통해 `in Medium`으로
++       한 번 선언합니다. CSS의 여섯 일반 글꼴 계열(`.sansSerif`, `.serif`, `.monospace`,
++       `.cursive`, `.fantasy`, `.systemUi`)은 이미 여기, 매체의 컴패니언에서 제공됩니다. 이
++       컴패니언은 `(Typeface of "sans-serif") is Typesettable in Web`의 암묵적 스코프에 있으므로,
++       선언도 임포트도 필요 없습니다.
+
+@ 0 6 0 087d7304d880a6b30aaa9622c79fb182
++       `Font in Web`은 페이스와 스코프에 있는 그 서체의 프로비전을 짝지은 것으로, `.font`(또는
++       phoenicia의 `Font.of[Web](face)`)로 만듭니다. 스코프에 프로비전이 없는 서체는 웹 글꼴이 될
++       수 없으며, 프로비전의 범위로 배치할 수 없는 페이스(똑바른 형태만 선언된 파일의 이탤릭)는
++       짝지을 때 `Font.Error`가 됩니다. 그러면 글꼴의 at-규칙은 `Css.fontFace(font)`이고, 페이스를
++       선택하는 선언은 `font.style`입니다.
+
+% 2 1 0 16bc24922b7cc0f005c86c389635d88d
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 039d619bf9240d3317a4d926c3b5dee6
++         label 링크된 글꼴 파일로 웹에 제공되는 서체
+
+% 1 1 0 1995340f1fff09f81fbf3514ac0df656
+
+% 2 1 0 18be736f26df1e29079366bc1698fdeb
+
+% 3 1 0 047bf1a07b90d9e709c96c43f7f99607
+
+% 4 1 0 1dbb3ce86cbf5f511bb85d13204e4fbd
+
+% 6 1 0 1ffc32543e9ca51619e5c9ce0a99442c
+
+% 8 1 0 1977fb8e34ca09fa0f0af18da4d2f67d
+
+% 9 1 0 157f79cecc41af3a11430552e97a9333
+
+% 10 1 0 0db124faba3331f30aa0139e59c16009
+
+% 11 1 0 1625278c475ce34a128a8d258c56ad14
+
+% 1 1 0 0ecc045748105a4c00cb4e652d8d9403
+
+@ 0 1 0 01f2937430ea5de6122c05929733c097
++         label 프로비전과 짝지은 페이스: 웹용 글꼴
+
+% 1 1 0 0fa4888c8c1c8c301e3292149a24ca6c
+
+% 2 1 0 07b49417258f2fa7183db4a09381f115
+
+% 3 1 0 0355c22de0cf18721a24bf1d223f1e6f
+
+% 4 1 0 1b59359efbf26fac1c0bb1e489521051
+
+% 6 1 0 06c45e63c9b7820a098dfe4af956abc1
+
+% 8 1 0 173b3a13d38358491442423d6d08fa2a
+
+% 9 1 0 18bf8daf183e86cd061cc4f57504200c
+
+% 10 1 0 015aa60f87df5ea70d8522ae0190fd95
+
+% 11 1 0 1dda46fc4d1c61fc19f884a5ed186f72
+
+% 13 1 0 0bf7be817b9596d104d845e8fcbd5390
+
+% 1 1 0 0731751560ffa31918ec5113b4618166
+
+@ 0 1 0 1397335d7b61f07c0620ec6dc1c10af3
++         label 페이지에 필요한 at-규칙과 페이스를 선택하는 선언
+
+% 1 1 0 04467541121d1c89179d54fdd6c2537e
+
+% 2 1 0 188160e468f0979f087e18b5f0cda13f
+
+% 3 1 0 1bbb659c27e3f47f09d61c8f645dbdc3
+
+% 4 1 0 0187659025b78a9009da50a373681598
+
+% 6 1 0 051918f4673063bd09902bb122c748bc
+
+% 8 1 0 08ebe3b5686e762905aecbb6ad3d4de3
+
+% 9 1 0 05cb61d350201bcf15ab67252afb5cba
+
+% 10 1 0 15400704a34161b20adbdef9530a6e11
+
+% 11 1 0 06fae3bb85c9bd24006f7e90c05965d7
+
+% 13 1 0 07b7d6ddd19ca3100c0eef39d6e59400
+
+% 0 1 0 0297529c3ba49bdd01f4e0aff5ee6416
+
+% 0 1 0 1d9867411d8fd2431c5a974d35111095
+
+% 0 1 0 071d5e8ae2bc98d80e1451ec1577285c
+
+% 0 1 0 126cf11fdc25fa7e102948834a335567
+
+% 1 1 0 0980e04a570ab26b1543f93d0127ee06
+
+% 2 1 0 0b4d6e5713a968c51daa7b54de22e564
+
+@ 0 6 0 049bb7a47a646cb60f770042f48e549f
++       이름 있는 given의 타입은 제한된 given 타입 문법으로 파싱되며, 이 문법에서는 중위 피연산자가
++       리터럴 타입일 수 없으므로 서체를 괄호로 감쌉니다:
++       `given inter: (Typeface of "Inter") is Typesettable in Web = …`. 브라우저 이외의
++       렌더러(SVG의 `<style>`, PDF)도 쓸 수 있는 프로비전은 `Typesettable in (? >: Web)`을
++       요구하며, `Web` 프로비전과 내장 `Medium` 프로비전이 모두 이를 만족합니다.
+
+% 1 1 0 0cce7d9b4eae472b004d432706a25e12
+
+% 0 1 0 05c8cabf634f0b23118d27e69a40cb1b
+
+% 0 1 0 01f127d5f0a0c64c1bdaa3ac9b67c0fd
+
+@ 0 1 0 1cd8e0a12386afb5193d73e99a82a0ba
++   entry .Provision   값으로서의 웹 프로비전: 소스들과 선언된 범위
+
+% 1 1 0 0804590f42bc84a60d88d1a12029584a
+
+@ 0 32 0 0df8b63a566a8b3119c030156e5b52d0
++         프로비전이 안정적인 타입을 갖도록 `Web`의 모든 팩토리가 돌려주는 클래스입니다.
++         `Web.Provision[family](sources, coverage)`는 `(Typeface of family) is Typesettable in
++         Web`이며, 그 `#sources`는 브라우저가 서체를 얻는 `Typesettable.Source`들이고, 그
++         `#coverage`는 선언된 `Coverage`입니다. `FontFace.rules`는 소스를 하나씩 렌더링합니다.
++     entry #sources   브라우저가 서체를 얻는 곳: 링크, 임포트, 로컬 또는 일반 계열
++     entry #coverage   프로비전이 제공한다고 선언된 굵기, 기울기, 너비, 축
++     entry #Self   제공되는 서체, `Typeface of family`
++     entry #Form   매체, `Web`
++   entry .sansSerif   선언 없이 웹에 제공되는 일반 `sans-serif` 계열
++       브라우저는 각 일반 계열을 자신이 가진 것으로 배치하므로, 이 프로비전은 `Generic` 소스
++       하나와 모든 페이스를 허용하는 `Coverage.Unknown`을 가집니다. at-규칙은 렌더링하지 않으며,
++       `font-family: sans-serif`를 따옴표 없이 렌더링합니다.
++   entry .serif   선언 없이 제공되는 일반 `serif` 계열
++   entry .monospace   선언 없이 제공되는 일반 `monospace` 계열
++   entry .cursive   선언 없이 제공되는 일반 `cursive` 계열
++   entry .fantasy   선언 없이 제공되는 일반 `fantasy` 계열
++   entry .systemUi   선언 없이 제공되는 일반 `system-ui` 계열
++   entry .linked   브라우저가 URL에서 가져오는 글꼴 파일로부터의 프로비전
++       `Web.linked[family](url, coverage, format)`는 `Abstractable across Urls to Text`인 임의의
++       URL 타입(`url"…"`로 만든 `HttpUrl`, 또는 텍스트), 파일이 가진다고 선언된 `Coverage`,
++       그리고 `format()` 힌트를 위한 선택적 `Typesettable.Source.Format`(`Ttf`, `Otf`, `Woff`
++       또는 `Woff2`)을 받습니다. 파일을 손에 넣어 읽을 수 없으므로 선언된 것만 허용되며, 한
++       굵기로 선언된 글꼴은 브라우저가 다른 굵기를 합성하게 두지 않고 그 요청을 거부합니다.
++       `family` 타입 인자는 보통 given의 선언된 타입에서 추론됩니다. `src`가
++       `url("…") format("woff2")`인 `@font-face`로 렌더링됩니다.
++   entry .local   독자가 설치했으리라 기대하는 글꼴로부터의 프로비전
++       `Web.local[family](coverage)`는 `src: local("Name")`으로 서체를 지정하며, 서체의 계열
++       이름은 `family` 리터럴입니다. 독자가 그 글꼴을 가지고 있다는 보장은 없으므로 가장 약한
++       프로비전이며, 그 범위(주어지지 않으면 모든 페이스를 허용하는 `Coverage.Unknown`)는 선언된
++       것만 말해 줍니다.
+
+% 2 1 0 17fa1e0d38e4ddd41e39a95e0ff9fa68
+
+% 3 1 0 05934999dfd98b76111a09540f8a0931
+
+% 4 1 0 18149310ec53a6091b035bd6b83a1882
+
+% 1 1 0 153d7515339ef8d803587bc9d8f544fb
+
+% 0 1 0 0237c1b9d179fa560ecd81c7a9693b5b
+
+% 0 1 0 067b11d41706a4ac09dcffb2362d13dc
+
+% 0 1 0 1701a766acd79f470d91d1ad6c758cd2
+
+% 1 1 0 1cda5002adab070315a8a7ac1c1e3406
+
+@ 0 17 0 0af2834f533cc9ac17f4dca9726d089d
++   entry .imported   글꼴 서비스의 것처럼 서체를 스스로 선언하는 스타일시트로부터의 프로비전
++       `Web.imported[family](url, coverage)`는 스타일시트의 URL(`Abstractable across Urls to
++       Text`인 임의의 타입)과 제공한다고 선언된 범위를 받습니다. 그러면 페이지는
++       `@import url("…");`를 지니며, `Css.fontFaces`는 CSS가 요구하는 대로 이를 다른 모든 규칙
++       앞에 둡니다.
++   entry .sansSerifFont   `Font in Web`으로서의 일반 sans-serif: 실패할 수 없는 기본값
++       `.sansSerif`와 짝지은 `Typeface.SansSerif.face`입니다. 일반 계열은 모든 페이스를
++       허용하므로 짝짓기는 결코 오류를 발생시키지 않으며, 이에 대한 `Css.fontFace`는 비어
++       있습니다.
++   entry .font   스코프에 있는 프로비전과 짝지은 페이스, `Font in Web`으로
++       `Web.font(face)`는 페이스의 서체에 대한 `(Typeface of family) is Typesettable in
++       (? >: Web)` given(웹 프로비전 또는 내장 프로비전)과, 프로비전의 범위로 페이스를 배치할 수
++       없을 때 발생하는 `Tactic[Font.Error]`가 필요합니다. 스코프에 프로비전이 없는 서체는 컴파일
++       오류입니다. 페이스는 인라인 매개변수이므로, 요청이 타입에 들어 있는 페이스
++       (`inter.bold.italic`)와 글꼴 파일이 클래스패스에 있는 프로비전은 코드가 컴파일될 때
++       검사되며, 같은 거부가 컴파일 오류로 보고됩니다. 기대 타입이 이미 매체를 지정하는 곳에서는
++       phoenicia의 `Font(face)`로 충분합니다.
+
+@ 0 1 0 08d3dfe7bfd653e605c6d296d61bc44d
++ entry .FontFace   글꼴의 프로비전에 필요한 `@font-face`와 `@import` 규칙, `Css.Node`로
+
+% 1 1 0 1f162ba3e7666dfc022fc109fb868377
+
+@ 0 10 0 13fd315eddaca39119cbd5222a736de5
++       프로비전의 소스들을 at-규칙으로 렌더링합니다. 내장 글꼴은 `src`가 base-64 `data:`
++       URI(`Opentype`이면 `format("opentype")`과 함께 `font/otf`, 그 밖에는 `format("truetype")`과
++       함께 `font/ttf`)인 `@font-face`가 되므로 스타일시트(또는 이를 담은 SVG)가 자기 완결적이
++       됩니다. 링크된 글꼴은 URL과 형식 힌트를 갖춘 `@font-face`, 로컬 글꼴은
++       `src: local("Name")`을 갖춘 `@font-face`, 임포트된 스타일시트는 `@import url("…");`가
++       되고, 일반 계열은 아무것도 되지 않습니다. 각 `@font-face`는 `font-weight`(굵기 하나 또는
++       `100 900` 범위)를 지니며, 범위의 페이스들이 기본값과 다르면 `font-style`과
++       `font-stretch`도 지니는데, 브라우저의 페이스 매칭이 파일에 있는 것을 찾을 수 있도록 범위의
++       모든 항목에 걸칩니다. 보통은 `Css.fontFace`와 `Css.fontFaces`를 씁니다.
+
+% 1 1 0 08b5a34a8feb295b1322853ac9330934
+
+% 0 1 0 096695ba1e0fa8e9087b1f0cf918cf86
+
+@ 0 4 0 0065336cfd1875bb06e06eeefa42254a
++   entry .rules   한 글꼴의 서체에 대한 at-규칙들, 노드로
++   entry .stylesheet   여러 글꼴에 대한 규칙들의 스타일시트, 서체마다 한 번씩, `@import`가 먼저
++       글꼴의 `List`를 받습니다. 여러 번 나타나는 서체도 규칙은 한 번만 얻으며, 모든 `@import`는
++       CSS가 요구하는 대로 `@font-face`들 앞으로 옮겨집니다.
+
+@ 0 6 0 015833c1cfe2ecf00ea9c6abf042c712
++ entry .fontFace   `Css.fontFace(font)`: 글꼴의 서체를 위해 페이지에 필요한 at-규칙, `Css`로
++     `cataclysm.fonts`에 있는 `Css` 컴패니언에 대한 확장으로, `Font in (? >: Web)`(웹 글꼴, 또는
++     프로비전이 내장 `Medium` 프로비전인 글꼴)을 받아 그에 대한 `FontFace.rules`의 스타일시트를
++     돌려줍니다. 스타일시트 자체의 규칙과 `+`로 이으므로 페이지는 그 스타일이 지정하는 글꼴을
++     지니게 됩니다. 일반 계열은 빈 스타일시트를 줍니다.
+
+% 2 1 0 15753ac2e28c248b1d6fa5befee68a03
+
+% 3 1 0 07ee49716cd297f90168077063bdc354
+
+% 4 1 0 1aa65ece10f7b8f40b850adfe7a6421b
+
+% 5 1 0 16515ab8aa2d6d5312d126545046e705
+
+% 7 1 0 0d543fd2827577b81daf3cc749249273
+
+% 0 1 0 1c40f0e944b40b261a3e7dc0c451c068
+
+% 0 1 0 08d49ac6a1beb64c1ac3ebad0a7323fe
+
+% 1 1 0 16d5aa23739a1ada034b47d622d2dace
+
+@ 0 2 0 1ee968e57ec15d4314e023973273fe4b
++     페이스를 선택하는 선언 `code.style`은 스타일시트의 규칙이 아니라 요소의 `style` 속성을 위한
++     `Css.Style`입니다.
+
+@ 0 3 0 04bce3f5840a790b022f7d8599367b9b
++ entry .fontFaces   `Css.fontFaces(fonts*)`: 여러 글꼴에 대한 규칙들, 서체마다 한 번씩, `@import`가 먼저
++     `cataclysm.fonts`에 있는 `Css` 컴패니언에 대한 확장으로, 주어진 글꼴들에 대한
++     `FontFace.stylesheet`입니다. 그래서 한 서체의 두 페이스를 쓰는 페이지도 그 서체를 한 번만
++     선언합니다.
+
+% 2 1 0 12b4a252b089cdbe0805988b85b7e416
+
+% 3 1 0 1fb94814b932b59f14e3686d1c43ab3b
+
+% 4 1 0 0a10d441308edba70908f3e05a92474c
+
+% 5 1 0 03b8f0098032cfd81c29e441dda19245
+
+% 7 1 0 0c7227874adbdec1177a9d82c5e3b987
+
+% 0 1 0 00bc4a044a70b8f202c55cb40547a199
+
+% 0 1 0 05aff051718afb251de9ed7b47f45728
+
+% 0 1 0 16787f619320e2120cf6f76bf891c974
+
+% 1 1 0 03f1401c4d689e5618b5e5a5274b37d7
+
+@ 0 8 0 0dbab9f85273927a11e33654309e66e5
++ entry .style   phoenicia `Face`나 `Font`를 선택하는 선언, `Css.Style`로
++     `cataclysm.fonts`에 있는 `Face`에 대한, 그리고 (그 페이스를 통한) `Font`에 대한
++     확장입니다. 스타일에는 항상 `font-family`(일반 계열은 따옴표 없이, 그 밖의 이름은 따옴표로)와
++     `font-weight`가 있으며, 기본값과 다른 것만 더합니다. 기울기에는 `font-style: italic`이나
++     `oblique 12deg`, 너비에는 `font-stretch`, 글꼴 자체의 축 위치에는
++     `font-variation-settings`, 켜거나 끈 레이아웃 기능에는 `font-feature-settings`입니다. 등록된
++     굵기, 너비, 이탤릭 축은 고수준 속성을 거치므로, 정적 글꼴과 가변 글꼴을 똑같이 요청합니다.
+
+% 2 1 0 193ad132b5473c5c06f812c2ad9186d5
+
+% 3 1 0 07596f66d01a0e5b0df5155fb6a3271c
+
+% 0 1 0 16f500912f13cb8f08eeb14977aa4460
+
+% 0 1 0 1e44ca007687b9671aefa04f736f3da2
+
+% 0 1 0 042d1a899d76748c0c2a8b2c1da6b429
+
+% 0 1 0 03fbeec2d686fcf31918aace7b3d14c8
+
+% 0 1 0 043a7e5e16719ee5046db5fab897f4f9
+
+% 0 1 0 18a3778012bf373c0d70cf7630056eea
+
+% 0 1 0 1043c88bf7f1c7f2122ea4b60b01e2db
+
+% 1 1 0 07b70998d9bf3f740b631702894a02c3
+
+@ 0 2 0 12c2cafaf89d767d0d4d2b85136dbe3c
++     결과는 `Css.Style`이므로 `+`로 다른 스타일과 이어지며, `inlineStyle`을 통해 honeycomb
++     `style` 속성으로 쓰입니다.
+
+@ 0 1 0 1a33ef216a9d69a619861d2629ddebbd
++ entry .Styles   HTML 클래스 이름과 id 이름을 대조해 검사하도록 바인딩된, 클래스패스의 스타일시트
+
+% 1 1 0 125b6f372b7160ae10dd3b5ad31ee1a7
+
+@ 0 7 0 10e41b582ecd1cdd0caf96b941366f04
++       `Styles`는 스타일시트의 클래스패스 경로를 `Locus` 타입으로 지니는 표지입니다.
++       `Styles(cp"/site.css")`는 `Styles at "/site.css"`입니다. given으로 스코프에 들여오고
++       `cssBindings.checkedBinding`을 임포트하면, 모든 honeycomb 속성 부여 `Tag.name(…)`이 코드가
++       컴파일될 때 `name`을 스타일시트의 `classes`와 `ids`에 대해 해석합니다. 클래스 이름은
++       `class="name"`을, id는 `id="name"`을 붙이며, 스타일시트가 언급하지 않는 이름은 컴파일
++       오류이고, 클래스이면서 id인 이름도 컴파일 오류이므로, 템플릿에서 철자가 틀린 클래스가
++       브라우저에 이를 수 없습니다.
+
+% 2 1 0 163c4900ecd0f6280499182757ac5fd6
+
+% 3 1 0 1c350d87f0c5287809ba383ce3f69d7c
+
+% 4 1 0 0fb2ce39cb59faa807bb88be92800e4f
+
+% 5 1 0 18c395cda1ce026a0e5f83c9dd5cff58
+
+% 6 1 0 12246ba9326e5c8e08e866b54053e74b
+
+% 8 1 0 0f9f826b5f5b7384070cff8cc4789e58
+
+% 9 1 0 0f956bfbee8acbef037ddba7b36f42be
+
+% 0 1 0 097d654e069ae4d913ecd2a3c2390ff3
+
+% 0 1 0 0dbe63b6552631ff131854da9bd9989f
+
+% 1 1 0 1f81570e6157d4c2089d875a6773ce69
+
+@ 0 5 0 08bf2d2915743c5000e98ac3fc84de24
++       리소스는 매크로 확장 중에(경로마다 한 번) 읽히고 파싱되므로, 스타일시트는 컴파일러의
++       클래스패스에 있어야 합니다. 또 리터럴이 있는 given 타입이 그래야 하듯, 이름 붙은
++       given의 타입은 괄호로 감쌉니다. 읽거나 파싱할 수 없는 스타일시트는 그 경로를 지칭하는
++       컴파일 오류가 됩니다. 이 기능은 `cataclysm.html`에만 있으며, hellenism과 honeycomb에
++       의존합니다.
+
+% 0 1 0 1791425329c23fdc127add256328e171
+
+% 0 1 0 0ac410be3847382f1121e42b35ca4a89
+
+% 0 1 0 1e1b26233a2737e40298d059ecf4b437
+
+@ 0 4 0 0c9268bf6f5b1a7f0e0e39184548f954
++   entry .apply   `Styles(cp"/path.css")`: `Locus`가 리소스의 경로인 마커
++       `cp"…"` 리소스의 `Locus`를 결과 타입으로 리프트하는 매크로이므로,
++       `Styles(cp"/site.css")`는 `Styles at "/site.css"`로 타입이 지정됩니다. `Locus`가 없는
++       리소스는 컴파일 오류입니다.
+
+@ 0 7 0 182401e38076570818326c3bc02f0f19
++ entry .attributeFor   스코프에 있는 `Styles` 스타일시트에서 이름이 가리키는 속성, `class` 또는 `id`
++     `attributeFor["button"]`은 스코프의 `Styles` 스타일시트가 무엇을 선언하는지에 따라
++     `t"class"`나 `t"id"`로 확장됩니다. 이름이 둘 중 어느 것도 아니거나(_cataclysm: `name` is
++     not a class or id in the stylesheet_), 둘 다이거나(_… is both a class and an id in the
++     stylesheet; rename one_), 스코프에 `Styles` given이 없으면(_cataclysm: no stylesheet is
++     in scope; add a `given Styles at "/path"`_) 컴파일되지 않습니다. 이름은 문자열 리터럴이어야
++     합니다. `cssBindings.checkedBinding`이 이를 바탕으로 만들어집니다.
+
+@ 0 6 0 1ca501dcb030435e10f5c76272a8ccf4
++ entry .inlineStyle   `Css.Style`이 honeycomb `style` 속성의 값이 될 수 있게 함
++     `cataclysm.html`에 있는 given `Css.Style is Attributive to Whatwg.Css`이므로,
++     `Div(style = Css.Style(color = red, width = 4.0*Px))`는 `style="color: #ff0000;
++     width: 4px"`로 렌더링됩니다. 고유한 이름을 가진 최상위 given이며, `import soundness.*`와
++     함께 스코프에 들어오려면 이름으로 임포트하거나(`import soundness.inlineStyle`)
++     `import cataclysm.inlineStyle`을 통해야 합니다.
+
+@ 0 1 0 0e4b54c2261fb56f0ef0aeaa949e2ca7
++ entry .cssBindings   HTML을 위한 검사된 클래스 이름과 id 이름, 이름으로 임포트하는 given
+
+% 1 1 0 1120a0daa08471f51dece44cd49f937f
+
+@ 0 3 0 14d34b3ea7bfd2660a9c1c4973fa0a3f
++       `checkedBinding`을 담는 패키지로, honeycomb의 `Tag.name(…)` 속성 부여를 스코프의
++       `Styles` 스타일시트에 비추어 검사된 이름으로 바꿉니다. `Styles` given을 선언한 뒤
++       이름으로 임포트합니다.
+
+% 2 1 0 0b05d33ce07b7c6e0b7b36b787c4c7f6
+
+% 3 1 0 01be99e34347bb44159644b595ab3847
+
+% 4 1 0 0b8b2cbb05975afc144256e013793974
+
+% 5 1 0 02e52007ecc784e50682cd33f9d02526
+
+% 6 1 0 124f8aed1f6240d5179d2c40a56a6894
+
+% 8 1 0 17571c125a70863d11183d65ae99ef9b
+
+% 9 1 0 0876acc0da80c5781346c0a2890ed8e2
+
+% 1 1 0 1b3ce83a7a540f331beeaac54a9c71cf
+
+@ 0 6 0 03cdf203582e356a11e3493b2a6d597c
++   entry .checkedBinding   스코프의 스타일시트에 따라 `Tag.name(…)`이 `class="name"`이나 `id="name"`을 붙이게 함
++       `apply`를 제외한 모든 리터럴 이름에 대한 인라인 given `Attribution of name`으로,
++       `attributeFor`를 통해 올바른 속성으로 확장되거나, 스코프의 `Styles` 스타일시트가
++       선언하지 않은 이름이면 컴파일 오류로 확장됩니다. 검사하지 않는 대응물은 honeycomb의
++       `stylesheets.uncheckedClasses`로, 어떤 이름이든 `class="name"`을 붙입니다. 둘은 각각
++       이름으로 임포트하는 대안이며, 동시에 둘 다 쓰지는 않습니다.

@@ -1,0 +1,298 @@
+jiku 2 language
+
+@ 0 13 0 05247a5bdac48f9f162570cee0d7048f
++   entry .abstractable   HTTP 본문으로서의 `Cbor`: `application/cbor`와 인코딩된 바이트
++       telekinesis가 요청 본문이나 응답 본문을 파생하는 `Abstractable across HttpStreams`
++       given입니다. `cbor.generic`은 미디어 타입과 바이트의 쌍입니다.
++       `breviloquence.http` 컴포넌트의 `postables.cborPostable`과 `servables.cborServable`은
++       클라이언트의 `post`와 서버의 응답을 위한 이름 있는 형태이며, 본문은
++       `.aggregable`을 통해 다시 파싱됩니다.
++   entry .discriminatedUnion   이름 있는 맵 키로 구별하는, 봉인된 계층을 위한 `Discriminable in Cbor`
++       `given (Status is Discriminable in Cbor) = Cbor.discriminatedUnion(t"kind")`는
++       `Status`가 그 변형의 맵에 변형의 이름(케이스의 `@name[Cbor]`로 바꾼 이름)을 담은
++       `kind` 항목을 더해 인코딩되고, 같은 항목을 다시 읽어 디코딩된다는 것을 한 번에
++       선언합니다. 결과는 직접 코덱 생성기가 인식할 수 있는 유일한 형태인
++       `.DiscriminantKey`이므로, 컴파일 클래스패스에 `breviloquence.staged`가 있으면 이
++       인스턴스를 가진 합 타입도 `Inlinable.parsable`로 생성할 수 있습니다.
+
+@ 0 1 0 105bdfd5c5c6b97b06bff210efe3d9a6
++   entry .DiscriminantKey   맵 키로 구별하는 `Discriminable in Cbor`, 생성기가 인식할 수 있는 클래스로
+
+@ 0 12 0 1533abe985c4d4cd06a4dec3940d4d02
++         `Cbor.discriminatedUnion`이 반환하는 클래스입니다. `Form = Cbor`인 `Discriminable`로서,
++         변형 이름을 `#key` 아래에 쓰고 같은 항목에서 다시 읽으며, 변형을 곱 타입으로
++         디코딩하기 전에 그 항목을 제거합니다. 익명 인스턴스가 아니라 이름 있는 클래스인
++         이유는, 생성된 직접 파서가 판별자에 따라 단형적으로 분기하므로 확장 시점에 키를
++         추출해야 하기 때문입니다.
++     entry #key   변형의 이름을 담는 맵 키
++     entry #rewrite   변형의 인코딩된 맵에 판별자 항목을 추가함
++     entry #discriminate   문서가 키 아래에 담고 있는 변형 이름, 또는 `Unset`
++         문서가 맵이 아니거나, 그런 키가 없거나, 키의 값이 텍스트가 아니면 `Unset`이며,
++         이때 파생된 디코더는 `Cbor.Error(Absent)`를 발생시킵니다.
++     entry #variant   판별자 항목을 제거하여 곱 타입으로 디코딩할 준비가 된 문서
++   entry .Ast   하나의 CBOR 노드: 문서를 뒷받침하는 불투명 저장 타입과 그 접근자 및 코덱
+
+@ 0 12 0 0cb342b9083119b817b9ee81223e6541
++         `Cbor.Ast`는 CBOR 데이터 항목의 표현입니다. 각 주 타입을 저장하는 JVM 값들에 대한
++         불투명 유니언으로, 정수는 `Long`, 부동소수점 수는 `Double`, 텍스트 문자열은
++         `String`, 바이트 문자열은 동결된 `Array[Byte]`, 그리고 `Boolean`, `null`은
++         `.CborNull`, `undefined`는 `Unset`, 태그된 값은 `.Tag`, 배열이나 맵은 동결된
++         `Array[Any]`입니다(배열의 뒷받침 배열은 길이가 홀수로, 센티널로 채워지고, 맵의
++         뒷받침 배열은 길이가 짝수로, 키와 값이 번갈아 놓이며, 이것으로 둘을 구별합니다).
++         노드는 결코 패턴 매칭하지 않습니다. 동반 객체의 접근자가 노드를 분류하고(`unset`,
++         `nullary`, `isInteger`, `isFloat`, `isTextString`, `isByteString`, `isBoolean`,
++         `isTag`, `isArray`, `isMap`, `primitive`) 읽으며(`long`, `double`, `string`,
++         `byteString`, `boolean`, `tag`, `array`, `elements`, `element`, `entries`, `key`,
++         `value`, `index`), 각 접근자는 `import soundness.*`만으로 `Cbor.Ast`를 쓰는 모든
++         곳의 암시적 스코프에 있습니다.
+
+@ 0 54 0 04b38332761c3bf002a5f61eca1c7d02
++     entry .KeyOpaque   `#keyWord`가 패킹할 수 없는 키에 대해 반환하는 값: `-2L`
++         모든 바이트가 7비트 ASCII인 패킹된 키로서는 나올 수 없는 값입니다. 이 값을 본
++         호출자는 대신 `#keyName` 단계를 밟습니다.
++     entry .of   `AnyRef` 캐리어로 전달된 리더를 다시 단언함, 생성된 파서를 위해
++         `Cbor.Reader.of(carrier)`는 중립적인 참조를 다시 `Cbor.Reader^`로 캐스팅합니다.
++         `Inlinable.parsable`이 사용자 모듈에 스플라이스하는 파서의 진입점이며, 생성된
++         본문은 리더를 캡처가 소거된 상태로 받습니다. 직접 작성한 코드에서는 쓸 일이
++         없습니다.
++     entry #long   정수 항목을 `Long`으로 소비하거나, 부동소수점 항목을 잘라서 소비함
++     entry #int   정수 항목을 `Int`로 소비함
++     entry #double   부동소수점 항목을 `Double`로 소비하거나, 정수 항목을 넓혀서 소비함
++     entry #boolean   `true` 또는 `false` 항목을 소비함
++     entry #text   텍스트 문자열 항목을 `Text`로 소비함
++     entry #string   텍스트 문자열 항목을 `String`으로 소비함
++     entry #byteString   바이트 문자열 항목을 동결된 `Array[Byte]`로 소비함
++     entry #hasUndefined   다음 항목이 `undefined`인지 여부, 소비하지 않고 확인함
++         선택적 래퍼가 전송 형식의 `undefined`(0xF7)를 값의 부재로 대응시키기 위해 미리
++         보는 동작으로, 트리 경로의 `Cbor.optional`과 정확히 같습니다.
++     entry #undefined   `undefined` 항목을 소비함
++     entry #openMap   맵을 엶: 항목 수, 또는 길이가 정해지지 않은 맵이면 `-1`
++         길이가 정해지지 않은 맵은 break 정지 코드로 끝나며, 이 코드는 `#breakEnd`가
++         소비합니다. 다른 항목은 통째로 소비되어 빈 맵으로, 즉 모든 필드가 없는 것으로
++         읽히며, 이는 트리 경로의 레코드 디코더가 맵이 아닌 것을 다루는 방식과 같습니다.
++     entry #openArray   배열을 엶: 요소 수, 또는 길이가 정해지지 않은 배열이면 `-1`
++         배열이 아닌 항목은 트리 접근자 `array`와 마찬가지로
++         `Cbor.Error(NotType(found, Array))`로 실패합니다.
++     entry #breakEnd   다음이 break 정지 코드이면 소비함: 길이가 정해지지 않은 항목의 끝
++         break가 있어서 소비했으면 `true`, 다음 항목이 또 다른 요소나 항목이면(아무것도
++         소비하지 않고) `false`입니다.
++     entry #keyWord   리터럴과 비교하기 위해 `Long`에 패킹한 다음 맵 키
++         생성된 파서는 필드 이름을 즉시값으로 컴파일합니다. 길이가 정해진 1~16바이트의
++         7비트 클린 텍스트 키는 두 워드로 패킹되어, 하위 워드는 반환되고 상위 워드는
++         `#keyHigh`에 남으며, 키는 소비됩니다. 패킹할 수 없는 키는 `.KeyOpaque`를 내고
++         아무것도 소비하지 않으므로, 호출자는 대신 `#keyName`을 씁니다. 청크 경계에 걸쳐
++         나뉜 키는 먼저 통째로 버퍼에 담기므로, 통째로 도착한 키와 똑같이 패킹됩니다.
++     entry #keyHigh   `#keyWord`가 마지막으로 패킹한 키의 상위 워드
++     entry #keyName   다음 맵 키를 소비함: 텍스트 키이면 그 내용, 텍스트가 아닌 키이면 `null`
++         레코드 디코더는 텍스트가 아닌 키의 항목을 무시하므로, `null`을 본 호출자는
++         `#skipValue`로 그 항목의 값을 건너뛰고 계속합니다.
++     entry #value   하나의 항목 전체를 `Cbor` 문서로 소비함
++         트리 세계로 돌아가는 이음매입니다. 타입에 `Decodable in Cbor`만 있는 필드는 이것을
++         통해 읽고 디코딩하며, 그 필드의 하위 트리만 구체화합니다.
++     entry #skipValue   하나의 항목 전체를 소비하되 아무것도 만들지 않음
++         알 수 없는 키를 위한 것입니다. 문자열의 내용은 버퍼에 담지 않고 건너뛰므로,
++         항목의 크기와 관계없이 건너뛰기에 드는 메모리는 제한되며, 형식이 잘못된 항목은
++         파싱할 때와 똑같이 실패합니다.
++     entry #discriminant   다가오는 맵의 한 키 아래에 있는 텍스트 값, 리더는 원래 자리에 둠
++         봉인된 계층을 위한 분기 기본 연산입니다. 판별자 항목은 맵의 어디에나 나타날 수
++         있으므로, 맵을 앞서 훑은 뒤 선택된 변형이 맵을 파싱하기 전에 리더를 맵의 시작으로
++         되감습니다. 항목이 맵이 아니거나, 그런 키가 없거나, 키의 값이 텍스트가 아니면
++         `Unset`입니다. 훑는 동안 맵은 버퍼에 유지되며, 이곳이 직접 읽기가 하나의 항목보다
++         많은 것을 유지하는 유일한 곳입니다.
++   entry .Parsable   직접 파싱 타입클래스: `Cbor.Reader`에서 CBOR 항목을 소비하는 타입
+
+@ 0 10 0 1fc716c5e5f29ec117b109b6cf6e5be5
++         `Cbor.Parsable`은 `Decodable in Cbor`의 직접 파싱 대응물입니다. 디코더가 구체화된
++         트리를 순회하는 반면, 인스턴스의 `parse(reader)`는 `Cbor.Reader`를 통해 입력에서
++         곧바로 데이터 항목을 소비하므로, `read[T in Cbor]`는 트리를 만들지 않고 값을
++         인스턴스화하며 읽고 있는 항목만 유지합니다. 직접 경로를 선택적으로 쓰기 위한
++         표면으로, 명시적 인스턴스(`Cbor.Parsable(reader => …)`), `Inlinable.parsable[T]`가
++         컴파일 타임에 생성한 인스턴스, `derives Cbor.Direct`가 동반 객체에 생성한
++         인스턴스, 또는 스코프의 모든 레코드를 위한 `import codecs.direct` 중 하나입니다.
++         이들 중 어느 것도 없으면 어떤 읽기도 동작이 바뀌지 않습니다. 인스턴스가 없는
++         필드 타입은 `.fromDecodable`을 통해 연결되며, 이는 필드의 하위 트리를 파싱하여
++         디코딩합니다.
+
+@ 0 4 0 0cd5f600f319469f006b5990504a6cb1
++   entry #optionalEncodable   `Optional[T]`를 인코딩함: 값의 인코딩, 또는 설정되지 않았으면 `undefined`
++       설정되지 않은 필드는 `undefined`로 인코딩되고, 파생된 레코드 인코딩은 이를 맵에서
++       생략하므로, `Optional` 필드는 값이 없을 때 전송 형식에서 아무 비용도 들지 않습니다.
++   entry #DecodableDerivation   `Cbor.decodable` 뒤에 있는 wisteria 파생
+
+@ 0 3 0 076355d4dccfa3690e77bd961ad58f82
++         `Derivable[Decodable in Cbor]`입니다. `.conjunction`은 맵에서 case 클래스를
++         디코딩하고, `.disjunction`은 봉인된 계층을 그 `Discriminable in Cbor`를 통해
++         디코딩합니다. `Cbor.decodable`을 통해 도달하며, 인스턴스를 명시적으로 파생하기 위해
++         이름으로 부를 수도 있습니다
+
+@ 0 12 0 1deb196240b67bbc1c9dcc181b2ff2db
++     entry .conjunction   곱 타입을 디코딩함: 각 필드를 그 (바뀐) 이름의 맵 항목에서
++         필드 이름은 `@name[Cbor]`(또는 그냥 `@name`)의 레이블 변경을 거쳐 키에 대응됩니다.
++         키가 없으면 필드에 기본값이 있을 때 그 기본값을 쓰고, 그렇지 않으면 `undefined`를
++         디코딩합니다(`Optional`은 `Unset`을 읽고, 필수 타입은 `Cbor.Error(Absent)`를
++         발생시킵니다). 누적형 `Validate` 스코프에서는 잘못된 필드마다 `Pointer`와 함께 자기
++         오류를 등록하며, 생성자는 모든 필드가 깨끗할 때만 실행됩니다. 맵이 아닌 것은 항목이
++         없는 맵으로 디코딩됩니다.
++     entry .disjunction   합 타입을 디코딩함: 판별자가 변형을 고르고, 그 변형이 같은 맵을 디코딩함
++         타입에 대한 `Discriminable in Cbor`, 예컨대 `Cbor.discriminatedUnion(t"kind")`가
++         필요합니다. 판별자가 없으면 `Cbor.Error(Absent)`가 발생합니다. 케이스의
++         `@name[Cbor]`는 그 판별자 값의 이름을 바꿉니다.
++   entry #EncodableDerivation   `Cbor.encodable` 뒤에 있는 wisteria 파생
+
+@ 0 8 0 0d3e5f8a5ae022c41f634ea6e3105581
++         `Derivable[Encodable in Cbor]`입니다. `.conjunction`은 case 클래스를 맵으로
++         인코딩하고, `.disjunction`은 봉인된 계층을 판별자 항목이 있는 변형의 맵으로
++         인코딩합니다.
++     entry .conjunction   곱 타입을 필드의 맵으로 인코딩함, `undefined`로 인코딩되는 필드는 생략함
++         키는 필드 이름이며 `@name[Cbor]`로 레이블이 바뀝니다. 인코딩이 `undefined`인
++         필드, 즉 설정되지 않은 `Optional`이나 `None`은 맵에서 빠집니다.
++     entry .disjunction   합 타입을 판별자 항목을 더한 변형의 맵으로 인코딩함
++         타입의 `Discriminable in Cbor`를 통하며, 변형 이름은 케이스의 `@name[Cbor]`로
++         레이블이 바뀝니다.
+
+@ 0 8 0 0db01dc8365d11a002e1ada28400a99d
++       메서드는 두 무리로 나뉩니다. `#value`는 트리 경로로, 하나의 항목 전체를
++       `Cbor.Ast`로 파싱합니다. `direct…` 메서드들은 직접 파싱을 위한 바이트 수준의
++       경계로, 각각 하나의 완전한 항목을 소비하며 흔한 헤드 형태에 대해서는 빠른 경로를
++       쓰고, 태그, 타입이 맞지 않는 항목, 부재 같은 특이한 경우에는 `#value`를 통한 대체
++       동작을 쓰므로, 값과 실패가 트리 접근자와 정확히 일치합니다. 길이가 정해지지 않은
++       문자열, 배열, 맵을 모두 읽습니다. 반정밀도와 단정밀도 부동소수점 수는 `Double`로
++       넓혀지고, `Long`을 넘는 정수는 `Overflow`로 실패하며, 불리언, `null`, `undefined`
++       이외의 단순 값은 `BadSimpleValue`로 실패합니다.
+
+@ 0 48 0 03066df40f4dde320f41f76713b7a2ba
++   entry .of   `AnyRef` 캐리어로 전달된 파서를 다시 단언함, 생성된 파서를 위해
++       `CborParser.of(carrier)`는 중립적인 참조를 다시 `CborParser^`로 캐스팅합니다.
++       `Inlinable.parsable`이 사용자 모듈에 스플라이스하는 파서가 다시 단언하는 지점입니다.
++       직접 작성한 코드에서는 쓸 일이 없습니다.
++   entry #directKeyHigh   `#directKeyWord`가 마지막으로 패킹한 키의 상위 워드
++   entry #value   하나의 데이터 항목 전체를 `Cbor.Ast`로 파싱함
++       트리 경로입니다. 헤드 안의 작은 정수, 짧은 텍스트 문자열, 바이트 문자열에 대한
++       빠른 경로가 먼저 있고, 그다음 주 타입에 따른 일반 디코딩이 있습니다. 컨테이너의
++       요소는 재귀적으로 파싱하며, 태그는 파싱한 내용을 `Cbor.Tag`로 감쌉니다.
++       `Tactic[Cbor.Error]`가 필요하며, 결함의 오프셋과 함께 `Truncated`, `Reserved`,
++       `BadSimpleValue`, `InvalidUtf8`, `Overflow`, `UnexpectedBreak`를 발생시킵니다.
++   entry #directLong   정수 항목을 `Long`으로 소비하거나, 부동소수점 항목을 잘라서 소비함
++   entry #directDouble   부동소수점 항목을 `Double`로 소비하거나, 정수 항목을 넓혀서 소비함
++   entry #directBoolean   `true` 또는 `false` 항목을 소비함
++   entry #directString   텍스트 문자열 항목을 `String`으로 소비함, 제자리에서 읽음
++       길이가 정해진 문자열은 버퍼에서 곧바로 디코딩하고, 길이가 정해지지 않은 문자열은
++       청크들을 이어 붙입니다. 잘못된 UTF-8은 `InvalidUtf8(offset)`을 발생시킵니다.
++   entry #directBytes   바이트 문자열 항목을 동결된 `Array[Byte]`로 소비함
++   entry #directIsUndefined   다음 항목이 `undefined`(0xF7)인지 여부, 소비하지 않고 확인함
++   entry #directUndefined   `undefined` 항목을 소비함
++   entry #directOpenMap   맵을 엶: 항목 수, 또는 길이가 정해지지 않았으면 `-1`
++       다른 항목은 통째로 소비되어 빈 맵으로 읽히며, 이는 트리 경로의 레코드 디코더가
++       맵이 아닌 것을 다루는 방식과 같습니다.
++   entry #directOpenArray   배열을 엶: 요소 수, 또는 길이가 정해지지 않았으면 `-1`
++       다른 항목은 트리 접근자 `array`와 마찬가지로 `Cbor.Error(NotType(found, Array))`로
++       실패합니다.
++   entry #directBreak   다음이 break 정지 코드(0xFF)이면 소비함
++       소비했으면 `true`이며, 이는 길이가 정해지지 않은 맵이나 배열의 끝 단계입니다.
++   entry #directKeyWord   `Long`에 패킹한 다음 맵 키, 또는 `Cbor.Reader.KeyOpaque`
++       길이가 정해진 1~16바이트의 7비트 클린 텍스트 키는 두 워드로 패킹되어, 하위 워드는
++       반환되고 상위 워드는 `#directKeyHigh`에 남으며, 키는 소비됩니다. 그 밖의 것은
++       `KeyOpaque`를 내고 아무것도 소비하지 않으므로, 호출자는 `#directKeyName`을 씁니다.
++       청크 경계에 걸쳐 나뉜 키는 먼저 통째로 버퍼에 담깁니다. 여기서는 잘린 키만
++       불투명하며, 그러면 일반 단계가 잘림을 보고합니다.
++   entry #directKeyName   다음 맵 키를 소비함: 텍스트 키이면 그 내용, 텍스트가 아닌 키이면 `null`
++       레코드 디코더는 텍스트가 아닌 키 아래의 항목을 무시하므로, 호출자는
++       `#directSkipValue`로 그 값을 건너뛰고 계속합니다.
++   entry #directSkipValue   하나의 항목 전체를 소비하되 아무것도 만들지 않음
++       알 수 없는 키와 맵 형태가 아닌 레코드를 위한 것입니다. `#value`가 거부하는 헤드
++       형태를 정확히 똑같이 거부하므로, 건너뛴 잘못된 항목은 트리 경로에서와 같이
++       실패합니다. 또한 문자열의 내용은 버퍼에 담지 않고 건너뛰므로, 항목의 크기와
++       관계없이 건너뛰기에 드는 메모리는 제한됩니다.
++   entry #directDiscriminant   다가오는 맵의 한 키 아래에 있는 텍스트, 파서는 시작한 자리에 둠
++       봉인된 계층의 판별자 항목을 위한 분기 기본 연산이며, 이 항목은 맵의 어디에나
++       나타날 수 있습니다. 맵을 훑고 위치를 되감으며, 결과는 키의 텍스트 값이거나, 항목이
++       맵이 아니거나 그런 키가 없거나 값이 텍스트가 아니면 `null`입니다. 훑는 동안 맵은
++       버퍼에 유지되며(버퍼가 하나의 항목보다 커지는 유일한 곳입니다), 변형 자체의
++       파싱이 시작되기 전에 해제됩니다.
+
+@ 0 2 0 06cf7ba5415be13f15cc98957ddd80f5
++       파생 코덱의 대안인 `derives Cbor.Direct`와 `import codecs.direct`는 둘 다 이 생성기를
++       거쳐 확장됩니다.
+
+@ 0 15 0 077e93d0ea1564870fc4b0f020f3e005
++   entry .parsable   case 클래스나 키로 구별하는 합 타입을 위한 단형적 `Cbor.Parsable`을 생성함
++       `Inlinable.parsable[T]`는 매크로입니다. 컴파일 타임에 `Inlinable` 인스턴스들을 통해
++       조합한 파서로, 중첩된 레코드, 컬렉션 루프, 변형 분기, 사용자 정의 말단 파서가 모두
++       하나로 인라인됩니다. 생성기가 만들 수 없는 타입, 즉 `breviloquence.staged` 없는 합
++       타입이나 읽을 수 있는 필드가 없는 타입은 그 타입을 지목하는 컴파일 오류가 됩니다.
++   entry .printable   case 클래스나 키로 구별하는 합 타입을 위한 단형적 `Cbor.Printable`을 생성함
++       `.parsable`의 쓰기 쪽 대응물로, 같은 인스턴스들을 통해 조합됩니다. 값을 바이트
++       생산자에 곧바로 쓰는 프린터이며, 파생된 인코딩과 정확히 같은 바이트를 만듭니다.
++       인스턴스가 출력하지 않는(`#prints`가 `false`인) 필드는 그 `Encodable in Cbor`
++       이음매를 통해 씁니다.
++   entry .derived   case 클래스의 구조적 인스턴스, 코드가 생성될 때 리플렉션으로
++       `Inlinable.derived[T]`에는 자체 매크로가 필요 없습니다. `Type[T]`가 `parse`나
++       `write` 호출과 함께 도착합니다. `derives Inlinable.ForCbor`가 동반 객체에 두는 것이
++       바로 이것입니다.
++   entry .Generates   생성기가 타입의 코덱을 레코드로서 구조적으로 만든다는 증거
+
+@ 0 9 0 0a70aa0d238a4e54171422d9de07bc3c
++         `codecs.direct` given들(`Cbor.Parsable.generated`와 `Cbor.Printable.generated`)의
++         조건입니다. `Inlinable.Generates[T]`는 생성기가 확장할 수 있는 case 클래스에 대해
++         해석되고, 다른 모든 타입(제네릭 case 클래스, 봉인된 계층)에 대해서는 그 given이
++         실패하므로, 생성된 인스턴스의 탐색도 실패하고 대신 파생 경로가 해석됩니다. 비용이
++         적은 형태 검사이므로 이 모드에서의 탐색도 비용이 적습니다. 합 타입의 판별자는
++         스테이징 컴파일러만 알기 때문에, 합 타입은 자체 인스턴스가 없는 한
++         `codecs.direct` 아래에서도 파생 경로를 유지합니다.
++     entry .generates   증거를 공급하거나 공급에 실패하는 transparent 인라인 given
++   entry .Stager   코드가 컴파일되는 동안 `breviloquence.staged`가 인스턴스를 평가하는 훅
+
+@ 0 12 0 1992e36eb353ac13091cc58bd6a74abd
++         두 가지 매크로 시점 연산, 즉 필드 타입에 대한 `Inlinable` 인스턴스를 평가하는
++         `#summon`과 합 타입의 `Discriminable in Cbor`를 평가하여 그것이
++         `Cbor.DiscriminantKey`이면 그 키를 반환하는 `#discriminantKey`를 가진
++         트레이트이며, 그 동반 객체는 `breviloquence.staged`가 컴파일 클래스패스에 있으면
++         구현체 `InlinableStager.Implementation`을 매크로 자신의 클래스로더에서 이름으로
++         불러오고, 없으면 모든 것에 `None`으로 답합니다. 핵심 생성기는 동반 객체를
++         호출하며, 사용자 코드는 결코 호출하지 않습니다.
++     entry .summon   스테이징 컴파일러가 평가한 타입의 `Inlinable`, 또는 `None`
++     entry .discriminantKey   합 타입의 판별자 맵 키, 그 `Discriminable in Cbor`가 `Cbor.DiscriminantKey`인 경우
++     entry #summon   스테이징된 소환의 구현
++     entry #discriminantKey   판별자 키 평가의 구현
++   entry .ForCbor   `derives Inlinable.ForCbor`: 동반 객체에 놓이는 case 클래스의 구조적 `Inlinable`
+
+@ 0 39 0 00b65a2cbea3d3a80d1804df114e9c5d
++         `Self` 타입 타입클래스는 `derives` 절에 나올 수 없으므로, `case class Play(…)
++         derives Inlinable.ForCbor`는 이 매개변수화된 하위 트레이트(이것은 *곧*
++         `Play is Inlinable`입니다)를 `Play`의 동반 객체에 합성하며, `Play`가 이후의
++         컴파일 실행에서 생성되는 타입의 필드일 때 스테이징 소환이 그것을 찾습니다. 모든
++         연산을 자신이 감싼 구조적 인스턴스에 위임합니다.
++     entry .derived   `derives` 훅: `Inlinable.derived[T]`를 감쌈
++     entry #parse   감싼 인스턴스의 생성기에 위임함
++     entry #absent   감싼 인스턴스의 부재 필드 생성기에 위임함
++     entry #prints   감싼 인스턴스가 프린터를 생성하는지 여부
++     entry #write   감싼 인스턴스의 writer 생성기에 위임함
++   entry #parse   리더 표현식에서 `Self`의 항목 하나를 파싱하는 코드를 생성함
++       `Expr[Cbor.Reader]`, `Quotes`, `Type[Self]`를 받아, 생성하는 매크로가 스플라이스하는
++       `Expr[Self]`를 반환합니다. 직접 작성한 인스턴스의 본문은 리더의 메서드에 대한
++       평범한 인용 코드(`'{$reader.int()}`)이며, 확장 시점에 컴파일 클래스패스에
++       `breviloquence.staged`가 있을 때만 참조됩니다.
++   entry #prints   이 인스턴스가 프린터도 생성하는지 여부: 재정의하지 않으면 `false`
++       파싱 전용 인스턴스는 정직하게 남습니다. 그 타입의 필드는 실패하는 대신 그
++       `Encodable in Cbor` 이음매를 통해 쓰입니다.
++   entry #write   생산자 표현식에 `Self`의 값을 쓰는 코드를 생성함
++       생성된 코드는 캡처가 소거되므로 생산자는 `Expr[AnyRef]`로 전달되며,
++       `Cbor.Printable`의 `write…` 메서드들이 이를 다시 단언합니다. 기본 구현은 컴파일
++       오류 _breviloquence: the Inlinable for `T` generates no printer_를 보고합니다. 이를
++       재정의하는 인스턴스는 `#prints`도 재정의합니다.
++   entry #absent   `Self`의 필드에서 그 키가 맵에 없을 때 내놓는 것을 생성함
++       재정의하지 않으면 `Cbor.Parsable.missing`을 통해 `Cbor.Error(Absent)`로 중단하며,
++       런타임 인스턴스를 그대로 따릅니다.
++   entry .int   `Int`의 말단 생성기: `reader.int()`
++   entry .long   `Long`의 말단 생성기: `reader.long()`
++   entry .double   `Double`의 말단 생성기: `reader.double()`
++   entry .float   `Float`의 말단 생성기: `reader.double().toFloat`
++   entry .boolean   `Boolean`의 말단 생성기: `reader.boolean()`
++   entry .text   `Text`의 말단 생성기: `reader.text()`
++   entry .string   `String`의 말단 생성기: `reader.string()`
++   entry .byteString   `Data`의 말단 생성기: `reader.byteString()`
++   entry .cbor   `Cbor` 필드의 말단 생성기: 하나의 항목 전체를 문서로 유지함
++   entry .iterable   인라인 가능한 요소로 된 모든 `Iterable` 컬렉션의 생성기
++       요소의 인스턴스와 컬렉션의 `Factory`를 통해, 길이가 정해진 배열이나 정해지지 않은
++       배열에 대한 루프를 조합합니다. Soundness 자체의 `List`, `Set`, `Sequence`는 심볼로
++       인식되어 그 기반 타입으로 만들어집니다.

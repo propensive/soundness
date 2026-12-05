@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 5 0 1f976b80739766120062ab1af0489299
++ entry .LogPalette   `ansiTimestampedLogFormat`이 수준과 날짜를 칠하는 색
++     `Srgb`의 `Palette`에 네 가지 색을 더한 것입니다. `Fail`에는 `error`, `Warn`에는
++     `warning`, `Info`에는 `informative`, `Fine`과 날짜에는 `subdued`를 씁니다. 팔레트는
++     제공되지 않으므로, 터미널 로거는 팔레트를 given으로 정의합니다.
++
+
+@ 0 18 0 0b0e760def1af0d906cd4c851275b034
++       `timestampedLogFormat`과 `untimestampedLogFormat`은 모든 `Communicable` 값을
++       형식화하고, `ansiTimestampedLogFormat`과 `googleCloudPlatformLogFormat`은 `Message`만
++       형식화하며, `Logger[…, Message]`가 모든 이벤트를 그 타입으로 전사합니다.
++       `Log.Level`을 렌더링하는 `textLevelLogFormat`과 `teletypeableLogFormat`은 다른 형식들이
++       사용합니다.
++   entry .timestampedLogFormat   텍스트 한 줄: 날짜와 시간, 괄호 안의 수준, 그리고 메시지
++       `2026-11-04 09:30:00.250 [INFO] server listening on 8080`처럼 줄바꿈으로 끝나며, 모든
++       `Communicable` 이벤트에 대해 동작하고, 날짜와 시간은 시스템의 시간대로 표시됩니다.
++   entry .untimestampedLogFormat   텍스트 한 줄: 괄호 안의 수준, 그리고 메시지
++       `[INFO] server listening on 8080`처럼 줄바꿈으로 끝나며, 모든 `Communicable` 이벤트에
++       대해 동작합니다. `Syslog`처럼 자체 타임스탬프를 붙이는 대상에 어울립니다.
++   entry .textLevelLogFormat   `Log.Level`을 `FINE`, `INFO`, `WARN`, `FAIL`로 렌더링함
++       텍스트 형식들이 보간하는 `Log.Level`의 `Showable`입니다.
++   entry .ansiTimestampedLogFormat   텔레타이프: 흐리게 표시한 날짜와 시간, 색 바탕 위의 수준, `>`, 그리고 메시지
++       `eucalyptus.ansi`에 있는, 터미널을 위한 `Message is Inscribable in Teletype`입니다. 색을
++       위해 스코프에 `LogPalette`가 필요합니다. 메시지는 최대 76자의 줄로 잘리며, 이어지는 각
++       줄은 첫 줄의 메시지 아래에 맞추어 들여쓰기됩니다. 대상이 `Out`이면
++       `writables.outTeletypeWritable`과 `Stdio`도 필요합니다.
+
+@ 0 11 0 1e9f9f2de04fb60a1c2a55920d67a001
++       각 레코드는 줄바꿈으로 끝납니다.
++   entry .teletypeableLogFormat   `Log.Level`을 그 수준의 `LogPalette` 색 위에 굵은 레이블로 렌더링함
++       `ansiTimestampedLogFormat`이 사용하는, `eucalyptus.ansi`에 있는 `Log.Level`의
++       `Teletypeable`입니다. `LogPalette`가 필요합니다.
++   entry .googleCloudPlatformLogFormat   이벤트마다 압축된 JSON 객체 하나, `severity`와 `message` 포함
++       `eucalyptus.gcp`에 있는 `Message is Inscribable in Text`로,
++       `{"severity":"WARNING","message":"…"}`를 씁니다. 이는 Google Cloud의 로깅 에이전트가
++       컨테이너의 표준 출력에서 읽는 구조화된 형태입니다. 수준은 `DEBUG`, `INFO`, `WARNING`,
++       `ERROR`로 대응되며, 메시지는 스타일 없는 평문입니다. 에이전트가 자체 타임스탬프를
++       기록하므로 타임스탬프는 쓰지 않습니다. 각 레코드는 줄바꿈으로 끝나므로, 한 줄에 객체
++       하나입니다.

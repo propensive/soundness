@@ -1,0 +1,81 @@
+jiku 2 language
+
+@ 0 3 0 1d35a1bffe7c2dd41c5cecfc7292df04
++     자기 형식이 아니거나, 손상되었거나, 중간에 잘린 입력은 디코더가 압축 해제기를 만든
++     스코프의 `Tactic`을 통해 `Compression.Error`로 발생시킵니다. 그 사유는 세부 정보가 붙은
++     `Corrupt`, `Truncated`, 또는 `Unsupported`입니다.
+
+@ 0 26 0 07a0284ae314e7ab0e7304a95e90048f
++   entry #Self   이 인스턴스가 담당하는 형식, `Compressor`의 하위 타입
++   entry #compress   청크 단위로 압축되는, 청크의 지연 체인
++       `compression.compress(chain)`은 `chain.compress[format]`이 호출하는 메서드입니다. 기본
++       구현은 체인을 스트림으로 바꾸어 `#compressor`에 통과시키고, 덕트를 다시 채울 때마다 출력
++       청크 하나를 내놓습니다. 결과는 지연 `Chain[Data]`이므로, 소비되기 전에는 아무것도
++       압축되지 않습니다. 출력의 청크 경계는 입력의 청크 경계와 아무 관계가 없습니다.
++   entry #decompress   청크 단위로 압축 해제되는, 압축된 청크의 지연 체인
++       `compression.decompress(chain)`은 `chain.decompress[format]`이 `#decompressor`를 통해
++       호출하는 메서드입니다. 입력은 어느 바이트 경계에서든 나뉠 수 있습니다. 한 바이트씩
++       들어오는 gzip 헤더나 LZMA2 청크 헤더도 단계가 다시 조립합니다. 손상된 입력은 체인을
++       만들 때가 아니라 체인이 강제 평가될 때 `Compression.Error`를 발생시키므로, 그때에도
++       전술이 스코프에 있어야 합니다.
++   entry #compressor   스트리밍 파이프라인을 위한, 새로운 압축 `Duct[Data, Data]` 단계
++       `stream.compress[format]`과 `data.compress[format]`이 사용하는 팩토리입니다.
++       `Buffering`을 받아, `Transport`와 `Upstream`이 모두 `Credit`인 덕트를 반환합니다. 압축률은
++       미리 알 수 없으므로 수요는 그대로 전달되며, 늘어나는 양은 덕트 자신의 유한한 버퍼가
++       흡수합니다. 호출할 때마다 자체 상태를 가진 새 덕트를 만들므로, 덕트가 두 스트림 사이에
++       공유되는 일은 없습니다.
++   entry #decompressor   스트리밍 파이프라인을 위한, 새로운 압축 해제 `Duct[Data, Data]` 단계
++       `stream.decompress[format]`과 `data.decompress[format]`이 사용하는 팩토리이며,
++       `Buffering`을 받습니다. DEFLATE 계열은 자기 스트림의 끝에서 멈추고 gzip 트레일러를
++       검증하지 않고 소비합니다. `Xz`는 모든 블록의 CRC-32, CRC-64 또는 SHA-256 검사를
++       검증하며, 잘린 스트림은 오류입니다. `Tactic[Compression.Error]`도 받는데, 덕트는 이를
++       보관하고 이를 통해 오류를 발생시킵니다. 일찍 끝나는 gzip, zlib, deflate 스트림도
++       오류입니다.
+
+@ 0 6 0 1bb955c7b37df5050d5c513d78a35350
++       형태들은 서로 호환됩니다. `compress`가 값 전체로 만든 것은 스트림을 통해 압축 해제되고,
++       그 반대도 마찬가지입니다. 지정한 형식이 아니거나, 손상되었거나, 잘린 입력은 스코프의
++       `Tactic`을 통해 `Compression.Error`를 발생시키며(`Data` 형태가 반환할 때, 또는 체인이나
++       스트림이 강제 평가될 때), 그 사유가 어느 경우인지를 밝힙니다. 원시 `Lzma2`는 사전 크기를
++       담지 않으므로 `decompress[Lzma2]`는 프리셋 6의 8 MiB 사전을 가정하며,
++       `Lzma2.decompress(chain, dictSize)`는 다른 크기를 받습니다.
+
+@ 0 4 0 1169142a64854653148118af1d68d584
++       디플레이터에는 zlib의 기본값인 6이라는 단 하나의 압축 수준이 있으며, 다른 수준을 고르는
++       매개변수는 없습니다. JVM에서는 `java.util.zip`이 스트림을 만들고, 그 밖에서는
++       `pneumatic.core`의 순수 Scala 포트가 바이트 단위로 동일한 출력을 만듭니다. 손상된
++       스트림은 읽히는 도중에 `Compression.Error`를 발생시킵니다.
+
+@ 0 2 0 0d04c95d0388b34e0a8751e78ba98789
++       데이터가 완전하기 전에 끝나는 스트림은 사유가 `Truncated`인 `Compression.Error`를
++       발생시킵니다.
+
+@ 0 4 0 1dc0a05c3bcccfdb17e6bcac3559b369
++ entry .gunzip   `data.gunzip`: gzip 값 전체를 한 번의 호출로 압축 해제함
++     `Data`에 대한 확장으로, `Gzip` 값 전체를 압축 해제하여 원래 바이트를 하나의 `Data`로
++     반환합니다. `data.decompress[Gzip]`은 덕트를 통한 같은 변환입니다. gzip이 아닌 입력은
++     스코프의 `Tactic`을 통해 `Compression.Error`를 발생시킵니다.
+
+@ 0 5 0 1743ed2e6b4b38750d397e18ab68a843
++       `Lzma2`는 컨테이너 프레이밍이 없는 같은 코덱으로, `Deflate`가 `Gzip`에 대해 갖는 관계를
++       `Xz`에 대해 갖습니다. 손상된 입력은 `Compression.Error`를 발생시킵니다. 아예 `.xz`가
++       아니거나 검사가 일치하지 않는 것은 사유가 `Corrupt`이고, 일찍 끝나는 스트림은
++       `Truncated`입니다. LZMA2가 아닌 필터(BCJ 분기 필터, 델타)를 쓰는 스트림은 사유가
++       `Unsupported`입니다.
+
+@ 0 7 0 0f850033f242e92411d19b9e0967eebd
++       컨테이너가 기록했을 정보를 호출자가 알아야 합니다. 원시 LZMA2 스트림은 어떤 사전 크기로
++       인코딩되었는지 밝히지 않으므로, `decompress[Lzma2]`는 `.DefaultPreset`의 사전(8 MiB)을
++       가정합니다. 다른 프리셋에서 `.compress`나 `.compressor`로 인코딩한 스트림은 그 프리셋이
++       사용한 사전 크기를 주어 `.decompress`나 `.decompressor`로 디코딩합니다. 프리셋 0부터
++       9까지 각각 256 KiB, 1 MiB, 2 MiB, 4 MiB, 4 MiB, 8 MiB, 8 MiB, 16 MiB, 32 MiB, 64
++       MiB입니다. 스트림의 역참조에 비해 너무 작은 크기는 세부 정보 _invalid match distance_와
++       함께 손상으로 실패합니다.
+
+@ 0 3 0 171f9fd954375c1c07fbc760675cd947
++       `Xz`와 달리 원시 인코더는 입력을 나눌 블록 프레이밍이 없으므로 인코딩 전에 입력 전체를
++       버퍼링합니다. 디코더는 점진적이며 청크 하나의 압축된 페이로드 이상을 보관하지 않습니다.
++       손상된 입력은 `Compression.Error`를 발생시킵니다.
+
+@ 0 1 0 1886493538fd81100d927bd3af19de3b
++       손상된 입력은 `Compression.Error`를 발생시킵니다.

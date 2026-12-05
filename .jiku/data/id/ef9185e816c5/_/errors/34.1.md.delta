@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 16 0 1d81068f0f5cf2b018e1db4815f37e1d
++ column  Kode
++ column  Alasan
++ column  Makna
++ column  Pesan
++ column  Penyelesaian
++ row  `↯/s.34.1.1`  `UnclosedGroup`  Grup penangkap dibuka dengan `(` tetapi tidak pernah ditutup dengan `)`.  `↯/s.34.1.1 the regular expression could not be parsed because a capturing group was not closed at 11`  Tambahkan `)` yang hilang atau escape `(` jika yang dimaksud adalah tanda kurung literal.
++ row  `↯/s.34.1.2`  `ExpectedGroup`  Pola ekstraktor digunakan dalam konteks yang mensyaratkan grup penangkap mengikutinya, tetapi tidak ditemukan grup.  `↯/s.34.1.2 the regular expression could not be parsed because a capturing group was expected immediately following an extractor at 0`  Bungkus bagian pola yang diekstrak dengan `(…)`.
++ row  `↯/s.34.1.3`  `BadRepetition`  Rentang repetisi `{n,m}` memiliki `m < n`.  `↯/s.34.1.3 the regular expression could not be parsed because the maximum number of repetitions is less than the minimum at 5`  Tukar kedua batasnya, atau gunakan `{n,}` jika batas atas tidak diperlukan.
++ row  `↯/s.34.1.4`  `Uncapturable`  Grup penangkap bersarang di dalam grup yang berulang, sehingga tidak dapat diekstrak tanpa ambiguitas.  `↯/s.34.1.4 the regular expression could not be parsed because a capturing group inside a repeating group can not be extracted at 7`  Hapus penangkapan dengan beralih ke grup non-penangkap `(?:…)`, atau susun ulang pola agar repetisinya berada di dalam penangkapan, bukan di luarnya.
++ row  `↯/s.34.1.5`  `UnexpectedChar`  Ditemukan karakter yang tidak semestinya berada dalam rentang repetisi.  `↯/s.34.1.5 the regular expression could not be parsed because the repetition range contained an unexpected character at 9`  Gunakan hanya digit dan satu koma di antara `{` dan `}`.
++ row  `↯/s.34.1.6`  `NotInGroup`  Ditemukan `)` tanpa `(` yang berpadanan.  `↯/s.34.1.6 the regular expression could not be parsed because a closing parenthesis was found without a corresponding opening parenthesis at 4`  Tambahkan `(` yang hilang, escape `)` jika seharusnya literal, atau hapus tanda kurung tutup yang tersesat.
++ row  `↯/s.34.1.7`  `IncompleteRepetition`  Rentang repetisi dibuka dengan `{` tetapi tidak pernah ditutup dengan `}`.  `↯/s.34.1.7 the regular expression could not be parsed because the repetition range was not closed at 8`  Tambahkan `}` yang hilang.
++ row  `↯/s.34.1.8`  `InvalidPattern`  Pola tersebut ditolak oleh parser yang mendasarinya karena alasan yang tidak cocok dengan varian mana pun yang lebih spesifik.  `↯/s.34.1.8 the regular expression could not be parsed because the pattern was invalid at 3`  Tinjau pola di sekitar indeks yang dilaporkan; rujuk sintaksis regex untuk konstruksi yang digunakan.
++ row  `↯/s.34.1.9`  `UnclosedEscape`  Pola diakhiri dengan `\` yang tidak memiliki apa pun untuk di-escape.  `` ↯/s.34.1.9 the regular expression could not be parsed because nothing followed the escape character `\` at 12 ``  Hapus backslash di akhir atau escape karakter yang seharusnya mengikutinya.
++ row  `↯/s.34.1.10`  `EmptyCharClass`  Kelas karakter `[…]` tidak berisi karakter apa pun.  `↯/s.34.1.10 the regular expression could not be parsed because the character class is empty at 2`  Tambahkan setidaknya satu karakter ke kelas tersebut, atau hapus `[]` yang kosong.
++ row  `↯/s.34.1.11`  `ZeroMaximum`  Rentang repetisi memiliki maksimum nol, misalnya `{0,0}` atau `{0}`.  `↯/s.34.1.11 the regular expression could not be parsed because the maximum number of repetitions must be greater than zero at 6`  Gunakan maksimum yang lebih besar daripada nol, atau hapus subpola yang diulang sepenuhnya jika subpola itu memang tidak boleh cocok.

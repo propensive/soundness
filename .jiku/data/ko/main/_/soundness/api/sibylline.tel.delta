@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 8 0 1226a203efdc8cc01b4d6e7ac38ba60a
++     각 프로바이더의 API는 JSON 방언입니다. 모델, 지금까지의 메시지, 몇 가지 조정 손잡이를 담은
++     요청, 콘텐츠 블록과 중단 사유와 토큰 수를 담은 응답, 서버 전송 이벤트로 된 스트리밍 변형,
++     그리고 도구 호출 프로토콜로 이루어집니다. 방언들은 세부 사항마다 다르지만 개념마다
++     일치하므로, 개념은 한 번만 모델링되고(`Llm.Message`, `Llm.Content`, `Llm.Reply`,
++     `Llm.Usage`, `Llm.Tool`, `Llm.Stop`, `Llm.Event`), 프로바이더의 `Sessional`이 만드는
++     비공개 `Llm.Dialect`가 이를 각 전송 형식으로 옮깁니다. 전송 형식이 모델링하지 않는 블록은
++     `Llm.Content.Opaque`로 그대로 보관되므로, 대화 기록은 결코 거짓을 말하지 않습니다.
+
+@ 0 8 0 12a4d456b7e54b93184aa205b3e43a58
++         방언은 두 메서드를 말합니다. 전체 응답 하나를 위한 `#exchange`와 이벤트 스트림을 위한
++         `#stream`이며, 둘 다 순수한 `Exchange`에서 출발합니다. `#name`은 전송 형식의 이름이고,
++         `#structured`는 `Exchange#format`을 기본적으로 따르는지를 밝힙니다. 라이브러리의 네
++         방언(Anthropic의 Messages API, OpenAI의 Chat Completions와 Responses, Gemini)은
++         비공개이며, 각 프로바이더의 `Sessional`이 HTTP 케이퍼빌리티와 호출자의 전술을 캡처하여
++         만들므로, 세션은 HTTP를 직접 건드리지 않습니다. 트레이트는 테스트가 가짜를 만들 수
++         있도록 공개되어 있지만, 방언을 받는 `Session`의 생성자는 공개되어 있지 않으므로,
++         라이브러리 밖에서는 사용자 정의 방언을 `Session`으로 구동할 수 없습니다.

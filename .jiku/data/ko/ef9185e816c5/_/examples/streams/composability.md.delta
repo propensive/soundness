@@ -1,0 +1,67 @@
+jiku 2 language
+
+@ 0 1 0 096219b3dbf31a7100cd6e4aaaf49703
++ # 숫자로 디코딩한 스트림의 줄
+
+@ 0 3 0 156ef8fa6d9dfe520466246525b0d31c
++ 텍스트 스트림은 줄로 나뉘며, 각 줄은 하나의 레코드입니다. 레코드를 디코딩하는 것은 다른 모든
++ 텍스트의 `as`와 같으므로, 파서를 작성하지 않고도 스트림이 숫자의 리스트가 됩니다.
+
+% 2 1 0 14bf20d9e7221bc300159679121bf42f
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 0897239050a60be91fdad6110685ee06
++   label 텍스트 스트림
+
+% 1 1 0 0505d5a0e1804b5b0773a45ad3bf3cf7
+
+% 2 1 0 05c577e9736a1085133722cfd4089f3d
+
+% 0 1 0 07f29fcb906413671e50a7f1bc096817
+
+% 1 1 0 1119f3123a3539d90244bceb3715befe
+
+@ 0 2 0 03f22dd0d690d18d09fcfb62a70a6bcb
++   label 줄로 나눔
++   highlight delineate.records  줄마다 레코드 하나
+
+% 1 1 0 03e8ab62b1fd446c005362cfc60914c0
+
+% 2 1 0 034b949f4d6553a003292dd2a69d9c1a
+
+% 0 1 0 05b5826f0944a73a140730d6da69b4c6
+
+% 1 1 0 0b03ee6cdde13a620165a658bfcf9383
+
+@ 0 2 0 1c18d67d887340120ece7ef13b440104
++   label 디코딩한 각 줄
++   highlight as[Int]  모든 텍스트의 디코더
+
+% 1 1 0 027668a5b78745921ed5376e322e5582
+
+% 2 1 0 0eee7e111fd020de02533d2826cfc30e
+
+% 0 1 0 1552ca84a44a5ab01bba75b526ab0cc2
+
+% 1 1 0 143be68035f5918f0ed8aa66c9f3ade2
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 0 1 0 08a86cbdc9b8cb0109ed8ce5b435ce67
+
+% 1 1 0 0cd6459499a6bd5203d659b3bcc1b6aa
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 0 1 0 0285a03f6de7825812ad0cdc278a719d
+
+% 1 1 0 199f9c9c89f6b614072799e18092584b
+
+@ 0 2 0 02faf9aab99c247005d8d5f479a79659
++ [레코드](../../soundness/modules/streams.md#records)에서 레코드 단위 스트리밍을,
++ [디코딩](../../soundness/modules/decoding.md)에서 각 레코드를 읽는 메서드를 설명합니다.

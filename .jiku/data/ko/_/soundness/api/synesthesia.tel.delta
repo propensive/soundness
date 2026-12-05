@@ -1,0 +1,1674 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 133cbee0bf1ef9f70c2b0a19af47fdb5
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 10a834c9e90162ec089ce9104ecdd0e9
++ info   도구, 리소스, 프롬프트가 애너테이션을 붙인 Scala 메서드인 Model Context Protocol 서버
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 10 0 1bc2dc1b91c1e6bd042e0badf7f65d96
++     _Synesthesia_는 [Model Context Protocol](https://modelcontextprotocol.io/)을 구현합니다.
++     이는 AI 어시스턴트의 하네스가 호출할 수 있는 **도구**, 읽을 수 있는 **리소스**, 사용할
++     수 있는 **프롬프트**를 얻으려고 서버에 접근하는 프로토콜입니다. 서버는 `Mcp.Server`를
++     확장하는 객체이며, 그 기능들은 애너테이션을 붙인 평범한 메서드입니다. `@tool` 메서드는
++     호출 가능한 도구로, 입력과 출력 스키마는 매개변수 타입과 결과 타입에서 파생됩니다.
++     `@resource("uri")` 메서드는 URI에서 콘텐츠를 제공하고, `@prompt` 메서드는 `human"…"`과
++     `agent"…"` 보간자로 작성한 대화를 반환합니다. 프로토콜 자체, 즉 스트리밍 가능한 HTTP
++     전송 위의 JSON-RPC, 세션, 클라이언트가 발견하는 목록은 `Mcp.Specification` 매크로가 그
++     정의들로부터 생성하므로, 모델이 읽는 설명은 모델이 호출하는 코드와 결코 어긋날 수 없습니다.
+
+% 2 1 0 0a9377bdcd3bd7ea199d5901eb8a5fa5
+
+% 3 1 0 0d2402be2c82fcbc001131b7c59a9312
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1a9bdcbbbc188cc81380fdfcd489236a
+
+% 0 1 0 018ef09784aaa5ab109384de30d3546a
+
+% 1 1 0 17955793454babf402addde3ce56c3f9
+
+% 2 1 0 12e496c0bd51f38003db450acd40e678
+
+% 0 1 0 1369d4d7f969105201626bbb0aafffdb
+
+% 0 1 0 0893cd07603670261422c1c82a8693b5
+
+% 1 1 0 13a1ee3ea9beb97610c1c49d2bd3b797
+
+% 2 1 0 1a89ce06384390cf07d99c86acbcf23a
+
+% 4 1 0 059b8206373fee9718e301f9a4ae4071
+
+% 0 1 0 14147aa1fabe01e319e4ea33217f0b8d
+
+% 0 1 0 185853b07828eaea1b10efe98223a665
+
+% 1 1 0 1df454ec4a6650eb09caf3f7acab888b
+
+@ 0 5 0 1fb39faf7237009b1d7d22166145917a
++     서버는 `AssistantTools.serve`를 호출하여 HTTP 핸들러 안에 탑재합니다. 이 메서드는
++     `POST`로 보낸 JSON-RPC 요청에 응답하고, `GET`에는 서버 전송 이벤트를 스트리밍하며,
++     `DELETE`에서 세션을 끝냅니다. `using Mcp.Client`를 받는 도구는 실행되는 동안 클라이언트에
++     말을 걸 수 있습니다. `log`는 진행 상황을 스트리밍하고, `elicit`는 사용자에게 구조화된
++     입력을 요청하는데, 그 양식은 case 클래스에서 파생된 스키마입니다.
+
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     라이브러리에는 소스 세트가 둘 있습니다.
+
+@ 0 7 0 1d281bb20461153b044c9c3f36ddabf0
++     - `synesthesia.content`: Agent Client Protocol과 공유하는 콘텐츠 블록 어휘로,
++       `Content`(텍스트, 이미지, 오디오, 리소스 링크, 내장 리소스 블록, 리소스 내용, `Icon`,
++       `Annotations`, `Role`)와 `@about` 애너테이션입니다. JSON에만 의존하므로 ACP
++       클라이언트는 HTTP 서버 없이도 이를 사용할 수 있습니다.
++     - `synesthesia.core`: JVM 전용으로, 프로토콜 레코드를 갖춘 `Mcp`, `Mcp.Server`,
++       `Mcp.Client`, `Mcp.Interface`, `Mcp.Specification`, 그리고 `@tool`, `@resource`,
++       `@prompt`, `@title`, `@ui` 애너테이션과 `Discourse`, `human`/`agent` 보간자입니다.
+
+@ 0 6 0 0b61a1f73504b46709511cd960bc7ea2
++     모든 것이 `soundness` 우산 패키지로 익스포트되며, 그곳에서 `Content`는 `McpContent`로
++     표기됩니다(우산 패키지의 `Content`는 gesticulate의 미디어 타입이 붙은 페이로드입니다).
++     `Mcp`가 그 멤버들을 다시 익스포트하므로 `Mcp.TextContent` 등으로도 접근할 수 있습니다.
++     `Mcp.Server#serve`에는 HTTP 핸들러가 갖는 컨텍스트 값들, 즉 `Monitor`, `Probate`,
++     `Online`, `Http.Request`가 필요하고, 명세를 파생하려면 `Tactic[Json.Error]`와
++     `Tactic[Mcp.Error]`가 필요한데, 이는 `strategies.throwUnsafely`가 제공합니다.
+
+% 0 1 0 1d8436a8941e75d80d3a5fde3aa97a72
+
+% 0 1 0 07cee1c7c0a0f40c002ca38ef027536a
+
+% 0 1 0 005f812ca19619611ea178a19e3d2326
+
+% 0 1 0 13b5955c648fb0441802965a97a7341e
+
+% 0 1 0 1fb20612115503f10776e8698e9b3658
+
+@ 0 1 0 1140ca31cf58b4dc05fdc3e8ec36f1f8
++ entry .Mcp   Model Context Protocol: 그 레코드, JSON-RPC 인터페이스, 서버, 클라이언트, 세션
+
+% 1 1 0 0724f3a8d422f4f4184d7a3284d7f777
+
+@ 0 7 0 061064daef692f571c2e3386faf45b7b
++       `Mcp`는 프로토콜이 정의하는 모든 것의 거처입니다. 그 레코드들(`Tool`, `Resource`,
++       `Prompt`, `CallTool`, `Initialize`, `ServerCapabilities` 등)은 프로토콜의 JSON 객체를
++       필드 하나하나 그대로 반영하는 case 클래스로, 각각 파생을 통해 `Json`으로 인코딩되고
++       다시 디코딩되며, `Optional` 필드는 `Unset`일 때 전송 형식에서 빠집니다. 열거형
++       (`LoggingLevel`, `TaskStatus`, `Role`, …)은 프로토콜의 소문자 표기로 옮기는 손으로
++       작성한 코덱을 갖고, 합 타입(`ContentBlock`, `Reference`)은 `type` 판별자로
++       인코딩됩니다.
+
+@ 0 6 0 03172103078abaca0cf5f028ea6f70b8
++       서버 쪽은 네 부분으로 이루어집니다. 프로그램 자신의 서버는 `.Server`를 확장하고 메서드에
++       `@tool`, `@resource`, `@prompt`를 표시합니다. `.Specification` 매크로는 그
++       애너테이션들을 읽어 목록과 디스패치로 만듭니다. `.Interface`는 한 세션을 위한 `.Api`의
++       JSON-RPC 구현으로, 그 명세 위에 만들어집니다. 그리고 `.send`는 HTTP 요청 하나를 그
++       인터페이스에 대응시킵니다. `using Mcp.Client`를 받는 도구는 `.Client`를 통해
++       클라이언트에 접근합니다.
+
+% 2 1 0 16326e603109e27102041ff4768eb070
+
+% 3 1 0 1332f6d932c2995f1b2864bd8a0dcafa
+
+% 4 1 0 197dfac578cb4095088145593499705c
+
+% 0 1 0 0c57500ebbbac08c0a2a37b9c9941650
+
+% 0 1 0 03eb187255151006155c0c244b750574
+
+% 0 1 0 035232eb3f87c27e04954d49e7ece15e
+
+% 0 1 0 106d0d3ca95fe5d50aeda012c75418c2
+
+% 0 1 0 179935d56ee8d5771d46e731f601754d
+
+% 0 1 0 139b7fd883540a070a88921f78a46335
+
+% 0 1 0 13ba9ca3bea4d2da00179d9568c7dfb3
+
+% 0 1 0 09e15b9b84a2047812fec87184661053
+
+% 0 1 0 09556d69eb2ccec4056c4e90688aa046
+
+% 0 1 0 0f56b62a78095c7916cf6ad19e1da0b1
+
+% 0 1 0 1b29db89623cdd980dff4c7efd565a26
+
+% 1 1 0 128e69aae9f6297110ab1e07c6d111db
+
+@ 0 4 0 12e7dfe7b3c7204402e8952f2bd22442
++       콘텐츠 블록 어휘(`TextContent`, `ImageContent`, `AudioContent`, `ResourceLink`,
++       `EmbeddedResource`, 리소스 내용, `Icon`, `Annotations`, `Role`)는 `Content`에 정의되고
++       여기서 다시 익스포트되므로, MCP 코드는 `Mcp.TextContent`라고 씁니다. 사용하는 프로토콜
++       버전은 `.version`, 즉 `2025-11-25`입니다.
+
+% 0 1 0 10cb076d34d1a8850e9e0648c891fbde
+
+% 0 1 0 1883ee7948b4403713cfe254f1a871e6
+
+% 0 1 0 1347bbaf6c7569b11945b3bf8b7660d6
+
+% 0 1 0 09f1535f4ab82f9d07ec8609cb6bf7a4
+
+@ 0 8 0 0b8d0424678d03881178a1cc49d0e5f2
++   entry .version   이 구현이 사용하는 프로토콜 버전: `2025-11-25`
++       모든 응답의 `Mcp-Protocol-Version` 헤더로, 그리고 `Initialize` 결과의
++       `protocolVersion`으로 전송됩니다.
++   entry .Cursor   `Text`로 된 페이지 매김 커서
++       목록(`ListTools`, `ListResources`, `ListPrompts`, `ListTasks`)이 `nextCursor`로
++       반환하고, 클라이언트가 이어서 받으려고 되돌려 보내는 불투명한 토큰입니다. 서버 자신의
++       목록은 결코 페이지로 나뉘지 않으므로 이 값은 항상 `Unset`입니다.
++   entry .send   스트리밍 가능한 HTTP 전송의 HTTP 요청 하나에 인터페이스를 상대로 응답함
+
+% 1 1 0 1635a19e2bef2db31818410ecf3c5523
+
+@ 0 8 0 00b8ea5f02e720370e87adbf98a5a4c4
++         `Mcp.send(sessionId, server, interface)(dispatch)`는 요청을 프로토콜의 전송에
++         대응시킵니다. `OPTIONS`에는 `204 No Content`로 응답합니다. `GET`에는 인터페이스의
++         이벤트 스트림을 서버 전송 이벤트로 담아 `200 OK`로 응답하며, 연결을 유지하고 캐시하지
++         않습니다. `POST`는 본문을 JSON으로 읽어 `dispatch`(보통 `JsonRpc.serve(interface)`)에
++         넘기고 결과를 JSON으로 응답하며, 디스패치가 아무것도 만들지 않으면(알림인 경우)
++         `202 Accepted`로 응답합니다. `DELETE`를 포함한 그 밖의 메서드에는
++         `405 Method Not Allowed`로 응답합니다. `Mcp.Server#serve`는 여기에 이르기 전에
++         `DELETE`를 직접 처리합니다. 모든 응답은 `Mcp-Protocol-Version`과 `Mcp-Session-Id`
++         헤더를 담습니다.
+
+@ 0 5 0 12c7c5b3c7d53c401746e31993609209
++         실패는 `200 OK` 본문 안의 JSON-RPC 오류이며, 클라이언트가 대응시킬 수 있도록 요청의
++         `id` 아래에 놓입니다. 파싱되지 않는 본문은 `-32700`, 유효한 요청이 아닌 본문은
++         `-32600`, `Mcp.Error`(알 수 없는 도구, 누락된 매개변수)는 `-32602`, 알 수 없는 메서드는
++         `-32601`, 그 밖의 모든 예외는 `-32603`입니다. 도구 자신의 예외는 여기서 실패가
++         아닙니다. `Mcp.Interface`는 이를 `isError`로 표시된 결과로 응답합니다.
+
+@ 0 11 0 0417e68eb8bd00621d47c8831d0be18c
++         HTTP 핸들러 본문이 그렇듯, 스코프에 `Monitor`, `Probate`, `Online`, `Http.Request`가
++         있어야 합니다. `Mcp.Server#serve`가 이를 호출하며, 프로그램이 직접 호출하는 것은
++         인터페이스 앞에 자신의 디스패치를 두려 할 때뿐입니다.
++   entry .ParseError   JSON-RPC 오류 코드 `-32700`: 요청 본문이 파싱되지 않음
++   entry .InvalidRequest   JSON-RPC 오류 코드 `-32600`: 본문이 유효한 요청이 아님
++   entry .MethodNotFound   JSON-RPC 오류 코드 `-32601`: 그런 메서드가 없음
++   entry .InvalidParams   JSON-RPC 오류 코드 `-32602`: 알 수 없는 도구 또는 누락된 매개변수
++       `Mcp.send`가 `Mcp.Error`에 응답할 때 쓰는 코드입니다.
++   entry .InternalError   JSON-RPC 오류 코드 `-32603`: 서버에서 일어난 예기치 않은 예외
++   entry .UrlElicitationRequired   JSON-RPC 오류 코드 `-32042`: 요청에 앞서 URL 입력 요청이 필요함
++   entry .TextInt   문자열이나 정수일 수 있는 JSON-RPC 식별자
+
+% 1 1 0 1537e66b9f08f69f1202f8e52df0655e
+
+@ 0 19 0 013eae3e9fed46b71bb210b1a3b50474
++         프로토콜에서 요청 id와 진행 토큰은 문자열일 수도 숫자일 수도 있습니다.
++         `TextInt(id: Text | Int)`는 둘 중 어느 것이든 담고, 담은 쪽으로 인코딩하며, JSON
++         숫자는 `Int`로, 그 밖의 것은 `Text`로 디코딩합니다. 파생으로는 `Text | Int` 필드를
++         렌더링할 수 없으므로, 이것은 `Mcp`에서 자신만의 `Inspectable`(`.inspectable`)을 갖는
++         유일한 타입입니다. `Mcp.TextInt(42).inspect`는 `TextInt(id:42)`입니다.
++     entry .encodable   id를 담고 있는 쪽에 따라 JSON 문자열이나 숫자로 씀
++     entry .decodable   JSON 숫자는 `Int`로, 그 밖의 값은 `Text`로 읽음
++     entry .inspectable   id를 유니언의 어느 쪽에서 왔는지 보이도록 렌더링함
++         정수는 `TextInt(id:42)`, 텍스트는 `TextInt(id:t"abc")`입니다. 구조적 파생에는
++         `Text | Int` 필드를 위한 인스턴스가 없어 `toString`으로 대체될 것이므로 필요합니다.
++     entry #id   `Text` 또는 `Int`로 된 식별자
++   entry .TaskAugmented   요청을 작업으로 실행하도록 요청하는, 요청의 선택적 `task` 메타데이터
++     entry #task   요청이 작업이 될 경우의 `TaskMetadata`
++   entry .TaskMetadata   요청이 작업으로 실행되기 위해 담는 메타데이터: 유효 기간
++     entry #ttl   작업의 결과를 보관하는 시간(밀리초), 주어진 경우
++   entry .RelatedTaskMetadata   메시지와 관련된 작업의 id
++     entry #taskId   관련된 작업의 id
++   entry .BaseMetadata   이름과 선택적인 사람이 읽을 수 있는 제목, 이름 있는 모든 레코드의 기반
+
+% 1 1 0 1b910fa92a047f1708b471b147eb6fa1
+
+@ 0 6 0 19b66d95d97b12a40b93ddeac1236939
++         모든 도구, 프롬프트, 리소스, 구현이 공유하는 두 필드입니다. 컴패니언은 파생된 JSON
++         코덱(`Encodable`, 그리고 `Tactic[Json.Error]`가 필요한 `Decodable`)을 담으며, 한
++         번만 고정해 두어 이를 내장하는 모든 레코드가 재사용합니다.
++     entry #name   프로그램에서 쓰는 이름
++     entry #title   사람이 읽을 수 있는 제목, 주어진 경우
++   entry .Implementation   클라이언트 또는 서버 프로그램의 이름, 버전, 설명
+
+% 1 1 0 1f7a56b68cdde5090a8461fc93a0c790
+
+@ 0 24 0 00cb949166a008b21742eb3e269f39fd
++         세션이 초기화될 때 각 쪽이 자신에 대해 보내는 것입니다. 클라이언트는 `initialize`에서,
++         서버는 `Initialize` 응답에서 보내며, 서버의 경우 `Mcp.Interface`가 서버의 `name`과
++         `version`으로부터 이를 만듭니다. 컴패니언은 고정된 파생 JSON 코덱을 담으며, 디코딩에는
++         `Tactic[Json.Error]`가 필요합니다.
++     entry #name   프로그램의 이름
++     entry #title   사람이 읽을 수 있는 제목, 주어진 경우
++     entry #icons   프로그램을 나타내는 아이콘, 주어진 경우
++     entry #version   텍스트로 된 프로그램의 버전
++     entry #description   프로그램의 설명, 주어진 경우
++     entry #websiteUrl   프로그램의 웹사이트, 주어진 경우
++   entry .ClientInfo   클라이언트의 이름, 제목, 버전, 설명, 아이콘
++     entry #name   클라이언트의 이름
++     entry #title   클라이언트의 제목
++     entry #version   클라이언트의 버전
++     entry #description   클라이언트의 설명
++     entry #icons   클라이언트를 나타내는 아이콘, 주어진 경우
++   entry .ServerInfo   서버의 이름, 제목, 버전, 설명, 아이콘, 웹사이트
++     entry #name   서버의 이름
++     entry #title   서버의 제목
++     entry #version   서버의 버전
++     entry #description   서버의 설명
++     entry #icons   서버를 나타내는 아이콘, 주어진 경우
++     entry #websiteUrl   `HttpUrl`로 된 서버의 웹사이트
++   entry .Initialize   `initialize`에 대한 서버의 응답: 버전, 기능, 신원, 지침
+
+% 1 1 0 04fc1b6ec3caec2c06f7e2477884eea2
+
+@ 0 37 0 1d7bcd02a5469708031f2d9bd01fbbc5
++         `Mcp.Interface#initialize`는 `Mcp.version`, 기본 `ServerCapabilities()`(도구, 프롬프트,
++         리소스이며 각각 목록 변경 알림을 가짐), 서버의 이름과 버전으로 된 `Implementation`,
++         그리고 지침으로서 서버의 `description`으로 응답합니다.
++     entry #protocolVersion   서버가 사용하는 프로토콜 버전
++     entry #capabilities   `ServerCapabilities`로 된, 서버가 할 수 있는 일
++     entry #serverInfo   `Implementation`으로 된 서버의 신원
++     entry #instructions   서버 사용법에 관해 모델에게 주는 텍스트, 주어진 경우
++   entry .ListChanged   기능 플래그: 목록 변경 알림을 보내는지 여부
++     entry #listChanged   목록이 바뀔 때 서버가 알리는지 여부, 명시된 경우
++   entry .Resources   리소스 기능: 구독과 목록 변경 지원
++     entry #subscribe   클라이언트가 리소스를 구독할 수 있는지 여부, 기본값은 `true`
++     entry #listChanged   리소스 목록이 바뀔 때 서버가 알리는지 여부, 기본값은 `true`
++   entry .Sampling   클라이언트의 샘플링 기능: 컨텍스트 포함과 도구 사용
++     entry #context   컨텍스트 포함에 대한 클라이언트의 지원, 명시된 경우
++     entry #tools   샘플링 중 도구 사용에 대한 클라이언트의 지원, 명시된 경우
++   entry .Elicitation   클라이언트의 입력 요청 기능: 양식 모드와 URL 모드
++     entry #form   클라이언트가 양식을 보여 줄 수 있는지 여부, 명시된 경우
++     entry #url   클라이언트가 URL을 열 수 있는지 여부, 명시된 경우
++   entry .RequestsElicitation   작업이 할 수 있는 입력 요청
++     entry #create   `elicitation/create`를 작업으로 실행할 수 있는지 여부, 명시된 경우
++   entry .Call   `tools/call`을 작업으로 실행할 수 있는지 여부
++     entry #call   기능의 값, 명시된 경우
++   entry .RequestsSampling   작업이 할 수 있는 샘플링 요청
++     entry #createMessage   `sampling/createMessage`를 작업으로 실행할 수 있는지 여부, 명시된 경우
++   entry .Tasks   작업 기능: 나열, 취소, 그리고 어떤 요청이 작업이 될 수 있는지
++     entry #list   작업을 나열할 수 있는지 여부, 명시된 경우
++     entry #cancel   작업을 취소할 수 있는지 여부, 명시된 경우
++     entry #requests   `Requests`로 된, 작업으로 실행할 수 있는 요청, 명시된 경우
++   entry .ListTasks   `tasks/list`에 대한 응답: 작업들과 이어 받기 커서
++     entry #nextCursor   다음 페이지의 커서, 있는 경우
++     entry #tasks   `Task`의 목록으로 된 작업들
++   entry .Requests   작업으로 실행할 수 있는 요청: 샘플링, 입력 요청, 도구 호출
++     entry #sampling   `RequestsSampling`으로 된 샘플링 요청, 명시된 경우
++     entry #elicitation   `RequestsElicitation`으로 된 입력 요청, 명시된 경우
++     entry #tools   `Call`로 된 도구 호출, 명시된 경우
++   entry .ServerCapabilities   서버가 제공하는 것: 도구, 프롬프트, 리소스, 로깅, 완성, 작업
+
+% 1 1 0 1dea0e6acf4bfe6e0eb2bc0e38ed0502
+
+@ 0 25 0 0309dcecb175bef10033d99af4ce43a9
++         기본값은 `Mcp.Interface`가 구현하는 것을 기술합니다. 목록 변경 알림을 갖춘 `prompts`와
++         `tools`, 구독을 갖춘 `resources`이며, 실험적 기능, 로깅, 완성, 작업 기능은 없습니다.
++     entry #experimental   이름별 실험적 기능, 있는 경우
++     entry #logging   로깅 기능, 제공되는 경우
++     entry #completions   인자 완성 기능, 제공되는 경우
++     entry #prompts   프롬프트 기능, 기본적으로 목록 변경 알림을 가짐
++     entry #resources   `Resources`로 된 리소스 기능, 그 기본값을 가짐
++     entry #tools   도구 기능, 기본적으로 목록 변경 알림을 가짐
++     entry #tasks   작업 기능, 제공되는 경우
++   entry .ClientCapabilities   클라이언트가 제공하는 것: 루트, 샘플링, 입력 요청, 작업
++     entry #experimental   이름별 실험적 기능, 있는 경우
++     entry #roots   클라이언트가 파일 시스템 루트를 노출하는지 여부, 명시된 경우
++     entry #sampling   클라이언트의 샘플링 기능, 제공되는 경우
++     entry #elicitation   클라이언트의 입력 요청 기능, 제공되는 경우
++     entry #tasks   클라이언트의 작업 기능, 제공되는 경우
++   entry .Context   다른 인자를 완성하기 위한, 이미 주어진 인자들
++     entry #arguments   이름별 인자들, 있는 경우
++   entry .ListResources   `resources/list`에 대한 응답: 리소스들과 이어 받기 커서
++     entry #nextCursor   다음 페이지의 커서, 있는 경우
++     entry #resources   `Resource`의 목록으로 된 리소스들
++   entry .ListResourceTemplates   `resources/templates/list`에 대한 응답
++     entry #nextCursor   다음 페이지의 커서, 있는 경우
++     entry #resourceTemplates   `ResourceTemplate`의 목록으로 된 템플릿들
++   entry .ReadResource   `resources/read`에 대한 응답: 리소스의 내용
+
+% 1 1 0 1f517703aca98770106cfe724b5f8faf
+
+@ 0 4 0 1e002d24b5fd82510fb1b182f5f6cfb3
++         `Mcp.Interface#resources/read`는 `@resource` 메서드의 결과 타입이 스트리밍되는 방식에
++         따라 텍스트 또는 바이너리인 `Contents` 하나로 응답합니다.
++     entry #contents   각각 텍스트 또는 Base64 블롭인 내용
++   entry .Resource   목록에 나타나는 리소스: 이름, URI, 설명, MIME 타입, 메타데이터
+
+% 1 1 0 08a1fc1161669a5a0671fa9cc33105ef
+
+@ 0 15 0 078d0de60dc044d8139d64d198050f73
++         `Mcp.Specification` 매크로가 `@resource` 메서드마다 하나씩 만듭니다. `name`은 메서드의
++         이름, `uri`는 애너테이션의 것, `title`과 `description`은 `@title`과 `@about`에서 오며,
++         `mimeType`은 애너테이션의 것이거나, 도구의 `@ui`가 그 URI를 가리키면
++         `text/html;profile=mcp-app`, 텍스트 결과이면 `text/plain`, 바이너리 결과이면
++         `application/octet-stream`입니다.
++     entry #name   리소스의 이름
++     entry #uri   리소스를 읽는 곳
++     entry #title   사람이 읽을 수 있는 제목, 주어진 경우
++     entry #description   설명, 주어진 경우
++     entry #icons   리소스를 나타내는 아이콘, 주어진 경우
++     entry #mimeType   리소스의 MIME 타입, 알려진 경우
++     entry #annotations   `Annotations`로 된 대상과 우선순위 힌트
++     entry #size   리소스의 크기(바이트), 알려진 경우
++     entry #_meta   프로토콜 메타데이터, 있는 경우
++   entry .ResourceTemplate   URI 템플릿으로 기술되는 리소스의 집합
+
+% 1 1 0 0fff6bb3cc59456300f1d8c65d5518f9
+
+@ 0 19 0 0334d3da9a885a991643b5b1c1d38acd
++         `resources/templates/list`로 나열되며, `Mcp.Interface`는 이를 아직 구현하지 않습니다.
++     entry #name   템플릿의 이름
++     entry #title   사람이 읽을 수 있는 제목, 주어진 경우
++     entry #icons   아이콘, 주어진 경우
++     entry #uriTemplate   리소스들의 URI가 맞춰지는 RFC 6570 템플릿
++     entry #description   설명, 주어진 경우
++     entry #mimeType   리소스들의 MIME 타입, 모두 같은 경우
++     entry #annotations   `Annotations`로 된 대상과 우선순위 힌트
++     entry #_meta   프로토콜 메타데이터, 있는 경우
++   entry .ListPrompts   `prompts/list`에 대한 응답: 프롬프트들과 이어 받기 커서
++     entry #nextCursor   다음 페이지의 커서, 있는 경우
++     entry #prompts   `Prompt`의 목록으로 된 프롬프트들
++   entry .Complete   `completion/complete`에 대한 응답
++     entry #completion   `Completion`으로 된 완성 값들
++   entry .Completion   인자에 대해 제안된 값들, 총개수와 더 있는지 여부를 포함
++     entry #values   제안된 값들
++     entry #total   전체 개수, 알려진 경우
++     entry #hasMore   반환된 것보다 더 있는지 여부, 알려진 경우
++   entry .TaskSupport   도구를 작업으로 실행할 수 있는지, 해야 하는지, 해서는 안 되는지
+
+% 1 1 0 096fefa74a9003f00f3e36a0ad14498f
+
+@ 0 5 0 125b5485a39419380c1573e56ecab279
++         `Forbidden`, `Optional`, `Required`이며, `forbidden`, `optional`, `required`로
++         인코딩됩니다. 그 밖의 텍스트는 `Json.Error`와 함께 디코딩에 실패합니다.
++     entry .encodable   케이스를 소문자 이름으로 씀
++     entry .decodable   `forbidden`, `optional`, `required`를 읽고, 그 밖의 것에는 `Json.Error`를 발생시킴
++   entry .LoggingLevel   로그 메시지가 가질 수 있는 syslog 심각도
+
+% 1 1 0 0cfc175f0ea7f3d812710e38dee665c4
+
+@ 0 10 0 01b7858137d6468616578664884e4387
++         `Debug`, `Info`, `Notice`, `Warning`, `Error`, `Critical`, `Alert`, `Emergency`이며,
++         소문자 이름으로 인코딩됩니다. `Mcp.Client#log`는 `Info`로 보내고,
++         `logging/setLevel`은 `Mcp.Interface`가 보유하는 수준을 설정합니다.
++     entry .encodable   케이스를 소문자 이름으로 씀
++     entry .decodable   소문자 수준 이름을 읽고, 그 밖의 것에는 `Json.Error`를 발생시킴
++   entry .LoggingMessage   로그 알림: 수준, 로거 이름, 데이터
++     entry #level   `LoggingLevel`로 된 심각도
++     entry #logger   로거의 이름, 주어진 경우
++     entry #data   JSON으로 된 메시지
++   entry .TaskStatus   작업의 상태: 진행 중, 입력 대기, 완료, 실패, 취소
+
+% 1 1 0 1ba4a75b48b4fca2141656836781cb28
+
+@ 0 5 0 10bbe7542b8707ca182e05e3fb4cdd08
++         `Working`, `InputRequired`, `Completed`, `Failed`, `Cancelled`이며, `working`,
++         `input_required`, `completed`, `failed`, `cancelled`로 인코딩됩니다.
++     entry .encodable   케이스를 전송 형식의 표기로 씀
++     entry .decodable   전송 형식의 표기를 읽고, 그 밖의 것에는 `Json.Error`를 발생시킴
++   entry .PromptArgument   프롬프트가 받는 인자: 이름, 제목, 설명, 필수 여부
+
+% 1 1 0 0794bf82295950b509291bb7f45e3bab
+
+@ 0 7 0 07e57fb029987cf705aeb33c2a34e223
++         `Mcp.Specification` 매크로가 `@prompt` 메서드의 각 매개변수로부터 만들며, `title`과
++         `description`은 그 매개변수 자신의 `@title`과 `@about`에서 옵니다.
++     entry #name   인자의 이름
++     entry #title   사람이 읽을 수 있는 제목, 주어진 경우
++     entry #description   설명, 주어진 경우
++     entry #required   인자를 반드시 제공해야 하는지 여부, 명시된 경우
++   entry .Prompt   목록에 나타나는 프롬프트: 이름, 제목, 설명, 인자
+
+% 1 1 0 01aa4d47fcb2442a1cbe30af50cd4c35
+
+@ 0 14 0 1ec973e398744f1202d8b55c75c34cd6
++         `Mcp.Specification` 매크로가 `@prompt` 메서드마다 하나씩 만들며, 이름은 메서드를
++         따르고, `title`과 `description`은 `@title`과 `@about`에서 오며, 매개변수마다 인자가
++         하나씩 있습니다. 매개변수가 없는 메서드의 `arguments`는 `Unset`입니다. 추상 멤버
++         `Mcp.Server#prompts`는 이것들의 목록입니다.
++     entry #name   프롬프트의 이름
++     entry #title   사람이 읽을 수 있는 제목, 주어진 경우
++     entry #icons   아이콘, 주어진 경우
++     entry #description   설명, 주어진 경우
++     entry #arguments   프롬프트가 받는 인자들, 있는 경우
++     entry #_meta   프로토콜 메타데이터, 있는 경우
++   entry .Argument   `completion/complete`에 주어지는 이름과 값
++     entry #name   인자의 이름
++     entry #value   지금까지 입력된 값
++   entry .Reference   완성의 대상: 프롬프트 또는 리소스 템플릿
+
+% 1 1 0 062e38878e889223168c889731bf9feb
+
+@ 0 10 0 061c2d9fc8894da0170165ced3d44453
++         `PromptReference`와 `ResourceTemplateReference`의 봉인된 합 타입으로, `ref/prompt`
++         또는 `ref/resource`라는 `type` 판별자로 인코딩됩니다.
++     entry .encodable   참조를 `type` 판별자와 함께 씀
++     entry .decodable   참조를 `type`으로 읽고, 알 수 없는 것에는 `Json.Error`를 발생시킴
++   entry .PromptReference   이름으로 프롬프트를 가리키는 참조
++     entry #name   프롬프트의 이름
++     entry #title   프롬프트의 제목, 주어진 경우
++   entry .ResourceTemplateReference   URI로 리소스 템플릿을 가리키는 참조
++     entry #uri   템플릿의 URI
++   entry .PromptMessage   프롬프트의 메시지 하나: 역할과 콘텐츠 블록
+
+% 1 1 0 14a7e5931ea224961e401eca170763e8
+
+@ 0 8 0 072afa686d1b785f07f1618edaa70044
++         `Mcp.Interface#prompts/get`은 `Discourse.Human` 메시지를 `User` `TextContent`로,
++         `Discourse.Agent` 메시지를 `Assistant` 메시지로 만듭니다.
++     entry #role   `Role`로 된 화자
++     entry #content   `ContentBlock`으로 된 발화 내용
++   entry .GetPrompt   `prompts/get`에 대한 응답: 설명과 메시지들
++     entry #description   프롬프트의 설명, 주어진 경우
++     entry #messages   `PromptMessage`의 목록으로 된 메시지들
++   entry .CallTool   `tools/call`에 대한 응답: 콘텐츠, 구조화된 콘텐츠, 오류 여부
+
+% 1 1 0 1a5c475bd6d5e2211089100b9fd62410
+
+@ 0 4 0 0fafab4f5d81869c1ba46f4349cb3285
++         `Mcp.Interface#tools/call`은 도구의 결과를 결과의 인코딩으로 된 JSON 객체
++         `{"result": …}`인 `structuredContent`로, 그리고 그 JSON의 `TextContent`로, 두 가지
++         모두로 응답합니다. 예외를 던지는 도구는 `CallTool(List(TextContent(message)), isError = true)`로
++         응답하는데, 이는 프로토콜 실패가 아니라 모델이 읽고 대응할 수 있는 결과입니다.
+
+% 2 1 0 1da9d1d4daec03a81d6bc2eeaab8100a
+
+% 3 1 0 08cf2345c6910b13177a39e16119b215
+
+% 0 1 0 15a3366135fcf9e008bf77a2b0db945a
+
+% 1 1 0 19f9ff6e376bb27e0033596ea4ab6bce
+
+@ 0 13 0 1227a012db62fecb035a589302dad123
++     entry #content   모델이 읽을, 콘텐츠 블록으로 된 결과
++     entry #structuredContent   도구의 출력 스키마에 맞는 JSON으로 된 결과, 주어진 경우
++     entry #isError   도구 자체가 실패했는지 여부, 명시된 경우
++   entry .ListTools   `tools/list`에 대한 응답: 도구들과 이어 받기 커서
++     entry #nextCursor   다음 페이지의 커서, 있는 경우
++     entry #tools   `Tool`의 목록으로 된 도구들
++   entry .ListRoots   `roots/list`에 대한 응답: 클라이언트의 파일 시스템 루트들
++     entry #roots   `Root`의 목록으로 된 루트들
++   entry .Root   클라이언트가 노출하는 파일 시스템 루트: URI와 이름
++     entry #uri   루트의 URI
++     entry #name   루트의 이름, 주어진 경우
++     entry #_meta   프로토콜 메타데이터, 있는 경우
++   entry .Tool   목록에 나타나는 도구: 이름, 스키마, 제목, 설명, 실행 방식, 애너테이션
+
+% 1 1 0 0e16943abd6553660b0cac2d74682a62
+
+@ 0 28 0 1730e6a47a190ee60da0d6409fa0ce13
++         `Mcp.Specification` 매크로가 `@tool` 메서드마다 하나씩 만듭니다. `name`은 메서드의
++         이름입니다. `inputSchema`는 매개변수마다 속성이 하나씩 있는 `JsonSchema.Object`로
++         (각 스키마는 매개변수의 타입에서, `description`은 매개변수의 `@about`에서 파생됨),
++         그 `required` 목록에서는 `Optional` 타입이거나 기본 인자를 가진 매개변수가 모두
++         빠집니다. `outputSchema`는 필수 속성 `result` 하나만 가진 객체로, 그 속성은 결과
++         타입의 스키마입니다. `title`과 `description`은 `@title`과 `@about`에서 옵니다.
++         그리고 `_meta`는 `@ui` 애너테이션이 가리키는 리소스를
++         `{"ui": {"visibility": ["model", "app"], "resourceUri": "…"}}` 형태로 명시합니다.
++     entry #name   도구의 이름
++     entry #inputSchema   도구 인자의 JSON 스키마
++     entry #outputSchema   도구의 구조화된 결과의 JSON 스키마, 주어진 경우
++     entry #title   사람이 읽을 수 있는 제목, 주어진 경우
++     entry #icons   아이콘, 주어진 경우
++     entry #description   모델이 언제 호출할지 판단하기 위한 설명, 주어진 경우
++     entry #execution   도구를 작업으로 실행할 수 있는지 여부, 명시된 경우
++     entry #annotations   `ToolAnnotations`로 된 동작 힌트, 주어진 경우
++     entry #_meta   프로토콜 메타데이터, 있는 경우; `@ui` 도구의 사용자 인터페이스 리소스가 여기에 명시됨
++   entry .ToolExecution   도구의 실행 방식: 작업 지원
++     entry #taskSupport   도구를 작업으로 실행할 수 있는지 여부, 명시된 경우
++   entry .ToolAnnotations   도구의 동작에 관한 힌트: 읽기 전용, 파괴적, 멱등, 열린 세계
++     entry #title   사람이 읽을 수 있는 제목, 주어진 경우
++     entry #readOnlyHint   도구가 아무것도 바꾸지 않는지 여부, 명시된 경우
++     entry #destructiveHint   도구가 파괴적인 변경을 할 수 있는지 여부, 명시된 경우
++     entry #idempotentHint   같은 인자로 호출을 반복해도 추가 효과가 없는지 여부, 명시된 경우
++     entry #openWorldHint   도구가 자신의 닫힌 세계 바깥에 닿는지 여부, 명시된 경우
++   entry .ToolChoice   샘플링 요청이 모델에게 도구를 고르게 하는 방식
++     entry #mode   `Mode`로 된 모드, 명시된 경우
++   entry .Mode   샘플링 모델이 도구를 쓸 수 있는지, 써야 하는지, 써서는 안 되는지
+
+% 1 1 0 1b440ce31b41773003409e592404ff6f
+
+@ 0 8 0 1907ee42210e03b111327464116002ac
++         `Auto`, `Required`, `None`이며, `auto`, `required`, `none`으로 인코딩됩니다.
++     entry .encodable   케이스를 소문자 이름으로 씀
++     entry .decodable   `auto`, `required`, `none`을 읽고, 그 밖의 것에는 `Json.Error`를 발생시킴
++   entry .SamplingMessage   샘플링 요청 안의 메시지: 역할과 콘텐츠 블록
++     entry #role   `Role`로 된 화자
++     entry #content   각각 `SamplingMessageContentBlock`인 메시지의 블록들
++     entry #_meta   프로토콜 메타데이터, 있는 경우
++   entry .SamplingMessageContentBlock   샘플링 메시지가 담을 수 있는 블록들, 유니언 타입으로
+
+% 1 1 0 1e663c8d4ec623c901922d0b90f844f1
+
+@ 0 7 0 13485ef0ccc1920b1424c5e1415c7949
++         `TextContent | ImageContent | AudioContent | ToolUseContent | ToolResultContent`입니다.
++         이것은 봉인된 트레이트가 아니라 타입 별칭인데, 멤버 중 셋이 이 컴포넌트가 기반으로
++         삼는 컴포넌트의 `Content`에 속하기 때문입니다. 그 JSON 코덱은 여기서 정의된 첫 멤버인
++         `ToolUseContent`의 컴패니언에 있으며, 이 컴패니언은 유니언의 암시적 스코프에 들어
++         있습니다. 코덱은 `text`, `image`, `audio`, `tool_use`, `tool_result`라는 `type`
++         판별자로 인코딩합니다.
++   entry .ToolUseContent   샘플링 메시지 안에서 도구를 호출하려는 모델의 요청
+
+% 1 1 0 1613a4de4030c2b6059d682cf9fd2ead
+
+@ 0 35 0 04189fdfa8ff527d193042bde01fc05e
++         타입 별칭에는 자신의 컴패니언이 없으므로, 이 컴패니언은 이것이 멤버로 속한 유니언인
++         `SamplingMessageContentBlock`의 JSON 코덱도 고정해 둡니다.
++     entry .encodable   모든 `SamplingMessageContentBlock`을 `type` 판별자와 함께 씀
++     entry .decodable   `SamplingMessageContentBlock`을 `type`으로 읽고, 알 수 없는 것에는 `Json.Error`를 발생시킴
++     entry #id   결과를 대응시킬 id
++     entry #name   호출할 도구
++     entry #input   JSON으로 된 인자
++   entry .ToolResultContent   샘플링 메시지 안의 도구 호출 결과
++     entry #toolUseId   이것이 응답하는 `ToolUseContent`의 id
++     entry #content   콘텐츠 블록으로 된 결과
++     entry #structuredContent   JSON으로 된 결과, 주어진 경우
++     entry #isError   도구가 실패했는지 여부, 명시된 경우
++   entry .ModelPreferences   어떤 모델이 샘플링할지에 대한 서버의 선호: 힌트와 우선순위
++     entry #hints   선호할 모델 이름들, 순서대로, 주어진 경우
++     entry #costPriority   비용에 둘 가중치, 0에서 1까지, 주어진 경우
++     entry #speedPriority   속도에 둘 가중치, 0에서 1까지, 주어진 경우
++     entry #intelligencePriority   능력에 둘 가중치, 0에서 1까지, 주어진 경우
++   entry .ModelHint   선호할 모델이나 모델 계열을 지정하는 힌트
++     entry #name   모델의 이름 또는 그 일부 문자열, 주어진 경우
++   entry .CreateMessage   `sampling/createMessage`에 대한 응답: 모델의 메시지
++     entry #role   `Role`로 된 화자
++     entry #content   각각 `SamplingMessageContentBlock`인 메시지의 블록들
++     entry #model   응답한 모델의 이름
++     entry #stopReason   생성이 멈춘 이유, 주어진 경우
++   entry .Task   오래 걸리는 요청: id, 상태, 타임스탬프, 폴링 간격
++     entry #taskId   작업의 id
++     entry #status   `TaskStatus`로 된 작업의 상태
++     entry #statusMessage   상태에 대한 사람이 읽을 수 있는 설명, 주어진 경우
++     entry #createdAt   ISO 8601 타임스탬프로 된, 작업이 만들어진 시각
++     entry #lastUpdatedAt   ISO 8601 타임스탬프로 된, 작업이 마지막으로 바뀐 시각
++     entry #ttl   결과를 보관하는 시간(밀리초), 주어진 경우
++     entry #pollInterval   폴링 주기(밀리초), 제안된 경우
++   entry .CreateTaskResult   작업이 된 요청에 대한 응답
++     entry #task   `Task`로 된, 만들어진 작업
++   entry .ElicitAction   입력 요청에 대해 사용자가 한 일: 수락, 거절, 취소
+
+% 1 1 0 1f26c3c28a0bae7116179e199e846976
+
+@ 0 20 0 11dd2de2782d83cf0d48154d8ef652c0
++         `Accept`, `Decline`, `Cancel`이며, `accept`, `decline`, `cancel`로 인코딩됩니다.
++     entry .encodable   케이스를 소문자 이름으로 씀
++     entry .decodable   `accept`, `decline`, `cancel`을 읽고, 그 밖의 것에는 `Json.Error`를 발생시킴
++   entry .ElicitResult   `elicitation/create`에 대한 클라이언트의 응답: 동작과 내용
++     entry #action   `ElicitAction`으로 된, 사용자가 한 일
++     entry #content   JSON으로 된 제출된 값들, 수락된 경우
++   entry .ElicitRequest   사용자 입력 요청: 양식 또는 URL
++       `ElicitRequestForm`과 `ElicitRequestUrl`의 봉인된 합 타입입니다.
++   entry .ElicitRequestForm   스키마로 기술된 양식을 채우도록 사용자에게 요청하는 입력 요청
++     entry #message   사용자에게 물을 내용
++     entry #requestedSchema   원하는 값들의 JSON 스키마
++     entry #mode   입력 요청 모드, 주어진 경우
++   entry .ElicitRequestUrl   URL을 방문하도록 사용자에게 요청하는 입력 요청
++     entry #mode   입력 요청 모드
++     entry #message   사용자에게 물을 내용
++     entry #elicitationId   완료를 보고할 때 쓰는 id
++     entry #url   열 URL
++   entry .ElicitationComplete   URL 입력 요청이 끝났다는 알림
++     entry #elicitationId   끝난 입력 요청의 id
++   entry .Api   MCP 서버의 JSON-RPC 인터페이스: 클라이언트가 호출할 수 있는 모든 메서드, `@rpc` 메서드로
+
+% 1 1 0 11a6175792413fff160a4c94d17a03d0
+
+@ 0 2 0 12cbc79a0db11f7c0d155b5758d83586
++         프로토콜의 서버 쪽 메서드를 선언하는 `JsonRpc` 트레이트로, 각 메서드는 `@rpc`로
++         표시되고 프로토콜의 표기대로 이름이 붙습니다. `ping`, `initialize`,
+
+% 0 1 0 16df29bdd5118bcb096c6831878316d2
+
+% 0 1 0 04516ab88a1b90180c2c4e1aaca2e2bb
+
+% 0 1 0 02a54229c67c0faa0053cc410c88737b
+
+@ 0 1 0 08a276f6bf10d24a099c7f42a4c25a3e
++         `tasks/get`, `tasks/result`, `tasks/list`, `tasks/cancel`, 그리고 알림
+
+% 0 1 0 019912d76301bf9010eebb2debf5263e
+
+% 0 1 0 0b8f654c0a0f28c518e984233eef0e62
+
+% 0 1 0 07c08c4cfb459ee91ad1b71bd77ac7a8
+
+@ 0 5 0 0aeb54c0384bb23a0b970040dab4b18a
++         `notifications/prompts/list_changed`, `notifications/tools/list_changed`,
++         `notifications/message`입니다. 각 메서드는 요청의 매개변수를 이름으로 받고, 끝에
++         `_meta: Optional[Json]`을 받으며, 프로토콜의 결과 레코드(`Initialize`, `ListTools`,
++         `CallTool`, `GetPrompt`, …)를, 알림이면 `Unit`을 반환합니다. 그 `Origin`은
++         `Mcp.Client`입니다.
+
+@ 0 7 0 043bc104ed958c1c0939be53f30e92cf
++         `Mcp.Interface`가 그 구현입니다. `JsonRpc.serve(interface)`는 JSON 요청을 같은 이름의
++         메서드로 디스패치하며, 알 수 없는 메서드는 `JsonRpc.Error`이고, `Mcp.send`는 이를
++         `-32601`로 응답합니다.
++     entry #Origin   인터페이스의 상대편: `Mcp.Client`
++     entry #ping   생존 확인에 아무것도 없이 응답함
++     entry #initialize   세션을 시작함: 클라이언트의 버전, 기능, 신원을 받고 `Initialize`로 응답함
++   entry .Interface   서버의 명세 위에서 한 세션을 위해 구현한 `Mcp.Api`
+
+% 1 1 0 1521ec78134b74ae142d66bac7c644fd
+
+@ 0 5 0 1eb5ed2a514f31e8025c3a850c1815b1
++         `Mcp.Interface(sessionId, server)`는 한 세션의 JSON-RPC 호출에 응답하는 객체입니다.
++         세션 id마다 한 번 만들어져 캐시되므로, 같은 id로 다시 호출하면 같은 인터페이스가
++         반환됩니다. `Mcp.Server#terminate`가 이를 캐시에서 내보내는데, 그러면 그 이벤트
++         스트림도 끝나 열려 있던 `GET`이 완료됩니다. `server.type is Mcp.Specification`이
++         필요하며, 이는 `Mcp.Specification.mcpSpecification` 매크로가 파생합니다.
+
+@ 0 13 0 0a5db9eb487f753e1af6e3cf138f9b88
++         목록들은 명세로부터 응답합니다. `tools/list`는 `spec.tools()`, `resources/list`는
++         `spec.resources()`, `prompts/list`는 `spec.prompts()`이며, 모두 페이지로 나뉘지
++         않습니다. `tools/call`은 자신만의 감독 아래에서 `spec.invokeTool`을 실행하고, 결과를
++         `structuredContent`와 텍스트로 담은 `CallTool`로 응답합니다. 예외를 던지는 도구는
++         예외의 메시지를 담고 `isError`로 표시된 결과로 응답하지만, `Mcp.Error`(알 수 없는
++         도구, 누락된 필수 매개변수)는 `Mcp.send`가 JSON-RPC 오류로 응답하도록 다시 던져집니다.
++         `prompts/get`은 `spec.invokePrompt`를 실행하고, 각 `Discourse.Human`을 `User`
++         메시지로, 각 `Discourse.Agent`를 `Assistant` 메시지로 바꿉니다.
++         `resources/read`는 `spec.invokeResource`로 응답합니다. `initialize`는 서버의 이름,
++         버전, 설명과 기본 `ServerCapabilities`로 응답하고, `logging/setLevel`은 수준을
++         기록합니다. `ping`, `notifications/initialized`, `notifications/cancelled`,
++         `notifications/progress`는 받아들이기만 하고 아무것도 하지 않으며, `tasks/list`는
++         항상 비어 있습니다.
+
+@ 0 3 0 123749fe72cdc8420538b8266a827ee0
++         완성, 리소스 템플릿, 구독, 작업, 나머지 알림은 구현되어 있지 않으며, 이 중 하나를
++         호출하면 `NotImplementedError`가 던져지고, `Mcp.send`는 이를 `-32603`으로 응답합니다.
+
+% 2 1 0 06bb2a01c5bea25b13d91f712113edec
+
+% 3 1 0 0e5fc06467240cb5194841b9a95da04a
+
+% 4 1 0 12bc496276eb35991d5f75b3bf53f073
+
+% 6 1 0 1681b5f6cac7660a0203c8e4b02cafe0
+
+% 7 1 0 0b4265a93f3c946913b6e1376b726755
+
+% 8 1 0 00cc61320e96fc8b09da78e5cfa2f70c
+
+% 9 1 0 04af0560973378620fb3a103ff3e85c5
+
+% 10 1 0 1b7b997f53f5cf36132ab59e73b37181
+
+% 11 1 0 06a2989f5c1260081fb244b518153f97
+
+% 12 1 0 19b5e3b46ed84e6a173feb3dd374b990
+
+% 14 1 0 1c2f1cd29e9753420029b9bf84d123af
+
+% 0 1 0 1a665e4d3d5b8ae5076be13b00351e8d
+
+% 0 1 0 02de147fab5592da1375c94a673ca633
+
+% 0 1 0 1248d199a91018ef0ea2d9263210b154
+
+% 0 1 0 02c5e971220dac441f4c368e4b07d307
+
+% 1 1 0 02844bd2f6eafd3e004f212e155968d5
+
+@ 0 2 0 1ed863890759e4c11304bbb46cc1d760
++         인터페이스는 서버 전송 이벤트로서 `Streamable`(`.streamable`)이며, `Mcp.send`는 이를
++         통해 `GET`에 응답합니다.
+
+% 0 1 0 1d1d9e7dcab6d0f1168f76ccf539312f
+
+% 1 1 0 197bf473a11515041ab7e421f4e41f34
+
+% 0 1 0 1763e5d3ceb30eb40a3612572d6bec8c
+
+@ 0 12 0 08d79b25218b061b14dc05431b69269f
++     entry .apply   세션 id에 대한 인터페이스: 서버 위에 만들거나 캐시에서 찾음
++         `Mcp.Interface(sessionId, server)`에는 스코프에 `server.type is Mcp.Specification`이
++         필요하며, 이는 `Mcp.Specification`에 있는 매크로 given이 파생합니다. 인터페이스는
++         `Mcp.Server#terminate`가 잊을 때까지 id로 기억됩니다.
++     entry .streamable   인터페이스가 내보내는 메시지를 서버 전송 이벤트로 스트리밍함
++         `Mcp.send`가 세션의 이벤트 스트림으로 `GET`에 응답할 때 쓰는
++         `Streamable by Array[Sse]` given이며, 계량을 위해 `Credit`이 필요합니다.
++     entry #server   인터페이스가 디스패치하는 대상 서버
++     entry #spec   그 서버에 대해 파생된 `Mcp.Specification`
++     entry #ping   생존 확인에 아무것도 없이 응답함
++     entry #initialize   프로토콜 버전, 기본 기능, 서버의 신원을 담은 `Initialize`로 응답함
++   entry .Client   도구에서 본 클라이언트: 클라이언트로 되돌리는 로깅, 입력 요청, 샘플링
+
+% 1 1 0 0287638f1f6ddbb808640858ccbca62b
+
+@ 0 5 0 1aee403b05e770ac0acd4ec1c79a5096
++         두 번째 매개변수 목록 `(using client:
++         Mcp.Client)`를 선언한 도구 또는 프롬프트 메서드는 자신을 호출한 세션의 클라이언트를
++         받으며, 호출이 실행되는 동안 클라이언트에 말을 걸 수 있습니다. `#log`는 클라이언트가
++         진행 상황으로 보여 주는 `notifications/message`를 보냅니다. `#elicit[Form](message)`는
++         필드가 case 클래스의 필드인 양식을 채우도록 사용자에게 요청하고, 제출된 내용을 JSON으로
++         반환합니다.
+
+% 2 1 0 06cb46c9bc77b80c1252cc326f75effc
+
+% 3 1 0 003dec4377418d8c132085a94b61104e
+
+% 0 1 0 08aa2496b497b109012ff2113585e0b0
+
+% 1 1 0 1657468296f572b906007b4466ce50d0
+
+% 2 1 0 003b970b6135d6d81115b917cf2b7aca
+
+% 0 1 0 15ca0df54a67180600c49cd183091517
+
+% 0 1 0 0c6531753a471e2f05b806df24fa697d
+
+% 1 1 0 070e02f2245a284a0ce4671e868377d2
+
+% 2 1 0 0b8a97f5868c804f1dac001d956ccd62
+
+% 4 1 0 1d114b24f8ad35811df5a62af108842c
+
+% 0 1 0 14c15faaa22a234f100f758bcafa5cf8
+
+% 0 1 0 041f8bbfd2b626ca16c49d3d6e623f58
+
+% 0 1 0 0dd68ace3d3abc2e01ee805402d30685
+
+% 0 1 0 1814028b61b63b3b122f11acd303ee72
+
+% 0 1 0 190bcee33336f8ab06ffc6b4e4d28fb3
+
+% 1 1 0 0172a8c3a60f88450f12866b8c73b6b7
+
+@ 0 13 0 143b6ea289251cf810b6766cc98f7887
++         이것이 구현의 바탕으로 삼는 클라이언트 쪽 `@rpc` 메서드들(`ping`,
++         `notifications/message`, `elicitation/create`)은 protected이며, 도구는 공개된 세
++         메서드를 사용합니다.
++     entry #log   클라이언트에 `Info` 수준의 메시지를 `notifications/message`로 보냄
++         메시지는 `updates`라는 로거 이름으로 `{"message": …}` 형태로 전송되므로, 도구가
++         실행되는 동안 클라이언트는 이를 진행 상황으로 보여 줍니다.
++     entry #elicit   타입의 스키마로 기술한 양식으로 사용자에게 구조화된 입력을 요청함
++         `client.elicit[Form](message)`는 `Form`(case 클래스처럼 `Schematic over JsonSchema`인
++         모든 타입)에서 파생한 JSON 스키마를 담아 `form` 모드의 `elicitation/create`를 보내고,
++         클라이언트의 응답을 `Json`으로 반환합니다.
++     entry #sample   클라이언트의 모델에 생성을 요청함; 아직 구현되지 않음
++         호출하면 `NotImplementedError`가 던져집니다.
++   entry .Specification   매크로가 서버로부터 파생하는 것: 목록과 디스패치
+
+% 1 1 0 023fddfbb874ab211e379a37ad4e489f
+
+@ 0 9 0 095e3056f6545b8c03ae930ae4ffc554
++         `server.type is Mcp.Specification`은 서버 애너테이션의 컴파일된 형태입니다.
++         `#tools()`, `#resources()`, `#prompts()`는 클라이언트가 발견하는 목록이고,
++         `#invokeTool`, `#invokeResource`, `#invokePrompt`는 호출을 이름으로 애너테이션이 붙은
++         메서드에 디스패치하며, 인자를 JSON에서 디코딩하고 결과를 인코딩합니다. 이것은 인라인
++         given `.mcpSpecification`이 파생하는데, 이 given은 모든 `Mcp.Server` 하위 타입의
++         암시적 스코프에 있으며, 소환되는 지점에 `Tactic[Json.Error]`와 `Tactic[Mcp.Error]`가
++         필요합니다. `Mcp.Server#serve`는 이를 `using` 매개변수로 받으므로, `serve`를 호출하는
++         핸들러에는 그 전술들이 필요하고, 이는 `strategies.throwUnsafely`가 제공합니다.
+
+% 2 1 0 09504022b04d7ff005ecec35d43f20ff
+
+% 3 1 0 1ac2ff44cf3d693e0cbfa0ba875b999d
+
+% 4 1 0 067246e8f40c5e30193bf885a621acd3
+
+% 6 1 0 03dd964bba5ebb881b14eda344815e47
+
+% 7 1 0 0eda0021c09b6e7b15b66da6ce5ee3ab
+
+% 8 1 0 0f7e61584cb6fa5319ca66166d75f36a
+
+% 9 1 0 0cb01c46db02ac761229ae5cb7fdd68a
+
+% 10 1 0 064050774e956ec91fd16811a919616f
+
+% 11 1 0 023dc5403d45642f1d59bdc249b56631
+
+% 12 1 0 09d2329185f7c65e0491c2b128a1293b
+
+% 14 1 0 0f0c2f8cf525b40615627349b31892f6
+
+% 0 1 0 10e4c40964b649880f6d1b55c4f80a8f
+
+% 0 1 0 132190cde0193deb08b1d6696ca0190d
+
+% 0 1 0 1f1e21ce73f6ace70ba9a7fa75011ea2
+
+% 0 1 0 0ce8e7b630757972037a50e342f7e339
+
+% 0 1 0 1bca0a781d30cc6b12831f90aa1dd023
+
+% 0 1 0 0b827d74707f77b1038d5bf21665ab12
+
+% 1 1 0 153b161faa7f8d440e69496288062ae4
+
+@ 0 8 0 1b8b58d113782a7713f3ef0bcab211f8
++         매크로가 메서드에 요구하는 것은 다음과 같으며, 빠지면 각각 컴파일 오류입니다. `@tool`의
++         매개변수 타입과 결과 타입은 각각 `Schematic over JsonSchema`여야 하고(_There was no JSON
++         schema for `name`_), 매개변수는 JSON에서 디코딩할 수 있어야 합니다. `@resource`
++         메서드는 매개변수를 받지 않으며(_MCP resource methods cannot have any parameters_),
++         결과는 `Streamable by Text` 또는 `Streamable by Data`여야 합니다. `@prompt` 메서드는
++         `List[Discourse]`를 반환해야 합니다. 메서드는 매개변수 목록을 하나 가질 수 있으며,
++         두 번째 목록이 `(using Mcp.Client)`이면 둘을 가질 수 있습니다. 오버라이드된 메서드의
++         애너테이션은 오버라이드를 거쳐서도 보입니다.
+
+@ 0 2 0 000b49a142f9cb7f1b1caf1b8e21a884
++         파생은 캡처 측면에서 깨끗하므로, 서버 객체는 캡처 검사로 컴파일되는 모듈 안에 있을 수
++         있습니다.
+
+% 0 1 0 11f219f8cb93fcaf00df726aa634dca5
+
+% 0 1 0 0fb30c27609ac6761542ff2834dbe8eb
+
+@ 0 21 0 1524bbc559992bb814a66e2fd73fbca7
++     entry .mcpSpecification   모든 `Mcp.Server` 하위 타입에 대해 명세를 파생하는 인라인 given
++         `Specification` 컴패니언을 통해 암시적 스코프에 있으므로 임포트가 필요 없습니다.
++         소환되는 곳에서 전개되는 매크로이며, 그곳에 `Tactic[Json.Error]`와
++         `Tactic[Mcp.Error]`가 필요합니다. 하나가 없으면 _could not find a contextual
++         `Tactic[Mcp.Error]` instance_와 함께 중단됩니다.
++     entry #tools   서버의 도구들, `@tool` 메서드마다 `Mcp.Tool` 하나
++     entry #resources   서버의 리소스들, `@resource` 메서드마다 `Mcp.Resource` 하나
++     entry #prompts   서버의 프롬프트들, `@prompt` 메서드마다 `Mcp.Prompt` 하나
++     entry #invokeTool   JSON 인자로 도구를 이름으로 호출하고, 결과를 `{"result": …}`로 반환함
++         어떤 `@tool` 메서드에도 없는 이름에는 `Mcp.Error(UnknownMethod)`를, JSON에 없는 필수
++         인자에는 `Mcp.Error(MissingParameter)`를 발생시킵니다. `Optional` 타입의 인자는
++         없으면 `Unset`이고, 기본값이 있는 인자는 그 기본값을 받습니다. 도구 자신의 예외는
++         그대로 전파됩니다.
++     entry #invokeResource   리소스를 URI로 읽음, 텍스트 또는 Base64 블롭으로
++         어떤 `@resource` 메서드도 선언하지 않은 URI에는 `Mcp.Error(UnknownResource)`를
++         발생시킵니다. 텍스트로 스트리밍되는 결과는 `TextResourceContents`이고, 바이트로
++         스트리밍되는 결과는 Base64로 인코딩된 `BlobResourceContents`입니다.
++     entry #invokePrompt   텍스트 인자로 프롬프트를 이름으로 실행하고, 그 `Discourse` 메시지들을 반환함
++         알 수 없는 이름에는 `Mcp.Error(UnknownMethod)`를, 주어지지 않은 필수 인자에는
++         `Mcp.Error(MissingParameter)`를 발생시킵니다.
++   entry .Server   MCP 서버의 기반: 신원, 세션, 그리고 서버의 기능인 애너테이션이 붙은 메서드들
+
+% 1 1 0 1288dc777274e6c5164b240671cffcde
+
+@ 0 5 0 1b89af65c6b8282c1802ff2effbd2352
++         서버는 `Mcp.Server()`를 확장하는 객체(또는 클래스)로, `#name`, `#description`,
++         `#version`, `#prompts`를 제공하고, `#Session` 타입과 그것을 만드는 `#initialize()`를
++         정의하며, 메서드에 `@tool`, `@resource`, `@prompt`를 표시합니다.
++         `Mcp.Specification` 매크로는 이것들을 프로토콜로 바꾸고, `#serve`는 그것으로 HTTP
++         요청에 응답합니다. 서버가 자라나는 모습을 보십시오.
+
+% 2 1 0 0e4a8b9e2fd0b3af1340804b78cceb93
+
+% 1 1 0 158e85274d8cd94c0c04d4c98d8066a7
+
+@ 0 1 0 0913c1b9a3825776164521add2f7e306
++           label 제공할 것이 없는 서버
+
+% 1 1 0 1f4857a65ca791fb11c98c08ba06cbf2
+
+% 2 1 0 19ddcf27bb9c039304193c0361b809d5
+
+% 3 1 0 137e3b1fdcb392fc0805fb23bbf49943
+
+% 5 1 0 087f267ad31edaec0ef9dab24c164547
+
+% 6 1 0 0d8fd27b7a5bf849198477cb4fd20934
+
+% 7 1 0 0685fda503c582c90cb8cdb943043c2d
+
+% 8 1 0 0113770651a76b530192a09b1c0effc2
+
+% 9 1 0 128fcd09b89c5f14151f895e410bf7ce
+
+% 10 1 0 09931ffdba9b71e30b5cc41dbf739b1e
+
+% 11 1 0 0a20bd67c97a7d8405b3d3e0c7da8520
+
+% 1 1 0 17a79eaf7ad8b56411d66c15a602381d
+
+@ 0 1 0 11a6d64f78ab2af80888702093635980
++           label 도구: 이름, 매개변수와 결과 스키마는 시그니처에서 옴
+
+% 1 1 0 1c440faa9e498a48152ac7cf3ee3fbb4
+
+% 2 1 0 01eb42462f84acea1b03711889bef8d3
+
+% 3 1 0 08ea2665d5d73385181c0afce6b5ca32
+
+% 5 1 0 02bb5758467eb05316fa3081396eb866
+
+% 6 1 0 1a24a7cc34b76681044dffbd3c044eae
+
+% 7 1 0 0913446054bcd41605928f347fe90c65
+
+% 8 1 0 175eb89f88fe8fe21ed8e99248e90d44
+
+% 9 1 0 10b2b89012fe0faa16af112ce3a6c46c
+
+% 10 1 0 0e971452b7e0189a19d9d467bebbfdf1
+
+% 11 1 0 1d1bf0082db22360187e8aedc610d0cd
+
+% 13 1 0 07b5e2987541e0d41fc735fc4d2b2f6d
+
+% 14 1 0 06ffbbfc21a332010d9c177827b94e19
+
+% 0 1 0 1a69ba6182d5180c18e3a78b8e2e5d30
+
+% 1 1 0 1b24fa5dc4cfc3b11580a92709993394
+
+@ 0 1 0 129c67ddf410970605a5eca9485406cf
++           label 선택적 매개변수와 기본값이 있는 매개변수는 필수가 아님
+
+% 1 1 0 15a0de272974cd2d068c4a3d044e47c3
+
+% 2 1 0 1214e65ebb73a3bd1f016ad3e5a0ca65
+
+% 3 1 0 140028acb61f6d4b1e2a447de0a5e47f
+
+% 5 1 0 17dbb1d74fe9eaa811c9819e194f25eb
+
+% 6 1 0 1bd0fe84baed2311156ed09a617210fa
+
+% 7 1 0 017593efaca640b80115268cda2322bb
+
+% 8 1 0 0d15bf0b442531731e4985ab98b8c234
+
+% 9 1 0 1acb1347af613d230e18377e69e2d83f
+
+% 10 1 0 0179684a4043b737169f83fe61aef2e5
+
+% 11 1 0 007320875988013408f716cc1c00bc4f
+
+% 13 1 0 12e143defb8568640008ef62e5e28a44
+
+% 14 1 0 1e439eb76b5c06661b22e14f0d9019bc
+
+% 15 1 0 11ab391be46efc7b0914d4b9427af071
+
+% 16 1 0 12e119376ea09fad1c6ed07ccada2851
+
+% 17 1 0 1c0016a8fc5a25a21a004d666a26042f
+
+% 1 1 0 187ff218c7c8c10d17c5a71826042ee8
+
+@ 0 1 0 157a59eb65cb98091b7f225f0b6341fc
++           label MIME 타입과 함께 URI에서 제공되는 리소스
+
+% 1 1 0 1b610e42b196e6080827a57a5ae0be78
+
+% 2 1 0 07bc2831d18f726209f4f56befac0634
+
+% 3 1 0 1b88b1d05253c4441d70a3765c2e2266
+
+% 5 1 0 1c319ed51f006bb30fcd954505bce23a
+
+% 6 1 0 0ef2e3e095aec6e1157603d9c0fd1c34
+
+% 7 1 0 1e3a2e331a5bbf540fe4c04e6db86a80
+
+% 8 1 0 17b7009758ae62010731b1fe1bc4c1dc
+
+% 9 1 0 0bd39a10052b11b6080fbc023647c086
+
+% 10 1 0 14f403660cc52fbb02889b79e64c070c
+
+% 11 1 0 006e0b8bbd34559b1950cf0e197337fa
+
+% 13 1 0 163d208b6e6c493d1f7515fa0cb8981d
+
+% 14 1 0 0b8d0c5d56c715770bcbc499c24f3235
+
+% 15 1 0 10d2f0acd783ebc30beb9e0d252ae8dc
+
+% 16 1 0 1dca920970a6309917e1177da3c1c40e
+
+% 17 1 0 1cb1cc98f533a39604bb2f1532bb518d
+
+% 19 1 0 1f27a84772c4611b1d2d9113b24c3a21
+
+% 20 1 0 0d962b63fab1caca071a6284a1d94d88
+
+% 21 1 0 1154163ac815d49407d7d55ea961486c
+
+% 1 1 0 1b1ce1ba70863da80626770214312d31
+
+@ 0 1 0 1ee3b849e58f037e0a8a9d81dc869899
++           label 프롬프트, 그리고 클라이언트에 말을 거는 도구
+
+% 1 1 0 1ef8378f2e7e6d970e1841aeb0d3d2d1
+
+% 2 1 0 04da39ba421e4d120c82c6cc8249af10
+
+% 3 1 0 05b950eea8e43c1b1ef2c088e08daba4
+
+% 5 1 0 1b5201888958af650a58e61cb2f69536
+
+% 6 1 0 0d4c56395da9c98a00766c4f1b8ab3d5
+
+% 7 1 0 169c83f060be213e0e1ed01694ce9a23
+
+% 8 1 0 019aa7ba625840eb0c78519305e343e2
+
+% 9 1 0 1fdb31cc7cdd827d08e5e0ed1b093973
+
+% 10 1 0 004885ff479049bd1ced86720fb0c234
+
+% 11 1 0 15ce07b59158225c04bce2cf028cc28a
+
+% 13 1 0 07f2a7df914e636d02302df93bd23628
+
+% 14 1 0 166e894de87222e211419dcd27ad3844
+
+% 15 1 0 1b7ae0bdd6c46f6b108fd2ed97d17341
+
+% 16 1 0 043f0b1ac4b52b111d8335e1b2b3f1e7
+
+% 17 1 0 1a80ce33ad9ebc33149368978e74ecb8
+
+% 19 1 0 05430db6634900581f55edc133aa062c
+
+% 20 1 0 0502e6812705471e1168373efbee3d49
+
+% 21 1 0 00dc9c43d87457110af174da5aa95335
+
+% 0 1 0 1d39f690df0bc6a51ebea959e6174d36
+
+% 0 1 0 06e6dea0ab66573a161dbd092354bbad
+
+% 0 1 0 0cb14f4fbbe058090bd9b26d204e32e3
+
+% 2 1 0 0f247dffc7fce34e09b9f1b4fedb99ed
+
+% 0 1 0 16af03e9f22f15a01bb1647bbfb97274
+
+% 0 1 0 0c07ee60955afdbd02a1e3fb811717eb
+
+% 0 1 0 1fc339ccb82b0c4f173a6599350c3d03
+
+% 0 1 0 101004312a12bc810145c0f7f16278b9
+
+% 0 1 0 17403ffdee596bba175d89079059a888
+
+% 1 1 0 0cc20c60b8007c1b09c1d31383a6f592
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 4 0 1ab1bbcf6cb7c15f0554e63d25e5c66c
++         세션은 세션 id가 처음 보일 때 `#initialize()`로 만들어져 `#session`에 보관됩니다.
++         서버는 클라이언트별 상태를 그곳에 둡니다. `#terminate`는 세션과 그 `Mcp.Interface`를
++         잊으며, `#serve`는 `DELETE`를 받으면 이를 수행합니다. 서버는 HTTP 핸들러 안에
++         탑재됩니다.
+
+% 2 1 0 181ca9d7a10fc10a01364a17213f97b6
+
+% 0 1 0 1df5341098744f941cc2cd12aa621758
+
+% 1 1 0 1c42636a507cbf0f1903c90f073389c7
+
+% 0 1 0 006da0b214c0fa0b0773205ac9376eb8
+
+% 0 1 0 1feb701b5aff3c930b6d511d6d5de85e
+
+% 0 1 0 00be5946a13a08d60b704eeb33684012
+
+% 0 1 0 16f3e0d180aa28c40f1277916da247e8
+
+% 0 1 0 18c4596639b680e3003c3a7eebec1545
+
+% 1 1 0 09fd11a7e54e373909787b0251eff962
+
+@ 0 2 0 1fd0e4bc5c829ddb1a6c1b1c2810ef6e
++         하위 클래스가 `Text` 하나를 받는 `terminate`라는 이름의 자신의 멤버를 가지면
++         `#terminate`와 충돌하므로, 이름을 바꾸거나 `override`로 표시해야 합니다.
+
+% 1 1 0 013c27d825f7b420197f1f76623e56d1
+
+% 0 1 0 146ece3b0337bddb0b871fe16919419d
+
+% 0 1 0 17c6a19fb175a9d504e9f4f038b1c0dc
+
+% 0 1 0 0e12a3aa14b1b7ad150102ee88dda6f8
+
+% 0 1 0 0122662ecbcde45c1454cfff7d929022
+
+% 0 1 0 1291631d04bf200316d19c7e9c8ea8a4
+
+@ 0 31 0 1689ad2b443951051c0b3b39ee9ef964
++     entry #Session   이 서버의 클라이언트별 상태의 타입, `Mcp.Session`의 하위 타입
++         각 서버는 자신의 것을 선언하며, 보통 서버가 클라이언트 하나에 대해 보관하는 필드를
++         가진 `class Session() extends Mcp.Session`입니다.
++     entry #Origin   프로토콜의 상대편: `Mcp.Client`
++     entry #session   id에 대한 세션, 처음 요청될 때 `initialize()`로 만들어짐
++         세션은 `#terminate`가 제거할 때까지 `Mcp-Session-Id` 헤더의 값을 키로 하는 테이블에
++         보관됩니다.
++     entry #terminate   세션을 끝냄: 그 상태와 `Mcp.Interface`를 잊고, 알려진 세션이었는지 응답함
++         인터페이스를 내보내면 그 이벤트 스트림이 끝나므로 클라이언트의 열린 `GET`이
++         완료됩니다. `#serve`는 `DELETE` 요청에 대해 이를 호출합니다.
++     entry #initialize   새 클라이언트를 위한 새 `Session`을 만듦; 추상
++     entry #serve   스트리밍 가능한 HTTP 전송의 HTTP 요청 하나에 응답함
++         핸들러 본문이 그렇듯, `this.type is Mcp.Specification`(`Tactic[Json.Error]`와
++         `Tactic[Mcp.Error]`가 주어지면 매크로가 파생함), `Monitor`, `Probate`, `Online`,
++         `Http.Request`가 필요합니다. 알려진 세션을 가리키는 `Mcp-Session-Id`를 가진
++         `DELETE`는 그 세션을 종료하고 `204 No Content`로 응답합니다. 알 수 없는 id에는
++         `404 Not Found`로, id가 없으면 `400 Bad Request`로 응답합니다. 그 밖의 모든 요청은
++         헤더에서(또는 새 UUID로) 세션을 얻고, 세션의 `Mcp.Interface`를 찾거나 만든 뒤,
++         `JsonRpc.serve(interface)`를 디스패치로 하여 `Mcp.send`에 넘깁니다. 전송 바깥으로
++         빠져나온 `JsonRpc.Error`는 오류의 메시지를 담은 이행되지 않은 응답으로 응답됩니다.
++     entry #name   `initialize`에서 `Implementation`으로 전송되는 서버의 이름; 추상
++     entry #description   `initialize`에서 `instructions`로 전송되는 서버의 용도; 추상
++     entry #version   `Semver`로 된 서버의 버전; 추상
++     entry #prompts   `Mcp.Prompt`들로 된 서버의 프롬프트 목록; 추상
++         파생된 명세가 `@prompt` 메서드를 직접 나열하므로, 그런 메서드가 없는 서버는 `Nil`을
++         제공합니다.
++   entry .Session   서버의 클라이언트별 상태가 확장하는 표지 트레이트
++       서버의 `Session` 타입은 이것의 하위 타입으로, 새 세션 id마다 `Mcp.Server#initialize()`가
++       만들고, 세션이 종료될 때까지 `Mcp.Server#session`이 보관합니다.
++   entry .Error   호출이 어떤 도구, 프롬프트, 리소스도 가리키지 않거나 필수 매개변수를 빠뜨렸을 때 발생함
+
+% 1 1 0 17b444360b2646880a14fdd21978c730
+
+@ 0 6 0 0a8a5b16b16cae601a6eebcee3a8c834
++         오류 `↯/s.124.1`: _the MCP operation failed because `reason`_. 파생된
++         `Mcp.Specification`의 디스패치가 발생시키며, `Mcp.send`가 요청의 id 아래에 JSON-RPC
++         오류 `-32602`로 응답하므로, 프로토콜상의 실수는 도구 자신의 실패(`isError`로 표시된
++         `CallTool`)와 구별됩니다. 명세를 파생하려면 스코프에 `Tactic[Mcp.Error]`가 필요하며,
++         `Mcp.Interface`는 이 오류를 스코프 없이 다시 던집니다.
++     entry .Reason   작업이 실패한 이유
+
+% 0 1 0 0be6257c8c47a3e7045e8f90ca78220a
+
+% 0 1 0 11313548e688b9160f9a668d49880700
+
+% 0 1 0 1f8b367ce2d7fa8217572695a729533e
+
+@ 0 28 0 0ef788f9284e17830a157d910e07b979
++     entry .communicable   각 사유를 그 메시지로 렌더링함
++     entry #reason   세 가지 실패 중 어느 것이었는지
++   entry .Icon   아이콘의 출처, MIME 타입, 크기, 테마; `Content`에서 다시 익스포트됨
++       `Mcp.Icon`은 `synesthesia.Content.Icon`이며, 그 페이지에 전체 설명이 있습니다.
++   entry .Contents   리소스의 내용, 텍스트 또는 블롭; `Content`에서 다시 익스포트됨
++       `Mcp.Contents`는 `synesthesia.Content.Contents`이며, 그 페이지에 전체 설명이 있습니다.
++   entry .ResourceContents   리소스 내용의 기반: URI, MIME 타입, 메타데이터; `Content`에서 다시 익스포트됨
++       `Mcp.ResourceContents`는 `synesthesia.Content.ResourceContents`입니다.
++   entry .TextResourceContents   텍스트로 된 리소스의 내용; `Content`에서 다시 익스포트됨
++       `Mcp.TextResourceContents`는 `synesthesia.Content.TextResourceContents`입니다.
++   entry .BlobResourceContents   Base64 블롭으로 된 리소스의 내용; `Content`에서 다시 익스포트됨
++       `Mcp.BlobResourceContents`는 `synesthesia.Content.BlobResourceContents`입니다.
++   entry .Annotations   대상, 우선순위, 수정 시각 힌트; `Content`에서 다시 익스포트됨
++       `Mcp.Annotations`는 `synesthesia.Content.Annotations`입니다.
++   entry .Role   화자, `User` 또는 `Assistant`; `Content`에서 다시 익스포트됨
++       `Mcp.Role`은 `synesthesia.Content.Role`이며, 그 페이지에 전체 설명이 있습니다.
++   entry .ContentBlock   콘텐츠 블록: 텍스트, 이미지, 오디오, 리소스 링크, 내장 리소스; `Content`에서 다시 익스포트됨
++       `Mcp.ContentBlock`은 `synesthesia.Content.ContentBlock`이며, 그 페이지에 전체 설명이 있습니다.
++   entry .TextContent   텍스트 블록; `Content`에서 다시 익스포트됨
++       `Mcp.TextContent`는 `synesthesia.Content.TextContent`입니다.
++   entry .ImageContent   MIME 타입을 갖춘 Base64 이미지; `Content`에서 다시 익스포트됨
++       `Mcp.ImageContent`는 `synesthesia.Content.ImageContent`입니다.
++   entry .AudioContent   MIME 타입을 갖춘 Base64 오디오; `Content`에서 다시 익스포트됨
++       `Mcp.AudioContent`는 `synesthesia.Content.AudioContent`입니다.
++   entry .ResourceLink   URI로 리소스를 가리키는 링크; `Content`에서 다시 익스포트됨
++       `Mcp.ResourceLink`는 `synesthesia.Content.ResourceLink`입니다.
++   entry .EmbeddedResource   인라인으로 담긴 리소스의 내용; `Content`에서 다시 익스포트됨
++       `Mcp.EmbeddedResource`는 `synesthesia.Content.EmbeddedResource`입니다.
+
+@ 0 1 0 095d162e32850b68107c452a04d3ad56
++ entry .Content   MCP와 Agent Client Protocol이 공유하는 콘텐츠 블록 어휘
+
+% 1 1 0 1f11145115d6ed6102aa2d0f1a53ab9b
+
+@ 0 7 0 10369866764f0d950afba340f0d3d333
++       두 프로토콜이 주고받는 콘텐츠의 JSON 표현입니다. `ContentBlock`은 텍스트, 이미지,
++       오디오, 리소스 링크 또는 내장 리소스이며, 각각 `type` 판별자로 인코딩되는 case
++       클래스입니다. 리소스의 내용은 `TextResourceContents` 또는 `BlobResourceContents`이고
++       `Contents`로 감싸집니다. 그리고 `Icon`, `Annotations`, `Role`은 이들이 공유하는
++       레코드입니다. 이것은 JSON에만 의존하는 `synesthesia.content` 소스 집합에 있으므로,
++       ACP 클라이언트(에이전트를 하위 프로세스로 띄우며 HTTP 서버가 쓸모없는 클라이언트)는
++       이 타입들을 MCP 서버와 공유할 수 있습니다.
+
+% 2 1 0 10e2080a45e77c330ed9e76165b56649
+
+% 3 1 0 1a7b19553dc0b0e41e32cce2b33a8267
+
+% 4 1 0 0efd9847291309050654deda4f5b29c5
+
+% 0 1 0 02b309a8834413030e24f8d330e947f4
+
+% 0 1 0 1726e6151597ebe21d213b5d5991bf67
+
+% 0 1 0 1191d0dc5d9511570e238e683b4e8cf7
+
+% 1 1 0 0f4fbdb5cc35d2db00a80643ccbc982f
+
+@ 0 4 0 09ac4b234689f48f18d05a96de6a6da4
++       모든 멤버가 `Mcp`에서 다시 익스포트되므로 MCP 코드는 `Mcp.TextContent`라고 씁니다.
++       `soundness` 우산 패키지에서는 객체 자체가 `McpContent`로 표기되는데, 그곳의 `Content`는
++       gesticulate의 미디어 타입이 붙은 페이로드이기 때문입니다. 레코드들의 JSON 코덱은
++       컴패니언에서 한 번 파생되어 암시적 스코프에 있으며, 디코딩에는 `Tactic[Json.Error]`가
++       필요합니다.
+
+% 0 1 0 0971b70e28ad531714ff239c2a623cbf
+
+@ 0 1 0 1071a61551f65b45101c7869648d7a45
++   entry .Icon   아이콘: 출처, MIME 타입, 크기, 테마
+
+% 1 1 0 0f648d3225f4a3f80980f5dc5d5fa8f0
+
+@ 0 7 0 0352c232f6e6c21f18e158b888f0b3ce
++         구현, 도구, 리소스, 프롬프트가 함께 표시하도록 담고 있습니다. 컴패니언은 파생된 JSON
++         코덱을 담습니다.
++     entry #src   아이콘의 URI 또는 데이터 URI
++     entry #mimeType   아이콘의 MIME 타입, 주어진 경우
++     entry #sizes   `WxH` 텍스트로 된 사용 가능한 크기들, 주어진 경우
++     entry #theme   아이콘이 어울리는 테마, `light` 또는 `dark`, 주어진 경우
++   entry .Contents   텍스트 또는 블롭으로 된 리소스의 내용
+
+% 1 1 0 1cca5b4c141f07671531ff36d549a216
+
+@ 0 11 0 1535e9f29896886b099b63645a92ed61
++         `TextResourceContents | BlobResourceContents`를 감싸므로 `ReadResource`는 둘 중
++         어느 것이든 나열할 수 있습니다. 담고 있는 쪽으로 인코딩하고(`.encodable`), 텍스트를
++         먼저 시도하여 디코딩합니다(`.decodable`).
++     entry .encodable   담고 있는 텍스트 또는 블롭 내용을 씀
++     entry .decodable   텍스트 내용을 읽거나, JSON에 `text`가 없으면 블롭 내용을 읽음
++     entry #contents   `TextResourceContents` 또는 `BlobResourceContents`인 내용
++   entry .ResourceContents   리소스 내용의 기반: URI, MIME 타입, 메타데이터
++     entry #uri   리소스의 URI
++     entry #mimeType   리소스의 MIME 타입, 알려진 경우
++     entry #_meta   프로토콜 메타데이터, 있는 경우
++   entry .TextResourceContents   텍스트로 된 리소스의 내용
+
+% 1 1 0 017d50196324b616021107562a2a84db
+
+@ 0 8 0 004102300dcaf5a717c8ee53c500627d
++         결과가 `Text`로 스트리밍되는 `@resource` 메서드에 대해 파생된 `Mcp.Specification`이
++         응답하는 것입니다. 그 `mimeType`은 애너테이션의 것이거나 `text/plain`입니다.
++         컴패니언은 파생된 JSON 코덱을 담습니다.
++     entry #uri   리소스의 URI
++     entry #mimeType   리소스의 MIME 타입, 알려진 경우
++     entry #text   내용
++     entry #_meta   프로토콜 메타데이터, 있는 경우
++   entry .BlobResourceContents   Base64 블롭으로 된 리소스의 내용
+
+% 1 1 0 19214c7595aec6e41981c6f21a57760f
+
+@ 0 8 0 1b9612662fc86dfe1192203e9a2b807f
++         결과가 `Data`로 스트리밍되는 `@resource` 메서드에 대해 파생된 `Mcp.Specification`이
++         응답하는 것입니다. 그 `mimeType`은 애너테이션의 것이거나 `application/octet-stream`입니다.
++         컴패니언은 파생된 JSON 코덱을 담습니다.
++     entry #uri   리소스의 URI
++     entry #mimeType   리소스의 MIME 타입, 알려진 경우
++     entry #blob   Base64로 인코딩된 내용
++     entry #_meta   프로토콜 메타데이터, 있는 경우
++   entry .Annotations   콘텐츠에 관한 힌트: 대상, 우선순위, 마지막 수정 시각
+
+% 1 1 0 1d28f5db9f8fada10763cf8350950e30
+
+@ 0 5 0 1bc6816185c2262209f3db8aa2331970
++         컴패니언은 파생된 JSON 코덱을 담습니다.
++     entry #audience   `Role`들로 된 콘텐츠의 대상, 주어진 경우
++     entry #priority   중요도, 0에서 1까지, 주어진 경우
++     entry #lastModified   ISO 8601 타임스탬프로 된 마지막 변경 시각, 주어진 경우
++   entry .Role   메시지를 보낸 쪽: 사용자 또는 어시스턴트
+
+% 1 1 0 0f6367ce930211af1a2fb0c17676af86
+
+@ 0 5 0 1280a90f0b4cdcc409ae5ff52e79b1d0
++         `User`와 `Assistant`이며, `user`와 `assistant`로 인코딩됩니다. `Mcp.Interface`는
++         `Discourse.Human` 프롬프트 메시지를 `User` 메시지로, `Discourse.Agent` 메시지를
++         `Assistant` 메시지로 만듭니다.
++     entry .encodable   `user` 또는 `assistant`를 씀
++     entry .decodable   `user` 또는 `assistant`를 읽고, 그 밖의 것에는 `Json.Error`를 발생시킴
++   entry .ContentBlock   콘텐츠 블록: 텍스트, 이미지, 오디오, 리소스 링크 또는 내장 리소스
+
+% 1 1 0 14656d3fbc071f061dcaa1f88e1787e3
+
+@ 0 4 0 112abd8d94a8df670d1464a8c95e0458
++         `TextContent`, `ImageContent`, `AudioContent`, `ResourceLink`, `EmbeddedResource`의
++         봉인된 합 타입으로, `text`, `image`, `audio`, `resource_link`, `resource`라는 `type`
++         판별자로 인코딩됩니다. 도구의 결과와 프롬프트의 메시지는 이것들의 목록입니다.
+
+% 2 1 0 10d961810b4dea540e65a33f63dba6df
+
+% 3 1 0 0b8a12e31fdc674407f6852ac86e7937
+
+% 0 1 0 11d2f437201c476f108f6da93a7e745e
+
+% 0 1 0 077ceb38517fbc6d1a9e19aa1bb01fcb
+
+% 0 1 0 025adcdf45a9e60019a87eeeef4306f6
+
+% 0 1 0 14bc49114768f54b065df216caa6aa57
+
+% 0 1 0 0ae10b25ce227322164ec8a9d3ba1663
+
+% 0 1 0 14f13022d453f8bc1cde5ad469ffe4b9
+
+% 0 1 0 12875baaf769f1c7011fe00df7beb8f6
+
+% 0 1 0 01c4a8e2864400231f3ec7612f681aae
+
+% 1 1 0 04e4f6be586c088b1024236a6778de98
+
+@ 0 3 0 08a93a9550802e4017f7a69242c72532
++     entry .encodable   블록을 `type` 판별자와 함께 씀
++     entry .decodable   블록을 `type`으로 읽고, 알 수 없는 것에는 `Json.Error`를 발생시킴
++   entry .TextContent   선택적 애너테이션을 갖춘 텍스트 블록
+
+% 1 1 0 1466eb6bfe0dcd890097a82e0a2365a8
+
+@ 0 4 0 0d50aadf6814ac201ba0a6bd2c9f752c
++         컴패니언은 파생된 JSON 코덱을 담습니다.
++     entry #text   텍스트
++     entry #annotations   대상과 우선순위 힌트, 주어진 경우
++   entry .ImageContent   MIME 타입을 갖춘 Base64 데이터로 된 이미지
+
+% 1 1 0 0f26a8b36b59248c0135fb28d7675e7b
+
+@ 0 8 0 120ad8df7b888e501754549715b45a98
++         `uri` 필드는 MCP가 아니라 Agent Client Protocol이 정의합니다. `Optional`이므로
++         `Unset`일 때는 MCP 전송 형식에서 빠집니다. 컴패니언은 파생된 JSON 코덱을 담습니다.
++     entry #data   Base64로 인코딩된 이미지
++     entry #mimeType   이미지의 MIME 타입
++     entry #uri   이미지의 출처, 주어진 경우(ACP 필드)
++     entry #annotations   대상과 우선순위 힌트, 주어진 경우
++   entry .AudioContent   MIME 타입을 갖춘 Base64 데이터로 된 오디오
+
+% 1 1 0 02feccdfe7bb7a1b1ecd63b761316136
+
+@ 0 5 0 0f6ab18815c6fc5a12682d8fb4f0faec
++         컴패니언은 파생된 JSON 코덱을 담습니다.
++     entry #data   Base64로 인코딩된 오디오
++     entry #mimeType   오디오의 MIME 타입
++     entry #annotations   대상과 우선순위 힌트, 주어진 경우
++   entry .ResourceLink   클라이언트가 읽을 수 있는 리소스를 URI로 가리키는 링크
+
+% 1 1 0 10828b55c3002dac08c47c5496a24d24
+
+@ 0 11 0 1ac82ac0275727370e9d9f5e9c6a0a02
++         컴패니언은 파생된 JSON 코덱을 담습니다.
++     entry #name   리소스의 이름
++     entry #uri   리소스의 URI
++     entry #title   사람이 읽을 수 있는 제목, 주어진 경우
++     entry #description   설명, 주어진 경우
++     entry #icons   아이콘, 주어진 경우
++     entry #mimeType   리소스의 MIME 타입, 알려진 경우
++     entry #annotations   대상과 우선순위 힌트, 주어진 경우
++     entry #size   리소스의 크기(바이트), 알려진 경우
++     entry #_meta   프로토콜 메타데이터, 있는 경우
++   entry .EmbeddedResource   메시지 안에 인라인으로 담긴 리소스의 내용
+
+% 1 1 0 1845da0f76d055440549a1dbaaa01e99
+
+@ 0 4 0 11e180c442ffcc101e7d20e519ebc3e3
++         컴패니언은 파생된 JSON 코덱을 담습니다.
++     entry #resource   `Contents`로 된 내용
++     entry #annotations   대상과 우선순위 힌트, 주어진 경우
++     entry #_meta   프로토콜 메타데이터, 있는 경우
+
+@ 0 6 0 1c8a72c2d26afa4411b88eb37aedbfe3
++ entry .about   `@about("…")` 애너테이션: 도구, 리소스, 프롬프트 또는 매개변수의 설명
++     `@tool`, `@resource`, `@prompt` 메서드에서 `@about`은 모델이 그것을 사용할지 판단할 때
++     읽는 `description`을 제공합니다. 도구의 매개변수에서는 입력 스키마에서 그 속성의
++     `description`이 되고, 프롬프트의 매개변수에서는 `PromptArgument`의 설명이 됩니다.
++     `synesthesia.content` 소스 집합에 정의되어 있으므로 Agent Client Protocol의 타입들도
++     이를 사용할 수 있습니다.
+
+% 2 1 0 19caad7458abe6771c74d907f2e4d70f
+
+% 3 1 0 14ee34565222fa6e1c1f5aacb0fddfdf
+
+% 0 1 0 16b90cd924d3e966155d7f477780b5f8
+
+% 1 1 0 0528355dc120cf5c0298c79187a6122a
+
+% 2 1 0 13a7198ad48199721b2611fda18218dc
+
+% 0 1 0 122fbe1670aefe111cd9e7eec2f84949
+
+% 0 1 0 0af789cb1997c54518ef8229eaedb18b
+
+% 1 1 0 15fdbbcb6502e12e1cb094188e6aa072
+
+% 2 1 0 1960a7fe21d546dd1c11346ec5e55ba2
+
+% 4 1 0 0fe8c067720ae84a1fb6fa41034c1252
+
+% 0 1 0 089c4e108b7b320c192b01848a69fb39
+
+% 0 1 0 0519a68dc8b766bb1accc122da2fd1cc
+
+% 1 1 0 1f2da8372160b0310c4313e2400c2331
+
+@ 0 10 0 1111c4d487cf4b191d085bd05904761e
++ entry .tool   `@tool` 애너테이션: 메서드가 클라이언트가 호출할 수 있는 도구임
++     `Mcp.Server`의 `@tool` 메서드는 `tools/list`로 나열되고 `tools/call`로 호출됩니다.
++     이름은 메서드의 이름이며, 입력 스키마는 매개변수마다 매개변수의 타입(`Schematic over
++     JsonSchema`이고 JSON에서 디코딩할 수 있어야 함)에서 파생한 속성을 하나씩 가지고,
++     `Optional`도 아니고 기본값도 없는 모든 매개변수를 필수로 요구합니다. 출력 스키마는
++     결과 타입의 스키마인 속성 `result` 하나만 가진 객체입니다. 결과는 `CallTool`의
++     `structuredContent` 안에 `{"result": …}`로, 그리고 텍스트로 응답됩니다. 메서드는 두
++     번째 매개변수 목록 `(using client: Mcp.Client)`를 받아, 실행되는 동안 클라이언트에
++     로그를 보내거나 클라이언트로부터 입력을 요청할 수 있습니다. 예외를 던지는 도구는 예외의
++     메시지를 담고 `isError`로 표시된 `CallTool`로 응답합니다.
+
+% 2 1 0 0e5a3307a8ef61bb193b6d72a4975d77
+
+% 3 1 0 00557b12d5a0db831c72ca19f2aae67e
+
+% 0 1 0 0f801bf4419bd8241f60d93c983819fd
+
+% 1 1 0 04c7a3c1660ada2b13362c531eb732fd
+
+% 2 1 0 054c4fa19706b34e1e85c3a37d55a172
+
+% 0 1 0 0e8ca15148cdb23e0f8ee68c48c6e1c0
+
+% 0 1 0 12eadee85fbbfb8916720e4d83582bcc
+
+% 1 1 0 027aa53dd3e339bd17ae3c6190999ff9
+
+% 2 1 0 1d1e10cacacc1939177cabf100162093
+
+% 4 1 0 1a6c9d8e66bc996803a0493487bf41b6
+
+% 0 1 0 1d1b4711890d02191dc2faab0c5e76bf
+
+% 0 1 0 1d944432550aa17816451265fca55db5
+
+% 0 1 0 191ebffa945fe693116e62c4fe2b18a0
+
+% 0 1 0 0f8e5678e87cac1e07830b83744da2b1
+
+% 1 1 0 1bf56444e2f782aa049effd119d1a72b
+
+@ 0 3 0 11c0392cb80075e20c04e804af3ce7fe
++     여기서 `workspace`와 `limit`는 필수가 아닙니다. 클라이언트는 이를 생략할 수 있으며, 그러면
++     메서드는 `Unset`과 `20`을 봅니다. `@title`은 도구에 제목을 주고, `@ui`는 도구의 사용자
++     인터페이스인 리소스를 가리킵니다.
+
+@ 0 8 0 061b3fcb311e45cb15b420fb6cde10d7
++ entry .resource   `@resource("uri")` 애너테이션: 메서드의 결과가 URI에서 제공됨
++     `Mcp.Server`의 `@resource(uri)` 메서드는 매개변수를 받지 않으며, `Streamable by Text`
++     또는 `Streamable by Data`인 무엇이든 반환합니다. 이 메서드는 `resources/list`에서
++     메서드의 이름을 딴 `Mcp.Resource`로 나열되고, `resources/read`에서 그 URI로 읽히며,
++     `TextResourceContents` 또는 Base64로 인코딩된 `BlobResourceContents`가 됩니다. 두 번째
++     매개변수 `mimeType`은 보고할 타입을 정합니다. 이것이 없으면, 도구의 `@ui`가 URI를
++     가리키는 리소스는 `text/html;profile=mcp-app`, 텍스트 리소스는 `text/plain`, 바이너리
++     리소스는 `application/octet-stream`입니다.
+
+% 2 1 0 1d27687ede3633ee1a0614dd46a48d44
+
+% 3 1 0 1deb28ea411e39350ef54db41e8b05fe
+
+% 0 1 0 16873c0e97b520431fcdbfd4f1fc68b0
+
+% 1 1 0 1cf890593eb40c9c11a18de55be6b325
+
+% 2 1 0 04dfc66b679c8a631c40c974602fefca
+
+% 0 1 0 01c977c062dd1e6b1b4a7b0f9c71c258
+
+% 0 1 0 01353848b929dbec138bbe89f0cf1487
+
+% 1 1 0 02157efd203f1b5e0ed6fafce413b3e8
+
+% 2 1 0 1fd32b80100dc3c0039e9ebf7929d4f7
+
+% 0 1 0 154cc31d607bc18f1513e41a0c727032
+
+% 0 1 0 0637c6b2044462a3054ce772bd0905a2
+
+% 0 1 0 1e89a5dbf4113f620343ea153e0ceec1
+
+% 1 1 0 16f100bd95d7355816ca347d95c21f8b
+
+@ 0 2 0 005910dd68b04ec80b6baa33d48a1be6
++     매개변수가 있는 메서드는 컴파일 오류 _MCP resource methods cannot have any
++     parameters_이며, 스트리밍되지 않는 결과 타입도 마찬가지입니다.
+
+@ 0 6 0 1edc0f2c33431a75094600161a654ab6
++ entry .prompt   `@prompt` 애너테이션: 메서드가 대화 템플릿을 반환함
++     `Mcp.Server`의 `@prompt` 메서드는 `human"…"`과 `agent"…"` 보간자로 작성한
++     `List[Discourse]`를 반환하며, `prompts/list`에서 그 이름을 딴 `Mcp.Prompt`로 매개변수마다
++     `PromptArgument`를 하나씩 갖추어 나열되고, `prompts/get`에서 텍스트 인자로 실행됩니다.
++     각 `Discourse.Human` 메시지는 `User` `PromptMessage`가 되고, 각 `Discourse.Agent`는
++     `Assistant` 메시지가 됩니다.
+
+% 2 1 0 0c66a7a6169696521f9799e749c79a5d
+
+% 3 1 0 138273c51860a34a0d6bbd08da53dcda
+
+% 0 1 0 1ab0356293bfeb3005cdc045ad94112a
+
+% 1 1 0 11319a7edae89a6602f351d41cb604ad
+
+% 2 1 0 122668b4990f006b1f8f58333713eae4
+
+% 0 1 0 0d921e02ad3d2d9e0c8ab1a6ce739270
+
+% 0 1 0 18ccee1b5ace5f060a1e84b96b33c356
+
+% 1 1 0 1c472579afab2b501391f97a57835a3e
+
+% 2 1 0 0e0479b12f58aee20716467a00d79183
+
+% 0 1 0 18c478f3e78962d71c3a27ced84f95f7
+
+% 0 1 0 13deb9589975bc010703a2741001e6b6
+
+% 0 1 0 0c6924c9db5e1f710a63c216caac14f4
+
+% 1 1 0 171864dbff57289d14d9ec335b6173f5
+
+@ 0 3 0 071ee07bc58bc75e01ba9b537708f0f4
++ entry .title   `@title("…")` 애너테이션: 도구, 리소스, 프롬프트 또는 인자의 사람이 읽을 수 있는 제목
++     나열되는 `Mcp.Tool`, `Mcp.Resource`, `Mcp.Prompt`의 `title`, 또는 프롬프트 매개변수의
++     `PromptArgument`의 제목이 되며, 설명은 `@about`이 제공합니다.
+
+@ 0 5 0 1bb307ff11fbb9630631d946b19a9de7
++ entry .ui   `@ui("uri")` 애너테이션: 도구의 사용자 인터페이스인 리소스를 가리킴
++     `@tool` 메서드에서 `@ui(uri)`는 도구의 `_meta`에 `{"ui": {"visibility": ["model", "app"],
++     "resourceUri": uri}}`를 추가하여 MCP 앱 클라이언트에 그 도구를 위해 어떤 리소스를 보여
++     줄지 알리고, 그 URI를 가진 `@resource`의 기본 MIME 타입을
++     `text/html;profile=mcp-app`으로 만듭니다.
+
+% 2 1 0 11daf6f6796beb5515959658596a4252
+
+% 3 1 0 1cabe3b53b47d9bf11c407d7770b40de
+
+% 0 1 0 05f5dc434f74ff2115756999dccc00b4
+
+% 0 1 0 191cbfb78d46a62217529dcb01c2bc42
+
+% 0 1 0 1c00cdeeccdd2583168c4fcb89ec260a
+
+% 1 1 0 17d6e5eb403fdf3e1c9c4d719a80656d
+
+% 2 1 0 098653aa1db65de01acc322b4370d229
+
+% 0 1 0 184811212ee5279b1903b75c9cfadcc0
+
+% 0 1 0 0f2ec27b5804f1060c54b988e37e850e
+
+% 1 1 0 1e8eee6635b0f53f1828d64fbe0327f9
+
+% 2 1 0 18cce5810445a2730010c1903124dc1b
+
+% 4 1 0 1f10292ec0f2b22415584ae47283336c
+
+% 0 1 0 1b396ae07115492d19ee1ce89f0529ca
+
+% 0 1 0 04b64b9b1aac1fdc0911663282f917c4
+
+% 0 1 0 1b24f7e632fa5d1200c89eca8fb498ff
+
+% 0 1 0 0ab1432c124e76151db11910f35b0c66
+
+% 0 1 0 15b837cf836e1372056cc0b4f6f518a8
+
+% 1 1 0 0b1e0fb0afa3994c1f24a7c506919d5c
+
+@ 0 1 0 0c62d1be4f6026bd16089c4f287363ad
++ entry .Discourse   프롬프트 대화의 메시지 하나: 사람에게서 또는 에이전트에게서
+
+% 1 1 0 0d33e20b1548c59b15a30659c8eec9a6
+
+@ 0 4 0 1b24c4ca7a907e3c10a742ea5467e63d
++       `Human`과 `Agent`의 봉인된 합 타입으로, 각각 `Text` 메시지를 담습니다. `@prompt`
++       메서드는 `List[Discourse]`를 반환하며, 이는 `human"…"`과 `agent"…"` 보간자로 가장
++       쉽게 작성합니다. `Mcp.Interface`는 각각을 `User` 또는 `Assistant` 역할과
++       `TextContent`를 가진 `PromptMessage`로 바꿉니다.
+
+% 2 1 0 068f0e9e270eaea80ddcf0daaea32d89
+
+% 3 1 0 0d48d0ebdd956981000392afb1c1ef0e
+
+% 0 1 0 1201dc817b504e6e1c159024057d0de0
+
+% 0 1 0 1650d19fba143a690e6bb8676e30a45e
+
+% 1 1 0 10e7343ba386933b1555075ccb845d76
+
+@ 0 5 0 1f32b5a9069dde630490510796db7ad2
++   entry .Human   사용자에게서 온 프롬프트 메시지
++       `human"…"`이 만드는 것과 같은 `Human(message)`입니다. 디버그 표현은 구조적이며,
++       `Human(message:t"hello")`입니다.
++   entry .Agent   어시스턴트에게서 온 프롬프트 메시지
++       `agent"…"`이 만드는 것과 같은 `Agent(message)`입니다.
+
+@ 0 4 0 05d829f18daa6a2a184ece644741f945
++ entry .human   `human"…"` 보간자: 치환이 텍스트로 표시되는 `Human` 메시지
++     각 `$substitution`은 `Showable`이어야 하며 그 `Showable`로 렌더링됩니다. `Showable`이
++     없는 값은 컴파일 오류 _could not find a contextual `T is Showable`
++     instance_입니다. 결과는 `Discourse`입니다.
+
+% 2 1 0 19406a8f8cbcd9f419b304625da66cc2
+
+% 3 1 0 1fdd5b562ba432ae193cdefb909669cc
+
+% 0 1 0 0e7fc1d4bb9f817d0ac93e2ef2abd8b6
+
+% 0 1 0 1c92b2e4b2a505640a2d919357407307
+
+% 1 1 0 198199cf843384b20040aab064776c38
+
+@ 0 2 0 071244b213781e66132c4faaca370778
++ entry .agent   `agent"…"` 보간자: 치환이 텍스트로 표시되는 `Agent` 메시지
++     `human"…"`과 같지만 `Discourse.Agent`를 만듭니다. 프롬프트 대화에서 어시스턴트 쪽입니다.
+
+% 2 1 0 0438ed8fbc29715b14a30fc93eb61f0d
+
+% 3 1 0 1913525154bf23ed0ef319ef5c1dbe11
+
+% 0 1 0 0fc4895181bd3bf610672098da68ef01
+
+% 1 1 0 1575e06225077768079b18474d0c1140
+
+@ 0 1 0 07e539f2f78861991dfc18716642564d
++ entry .internal   `human"…"`, `agent"…"`, `Mcp.Specification` 뒤의 매크로 구현
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 8 0 11541b2458ad193e015c1d4cf441c151
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 매크로들이 안정된 거처를 갖도록 존재합니다.
++   entry .prompt   `human"…"`과 `agent"…"` 뒤의 매크로
++       리터럴 부분들을 각 치환의 `Showable` 렌더링과 이어 붙이고, `Discourse.Human` 또는
++       `Discourse.Agent`를 스플라이스합니다.
++   entry .spec   `Mcp.Specification.mcpSpecification` 뒤의 매크로
++       서버 타입의 `@tool`, `@resource`, `@prompt` 메서드를 읽고(오버라이드된 메서드의
++       애너테이션 포함), 그 스키마를 파생하며, 목록과 디스패치를 갖춘 `Mcp.Specification`을
++       스플라이스합니다.

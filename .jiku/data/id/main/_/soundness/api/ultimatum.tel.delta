@@ -1,0 +1,744 @@
+jiku 2 language
+
+@ 0 20 0 18d30592fa1fa25f13ca6483be77cd75
++     - `ultimatum.core` — model tata letak (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`, `Tui.Arrangement`,
++       `Tui.Frame`, `Tui.Placement`, `Tui.Region`), DSL (`panel`, `editor`, `menu`, `scrolling`,
++       `stack`, `strip`, `grid`, `border`), driver (`conduct`, `layout`, `paint`, `Form`),
++       permukaan (`Extent`, `FlowExtent`, `Tui.Block`, `Tui.Screen`), fixture (`Fixture`, `Focus`,
++       `EditorField`, `MenuField`, `ScrollFixture`), jam animasi `Tui.Tick`, dan kebijakan
++       tampilan inline `Tui.Block.Anchoring`, `Tui.Block.Growth`, dan `Tui.Block.Shrink` beserta
++       paket pilihannya.
++     - dan, juga dalam `ultimatum.core`, indikator — spinner, bilah kemajuan, meter, sparkline,
++       penghitung, pewaktu, dan indikator langkah, yang dipilih berdasarkan _tipe_ status yang
++       ditampilkannya (`Tui.Fraction`, `Tui.Reckoning`, `Tui.Standing`, `Duration`,
++       `Tui.Countdown`, `Tui.Transfer`, `Tui.Meter`, `Sequence[Double]`, `Sequence[Tui.Step]`,
++       masing-masing boleh `Tui.Captioned` atau `Optional`), ditampung dalam sel `Tui.Reading` dan
++       ditampilkan dengan `gauge` dalam tata letak, `whilst` di posisi kursor selama sebuah blok
++       berjalan, atau `gaugeLine`/`gaugeRows` sebagai satu frame teks. Desainnya dipilih oleh given
++       `Gaugeable` dalam cakupan, warnanya oleh sebuah `GaugePalette`, dan repertoar karakternya
++       oleh `Gauging`, masing-masing impor yang independen; bagian ini bergantung pada `aviation`
++       dan `quantitative` untuk durasi dan kuantitas byte, itulah sebabnya ia menjadi komponen
++       tersendiri.
++     - `ultimatum.tables` — `TableFixture` dan `tabular`, sebuah `Tabulation` escritoire sebagai
++       panel hidup yang menata ulang kolom-kolomnya pada setiap lebar; dipisahkan agar
++       `escritoire` tidak dipaksakan kepada setiap pengguna core.
+
+@ 0 9 0 15a4614b951e441b1813200a6fc317e4
++     Paket-paket pilihan diimpor menurut nama, karena `import ultimatum.*` (atau
++     `import soundness.*`) tidak mengimpor given: `inlineAnchoring`, `inlineGrowth`, dan
++     `inlineShrink` memilih perilaku blok inline saat ukuran berubah (masing-masing memiliki
++     bawaan di objek pendamping enum-nya, sehingga tidak ada yang perlu diimpor); `spinners`,
++     `bars`, `meters`, `sparklines`, `counters`, `standings`, `processions`, `timers`,
++     `captions`, `gaugeGlyphs`, `informationPrefixes`, dan `palettes` memilih desain indikator,
++     letak keterangan, glif, prefiks byte, dan warna. Indikator juga memerlukan sebuah
++     `Text is Measurable` (`textMetrics.uniformMetric` atau `textMetrics.eastAsianScriptsMetric`)
++     dalam cakupan, karena sebuah desain ditata berdasarkan lebar dari apa yang digambarnya.
+
+@ 0 7 0 193ef380e37ec51d119de22661558552
++ entry .panel   panel daun yang kontennya digambar ke dalam persegi panjang hasil penyelesaian tata letaknya
++     `panel(fraction, minWidth, maxWidth, minHeight, maxHeight)(content)` adalah blok bangunan
++     dasar: sebuah `Tui.Pane.Leaf` yang `content`-nya berjalan setelah tata letak diselesaikan
++     dan persegi panjang panel diketahui, dengan `Extent` persegi panjang itu dalam konteks.
++     `Extent` adalah sebuah `Board` — `move`, `put`, `clear` — sekaligus sebuah `Stdio`, sehingga
++     `Out.print` di dalam body menulis ke dalam panel; teks dibungkus pada lebar panel dan
++     menggulir ketika melampaui tingginya, seperti terminal kecil, dan tidak pernah merembes ke
++     panel tetangga.
+
+@ 0 7 0 16d55ea3a732081f1cf4ba0b3611e00e
++         `Block(terminal)` membaca kolom dan baris terminal secara langsung, sehingga perubahan
++         ukuran tercermin pada frame berikutnya, dan mempertahankan terminal; `Block(width, height)`
++         adalah root berukuran tetap di atas `Stdio` dalam cakupan, untuk pengujian. Blok yang
++         terlalu besar dibatasi pada tinggi terminal. Anggota grid `width`, `height`, `move`, `put`,
++         `clear`, `clearLine`, `invalidate` (yang menandai present berikutnya sebagai penggambaran
++         ulang penuh karena perubahan ukuran; driver formulir memanggilnya pada setiap peristiwa
++         `WindowSize`) dan `render` digunakan bersama dengan permukaan lain.
+
+@ 0 35 0 127b979e88d46dc719ba895ce1672c06
++     entry .apply   root di atas terminal, dibaca secara langsung, atau root berukuran tetap di atas sebuah `Stdio`
++         `Block(terminal)` mengambil ketiga kebijakan inline dari konteks serta `Stdio`,
++         `knownColumns`, dan `knownRows` milik terminal, yang dibaca ulang setiap frame; hasilnya
++         meng-capture terminal. `Block(width, height)` mengambil sebuah `Stdio` dan kebijakan dari
++         konteks dan merupakan root baru berukuran tetap.
++     entry #anchor   menyimpan balasan terminal terhadap kueri kursor saat perubahan ukuran, untuk present berikutnya setelah perubahan ukuran
++         `anchor(row, column)` mencatat di mana terminal meninggalkan kursor yang diparkir setelah
++         mengalirkan ulang layar saat perubahan ukuran (koordinat layar berbasis satu). Present
++         berikutnya setelah `invalidate` menggunakannya untuk menghitung di mana sisa blok lama kini
++         dimulai — memodelkan baik terminal yang mengalirkan ulang, yang membungkus ulang setiap
++         baris, maupun terminal yang memotong, yang memangkas di tempat, dan memercayai model mana
++         pun yang memprediksi kolom balasan — lalu membersihkan dari sana dan menambatkan ulang,
++         sehingga scrollback di atas blok tetap bertahan. Balasan yang tidak cocok dengan kedua
++         model, atau tidak adanya balasan, jatuh kembali ke pembersihan penuh menurut kebijakan.
++         Jangkar itu dikonsumsi oleh present tersebut, digunakan atau tidak. `Form` mengerjakan
++         sambungan ini sendiri.
++     entry #width   lebar langsung, dari terminal, dibaca ulang setiap frame
++     entry #reframe   mengubah ukuran grid menjadi tinggi blok yang terukur, dibatasi pada jumlah baris terminal
++         `reframe(width, height)` mengalokasikan ulang dan mengosongkan grid sebelum setiap frame
++         dikomposisikan; driver memanggilnya dengan tinggi hasil pengukuran konten.
++     entry #cursor   mencatat apakah kursor perangkat keras harus terlihat, diterapkan oleh `flush`
++     entry #reset   melupakan semua yang tercatat tentang isi layar, sehingga frame berikutnya menjadi frame pertama
++         Setelah pemanggil membersihkan layar sendiri, ini membuat present berikutnya digambar pada
++         kursor saat ini seolah-olah belum ada yang digambar, bukan relatif terhadap atau
++         tertambat pada blok sebelumnya.
++     entry #showCaret   mencatat sel caret yang lokal terhadap blok; `flush` menempatkan kursor perangkat keras di sana
++     entry #flush   menyajikan grid sebagai satu penulisan: diff bila geometrinya tidak berubah, selain itu penggambaran ulang penuh
++         Di bawah `Anchoring.Flow` blok digambar relatif terhadap kursor; di bawah setiap anchoring
++         lain blok dialamatkan secara absolut. Penggambaran ulang penuh menambatkan, memperbesar,
++         memperkecil, dan membersihkan sesuai kebijakan, memangkas setiap baris sesuai kontennya
++         (penghapusan oleh terminal telah membersihkan sisanya) agar pengaliran ulang saat
++         perubahan ukuran dapat diprediksi, mengatur ulang gaya setelah setiap baris yang
++         memancarkan warna agar tidak ada yang merembes, dan memarkir kursor di sel caret —
++         tersembunyi atau tidak — sehingga perubahan ukuran berikutnya dapat menanyakan ke mana blok
++         itu pergi.
++     entry #finish   menurunkan kursor ke baris baru di bawah blok dan menampilkannya kembali
++         Dipanggil ketika formulir berakhir, sehingga output berikutnya berlanjut setelah blok yang
++         telah digambar, seperti prompt yang telah dikirimkan. Di bawah `Anchoring.Fullscreen` ia
++         juga meninggalkan buffer layar alternatif, memulihkan apa yang ada sebelumnya.
+
+@ 0 1 0 0fba1b198742c70b09c24fca545ae3e6
++   entry .Bar   cara sebuah proporsi digambar: bilah yang terisi, penanda yang bergerak, deretan titik, atau angka saja
+
+@ 0 7 0 1c2b29d24ba0120b1643590f6fd7ac11
++         `Bar` adalah mesin di balik setiap desain dalam `bars`, yang dikunci pada `Fraction`.
++         Keempat case-nya mencakup seluruh katalog: `Filled(glyphs, columns, gradient)` adalah bilah
++         yang terisi dari kiri menggunakan set `Bar.Glyphs`, `Marker(track, marker, columns)` sebuah
++         kepala yang bergerak di sepanjang rel tanpa isian di belakangnya,
++         `Segmented(pip, hollow, gap, pips)` deretan titik diskret, dan `Numeric` persentasenya
++         saja. Masing-masing menjadi sebuah `Fraction is Gaugeable` melalui `#gaugeable`, dan
++         begitulah given-given `bars` dideklarasikan, sehingga bilah milik Anda sendiri cukup satu
++         ekspresi:
+
+@ 0 9 0 002252d1f38b612909d3e7d51356e4c3
++         Degradasi diimplementasikan sekali di sini, bukan di setiap desain. Bilah dikuantisasi ulang
++         ke lebar berapa pun yang diberikan kepadanya; bilah `Filled` melepas tutup ujungnya di
++         bawah delapan sel, ketika tutup itu akan memakan seperlima bilah; setiap bentuk jatuh ke
++         persentase rata kanan di bawah empat sel, dan ke satu glif bayangan (`░▒▓█`, atau `.:*#` di
++         bawah ASCII) pada satu sel. Penghitungan sel bersifat eksak — sel penuh, paling banyak satu
++         sel batas, dan sel kosong selalu berjumlah sama dengan lebarnya — sehingga bilah tidak
++         pernah berubah lebar saat terisi. Tanpa `Fraction` untuk digambar, bilah menyapu sebuah
++         jendela menyala bolak-balik di sepanjang lintasannya (`#sweep`), karena bilah kosong akan
++         menyatakan "tidak ada kemajuan" padahal yang benar adalah "tidak diukur".
+
+@ 0 1 0 06e190c46644327a13a05af2bb39c406
++     entry .Glyphs   karakter penyusun bilah terisi: sel penuh, sel parsialnya, sel kosong, tutup, dan ujung
+
+@ 0 33 0 060e9058bfd1ae2c04559ea5d04783cf
++           `Bar.Glyphs(full, partials, empty, leftCap, rightCap, tip)`. `partials` adalah lebar
++           antara dari sel batas, berurutan naik dan tidak termasuk `full`: menyediakannyalah yang
++           membuat bilah maju sebesar pecahan sel alih-alih satu sel utuh (`bars.smoothBar`
++           menggunakan tujuh blok selebar seperdelapan `▏▎▍▌▋▊▉`), dan `partials` yang kosong
++           menghasilkan bilah yang melangkah sel demi sel. `empty` berupa spasi menampilkan lintasan
++           sebagai warna latar belakang; glif lain apa pun digambar dalam warna lintasan. `tip`
++           adalah gagasan yang berbeda dari parsial: ia menggantikan sel terisi terakhir pada setiap
++           nilai antara, bentuk klasik `[===>    ]`, dan digambar dalam `leadingEdge` palet,
++           sedangkan parsial mengambil warna isian.
++       entry #full   glif sel yang terisi
++       entry #partials   lebar antara sel batas, berurutan naik; kosong untuk bilah sel demi sel
++       entry #empty   glif sel yang tidak terisi; spasi menampilkan lintasan sebagai latar belakang
++       entry #leftCap   glif sebelum bilah, jika ada; dilepas di bawah delapan sel
++       entry #rightCap   glif setelah bilah, jika ada; dilepas di bawah delapan sel
++       entry #tip   glif yang menandai sampai mana isian telah mencapai, hadir pada setiap nilai antara
++     entry .defaultColumns   lebar yang diinginkan setiap bilah: 40 sel
++         Apa yang dilaporkan bilah `Filled` atau `Marker` sebagai `columns`-nya; tata letak boleh
++         memberi bilah elastis lebih banyak.
++     entry #columnCount   lebar yang diinginkan bilah ini
++         `columns` dari sebuah `Filled` atau `Marker`; `pips` ditambah celah di antaranya untuk
++         sebuah `Segmented`; empat sel untuk `Numeric`.
++     entry #gaugeable   bilah ini sebagai `Fraction is Gaugeable`, di bawah `Gauging` dalam cakupan
++         Desainnya elastis, satu baris, dengan lebar minimum satu sel dan lebar yang diinginkan
++         `columnCount`; tampilannya saat absen adalah `#sweep`. Setiap given dalam `bars` adalah
++         salah satunya.
++     entry #sweep   tampilan tak tentu: jendela menyala yang bergerak bolak-balik di sepanjang lintasan
++         Jendelanya seperlima lebar, dan posisinya adalah gelombang segitiga atas indeks tick,
++         sehingga ia kembali alih-alih melompat ke awal. `Gaugeable.optional` menggambarnya untuk
++         `Optional[Fraction]` yang bernilai `Unset`.
++     entry #draw   satu baris bilah ini untuk sebuah pecahan, tepat pada sebuah lebar
++         Tampilan murni, dengan degradasi ke persentase dan ke bayangan diterapkan:
++         `bars.smoothBar` pada `Fraction(0.42)` menggambar `42%` dalam tiga sel dan `█` dalam satu
++         sel.
++   entry .CaptionLayout   letak keterangan relatif terhadap indikator yang dilabelinya, dan apa yang mengalah ketika keduanya tidak muat
+
+@ 0 7 0 1172a8cc4d6af8da186428af6baa1498
++         `CaptionLayout(gap, trailing, elide)`: spasi di antara indikator dan label, apakah label
++         mengikuti atau mendahului indikator, dan apakah label yang panjang dipendekkan alih-alih
++         menghimpit indikator. Pemangkasan adalah prioritas yang tepat, karena bilah yang tergambar
++         setengah salah melaporkan hal yang diukurnya, sedangkan label yang dipendekkan hanya
++         menjadi lebih ringkas: keterangan diizinkan memakai paling banyak setengah baris sebelum
++         mulai mengambil sel indikator. `.default` milik objek pendamping adalah satu spasi, di
++         belakang, dengan pemangkasan; paket `captions` memiliki alternatifnya, diimpor menurut
++         nama. Status `Captioned` mengambil tata letak dalam cakupan.
+
+@ 0 1 0 1cd53912d4ac457d121f1c2394738ff0
++         Hanya baris pertama yang membawa keterangan; desain multibaris mempertahankan bentuknya di
++         bawahnya.
+
+@ 0 7 0 1a4e94d97176abe91774904e9d79f8c2
++     entry .gaugeable   menurunkan `Captioned[T] is Gaugeable` dari `T is Gaugeable` dan `CaptionLayout` dalam cakupan
++         Dalam cakupan implisit: indikator digambar pada lebar yang disisakan
++         `CaptionLayout#gaugeWidth` untuknya, sehingga bilah berketerangan yang sempit memangkas
++         labelnya sekaligus mendegradasi bilahnya (`Captioned(Fraction(0.5), t"copying")` pada
++         delapan sel adalah `50% cop…`).
++     entry #status   status yang dilabeli
++     entry #caption   labelnya
++   entry .Checklist   cara serangkaian langkah digambar: `Rows`, `Breadcrumb`, `Beads`, `Numbered`, atau `Ribbon`
+
+@ 0 9 0 016c490ee862b85c1e6e910e3380ff7c
++         Mesin di balik given-given `processions`, yang dikunci pada `Sequence[Step]`. `Rows` adalah
++         satu baris per langkah, masing-masing ditandai oleh status langkahnya dengan penanda
++         langkah yang berjalan dianimasikan (`✓ resolve` / `⠋ compile` / `· publish`); sisanya muat
++         dalam satu baris: `Breadcrumb` menghubungkan nama-nama langkah dengan `›`, `Beads` adalah
++         rantai berisi satu manik per langkah yang dihubungkan oleh garis (`●━◐━○`, tetap
++         `2n - 1` sel), `Numbered` adalah nama langkah yang berjalan dengan posisi `[2/3]`, dan
++         `Ribbon` adalah powerline berisi segmen berwarna, yang memerlukan fon yang di-patch
++         sehingga tidak pernah menjadi bawaan. Karena desain-desain itu berbeda tingginya,
++         `Sequence[Step]` tidak memiliki desain bawaan: pilihannya menentukan seberapa banyak tata
++         letak yang diambil indikator.
+
+@ 0 2 0 1320ffb17c7799a01fc7d9995699ff68
++         Setiap tampilan memiliki bentuk ASCII (`+`, `x`, `!`, `-`, `.` dan `-\|/` untuk penanda) di
++         bawah `gaugeGlyphs.asciiGlyphs`, dan warna setiap langkah berasal dari
+
+@ 0 6 0 0e0999da8003819b0ca516a8298303e8
++     entry #gaugeable   desain ini sebagai `Sequence[Step] is Gaugeable`, di bawah `Gauging` dalam cakupan
++         `Rows` dan `Beads` mendeklarasikan periode 80 ms, karena keduanya menganimasikan langkah
++         yang berjalan; yang lain tidak memilikinya. Lebar minimumnya tiga sel; `Rows` setinggi
++         urutannya (setidaknya satu baris), yang lain satu baris.
++     entry #draw   baris-baris untuk serangkaian langkah, pada sebuah tick dan lebar
++   entry .Dial   cara pembacaan berbatas digambar: `Battery`, `Thermometer`, `Needle`, `Bullet`, `Column`, atau `Ascii`
+
+@ 0 9 0 08d2159103dcc57a152d7c4bb049048b
++         Mesin di balik given-given `meters`, yang dikunci pada `Meter`. Meter bukanlah kemajuan —
++         nilainya dapat turun maupun naik — sehingga desain-desain ini menandai skalanya dan
++         mewarnai pembacaan sesuai letaknya pada skala itu, melalui `GaugePalette#severity`.
++         `Battery` adalah sel bertutup dengan tonjolan terminal, yang memerah saat *mengosong*;
++         `Thermometer` kolom lima baris yang dibaca dari bawah dengan bola di bawahnya; `Needle`
++         sebuah tanda yang bergerak di sepanjang skala bertanda, tanpa isian di belakangnya;
++         `Bullet` sebuah ukuran di atas lintasan kualitatif yang pita-pita berbayangnya menyatakan
++         apa yang terhitung rendah, sedang, dan tinggi; `Column` satu sel yang tinggi bloknya adalah
++         pembacaannya; dan `Ascii` bentuk `[####----]`. Desain-desain itu berbeda dalam tinggi
++         maupun lebar, itulah sebabnya `Meter` tidak memiliki desain bawaan.
+
+@ 0 20 0 116e46bc90176c4d13c1468926397bca
++         Inilah gagasan negosiasi kolom pada tabel — minimum yang dideklarasikan, bagian yang dapat
++         dilepas, sisa yang fleksibel — tanpa pencarian: bagian-bagian indikator memiliki lebar
++         eksak dan tidak pernah mengalir ulang, sehingga satu lintasan rakus sudah eksak, dan di
++         bawah setiap minimum hasilnya adalah spasi.
++     entry .fixed   bagian yang lebarnya ditetapkan oleh kontennya sendiri, dengan prioritas pelepasan
++         `Facet.fixed(shed, content)` mengukur konten di bawah `Gauging` dalam cakupan. `shed`
++         tertinggi dilepas lebih dulu.
++     entry .flexible   satu-satunya bagian yang menyerap sisa lebar berapa pun, dan tidak pernah dilepas
++         `Facet.flexible(minWidth)(render)`: `render` diberi minimum ditambah kelebihannya. Paling
++         banyak satu facet dalam satu baris yang sebaiknya fleksibel; facet itu tidak pernah
++         dilepas, karena baris yang telah melepas indikatornya tidak layak digambar.
++     entry .solve   menata facet tepat ke dalam sebuah lebar, melepas bagian sesuai urutan pelepasan sampai sisanya muat
++         `Facet.solve(facets, width, gap = 1)` menghubungkan bagian-bagian yang dipertahankan dengan
++         `gap` spasi. Nilai `shed` yang sama mempertahankan urutan sumber, sehingga baris
++         terdegradasi dengan cara yang sama setiap kali, alih-alih berkedip di antara dua susunan
++         pada sebuah batas. Total melalui konstruksi: di bawah setiap minimum hasilnya adalah
++         `width` spasi.
++     entry #shed   seberapa mudah bagian ini dilepaskan; nilai tertinggi dilepas lebih dulu
++     entry #minWidth   sel yang diperlukan bagian ini
++     entry #flexible   apakah bagian ini mengambil kelebihan dan tidak pernah dilepas
++     entry #render   konten bagian ini, sebagai fungsi murni dari lebar yang benar-benar didapatnya
++   entry .Gradient   gradasi warna N titik henti atas sRGB, yang disampel pada sebuah posisi dalam `[0, 1]`
+
+@ 0 5 0 195a5482f2e7c22f0be679f8ab4ed191
++         `Gradient(stop1, stop2, …)` membangun gradasi dari titik-titik henti yang berjarak sama,
++         dan `gradient(0.3)` menginterpolasi di antara dua titik henti di kedua sisi posisi itu,
++         kanal demi kanal dalam sRGB. Titik henti yang berulang mendatarkan bagian gradasi itu, dan
++         begitulah `GaugePalette#severity` mempertahankan satu warna di seluruh paruh bawah sebelum
++         mulai naik. Gradien satu titik henti mengembalikan titik hentinya di mana-mana, dan gradien
++         kosong mengembalikan hitam.
+
+@ 0 4 0 0f1e40f46c24b3b2164338d400c83927
++     entry .apply   gradien dari titik-titik hentinya, sebagai list argumen variadik
++     entry #stops   titik-titik henti, berurutan dari posisi 0 ke posisi 1
++     entry #apply   warna pada sebuah posisi, dibatasi pada `[0, 1]`
++   entry .Inlay   indikator yang digambar langsung di posisi kursor, tanpa formulir dan tanpa tata letak
+
+@ 0 7 0 0e51a70ca5849b8915f29c1d195636e6
++         Bentuk yang diinginkan alat baris perintah ketika ia memiliki satu hal untuk dilaporkan.
++         `Inlay(reading)` (opsional dengan `width` tetap) dimulai dengan `#start` dan diakhiri
++         dengan `#finish`; `whilst` membungkus pasangan itu di sekitar sebuah blok. Setiap frame
++         digambar ulang di tempat di atas frame sebelumnya, setiap baris dihapus hingga akhir baris
++         sehingga frame yang lebih pendek tidak meninggalkan sisa, dan blok dihapus saat selesai.
++         Animasinya adalah satu tugas latar belakang yang tidur selama periode desain itu sendiri;
++         desain tanpa periode digambar sekali dan setelahnya hanya ketika `Reading`-nya berubah. Ia
++         memerlukan sebuah `Stdio`, sebuah `Monitor`, dan sebuah `Probate`.
+
+@ 0 3 0 089661e8747eb59503a74c1f7767f24d
++         Frame-frame diserialkan di bawah mutex, karena tugas animasi dan tugas mana pun yang
++         memperbarui pembacaan sama-sama menggambar; `#finish` pada satu thread secara andal
++         menghentikan tugas itu dan meredam frame apa pun yang masih dalam proses, sehingga tidak
++         ada yang ditulis setelah penghapusan.
+
+@ 0 3 0 01d9d1dc4d66e65a0677fa9296e8dde9
++     entry #start   menggambar frame pertama dan, jika desainnya beranimasi, mulai menggambar ulang pada periodenya
++     entry #finish   menghentikan animasi, menghapus blok, dan meninggalkan kursor di tempat ia mulai
++   entry .Magnitude   tampilan ringkas angka-angka di samping indikator: durasi, hitungan, persentase, ukuran byte
+
+@ 0 3 0 00e9c24f9a89ceee1709913f2e91c3eb
++         Ketika setiap sel diperebutkan, angka dengan presisi penuh akan mendesak bilah. Inilah
++         penulis yang digunakan bersama oleh desain penghitung, pewaktu, dan transfer: masing-masing
++         menjaga field-nya tetap sempit dan, bila penting, lebarnya stabil saat nilainya bergerak.
+
+@ 0 5 0 166c6a032204395100b06e256a085a9f
++         Sampel diskalakan ke rentangnya sendiri kecuali `#scaled` menetapkan batas bawah dan batas
++         atas, dan sparkline yang lebih sempit daripada serinya *didesimasi* oleh `.decimate` —
++         setiap sel menampilkan maksimum dari sampel yang dicakupnya — tidak pernah dipotong, karena
++         sparkline yang dipotong hanya akan menampilkan sampel tertua sambil tampak seperti seluruh
++         seri.
++         Setiap sel diwarnai menurut tingginya melalui `GaugePalette#lengthwise`.
+
+@ 0 19 0 0a235c2839f71f320487ca1202ffbc39
++         Memecah per code point alih-alih per `Char` menjaga frame astral (muka jam emoji) tetap
++         sebagai satu frame. Frame yang sendirinya berupa kluster multi-code point, atau lebih
++         lebar dari satu sel, diberikan secara eksplisit sebagai `Sequence[Text]` kepada konstruktor.
++     entry #frames   frame-frame, dalam urutan siklus
++     entry #interval   milidetik di antara frame, yang dilaporkan desain sebagai `period`-nya
++     entry #columns   lebar setiap frame
++     entry #repertoire   `Gaugeable.Glyphs` paling sederhana yang dapat menggambar desain ini
++     entry #narrower   desain cadangan ketika desain ini tidak muat atau tidak diizinkan
++     entry #fit   desain pertama dalam rantai cadangan yang muat pada sebuah lebar dan diizinkan, jika ada
++         `fit(width, gauging)`: spinner ini jika `columns`-nya muat dan `repertoire`-nya diizinkan,
++         selain itu jawaban dari `narrower`, atau `Unset` di ujung rantai, dan dalam hal itu baris
++         dibiarkan kosong.
++     entry #leastColumns   lebar tersempit dalam rantai, yaitu lebar yang dilaporkan kepada tata letak sebagai kebutuhan indikator
++     entry #gaugeable   spinner ini sebagai `Fraction is Gaugeable`, di bawah `Gauging` dalam cakupan
++         Tidak elastis, satu baris, dengan `interval` sebagai periode animasinya, dan frame yang sama
++         baik pecahannya ada maupun `Unset`. Frame-nya adalah `frames(tick.index % count)`,
++         sehingga sebuah tes memilih satu frame dengan `Tick.at(index*interval, interval)`; glifnya
++         digambar dalam peran `fill` palet.
++   entry .Standing   bagaimana satu unit pekerjaan berakhir, atau belum berakhir: `Pending`, `Running`, `Succeeded`, `Failed`, `Warned`, `Skipped`
+
+@ 0 7 0 19ef5d055e68f89b195adf58b99e09ac
++         Satu kosakata melayani penanda status satu sel, sebuah `Step` dalam daftar periksa, dan
++         pencarian warna dalam palet (`GaugePalette#colorOf`). Sebagai status tersendiri, sebuah
++         `Standing` digambar sebagai satu glif melalui desain `Standing.Marks`: bawaan objek
++         pendampingnya adalah `standings.tickStanding` (`✓ ✗ ! ‑ ⠋ ·`), dan paket `standings`
++         memiliki bentuk yang lebih tebal, persegi, ASCII, dan kata, yang diimpor menurut nama.
++         Setiap desain membawa status langkah dalam *glifnya* dan tidak hanya dalam warnanya,
++         sehingga tetap terbaca pada terminal monokrom, stream yang dialihkan, dan oleh pembaca
++         yang tidak dapat membedakan merah dari hijau.
+
+@ 0 22 0 18375e4fa888933e1d552f8e7da45540
++       entry #succeeded   glif untuk `Standing.Succeeded`
++       entry #failed   glif untuk `Standing.Failed`
++       entry #warned   glif untuk `Standing.Warned`
++       entry #skipped   glif untuk `Standing.Skipped`
++       entry #running   glif untuk `Standing.Running`
++       entry #pending   glif untuk `Standing.Pending`
++       entry #columns   lebar setiap glif dalam set ini
++       entry #repertoire   `Gaugeable.Glyphs` paling sederhana yang dapat menggambar penanda-penanda ini
++       entry #narrower   penanda cadangan ketika penanda ini tidak muat atau tidak diizinkan
++       entry #apply   glif untuk sebuah status langkah
++       entry #fit   penanda pertama dalam rantai cadangan yang muat pada sebuah lebar dan diizinkan, jika ada
++       entry #leastColumns   lebar tersempit dalam rantai
++       entry #draw   satu status langkah sebagai glif berwarna, diberi padding hingga sebuah lebar
++           Warnanya adalah `GaugePalette#colorOf` untuk status langkah itu; lebar yang tidak
++           dimuati penanda mana pun dalam rantai menghasilkan baris kosong.
++       entry #gaugeable   penanda-penanda ini sebagai `Standing is Gaugeable`, tidak elastis dan satu baris
++     entry .gaugeable   desain bawaan, `standings.tickStanding`: centang dan silang yang hampir universal
++   entry .Step   satu tahap bernama dari proses bertahap, dengan status langkahnya dan catatan opsional
++       `Step(name, standing, detail = Unset)`. Serangkaian langkah adalah `Sequence[Step]` biasa,
++       yang digambar given-given `processions` sebagai daftar periksa, breadcrumb, rantai manik,
++       posisi bernomor, atau pita. `detail` (sebuah galat, artefak, atau durasi) dibawa untuk desain
++       yang memiliki ruang untuk menampilkannya di samping langkah.
+
+@ 0 3 0 176e42966219bc35144fd91b4dd0e622
++         Kedua pewaktu tidak beranimasi: pewaktu hanya berubah ketika pembacaannya berubah. Bila
++         terlalu sempit untuk angkanya, pewaktu melepas karakter-karakter di depannya, sehingga
++         detik — bagian yang bergerak — itulah yang bertahan.
+
+@ 0 9 0 0d5f86cc4bfed0ca02e1a3b05b3196ca
++     entry #write   durasi dalam detik sebagai teks, dengan gaya ini
++     entry #columns   sel yang dipakai durasi yang dituliskan
++     entry #elapsed   gaya ini sebagai `Duration is Gaugeable`, digambar dalam peran `muted` palet
++         Waktu berlalu adalah bahan rujukan, bukan peringatan. Tidak elastis dan satu baris.
++     entry #countdown   gaya ini sebagai `Countdown is Gaugeable`, secara opsional memerah saat waktu hampir habis
++         `countdown(urgent)`: dengan `urgent` angkanya diwarnai oleh `GaugePalette#severity` yang
++         dibaca terbalik selama menit terakhir, sehingga melewati warna peringatan dan memerah saat
++         mendekati nol; tanpanya, angka digambar dalam peran `caption`.
++   entry .Transfer   byte yang telah dipindahkan dibandingkan byte yang akan dipindahkan, beserta waktu yang telah dihabiskan
+
+@ 0 8 0 1f8924956c30f7f9118a8de3a7dea8de
++         `Transfer(moved, total = Unset, elapsed = 0.0*Second)`, dengan `moved` dan `total` sebagai
++         `Quantity[Bytes[1]]`. Laju dan perkiraan *diturunkan* (`#rate`, `#estimate`), tidak pernah
++         disimpan, sehingga pemanggil tidak dapat memberi sebuah desain tripel yang tidak konsisten
++         — bug paling umum pada tampilan transfer buatan sendiri, ketika persentase dan ETA saling
++         bertentangan. Ia tidak memiliki desain bawaan: apakah menampilkan laju, apakah menampilkan
++         perkiraan, dan apakah menghitung dalam `MB` atau `MiB` adalah tiga keputusan editorial,
++         sehingga salah satu given `counters` (`transferCounter`, `rateTransferCounter`,
++         `terseTransferCounter`, `decimalTransferCounter`) diimpor menurut nama.
+
+@ 0 5 0 12893ac17458ffb704044baae08f9708
++       Anggota-anggota berbasis grid yang digunakan bersama dengan root — `width`, `height`, `move`,
++       `put` (untuk `Text` atau `Teletype`, sehingga warna tetap bertahan), `clear`, `clearLine`,
++       `invalidate`, dan `render`, yang membaca kembali grid sebagai teks polos dengan baris-baris
++       yang digabungkan oleh baris baru — diwarisi dari permukaan bersama. Sebuah `FlowExtent` di
++       atas `TerminalBoard` adalah root tempat tes menggambar dan membaca kembali dengan `render`.
+
+@ 0 9 0 0db9d8bd2b61b63d032516ee3ba8580b
++   entry #region   persegi panjang yang dicakup extent ini di dalam induknya
++   entry #cursor   menampilkan atau menyembunyikan kursor perangkat keras, melalui induk
++   entry #showCaret   meninggalkan caret pada sel yang lokal terhadap extent, diterjemahkan ke koordinat induk
++   entry #flush   mengomposisikan grid ke atas induk, satu baris setiap kali, pada offset persegi panjang
++   entry #termcap   `Termcap` yang dilaporkan extent sebagai `Stdio`: ANSI, true color, lebar persegi panjang
++   entry #out   stream output standar extent sebagai `Stdio`: dibisukan, karena penggambaran melalui `flush`
++   entry #err   stream galat standar extent sebagai `Stdio`: dibisukan
++   entry #in   stream input standar extent sebagai `Stdio`: dibisukan
++   entry #print   penulisan `Stdio`: menata teks melalui model kursor yang sama dengan `put`
+
+@ 0 2 0 14c23f0401dbdcbf0ab43dc21d8cc6b7
++       Fixture ini memegang penyedia konten sepanjang masa hidupnya, sehingga penyedia itu harus
++       tetap valid selama formulir yang menampungnya berjalan.
+
+@ 0 1 0 18cb3a7e447bdada1355c52a6ab6a8b2
++   entry .apply   viewport atas konten by-name, dengan glif lintasan dan jempol scrollbar
+
+@ 0 9 0 179bc385f9b8ff730d2b4072599754a5
++   entry #refresh   membangunkan formulir yang berjalan untuk menggambar ulang, setelah konten berubah
++   entry #atBottom   apakah viewport tertambat di bawah, mengikuti pertumbuhan
++   entry #toBottom   menambatkan kembali viewport ke bawah dan membangunkan formulir
++   entry #scroll   menggeser viewport sejumlah baris, negatif untuk ke atas; mencapai bawah akan menambatkan ulang
++       Menggulir ke atas dari keadaan tertambat terlebih dahulu mewujudkan offset bawah saat ini;
++       permintaan dibatasi pada panjang konten dan tinggi viewport yang terakhir digambar.
++   entry #handle   `Keypress.Up` menggulir ke atas satu baris dan `Keypress.Down` ke bawah satu baris; peristiwa lain diabaikan
++   entry #measure   `(0, 1)`: tanpa ukuran intrinsik; persegi panjang apa pun yang diberikan penentuan ukuran menjadi viewport
++   entry #render   menggambar jendela baris yang terlihat dan, bila baris-baris itu melimpah, scrollbar di kolom terakhir
+
+@ 0 1 0 0f8144dcf609a02e1268382a160f3347
++   entry .Glyphs   seberapa berani sebuah desain dengan karakternya: `Ascii`, `Unicode`, `Braille`, atau `Emoji`
+
+@ 0 8 0 1982330117bafd020635ea5d59340461
++         Sebuah repertoar, ditampung dalam cakupan sebagai given `Gaugeable.Glyphs` dan dirujuk
++         melalui `Gauging#permits`. Repertoar-repertoar itu bersarang: `Unicode` mengizinkan glif
++         penggambar kotak dan blok BMP, `Braille` juga pola braille, dan `Emoji` juga emoji selebar
++         dua sel; `Ascii` hanya mengizinkan output tujuh bit. `.default` milik objek pendamping
++         adalah `Unicode`, yang dimiliki setiap terminal modern; repertoar lain diimpor menurut
++         nama dari `gaugeGlyphs`, dan menurunkan atau menaikkan seluruh katalog sekaligus, karena
++         setiap desain membawa tampilan ASCII dan setiap desain eksotis menyebut cadangan yang
++         lebih sempit.
+
+@ 0 1 0 0bf100bfc290614e04649ca5726797c1
++ entry .Gauging   konteks tampilan yang di-capture sebuah desain: palet, repertoar glif, dan metrik teksnya
+
+@ 0 5 0 088d25b3bcf5eae6185bb571faadd7b0
++       Setiap given desain menerima sebuah `Gauging`, yang dirakit oleh `.assembled` dari tiga
++       given yang dapat diimpor secara terpisah — sebuah `GaugePalette`, sebuah `Gaugeable.Glyphs`,
++       dan sebuah `Text is Measurable` — sehingga pemanggil dapat menimpa salah satu sumbu (warna,
++       karakter, metrik lebar) tanpa menyebut dua lainnya. Desain meng-capture-nya di tempat
++       given-nya di-summon, sehingga impor pengguna pada baris yang membangun indikator menentukan
++       tampilannya.
+
+@ 0 3 0 13cbc9c8d60b97770b338c0cde8a9495
++       Sebuah desain tidak pernah menulis escape sequence secara langsung: setiap warna melalui
++       `#tint` atau `#wash`, dan setiap lebar melalui `#cells`, dan itulah yang membuat satu desain
++       benar di bawah palet, repertoar, dan metrik apa pun.
+
+@ 0 19 0 04b07d9fc2cb7fc11980532dc9f54177
++   entry .assembled   given yang membangun sebuah `Gauging` dari palet, glif, dan metrik dalam cakupan
++       Dalam cakupan implisit tanpa impor. Ia memerlukan sebuah `GaugePalette` (given `adaptive`
++       milik objek pendamping, dari `Termcap` dalam cakupan, kecuali satu palet diimpor dari
++       `palettes`), sebuah `Gaugeable.Glyphs` (`Unicode` secara bawaan), dan sebuah
++       `Text is Measurable` (diimpor menurut nama, seperti `textMetrics.uniformMetric` atau
++       `textMetrics.eastAsianScripts`).
++   entry #palette   warna-warna untuk menggambar
++   entry #glyphs   repertoar yang boleh digunakan desain
++   entry #metric   cara lebar sebuah teks dalam sel diukur
++   entry #tint   mewarnai latar depan sebuah fragmen dari palet
++       `tint(color)(text)` membungkus `Teletype` dalam `Fg(color)`. Menyalurkan setiap warna
++       melalui sini berarti sebuah desain tidak menulis escape sendiri.
++   entry #wash   mewarnai latar belakang sebuah fragmen
++       `wash(color)(text)` membungkus `Teletype` dalam `Bg(color)`; bilah yang lintasannya
++       digambar sebagai spasi menampilkan lintasan sebagai latar belakang dengan cara ini.
++   entry #permits   apakah repertoar yang dibutuhkan tersedia di bawah repertoar dalam cakupan
++       Repertoar-repertoar itu bersarang: `Ascii` selalu diizinkan, `Unicode` kapan pun cakupannya
++       bukan `Ascii`, `Braille` di bawah `Braille` atau `Emoji`, dan `Emoji` hanya di bawah
++       `Emoji`. Sebuah desain menanyakan ini untuk memilih tampilan terbaik yang tersedia, atau
++       untuk mengikuti rantai cadangannya.
++   entry #cells   lebar tampilan sebuah teks dalam sel, di bawah metrik dalam cakupan
+
+@ 0 1 0 042dd9e01699b1831f3084341df5b7b8
++ entry .GaugePalette   warna-warna yang digunakan indikator untuk menggambar, dinamai menurut peran, bukan menurut rona
+
+@ 0 5 0 12fd97aeb838ec9402baf88b66b4e9a1
++       Sebuah `GaugePalette` menamai warnanya menurut bagian yang dimainkan masing-masing —
++       `#track`, `#fill`, `#leadingEdge`, `#caption`, `#muted`, `#success`, `#warning`, dan
++       `#danger`, dengan `background` dan `foreground` dari `Palette` — sehingga satu desain dapat
++       ditampilkan di bawah palet apa pun dan satu palet melayani setiap desain. Sepuluh palet
++       disertakan dalam paket `palettes`, diimpor menurut nama; tanpa impor, `.adaptive` memilih
++       satu berdasarkan apa yang dilaporkan terminal.
+
+@ 0 4 0 00d997a7e67d9bf7069745ff97cffb44
++       Dua gradasi diturunkan dari peran-peran itu: `#lengthwise`, isian yang diinterpolasi di
++       sepanjang bilah, dan `#severity`, isian sebagai fungsi dari nilai pembacaan, yang digunakan
++       baterai atau meter beban. Palet milik Anda sendiri mengimplementasikan delapan warna peran
++       (dan dua dari `Palette`) dan boleh menimpa salah satu gradasi.
+
+@ 0 2 0 15369e0e98be3b870e5cdee226c4bd80
++       Ia adalah trait sungguhan, bukan penghalusan struktural dari `Palette`, karena pemilihan
++       anggota struktural melalui refleksi saat waktu eksekusi, yang tidak dimiliki Scala Native.
+
+@ 0 34 0 03dc90526143e7ad03c4df00b064d9a6
++   entry .adaptive   palet tanpa impor, dipilih berdasarkan kedalaman warna terminal
++       Given objek pendamping yang memerlukan `Termcap` dalam cakupan: terminal yang melaporkan
++       tanpa warna atau delapan warna terindeks mendapat `palettes.monochromeGaugePalette`, enam
++       belas warna atau kubus 4 tingkat mendapat `palettes.ansiSixteenGaugePalette`, dan kubus 6
++       tingkat atau true color mendapat `palettes.slateGaugePalette`. `import palettes.…` apa pun
++       mengunggulinya, karena given dengan cakupan leksikal mengalahkan given objek pendamping;
++       pemanggil yang menyebut sebuah palet telah menegaskan bahwa ia tahu apa yang dilakukan
++       terminalnya.
++   entry #Form   bentuk warna tempat setiap peran diberikan: `Srgb`
++   entry #track   bagian bilah yang tidak terisi, titik-titik kosong, rel yang dilalui jarum
++   entry #fill   bagian bilah yang terisi, dan glif spinner
++   entry #leadingEdge   ujung bilah berkepala panah, kepala penanda, dan langkah yang berjalan
++       Lebih terang daripada `#fill`, sehingga bilah terbaca sebagai bergerak bahkan dalam
++       tangkapan layar diam. Sel batas parsial pada bilah halus digambar dalam `#fill` (atau
++       `#lengthwise` pada posisinya dalam desain gradien), sehingga cocok dengan sel-sel penuh di
++       sebelah kirinya; hanya `Tui.Bar.Glyphs#tip` yang mengambil warna ini.
++   entry #caption   label, keterangan, dan angka
++   entry #muted   hadir tetapi tidak bersaing: langkah yang selesai, waktu berlalu, satuan, laju
++   entry #success   langkah yang berhasil, dan ujung tenang gradasi tingkat keparahan
++   entry #warning   langkah yang berperingatan, dan bagian tengah gradasi tingkat keparahan
++   entry #danger   langkah yang gagal, dan ujung jauh gradasi tingkat keparahan
++   entry #lengthwise   isian yang diinterpolasi di sepanjang bilah, sebagai `Gradient`
++       Posisi 0 adalah tepi kiri dan 1 tepi kanan. Hanya desain gradien (`bars.gradientBar`, sel
++       sparkline, bayangan satu sel) yang merujuknya; bawaannya adalah gradasi dua titik henti
++       dari `#fill` ke `#leadingEdge`.
++   entry #severity   isian sebagai fungsi dari nilai pembacaan, dari `success` melalui `warning` hingga `danger`
++       Bertahan pada `#success` di sepanjang paruh bawah, kemudian naik melalui `#warning` ke
++       `#danger`: `Tui.Gradient(success, success, warning, danger)`. Baterai membacanya terbalik,
++       karena baterai memerah saat mengosong, dan hitung mundur yang mendesak membacanya selama
++       menit terakhirnya.
++   entry #steps   satu latar belakang per langkah sebuah pita, tersebar di sepanjang gradasi memanjang
++       `steps(count)` menyampel `#lengthwise` pada `count` posisi yang berjarak sama, untuk
++       `processions.ribbonProcession`.
++   entry #colorOf   warna yang digunakan untuk menggambar sebuah `Standing`
++       `Succeeded` adalah `#success`, `Failed` `#danger`, `Warned` `#warning`, `Skipped` `#muted`,
++       `Pending` `#track`, dan `Running` `#leadingEdge`.
+
+@ 0 3 0 03f1a130b0d1e09916b8c095bf5941d5
++       Bilah bersifat elastis, sehingga dalam tata letak ia mengambil lebar yang ditawarkan
++       kepadanya; `Tui.Bar.defaultColumns` (40) adalah yang dimintanya. Dua desain `Tui.Fraction`
++       dalam satu cakupan saling berkonflik, demikian pula bilah dan spinner, sehingga tata letak
++       yang menginginkan keduanya mengikat salah satunya sebagai given lokal.
+
+@ 0 36 0 18c921554235abba1dd8dcf3e60733f5
++   entry .smoothBar   bawaan: blok penuh dengan sel batas selebar seperdelapan, `█████▌    `
++       Sel batasnya salah satu dari `▏▎▍▌▋▊▉`, sehingga tepi bilah maju seperdelapan sel setiap
++       kali; lintasannya berupa spasi, ditampilkan sebagai latar belakang dalam warna `track` palet.
++   entry .blockBar   blok penuh di atas lintasan `░`, melangkah sel demi sel: `████░░░░`
++   entry .shadedBar   blok penuh dengan sel batas `░▒▓` di atas lintasan spasi
++   entry .risingBar   sel batasnya meninggi alih-alih melebar: `▁▂▃▄▅▆▇` lalu `█`
++       Pembacaan yang berbeda atas pecahan yang sama, dan yang sebaiknya digunakan ketika bilahnya
++       pendek.
++   entry .fineBar   garis tebal `━` dengan batas `╸`, di atas garis berketebalan sama dalam warna lintasan
++   entry .dotBar   `●` di atas lintasan `·`, melangkah sel demi sel
++   entry .railBar   garis tebal `━` dengan batas `╸`, di atas garis tipis `─`
++   entry .squareBar   `■` di atas lintasan `□`, melangkah sel demi sel
++   entry .brailleBar   sel braille yang terisi titik demi titik, `⣿` di atas lintasan `⣀`
++       Sel batasnya memiliki tujuh langkah (`⡀⡄⡆⡇⣇⣧⣷`), seperti milik bilah halus, dalam repertoar
++       braille.
++   entry .capsuleBar   bilah halus di antara tutup `▕` dan `▏`, di atas lintasan `░`
++       Tutup-tutup itu menandai bentangan, sehingga bilah yang terisi sebagian dalam kolom lebar
++       tetap terbaca sebagai proporsi dari sesuatu; tutup-tutup itulah sel pertama yang dilepas
++       ketika kolom menyempit.
++   entry .asciiBar   `[####----]`: tujuh bit, dengan tutup
++       Di bawah delapan sel tutupnya hilang dan bilah tetap terisi: `###---` pada enam sel.
++   entry .equalsBar   `[====    ]`: tujuh bit, dengan tutup dan lintasan spasi
++   entry .arrowheadBar   bentuk klasik `[===>    ]`, dengan ujung di kepala isian
++       Kepala panah adalah sebuah `Tui.Bar.Glyphs#tip`, bukan parsial: ia menandai sampai mana
++       isian telah mencapai pada setiap nilai antara, digambar dalam `leadingEdge` palet, dan
++       hanya absen ketika bilah kosong atau penuh.
++   entry .gradientBar   bilah halus dengan setiap sel diwarnai menurut posisinya di sepanjang bilah
++       Warna isian diambil per sel dari `GaugePalette#lengthwise`, sehingga bilah membawa gradien
++       di sepanjang panjangnya alih-alih satu warna datar.
++   entry .segmentedBar   dua puluh titik, `▰` menyala dan `▱` kosong, tanpa celah di antaranya
++       Lebih kasar daripada bilah halus, tetapi terbaca sekilas dan dapat dihitung. Dalam kolom
++       yang lebih sempit, lebih sedikit titik yang digambar alih-alih dipotong.
++   entry .pipBar   sepuluh titik, `●` menyala dan `○` kosong, dipisahkan oleh spasi
++   entry .markerBar   kepala `◆` yang bergerak di sepanjang rel `─`, tanpa isian di belakangnya
++       Sebuah posisi alih-alih jumlah, untuk sesuatu yang bergeser bolak-balik.
++   entry .percentageBar   angkanya saja, rata kanan: `  7%`, `100%`
++       Untuk kolom yang tidak punya ruang untuk hal lain, dan desain yang menjadi tujuan degradasi
++       setiap bilah lain di bawah empat sel. Empat sel adalah lebar yang diinginkannya.
+
+@ 0 6 0 061d21321fcdf9c81c9da841d6e53629
++       Setiap desain menyebut `Gaugeable.Glyphs` paling sederhana yang dapat menggambarnya dan,
++       bila desain itu lebar atau eksotis, cadangannya, sehingga katalog terdegradasi secara utuh
++       di bawah `gaugeGlyphs.asciiGlyphs` dan dalam kolom sempit tanpa pemanggil harus memilih
++       desain lain: desain emoji menjadi padanan BMP-nya bila terminal belum menyatakan bahwa ia
++       menampilkan emoji, marquee multisel menjadi satu sel berputar pada satu kolom, dan di bawah
++       ASCII setiap spinner memancarkan output tujuh bit.
+
+@ 0 2 0 00f98db62fcf0b590592b02bfa53afe4
++       Periode setiap spinner adalah interval frame-nya, dan tata letak yang dijalankan menjalankan
++       satu pewaktu pada periode terpendek di antara indikator-indikator di layar.
+
+@ 0 56 0 0788c4b2969bc28a0fd857b604a748f9
++   entry .lineSpinner   garis ASCII `-\|/`, pada 130 ms: ujung sebagian besar rantai cadangan
++   entry .crossStarSpinner   `+x*`, ASCII, pada 120 ms
++   entry .dqpbSpinner   `dqpb`, huruf yang berputar, ASCII, pada 100 ms
++   entry .bounceSpinner   `.oO°Oo.`, bola yang membesar dan mengecil, ASCII, pada 120 ms
++   entry .balloonSpinner   ` .oO@* `, balon yang mengembang lalu meletus, ASCII, pada 140 ms
++   entry .brailleDotsSpinner   `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`, titik-titik braille standar, pada 80 ms
++       Animasi satu sel terpadat yang ada, dan yang paling baik ditampilkan sebagian besar
++       terminal. Jatuh kembali ke `lineSpinner` di bawah ASCII.
++   entry .brailleSnakeSpinner   `⣾⣽⣻⢿⡿⣟⣯⣷`, celah yang berkejaran mengelilingi sel braille penuh, pada 80 ms
++   entry .brailleWaveSpinner   `⠁⠂⠄⡀⢀⠠⠐⠈`, satu titik yang mengitari sel, pada 90 ms
++   entry .brailleGrowSpinner   `⠋⠙⠚⠞⠖⠦⠴⠲⠳⠓`, titik-titik braille yang bertambah dan berkurang, pada 80 ms
++   entry .brailleRingSpinner   `⣸⢹⠻⠟⡏⣇⣦⣴`, cincin enam titik dengan celah dua titik yang berkejaran mengelilinginya, pada 80 ms
++   entry .arcSpinner   `◜◠◝◞◡◟`, busur yang berputar, pada 100 ms
++   entry .circleQuadrantSpinner   `◴◷◶◵`, kuadran yang berputar, pada 120 ms
++       Juga cadangan bagi `clockSpinner` bila emoji tidak diizinkan.
++   entry .circleHalfSpinner   `◐◓◑◒`, setengah lingkaran yang berotasi, pada 120 ms
++       Juga cadangan bagi `earthSpinner`.
++   entry .circlePulseSpinner   `◌○◎◉●◉◎○`, lingkaran yang terisi dan mengosong, pada 120 ms
++       Juga cadangan bagi `moonPhaseSpinner`.
++   entry .squareCornerSpinner   `◰◳◲◱`, kuadran persegi yang berputar, pada 120 ms
++   entry .triangleSpinner   `◢◣◤◥`, segitiga yang berotasi, pada 120 ms
++   entry .pipeSpinner   `┤┘┴└├┌┬┐`, sudut penggambar kotak yang berotasi, pada 100 ms
++   entry .boxSpinner   `▖▘▝▗`, blok kuadran yang berputar, pada 120 ms
++   entry .arrowSpinner   `←↖↑↗→↘↓↙`, panah yang berputar melewati arah mata angin, pada 100 ms
++   entry .arrowDoubleSpinner   `⇐⇖⇑⇗⇒⇘⇓⇙`, panah ganda yang berputar, pada 100 ms
++   entry .starSpinner   `✶✸✹✺✹✷`, bintang yang berkelip, pada 70 ms
++   entry .hamburgerSpinner   `☱☲☴`, garis-garis trigram yang bergeser, pada 100 ms
++   entry .noiseSpinner   `▓▒░`, bayangan yang bersiklus, pada 100 ms
++       Jumlah tinta alih-alih bentuk, sehingga terbaca sebagai upaya.
++   entry .pulseSpinner   `█▓▒░▒▓`, sel yang berdenyut antara penuh dan terang, pada 100 ms
++   entry .growingBarSpinner   `▏▎▍▌▋▊▉█▉▊▋▌▍▎`, sel yang melebar dan menyempit, pada 90 ms
++   entry .growingBlockSpinner   `▁▃▄▅▆▇█▇▆▅▄▃`, sel yang naik dan turun, pada 90 ms
++   entry .layerSpinner   `-=≡`, garis-garis yang bertumpuk, ASCII, pada 150 ms
++   entry .toggleSpinner   `⊶⊷`, dua keadaan, pada 250 ms
++       Toggle bersifat lambat dan memiliki dua keadaan, untuk sesuatu yang hidup alih-alih bekerja.
++   entry .toggleSquareSpinner   `▫▪`, persegi yang berganti-ganti, pada 250 ms
++   entry .toggleRoundSpinner   `⦾⦿`, lingkaran yang berganti-ganti, pada 250 ms
++   entry .hourglassThinSpinner   `⧖⧗`, jam pasir BMP yang berbalik, pada 500 ms
++       Salah satu dari dua desain satu sel yang menyatakan "menunggu" alih-alih "bekerja"; juga
++       cadangan bagi `hourglassSpinner`.
++   entry .pointsSpinner   `∙∙∙` dengan satu `●` yang bergerak di sepanjangnya, tiga sel, pada 125 ms
++       Jatuh kembali ke `lineSpinner` dalam kolom yang lebih sempit dari tiga sel.
++   entry .dotsScrollSpinner   `.  `, `.. `, `...`: titik-titik yang bertambah, tiga sel, ASCII, pada 200 ms
++   entry .binarySpinner   enam sel digit biner yang berubah-ubah, ASCII, pada 80 ms
++   entry .bouncingBarSpinner   `[=   ]` hingga `[====]` dan kembali, enam sel, ASCII, pada 80 ms
++   entry .bouncingBallSpinner   `( ●    )`, bola yang memantul di antara kurung, delapan sel, pada 80 ms
++   entry .aestheticSpinner   `▰▰▰▱▱▱▱`, tujuh titik yang terisi lalu kosong kembali, pada 120 ms
++   entry .shuttleSpinner   `▸▹▹▹▹`, kepala panah terisi yang bergerak di sepanjang lima kepala panah kosong, pada 120 ms
++   entry .clockSpinner   muka jam emoji `🕛🕐🕑…`, dua sel, pada 100 ms
++       Hanya di bawah `gaugeGlyphs.emojiGlyphs`; selain itu `circleQuadrantSpinner`.
++   entry .moonPhaseSpinner   fase bulan emoji `🌑🌒🌓🌔🌕🌖🌗🌘`, dua sel, pada 80 ms
++       Hanya di bawah `gaugeGlyphs.emojiGlyphs`; selain itu `circlePulseSpinner`.
++   entry .earthSpinner   bola dunia emoji `🌍🌎🌏` yang berputar, dua sel, pada 180 ms
++       Hanya di bawah `gaugeGlyphs.emojiGlyphs`; selain itu `circleHalfSpinner`.
++   entry .hourglassSpinner   jam pasir emoji `⏳⌛`, dua sel, pada 500 ms
++       Hanya di bawah `gaugeGlyphs.emojiGlyphs`; selain itu `hourglassThinSpinner`.
+
+@ 0 1 0 13a1c15e0eb591430a0906e2e6cb0ea1
++ entry .meters   enam desain untuk sebuah `Meter`, masing-masing given yang diimpor menurut nama; tidak ada bawaan
+
+@ 0 5 0 13323acf130dee4613bb62a7236180f8
++       Meter adalah pembacaan pada skala berbatas yang dapat turun maupun naik, sehingga
++       desain-desain ini menandai skalanya dan mewarnai pembacaan sesuai letaknya pada skala itu,
++       melalui `GaugePalette#severity`. `Tui.Meter` tidak memiliki desain bawaan: baterai,
++       termometer, dan bullet chart tidak dapat saling menggantikan, dan dua di antaranya bahkan
++       tidak sama tingginya, sehingga salah satunya selalu diimpor menurut nama.
+
+@ 0 14 0 02212ed0e9fa8a460dcfacf38f0a3be6
++   entry .batteryMeter   sel bertutup dengan tonjolan terminal, `▐███░░░░▌╸`, yang memerah saat mengosong
++       Delapan sel lebih disukai; `[####----]` di bawah ASCII. Gradasi tingkat keparahan dibaca
++       terbalik, karena baterai berada dalam bahaya ketika rendah.
++   entry .thermometerMeter   kolom lima baris yang dibaca dari bawah ke atas, dengan bola `◍` di bawahnya
++       Selebar satu sel dan tidak elastis; sel teratas yang terisi adalah blok parsial, sehingga
++       pembacaan bergerak mulus alih-alih seperlima setiap kali.
++   entry .needleMeter   tanda `┃` yang bergerak di sepanjang skala `─` dengan ujung-ujung bertanda
++       Dua belas sel lebih disukai. Posisi pada sebuah rentang, tanpa kesan bahwa ruang di
++       belakangnya telah terisi.
++   entry .bulletMeter   ukuran di atas lintasan kualitatif yang pita-pita `░▒▓`-nya menandai rendah, sedang, dan tinggi
++       Dua puluh sel lebih disukai; pita-pita itu membuat pembacaan dapat ditafsirkan tanpa legenda.
++   entry .columnMeter   satu sel yang tinggi bloknya `▁`…`█` adalah pembacaannya
++       Selebar satu sel dan tidak elastis: `Tui.Meter(0.5)` adalah `▅`.
++   entry .asciiMeter   `[####----]`, tujuh bit, dengan isian yang diwarnai menurut tingkat keparahan
+
+@ 0 4 0 17408aae1d98132b18b276272d704bdc
++       Tanpa impor, objek pendamping `Tui.Standing` menyediakan `tickStanding`. Setiap desain
++       membawa status langkah dalam *glifnya*, tidak hanya dalam warnanya, sehingga tetap terbaca
++       pada terminal monokrom, stream yang dialihkan, dan oleh pembaca yang tidak dapat
++       membedakan merah dari hijau; dan setiap desain Unicode jatuh kembali ke `asciiStanding` di
++       bawah `gaugeGlyphs.asciiGlyphs`.
+
+@ 0 5 0 06bbd9defdbdba99186b19f29b3f01b4
++       Serangkaian langkah tidak memiliki desain bawaan, karena desain-desain ini berbeda
++       tingginya — daftar periksa memakai satu baris per langkah, sedangkan yang lain hanya satu
++       baris — dan memilih salah satunya menentukan seberapa banyak tata letak yang diambil
++       indikator, yang bukan keputusan yang boleh diambil pustaka secara diam-diam. Penanda dan
++       warna setiap langkah berasal dari kosakata `Tui.Standing` yang sama dengan yang digunakan
++       glif status satu sel.
+
+@ 0 12 0 1b3b7bd6e91318cb03a8e16d071b136d
++   entry .checklistProcession   satu baris per langkah, ditandai `✓ ✗ ! ‑ ·` menurut status langkah, dengan penanda langkah yang berjalan berputar
++       Minimal tiga sel, setinggi urutannya; periode 80 ms-nya menganimasikan penanda braille
++       langkah yang berjalan (`-\|/` di bawah ASCII). Langkah yang berhasil dan yang dilewati
++       dipudarkan ke warna `muted` palet.
++   entry .breadcrumbProcession   nama-nama langkah dalam satu baris, dihubungkan oleh `›`, langkah yang menunggu dipudarkan ke warna lintasan
++   entry .beadProcession   rantai berisi satu manik per langkah (`○` menunggu, `◐` berjalan, `●` selesai) yang dihubungkan oleh `━`
++       Tetap `2n - 1` sel untuk `n` langkah; beranimasi pada 80 ms.
++   entry .numberedProcession   `[2/3] compile`: berapa banyak langkah yang telah dimulai, dan nama langkah yang berjalan
++   entry .ribbonProcession   pita powerline berisi segmen berwarna, satu per langkah
++       Warna latar belakangnya berasal dari `GaugePalette#steps`. Tanpa fon yang di-patch, pita
++       ini tampil sebagai kotak kosong (tofu), dan tidak ada `Termcap` yang dapat memberi tahu
++       apakah fon semacam itu terpasang, sehingga pita ini harus dipilih secara eksplisit dan tidak
++       pernah menjadi bawaan.
+
+@ 0 1 0 05d5ab7c6141cdde0a8d9d07c25269f1
++ entry .palettes   sepuluh palet warna untuk indikator, masing-masing given yang diimpor menurut nama
+
+@ 0 7 0 1c6252165d1569d91dfc967bebb5433b
++       Warna apa yang digunakan sebuah indikator adalah sumbu yang sepenuhnya terpisah dari desain
++       mana yang digunakannya, sehingga mengganti salah satunya cukup dengan satu impor dan tidak
++       mengganggu yang lain. Tanpa impor, `GaugePalette.adaptive` memilih
++       `monochromeGaugePalette`, `ansiSixteenGaugePalette`, atau `slateGaugePalette` berdasarkan
++       kedalaman warna yang dilaporkan terminal; menyebut salah satunya berarti menegaskan bahwa
++       Anda tahu apa yang dilakukan terminal Anda. Anggota-anggotanya bersufiks `GaugePalette`
++       karena blok ini bergabung dengan blok `palettes` di payung yang berasal dari `iridescence`,
++       sehingga setiap nama harus berbeda di seluruh `soundness`.
+
+@ 0 18 0 117cdad52955fad50ce466e7614e9f8d
++   entry .monochromeGaugePalette   tanpa rona: dua warna terminal dan nada-nada tengah di antaranya
++       Satu-satunya palet yang benar-benar tepat pada terminal monokrom, dan palet yang dipilih
++       ketika output indikator mungkin dibaca sebagai teks; bawaan adaptif untuk terminal yang
++       melaporkan tanpa warna atau delapan warna.
++   entry .ansiSixteenGaugePalette   hanya warna-warna yang benar-benar dimiliki terminal enam belas warna
++       Masing-masing adalah nilai kanonis terminal itu, sehingga bahkan aproksimasi kubus 256 pun
++       jatuh pada nada yang dapat ditampilkannya, bukan di antara dua nada; bawaan adaptif untuk
++       enam belas warna.
++   entry .solarizedDarkGaugePalette   Solarized gelap, dengan isian biru dan tepi depan sian
++   entry .solarizedLightGaugePalette   Solarized terang, di atas latar krem
++   entry .emberGaugePalette   palet baku: isian oranye di atas cokelat tua, rupa bilah kemajuan Soundness sejak dulu
++   entry .oceanicGaugePalette   teal yang sejuk dan kontras rendah, untuk indikator yang akan berada di layar berjam-jam
++   entry .verdantGaugePalette   nuansa hijau di atas dasar hijau gelap
++   entry .plumGaugePalette   nuansa ungu di atas dasar ungu plum gelap
++   entry .slateGaugePalette   abu-abu sejuk dengan satu aksen biru: isiannya satu-satunya warna jenuh di layar
++       Mata tertuju pada kemajuan dan tidak pada hal lain; bawaan adaptif untuk terminal true-color
++       atau 256 warna.
++   entry .signalGaugePalette   pemisahan maksimum antara warna sukses, peringatan, dan bahaya, untuk log CI yang dibaca sekilas
+
+@ 0 8 0 03ba6841c89ed72910be8562473be4dd
++   entry .compactElapsed   waktu berlalu sebagai dua satuan bermakna terbesarnya: `41s`, `2m41s`, `1h04m`
++   entry .digitalElapsed   waktu berlalu sebagai muka jam: `00:41`, `02:41`, `1:01:01`
++       Lebih lebar daripada bentuk ringkas, tetapi tidak berubah bentuk saat melewati satu menit.
++   entry .compactCountdown   sisa waktu sebagai `2m41s`, dalam warna keterangan: bawaan
++   entry .digitalCountdown   sisa waktu sebagai muka jam, `02:41`
++   entry .urgentCountdown   sisa waktu sebagai `2m41s`, memerah melalui gradasi tingkat keparahan selama menit terakhir
++       Di bawah satu menit, hitung mundur mulai berarti; durasi yang lebih panjang berada di
++       ujung tenang gradasi itu.
+
+@ 0 3 0 1ae771932299e248179fae3374b20725
++       Sebuah `Tui.CaptionLayout` untuk status `Tui.Captioned`, ortogonal terhadap desain yang
++       digunakan dan terhadap palet yang mewarnainya. Tanpa impor, objek pendamping
++       `Tui.CaptionLayout` menyediakan tata letak di belakang.
+
+@ 0 4 0 1b07c42d6b40bbcd1bd0289bc791eaa8
++       Sebuah repertoar `Gaugeable.Glyphs`. Mengimpor salah satunya menurunkan atau menaikkan
++       seluruh katalog sekaligus, alih-alih mengharuskan desain yang berbeda dipilih untuk setiap
++       indikator: setiap desain memiliki tampilan ASCII, dan setiap desain yang lebih menyukai glif
++       eksotis mendeklarasikan cadangannya. Tanpa impor, bawaan objek pendampingnya adalah

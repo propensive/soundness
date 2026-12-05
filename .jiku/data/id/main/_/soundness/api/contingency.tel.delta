@@ -1,0 +1,104 @@
+jiku 2 language
+
+@ 0 5 0 1d95043b21f001b20e9b252716e016de
++       `throwUnsafely`, `uncheckedErrors` dan `fatalErrors` adalah nilai murni, bukan kapabilitas
++       yang dilacak: lemparan tanpa cakupan (atau pengakhiran di tempat) tidak menyimpan titik
++       kembali, dan taktik ambien yang dilacak akan gagal dalam pemeriksaan level di dalam thunk
++       sintetis codec turunan, atau di-capture oleh setiap lambda yang memunculkan galat
++       melaluinya. `throwSafely` adalah yang bercakupan, meng-capture bukti `CanThrow` yang
++       menjadi dasar lemparannya.
+
+@ 0 17 0 02bd2831b640d77703caafe02bbc9854
++   entry .throwUnsafely   melempar setiap galat sebagai eksepsi biasa, tanpa memerlukan kapabilitas
++       Sebuah `ThrowTactic[Hazard]^{}` murni, sehingga melalui kontravarians ia memenuhi setiap
++       `Tactic[error]` sekaligus. Galatnya dibangun dengan `Diagnostics.capture`, sehingga
++       membawa stack trace. Cocok untuk skrip, prototipe, dan lapisan terluar sebuah program;
++       pustaka sebaiknya menyatakan apa yang dilakukannya, dengan `unsafely` dan alasan di
++       sampingnya di tempat sebuah kewajiban tidak mungkin terpicu.
++   entry .throwSafely   melempar, tetapi hanya di tempat kapabilitas `CanThrow[error]` ada dalam cakupan
++       `throwSafely[error]` adalah sebuah `ThrowTactic[error]^{canThrow}`: ia melempar persis
++       seperti `throwUnsafely`, tetapi memerlukan given `CanThrow[error]` (yang di-erase),
++       sehingga kemungkinan lemparan itu tetap terlihat dalam tipe di bawah `saferExceptions`.
++       Himpunan capture-nya adalah bukti `CanThrow`, sebuah kapabilitas `caps.Control`, yang
++       menjauhkannya dari body yang berjalan di thread lain.
++   entry .mitigation   taktik untuk galat apa pun yang `Mitigable to` galat yang sudah ditangani
++       Dengan `Tactic[error]^` dalam cakupan dan sebuah `error2 is Mitigable to error`,
++       menyediakan `Tactic[error2]^` yang menerjemahkan setiap `error2` dengan `mitigate` dan
++       melaporkannya ke taktik luar. Dengan begitu kegagalan tingkat rendah mencapai batas API
++       dalam keadaan sudah diterjemahkan ke kosakata batas itu, tanpa setiap lokasi pemanggilan
++       menyatakan ulang terjemahannya.
+
+@ 0 9 0 1c6ee2b8e473f43f036ff0afbadcc4cb
++   entry .fatalErrors   mengakhiri proses dengan status `Exit` milik galat, untuk galat yang ditandai `Fatal`
++       Sebuah `FatalTactic[exception]^{}` murni untuk tipe galat apa pun yang memiliki given
++       `is Fatal`, yang menyatakan status apa yang dipakai untuk keluar. Cocok untuk kegagalan
++       selama inisialisasi, ketika tidak ada cara bermakna untuk melanjutkan.
++   entry .uncheckedErrors   melempar, tanpa ditangani, galat apa pun yang ditandai `Unchecked`
++       Sebuah `UncheckedTactic[error]^{}` murni untuk galat apa pun yang memiliki given
++       `error is Unchecked` yang di-erase. Galatnya dilempar dengan stack trace
++       (`Diagnostics.capture`). Ini memungkinkan tipe yang galatnya tidak layak ditangani —
++       kegagalan yang dalam praktik mustahil — dimunculkan tanpa handler di setiap lokasi,
++       sementara tetap dideklarasikan.
+
+@ 0 4 0 069f0fc6110d3f1d0c0d877f6e696a36
++     Sebuah `val` yang diinisialisasi oleh pemanggilan `raises` mendapatkan tipe hasil, bukan
++     tipe fungsi konteks: taktiknya di-resolve pada pemanggilan. Instans typeclass yang hasil
++     metodenya berupa `S raises E` tidak dapat ditulis di bawah pemeriksaan capture (setiap `?=>`
++     membuat root baru); instans semacam itu menerima `Tactic[E]`-nya sebagai parameter `using`.
+
+@ 0 7 0 0c03935dd53fe4d9077587189f3bb4db
++ entry .raise   melaporkan galat lalu berlanjut: laporan yang mempertahankan nilai
++     `raise(error)` memanggil `record` pada `Emit[error]^` dalam cakupan dan mengembalikan
++     `Unit`. Di bawah taktik fail-fast (`throwUnsafely`, `safely`, `attempt`…) kendali tidak
++     pernah kembali; di bawah taktik akumulatif (`accrue`, `track`, `validate`, `handle`) kendali
++     kembali, sehingga kode terus berjalan, dan hasil cakupan yang melingkupinya pada akhirnya
++     dibuang demi galat-galat yang terakumulasi. Galatnya adalah thunk `Diagnostics ?=> error`,
++     yang dibangun dengan `Diagnostics` milik taktik itu sendiri, sehingga metode yang
++     memunculkan galat tidak memerlukan `Diagnostics` sendiri.
+
+@ 0 8 0 1694ccd32b417576123f86115a9e245f
++ entry .capture   menjalankan blok yang diharapkan gagal, dan mengembalikan galat yang dimunculkannya
++     `capture[error](block)` mengevaluasi blok dengan `EitherTactic` dan mengembalikan `error`
++     yang dicatat atau yang menyebabkan pembatalannya. Blok yang berhasil justru merupakan
++     kegagalan — tesnya memeriksa hal yang salah — dan membatalkan dengan `Expectation.Error`
++     yang membawa nilai yang dihasilkan: melalui `Tactic[Expectation.Error[success]]` dalam
++     cakupan, jika ada, dan jika tidak, dengan melemparnya. Tidak ada yang perlu diimpor untuk
++     `capture` itu sendiri: tanpa `Diagnostics` dalam cakupan, galatnya tidak memiliki stack
++     trace. Eksepsi bertipe yang di-capture, yang dilempar alih-alih dimunculkan, juga ikut
++     di-capture; eksepsi lain merambat.
+
+@ 0 2 0 19dcaf80b8f927b00f69a99035e74e04
++ entry .captured   hasil ekspansi `capture`, setelah ia menemukan taktiknya
++     Bukan untuk dipakai langsung: `capture` bersifat inline, dan men-summon taktiknya sebelum
++     memanggil ini.
+
+@ 0 5 0 15579c0008a68d830187c5dc23516413
++ entry .Venturer   satu-satunya kapabilitas yang diterima blok `venture`: taktiknya, yang juga merupakan `Guard`-nya
++     `Venturer[error]` adalah `Tactic[error] & Guard`: taktik pembatas milik venture dan saksi
++     cakupan-lewati miliknya sendiri adalah objek yang sama, diteruskan sekali, karena kapabilitas
++     yang sama tidak dapat diteruskan dua kali di bawah pemeriksaan separasi. Sebuah alias
++     bernama, karena intersection capturing yang diberi tanda kurung tidak dapat di-parse pada
++     posisi fungsi konteks.
+
+@ 0 8 0 046102469eaa90c203b35626f8884a88
++   entry .ambient   `ThrowTactic[Hazard]^{}` murni di balik `strategies.throwUnsafely`
++       Sebuah nilai murni, sebagaimana `unsafeExceptions.canThrowAny`: lemparan tanpa cakupan
++       tidak menyimpan titik kembali, dan taktik ambien yang dilacak tidak dapat memenuhi thunk
++       sintetis sebuah derivasi maupun lambda yang memunculkan galat melaluinya.
++   entry #diagnostics   `Diagnostics.capture`: galat yang dilempar membawa stack trace-nya
++   entry #record   melempar galat
++   entry #abort   melempar galat
++   entry #certify   no-op: galat yang dilempar sudah lolos keluar
+
+@ 0 3 0 0679a88a64b25b290c047f041bf9746d
++       Sebuah `Tactic[error]` atas `boundary.Label[Optional[success]]`: `record` dan `abort`
++       sama-sama keluar dari blok dengan `Unset`, dan galatnya tidak pernah diwujudkan, sehingga
++       dibangun dengan `Diagnostics.omit`.
+
+@ 0 1 0 167665fcafa3cc1501b8b9786ffd0964
++ entry .HaltTactic   taktik untuk makro: galat menghentikan kompilasi dengan pesan berlabelnya
+
+@ 0 3 0 0c2a11c5619839640e62ed9763b9c96e
++       `error is Fatal` memetakan galat ke status `Exit` yang seharusnya mengakhiri proses; di
++       bawah `strategies.fatalErrors`, memunculkan galat semacam itu mengakhiri proses. Cocok
++       untuk kegagalan selama inisialisasi, ketika tidak ada cara bermakna untuk melanjutkan.

@@ -1,0 +1,589 @@
+jiku 2 language
+
+@ 0 1 0 0c96663fd6468e6a0d4727729ef491f9
++ ## Grafik
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 5 0 08ff5d6573125ac9145902f24c990802
++ Sebuah grafik mengubah deretan bilangan menjadi gambar: batang untuk kategori, garis untuk tren,
++ irisan untuk bagian-bagian dari keseluruhan, histogram untuk distribusi. Grafik di sini digambar
++ sebagai [SVG](svg.md) dari data bertipe, dalam empat lapisan yang dapat dipisahkan: bentuk data,
++ jenis grafik, pencocokan yang satu terhadap yang lain, dan gaya. Masing-masing dapat dipilih
++ tanpa mengganggu sisanya, dan sebuah grafik dapat direvisi saat data baru tiba.
+
+@ 0 1 0 03f59cd1461598590bc0266df9006621
++ ### Tentang pembuatan grafik
+
+@ 0 5 0 1ce739b08b019be501acd7b2c92317bf
++ Pustaka grafik biasanya menerima sekantong bilangan dan sekantong opsi, lalu baru mendapati pada
++ [waktu eksekusi][runtime] bahwa keduanya tidak cocok: grafik lingkaran berisi tiga seri, garis
++ yang melewati label-label kategori, sumbu logaritmik atas rentang yang mencakup nol.
++ Keputusan-keputusan yang seharusnya terpisah, yaitu apa datanya, bagaimana ia digambar,
++ bagaimana sumbu-sumbunya dipilih, dan seperti apa tampilannya, datang kusut dalam satu
++ pemanggilan.
+
+@ 0 7 0 0ba4c741ab60fc040d5a6fb7ce19aed4
++ Di sini keempat keputusan itu dijaga terpisah. *Bentuk* data ada di dalam tipenya. Seri atas
++ `Text` bersifat kategoris, dan seri atas `Double` atau `Duration` bersifat kontinu. *Jenis*
++ grafik cocok dengan sebagian bentuk dan tidak dengan yang lain, dan kompiler memeriksa
++ pasangannya. *Pencocokan* data terhadap sumbu, yang linear atau logaritmik, diberi padding ke
++ bilangan bulat atau rapat, berjangkar pada nol atau tidak, adalah kalibrasi yang dipilih untuk
++ setiap tipe sumbu, atau diberikan secara eksplisit. Segala hal tentang *gaya*, yaitu ukuran,
++ warna, huruf, dan legenda, adalah nilai tersendiri. Inilah
++ [decoupling](../../philosophy/decoupling.md) makna dari tampilan.
+
+@ 0 2 0 0bcbe4c8555c85431339fc36c514f36f
++ Semuanya berasal dari paket `soundness`. Impor kedua memilih [strategi][strategy] untuk galat,
++ dan impor ketiga memungkinkan contoh-contoh mencetak hasilnya:
+
+% 2 1 0 1fae61954e023d26038f4043e06b964b
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 0a5bea9cc766c6ff010cb926bcc71c55
++ ### Seri
+
+@ 0 1 0 0019d74d8b44ed2712e747f4815e11b9
++ Sebuah `Series` adalah deretan titik bernama, masing-masing berupa absis yang dipasangkan dengan
++ ordinat:
+
+% 2 1 0 1c0949b26336a2a1154c75aaf303ebf7
+
+% 0 1 0 05c577267af84d641e80ee73864c95a5
+
+% 0 1 0 13e792d6c381ec9901eaaa5ad79e0510
+
+% 1 1 0 099229e0299c6bc2107cadd647c3f612
+
+@ 0 4 0 0808d78d9b99ff3d0de657adeb3c2b27
++ Tipe absis menentukan sumbunya. `Text`, sebuah [enumerasi][enumeration], atau sebuah `Category`
++ adalah `Categorical`: nilai-nilainya adalah label-label yang berbeda, dalam urutan kemunculan
++ pertamanya. Bilangan, `Duration`, `Instant`, atau `Quantity` apa pun adalah `Continuous`:
++ nilai-nilainya memiliki posisi pada sumbu numerik. Salah satu [typeclass][typeclass] itu dapat
++ diberikan untuk tipe buatan Anda sendiri.
+
+@ 0 2 0 1eae6d48ab6af09f1443852b6b9a5336
++ `Chart.Estimate` adalah nilai kontinu beserta interval tempat ia berada, yang digambar grafik
++ sebagai error bar atau pita:
+
+% 2 1 0 0d348e2e435cb1db19e7f9af71be349b
+
+% 0 1 0 1e64d10b4259f7b206f1f3f6da48cefa
+
+% 0 1 0 1a3efbf02f8e35620f38c5b4682d1f46
+
+% 1 1 0 0238e30a2d10a792070c6ce447ada140
+
+@ 0 3 0 01fbc378f63d53fc02871db7fed292fd
++ Sebuah nilai juga dapat membawa catatan, seperti `Noted(3.0, t"Paris")`, yang diletakkan grafik
++ sebar atau grafik garis di samping titiknya. Nama sebuah seri, seperti halnya nama himpunan
++ sampel atau `Category`, adalah nilai apa pun yang dapat ditampilkan, seperti teks, case
++ enumerasi, atau bilangan, yang ditampilkan sekali saat ia dibuat.
+
+@ 0 4 0 0d23fa25a2bda14e198a1fe0674cf9b5
++ Sebuah seri bersifat [imutabel][immutable], dan `add` menambahkan sebuah titik dalam waktu konstan
++ teramortisasi, yang dibutuhkan grafik yang diberi satu pengukuran pada satu waktu. Beberapa seri
++ adalah koleksi apa pun darinya, seperti `List`, `Sequence`, atau `Set`, karena kecocokan
++ dinyatakan untuk apa pun yang dapat ditelusuri berupa seri.
+
+@ 0 1 0 02d71fa2f3dcf9d204772f975d92abcb
++ ### Jenis grafik
+
+@ 0 1 0 0a6b5cbfc4126e1403b5c97a0876dbb9
++ Jenis grafik adalah sebuah nilai, dan masing-masing menggambar data dengan bentuknya sendiri:
+
+% 2 1 0 0865c84c80c49ccc1bb373ff0fbabbce
+
+@ 0 13 0 1915ddfa5be868470f3aae595d32a7b1
++ column  Jenis
++ column  Menggambar
++ column  Absis
++ column  Ordinat
++ column  Gaya
++ row  `Bars()`  sebuah seri, atau koleksi seri  kategoris  kontinu  `Bars.Style`
++ row  `StackedBars()`  koleksi seri  kategoris  kontinu  `StackedBars.Style`
++ row  `Lines()`  sebuah seri, atau koleksi seri  kontinu  kontinu  `Lines.Style`
++ row  `Scatter()`  sebuah seri, atau koleksi seri  kontinu  kontinu  `Scatter.Style`
++ row  `Pie()`  tepat satu seri  kategoris  kontinu  `Pie.Style`
++ row  `Histogram()`  `Samples`, atau koleksinya  kontinu  hitungan  `Histogram.Style`
++ row  `Boxes()`  `Samples`, atau koleksinya  satu kotak per himpunan  kontinu  `Boxes.Style`
++ row  `Doughnut()`  sebuah `Dag` berisi node `Weighted`, `Progressive`  tidak ada  tidak ada  `Doughnut.Style`
+
+% 1 1 0 15e6a05d8a61cab01842cda25c07048c
+
+@ 0 2 0 1305ec78ed1531fc1837a3a683bfe80d
++ Metode `chart` memasangkan data dengan sebuah jenis, dan hanya dapat dikompilasi bila jenis itu
++ mampu menggambar bentuk data tersebut:
+
+% 2 1 0 0872adde109405760243a620f54b68db
+
+% 0 1 0 0d268f7fce66118817ed40228b92779d
+
+% 1 1 0 1cc6391d1ab022911fc5eef435e72fa0
+
+@ 0 3 0 036967466ba45f020b3eb0165529a4b9
++ Histogram dan box plot menerima `Samples`, yaitu pengukuran mentah, alih-alih titik. Pasangan yang
++ tidak masuk akal adalah galat kompilasi, bukan kejutan pada waktu eksekusi. Seri kategoris tidak
++ memiliki absis numerik untuk sebuah garis:
+
+% 2 1 0 0eb0b6370bc0530714cf735a217fd8d7
+
+% 3 1 0 04ec2fba972063400d880eccda0e3695
+
+% 4 1 0 0568b2a7a08c70941c46dfe96197adee
+
+% 5 1 0 082b674df0a3f84200f834b52889c6b2
+
+% 0 1 0 0431ae51bcb20187165538eea7aa0239
+
+% 1 1 0 07ae1407f6a244fc0d6cbeca8ec3b980
+
+@ 0 1 0 0808a411d6e0a16b05ce7510d72cffa1
++ Grafik lingkaran adalah satu seri:
+
+% 2 1 0 06420a45d59874b21333c65a9ceb648a
+
+% 3 1 0 1f9ee84f1151b3cb0031e65562bfc4a2
+
+% 4 1 0 002903d75f07c61f02c81201d30f6c68
+
+% 5 1 0 1a71dc5975612d121bce64c2876e7a33
+
+% 0 1 0 1b07f216788204340b09a14da37dc934
+
+% 1 1 0 132f5237bd5dce17075e69d3ebf0b1be
+
+@ 0 2 0 0a6877543df6f55818bd8e87e22c2e9b
++ Pasangan itu adalah instans `Plottable`. Jenis grafik baru adalah nilai baru dengan instans untuk
++ bentuk-bentuk yang dapat digambarnya, dan tidak ada hal lain yang perlu berubah.
+
+@ 0 1 0 1bf734d912b8e09719926501a9b33f5d
++ ### Pencocokan
+
+@ 0 4 0 01202d4e65c43f920c626ed65d3d6d58
++ Pencocokan memilih rentang dan gradasi setiap sumbu dari data. Jenis grafik menentukan apa yang
++ harus ditampilkan sumbu. Ordinat grafik batang berjangkar pada nol, sedangkan ordinat grafik
++ garis tidak. Sebuah `Calibration` menentukan caranya: posisi linear atau logaritmik, diberi
++ padding ke luar hingga langkah utuh atau rapat terhadap data. Bawaannya adalah linear.
+
+@ 0 2 0 1502b838a90dc67d119389b9d858a87c
++ Kalibrasi dikunci menurut tipe nilai pada sumbu, sehingga given bercakupan mengubah setiap sumbu
++ dengan tipe itu, dan sebuah impor mengubah setiap sumbu:
+
+% 2 1 0 13f397e165896a891f227549c9e370f9
+
+% 0 1 0 11eb99bd787cd2dc0654d6959d24d568
+
+% 1 1 0 1e3cb016af6ff425006a46444ff3515a
+
+% 3 1 0 0e7362370e9a42700aecf0b132aa9f35
+
+% 4 1 0 148572ac3bea0764041167a8c4c6b610
+
+% 5 1 0 1aaa434a18afcf9d1b284b7a76302730
+
+% 0 1 0 19b6403d61741b8404571c9c37e2b647
+
+% 0 1 0 1ea1f64cab316b230c8253a91d0f3fe8
+
+% 0 1 0 064a901684ea100402c530e6e079099a
+
+% 0 1 0 024bdc24d804486a1d104184939e6905
+
+% 0 1 0 1a745a715f559fe515900c5a07f2a61f
+
+% 1 1 0 09fa8ba6a58189de1ae4fd0c5abc1b3a
+
+@ 0 1 0 029d237acb45cb7f09c44d0c02a09a6a
++ Kalibrasi juga dapat diberikan kepada jenis grafik untuk satu sumbu, bila kedua sumbu memiliki
++ tipe yang sama:
+
+% 2 1 0 0d3c565288bc6a45094b388397c94826
+
+% 0 1 0 12b25e580520e64d0ed4ae008e990c52
+
+% 1 1 0 0cff0272d1f5549a1fbbef84c8a9f4d9
+
+@ 0 1 0 113cc6c9ef9009db1f7afed90c9dd8c4
++ Kalibrasi-kalibrasi itu adalah given di paket `calibrations`:
+
+% 2 1 0 01ae43b5f0b29fbf1415becbed99c154
+
+@ 0 7 0 170b318875e04d0715bf239d77a0db16
++ column  Kalibrasi
++ column  Posisi
++ column  Rentang
++ row  `linearCalibration`  linear  diberi padding ke luar hingga gradasi utuh; bawaannya
++ row  `logarithmicCalibration`  logaritmik, atau linear bila data mencapai nol  dekade utuh
++ row  `adaptiveCalibration`  logaritmik bila rentangnya mencakup tiga orde besaran, jika tidak linear  diberi padding
++ row  `tightCalibration`  linear  tepat sebentang data
+
+% 1 1 0 0c3a15fb0388856204a375294dca2273
+
+@ 0 4 0 0b3d4a464eac82aa0a8dd118cae2a2cf
++ Kalibrasi adaptif adalah yang biasanya diinginkan untuk waktu benchmark atas berbagai ukuran
++ input. `Scale` yang dihasilkan sebuah pencocokan adalah data biasa: batas-batasnya,
++ transformasinya, dan gradasinya. Gradasi diberi jarak pada kelipatan satu, dua, dan lima untuk
++ bilangan, dan pada langkah jam, seperti detik, setengah menit, dan jam, untuk durasi dan instan.
+
+@ 0 1 0 0f9da56da06abf8815251102b719ea7f
++ ### Gaya
+
+@ 0 7 0 178323f56a524cc91fa1beb6f9d51723
++ Segala hal tentang tampilan sebuah grafik yang bukan data adalah *gaya*: sebuah trait dengan
++ metode untuk setiap komponen yang digambar grafik, seperti tick, label tick, batang, irisan, atau
++ contoh warna legenda. Setiap metode menerima geometri yang dihitung grafik, dan mengembalikan
++ figur-figur yang akan digambar. `Chart.Style` memuat apa yang dimiliki bersama oleh setiap jenis:
++ kanvas, typeface, legenda, dan cara teks ditata. `Chart.Cartesian` menambahkan sumbu, gradasi,
++ kisi, judul, penanda, dan error bar. Setiap jenis menambahkan miliknya sendiri: `Bars.Style`
++ memiliki `bar`, `Lines.Style` memiliki `line` dan `band`, dan `Pie.Style` memiliki `wedge`.
++ Sebuah grafik meminta gaya untuk jenisnya, sehingga grafik batang dikompilasi terhadap
+
+% 0 1 0 0542eed474e3656a1da22bc1a24f8bdb
+
+@ 0 2 0 13bba648c7097a2d0ca9c6f9f18a2303
++ `Chart.Standard` mengimplementasikan semuanya. Ia adalah case class, sehingga parameter-parameternya
++ adalah argumen bernama, dan komponen apa pun dapat ditimpa:
+
+% 2 1 0 12635a4a953ab1500ca45e8416a0e5df
+
+% 0 1 0 13fcfac96f11d9f5060c782ebaab8d48
+
+% 0 1 0 121c274ccbb7b4261681efbf04ed78f3
+
+% 0 1 0 08983f04256a67cc1d9f7efc6c654bd8
+
+% 0 1 0 1ae5bac0326c0c4e1b29e900e072e06c
+
+% 0 1 0 0ba10acfc6bfbbe011306e9c640bb3a9
+
+% 0 1 0 1d295cf1792a44250c496cad7ce36dc6
+
+% 1 1 0 0cfd6a85f8f14e53098ab3898e7dac73
+
+@ 0 1 0 1bd297cff10a3a5d0556f075dd86bbcd
++ Hook-hook itu mencakup detail-detail yang biasanya menjadi dasar penilaian sebuah grafik:
+
+% 2 1 0 065b2dd1803ae3ed1940cd15cd60a062
+
+% 0 1 0 1798a3663178fcb20e21d7ac388408da
+
+@ 0 19 0 14b4275b39de04971c9bf7682717ad84
++ column  Menggambar
++ column  Didefinisikan pada
++ row  `fontStyle`, `lettering`  ukuran dan warna teks; setiap deret teks  `Chart.Style`
++ row  `backdrop`  kanvas di belakang grafik  `Chart.Style`
++ row  `swatch`, `legendLabel`  sebuah entri legenda  `Chart.Style`
++ row  `leader`  garis dari label yang dipindahkan kembali ke titiknya  `Chart.Style`
++ row  `axisLine`  goresan setiap sumbu  `Chart.Cartesian`
++ row  `axisBreak`  tanda putus ketika sumbu linear dimulai jauh dari nol  `Chart.Cartesian`
++ row  `arrowhead`  ujung sebuah sumbu  `Chart.Cartesian`
++ row  `tick`, `gridLine`  sebuah gradasi dan garis kisinya  `Chart.Cartesian`
++ row  `tickLabel`  label sebuah tick, letaknya, dan apakah ia diputar  `Chart.Cartesian`
++ row  `axisTitle`  judul sebuah sumbu  `Chart.Cartesian`
++ row  `marker`, `errorBar`  sebuah titik dan intervalnya  `Chart.Cartesian`
++ row  `pointLabel`  catatan sebuah titik `Noted`  `Chart.Cartesian`
++ row  `bar`  sebuah batang  `Bars.Style`
++ row  `line`, `band`  garis seri dan pita sebuah estimasi  `Lines.Style`
++ row  `box`, `whisker`, `median`  bagian-bagian box plot  `Boxes.Style`
++ row  `wedge`, `wedgeLabel`  sebuah irisan dan persentasenya  `Pie.Style`
++ row  `shade`, `sector`, `remainder`  warna sebuah sektor dan kedua bagiannya  `Doughnut.Style`
+
+% 1 1 0 154b23be00d128f40403102c283637fe
+
+@ 0 2 0 0c2302e080b7a86d0fdc0b03144c8ea9
++ `labelRoom` memberi tahu tata letak berapa banyak ruang yang dipakai label-label tick, sehingga
++ gaya yang memutarnya menimpanya di samping `tickLabel`.
+
+@ 0 2 0 18366fc25794b53a0ba6e01ac5ae76ea
++ Warna adalah sebuah `ChartPalette`, yang dinamai menurut peran: gradasi warna seri, sumbu, kisi,
++ teks. Karena itu satu gaya dapat ditampilkan di bawah palet apa pun, dan palet dipilih dengan
++ mengimpornya:
+
+% 2 1 0 156fe033f3f729520883ded0b073b061
+
+% 0 1 0 0b4baa4babbe394e0cef4346332c8405
+
+% 1 1 0 0c414f1234d02afa160107762a54815a
+
+@ 0 4 0 08287a1d2475bf4c191d38d5b0b1491b
++ `font` sebuah gaya adalah `Font in Web`: sebuah face yang dipasangkan dengan penyediaan untuk
++ typeface-nya, seperti dijelaskan dalam [fon](fonts.md#providing-a-typeface). Karena itu sebuah
++ grafik hanya dapat ditata dalam typeface yang `@font-face`-nya akan dibawa oleh SVG-nya, atau
++ dalam keluarga generik, yang merupakan bawaannya. Penyediaan dideklarasikan sekali, dan fon
++ dipilih di dalam gaya:
+
+% 2 1 0 135eb1f741890a571793e0533a2050b7
+
+% 0 1 0 086a108bf83a31bb1110712e206bf3ab
+
+% 0 1 0 19f41b45aa9f01b10700f4faef780fc0
+
+% 1 1 0 06d8ce0a1434fada087db0e64c24cb1a
+
+@ 0 4 0 1ecccf5445ab85f906a113687b454fb1
++ Teks diukur untuk menata label-label sumbu dan legenda. Lebar maju glif dari fon yang disematkan
++ dipakai, sehingga face yang diukur adalah face yang ditampilkan, dan margin-margin pas tepat
++ dengan labelnya. Untuk fon yang berkasnya tidak tersedia, lebar rata-rata untuk setiap karakter
++ diasumsikan. Keduanya dapat ditimpa dengan mengimpor sebuah metrik:
+
+% 2 1 0 1c20b66c3e6179650e6b72f7af7082c6
+
+% 0 1 0 1925dccbc71c725813e5c32d77396476
+
+% 1 1 0 1d3efa5c5b2d392c11fd1bb44d54a259
+
+@ 0 6 0 0861e544045acb140cbd151621ef10bb
++ Sumbu atas sebuah [kuantitas](quantities.md) diberi judul menurut apa yang diukurnya dan
++ satuannya, yang diambil dari tipe. Seri berisi nilai `Quantity[Metres[1]]` memiliki judul ordinat
++ `distance / m`, dan seri berisi nilai `Metre/Second` memiliki `velocity / m·s¯¹`, dengan satuan
++ ditampilkan seperti di tempat lain. Judul yang diberikan dalam gaya menggantikan namanya tetapi
++ mempertahankan satuannya. Gaya yang diberikan di atas memberi judul ordinat `units sold`,
++ sehingga grafik tinggi dalam meter ini berjudul `units sold / m`:
+
+% 2 1 0 05ecd88f2932fe461252c9108e56c272
+
+% 0 1 0 19af03434c40585b17e1d78e0ea779b5
+
+% 1 1 0 00db0dcf163a090801f7647a301c0cb8
+
+% 3 1 0 05cb28843b301d030a1cb06e718b3cf3
+
+% 4 1 0 0ca8b1cd391d2c0c127b07557bf138ea
+
+% 5 1 0 0e271484733a35021c68c1d2073c2b00
+
+% 0 1 0 0e03e887a0d1f7190086744795a5b58f
+
+% 1 1 0 1df927aed3f7443515c053affa1e4e8f
+
+@ 0 2 0 1e6dd270dcd6e6801ac0f759eea4dc0a
++ Sumbu `Duration` berjudul `time`, dan gradasinya membawa satuannya sendiri, seperti `250ms` dan
++ `1m30s`, karena langkah jam tidak desimal.
+
+@ 0 1 0 03287d32f8590fc206c6a987574d4ca1
++ ### Menempatkan label
+
+@ 0 7 0 195f36632d50b50d1a1c87570cec9a5a
++ Teks pada grafik ditempatkan oleh [penempatan label](label-placement.md), sehingga label-label
++ tidak bertabrakan. Label tick, judul sumbu, dan entri legenda tetap diam, dan label tick yang
++ akan menumpuk dengan tetangganya dihilangkan. Catatan di samping titik `Noted`, dan persentase di
++ dalam irisan grafik lingkaran, berpindah. Catatan sebuah titik diletakkan di sebelah kanannya bila
++ sisi itu bebas dari catatan, penanda, dan garis lain, di sisi lain bila tidak, dan lebih jauh,
++ dengan garis penunjuk kembali ke titiknya, bila setiap sisi sudah terisi. Persentase sebuah irisan
++ berada di dalam irisannya, atau dipindahkan ke luar dengan garis penunjuk bila label irisan
++ tetangga menghalangi.
+
+@ 0 3 0 09f16b0b70851a181379cf9b15f3e2d0
++ `Arranger` dalam cakupan menentukan penataannya. Bawaannya menempatkan setiap label secara
++ bergiliran. Untuk grafik yang padat, simulated annealing mempertimbangkan label-label secara
++ bersama-sama, dan dipilih dengan mengimpornya:
+
+% 2 1 0 1e657a9a35ab64631273d1bc5e7ffd0a
+
+% 0 1 0 07df0a12b6dc6fcf13fcb991bfad5d23
+
+% 1 1 0 1ac5dcf69a06ecb01062ba8c55f43b9b
+
+@ 0 3 0 1407a04433753df50b78c668b92049d5
++ Sebuah gaya menggambar setiap label di tempat penataan meletakkannya. `tickLabel`, `pointLabel`,
++ dan `wedgeLabel` menerima sebuah `Chart.Anchoring`, yaitu titik dan perataan yang menata teks di
++ sisi yang tepat darinya, dan `leader` menggambar garis dari label yang dipindahkan kembali ke
++ titiknya.
+
+@ 0 1 0 0644d0e91014059201012368fc0e7313
++ ### Menampilkan
+
+@ 0 1 0 146cf99daf1045a3093e92ce0180d0a1
++ Sebuah grafik ditampilkan menjadi `Svg`, yang diserialisasi menjadi teks XML seperti yang lainnya:
+
+% 2 1 0 121bb4c062e3bb0b1a35ff607e354dce
+
+% 3 1 0 14ecedfe5c2975470ba8ddc9afc375fd
+
+% 4 1 0 0e03ab8f84a8e32107bb69996b13beaa
+
+% 0 1 0 0dcd73f60caba365012aad73ddb3a147
+
+% 0 1 0 060db6bdad79f96a1639d5d82b0fed44
+
+% 1 1 0 08abc61117f0daad053e847a1856ed80
+
+@ 0 2 0 02da70fa94cb69b614e1bc43e5723183
++ Setiap bagian gambar adalah sebuah grup dengan identifier yang stabil, dan itulah yang membuat
++ grafik dapat direvisi:
+
+% 2 1 0 185b71f255c50f3304ce93070147ed81
+
+% 0 1 0 1ca7d85879aa49c1042f7113cc286a3a
+
+@ 0 9 0 00b93c52db789d0118c13901845e91f2
++ column  Memuat
++ column  Pada
++ row  `backdrop`  kanvas, dalam warna latar belakang palet  setiap grafik
++ row  `grid`  garis-garis kisi  grafik kartesius
++ row  `abscissa`, `ordinate`  setiap sumbu, gradasinya, dan judulnya  grafik kartesius
++ row  `legend`  legenda  grafik yang memiliki legenda
++ row  `series-0`, `series-1`, …  setiap seri  grafik kartesius
++ row  `wedges`  setiap irisan dan labelnya  `Pie`
++ row  `rank-0`, `rank-1`, …  setiap pita  `Doughnut`
+
+% 1 1 0 0b90fbb85042aa3e1e23d7c20c4bfcd7
+
+@ 0 1 0 0c98c9f6a206185f092e4eaf027c2765
++ ### Revisi
+
+@ 0 3 0 1981bda70016bcd719d1c7fda2da1bb4
++ Sebuah grafik bersifat imutabel. Dengan data baru, `revise` memberikan grafik berikutnya beserta
++ list perubahan pada halaman. Jika pencocokan masih menampung data baru, sumbu-sumbunya tetap diam,
++ dan hanya bagian yang berbeda yang diganti. Jika sebuah titik jatuh di luarnya, seluruh grafik
++ digambar ulang:
+
+% 2 1 0 16870e1755249f5919e9aaf3a245e923
+
+% 3 1 0 1fe8175879eabc800e05c64e5a454c28
+
+% 4 1 0 0c5f7091344e438f1fb94f3ee2a8f768
+
+% 5 1 0 1d1db7f68e2806030b3adc0718624965
+
+% 0 1 0 05334ec6b66b6b391a19f11b599af89a
+
+% 0 1 0 09f63558bbc040810b78686e8ee9aa40
+
+% 0 1 0 1dc80aa4dd8fc7a816a42d0dcfb3f1cc
+
+% 1 1 0 0098a26f43570b011f6be276b33f0408
+
+@ 0 4 0 1f81d889adc8a1d60f8c2b02b141aafb
++ Satu-satunya revisi adalah sebuah `Chart.Revision.Replace` atas `series-0`. Halaman yang memuat
++ SVG hanya memerlukan dua operasi, yaitu mengganti sebuah elemen berdasarkan identifier-nya dan
++ mengganti seluruh gambar, sehingga sebuah grafik dapat terus diperbarui melalui WebSocket dengan
++ mengirim setiap revisi begitu revisi itu dihasilkan.
+
+@ 0 1 0 130ec102035b54480bb76ee4e21b3dd4
++ ### Distribusi
+
+@ 0 3 0 1c15d16bf09255271327b43ece2d4e60
++ Pengukuran mentah adalah `Samples`. Sebuah `Histogram` memotong rentang nilainya menjadi bin-bin
++ yang sama lebar, menurut aturan Sturges kecuali jumlah bin diberikan, lalu menghitung sampel di
++ setiap bin. `Boxes` meringkas setiap himpunan sampel sebagai sebuah kotak di antara kuartil-kuartilnya,
++ dengan whisker hingga nilai-nilai ekstremnya:
+
+% 2 1 0 11f29b9b17574cf418ce85d39712aa68
+
+% 3 1 0 02e51c5735e45dd3192c75fe8065554f
+
+% 4 1 0 14edd651438a3e69002e5acfa8f67400
+
+% 5 1 0 06997d1615b693500c9859027dce69cd
+
+% 0 1 0 033413227a5a19bc161a20d8abb03a01
+
+% 0 1 0 120641c5ed15b98719881891031cd91d
+
+% 0 1 0 16eaab8e03df40b91564bc83c7d578e4
+
+% 0 1 0 08a4d5eaf52798fb102bf632a7a154e9
+
+% 0 1 0 039e03d91e4f895d1863647075c6d3d5
+
+% 1 1 0 04e091e103d977c91d49843136a78104
+
+@ 0 1 0 06561035a92422101cd7dc5d18ffb45c
++ Keduanya menerima koleksi himpunan sampel apa pun, sebagaimana jenis-jenis lain menerima koleksi
++ seri.
+
+@ 0 1 0 011d83e381dd7f9214bb8471ad71a2cd
++ ### Donat
+
+@ 0 5 0 10c61f40162d8d7803c0b4fe67b283c0
++ Sebuah `Doughnut` menggambar graf dependensi, sebuah [`Dag`](graphs.md), sebagai pita-pita
++ konsentris. Node yang tidak bergantung pada apa pun berada di pita terdalam, dan setiap pita
++ berikutnya memuat node satu peringkat lebih ke luar, sehingga sebuah build terisi dari pusat ke
++ arah luar. Setiap node adalah sebuah sektor dari pitanya, yang menyapu sudut sebanding dengan
++ ukurannya di dalam peringkat itu, dan tebal sebuah pita sebanding dengan bagian peringkatnya dari
++ ukuran total.
+
+@ 0 7 0 174d054413f9c42015242617e7d5556d
++ Ukuran sebuah node dan kemajuannya, dari `0.0` hingga `1.0`, berasal dari dua typeclass pada tipe
++ node, `Weighted` dan `Progressive`. Sektor terisi searah jarum jam sejauh node itu telah selesai,
++ dengan sisanya dalam rona redup dari warna sektor itu. Warna tersebut adalah warna pertama palet,
++ yang diberi nuansa menurut letak sektornya: ronanya berputar sejauh tiga puluh derajat dari kiri
++ ke kanan, dan warnanya lebih gelap di bawah titik tengah dan lebih terang di atasnya. Sebuah donat
++ tidak memiliki label dan legenda. Setiap pita adalah grup `rank-0`, `rank-1`, …, setiap sektor
++ adalah path `sector-0`, `sector-1`, …, dan bagian sektor yang belum selesai adalah
++ `sector-0-rest`.
+
+@ 0 3 0 186d282768e4a38b0e1b4a430a91b85d
++ Sebuah node membawa kemajuannya, sehingga sebuah donat direvisi seperti grafik lain, dengan data
++ baru. Pencocokannya bertahan untuk graf apa pun dengan bentuk dan ukuran yang sama, dan hanya
++ pita-pita yang sektornya telah terisi lebih jauh yang diganti:
+
+% 2 1 0 18f4b7aff6b0de110e30179153ee763a
+
+% 0 1 0 1c9603d260d4845d0627ad6edabe3b4a
+
+% 0 1 0 16177b4b4491d314047ceb7a82921210
+
+% 0 1 0 09cc65b4500751fe18583ec2678045f9
+
+% 0 1 0 19fbe38972d93a8301629fc4a2d1ada1
+
+% 0 1 0 1d37cb09c68e85f6025ad2b133644a13
+
+% 0 1 0 0df9837846b58da419cb2d50259e7ec0
+
+% 0 1 0 18ceb764a89b38990f901c38d106eee2
+
+% 1 1 0 13cbc4141a3177041f7a4636c73314f0
+
+% 3 1 0 13abf6457ef29e920ca7e7e87e026661
+
+% 4 1 0 1188afa3209114471cb16aa280be7ca9
+
+% 5 1 0 1c89bbe9b2220ba91c446b729f51bf20
+
+% 5 1 0 0af780ea235f9323035be0c8310c8b6a
+
+% 0 1 0 144953e5d6637f7211871894602a275f
+
+% 0 1 0 0ede66e7c1428cd21f0d3a7cce77dfd5
+
+% 0 1 0 1a1a1757fda426f01cd5a437e645ec0e
+
+% 1 1 0 1bb306cc8eda97d4084e5d4752dd8e6d
+
+@ 0 1 0 0b5a150e94b838ff0c05fd0f9cea858d
++ Ada tiga pita, satu untuk setiap peringkat. Menyelesaikan `typecheck` hanya mengganti `rank-1`.
+
+@ 0 5 0 0ef8f078864b9b480d7386095e5501ec
++ `Chart.Standard(hole = 0.3)` melubangi pusatnya. `sectorGap` dan `bandGap` adalah lebar nat di
++ antara sektor dan di antara pita. `Doughnut.Style` memiliki `shade` untuk warna sebuah sektor
++ berdasarkan posisinya, serta `sector` dan `remainder` untuk kedua bagiannya. Pemeringkatannya
++ adalah yang dijelaskan oleh [graf](graphs.md#layering): `import rankings.balancedRanking`
++ menggambar setiap node sedekat mungkin dengan dependennya, alih-alih sedekat mungkin dengan
++ pusat.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 8 0 073cfdea2b0f98e207a2a38e223c33c8
++ - [SVG](svg.md) menjelaskan gambar yang menjadi hasil tampilan sebuah grafik.
++ - [Penempatan label](label-placement.md) menjelaskan bagaimana label-label sebuah grafik saling
++   menghindar.
++ - [Fon](fonts.md) menjelaskan typeface yang dapat digunakan untuk menata sebuah grafik.
++ - [Kuantitas](quantities.md) menjelaskan satuan yang menjadi judul sebuah sumbu.
++ - [Graf](graphs.md) menjelaskan `Dag` yang digambar oleh sebuah donat.
++ - [Warna](colors.md) menjelaskan warna-warna palet.
++ - [Waktu](time.md) menjelaskan durasi dan instan yang dapat dimuat oleh sumbu kontinu.
++ - [Indikator](gauges.md) dan [tabel](tables.md) menyajikan nilai di terminal, dan
++   [pengujian](testing.md) membuat grafik hasil benchmark.

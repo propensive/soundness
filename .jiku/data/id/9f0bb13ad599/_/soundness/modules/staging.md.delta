@@ -1,0 +1,12 @@
+jiku 2 language
+
+% 0 1 0 064ababe6a63dda410fe6ab94b2902cf
+
+@ 0 6 0 0151eecb9f22598d1b6186f02898689d
++ Kode yang berjalan di tempat lain dapat gagal, tetapi galat yang dimunculkan di blok yang di-stage
++ tidak dibawa kembali melintasi batas sebagai dirinya sendiri. `dispatch` hanya memunculkan
++ `Compiler.Error`, jika kode yang di-stage tidak dapat dikompilasi, atau `Rig.Error`, untuk
++ kegagalan rig. Dengan rig `Jvm`, kode yang di-stage yang melempar eksepsi membuat subprosesnya
++ keluar dengan kegagalan, yang dilaporkan sebagai `Rig.Error` dengan alasan `Invocation`: galat yang
++ sama dengan subproses yang tidak mau mulai. Karena itu, kode yang di-stage yang mungkin gagal
++ sebaiknya mengembalikan kegagalannya sebagai nilai.

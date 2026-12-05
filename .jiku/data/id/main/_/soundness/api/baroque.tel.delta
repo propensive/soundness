@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 7 0 0e6934e5897be4871ae798a1d6a160c9
++     Aritmetika tidak didefinisikan pada `Complex` itu sendiri, melainkan melalui typeclass
++     milik symbolism: objek pendamping `Complex` memuat given `Addable`, `Subtractable`,
++     `Multiplicable`, `Divisible` dan `Negatable` yang ada tepat ketika komponennya memiliki
++     operasi yang bersesuaian, dan yang hasilnya adalah bilangan kompleks dengan tipe hasil
++     komponen. Hasil kali dua panjang kompleks adalah luas kompleks; jumlah inci dan kaki adalah
++     panjang kompleks dalam meter. Setiap given berada dalam cakupan implisit, sehingga tidak ada
++     yang perlu diimpor selain `soundness.*`.
+
+@ 0 15 0 1de19b2f3e77998601228b76f62ece1e
++   entry .inspectable   menginspeksi bilangan kompleks sebagai `1+3i`, setiap bagian sebagaimana ia diinspeksi
++       Untuk komponen apa pun yang `Inspectable`. Bagian-bagiannya digabungkan dengan `+`, atau dengan
++       `-` bila inspeksi bagian imajinernya diawali tanda itu, lalu diikuti `i`: `1.0-3.0i`.
++   entry .addable   menjumlahkan dua bilangan kompleks bagian demi bagian, bila komponennya dapat dijumlahkan
++       Sebuah given inline: `Complex[a] + Complex[b]` adalah `Complex[r]` setiap kali `a is Addable by b
++       to r`, sehingga panjang kompleks dalam satuan yang berbeda dijumlahkan menjadi panjang kompleks.
++       `AddOp` hasil makro milik sebuah komponen (seperti yang dimiliki kuantitas) lebih diutamakan
++       daripada `Addable`-nya.
++   entry .subtractable   mengurangkan dua bilangan kompleks bagian demi bagian, bila komponennya dapat dikurangkan
++       Sebuah given inline: `Complex[a] - Complex[b]` adalah `Complex[r]` setiap kali `a is Subtractable
++       by b to r`.
++   entry .multiplicable   mengalikan dua bilangan kompleks, (a + bℐ)(c + dℐ) = (ac − bd) + (ad + bc)ℐ
++       Sebuah given inline. Komponennya harus `Multiplicable` ke sebuah tipe hasil kali, dan hasil kali
++       itu harus `Addable` dan `Subtractable` terhadap dirinya sendiri; hasilnya adalah bilangan
++       kompleks dari tipe jumlah dan tipe selisih hasil kali tersebut, sehingga meter kompleks dikali
++       detik kompleks menghasilkan bilangan kompleks dalam meter-detik.
+
+@ 0 5 0 00921ddaeac233d20776236218a28553
++   entry .divisible   membagi dua bilangan kompleks, dengan mengalikan keduanya dengan konjugat pembagi
++       Sebuah given inline. Hasil baginya adalah `(ac + bd)/(c² + d²) + (bc − ad)/(c² + d²)ℐ`, sehingga
++       kedua tipe komponen harus dapat dikalikan, komponen yang dibagi harus `Negatable`, hasil-hasil
++       kalinya harus dapat dijumlahkan, dan jumlah dari yang dibagi harus dapat dibagi dengan jumlah
++       pembagi. Membagi meter kompleks dengan kaki kompleks menghasilkan bilangan kompleks tanpa dimensi.

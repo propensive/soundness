@@ -1,0 +1,1056 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1f26b2fe3e14e5f7088d3b4c175c365b
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1c16381874b6ce4b05859b9cfe64e3af
++ info   benchmark, tes stres, dan profil: kode ber-quote yang di-stage ke JVM-nya sendiri, diukur, dan dilaporkan di samping tes-tes sebuah suite
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 3 0 012e34336760e39e17f2bb7e92dfcdf7
++     _Sedentary_ mengukur kode alih-alih memeriksanya. Ia menawarkan tiga jenis pengukuran,
++     masing-masing ditulis di dalam `Suite` probably di samping tes-tesnya dan dilaporkan dalam
++     laporan yang sama, dengan nama, sumbu, dan pemilihan yang sama:
+
+@ 0 9 0 11cf43cdbdc2856000b9670278ca8173
++     - sebuah `Bench` mengukur **kecepatan**: berapa lama satu operasi berlangsung bila diulang
++       secara serial, beserta sebarannya, interval kepercayaannya, alokasinya per operasi, dan,
++       bila diberi `OperationSize`, throughput-nya dalam byte atau karakter per detik;
++     - sebuah `Stress` mengukur **perilaku di bawah beban**: operasi dijalankan secara konkuren
++       pada banyak worker selama satu jendela waktu jam dinding, melaporkan alokasi, puncak heap,
++       live set yang dipertahankan, garbage collection, dan persentil latensi sebagai `Strain`,
++       dan secara opsional menyapu atau mencari jumlah worker untuk throughput berkelanjutan
++       terbaik (`StressSearch`);
++     - sebuah `Profile` mengukur **ke mana waktunya pergi**: operasi dijalankan di bawah rekaman
++       JFR di dalam proses, dan metode-metode terpanasnya dilaporkan sebagai `Hotspots`.
+
+@ 0 5 0 0f22099b6bf660fc0087712e6567858f
++     Body setiap pengukuran adalah sebuah **ekspresi ber-quote**, `'{ … }`. Ia di-stage melalui
++     superlunary: dikompilasi menjadi JAR bersama kode yang diuji, di-deploy ke sebuah
++     `BenchmarkDevice`, dan dijalankan dalam JVM-nya sendiri, dengan heap tetap, collector yang
++     dipilih, dan, secara opsional, jumlah prosesor yang dibatasi, sehingga tidak ada hal lain
++     dalam suite — tes-tes lainnya, alokasi runner itu sendiri, JIT yang sudah dipanaskan oleh
++     sesuatu yang lain — yang mendistorsi angkanya.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 14f9c325451410601fe228db57704df4
+
+% 0 1 0 1fc8caa31dddf31c0d4ed3cae383aa63
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 0903c101a1f971dc12f4a0673dd6f4e1
+
+% 0 1 0 1411f34d13fb367d1e0236b786102c0b
+
+% 0 1 0 12c5c459f0fc46b61a922ccc93d29672
+
+% 0 1 0 191a0fd4f8a251131c9d7a016bb964e6
+
+% 0 1 0 12529c28d31d0fcf17cafc1eb81421bf
+
+% 0 1 0 1f78934eb5688b3f16d90cfb3b1f049e
+
+% 0 1 0 0a9de0b62369958e032f3dc0052472d9
+
+% 0 1 0 154a6d555d0f44ef12243490f2e3c002
+
+% 0 1 0 056f1ac8a1c9ad26123215ad85983717
+
+% 0 1 0 1843236fdfc18fac158057dd2d605479
+
+% 0 1 0 12be52dc5624b9eb00b72854b81f9b20
+
+% 1 1 0 1833a1df3256efc61155dc3945dd8d60
+
+% 0 1 0 15105d63343e192d1872da7926b4326e
+
+% 1 1 0 000805341c7b77281b0c03a61f8cc24f
+
+% 0 1 0 0e18c842d278db9609d81229cecc3fe8
+
+% 0 1 0 12543df6075bfe2803e9e2f83ad463d6
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 7 0 118511a351f18faa11173ab78dbd30d5
++     Setiap pengukuran mengambil nilai-nilai kontekstualnya dari `Suite` tempat ia ditulis
++     (sebuah `Runner`, sebuah `Inclusion` untuk jenis hasilnya, `Testable`, dan `Codepoint`), dan
++     sisanya dari impor: `Classloader` dan `Environment` untuk membangun pengukuran, `System`,
++     `TemporaryDirectory`, dan `Stageable` (`embeddings.automaticEmbedding` milik superlunary)
++     untuk men-stage-nya, `BenchmarkDevice` untuk menjalankannya, serta taktik untuk
++     `Compiler.Error` dan `Rig.Error`. Sebuah `Stress` juga membutuhkan `Threading` parasite,
++     yang memilih jenis thread tempat worker-worker-nya berjalan.
+
+@ 0 4 0 06e62bce0ec5f59e031034c877ea07f2
++     Pengukuran yang tidak dipilih runner dilewati **sebelum** di-stage, sehingga tidak
++     memakan kompilasi maupun JVM, dan setiap pengukuran menyatakan durasi yang diharapkan dari
++     metadatanya, sehingga sebuah host dapat menganggarkan eksekusi sebelum dimulai. Pengali
++     durasi milik host (`--scale` milik fume) memperpanjang atau memperpendek setiap target yang
++     dinyatakan secara seragam.
+
+@ 0 8 0 0613270b94ba206e192267689cbba3d3
++     Kode dalam body ber-quote dikompilasi saat pengukuran di-stage, bukan di tempat ia ditulis,
++     dan hal ini membawa konsekuensi. Metode inline yang me-resolve sebuah instans dengan
++     `summonFrom` atau `summonInline` — misalnya decoder hasil derivasi — hanya melihat impor yang
++     ditulis **di dalam** quote, bukan impor di bagian atas berkas: tulislah impor di dalam body,
++     atau ikat instans itu ke sebuah `val` di luar dan rujuklah. Given makro transparan sama sekali
++     tidak dapat diekspansi di dalam quote, jadi letakkan pemanggilan semacam itu dalam metode
++     biasa dan panggil metode itu. Nilai dari luar quote di-splice dengan `$value` dan dibawa ke
++     JVM pengukuran melalui `References` milik superlunary, sehingga sel-sel yang hanya berbeda
++     datanya berbagi satu kompilasi.
+
+@ 0 3 0 07ac2b9c5ac91e0a0bea8ec198d03d9a
++     Pustaka ini adalah satu set sumber, `sedentary.core`, khusus untuk JVM: ia membutuhkan JDK 21
++     atau yang lebih baru (untuk perhitungan alokasi seluruh proses), peluncur `java` pada
++     perangkatnya, dan JFR untuk `Profile`. Semuanya diekspor ke payung `soundness`.
+
+% 0 1 0 1e8353f0c43d5b3b07311113a8d31d6d
+
+% 0 1 0 102fa0e45724c85c160dd7297d73167e
+
+% 0 1 0 116db7830ea9abe510135f70a907a796
+
+% 0 1 0 1d64177c115587a61e8aeceaf8805642
+
+% 0 1 0 0b5d107b1fde7d8c0dc330c508197801
+
+% 0 1 0 137ad897da74db3b0e04a695c15c6072
+
+% 0 1 0 10852e3d88251052161caa863c1d3d57
+
+% 0 1 0 105e179156f6caa51777b036d513c751
+
+% 0 1 0 1a1be6ac033dcd7b0624cab3102429d4
+
+@ 0 1 0 1a42784ce3d92da61ae1f80c4f2b3f65
++ entry .Bench   harness benchmark: mengukur waktu operasi ber-quote dalam JVM-nya sendiri, secara tunggal atau atas satu atau dua sumbu
+
+% 1 1 0 1fa8f0965b76ec661a05d01816a30621
+
+@ 0 4 0 19ada0f251fe8a6a129a5133c0fe001a
++       Sebuah `Bench` adalah `Rig` superlunary yang men-stage kode ber-quote ke dalam JAR,
++       men-deploy-nya ke `BenchmarkDevice` yang ada dalam cakupan, dan mengukur waktunya di sana.
++       Ia dibuat sekali, biasanya di bagian atas `run()` sebuah suite, dan diterapkan pada sebuah
++       nama dan pengaturan untuk menghasilkan `Bench.Plan`, yang pada gilirannya diterapkan pada
++       body ber-quote, atau disebar `over` satu atau dua sumbu:
+
+% 2 1 0 0c88283e290f75180846223bb3dfa605
+
+% 3 1 0 168ba10efc5247501f26ca4f977a7980
+
+% 4 1 0 065fd54bc74b1bc914fefc3a3cfaaae3
+
+% 5 1 0 0b7a6e486e32887808b94c2b3d119650
+
+% 6 1 0 14a2c1800a6118510329558f1958e311
+
+% 7 1 0 0c48a76f74897ae30c4ff04f5bb895c3
+
+% 8 1 0 1a4977a9361811f9150698a4a26c482a
+
+% 9 1 0 1bbe80933d01774304eea9219846f05a
+
+% 10 1 0 1bb479cc3e71c18111b190f0a526558e
+
+% 11 1 0 0b7e9cea22e94edc0b5d76e9745ade70
+
+% 13 1 0 1ed8762558edf06e17d62ab8f80d766e
+
+% 0 1 0 180f63698d353f231d3d1bcee4189c31
+
+% 0 1 0 078568442019b1a9173dcaa1f22a9acc
+
+% 0 1 0 1e47356470d92fcb1d0ff4f5c807aa7f
+
+% 1 1 0 0369626ffe19ab66037ad0660bee5100
+
+% 0 1 0 194765c16c6d665019b32f897b412e1b
+
+% 0 1 0 0a33aaabb07321d6042a33e8984f6c65
+
+% 0 1 0 118dc962e44081d302a26cf5a5654df0
+
+% 0 1 0 1c8e64c1ca3e3c3414b733c4e69f04c0
+
+% 0 1 0 0b72eccefc8f574c1b0a69645fc70b8c
+
+% 0 1 0 168f78d5b3b6d2790a3294e27ae5c328
+
+% 0 1 0 1801d498ca999b760675c7168d2f443b
+
+% 0 1 0 121fccede81b4f291443c0bdc3db40f7
+
+% 0 1 0 08ae23dd5a5ea6d6084725977f5467f5
+
+% 0 1 0 015e10686e23b02d0e138d266ddac898
+
+% 0 1 0 09dbae3b95a9d00102529567c620b6a0
+
+% 0 1 0 00424f7e1cdbd11008cb16648fcc48b3
+
+% 0 1 0 179aa060674bf1800e53c5d7c28261db
+
+% 0 1 0 0942b31982e342ef09ea2d2735121fea
+
+% 0 1 0 115279f87d0d69380b41c3342b282296
+
+% 1 1 0 01cf3f2cfcb8b2060a7b69463589ac36
+
+@ 0 11 0 194ae79c3c50abba0fc1779739c896a7
++       Setiap sel diukur dengan cara yang sama. Body diikat sekali sebagai metodenya sendiri,
++       dijalankan sepuluh kali tanpa diukur waktunya, lalu dijalankan dalam batch yang ukurannya
++       terus berlipat dua hingga satu batch memakan waktu setidaknya `target/iterations`;
++       sebanyak `warmups` batch penuh menyusul, menyesuaikan ukuran batch menuju durasi itu, dan
++       median dari laju-lajunya menetapkannya. Kemudian sebanyak `iterations` batch berwaktu
++       dijalankan, dengan garbage collection diminta di antara masing-masing, dan alokasi selama
++       itu dibaca dari penghitung alokasi thread milik JVM. Hasil setiap operasi ditulis ke sebuah
++       sink yang tidak dapat ditembus oleh JIT, sehingga body yang nilainya tidak digunakan tidak
++       dieliminasi; body yang masih tidak mengukur apa-apa setelah 2³⁴ pengulangan gagal, karena
++       diduga sebagai kode mati. Hasil setiap sel adalah `Benchmark` probably: waktu total dan
++       rata-rata, minimum, maksimum, simpangan baku, interval kepercayaan, byte yang dialokasikan
++       per operasi, dan, bila diberi `OperationSize`, ukuran dan laju sebuah operasi.
+
+@ 0 7 0 09f4a0442d1cb12a1ef774deb2a25c03
++       Parameter-parameter konstruktor menetapkan JVM pengukuran. `heap` mengatur baik `-Xms`
++       maupun `-Xmx` (dalam sintaks `-Xmx`, `t"256m"`; bawaannya `1g` yang tetap); `cpus`
++       membatasinya pada sejumlah prosesor itu (lihat `BenchmarkDevice#invoke` untuk apa yang
++       dilakukannya di setiap platform); dan `gc` menamai collector dalam sintaks
++       `-XX:+Use<gc>GC` (`t"G1"`, `t"Z"`; bawaannya `Serial`, yang jeda-jedanya single-threaded
++       dan deterministik cocok untuk microbenchmark). Body yang menjalankan runtime fiber atau
++       banyak virtual thread sebaiknya meminta `gc = t"G1"` dan heap berukuran sesuai yang
++       digunakan oleh harness milik pesaingnya.
+
+@ 0 2 0 199ad109a3db72350bc1d9ad6b0e5258
++       Sebuah `Bench` membutuhkan `Classloader`, `Environment`, dan `BenchmarkDevice` di tempat ia
++       dibuat. Baris-baris benchmark adalah baris yang dipilih oleh switch `--bench` milik fume.
+
+% 1 1 0 0fc2368eae29db751af35f142748e3af
+
+% 1 1 0 1f0be51406acad4f16518b610b4ce975
+
+% 0 1 0 0e403d9e5d6f2a3418dd853ada1269fc
+
+% 1 1 0 0424f690b7e606e015fcd5366f8fde2e
+
+@ 0 1 0 142373299b764d8c1f1ccf3cec19424a
++   entry .Plan   benchmark yang bernama dan terkonfigurasi, menunggu body ber-quote-nya atau sumbu-sumbu tempat ia disebar
+
+% 1 1 0 186f339183e2551003c893de75c3de53
+
+@ 0 2 0 16dda84513dbfaab10cfa75a92973ca6
++         Sebuah `Plan` adalah apa yang dikembalikan `Bench#apply`: nama, tag, dan pengaturan
++         benchmark, bersama `Bench` yang akan menjalankannya. Ia digunakan dengan salah satu dari
++         tiga cara:
+
+@ 0 5 0 1016b90878ba8a681fc38d22ba606702
++         - diterapkan langsung pada body ber-quote, `plan('{ … })`, untuk satu pengukuran;
++         - disebar `over` satu atau dua sumbu, dengan body yang memetakan setiap nilai sumbu (atau
++           pasangan nilai) ke body ber-quote, untuk satu pengukuran per nilai — ditampilkan
++           sebagai satu baris sel, atau tabulasi silang untuk dua sumbu;
++         - diberi `OperationSize` per sel dengan `sized` terlebih dahulu, lalu disebar `over`.
+
+@ 0 2 0 1ab107c8d90ff6e40ac9a4070790131b
++         Diamati saat sebuah plan berkembang: satu pengukuran, lalu satu per implementasi, lalu
++         satu per implementasi dan input, dengan setiap sel diberi ukuran sesuai input-nya.
+
+% 2 1 0 0dda004d987de2720908baa7841e0e4d
+
+% 3 1 0 00c46d8a90f1145e15f87479f43581b2
+
+% 1 1 0 147cde430ef7ec391f9a15f41aff2bcd
+
+@ 0 1 0 0b5397b6f7e0196f09a7d4485170274d
++           label Satu pengukuran
+
+% 1 1 0 12e1f8a52ca3f393103bbd8d8f877cc7
+
+% 0 1 0 104403956ec9806b03193f1763a4bbae
+
+% 0 1 0 0a12d0b765427bfd0f865bf1021662a7
+
+% 1 1 0 18362320d373d6990c879862612f6dd5
+
+@ 0 1 0 194eae04b05e96c4191ce63d44d8ba4c
++           label Satu pengukuran per implementasi, terhadap sebuah baseline
+
+% 1 1 0 14f277f60f1cb8400de684ef55b005ae
+
+% 2 1 0 0e535bc6591f2ac80bb989fe2a2f99ec
+
+% 0 1 0 0c9f4125313dbbf6009a0aeee0e396c2
+
+% 0 1 0 05b0a463719f4f18010619f803b9963f
+
+% 0 1 0 0639917274254f39093aeeaec2a36063
+
+% 1 1 0 011c05e1705d1fd91910f89f8d865430
+
+@ 0 1 0 13c3139364b3b8a31b148d0faf33a212
++           label Satu per implementasi dan dokumen, masing-masing diberi ukuran sesuai dokumennya
+
+% 1 1 0 08542b0bcd2177a8065d8c7257acba45
+
+% 2 1 0 167c8df4c5de5b6e09f2c70c85de88ee
+
+% 0 1 0 0525edb0503a5a191865fb0bdc0901e8
+
+% 0 1 0 1bb2dbe2f3233b560d500a86c57f6ce2
+
+% 0 1 0 13400330a2dfb5630263942350a4c984
+
+% 0 1 0 10e76d2c2b29565e174f67ab0e320537
+
+% 0 1 0 1940d26a898cd59c070fa55acd386cd2
+
+% 1 1 0 02ed7059a6e2a970004cbad4051f965e
+
+% 0 1 0 04719a2cdfefd91e14fe0fa75b6e4fb6
+
+% 0 1 0 01752734f8d2128a1db183fb54714d6e
+
+% 1 1 0 0d1e1e129980b1540f59a0618cb30fe4
+
+% 0 1 0 02b3f8837790cfd507f6579e8f350178
+
+% 1 1 0 04a05fba78c94a9105eab767b48627ad
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 5 0 039e33188b2841d0021edb6f69528d91
++         Setiap sel dari sebuah plan di-stage dan dikirim secara tersendiri, tetapi sel-sel yang
++         pohon hasil stage-nya sama — yang hanya berbeda pada nilai yang di-splice dengan `$` —
++         berbagi satu kompilasi, dan setiap implementasi yang berbeda dikompilasi sekali. Nilai
++         yang di-splice ke dalam body dibawa melalui `References` milik superlunary, dan
++         diekstraksi sekali per eksekusi.
++     entry .Uniaxial   plan yang sel-selnya atas satu sumbu masing-masing diberi `OperationSize` sendiri
+
+% 1 1 0 1a9fec72808f21bd133d6d3ebe7286ea
+
+@ 0 11 0 1e3568db8f26111600b6e0afff944c71
++           Apa yang dikembalikan `Plan#sized` untuk fungsi atas satu nilai. `#over`-nya mengukur
++           setiap nilai sumbu yang terdefinisi, dengan ukuran setiap sel ditentukan oleh `#size`;
++           sel yang fungsinya menjawab `Unset` kembali menggunakan `operationSize` milik plan.
++       entry #plan   plan yang pengaturannya diambil oleh setiap sel
++       entry #size   ukuran sel untuk sebuah nilai sumbu, atau `Unset` untuk ukuran milik plan
++       entry #over   satu pengukuran per nilai sumbu yang terdefinisi, masing-masing diberi ukuran oleh `#size`
++           Seperti `Bench.Plan#over` untuk satu sumbu. Body-nya adalah fungsi parsial dari nilai
++           sumbu ke body ber-quote: nilai yang tidak terdefinisi baginya menjadi celah dalam baris,
++           yang diperiksa tanpa men-stage apa pun. Jika plan memiliki `baseline` di antara
++           nilai-nilai sumbu, sel itu dilaporkan sebagai jangkar tempat sel-sel lain dibandingkan.
++     entry .Biaxial   plan yang sel-sel tabulasi silangnya masing-masing diberi `OperationSize` sendiri
+
+% 1 1 0 0f8394cbc60800db14b4f3a4ecc194e4
+
+@ 0 28 0 062595539d48454517fd017fb628ac9e
++           Apa yang dikembalikan `Plan#sized` untuk fungsi atas dua nilai. `#over`-nya mengukur
++           setiap kombinasi dua sumbu yang terdefinisi, dengan ukuran setiap sel ditentukan oleh
++           `#size`, dan `operationSize` milik plan di mana pun fungsinya menjawab `Unset`.
++       entry #plan   plan yang pengaturannya diambil oleh setiap sel
++       entry #size   ukuran sel untuk sepasang nilai sumbu, atau `Unset` untuk ukuran milik plan
++       entry #over   satu pengukuran per kombinasi dua sumbu yang terdefinisi, masing-masing diberi ukuran oleh `#size`
++           Seperti `Bench.Plan#over` untuk dua sumbu. Body-nya adalah fungsi parsial dari
++           sepasang nilai sumbu ke body ber-quote, sehingga kombinasi yang tidak masuk akal
++           dibiarkan sebagai celah. `baseline` dicari di antara nilai-nilai sumbu pertama, lalu
++           sumbu kedua.
++     entry #bench   `Bench` yang men-stage dan menjalankan pengukuran-pengukuran plan
++     entry #name   nama benchmark, sebagai `Message`
++     entry #tags   tag yang melabeli benchmark untuk pemilihan dan pengecualian, seperti `slow`
++     entry #target   waktu pengukuran target, sebagai hitungan nanodetik bertipe `Long`
++         `target` yang diberikan kepada `Bench#apply`, sebagai durasi generik. Ia dibagi di
++         antara batch-batch berwaktu, dan diskalakan oleh pengali durasi runner sebelum dipakai.
++     entry #operationSize   ukuran satu operasi, untuk laju throughput, atau `Unset`
++     entry #iterations   berapa banyak batch berwaktu yang dijalankan setiap sel: lima kecuali diatur
++     entry #warmups   berapa banyak batch kalibrasi penuh yang mendahului batch berwaktu: sebanyak `#iterations` kecuali diatur
++     entry #confidence   persentil interval kepercayaan yang dilaporkan: 95 kecuali diatur
++     entry #anchor   nilai sumbu yang selnya menjadi pembanding bagi sel-sel lain, atau `Unset`
++     entry #comparison   bagaimana sel-sel lain dibandingkan dengan jangkar: sebuah `Baseline` probably
++         Statistik mana yang dibandingkan (`Min`, `Mean`, atau `Max`), sebagai laju atau waktu,
++         dan apakah perbandingannya geometris atau aritmetis; `Baseline()` membandingkan laju
++         rata-rata geometris.
++     entry #apply   satu pengukuran dari sebuah body ber-quote
++         `plan('{ … })` men-stage body, menjalankannya pada perangkat milik plan, dan menyertakan
++         satu `Benchmark` dalam laporan, kecuali runner tidak memilihnya, dalam hal itu tidak ada
++         yang di-stage. Body-nya adalah ekspresi ber-quote bertipe apa pun, yang dibangun dengan
++         `References` milik superlunary dan `Quotes` staging dalam konteks.
+
+% 2 1 0 0dc99f54069f8fd0193629dfafa1f661
+
+% 3 1 0 0c392f2c064107b7131ff7b6399a84aa
+
+% 4 1 0 11a42567c4d8344a1b4264cb60ec73cb
+
+% 0 1 0 137cc79651f187010240b5a9a8b1d647
+
+% 0 1 0 1bfa8d33794acead0ed6300dde116a62
+
+% 1 1 0 18d2e7571d3f26cf18782cc5a23c9365
+
+@ 0 14 0 09cf3d8f70dbc4520d44a62afe2c88bf
++     entry #sized   memberi setiap sel `OperationSize`-nya sendiri, berdasarkan nilai atau nilai-nilai sumbunya
++         `plan.sized((value: A) => …)` mengembalikan `Bench.Plan.Uniaxial`, dan
++         `plan.sized((left: A, right: B) => …)` mengembalikan `Bench.Plan.Biaxial`, yang `over`-nya
++         kemudian mengukur sumbu-sumbunya. Parser yang diukur atas dokumen-dokumen dengan panjang
++         berbeda melaporkan ukuran setiap dokumen, sehingga laju sel-selnya dapat dibandingkan
++         meskipun waktunya tidak. Sel yang fungsinya menjawab `Unset` menggunakan `operationSize`
++         milik plan. Tipe parameter lambda harus ditulis, agar overload-nya terpilih.
++     entry #over   satu pengukuran per nilai sumbu yang terdefinisi, atau per kombinasi dua sumbu
++         `plan.over(axis)(body)` menerima sebuah `Axis` (`Axis(t"limit")(1000, 4000)`) dan fungsi
++         parsial dari setiap nilainya ke body ber-quote; `plan.over(first, second)(body)` menerima
++         dua sumbu dan fungsi parsial atas pasangan, lalu menampilkan tabulasi silang. Objek
++         pendamping sebuah enumerasi dapat mewakili sumbu dari seluruh case-nya —
++         `plan.over(Summation)` — di posisi mana pun. Nilai atau pasangan yang tidak terdefinisi
++         bagi body meninggalkan celah, yang ditemukan tanpa men-stage apa pun, dan sel yang tidak
++         dipilih runner dilewati sebelum di-stage.
+
+% 2 1 0 050ee8629b31b49919491d02a6f4500a
+
+% 3 1 0 0ec6041e0ca8ed7f15553a751625eac3
+
+% 4 1 0 0696b6deedefe5a900eaedf4ae74e03e
+
+% 0 1 0 013a450c45c33b19165b4ec1614a5d9b
+
+% 0 1 0 1d3d91ae096bea4e05d54415f7598fa6
+
+% 0 1 0 0a504752dded7f98128ccc94c2da3129
+
+% 0 1 0 01116eadf6457d0919e83e429bb68c4e
+
+% 0 1 0 19288318648803fe1bc203919348690e
+
+% 0 1 0 19600315cf8732cb0435a077841769a3
+
+% 0 1 0 0b5b6edd91829e9f16adfd8a0a76cfdc
+
+% 1 1 0 0b91ab95e9cc16df19a362d76c69718d
+
+@ 0 3 0 1c50901c65247d0d17430f9df3e59413
++         Di sini kedua sel berbagi satu kompilasi, karena keduanya hanya berbeda pada `limit` yang
++         di-splice. Setiap sel berbagi `operationSize` milik plan; `#sized` memberi masing-masing
++         ukurannya sendiri.
++   entry .Error   dimunculkan ketika sebuah perangkat benchmark tidak dapat men-deploy, menjalankan, atau menghapus sebuah pengukuran
+
+% 1 1 0 0601ed45c1a1f7f41c5cff5fc0d8546a
+
+@ 0 5 0 0a313933cb25f88000bf8db55e1f2ce9
++         Galat `↯/s.10.1`: _unable to run benchmarks_. Dimunculkan oleh `BenchmarkDevice` ketika
++         penyalinan JAR hasil stage ke perangkat, peluncuran JVM pengukuran, atau penghapusan JAR
++         gagal, atau ketika JVM pengukuran keluar dengan status bukan nol. `Bench`, `Stress`, dan
++         `Profile` mengonversinya menjadi `Rig.Error` milik superlunary, dengan alasan `Staging`
++         atau `Invocation`, sehingga sebuah suite melihat `Rig.Error`.
+
+@ 0 11 0 05e4e7d66cab319612f06e34c30d164d
++         `LocalhostDevice` meneruskan input hasil stage ke JVM pengukuran sebagai argumen baris
++         perintah, sehingga body yang men-splice nilai yang sangat besar (korpus berukuran satu
++         megabyte atau lebih) dapat melampaui batas panjang argumen sistem operasi dan gagal
++         dengan galat ini.
++   entry #heap   ukuran heap tetap JVM pengukuran, sebagai teks `-Xmx`, atau `Unset` untuk `1g`
++   entry #cpus   berapa banyak prosesor yang boleh digunakan JVM pengukuran, atau `Unset` untuk semuanya
++   entry #gc   collector JVM pengukuran, seperti dalam `-XX:+Use<gc>GC`, atau `Unset` untuk `Serial`
++   entry #Result   tipe hasil sebuah invokasi hasil stage: output itu sendiri
++   entry #Form   bentuk yang dipakai input dan output hasil stage untuk berpindah: `Text`
++   entry #Target   apa yang dihasilkan staging: `Path on Linux` dari JAR yang di-deploy
++   entry #Transport   bagaimana nilai yang di-splice dikodekan untuk JVM pengukuran: `Json`
++   entry #apply   menamai dan mengonfigurasi sebuah benchmark, mengembalikan `Bench.Plan` untuk diterapkan pada body
+
+% 0 1 0 1638b62455698dac06ad99f49cbf930c
+
+% 0 1 0 14e2876a4284c5e212088057a5af69f0
+
+@ 0 2 0 14edb5265077c69d09b54e54760af0df
++       - `name` adalah sebuah `Message`, `m"…"`, dan `tags` melabeli benchmark untuk pemilihan
++         (`n"slow"`, yang membutuhkan `Nominative` milik plane tag diimpor berdasarkan nama:
+
+% 0 1 0 04d93e6e880d38940cf1e1cc8c07cfe6
+
+@ 0 14 0 1dcac95e410b892f11f63135725c004c
++       - `target` adalah waktu pengukuran, durasi apa pun (`1*Second`, `50*Milli(Second)`);
++       - `operationSize` ukuran satu operasi, biasanya kuantitas seperti `4096*Byte`, yang
++         dikonversi oleh `OperationSize.conversion`, untuk angka throughput;
++       - `iterations` jumlah batch berwaktu (lima secara bawaan), dan `warmups` jumlah batch
++         kalibrasi (secara bawaan sebanyak `iterations`);
++       - `confidence` persentil interval kepercayaan: 80, 85, 90, 95 (bawaannya), 96, 97, 98,
++         atau 99;
++       - `baseline` nilai sumbu yang selnya menjadi jangkar perbandingan, untuk plan yang disebar
++         `over` sebuah sumbu, dan `comparison` cara perbandingan dilakukan, sebuah `Baseline`
++         probably.
++   entry #stage   membangun kode yang diukur menjadi JAR dan men-deploy-nya ke perangkat
++       Membundel kode hasil stage dengan executor milik superlunary sebagai titik masuknya,
++       menamai JAR dengan UUID baru, lalu memanggil `deploy` milik perangkat. Kegagalan membangun
++       atau men-deploy dimunculkan sebagai `Rig.Error` dengan alasan `Staging`. `Bench`, `Stress`,
++       dan `Profile` semuanya men-stage dengan cara yang sama; sebuah suite tidak pernah
++       memanggil ini sendiri.
+
+@ 0 1 0 0971a444cb9ba9e80c2c87934ce848fc
++ entry .Stress   tes stres: operasi ber-quote yang dijalankan secara konkuren selama satu jendela, melaporkan memori, GC, dan latensi
+
+% 1 1 0 17b43318962557c70d7f5a5a093113fc
+
+@ 0 7 0 0ba1ba0ddd7a6f850380b9405d341481
++       Jika `Bench` mengukur waktu satu operasi yang diulang pada satu thread, `Stress`
++       menjalankan operasi itu pada `concurrency` worker sekaligus, masing-masing mengulanginya
++       hingga sebuah jendela waktu jam dinding ditutup, dan melaporkan apa yang disembunyikan
++       angka throughput, sebagai `Strain` probably: jumlah worker, operasi yang selesai dan waktu
++       yang dibutuhkan, alokasi total (dan dengan demikian alokasi per operasi), puncak heap, live
++       set yang dipertahankan setelah garbage collection, jumlah dan durasi collection, serta
++       latensi persentil ke-50, ke-90, ke-99, dan ke-99.9 dari sebuah operasi, dari histogram
++       log-linear yang akurat hingga sekitar 3%.
+
+% 2 1 0 0c5632446d90c9280c473b3878b0b6d9
+
+% 3 1 0 10d6990922f5b6090a6bace2819c7684
+
+% 4 1 0 1b0444d1f78dada40bbbceec2d1309b9
+
+% 5 1 0 148d24bcfcb98d740b61a42b75b2a93e
+
+% 6 1 0 1b023298762149cd1c37ea36f949e088
+
+% 7 1 0 0e6a62d31221a37001d3d8b81dd92c0c
+
+% 8 1 0 19fa19239c519a0c1e1776080f7633d9
+
+% 9 1 0 0d980df55aa723e11afbd020742c12eb
+
+% 10 1 0 1cbfaec232b19044170cf93718d5be21
+
+% 11 1 0 094e75bfd1188a0411714df7f8b8f7d7
+
+% 0 1 0 0501b13bd2211d43198087765cafdd33
+
+% 2 1 0 177f5eeaa38e141d08211076ed168377
+
+% 0 1 0 063588d4267db2ba1be3eb3c918c0a53
+
+% 1 1 0 195a4018785235671e201aee7120ff42
+
+% 0 1 0 1ce43691b8ac4cab0da5299cf6553178
+
+% 0 1 0 1f662383de99f12915b87410a26dbeed
+
+% 0 1 0 0bdef44397527184019c66356db144a4
+
+% 1 1 0 1c318f1b27cc792715891085f8566a2a
+
+% 0 1 0 045fd5dbc1645960178e73576b044668
+
+% 1 1 0 0338d8900365daf9175752f80ed0c9a7
+
+% 1 1 0 17fef7a8af285ebf171f5c4ca943bc0f
+
+@ 0 4 0 052f739eda17aac91ed09eb84bf46c1f
++       Satu jendela adalah satu pengukuran. Tiga pengaturan `#apply` mengubahnya menjadi pencarian
++       atas jumlah worker, dengan jumlah untuk setiap jendela dipilih oleh `StressSearch` dari
++       hasil jendela-jendela sebelumnya, dan setiap jendela dilaporkan sebagai sel pada sumbu `N`
++       milik tes, sehingga sebuah pencarian terbaca sebagai kurva terhadap `N` dalam satu tes,
++       bukan sebagai banyak tes:
+
+@ 0 12 0 1cf4ddb3c9ec394a0e3efa23bcd648cf
++       - `sweep` melipatgandakan jumlah worker dari `concurrency` (satu, secara bawaan) hingga
++         `sweep`, berhenti lebih awal pada jendela yang kehabisan memori atau menghabiskan lebih
++         dari separuh waktunya untuk garbage collection — sehingga dalam heap yang terbatas,
++         baris terakhir adalah konkurensi terbesar yang dapat ditopang heap itu;
++       - `threshold` dan `compliance`, yang diberikan bersama, mencari **kapasitas**: jumlah
++         worker terbesar yang dengannya setidaknya `compliance` persen operasi selesai dalam
++         `threshold`, dicari secara biner hingga sekitar 12% lalu dikonfirmasi selama jendela
++         tiga kali lebih panjang, dengan baris yang terkonfirmasi ditandai `sustained`;
++       - `refine` mencari jumlah yang **optimal** alih-alih pangkat dua atau jumlah memenuhi
++         syarat yang terbesar: jumlah terkecil yang throughput-nya berada dalam 5% dari yang
++         terbaik — puncak dari kurva yang memuncak, atau lutut dari kurva yang mendatar — diukur
++         ulang selama jendela yang diperpanjang dan ditandai `sustained`.
+
+@ 0 5 0 177ac85618ebbe4c104e3af3473a2f85
++       Thread-thread worker adalah jenis yang di-fork oleh `Threading` dalam cakupan: di bawah
++       `threads.virtualThreads`, pengukuran berkonkurensi tinggi memultipleks worker-worker-nya
++       di atas pool pembawa, sebagaimana dilakukan aplikasi yang sangat konkuren. Alokasi tetap
++       diperhitungkan sepenuhnya dalam kedua cara. Worker yang operasinya melempar eksepsi
++       menggagalkan jendelanya, yang dilaporkan sekali di standard error, alih-alih mencetak trace
++       untuk setiap worker.
+
+@ 0 4 0 00092d16cd4d51641fe64777697ded1a
++       `heap`, `cpus`, dan `gc` milik konstruktor menetapkan JVM pengukuran seperti pada `Bench`;
++       beban kerja multi-thread yang jenuh dan mengukur latensi ekor sebaiknya memilih
++       `gc = t"G1"`, agar jeda stop-the-world milik collector Serial tidak mendominasi persentil
++       ke-99. Baris-baris stres dipilih dengan switch `--stress` milik fume, bukan `--bench`.
+
+% 0 1 0 0d553e4a50ec2ffd0d2d4e429e3f68d2
+
+% 0 1 0 1c72aea31cb3ed901de16e442bd5ffa4
+
+% 1 1 0 1b772b4549d3d32d121f67a9efbf845b
+
+@ 0 8 0 00de051860bc1eae0a15f05b7c7a4780
++   entry #heap   ukuran heap tetap JVM pengukuran, sebagai teks `-Xmx`, atau `Unset` untuk `1g`
++   entry #cpus   berapa banyak prosesor yang boleh digunakan JVM pengukuran, atau `Unset` untuk semuanya
++   entry #gc   collector JVM pengukuran, seperti dalam `-XX:+Use<gc>GC`, atau `Unset` untuk `Serial`
++   entry #Result   tipe hasil sebuah invokasi hasil stage: output itu sendiri
++   entry #Form   bentuk yang dipakai input dan output hasil stage untuk berpindah: `Text`
++   entry #Target   apa yang dihasilkan staging: `Path on Linux` dari JAR yang di-deploy
++   entry #Transport   bagaimana nilai yang di-splice dikodekan untuk JVM pengukuran: `Json`
++   entry #apply   menjalankan tes stres atas body ber-quote: satu jendela, sapuan, pencarian kapasitas, atau penyempurnaan
+
+% 0 1 0 1cb09e8438ae5c73091f2172c595f5ef
+
+@ 0 8 0 0917700994ea5353108986174cdf4f22
++       - `target` adalah panjang setiap jendela, durasi apa pun, yang diskalakan oleh pengali
++         durasi runner; `threshold`, sebuah kriteria latensi alih-alih rentang waktu, tidak
++         diskalakan;
++       - `concurrency` adalah jumlah worker, atau jumlah pertama dari sebuah pencarian (satu
++         secara bawaan);
++       - `sweep` adalah jumlah worker terbesar yang boleh dicapai pencarian (1024 untuk pencarian
++         kapasitas tanpa nilai ini);
++       - `threshold` dan `compliance` (sebuah persentase) bersama-sama menetapkan sasaran latensi;
++         memberikan hanya salah satunya adalah kesalahan pemrograman, dan menimbulkan panic;
++       - `refine` mencari jumlah worker yang optimal.
+
+@ 0 5 0 1ca59d92009242a601f7560083c527b0
++       Body-nya adalah ekspresi ber-quote, seperti pada `Bench.Plan#apply`. Tes menyatakan sumbu
++       `N`-nya, yang dibatasi oleh `concurrency` dan `sweep`, sebelum apa pun berjalan, sehingga
++       sebuah host dapat menawarkan batasan `N` dalam daftar, dan durasi yang diharapkannya adalah
++       satu jendela untuk satu pengukuran dan kira-kira logaritmik terhadap `sweep` untuk sebuah
++       pencarian. Jendela yang kehabisan memori tidak dilaporkan; setiap jendela lainnya
++       dilaporkan, termasuk konfirmasi yang gagal.
+
+% 2 1 0 0183f411203548ab144de5ae655cb0e1
+
+% 3 1 0 0ad6bba58ffa1e9c13c9048938e7a847
+
+% 4 1 0 183d14a1fffbd70d041c467695816135
+
+% 0 1 0 0787c35b8b1aeb46028377f3b06dc97d
+
+% 0 1 0 13f11a5c042c9e061c2889397b0650b3
+
+% 0 1 0 156cfb84ebbf3ad71e15b9b5a7e79a51
+
+% 1 1 0 12abbb71609e956c1163d0b64680b89c
+
+@ 1 2 0 1c003e8d559922221275caaec12a9b9d
++   entry #stage   membangun kode yang diukur menjadi JAR dan men-deploy-nya ke perangkat
++       Seperti `Bench#stage`: kegagalan berupa `Rig.Error` dengan alasan `Staging`.
+
+@ 0 1 0 1453596b77fff71a0c828f7b03abd0bc
++ entry .StressSearch   memilih jumlah worker untuk setiap jendela dari pencarian `Stress`, berdasarkan jendela-jendela sebelumnya
+
+% 1 1 0 0dbb760731e1219007356174b544725f
+
+@ 0 3 0 0cd324935e3d10f302a2e92055bf4ac9
++       Pencarian yang dilakukan oleh `Stress` dengan `sweep`, `threshold` dan `compliance`, atau
++       `refine`. Ia berjalan di dalam JVM pengukuran, dipanggil dari loop hasil stage, tetapi
++       merupakan kelas biasa, sehingga sebuah pencarian dapat dites terhadap beban kerja simulasi
++       tanpa men-stage apa pun:
+
+% 2 1 0 04e1c0bd91af91841d4fe29a51d41fc7
+
+% 3 1 0 12aca7ea61edca5802106ec8e50b99d6
+
+% 0 1 0 1decf38be3a89b90130724b706331eeb
+
+% 0 1 0 0e1408fe951bf02d0ba77b069828815d
+
+% 0 1 0 1cd448f9dc5840ca00ae2482faccbc9c
+
+% 0 1 0 0e0e34dbd91f0743135b504087a6644e
+
+% 0 1 0 06df997f6a0a9d1b171dbbeb1fdaf892
+
+% 0 1 0 04be5aaa9aa14b0c0caf616d3db12fbc
+
+% 1 1 0 0abd30175b0aa56e04c79264ea0804ae
+
+@ 0 3 0 1116a2614e1fba671aa16585fbb2ca28
++       Konstruktornya menerima jumlah worker pertama, jumlah terbesar, apakah ada sasaran latensi
++       (SLO), dan apakah perlu melakukan penyempurnaan. Setiap pencarian dimulai dengan sebuah
++       **pendakian**, melipatgandakan jumlahnya, dan mendarat tepat pada batas atas bahkan ketika
++       batas itu bukan pangkat dua:
+
+@ 0 16 0 0e486af33fe771e405baea83f72b4a06
++       - Tanpa SLO, pendakian adalah keseluruhan sapuan biasa, berhenti pada batas atas atau pada
++         jendela yang menghabiskan memori atau mengalami thrashing. Sapuan biasa tidak memiliki
++         pemenang.
++       - Dengan SLO, pendakian berhenti pada jendela pertama yang meleset dari sasaran, dan batas
++         antara jumlah memenuhi syarat terbesar dan jumlah tidak memenuhi syarat terkecil dicari
++         secara biner hingga sekitar 12%. Jumlah memenuhi syarat terbesar dikonfirmasi selama
++         jendela yang diperpanjang, dengan turun sekitar 12% setiap kali, hingga tiga kali, jika
++         konfirmasinya gagal. Jika jendela pertama pun meleset, pencarian berhenti di sana, tanpa
++         pemenang.
++       - Dengan `refine`, setelah pendakian (dan pencarian batas, jika ada) ia memeriksa titik
++         tengah celah-celah di sekitar jumlah layak tercepat hingga celah itu berada dalam sekitar
++         6% — pertama **puncak**, lalu **lutut**, jumlah terkecil yang berada dalam `.Plateau` dari
++         yang tercepat — dan mengukur ulang lutut, jumlah di bawahnya, dan puncak selama jendela
++         yang diperpanjang. Yang terkecil di antaranya yang berada dalam 5% dari pengukuran ulang
++         tercepat menjadi pemenang. Jika pengukuran ulang puncak tertinggal lebih dari 5%, puncak
++         itu adalah jendela yang kebetulan beruntung: pengukuran ulang menggantikan pengukuran
++         pertama dan pencarian dimulai lagi, hingga `.Restarts` kali. Jendela yang gagal atau
++         meleset dari SLO membatasi pemeriksaan, tetapi tidak pernah menjadi kandidat.
+
+% 0 1 0 1727f9716b5975e80840a6bc7d0a7f80
+
+@ 0 19 0 1da1ed1c889683c8037ea2bc8466d00d
++   entry .MaxProbes   jumlah jendela terbanyak yang dipakai untuk memeriksa sekitar puncak, dan sekali lagi sekitar lutut: 12
++   entry .Plateau   pecahan dari throughput terbaik yang di dalamnya sebuah jumlah dianggap sama baiknya dengan yang terbaik: 0.05
++   entry .Restarts   berapa kali pencarian yang disempurnakan dimulai lagi setelah menemukan puncak yang kebetulan: 2
++   entry .Phase   tahap tempat sebuah pencarian berada, dari pendakiannya hingga selesai
++       `Ascent` melipatgandakan jumlahnya; `Boundary` mencari batas SLO secara biner; `Peak` dan
++       `Knee` memeriksa titik optimal dalam pencarian yang disempurnakan; `Confirmation` mengukur
++       ulang kandidat selama jendela yang diperpanjang; `StepDown` mundur sekitar 12% setiap kali
++       dari konfirmasi yang gagal; dan `Done` mengakhiri pencarian.
++   entry #done   apakah pencarian telah selesai, sehingga tidak ada jendela lagi yang perlu dijalankan
++   entry #current   jumlah worker untuk menjalankan jendela berikutnya
++   entry #extended   apakah jendela berikutnya adalah konfirmasi, yang dijalankan tiga kali lebih lama dari target
++   entry #winner   ordinal jendela pemenang, dengan menghitung setiap jendela yang dicatat mulai dari nol, atau -1
++       Sapuan biasa, dan pencarian yang tidak satu pun konfirmasinya bertahan, tidak memiliki
++       pemenang. Sebuah `Stress` menandai baris jendela pemenang dengan `sustained`.
++   entry #record   mencatat hasil jendela yang baru saja dijalankan dengan `#current` worker
++       `record(throughput, ok, exhausted)`: throughput jendela itu dalam operasi per nanodetik;
++       apakah jendela itu layak — tanpa kegagalan, tanpa kehabisan memori, tanpa thrashing, dan
++       dalam SLO jika ada; serta apakah ia kehabisan memori atau mengalami thrashing, yang
++       mengakhiri pendakian sapuan biasa. Pencarian kemudian memilih `#current` berikutnya, atau
++       selesai.
+
+@ 0 1 0 00ec4294954df0f00e8b2dbd8ae9ebbe
++ entry .Profile   profil: operasi ber-quote yang dijalankan di bawah JFR, melaporkan metode-metode terpanasnya sebagai histogram
+
+% 1 1 0 05e9fb05f87525e00ba9bb00894fb622
+
+@ 0 7 0 0b85ae0c935ed2771a1bebb46d8cfdbf
++       Jika `Bench` mengukur seberapa cepat sebuah operasi berjalan dan `Stress` bagaimana ia
++       berskala, `Profile` mengukur ke mana waktunya pergi. Body dijalankan berulang kali pada
++       satu thread selama durasi target sementara rekaman JFR di dalam proses mengambil sampel
++       eksekusi setiap milidetik, sekaligus merekam sampel metode native, sehingga pipeline yang
++       terikat oleh kode native (misalnya zlib) tidak tersembunyi. Frame teratas setiap sampel —
++       metode yang benar-benar sedang dieksekusi, **self time**-nya — dihitung, dan metode-metode
++       terpanas dilaporkan sebagai `Hotspots` probably, ditampilkan sebagai histogram dengan
++       metode-metode diwarnai menurut paketnya.
+
+% 2 1 0 168cf28ca4a274210149c825641b6d1f
+
+% 3 1 0 0b96a50727d69f1800943beecb4ed5c6
+
+% 4 1 0 009e6974bc7a9d140bbf23ef4574deda
+
+% 5 1 0 18e448b035937a540e9aaf2336a5be23
+
+% 6 1 0 050ac6c00150ee6a0071377a02c910d9
+
+% 7 1 0 16ae5bccd631ddd2106bf5280164e632
+
+% 8 1 0 04cda3c8fefacda11ea91cb47d89acbf
+
+% 9 1 0 0fda860b103ee822025be249c33e4968
+
+% 10 1 0 16f6be2650747dcb16cb4a7b3e2f0561
+
+% 11 1 0 04cd20177a936df817cb3bf7d15c7916
+
+% 13 1 0 048b6e179a3ed06913389570cd560dc0
+
+% 0 1 0 06cf456b7492c4f21084d8d5df471c5a
+
+% 1 1 0 1fab5f48dd2f72f50de12638b0765be0
+
+% 0 1 0 04d3020ceb42d0761788b109d89e9d23
+
+% 0 1 0 1423069f1c30b7c30ed5b0c3a7bc2e63
+
+% 1 1 0 190ca94a7debe5a21a8cffeaa8db0cfa
+
+% 0 1 0 1f5b12279f6e806905fe807d2b53f3f0
+
+% 1 1 0 10f2c4c485c01a6604f8a727dc5fb3b8
+
+% 1 1 0 1e73af66dfd2c3fc07c5133d601755ba
+
+@ 0 6 0 125785145ec5f854142d5e3ef5b76695
++       Sampler eksekusi JFR hanya mengamati thread yang dapat berjalan, sehingga ini adalah profil
++       CPU: waktu yang dihabiskan dalam keadaan diparkir atau menunggu tidak muncul. Namun, ia
++       mengambil sampel dari setiap thread, sehingga thread-thread yang diluncurkan sebuah body
++       ikut diprofilkan. `heap` dan `cpus` milik konstruktor menetapkan JVM pengukuran seperti pada
++       `Bench`; sebuah profil selalu menggunakan collector bawaan perangkat. Baris-baris profil
++       dipilih dengan switch `--profile` milik fume: `--bench` saja tidak menjalankannya.
+
+% 0 1 0 115fbdc33a1fefee14498e416da9bb9e
+
+% 1 1 0 1a667f14b1126ddd04f250c229b712f1
+
+@ 0 11 0 134f42024d28626c1f0afab0103f1f9d
++   entry #heap   ukuran heap tetap JVM pengukuran, sebagai teks `-Xmx`, atau `Unset` untuk `1g`
++   entry #cpus   berapa banyak prosesor yang boleh digunakan JVM pengukuran, atau `Unset` untuk semuanya
++   entry #Result   tipe hasil sebuah invokasi hasil stage: output itu sendiri
++   entry #Form   bentuk yang dipakai input dan output hasil stage untuk berpindah: `Text`
++   entry #Target   apa yang dihasilkan staging: `Path on Linux` dari JAR yang di-deploy
++   entry #Transport   bagaimana nilai yang di-splice dikodekan untuk JVM pengukuran: `Json`
++   entry #apply   memprofilkan body ber-quote selama durasi target, melaporkan metode-metode terpanasnya
++       `profile(name, tags*)(target, frames, inclusive)(body)`: `target` adalah lamanya perekaman,
++       durasi apa pun, yang diskalakan oleh pengali durasi runner; `frames` membatasi berapa
++       banyak metode yang dilaporkan (25 secara bawaan); dan `inclusive` menghitung satu sampel
++       untuk setiap metode berbeda pada stack-nya alih-alih hanya frame teratasnya.
+
+@ 0 8 0 17b115bc28d0ec220683d50a36942ab9
++       Profil inklusif memberikan porsi waktu setiap metode yang dihabiskan di dalamnya **atau di
++       dalam apa pun yang dipanggilnya**, yang menemukan biaya yang tersembunyi di dalam metode
++       yang dipanggil atau tersebar di beberapa metode — misalnya konstruktor string yang
++       di-inline ke dalam loop hasil generasi — yang oleh histogram self-time dialamatkan ke
++       tempat lain. Porsi-porsinya kemudian berjumlah lebih dari keseluruhannya, dan frame-frame
++       terluar menunjukkan hampir 100%. Nama metode dan kelas dilaporkan dalam bentuk kode
++       sumbernya, dengan mangling kompiler dibatalkan.
++   entry #stage   membangun kode yang diukur menjadi JAR dan men-deploy-nya ke perangkat
++       Seperti `Bench#stage`: kegagalan berupa `Rig.Error` dengan alasan `Staging`.
+
+@ 0 1 0 122794e79e95a63b07b8a9c22352b6fb
++ entry .BenchmarkDevice   tempat JVM pengukuran berjalan: mesin lokal, atau host yang dijangkau melalui SSH
+
+% 1 1 0 07ebe0009706e42a1b23ae3aa2fd361d
+
+@ 0 4 0 0eec77e39b3a2d5611a42db0baded16a
++       Sebuah `BenchmarkDevice` men-deploy JAR hasil stage, meluncurkan JVM untuk menjalankannya
++       dengan input tertentu, mengembalikan output-nya, dan menghapus JAR itu. `Bench`, `Stress`,
++       dan `Profile` masing-masing menerimanya sebagai nilai kontekstual saat dibuat, sehingga
++       sebuah suite memilih perangkatnya sekali, sebagai given:
+
+% 2 1 0 10d7391824e4ce2b1f83f5f065aef55a
+
+% 3 1 0 19b473b41b6079ef1e1980051d70f277
+
+% 5 1 0 092e880b2ec25e050b994ee4e695c432
+
+% 6 1 0 1d222192963f8caf07ee966263868b39
+
+@ 0 5 0 150170a6d7d8f68b18f19c0f208737a2
++       `LocalhostDevice` menjalankan JVM pada mesin lokal; `NetworkDevice` menyalin JAR ke host
++       remote dengan `scp` dan menjalankannya dengan `ssh`, dan `session`-nya memultipleks setiap
++       operasi di atas satu koneksi SSH. Perangkat pada mesin Linux yang tenang dan khusus
++       memberikan angka yang paling stabil, dan merupakan satu-satunya jenis yang padanya `cpus`
++       menetapkan proses ke core-core tertentu. Setiap operasi memunculkan `Bench.Error` bila
++       gagal.
+
+@ 0 3 0 1063f6e53d5ed12504854a8dbaa2469f
++       JVM pengukuran diluncurkan dengan heap tetap (`-Xms` dan `-Xmx` keduanya `1g` kecuali
++       `heap` diberikan), heap-nya di-pre-touch, dua thread kompiler JIT, dan collector Serial
++       kecuali `gc` diberikan.
+
+% 0 1 0 0abd61e249b9fe3213519bde9da1b082
+
+% 1 1 0 142520e7623eaa2104e26498485df1ae
+
+% 0 1 0 1a66efb3a26dc89b12bcf0a066996bdd
+
+@ 0 5 0 18deae3f757311da0a3ae58bf5db33a3
++   entry #deploy   membuat JAR hasil stage tersedia di perangkat, dengan nama dari UUID-nya
++       Memunculkan `Bench.Error` jika JAR tidak dapat disalin ke sana.
++   entry #invoke   menjalankan JAR hasil stage dalam JVM baru di perangkat dengan satu input, dan mengembalikan output-nya
++       `invoke(path, input, heap, cpus, gc)` memunculkan `Bench.Error` jika JVM tidak dapat
++       diluncurkan atau keluar dengan status bukan nol.
+
+@ 0 12 0 0d46d42e97863bef09c5e0bce3718825
++       - `heap` menimpa ukuran heap tetap, dalam sintaks `-Xmx` (`t"256m"`), untuk `-Xms` maupun
++         `-Xmx`; jika tidak diatur, nilainya `1g`. Heap yang terbatas menunjukkan apa yang dapat
++         ditopang sebuah beban kerja dalam jumlah memori yang kecil dan tetap.
++       - `cpus` membatasi JVM pada sejumlah prosesor itu dengan `-XX:ActiveProcessorCount`, yang
++         menentukan ukuran thread GC dan JIT serta setiap pool yang diturunkan dari jumlah
++         prosesor yang tersedia. Pada `NetworkDevice` Linux, proses itu juga ditetapkan ke
++         sejumlah core itu dengan `taskset`; di tempat lain, termasuk pada `LocalhostDevice`
++         macOS, thread platform tetap dijadwalkan di seluruh core, sehingga batas itu hanya
++         bersifat anjuran.
++       - `gc` menamai collector dalam sintaks `-XX:+Use<gc>GC` (`t"G1"`, `t"Parallel"`, `t"Z"`);
++         jika tidak diatur, nilainya `Serial`.
++   entry #undeploy   menghapus JAR hasil stage dari perangkat
++       Memunculkan `Bench.Error` jika JAR tidak dapat dihapus.
+
+@ 0 1 0 097e7cc8b54c0fe00a5482d4c9c12d95
++ entry .LocalhostDevice   perangkat benchmark yang menjalankan setiap JVM pengukuran pada mesin lokal
+
+% 1 1 0 07662c9930f20a1106fadc9524e71572
+
+@ 0 4 0 1cba31ac24d3473c07c8ed11a8aca0d6
++       Men-deploy dan menghapus JAR tidak melakukan apa-apa, karena JAR hasil stage sudah berada
++       di sistem berkas lokal, dan `invoke` meluncurkan `java` yang ada di path secara langsung.
++       Standard error milik JVM pengukuran diwariskan, sehingga diagnostiknya — stack trace dari
++       worker yang gagal — muncul saat terjadi, dan tidak dapat memenuhi pipe yang tidak dikuras
++       lalu menghentikan harness.
+
+% 2 1 0 02132e0249c0dadf1a3ddde244232650
+
+% 3 1 0 1a18b33033f475aa05dd98d4f4b53a08
+
+% 5 1 0 1afc4338cf4fb2cf1538dcd1b114d693
+
+% 6 1 0 07d5980d7bfad05e124deefd1b958767
+
+@ 0 4 0 16d9d7f28344f7cb1f35fe9d0982c6f1
++       Input hasil stage mencapai JVM sebagai argumen baris perintah, sehingga body yang
++       men-splice nilai berukuran satu megabyte atau lebih dapat melampaui batas panjang argumen
++       sistem operasi, dan gagal dengan `Bench.Error`. Batas `cpus` hanya bersifat anjuran pada
++       macOS, yang tidak memiliki padanan `taskset`.
+
+% 1 1 0 0eea005aad54e9d419c56fd77ed0e9aa
+
+@ 0 5 0 19adf6255f6a40670d1d2ec09ddfbc80
++   entry .deploy   tidak melakukan apa-apa: JAR hasil stage sudah lokal
++   entry .invoke   menjalankan JAR hasil stage dengan `java` pada mesin lokal dan mengembalikan output standarnya
++       Memunculkan `Bench.Error` jika JVM tidak dapat dimulai atau keluar dengan status bukan nol.
++       Lihat `BenchmarkDevice#invoke` untuk `heap`, `cpus`, dan `gc`.
++   entry .undeploy   tidak melakukan apa-apa: JAR hasil stage dibiarkan di tempat staging menulisnya
+
+@ 0 1 0 00141e54bb7a9ba81969bf3628524c5e
++ entry .NetworkDevice   perangkat benchmark pada host remote, yang dijangkau sebagai seorang pengguna melalui SSH
+
+% 1 1 0 1174d52bb656028709ddde43c660a8da
+
+@ 0 4 0 0ef39549f06042a90044d63ff156a905
++       `NetworkDevice(user, host)` menyalin setiap JAR hasil stage ke direktori home pengguna di
++       `host` dengan `scp`, menjalankannya di sana dengan `ssh` dan `java`, lalu menghapusnya
++       sesudahnya. Ia mengandalkan perintah `ssh` dan `scp` lokal serta konfigurasi dan kunci SSH
++       milik pengguna: koneksinya harus terautentikasi tanpa prompt.
+
+@ 0 4 0 18a8d1c9da2e94191f3907a4327e915c
++       Mesin Linux remote adalah perangkat yang digunakan untuk angka yang tidak boleh terganggu
++       oleh mesin milik pengembang sendiri, dan satu-satunya yang padanya batas `cpus` menetapkan
++       JVM pengukuran ke core-core tertentu, dengan `taskset`. Setiap operasi membayar satu
++       handshake SSH; sebuah `session` membayarnya sekali:
+
+% 2 1 0 040dee9e7f16903c17a27882d36a591f
+
+% 3 1 0 0fe593e3c1c3e4871691cf151e63684c
+
+% 4 1 0 1248ed009b41a26209ccdee9d672c3c7
+
+% 5 1 0 1aba592ed6482619173da2c18b5d53f2
+
+% 1 1 0 08179c3df5912f8c1f58536a294a48ae
+
+% 0 1 0 08a5eb3653039a1f1945c53b0a78e4c9
+
+% 0 1 0 0ead24f05c6609861ccf2c152613cc92
+
+% 0 1 0 08e1bc1e308592700b6608717e244480
+
+% 0 1 0 1c4527fe1977b09e18a89092ac5ef160
+
+% 1 1 0 17882ae01ed89f39014280b3bc87d5d0
+
+@ 0 2 0 06373b73e07431400580430d0b9b89c3
++       Given `NetworkDevice.sessional`, dalam objek pendamping, memungkinkan hal ini, dan
++       membutuhkan `Tactic[Bench.Error]` dalam cakupan untuk pembukaan koneksi.
+
+% 0 1 0 0def39e27e4a60500e00090257aec6c0
+
+% 0 1 0 073f750f4a52a9c2124713f133474230
+
+% 1 1 0 0f2a673c734893690608cb542b5cea3a
+
+@ 0 5 0 0cd756025db6fbaa1d0019c18b14d788
++   entry .sessional   memungkinkan `device.session` membuka satu koneksi SSH termultipleks ke sebuah `NetworkDevice`
++       Instans `Sessional` untuk `NetworkDevice`, dalam cakupan implisit: sebuah
++       `NetworkDeviceSessional`, yang dibangun dengan `Tactic[Bench.Error]` dalam cakupan, yang
++       memunculkan galat jika koneksi master tidak dapat dibuka.
++   entry .Session   perangkat benchmark yang memultipleks setiap operasi di atas satu koneksi ControlMaster OpenSSH
+
+% 1 1 0 0dbf2cb8f598376f1ac6c3df42b08266
+
+@ 0 21 0 1f8cc2ccec86a2231e76d82c6035445e
++         Perangkat yang dipinjamkan `session` milik sebuah `NetworkDevice` kepada bloknya. Ia
++         men-deploy, menjalankan, dan menghapus JAR pada host yang sama dengan `NetworkDevice`-nya,
++         tetapi melalui socket kontrol dari koneksi master yang dibuka sekali, sehingga tidak ada
++         operasi yang membayar handshake SSH-nya sendiri. Ia tidak dibuat secara langsung: sesi
++         membuka koneksi, meminjamkan perangkat, dan menutup koneksi saat blok berakhir, baik
++         blok itu mengembalikan nilai maupun melempar eksepsi.
++     entry #deploy   menyalin JAR hasil stage ke host melalui koneksi bersama
++         Memunculkan `Bench.Error` jika penyalinan gagal.
++     entry #invoke   menjalankan JAR hasil stage pada host melalui koneksi bersama, dan mengembalikan output-nya
++         Seperti `NetworkDevice#invoke`, tanpa handshake sendiri. Memunculkan `Bench.Error`.
++     entry #undeploy   menghapus JAR hasil stage dari host melalui koneksi bersama
++         Memunculkan `Bench.Error` jika penghapusan gagal.
++   entry #user   nama pengguna untuk login ke host
++   entry #host   host remote, sebagai `Hostname`
++   entry #deploy   menyalin JAR hasil stage ke direktori home pengguna di host, dengan `scp`
++       Memunculkan `Bench.Error` jika penyalinan gagal.
++   entry #invoke   menjalankan JAR hasil stage pada host dengan `ssh` dan `java`, dan mengembalikan output-nya
++       Memunculkan `Bench.Error` jika koneksi gagal atau JVM keluar dengan status bukan nol. Pada
++       host, batas `cpus` sekaligus mengatur jumlah prosesor JVM dan menetapkan proses ke sejumlah
++       core itu dengan `taskset`, sehingga host harus memilikinya. Lihat
++       `BenchmarkDevice#invoke`.
++   entry #undeploy   menghapus JAR hasil stage dari host, dengan `ssh`
++       Memunculkan `Bench.Error` jika penghapusan gagal.
+
+@ 0 1 0 0d7f11ce0222053510d5c21e46e1c557
++ entry .NetworkDeviceSessional   instans `Sessional` yang membuka sesi SSH bercakupan pada sebuah `NetworkDevice`
+
+% 1 1 0 0291a8e46d3e431f06aa53461dca0b88
+
+@ 0 6 0 0a610454e33dd9d1194655cdfaa927b6
++       Sebuah kelas instans bernama, yang biasanya tidak ditulis tangan: `NetworkDevice.sessional`
++       menyediakannya, dan `device.session` menggunakannya. `#session`-nya membuka koneksi
++       ControlMaster OpenSSH ke host (diautentikasi sekali, dengan socket kontrol di bawah
++       `/tmp`), meminjamkan `NetworkDevice.Session` kepada blok, dan menutup koneksi master saat
++       blok berakhir, baik blok itu mengembalikan nilai maupun melempar eksepsi. Ia menerima
++       `Tactic[Bench.Error]`, yang dimunculkan jika koneksi tidak dapat dibuka; kegagalan
++       menutupnya diabaikan.
+
+% 1 1 0 1856e314226bf7401eba0264cc93ceda
+
+@ 0 6 0 1e0a4febb4434e52022d1809ac9a5425
++   entry #Self   target sebuah sesi: `NetworkDevice`
++   entry #Result   apa yang dipinjamkan sesi kepada bloknya: sebuah `NetworkDevice.Session`
++   entry #session   membuka koneksi master, meminjamkan `NetworkDevice.Session` kepada blok, lalu menutupnya
++       Dipanggil melalui ekstensi `session`, `device.session: session ?=> …`, alih-alih secara
++       langsung. Hasil blok boleh keluar dari sesi; perangkat sesi itu sendiri tidak boleh,
++       karena koneksinya ditutup saat blok berakhir.
+
+@ 0 1 0 1d7a3c228792696e13f64a4f8d67be41
++ entry .OperationSize   ukuran satu operasi yang di-benchmark, yang mengubah waktu menjadi laju throughput
+
+% 1 1 0 007ae37fce5360fc180805ec21e14eea
+
+@ 0 3 0 1ef751b7ea19f00301eb80713e816fd8
++       Benchmark yang memproses data melaporkan lajunya — megabyte atau karakter per detik —
++       selain waktunya per operasi, bila diberi tahu berapa banyak yang diproses setiap operasi.
++       Ukurannya biasanya diberikan sebagai kuantitas, yang diubah oleh `.conversion` menjadi
+
+% 0 1 0 1ff3835f4d7ba4b315862363ea5625c4
+
+% 2 1 0 121c04bcab8e71d718fe549d348ff0c9
+
+% 3 1 0 1ceed2796d9ea1780881021b096ab645
+
+% 4 1 0 1cc1eaeb75b51284026ea0a35a546fef
+
+% 0 1 0 10c05c64b3454b3304d95998ab704c70
+
+% 0 1 0 03643882053a944d04ea9e9188faed74
+
+% 1 1 0 0154b7195b9639381cdf42cc6346a721
+
+@ 0 3 0 1a57474d218dbf6c0c29c519f301ad8c
++       Ukurannya ditampilkan dengan prefiks metrik (`4.2 MB`), demikian pula lajunya (`MB/s`).
++       Ukuran per sel diberikan dengan `Bench.Plan#sized`, untuk benchmark yang sel-selnya
++       memproses jumlah data berbeda, sehingga laju-lajunya dapat dibandingkan meskipun waktunya
++       tidak.
+
+% 1 1 0 1ff036ee7b762dcd1f8b74968b944c74
+
+% 1 1 0 0f4d91832331b0db07efa69913f3c5cb
+
+@ 0 9 0 0679515f859c527c19d07984bfbe8c7d
++   entry .conversion   mengonversi `Quantity` menjadi `OperationSize`, untuk `operationSize` milik `Bench#apply`
++       `Quantity` apa pun dari sebuah ukuran dapat dikonversi, dengan `Decimalizer` dalam cakupan
++       menampilkan ukurannya dan, begitu waktu rata-rata diketahui, lajunya, dalam satuan
++       kuantitas itu per detik. Given ini bersifat `inline`, sehingga tampilannya dielaborasi di
++       tempat kuantitas itu diteruskan, dengan given-given satuan dan prefiks milik pemanggil
++       terlihat: konversi yang tidak inline akan menampilkan `4194304*Byte` tanpa satuan atau
++       prefiksnya.
++   entry #sizeText   ukuran sebuah operasi, ditampilkan untuk dibaca: `4.2 MB`
++   entry #rateText   menampilkan laju, dengan diberi waktu rata-rata sebuah operasi dalam detik: `120 MB/s`
++   entry #value   ukuran sebagai bilangan dalam satuan dasarnya (byte atau karakter), untuk grafik

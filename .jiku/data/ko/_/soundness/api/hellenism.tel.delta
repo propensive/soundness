@@ -1,0 +1,804 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 12bee2bc3c9838e7158f7917e4396ea9
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0ccf5b15834ccf63176d9b066c405314
++ info   타입이 있는 값으로 나타낸 JVM 클래스패스, 클래스로더, 리소스
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 1e88f3f4ee9a3bdc1ca106016954b38f
++     _Hellenism_은 JVM이 코드와 데이터를 찾는 데 쓰는 세 가지, 즉 **클래스패스**(디렉터리,
++     JAR 파일, Java 런타임의 순서 있는 목록), 그것을 검색하는 **클래스로더**, 그 위에 묶인
++     **리소스**를, 표준 API의 null이 될 수 있는 조회와 가변 전역 상태 대신 불변의 타입이 있는
++     값으로 나타냅니다.
+
+@ 0 6 0 07929de551f728680060dd4391d23acb
++     리소스는 `Classpath` 플레인 위의 경로이며, 다른 모든 소스와 같은 `read[Data]`나
++     `read[Text]`로 읽고, `cp"…"` 보간자는 코드가 컴파일될 때 리소스가 존재하는지 검사합니다.
++     클래스패스는 `Classpath.Entry`들을 나열하고 매칭할 수 있는 값이며, 클래스로더는 스레드의
++     가변 상태를 통해 손을 뻗어 얻는 대신 `classloaders` 패키지에서 컨텍스트 값으로 명시적으로
++     선택하는 `Classloader` 값입니다.
+
+% 2 1 0 03aa92509dfc0a0906d34d354a392eac
+
+% 3 1 0 035379338bf7c4a30c5236e4537d4557
+
+% 4 1 0 0b7fe24ed060d90416738e695ead82c0
+
+% 5 1 0 129cd6499d649b541ce5b0be1ee4c964
+
+% 0 1 0 1411f34d13fb367d1e0236b786102c0b
+
+% 0 1 0 13e298346889163216f611080899a62b
+
+% 0 1 0 1cb85992eff189790501232be5c7499e
+
+% 0 1 0 0594fce0d21a83801b4fc34524221219
+
+% 1 1 0 0d6edd22290941910a7c6b1a2fcb5a18
+
+@ 0 1 0 1430411caea1447e182d5f36763cd699
++     이 라이브러리는 각 플랫폼이 할 수 있는 것에 따라 세 개의 소스 집합으로 나뉩니다.
+
+@ 0 9 0 15952544993ab684026e1a91f0e73225
++     - `hellenism.core`: `Classpath`, `Resource`, `cp"…"`, `Classloader`, `ClassRef`,
++       `classloaders` 패키지. JVM, Scala.js, Scala Native용으로 컴파일됩니다. Native에서는
++       프로그램의 클래스패스가 바이너리에 링크되며, `cp"…"` 리소스는 javalib의 내장 리소스에
++       접근합니다.
++     - JVM과 Scala.js에서 `hellenism.core`는 `java.net.URL`, `URLClassLoader`,
++       `ServiceLoader`가 필요한 확장들도 추가로 가집니다: `classloader`, `services`,
++       `javaUrl`, `classpathEntry`.
++     - `hellenism.jvm`: `LocalClasspath`와 파일 시스템이 뒷받침하는 모든 것.
++       `classpathSubstantiable`, `Classloader#classpath`, `Classpath.of`.
+
+@ 0 3 0 0e458ced5d88edc7055229af6b238bdf
++     모든 것이 `soundness` 우산 패키지로 익스포트되며, `classloaders` 선택 패키지는 우산
++     패키지 자신의 것과 병합되므로, 사용자는 `import soundness.*`를 쓴 뒤 클래스로더 하나를
++     이름으로 임포트합니다.
+
+% 0 1 0 02b39a942cf16a4d12b965d64d4a97af
+
+% 0 1 0 1cf1a5047f0dad2900f77bcac2f5dc3b
+
+% 0 1 0 1037987792ad1a5a05212c391d28e6d4
+
+@ 0 1 0 0b17977e313272df12b7f020cad7f33f
++ entry .Classloader   값으로 나타낸 Java `ClassLoader`: 이름을 해석하고, 리소스를 읽고, 자신의 스코프를 한정함
+
+% 1 1 0 1ae3fdc91e7c04850db44ac140e89df8
+
+@ 0 5 0 0a1a6f4bb4bc424d170ff9fc2a6a5d3d
++       `Classloader`는 `java.lang.ClassLoader`를 감싸며, 그 원시 인스턴스는 `#java`입니다.
++       모든 리소스 읽기가 해석의 기준으로 삼는 컨텍스트이며(`Resource`와 `Path on Classpath`를
++       위한 `Streamable` given은 이를 컨텍스트 매개변수로 받음), `classloaders` 패키지의
++       given 가운데 하나를 이름으로 임포트하거나, `classloader`로 `Classpath` 위에 하나를
++       만들어 선택합니다.
+
+@ 0 3 0 14c96479dc9a7e7d02421554577648cc
++       두 클래스로더가 같은 경로를 서로 다른 리소스로 해석하거나, 하나는 아무것도 찾지 못할 수
++       있습니다. 그래서 선택은 결코 암묵적이지 않습니다. `Classloader`는 항상 값이거나
++       스코프에 있는 이름 붙은 given입니다.
+
+% 2 1 0 03f9c57ed15ff4471f349154b3349fda
+
+% 3 1 0 0618d426053bd28b17fbbf99a70f7d42
+
+% 4 1 0 0613797362abbf8f0172843200bdcadc
+
+% 0 1 0 1c7a2e5b7be17cff0014da1e74734c93
+
+% 0 1 0 164d8a41094e1794033143704265e0c1
+
+% 0 1 0 0b415d569d4779fb0f3a1087069acf93
+
+% 0 1 0 1e562c5ebf7bb4df08d7df5c87ba1d9d
+
+% 0 1 0 167b457c560c42001e182b5604eb5d7f
+
+% 1 1 0 17808e5d5de8e69c185985281508d6d1
+
+@ 0 3 0 1171e3f30b46a8921a0d302c8669332c
++       클래스로더는 `Classpath`를 `#Plane`으로 가진 `Findable`이므로, `Path on
++       Classpath`가 존재하는지를 그것에 대해 검사할 수 있습니다(`hellenism.jvm`의
++       `classpathSubstantiable`).
+
+% 0 1 0 002a81abed4817a5076f50f87c7ee76c
+
+% 1 1 0 03051648c9a892ce1a36fee7a925a45c
+
+@ 0 10 0 11733308221d29bc1331e471c8b03d2c
++   entry .threadContext   현재 스레드의 컨텍스트 클래스로더, 값으로
++       호출 시점에 `Thread.currentThread.getContextClassLoader`가 반환하는 클래스로더입니다.
++       `classloaders.threadContextClassloader`는 이것으로 만든 given이며, `#use`는 블록이
++       실행되는 동안 다른 클래스로더를 스레드의 컨텍스트로 설치합니다.
++   entry .apply   어떤 타입을 로드한 클래스로더, `Classloader[T]`로
++       `Classloader[T]`는 `ClassRef[T]`를 통해 `T`의 클래스를 찾고 그것을 로드한 클래스로더를
++       반환하는 매크로입니다. 플러그인의 클래스 가운데 하나로부터 플러그인 자신의
++       클래스로더에 접근하는 방법이며, 프로그램이 자신이 로드된 클래스패스를 찾는
++       방법(`LocalClasspath.of(Classloader[Main.type])`)입니다. 테스트 러너 같은 호스트 아래에서
++       이 클래스패스는 `java.class.path` 속성과 다릅니다.
+
+@ 0 3 0 011e40be859d0b2d0c242df4e15a9609
++       타입은 고유 타입, 객체의 타입, 또는 적용되지 않은 타입 생성자일 수 있으며, 객체나 클래스
++       안에 중첩될 수 있습니다. 매크로는 이를 JVM 바이너리 이름(`Outer$Nested`)으로 해석하는데,
++       점으로 구분된 소스 이름으로 조회하면 실패할 곳입니다.
+
+% 2 1 0 1bffadfb2a79baba1c2b77b652518063
+
+% 3 1 0 1dce2a29f0120fb41dfdb2d8ac4dd193
+
+% 0 1 0 15dcef60f4edd56d12548f179a4fe798
+
+% 0 1 0 08897dbf528b1328002c5c6d46a34d56
+
+% 0 1 0 185772a9c5b1565100180284f2f32c6e
+
+% 1 1 0 00983706f262d0d400c5615e951f970b
+
+@ 0 1 0 1832556137a043db1bdd6829d1b58af8
++   entry .Delegation   로더와 그 부모가 모두 클래스를 제공할 때 어느 쪽이 이기는지
+
+% 1 1 0 171e623a0452ad53156cd91a059ae7a0
+
+@ 0 5 0 0bf28dc271a60d491b1939112c21c581
++         `classloader`로 클래스패스 위에 만든 클래스로더는 자신과 부모가 모두 로드할 수 있는
++         이름을 어떻게 해석할지 밝혀야 합니다. JVM 자체의 순서는 부모를 먼저 참조합니다.
++         반대 순서는 로더 자신의 항목을 선호하며, 이는 플러그인이 가진 공유 라이브러리
++         버전을 호스트의 것과 격리합니다. 둘은 같은 이름에 대해 서로 다른 클래스를 주고 어느
++         쪽도 모든 용도에 맞지 않으므로, 선택은 항상 명시됩니다.
+
+% 2 1 0 0625b5aff3d659db17ef94d26d44a279
+
+% 3 1 0 02f58741c0ab67800052bf95075ec696
+
+% 0 1 0 1fefa01523abd74b132f826dc1bc13e3
+
+% 0 1 0 1c3cc2e80605e5bc1ffb0329a838910f
+
+% 0 1 0 05e39405dfad65ea16b39a889bf2373f
+
+% 0 1 0 102113c6a48f663c12f9a5b531f11512
+
+% 1 1 0 0e0415ef72a159b9058ea37fe63b6a03
+
+@ 0 2 0 1542782908dfa3811a06472e33b1ff70
++         여기서 플러그인은 자신이 대상으로 삼아 작성된 계약을 부모를 통해 보며, 그 밖에 묶어
++         둔 모든 것은 자기 자신의 것입니다.
+
+@ 0 21 0 1791944e68150ce019dd057df17cfa26
++         `Deferential`은 JVM의 표준 순서인 부모 우선입니다. 로더는 자신의 항목을 보기 전에
++         모든 이름을 부모에게 먼저 묻는데, 이는 평범한 `URLClassLoader`가 하는 일이므로,
++         부모가 로드할 수 있는 클래스는 로드되는 코드와 공유됩니다. `Preferential`은 자식
++         우선입니다. 로더는 자신의 항목을 먼저 보고, 찾지 못한 이름에 대해서만 부모에게
++         맡기므로, 클래스패스가 가진 공유 라이브러리 버전이 부모의 것을 가립니다.
++         `Preferential` 로더도 `ClassLoader` 계약을 지킵니다. 클래스를 정의하기 전에 이름별
++         로딩 잠금 아래에서 `findLoadedClass`를 참조하므로, 같은 이름에 대한 두 번째 요청이나
++         그 이름을 두고 경쟁하는 두 스레드가 `defineClass`에 두 번 도달하는 일은 없습니다.
++   entry #java   기반이 되는 `java.lang.ClassLoader`
++       클래스로더를 받는 Java API를 위한 원시 Java 클래스로더입니다. 두 `Classloader`는
++       그 `java` 인스턴스가 같을 때 같은 로더입니다.
++   entry #Plane   이 클래스로더가 경로를 찾는 플레인: `Classpath`
++   entry #parent   부모 클래스로더, 부트스트랩 로더이면 `Unset`
++       부트스트랩 로더를 제외한 모든 JVM 클래스로더는 위임할 부모를 가집니다. 이것은 사슬을
++       한 단계 올라가 `Classloader`로 감싼 것입니다.
++   entry #use   이것을 스레드의 컨텍스트 클래스로더로 삼아 블록을 실행함
++       이 클래스로더를 현재 스레드의 컨텍스트 클래스로더로 설치하고, 블록을 평가한 뒤,
++       `finally`에서 이전 것을 복원합니다. 그래서 클래스로더의 변경은 스레드에 설정된 채
++       남지 않고, 그것이 필요한 코드(플러그인 로딩, 또는 컨텍스트 로더를 읽는 Java
++       라이브러리 호출)에만 정확히 한정됩니다.
+
+% 2 1 0 15954ba5ae7e57eb1b6ea0a3a0334cf3
+
+% 3 1 0 1b82170f335691180bd264930237490d
+
+% 0 1 0 133d2cd3ac8faa4c14b5918c8d16a8a3
+
+% 0 1 0 0197a5dfe7195a821f82baed9fb53e00
+
+% 1 1 0 001d56bcaec738971e7d95d40027371f
+
+@ 0 9 0 1cc4ecb37cf6812f174cd68ba3077867
++   entry #on   이 로더에 있다면, 바이너리 이름으로 클래스를 로드하고 초기화함
++       `Class.forName(name, true, java)`입니다. 클래스는 초기화되며, 로더가 클래스를 찾지
++       못하면 `ClassNotFoundException`을 던지는 대신 결과가 `Unset`입니다. 이름은 JVM
++       바이너리 이름이며, 중첩 클래스와 그 소유자 사이에 `$`가 들어갑니다.
++   entry #resource   리소스의 바이트, 이 로더에 없으면 `Unset`
++       `getResourceAsStream(path)` 전체를 읽고 스트림을 닫습니다. 경로는 Java API가 받는
++       대로 앞의 `/` 없는 상대 경로입니다. 이 메서드는 케이퍼빌리티를 받지 않으므로 결과가
++       아무것도 보유하지 않으며, 읽기를 `safely` 블록 안에 둘 수 있습니다. `#apply`는 결과를
++       로그에 남기는 같은 읽기입니다.
+
+% 2 1 0 171319a60b1357a51bd7e878395362c0
+
+% 3 1 0 10a9b5064ba7b9d901afd20efe3b253b
+
+% 4 1 0 1d6911f7822682280bb5e29eed33bdae
+
+% 0 1 0 08c4c259677d36be104649b59756b7b7
+
+% 1 1 0 10b28c214fa69e881c512adda7e63f12
+
+@ 0 4 0 00a4f6a3239bfe541df0e22ae2a30f25
++   entry #apply   리소스의 바이트, 찾으면 `Classpath.Event`로 로그에 남김
++       `#resource`와 같되, 리소스가 있으면 `fine` 수준으로 `Classpath.Event.ResourceLoaded`를
++       로그에 남깁니다. 스코프에 `logging.silentLogging` 같은 `Classpath.Event is Loggable`이
++       필요합니다.
+
+@ 0 1 0 0f5c228f257ec5191e227196b2455bcf
++ entry .Classpath   클래스패스 플레인의 루트, 그리고 항목의 목록으로서의 클래스패스
+
+% 1 1 0 188e96be514ea8520974c8951367df9e
+
+@ 0 4 0 08d42f384189977c079add2ed2ff429c
++       `Classpath`는 이름을 공유하는 두 가지입니다. **타입**으로서는 클래스패스, 즉 각각
++       `Classpath.Entry`인 `#entries`의 순서 있는 목록이며, `LocalClasspath`와
++       `OnlineClasspath`가 이를 구현합니다. **객체**로서는 클래스패스 **플레인**의
++       루트이므로, 리소스는 이것으로부터 만든 `Path on Classpath`입니다.
+
+% 2 1 0 08650fd1b509410d14ae8725c6efbe14
+
+% 3 1 0 073cca08890ac4501c32a47cfc24fc95
+
+% 4 1 0 0e98a5fd6b9e3be0182f3817c65e0db4
+
+% 5 1 0 19e8e4131e5148f204e569daa2d2530d
+
+% 0 1 0 17ba24f531ff342d0b4c444e501b9719
+
+% 0 1 0 00bf10769997155f1df5ff3d44805085
+
+% 0 1 0 1a5b7236de374db11ef88a6125a7caae
+
+% 1 1 0 1bda7a8a310a6aaf1942dd0d2f328a8f
+
+@ 0 4 0 1ce19ca0c2c38178176e954f2ada5cd5
++       클래스패스 위의 경로는 루트 접두사 없이 `/`로 구분된 텍스트로 인코딩되며, 각 세그먼트는
++       `.Rules`를 따릅니다. `/`가 없고, 숫자로 시작하지 않으며, 문자, 숫자, `_`, `$`, `.`만
++       씁니다. 경로는 스코프의 `Classloader` given을 통해 읽히며(`.streamable`), 그 로더에
++       경로가 없으면 `Classpath.Error`를 발생시킵니다.
+
+@ 0 3 0 1f0fa11e60f6a2c60a96f0037a11e849
++       JVM에서는 확장 `classloader`와 `services`가 클래스패스 위에 클래스로더를 만들고 그
++       서비스 프로바이더를 열거하며, `Classpath.of`는 `URLClassLoader`로부터 클래스패스를
++       다시 읽어 냅니다.
+
+% 1 1 0 0a5413a693be097e1b4acf5fc756125b
+
+% 0 1 0 00043668ea08baf006920fbdee70a118
+
+% 0 1 0 1f2f0d6af614a50602cbf5a2020727d6
+
+@ 0 26 0 156f614fb0240ba90b225aebd5b0bffc
++   entry .Plane   클래스패스 경로의 플레인 타입: `Classpath` 자체
++   entry .Rules   클래스패스 경로의 세그먼트가 될 수 있는 것
++       세그먼트는 `/`를 포함해서는 안 되고, 숫자로 시작해서는 안 되며,
++       `[a-zA-Z0-9_$.]+`와 일치해야 합니다. 클래스 파일이나 패키지 디렉터리 이름이 쓸 수 있는
++       문자들입니다. 규칙을 어기는 경로는 `Path.Error`와 함께 디코딩에 실패합니다.
++   entry .nominative   클래스패스 경로가 `.Rules`를 따르도록 하는 given
++   entry .radical   클래스패스 루트를 텍스트에서 읽고 텍스트로 쓰는 방식
++       루트는 빈 텍스트로 인코딩되므로, 경로는 `/scala/Option.class`로 읽힙니다. 디코딩은
++       `/`로 시작하는 텍스트만 받아들이며, 그렇지 않으면 `Path.Error(InvalidRoot)`로
++       실패합니다.
++   entry .filesystem   `Filesystem`으로서의 클래스패스: `/`로 구분되며, 루트가 하나
++       이름은 `Java classpath`이고, 구분자는 `/`, 자기 자신과 부모 세그먼트는 `.`와 `..`이며,
++       루트가 하나뿐이므로 클래스패스 위의 경로는 항상 절대 경로입니다.
++   entry .Directory   어떤 경로 타입으로든 `Classpath.Entry.Directory`를 만듦
++       `Classpath.Directory(path)`는 `Abstractable across Paths to Text`인 어떤 값(galilei
++       `Path`나 텍스트)이든 받아 그에 대한 디렉터리 항목을 만듭니다.
++   entry .Jar   어떤 경로 타입으로든 `Classpath.Entry.Jar`를 만듦
++       `Classpath.Jar(path)`는 `Abstractable across Paths to Text`인 어떤 값이든 받아 그에
++       대한 JAR 항목을 만듭니다.
++   entry .streamable   스코프의 `Classloader`를 통해 `Path on Classpath`를 바이트로 읽음
++       클래스패스 경로를 `read[Data]`로(또는 `read[Text]`로, 또는 스트림에서 디코딩할 수 있는
++       어떤 타입으로든) 읽을 수 있게 하는 given입니다. `Classloader` given과
++       `Tactic[Classpath.Error]`가 필요하며, 클래스로더에 리소스가 없으면 이 오류가
++       발생합니다.
++   entry .source   `Path on Classpath`를 `Credit`으로 계량되는 스트림으로 읽음
++       `.streamable`과 같되 스코프에 `Buffering`이 있으며, 리소스를 한꺼번에 읽는 대신
++       스트림으로 지연하여 읽기 위한 것입니다.
++   entry .Entry   클래스패스의 항목 하나: 디렉터리, JAR, URL, 또는 Java 런타임
+
+% 1 1 0 1da1f5d3032d0aa002243134c0706280
+
+@ 0 3 0 0992a719f2d385f510864801adc496d2
++         클래스패스 항목이 가리킬 수 있는 곳들의 봉인된 계층 구조입니다. `LocalClasspath`는
++         `Directory`, `Jar`, `JavaRuntime` 항목만 가지므로 그 항목들에 대한 매칭은 `Url`을
++         다룰 필요가 없으며, `OnlineClasspath`는 어떤 항목이든 가질 수 있습니다.
+
+% 2 1 0 02c9920afd30b81d0f1bb12cfa8c2c20
+
+% 3 1 0 10d4bebd494138b3116000dc88f2aac2
+
+% 0 1 0 0265570ae0e9aeea0e1a4dcb651a7819
+
+% 0 1 0 15a9d989353d5fe51f9ad5aa2e61ba04
+
+% 0 1 0 069254b5e478fd6f1d097ab8cb7d1e4e
+
+% 0 1 0 1398845fdbe26dcb04423e7a729dd9b3
+
+% 0 1 0 140affb147a221691f0ee960f7d52841
+
+% 0 1 0 019f3ed5f000a0aa04340fcb4e96be6f
+
+% 0 1 0 0577f2b041fd13b7008b98295ccf87c0
+
+% 1 1 0 0d11feb75641c58f087bf8a5bdb3d59c
+
+@ 0 21 0 16e218b8705263e01ea05951b39ed5ad
++         JVM에서는 `javaUrl`이 어떤 항목이든 `URLClassLoader`가 받는 `java.net.URL`로
++         변환합니다.
++     entry .Directory   클래스 파일과 리소스의 디렉터리, 경로로 지정함
++       entry #path    텍스트로 나타낸 디렉터리의 경로
++       entry #apply   호출자가 고른 경로 타입으로 나타낸 디렉터리
++           `entry[Path on Linux]()`(또는 임의의 `Instantiable across Paths from Text`)는
++           항목의 텍스트로 타입 있는 경로를 만듭니다.
++     entry .Jar   JAR 파일, 경로로 지정함
++       entry #path    텍스트로 나타낸 아카이브의 경로
++       entry #apply   호출자가 고른 경로 타입으로 나타낸 아카이브
++     entry .Url   네트워크로 가져오는 항목, URL로 지정함
++       entry #url     텍스트로 나타낸 URL
++       entry #apply   호출자가 고른 URL 타입으로 나타낸 항목
++           `entry[HttpUrl]()`(또는 임의의 `Instantiable across Urls from Text`)는 항목의
++           텍스트로 타입 있는 URL을 만듭니다.
++     entry .JavaRuntime   JDK 자체의 모듈, `jrt:/` 파일 시스템
++         `java.lang.String`과 JDK의 나머지를 제공하는 항목입니다. 경로가 없습니다.
++         `URLClassLoader`는 `jrt:/`에서 불러올 수 없으므로 `classloader`는 이를 생략하고
++         모든 부모 체인의 루트에 있는 플랫폼 로더에 의존하며, `LocalClasspath#apply`는
++         자신이 렌더링하는 텍스트에서 이를 뺍니다.
++   entry .Error   리소스가 클래스패스에 없을 때 발생함
+
+% 1 1 0 18af1ce1d38109de1dcd11bf13392a61
+
+@ 0 7 0 116e986d89ddd6741f7ecfdd571a4198
++         오류 `↯/s.67.1`: _the resource `path` was not on the classpath_. 스코프에 있는
++         `Classloader`에 리소스가 없을 때 `Resource`와 `Path on Classpath`에 대한
++         `Streamable` given이 발생시킵니다. `cp"…"` 리소스는 컴파일 타임에 컴파일러의
++         클래스패스를 대상으로 확인되므로, 런타임에 이 오류가 나면 프로그램이 다른
++         클래스패스로 실행되었다는 뜻입니다.
++     entry #resource   요청된 경로
++   entry .Event   클래스로더가 리소스를 읽으면서 기록하는 것
+
+% 1 1 0 00ca36c0c7008e7c1bf56b9e3f08fa4f
+
+@ 0 11 0 14aa2e7855a84a9c1dec67948417d962
++         모든 `Event`에는 `Log.Runtime`과 `Log.Resource` 태그가 붙으므로, 로깅 설정에서
++         태그로 이를 고르거나 끌 수 있습니다. `Classloader#apply`는 `ResourceLoaded`를
++         `fine` 수준으로 기록하고, 읽기에 실패하면 `Classpath.Error`를 발생시키기 전에
++         `ResourceMissing`을 경고로 기록합니다. 기록되는 읽기를 위해 스코프에
++         `Classpath.Event is Loggable`이 있어야 하며, `logging.silentLogging`은 이를
++         버립니다.
++     entry .communicable   각 이벤트를 메시지로 렌더링함
++     entry .ResourceLoaded   리소스를 읽었음: _loaded the classpath resource `path`_
++       entry #path   리소스의 경로
++     entry .ResourceMissing   리소스를 찾지 못했음: _the classpath resource `path` was not found_
++       entry #path   리소스의 경로
++   entry #entries   클래스패스의 항목, 검색 순서대로
+
+@ 0 1 0 11fc2278c1574d2700e46ebb914e382b
++ entry .OnlineClasspath   항목을 네트워크로 가져올 수 있는 클래스패스
+
+% 1 1 0 07ef981c1c6b8f841e6b2f050818eee0
+
+@ 0 3 0 021039671a32f58111dfa9170ff09cd2
++       `Url`을 포함해 어떤 `Classpath.Entry`로든 이루어진 `Classpath`입니다.
++       `Classpath.of`는 URL 가운데 `http`나 `https` URL이 있는 `URLClassLoader`로부터 이를
++       만듭니다. 로컬 항목만으로 이루어진 클래스패스는 `LocalClasspath`이며, 그 항목은
++       URL을 배제하도록 타입이 지정됩니다.
+
+% 1 1 0 1455083c2f250d360224d107852e1f61
+
+@ 0 1 0 0eead03e8f9d025804289922c3048b43
++   entry #entries   항목, 검색 순서대로
+
+@ 0 1 0 1466f2c2e872930716a15cd30f567fad
++ entry .Resource   클래스패스의 리소스, `cp"…"`로 이름을 붙이고 컴파일 타임에 확인함
+
+% 1 1 0 0cff020abbf6928201fb19bca19e639e
+
+@ 0 4 0 06be223a6f49780f171b228cdbfe09ed
++       `Resource`는 컴파일러가 존재를 확인한 `Path on Classpath`입니다. 이를 만드는 유일한
++       방법은 `cp"…"` 보간자이며, 그 매크로가 컴파일러 자신의 클래스패스에서 경로를
++       찾습니다. 그 타입은 경로를 리터럴 타입 `Locus`로 담으므로,
++       `cp"/data/table.csv"`는 `Resource { type Locus = "/data/table.csv" }`입니다.
+
+@ 0 1 0 142223e2f2bee0320cd0b255f027441b
++       리소스는 스코프에 있는 `Classloader` given을 통해 다른 소스와 똑같이 읽힙니다.
+
+% 2 1 0 00a58fba81d9a6490c9e915c76836128
+
+% 3 1 0 16794289ff608e680eef4f7e7dff47d0
+
+% 4 1 0 0f859d768410e7fc15c027ac74bf6a94
+
+% 5 1 0 00eb8fdabafec4db1ab9cb7413e10e9e
+
+% 0 1 0 06f141b4d3cc184c17a8610c23011e6b
+
+% 1 1 0 00ef7b5969239e65027bef3c525f0684
+
+@ 0 2 0 183157ea633d8b521abb364b43e3ab90
++       런타임 클래스로더에는 컴파일러의 클래스패스에 있던 것이 여전히 없을 수 있으며, 그
++       경우 읽기는 `Classpath.Error`를 발생시킵니다.
+
+% 0 1 0 068759a4a9971d9f06b891ed378e6e22
+
+@ 0 9 0 05de0e03dc806b1714b06b357bd0a0a8
++   entry .streamable   스코프에 있는 `Classloader`를 통해 `Resource`를 바이트로 읽음
++       리소스를 `read[Data]`, `read[Text]`로, 또는 스트림에서 디코딩할 수 있는 어떤 타입으로든
++       읽을 수 있게 하는 given입니다. 리소스가 없을 때의 `Classpath.Error`는 전술을 통해
++       발생시키지 않고 스코프 없이 던집니다. `cp"…"` 리소스는 컴파일 타임에 확인되었기
++       때문입니다.
++   entry .source   `Resource`를 `Credit`으로 계량하는 스트림으로 읽음
++       `.streamable`과 같으며, 스코프에 `Buffering`이 있을 때 리소스를 지연하여 읽기 위한
++       것입니다.
++   entry .nominable   리소스의 이름: 경로의 마지막 세그먼트, 루트이면 `/`
++   entry #path   클래스패스 플레인에서 리소스의 경로
+
+@ 0 8 0 155197d17f75e49b0100f26b606d6521
++ entry .cp   `cp"…"` 보간자: 코드가 컴파일될 때 확인되는 클래스패스 리소스
++     `cp"/path/to/resource"`는 클래스패스의 리소스에 이름을 붙이고, 코드가 컴파일되는 동안
++     그것이 컴파일러의 클래스패스에 있는지(컴파일러의 스레드 컨텍스트 클래스로더를 통해)
++     확인합니다. 결과는 `Locus` 타입 멤버가 경로의 리터럴 타입인 `Resource`입니다. 유효한
++     클래스패스 경로가 아닌 경로는 컴파일 오류 _hellenism:
++     the path `elsinore` is not a valid classpath path_이며, 컴파일러의 클래스패스 어디에도
++     없는 경로는 또 다른 컴파일 오류 _hellenism: the path `/missing.txt` is not on the
++     classpath_입니다.
+
+% 2 1 0 1e3611f5b8c66a610da73de37c63b0fb
+
+% 3 1 0 1b54f80afb6711671909819193af016f
+
+% 4 1 0 0a236384938b1c640ecaa0be89012f37
+
+% 5 1 0 086516dd3cd6fc2503b999149bf1dd26
+
+% 0 1 0 05c8c07786e9f23711aeccdae94f796d
+
+% 1 1 0 01b7696c7ef4e618114aac027812cab0
+
+@ 0 4 0 136d5a153485d34904b2c8833c844cd3
++     클래스패스 경로는 항상 절대 경로이므로 경로는 `/`로 시작해야 합니다. 매크로는 그렇지
++     않은 경로도 허용하지만 `Classpath` 플레인은 그런 텍스트를 디코딩하지 않습니다. 보간자는
++     `$` 치환을 받지 않습니다. 경로는 컴파일 타임에 확인되므로 리터럴이어야 합니다.
+
+@ 0 1 0 1cc934170b7f146a0de8a60867334c18
++ entry .classloaders   표준 클래스로더, 각각 이름으로 임포트하는 given
+
+% 1 1 0 15b480419c0c515300fcfc148a694547
+
+@ 0 3 0 11d0aafecf6a2b4418b62345ec7e0617
++       어느 클래스로더가 리소스를 해석할지는 스코프에 있는 `Classloader` given이 결정하며,
++       이 선택은 의도적으로 결코 암시적이지 않습니다. `import soundness.*`는 이 가운데
++       아무것도 가져오지 않으므로 하나를 이름으로 임포트합니다.
+
+% 2 1 0 11a1003280b26eea06751e69c3b1f0ab
+
+% 3 1 0 0e1ecc89ba94499f0f3893ddc05f1038
+
+% 4 1 0 1df46ca628ef5b45015bbefe300eecdc
+
+% 1 1 0 10149a22dae1c52e00e52affe77b2295
+
+@ 0 16 0 14218cd1ef2f2fdb04478967e14ae734
++       대부분의 애플리케이션에는 스레드의 컨텍스트 클래스로더가 알맞습니다. 시스템 로더와
++       플랫폼 로더는 JVM 자체의 것이고, `scalaClassloader`는 Scala 라이브러리를 불러온
++       로더입니다. 대신 `classloader`로 `Classpath`에서 만든 클래스로더를 지역 given으로
++       바인딩할 수도 있습니다.
++   entry .threadContextClassloader   현재 스레드의 컨텍스트 클래스로더
++       given이 처음 사용될 때 `Classloader.threadContext`로 만들어지므로, 처음 요청한
++       스레드의 컨텍스트 로더입니다.
++   entry .systemClassloader   JVM의 시스템(애플리케이션) 클래스로더
++       `ClassLoader.getSystemClassLoader`: `java.class.path` 속성에 대한 로더로,
++       애플리케이션 위임 체인의 맨 위에 있습니다.
++   entry .platformClassloader   JVM의 플랫폼 클래스로더
++       `ClassLoader.getPlatformClassLoader`: JDK 자체 모듈의 로더이며, `classloader`로
++       만든 클래스로더의 기본 부모입니다.
++   entry .scalaClassloader   Scala 라이브러리를 불러온 클래스로더
++       `Classloader[List]`: Scala 표준 라이브러리를 불러온 로더로, 평범한 `java -cp`
++       프로세스에서는 애플리케이션 로더이고 플러그인 시스템 아래에서는 호스트의 로더입니다.
+
+@ 0 7 0 170237728b04f339085e864a309d63ef
++ entry .ClassRef   타입에서 찾은 `Class[?]`, `ClassRef[T]`로 씀
++     `ClassRef`는 불투명 타입 `hellenism.internal.ClassRef`이며 여기서 내보냅니다.
++     `ClassRef[T]`는 타입을 그 런타임 클래스로 해석하는 매크로입니다. 고유 타입은
++     `classOf`로 링크되어 호출자 자신이 링크하는 클래스를 바인딩하고, 적용되지 않은 타입
++     생성자는 JVM 바이너리 이름으로 찾습니다. 객체나 클래스 안에 중첩된 타입은 바이너리
++     이름(`Outer$Nested`)으로 해석되므로, 점으로 이은 소스 이름에 `Class.forName`을 쓰면
++     실패할 경우에도 찾을 수 있습니다. `ClassRef(javaClass)`는 이미 가진 클래스를 감쌉니다.
+
+% 2 1 0 1f77be7bccc39e600843cb52241dddc6
+
+% 3 1 0 0e5108815fffbc100634ad4cf4d5ef43
+
+% 0 1 0 17a252165d2916cc083669b75be4ef74
+
+% 0 1 0 1d20ea8577585db61bffab36c325c7e1
+
+% 0 1 0 0b923d2077c190c61c41a69d482ae586
+
+% 0 1 0 0384273ebb0d20131b4d8ff2b194f5ba
+
+% 0 1 0 0e560b0daaa3c5db004b606224db1c99
+
+% 1 1 0 0595cf67f0c61706152303628f399502
+
+@ 0 5 0 095568ae3a7166920e8b6778918e9b20
++     `ClassRef`는 `Class[?]`이므로 클래스의 모든 Java 메서드를 그 위에서 쓸 수 있습니다.
++     `classloader` 확장 메서드는 이를 불러온 `Classloader`를 주고, JVM에서는
++     `classpathEntry`가 이를 불러온 `Classpath.Entry`를 줍니다. 디버그 표현은
++     `Class#toString`의 두 단어짜리 `class java.lang.String`이 아니라 이를 만들어 낼
++     소스인 `classOf[java.lang.String]`으로 표시됩니다.
+
+@ 0 1 0 1aa0905823e1eecd1130233d6c7f711b
++ entry .internal   `cp"…"`, `ClassRef[T]`, `Classloader[T]` 뒤에 있는 매크로 구현
+
+% 1 1 0 0b7b6d3bea03bf7e17649f853802fef3
+
+% 2 1 0 0d8cd42c5b0cd0ae03e03b060368364c
+
+@ 0 3 0 097bd687b13e87b90aa1a8da51a9b1d3
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 매크로에 안정적인 거처를 주기 위해
++       존재합니다. `ClassRef`는 여기서 `hellenism` 패키지로 내보내집니다.
++   entry .ClassRef   타입에서 찾은 `Class[?]`, `hellenism.ClassRef` 참고
+
+% 1 1 0 1c536d4a987b4fb70e0a700ca73282ee
+
+@ 0 14 0 16ddc47cd07eb5de1c5fb6932f28180a
++         매크로 `ClassRef[T]`와 래퍼 `ClassRef(javaClass)`를 갖춘 불투명 타입
++         `ClassRef <: Class[?]`입니다. `hellenism` 패키지 아래의 해당 페이지에 전체
++         설명이 있습니다.
++     entry .apply   `ClassRef[T]`는 타입을 클래스로 해석함, `ClassRef(cls)`는 클래스를 감쌈
++         매크로 형태는 어떤 종류의 타입이든 받습니다. 고유 타입은 `classOf`로 링크되고,
++         적용되지 않은 타입 생성자는 JVM 바이너리 이름으로 찾으며, 클래스가 전혀 없는 타입은
++         컴파일 오류 _hellenism: the type `T` does not have a class_입니다.
++     entry .inspectable   클래스 참조를 `classOf[java.lang.String]`으로 렌더링함
++   entry .classloader   `ClassRef`의 클래스를 불러온 클래스로더
++       `ClassRef`에 대한 확장 메서드로, `classRef.getClassLoader`를 `Classloader`로 감싼
++       것입니다. `Classloader[T]`는 `ClassRef[T].classloader`입니다.
++   entry .classpath   `cp"…"` 뒤에 있는 매크로
++       보간자의 리터럴 부분 하나를 읽어 `Path on Classpath`로 디코딩하고, 컴파일러의
++       컨텍스트 클래스로더에서 찾은 뒤, `Locus` 타입이 그 리터럴인 `Resource`를
++       스플라이스합니다.
+
+@ 0 1 0 0eff47c4bb3fac3b1aae5323b07a8bb8
++ entry .Hellenism2   `ClassRef[T]` 매크로 구현을 담는 트레이트
+
+% 1 1 0 0585fac59cb86cb60eae34660029567c
+
+% 2 1 0 0976f8dcd1015a3102b36e3db20abec7
+
+@ 0 2 0 19c03f141a89f35505c029d739381b0a
++       `internal`에 믹스인되며, 직접 사용하기 위한 것이 아닙니다.
++   entry #makeClass   `ClassRef[T]` 뒤에 있는 매크로: `classOf`나 바이너리 이름으로 타입을 클래스로
+
+@ 0 1 0 06cbd443f11a93da18ec177971879adb
++ entry .classloader   위임 방식과 부모를 골라 클래스패스에 대한 클래스로더를 만듦
+
+% 1 1 0 1fd92abbcc2b098b187b79914331f888
+
+@ 0 5 0 171ce21172f0ab1b1dce2c1008cc396d
++       `Classpath`에 대한 JVM 전용 확장 메서드입니다(클래스패스가 바이너리에 링크되는 Scala
++       Native에는 없습니다). 클래스패스의 항목에 대한 `URLClassLoader`를 만들며,
++       `delegation`이 정하는 대로 `parent`에 위임합니다. `JavaRuntime`은 생략합니다.
++       `URLClassLoader`는 `jrt:/`에서 불러올 수 없고, 어차피 모든 체인의 루트에 있는 플랫폼
++       로더가 JDK를 제공하기 때문입니다.
+
+% 2 1 0 0b9d02ef1e29c0c300a55f9a55cdb3c9
+
+% 3 1 0 176424a20a6d79030cf8becbd49edad4
+
+% 0 1 0 1171c0e1b3cf7f8f02dc484c025579a6
+
+% 0 1 0 12f603e05c9430201ee332dba1010d1f
+
+% 0 1 0 06f5834fb1ede7e406410705f1b765b0
+
+% 1 1 0 13f62a8eeb6d57dc04a579f89b0820ee
+
+@ 0 5 0 0b270d9d97530fab13890f16379d46aa
++       위임 방식은 필수입니다. `Deferential`은 JVM의 부모 우선 순서로, 부모의 클래스를
++       불러온 코드와 공유합니다. `Preferential`은 자식 우선으로, 클래스패스 자신의 라이브러리
++       버전을 부모의 것과 격리합니다. `Classloader.Delegation`을 참고하십시오. 다른 부모를
++       주지 않으면 부모는 플랫폼 클래스로더(`classloaders.platformClassloader`)입니다.
+
+@ 0 1 0 17fb34dcf98997eb0baccccf0a6f5b60
++ entry .services   클래스패스에 선언된 서비스 인터페이스의 프로바이더
+
+% 1 1 0 1ba11817b3897b5e0f45c88d6c72ac47
+
+@ 0 7 0 1736e64eb9c2389f163a7e58ac039642
++       `Classpath`에 대한 JVM 전용 확장 메서드입니다. `classpath.services[Service]`는
++       `java.util.ServiceLoader`를 통해 클래스패스의 항목에서
++       `META-INF/services/<Service>` 아래 등록된 `Service`의 모든 구현을 찾아 각각을
++       인스턴스화하고, 서비스 타입의 `Set`으로 반환합니다. 조회에는 항목에 대한 새
++       `URLClassLoader`를 쓰며, 그 부모는 서비스 클래스 자체의 로더(JDK 인터페이스라면 시스템
++       로더)이므로, 프로바이더는 호출자가 지정한 바로 그 `Service`를 대상으로 링크됩니다.
++       프로바이더는 클래스로 중복이 제거됩니다.
+
+% 2 1 0 040d6c9199fa46f00d746c40b1148c9e
+
+% 3 1 0 125de7e2c41ffd6f1b4f23618cc3cd94
+
+% 0 1 0 078033ed8cc28e4a0aceb695064dafb0
+
+% 0 1 0 170434f2b2cca2c417beebd3db5ca088
+
+% 1 1 0 09a430af649ad82e148854baec33c3d1
+
+@ 0 2 0 07dae88cdfa7a699131a6e3562dd0ca9
++       `Set`은 순서가 없습니다. 프로바이더에 순위를 매겨야 하는 서비스는 자체 키가 필요합니다.
+
+@ 0 3 0 19d54eca064ba1990acebb04e3b72bb3
++ entry .javaUrl   `URLClassLoader`가 받는 `java.net.URL`로 나타낸 클래스패스 항목
++     `Classpath.Entry`에 대한 JVM 전용 확장 메서드입니다. `Directory`나 `Jar`는 경로에서
++     만든 `file:` URL이 되고, `Url`은 쓰인 그대로 파싱되며, `JavaRuntime`은 `jrt:/`입니다.
+
+@ 0 5 0 1c3811b16d7bc9561ec259cbfc25c4fe
++ entry .classpathEntry   클래스를 불러온 클래스패스 항목, 알려진 경우
++     `ClassRef`에 대한 JVM 전용 확장 메서드입니다. 클래스의 보호 도메인의 코드 소스 위치를
++     읽어 `Classpath.Entry`로 분류합니다. `/`로 끝나는 `file:` URL은 `Directory`, 그 밖의
++     `file:` URL은 `Jar`, `http`와 `https`는 `Url`, `jrt`는 `JavaRuntime`입니다. 그 밖의
++     프로토콜의 URL은 `Unset`입니다.
+
+% 2 1 0 006b1ead45b9b40017f1bf81e1e2ffeb
+
+% 3 1 0 18b18c6ad007da6915daf65016db1865
+
+% 0 1 0 11d5dc357ea8c0c61329de5f08363faf
+
+% 1 1 0 1b6a9211dbe34b9811280de85f53807c
+
+@ 0 5 0 1ac5c81bf2c473bf04750db4acae47c1
++ entry .classpathSubstantiable   스코프에 있는 `Classloader`를 통해 `Path on Classpath`가 존재하는지 검사함
++     `hellenism.jvm`에 있는 클래스패스 경로용 `Substantiable` given입니다. `path.existent()`는
++     스코프에 있는 클래스로더에 그 경로의 리소스가 있는지 여부이므로, 프로그램은
++     `Classpath.Error`를 처리하는 대신 선택적 리소스가 있는지 확인할 수 있습니다. 최상위
++     given이므로 이름으로 임포트해야 합니다: `import soundness.classpathSubstantiable`.
+
+% 2 1 0 0b502efd57755b87054435135c3e6791
+
+% 3 1 0 0830bfc0e63f64f2043fa468120bb12f
+
+% 0 1 0 1de130a00a2dd39c0598a5ba4248acaf
+
+% 1 1 0 0fe88d0663365a0c0d026d6d83f7d71f
+
+% 0 1 0 17e84de1c4af3a0b1b26ea2d00faf762
+
+% 0 1 0 0aafbb6234f51e000d7a481a62e4c2cc
+
+% 1 1 0 1ecb27fcc8e8e9be1ae41c3016dced85
+
+@ 0 7 0 15cd4d6d0b03da451e00ba426e8cea48
++ entry .classpath   클래스로더가 불러오는 클래스패스, `URLClassLoader`인 경우
++     `hellenism.jvm`에 있는 `Classloader`에 대한 확장 메서드입니다. 로더와 그 부모를 따라
++     가장 가까운 `URLClassLoader`까지 올라가 그 URL을 `Classpath.of`로 `Classpath`로 다시
++     읽습니다. `URLClassLoader`가 없는 체인은 `Unset`을 줍니다. 테스트 러너처럼 각
++     스위트를 자체 `URLClassLoader`로 격리하는 호스트 아래에서는, `java.class.path` 속성이
++     호스트의 JAR를 가리키는 반면 이것은 스위트의 클래스가 실제로 온 클래스패스입니다.
++     `LocalClasspath.of(classloader)`는 둘을 결합합니다.
+
+@ 0 6 0 0dd5f76d85237e85079aefb8ad6e7868
++ entry .of   `URLClassLoader`의 URL에서 `Classpath`를 다시 읽음, `Classpath.of`로 씀
++     `hellenism.jvm`에 있는 `Classpath` 객체에 대한 확장 메서드입니다. 각 URL은 프로토콜에
++     따라 `Classpath.Entry`가 됩니다(`file:`은 `Directory` 또는 `Jar`로, `http`/`https`는
++     `Url`로, `jrt`는 `JavaRuntime`으로, 그 밖의 프로토콜은 버립니다). 항목 가운데 하나라도
++     `Url`이면 결과는 `OnlineClasspath`이고, 그렇지 않으면 항목이 URL을 배제하도록 타입이
++     지정된 `LocalClasspath`입니다.
+
+@ 0 1 0 11238e4453b5d21e033e4732c1687dea
++ entry .LocalClasspath   로컬 항목만으로 이루어진 클래스패스: 디렉터리, JAR, Java 런타임
+
+% 1 1 0 17b190691e0def84151d087c4e664aa5
+
+@ 0 5 0 1421f9723358be840132be0bac60b2c5
++       실행 중인 프로그램의 클래스패스를 값으로 나타낸 것입니다. 그 `#entries`는
++       `Directory | Jar | JavaRuntime`으로 타입이 지정되므로 이를 매칭할 때 `Url`을 처리할
++       필요가 없으며, `java.class.path` 속성이 담는 텍스트와 서로 변환됩니다.
++       `.decodable`은 속성에서 클래스패스를 읽고 `#apply`는 다시 텍스트로 쓰며, 둘 다
++       플랫폼의 경로 구분자를 쓰므로 스코프에 `System`이 필요합니다.
+
+% 2 1 0 173bbd750d0e0856116abe3fa38b6e3b
+
+% 3 1 0 121d1d4a369d3ab80a0eb825da609db6
+
+% 4 1 0 093b1b8a758105600d29ef3854879447
+
+% 5 1 0 1aeaaf414164721d109c4b3ff0c2ad4f
+
+% 0 1 0 1b26ac17609118b71cef0098ea3bb72c
+
+% 0 1 0 038b2dafa7f56c891ebde31f3d6eea28
+
+% 0 1 0 1592b6629cb6046305439ea9f3c444a3
+
+% 0 1 0 0dd56ad1eb0d4f9d15d4143f76108491
+
+% 0 1 0 0d9a5837ffa4301a17d943d606dec096
+
+% 0 1 0 13917fe114a9f5db066cb7d44e85bf95
+
+% 1 1 0 1075a9fc03aa9bbb148cd79db91883df
+
+@ 0 4 0 1434295166a353b0072a14a52813409e
++       클래스패스는 `apply`로 항목들에서, `of`로 경로 하나에서 만들며, `+ path`로 확장합니다.
++       이 연산은 디스크에 있는 것에 따라 디렉터리나 JAR를 더하고, 이미 있는 항목은
++       무시합니다. 그런 다음 `classloader`와 `services` 확장 메서드가 그 위에 로더를 만들거나
++       그 프로바이더를 열거합니다.
+
+% 0 1 0 04d60c2bb708a5de1a794851288f3be9
+
+% 1 1 0 0fdd5e6c239aa7f51211ee4a2e6cd257
+
+@ 0 11 0 173530ad61fd3bb00021a9ade8ac51a4
++   entry .encodable   클래스패스를 플랫폼 구분자를 쓴 `java.class.path` 텍스트로 렌더링함
++       `path.separator` 속성을 위해 스코프에 `System`이 필요합니다. `JavaRuntime` 항목은
++       속성에 이를 나타낼 표기가 없으므로 버립니다.
++   entry .inspectable   디버그 표현: `classpath⟨/x.jar:/a/b/⟩`, 항상 `:`을 씀
++       `System` 없이 항상 쓸 수 있으므로 `.encodable`이 만드는 플랫폼 텍스트와 혼동될 수
++       없습니다. 항목은 플랫폼과 관계없이 `:`으로 이어지고, `JavaRuntime`은 `‹jrt›`로
++       표시됩니다.
++   entry .decodable   `java.class.path` 텍스트에서 클래스패스를 읽음
++       플랫폼의 `path.separator`로 텍스트를 나눕니다(`System`이 필요하며, 속성이 설정되지
++       않았으면 `Property.Error`를 발생시킵니다). `/`로 끝나는 요소는 `Directory`,
++       `*.jar`에 맞는 요소는 `Jar`, 그 밖의 것은 `Directory`입니다.
+
+% 2 1 0 02e84b279284141a0e3ff1bbfaed4ec1
+
+% 3 1 0 12445cb46146872918f567777170f430
+
+% 4 1 0 173a629a0df123511e954ce1bc729238
+
+% 5 1 0 11b5adc661234ac90145b9b643ef44a6
+
+% 0 1 0 1b16a5c24256e68609a3a312dddf9cc6
+
+% 1 1 0 08a3c9b9ee08a965186347e322a6285b
+
+@ 0 8 0 07d31a7b546e443216cb9b4853eaec74
++   entry .of   클래스로더가 불러오는 클래스패스, 또는 경로 하나의 클래스패스
++       `LocalClasspath.of(classloader)`는 로컬 항목에 대한 `URLClassLoader`가 불러오는
++       클래스패스로, `Classloader#classpath`로 찾으며, 그렇지 않으면 `java.class.path`
++       속성입니다. 자신의 클래스를 실행하기 위해 JVM을 띄우는 코드는 자신의 클래스 하나의
++       클래스로더로 이것에서 클래스패스를 가져와야 합니다
++       (`LocalClasspath.of(Classloader[Main.type])`). 테스트 러너처럼 각 스위트를
++       `URLClassLoader`로 격리하는 호스트 아래에서는 속성이 코드의 JAR가 아니라 호스트
++       자신의 JAR를 가리키기 때문입니다.
+
+@ 0 8 0 01c96b37ab819ac30e233a7ed64e5fbd
++       `LocalClasspath.of(path)`는 경로로 지정한 항목 하나의 클래스패스로, 디스크에 있는
++       것에 따라 `Directory` 또는 `Jar`입니다(그래서 `Path.Error`나 `Io.Error`를 발생시킬
++       수 있고, `DereferenceSymlinks` 정책이 필요합니다). `apply`가 아니라 `of`인 이유는
++       `Classpath.Entry` 하나가 그 자체로 경로이므로 `LocalClasspath(entry)`가 항목들의
++       `apply`와 모호해지기 때문입니다.
++   entry .apply   주어진 항목들의 클래스패스, 순서대로
++       `Classpath.Entry.Directory`, `Classpath.Entry.Jar`,
++       `Classpath.Entry.JavaRuntime` 항목을 검색 순서대로 몇 개든 받습니다. 경로 하나에는
++       `of`를 쓰십시오.
+
+% 2 1 0 004d135a5f17ef87120e7fafb319f8a7
+
+% 3 1 0 06ed5262e20176ee052a319c87bbd2c5
+
+% 0 1 0 1e1787fbe203dbc50653bc6511d8af56
+
+% 1 1 0 073bd3f8c389ca75094fc4d753a3eb5b
+
+@ 0 11 0 01b2f42b3c051ddf0fe8343133d7db35
++   entry .paths   `classpath + path`: 디스크에 있는 것에 따라 디렉터리나 JAR를 더함
++       어떤 경로 타입으로든 클래스패스를 확장하는 `Addable` given입니다. 경로는
++       `Path on Linux`로 읽혀 디스크에서 확인됩니다. 디렉터리는 `Directory` 항목이 되고 그
++       밖의 것은 `Jar`가 되며, 이미 있는 항목이면 클래스패스는 그대로입니다. 스코프에
++       `Tactic[Path.Error]`, `Tactic[Io.Error]`, `DereferenceSymlinks` 정책이 필요합니다.
++   entry #entries   항목, 검색 순서대로, URL을 배제하도록 타입이 지정됨
++   entry #entrySet   `+ path`가 하는 소속 확인을 위한, 집합으로 나타낸 항목
++   entry #apply   플랫폼 구분자를 쓴 `java.class.path` 텍스트로 나타낸 클래스패스
++       `path.separator` 속성을 위해 스코프에 `System`이 필요합니다. `Directory`와 `Jar`
++       항목은 순서대로 이어지고, `JavaRuntime`은 속성에 이를 나타낼 표기가 없으므로
++       버립니다.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 060bbc9e119dc3320a83454349a15995
++ `FilesystemBackend` mengumpulkan stat, open, read, write, list, link, dan delete; semua yang ada
++ dalam API [sistem berkas](/doc/soundness/modules/filesystem.md) didefinisikan dalam istilah operasi-operasi
++ itu. Implementasi `java.nio`, implementasi WASI di atas `wasi:filesystem`, dan implementasi apa pun
++ di masa depan dapat saling dipertukarkan, dan API yang dihadapi pengguna sama sekali tidak
++ menyebut platform. Bentuk yang sama memberi [socket](/doc/soundness/modules/sockets.md) sebuah
++ `SocketBackend`, memberi [kompresi](/doc/soundness/modules/compression.md) mesin DEFLATE per platform, dan
++ memberi [gambar](/doc/soundness/modules/images.md) codec-codecnya.

@@ -1,0 +1,34 @@
+jiku 2 language
+
+% 0 1 0 02cb7cdb6d0fcc0919b4ff6e2c52f898
+
+@ 0 1 0 089f17235b68018f1955c0c68f0bb21b
++ 값을 유효한 UUID로 파싱할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 2 0 0bf121b12e6a71071272d061759ab544
++ Inimitable은 UUID를 `8-4-4-4-12` 형태의 16진수 32자리로 파싱합니다. 그 밖의 형태는
++ 모두 거부됩니다.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## 메시지 예시
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 06ced3e5bcbb5eef16524a58a34dd86a
+
+% 1 1 0 1d25035b527986251eb9c3305807c562
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 해결 방법
+
+@ 0 2 0 05b2edaf0ca1dea70ea2f3cef30ce146
++ `550e8400-e29b-41d4-a716-446655440000`처럼 문법적으로 올바른 UUID를 사용하십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 0e80c763e6f37ff80b2338416003ab16
++ - 소스: `lib/inimitable/src/core/inimitable.Uuid.scala`

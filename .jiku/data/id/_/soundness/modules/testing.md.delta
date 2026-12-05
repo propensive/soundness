@@ -1,0 +1,642 @@
+jiku 2 language
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Pengujian
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 3 0 068d3dd73fdc22350ecfd544b80a16c4
++ Sebuah tes adalah sebuah nilai. Tes menamai apa yang diverifikasinya, dan menghasilkan sebuah nilai,
++ dan sebuah asersi menyatakan apa yang harus berlaku pada nilai itu. Di sekitar inti tersebut ada dua
++ kemampuan yang tidak dimiliki kebanyakan framework.
+
+@ 0 3 0 0f5235f33e9db48a1763b2433f865b95
++ Ketika asersi kesetaraan gagal, laporannya bukan dua `toString`. Laporannya adalah *kontras*
++ struktural: diff antara nilai yang diharapkan dan nilai yang teramati, disejajarkan field demi field
++ dan elemen demi elemen, dengan perbedaan sebenarnya disorot.
+
+@ 0 4 0 16bb629289acaff600252b733a8404ce
++ Dan tes dapat menyatakan bahwa sebuah kode *tidak dapat dikompilasi*. Begitu banyak pemeriksaan
++ dilakukan pada [waktu kompilasi][compiletime] sehingga hal ini penting: blok yang seharusnya ditolak
++ ditangkap, dan galat kompilasinya menjadi nilai untuk diperiksa. Menguji bahwa sesuatu mustahil
++ adalah hal yang paling perlu dilakukan oleh pustaka yang dibangun di atas
++ [kebenaran](../../philosophy/correctness.md).
+
+@ 0 1 0 10843a9f29dc8aba14c96b352c90d891
++ ### Tentang pengujian
+
+@ 0 2 0 1bf640b15f6ec5c10e9eb15d26d866c8
++ Produk sebenarnya dari sebuah framework tes adalah output-nya ketika gagal. "Expected X but found
++ Y", yang dicetak sebagai dua string panjang, membiarkan pembaca mencari perbedaannya dengan mata.
+
+@ 0 3 0 0b8243dbe9069c351eaec5b8c0190c21
++ Dan dalam basis kode yang invariannya berada di sistem tipe, separuh dari apa yang perlu
++ diverifikasi justru adalah bahwa kode tertentu tidak dapat ditulis. Tes biasa sama sekali tidak
++ dapat menyatakan hal itu, karena tes itu harus dapat dikompilasi terlebih dahulu.
+
+@ 0 2 0 075f946654c196f11d6ee1990a7ddeeb
++ Keduanya ditangani di sini. Kegagalan ditampilkan sebagai perbandingan terstruktur, dan galat
++ kompilasi menjadi subjek tes tersendiri. Semuanya berasal dari paket `soundness`:
+
+% 2 1 0 1bb0648d0432983507f82d5274dceedf
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 18ae396b9904f6e1093e5037604e75ac
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 1 1 0 136db627b754cbf6014cc8648b37c4d8
+
+@ 0 2 0 13df8692c655857a18f1aabd0569e588
++ Contoh-contoh di halaman ini mendeklarasikan tes, yang akan dijalankan oleh runner tes, sehingga
++ contoh-contoh itu dikompilasi tetapi tidak dijalankan di sini.
+
+@ 0 1 0 031a6f646f190b7405d86ad531625910
++ ### Suite dan tes
+
+@ 0 2 0 1050246d7f4275c91cd7d7a33c0fa261
++ Sebuah suite mengimplementasikan `run()`. Sebuah tes membungkus ekspresi yang sedang diperiksa, dan
++ melakukan asersi pada nilainya, dan `suite` mengelompokkan tes-tes yang berkaitan:
+
+% 2 1 0 071bc2dc742d18b9160a395869749436
+
+% 0 1 0 02960b3889d25267088229b73a633bb9
+
+% 0 1 0 07c972ede95ca1f20f3b89f978cb2ef1
+
+% 0 1 0 04164ed437dfb55119c214d188dea4ee
+
+% 0 1 0 1c0affbd98d8be040709a42bd7fe1a20
+
+% 0 1 0 1096a64c01a3bb53107923eca3ef1dbb
+
+% 0 1 0 11b11764a6b3b8b21577e28a4449bf10
+
+% 1 1 0 1f0c3bf25e2c7c9d1bff9f03e3987096
+
+@ 0 1 0 0b898df13494188209b620f31c1ceb22
++ Sebuah tes diakhiri dengan salah satu dari tiga asersi:
+
+% 2 1 0 17103548346d567811231dd6cf673a7b
+
+@ 0 6 0 1fc282eae73e0ade0510082d94183066
++ column  Asersi
++ column  Menyatakan
++ column  Mengembalikan
++ row  `assert`  sebuah predikat berlaku pada nilai itu  tidak ada
++ row  `check`  sebuah predikat berlaku pada nilai itu  nilai itu, untuk merangkai pekerjaan lebih lanjut padanya
++ row  `matches`  nilai itu sesuai dengan sebuah pola  tidak ada
+
+% 1 1 0 1f059ae58b4ffd9f04fe7ab2201b7a23
+
+@ 0 3 0 1f3bb45fe150f69b01c2e84395c70186
++ Tes yang *seharusnya* lolos, tetapi diketahui belum lolos, ditulis seperti tes lainnya, di dalam
++ blok `aspirationally`. Setiap asersi di dalamnya dicatat sebagai aspirasi. Tes itu tidak
++ menggagalkan build, tidak pula terlupakan, dan dilaporkan secara tersendiri begitu mulai lolos.
+
+% 2 1 0 02e06008fdbf444404efde30f56ecba9
+
+% 0 1 0 092cb0422a225fcf050c85d6e64ff526
+
+% 0 1 0 1005b761ebf4130f14f34b91b3b9c216
+
+% 0 1 0 078a2cd2aebf32c9171810b26f678622
+
+% 0 1 0 0edca99c6ca6c51601842ec3b7f07b29
+
+% 1 1 0 1cedbbf0c20e74df1cef7a1624e0498d
+
+@ 0 1 0 14382d5e6f84ec0518511fd782d2977a
++ Perbandingan perkiraan sudah tersedia bawaan, untuk kasus-kasus numerik ketika kesetaraan persis
++ tidak tepat:
+
+% 2 1 0 1022639edcbc2fa7122a2feb718f735d
+
+% 0 1 0 10b3b1ef2cf3b8da12c8bbd0493dd4c8
+
+% 0 1 0 11b2467694dae1710cb685eef0622de1
+
+% 0 1 0 12a8597dd839db811476073015213d28
+
+% 0 1 0 1d22717ac18389b01dbc77ffcf88bdef
+
+% 0 1 0 00dc4015f835a51d1139ebd8fb2c223e
+
+% 1 1 0 19b305169aae541105cc530c968a3454
+
+@ 0 3 0 0c6371914fbadb8c094633d22aa35643
++ Sebuah tes juga dapat memiliki *moniker*: sebuah identifier, yang diperiksa pada waktu kompilasi,
++ yang menamainya secara stabil. Sebuah seleksi, atau sebuah grafik, kemudian dapat merujuk tes itu
++ bahkan setelah deskripsinya diubah susunan katanya:
+
+% 2 1 0 04b5b07b4288e94b157910507857144d
+
+% 0 1 0 1c6d89ab7031ac191aa8d2f7567708f6
+
+% 0 1 0 040e178506172a3806ae0a2658880561
+
+% 1 1 0 1b0cca802640bc011b52ebe9762b9286
+
+@ 0 1 0 0773e0aa35d3de19052386ce871d2207
++ ### Tempat sebuah tes berada
+
+@ 0 4 0 14313f50e9f4911b08dcb94acdd371dd
++ Sebuah suite memiliki judul dan *id*. Id adalah nama yang dipakai oleh seleksi, dan oleh path, untuk
++ mengenali suite itu. Id itu diberikan, sebagai string literal sebelum judul, atau diturunkan dari
++ judul, sebagai huruf dan digitnya dalam huruf kecil, dengan `-` untuk setiap deret karakter lain.
++ Suite pertama di bawah ini dijalankan dengan `fume run parser`, dan yang kedua dengan
++ `fume run parser-tests`:
+
+% 2 1 0 1b0e488bbe08a34817814d1b33074ee7
+
+% 3 1 0 09140baa45ec49771db578a0f1ab7e24
+
+% 4 1 0 1f2c3b46db08211e0d7fa6252455b261
+
+% 0 1 0 0f8ce00025dd344c1c3c17382c5ad387
+
+% 0 1 0 154e1de62c60320f0aa3edfd5be8c853
+
+% 1 1 0 19e916feef5cca9510fc27bacc1436ad
+
+@ 0 2 0 152ae69d1f5b845114a77496a768c7a1
++ Suite-suite milik Soundness sendiri selalu memberikan id, yang menamai kegunaan pustaka itu, bukan
++ pustaka itu sendiri, sebagaimana diatur dalam [standar pengujian](../../standards/testing.md).
+
+@ 0 5 0 0481a74e6f8bed7e0fbde79e9b688cbb
++ Id yang diberikan juga merupakan sebuah *tipe*. Di dalam body
++ `Suite("parser", m"Parser tests")`, [nilai kontekstual][contextual value] yang diterima `test` dan
++ `suite` adalah `Testable of "parser"`, dan setiap blok `suite` meneruskan tipe yang sama. Dengan
++ demikian, kompiler mengetahui, untuk setiap tes yang dikompilasinya, suite mana yang menjadi tempat
++ tes itu dideklarasikan, dan kompiler menolak `test` yang tidak dideklarasikan untuk suite mana pun.
+
+@ 0 2 0 11bab6f19208f15208af64b72dbf6fc4
++ Tes yang ditulis dalam metodenya sendiri menamai suite-nya, dengan id-nya, dalam signature metode
++ itu, seperti yang ditunjukkan versi kedua:
+
+% 2 1 0 1ec25051c131c4740a1011a88ea012cd
+
+% 0 1 0 081300dfc87960c503c491571d55f687
+
+% 1 1 0 0ddedbcb04a5d07b02bf6328d85111ec
+
+% 0 1 0 0157127dc589446d1171f1ee78cbb241
+
+% 1 1 0 0cdc7fbf7b94e14d0f3a2f4062e61eec
+
+% 0 1 0 1dee046c3f7e7eee1b4f98799669803c
+
+% 0 1 0 005b58f2c611d8f71d8eb69bf426213c
+
+% 0 1 0 1fa83e7b0372f96b1ccfa8300782788f
+
+% 0 1 0 18d2279a23523aed01989e084081c5b1
+
+@ 0 1 0 019217b26f08dbb505da495488000af7
++ alternative Di dalam metode
+
+% 1 1 0 1592fdb1d165c91711230d7ba3042970
+
+% 0 1 0 0a5c938f35c8bffc1d74ba6d6956a906
+
+% 1 1 0 0478911e3903bb830fb1a9a5a04bd82f
+
+% 0 1 0 1457ee408fccd7500ff8a0626c5c90f9
+
+% 0 1 0 194f80834031ff480e8a3f0c4ed07071
+
+% 0 1 0 0505914d45a7d63910e10da63e9d8742
+
+% 0 1 0 1d85cce3795bbdda150fc5b52c3dd455
+
+% 0 1 0 14d52f2e13f4198c1a09a30fb8245797
+
+% 1 1 0 07884a265bb977720afe09914cd2cf65
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+@ 0 2 0 0ba661eccfd641c5158ec75433fb9dce
++ Suite yang id-nya diturunkan tidak memiliki literal untuk menamainya. Tes-tesnya ditulis di dalam
++ body-nya, atau di dalam metode yang generik terhadap suite itu, dengan
+
+% 0 1 0 163d2e424cc69f8e06c676b07b80340a
+
+@ 0 6 0 03a16370831bcb6d18e0ab5316bda40c
++ Sebuah plugin kompiler membaca hal ini dari kode yang sudah bertipe, dan menulis indeks tes di
++ samping indeks suite, di `META-INF/probably/tests`: tempat setiap tes dalam hierarki, jenisnya,
++ monikernya, tag-tagnya, dan tempat tes itu dideklarasikan. Dengan demikian, sebuah tool dapat
++ mendaftar tes-tes pada sebuah classpath, melengkapi namanya, dan menatanya ke dalam suite, tanpa
++ menjalankan apa pun. Sebaliknya, daftar yang dibuat dengan menjalankan sebuah suite mengeksekusi
++ setiap pernyataan di sekitar tes-tesnya.
+
+@ 0 5 0 0abf6ab1b61082af1597be04c21b9501
++ Beberapa tes tidak dapat diketahui dengan cara itu: satu tes untuk setiap berkas sebuah korpus,
++ misalnya, atau tes yang dijalankan pada `Runner` milik program itu sendiri, dan tidak termasuk suite
++ mana pun. Tes-tes itu dideklarasikan di dalam blok `impromptu`. Blok itu menerima `test` dan `suite`
++ sebagaimana `Suite`, pada posisi suite yang melingkupinya, jika ada, tetapi tidak memasukkannya ke
++ indeks. Sebuah tool mengetahui keberadaannya ketika tes-tes itu berjalan.
+
+% 2 1 0 0135c506667a9f1f1b94a721fba5db74
+
+% 0 1 0 14c504fa3f8d2dde02d7ef76d4f7fd5e
+
+% 0 1 0 144ceeefae5fa16f02d3fdfe9494999f
+
+% 0 1 0 1538783083dbe30b179784ba58f6ff41
+
+% 1 1 0 15c7b9d4affec4521df6b52d39a40645
+
+@ 0 2 0 18ea8f832c7ea3371450a9421104bf1a
++ Tes dengan nama terhitung yang *tidak* berada di dalam blok `impromptu` tetap diindeks, menurut
++ bagian-bagian tetap dari namanya.
+
+@ 0 1 0 0de98f342d74898b1ca5793e5b9f54d4
++ ### Menyebarkan tes pada sumbu
+
+@ 0 3 0 03f2f29c058d12a3094dbffe2cbcfd91
++ Sebuah tes adalah sebuah nama, dan nol atau lebih *sumbu*. Jika diberi sebuah sumbu, body dijalankan
++ sekali untuk setiap nilai, dan setiap putusan dicatat pada koordinat itu. Dengan demikian, satu tes
++ mencakup sekelompok kasus, tanpa menjadi loop yang kegagalannya semua melaporkan nama yang sama:
+
+% 2 1 0 05bee991e0be496c1586c4253491641a
+
+% 0 1 0 03e7e76713f3558a037d4d9ef3172c1b
+
+% 0 1 0 019d296b639751ae1700d0da2cca0951
+
+% 0 1 0 09229a96a0526e63005ec53fca4482c7
+
+% 1 1 0 075f6cd36a29c18011872f84f59fc314
+
+@ 0 1 0 0291517cbc5f0c1c1e0a57e5e01e82e5
++ Objek pendamping sebuah [enumerasi][enumeration] adalah sumbu tersendiri, dan tidak membutuhkan
++ daftar nilai:
+
+% 2 1 0 071bfdf267f6853a143d9d79bb3e1716
+
+% 0 1 0 123d505f90ee85a608de09bdeae6409a
+
+% 0 1 0 10c358af3eeb75c709c7448494fbbe6f
+
+% 0 1 0 11ccb5523572f3ae03c23251512ca338
+
+% 0 1 0 04a7c38fd39230d10c4f7d695c9b0e93
+
+% 0 1 0 0f92c45ebd75bcbc02c6907f553d0819
+
+% 1 1 0 183a2d5aafb663030165ed51d498d631
+
+@ 0 3 0 18349a94680961651b707a217cd740d2
++ Dua sumbu menyebarkan sebuah tes pada sebuah kisi, yang ditampilkan sebagai tabel dengan satu sumbu
++ di setiap sisinya. Body yang parsial meninggalkan celah, yang tampil sebagai posisi kosong, bukan
++ sebagai kegagalan. Itulah cara yang jujur untuk menyatakan bahwa sebuah kombinasi tidak berlaku:
+
+% 2 1 0 1ea0e4b7147062bf15f2416e8540eaa2
+
+% 0 1 0 15d05158cd4761360b61750f6d665ab5
+
+% 0 1 0 06477f17734255181e19bae73366414a
+
+% 0 1 0 02e7ff853bec117e05640e4de5edaaf2
+
+% 1 1 0 1470ccd0e0cd24480ea62304d550f71a
+
+@ 0 2 0 13488bf34753b768050006337cb097b5
++ Asersi melihat nilai-nilai sumbu di samping hasilnya, sehingga sebuah predikat dapat bergantung pada
++ posisinya di dalam kisi.
+
+@ 0 1 0 03dc4c3d24ecd16d1587cabab95cecea
++ ### Kegagalan sebagai kontras
+
+@ 0 6 0 053a1c5e85c51589047bd919b7a42fee
++ Ketika asersi kesetaraan gagal, kedua nilai *didekomposisi*, dengan case class dipecah menjadi
++ field-field, dan koleksi menjadi elemen-elemen yang disejajarkan, lalu diletakkan berdampingan.
++ Laporan menampilkan pohonnya, dengan daun-daun yang berbeda ditandai: usia yang berbeda dua, list
++ dengan satu elemen yang disubstitusi, teks dengan karakter-karakter yang berubah disorot. Urutan
++ disejajarkan melalui [diffing](diffing.md) yang sama dengan yang dipakai di tempat lain, sehingga
++ sebuah penyisipan tampil sebagai penyisipan, dan bukan sebagai setiap elemen sesudahnya yang
++ "berbeda".
+
+@ 0 7 0 1a52a33aacabd77d0ccb43444f68e1be
++ Perbandingan saja hanya dapat menyatakan *sama* atau *berbeda*. Karena itu, diff mentah antara dua
++ urutan melaporkan elemen yang berubah sebagai penghapusan di samping penyisipan yang tidak
++ berkaitan, dan berhenti di situ. Laporan ini melangkah lebih jauh. Di dalam setiap wilayah
++ perbedaan, laporan menanyakan apakah elemen yang dihapus dan elemen yang ditambahkan *serupa*:
++ anggota dewan dengan peran yang sama tetapi nama yang berbeda, atau rekaman dengan identifier yang
++ sama dan field yang berubah. Jika serupa, keduanya ditampilkan sebagai satu substitusi, yang diurai
++ hingga ke field yang berubah, dan bukan sebagai dua entri tak berkaitan yang harus dipasangkan oleh
++ pembaca.
+
+@ 0 1 0 175cd89ad86073981e04725268fc5289
++ ### Mendiagnosis kegagalan
+
+@ 0 4 0 07b3568d88740490032f0cc4b6f94880
++ Tidak ada hal mengenai cara sebuah kegagalan akan ditampilkan yang diputuskan ketika sebuah tes
++ dikompilasi. Kebanyakan asersi lolos, sehingga menentukan cara menampilkan nilai setiap asersi, pada
++ setiap kompilasi, akan dibayar ribuan kali demi melayani segelintir yang gagal. Sebuah asersi hanya
++ mencatat tempat predikatnya ditulis.
+
+@ 0 4 0 11aa65c3c8bc2ba40bfd7986168d3914
++ Ketika sebuah predikat gagal, runner membacanya kembali dari suite yang telah dikompilasi, dan
++ mengevaluasinya sekali lagi pada nilai yang gagal, sambil mencatat setiap nilai antara di sepanjang
++ jalan. Body tes tidak dijalankan lagi. Untuk predikat seperti `x => x*2 < 9 && x*y > 4`, dengan `x`
++ dan `y` keduanya 2, laporannya adalah pohon subekspresinya:
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 1e023046e4bebd131967debc3001184b
+
+% 0 1 0 05825c5d3f80a9ab1e5e81abb79f459f
+
+% 0 1 0 0d5beb20397e25f10d32448719b9b12a
+
+% 0 1 0 1d4e67c8e083ad2718f7d33d2f65e072
+
+% 0 1 0 12aa59dae794c17e03bc415db0db20b5
+
+% 0 1 0 1b8326c8892c21d8105bdbd4794bf47c
+
+% 0 1 0 19f1ddfb274cde8e1f77e20b5a6edc9b
+
+% 0 1 0 13817058a4e6b59a14dc5c6ffac5ee6c
+
+% 1 1 0 1b1729baf5e5b72e16c60a34e6ff21d2
+
+@ 0 3 0 0e0acd4a10c6777a1717f533abf8c2e9
++ Inilah yang membuat properti yang gagal dapat dibaca: contoh penyangkalnya ditampilkan bersama
++ segala sesuatu yang dihitung darinya. Predikat yang berupa kesetaraan juga ditampilkan sebagai
++ kontras antara kedua sisinya.
+
+@ 0 5 0 0849cb358ce4cab3051158fed6287450
++ Setiap nilai ditampilkan oleh instans mana pun yang ditemukan untuk tipenya pada saat itu, sebuah
++ `Inspectable` atau sebuah `Showable`. Sebuah suite menyediakannya dalam objek pendamping tipe itu,
++ melalui impor di atas asersi, atau sebagai given dari objek tempat suite itu ditulis, dan tidak perlu
++ tahu apakah sebuah runner akan memintanya. Sebuah suite dimintai diagnosis dengan suku seleksi
++ `--diagnose=dissect,contrast,inspect`.
+
+@ 0 1 0 1c4c8f5ac6cf8b7d13091d159a8c8882
++ ### Menyatakan bahwa kode tidak dapat dikompilasi
+
+@ 0 2 0 1206e18511e9e0c712116d84358364e7
++ `demilitarize` mengompilasi kode yang dilingkupinya dan, alih-alih menggagalkan build, menyerahkan
++ galat-galat kompilasi sebagai nilai:
+
+% 2 1 0 132c5cc55a08a06e091c5f202916a4c3
+
+% 3 1 0 01ded11372c5bf4a0272c63be8d7845a
+
+% 4 1 0 1e618455b70bcae91b8f2d989eb2b689
+
+% 0 1 0 1c6ebcc10acd18391d9e394993a97f61
+
+% 0 1 0 1b6667015802392c0c6c61f590bf4b90
+
+% 0 1 0 1b6dd9a87f66bfd21e9aeff4a62d64ab
+
+% 0 1 0 07e0211992565f311bd41f2ab1ce634e
+
+% 0 1 0 0e2384aa7a3eeafc1c31bd906ecc3cc0
+
+% 0 1 0 133c39845045cbc614edf156db5bb8cd
+
+% 1 1 0 1aeb7aabd796602a06680758d1707e21
+
+@ 0 4 0 17043f58e743a6ef1d9e1ee6e02b313f
++ Beginilah jaminan-jaminan milik Soundness sendiri diuji: bahwa menjumlahkan nominal dalam
++ [mata uang](money.md#arithmetic) yang salah, literal yang tidak valid, atau relasi yang tidak
++ dideklarasikan, sungguh gagal dikompilasi. Setiap proyek yang membangun invarian ke dalam tipe
++ membutuhkan hal yang sama. *Kemustahilan* itulah fiturnya, dan ini membuatnya dapat diuji.
+
+@ 0 8 0 070ec030b937d2240be8b274f02a17cb
++ Mekanisme ini bekerja melalui sebuah plugin kompiler, dan mengetahui kira-kira cara kerjanya
++ berguna ketika ia berperilaku tidak semestinya. Plugin itu berjalan setelah penguraian, tetapi
++ sebelum pemeriksaan tipe. Ketika menemukan blok `demilitarize` dalam kode yang belum bertipe, plugin
++ memulai kompilasi *terpisah* atas berkas yang sama, pada classpath yang sama, tetapi tanpa plugin
++ itu, dan mengharapkan kompilasi tersebut gagal. Galat-galat yang berada di dalam blok ditangkap.
++ Dalam kompilasi utama, galat-galat itu diganti dengan kode yang membangun nilai-nilai `CompileError`
++ yang bersesuaian. Pemeriksaan tipe kemudian hanya melihat konstruksi-konstruksi itu, dan tidak pernah
++ melihat kode yang keliru, sehingga build berhasil, asalkan tidak ada yang salah di luar blok
++ `demilitarize`.
+
+@ 0 5 0 168b0c94e73d6e101525c750a85771da
++ Ada satu konsekuensi yang patut diketahui. Galat pada fase awal kompiler dapat menghentikan
++ fase-fase berikutnya, sehingga galat yang seharusnya berasal dari fase-fase itu tidak tertangkap
++ pada lintasan pertama. Plugin menjalankan kompilasi lagi sebanyak yang diperlukan, dengan
++ menghapus lebih banyak kode yang bermasalah setiap kali, hingga fase-fase berikutnya tercapai.
++ Itulah sebabnya berkas dengan beberapa blok `demilitarize` dikompilasi lebih lambat daripada yang
++ diisyaratkan ukurannya.
+
+@ 0 1 0 1cb0903d4d41644d05a158e456dd589c
++ ### Mengukur, bukan sekadar menyatakan
+
+@ 0 1 0 0262c0dfff43037613c6c7c281d3b67c
++ Sebuah tes tidak harus berakhir dengan putusan. Tiga jenis lainnya mencatat pengukuran:
+
+% 2 1 0 0fe433abf95138eb1358cf88ea64c467
+
+@ 0 6 0 0f826b64faa0aac7076833602ce4bd67
++ column  Jenis
++ column  Mencatat
++ row  `test`  sebuah putusan
++ row  `Bench`  kecepatan
++ row  `Stress`  alokasi per operasi, puncak heap, dan live set di bawah konkurensi berkelanjutan
++ row  `Profile`  metode-metode terpanas menurut self time, dari sampel eksekusi JFR
+
+% 1 1 0 09128d2f32a7f6600a32a65d988fed55
+
+@ 0 3 0 1c23f072950c619213a5cd0bf37273c2
++ Keempatnya masuk ke laporan yang sama: sebuah nama, sumbu-sumbunya, dan map sel yang renggang, yang
++ angka-angkanya berasal dari satu himpunan tertutup. Dengan demikian, setiap jenis ditampilkan dengan
++ cara yang sama, dan dibuatkan grafik dengan cara yang sama.
+
+@ 0 3 0 0b09373d38faf5db1cefb442b10bfe3c
++ Setiap pengukuran dikompilasi dan dijalankan pada sebuah `BenchmarkDevice`, yang di sini adalah
++ mesin lokal. Ia membutuhkan sebuah sistem, direktori sementara untuk bekerja, dan sebuah penyematan
++ untuk nilai-nilai yang dibawanya, semuanya dalam cakupan. Sebuah `Decimalizer` memformat ukuran dan
++ lajunya:
+
+% 2 1 0 1c66551dd2bf37cd0f549e221d592632
+
+% 0 1 0 1b084ed53cb66d2b0640671c5773c02d
+
+% 0 1 0 049ee78ccae9490c10df891508d8f166
+
+% 0 1 0 03c9874b4d17338b1cba21d2250ea99e
+
+% 0 1 0 0f0fd91a54fdcd91130ed7071e80a4d3
+
+% 0 1 0 1bb5042532ccf1e91d229398d577556f
+
+% 1 1 0 04a4829b95f56abc1042c3a689448bcf
+
+@ 0 3 0 0dd3f95d065721a30ea58485ca2af08a
++ `Bench` mengukur kecepatan. Body-nya adalah ekspresi ber-quote, yang [di-staging](staging.md), dan
++ dikirim ke JVM-nya sendiri, sehingga pengukurannya tidak terdistorsi oleh bagian suite lainnya:
+
+% 2 1 0 0a9e0778a0f8c61e09ebfc76b947ee62
+
+% 3 1 0 11da982dd9133356172bf1d08e915e8e
+
+% 4 1 0 1df36663a196af08013118159f3bd9f0
+
+% 0 1 0 0f51e7c3b5c1f079199ec044f2afe393
+
+% 0 1 0 10b4a4eb86fd97240bef8145071dc16c
+
+% 0 1 0 15a9a795ed95b849190a58eae7e8be3b
+
+% 1 1 0 124c3bce15d2e83115d587138d284a6d
+
+@ 0 3 0 192606a5e78516c9044d1afd524657ba
++ `Stress` mengukur apa yang disembunyikan oleh angka throughput. Ia berjalan menuju target waktu yang
++ berlalu, pada konkurensi yang dinyatakan, dan dapat diberi heap yang dibatasi, atau batas CPU,
++ sehingga sebuah desain dapat ditunjukkan bertahan di tempat yang penting:
+
+% 2 1 0 0f3398e9bf6f46310ee63886a0caaa4e
+
+% 3 1 0 045a7fd78db235430f83c4e67c1034c6
+
+% 4 1 0 1ab6f4a3c3682149197a3172942c223c
+
+% 0 1 0 0cac328595c4173e1ea47b6f00edbe51
+
+% 0 1 0 06f278d369ee408a0ea555eb386b768f
+
+% 0 1 0 17aa8aaef613e6ef02f1425efd65db43
+
+% 0 1 0 0944fa855f0e87851b25d7af7cfc9012
+
+% 0 1 0 1c05717931787f4003f587a6fdc45509
+
+% 1 1 0 13ac032d6413bd71162489dc90736e9f
+
+@ 0 2 0 0685e994e6cef0e8007c34abf8658275
++ `Profile` menjawab ke mana waktu habis. Ia memberikan histogram metode-metode terpanas, diwarnai
++ menurut paket:
+
+% 2 1 0 026b0dbad7be5ed115e2c435ba03d937
+
+% 3 1 0 0d6fb87ac19f0e9c1b9d93ed2aec439d
+
+% 4 1 0 1ac0ffe5b29820cd12bdefcc725ebbf1
+
+% 0 1 0 0e3ee617259260c91e4547e95f2f5bdd
+
+% 0 1 0 13ba1ebde15be0fa106481f370961178
+
+% 0 1 0 0f17798480c4d28e176a7f805d55d2e7
+
+% 1 1 0 130ed80c16fe514206cd76288405092e
+
+@ 0 5 0 1f50f1cc233ac65005ae591d2216bfd1
++ Benchmark tersebar pada sumbu sebagaimana tes. Satu program di-staging untuk setiap implementasi
++ yang berbeda, dan setiap sel dikirim ke JVM-nya sendiri. Sebuah garis dasar menjangkarkan satu nilai
++ sebuah sumbu, dan sisanya ditampilkan relatif terhadapnya. Sebuah *sweep* stress mencatat
++ langkah-langkahnya sebagai koordinat pada sumbu sebuah tes tunggal, bukan sebagai sekelompok tes
++ dengan nama-nama berbeda. [Grafik](charts.md) menggambar hasilnya.
+
+@ 0 1 0 0aff83aefa8669f906339e6ed1b766d2
++ ### Menjalankan dan memilih
+
+@ 0 7 0 15582adb839184730f7437683ea45999
++ `Suite` bukan kelas utama. Sebuah plugin kompiler mencatat setiap objek `Suite` dalam indeks
++ `META-INF/services/probably.Suite` dari jar yang dikompilasinya. Runner-nya,
++ [fume](https://github.com/propensive/fume), menemukan suite-suite dari indeks itu pada classpath yang
++ sudah dibangun, menjalankan masing-masing dalam prosesnya sendiri, dan menampilkan stream
++ `TestEvent` yang dikeluarkan sebuah suite: kemajuan langsung di terminal, output polos di CI, setiap
++ kegagalan beserta kontrasnya, dan status keluar bukan nol jika ada tes yang gagal. Hanya itulah yang
++ dibutuhkan sebuah build sebagai gerbang.
+
+@ 0 3 0 19bac9d2522d2c900659f0f9a4a403cb
++ Sebuah proyek menamai classpath-nya sekali, di `.pyrocosm/fume/config.tel`, sehingga `fume run`
++ tanpa argumen menjalankan semuanya. `fume list`, dan pelengkapan nama tes di shell, membaca indeks
++ tes, sehingga tidak menjalankan apa pun.
+
+@ 0 1 0 1492c97c1ebc0a10170c56b999d81f90
++ fume juga menerima suku-suku seleksi, sehingga sebagian tes dapat dijalankan tanpa menyunting kode:
+
+% 2 1 0 0e68683e7a03abb0059d32a7dbeb77fd
+
+@ 0 8 0 13f087ac1081eecb0631729bb9fd2471
++ column  Suku
++ column  Memilih
++ column  Digabungkan dengan
++ row  sebuah hash  tes dengan hash itu  union
++ row  sebuah moniker, seperti `square`  tes dengan moniker itu  union
++ row  sebuah glob nama, seperti `'parser*'`  tes-tes yang namanya cocok  union
++ row  `--test`, `--bench`, `--stress`, `--profile`  tes-tes berjenis itu  irisan
++ row  sebuah batasan sumbu, seperti `parser=jacinta` atau `'N<32'`  sel-sel yang cocok dengannya  irisan
+
+% 1 1 0 0285a86486ad08ff0e51414fbe53ed0d
+
+@ 0 2 0 15e4a17e40f1dff50116513995d91e1d
++ Suku-suku yang mengidentifikasi tes digabungkan satu sama lain, dan sisanya diiriskan dengan
++ gabungan itu:
+
+% 0 1 0 15a5f1f7e49cceab1ba03bc009fa86b5
+
+% 0 1 0 0579c14281b8babf0d538a4aeb109188
+
+% 0 1 0 1c0bda95762d216d0da537835990a57d
+
+% 0 1 0 01c751a5ad19f164068f0d7e15883e4d
+
+% 0 1 0 0eee9f3e5369b9480a023c385b285c78
+
+% 1 1 0 02207b5e11a960c507a6091269f561f3
+
+@ 0 5 0 0c5f2c8ac74ea6381ecf546deba1dd69
++ Yang pertama memilih menurut moniker lalu menurut glob pada nama, yang kedua hanya menjalankan
++ benchmark, yang ketiga hanya menjalankan sel-sel yang cocok dengan batasan pada sumbu, dan yang
++ terakhir mendaftar apa yang cocok, dan tidak menjalankan apa pun. Asersi yang tidak dipilih tidak
++ pernah dieksekusi, dan sel benchmark yang tidak dipilih dilewati, sehingga sebuah seleksi hanya
++ memakan biaya sebesar apa yang dijalankannya.
+
+@ 0 4 0 1fdce4ec790b75bb188fbff6fbdffb3d
++ Sebuah suite bukan kelas utama, tetapi titik masuk untuk `java` biasa, untuk CI, atau untuk host yang
++ terlalu tua untuk membaca skema peristiwa jar itu, hanyalah satu baris.
++ `Suite.main(arguments, Tests)` menjalankan suite-suite yang dinamai, mencetak satu baris untuk setiap
++ tes yang selesai, rinciannya, dan ringkasannya, lalu keluar dengan status mereka:
+
+% 2 1 0 108e2743e76ab7ab1ec5e1df08984d52
+
+% 0 1 0 00589dbf3b0b58761ad6009321747ff6
+
+@ 0 4 0 15585929c86fe6c000badb7b950b9c14
++ column  Arti
++ row  `0`  setiap tes lolos
++ row  `1`  sebuah tes gagal
++ row  `2`  sebuah suite melempar eksepsi
+
+% 1 1 0 069090adfa0605a00e7a2567e8b22f08
+
+@ 0 1 0 1ef75b2ed3f2156d1d0737d38df5645b
++ `Suite.run` sama, tetapi tanpa keluar, untuk host tersendiri.
+
+% 0 1 0 0647b574ba405a220c6097163df25100
+
+% 1 1 0 03859fbd5cc820c2149d6a6c21aedfeb
+
+% 0 1 0 0d90ec476464df0208c553caed8a709b
+
+% 0 1 0 1dc530dd1a86228d18ed74f36ab935ce
+
+% 0 1 0 0398121f872a86f0157d553c10653580
+
+% 1 1 0 0c05ed608d2926890fbb9aff071469f6
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 7 0 16a406363dff101400e85a66b26112af
++ - [Galat](errors.md#inspecting-a-failure-directly) menjelaskan `capture`, yang dipakai sebuah tes
++   untuk menyatakan bahwa kode gagal dengan cara yang benar.
++ - [Diffing](diffing.md) menghitung perbedaan yang ditampilkan sebuah kontras.
++ - [Keacakan](randomness.md#reproducing-a-run) membangkitkan data tes yang dapat direproduksi.
++ - [Emulasi terminal](terminal-emulator.md) menguji apa yang ditampilkan sebuah program terminal.
++ - [Lingkungan](environment.md#overriding-for-a-block) memberi sebuah tes lingkungan yang tetap.
++ - [DOM peramban](dom.md), [otomasi web](web-automation.md), [waktu](time.md), dan
++   [stack trace](stack-traces.md) menjelaskan apa yang digerakkan, dikendalikan, dan dilaporkan oleh
++   tes.

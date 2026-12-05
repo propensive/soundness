@@ -1,0 +1,157 @@
+jiku 2 language
+
+@ 0 1 0 0141ab70aa7784f41e44f694bd889c1c
++ ## 개요
+
+@ 0 2 0 1b72ed9ebf92ddcb073c3a303abd44fb
++ Soundness는 여러 부분으로 이루어진 하나의 라이브러리이며, 이 튜토리얼들은 각각 하나의 주제를
++ 다룹니다. 여기서는 독자가 무엇을 하고 있을지에 따라 묶었습니다.
+
+@ 0 8 0 10a91004d6525a330a00b7c359e5c96b
++ 각 튜토리얼은 예제를 순서대로 쌓아 가며, 예제의 출력은 예제가 만든 그대로 그 아래에
++ 보입니다. 실패하도록 의도된 예제에서는 대신 컴파일러의 오류나 던져진 오류가 보입니다.
++ [타입클래스][typeclass]나 [전략][strategy]처럼 정확한 의미가 있는 단어는 용어집에 정의되어
++ 있으며, 그 정의는 단어가 쓰인 곳에 나타납니다. 모든 튜토리얼은 관련 튜토리얼 목록으로
++ 끝나며, 대부분은 설계의 바탕이 되는 철학으로 연결됩니다:
++ [구성에 의한 안전성](../../philosophy/safety-by-construction.md),
++ [직접 스타일](../../philosophy/direct-style.md),
++ [정직한 시그니처](../../philosophy/honest-signatures.md) 등입니다.
+
+@ 0 1 0 02a54c7d1934e7ef12fa63a30dec9230
++ ### 기초
+
+@ 0 27 0 072ede9fee7a74810f6bc5556b401006
++ - [텍스트](text.md) — 텍스트의 작성, 자르기, 검색, 렌더링, 그리고 텍스트로 다룰 수 있는 타입
++ - [문자](characters.md) — 인코딩, 유니코드 속성, 폭, 자소 클러스터
++ - [수](numbers.md) — 검사되는 산술, 비트 조작, 정밀도, 서수, 범위가 있는 수
++ - [수학](mathematics.md) — 복소수, 벡터, 행렬, 순열
++ - [선택적 값](optional-values.md) — `Option` 없는 부재와 그 비용
++ - [오류](errors.md) — 코드가 실패할 수 있음을 선언하기, 전략 고르기, 복구하기
++ - [컬렉션](collections.md) — 컬렉션 타입과 표준 라이브러리로 넘어가는 방법
++ - [패턴](patterns.md) — 코드가 컴파일될 때 검사되는 정규 표현식과 글롭
++ - [보간](interpolation.md) — 직접 보간자 작성하기
++ - [이름](names.md) — 규칙의 플레인에 대해 검증되는 식별자
++ - [디코딩](decoding.md) — 텍스트를 타입 있는 값으로 바꾸고 패턴에서 추출하기
++ - [표시](display.md) — 값을 보여 주고 살펴보기
++ - [파생](derivation.md) — 곱 타입과 합 타입에 대한 타입클래스 인스턴스 파생
++ - [애너테이션](annotations.md) — 컴파일 타임에 애너테이션 읽기
++ - [제네릭 데이터](generic-data.md) — 모든 형식이 거쳐 변환될 수 있는 표현
++ - [레코드](records.md) — 명세로부터 만든 타입 있는 레코드
++ - [카탈로그](catalogs.md) — 타입의 모든 필드에 대한 값을 경로로 지정
++ - [옵틱](optics.md) — 중첩된 불변 값 갱신하기
++ - [비트 플래그](flags.md) — 비트로 나타낸 플래그 집합
++ - [블룸 필터](bloom-filters.md) — 확률적 멤버십
++ - [캐싱](caching.md) — LRU 캐시와 만료되는 값
++ - [UUID](uuid.md) — UUID 생성, 파싱, 결합
++ - [무작위성](randomness.md) — 무작위 값, 분포, 재현 가능한 실행
++ - [버전 관리](versioning.md) — 버전과 매니페스트
++ - [차이 비교](diffing.md) — 디프, 패치, 진화
++ - [트리](trees.md) — 도표로 그린 트리와 그래프
++ - [그래프](graphs.md) — 그래프의 구성, 정렬, 접기, 그리기
+
+@ 0 1 0 0c3fdb91ee4355d602451db1fcde1d8e
++ ### 데이터 형식
+
+@ 0 15 0 1b98f74fbd9340c61d016cf949bfc213
++ - [JSON](json.md) — 파싱, 타입 있는 접근, 구성, 스키마, 검증
++ - [YAML](yaml.md) — 파싱, 태그, 앵커, 인코딩
++ - [XML](xml.md) — 노드, 네임스페이스, XPath, 스키마
++ - [CBOR](cbor.md) — 태그와 진단 표기법을 갖춘 JSON 비슷한 바이너리 인코딩
++ - [CSV](csv.md) — case 클래스로 디코딩되는 행, 헤더, 형식
++ - [TEL](tel.md) — 들여쓰기 기반 데이터 언어, 그 스키마와 편집
++ - [Protocol Buffers](protobuf.md) — 메시지, 필드, 호환성
++ - [Markdown](markdown.md) — 파싱, 렌더링, 다시 쓰기
++ - [기수 인코딩](base-encoding.md) — Base64, 16진수, 그 밖의 알파벳
++ - [바이너리 데이터](binary-data.md) — 바이너리 레이아웃 기술하고 읽기
++ - [압축](compression.md) — 값과 스트림 압축하기
++ - [아카이브](archives.md) — ZIP, tar, ar
++ - [해싱](hashing.md) — 다이제스트, 체크섬, 빠른 해싱
++ - [암호학](cryptography.md) — 암호화, 서명, 키, 인증서
++ - [미디어 타입](media-types.md) — 미디어 타입과 자신의 미디어 타입을 아는 타입
+
+@ 0 1 0 1689e237f50aa752011f26db5b7c1b53
++ ### 시간, 물리량, 로캘
+
+@ 0 8 0 070db1ad81efa60c180a73390ca39a2b
++ - [시간](time.md) — 날짜, 시각, 순간, 시간대, 달력, 반복, 서식
++ - [물리량](quantities.md) — 컴파일 타임에 검사되는 단위, 차원, 변환
++ - [화폐](money.md) — 금액, 분할, 가격, 세금
++ - [지리](geography.md) — 각도, 방위, 위치
++ - [화학](chemistry.md) — 원소, 분자, 화학식, 반응식
++ - [색](colors.md) — 색 공간, 혼합, 거리, 팔레트
++ - [국제화](internationalization.md) — 번역과 로캘
++ - [하이픈 처리](hyphenation.md) — 단어에 하이픈 넣기와 음절 나누기
+
+@ 0 1 0 0b85f5f5e2adb8710707c5fdcb1e276d
++ ### 파일 시스템, 프로세스, 환경
+
+@ 0 14 0 1ae832d3e305efd104c4cb1a1210c24b
++ - [경로](paths.md) — 경로의 구성, 관계, 분해
++ - [파일 시스템](filesystem.md) — 파일, 디렉터리, 접근, 감시
++ - [환경](environment.md) — 변수, 속성, 디렉터리, 머신
++ - [스트림](streams.md) — 데이터 스트림의 읽기, 쓰기, 조합
++ - [프로세스](processes.md) — 명령의 정의, 실행, 파이프 연결
++ - [동시성](concurrency.md) — 감독되는 작업, 취소, 프로미스
++ - [로깅](logging.md) — 로거, 수준, 라우팅
++ - [클래스패스](classpath.md) — 리소스, 클래스로더, 서비스
++ - [패키징](packaging.md) — 의존성을 해시로 가져오는 가벼운 JAR
++ - [데몬](daemons.md) — 빠른 클라이언트를 갖춘 장기 실행 애플리케이션
++ - [컨테이너](docker.md) — 이미지의 빌드와 읽기, 데몬과의 통신
++ - [Git](git.md) — 저장소, 커밋, 브랜치, 리모트
++ - [SSH](ssh.md) — 호스트 키, 전송 계층, 원격 명령
++ - [데이터베이스](database.md) — 선언, 저장, 질의
+
+@ 0 1 0 166b6a2affdcaab40edc80374b4322dc
++ ### 네트워킹과 웹
+
+@ 0 23 0 19a004f0d9fab2d7120c1e0efe071fcd
++ - [네트워크 주소](network-addresses.md) — URL, 호스트 이름, IP 주소, 포트
++ - [소켓](sockets.md) — 서비스 제공, 클라이언트, TLS, 대화
++ - [HTTP 클라이언트](http-client.md) — 요청, 헤더, 본문, 세션
++ - [HTTP 서버](http-server.md) — 서버, 응답, WebSocket, HTTP/2
++ - [RPC](rpc.md) — JSON-RPC, gRPC, 서버 전송 이벤트 위의 인터페이스
++ - [이메일](email.md) — 작성과 전송
++ - [OAuth 2](oauth.md) — 토큰과 자격 증명
++ - [OpenAPI](openapi.md) — 문서로부터 만든 타입 있는 클라이언트
++ - [서비스 탐색](service-discovery.md) — 서비스 광고와 탐색
++ - [웹 자동화](web-automation.md) — 브라우저 조종하기
++ - [HTML](html.md) — HTML의 구성, 검사, 렌더링, 파싱
++ - [웹 페이지](pages.md) — 아키타입으로부터 만든 완전한 페이지
++ - [브라우저 DOM](dom.md) — 페이지의 타입 있는 스크립팅
++ - [CSS](css.md) — 스타일시트의 작성, 검증, 렌더링
++ - [폼](forms.md) — 폼의 렌더링과 처리
++ - [SVG](svg.md) — 도형, 경로, 변환, 문서
++ - [차트](charts.md) — 계열, 차트 종류, 렌더링
++ - [레이블 배치](label-placement.md) — 장애물을 피하는 캡션
++ - [이미지](images.md) — 픽셀, 캔버스, 변환
++ - [오디오](audio.md) — 읽기, 쓰기, 녹음, 재생
++ - [폰트](fonts.md) — 불러오기, 측정, 서브셋 만들기
++ - [PDF](pdf.md) — 문서의 생성, 읽기, 편집
++ - [수학 마크업](mathematical-markup.md) — MathML 트리
+
+@ 0 1 0 047910004af6227e0f33566e3eb383cd
++ ### 명령줄과 터미널
+
+@ 0 6 0 1df12b0b26a04bce02517e0107e6933f
++ - [명령줄 애플리케이션](cli.md) — 진입점, 인자, 플래그, 자동 완성, 도움말
++ - [터미널](terminal.md) — 스타일이 있는 텍스트, 입력, 메뉴, 레이아웃
++ - [터미널 에뮬레이션](terminal-emulator.md) — 터미널에 입력을 넣고 살펴보기
++ - [표](tables.md) — 어떤 폭으로든 값을 표로 만들기
++ - [게이지](gauges.md) — 게이지로 나타낸 상태
++ - [구문 강조](syntax-highlighting.md) — 강조, 타입, 완성 후보
+
+@ 0 1 0 04e11eaca150d9d30c18fcb6b9b52374
++ ### 컴파일러, 도구, 에이전트
+
+@ 0 11 0 1e99dd85d04d07b1187175207dc4aa24
++ - [컴파일](compiler.md) — 컴파일러의 설정과 실행, 산출물 만들기
++ - [메타프로그래밍](metaprogramming.md) — given, 타입 수준 값, 확장
++ - [스테이징](staging.md) — 인용, 스플라이스, 리그
++ - [테스트](testing.md) — 스위트, 테스트, 대조, 벤치마크
++ - [디버깅](debugging.md) — 세션, 중단점, 스텝 실행
++ - [스택 트레이스](stack-traces.md) — 트레이스의 수집, 디맹글링, 해석
++ - [외부 언어 상호 운용](foreign-interop.md) — 외부 인터페이스 불러오기와 탐색
++ - [Language Server Protocol](lsp.md) — 서버 정의와 실행
++ - [ACP](acp.md) — 에이전트 클라이언트 프로토콜
++ - [MCP](mcp.md) — 모델 컨텍스트 프로토콜
++ - [언어 모델](llm.md) — 대화, 도구, 구조화된 답변

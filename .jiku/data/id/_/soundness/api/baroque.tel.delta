@@ -1,0 +1,336 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0acd985fca7d839c13845c8c9a4936f2
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1015a776fc6b793b06a9a32c9c806981
++ info   bilangan kompleks dengan tipe komponen numerik apa pun, termasuk kuantitas, dengan double tanpa boxing
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 08c85e3aae820eda0fed53c726d6b53b
++     _Baroque_ menyediakan `Complex`, bilangan kompleks yang bagian real dan imajinernya dapat
++     berupa tipe apa pun yang memiliki aritmetika yang dibutuhkan suatu operasi: `Int`, `Double`,
++     `Q64` rasional, atau sebuah kuantitas, sehingga impedansi atau kecepatan kompleks
++     mempertahankan satuannya melalui setiap penjumlahan dan perkalian. `i` adalah satuan
++     imajiner, sebagai `Complex[Double]`.
+
+% 2 1 0 16d3af3012851a871a34ddcf0563aac1
+
+% 3 1 0 105d725a584aea14130cac19b7ff1f1b
+
+% 0 1 0 0b76cac599b366c61f87578fd49502ff
+
+% 0 1 0 0edcd0fe5fb031d21d36bf4b03dc2b44
+
+% 0 1 0 1eedcb1fb8a95eff0501e1721f96116a
+
+% 0 1 0 1c50227687bcd83f0df938ba3167f7a2
+
+% 1 1 0 056fd88217c5d65b1d7cff18466d0006
+
+@ 0 7 0 11be897b92902a4a001e0cc9aa4aded3
++     Aritmetika tidak didefinisikan pada `Complex` itu sendiri, melainkan melalui typeclass
++     milik symbolism: objek pendamping `Complex` memuat given `Addable`, `Subtractable`,
++     `Multiplicable`, `Divisible` dan `Negatable` yang ada tepat ketika komponennya memiliki
++     operasi yang bersesuaian, dan yang hasilnya adalah bilangan kompleks dengan tipe hasil
++     komponen. Hasil kali dua panjang kompleks adalah luas kompleks; jumlah inci dan kaki adalah
++     panjang kompleks dalam metre. Setiap given berada dalam cakupan implisit, sehingga tidak ada
++     yang perlu diimpor selain `soundness.*`.
+
+@ 0 6 0 0f54cab076181aba086386d1220e9c2b
++     Konstruktor, accessor dan aritmetikanya semuanya `inline`, dan me-resolve operasi komponen
++     di situs pemanggilan: `Complex` yang komponennya pada dasarnya adalah `Double` — `Double`
++     itu sendiri, sebuah kuantitas, sebuah `F64` — disimpan sebagai dua double primitif
++     (`Complex.Doubles`), dan yang lain sebagai dua referensi (`Complex.Boxed`). Jadi `c*d` pada
++     dua `Complex[Double]` dikompilasi menjadi empat perkalian, satu penjumlahan, satu
++     pengurangan dan satu alokasi, tanpa boxing.
+
+@ 0 2 0 117252b61533f9821dc5d28c6ec96f54
++     Pustaka ini memiliki satu set sumber, `baroque.core`, yang dikompilasi untuk setiap
++     platform, dan kedua namanya diekspor ke payung `soundness`.
+
+% 0 1 0 07f6671b83868ae906ae120ec739bb85
+
+% 0 1 0 18531ac1d3356e520b6001814c7ff7d0
+
+% 0 1 0 1746e6085ecbcd3601cd60f091689818
+
+@ 0 1 0 0d76a5a26a77de7408e64bee4e737bb2
++ entry .Complex   bilangan kompleks dengan dua komponen bertipe apa pun, dengan aritmetika sejauh yang diizinkan komponennya
+
+% 0 1 0 0d66ee75ebc1a706051aa7278dbe12c1
+
+@ 0 6 0 070f0707a86cf63c0885f06ba92b7f41
++       `Complex[component]` memuat bagian real dan bagian imajiner dengan tipe yang sama. Ini
++       adalah kelas abstrak sealed dengan dua representasi, yang dipilih berdasarkan kelas waktu
++       eksekusi komponennya: `Complex.Doubles`, dua field `Double` primitif, untuk komponen apa
++       pun yang pada dasarnya adalah `Double`, dan `Complex.Boxed`, dua referensi, untuk yang
++       lain. Pilihan itu dibuat oleh `.apply` dan dibaca kembali oleh `.real` dan `.imaginary`,
++       sehingga kode generik dan kode khusus double selalu sepakat mengenainya; pengguna tidak
++       pernah perlu menyebutkan salah satu subkelas itu.
+
+% 2 1 0 11fdd9f6956df17f07326eb3383c21ee
+
+% 3 1 0 1819d1f5106c764a189b87a48430ff7f
+
+% 0 1 0 1cea18ad8d6d0dd60b93ba374fe3662b
+
+% 0 1 0 1eb8986fdeb704541c9b430509e80426
+
+% 0 1 0 1f71786e104a9dd40a909c5d498ed39e
+
+% 0 1 0 0fe01996149186f809f78441f47cd474
+
+% 0 1 0 068b6a6033d53c8501626866aef16478
+
+% 0 1 0 01ab83c04a624bc00932b90204f3f864
+
+% 0 1 0 0417aa0789429c4c18fe718b047a5e2a
+
+% 0 1 0 1702c648f0b6465702da700b84847b6d
+
+% 1 1 0 17c15b31b2d9fbd70e2ba8c82c52419d
+
+@ 0 5 0 10b88bcb096469b30ddf315ec6c1bd5c
++       Aritmetika dilakukan melalui operator milik symbolism, yang given-nya berada di objek
++       pendamping ini: `.addable`, `.subtractable`, `.multiplicable`, `.divisible` dan
++       `.negatable`, ditambah `.multiplicableByDouble` dan `.doubleMultiplicable` untuk penskalaan
++       dengan bilangan real di kedua sisi. Masing-masing hanya mensyaratkan apa yang dibutuhkan
++       rumusnya dari komponen, dan tipe komponennya boleh berbeda, selama operasinya
++       terdefinisi:
+
+% 2 1 0 0edf486869404d6c1186301e6be7e5e4
+
+% 3 1 0 1e02ed92f35e3ee60b860a7ca6f12095
+
+% 0 1 0 1f762de9e3afd13c1ea327c2ae57f6f2
+
+% 0 1 0 0b9646b8535197551d667cf73ed71d37
+
+% 1 1 0 08fd9d3d8195189b144e483fc6017c01
+
+@ 0 3 0 0c531911405132341ca10b86050d84d0
++       Bilangan kompleks ditampilkan sebagai `1 + 3ℐ` (`.showable`) dan diinspeksi sebagai `1+3i`
++       (`.inspectable`); bentuk polarnya adalah `.modulus` dan `.argument`, dan bilangan dibangun
++       darinya dengan `.apply` dua argumen yang menerima sebuah `Angle`.
+
+% 0 1 0 0657aefa113a029318e7a46ec62091aa
+
+% 0 1 0 19bc8308e6c6c1820f6e37a338b37b2c
+
+% 0 1 0 041b0ec338ca52a10a6e38c6ab592acd
+
+% 0 1 0 1e3f3e9573007ac21400308391000119
+
+@ 0 1 0 053621ce4251d95a19d78e8d0d625105
++   entry .Doubles   representasi bilangan kompleks yang komponennya pada dasarnya adalah `Double`
+
+% 1 1 0 1221134b643219f51b8c91aacb52da03
+
+@ 0 8 0 19f0cf458704afa705876d319e60fb2f
++         Dua field `Double` primitif, digunakan untuk `Complex[Double]`, untuk kuantitas
++         kompleks, dan untuk tipe komponen lain yang memiliki bukti `Underlying[component, Double]`
++         atau yang nilai waktu eksekusinya adalah double. Tipe komponen di sini bersifat fantom:
++         `.real` dan `.imaginary` meng-cast field kembali ke tipe itu. Kesamaan dan hashing
++         membandingkan kedua double. Dibangun oleh `Complex.apply`, tidak pernah secara langsung.
++     entry #real        bagian real, sebagai `Double` primitif
++     entry #imaginary   bagian imajiner, sebagai `Double` primitif
++   entry .Boxed   representasi bilangan kompleks yang komponennya pada dasarnya bukan `Double`
+
+% 1 1 0 0ed8aaf4431570d81254989d6da5a72a
+
+@ 0 10 0 09901bc89681b2ca16816fd0b1c62521
++         Dua referensi ke nilai komponen, digunakan untuk `Int`, `Q64`, dan tipe komponen lainnya.
++         Kesamaan dan hashing membandingkan kedua komponen. Dibangun oleh `Complex.apply`, tidak
++         pernah secara langsung.
++     entry #real        bagian real
++     entry #imaginary   bagian imajiner
++   entry .apply   bilangan kompleks dari bagian real dan imajinernya, atau dari modulus dan sebuah `Angle`
++       `Complex(real, imaginary)` menerima dua komponen dengan tipe yang sama dan memilih
++       representasinya: `Complex.Doubles` ketika komponen diketahui pada dasarnya adalah `Double`
++       (melalui bukti `Underlying`, atau karena memang `Double`), selain itu melalui uji tipe pada
++       nilainya, dengan `Complex.Boxed` sebagai cadangan.
+
+@ 0 3 0 096dd5ae4b1d5a961645fa4306b69c60
++       `Complex(modulus, argument)` adalah bentuk polar: modulusnya adalah komponen apa pun yang
++       dapat dikalikan dengan `Double`, dan argumennya adalah `Angle` milik `hypotenuse`.
++       Hasilnya adalah bilangan kompleks dengan tipe hasil kali, `modulus*cos(argument)` ditambah
++       `modulus*sin(argument)ℐ`.
+
+% 2 1 0 0a2a3636dfe415311dbb6acb6f4bd83a
+
+% 3 1 0 156d37751c94aba6052db4368ad0d10d
+
+% 0 1 0 158f83fb3eea4eee1e840468310626a5
+
+% 0 1 0 126dfade298138ad090b137a125a24cf
+
+% 1 1 0 1f1c7f47229441f0190d77784eea6e9e
+
+@ 0 14 0 0192dad667a20c42047a84d8e141e185
++   entry .unapply   mendestrukturisasi bilangan kompleks menjadi bagian real dan imajinernya
++       Selalu cocok, sehingga `val Complex(re, im) = z` dan `case Complex(re, im) =>` berfungsi
++       untuk kedua representasi.
++   entry .real   bagian real bilangan kompleks, sebagai tipe komponennya
++       Metode ekstensi inline pada `Complex[component]`. Ketika komponennya secara statis pada
++       dasarnya adalah `Double`, ini adalah satu pembacaan field tanpa uji tipe; selain itu ia
++       melakukan pencocokan pada representasinya.
++   entry .imaginary   bagian imajiner bilangan kompleks, sebagai tipe komponennya
++       Metode ekstensi inline pada `Complex[component]`, dibaca seperti `.real`: pembacaan field
++       ketika komponennya secara statis pada dasarnya adalah `Double`, selain itu pencocokan pada
++       representasinya.
++   entry .modulus   nilai absolut bilangan kompleks, √(re² + im²), dalam satuan komponennya
++       Metode ekstensi inline. Ia membutuhkan komponen yang `Multiplicable` dengan dirinya
++       sendiri, hasil kali yang `Addable` dengan dirinya sendiri dan jumlah yang `Rootable[2]`,
++       dan tipenya adalah hasil akar kuadrat: modulus panjang kompleks adalah sebuah panjang.
+
+% 2 1 0 0d4c0a23d99d5da507cfc61e3b62f839
+
+% 3 1 0 1d95ab62d2c9f05b1d29f0009ab6ba47
+
+% 0 1 0 0be8bb25a8f03a43023c7b5679d4596b
+
+% 0 1 0 09506d337ca3809a17ba7f60f0ef1203
+
+% 1 1 0 00c2eccb3e9d4fbc0727c0fdf2ba6d8e
+
+@ 0 5 0 121bb0ef6e704e3c1206038a2704d600
++   entry .argument   sudut bilangan kompleks dari sumbu real positif, sebagai `Angle`
++       Metode ekstensi inline, dihitung sebagai `atan2` dari bagian-bagiannya yang masing-masing
++       dibagi dengan `.modulus`, sehingga ia membutuhkan segala yang dibutuhkan `.modulus`, dan
++       bahwa komponen yang dibagi dengan modulus adalah `Double` biasa — yang berlaku baik untuk
++       bilangan maupun kuantitas, karena satuannya saling meniadakan.
+
+% 2 1 0 13ec3799d2197ff500faf3ba4581dcbb
+
+% 3 1 0 0723635f84817932167e2201c7118816
+
+% 0 1 0 0c680d44a7d4c64a0e0c943459cfc764
+
+% 1 1 0 0b8a953a0cc4b26b0a77ed0a5a498b37
+
+@ 0 9 0 13e7cff8f4ace1cd15453b91f74c2d04
++   entry .sqrt   akar kuadrat utama bilangan kompleks, dari bentuk polarnya
++       Metode ekstensi inline: akar kuadrat dari `.modulus` pada setengah `.argument`, dibangun
++       dengan `Complex.apply` polar. Ia membutuhkan segala yang dibutuhkan `.argument`, ditambah
++       bahwa modulus itu sendiri memiliki akar kuadrat yang dapat dikalikan dengan `Double`; akar
++       dari luas kompleks adalah panjang kompleks.
++   entry .unary_~   konjugat kompleks, `~z`: bagian real yang sama dengan bagian imajiner dinegasikan
++       Operator prefiks, dikompilasi dengan nama `conjugate`. Ia membutuhkan komponen yang
++       `Negatable`, dan tipe komponen hasilnya adalah union dari komponen dan hasil negasinya,
++       yang untuk bilangan dan kuantitas adalah komponen itu sendiri.
+
+% 2 1 0 0b92b9a0aee3ed7d09747a7a85ef47f6
+
+% 3 1 0 0c829afa5e8adcee08ccf60b2be1d60c
+
+% 0 1 0 03e0b0e6549b161f1801c60b467be897
+
+% 1 1 0 102e5e5353faa42c11b67f254da6a024
+
+@ 0 4 0 0cb6f6436989bad9186380063c3f53e5
++   entry .showable   menampilkan bilangan kompleks sebagai `1 + 3ℐ`, menghilangkan bagian yang nol
++       Given inline untuk komponen apa pun yang `Showable`, `Zeroic`, `Commensurable` dengan
++       dirinya sendiri dan `Negatable`. Bagian imajiner nol hanya menampilkan bagian real, bagian
++       real nol menampilkan `3ℐ`, dan bagian imajiner negatif ditulis dengan tanda minus:
++       `1 - 3ℐ`.
+
+@ 0 4 0 09a969d5a8c1a28e073707a389f276a3
++       Komponen yang `Distributive` — sebuah kuantitas, yang satuannya mengikuti angka, atau
++       `Quanta` bersatuan campuran seperti kaki dan inci — menampilkan bagian-bagiannya
++       bersama-sama di dalam satuannya: `(1.00 + 9.00ℐ) m·s¯¹`, atau
++       `(1 + 2ℐ) yd, 2 ft, (6ℐ) in`. Menampilkan komponen `Double` membutuhkan `Decimalizer`
++       dalam cakupan.
+
+% 2 1 0 1228bb424c9f0f4f19772215a3b29f81
+
+% 3 1 0 1dcee0f62f76cfd8102d22764962bc51
+
+% 0 1 0 12c5bd5ff86b4f601c8977cee6888885
+
+% 0 1 0 0ca15c10ee71f5b80cc147c7aa82fb1e
+
+% 0 1 0 0f8ae8a286f7074c0d5ec7d5915a6fd5
+
+% 1 1 0 1e2030e260958d2a04843c208b6b2fa7
+
+@ 0 15 0 148829fc4fa3dc0a0a367de1180fb0d0
++   entry .inspectable   menginspeksi bilangan kompleks sebagai `1+3i`, setiap bagian sebagaimana ia diinspeksi
++       Untuk komponen apa pun yang `Inspectable`. Bagian-bagiannya digabungkan dengan `+`, atau
++       dengan `-` ketika inspeksi bagian imajiner diawali tanda itu, dan diikuti oleh `i`:
++       `1.0-3.0i`.
++   entry .addable   menjumlahkan dua bilangan kompleks bagian demi bagian, ketika komponennya dapat dijumlahkan
++       Given inline: `Complex[a] + Complex[b]` adalah `Complex[r]` kapan pun
++       `a is Addable by b to r`, sehingga panjang kompleks dalam satuan berbeda dijumlahkan
++       menjadi panjang kompleks. `AddOp` hasil makro milik komponen (seperti yang dimiliki
++       kuantitas) lebih diutamakan daripada `Addable`-nya.
++   entry .subtractable   mengurangkan dua bilangan kompleks bagian demi bagian, ketika komponennya dapat dikurangkan
++       Given inline: `Complex[a] - Complex[b]` adalah `Complex[r]` kapan pun
++       `a is Subtractable by b to r`.
++   entry .multiplicable   mengalikan dua bilangan kompleks, (a + bℐ)(c + dℐ) = (ac − bd) + (ad + bc)ℐ
++       Given inline. Ia membutuhkan komponen yang `Multiplicable` menjadi suatu tipe hasil kali,
++       dan hasil kali itu `Addable` dan `Subtractable` dengan dirinya sendiri; hasilnya adalah
++       bilangan kompleks dengan tipe jumlah dan selisih dari hasil kali tersebut, sehingga metre
++       kompleks dikali detik kompleks adalah bilangan kompleks dalam metre-detik.
+
+% 2 1 0 0db57c121874efcf153a0bac86d94a42
+
+% 3 1 0 193c4b7c71d07d0902b705381d0f2ea7
+
+% 0 1 0 1b09df9b0dd5debc02ffb2143b854f31
+
+% 1 1 0 11a02d285840030905e0ddb48b0a6d0e
+
+@ 0 6 0 0fc42a7ddad679ce0a3827c3fa4c76c6
++   entry .multiplicableByDouble   menskalakan bilangan kompleks dengan `Double` real di sebelah kanan, seperti pada `i*1.8`
++       Given inline untuk komponen apa pun yang `Multiplicable` dengan `Double`; setiap bagian
++       dikalikan dengan skalar.
++   entry .doubleMultiplicable   menskalakan bilangan kompleks dengan `Double` real di sebelah kiri, seperti pada `2.0*z`
++       Given inline untuk komponen apa pun sedemikian sehingga `Double` adalah `Multiplicable`
++       dengannya; setiap bagian dikalikan dengan skalar.
+
+% 2 1 0 008a168bbeaef25d0291cf648562c474
+
+% 3 1 0 1650ce7195b7a4fd11229b467fb39832
+
+% 0 1 0 1c297b0dc414cb4c1e7c31369a9505bd
+
+% 1 1 0 1ccde5a10636e6140b076f660edcb26f
+
+@ 0 5 0 05a9e121b8cf48e41ffa83193c71702c
++   entry .divisible   membagi dua bilangan kompleks, dengan mengalikan keduanya dengan konjugat pembagi
++       Given inline. Hasil baginya adalah `(ac + bd)/(c² + d²) + (bc − ad)/(c² + d²)ℐ`, sehingga
++       ia membutuhkan kedua tipe komponen dapat dikalikan, komponen yang dibagi bersifat
++       `Negatable`, hasil-hasil kalinya dapat dijumlahkan, dan jumlah pada yang dibagi dapat
++       dibagi dengan jumlah pada pembagi. Membagi metre kompleks dengan kaki kompleks
++       menghasilkan bilangan kompleks tanpa dimensi.
+
+% 2 1 0 06917ea097a5c4631a7516e8c71c5f46
+
+% 3 1 0 0ca5844fcb05dcea020fb26862949c3d
+
+% 0 1 0 17b284f5531f46a7061cc6c077cb913a
+
+% 1 1 0 1fc8eb7338ff346315d29049b487a84b
+
+@ 0 3 0 1f00bda28ac86dbd1238f6b889ea38b0
++   entry .negatable   menegasikan kedua bagian bilangan kompleks, `-z`
++       Given inline untuk komponen apa pun yang `Negatable`; hasilnya adalah bilangan kompleks
++       dengan tipe hasil negasi.
+
+@ 0 3 0 0042a4f5c986401a0f3e1a60a0c54830
++ entry .i   satuan imajiner, `Complex(0.0, 1.0)`, untuk menulis bilangan kompleks sebagai `a + b*i`
++     Sebuah `Complex[Double]`, sehingga `i*1.8` adalah `Complex(0.0, 1.8)` melalui
++     `Complex.multiplicableByDouble`, dan sebuah bilangan dapat ditulis sebagai penjumlahan:
+
+% 2 1 0 07829b18cd73abd81a7ec140c833c160
+
+% 3 1 0 0684733f51d8bc1e1d162c2a41971fcd
+
+% 0 1 0 00cc1e258790df0c19d7cd7b7aa4d837
+
+% 1 1 0 076500bad941afb7160a8195bb5dcd91

@@ -1,0 +1,447 @@
+jiku 2 language
+
+@ 0 1 0 19ad1079971b1ef215dd71a23109c47c
++ ## 소켓
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### 소개
+
+@ 0 4 0 0bce33c1495f117e042c72aac5495dc2
++ HTTP 아래의 네트워크 통신은 전송 계층에 대해 제네릭한 하나의 연산 집합으로 처리합니다. 날것의
++ [TCP](https://en.wikipedia.org/wiki/Transmission_Control_Protocol),
++ [UDP](https://en.wikipedia.org/wiki/User_Datagram_Protocol),
++ [유닉스 도메인 소켓](https://en.wikipedia.org/wiki/Unix_domain_socket)입니다.
+
+@ 0 4 0 0b8e1ec1aa0d6d3415663e7d481cb9f4
++ 서버는 연결마다 핸들러를 두고 소켓에서 *리슨*합니다. 클라이언트는 메시지를 *전송*하고 응답을
++ 읽거나, 상태가 있는 *교환*을 유지하거나, 양방향 트래픽을 위한 *이중* 연결을 엽니다. 어떤 전송
++ 계층이 바이트를 나를지는 다른 API가 아니라 소켓 값의 타입이 정합니다.
+
+@ 0 1 0 04e63d1e274d5e881bbc5e6ec4402da0
++ ### 소켓에 관하여
+
+@ 0 5 0 071bb6a8ab9939b51ea664c4b6f8d76d
++ 소켓 프로그래밍은 모든 전송 계층에서 같은 모양을 가집니다. 한쪽에서는 바인딩하고 수락하며,
++ 다른 쪽에서는 연결하고 대화합니다. 하지만 각 전송 계층의 API는 부수적인 부분에서 다릅니다. UDP에
++ 패킷이 있는 자리에 TCP에는 연결이 있고, 포트에 번호가 있는 자리에 도메인 소켓에는 경로가
++ 있습니다. 한쪽에 맞춰 작성한 코드가 다른 쪽으로 옮겨 가는 일은 드물며, 모두 호출하는 쪽이 수명을
++ 정확히 관리해야 하는 블로킹 스트림을 노출합니다.
+
+@ 0 4 0 05795dbb3c58ecee053f7cd75b6534b1
++ 여기서는 그 모양을 [타입클래스][typeclass]로 추상화합니다. *바인딩할 수 있는* 값은 서비스를 제공할
++ 수 있고, *연결할 수 있는* 값은 대화를 유지할 수 있습니다. 전송 계층들은 어떤 인스턴스가 있는지만
++ 다르므로, 한 종류의 소켓 위에 작성한 프로토콜은 말이 되는 경우 다른 종류의 소켓 위에서도
++ 실행됩니다.
+
+@ 0 2 0 0436ccf6dc4215671dbde5b89b95636b
++ 모든 것은 `soundness` 패키지에서 옵니다. 연결의 핸들러를 위해 [동시성](concurrency.md)이 스코프에
++ 있습니다:
+
+% 2 1 0 144f61c5f750f1981a4ed6231b9bebc0
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 10d199dc1f673997065b6030312b5591
+
+% 0 1 0 07e2cd564ae26ae60d2bca9b2ff8480e
+
+% 0 1 0 0189ca70729c68090dc6a72473b09ed5
+
+% 0 1 0 043dfcd8bd81c19b0632f778285bd52b
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 1002601e5c5dc4540f182d5a2321f2b1
+
+% 0 1 0 10b23da8489c5a5010fd6d3e77471a89
+
+% 1 1 0 0bebf89a4b673102173f41e5cf4c9ef9
+
+@ 0 1 0 1399de8b953cdbfe10e49d64b7d80912
++ 이 페이지의 예제는 연결을 열므로 컴파일만 하고 실행하지 않습니다.
+
+@ 0 1 0 1353f137610bddec0f806bc903166d61
++ 아래에서 각각 다루는 연산은 다음과 같습니다:
+
+% 2 1 0 018f1b0d548e2bf5027131b11d156ad7
+
+@ 0 9 0 04504fa10e87612a0080f3bf671f028e
++ column  연산
++ column  쪽
++ column  하는 일
++ row  `listen`  서버  블록이 지속되는 동안 연결이나 패킷마다 핸들러를 실행함
++ row  `subscribe`  서버  멀티캐스트 그룹에 가입하고 데이터그램마다 핸들러를 실행함
++ row  `transmit`  클라이언트  메시지를 보내고 응답 스트림을 반환함
++ row  `react`  클라이언트  대화를 상태 기계로 유지함
++ row  `duplex`  클라이언트  지속적인 양방향 연결을 엶
++ row  `session`  클라이언트  연결을 블록에 빌려주고 블록이 끝나면 닫음
+
+% 1 1 0 0e5c4f60a189487c1b6eb919597261b3
+
+@ 0 1 0 181964f461c030d701b6371a110e0b0c
++ ### 서비스하기
+
+@ 0 3 0 13b9acada329f4411995f8447f00ad78
++ `listen`은 소켓을 바인딩하고 도착하는 것마다 핸들러를 실행합니다. TCP와 도메인 소켓에서는 연결,
++ UDP에서는 패킷입니다. 각 핸들러는 자신만의 작업에서 실행됩니다. 리스너는 주어진 블록이 지속되는
++ 동안 실행되며, 블록이 끝나면 멈춥니다:
+
+% 2 1 0 13eeb6fe487465d91523616705231e64
+
+% 3 1 0 14f38000f6c5706807cc4957a2a78a3c
+
+% 4 1 0 0f7e35e52b8c774c16c0da293ba4f399
+
+% 0 1 0 05af7644a005abcb092796af84753a23
+
+% 2 1 0 165362d573cf03bf1c7cdc3094755c3f
+
+% 0 1 0 096d9ea8b935877101162dcf440f28a7
+
+% 0 1 0 13a0e3817530661f1c8dd4b263a1ffd1
+
+% 1 1 0 1d758d506d9ec3b4199a98dd9378f66d
+
+% 2 1 0 0bb8363d24144be90dbe6f83a8f2f8b5
+
+@ 0 2 0 07d194498abeb359061ef4641f6f00f6
++ `Port[Tcp]()`는 운영 체제에 [사용 중이 아닌 포트](network-addresses.md#ports)를 요청합니다.
+
+@ 0 4 0 1b5db4b8c63f0319065bc6ef3a81f326
++ 엔드포인트가 양쪽 모두에서 핸들러의 모양을 정합니다. 상태가 있는 엔드포인트는 핸들러에 대화를
++ 유지할 수단을 넘깁니다. 상태가 없는 엔드포인트는 페이로드를 넘기고 답을 돌려받습니다. 그래서 같은
++ `listen`이 TCP 연결에도 UDP 데이터그램에도 올바르게 읽히며, 핸들러는 어느 쪽을 다루는지 명시할
++ 필요가 없습니다.
+
+@ 0 2 0 0fe3b96c262c4bae16d1386234d47d76
++ UDP 핸들러는 데이터그램과 그 송신자로 이루어진 `Packet`을 받습니다. 핸들러는 응답으로 답하거나
++ 침묵합니다:
+
+% 2 1 0 16be206aeaa2a62e13a1a193aec4b773
+
+% 3 1 0 10a7f6125bce38c9162701c799d02f20
+
+% 4 1 0 0091c7c68894172d0adfe10c8c01e212
+
+% 1 1 0 0e8d146f6af1d04c05e0867a018ea3bf
+
+% 0 1 0 1e86a0cbb7810f451936412b71c42a9d
+
+% 1 1 0 06854df816d6d85f154b59a7b04bb607
+
+% 2 1 0 0fb76dfacf2997e109a1f4a64b26583b
+
+@ 0 1 0 1ca19c0d353f230a00bfd5816738cfee
++ 그래서 각 전송 계층은 소켓 값으로 고릅니다:
+
+% 2 1 0 0ca9ec1bbfc9989618ec47c9dfbf17a9
+
+@ 0 6 0 06e5e3de8590dfcc1c80658f50221bb8
++ column  전송 계층
++ column  소켓 값
++ column  핸들러가 받는 것
++ row  TCP  `Port[Tcp]`, 또는 연결할 대상인 그 `Endpoint`  연결
++ row  UDP  `Port[Udp]`, 또는 보낼 대상인 그 `Endpoint`  `Packet`
++ row  유닉스 도메인  `Uds` 경로  연결
+
+% 1 1 0 0ea14db091298b750a1f9896309aedd8
+
+@ 0 1 0 04e181c0459a21670e38be8fe7dbd33d
++ ### 클라이언트
+
+@ 0 3 0 14003cb2120c6ab11b5b0d370b7a1ab5
++ 요청을 하고 응답을 기대하는 클라이언트는 `transmit`으로 메시지를 보내고 응답 스트림을 읽습니다.
++ 메시지는 *전송할 수 있는* 것이면 무엇이든 됩니다. 바이트, 텍스트, 또는 텍스트로 인코딩되는 어떤
++ 값이든 됩니다.
+
+% 2 1 0 01b6146c7748c5b01e6ba385d986193c
+
+% 3 1 0 022f08161bad0ec4057834303d0389c9
+
+% 4 1 0 0d390868a3bc92f90c0dbe2437c10021
+
+% 0 1 0 18a7acc34f07f7621c22677afaf41624
+
+% 1 1 0 06b4690d2e0be9ba1c8ca781cb109a12
+
+@ 0 2 0 03da6fa35403746506ec6f8ef956a2c2
++ `duplex`는 양방향의 지속적인 연결을 열어 보내기와 받기를 독립적으로 합니다.
++ [HTTP/2](http-server.md#http2) 아래의 전송 계층이 이것입니다:
+
+% 2 1 0 05d4ed03f6a3a5130393bc547e6f38b4
+
+% 3 1 0 1e2107e5cf73f4b5153a4d4359ed838d
+
+% 4 1 0 1951b5016f1151740e11182cb4fcecf7
+
+% 0 1 0 1771d3f2959ab008195f51553224be45
+
+% 0 1 0 0ccc58dc665ca5a80ebc825cc6c4ef95
+
+% 0 1 0 09f853960e3c9dfd1472f0b434bd3230
+
+% 1 1 0 14b75da0a3b0a472073c75a831bd0623
+
+@ 0 1 0 1512ad337f808ec9020294bf4e8838b6
++ `duplex.source`는 읽기 쪽으로, [`Stream[Data]`](streams.md)입니다.
+
+@ 0 1 0 11b47e421d6c37bb1452912897d06265
++ ### 세션
+
+@ 0 3 0 002bf41eabc4b0480de1d087df6e62c5
++ [세션][session]은 같은 발상을 스코프로 표현한 것입니다. `session`은 대상에 대한 연결을 열어 블록에
++ 빌려주고, 블록이 끝나면 닫습니다. 살아 있는 연결을 여전히 빌리고 있는 값은 블록 밖으로 빠져나갈 수
++ 없지만, 메모리로 읽어 들인 값은 빠져나갈 수 있습니다:
+
+% 2 1 0 00861546e1db257f1a00c03e83d9ed22
+
+% 3 1 0 0499d438a736866d0e92df40a16ec57d
+
+% 4 1 0 1a8d17f7eb4ec7c21bb4eb432e2ea865
+
+% 0 1 0 0ef43ebb468b6866066a6976c6eee4e9
+
+% 0 1 0 190d2799638d62bd1d04c532435f05a8
+
+% 0 1 0 0fc7d4bdb54bc4891ab6ecf9316ac116
+
+% 0 1 0 11e476408769c4f308c09a5152e742da
+
+% 0 1 0 0db5fa0ee2c45e24188ce719fc348740
+
+% 1 1 0 14a95475b33be71515d1af97061feca9
+
+@ 0 3 0 0263b54fbbce94dc0a63cbb92e6e5b0d
++ [HTTP 세션](http-client.md#sessions)은 이 위에 구축됩니다. 동시 요청들이 연결을 관리할 스레드를
++ 파킹해 두지 않고도 HTTP/2 연결 하나를 공유하는 방법이 이것입니다. 대여와 스코프가 일치합니다.
+
+@ 0 1 0 118cd74113e39b640f954a3f79763fdb
++ ### 상태 기계로서의 대화
+
+@ 0 3 0 0eeae6c7b68fc58607f1ba32539e9381
++ `react`는 클라이언트 쪽에서 대화를 상태 기계로 유지합니다. 받은 메시지마다 다음에 무슨 일이
++ 일어날지 말하는 `Control`이 나옵니다. `Continue`는 새 상태를 지니거나, 상태를 그대로 두려면 아무것도
++ 지니지 않습니다. `Terminate`는 대화를 끝냅니다:
+
+% 2 1 0 1b5a158c009c7cb20b98b12532fa60f5
+
+% 3 1 0 02b04fcf55924ae412db0c5a01b76314
+
+% 4 1 0 1e17b974213cfe1f1b17661512e085cc
+
+% 0 1 0 07b33d7909c91aab1171898ac05cde59
+
+% 0 1 0 155e53aa5b790ee80946dea491457b80
+
+% 1 1 0 0b03676ef612a6e41b9a4393bbb0ba4c
+
+@ 0 2 0 08e7af73178def4b0e030e749b1f5bc1
++ 프로토콜을 이렇게 작성하면 상태가 명시적으로 유지됩니다. 상태는 읽기와 쓰기가 교차하는 순서 속에서
++ 제어가 우연히 어디에 있는지로 암시되지 않습니다.
+
+@ 0 1 0 0bc85202c2a8c45809699e22407a09f0
++ ### 메시지와 그 변환
+
+@ 0 3 0 014ea1940dd39a1e1a8bc085fc6bb6ec
++ 소켓이 보내고 받는 것은 바이트가 아니라 값입니다. `Transmissible`은 값이 나갈 때 어떻게 바이트가
++ 되는지 말합니다. `Ingressive`는 바이트가 들어올 때 어떻게 값이 되는지 말합니다. 따라서 프로토콜은
++ 자신의 어휘로 작성됩니다:
+
+% 2 1 0 06e0852fc321a76b0968665c1c73a09b
+
+@ 0 5 0 1b45eac541f0cb4f148ab3b95447f0b3
++ column  인스턴스
++ column  메시지를 받는 형태
++ row  `Ingressive.bytes`  날것의 `Data`
++ row  `Ingressive.text`  스코프에 있는 문자 인코딩으로 디코딩한 텍스트
++ row  `Ingressive.decoder[Port]`  [`Decodable`](decoding.md) 인스턴스를 가진 어떤 타입이든. 여기서는 `Port`
+
+% 1 1 0 07a3807fd4138cf61a70e25604c8aa9e
+
+@ 0 2 0 11033a869d4784ae0f2843a984d19e7d
++ 따라서 전송으로 받은 `Port`는 나중에 검사할 텍스트가 아니라, 도착할 때 검증된 `Port`입니다.
+
+@ 0 1 0 131fcca0d6e249c302d801891a41790d
++ ### 멀티캐스트
+
+@ 0 5 0 1fa90ce1b2010045185443b3ad8c2a51
++ 멀티캐스트 그룹은 리슨하는 것이 아니라 구독하는 것입니다. `subscribe`는 활성화되어 있고
++ 멀티캐스트를 지원하는 모든 인터페이스에서 그룹에 가입하고, 그룹이 전달하는 데이터그램마다 핸들러를
++ 실행합니다. 이는 `Multicast.Subscription`을 빌려주며, 이것으로 요청 없이도 그룹에 보낼 수 있습니다.
++ mDNS처럼 서비스가 자신을 알리는 모양이 이것입니다. 핸들러는 그룹에, 송신자 한 명에게 답하거나,
++ 전혀 답하지 않습니다:
+
+% 2 1 0 1b211682d40c17160c54fdcea2ffb49e
+
+% 0 1 0 1460ddc5c9f921c51716cc9f0e2f9d0b
+
+% 1 1 0 163bee94799195f6042bd621847d7db1
+
+% 0 1 0 17f13357e6bab14b0bb00584ad6ddafc
+
+% 2 1 0 0b00590658fa408202d3a5abcdac3c31
+
+% 0 1 0 05b36c2afd29b91f1f11b92d68dfe7b5
+
+% 0 1 0 023a251ccf1df52a1198be1e6caa3adc
+
+% 0 1 0 160edfd95d5b0588063b48fcd62c5f5c
+
+% 1 1 0 1775ae778a81466a120b070021d41734
+
+@ 0 1 0 051ad3dd0c1e55f00b5748bbf8e190c4
++ `multicastLoopSocketOption` 옵션을 쓰면 프로그램이 자신의 알림도 볼 수 있습니다.
+
+@ 0 4 0 0e9f2e2cc5f20f380a90267b44ffc371
++ 그룹의 포트는 주소와 포트 재사용을 켜고 바인딩하므로, 이 프로그램과 시스템 자체의 mDNS 응답기처럼
++ 한 호스트의 여러 프로그램이 나란히 구독할 수 있습니다. 그룹은 주소 하나이므로, IPv4와 IPv6
++ 멀티캐스트 양쪽으로 통신하는 프로토콜은 두 그룹을 구독합니다. [서비스 탐색](service-discovery.md)이
++ 이 위에 구축됩니다.
+
+@ 0 1 0 0252a5acf74b2e200de1b9b8118ac343
++ ### 데이터그램 교환
+
+@ 0 3 0 0754e168875ed95809d2a14ef3b71e3c
++ UDP 위의 어떤 프로토콜은 데이터그램 하나를 보내고 하나를 돌려받습니다. DNS 질의나 NTP 요청이
++ 그렇습니다. 백엔드의 `exchangeUdp`는 임시 포트에서 정확히 그 일을 하며, 스코프에 있는
++ `Socket.Option.Timeout`으로 시간이 제한됩니다. `coaxial.dns`는 이 위에 타입 있는 DNS
++ 클라이언트를 구축합니다.
+
+@ 0 4 0 183d0961f04f81fe0a22968c4593b059
++ 네임서버는 UDP 포트의 `Endpoint`입니다. `query`는
++ [`Dns.Message`](network-addresses.md#dns-names-and-messages)를 보내고, 그에 답하는 응답을
++ 반환합니다. 이름과 레코드 타입(기본값은 `A`)을 주면 흔한 질문을 곧바로 묻고, 그에 답하는 레코드를
++ 반환합니다:
+
+% 2 1 0 0ae63ff04819d14f0e86cd5ccd68f8af
+
+% 3 1 0 1104c91349f6221519802b8cb53a5f93
+
+% 4 1 0 0426067b093fb7350a6ce93bb4165f8e
+
+% 0 1 0 1568c9d0cead4929119648a53e093841
+
+% 0 1 0 1bdb69f9e2e8b3d9149093e9291e21ac
+
+% 0 1 0 1fb1205d037bcd391cb4de2f521cefae
+
+% 1 1 0 077c06acfee8f7db0bf1dc69e01511f9
+
+@ 0 2 0 0d56dc806970dd6917bd4a43bf322281
++ ID나 질문이 질의와 다른 응답은 엉뚱한 데이터그램이며 `Dns.Error(Mismatch)`입니다. 끝내 오지 않는
++ 응답은 `Dns.Error(Timeout)`입니다.
+
+% 0 1 0 128bb70ceeaea11600e60cd617d815b2
+
+@ 0 8 0 0cbb833f3c5401980c6d244e88e13327
++ TLS 연결은 보안 엔드포인트를 통해 만들며, 신뢰 정책은 [컨텍스트 값][contextual value]입니다.
++ 핸드셰이크는 [ALPN](https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation)
++ 프로토콜들을 선호 순서대로 제시할 수 있으며, 피어가 고른 프로토콜은 연결에 보고됩니다. HTTP
++ 클라이언트는 이를 써서 소켓 하나 위에서 HTTP/2 드라이버와 HTTP/1.1 드라이버 중 하나를 고릅니다.
++ 아무것도 제시하지 않으면 `wss` 피어가 기대하는 평범한 TLS 핸드셰이크가 유지됩니다.
++ [암호학](cryptography.md#certificates)은 서버가 제시하는 인증서를 생성합니다.
+
+@ 0 1 0 170d6aeb162539931b04a203fed8f369
++ ### 소켓 옵션
+
+@ 0 4 0 1c853fb1cbd7b2b5171c485a83753fd6
++ `SO_REUSEADDR`, keep-alive, 버퍼 크기, 제한 시간 같은 바탕 플랫폼의 소켓 옵션은 스코프에서 모으는
++ 타입 있는 값입니다. 각 옵션은 그것을 지원하는 전송 계층에서만 유효하므로, TCP 전용 옵션을 UDP
++ 소켓에 적용할 수 없습니다. 플래그는 이름으로 임포트하는 given입니다:
+
+% 2 1 0 087f40475502593b0985c57f70fcd24e
+
+% 0 1 0 0fb4926dc50ffe4a0f08c461f184ef80
+
+% 0 1 0 0d1d960365544c820cd6fd54416d859d
+
+% 0 1 0 11a4bac4acb6d9701a9dadf7714e19ea
+
+% 1 1 0 0b20f165e27516560f9b1d730ead645c
+
+@ 0 2 0 02d229b227aa45d2196c1611e6a7b6a6
++ 값을 지니는 옵션은 같은 패키지의 메서드로 만들며,
++ `given Socket.Option.ReceiveBuffer = socketOptions.receiveBuffer(65536)`처럼 자신의 타입으로 줍니다:
+
+% 2 1 0 1ffe506b1cdb013d0dbabc76a05d06d3
+
+@ 0 16 0 1ed4d178ffc5b63e14f02a9a3241d1c7
++ column  옵션
++ column  스코프에 두는 방법
++ column  전송 계층
++ column  용도
++ row  `SO_REUSEADDR`  `reuseAddressSocketOption`  TCP, UDP, 도메인  `TIME_WAIT`를 기다리지 않고 재시작해야 하는 서버
++ row  `SO_REUSEPORT`  `reusePortSocketOption`  TCP, UDP  한 포트 위의 여러 소켓(OS에 따라 다름)
++ row  `TCP_NODELAY`  `noDelaySocketOption`  TCP  Nagle 알고리즘을 기다리면 안 되는 프로토콜
++ row  `SO_KEEPALIVE`  `keepAliveSocketOption`  TCP  유휴 연결에 대한 keep-alive 프로브
++ row  `SO_BROADCAST`  `broadcastSocketOption`  UDP  브로드캐스트 주소로 보내기
++ row  `IP_MULTICAST_LOOP`  `multicastLoopSocketOption`  UDP  자신의 멀티캐스트 데이터그램 받기
++ row  `SO_RCVBUF`  `receiveBuffer(bytes)`  TCP, UDP, 도메인  수신 버퍼의 크기
++ row  `SO_SNDBUF`  `sendBuffer(bytes)`  TCP, UDP, 도메인  송신 버퍼의 크기
++ row  `SO_TIMEOUT`  `timeout(milliseconds)`  TCP, UDP, 도메인  블로킹 대기의 시간 제한
++ row  `SO_LINGER`  `linger(seconds)`  TCP, 도메인  닫기가 보내지 않은 데이터를 기다리는 시간
++ row  `IP_TOS`  `trafficClass(value)`  TCP, UDP  트래픽 클래스
++ row  `IP_MULTICAST_TTL`  `multicastHops(count)`  UDP  멀티캐스트 데이터그램이 거치는 홉 수
+
+% 0 1 0 0f2bed8aa7e6961717544fd19f931ad4
+
+% 0 1 0 0ed568419db6988e15566084b5954923
+
+% 0 1 0 12b8c5e3f3ad77581a9f20dfad2bace8
+
+% 0 1 0 0d871831a234ae3b1f7bb20a81709367
+
+@ 0 1 0 0ee1d7d35ed7ac120563ebd89cdcb9dc
++   cell  통째로 받는 가장 큰 데이터그램. 설정하지 않으면 1472바이트
+
+% 1 1 0 0bc8830baca69773117fac23f0206f4f
+
+@ 0 3 0 17f63ae208ee8c161ca6efb80fe88fc4
++ 옵션은 호출마다 넘기는 것이 아니라 스코프에서 집합으로 모으므로, 프로그램의 소켓 정책은 한 번만
++ 명시합니다. 백엔드는 자신의 플랫폼이 지원하지 않는 옵션을 실패하지 않고 조용히 건너뜁니다.
+
+@ 0 1 0 0cc2c6ad40b665a60a8186deeb082e3f
++ ### 오류
+
+@ 0 4 0 0c4d8773940625671cfd306f52ac75d7
++ 포트가 사용 중이거나 권한이 거부되어 바인딩이 실패할 수 있습니다. 그것은 `Bind.Error`입니다.
++ 확립된 연결은 수락되는 중에, 전송 중에, 또는 닫히는 중에 실패할 수 있습니다. 그것은
++ `Socket.Error`입니다. 각각 사유를 지명하며, 다른 모든 [오류](errors.md)처럼 처리합니다.
+
+@ 0 1 0 0f4ef2945e9b28a90956cbc6da521484
++ ### 백엔드 선택하기
+
+@ 0 5 0 0819998fe8bb7aec0447338addfba0f0
++ 위의 어느 것도 플랫폼의 API를 지명하지 않습니다. 각 역할에 필요한 기본 연산은 `Socket.Backend`에
++ 모여 있습니다. 바인딩과 수락, 연결과 대화, 수신과 응답, 그리고 데이터그램 발송입니다. 이들을
++ 조합하는 루프는 플랫폼 사이에서 중립을 유지합니다. 세 백엔드가 같은 연산을 공급하므로, 같은
++ 프로토콜 코드가 JVM에서, WebAssembly 컴포넌트 안에서, 그리고 네이티브 바이너리에서 실행됩니다:
+
+% 2 1 0 05b2c09bd4ee3917149dcbe5ce2cc2e1
+
+@ 0 7 0 1120ceaab2f530460c14311ff3ae3a36
++ column  백엔드
++ column  플랫폼
++ column  기반
++ column  지원하지 않는 것
++ row  `socketBackends.javaBaseSockets`  JVM  `java.nio.channels`  없음
++ row  `socketBackends.wasiSockets`  WebAssembly  `wasi:sockets`  유닉스 도메인 소켓, UDP, 멀티캐스트, TLS
++ row  `socketBackends.scalaNativeSockets`  Scala Native  Scala Native의 소켓  유닉스 도메인 소켓
+
+% 1 1 0 083b9e92bd7d9e270fdbce9dc97f0982
+
+@ 0 3 0 18878cb3ec34d5c5131a7338f0f970e4
++ 백엔드가 지원할 수 없는 연산은 알맞은 오류를 발생시킵니다. 결코 근사하지 않습니다. 플랫폼의 표면을
++ 이만큼 작은 이음매로 좁히는 것은 라이브러리 하나 안에서 적용한
++ [결합 분리](../../philosophy/decoupling.md)입니다.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### 관련 문서
+
+@ 0 5 0 0bf3d3cac94a1cfd0e38db65cb8408ea
++ - [HTTP 클라이언트](http-client.md)와 [HTTP 서버](http-server.md)는 이 소켓 위에 구축됩니다.
++ - [네트워크 주소](network-addresses.md)는 여기서 쓰는 포트, IP 주소, DNS 이름을 설명합니다.
++ - [스트림](streams.md)은 연결이 읽고 쓰는 스트림을 설명합니다.
++ - [RPC](rpc.md)는 연결 위에 타입 있는 원격 호출을 구축합니다.

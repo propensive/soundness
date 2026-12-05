@@ -1,0 +1,1456 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 095928856a7b87c9003c19e125c116bf
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0ab9b4e793d8620f0360221cd123c3d0
++ info   터미널용 표: 너비에 맞춰 줄 바꿈, 잘라내기, 접기를 하는 열을 선택한 스타일로 그림
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 07c8ec3f64fbd260183c44fb32c515d5
++     _Escritoire_는 표 형식의 데이터를 터미널이나 로그를 위한 텍스트로 렌더링하며, 서식
++     문자열로는 할 수 없는 부분, 즉 내용의 길이가 고르지 않은 열들을 고정된 너비에 맞추는
++     일을 진지하게 다룹니다. 각 열은 **크기 조정 전략**을 선언합니다. 문단처럼 줄을 바꾸거나,
++     말줄임표로 잘라내거나, 고정된 너비를 유지하거나, 공간이 모자라면 통째로 접히는 것입니다.
++     레이아웃 엔진은 열들 사이에서 너비를 조정하고, 줄 바꿈이 허용된 곳에서는 하이픈 처리를
++     하며 줄을 바꾸고, 스코프에서 선택한 `Table.Style`로 상자 문자를 써서 결과를 그립니다.
+
+@ 0 7 0 099bf17699c0603d09f9f104b8a0ed99
++     세 가지 타입이 표를 정의에서 텍스트까지 운반합니다. `Scaffold`는 행 타입을 어떻게
++     `Column`으로 나눌지(제목, 내용, 정렬, 크기 조정)를 말하며 데이터는 담지 않습니다.
++     `Tabulation`은 스캐폴드로 배치한 데이터로, 셀의 텍스트이며 더 이상 행 타입을 참조하지
++     않습니다. `Grid`는 하나의 너비에 맞춘 태뷸레이션으로, 열이 줄어들거나 사라질 수 있는
++     곳이 여기이며, `Grid#render`가 그 줄들입니다. `tabulation` 확장 메서드는 case 클래스에
++     대한 스캐폴드(필드마다 열 하나, 필드 이름으로 제목을 붙임)를 파생하고 한 번에 적용합니다:
+
+% 2 1 0 1c3c8d7641c3f563143392f9774375fb
+
+% 3 1 0 1be9bf7f82fa416300ecb43cb486e17e
+
+% 4 1 0 1daa686917ff022c1dd36492ec2edf93
+
+% 5 1 0 000ef79821b8cd6d058181be67717b10
+
+% 6 1 0 16990b46201f130f04b8a7638afe083f
+
+% 8 1 0 174949716ea3a4a902ea3a36cf56fd16
+
+% 0 1 0 0a933c99969146971adbeaff0d952e13
+
+% 0 1 0 0bdd87296f72401b14056af9e197f6cc
+
+% 0 1 0 0cb201a1a7e5888c1061dc4977756647
+
+% 0 1 0 0d4cc19e4ed8877a19cc6bbd56648ba5
+
+% 0 1 0 1928acc9c6f2122d1df7445f4aca7428
+
+% 0 1 0 10f6c0240f02f2a705538c8d31fbf9f0
+
+% 0 1 0 1ae9ecd62d2a9feb09e794a025b4d9d1
+
+% 0 1 0 1a08a429a3ab57f71dbcd27abb2979ad
+
+% 1 1 0 18afac828d31cd7a0795ddb0031c5988
+
+@ 0 2 0 1bc6747350bd78f7192800a52cfc8d77
++     표를 배치하려면 네 가지 컨텍스트 값이 필요하며, `import soundness.*`는 given을 임포트하지
++     않으므로 그중 세 가지는 given을 이름으로 임포트하여 선택합니다:
+
+@ 0 8 0 0d4c11a38e758cb0180f62cb2bc77f82
++     - `tableStyles` 패키지의 `Table.Style`: 괘선, 모서리, 패딩입니다.
++     - `columnAttenuation`의 `Attenuation`: 어떤 열 배치도 너비에 맞지 않을 때 일어나는
++       일입니다. `ignoreAttenuation`은 그래도 렌더링하고, `failAttenuation`은 `Table.Error`를
++       발생시킵니다.
++     - hieroglyph의 `textMetrics`에 있는 `Text is Measurable`: 문자의 너비를 정하며,
++       `wideCharacterWidthMetric`은 CJK 텍스트를 두 셀짜리 글리프로 크기를 잽니다.
++     - polysyllabic의 `Hyphenation`: `hyphenations.englishHyphenation`을 임포트하지 않으면
++       하이픈 처리를 하지 않는 대체 동작을 따릅니다.
+
+@ 0 4 0 06088f054990026607cb291e9ac59484
++     셀 타입은 요소가 `Char`인 임의의 `Textual`입니다. `Text`이거나, 색과 스타일을 위한
++     escapade의 `Teletype`일 수 있으며, 후자의 경우 셀의 너비는 이스케이프 코드의 길이가
++     아니라 눈에 보이는 너비입니다. 표는 `Printable`이므로 `Out.println(table)`은 터미널 자신의
++     너비로 표를 배치합니다.
+
+@ 0 7 0 035a5b3d3f75435310fe574fa344dfe5
++     이 라이브러리는 하나의 소스 세트 `escritoire.core`이며, JVM, Scala.js, Scala Native용으로
++     빌드됩니다. 모든 것이 `soundness` 우산 패키지로 익스포트되지만, 점진적 레이아웃 엔진 자체의
++     어휘인 `Layout`과 `Cells`는 예외로 `escritoire.Layout`과 `escritoire.Cells`로 이름을
++     지정합니다. 세 선택 패키지 `tableStyles`, `columnAttenuation`, `columnar`는 우산 패키지의
++     같은 이름의 패키지와 병합됩니다(우산 패키지의 `columnar`는 `ParagraphOrBreak`를 제외한 모든
++     전략을 미러링하며, 이 전략은 `escritoire.columnar.ParagraphOrBreak`로 이름을
++     지정합니다).
+
+% 0 1 0 1533ba9a29e0837e05db9d84f90e1060
+
+% 0 1 0 0654786614c3936a0ed4b258ec28fe33
+
+% 0 1 0 0714919cbb0535390fb3f75ed5409dac
+
+% 0 1 0 0e190ac85cab1872158b6732c0e5e9f3
+
+% 0 1 0 08aac7f4e8505b5d0a1d38fd36dec3fa
+
+% 0 1 0 0acadc7925c00f6b05e7fb5c71f5da09
+
+% 0 1 0 1fb4685c37dd819d126e4427ef269fc0
+
+@ 0 1 0 186f893db4258575159952949d4cdcb1
++ entry .Scaffold   행 타입을 열로 나누는 방법: 데이터를 담지 않는 표 정의
+
+% 1 1 0 0ad772aeafca1b3617c541337ccf2dfa
+
+@ 0 5 0 13cf69a209f26bd41947094245e5571e
++       `Scaffold[row, text]`는 `Column[row, text]`의 순서 있는 목록으로,
++       `Scaffold[row](columns*)`로 만듭니다. 행 타입은 지정하고, 텍스트 타입(`Text` 또는
++       `Teletype`)은 제목으로부터 추론됩니다. 데이터 이전의 단계입니다. `#tabulate`는 이것을
++       `List[row]`에 적용하여 `Tabulation`을 만들고, `#layout`은 행을 하나씩 받아들이는 표를
++       위해 제목만으로 열 너비를 구합니다.
+
+% 2 1 0 0f4149b848f5baf200f30e6d4c9a750f
+
+% 3 1 0 032480b63252201705113db01b1201db
+
+% 4 1 0 1e5bc76c94dbc19a09b80c5279a9497e
+
+% 5 1 0 0a25cac0393d3a9113c6c0e30b8270c7
+
+% 6 1 0 156f791df8f1b80514f9ab3f3d06e044
+
+% 8 1 0 0f7b5df121917c241731d1da2bacc239
+
+% 0 1 0 05dd48c5e8f0a3a2163bdecd6d8b193c
+
+% 0 1 0 09bc0e714a96f3f2010eaac0ef5ae138
+
+% 1 1 0 1f99f7c6115c03371a96a563695153e3
+
+% 0 1 0 13fdd414253f330913c545a2056fb514
+
+% 0 1 0 1597df9ff60f7ac817ffe0247a785546
+
+% 1 1 0 1cc41f59339d113612c4955002f54d81
+
+@ 0 4 0 0803097aa840cfce17637153262cb5e8
++       한 타입에 대한 `Tabulable` 인스턴스는 그 타입의 스캐폴드를 반환하는 함수이므로, 열이
++       필드가 아닌 타입(스키마에서 읽은 레코드나 계산된 표시용 열)은 인스턴스를 하나 제공하여
++       태뷸레이션합니다. case 클래스에 대해 파생된 인스턴스는 필드마다 열이 하나인 스캐폴드를
++       만듭니다.
+
+% 1 1 0 032a86194560c7860e1141455ac2f106
+
+% 1 1 0 150cf24210914690152e681b3e9aad8e
+
+% 1 1 0 02aadae0a18d7bad17a9a03bf5e40f31
+
+@ 0 24 0 02c8541d9fc4e7bd0f5d25717623c16e
++   entry .apply   `Scaffold[row](columns*)`: 주어진 열들을 순서대로 가진 스캐폴드
++       행 타입이 유일한 명시적 타입 인자이고, 텍스트 타입은 모든 열이 공유하는 타입으로 열에서
++       추론됩니다. `t"…"`로 쓴 제목은 `Scaffold[row, Text]`를, `e"…"`로 쓴 제목은
++       `Scaffold[row, Teletype]`을 만듭니다. 이 메서드가 두 타입 매개변수 목록 사이에 소거된
++       `Void` 매개변수를 받는 이유는 오직 텍스트 타입 없이 행 타입을 지정할 수 있게 하기
++       위해서입니다.
++   entry #columns0   생성자에 주어진 그대로의 열
++       스캐폴드를 만든 가변 인자 매개변수입니다. `#columns`는 같은 열들을 배열로 나타낸 것이며,
++       레이아웃 엔진은 이것을 읽습니다.
++   entry #columns   배열로 나타낸 열. 순서대로
++   entry #titles   제목 셀로 이루어진 한 행. 각 제목은 줄 단위로 나뉨
++       제목에 `\n`이 들어 있으면 여러 줄짜리 제목이 됩니다. 제목은 다른 행처럼 측정하고
++       렌더링할 수 있도록 요소가 하나인 목록으로 보관됩니다.
++   entry #cells   레이아웃 이전에 열을 통해 표현한 행
++       `scaffold.cells(row)`는 행에서 모든 열의 내용을 읽어 각각을 줄로 나누고 너비를 측정하여
++       `Cells[text]`를 만듭니다. 셀은 어떤 너비와도 무관하므로 `Layout#accommodates`로
++       `Layout`에 비추어 검사하고, `Layout#extend`로 받아들이고, 나중에 그 레이아웃에 맞춰
++       렌더링할 수 있습니다. `Text is Measurable`이 필요합니다.
++   entry #layout   한 너비에서 제목만으로 구한 레이아웃
++       `scaffold.layout(width)`는 점진적으로 만드는 표를 위해 제목의 요구 너비만으로 열 너비를
++       구합니다. 그다음 각 행을 `#cells`로 표현하고 `Layout#extend`로 받아들이며, 이 메서드는
++       행의 셀이 레이아웃이 이미 본 범위를 넘을 때만 너비를 다시 구합니다. 스코프에
++       `Table.Style`, `Text is Measurable`, `Attenuation`이 필요합니다.
+
+% 2 1 0 0a4e0130f39777230b9a5b284669ba00
+
+% 3 1 0 1f9c6d572d99634716a7200b6589a799
+
+% 4 1 0 0ac1f2f5bcaa87321a6cee6aad92ff60
+
+% 5 1 0 019cdfdc7944953d1875ac2f3bdf29b3
+
+% 6 1 0 0fd0126b046b38b10ee4d1385de47f61
+
+% 8 1 0 178d970dc95073b110e79ec24a6354ac
+
+% 9 1 0 12567b76eecab5b31ff61933855e6e54
+
+% 0 1 0 1aabe5dc8dd9c08d08e78dbc28afdf0a
+
+% 0 1 0 065fc42d5e73752e10e305f0a46eb3b1
+
+% 0 1 0 14443d6e4b917b4e0687c7d4091e91b4
+
+% 0 1 0 0bc9a9e06b8026e317e42d57188c9208
+
+% 0 1 0 1c603a6e5fb78e4c159b91a58652087e
+
+% 1 1 0 1b256aedaec410cd1bf1d49fc63afe41
+
+@ 0 4 0 0c33ddfa64a14ade051236ae8e000ba1
++   entry #tabulate   데이터에 적용한 스캐폴드: `Tabulation`
++       `scaffold.tabulate(rows)`는 모든 행의 모든 열을 한 번에 텍스트로 읽고 각 행의 셀 장식을
++       기록하므로, 결과는 행 타입을 `Row` 타입 멤버로만 참조합니다. 행의 수는 태뷸레이션을 만들
++       때 한 번 셉니다.
+
+@ 0 1 0 16e5c43b2c514e561bc0330455edda74
++ entry .Column   표의 한 열: 제목, 행에서 셀을 읽는 방법, 크기를 정하는 방법
+
+% 1 1 0 0557c6ce0ab8bcb4138503d1f9b19622
+
+@ 0 4 0 15b9300eba125c04110460fbdec7eed6
++       `Column[row, text]`는 제목, 행에서 셀의 텍스트로 가는 함수 `#get`, 가로 정렬과 세로
++       정렬, `Columnar` 크기 조정 전략, 그리고 렌더링된 셀 전체에 적용하는 행별 `#decorate`
++       (선택적)로 이루어집니다. 보통은 팩토리 `Column.apply`로 만들며, case 클래스 생성자는
++       모든 필드를 명시적으로 받습니다.
+
+% 2 1 0 11b1789dad1e720319df90e33df20d3b
+
+% 3 1 0 1e23ffd19478818811fe238001204a40
+
+% 5 1 0 09f467296f15370c14474a4b406b41d6
+
+% 0 1 0 0735403db3d8866212fc89930ee2a1b5
+
+% 0 1 0 0c190945140937950b5334aebd736637
+
+% 0 1 0 085e11c0e92c2c061131cebbc2031e39
+
+% 0 1 0 1d5583d6e492b43e1c71df13ab47ca38
+
+% 0 1 0 1b5878396222e05e048afc64dec266e4
+
+% 1 1 0 03dabe431fce24d207cdad5e7b9d94c1
+
+@ 0 4 0 1fbb6521811ddeb519b3875b4f4b47ef
++       람다의 결과가 텍스트일 필요는 없습니다. 제목이 텍스트 타입을 정하고 값은 그 타입의
++       `Show`를 통해 표시되므로, `_.age`는 텍스트로 표시되는 `Int`의 열을 만듭니다.
++       `textAlign`이나 `verticalAlign`을 지정하지 않으면 기본 정렬은 `Column.Alignment[cell]`에서
++       옵니다(숫자는 오른쪽, 텍스트는 왼쪽).
+
+% 1 1 0 0f5ad073c14a9b9112a1cdcf37372a23
+
+% 1 1 0 096d0ba24084c2ef0a29bfce5f8c59ea
+
+% 1 1 0 0cda5ed0e31c2ccd1e7fe3527d953176
+
+@ 0 6 0 07f16acfce9ae77a1102251eabb74558
++   entry .apply   `Column(title, textAlign, verticalAlign, sizing, decorate)(get)`: 열을 만듦
++       첫 번째 매개변수 목록은 제목과 네 가지 선택적 설정이고, 두 번째는 행에서 셀 값으로 가는
++       함수이며 그 값은 제목의 `Textual` 타입의 `Show`를 통해 표시됩니다. `textAlign`과
++       `verticalAlign`의 기본값은 셀 타입에 대한 `Column.Alignment` given이고(정의된 것이
++       없으면 `topLeft`), `sizing`의 기본값은 `columnar.Paragraph`, `decorate`의 기본값은 장식
++       없음입니다.
+
+@ 0 3 0 19b3bf3f887550b61ef40c173df847ef
++       `decorate`는 행에서 렌더링된 셀(정렬 후의 내용과 패딩 전체)의 선택적 변환으로 가는
++       함수이므로, `Teletype` 표는 행에 따라 셀 전체의 배경을 칠할 수 있고 패딩도 함께
++       칠해집니다:
+
+% 2 1 0 059beb5c4ddb65ba1087e86b2a4c6622
+
+% 3 1 0 130d093f823229c80fe45e4dfa4ff64d
+
+% 5 1 0 184f6f4f0e8e74fe098a646fc42b0bcb
+
+% 0 1 0 0cac9ec5634d4f46112fc40f2df5f30c
+
+% 0 1 0 1c94a3eebac7e4091da800c020dd43b0
+
+% 0 1 0 0db6d05ecd08f0650dfe3ea2d3d6f6ef
+
+% 0 1 0 1c7e2b6baf7058fc19c7b67bed0c7a2e
+
+% 0 1 0 1a370630b445212719da4ea3b65218a2
+
+% 1 1 0 0c42fea1f322cf541a4d8bdb3f4c7d2f
+
+@ 0 4 0 05e4621897b799e21c3ef6820b9e555e
++       행 타입은 람다에서 추론되거나 `Column[Person, Text, Text](t"Name")(_.name)`처럼 명시적으로
++       지정되며, 세 타입 인자는 행, 셀 값, 텍스트 타입입니다.
++   entry .Alignment   셀 타입에 대한 기본 텍스트 정렬과 세로 정렬
+
+% 1 1 0 16ec30c3096a105b0634eca98d6ad2a0
+
+@ 0 6 0 0b48c95074446f950f26e428d35535fc
++         `Column.Alignment[cell]`은 `Column.apply`에 `textAlign`도 `verticalAlign`도 주지
++         않았을 때 `cell` 값의 열이 따르는 정렬입니다. `Byte`, `Short`, `Int`, `Long`은 오른쪽
++         정렬, `Text`는 왼쪽 정렬이며 모두 위쪽에 놓입니다. given은 컴패니언에 있으므로 `Int`의
++         열은 임포트 없이 오른쪽 정렬됩니다. 그 밖의 타입에는 `topLeft`가 기본값입니다. 셀
++         타입에 대해 반공변이므로 `Any`에 대한 정렬이 모든 타입에 쓰입니다.
+
+% 2 1 0 1ec2d955ba95b00312f4e19a44156de4
+
+% 3 1 0 12053bc4cb4aa54d080c5da5a2c09b9d
+
+% 2 1 0 154bbffdbd406e7e08281b5343c93cce
+
+% 0 1 0 09d91827be7882e51c6b831e0a3b9838
+
+% 0 1 0 01db5c232c2b009a01bf2ee72d19b9d3
+
+% 1 1 0 1058f95304f4d6df1336876734d6f75f
+
+@ 0 25 0 0283022d080cdde10c0ecffdea677e7a
++     entry .topLeft   왼쪽 정렬, 위쪽: 자체 정렬이 없는 타입의 기본값
++     entry .byte   `Byte` 셀은 오른쪽 정렬
++     entry .short   `Short` 셀은 오른쪽 정렬
++     entry .int   `Int` 셀은 오른쪽 정렬
++     entry .long   `Long` 셀은 오른쪽 정렬
++     entry .text   `Text` 셀은 왼쪽 정렬
++     entry #text   가로 정렬: `Left`, `Right`, `Center` 또는 `Justify`
++     entry #vertical   세로 정렬: `Top`, `Middle` 또는 `Bottom`
++   entry #title   표의 텍스트 타입으로 된 열의 머리글
++   entry #get   한 행에 대한 셀의 텍스트
++       행에서 셀로 가는 함수로, 이미 텍스트로 표시된 것입니다. `Column.apply`로 만든 열에서는
++       람다를 셀 타입의 `Show`와 합성한 것입니다.
++   entry #textAlign   셀의 줄들이 열의 너비 안에서 놓이는 방식
++   entry #verticalAlign   다른 셀 때문에 높아진 행에서 짧은 셀이 놓이는 위치
++   entry #sizing   열이 요구하는 너비를 결정하는 `Columnar` 전략
++   entry #decorate   렌더링된 셀의 행별 변환. 없으면 `Unset`
++       렌더러가 정렬과 패딩 뒤에 거터를 포함한 셀 전체에 적용하므로, 여기서 칠한 배경은 셀을
++       가장자리에서 가장자리까지 덮고 괘선은 장식되지 않은 채 남습니다. 렌더러는 스타일에 대해
++       아무것도 모르며, 함수는 표 자체의 텍스트 타입으로 동작합니다.
++   entry #contramap   다른 행 타입에서 읽는 같은 열
++       `column.contramap(lambda)`는 한 행 타입에 대해 정의한 열을, `lambda`가 그 행을 만들어 낼
++       수 있는 임의의 타입에 맞게 바꾸며, 제목, 정렬, 크기 조정, 장식은 유지합니다. 이렇게 하면
++       한 번 정의한 열을 그 값을 제공할 수 있는 모든 타입에 쓸 수 있습니다:
+
+% 2 1 0 1716170d519c666d00426226fd43c0e4
+
+% 3 1 0 118137077992d9750ff3221bc17777da
+
+% 5 1 0 0424ba4d38d02fb817ae0e1d3c184a65
+
+% 0 1 0 1710987aa763233a12f8ea48d417f67a
+
+% 0 1 0 02df3ca5f32b5bd8155d22148c4f3680
+
+% 1 1 0 09f2700158de481f005d7dc115d9bb1c
+
+@ 0 3 0 156bf7bbed29b2a61e22c9d87876fa0e
++   entry #retitle   제목만 다른 같은 열
++       공유하는 표 정의에서 어떤 호출자가 다른 머리글을 원할 때 씁니다. case 클래스에 대해
++       파생된 `Tabulable`은 이것으로 각 필드의 열에 제목을 붙입니다.
+
+@ 0 1 0 097cf5f8e7936e9410e5dda4d4d62fc3
++ entry .Columnar   열 크기 조정 전략: 열이 너비를 요구하는 방법과 셀을 그 너비에 맞추는 방법
+
+% 1 1 0 06dd487dc8259f1a013b2b6688529fea
+
+@ 0 5 0 126c4ecca2e4ef5d1dbc709678d76e43
++       `Columnar`는 두 가지 질문에 답합니다. `#flex`는 열이 표시할 모든 줄의 집계 `Metrics`로부터
++       표의 너비에 대한 열의 요구(최소 너비와 자연 너비, 남는 공간에 대한 욕구, 통째로 접힐 수
++       있는지 여부)를 기술합니다. 그다음 `#fit`은 한 셀의 줄들을 표가 정한 너비에 맞게
++       배치합니다. 줄을 바꾸거나, 잘라 내거나, 말줄임표로 줄이거나, 그대로 둡니다.
+
+@ 0 7 0 0514a8fe66de1a5905d6084bb09739bb
++       요구는 집계 측정값만의 함수이고, 집계 측정값은 각 줄의 측정값을 최댓값으로 접은
++       것입니다. 따라서 레이아웃은 집계를 지니고 다니다가 새 행의 셀을 접어 넣어 그 행을
++       받아들이고, `#accommodates`를 통해 어떤 행이 열을 전혀 움직일 수 없는 경우를 알 수
++       있습니다. 제공되는 전략은 `columnar` 패키지에 있는 `Paragraph`, `ParagraphOrBreak`,
++       `Fixed`, `Shortened`, `Collapsible`입니다. 이 개념은 열려 있습니다. 직접 만든 전략은
++       `flex(metrics, maxWidth)`와 `fit`을 구현하여 `Columnar`를 확장하는 객체나 클래스입니다.
+
+@ 0 3 0 1e413edd5687623a06499fd664254f18
++       너비는 tessellate의 `Flex.solve`로 구합니다. 열들의 최솟값이 너비에 맞지 않는 동안에는
++       순위가 가장 낮은 접을 수 있는 열을 버리고, 남은 열들은 각자의 범위 안에서 가중치에
++       비례하여 너비를 나눕니다.
+
+% 1 1 0 03716a0d61bc0e910a6bfb4b2119572d
+
+% 1 1 0 1cda5137271126701c8af3b62e016f5c
+
+@ 0 18 0 167319ef49a50cac0bed215b0a6393aa
++   entry .metrics   몇몇 줄의 집계된 고유 너비
++       `Columnar.metrics(lines)`는 각 줄의 `Flow.metrics`를 최댓값으로 접은 것으로, `min`은
++       나눌 수 없는 가장 넓은 단어이고 `natural`은 가장 넓은 줄인 `Metrics`입니다. 모든 전략의
++       요구는 이것에서 나옵니다. `Text is Measurable`이 필요합니다.
++   entry #flex   내용의 측정값으로부터 구한, 너비에 대한 열의 요구
++       추상 형식인 `flex(metrics, maxWidth)`는 tessellate의 `Flex`를 반환합니다. 열의 최소
++       너비와 자연 너비, 남는 공간을 나눌 때의 가중치, 선택적 최대 너비, 그리고 접히는지
++       여부와 얼마나 쉽게 접히는지를 나타내는 순위입니다. 줄의 배열을 받는 오버로드는 먼저
++       `Columnar.metrics`로 줄들을 측정합니다.
++   entry #accommodates   셀이 이미 열의 집계 요구 안에 있는지 여부
++       `accommodates(aggregate, cell)`은 고유 너비가 `cell`인 셀을 받아들여도 요구, 따라서
++       구한 너비가 바뀌지 않을 때 참입니다. 기본적으로는 셀의 최소 너비와 자연 너비가 모두
++       집계의 범위 안에 있을 때입니다. 요구가 내용을 무시하는 전략은 `columnar.Fixed`처럼 이것을
++       `true`로 재정의합니다.
++   entry #fit   열이 정한 너비에 맞게 배치한 한 셀의 줄들
++       `fit(lines, width, textAlign)`은 셀이 `width`에서 표시할 줄들을 전략에 따라 줄을
++       바꾸거나, 잘라 내거나, 줄이거나, 그대로 두어 내놓습니다. `Text is Measurable`과
++       `Hyphenation`이 필요하며, 줄을 바꾸는 전략은 소프트 브레이크에서 이것을
++       씁니다.
+
+@ 0 1 0 0a4015177a533e4608d86863f262e1e9
++ entry .columnar   크기 조정 전략: 각각 `Column`의 `sizing`에 지정하는 `Columnar`
+
+% 1 1 0 001c6a9016030d801c5074159e08cad4
+
+@ 0 4 0 015c4ee1d2532c3a0d0aaa94ee0443a5
++       열에 `sizing = columnar.Paragraph`처럼 지정할 수 있는 전략입니다. given이 아니라 객체와
++       case 클래스이므로 `columnar.Paragraph`는 열에서 이름으로 지정합니다. 이 패키지는 다섯
++       이름을 한데 모아 두기 위해 존재합니다. 모든 `Column`의 기본값은 `Paragraph`입니다.
+
+@ 0 5 0 1fd7e0ca8fee1f150d7ff8a6df87ae62
++       표가 너무 좁을 때 어떤 열이 먼저 양보할지는 전략들이 함께 결정합니다. `Collapsible` 열은
++       다른 무엇이 좁아지기 전에, 임계값이 가장 높은 것부터 버려집니다. `Paragraph` 열은 가장
++       긴 단어까지 줄어들고, `Fixed` 열은 결코 움직이지 않습니다. 최솟값들이 맞는 너비보다 좁아지면
++       스코프의 `Attenuation`이 어떻게 할지 결정합니다.
+
+% 2 1 0 054026c74a041d8f0594813067e0b13f
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0507dbfb6e78679212b4d09427049036
++         label 네 열이 모두 들어가는 너비에서 본 네 열
+
+% 1 1 0 1f16c9492479bbfc1d8bb797f4d28dfa
+
+% 0 1 0 1808f1bc7a8d73be1e8552eecae778a7
+
+% 0 1 0 005e222dbd25f2d2051a12a129516222
+
+% 0 1 0 10ae11b7cd79fc430a817a2c431e17fa
+
+% 0 1 0 01ab3e628e2569af1d53b50b294be591
+
+% 0 1 0 1d32d0a653503b0617ccfc7fdc17876c
+
+% 0 1 0 0b720ddcee37421b1f6b71fad8964cad
+
+% 0 1 0 1158d1ee4590c91002c1cf394d8458dc
+
+% 0 1 0 0ca047fc40646cfc0d671c109389e25b
+
+% 0 1 0 095d49149687c8840e8dacd9ed2f5b31
+
+% 0 1 0 1e6a62d8ab955360047302060286fee1
+
+% 0 1 0 1c708dddfaa5c7f41fb6619975d05f80
+
+% 0 1 0 1ee50527a28a9b861406f328bfb27e52
+
+% 0 1 0 11d29021897434ea15b2a22261487afb
+
+% 0 1 0 128748c668ca2bd71f3948b5ff2c89b2
+
+% 1 1 0 07dbc942c065af100461933a737fc0c1
+
+@ 0 1 0 0a09a81f3dcbd9e9035b0ec0e04da198
++         label 더 좁게: 가장 잘 접히는 열인 식별자가 먼저 버려짐
+
+% 1 1 0 1ada8590e5d9ce951f38b8798cc3f879
+
+% 0 1 0 1934c501c05d223100702cf5011292c2
+
+% 1 1 0 0ce406f58ae96a31126e7a9299eb6212
+
+@ 0 1 0 1f08d76234bb391509ce642a3ace22a1
++         label 더욱 좁게: 문단은 임계값이 낮은 접을 수 있는 열이 사라지기 전에 줄어들므로 설명이 줄 바꿈됨
+
+% 1 1 0 0a2ea88228bcbe0714159f25cb8837aa
+
+% 0 1 0 14c8357ec235a03c073f4ad4f70fb4bd
+
+% 1 1 0 044e78c215e9b0a71f3553355a1f1fa3
+
+@ 0 1 0 1e90a930e0e8e46d0d82deb6b3bf12a4
++         label 가장 좁을 때는 줄 수 열도 사라지고, 이름과 줄 바꿈된 설명만 남음
+
+% 1 1 0 1236c97b55ce37a11c976ce308d9abff
+
+% 0 1 0 0338ff5ac3b993b91242835383eba058
+
+% 1 1 0 1bf991069964165518af02c262661706
+
+% 2 1 0 1e077409cb89f9890611e67c37cb31fa
+
+% 1 1 0 044ea6d591bc7a141c88b52f6d5a9f9b
+
+% 1 1 0 0eec5046767cbe731ba2298f19e0086f
+
+@ 0 14 0 114924438bcca27e0f990064751c1335
++   entry .Paragraph   단어 경계에서 줄을 바꿈. 가장 긴 단어까지 줄어들 수 있고, 가장 긴 줄보다 넓어지지 않음
++       기본값입니다. 요구는 `Flex.content`입니다. 최소 너비는 나눌 수 없는 가장 넓은 단어,
++       자연 너비는 가장 넓은 줄, 가중치는 그 차이이므로, 흡수할 것이 많은 열이 남는 너비를 더
++       많이 가져갑니다. 셀은 `Flow.wrap`으로 맞추며, 이 함수는 공백과 스코프의 `Hyphenation`이
++       주는 소프트 브레이크에서 줄을 바꾸고 최솟값 아래로는 줄이지 않습니다. 너비보다 긴 단어는
++       잘리지 않고 넘칩니다.
++   entry .ParagraphOrBreak   가능하면 단어 경계에서 줄을 바꾸고, 넘치는 대신 단어 중간에서 자름
++       셀 하나 너비와 자연 너비 사이에서 늘고 줄므로 가장 긴 단어라는 하한이 없습니다. 압박이
++       충분하면 가장 넓은 단어보다 좁은 셀은 `Flow.chop`으로 맞추어 줄을 너비에서 자르며,
++       `Paragraph`라면 이때 넘칩니다. 줄 바꿈이 어색하지만 넘쳐서는 안 되는 식별자, URL, 해시의
++       열에 씁니다. 우산 패키지의 `columnar` 패키지에 미러링되지 않으므로
++       `escritoire.columnar.ParagraphOrBreak`라는 전체 이름으로 지정합니다.
++   entry .Fixed   내용과 상관없이 정확히 `fixedWidth` 너비인 열. 말줄임표로 줄임
+
+% 1 1 0 04b3a6e54a31b32816ce612144768a23
+
+@ 0 3 0 19895faf7531634715f3327bedf6eea2
++         열의 요구는 `fixedWidth`로 고정되어 있고, 너비가 내용과 무관하므로 모든 셀을
++         수용합니다. 너비보다 긴 셀은 `Flow.shorten`으로 줄이며 `ellipsis`(다른 것을 지정하지
++         않으면 `…`)로 끝납니다.
+
+% 2 1 0 0a5c25c6509bc736150b967d5614e2e8
+
+% 3 1 0 1443911d7ee360661b7e130f8c6b6ee4
+
+% 4 1 0 04a9949514b7f4dc101169577292b593
+
+% 5 1 0 1a274662a76c000a11a3cb650316931c
+
+% 6 1 0 07ba6fc13d8b4723176a7ac9cb4be9d3
+
+% 0 1 0 1f34de467f7a85a71bb142beaf713df3
+
+% 0 1 0 1877e07315af70d41f8890f954653e03
+
+% 1 1 0 17e7b11b56fccf401348b255c9462f0e
+
+@ 0 3 0 08d7fc6e80f6961f0a34aee6471203df
++     entry #fixedWidth   셀 단위의 너비
++     entry #ellipsis   줄인 셀을 끝맺는 텍스트: 기본값은 `…`
++   entry .Shortened   셀 하나 너비와 자연 너비 사이에서 늘고 줄며, 정해진 너비를 넘는 부분은 말줄임표로 자름
+
+% 1 1 0 1128db5dbeb5872c10f0d02f446d3066
+
+@ 0 7 0 0054b19fac2002d30ca16d24269cf17b
++         `Fixed`처럼 맞지 않는 셀은 말줄임표로 줄이지만, 너비는 고정되지 않고 조정됩니다. 열은
++         자연 너비를 요구하고, 셀 하나 너비까지 줄어들 수 있으며, 그 차이에 비례하여 남는
++         너비를 가져갑니다. `fixedWidth`는 필드의 이름일 뿐 요구의 한계가 아닙니다.
++     entry #fixedWidth   전략을 만들 때 지정한 필드
++     entry #ellipsis   줄인 셀을 끝맺는 텍스트: 기본값은 `…`
++   entry .Collapsible   자연 너비로 고정되지만, 공간이 모자라면 표에서 통째로 버려짐
+
+% 1 1 0 04e6f4a8fbd45d1f02e4341cd5e4fa10
+
+@ 0 5 0 00d8bc6178cbd5691b7b91aaea526861
++         열은 정확히 자연 너비를 요구하고 결코 줄을 바꾸지 않습니다. 열들의 최솟값이 표의
++         너비에 맞지 않으면, 나머지가 맞을 때까지 접을 수 있는 열을 `threshold`가 가장 높은
++         것부터 하나씩 버립니다. 버려진 열은 패딩도 괘선도 차지하지 않습니다. 임계값은 서로에
++         대해서만 의미가 있으므로, 표의 접을 수 있는 열들은 임계값으로 순위가 매겨집니다:
+
+% 2 1 0 07210a736482574011441052ffb53ea0
+
+% 3 1 0 0fc4c770ec58ca5f0b77a4ac41b94548
+
+% 4 1 0 095ae08837b61744066543167d71f33e
+
+% 5 1 0 09e2ca62c93c29721ba166d81205a9cb
+
+% 6 1 0 0f280dc4db892a3104a69afd2a203c88
+
+% 8 1 0 1819a4da142194c404845b49d46fd620
+
+% 0 1 0 0eee517777d7d4a80ca270d7320ce348
+
+% 1 1 0 082d8a8a18f888e3160c41afb3f89601
+
+% 0 1 0 160cd6177b032e08161b934045eaec10
+
+% 0 1 0 185172cd372f257405ccbaa6fd04a960
+
+% 0 1 0 1320f329659aa52c0d72d83eebf33fc5
+
+% 0 1 0 124ba8310c717c161af266b571b68b2c
+
+% 1 1 0 1d7d4e797b9a8b1d0140e64645386b75
+
+@ 0 1 0 08b23285abf54b7e148b5af9c64a1f43
++     entry #threshold   `0`과 `1` 사이의 값: 열이 접히는 정도. 높은 것이 먼저 접힘
+
+@ 0 1 0 1f6137fa530e9ef606d5d2a9341795dd
++ entry .Tabulation   스캐폴드로 배치한 데이터: 어떤 너비로든 배치할 준비가 된 셀의 텍스트
+
+% 1 1 0 11345f57ffb54bd31bcbadce0f198614
+
+@ 0 5 0 112d17664124374d0d3afb4bc289704b
++       `Tabulation[text]`는 `Scaffold#tabulate`(또는 `tabulation` 확장 메서드)가 행의 목록으로
++       만드는 것입니다. 모든 셀은 이미 텍스트로 읽혀 줄로 나뉘어 있고, 제목도 마찬가지이며, 각
++       행의 장식도 들어 있습니다. 행 타입은 `#Row` 타입 멤버로만 남습니다. 어떤 너비와도
++       무관하며, `#grid`는 이것을 한 너비에 맞추고 `#layout`은 렌더링 없이 너비를 구합니다.
+
+% 2 1 0 1ecbcdbdc6db018811d8f46ec2e36f97
+
+% 3 1 0 1ca7b69f0bfced04035f1ca0bca69935
+
+% 4 1 0 0dd4820d7cb0fde10b7cd1e59cd6b5ae
+
+% 5 1 0 0ef23bac71bcfcb110640da5c6ab0747
+
+% 6 1 0 1c15b595355a9c0b169d0e5220d257ee
+
+% 8 1 0 00515848cfda9fad1292156fed00b111
+
+% 5 1 0 1f9bd3aaf70f887e0c99225205c32eda
+
+% 0 1 0 1b67d5af736278e513743a77366ff6e0
+
+% 0 1 0 1746775bdd709a191a15be972bb7fea3
+
+% 0 1 0 0bbdabd5b5efcf790eb431c6289c98b0
+
+% 1 1 0 13fa4905c4d736b61189f141d8ab70b5
+
+@ 0 3 0 10d8b4da85e699ae14eae9a58f819416
++       태뷸레이션은 `.printable`을 통해 `Printable`이므로, `Out.println(tabulation)`은 스코프의
++       스타일, 측정 기준, 감쇠 정책, 하이픈 처리로 터미널의 너비에 맞춰 태뷸레이션을
++       배치합니다.
+
+% 1 1 0 00714b1e281bb8db17c2ced00d3bcd3d
+
+% 0 1 0 1a068b2df139f5b01d502af0b09eac40
+
+% 1 1 0 0536447c4a20415b14970f03d53a54f4
+
+@ 0 23 0 1adbd874e7f0a2410b16350c54f03142
++   entry .printable   터미널의 너비로 태뷸레이션을 출력함
++       표를 `termcap.width`로 배치하고 각 줄을 텍스트 타입 자신의 `Printable`을 통해 출력하는
++       `Printable` given입니다. 스코프에 `Table.Style`, `Text is Measurable`, `Attenuation`,
++       `Hyphenation`과 텍스트 타입의 `Printable`이 필요합니다.
++   entry #Row   태뷸레이션을 만든 원래의 행 타입
++   entry #columns   스캐폴드의 열
++   entry #titles   제목 행: 각 제목의 줄들
++   entry #rows   모든 데이터 행: 각 셀의 줄들
++   entry #dataLength   행의 수. 태뷸레이션을 만들 때 한 번 셈
++   entry #decorations   각 행의 열별 장식. `#rows`와 나란히 정렬됨. 없으면 비어 있음
++       태뷸레이션을 만들 때, 즉 행 값이 존재하는 마지막 시점에 평가됩니다.
++   entry #layout   제목과 모든 행의 요구로부터 한 너비에서 구한 열 너비
++       `tabulation.layout(width)`는 모든 행의 셀을 열들의 집계 요구에 접어 넣고 너비를 한 번
++       구하여 `Layout`을 만듭니다. 그 `widths`가 `#grid`가 렌더링에 쓰는 너비입니다.
++       `Table.Style`, `Text is Measurable`, `Attenuation`이 필요합니다.
++   entry #grid   한 너비에 맞춘 태뷸레이션: `render`가 줄들인 `Grid`
++       `tabulation.grid(width)`는 `#layout`처럼 레이아웃을 구하고, 모든 셀을 그 열의 너비에
++       맞추며, 같은 너비를 공유하는 두 구획(제목과 행)으로 된 `Grid`를 만듭니다. 접을 수 있는
++       열이 모두 사라진 뒤에도 열들의 최솟값이 `width`를 넘으면 스코프의 `Attenuation`에
++       알립니다. `columnAttenuation.failAttenuation`은 `Table.Error`를 발생시키고,
++       `ignoreAttenuation`은 표가 넘치도록 둡니다. `Table.Style`, `Text is Measurable`,
++       `Attenuation`, `Hyphenation`이 필요합니다.
+
+@ 0 1 0 0e22b3ea3c15208c18048050e9a7f69a
++ entry .Grid   한 너비에 맞춘 표: 정해진 열 너비를 가진 행의 구획들과 스타일
+
+% 1 1 0 00c501401e9a49c11e10af9d2f8592cd
+
+@ 0 5 0 101774de23f5d44a07e6c14d24e6b20a
++       텍스트 이전의 마지막 단계입니다. `Grid[text]`는 `Table.Section`의 목록(각각 열 너비를
++       공유하는 `Table.Row`의 연속)과 그것들을 그릴 `Table.Style`입니다.
++       `Tabulation#grid`는 제목과 데이터라는 두 구획으로 그리드를 만들고, `#render`는 구획
++       사이에 괘선을, 둘레에 스타일의 위쪽 선과 아래쪽 선을 넣어 그리드를 줄의 `Chain`으로
++       그립니다.
+
+% 2 1 0 092b3d09d4cc014007c1cb4025b904fe
+
+% 3 1 0 09a7ddf98732fe9803281bbb30cd2609
+
+% 4 1 0 11403dd6ee13d8e601440286f6ae596d
+
+% 5 1 0 115841f681753e9f0023da675d56d13a
+
+% 6 1 0 0943881071d320691f3ee1eb4aa52b8a
+
+% 8 1 0 0ad60f9609fa8c4f07acfc6d02603abd
+
+% 0 1 0 1dee97abd17142e21f28c06cb952d17a
+
+% 0 1 0 10c11ccd5a8dea4a062bb23c21c5dfb3
+
+% 0 1 0 0d9e0785fd10999d15ac727c40f55ebb
+
+% 1 1 0 03c5423c9a472566137d46c0232732e1
+
+@ 0 1 0 0cda048cd1c5789b09c450ea6eea8091
++       그리드는 `.printable`을 통해 `Printable`이므로 직접 출력할 수 있습니다.
+
+% 1 1 0 11d0fb94e45637fc0a7a7b93d109b719
+
+% 1 1 0 0e9a7ab812d3c8ab126136cb51e2eb9f
+
+% 1 1 0 13a100aa32ae45951227d185f42c9046
+
+@ 0 21 0 1ccb62efffcbbe7f0d43a1fce2e372d3
++   entry .printable   렌더링된 줄 하나를 터미널 줄 하나로 하여 그리드를 출력함
++       `Printable` given입니다. `render`를 줄 바꿈으로 잇고, 각 줄을 텍스트 타입 자신의
++       `Printable`을 통해 출력합니다. `Text is Measurable`과 텍스트 타입의 `Printable`이
++       필요합니다.
++   entry .rowLines   열 너비에 맞춘 한 행의 시각적 줄들
++       `Grid.rowLines(style, widths, row)`는 `row.height`개의 줄입니다. 각 셀은 열의 너비까지
++       패딩되고 세로로 정렬되며, 스타일의 패딩으로 감싸지고, 셀에 장식이 있으면 장식되며,
++       스타일의 가장자리 글리프로 이어집니다. 거터 패딩은 셀에 속하므로 장식은 셀을
++       가장자리에서 가장자리까지 덮고 괘선은 장식 없이 남습니다. `Grid#render`와
++       `Layout#lines`가 사용합니다.
++   entry .rule   주어진 너비의 열들을 가로지르는 가로 괘선
++       `Grid.rule(style, widths, above, below)`는 열과 그 외곽 요소의 너비만큼 괘선을 그리며,
++       열의 가장자리와 만나는 곳마다 이음 글리프를 넣습니다. `above`와 `below`는 어느 쪽에
++       열이 맞닿는지를 말하므로, 위쪽 괘선에는 아래로 뻗는 이음만, 아래쪽 괘선에는 위로 뻗는
++       이음만, 제목 아래의 괘선에는 둘 다 있습니다. 선의 굵기는 그에 따라 스타일의 `topLine`,
++       `bottomLine` 또는 `titleLine`입니다.
++   entry #sections   구획들. 순서대로이며 각각 행과 그 행들이 공유하는 너비를 가짐
++   entry #style   그리드를 그리는 스타일
++   entry #render   텍스트 줄로 나타낸 그리드
++       `Chain[text]`입니다. 스타일의 위쪽 선(있다면), 구획 사이에 괘선을 둔 각 구획의 행,
++       아래쪽 선(있다면)으로 이루어집니다. `Text is Measurable`이 필요합니다.
+
+@ 0 1 0 0031ca1d6b9043fd0fd4891f26225cf5
++ entry .Layout   표의 정해진 열 너비와 그 너비를 구한 근거인 요구
+
+% 1 1 0 0bfe58a789b298cf19974c50a0038367
+
+@ 0 8 0 0a32731d8c18bbdc13d5dad9ccc5959a
++       `Layout[row, text]`는 표를 측정하는 일과 렌더링하는 일 사이에 있는 값입니다. 어떤 열이
++       살아남았는지(`#survivors`, 너비와 함께), 너비를 구한 근거인 집계 요구, 그리고 너비를 구한
++       기준 너비와 스타일을 담습니다. 불변이고 점진적입니다. `Cells`로 표현한 행은
++       `#accommodates`로 검사하고(모든 열의 집계 안에 있으면 어떤 열도 움직일 수 없음),
++       `#extend`로 받아들이며, 이 메서드는 아무것도 움직이지 않으면 같은 레이아웃을, 그렇지
++       않으면 다시 구한 레이아웃을 줍니다. 그다음 행은 `#lines`로 하나씩 렌더링되며, 셀 중
++       어느 것도 줄을 바꾸지 않는 행의 높이는 렌더링하지 않고도 `#height`로 알 수 있습니다.
+
+@ 0 5 0 16d4adca32d96d9d145ae6f80bd552be
++       이것은 `Tabulation#grid`를 뒷받침하는 엔진으로, 행 단위로 만들거나 표시하는 표(늘어나는
++       로그, 다시 그려지는 화면)처럼 행마다 표 전체를 다시 배치하면 낭비인 경우를 위해
++       공개되어 있습니다. `Scaffold#layout`은 제목만으로 첫 레이아웃을 만듭니다. `Layout`은
++       `soundness` 우산 패키지로 익스포트되지 않으므로, 타입을 적어야 하는 곳에서는
++       `escritoire.Layout`으로 이름을 지정합니다.
+
+% 2 1 0 0da178ca35c6642d100af13cd380b491
+
+% 3 1 0 0cf69e3a2bfe2408081352c8499c1f15
+
+% 4 1 0 1b19f9ee650f318d12bdf92f08e0acae
+
+% 5 1 0 17c616517b28026d1bc8c08c90bc8451
+
+% 6 1 0 1e44d93c4ef8c1f908c7c250fc60b916
+
+% 8 1 0 0ec55c6d3955d1d203f48ac622b4c47b
+
+% 9 1 0 1b00b63163bf2c8d1d75c37ad66a958f
+
+% 1 1 0 1e44b10e0876b88909392ddcb68bc7de
+
+% 0 1 0 15435f1a707d242708708f2f1db47140
+
+% 0 1 0 096a0f437ab1fe9f021fdd15d6476d5c
+
+% 0 1 0 1f0350717c5fc7840c9101e3e14ca4cb
+
+% 0 1 0 11ec26587e55e3660a7470d55042df43
+
+% 1 1 0 028ac0f034713aa9062abaf1495b1f0a
+
+% 1 1 0 117c261f2f35d258097b705c62845d88
+
+% 0 1 0 07561285f8f13f5e0b4d73a7c5c109e5
+
+% 1 1 0 19c256660f1ee591183e4b390f66793e
+
+@ 0 52 0 0bc5b7315d3eca5410019b731a459f26
++   entry .nothing   아직 아무것도 받아들이지 않은 레이아웃을 위한, 열마다 하나씩인 빈 집계
++   entry .aggregate   한 행의 셀로 열마다 넓힌 집계
++       `Layout.aggregate(aggregates, cells)`는 둘의 요소별 `Metrics.max`이므로, 결과는 적어도
++       둘 중 어느 하나가 요구한 만큼을 요구합니다.
++   entry .solve   집계 요구로부터 한 너비에서 열 너비를 구함
++       `Layout.solve(columns, titles, aggregates, width, style)`은 각 열의 `Columnar`에 집계로부터
++       `Flex`를 묻고, 너비를 전혀 차지할 수 없는 열(예를 들어 모든 셀이 빈 `Paragraph` 열)을
++       버리고, 스타일의 외곽 요소를 빼고, 나머지는 tessellate의 `Flex.solve`가 접고 분배하게
++       합니다. 살아남은 열들의 최솟값이 여전히 너비를 넘으면, 표에 필요했던 최소 너비와 주어진
++       너비로 스코프의 `Attenuation`을 호출합니다. `Text is Measurable`과 `Attenuation`이
++       필요합니다.
++   entry #columns   레이아웃을 구한 대상인 열
++   entry #titles   제목 행의 셀
++   entry #aggregates   너비를 구한 근거인 열별 집계 요구
++   entry #width   레이아웃을 구한 기준 너비
++   entry #survivors   살아남은 열. 순서대로 `(index, width)` 쌍으로 나타냄
++       접혀서 버려진 열은 없습니다. `#widths`는 각 쌍의 두 번째 요소입니다.
++   entry #style   스타일. 외곽 요소의 비용은 그 패딩과 괘선으로 계산됨
++   entry #widths   살아남은 열의 너비. 순서대로
++   entry #cells   레이아웃의 열을 통해 표현한 행
++       `Scaffold#cells`와 같습니다. 행에 대한 각 열의 내용을 줄로 나누고 측정한 것입니다.
++   entry #accommodates   행의 셀이 모든 열의 집계 요구 안에 있는지 여부
++       각 열의 `Columnar#accommodates`에 따라, 그 행을 받아들여도 어떤 열의 요구도 바뀔 수
++       없을 때 참입니다. 이때 `#extend`는 바로 이 레이아웃을 반환합니다.
++   entry #extend   이 레이아웃, 또는 행의 셀을 접어 넣어 다시 구한 레이아웃
++       `#accommodates`가 성립하면 `layout.extend(cells)`는 `layout` 자체이고, 그렇지 않으면 셀로
++       넓힌 집계에 대해 같은 너비에서 실행한 `Layout.solve`입니다. 다시 구해도 모든 너비가 그대로일
++       수 있으며(너비 때문에 이미 고정된 열에 대한 더 넓은 요구는 아무것도 바꾸지 않음),
++       `#stable`이 이를 감지합니다. `Text is Measurable`과 `Attenuation`이 필요합니다.
++   entry #resize   같은 요구를 다른 너비에서 구한 것
++   entry #stable   두 레이아웃이 같은 열을 같은 너비로 보여 주는지 여부
++       `#survivors`를 비교합니다. 새 행으로 확장한 레이아웃이 이미 그린 행들을 그릴 때 쓴
++       레이아웃에 대해 안정적이면, 다시 그릴 때 그 행들을 건너뛸 수 있습니다.
++   entry #tableRow   살아남은 열의 너비에 맞춘 한 행의 셀. `TableRow`로 제공됨
++       `layout.tableRow(cells, decorations)`는 살아남은 각 열의 줄들을 그 열의 `Columnar#fit`으로
++       맞추고, 각각을 장식(열 위치로 `decorations`에서 읽으며, 끝을 넘으면 `Unset`)과 짝지은
++       뒤, 행의 높이를 측정합니다. `Text is Measurable`과 `Hyphenation`이 필요합니다.
++   entry #lines   레이아웃에 맞춰 렌더링한 행: 그 행의 텍스트 줄들
++       `layout.lines(cells, decorations)`는 `#tableRow`에 대한 `Grid.rowLines`로, 스타일의
++       가장자리가 있는 행의 시각적 줄들을 `List`로 줍니다. 장식이 없으면 `Nil`을 넘깁니다.
++   entry #height   가능하면 렌더링하지 않고 구한, 줄 단위의 행 높이
++       자연 너비가 열에 맞는 셀은 줄을 바꾸지 않으므로 가진 줄의 수만큼의 높이를 차지합니다.
++       줄을 바꿔야 하는 셀만 맞춰 보아 높이를 알아냅니다. 행의 높이는 가장 높은 셀의
++       높이입니다.
++   entry #titleLines   레이아웃에 맞춰 렌더링한 제목 행
++   entry #topRule   제목 위의 괘선. 스타일에 위쪽 선이 없으면 `Unset`
++   entry #titleRule   제목과 행 사이의 괘선
++   entry #bottomRule   마지막 행 아래의 괘선. 스타일에 아래쪽 선이 없으면 `Unset`
+
+@ 0 1 0 0ec157371fdc31dc1ffa4bf99ff75457
++ entry .Cells   한 행의 셀: 각 셀이 표시할 줄들과 각 셀의 고유 너비
+
+% 1 1 0 04459079ac9403a30aa7ed3648a01443
+
+@ 0 5 0 0a60d8a01842c7eb01b879d36cda9d3c
++       `Cells[text]`는 행 값으로부터 한 번 표현한 행입니다. 각 열의 내용을 줄로 나누고 각 셀의
++       `Metrics`(가장 긴 단어와 가장 긴 줄)를 담으며, 어떤 너비와도 무관하므로 레이아웃은
++       이것을 `Layout#accommodates`로 검사하고, `Layout#extend`로 받아들이고, 정해진 어떤
++       너비로든 렌더링할 수 있습니다. `Scaffold#cells`와 `Layout#cells`는 행으로부터,
++       `Cells.of`는 이미 나눈 줄들로부터 이것을 만듭니다.
+
+@ 0 2 0 01e9484c8b6675831a02c35485539dfc
++       `Cells`는 `soundness` 우산 패키지로 익스포트되지 않습니다. 레이아웃 엔진 자체의 어휘이며,
++       프로그램이 `Layout`을 직접 구동하는 곳에서 `escritoire.Cells`로 접근합니다.
+
+% 1 1 0 1bf2745827140ca11637086fa357772b
+
+@ 0 5 0 09e26f703a2ed38d1020bf6c69fb2acc
++   entry .of   이미 나눈 줄들로부터, 또는 열을 통해 행으로부터 만든 셀
++       `Cells.of(lines)`는 각 셀의 줄들을 측정하고, `Cells.of(columns, row)`는 먼저 행에서 각
++       열의 내용을 읽습니다. 둘 다 `Text is Measurable`이 필요합니다.
++   entry #lines   열별로 나타낸 각 셀의 줄들
++   entry #metrics   열별로 나타낸 각 셀의 고유 너비
+
+@ 0 1 0 1afb71c47d68fc9313a5774f964970ce
++ entry .Columnation   `ls`가 디렉터리를 나열하듯이 여러 열로 배치한 평평한 목록
+
+% 1 1 0 0b5d9690b7fd87ee1d96ee5e3c89b4cc
+
+@ 0 5 0 03755ed03e65aa281c28c0e47b69aa8e
++       텍스트를 열로 배치한 것이 모두 표는 아닙니다. 짧은 항목의 목록(파일 이름, 범례의 항목)은
++       `ls`가 디렉터리를 배치하듯이 너비가 허용하는 만큼의 열에, 항목마다 셀 하나씩, 괘선도
++       제목도 없이 놓을 때 가장 잘 읽힙니다. `Columnation.layout`은 텍스트 값의 목록에 대해 이
++       일을 하며, `columnate` 확장 메서드는 같은 연산을 목록의 메서드로 제공합니다.
+
+% 2 1 0 085520feec2df4f81a42503ded675462
+
+% 3 1 0 0ffad1b447eaae590d2bf6580fddfb43
+
+% 4 1 0 03376ea00520011906e1ac5250b25b94
+
+% 0 1 0 0101b07e86b55daa086adea1b4471053
+
+% 0 1 0 0adb5616908bde7b066482567bcb10df
+
+% 1 1 0 05edaf3adca1c7bd0cd142f38b58f1d7
+
+% 0 1 0 1446c8f20319f7a90544060b25fb8aa3
+
+@ 0 12 0 080320126412540f1aa4fe705433c969
++   entry .layout   너비에 맞는 최대한 많은 열에 놓은 항목들. 행마다 한 줄
++       `Columnation.layout(items, width, gap, uniform, downward, align)`은 모든 열의 내용이 다른
++       열과 나란히 들어가는 가장 큰 열 수를 고르며, 이웃한 열 사이에는 `gap`개의 셀(기본값 2)을
++       둡니다. 너비가 같은 열(각각 가장 넓은 항목만큼 넓음)을 선호하지만, 어떤 열에 들어가는
++       항목들이 마침 더 좁으면 열이 하나 더 많은 레이아웃도 받아들입니다. 이때 남는 너비는 다시
++       균등해지는 쪽으로 나누며, 어떤 열도 가장 넓은 항목보다 넓어지지 않습니다.
++       `uniform = true`는 너비가 같은 레이아웃만 고려하고, `downward = true`는 항목을 각 행을
++       가로지르는 대신 각 열을 따라 아래로 읽습니다. `align`은 각 셀을 열 안에서 패딩하며,
++       왼쪽 정렬된 행은 마지막 항목 뒤에 패딩을 두지 않습니다. 너비보다 넓은 항목도 열 하나를
++       차지하며, 항목이 없으면 줄도 없습니다. `Text is Measurable`이 필요합니다.
+
+@ 0 4 0 032b6dd650fe0b970a219ebbaad352bf
++ entry .columnate   `items.columnate(width)`: 맞는 만큼 많은 열에 놓은 텍스트 목록. 행마다 한 줄
++     요소가 `Char`인 임의의 `Textual` 텍스트의 `List[text]`에 대한 확장 메서드로, 같은
++     매개변수 `gap`(기본값 2), `uniform`, `downward`, `align`(기본값 `TextAlignment.Left`)으로
++     `Columnation.layout`을 호출합니다. `Text is Measurable`이 필요합니다.
+
+% 2 1 0 0e7d00ae53db530a1a47ade535d07ded
+
+% 3 1 0 19c8239f1edf0c0c0111a20072503359
+
+% 4 1 0 1b017a3ce5fadea618929e83cf1bf835
+
+% 0 1 0 190a5b6e9007f2e617c1fae1d3b3a2fb
+
+% 0 1 0 1390c8fe0c491cd4046960afb18070e6
+
+% 0 1 0 01a3af942173c13d0d79201d80d95cf2
+
+% 0 1 0 16d5edd67043601e1aac056bfa822d3a
+
+% 1 1 0 0c9e62515a913b061f8c945ca876758d
+
+@ 0 7 0 12d4c1f2a951913117c27896fe20c9a0
++ entry .tabulation   `rows.tabulation`: 요소 타입의 `Tabulable`로 태뷸레이션한 목록, 또는 `Tabular`로 태뷸레이션한 값
++     확장 메서드가 두 개 있습니다. `List[row]`에 대해 `rows.tabulation`은
++     `row is Tabulable[text]`(모든 case 클래스에 대해 파생되고, `Int`, `Double`, `Text`에 대해
++     제공됨)가 필요하며, 행들에 스캐폴드를 적용한 `Tabulation[text]`를 줍니다. 임의의 값에
++     대해 `value.tabulation`은 `value is Tabular[text]`가 필요하며, 이것이 값 자체로부터
++     스캐폴드와 행을 모두 제공합니다. 텍스트 타입은 인스턴스로부터 추론되거나
++     `rows.tabulation[Text]`처럼 지정합니다.
+
+% 2 1 0 09103ff98c007bcf12f622df2b10e572
+
+% 3 1 0 14572310d18ddf1e0563fff8a11b7a6e
+
+% 4 1 0 1429e9389e94118d18d2d61c41f1d940
+
+% 5 1 0 1521453040be78e00668c920671bf8b4
+
+% 6 1 0 16baaadfaf46c19a09c82b390deb2da4
+
+% 8 1 0 12e10e68635ad90914af806a9a6745f9
+
+% 0 1 0 153366e790c43c4019b33ebfcf6570b1
+
+% 0 1 0 09fbf520876774db16cf7119b8e37a31
+
+% 1 1 0 0bfcc9d75a6a77d514b44d823c9574d8
+
+@ 0 1 0 0c47fb8f3bdea26a1a72ebe62dcf93dc
++ entry .Tabulable   타입클래스: 타입을 열로 나누는 방법. 그 타입의 목록을 태뷸레이션할 수 있게 함
+
+% 1 1 0 03f5dfe5c405d61e1c6d84245fb9ebad
+
+@ 0 8 0 001dc88ebdaf431c044292867d6a8690
++       `row is Tabulable[text]`는 그 타입에 대한 `Scaffold[row, text]`를 반환하는 함수
++       `#table()`이고, `#tabulate`는 그것을 목록에 적용합니다. 컴패니언은 모든 case 클래스에
++       대해 인스턴스를 파생합니다. 필드마다 열이 하나이고, 스코프에 그 타입에 대한
++       `Table.Relabelling`이 달리 정하지 않는 한 각 열의 제목은 필드 이름의 카멜 표기를 풀고
++       첫 글자를 대문자로 바꾼 것입니다(`linesOfCode`는 `Lines Of Code`가 됨). 또한 `Int`,
++       `Double`, `Text`에 대해 각각 제목 없는 열 하나로 된 인스턴스를 제공합니다. 필드의 열은
++       필드 타입 자신의 `Tabulable` 스캐폴드를 `Column#contramap`으로 레코드에 맞게 바꾼
++       것이므로, case 클래스 타입의 필드는 다시 그 타입의 열들을 내놓습니다.
+
+% 2 1 0 00f0833e57cb05540ca8d390d63ae212
+
+% 3 1 0 02665e3c438129761f74d934ba58db04
+
+% 4 1 0 10d6ade31d68f2a60a20b0569223921e
+
+% 5 1 0 00cdc2fedb82eff6112a933d9dc85d18
+
+% 6 1 0 1ba099b59eace20102c3045219dad201
+
+% 8 1 0 036763a341a22bd71e231455266dfa4a
+
+% 0 1 0 0cb87fe46047e4c31f447933b7e952ab
+
+% 1 1 0 1cd5f24293bdd17b1ae2b62c5ca7e766
+
+@ 0 1 0 198e514cf1cfbb6812ffcc9783e17419
++       직접 만든 인스턴스는 열이 필드가 아닌 타입을 위한 이음매입니다:
+
+% 2 1 0 09c864bde7d45a7e1f5f31ee9475acec
+
+% 3 1 0 13b8fce14cda7dcc03c174445fcaf84d
+
+% 5 1 0 11a93fb44c0c63140d65cc0024284657
+
+% 0 1 0 1c5bbb395f608e0808899c97e264ce21
+
+% 0 1 0 18cd771cc8e8dfb30665a18088515510
+
+% 1 1 0 16374e28dd338be4000ae60aef4e8049
+
+@ 0 2 0 1a2891397b70614c18a5a524fc56effc
++       셀이 `Text`인 인스턴스만 파생됩니다. `Teletype` 표는 `Scaffold`로 직접 작성합니다.
+
+% 1 1 0 1fe79681b46ba7f3151f61be72112e35
+
+% 0 1 0 19471b843a9b1a4313446d19a24a66ff
+
+% 1 1 0 11022a05d60ca920162e754f336802c0
+
+@ 0 1 0 05f17f0a5b58c54513682b1a63108560
++   entry .JoinTabulable   곱 타입에 대해 파생된, 필드들의 열에 걸친 인스턴스
+
+% 1 1 0 1d6c5ad79e269a8b074d55726266842d
+
+@ 0 18 0 1d85e65eb2ac618005c8018a8ac0db98
++         파생이 만드는 클래스로, 스캐폴드가 주어진 열들인 `Tabulable[Text]`입니다. 보통
++         사용자가 이름으로 지정하지 않으며, `conjunction`이 이것을 만듭니다.
++     entry #table   결합한 열들의 스캐폴드
++   entry .conjunction   case 클래스에 대한 인스턴스를 파생함. 필드마다 열 하나
++       각 필드의 `Tabulable`이 열들을 주고, 그 열들은 레코드에 맞게 바뀌며 필드의 레이블로
++       제목이 다시 붙습니다. 스코프에 `Table.Relabelling[derivation]`이 있으면 그것을 통해,
++       그렇지 않으면 카멜 표기를 풀고 첫 글자를 대문자로 바꿉니다. wisteria의
++       `ProductDerivation`에서 상속한 `derived` given이 이것을 호출하므로, case 클래스는
++       애너테이션 없이 태뷸레이션됩니다.
++   entry .int   `Int`를 제목 없는, 오른쪽 정렬된, 접을 수 있는 열 하나로 나타냄
++       열은 임계값 `0.3`에서 접히므로, 필드가 여러 개인 레코드가 좁아지면 홀로 있는 숫자가
++       가장 먼저 사라집니다.
++   entry .double   `Double`을 제목 없는, 오른쪽 정렬된, 접을 수 있는 열 하나로 나타냄
++       스코프에 `Decimalizer`가 필요하며, 이것이 소수점 아래 몇 자리를 보일지 결정합니다.
++   entry .text   `Text`를 제목 없는, 왼쪽 정렬된 문단 열 하나로 나타냄
++   entry #table   그 타입에 대한 스캐폴드
++   entry #tabulate   그 타입의 목록에 적용한 스캐폴드: `Tabulation`
++       스캐폴드는 지연하여 한 번만 만들고 모든 호출에서 재사용합니다.
+
+@ 0 1 0 07fdddede2dd914e1bc8c064f03844f4
++ entry .Tabular   타입클래스: 그 자체가 표인 값. 열과 행을 모두 제공함
+
+% 1 1 0 0131919259ce44d6009b765cbe44621c
+
+@ 0 5 0 0bc38037935b732b1bc8b36781298d5b
++       `Tabulable`이 한 타입의 *목록*을 태뷸레이션한다면, `value is Tabular[text]`는 행을 담고
++       있는 단일 값을 태뷸레이션합니다. `#table`은 그 `#Element` 타입에 대한 스캐폴드를 주고,
++       `#rows`는 요소들을 추출하며, `#tabulate`는 하나를 다른 하나에 적용합니다. 보고서 객체,
++       질의 결과, 행렬은 인스턴스를 하나 제공한 뒤 `tabulation` 확장 메서드를 통해
++       `value.tabulation`으로 태뷸레이션합니다.
+
+% 0 1 0 14cf5b0f7cd386ae154b325859c91b76
+
+% 1 1 0 076129e3dbb377c706a737d356bc0735
+
+@ 0 4 0 11ec415a9f41b87b13762a839f9f1714
++   entry #Element   값의 행이 가진 행 타입
++   entry #table   값의 행에 대한 스캐폴드
++   entry #rows   `Element`의 목록으로 나타낸 값의 행
++   entry #tabulate   `Tabulation`으로 나타낸 값: `table(value).tabulate(rows(value))`
+
+@ 0 1 0 121792c0835d63381047c7ab2a1e49d0
++ entry .Table   렌더링된 표의 네임스페이스: 셀, 행, 구획, 스타일, 그리고 `Table.Error`
+
+% 1 1 0 1d9c2610075da2f1025644e482225de1
+
+@ 0 4 0 080122ef88e152320fa74953abaaeffe
++       `Table`은 타입이 아니라 네임스페이스입니다. 표 정의는 `Scaffold`이고, 그것으로 배치한
++       데이터는 `Tabulation`이며, 맞춘 결과는 `Grid`입니다. `Table`은 그리드를 그리는 데 쓰는
++       조각(`Cell`, `Row`, `Section`), 그리드를 그리는 `Style`, 파생된 열의 이름을 바꾸는
++       `Relabelling`, 그리고 표가 맞지 않을 때 발생하는 `Error`를 담습니다.
+
+% 1 1 0 18245c07c19fc87c025b4eaa570c242f
+
+% 1 1 0 08ac4623f24de3261236ba8714246cde
+
+@ 0 1 0 15efd5fe6440b7f404b22a587de8aaa1
++   entry .Error   표가 주어진 것보다 더 많은 너비를 필요로 함
+
+% 1 1 0 13c64e7422b4aa3b1fe310c77283c596
+
+% 0 1 0 1c3baf28a1a67aaa19c60f3a9019a59a
+
+@ 0 7 0 1711d7736a8abba21bdd1822b76168ec
++         available_. 접을 수 있는 열을 모두 버린 뒤에도 살아남은 열들의 최소 너비와 스타일의
++         외곽 요소가 그리드나 레이아웃에 요청된 너비를 넘을 때
++         `columnAttenuation.failAttenuation`을 통해 발생합니다. 이 한계는 구체적입니다.
++         `Paragraph` 열은 결코 가장 긴 단어보다 좁아질 수 없으므로, 설명 열에
++         `Statically-checked`가 들어 있는 표는 그 단어의 너비에 나머지를 더한 것보다 좁게 맞출
++         수 없습니다. `ignoreAttenuation`에서는 이 오류가 결코 발생하지 않고 대신 표가
++         넘칩니다.
+
+% 2 1 0 1678493ba205a3a20f9080eaa791a75e
+
+% 3 1 0 076b4200ea0a8cb209b08fe1f6e114af
+
+% 4 1 0 011f6d213f9a682c0faf0a7119f00436
+
+% 5 1 0 02f17a392685209c10738e4ace138e8d
+
+% 0 1 0 19dca18fec62fa2c0915fdaab9366f6a
+
+% 0 1 0 042c7f5eddbd6eb81fde4c13f24bb080
+
+% 0 1 0 1ffe5c415422113702a4a9b03386f84a
+
+% 0 1 0 074cb3daeb2bac671b9b9c2132727c65
+
+% 0 1 0 10668dddf3dbacb90364827279b84605
+
+% 0 1 0 1fe95e04628d69d902bfb9092fe2aa4b
+
+% 1 1 0 19c650f5c79797251faa76176f18cb4f
+
+@ 0 2 0 1b787198aa7d471009d76340f5614bea
++     entry #minimumWidth   표의 열이 모두 들어갈 수 있는 가장 좁은 너비
++     entry #availableWidth   표를 맞추도록 요청된 너비
+
+@ 0 1 0 1414895c1ddb502a1456fd705f93cbbb
++   entry .Cell   렌더링된 한 셀: 맞춘 줄들, 너비, 정렬, 장식
+
+% 1 1 0 0b5b192f1f0494480011d8135555d2e2
+
+@ 0 3 0 0452a5c779584ad70bac5cc01f8b5984
++         `Layout#tableRow`가 셀을 맞춘 뒤 렌더러가 기록한 셀입니다. 열의 너비에서 표시할 줄들,
++         그 수, 정렬 방식, 그리고 장식입니다. `Grid`나 `Layout`의 사용자는 `Row` 안에서 이것을
++         보며, 그 밖에는 이것을 만드는 것이 없습니다.
+
+% 0 1 0 0a69cc2976d15e111ff6bc44f2184551
+
+@ 0 9 0 1d721a5df34263d01f119498b34a53c2
++     entry #width   셀 단위로 나타낸 열의 정해진 너비
++     entry #span   셀이 걸치는 열의 수. 항상 `1`
++     entry #lines   맞춘 줄들
++     entry #minHeight   줄의 수
++     entry #textAlign   각 줄을 너비까지 패딩하는 방식
++     entry #verticalAlign   행이 `minHeight`보다 높을 때 줄들이 놓이는 위치
++     entry #decorate   렌더링된 각 줄에 적용하는 변환. 없으면 `Unset`
++     entry #apply   한 인덱스의 줄. 호출자가 이미 `minHeight`에 비추어 검사했음
++   entry .Row   맞춘 셀들로 이루어진 한 행과 줄 단위의 높이
+
+% 1 1 0 01e83dd3cede32ad08989e93b96bd865
+
+@ 0 3 0 1fb3144f25849e38198c4b9a0b85fd4c
++         `Layout#tableRow`가 만들고 `Grid.rowLines`가 렌더링합니다. 행의 높이는 가장 높은 셀의
++         줄 수이며, 더 짧은 셀은 세로 정렬에 따라 그 안에 놓입니다.
+
+% 0 1 0 116b240365aeef2f161801b468515628
+
+% 1 1 0 19c6bbfca8ad0a6d021a7a733d2fa05d
+
+@ 0 5 0 16cdc910f92ba7be0cab12b34824cc6d
++     entry #cells   맞춘 셀들. 살아남은 열마다 하나
++     entry #title   제목 행인지 여부
++     entry #height   행이 차지하는 시각적 줄의 수
++     entry #apply   한 열 인덱스의 셀
++   entry .Section   열 너비를 공유하는 행의 연속
+
+% 1 1 0 1083d41494980b170ad5c2c57d0af3ef
+
+@ 0 3 0 1882c036e97ed7c61f8f2fca8bf2c6db
++         `Grid`는 구획의 목록이며, 각 구획 쌍 사이에 괘선을 넣어 그립니다. `Tabulation#grid`는
++         같은 너비로 두 구획(제목과 데이터)을 만들며, 모든 구획의 행은 그 구획 자신의
++         `widths`에 맞춰 렌더링됩니다.
+
+% 1 1 0 1575eaf3883b166b1a099395ea7c99b1
+
+@ 0 3 0 1590c183f9c3a58e06dd7ba2d45b13d0
++     entry #widths   구획의 행들을 맞춘 열 너비
++     entry #rows   `Chain`으로 지연하여 제공하는 행
++   entry .Style   표를 그리는 괘선, 모서리, 패딩
+
+% 1 1 0 197a508a5a57297001599647d4f08502
+
+@ 0 6 0 13d6dd5dba11bd6d055f7c62216179b1
++         `Style`은 각 셀의 양쪽에 패딩이 얼마나 있는지, 위쪽 가장자리, 아래쪽 가장자리, 제목
++         아래의 괘선, 바깥쪽 옆면, 안쪽 열 가장자리를 어떤 굵기의 선(`Blank`, `Thin`, `Thick`,
++         `Double`, 또는 선이 전혀 없으면 `Unset`)으로 그리는지, 그리고 어떤
++         `LineCharset`(`Default`, `Rounded`, `Ascii`)이 글리프를 제공하는지를 말합니다.
++         `tableStyles` 패키지의 여섯 스타일이 일반적인 선택을 다루며, 직접 만든 스타일은
++         로컬에서 제공하는 `Style` 값입니다.
+
+@ 0 3 0 003b78a55ef773171593fd24f15b7fab
++         스타일은 컨텍스트 값입니다. `Tabulation#grid`, `Scaffold#layout`, `Printable` given이
++         스타일을 받고, `import soundness.*`는 스타일을 들여오지 않으므로 `tableStyles`의 given
++         중 하나를 이름으로 임포트합니다.
+
+% 2 1 0 128dbd9f2c98837b054971c3baa3a692
+
+% 3 1 0 19c13802f1b329310d9ce34cae072d76
+
+% 0 1 0 1df9e0cdb273238d0289668a0347f8df
+
+% 0 1 0 1ae3d9f893e21b8e07020f237ffcaf7f
+
+% 1 1 0 1670080bce36129e0a50bdcdc22364c6
+
+@ 0 3 0 004f7b32eb8ea83002489ce0fcbd8adb
++         `Blank`와 `Unset`은 다릅니다. `Blank` 위쪽 선은 빈 줄로 그려져 표의 세로 간격을
++         유지하지만, `Unset`은 아무것도 그리지 않습니다. 스타일이 적용된 `Teletype` 내용은 모든
++         스타일에서 눈에 보이는 너비로 배치됩니다.
+
+% 0 1 0 0d3a2cbc8f3d6c5b094da7c81299bf57
+
+% 1 1 0 0ba4d0bdebcb60b613bc4638f35370d9
+
+@ 0 10 0 19e906402cfd8a7205f0fe814106363a
++     entry #padding   각 셀 내용의 왼쪽과 오른쪽에 두는 셀 수
++     entry #topLine   위쪽 가장자리의 굵기. 위쪽 가장자리가 없으면 `Unset`
++     entry #bottomLine   아래쪽 가장자리의 굵기. 아래쪽 가장자리가 없으면 `Unset`
++     entry #titleLine   제목과 행 사이 괘선의 굵기. 없으면 `Unset`
++     entry #sideLines   바깥쪽 왼쪽과 오른쪽 가장자리의 굵기. 없으면 `Blank`
++     entry #innerLines   열 사이 가장자리의 굵기. 없으면 `Blank`
++     entry #charset   선을 그리는 글리프 집합: `Default`, `Rounded` 또는 `Ascii`
++     entry #columnCost   열 하나가 더하는 외곽 요소: 양쪽 패딩과 가장자리 하나
++     entry #cost   주어진 수의 열의 외곽 요소: 열들의 비용과 닫는 가장자리
++   entry .Relabelling   파생된 표가 필드 이름에서 가져오는 열 제목을 재정의함
+
+% 1 1 0 11637f8e1f26852519c1d957778011ea
+
+@ 0 5 0 0a7818469f6d8b651f7e492e0c6b7d18
++         `Relabelling[target]`은 필드 이름에서 대신 쓸 제목으로 가는 함수 `#relabelling()`이며,
++         `target`에 대해 파생된 `Tabulable`이 이것을 참조합니다. 맵에 이름이 있는 필드는 매핑된
++         제목을 받고, 그 밖의 필드는 카멜 표기를 풀고 첫 글자를 대문자로 바꾼 이름을 받습니다.
++         파생 시점에 스코프에 given이 있으면 충분합니다. 이 트레이트는 대상에 대해 공변이므로
++         상위 타입에 대한 재명명은 그 하위 타입에도 적용됩니다.
+
+% 2 1 0 0998b877742fad331769518095dd6358
+
+% 3 1 0 0606af2da98ed383058b56b8df5ffc9d
+
+% 4 1 0 18fffb517059ddb90d02af10134741d3
+
+% 5 1 0 007592fd79472c551975019da01e4060
+
+% 6 1 0 0bf86d6bb649dd331f3e5d4a77f1e9a0
+
+% 8 1 0 1872d32dc08fa5c30f0923ac6db8a1ff
+
+% 0 1 0 1ea399f97a94e0a215a7ed0446376a78
+
+% 0 1 0 085f4f4bf3dd92bc0be6df7de671526f
+
+% 1 1 0 0d1c317203c3c31a0768a0fbcabfb462
+
+% 0 1 0 161798c74f8e8f74066f72a21cca1ffe
+
+@ 0 3 0 1c20d3c2fe905c3810964c545b05e6fe
++     entry #relabelling   필드 이름에서 제목으로 가는 맵
++         한 번 호출되고 캐시됩니다. 맵에 없는 필드는 파생된 제목을 유지합니다.
++     entry #apply   필드 이름에 대한 제목. 맵에 그 이름이 없으면 `Unset`
+
+@ 0 1 0 175531554e2e8f13120cef02c838f6c9
++ entry .Attenuation   표의 열이 주어진 너비에 맞지 않을 때 일어나는 일
+
+% 1 1 0 06a8e325cbbc46ba0dd7ce04cda3a8cf
+
+@ 0 7 0 1cd9b847a9e55c041e098a96e39c02cd
++       `Attenuation`은 접을 수 있는 열을 모두 버린 뒤에도 표에 필요한 최소 너비가 주어진
++       너비를 넘을 때, 그 두 너비를 인자로 `Layout.solve`가 호출합니다. 라이브러리가 고정한
++       동작이 아니라 정책입니다. 열이 망가진 것을 아무도 보지 못할 파일에 쓰는 보고서에는
++       실패가 필요하고, 사용자가 창을 넓힐 수 있는 대화형 화면에는 렌더링이 필요합니다. 두
++       정책은 `columnAttenuation` 패키지의 given이며 이름으로 임포트합니다. 모든 `grid`,
++       `layout`, `extend`, `resize`에는 스코프에 정책 하나가 필요합니다.
+
+% 1 1 0 098e1dbf0fb6648a08e03fdfa4d3d415
+
+% 1 1 0 05d79cc39dd275a419b9c3b55bc8ff92
+
+@ 0 1 0 09736303e5339f940debcfe184e9fc32
++   entry #apply   표에 필요한 최소 너비와 사용 가능한 너비를 인자로 호출됨
+
+@ 0 1 0 0b7cc8d4da01974118882d16100dca51
++ entry .columnAttenuation   맞지 않는 표에 대한 두 정책. 각각 이름으로 임포트하는 given
+
+% 1 1 0 1c60b8536f776713151cfaadb71cfc5e
+
+% 1 1 0 129f526836097231016708ddcda3f573
+
+% 2 1 0 0bc97b6e16268c230d2159d6da92bed9
+
+% 1 1 0 067cf51cd6536cf5114d37a57402baae
+
+% 1 1 0 11e8a22fbadf82c30229d8d2d55d36a4
+
+@ 0 5 0 0a09fcc5df60bee10d178cbeb58ead70
++       `ignoreAttenuation`은 너비가 허용하는 만큼 어쨌든 표를 렌더링하며 실패할 수 없으므로,
++       이것을 고르면 오류 처리가 필요 없습니다. `failAttenuation`은 오해를 부르는 결과를
++       만드는 대신 `Table.Error`를 발생시키므로, 스코프에 `Tactic[Table.Error]`(`recover`,
++       `safely`, 또는 `strategies.throwUnsafely`)가 필요합니다. `import soundness.*`는 given을
++       임포트하지 않으므로 둘 다 임포트 없이는 스코프에 없습니다.
+
+% 0 1 0 12a33ae65ce44b370c91c9f43b59baa7
+
+% 1 1 0 01fe6d3f165dc39b1730ca685925d016
+
+@ 0 7 0 15b5f964e0a741021c4141a5bb244d43
++   entry .failAttenuation   표가 맞지 않으면 `Table.Error`를 발생시킴
++       `Tactic[Table.Error]`에서 그것을 캡처하는 `Attenuation`으로 가는 컨텍스트 함수이므로,
++       이 given을 임포트하면 표를 배치하는 곳에 전술도 요구됩니다. 오류는 필요한 최소 너비와
++       사용 가능한 너비를 담습니다.
++   entry .ignoreAttenuation   너비를 넘치더라도 어쨌든 표를 렌더링함
++       표가 맞지 않는다는 알림을 받아도 아무것도 하지 않습니다. 살아남은 열들은 최소 너비를
++       유지하고, 줄들은 요청된 너비를 넘어 이어집니다.
+
+@ 0 1 0 023ae57f100c5c371a10eff64c97be3a
++ entry .tableStyles   이름으로 임포트하는 given인, 미리 만들어진 표 스타일 여섯 가지
+
+% 1 1 0 16b2f2af4972eaf518024ac765b83532
+
+@ 0 3 0 1a30d33dbe85af1d04d689c4568e7308
++       상자 그리기는 스코프에 있는 `Table.Style` given이 선택하며, 이 선택은 결코 암묵적이지
++       않습니다. `import soundness.*`는 이들 중 어느 것도 가져오지 않으며, 하나를 이름으로
++       임포트합니다. 여섯 스타일로 그린 같은 표는 다음과 같습니다.
+
+% 2 1 0 1af3453ca8730d5f0c26b557e1f321a2
+
+% 3 1 0 1362fc11a94297c40dbd29532fc52714
+
+% 4 1 0 0679ace4905d57a919c3fb0114b6ef9a
+
+% 2 1 0 0a39c0a79a98347209cbd0118637da64
+
+% 4 1 0 09f908ef9a5543ef196a29005ef0547a
+
+% 5 1 0 13eb0ad9d87244530dc55918a7b95778
+
+% 1 1 0 13b6574b0ce8d5cd0db290e720262e46
+
+% 2 1 0 02534176a96c8b0c186dfffa6f1daf35
+
+@ 0 1 0 13563984c42cfb9614ebeba62a577d2a
++       alternative 굵은 선
+
+% 1 1 0 1dfeac7ecce8bbeb100e438c5ed4f402
+
+% 2 1 0 0185533d60613d921462c8ca2787d761
+
+% 0 1 0 19553389edd59bcb0640c004cbc6ea56
+
+% 1 1 0 0122fdb9f215c52c083e1853c591f57a
+
+% 0 1 0 0e60d91504b1554f13a77ad5caf7d466
+
+% 0 1 0 07aa1c07de347efb1827c123b90199c6
+
+% 0 1 0 09f18bc181aee3e31fca864317f1064f
+
+% 0 1 0 0b541a8d9e5eea2803aee1f394990811
+
+% 0 1 0 1547473fbc86976c0842ea068851e7f2
+
+% 0 1 0 1e771c0b413f3e210a07fcfd36d599e1
+
+@ 0 1 0 17d879d7be8270e10e36028e2eeda5c0
++       alternative 가는 선, 둥근 모서리
+
+% 1 1 0 10fa8d3ca1d4596c0f517b8e82037ef7
+
+% 2 1 0 1ed51d07c91432d90b3dc5617bfc718e
+
+% 0 1 0 1f8b34474e85522a0a9145f99c2d095a
+
+% 1 1 0 1a9d933ca2dc92ee1b4d7d5efd6caefd
+
+% 0 1 0 0814c6a7953579240497149b8ae10393
+
+% 0 1 0 0b00da2589fdfa2708c3334339f49e4d
+
+% 0 1 0 148b71cfb44202c5122c7cb15e361174
+
+% 0 1 0 0eaad8ab4a286554144a5413158c0c97
+
+% 0 1 0 189e055d6850129818de5c260944ec78
+
+% 0 1 0 156b692f90fb488f11f20accce9516f9
+
+@ 0 1 0 09a4571d16ae92d20331184dea6b563d
++       alternative 가로선
+
+% 1 1 0 06210e63e5bf5d3704bf758e04809535
+
+% 2 1 0 08e9fc68da2fe9d80f232768f28f2f2c
+
+% 0 1 0 04f1f84475e3bbb31857f0d0d9748c0c
+
+% 1 1 0 074002f0648e052f0c5da28c2ee2abc7
+
+% 1 1 0 1a0557f3cdbfc6c81591cec54facc84f
+
+% 1 1 0 162952dd784305ca11b576f82f02fae5
+
+% 2 1 0 0e73d5549e2300db1daaafa6f1736346
+
+% 3 1 0 1f17c20487eaf32f05a130bcd147d2ba
+
+% 4 1 0 07cdcbabe8dd637f13db551c2a5dafc4
+
+% 1 1 0 14df755ca0c96bed13230f2a8873d2c2
+
+@ 0 1 0 1663d25d0c3fdc771fc0613084d608d1
++       alternative 세로선
+
+% 1 1 0 052ab5edc1c5a53a1b36c8d3d54c7ed4
+
+% 2 1 0 09424f56406982b31b6a920c388378d4
+
+% 0 1 0 15095dde40d6dbff12352129d2f06538
+
+% 1 1 0 08c97684fab165650d306f7922830b45
+
+@ 0 1 0 14ddc487a6feff3c1b5a2bafb3493848
++       alternative 가운데 선만
+
+% 1 1 0 0491dd816ec88a4a0284873dcdaf8f52
+
+% 2 1 0 110e4bf5aeca63261edf33b4afd378b5
+
+% 0 1 0 0c631bda6fe23b980501043abb67887a
+
+% 1 1 0 0df106ef07a423fd0733b809ca96aceb
+
+@ 0 1 0 0dac36ff7bea52e6153f98fe1f80f62d
++       alternative 최소
+
+% 1 1 0 135ec5837037683c18323f3429d93d17
+
+% 2 1 0 0413200090607bc41fdbe6c4f51a4a69
+
+% 0 1 0 1195dc1266cf29500f9dea72dc7e596e
+
+% 1 1 0 12dde3c08a999ff6060edeb3317be5f6
+
+% 1 1 0 10f5ba6f9852ec3a1bb3d00cf40c6897
+
+% 2 1 0 050c9229527e74bd099910bbfb057d5c
+
+% 3 1 0 1f95c5cdb1a54cdb096eba700d5db4b4
+
+% 4 1 0 040390d3fc3729611a836678906c70b9
+
+% 1 1 0 06ee91f4c98efe8c1cd849b9caf57231
+
+% 2 1 0 0fb3060a8198217c0ccfd1eb4d15db06
+
+@ 0 1 0 0f5e091dfc0c7e7a19d55ee32a305ba2
++       자신만의 스타일은 대신 지역 given으로 바인딩한 `Table.Style` 값입니다.
+
+% 1 1 0 04cdd2954a74ae4306f31d18cdd77f9a
+
+@ 0 14 0 1a754cf3dea95e3c1253ef9d5f4d9f53
++   entry .thickTableStyle   굵은 위, 아래, 옆 테두리, 가는 제목 구분선과 열 경계, 각진 모서리
++   entry .thinRoundedTableStyle   전체가 가는 선이며 모서리가 둥긂
++   entry .horizontalTableStyle   가는 위, 아래, 제목 구분선, 세로선 없음
++       셀은 패딩을 유지하므로, 경계가 있었을 자리에서 열은 공백 두 칸으로 구분됩니다.
++   entry .midOnlyTableStyle   제목 아래의 가는 구분선, 표 위아래의 빈 줄
++       위와 아래 줄은 없는 것이 아니라 `Blank`이므로, 표는 테두리를 그리지 않으면서도
++       테두리 있는 표가 가질 세로 간격을 유지합니다.
++   entry .verticalTableStyle   가는 옆 테두리와 열 경계, 가로 구분선 없음
++       가로 구분선이 `Blank`이므로, 각 구분선은 경계의 짧은 토막으로 이루어진 줄입니다. 위에는
++       `╷`, 아래에는 `╵`입니다.
++   entry .minimalTableStyle   제목 아래의 가는 구분선 하나뿐
++       위와 아래 줄이 `Unset`이므로, 표는 제목 줄, 구분선 하나, 그리고 행으로 이루어집니다.
+
+@ 0 8 0 1427dc48855fcea81e2dc08904f52889
++ entry .TextAlignment   열 너비 안에서 셀의 줄이 놓이는 방식: tessellate의 `Alignment`
++     `TextAlignment`는 `tessellate.Alignment`의 별칭이며, 값 `TextAlignment`는
++     `tessellate.Alignment`이므로 케이스는 `TextAlignment.Left`처럼 명명됩니다. `Left`는
++     오른쪽에 패딩을 넣고, `Right`는 왼쪽에 패딩을 넣으며, `Center`는 패딩을 나누되 남는
++     한 칸을 오른쪽에 둡니다. `Justify`는 단어 사이의 공백을 늘려 마지막 줄을 제외한 모든
++     줄이 전체 너비에 닿게 합니다. 이는 신문식 조판으로, 산문 열에만 어울립니다. 각각에는
++     패딩을 수행하는 `pad(content, width, last)`가 있으며, `last`는 그 줄이 셀의 마지막
++     줄인지를 말하고, `Justify`는 마지막 줄을 정렬하지 않고 둡니다.
+
+% 2 1 0 01f41f52f60330951879d5b129b4dfde
+
+% 3 1 0 13b7c178a3752d360fc537edbe43ddec
+
+% 4 1 0 10258df820161faf19ad0c15da42dfa3
+
+% 0 1 0 05c19e16da48abc80f3703ec2316bc1b
+
+% 0 1 0 007fbf1e4cbb9bf21c7368e36bc20247
+
+% 0 1 0 07bfe80b3b763c7c0ecb581be49abb46
+
+% 0 1 0 14ddb12460c63c6f148e06e30e045aae
+
+% 1 1 0 0c68b523c7d2cba00957571a1d7f5a18
+
+@ 0 5 0 0df185897b4a3888029b99aef2733af0
++ entry .VerticalAlignment   다른 셀 때문에 높아진 행 안에서 셀이 놓이는 위치: tessellate의 `Alignment.Vertical`
++     `tessellate.Alignment.Vertical`의 별칭이며, 케이스는 `Top`, `Middle`, `Bottom`입니다.
++     줄 바꿈된 셀은 행 전체를 높이며, 그 행의 다른 셀들은 각 열의 `verticalAlign`에 따라
++     늘어난 높이의 위, 가운데, 아래에 놓입니다. 모든 타입에서 기본값은 `Top`입니다.

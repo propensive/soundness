@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 2 0 18822eec3fa8c5d90945b36c4ea03d68
++ `Semver(1, 4, 2)`처럼 부분들로 만든 버전은 텍스트와 마찬가지로 검사됩니다. 음수나 문법이 허용하지
++ 않는 식별자는 `Semver.Error`를 발생시킵니다.
+
+% 0 1 0 1e166b797cba24bd04478a077f34c1de
+
+@ 0 2 0 19aef471d4cf6d14150e05c97361aad2
++ 각 속성은 자신의 값의 타입을 지정합니다. `ImplementationVersion(v"1.4.2")`는 `Semver`를,
++ `ClassPath`는 텍스트 리스트를, `Sealed`는 `Boolean`을 받습니다.

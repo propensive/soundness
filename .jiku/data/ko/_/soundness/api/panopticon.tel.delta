@@ -1,0 +1,547 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 10efbdd20e3809211af2be742c6914bb
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0f40d2d7170c79531cce01d07ecd11b0
++ info   렌즈와 옵틱: 경로와 대입으로 작성하는, 불변 값에 대한 깊은 갱신
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 1ae4f85ca1837062081c1ebc348dc9f5
++     _Panopticon_은 불변 구조 깊숙한 곳의 값을, 그 위의 모든 층을 다시 만들게 될 중첩된 `copy`
++     호출 없이 갱신합니다. `lens` 메서드는 평범한 경로 대입(`_.troupe.name = t"Athenians"`)으로
++     작성한 갱신을 받아 새 값을 반환하며, 갱신이 건드리는 경로 위의 구조만 다시 만듭니다. 괄호
++     안의 단계는 컬렉션을 순회합니다. `Ordinal`은 요소 하나를 고르고, `Each`는 모든 요소에
++     도달하며, 키는 `Map`을 인덱싱하고, `Filter`는 조건으로 고릅니다.
+
+% 2 1 0 159753f29161479713f4d5b56d9a241a
+
+% 3 1 0 157c2e34d1e6bc920ee14aa955230ff6
+
+% 5 1 0 1ca2fcfa937b7b4b1f0e742dacd8cbfd
+
+% 6 1 0 1036f4e2a5c21bf91441c6bdb3699516
+
+% 7 1 0 006fa8b3a62668c41e09911ca2188fd8
+
+% 9 1 0 0df7836e33baa44008a3374586693243
+
+% 10 1 0 025c619a058ed0130b524c17e07c20b9
+
+% 0 1 0 0804d9f51e11dae90a38b9fa0785e566
+
+% 0 1 0 08544f31381734b71dec5d6bf088ad95
+
+% 0 1 0 136a92ecbb3f777f011df0260d11cc78
+
+% 1 1 0 046ba66d482540581cbbcf74a5b592f5
+
+@ 0 6 0 05a24b116a27022b01bdc5a80cfc7014
++     구문 아래에는 평범한 값들이 있습니다. `Lens`는 게터와 세터이고, `Optic`은 수정만 할 수 있는
++     더 일반적인 형태로, 요소 하나, 여럿, 또는 아무것도 수정하지 않을 수 있습니다. 임의의
++     case 클래스 필드에 대한 렌즈는 `"field" is Lens from Type`으로 소환되며, 컴파일러가 타입의
++     구조로부터 생성합니다(`Optic.deref`). `Optical`은 `Each`나 서수 같은 순회 값을 특정
++     컬렉션에 대한 옵틱으로 바꿉니다. 그리고 두 렌즈나 두 옵틱은 `compose`로 끝까지 관통하는
++     하나로 합쳐집니다.
+
+@ 0 6 0 0ec360cc8a0577091153b053790644cd
++     같은 구문으로 동적 데이터 형식도 갱신합니다. 각 형식은 자신의 `optics` 패키지에서 자신의
++     값 타입에 대한 렌즈와 옵티컬을 제공합니다. JSON에는 `jsonLens`와 `jsonEachOptical`,
++     XML에는 `xmlLens`, TEL에는 `telLens`, CSV와 DSV에는 `dsvCellLens`와 `dsvRowOptical`이
++     있으며, `import soundness.*`는 given을 임포트하지 않으므로 이 given들은 이름으로
++     임포트합니다. 형식의 `conversions` 패키지(`encodableToJson`, `encodableToTel`, …)는
++     `Coercible`을 통해 맨 인코딩 가능한 값이 `=`의 오른쪽에 올 수 있게 합니다.
+
+% 2 1 0 0dc8be526a9c50a515916ee76c6693f1
+
+% 3 1 0 0aa5862386e97b59001658fd0f6220f1
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 0037aac004db6d471410c533b397137f
+
+% 0 1 0 104f9f1971d042480354a38aead165d8
+
+% 0 1 0 0467d098d584f57108ca2b20d0ab3c42
+
+% 1 1 0 0cc4e0e8f225d1e5134a73c25a653ea5
+
+% 0 1 0 0f8a03eda2655cdb135e393c02d7854b
+
+% 0 1 0 1723ed2741446b5f09046bc9f9c87708
+
+% 0 1 0 03aa343011ffcbf512832a7d1bd53e8a
+
+% 1 1 0 1de2b1d23efb407d1dc795fef3d1bced
+
+@ 0 5 0 06f8f78359b075220cd2c9ff1217f44e
++     접두사를 공유하는 갱신들은 `lens` 매크로가 융합하므로, 공유된 구조는 한 번만 다시
++     만들어집니다. 매크로가 분석할 수 없는 경로(피연산자가 싱글턴이 아닌 `Filter` 순회)는
++     갱신을 하나씩 차례로 적용하는 방식으로 물러나며, 결과는 같습니다. 한 호출 안의 나중 갱신은
++     앞선 갱신의 결과를 봅니다. 한 필드에 대한 두 쓰기 중에서는 나중 것이 이기고, 필드 전체를
++     쓴 뒤에 그 필드 안에 쓰면 앞의 쓰기를 세분화합니다.
+
+@ 0 2 0 1bd281366295277d0752e2debc7f7fbc
++     라이브러리는 하나의 소스 집합 `panopticon.core`이며, 모든 것이 `soundness` 우산 패키지로
++     익스포트됩니다.
+
+% 0 1 0 04c386209ed80fd008997d80fa8d8d3f
+
+% 0 1 0 06f01d1ed72f5ab20143f1571973d4c8
+
+% 0 1 0 06f872f02d5aa3a5195660342741d7dd
+
+% 0 1 0 00ccb63578bf38ad0738ecf1c4a4d0a3
+
+% 0 1 0 113c48392b88fe7b171752c0b73c780c
+
+@ 0 3 0 120a88f8695361260a9a418f21abdd4a
++ entry .lens   경로 대입으로 작성한 갱신을 값에 적용하고 새 값을 반환함
++     `value.lens(update, …)`는 하나 이상의 람다를 받으며, 각 람다는 값에서 시작해 대입으로
++     끝나는 경로입니다. 이것들을 차례로 적용합니다.
+
+% 2 1 0 16e00a05d70217521325af7f31f0217f
+
+% 3 1 0 1e11c2a36025b99814d42a91497d18c1
+
+% 5 1 0 17896adb2ccf31230f3ffbc19833952e
+
+% 6 1 0 0e5e981e918d727e01239fbab6051971
+
+% 7 1 0 1c3dc7a5fc3acd5b0cfd703b1a0f854f
+
+% 9 1 0 040f242502a5384105e5c152a4aa1d94
+
+% 10 1 0 1651029ff2d96e971a4235634bf430e9
+
+% 0 1 0 02e317ff5ba5a66c1ed351d41c176ee5
+
+% 0 1 0 01e4cedf7052b1080f963f273ca19b40
+
+% 0 1 0 1a2ffbc235b139711b3212ec5d452844
+
+% 0 1 0 17ce339509d36937086ca61bd02e536e
+
+% 0 1 0 12ceb033656c76b719bc6cbd390fa021
+
+% 1 1 0 1a35596c434bd54b0ecc237d479dd89c
+
+@ 0 7 0 199e41e7200dab7e15a90c544f36ba59
++     필드 단계에는 그 이름과 타입에 대한 `Lens`가 필요합니다. case 클래스에 대해서는
++     `Optic.deref`가 생성하고, 형식은 자신의 `optics` 패키지에서 제공합니다. 괄호 안의 단계에는
++     그 순회와 컬렉션에 대한 `Optical`이 필요합니다. `List`와 `Sequence`에 대한 `Ordinal`,
++     `Map`에 대한 키나 키 `Filter`, `List`에 대한 `Each`와 요소 `Filter`, 그리고 형식이 정의하는
++     무엇이든 됩니다. 대입 안에서 `prior`는 교체되는 값입니다. 오른쪽은 대상에 `Coercible`한
++     어떤 타입이든 될 수 있습니다. 대상 자신의 타입이나 하위 타입, 또는 스코프에 `Conversion`이
++     있는 타입입니다.
+
+@ 0 4 0 029debebed4c376a1d0ec58fc5c7d33d
++     매크로는 경로 접두사를 공유하는 갱신들을 묶으므로, 그 접두사를 따라 있는 구조는 그 아래의
++     필드가 몇 개 바뀌든 한 번만 다시 만들어집니다. 단계가 필드나 싱글턴 순회가 아닌 곳(`Filter`)
++     에서는 대신 각 갱신을 차례로 적용합니다. 타입에 없는 필드를 지정하는 경로는 컴파일
++     오류이며, 오류는 _`Type` has no field called `name`_입니다.
+
+@ 0 6 0 038c506e4e8e0350132ed982c206add3
++ entry .compose   두 렌즈 또는 두 옵틱을, 둘 다를 관통하는 하나로 합성함
++     `left.compose(right)`는 `A`에서 `B`로의 렌즈와 `B`에서 `C`로의 렌즈를 이어, 둘 다 읽어서
++     읽고 둘 다 다시 만들어서 쓰는 `A`에서 `C`로의 렌즈를 만듭니다. 두 옵틱도 마찬가지로
++     하나의 옵틱으로 합성됩니다. 그 쌍에 대한 `Composable`이 필요하며, `Composable` 컴패니언이
++     렌즈와 옵틱에 대해 이를 제공합니다. 결과는 두 부분이 캡처하는 것을 모두 캡처하므로, 실패할
++     수 있는 렌즈를 합성하면 실패할 수 있는 렌즈가 나옵니다.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 1cc04b117558347a12e3d9b0ed63b6ea
++       label 희곡의 주인공에 대한 렌즈
+
+% 1 1 0 0d583492fdecc46317c15a4b0f08dabd
+
+% 2 1 0 1c03cb7ee26f707f19947645586c8e73
+
+% 4 1 0 011b31b5f12046c0036c181e19c48dc3
+
+% 5 1 0 0fa715ec868d60a91bdea006ce24b111
+
+% 7 1 0 04b98e1c917c71671987fab91e698f43
+
+% 8 1 0 0379ef6cd2f14ae909614148db032b5d
+
+% 0 1 0 1aca6f1b2d6d193816da1616a2c0c595
+
+% 1 1 0 0ffacd5dfeb601d70d4b0086f0ad034c
+
+@ 0 1 0 08aea89d5d125c410c088446151d994c
++       label 인물의 이름에 대한 렌즈와 합성함
+
+% 1 1 0 1fd18e8cfd91699117b6400d3f6d1400
+
+% 2 1 0 05ff6428b6166ad507cd11da9dce8d69
+
+% 4 1 0 0c1ae2f42c67d78017bcf78bd51cfde3
+
+% 5 1 0 1cc7a453dfb8e76d1a80f74e8dce6809
+
+% 7 1 0 0f6e48d08f4e5a791ff0b955794820f4
+
+% 8 1 0 1357ea4a9650e90205210aecfb0132dd
+
+% 9 1 0 1548f12eb14d1df21e75b3590fb1d0c2
+
+% 10 1 0 06efde621dd6321709d5b5ca175d54d8
+
+% 0 1 0 0314bc0e5e8b63f41a7e0ad886c06cd6
+
+% 1 1 0 16fabd09fbb2e7aa1c4b0c894e6a11b1
+
+@ 0 1 0 07e4509cf95bafb6153476e1b15efd16
++       label 주인공의 이름을 쓰는 데 적용함
+
+% 1 1 0 175df34cd6315e650cf596c0e6ac5968
+
+% 2 1 0 01632377551b731d157a5e15d482f3af
+
+% 4 1 0 0d059e09029fcdf71e9ab1aa6512c3e1
+
+% 5 1 0 0934044ec0e6ba21166203a60123ce00
+
+% 7 1 0 10ad9922d37a4f6c025937416edbe247
+
+% 8 1 0 194b440572f4be941053884616164b64
+
+% 9 1 0 16f053b0296fdd6211138841ce1e71c9
+
+% 10 1 0 1d1530facb163b110e2b41aeaff630c0
+
+% 0 1 0 17c0af4c733bc8c908cac2b6533add3a
+
+% 1 1 0 08b2ca7672eab45206e5c66c59ef8953
+
+@ 0 1 0 0f1069e544cddb33004b81cd6ce4f6ed
++       label 이름을 수정하는 데 적용함
+
+% 1 1 0 1eff2c19ff1bae051e69e4ebd4630b0e
+
+% 2 1 0 115a6c59688a7846102b72c26bf8a4c9
+
+% 4 1 0 18919065dd3e7a1a00159d3304b6b2bb
+
+% 5 1 0 14663e4646cc5cd00748194389f6f559
+
+% 7 1 0 1f0680e9e55d2397021acd2d08bd0ef0
+
+% 8 1 0 1e41f4e80887aab10b6e383f780dd6ad
+
+% 9 1 0 00b9d0892f8deb640fc2713bcefc7eb5
+
+% 10 1 0 14c8ddf7aae790b707904ee5ecf9f3d9
+
+% 0 1 0 0e126c14797129c3148eeb490cebe85d
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 2 0 140a50d011ecb46301500ae71b91f52a
++     경로 전체를 한곳에서 알 수 있다면 `lens`가 더 직접적으로 표현합니다. 합성은 따로 보관된
++     부분들로 조립되는 경로를 위한 것입니다.
+
+@ 0 1 0 09f29d42cef59b0b1d25be0dfcc25b3a
++ entry .Optic   값에서 초점을 맞춘 부분이나 부분들을 수정하는 방법: 렌즈의 일반적인 형태
+
+% 1 1 0 09718f88eb66fb0c141e7b0dee871c9e
+
+@ 0 4 0 1005d1077e5ffd461aa17dba264f4245
++       `Optic from Origin onto Target`은 초점을 맞춘 `Target`들을 변환하여 `Origin`을 다시
++       만들 수 있으며, 이는 `#modify`로 합니다. `Lens`와 달리 정확히 하나의 대상에 초점을 맞출
++       필요가 없습니다. 리스트의 요소들에 대한 옵틱은 그 모두에, 없는 키에 대한 옵틱은 아무것에도
++       초점을 맞추므로, 수정은 할 수 있지만 읽을 수는 없습니다. 모든 `Lens`는 `Optic`입니다.
+
+% 2 1 0 0ebc4c50b71881d20f20fb9783d1143c
+
+% 3 1 0 02d466da3af871260f0ce706b85d0042
+
+% 0 1 0 0c0919d6fec0590f19752e87c52559ab
+
+% 0 1 0 07dced4c495da3761e079aa9da7e101c
+
+% 1 1 0 11869d858d4ae3ca189ae935b037c790
+
+@ 0 5 0 0d93f15a92e617e91cb24a0f7625e2d1
++       옵틱은 스스로를 동적으로 확장하며, `lens` 경로에 타입이 부여되는 방식이 이것입니다.
++       `optic.name`은 `name`에 대한 필드 렌즈를 거쳐 이어지고, `optic(traversal)`은 그 순회에
++       대한 `Optical`을 거쳐 이어지며, `optic.name = value`나 `optic(traversal) = value`는
++       경로를 대입으로 끝맺어, 그것을 수행하는 `Origin`에서 `Origin`으로의 함수를 내놓습니다.
++       `lens` 메서드는 각 경로를 `Optic.identity`에서 시작합니다.
+
+@ 0 3 0 1ff6843c854908b81d17da675b4dd78f
++       `Optic`은 캡처가 추적됩니다(`Findable`). `Tactic`이 필요한 형식의 렌즈처럼 실패할 수
++       있는 변환 위에 만들어진 옵틱은 그것을 캡처하며, 그것으로부터 합성된 모든 옵틱도
++       마찬가지입니다.
+
+% 0 1 0 12dd9d846bbe37f00908b515092c9715
+
+% 1 1 0 168f4773cb5786800c6afdaa8ffcce7f
+
+% 1 1 0 0c44643257a8514d198b85dda66337fa
+
+@ 0 32 0 03d30c3a91a323eb00db3dcd7c1d7f88
++   entry .deref   이름으로 생성되는 case 클래스 필드에 대한 렌즈: `"name" is Lens from Type`
++       transparent inline given이므로, `summon["name" is Lens from Person]`은 `Target`이
++       필드의 정확한 타입인 렌즈입니다. 필드를 읽고, 다른 필드는 그대로 두고 컴패니언의
++       `apply`를 통해 씁니다. 모든 `Product` 타입에 적용됩니다. 타입에 해당 필드가 없는 이름은
++       컴파일 오류이며, 오류는 _`Person` has no field called `nmae`_입니다. 이 given은 인용
++       표현식 안에서 전개될 수 없으므로, 그런 소환은 일반 메서드 안에 두십시오.
++   entry .identity   값 전체에 초점을 맞추는 옵틱: 모든 `lens` 경로의 시작
++   entry .apply   수정 함수로부터 만드는 옵틱: 대상 변환으로부터 원본을 다시 만드는 방법
++       `Optic[Self, Origin, Target]((origin, transform) => …)`는 `modify`가 그 함수를
++       호출하는 옵틱을 만듭니다. 결과는 함수가 캡처하는 것을 모두 캡처하므로, `Tactic`이
++       필요한 변환에 대한 옵틱은 그 요구를 사용되는 곳까지 가지고 갑니다. `Optical` given은 이렇게
++       옵틱을 만듭니다.
++   entry .prim   순회 `Prim`을 위한, 리스트의 첫 요소에 대한 옵틱
++       리스트의 첫 요소를 수정하고 나머지는 그대로 둡니다. 빈 리스트는 바뀌지 않습니다.
++   entry #Self     옵틱의 키가 되는 타입: 필드 이름의 리터럴 타입, 또는 순회의 타입
++   entry #Origin   옵틱이 수정하는 값의 타입
++   entry #Target   옵틱이 초점을 맞추는 부분이나 부분들의 타입
++   entry #modify   옵틱이 초점을 맞춘 대상이나 대상들을 변환하여 값을 다시 만듦
++       `optic.modify(origin)(transform)`은 초점이 맞춰진 각 대상에 변환을 적용하고 다시 만든
++       원본을 반환합니다. 존재하지 않는 대상(없는 키, 끝을 넘어선 서수)은 원본을 바꾸지
++       않습니다.
++   entry #selectDynamic   `optic.name`: 필드 `name`에 대한 렌즈를 거쳐 이어지는 옵틱
++   entry #updateDynamic   `optic.name = value`: 옵틱의 초점에서 필드 `name`을 설정하는 함수
++       값은 자신이 교체하는 값인 `prior`를 참조할 수 있으며, `Coercible` given에 의해 필드의
++       타입으로 강제 변환됩니다. `lens` 호출 안의 각 대입이 이 형태를 띱니다.
++   entry #update   `optic(traversal) = value`: 순회가 도달하는 모든 대상을 설정하는 함수
++       옵틱의 `Target`에 대한 그 순회의 `Optical`이 필요하며, 값은 순회의 대상 타입에
++       `Coercible`해야 합니다.
++   entry #applyDynamic   `optic.name(traversal)`: 필드를 거친 다음 그 필드의 순회를 거쳐 이어지는 옵틱
++   entry #apply   `optic(traversal)`: `Each`나 서수 같은 순회를 거쳐 이어지는 옵틱
++       옵틱의 `Target`에 대한 그 순회 타입의 `Optical`이 필요합니다.
+
+@ 0 1 0 0f0bada81576db6017e089e3d22a49a9
++ entry .Lens   값의 한 부분에 대한 게터와 세터: 읽을 수도 있는 옵틱
+
+% 1 1 0 1c027f3a16c6a1f80f1d8a1a971ecab3
+
+@ 0 4 0 10b9dabe77f7910b16956bf64e4b40e0
++       `Lens from Origin onto Target`은 `#apply`로 원본에서 대상을 읽어 내고, `#update`로
++       대상을 다시 써서 새 원본을 반환합니다. case 클래스 필드에 대한 렌즈는 이름으로 생성되고
++       (`Optic.deref`), 형식은 자신의 필드에 대한 렌즈를 제공합니다. 그 밖의 렌즈는 두 함수로부터
++       `Lens(get, set)`으로 만듭니다.
+
+% 2 1 0 13a2871fb64122ef0945bdfdfbeb5eed
+
+% 3 1 0 01dab87694d9d2ab0f88ca12474f8deb
+
+% 5 1 0 154e018a6e794e6a1b691fea67b9448e
+
+% 0 1 0 1a38f3cdea664b321f6bcbead332d797
+
+% 0 1 0 01f7a216fc32c0c81e82539f11d75186
+
+% 0 1 0 0a6d3ff23e19c94c1cdcef73a79391b4
+
+% 0 1 0 0ece9e3a1d328d7712caebee37384fbe
+
+% 0 1 0 079123dc1810379f04fba9f1445da005
+
+% 1 1 0 1b588a00a411a23e11c2ccbb25613994
+
+@ 0 1 0 1c69f9a5abd3d04003334d9ce49e3136
++       두 렌즈는 `compose`로 둘 다를 관통하는 렌즈가 됩니다.
+
+% 0 1 0 0df0cb7d418f51310b892fc726d940df
+
+% 1 1 0 0421ab9ead5ce9300bb24756c9ee5e14
+
+@ 0 8 0 048051de85c1a3051dd10d1bc35b973f
++   entry .apply   게터와 세터로부터 만드는 렌즈
++       `Lens[Self, Origin, Target](get, set)`: `get`은 원본에서 대상을 읽고, `set`은 원본과
++       새 대상을 받아 다시 만든 원본을 반환합니다. 렌즈는 두 함수가 캡처하는 것을 모두
++       캡처하므로, 접근자가 `Tactic`을 클로저로 감싸는 렌즈는 캡처하는 렌즈이며 그 요구가 사용
++       지점까지 이어집니다.
++   entry #apply    값에서 대상을 읽어 냄
++   entry #update   대상을 교체한 값의 복사본: `lens(origin) = target`
++   entry #modify   대상을 변환한 값의 복사본: 읽고, 함수를 적용하고, 다시 씀
+
+@ 0 1 0 0f4eb116d00967fd12d6205943b6681f
++ entry .Optical   `Each`나 서수 같은 순회 값을 컬렉션에 대한 옵틱으로 바꿈
+
+% 1 1 0 1f8b4d0891494f411d55b0ddbde630fc
+
+@ 0 4 0 14d3cc7321d512e91f85ee5b0b53f672
++       `Traversal is Optical from Origin onto Target`은 순회 타입의 값으로부터
++       `Optic from Origin onto Target`을 만듭니다. `lens` 경로에서 괄호 안의 단계에 의미를
++       부여하는 것이 이것입니다. `_.players(Each)`는 `players`의 타입에 대한 `Each.type`의
++       `Optical`을 사용합니다. 컴패니언은 다음을 제공합니다.
+
+@ 0 5 0 09a0b341ba611bec1390b1e5136e7706
++       - `ordinalList`와 `ordinalSeries`: `Ordinal`은 `List`나 `Sequence`의 요소 하나를
++         고르며, 서수가 끝을 넘어서면 컬렉션은 바뀌지 않습니다.
++       - `at`: 키는 `Map`의 값 하나를 고르며, 키가 없으면 맵은 바뀌지 않습니다.
++       - `filter`: 키에 대한 `Filter`는 키가 맞는 `Map`의 모든 값을 고릅니다.
++       - `filter2`: 요소에 대한 `Filter`는 `List`에서 맞는 모든 요소를 고릅니다.
+
+@ 0 2 0 0a915a3fdc8a985e02ccbc5def26f305
++       `Each`는 자신의 컴패니언에 자체 옵티컬이 있고, 형식은 자신의 옵티컬을 `optics` 패키지에서
++       제공하며, 이름으로 임포트합니다.
+
+% 2 1 0 1fbd6f04378b927005cca6fd19a6bcb7
+
+% 3 1 0 0311f8e1955dbe0b156a799d2151d34d
+
+% 5 1 0 00a7fc6d09cb71ea02ea8f801ace1812
+
+% 0 1 0 1137ab43ee34eec01d873987e0bb0c2c
+
+% 0 1 0 1cfa727a515930b716be02be9dd73c1f
+
+% 0 1 0 05c5d32365c23b98024f85cfca7adb0a
+
+% 0 1 0 1ead02ec3deb64cc10b47830339cbbaf
+
+% 0 1 0 1577b5b0fd6e92d70a74fa3900b079c2
+
+% 1 1 0 05c489fea6c9db6908350015b736c79d
+
+% 0 1 0 17c8bcb46789b7c916b12a6b99e138d9
+
+% 0 1 0 0c538d6c46a068211969a65f1df4ce4a
+
+@ 0 9 0 006110241fd87ff814fd990907a38e0f
++   entry .ordinalList     `List`의 요소 하나에 대한 옵틱으로서의 `Ordinal`
++   entry .ordinalSeries   `Sequence`의 요소 하나에 대한 옵틱으로서의 `Ordinal`
++   entry .at              `Map`에서 자신의 값에 대한 옵틱으로서의 키: 없는 키는 맵을 바꾸지 않음
++   entry .filter          키가 맞는 `Map`의 모든 값에 대한 옵틱으로서의, 키에 대한 `Filter`
++   entry .filter2         `List`에서 맞는 모든 요소에 대한 옵틱으로서의, 요소에 대한 `Filter`
++   entry #Self     순회 타입
++   entry #Target   옵틱이 초점을 맞추는 부분들의 타입
++   entry #Origin   옵틱이 수정하는 컬렉션의 타입
++   entry #optic    순회 타입의 값에 대한 옵틱
+
+@ 0 1 0 0bc059a216c24c840fb05a77af27a1db
++ entry .Each   컬렉션의 모든 요소에 도달하는 순회
+
+% 1 1 0 14d380e4e53393681b8a8d66eb1b958e
+
+@ 0 3 0 153ac171bcd8a3de03458a8713d609d8
++       `lens` 경로의 `_.players(Each)`는 `players`의 모든 요소에 초점을 맞추므로, 대입 하나로
++       모두를 갱신합니다: `play.lens(_.troupe.players(Each).age = 0)`. 컴패니언의 given은
++       `List`를 다루며, 형식들은 자신의 배열에 대한 자체 given을 제공합니다(`jsonEachOptical`,
+
+% 0 1 0 1d456d966e078d8504059b08a7a247cd
+
+% 1 1 0 174be2064228c1a1195015b0c22798d0
+
+@ 0 1 0 1917770d7db295b31e62f26dde90a4ed
++   entry .optical   `List`의 모든 요소에 대한 옵틱으로서의 `Each`
+
+@ 0 1 0 101823071de5b8f415bce4854ff981f5
++ entry .Filter   요소나 키가 조건을 만족하는 요소들, 또는 맵 값들에 도달하는 순회
+
+% 1 1 0 1080b5124bf86abf0a95206d8074a78e
+
+@ 0 4 0 1137dcf78377ce9d07198abd5adfa492
++       `lens` 경로의 `Filter[Person](_.age > 25)`는 리스트에서 조건을 만족하는 요소들에 초점을
++       맞추고, `Map`에 대한 `Filter[Text](_ == t"villain")`는 키가 조건을 만족하는 값들에 초점을
++       맞춥니다. 조건은 순수 함수입니다. 필터는 순수한 값인 옵틱의 일부이므로, 조건은
++       케이퍼빌리티나 가변 상태를 캡처할 수 없습니다.
+
+% 2 1 0 026bd1660639ed5a17ff6e86374bfe8e
+
+% 3 1 0 040288c0986d97111f94f298c504cd5b
+
+% 5 1 0 0b0a3553e82b7f78151f99bcae870f96
+
+% 0 1 0 05f1ff44f75b82f5079e1ec4a3bdceca
+
+% 0 1 0 00c9321f158eb02d1c74203f5b7e2c33
+
+% 0 1 0 09cacfc0200253b302a970b80ecc0fd6
+
+% 0 1 0 0a49f0c6efd4cb620c0c26af4c90fe1a
+
+% 0 1 0 03752679f4279bf611227b325d7daf14
+
+% 0 1 0 0b49c62a943fb7b317dd1034114dd711
+
+% 1 1 0 0c8fb5f4ed3f43ba0e2d116edb0e9c14
+
+@ 0 2 0 0cc781843ed4d83c07b887371096c4bc
++       `Filter` 단계가 있는 `lens` 호출은 피연산자가 싱글턴이 아니므로 융합될 수 없고, 그래서
++       갱신이 하나씩 적용됩니다. 결과는 같습니다.
+
+% 1 1 0 1d7849f3833d713902b308c3822dc56f
+
+@ 0 1 0 1fb04eaa9c25de1f17816c85df23dbda
++   entry #predicate   요소나 맵 키가 초점의 대상이 되기 위해 통과해야 하는 검사
+
+@ 0 1 0 1390bf743c9a666701c1be414a823a14
++ entry .Coercible   렌즈의 대상 타입이 기대되는 곳에 값을 대입할 수 있다는 증거
+
+% 1 1 0 198cf77162558a7714b6cc73542236bf
+
+@ 0 8 0 1338b7620f6ff57a15b8803d2b89369e
++       `Source is Coercible to Target`은 `lens` 경로 안의 대입에서 오른쪽을 그것이 교체하는
++       것의 타입으로 변환합니다. 대상 타입이나 그 하위 타입의 값은 강제 변환이 필요 없습니다
++       (`Coercible2`에 있는, 우선순위가 더 낮은 `identity`). 스코프에 대상으로의 `Conversion`이
++       있는 값은 변환됩니다(`conversion`). 후자를 통해 형식의 `conversions` 패키지
++       (`encodableToJson`, `encodableToYaml`, …)가 맨 `Text`나 case 클래스를 문서 안에 대입할 수
++       있게 하고, gossamer의 변환이 문자열 리터럴을 `Text` 필드에 대입할 수 있게 합니다.
++       `Coercible`이 없는 대입은 컴파일 오류이며, 오류는 _cannot coerce `Source` to `Target` in
++       this assignment_입니다.
+
+% 1 1 0 187360d2d4f206b808bfece275a44190
+
+@ 0 4 0 1ed6016c867958af15c4abc15f53b417
++   entry .conversion   스코프에 있는 `Conversion`을 가진 모든 값을 대상 타입으로 강제 변환함
++   entry #Self     대입되는 값의 타입
++   entry #Result   값이 대입되는 대상 타입
++   entry #coerce   대입되는 값을 대상 타입으로 변환함
+
+@ 0 1 0 19f072dd961190b7152d860542ae6750
++ entry .Coercible2   이미 대상 타입인 값을 위한, 우선순위가 더 낮은 `Coercible` given
+
+% 1 1 0 171b7919e2b29a131c50a0c5deede63a
+
+@ 0 3 0 080e1b7fd4cabb951ac8597a648de6c6
++       `Conversion`이 있으면 그것이 먼저 시도되도록 `Coercible` 컴패니언에 믹스인됩니다.
++   entry #identity   대상 타입이나 그 하위 타입의 값을 그대로 대입함
+
+@ 0 1 0 0e3b088d3f1568220aa4195c4990ad09
++ entry .Composable   두 렌즈나 옵틱이 둘 다를 관통하는 하나로 합성되는 방법
+
+% 1 1 0 1b72456bf501e29618c71f1561242802
+
+@ 0 3 0 15eee343e2a8dbf11c39623d1c7747f9
++       `Left is Composable by Right to Result`는 `compose`가 필요로 하는 타입클래스입니다.
++       컴패니언은 두 렌즈에 대해 렌즈를 내놓는 것과, 두 옵틱에 대해 옵틱을 내놓는 것을 제공하며,
++       합성된 결과는 그 부분들이 캡처하는 것을 모두 캡처합니다.
+
+% 1 1 0 1db1513adef9ccca1bc3eb938368f50e
+
+@ 0 6 0 19d74cd840a612991849101169f67787
++   entry .optics   `A`에서 `B`로의 옵틱과 `B`에서 `C`로의 옵틱을 합성함
++   entry .lenses   `A`에서 `B`로의 렌즈와 `B`에서 `C`로의 렌즈를 합성하여, 읽고 쓰는 렌즈를 만듦
++   entry #Self          왼쪽 타입
++   entry #Operand       오른쪽 타입
++   entry #Result        합성된 결과의 타입
++   entry #composition   왼쪽 값과 오른쪽 값을 합성한 것으로, 둘 다를 캡처함
+
+@ 0 1 0 05cf5cea1428a41a1a1507d7665897db
++ entry .internal   `lens`와 `Optic.deref` 뒤의 매크로들
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 3 0 1a2905295a2bd75b1bd946052de065f3
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 매크로들이 안정된 거처를 갖도록 하기 위해
++       존재합니다.
++   entry .lens   `Optic.deref` 뒤의 매크로: 이름으로 찾는 case 클래스 필드에 대한 렌즈
++   entry .fuse   `lens` 뒤의 매크로: 공유하는 접두사별로 갱신을 묶고 각 접두사를 한 번만 다시 만듦

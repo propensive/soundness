@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 121365b0005725f90fae8ad030b9c910
++   entry .diagnose   단언 지점에 캐시된 진단에서 얻은, 실패 하나의 세부 사항
+
+@ 0 5 0 1767be29e4aa398c1ef7e61d4a0c20b6
++ entry .Min   패키지 수준으로 내보낸 `Baseline.Compare.Min`
++ entry .Mean   패키지 수준으로 내보낸 `Baseline.Compare.Mean`
++ entry .Max   패키지 수준으로 내보낸 `Baseline.Compare.Max`
++ entry .Cadential   패키지 수준으로 내보낸 `Baseline.Metric.Cadential`
++ entry .Temporal   패키지 수준으로 내보낸 `Baseline.Metric.Temporal`

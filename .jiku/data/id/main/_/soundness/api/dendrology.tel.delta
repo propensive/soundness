@@ -1,0 +1,125 @@
+jiku 2 language
+
+@ 0 9 0 1200b802b80928491c1c4517f501d8e4
++     Gaya adalah given, dipilih dengan mengimpornya menurut nama — `import soundness.*` tidak membawa
++     satu pun, karena `import pkg.*` tidak mengimpor given — dari salah satu dari tiga paket pilihan:
++     `treeStyles` (`squareTreeStyle`, `roundedTreeStyle`, `asciiTreeStyle`) untuk `TreeDiagram`,
++     `dagStyles` (`boxDrawingDagStyle`, `asciiDagStyle`) untuk `DagDiagram`, dan `laneDagStyles`
++     (`boxDrawingLaneDagStyle`, `asciiLaneDagStyle`) untuk `LaneDagDiagram` dan
++     `LayeredDagDiagram`. Gaya lajur mengukur glif dalam sel tampilan, sehingga juga membutuhkan
++     `Text is Measurable` dalam cakupan, seperti `textMetrics.uniformMetric`. Setiap gaya
++     diparameterisasi oleh tipe baris yang ditampilkannya, sehingga sebuah diagram ditampilkan
++     langsung menjadi teks terminal bergaya dengan perabotnya dalam satu warna dan labelnya dalam
++     warna lain.
+
+@ 0 3 0 0e06b9e001906fa7192b3cd538cb2f21
++       Baris-barisnya terbuka — `nodes`, `tiles` dan `map` — sehingga konsumen dapat menampilkan
++       baris itu sendiri: label berwarna untuk satu jenis node, anotasi pada jenis lain, sementara
++       karakter penggambar kotak tetap menjadi urusan gaya.
+
+@ 0 4 0 19db8aec390451b103bc24e87aef9de0
++   entry .apply   diagram dari akar-akar yang diberikan, dengan anak-anak yang ditemukan melalui instans `Expandable` milik tipe node
++       `TreeDiagram(roots*)` untuk tipe node yang memiliki `given node is Expandable`: bentuk yang
++       tepat ketika anak-anak sebuah tipe node memang adalah yang dimaksud tipe itu dengan anak —
++       path sistem berkas, dependensi, node sintaksis.
+
+@ 0 6 0 1a502b6324cd290b1ce0fa399057102b
++   entry .Tile   satu potong prefiks baris pohon: cabang, cabang terakhir, penyambung atau spasi
++       Enum dengan empat case. `Branch` (`├─`) menandai node yang masih memiliki saudara sesudahnya
++       dan `Last` (`└─`) saudara yang terakhir; di sebelah kirinya, `Extender` (`│ `) meneruskan
++       garis leluhur ke bawah melewati node itu bila leluhur tersebut masih memiliki saudara
++       sesudahnya, dan `Space` mengisi kolom bila tidak. `Style` menentukan menjadi teks apa
++       masing-masing.
++   entry .Style   typeclass yang menampilkan sebaris tile pohon beserta label sebagai satu baris
+
+@ 0 7 0 12921d871e1f9b7b040bc553b663c15c
++         `Style[line]` mengubah `List[Tile]` dan label node bertipe `line` menjadi satu baris
++         tampilan, dan inilah yang diambil `TreeDiagram#render` dan `#flow` dari cakupan. Ia
++         diparameterisasi oleh tipe baris, sehingga diagram dapat ditampilkan sebagai `Text`
++         maupun sebagai output terminal bergaya. `TextualStyle` mengimplementasikannya untuk tipe
++         baris `Textual` apa pun dari empat potong teks pendek, dan hanya itulah yang dibutuhkan
++         gaya baru; paket `treeStyles` menyediakan tiga yang siap pakai. Sebuah gaya bersifat
++         `Findable`, sehingga instans `Printable` milik diagram menemukannya dalam cakupan.
+
+@ 0 6 0 10abcaab3a97e6f7119430f46aead6af
++     entry #serialize   tile-tile sebuah baris beserta labelnya sebagai satu baris tampilan
++     entry #followOn   baris lanjutan dari node multibaris: lajur yang sama, tanpa glif cabang
++         Dipakai oleh `TreeDiagram#flow` untuk baris kedua dan seterusnya dari label yang
++         dibungkus: penyambung berlanjut, dan cabang anak terakhir digantikan spasi. Bawaannya
++         mengulang `serialize`, untuk gaya yang tidak menggambar prefiks lanjutan tersendiri.
++   entry .TextualStyle   `TreeDiagram.Style` untuk tipe baris `Textual` apa pun, dari empat potong teks
+
+@ 0 3 0 18c40d5257f1d1b70485cf5e4d055926
++         `TextualStyle(space, last, branch, extender)` memberikan teks setiap `Tile`; sebuah
++         baris adalah gabungan teks tile-tilenya, lalu labelnya. Potongan-potongan itu biasanya
++         selebar dua karakter, agar kolom-kolomnya rata, tetapi tidak harus.
+
+@ 0 4 0 0630751ce40a2c4c08076240b496cdfb
++       Penggambaran ini tidak dapat gagal: sebuah `Digraph` tidak memiliki gambar sampai `acyclic`
++       mengonversinya. Ia ditampilkan melalui `Style` dalam cakupan, dari paket `laneDagStyles`,
++       yang juga membutuhkan `Text is Measurable`; sebuah diagram bersifat `Printable` bila ada
++       `Style[Text]` dalam cakupan dan node yang `Showable`, dengan setiap node berlabel ` node`.
+
+@ 0 19 0 125d5a4b4759da8b11257a308d64ad42
++   entry .apply   tata letak lajur dari graf apa pun yang `Nodal` dan `Topological`
++       Mengambil instans `Nodal` dan `Topological` milik graf dari cakupan; `Dag`, `Topology` yang
++       beku dan `Hasse` menyediakannya tanpa impor. Graf kosong tidak memiliki baris.
++   entry .printable   menulis diagram ke terminal, dengan setiap node berlabel ` node`
++       Membutuhkan `Style[Text]` (salah satu dari `laneDagStyles`, dengan `Text is Measurable`) dan
++       tipe node yang `Showable`.
++   entry #lines   tile setiap baris dan, untuk baris node, node-nya; `Unset` untuk baris penghubung
++   entry #size   berapa banyak baris yang ada, baris node dan baris penghubung bersama-sama
++   entry #render   baris-baris sebagai teks tampilan, dengan label setelah setiap node, atau dengan glif per node juga
++       `render(label)` menggambar setiap node dengan glif `node` milik gaya (`● ` dalam gaya
++       penggambar kotak) dan menambahkan `label(node)` pada barisnya. `render(glyph, label)`
++       menggambar setiap node dengan `glyph(node)` sebagai gantinya, melebarkan kolom node itu
++       hingga selebar glif terlebar di dalamnya, diukur dalam sel tampilan oleh `width` milik gaya,
++       sehingga baris-baris penghubung tetap rata.
++   entry #compact   diagram tanpa baris penghubung yang murni hanya meneruskan
++       Baris penghubung yang hanya berisi lajur `Vertical` (lebih dari satu) dan spasi tidak
++       menyampaikan apa pun yang belum disampaikan baris-baris di sekitarnya, sehingga `compact`
++       menghapusnya; baris dengan tepat satu lajur — sisi langsung ke node berikutnya — tetap ada,
++       demikian pula baris apa pun yang berbelok.
++   entry #nodes   node dari setiap baris node, dalam urutan penggambaran
++   entry #tiles   tile setiap baris, termasuk baris penghubung
+
+@ 0 7 0 1f0a04274060272a0daf4afae9bb24c2
++       `LayeredDagDiagram(graph)` menata graf apa pun yang memiliki urutan topologis — `Dag`,
++       `Topology[node]^{}` yang beku, atau `Hasse` — menurut susunan `layered` milik graf itu:
++       setiap node berada dalam satu tingkat, dependensi di atas yang bergantung padanya, node-node
++       dalam satu tingkat diurutkan untuk meminimalkan persilangan, dan sisi yang merentang
++       beberapa tingkat melintas lurus melalui tingkat-tingkat di antaranya. Setiap tingkat adalah
++       sebaris tile `Node` pada kolomnya masing-masing, dan di antara tingkat-tingkat, baris
++       penghubung membelokkan setiap sisi dari kolom atasnya ke kolom bawahnya. Sebuah node
++       mengambil kolom median dari tetangga-tetangganya di tingkat atas, sehingga sisi yang lurus
++       tetap lurus.
+
+@ 0 8 0 1c4cddb2f134529f17a6ced55937d9f3
++       `Ranking` dalam cakupan menentukan tingkat-tingkatnya: secara bawaan sebuah node berada satu
++       tingkat di bawah dependensinya yang terdalam, sehingga setiap node yang tidak bergantung
++       pada apa pun berbagi baris pertama; `import rankings.balancedRanking` menarik setiap node
++       yang memiliki dependen turun ke tingkat tepat di atas dependennya yang paling dangkal, yang
++       memperpendek sisi panjang dari sumber yang hanya mengumpan sesuatu yang dalam. Karena itu,
++       baris-baris tampilan dari suatu graf bergantung pada ranking dan pada minimalisasi
++       persilangan, sehingga ekspektasi yang tersimpan harus dibuat ulang bila salah satunya
++       berubah. Ia ditampilkan melalui `LaneDagDiagram.Style` dalam cakupan, seperti
++       `LaneDagDiagram`, dan bersifat `Printable` bila ada `LaneDagDiagram.Style[Text]` dan node
++       yang `Showable`, dengan setiap node ditampilkan sebagai `● node`.
+
+@ 0 16 0 188f98a6d8b5238d0b36b3fd4c991ee6
++   entry .apply   tata letak berlapis dari graf apa pun yang `Nodal` dan `Topological`, menurut `Ranking` dalam cakupan
++       Mengambil instans `Nodal` dan `Topological` milik graf serta sebuah `Ranking`
++       (`Ranking.LongestPath` dari objek pendamping kecuali `rankings.balancedRanking` diimpor).
++       Graf kosong tidak memiliki baris.
++   entry .printable   menulis diagram ke terminal, dengan setiap node ditampilkan sebagai `● node`
++       Membutuhkan `LaneDagDiagram.Style[Text]` (salah satu dari `laneDagStyles`, dengan
++       `Text is Measurable`) dan tipe node yang `Showable`.
++   entry #rows   tile setiap baris dan node-node pada kolomnya; baris penghubung tidak memilikinya
++   entry #size   berapa banyak baris yang ada, baris tingkat dan baris penghubung bersama-sama
++   entry #render   baris-baris sebagai teks tampilan, setiap node digambar oleh fungsi glif, kolom dilebarkan agar muat
++       `render(glyph)`: setiap node digambar sebagai `glyph(node)` pada kolomnya, dan setiap kolom
++       selebar glif terlebar di dalamnya, diukur dalam sel tampilan oleh `width` milik gaya,
++       sehingga baris-baris penghubung tetap rata. Tidak ada label terpisah: glif seperti
++       `t"● $node  "` sudah membawanya.
++   entry #tiles   tile setiap baris, termasuk baris penghubung
++   entry #nodesAt   untuk setiap baris, node-node menurut kolom; kosong untuk baris penghubung

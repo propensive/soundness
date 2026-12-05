@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 1 0 11386e1dfdcb23fc0b1a47f64ccff89f
++ # `SN-135` — Karakter tab (dihentikan)
+
+@ 0 2 0 1a537637d484d5a0090a985cc99411f5
++ Galat ini sudah tidak ada. Halaman ini dipertahankan agar kodenya tidak dipakai ulang, dan agar
++ rujukan kepadanya dari rilis yang lebih lama tetap dapat diselesaikan.
+
+@ 0 1 0 1a08cb6777f7bfef175fcbc06499ad14
++ ## Apa yang terjadi padanya
+
+@ 0 4 0 0217e8089a0722a70565e4cc04ba0bfa
++ Plugin kompiler Decorum, yang memunculkan galat ini, dipisahkan dari Soundness dan kini menjadi
++ [Consequent](https://github.com/propensive/consequent), pemeriksa mandiri untuk Consequent Style.
++ Aturannya tetap ada di sana dengan identifier baru, yang hurufnya menamai prinsip asal aturan itu:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 2 0 11e1da673f3a24af013216749613ea3b
++ column  Dulu
++ column  Sekarang
+
+% 0 1 0 19728e106e1e2b7d066331c4c68bd941
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37

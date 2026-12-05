@@ -1,0 +1,332 @@
+jiku 2 language
+
+@ 0 1 0 1e96ea0f5d5864e21fc04232e6b5a029
++ ## Stack trace
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 3 0 06e2947d07476a06161e897e12bd81aa
++ Stack trace JVM menggambarkan kelas hasil kompilasi, bukan Scala yang menghasilkannya. Sebuah
++ lambda muncul sebagai `$anonfun`, metode ekstensi mendapat tambahan `$extension`, dan operator
++ dieja `$plus`.
+
+@ 0 3 0 035a768aadbefb5805c195e7a0abc46b
++ Sebuah `StackTrace` menangkap trace sebagai nilai [imutabel][immutable], dengan frame, posisi, dan
++ rantai penyebabnya. Kemudian ia melakukan *demangle* pada trace itu, sehingga nama yang dibaca
++ pengembang lebih dekat dengan nama yang mereka tulis.
+
+@ 0 2 0 1549fd7482849d03034db40079ea8218
++ Dua alat kecil yang terkait berada di sampingnya. `Codepoint` adalah posisi sumber dari sebuah
++ lokasi pemanggilan, yang ditangkap secara otomatis. `Fqcn` adalah nama kelas yang sepenuhnya
++ terkualifikasi dan telah divalidasi.
+
+@ 0 1 0 14a7b141559c4132107a8f01da413439
++ ### Tentang stack trace
+
+@ 0 3 0 0c5622f0c8b9f15d1859bc7669cc859f
++ Stack trace sebuah `Throwable` adalah state yang mutabel dan dapat dicetak. Idiom standarnya
++ menuliskan trace itu ke sebuah stream. Memeriksanya di dalam program berarti memilah-milah
++ `StackTraceElement`, yang namanya adalah nama kompiler, bukan nama pemrogram.
+
+@ 0 4 0 099f9ef88c9b4b020803f4af337ef4ac
++ [Galat](errors.md) di sini adalah nilai. Trace-nya seharusnya juga nilai: dapat dibandingkan,
++ dapat ditransformasi, dan ditampilkan di tempat dan dengan cara yang dipilih program. Trace yang
++ dapat dipangkas, di-resolve, dan ditampilkan sebagai nilai membawa
++ [imutabilitas](../../philosophy/immutability.md) ke dalam diagnostik.
+
+@ 0 2 0 0d4a86d72c7bf8530bee6e539f01ffee
++ Semuanya berasal dari paket `soundness`, dan impor kedua memungkinkan contoh-contohnya mencetak
++ hasilnya:
+
+% 2 1 0 1ac8246fb79068c101a1474fc737cb6e
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 0732179481f356ba1c8d4ea4cf0c876f
++ ### Menangkap trace
+
+@ 0 2 0 08e2654fe8e16f381615f3da61481db5
++ Setiap `Throwable` dapat dikonversi menjadi `StackTrace`. Nilai tersebut memuat kelas eksepsi,
++ pesannya, frame-nya, dan penyebabnya sebagai `StackTrace` lain:
+
+% 2 1 0 0023f48107075c3011bedd4523c365e3
+
+% 0 1 0 1239eff32dbff65f1ec85be143739def
+
+% 0 1 0 0023b3c844e4c38d1d3929c63231d182
+
+% 1 1 0 0aaf17715e88dde80656703b40c967e4
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 3 1 0 04c049ea837a3e4c17c50ffc346d11a6
+
+% 4 1 0 1025778e8f9b9a8b0fdea80a22512f3a
+
+% 0 1 0 1925dcb6ceccd08715dd847ce69847b4
+
+% 0 1 0 0a282294469711bc1a518d955879ecd4
+
+% 0 1 0 145396a47c8c436e0e0f7b1c5de59ea0
+
+% 1 1 0 1560f6a7cae2a0361c77cb2501f59840
+
+@ 0 4 0 010702f57a590d1b00c11a3679039d1c
++ Setiap frame menyebutkan kelas dan metodenya, yang sudah di-demangle. Frame dari trace yang
++ ditangkap di sini milik mesin yang menjalankan contoh-contoh ini, sehingga tidak ditampilkan.
++ `crop` dan `drop` memangkas frame, seperti mesin di bawah titik masuk sebuah framework tes,
++ sehingga trace yang ditampilkan hanya memperlihatkan frame yang penting.
+
+% 0 1 0 0b1b96455af93be412cb1921ad306eca
+
+@ 0 3 0 1dbfee19dff0da7e00d624fcf01d1a6c
++ Nama-nama frame ditulis ulang dari pengodean JVM ke arah pengodean Scala. `StackTrace.rewrite`
++ adalah fungsi yang melakukannya, dan fungsi ini dapat dicoba pada nama hasil kompilasi apa pun.
++ Sebuah operator menjadi simbolnya:
+
+% 2 1 0 02ea3766f0d3dad716d7e94e2d4813d8
+
+% 3 1 0 0300dc92cdee91bd1e4adcee68a1f30f
+
+% 4 1 0 13961497a9e6e1a307eb929781c8dadc
+
+% 0 1 0 01e74328f24ff8f40906fd27015e819a
+
+% 1 1 0 099a8c05fab101c318cb8534502f9781
+
+@ 0 3 0 174e519f279bd81a0f056ea5863bccb4
++ Penanda sintetis dari kompiler menjadi glif yang ringkas. Angka setelah `$` menjadi subskrip, dan
++ `$$` yang menggabungkan anggota privat dengan kelas tempat ia diekspansi menjadi satu pemisah:
+
+% 2 1 0 138a1c17178c69240518579bce97ea3a
+
+% 3 1 0 19bd8378340ab34509806fe1994ef933
+
+% 4 1 0 165cda3ba602fd430c6fd1f5d6afa5a4
+
+% 0 1 0 1345264fbdb917d20247e6ad1b4402ba
+
+% 0 1 0 1d2a6d3848937584119f7640c9fdaeee
+
+% 0 1 0 0135268a48d1943d006521d947fef3e3
+
+% 0 1 0 0528cd69cb4df9e00a05b3745aa9b7d7
+
+% 1 1 0 15fd9eec6f00418f0ebd2aebade1ad8e
+
+@ 0 1 0 12c1c4b1cf3a87ad02f7b4401d48dbc1
++ Escape `$uXXXX` menjadi karakter yang dikodekannya. Inilah glif-glifnya:
+
+% 2 1 0 03ad5a985a0924f80d1a5bb37552f1b2
+
+@ 0 3 0 1cd396afacd997b20ff8da94ab359494
++ column  Glif
++ column  Penanda JVM
++ column  Makna
+
+% 0 1 0 0386675806182b090d5c977aeb542a81
+
+@ 0 16 0 0cd17957c19a44081dea8485d0cd18a0
++ row  `Λ`  `$adapted`  lambda yang diadaptasi: bridge tempat metode sebuah lambda dipanggil
++ row  `α`  `$anon`  kelas anonim
++ row  `ⲛ`  `<init>`  konstruktor
++ row  `ι`  `<clinit>`, `$init$`  inisialisasi, untuk anggota statis sebuah kelas atau untuk trait
++ row  `ℓ`  `$lzyINIT`, `$lzy`, `$lzyHandle`  nilai malas: inisialisasi, field, atau handle-nya
++ row  `↑`  `super$`  accessor super
++ row  `⇢`  `protected$`, `inline$`, `$accessor`  accessor: protected, inline, atau parameter
++ row  `≔`  `$_setter_$`  setter trait
++ row  `⊢`  `$extension`  metode ekstensi
++ row  `∂`  `$direct`  metode langsung, bentuk ter-erase dari fungsi konteks
++ row  `δ`  `$default`  argumen default
++ row  `⊡`  `$retainedBody`  body inline yang dipertahankan
++ row  `⊙`  `$outer`  referensi luar
++ row  `⁅⁆`  `$package`  berkas paket
++ row  `Ξ`  `$` di akhir  objek
++ row  `Σ`  `$mc…$sp`  metode terspesialisasi, beserta signature-nya
+
+% 1 1 0 164e74b7e8808a9716a9b19296240e59
+
+@ 0 3 0 0e6442ccdcd8f4930b0e6519a20cd72b
++ Penanda-penanda ini adalah yang didefinisikan oleh `NameKinds` milik kompiler Scala. Semuanya
++ disimpan di `StackTrace.Marker.all`, dan `StackTrace.legend` diturunkan darinya, untuk
++ ditampilkan di samping trace:
+
+% 2 1 0 1c2b315e89b66e201aa8a31dde7d9553
+
+% 3 1 0 12f885d67ba14d3d015204e996802639
+
+% 4 1 0 105487b07a60f3841c776690d3037605
+
+% 0 1 0 0e48a4e61af6631205368b1a7be44403
+
+% 0 1 0 178b1245cf831c1118b1a5f8bafe05ca
+
+% 1 1 0 1eeaa4f89261cbd603ccfaedba0dac15
+
+@ 0 1 0 1d22c77cb4778c4a023bf24e47483b83
++ Hasilnya adalah trace yang terbaca seperti program itu ditulis, bukan seperti ia dikompilasi.
+
+@ 0 3 0 1cddddfe30f69b001409d4ad2bdd6a9d
++ Apakah sebuah galat menangkap trace sama sekali ditentukan oleh pilihan `Diagnostics` yang
++ dijelaskan dalam [galat](errors.md). Trace cocok untuk debugging, dan dihilangkan ketika galat
++ sudah diperkirakan dan ditangani.
+
+@ 0 1 0 117c25de3a643f8808767f23148cb13d
++ ### Me-resolve frame ke sumbernya
+
+@ 0 4 0 0a6330a84e05a343122d4c0ed8d800cb
++ Demangling hanya dapat merapikan nama hasil kompilasi. `$anonfun$3` menjadi `λ₃`, yang
++ menyatakan bahwa sebuah lambda berjalan, tetapi tidak menyatakan lambda *yang mana*. Nama-nama
++ yang paling perlu dijelaskan justru nama yang dibuat kompiler setelah output-nya di-pickle: fungsi
++ anonim, inisialisasi, bridge, spesialisasi. Tidak ada penulisan ulang yang dapat memulihkannya,
++ karena informasinya tidak ada di dalam nama.
+
+@ 0 3 0 1c1f166d25110f0e0f25d0dd4bc91e54
++ Posisi melakukan apa yang tidak dapat dilakukan nama. Kompiler mencatat bentangan setiap definisi,
++ sehingga baris yang sudah dibawa sebuah frame cukup untuk menemukan definisi asalnya. Mengimpor
++ sebuah resolver membuat setiap trace yang ditangkap dalam cakupannya membawa informasi tersebut:
+
+% 2 1 0 16512a025d27a4261dc53e76ab816d09
+
+% 0 1 0 180fdfe8e4e546ef09308c38f27cb203
+
+% 1 1 0 172df2db186a0606193fdc7a3c2a9925
+
+@ 0 4 0 00af348f152cee151e0e5f9f4d18af38
++ `Frame` yang telah di-resolve mendapatkan sebuah `Source`: path berkas, rantai definisi yang
++ melingkupinya, nama definisi itu sendiri di kode sumber, dan jenis definisinya. `displayClass` dan
++ `displayMethod` memberikan nama hasil resolusi jika diketahui, dan kembali ke nama hasil demangle
++ jika tidak, sehingga sebuah renderer tidak memerlukan percabangan sendiri:
+
+% 2 1 0 06964c0f346a5103090f84928a45e80f
+
+% 0 1 0 1f68fd1cdb77148d0e057af6883d76c1
+
+% 0 1 0 115cdfaf402ad465195f75e3f97d50d0
+
+% 0 1 0 0aa0a0b135f7ff080f0dfa8dcb79e072
+
+% 0 1 0 1249111cd9cf2dbd1c9afb70378ec5c2
+
+% 1 1 0 1fa0a5a6742ad80f0df1c429e9e628ef
+
+@ 0 2 0 147015f7b3511913059e4d15d5970862
++ `Kind` sebuah definisi menyatakan apa definisi itu. `plumbing` menyatakan jenis mana yang murni
++ plumbing hasil sintesis kompiler, sehingga sebuah renderer dapat meredupkan atau membuangnya:
+
+% 2 1 0 009d0a3bae6f01b8170fe590bfab74a3
+
+% 0 1 0 04e575bf02c471b304427c98f1d8d004
+
+% 0 1 0 096b4b77537a53e411db5d6c02ebda10
+
+@ 0 12 0 19ebf9d0fa07ca790416f6c9bdf0b9a9
++ row  `Method`  tidak
++ row  `Lambda`  tidak
++ row  `Value`  tidak
++ row  `Class`  tidak
++ row  `Constructor`  tidak
++ row  `Extension`  tidak
++ row  `Default`  tidak
++ row  `Bridge`  ya
++ row  `Forwarder`  ya
++ row  `Initializer`  ya
++ row  `Specialized`  ya
++ row  `Synthetic`  ya
+
+% 1 1 0 1d414b7719ee0d8a09c4632a634361e9
+
+@ 0 3 0 09397087fc87f4f9166108649b746332
++ Resolusi membutuhkan satu pembacaan berkas untuk setiap kelas tingkat atas yang disebut dalam trace,
++ sehingga ia dipilih, bukan otomatis. Trace yang sudah ada di tangan di-resolve secara eksplisit,
++ melalui [classloader](classpath.md#choosing-a-classloader) mana pun yang dapat menemukan kelas
++ hasil kompilasi:
+
+% 2 1 0 15fa6d890efdedd30908856304819871
+
+% 0 1 0 1c6ebcc10acd18391d9e394993a97f61
+
+% 0 1 0 1346275f0ca3e4a003aa4260910f7dac
+
+% 0 1 0 1f5e84a4a4dca84a1dfed8aafce7aa62
+
+% 1 1 0 0c3c59ffafb6295514b50877ba77d023
+
+@ 0 4 0 1df74e0f181e42551305a3c5b83954f0
++ [Kapabilitas][capability] untuk membaca berkas-berkas itu sengaja tidak dimiliki lapisan ini.
++ Resolver default tidak melakukan apa-apa, dan implementasinya berasal dari modul yang memiliki
++ classpath. Itulah yang membuat stack trace tetap berfungsi tanpa perubahan di tempat kapabilitas
++ semacam itu tidak ada: di peramban, di biner native, atau di dalam komponen WebAssembly.
+
+@ 0 1 0 1c80173d64688bb8112374a1d922df8c
++ ### Codepoint
+
+@ 0 2 0 199366848d68b25c1af5ea1b7127edb1
++ `Codepoint` adalah berkas sumber dan baris dari sebuah lokasi pemanggilan. Codepoint ditangkap
++ secara otomatis di mana pun sebuah metode memintanya sebagai [given]:
+
+% 2 1 0 1915a425d9d09ef41708759e73c8fd15
+
+% 0 1 0 07af0b09e7259bc8159c2e255af51ca8
+
+% 0 1 0 17dd01cc63db361918cde93128a6b871
+
+% 1 1 0 0665ce3554f3cb790c3c13f008566461
+
+@ 0 4 0 0f9642a9487612a11db2e4dc45131ab3
++ Pemanggilan seperti `note(t"checkpoint")` menghasilkan teks seperti `app.scala:42: checkpoint`,
++ dengan posisi pemanggilan, bukan posisi definisi. Dengan cara inilah [log](logging.md),
++ [tes](testing.md), dan [cache](caching.md) mengetahui dari mana mereka dipanggil, dan tidak ada
++ pemanggil yang meneruskan lokasi secara manual.
+
+@ 0 1 0 076188a2ed97df4114e9694f9004d111
++ ### Nama kelas
+
+@ 0 2 0 18d3ad47dafe4b241ba26653c565adf2
++ `Fqcn` adalah nama kelas yang sepenuhnya terkualifikasi dan memenuhi aturan JVM: setiap segmennya
++ valid, dan tidak ada yang berupa kata kunci. [Interpolator][interpolator] `fqcn"…"` memeriksanya
++ pada [waktu kompilasi][compiletime]:
+
+% 2 1 0 08a102d4d9d0cf3301a0bcc972e048b1
+
+% 0 1 0 0e1f76d8b0f4c9450e50649a09dd7c12
+
+% 1 1 0 10b1ea7eaf1a41d2048212f891c29b73
+
+@ 0 1 0 1c892199d0b7317c0e78d05e4300be62
++ Kata kunci Java bukan segmen yang valid:
+
+% 2 1 0 0141e976b2fed74210d5393c654a311b
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 11e73b45602a023a1a8a5ddc2f6a4d7b
+
+% 1 1 0 05c8e06c4ccc04360d90f2e8ddec6c09
+
+@ 0 3 0 0087c012472781a819a2a9e58a0cf7d4
++ Pada waktu eksekusi, nama kelas diperiksa dengan cara diurai. Ke mana pun nama kelas berpindah,
++ seperti `Main-Class` sebuah manifest atau pencarian reflektif, sebuah `Fqcn` membawa jaminan bahwa
++ ia setidaknya dapat menamai sebuah kelas.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 7 0 108df70cb7dbabb213169485f71b79ca
++ - [Galat](errors.md) menjelaskan nilai-nilai galat yang memiliki trace ini, dan pilihan
++   `Diagnostics`.
++ - [Classpath](classpath.md) menjelaskan classloader yang me-resolve sebuah frame ke sumbernya.
++ - [Debugging](debugging.md) menampilkan trace dan nilai untuk diperiksa.
++ - [Logging](logging.md) dan [pengujian](testing.md) memakai codepoint untuk menyatakan dari mana
++   sebuah pesan atau pemeriksaan berasal.
++ - [Konkurensi](concurrency.md) dan [kompiler](compiler.md) melaporkan kegagalannya dengan trace
++   sebagai nilai.

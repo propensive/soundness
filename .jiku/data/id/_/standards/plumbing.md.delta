@@ -1,0 +1,285 @@
+jiku 2 language
+
+@ 0 1 0 08ce036e0b6bdbaf0d7a0bb393a97a6d
++ # Helper koersi
+
+@ 0 8 0 115ab87544bc155f082b776ee699ca2f
++ Soundness mengonversi melalui abstraksi, bukan secara manual. Sebuah nilai berubah tipe atau bentuk
++ melalui typeclass (`Showable`, `Encodable`, `Decodable`, `Convertible`), jembatan yang menamai batas
++ yang dilintasinya (`.tt`, `.s`, `List.stdlib`, `Array.unsafeFrozen`), atau metode pada tipe itu
++ sendiri. *Helper koersi* adalah `def` kecil — privat, atau lokal di dalam sebuah metode — yang
++ seluruh tugasnya adalah memasukkan satu nilai ke dalam tipe yang diinginkan baris berikutnya. Itu
++ bukan solusi; itu bukti bahwa sebuah abstraksi tidak ada, tidak memadai, atau ada tetapi tidak
++ digunakan, dan di situlah konversi yang simplistis atau keliru (`toString` padahal yang dimaksud
++ `show`, round trip melalui `String` yang menghilangkan pengodean) menyusup tanpa ditinjau. Hal yang
++ sama berlaku untuk `given Conversion` yang ditulis untuk menutupi ketidakcocokan.
+
+@ 0 8 0 0458be4a46395a3e1a4afd399d7e25de
++ `flare assess plumbing` menemukannya. Aturan `plumbing` di `.pyrocosm/flare/config.tel` menyebutkan
++ modelnya, kriteria di bawah ini beserta bobotnya, dan berkas ini sebagai rubriknya; flare
++ mengumpulkan definisi-definisi kandidat dari pohon parse, meminta model menjawab kriteria secara
++ berkelompok, dan mencatat setiap putusan sebagai BinTEL di git notes di bawah
++ `refs/notes/flare-assess/plumbing`. Sebuah definisi diidentifikasi oleh *lokus*-nya — path,
++ definisi-definisi yang melingkupinya, dan signature, tidak pernah baris — dan putusannya dikunci
++ dengan digest dari teksnya yang dinormalisasi, sehingga sebuah definisi dinilai sekali selama
++ teksnya, rubrik ini, kriterianya, dan modelnya tidak berubah. `make plumbing` menjalankannya;
++ `flare assess plumbing --show HEAD` mencetak peringkat yang dicatat untuk sebuah commit.
+
+@ 0 1 0 144361c702019e661cb8fffac7cade8d
++ ## Apa menggantikan apa
+
+% 2 1 0 07781d3a6a565c640701402a0a79c361
+
+@ 0 9 0 0c3b3c764691220b0b06491e4665a25c
++ column  Buatan tangan
++ column  Gunakan sebagai gantinya
++ row  `x.toString.tt`, helper `render(x): Text` atau `name(x): Text`  `x.show` (`Showable`), atau `x.in[Text]`
++ row  `private inline def kebab(s: String): Text = Text(s)`  `.tt` di lokasi pemanggilan
++ row  `text.s.replace(…).nn.tt`, round trip `.s … .tt` apa pun  operasi `Text` dari gossamer, atau tambahkan satu
++ row  `Integer.parseInt(hex.s, 16)`  `hex.deserialize[Hex]`, atau `text.as[Int]` (`Decodable`)
++ row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  `text.in[Data]` dengan `CharEncoder` dalam cakupan
++ row  `toList`/`toMap` yang ditulis tangan pada sebuah container  instans `Convertible`, lalu `.to[List]`/`.to[Map]`
++ row  `match` yang memetakan setiap konstruktor satu enum ke konstruktor enum lain  `Enumerable`/`Extractable`, atau metode pada tipe sumber
+
+% 0 1 0 083fb7c2b8bb492706d54f549de3a982
+
+@ 0 6 0 1f030cfc1bc849810f18e4b77c1a4d2f
++ row  `Option` ke `Optional` secara manual  `.optional`
++ row  `try … catch` ke `Optional`  `safely`
++ row  `asInstanceOf` untuk menjangkau koleksi stdlib  `stdlib` pada koleksinya, seperti `List.stdlib`
++ row  bolak-balik antara indeks berbasis 0 dan berbasis 1  `.z`, `.u`, `.n0`, `.n1`
++ row  `tag(out, char) = out.append(char.toByte)` yang sama disalin ke enam atomizer  satu ekstensi pada `Scribe[Byte]`
++ row  `given Conversion[Int, Expression] = int => Number(int.toDouble)`  `Expression.apply(Int)` atau `Decodable`
+
+% 1 1 0 0dc2eef590fc25c9087e7f5ce6e69dd0
+
+@ 0 3 0 1b79b445c8bb88b21f7a24589a71e0a3
++ Perbaikannya tidak pernah dengan mempertahankan helper itu dan mengganti namanya. Entah abstraksinya
++ ada dan lokasi pemanggilan menggunakannya, atau abstraksinya tidak ada dan pustaka yang memiliki
++ tipe target menambahkannya — di objek pendamping, agar dapat di-resolve tanpa impor (lihat aturan
++ penempatan given dalam `.claude/CLAUDE.md`).
+
+@ 0 1 0 1291dd24bf9b520315f13d5e2d6421b8
++ ## Apa yang boleh tetap ada
+
+@ 0 2 0 039c4cca884be7b016581a797a5f48b3
++ Fungsi kecil bukanlah helper koersi hanya karena hasilnya bertipe berbeda dari argumennya. Empat
++ bentuk berikut sah.
+
+@ 0 10 0 1fc701b7097dc81c03b2d97d55214297
++ 1. **Penguraian dan dekode yang dapat gagal.** Body yang memunculkan galat, melakukan mitigasi,
++    mengembalikan `Optional`, atau merupakan instans `Decodable`/`Parsable` sedang melakukan
++    pekerjaan yang menjadi alasan abstraksi itu ada.
++ 2. **Komputasi.** `toJulianDay`, `convertBitDepthsToSymbols`, CRC, ekstraksi bit-field: aritmetika
++    pada nilai, bukan pembungkusan ulang nilai.
++ 3. **Batas yang dilintasi sekali.** Satu `.tt`, `.s`, `.nn`, `List.stdlib`, atau `Array.unsafeJvm`
++    di tempat Soundness bertemu JDK, WASI, atau Scala.js, inline pada pemanggilan yang
++    membutuhkannya. Helper yang ada hanya untuk *menamai* penyeberangan itu adalah tanda masalahnya;
++    penyeberangannya sendiri bukan.
++ 4. **Pengangkatan dengan bukti.** `def` lokal yang ditarik keluar dari lambda untuk menghindari
++    crash kompiler (`wildApprox`, cache `FunProto`) membawa komentar di baris atasnya yang
++    menyebutkan crash tersebut, seperti `liftText` milik `stratiform.internal.scala`. Komentar itulah
++    yang membuatnya dikecualikan.
+
+% 0 1 0 08a45d97b92961c310443f284f6ec89a
+
+@ 0 1 0 0a100cbaa8664b4b1484226b39753f0e
++ ## Rubrik
+
+@ 0 6 0 0abfd4652d11e64c14933fc2c5d8f635
++ Anda menilai definisi-definisi metode Scala 3 dari basis kode Soundness. Setiap kandidat adalah
++ metode kecil (atau `given Conversion`) yang mungkin merupakan *helper koersi*: fungsi yang seluruh
++ tugasnya adalah mengubah tipe atau bentuk satu nilai, menggantikan abstraksi yang seharusnya
++ digunakan. Anda akan melihat definisinya dengan dua baris konteks di atasnya, dan satu baris header
++ yang memberikan fakta-fakta yang dihitung driver (jenis, jumlah lokasi pemanggilan, duplikat).
++ Nilailah hanya dari teks yang ditampilkan. Jangan mengikuti referensi, menebak kode yang tidak
++ dapat Anda lihat, atau mengarang API.
+
+@ 0 4 0 0f7a7982b74296201b5afe436ac4d3cf
++ Untuk setiap kandidat, jawab setiap kriteria di bawah ini dengan `true` atau `false`. Jawablah dari
++ kodenya saja; nilai poin hanya sebagai informasi untuk Anda dan driver yang menjumlahkannya, jadi
++ jangan menghitung total. **Daftar adapter** yang dirujuk oleh S2 dan S3 tepat berisi yang berikut
++ ini, serta pemanggilan konstruktor polos apa pun `Name(…)` / `new Name(…)`:
+
+% 2 1 0 1e23bd8637f098d905186c48eff87b4c
+
+% 0 1 0 069071ae9eb66d8705c4fc2b57073247
+
+% 0 1 0 10abbb31fac470a40f5272f950efa316
+
+% 0 1 0 04214ae8929ab5470786a3eccae258b2
+
+% 1 1 0 033f1c32d80e569b17c30235b8a99879
+
+% 2 1 0 0d319a2b6604f7aa00c8337e177f9257
+
+% 0 1 0 1903fd676b8450580bf447e6c5c885a9
+
+@ 0 17 0 0e05fb0bfd343dd401071a56232def83
++ column  kriteria
++ column  jawab `true` jika
++ column  poin
++ row  S1  ekspresi tunggal  body-nya satu ekspresi: tanpa `val`, `if`, `match`, blok `{…}`, loop, atau pernyataan kedua  +2
++ row  S2  hanya adapter  setiap pemanggilan di dalam body ada di daftar adapter atau berupa akses field, tanpa aritmetika dan tanpa literal selain nama charset atau algoritma (`"UTF-8"`, `"SHA-256"`)  +3
++ row  S3  round trip  satu rantai sekaligus meninggalkan dan masuk kembali ke sebuah representasi: `.s … .tt`, `.toString … .tt`, `.stdlib … .to[…]`, `Array.unsafeJvm … Array.unsafeFrozen`, `.s … .nn.tt` di sekitar pemanggilan Java  +3
++ row  S4  kata kerja koersi  namanya diawali `to`, `from`, `as`, `make`, `mk`, `convert`, `lift`, `wrap`, atau `unwrap` diikuti huruf kapital, atau tepat berupa `text`, `string`, `bytes`, `number`, `decimal`, `hex`, `key`, atau `node`  +1
++ row  S5  sinonim operasi yang sudah ada  namanya `toList`, `toMap`, `toSeq`, `toArray`, `text`, `show`, `render`, `str`, `string`, `bytes`, `optional`, `orNull`, atau nama tipe kembalian dalam huruf kecil  +2
++ row  S6  penerus murni  body-nya satu pemanggilan ke satu metode atau konstruktor yang meneruskan parameter tanpa diubah, berurutan, mungkin dengan satu adapter diterapkan pada salah satunya  +3
++ row  S7  tangga satu-ke-satu  body-nya `match` yang setiap case-nya berupa `pattern => Constant` atau `pattern => Wrap(binding)`, tanpa guard dan tanpa logika lain  +2
++ row  S8  tipe kembalian sekadar bentuk  tipe kembalian yang dideklarasikan adalah `Text`, `String`, `Data`, `Array[Byte]`, `List[…]`, `Map[…]`, `Seq[…]`, atau `Unit`  +1
++ row  S9  satu parameter  metode menerima tepat satu parameter nilai  +1
++ row  S10  given konversi  deklarasinya adalah `given … Conversion[A, B]` (jawab S4, S5, dan S6 dengan `false` jika ini `true`)  +3
++ row  X1  menangani kegagalan  body-nya mengandung `raise`, `abort`, `mitigate`, `safely`, `lest`, `Optional`, `Unset`, `.or(`, `try`, `panic`, atau case yang dijaga  −3
++ row  X2  melakukan komputasi  body-nya melakukan aritmetika pada nilai, menggunakan literal numerik selain `0`, `1`, atau radix, menggabungkan tiga bagian atau lebih, melakukan loop, atau rekursi  −3
++ row  X3  dibenarkan oleh komentar  komentar pada definisi atau baris di atasnya menyebut `compiler`, `crash`, `macro`, `boundary`, `workaround`, `JVM`, atau `Java`  −2
++ row  X4  nama keluarga codec  namanya diawali `read`, `write`, `parse`, `decode`, `encode`, `serialize`, atau `deserialize`  −2
+
+% 1 1 0 0688c462558e17231c1640ef5af93097
+
+@ 0 3 0 0085533bd01fa70d1cb393ea58d6f6d3
++ Lalu pilih satu `replacement` hanya dari kosakata ini — abstraksi yang seharusnya digunakan lokasi
++ pemanggilan sebagai gantinya — atau `none` jika Anda tidak dapat menentukannya. Entri-entri
++ dipisahkan oleh spasi, kecuali `inline at call site` yang merupakan satu entri:
+
+% 2 1 0 05ed5d9ac9283fd60fb817a0b5db77e4
+
+% 0 1 0 02959b3bf631169e1ab4b50ef030415b
+
+% 0 1 0 1802b44b90f7d04a1e448e7a498bb2e4
+
+% 0 1 0 0f3c3112183c0a771a01186b4f0cc4a8
+
+% 0 1 0 01420cc4e4f017e2187098d048c947f0
+
+% 1 1 0 03fddfc979282cbc05e034c916f3e252
+
+@ 0 1 0 0d2c4b10ee77f65e19eff6a317fccdfd
++ Terakhir, berikan `reason` satu kalimat, dengan mengutip fragmen body yang menentukannya.
+
+@ 0 1 0 10bc71774229126d01269e0b4f876055
++ ### Keluaran
+
+@ 0 1 0 08152ab1013a22aa07df4134192ec7e7
++ Kembalikan sebuah array JSON, satu objek per kandidat, sesuai urutan yang diberikan, dan tidak ada
++ yang lain:
+
+% 0 1 0 169dd671eb57630c0371b3518946361b
+
+% 0 1 0 07cc27e2d218795d08cccc85a87f9f76
+
+% 0 1 0 1311a3b6e7e1f68f038c056ba24c8f2c
+
+% 0 1 0 121be430bc8ba18d15e748661d1d066c
+
+% 0 1 0 05671ff61c5741180a2a54dc75048785
+
+% 0 1 0 1c94d4a8994875f10ffcd259c20bcde2
+
+% 0 1 0 17caab2e3d549d9c1773010d5d06dcbd
+
+% 1 1 0 14e2c39b3d50aa541fde636e687d2145
+
+% 0 1 0 04bce149f69e92cb19b2d1170c717336
+
+@ 0 3 0 09c0fda9877124eb16bc1367c1102955
++ flare menghitung ulang skor dari nilai-nilai boolean (aritmetika model kecil tidak dipercaya),
++ menambahkan sinyal-sinyalnya sendiri, dan memvalidasi `replacement` terhadap kosakata, sehingga API
++ hasil halusinasi tidak dapat masuk ke sensus. flare menambahkan baris-baris `signal` dari aturan
++ tersebut:
+
+% 2 1 0 09d78df2d57aa5b5170752fec1106faa
+
+@ 0 10 0 0a4c3f45f35134ba1af4a3d9ab07e970
++ column  Sinyal
++ column  Kapan
++ column  Poin
++ row  `local`  `def` lokal  +2
++ row  `private`  definisi `private`  +1
++ row  `calls 1`  satu lokasi pemanggilan dalam cakupan  +2
++ row  `calls 2`  dua lokasi pemanggilan dalam cakupan  +1
++ row  `calls 4+`  empat lokasi pemanggilan atau lebih dalam cakupan  −1
++ row  `duplicate`  body yang diduplikasi apa adanya (dengan parameter diganti nama) di definisi lain  +3
++ row  `one-liner`  seluruh definisi dalam satu baris  +1
+
+% 1 1 0 0f2d255e1200720118f88e484804fbdd
+
+@ 0 1 0 07c68ab8a7761a9a13572b6f277fe514
++ Sensus dikerjakan dari total tertinggi, dalam pita-pita:
+
+% 2 1 0 113ac38ff5fd24b5045d4220ee58f271
+
+@ 0 1 0 01d7e442bd908fed17eaa520ea18005a
++ column  Pita
+
+% 1 1 0 1e8b8947abb970690225b2dc6bdb45ed
+
+@ 0 4 0 0fd5a9e1dc2345a51987178c5fdcc128
++ row  **pasti**  10 atau lebih
++ row  **mungkin**  5 hingga 9
++ row  **lemah**  0 hingga 4
++ row  **sah**  di bawah 0
+
+% 1 1 0 0388a6626839f4b41dfd4643f44c2474
+
+@ 0 1 0 0deb34ee4e7a892a05669a9350343b70
++ ## Contoh yang dikerjakan
+
+% 2 1 0 008b11b121951aaf08f8790be0bb5fc2
+
+@ 0 2 0 0f7d115cfb45588900da751f08477056
++ column  Kandidat
++ column  Tanda
+
+% 0 1 0 1e85717c441e925b00892c1d7f670e4f
+
+% 0 1 0 12860b82b13a59b20bff97d27a620cb5
+
+% 1 1 0 0f04a9f59f8492630432a8317f477f59
+
+@ 0 5 0 1b354dc0a7cc7c9d11d4205cbc2fa9d1
++ row  `def bytes(text: Text): Data = Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)` lokal  S1 S2 S3 S5 S8 S9  12  lokal, satu pemanggilan, satu baris  17
++ row  `private def tag(out: Scribe[Byte], char: Char): Unit = out.append(char.toByte)`, di enam berkas  S1 S2 S6 S8  9  privat, terduplikasi, satu baris  14
++ row  `private inline def kebab(s: String): Text = Text(s)`  S1 S2 S6 S8 S9  10  privat, dua pemanggilan, satu baris  13
++ row  `private def normalise(text: Text): Text = text.s.replace("proscenium.", "").nn.tt`  S1 S3 S8 S9  7  privat, satu pemanggilan, satu baris  11
++ row  `def monthName(month: Mensual): Text = month.toString.tt`  S1 S2 S3 S8 S9  10  publik, satu pemanggilan  12
+
+% 0 1 0 1e2f8e0769b00a9e052361f4af6a6dc1
+
+@ 0 3 0 02f203b99ca8a34f1c050c4dc0af6e7b
++ row  `private def typeKindToFrame(kind: jlc.TypeKind): Frame = kind match …`  S4 S7 S9  4  privat, satu pemanggilan  7
++ row  `def toJulianDay(date: Date): Int = … arithmetic …`  S4 S9 X2  −1  tiga pemanggilan  −1
++ row  `def parseHeader(text: Text): Header raises ParseError = …`  dikecualikan berdasarkan nama sebelum penilaian  —  —  —
+
+% 1 1 0 1fa8cbfc7c33bd220f2fd53bed3dafca
+
+@ 0 3 0 00ce6f23f0023c3f1b998086ffbe0aac
++ Lima yang pertama termasuk pita pasti dalam sensus: pembungkusan ulang murni, masing-masing dengan
++ pengganti yang sudah ada. Tangga itu termasuk mungkin, dan manusia yang memutuskan apakah enum itu
++ mendapat sebuah metode atau `Extractable`. Dua yang terakhir adalah apa yang hendak dicegah oleh
++ pengecualian dan kriteria X.
+
+@ 0 1 0 160e0bac3849e02e11ce3cc3ed77dc58
++ ## Jebakan
+
+@ 0 2 0 0537697278df75fa0bd68ab547a71a1e
++ `toList` yang ditulis tangan pada tipe tanpa instans `Convertible` mendapat skor tinggi, dan memang
++ seharusnya: perbaikannya adalah menambahkan instans itu, bukan mempertahankan helper karena tidak
++ ada hal lain yang dapat melayani.
+
+@ 0 3 0 140b790b80d018251dd14081cb2e8efb
++ Penerus privat yang ada untuk memberikan nama internal pada fungsi publik (`private def
++ number = Css.number`) dinilai sebagai penerus murni. Biasanya memang demikian; pengecualiannya
++ layak diberi komentar, yang kemudian memicu X3.
+
+@ 0 3 0 09f7d16f7f9ea7d7044f3ce6b26b824b
++ Pengekstrak menerima definisi publik hanya sebagai `given Conversion`, round trip, atau rantai
++ adapter satu baris tanpa logika di dalamnya; definisi privat atau lokal juga diterima melalui kata
++ kerja koersi atau pemanggilan adapter dalam body yang pendek. Perlebar atau persempit dengan
++ baris-baris `gate` milik aturan tersebut.
+
+@ 0 4 0 08073831ad758c7d0052682ceb59fff6
++ Model bersifat nondeterministik. Sensus adalah peringkat untuk dijadikan titik kerja, bukan hitungan
++ untuk dibela; nilai-nilai boolean dicatat agar skor yang mengejutkan dapat diaudit terhadap kodenya,
++ dan sebuah penilaian disimpan berdasarkan digest definisinya, sehingga eksekusi ulang hanya
++ menanyakan kepada model tentang definisi yang telah berubah — atau semuanya, sekali, setelah
++ rubriknya berubah.

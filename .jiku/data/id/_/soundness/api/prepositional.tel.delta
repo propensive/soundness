@@ -1,0 +1,477 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1b6bde0239bc4951097da3e3730ac427
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 010f293732436540014ce82cfad94cc5
++ info   preposisi yang memperhalus anggota tipe sebuah typeclass, sehingga sebuah tipe terbaca sebagai frasa
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 0e1c4fc317507b6d0092cc2d2074138c
++     _Prepositional_ menyediakan kosakata yang memungkinkan sebuah tipe Soundness ditulis
++     sebagai frasa — `Path on Linux`, `Text is Decodable in Json`, `Quantity is Multiplicable by
++     Duration` — alih-alih konstruktor tipe yang diterapkan pada argumen posisional. Setiap
++     preposisi adalah alias tipe infiks yang memperhalus tepat satu anggota tipe abstrak dari
++     tipe di sebelah kirinya: `in` menetapkan `Form`, `on` menetapkan `Plane`, `by` menetapkan
++     `Operand`, `to` menetapkan `Result`, dan seterusnya. Karena masing-masing memperhalus
++     anggota yang *berbeda*, preposisi diterapkan secara berturut-turut tanpa bersarang, dalam
++     urutan apa pun, dan hanya anggota yang dipedulikan sebuah signature yang perlu disebut:
++     `Text is Decodable` adalah tipe yang lengkap, yang dipersempit oleh `in Json`.
+
+@ 0 10 0 059821c19b3f73ca0a124103764cc0da
++     Pustaka ini memiliki dua bagian. Dua belas **trait** beranggota tunggal mendeklarasikan
++     anggota-anggota yang diperhalus preposisi: `Formal` (`Form`), `Planar` (`Plane`),
++     `Operable` (`Operand`), `Resultant` (`Result`), `Topical` (`Topic`), `Original`
++     (`Origin`), `Domainal` (`Domain`), `Transportive` (`Transport`), `Targetable` (`Target`),
++     `Contrastive` (`Contrast`), `Limited` (`Limit`), dan `Locative` (`Locus`). Sebuah
++     typeclass mencampurkan trait yang dibutuhkannya. Dua belas **preposisi** lalu
++     memperhalusnya: `in`, `on`, `by`, `to`, `of`, `from`, `across`, `over`, `onto`,
++     `against`, `under`, dan `at`. Masing-masing dibatasi sehingga hanya berlaku pada tipe yang
++     mendeklarasikan anggota tersebut, sehingga sebuah preposisi tidak dapat dilekatkan pada
++     tipe yang tidak menyediakan tempat untuknya; dua pengecualiannya adalah `in`, yang
++     bentuknya boleh berupa konstruktor tipe dari jenis apa pun, dan `over`, yang tidak membawa
++     batas dan dapat dilekatkan pada tipe apa pun.
+
+@ 0 4 0 1ba4a00f5459723c1510d34f678b38a4
++     Bagian ketiga adalah `Typeclass`, dasar dari setiap typeclass Soundness. Ia
++     mendeklarasikan `Self`, tipe yang *menjadi sasaran* instans itu, yang diperhalus oleh `is`
++     milik prelude: `Text is Decodable` adalah `Decodable { type Self = Text }`.
++     `Typeclass.Pure` adalah subset yang instans-instansnya telah diverifikasi kompiler tidak
++     memegang kapabilitas apa pun.
+
+% 2 1 0 12e111a7995e727012dff9e23a8dfc47
+
+% 3 1 0 06b61271454d5603124549fe4fbbaae3
+
+% 0 1 0 12741c6c8b2002b71f03569e1086213c
+
+% 0 1 0 09ebefb62083b2fa17915bbde0bfe0c4
+
+% 0 1 0 0b6136de51c8879a160cfd0d84ce7e12
+
+% 0 1 0 0529aaba4f77957702cce82b9e25f91c
+
+% 0 1 0 189f1f6bfc8e4414001094222353b888
+
+% 0 1 0 1f9a1276a4ff7e840667624fe65b787d
+
+% 1 1 0 114514f45c21fe45123ed309aa8559cc
+
+@ 0 5 0 027ddb21761224ac0a3339f2a8bf37e9
++     `is`, `Self`, dan nama-nama preposisi adalah semua yang dilihat pengguna sebuah typeclass;
++     trait-trait itu penting bagi pembuatnya, yang memilih anggota mana yang dideklarasikan.
++     *Definisi* sebuah typeclass mencampurkan trait-trait itu; *penggunaannya* terbaca sebagai
++     prosa. Namun, kompiler melaporkan bentuk yang telah di-desugar — sebuah ketidaksesuaian
++     dideskripsikan sebagai `{ type Form = Json }` alih-alih `in Json` — yang merupakan
++     satu-satunya tempat penerjemahan berjalan ke arah sebaliknya.
+
+@ 0 3 0 0865eb73f6c365e11d3596b213683a4b
++     Sebuah tipe dibangun satu klausa demi satu klausa, dan setiap klausa adalah penghalusan
++     yang sudah diterima oleh tipe sebelumnya. Given yang sama ditemukan di setiap langkah; yang
++     berubah adalah seberapa banyak yang diketahui pemanggil tentangnya:
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 18f5fae12e4c842d017a6bb9474b7c9a
++       label Typeclass polos: sebuah instans, dengan setiap anggota masih abstrak
+
+% 1 1 0 10f32c74842e95fd17356aa69115c386
+
+% 0 1 0 0db032160c4d309d0b4881fa8a57aa61
+
+% 1 1 0 1044b435f8b46e7c01903e52c2952406
+
+@ 0 1 0 117b7b9483787ee604f08d5dea8728ae
++       label `is` menetapkan subjeknya: sebuah instans untuk `Int`
+
+% 1 1 0 15535005bf3c95330c37f0a4edb4981e
+
+% 0 1 0 13c176a64ef02e4a0dda846634710447
+
+% 1 1 0 1dadf51596446294112a6b7c48e1e1cc
+
+@ 0 1 0 1235e8506348aaaf1f41041d0bfaa4dc
++       label `in` menetapkan bentuknya: sebuah instans untuk `Int`, dalam JSON
+
+% 1 1 0 0c8643cfe9b863921f482d71a6419422
+
+% 0 1 0 05f56f2e4fadf5ed12ea3e9076d1d9e8
+
+% 1 1 0 0aee77b3bb75bd551d87cced67b89558
+
+@ 0 1 0 146bf1b15b81c0a31e314ecb914b7b33
++       label `to` menetapkan hasilnya, dan frasanya lengkap
+
+% 1 1 0 157270bceadac5fe0621a6bdcca691e0
+
+% 0 1 0 11356368476315fd18493dfa638e897e
+
+% 0 1 0 00064eef15ae4f6d1d9a867767870d4b
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 2 0 129e8cbf07d8a4d90392c0fcaa18f353
++     Hanya pada frame terakhir hasil `serialise` diketahui sebagai `Text`: melalui
++     `anySerialiser`, hasilnya adalah `Result` yang abstrak.
+
+@ 0 5 0 1a82ede6380cf909020beacac67a9cf9
++     Pustaka ini adalah satu set sumber, `prepositional.core`, tanpa dependensi selain
++     `beneficence` (untuk `Findable`) dan tanpa bagian khusus platform; ia dikompilasi untuk
++     JVM, Scala.js, dan Scala Native. Semuanya diekspor ke payung `soundness`, dan karena setiap
++     modul Soundness dikompilasi dengan `-Yimports:java.lang,proscenium`, `is` yang
++     menggabungkan sebuah subjek dengan typeclass-nya selalu berada dalam cakupan tanpa impor.
+
+% 0 1 0 0d4692314cf8d55d0c2d50e831c56de5
+
+% 0 1 0 11f8511efb713a5c1b01341ea3c0f63e
+
+% 0 1 0 0b74d0521d436f4f0d9a7132b863a9da
+
+% 0 1 0 143c676353fbfca1154e6cdc8badcf69
+
+% 0 1 0 00b1e4fcb9729b700d1a2418c995ea32
+
+@ 0 1 0 0e5ce4a49d46c5291d1ed48524f24401
++ entry .Typeclass   dasar dari setiap typeclass Soundness: sebuah instans untuk tipe `Self`
+
+% 1 1 0 12da22310dec40e408c4f696fad0f6e1
+
+@ 0 6 0 025b14facb2bf6f415d00ca2f56c3b52
++       Sebuah `Typeclass` mendeklarasikan satu anggota tipe abstrak, `#Self`, tipe yang *menjadi
++       sasaran* instansnya. `is` infiks milik prelude memperhalusnya, sehingga
++       `Text is Decodable` adalah tipe `Decodable { type Self = Text }`, dan context bound
++       `[value: Decodable in Json]` meminta instans yang `Self`-nya adalah `value` dan `Form`-nya
++       adalah `Json`. Setiap typeclass Soundness — `Showable`, `Encodable`, `Comparable`,
++       `Traversable` — memperluasnya, bersama trait-trait preposisional untuk anggota lain mana
++       pun yang dibutuhkannya.
+
+% 2 1 0 077a2281d64e40610fea7310319f362c
+
+% 3 1 0 0e830e0ffabdcc77191fc829ea31d46b
+
+% 0 1 0 1f93daea9fdf15580b76a4d67ec9862b
+
+% 0 1 0 060ecd15f4861d0e0a115ee4451e8ce3
+
+% 0 1 0 14f10a94036b9a6c033e3a9c8600f921
+
+% 0 1 0 08cc9cdb38fbc82a05e90ee3b2eefdf7
+
+% 0 1 0 11bab719318291b118e3e3100f3af2d4
+
+% 0 1 0 187e56c23294864b13bb83cc68448e52
+
+% 1 1 0 06f0326c2a995a131fa4f7aba6287a13
+
+@ 0 6 0 09e1b789091659ea1d200dbe13352a8f
++       Sebuah `Typeclass` *bukan* tipe murni: banyak instans dibangun dari kapabilitas — sebuah
++       `Tactic` untuk memunculkan galat, sebuah encoder, sebuah backend — dan menyimpannya,
++       sehingga capture-nya dilacak alih-alih diasumsikan tidak ada. Instans yang hanya memegang
++       data dan logika sebaiknya memperluas `.Pure`, yang diverifikasi kompiler. Ia juga bukan
++       kelas kapabilitas, sehingga menyimpan sebuah instans di objek pendamping atau `given`
++       tidak menjadikan penyimpannya sebuah kapabilitas.
+
+@ 0 4 0 0634f28f45e4001f1a1faaf270532724
++       `Typeclass` memperluas `Findable`, trait penanda milik beneficence untuk tipe yang
++       nilai-nilainya disediakan sebagai nilai kontekstual (`System`, `Environment`, dan
++       `Calendar` juga menyandangnya), sehingga instans typeclass dikenali sebagai sesuatu yang
++       ditemukan alih-alih dikonstruksi.
+
+% 0 1 0 1460ee10f8b4d41914ff0d7de9307554
+
+@ 0 10 0 04df7ad56a2a205503b64998d28ee042
++   entry .Pure   typeclass yang instans-instansnya telah diverifikasi kompiler tidak memegang kapabilitas apa pun
++       `Typeclass.Pure` memperluas `Typeclass` dan `scala.caps.Pure`, sehingga instans yang
++       badannya merujuk sebuah kapabilitas ditolak di tempat ia didefinisikan: kemurnian di sini
++       adalah fakta yang diperiksa, bukan sekadar klaim. Typeclass untuk perbandingan,
++       aritmetika, hashing, dan penelusuran koleksi — apa pun yang menghitung dengan argumennya
++       dan tidak ada yang lain — memperluasnya; typeclass yang instans-instansnya secara sah
++       dapat menyimpan `Tactic`, sistem berkas, atau encoder tetap memakai `Typeclass` biasa.
++       Instans murni yang tetap harus memegang satu kapabilitas yang dicakup resolusi
++       menamainya dalam satu field bertanda `@caps.unsafe.untrackedCaptures`, yang lebih sempit
++       dan lebih mudah di-grep daripada melepaskan kemurnian untuk seluruh instans.
+
+% 2 1 0 0d8f5a5f1ec3d56d0ce9932ee5653d1a
+
+% 3 1 0 18e575d6d9c5524e04a229b9d84a7f11
+
+% 0 1 0 0c04ab70c8041c9d1752e02edc13afe8
+
+% 0 1 0 1a89ef00fdda4f3d06e688b8595a8c82
+
+% 0 1 0 04931ba785cdcc71017bb643e7645ebd
+
+% 1 1 0 18096b0b86ca39960d5ff298feb6dcb8
+
+@ 0 1 0 0555fa31860099da1be2079f5f9fba46
++   entry #Self   tipe yang menjadi sasaran instans typeclass; diperhalus oleh `is`
+
+@ 0 1 0 0301bbc19cf1fbf513a5b47d7e0a8e1f
++ entry .Formal   mendeklarasikan anggota `Form`, yang diperhalus oleh `in`
+
+% 1 1 0 0a61ea3abc2924dd0b023f4fa0f6fe7e
+
+@ 0 6 0 16223df6cb8ba0e30e9f849c2d7ff54e
++       Sebuah typeclass memperluas `Formal` ketika instans-instansnya khusus untuk suatu
++       *bentuk* — sebuah format, representasi, atau wujud — yang dipilih dengan `in`:
++       `Text is Decodable in Json`, `Int is Encodable in Tel`, `Ordinal in xs.type`. Anggota itu
++       boleh dideklarasikan `<: AnyKind`, yang berarti `in` dapat menerapkan konstruktor tipe
++       yang belum diterapkan (`self is Convertible in Map`).
++   entry #Form   bentuk, format, atau representasi yang menjadi kekhususan sebuah instans
+
+@ 0 1 0 013b8ae48e009d311822735f49f5cb32
++ entry .Planar   mendeklarasikan anggota `Plane`, yang diperhalus oleh `on`
+
+% 1 1 0 1b6837ad0abcbaba02f53d9dfbea5bc7
+
+@ 0 6 0 0a2b1c739ee465cb1acfd9eb0fec7f9d
++       Sebuah *plane* adalah ruang tempat sebuah nilai berada: sistem berkas untuk sebuah path
++       (`Path on Linux`, `Path on Classpath`), ruang pencarian sebuah classloader, atau node-node
++       tempat sebuah graf digambar. Sebuah typeclass atau tipe nilai memperluas `Planar` agar
++       `on` dapat menamai plane itu, dan kebijakan sistem berkas milik galilei
++       (`CreateNonexistentParents`, `DeleteRecursively`) bersifat `Planar` sehingga satu
++       kebijakan dipilih per sistem berkas.
++   entry #Plane   ruang, seperti sistem berkas atau classpath, tempat sebuah nilai berada
+
+@ 0 1 0 1f328689769672fa065f200ee842ea53
++ entry .Operable   mendeklarasikan anggota `Operand`, yang diperhalus oleh `by`
+
+% 1 1 0 056e90a944768668074cdf756a8aff34
+
+@ 0 5 0 00914b316193eacc1f5ef3a595feb29d
++       *Operand* adalah tipe lain yang diterima sebuah operasi: sisi kanan operator biner
++       (`Quantity is Multiplicable by Duration`), tipe elemen sebuah koleksi
++       (`List[Int] is Traversable by Int`), atau argumen sebuah pencarian. Ia adalah anggota yang
++       paling luas dipakai, diperluas oleh lebih dari empat puluh typeclass.
++   entry #Operand   tipe lain yang diterima sebuah operasi: operand kanan, elemen, argumen
+
+@ 0 1 0 095d16d66c7d80f90e341a70e7f1fff0
++ entry .Resultant   mendeklarasikan anggota `Result`, yang diperhalus oleh `to`
+
+% 1 1 0 0bc6f19533fca9d00ac06a582c95f49b
+
+@ 0 5 0 0590aaad3e4090ee17e3e8dbcd25d80b
++       *Hasil* adalah apa yang dihasilkan sebuah operasi: `Quantity is Multiplicable by Duration
++       to Quantity`, `self is Mandatable to result`, `Text is Decodable in Json to Record`.
++       Typeclass yang operasinya mengembalikan tipe yang bergantung pada instans mendeklarasikan
++       `Result`, dan pemanggil memilih atau membacanya dengan `to`.
++   entry #Result   tipe yang dihasilkan sebuah operasi
+
+@ 0 1 0 1aa564916058a7a20f6f53481ddca0d5
++ entry .Topical   mendeklarasikan anggota `Topic`, yang diperhalus oleh `of`
+
+% 1 1 0 1b418f4692cdc5bb1c992107361befdc
+
+@ 0 5 0 00b8c9f466aefb2b1af5754941362c82
++       *Topik* adalah apa yang *menjadi pokok* sebuah nilai: tag sebuah elemen HTML (`Html of
++       "br"`), properti yang dibaca instans `ambience.Property`, peristiwa yang dideskripsikan
++       sebuah `Recurrent`, field tempat instans `Annotated` ditemukan. Ia adalah anggota untuk
++       literal atau tipe phantom yang mengklasifikasikan sebuah nilai tanpa termuat di dalamnya.
++   entry #Topic   pokok sebuah nilai: sebuah tag, nama, klasifikasi
+
+@ 0 1 0 181ced6e330af6f608f837ad8b6381fe
++ entry .Original   mendeklarasikan anggota `Origin`, yang diperhalus oleh `from`
+
+% 1 1 0 032391ea31b342be1ac451c660cbea9c
+
+@ 0 4 0 177072582ecc4a9817c2ea41bd4a4106
++       *Asal* adalah tempat sebuah nilai atau bukti berasal: `self is Distinct from (Int |
++       String)` (vacuous), `Record` polyvinyl yang dibangun dari sebuah `Specification`, rekaman
++       `Intensional` yang field-fieldnya diturunkan dari tipe lain.
++   entry #Origin   tipe asal turunan sebuah nilai atau bukti
+
+@ 0 1 0 08cfa2d3f007e9341451e8ad0dd567d2
++ entry .Domainal   mendeklarasikan anggota `Domain`, yang diperhalus oleh `across`
+
+% 1 1 0 0759fbfaafc057eb1b9b280ff7db8980
+
+@ 0 5 0 1ebc77250215505d109a4a5d52eec4a9
++       *Domain* adalah seluruh ruang yang dijangkau sebuah nilai: `Abstractable across Paths to
++       Text` menjadikan tipe path apa pun abstrak di seluruh keluarga path, dan `Pcm` serta
++       `Recording` milik cacophony bersifat `Domainal` dalam domain sinyal. Preposisi ini
++       terbaca sebagai "di seluruh domain".
++   entry #Domain   keluarga atau ruang yang dijangkau sebuah nilai
+
+@ 0 1 0 1978a4eeada5c0c615770fd6b8930f8b
++ entry .Transportive   mendeklarasikan anggota `Transport`, yang diperhalus oleh `over`
+
+% 1 1 0 15675af8b815f4831f0ac5ce71f38d2a
+
+@ 0 6 0 155f619366d18d110b6efb64760589d7
++       *Transport* adalah apa yang membawa sebuah nilai atau yang menjadi acuan pengukurannya:
++       kredit sebuah stream (`Streamable by Data over Credit`), sebuah lini waktu
++       (`Instant over Unix`), format yang dibaca sebuah `Parsable`, tahap yang dilintasi nilai
++       `Stageable` milik superlunary. `over`, bersama `in`, adalah salah satu dari dua preposisi
++       tanpa batas pada tipe yang diperhalusnya, sehingga ia dapat dilekatkan pada tipe apa pun;
++       tipe yang dimaksudkan untuk dipakai dengannya memperluas `Transportive`.
++   entry #Transport   apa yang membawa sebuah nilai: kredit, lini waktu, format
+
+@ 0 1 0 0b6128cd8104327c084d3b9f5b1ed134
++ entry .Targetable   mendeklarasikan anggota `Target`, yang diperhalus oleh `onto`
+
+% 1 1 0 0bd979ad1b354c250a3573f09926c521
+
+@ 0 5 0 079b8d155728fc2b044cecdf21c424fa
++       *Target* adalah tempat mendaratnya sebuah operasi: target host-dan-path yang menjadi
++       hasil resolusi URL `Fetchable` milik telekinesis, registri tempat sinyal `Interceptable`
++       milik parasite dirutekan, respons yang diasosiasikan dengan sesi `Associable` milik
++       obligatory. Ia berbeda dari `Result` karena merupakan tujuan, bukan produk.
++   entry #Target   tujuan tempat mendaratnya sebuah operasi
+
+@ 0 1 0 047babc0896f0ed41f8c6c511f563db3
++ entry .Contrastive   mendeklarasikan anggota `Contrast`, yang diperhalus oleh `against`
+
+% 1 1 0 025d92d396a0fef8183ec139541e6d37
+
+@ 0 4 0 0fe388e9418bf1c00d4eb7c1fd6f77c0
++       *Kontras* adalah pembanding sebuah nilai: `Commensurable` milik hypotenuse memiliki
++       `Int is Commensurable against Double`, typeclass untuk membandingkan dua tipe numerik
++       yang berbeda.
++   entry #Contrast   tipe yang menjadi pembanding sebuah nilai
+
+@ 0 1 0 14a5c395e1b4a0fb076d62471dc9f26b
++ entry .Limited   mendeklarasikan anggota `Limit`, yang diperhalus oleh `under`
+
+% 1 1 0 1e649a08efd8c17e15002c4b4d94940f
+
+@ 0 4 0 1d61f86c77339e65152f89f27943b59a
++       *Batas* adalah pembatas yang menaungi sebuah nilai: `Nominative` milik nomenclature
++       menamai sebuah nilai di bawah sekumpulan aturan (`plane is Nominative under Rules`), dan
++       field `Annotated` milik adversaria ditemukan di bawah tipe yang melingkupinya.
++   entry #Limit   batas, set aturan, atau lingkup yang menaungi sebuah nilai
+
+@ 0 1 0 17483894e95a034b1b45fe9feac63d27
++ entry .Locative   mendeklarasikan anggota `Locus`, yang diperhalus oleh `at`
+
+% 1 1 0 040555bc9330a2dc1f8b999195382ba2
+
+@ 0 4 0 1d81c1bcb732379501dfb2ba3ef25eea
++       *Lokus* adalah tempat sebuah nilai berada: path tempat sebuah `Api` milik apoplexy
++       disajikan (`Api at "/"`), lokasi tempat instans `Decodable` milik distillate mendekode,
++       posisi tempat teks `Typesettable` milik phoenicia diatur.
++   entry #Locus   tempat, posisi, atau alamat sebuah nilai berada
+
+@ 0 8 0 06d9641288c1928a1e620795db886955
++ entry .in   `refined in form`: memperhalus anggota `Form`
++     `refined in form` adalah `refined { type Form = form }`, preposisi untuk format atau
++     representasi: `Text is Decodable in Json`, `value is Encodable in Tel`, `Ordinal in
++     xs.type` (indeks terkurung milik denominative). Ia sengaja tidak dibatasi, dan parameter
++     `form`-nya menerima jenis apa pun, sehingga `Form` yang dideklarasikan `<: AnyKind` dapat
++     diperhalus dengan konstruktor tipe yang belum diterapkan, `self is Convertible in Map`.
++     Karena tidak dibatasi, ia juga dapat dilekatkan pada tipe tanpa anggota `Form`, yang
++     menghasilkan penghalusan yang tidak dibaca apa pun: typeclass yang dimaksudkan untuk
++     dipakai dengan `in` memperluas `Formal`.
+
+% 2 1 0 013db7d6f0d3c4911bf482b6bf61d04c
+
+% 3 1 0 06b0e4f10b690642113b278f9c581439
+
+% 0 1 0 07887918dfb308061e8fcc6deefb9046
+
+% 1 1 0 0b3c4d754ba337431c527a9b9a35418d
+
+@ 0 4 0 1452e2b9094f20eb124de248c1060313
++ entry .on   `refined on plane`: memperhalus anggota `Plane`
++     `refined on plane` adalah `refined { type Plane = plane }`, untuk tipe yang memperluas
++     `Planar`: `Path on Linux`, `Path on Classpath`, `Classloader` sebagai `Findable on
++     Classpath`. Batasnya ditegakkan, sehingga `on` tidak dapat dilekatkan pada tipe tanpa
+
+% 0 1 0 0559af5415b71c7b12a1e23921727ed5
+
+% 2 1 0 0402ac012ff307371afccb1712ebfe67
+
+% 3 1 0 0cb72841df98175e113bc169c1f5d3b8
+
+% 0 1 0 17682f4fbd49c80a1acba083740efbea
+
+% 1 1 0 129c89e7a3b460ba1c340051a876ba32
+
+@ 0 4 0 1f713589632111b40de9ef93c4b38151
++ entry .by   `refined by operand`: memperhalus anggota `Operand`
++     `refined by operand` adalah `refined { type Operand = operand }`, untuk tipe yang
++     memperluas `Operable`: `Quantity is Multiplicable by Duration`,
++     `List[Int] is Traversable by Int`, `Data is Streamable by Data`. Operand adalah tipe *lain*
++     yang diterima sebuah operasi.
+
+@ 0 2 0 06c7a3a8a16c58da1f7ac548488e5307
++ entry .to   `refined to result`: memperhalus anggota `Result`
++     `refined to result` adalah `refined { type Result = result }`, untuk tipe yang memperluas
+
+% 0 1 0 013ddee3a645b9ae05b44e1f7a737e22
+
+@ 0 1 0 0cc5f51a01ac5385021fa8ea4ca5c7e1
++     Menurut konvensi ditulis terakhir dalam sebuah frasa, karena ia menamai apa yang keluar.
+
+% 2 1 0 0ca2fa888e1357b214b582ea6aefacfd
+
+% 3 1 0 0574a096f9752c9202329c1914482f19
+
+% 0 1 0 01aa86944a0fec90009b99e85349847b
+
+% 1 1 0 119cecb016b796af0fb73b887846d297
+
+@ 0 4 0 1617dd0a5dd9aa9a0e0414e76d190175
++ entry .of   `refined of topic`: memperhalus anggota `Topic`
++     `refined of topic` adalah `refined { type Topic = topic }`, untuk tipe yang memperluas
++     `Topical`: `Html of "br"`, `Property of "java.home"`, `Typeface of "sans-serif"`. Topiknya
++     biasanya berupa tipe literal yang mengklasifikasikan nilai itu.
+
+@ 0 4 0 01183b3e7603df9e15dee311d46b74fa
++ entry .from   `refined from origin`: memperhalus anggota `Origin`
++     `refined from origin` adalah `refined { type Origin = origin }`, untuk tipe yang
++     memperluas `Original`: `Int is Distinct from String` (bukti milik vacuous bahwa sebuah tipe
++     bukan anggota sebuah union), `Record from Specification` (polyvinyl).
+
+@ 0 4 0 02f705e9b5c0d38008cafacbac0b28f6
++ entry .across   `refined across domain`: memperhalus anggota `Domain`
++     `refined across domain` adalah `refined { type Domain = domain }`, untuk tipe yang
++     memperluas `Domainal`: `Abstractable across Paths to Text`,
++     `Instantiable across Urls from Text`. Domain adalah keluarga tipe yang dicakup instans itu
++     secara keseluruhan.
+
+@ 0 5 0 12c6f39c80e7cde90e3126e6aec4a4e6
++ entry .over   `refined over transport`: memperhalus anggota `Transport`
++     `refined over transport` adalah `refined { type Transport = transport }`: `Streamable by
++     Data over Credit`, `Instant over Unix`, `Html.Element of "ul" over "li"`. Seperti `in`, ia
++     tidak dibatasi, sehingga dapat dilekatkan pada tipe apa pun; tipe yang dimaksudkan untuk
++     dipakai dengannya memperluas `Transportive`.
+
+@ 0 4 0 0ff9c8512828831d0efa2f64f301f4eb
++ entry .onto   `refined onto target`: memperhalus anggota `Target`
++     `refined onto target` adalah `refined { type Target = target }`, untuk tipe yang
++     memperluas `Targetable`: URL `Fetchable` milik telekinesis `onto` targetnya, sinyal
++     `Interceptable` milik parasite `onto` registrinya.
+
+@ 0 3 0 07d16f342d4760f90395faf38d35cdd9
++ entry .against   `refined against contrast`: memperhalus anggota `Contrast`
++     `refined against contrast` adalah `refined { type Contrast = contrast }`, untuk tipe yang
++     memperluas `Contrastive`: `Int is Commensurable against Double`.
+
+@ 0 2 0 0cd48bd2c8342ebf1d9425d6af5ba0ba
++ entry .under   `refined under limit`: memperhalus anggota `Limit`
++     `refined under limit` adalah `refined { type Limit = limit }`, untuk tipe yang memperluas
+
+% 0 1 0 1a85f7810dbccbc10d05ac6ab77a1bdf
+
+@ 0 2 0 0e6b909988514e4a06148a11e6f25971
++     under Dot.Identifier["a valid DOT identifier"]` (acyclicity), field `Annotated` milik
++     adversaria di bawah tipe yang melingkupinya.
+
+@ 0 4 0 0c28950cf6ae1e7d1340f726a33d7cae
++ entry .at   `refined at locus`: memperhalus anggota `Locus`
++     `refined at locus` adalah `refined { type Locus = locus }`, untuk tipe yang memperluas
++     `Locative`: `Api at "/"` (apoplexy), instans `Decodable` milik distillate `at` lokasi yang
++     didekodenya.
+
+@ 0 3 0 1bd7d7c97c4e74c70b23f8382ef31c83
++ entry .Prepositional   objek penanda pustaka ini; ia tidak memiliki anggota
++     Objek kosong yang ada agar paket `prepositional` memiliki term bernama yang stabil untuk
++     dirujuk. Ia tidak dipakai dalam kode.

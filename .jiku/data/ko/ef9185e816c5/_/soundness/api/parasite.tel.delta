@@ -1,0 +1,147 @@
+jiku 2 language
+
+@ 0 11 0 0531e22a1a8f62b40ecb8fbbcabd992b
++     두 가지 선택은 given을 이름으로 임포트해서 하며, `import pkg.*`는 결코 given을 임포트하지
++     않으므로 `import soundness.*`는 둘 중 어느 것도 대신 선택해 주지 않습니다. **스레딩 모델**은
++     `threads` 객체의 `Threading`입니다. `virtualThreads`는 각 작업을 JVM 가상 스레드에서,
++     `platformThreads`는 플랫폼 스레드에서, `adaptiveThreads`는 JVM에 있는 쪽에서,
++     `pooledThreads`는 세밀한 팬아웃을 위해 재사용 가능한 캐리어 스레드에서,
++     `javascriptThreads`는 이벤트 루프를 위해 단일 스트랜드에서 즉시 실행합니다. `probates`
++     패키지의 **유산 처리**는 부모의 본문이 완료될 때 아직 실행 중인 자식의 운명을 결정합니다.
++     `awaitProbate`는 자식을 기다리고, `cancelProbate`는 취소하며, `panicProbate`는 패닉합니다.
++     모든 일시 중단에는 스코프에 `Tactic[Async.Error]`도 필요하며, 이는
++     `strategies.throwUnsafely`나 `safely` 블록이 공급합니다.
+
+@ 0 8 0 0f41ee03345c69c70040603dcff55199
++     **취소**는 협력적입니다. `task.cancel()`은 작업이 *일시 정지*하는 곳(`snooze`, `await`,
++     `attend`)에서 작업을 인터럽트하고, *양보*하는 곳, 곧 달리 일시 정지하지 않는 본문 안의
++     `relent()` 호출에서 작업을 멈춥니다. `sleep`은 인터럽트할 수 없는 일시 정지로, 무슨 일이
++     있어도 기한 전체를 기다립니다. 취소된 작업은 그 뒤 다음 `snooze`나 `relent()`에서 멈춥니다.
++     본문이 그런 지점에 도달한다고 알려진 작업만 `cancel`을 가집니다. `async`는 본문이
++     `Relenting[result]`(`relent()`, `relent(value)`, 또는 `snooze`로 끝나는 본문)이면
++     `Task[result] & Cancellable`을, 그 밖에는 평범한 `Task[result]`를 줍니다.
+
+@ 0 3 0 1bd9cdea74bffc6104f2916fa1f6b99d
++       블록이 반환으로든 예외로든 끝나면, 스코프의 `Probate`가 그 바로 아래에서 시작되어 아직 실행
++       중인 모든 작업을 정리하며, 그런 데몬은 모두 취소됩니다. 어떤 작업도 블록보다 오래 살지
++       않습니다.
+
+@ 0 4 0 13a304f11e77a44317e11dcdbd933d05
++       `Threading`(`threads`에서 이름으로 임포트), `Probate`(`probates`에서), `Codepoint`가
++       필요하며, 결과는 `Tactic[Async.Error] ?=> result`이므로 호출하는 곳의 스코프에
++       `Tactic[Async.Error]`가 있어야 하고, 이는 `strategies.throwUnsafely`나 `safely` 블록이
++       공급합니다.
+
+@ 0 4 0 161802d8d46b836a04c0056fd43db0e3
++       핸들의 타입은 본문의 타입을 따릅니다. `Relenting[result]`인 본문(마지막 표현식이
++       `relent(value)`, `relent()`, 또는 `snooze`인 본문)은 `Task[result] & Cancellable`을 줍니다.
++       그 밖의 본문은 `cancel`이 없는, 본문 자신의 타입의 `Task`를 줍니다. 이 선택은 본문 타입의
++       `Spawnable` 인스턴스가 합니다.
+
+@ 0 3 0 1d20b9432b3987de01ed50ec1aaa13db
++     결과는 `Relenting[Unit]`이며, 이것은 `Unit`이기도 합니다. `relent(value)`도 같은 일을 한 뒤
++     `value`를 `Relenting`으로 내놓습니다. 본문이 둘 중 하나로 끝나는 작업은 `Cancellable`입니다.
+
+% 0 1 0 0274b1109e1e706f1ab22509bdb243e3
+
+% 0 1 0 10a6454bce7daecd0360304f519f5116
+
+% 0 3 0 0ae91147ad5b55b41971697b3c4733fd
+
+% 1 1 0 039c9989a016fb8415faf7cac209c85f
+
+% 1 1 0 17d99950e1ff6c89124976139c2413a0
+
+@ 0 9 0 12f0174ff6c9efc50b19e172615bb126
++ entry .Cancellable   작업을 취소할 수 있는 핸들: `task.cancel()`
++     `Task`는 본문이 `Relenting`이었을 때만 이것이므로, `async(relent(6*7))`은
++     `Task[Int] & Cancellable`이고 `async(6*7)`은 `cancel`이 컴파일되지 않는 `Task[Int]`입니다.
++     `map`, `bind`, `sequence`, `Promise#task`, `Task.sleep`은 각각 취소 지점에서 기다리므로
++     취소 가능한 작업을 줍니다.
++   entry #cancel   작업을 취소함: 일시 정지하는 곳에서 인터럽트하고, 양보하는 곳에서 멈춤
++       이미 끝난 작업에는 영향이 없습니다. 호출은 작업의 스트랜드가 끝나기를 기다리므로, 반환될 때
++       본문의 어떤 부분도 여전히 실행 중이지 않습니다. 이후 그 `await`는 `Async.Error(Cancelled)`를
++       발생시킵니다.
+
+@ 0 6 0 1acd458adefabc931fa52b0759f4eadd
++ entry .Relenting   취소 지점을 통과한 값
++     불투명 타입 `Relenting[+result] <: result`입니다. `parasite` 밖의 어떤 것도 평범한 값으로
++     이것을 만들 수 없습니다. 그 출처는 `Relenting[Unit]`을 주는 `relent()`와 `snooze`, 그리고
++     인자의 `Relenting`을 주는 `relent(value)`입니다. 이 타입의 작업 본문은 `Cancellable` 작업을
++     만들므로, 작업을 취소하려는 쪽은 그 본문이 어디서 멈출지를 정해야 합니다.
+
+@ 0 4 0 168c0e02ade969250f3d0c52ebd4223f
++     이것이 증명하는 바는 많지 않습니다. 한 시간 동안 루프를 돈 뒤 한 번 양보하는 본문도
++     `Relenting`입니다. 오래 실행되는 본문에는 여전히 루프 안에 `relent()`가 필요합니다.
++     `Relenting[result]`는 `result`이므로, `snooze`와 `relent()`는 `Unit`이 필요한 어디서든 계속
++     쓸 수 있습니다.
+
+@ 0 5 0 0a1038e73b273a821bf8288b2e121002
++ entry .Spawnable   본문의 타입으로 작업 핸들의 타입을 정함: `body is Spawnable`
++     `async`, `task`, `transfer`는 본문 타입에 대해 이것을 하나 받습니다. `Relenting[result]`에
++     대해서는 `Result = result`이고 `Mark = Cancellable`이며, 그 밖의 타입에 대해서는 `Result`가 그
++     타입이고 `Mark = Any`입니다. 핸들은 `Task[Result] & Mark`입니다.
+
+@ 0 1 0 1afea9cf6587ce0e1b569a83035afb87
++ entry .Task   생성된 계산의 핸들: 결과를 기다림
+
+@ 0 7 0 1007a0aa9615455b161b23c0a1b8e161
++       `Task[result]`는 `async`와 `task`가 반환하는 것으로, 스코프에 있는 모니터 아래의 `Worker`이며
++       수퍼바이저의 스트랜드에서 본문을 실행합니다. 그 `Error` 타입 멤버는 본문이 발생시킬 수 있는
++       오류의 유니언을 담고 `emits` 별칭으로 세분화되므로, `async(abort(CueError(1)))`은
++       `Task[Nothing] emits (CueError | Async.Error)`이며, `await`는 발생한 오류를 호출자의
++       `Tactic[Error | Async.Error]`를 통해 여전히 타입이 있는 채로 전달합니다. `Async.Error`는
++       언제나 가능하므로(취소, 타임아웃) `await` 지점에서 추가됩니다.
+
+@ 0 6 0 0f36ff3783916bae1f5e6cbaa9384dca
++   entry .race   작업 컬렉션의 첫 번째 결과. 나머지는 취소함
++       작업의 `List`, `Sequence`, `Chain`, `Set`과 `Iterable[Task[result]]`에 대한 확장
++       메서드입니다. `tasks.race()`는 각 작업이 결과를 제공하는 프로미스를 기다려 처음 제공된 것을
++       반환하고, 다른 결과는 필요 없으므로 `finally`에서 모든 작업을 취소합니다. 이미 완료된 작업은
++       즉시 이깁니다. `Monitor`, `Probate.Shared`, `Tactic[Async.Error]`가 필요합니다.
+
+@ 0 10 0 125e735c6f3ca51907cbc083bb1565a4
++   entry #Error   본문이 발생시킬 수 있는, `await`에서 전달되는 오류. 가장 넓게는 `Hazard`
++   entry #ready   작업이 완료, 실패, 또는 취소되었는지 여부
++   entry #attend   결과도 오류도 없이 작업이 끝나기를 기다림
++   entry #await   결과를 기다리며, 발생한 오류는 호출자의 전술을 통해 전달함
++       `task.await()`는 제한 없이 기다립니다. `task.await(duration)`은 기한이 지날 때까지 작업이
++       끝나지 않으면 `Async.Error(Timeout)`을 발생시키고, 그 시점에 작업을 취소하지 않은 채
++       포기합니다. 둘 다 `Monitor`와 `Tactic[Error | Async.Error]`가 필요합니다. 본문이 발생시킨
++       오류는 본문의 `Error` 타입으로, 취소는 `Async.Error(Cancelled)`로 도착합니다. 작업은 몇
++       번이든 기다릴 수 있으며, 이후의 조인은 전달된 값을 곧바로 반환합니다.
+
+@ 0 5 0 0e74d1a1146ac5b10b5db91346e010ff
++         모든 `await`, `fulfill`, `supervise`에 필요한 `Tactic[Async.Error]`를 통해 발생합니다.
++         `#reason`이 어느 것인지 말해 줍니다. `Cancelled`는 취소된 작업이나 프로미스를 기다리거나
++         취소된 프로미스를 이행할 때, `Incomplete`는 본문이 끝나기 전의 `Worker#result`에서,
++         `AlreadyComplete`는 프로미스를 두 번 이행할 때, `Timeout`은 기한이 지났을 때의
++         `await(duration)`에서 옵니다.
+
+@ 0 4 0 078af0652588943d0a082e1ab7ed9c9d
++       무엇을 고를지는 자식이 하는 일에서 나옵니다. 상태를 변경하는 작업에는 모든 자식이 끝까지
++       실행되도록 `awaitProbate`가 맞고, 순수한 작업에는 `cancelProbate`를 쓸 수 있으며, 생성한 모든
++       작업을 기다리도록 설계된 코드에는 `panicProbate`가 맞습니다. 그러면 잊어버린 `await`가
++       조용한 기다림이 아니라 오류가 됩니다.
+
+@ 0 5 0 0b0f0a32465ca74502bedab20c42dbbb
++   entry .Shared   `Durable` 케이퍼빌리티만 캡처하는 `Probate`
++       `Probate^{caps.any.only[anticipation.Durable]}`: 워커는 공유된 `Monitor`이므로 `Worker`가
++       보유하는 것은 공유되어야 하며, 따라서 모든 `(using Monitor^, Shared)` 시그니처는 이 타입의
++       유산 처리를 받습니다. `probates`의 순수한 유산 처리들은 자명하게 부합합니다. 배타적 리소스나
++       `Tactic`을 클로저로 포획하는 유산 처리는 작업에 넘길 수 없습니다.
+
+@ 0 4 0 1e2e48f44c22ce630f74713d287fe8c9
++       상태를 변경하는 작업에는 모든 자식이 끝까지 실행되도록 `awaitProbate`가 맞고, 순수한 작업은
++       어디에 있든 그 자리에서 멈추는 `cancelProbate`를 쓸 수 있으며, 생성한 모든 작업을 기다리도록
++       설계된 코드에는 `panicProbate`가 맞습니다. 그러면 잊어버린 `await`가 조용한 기다림이 아니라
++       오류가 됩니다.
+
+@ 0 7 0 0737c0aa15cd427a062a997935b06cfc
++   entry .awaitProbate   부모가 완료되기 전에 끝나지 않은 각 자식을 기다림
++       자식은 완료되는 워커 자신의 스트랜드에서 기다려지며, 부모의 `await`는 모든 자식이 끝난
++       뒤에야 반환합니다.
++   entry .cancelProbate   부모가 끝나지 않은 각 자식을 취소함
++       자식은 일시 정지하는 곳에서 인터럽트되고 양보하는 곳에서 멈춥니다. 부모의 결과는 영향을 받지
++       않습니다.
++   entry .panicProbate   끝나지 않은 자식은 패닉: _asynchronous child task did not complete_

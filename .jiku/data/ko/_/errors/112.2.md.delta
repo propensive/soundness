@@ -1,0 +1,72 @@
+jiku 2 language
+
+% 0 1 0 1a81f3e3f59aced3026bcb5f80e98a13
+
+@ 0 1 0 08111229421f98810e0e453ea6046f90
++ Obligatory가 들어오는 메시지의 프레임을 해제할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 5 0 1501c917a46b95cb0ded5e50ab264d6f
++ Obligatory의 프레이밍 파서(`ContentLength`, `LengthPrefix`, `CrLf`)는 바이트 스트림을 개별
++ 프레임으로 읽어 들입니다. 바이트가 기대하는 프레이밍과 맞지 않으면 이 오류가 발생합니다.
++ 생성자는 `reason: Reason`을 받으며, 출력되는 메시지는
++ `could not deframe the message because $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 0b0c7d4858e26aa41b097bb455560614
+
+@ 0 1 0 19bc5ef0e23eadd61a7d2f241e848304
++ 완전한 프레임을 읽기 전에 입력이 끝났습니다.
+
+@ 0 1 0 0bd2030ca60c97ae0ecac2c8afd657ae
++ **예시.** `[↯/s.112.2.1] could not deframe the message because the input ended before a complete frame could be read`
+
+@ 0 2 0 0c2db92b1ed520f90f87d98caa8856d2
++ **해결 방법.** 생산자가 완전한 프레임을 썼는지 확인하고, 메시지 도중에 연결이 닫히지
++ 않았는지 점검하십시오.
+
+% 0 1 0 1fa83631eabbef6414bbff68cd70cc1a
+
+@ 0 2 0 165bb3b13a4df8100efad2800c6c73f8
++ 프레이밍이 CR-LF를 요구하는 곳에서 캐리지 리턴(`\r`) 뒤에 라인 피드(`\n`)가 오지 않았습니다.
+
+@ 0 1 0 1685d38f67cb281c120f8d57957870f5
++ **예시.** `[↯/s.112.2.2] could not deframe the message because a carriage return was not followed by a line feed`
+
+@ 0 2 0 1eda4b9838fe3be50483c82794cf5a0a
++ **해결 방법.** 생산자가 CR-LF 줄 끝을 쓰는지 확인하십시오. LF만 있거나 CR만 있는 입력은 이
++ 파서에서 실패합니다.
+
+% 0 1 0 09dd34b04086092900b3c264234e1584
+
+@ 0 2 0 04fd9f5c5e1e6e8d0acf6c6ea3d88b8b
++ `Content-Length` 헤더 값을 정수로 파싱할 수 없었습니다.
+
+@ 0 1 0 1383eb28e26587a300536838c5238cfe
++ **예시.** `[↯/s.112.2.3] could not deframe the message because the content-length header value could not be parsed`
+
+@ 0 2 0 196ecbfa17758fdb075e3fceb94db35d
++ **해결 방법.** 헤더 바이트를 살펴보십시오. 값은 순수한 십진 정수여야 합니다.
+
+% 0 1 0 1d1d57245c2eba441d4c65fa7a9a954d
+
+@ 0 3 0 121246c11f14a76601a5c262d340f0bc
++ 프레이밍 파서가 인식하지 못하는 헤더를 만났습니다(`Content-Type`과 `Content-Length`만
++ 허용됩니다).
+
+@ 0 1 0 102c6e42affdf75c04abda25241bb6d9
++ **예시.** `[↯/s.112.2.4] could not deframe the message because an unrecognized header was encountered`
+
+@ 0 3 0 14609cb0551f929f1dabc7284aaff823
++ **해결 방법.** 파서에 넣기 전에 메시지에서 프레이밍과 무관한 헤더를 제거하거나, 그 헤더를
++ 받아들이도록 파서를 확장하십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 0a77515cdedf6f190c821317fd832271
++ - 소스: `lib/obligatory/src/core/obligatory.Framing.scala`

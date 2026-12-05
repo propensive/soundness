@@ -1,0 +1,117 @@
+jiku 2 language
+
+@ 0 4 0 05eb45037408fb11057e10c2d258b133
++ Case class yang terdiri dari [tipe numerik](numbers.md#numeric-types) berukuran menggambarkan
++ tata letak biner. Setiap field menyatakan lebarnya yang persis dan bagaimana byte-bytenya harus
++ dibaca, sehingga bentuk rekaman adalah definisinya, dan membaca sebuah nilai hanyalah soal
++ menyebut tipenya pada sebuah offset. Menulisnya adalah definisi yang sama, dipakai ke arah
++ sebaliknya.
+
+@ 0 2 0 01975e84328eeafd011bff4658ef7c51
++ Semuanya berasal dari paket `soundness`. Impor kedua memungkinkan contoh-contoh mencetak
++ hasilnya, dan impor ketiga memungkinkannya membaca byte tanpa menangani galat yang dimunculkan
++ rekaman yang terlalu pendek:
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+@ 0 3 0 0978ea4ebe0c10cf13b30da5abfcb4c0
++ Rekaman biner adalah case class yang terdiri dari field-field berlebar tetap, yang diberi instans
++ `Structural` melalui derivasi. Urutan byte di dalam sebuah field adalah milik format, sehingga ia
++ dipilih di tempat tata letak dideklarasikan, dengan mengimpornya dari `byteOrders`:
+
+% 0 1 0 0a8651b622749bd0166cad14fbf97d34
+
+% 0 1 0 0f679049a59664ee16c7b65094aa5a6d
+
+@ 0 2 0 121fdababb84873516a123afa2a5743c
++ Lebar setiap field mengikuti dari tipenya. Di sini lebarnya empat, dua, dua, dan empat byte,
++ sehingga rekaman itu dua belas byte. `Structural.width` menyatakannya, tanpa perlu ada nilai di
++ tangan:
+
+% 0 1 0 192f2ea9c942ba560b5d0f33c3e229eb
+
+@ 0 4 0 1123519ccc868c4a14358701bdc3d455
++ Rekaman dapat bersarang. Field yang tipenya sendiri `Structural` menyumbangkan seluruh lebarnya,
++ sehingga sebuah tata letak disusun dari tata letak yang lebih kecil, dan tidak perlu diratakan
++ secara manual. Rekaman bersarang mempertahankan urutan byte yang dipakai saat ia dideklarasikan,
++ yang merupakan cara menggambarkan format yang mencampur keduanya.
+
+@ 0 2 0 133fd897f6b30b1e161e10884120d899
++ Derivasi tanpa urutan byte dalam cakupan tidak dapat dikompilasi, demikian pula derivasi yang
++ salah satu field-nya bertipe tanpa tata letak tetap.
+
+@ 0 1 0 1a2d3814d3f219c800a048918d540232
++ `unpack` membaca nilai dengan tipe yang dipilih dari byte, pada sebuah offset:
+
+% 0 1 0 1fb77bda4754774f0d717049ab6cf6de
+
+@ 0 3 0 1921303bc0c82e35039c589101dc7766
++ Seluruh rekaman diperiksa terhadap panjang data satu kali, sebelum field mana pun dibaca.
++ Rekaman yang akan melewati akhir data memunculkan `Structural.Error`, yang menyatakan offset,
++ lebar rekaman, dan jumlah byte yang tersedia:
+
+% 0 4 0 1c275054af78b2b5039fad57cd82dc6a
+
+@ 0 2 0 1d31d1c6fb4ef67f1452fef38d6ebebe
++ Format biner menyukai bagian-bagian yang berulang, dan sebuah bagian berisi rekaman-rekaman
++ dibuka menurut offset dan jumlahnya, sebagai satu array:
+
+% 0 1 0 0183ba2bae654924132d91e7c239d9ee
+
+% 0 1 0 12d7d14b458cc4a4087e7805f3b62a4d
+
+% 0 1 0 03526977cd93fab21559afc1f77220cd
+
+@ 0 2 0 1be62d39b4f2f82201a781a907eadb7e
++ Pemanggilan yang sama membaca rekaman dari sebuah `Expanse`, seperti `Terrain` berisi byte yang
++ dipetakan ke memori, pada offset `Long`. Hanya byte milik rekaman itu sendiri yang dibaca
++ darinya.
+
+@ 0 1 0 031e799c979801b01abdd3555d287aac
++ ### Menulis
+
+@ 0 2 0 12625a32c9350e1318f814a1dda0e14a
++ `pack` adalah kebalikannya: ia menata sebuah nilai dalam byte sebanyak lebar tata letaknya,
++ dengan instans yang sama, sehingga apa yang di-pack adalah apa yang dibaca kembali oleh `unpack`:
+
+% 0 2 0 038b7938c9a79fa30bdf117f54902562
+
+% 0 5 0 0588620aca8349f90a757086ce8bc2ef
+
+@ 0 1 0 1d40e167098578ad11be08eac45bb0a2
++ ### Typeclass-nya
+
+@ 0 4 0 07ca347fd28d05670b8bd3d8c0b63482
++ `Structural` menggambarkan tipe dengan tata letak tetap, dalam kedua arah. Sebuah instans
++ menyatakan tiga hal: `width`, jumlah byte yang ditempati nilai itu; `load`, yang membaca nilai
++ dari byte-byte itu pada sebuah offset; dan `store`, yang menulisnya ke dalam array byte. `unpack`
++ dan `pack` memeriksa bahwa byte-byte itu ada, lalu memanggil keduanya.
+
+@ 0 4 0 0eff5f1f96c99fb10fd0f2fbaf624011
++ Derivasi menghitung setiap offset pada [waktu kompilasi][compiletime], ketika tata letak
++ dideklarasikan, dan diekspansi menjadi satu pemuatan untuk setiap field pada offset-nya, dalam
++ urutan byte yang dipilih. Karena itu membaca sebuah rekaman adalah satu pemeriksaan batas dan
++ pemuatan sebanyak jumlah field, tanpa alokasi apa pun selain rekaman itu.
+
+@ 0 3 0 03612a23538f3392152fbb45e12d10da
++ Tipe-tipe berukuran menetapkan bagaimana byte *ditafsirkan*, bukan sekadar berapa banyak
++ jumlahnya. `B32` adalah empat byte mentah, `U32` membacanya sebagai integer tak bertanda, dan
++ `S32` membacanya sebagai integer bertanda. Tipe-tipe Scala biasa juga dapat dipakai, untuk tata
++ letak yang lebih mudah dinyatakan dengannya:
+
+@ 0 3 0 00129bea2dcd95f91e5ab6d723a0a3ff
++ Field dengan tipe lain apa pun membutuhkan instans `Structural`-nya sendiri, yang kemudian
++ disusun oleh derivasi seperti rekaman bersarang. Inilah cara sebuah field diberi representasi
++ yang tidak ditawarkan tipe-tipe berukuran, seperti tiga byte warna:
+
+% 0 1 0 12dfed929269776716973385c9f2f8ad
+
+% 0 4 0 03375ecb7bafac6b0fdbc4bf0dd7a337
+
+% 0 2 0 06d72899db3cc813045940dd54be4864
+
+% 0 4 0 0312126fd12062990f08b39b6798ee97
+
+@ 0 2 0 02da14b1c70e3aa012b5f78d99666356
++ `load` dan `store` tidak diperiksa: keduanya dipanggil hanya setelah pemanggil memastikan bahwa
++ `width` byte tersedia.

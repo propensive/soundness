@@ -1,0 +1,67 @@
+jiku 2 language
+
+% 0 1 0 152a3268725bfdb5131eaa03ad8b46c7
+
+@ 0 2 0 108bf99c39afc7e40f5643e13fb906c3
++ Dimunculkan ketika Superlunary tidak dapat memindahkan sebuah nilai melintasi batas ke dalam atau
++ ke luar sebuah `Rig` — classloader tempat kode staging dikompilasi dan dijalankan.
+
+@ 0 4 0 13b841432bd976a70a83a480e1074d1f
++ Ini adalah kegagalan *marshalling*, bukan kegagalan kode staging itu sendiri: nilai itu tidak dapat
++ ditulis ke dalam `Transport` milik rig (`Json` atau `Pojo`), atau tidak dapat dibaca kembali
++ darinya. Kegagalan mengompilasi pohon staging adalah `Compiler.Error`, yang dideklarasikan oleh
++ `Rig.dispatch` bersama galat ini.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 3 0 198fde3d70aa42411c96ae1068d62184
++ Superlunary melakukan marshal atas sebuah pemanggilan ke proses remote dan membaca kembali hasilnya.
++ Setiap kegagalan dalam menserialisasi pemanggilan, mendeserialisasi hasil, atau dalam
++ mentransportasikannya menghasilkan galat ini. Pesannya adalah
+
+% 0 1 0 122635e2b4492f5d087d159fc503eec6
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varian
+
+% 0 1 0 01f89e7369c89ec61f48f74f524c1885
+
+@ 0 2 0 0efdb549a573c3120c5e84ab11a5a6b6
++ Output (pemanggilan atau argumennya) tidak dapat diserialisasi untuk ditransmisikan.
+
+@ 0 1 0 0bf25fa09f7e354e1ee74e762cf2d748
++ **Contoh.** `[↯/s.121.1.1] failed to perform a remote operation because the output could not be serialized`
+
+@ 0 2 0 0942437eff87d59d0bf6efef8e5c8c33
++ **Penyelesaian.** Pastikan semua tipe argumen memiliki pengode/dekoder yang diperlukan dalam cakupan
++ dan menghasilkan byte yang terbentuk dengan baik.
+
+% 0 1 0 10f1f306c2f11d0803287bf8a5c906f5
+
+@ 0 1 0 089ef0968e514ac8152902ce82a0fd4b
++ Respons dari remote tidak dapat dideserialisasi.
+
+@ 0 1 0 1215bb8b8f8b918d18fdff241fe5b640
++ **Contoh.** `[↯/s.121.1.2] failed to perform a remote operation because the input could not be deserialized`
+
+@ 0 3 0 0861a241b432ed4403e6334928849b8a
++ **Penyelesaian.** Pastikan remote menghasilkan bentuk payload yang diharapkan; skema yang tidak cocok
++ antara klien dan server adalah penyebab yang lazim.
+
+% 0 1 0 05c1d219e9397353126ec513210fe0e1
+
+@ 0 1 0 0d4f60eff7892e150c475ee50742dd95
++ Penyebabnya tidak cocok dengan satu pun varian yang lebih spesifik.
+
+@ 0 1 0 145e4215d51a3f0807cbfdbc858a4a56
++ **Contoh.** `[↯/s.121.1.3] failed to perform a remote operation because of an unknown reason`
+
+@ 0 1 0 100bfd3d5cc6c54d13f45d4740eccd8b
++ **Penyelesaian.** Periksa log dan rantai penyebab apa pun.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 152db8336cdf7fa0073130a8e139874f
++ - Sumber: `lib/superlunary/src/core/superlunary.Rig.scala`

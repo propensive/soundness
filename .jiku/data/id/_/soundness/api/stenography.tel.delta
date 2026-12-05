@@ -1,0 +1,674 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 14e21a8867c6e7a21db4bf55b994e582
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1447a95b76b921dd031f266e0fadad65
++ info   tipe Scala yang ditampilkan sebagai teks sumber yang akan ditulis pengguna, disingkat berdasarkan impor dalam cakupan
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 1300579f39ef6b100ce93d78d6e63735
++     _Stenography_ mengubah sebuah tipe Scala menjadi teks yang akan ditulis seorang pemrogram
++     untuknya pada titik tertentu dalam kodenya: `Int | String & Double`, `Addable by Int to
++     Double`, `(e: Enumeration) => e.Value`, `Text^{alpha}`. Tampilan tipe milik kompiler sendiri
++     berkualifikasi penuh, alias-aliasnya diurai, dan penuh pengodean —
++     `scala.collection.immutable.List`, `Addable { type Operand = Int; type Result = Double }`,
++     `ImpureFunction1` — yang tidak pantas dimasukkan ke dalam pesan galat, berkas sumber hasil
++     generasi, pelengkapan, atau diagnostik. Stenography menulis tipe itu kembali dalam bentuk
++     sumbernya, mengkualifikasi setiap nama hanya sejauh yang dituntut impor dalam cakupan, dan
++     mengutamakan notasi infiks dan panah yang disediakan bahasa itu.
+
+@ 0 2 0 0b95176a0979e6ba007ba998f33ed679
++     Penggunaan yang paling sederhana adalah makro `Syntax.name`, yang menampilkan sebuah tipe
++     berdasarkan impor di titik tempat makro itu dipanggil:
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 1148cd3617ded5031ba322678eba732a
+
+% 0 1 0 1687b3d9b19bc18e0f12bc63f6982c15
+
+% 0 1 0 0bb0505edb40618d0f88611f6df648d0
+
+% 0 1 0 082c09bc7b2014fd0bd8e91364bd8736
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 9 0 1c81e8f679911e3a06155026f38b6c1a
++     Penampilan terjadi dalam dua langkah, agar langkah kedua dapat diulang terhadap cakupan yang
++     berbeda-beda. Pertama, `Syntax(repr)` mengonversi `TypeRepr` kompiler menjadi pohon `Syntax`,
++     yang hanya bergantung pada tipenya: setiap entitas bernama di dalamnya adalah sebuah
++     `Designator`, sebuah path berisi seleksi term dan tipe seperti
++     `scala.collection.immutable.List`. Kedua, `Syntax#text` menulis pohon itu sebagai teks
++     berdasarkan sebuah `Imports`, yang menyatakan cakupan mana yang diimpor (sehingga
++     anggota-anggotanya ditulis tanpa kualifikasi), tipe mana yang dapat dijangkau melalui nama
++     daunnya lewat sebuah `export`, alias tipe infiks mana yang boleh dipakai, dan apakah fungsi
++     murni diaktifkan (sehingga panah mana, `->` atau `=>`, yang dipakai untuk menulis tipe fungsi
++     tanpa anotasi). Pohon yang sama yang ditulis di bawah `Imports.empty` berkualifikasi penuh;
++     `Syntax#qualified` adalah singkatan untuk itu.
+
+@ 0 7 0 02899eb9619e783a0c928094e88e9d8b
++     Pustaka ini mencakup seluruh tata bahasa tipe Scala 3: union dan interseksi dengan tanda
++     kurung minimal, tipe teraplikasi, terproyeksi, diperhalus, dan struktural, tuple bernama dan
++     tak bernama, tipe fungsi, fungsi konteks, fungsi dependen, dan fungsi polimorfik, lambda
++     tipe, tipe match, tipe by-name, tipe singleton dan tipe konstan, wildcard dengan batas, tipe
++     `into`, tipe rekursif (yang binder-nya diberi nama oleh `Bindings`), skolem, dan set capture
++     dengan setiap penghalusan sebuah kapabilitas (`*`, `.rd`, `.only[…]`, `.except[…]`).
+
+@ 0 6 0 16ecec08337f58c507902df1286cde62
++     Pohon `Syntax` dibangun di dalam makro, karena sebuah `TypeRepr` hanya ada di tempat sebuah
++     `Quotes` ada; pohon itu kemudian dapat dibawa keluar dari makro, ditulis dalam beberapa
++     cakupan, atau diperiksa sebagai enum biasa. Pustaka-pustaka yang menjelaskan galat dalam
++     istilah tipe (diagnostik given yang hilang milik frontier, cadangan `Showable` milik
++     spectacular, penampil pohon milik hyperbole) memanggil `stenography.internal.name` dari
++     makro mereka sendiri, dan REPL yang menampilkan tipe di luar makro mana pun membangun
++     `Imports`-nya dengan `Imports.resolve`.
+
+@ 0 4 0 0f466604e65acc7f11821cc059e9dcd2
++     Pustaka ini memiliki satu set sumber, `stenography.core`, yang bergantung pada kompiler Scala
++     itu sendiri (`dotty.tools.dotc`) sehingga hanya dapat digunakan di dalam makro dan tool yang
++     berjalan berdampingan dengan kompiler. `Bindings`, `Designator`, `Imports`, dan `Syntax`
++     diekspor ke payung `soundness`.
+
+% 0 1 0 1cfa1a2310d59d131831e179d184934b
+
+% 0 1 0 0c88889fc7d11e111f531a8adece9aee
+
+% 0 1 0 120a19e4b9a9f0a21f91ffa2cca36d1e
+
+% 0 1 0 0baef3a6c8c706b9171aa3cf9ebba10c
+
+@ 0 1 0 1400eb3874d362891c9948d508f5b6f0
++ entry .Syntax   tipe Scala sebagai pohon dalam bentuk sumbernya, yang ditulis sebagai teks berdasarkan sebuah `Imports`
+
+% 1 1 0 1cea33b59e91a09d00030d78284f61d3
+
+@ 0 6 0 1dd07cc2965744b413728e633ff51b6c
++       `Syntax` adalah bentuk sumber sebuah tipe, sebagai enum yang case-casenya adalah
++       bentuk-bentuk tata bahasa tipe Scala. Ia dibangun dari `TypeRepr` kompiler oleh
++       `Syntax(repr)` di dalam makro, dan hanya bergantung pada tipenya; `#text` menulisnya
++       berdasarkan sebuah `Imports`, yang menentukan sejauh mana setiap nama dikualifikasi, alias
++       infiks mana yang dipakai, dan panah fungsi mana yang ditulis. Makro `Syntax.name[T]`
++       melakukan kedua langkah sekaligus, berdasarkan impor di tempat ia dipanggil.
+
+% 2 1 0 1412ac0252058b001636e61c5106cfd4
+
+% 3 1 0 1b39f33a83629c3f029531d9e46169c8
+
+% 0 1 0 089c8ba99d3b004e183c06aed6229d95
+
+% 0 1 0 0ecb0695eabe1c6a1958cbd63f6a00a8
+
+% 0 1 0 19b0d86582df3a801208d9f1230a8076
+
+% 0 1 0 0d4a828c1194bfdb1b444f12709ba13a
+
+% 1 1 0 179364db19e11836006927d6e7a93a13
+
+@ 0 2 0 000c0c9d0f7f6e9e09281bba568ea979
++       Sebuah pohon juga dapat dibangun dengan tangan, dan dengan cara itulah kode di luar makro
++       menulis tipe yang hanya diketahui namanya:
+
+% 2 1 0 0f0cd60e399d70e91d3ea857d8c7da70
+
+% 3 1 0 030ae3249bab2d0403c57af8546b71fc
+
+% 5 1 0 098782f3f390dd310fcfdd24672b3871
+
+% 0 1 0 127d84e02523cad916fe396f8a3b095e
+
+% 0 1 0 161acb50fcc5324e1f7e9b753a8b7090
+
+% 0 1 0 1a02613fcef71a1a036280a10b8de8c9
+
+% 1 1 0 0e2f88e9650d0e7a0d1705fc5108cdbd
+
+@ 0 1 0 18de972073b0b30d0648b9e64ed1368e
++       Pohon yang sama disingkat lebih jauh seiring makin banyak cakupannya yang diimpor:
+
+% 2 1 0 0507785a76d733af0d6af8323587d18c
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0819cf0e426907b71a480e20527d3bd4
++         label Tidak ada yang diimpor: setiap nama berkualifikasi penuh
+
+% 1 1 0 08838cfb32d91b0c11a9671a1b7999d5
+
+% 2 1 0 0e399d7cde3529dc12858604d9543844
+
+% 0 1 0 139075daa21cb9c203cac9a96fc719f5
+
+% 0 1 0 0bd79b32e6a0be4b0dfaf1667643735f
+
+% 1 1 0 0633fbcac5f22dc107377e8bb1ec97ee
+
+@ 0 1 0 1473fe2345915cee14f4f8c58f17a803
++         label Paket `scala` diimpor, seperti yang selalu terjadi dalam kode sumber
+
+% 1 1 0 0ad86d9418ac983c0dd30d510df4bc49
+
+% 2 1 0 1e676385d3ceb1c40bd4913fb6c27faf
+
+% 3 1 0 1ad827e55ee0c7cc18a45858c4162244
+
+% 0 1 0 00fd9abfd657f31207c485e8028c9921
+
+% 0 1 0 012909aac739213118fee808e10d9d8f
+
+% 1 1 0 188c222fd7471fc804feff1ffbb61881
+
+@ 0 1 0 186777d1d5ac3643068e5ba114ad5a81
++         label `anticipation` juga diimpor: `Text` kehilangan prefiksnya
+
+% 1 1 0 1f0d8a6242c3b67e0ccc808dbc4861ff
+
+% 2 1 0 1d6b040b34be9ca611120bf1514d1858
+
+% 3 1 0 13f28ad23f3fd7c505f787fb5f5c8193
+
+% 4 1 0 00b18298e9d23a4e022421e9ec69e098
+
+% 0 1 0 112d48f4f19f7f3a07fe164977d24576
+
+% 1 1 0 1f32b7480fb8a0a80af16c3190eb868a
+
+% 0 1 0 05b6a15d1e793f36154a31e300191648
+
+% 1 1 0 0d3312db0e1f5dcb1c854c3ff0ae4865
+
+@ 0 1 0 18eff3eaa478e5131e5d221054318ee4
++         label `scala.collection.immutable` diimpor: tipe itu sebagaimana akan ditulis pengguna
+
+% 1 1 0 1d0845b4c56c192804274987fe5b8afd
+
+% 2 1 0 15d52d71b927bb780b715d3ad207192d
+
+% 3 1 0 0f22fe4ddec1232f006bcdcd583fe2b5
+
+% 4 1 0 0a47a6a7a92affeb05cb5475b84dcc44
+
+% 0 1 0 028ac6950383d03109fde4d64e1ff819
+
+% 0 1 0 099edc09fb47b2ec0ac036cd98188a38
+
+% 0 1 0 178c776c95dc90111c169b65293a9bca
+
+% 0 1 0 09b2733af996417615859ba144e2a9ba
+
+% 1 1 0 0daf58a8b515e39e11d818978090b24d
+
+% 0 1 0 15bbc002e0d3830915c52c7b82d0fde4
+
+% 1 1 0 181a77936f06c76c07bb998cd8942752
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 1 0 06482bc69e0a141315c42611719a975e
++       Case-case enum itu, masing-masing sebuah node pohon:
+
+@ 0 19 0 03e1a514763dd0ad0818453b4ed33cc8
++       - `Simple(designator)`, tipe bernama, ditulis sebagai `designator.text`, dan
++         `Value(designator)`, tipe singleton dari sebuah path stabil, ditulis dengan `.type`.
++       - `Symbolic(text)` dan `Primitive(text)`, teks yang ditulis apa adanya: parameter tipe,
++         akar capture, `?`, tipe konstan seperti `42L` atau `"hello"`.
++       - `Application(left, elements, infix)`, tipe teraplikasi, `List[Int]`; bila `infix`
++         ditetapkan (konstruktor tipenya dideklarasikan `infix`) dan namanya dapat dijangkau tanpa
++         kualifikasi, ia ditulis `A op B` sebagai gantinya.
++       - `Infix(left, middle, right)`, tipe operator biner: `|`, `&`, `is`, `<:`, `>:`, `=>` dan
++         `=>>` di antara parameter tipe dan sebuah badan, serta alias infiks apa pun.
++       - `Prefix(middle, right)` dan `Suffix(left, suffix)`: `into T`, tipe by-name `=> T` dan
++         `-> T`, `case P => R`, `T *` yang berulang, `T?` yang fleksibel, reach capability `c*`, dan
++         `c.rd` yang hanya-baca.
++       - `Projection(base, text)`, proyeksi tipe `A#B`, dengan memberi tanda kurung pada basis
++         yang diperhalus atau infiks; dan `Selection(left, right)`, seleksi path `a.B`.
++       - `Structural(syntax, types, terms)`, penghalusan `Play { type A = X; def f: Y }`, yang
++         anggota-anggota aliasnya boleh ditulis dengan alias infiks sebagai gantinya:
++         `Play { type Form = Json }` sebagai `Play in Json`. Anggota yang hanya membatasi tipenya,
++         `type A <: X`, tetap menjadi `Declaration` dan tidak pernah ditulis dengan alias.
++       - `Named(isUsing, name, syntax)`, parameter bernama atau elemen named tuple, `x: Int`, atau
+
+% 0 1 0 09458ce67af5d93d08d6bcd52e0bb623
+
+@ 0 6 0 170fcf0d0bdf1b7d15cb0f78f6c2e48d
++       - `Sequence(style, syntaxes)`, list yang dipisahkan koma dalam kurung `(`, `[`, atau `{`:
++         sebuah tuple, parameter tipe, sebuah set capture.
++       - `Declaration(method, syntaxes, result)`, signature sebuah anggota, `(x: Int): String`,
++         sebagaimana dibuat oleh `Syntax.signature`.
++       - `Compound(syntaxes)`, beberapa pohon yang ditulis berurutan.
++       - `Match(scrutinee, cases)`, tipe match, ditulis dalam satu baris sebagai
+
+% 0 1 0 1746b4c0a9ef44f7040eb6423f26d26a
+
+@ 0 5 0 160a0fc39296f0090acdac3b8d8de659
++       - `Capturing(base, refs)`, tipe dengan set capture: `T^{a, b}`, `T^{}` untuk `refs` yang
++         kosong, dan `T^` untuk `Unset`, set universal.
++       - `Function(parameters, contextual, impure, refs, result)`, tipe fungsi, yang panahnya
++         mencatat apakah ia fungsi konteks (`?=>`), apakah ia tidak murni (`=>` alih-alih `->`),
++         dan set capture-nya (`->{a}`).
+
+@ 0 2 0 005a18451eb6610511caeac328057993
++       Case-case itu adalah case enum biasa, sehingga sebuah pohon dapat dicocokkan, ditulis
++       ulang, dan dibangun kembali, seperti yang dilakukan delicious untuk menyubstitusi
++       placeholder dalam diagnostik yang ditampilkan.
+
+% 1 1 0 15a086eb44eed6280326b9b636d07031
+
+% 1 1 0 06572ad00e7222ae13e1d3ba157fec9f
+
+% 0 1 0 17d386c15d4a320a02489d2ac1a5f889
+
+@ 0 11 0 1575b55dcdd8937d14bfeb1d32881f24
++   entry .name   `Syntax.name[T]`: tipe yang ditampilkan sebagai teks sumber berdasarkan impor di tempat ia dipanggil
++       Makro yang menampilkan tipe `T` (dari kind apa pun, sehingga konstruktor tipe atau lambda
++       tipe boleh diberikan) sebagai teks yang akan ditulis pengguna di lokasi pemanggilan. Impor
++       yang menjadi dasar penampilannya adalah `scala` dan `scala.Predef`, setiap impor dalam
++       cakupan pada pemanggilan itu (termasuk yang telah dikumpulkan REPL dari baris-baris
++       sebelumnya), paket unit kompilasi yang melingkupinya, dan impor tingkat teratasnya. Di
++       dalam cakupan-cakupan itu ia juga mengumpulkan target alias `export`, sehingga tipe yang
++       diekspor ulang melalui `soundness` ditulis dengan nama daunnya di bawah
++       `import soundness.*`, serta alias tipe infiks yang memperhalus satu anggota tipe,
++       sehingga `Addable { type Operand = Int }` ditulis `Addable by Int` di tempat `by` berada
++       dalam cakupan. Tipe fungsi tanpa anotasi ditulis dengan `->` di tempat fungsi murni
++       diaktifkan pada lokasi pemanggilan, dan dengan `=>` di tempat fungsi murni tidak diaktifkan.
+
+% 2 1 0 154014bc00f9524f1c52e8534443356d
+
+% 3 1 0 176a0d5526cf9a011f9d0f707a706f7f
+
+% 0 1 0 0bb37d658f84dca915554b803dc6a7cb
+
+% 0 1 0 08321e15dd62435909c5b13ad6d8da46
+
+% 0 1 0 12f8c6032d99171116ee6c29617584b6
+
+% 0 1 0 1f9fc7e17e14c9101327ccd0c51ddada
+
+% 0 1 0 1a4056dfa3d3038f061c1595d012b195
+
+% 1 1 0 0d528995eba1c2d705461fecf14d2616
+
+@ 0 12 0 05e3d8c59beebb1f193af59635909adf
++       Hasilnya adalah `Text` literal, yang dihitung saat kode dikompilasi. Di dalam satu kali
++       kompilasi, pohon-pohon tipe yang sudah ditampilkan dan ringkasan cakupan yang telah dicari
++       disimpan dalam cache, sehingga biaya menampilkan banyak tipe berdasarkan cakupan yang besar
++       hanya dibayar sekali.
++   entry .apply   `Syntax(repr)`: tipe kompiler yang dikonversi menjadi pohon `Syntax`, di dalam makro
++       Menerima sebuah `quotes.reflect.TypeRepr`, dengan `Quotes` dan `Bindings` dalam cakupan
++       (`Bindings()` baru adalah bawaannya), dan mengembalikan pohonnya. Pohon itu hanya bergantung
++       pada tipenya, bukan pada tempat ia akan ditulis: tidak ada nama yang disingkat, tidak ada
++       alias infiks yang disubstitusikan, dan tidak ada panah yang dipilih sampai `#text`.
++       Hasilnya disimpan dalam cache di `Bindings`, berkunci tipe, sehingga pohon yang dikonversi
++       dua kali dengan satu `Bindings` hanya dibangun sekali. Tipe dengan bentuk yang tidak
++       dikenali metode ini dicoba ulang sebagai referensi simbol tipenya, dan jika tidak berhasil
++       menjadi `Primitive("<unknown>")`, sehingga konversi tidak pernah gagal.
+
+% 2 1 0 15c8cc62ebf3272905eb67e4e26ed4a8
+
+% 3 1 0 097ca85afea2127017b35b72c229a830
+
+% 4 1 0 06b1dea1a06c850e16d7caf875d49ed5
+
+% 5 1 0 1af2142bf08d5f5b16ee84be6aab1048
+
+% 6 1 0 0e6607b5a624f4670ef7f72c0928cad4
+
+% 0 1 0 0f74df59b7862a02004c96137f1a6096
+
+% 0 1 0 103c7298589449d91259ffe356e1da39
+
+% 1 1 0 0084c92faaf9e946167101b17569e7ac
+
+@ 0 53 0 17eb79cd2798320a15b8b0a98f49d6a1
++       Sebuah skolem, `?1` milik kompiler untuk argumen tak stabil sebuah metode dependen, ditulis
++       sebagai tipe yang diwakilinya, dan anggota tipe yang dipilih darinya ditulis sebagai alias
++       anggota itu bila tipe tersebut mengaliaskannya, atau sebagai proyeksi pada tipe itu bila
++       tipe tersebut hanya membatasinya.
++   entry .term   `Designator` dari sebuah referensi term, di dalam makro
++       Mengonversi sebuah `quotes.reflect.TermRef` dengan `Syntax(…)` dan mengembalikan designator
++       dari `Value` yang menjadi hasilnya, seperti designator sebuah paket atau objek yang disebut
++       dalam sebuah impor. Memicu panic jika referensi itu tidak terkonversi menjadi `Value`.
++   entry .signature   tipe terdeklarasi sebuah anggota sebagai `Syntax.Declaration`, untuk menulis signature anggota itu
++       Menerima nama sebuah anggota dan info-nya sebagai `TypeRepr`, dengan `Quotes` dan
++       `Bindings` dalam cakupan. Tipe metode menjadi list parameter dan hasilnya,
++       `(x: Int): String`; anggota tanpa parameter atau by-name hanya hasilnya, `: Int`; anggota
++       tipe yang berbatas menjadi batas-batasnya, `? <: Int`; dan lambda tipe menjadi parameter
++       tipe dan badannya. Flag `method` pada hasilnya menyatakan apakah ia anggota term (`def`)
++       atau anggota tipe (`type`).
++   entry .clause   klausa parameter sebagai teks sumber: `(x: Int, y: Text)`, `(using Play)`, atau `[T <: U: Bound]`
++       Menampilkan satu `quotes.reflect.ParamClause`. Untuk klausa term, setiap parameter ditulis
++       dengan nama dan tipenya, `inline` bila dideklarasikan demikian, dan dengan `using` sebelum
++       parameter kontekstual bila `showUsing` ditetapkan; parameter kontekstual anonim ditulis
++       sebagai tipenya saja, dan satu-satunya parameter tanpa nama ditulis tanpa tanda kurung.
++       Parameter bernama `evidence$…`, hasil desugaring context bound, dihilangkan, karena ditulis
++       sebagai batas pada parameter tipe. Untuk klausa tipe, setiap parameter ditulis dengan
++       batas-batasnya dan dengan context bound yang diberikan untuk namanya di `context`, yaitu
++       map yang dibuat `.contextBounds`.
++   entry .contextBounds   context bound sebuah metode, dipulihkan dari parameter-parameter `evidence$`-nya
++       Menerima klausa-klausa parameter sebuah metode dan mengembalikan map dari nama setiap
++       parameter tipe ke batas yang dipakai untuk mendeklarasikannya: `T is Showable` atau
++       `Showable[T]` menjadi batas `Showable` pada `T`, dan beberapa batas pada satu parameter
++       menjadi urutan `{A, B}`. Inilah yang dibutuhkan `.clause` untuk menulis `[T: Showable]`
++       alih-alih parameter `evidence$1`.
++   entry .typeBounds   sebuah tipe dengan batas-batasnya, `T <: U`, `T >: L`, atau keduanya, dengan menghilangkan batas yang trivial
++       Menerima `Syntax` dari nama yang dibatasi serta batas bawah dan batas atasnya. Batas bawah
++       `Nothing` dan batas atas `Any` dihilangkan, batas yang sama ditulis sebagai tipe yang
++       ditetapkannya, dan parameter set capture, yang dikodekan kompiler sebagai batas
++       `>: CapSet <: CapSet^`, ditulis sebagaimana dideklarasikan, `cap^`, hanya dengan batas yang
++       tidak trivial: `cap^ >: {alpha}`.
++   entry .symbolic   sebuah nama sebagai `Syntax.Symbolic`, tanpa prefiks `_$` dari nama yang disintesis kompiler
++       Untuk parameter tipe atau nama polos lain yang dibaca dari kompiler, yang bentuk
++       sintesisnya, seperti `_$1`, tidak boleh sampai ke pengguna seperti apa adanya.
++   entry .Space   `Syntax.Symbolic` untuk satu spasi, untuk menyusun urutan token
++   entry .Colon   `Syntax.Symbolic` untuk `: `, di antara sebuah nama dan tipenya
++   entry .Comma   `Syntax.Symbolic` untuk `, `, di antara elemen-elemen sebuah list
++   entry .Open   `Syntax.Symbolic` untuk `(`, yang membuka list parameter atau tuple
++   entry .Close   `Syntax.Symbolic` untuk `)`, yang menutup list parameter atau tuple
++   entry .OpenType   `Syntax.Symbolic` untuk `[`, yang membuka list parameter tipe atau argumen tipe
++   entry .CloseType   `Syntax.Symbolic` untuk `]`, yang menutup list parameter tipe atau argumen tipe
++   entry .Plus   `Syntax.Symbolic` untuk `+`, penanda kovariansi
++   entry .Minus   `Syntax.Symbolic` untuk `-`, penanda kontravariansi
++   entry #text   pohon yang ditulis sebagai teks sumber, dikualifikasi dan disingkat sesuai arahan sebuah `Imports`
++       Membutuhkan sebuah `Imports` dalam cakupan. Setiap `Designator` ditulis sebagaimana
++       `Designator#text` menulisnya, tanpa kualifikasi bila ia atau pemiliknya diimpor;
++       konstruktor tipe infiks ditulis `A op B` bila namanya dapat dijangkau tanpa kualifikasi;
++       anggota penghalusan yang diperhalus oleh alias infiks di `Imports#aliases` ditulis dengan
++       alias itu; dan tipe fungsi tanpa set capture ditulis `->` bila `Imports#pureFuns`
++       ditetapkan, dan `=>` bila tidak, demikian pula tipe by-name yang murni.
+
+@ 0 6 0 1baf1837426a41ed1d9b79f1f9bc3aef
++       Tanda kurung hanya ditambahkan di tempat yang dituntut oleh presedensi, melalui
++       `#precedence`: `|` mengikat paling longgar, lalu `&`, lalu panah, dan tipe fungsi di sebelah
++       kiri sebuah panah diberi tanda kurung sedangkan yang di sebelah kanan tidak, karena tipe
++       fungsi berasosiasi ke kanan. Operator infiks alfabetis seperti `is` dan `by` memiliki skor
++       terendah, sehingga tipe fungsi yang parameternya berupa salah satunya ditulis
++       `(Addable by Int) => String`, dengan tanda kurung yang sebenarnya tidak mutlak dibutuhkan
++       Scala.
+
+% 2 1 0 0ea813c0acf48f0f10b1e9562e353e3c
+
+% 3 1 0 15be5ee0b7d50f6607f84b381fb90188
+
+% 0 1 0 0a65363eb26896221944a57fca260c03
+
+% 0 1 0 0418f429eaba032b08538656e06753c3
+
+% 0 1 0 08004fd0c2f24c060faa2d96fb58832c
+
+% 0 1 0 079f451888d40a8f0e2fad9a47197195
+
+% 1 1 0 0cc6c905b6ce412e1b6bb0e6bf450674
+
+% 0 1 0 1ecb8b5aec035adc013c1c12903b6259
+
+% 0 1 0 11aac173b07289ea1f2e09f36000d83c
+
+% 1 1 0 10da702b471cccc70fbc194be8f04554
+
+@ 0 10 0 1acbbe2118c3e4721ef9ac0a8e62a8ba
++   entry #qualified   pohon yang ditulis dengan kualifikasi penuh: `#text` berdasarkan `Imports.empty`
++       Setiap nama dengan path lengkapnya, tanpa alias infiks, dan fungsi murni diasumsikan,
++       sehingga `->` dan `=>` tetap berbeda. Bentuk untuk log, kunci cache, atau perbandingan, di
++       mana impor milik pembaca tidak diketahui.
++   entry #precedence   seberapa erat node itu mengikat, dari 0 (paling longgar) sampai 10, yang menentukan di mana `#text` menaruh tanda kurung
++       Tipe bernama, aplikasi, urutan, dan atom lainnya bernilai 10; proyeksi atau tipe
++       ber-capture 9; tipe operator infiks diberi skor berdasarkan karakter pertama operatornya,
++       sebagaimana operator-operator Scala (`|` 1, `^` 2, `&` 3, `=` dan `!` 4, `<` dan `>` 5,
++       `:` 6, `+` dan `-` 7, `*`, `/`, dan `%` 8, sebuah huruf 0); tipe fungsi 4; dan
++       penghalusan, node prefiks, sufiks, atau bernama 0, sehingga ia diberi tanda kurung di mana
++       pun ia dilingkupi.
+
+@ 0 1 0 0de7ef02bb5713900d89d8e9df9dc7df
++ entry .Designator   path ke tipe atau term bernama, seperti `scala.collection.immutable.List`, sebagai pohon seleksi
+
+% 1 1 0 00f50c614ea8c2021d30c5cb2cee496e
+
+@ 0 5 0 159f1c1ccf1a6fab185c37425f6097e2
++       `Designator` menyebut sebuah tipe atau term melalui path seleksi yang menjangkaunya dari
++       sebuah nama tingkat teratas: `Top(name)` untuk segmen pertama, `Term(parent, name)` untuk
++       term yang dipilih dari induknya, dan `Type(parent, name)` untuk tipe yang dipilih darinya.
++       Sebuah `Syntax.Simple` atau `Syntax.Value` memegang satu designator, dan `#text`
++       menulisnya berdasarkan sebuah `Imports`, dengan menghilangkan sebanyak mungkin bagian path
++       yang tidak lagi diperlukan berkat impor.
+
+% 2 1 0 19876269adb392221d912a2689e123c6
+
+% 3 1 0 00674bb27b1ad0150d180b3fcbe58498
+
+% 5 1 0 1b79724abdae8fe210b22eaf3b6b110d
+
+% 0 1 0 14926348caf5dfeb1ec2511ee6fc9ff2
+
+% 0 1 0 1d09e66e4f5ef5f812e81595f083cce9
+
+% 0 1 0 1ce44134b65051d911b73b6661f74cce
+
+% 0 1 0 158263d2e3f160d30392834c6d637b73
+
+% 0 1 0 0e2d6d92cb52198b1e736193be9e0d81
+
+% 1 1 0 09ec5bf824dd31e00478ade30352ec48
+
+@ 0 4 0 02d860a12df47c421be2ed20cae358f8
++       Dalam bentuk teks yang dibaca `Designator(text)`, segmen yang diikuti `.` adalah term dan
++       segmen yang diikuti `#` adalah tipe, sebagaimana Scala menulis proyeksi, `List#Value`;
++       segmen terakhir selalu berupa term, sehingga sebuah tipe dibuat dari induknya dengan
++       `.member`. `#text` menulis pemisah yang sama.
+
+@ 0 6 0 0ca5f75b1d9267ec0789e9683cb8773a
++       Setiap designator yang dibuat melalui `.top`, `.term`, `.member`, `.apply`, `#child`,
++       `#companionObject`, dan `#companionType` di-intern, sehingga designator yang setara yang
++       dibuat dengan cara itu adalah instans yang sama dan dibandingkan berdasarkan referensi lebih
++       dulu. Kesetaraan tetap struktural, dan designator yang dibangun dengan konstruktor case setara
++       dengan yang di-intern; hash-nya dihitung sekali. Tabel intern memegang entri-entrinya secara
++       lemah, sehingga tidak membuat designator mana pun tetap hidup.
+
+% 1 1 0 0c52b8390278fddd195826f380d32644
+
+% 1 1 0 1ec21088465b883101b06845762386a3
+
+@ 0 28 0 0b11e774a20880b209e4879133aad8b2
++   entry .apply   `Designator(text)`: designator yang diurai dari bentuk teksnya yang dipisahkan titik dan `#`
++       Segmen pertama menjadi `Top`, setiap segmen yang diikuti `.` menjadi `Term`, dan setiap
++       segmen yang diikuti `#` menjadi `Type`; segmen terakhir adalah `Term`. `Designator(t"scala")`
++       adalah designator paket `scala`, sebagaimana sebuah `Imports` menyebut cakupan yang diimpor.
++   entry .top   designator tingkat atas, `Top(name)`, di-intern
++   entry .term   term yang dipilih dari designator induk, `Term(parent, name)`, di-intern
++   entry .member   tipe yang dipilih dari designator induk, `Type(parent, name)`, di-intern
++       Cara membuat designator sebuah tipe seperti `List` di dalam paket
++       `scala.collection.immutable`, karena `Designator(text)` menjadikan segmen terakhirnya term.
++   entry #name   segmen terakhir path: `List` untuk `scala.collection.immutable.List`
++   entry #parent   designator tempat yang satu ini dipilih, atau `Unset` untuk `Top`
++   entry #child   designator yang dipilih dari yang satu ini: tipe jika `isType`, jika tidak, term
++   entry #companionObject   term dengan nama yang sama seperti designator tipe, atau designator itu sendiri jika bukan tipe
++   entry #companionType   tipe dengan nama yang sama seperti designator term, atau designator itu sendiri jika bukan term
++   entry #qualified   path lengkap sebagai teks, `scala.collection.immutable.List`: `#text` terhadap `Imports.empty`
++   entry #text   bentuk path terpendek yang diizinkan sebuah `Imports`
++       Memerlukan sebuah `Imports` dalam cakupan. Designator ditulis dengan namanya saja jika
++       `Imports#direct` memuatnya (designator itu dapat dijangkau melalui `export`) atau jika
++       induknya diimpor; jika tidak, induknya ditulis, secara rekursif, diikuti `#` jika induk itu
++       tipe dan `.` jika term, lalu namanya. Jadi dengan `scala` diimpor,
++       `scala.collection.immutable.List` ditulis `collection.immutable.List`.
++   entry #symbol   pemisah antara induk designator ini dan namanya
++       `typeSymbol` (bawaan `#`) jika induknya tipe, `termSymbol` (bawaan `.`) jika induknya term
++       atau `Top`, dan teks kosong untuk `Top`, yang tidak memiliki induk.
++   entry #render   path lengkap dengan `⌗` setelah tipe, untuk tampilan ketika `#` dapat disalahbaca
++       Seperti `#qualified`, tetapi pemilihan anggota dari sebuah tipe ditulis `⌗` alih-alih `#`,
++       untuk tampilan yang tidak boleh dikacaukan dengan proyeksi Scala atau fragmen URL.
+
+@ 0 1 0 131d5c2ea608339b021f591c0d6af00b
++ entry .Imports   nama-nama yang berada dalam cakupan di tempat sebuah tipe ditulis: cakupan yang diimpor, ekspor, alias infiks, panah
+
+% 1 1 0 04b42165cfd1429604d211314904053e
+
+@ 0 2 0 128dcbff2c68ed6e12650134d1d98680
++       Sebuah `Imports` adalah yang dirujuk oleh `Syntax#text` dan `Designator#text` untuk
++       memutuskan cara menulis sebuah tipe pada titik tertentu dalam kode sumber. Ia adalah case
++       class dengan empat field:
+
+@ 0 11 0 11148fbcef48778608cb9803f3746812
++       - `#designators`, cakupan-cakupan yang anggotanya dapat dijangkau tanpa kualifikasi:
++         designator paket dan objek yang diimpor dengan wildcard, serta designator paket yang
++         melingkupinya.
++       - `#direct`, designator yang dapat dijangkau dengan nama daunnya walaupun pemiliknya tidak
++         diimpor, seperti target sebuah alias `export`: `jacinta.Json` ditulis `Json` di bawah
++         `import soundness.*` karena `soundness` mengekspornya.
++       - `#aliases`, map dari nama anggota tipe yang diperhalus ke alias tipe infiks dalam cakupan
++         yang memperhalusnya, `"Form" -> t"in"`, sehingga `Play { type Form = Json }` dapat
++         ditulis `Play in Json`.
++       - `#pureFuns`, apakah kode yang menjadi tujuan penulisan mengaktifkan fungsi murni, yang
++         tersirat oleh pemeriksaan capture. Field ini menentukan apakah tipe fungsi tanpa anotasi
++         ditulis `->` atau `=>`.
+
+% 2 1 0 1079131f4b0cdbd40fd289413aa13308
+
+% 3 1 0 0ab1fd7463515e91068dc8fb51cc5093
+
+% 0 1 0 11faadc27e365dfb1b309a2be90583a6
+
+% 0 1 0 1a39e656c46c15e11d5849f2b7dbdad2
+
+% 0 1 0 14e441ece2a8d085144554448e1e2cd4
+
+% 0 1 0 18e1598559df8d82015055ed06820bb5
+
+% 1 1 0 00916fd94c3f2d910bdeddfa8497f059
+
+% 0 1 0 187de40e5817f10f1a697d8b17b4dad6
+
+% 0 1 0 048189146b6724221c07432fa82c45ef
+
+% 1 1 0 16df7ae0cd2912c5174ccd88a363370b
+
+@ 0 7 0 00ac6ddc02cfee1c18fe231fb6fa7430
++       Di dalam makro, `Syntax.name` dan `stenography.internal.name` membangun `Imports` lokasi
++       pemanggilan sendiri. Kode yang menampilkan tipe di luar makro mana pun — REPL yang
++       menyingkat diagnostik terhadap impor sesinya, alat dokumentasi — harus membangunnya secara
++       manual, dan sebaiknya melakukannya dengan `.resolve` alih-alih konstruktornya, karena hanya
++       dengan cara itu ekspor dan alias infiks setiap cakupan yang diimpor ikut disertakan.
++       Field-field-nya adalah `Set` dan `Map` pustaka standar, ditulis
++       `scala.collection.immutable.Set`, karena dipakai bersama dengan kode kompiler.
+
+% 1 1 0 13cb9f88fd3b7cbe16e38c3078ad84c1
+
+% 1 1 0 18664b639d2682d50ad5e0fc700b14c0
+
+@ 0 37 0 117df9373a1783b41507bddaed0adb6b
++   entry .empty   tanpa cakupan, ekspor, atau alias, dengan fungsi murni: semuanya dikualifikasi penuh
++       `Imports` yang menjadi acuan penulisan `Syntax#qualified` dan `Designator#qualified`.
++   entry .resolve   sebuah `Imports` dari cakupan yang diimpor, diperluas dengan ekspor dan alias infiks setiap cakupan
++       `Imports.resolve(designators, direct)` adalah `Imports(designators, direct)` dengan `direct`
++       diperluas oleh `.exports` dari setiap `designators`, dan `aliases` diisi dari
++       `.infixAliases` masing-masing, sehingga tipe yang dijangkau melalui prelude yang diimpor
++       dengan wildcard seperti `soundness` ditampilkan sebagaimana pengguna akan menulisnya. Ia
++       memerlukan `dotty.tools.dotc.core.Contexts.Context` milik kompiler, dan konteks itu harus
++       memiliki cache quote yang terpasang, seperti konteks makro dan seperti yang dipasang
++       `delicious.Reifier` pada konteks mandiri. Ketika dua cakupan menawarkan alias infiks untuk
++       anggota yang sama, alias yang pertama menurut nama yang dipilih, sehingga hasilnya tidak
++       bergantung pada urutan cakupan.
++   entry .exports   designator yang dapat dijangkau dengan nama daunnya melalui alias `export` sebuah cakupan
++       Menerima designator sebuah paket atau objek, seperti `Designator(t"soundness")`, dan
++       `Context` kompiler, lalu mengembalikan target setiap alias tipe yang diekspor dan
++       dideklarasikan di dalamnya, bersama objek pendamping (companion) target itu: di bawah
++       `import soundness.*`, `Textual` dan `Textual.text` sama-sama ditulis tanpa kualifikasi.
++       Hanya alias yang mengganti nama targetnya, atau menerapkannya tepat pada parameter tipenya
++       sendiri secara berurutan, yang dihitung; alias yang membentuk ulang parameternya (tipe
++       tuple, `Some`, `<:<`) tidak membuat targetnya dapat dijangkau dengan nama. Cakupan yang
++       tidak dapat di-resolve, atau yang deklarasinya tidak dapat dibaca, tidak menyumbang apa
++       pun, karena penampilan tidak boleh melempar eksepsi.
++   entry .infixAliases   alias tipe infiks yang dideklarasikan dalam sebuah cakupan yang masing-masing memperhalus satu anggota tipe
++       Menerima designator sebuah cakupan dan `Context` kompiler, lalu mengembalikan map dari nama
++       anggota yang diperhalus ke aliasnya: untuk `infix type in[refined, form] = refined { type Form =
++       form }`, pasangan `"Form" -> t"in"`. Alias itu harus menerima tepat dua parameter tipe, yang
++       pertama sebagai induk penghalusan dan yang kedua sebagai alias anggota itu; alias infiks
++       lain tidak memiliki bentuk dua operand dan dilewati. Ketika dua alias dalam cakupan itu
++       memperhalus anggota yang sama, yang pertama menurut nama yang menang. Tidak pernah
++       melempar eksepsi.
++   entry #designators   cakupan-cakupan yang anggotanya ditulis tanpa kualifikasi
++   entry #direct   designator yang ditulis dengan nama daunnya, seperti target alias `export`
++   entry #aliases   alias tipe infiks yang ditulis untuk setiap nama anggota yang diperhalus, seperti `"Form" -> t"in"`
++   entry #pureFuns   apakah fungsi murni diaktifkan di tempat tipe ditulis, sehingga `->` berbeda dari `=>`
++       Jika disetel (bawaannya, dan berlaku di mana pun pemeriksaan capture aktif), tipe fungsi
++       tanpa capture set ditulis `A -> B` dan yang tidak murni `A => B`. Jika tidak disetel, setiap
++       panah fungsi ditulis `=>`, karena `A => B` kemudian berarti `FunctionN` tanpa anotasi.
++   entry #has   apakah sebuah designator termasuk cakupan yang diimpor dalam `#designators`
++   entry #hasDirect   apakah sebuah designator ada di `#direct`, dapat dijangkau dengan nama daunnya
+
+@ 0 1 0 19405b1566cdd57b0ed4690247f74fcc
++ entry .Bindings   nama yang diberikan pada binder tipe rekursif, dan cache pohon, dipakai bersama selama tipe dikonversi
+
+% 1 1 0 016d6dad02bd98f6035533809f0699f2
+
+@ 0 7 0 1a038558e02c45b210bc0a8a3b208f5d
++       `Syntax(repr)` menerima sebuah `Bindings` sebagai parameter kontekstual. Ia memegang dua hal
++       yang hanya bergantung pada tipe yang dikonversi: nama yang diberikan pada binder setiap tipe
++       rekursif, agar referensi-diri dalam sebuah penghalusan ditulis secara konsisten, dan cache
++       pohon yang sudah dibangun. Tidak ada isinya yang bergantung pada tempat pohon akan ditulis,
++       sehingga satu `Bindings` dapat dipakai bersama oleh setiap konversi dalam satu eksekusi
++       kompilasi, seperti `stenography.internal.name` memakai satu bersama; `Bindings()` membuat
++       yang baru, dan merupakan bawaan ketika tidak ada yang diberikan.
+
+@ 0 2 0 01151e270ecc28c205703cedb2dadc26
++       Karena namanya dipakai bersama, binder sebuah tipe rekursif dapat diberi nomor, `self2`,
++       ketika tipe yang dikonversi lebih awal dengan `Bindings` yang sama memakai nama kandidat
++       yang sama.
+
+% 1 1 0 0d764bf990e449d101eed75ecdfda28e
+
+@ 0 5 0 012064abb0e4c6b008dd6c5509dbcb14
++   entry #nameFor   nama untuk sebuah binder, kandidatnya atau varian bernomor, sama setiap kali diminta
++       Menerima binder, dibandingkan berdasarkan referensi, dan kandidat by-name, yang diturunkan
++       dari tipe dasar tipe rekursif itu dengan huruf pertamanya dikecilkan. Binder pertama yang
++       meminta sebuah kandidat diberi kandidat itu apa adanya, dan binder berikutnya diberi
++       kandidat itu diikuti `2`, `3`, …. Meminta lagi untuk binder yang sama mengembalikan nama
++       yang pertama kali diberikan kepadanya.
+
+@ 0 1 0 1cfb93edc6f80c3d1142fbf203397885
++ entry .internal   titik masuk sisi makro: tipe yang ditampilkan terhadap impor di situs ekspansi sebuah makro
+
+% 1 1 0 0c17b4f2f6250a640115131155887558
+
+@ 0 5 0 1ef7d71237f8ba6c1c0f196787086250
++       `internal.name` adalah yang dipanggil makro milik sebuah pustaka untuk menampilkan tipe
++       bagi penggunanya: dengan cara inilah frontier menulis tipe dalam diagnostik given yang
++       hilang, `Showable` milik spectacular menamai tipe yang tidak dapat ditampilkannya, dan
++       hyperbole melabeli sebuah pohon. Ia melakukan semua yang dilakukan `Syntax.name`, tetapi
++       menerima tipe sebagai `TypeRepr` atau `Type` di dalam makro yang sudah ada, alih-alih
++       sebagai argumen tipe di lokasi pemanggilan.
+
+% 2 1 0 083f6d6cf7a996741352e0bd41121ccf
+
+% 3 1 0 0a51089a434a49770c1224827722f1d7
+
+% 4 1 0 18b1639d6d841f270efc692dc22840db
+
+% 5 1 0 073d8bbc0ed3dd0914d3b489b9389d15
+
+% 6 1 0 06725d3956a69aea0efcbdaeab26629a
+
+% 0 1 0 09dfdaaa771a79d20e9bc403c61159ba
+
+% 1 1 0 019db1a78837e85b13b2f0d2b8561c9b
+
+@ 0 7 0 1a7473f3ecd59ec10e8dfb5dfc19503a
++       Impornya adalah impor di situs ekspansi makro, dikumpulkan seperti `Syntax.name`
++       mengumpulkannya, dengan ekspor dan alias infiks setiap cakupan yang diimpor dengan wildcard
++       dan paket milik unit itu sendiri. Dalam satu eksekusi kompilasi, pohon yang dikonversi,
++       ringkasan setiap cakupan, dan gabungan ringkasan untuk setiap list cakupan di-cache, satu
++       cache per kompiler, hanya memegang eksekusi terakhir dan dipegang secara lunak (soft) agar
++       kompiler yang dibuang tidak tetap hidup. Di luar `Quotes` yang didukung kompiler, `name`
++       beralih hanya ke impornya saja.
+
+% 1 1 0 072bb948a500b3f1018bbe5643439df8
+
+@ 0 4 0 005f789f7c602d2a0d8d1f880bc38d7c
++   entry .name   tipe yang ditampilkan sebagai teks sumber terhadap impor pada ekspansi makro saat ini
++       Menerima sebuah `quotes.reflect.TypeRepr`, atau argumen tipe dengan `Quotes` dalam cakupan,
++       dan mengembalikan teks yang akan dihasilkan `Syntax.name` di situs ekspansi.
++   entry .designator   makro di balik `Syntax.name`: tipe yang ditampilkan sebagai literal `Text`

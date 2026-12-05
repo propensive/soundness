@@ -1,0 +1,109 @@
+jiku 2 language
+
+@ 0 1 0 098846f338813e320125925b2770c292
++   entry .Notice   진단 하나: 그 중요도, 파일, 메시지, 스팬, 의미 마크업, bolt 코드
+
+@ 0 6 0 1261d6c225c0fa6009e39ef163c91f89
++         컴파일러가 소스에 대해 보고하는 내용을 값으로 나타낸 것입니다. `#importance`는
++         `Info`, `Warning`, `Error` 중 하나이고, `#file`은 디스크상의 경로가 아니라 컴파일의
++         `Map`에서 소스에 붙인 이름(`hello.scala`)이며, `#message`는 텍스트이고, `#span`은
++         진단이 다루는 소스의 영역을 denominative의 `Span`으로 나타낸 것이며, 위치가 없는
++         진단이면 `Unset`입니다. 도구는 컴파일러의 출력을 그대로 되풀이하는 대신 문제가 되는
++         코드에 밑줄을 그을 수 있습니다.
+
+@ 0 16 0 00d789916fe7f48c1a8fe4c2cdc262c5
++         `#markup`은 `scalacOptions.semanticDiagnostics` 아래에서 `Scalac`만 설정합니다.
++         이것은 컴파일러의 대역 내 의미 마커(U+E000과 그 짝들)를 보존한 원시 메시지이며,
++         delicious 라이브러리가 이를 스타일이 적용된 스팬, 자리 표시자, 피클된 타입으로 이루어진
++         `SemanticMessage`로 파싱합니다. 그래서 "found `A`, required `B`" 메시지는 다시 파싱할
++         텍스트가 아니라 렌더링하고 비교할 두 타입으로 도착합니다.
++
++         `#code`는 `scalacOptions.boltCodes` 아래에서 `Scalac`만 설정하며, 오류나 경고에만
++         설정합니다. 이것은 Proscala가 진단에 부여하는 bolt 코드를 `fulminate.Bolt`로 나타낸
++         것으로, 타입 불일치라면 `↯/p.1.7`(업스트림의 `E007`)과 같습니다. Proscala는 코드를
++         메시지가 아니라 자체 보고서의 제목에 쓰므로, 여기서는 진단 자체에서 코드를 읽습니다.
++     entry #importance   알림이 정보인지, 경고인지, 오류인지
++     entry #file   컴파일할 때 소스에 붙인 이름
++     entry #message   의미 마커를 모두 제거한 진단의 텍스트
++     entry #span   알림이 다루는 소스의 영역, 또는 `Unset`
++     entry #markup   `-Zsemantic-diagnostics` 아래에서는 의미 마커가 있는 원시 메시지, 그 밖에는 `Unset`
++     entry #code   `-Zbolt-codes` 아래에서는 진단의 bolt 코드, 그 밖에는 `Unset`
+
+@ 0 1 0 02f7b4a8848ac2c90775a84663260c35
++       객체에 없는 옵션은 `Scalac.Option[Scalac.Versions](flags*)`로 직접 씁니다.
+
+@ 0 12 0 19a020521e8b60771553bf4728b8eafe
++   entry .newSyntax   `-new-syntax`, 모든 버전
++   entry .sourceFuture   `-source future`, 모든 버전
++   entry .experimental   `-experimental`, 3.4부터 3.8까지
++   entry .semanticDiagnostics   `-Zsemantic-diagnostics`, 3.9: 각 알림의 의미 마크업을 유지함
++       이 옵션 아래에서 컴파일러는 메시지에 보간된 각 인자를 대역 내에 표시하고, 그중 타입에는
++       피클된 TASTy를 붙입니다. `Compiler.Notice`는 이렇게 마크업된 형태를 평범한 `message`와
++       함께 `markup`으로 보관하며, delicious 라이브러리가 이를 `SemanticMessage`로
++       파싱합니다.
++   entry .boltCodes   `-Zbolt-codes`, 3.9: 각 오류와 경고 알림에 bolt 코드를 부여함
++       이 옵션 아래에서 Proscala는 모든 오류와 경고에 `↯/p.1.7` 같은 bolt 코드를 부여하며,
++       `Compiler.Notice`는 이를 `code`로 지닙니다.
++   entry .warnings   경고 옵션: `-feature`, `-deprecation`, `-W…` 플래그와 `-Wunused`
+
+@ 0 14 0 1f29d5baa9189f7014f1ba412f2e145c
++         각각은 존재하는 버전으로 타입이 지정된 `Scalac.Option`입니다. `.unused`는 `Unused`
++         선택을 받고, `.lint`는 `-Wshadow` 플래그들을 담습니다.
++     entry .feature   `-feature`, 모든 버전
++     entry .deprecation   `-deprecation`, 모든 버전
++     entry .implausiblePatterns   `-Wimplausible-patterns`, 3.3부터 3.6까지
++     entry .enumCommentDiscard   `-Wenum-comment-discard`, 3.4부터 3.6까지
++     entry .unstableInlineAccessors   `-WunstableInlineAccessors`, 3.4부터 3.6까지
++     entry .nonUnitStatement   `-Wnonunit-statement`, 3.4부터 3.6까지
++     entry .valueDiscard   `-Wvalue-discard`, 3.4부터 3.6까지
++     entry .unused   `Unused` 선택으로 만든 `-Wunused:…`: 전부, 없음, 또는 기능의 부분집합
++         `warnings.unused(Unused.All)`은 `-Wunused:all`, `Unused.None`은 `-Wunused:none`,
++         `Unused.Subset(List(UnusedFeature.Privates, UnusedFeature.Locals))`는
++         `-Wunused:privates,locals`입니다. 옵션의 버전은 선택의 버전을 따릅니다.
++     entry .lint   `-Wshadow` 린트 플래그
+
+@ 0 9 0 0acc7982d1d8f6b409efdb3eb05be046
++         컴파일러의 내부 옵션을 값으로 나타낸 것입니다.
++     entry .requireTargetName   `-Yrequire-targetName`, 모든 버전
++     entry .safeInit   `-Ysafe-init`, 모든 버전
++     entry .explicitNulls   `-Yexplicit-nulls`, 모든 버전
++     entry .checkPatterns   `-Ycheck-all-patmat`, 모든 버전
++     entry .ccNew   `-Ycc-new`, 3.4부터 3.6까지
++     entry .ccDebug   `-Ycc-debug`, 3.5와 3.6
++     entry .ccLog   `-Ycc-log`, 3.5와 3.6
++   entry .advanced   `-X` 플래그
+
+@ 0 3 0 1be80a3bd3c2432c1add120cf4a0a395
++         아직은 `maxInlines`뿐이며, 다른 것은 `Scalac.Option`으로 직접 씁니다.
++     entry .maxInlines   `-Xmax-inlines n`, 모든 버전
++   entry .language   `-language:` 옵션
+
+@ 0 2 0 10bfac5a00c34fac1a83b094ddcc7099
++         `-language:experimental.…` 기능들인 `experimental`을 담습니다.
++     entry .experimental   `-language:experimental.…` 기능들, 각각 그것을 제공하는 버전에서
+
+@ 0 24 0 1a81a70536ef4abe127e200abadd176d
++           실험적 언어 기능마다 옵션이 하나씩 있으며, 기능과 같은 이름을 가집니다.
++           `clauseInterleaving`(3.3부터 3.6까지), `givenLoopPrevention`(3.4부터 3.6까지),
++           `fewerBraces`(3.1부터 3.6까지), `into`(3.4부터 3.6까지), `relaxedExtensionImports`(3.3),
++           `erasedDefinitions`(모든 버전), `saferExceptions`(3.2부터 3.6까지),
++           `namedTypeArguments`(모든 버전), `pureFunctions`(3.3부터 3.6까지),
++           `captureChecking`(3.3부터 3.6까지), `modularity`(3.5와 3.6), `namedTuples`(3.5와
++           3.6), `genericNumberLiterals`(모든 버전), `betterMatchTypeExtractors`(3.5와 3.6),
++           `quotedPatternsWithPolymorphicFunctions`(3.6), `betterFors`(3.6)입니다.
++       entry .clauseInterleaving   `-language:experimental.clauseInterleaving`, 3.3부터 3.6까지
++       entry .givenLoopPrevention   `-language:experimental.givenLoopPrevention`, 3.4부터 3.6까지
++       entry .fewerBraces   `-language:experimental.fewerBraces`, 3.1부터 3.6까지
++       entry .into   `-language:experimental.into`, 3.4부터 3.6까지
++       entry .relaxedExtensionImports   `-language:experimental.relaxedExtensionImports`, 3.3
++       entry .erasedDefinitions   `-language:experimental.erasedDefinitions`, 모든 버전
++       entry .saferExceptions   `-language:experimental.saferExceptions`, 3.2부터 3.6까지
++       entry .namedTypeArguments   `-language:experimental.namedTypeArguments`, 모든 버전
++       entry .pureFunctions   `-language:experimental.pureFunctions`, 3.3부터 3.6까지
++       entry .captureChecking   `-language:experimental.captureChecking`, 3.3부터 3.6까지
++       entry .modularity   `-language:experimental.modularity`, 3.5와 3.6
++       entry .namedTuples   `-language:experimental.namedTuples`, 3.5와 3.6
++       entry .genericNumberLiterals   `-language:experimental.genericNumberLiterals`, 모든 버전
++       entry .betterMatchTypeExtractors   `-language:experimental.betterMatchTypeExtractors`, 3.5와 3.6
++       entry .quotedPatternsWithPolymorphicFunctions   `-language:experimental.quotedPatternsWithPolymorphicFunctions`, 3.6
++       entry .betterFors   `-language:experimental.betterFors`, 3.6

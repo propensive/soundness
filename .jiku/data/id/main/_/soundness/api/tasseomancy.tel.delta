@@ -1,0 +1,478 @@
+jiku 2 language
+
+@ 0 16 0 13e22056b4a2d0e1198d61f81d27ab8b
++     - Bentuknya ada dalam tipe. `Series[x, y]` adalah serangkaian titik yang bernama; tipe
++       absisnya menentukan sumbu: `Text`, enum, atau `Chart.Category` bersifat `Categorical`,
++       sedangkan angka, `Duration`, `Instant`, atau `Quantity` apa pun bersifat `Continuous`.
++       `Samples[y]` adalah pengukuran mentah, `Chart.Estimate` adalah nilai beserta intervalnya,
++       `Noted` adalah nilai beserta catatannya, dan `Dag` dari node `Weighted` dan `Progressive`
++       adalah graf dependensi.
++     - Jenis adalah sebuah nilai — `Bars()`, `StackedBars()`, `Lines()`, `Scatter()`, `Pie()`,
++       `Histogram()`, `Boxes()`, atau `Annulus()` — dan `data.chart(kind)` hanya dapat
++       dikompilasi jika sebuah instans `Plottable` menyatakan bahwa jenis itu dapat menggambar
++       bentuk data: grafik lingkaran dari tiga seri atau garis melalui label kategori adalah galat
++       kompilasi.
++     - Pencocokan — rentang, transformasi, dan gradasi setiap sumbu — dipilih oleh sebuah
++       `Calibration` yang ditentukan menurut tipe nilai sumbu, dan dapat ditimpa oleh given dalam
++       cakupan, impor dari `calibrations`, atau argumen untuk jenis grafik. Hasilnya adalah
++       `Scale` atau `Bands`: data polos, dan itulah yang memungkinkan sebuah grafik mengetahui
++       apakah data baru masih muat pada sumbunya.
++     - Gaya adalah nilai `Chart.Style` — secara bawaan `Chart.Standard` — dengan satu metode
++       untuk setiap komponen yang digambar, sebuah `ChartPalette` berisi warna yang dinamai
++       menurut peran, dan sebuah `FontMetric` yang mengukur teks untuk tata letak.
+
+@ 0 15 0 0b4d606da576c8551e93c8470c9d5c62
++         `#point` jangkar sebuah label, beserta `Lettering.Anchor` dan `Lettering.Baseline` yang
++         meletakkan teks di sisi yang tepat dari titik itu. `Chart.Cartesian#tickLabel`,
++         `#pointLabel`, dan `Pie.Style#wedgeLabel` menerimanya: posisinya dipilih oleh cartouche,
++         karena sebuah label mungkin telah dipindahkan ke sisi lain titiknya, atau menjauh dari
++         titik itu dengan garis penunjuk, untuk menghindari tabrakan; sebuah gaya menggambar teks
++         di `at.point` dengan `at.anchor` dan `at.baseline`, sambil menerapkan transformasinya
++         sendiri pada titik itu.
++     entry .of   penambatan untuk `Caption.Position` cartouche yang telah ditempatkan
++         Teks di sebelah timur titiknya dimulai di sana dan dipusatkan secara vertikal padanya;
++         teks di sebelah barat berakhir di sana; teks di sebelah utara duduk di atasnya (garis
++         dasar alfabetis) dan teks di sebelah selatan menggantung darinya; tambatan diagonal
++         menggabungkan keduanya, dan `Center` berada di tengah dan di tengah.
++     entry #point   titik jangkar, dalam koordinat gambar
++     entry #anchor   `text-anchor`: apakah titik itu adalah awal, tengah, atau akhir teks
++     entry #baseline   `dominant-baseline`: garis glif mana yang terletak pada titik itu
++   entry .Style   yang dimiliki bersama setiap jenis grafik: kanvas, fon, legenda, dan cara komponen umum digambar
+
+@ 0 31 0 1eb75621d0b7e1eb0853c30537c1bf8b
++     entry .standard   gaya bawaan tanpa impor: `Chart.Standard()`
++         Sebuah given objek pendamping, sehingga `Chart.Standard` apa pun (atau gaya lain) yang
++         diberikan dalam cakupan leksikal mengalahkannya.
++     entry #width   lebar gambar, dalam piksel
++     entry #height   tinggi gambar, dalam piksel
++     entry #inset   margin antara tepi gambar dan apa pun yang digambar, dalam piksel
++     entry #font   fon yang dipakai untuk setiap deret teks, sebuah `Font in Web`
++     entry #fontSize   ukuran huruf, dalam piksel, yang menjadi dasar jarak antarkomponen
++     entry #legend   letak legenda, sebuah `Chart.Legend`
++     entry #gap   satuan jarak antarkomponen: empat persepuluh ukuran fon
++     entry #fontStyle   CSS untuk deret teks dalam sebuah warna: `font-size` dan `fill`
++         Face itu sendiri tidak ada di sini; face adalah `font` milik teks. Sebuah penimpaan dapat
++         menambahkan properti, seperti letter-spacing atau ketebalan.
++     entry #lettering   menempatkan deret teks pada sebuah titik: setiap label, judul, dan entri legenda melewati ini
++         Membuat `Lettering` savagery pada posisi itu dengan jangkar, garis dasar, `#fontStyle`
++         dari warna, `#font` milik gaya, dan transformasi apa pun. Menimpanya mengubah gaya semua
++         teks grafik sekaligus; hook yang lebih spesifik (`tickLabel`, `legendLabel`, …)
++         memanggilnya.
++     entry #backdrop   figur di belakang segalanya: persegi panjang dalam warna latar belakang palet
++         Digambar pertama, sebagai bagian `backdrop`, sehingga teks palet gelap tidak ditempatkan
++         di atas putihnya halaman. Timpa untuk mengembalikan `Nil` bagi grafik transparan.
++     entry #legendLineHeight   tinggi satu entri legenda: 1,6 kali ukuran fon
++     entry #swatchSize   sisi contoh warna legenda: ukuran fon
++     entry #swatch   sampel warna di samping nama entri legenda: secara bawaan persegi yang terisi
++         Menerima sudut kiri atas contoh warna, warna seri, dan indeksnya, sehingga sebuah gaya
++         dapat menggambar sampel garis untuk satu seri dan kotak untuk seri lain.
++     entry #legendLabel   nama entri legenda, ditempatkan di sebelah kanan contoh warnanya
++     entry #leader   garis dari label yang harus menjauh dari titiknya kembali ke titik itu
++         Secara bawaan polyline bergores satu piksel. Catatan sebuah titik, atau persentase irisan
++         grafik lingkaran, dipindahkan menjauh dengan garis penunjuk bila setiap sisi titiknya
++         sudah terisi; timpa ini untuk mengubah gaya atau meniadakan garis itu.
++   entry .Cartesian   yang dimiliki bersama setiap grafik dengan absis dan ordinat: sumbu, grid, judul, penanda
+
+@ 0 41 0 00ffe8847baa828707377af59d3ff735
++     entry #pitch   ruang yang dibutuhkan satu gradasi di sepanjang sumbu, dalam piksel: berapa banyak tick yang didapat sumbu
++         Sumbu sepanjang `L` diberi anggaran `L / pitch` gradasi; penggaris memilih langkah bulat
++         di dalamnya, dan absis yang labelnya masih akan bertumpang tindih diberi lebih sedikit.
++     entry #tickLength   seberapa jauh tick memanjang melewati garis sumbu, dalam piksel
++     entry #grid   apakah garis grid digambar pada gradasi mayor
++     entry #abscissaTitle   judul untuk absis, atau `Unset` untuk judul yang disediakan tipenya
++         Sumbu kuantitas diberi judul menurut dimensi dan satuannya, `distance / m`, dari tipenya;
++         judul yang diberikan di sini menggantikan nama tetapi mempertahankan satuan:
++         `tide height / m`.
++     entry #ordinateTitle   judul untuk ordinat, atau `Unset` untuk judul yang disediakan tipenya
++     entry #strokeWidth   lebar garis seri dan median box plot, dalam piksel
++     entry #markerRadius   jari-jari penanda sebuah titik, dalam piksel
++     entry #axisLine   garis sebuah sumbu, dari satu ujung ke ujung lainnya
++     entry #arrowhead   tanda di ujung jauh sebuah sumbu; secara bawaan tidak ada
++     entry #axisBreak   tanda di ujung asal sumbu linear yang rentangnya tidak mencakup nol; secara bawaan tidak ada
++         Hanya dipanggil untuk skala linear yang dimulai di atas nol atau berakhir di bawahnya,
++         yaitu kasus ketika pembaca mungkin mengira sumbu dimulai dari nol.
++     entry #gridLine   garis grid yang melintasi plot pada gradasi mayor, jika `#grid` diaktifkan
++     entry #tick   tanda tick pada sebuah gradasi: ke bawah dari absis, ke kiri dari ordinat
++         `major` bernilai false untuk gradasi minor tanpa label, seperti kelipatan `2`–`9` pada
++         sumbu logaritmik.
++     entry #tickLabel   label sebuah gradasi, pada penambatan yang dipilih penataan
++         Ditempatkan melewati tick-nya sejauh `tickLength + gap`: di bawah tick absis, di samping
++         tick ordinat. Label yang akan bertumpang tindih dengan tetangganya disembunyikan alih-alih
++         digambar. Penimpaan yang memutar atau memindahkan label juga harus menimpa `#labelRoom`,
++         agar tata letak menyediakan ruang yang tepat.
++     entry #labelRoom   ruang yang diambil tick dan label sebuah sumbu di luar garisnya, yang disediakan tata letak
++         Untuk absis, tick, celah, dan satu baris teks; untuk ordinat, tick, celah, dan label
++         terlebar sebagaimana diukur oleh `FontMetric` dalam cakupan.
++     entry #titleRoom   ruang yang diambil judul sumbu: 1,6 kali ukuran fon
++     entry #axisTitle   judul sebuah sumbu: di bawah bagian tengah absis, atau tegak di samping ordinat
++         Judul ordinat ditempatkan di tepi kiri gambar, diputar sembilan puluh derajat berlawanan
++         arah jarum jam terhadap jangkarnya.
++     entry #marker   tanda pada sebuah titik: lingkaran terisi berjari-jari `#markerRadius`
++         Menerima indeks seri, sehingga penanda dapat berbeda per seri.
++     entry #errorBar   batang dari batas bawah sebuah nilai hingga batas atasnya, dengan tutup
++         Digambar untuk sebuah `Estimate`: garis vertikal di antara `top` dan `bottom` serta tutup
++         horizontal dengan setengah lebar `cap` di setiap ujung, dalam warna sumbu palet.
++     entry #pointLabel   catatan yang dibawa nilai `Noted`, ditempatkan di samping penandanya
++         Secara bawaan di sebelah kanan, atau di sisi mana pun yang ditemukan penataan bebas dari
++         label, penanda, dan garis lain, pada `Chart.Anchoring` yang diberikan.
++   entry .Standard   gaya bawaan setiap jenis grafik, sebagai case class berisi parameter bernama
+
+@ 0 10 0 1ea757ae3d2bbe040d999cd014c371e0
++         Apa yang dibuat `Series#categorical` dari absis numerik, atau apa pun yang dibungkus
++         secara manual: `Category(42)` memiliki label `t"42"`. Sebuah `Category` bersifat
++         `Categorical` melalui `#label`-nya.
++     entry .apply   `Category(value)`: kategori yang diberi label dengan nilai apa pun yang dapat ditampilkan
++     entry #label   labelnya, sebagai teks
++   entry .Estimate   nilai beserta interval tempat nilai itu diyakini berada, digambar dengan error bar atau pita
++       `Estimate(value, lower, upper)`: rata-rata dengan interval kepercayaannya, median dengan
++       kuartilnya. Nilai ini `Continuous` melalui `value`-nya, dengan `bounds` berupa
++       `(lower, upper)`, sehingga grafik sebar atau grafik batang menggambar error bar melalui
++       setiap nilai (`Chart.Cartesian#errorBar`) dan grafik garis mengisi pita tembus cahaya di
++       antara batas-batasnya (`Lines.Style#band`); batas-batas itu juga diperhitungkan dalam
++       bentangan sumbu, sehingga seluruh interval berada pada sumbu.
+
+@ 0 1 0 08c53c1861536a7a0011fac29e2396e8
++ entry .Series   satu rangkaian titik yang bernama: satuan data yang dapat dipasangkan dengan sebuah jenis grafik
+
+@ 0 7 0 1ae1e1406221b5c706ba5aae8c827ddc
++       `Series[x, y]` adalah sebuah nama dan sebuah `Sequence` pasangan `(x, y)`. Tipe absis
++       menentukan sumbu: `Text`, enum, atau `Chart.Category` bersifat `Categorical` dan cocok untuk
++       `Bars`, `StackedBars`, dan `Pie`; angka, `Duration`, `Instant`, atau `Quantity` bersifat
++       `Continuous` dan cocok untuk `Lines` dan `Scatter`. Ordinat selalu `Continuous`, dan dapat
++       berupa `Chart.Estimate` (digambar dengan error bar atau pita) atau nilai `Noted` (diberi
++       label di samping penandanya). Beberapa seri adalah koleksi apa pun darinya — sebuah `List`,
++       `Set`, atau `Sequence` — karena instans `traversable` milik jenis-jenis grafik mencakup apa
++       pun yang dapat ditelusuri sebagai seri.
+
+@ 0 28 0 1a4c237d3585df5f11c9cc38340c5cff
++   entry .int   sebuah `Int` menurut nilainya
++   entry .long   sebuah `Long` menurut nilainya
++   entry .double   sebuah `Double` menurut dirinya sendiri
++   entry .float   sebuah `Float` menurut nilainya
++   entry .f64   sebuah `F64` hypotenuse menurut nilainya
++   entry .quantity   `Quantity` apa pun, menurut besarnya dalam satuannya sendiri, yang menamai dan memberi judul sumbu
++       Sebuah given inline: satuan dan dimensi kuantitas dibaca dari tipe di tempat grafik
++       dibuat, sehingga sumbu bertipe `Quantity[Metres[1]]` berjudul `distance / m` dan sumbu
++       bernilai `Metre/Second` berjudul `velocity / m·s¯¹`, dengan satuan ditulis seperti di
++       mana pun dalam Soundness. `abscissaTitle` atau `ordinateTitle` milik sebuah gaya
++       menggantikan namanya dan mempertahankan satuannya. `.duration` yang lebih spesifik
++       didahulukan untuk detik.
++   entry .QuantityContinuous   kelas di balik `.quantity`: sebuah `Continuous` untuk satu tipe `Quantity` beserta notasinya
++       Diberi nama alih-alih anonim, karena jika tidak, given inline akan menduplikasi kelas itu
++       di setiap lokasi ekspansi. Biasanya tidak ditulis oleh pengguna.
++   entry .duration   sebuah `Duration` aviation, menurut detiknya, pada sumbu bertahap jam yang berjudul `time`
++       Notasinya adalah `Spacing.Sexagesimal` dan `Labelling.Interval`: gradasi jatuh pada
++       detik, setengah menit, menit, jam, dan membawa satuannya sendiri, `250ms`, `1m30s`.
++   entry .instant   sebuah `Instant` aviation, menurut detiknya sejak epoch, dilabeli sebagai waktu dalam sehari
++       Apa pun resolusi lini waktunya. Notasinya seksagesimal dengan `Labelling.Clock`, sehingga
++       gradasi terbaca `01:01:01`, dalam UTC.
++   entry .estimate   sebuah `Estimate` menurut nilainya, dengan intervalnya sebagai batas
++   entry .noted   nilai `Noted` menurut nilainya, dengan catatannya sebagai anotasi
++   entry #position   letak nilai pada sumbu, sebagai bilangan
++   entry #bounds   interval di sekitar nilai, atau `Unset`
++       Digambar sebagai error bar atau pita, dan disertakan dalam rentang sumbu.
++   entry #annotation   catatan untuk ditempatkan di samping penanda nilai, atau `Unset`
++   entry #notation   bagaimana sumbu bertipe ini diberi jarak, dilabeli, dinamai, dan diberi satuan: sebuah `Scale.Notation`
++       Jarak desimal dengan bilangan polos dan tanpa nama atau satuan, kecuali ditimpa.
+
+@ 0 3 0 1cc99213be13032f1aff4e9f44578a1c
++       `Bars(ordinate = calibrations.logarithmicCalibration)` menetapkan kalibrasi ordinat
++       khusus untuk grafik ini; jika tidak, given `Calibration` untuk `y` yang berlaku. Bagian-bagian
++       gambarnya adalah `backdrop`, `grid`, `abscissa`, `ordinate`, `series-0`, …, `legend`.
+
+@ 0 4 0 1292b696c6bc0c3919ab6764bf6c5392
++   entry .Fit   pencocokan grafik batang: kategori-kategori sebagai `#bands` dan `Scale` ordinat
++     entry #bands   `Bands` dari absis: satu per kategori, menurut urutan kemunculan pertama
++     entry #ordinate   `Scale` ordinat, berjangkar pada nol
++   entry .Style   komponen-komponen grafik batang di luar sumbu: batang-batangnya, dan celah di dalam sebuah pita
+
+@ 0 12 0 1e91be3138666d1404694f750dd2d81f
++         Menurunkan `Chart.Cartesian`. `StackedBars.Style` dan `Histogram.Style` pada gilirannya
++         menurunkan ini, sehingga penimpaan `bar` berlaku untuk ketiga jenis itu.
++     entry #barGap   pecahan pita sebuah kategori yang dibiarkan kosong di sekitar kelompok batangnya
++         `0.25` dalam `Chart.Standard`: kelompok itu menempati tiga perempat pita.
++     entry #bar   satu batang, dari sudut kiri atasnya beserta lebar dan tingginya, dalam warna seri
++         Secara bawaan berupa `Rectangle` yang diisi. Sudutnya adalah puncak batang positif, atau
++         garis nol batang negatif, sehingga persegi panjang itu selalu memanjang ke bawah.
++   entry .series   satu seri kategoris dapat diplot sebagai batang
++       Membutuhkan `x is Categorical`, `y is Continuous`, dan `y is Calibration`.
++   entry .traversable   koleksi apa pun yang dapat ditelusuri oleh seri kategoris dapat diplot sebagai batang
++       Bukti penelusuran di-resolve lebih dulu, karena itulah yang menentukan `x` dan `y`.
++   entry #ordinate   kalibrasi untuk ordinat, atau `Unset` untuk kalibrasi yang diberikan bagi tipe nilai
+
+@ 0 2 0 19734e5fbe5e14ed1fd76c0e999dd648
++       `Lines(abscissa = …, ordinate = …)` menetapkan kalibrasi untuk salah satu sumbu khusus
++       untuk grafik ini, dan begitulah dua sumbu bertipe sama dikalibrasi secara berbeda.
+
+@ 0 4 0 1c1e665ac13cf0951e8f6ff6b1b40bb6
++   entry .Fit   pencocokan grafik garis: skala `#abscissa` dan `#ordinate`
++     entry #abscissa   `Scale` absis, atas rentang posisi-posisinya
++     entry #ordinate   `Scale` ordinat, atas rentang posisi-posisi dan interval-intervalnya
++   entry .Style   komponen-komponen grafik garis di luar sumbu: garis, pita, dan penanda
+
+@ 0 14 0 0a28255497c249961392a9a9a764f05b
++         Menurunkan `Chart.Cartesian` dengan `#markers` dan `#smoothing` sebagai parameter dan
++         tiga hook. Warna dan indeks sebuah seri diteruskan ke masing-masing, sehingga garis
++         dapat berbeda menurut seri.
++     entry #markers   apakah penanda digambar pada setiap titik
++     entry #smoothing   seberapa banyak garis dihaluskan: rasio derau pengukuran terhadap derau proses Kalman
++         Nol menggambar garis melalui titik-titik; rasio yang lebih besar kurang memercayai setiap
++         pengukuran dan lebih banyak menghaluskan. Lihat `Kalman.smooth`.
++     entry #line   garis yang melalui titik-titik sebuah seri: polyline yang digoreskan dengan `strokeWidth`
++     entry #band   area di antara batas atas dan batas bawah sebuah seri: polyline tertutup yang diisi dengan opasitas 20%
++         Titik-titiknya berjalan sepanjang batas atas lalu kembali sepanjang batas bawah.
++     entry #lineMarker   penanda pada sebuah titik, jika `#markers` diatur: `marker` secara bawaan
++   entry .series   satu seri dengan sumbu kontinu dapat diplot sebagai garis
++   entry .traversable   koleksi apa pun yang dapat ditelusuri oleh seri semacam itu dapat diplot sebagai garis
++   entry #abscissa   kalibrasi untuk absis, atau `Unset` untuk kalibrasi yang diberikan bagi tipenya
++   entry #ordinate   kalibrasi untuk ordinat, atau `Unset` untuk kalibrasi yang diberikan bagi tipenya
+
+@ 0 11 0 0601f36fb61efb7c185dce7c4f2c1d0d
++     entry .of   ringkasan dari sebuah urutan nilai, diurutkan dan diinterpolasi
++     entry #minimum   nilai terkecil
++     entry #lowerQuartile   nilai pada seperempat jalan melalui nilai-nilai yang terurut
++     entry #median   nilai tengah
++     entry #upperQuartile   nilai pada tiga perempat jalan
++     entry #maximum   nilai terbesar
++   entry .Fit   pencocokan box plot: set-set sebagai `#bands`, `Scale` ordinat, dan `#summaries` setiap set
++     entry #bands   `Bands` dari absis, satu per set sampel, menurut nama
++     entry #ordinate   `Scale` ordinat, mencakup nilai ekstrem setiap set
++     entry #summaries   satu `Boxes.Summary` per set, menurut urutan set
++   entry .Style   komponen-komponen box plot di luar sumbu: kotak, whisker, tutup, dan median
+
+@ 0 10 0 18f50cd499b27cd503dee585054eb359
++         Menurunkan `Chart.Cartesian`. Whisker, tutup, dan median digambar dalam warna sumbu
++         palet; kotaknya dalam warna seri.
++     entry #boxGap   pecahan pita sebuah set yang dibiarkan kosong di sekitar kotaknya: `0.25` secara bawaan
++     entry #box   kotak di antara kuartil-kuartil: persegi panjang yang diisi
++     entry #whisker   garis dari sebuah kuartil ke nilai ekstrem
++     entry #whiskerCap   palang pendek pada nilai ekstrem
++     entry #median   garis melintang kotak pada median, digoreskan dengan `strokeWidth`
++   entry .samples   satu set sampel dapat diplot sebagai box plot
++   entry .traversable   koleksi apa pun yang dapat ditelusuri oleh set sampel dapat diplot sebagai box plot
++   entry #ordinate   kalibrasi untuk ordinat, atau `Unset` untuk kalibrasi yang diberikan bagi tipe nilai
+
+@ 0 1 0 08e660224073c5f114695e1d251776c1
++ entry .Pie   bagian-bagian dari keseluruhan: satu seri, setiap kategori berupa irisan yang sebanding dengan nilainya
+
+@ 0 6 0 0ee9f8de6a802d9f102446782328a945
++       Jenis grafik untuk tepat satu `Series[x, y]`, dengan `x` bersifat `Categorical` dan `y`
++       bersifat `Continuous`; koleksi seri tidak dapat diplot sebagai pie. Irisan-irisan
++       berjalan searah jarum jam dari atas, masing-masing menyapu porsinya dari total nilai-nilai
++       yang tidak negatif, dengan persentasenya ditempatkan di dalamnya (atau dipindahkan ke luar
++       dengan garis penunjuk bila label tetangganya menghalangi) bila porsinya setidaknya sebesar
++       `labelThreshold` milik gaya. Pie tidak memiliki sumbu dan tidak membutuhkan `Calibration`.
+
+@ 0 4 0 0120e3446ae83ed70cf1fda5829f4799
++       `Chart.Standard(hole = 0.3)` melubangi bagian tengahnya hingga tiga persepuluh jari-jari.
++       Bagian-bagian gambarnya adalah `backdrop`, `wedges`, dan `legend`. Pie tidak memiliki sumbu
++       yang perlu dipertahankan, sehingga sebuah revisi mempertahankan pencocokannya — dan hanya
++       mengganti `wedges` — selama kategorinya sama, dan menggambar ulang jika tidak.
+
+@ 0 4 0 0c90ad492a63d8641bf0aa866cdc1ac6
++   entry .Fit   pencocokan pie: `#labels` kategori secara berurutan dan `#total` yang mereka bagi
++     entry #labels   kategori-kategori, menurut urutan seri
++     entry #total   jumlah nilai-nilai yang tidak negatif
++   entry .Style   komponen-komponen pie: irisan-irisannya dan label persentasenya
+
+@ 0 11 0 0d5f433646e046441850d7d1e7672394
++         Menurunkan `Chart.Style` (bukan `Chart.Cartesian`). `Chart.Standard` menyediakan `hole`.
++     entry #hole   pecahan jari-jari yang dilubangi dari tengah: `0.0` untuk pie penuh
++         Dipotong ke `[0, 0.95]`. Irisan-irisan pie berlubang adalah cincin yang dipotong menurut
++         aturan even-odd.
++     entry #labelThreshold   porsi terkecil dari keseluruhan yang dibutuhkan sebuah irisan agar persentasenya ditempatkan: `0.04`
++     entry #wedge   satu irisan, dari operasi-operasi path garis luarnya, dalam warna seri
++         Sebuah `Outline` yang diisi dengan `fill-rule: evenodd`, sehingga irisan berlubang
++         mempertahankan lubangnya. Operasi-operasinya didaftar dari terakhir ke pertama,
++         sebagaimana `Outline` menyimpannya.
++     entry #wedgeLabel   persentase sebuah irisan, pada penjangkaran yang dipilih oleh penataan
++         Diletakkan di tengah irisan bila tempat itu bebas dari label lain, atau dipindahkan ke
++         luar dengan garis penunjuk bila tidak.
++   entry .series   satu seri kategoris dapat diplot sebagai pie
+
+@ 0 1 0 12f074268f4e474211e04fa1a4fdb787
++ entry .Annulus   graf dependensi sebagai pita-pita konsentris: satu per peringkat, setiap node berupa sektor yang diisi sejauh ia telah selesai
+
+@ 0 10 0 1a09f38f5e1089a60e438a669e1248fd
++       Jenis grafik untuk `Dag[node]` acyclicity yang node-nodenya bersifat `Weighted` dan
++       `Progressive`, dengan sebuah `Ranking` dalam cakupan (bawaan objek pendamping milik
++       acyclicity; `import rankings.balancedRanking` menggambar setiap node sedekat mungkin
++       dengan node-node yang bergantung padanya). Node-node yang tidak bergantung pada apa pun
++       membentuk pita terdalam, setiap pita berikutnya berisi node-node satu peringkat lebih ke
++       luar, sehingga sebuah build terisi dari tengah ke luar. Sektor sebuah node menyapu sudut
++       yang sebanding dengan bobotnya dalam peringkatnya, diurutkan sehingga ia berada di atas
++       dependensi-dependensi yang menariknya, dan sebuah pita setebal porsi peringkatnya dari
++       total bobot. Sektor terisi searah jarum jam sejauh node itu telah selesai, dengan sisanya
++       dalam warna yang diredam; warnanya adalah warna pertama palet yang diberi bayangan menurut
++       letak sektor itu. Annulus tidak memiliki label, sumbu, maupun legenda.
+
+@ 0 4 0 1c3a815166634d4800e869f59b1c371d
++       Bagian-bagian gambarnya adalah `backdrop` dan `rank-0`, `rank-1`, …, masing-masing berupa
++       kelompok path `sector-N` dan `sector-N-rest`. Pencocokannya hanya bergantung pada bentuk dan
++       bobot graf, sehingga ia bertahan untuk graf berbentuk sama yang node-nodenya hanya
++       mengalami kemajuan, dan sebuah revisi hanya mengganti pita-pita yang sektornya terisi
++       lebih jauh.
+
+@ 0 6 0 10158b57351c367105065a12f44f918d
++         Sudut dalam radian, searah jarum jam dari utara.
++     entry #node   node-nya
++     entry #start   sudut awal sektor
++     entry #end   sudut akhir sektor
++     entry #size   bobot yang dipakai untuk menata sektor itu
++   entry .Band   pita sebuah peringkat, dihitung ke luar dari tengah, beserta tepi-tepi dan sektor-sektornya
+
+@ 0 6 0 137c5c67efc120a4195fb947f4453ca8
++         `#inner` dan `#outer` adalah pecahan dari jarak antara lubang dan pinggiran.
++     entry #rank   peringkat, dari `0` di tengah
++     entry #inner   tepi dalam, sebagai pecahan dari jari-jari yang dapat dipakai
++     entry #outer   tepi luar, sebagai pecahan dari jari-jari yang dapat dipakai
++     entry #sectors   sektor-sektor peringkat itu, menurut urutan penggambaran
++   entry .Fit   segala hal yang tetap di sepanjang revisi: `#bands`
+
+@ 0 3 0 0c218c9188a3bb0711c8d394d44717cf
++         Tingkat penyelesaian tidak ada di sini; ia dibaca dari node-node pada setiap penggambaran.
++     entry #bands   pita-pita, yang terdalam lebih dulu
++   entry .Style   komponen-komponen annulus: bagian selesai dan sisa setiap sektor, serta nat-nya
+
+@ 0 11 0 04864213c63196c003b46ccf17757ddb
++         Menurunkan `Chart.Style`. `Chart.Standard` menyediakan `hole`, `sectorGap`, dan `bandGap`.
++     entry #hole   pecahan jari-jari yang dilubangi dari tengah, sama dengan `Pie.Style`
++     entry #sectorGap   lebar dalam piksel nat di antara sektor-sektor yang bertetangga
++     entry #bandGap   lebar dalam piksel nat di antara pita-pita yang bertetangga
++     entry #shade   warna sebuah sektor menurut posisinya, dari warna pertama palet
++         `x` dan `y` berjalan dari -1 di kiri atau bawah annulus hingga 1 di kanan atau atas: hue
++         berputar tiga puluh derajat dari kiri ke kanan, dan dari bawah ke atas warnanya beralih
++         dari seperlima lebih gelap, melalui hue murni, ke seperlima lebih terang.
++     entry #sector   bagian selesai dari sektor sebuah node, dari operasi-operasi path-nya: `sector-N`
++     entry #remainder   bagian yang belum selesai, dalam warna yang diredam: `sector-N-rest`
++   entry .dag   sebuah `Dag` dengan node-node berbobot dan progresif dapat diplot sebagai annulus, dengan syarat ada `Ranking`
+
+@ 0 1 0 127db07e98b1daba1b702d78e6481df2
++ entry .Gradation   satu tanda pada sumbu: letaknya, sebagai pecahan dari panjang sumbu, dan labelnya
+
+@ 0 6 0 032f48e6c221e6cb0c7fb61537e086cd
++       `Gradation(position, label, major = true)`. Gradasi minor — kelipatan `2`–`9` di antara
++       dekade-dekade sumbu logaritmik — memiliki label kosong, digambar sebagai tick tanpa label,
++       dan tidak mendapat garis grid.
++   entry #position   posisi tanda, dari `0.0` di awal sumbu hingga `1.0` di ujungnya
++   entry #label   teks label, kosong untuk gradasi minor
++   entry #major   apakah tanda itu diberi label dan garis grid
+
+@ 0 8 0 155be3a851481a381a5fa97a210c8d67
++   entry #categories   label-label kategori, menurut urutan kemunculan pertama
++   entry #count   jumlah pita
++   entry #width   porsi satu pita dari sumbu: `1.0/count`, atau `1.0` jika tidak ada pita
++   entry #centre   posisi tengah sebuah pita, dari indeksnya
++   entry #index   pita dari sebuah label, atau `Unset` jika label itu bukan kategori
++   entry #gradations   satu gradasi mayor per kategori, di tengahnya, dilabeli dengan kategori itu
++       Anggarannya diabaikan: setiap kategori ditandai. Tata letaknya menyembunyikan label yang
++       akan bertumpang tindih dengan tetangganya.
+
+@ 0 1 0 01d1f94c6dadbc4e049c7daad52fd9e3
++ entry .Scale   sumbu numerik yang telah dicocokkan: rentangnya, transformasinya, dan bagaimana ia diberi gradasi dan label
+
+@ 0 6 0 08ed0b7fee80f62f1ef363829c540524
++       `Scale(lower, upper, transform, notation)` adalah data biasa, dan itulah yang memungkinkan
++       grafik mengetahui apakah titik baru masih muat pada sumbu yang digunakan untuk
++       menggambarnya (`#accommodates`). Sebuah `Calibration` menghasilkannya dari rentang data;
++       `#unit` menempatkan nilai di sepanjangnya; dan `#gradations` memilih langkah-langkah bulat
++       untuk sebuah anggaran — kelipatan 1, 2, dan 5 di sepanjang dekade untuk notasi desimal,
++       langkah jam (detik, setengah menit, jam, hari) untuk seksagesimal, pangkat sepuluh dengan
++       tanda-tanda minor pada kelipatannya untuk skala logaritmik.
+
+@ 0 3 0 0b7fefeeba2774a804acbc281de29377
++       Objek pendampingnya menyimpan pemformatan bilangan yang digunakan label — `.step`,
++       `.format`, `.interval`, `.clock` — yang berupa desimal tetap berdasarkan langkahnya
++       alih-alih `DecimalConverter`, karena label gradasi adalah kelipatan dari langkah yang
++       diketahui.
+
+@ 0 15 0 13ab0bd29ac3dc0a0b1db2a3c15959da
++   entry .Transform   bagaimana posisi mengikuti dari nilai: `Linear`, `Logarithmic`, atau `Exponential(curvature)`
++       Linear sebanding dengan nilainya; logaritmik dengan logaritmanya, dengan nilai pada atau
++       di bawah nol tidak memiliki posisi dan dipotong ke awal sumbu; eksponensial dengan
++       eksponensialnya, yang membuka bagian atas rentang sehingga perbedaan kecil di antara
++       nilai-nilai besar tampak. Pada sumbu eksponensial, gradasi tetap jatuh pada interval nilai
++       yang teratur, seperti pada sumbu linear; jaraknyalah yang membesar. `curvature` adalah
++       rentang eksponen di sepanjang sumbu: bagian atas direntangkan `e^curvature` kali sebanyak
++       bagian bawah.
++   entry .Spacing   bagaimana gradasi diberi jarak pada skala linear: `Decimal` atau `Sexagesimal`
++       Langkah desimal adalah 1, 2, dan 5 kali pangkat sepuluh, sebagaimana bilangan dibaca;
++       langkah seksagesimal adalah langkah waktu jam, dari satu milidetik hingga satu hari, dan
++       hari desimal sesudahnya.
++   entry .Labelling   bagaimana nilai sebuah gradasi ditulis: `Number(suffix)`, `Interval`, atau waktu `Clock`
++       `Number(t"")` menulis `250`; `Interval` menulis detik sebagai `250ms`, `2m30s`, `1h05m`;
++       `Clock` menulis detik sejak epoch sebagai `HH:MM:SS` dalam UTC.
++   entry .Notation   bagaimana sumbu bertipe tertentu dibaca: jarak, pelabelan, nama, dan satuan
+
+@ 0 43 0 0e05d426fa4789431f48bfb7dea97bca
++         berpindah dari instans `Continuous` melalui `Calibration#scale` ke dalam `Scale`. Nama
++         dan satuan membentuk judul sumbu — `distance / m` — kecuali gaya memberikan judul,
++         dalam hal itu satuannya ditambahkan pada judul tersebut.
++     entry #spacing   langkah desimal atau seksagesimal
++     entry #labelling   bagaimana setiap gradasi ditulis
++     entry #name   sebutan bagi kuantitas itu — `distance`, `time` — atau `Unset`
++     entry #unit   satuan nilai-nilainya — `m`, `kg·s¯²` — atau `Unset`
++     entry #title   judul sumbu: judul yang diberikan atau namanya, dengan ` / unit` ditambahkan jika ada
++         `Unset` jika tidak ada judul, nama, maupun satuan, seperti untuk bilangan polos.
++   entry .step   yang terkecil dari 1, 2, dan 5 kali pangkat sepuluh yang tidak kurang dari sebuah langkah mentah
++       `Scale.step(1.9)` adalah `2.0`, `Scale.step(0.3)` adalah `0.5`; langkah mentah pada atau
++       di bawah nol menghasilkan `1.0`.
++   entry .sexagesimalStep   langkah jam terkecil yang tidak kurang dari sebuah langkah mentah, dalam detik
++       Dari satu milidetik melalui detik, seperempat dan setengah menit, menit, jam, dan setengah
++       hari hingga satu hari; di atas satu hari, kelipatan desimal dari satu hari. Di bawah satu
++       milidetik, `.step`.
++   entry .decimals   jumlah angka desimal yang dibutuhkan untuk menulis kelipatan sebuah langkah secara tepat
++       `0` untuk langkah `1.0` atau lebih, `1` untuk `0.5`, `2` untuk `0.05`.
++   entry .format   bilangan dengan jumlah angka desimal tetap: `format(2.5, 1)` adalah `2.5`
++       Bilangan bulat tidak memiliki titik (`format(1000.0, 0)` adalah `1000`), bilangan negatif
++       kecil mempertahankan nol di depannya (`-0.05`), dan nol adalah `0`.
++   entry .interval   detik sebagai interval singkat: `250ms`, `1.5µs`, `41s`, `1m30s`, `1h01m`, `3d02h`
++       Di bawah satu detik, satuannya menjaga bilangan tetap pendek dan nol di belakang
++       dipangkas; mulai dari satu menit, dua satuan terbesar dipasangkan, yang lebih kecil diberi
++       padding nol, dan dibuang bila dibulatkan menjadi nol (`2m`, bukan `2m00s`).
++   entry .clock   detik sejak epoch sebagai waktu dalam sehari, `HH:MM:SS`, dalam UTC
++   entry #lower   nilai di awal sumbu
++   entry #upper   nilai di ujung sumbu
++   entry #transform   posisi linear, logaritmik, atau eksponensial
++   entry #notation   `Scale.Notation` yang dipakai untuk memberi gradasi dan judul pada sumbu
++   entry #spacing   jarak milik notasi
++   entry #labelling   pelabelan milik notasi
++   entry #unit   letak sebuah nilai di sepanjang sumbu, sebagai pecahan dari panjangnya
++       `0.5` di mana pun pada rentang kosong; pada skala logaritmik, `0.0` untuk nilai pada atau
++       di bawah nol.
++   entry #accommodates   apakah sebuah nilai berada dalam `[lower, upper]`
++   entry #label   label sebuah nilai untuk langkah tertentu, dalam pelabelan skala
++   entry #gradations   tanda-tanda berlangkah bulat untuk sebuah anggaran: langkah terbesar yang menghasilkan kira-kira sebanyak itu
++       Skala linear atau eksponensial melangkah secara desimal atau seksagesimal sesuai jaraknya
++       dari kelipatan pertama pada atau di atas `lower`; skala logaritmik menandai pangkat-pangkat
++       sepuluh (setiap dekade ke-`stride` bila jumlah dekade melebihi anggaran) dan, bila
++       anggaran memungkinkan dua tanda per dekade, kelipatan `2`–`9` sebagai gradasi minor. Skala
++       logaritmik dengan `lower` yang tidak positif diberi gradasi secara linear.
+
+@ 0 1 0 0895e88bc313d1cc139a9a01e2a0c645
++ entry .ChartPalette   warna-warna yang dipakai grafik untuk menggambar, dinamai menurut peran masing-masing alih-alih menurut hue
+
+@ 0 6 0 0044b5e7b996b0270c8830cdd5141da8
++       Rentetan warna seri (diputar ulang bila serinya lebih banyak dari warnanya), sumbu dan
++       gradasinya, grid, tulisan, dan — sebagai `Palette` — latar belakang dan latar depan. Satu
++       gaya dapat ditampilkan di bawah palet apa pun. Bawaan tanpa impor adalah `.slate`, palet
++       terang dengan delapan hue yang dapat dibedakan; `palettes.solarizedDarkChartPalette` dan
++       `palettes.solarizedLightChartPalette` dipilih melalui impor, dan `.of` membuat palet dari
++       `Theme` iridescence.
+
+@ 0 10 0 0b618bceb5bbc9fb1c43ad1cf0790183
++   entry .slate   bawaan tanpa impor: palet terang dengan rentetan kategoris delapan hue
++       Given objek pendamping, yang diungguli oleh `import palettes.…` apa pun.
++   entry .of   palet dari `Theme` `Srgb`: warna-warnanya untuk seri, latar depannya untuk sumbu dan teks
++       Warna sumbu adalah latar depan yang dicampur tiga persepuluh jalan menuju latar belakang;
++       grid, 85% jalan.
++   entry #series   warna-warna untuk seri, secara berurutan
++   entry #axis   warna garis sumbu, tick, whisker, dan error bar
++   entry #grid   warna garis grid
++   entry #text   warna seluruh tulisan
++   entry #color   warna sebuah seri menurut indeks, berputar melalui `#series`; latar depan jika tidak ada
+
+@ 0 3 0 1091747993d3a4cb121362a48bd7cc81
++   entry .slateChartPalette   palet terang: latar belakang putih, teks dan sumbu abu-abu gelap, delapan hue yang berbeda
++   entry .solarizedDarkChartPalette   tema gelap Solarized: latar belakang biru-hitam pekat, delapan aksen Solarized
++   entry .solarizedLightChartPalette   tema terang Solarized: latar belakang krem, delapan aksen yang sama

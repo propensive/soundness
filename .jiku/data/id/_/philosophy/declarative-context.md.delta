@@ -1,0 +1,121 @@
+jiku 2 language
+
+@ 0 1 0 1bfc33e2edf2fc8f121308653215d922
++ # Konteks deklaratif
+
+@ 0 7 0 1d92e83ec686989c182a8572fbb330ee
++ Soundness mengonfigurasi perilaku secara deklaratif, melalui nilai kontekstual dalam cakupan,
++ bukan melalui argumen yang diteruskan secara manual atau flag yang dikonsultasikan pada waktu
++ eksekusi. Memilih format output, strategi galat, pengodean karakter, atau implementasi tertentu
++ adalah soal menghadirkan `given` yang tepat ke dalam cakupan, setelah itu pilihan tersebut berlaku
++ secara otomatis untuk semua yang ada dalam cakupan itu. Karena konfigurasinya deklaratif,
++ konfigurasi tersebut tidak bergantung pada alur kendali dan mudah dinalar: apa yang ada dalam
++ cakupan menentukan apa yang terjadi, di mana pun kode yang terdampak berjalan.
+
+@ 0 5 0 0ccd789078bba8931f8edef54dab7236
++ Kekuatan pendekatan ini adalah bahwa cakupan merupakan instrumen yang presisi. Given yang diimpor di
++ bagian atas berkas mengonfigurasi berkas itu; given yang dideklarasikan di dalam sebuah blok hanya
++ mengonfigurasi blok itu, menimpa pilihan yang lebih luas; dan blok `locally` membatasi sebuah
++ pengecualian pada beberapa baris saja.
++ [Cakupan terbatas](delimited-scopes.md#scope-is-a-precise-instrument) menunjukkan ketiganya dalam
++ satu contoh.
+
+@ 0 4 0 1df4daca083094a405998d73f5729c9a
++ Konfigurasi dapat dikomposisikan seperti kode yang dikonfigurasinya. Sebuah proyek mendefinisikan
++ pilihan bakunya sekali dan membagikannya dengan `export`, sehingga
++ `import myproject.conventions.*` membekali berkas mana pun dengan strategi galat, pengodean, dan
++ format milik tim — konfigurasi sebagai pustaka, diberi versi dan ditinjau layaknya pustaka.
+
+@ 0 8 0 15130699107ff7ce07eb333f08b1a870
++ Dua perangkat menjaga pendekatan ini tetap jujur. Nilai kontekstual yang merepresentasikan
++ kapabilitas atau konfigurasi memperluas penanda `Findable`, yang digunakan plugin kompiler
++ Soundness untuk membedakan konteks yang *dapat ditemukan* — hal-hal yang diharapkan disediakan
++ atau diimpor pengguna — dari mesin internal. Dan ketika sebuah given yang dibutuhkan tidak ada,
++ mengimpor `explainMissingContext` mengubah pesan kompiler yang polos "no implicit found" menjadi
++ diagnosis: ia mencari di classpath instans-instans yang *akan* memenuhi pencarian tersebut dan
++ menyebutkan impor yang menyediakannya, sehingga respons terhadap konteks yang hilang adalah impor
++ satu baris, bukan sesi arkeologi.
+
+@ 0 1 0 1f2cfe28048ef52a014414f319348b48
++ ## Apa yang masuk ke dalam cakupan
+
+@ 0 3 0 08ab6e64349664401a049f51916e12fc
++ Rentangnya patut dilihat sekaligus, karena keseragamannya itulah intinya. Satu mekanisme membawa
++ pilihan-pilihan yang dalam desain lain akan tersebar di antara argumen konstruktor, pengaturan
++ global, metode builder, dan flag waktu eksekusi:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 12 0 0a9d417d25c782ee1525af846ea40100
++ column  Pilihan
++ column  Impor
++ row  apa yang dilakukan sebuah kegagalan  `strategies.throwUnsafely`
++ row  bagaimana teks menjadi byte  `codepages.utf8Codepage`
++ row  bagaimana JSON dirender  `formatting.compactJsonFormatting`
++ row  bagaimana tanggal ditampilkan  `dateFormats.iso8601DateFormat`
++ row  bagaimana boolean ditampilkan  `affirmations.yesNoAffirmation`
++ row  di atas apa sebuah tugas berjalan  `threads.virtualThreads`
++ row  apa yang terjadi pada tugas yang belum selesai  `probates.cancelProbate`
++ row  transport HTTP mana yang digunakan  `httpBackends.soundnessHttp`
++ row  implementasi sistem berkas mana  `filesystemBackends.javaBaseFilesystem`
++ row  kalender mana yang dimaksud literal tanggal  `calendars.gregorianCalendar`
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 2 0 0f4325e2e28fd8fe0eb6619c2d9e23bf
++ Satu idiom untuk dipelajari, dan penalaran yang sama — "apa yang ada dalam cakupan menentukan apa
++ yang terjadi" — berlaku untuk semuanya.
+
+@ 0 1 0 051ff2ba1d0a5e911e96d25d468d9ce8
++ ## Penamaan membuat pilihan dapat dibaca
+
+@ 0 3 0 0338cae7de17808a12f362eb0e0255c4
++ Sebuah given dinamai menurut apa yang *dipilihnya*, bukan menurut tipenya, karena baris impor
++ itulah yang dilihat pembaca. `import strategies.throwUnsafely` mengatakan sesuatu tentang kode di
++ bawahnya; `import strategies.given` tidak.
+
+@ 0 4 0 1f2308d40559540504acf589b86bbe3d
++ Inilah sebabnya konvensi lebih penting di sini daripada di tempat lain: nilai kontekstual
++ digunakan tanpa ditulis di tempat pemanggilan, sehingga impor adalah satu-satunya tempat
++ pilihannya terlihat. Given yang dinamai dengan buruk membuat konfigurasi kontekstual sama buramnya
++ dengan yang dituduhkan para pengkritiknya.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Apa biayanya
+
+@ 0 2 0 021c580bb192a4c90d3cf4ac02f1998f
++ Keberatan yang jujur terhadap konfigurasi kontekstual adalah aksi dari kejauhan, dan keberatan itu
++ tidak keliru.
+
+@ 0 5 0 08a8364f101114b81d9f5e65f3c4db5c
++ **Efeknya tidak lokal pada tempat pemanggilan.** Sebuah `json.show` merender secara berbeda
++ bergantung pada impor yang mungkin berada seratus baris di atasnya, dan tidak ada apa pun di
++ tempat pemanggilan yang menyatakannya. Pembaca harus tahu untuk mencarinya. Mitigasinya adalah
++ presisi cakupan — makin sempit cakupannya, makin dekat given itu dengan apa yang dipengaruhinya —
++ tetapi ketegangan ini nyata, dan given yang diimpor untuk seluruh berkas memang benar-benar aksi
++ dari kejauhan.
+
+@ 0 4 0 0bf53ac56528f89c034b002070df71e2
++ **Ambiguitas adalah galat kompilasi, dan galat yang membingungkan.** Dua given bertipe sama dalam
++ cakupan membuat kode menjadi ambigu, yang aman tetapi dilaporkan dalam istilah resolusi implisit,
++ bukan "Anda telah memilih dua format JSON". Mengimpor dua bundel konvensi yang saling bertentangan
++ menghasilkan persis hal ini.
+
+@ 0 4 0 12e85f801961fb31108ba097de7fe655
++ **Refactoring dapat mengubah perilaku secara diam-diam.** Memindahkan fungsi ke berkas lain
++ memindahkannya keluar dari satu himpunan impor dan masuk ke himpunan lain. Tipenya tetap lolos
++ pemeriksaan; perilakunya bisa berbeda. Inilah sisi paling tajam dari pendekatan ini, dan alasan
++ mengapa konvensi sebuah proyek lebih baik dikumpulkan dalam satu objek bersama daripada disusun
++ secara ad hoc per berkas.
+
+@ 0 5 0 1e2bd1a98a0147f819f7a3476225b5bf
++ **Tidak ada penimpaan pada waktu eksekusi.** Karena konfigurasi di-resolve saat kode dikompilasi,
++ konfigurasi tidak dapat diubah oleh flag baris perintah atau berkas konfigurasi tanpa meneruskan
++ keputusan itu secara eksplisit. Ketika konfigurabilitas pada waktu eksekusi memang diinginkan,
++ nilainya harus berupa parameter biasa — dan mengenali mana dari keduanya yang dibutuhkan suatu
++ pilihan adalah keputusan desain, bukan keputusan otomatis.
+
+@ 0 3 0 1f04c87e82ebf96301e4edea8825ca01
++ Lihat [cakupan terbatas](delimited-scopes.md) untuk bagaimana cakupan dibentuk, dan
++ [signature jujur](honest-signatures.md) untuk alasan mengapa keberadaan persyaratan di dalam
++ signature itulah yang membuat semua ini dapat dibaca.

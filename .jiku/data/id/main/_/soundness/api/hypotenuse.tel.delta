@@ -1,0 +1,277 @@
+jiku 2 language
+
+@ 0 9 0 190c58db49b8546101908211b33031ca
++       `Long`, `S64`, dan `U64` tidak memiliki pelebaran, karena konversinya tidak akan eksak;
++       nilai dari salah satu tipe tersebut dikonversi secara eksplisit. Metode ekstensi pada
++       sebuah `F64` adalah `double`, `**` (pemangkatan, dengan operand apa pun yang dapat
++       diperlebar), `mantissa` (52 bit terendah sebagai `B64`), `exponent` (sebagai `B16`), `abs`,
++       `sqrt`, `cbrt`, `ceiling`, `floor`, `increment` dan `successor` (nilai berikutnya yang dapat
++       direpresentasikan ke atas), `decrement` dan `predecessor`, `round` (menjadi `Long`), `scalb`,
++       `signum`, `ulp`, `bits` dan `rawBits` (pola IEEE, dengan dan tanpa kanonisasi `NaN`), serta
++       uji `finite`, `infinite`, dan `nan`. Fungsi trigonometri dan logaritma `sin`, `cos`, `exp`,
++       `ln`, dan lainnya adalah fungsi biasa atas `F64`.
+
+@ 0 1 0 01d149ff4f2ea9f7016a2ecbc9b5e36d
++ entry .decimalInternal   cakupan opaque bagi `Decimal`
+
+@ 0 5 0 02f94410f46a42340c9bde89c373476b
++       Tidak untuk digunakan langsung: objek ini ada agar representasi `Decimal` (sebuah
++       `Array[Int]^{}` beku: signum, skala, lalu limb berbasis 10⁹) tersembunyi bahkan dari
++       bagian lain paket ini, sehingga resolusi given melalui cakupan objek pendamping tetap utuh
++       di mana pun di luarnya. Tipe tersebut beserta objek pendampingnya diekspor ke `hypotenuse`
++       sebagai `Decimal`.
++   entry .Decimal   bilangan desimal berpresisi sembarang; lihat `hypotenuse.Decimal`
+
+@ 0 45 0 1b7088b3c28470470453eb47664702ed
++         Objek pendamping tipe opaque `Decimal`, yang diekspor bersamanya ke paket
++         `hypotenuse`.
++     entry .Zero   satu-satunya representasi nol
++     entry .Rounding   cara sebuah hasil bagi dibulatkan ke skalanya: `Up`, `Down`, `Ceiling`, `Floor`, `HalfUp`, `HalfDown`, atau `HalfEven`
++         `Up` membulatkan menjauhi nol dan `Down` mendekati nol; `Ceiling` ke arah tak hingga
++         positif dan `Floor` ke arah tak hingga negatif; ketiga mode `Half` membulatkan ke nilai
++         terdekat, dengan memecah nilai seri menjauhi nol, mendekati nol, atau ke tetangga genap.
++         Masing-masing sesuai dengan `java.math.RoundingMode` yang bernama sama.
++     entry .apply   sebuah `Decimal` dari `Int`, `Long`, `Long` tanpa skala beserta skalanya, atau `Double`
++         `Decimal(unscaled, scale)` adalah `unscaled × 10⁻ˢᶜᵃˡᵉ`, sehingga `Decimal(-1234567, 4)`
++         adalah `-123.4567` dan `Decimal(42, -3)` adalah `42000`. `Decimal(double)` mengonversi
++         `Double` berhingga melalui representasi desimal terpendeknya yang dapat bolak-balik tanpa
++         kehilangan, sehingga `Decimal(0.1)` tepat bernilai `0.1`, bukan ekspansi biner 55 digit
++         yang diberikan oleh konstruktor `Double` milik `java.math.BigDecimal`; konversi ini
++         memunculkan `Decimal.Error` untuk `NaN` atau tak hingga.
++     entry .parse   sebuah `Decimal` dari teks seperti `-12.34e+2`, atau `Decimal.Error`
++         Tata bahasanya adalah tanda opsional, digit dengan titik opsional (dengan digit pada
++         setidaknya satu sisinya), dan eksponen opsional dengan tandanya sendiri. Apa pun selain
++         itu — `1.2.3`, string kosong, eksponen saja — memunculkan `Decimal.Error`.
++     entry .comparison   perbandingan tiga arah bertanda: `-1`, `0`, atau `1`
++         Menentukan pertama-tama menurut tanda, lalu menurut jumlah digit sebelum titik, dan
++         menyelaraskan besarannya hanya bila keduanya sama, sehingga perbedaan skala yang ekstrem
++         tidak pernah diekspansi.
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min`, dan `max` pada desimal, menurut `Decimal.comparison`
++     entry .fromDigits   sebuah `Decimal` dari literal numerik, di bawah `genericNumberLiterals`
++         `val price: Decimal = 12.99`. Digit literal divalidasi oleh kompiler, sehingga penguraian
++         tidak dapat gagal untuknya.
++     entry .negation   nilai dengan tanda dibalik; nol tidak berubah
++     entry .sum   jumlah eksak dua desimal, diselaraskan ke skala yang lebih besar
++     entry .product   hasil kali eksak dua desimal, dengan skala dijumlahkan
++     entry .addable   `Decimal + Decimal`, secara eksak
++     entry .subtractable   `Decimal - Decimal`, secara eksak
++     entry .multiplicable   `Decimal * Decimal`, secara eksak
++     entry .negatable   prefiks `-` pada sebuah `Decimal`
++     entry .textualizable   menampilkan sebuah desimal dalam notasi biasa, seperti `.text`
++     entry .signum   sebuah ekstensi pada `Decimal`: `-1`, `0`, atau `1`
++     entry .scale   sebuah ekstensi pada `Decimal`: pangkat sepuluh yang membagi besarannya
++         Negatif untuk nilai dengan nol di belakang, karena bentuk kanonis menyerapnya:
++         `Decimal(42000).scale` adalah `-3`.
++     entry .abs   sebuah ekstensi pada `Decimal`: nilai absolut
++     entry .divide   sebuah ekstensi pada `Decimal`: hasil bagi, dengan skala dan pembulatan yang ditentukan
++         `left.divide(right, scale, rounding)` menghitung hasil bagi hingga `scale` tempat desimal
++         dan membulatkan sisanya sebagaimana ditentukan oleh `Rounding`, dengan algoritma D Knuth
++         dalam basis 10⁹. Metode ini memunculkan `Arithmetic.Error` (alasan `DivisionByZero`)
++         melalui sebuah `Tactic[Arithmetic.Error]` ketika pembaginya nol. Hasilnya kanonis,
++         sehingga hasil bagi yang memerlukan lebih sedikit tempat daripada `scale` memiliki lebih
++         sedikit tempat.
+
+@ 0 7 0 06c1b80698c11ba5042b63ad8bde4bdf
++       Sebuah `Q64` adalah bilangan rasional yang dikemas ke dalam satu word mesin, sehingga
++       koleksinya adalah sebuah `long[]` primitif dan aritmetikanya tidak mengalokasikan apa pun.
++       Besarannya adalah pecahan berlanjut dari nilai tersebut, dikodekan dengan kode Elias-gamma,
++       yang memberikan tepat satu pengodean untuk setiap bilangan rasional, sudah dalam bentuk
++       paling sederhana: kesamaan bit berarti kesamaan nilai, dan tidak ada normalisasi gcd di
++       mana pun. Tandanya adalah bit teratas, dan besaran nol semua dengan bit tanda menyala adalah
++       `NaR`, "not a rational", hasil pembagian dengan nol, yang merambat melalui aritmetika dan
++       dibandingkan sebagai tak berurutan, seperti `Double.NaN`.
+
+@ 0 1 0 1d576212bf40338007e4419e1b4484a7
++ entry .rationalInternal   cakupan opaque bagi `Q64` dan `Q32`
+
+@ 0 5 0 02918418a6fbb8d10ce1ea653a6be06e
++       Tidak untuk digunakan langsung: objek ini membatasi representasi bilangan rasional (sebuah
++       posisi di pohon Stern–Brocot, sebagai pecahan berlanjut berkode gamma dalam sebuah `Long`
++       atau `Int`) sehingga tersembunyi bahkan dari bagian lain paket ini. Kedua tipe tersebut
++       beserta objek pendampingnya diekspor ke `hypotenuse` sebagai `Q64` dan `Q32`.
++   entry .Q64   bilangan rasional 64-bit; lihat `hypotenuse.Q64`
+
+@ 0 5 0 0a9c39185996eac71d28672523db748a
++         Objek pendamping tipe opaque `Q64`, yang diekspor bersamanya ke paket `hypotenuse`.
++     entry .Zero   nol, word yang semua bitnya nol
++     entry .One   satu
++     entry .Nar   bukan bilangan rasional: hasil pembagian dengan nol, yang merambat dan dibandingkan sebagai tak berurutan
++     entry .Max   bilangan bulat terbesar, `2147483646`
+
+@ 0 21 0 07bbbfa527d9e8ee0028a0640c49efa4
++     entry .underlying   bukti bahwa sebuah `Q64` pada dasarnya adalah `Long`
++     entry .canEqual   sebuah `Q64` hanya dapat dibandingkan dengan `==` terhadap `Q64` lain
++     entry .classTag   sebuah `ClassTag` yang membuat `Array[Q64]` menjadi `long[]` primitif
++     entry .apply   sebuah `Q64` dari `Int` atau `Long`, dari pembilang dan penyebut, atau dari `Double`
++         `Q64(numerator, denominator)` menyederhanakan ke bentuk paling sederhana dan memindahkan
++         tanda negatif ke pembilang; penyebut nol memberikan `Nar`, dan nilai di luar anggaran
++         dibulatkan ke aproksimasi terbaiknya. `Q64(double)` adalah aproksimasi terbaik yang dapat
++         direpresentasikan dari sebuah `Double` berhingga (`Q64(0.375)` tepat `3/8`), dan `Nar`
++         untuk `NaN` atau tak hingga.
++     entry .parse   sebuah `Q64` dari `7`, `-5/3`, atau `NaR`, atau `Rational.Error`
++     entry .comparison   perbandingan tiga arah bertanda, dengan `NaR` di bawah segalanya
++         Operator relasional itu sendiri memperlakukan `NaR` sebagai tak berurutan; ini adalah
++         urutan total yang diperlukan oleh pengurutan.
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min`, dan `max` pada bilangan rasional; setiap perbandingan dengan `NaR` bernilai salah
++     entry .fromDigits   sebuah `Q64` dari literal bilangan bulat atau desimal, di bawah `genericNumberLiterals`
++         `val ratio: Q64 = 0.35` tepat bernilai `7/20`; literal desimal dikonversi secara eksak
++         setiap kali pecahannya muat dalam payload.
++     entry .textualizable   menampilkan bilangan rasional sebagai `7`, `-5/3`, atau `NaR`
++     entry .addable   `Q64 + Q64`, secara eksak, atau ke aproksimasi terbaik yang muat
++         Inline, dengan `add` yang inline, sehingga penggunaan pada tipe itu sendiri melakukan
++         aritmetika `Long` tanpa pemanggilan instans dan tanpa boxing; bertipe `[self <: Q64]`
++         sehingga tipe elemen yang di-skolemisasi, seperti yang dihasilkan oleh reduksi statistik,
++         tetap menemukannya.
+
+@ 0 36 0 136915f80e55836f1b29d39bac798288
++     entry .divisible   `Q64 / Q64`: total, memberikan `Nar` untuk pembagi nol
++     entry .negatable   prefiks `-` pada sebuah `Q64`; `-Nar` adalah `Nar`
++     entry .zeroic   `Q64.Zero` sebagai identitas penjumlahan, untuk `total` dan `mean`
++     entry .unital   `Q64.One` sebagai identitas perkalian
++     entry .rootable   `sqrt` pada sebuah `Q64`: eksak untuk kuadrat dari bilangan rasional yang dapat direpresentasikan, selain itu aproksimasi terbaik
++         `Q64(2).sqrt` mengaproksimasi √2 hingga kedalaman penuh pengodean; operand negatif
++         memberikan `Nar`.
++     entry .divisibleDouble   `Q64 / Double`, dengan pembagi dikonversi menjadi bilangan rasional terlebih dahulu
++         Ukuran koleksi dan setengah yang eksak dikonversi secara eksak, dan itulah yang menjaga
++         `mean` dan `median` tetap eksak.
++     entry .multiplicableDouble   `Q64 * Double`, dengan pengali dikonversi menjadi bilangan rasional terlebih dahulu
++     entry .multiplicableInt   `Q64 * Int`, eksak untuk setiap `Int` kecuali kedua ekstremnya, yang dijepit
++     entry .multiplicableLong   `Q64 * Long`, eksak dalam `±(2³¹−2)`; pengali yang lebih besar dijepit
++     entry .divisibleInt   `Q64 / Int`; pembagian dengan nol memberikan `Nar`
++     entry .divisibleLong   `Q64 / Long`; pembagian dengan nol memberikan `Nar`
++     entry .quotient   mendestrukturisasi sebuah `Q64` sebagai `case numerator /: denominator`; `NaR` tidak cocok
++     entry .intConversion   sebuah `Int` dikonversi secara implisit menjadi `Q64`, secara eksak kecuali untuk `Int.MaxValue` dan `Int.MinValue`
++         Kedua ekstrem tersebut dibulatkan sebesar satu menjadi `±(2³¹−2)`. Tidak ada konversi
++         dari `Long`, sebagaimana tidak ada konversi ke `F64`, karena konversinya tidak akan eksak.
++     entry .shortConversion   sebuah `Short` dikonversi secara implisit menjadi `Q64`
++     entry .byteConversion   sebuah `Byte` dikonversi secara implisit menjadi `Q64`
++     entry .q32Conversion   sebuah `Q32` dikonversi secara implisit menjadi `Q64`, selalu secara eksak
++     entry .numerator   sebuah ekstensi pada `Q64`: pembilang bertanda dalam bentuk paling sederhana; `0` untuk nol dan `NaR`
++     entry .denominator   sebuah ekstensi pada `Q64`: penyebut dalam bentuk paling sederhana; `1` untuk nol, `0` hanya untuk `NaR`
++     entry .signum   sebuah ekstensi pada `Q64`: `-1`, `0`, atau `1`, dengan `0` untuk `NaR`
++     entry .nar   sebuah ekstensi pada `Q64`: apakah nilainya `NaR`
++     entry .abs   sebuah ekstensi pada `Q64`: nilai absolut
++     entry .whole   sebuah ekstensi pada `Q64`: apakah penyebutnya satu
++     entry .reciprocal   sebuah ekstensi pada `Q64`: `1/q`, dengan `Nar` untuk nol
++     entry .floor   sebuah ekstensi pada `Q64`: bilangan bulat terbesar yang tidak di atas nilai tersebut, sebagai `Q64`
++     entry .ceiling   sebuah ekstensi pada `Q64`: bilangan bulat terkecil yang tidak di bawah nilai tersebut, sebagai `Q64`
++     entry .round   sebuah ekstensi pada `Q64`: bilangan bulat terdekat sebagai `Long`, setengah dibulatkan ke atas, seperti `math.round` pada `Double`
++     entry .double   sebuah ekstensi pada `Q64`: `Double` yang dibulatkan dengan benar; `NaN` untuk `NaR`
++     entry .text   sebuah ekstensi pada `Q64`: `7`, `-5/3`, `0`, atau `NaR`, yang dapat dibaca kembali oleh `Q64.parse`
++     entry .q32   sebuah ekstensi pada `Q64`: aproksimasi `Q32` terbaik, eksak setiap kali nilainya muat
++   entry .Q32   bilangan rasional 32-bit; lihat `hypotenuse.Q32`
+
+@ 0 5 0 1ed25c0035b762c012a3bf1bdd38dd7b
++         Objek pendamping tipe opaque `Q32`, yang diekspor bersamanya ke paket `hypotenuse`.
++     entry .Zero   nol
++     entry .One   satu
++     entry .Nar   bukan bilangan rasional: hasil pembagian dengan nol
++     entry .Max   bilangan bulat terbesar, `32766`
+
+@ 0 10 0 06b4e3cc51241116170af94ae8be8a18
++     entry .underlying   bukti bahwa sebuah `Q32` pada dasarnya adalah `Int`
++     entry .canEqual   sebuah `Q32` hanya dapat dibandingkan dengan `==` terhadap `Q32` lain
++     entry .classTag   sebuah `ClassTag` yang membuat `Array[Q32]` menjadi `int[]` primitif
++     entry .apply   sebuah `Q32` dari `Int` atau `Long`, dari pembilang dan penyebut, atau dari `Double`
++     entry .parse   sebuah `Q32` dari `7`, `-5/3`, atau `NaR`, atau `Rational.Error`
++     entry .comparison   perbandingan tiga arah bertanda, dengan `NaR` di bawah segalanya
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min`, dan `max` pada `Q32`; setiap perbandingan dengan `NaR` bernilai salah
++     entry .fromDigits   sebuah `Q32` dari literal bilangan bulat atau desimal, di bawah `genericNumberLiterals`
++     entry .textualizable   menampilkan sebuah `Q32` sebagai `7`, `-5/3`, atau `NaR`
++     entry .addable   `Q32 + Q32`, inline dan tanpa alokasi
+
+@ 0 5 0 051775dd10858d500ea06f376cb14d53
++     entry .divisible   `Q32 / Q32`: total, memberikan `Nar` untuk pembagi nol
++     entry .negatable   prefiks `-` pada sebuah `Q32`
++     entry .zeroic   `Q32.Zero` sebagai identitas penjumlahan
++     entry .unital   `Q32.One` sebagai identitas perkalian
++     entry .rootable   `sqrt` pada sebuah `Q32`, eksak untuk kuadrat dari bilangan rasional yang dapat direpresentasikan
+
+@ 0 16 0 14d47e764de88168125f69351ffc6988
++     entry .quotient   mendestrukturisasi sebuah `Q32` sebagai `case numerator /: denominator`
++     entry .shortConversion   sebuah `Short` dikonversi secara implisit menjadi `Q32`, secara eksak kecuali untuk kedua ekstremnya
++     entry .byteConversion   sebuah `Byte` dikonversi secara implisit menjadi `Q32`
++     entry .numerator   sebuah ekstensi pada `Q32`: pembilang bertanda dalam bentuk paling sederhana
++     entry .denominator   sebuah ekstensi pada `Q32`: penyebut dalam bentuk paling sederhana; `0` untuk `NaR`
++     entry .signum   sebuah ekstensi pada `Q32`: `-1`, `0`, atau `1`
++     entry .nar   sebuah ekstensi pada `Q32`: apakah nilainya `NaR`
++     entry .abs   sebuah ekstensi pada `Q32`: nilai absolut
++     entry .whole   sebuah ekstensi pada `Q32`: apakah penyebutnya satu
++     entry .reciprocal   sebuah ekstensi pada `Q32`: `1/q`, dengan `Nar` untuk nol
++     entry .floor   sebuah ekstensi pada `Q32`: bilangan bulat terbesar yang tidak di atas nilai tersebut
++     entry .ceiling   sebuah ekstensi pada `Q32`: bilangan bulat terkecil yang tidak di bawah nilai tersebut
++     entry .round   sebuah ekstensi pada `Q32`: bilangan bulat terdekat sebagai `Long`, setengah dibulatkan ke atas
++     entry .double   sebuah ekstensi pada `Q32`: `Double` yang dibulatkan dengan benar
++     entry .text   sebuah ekstensi pada `Q32`: `7`, `-5/3`, `0`, atau `NaR`
++     entry .q64   sebuah ekstensi pada `Q32`: nilai yang sama sebagai `Q64`, selalu secara eksak
+
+@ 0 27 0 0d5987e8ba5528371cb5581e99a5fbde
++   entry .adopt   membungkus sebuah `Array[Double]` yang baru dibangun sebagai `Bcd`, dengan melepaskan kapabilitas array tersebut satu kali
++   entry .NibblesPerDouble   enam belas: jumlah nibble yang dimuat oleh satu word data
++   entry .MaxBcdLongNibbles   empat belas: jumlah nibble terbanyak yang dimuat oleh pengemasan satu-`Long`
++   entry .packBcdLong   mengemas `content` yang terakumulasi, jumlah nibble-nya, dan sebuah tanda ke dalam bentuk satu-`Long`
++       Bit 63 adalah tanda, bit 56–62 jumlahnya, dan bit 0–55 nibble-nibble-nya, dengan yang
++       terbaru di empat bit terendah. Pemanggil memeriksa bahwa jumlahnya paling banyak
++       `MaxBcdLongNibbles`; `0L` dicadangkan untuk slot yang belum diinisialisasi, karena nilai
++       yang valid memiliki setidaknya satu nibble.
++   entry .bcdLongNibbleCount   jumlah nibble dari nilai satu-`Long`
++   entry .bcdLongNegative   tanda dari nilai satu-`Long`
++   entry .bcdLongText   teks bilangan JSON kanonis dari nilai satu-`Long`
++   entry .bcdLongToDouble   nilai satu-`Long` sebagai `Double`, melalui teksnya
++   entry .MaxBcdIntNibbles   tujuh: jumlah nibble terbanyak yang dimuat oleh pengemasan satu-`Int`
++   entry .packBcdInt   mengemas `content` yang terakumulasi, jumlah nibble-nya, dan sebuah tanda ke dalam bentuk satu-`Int`
++       Bit 31 adalah tanda, bit 28–30 jumlahnya, dan bit 0–27 nibble-nibble-nya.
++   entry .bcdIntNibbleCount   jumlah nibble dari nilai satu-`Int`
++   entry .bcdIntNegative   tanda dari nilai satu-`Int`
++   entry .bcdIntText   teks bilangan JSON kanonis dari nilai satu-`Int`
++   entry .bcdIntToDouble   nilai satu-`Int` sebagai `Double`, melalui teksnya
++   entry .repackBcdIntAsLong   bentuk satu-`Int` yang dikodekan ulang sebagai bentuk satu-`Long`
++   entry .packBcdIntFromLong   bentuk satu-`Long` yang dikodekan ulang sebagai bentuk satu-`Int`, untuk nilai dengan paling banyak tujuh nibble
++   entry .fromContent15   sebuah `Bcd` dengan tepat lima belas nibble langsung dari akumulator `Long` milik parser
++   entry .apply   `Bcd(bigDecimal)`: digit-digit dari string biasa sebuah `BigDecimal`
++   entry .fromString   sebuah `Bcd` dari string bilangan berbesaran positif dan sebuah flag tanda
++       Teks tersebut boleh memuat digit, satu `.`, dan eksponen `e`/`E` dengan tanda opsional;
++       pemanggil membuang `-` di depan dan meneruskannya sebagai `negative`. `0.` di depan disimpan
++       tanpa nolnya, seperti yang dilakukan parser.
++   entry .Builder   merakit sebuah `Bcd` satu nibble demi satu nibble, sebagaimana parser membacanya
+
+@ 0 21 0 188ed2c3579457be09202ebcd158443a
++         Akumulator mutabel: `#add` menambahkan satu nibble, dengan menyimpan satu word data setiap
++         enam belas nibble, `#overwriteLast` menulis ulang nibble terakhir (sebuah `e` menjadi `e-`
++         ketika diikuti `-`), `#seedFromLong` menyalin akumulator satu-`Long` milik parser ketika
++         akumulator tersebut overflow, dan `#finish` membekukan hasilnya beserta tandanya.
++     entry #add   menambahkan satu nibble, `0x0`–`0xC`
++     entry #overwriteLast   mengganti nibble yang paling baru ditambahkan
++     entry #seedFromLong   menambahkan `count` nibble yang dimuat dalam akumulator satu-`Long`
++     entry #nibbleCount   berapa banyak nibble yang telah ditambahkan
++     entry #finish   `Bcd` yang telah selesai, dengan tanda yang diberikan
++   entry .negative   sebuah ekstensi pada `Bcd`: apakah bilangan tersebut negatif
++   entry .nibbleCount   sebuah ekstensi pada `Bcd`: berapa banyak nibble yang dimiliki bilangan tersebut
++   entry .eachNibble   sebuah ekstensi pada `Bcd`: mengunjungi setiap nibble, dari yang tertua
++       Dinamai `eachNibble` alih-alih `each`, karena `Bcd` adalah bilangan, bukan koleksi, dan
++       `each` milik koleksi akan terbayangi untuk setiap receiver dalam berkas yang mengimpor
++       `Bcd.*`.
++   entry .text   sebuah ekstensi pada `Bcd`: bilangan sebagaimana ditulis, dalam bentuk JSON kanonis
++       Digit, titik dan pecahan opsional, dan eksponen `e[-]digits` opsional, dengan prefiks `-`
++       jika negatif dan `0` yang disisipkan kembali sebelum titik di depan.
++   entry .toBigDecimal   sebuah ekstensi pada `Bcd`: nilai eksak sebagai `BigDecimal`
++   entry .toDouble   sebuah ekstensi pada `Bcd`: `Double` terdekat
++   entry .toLong   sebuah ekstensi pada `Bcd`: nilai sebagai `Long`, atau `Unset` jika bukan bilangan bulat yang muat
+
+@ 0 6 0 072c6567faa34d14032052ec1842fc6a
++ entry .bits   pola bit sebuah primitif sebagai `B8`, `B16`, `B32`, atau `B64` sesuai lebarnya
++     `(0xf0: Byte).bits` adalah sebuah `B8`, `0xf0.bits` sebuah `B32`, `0xf0L.bits` sebuah `B64`,
++     tanpa biaya, dan kebalikannya adalah `Short(bits)`, `Int(bits)`, dan `Long(bits)`. Untuk
++     `Float` dan `Double`, hasilnya adalah pola IEEE (`floatToIntBits`, `doubleToLongBits`, dengan
++     `NaN` dikanonisasi), dan milik `Double` sebagai `B64`. Tipe `U*` dan `S*` masing-masing
++     memiliki `bits` yang memberikan polanya, dan milik `F64` serta `F32` memberikan pola IEEE.
+
+@ 0 3 0 1a861bf50d3b14db0b476e463aa7121e
++ entry .rawBits   pola IEEE sebuah `Float` atau `Double`, dengan payload `NaN` dipertahankan
++     `floatToRawIntBits` dan `doubleToRawLongBits`, sebagai ekstensi; `bits` mengkanonisasi setiap
++     `NaN` menjadi satu pola. Juga tersedia pada `F32` dan `F64`.
+
+@ 0 3 0 02525b8080706e560d72c4aad7028423
++   entry #base   pusat rentang
++   entry #tolerance   setengah lebar rentang
++   entry #covers   apakah sebuah nilai berada di dalam rentang, termasuk batas-batasnya

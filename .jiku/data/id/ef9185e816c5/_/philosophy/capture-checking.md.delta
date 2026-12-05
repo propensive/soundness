@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 5 0 0d4f4931c47703b11e29c2bafddc171f
++ Jaminan tersebut mencakup apa yang dicatat oleh tipe, dan ada satu tipe yang tidak mencatat apa
++ pun. `Chain` adalah list lazy yang tipenya murni, sehingga chain yang dibangun di dalam sebuah blok
++ dengan `map` atau `filter`, menggunakan fungsi yang memakai kapabilitas blok tersebut, keluar dari
++ blok tanpa diperiksa, dan gagal ketika dipaksa dievaluasi di luar. Paksa evaluasi chain semacam itu
++ di dalam blok, dengan `to[List]`, atau gunakan `Iterator`, yang tipenya memang membawa apa yang
++ ditangkap fungsi-fungsinya.
+
+@ 0 2 0 1f6ffc39339e52f60f90fade551667c4
++ Jadi `Stream` adalah kapabilitas *eksklusif*, dan stream yang sudah dikonsumsi tidak dapat
++ digunakan lagi:
+
+% 0 2 0 1dbf2fb40583a738049151ad26c7fe0a
+
+@ 0 5 0 074e6701385a5d4e1590a315e9ffdefc
++ Nama kedua untuk stream itu sendiri bukanlah galat; menggunakan stream melalui salah satu nama
++ setelah nama lainnya mengonsumsinya, itulah galatnya. Pemeriksaan dilakukan di kode yang
++ menggunakan stream tersebut, sehingga kode itu mengaktifkan
++ `scala.language.experimental.captureChecking` dan `scala.language.experimental.separationChecking`
++ sekaligus; dengan yang pertama saja, `memoize` yang kedua dapat dikompilasi.

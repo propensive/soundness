@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 8 0 1226a203efdc8cc01b4d6e7ac38ba60a
++     API setiap penyedia adalah sebuah dialek JSON: permintaan berisi model, pesan-pesan sejauh
++     ini dan beberapa kenop penyetelan; balasan berisi blok konten, alasan berhenti dan jumlah
++     token; varian streaming berupa server-sent events; dan protokol pemanggilan tool.
++     Dialek-dialek itu berbeda dalam setiap detail dan sepakat dalam setiap konsep, sehingga
++     konsep-konsepnya dimodelkan sekali — `Llm.Message`, `Llm.Content`, `Llm.Reply`,
++     `Llm.Usage`, `Llm.Tool`, `Llm.Stop`, `Llm.Event` — dan diterjemahkan ke setiap format
++     transmisi oleh `Llm.Dialect` privat yang dibangun oleh `Sessional` milik penyedia. Blok yang
++     tidak dimodelkan oleh format transmisi disimpan apa adanya sebagai `Llm.Content.Opaque`,
++     sehingga transkrip tidak pernah berbohong.
+
+@ 0 8 0 12a4d456b7e54b93184aa205b3e43a58
++         Sebuah dialek menguasai dua metode: `#exchange` untuk satu balasan penuh, `#stream`
++         untuk stream peristiwa, keduanya dari `Exchange` yang murni; `#name` menamai format
++         transmisi, dan `#structured` menyatakan apakah ia mematuhi `Exchange#format` secara
++         bawaan. Keempat dialek pustaka ini (Messages API milik Anthropic, Chat Completions dan
++         Responses milik OpenAI, Gemini) bersifat privat dan dibangun oleh `Sessional` milik
++         setiap penyedia, dengan menangkap kapabilitas HTTP dan taktik pemanggil, sehingga sesi
++         tidak pernah menyentuh HTTP. Trait ini publik agar sebuah tes dapat memalsukannya;
++         konstruktor `Session`, yang menerima dialek, tidak publik, sehingga dialek kustom tidak
++         dapat dijalankan melalui `Session` dari luar pustaka.

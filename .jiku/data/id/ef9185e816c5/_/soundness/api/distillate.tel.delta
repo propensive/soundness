@@ -1,0 +1,82 @@
+jiku 2 language
+
+@ 0 30 0 1d656877d513d8041fb518737b4deec2
++   entry .int   mendekode `Int` dari teks desimal, membedakan yang tidak dapat diurai dari yang di luar jangkauan
++       Memerlukan `Tactic[Number.Error]`. Mengurai dengan `Numerals.int`, sehingga teksnya harus
++       berupa bilangan bulat dari digit desimal ASCII yang boleh bertanda, tanpa spasi di
++       sekitarnya. Teks yang bukan bilangan bulat memunculkan `Number.Error` dengan
++       `Reason.Unparseable`; bilangan bulat di luar jangkauan `Int` memunculkannya dengan
++       `Reason.OutOfRange`.
++   entry .byte   mendekode `Byte` dari teks desimal, membedakan yang tidak dapat diurai dari yang di luar jangkauan
++       Memerlukan `Tactic[Number.Error]`. Teks yang bukan bilangan bulat memunculkan
++       `Number.Error` dengan `Reason.Unparseable`; bilangan bulat di luar −128 hingga 127
++       memunculkannya dengan `Reason.OutOfRange`.
++   entry .short   mendekode `Short` dari teks desimal, membedakan yang tidak dapat diurai dari yang di luar jangkauan
++       Memerlukan `Tactic[Number.Error]`. Teks yang bukan bilangan bulat memunculkan
++       `Number.Error` dengan `Reason.Unparseable`; bilangan bulat di luar jangkauan `Short`
++       memunculkannya dengan `Reason.OutOfRange`.
++   entry .long   mendekode `Long` dari teks desimal, membedakan yang tidak dapat diurai dari yang di luar jangkauan
++       Memerlukan `Tactic[Number.Error]`; mengurai dengan `Numerals.long`. Teks yang bukan
++       bilangan bulat memunculkan `Number.Error` dengan `Reason.Unparseable`; bilangan bulat di
++       luar jangkauan `Long` memunculkannya dengan `Reason.OutOfRange`.
++   entry .double   mendekode `Double` dari teks, memunculkan `Number.Error` jika tidak dapat diurai
++       Memerlukan `Tactic[Number.Error]`; mengurai dengan `Numerals.double`, sehingga eksponen,
++       `NaN`, dan `Infinity` diterima sebagaimana Java menerimanya.
++   entry .float   mendekode `Float` dari teks, memunculkan `Number.Error` jika tidak dapat diurai
++       Memerlukan `Tactic[Number.Error]`; mengurai dengan `Numerals.float`.
++   entry .char   mendekode `Char` sebagai karakter pertama teks
++       Tidak memerlukan taktik. Teks setelah karakter pertama diabaikan, dan teks kosong tidak
++       diperiksa: utamakan `As[Char]`, yang hanya cocok dengan teks yang tepat satu karakter.
++   entry .boolean   mendekode `Boolean` dari ejaan `Truth` mana pun dalam cakupan, dengan huruf besar atau kecil, memunculkan `Truth.Error`
++       Memerlukan `Tactic[Truth.Error]` dan mengumpulkan setiap `Truth` dalam cakupan
++       (`Every[Truth]`). Teks dipangkas dan diubah ke huruf kecil, lalu ditawarkan kepada setiap
++       ejaan secara bergiliran; teks yang tidak dikenali satu pun memunculkan `Truth.Error`.
++       `Truth.trueFalse`, dalam objek pendamping `Truth`, selalu berada dalam cakupan, dan setiap
++       given `truths` yang diimpor menambahkan sebuah ejaan di sampingnya alih-alih
++       menggantikannya.
+
+@ 0 1 0 17f8d135d053e59c0a9099d676a5d6b5
++ entry .Numerals   parser yang membaca angka dari teks tanpa eksepsi, masing-masing dengan nilai cadangan
+
+% 1 1 0 0146abd76d9aa980077a63f83ae6e62d
+
+@ 0 5 0 060629c8f20bdb8105a24b204e2012fa
++       Setiap parser menerima teks dan, secara by-name, nilai yang dihasilkan bila teks itu bukan
++       angka dengan tipenya. Jadi `Numerals.int(text)(Unset)` adalah `Optional[Int]`,
++       `Numerals.int(text)(abort(…))` memunculkan galat, dan `Numerals.int(text)(0)` adalah
++       `Int` biasa, tanpa boxing. Parser-parser itu inline, dan menggantikan
++       `try Integer.parseInt(…) catch case _: NumberFormatException => …`; instans `Decodable`
++       dan `Extractable` numerik dibangun di atasnya.
+
+% 2 1 0 159167428bdb263d13c151308a9a6584
+
+% 3 1 0 1bd9bfc9a51e8bae10e05fe9727bdf30
+
+% 0 1 0 1cb72493952a1d5412eb2a276ccbab84
+
+% 0 1 0 14ca14ef91aee5471c81d476282a5430
+
+% 0 1 0 17aaed7af25c2e451d8fbd47db99a185
+
+% 0 1 0 135a9fb898a5196d1f49ececd5d8080c
+
+% 1 1 0 0d33b8976d74933016eabb561934c4c5
+
+@ 0 17 0 1ced3d097d07c7950950bb2cc88fd467
++   entry .int   membaca `Int` dalam radix 2 hingga 36, atau menghasilkan nilai cadangan
++       Tanda `+` atau `-` opsional, lalu satu atau lebih digit radix itu, yaitu digit ASCII dan,
++       di atas sepuluh, huruf ASCII besar maupun kecil. Tidak seperti `Integer.parseInt`, digit
++       dari aksara lain tidak dibaca. Angka di luar jangkauan `Int` menghasilkan nilai cadangan.
++   entry .long   membaca `Long` dalam radix 2 hingga 36, atau menghasilkan nilai cadangan
++       Seperti `int`, atas jangkauan `Long`.
++   entry .short   membaca `Short` dalam radix 2 hingga 36, atau menghasilkan nilai cadangan
++       Seperti `int`, atas jangkauan `Short`.
++   entry .byte   membaca `Byte` dalam radix 2 hingga 36, atau menghasilkan nilai cadangan
++       Seperti `int`, atas jangkauan `Byte`.
++   entry .double   membaca `Double` sebagaimana `Double.parseDouble` membacanya, atau menghasilkan nilai cadangan
++       Teks diperiksa terhadap tata bahasa yang diterima `Double.parseDouble` — spasi putih di
++       sekitarnya, tanda, lalu `NaN`, `Infinity`, significand desimal dengan eksponen opsional,
++       atau significand heksadesimal dengan eksponen biner, serta `f`, `F`, `d`, atau `D`
++       opsional — lalu dikonversi olehnya, sehingga hasilnya dibulatkan dengan benar.
++   entry .float   membaca `Float` sebagaimana `Float.parseFloat` membacanya, atau menghasilkan nilai cadangan
++       Seperti `double`, dikonversi oleh `Float.parseFloat`.

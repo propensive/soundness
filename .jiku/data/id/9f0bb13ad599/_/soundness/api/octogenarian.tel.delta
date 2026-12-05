@@ -1,0 +1,44 @@
+jiku 2 language
+
+% 0 1 0 0f026212a2b772471c4fb8468bb5c5ff
+
+% 0 1 0 1751e012accd74720c57d65fd8292233
+
+@ 0 3 0 047ab610a8d7e774029a1cca7c5301f5
++       `.reason` adalah tabel yang membaca standard error git sebagai `Git.Error.Reason`; apa
++       pun yang tidak dikenali menjadi `Unexpected`, dengan pesannya disimpan sebagai `detail`
++       galat tersebut, sehingga tidak ada yang dibuang. Kegagalan menjalankan `git` sama sekali
++       menghasilkan `CannotExecuteGit`.
+
+@ 0 4 0 1bb7e6634fd6163d192a1f9bd52a6712
++         `gitCommands.searchpathGitCommand` menemukannya di search path; program yang
++         menyertakan git-nya sendiri menyebutnya secara eksplisit,
++         `Commandline.Command(t"/opt/git/bin/git")`.
++     entry #path   path executable tersebut, sebagai teks
++   entry .Event   apa yang dicatat backend: setiap invokasi `git`, sebagai `Exec.Event` milik guillotine
+
+@ 0 18 0 0392750bc2a343160e360fff43d2cf1b
++         `Exec(event)` membungkus sebuah `guillotine.Exec.Event`, dengan tag `Log.Process`;
++         `.execEvent` mentranskripsikan peristiwa guillotine ke dalamnya, sehingga
++         `Commandline.Event is Loggable` dalam cakupan adalah satu-satunya yang dibutuhkan
++         backend. `logging.silentLogging` membuangnya.
++     entry .execEvent   mentranskripsikan `Exec.Event` milik guillotine menjadi `Commandline.Event`
++     entry .communicable   menampilkan sebuah peristiwa sebagai _git: `event`_
++   entry .Outcome   apa yang dihasilkan satu invokasi `git`: status keluarnya, output standar, dan standard error
++     entry #exit   status keluar
++     entry #stdout   output standar, sebagai teks
++     entry #stderr   standard error, sebagai teks
++     entry #ok   apakah status keluarnya nol
++     entry #lines   output standar sebagai baris-baris yang tidak kosong
++   entry .reason   membaca standard error git sebagai `Git.Error.Reason`
++       Mencocokkan pesan-pesan git — yang cukup stabil untuk dicocokkan — untuk `NoRepository`,
++       `Moved`, `RefExists`, `Locked`, `NoSuchRef`, `Unmerged`, `NoSuchObject`,
++       `NothingToCommit`, `Detached`, `Dirty`, `NotFastForward`, `LeaseFailed`,
++       `OutsideWorktree`, `Untracked`, `NoOperationInProgress`, `NoSuchRemote`, `RemoteExists`,
++       `Unauthorized`, `Unreachable`, `RemoteRejected`, `InvalidConfig`, `NoteExists`,
++       `BadSignature`, `SigningFailed`, `NoSuchWorktree` dan `Conflict`; selain itu menjadi
++       `Unexpected`.
+
+% 7 1 0 1629a76aa3214d6912f2ede136ce4616
+
+% 7 1 0 07f206a66839aca11ebfcd26c08e27a7

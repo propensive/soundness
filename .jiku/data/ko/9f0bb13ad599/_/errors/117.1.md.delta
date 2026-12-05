@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1500708d61bde950192c8469de2a6217
++ row  `↯/s.117.1.7`  `Misconfigured`  발급자에게 인가 엔드포인트나 리디렉션 URI처럼 작업에 필요한 무언가가 없습니다.  `[↯/s.117.1.7] OAuth failed because the issuer is not configured for this: the flow needs a redirect URI`  메시지가 지목하는 엔드포인트나 URI를 `Issuer`에 지정하십시오.
++ row  `↯/s.117.1.8`  `Identity`  OpenID Connect ID 토큰이 없거나, 검증되지 않았거나, 제공자가 이 클라이언트와 이 요청에 대해 발급한 것이 아닙니다.  `[↯/s.117.1.8] OAuth failed because the ID token was not acceptable: it does not answer this client's request`  사용자가 식별된 것으로 취급하지 마십시오. `Oidc.identify`에 넘긴 발급자, 클라이언트 식별자, 논스가 인가 요청의 것과 같은지, 그리고 키가 제공자의 현재 키인지 확인하십시오.

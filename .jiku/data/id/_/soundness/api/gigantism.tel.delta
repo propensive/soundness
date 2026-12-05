@@ -1,0 +1,176 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 12c51ec2a255dfe307ae1a2f6c8a8e5f
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0c0b1b5741d01c6f05e4b0c520bc2c4d
++ info   helper metaprogramming: setiap instans given dalam cakupan, tipe hasil makro, impor di lokasi pemanggilan
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 3 0 1291c08b85811cb200c43dac6bf0ae4e
++     _Gigantism_ adalah perangkat kecil untuk makro milik pustaka-pustaka Soundness sendiri, dan
++     untuk pustaka apa pun yang, seperti mereka, membutuhkan sedikit lebih banyak dari kompiler
++     daripada yang ditawarkan API refleksi publik Scala.
+
+@ 0 5 0 019c1c4f82f00505127179dc87dd9c68
++     Fitur utamanya adalah `every[T]`, yang mengumpulkan *setiap* instans given dari `T` yang
++     terlihat di tempat ia dipanggil — termasuk instans yang saling ambigu, yang ditolak oleh
++     `summon` biasa — ke dalam sebuah `Every[T]`. Dengan cara inilah sebuah pustaka memungkinkan
++     pengguna mengaktifkan beberapa opsi sekaligus dengan mengimpor beberapa given: decoder
++     `Boolean` mengumpulkan `Every[Truth]`, dan socket milik coaxial mengumpulkan `Every` opsi
++     socket dalam cakupan.
+
+% 2 1 0 1aa7a7da55f13e3e07cd70c0b3e49155
+
+% 3 1 0 0fd3a53392543d5511cbd4b4dd3647bc
+
+% 0 1 0 1a12b930d81785af0cdb0afe65193532
+
+% 0 1 0 0c3293b2b2b128301d71855ae329f96b
+
+% 0 1 0 0fec5d581218f4890945106668d0ba3e
+
+% 0 1 0 0168540847d4a6341ab85d30168fd7c2
+
+% 0 1 0 041d27ca0f62882504744b38f137bde8
+
+% 0 1 0 1d702f3a53eeae5915bddd80620bdc6f
+
+% 0 1 0 0a79be357cd823be1aa8834531d4fb2b
+
+% 1 1 0 16446a5e2430100219877d6eda977191
+
+@ 0 3 0 048a9b46899a268e19297e88800ee581
++     Di sampingnya terdapat `Macro[T]`, tipe hasil sebuah implementasi makro; `Lifts`, yang
++     mengangkat `List` Soundness berisi ekspresi menjadi list ber-quote dan varargs; dan
++     `metaprogramming.imports`, yang mendaftar impor dalam cakupan di lokasi pemanggilan sebuah
++     makro.
+
+@ 0 4 0 1f8ebae719f41ea811625dc1f00dc2f4
++     `every` dan `metaprogramming` menjangkau ke dalam API internal kompiler
++     (`dotty.tools.dotc`), sehingga keduanya terikat pada versi kompiler yang digunakan untuk
++     membangun Soundness. Pustaka ini memiliki satu set sumber, `gigantism.core`, dan semuanya
++     diekspor ke payung `soundness`.
+
+% 0 1 0 09c4d1410d2ef3811f0fe94795bccf97
+
+% 0 1 0 19dff483c4b51ba71cc4ae0bde1647be
+
+% 0 1 0 1bce562b9ec6aaef0fdb047a1bfde797
+
+@ 0 1 0 1a54cd97dfdde41e04a33a6c83a7d91f
++ entry .Every   setiap instans given dari sebuah tipe yang terlihat di lokasi pemanggilan, dikumpulkan ke dalam sebuah list
+
+% 1 1 0 1795abc8182d4f3905fc5a0a0c880462
+
+@ 0 4 0 102dcbb844481f271da70b843046c4c8
++       Sebuah `Every[T]` memegang semua given `T` dalam cakupan di tempat ia di-summon, dalam
++       `#values`. Ia dibuat oleh `every[T]`, atau di-summon sebagai parameter konteks melalui
++       given `.default` milik objek pendamping, yang tidak memerlukan impor: metode yang menerima
++       `(using Every[Option])` melihat setiap given `Option` yang ada dalam cakupan pemanggilnya.
+
+% 0 1 0 18315661a642cc4713beb70855b927f5
+
+% 0 1 0 03e156f9b4684ee71e065e8ff9f301d3
+
+% 0 1 0 04b0044dd6433a0b04e8a680bdf25784
+
+% 0 1 0 04ea60bb96ff950e0c3026d4e670f2d0
+
+% 0 1 0 1abc9a1ab52eb50a1e4420c99214b47a
+
+% 0 1 0 0caf0dfd4031115204f8421a7d8a8426
+
+% 0 1 0 02b0368c71fde08a14bbe10217cecb65
+
+% 0 1 0 18233de54dc657b118d1cd7c26747087
+
+@ 0 3 0 160d3aff2c561ac202f298e0a72f6de8
++       Instans ditemukan baik bersifat lokal, diimpor berdasarkan nama, maupun berada dalam
++       cakupan implisit, dan instans yang saling ambigu semuanya disertakan; instans di luar
++       cakupan tidak. Urutan nilai-nilainya tidak ditentukan. Tanpa instans dalam cakupan,
++       `#values` kosong.
+
+% 0 1 0 05cd74e95943f8e6048971c9cdcf0a0c
+
+@ 0 11 0 00de7323de3b023410731949273dd4ec
++   entry .default   men-summon sebuah `Every[T]` berisi semua instans `T` dalam cakupan, sebagai parameter konteks
++       Given transparent inline: ia berekspansi di setiap lokasi penggunaan, sehingga melihat
++       instans-instans dalam cakupan di sana.
++   entry .summonAll   makro yang mengumpulkan setiap instans sebuah tipe dalam cakupan di lokasi ekspansinya
++       Implementasi di balik `every` dan `.default`. Ia berulang kali mencari instans sambil
++       mengabaikan yang sudah ditemukan, dan memulihkan kedua alternatif dari pencarian yang
++       ambigu melalui `AmbiguousImplicits` internal kompiler.
++   entry #values   instans-instans yang ditemukan, sebagai `List` pustaka standar
++       List itu milik pustaka standar Scala, bukan milik Soundness, karena instans yang
++       dikumpulkan dapat membawa kapabilitas, yang tidak dapat ditampung `List` milik Soundness.
++       `List.from(every[T].values)` mengonversinya.
+
+@ 0 4 0 0ef33791380a46530907b2dfef9476ec
++ entry .every   mengumpulkan setiap instans given dari sebuah tipe yang terlihat di lokasi pemanggilan, sebagai `Every`
++     `every[T]` berekspansi menjadi sebuah `Every[T]` yang memegang setiap given `T` dalam
++     cakupan pada pemanggilan itu, termasuk instans yang saling ambigu. Ia tidak gagal ketika
++     tidak ada satu pun dalam cakupan: hasilnya kemudian kosong.
+
+% 2 1 0 1e6e0e9590e8cdb7097f7202cabe589d
+
+% 3 1 0 116aa2aee29b49a30f13bd01285ad581
+
+% 0 1 0 1d8ea0e093ca76b800e7f8d1610728f5
+
+% 0 1 0 0fd9f35046b3f6270f71df2216711b29
+
+% 0 1 0 145fad91442647bb15e9e560a201c5e3
+
+% 0 1 0 0757b072cb32fe1901cb1cbc36971cb4
+
+% 1 1 0 0c39eede3e04bc570eb616eca85395a6
+
+@ 0 3 0 0fa294985018e9120a922eba13d1898b
++ entry .Macro   tipe hasil sebuah implementasi makro: `Quotes ?=> Expr[T]`
++     Implementasi makro yang dideklarasikan mengembalikan `Macro[T]` menerima `Quotes` sebagai
++     parameter konteks, sehingga `def impl(x: Expr[Int]): Macro[Text] = '{…}` tidak memerlukan
++     `(using Quotes)`.
+
+@ 0 1 0 1f44a5ffd935e92c01ab85a71b6b3f42
++ entry .Lifts   mengangkat `List` Soundness berisi ekspresi menjadi list ber-quote dan varargs
+
+% 1 1 0 174d807dc6bbf97f1e363e627d3a7076
+
+@ 0 5 0 135c00abe6204d6b0cab5da6d047ac72
++       Padanan `Expr.ofList` dan `Varargs` untuk kode makro yang memegang ekspresi-ekspresi
++       terangkatnya dalam `List` Soundness alih-alih `Seq` pustaka standar.
++   entry .list   mengangkat sebuah `List` berisi ekspresi menjadi ekspresi berupa `List`
++   entry .varargs   mengangkat sebuah `List` berisi ekspresi menjadi argumen varargs, `Expr[Seq[T]]`
++   entry .Varargs   mencocokkan argumen varargs, memberikan ekspresi-ekspresi elemennya sebagai `List`
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 3 0 1c33f3fb42989d8f0344c2764de6a915
++         Padanan extractor dari `Lifts.varargs`: `case Lifts.Varargs(elements) =>` mencocokkan
++         sebuah `Expr[Seq[T]]` yang ditulis sebagai argumen literal.
++     entry .unapply   ekspresi-ekspresi elemen dari argumen varargs, jika ditulis sebagai argumen literal
+
+@ 0 4 0 0461b64f53e3287918ee46b8d45b7571
++ entry .metaprogramming   fasilitas kompiler di luar API refleksi publik, untuk `Quotes` dalam cakupan
++     Di dalam implementasi makro, `metaprogramming` membungkus `Quotes` dalam cakupan sebagai
++     sebuah `Metaprogramming`, sehingga `metaprogramming.imports` mendaftar impor yang terlihat
++     di lokasi pemanggilan makro itu.
+
+@ 0 1 0 1262f1a883756bac0b4c1ac6357fd4f0
++ entry .Metaprogramming   fasilitas kompiler di luar API refleksi publik, untuk satu `Quotes`
+
+% 1 1 0 034793d8705e9c3b0db32a1cd681c8ec
+
+@ 0 7 0 090f5c53810cc41b01c01e7c880cb99a
++       Dibuat dengan `metaprogramming` di dalam implementasi makro. Ia menjangkau ke dalam
++       konteks internal kompiler, sehingga bergantung pada versi kompiler.
++   entry #Import   satu impor yang terlihat di lokasi pemanggilan makro
++     entry #wildcard   apakah impor itu wildcard, `import p.*`
++     entry #term   term asal impor, sebagai `TermRef`
++   entry #quotes   `Quotes` yang dibungkusnya
++   entry #imports   setiap impor dalam cakupan di lokasi pemanggilan makro, dari yang terluar lebih dulu

@@ -1,0 +1,35 @@
+jiku 2 language
+
+% 0 1 0 113f6629ea75225a0c3f59d5485dc6ac
+
+@ 0 8 0 03761a0f847170a7182bc227592fd281
++   entry .Rules   apa yang boleh menjadi nama POSIX: tanpa `/`, tanpa `:`, bukan `.`, `..`, kosong, atau `Icon\r`
++   entry .filesystem   instans `Filesystem`: bernama `POSIX`, dipisahkan `/`, dengan `.` dan `..`, satu root
++   entry .radical   mengodekan root `%` sebagai `/`
++   entry .eradicable   mendekode root dari teks yang diawali `/`, atau memunculkan `Path.Error(InvalidRoot)`
++       Memerlukan `Tactic[Path.Error]`, yang dipertahankannya, sehingga mendekode teks menjadi
++       `Path on Posix` hanya dapat gagal pada root-nya atau pada nama yang melanggar `.Rules`.
++   entry .submissible   memungkinkan `%` menjadi root dari `Path on Posix` yang dibangun dengan `/`
++   entry #UniqueRoot   `true`: setiap path POSIX memiliki satu root `%`
+
+% 0 1 0 06621efca3ab375417b6e0a65ed85e3f
+
+@ 0 9 0 147d0effc4e6e2bb1dace4418809b159
++   entry .Rules   `Windows.Rules & MacOs.Rules`: nama yang valid di setiap platform
++   entry .nominative   given yang menahan path lokal pada `.Rules`
++   entry .pathOnLocal   menandai `Path on Local` sebagai representasi domain `Paths`
++   entry .filesystem   instans `Filesystem`, dibaca dari `System` dalam cakupan
++       Dinamai menurut properti `os.name` dan dipisahkan oleh `file.separator`, dengan `.` dan
++       `..` sebagai nama diri dan induk, serta banyak root. Memerlukan `System`.
++   entry .radical   mengodekan root sebagai `/` untuk `%` atau `C:\` untuk sebuah `Drive`
++   entry .eradicable   mendekode root sebagai `%` dari `/` di awal, atau sebuah `Drive` dari `C:\`
++       Panjang root-nya 1 atau 3, sesuai kasusnya; teks lain apa pun memunculkan
++       `Path.Error(InvalidRoot)`.
+
+@ 0 6 0 1904848723f57d291021f5f64fe09543
++ entry .filesize   `path.filesize()`: ukuran sebuah berkas, atau segala sesuatu di bawah sebuah direktori, dalam `Memory`
++     Metode ekstensi pada `Path on <plane: Filesystem>` apa pun, yang memerlukan `Explorable`
++     milik plane dan backend, serta memunculkan `Io.Error`. Ukuran sebuah berkas adalah
++     ukurannya sendiri; ukuran direktori adalah ukurannya sendiri ditambah ukuran semua
++     keturunannya, yang ditelusuri tanpa mengikuti symlink. Dinamai `filesize`, bukan `size`,
++     agar tidak bersaing dengan `size` milik koleksi pada payung `soundness`.

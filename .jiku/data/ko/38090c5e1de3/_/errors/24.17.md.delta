@@ -1,0 +1,40 @@
+jiku 2 language
+
+% 0 1 0 0dd7530bae5a4d51179199a430b37390
+
+@ 0 1 0 13b950dddbc742550f4b32c8fa8e2710
++ 외부 코드가 던진 `Throwable` 대신 `pacify`가 발생시킵니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 6 0 03b1ef4e3a9a77d410b5e581773c5a96
++ `pacify`는 컴파일러나 클래스로더처럼 Soundness로 작성되지 않았고 실패를
++ 예외로 던져 보고하는 코드 블록을 실행합니다. 블록이 던지는 것 중
++ 프로그램에 치명적이지 않은 것(`NonFatal`이 받아들이는 모든 throwable과
++ `AssertionError`, `StackOverflowError`, `LinkageError`)은 `Disturbance`로
++ 발생하며, 그 `throwable`이 던져진 것입니다.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## 메시지 예시
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0a182627163b8b7311fa22b65e74234a
+
+% 1 1 0 0d335e857cd033e406e93557f46e2a71
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 해결 방법
+
+@ 0 4 0 16d318c38510311e15facc9e5921c8af
++ `Disturbance`를 다른 오류처럼 `safely`, `recover`, `mitigate`로
++ 처리하고, 원인은 그 `throwable`을 읽어 확인하십시오. throwable이 외부
++ 코드의 입력에 결함이 있음을 보여 준다면(예: 클래스패스에서 빠진
++ 클래스), 입력을 바로잡으십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 1d004b6495f5a14f1379a9e5d34dad65
++ - 소스: `lib/contingency/src/core/contingency.Disturbance.scala`

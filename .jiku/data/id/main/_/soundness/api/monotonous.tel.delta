@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 6 0 1e2562fe67b772c81d127a1fe56eb1c5
++     Tidak ada alfabet dalam cakupan secara default: given dari paket `alphabets` harus diimpor
++     berdasarkan nama, karena `import alphabets.*` tidak mengimpor given, dan
++     `import alphabets.given` mendatangkan setiap alfabet dari setiap pengodean sekaligus, yang
++     ambigu. Alfabet yang *ketat* hanya membaca kembali karakternya sendiri, sedangkan alfabet
++     yang *toleran* juga menerima padanan yang dikenali (misalnya huruf besar-kecil yang lain
++     pada heksadesimal), sehingga ketatnya dekode dipilih melalui impor.
+
+@ 0 6 0 14683eb9a22e729601979b620f45b84c
++       Sebuah `Serializable in Base64` mengubah `Data` menjadi `Text` dengan `#encode`. Ia tidak
++       memiliki tipe `Self`, dan dipilih hanya menurut `#Form`-nya. Objek pendamping memiliki
++       satu given untuk setiap pengodean, masing-masing dibangun dari `Alphabet` pengodean itu
++       dalam cakupan, sehingga sebuah instans ada tepat ketika sebuah alfabet telah diimpor.
++       Kernel untuk Base64, Base32, dan heksadesimal dispesialisasi, dan semuanya menulis byte
++       ASCII secara langsung, sehingga `Text` hasil serialisasi dibangun tanpa penyalinan
++       karakter demi karakter.

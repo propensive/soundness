@@ -1,0 +1,1846 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 00df1c40f11f7767053c950b05d23d19
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1b5511e5022573b81aeeced09d8818b1
++ info   바이트 및 텍스트 스트림: 모든 소스와 싱크에 대한 하나의 `read`, `writeTo`, `source`와 줄, 표준 입출력, 비동기 펌프
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 1bc061c7b55ca1d4186a87f13dc74740
++     _Turbulence_는 바이트와 텍스트를 만들어 내는 것과 소비하는 것 사이에서 옮기기 위한
++     어휘입니다. 세 동사가 모든 소스와 모든 싱크를 다룹니다. `read[T]`는 소스를 지정한 타입으로
++     통째로 가져오고, `writeTo`는 값을 대상에 소진하며, `source[element]`는 값을 풀
++     엔드포인트, 즉 `Credit` 위의 zephyrine `Stream[Data]`나 `Stream[Text]`로 엽니다. 뒤따르는
++     단계는 `via`로 여기에 연결되고, 종단 연산이 이를 소진합니다. 어떤 타입이 참여하는지는
++     타입클래스가 결정하므로, 새로운 파일 타입, 소켓, 프로세스도 다른 모든 것과 같은 세 동사에
++     합류합니다.
+
+@ 0 6 0 014c3a6131106f780283302c8003ff46
++     - `Streamable`은 값이 `Data`나 `Text` 청크의 스트림으로 어떻게 열리는지를 말합니다.
++     - `Aggregable`은 `Data`나 `Text`의 스트림이 어떻게 하나의 값으로 합쳐지는지를 말합니다.
++     - `Readable`은 이 둘을 `read`로 합성하며, 소스와 결과가 일치하지 않으면 스코프 안의
++       `Charset`이나 `Codepage`를 통해 바이트와 텍스트를 잇습니다.
++     - `Writable`은 대상이 스트림 전체를 어떻게 소진하는지를, `Sink`는 점진적으로 쓰는
++       호출자를 위해 대상이 푸시 엔드포인트(`Intake`)로 어떻게 열리는지를 말합니다.
+
+% 2 1 0 03ba8fd6ca84fc76197b172465c2cb61
+
+% 3 1 0 0c5ecb66186137e417948b1ac85cdb9e
+
+% 0 1 0 0b1e22680a708fa418dc46e682b2353f
+
+% 1 1 0 12cb91423b8613730b3d23af41198fea
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 14a256c2392a99fb1bf831bf369fe3cf
+
+% 0 1 0 1fc0bb8b20c423741a83bcb04e50ed69
+
+% 0 1 0 1a1dce279057ee041bac7231cf4f52aa
+
+% 0 1 0 1038fff6cba041550bc921099f5b77f8
+
+% 0 1 0 13183034c05be0ae0186f12f7474b3b0
+
+% 1 1 0 0887cf9472bcafcc023ad60eeb821544
+
+@ 0 6 0 0d9595b28a9640f10a2905e414a86a4c
++     `Stream`은 청크의 지연 리스트가 아니라 버퍼 위의 풀 엔드포인트입니다. 소비자는 받을
++     준비가 된 `Credit`으로 `refill`을 호출하고, 허용된 윈도를 읽은 뒤, 그것을 건너뜁니다.
++     아무것도 복사되거나 유지되지 않으며, 역압은 호출이 없는 것이고, 모든 스트림은 캡처
++     검사기가 두 번 읽거나 공유하도록 허락하지 않는 배타적 케이퍼빌리티입니다.
++     (zephyrine의) `Buffering`은 모든 버퍼가 참조하는 단 하나의 정책이며, 잘린 스트림이
++     보고하는 `Truncation.Error`도 zephyrine의 것으로, 여기서 다시 내보냅니다.
+
+@ 0 8 0 17c5e7684f7457101c5f386926318adc
++     줄은 상수가 아니라 정책입니다. `delineate`는 텍스트나 바이트 스트림을, `lineSeparation`
++     패키지에서 이름으로 고른, 스코프 안의 `LineSeparation` given에 따라 줄들의 레코드
++     스트림으로 나눕니다. 표준 스트림은 케이퍼빌리티입니다. `Out`, `Err`, `In`은 `stdios`
++     패키지에서 고른, 스코프 안의 `Stdio`를 통해 쓰고 읽으며, `Stdio.divert`와
++     `Stdio.capture`는 스레드의 `System.out`과 `System.err`를 리다이렉트합니다. 요소가 다른
++     스레드에서 시간에 걸쳐 만들어지는 곳에서는 `Relay`가 임의 개수의 생산자를 하나의 읽는
++     쪽으로 모읍니다. `Confluence`는 스트림을 병합하고, `Divergence`는 하나를 복제하며,
++     `convey`는 자신만의 작업에서 스트림을 인테이크로 펌프합니다.
+
+@ 0 1 0 023bbc681e3a961c01643d67e0d3bd59
++     이 라이브러리에는 소스 세트가 네 개 있습니다.
+
+@ 0 9 0 0d25357f8ab3dcb21aa8b28cf0941ae9
++     - `turbulence.core`: 타입클래스, `read`/`writeTo`/`source`/`load` 동사, 줄 구분,
++       `Relay`, `StreamOutputStream`, JDK 어댑터(`inputStream`, 그리고
++       `InputStream`/`OutputStream`/채널/`Reader` given).
++     - `turbulence.stdio`: `Stdio`, `Out`, `Err`, `In`, 그리고 `stdios` 패키지의
++       `muteStdio`, `javaLangSystemStdio`, `fileDescriptorStdio`.
++     - `turbulence.async`: `Confluence`, `Divergence`, `convey`. 이들은 parasite의
++       `Monitor`와 `Probate`가 필요하므로 `supervise` 안에서 실행됩니다.
++     - `turbulence.wasi`: WASI CLI 스트림 리소스 위의 `Stdio`인 `stdios.wasiStdio`, 그리고
++       그것의 타입 검사 기준이 되는 WIT 인터페이스인 `wasiApis.wasiCliApi`.
+
+@ 0 5 0 1d06222f75da0b631195aa8729d34e4c
++     모든 것이 `soundness` 우산 패키지로 내보내지며, `lineSeparation`, `stdios`, `wasiApis`
++     선택 패키지는 우산 패키지 자신의 것과 병합됩니다. `import soundness.*`는 given을 임포트하지
++     않으므로 이 패키지들의 given은 이름으로 임포트합니다. 컴패니언 given(`Streamable.bytes`,
++     `Readable.dataText`, `Writable.outputStreamData`, …)은 임포트 없이 암시적 스코프를 통해
++     해석됩니다.
+
+% 0 1 0 03be5b2b53c6228511bc2d1eb0104765
+
+% 0 1 0 0c30b6b2b23dc22c02a241ea5e3aa48e
+
+% 0 1 0 1599721b2b14c19e190b19b869b27ffb
+
+% 0 1 0 15cf6f707699c5721e94f26493b42060
+
+% 0 1 0 009f8d583a1dbeb6018b9bd77799a6f1
+
+% 0 1 0 02c1359e1ae0cba21b735f9c8dd967f1
+
+% 0 1 0 065c5aa89fa2a3eb03f0694caa0489d1
+
+% 0 1 0 128f30054c43860a030e200f0b2ba945
+
+% 0 1 0 1726f3cf462785a00f14ad44bc115d1e
+
+% 0 1 0 091e05a08d5d57fa1d1abf41a15c5c71
+
+% 0 1 0 0e990d0524ffdc28094c1941de31db3f
+
+@ 0 1 0 104c8eb82289fe391a05b933dcbbb22b
++ entry .Streamable   풀 엔드포인트로 열리는 값: `Credit` 위의 `Data` 또는 `Text`의 `Stream`
+
+% 1 1 0 10d12fa2f45821a3176858500e6fa906
+
+@ 0 7 0 10e147bae51a8c731b41a54e31a16bf4
++       `value is Streamable by medium over Credit`은 `value`를 `(Stream[medium] over Credit)^`
++       로 열 수 있다는 증거이며, 여기서 `medium`은 `Data`나 `Text`입니다. 이는 `read`의 소스
++       쪽 절반이고, `writeTo`의 소스 쪽 절반이며, `source`의 전부입니다. 이 트레이트에는 추상
++       메서드 `#stream` 하나가 있습니다. 버퍼 정책이나 오류 컨텍스트가 필요한 인스턴스는 이를
++       given의 컨텍스트 매개변수로 받아 캡처하며, 그래서 여기 있는 given 대부분이
++       `(tactic: Tactic[Truncation.Error], buffering: Buffering) => (… is Streamable …)^{tactic}`
++       형태로 쓰입니다.
+
+% 2 1 0 1429138d2f15d545159e2eab3b79ae91
+
+% 3 1 0 00bf59f1347f89b40eac69bc00838510
+
+% 0 1 0 16849b239edfd49818aefdf16ec2dcb3
+
+% 0 1 0 1dc82cd5786193a013fac0a411011d88
+
+% 0 1 0 0ee69b8fd1fd869c0d736f614f58db8e
+
+% 0 1 0 0ca5dabd752a3e4a1c9001c3ac3fe8fa
+
+% 0 1 0 02c58d6949cb2e36161bb345b8a7a844
+
+% 0 1 0 10624b2bade9c25701b877ba153c6b18
+
+% 1 1 0 160dfb521841c863188836fdc360a642
+
+@ 0 7 0 0c16d24f83b0c5cc15ba08d0830bce18
++       자신만의 인스턴스 없이도 스트리밍할 수 있는 값들은 다음과 같습니다. `Data`와
++       `Text`(`.bytes`, `.text`, 그리고 스코프 안의 `Codepage`를 통해 텍스트를 바이트로
++       스트리밍하는 `.textData`), 청크들의 `Chain[Data]`나 `Chain[Text]`, `HttpStreams.Body`,
++       zephyrine의 `Spring[Data]`, 그리고 JDK의 `InputStream`, `ReadableByteChannel`, `Reader`
++       입니다. JDK 소스에서 연 스트림은 읽는 도중 소스가 실패하면 given이 캡처한 `Tactic`을
++       통해 `Truncation.Error`를 발생시키며, 끝나면 소스를 닫습니다.
+
+@ 0 4 0 0ba9241593186871111637fc1d577277
++       `Data`로 스트리밍되는 모든 타입은 `Text`로도 읽히며 그 반대도 마찬가지입니다.
++       `Readable`이 스코프 안의 `Charset`이나 `Codepage`를 통해 둘을 이어 주므로, 소스에는
++       `Streamable` 인스턴스 하나면 충분합니다. `#contramap`은 이미 인스턴스가 있는 타입으로
++       바꿀 수 있는 타입에 대한 인스턴스를 파생합니다.
+
+% 1 1 0 16fdb3e3b2817c540e7952021f07d6a2
+
+% 0 1 0 155f6c7dbac6988f19723911ea703a20
+
+% 0 1 0 1e1f4c5c5a5c332c01477cd7bba8c620
+
+@ 0 43 0 001ac26514e119b01274cfddae9e24d1
++   entry #Transport   스트림을 당기는 데 쓰는 요구 타입: 여기 있는 모든 인스턴스에서 `Credit`
++   entry #stream   값을 새로운 풀 엔드포인트로 엶
++       호출할 때마다 새 `(Stream[Operand] over Transport)^`를 만듭니다. 스트림은 배타적
++       케이퍼빌리티이며, 소비자 하나가 소진합니다. `value.source[element]`가 유창한 형태입니다.
++   entry #contramap   먼저 `Self`로 바꾸어 얻는 `self2`의 인스턴스
++       `streamable.contramap(lambda)`는 `self2 is Streamable by Operand over Transport`이며,
++       `lambda(value)`를 스트리밍합니다. 결과는 원래 인스턴스와 람다를 모두 캡처합니다.
++   entry .bytes   `Data`는 윈도 하나로 자기 자신을 스트리밍함
++       `Data is Streamable by Data over Credit`: `Stream(data)`이며, 이는 유일한 윈도가 배열
++       자체인 영역 안정 스트림으로, 배열은 참조로 공유되고 결코 복사되지 않습니다.
++   entry .sizedBytes   `Data & Sized[length]`는 그 바이트를 스트리밍함
++       크기가 정해진 블록은 정확한 `Self`를 요구하는 `.bytes` 인스턴스와 맞지 않는 `Data`의
++       세분화이므로, 같은 동작을 하는 자신만의 인스턴스를 가집니다.
++   entry .transported   형식이 태그된 바이트 `Data over transport`는 일반 바이트로 스트리밍됨
++       `value.in[Data over Protobuf]`가 쓰는 것은 일반적인 바이트 파이프라인을 통해 다시
++       읽힙니다. 태그는 팬텀이고 스트림은 `Stream(data)`입니다.
++   entry .text   `Text`(또는 그 하위 타입)는 윈도 하나로 자기 자신을 스트리밍함
++       모든 `textual <: Text`에 대해 `textual is Streamable by Text over Credit`이므로,
++       세분화되거나 브랜드가 붙은 텍스트에는 자신만의 인스턴스가 필요 없습니다.
++   entry .textData   `Text`는 스코프 안의 `Codepage`를 통해 인코딩된 바이트로 스트리밍됨
++       `Codepage`와 `Buffering`이 필요합니다. 텍스트는 인코더 덕트를 통해 점진적으로
++       인코딩되므로, `text.source[Data]`와 `text.read[Data]`는 인코딩 결과 전체를 한 번에 들고
++       있지 않습니다. 스코프에 `Codepage`가 있으면 `load`는 `read`와 마찬가지로 `Text` 소스에
++       이 바이트 경로를 선호합니다.
++   entry .chainData   청크들의 지연 `Chain[Data]`는 바이트 소스임
++       각 청크가 윈도 하나가 됩니다. 체인의 생성은 스트림의 요구 제어 밖에 있으므로(`Chain`은
++       그것을 만든 쪽이 생성합니다) 크레딧은 각 청크 중 한 번에 얼마만큼 드러낼지만 제한합니다.
++   entry .chainText   청크들의 지연 `Chain[Text]`는 텍스트 소스임
++   entry .httpBody   `HttpStreams.Body`(HTTP 본문 교환 프로토콜)는 바이트 소스임
++       `Buffering`이 필요합니다. 리필할 때마다 본문에 블록 크기의 청크 하나를 요청하므로, 요청
++       본문이나 응답 본문을 먼저 구체화하지 않고 바로 `read`합니다.
++   entry .spring   zephyrine의 `Spring[Data]`는 바이트 소스이며, 당길 때마다 새 엔드포인트를 만듦
++       `Tactic[Truncation.Error]`가 필요하며, 인스턴스가 이를 캡처합니다. 스프링의 `apply()`는
++       소스가 잘리면 이를 발생시키므로, 요청 본문이나 multipart 파트를 그대로 `read`하거나
++       파서에 넘길 수 있습니다.
++   entry .inputStream   모든 `java.io.InputStream`은 바이트 소스임
++       `Tactic[Truncation.Error]`와 `Buffering`이 필요합니다. 읽기는 스트림 위의 채널을 거쳐
++       스트림 자신의 저장소로 직접, 한 번에 최대 하나의 허용된
++       블록(`buffering.capacity(Substrate.Bytes)`)씩 이루어집니다. 입력이 끝나면
++       `InputStream`을 닫습니다. 읽는 도중의 `IOException`은 이를 닫고, 그때까지 전달된
++       바이트를 담은 `Truncation.Error`로 중단합니다.
+
+% 2 1 0 130157bc659c545c12949246fafc1f5b
+
+% 3 1 0 1be5ce012e15c2d219ab65d5a05299b9
+
+% 4 1 0 03516260853d01b713a314892cdbc1e7
+
+% 0 1 0 009d59b1bfc1c0f90d3f666efa5821c8
+
+% 0 1 0 00c62422e38fc66e1adef233d884b0b0
+
+% 1 1 0 0ca00d16acebc3a109898dda63eb4043
+
+@ 0 8 0 18dd5d327f5e27ff1bd3ad8bfd67ffc7
++   entry .channel   모든 `java.nio.channels.ReadableByteChannel`은 바이트 소스임
++       `.inputStream`과 같으며, 각 블록을 `channel.read(buffer)`로 읽습니다.
++       `Tactic[Truncation.Error]`와 `Buffering`이 필요합니다.
++   entry .reader   모든 `java.io.Reader`는 텍스트 소스임
++       `Tactic[Truncation.Error]`와 `Buffering`이 필요합니다. 문자는
++       `buffering.capacity(Substrate.Chars)` 크기의 블록 단위로 문자 윈도에 읽어 들입니다. 입력이
++       끝나면 리더를 닫으며, `IOException`은 그때까지 전달된 문자를 담은 `Truncation.Error`로
++       중단합니다.
+
+@ 0 1 0 0beedebfcca78d0d0b745aaf76104af1
++ entry .Readable   결과 타입으로 통째로 읽을 수 있는 소스: `read[T]` 뒤에 있는 합성
+
+% 1 1 0 091771cf589efc220405f3a398ff5ef7
+
+@ 0 7 0 1822120b24ee3b46189d4149508e7d96
++       `source is Readable to result`는 `value.read[result]`에 필요한 것입니다. 손으로 쓰는
++       일은 거의 없습니다. `Readable`의 컴패니언이 소스의 `Streamable` 인스턴스와 결과의
++       `Aggregable` 인스턴스로 이를 합성하며, 둘이 일치하지 않으면 스코프 안의 `Charset`이나
++       `Codepage`를 통해 바이트와 텍스트를 잇습니다. 네 파이프라인은 평범한, 우선순위가 매겨진
++       given입니다. `Readable` 자체의 `dataToData`가 가장 높고, 그다음은 `Readable1`의
++       `textToText`, `Readable2`의 `dataToText`, `Readable3`의 `textToData`입니다. 소스와
++       결과에 따라 정리하면 다음과 같습니다.
+
+% 0 1 0 16a4f2fae7bcd8cc1df54f58ca7e7d4d
+
+@ 0 5 0 1afbbab2ef77a44b00bb37c3e46c9743
++       column  소스
++       column  바이트로 집계되는 결과로
++       column  텍스트로 집계되는 결과로
++       row  바이트  `dataToData`  `dataToText`, `Charset`을 통해 디코딩됨. `Buffering`이 필요함
++       row  텍스트  `textToData`, `Codepage`를 통해 인코딩됨. `Buffering`이 필요함  `textToText`
+
+% 1 1 0 112ac3ce50b375d600ab7bc846ee1761
+
+@ 0 7 0 00c8a36bd2e037651cbdde2f7fb67a02
++       그래서 `Streamable by Data` 인스턴스만 있는 타입은 `Text`로 읽히고, `Streamable by Text`
++       만 있는 타입은 인코딩이 주어지면 `Data`로 읽히며, 둘 다 있는 타입은 직접 경로를
++       선호합니다. 매크로가 아니라 given이므로, 인스턴스가 없으면 평범한 암시적 검색 실패가
++       됩니다. 메시지는 _turbulence: the source cannot be read as the target type; this needs
++       a `Source` instance for the source and an `Aggregable` instance for the target, plus a
++       `Charset` or `Codepage` if their operands (Data/Text) differ_입니다.
+
+% 2 1 0 0d7061d1f66d719d0650fb07e2f9f813
+
+% 3 1 0 1363f12b5b83df6e189f004eacba4639
+
+% 4 1 0 0b550754eb4442cf1f0895d61c5e1038
+
+% 5 1 0 0d140709d4c5d76e1ad866f9287046f0
+
+% 0 1 0 189643c591d307520ab919de4aab99a8
+
+% 0 1 0 03d9c2f9eae2957c160044594b21bc4e
+
+% 0 1 0 0d00337aba2def7c15a376b5cce71f4a
+
+% 0 1 0 198733f6b13c8f1f1c14f36f234ff3e4
+
+% 0 1 0 18e078f8c3925a520179d2eff34f300a
+
+% 1 1 0 14b83698f3dff4661f84f64ea2698df4
+
+@ 0 4 0 0cb1a5d7637ade6a10453ac56f51c6f1
++       손에 쥔 `Data` 전체에는 한 윈도짜리 스트림을 거치지 않고 한 단계로 디코딩하는 직접
++       인스턴스(`.dataData`, `.dataText`)가 있으며, 파일의 `path.read[Text]`가 진정으로 직접
++       읽기가 되는 것은 이 덕분입니다. 이어 주는 파이프라인은 읽는 스레드에서, 제한된 버퍼
++       안에서 점진적으로 변환합니다.
+
+% 1 1 0 0deef6a9f528fd3b1b0b6ca66b9029be
+
+% 1 1 0 1437bceff0622b65091374f9161de3e3
+
+% 0 1 0 19cc67dc85f7e6d30623ed5d1c118e7a
+
+@ 0 10 0 0ae6254ab1a906ac1168990cd8fa917c
++   entry #read   값을 결과 타입으로 통째로 읽음
++   entry .dataData   `Data`는 복사 없이 자기 자신으로 읽힘
++   entry .dataText   `Data`는 스코프 안의 `Charset`을 통해 통째로 디코딩되어 `Text`로 읽힘
++   entry .sizedDataData   `Data & Sized[length]`는 `Data`로 읽힘
++       크기가 정해진 블록은 정확한 `Self`를 요구하는 `.dataData`와 맞지 않는 세분화이므로,
++       자신만의 인스턴스를 가집니다.
++   entry .sizedDataText   `Data & Sized[length]`는 스코프 안의 `Charset`을 통해 `Text`로 읽힘
++   entry .dataToData   바이트로 스트리밍 가능한 소스는 바이트로 집계 가능한 어떤 결과로든 읽힘
++       우선순위가 가장 높은 합성 파이프라인입니다. `source is Streamable by Data over Credit`과
++       `result is Aggregable by Data`로, 인코딩이 필요 없습니다. 결과는 두 인스턴스를 모두
++       캡처합니다.
+
+@ 0 1 0 1d7b67fbf7db4299109435017269dde5
++ entry .Readable1   두 번째 우선순위의 `read` 파이프라인: 텍스트 소스에서 텍스트 결과로
+
+% 1 1 0 003e82ccbb8312f80830b91812cbe170
+
+% 2 1 0 1cb98070e5923800135af9dd7159a1ef
+
+@ 0 5 0 07ee04efb867cff41db6bf84903cf665
++       `Readable` 컴패니언의 우선순위 계층으로, 직접 쓰기 위한 것이 아닙니다.
++       `Readable.dataToData`보다는 낮고 두 이어 주는 파이프라인보다는 높은 파이프라인을
++       담습니다.
++   entry #textToText   텍스트로 스트리밍 가능한 소스는 텍스트로 집계 가능한 어떤 결과로든 읽힘
++       `source is Streamable by Text over Credit`과 `result is Aggregable by Text`이며,
++       인코딩이 필요 없습니다.
+
+@ 0 1 0 135065ce7e51719f05079376c8092fce
++ entry .Readable2   세 번째 우선순위의 `read` 파이프라인: 바이트 소스를 디코딩해 텍스트 결과로
+
+% 1 1 0 1315bb1d5a8c6fa201f6cb6b1b59d190
+
+% 2 1 0 18c7ca3d59c8592c0433781257e1ad31
+
+@ 0 4 0 17b135105edb87fc13e04b8aaf5cf2b5
++       `Readable` 컴패니언의 우선순위 계층으로, 직접 쓰기 위한 것이 아닙니다.
++   entry #dataToText   바이트로 스트리밍 가능한 소스는 `Charset`을 통해 텍스트로 집계 가능한 결과로 읽힘
++       `Charset`과 `Buffering`이 필요합니다. 바이트는 문자 집합 덕트를 통해 점진적으로
++       디코딩되므로, 스트림에 대한 `bytes.read[Text]`는 디코딩 결과 전체를 한 번에 들고 있지
++       않습니다.
+
+@ 0 1 0 02b40bcde80142b80e6613857dc3c372
++ entry .Readable3   가장 낮은 우선순위의 `read` 파이프라인: 텍스트 소스를 인코딩해 바이트 결과로
+
+% 1 1 0 0342338303c332d11c6619840f8afd9d
+
+% 2 1 0 19d3248991ee70e206be024b93b4a110
+
+@ 0 4 0 0a591d684b35fa4b07461f1fdc29d325
++       `Readable` 컴패니언의 우선순위 계층으로, 직접 쓰기 위한 것이 아닙니다.
++   entry #textToData   텍스트로 스트리밍 가능한 소스는 `Codepage`를 통해 바이트로 집계 가능한 결과로 읽힘
++       `Codepage`와 `Buffering`이 필요합니다. 텍스트는 코드 페이지 덕트를 통해 점진적으로
++       인코딩됩니다.
+
+@ 0 1 0 0b0642af029c44f018184c1d48cf9813
++ entry .Aggregable   `Data`나 `Text` 청크의 스트림으로부터 만들 수 있는 결과 타입
+
+% 1 1 0 1d07df909037dad0019b98eaa7119b96
+
+@ 0 5 0 16ed545fe4c0afe20ff816d7daa57586
++       `result is Aggregable by medium`은 `read[result]`의 결과 쪽 절반으로, `Data`나 `Text`의
++       스트림 전체가 어떻게 하나의 값으로 합쳐지는지를 나타냅니다. `Data`와 `Text`는 자신의
++       매체로 집계할 수 있고(`.bytesData`, `.textText`), `Text`는 스코프 안의 `Charset`을 통해
++       `Data`로도 집계할 수 있으며(`.bytesText`), 집계 가능한 무엇이든의 `Chain[element]`도 집계
++       가능합니다(`.stream`). `read[Chain[Text]]`가 동작하는 방식이 이것입니다.
+
+@ 0 7 0 02af313e565e866106cfd5297731c08b
++       이 트레이트에는 메서드가 둘 있습니다. `#aggregate`는 예전 형태인 청크들의 지연 `Chain`을
++       받고, `#accept`는 풀 엔드포인트를 받아 기본적으로 리필마다 청크 하나를 구체화해
++       `aggregate`에 위임합니다. `Data`와 `Text` 인스턴스는 `accept`를 오버라이드해 중간 청크
++       없이 각 윈도를 빌더에 바로 복사하며, `accept`가 스트리밍하는 형식도 그렇게 해야 합니다.
++       `#map`은 집계된 타입에서 도달할 수 있는 타입에 대한 인스턴스를 파생하며, `aggregate`뿐
++       아니라 `accept`도 전달하므로 스트리밍하는 `accept`가 매핑 아래에서 사라지지 않습니다.
+
+% 2 1 0 11dd69550e2dc69f1f2ae341ed49e7f4
+
+% 3 1 0 136852ee9ce226e10ee6b6b7ec1ddce1
+
+% 0 1 0 137980bde2334d471e6f3d56bea56ebe
+
+% 0 1 0 1ff1aff2cca2aa470b8dade0f86c4143
+
+% 0 1 0 03585b233cf30f520b60f322c7e6035b
+
+% 0 1 0 0076e3406352a5180a739d1b5b87e052
+
+% 0 1 0 1fad60b83664edae017ad1e4040e48be
+
+% 0 1 0 07dfcee996343e3000ae679055069fd2
+
+% 1 1 0 11f1bad71e8b619d021eb3917bafde70
+
+% 1 1 0 08792237b7931106064214c1c7b0f1b6
+
+% 1 1 0 0eaefc807136d6fe0872af8dac4a6c9c
+
+@ 0 17 0 110139d4f1e4835e04b43f188984ae56
++   entry #aggregate   청크들의 지연 `Chain`으로부터 결과를 만듦
++   entry #accept   풀 엔드포인트를 소진해 결과를 만듦
++       기본 구현은 무제한 크레딧으로 리필하고, 각 윈도를 청크로 구체화해 그 지연 체인을
++       `#aggregate`에 넘깁니다. 윈도를 직접 읽으려면 이를 오버라이드합니다.
++   entry #map   집계된 `Self`를 변환해 얻는 `self2`의 인스턴스
++       매핑된 인스턴스는 `accept`와 `aggregate`를 모두 전달하며, 원래 인스턴스와 람다를
++       캡처합니다.
++   entry .bytesData   `Data`의 스트림은 하나의 `Data`로 집계됨
++       각 윈도를 커지는 바이트 빌더에 영역마다 한 번씩 복사하고, 결과를 한 번 만듭니다.
++       `aggregate` 형태는 청크 길이를 합산하고 각 청크를 배치합니다.
++   entry .bytesText   `Data`의 스트림은 스코프 안의 `Charset`을 통해 디코딩되어 `Text`로 집계됨
++       `Charset#decoded`로 매핑한 `.bytesData`입니다. 바이트를 통째로 모은 뒤 한 단계로
++       디코딩합니다.
++   entry .textText   `Text`의 스트림은 하나의 `Text`로 집계됨
++   entry .stream   `element2`가 집계 가능한 곳이면 어디서든 `Chain[element2]`는 `element`로 집계 가능함
++       각 청크가 따로 집계되므로, `read[Chain[Text]]`는 하나로 이어 붙인 값이 아니라 소스의
++       청크마다 요소 하나를 내놓습니다.
+
+@ 0 1 0 0d000cfcd54deafc19d4a19a586c2173
++ entry .Writable   `Data`나 `Text` 청크의 스트림 전체를 소진하는 대상
+
+% 1 1 0 035feca7ad058a1c0cc01e76360186c2
+
+@ 0 6 0 1327d6c702b5471601729ccb448db013
++       `target is Writable by medium`은 `value.writeTo(target)`에 대상 쪽에서 필요한 것입니다.
++       메서드는 `#write` 하나로, 대상과 풀 엔드포인트를 받아 끝까지 소진합니다. JDK의
++       `OutputStream`과 `WritableByteChannel`은 `Data`로 쓸 수 있으며(`OutputStream`은 스코프
++       안의 `Codepage`를 통해 `Text`로도), 어댑터 한 쌍이 모든 `Writable by Text`를
++       `Writable by Data`로도, 그 반대로도 만들어 주므로, 대상에는 자신에게 자연스러운 매체에
++       대한 인스턴스 하나만 있으면 됩니다.
+
+% 2 1 0 12b70b89c01979c61250f2d8bfc5da3b
+
+% 3 1 0 147a3b0ac72a501e0880ea782d659496
+
+% 4 1 0 14c49b5d97dabc5e07e194b70590810f
+
+% 2 1 0 1aeacafaf05785d61de339f7097bcbe5
+
+% 0 1 0 1d9745f20fa72d4005d1d1447b83ea2d
+
+% 0 1 0 1fe8ea15615b2bef0b50119dc4bd3156
+
+% 0 1 0 0a24d4b09302cb6701f773f3c7cc75e2
+
+% 0 1 0 05d256c108328b260a81bf13b1ad4a29
+
+% 0 1 0 1cc333525dcc0be30afd2e62258b6802
+
+% 0 1 0 0792512e9b3f77261c9dab67f3b53351
+
+% 0 1 0 12d1a8cbe45f1ee403a6c9981fc1b722
+
+% 0 1 0 148335e78386f41b01c26539798e1289
+
+% 0 1 0 10f70eb2f6dbd9a319c5cc2250f02cc2
+
+% 1 1 0 0b0d4db033c70721069fe8d1bf324728
+
+@ 0 4 0 0890b7f003254dea163bae6bde94282d
++       쓰기 실패는 던져지지 않고 보고됩니다. JDK given은 `Emit[Truncation.Error]`를 받아, 잘리기
++       전까지 쓴 바이트 수와 함께 오류를 `raise`한 뒤 쓰기를 멈춥니다. 쓰기의 실패 여부와
++       상관없이 대상은 닫힙니다. 쓰는 쪽은 결코 중단하지 않으므로, `Writable` given은 `Tactic`
++       이 아니라 언제나 `Emit` 아래에서 소환됩니다.
+
+@ 0 4 0 1ed2b9ea8631ee290327d1e172e3ad67
++       `Sink`는 스트림 전체를 넘기는 대신 `Intake`를 통해 점진적으로 쓰는 호출자를 위한 푸시
++       쪽 대응물입니다. `write` 메서드의 스트림 매개변수는 `consume`으로 선언되지 않으므로,
++       이를 소비하는 연산에 넘기는 인스턴스는 예제처럼 중립 참조로 넘깁니다.
+
+% 0 1 0 1ce097c348bcbb8008de4b440a8cef39
+
+% 1 1 0 163e705ff232ea98044aca9432e11dc6
+
+% 1 1 0 1e2a76e5759d131e02d0827877669efd
+
+@ 0 6 0 078af9a8d3e657d90b5fa9654dce26a5
++   entry #write   스트림을 대상에 끝까지 소진함
++   entry #contramap   먼저 `Self`로 바꾸어 얻는 `self2`의 인스턴스
++   entry .outputStreamData   모든 `java.io.OutputStream`은 `Data`로 쓸 수 있음
++       `Emit[Truncation.Error]`와 `Buffering`이 필요합니다. 각 윈도는 스트림 자신의 저장소에서
++       바로 쓰입니다. 끝에서 스트림을 플러시하고 닫으며, 어느 시점에서든 `IOException`이
++       나면 그때까지 쓴 바이트와 함께 `Truncation.Error`를 발생시킵니다.
+
+% 2 1 0 0047e9bb4363a164046bd18d10eaea13
+
+% 3 1 0 063c47f8134092781951b8d5ed1ec7ad
+
+% 4 1 0 112f634dd718fc2e1f69e2a479631c3e
+
+% 6 1 0 04d24492f6dd902f06584f5066bc5670
+
+% 0 1 0 125da97b319f5a5c03c2694811aa9d00
+
+% 1 1 0 0a9d5f9d46d3694f174f8e882620bb6c
+
+% 2 1 0 028fe0bca932a38900fd2bdae4c1d7f9
+
+@ 0 18 0 175fa5953f8d016101ebcffe5fb9d6b8
++   entry .outputStreamText   `java.io.OutputStream`은 스코프 안의 `Codepage`를 통해 인코딩된 `Text`로 쓸 수 있음
++       `.outputStreamData`와 같되, 텍스트는 코드 페이지 덕트를 통해 점진적으로 인코딩됩니다.
++       `Codepage`도 필요합니다.
++   entry .decodingAdapter   `Text`로 쓸 수 있는 대상은 스코프 안의 `Charset`을 통해 `Data`로도 쓸 수 있음
++       바이트는 텍스트 쓰는 쪽에 닿기 전에 문자 집합 덕트를 통해 점진적으로 디코딩됩니다.
++       `Charset`과 `Buffering`이 필요합니다.
++   entry .encodingAdapter   `Data`로 쓸 수 있는 대상은 스코프 안의 `Codepage`를 통해 `Text`로도 쓸 수 있음
++       텍스트는 바이트 쓰는 쪽에 닿기 전에 코드 페이지 덕트를 통해 점진적으로 인코딩됩니다.
++       `Codepage`와 `Buffering`이 필요합니다.
++   entry .chunked   한 매체로 쓸 수 있는 대상은 그 매체 청크들의 레코드 스트림으로도 쓸 수 있음
++       `writable is Writable by (Array[medium]^{})`: 스트림의 각 레코드가 청크 하나이며, 순서대로
++       쓰입니다. 형식화된 이벤트 하나하나가 `Text`나 `Data` 청크 하나인 이벤트 로그의 형태이며,
++       `Logger`의 대상에 필요한 것이 이것입니다. 매체의 `Addressable`과 `Buffering`이
++       필요합니다.
++   entry .channel   `java.nio.channels.WritableByteChannel`은 `Data`로 쓸 수 있음
++       `Emit[Truncation.Error]`와 `Buffering`이 필요합니다. 각 윈도를 `ByteBuffer`로 감싸 다
++       쓰일 때까지 씁니다. 채널이 `-1`을 돌려주거나 예외가 나면 그때까지 쓴 바이트와 함께
++       `Truncation.Error`를 발생시킵니다. 채널은 닫지 않습니다.
+
+@ 0 1 0 05c084f5ef9c509b152a1cb69d49d413
++ entry .Sink   푸시 엔드포인트로 열리는 대상: `Credit` 위의 `Data` 또는 `Text`의 `Intake`
+
+% 1 1 0 11f73995994bae840b291dfa13fca67f
+
+@ 0 5 0 180b3fd173e8f96916aa858db3e9a046
++       `target is Sink by medium over Credit`은 `Writable`의 푸시 쪽 대응물입니다. 스트림
++       전체를 소진하는 대신, `#intake`가 대상을 zephyrine의 `(Intake[medium] over Credit)^`로
++       엽니다. 호출자는 여기에 `put`으로 점진적으로 쓰고, 스트림은 `pump`로, 또는 자신만의
++       작업에서 `convey`로 여기에 펌프됩니다. `finish`는 `Writable`이 스트림 끝에서 하듯
++       기반 리소스를 닫습니다.
+
+% 2 1 0 11397aea3ce5c9720fc3c585f377e7b6
+
+% 3 1 0 181c81d15e8a80af0e97b46c7739ee47
+
+% 4 1 0 07936e4ad62c6d2317ef334256ca0504
+
+% 6 1 0 085a5f52b9e4201907626bdf4f352e5f
+
+% 0 1 0 10ac6a5dc143a2f5121dbf6e36dff6ef
+
+% 0 1 0 0c9c6c0762ede4fd1b4578ab8aba0f8c
+
+% 1 1 0 07814c332f6b5fed0d0de5a3ac04662a
+
+% 2 1 0 14af82250863f09309d986b8e37529f0
+
+@ 0 4 0 088d9094d78d14791ca9df9420369da9
++       쓰기 실패는 given이 캡처한 `Emit[Truncation.Error]`를 통해 보고되며(싱크는 잘림을 보고만
++       할 뿐 결코 중단하지 않습니다), 인테이크의 요구량이 0으로 떨어져 펌프가 멈춥니다.
++       `.buffered`는 체인 전체를 쓰는 함수만 가진 대상을 위해 그 함수를 인테이크 프로토콜에
++       맞춥니다.
+
+% 1 1 0 08ad05b7d7704234000cea0fa67943dc
+
+% 1 1 0 04760a2ba0d193e71834f0725ff12e71
+
+% 0 1 0 117621d7b00cd2670cd53e0fc10faadf
+
+@ 0 18 0 131fa58b78cdbba50c6c38cb4f14b7f9
++   entry #Transport   인테이크의 요구 타입: 여기 있는 모든 인스턴스에서 `Credit`
++   entry #intake   대상을 새로운 푸시 엔드포인트로 엶
++   entry #contramap   먼저 `Self`로 바꾸어 얻는 `self2`의 인스턴스
++   entry .outputStream   모든 `java.io.OutputStream`은 바이트 인테이크로 열림
++       `Emit[Truncation.Error]`와 `Buffering`이 필요합니다. 쓰기는
++       `buffering.capacity(Substrate.Bytes)` 바이트 크기의 블록에 모아 두었다가, 블록이 찰 때,
++       `flush`할 때, 그리고 `finish`할 때 내보내고(플러시하고), 마지막 경우에는 그 뒤 스트림을
++       닫습니다. `IOException`은 인테이크를 고장 난 상태로 표시하고(요구량이 0이 됩니다), 그때까지
++       쓴 바이트와 함께 `Truncation.Error`를 발생시킵니다.
++   entry .channel   `java.nio.channels.WritableByteChannel`은 바이트 인테이크로 열림
++       `.outputStream`과 같으며, 모아 둔 각 블록을 `ByteBuffer`를 통해 씁니다. `finish`는
++       채널을 닫습니다.
++   entry .buffered   청크를 모았다가 `finish` 때 체인 전체를 쓰는 함수에 모두 넘기는 인테이크
++       `Sink.buffered(target, write)`는 `(target, Chain[medium]) => Unit`을 받아
++       `(Intake[medium] over Credit)^`를 반환합니다. 쓰기는 `Buffering` 블록 크기 단위로 모이고,
++       가득 찬 블록 하나가 청크 하나가 되며, `finish`는 모든 청크를 순서대로 담아 `write`를 한
++       번 호출합니다. `finish`까지 모든 것을 보관하므로, 요구량은 정직하게 무제한입니다. 매체의
++       `Addressable`과 `Buffering`이 필요합니다.
+
+% 2 1 0 0b6b2ffc39e3634303f8558f20f0c630
+
+% 3 1 0 1aca81306fa901d614230014ac5aa829
+
+% 0 1 0 16fb33a176e2d8800f95be0b9e7cff2e
+
+% 0 1 0 1c00859deeb9481713098a7321cdbce5
+
+% 0 1 0 170a2af1c2c5e9ef18127a8c756b0871
+
+% 0 1 0 091d50e094c50cd61e5f31788890a5e3
+
+% 1 1 0 1966b50cfe8c0f0819b1a570275c97c1
+
+@ 0 1 0 1e55a6220adc31c20836772b42411d7b
++ entry .Loadable   `Data`나 `Text`의 스트림에서 메타데이터를 유지하며 파싱되는 문서 타입
+
+% 1 1 0 0272eec31dcd879f08702fb4bb9e1521
+
+@ 0 7 0 128993a1699d23ef1e8c6d05f40972d5
++       `result is Loadable by medium`은 `value.load[result]`에 결과 쪽에서 필요한 것입니다.
++       `#load`는 풀 엔드포인트를 받아 `Document[result]`, 즉 파싱된 루트와 파싱이 발견한
++       메타데이터(XML 프롤로그의 인코딩, HTML 문서의 소스 위치)를 함께 반환합니다. `Self`는
++       자신의 메타데이터가 무엇인지 선언하는 `Documentary`여야 합니다. `Xml`, `Html`, `Tel`,
++       `Math` 같은 형식이 인스턴스를 제공하며, 보통 `Text`용 하나와 `Data`용 하나이고, 각각
++       자신의 파싱 오류를 위한 `Tactic`을 캡처합니다.
+
+% 2 1 0 11e18fd96bce6c7e1befc521ba39be65
+
+% 3 1 0 05d22b5ed46dfb781bf7b3fca249489d
+
+% 4 1 0 0533a2a45dceb8c903f45139fbac630a
+
+% 5 1 0 1c79722f095221d302779c85de94f06e
+
+% 0 1 0 1da9f8897316952c0e0a6d6aadec2862
+
+% 0 1 0 15a484c4bb518d620ee00c2c5b5c4bd8
+
+% 0 1 0 0f72973644b2dac91cd85a8eecdda77c
+
+% 1 1 0 06859a2fc5208eb3018a0affc85c58dd
+
+@ 0 3 0 00befd72c78f760a16e60da66ecbf886
++       소스와 로더의 매체가 일치하지 않으면 `load`는 스코프 안의 `Charset`이나 `Codepage`를
++       통해 둘을 잇습니다. `.fromData`와 `.fromText`는 이미 스트림을 가진 코드를 위한, 그
++       분기의 두 절반입니다.
+
+% 1 1 0 0e151b6018e1805908727b20877b4610
+
+% 1 1 0 0b8fe6d8949be28606cabe76279377f3
+
+% 0 1 0 06c53c982a07e9820935ed58e92e63ec
+
+@ 0 15 0 09ec2aff6fa0ca0513e70e542b49eda4
++   entry #Self   문서 타입으로, `Documentary`임
++   entry #Operand   로더가 읽는 매체: `Data` 또는 `Text`
++   entry #load   스트림을 `Document[Self]`로 파싱함
++   entry .fromData   바이트 스트림에서 문서를 로드하며, 로더가 텍스트를 원하면 `Charset`을 통해 디코딩함
++       `Loadable.fromData[result](stream)`는 스트림을 소비합니다. `result is Loadable by Data`
++       를 선호하고, 그것이 없으면 스코프 안의 `Charset`과 `Buffering`을 통해
++       `Loadable by Text`를 쓰며, 둘 다 없으면 _turbulence: the result type has no
++       `Loadable` instance_와 함께 컴파일에 실패합니다.
++   entry .fromText   텍스트 스트림에서 문서를 로드하며, 로더가 바이트를 원하면 `Codepage`를 통해 인코딩함
++       `.fromData`의 텍스트 쌍둥이입니다. `Loadable by Text`가 먼저이고, 없으면 스코프 안의
++       `Codepage`와 `Buffering`을 통해 `Loadable by Data`를 씁니다.
++   entry .whole   값 전체 소스의 바이트를 한 윈도짜리 스트림으로 나타냄
++       `Loadable.whole(source)`는 소스를 그 `Readable to Data` 인스턴스로 읽고 결과를
++       `Stream[Data]`로 감쌉니다. 파일 시스템 경로처럼 스트리밍할 수는 없지만 통째로 읽을 수는
++       있는 소스에 대해 `load`가 택하는 경로입니다.
+
+@ 0 1 0 16990a25deea2f5f027b31280e4d4fa0
++ entry .Document   파싱된 문서: 루트 값과 파싱이 발견한 메타데이터
+
+% 1 1 0 11911881085fd9ee063474648e221fa5
+
+@ 0 3 0 0cd47ce73902ee1f11bfdf6d32a42ba7
++       `Document[content]`는 `load[content]`가 반환하는 것입니다. `#root`(또는 `#apply`)는
++       파싱된 값이고, `#metadata`는 콘텐츠 자신의 `Documentary` 선언에 따라 `root.Metadata`
++       타입을 가지므로, `Xml` 문서의 메타데이터는 `Xml`이 말하는 그것입니다.
+
+% 1 1 0 06b95a630bfb5c250750de6042353f5f
+
+% 1 1 0 0f2e6a8921d9c8a60aa3a8db99d8f132
+
+@ 0 3 0 1297a6d712b70dda0c0e1ac0a6b2b504
++   entry #root   파싱된 문서
++   entry #metadata   파싱이 콘텐츠와 함께 발견한 것으로, `root.Metadata` 타입
++   entry #apply   `document()` 형태로 얻는 파싱된 문서
+
+@ 0 1 0 1c0425ba3c7b16951981e7e098366e16
++ entry .Documentary   `Document`의 콘텐츠가 될 수 있는 타입으로, 메타데이터 타입을 선언함
+
+% 1 1 0 1668b13c91709acd127fd2280de14f88
+
+@ 0 4 0 0f5aa03ff515c28f193a8d9419042792
++       형식의 루트 타입을 위한 표지 트레이트입니다. `type Metadata`는 그것을 파싱할 때
++       콘텐츠와 함께 발견되는 것이며, `Document[content]`는 이를 `root.Metadata`로 노출합니다.
++       `Xml`, `Html`, `Tel`, `Email`, `Math`는 documentary이며, 새 형식은 이를 확장하고
++       `Loadable` 인스턴스를 제공합니다.
+
+% 1 1 0 1255a625551646291e1bacd7c06b0997
+
+% 1 1 0 1f2024894421cf6f09f6cf411f735e2a
+
+@ 0 2 0 1a3524239c17ff7f184b5372b3a8daac
++   entry #Self   documentary 타입 자체
++   entry #Metadata   이 타입을 파싱할 때 콘텐츠와 함께 발견되는 것
+
+@ 0 1 0 1e569a20751df13b1417a837c7d311c4
++ entry .Eof   덧붙이기용으로 지정된 파일: `Eof(file)`은 파일의 끝
+
+% 1 1 0 19d46b286ede12fb08f809c73bffd101
+
+@ 0 5 0 06fd7c59552a3ebc16a9a0cb54609f24
++       `Eof(path)`는 경로를 감싸서, 그것을 연다는 것이 파일을 덧붙이기용으로 연다는 뜻이 되게
++       합니다. 파일 시스템 라이브러리는 `file`을 열 수 있는 곳이면 어디서든 `Append` 플래그를
++       앞에 붙여 `Eof[file]`도 열 수 있게 하므로, `path.open(...)`이 덮어쓸 곳에서
++       `Eof(path).open(...)`은 덧붙입니다. 래퍼 자체는 필드 하나짜리 case 클래스일 뿐입니다.
++   entry #file   감싼 파일
+
+@ 0 1 0 0bc1d07df254631e01922db0c11aacf2
++ entry .Line   스코프 안의 `LineSeparation`이 쓰는 줄 바꿈 문자와 함께 렌더링되는 텍스트 한 줄
+
+% 1 1 0 183ecda470b85fdd1e18f75154fad0a8
+
+@ 0 3 0 15e7dae4bae80979198fa6e665e7a960
++       `Line(content)`는 종결자 없는 줄을 담습니다. `line()`은 스코프 안의 `LineSeparation`
++       given의 줄 바꿈 시퀀스를 덧붙이므로, 하나의 값이 선택된 정책에 따라 `\n`, `\r\n`, `\r`로
++       렌더링됩니다.
+
+% 1 1 0 19c934b05ec613f91d495c0811023da8
+
+@ 0 2 0 1b617db275a7f888009d93c4cd45d384
++   entry #content   종결자 없는 줄의 텍스트
++   entry #apply   `LineSeparation`의 줄 바꿈 문자를 덧붙인 줄
+
+@ 0 1 0 17c4413eaad43d64165cc4674cf5bb65
++ entry .LineSeparation   줄 끝 정책: CR, LF, CRLF, LFCR 중 무엇이 줄을 끝내는지와 줄을 어떻게 쓰는지
+
+% 1 1 0 15c2700d7da6ece816cd3e1360fef243
+
+@ 0 6 0 0e56bcbbce54bdb500d3f060cc5663cc
++       `LineSeparation`은 `delineate`가 텍스트를 어떻게 줄로 나누는지, 그리고 `Line#apply`와
++       `#newlineData`가 어떤 시퀀스를 쓰는지를 말합니다. 다섯 필드로 된 값입니다. 내보내는
++       `NewlineSeq`인 `#newline`, 그리고 단독 CR, 단독 LF, CRLF 쌍, LFCR 쌍을 읽었을 때 각각 무엇을
++       하는지 말하는 네 개의 `Action`입니다. 줄을 끝내거나(`Nl`), 문자로서 텍스트에
++       남거나(`Cr`, `Lf`), 버려지거나(`Skip`), 줄을 끝내면서 자신의 일부를 유지하거나(`NlCr`,
++       `NlLf`, `CrNl`, `LfNl`), 두 줄을 끝냅니다(`NlNl`).
+
+@ 0 2 0 0bc7acc151a7422a1a479d3d3aa79905
++       정책은 결코 암시적이지 않습니다. `lineSeparation` 패키지에 표준 정책들이 있고 이름으로
++       임포트하며, 같은 텍스트도 정책마다 다르게 나뉩니다.
+
+% 2 1 0 1951aaaf803b4ef215194fde7a6ddbc9
+
+@ 0 1 0 089ad75bba0a38320e34393be575bf0a
++       alternative 적응형
+
+% 1 1 0 1a9ddc3f6c830d971f6def4a920c5392
+
+% 2 1 0 002e3be157a8adc8023670821e472a75
+
+% 0 1 0 155d8d482885fa000645126f6055555a
+
+% 0 1 0 0dc863e331bfcd741e3cb939f6ab004a
+
+@ 0 1 0 0b827e445a4acafd15d9659895538edd
++       alternative 라인 피드
+
+% 1 1 0 181e919e2f9d030a166dcfeffe878c3b
+
+% 2 1 0 1271316a2019425308e3886c88890368
+
+% 0 1 0 08e5b1e758b66ebb035c7de38741c2f7
+
+% 0 1 0 044aeb9de90f97650f079eed562d0129
+
+@ 0 1 0 0d962c243a6cc752066c89dfbfdd32b0
++       alternative 캐리지 리턴
+
+% 1 1 0 0c4b8223ad30a818010d900006f67738
+
+% 2 1 0 12bb00de86debc8119660d76aab8ae62
+
+% 0 1 0 0df34cf5c7267e8b0b5a40b707ca2d35
+
+% 0 1 0 10c620b11916209e1167402dc85ad792
+
+% 0 1 0 02012f42830346f2094f808f15d0da33
+
+% 1 1 0 135803f8ebf5014305c6b9130317571d
+
+% 2 1 0 15399532f5a9d4b1148df6cdb826515e
+
+% 0 1 0 11e343f7b8db45db090c77bae0353616
+
+% 0 1 0 097f16b87f51425f19039e32ef0c91ed
+
+% 1 1 0 1aa25ff4c17f5b8c0e2ccbeef95c457c
+
+% 2 1 0 16a9628959d7ae95101127c09e7c3e6f
+
+@ 0 8 0 081294dbdad0599a09edbe91e4a84e0d
++       나누는 일 자체는 단계로 적용되는 zephyrine의 `Duct`입니다. `.lines`는 정책 값을 `via`로
++       텍스트 스트림에 연결할 수 있게 하는 `Ductile` 인스턴스이며, 줄마다 종결자 없는 `Text`
++       하나를 담은 레코드 스트림을 내놓습니다. 종결자 없는 마지막 줄도 전달되고, 빈 입력은 줄을
++       내놓지 않으며, 두 윈도에 걸쳐 나뉜 두 문자 시퀀스는 경계를 넘어 해석됩니다. ASCII
++       투명 인코딩(UTF-8, ASCII, Latin-1) 아래의 바이트 스트림은 `.byteLines`가 원시 바이트에서
++       나누고 각 줄을 한 단계로 통째로 디코딩하며, `delineate`는 `Charset`을 확인해 이를
++       선택합니다. 다른 인코딩은 먼저 디코딩합니다.
+
+@ 0 2 0 0d74bd64906f9d741c0aa670a5c4118b
++       구분자가 전혀 없는 줄은, 모든 줄 리더가 그렇듯 이월되는 부분 줄을 한없이 키웁니다.
++       입력이 적대적이라면 상류에서 입력에 상한을 두십시오.
+
+% 1 1 0 05666cc1653f3e7b03f1dfee4f2efae4
+
+% 1 1 0 0d904b9694e7f3721d9a50a25f5bdf5e
+
+% 0 1 0 1b06cec56affb44f06b5a8ec3e14c8de
+
+@ 0 1 0 02b626bab2ef17840f79898b39fe0e45
++   entry .NewlineSeq   정책이 줄 끝으로 쓰는 시퀀스: `Cr`, `Lf`, `CrLf`, `LfCr`
+
+% 1 1 0 099e2f63a0e690e201d26cd54e445705
+
+@ 0 33 0 0f189dd30357ba2014092644ae5dc36f
++         네 줄 바꿈 시퀀스의 enum입니다. `#text`는 시퀀스를 `Text`(`"\r"`, `"\n"`, `"\r\n"`,
++         `"\n\r"`)로 나타내며, `LineSeparation#newlineData`는 같은 것을 바이트로 줍니다.
++     entry #text   텍스트로 나타낸 시퀀스
++   entry .Action   정책이 읽은 CR, LF, CRLF, LFCR로 하는 일
++       아홉 가지 동작의 enum입니다. `Nl`은 줄을 끝내고, `Cr`과 `Lf`는 문자를 줄의 텍스트에
++       남기며, `Skip`은 이를 버리고, `NlCr`과 `NlLf`는 줄을 끝내고 다음 줄을 그 문자로
++       시작하며, `CrNl`과 `LfNl`은 문자를 덧붙인 다음 줄을 끝내고, `NlNl`은 두 줄을 끝냅니다.
++       `LineSeparation`은 `cr`, `lf`, `crlf`, `lfcr` 필드마다 하나씩 지정합니다.
++   entry .lines   정책을 텍스트 스트림에 단계로 적용하는 `Ductile` 인스턴스
++       `stream.via(lineSeparation)`는 줄 나누기 덕트를 연결해 `Stream[Array[Text]^{}]`(줄마다
++       `Text` 하나를 담은 레코드 스트림)를 만들고, 줄 크레딧을 문자 크레딧으로 일대일 변환합니다.
++       `delineate`는 정책을 스코프에서 가져온다는 점만 다를 뿐 같습니다. `Buffering`이
++       필요합니다.
++   entry .asciiTransparent   문자 집합에서 `0x0A`나 `0x0D` 바이트가 줄 종결자일 수밖에 없는지 여부
++       UTF-8, US-ASCII, ISO-8859-1에서는 참입니다. 이들에서는 어떤 멀티바이트 시퀀스도 그
++       바이트를 포함하지 않으므로 디코딩 전에 줄을 찾을 수 있습니다. UTF-16과 나머지에서는
++       거짓입니다.
++   entry .byteLines   ASCII 투명 인코딩을 위한 바이트 수준 줄 덕트
++       `LineSeparation.byteLines(policy, charset)`는 원시 바이트에서 종결자를 찾고 완성된 각
++       줄을 융합된 호출 하나로 디코딩하는 `Duct[Data, Array[Text]^{}]`를 만들며, 별도의 디코딩
++       단계는 없습니다. 윈도 경계에서 잘린 멀티바이트 문자는 그냥 줄과 함께 쌓입니다. given이
++       아니라 메서드이며, `delineate`가 `.asciiTransparent`로 인코딩을 확인한 뒤 적용합니다. 그
++       확인에 실패하는 인코딩과 함께 써서는 안 됩니다. `Buffering`이 필요합니다.
++   entry #newline   줄 끝으로 쓰는 시퀀스
++   entry #cr   단독 캐리지 리턴을 읽었을 때 하는 일
++   entry #lf   단독 라인 피드를 읽었을 때 하는 일
++   entry #crlf   캐리지 리턴 뒤에 라인 피드가 올 때 하는 일
++   entry #lfcr   라인 피드 뒤에 캐리지 리턴이 올 때 하는 일
++   entry #newlineData   바이트로 나타낸 줄 바꿈 시퀀스
++       `Cr`, `Lf`, `CrLf`, `LfCr`에 대해 각각 `Data(13)`, `Data(10)`, `Data(13, 10)`,
++       `Data(10, 13)`입니다.
+
+@ 0 1 0 02245e919d06a71f17db4ae75b35a1e3
++ entry .lineSeparation   표준 줄 끝 정책들로, 각각 이름으로 임포트하는 given
+
+% 1 1 0 1b715fa645e8ecb1047638975347022d
+
+@ 0 4 0 0bfd45481656c1c3023f6ef0bbbac2ea
++       어떤 문자가 줄을 끝내는지는 스코프 안의 `LineSeparation` given이 결정하며, 그 선택은
++       결코 암시적이지 않습니다. `import soundness.*`는 이 중 아무것도 가져오지 않으며, 하나를
++       이름으로 임포트합니다. 각각은 `LineSeparation` 값이며, 테스트 스위트는 그 동작 표를
++       입력의 모든 단편화에 대해 실행합니다.
+
+% 2 1 0 199bc33596f5607e158904bc3237a743
+
+% 3 1 0 0f9e7d21f5de1d6317ea843048a7f2b3
+
+% 0 1 0 0115ab0fde5209ee17abe67e42a01341
+
+% 0 1 0 1aa3ad1e7b7e854a086165608bc088e1
+
+% 1 1 0 07e4b975de91df1c128582881d0a47d1
+
+@ 0 3 0 13a95c81abb5a16e0da00fd22f804ef4
++       `adaptiveLinefeedLineSeparation`은 출처를 알 수 없는 입력에 알맞습니다. 엄격한 정책들은
++       다른 종류의 문자 하나가 데이터인 형식을 위한 것이며, `javaBaseLineSeparation`은 실행 중인
++       플랫폼을 따릅니다.
+
+% 1 1 0 109dcdac9ad73fcf1b1409c3a5844341
+
+% 1 1 0 1492ec42b7a894cc060f51d464d662ec
+
+@ 0 19 0 1a7b5d45e9fe115b0a83e4f53aa26bb9
++   entry .adaptiveLinefeedLineSeparation   CR, LF, CRLF, LFCR 중 어느 것이든 줄을 끝냄. LF를 씀
++       모든 시퀀스가 줄 바꿈 하나이므로, `a\n\nb`는 세 줄(`a`, 빈 줄, `b`)이고 `a\r\nb`는 두
++       줄입니다.
++   entry .linefeedLineSeparation   LF가 줄을 끝냄. 단독 CR은 버려지고, CRLF와 LFCR은 줄 바꿈 하나임. LF를 씀
++       `a\rb`는 한 줄 `ab`입니다.
++   entry .strictLinefeedsLineSeparation   단독 LF가 줄을 끝내고 CR은 텍스트에 남음. LF를 씀
++       현재의 동작 표는 `cr = Nl, lf = Lf, crlf = NlLf, lfcr = LfNl`로
++       `strictCarriageReturnLineSeparation`과 같으므로, `a\nb`는 한 줄 `a\nb`이고 `a\rb`는 두
++       줄입니다. 다른 것은 쓰는 줄 바꿈 문자(LF)뿐입니다.
++   entry .carriageReturnLineSeparation   CR이 줄을 끝냄. 단독 LF는 버려지고, CRLF와 LFCR은 줄 바꿈 하나임. CR을 씀
++       `a\nb`는 한 줄 `ab`입니다.
++   entry .strictCarriageReturnLineSeparation   CR만 줄을 끝냄. LF는 텍스트에 남음. CR을 씀
++       `a\r\nb`는 두 줄 `a`와 `\nb`입니다.
++   entry .carriageReturnLinefeedLineSeparation   CRLF만 줄을 끝냄. 단독 CR은 버려지고 단독 LF는 유지됨. CRLF를 씀
++       `a\nb`는 한 줄 `a\nb`이고, `a\rb`는 `ab`이며, `a\n\rb`는 `a\n`과 `b`입니다.
++   entry .javaBaseLineSeparation   JVM의 `System.lineSeparator`에 맞는 정책
++       Windows에서는 `carriageReturnLinefeedLineSeparation`, 구분자가 LF인 곳에서는
++       `linefeedLineSeparation`, CR이면 `carriageReturnLineSeparation`, 그 밖에는 적응형
++       정책입니다.
+
+@ 0 1 0 016f58e5878d8f8a02d3fcb398ca8f7f
++ entry .source   요소 타입을 지정해 값을 풀 엔드포인트로 엶: `value.source[Data]`
+
+% 1 1 0 0d638a157d33716310ae513065cc7d86
+
+@ 0 6 0 1ee522ab1e44b1d5096840dff78a57f4
++       `Streamable by element over Credit` 인스턴스가 있는 모든 값에 대한 확장입니다.
++       `value.source[Text]`나 `value.source[Data]`는 `streamable.stream(value)`, 즉 새로운
++       `(Stream[element] over Credit)^`입니다. `Streamable#stream`의 유창한 형태이며, 우산
++       패키지에서 zephyrine의 `.stream` 생성자가 그 이름을 차지하고 있어서 `source`라는 이름이
++       붙었습니다. 스코프에 `Codepage`가 있는 `Text`처럼 값을 양쪽으로 스트리밍할 수 있는
++       경우에는 요소 타입을 명시적으로 줍니다.
+
+% 2 1 0 0d3beb0dc1874fc315336376023e2d4e
+
+% 3 1 0 1709605b6e023523031b6d7261fe4208
+
+% 4 1 0 0b4cb4ad55789b7f11af057faf565d90
+
+% 0 1 0 16bbc8a866f2b26e058e7a632e9cf3b6
+
+% 0 1 0 1489a0585171fc660d681e342cdb4693
+
+% 1 1 0 161338c94d9d85c90e7cf5b1a21c5656
+
+% 1 1 0 01e14d84de62572f152b1873c69f5e6c
+
+@ 0 1 0 136dc4e72937b7431c77736d0b3a5fbc
++ entry .read   값을 지정한 타입으로 통째로 읽음: `value.read[Text]`, `value.read[Data]`
+
+% 1 1 0 13beff96bd5cf8b81e82c0681a943edd
+
+@ 0 5 0 12d643d434175bdb128ffde2b4555b6f
++       `Readable to result` 인스턴스가 있는 모든 값에 대한 인라인 확장입니다. 어느 매체로든
++       `Streamable` 인스턴스가 있는 소스는 `Data`, `Text`, `Chain[Data]`, `Chain[Text]`, 또는
++       `Aggregable` 인스턴스가 있는 어떤 타입으로든 읽히며, 스코프 안의 `Charset`이나
++       `Codepage`가 바이트와 텍스트를 잇습니다. 파일, URL, 프로세스의 출력, 클래스패스 리소스가
++       모두 이 하나의 동사로 읽힙니다.
+
+% 2 1 0 1b66d2cf22db666918deccfc62530237
+
+% 3 1 0 11b25fe5d1e8607600f843623cdc0753
+
+% 4 1 0 0faa8492abbd83f41f2c67b6ef58caee
+
+% 5 1 0 11e44002fccf5f2a1b7fbeeeed9ed144
+
+% 2 1 0 0c552ab18bc65a091d1810521f71ee2a
+
+% 0 1 0 0d146845a9deb0380f8987a1b4a28be5
+
+% 1 1 0 05e470b31337c48000ae60f83978263d
+
+@ 0 2 0 169a65da577b20dd1d7649029d680cdf
++       JDK 소스는 읽는 도중 잘리면 그 `Streamable` given이 캡처한 `Tactic`을 통해
++       `Truncation.Error`를 발생시킵니다. 손에 쥔 `Data`나 `Text`는 스트림 없이 바로 읽힙니다.
+
+% 1 1 0 05df9417ccbd4f231291aaa40b5ee894
+
+@ 0 1 0 0c7d2f209c107d5f0db6e189430c5bf7
++ entry .writeTo   값을 대상에 소진함: `value.writeTo(target)`
+
+% 1 1 0 02e9b6c5b28f511d07cabfc63172fa1f
+
+@ 0 6 0 0a3612a0b03d792c17a7a162f89d5d43
++       `Streamable by element over Credit` 인스턴스가 있는 모든 값에 대한 확장으로,
++       `Writable by element` 인스턴스가 있는 모든 대상에 쓸 수 있습니다.
++       `value.writeTo(target)`는 값을 스트리밍해 그 스트림을 대상의 쓰는 쪽에 넘기며, 쓰는 쪽은
++       이를 끝까지 소진하고 대상을 닫습니다. 요소 타입은 두 인스턴스에서 추론되며, `Writable`
++       어댑터 덕분에 스코프 안의 인코딩을 통해 텍스트를 바이트 싱크로, 바이트를 텍스트 싱크로
++       보낼 수 있습니다. JDK 대상은 그 `Emit`을 통해 `Truncation.Error`로 잘림을 보고합니다.
+
+% 2 1 0 0aa5bb5979c2915e1b5aa8acd961ecd3
+
+% 3 1 0 05c2204c7de2ee6a1e178eeaf8c5f7ca
+
+% 4 1 0 1ef949db8927fdbc03715c9f0ba4b067
+
+% 6 1 0 145b19bea1070c570366b51c537e8feb
+
+% 0 1 0 0ea2967142f2e75f1c0e48b7c123c19a
+
+% 1 1 0 1629b07abbb4e2030a522688b0c1afc0
+
+% 1 1 0 11e1dda0306a10781caaec8fd328cd23
+
+% 1 1 0 06db56854f6ae64b0186be6b2bb53e7a
+
+@ 0 1 0 0596c8a232bd4d6d026e5052cff4c89f
++ entry .load   메타데이터를 유지하며 값을 문서 타입으로 파싱함: `value.load[Xml]`
+
+% 1 1 0 1ecc68b377a15f9a176b22d56d52ad69
+
+@ 0 8 0 17c2629dd83408eb05b7e20066c5f671
++       모든 값에 대한 인라인 확장입니다. `value.load[result]`는 `Loadable` 인스턴스가 있는 모든
++       `result <: Documentary`에 대해 `Document[result]`를 반환합니다. 인스턴스는 호출 위치에서
++       다음 순서로 해석됩니다. 바이트로 스트리밍 가능한 소스와 바이트 로더, 없으면 스코프 안의
++       `Charset`을 통한 텍스트 로더. 텍스트로 스트리밍 가능한 소스와 텍스트 로더, 없으면 스코프
++       안의 `Codepage`를 통한 바이트 로더. 마지막으로 스트리밍할 수는 없지만
++       `Readable to Data`인 소스(파일 시스템 경로)를 통째로 읽습니다. 따라서 스코프에
++       `Codepage`가 있는 `Text`는 `read`와 마찬가지로 바이트 경로를 택합니다. 각 로더는 자신의
++       파싱 오류를 위한 `Tactic`을 캡처하며, 이는 스코프 안에 있어야 합니다.
+
+% 2 1 0 0fe48239e68d53660858df2008df36c1
+
+% 3 1 0 03f59740ef02a1ee18793a6e728549a1
+
+% 4 1 0 1f63b2474ea90b5a1713ce04aae36b87
+
+% 5 1 0 12c02229d9fe9e95009013f01d942a20
+
+% 0 1 0 15bf2bbd2e012b230315aacd05019a46
+
+% 1 1 0 02444c13049fd62301879b96d6c580c0
+
+% 1 1 0 0dd47fad890c320b1154a6e13cbf28ce
+
+% 1 1 0 0da73409eb34ad931dcec0b1542107af
+
+@ 0 1 0 131d0619e69a8fdc0bd1a02221012e4b
++ entry .delineate   스코프 안의 `LineSeparation`에 따라 텍스트나 바이트를 줄로 나눔
+
+% 1 1 0 0450315a9affe816151360d5dd1b7227
+
+@ 0 10 0 05f775766d53aba60059a504bc6d6ef9
++       오버로드는 넷, 구현은 하나입니다. `(Stream[Text] over Credit)^`에서는
++       `LineSeparation.lines` 덕트를 연결해 `(Stream[Array[Text]^{}] over Credit)^`(줄마다
++       종결자 없는 `Text` 하나를 담은 레코드 스트림)를 내놓으며, 이를 `records`나 `memoize`로
++       소진하거나 이어서 합성합니다. `(Stream[Data] over Credit)^`에서는 `Charset`도
++       필요합니다. ASCII 투명 인코딩(UTF-8, ASCII, Latin-1)에서는 원시 바이트에서 구분자를 찾아
++       각 줄을 융합된 호출 하나로 통째로 디코딩하고, 다른 인코딩에서는 스트림을 먼저 디코딩한
++       뒤 문자를 나눕니다. `Text`나 `Data` 전체에서는 값을 윈도 하나로 삼아 같은 덕트를 구동해
++       `Array[Text]^{}`를 바로 반환합니다. 모든 형태에 (`lineSeparation`에서 이름으로 임포트한)
++       `LineSeparation`과 `Buffering`이 필요합니다.
+
+% 2 1 0 13ae4b7096adfa7b0ab6c3483d8d402c
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 01a925c47bab7fd317cfdb0af0c0b165
++         label 바이트 스트림
+
+% 1 1 0 14323b17a94f1a9c03752f8f1de8d790
+
+% 2 1 0 0854116bbcad763c16fee7baa44182e8
+
+% 3 1 0 06bf829c808872ef1c22256083470d9a
+
+% 4 1 0 0d80484eaf9754c91e42775a41d4ca8b
+
+% 5 1 0 0567286a7108c01e1606a4674bdc327d
+
+% 7 1 0 05cb60ecce8190ce02cfa579b1966d0b
+
+% 0 1 0 03c8922c8ba2817d0595fbe7890507c3
+
+% 1 1 0 0a69dcb72c61e87817e8f0724f57af5a
+
+@ 0 1 0 0e015571a9285d94192a7a38c87f9919
++         label 레코드 스트림으로 줄 나누기
+
+% 1 1 0 02409d9fb8a8bd5805476f6b618a89f0
+
+% 2 1 0 1db06c7f48fb25bf04d4924e0adf5193
+
+% 3 1 0 1cd77fefd7f0df4b028dcf381ff4d4ac
+
+% 4 1 0 1dd5f459f63a462007f065e698cf2338
+
+% 5 1 0 1acf91c3030148ef044e1bd02271ceca
+
+% 7 1 0 0088f2583d2e07b700978057db7ca2f0
+
+% 0 1 0 04cee58403cfc7aa1ea8863ffbd1e7b7
+
+% 1 1 0 0427761dd012d2970694d58cffb10af7
+
+@ 0 1 0 08430b1305324e5413369756d344b05c
++         label 레코드로 소진하기
+
+% 1 1 0 0e605dafcc27350305623264b42ec4d8
+
+% 2 1 0 0bdeaceb936b981f064f0eb88e7c27fa
+
+% 3 1 0 1703a6e1d549bd2900c2b11877778028
+
+% 4 1 0 01715ebc6afed5e9056e8bd878d6e13e
+
+% 5 1 0 10582b1de5bb33c917a6650e496b189a
+
+% 7 1 0 07e8eee45004bed0182dd9124484733c
+
+% 0 1 0 1cbdb777bb20c14601336e7d40cc7df2
+
+% 1 1 0 03f88b9b4548cbf615b74a5e651e2fae
+
+@ 0 1 0 0e6279914b40a86005e6e3511d40864e
++         label 또는 레코드마다 한 줄씩 써 내기
+
+% 1 1 0 12826603b77f461802c90a6050eb82a2
+
+% 2 1 0 1b9f163c6c6a904e13a8646388ab2e40
+
+% 3 1 0 0344235de13c8e3a1a7b43303f210650
+
+% 0 1 0 193e2b393d0b80a41e2fa33788906d28
+
+% 1 1 0 0c52ed82d9763e021fe09156ec74e577
+
+% 2 1 0 01c18303777ba4741f0d14c3569ed35b
+
+% 4 1 0 0963ee2cd78b6a8c05afcd45cab9786f
+
+% 0 1 0 185b37a264d914b40715d910a7aa385e
+
+% 0 1 0 15c2d82ce68199d81e83b686225a25e5
+
+% 1 1 0 15e4c2242ecbbb44172a34b0a965f401
+
+% 2 1 0 1b4e3fd258b0bf74018c8b576cbded3a
+
+@ 0 4 0 07d956a13800b8610179354a7147d08a
++       여러 윈도에 걸친 줄은 다시 조립되고, 종결자 없는 마지막 줄도 전달되며, 빈 입력은 줄을
++       내놓지 않습니다. 이름이 `lines`가 아니라 `delineate`인 것은, 우산 패키지에서 gossamer의
++       값 수준 `lines`가 같은 이름의 확장을 가리기 때문입니다.
+
+% 1 1 0 0af66ff5383915b40ea989366ac62c1d
+
+% 1 1 0 03c7eed74cd21ceb09a926f3fad71be4
+
+@ 0 6 0 01baa2d654e329900b79a050f282e4d5
++ entry .inputStream   JDK API에 넘기기 위해 바이트 스트림을 `java.io.InputStream`으로 나타냄
++     두 가지 형태가 있습니다. `(Stream[Data] over Credit)^`에서는(`Buffering`이 필요합니다)
++     결과가 한 번에 크레딧 한 블록씩 윈도를 통해 당기며, 청크를 결코 구체화하지 않습니다.
++     `close`는 엔드포인트를 닫으며, 끝에 도달해도 닫힙니다. `Chain[Data]`에서는 결과가 체인의
++     청크를 따라가며, 그 `close`는 아무것도 하지 않습니다. 둘 다 `InputStream`을 고집하는 Java
++     라이브러리로 가는 브리지입니다.
+
+% 2 1 0 1d74074c0d1714190d87fd43585a5a8c
+
+% 3 1 0 1cf76ece37b65718031b103202f3ed98
+
+% 1 1 0 07fd1d94da2b06e9020a2c4b7347edbd
+
+% 0 1 0 149c7436bdaf7d790162cce5475d9e59
+
+% 0 1 0 0f12841e3679d5ee14eee2a666ac139a
+
+% 1 1 0 0c458a1949c89ab40dd006e27beb865d
+
+@ 0 5 0 126be63890c39dde04fa3a3d4b0957f8
++ entry .httpBody   바이트 스트림을 HTTP 본문 교환 프로토콜인 `HttpStreams.Body`로 나타냄
++     (소비되는) `(Stream[Data] over Credit)^`에 대한 확장입니다. 본문의 `next(limit)`마다
++     스트림을 `limit` 크레딧으로 리필하고 전달된 영역을 구체화하며, 스트림이 끝나면 `null`을
++     반환합니다. 본문에 대한 `stream` 확장의 역입니다. 우산 패키지로 내보내지 않으므로
++     `turbulence.httpBody`로 접근합니다.
+
+@ 0 6 0 11c108bca79ca00210ef00ed29c25c11
++ entry .stream   `HttpStreams.Body`를 풀 엔드포인트로 나타냄: 블록 크기 요청 하나마다 청크 하나
++     `Buffering`이 필요한 `HttpStreams.Body`에 대한 확장입니다. 리필할 때마다 본문에 최대
++     `buffering.capacity(Substrate.Bytes)` 바이트(또는 허용된 크레딧이 더 작으면 그만큼)를
++     요청해 그 청크를 윈도로 드러내며, 본문이 `null`을 돌려주면 스트림이 끝납니다.
++     `Streamable.httpBody`가 쓰는 것이 이것이며, zephyrine의 `stream` 생성자가 그 이름을
++     차지하는 우산 패키지로는 내보내지 않으므로 `turbulence.stream`으로 접근합니다.
+
+@ 0 1 0 15b509295b13337a0ee2d911b28be366
++ entry .more   `flow` 블록 안에서 체인의 나머지
+
+% 1 1 0 0d5b5701d69de45b1354d6b44900418d
+
+@ 0 3 0 13ee02761216d6ce1a3175cb5a00f1d0
++       `more`는 `flow`가 `next`와 함께 바인딩하는, `"more"` 레이블이 붙은 컨텍스트 `Chain`으로,
++       아직 소비할 꼬리입니다. 레이블이 붙은 값을 해석하는 인라인 접근자이므로,
++       `stream.flow(end)(... more ...)` 안에서는 평범한 이름처럼 읽힙니다.
+
+% 0 1 0 0da1c91accc079ed13ffa000e094b980
+
+@ 0 1 0 097509716ff4f8a40ce97a295afcc899
++ entry .flow   체인에 대한 한 단계 경우 분할: 종료 값, 또는 `next`와 `more`에 대한 블록
+
+% 1 1 0 0f92567f3752b90d1ed913bdbf36db45
+
+@ 0 5 0 167be176ac33908515d124d2830df624
++       `chain.flow(termination)(proceed)`는 체인이 비어 있지 않으면 `next`(머리)와 `more`
++       (꼬리)를 컨텍스트 값으로 바인딩한 채 `proceed`를 평가하고, 그렇지 않으면 `termination`을
++       평가합니다. `case next #:: more => … case _ => …` 패턴을 조합자로 만든 것이며,
++       `condense`, `drop`, `take`가 이것으로 작성됩니다. 캡처 검사 아래에서는 레이블이 붙은
++       바인딩이 일부 위치에서 `next.asInstanceOf[element]`를 필요로 할 수 있습니다.
+
+% 2 1 0 0d5476b036e370550f50e50a04cd4dce
+
+% 3 1 0 06e8ee2baab3bac11d3bf907b3bb1f0a
+
+% 0 1 0 1222b5a0381fe28001c12d711da42b0b
+
+% 1 1 0 172c172c65ecb2d30818628cb66650ff
+
+% 0 1 0 100612282b3b25830e21e038ac4e4b01
+
+@ 0 4 0 173bd630a5d567191f62459e40c1bfa1
++ entry .condense   체인에서 연속으로 같은 요소들의 각 묶음을 하나로 접음, 지연 방식
++     `Chain(1, 1, 2, 2, 2, 1).condense`는 `Chain(1, 2, 1)`입니다. 인접한 중복만 합쳐지며, 이는
++     컬렉션 전체에서 키별로 중복을 없애는 `deduplicate`와 다릅니다. 체인은 지연된 채로
++     남습니다.
+
+@ 0 3 0 06f2bcec624883bd066ef4fe2362d434
++ entry .strict   지연 체인을 끝까지 강제 평가하고 반환함
++     (크기를 구해) 체인의 모든 요소를 평가하고 같은 체인을 반환합니다. 이제 체인은 완전히
++     메모이즈되어 있으므로, 생성 과정의 부수 효과가 무엇이었든 모두 일어난 상태입니다.
+
+@ 0 4 0 0cb416346b5921d71b3895462083dcf2
++ entry .drop   `Chain[Data]`의 앞에서 바이트 수만큼 버림
++     `chain.drop(bytes)`는 청크 수가 아니라 `Bytes` 수를 받습니다. 그 수 안에 드는 청크는
++     통째로 건너뛰고 경계에 걸친 청크는 잘라 내므로, 결과는 경계에서 다시 청크로 나뉜 같은
++     바이트입니다. 지연 방식입니다.
+
+@ 0 4 0 19b867a95644ec44162f9323a54223a0
++ entry .take   `Chain[Data]`의 앞에서 바이트 수만큼 남김
++     `chain.take(bytes)`는 `Bytes` 수를 받습니다. 그 수 안에 드는 청크는 통째로 남기고 경계에
++     걸친 청크는 잘라 내므로, 결과는 정확히 `bytes` 바이트를(체인이 더 짧으면 그보다 적게)
++     담습니다. 지연 방식입니다.
+
+@ 0 4 0 1bf5695790f5ca7e0053ced705cbae11
++ entry .shred   `Chain[Data]`를 각각 새로 정한 크기의 버퍼들로 다시 청크로 나눔
++     `chain.shred(chunkSize)`는 이름에 의한 `chunkSize`를 출력 청크마다 한 번(최소 1)
++     평가하므로, 호출자는 상수를 넘겨 스트림을 고르게 다시 블록으로 나누거나, 분포에서 표본을
++     뽑아 파서가 견뎌야 하는 모든 단편화를 만들어 낼 수 있습니다.
+
+% 2 1 0 0cf15bcd2e74703c0bce5844047de82d
+
+% 3 1 0 1c384959a300293305f3a58b19312415
+
+% 0 1 0 19246b7300d6d8c11978752363ffb329
+
+% 0 1 0 0f89d94dc37ab05d02c8a66d28202c08
+
+% 0 1 0 004a255013a30eb807f699c49ea4150e
+
+% 0 1 0 0c1f066db95845c3104de8e162cc44d4
+
+% 0 1 0 1ea88ec678a6dba91d40d5828a22b6e8
+
+% 0 1 0 03edf4f21db6af5318fd95b386b278cf
+
+% 1 1 0 1f9752d45c2da56d0fee84cde9af10db
+
+@ 0 1 0 0b9d8d40e053a1f917ac5d7c1160b2c3
++     바이트는 새 버퍼로 복사되므로, 출력이 입력의 청크와 별칭 관계가 되는 일은 없습니다.
+
+@ 0 1 0 1320e3dac50de1661c8cc750c1a01511
++ entry .Relay   임의 개수의 생산자 스레드에서 레코드를 읽는 쪽 하나로 가는 버스
+
+% 1 1 0 0e526b7b6c42b667019c2d1fc5a6be76
+
+@ 0 8 0 14bcdca291c0d15217cfbf3cd5f92477
++       `Relay[record]`는 이벤트, 알림, 메시지처럼 레코드 단위로 오가는 트래픽을 위한 푸시 쪽
++       브리지입니다. 생산자들은 레코드가 생기는 대로 `#put`하고, 그중 하나가 결국 `#stop`을
++       호출하며, 읽는 쪽 하나가 `#stream`, `#chain`, `#batches`를 통해 이를 소진합니다.
++       생산자는 결코 블록하지 않는데, 이는 실수가 아니라 계약입니다. 릴레이는 여러 쓰는 쪽을
++       하나의 소진 지점으로 모으는 버스이며(HTTP/2의 나가는 프레임 다중화기와 로깅 스풀이
++       이에 의존합니다), 여기서 블록하는 `put`은 스트림 사이의 교착 상태를 일으킬 위험이
++       있으므로, 큐는 무제한이고 그 규율은 소비자가 하나라는 것입니다. 두 스레드 사이에서
++       바이트나 문자 트래픽을 넘기는 제한된 전달 수단은 zephyrine의 `Conduit`입니다.
+
+% 2 1 0 0ce5e340ca3b8b0414c3f2c13b8da2fe
+
+% 3 1 0 1be050ca7c1ae4850b4bd04dc42e2198
+
+% 2 1 0 10634800aff5b616088021456ce6c52a
+
+% 0 1 0 18f65bb446c682f80545bc84f054b310
+
+% 0 1 0 09f2b1afe9ea76ba1313c4beb37fe271
+
+% 1 1 0 117082b30ba6af300c109784409e351f
+
+% 0 1 0 019a90d34fb9db980eec4a9a6345efec
+
+% 1 1 0 1db8d706bc60330111597bc8a02d5407
+
+@ 0 4 0 19f51489636f86d80ff4381770237f06
++       읽는 쪽은 첫 레코드를 기다리며 블록한 다음, 이미 도착한 나머지를 같은 윈도로 가져오므로,
++       레코드마다 한 번씩 전달 비용을 치르지 않고 스레드 경계를 넘어 묶음으로 전달됩니다.
++       `stop` 뒤에 넣은 레코드는 결코 전달되지 않습니다. 순서는 생산자별로 보존됩니다.
+
+% 0 1 0 12a76d6a7907e4380e82d2e86203790c
+
+% 1 1 0 0799e61422fbee891b2e096c7cb52431
+
+@ 0 21 0 15f596ac2746ebfb13f219e3a5b6549d
++   entry #put   레코드를 추가함. 결코 블록하지 않음
++   entry #stop   릴레이를 끝냄: 그 전에 넣은 레코드가 모두 소진되면 읽는 쪽이 끝을 봄
++   entry #stream   레코드에 대한 풀 엔드포인트로, 레코드 스트림임: 소유자 하나, 한 번만 생성됨
++       `(Stream[Array[record]^{}] over Credit)^`이며, 레코드 배열의 `Addressable`(범용 박싱
++       인스턴스가 모든 참조 타입에 쓰입니다)과 `Buffering`이 필요합니다. 리필은 첫 레코드를
++       기다리며 블록한 다음, 이미 큐에 쌓인 모든 레코드를 용량까지 같은 윈도로 소진합니다.
++       소진 도중 발견된 정지도 그 묶음은 전달하며, 다음 리필에서 스트림이 끝납니다.
++       `records`로 소진합니다.
++   entry #chain   레코드마다 cons 셀 하나인 지연 `Chain`으로 나타낸 레코드
++       `Addressable`이 필요 없으므로 추상 타입을 포함한 모든 레코드 타입에 동작하지만, 레코드마다
++       셀 하나의 비용이 듭니다. 로깅이나 메시지 버스처럼 전달 빈도가 낮은 경우를 위한
++       형태입니다. `#stream`처럼 지연 방식이며 소유자가 하나입니다.
++   entry #batches   조용한 기간을 기준으로 묶음으로 합친 레코드
++       `relay.batches(quiet)`는 밀리초로 추상화할 수 있는 임의의
++       기간(`abstractables.millisecondsAbstractable`을 갖춘 `Long`, 또는 aviation의 기간)을 받아
++       지연 `Chain[List[record]]`를 반환합니다. 읽는 쪽은 첫 레코드를 기다리며 블록하고, 이후
++       도착할 때마다 `quiet`짜리 타이머를 다시 시작합니다. 새로 온 것 없이 타이머가 만료되면
++       그때까지 모인 레코드가 오래된 것부터 한 묶음이 되고, 읽는 쪽은 다시 블록합니다. 재빌드나
++       재해싱이 원하는 "바뀐 다음 한동안 아무 일 없음" 형태입니다. 몰아치는 도중 발견된 정지도
++       부분 묶음은 전달하며, `quiet`가 0이면 이미 도착한 것을 소진하는 것으로 격하됩니다.
+
+% 2 1 0 0ec771c94c6284191dde6802c2536c3c
+
+% 3 1 0 18b0be0ea4af73c51d8f9e75f2aa7eb1
+
+% 0 1 0 0b78a915063968591f7338f44c86803a
+
+% 2 1 0 0a5fb6c0d3d5ee171231f5eb0c5ce94f
+
+% 0 1 0 137f24922aa5a4e20e7b91eaf8c8934b
+
+% 0 1 0 0a346810a34732bd0de48aec80d6c5c4
+
+% 1 1 0 0e15199a4f8941f109d33f082e25f4eb
+
+% 0 1 0 089d83e071c3458f1c722eceb72d74dc
+
+% 1 1 0 1b3ef958364235151f705032bb2c95cd
+
+@ 0 1 0 12b6cfe0206592ee1292847790f6e97d
++ entry .StreamOutputStream   쓰기가 지연 `Chain[Data]`가 되는 `java.io.OutputStream`
+
+% 1 1 0 0b79f03870accffb0f4c602c68974981
+
+@ 0 6 0 071825eee268b4ee1a7fdd38fb430c00
++       `OutputStream`에만 쓸 수 있는 Java API를 위한 것입니다. `StreamOutputStream`을 넘기고,
++       그것이 쓴 것을 `Relay`를 통해 공급되는 `Chain[Data]`인 `#stream`에서 읽습니다. 단일
++       바이트 쓰기는 버퍼에 쌓였다가 `flush` 때 청크로 내보내집니다. 배열 쓰기는 복사되어(JDK는
++       `write`가 반환되면 호출자가 배열을 재사용하도록 허용하는데, 청크는 나중에 읽히기
++       때문입니다) 청크 하나로 전달됩니다. `close`는 플러시하고 체인을 끝냅니다. 다른 스레드에서
++       `stream`을 읽는 쪽은 다음 청크나 닫힘까지 블록합니다.
+
+% 2 1 0 0ff49bcf92b9f8971243d12678f0b092
+
+% 3 1 0 1744cd58f6ea49271c0372c802440f6b
+
+% 4 1 0 0c14667582fa1509093fdd7db692393d
+
+% 0 1 0 1f1d03ae718edf9b056933833c0a6566
+
+% 0 1 0 18d75c13aa955f80139d6f32f695f4a8
+
+% 0 1 0 099d0abc78de373d1e4cd3deba9e63a2
+
+% 0 1 0 07fe9d06e56e27ab08fa7facbdb03af3
+
+% 1 1 0 186c1727f56a812506675f98a20aa9bf
+
+% 1 1 0 13ad827fdbb646df1120dffe98f4bb34
+
+@ 0 2 0 05e64894dea5e3710754aa4508c20ab2
++   entry #stream   지금까지 쓴 바이트와 앞으로 쓸 바이트를 지연 `Chain[Data]`로 나타냄
++   entry #write   바이트 하나를 쓰거나(`flush`까지 버퍼에 쌓임), 배열을 복사해 청크로 전달함
+
+@ 0 1 0 023cb40c604f05f60d726080cff7a553
++ entry .Truncation   다시 내보낸 `zephyrine.Truncation`: 스트림이 도중에 잘렸을 때 발생시키는 오류
+
+% 1 1 0 0e06e62933e7695901d5dad0f7fca636
+
+@ 0 6 0 0fa46341a1f099c7120013fe4bd0f9f1
++       `Truncation.Error(total)`은 오류 `↯/s.60.1`, _the stream was cut prematurely after
++       `total`_이며, `total`은 잘리기 전에 전달된 `Bytes`입니다. `Spring`의 당기기와 JDK
++       소스를 위한 `Streamable` given은 `Tactic`을 통해 이 오류로 중단합니다. JDK 대상을 위한
++       `Writable`과 `Sink` given은 쓰는 쪽이 잘림을 보고만 할 뿐 결코 중단하지 않으므로,
++       `Emit`을 통해 이를 `raise`합니다. 이 타입은 `Stream`, `Spring`과 함께 zephyrine에
++       있으며, 이 내보내기 덕분에 그것을 이름으로 쓰는 모듈에는 `import turbulence.*`로
++       충분합니다.
+
+% 1 1 0 104339e33f9ed72b07b56eba6c0c0e20
+
+@ 0 1 0 0f8e96e9eeba7cba01aeff690736ed93
++ entry .Stdio   값으로 나타낸 표준 스트림: `out`, `err`, `in`과 터미널의 기능
+
+% 1 1 0 1b3905fcaa24dc95199f51081cffcbf0
+
+@ 0 10 0 0a7b23ee3790852a1a86395e47b610b3
++       `Stdio`는 세 표준 스트림을 JDK의 `PrintStream` 둘과 `InputStream` 하나로 담으며, 반대쪽
++       끝의 터미널이 무엇을 렌더링할 수 있는지 기술하는 `Termcap`도 함께 담습니다. 전역 값이
++       아니라 컨텍스트 값입니다. `Out`, `Err`, `In`은 스코프 안의 `Stdio`를 통해 쓰고 읽으므로,
++       여러 클라이언트를 서비스하는 데몬, 출력을 캡처하는 테스트, 파이프와 함께 실행된
++       프로세스가 각자 자신의 스트림을 얻습니다. `stdios` 패키지에서 이름으로
++       고르거나(JVM 자체 스트림에는 `javaLangSystemStdio`, 프로세스의 디스크립터에는
++       `fileDescriptorStdio`, 스트림 없음에는 `muteStdio`, WASI에서는 `wasiStdio`), `.apply`로
++       만들거나, CLI 호출 같은 `Stdio.Provider`가 제공합니다. `.provided`는 호출이 주변에 있는
++       곳이면 어디서든 이를 `Stdio`로 바꿉니다.
+
+% 2 1 0 0b6160f77ab3ddf119d4a0764e4aeecf
+
+% 3 1 0 06537125b0a4adf41b70e66d1ea5c899
+
+% 4 1 0 1ba64169cc090ee910a00e840aa760f9
+
+% 5 1 0 02039c62e1adc00810ee8ddd2737cbf1
+
+% 6 1 0 1087308b5126d95703b117f3ed919191
+
+% 7 1 0 07551fa382ab772408ce36a3cf8fb83a
+
+% 0 1 0 0f844e860392ee0a10480eddf6aa511e
+
+% 1 1 0 03d8f653d9ecbf5315f1c4010a7dea1b
+
+% 0 1 0 0ad076b58d606fe5103900c84edb2aff
+
+% 1 1 0 1a56d3233dcfa4e809786af30de8f410
+
+@ 0 4 0 1f421a3f7d75a6c20c1a77e1fc9bb070
++       `Stdio`는 케이퍼빌리티 트레이트가 아니라 평범한 값입니다. `Invocation` 같은 배타적
++       타입에 인터페이스로 섞여 들어가며, JVM의 스레드 안전 스트림으로 만든 것은 아무것도
++       캡처하지 않습니다. 터미널이나 흐름을 유지하는 것은 `Stdio^{…}`로 그렇다고 밝힙니다.
+
+@ 0 4 0 0c5007b4686e08d4112cbe510ce0e732
++       바꿀 수 없는 코드(예를 들어 `System.out`에 출력하는 Java 라이브러리)는 `.divert`로
++       방향을 바꿉니다. 이것은 JVM이 아니라 호출하는 *스레드*와 그 아래에서 생성된 작업의
++       방향 전환이므로, 호스트는 여러 게스트의 출력이 서로 섞이지 않게 한꺼번에 방향을 바꿀
++       수 있습니다. `.capture`는 같은 일을 하되 출력을 텍스트로 모읍니다.
+
+% 1 1 0 19dae7eeb3ad01071b9870ee26e4c656
+
+% 1 1 0 11e6ca5da7c27cce1287a78021f6a97e
+
+% 0 1 0 13837adc062361b41942533592a686b8
+
+% 0 1 0 1fa4f92b3b585be01bb2be74b6ee2beb
+
+@ 0 1 0 1d864244f77693bd18df7cf434be1497
++   entry .Provider   정규 `Stdio`를 지니는 것: CLI 호출
+
+% 1 1 0 0a61fe785dccdfb91a8a83d393960baf
+
+@ 0 15 0 0c62d9a9b2b8a7e207c3d597436336e6
++         멤버가 `#stdio` 하나인 트레이트입니다. `Stdio.provided` given은 `Provider^`가 스코프에
++         있는 곳이면 어디서든 순수한 `Stdio`를 소환할 수 있게 하며, CLI의 `execute` 블록 안의
++         `Out.println`이 호출의 스트림을 이름으로 지명하지 않고도 찾는 방식이 이것입니다.
++     entry #stdio   프로바이더의 표준 스트림
++   entry .provided   스코프에 있는 `Stdio.Provider`의 `Stdio`
++       탐색되는 타입의 컴패니언에 있는 조건부 given이므로 임포트가 필요 없습니다. 스코프에 있는
++       `Provider^`(호출과 같은 추적되는 케이퍼빌리티)가 순수한 값인 자신의 `stdio`를 내놓습니다.
++   entry .apply   JDK 스트림과 `Termcap`으로 `Stdio`를 만들며, `null`인 것은 음소거함
++       `Stdio(out, err, in, termcap)`: `null`인 출력은 `.MutePrintStream`으로 가고, `null`인
++       입력은 입력의 끝을 보고하는 `.MuteInputStream`으로 갑니다.
++   entry .MuteOutputStream   모든 쓰기를 버리는 `OutputStream`
++   entry .MutePrintStream   `.MuteOutputStream` 위의 `PrintStream`: `null`인 `out`이나 `err`가 되는 것
++   entry .MuteInputStream   입력의 끝에 있는 `InputStream`: `read()`는 `-1`이고 읽을 수 있는 것이 없음
++   entry .Capture   JVM의 스트림이 캡처되는 동안 블록이 그 스트림으로 출력한 것과 블록의 결과
+
+% 1 1 0 149a8efc6aa771a31a602ee4d47cecb1
+
+@ 0 21 0 182a566f6cfa914c093c52ccf2a5a993
++         `Stdio.capture`는 `Capture(result, out, err)`를 반환합니다. 블록의 값과, 그동안
++         `System.out`과 `System.err`에 도달한 것을 캡처하는 스트림이 쓴 인코딩인 UTF-8로
++         디코딩한 것입니다.
++     entry #result   블록의 값
++     entry #out   표준 출력에 쓰인 것, 텍스트로
++     entry #err   표준 오류에 쓰인 것, 텍스트로
++   entry .diverted   이 스레드의 `System` 쓰기가 방향을 바꿔 가는 `Stdio`, 또는 `Unset`
++       작업이 자신이 실행되는 스레드로 가져가는 것입니다. 방향 전환이 적용되지 않은 스레드에서는
++       `Unset`입니다.
++   entry .divert   이 스레드의 `System.out`과 `System.err`를 `Stdio`로 돌린 채 블록을 실행함
++       `Stdio.divert(stdio)(block)`은 JVM이 아니라 호출하는 스레드의 방향 전환입니다. 첫 호출은
++       `System.out`과 `System.err` 각각에 디스패처를 하나씩 설치하여 JVM이 살아 있는 동안
++       유지하며(따라서 그 뒤의 `System.out`은 다른 객체입니다), 모든 쓰기는 이 디스패처를 거쳐
++       쓰는 스레드가 방향을 바꿔 둔 스트림으로, 방향 전환이 없으면 원래 스트림으로 갑니다.
++       방향 전환 아래에서 시작된 스레드는 그것을 물려받고, parasite 작업은 자신을 생성한 스레드의
++       방향 전환 아래에서 실행되므로, 방향 전환은 작업이 우연히 어느 스레드에 놓이느냐가 아니라
++       동시성의 구조를 따릅니다. 빠져나올 때는 `finally`에서 게스트의 스트림을 플러시하고 이전
++       방향 전환을 복원합니다. Scala 자체의 `println`은 이미 스레드 지역적이므로, 이것은 Java의
++       출력과 `System` 스트림에 쓰는 그 밖의 모든 것을 다룹니다. 프로세스의 디스크립터를 직접
++       지명하는 `stdios.fileDescriptorStdio`를 통해서는 아무것도 방향 전환에 도달하지 않습니다.
+
+% 2 1 0 0b7ee0344941104e0684322b90782374
+
+% 3 1 0 067cd4bc31d0afef0cdb5097a54a3266
+
+% 1 1 0 0f4558e8a1d63db71d43843129bec38d
+
+% 0 1 0 1e2caf2c684e159c0794e7390d09691d
+
+% 0 1 0 0700570219e9d54f0544e1cd21b28685
+
+% 0 1 0 01c4b3b9a8b04e5a02d5df112bff14ad
+
+% 0 1 0 0d771ad32e50793502581e19fc866dae
+
+% 0 1 0 16c0c3970bd4cf2d080d2cbcf4709b2d
+
+% 1 1 0 04f082cb0cef88031033f0fc302d9cdd
+
+@ 0 5 0 1cb2649e214a0f990b49ede59a6484be
++   entry .capture   블록의 `System.out`과 `System.err` 출력을 텍스트로 모으며 블록을 실행함
++       `Stdio.capture(block)`은 메모리 안의 UTF-8 스트림 한 쌍으로의 `.divert`이며, 블록의
++       결과와 두 텍스트를 담은 `Capture`를 반환합니다. `stdios.javaLangSystemStdio` 아래에서
++       `Out`을 거친 출력도 캡처되는데, 그 `Stdio`가 JVM의 스트림을 감싸기 때문입니다. 서로 다른
++       작업에서 동시에 일어나는 두 캡처는 각자의 출력을 분리해 둡니다.
+
+% 2 1 0 1e56a48c1525b1351bcde2673725c936
+
+% 3 1 0 029fb7d37463021f00c0346e1eb78355
+
+% 0 1 0 190a4aa30004480810838d01403216c8
+
+% 0 1 0 0c6036ab66d92fdd1fc498951d79872b
+
+% 0 1 0 1af7bc25bca0ac121831019946cb00f9
+
+% 0 1 0 143a335e0bda2536119a3ffee6832fc0
+
+% 1 1 0 1721227818a6deb9070f03b751fe461c
+
+@ 0 16 0 17c6f8780359369d1c0e34f8a32f229e
++   entry #termcap   반대편 끝의 터미널이 렌더링할 수 있는 것
++   entry #out   표준 출력, `PrintStream`으로
++   entry #err   표준 오류, `PrintStream`으로
++   entry #in   표준 입력, `InputStream`으로
++   entry #ready   블로킹 없이 `in`에서 문자를 읽을 수 있는지 여부
++       `in` 위의 공유 문자 리더를 참조하므로, 디코더 안에 이미 버퍼링된 문자도 셈에 들어갑니다.
++       원시 스트림에 대한 `available()` 검사는 이것을 놓칩니다.
++   entry #readChar   공유 리더에서 문자 하나를 읽거나, 입력의 끝에서 `-1`
++       터미널처럼 한 번에 한 문자씩 소비하는 쪽을 위한 `#ready`의 짝입니다. 리더는
++       `read(array: Array[Char])` 오버로드와 공유됩니다.
++   entry #write   표준 출력에 바이트를 씀
++   entry #print   `out.print`처럼 표준 출력에 텍스트를 씀
++   entry #writeErr   표준 오류에 바이트를 씀
++   entry #printErr   표준 오류에 텍스트를 씀
++   entry #read   `in`에서 바이트 배열을, 또는 공유 리더에서 문자 배열을 채우고 그 개수를 반환함
++   entry #platform   이것들이 JVM 자체의 `System.out`, `System.in`, `System.err`인지 여부
+
+@ 0 1 0 08129e01c5db59c00555e11e3d7c3a9e
++ entry .Out   스코프에 있는 `Stdio`를 통한 표준 출력
+
+% 1 1 0 04183e08046e63961fb08b7dfaff8a35
+
+@ 0 6 0 0add9d535514cfcb197ba28a07fe23d2
++       `Out.print`와 `Out.println`은 어떤 `Printable` 값이든(`Text`, 스타일이 입혀진
++       `Teletype`, `Printable` 인스턴스가 있는 모든 것) `Stdio`의 `Termcap` 아래에서
++       렌더링하여, 색상과 스타일은 터미널이 보여 줄 수 있는 곳에서만 내보내고, 그것을
++       `Stdio`의 `out`에 씁니다. 인자는 `Termcap ?=> textual`이므로, 렌더링에 termcap이 필요한
++       표현식을 바로 넘길 수 있습니다. `println`은 줄을 몇 개든 받아 잠금 아래에서 쓰므로,
++       동시에 쓰는 쪽들의 줄이 서로 끼어들지 않습니다.
+
+% 2 1 0 11b50006d7de61ad15964470fe56ca0a
+
+% 3 1 0 0b0c306f3390b7a10e91f2b87360201b
+
+% 4 1 0 1423727b675871b01db94afeb05a8a9d
+
+% 5 1 0 1c2229248e2aaf1d0eefbbbaa474edbe
+
+% 6 1 0 0f2174996040d0db043e395c00e48177
+
+% 7 1 0 03e846b1fe27f18700f07c0586199b16
+
+% 0 1 0 0852d096f53163cc1bc6f23db5e8520c
+
+% 0 1 0 0e198154127edf730c5c0b4afd14f8ac
+
+% 0 1 0 1eb36fb45b7495fb0d48cb3c250e4009
+
+% 0 1 0 04b1d4d9f6725a501ed0921217ca53a1
+
+% 1 1 0 1a8f5c21a94f6ea2101da3315b76cf6c
+
+@ 0 2 0 1d8dd288a308fd1b0504001b90865460
++       데몬이나 CLI에서는 `Stdio`가 클라이언트의 것이므로, 사용자에게 도달하는 출력은 이것뿐입니다.
++       Scala의 `println`은 데몬 프로세스 자체의 `System.out`에 씁니다.
+
+% 1 1 0 07821f32f1a572bb1535f7ac10ea7803
+
+% 1 1 0 1e19837f4b631b5712debcedb513f2cf
+
+@ 0 5 0 0a1695936c3577f115bddcf7ae71f4a5
++   entry .write   표준 출력에 바이트를 씀
++   entry .print   `Printable` 값을 터미널의 `Termcap` 아래에서 렌더링하여 줄 바꿈 없이 씀
++   entry .println   각 줄을 렌더링하여 줄마다 뒤에 줄 바꿈을 붙여 씀. 인자가 없으면 줄 바꿈만 씀
++       여러 줄 형태는 (캡처하는 것이 아닌) 평범한 `Stdio`가 필요하며, 호출 전체에 걸쳐 뮤텍스를
++       잡습니다.
+
+@ 0 1 0 141246c7e80897650dd6e3556214b3c1
++ entry .Err   스코프에 있는 `Stdio`를 통한 표준 오류
+
+% 1 1 0 1176767d9b10a2a11b7e8bf38dad76e0
+
+@ 0 3 0 1955f9926cdd8bbf1a041a6affb3ab60
++       `Stdio`의 `err` 스트림 위에 놓인 `Out`의 쌍둥이입니다. `Err.print`와 `Err.println`은
++       `Printable` 값을 터미널의 `Termcap` 아래에서 렌더링하여 쓰고, `Err.write`는 바이트를
++       씁니다. 여러 줄을 받은 `println`은 잠금 아래에서 그것들을 씁니다.
+
+% 2 1 0 11ae5313305a17511db21a953609dde2
+
+% 3 1 0 1048f4910b7233890cc877c21576feeb
+
+% 4 1 0 0e83c9cc6778f4390f79730ac3772492
+
+% 5 1 0 0a6e9f6b2c4e0cfd0aac3d036ae21786
+
+% 6 1 0 1cf4e13bd0e904370a3a3173b60b333e
+
+% 7 1 0 15f7e672f74a5af8178aca0f14135ea8
+
+% 1 1 0 17a72aef9a1495200a5f9a771ce51292
+
+% 1 1 0 162792f6f5ed1ba3088b85364b83cd63
+
+% 2 1 0 0472c0a44845073b17f6fbd96d6cf8fa
+
+% 1 1 0 0dec6609929bc05e064515870ff34559
+
+@ 0 3 0 027d6bb5feb67ec311f2ba5ecfcda0d6
++   entry .write   표준 오류에 바이트를 씀
++   entry .print   `Printable` 값을 터미널의 `Termcap` 아래에서 렌더링하여 표준 오류에 씀
++   entry .println   각 줄을 줄마다 뒤에 줄 바꿈을 붙여 표준 오류에 씀. 인자가 없으면 줄 바꿈만 씀
+
+@ 0 1 0 1c5582740d50c8ff1c4a9fd71b0f2a62
++ entry .In   스코프에 있는 `Stdio`를 통한 표준 입력
+
+% 1 1 0 0e4bac97f78cd3ca1a32395a70b73b6c
+
+@ 0 4 0 183b5e9293b3b28b1f49d4b4352681b8
++       `In.read(array)`는 `Stdio`의 `in`에서 바이트 배열을 채우고 읽은 개수(입력의 끝에서는
++       `-1`)를 반환하며, `In.close()`는 그것을 닫습니다. 문자 단위 읽기는 `Stdio#readChar`와
++       `Stdio#ready`를 거치고, 한 줄 전체는 `summon[Stdio].in` 위의 리더를 거칩니다.
+
+% 2 1 0 124aa533bb9a225005c9bd6a8478a28c
+
+% 3 1 0 137b9d5e7e21a64519ae34723b9a09ab
+
+% 4 1 0 0e5e35f2c3420c9e11f3ea67f69ed456
+
+% 5 1 0 08b3a510dc8050aa092fa144464da9fb
+
+% 6 1 0 1096a0b293bebc42106a1c48b87e83fd
+
+% 7 1 0 1278f0a3cb957ae916a3e81b76c8a76f
+
+% 0 1 0 01c30195cea143130e31760c48084200
+
+% 0 1 0 1df71477105dd183011ccba58ef7909b
+
+% 1 1 0 030dd99aaf4fb9661dba792f76e376b1
+
+% 2 1 0 12804fa7ec5e9776147d9a688b557392
+
+@ 0 2 0 1b72b2f2117ec2b71370169ad2e5354c
++   entry .read   표준 입력에서 바이트 배열을 채우고, 개수를 반환하거나 끝에서 `-1`을 반환함
++   entry .close   표준 입력을 닫음
+
+@ 0 1 0 1bd10323dae338501bc2495e4a566b45
++ entry .stdios   표준 스트림 구성들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 1ef7ce3ae108f1f81bda692da56f172e
+
+@ 0 4 0 1274ae3dd74cd28c0ee00ca65b76e946
++       `Out`, `Err`, `In`이 어떤 스트림을 쓰는지는 스코프에 있는 `Stdio` given이 정하며, 그
++       선택은 결코 암시적이지 않습니다. `import soundness.*`는 이것들 중 어느 것도 가져오지
++       않으며, 하나를 이름으로 임포트합니다. `muteStdio`를 뺀 모두는 `termcapDefinitions`에서
++       고른 `Termcap`도 스코프에 있어야 합니다.
+
+% 2 1 0 1c763eb1b190d2e2075afc950f5e3816
+
+% 3 1 0 04a8321907599f5218684bd4a7a74cae
+
+% 2 1 0 1bfe715d1b5db6d210f42806eab46148
+
+% 3 1 0 19d2db6ff55e87680d69529f1d3875f2
+
+% 2 1 0 0afc704d8ec3a6d815cbaa56930cb4b8
+
+@ 0 2 0 187b9d7ead8a880003dafb71c65c68dc
++       CLI나 데몬 호출은 `Stdio.Provider`를 통해 자신의 `Stdio`를 제공하므로, `execute` 블록은
++       이것들 중 어느 것도 임포트하지 않습니다.
+
+% 1 1 0 0653f6e308da80fb116d08bb07ddb64d
+
+@ 0 19 0 1347f1b159f629641c0e688d74b5666e
++   entry .muteStdio   모든 출력을 버리고 입력의 끝에 있으며, 기본 `Termcap`을 갖는 `Stdio`
++       테스트나 출력해서는 안 되는 프로그램을 위한 것입니다. `out`과 `err`는
++       `Stdio.MutePrintStream`이고 `in`은 `Stdio.MuteInputStream`입니다. `Termcap`이 필요
++       없습니다.
++   entry .javaLangSystemStdio   JVM의 `System.out`, `System.err`, `System.in`과 스코프에 있는 `Termcap`
++       이것을 거쳐 쓰인 출력은 `Stdio.divert`와 `Stdio.capture`의 영향을 받습니다. 그 둘이
++       JVM의 스트림을 돌리기 때문입니다.
++   entry .fileDescriptorStdio   프로세스 자체의 파일 디스크립터 0, 1, 2와 스코프에 있는 `Termcap`
++       `FileDescriptor.out`, `err`, `in` 위의 새 `PrintStream`들과 `FileInputStream`입니다.
++       운영 체제가 프로세스에 넘겨준 그대로의 스트림으로, JVM이나 호스트가 `System.out`에
++       설치한 것은 무엇이든 우회합니다. 이것을 거쳐 쓰인 것은 어느 것도 `Stdio.divert`에
++       도달하지 않습니다.
++   entry .wasiStdio   Wasm 컴포넌트를 위한, WASI CLI 스트림 리소스 위의 `Stdio`
++       `turbulence.wasi`에 있으며, 스코프에 있는 `Termcap`을 씁니다. 쓰기마다 `stdout`이나
++       `stderr` 스트림 핸들을 얻어 그 `blocking-write-and-flush`를 호출하고 핸들을 폐기합니다.
++       읽기는 `stdin`을 얻어 `blocking-read`를 호출하고 바이트를 읽을 수 있을 때까지 블로킹하며,
++       닫힌 스트림은 입력의 끝으로 읽습니다. `print`와 `printErr`는 텍스트의 UTF-8 바이트를
++       `PrintStream`을 거치지 않고 직접 보냅니다. 이 given은 `inline`이므로, WASI 임포트는
++       그것을 소환하는 지점에서 구체화되며, 그 지점에서는 `wasiApis.wasiCliApi`도 보여야
++       합니다. 컴포넌트의 진입점에서 한 번 소환하십시오.
+
+@ 0 1 0 1e6d71d137b7670a0a6ed39fc1cf941e
++ entry .Confluence   여러 풀 엔드포인트를 도착 순서대로 하나로 병합함
+
+% 1 1 0 1c10c03d118d8a6716fdfaf07857b97a
+
+@ 0 9 0 0de74ea3b0b258c30290e1eefce2d493
++       `Confluence(sources*)`는 팬인입니다. 풀 아키텍처에는 블로킹된 리필에 대한 `select`가
++       없으므로, 병합은 다중화의 정직한 비용입니다. 입력마다 펌프 작업이 하나씩 있어 각각
++       전송 크기의 크레딧을 공유된 유계 큐로 끌어오고(큐가 가득 차면 펌프들이 파킹되므로, 느린
++       소비는 모든 입력에 균일하게 역압을 겁니다), 큐가 비어 있는 동안 파킹되는 리더
++       엔드포인트가 하나 있습니다. 병합된 스트림은 모든 입력이 끝나면 끝나며, 입력의 실패는
++       리더의 다음 리필에서 다시 던져집니다. `turbulence.async`에 있습니다. 매체의
++       `Addressable`, `Buffering`, 그리고 parasite의 `Monitor`와 `Probate`가 필요하므로
++       `supervise` 안에서 실행됩니다. 펌프들은 둘러싼 스코프의 자식이며, 그 스코프를 취소하면
++       아무도 읽지 않는 병합에 파킹된 펌프들이 풀려납니다.
+
+% 2 1 0 0e2d7cd099ac047701306d542a2254cb
+
+% 3 1 0 1bb211803d02ea1815854fcc34681657
+
+% 4 1 0 0524f6cf757689001b5425975333ea44
+
+% 5 1 0 0dc06248ebe7108813a95ebd0aa1f4c1
+
+% 7 1 0 0da924f9252e04e81eabb8e31d9b0937
+
+% 0 1 0 038ead6baeaa1a870f0b385c7e30bb99
+
+% 1 1 0 13b365b197bc544617970ce22382e59a
+
+@ 0 3 0 0c0c5f74a33440071a2efb8a0038aa3d
++       영역이 안정적인 소스(고정된 메모리 내 버퍼)는 참조로 공유되며, 일시적인 소스는 그 윈도가
++       재사용되기 전에 `buffering.transfer(substrate)` 크기의 블록 단위로 스냅숏을 뜹니다.
+
+% 0 1 0 1b550c17d8e0025819e49af419d8fc09
+
+% 1 1 0 1d1a0fb2bc8c35ca1216c3965fde3672
+
+% 1 1 0 0d946af77a44e70714c1c41c82a4e3b3
+
+@ 0 1 0 0c53ef06dc1633850aa75c857515c97e
++   entry .apply   임의 개수의 `(Stream[medium] over Credit)^` 소스를 병합한 스트림
+
+@ 0 1 0 16b8f925ff78d9ec1c964f94bcb61254
++ entry .Divergence   하나의 풀 엔드포인트를 여러 구독자에게 전달하며, 각 청크는 공유됨
+
+% 1 1 0 19c7e6908df5192104cfcb72e04cbb14
+
+@ 0 10 0 009dad804b229d7917c64e20639fd9f3
++       `Divergence(source, count)`는 팬아웃입니다. 펌프 작업 하나가 소스를 끌어와, 구독자마다
++       하나씩 있는 유계 링을 통해 `count`개의 구독자 엔드포인트 각각에 모든 청크를 전달합니다.
++       청크는 한 번 구체화되어 구독자들 사이에서 읽기 전용으로 공유됩니다. 링이 가득 차면
++       펌프가 파킹되므로 가장 느린 구독자가 소스의 속도를 정하며, 이것이 복제에 알맞은
++       역압입니다. 자신의 스트림을 닫은 구독자는 자신의 링을 닫아 펌프를 풀어 주고 이후의 전달을
++       버리므로, 버려진 느린 구독자가 나머지를 막아 세울 수 없습니다. 소스의 실패는 각 구독자의
++       다음 리필에서 다시 던져집니다. `turbulence.async`에 있습니다. 매체의 `Addressable`,
++       `Buffering`, 그리고 parasite의 `Monitor`와 `Probate`가 필요하므로 `supervise` 안에서
++       실행되며, 소스는 소비됩니다.
+
+% 2 1 0 1c30c0f75c5284ed0785b39124539a0a
+
+% 3 1 0 0bc5bdeda25d920a05d487f8bdf120cf
+
+% 4 1 0 0e969597d3f2c99b08ec69265c35ac4f
+
+% 5 1 0 1c50bda50b883d6c0a573bab58cb086d
+
+% 7 1 0 1b63d485e6bd91c017ee94ac4ec58f42
+
+% 0 1 0 1ceb4fae5463ee310f076a7a28c95a96
+
+% 0 1 0 1ef7e0e7081eef6418b60e40d7379629
+
+% 1 1 0 1a46c52681100f4219c097796ca7dbfc
+
+@ 0 2 0 1f3b8452fa04081810fa4d1e21bc65d7
++       결과는 `count`개 스트림의 `IndexedSeq`이며, 각각은 소비자 하나가 소진하는 배타적
++       엔드포인트입니다. 별개의 작업에서 읽거나 하나씩 차례로 읽으십시오.
+
+% 1 1 0 08475d179b343d1207632c05219e36e7
+
+@ 0 1 0 1195bf27b92fc7701616def58a788545
++   entry .apply   소비되는 소스 하나 위의 구독자 스트림 `count`개
+
+@ 0 1 0 03803e4d64bb128500642ebd6c7efbff
++ entry .convey   스트림을 자체 작업에서 인테이크로 펌프함
+
+% 1 1 0 10bd7b70bc1a3c020993f7772309e960
+
+@ 0 6 0 077804cf2c63006b155bdf92682a0e3c
++       소비되는 `(Stream[medium] over transport)^`에 대한 `turbulence.async`의 확장입니다.
++       `stream.convey(intake)`는 parasite 작업에서 실행되는 `stream.pump(intake)`이며
++       `Task[Unit]`을 반환합니다. 파이어 앤드 포겟 전송과, 이것이 유일한 펌프 스레드가 되는
++       비동기 경계를 둔 파이프라인을 위한 것입니다. 두 엔드포인트 모두 작업으로 옮겨 가며,
++       호출자는 어느 것도 갖지 않습니다. `Monitor`와 `Probate`가 필요하므로 `supervise` 안에서
++       실행되며, 스코프를 취소하면 빈 도관에서 블로킹된 펌프가 풀려납니다.
+
+% 2 1 0 1d832bdb2a3d35ca0d2c6eedd057c370
+
+% 3 1 0 007530bc495239a31c964fe74c68182a
+
+% 4 1 0 114fb26afb6fe9a9015bb6fbc0f94709
+
+% 5 1 0 102c62ea9604946717612a440c443a55
+
+% 1 1 0 1edb3d85dcd743a4093f72f55998078e
+
+% 2 1 0 1a85a57fbeeb07860ed416a422b9f47d
+
+% 0 1 0 095efa93c0f40189093dce1638e64b8a
+
+% 0 1 0 1d0c89b844b43d7f03646645ad7c7288
+
+% 0 1 0 0f55794fa149e31d1361d214eba44fe1
+
+% 1 1 0 0a8aaaaf37e710490f5b644f67aa2df6
+
+% 1 1 0 06b307ab49eaaf3d05304ff1f584122c
+
+% 1 1 0 1f3e28cc5080e7de1d3ae75f679344ad
+
+@ 0 1 0 097138d3fa44932a067cc5ee5422c2af
++ entry .WasiCliApi   WASI CLI 월드의 WIT 인터페이스를 타입으로 나타낸 것: `Interface in Wit at "/turbulence/cli.wit"`
+
+% 1 1 0 16fab4d837a89a1b016c02cfca57f04c
+
+@ 0 4 0 1d206b4f57aadfbc127174d628888c76
++       `turbulence.wasi`에 있습니다. `stdios.wasiStdio`의 탐색이 타입 검사되는 기준 타입이며,
++       `call` 구체화기가 `get-stdout`, `get-stderr`, `get-stdin` 임포트와 스트림 리소스의
++       메서드를 위해 참조하는 타입입니다. 그 값은 `wasiApis.wasiCliApi`입니다.
+
+% 0 1 0 06b7871e4947037d0a8b3296e33387b8
+
+@ 0 1 0 05a561f3d9f59bbe0e9c47c15922a713
++ entry .wasiApis   turbulence가 링크하는 WASI 인터페이스 정의들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 0ef772b1a9705c8004fa00198a9809f6
+
+@ 0 2 0 0fec977afc2428a112fc77a9c5ef59af
++       `turbulence.wasi`에 있습니다. `stdios.wasiStdio`를 소환하는 Wasm 컴포넌트는 그 지점에서
++       `wasiCliApi`가 보여야 하는데, 스트림 호출이 그곳에서 전개되기 때문입니다.
+
+% 2 1 0 10a7a6b4c68d78f2005fa205735a1ac7
+
+% 3 1 0 1cf01f71a2ff9082110f4757849406e6
+
+% 0 1 0 0f0a2f3291a173dc0a6e362ba05a360c
+
+% 0 1 0 1bfc2bbbcd130cac0993a73354bdbf1a
+
+% 1 1 0 0573a05c8f1a6f5a1abbe374b8d44d48
+
+% 2 1 0 10e7ddd30bf6396a0e9437ea557e711d
+
+@ 0 4 0 101bcd7176c249290019f085b8866881
++   entry .wasiCliApi   `/turbulence/cli.wit` 클래스패스 리소스에서 불러온 `WasiCliApi` 인터페이스
++       `Interface[Wit](cp"/turbulence/cli.wit")`: 리소스는 컴파일 타임에 검사되며, 그 안의 WIT는
++       `stdout`, `stderr`, `stdin` 임포트를 그 `output-stream`과 `input-stream` 리소스와 함께
++       정의합니다.

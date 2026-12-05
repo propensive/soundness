@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 6 0 1c04979355be49381f1bb8e3f8ecc451
++ `etc/compatibility.tsv` mencatat matriks itu, dan `etc/check-compatibility.py` (dijalankan oleh
++ `make build`) membangkitkan ulang kolom-kolom platformnya dari `build.mill` — flag
++ `scalaJs`/`scalaNative` setiap komponen dan himpunan sumber `sources`/`jsSources`/`nativeSources`
++ — dan gagal pada setiap penyimpangan dari salinan yang di-commit atau pada pengecualian tanpa
++ alasan di `notes`. Karena itu matriks tersebut adalah sebuah kontrak: modul yang ditambahkan tanpa
++ baris, atau flag yang dibalik tanpa berkas itu, menggagalkan build, dan satu-satunya isi yang
++ ditulis tangan adalah alasan untuk setiap sel `no` atau `core`.
+
+% 0 1 0 103e46e31a37bd190a644b6f5d3e1159
+
+@ 0 2 0 10706f14d6551a4916ff249ce6c79e6d
++ Selesai bila: setiap alasan pengecualian di `etc/compatibility.tsv` mendeskripsikan keterbatasan
++ platform yang inheren, dan pemeriksaan kosakata alasan di CI menegakkan pembedaan itu.

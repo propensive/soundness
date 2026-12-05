@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 4 0 052a5dab684d82bd18505c746890d4a4
++ Cataclysm memeriksa nama properti terhadap himpunan yang dikenal, deskriptor sebuah at-rule
++ seperti `@font-face` terhadap himpunan milik aturan itu sendiri, dan mengurai selektor terhadap
++ tata bahasa modern yang lengkap, sehingga properti yang salah eja atau selektor yang salah bentuk
++ dilaporkan, bukan diteruskan ke peramban yang akan mengabaikannya tanpa pemberitahuan.
+
+% 0 1 0 1e3578333b618c721dbd04a39bb3c6e3

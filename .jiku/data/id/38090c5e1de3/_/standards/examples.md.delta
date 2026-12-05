@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 1c3f96a35b6cfdd5100a3d833acda4ab
++ Beberapa hasil bergantung pada panjang string sampel: lebar kolom tabel yang ditampilkan, teks yang
++ diberi padding atau disejajarkan, offset byte, panjang hasil pengodean, ukuran payload benchmark.
++ Sebuah tes akan memberi tahu ketika hasil semacam itu menjadi salah; komentar `// result` dalam
++ `doc/soundness/api/*.tel` tidak, karena tidak ada yang memeriksanya. Jadi, ketika sebuah panjang
++ menentukan, pilih nama dengan panjang yang dibutuhkan, dan ketika hasil yang ditampilkan memang
++ berubah, evaluasi ulang sampelnya alih-alih menyunting hasilnya secara manual.

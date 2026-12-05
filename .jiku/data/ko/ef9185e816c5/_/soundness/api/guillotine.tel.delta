@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 8 0 089cde83f6a8282d194ab7b207f9f99a
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 `sh` 매크로에 안정된 거처를 주기 위해
++       존재합니다.
++   entry .sh   매크로: 컴파일 타임에 리터럴 부분을 파싱하고, 오류의 위치를 정하며, 런타임 파싱을 이어 붙임
++       `Sh.Runtime`으로 리터럴을 검사하고(`Sh.Error`를 그것을 일으킨 문자에서 보고하며,
++       `$$`와 유니코드 이스케이프를 거슬러 소스 위치로 대응시킴), 치환된 타입마다
++       `Insertion[Sh.Parameters, T]`를 소환하며(실패하면 _a `T` cannot be
++       substituted into a command: its type needs an instance of `Parameterizable`_), 첫
++       단어를 `Exec` 타입으로 세분화한 `Command`를 생성합니다. 코드가 실행될 때 리터럴을 다시
++       토큰화하지 않습니다.

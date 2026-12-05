@@ -1,0 +1,74 @@
+jiku 2 language
+
+@ 0 6 0 1c71dbdec7779c8b09d6c7bd02304547
++       `Regex` adalah `#pattern` sumber sebagai `Text` dan pohon `#groups`-nya, masing-masing
++       berupa `Regex.Group` yang mencatat offset grup bertanda kurung, kelas karakter, atau token
++       satu karakter, kuantifier dan sifat greed-nya, serta apakah ia ditangkap oleh sebuah
++       `$name`. Ia adalah nilai dari `r"…"` atau `g"…"` pada posisi ekspresi, dan dibangun pada
++       waktu eksekusi dari teks dengan `.apply` atau `.parse`, yang memunculkan `Regex.Error`
++       pada posisi dan dengan alasan pola tidak dapat diurai.
+
+@ 0 17 0 19762513bee02130028938ccd9f38f3f
++       Parser menolak grup yang tidak ditutup, `)` yang tersesat, kelas karakter kosong `[]`,
++       repetisi `{n,m}` yang cacat, maksimum yang di bawah minimum atau sama dengan nol, dan grup
++       yang ditangkap di dalam grup berulang (`Uncapturable`), yang tidak dapat mengikat
++       himpunan variabel yang tetap. Kemudian parser memeriksa keseluruhannya dengan
++       `java.util.regex.Pattern`, dan melaporkan penolakan lebih lanjut apa pun sebagai
++       `InvalidPattern`.
++   entry .unsafeFrom   membangun regex dari bagian-bagian yang sudah diketahui dapat diurai, tanpa kanal galat
++       `Regex.unsafeFrom(parts)(using Unsafe)` adalah `parse` dengan `Regex.Error`-nya dibuang,
++       untuk bagian-bagian yang sudah divalidasi makro: ekstraktor `r"…"` memanggilnya pada
++       setiap pencocokan. Token `Unsafe` yang di-erase menandai bahwa pemanggil, bukan sistem
++       tipe, yang menegaskan bahwa bagian-bagian itu valid; bagian yang tidak dapat diurai
++       melempar eksepsi.
++   entry .makePattern   menampilkan kembali pohon grup menjadi teks pola, dengan memberi nama atau sekadar tanda kurung pada grup-grupnya
++       Penampil di balik `#capturePattern`: menelusuri `todo` (grup-grup `pattern` dari offset
++       `last` hingga `end`), membungkus masing-masing dalam tanda kurung — bernama `(?<gN>…)`
++       dengan `index` yang terus bertambah bila `named` bernilai true, `(…)` polos bila false —
++       dan grup berkuantifier dalam pasangan kurung dalam kedua. Mengembalikan indeks grup
++       berikutnya dan teks yang ditampilkan. Ia publik untuk dipakai mesin-mesin; program
++       membaca `#capturePattern` sebagai gantinya.
++   entry .Engine   typeclass yang mencocokkan `Regex` dari `Form` tertentu: `java.util.regex` atau RE2
+
+@ 0 6 0 06d9e5a42e4280fc1a6f5fd1e7192cc8
++         `Group` mencatat grup bertanda kurung, kelas karakter, atau — bila ditangkap oleh
++         sebuah `$name` — token satu karakter (`.`, `\d`, `\w`, …) melalui offset isinya di
++         dalam pola: `#start` dan `#end` membatasi isinya, `#outerEnd` adalah offset setelah
++         kurung penutup dan kuantifier apa pun, dan `#outerStart` offset kurung pembuka. Grup
++         bersarang adalah `#groups`. Makro `r"…"` membaca pohon ini untuk memberi tipe setiap
++         capture, dan mesin-mesin membacanya untuk membangun ulang pola dan mengekstrak grup.
+
+@ 0 21 0 1a0e67552e1fff02188e0e6a67fa2181
++     entry #start   offset karakter isi pertama grup
++     entry #end   offset setelah karakter isi terakhir grup
++     entry #outerEnd   offset setelah kurung penutup dan kuantifier grup
++     entry #outerStart   offset kurung pembuka grup, atau token itu sendiri untuk shorthand polos
++     entry #groups   grup-grup yang bersarang langsung di dalam grup ini
++     entry #quantifier   seberapa sering grup berulang, `Exactly(1)` bila tanpa kuantifier
++     entry #greed   apakah repetisi bersifat greedy, reluctant, atau posesif
++     entry #capture   apakah sebuah `$name` menangkap grup ini
++     entry #charClass   apakah grup ini kelas karakter `[…]` alih-alih grup bertanda kurung
++     entry #singleChar   apakah grup ini token satu karakter: `.` atau shorthand bergaya `\d`
++     entry #charMatcher   apakah grup mencocokkan satu karakter setiap kali: kelas atau token satu karakter
++         Grup pencocok karakter mengikat `Char` (atau `List[Char]`, atau `Optional[Char]`),
++         sedangkan grup bertanda kurung mengikat `Text`.
++     entry #allGroups   setiap grup yang bersarang pada kedalaman berapa pun, dalam urutan pola
++     entry #captureGroups   setiap grup yang ditangkap dan bersarang pada kedalaman berapa pun, dalam urutan pola
++     entry #serialize   menampilkan grup ini sebagai teks pola, dengan tanda kurung penangkap yang bernama atau polos
++         Dengan menerima seluruh pola, indeks capture berikutnya, dan apakah grup diberi nama
++         `(?<gN>…)`, mengembalikan indeks setelah grup ini dan teksnya; grup bertanda kurung yang
++         berkuantifier mendapat `(…)` dalam agar nama itu membungkus seluruh repetisi. Dipakai
++         oleh `Regex.makePattern`.
++   entry .Error   dimunculkan ketika pola tidak dapat diurai: posisi dan alasannya
+
+@ 0 10 0 1832b0ca5bb335f5193697c8506091f0
++   entry #capturePattern   pola yang ditampilkan dengan setiap grup bertanda kurung dan setiap capture bernama `g0`, `g1`, …
++       Teks yang diserahkan ke `java.util.regex`: grup yang ditangkap menjadi `(?<gN>…)`,
++       bernomor menurut urutan pola, dan grup tertangkap yang berkuantifier dibungkus agar nama
++       itu mencakup seluruh repetisi, seperti `a(?<g0>(bc)*)` untuk `a$xs(bc)*`.
++   entry #subsumes   apakah regex ini cocok dengan setiap input yang cocok dengan regex lain; hanya bentuk RE2
++       `L(that) ⊆ L(this)`, diputuskan oleh `Subsumption` milik praxinoscope atas kedua program
++       terkompilasi. Kedua regex harus `Regex in Re2` — pertanyaan ini hanya dapat diputuskan
++       tanpa backreference dan lookaround — dan analisis memunculkan `Motif.Error` untuk pola
++       yang tidak dapat diverifikasinya (pola dengan batas kata atau baris, `Unverifiable`)
++       atau pasangan yang menghabiskan anggaran keadaannya (`BudgetExceeded`).

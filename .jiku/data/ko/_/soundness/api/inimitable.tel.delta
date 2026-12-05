@@ -1,0 +1,190 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1e1d180f2d06b6cf03a7e2c4c32ef25e
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0c79fcb9c99bb15116d4276462082f34
++ info   올바른 형식의 값인 UUID: 생성하고, 검사된 리터럴로 쓰고, 타입 있는 오류와 함께 파싱함
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 17956fbe1da8649700504779ce186b54
++     _Inimitable_은 [UUID](https://en.wikipedia.org/wiki/Universally_unique_identifier),
++     즉 조정 없이 할당해도 될 만큼 고유한 128비트 식별자를, 올바른 형식임이 알려진 `Uuid`
++     값으로 나타냅니다. 문자열은 무언가가 파싱하다 실패할 때까지 잘못된 형식의 식별자를
++     담고 있을 수 있지만, `Uuid`는 그럴 수 없습니다. `uuid"…"`로 쓴 리터럴은 코드가
++     컴파일될 때 검사되고, 런타임에 파싱하는 텍스트는 타입 있는 `Uuid.Error`를 발생시키며,
++     식별자의 두 64비트 절반과 16바이트에 직접 접근할 수 있습니다.
+
+% 2 1 0 1297b56df900fc8604f937b9c1e3a7fd
+
+% 3 1 0 128270408b7eb3e01c001cc58682f4e3
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 090d70cddcbe0a981c3955a735e166c5
+
+% 0 1 0 055a1ba2c68be4150589e0e1f079b2c1
+
+% 0 1 0 0cb21e82a9b1ae3818249283e6d0fec2
+
+% 0 1 0 185b51a993d5f83f1469b901b0a0d57c
+
+% 0 1 0 124db967bd75d01a0b1f9f096fb1a06b
+
+% 0 1 0 01c6c86a2e358b1c1e45d99af2b307f0
+
+% 1 1 0 012c53dd5fa3164715b6f12642db67fa
+
+@ 0 6 0 11853f8d18a036fc0cea59f7bb4808a5
++     `Uuid`는 컴패니언의 given을 통해 정규 하이픈 텍스트로 표시, 인코딩, 디코딩되므로,
++     `as[Uuid]`는 아무것도 임포트하지 않고 텍스트에서 UUID를 읽습니다. `Uuids` 도메인에 대해
++     제네릭인 소비자(`[uuid: Instantiable across Uuids from Text]`)를 위해 `Uuid`를 그
++     도메인의 대표로 만드는 인스턴스는 `uuidInterfaces.soundnessUuid`입니다. `import
++     uuidInterfaces.*`는 given을 임포트하지 않으므로 이 given은 이름으로 임포트해야 하며,
++     `anticipation` 패키지에 선언되어 있습니다.
+
+@ 0 2 0 08e5ae18824579d81a593ef78ad9b24e
++     이 라이브러리에는 모든 플랫폼을 위한 단일 소스 세트 `inimitable.core`가 있습니다. 모든
++     것이 `soundness` 우산으로 내보내집니다.
+
+% 0 1 0 0d2f65ed52a733c71c3edae14a1d4284
+
+% 0 1 0 0b02ceef1a4fe8e50394670b2b36fafc
+
+@ 0 1 0 1824a6144f353f340b36feb184077eac
++ entry .Uuid   두 64비트 절반으로 나타낸 128비트 범용 고유 식별자
+
+% 1 1 0 0d09c9a43601f4d014b65f97459ecc5f
+
+@ 0 5 0 1dcf837e0617b42313e36dbc7a975305
++       `Uuid`는 최상위와 최하위 64비트인 `#msb`와 `#lsb`로 이루어진 case 클래스입니다.
++       `Uuid()`로 새로 만들며, 이는 `java.util.UUID.randomUUID`에서 무작위(버전 4) 식별자를
++       뽑습니다. `uuid"…"`로 리터럴로 쓰거나, `Uuid.Error`를 발생시키는 `.parse` 또는
++       `Optional`을 주는 `.extract`로 텍스트에서 파싱하거나, 두 절반으로 직접 만들 수도
++       있습니다.
+
+@ 0 1 0 1a01088173aea14903ce128e13b4e226
++       컴패니언은 추출자이기도 하므로, 패턴은 유효한 UUID인 텍스트와 일치합니다.
+
+% 2 1 0 072034875836d5aa002bea5a08995952
+
+% 3 1 0 073023ce76f27dc01ccf192f60fdf449
+
+% 0 1 0 10cb0856fd036f9e0c358bfee458c332
+
+% 0 1 0 0767d48afe8fef5006b0d983abef1a5f
+
+% 0 1 0 108211a64af5c4ad15bc97f5c3aecf76
+
+% 1 1 0 17504f391b40996b0b490e74c2363c1d
+
+@ 0 4 0 11a4bc68cbc53ee50640542dbd19aa53
++       `Uuid`는 `#text`, `show`, `encode`, `inspect`를 통해, 그리고 메시지 안에서 정규
++       소문자 하이픈 형태로 렌더링됩니다. `uuid.in[Data]`는 16바이트를 주며, 최상위 절반이
++       먼저 오고 각 절반은 빅 엔디언입니다. `#^`와 `#unary_~`는 UUID를 실제 그대로의 비트
++       패턴으로 취급하여, 다른 식별자들로부터 식별자를 파생하는 데 씁니다.
+
+% 0 1 0 16f04f54aedec6230b592ac91aefbd49
+
+% 0 1 0 19f0e99cd0b9c4041fc37a5e1773bfed
+
+@ 0 7 0 1461b176a2b6a19f0b2a26e353b3966d
++   entry .apply   새 무작위 UUID
++       `java.util.UUID.randomUUID`에서 버전 4 식별자를 뽑습니다. 호출할 때마다 새 식별자를
++       주며, `jvmInstanceId`는 실행 중인 프로그램마다 한 번 뽑는 식별자입니다. case 클래스
++       생성자 `Uuid(msb, lsb)`는 두 절반으로 UUID를 만듭니다.
++   entry .parse   텍스트에서 UUID를 읽으며, 텍스트가 UUID가 아니면 `Uuid.Error`를 발생시킴
++       `java.util.UUID.fromString`이 받는 형태, 즉 하이픈으로 구분된 16진수 다섯 그룹을
++       받습니다. `Tactic[Uuid.Error]`가 필요합니다.
+
+% 2 1 0 1bfc80f8639b74f7036aa8a69982b111
+
+% 3 1 0 1065a02dad35869809f993de9213ea14
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 0e7f21646ad12c53110d625a2d2f0bdb
+
+% 1 1 0 15858c53d9b9a5271ad3e777a9291077
+
+@ 0 15 0 0b6f89103b154dfe005e2d81c058e8dd
++   entry .extract   텍스트에서 UUID를 읽음, 텍스트가 UUID가 아니면 `Unset`
++       `.parse`와 같지만 전술이 없습니다. 잘못된 형식의 텍스트는 `Unset`을 줍니다. 이것은
++       컴패니언의 `unapply`를 뒷받침하는 메서드이기도 하므로, `case Uuid(id) =>`는 유효한
++       텍스트와 일치합니다.
++   entry .decodable   텍스트에서 `Uuid`를 디코딩하며, 잘못된 형식이면 `Uuid.Error`를 발생시킴
++       `Tactic[Uuid.Error]`가 필요하므로, `t"…".as[Uuid]`는 스코프의 전략을 통해 오류를
++       발생시킵니다. 컴패니언의 모든 given과 마찬가지로 암시적 스코프에 있습니다.
++   entry .showable   UUID를 정규 하이픈 텍스트로 표시함
++   entry .inspectable   UUID를 `show`와 같은 정규 하이픈 텍스트로 나타낸 디버그 표현
++       정규 형태는 이미 두 절반을 모두 온전히 보여 주고 모양도 오해의 여지가 없으므로,
++       디버그 표현이 더할 것이 없습니다.
++   entry .communicable   메시지 안에서 UUID를 정규 텍스트로 렌더링함
++   entry .encodable   UUID를 정규 하이픈 텍스트로 인코딩함
++   entry .encodableInData   UUID를 16바이트로 인코딩함, 최상위 절반이 먼저
++       각 64비트 절반은 빅 엔디언으로 쓰입니다. `uuid.in[Data]`로 사용합니다. 평범한
++       `uuid.encode`는 `Text` 인코딩과 모호해집니다.
+
+% 2 1 0 0fec794f0dad2c331129d7f2eaa87313
+
+% 3 1 0 06fe6fd66971e8b10f0ebdcb46e43ddc
+
+% 0 1 0 0ca1d077f46fd2041331f1f7a410e8c8
+
+% 1 1 0 05b0f17dadc80ea41b8a89550d00e37a
+
+@ 0 1 0 18fe6c681cbe63561baa9c05f2dc3ae5
++   entry .Error   텍스트가 유효한 UUID가 아닐 때 발생함
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 15 0 05c5e3189dfb521519e71614aca0a8ba
++         오류 `↯/s.47.1`: _`badUuid` is not a valid UUID_. `Uuid.parse`와 텍스트에서 `Uuid`를
++         디코딩할 때 발생합니다. `uuid"…"` 보간자는 같은 메시지를 컴파일 오류로 보고합니다.
++     entry #badUuid   파싱에 실패한 텍스트
++   entry #msb   최상위 64비트
++   entry #lsb   최하위 64비트
++   entry #java   `java.util.UUID`로 나타낸 UUID, 그것이 필요한 API를 위함
++   entry #text   정규 소문자 하이픈 형태, 예: `a0cb16f0-d41e-4c28-862f-bd6164bbcc8c`
++   entry #unary_~   UUID의 비트 단위 반전, `~uuid`로 씀
++       128비트를 모두 반전합니다. 결과는 대체로 유효한 버전 4 식별자가 아니지만, 이는 버전
++       비트를 검사하는 소비자에게만 문제가 됩니다.
++   entry #^   두 UUID의 비트 단위 배타적 OR
++       두 절반을 비트별로 결합합니다. 배타적 OR는 자기 자신의 역연산이므로 `(a ^ b) ^ b
++       == a`이며, 이 덕분에 다른 두 식별자로부터 안정적인 식별자를 파생하고 그 결과에서
++       어느 쪽이든 복원하는 값싼 방법이 됩니다.
+
+@ 0 4 0 0405fd11a6f9f9c91a2befb5510a3de4
++ entry .uuid   `uuid"…"` 보간자: 코드가 컴파일될 때 검사되는 UUID 리터럴
++     리터럴을 컴파일 타임에 파싱하여 두 절반을 상수로 하는 `Uuid(msb, lsb)`로 전개하는
++     매크로이므로, 런타임에는 파싱이 일어나지 않습니다. 잘못된 형식의 리터럴은 컴파일
++     오류입니다: _not-a-uuid is not a valid UUID_. 이 보간자는 치환을 받지 않습니다.
+
+% 2 1 0 02e5054b42fd4d3b04e96ccc1295e389
+
+% 3 1 0 16738013ba57579e03072c064d53000b
+
+% 0 1 0 0789aea081483de5113864ad0094eb44
+
+% 1 1 0 1a06198b71ff91a01c5bef249bd85443
+
+@ 0 4 0 11b2ac67eed70a310f51fd01f4c4c9f5
++ entry .jvmInstanceId   실행 중인 프로그램마다 한 번 뽑아 이 프로세스를 식별하는 UUID
++     처음 읽힐 때 `Uuid()`로 생성되고 이후 프로그램이 실행되는 동안 같은 값을 유지하는 지연
++     값이므로, 로그에서, 또는 소유자를 밝혀야 하는 잠금이나 메시지에서 실행 중인 인스턴스
++     하나를 다른 인스턴스와 구별합니다.
+
+@ 0 1 0 1bde3917f187c91b11a7531f724c17ac
++ entry .internal   `uuid"…"` 보간자를 뒷받침하는 매크로
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 2 0 062abcb811f2f2890e691c611bfe5559
++       직접 사용하지 않습니다.
++   entry .uuid   컴파일 타임에 `uuid"…"` 리터럴을 파싱함

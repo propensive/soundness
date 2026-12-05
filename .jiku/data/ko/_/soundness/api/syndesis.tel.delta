@@ -1,0 +1,1066 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1ca57b5058029eb4115e6b4867572abc
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 03671aae59460671072982dd0037258e
++ info   멀티캐스트 DNS 위의 DNS 기반 서비스 탐색: 서비스를 광고하고, 다른 서비스를 탐색하고, 인스턴스를 해석함
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 0be0ccf166bc47200d535ca6ecb06ec2
++     _Syndesis_를 쓰면 빌드 데몬, 프린터, 게임처럼 로컬 네트워크에서 무언가를 제공하는
++     프로그램을 아무에게도 주소를 알려 주지 않고 찾을 수 있습니다. 이 라이브러리는 서비스
++     *타입*(`_fury._tcp`)과 그 *인스턴스*(`Elsinore._fury._tcp.local`)에 이름을 붙이는
++     **DNS 기반 서비스 탐색**(RFC 6763)을 구현하며, 이것은 모든 호스트가 자기 이름에 직접
++     응답하고 네임서버가 개입하지 않는 **멀티캐스트 DNS**(RFC 6762) 위에서 전달됩니다.
+
+@ 0 7 0 167de9b91751db65152698aea9988470
++     어휘는 `Discovery`에 있습니다. 생성될 때 검증을 거쳐 DNS-SD 이름을 계산하는
++     `Discovery.Service`와 `Discovery.Instance`, `key=value` 쌍의 `Discovery.Txt` 레코드,
++     인스턴스가 광고하는 내용인 `Discovery.Description`, 인스턴스가 어디 있는지를 나타내는
++     `Discovery.Resolution`입니다. 세 연산은 확장으로, 서비스에 대한 `advertise`와 `browse`,
++     인스턴스에 대한 `resolve`이며, 각각 스코프에 있는 `Discovery.Backend`에 위임합니다. 제공되는
++     백엔드는 소켓 기반 mDNS 응답기인 `Mdns.Responder` 하나이며, `discoveryBackends.mdnsSockets`를
++     임포트해 선택합니다.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 191a0fd4f8a251131c9d7a016bb964e6
+
+% 0 1 0 0a521d99b45fc7d610917706d09c2d5c
+
+% 0 1 0 0c44ace5259c806107272f7f90d26d9b
+
+% 0 1 0 14a68bffa6b708411ac2ce37360b6c83
+
+% 0 1 0 199c7c076a0f56c811ae30cb9a52e493
+
+% 0 1 0 1e152566832e284b017a7dfa27ba7f40
+
+% 0 1 0 15a5703c748dbbcc1d640d6df188c5a8
+
+% 0 1 0 02c573240d33b38616e69334fc6d9971
+
+% 0 1 0 14f10650e0542084091105931798b636
+
+% 1 1 0 0dd6b273ca7e96c3010b223871a561fd
+
+% 2 1 0 026745aeddf3df9805dd3464f86cbcf6
+
+% 0 1 0 07f43037edf68c06122a2bf42259b28f
+
+% 1 1 0 0f05c1906928159906167dd3071cbab1
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 5 0 081da35ad6ef2e7303dc6d5802d4a886
++     광고와 탐색은 **대여**입니다. 각각 자기 블록 동안 지속되고 블록과 함께 끝나거나, 자신이
++     실행되는 `Monitor`와 함께 끝나며, 이 모니터를 취소하면 블록이 풀립니다. 둘 다 백엔드 외에
++     스코프에 `Monitor^`, `Probate.Shared`, `Tactic[Discovery.Error]`, `Discovery.Activity is
++     Loggable`이 필요합니다. 백엔드는 독립된 명시적 `using` 절이므로 given이 아닌 다른 응답기를
++     지정할 수 있습니다: `fury.browse(using other)`.
+
+@ 0 5 0 00ea69a8bd040193158ddfaf71b40f58
++     이 라이브러리에는 JVM을 위한 소스 세트 `syndesis.core` 하나가 있습니다. `Mdns`는 응답기이자
++     그 부품들, 곧 응답기가 통신하는 이음매인 `Mdns.Transport`, 들은 것을 담는 `Mdns.Cache`,
++     `Mdns.Tiebreak`입니다. 이 가운데 메모리 내 링크인 `Mdns.Transport.Bus`는 테스트 중인
++     프로그램에 필요한 것입니다. 한 버스에 연결된 응답기는 서로의 말만 듣고 다른 것은 듣지
++     않으므로, 프로토콜이 네트워크 없이 결정적으로 실행됩니다.
+
+@ 0 3 0 1b0b7d07d37795a21c4f9002e8ec7b1c
++     모든 것이 `soundness` 우산 패키지로 익스포트되며, `discoveryBackends` 선택 패키지는 우산
++     패키지 자체의 것과 합쳐집니다. `import soundness.*`는 백엔드를 가져오지 않으므로
++     `mdnsSockets`는 이름으로 임포트합니다.
+
+% 0 1 0 19197508ee31d01117c7ae2afa3fa30f
+
+% 0 1 0 0163e0d24c4589860a38857537d8750c
+
+% 0 1 0 0a3b2e3662ca1ed61a59a9fa54aeac40
+
+% 0 1 0 1c16eaf5f82a59970951eea689cfaa50
+
+% 0 1 0 14007b20503df5d3126c244dbac87f8a
+
+@ 0 1 0 0d27c661087121f80140e14f5798e0c6
++ entry .Discovery   DNS-SD의 어휘: 서비스, 인스턴스, TXT 레코드, 백엔드 이음매
+
+% 1 1 0 0d24929ed3173abe1cfb34558755adf4
+
+@ 0 6 0 162cca24e377ddcd1a8a2c3d04225dd4
++       `Discovery`는 이름이 어떻게 전달되는지와 관계없이, 프로그램이 서비스에 대해 말하고 듣는
++       모든 것을 담습니다. `Service`는 `_fury._tcp` 같은 타입이고, `Instance`는 그 타입의
++       이름 붙은 제공자 하나이며, `Txt` 레코드는 인스턴스가 자신에 대해 말하는 것,
++       `Description`은 인스턴스가 광고하는 것, `Resolution`은 찾은 인스턴스가 실제로 있는
++       곳입니다. `Backend` 트레이트는 전송 계층이 구현하는 이음매이고, `Advertisement`와
++       `Browser`는 `advertise`와 `browse` 대여가 빌려주는 핸들입니다.
+
+% 2 1 0 1713dfbe26a1fd1c0aed20fa715a519e
+
+% 3 1 0 06eb56c5e6da31d60c288daa10e5b311
+
+% 4 1 0 11a2a5bf2defcc86085f5d35e67ed55a
+
+% 2 1 0 17d18dc9092a4a50084470788c07ef98
+
+% 3 1 0 1a06b74aac94ef7113b4e4c343657033
+
+% 0 1 0 1fc14f74f4b9dfe30816386636911428
+
+% 0 1 0 045a9c2f960ec40504315181aa532f30
+
+% 0 1 0 0eec8b59e65073660a1044cc30593faf
+
+% 1 1 0 0a1f1c252842294b1489525b8b15d230
+
+@ 0 3 0 0bc8964a736a0f0c000bab80270faf6d
++       모든 이름은 값이 생성될 때 검증을 거쳐 계산되므로, DNS 한계를 넘는 이름은 전송 중의
++       실패가 아니라 생성 시점의 `Discovery.Error`가 되며, 이후 이름을 쓰는 모든 곳은 항상
++       성공합니다.
+
+% 0 1 0 0e5addb935c55aef00be7420ffe12a99
+
+% 1 1 0 103f2c1d0d69768a0a1e89cff3824947
+
+% 1 1 0 1181ae662deda2ee15de93f9faf39efb
+
+% 0 1 0 0938a317ff3cfafd18628c8306c545fd
+
+@ 0 2 0 1ec853e4201cbfa008596c1258bf3e6a
++   entry .local   모든 mDNS 이름이 그 아래에 있는 `local` 도메인, `dns"local"`
++   entry .Service   `_fury._tcp` 같은 서비스 타입: 등록된 이름과 전송 프로토콜
+
+% 1 1 0 09d301483d0e28710159fdb00c2847b3
+
+@ 0 6 0 14ed164de95fbe8a10d9dfa41cf12e27
++         서비스 타입은 앞의 밑줄을 뺀 최대 15자의 등록된 이름(RFC 6763 §7)과, `Tcp`나 `Udp`인
++         프로토콜입니다. 그 `#dnsName`은 `_name._tcp.local`(또는 `_udp`)이며, 생성할 때
++         계산되고 검증됩니다. 선택적인 `#subtypes` 목록은 서비스의 더 좁은 종류에 이름을 붙이며,
++         각각은 `_subtype._sub._name._tcp.local`(`#subtypeName`) 아래에서 탐색되고, 광고된 각
++         인스턴스는 그 서비스의 모든 하위 타입 아래에 나열됩니다.
+
+% 2 1 0 089b051e873dd8f411bbb1e206f2cc08
+
+% 3 1 0 1580148159fc49bc09588226e84bda67
+
+% 4 1 0 1e305c80a5f45df61fe24ec219c99a38
+
+% 6 1 0 032716694bc368600a9ff565d1442580
+
+% 0 1 0 11a7c244220cfdbf023518bb44dadc53
+
+% 0 1 0 1ded7585b872d7ef1daaeb8981d41531
+
+% 0 1 0 0e5d8eb01e7c4cfa19563d24d77e27e5
+
+% 0 1 0 07c15fc5030694570a426535ef8f2529
+
+% 1 1 0 06b9ee93b8d20e551fc6543c5364668e
+
+@ 0 25 0 043ecddd46e5191305cce1fe7d519aa1
++         비어 있거나, 15자보다 길거나, `_`로 시작하는 이름은 `Discovery.Error` 사유
++         `InvalidService`로 거부됩니다. 생성자는 private이므로, 서비스는 `Service.apply`로
++         만들거나 `Service.parse`로 DNS 이름에서 다시 읽습니다.
++     entry .enumeration   링크의 모든 서비스 타입이 그 아래에 나열되는 메타 질의 이름
++         `dns"_services._dns-sd._udp.local"`(RFC 6763 §9): 응답기는 이 이름에서 자신이
++         인스턴스를 가진 각 서비스 타입으로 가는 PTR을 광고하므로, 탐색기는 하나를 고르기 전에
++         링크의 타입들을 열거할 수 있습니다.
++     entry .apply   이름, 프로토콜, 선택적 하위 타입으로 만든 검증된 서비스 타입
++         `Discovery.Service(name, Tcp | Udp, subtypes = Nil)`. `Tactic[Discovery.Error]`가
++         필요합니다. 이름이 비어 있거나, 15자를 넘거나, `_`로 시작하면 사유 `InvalidService`를,
++         결과 DNS 이름이 DNS 한계를 어기면 `InvalidName`을 발생시킵니다.
++     entry .parse   `_fury._tcp.local` 같은 DNS 이름이 가리키는 서비스 타입, 아니면 `Unset`
++         `#dnsName`의 역입니다. 이름은 정확히 세 레이블이어야 하며, 마지막은 `local`, 두 번째는
++         `_tcp`나 `_udp`, 첫 번째는 `_`로 시작해야 합니다. 그 밖의 것은 모두 `Unset`입니다.
++         파싱된 서비스에는 하위 타입이 없습니다.
++     entry .showable   서비스 타입을 등록된 형태 `_fury._tcp`로 렌더링함
++     entry #name   앞의 밑줄을 뺀 등록된 서비스 이름
++     entry #protocol   전송 프로토콜, `Tcp`나 `Udp`
++     entry #subtypes   이 서비스의 인스턴스가 함께 나열되는 하위 타입
++     entry #dnsName   서비스 타입의 DNS-SD 이름: `_fury._tcp.local`
++     entry #subtypeName   하위 타입의 인스턴스를 탐색하는 이름
++         하위 타입 `printer`라면 `_printer._sub._fury._tcp.local`입니다.
++         `Tactic[Discovery.Error]`가 필요하며, 레이블이 DNS 한계를 어기면 `InvalidName`을
++         발생시킵니다.
++   entry .Instance   서비스의 이름 붙은 제공자 하나: 서비스 타입 아래의 UTF-8 레이블
+
+% 1 1 0 15c67ffb0f53938211afe626a3588815
+
+@ 0 5 0 1fd21780088d287016ce0982993bd4af
++         인스턴스는 서비스 이름 앞에 붙는 UTF-8 DNS 레이블 하나입니다(RFC 6763 §4.1.1). 공백과
++         점을 포함할 수 있고, 이스케이프하지 않으며, 최대 63바이트입니다. 그래서
++         `Instance(t"Hamlet's Printer. Upstairs", fury)`의 레이블은 `Hamlet's Printer. Upstairs`,
++         `_fury`, `_tcp`, `local`입니다. 레이블의 점을 이스케이프한 §4.3의 표시 형태로 보입니다:
++         `Hamlet\.Printer._fury._tcp.local`.
+
+% 2 1 0 1e7294b3e162593e0834f75203ed6588
+
+% 3 1 0 1297a00ab6255fa200227cc18090123f
+
+% 4 1 0 04112c4857f4939a14aafd1b572fb608
+
+% 6 1 0 1cc5189876b38a1e1193f934c494c226
+
+% 7 1 0 166fc72b1e1f10570c2b9e5aea3ba258
+
+% 0 1 0 0ba70c1a2b05f2a4007899a78764b54b
+
+% 0 1 0 0b615cf8996f766e08427d162aab533a
+
+% 1 1 0 18f6d9b19fb6e4cf00f8bbc31b673e1b
+
+@ 0 20 0 142132a545e105bb1d84839cd4d2b87c
++         인스턴스는 탐색기가 찾았거나 잃었다고 보고하는 값이며, `resolve`를 호출하는 대상입니다.
++         생성자는 private이므로, 인스턴스는 `Instance.apply`로 만들거나 `Instance.parse`로 PTR
++         레코드의 대상에서 다시 읽습니다.
++     entry .apply   레이블과 서비스로 만든 검증된 인스턴스
++         `Tactic[Discovery.Error]`가 필요합니다. 레이블이 비어 있거나 63바이트를 넘으면 그
++         레이블을 밝히는 사유 `InvalidName`을 발생시킵니다.
++     entry .parse   `Elsinore._fury._tcp.local` 같은 이름이 가리키는 인스턴스, 아니면 `Unset`
++         첫 레이블은 쓴 그대로 보관되는 인스턴스의 레이블이고, 나머지는 `Service`로 파싱되어야
++         합니다. 레이블이 없는 이름이나, 부모가 서비스 타입이 아닌 이름(서비스 타입 자신의 이름
++         같은 것)은 `Unset`입니다.
++     entry .showable   인스턴스를 레이블의 점을 이스케이프한 DNS 이름으로 렌더링함
++     entry #label   인스턴스 자신의 이름, UTF-8 레이블 하나
++     entry #service   인스턴스가 제공하는 서비스 타입
++     entry #dnsName   전체 DNS-SD 이름: 레이블, 그다음 서비스의 이름
++     entry #renamed   충돌 뒤에 시도할 다음 이름: `Elsinore` → `Elsinore (2)` → `Elsinore (3)`
++         RFC 6762 §9의 이름 바꾸기입니다. 괄호 안의 카운터를 덧붙이거나, 레이블이 이미 카운터로
++         끝나면 그 값을 올립니다. 새 레이블도 다른 레이블처럼 검증되므로
++         `Tactic[Discovery.Error]`가 필요합니다. 다른 호스트가 이름을 차지하고 있거나 이름을
++         두고 이기면 응답기는 광고된 인스턴스의 이름을 이렇게 바꿉니다.
++   entry .Txt   인스턴스의 TXT 레코드: `key=value` 쌍, 대소문자를 구별하지 않고 읽으며 처음 나온 것이 이김
+
+% 1 1 0 0ce4552a1fd51aa10f55d761934e48b0
+
+@ 0 5 0 04e1e76755f350e90c5d801db45b96aa
++         TXT 레코드는 항목의 목록이며, 각 항목은 키와 선택적인 값입니다(RFC 6763 §6). 키는
++         `=`가 없는 출력 가능한 ASCII이고, 각 `key=value` 문자열은 255옥텟 character-string에
++         들어가야 합니다. 중복 키는 쓴 그대로 보관하지만, `#apply`와 `#has`는 §6.4가 수신자에게
++         권하는 대로 ASCII 대소문자를 무시하고 키를 비교해 처음 나온 키를 읽습니다.
+
+% 2 1 0 0dd1e7a7410548610b94c3c7d1090598
+
+% 3 1 0 187aa43e8d4316c60416210d5aab8558
+
+% 4 1 0 1cfd25d88d32d22b1dbf23483ba8c9de
+
+% 0 1 0 04a136fd734508f005063911c5635408
+
+% 0 1 0 0437b32e4656a5781afaf9688004f4e6
+
+% 0 1 0 0bfa778fecfda68704a183e28cfa60f1
+
+% 0 1 0 06581fc1fe1cc3081c1f07c18fd1ffa7
+
+% 0 1 0 0c2723a674d9ff79093a52f0c3daf316
+
+% 1 1 0 026b7257b67df70111d01e2f99fe7aed
+
+@ 0 19 0 0d4088d0db84412f12552cc3af13836f
++         `Txt`는 광고할 때 `Description`에 실려 가고, `Resolution`에 실려 돌아옵니다.
++     entry .empty   항목이 없는 TXT 레코드, 전송 시에는 빈 문자열 하나로 실림
++     entry .apply   `key -> value` 쌍으로 만든 검증된 TXT 레코드, 값은 `Optional[Text]`
++         `Tactic[Discovery.Error]`가 필요합니다. 키가 비어 있거나, `=`나 출력할 수 없는 문자를
++         담거나, `key=value` 문자열이 UTF-8로 255바이트를 넘으면 그 키를 밝히는 사유
++         `InvalidTxt`를 발생시킵니다.
++     entry .parse   수신한 레코드의 문자열로 만든 TXT 레코드
++         각 문자열은 `key=value`이거나, 값이 없는 키(`Unset`)라면 `key`만 있습니다. 첫 `=`에서
++         나누므로 `eq=a=b`는 키 `eq`와 값 `a=b`입니다. 빈 레코드를 나타내는 빈 문자열은
++         건너뜁니다. 아무것도 검증하지 않습니다.
++     entry .showable   레코드를 그 문자열들로 렌더링함, 각각 큰따옴표로 감싸고 공백으로 구분함
++     entry #entries   순서대로 놓인 항목, 각각 키와 선택적인 값, 중복은 보관함
++     entry #apply   키의 값, 키가 없거나 값이 없으면 `Unset`
++         `txt(key)`는 ASCII 대소문자를 무시하고 키가 일치하는 첫 항목을 찾습니다. 값 없이 있는
++         키와 없는 키는 둘 다 `Unset`을 주며, `#has`가 둘을 구별합니다.
++     entry #has   값이 있든 없든 키가 있기는 한지 여부
++     entry #strings   레코드의 전송 문자열: 항목마다 하나, 항목이 없으면 빈 문자열 하나
++   entry .Description   인스턴스가 광고하는 것: 이름, 포트, TXT 레코드, 호스트, 우선순위, 가중치
+
+% 1 1 0 111ab578ded024dd0e368177a003bee3
+
+@ 0 5 0 1c36d36719e1691c1c01da598868c97a
++         `advertise`의 입력입니다. 인스턴스가 요청하는 레이블(충돌하면 이름이 바뀔 수 있음),
++         서비스하는 포트(`Port`이므로 `tcp"8443"`나 `udp"5004"`), `Txt` 레코드, 그리고
++         선택적으로 주소 레코드를 게시할 호스트 이름(기본값은 이 호스트 자신의 이름)과, 인스턴스가
++         여럿인 서비스를 위한 SRV 레코드의 `priority`와 `weight`로 이루어집니다.
+
+% 2 1 0 08d8a6fe67740db918d30684140002d0
+
+% 3 1 0 0a374497d98da4e41b0967e2dd0214eb
+
+% 4 1 0 0bddc12102bc2c2606eaf1b03d478d87
+
+% 0 1 0 1be7db598c357721075cf13403b532d5
+
+% 0 1 0 1130917ffbf8d8830819f1256cb763bc
+
+% 1 1 0 1469d769c52f9bf4045fe95c89d3f22f
+
+@ 0 7 0 05831fce8716256d193529c7c80611dd
++     entry #instance   요청한 레이블, 충돌 뒤에는 차지한 이름이 다를 수 있음
++     entry #port   인스턴스가 서비스하는 포트
++     entry #txt   게시할 TXT 레코드, 기본값은 `Txt.empty`
++     entry #host   주소 레코드를 게시할 호스트 이름, 이 호스트의 이름을 쓰려면 `Unset`
++     entry #priority   SRV 레코드의 우선순위, 기본값은 `0`
++     entry #weight   SRV 레코드의 가중치, 기본값은 `0`
++   entry .Resolution   찾은 인스턴스가 있는 곳과 그것이 말하는 것: 호스트, 포트, TXT, 주소
+
+% 1 1 0 0bd2ee3ddd9c6d6706a7fc1e5b6b2d7c
+
+@ 0 3 0 1a2f8dbe9b70a00a1a26de05245bd1a9
++         `resolve`의 결과입니다. 인스턴스, 그것을 서비스하는 호스트의 DNS 이름, (서비스의 전송
++         프로토콜에 맞게 타입이 정해진) 포트, `Txt` 레코드, 호스트의 IPv4 및 IPv6 주소로
++         이루어집니다. `#endpoints`는 각 주소를 포트와 짝지어, 차례로 연결할 수 있게 합니다.
+
+% 2 1 0 199d302188409f390262ec936cda6483
+
+% 3 1 0 0fd5459a52b691ae12303d1fdb132677
+
+% 4 1 0 076bdbeacd903529099fcadab0b49642
+
+% 6 1 0 1e581aeb71f0b5aa125d3b5abf23a520
+
+% 7 1 0 14dfa0a3662a6c7411f47b9a946d973d
+
+% 0 1 0 0a4750f323b6a1ec059800bf86ed10b4
+
+% 0 1 0 1f13ae40262843091df6f6543e6557e6
+
+% 0 1 0 15d79d79cef5ba360bb9aa95bfeb74d9
+
+% 0 1 0 0607d9d3c46b38c01d563e573acd0e19
+
+% 1 1 0 084b476bb6d6ef8010bf391c9d138e9e
+
+@ 0 7 0 026de4fa80766c6a1840dc35e74c59aa
++     entry #instance   해석된 인스턴스
++     entry #host   인스턴스를 서비스하는 호스트의 DNS 이름, SRV 레코드에서 얻음
++     entry #port   포트, SRV 레코드에서 얻음
++     entry #txt   인스턴스의 TXT 레코드
++     entry #addresses   호스트의 주소, IPv4 다음 IPv6, `Ipv4 | Ipv6` 값으로
++     entry #endpoints   포트와 짝지은 각 주소, `Endpoint[Port]`로
++   entry .Event   탐색기가 보는 것: 링크에서 찾은 인스턴스, 또는 링크에서 잃은 인스턴스
+
+% 1 1 0 06f66dcaab83055a01f83a8bdeaffe61
+
+@ 0 6 0 04d34884cb0b774c18cbfcfa434d9d22
++         `Found(instance)`는 인스턴스가 나타나는 것, 곧 그 PTR 레코드가 캐시에 도착하는 것이고,
++         `Lost(instance)`는 작별 메시지나 레코드 만료로 인스턴스가 떠나는 것입니다. 인스턴스
++         세부 정보(포트나 TXT 레코드)의 변경은 이벤트가 아니므로, 다시 해석하십시오.
++         `Browser`가 이것들을 `#events`로 전달합니다.
++     entry .showable   이벤트를 `found Elsinore._fury._tcp.local`이나 `lost …`로 렌더링함
++   entry .Activity   백엔드가 일하면서 보고하는 것, 각 대여의 `Loggable`을 통해 로그에 남음
+
+% 1 1 0 1ce770ac12dff8ba0c9ea0803750a96a
+
+@ 0 8 0 06ba678da7b9903d0e3c47c86ccf99f6
++         광고, 탐색, 해석 같은 각 대여는 `Discovery.Activity is Loggable`을 받으며, 백엔드는
++         그 대여를 위해 하는 일을 여기에 보고합니다. 이름을 차지하는 동안에는 `fine` 수준의
++         `Probing(name)`과 `Yielded(name)`, 그리고 `Conflicted(name)`을, 광고가 시작하고 끝날
++         때는 `Claimed(instance)`와 `Withdrawn(instance)`를, 그 밖에 `Browsing(service)`와
++         `Resolved(instance)`를 보고합니다. 모두 `Log.Network` 태그가 붙고, 프로브 관련 활동에는
++         `Log.Protocol`도 붙습니다. 백엔드는 자기 로거가 없으므로 대여 사이의 백그라운드 작업
++         (이름 방어, 충돌 뒤의 재프로브)은 보고되지 않습니다. 아무것도 원하지 않을 때는
++         `logging.silentLogging`이 요구 사항을 충족합니다.
+
+% 2 1 0 082a592e9d98c91b1e5d211ae46e38a5
+
+% 3 1 0 1c8b20065534736a0ef4fec0ff208c09
+
+% 0 1 0 166dd43e99dbd0c613b16d5d1073253f
+
+% 1 1 0 111bc3e6d1c8f92717b38d2f716067af
+
+@ 0 3 0 1dd189d6d1ca58c514c7501285a574d0
++     entry .silent   모든 활동을 버리는 `Loggable`, 백엔드의 백그라운드 작업을 위함
++     entry .communicable   각 활동을 메시지로 렌더링함: _probing for the name `…`_, _claimed and announced `…`_, …
++   entry .Backend   전송 계층이 탐색을 위해 하는 일: 광고, 철회, 탐색, 종료, 해석
+
+% 1 1 0 15647110ef5744480e0f40dbbe637a7c
+
+@ 0 7 0 02c6bed4f5d9c328172cbd450351a34d
++         `advertise`, `browse`, `resolve` 뒤에 있는 이음매입니다. 각 대여는 시작을 호출하고,
++         `finally`에서 짝이 맞는 중지를 호출합니다. 각 시작은 백엔드가 백그라운드 작업을 실행할
++         `Monitor^`(그래서 모니터를 취소하면 작업이 끝납니다), `Probate.Shared`,
++         `Tactic[Discovery.Error]`, 그리고 대여의 `Activity`가 전달될 `Loggable`을 받습니다.
++         백엔드는 자기 케이퍼빌리티를 갖지 않으므로 대여가 중첩될 수 있습니다. 광고 안에서 탐색할
++         수 있는 것입니다. 제공되는 구현은 `Mdns.Responder`이며, given
++         `discoveryBackends.mdnsSockets`가 스코프에 있는 `Socket.Backend` 위에 이것을
++         만듭니다.
+
+@ 0 14 0 07ca481fc8327b0e17d9875fe7eb0f16
++         프로그램마다 백엔드 하나를 두는 것이 의도입니다. 쓸 때마다 새로 소환하면 소환할 때마다
++         소켓을 하나씩 열게 되므로, `given`으로 한 번만 바인딩하십시오.
++     entry #advertise   인스턴스의 이름을 차지하고 알림, 실행 중인 `Advertising`을 냄
++         이름을 프로브하고, 충돌하면 이름을 바꾸고, 알립니다. 반환된 `Advertising`은 현재 차지한
++         인스턴스를 읽으며, 나중의 충돌로 이름이 다시 바뀔 수 있습니다. 어떤 이름도 차지할 수
++         없으면 `Discovery.Error` 사유 `Conflict`를, TXT 레코드를 인코딩할 수 없으면
++         `InvalidTxt`를, 전송 계층을 열 수 없으면 `Unavailable`을 발생시킵니다.
++     entry #withdraw   광고를 끝냄: 작별 메시지를 보내고 백엔드의 대여를 해제함
++     entry #browse   서비스 타입의 탐색을 시작함, 릴레이가 이벤트를 전달하는 `Browsing`을 냄
++     entry #dismiss   탐색을 끝냄: 재질의 루프와 릴레이를 멈춤
++     entry #resolve   제한 시간 안에 인스턴스를 해석함, 아니면 `Discovery.Error` 사유 `Timeout`을 발생시킴
++         제한 시간은 밀리초 단위의 `Abstractable across Durations to Long`인 어떤 지속 시간이든
++         됩니다(`abstractables.millisecondsAbstractable`을 임포트하면 평범한 `5000L`).
++   entry .Browsing   백엔드가 넘겨주는 형태의 탐색: 이벤트 릴레이와 인스턴스의 스냅숏
+
+% 1 1 0 11a19dd6f0df1ded0340d5e20b32d8d4
+
+@ 0 5 0 0068b9447ef6c8fe0d1679b3fbebbc32
++         백엔드의 `browse`가 만드는 평범한 값으로, `browse` 대여가 이것을 자신이 빌려주는
++         `Browser`로 감쌉니다. 프로그램은 `Browser`를 쓰고, 백엔드 작성자가 이것을 생성합니다.
++     entry #relay   백엔드가 찾은 이벤트와 잃은 이벤트를 올려놓는 `Relay[Event]`
++     entry #instances   백엔드가 현재 아는 인스턴스, `Set`으로
++   entry .Advertising   백엔드가 넘겨주는 형태의 광고: 현재 차지한 인스턴스
+
+% 1 1 0 1fbaa128b8c42dd30956222f3a48a1e6
+
+@ 0 5 0 119d3e1b4470858c003f7b8ea8d2e049
++         백엔드의 `advertise`가 반환하고 `withdraw`가 돌려받는 트레이트로, 대여가 이것을 자신이
++         빌려주는 `Advertisement`로 감쌉니다. `#instance`는 실시간으로 읽힙니다. 이름이 확정된
++         뒤의 충돌로 이름이 바뀔 수 있기 때문입니다.
++     entry #instance   이름이 바뀐 뒤를 반영한, 현재 차지한 인스턴스
++   entry .Advertisement   `advertise` 대여가 빌려주는 핸들: 현재 차지한 그대로의 인스턴스
+
+% 1 1 0 18a7e5c395faade6071beab2831fa0b2
+
+@ 0 6 0 0130885abaa829631bbc13d3ba763bb0
++         `advertise` 블록 안에서 `summon[Discovery.Advertisement]`로 쓸 수 있습니다. 그
++         `#instance`는 복사되지 않고 실시간으로 읽힙니다. 나중에 나타나 같은 이름을 주장하는
++         호스트가 있으면 응답기가 새로 프로브하고, 프로브에 응답이 오면 이름을 바꾸기 때문입니다.
++         블록이 실행되는 동안 `Elsinore`가 `Elsinore (2)`가 될 수 있습니다. 핸들은 케이퍼빌리티가
++         아니라 평범한 값이므로(소켓과 백그라운드 작업은 `Monitor`에 속합니다), 중첩된 대여를
++         통과할 수 있습니다.
+
+% 2 1 0 088f14aa09725fbe0b939a6d0042a5db
+
+% 3 1 0 032e5a78a709d805033430320e8e508b
+
+% 4 1 0 024fc963dc79f28f082af53cc6f66461
+
+% 5 1 0 1ce47980537e6976146cccfab022e3f5
+
+% 6 1 0 081b9cdba2341af2176c81ae92596cd1
+
+% 7 1 0 126f5595560cb8271af83513e63a0032
+
+% 8 1 0 0d2785852ba8023f1c06e5691e7c6af2
+
+% 9 1 0 180ff1c9590e983d065b116ec798850b
+
+% 10 1 0 1e902eb253e110ef1373eb746fe4aec0
+
+% 12 1 0 165de71088d3c2531ea9349ad259e4b1
+
+% 14 1 0 1b95c6e71cb839af1a94da5bda950de5
+
+% 0 1 0 0aeb6921226730d20c2c744293404c89
+
+% 0 1 0 0873a78dd310ad401978882d531366ba
+
+% 1 1 0 116e49197ff13eeb041e0d21c62a21aa
+
+@ 0 2 0 08daa3ad87af651b18d8f43242f4896c
++     entry #instance   현재 차지한 인스턴스, 충돌로 이름이 바뀌었을 수 있음
++   entry .Browser   `browse` 대여가 빌려주는 핸들: 일어나는 대로의 이벤트와 알려진 인스턴스
+
+% 1 1 0 102b73113f99d7e6072f21b0572ad41e
+
+@ 0 4 0 1b3844803db2925014505e7675270699
++         `browse` 블록 안에서 `summon[Discovery.Browser]`로 쓸 수 있습니다. `#events`는
++         인스턴스가 나타나고 떠날 때마다 전달되는 `Event`의 `Chain`이며(탐색을 시작할 때 이미
++         알려진 인스턴스는 먼저 `Found`로 보고됩니다), `#instances`는 현재 알려진 집합입니다.
++         체인은 대여가 끝날 때 끝납니다.
+
+% 2 1 0 02c8c20255a4dd550549278cc55f41bd
+
+% 3 1 0 1a06c415f95e66751081f4f590e1a569
+
+% 4 1 0 1c777051d3054c8e1b286d740f7cd4d7
+
+% 5 1 0 01cd52c40f57d1ff0832befde07b8683
+
+% 6 1 0 102dbff0e0db375701c18841faf85594
+
+% 7 1 0 00170a3beaf6799d19c35d0fa22bc6f8
+
+% 8 1 0 0c814bc77dd4f3d406840b79985dda30
+
+% 9 1 0 1346acb016c6a27d04e4a6adec328c5d
+
+% 10 1 0 0ed5564b64bcb31b0bfd3fb00905a1da
+
+% 12 1 0 1e7687c0edd72b0402ea4036766327d5
+
+% 14 1 0 0a661d7e3afabb770f9688de1feafd71
+
+% 0 1 0 13c82fd748ec195b0f4a90f9c8c74561
+
+% 0 1 0 076bec1faf60d6890a02239b66e32be1
+
+% 1 1 0 1643c7771151d34b0c1517302a58be68
+
+@ 0 3 0 1329e33fa33a63aa1be926653f2e2f4a
++     entry #events   찾고 잃은 인스턴스의 `Chain[Event]`, 일어나는 대로
++     entry #instances   현재 알려진 인스턴스, `Set[Instance]`로
++   entry .Error   이름이 유효하지 않거나, 차지할 수 없거나, 해석되지 않거나, 백엔드가 시작되지 않을 때 발생함
+
+% 1 1 0 182d7507bd8a9c4c1805ddcbd1176db2
+
+@ 0 2 0 0079108fd97b1d551f1642053e444bea
++         오류 `↯/s.102.1`: _service discovery failed because `reason`_. `#reason`은 1부터 6까지
++         번호가 붙은 `Discovery.Error.Reason`의 케이스 중 하나입니다:
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+@ 0 5 0 0043a8e0488bb16016253b05f61e9fcb
++         column  케이스
++         column  코드
++         column  메시지
++         column  비고
++         row  `Conflict(name)`  1  _the name `name` could not be claimed after repeated conflicts_  이름을 백 번 바꾼 뒤
+
+% 0 1 0 0c5439a6c2aa4831058e429216e1af07
+
+@ 0 4 0 00d3a1e84c2d491c01209a317080af3e
++         row  `InvalidName(text)`  3  _the name `text` is not a valid DNS-SD name_  레이블이나 이름이 비어 있거나, 63바이트를 넘거나, DNS 한계를 넘음
++         row  `InvalidTxt(key)`  4  _the TXT entry `key` is not valid_  키가 비어 있거나, `=`나 출력할 수 없는 문자를 담거나, 항목이 255바이트를 넘음
++         row  `InvalidService(name)`  5  _the service name `name` is not valid_  비어 있거나, 15자를 넘거나, `_`로 시작함
++         row  `Unavailable`  6  _no service discovery backend could be started_  전송 계층을 열 수 없었음, 원인은 응답기 자체의 `Mdns.Error`
+
+% 1 1 0 093b15ad157abe080ce73978c710093e
+
+% 2 1 0 08a1aaa27a33b3d600c40a4777139099
+
+% 3 1 0 15ed7097a93bde601582783fd7b9ecca
+
+% 0 1 0 07e5d5fb6ffe0dde1f8297aa5027dc2b
+
+% 0 1 0 15716e7eed6188fc19f683a95a0c2e53
+
+% 1 1 0 19b82472033f5c2c001991eb6ced8d1c
+
+@ 0 1 0 1213a117fb7686e40e8105e4489eb00b
++     entry .Reason   탐색이 실패한 이유: `Conflict`, `Timeout`, `InvalidName`, `InvalidTxt`, `InvalidService`, `Unavailable`
+
+% 1 1 0 098b1f3b2b99e1da1db944d02524979b
+
+@ 0 6 0 190be47ecd5513cc0efb4238d49d1ddf
++           각 케이스에 번호가 붙은 열거형이며, _the name
++           `Elsinore._fury._tcp.local` could not be claimed after repeated conflicts_나 _the
++           instance `…` did not resolve before the timeout_ 같은 `Communicable` 렌더링을 가집니다.
++       entry .communicable   각 사유를 메시지로 렌더링함
++       entry #number   사유의 번호, `1`부터 `6`까지, 오류 코드의 두 번째 부분
++     entry #reason   탐색이 실패한 이유
+
+@ 0 1 0 00829139f07683fb076f4a57452c7bc4
++ entry .advertise   `service.advertise(description) { … }`: 블록 동안 인스턴스를 광고함
+
+% 1 1 0 1c48406a4718e5c80fc7f7da678b753c
+
+@ 0 5 0 11b0f1d67f54a6b4028a4cb9221cee65
++       `Discovery.Service`에 대한 확장입니다. 인스턴스를 프로브하고, 차지하고(다른 호스트가
++       이름을 가지고 있거나 이 응답기가 이미 그 이름을 광고하고 있으면 `Elsinore (2)`로 이름을
++       바꿉니다), 알립니다. 인스턴스는 블록 동안 광고된 채로 있으며, 블록이 정상적으로든 예외로든
++       끝나거나 `Monitor`가 취소되면 작별 메시지를 보냅니다. 블록은 `Discovery.Advertisement`를
++       받으며, 실제로 차지한 이름은 여기에서 읽습니다.
+
+% 2 1 0 15c18814b77c029e04aa26acf7c89fc7
+
+% 3 1 0 0fd358d3dea83dd90dd5de9d00909c89
+
+% 4 1 0 01aaea02d2234db60c43df856143c9ba
+
+% 5 1 0 163e2947a959a6cf06c1c68816479330
+
+% 6 1 0 1f2a81dbdba939a20c240d4f6c907ddf
+
+% 7 1 0 0198c4fc393b469e091d7b1ee7ec94cf
+
+% 8 1 0 1e2d5e69f4de091e1bd416cedc9ee57c
+
+% 1 1 0 1dda18d6a1a8619a1b2556c528e7a445
+
+% 2 1 0 0aa97d0ac3eeab2704d5ded625aca98f
+
+% 4 1 0 06ccd8ac5448e68304146a8d9f66c1d4
+
+% 0 1 0 1c459a0d87214e861294f3a169b040b9
+
+% 2 1 0 12021193c7279da11e531dbebe618862
+
+% 0 1 0 1cba6f6bfdc3ffcc16412cda869a71d7
+
+% 0 1 0 0a82915bd87a953c09a586b2891678fe
+
+% 1 1 0 1f1f4e4a07df095b1f9c1f398ca40ba2
+
+@ 0 7 0 129c7ee7218d34910c89e84a552a2c5d
++       백엔드는 블록 앞에 오는 독립된 `using` 절이므로, given이 아닌 다른 백엔드를 지정할 수
++       있습니다: `fury.advertise(description)(using responder) { … }`. 블록에는
++       `Monitor^`(`supervise`에서 얻음), `Probate.Shared`, `Tactic[Discovery.Error]`,
++       `Discovery.Activity is Loggable`도 필요합니다. 레이블이나 TXT 레코드가 유효하지 않을
++       때, 반복된 충돌 뒤에도 이름을 차지할 수 없을 때, 전송 계층을 열 수 없을 때
++       `Discovery.Error`를 발생시킵니다. 대여는 중첩됩니다. 광고 안에서 탐색을 실행할 수
++       있습니다.
+
+% 0 1 0 15ab2377aadf59f40f508ab3123c63cb
+
+% 0 1 0 01462bb1f584e9841fd71ffb51d50024
+
+% 0 1 0 08046b5b8cb936d61116b26479886c9d
+
+@ 0 1 0 0cf8effada2011ca1d32e0d8373030dd
++ entry .browse   `service.browse { … }`: 블록 동안 서비스 타입의 인스턴스를 지켜봄
+
+% 1 1 0 1d38f26406d495371c73db1a54fad1f9
+
+@ 0 6 0 106e8af90afdc0f906492c0945ca2b13
++       `Discovery.Service`에 대한 확장입니다. 블록은 `Discovery.Browser`를 받으며, 그
++       `events`는 링크에 나타나고 링크를 떠나는 인스턴스를 일어나는 대로 전하고, `instances`는
++       현재 알려진 인스턴스입니다. 이미 캐시에 있는 인스턴스는 곧바로 `Found`로 보고됩니다.
++       그다음 서비스 타입을 질의하고, 1초에서 1시간까지 두 배씩 늘어나는 간격으로 다시 질의하며,
++       각 질의는 이미 알고 있는 것을 다른 응답기에 알려 줍니다. 탐색은 블록이나 `Monitor`와 함께
++       끝납니다.
+
+% 2 1 0 17b89415ad59e9010eb0ec51c4808339
+
+% 3 1 0 056b3af6fb9701bc1e1fd93aaa0a800a
+
+% 4 1 0 13073d9fb9b070ef03bef96a3768baa5
+
+% 5 1 0 10713cd40d3e070c18f347efc3e47c63
+
+% 6 1 0 1e65b809836dc63c0194f2193e5ff396
+
+% 7 1 0 0d7abf50e4063f200e4790d1239d6bdc
+
+% 8 1 0 0c06aab7e0e307cd1c809696219e0476
+
+% 9 1 0 165ec75261d0283d1332ef7fe5dee015
+
+% 10 1 0 1c0c05ea0aeda7020e5f7b064a439ec6
+
+% 11 1 0 0f54fe6cde4b15ac160033eea3ef9f33
+
+% 13 1 0 1f3463fcd2ce94930e08a7d6da095cca
+
+% 2 1 0 07a503edd40098c805a5f5ca4dfec272
+
+% 1 1 0 0f02d31a7b0044430e4d2103d255ecb5
+
+% 2 1 0 0b20ffc7da84f6aa1584955623fa1842
+
+% 0 1 0 1d6fdaa64415c4ef19211b7eeb72653a
+
+% 1 1 0 00f103eb19858a06149e4f18a6620ad2
+
+% 1 1 0 18ee4439eb6352470601ed2487c6506e
+
+@ 0 3 0 17ded278962ea46203eb5bb303e7f66c
++       백엔드는 독립된 `using` 절이며(`fury.browse(using responder) { … }`), 블록에는
++       `Monitor^`, `Probate.Shared`, `Tactic[Discovery.Error]`,
++       `Discovery.Activity is Loggable`이 필요합니다. 탐색은 `Discovery.Activity.Browsing`을
++       로그에 남깁니다.
+
+% 0 1 0 083179a3d6eb95f910d477713d3c1a6c
+
+% 0 1 0 157f3843925ad4b409df0ec656bf79a5
+
+% 0 1 0 1af8d3ad6472a35f049ef3e0ba5fe88c
+
+@ 0 1 0 018245cc2771de5c0c8cf8bccebcfffe
++ entry .resolve   `instance.resolve(timeout)`: 인스턴스의 호스트, 포트, TXT 레코드, 주소
+
+% 1 1 0 09e9d47357d91a9b12a85aec28eda5f9
+
+@ 0 6 0 02eeab34b9b03f4f14c5f0a7a05c9061
++       `Discovery.Instance`에 대한 확장으로, `Discovery.Resolution`을 줍니다. 캐시에 이미
++       인스턴스의 SRV와 TXT 레코드, 호스트의 주소 레코드가 있으면 즉시 해석됩니다. 그렇지 않으면
++       그 레코드들을 질의하고, 도착할 때까지 제한 시간만큼 기다립니다. 제한 시간은 밀리초 단위의
++       `Abstractable across
++       Durations to Long`인 어떤 값이든 됩니다. `abstractables.millisecondsAbstractable`을
++       임포트한 상태의 `5000L`이나 aviation 지속 시간이 그 예입니다.
+
+% 2 1 0 055767cb394a2dfb1c41b874e27796fe
+
+% 3 1 0 05a0cba11d2d00a815ef0c8dda6329f5
+
+% 4 1 0 044b7721c4540a1b07e9290f188233fc
+
+% 5 1 0 1646ea0a48ae227b11b2129556ded4ff
+
+% 6 1 0 04e50539bd21c8bd0878d169e9e27ace
+
+% 7 1 0 1ea77a98bbd357d30480c05f2d570321
+
+% 8 1 0 168070a0c03827f1073a28333e58cc99
+
+% 9 1 0 1a84e170eb408ea50d7d4170ffe84625
+
+% 10 1 0 147dc350c1ce1e210ed811187158b71e
+
+% 11 1 0 1616b7e774f26d1a19a2c1cd97dd5c8f
+
+% 13 1 0 0c9c5d6a8e74d274016723775659daec
+
+% 3 1 0 10a304c151fcbfee17bf12a9406da9dd
+
+% 2 1 0 13b1910f7ef090a700d53a4279da9551
+
+% 0 1 0 09276033d4ebbd111e80a75d4a28e4bd
+
+% 0 1 0 1f5501622c01ef021c12a18ee028756e
+
+% 1 1 0 1f0da1df10f097f916c5266c088fd9ed
+
+@ 0 5 0 1ccbe030931cf37e0c0198c898706b9a
++       레코드가 제때 도착하지 않으면 인스턴스를 밝히는 `Discovery.Error` 사유 `Timeout`을
++       발생시킵니다. 이 호출도 다른 것들처럼 백엔드에 대한 대여입니다. 백엔드를 독립된 `using`
++       절로 받고, `Monitor^`, `Probate.Shared`, `Tactic[Discovery.Error]`,
++       `Discovery.Activity is Loggable`이 필요하며, 성공하면 `Discovery.Activity.Resolved`를
++       로그에 남깁니다.
+
+% 0 1 0 1f7d2cbc370bcd04159d790fbbb6f46a
+
+% 1 1 0 0886fd31b88abe7a005d895dade16020
+
+@ 0 1 0 06c84a896bc065891b493989903e9928
++ entry .discoveryBackends   탐색 백엔드, 각각 이름으로 임포트하는 given
+
+% 1 1 0 1072fa3d30cac5f80f5a7ff742acd524
+
+@ 0 3 0 16aba76c67a80fe31eaed763f817b21e
++       어느 백엔드가 광고하고 탐색하고 해석할지는 스코프에 있는 `Discovery.Backend` given이
++       정합니다. `import soundness.*`는 아무것도 가져오지 않으므로 하나를 이름으로 임포트하며,
++       프로그램마다 백엔드 하나를 한 번만 바인딩하는 것이 의도입니다.
+
+% 2 1 0 0d26d8addd8f5e361485de02f2d67f41
+
+% 3 1 0 0298360905a11c7302a5c880e9106430
+
+% 1 1 0 1b15c02f92fc99140d99b5a2333abf3e
+
+% 2 1 0 195092bc95929e3c10f6086f899346f3
+
+% 1 1 0 1ac07a60658e25a50ae10668aa518575
+
+@ 0 13 0 08033e811eb0f12d17fb13f117e241d5
++       테스트 중인 프로그램이라면 소켓 기반 응답기 대신 `Mdns.Transport.Bus` 위의
++       `Mdns.Responder`를 지역 given으로 바인딩하거나 `(using responder)`로 명시적으로 넘길 수
++       있습니다.
++   entry .mdnsSockets   스코프에 있는 `Socket.Backend`의 멀티캐스트 소켓 위에서 동작하는 mDNS 응답기
++       전송 계층이 주어진 `Socket.Backend`(`socketBackends.javaBaseSockets` 같은 것) 위의
++       `Mdns.Transport.sockets`인 `Mdns.Responder`로, 멀티캐스트 루프백, 멀티캐스트 홉 한계
++       255, 데이터그램 크기 9000바이트, 그리고 스코프에 `Every`로 있는 어떤
++       `Socket.Option.Udp`든 함께 씁니다. 활성화되어 있고 멀티캐스트가 가능하며 그룹과 같은
++       주소 체계의 주소를 가진 모든 인터페이스에서 주소와 포트를 재사용하며 `224.0.0.251:5353`과
++       `[ff02::fb]:5353`에 가입하므로, 시스템 자체의 응답기와 나란히 실행됩니다. 소켓은 첫
++       대여에서 열리고 마지막 대여 뒤에 닫힙니다. 멀티캐스트가 가능한 인터페이스가 없는 호스트에서는
++       첫 대여가 `Discovery.Error` 사유 `Unavailable`로 실패합니다.
+
+@ 0 3 0 126bd394c7b068f202919d3767deb910
++       이 given은 소환될 때마다 계산되므로, 쓸 때마다 소환하지 말고 `given backend:
++       Discovery.Backend = discoveryBackends.mdnsSockets`처럼 한 번만 바인딩하십시오. 그렇지
++       않으면 소환할 때마다 소켓을 하나씩 엽니다.
+
+@ 0 1 0 17e4cbf8d3f051bb054b8f9e7b991a6d
++ entry .Mdns   멀티캐스트 DNS 응답기(RFC 6762)와 그 부품: 전송 계층, 캐시, 동점 판정
+
+% 1 1 0 1236a7253467ae680702f8d485cbb983
+
+@ 0 6 0 168485f3cf6e68020727af157a351fcb
++       `Mdns`는 제공되는 유일한 `Discovery.Backend`인 `Mdns.Responder`를 담습니다. 이 응답기는
++       `Mdns.Transport`(소켓, 또는 메모리 내 `Mdns.Transport.Bus`)를 통해 통신하고, 들은 것을
++       `Mdns.Cache`에 보관하며, 동시에 일어난 프로브를 `Mdns.Tiebreak`로 해결합니다. 전송
++       계층은 `Discovery`의 이음매 아래에 있는 독립된 이음매이므로, 프로토콜은 네트워크 위에서나
++       버스 위에서나 똑같이 실행되며, 그래서 호스트의 네트워크를 건드리지 않고 테스트할 수
++       있습니다.
+
+% 2 1 0 1badb445e2f7985a0879c8c13b8370aa
+
+% 3 1 0 1e246b4683b4334e18696d8e28ba92e1
+
+% 4 1 0 075c87320163d8b3167b2234a8d7c623
+
+% 3 1 0 1a09d937a9b6f9f91978a27fc59b5a5e
+
+% 4 1 0 11cdc3161958451905ad706a602377ba
+
+% 5 1 0 1abdc5962742a7011295abf0f9a52b21
+
+% 2 1 0 0b915b29474dc4571c5f719ee4300da7
+
+% 0 1 0 14d3b445a998c93d1a91d5ad7269a859
+
+% 2 1 0 08d50c74f88a2da914c14d7162af294c
+
+% 0 1 0 0a9ceb608930e5701ecb3aeee763137b
+
+% 0 1 0 15005cac27bb58b6131e827f5141f0c3
+
+% 0 1 0 139ee145b2743376045d83e20588b182
+
+% 0 1 0 1b5c1ea7ceb4954316ba2c27bea89e48
+
+% 0 1 0 0cf47d2ac413da4218e02c37db729f9d
+
+% 0 1 0 0cdc53169938c1e002379a0d10dec047
+
+% 1 1 0 0713538c70dc07410a73e6ade36a8bd6
+
+@ 0 3 0 1dc81acbd6da0b7f06289415803ec6e7
++       멀티캐스트가 가능한 인터페이스가 없거나 가입할 수 없는 그룹이 있어 응답기 자체가 시작에
++       실패하면 `Mdns.Error`이며, 대여는 이것을 `Discovery.Error` 사유 `Unavailable`로
++       보고합니다.
+
+% 0 1 0 094c17ce3df891db04e9906bd4076027
+
+% 0 1 0 10ba5df1dbae124506cc24ebef680bfc
+
+% 1 1 0 05c92d486430816d1ba2c577be5d1e3e
+
+@ 0 4 0 12a31e18b4e1a2df1723743232654b6b
++   entry .group4   IPv4 mDNS 그룹, 포트 5353의 `224.0.0.251`
++   entry .group6   IPv6 mDNS 그룹, 포트 5353의 `ff02::fb`
++   entry .port   mDNS 포트, `udp"mdns"`(5353), 모든 메시지의 출발지이자 목적지
++   entry .Transport   응답기가 네트워크에 요구하는 것: 이 호스트의 이름과 주소, 송신, 응답, 수신, 닫기
+
+% 1 1 0 006839e115b4f0ed024ae3aaac16ff6a
+
+@ 0 7 0 1ca98e05cf50f7b4165b1f1e106fea3d
++         프로토콜과 링크 사이의 이음매입니다. 전송 계층은 이 호스트의 `#host` 이름과
++         `#addresses`(자기 주소 레코드가 말하는 것)를 게시하고, 그룹에 메시지를 보내고, 유니캐스트
++         응답을 보내고, 수신할 `#inlets`를 제공하고, 닫힙니다. 구현은 둘입니다:
++         `Socket.Backend` 위의 `Transport.sockets`와, 테스트를 위한 메모리 내 링크인
++         `Transport.Bus`. `Mdns.Responder`는 전송 계층을 여는 함수를 받으므로, 전송 계층은 첫
++         대여에서 열리고 마지막 대여 뒤에 닫힙니다.
++     entry .Inlet   패킷의 출처 하나, 블로킹 호출로 한 번에 하나씩 수신함
+
+% 1 1 0 084d8028fc729af91e939bba2cfcd952
+
+@ 0 14 0 009b0edbff42c99f1f257e9c7be09eb9
++           실제로는 가입된 소켓입니다. 두 그룹 위의 전송 계층에는 인렛이 둘 있으며, 응답기는 각각을
++           자기 루프에서 읽습니다. `Bus` 멤버는 그 자체가 하나뿐인 인렛이며, 테스트는 여기에서
++           직접 수신할 수 있습니다.
++       entry #receive   다음 패킷, 도착할 때까지 블로킹함, 닫힌 뒤에는 `Socket.Error`를 발생시킴
++     entry .sockets   `Socket.Backend`의 멀티캐스트 소켓 위의 전송 계층
++         `Mdns.Transport.sockets(backend, options)`는 IPv4 주소가 있는 모든 적합한
++         인터페이스에서 IPv4 그룹에, IPv6 주소가 있는 모든 인터페이스에서 IPv6 그룹에
++         가입하며(IPv4 전용 호스트에서는 IPv6 그룹을 뺍니다), 활성화되어 있고 멀티캐스트가 가능한
++         인터페이스가 없으면 `Mdns.Error` 사유 `NoInterface`로, 어느 그룹에도 가입할 수 없으면
++         사유 `Join`으로 실패합니다. 이 호스트의 이름은 `.local` 아래에 놓은 호스트 이름의 첫
++         레이블(없으면 `soundness.local`)이고, 주소는 가입한 인터페이스의 주소입니다. 유니캐스트
++         응답은 목적지 주소 체계의 소켓으로 나갑니다. `discoveryBackends.mdnsSockets`가 이 위에
++         응답기를 만듭니다.
++     entry .Bus   메모리 내 링크: 모든 멤버가 어느 멤버가 보낸 것이든, 자기 자신이 보낸 것까지 수신함
+
+% 1 1 0 08c7d77cb2418a01014851f91c32f84d
+
+@ 0 6 0 18e05d807a2926b511b84e4638a077a8
++           `Bus`는 테스트에서 네트워크를 대신합니다. 각 `#join`은 호스트 이름과 주소를 가진
++           멤버를 추가합니다. 멤버의 `send`는 (멀티캐스트 루프백처럼) 보낸 멤버를 포함한 모든
++           멤버의 큐로 전달되고, `reply`는 주소에 목적지가 포함된 멤버에 닿습니다. 멤버는
++           `Transport`이면서 자기 자신의 `Inlet`이므로, 테스트는 멤버에서 직접 `receive()`해
++           응답기가 내보내는 패킷을 지켜볼 수 있고, `close()`는 대기 중인 수신을 `Socket.Error`로
++           실패하게 합니다.
+
+% 0 1 0 1347c58a42787fa91b2b19aa23e9089b
+
+% 0 1 0 16c0b404a7d26af80d6112a507e67420
+
+% 0 1 0 169a67029de3597111dd5ef561c10396
+
+% 1 1 0 1a00ee9334a3648a0b4100b45ee876ee
+
+% 0 1 0 1c23597d24bad4f609970bd7e037b0f3
+
+% 0 1 0 1c3488c673c2b2ee0855be6fa6559e06
+
+% 0 1 0 1c5157dd475ce11115374def5f5c7687
+
+% 0 1 0 0e109647ea1ef6111ca1db55890043b4
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 8 0 1eb1707f875469f01a2368e921fea96b
++       entry #join   호스트 이름과 주소를 가진 멤버를 추가함, `Transport & Transport.Inlet`으로
++     entry #host   주소 레코드가 게시하는 이 호스트의 이름
++     entry #addresses   A와 AAAA 레코드가 싣는 이 호스트의 주소
++     entry #send   그룹에 메시지를 멀티캐스트함, `Socket.Error`를 발생시킴
++     entry #reply   주소와 포트로 유니캐스트 응답을 보냄, `Socket.Error`를 발생시킴
++     entry #inlets   수신할 인렛, 가입한 소켓마다 하나
++     entry #close   전송 계층을 닫음, 대기 중인 수신을 실패하게 함
++   entry .Cache   링크에서 들은 레코드, 이름, 타입, 데이터별로, TTL을 지킴
+
+% 1 1 0 0011b120d7abc0a10a5a1f20b221a9f3
+
+@ 0 6 0 1eb93ceb9323db5e0dfc33add956e6ab
++         다른 호스트가 말한 것에 대한 응답기의 기억으로, 레코드의 정체(이름, 타입, 데이터)를
++         키로 하며 `System.nanoTime`의 단조 나노초로 보관됩니다. RFC 6762 §10을 적용합니다. 다시
++         들은 레코드는 갱신되고, 작별 메시지(TTL 0)는 1초 뒤에 만료되며, 캐시 플러시 비트가 있는
++         레코드는 같은 이름과 타입의 1초보다 오래된 다른 레코드를 물러나게 합니다. 흡수나 청소로
++         바뀐 것은 `Cache.Transition`으로 돌아오며, 응답기는 이것을 탐색 이벤트로 바꿉니다.
+
+% 2 1 0 0934581dccc63c210bcd77491ed7d94d
+
+% 3 1 0 1c1cc256f7266c10136a13d9037e4853
+
+% 0 1 0 029730ee09d38dc104299156b671b2ab
+
+% 0 1 0 03400fe1a57b193a183a9c64e16687d2
+
+% 0 1 0 003c4707c37509a217a2814a0d6c2834
+
+% 0 1 0 1608c7f4f52371b113eb3795fcf3cae1
+
+% 0 1 0 0ada59d89aa4363e15cd9eaf39332920
+
+% 1 1 0 143354bf6f05911212f63666a36f3852
+
+@ 0 5 0 13af99e734d21489190557a3e30820df
++     entry .Entry   캐시가 레코드 하나에 대해 보관하는 것: 도착 시각과 만료 시각
++       entry #record   레코드
++       entry #received   마지막으로 들은 시각, `System.nanoTime` 나노초로
++       entry #expiry   만료 시각, 같은 시계로
++     entry .Transition   흡수나 청소로 바뀐 것: 각각 레코드를 가진 `Added`, `Refreshed`, `Removed`
+
+% 1 1 0 1c94d047c100cf2012ece51bacf0cb53
+
+@ 0 13 0 1a40d6996980aef2153039ec984e2b1c
++           `Added(record)`는 전에 보관하지 않던 레코드, `Refreshed(record)`는 다시 들은 레코드,
++           `Removed(record)`는 `#sweep`이 만료되었음을 발견한 레코드입니다. 탐색 중인 서비스
++           타입의 PTR 레코드가 추가되거나 제거되면 인스턴스를 찾았거나 잃은 것입니다.
++       entry #record   전이가 관련된 레코드
++     entry #absorb   주어진 시각에 수신한 레코드를 받아들임, 추가되거나 갱신된 것을 보고함
++     entry #sweep   주어진 시각까지 만료된 모든 레코드를 버림, 각각을 `Removed`로 보고함
++     entry #lookup   주어진 시각에 만료되지 않은 이름과 타입의 레코드
++     entry #knownAnswers   TTL이 절반 넘게 남은 이름과 타입의 레코드, 남은 TTL과 함께
++         질의가 다른 응답기에 이미 알고 있다고 알려 주는 것으로(RFC 6762 §7.1), 그래서 그들은
++         다시 응답할 필요가 없습니다.
++     entry #earliestExpiry   이름과 타입의 첫 레코드가 만료되는 시각, 보관된 것이 없으면 `Unset`
++     entry #size   캐시가 보관하는 레코드 수
++   entry .Tiebreak   한 이름에 대한 두 호스트의 동시 프로브를 비교하는 순서
+
+% 1 1 0 0de4d03b2ec2fcab1e7e87496c60d63e
+
+@ 0 6 0 020ef85569bb28041129d9bc78bf906b
++         RFC 6762 §8.2.1: 두 호스트가 같은 이름을 동시에 프로브하면, 각자 자기가 제안하는
++         레코드를 상대의 것과 비교하고, 레코드가 사전식으로 더 낮은 쪽이 양보합니다. 레코드는
++         클래스, 그다음 타입, 그다음 부호 없는 바이트로 본 압축하지 않은 데이터 순으로 순위가
++         매겨지며, 접두사는 그것을 늘인 것보다 낮습니다. 두 레코드 집합은 정렬한 뒤 쌍별로
++         비교합니다. 첫 차이가 결정하고, 먼저 끝나는 집합이 지며, 똑같은 집합은
++         `Comparison.Same`, 곧 충돌이 전혀 없는 것입니다.
+
+% 2 1 0 06b1f9cb5f3150cd03c20bdbede877b0
+
+% 3 1 0 1ddcc9322836b8a407dffd5afa415a70
+
+% 0 1 0 15e3757d11b051c90374b49bede8165a
+
+% 0 1 0 1671297137e790f2138591ca35aff269
+
+% 0 1 0 0798a61b8c75ec181c92193f11864174
+
+% 0 1 0 04946f41298ec8ab0de7c309f3bf3ff1
+
+% 1 1 0 088bd0aee4a0da6008e68448a0a3baa9
+
+@ 0 2 0 07d5d9e1c46d59081aed34aee24b8af0
++     entry .compare   두 레코드, 또는 제안된 레코드의 두 목록을 `Comparison`으로 비교함
++   entry .Responder   mDNS 응답기: 프로그램마다 하나, 하나의 전송 계층으로 모든 대여를 처리함
+
+% 1 1 0 173b62490c855d9011f1a4d36bc25e84
+
+@ 0 6 0 03b8f8f6882a2b7e088104d15f694b51
++         `Mdns.Responder(open)`은 `Mdns.Transport`를 여는 함수를 받습니다. 전송 계층은 첫
++         대여에서 열리고 마지막 대여가 끝날 때 닫히며, 그 수신 루프와 캐시 청소기는 대여가
++         제공하는 `Monitor` 아래에서 작업으로 실행되므로, 그 모니터를 취소하면 이들도 끝납니다.
++         `Discovery.Backend`이므로 `advertise`, `browse`, `resolve`가 호출하는 대상입니다.
++         `discoveryBackends.mdnsSockets`는 소켓 위의 응답기이고, `Mdns.Transport.Bus` 위의
++         응답기로 프로그램을 테스트합니다.
+
+@ 0 8 0 10f8bc0b4e2838a51e5a47d18c7342cc
++         RFC 6762 가운데 다음을 수행합니다. 250 ms 간격으로 세 번 프로브하며, 충돌하면 이름을
++         바꾸고 동시 프로브 사이에서 동점을 판정합니다. 1초 간격으로 두 번 알립니다. 확정된 이름을
++         방어하고, 나중의 응답이 그 이름과 충돌하면 다시 프로브합니다(프로브에 응답이 오면 이름을
++         바꿉니다). 질의에 응답하며, 알려진 응답 억제, 공유 레코드에 대한 20–120 ms의 무작위 지연,
++         같은 시점에 보낼 응답을 한 메시지로 모으기, 포트 5353이 아닌 질의자에 대한 레거시
++         유니캐스트 응답을 수행합니다. 작별 메시지를 보냅니다. TTL을 지키며 지수적으로 재질의하는
++         탐색을 합니다. 그리고 해석합니다. 자기 자신의 메아리는 메시지 ID로 알아봅니다.
+
+% 2 1 0 112c2ac60957f9e61754339114156f85
+
+% 3 1 0 1ac7a6b5f674f8430c3b2d54fab1a835
+
+% 4 1 0 04ade9b37b637b4c0f951475bc035693
+
+% 3 1 0 0bb5655c6f72b2ce1bf01b1cb4a83f80
+
+% 4 1 0 083932b080b002cd164466eb8209989b
+
+% 2 1 0 0efc7319935b8f6e128b569b77bf09e9
+
+% 0 1 0 1c1be2e08acebb5f07c7cfcccc4543b2
+
+% 2 1 0 1d9b8b3a94bbbda500acb93456cd95ca
+
+% 1 1 0 1014a449ad0cb6d20e0751e8d96aa6eb
+
+% 0 1 0 07b463fe6d763d9003ff3af28043950f
+
+% 0 1 0 0cfc4a3e6770531b04e91d32a6df1639
+
+% 0 1 0 0b814da99c78e8931e8f3211bec67a90
+
+% 0 1 0 0226b4ecbc08cebc0c1dc28d3e48f5fd
+
+% 1 1 0 0e92e3ba2d3c172b118dfd6393a20a79
+
+% 0 1 0 02fdcbc882f3cc4c152423062e219790
+
+% 0 1 0 1d4a3c8ee72f530e08d47e189aa654a6
+
+@ 0 10 0 0fd4c9dcc9d781f90bb00a531ede3048
++     entry #advertise   인스턴스를 프로브하고 차지하고 알림, `Discovery.Backend#advertise`처럼
++         서비스 타입에서 오는(그리고 열거 메타 타입과 각 하위 타입에서 오는) PTR, SRV와 TXT
++         레코드, 호스트의 주소 레코드를 게시합니다. 뒤의 셋은 인스턴스에 고유하므로 캐시 플러시
++         비트를 답니다. PTR은 75분, 나머지는 2분 동안 유지됩니다. 이 응답기가 이미 가진 이름은
++         프로브 없이 이름을 바꿉니다.
++     entry #withdraw   광고에 대한 작별 메시지를 보내고 대여를 해제함
++     entry #browse   탐색을 시작함, 알려진 인스턴스를 곧바로 보고하고 두 배씩 늘어나는 간격으로 재질의함
++     entry #dismiss   탐색의 재질의 루프와 릴레이를 멈추고 대여를 해제함
++     entry #resolve   캐시에서 인스턴스를 해석하거나, 레코드를 질의하고 제한 시간까지 기다림
++   entry .Error   응답기가 시작할 수 없을 때 발생함: 인터페이스가 없거나, 가입할 수 없는 그룹이 있음
+
+% 1 1 0 1a69fb935b1b9b430c1a092e3934d678
+
+@ 0 7 0 15dc2b63b70eb33902df34a357f4c7f6
++         오류 `↯/s.102.2`: _the mDNS responder could not start because `reason`_. 사유
++         `NoInterface`(2)는 _no interface is up and capable of multicast_이고, 사유
++         `Join(group)`(1)은 _the multicast group `224.0.0.251:5353` could not be joined_로,
++         어느 그룹에도 가입할 수 없을 때 발생합니다. `Mdns.Transport.sockets`가 발생시키며, 이
++         오류를 만난 대여는 대신 이 오류를 진단 정보로 담은 `Discovery.Error` 사유
++         `Unavailable`을 보고합니다.
++     entry .Reason   응답기가 시작할 수 없었던 이유: `Join(group)`이나 `NoInterface`
+
+% 1 1 0 1aea84c24deba96e0210bbba453068bf
+
+@ 0 4 0 0528166500290a0e11f94347474c4346
++           번호가 붙은 두 케이스의 열거형이며, `Communicable`이 각각을 렌더링합니다.
++       entry .communicable   각 사유를 메시지로 렌더링함
++       entry #number   사유의 번호, `1`이나 `2`, 오류 코드의 두 번째 부분
++     entry #reason   응답기가 시작할 수 없었던 이유

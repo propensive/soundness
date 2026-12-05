@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 1fff36ed579ffd2f10ab20c81c2c5944
++ entry .Compressor   tipe penanda yang diperluas oleh setiap format kompresi
++     `Deflate`, `Gzip`, `Zlib`, `Brotli`, `Xz`, `Lzma2`, dan `Lzw` masing-masing adalah sebuah
++     `sealed trait extends Compressor`, tanpa instans: sebuah format hanya disebut sebagai argumen
++     tipe, seperti dalam `compress[Gzip]`, dan batas `format <: Compressor` pada kata kerja-kata
++     kerjanya menjauhkan tipe yang tidak berkaitan dari posisi itu. Perilaku format sepenuhnya
++     berada dalam given `Compression`-nya.

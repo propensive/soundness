@@ -1,0 +1,254 @@
+jiku 2 language
+
+@ 0 1 0 11bbccb16729533509d0e4addc42c7f9
++ # 루프와 인덱싱
+
+@ 0 6 0 005a9f0cdaa9815001181e73d5ffa774
++ Soundness는 카운터가 아니라 증명으로 순회합니다. 인덱스는 자신이 색인하는 컬렉션에 한정된
++ `Ordinal`(`Ordinal in xs.type`)이며, 이미 경계를 확립한 조합자만이 인덱스를 발행할 수 있습니다. 한정된
++ 인덱스로 읽으면 원소를 내놓는 전함수 `apply`를 거치고, 증명되지 않은 인덱스로 읽으면 `Optional`이
++ 나옵니다. 소진하는 패턴은 `var i = 0; while i < xs.length`이며, 여기서 인덱스는 아무것에도 제약받지 않는
++ 맨 `Int`입니다(로드맵 core-4, [#1666]).
+
+@ 0 2 0 064f9ddd10f014bb1c678f2b4c35d3af
++ `make build`가 실행하는 `etc/check-while-count.py`가 이 선을 지킵니다. 어떤 파일도
++ `etc/while-baseline.tsv`에 기록된 것 이상으로 `while`, `readUnchecked`, `.charAt(`를 늘릴 수 없습니다.
+
+@ 0 1 0 144361c702019e661cb8fffac7cade8d
++ ## 무엇이 무엇을 대체하는가
+
+% 2 1 0 07781d3a6a565c640701402a0a79c361
+
+@ 0 15 0 17a311b31be14f5a0a8f3b6e3ee51e1c
++ column  모양
++ column  대체
++ row  본문에서 쓰이지 않는 카운터  `repeat(n): …`
++ row  셀 수 있는 수신자에 대한 `xs(i)`  `xs.extent.each: i => … xs(i) …`
++ row  `xs(i)`로 컬렉션 만들기  `xs.tabulate: i => … xs(i) …` (브랜드가 붙은 하위 구간에는 `range.tabulate`)
++ row  `if i < xs.length then … xs(i) …`  `xs.pick(i): i => … xs(i) …`, 또는 본문에 원소만 필요하면 `xs.at(i)`
++ row  길이가 같은 두 수신자에 대한 `xs(i)`와 `ys(i)`  `xs.coextent(ys).let: shared => … ys(shared(i)) …`, 또는 `shared.each: (i, j) => …`
++ row  같은 것을 일부에 대해  `xs.extent.capped(n).each`, 또는 한정된 끝점으로 만든 `start thru end`
++ row  같은 것을 컬렉션에 고정해서  `xs.iterate: i => …`, 그리고 `xs.iterate(range)`
++ row  내림차순  `xs.retrace: i => …`
++ row  호출자가 `i`에서 재개하는 가드된 탐색  `xs.prefix(p)`와 `xs.prefix(after)(p)`, 멈춘 인덱스만 필요하면 `xs.spot(p)`
++ row  뒤쪽 잘라내기  `xs.pare(floor)(p)`
++ row  `iterator.hasNext`  원천에 대한 `each` 또는 `fuse`
++ row  한 바이트씩 읽는 커서  `xs.survey: cursor => …`
++ row  새 배열 채우기  `Array.scribe(n): scribe => …`
+
+% 0 1 0 08f22b0bbd452b500b35b41a6b24fc16
+
+@ 0 1 0 1e064c07ba18f89c1de357862f184e1e
++ row  정해진 횟수의 부수 효과  `repeat(n): …`
+
+% 1 1 0 04f45b8924fc266c1d174dab121efc0c
+
+@ 0 1 0 1f4369b5c59aec7d04e8512656362910
++ ## 어떤 수신자를 소진할 수 있는가
+
+@ 0 3 0 115877c11981c568004887a5508de72c
++ `Countable` 인스턴스가 있는 수신자만 `extent`를 가지며, `Applicable` 인스턴스가 있는 수신자만 서수로
++ 읽을 수 있습니다. 그 밖의 대상에 대한 루프에는 한정된 형태가 없으므로 그대로 둡니다. 자주 등장하는
++ 수신자는 다음과 같습니다:
+
+% 2 1 0 0d52858f0bd1600b114af813c976d110
+
+@ 0 9 0 0b37046c829deaa10ed8a23f4fa14a54
++ column  수신자
++ column  소진 가능
++ column  불가능한 이유
++ row  동결된 `Array[element]^{}`, `Data`  예
++ row  `Sequence`, `Text`, `IndexedSeq`, `Map`, `Set`  예
++ row  `List`, `Chain`  dysasymptotic 인정 뒤에서
++ row  가변 `scala.Array`  아니요  `Countable`이나 `Applicable` 인스턴스가 없음
++ row  가변 인자 `Seq` (클래스 매개변수. 메서드의 반복 매개변수는 `List`)  아니요  `Countable`이나 `Applicable` 인스턴스가 없음
++ row  원소가 케이퍼빌리티를 지니는 `IndexedSeq`  아니요  `Countable` 인스턴스는 캡처가 없으며, 케이퍼빌리티가 그 안으로 흘러들 수 없음
+
+% 1 1 0 1b681c630bd4daa8112ffcd76efd16b1
+
+@ 0 2 0 1b88c87827af6a3b0f9bfbd4cafbf5d1
++ 채워지고 있는 가변 버퍼는 우회할 방법을 찾아야 할 예외가 아닙니다. 핸들이 자신의 인덱스에 브랜드를
++ 붙이는 `Array.scribe`로 작성하십시오.
+
+@ 0 1 0 1b36fdfd2299a02b1f63528371f0a54c
++ ## 증명된 길이
+
+@ 0 2 0 0c01d9e44829d7401d2f26a37aa4f8ad
++ 브랜드는 경계뿐 아니라 *길이*도 기록할 수 있습니다. `Sized[n]`(proscenium에서 `Populated` 옆에 있음)은
++ 팬텀 세분화 `Any { type Length = n }`이며, 세 가지 방법으로 발행됩니다:
+
+@ 0 17 0 12aca934ad84c53b149787944b766098
++ - **구성에 의해**: 리터럴 길이로 호출한 `Array.fill(512)(…)`, `Array.tabulate(8)(…)`,
++   `Data.fill(16)(…)`은 `List(a, b)`가 `& Populated`를 반환하듯 `… & Sized[n]`을 반환합니다. `val`이나
++   표현식으로 된 길이는 브랜드를 붙이지 않습니다(컴파일 타임 상수만이 매크로가 읽을 수 있는 증명입니다).
++   브랜드는 값의 타입에 대한 세분화입니다. 동결된 배열의 컬렉션 인스턴스(`Traversable`, `Encodable`,
++   `Streamable`, `Countable`, `Applicable`, `Terminable`, 그리고 하위의 `Postable`, `Servable`,
++   `Transmissible`, `Readable`, `Encodable in Protobuf`)에는 `Sized` 인스턴스가 있습니다. 캡처하는 타입으로
++   상한이 정해진 타입 변수는 `any.rd`를 얻으므로, 이 인스턴스는 `Self`에 브랜드를 넣어 표기합니다. 그러나
++   *매체* 타입클래스(`stream`, `Cursor(…)`, `Stream(…)` 뒤에 있는 `Addressable`)는 스트림이 놓인 매체를
++   지정하며, 그곳에서 브랜드는 무의미하므로, 매체로 쓰려는 `Data`는 자신의 타입을 지정합니다:
++   `val payload: Data = Data.fill(100)(_.toByte)`. 새 `Data is X` given에 대한 규칙은 다음과 같습니다.
++   `Self`가 인자 위치에만 나타나면 그 옆에 `sized…` 쌍둥이(`[length <: Int] => (Data & Sized[length]) is X`)를
++   추가해, 증명된 블록이 평범한 블록이 받아들여지는 곳 어디서나 받아들여지게 합니다. `Self`가 결과이거나
++   스트림 원소(매체)이면 추가하지 않습니다.
++ - **선언에 의해**: 512바이트 tar 헤더, 8바이트 청크 헤더처럼 레이아웃을 고정하는 생산자는 결과에
++   `Sized[n]`을 선언하고, 경계에서 한 번 이를 해소합니다.
++ - **검사에 의해**: `xs.sized[512]`는 `occupied`에 대응하는 `Optional[xs.type & Sized[512]]`를 내놓습니다.
+
+@ 0 9 0 19ff9efc772f99da0b55805b3371ab48
++ `Sized[n]` 수신자에서 `xs(156.z)`는(서수 리터럴은 정수로 인라인되므로 `xs(Quat)`도) 전개되면서
++ `156 < n`을 판정하는 매크로가 읽습니다. 읽기는 전함수이며, 길이를 넘는 리터럴은 컴파일되지 않습니다.
++ 서수는 평범한 타입을 유지합니다(세분화된 리터럴 타입은 이를 바인딩하는 모든 `val`로 추론되어 퍼질
++ 것입니다). `Sized` 수신자에 대한 변수 서수는 `at`처럼 `Optional`을 내놓으며, 계산된 인덱스에 대해서는
++ 여전히 `pick`/`extent`가 증명입니다. 길이는 타입 수준에서 결합합니다. 증명된 두 배열의
++ `Array.concat`은 `Sized[n + m]`이며, 둘 다 리터럴이면 계산되어 줄어들고 그렇지 않으면 기호적으로
++ 전달됩니다. 레이아웃이 고정되어 있다면 언제나 주석을 단 `readUnchecked`보다 브랜드를 택하십시오. 바이트
++ 탐침 테스트(`header(156.z)`)가 정확히 이런 경우입니다.
+
+@ 0 1 0 0aa26bec63addfd9036ae4f60e8e0193
++ ## 동결된 배열 편집하기
+
+@ 0 2 0 14e77fe83ae82fb508da1db997316c6a
++ 동결된 배열(`Array[e]^{}`)에는 결코 직접 쓰지 않습니다. 편집은 복사이며, 복사의 모양이 편집을
++ 지정합니다:
+
+% 2 1 0 14eaae118bedd442052cba66c1c54488
+
+@ 0 6 0 04f705b328e6311d197ee636f85ca31e
++ column  편집
++ column  복사
++ row  슬롯 하나  `xs.define(i, v)`
++ row  슬롯 하나 제거  `xs.omit(i)`
++ row  구간 하나 교체  `Array.concat(xs.before(i), replacement, xs.after(i))`, 세 부분을 한 번씩 복사함
++ row  여러 슬롯을 한꺼번에  `Array.thaw(xs)`, `copy(i) = v`로 쓰고 `Array.freeze`로 다시 동결하는 배타적 복사본
+
+% 1 1 0 087c70ec25b9e6180b3243ec22266c79
+
+@ 0 3 0 00122ffbfbff7ba419de9cd6a2c0d649
++ 구간은 서수를 기준으로 한 `before`/`upto`/`from`/`after`이거나, 개수로 정하는 `keep`/`skip`입니다.
++ 이 중 어느 것도 stdlib 뷰를 거치지 않습니다. 이들이 대체하는 모양은 `xs.stdlib.updated`,
++ `take ++ … ++ drop`, `ArrayBuffer.from(xs.stdlib)`입니다.
+
+@ 0 1 0 0f2c650aa5ab1dc308d3f091699ef0ba
++ ## `while`이 남아도 되는 경우
+
+@ 0 2 0 1b558b2d2a17cf530de15cb3105fd122
++ `while`은 그 조건의 어떤 표현식도 본문이 색인하는 컬렉션의 크기와 비교되지 않을 때만 남을 수 있습니다.
++ 세 가지 모양이 해당합니다.
+
+@ 0 1 0 078d739e211368771830a7664ed2740b
++ 1. **경계가 아니라 상태에 의한 종료.** `while !settled do`, `while cursor.more do`,
+
+% 0 1 0 10d9fd1385574bf507901e2d5e7a2a9c
+
+@ 0 6 0 01113677b26ed3e003379ec27b9d65f6
++ 2. **데이터에서 도출한 인덱스 산술.** Knuth 나눗셈, 압축기의 역참조, PNG 예측기, 힙 거르기,
++    `charCount`만큼 전진하는 UTF-8 순회. 루프 위의 주석 하나가 모든 인덱스를 범위 안에 유지하는 불변식을
++    밝히고, 읽기는 그 주석을 증명으로 삼아 `readUnchecked`를 사용합니다.
++ 3. **어휘 자체의 내부**, 즉 denominative, concordance, zephyrine, proscenium 안의 코드로, 라이브러리의
++    나머지가 쓰는 조합자를 구현합니다.
+
+@ 0 1 0 08a5c0a76a6963ce183e93c93f0eddc2
++ ## `Iterator`가 정직한 타입인 경우
+
+@ 0 8 0 026156f9c1d01d6d1d30d15b83279cc9
++ `murmuration.Iterator[element]`(rudiments와 우산 패키지가 export함)는 한 번만 쓸 수 있는 상태가 있는
++ 풀(pull)이며, 정확히 그것을 나타내야 합니다. 바깥 세계에서 한 번 읽는 원천(소켓의 프레임, HTTP 이벤트
++ 스트림, 터미널의 키 입력, 각 항목의 페이로드가 열릴 때마다 청크 단위로 직렬화되는 아카이브), 또는
++ 백트래킹 탐색이 재개하는 커서입니다. 이는 `caps.Stateful` 케이퍼빌리티이므로, 이를 전진시키는 메서드는
++ `update def`이고, 이를 넘겨받는 조합자는 `consume def`이며, 컴파일러는 소비된 이터레이터의 두 번째
++ 사용을 거부합니다. `hasNext`/`next()` 쌍은 없습니다. 이터레이터를 읽는 세 가지 정직한 방법은 다음과
++ 같습니다
+
+@ 0 13 0 11edaac9ded9cd190a8e34115bc82266
++ 1. **종단 연산**: `each`, `fold`, `exists`, `all`, `count`, `size`, `seek`, `chain`, `to[result]`.
++    이터레이터를 제자리에서 소진합니다. `each`가 루프입니다.
++ 2. **`next()`**: 이터레이터를 필드에 보관하는 상태가 있는 소비자(`Stream` 원천, 터미널의 이벤트 펌프)를
++    위한 것입니다. 한 번 호출하면 전진하고 `element | Iterator.Exhausted`를 내놓으므로, 호출자는 원소를
++    얻기 전에 `Iterator.Exhausted`에 대해 매치해야 합니다.
++ 3. **이동 스타일**인 `pull`: 원소와, 원소 사이에서 멈출 권리가 모두 필요한 손으로 작성한 루프를 위한
++    것입니다. `iterator.pull`은 이터레이터를 소비하고 `Iterator.Exhausted` 또는 이터레이터를 소유하는
++    `Cursor[element]^`를 내놓습니다. `cursor.value`는 원소를 읽고, `cursor.pull`은 커서를 소비해
++    전진합니다. 타입 패턴으로 분기하고(`case cursor: Iterator.Cursor[Int]`), 매 단계 핸들을 다시
++    바인딩하며, 같은 표현식 안에서 `cursor.pull`보다 먼저 `cursor.value`를 읽으십시오. 소비된 커서를
++    재사용하거나 커서 없이 값을 읽으면 컴파일되지 않습니다.
+
+@ 0 7 0 112e05ca1fb52a3b05c338f406319366
++ 구현은 빠른 핵심, 즉 원소로 이동해 `var`에 실체화하는 `update def advance(): Boolean`과 평범한 읽기인
++ `def current: element`를 제공하고, 나머지는 모두 상속합니다. 지연 조합자(`map`, `filter`, `sweep`,
++ `keep`, `skip`, `zip`, `indexed`, `trace`, `excerpt`, `batched`, `distinct`, `concat`, `flatMap`)는
++ 수신자를 소비하고 캡처 집합이 람다를 지정하는 새 이터레이터를 반환하므로, 배타적 값을 캡처하는 람다는
++ 결과도 배타적으로 만듭니다. `flatMap`은 이터레이터가 아니라 *컬렉션*(`Traversable`)을 반환하는 람다를
++ 받습니다.
+
+@ 0 4 0 0f1df231c7ac7add1928aa9e5b70e9c3
++ `scala.collection.Iterator`에는 경계에서만 접근합니다. 들어올 때는 `Iterator.from(javaIterator)`와
++ `Iterator.from(stdlibIterator)`가 감싸고, 나갈 때는 `iterator.stdlib`가 이를 고집하는 stdlib나 JDK API에
++ 넘겨주며, 모든 브리지가 그렇듯 `[stdlib-boundary]` 태그가 붙습니다. 이전에 `xs.stdlib.iterator`를 쓰던
++ 모든 곳에는 네이티브 형태가 있었습니다:
+
+% 2 1 0 189001873ce2559308a2a10ac8480785
+
+@ 0 7 0 1ed24952c27b686305f8014cc6f966da
++ column  용도
++ column  네이티브 형태
++ row  `Chain`에 대한 스트림이나 커서  `Stream(chain)`, `Cursor(chain)`
++ row  `Chain`에 대한 프레이머  `chain.frames[F]`
++ row  살아 있는 체인  `each`로 소진
++ row  보조를 맞춘 순회  `zip(…).each` 또는 `indexed.each`
++ row  지연 방식의 첫 일치 탐색  이름에 의한 전달 `or`와 함께 쓰는 `fuse`
+
+% 1 1 0 1ade6af34ca3158513f2edadde24349f
+
+@ 0 1 0 1736df3749f7ea5619a360a8f9bd6f27
++ ## 증명 주석
+
+@ 0 5 0 1d48f3163a6f3c340f73abb1361b7b0d
++ `attested`와 `readUnchecked`는 경계가 프로그램을 따라갈 수 없는 두 곳입니다. 각 호출 지점에는 그 줄이나
++ 바로 위 줄에 경계를 증명하는 구성을 밝히는 주석이 붙습니다. 예를 들어
++ "`n = min(a.length, b.length)`, checked at :117"입니다. 주석이 증명이며, 래칫은 주석이 없는 `attested`를
++ 거부합니다. 증명의 범위가 보이도록 블록 형태인 `xs.attested(i): i => …`를 택하십시오.
+
+@ 0 1 0 160e0bac3849e02e11ce3cc3ed77dc58
++ ## 함정
+
+@ 0 4 0 088118e23b409c1816ccf19aea0a1842
++ 루프보다 오래 사는 카운터는 그냥 지울 수 없습니다. 첫 번째 루프가 멈춘 곳에서 재개하는 이후의 루프와
++ 공유될 수 있으며, 그런 경우 선언을 제거하면 두 번째 루프가 실행되는 횟수가 조용히 바뀝니다. 또는 재사용
++ 전에 재설정될 수 있으며, 그런 경우 선언이 이동합니다. 어느 쪽도 컴파일 실패를 일으키지 않습니다.
+
+@ 0 5 0 04f6d962ccc2f6cd089b7fd00e04a96c
++ `each`는 흔한 이름입니다. 파일이 import하는 타입의 동반 객체를 통해 접근되는, 관련 없는 타입에 대한
++ 같은 이름의 확장은 구간의 `each`보다 우선하며 아무 오류 없이 브랜드를 벗겨 냅니다. 읽기는 그저 다시
++ `Optional`이 됩니다. 그런 이름은 결코 우산 패키지에 도달하지 않으므로, 보통 충돌을 잡아내는 컴파일
++ 오류가 발생할 수 없습니다. 해결책은 `hypotenuse.Bcd#each`가 `eachNibble`이 된 것처럼 다른 메서드의
++ 이름을 바꾸는 것입니다.
+
+@ 0 6 0 01e22303c3fb0f591e98c77559352f5e
++ `package soundness`로 넘어가는 이름은 세 가지 방식으로 실패할 수 있으며, 그중 어느 것도 명명 철학이
++ 충돌을 잡아낸다고 설명하는 컴파일 오류가 아닙니다. 각각 조용히 실패합니다. 한 이름을 export하는 두
++ 모듈 중 하나가 누락됩니다. 암묵적 스코프를 통해 접근할 수 있는, 브랜드가 없는 대안이 브랜드가 붙은 것보다
++ 우선해 아무 오류 없이 브랜드를 벗겨 냅니다. 그리고 *오버로드된* 확장의 `export`는 오버로드 하나만
++ 전달하므로 다른 것은 사라집니다. 그래서 `thru`, `till`, `each`는 export하지 않고 우산 파일에 손으로
++ 작성합니다.
+
+@ 0 8 0 0c8a196b5dbbcd8b1d3c03512074d41d
++ 확장 멤버는 브랜드가 붙은 서수에서 해석됩니다. `i.n0`, `i.next`, `i.within(ys)` 등은 업캐스트 없이
++ `Ordinal in xs.type`에서 동작하며, `i + 1`과 `i - j`는 `Ordinal`의 동반 객체에 있는 브랜드 제네릭
++ given을 거칩니다(산술은 증명된 범위를 벗어나므로 결과는 평범한 `Ordinal`입니다). 업캐스트
++ `(i: Ordinal).n0`은 이제 어디에서도 필요 없습니다. 이를 가능하게 하는 것은 `denominative.internal`
++ 안에 있습니다. 그곳의 모든 인라인 확장은 소거된 캐스트(`ordinal.asInstanceOf[Int]`)로 수신자를
++ 넓히는데, 호출이 컴파일 단위를 넘어가면 인라이너가 맨 수신자나 타입이 명시된 수신자를 브랜드에 맞춰 다시
++ 타입 검사할 수 없기 때문입니다. 확장을 추가할 때 그 규율을 지키십시오.
+
+@ 0 3 0 003b39ed536851310736cf643ab8dbd5
++ 브랜드 하나가 두 수신자를 섬길 수는 없습니다. `Ordinal in xs.type & Ordinal in ys.type`은 어느 쪽의
++ 하위 타입도 아니므로(같은 이름의 별칭 세분화는 교차해 하나로 합쳐지지 않습니다), 병렬 읽기는 그 대신
++ 토큰이 증명을 옮겨 주는 `coextent`를 거칩니다.
+
+@ 0 3 0 1f1708808cfac34c1aba05306026c57a
++ `extent`와 구간 조합자는 `denominative`의 패키지 수준에 있으므로, 이들에 처음 접근하는 파일에는
++ `import denominative.*`가 필요합니다. 불투명 타입 자체의 동반 객체에 있는 연산만 암묵적 스코프를 통해
++ 들어옵니다.
+
+% 0 1 0 008df0fcc830bdcd0e955842dd357116

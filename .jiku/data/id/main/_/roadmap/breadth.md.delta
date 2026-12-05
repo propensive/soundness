@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 8 0 15cb67c4e010dcc307cf1853f31fbc8d
++ Daftar ini sengaja ditutup: lima standar, dipilih karena masing-masing melengkapi kisah yang sudah
++ diceritakan platform ini. JOSE/JWT adalah lubang terbesar — autentikasi berbasis token ada di
++ mana-mana, dan bagian-bagian di sekitarnya (COSE, OAuth 2, X.509) sudah ada. TOML adalah syarat
++ minimum untuk berinteroperasi dengan dunia perkakas yang lebih luas. WebAuthn melengkapi autentikasi
++ web. QUIC/HTTP-3 dan IMAP melengkapi transport dan surat. Hanya tiga yang pertama berada di dalam
++ gerbang kesiapan produksi; sisanya berada di luarnya. Sebuah baris dianggap lengkap bila modulnya
++ dirilis bersama tes, halaman galat, dan panduan topik — standar yang sama dengan setiap modul lain,
++ karena baterai yang tidak terdokumentasi atau hanya sebagian tidaklah disertakan, melainkan sekadar
++ ada.

@@ -1,0 +1,662 @@
+jiku 2 language
+
+@ 0 7 0 1980c75c4472e8130401042ef2460363
++     Setiap tanggal, dalam kalender apa pun, pada dasarnya adalah hal yang sama: nomor hari
++     Julian. Sebuah `Calendar` hanyalah cara melabelinya dengan tahun, bulan dan hari, sehingga
++     paket `calendars` menawarkan kalender Gregorian, Julian, Koptik, Etiopia, Islam, Persia,
++     nasional India, Ibrani dan Republik Prancis, offset tahun Buddha dan Minguo, kalender
++     ordinal (hari dalam tahun), serta peralihan Julian-ke-Gregorian versi Kepausan dan Inggris,
++     semuanya di atas satu `Date`. Tipe bulan setiap kalender adalah `MonthRadix` tersendiri,
++     sehingga `3*IslamicMonth` hanya dapat ditambahkan ke tanggal yang dibaca dalam kalender
++     Islam.
+
+@ 0 1 0 1c234da6b5eb5f0218a221e78111a900
++ entry .gapPolicies   arti waktu jam dinding di dalam celah saat jam dimajukan, given yang diimpor berdasarkan nama
+
+@ 0 5 0 1e3c440018b21a6a1fbb8d2a904be062
++       Ketika jam dimajukan, satu jam waktu jam dinding tidak pernah terjadi, dan sebuah `Moment`
++       di dalamnya — `Moment(2024-Mar-31, Clockface(1, 30, 0), tz"Europe/London")` — harus
++       ditambatkan dengan suatu cara. `GapPolicy` dalam cakupan yang memutuskan;
++       `GapPolicy.pushForward`, bawaan dari objek pendamping, mempertahankan offset lama sehingga
++       mendarat tepat setelah celah, seperti yang dilakukan `java.time`, dan dua kebijakan ini
++       meng-override-nya.
+
+@ 0 9 0 044f46af0182219f034f2eda1478dce4
++   entry .pushBackwardGapPolicy   waktu di dalam celah ditambatkan tepat sebelum celah
++       Mengambil kandidat `backward`: instan di bawah offset setelah transisi, yang jatuh tepat
++       sebelum celah terbuka.
++   entry .rejectGapPolicy   waktu di dalam celah memunculkan `Moment.Error`
++       Membutuhkan `Tactic[Moment.Error]` di tempat sebuah `Moment` ditambatkan di bawahnya, yang
++       melaluinya ia memunculkan `Moment.Error(_.Gap)`, _the wall-clock time does not exist in its
++       timezone_. Ini adalah `inline given` yang meminta taktik di tempat ia digunakan, sehingga
++       dengan kebijakan ini diimpor dan tanpa taktik dalam cakupan, pemijakan tidak dapat
++       dikompilasi; ia tidak kembali ke `GapPolicy.pushForward`.
+
+@ 0 1 0 02e3c7de9dc9031b02e6f38b98e9bd60
++ entry .weekdays   nama-nama hari dalam pekan, dalam suatu bahasa dan panjang tertentu, given yang diimpor berdasarkan nama
+
+@ 0 6 0 19efa790c216d9e2019f249b2004fef6
++       `Weekdays` memetakan setiap `Weekday` ke namanya, dan itulah yang dibutuhkan oleh
++       `weekday.show` dan deskripsi terlokalisasi sebuah `Rrule`. Satu diimpor berdasarkan nama;
++       `weekdays.englishWeekdays.name(Mon)` membaca sebuah nama secara langsung.
++   entry .englishWeekdays   `Monday` sampai `Sunday`
++   entry .englishShortWeekdays   `Mon` sampai `Sun`
++   entry .oneLetterAmbiguousWeekdays   `M`, `T`, `W`, `T`, `F`, `S`, `S`: judul kolom sebuah kalender
+
+@ 0 1 0 073f0832e56a35591f6088ee56ccef18
++ entry .monthFormats   nama-nama bulan, dalam suatu bahasa dan panjang tertentu, given yang diimpor berdasarkan nama
+
+@ 0 7 0 06a6d8bde44501840707740eab23fa68
++       `Months` memetakan setiap `Month` ke namanya, dan itulah yang dibutuhkan oleh
++       `month.show`, `Anniversary.showable`, `Timestamp.monthShowable` dan deskripsi
++       terlokalisasi sebuah `Rrule`. Satu diimpor berdasarkan nama;
++       `monthFormats.englishMonths.name(Jan)` membaca sebuah nama secara langsung.
++   entry .englishMonths   `January` sampai `December`
++   entry .englishShortMonths   `Jan` sampai `Dec`
++   entry .numericMonths   nomor bulan, `1` sampai `12`
++   entry .twoDigitMonths   nomor bulan yang diberi padding menjadi dua digit, `01` sampai `12`
+
+@ 0 9 0 1174cd45248c8bd017ad01fc14e3df0f
++   entry .current   jam dinding sistem, `System.currentTimeMillis`; bawaannya
++   entry .fixed   jam yang selalu membaca satu instan
++   entry .offset   jam sistem yang digeser sebesar sebuah `Duration`
++       `Clock.offset(60*Second)` membaca satu menit lebih cepat daripada jam sistem, untuk menguji
++       kode terhadap waktu selain saat ini.
++   entry #apply   bacaan jam, sebagai `Instant over Unix`
++   entry #milliseconds   bacaan jam dalam milidetik, yang menjadikan sebuah `Clock` sebagai `Timekeeper`
++       Karena itu, jam dalam cakupan juga memberi tahu waktu kepada pustaka yang hanya meminta
++       `Timekeeper`, seperti arsip untuk memberi cap waktu pada entri, dan cache untuk
++       mengedaluwarsakan nilai.
+
+@ 0 17 0 17a6674b102326b70beed5493317259d
++         `Instant(millis)` dan dekoder instan membutuhkan `Chronometry.Ambient` dalam cakupan,
++         yang `#Transport`-nya adalah tipe penanda tempat instan itu berada (`over`) dan yang
++         `#chronometry`-nya adalah `Chronometry` lini waktu tersebut. Tidak ada bawaan;
++         `chronometries.unixChronometry` atau `chronometries.taiChronometry` diimpor berdasarkan
++         nama.
++     entry .unchosen   tidak pernah ditemukan: membatalkan, sambil menjelaskan cara memilih lini waktu
++         Sebuah `transparent inline given` yang ditandai `@scala.annotation.internal.diagnostic`.
++         Ketika tidak ada `Ambient` dalam cakupan, penjelasannya itulah yang dilaporkan kompiler
++         (di bawah `-Zdiagnostic-givens`): mengimpor `chronometries.unixChronometry` atau
++         `chronometries.taiChronometry`, atau menyebutkan lini waktunya, seperti
++         `Instant.of[Unix](…)`.
++     entry #Transport   tipe penanda lini waktu yang dipilih: `Unix` atau `Tai`
++     entry #chronometry   `Chronometry` lini waktu yang dipilih
++   entry .tai   kronometri TAI: identitas
++   entry .unix   kronometri waktu POSIX: detik kabisat ditambahkan untuk mencapai TAI, dihapus untuk kembali
++       `toTai` adalah `LeapSeconds.tai` dan `fromTai` adalah `LeapSeconds.untai`; nilai TAI di
++       dalam detik kabisat yang disisipkan, yang tidak memiliki praimage Unix, dipetakan ke detik
++       berikutnya.
++   entry #toTai   jumlah tick sebuah lini waktu sebagai milidetik TAI
++   entry #fromTai   milidetik TAI sebagai jumlah tick lini waktu
+
+@ 0 16 0 0adcaebc7169f7d00b7b0b336ec0e5d0
++   entry .addLeapSecond   mencatat detik kabisat yang baru diumumkan, pada akhir Juni atau Desember suatu tahun
++       Mengatur bit untuk tahun tersebut (`midYear` untuk Juni, selain itu Desember). Hanya
++       penyisipan yang dapat dicatat: detik kabisat negatif belum pernah terjadi dan tidak
++       memiliki pengodean.
++   entry .during   offset TAI−UTC dalam detik yang berlaku pada paruh pertama atau kedua suatu tahun
++       `during(year, false)` adalah offset pada awal tahun, dan `during(year, true)` adalah offset
++       setelah kemungkinan detik kabisat bulan Juni.
++   entry .tai   milidetik POSIX sebagai milidetik TAI: detik kabisat sejauh ini, ditambahkan
++   entry .untai   milidetik TAI sebagai milidetik POSIX: kebalikan dari `.tai`
++       Nilai TAI di dalam detik kabisat yang disisipkan tidak memiliki padanan POSIX dan menurut
++       konvensi dipetakan ke detik berikutnya; selain itu `untai(tai(t)) == t`.
++   entry .smearTai   milidetik POSIX sebagai TAI yang di-smear: setiap detik kabisat disebar ke sepanjang hari di sekitarnya
++       "Smear" ala Google: alih-alih lompatan diskret, offset tumbuh secara linear sepanjang dua
++       puluh empat jam yang berpusat pada instan kabisat, sehingga tidak ada `23:59:60` dan jam
++       berjalan paling banyak satu per 86400 lebih lambat. Di luar jendela smear, nilainya sama
++       dengan `.tai`.
++   entry .unsmearTai   milidetik TAI yang di-smear sebagai milidetik POSIX: kebalikan dari `.smearTai`
++       Persis: `unsmearTai(smearTai(t)) == t`.
+
+@ 0 7 0 07fe7d0e7fb90b380ae15f9593d41361
++       `2024-Jan-31 + 1*Month` meminta tanggal 31 Februari. `#resolve(year, month, day)` menerima
++       hari semacam itu, yang dapat melebihi panjang bulan dalam `Calendar` yang diberikan
++       kepadanya, dan mengembalikan `Date` yang nyata: hari terakhir bulan itu
++       (`monthEnds.clampMonthEnd`), hari di bulan berikutnya yang dicapai oleh kelebihannya
++       (`overflowMonthEnd`), atau pembatalan melalui `Tactic[Moment.Error]` yang ditangkap oleh
++       kebijakan pemunculan saat diimpor (`raiseMonthEnd`). Sengaja tidak ada bawaan: aritmetika
++       bulan atau tahun pada sebuah tanggal tidak dapat dikompilasi sampai salah satunya diimpor
++       berdasarkan nama.
+
+@ 0 4 0 0ebae8c3839b0a8101bf2d7074c85d5f
++   entry .unchosen   tidak pernah ditemukan: membatalkan, sambil menyebutkan kebijakan-kebijakan `monthEnds`
++       Sebuah `transparent inline given` yang ditandai `@scala.annotation.internal.diagnostic`,
++       dan bukan bawaan: ketika tidak ada kebijakan dalam cakupan, penjelasannya itulah yang
++       dilaporkan kompiler.
++   entry #resolve   tanggal nyata untuk sebuah tahun, bulan, dan hari yang mungkin meluap, dalam sebuah kalender
+
+@ 0 1 0 01e209d68c9ba7dd0c742d70fee98c38
++ entry .diagnosis   makro di balik given diagnostik
+
+% 1 1 0 14cf424c30e9efe91d46beb6d3bc4aa1
+
+% 2 1 0 0402f679da4f06d4006a24b9ebfb191c
+
+@ 0 5 0 1d36faad7c18b712163de400e00503be
++       Tidak untuk digunakan langsung. Setiap makro membatalkan dengan penjelasan tentang apa yang
++       kurang; makro-makro ini terpisah dari `internal`, dan tidak menyebut tipe apa pun dari
++       pustaka, sehingga dapat dikompilasi sebelum kode sumber yang pencariannya mengekspansinya.
++   entry .refuse   membatalkan dengan penjelasan yang diberikan kepadanya
++   entry .unsubtracted   membatalkan, sambil menjelaskan mengapa satu instan tidak dikurangkan dari instan lain
+
+@ 0 1 0 1e94b01a78aac9fc0e76cb9b390db589
++ entry .internal   rumah bagi `Year`, `Day`, `Anniversary` dan `WorkingDays`, serta makro-makro literal
+
+@ 0 6 0 0773fe5b5efa5d3d0ae767b677f8475b
++       Tidak untuk digunakan langsung: objek ini ada agar tipe-tipe opaque-nya memiliki rumah yang
++       stabil dan makro di balik `tz"…"`, `ts"…"`, `dur"…"`, `rec"…"`, `7.25.am` dan
++       `2024-Jan-15` memiliki tempat tinggal. `Year`, `Day`, `Anniversary` dan `WorkingDays`
++       diekspor dari sini ke paket `aviation`, dan halaman mereka di sana memuat penjelasan
++       lengkapnya; anggota objek pendampingnya dicantumkan di sini.
++   entry .Year   tahun kalender, sebagai `Int` opaque; lihat `aviation.Year`
+
+@ 0 9 0 077f980d48843c820a867e2dd471498a
++         Tipe opaque `Year = Int`, dengan `Year(2024)` untuk membuatnya dan `year()` untuk
++         membacanya. Objek pendampingnya adalah `Radix` tak beraturan, sehingga `2*Year` adalah
++         `Timespan of Year.type`.
++     entry .apply   `Year(2024)`: tahun dari nomornya
++     entry .multiplicable   `n*Year` sebagai `Timespan of Year.type`
++     entry .inspectable   `2024ʸ`: angka dengan sufiks, agar tidak terbaca sebagai `Int`
++     entry .showable   angka polos
++     entry .addable   `Year(2024) + 5` adalah `Year(2029)`
++     entry .subtractable   `Year(2024) - 5` adalah `Year(2019)`
++     entry .decodable   `t"2024".as[Year]`, melalui dekoder `Int` dalam cakupan
+
+@ 0 8 0 13590244eaa1e58c0d5f728db77fc411
++         Tipe opaque `Day = Int`, dengan `Day(15)` untuk membuatnya dan `day()` untuk membacanya.
++         Objek pendampingnya adalah `Radix` beraturan, sehingga `3*Day` adalah
++         `Timespan of Day.type`.
++     entry .apply   `Day(15)`: hari dari nomornya
++     entry .multiplicable   `n*Day` sebagai `Timespan of Day.type`
++     entry .decodable   `t"15".as[Day]`, melalui dekoder `Int` dalam cakupan
++     entry .inspectable   `15ᵈ`: angka dengan sufiks
++     entry .showable   angka polos
++   entry .WorkingDays   jumlah hari kerja, sebagai `Int` opaque; lihat `aviation.WorkingDays`
+
+@ 0 5 0 0f6ec3836d1ebbc70d8e9835b49effd0
++         Tipe opaque `WorkingDays = Int`, dengan `WorkingDays(5)` untuk membuatnya dan `days()`
++         untuk membacanya.
++     entry .apply   `WorkingDays(5)`: jumlah dari angkanya
++     entry .inspectable   `5ʷᵈ`: angka dengan sufiks
++   entry .Anniversary   bulan dan hari tanpa tahun, sebagai `Short` opaque; lihat `aviation.Anniversary`
+
+@ 0 5 0 16e9bcf7b6bcb1d50ad6eb16cbf33097
++         Tipe opaque `Anniversary = Short`, yang mengemas ordinal bulan di atas hari.
++         `Anniversary(Mar, Day(14))` membuatnya, demikian pula `Mar - 14`; `anniversary.month` dan
++         `anniversary.day` membacanya, dan `anniversary(year)` adalah tanggalnya pada tahun itu,
++         yang membutuhkan `RomanCalendar` dan kebijakan `.NonexistentLeapDay`.
++     entry .NonexistentLeapDay   menjadi apa tanggal 29 Februari pada tahun biasa
+
+@ 0 40 0 0d670dc1422611130617e2777d7b19ed
++           Kebijakan dengan satu metode, `#round(year)`, yaitu tanggal yang digunakan ketika
++           `(Feb - 29)(year)` tidak ada. Tiga kebijakan standar ada di `nonexistentLeapDays`, dan
++           tidak ada bawaan.
++       entry #round   tanggal yang menggantikan 29 Februari pada tahun yang tidak memilikinya
++     entry .apply   `Anniversary(month, day)`: anniversary dari bagian-bagiannya
++     entry .inspectable   tanggal tanpa tahun ISO 8601, `--03-14`, tanpa membutuhkan konteks
++     entry .showable   `14 March` atau `March 14`, dari `Endianness`, `Months` dan `Date.Separation` dalam cakupan
++   entry .day   hari dari sebuah `Anniversary`
++   entry .month   bulan dari sebuah `Anniversary`
++   entry .apply   `year()`, `day()` dan `days()` membaca angkanya; `anniversary(year)` adalah tanggalnya pada tahun itu
++       Empat ekstensi dengan nama yang sama: pada `Year` dan `Day` (dengan nama target
++       `yearValue` dan `dayValue`), `Int` yang mendasarinya; pada `WorkingDays`, jumlahnya; dan
++       pada `Anniversary`, tanggal pada tahun yang diberikan, melalui `RomanCalendar` dan
++       `Anniversary.NonexistentLeapDay` dalam cakupan.
++   entry .tzInterpolator   makro di balik `tz"…"`: `Timezone` yang namanya dikenal oleh `java.time`
++       Menolak literal dengan substitusi, dan nama yang ditolak oleh `ZoneId.of`, sebagai
++       _`name` is not a valid timezone identifier_.
++   entry .tsInterpolator   makro di balik `ts"…"`: tahun, bulan, tanggal, timestamp atau moment sesuai presisi literal
++       Mengurai ISO 8601 kanonis (tahun empat digit, lalu bulan, hari, waktu, pecahan dan zona
++       yang opsional) atau RFC 1123, memvalidasi tanggal terhadap kalender Gregorian dan waktu
++       terhadap jam, lalu men-splice nilai yang tipenya sesuai dengan presisi; detik kabisat
++       `:60` di-splice sebagai `Moment` pada `:59` dengan `leap = Leap.Inserted`.
++   entry .durInterpolator   makro di balik `dur"…"`: durasi ISO 8601 sebagai `Timespan`
++   entry .recInterpolator   makro di balik `rec"…"`: interval berulang ISO 8601 sebagai `Recurrence`
++       Memecah literal pada `/` menjadi jumlah pengulangan, awal (diurai seperti `ts"…"`) dan
++       periode (diurai seperti `dur"…"`), menggarisbawahi segmen yang gagal, lalu men-splice
++       sebuah `Recurrence` yang tipe awalnya mengikuti presisi literal.
++   entry .parseDuration   parser durasi ISO 8601 yang dipakai bersama oleh `dur"…"` dan dekoder `Timespan`
++       `P[nY][nM][nW][nD][T[nH][nM][nS]]`, dengan setidaknya satu komponen, sebagai tuple berisi
++       tahun, bulan, pekan, hari, jam, menit dan detik (pecahan), atau sebuah pesan.
++   entry .monthstampMinus   makro di balik `2024-Jan-15`: tanggal yang divalidasi saat kode dikompilasi
++       Mengikuti operan yang di-inline sampai ke literalnya, mengidentifikasi `RomanCalendar`
++       dalam cakupan sebagai salah satu kalender standar (melalui alias lokal jika perlu),
++       memvalidasi tanggal, lalu men-splice `Date.julianDay(n)`. Tahun, bulan atau hari yang
++       bukan literal, atau kalender yang tidak dikenali, menghentikan proses dengan pesan yang
++       menyatakannya dan menunjuk ke `jdn` milik kalender tersebut.
++   entry .validTime   makro di balik `7.25.am` dan `7.25.pm`: `Clockface` dari sebuah literal
++       Mensyaratkan tepat dua digit menit, menit di bawah 60 dan jam paling banyak 12, masing-masing
++       dengan galatnya sendiri, dan menambahkan dua belas jam untuk `pm` (dan untuk `12.xx.am`,
++       tidak ada untuk `12.xx.pm`, agar tengah hari dan tengah malam keluar dengan benar).
++   entry .englishOrdinal   `1st`, `2nd`, `3rd`, `4th`, `11th`, `21st`: sufiks yang digunakan `Vernacular` bahasa Inggris
+
+@ 0 4 0 0f1569b3db85d3130a32c2119978a591
++       Tidak untuk digunakan langsung: objek yang memuat tipe opaque `Instant`, alias `Duration`
++       serta objek pendamping dan ekstensinya, yang diekspor dari sini ke paket `aviation`, yang
++       halaman `Instant` dan `Duration`-nya memuat penjelasan lengkap.
++   entry .Instant   titik dalam waktu fisik, sebagai `Long` opaque; lihat `aviation.Instant`
+
+@ 0 23 0 1d6c54a7b6f7d7801f349d1ca311c0d6
++         Tipe opaque `Instant = Long`, yang lini waktunya adalah `Transport` fantom yang diatur
++         dengan `over`. Objek pendampingnya memuat konstruktor dan given aritmetika, masing-masing
++         generik dalam transport dan menerima `Resolution` lini waktu agar berfungsi berapa pun
++         panjang tick-nya — milidetik untuk `Unix` dan `Tai`, nanodetik untuk `Monotonic`.
++     entry .inspectable   `⧗784111777000`: jumlah tick di belakang jam pasir
++         Inspeksi harus tersedia tanpa konteks, dan makna tick-nya ada di dalam tipe, sehingga
++         hanya jumlah mentahnya yang dapat ditampilkan; jam pasir mencegahnya terbaca sebagai
++         `Long`.
++     entry .Min   instan paling awal pada sebuah lini waktu, `Long.MinValue`
++     entry .Max   instan paling akhir pada sebuah lini waktu, `Long.MaxValue`
++     entry .of   `Instant.of[Unix](millis)`: instan pada lini waktu yang disebutkan, dari tick-nya
++     entry .apply   `Instant(millis)`: instan pada lini waktu `Chronometry.Ambient` dalam cakupan
++         Membutuhkan kronometri ambien dari `chronometries`; hasilnya adalah
++         `Instant over ambient.Transport`.
++     entry .underlying   mendeklarasikan representasi setelah erasure, `Long`
++     entry .generic   instan pada lini waktu apa pun sebagai `Long` epoch, melintasi domain `Instants`
++         `Abstractable` dan `Instantiable` yang memungkinkan sebuah instan menyeberang ke dan dari
++         tipe instan pustaka lain; `Long`-nya diberi tag transport, bukan dikonversi.
++     entry .orderable   `<`, `<=`, `>`, `>=` di antara instan pada lini waktu yang sama
++     entry .comparable   mengurutkan instan pada satu lini waktu berdasarkan tick-nya
++     entry .plus   `instant + duration`: `Quantity` waktu apa pun, dikonversi menjadi tick lini waktu
++     entry .minus   `instant - instant` pada lini waktu yang sama, sebagai `Duration` dalam detik
++         Dua instan pada lini waktu berbeda tidak dapat dikurangkan; `over` mengonversi salah
++         satunya terlebih dahulu.
+
+@ 0 7 0 124944fc123852370138e5bcf499da0e
++     entry .unsubtracted   tidak pernah ditemukan: membatalkan, sambil menyatakan bahwa instan pada dua lini waktu tidak dapat dikurangkan
++         Sebuah `transparent inline given` yang ditandai `@scala.annotation.internal.diagnostic`,
++         yang penjelasannya menyebutkan kedua lini waktu dan konversi, `over[Tai]`, yang
++         mendamaikannya.
++     entry .transferable   apa yang dilakukan `instant.over[Tai]`, untuk `over` dari nilai apa pun
++         Instans `Transferable` yang melaluinya `over` milik perihelion, yang ada dalam cakupan di
++         bawah `import soundness.*`, mengonversi sebuah instan ke lini waktu lain. Membutuhkan
++         `Chronometry` untuk keduanya.
+
+@ 0 7 0 047251d122e2960317a7baffc2c8955e
++         Alias `Duration = Quantity[Seconds[1]]`, dengan `Duration(millis)` untuk membuatnya dari
++         milidetik dan `Duration.Error` untuk teks yang tidak terbaca sebagai durasi.
++     entry .apply   `Duration(1000L)`: durasi dari milidetik
++     entry .generic   kuantitas waktu apa pun sebagai nanodetik, melintasi domain `Durations`
++         `Abstractable` dan `Instantiable` untuk setiap `Quantity[units]` yang dapat dinormalisasi
++         menjadi detik, yang memungkinkan sebuah durasi menyeberang ke dan dari tipe durasi
++         pustaka lain.
++     entry .Error   dimunculkan oleh `durationDecodables.compactDurationDecodable` untuk teks yang bukan durasi
+
+@ 0 13 0 09dfcec84e84d654089f15314b462060
++           Galat `↯/s.73.5`: _`text` is not a recognized duration_. Bilangan negatif, sebuah kata,
++           satuan yang tidak dikenal, atau teks kosong.
++       entry #text   teks yang bukan durasi
++   entry .long   jumlah tick sebuah instan
++   entry .over   `instant.over[Tai]`: instan yang sama pada lini waktu lain, melalui TAI
++       Membutuhkan `Chronometry` untuk kedua lini waktu, sehingga instan `Monotonic` tidak dapat
++       dikonversi.
++   entry .~   `start ~ finish`: `Period` instan yang setengah terbuka
++   entry .in   `instant.in(timezone)`: instan sebagai `Moment` dalam sebuah zona
++       Membutuhkan `RomanCalendar` dan `Chronometry` lini waktu. Tanggal diambil dalam kalender
++       Gregorian proleptik yang digunakan `java.time`, dan moment pada sisi akhir dari tumpang
++       tindih saat jam dimundurkan ditandai `Occurrence.Second`, agar dapat ditambatkan kembali ke
++       instan ini.
++   entry .timestamp   `instant.timestamp`: instan sebagai `Timestamp` tanpa zona dalam `Timezone` dalam cakupan
++   entry .from   `duration.from(instant)`: `Period` yang dimulai pada sebuah instan dan berlangsung selama durasi tersebut
+
+@ 0 8 0 10a62ec19b61becc13d42958aa996aae
++       Tidak untuk digunakan langsung: objek yang memuat tipe opaque `Timestamp`, alias
++       `Date = Timestamp in Day` dan `Monthstamp = Timestamp in Month`, objek pendampingnya,
++       given untuk ketiganya (yang berada di objek pendamping `Timestamp` agar berada dalam
++       cakupan implisit dari satu tipe yang mendasarinya) dan ekstensinya. Objek ini terpisah
++       dari `internal` agar accessor-nya tidak bertabrakan setelah erasure dengan accessor milik
++       `Year` dan `Day`. Halaman `aviation` untuk `Timestamp`, `Date` dan `Monthstamp` memuat
++       penjelasan lengkapnya.
++   entry .Timestamp   tanggal dan waktu dalam sehari sebagai `Long` opaque; lihat `aviation.Timestamp`
+
+@ 0 49 0 0e128ad84329ab431852b99636c094a5
++         Tipe opaque `Timestamp = Long`, dikemas sebagai nomor hari Julian dikali jumlah milidetik
++         dalam sehari, ditambah milidetik dalam hari itu; `Form` adalah presisi fantomnya.
++         `Timestamp(date, time)` membuatnya.
++     entry .apply   `Timestamp(date, time)`: timestamp dari sebuah tanggal dan clockface
++     entry .inspectable   `2023-05-28T14:30:59`: ISO 8601 dalam kalender Gregorian, tanpa membutuhkan konteks
++         Juga mencakup `Date` dan `Monthstamp`, yang menampilkan waktu dalam hari yang dinolkan;
++         milidetik hanya muncul jika tidak nol.
++     entry .timestampShowable   `time, date`, dari `Clockface is Showable` dan `Date is Showable` dalam cakupan
++     entry .timestampSubtractable   `timestamp - timestamp`: `Timespan` berisi hari, jam, menit dan detik
++         Selisih sipil, dengan pembagian terpotong, tanpa kalender; tipenya adalah `.Difference`.
++     entry .timestampDecodable   `t"2024-01-15T14:30:59".as[Timestamp]`, memunculkan `Timestamp.Error`
++         Membaca `yyyy-MM-dd` lalu spasi atau `T` lalu `HH:mm:ss`, dalam kalender Gregorian,
++         dengan alasan `BadFormat` untuk bentuk lain, `BadNumber` untuk field yang bukan bilangan
++         bulat dan `BadTime` untuk tanggal atau waktu di luar rentang.
++     entry .dateUnderlying   mendeklarasikan representasi `Date` setelah erasure, `Long`
++     entry .dateSubtractable   `date - date`: jumlah hari utuh di antaranya, sebagai `Quanta[Days[1]]`
++     entry .dateSubtractable2   `date - days`: tanggal yang sejumlah `Quanta[Days[1]]` lebih awal
++     entry .dateAddable   `date + days`: tanggal yang sejumlah `Quanta[Days[1]]` lebih akhir
++     entry .dateAddable2   `days + date`: sama, dengan operan dibalik
++     entry .dateShowable   `date.show` dari `Endianness`, `Date.Numerics`, `Date.Separation` dan `Years` dalam cakupan
++         Membaca field dalam kalender Gregorian kalender apa pun yang ada dalam cakupan,
++         mengurutkannya menurut endianness, memberi padding pada bulan dan hari di bawah
++         `FixedWidth` dan memotong tahun menjadi dua digit di bawah `TwoDigitYear`, lalu
++         menggabungkannya dengan pemisah. Given `dateFormats` membundel keempatnya.
++     entry .dateDecoder   `t"2011-12-13".as[Date]`: `year-month-day` berupa digit, memunculkan `Moment.Error`
++         Dipotong pada `-` menjadi tiga bilangan bulat dan dibangun dalam kalender Gregorian;
++         bulan dan hari boleh satu atau dua digit. Teks dengan bentuk lain memunculkan
++         `Moment.Error(_.Format(…))`, dan bulan atau hari di luar rentang memunculkan
++         `Moment.Error(_.Unknown(…))` atau `_.Invalid(…)`.
++     entry .dateEncodable   `date.encode`: `2024-01-15`, dalam `RomanCalendar` dalam cakupan
++     entry .dateOrderable   `<`, `<=`, `>`, `>=` di antara tanggal
++     entry .dateComparable   mengurutkan tanggal berdasarkan nomor hari Julian-nya
++     entry .timestampOrderable   `<`, `<=`, `>`, `>=` di antara timestamp
++         `Self` milik `Orderable` bersifat invarian, sehingga `Date` dan `Timestamp` masing-masing
++         membutuhkan instans meskipun perbandingannya sama.
++     entry .timestampComparable   mengurutkan timestamp pada kisi milidetik
++     entry .dateWorkingDays   `date + WorkingDays(n)`: hari kerja yang berjarak `n` hari kerja ke depan
++         Membutuhkan `Holidays` dan `Hebdomad`. Bergerak maju melewati hari akhir pekan dan hari
++         libur, mendarat pada hari kerja bahkan untuk `WorkingDays(0)`.
++     entry .dateWorkingDaysSubtractable   `date - WorkingDays(n)`: hari kerja yang berjarak `n` hari kerja ke belakang
++     entry .monthShowable   `monthstamp.show`: bulan dan tahun dari `Months`, `Date.Separation`, `Endianness` dan `Years` dalam cakupan
++         `2024/Jan` di bawah `LittleEndian`, selain itu `Jan/2024`, dengan pemisah di antaranya.
++     entry .monthstampSubtractable   saksi tipe hasil untuk `monthstamp - day`: sebuah `Date`
++         Ekspansi operator selalu mengambil jalur inline `.monthstampSubtraction`, yang memeriksa
++         tanggal saat kode dikompilasi; `subtract` ini hanya dicapai melalui panggilan langsung,
++         dan hari yang tidak dimiliki bulan itu merupakan cacat di sana.
++     entry .monthstampSubtraction   operator inline di balik `2024-Jan-15`: `Monthstamp.MonthstampSubtraction`
++     entry .monthstampAddable   `monthstamp + span`: bulan dan tahun utuh dari sebuah `Timespan` ditambahkan, tetap berpresisi bulan
++     entry .monthstampTimespanSubtractable   `monthstamp - span`: bulan dan tahun utuh dari sebuah `Timespan` dikurangkan
++     entry .Error   dimunculkan oleh `t"…".as[Timestamp]` untuk teks yang bukan timestamp
+
+@ 0 5 0 07ee89db7546dbe20de7250e86d607c2
++       entry .Reason   `BadFormat`, `BadNumber` atau `BadTime`
++       entry .communicable   menampilkan setiap alasan sebagai pesannya
++       entry #value   teks yang tidak dapat diurai
++       entry #reason   alasannya
++   entry .Date   objek pendamping `Date`: `julianDay`, konstruktor yang diperiksa, dan bagian-bagian penampilan
+
+@ 0 8 0 1412fd750f5e1dd50a292bddc2f31730
++         `Date` sendiri adalah alias `Timestamp in Day`; objek ini membuat tanggal dan
++         mendeklarasikan tipe-tipe yang menyusun penampilan sebuah tanggal.
++     entry .julianDay   `Date.julianDay(2460325)`: tanggal dari nomor hari Julian-nya, tanpa diperiksa
++     entry .apply   `Date(year, month, day)` dalam `Calendar` dalam cakupan, memunculkan `Moment.Error` jika tanggal itu tidak ada
++         Inline, agar `Tactic[Moment.Error]` di-resolve di tempat ia dipanggil; tipe parameternya
++         adalah `Annual`, `Mensual` dan `Diurnal` milik kalender itu sendiri, sehingga bulan harus
++         berupa tipe bulan kalender tersebut.
++     entry .Format   format tekstual yang dapat diurai menjadi tanggal-waktu, dinamai untuk pesan galat
+
+@ 0 7 0 0d4d9344f97f791f0531be85819ac13d
++           `Iso8601` dan `Rfc1123` meng-extend-nya, masing-masing dengan tipe `#Issue`-nya sendiri
++           yang menyatakan apa yang diharapkan parser; `Moment.Error(_.Format(text, format,
++           offset)(issue))` melaporkan kesalahan terhadapnya.
++       entry #name   nama format: `ISO 8601`, `RFC 1123`
++       entry #Issue   tipe keberatan format, yang harus `Communicable`
++     entry .Numerics   apakah bulan dan hari pada tanggal yang ditampilkan diberi padding: `FixedWidth` atau `VariableWidth`
++     entry .Separation   teks di antara field-field tanggal yang ditampilkan
+
+@ 0 36 0 06567b621d0a00e401cae3a20804653f
++           `#separatorChar()` adalah pemisahnya dan `#separator` sama tetapi sebagai nilai; paket
++           `dateSeparators` memiliki `/`, `-`, `.` dan spasi.
++       entry #separatorChar   pemisah, sebagai teks
++       entry #separator   pemisah, sebagai teks: `#separatorChar()`
++   entry .Difference   tipe dari `timestamp - timestamp`: `Timespan` berisi hari, jam, menit dan detik
++   entry .Monthstamp   alias `Timestamp in Month`: timestamp berpresisi bulan; lihat `aviation.Monthstamp`
++       Hanya tipenya yang berada di sini, di samping `Date`, agar given-nya
++       (`Timestamp.monthShowable`, `monthstampSubtractable`, `monthstampSubtraction`,
++       `monthstampAddable` dan `monthstampTimespanSubtractable`) berada dalam cakupan implisit
++       `Timestamp` yang mendasarinya; objek `Monthstamp` dalam paket `aviation` memuat factory
++       dan operator `-` waktu kompilasi.
++   entry .date   tanggal sebuah timestamp, tanpa waktu dalam harinya
++   entry .time   waktu dalam hari sebuah timestamp, sebagai `Clockface`
++   entry .jdn   nomor hari Julian dari tanggal sebuah timestamp
++   entry .year   tahun sebuah timestamp dalam `Calendar` dalam cakupan; untuk `Monthstamp`, dalam kalender Gregorian tanpa kalender dalam cakupan
++       Dua ekstensi dengan nama ini: pada `Timestamp` (dan karenanya pada `Date`),
++       `calendar.annual(date)` untuk `Calendar` dalam cakupan; pada `Monthstamp`, tahun
++       Gregorian, tanpa membutuhkan kalender, karena monthstamp diberi tag `Month` Gregorian.
++   entry .month   bulan sebuah timestamp dalam `Calendar` dalam cakupan; untuk `Monthstamp`, `Month` Gregorian
++       Seperti `.year`: `calendar.mensual(date)` pada `Timestamp`, dan bulan Gregorian pada
++       `Monthstamp` tanpa membutuhkan kalender.
++   entry .day   hari dalam bulan sebuah timestamp, dalam `Calendar` dalam cakupan
++   entry .weekday   hari dalam pekan dari tanggal sebuah timestamp, dari nomor hari Julian-nya
++   entry .weekend   apakah tanggal sebuah timestamp adalah hari akhir pekan, menurut `Hebdomad` dalam cakupan
++   entry .anniversary   bulan dan hari Gregorian sebuah timestamp, sebagai `Anniversary`
++   entry .monthstamp   bulan sebuah timestamp, sebagai `Monthstamp`, dalam `RomanCalendar` dalam cakupan
++   entry .yearDay   hari dalam tahun, mulai dari 1, dalam `Calendar` dalam cakupan
++   entry .hour   jam dari waktu sebuah timestamp
++   entry .minute   menit dari waktu sebuah timestamp
++   entry .second   detik dari waktu sebuah timestamp
++   entry .in   `timestamp.in(timezone)`: timestamp sebagai `Moment` dalam sebuah zona
++   entry .stdlib   timestamp sebagai `java.time.LocalDateTime`, dalam `RomanCalendar` dalam cakupan
++   entry .instant   `timestamp.instant`: ditambatkan dalam `Timezone` dalam cakupan, melalui sebuah `Moment`
++       Membutuhkan `Timezone`, `RomanCalendar` dan `GapPolicy`, agar timestamp polos mematuhi
++       kebijakan celah yang sama dengan moment; tanpa pemilih tumpang tindih, ia ditambatkan pada
++       offset yang lebih awal, `Occurrence.First`.
+
+@ 0 1 0 0c414c7a600964bd06311590569ce9a3
++   entry .addDays   `date.addDays(31)`: tanggal yang sejumlah hari utuh lebih akhir, atau lebih awal untuk jumlah negatif
+
+@ 0 8 0 02d509b27e3ab4700cb47d979cd13d06
++       Moment diurutkan, dibandingkan dan dikurangkan (`.orderable`, `.comparable`,
++       `.subtractable`) berdasarkan instan tambatannya, sehingga kemunculan `Second` diurutkan
++       setelah `First` dan dua zona dibandingkan berdasarkan waktu absolut; masing-masing dari
++       ini, dan `#instant` itu sendiri, membutuhkan `RomanCalendar` dan `GapPolicy` dalam
++       cakupan. `Timespan` yang ditambahkan ke sebuah moment (`Timespan.momentAdd`) menerapkan
++       hari dan bulannya pada jam dinding serta jam, menit dan detiknya secara fisik, sehingga
++       `+ 1*Day` mempertahankan waktu lokal yang sama melintasi perubahan DST sedangkan
++       `+ 24*Hour` tidak. `Rrule[Moment]` mengekspansi aturan pengulangan dalam zona awalnya, dan
++       interpolator `ts"…"` membangun moment dari literal ISO 8601 berzona.
+
+@ 0 20 0 10dbd27e9234ca8c1ffda49ac8fd916f
++   entry .generic   moment sebagai milidetik epoch dari instannya, melintasi `Instants`
++       Given `Abstractable across Instants to Long`, yang memungkinkan sebuah moment diserahkan
++       ke API mana pun yang menerima instan generik. Ia menambatkan moment dengan `#instant`,
++       sehingga membutuhkan `RomanCalendar` dalam cakupan (dan menggunakan `GapPolicy` bawaan).
++   entry .orderable   moment diurutkan berdasarkan instan tambatannya
++       Membutuhkan `RomanCalendar` dan `GapPolicy` dalam cakupan, karena perbandingan menambatkan
++       kedua sisi. Kemunculan `Second` dari jam yang berulang lebih akhir daripada `First`, dan
++       dua moment pada zona berbeda dibandingkan berdasarkan waktu absolut, bukan berdasarkan
++       field jam dindingnya.
++   entry .comparable   `Comparable` waktu eksekusi untuk moment, berdasarkan instan tambatan
++       Padanan waktu eksekusi dari `.orderable`, digunakan oleh pengurutan dan oleh
++       `Period[Moment]`; membutuhkan `RomanCalendar` dan `GapPolicy` dalam cakupan.
++   entry .subtractable   `later - earlier`: `Duration` fisik di antara dua moment
++       Selisih dua instan tambatan, dalam detik, sehingga mematuhi DST (jam yang dilompati oleh
++       jam tidak dihitung) dan, di bawah interpretasi penghitungan lini waktu `Unix`, detik
++       kabisat. Membutuhkan `RomanCalendar` dan `GapPolicy`.
++   entry .showable   menampilkan moment sebagai tanggal-waktu ISO 8601 berzona, `2024-01-01T01:00:00Z`
++       Bentuknya adalah `yyyy-MM-ddTHH:mm:ss` diikuti oleh offset zona pada instan itu
++       (`Z`, `+01:00`, …); detik kabisat yang disisipkan ditampilkan sebagai detik keenam puluh
++       satu, `:60`. Membutuhkan `RomanCalendar` dan `GapPolicy` dalam cakupan untuk menemukan
++       offset.
++   entry .Error   dimunculkan ketika tanggal, waktu atau moment tidak valid
+
+@ 0 3 0 1e308f61459fa9bd0be797c92ef9fc15
++         Galat `↯/s.73.3`: _the date was not valid because `reason`_, dengan nomor alasan sebagai
++         subkode. Ini adalah galat untuk seluruh kosakata tanggal-dan-waktu, bukan hanya untuk
++         `Moment`: `Date(year, month, day)`, `Month(index)`, `Calendar#jdn`, `WeekDate(…)`,
+
+@ 0 3 0 04894237cfcad03f07b2e4ae49af448f
++         `OrdinalCalendar(year, dayOfYear)`, `Rfc1123.parse` dan dekoder instan ISO 8601
++         memunculkannya, dan `Monthstamp - day` yang dihitung pada waktu eksekusi melewati
++         `Calendar#jdn`, yang juga memunculkannya. Dibangun dengan `Moment.Error(_.Gap)`, yang
++         juga menangkap `Diagnostics`.
+
+@ 0 3 0 13c9b9ea5c9f83ca10f0acd744bb6898
++       Cara sebuah bulan *ditampilkan* adalah sebuah pilihan: `.showable` membutuhkan `Months`
++       dalam cakupan, yang diimpor dari paket `monthFormats` (`englishMonths`,
++       `englishShortMonths`, `frenchMonths`, `numericMonths`, …).
+
+@ 0 4 0 005aa1c56e1fe6131ae6a8c220193b20
++   entry .all   kedua belas bulan secara berurutan, sebagai `Array`
++   entry .apply   bulan pada indeks yang dihitung dari satu, atau berdasarkan nama tiga hurufnya
++       `Month(3)` adalah `Mar`; `Month(t"Mar")` sama, berdasarkan nama case enum. Indeks di luar
++       1 sampai 12, atau nama yang bukan case, memunculkan `Moment.Error` dengan alasan
+
+@ 0 26 0 017fd5eaa4a6b3c017efde75ef54b323
++   entry .unapply   ekstraktor untuk indeks yang dihitung dari satu dan untuk nama tanpa membedakan huruf besar-kecil
++       `case Month(month)` mencocokkan `Int` dari 1 sampai 12 atau `Text` seperti `t"mar"` atau
++       `t"MAR"` (nama diubah menjadi huruf kecil lalu dikapitalisasi sebelum dicari).
++   entry .multiplicable   `n*Month`: rentang waktu sebanyak `n` bulan kalender
++       Given `Int is Multiplicable by Month.type`, dalam cakupan implisit, yang menjadikan
++       `3*Month` sebuah `Timespan of Month.type`.
++   entry .monthOfYear   `year - month`: sebuah `Monthstamp`, seperti `2024 - Jan`
++       Given `Int is Subtractable by Month to Monthstamp` yang memberi tipe pada `-` di antara
++       tahun dan bulan. Operatornya sendiri diekspansi melalui `.monthOfYearOp`, agar
++       `2024 - Jan - 15` masih dapat melihat tahun dan bulan literalnya.
++   entry .MonthOfYear   bentuk inline dari `year - month`, yang menjaga literal tetap terlihat oleh `Monthstamp - day`
++       Biasanya tidak disebutkan: `.monthOfYearOp` menyediakannya. Setelah di-inline,
++       `2024 - Jan` adalah konstruksi literal `Monthstamp(Year(2024), Jan)`, dan itulah yang
++       memungkinkan operator `Monthstamp - day` memeriksa `2024-Feb-30` saat kode dikompilasi.
++   entry .monthOfYearOp   given inline dari `.MonthOfYear`
++   entry .showable   menampilkan bulan menurut `Months` dalam cakupan
++       Membutuhkan `Months`, diimpor berdasarkan nama dari `monthFormats`; tidak ada bawaan,
++       sehingga sebuah `Month` tidak dapat ditampilkan tanpa memilih salah satunya.
++   entry .subtractable   `month - day`: sebuah `Anniversary`, seperti `Mar - 14`
++       Given `Month is Subtractable` dengan `Operand = Int` dan `Result = Anniversary`, yang
++       merupakan cara hari dari `2024-Mar-14` melekat pada bulannya. Hari tidak diperiksa di
++       sini: `Anniversary` diterapkan pada sebuah tahun sebelum tanggal ada.
++   entry #numerical   nomor bulan yang dihitung dari satu, dengan `Jan` sebagai 1
++   entry #offset   jumlah hari dalam tahun sebelum bulan ini dimulai, pada tahun biasa atau tahun kabisat
++       `Feb.offset(false)` adalah 31; `Mar.offset(true)` adalah 60. Kalender menggunakannya untuk
++       menghitung nomor hari Julian dari tahun, bulan dan hari.
+
+@ 0 6 0 0c86db486b86647816301c3176020c4d
++       Aritmetika dalam bulan dan tahun utuh menjaga hasilnya tetap berpresisi bulan:
++       `(2024 - Nov) + 3*Month` adalah `2025 - Feb`, `(2024 - Jun) + 1*Year` adalah `2025 - Jun`,
++       dan mengurangkan sebuah `Timespan` mundur dengan cara yang sama; hari, jam dan komponen
++       yang lebih halus dari rentang itu diabaikan. Sebuah monthstamp ditampilkan (dengan
++       `Months`, `Date.Separation`, `Endianness` dan `Years` dalam cakupan) sebagai `Mar.2024`
++       atau `2024.Mar`, menurut endianness. Given-given ini berada bersama given milik
++       `Timestamp`, dalam cakupan implisit tipe yang mendasarinya.
+
+@ 0 11 0 1c3611d653f4084d15ae3b6df2dd73cb
++   entry .apply   `Monthstamp(year, month)`: hari pertama bulan tersebut, sebagai stamp berpresisi bulan
++       Menghitung nomor hari Julian Gregorian untuk tanggal satu bulan itu; operator
++       `2024 - Jan` mencapai ini melalui `Month.monthOfYear`.
++   entry .MonthstampSubtraction   `-` inline yang mengubah `monthstamp - day` menjadi `Date`, diperiksa pada waktu kompilasi
++       Biasanya tidak disebutkan: given `monthstampSubtraction` menyediakannya. `op`-nya adalah
++       makro yang, ketika tahun, bulan dan hari berupa literal dan `RomanCalendar` dalam cakupan
++       adalah kalender yang dikenal, memvalidasi tanggal saat kode dikompilasi dan berhenti pada
++       tanggal tidak valid seperti `2012-Feb-30`; operan yang bukan literal, atau kalender yang
++       tidak dikenali, menjadi galat kompilasi yang menyebutkannya.
++       `Monthstamp.monthstampSubtractable`, saksi `Subtractable` biasa, melakukan panic alih-alih
++       memunculkan galat jika `subtract`-nya dipanggil langsung dengan hari yang tidak dimiliki
++       bulan itu.
+
+@ 0 1 0 015eac831cd02bb21017e08dd17b5301
++ entry .Recurrence   interval berulang ISO 8601, `R5/2024-01-01/P1D`: awal, periode, dan jumlah opsional
+
+@ 0 6 0 0b4c1154e7328b8c0e8d70423d72d22f
++       Sebuah `Recurrence` adalah peristiwa yang berulang dengan irama tetap dari suatu awal:
++       `start`, `start + period`, `start + 2·period`, … sebanyak `repetitions` kemunculan, atau
++       selamanya ketika `repetitions` adalah `Unset` (`R/` polos dalam ISO). Periode
++       mempertahankan tipenya, sehingga kemunculan-kemunculannya dijumlahkan dengan benar —
++       `1*Month` mematuhi bulan kalender (dan karena itu membutuhkan `Calendar` dan
++       `Disambiguation` dalam cakupan untuk dibangkitkan), `8*Hour` adalah rentang fisik yang
++       tetap — itulah sebabnya pengulangan diberi tipe oleh keduanya:
++       `Recurrence of Date by (Timespan of Month.type)`.
+
+@ 0 7 0 1566397194345b3d157466b1634a7a8f
++       Ia bersifat `Recurrent` (`.recurrent`), sehingga `occurrences`, `until`, `within` dan
++       `following` berlaku untuknya. Perhatikan perilaku akhir bulan: pengulangan bulanan dari
++       tanggal 31 bergeser di bawah `monthEnds.clampMonthEnd` (31 Jan, 29 Feb, 29 Mar, …) karena
++       setiap kemunculan ditambahkan ke kemunculan sebelumnya, sedangkan `Rrule` berjangkar ulang
++       ke hari awal dan melewati bulan-bulan yang tidak memilikinya. Bentuk teks: `#encode` dan
++       `.decodable` adalah bentuk transmisi ISO, interpolator `rec"…"` memeriksa literal saat kode
++       dikompilasi, dan `show` mendeskripsikan pengulangan dalam bahasa yang dipilih oleh
++       `Locale` dalam cakupan.
+
+@ 0 13 0 1e28fd2be32ac37f00fc3eba31fdc39d
++   entry .apply   `Recurrence(start, period, repetitions = Unset)`: pengulangan yang diberi tipe oleh awal dan periodenya
++   entry .encodable   teks interval berulang ISO 8601, `R3/2024-01-01/P1M`
++       `R`, jumlah pengulangan jika ada, pengodean milik awal itu sendiri, dan periode sebagai
++       durasi ISO 8601, dipisahkan oleh `/`. Membutuhkan tipe awal yang `Encodable in Text`.
++   entry .inspectable   bentuk interval berulang yang sama, dari inspeksi bagian-bagiannya
++       Tersedia untuk tipe awal apa pun yang `Inspectable`, dan tidak membutuhkan konteks
++       `Locale` yang dibutuhkan `Showable`; inilah yang dicetak oleh laporan tes.
++   entry .decodable   mengurai `R[n]/<start>/<period>` sebagai pengulangan dengan tipe periode yang disebutkan
++       Penguraian menghapus informasi radix tempat periode itu berada, sehingga pemanggil
++       menyebutkannya dalam tipe: `text.as[Recurrence of Date by (Timespan of Month.type)]`.
++       Tipe radix yang tidak cocok salah membaca durasi, jadi sebutkan radix yang digunakan oleh
++       data. Membutuhkan taktik untuk `Recurrence.Error` (teks cacat), `Moment.Error` (awal) dan
++       `Timespan.Error` (periode).
+
+@ 0 5 0 03ca5d80fed4ab6612b57af3e9669902
++       Bentuk teks: `encode` dan `inspect` adalah durasi ISO 8601 (`P1Y2M3DT4H5M6S`, `PT0S` untuk
++       rentang kosong), `as[Timespan]` mengurainya, `dur"…"` memeriksa literal, dan `show` —
++       diaktifkan dengan mengimpor `timespanFormats.englishRelativeTimespan` atau saudaranya
++       dalam bahasa Prancis, Jerman atau Spanyol, bersama sebuah `Locale` — membaca rentang
++       relatif terhadap sekarang: _in 18 minutes_, _8 minutes ago_, _just now_.
+
+@ 0 18 0 0b465de47e9af3c6119f8b45c56563e2
++   entry .apply   `Timespan(years = 1, days = 3)` dengan jumlah bernama, atau `Timespan(radix, n)` untuk satu radix
++       Konstruktor case class menerima salah satu dari `years`, `months`, `weeks`, `days`,
++       `hours`, `minutes` dan `seconds` berdasarkan nama, dengan bawaan nol. `Timespan(Month, 3)`
++       adalah builder satu-radix di balik `3*Month`, bertipe `Timespan of Month.type`.
++   entry .inspectable   durasi ISO 8601, `P1Y2M3DT4H5M6S`, sebagai bentuk inspeksi
++       Mengidentifikasi diri sendiri dan lengkap (komponen yang tidak ditulis bernilai nol), serta
++       tidak membutuhkan konteks `Locale` yang dibutuhkan `Showable` relatif; mencakup tipe
++       `Timespan of X` yang diperhalus.
++   entry .encodable   durasi ISO 8601 sebagai bentuk terkode
++       Komponen nol dihilangkan, rentang yang seluruhnya nol adalah `PT0S`, pekan ditulis `W`
++       bersama komponen tanggal lainnya, dan detik pecahan mempertahankan titik desimal.
++   entry .decodable   mengurai durasi ISO 8601, memunculkan `Timespan.Error` untuk hal lain
++       `t"P1Y2M3DT4H5M6S".as[Timespan]` membutuhkan `Tactic[Timespan.Error]`. Parser yang sama
++       mendukung interpolator `dur"…"` pada waktu kompilasi.
++   entry .interpolable   literal `dur"P1Y2M3DT4H5M6S"`, divalidasi saat kode dikompilasi
++       Dicapai melalui ekstensi `dur` pada `StringContext`; durasi yang cacat menjadi galat
++       kompilasi.
++   entry .Error   dimunculkan ketika teks bukan durasi ISO 8601
+
+@ 0 29 0 11ad1e15bf98dc6d03ab98f0c32f1a3b
++         Galat `↯/s.73.4`: _`text` is not a recognized duration_, dimunculkan oleh `.decodable`.
++         Durasi bukanlah moment, sehingga ia memiliki galatnya sendiri alih-alih alasan
++         `Moment.Error`.
++     entry #text   teks yang tidak dapat diurai
++   entry .addable   `span + span`: menjumlahkan setiap komponen, dengan himpunan radix diiriskan dalam tipe
++   entry .subtractable   `span - span`: mengurangkan setiap komponen, dengan himpunan radix diiriskan dalam tipe
++   entry .multiplicable   `span*n`: setiap komponen diskalakan dengan sebuah `Int`
++   entry .quantityAddable   `span + quantity`: memasukkan kuantitas fisik detik ke dalam rentang
++       Menerima `Quantity` apa pun yang dapat dinormalisasi menjadi detik (`3*Second`,
++       `500*Milli(Second)`), dan menambahkan `Seconds[1]` ke himpunan radix rentang itu.
++   entry .quantitySubtractable   `span - quantity`: mengeluarkan kuantitas fisik detik dari rentang
++   entry .generic   rentang beraturan sebagai nanodetik melintasi `Durations`, ke dua arah
++       Given `Abstractable & Instantiable across Durations`, untuk rentang tanpa radix bulan atau
++       tahun: pekan dan hari dihitung sebagai 7 dan 1 hari yang masing-masing 86 400 detik.
++       Rentang yang dibangun dari nanodetik kembali hanya sebagai detik.
++   entry .dateRegular   `date + span` untuk rentang tanpa bulan atau tahun: sejumlah tetap hari utuh
++       Pekan dihitung tujuh hari; jam, menit dan detik tidak menggeser tanggal. Tidak membutuhkan
++       kalender atau kebijakan.
++   entry .dateYear   `date + span` untuk rentang berisi tahun tetapi tanpa bulan, di bawah `Calendar` apa pun dan sebuah `Disambiguation`
++       Memajukan tahun utuh, mempertahankan bulan, dan menyelesaikan hari yang tidak dimiliki
++       tahun tujuan (29 Februari) melalui `Disambiguation` dalam cakupan, lalu menambahkan hari
++       dan pekan.
++   entry .dateMonths   `date + span` untuk rentang berisi bulan, di bawah `Calendar` yang `MonthUnit`-nya adalah radix tersebut
++       Membutuhkan `Calendar` dalam cakupan yang `MonthUnit`-nya adalah radix bulan rentang itu —
++       sehingga bulan Gregorian hanya dapat ditambahkan ke tanggal Gregorian, bulan Persia ke
++       tanggal Persia — dan sebuah `Disambiguation`. Tahun ditambahkan terlebih dahulu, lalu
++       bulan satu per satu, berputar pada jumlah bulan masing-masing tahun (sehingga tahun
++       kalender Ibrani yang bervariasi tetap berfungsi), lalu hari dalam bulan diperiksa: hari
++       yang tidak dimiliki bulan tujuan, atau yang berada dalam celah peralihan suatu rezim,
++       diselesaikan oleh kebijakan — dijepit ke akhir bulan di bawah `monthEnds.clampMonthEnd`,
++       dibawa ke bulan berikutnya di bawah `overflowMonthEnd`, atau dimunculkan sebagai
++       `Moment.Error` di bawah `raiseMonthEnd`. Akhirnya hari dan pekan ditambahkan.
+
+@ 0 6 0 1271d6dd565c75d310d1c69f21baaf39
++       ISO 8601 melabeli tanggal bukan berdasarkan bulan, melainkan berdasarkan
++       `(week-year, week, weekday)`: pekan berlangsung dari Senin sampai Minggu, pekan 1 adalah
++       pekan yang memuat 4 Januari (Kamis pertama dalam tahun itu), dan tanggal di dekat batas
++       tahun dapat termasuk dalam tahun-pekan sebelumnya atau berikutnya — 1 Januari 2000, hari
++       Sabtu, adalah pekan 52 tahun 1999. Ini bukan `Calendar` (tidak memiliki bulan), melainkan
++       pelabelan atas tanggal Gregorian, sehingga `RomanCalendar` bersifat kontekstual.
+
+@ 0 4 0 1c0e971cb3e515d61e176c6e7cfa9678
++ entry .WasiClockApi   tipe antarmuka jam WASI: `Interface in Wit at "/aviation/clocks.wit"`
++     Definisi WIT yang menjadi acuan pemeriksaan tipe given jam Wasm, dan yang dirujuk oleh
++     materializer `call` untuk id modul setiap fungsi. `wasiApis.wasiClockApi` adalah satu-satunya
++     nilainya. Bagian dari `aviation.wasi`.
+
+@ 0 8 0 1107625ceef45c1f00a80327de407592
++       Di `aviation.wasi`. Di JVM, `Clock.current` dan `MonotonicClock.current` bawaan berada
++       dalam cakupan implisit dan tidak ada yang perlu diimpor; komponen Wasm tidak memiliki
++       `System.currentTimeMillis`, sehingga ia mengimpor salah satu given ini berdasarkan nama,
++       bersama `wasiApis.wasiClockApi`, lalu `now()`, `today()` dan `monotonic()` membaca jam
++       host WASI. Kedua given bersifat `inline`, sehingga impor komponen Wasm terwujud di situs
++       pengimpor, yang harus dikompilasi untuk target Wasm; catatan kompiler bahwa kelas anonim
++       diduplikasi di setiap situs inline memang sudah diperkirakan, dan aplikasi yang
++       di-link dengan WASI men-summon masing-masing sekali.

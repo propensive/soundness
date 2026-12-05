@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 17 0 1858f1a4a776fbd616e0f7a0f3fabda0
++ column  Kode
++ column  Alasan
++ column  Makna
++ column  Pesan
++ column  Penyelesaian
++ row  `↯/s.100.4.1`  `Empty`  Nilainya kosong.  `↯/s.100.4.1 the email address is not valid because it is empty`  Berikan alamat yang tidak kosong.
++ row  `↯/s.100.4.2`  `InvalidDomain`  Bagian domain bukan hostname yang valid dan bukan pula literal IP yang valid.  `↯/s.100.4.2 the email address is not valid because the domain is not a valid hostname: the character _ is not allowed in a hostname`  Perbaiki sintaksis domain; lihat varian `HostnameError`/`IpAddress.Error` di dalamnya untuk detailnya.
++ row  `↯/s.100.4.3`  `LongLocalPart`  Bagian lokal melebihi 64 karakter.  `↯/s.100.4.3 the email address is not valid because the local part is more than 64 characters long`  Perpendek bagian lokal menjadi paling banyak 64 karakter.
++ row  `↯/s.100.4.4`  `TerminalPeriod`  Bagian lokal diakhiri dengan titik.  `↯/s.100.4.4 the email address is not valid because the local part ends in a period, which is not allowed`  Hapus titik di akhir.
++ row  `↯/s.100.4.5`  `SuccessivePeriods`  Bagian lokal berisi dua titik yang berdampingan.  `↯/s.100.4.5 the email address is not valid because the local part contains two adjacent periods`  Hapus salah satu titik, atau beri tanda kutip pada bagian lokal jika titik berurutan memang diperlukan.
++ row  `↯/s.100.4.6`  `InitialPeriod`  Bagian lokal diawali dengan titik.  `↯/s.100.4.6 the email address is not valid because the local part starts with a period, which is not allowed`  Hapus titik di awal.
++ row  `↯/s.100.4.7`  `UnescapedQuote`  Sebuah tanda kutip ganda dalam bagian lokal tidak di-escape.  `↯/s.100.4.7 the email address is not valid because the local part contains a quote character which is not escaped`  Escape tanda kutip dengan garis miring terbalik, atau gunakan bagian lokal yang dikutip dengan benar.
++ row  `↯/s.100.4.8`  `UnclosedQuote`  Bagian lokal yang dikutip tidak memiliki tanda kutip penutup.  `↯/s.100.4.8 the email address is not valid because the quoted local part has no closing quote`  Tambahkan `"` yang hilang.
++ row  `↯/s.100.4.9`  `MissingDomain`  Alamat tidak memiliki bagian domain.  `↯/s.100.4.9 the email address is not valid because the domain is missing`  Tambahkan `@` diikuti domain di bagian akhir.
++ row  `↯/s.100.4.10`  `MissingAtSymbol`  Alamat tidak berisi `@`.  `↯/s.100.4.10 the email address is not valid because the at-symbol is missing`  Sisipkan `@` di antara bagian lokal dan domain.
++ row  `↯/s.100.4.11`  `UnclosedIpAddress`  Domain diawali dengan `[` tetapi tidak diakhiri dengan `]`.  `↯/s.100.4.11 the email address is not valid because the domain begins with [ but does not end with ]`  Tutup literal IP dengan `]`.
++ row  `↯/s.100.4.12`  `InvalidChar`  Bagian lokal berisi karakter yang tidak diizinkan.  `↯/s.100.4.12 the email address is not valid because the local part contains the character > which is not allowed`  Hapus karakter yang bermasalah, atau beri tanda kutip pada bagian lokal agar karakter itu diizinkan.

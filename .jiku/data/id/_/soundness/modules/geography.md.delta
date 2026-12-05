@@ -1,0 +1,240 @@
+jiku 2 language
+
+@ 0 1 0 1cb1c9e7190f4e44031b7c5e901edb35
++ ## Geografi
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 1 0 191eb9e7a78ad17d17f8a15a9983699c
++ Sudut, posisi di Bumi, dan kompas adalah nilai bertipe.
+
+@ 0 3 0 0611b8e9eade1568081e0c491c25c398
++ Sebuah `Angle` adalah kuantitas sudut yang sesungguhnya. Ia dibangun dalam derajat atau radian,
++ dijumlahkan dan diskalakan dengan wrapping, dan dinormalisasi ke nilai pokok. Ia bukan angka
++ telanjang yang satuannya hanya bergantung pada ingatan.
+
+@ 0 4 0 136c6b6ea18825111297d3b18fe7d912
++ Sebuah `Location` adalah lintang dan bujur, dikemas menjadi satu nilai. Arah, jarak sudut, dan
++ [geohash](https://en.wikipedia.org/wiki/Geohash) dihitung darinya, dan sebuah arah ditampilkan
++ sebagai titik pada [mawar kompas](https://en.wikipedia.org/wiki/Compass_rose) dengan 4, 8, atau 16
++ titik.
+
+@ 0 1 0 0047251cb32ed50301413b63f211f3e3
++ ### Tentang sudut dan posisi
+
+@ 0 5 0 0d9002be5f478b980278138be258d343
++ Bug tertua dalam kode geometris adalah satuan sudut: sebuah `Double` yang diperlakukan satu fungsi
++ sebagai derajat, dan fungsi lain sebagai radian, tanpa apa pun dalam tipe yang memutuskan di
++ antara keduanya. Sudut juga berputar balik, karena 370° adalah 10°, dan kode yang melupakannya
++ mengakumulasi rotasi yang dibandingkan sebagai tidak sama padahal seharusnya sama. Posisi
++ mewarisi kedua masalah itu dua kali lipat, sekali untuk setiap koordinat.
+
+@ 0 5 0 1e50e73294f56581165e2e5d4c907e32
++ Di sini sudut adalah tipe tersendiri. Ia dibangun melalui satuannya, dan aritmetikanya berputar
++ balik, sehingga angka telanjang tidak pernah mewakili sudut. Sudut dan lokasi yang merupakan
++ nilai berdimensi, bukan double telanjang, menyingkirkan
++ [keadaan mustahil](../../philosophy/impossible-states.md): lintang tidak dapat dijumlahkan dengan
++ jarak.
+
+@ 0 3 0 01cea1987c83e0661fd726adb5b61e98
++ Semuanya berasal dari paket `soundness`. Bentuk tekstual sebuah sudut, yaitu derajat dengan `°`,
++ adalah given bernama yang diimpor di sampingnya, dan impor terakhir memungkinkan contoh-contoh
++ mencetak hasilnya:
+
+% 2 1 0 1ac8246fb79068c101a1474fc737cb6e
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 1914c57b5f7a7a7700823cf0d609cd72
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 0db0c06d75e0c3f10e114e9218d30cb6
++ ### Sudut
+
+@ 0 2 0 0ccfae428d28bcba0616ad7ff278ecb0
++ Sebuah sudut ditulis melalui satuannya, dengan mengalikan konstanta `Degree`, atau dengan
++ ekstensi `.deg`, atau dengan `.rad` untuk radian. Ia dibaca kembali dalam satuan mana pun:
+
+% 2 1 0 1b62a73832d79e8617e7c7520af5a530
+
+% 0 1 0 187ffba8884a33521fb9653a5ebfc4ff
+
+% 1 1 0 176c034b42b7463909ae12eaadc0d624
+
+% 3 1 0 153e1ef292b4dc640cd75b700f5678df
+
+% 4 1 0 1fa31d6ceb5186850ec561841979c337
+
+% 5 1 0 075669a18f859f9a12b1026b7fd50ef5
+
+% 0 1 0 1933b2b6b42a3d0a1a88828efaea77e4
+
+% 0 1 0 0b4603ea2ed205e40f34499746c32411
+
+% 1 1 0 05ea5182b1fdb68412d5c640788910fd
+
+@ 0 2 0 132478bb06a3146f0f682384a372508d
++ Aritmetika berputar balik, sebagaimana sudut. Dua bentuk normal tersedia: `principal`, dalam
++ `[0°, 360°)`, dan `canonical`, dalam `[−180°, 180°)`:
+
+% 2 1 0 194c4ba51272945d1f7f64ae5de37813
+
+% 3 1 0 0ebd29f62f0e8167050c3c101dcc1b33
+
+% 4 1 0 1bcc5af2042a3d4f15100957ea4df389
+
+% 0 1 0 1ed82d01ad7eb66f12d18d916e31cd29
+
+% 0 1 0 0cd79d4084a63f570281b757088a4b1e
+
+% 1 1 0 1eed2a3d8aef6e1a1c1ba35302141eca
+
+@ 0 2 0 19b178b5b39c26cb0af7ecbddf350bcc
++ [SVG](svg.md#transforms) memutar figur dengan sudut-sudut ini, dan
++ [Warna](colors.md#adjusting) memutar rona dengannya.
+
+@ 0 1 0 16712b195ef57cfe0fe951347dc8c788
++ ### Titik kompas
+
+@ 0 2 0 0483fb5b3a5cbd7a0380812ea25ec635
++ Sebuah sudut di-resolve ke titik terdekat pada mawar kompas. Jumlah titik dipilih sebagai
++ argumen tipe:
+
+% 2 1 0 163ddbc336a9850f0b6d051d4b92c3ae
+
+% 3 1 0 17ef8a49e6375d2004721b5a16807231
+
+% 4 1 0 17a68b8048d1f119101c0c5b394e9dd9
+
+% 0 1 0 128d4a0e4742a197108843ce58d89127
+
+% 0 1 0 025c3e7890a942801a45ebe28af13e7c
+
+% 0 1 0 0b4a9553b72323801ad96596de0e2022
+
+% 1 1 0 1492f4ae74863b7f021172b6416b615e
+
+@ 0 2 0 116dc166fdb5089f05983b30c234307f
++ Arah-arah angin adalah enumerasi biasa, sehingga sebuah arah dapat dicocokkan, disimpan, dan
++ ditampilkan seperti nilai lainnya:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 3 0 028180626bb64a6202e393f77a93e441
++ column  Mawar
++ column  Di-resolve menjadi
++ column  Given arah
+
+% 0 1 0 15f299da648688b61ff420774ebbeaee
+
+@ 0 2 0 1eeb28b008f14c771c3cffb4d93ef4b7
++ row  `Compass[8]`  `CardinalWind` atau `IntercardinalWind`, menambahkan `Northeast`, `Southeast`, `Southwest`, `Northwest`  `compassBearings.eightPointCompassBearing`
++ row  `Compass[16]`  salah satu dari itu atau sebuah `HalfWind`, menambahkan `NorthNortheast`, `EastNortheast`, dan enam lainnya  `compassBearings.sixteenPointCompassBearing`
+
+% 1 1 0 065f2ffd842ce19a0b830bb5531b575f
+
+@ 0 4 0 0d5083dc72f991f612c4ac0b7925765e
++ Jumlah titik adalah argumen tipe, bukan parameter pada waktu eksekusi, sehingga *tipe* dari arah
++ yang telah di-resolve menyatakan dari mawar mana ia berasal. Sebuah `CardinalWind` tidak dapat
++ diteruskan di tempat `HalfWind` enam belas titik diharapkan, dan match pada arah empat titik
++ bersifat exhaustive atas empat case, bukan enam belas.
+
+@ 0 4 0 1fb7baa6f9d260f11e9a566092a61a78
++ Mawar dengan jumlah titik yang berbeda ditambahkan dengan mengimplementasikan `Directional`, yang
++ memiliki satu metode, dari sudut ke sebuah nilai. Domain dengan sektor-sektornya sendiri, seperti
++ mawar angin dua belas titik, atau radar dengan enam puluh, karenanya memakai mesin `Compass` yang
++ sama.
+
+@ 0 1 0 0a972ece765649510296f96c154598f1
++ ### Lokasi
+
+@ 0 4 0 13320a44f36096270135c1107987db9e
++ Sebuah `Location` memasangkan lintang dan bujur, yang dibangun dari sudut. Ia menjawab
++ pertanyaan-pertanyaan geografis: arah awal menuju lokasi lain, pada kompas mana pun yang diminta,
++ jarak sudut antara dua titik sepanjang lingkaran besar, dan geohash dari posisi tersebut, hingga
++ presisi yang dipilih:
+
+% 2 1 0 078c63a1efce3add1db7e5279b3ddf4a
+
+% 0 1 0 053c063dc083b683099b9d5ef9ca2f48
+
+% 0 1 0 06b90e2526d7f72b175f7491d9275bec
+
+% 0 1 0 01a19e5c90c194c406108a9b13a3325b
+
+% 1 1 0 055c8ac47b95d4b31c1b8a63ac56f03c
+
+% 3 1 0 0f2010fac39e8515009568d0203b5fb9
+
+% 4 1 0 16d9bd297978fbaf095ab59a76d46d42
+
+% 5 1 0 0968f1ced10abcfa056f8df2de2bb902
+
+% 0 1 0 1891db9a6cb390bf0484eadc64046aa5
+
+% 0 1 0 17505cf38dad704c01f31972241b2f0f
+
+% 0 1 0 0e9c0387e8523ae1190a5a8e9f815eb4
+
+% 1 1 0 175208e00d06c7f910bd8fd8f87c2acf
+
+@ 0 5 0 167c2f46d097985213a3679a77dc2ff5
++ Jarak permukaan itu sendiri adalah sebuah `Angle`: bagian dari lingkaran besar yang terletak di
++ antara titik-titik itu. Ia dikalikan dengan jari-jari sebuah planet untuk memberikan sebuah
++ [panjang](quantities.md), yang menjaga geometri tetap terpisah dari pilihan bola. Perhitungan di
++ Bumi, dan perhitungan yang sama di Mars, hanya berbeda pada jari-jari pengalinya.
+
+@ 0 5 0 0e24379a0c6f4ade042e71312b1645b9
++ Sebuah `Location` disimpan sebagai pasangan sudut fixed-point yang dikemas, bukan sebagai dua
++ double yang di-box, sehingga koleksi posisi hanya memerlukan satu word mesin per posisi. Tipe
++ yang memiliki posisi, seperti kota, stasiun, atau foto, menyediakan instans `Locatable`, dan
++ kemudian diterima di mana pun sebuah lokasi diterima. Karena itu operasi geografis berlaku
++ langsung pada nilai-nilai domain, tanpa perlu mengekstrak koordinatnya terlebih dahulu.
+
+@ 0 5 0 12eb353d738bc611188fb59aad9f4479
++ Geohash adalah encoding base-32 yang lazim, dan memiliki sifat yang penting. Dua lokasi yang
++ berdekatan biasanya berbagi prefiks yang sama, sehingga kueri berdasarkan prefiks adalah
++ pencarian kasar berdasarkan kedekatan. "Biasanya" adalah kata yang jujur. Batas-batas sel
++ encoding berarti bahwa dua titik di kedua sisi sebuah batas tidak berbagi apa pun, dan karena
++ itulah prefiks geohash adalah penyaring pertama, bukan jawaban.
+
+@ 0 1 0 023fdae3f55e53900edbc0854f7a58a6
++ ### URI Geo
+
+@ 0 4 0 17c6eb1b46e5d82e1b89c10d062b0cf2
++ Sebuah lokasi berpindah dalam bentuk teks sebagai URI `geo:`, menurut
++ [RFC 5870](https://datatracker.ietf.org/doc/html/rfc5870), dengan ketinggian dan ketidakpastian
++ opsional. Sebuah `Geolocation` didekode dari teks seperti itu, dan dikodekan kembali. URI yang
++ cacat memunculkan galat bertipe yang menyebutkan kesalahannya:
+
+% 2 1 0 1fc2d0218e20a79203a95fdfb7cda523
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 1e7348613aea8898049d11d66a5bc69d
+
+% 1 1 0 1e45168b0c914e2518410249240bb445
+
+% 3 1 0 0f65a35b4730d36f044a3870086d35b5
+
+% 4 1 0 032e2979bb4414341645c30efec28c5c
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 0ab818b831970cfe1797e9e9f05cdcd4
+
+% 1 1 0 128ca919e2c4e64f04362ff9b21613d6
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 3 0 0332d5fac5b807221a2758112c6e35f0
++ - [Kuantitas](quantities.md) menjelaskan panjang yang menjadi satuan pengukuran jarak.
++ - [Alamat jaringan](network-addresses.md) menjelaskan jenis-jenis URI lainnya.
++ - [Base encoding](base-encoding.md) mencantumkan alfabet Geohash di antara alfabet Base32-nya.

@@ -1,0 +1,59 @@
+jiku 2 language
+
+% 0 1 0 0702c275c81c2631169346d84dd87197
+
+@ 0 2 0 1b7c2e545b0c877604a36200f767531b
++ 값이 없거나 타입이 잘못되어 JSON 값에 접근하는 데 실패할 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 4 0 08288c06b39fc31e0c3e2e66a8479732
++ Jacinta의 `Json` API는 파싱된 값에 필드, 인덱스, 타입으로 직접 접근할 수 있게 합니다. 요청한
++ 접근을 충족할 수 없으면 이 오류가 던져집니다. 메시지는 `could not access the value because
++ $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 07e3079a420cceed1dd991c63c789795
+
+@ 0 1 0 1aa88ae5f4e9802f0471249b6a9be1c1
++ 인덱스 접근이 JSON 배열의 끝을 넘어선 위치를 가리켰습니다.
+
+@ 0 1 0 12a1633ec386435004541d5e5696ba15
++ **예시.** `[↯/s.106.1.1] could not access the value because the array index is out of range`
+
+@ 0 2 0 098838871a3fe9d610266c0f34b2287d
++ **해결 방법.** 인덱싱하기 전에 배열 길이를 확인하거나, 선택적 접근자를 사용하십시오.
+
+% 0 1 0 058acc05cd936a811b90bc7c8246330c
+
+@ 0 2 0 0b6b35f812399e1e0847339d6c160e5c
++ 타입이 지정된 접근자를 썼지만 값의 실제 원시 타입이 다릅니다.
+
+@ 0 1 0 153c56563ef6e717077713d7fa9b60bc
++ **예시.** `[↯/s.106.1.2] could not access the value because the JSON value had type string instead of number`
+
+@ 0 2 0 1428b3d4318a6b1f0f97093965115414
++ **해결 방법.** JSON 값의 실제 타입에 맞는 접근자를 사용하거나, 읽기 전에 값을 강제 변환하거나
++ 변환하십시오.
+
+% 0 1 0 0d1b9340430241f40f7e9365f68981be
+
+@ 0 1 0 18066b39775845d318f999b6580c1cc2
++ 이름을 지정한 필드가 JSON 객체에 없습니다.
+
+@ 0 1 0 17d82c0547703f25019b87f570d931f5
++ **예시.** `[↯/s.106.1.3] could not access the value because the JSON value was not present`
+
+@ 0 2 0 1912f54d3fe52b5207d6fc517fef6620
++ **해결 방법.** 필드 이름과 대소문자를 확인하십시오. 필드가 정당하게 없을 수 있다면 선택적
++ 접근자를 사용하십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 2 0 16770e1089f703f405f7d25cd43467c5
++ - 소스: `lib/jacinta/src/core/jacinta.Json.scala`
++ - `↯/s.106.2` — JSON 포인터 해석 실패

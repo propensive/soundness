@@ -1,0 +1,1553 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0eca55478231cd681755d97e040abf5b
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0703e3a070cd7bc01df54db665f0e019
++ info   타입이 있는 값으로서의 외부 프로세스: 컴파일 타임에 검사되는 명령, 실행, 파이프, 타입으로 읽기
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 13247a613327a74b12951680c8ef47e2
++     _Guillotine_은 외부 프로그램을 실행합니다. 명령은 `Command`, 즉 중간에 셸이 없는 인자
++     리스트이며, `sh"…"` 보간자로 만듭니다. 이 보간자는 **코드가 컴파일되는 동안** POSIX 셸처럼
++     따옴표와 이스케이프를 파싱합니다. 닫히지 않은 따옴표는 컴파일 오류이고, 명령에 치환된 값은
++     그것이 놓이는 위치에 맞게 이스케이프되므로, 공백이 있는 파일 이름은 하나의 인자로
++     남습니다. 명령은 `|`로 `Pipeline`이 되며, 어느 쪽이든 `exec[T]()`로 동기적으로 실행할 수
++     있고, 이때 타입 매개변수가 프로세스의 출력을 읽는 방식을 정합니다. 또는 `fork[T]()`로
++     백그라운드에서 시작할 수 있으며, 이는 쓰고, 읽고, 기다리고, 중단하고, 강제 종료할 수 있는
++     `Job`을 반환합니다.
+
+% 2 1 0 1f7c49cb613e4e1800fcde1c7571ba8d
+
+% 3 1 0 12157c16342f038603162edf47cfdae6
+
+% 0 1 0 1fc8caa31dddf31c0d4ed3cae383aa63
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1daff35678ce6b8600453c8e520497ad
+
+% 0 1 0 043d0443a826aa590c585b4bb4438aa9
+
+% 0 1 0 088000bff55976160205a17be7016df9
+
+% 0 1 0 05e8ef5c4324c45c04c3b5660b04bdaf
+
+% 0 1 0 1775cfddb4b327010fc33934d4b86cfd
+
+% 1 1 0 09ac11102d47533c17e698dd4d4d9b20
+
+@ 0 8 0 0ad255ec85c296f5094ab34de0d8fd3d
++     모든 실행에는 네 가지 컨텍스트 값이 필요합니다. `WorkingDirectory`(프로세스의 작업
++     디렉터리, `workingDirectories.javaBaseWorkingDirectory`는 이 JVM의 것), `Environment`(그
++     변수들, `environments.javaBaseEnvironment`는 이 프로세스의 것을 물려받고,
++     `environments.emptyEnvironment`는 아무것도 주지 않으며, `variables(…)`는 어느 쪽에든
++     추가함), `Tactic[Exec.Error]`(`strategies.throwUnsafely`, 또는 `tend`/`mitigate` 블록),
++     그리고 `Exec.Event is Loggable`(`logging.silentLogging`, 또는 실제 로그)입니다. 각각이
++     정책을 선택하므로 어느 것도 `import soundness.*`로 들어오지 않습니다. `import pkg.*`는
++     given을 임포트하지 않으므로 각각을 이름으로 임포트합니다.
+
+@ 0 8 0 17a0bf97f9fac18612034b22bbaee711
++     `exec`와 `fork`의 결과 타입은 `Computable` 인스턴스가 있는 무엇이든 됩니다. `Text`와
++     `String`(프로세스가 끝날 때 읽는 표준 출력 전체), `List[Text]`와 `Chain[Text]`(출력의 줄들,
++     체인은 프로세스가 쓰는 대로 지연하여 당겨 옴), `Data`(원시 바이트), `Stderr`(텍스트로 된
++     표준 오류), `Exit`(종료 상태, `Exit.Ok` 또는 `Exit.Fail(code)`), `Unit`(기다린 뒤 출력을
++     버림), 그리고 모든 경로 타입(앞뒤 공백을 잘라 내고 디코딩한 출력)입니다. 이름이 POSIX
++     유틸리티인 명령은 타입 없이 적용할 수도 있으며(`sh"echo hi"()`), `PosixCommands`의
++     `Intelligible` given들이 명령이 함축하는 결과 타입을 고릅니다.
+
+@ 0 6 0 02ec33a044ebe91008ea9935fab54936
++     명령은 `Command#pty`로 의사 터미널 위에서 실행할 수도 있으며, 그러면 명령은 표준 스트림에서
++     터미널을 발견하고, `session`을 통해 대화식으로 조종됩니다. 그 줄 규칙은 `Termios`입니다. 이
++     프로세스보다 오래 살아야 하는 프로세스는 `detach`로 시작하며, 이는 `Pid`만 보관합니다.
++     `Process`는 시스템의 모든 프로세스에 대한 `Pid` 기반 핸들로, 부모, 자식, 시작 시각, CPU
++     시간을 가집니다. 그런 프로세스가 실행 중이 아니면 `Pid.Error`가 발생합니다.
+
+@ 0 8 0 1f5426bd6bf37f62059d73bca89fd3da
++     이 라이브러리는 단일 컴포넌트 `guillotine.core`이며, JVM과 Scala Native용으로 컴파일됩니다
++     (`ProcessBuilder`가 없는 Scala.js는 제외). 비공개 부분 세 가지가 플랫폼별로 나뉩니다. 의사
++     터미널(JVM에서는 외부 함수 API를 통해, Native에서는 C 상호 운용을 통해, 두 경우 모두
++     Linux와 macOS에서), 파이프라인의 연결(JVM에서는 JDK의 `startPipeline`, Native에서는 각
++     단계를 파이프 위에서 시작하고 데몬 스레드가 이전 단계의 출력을 그 단계로 복사), 그리고
++     프로세스의 시작 시각과 CPU 시간입니다. 마지막 것은 Native javalib이 보고할 수 없으므로,
++     그곳에서는 `Process#startTime`과 `Process#cpuUsage`가 `Unset`입니다. 모든 것이
++     `soundness` 우산 패키지로 내보내집니다.
+
+% 0 1 0 188a530422b122f2112064e384060cc3
+
+% 0 1 0 106d8b53c6d1b7081d63b55a6c3d535a
+
+% 0 1 0 0c147bd9a816e0e60fd95fefbbf46e8a
+
+% 0 1 0 1f9490b290101a8d09a8c8438dd92c6a
+
+% 0 1 0 1060d6dfbba72ba60e0d903c678494af
+
+% 0 1 0 1f5b2d60615e116a0d1cb4e17bf5d1ae
+
+@ 0 10 0 17517008a361969e1fc4b47a43413d13
++ entry .sh   `sh"…"` 보간자: 코드가 컴파일될 때 파싱되고 치환이 이스케이프되는 `Command`
++     `sh"ls -la $directory"`는 리터럴의 단어들을 인자로 가지는 `Command`이며, 단어는 공백으로
++     나뉘고, 작은따옴표, 큰따옴표, 백슬래시 이스케이프는 POSIX 셸이 따르는 대로 따릅니다. 셸은
++     실행되지 않습니다. 인자는 프로그램으로 바로 가므로, 치환된 값 안의 메타 문자는 결코
++     해석되지 않습니다. 파싱은 코드가 컴파일되는 동안 `Sh.Runtime` 파서를 통해 일어나며, 오류는
++     그 원인이 된 문자에서 보고됩니다. 열린 따옴표에서는 _this single quote is never closed_와
++     _this double quote is never closed_, 끝에 붙은 백슬래시에서는 _a command cannot end with
++     an escape character_, `$` 앞에 쓴 백슬래시에서는 _an escape character cannot appear
++     immediately before a substitution_이 보고됩니다.
+
+% 2 1 0 1d36d21fca2ffc9f1cad0c4508ef9eaf
+
+% 3 1 0 0bb4ab43a679a54f18e6594b65ec37e1
+
+% 0 1 0 127439ec3b6a4a031bc6c10a84d1b25b
+
+% 0 1 0 1b52a89265ca77431bc7a370b1d2e166
+
+% 0 1 0 06454df37c8a59ab1481f35e66c81e98
+
+% 0 1 0 185e0bbca4d68ad500328337e9514a33
+
+% 1 1 0 12da1fae1a3bcb10091ec05b385cd3ee
+
+@ 0 10 0 09486d70d6121b850e8f1c6b987b74bf
++     치환된 값은 그것이 놓이는 위치에 맞게 이스케이프됩니다. 따옴표 밖에서 `Text`는 무엇을
++     담든 정확히 인자 하나이고, `List[Text]`는 요소마다 인자 하나입니다(빈 리스트는 아무것도
++     기여하지 않음). 따옴표 안에서는 리스트의 요소들이 공백으로 이어져 따옴표가 구획하는 인자
++     하나가 됩니다. 리터럴 텍스트에 붙은 값은 그 텍스트와 합쳐집니다(`${a}x`는 `ax`가 됨).
++     `Command`는 그 인자들로 치환되므로, `sh"sh -c '$inner'"`는 내부 명령을 셸에 인자 하나로
++     전달합니다. 그 밖의 타입은 `Parameterizable` 인스턴스를 통해 치환됩니다. `Pid`는 `↯42`로
++     렌더링되고, `Encodable in Text`인 모든 것(`Path`, URL)은 그 인코딩으로 렌더링됩니다.
++     인스턴스가 없는 타입은 컴파일 오류 _can't substitute `T` into a sh-interpolator_입니다.
++     감싸는 클래스의 `val` 멤버 선택(`$config.host`)은 치환할 수 없습니다. 먼저 지역 변수에
++     바인딩합니다.
+
+@ 0 4 0 14bac1a26172f35e15c29aaf0d1da759
++     결과의 정적 타입은 세분화 `Command { type Exec = "ls" }`이며, 명령의 이름을 리터럴 타입으로
++     지닙니다. `Executable#apply()`는 이것으로 명령이 함축하는 결과 타입을 주는 `Intelligible`
++     증거를 찾습니다. 공백이나 따옴표를 다르게 쓴 두 명령은 인자가 같으면 같습니다.
+
+@ 0 1 0 092af24dd63ec92e1fc135775137a66e
++ entry .Executable   실행할 수 있는 것: `Command` 또는 `Pipeline`, `exec`, `fork`, `detach`, `|` 포함
+
+% 1 1 0 0a739d7c271b50f300bdcfbf7e041375
+
+@ 0 7 0 13d69929d3e374a41fed10435011a263
++       실행할 수 있는 두 가지, `Command`와 `Pipeline`의 봉인된 트레이트이자, 둘이 공유하는
++       연산들의 거처입니다. 각 실행은 자식을 위한 `WorkingDirectory`와 `Environment`(변수를 열거할
++       수 있는 환경은 이 프로세스의 환경을 완전히 대체하며, 그 경우 맨 명령 이름은 *그* 환경의
++       `PATH`에서 찾습니다. JDK는 이 JVM의 것을 검색할 것이기 때문입니다), 시작할 수 없는
++       프로세스를 위한 `Tactic[Exec.Error]`, 그리고 시작, 종료, 중단, 강제 종료 이벤트를 위한
++       `Exec.Event is Loggable`을 받습니다.
+
+% 2 1 0 091f19782529c84616e33493136ff976
+
+% 3 1 0 07913af5d714a49c1fae749c2b53b6f2
+
+% 4 1 0 10c3dd9a8d8292721cc675b3fbb2b779
+
+% 5 1 0 16d0a1ad9c5fbd091e4c543e288acbf0
+
+% 6 1 0 063ddf801d0057ca153ca134065d01a5
+
+% 7 1 0 18e6ae53dd834eec11ba6b4d73421a36
+
+% 0 1 0 0ff1020db1caab7018da2a81c19f4055
+
+% 0 1 0 0d133c7705b998fb0d9a71526985f84a
+
+% 0 1 0 1b811b02fc96dbfc174cad3d0067a4b9
+
+% 0 1 0 0faea02e838cf0c106cf0a785bdba03c
+
+% 1 1 0 1cc91c3dcf05dc300ccb2077485f1aba
+
+@ 0 3 0 1876de414d727e411f7c29192b777086
++       `exec`는 프로세스를 기다리고 그 출력을 지정한 타입으로 해석합니다. `fork`는 프로세스를
++       시작하고 `Job`을 반환합니다. `detach`는 프로세스를 시작하고 `Pid`만 보관합니다. 인자 없는
++       `apply()`는 명령의 이름이 함축하는 결과 타입으로 실행하는 `exec`입니다.
+
+% 1 1 0 1e802c352c62e52e1ce9274cbf68dda2
+
+% 1 1 0 09cdc1ee2bcebd620a10310d6777e70b
+
+% 1 1 0 0d94350ded3a11d404305ffef631f567
+
+% 1 1 0 1cfccdfe1e6f63e319647734badb97fb
+
+@ 0 12 0 1251cd3cca63de9f16ce809de620b9ea
++   entry #Exec   알려진 경우, 리터럴 타입으로 나타낸 명령의 이름
++       `sh"…"`로 만든 `Command`는 `Exec`가 첫 단어로 설정됩니다(`sh"ls -la"`는 `Command
++       { type Exec = "ls" }`). `Command(…)`로 만든 것은 이를 추상으로 남깁니다. `apply()`는 이것으로
++       명령이 함축하는 결과 타입의 증거인 `Exec is Intelligible`을 소환하며, `Job`의 첫 번째 타입
++       매개변수가 이것입니다.
++   entry #fork   프로세스를 시작하고 기다리지 않고 `Job`을 반환함
++       `fork[result]()`는 명령(또는 서로 연결된 파이프라인의 모든 단계)을 시작하고 즉시
++       `Job[Exec, result]^`를 반환합니다. 결과 타입은 지금 정해지며, 나중에 `Job#await()`로
++       읽습니다. 작업은 새것으로 추적되는 케이퍼빌리티이므로, 추적되지 않는 값으로 빠져나갈 수
++       없습니다. `WorkingDirectory`, `Environment`, `Tactic[Exec.Error]`(프로그램을 시작할 수 없을
++       때 발생), `Exec.Event is Loggable`이 필요하며, `Exec.Event.ProcessStart`나
++       `PipelineStart`를 `info` 수준으로 기록합니다.
+
+% 2 1 0 10d2c75366a82d7d05a1850b2efe124c
+
+% 3 1 0 0b55876fe25693980e238e51c6d2448d
+
+% 4 1 0 00de66fd6b5f78320fc2d800fedc99b8
+
+% 5 1 0 05f39bb8119014531704d8fda6ca7ef6
+
+% 6 1 0 18c5dac57c56528406953e610071542f
+
+% 7 1 0 0dfa6c5c639efa900c6cda03acd0a4c3
+
+% 9 1 0 0584d835238ca5e40ba4abd8fb78bc67
+
+% 0 1 0 1d87622195118b110ce7b08902ae35b6
+
+% 0 1 0 0554d19e19fbca9d0c18868facc8de2f
+
+% 1 1 0 087cac6c703f642b058df4d224cfe982
+
+@ 0 11 0 011ebf7e93bebcd0076361e8383846b3
++   entry #detach   이 프로세스보다 오래 살도록 프로세스를 시작하고 `Pid`만 보관함
++       서버나 데몬처럼 이 프로그램 이후에도 실행되어야 하는 자식을 위한 것입니다. 표준 입력은 널
++       장치이고, 출력과 오류는 버려지거나(`detach()`) 로그 파일에 덧붙여집니다(`detach(log)`,
++       `Abstractable across Paths to Text`인 모든 경로 타입을 받으며, 로그의 상위 디렉터리를
++       만듦). `fork`로 만든 자식은 아무도 비우지 않는 파이프를 물려받으므로, 그곳에 쓰는 서버는
++       결국 블로킹됩니다. 분리된 자식은 그럴 수 없습니다. 파이프라인에서는 첫 단계가 널 장치를
++       읽고, 마지막 단계가 로그에 쓰며, 모든 단계의 오류는 마지막 단계의 출력과 함께 갑니다.
++       `Pid`는 마지막 단계의 것입니다. 자식의 환경은 스코프 안의 `Environment`이므로,
++       `environments.emptyEnvironment`와 `variables(…)`를 쓰면 지정한 변수만 정확히 줍니다.
++       `ProcessStart`를 기록하며, 프로그램을 시작할 수 없으면 `Exec.Error`를 발생시킵니다.
+
+% 2 1 0 1a4fa75cb808a3ef1ab5fb9a45690ac2
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 2 1 0 036bf989159b9ada118608c65591db90
+
+% 3 1 0 10d58e9b7a27ff8c1c4c21ef7fed08c7
+
+% 4 1 0 00d91c2889826d720e5ccf1ee5269be8
+
+% 5 1 0 13dde84c4db4183610e4c94dc4c8165c
+
+% 0 1 0 1f04638265358737135668d64f6a638b
+
+% 1 1 0 1a7af580a6c7bc9515196e3fc4f20b87
+
+@ 0 7 0 15d871bcd797d77d0e6003eca2aac00f
++   entry #exec   프로세스를 끝까지 실행하고 그 출력을 지정한 타입으로 읽음
++       `exec[result]()`는 `fork[result]().await()`입니다. 프로세스가 실행되고, 그 출력은 스코프
++       안의 `result is Computable` 인스턴스가 해석합니다. `Text`, `List[Text]`, `Chain[Text]`,
++       `Data`, `Stderr`, `Exit`, `Unit`, 또는 경로 타입입니다(`Computable` 참조). 타입은 변환 이상을
++       정합니다. 어느 스트림을 읽을지, 0이 아닌 상태가 실패인지 답인지, 그리고 호출이
++       프로세스가 끝날 때 반환하는지(`Text`) 시작하자마자 반환하는지(줄이 지연하여 도착하는
++       `Chain[Text]`)를 정합니다.
+
+% 2 1 0 0ea825d98ff9878b1af27f99e94c57aa
+
+% 3 1 0 1c74c52fa39207df05f94ce2a9e718bb
+
+% 4 1 0 151aa04bada4b30818c7b18f615eaa57
+
+% 5 1 0 1c36616ddfdfce4e1aecdb1834743bfc
+
+% 6 1 0 10bb9129086bfd1504c50a8470c22ace
+
+% 7 1 0 0110e9e3ab3b3dc30628c8cbea90d364
+
+% 0 1 0 040911a2a2c0bdea1b07a7db60bb67d5
+
+% 0 1 0 0620134a8da0a55e142bdb2613cc6a94
+
+% 0 1 0 19365e6088c91f29032bd52616c62ce7
+
+% 0 1 0 0b69adbc2a1050431d022c4002cabb32
+
+% 1 1 0 0a60f82cb0594ebe054f564d841bcc68
+
+@ 0 13 0 120aa456b860045903c0d64837b1dd57
++       `Exec.Error`는 바이너리가 없거나 디렉터리가 실행 가능하지 않은 등 프로그램을 시작할 수
++       없을 때 발생하며, 실패한 명령의 이름을 밝힙니다. 출력 읽기가 중간에 끊기면
++       (`Truncation.Error`) 같은 오류로 보고되며, 파이프라인의 마지막 명령이 그 명령이 됩니다.
++       실행된 뒤 0이 아닌 값으로 종료하는 프로그램은 오류가 아닙니다. 그 상태를 보려면 `Exit`를
++       요청합니다.
++   entry #apply   `command()`: 이름이 함축하는 결과 타입으로 실행함; `a(b)`: 파이프라인 `b | a`
++       인자 없는 `apply()`는 `exec`처럼 명령을 실행하며, 결과 타입은 명령의 `Exec` 이름에 대한
++       `Intelligible` 증거가 고릅니다. `PosixCommands`의 given들이 말하는 대로,
++       `sh"echo hi"()`는 `Text`, `sh"ls"()`는 `Chain[Text]`, `sh"sleep 1"()`은 `Exit`입니다.
++       `inline`이며, `exec`와 똑같이 `WorkingDirectory`, `Environment`, `Computable`,
++       `Tactic[Exec.Error]`, `Exec.Event is Loggable`이 필요합니다. 이름에 `Intelligible`
++       인스턴스가 없거나, `sh"…"`가 아니라 `Command(…)`로 만든 명령은 이 방식으로 컴파일되지
++       않습니다. `exec[T]()`로 타입을 지정합니다.
+
+% 2 1 0 0f1f51e7a1b47fa40f612a18cb1b9afa
+
+% 3 1 0 0855aa081ffe3011002ab7df4fad380f
+
+% 4 1 0 146530d1f3f77c2f00002621f184ebe7
+
+% 5 1 0 1465ce9833a361b71f238c2f1115390f
+
+% 6 1 0 19caefe28b65cfbd0a53c45abfe67a8e
+
+% 7 1 0 0e3100f50c4ead020f8eed9b35d696d5
+
+% 0 1 0 11487312d80a5a4b06a2c2dc584b6cc9
+
+% 0 1 0 021438bf98d4c3bd0074d0bba2e8e65b
+
+% 0 1 0 14424aa0845c3fc30f59f06004a0decf
+
+% 1 1 0 1bc9d491071e25c3011b1fbec34cb891
+
+@ 0 8 0 0c87475de97067e71a9e36ab1f3c0aa1
++       `apply(command: Executable)`는 `|`와 방향이 반대입니다. `b(a)`는 `a | b`, 즉 `a`의 출력이
++       `b`로 들어가는 파이프라인입니다. 둘 다 평탄화되므로, 파이프라인에 파이프라인을 적용하면
++       모든 명령으로 이루어진 파이프라인 하나가 됩니다.
++   entry #|   `a | b`: 첫 단계의 출력이 둘째 단계의 입력이 되는 파이프라인
++       `Pipeline`을 평탄화하여 만듭니다. `a | b | c`는 명령 세 개로 된 `Pipeline` 하나이며,
++       파이프라인을 명령으로 파이프하거나 명령을 파이프라인으로 파이프하면 중첩하지 않고
++       파이프라인을 늘립니다. 파이프라인의 출력과 종료 상태는 마지막 명령의 것이고, 파이프라인에
++       쓴 입력은 첫 명령으로 갑니다.
+
+% 2 1 0 07f6ca6ade08ffcd1037f8aaae584369
+
+% 3 1 0 177090c5369edd1004dd4e78c2e536e9
+
+% 0 1 0 1937cd6f4c1f02df002b503b0eb6b08e
+
+% 1 1 0 0ce21bd7da71a42a07da21ae1655fc9a
+
+@ 0 1 0 12a3884e87f8e77d10a95b6bba4e211d
++ entry .Command   값으로서의 프로그램과 그 인자들: `sh"…"`로 만들고, `exec`, `fork`, `pty`로 실행함
+
+% 1 1 0 175aed4a118d8620171398bd1d8116a0
+
+@ 0 6 0 081aeee7c44e67dd1a5859aaa0b9b232
++       `Command`는 `#arguments`의 리스트로, 첫 인자가 프로그램을 가리키며 중간에 셸이 없습니다.
++       각 인자는 보관된 그대로 정확히 프로그램에 도달합니다. `Executable`이므로 `exec[T]()`,
++       `fork[T]()`, `detach`, `apply()`, `|`가 이를 실행하고 결합하는 방법입니다. `sh"…"`가 흔히
++       쓰는 생성 방법이고, `Command(t"ls", t"-la")`는 직접적인 방법입니다. 둘은 인자가 같으면
++       같지만, 보간한 형태만 `Exec` 타입에 이름을 지닙니다.
+
+% 2 1 0 0507e814845fed7d131c472a92b986d4
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 17cee968ed0022d90b28e8011f9d0f54
++         label 값 하나가 인자 하나로 이스케이프된 명령
+
+% 1 1 0 0d84accb77ba5f80121344e388b701ef
+
+% 2 1 0 0a4da8a5e3e46b79055f724be8efda51
+
+% 4 1 0 089735c2f0a942a8056aa0503788d3a2
+
+% 0 1 0 01e817e23a3e8f2e091723a6cece79cc
+
+% 1 1 0 0421a7aa3db2968214e4ce23694a69d9
+
+@ 0 1 0 177f0707d1780166035db85c5710eb01
++         label 두 번째 명령으로 파이프함
+
+% 1 1 0 12149421e9180dc71190189b2f2ff469
+
+% 2 1 0 1afc8f801d9e590d0e5002fc63ee64ef
+
+% 4 1 0 1dbe761a2171f5210491ba0ce6e88134
+
+% 0 1 0 150776774db3e56e1456175f544ccbcb
+
+% 1 1 0 188acce4e05fc18d1b76292e3cf06dd2
+
+@ 0 1 0 01fc4107210334e102f3db604203c5dc
++         label 실행하고, 출력을 지정한 타입으로 읽음
+
+% 1 1 0 1599779243c30bd00ca2b1f13a3b185e
+
+% 2 1 0 0cd5e4340e7c646e1ad8072f810e4e82
+
+% 0 1 0 0c4ca26c4b2b9150098f5c00b9cf93c4
+
+% 0 1 0 0a98ae082f952800010439d6e277a866
+
+% 0 1 0 0798179fd46066390d73f0f2d8a2bf3e
+
+% 0 1 0 19e5a642d4befcc50f034187f2948dc0
+
+% 2 1 0 197483ac7fce9a6f163d0d216364dd1f
+
+% 0 1 0 0ee5b3b3dd806631087f4926fc62b8b6
+
+% 1 1 0 016c2915185311361f0db6ad8d40ca3a
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 5 0 0d62194190c3053504c323e39fd58fa1
++       명령은 두 가지 방식으로 렌더링됩니다. `show`는 셸에 입력할 때의 모습으로, 각 인자를 필요할
++       때만 따옴표로 감싸서 보여 주고(`echo 'a b'`), `inspect`는 그 명령을 만드는 소스를 보여
++       줍니다(`sh"echo 'a b'"`, 큰따옴표가 필요하면 삼중 따옴표로). `#escape`는 모든 인자를
++       작은따옴표로 감싼 엄격한 형태를 주며, 명령 전체를 셸에 넘길 때 씁니다. 명령은 다른
++       `sh"…"` 안에 그 인자들로 치환될 수도 있습니다.
+
+@ 0 2 0 019aa7a7fe102c7f1931801fb3dbad69
++       JVM과 Scala Native에서 `#pty`는 명령을 파이프가 아니라 의사 터미널 위에서 실행합니다.
++       `Command.OnTerminal`이 그것이 반환하는 값입니다.
+
+% 1 1 0 0975fb109e83109e02f4bee8578ed958
+
+% 1 1 0 10fb7a87b3a78aa416dc4d08183b8744
+
+% 1 1 0 14b9f9a79707ee740e6686ad1eafcd84
+
+% 1 1 0 133863bbd011ab8b1e8743baf91de67c
+
+@ 0 10 0 1069922f6c6bd83a078608d622ca4f15
++   entry .inspectable   명령을 그것을 만드는 `sh"…"` 소스로 렌더링함
++       `sh"echo 'a b'"`이며, 각 인자는 `show`가 하듯 따옴표로 감싸고, 인자에 큰따옴표가 있으면
++       삼중 따옴표로 감쌉니다. given이 `Command`의 하위 타입들에 대해 한정되어 있으므로,
++       `sh"…"`가 펼쳐지는 세분화 타입도 이를 찾습니다.
++   entry .showable   명령을 셸에 입력할 때의 모습으로 렌더링함
++       각 인자는 평범하면 그대로, 공백, 탭, 백슬래시, 큰따옴표가 있으면 작은따옴표로, 작은따옴표가
++       있으면 큰따옴표로, 둘 다 있으면 큰따옴표를 이스케이프하여 큰따옴표로 감싸 씁니다. 인자들은
++       공백으로 이어집니다. `sh"echo 'a b'".show`는 `echo 'a b'`입니다.
++   entry .OnTerminal   주어진 크기의 새 의사 터미널 위에서 실행할 명령
+
+% 1 1 0 03084b57004850ad13be4be047a9ce4c
+
+@ 0 8 0 006f98bbecdb00761600619dd8501ab1
++         `Command#pty`가 반환하는 것으로, 명령, 문자 단위의 터미널 `#width`와 `#height`, 그리고
++         시작 전에 설정할 줄 규칙 `#termios`(시스템의 것을 그대로 두려면 `Unset`)입니다. 터미널이
++         아니라 기술(description)입니다. 각 `#exec`나 `session`은 `posix_openpt`로 의사 터미널을
++         할당하고, 그 슬레이브 쪽에서 명령을 세션 리더로 실행하며(따라서 터미널이 명령의 제어
++         터미널이 되고, 거기서 입력한 `^C`가 명령을 인터럽트함), 끝나면 터미널을 해제합니다.
++         JVM에서는 외부 함수 API를 거치므로, JDK의 경고를 없애려면
++         `--enable-native-access=ALL-UNNAMED`로 실행합니다. Scala Native에서는 C 상호 운용을
++         거칩니다. Linux와 macOS 전용입니다.
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+% 0 1 0 1df5341098744f941cc2cd12aa621758
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 1 1 0 1e82e1081086f5830ac1bff309a1334e
+
+% 2 1 0 11ee899a509bce52021a519a020a042d
+
+% 3 1 0 19a35f2744d80e02148f56f5d1a89a89
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 1 1 0 17592c5a450d35af137b4605a399ec21
+
+% 0 1 0 1901bbb1ded629960d29686cb3c999c7
+
+% 0 1 0 1e47294abebea68a136331395e939dce
+
+% 0 1 0 14f067647882455900e1638aafc418df
+
+% 0 1 0 09ee6476f2927b9a0906bc042a726956
+
+% 0 1 0 132b013b83f004d51cdf54f52d4f00ab
+
+% 1 1 0 052f402f745c0f6c107ed6ed7f8c5669
+
+@ 0 8 0 136411b4bd86b7d606c46d5f95a47f93
++         `session`(`.sessional`을 통한 aperture의 확장)은 실행 중인 명령을
++         `Command.OnTerminal.Job`으로 블록에 대여하고, 블록이 반환하거나 예외를 던지면 이를
++         끝냅니다. 아직 실행 중인 명령은 실제 터미널을 닫을 때처럼 연결이 끊기며(`SIGHUP`), 1초
++         안에 종료하지 않으면 강제 종료됩니다. 작업의 출력은 프로그램이 터미널에 쓰는 모든 것으로,
++         표준 오류와 이스케이프 시퀀스까지 모두 포함합니다. 작업에 `Writable`인 모든 것(`Text`,
++         `Data`, 스트림)은 터미널에 입력됩니다. 터미널에는 입력의 끝이 없습니다. 파일 끝까지 읽는
++         프로그램에는 입력을 닫는 대신 파일 끝 문자 `^D`(바이트 4)를 보냅니다.
+
+% 0 1 0 1a58b1de3600d1b70c2b251bdaac59d5
+
+% 0 1 0 0797de790294be411dda9431c0e89740
+
+@ 0 12 0 1f5853b9709325271d35f9cd739570de
++     entry .showable   명령과 그 터미널의 크기를 렌더링함: `stty size on 80×24`
++     entry .Sessional   `Sessional` 인스턴스 클래스: 실행 중인 `OnTerminal.Job`을 블록에 대여함
++         `.sessional` 뒤의 클래스로, (`Sessional` 인스턴스는 그래야 하므로) 이름 있는
++         클래스입니다. 명령 실행에 필요한 `WorkingDirectory`, `Environment`, `Tactic[Exec.Error]`,
++         `Exec.Event is Loggable`을 받으며, 그 `session`은 새 터미널에서 명령을 시작하고, 그
++         `Job`을 컨텍스트 값으로 블록에 넘기며, 끝나면 이를 끝냅니다.
++     entry .sessional   `onTerminal.session: terminal ?=> …`가 작동하게 하는 given
++         암시적 스코프에 있으므로 임포트가 필요 없지만, `session`을 호출하는 곳의 스코프에
++         `WorkingDirectory`, `Environment`, `Tactic[Exec.Error]`, `Exec.Event is Loggable`이
++         필요합니다. 블록은 `Command.OnTerminal.Job`을 컨텍스트 `session` 값으로 받으며, 이는 블록
++         안에서 쓸 수 있지만 보관할 수는 없습니다.
++     entry .Job   의사 터미널 위에서 실행되는 `Job`: 크기 조절 가능, 줄 규칙 설정 가능
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 4 0 196a80c645480938005407b095933a40
++           `session`이 대여하는 핸들로, 결과 타입이 `Exit`인 `guillotine.Job`이며, 작업이 가진
++           모든 것(`text()`, `stdin`, `await()`, `exitStatus()`, `kill()`)과 터미널만 가진 세
++           가지를 가집니다. 출력 스트림은 터미널의 것으로 표준 오류도 담고 있으며, 오류 스트림은
++           비어 있습니다.
+
+% 0 1 0 16e5dd92da138cdb1a8049c3ab21a689
+
+% 0 1 0 1c2fd15b30390e3506e0f272e8cd0f7d
+
+% 0 1 0 06d7630252786fc7146a6e450199213b
+
+% 0 1 0 16c0b404a7d26af80d6112a507e67420
+
+% 0 1 0 0d18a63c6a8ea9581143528bfe1b8124
+
+% 0 1 0 1f3de2f7adc1dab51cbd6eaa5740b17c
+
+% 0 1 0 169a67029de3597111dd5ef561c10396
+
+% 0 1 0 1a7b9a9e4a324c8014f4a330cdd0d018
+
+% 0 1 0 004d8c79d5fea98807aa0d2c04c429d8
+
+% 0 1 0 1abfdeb6e2b4318e0997e21755efb780
+
+% 0 1 0 0f8732f70517513f139b170b1d7c9f9c
+
+% 0 1 0 0e1b11261d79e42b13b8cfb35b1499ea
+
+% 0 1 0 1670524790192d65096afb052600c2b8
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 33 0 05b4e3d7e9b954d5099cf241df2d8724
++       entry #resize   터미널의 크기를 문자 단위로 설정함; 프로그램은 `SIGWINCH`를 받음
++       entry #mode   `Termios`로 나타낸 터미널의 줄 규칙, 명령이 실행되는 동안 읽고 대입할 수 있음
++           `terminal.mode`는 `Termios`가 이름 붙인 스위치들을 터미널에서 읽고,
++           `terminal.mode = Termios.raw`는 이를 설정하며, 줄 규칙의 나머지는 그대로 둡니다.
++           프로그램 스스로 `stty`로 할 일과 같습니다. `canonical`을 끄면 읽기가 바이트 하나가
++           도착하자마자 반환하기도 합니다.
++     entry #command   실행할 명령
++     entry #width   문자 단위의 터미널 너비
++     entry #height   문자 단위의 터미널 높이
++     entry #termios   명령이 시작되기 전에 설정할 줄 규칙, 시스템의 것을 쓰려면 `Unset`
++     entry #exec   명령을 그 터미널에서 끝까지 실행하고 출력을 지정한 타입으로 읽음
++         `Executable#exec`와 같지만 새 의사 터미널 위에서 실행합니다. 읽는 출력은 표준 오류가
++         섞인 터미널의 것이며, 종료 상태는 파이프에서와 똑같이 보고됩니다(강제 종료된 명령은
++         `Exit.Fail(137)`). 결과를 위한 `Computable`, `WorkingDirectory`, `Environment`, 찾을 수
++         없거나 시작할 수 없는 명령에 대해 발생하는 `Tactic[Exec.Error]`, 그리고
++         `Exec.Event is Loggable`이 필요합니다.
++   entry #arguments   프로그램과 그 인자들, 순서대로
++   entry #detach   이 프로그램보다 오래 살도록 명령을 시작하고 `Pid`만 보관함
++       명령의 입력은 널 장치이고, 출력과 오류는 아무 데도 가지 않거나 주어진 로그 파일에
++       덧붙여집니다(상위 디렉터리를 만듦). `Executable#detach`를 참조합니다.
++   entry #fork   명령을 시작하고 기다리지 않고 `Job`을 반환함
++       스코프 안의 `WorkingDirectory`와 `Environment`로 파이프 위에서 프로그램을 시작하고,
++       `Exec.Event.ProcessStart`를 기록하며, `Job[Exec, result]^`를 반환합니다. 프로그램을 시작할
++       수 없으면 `Exec.Error`를 발생시킵니다. `Executable#fork`를 참조합니다.
++   entry #pty   주어진 크기의 의사 터미널 위에서 실행할 이 명령
++       `pty(width = 80, height = 24, termios = Unset)`는 `Command.OnTerminal`을 반환합니다. 그
++       `exec`나 `session`이 있기 전에는 아무것도 실행되지 않습니다. 여기에 준 `Termios`는 명령이
++       시작되기 전에 설정됩니다. 전체 화면 프로그램이 원하는 것은 `Termios.raw`입니다.
++   entry #escape   POSIX 셸이 다시 이 인자들로 파싱하는 한 줄로 나타낸 명령
++       작은따옴표 안에서는 아무것도 이스케이프할 수 없으므로, 모든 인자를 작은따옴표로 감싸고,
++       인자 안의 작은따옴표는 `'\''`로 씁니다. `Command(t"echo", t"a b").escape`는
++       `'echo' 'a b'`입니다. 명령 전체를 `sh -c`, `ssh`, 또는 이를 다시 파싱하는 다른 무엇에
++       넘길 때 쓰는 형태입니다.
+
+@ 0 1 0 15a7d53fdc7f6f591e6b6577c5880d78
++ entry .Pipeline   각 명령의 출력이 다음 명령의 입력이 되어 하나로 실행되는 여러 명령
+
+% 1 1 0 0cb44133aa1634ad0940c8ac98d62853
+
+@ 0 6 0 146116363ad94a9305dd460fcb210ea8
++       `Command`들로부터 `|`(또는 `apply`)로 만들며, 항상 평탄합니다. 파이프라인을 어떻게
++       조립했든 `#commands`가 모든 단계를 담습니다. `Executable`이므로 명령처럼 실행됩니다.
++       `exec[T]()`는 마지막 단계의 출력을 `T`로 읽으며, 마지막 단계의 종료 상태가 파이프라인의
++       것입니다. `fork[T]()`는 `stdin`이 첫 단계에 쓰고 스트림들이 마지막 단계에서 읽는 `Job`을
++       줍니다(JDK는 이후 모든 단계의 입력을 쓰기 시 예외를 던지는 스트림으로 대체합니다).
++       `detach`는 모든 단계를 분리된 상태로 시작합니다.
+
+% 2 1 0 0f16625566c4403a0f67fd1e8d5488c8
+
+% 3 1 0 0f7233f78e88b28714b3d98cdb4a8e51
+
+% 4 1 0 0060afda76e1fac517f211ea6fb96c52
+
+% 5 1 0 0ee3cfe7a3cd96bc107089dc05b8ce04
+
+% 6 1 0 1968ee356a511f2f0ca132bb11b71381
+
+% 7 1 0 1f00c586c71dec301fcdb7704b10323d
+
+% 0 1 0 05662911af0b335605c4c5ef30e6ed3e
+
+% 1 1 0 197176b4a2687ae201ff7e855eb5cb26
+
+@ 0 4 0 19600332ab30552b1207a515b4f3e383
++       JVM에서는 단계들이 `ProcessBuilder.startPipeline`에 의해 커널 안에서 연결됩니다. Scala
++       Native에서는 각 단계를 파이프 위에서 시작하고 데몬 스레드가 이전 단계의 출력을 그 입력으로
++       복사하며, 스트림이 끝나면 이를 닫습니다. 파이프라인은 `show`와 `inspect`로 렌더링하면 명령들을
++       ` | `로 이은 모습이 됩니다.
+
+% 1 1 0 0b2362f995a1b76d03fabb5eeb134da0
+
+% 1 1 0 16938a7e4b66cc1a009424dda06778e8
+
+@ 0 10 0 122a822b7ce1932c0633a47f88e61b0b
++   entry .communicable   메시지로서의 파이프라인: 명령들의 `show` 형태를 ` | `로 이은 것
++   entry .inspectable   파이프라인을 명령들의 `sh"…"` 형태를 ` | `로 이은 것으로 렌더링함
++   entry .showable   파이프라인을 명령들의 셸 형태를 ` | `로 이은 것으로 렌더링함
++   entry #commands   평탄화된 단계들, 순서대로
++   entry #detach   모든 단계를 분리된 상태로 시작하고, 마지막 단계의 `Pid`만 보관함
++       첫 단계는 널 장치를 읽고, 마지막 단계는 로그에 쓰거나(또는 아무 데도 쓰지 않으며), 모든
++       단계의 표준 오류는 마지막 단계의 출력이 가는 곳으로 갑니다. `Executable#detach`를
++       참조합니다.
++   entry #fork   모든 단계를 서로 연결하여 시작하고, 전체의 `Job`을 반환함
++       `Exec.Event.PipelineStart`를 기록합니다. 작업의 출력, 종료 상태, `pid`는 마지막 단계의
++       것이고, `stdin`과 `intake`는 첫 단계에 씁니다. `Executable#fork`를 참조합니다.
+
+@ 0 1 0 0a58ed4a418e34bc10e468fcf6616bdd
++ entry .Job   `fork`가 만든 실행 중인 하위 프로세스: 그 스트림, 결과, 종료, 수명
+
+% 1 1 0 1d07a8e6f4702df8170c33ae71db71c8
+
+@ 0 7 0 0e1a26b435c50ff4060c8b7131844fc2
++       `Job[exec, result]`는 `Executable#fork[result]()`가 반환하는 것으로, 프로세스에 대한 살아
++       있는 핸들이며 케이퍼빌리티로 추적됩니다(`fork`에서 새것으로 나오므로 추적되지 않는 값에
++       저장할 수 없지만, 작업들 사이에서는 공유할 수 있습니다. 하나는 각 스트림을 비우고, 다른
++       하나는 이를 기다리고, 셋째는 이를 중단합니다). `Subprocess`(`Computable`이 읽는 스트림과
++       상태), `Process.Ref`(pid와 시그널), 그리고 `Durable`입니다. `result` 타입은 fork 시점에
++       정해졌으며, `#await`가 스코프 안의 `Computable`을 통해 이를 읽습니다.
+
+% 2 1 0 19a5dfe360f9582b106c9a4924263ec8
+
+% 3 1 0 08692c9bec0f884104ffea8afa85f9a7
+
+% 4 1 0 0502c52df62aa59a019457d3633a7226
+
+% 5 1 0 1a00b14535ca89f015e79667965e9b8e
+
+% 6 1 0 14889eed4fc7d76c1bdd4d7261d6fe50
+
+% 7 1 0 0f2474a814b7986a0f4e24d29c88fb85
+
+% 9 1 0 16687ef9f8a5dc5b143367115d65da65
+
+% 0 1 0 0ec631c72574d1d71991542f123444d4
+
+% 0 1 0 1011e76ba013aa8c1d48213737f571c6
+
+% 0 1 0 00839cff290a298f15445b6255a512e2
+
+% 0 1 0 1822aceb93e2ee3111bf355d67c69891
+
+% 1 1 0 076baaea36c4b2a0064982af50b2f401
+
+@ 0 3 0 1f9d0a9f8daf5c381a92995fcbbd4b8c
++       파이프라인의 작업은 양 끝에 각각 프로세스가 있습니다. 출력, 종료 상태, `pid`는 마지막 단계의
++       것이고, `stdin`과 `intake`는 첫 단계에 씁니다. 의사 터미널 위의 작업은
++       `Command.OnTerminal.Job`이며, `resize`와 `mode`를 더합니다.
+
+% 1 1 0 0e67e43ac311814b01131ce7e66fa597
+
+% 2 1 0 1a76e4c2816acbd01f2355ff2557b36e
+
+% 1 1 0 0bc2095921ceabfe13791e26b01775da
+
+% 0 1 0 169a2ddbcc17b179024402344a06db99
+
+@ 0 18 0 19d62cf2b4dc9beb0225eb63b643c483
++   entry .writable   `stream.writeTo(job)`: 작업의 `Process.Input`이 받을 수 있는 모든 스트림을 표준 입력으로
++       추적되는 `Job^`을 위한 `Writable` given으로, `Process.Input is Writable`인 모든 청크
++       타입, 즉 `Data`(`Emit[Truncation.Error]`가 필요함)나 `Text`(그리고 `Codepage`)에 대해
++       작동합니다. 스트림이 끝나면 파이프를 닫는 `#stdin`에 위임합니다.
++   entry .writableText   `text.writeTo(job)`: 시스템 코드 페이지로 인코딩한 텍스트를 표준 입력으로
++       추적되는 `Job^`을 위한 `Writable by Text` given으로, `Emit[Truncation.Error]`만
++       필요합니다. 텍스트는 `Codepage.system`으로 인코딩됩니다. 의사 터미널 세션에서
++       `t"hi\r".writeTo(terminal)`이 쓰는 것이 이것입니다.
++   entry #pid   프로세스의 `Pid`; 파이프라인의 경우 마지막 단계의 것
++   entry #alive   프로세스가 아직 실행 중인지 여부
++   entry #attend   프로세스가 종료하기를 기다리고, 그 상태와 출력은 버림
++   entry #stdout   살아 있는 파이프에서 이어 읽는, 지연 바이트 스트림으로서의 표준 출력
++       강제될 때 당겨 오는 `Stream[Data] over Credit`입니다. 호출할 때마다 파이프의 현재
++       위치에서 이어 읽으며, `memoize`를 호출하지 않으면 아무것도 캐시하지 않습니다.
++       `Tactic[Truncation.Error]`가 필요하며, 이는 프레이밍이 말하는 것보다 스트림이 먼저 끝나면
++       발생합니다.
++   entry #stderr   지연 바이트 스트림으로서의 표준 오류
++       `#stdout`과 같지만 오류 파이프에서 읽습니다. 의사 터미널에서는 프로그램의 표준 오류가
++       터미널이므로 오류 스트림이 비어 있습니다.
+
+% 2 1 0 11c33ccd1ca3fb7e0f64d712e31feeaa
+
+% 3 1 0 0c9789a41c406086175f9b73b36280ad
+
+% 4 1 0 070a7f32a0ef9c8b1d52bf41e71b510d
+
+% 5 1 0 1a0a66a038d0c4b51b7b502c5352106b
+
+% 6 1 0 17c2645d6d28843c1c3d0d0c8902cf7e
+
+% 7 1 0 1292aa4e2fd435c7171ca6cffd181664
+
+% 0 1 0 1abeaf604c63c5150466bf5a3ff76090
+
+% 0 1 0 15ea396f3476ac7300ce8784e6597c18
+
+% 0 1 0 1d7c0249a99c32bd1d4b429dbbb6bc99
+
+% 0 1 0 10ad36c8a4ef3ef017e5870901b5b366
+
+% 1 1 0 0b7a3adb0cebf07a11757c2d288378b5
+
+@ 0 22 0 1579317444d468c300c54b99c7c3c333
++   entry #text   스트림 끝까지 읽은, UTF-8 텍스트로서의 표준 출력 전체
++       프로세스가 출력을 닫을 때까지(보통은 종료할 때까지) 블로킹합니다.
++   entry #errorText   스트림 끝까지 읽은, UTF-8 텍스트로서의 표준 오류 전체
++   entry #lines   줄들의 지연 스트림으로서의 표준 출력
++       UTF-8이며, `BufferedReader.readLine`이 다루듯 `\n`, `\r\n`, `\r`가 각각 줄을 끝냅니다.
++       `records`가 한 번에 한 줄씩인 `Stream[Array[Text]] over Credit`입니다.
++       `Tactic[Truncation.Error]`가 필요합니다. `Chain[Text]`와 `List[Text]`의 `Computable`
++       인스턴스가 이것을 읽습니다.
++   entry #status   프로세스가 종료하기를 기다리고, 원시 종료 코드를 줌
++       성공이면 `0`이고, 시그널로 끝난 프로세스는 128에 시그널 번호를 더한 값입니다(`SIGKILL`은
++       `137`). `#exitStatus`는 같은 것을 `Exit`로 주며 기록합니다.
++   entry #stdin   스트림 전체를 표준 입력에 쓰고, 스트림이 끝나면 파이프를 닫음
++       `job.stdin(stream)`은 `Process.Input is Writable by`인 모든 청크 타입(`Data`, 또는
++       스코프에 `Codepage`가 있을 때의 `Text`)의 `Stream[chunk] over Credit`을 받아 쓰고,
++       프로세스의 입력을 닫습니다. 입력을 끝까지 읽고 종료하는 프로그램에 알맞습니다.
++       파이프라인에서는 스트림이 첫 단계로 갑니다. 메시지 단위로 조종하는 오래 사는 자식에는
++       대신 `#intake`가 맞습니다.
++   entry #intake   살아 있는 프로세스를 점진적으로 조종하기 위한, 푸시 엔드포인트로서의 표준 입력
++       프로세스의 입력 파이프 위의 `Intake[Data] over Credit`입니다. 각 `put`은 쓰이고 `flush`가
++       이를 보내며, 파이프는 열린 채로 남으므로, 언어 서버나 REPL에 메시지를 넣고, 그 응답을
++       읽고, 또 다른 메시지를 보낼 수 있습니다. `finish`는 파이프를 닫습니다. turbulence가
++       제공하는 `java.io.OutputStream is Sink by Data over Credit`이 필요합니다.
+
+% 2 1 0 1e457ee2d7ea1f5b18253abd5f5cba6c
+
+% 3 1 0 1b12eea3f9349f7a0b0825a9843cd3e9
+
+% 4 1 0 0d8c374cdf415af21e4c5939521ba65b
+
+% 5 1 0 1ae7b6bb454a09ae0dcea6b47a56035d
+
+% 6 1 0 1dc35df09f2a30790e60a9925abacfe0
+
+% 7 1 0 1d5e0433974afc3413ffe147bd02b7a6
+
+% 9 1 0 094f7d1ee08c17ac0c24207849935c38
+
+% 0 1 0 19b3c1b3339337ba07785bb7651644f6
+
+% 0 1 0 1ddd1c774974ca5f1b86539797ea7aa8
+
+% 0 1 0 02940bb78ced41591588b20006611fa8
+
+% 0 1 0 1178757a119bd465174f9831884ef036
+
+% 0 1 0 0f12d4dfc7e9144a0da9864838dbc240
+
+% 0 1 0 091d50e094c50cd61e5f31788890a5e3
+
+% 0 1 0 154285bd38e2411e1df7861324ad29f5
+
+% 1 1 0 0973572f7468816b09f77c1efaa69b4d
+
+@ 0 5 0 07fb732c447008ef0877f1c626bcdee9
++   entry #await   스코프 안의 `Computable`을 통한 작업의 결과, 지금 또는 주어진 지속 시간 안에
++       `await()`는 작업을 fork한 목적인 `result`를 계산합니다. `Text`이면 출력이 끝나기를,
++       `Exit`이면 프로세스가 종료하기를 기다리고, `Chain[Text]`이면 지연 체인과 함께 즉시
++       반환합니다. `result is Computable`과, 프레이밍이 말하는 것보다 출력이 먼저 끝나면 발생하는
++       `Tactic[Truncation.Error]`가 필요합니다.
+
+@ 0 5 0 0bd1dbefa649740d0e9cfed2114bfbf7
++       `await(duration)`은 `Abstractable across Durations to Long`인 모든 지속 시간 타입(나노초.
++       `abstractables.millisecondsAbstractable`을 쓰면 밀리초 단위의 평범한 `Long`)을 받아,
++       프로세스가 종료하기를 최대 그만큼 기다린 뒤 결과를 계산합니다. 종료하지 않았으면
++       `Tactic[Async.Error]`를 통해 `Async.Error(Async.Error.Reason.Timeout)`을 발생시킵니다.
+
+% 2 1 0 0ab68c7f63a5cd7c16f078ad2dc2a420
+
+% 3 1 0 1edaa49b3984256e0609e1a428e8a5d3
+
+% 0 1 0 0b78a915063968591f7338f44c86803a
+
+% 1 1 0 10a2def3c695288a0af652c74a96f72f
+
+% 2 1 0 17f34087427950c90bad9dc64b766f1c
+
+% 3 1 0 112b22c42989b8b117651e8d3637b375
+
+% 4 1 0 0dc45ad8d3e0dcb206fd4eb75f668d4f
+
+% 0 1 0 16127c0ccc8667f1040a29ebb1c0d362
+
+% 0 1 0 16100520352e5e4e0643ded127afa5e3
+
+% 0 1 0 08180c05ceeedf790b205f436104e0f5
+
+% 1 1 0 089c63e92a6725ea0ec0854b64e7c81e
+
+@ 0 21 0 1d442e7b4a62da1408902cf11478d530
++   entry #exitStatus   프로세스가 종료하기를 기다리고 그 상태를 `Exit`로 주며, 기록함
++       0이면 `Exit.Ok`, 그 밖에는 `Exit.Fail(code)`입니다. 0이면 `Exec.Event.ProcessExit`를 `fine`
++       수준으로, 그 밖에는 경고로 기록하므로 `Exec.Event is Loggable`이 필요합니다. 강제 종료된
++       프로세스는 `Exit.Fail(137)`을, 터미널에서 `^C`로 인터럽트된 프로세스는 `Exit.Fail(130)`을
++       보고합니다.
++   entry #abort   `SIGTERM`으로 프로세스에 멈추라고 요청함
++       `destroy()`입니다. 프로세스는 시그널을 잡아 정리하거나 무시할 수 있습니다.
++       `Exec.Event.AbortProcess`를 `info` 수준으로 기록합니다.
++   entry #kill   `SIGKILL`로 프로세스를 멈춤
++       `destroyForcibly()`입니다. 프로세스는 이를 무시할 수 없습니다. `Exec.Event.KillProcess`를
++       경고로 기록합니다.
++   entry #process   작업 뒤에 있는 운영체제 `Process`, pid로 찾음
++       `Process(pid)`이므로, 프로세스가 이미 사라졌으면 발생하는 `Tactic[Pid.Error]`가
++       필요합니다. 결과는 추적되는 `Process^`이며, `Job`에는 없는 부모, 자식, 프로세스 트리를
++       가집니다.
++   entry #startTime   프로세스가 시작된 시각, 모든 순간 타입으로, 또는 `Unset`
++       `Process#startTime`을 거치며, `Pid.Error`는 `Unset`으로 삼킵니다.
++       `Instantiable across Instants from Long`(밀리초)인 순간 타입을 받습니다. Scala Native에서는
++       항상 `Unset`입니다.
++   entry #cpuUsage   프로세스가 사용한 CPU 시간, 모든 지속 시간 타입으로, 또는 `Unset`
++       `Process#cpuUsage`를 거치며, `Instantiable across Durations from Long`(나노초)인 지속 시간
++       타입을 받습니다. Scala Native에서는 항상 `Unset`입니다.
+
+@ 0 1 0 166a8eb7e5a132f205041c6a90fdfe83
++ entry .Subprocess   `Computable`이 읽는 것: 실행 중인 프로세스의 스트림과 종료 상태, 플랫폼 독립적
+
+% 1 1 0 192e0261485799ce0c9a957230f69b26
+
+@ 0 4 0 1e636c092368cd561a3a92f869aa6b16
++       `Computable` 인스턴스가 결과를 계산하는 바탕이 되는 트레이트입니다. 지연 바이트 스트림
++       또는 전체 텍스트로서의 표준 출력과 표준 오류, 출력의 줄들, 그리고 종료 상태를 제공하며,
++       `java.lang.Process`나 그 밖의 플랫폼 타입은 언급하지 않습니다. `Job`이 유일한 구현입니다.
++       새 `Computable`은 이것을 대상으로 작성합니다.
+
+% 1 1 0 0ce0d7cb0813acae1d074d8d73722eb0
+
+% 1 1 0 167126b9eb7f7ad9090220fbe35fe0a7
+
+@ 0 6 0 187e87ddfb1f537f1257ae2e2faf994a
++   entry #stdout   지연 바이트 스트림으로서의 표준 출력; `Tactic[Truncation.Error]`가 필요함
++   entry #stderr   지연 바이트 스트림으로서의 표준 오류; `Tactic[Truncation.Error]`가 필요함
++   entry #text   끝까지 읽은, UTF-8 텍스트로서의 표준 출력 전체
++   entry #errorText   끝까지 읽은, UTF-8 텍스트로서의 표준 오류 전체
++   entry #lines   줄들의 지연 스트림으로서의 표준 출력; `Tactic[Truncation.Error]`가 필요함
++   entry #status   종료를 기다리고, 원시 종료 코드를 줌
+
+@ 0 1 0 0dae46ed5c0482b71d3ab50366d410f3
++ entry .Computable   프로세스의 출력이 타입 `T`의 결과가 되는 방식: `exec[T]` 뒤의 타입클래스
+
+% 1 1 0 0316fbd940726ba80952be6b9de37a98
+
+@ 0 4 0 1b193ce6d049bc401a995d49f817e59a
++       `T is Computable`은 `Subprocess`를 `T`로 읽는 방법, 즉 어느 스트림을 언제 읽고 종료
++       상태가 무엇을 뜻하는지를 말합니다. `exec[T]()`와 `Job#await()`는 타입 매개변수에 대해
++       이를 소환하므로, 지정한 타입이 *곧* 해석입니다. 임포트 없이 찾을 수 있는, 컴패니언 안의
++       인스턴스들은 다음과 같습니다.
+
+% 0 1 0 16a4f2fae7bcd8cc1df54f58ca7e7d4d
+
+@ 0 11 0 0d684844e42f580506989a3f6e47b365
++       column  결과 타입
++       column  읽는 것
++       column  필요한 것
++       row  `Text`, `String`  프로세스가 닫을 때의 표준 출력 전체
++       row  `List[Text]`  끝났을 때의 표준 출력의 줄들
++       row  `Chain[Text]`  프로세스가 쓰는 대로 당겨 오는 지연 메모이즈 체인으로서의 줄들, 따라서 호출이 즉시 반환함  `Buffering`
++       row  `Data`  메모이즈된 바이트로서의 표준 출력 전체  `Buffering`
++       row  `Exit`  종료 상태, `Exit.Ok` 또는 `Exit.Fail(code)`; 0이 아닌 값은 오류가 아니라 답임
++       row  `Unit`  없음: 종료를 기다리고 모든 것을 버림
++       row  `Stderr`  `Stderr(text)`로서의 표준 오류; given은 `Stderr`의 컴패니언에 있음
++       row  `Instantiable across Paths from Text`인 모든 경로 타입  앞뒤 공백을 잘라 내고 경로로 디코딩한 표준 출력: `sh"which git".exec[Path on Linux]()`
+
+% 1 1 0 0ec87f143c8d0126144c1b9d6fe646a2
+
+@ 0 3 0 02f37e150df00fa21e51ab5f8970da18
++       한 줄씩 읽는 타입이 `Chain`인 까닭은 배타적 `Iterator`가 소거된 `Intelligible` 증거의
++       결과가 될 수 없기 때문입니다. 바이트를 지연하여 받으려면 fork한 `Job`에서
++       `Subprocess#stdout()`을 씁니다.
+
+@ 0 3 0 17a7d56a2cd9568b157528b6618062b8
++       다루지 않는 타입은 기존 인스턴스를 매핑하거나(`Computable`은 함자입니다), `Subprocess`와
++       그 읽기에 필요한 `Tactic[Truncation.Error]`를 받는 `.apply` 팩토리를 통해 인스턴스를
++       얻습니다.
+
+% 2 1 0 1eb46bebbe64d42911549ca7393c0f3a
+
+% 3 1 0 1d28181a6000d24c0d7dd57be59defce
+
+% 0 1 0 0ca9b23c2a4f8d4f0c4b8e842479efab
+
+% 0 1 0 113ed28b6a1f295501c4b49e29aa80b7
+
+% 0 1 0 0e050861888e724f06c26e2d01a822ca
+
+% 0 1 0 12781b5e9c411c50005d4b2327eb445a
+
+% 0 1 0 1af9e8c95442714e039e15a4d18664da
+
+% 0 1 0 0b58c342a6e18c4e04eb6059b76f6c37
+
+% 1 1 0 09937b2f65b6adc81cd8da37516ca16d
+
+@ 0 3 0 13849f5d9f39f266023ac2a1fcc5295f
++       중간에 끊긴 읽기, 즉 프레이밍이 말하는 것보다 먼저 끝난 스트림은 전술을 통해
++       `Truncation.Error`가 되며, `exec`는 이를 해당 명령의 `Exec.Error`로 보고합니다.
+
+% 0 1 0 17677bcf3fa8ee060c6ac2434c6b4034
+
+% 1 1 0 02eaa0eac69e517b080cb91035c0fc79
+
+% 0 1 0 09cf98bc5ad594d51490364f12fd8fab
+
+@ 0 21 0 1b63fbd586617ad1181e51e00e852fa2
++   entry .apply   `Subprocess`와 잘림 전술의 함수로부터 인스턴스를 만듦
++       `Computable[T]((process, tactic) => …)`: 인스턴스를 작성할 때 쓰는 팩토리입니다. `using`
++       절이 있는 메서드는 단일 추상 메서드가 아니어서 람다가 그것으로 변환되지 않기 때문입니다.
++       전술은 평범한 두 번째 인자로 전달됩니다. 읽기에 필요한 곳에서
++       `given Tactic[Truncation.Error] = tactic`으로 바인딩합니다.
++   entry .lineStream   `Chain[Text]`: 프로세스가 쓰는 대로 지연하여 받는 표준 출력의 줄들
++       스코프 안에 `Buffering`이 필요합니다. 체인은 순수하고 메모이즈합니다. 강제하면 살아 있는
++       파이프에서 다음 줄을 당겨 오며, 한번 읽은 줄은 보관됩니다.
++   entry .list   `List[Text]`: 끝난 뒤의 표준 출력의 줄들
++   entry .text   `Text`: 프로세스가 닫은 뒤의, UTF-8 표준 출력 전체
++   entry .string   `String`: `.text`와 같되 Java 문자열로
++   entry .data   `Data`: 메모이즈된 바이트로서의 표준 출력 전체; `Buffering`이 필요함
++   entry .exitStatus   `Exit`: 프로세스가 종료한 뒤, 0이면 `Exit.Ok`, 그 밖에는 `Exit.Fail(code)`
++   entry .unit   `Unit`: 프로세스가 종료하기를 기다리고 그 출력과 상태를 버림
++   entry .instantiable   모든 경로 타입: 앞뒤 공백을 잘라 내고 경로로 디코딩한 표준 출력
++       `Path on Linux`처럼 `Instantiable across Paths from Text`인 타입을 위한 것으로,
++       `sh"which git".exec[Path on Linux]()`와 `which` 명령의 함축된 결과가 이것을 씁니다.
++   entry #compute   `Subprocess`를 `Self`로 읽으며, 중간에 끊긴 읽기에는 `Truncation.Error`를 발생시킴
++   entry #map   이 인스턴스의 결과에 함수를 적용한, 다른 타입을 위한 인스턴스
++       `summon[Text is Computable].map(_.trim)`은 앞뒤 공백을 잘라 내는 `Text is Computable`이고,
++       `map(Count(_))`는 `Count`를 위한 것입니다. 새 타입을 다루는 일반적인 방법입니다.
+
+@ 0 1 0 0be4a7ea9254bc2b0546257e93ff2245
++ entry .Stderr   텍스트로서의 프로세스 표준 오류: `exec[Stderr]()`
+
+% 1 1 0 1ae11fb22edc8f6a05296c2334c84bdd
+
+@ 0 3 0 18a8228ae02a5e5a05a88200afa50fd2
++       출력 스트림이 아니라 오류 스트림에서 읽은 결과를 위한 래퍼입니다. 컴패니언의 `Computable`
++       인스턴스는 프로세스가 표준 오류를 닫은 뒤 그 전체를 UTF-8 텍스트로 읽습니다.
+
+% 2 1 0 10bcadc5d623dd960e94b616d5a84e73
+
+% 3 1 0 053bca89dde09fb51d492c483004836e
+
+% 4 1 0 10753639f3c34d7d1321684e02f6e86a
+
+% 5 1 0 181c59cce455791f161134959572f5bc
+
+% 6 1 0 14ad23f18b78299b127df2f728587498
+
+% 7 1 0 14877495e6516e860f7982c5431eb1b8
+
+% 0 1 0 070ae920d65f1c6b1cdd9dad3af9301e
+
+% 1 1 0 08d9e501c1b545d800cd9a3570b2675b
+
+% 1 1 0 1db7830c1aac4f370d17b398a4684371
+
+@ 0 2 0 1dd547b486b68ee3176743746e08ed4d
++   entry .computable   표준 오류 전체를 텍스트로 읽어 `Stderr`에 담음
++   entry #text   프로세스가 표준 오류에 쓴 것
+
+@ 0 1 0 06fe98b5059145bd0a8b3422f88453e8
++ entry .Process   시스템의 모든 프로세스에 대한 `Pid` 기반 핸들: 그 트리, 수명, 시그널
+
+% 1 1 0 1ae3d3116bfa40cf023eadd76b708056
+
+@ 0 7 0 00ad24ba95785c2c1af2960a2ec78117
++       `Process`는 `ProcessHandle`을 감쌉니다. 이 프로그램이 시작했든 아니든, 운영체제 프로세스에
++       대한 살아 있는 추적되는 핸들입니다. `Process()`는 현재 프로세스, `Process(pid)`는 실행 중인
++       임의의 프로세스(그 pid를 가진 프로세스가 없으면 `Pid.Error`를 발생시킴), `Process.all`은
++       이 프로세스가 볼 수 있는 모든 프로세스, `Process.roots`는 부모가 없는 프로세스들입니다.
++       `Process.Ref`(`pid`, `alive`, `attend()`, `kill()`, `abort()`)이며, 트리를 탐색하기 위한
++       `#parent`와 `#children`을 가지고, `Durable`입니다. 공유 케이퍼빌리티이므로, 여러 작업이
++       이를 관찰하고 그중 하나가 이를 중단할 수 있습니다.
+
+% 2 1 0 006fa466166a13a20f4eca5a5dfc7879
+
+% 3 1 0 192f7d78325e5e8b0ff2082137548376
+
+% 1 1 0 008c01b3d45b0c570c6d56acf78d49c5
+
+% 2 1 0 1659b40e5dba11b80e97c92c3d8d4d11
+
+% 0 1 0 083cda2dc9f7e28b12a10380a9a6304a
+
+% 0 1 0 1d757ab289525d340efeea2c18435104
+
+% 0 1 0 1868ce2aa8867d390288b3b17f8431f2
+
+% 0 1 0 1ccc10b52a62933508c81827528f471a
+
+% 1 1 0 073c8e0abab9d8ba1b9b14712a361c9b
+
+@ 0 2 0 12b056d12ed2bbbe0bc5f5fb652af2f5
++       `import soundness.*` 아래에서 `Process`는 `java.lang.Process`가 아니라 이 타입입니다.
++       후자를 뜻하는 곳에서는 전체 이름으로 씁니다. `Job`은 `Job#process`로 자신의 `Process`에
++       도달합니다.
+
+% 0 1 0 108dd3f496360971119fe6c0a1889588
+
+% 1 1 0 0bde312c4cda853c1d5ba2cfd82d521d
+
+@ 0 7 0 186d867fc94d92901d56f182e7d35624
++   entry .apply   `Process()`: 이 프로세스; `Process(pid)`: 그 pid를 가진 실행 중인 프로세스
++       `Process(pid)`에는 그 pid를 가진 프로세스가 실행 중이지 않을 때 발생하는
++       `Tactic[Pid.Error]`가 필요합니다. 결과는 추적되므로(`Process^`) 사용할 수는 있지만
++       추적되지 않는 값에 저장할 수는 없습니다. `capture`나 작업 밖으로는 그 `pid`나 다른 평범한
++       값을 꺼냅니다.
++   entry .all   이 프로세스가 볼 수 있는 모든 프로세스
++   entry .roots   볼 수 있는 프로세스 중 부모가 없는 모든 프로세스
++   entry .Input   `Job#stdin`이 쓰는 싱크로서의 프로세스 표준 입력
+
+% 1 1 0 1682eaa34be3bc4a1512e534a77aec81
+
+@ 0 8 0 1d6fb5c09c64d3a406b247fc9d862aac
++         `Job`의 입력을 쓰는 데 거치는 타입으로, `java.io.OutputStream`이 API에 나타나지 않게
++         합니다. `Process.Input is Writable by Data`와 `by Text`가 컴패니언 안의 given들이며,
++         `Job.writable`이 이를 작업 자체로 끌어올립니다. 사용자는 이를 직접 생성하지 않습니다.
++         생성자는 내부용입니다.
++     entry .data   `Data` 스트림을 프로세스의 입력에 씀; `Emit[Truncation.Error]`가 필요함
++     entry .text   스코프 안의 `Codepage`를 통해 `Text` 스트림을 프로세스의 입력에 씀
++         `Codepage`(`codepages.utf8Codepage`)와 `Emit[Truncation.Error]`가 필요합니다.
++   entry .Ref   모든 프로세스 핸들이 할 수 있는 것: `pid`, `alive`, `attend`, `kill`, `abort`, 시간 정보
+
+% 1 1 0 109167db08ec4749175293ecb3dd53da
+
+@ 0 27 0 0ca244d8e6c38f261f2e56791e6c602b
++         `Process`와 `Job`이 공유하는 트레이트로, pid로 시스템의 프로세스를 참조하며, 그 수명,
++         두 시그널, 그리고 플랫폼이 보고하는 경우 시작 시각과 CPU 사용량을 가집니다. 프로세스를
++         기다리거나 멈추기만 하면 되는 코드는 `Process.Ref`를 받아 둘 중 어느 것이든 건네받을 수
++         있습니다.
++     entry #pid   프로세스의 `Pid`
++     entry #kill   `SIGKILL`로 프로세스를 멈춤; `Exec.Event is Loggable`이 필요함
++     entry #abort   `SIGTERM`으로 프로세스에 멈추라고 요청함; `Exec.Event is Loggable`이 필요함
++     entry #alive   프로세스가 아직 실행 중인지 여부
++     entry #attend   프로세스가 종료하기를 기다림
++     entry #startTime   프로세스가 시작된 시각, `Instantiable across Instants from Long`인 모든 순간 타입으로, 또는 `Unset`
++     entry #cpuUsage   사용한 CPU 시간, `Instantiable across Durations from Long`인 모든 지속 시간 타입으로, 또는 `Unset`
++   entry #pid   프로세스의 `Pid`
++   entry #kill   `ProcessHandle.destroyForcibly`를 통해 `SIGKILL`로 프로세스를 멈춤
++   entry #abort   `ProcessHandle.destroy`를 통해 `SIGTERM`으로 프로세스에 멈추라고 요청함
++   entry #alive   프로세스가 아직 실행 중인지 여부
++   entry #attend   프로세스가 종료할 때까지 블로킹함
++   entry #parent   부모 프로세스, 부모가 없는 프로세스는 `Unset`
++       `Process().parent`는 이 프로그램을 시작한 셸이나 런처입니다. 요소는 추적되는
++       `Process`이므로, 이에 대해 매칭하거나 `lay`로 그 `pid`를 꺼냅니다.
++   entry #children   프로세스의 직계 자식들, `Process` 핸들로
++   entry #startTime   `ProcessHandle.Info`로부터 얻은, 모든 순간 타입으로 나타낸 프로세스 시작 시각
++       `Instantiable across Instants from Long`(에포크 이후 밀리초)인 타입을 받습니다. aviation과
++       함께라면 `startTime[Moment]`입니다. 플랫폼이 보고하지 않으면 `Unset`이며, `java.time`이 없는
++       javalib을 쓰는 Scala Native에서는 항상 그렇습니다.
++   entry #cpuUsage   프로세스가 사용한 총 CPU 시간, 모든 지속 시간 타입으로
++       `Instantiable across Durations from Long`(나노초)인 타입을 받습니다. 플랫폼이 보고하지
++       않으면 `Unset`이며, Scala Native에서는 항상 그렇습니다.
+
+@ 0 1 0 1814b96938c4291f0f55415b5bd7361b
++ entry .Pid   고유한 타입으로서의 프로세스 식별자: `↯1234`로 렌더링되고, 숫자에서 파싱됨
+
+% 1 1 0 1c59299a5ec2f8ad1b31de3dfe0bc360
+
+@ 0 5 0 140b6d2d53891fd10fb4a8105613d967
++       `Pid(value: Long)`는 프로세스 id로, 종료 코드나 디스크립터 번호와 구별되므로 셋을 혼동할
++       수 없습니다. `↯`를 붙인 숫자로 보이고, 인코딩되고, 디버그 표현되며(`Pid(1234L).show`는
++       `↯1234`), 평범한 숫자에서 디코딩되고(`t"42".as[Pid]`), `sh"…"`에는 보이는 형태로
++       치환됩니다. `Job#pid`와 `Process#pid`가 이를 주고, `Process(pid)`가 이를 조회하며,
++       `Executable#detach`가 이를 반환합니다.
+
+% 2 1 0 116b10de28fd0ee407ee90141c42069f
+
+% 3 1 0 1cb9cef0af03bdab1debecf15ddb14c0
+
+% 1 1 0 08179c3df5912f8c1f58536a294a48ae
+
+% 0 1 0 1b777cb1845322fc1f510d62689408d7
+
+% 0 1 0 1f0ad54f7b0a3b11159b5af73d4e39ef
+
+% 0 1 0 03ecc438f50359221d395fabd132efa4
+
+% 1 1 0 095149f1a960a4a5074cdfc12ad4d778
+
+% 1 1 0 11419abd95cc2faf0e1a3b52e0bf586d
+
+% 0 1 0 0f13a7a65edd18f20a28574b7d16f17c
+
+@ 0 11 0 1bf11a3046604183061c9cd9a97953b6
++   entry .showable   pid를 `↯` 뒤에 그 숫자를 붙여 렌더링함
++   entry .encodable   pid를 텍스트로 `↯1234`처럼 인코딩함
++   entry .inspectable   디버그 표현, 똑같이 `↯1234`
++   entry .decodable   텍스트 안의 10진수에서 pid를 읽으며, 그렇지 않으면 `Number.Error`를 발생시킴
++       `t"42".as[Pid]`는 `Pid(42L)`입니다. 텍스트는 `Long`으로 파싱되며, 형식이 잘못된 값은
++       `Tactic[Number.Error]`를 통해 `Number.Error(text, Long, Unparseable)`을 발생시킵니다.
++   entry .sshAgentPid   `Pid`로 읽은 `SSH_AGENT_PID` 환경 변수
++       ambience의 `Variable["sshAgentPid", Pid]`이므로, (스코프에 `Environment`가 있을 때)
++       `Environment.sshAgentPid`는 실행 중인 SSH 에이전트의 pid입니다. 변수가 숫자가 아니면
++       `Number.Error`를 발생시킵니다. `Tactic[Number.Error]`가 필요합니다.
++   entry .Error   주어진 pid를 가진 프로세스가 실행 중이지 않을 때 발생함
+
+% 1 1 0 1cb8e8abeac70bc407efb678b596f897
+
+@ 0 5 0 01d0ce07c263d8eb1f74622811574ca9
++         오류 `↯/s.84.2`: _the process with PID `1234` is not running_. `ProcessHandle.of`가
++         아무것도 찾지 못할 때, 즉 프로세스가 종료했거나 존재한 적이 없을 때 `Process(pid)`가,
++         따라서 `Job#process`도 이를 발생시킵니다. 생성하려면 스코프에 `Diagnostics`가
++         필요합니다.
++     entry #pid   조회한 pid
++   entry #value   숫자
+
+@ 0 1 0 1b0cd8c1c53265a411ab50d1d8f1ef3c
++ entry .Exec   명령 실행의 어휘: `Exec.Error`와 기록되는 `Exec.Event`들
+
+% 1 1 0 035d7529ba52d1ca0863f9b467f2d6ab
+
+@ 0 4 0 0e2f1325407068e6146e3a6a969ad539
++       타입이 아니라 네임스페이스입니다. 실행 자체는 `Job`이나 `Process`입니다. `Exec.Error`는
++       명령을 실행할 수 없을 때 발생하고, `Exec.Event`는 시작, 종료, 시그널이 기록하는 것입니다.
++       (명령의 이름을 담는 타입 멤버 `Executable#Exec`는 같은 단어를 공유하는 다른 것입니다.)
+
+% 1 1 0 16939682ee1bc9d1158fd19e46a8ebdf
+
+@ 0 1 0 181e8efb763170340a0a011aea672b41
++   entry .Error   명령을 실행할 수 없을 때 발생함: 바이너리가 없거나, 출력 읽기가 중간에 끊김
+
+% 1 1 0 1cffaf1e3aefe5d008971e84aa55a46c
+
+@ 0 7 0 128db9d2bb8597521cc91714d68bf511
++         오류 `↯/s.84.1`: _execution of the command `ls -la` failed_. 프로그램이 `PATH`에 없거나
++         파일이 실행 가능하지 않아 프로그램을 시작할 수 없을 때 `exec`, `fork`, `detach`,
++         `Command.OnTerminal#exec`가 발생시키며, 출력 읽기가 중간에 끊길 때 `exec`가
++         발생시킵니다(`Truncation.Error`를 해당 명령, 즉 파이프라인의 마지막 명령에 대한 이
++         오류로 다시 발생시킴). `#command`를 밝히므로, 실패는 errno가 아니라 무엇을 시도했는지를
++         보고합니다. `#stdout`과 `#stderr` 필드는 발생시킨 쪽이 붙일 출력이 있을 때가 아니면
++         비어 있습니다.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 1 1 0 11621829530a7bef0191b6af5796467c
+
+% 2 1 0 152bab8f97844ee716e34b9bf0145bcb
+
+% 3 1 0 0f286eebc258ce89150716543fe4abe7
+
+% 1 1 0 086e0058de4fcd1c1c7bfc2ea9a09335
+
+% 0 1 0 11a0917b1cbb9e8504cae93488cabe04
+
+% 0 1 0 0dda2a621eb2650303c17e584647fb65
+
+% 1 1 0 03f1867ec2ae181d0fe21bb1e4104da9
+
+@ 0 6 0 0d1dbbe6221d5ffc1575c2bb95a4ba1b
++         시작했다가 0이 아닌 상태로 종료하는 프로그램은 이 오류를 발생시키지 않습니다. 그
++         상태가 곧 결과이며, `Exit`로 읽힙니다.
++     entry #command   실행할 수 없었던 명령
++     entry #stdout   첨부된 표준 출력, `Data`로, 기본값은 비어 있음
++     entry #stderr   첨부된 표준 오류, `Data`로, 기본값은 비어 있음
++   entry .Event   명령 실행이 로그로 남기는 것: 시작, 종료, 중단, 강제 종료
+
+% 1 1 0 1100e477caada65303b8b7395094d5b1
+
+@ 0 7 0 17223d0f6e0dc0bd03fb2c16b0497d5e
++         모든 `Event`에는 `Log.Process` 태그가 붙습니다. `ProcessStart(command)`는 `fork`,
++         `exec`, `detach`, 그리고 터미널 세션이 `info` 수준으로 로그를 남기고,
++         `PipelineStart(commands)`는 파이프라인에 대해 같은 방식으로 남깁니다.
++         `ProcessExit(pid, code)`는 `Job#exitStatus()`가 0이면 `fine` 수준으로, 그렇지 않으면
++         경고로 남기고, `AbortProcess(pid)`는 `Job#abort()`가 `info` 수준으로, `KillProcess(pid)`는
++         `Job#kill()`이 경고로 남깁니다. 이것들이 실행되는 곳에는 반드시
++         `Exec.Event is Loggable`이 스코프에 있어야 하며, `logging.silentLogging`은 이것들을
++         버립니다.
++     entry .communicable   각 이벤트를 메시지로 렌더링함
+
+% 0 1 0 0eb983b84f1777680a67ad136983a754
+
+% 0 1 0 0d1d0009039a49ae1bb89f62bbde0bf3
+
+% 0 1 0 02d33691fe2c8a450d585e0d0de7ee08
+
+@ 0 1 0 0e6ee3771c4b839111240ee02b85ad42
++ entry .Intelligible   명령의 이름이 그 결과 타입을 함축한다는 증거, `sh"…"()`를 위한 것
+
+% 1 1 0 08466cd2a10bb47a10e92ee7eaad8b1c
+
+@ 0 8 0 0d9293da1264632c0f270269b81b852c
++       `"ls" is Intelligible to Chain[Text]`는 `ls`라는 이름의 명령을 타입 없이 적용하면
++       `Chain[Text]`로 읽는다는 뜻입니다. `sh"ls -la"()`는 명령의 `Exec` 타입 멤버(리터럴
++       타입으로 된 그 이름)에 대한 `Intelligible` 증거를 소환하고, 증거의 `Result` 타입
++       (`Resultant`에서 상속됨)으로 `exec`를 실행합니다. 이 트레이트는 봉인되어 있고 그
++       인스턴스는 소거됩니다. 인스턴스는 컴파일러가 타입을 고르기 위해서만 존재하며 런타임
++       비용이 없습니다. 컴패니언이 `PosixCommands`를 확장하므로 모든 POSIX 유틸리티의 증거가
++       임포트 없이 암시적 스코프에 있습니다. 그 목록 밖의 명령에는 함축된 타입이 없으며
++       `exec[T]()`로 실행합니다.
+
+% 2 1 0 04695fad23e0d0c0092b7670a291c409
+
+% 3 1 0 14ebac6af49678000c63b1cc496e68d1
+
+% 4 1 0 051db038c434ce401aaea86ada1dda00
+
+% 5 1 0 09a96f7d11c835dd18c476a405be9fff
+
+% 6 1 0 038b308eaf1f3ee11623a934bd6464f1
+
+% 7 1 0 07cfa489c1fdb13418eed6fdc2a0ebdb
+
+% 0 1 0 15b59a11e78fcbf509844b3818f65206
+
+% 0 1 0 081b7250f4fccf93059edc36d92955d6
+
+% 0 1 0 09f5703b2bbb916f14e0280e17a81aa3
+
+% 1 1 0 09ad1a66f4324e09043b0b4832522a6b
+
+@ 0 3 0 197f1994bf0505650c90f9ddf151333a
++       직접 만든 프로그램을 위한 인스턴스는 `PosixCommands`의 given처럼 작성한
++       `erased given ("mytool" is Intelligible to Text)`이지만, 그 생성에는 컴패니언의 비공개
++       `Evidence` 클래스가 필요하므로 실제로 목록은 라이브러리의 것입니다.
+
+% 0 1 0 012fe3f5e1c12ae60d6b800b3451c210
+
+% 1 1 0 073ef04bea83c9401fab61d04edb6d24
+
+% 2 1 0 0819c0b89642491a06cc98a63fe8fd8f
+
+@ 0 1 0 029df34668e50eee11456caa1173af2e
++   entry #Self   `"ls"` 같은 리터럴 타입으로 된 명령의 이름
+
+@ 0 1 0 03eed665b45f61190715aa6257a374f5
++ entry .PosixCommands   각 POSIX 유틸리티가 함축하는 결과 타입, 명령마다 소거된 given 하나
+
+% 1 1 0 09d5409a3797568e1d703b1189d6a34c
+
+@ 0 11 0 138bbb330a4fe0b118e2111f953806c1
++       POSIX 셸 유틸리티마다 `Intelligible` given을 하나씩 담은 트레이트로, `Intelligible`의
++       컴패니언에 섞여 들어가므로 임포트 없이 찾아집니다. 각 given은 `sh"<command> …"()`가
++       무엇을 반환하는지 말합니다. 출력이 통째로 읽는 보고서인 유틸리티(`echo`, `date`, `wc`,
++       `pwd`, `uname` 등 목록의 대부분)는 `Text`를, 출력이 도착하는 대로 읽을 만한 줄들인
++       유틸리티(`cat`, `grep`, `head`, `ls`, `man`, `sed`, `sort`, `strings`, `tail`, `uniq`)는
++       `Chain[Text]`를, 출력이 아니라 효과가 핵심인 유틸리티(`chgrp`, `chmod`, `chown`, `cp`,
++       `kill`, `ln`, `mkdir`, `mkfifo`, `mknod`, `mv`, `newgrp`, `rm`, `rmdir`, `sleep`,
++       `touch`)는 `Exit`를 반환하며, `which`는 호출자가 요구하는 어떤 경로 타입이든
++       반환합니다. 모두 `erased`입니다. 런타임에는 어떤 인스턴스도 존재하지 않으며, 선택은
++       전적으로 컴파일러가 합니다. `wait`는 모든 객체의 메서드이므로 `wait`의 given은
++       `waitCommand`라는 이름을 갖습니다.
+
+% 2 1 0 15955fb30e6f66a007d140d47a8bbe15
+
+% 3 1 0 09adb1eedd5c16fc0271067a3f9004d2
+
+% 4 1 0 1d7ce5296617bf911762ac6e073e3655
+
+% 5 1 0 0362177e7e164478112d86c87ed643ec
+
+% 6 1 0 192edac5649659a21aaf467ace3af26b
+
+% 7 1 0 0a98a8e1bfbd3c881381346eeaab2dea
+
+% 0 1 0 139853c9aee3ec3f05860b58dd7df61e
+
+% 0 1 0 14b66bc5404f0bda0fd6e126d1754824
+
+% 0 1 0 1b12cdf88eb0899b14281b30c660ff02
+
+% 1 1 0 047b65f521349cc317a1c667b60a8ff4
+
+% 0 1 0 14a2e30b34614dc1129d51bb0f37789d
+
+% 1 1 0 050a1f29592d72c50c9ac86c61919934
+
+@ 0 103 0 1f1326be7d1c5278167ad8f3c851cc2b
++   entry #alias   `alias`(셸 별칭을 나열하거나 정의함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #ar   `ar`(아카이브 라이브러리를 관리함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #at   `at`(나중에 실행할 명령을 큐에 넣음)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #awk   `awk`(패턴 탐색 언어)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #basename   `basename`(경로를 마지막 세그먼트만 남김)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #batch   `batch`(부하가 허락할 때 실행할 명령을 큐에 넣음)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #bc   `bc`(임의 정밀도 계산기)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #cat   `cat`(파일들을 이어 붙임)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #chgrp   `chgrp`(파일의 그룹을 바꿈)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #chmod   `chmod`(파일의 모드를 바꿈)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #chown   `chown`(파일의 소유자를 바꿈)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #cksum   `cksum`(파일의 CRC 체크섬과 크기)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #cmp   `cmp`(두 파일을 바이트 단위로 비교함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #comm   `comm`(정렬된 두 파일이 공유하거나 공유하지 않는 줄)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #command   `command`(셸 함수를 우회하여 명령을 실행함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #cp   `cp`(파일을 복사함)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #crontab   `crontab`(cron 테이블을 편집함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #csplit   `csplit`(파일을 문맥에 따라 나눔)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #cut   `cut`(각 줄의 열을 선택함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #date   `date`(날짜를 출력하거나 설정함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #dd   `dd`(블록을 복사하고 변환함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #df   `df`(디스크 여유 공간)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #diff   `diff`(두 파일 사이의 차이)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #dirname   `dirname`(경로를 디렉터리만 남김)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #du   `du`(디스크 사용량)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #echo   `echo`(인자를 출력함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #ed   `ed`(줄 편집기)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #env   `env`(환경을 출력하거나 수정함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #expand   `expand`(탭을 공백으로 바꿈)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #expr   `expr`(표현식을 평가함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #file   `file`(파일의 타입을 추측함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #find   `find`(디렉터리 트리를 순회함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #fold   `fold`(긴 줄을 줄 바꿈함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #gencat   `gencat`(메시지 카탈로그를 만듦)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #getconf   `getconf`(설정 값)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #getopts   `getopts`(옵션 인자를 파싱함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #grep   `grep`(패턴과 일치하는 줄)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #hash   `hash`(셸의 명령 해시 테이블)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #head   `head`(파일의 처음 줄들)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #iconv   `iconv`(문자 인코딩 사이를 변환함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #id   `id`(사용자와 그룹의 신원)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #join   `join`(공통 필드로 두 파일을 결합함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #kill   `kill`(시그널을 보냄)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #ln   `ln`(링크를 만듦)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #locale   `locale`(로캘 정보)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #localedef   `localedef`(로캘 정의를 컴파일함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #logger   `logger`(시스템 로그에 씀)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #logname   `logname`(로그인 이름)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #lp   `lp`(파일을 프린터로 보냄)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #ls   `ls`(디렉터리를 나열함)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #m4   `m4`(매크로 처리기)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #mailx   `mailx`(메일을 보내고 읽음)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #man   `man`(매뉴얼 페이지)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #mesg   `mesg`(터미널로의 메시지를 허용하거나 거부함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #mkdir   `mkdir`(디렉터리를 만듦)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #mkfifo   `mkfifo`(이름 있는 파이프를 만듦)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #mknod   `mknod`(특수 파일을 만듦)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #mv   `mv`(파일을 옮김)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #newgrp   `newgrp`(현재 그룹을 바꿈)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #od   `od`(파일을 8진수나 다른 진법으로 덤프함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #paste   `paste`(파일들을 줄 단위로 결합함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #patch   `patch`(디프를 적용함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #patchchk   `patchchk`(패치를 검사함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #pax   `pax`(이식 가능한 아카이버)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #pr   `pr`(인쇄를 위해 파일에 페이지를 매김)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #printf   `printf`(서식 있는 출력)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #ps   `ps`(실행 중인 프로세스)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #pwd   `pwd`(작업 디렉터리)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #read   `read`(한 줄을 읽어 변수에 넣음)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #renice   `renice`(프로세스의 우선순위를 바꿈)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #rm   `rm`(파일을 제거함)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #rmdir   `rmdir`(빈 디렉터리를 제거함)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #sed   `sed`(스트림 편집기)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #sleep   `sleep`(일정 시간 멈춤)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #sort   `sort`(줄을 정렬함)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #split   `split`(파일을 조각으로 나눔)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #strings   `strings`(바이너리 안의 출력 가능한 문자열)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #stty   `stty`(터미널의 줄 규칙을 읽거나 설정함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #tabs   `tabs`(터미널의 탭 위치를 설정함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #tail   `tail`(파일의 마지막 줄들)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #tee   `tee`(입력을 파일과 출력으로 복사함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #test   `test`(조건을 평가함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #touch   `touch`(파일의 타임스탬프를 갱신하고, 필요하면 파일을 만듦)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #tput   `tput`(터미널 케이퍼빌리티)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #tr   `tr`(문자를 변환함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #tsort   `tsort`(위상 정렬)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #tty   `tty`(터미널의 장치 이름)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #umask   `umask`(파일 생성 마스크)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #unalias   `unalias`(별칭을 제거함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #uname   `uname`(시스템의 이름)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #unexpand   `unexpand`(공백을 탭으로 바꿈)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #uniq   `uniq`(반복된 줄을 없애거나 셈)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #uudecode   `uudecode`(uuencode된 파일을 디코딩함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #uuencode   `uuencode`(메일용으로 파일을 인코딩함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #waitCommand   `wait`(백그라운드 작업을 기다림)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #wc   `wc`(줄, 단어, 바이트를 셈)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #who   `who`(누가 로그인해 있는지)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #write   `write`(다른 사용자의 터미널에 씀)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #which   `which`(`PATH`에서 프로그램을 찾음)의 실행 결과는 호출자가 요구하는 경로 타입
++       `Instantiable across Paths from Text`인 모든 타입에 대한 인라인 given입니다.
++       `val git: Path on Linux = sh"which git"()`는 경로 타입을 위한 `Computable` 인스턴스를
++       통해, 앞뒤 공백을 제거한 출력을 경로로 읽습니다. 명령만으로는 타입을 고를 수 없으므로
++       타입은 기대 타입으로 정해져야 합니다.
+
+@ 0 1 0 1b7690d68689f9270f5bf4d5308717b5
++ entry .Parameterizable   어떤 타입의 값이 `sh"…"`에서 명령 인자로 렌더링되는 방식
+
+% 1 1 0 0ee8afeaff167c7c161c4fe0a6bff864
+
+@ 0 6 0 02bc27d20adc99690ddc3aa0e0bb0e91
++       `T is Parameterizable`는 `T`를 `sh"…"` 보간자에 치환할 수 있게 합니다. `#show`는 값을
++       인자 하나의 텍스트로 렌더링하고, 보간자가 그것을 위치에 맞게 이스케이프하므로
++       인스턴스는 인용 처리에 전혀 관여하지 않습니다. 컴패니언의 `.encodable`은
++       `Encodable in Text`인 모든 타입(`Path`, URL, `Pid`)을 다루며, 둘 다 아닌 타입은 치환
++       지점에서 컴파일 오류가 됩니다. `Text`, `List[Text]`, `Command`는 이것이 아니라 자신의
++       `Sh` 삽입을 통해 치환됩니다.
+
+% 2 1 0 0ffeb3fa6668767e0c4215e88f81d9d3
+
+% 3 1 0 1e7094cf67d5e5c802a78aaef264b6e9
+
+% 0 1 0 05aa700a541404ab10d2235b9156bea7
+
+% 0 1 0 1c2ed558c3c83b1a04de618d3efae7a8
+
+% 0 1 0 1a2e1d4fbae3b6cc150428cbfab687d4
+
+% 1 1 0 0d5f12cecd9cef8c1d05ebe1b79c2738
+
+% 1 1 0 017a72a3e78de0af057295bf970f7de3
+
+@ 0 6 0 13646779ef074c330280d02705cc0164
++   entry .encodable   `Encodable in Text`인 모든 타입은 그 인코딩으로 치환됨
++       `Path on Linux`는 `/etc/hosts`로, `Pid`는 `↯42`로, URL은 그 텍스트로 치환됩니다.
++   entry #show   값을 명령 인자 하나의 텍스트로 나타낸 것
++   entry #contramap   이 타입으로 가는 함수로 만든 다른 타입의 인스턴스
++       자신만의 텍스트 형식을 가진 타입의 인스턴스는 대개
++       `summon[Text is Parameterizable].contramap(f)`로 작성합니다.
+
+@ 0 1 0 18e365e0962fedda1a5cd39819a1b4cf
++ entry .Termios   터미널의 줄 규칙: 프로그램이 가장 자주 바꾸는 `stty` 스위치들
+
+% 1 1 0 016785d901d44df8188a5a02ca5cfe18
+
+@ 0 7 0 1fda0b7e66468cb1058c361364d4fb77
++       입력한 내용이 프로그램에 도달하는 방식과 프로그램이 쓴 내용이 화면에 도달하는 방식을
++       결정하는 의사 터미널의 설정으로, 각각이 나타내는 POSIX `termios` 플래그의 이름을 따르며,
++       모두 기본값이 켜짐인 `Boolean`입니다. `.cooked`는 모든 것이 켜진 상태(줄 편집, 에코,
++       시그널, 셸이 기대하는 변환)이고, `.raw`는 전체 화면 프로그램이 그리기 전에 설정하듯
++       모든 것이 꺼진 상태입니다. `Command#pty`에 주어진 `Termios`는 명령이 시작되기 전에
++       설정되며, 실행 중인 명령의 설정은 `Command.OnTerminal.Job#mode`로 읽고 바꿉니다.
+
+% 2 1 0 1f12dd13f45544e90485104bec8849d9
+
+% 3 1 0 0f8ea0588517d7f3187b7e2d2b2d25bd
+
+% 0 1 0 18d14fb02a5bccd812f3d5e1a6cb9e5a
+
+% 0 1 0 0dd0e35fac59405c1760aa8a2f61ad83
+
+% 0 1 0 12eae3018f89014410ab42b0c3b97c14
+
+% 1 1 0 10a3ed961d61dddf140e2ed313c9a771
+
+% 1 1 0 0194e6cc425498421dfa21e416f3b44f
+
+@ 0 14 0 0d50e9d2eada94a302b4c10b5c50e99e
++   entry .cooked   모든 스위치가 켜짐: 입력은 한 줄씩 편집되고 에코되며, `^C`는 시그널
++   entry .raw   모든 스위치가 꺼짐: 각 바이트는 입력된 대로 에코 없이 전달되며, `^C`는 평범한 바이트
++       `stty raw -echo`가 설정하는 것이자, 편집기 같은 전체 화면 프로그램에 필요한 것입니다.
++       `canonical`을 끄면 읽기가 각 바이트를 도착하는 대로 반환하도록 설정되기도 합니다.
++   entry .showable   스위치들을 `stty`가 보고하는 방식으로 렌더링함: `echo -icanon isig …`
++       각 스위치를 POSIX 플래그 이름으로, 꺼져 있으면 `-`를 앞에 붙여, `echo`, `icanon`,
++       `isig`, `iexten`, `icrnl`, `ixon`, `opost` 순서로 나타냅니다.
++   entry #echo   `echo`: 입력된 문자를 터미널에 다시 표시하는지 여부
++   entry #canonical   `icanon`: 입력을 한 줄씩 모아 편집하는지, 입력된 대로 전달하는지
++   entry #signals   `isig`: `^C`와 `^Z`가 포그라운드 프로그램에 시그널을 보내는지 여부
++   entry #extensions   `iexten`: 추가 줄 편집 문자를 해석하는지 여부
++   entry #translateReturn   `icrnl`: 입력된 캐리지 리턴이 줄 바꿈 문자로 도착하는지 여부
++   entry #flowControl   `ixon`: `^S`와 `^Q`가 출력을 멈추고 재개하는지 여부
++   entry #postprocessing   `onlcr`를 포함한 `opost`: 프로그램이 쓴 줄 바꿈 문자를 캐리지 리턴과 줄 바꿈 문자로 보내는지 여부
+
+@ 0 1 0 0f4171910af8dd0c0b1a82bbb710dfd7
++ entry .Sh   `sh"…"` 보간자의 파서와 삽입 규칙
+
+% 1 1 0 19e832559100fa22077cefbd14982d51
+
+@ 0 8 0 0c855056c559050f16830816ffb347b6
++       `sh"…"` 뒤의 장치입니다. 파서(`.Runtime`)는 매크로가 컴파일 타임에 리터럴을 검사하려고
++       실행하고, 생성된 코드가 런타임에 치환된 값으로 인자를 조립하려고 실행합니다. 그 밖에
++       파서의 `.State`와 `.Context`, 치환이 기여하는 `.Parameters`, 형식이 잘못된 리터럴이
++       발생시키는 `.Error`, 그리고 `Text`, `List[Text]`, `Command`, 또는 임의의
++       `Parameterizable` 값이 매개변수가 되는 방식을 정하는 컨텍스트 `Insertion` given들이
++       있습니다. 프로그램은 이것들을 직접 호출하지 않지만, 보간 지점의 스코프에 있는
++       `given Insertion[Sh.Parameters, T]`는 타입을 치환하는 한 가지 방법이며, 일반적인
++       방법은 `Parameterizable`입니다.
+
+% 1 1 0 1b66fb8153baf0721b160a602058f1c2
+
+% 0 1 0 0c36bedfd9467f701fd292a8c56265de
+
+@ 0 4 0 1f15903224d51dbb105e8eb5418b62a4
++   entry .Context   파서의 위치: 단어를 기다리는 `Awaiting`, `Unquoted` 단어 안, `Quotes2` 또는 `Quotes1` 안
++       `Awaiting`은 인자 사이, `Unquoted`는 맨 단어 안, `Quotes2`는 큰따옴표 안, `Quotes1`은
++       백슬래시가 문자 그대로인 작은따옴표 안입니다.
++   entry .State   파서의 상태: 컨텍스트, 보류 중인 이스케이프, 지금까지의 인자, 오프셋
+
+% 1 1 0 1f9c88a409aaa1eb1206521463be362c
+
+@ 0 11 0 0a923f7fe1945dfa17e162ec4d0495d6
++         `State(current, escape, arguments, offset, quoteStart)`: `Context`, 마지막 문자가
++         소비되지 않은 백슬래시였는지 여부, 완료되었거나 진행 중인 인자들, 소비된 문자 수(각
++         치환은 하나로 셈), 그리고 현재 인용 컨텍스트를 연 따옴표의 오프셋 또는 `-1`입니다.
++         마지막 것 덕분에 닫히지 않은 따옴표는 그것이 열린 곳에서 보고됩니다.
++     entry #current   파싱 컨텍스트
++     entry #escape   백슬래시가 보류 중인지 여부
++     entry #arguments   지금까지의 인자들, 마지막 것은 아직 만들어지는 중일 수 있음
++     entry #offset   소비된 문자 수, 각 치환은 하나로 셈
++     entry #quoteStart   현재 인용 컨텍스트를 연 따옴표의 오프셋, 또는 `-1`
++   entry .Parameters   치환 하나가 기여하는 것: 0개 이상의 인자 텍스트
+
+% 1 1 0 18075c1c458d5fc2020b4ffe5e12bd23
+
+@ 0 5 0 01e5cc081a0158e81375fc2e402a2f5a
++         `Text`는 하나를, `List[Text]`는 요소마다 하나를, `Command`는 자신의 인자들을
++         기여합니다. 인용되지 않았을 때는 각각이 별개의 인자이며(인접한 리터럴 텍스트와
++         결합됨), 따옴표 안에서는 공백으로 결합되어 따옴표가 구획하는 하나의 인자가 됩니다.
++     entry #params   기여된 텍스트들
++   entry .Error   형식이 잘못된 `sh"…"` 리터럴: 닫히지 않은 따옴표나 잘못 놓인 이스케이프, 그 오프셋과 함께
+
+% 1 1 0 1c545533e8299adf147e3a0860590763
+
+@ 0 2 0 19ca98e6f119153107aebbd13b0c6872
++         파서가 던지고, 매크로가 문제의 문자 위치에서 컴파일 오류로 보고합니다.
++         _this double quote is never closed_, _this single quote is never closed_,
+
+% 0 1 0 11f12c6e0dbea3880ef8b118e5cec5b4
+
+@ 0 5 0 07e9db19293e806c04481bea0d80b148
++         immediately before a substitution_. 런타임에는 리터럴이 이미 검사되었으므로 발생할 수
++         없습니다.
++     entry #detail   메시지
++     entry #offset   리터럴 안에서 결함이 있는 곳, 각 치환은 문자 하나로 셈
++   entry .Runtime   파서: `initial`, `parse`, `insert`, `skip`, `complete`
+
+% 1 1 0 1d740dabfafbdafa156c94451a6d7fb3
+
+@ 0 13 0 0e53393998c0274b0ca03cee729d9c06
++         리터럴 부분의 문자들 위에서 동작하는 작은 상태 기계로, 매크로는 리터럴을 검사하려고
++         각 치환 자리에서 `skip`으로 이를 구동하고, 생성된 코드는 실제 값을 이어 붙이려고
++         `insert`로 구동합니다. 직접 사용하기 위한 것이 아닙니다.
++     entry .initial   어떤 문자도 읽기 전의 상태: 단어를 기다리며 인자는 없음
++     entry .parse   리터럴 부분의 문자들을 상태에 공급함
++     entry .insert   치환의 `Parameters`를 그 컨텍스트에 따라 상태에 이어 붙임
++     entry .skip   값이 아직 알려지지 않은 컴파일 타임에 치환을 건너뜀
++     entry .complete   마무리함: `Command`, 또는 닫히지 않은 따옴표나 끝에 남은 이스케이프에 대해 `Sh.Error`
++   entry .nothing   `Nothing` 치환은 빈 인자를 기여함
++   entry .text   `Text` 치환은 무엇을 담고 있든 정확히 인자 하나임
++   entry .list   `List[Text]` 치환은 요소마다 인자 하나, 따옴표 안에서는 공백으로 결합된 하나
++   entry .command   `Command` 치환은 그 인자들이므로, `sh"sh -c '$inner'"`는 이를 하나로 전달함
++   entry .parameterizable   모든 `Parameterizable` 값은 그 `show` 텍스트로, 인자 하나로 치환됨
+
+@ 0 1 0 0332a1f060f3a6b6006e367901d863d5
++ entry .internal   `sh"…"` 뒤의 매크로 구현
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 06fc3b83935fabfc1682f67ea5932e6b
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 `sh` 매크로에 안정된 거처를 주기 위해
++       존재합니다.
++   entry .sh   매크로: 컴파일 타임에 리터럴 부분을 파싱하고, 오류의 위치를 정하며, 런타임 파싱을 이어 붙임
++       `Sh.Runtime`으로 리터럴을 검사하고(`Sh.Error`를 그것을 일으킨 문자에서 보고하며,
++       `$$`와 유니코드 이스케이프를 거슬러 소스 위치로 대응시킴), 치환된 타입마다
++       `Insertion[Sh.Parameters, T]`를 소환하며(실패하면 _can't substitute
++       `T` into a sh-interpolator_), 첫 단어를 `Exec` 타입으로 세분화한 `Command`를
++       만들어 냅니다.

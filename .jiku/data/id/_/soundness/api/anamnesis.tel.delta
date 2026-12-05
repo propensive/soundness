@@ -1,0 +1,449 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 173a69bcaca401270896697d1732abc0
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 05f655824adb1808171ecd12095a7139
++ info   penyimpanan dalam memori untuk nilai yang di-intern dan relasi bertipe, yang skemanya adalah tipe basis data
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 0e7e557ecd0be4780632fc5b5aea3ccf
++     _Anamnesis_ adalah basis data dalam memori untuk data kerja sebuah program. Nilai disimpan
++     sekali dan diidentifikasi oleh referensi bertipe, dan relasi yang didukung basis data
++     dideklarasikan dalam tipenya, sebagai tuple dari pasangan `A -< B` ("sebuah `A` dapat memiliki
++     banyak `B`"), sehingga menghubungkan dua nilai yang tidak dihubungkan oleh skema menjadi galat
++     kompilasi alih-alih kerusakan yang tidak disadari.
+
+% 2 1 0 09b99983a9c3867c108c6ddebbdbb2c8
+
+% 3 1 0 1607aaca2f9284e90f94f5deda09d4b5
+
+% 4 1 0 07c25a43934a5b74020e7fe5267531a2
+
+% 0 1 0 08d3ce257fc5476103a66cb0f2f4dd63
+
+% 1 1 0 1137c88ab018ad6113f529f4c649a1f0
+
+% 2 1 0 122f051aed08cb7814427c5c5e326c34
+
+% 0 1 0 1ac433ac6e8b61120355a636411e30f0
+
+% 2 1 0 0e9955499e6efe2a07838eee4d598bde
+
+% 3 1 0 0645dbdbfe12e6d20ebca4a10cfc68db
+
+% 1 1 0 00bffd138a88850d16195d8d8c9e284a
+
+% 0 1 0 171ebf761203b6521edc24b79cb72efa
+
+% 0 1 0 104cb34c5c8134781263ae42ccebf4bf
+
+% 1 1 0 04fee055964afdc402ec4a94f573bab1
+
+@ 0 7 0 07be55869e3d6769173cc8696fbbb121
++     Sebuah `Database` biasanya berupa given, karena metode ekstensi `store`, `reference`,
++     `assign`, `unassign`, dan `lookup` menemukannya secara kontekstual. Referensi dari nilai yang
++     disimpan adalah `Ref of Box in db.type`: bertipe menurut nilainya sekaligus basis datanya,
++     sehingga tidak dapat tertukar dengan referensi ke tipe lain, maupun digunakan terhadap basis
++     data lain, dan didereferensi melalui aplikasi, `box()`. Penyimpanan adalah *interning*: nilai
++     yang sama yang disimpan dua kali menghasilkan referensi yang sama, sehingga identitas dalam
++     basis data ditentukan oleh nilai, dan `reference()` menemukan referensi dari nilai yang sudah
++     disimpan, dengan memunculkan `Database.Error` jika belum.
+
+@ 0 2 0 1035cbc752cd13f21d8805de59fc8212
++     Kueri adalah predikat Scala biasa atas referensi yang dikembalikan `lookup`, sehingga
++     diperiksa oleh kompiler seperti bagian program lainnya.
+
+@ 0 4 0 1553ba01cbc3b0081862abb1af140122
++     Pustaka ini memiliki satu set sumber, `anamnesis.core`, yang dikompilasi untuk setiap
++     platform. `Database`, operator relasi `-<` dan `>-`, `Entity`, `Listable`, `Referenceable`,
++     `enumerate`, dan kelima metode ekstensi diekspor ke payung `soundness`; `Ref` dan `Reference`
++     diekspor ke paket `anamnesis` dari `anamnesis.internal`.
+
+% 0 1 0 0f99f8aa80857e0812cce17c5d96784f
+
+% 0 1 0 1681f54abda60b9800c415dbccbe362b
+
+% 0 1 0 18adccb27099ba8c0a1e30beb30347b7
+
+% 0 1 0 009d87d3cdc993d416734d1d9257db1c
+
+% 0 1 0 067041910b3e1456054eba2e23747ac6
+
+% 0 1 0 16d8a0e57ec465d61441770e338898b6
+
+@ 0 1 0 1c376424694dc3c10664414c1bbf3120
++ entry .Database   penyimpanan dalam memori untuk nilai yang di-intern dan relasi bertipe di antara nilai-nilai itu
+
+% 1 1 0 048c6513a17c719a0ff347a0356c59e7
+
+@ 0 4 0 0fb01ead06e84d820cb132add84bb9c3
++       Sebuah `Database of relations` menyimpan nilai dan, untuk setiap `A -< B` dalam tuple
++       `relations`-nya, relasi satu-ke-banyak dari `A` ke `B`. Tuple itu adalah `#Topic` milik basis
++       data, dan setiap operasi yang menghubungkan menuntut bukti (`#Has`) bahwa relasinya ada di
++       dalamnya, sehingga skema diperiksa saat kode dikompilasi.
+
+% 0 1 0 18315661a642cc4713beb70855b927f5
+
+% 0 1 0 03e156f9b4684ee71e065e8ff9f301d3
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 0fb4d460c19256c40dd82bf9fae114ef
+
+% 0 1 0 1c801a52c0ae2ac31925c76c3ddc5ab4
+
+% 0 1 0 15bf7531acc310d61cb113e85f09729e
+
+% 0 1 0 184e590cf19c2d65094f9238a250a7d3
+
+% 0 1 0 1209c6996f34498f0c295bbb48ac02a1
+
+% 0 1 0 0142642a3bf77309017e015aa3a66193
+
+% 0 1 0 0294f1838225497b01999d100672835a
+
+% 0 1 0 04a03d5b03dc482901050f08508ef078
+
+% 0 1 0 18233de54dc657b118d1cd7c26747087
+
+@ 0 4 0 1a601935f459683c101f3a1d188911c9
++       Metode-metode basis data menerima referensi bertipe `in this.type`, sehingga paling mudah
++       dipanggil melalui metode ekstensi paket (`store`, `reference`, `assign`, `unassign`,
++       `lookup`) dengan basis data sebagai given. Sebuah referensi hanya bermakna bagi basis data
++       yang mengalokasikannya.
+
+@ 0 3 0 13908924f3e656f30b822f643543833f
++       `#store` dijaga oleh mutex, sehingga penyimpanan konkuren melakukan interning secara
++       konsisten; metode-metode yang menghubungkan tidak dijaga, dan basis data yang relasinya
++       diubah dari beberapa thread memerlukan sinkronisasinya sendiri.
+
+% 0 1 0 04165fec4bcc6ffe0e4ae1f53680cd2b
+
+% 0 1 0 0d68e2ad632421f60cf305e4695eb7c5
+
+% 0 1 0 0c8b0839625871121e3810db82109d69
+
+@ 0 8 0 1c5f7b410c73c72e169d5e800cb0ed00
++   entry .Relation   tipe dari satu relasi, `left -< right`, sebagai elemen skema sebuah basis data
++       Sebuah trait penanda sealed, tidak pernah diinstansiasi: `Database.Relation[left, right]`
++       adalah apa yang dinyatakan oleh `left -< right` maupun `right >- left`, dan `#Topic` sebuah
++       basis data adalah tuple darinya.
++   entry .apply   basis data baru yang kosong dengan relasi-relasi yang dideklarasikan tipe harapannya
++       `Database()` bersifat transparent dan mengambil relasi dari tipe yang diberikan kepadanya:
++       `given db: Database of (Cabinet -< Shelf, Shelf -< Box) = Database()`. Ia mengalokasikan
++       satu tabel relasi untuk setiap elemen tuple.
++   entry .Error   dimunculkan ketika referensi diminta untuk nilai yang belum disimpan
+
+% 1 1 0 15b4f5570eefab950d56a60d64d8350e
+
+@ 0 3 0 07508e9d770db2670374ad2d952b78f3
++         Galat `↯/s.26.1`: _the database operation failed because the value has not been stored in the
++         database_. Dimunculkan oleh `Database#ref` dan ekstensi `reference` bila nilai itu belum
++         pernah diberikan kepada `store`; memerlukan `Tactic[Database.Error]` dalam cakupan.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 03a17dc00326ee161d26751b9ac78943
+
+% 0 1 0 02e33c38d413e5d30009c585eb0ea1e2
+
+% 0 1 0 16a5a288d7f65593181b2583b5ae8f43
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 1 0 07771e3e230a81e60cdc4e9aaf06b01d
++     entry .Reason   alasan sebuah operasi basis data gagal
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 39 0 1fcc943bd76e63b016e3cb9d877b05e2
++           Sebuah enum dengan satu case `UnknownReference` (nomor 1): nilai itu belum disimpan
++           dalam basis data.
++       entry #number   nomor alasan, bagian kedua dari kode galat
++     entry .communicable   mendeskripsikan sebuah `Database.Error.Reason` sebagai pesan
++     entry #reason   alasan operasi gagal, sebagai `Database.Error.Reason`
++   entry #Topic   relasi-relasi basis data, sebagai tuple dari `Database.Relation`
++       Ditetapkan oleh tipe saat basis data dibuat: dalam `Database of (A -< B, B -< C)` nilainya
++       adalah `(A -< B, B -< C)`.
++   entry #AllRelations   gabungan relasi-relasi basis data, `Tuple.Union[Topic]`
++   entry #Has   bukti bahwa sebuah relasi ada dalam skema basis data: `relation <:< AllRelations`
++       Bukti kontekstual `db.Has[left -< right]` yang dibutuhkan `assign`, `unassign`, dan
++       `lookup`; bila tidak dapat ditemukan, relasi itu tidak ada dalam skema dan panggilannya
++       tidak dapat dikompilasi.
++   entry #allocate   referensi baru dari tipe tertentu, belum terikat pada nilai apa pun
++       Menaikkan penghitung basis data dan mengembalikan referensi berikutnya, bertipe
++       `Ref of ref in this.type`. `#store` menggunakannya; referensi yang dialokasikan langsung
++       tidak memiliki nilai untuk didereferensi.
++   entry #dereference   nilai yang disebut oleh sebuah referensi
++       `ref()` sama saja, melalui ekstensi `Ref`, dengan basis data sebagai given. Referensi yang
++       dialokasikan tetapi tidak pernah disimpan gagal dengan eksepsi dari map yang mendasarinya.
++   entry #store   melakukan interning sebuah nilai, mengembalikan referensinya: yang baru, atau yang sudah dimilikinya
++       Nilai-nilai yang sama berbagi satu referensi, sehingga menyimpan nilai dua kali tidak
++       berbahaya dan identitas ditentukan oleh nilai. Ekstensi `store()` memanggil metode ini dengan
++       basis data dalam cakupan.
++   entry #ref   referensi dari nilai yang sudah disimpan, dengan memunculkan `Database.Error` jika belum
++       Memerlukan `Tactic[Database.Error]`. Ekstensi `reference()` memanggil metode ini dengan
++       basis data dalam cakupan; dengan cara inilah nilai yang datang dari tempat lain dicocokkan
++       dengan apa yang sudah disimpan basis data, alih-alih disimpan lagi.
++   entry #assign   menghubungkan dua referensi melalui salah satu relasi skema
++       `db.assign(left, right)` menambahkan `right` ke set `right` yang terhubung dengan `left`
++       melalui `left -< right`, yang harus termuat dalam `#Topic` basis data. Ekstensi `assign`
++       adalah cara penulisan yang biasa.
++   entry #unassign   menghapus relasi antara dua referensi
++       Kebalikan dari `#assign`: `right` dihapus dari set yang terhubung dengan `left`, dan indeks
++       balik relasi itu melupakannya. Menghapus relasi yang tidak pernah dibuat membiarkan basis
++       data seperti semula.
++   entry #lookup   setiap referensi yang terhubung dengan sebuah referensi melalui satu relasi, sebagai `Set`
++       `db.lookup[Shelf, Box](shelf)` adalah setiap `Box` yang di-assign ke `shelf`; referensi yang
++       tidak memilikinya menghasilkan set kosong. Ekstensi `lookup` menyimpulkan tipe kiri dari
++       referensinya.
+
+@ 0 4 0 072e3d466b7e12311938181983a8f8fa
++ entry .-<   sebuah relasi dalam skema: `left -< right` berarti sebuah `left` dapat memiliki banyak `right`
++     Alias infiks dari `Database.Relation[left, right]`. Tipe sebuah basis data adalah tuple
++     darinya: `Database of (Cabinet -< Shelf, Shelf -< Box)` memungkinkan lemari memiliki rak dan
++     rak memiliki kotak, dan tidak ada yang lain, sehingga `box.assign(shelf)` tidak dapat
++     dikompilasi di sana.
+
+% 2 1 0 0cfd8fc04749264a1eeb467a69f37026
+
+% 3 1 0 019d4bc23ec8d22c0f3c87475779de79
+
+% 2 1 0 0616ed6dec18e2fb07f7da6ff924c53f
+
+% 3 1 0 180e473c12b11e7a044b9a10d33ec344
+
+% 0 1 0 1deec4d78c5bb6531a3ee79162967a81
+
+% 1 1 0 13fdd3de8676e0ff1a132036d8ab1c43
+
+@ 0 4 0 1e4bc7b82e07730b16dcd4a49c899e93
++ entry .>-   relasi yang ditulis dari kanan ke kiri: `left >- right` berarti sebuah `right` dapat memiliki banyak `left`
++     Alias infiks dari `Database.Relation[right, left]`, cerminan dari `-<`, untuk skema yang
++     lebih mudah dibaca dari sisi yang dimiliki: `Text >- Box` adalah relasi yang sama dengan
++     `Box -< Text`, sehingga sebuah kotak dapat memiliki label teks.
+
+@ 0 3 0 02c18be752e2e80015b51a1801a66409
++ entry .store   melakukan interning sebuah nilai dalam basis data dalam cakupan, mengembalikan referensi bertipenya
++     Sebuah ekstensi inline pada nilai apa pun, yang memerlukan given `Database`. Ia mengembalikan
++     `Ref of value in db.type`; nilai sama yang sudah disimpan menghasilkan referensi yang sudah
++     dimilikinya.
+
+% 2 1 0 0e7add17634712f207d5d32b35bde0ad
+
+% 3 1 0 05662256fe2771371e4a8501174d54c4
+
+% 5 1 0 08b485897506959b1a053810d5be445a
+
+% 6 1 0 026f6e03382c764b168ae9d1b21297ea
+
+% 0 1 0 12f8dffd07c17d0c020913da1172bb30
+
+% 0 1 0 15213a992e7a61280c067b7a79b29091
+
+% 1 1 0 0d9439649055b6611c104a9bac428984
+
+@ 0 5 0 15a5cce95dcc483315338650bab7ead2
++ entry .reference   referensi dari nilai yang sudah disimpan dalam basis data dalam cakupan
++     Sebuah ekstensi inline pada nilai apa pun, yang memerlukan given `Database` dan
++     `Tactic[Database.Error]`, yang dimunculkan (`Database.Error.Reason.UnknownReference`) jika
++     nilai itu tidak pernah disimpan. Sementara `store()` akan melakukan interning nilai baru,
++     `reference()` hanya menemukan yang sudah ada.
+
+% 2 1 0 01bb89eac71e79df004afddf7a669735
+
+% 3 1 0 0f287361d495727e062a48e7c6ce1356
+
+% 4 1 0 142294f509e503221e30ac595770601a
+
+% 2 1 0 035f7f611be6037203624c1e00f0bae8
+
+% 3 1 0 1f6d960cf6bb1b0d031cfb9d3eb3c219
+
+% 0 1 0 1b627ba2857c734a1b432b1c5660a1d1
+
+% 0 1 0 0b944b3b6c38db5805054079f125ab52
+
+% 1 1 0 0a6b01f7e496dcd508d3c4ab318517b9
+
+@ 0 4 0 1fe59f18b9fd70dd0e3f7a81cf4246ff
++ entry .assign   menghubungkan sebuah referensi dengan referensi lain, melalui relasi yang dideklarasikan tipe basis data
++     Sebuah ekstensi inline pada `Ref of left in db.type`, yang memerlukan given `Database` dan
++     `db.Has[left -< right]`: `shelf.assign(box)` hanya dapat dikompilasi jika `Shelf -< Box` ada
++     dalam skema. Meng-assign pasangan yang sama dua kali menyisakan satu relasi.
+
+% 2 1 0 19a8ed2f071b86310d6925b9cfca2713
+
+% 3 1 0 19e0944276bae0460a3689961e14f053
+
+% 4 1 0 03e36d9928190e0305fe0b7c24861b33
+
+% 6 1 0 003b14b26707323600849586e7323f36
+
+% 7 1 0 057c11bdd843e3100c9039b14cbc4090
+
+% 8 1 0 06efd536ef2cd7231ce209afb0b7668c
+
+% 10 1 0 0eebe84a1e64e439123f6085328f83cd
+
+% 3 1 0 0fbc3020753cf01e17344b5e6a12a351
+
+% 1 1 0 199be1fb2f7877c509453f9b165ff7fc
+
+% 0 1 0 18d73f31d9b32cbf1faa698e025f4853
+
+% 1 1 0 0572836c0dd703681f102ee9313ef51f
+
+@ 0 4 0 09c3f30f4ffe0f82106638291cf37ce8
++ entry .unassign   menghapus relasi antara sebuah referensi dan referensi lain
++     Sebuah ekstensi inline pada `Ref of left in db.type`, yang memerlukan given `Database` dan
++     `db.Has[left -< right]`; kebalikan dari `assign`. Referensi lain yang terhubung dengan `left`
++     tidak terpengaruh.
+
+@ 0 5 0 024aec2f206bc8fd165d35de25235287
++ entry .lookup   referensi-referensi yang terhubung dengan sebuah referensi melalui satu relasi, sebagai `Set`
++     Sebuah ekstensi inline pada `Ref of left in db.type`, yang memerlukan given `Database` dan
++     `db.Has[left -< right]`: `shelf.lookup[Box]` adalah setiap kotak yang di-assign ke rak itu.
++     Setiap hasil adalah `Ref` yang didereferensi melalui aplikasi, sehingga kueri adalah predikat
++     atas nilai-nilainya:
+
+% 2 1 0 12f26b1b00286ebc14da93154cd1345b
+
+% 3 1 0 15c35a03564697850d2ebc1d3743e0e5
+
+% 4 1 0 17ec84de9eac1046184ed9d7f4bb931b
+
+% 6 1 0 19cfa6fe2fb2e8a1174d4168dce036eb
+
+% 7 1 0 0e1b26bf1eb32944075837f3b2fe5f29
+
+% 8 1 0 1655c77c0e7ad0d80ef925be48787c5c
+
+% 10 1 0 14b42fc38411f8571681e3412fed3d55
+
+% 0 1 0 0b7553f64845c6a90dedabf579d6b9cf
+
+% 0 1 0 0c8f70da1fbd577e154e08e8108aad15
+
+% 1 1 0 1935248c46a06ae01fb9bf48feb6bde1
+
+@ 0 3 0 08ae45b3ea358b541863fd5515c0740c
++ entry .enumerate   setiap referensi ke sebuah tipe entitas, sebagaimana didaftar oleh instans `Listable`-nya
++     `enumerate[entity]` memerlukan `entity` berupa `Entity` dengan instans `Listable`, dan
++     merupakan `list` milik instans itu dengan predikat yang menerima segalanya.
+
+@ 0 6 0 0167e303a610bd4a023c028612780a6b
++ entry .Ref   referensi ke nilai yang disimpan, bertipe menurut nilainya dan menurut basis data yang menyimpannya
++     Tipe opaque `anamnesis.internal.Ref`, diekspor di sini. Referensi dari `store` memiliki tipe
++     `Ref of value in db.type`: `of` menyebut tipe nilainya dan `in` basis datanya, sehingga
++     referensi ke sebuah `Box` tidak dapat diberikan di tempat yang membutuhkan referensi ke
++     sebuah `Shelf`, maupun didereferensi terhadap basis data lain. Di baliknya adalah sebuah
++     `Int`, sehingga referensi murah untuk disimpan, dibandingkan, dan digunakan sebagai kunci.
+
+@ 0 1 0 0a3e51848863cb9f1cd0fe20f2961851
++     Sebuah referensi didereferensi melalui aplikasi, `ref()`, dengan basis datanya sebagai given:
+
+% 2 1 0 175f41e74ec2e3ce05ae361b2ffa1d22
+
+% 3 1 0 051ae75a80f0cbbf0be99178231729bd
+
+% 5 1 0 119f3f8fb7c439541a94dced7a37e37f
+
+% 6 1 0 18f6b85c742315600e3cd11eac4cd23d
+
+% 1 1 0 05a5323c7d1c942b01bbb756c8ca6f65
+
+% 0 1 0 151c27d960aee7bd1172f36c601ffbdd
+
+% 1 1 0 0b6eb352b66b16d806a29e0920ec71ed
+
+@ 0 5 0 0900c26b7405854708f2e9d9d85d9511
++ entry .Reference   referensi ke sebuah `Entity`, menurut kunci entitas itu
++     Tipe opaque `anamnesis.internal.Reference`, diekspor di sini. Sementara `Ref` dialokasikan
++     oleh basis data, sebuah `Reference[entity]` adalah kunci milik entitas itu sendiri
++     (`Operand`-nya), bertipe menurut apa yang dirujuknya; tipe entitas yang `Referenceable`
++     me-resolve kunci kembali ke entitasnya, dan referensi dikodekan serta didekode sebagai teks
++     melalui codec milik kunci itu sendiri.
+
+@ 0 1 0 06b5e193955fa984091cb98d0c96d4fe
++ entry .Entity   nilai dengan kuncinya sendiri, yang dapat dirujuk oleh `Reference`
+
+% 1 1 0 19379d2e5ed3fbc411dd691becf68273
+
+@ 0 3 0 1815476f353a16b60e629bc3ea0e3f76
++       Sebuah `Entity` bersifat `Operable`: anggota tipe `Operand`-nya adalah tipe kuncinya, dan
++       `#ref` adalah kunci itu sendiri. Instans `Referenceable` pendamping mencari entitas menurut
++       kuncinya, dan instans `Listable` mengenumerasinya, yang digunakan oleh `enumerate`.
+
+% 0 1 0 1c752d312f285b38156e84d6cb6e6a6c
+
+% 0 1 0 129423d3027747140717c0641bbf7764
+
+@ 0 2 0 1bbd08cc560fe3950906d48100f4c9e7
++   entry #ref         kunci entitas, bertipe `Operand`-nya
++   entry #reference   sebuah `Reference` ke entitas ini, menurut kuncinya
+
+@ 0 1 0 1f85b61f7e7d8c370f97b55be52c4b46
++ entry .Listable   typeclass yang mendaftar referensi ke setiap entitas dari sebuah tipe
+
+% 1 1 0 1bfa0daa6d372129057201fec38cd8d2
+
+@ 0 4 0 048e3d2290ee41d010ccfdee3e52d290
++       Instans untuk sebuah tipe `Entity` mengenumerasi referensi ke entitas-entitasnya yang
++       diterima sebuah predikat; `enumerate[entity]` mendaftar semuanya.
++   entry #Self   tipe entitas yang didaftar instans ini
++   entry #list   referensi ke entitas-entitas yang diterima sebuah predikat
+
+@ 0 1 0 11a5367e6991faba09594574125d681e
++ entry .Referenceable   typeclass yang me-resolve sebuah entitas dari kuncinya
+
+% 1 1 0 097d13223d7b7dcc0064a72d21eb3374
+
+@ 0 5 0 0895a58b71ee360d1eaadb5ae857c4d3
++       Instans untuk sebuah tipe `Entity`, yang `Operand`-nya adalah tipe kunci, menemukan entitas
++       yang disebut sebuah kunci; menerapkan `Reference[entity]` dengan `()` me-resolve-nya melalui
++       instans ini. Instans ini juga memberikan codec teks kepada `Reference`, melalui codec milik
++       tipe kunci.
++   entry #Self     tipe entitas, yang `Operand`-nya adalah tipe kunci instans ini
++   entry #lookup   entitas yang disebut sebuah kunci
+
+@ 0 1 0 1fc32e6eaf8e1075068bfa2e8bef11ed
++ entry .internal   tipe opaque `Ref` dan `Reference`, beserta objek pendamping dan ekstensinya
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 5 0 10e1f80c287accfe0a6d2f159cb029bb
++       Bukan untuk penggunaan langsung: objek ini memuat definisi opaque dari `Ref` dan
++       `Reference`, yang diekspor ke paket `anamnesis` dan didokumentasikan di sana.
++   entry .Dereferenceable   batas dari `Ref`: nilai yang `Form`-nya adalah basis data tempat ia berada
++     entry #Form   tipe basis data tempat sebuah referensi berada
++   entry .Ref   referensi ke nilai yang disimpan; lihat `anamnesis.Ref`
+
+% 1 1 0 1d189c18d3455e8c0a40928fb23d6dd2
+
+@ 0 3 0 0592f3b4a19be56510ca86acca1c3956
++         Tipe opaque `Ref <: Dereferenceable`, sebuah `Int` di baliknya.
++     entry .apply   mengalokasikan referensi baru dalam sebuah basis data, seperti `Database#allocate`
++   entry .Reference   referensi ke sebuah entitas menurut kuncinya; lihat `anamnesis.Reference`
+
+% 1 1 0 02b1e566ada5e72f14435e1a6e237a81
+
+@ 0 9 0 0fe03cfee3eaf2af14861d448538c21c
++         Tipe opaque `Reference[+entity <: Entity]`, dengan kunci di baliknya.
++     entry .apply        referensi ke sebuah entitas, menurut kuncinya
++     entry .encodable    mengodekan referensi sebagai teks kuncinya, untuk entitas yang `Referenceable`
++     entry .decodable    mendekode referensi dari teks kuncinya, untuk entitas yang `Referenceable`
++   entry .expose   kunci yang dipegang sebuah `Reference`, sebagai `Operand` dari instans `Referenceable`-nya
++   entry .apply   mendereferensi `Ref` terhadap basis datanya, atau me-resolve `Reference` ke entitasnya
++       Dua ekstensi dengan nama yang sama: `ref()` pada `Ref of value in database` menghasilkan
++       nilainya, dengan basis data sebagai given; `reference()` pada `Reference[entity]` mencari
++       entitasnya melalui instans `Referenceable`-nya.

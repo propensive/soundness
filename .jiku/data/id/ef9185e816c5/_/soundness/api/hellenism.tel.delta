@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 6 0 0e74e5e5c1174ba2137dd832459e0668
++       Ekstensi kedua dengan nama yang sama, pada `Map` dari `Path on Classpath` apa pun ke
++       `Data`, membangun classloader atas kelas dan sumber daya yang disimpan di memori. Kelas
++       `verona.Juliet` didefinisikan dari byte di `Classpath / "verona" / "Juliet.class"`, dan
++       setiap entri adalah sumber daya di path-nya sendiri, yang dibaca dengan
++       `Classloader#resource` atau melalui URL yang diberikan `getResource`. Delegasi dipilih
++       seperti di atas, dan induknya wajib diberikan.
+
+% 2 1 0 0529fe2797ca9c3200c60b894dc5a4d8
+
+% 3 1 0 130890554431a0101bbfd3eb297284f8
+
+% 0 1 0 1765c528d553ae4201fa43810d8e5572
+
+% 0 1 0 1ad369b6f0ba69ee0324b9f42bf7d9b8
+
+% 1 1 0 0500ceb2b264c40d0c7ef714806c2d9f

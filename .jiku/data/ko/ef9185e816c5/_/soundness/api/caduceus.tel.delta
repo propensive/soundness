@@ -1,0 +1,89 @@
+jiku 2 language
+
+% 8 1 0 0ec4c424115585bf0e021278f8888d98
+
+% 9 1 0 0a029f56a17c4bc811326f626ce4ede2
+
+% 11 1 0 13c23b6ffd1c8f5b0cd76703a9ff9b7c
+
+% 12 1 0 107207afa0c8bf34043e49ce37ca7a86
+
+% 14 1 0 09e99ceb466810141dc055d90dff4fcc
+
+% 0 1 0 0d3521f7ce74ec2d0812d9d92f42d70a
+
+@ 0 2 0 063de80885638ad60115bc802435e0d0
++     `send`의 결과는 쿠리어 자신의 `Result` 타입입니다. 이 쿠리어는 `Text`를 반환하며, 다른
++     쿠리어는 전달 서비스의 영수증이나 `Unit`을 반환할 수 있습니다.
+
+@ 0 4 0 0d32317e41836fc6163c2c0de72d58b2
++     이 라이브러리에는 소스 세트 `caduceus.core` 하나가 있습니다. `Email`, `Envelope`,
++     `Sender`, `Courier`, 타입클래스 `Sendable`과 `Attachable`, 그리고 `send` 확장 메서드가
++     있으며, 모두 `soundness` 엄브렐라로 내보내집니다. 쿠리어는 제공하지 않습니다. 프로그램이
++     자신이 쓰는 전달 서비스에 맞는 쿠리어를 given으로 제공합니다.
+
+% 8 1 0 1b3ffe6b745e9afc0a6248284affc56d
+
+% 9 1 0 1e0ec447156d0b19056e0c9a8b6f6365
+
+% 11 1 0 0bad61e08ada69a20a404015f440f173
+
+% 12 1 0 0ae8d555d6e52d480b6bb06ec5e7a5cc
+
+% 14 1 0 133b9e628ffe12db17fc4f8d99a98800
+
+@ 0 2 0 14fdd37241415eae06a96ccf896233db
++     결과 타입은 쿠리어의 `Result`이며, 실패를 보고하는 것은 쿠리어의 몫입니다. 전달할 수
++     없는 쿠리어는 `Courier.Error`를 일으킬 수 있습니다.
+
+@ 0 5 0 1e83626dddf89c8713716c5daa61d067
++     entry .apply   텍스트 본문, 또는 텍스트와 HTML 대안: `Email.Body(text, html)`
++     entry #html   HTML 버전, 텍스트만 있는 본문이면 `Unset`
++     entry #text   텍스트 버전, HTML만 있는 본문이면 `Unset`
++     entry #contentType   본문이 가진 버전에 따라 `text/plain`, `text/html` 또는 `multipart/alternative`
++   entry .Inline   HTML 본문이 콘텐츠 ID로 참조하는 내용, 예를 들어 포함된 이미지
+
+@ 0 6 0 1348ca02caf0ae2311be1d15d0d52a83
++         인라인 파트는 HTML이 `cid:…`로 참조하는 콘텐츠 ID `cid`, 미디어 타입, 본문을
++         가집니다. 인라인 파트가 있으면 내용은 `multipart/related`가 됩니다.
++     entry #cid   HTML이 참조하는 콘텐츠 ID
++     entry #contentType   인라인 내용의 미디어 타입
++     entry #body   인라인 내용
++   entry .Content   본문과 그것이 참조하는 인라인 내용
+
+@ 0 18 0 12671497e1fec5a70ab71157ab852a85
++     entry #body   텍스트 또는 HTML 본문
++     entry #inlines   본문이 참조하는 인라인 파트
++     entry #contentType   인라인이 있으면 `multipart/related`, 그렇지 않으면 본문의 타입
++   entry .Message   첨부 파일을 포함한 이메일의 내용
++     entry #content   본문과 그 인라인 파트
++     entry #attachments   첨부된 파일, 순서대로
++     entry #contentType   첨부 파일이 있으면 `multipart/mixed`, 그렇지 않으면 내용의 타입
++   entry #headers   이름별 추가 헤더
++   entry #message   본문, 인라인 내용, 첨부 파일
++   entry #Self   문서 타입, `Email` 자신
++   entry #Metadata   이메일 문서의 메타데이터: `Envelope`
++   entry #html   본문의 HTML 버전, 없으면 `Unset`
++   entry #text   본문의 텍스트 버전, 없으면 `Unset`
++   entry #inlines   내용의 인라인 파트
++   entry #attachments   첨부된 순서대로의 첨부 파일
++   entry #attach   끝에 첨부 파일을 추가한 이메일
++       `Attachable`인 어떤 값이든 받습니다. `Asset`이나, 이름, 미디어 타입, 바이트 스트림을
++       가진 무엇이든 됩니다. 이메일은 불변이므로 `attach`는 새 이메일을 반환합니다.
+
+@ 0 1 0 158da013069726a21334ee785ebdf672
++ entry .Courier   컨텍스트 값으로 선택하는 이메일 전달 서비스
+
+@ 0 3 0 07b4baf79f3bddd21c4bc0fa40db7055
++       `Courier`는 `Document[Email]`(이메일과 그 `Envelope`)을 보내고 스스로 고른 `Result`를
++       반환합니다. 제공되는 쿠리어는 없으며, 전달 서비스는 메서드 하나를 구현하여 끼워
++       넣습니다.
+
+@ 0 7 0 14ec814b33b8694b0d3e507e91125d33
++         오류 `↯/s.107.1`: _unable to send email from `from` to `to` with subject `subject`_.
++         서비스에 연결하지 못하거나 응답을 읽을 수 없을 때 이 오류를 일으키는 것은 쿠리어의
++         몫입니다. 오류는 봉투의 `to` 중 첫 번째 같은 수신자 하나를 지정합니다.
++     entry #from   발신자의 주소
++     entry #to   첫 번째 주 수신자의 주소
++     entry #subject   이메일의 제목
++   entry #send   이메일을 봉투와 함께 전달하고, 쿠리어의 `Result`를 반환함

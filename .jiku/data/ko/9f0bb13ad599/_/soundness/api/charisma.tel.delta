@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0f0a020048ce75790f970f9a5a6f8db9
++       `NetForward`(`-->`에서 나오며 `→`로 보임), `BothDirections`(`<=>`에서, `⇄`),
++       `Equilibrium`(`<~>`에서, `⇋`), `Stoichiometric`(`===`에서, `=`), `Resonance`(`<->`에서,
++       `↔`)의 열거형입니다. 화학자가 어떤 화살표를 쓰는지에는 의미가 있으며, 반응식은 이를
++       보존합니다.
++   entry .showable   반응을 그 화살표로 보여 줌

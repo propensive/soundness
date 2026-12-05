@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 1 0 0b5f2468ea9cedb9044d0e79e7f4c2cd
++ # 셸 명령 안의 경로
+
+@ 0 2 0 1c58d51fa6e0e9511a9d066e102099db
++ 경로는 텍스트로 변환되지 않고 그대로 명령에 대입됩니다. 이름의 철자가 어떻든 하나의 인자이므로,
++ 이름 안의 공백이 경로를 둘로 나누지 않습니다.
+
+% 2 1 0 14b555b89aa5cb4215281372d39e6d51
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 19bb3fc98c737f6710e09ff8c57d55b3
++   label 이름에 공백이 있는 경로
+
+% 1 1 0 1a081f2a4a6b6fae00c8af1f4bc09f31
+
+% 2 1 0 017b9a80f191e5cd046f5b7ec5e34461
+
+% 1 1 0 0c04a52d27187b7218fa1b8a8f8161c2
+
+@ 0 2 0 0f224aa82556eaaf0300e51b54b39ba0
++   label 인자로 쓴 경로
++   highlight $sonnet  무엇을 담든 하나의 인자
+
+% 1 1 0 08831ef7277c3f5f0ea783789284892a
+
+% 2 1 0 18b4475137b789751fcefc61d72cb7ee
+
+% 0 1 0 037125aa5bcbc57b12a587073e7cf12a
+
+% 1 1 0 1c971c474daec43b18f6eec40a1c7e4f
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 0 1 0 08a86cbdc9b8cb0109ed8ce5b435ce67
+
+% 1 1 0 0cd6459499a6bd5203d659b3bcc1b6aa
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 0 1 0 1a305596c46f7fb30c7637f3cf240dc3
+
+% 1 1 0 13cde774bb5b4a8d04a34ed96574254b
+
+@ 0 3 0 0ccc355ec48ccdbe1d45458c11019ba2
++ 명령은 만들어지기만 하고 실행되지는 않습니다.
++ [프로세스](../../soundness/modules/processes.md)에서 인자가 어떻게 대입되는지를,
++ [조합성](../../philosophy/composability.md)에서 어댑터가 필요 없는 이유를 설명합니다.

@@ -1,0 +1,326 @@
+jiku 2 language
+
+@ 0 6 0 1b4bb58e3ca79ed60d9c76cfddfae4be
++       Sisi klien adalah `Http.Fetch` dan `Http.Submit`, nilai-nilai yang dikembalikan
++       `url.fetch` dan `url.submit` yang `apply`-nya membangun dan mengirim permintaan;
++       `Http.Client` menjalankan loop pengalihan dan logging di atas `Http.Backend`, transport
++       yang dipilih dari `httpBackends`. Sisi server mengurai dengan `Http.Request.parse`,
++       menjawab melalui `Http.Connection`, dan menserialisasi dengan `Http.Response.serialize`.
++       `Http.Session` adalah satu koneksi ke satu origin yang di atasnya beberapa permintaan
++       dipertukarkan.
+
+@ 0 8 0 01003229b1b3ce7819f9c4b58c8b398c
++         `Http.Version` adalah union dari tipe literal `0.9 | 1.0 | 1.1 | 2.0 | 3.0`, sehingga
++         versi ditulis sebagai angka itu sendiri: `Http.Request(Http.Get, 1.1, …)`. Objek
++         pendampingnya menampilkan dan mengurainya: `1.1` ditampilkan sebagai `HTTP/1.1`, `2.0`
++         sebagai `HTTP/2`.
++     entry .showable   menampilkan versi sebagai `HTTP/1.1`, `HTTP/2`, `HTTP/3`
++     entry .parse   membaca `HTTP/1.1`, `HTTP/2` atau `HTTP/2.0`, `HTTP/3`; selain itu menjadi `1.0`
++         Longgar secara sengaja: versi yang tidak dikenali parser dianggap `1.0`, versi yang harus
++         diasumsikan server untuk klien yang tidak mengirim sesuatu yang lebih baik.
++   entry .Header   satu field header: kunci dan nilai, keduanya teks
+
+@ 0 16 0 1d4a54266a13d43f01c7c5a7bd949f52
++         `Http.Header(key, value)`, sebagaimana dibaca dari transmisi atau dibangun dari sebuah
++         `Directive`. Kunci tidak peka huruf besar-kecil, dan klien mengirimnya dalam huruf kecil
++         berbentuk kebab (`content-type`) bila berasal dari argumen bernama. `Header` bersifat
++         `Encodable in Http.Header` (dirinya sendiri), sehingga dapat ditambahkan ke respons
++         dengan `response + header`.
++     entry .encodable   identitas: `Header` dikodekan sebagai dirinya sendiri, sehingga `response + header` berfungsi
++     entry .repeatable   apakah sebuah field boleh muncul lebih dari sekali dalam sebuah pesan
++         `Http.Header.repeatable(t"set-cookie")` bernilai `true`; `repeatable(t"content-type")`
++         bernilai `false`. Field berbasis list (`accept`, `cache-control`, `vary`, …) dan
++         `Set-Cookie` (yang harus diulang, karena nilai cookie dapat mengandung koma) dapat
++         diulang; setiap field lain, termasuk yang tidak dikenal pustaka, bersifat tunggal, karena
++         menduplikasi field tunggal merupakan galat protokol. Pencariannya tidak peka huruf
++         besar-kecil. Aturan ini menentukan cara `Http.Response(…)(body)` menggabungkan header
++         yang disebutkan di lokasi pemanggilan dengan header yang diturunkan `Servable`-nya:
++         field tunggal ditimpa, field yang dapat diulang mempertahankan keduanya.
++     entry #key   nama field, sebagaimana ditulis
++     entry #value   nilai field
++   entry .Method   metode permintaan, sebagai sealed trait dengan satu case object per metode
+
+@ 0 5 0 11aaa9e99e55e94c1cd6a7a9c0a167fa
++         `Http.Options`, `Http.Trace` dan `Http.Patch`. Masing-masing membawa, pada tingkat tipe,
++         informasi apakah ia memiliki body permintaan: `Http.Post.Payload` bernilai `true`,
++         `Http.Get.Payload` bernilai `false`, dan `#payload` adalah padanannya pada waktu
++         eksekusi yang dapat dibaca melalui tipe `Method` yang ter-erase. Sebuah metode
++         ditampilkan sebagai namanya dalam huruf besar dan didekode dari teks tanpa memedulikan
++         huruf besar-kecil, dengan apa pun yang tidak dikenali dibaca sebagai `GET`.
+
+@ 0 24 0 1020027bfe68b9c8149c9bc614e94227
++         Kode yang tidak disebutkan enum tidak memiliki `Status`: `Http.Status.unapply`
++         bernilai `None` untuknya, dan respons yang membawanya gagal diurai dengan
++         `Http.Response.Error`.
++     entry .unapply   status untuk sebuah kode: `case Http.Status(status) =>` atas sebuah `Int`
++         `Http.Status.unapply(200)` adalah `Some(Http.Ok)`; kode yang tidak disebutkan enum
++         menghasilkan `None`.
++     entry .communicable   menampilkan status sebagai pesan: `404 (Not Found)`
++     entry .Category   lima kelas status: informasional, sukses, pengalihan, galat klien, galat server
++         `Informational` (1xx), `Successful` (2xx), `Redirection` (3xx), `ClientError` (4xx)
++         dan `ServerError` (5xx). `Http.Status#category` memberikan kelas sebuah status, yang
++         diperiksa `Receivable` sebelum membaca body, dan yang menentukan level pencatatan
++         respons oleh `Http.Client`.
++     entry #code   kode numerik, `200`
++     entry #description   frasa alasan, `OK`
++     entry #category   `Http.Status.Category` milik status, dari digit pertamanya
++     entry #apply   `Http.Ok(headers, body)`: respons dengan status ini
++         Respons versi `1.1` dengan header dan `Http.Body` yang diberikan; hasilnya menyimpan apa
++         pun yang ditangkap body.
++   entry .Category   `Http.Status.Category`, diekspor ke dalam `Http`
++       Enum yang sama dengan `Http.Status.Category`, dijangkau sebagai `Http.Category` melalui
++       ekspor anggota-anggota `Http.Status`.
++   entry .emptyBody   stream body permintaan baru yang sudah kosong
++       `Http.emptyBody()` adalah `Stream[Data] over Credit` tanpa isi, dibangun ulang pada setiap
++       panggilan agar `Spring` body permintaan yang mengembalikannya dapat diwujudkan ulang
++       (untuk pengalihan, atau untuk logging) sebagaimana diwajibkan kontrak `Spring`.
+
+@ 0 8 0 110a8e4521132c661028cf37007d0bf4
++   entry .showable   menampilkan setiap case `Auth` sebagai nilai header-nya, `Bearer …`, `Basic …`
++       Dideklarasikan atas setiap subtipe, sehingga nilai bertipe `Auth.Bearer` juga ditampilkan
++       sebagai nilai header, alih-alih jatuh ke tampilan enum generik.
++   entry .decodable   membaca sebuah `Auth` dari nilai header, dengan memunculkan `Auth.Error` untuk skema yang tidak dikenal
++       Kredensial `Basic` didekode dari satu teks base64-nya lalu dipisah pada titik dua pertama,
++       sehingga kata sandi boleh memuat titik dua; teks yang tidak memuat titik dua setelah
++       didekode adalah `Auth.Error`. Membutuhkan `Tactic[Auth.Error]`, yang disimpan oleh
++       instans.
++   entry .Error   dimunculkan ketika nilai header bukan skema autentikasi yang dikenali
+
+@ 0 5 0 0d03dacf9a09b7ef0e152e99cc935d43
++       `Connect` memuat galat karena sama sekali gagal menjangkau server — DNS, koneksi TCP,
++       handshake TLS — berbeda dari `Http.Error`, yang melaporkan respons yang memang dikirim
++       server, dan `Socket.Error` milik coaxial, yang melaporkan koneksi yang sudah terjalin lalu
++       gagal. Tetangga-tetangganya sengaja diberi nama berbeda: `Http.Connect` adalah metode
++       `CONNECT` dan `Http.Connection` adalah pertukaran yang sudah terjalin; keduanya bukan ini.
+
+@ 0 9 0 0033a13251938cef0fbce1d0b2cef286
++         Galat `↯/s.103.5`: _the TCP connection failed because `reason`_, dimunculkan oleh setiap
++         `Http.Backend` dan `Http.Client`, sehingga `fetch` atau `submit` membutuhkan
++         `Tactic[Connect.Error]` dalam cakupan. Alasan-alasannya, bernomor `999.1` sampai
++         `999.5`, ditabulasikan di bawah `Reason`. Kegagalan TLS dibedakan dari kegagalan
++         jaringan, dan `Connect.Error.Reason.Ssl.Reason` miliknya sendiri menyatakan pada tahap
++         mana kegagalan itu terjadi; sertifikat yang kedaluwarsa, sertifikat untuk host yang
++         salah, sertifikat yang dicabut, atau cipher suite yang rusak masing-masing ditolak saat
++         handshake alih-alih diterima dengan peringatan. Jika koneksi harus dibuat ke host yang
++         sertifikatnya tidak dapat divalidasi, `TlsAcceptance` yang dilonggarkan dalam cakupan
++         mengizinkannya, secara eksplisit.
+
+@ 0 36 0 019b3498cd32d2641e50e9a075780275
++   entry .javaNetHttp   transport JVM di atas `java.net.http`
++       Berada di `telekinesis.jvm`. Membutuhkan `TlsAcceptance` dalam cakupan (milik coaxial:
++       default yang ketat memverifikasi nama host dan rantai sertifikat;
++       `TlsAcceptance().permitSelfSigned` dan saudara-saudaranya melonggarkannya di bawah impor
++       `cryptoPermits`), dan membangun satu klien JDK per acceptance yang berbeda, dengan cache.
++       Pengikutan pengalihan diserahkan kepada `Http.Client`, sehingga batas `Http.Redirection`
++       dipatuhi dengan tepat. Permintaan ke origin `http://` teks polos dikirim sebagai HTTP/1.1,
++       tanpa pernah menawarkan upgrade `h2c`; melalui `https`, ALPN dapat menegosiasikan HTTP/2
++       di dalam JDK. Body diterbitkan secara malas dari stream baru pada setiap langganan,
++       sehingga body yang besar tidak pernah ditampung utuh di memori. Eksepsi JDK
++       diklasifikasikan menjadi alasan `Connect.Error`: `UnknownHostException` adalah `Dns`,
++       koneksi yang ditolak atau melewati batas waktu adalah `Refused` atau `Timeout`, dan
++       eksepsi SSL adalah `Ssl(Handshake)`, `Ssl(Protocol)`, `Ssl(Peer)`, atau `Ssl(Key)`.
++   entry .soundnessHttp   transport yang memakai codec transmisi telekinesis di atas socket coaxial
++       Berada di `telekinesis.sockets`, pada setiap platform yang memiliki `Socket.Backend`.
++       Membutuhkan `Online`, `Socket.Backend` (`socketBackends.javaBaseSockets` di JVM),
++       `Every[Socket.Option.Tcp]`, `Buffering`, dan `Tls`. `http` teks polos adalah HTTP/1.1 di
++       atas socket TCP mentah dengan keep-alive: ketika bentangan sebuah respons eksplisit (body
++       ber-frame, atau tanpa body) dan tidak ada pihak yang meminta penutupan, koneksinya kembali
++       ke pool per origin (paling banyak delapan yang menganggur per origin) untuk permintaan
++       berikutnya; socket di pool yang sejak itu ditutup server diketahui saat dipakai dan
++       diganti dengan satu percobaan ulang pada koneksi baru. Untuk `https` di JVM, ALPN
++       menawarkan `h2` lalu `http/1.1` selama handshake, dan pertukarannya dijalankan oleh driver
++       HTTP/2 atau HTTP/1.1 yang dipilih pihak lawan, di atas socket yang sama, satu koneksi per
++       permintaan; di Scala Native, pertukarannya berupa satu pertukaran HTTP/1.1 di atas koneksi
++       OpenSSL milik coaxial, tanpa ALPN dan tanpa HTTP/2. Body ber-frame dikuras secara eager
++       sebelum koneksi diserahkan atau ditutup, sehingga respons belum di-stream, dan upgrade
++       `101` ditolak (stream hasil upgrade tidak akan pernah berakhir) sebagai
++       `Connect.Error(Unknown)`. `Socket.Error` dipetakan ke `Connect.Error` menurut alasannya,
++       dan respons yang cacat adalah `Unknown`.
++   entry .wasiHttp   transport di atas `wasi:http/outgoing-handler`, untuk komponen Wasm
++       Berada di `telekinesis.wasi`. Sebuah given `inline`: pemanggilan `wasi:http/types` diekspansi
++       di lokasi yang men-summon-nya, yang harus memiliki `wasiApis.wasiHttpApi` dalam cakupan,
++       dan hanya terwujud dalam kode yang dikompilasi untuk target Wasm. Permintaan dirakit dari
++       sumber daya `fields` dan sebuah `outgoing-request`, dengan `outgoing-body` jika metodenya
++       membawa body; respons ditunggu melalui pollable-nya dan body-nya dibaca utuh dari
++       `input-stream`, sehingga hasilnya adalah body `Fixed`. Kegagalan apa pun dari pemanggilan
++       host adalah `Connect.Error(Unknown)`.
+
+@ 0 11 0 1bc5b87a7c8dc06804b04cc76281bcb4
++       Sebuah koneksi memultipleks banyak stream permintaan di atas satu `Duplex` yang persisten.
++       Daemon penulis menguras antrean frame keluar ke socket, sehingga setiap penulisan
++       diserialkan tanpa kunci, dan daemon pembaca mendekode frame masuk lalu men-dispatch-nya
++       menurut id stream; keduanya berjalan di bawah `Monitor` dari `supervise` yang
++       melingkupinya, itulah sebabnya koneksi hanya dapat dibuat di dalam blok tersebut.
++       Handshake-nya adalah `start()`: `SETTINGS` dari masing-masing pihak dan sebuah
++       `WINDOW_UPDATE` yang menaikkan jendela koneksi ke anggaran penerimaannya. Kontrol aliran
++       dipatuhi di kedua arah — body yang lebih besar dari jendela pihak lawan memarkir fiber
++       pengirim sampai `WINDOW_UPDATE` memberi lebih banyak, dan body masuk yang belum dikuras
++       aplikasi menahan pihak lawan pada jendela yang diumumkan — dan tipe frame yang tidak
++       ditindaklanjuti stack ini (`PRIORITY`, `PUSH_PROMISE`, ekstensi) hanya didekode untuk
++       diabaikan, sebagaimana disyaratkan RFC, alih-alih menggagalkan koneksi.
+
+@ 0 12 0 100027d9075c05ad01f47efa083b7014
++         Metode ini mencatat `Http2.Event.RequestSent` pada level `fine`, sehingga dibutuhkan
++         `Http2.Event is Loggable` seperti `logging.silentLogging`, dan menerima
++         `Tactic[Http2.Error]` (galat protokol pada stream ini, atau respons tanpa `:status` yang
++         valid), `Tactic[Async.Error]` (koneksi dibongkar saat sedang menunggu), dan
++         `Tactic[Truncation.Error]` (body permintaan terpotong saat sedang dimemoisasi).
++     entry #close   mengirim `GOAWAY`, menghentikan daemon-daemon, dan menutup `Duplex`
++         Penutupan yang bersih: `GOAWAY` dengan `NoError`, lalu antrean keluar dihentikan, pembaca
++         dan penulis dibatalkan, dan duplex ditutup. Koneksi yang dibuat di dalam blok
++         `supervise` sebaiknya ditutup sebelum blok berakhir, atau blok akan menunggu
++         daemon-daemonnya. Menutup klien tidak menghentikan `ServerConnection` di sisi lain dari
++         pasangan dalam memori, yang harus ditutup tersendiri.
++   entry .ServerConnection   peran server: menerima stream yang dibuka klien dan mengirim respons kembali melaluinya
+
+@ 0 12 0 126c5eb94b638ef4198e8780fbbf79be
++         `Http2.ServerConnection(duplex)` adalah ujung server dari koneksi HTTP/2 yang kliennya
++         sudah dinegosiasikan atau berbicara h2c dengan pengetahuan sebelumnya. Daemon pembacanya
++         mula-mula mengonsumsi dan memvalidasi preface koneksi klien sepanjang 24 byte
++         (ketidakcocokan adalah `Http2.Error` dengan alasan `Protocol`), lalu mendekode frame;
++         setiap frame `HEADERS` pada id stream yang belum pernah dilihatnya membuat sebuah
++         `Stream`, yang promise `headers`-nya adalah blok header permintaan, dan menyerahkannya
++         kepada `#eachStream`; blok `HEADERS` kedua pada stream yang masih hidup adalah trailer
++         permintaan. Daemon penulis menguras antrean keluar, sehingga `#sendHeaders`,
++         `#sendData`, dan `#sendTrailers` dapat dipanggil secara konkuren untuk stream yang
++         berbeda — frame saling menyela secara desain, dan setiap blok header dikodekan dengan
++         encoder HPACK yang baru, sehingga tidak ada keadaan encoder yang dipakai bersama
++         antar-handler. Ia membutuhkan `Monitor` dan `Probate`, sehingga dibuat di dalam blok
++         `supervise`, dan `Duplex` yang diterimanya boleh meng-capture kapabilitas I/O-nya
++         (`Duplex^`), sebagaimana milik sebuah socket.
+
+@ 0 4 0 1f693f3234c133ae0cb5f9dbe8930ecc
++         Anggaran penerimaan (`window`, 1 MiB secara default) dan pengisian ulangnya yang
++         di-batch sama seperti milik `Http2.Connection`: body permintaan yang belum dikuras
++         handler menahan klien pada jendela yang diumumkan. `SETTINGS_INITIAL_WINDOW_SIZE` milik
++         pihak lawan berlaku untuk stream yang dibuka setelah nilai itu tiba; stream yang sudah
++         ada tidak disesuaikan. Server push tidak diimplementasikan.
+
+@ 0 37 0 0a61089ff31343fb1a4edcf48e6ff22c
++     entry #start   menjalankan sisi server dari handshake: mengirim `SETTINGS` dan menunggu milik klien
++         Mengirim `SETTINGS` yang mengumumkan jendela penerimaan (server tidak mengirim
++         `ENABLE_PUSH`), menaikkan jendela koneksi di atas default RFC jika anggarannya lebih
++         besar, dan memblokir sampai frame `SETTINGS` milik klien tiba dan diakui. Ia membutuhkan
++         `Tactic[Async.Error]`, yang dimunculkan jika koneksi lebih dahulu dibongkar — misalnya
++         karena preface yang buruk. Preface dan `SETTINGS` klien serta `SETTINGS` server dapat
++         dikirim dalam urutan mana pun, sehingga `start()` di kedua sisi pasangan dalam memori
++         dapat berjalan secara konkuren.
++     entry #eachStream   menjalankan sebuah handler untuk setiap stream yang dibuka klien, menurut urutan kedatangan, sampai koneksi berakhir
++         Mengambil setiap `Http2.Stream` yang diterima dari antrean yang diisi pembaca dan
++         memanggil `handler` pada loop penyajian yang digerakkan pembaca, lalu kembali ketika
++         koneksi berakhir (sebuah `GOAWAY`, socket ditutup, atau `#close`). Handler diberi stream
++         itu segera setelah blok header permintaannya tiba — body-nya mungkin masih mengalir
++         masuk — dan sebaiknya meluncurkan fiber sendiri untuk stream itu, agar permintaan yang
++         dimultipleks pada satu koneksi dilayani secara konkuren alih-alih satu demi satu pada
++         loop.
++     entry #sendHeaders   mengirim blok header respons pada sebuah stream, dan mengakhiri stream jika respons tidak memiliki body
++         Mengodekan `entries` dengan encoder HPACK yang baru dan mengirimnya sebagai satu frame
++         `HEADERS` dengan `END_HEADERS` diset. `:status` harus berada paling depan, sebagaimana
++         diatur `PseudoHeaders.entries`. `endStream` bernilai `true` untuk respons tanpa body dan
++         `false` jika `#sendData` atau `#sendTrailers` akan menyusul.
++     entry #sendData   mengirim body sebagai frame `DATA` pada sebuah stream, di bawah jendela kontrol aliran pihak lawan
++         Memecah `payload` menjadi chunk yang dibatasi oleh jendela koneksi, jendela stream, dan
++         `SETTINGS_MAX_FRAME_SIZE` pihak lawan, dan memblokir fiber pemanggil saat jendela habis
++         sampai `WINDOW_UPDATE` yang masuk memberi lebih banyak, sehingga respons yang lebih besar
++         dari jendela di-stream secara utuh tanpa pernah melampaui kredit pihak lawan.
++         `endStream` menumpang pada chunk terakhir; payload kosong tidak membawa data dan dikirim
++         seketika, dengan satu-satunya peran mengakhiri stream.
++     entry #sendTrailers   mengirim blok header penutup, yang selalu mengakhiri stream
++         Blok `HEADERS` kedua setelah body, dengan `END_STREAM` diset — trailer respons, seperti
++         `grpc-status` milik gRPC. Respons dengan trailer membiarkan `endStream` tidak diset pada
++         `#sendHeaders` dan `#sendData`-nya, agar blok inilah yang menutup stream. Dikodekan
++         dengan encoder HPACK yang baru.
++     entry #close   mengirim `GOAWAY`, menghentikan loop penyajian dan daemon-daemon, serta menutup `Duplex`
++         `GOAWAY` dengan `NoError`, lalu antrean keluar dan antrean stream yang diterima
++         dihentikan (sehingga `#eachStream` kembali), pembaca dan penulis dibatalkan, dan duplex
++         ditutup. Panggil sebelum blok `supervise` yang melingkupinya berakhir.
++   entry .Stream   sisi penerimaan satu stream HTTP/2: promise untuk blok-blok header-nya dan body dengan kontrol aliran
+
+@ 0 9 0 1806f1e5b0f6b5fe1f6358631ff010c0
++         Sebuah `Stream` adalah wujud sebuah permintaan di sisi penerima sebuah koneksi, dalam
++         peran mana pun: bagi `Http2.Connection` ia adalah respons atas permintaan yang dibuka
++         klien, dan bagi `Http2.ServerConnection` ia adalah permintaan yang dikirim klien. Ia
++         memiliki `#id`, promise untuk blok `HEADERS` pertamanya (`#headers`: header respons,
++         atau header permintaan), promise untuk blok kedua yang mengakhiri stream (`#trailers`),
++         dan `#body` yang diisi frame `DATA`. Daemon pembaca koneksi mengisinya saat frame tiba,
++         dan menuntaskan apa pun yang masih tertunda — dengan `Nil`, dan dengan mengakhiri body —
++         ketika stream berakhir, di-reset oleh pihak lawan, atau koneksi dibongkar, sehingga
++         tidak ada yang menunggu sebuah stream lalu menggantung.
+
+@ 0 1 0 00682da47f1a955b0cfc9252fcab483e
++         Inilah transport tempat gRPC berjalan: sebuah `Grpc.Channel` dibuka pada sebuah
++         `Http2.Endpoint`.
+
+@ 0 13 0 1508d70ee491bf4f124932672111a601
++     entry #endpoint   alamat yang dapat disambungkan
++     entry #authority   pseudo-header `:authority` yang dikirim pada setiap permintaan, seperti `localhost:50051`
++     entry #connect   membuka koneksi termultipleks yang hidup sampai cakupan `supervise` yang melingkupinya berakhir
++         Menyambung ke alamat, membuat `Http2.Connection` di atas `Duplex`, menuntaskan
++         handshake-nya, lalu mengembalikannya. Koneksi berjalan pada daemon yang menahan duplex
++         tetap terbuka, terparkir sampai cakupan dibongkar, sehingga body respons yang
++         di-stream-nya secara malas tetap dapat dibaca selama masa hidup cakupan alih-alih
++         ditutup per permintaan; tidak ada yang menutupnya sebelum itu. Ia membutuhkan `Monitor`
++         dan `Probate` (sehingga dipanggil di dalam `supervise`), `Tactic[Socket.Error]` untuk
++         alamat yang tidak dapat disambungkan, dan `Tactic[Async.Error]` untuk koneksi yang
++         dibatalkan sebelum siap. Hasilnya menyimpan monitor itu. `.sessional` adalah
++         alternatif bercakupan, yang menutup koneksi ketika bloknya berakhir.
++   entry .EndpointSessional   instans `Sessional` yang meminjamkan `Http2.Connection` kepada sebuah cakupan pada `Http2.Endpoint`
+
+@ 0 10 0 13f2664aaae155af193c033a5678becd
++         Kelas di balik given `.sessional`, diberi nama alih-alih anonim agar tipe `Result`-nya
++         — `Http2.Connection` yang meng-capture — dinyatakan dengan tepat. `endpoint.session:
++         connection ?=> …` menyambung ke endpoint, menuntaskan handshake, meminjamkan koneksi
++         hidup itu kepada blok, dan membongkarnya (pembaca, penulis, dan transport) ketika blok
++         berakhir; peminjaman dan cakupan bertepatan, sehingga tidak ada daemon yang menahan
++         koneksi tetap terbuka sesudahnya. Tipe hasil blok dikuantifikasi di luarnya, sehingga
++         nilai yang masih meminjam koneksi — body respons yang di-stream secara malas,
++         `Http2.Stream` yang terbuka — tidak dapat lolos keluar, sedangkan body yang telah
++         dimemoisasi dapat. Fetch di dalam blok dimultipleks pada satu koneksi itu dan dapat
++         berjalan secara konkuren. Ia membutuhkan `Monitor`, `Probate`, `Tactic[Async.Error]`,
++         `Tactic[Socket.Error]`, dan `Socket.Event is Loggable`.
+
+@ 0 9 0 079217898112135d1b7610e6bedaea5b
++     entry #Result   `Http2.Connection^`: koneksi hidup yang diterima blok
++     entry #session   menyambung, meminjamkan koneksi kepada blok, lalu menutupnya sesudahnya
++   entry .sessional   given yang membuat `endpoint.session: connection ?=> …` berfungsi pada sebuah `Http2.Endpoint`
++       Sebuah `EndpointSessional` untuk setiap `Http2.Endpoint` yang alamatnya `Connectable` dan
++       `Showable`. Given ini berada dalam cakupan objek pendamping `Http2`, sehingga tidak perlu
++       impor, tetapi hanya di-summon di tempat `Monitor`, `Probate`, `Tactic[Async.Error]`,
++       `Tactic[Socket.Error]`, dan `Socket.Event is Loggable` ada dalam cakupan: di dalam blok
++       `supervise` dengan, misalnya, `strategies.throwUnsafely` dan `logging.silentLogging`.
++   entry .Client   given `Http.Client` HTTP/2, yang melakukan fetch dari `Http2.Endpoint` melalui h2c
+
+@ 0 13 0 08ab311a5082668901c8743b75c1289e
++         Memuat `.http2`, instans `Http.Client onto Http2.Endpoint[endpoint]`: sebuah
++         `Http.Request` yang dikirim ke `Http2.Endpoint` dibawa melalui koneksi h2c dengan
++         pengetahuan sebelumnya, dengan `authority` milik endpoint sebagai `:authority`-nya dan
++         `http` sebagai skemanya.
++     entry .http2   sebuah `Http.Client` yang berbicara HTTP/2 kepada `Http2.Endpoint`; satu koneksi per permintaan, ditutup bersama cakupannya
++         Given ini meng-capture `Monitor` dan `Probate` dari konteks tempat ia di-summon —
++         daemon-daemon koneksi dan pembongkarannya yang terikat cakupan membutuhkannya — sehingga
++         hanya ter-resolve di dalam blok `supervise`. Setiap permintaan membuka koneksi baru
++         dengan `Endpoint#connect`, yang hidup sampai cakupan berakhir; tidak ada pooling,
++         sehingga program yang membuat banyak permintaan ke satu endpoint sebaiknya memakai
++         `endpoint.session`. Ia juga membutuhkan `Tactic[Http2.Error]`, `Tactic[Async.Error]`,
++         `Tactic[Socket.Error]`, dan `Tactic[Truncation.Error]`, dan permintaannya dicatat melalui
++         `Http.Event is Loggable` dalam cakupan.
+
+@ 0 1 0 070602a95d4b08d40517b05ded6f74bf
++   entry .Frame   frame HTTP/2: header sembilan byte dan payload khusus tipe, didekode dari dan diserialisasi ke byte
+
+@ 0 3 0 1dbae201e058a63819b0b02acb91d7ae
++         Satuan transmisi HTTP/2 (RFC 7540 §4): panjang 24 bit, tipe 8 bit, 8 bit flag, id
++         stream 31 bit, dan payload yang bentuknya ditentukan tipe. `Frame` adalah enum dari
++         tipe-tipe yang dimodelkan mesin, setiap case memuat field-field yang telah didekode,
++         bukan flag mentah:
+
+@ 0 9 0 1f29d7cb70a2a5c61ec2232f37fd6a00
++         row  `Headers(streamId, headerBlock, endStream, endHeaders)`  blok HPACK, dengan padding dan prefiks `PRIORITY` apa pun sudah dibuang
++         row  `Continuation(streamId, headerBlock, endHeaders)`  sisa blok yang terlalu besar untuk satu frame `HEADERS`
++         row  `Data(streamId, payload, endStream)`  byte body, padding dibuang
++         row  `RstStream(streamId, errorCode)`  pihak lawan meninggalkan sebuah stream
++         row  `Settings(settings, ack)`  list `Setting`, atau pengakuan kosong
++         row  `Ping(opaque, ack)`  delapan byte opaque, dipantulkan kembali dengan `ack`
++         row  `GoAway(lastStreamId, errorCode, debug)`  pihak lawan menutup koneksi
++         row  `WindowUpdate(streamId, increment)`  kredit kontrol aliran, untuk koneksi pada stream `0`
++         row  `Ignored(typeId, streamId)`  frame masuk dengan tipe yang tidak dimodelkan mesin (`PRIORITY`, `PUSH_PROMISE`, sebuah ekstensi), didekode hanya untuk dibuang, sebagaimana disyaratkan protokol; frame ini tidak pernah dapat diserialisasi

@@ -1,0 +1,690 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1816f82651a7183f14e7dc026cc98f4e
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 09d5bcdaf6c5b0f100ed108c644f2b17
++ info   formulir HTML yang diderivasi dari tipe data, dan `Query` berkode formulir yang menjadi sumber dekode pengirimannya
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 18173414ba64218813da28adb904e3fe
++     _Legerdemain_ memperlakukan formulir HTML sebagai antarmuka pengguna bagi sebuah tipe data.
++     Case class menghasilkan formulir — satu widget berlabel per field, yang dipilih menurut
++     tipe field itu, dengan case class bersarang sebagai fieldset bersarang — dan sebuah
++     pengiriman, yaitu `Query` berisi pasangan kunci–nilai, didekode kembali menjadi case class
++     itu, dengan setiap kegagalan menunjuk field penyebabnya. Tipe itu adalah satu-satunya
++     sumber kebenaran bagi kedua sisi, sehingga formulir tidak dapat menyimpang dari data yang
++     dikumpulkannya.
+
+% 2 1 0 05b97a4d2cfe536903470dafd9efe6e9
+
+% 3 1 0 0598b18039e5119003c2d993600ea147
+
+% 4 1 0 14c481c12c396a1f04bafc8515d89bee
+
+% 5 1 0 0f3f6e9b438a253d06ca8feff9e1a7f7
+
+% 0 1 0 099357e06907479a1fc8c3c025a7630c
+
+% 0 1 0 1be073e19c57569a0da176bcb0474da3
+
+% 0 1 0 1f193ff683528bd5130d83fb33cdd69e
+
+% 0 1 0 16b627110ecefc2b1ceb0fbb68afc42c
+
+% 0 1 0 1ba668cb1ff8be4f10f36656f6c1a547
+
+% 1 1 0 02adf972541e2302098b7ef83e527069
+
+@ 0 7 0 0649e728f52f17800aea6c4ec87ab40d
++     Bagian-bagiannya tersambung melalui tiga typeclass. `Elicitable` menyatakan `Widget` mana
++     yang dipakai untuk menyunting tipe sebuah field — `Field` untuk apa pun yang dapat
++     dikodekan sebagai teks, `Checkbox` untuk `Boolean`, `Combobox` untuk enumerasi, `Dropdown`
++     untuk `Reference` yang tersimpan. `Formulaic` diderivasi untuk tipe produk dari
++     `Elicitable` milik field-field-nya dan menghasilkan baris-baris formulir. `Formulation`
++     menentukan cara formulir dan setiap barisnya dibingkai dalam HTML; satu-satunya pilihan
++     standar adalah `formulations.postFormulation`, yang diimpor berdasarkan nama, karena
++     `import soundness.*` tidak mengimpor given.
+
+@ 0 6 0 0bc30018822ad9ee1442fe1bec1c5eeb
++     Pustaka ini memiliki dua set sumber. `legerdemain.query` memuat `Query` dan `Parametric`:
++     struktur kunci–nilai berkode formulir, tanpa HTML di dalamnya, yang dipakai klien dan
++     server HTTP untuk query string URL dan pengiriman formulir. `legerdemain.core` menambahkan
++     widget, typeclass, `elicit`, `edit`, dan paket `formulations`, serta bergantung pada HTML
++     milik honeycomb. Semuanya diekspor ke payung `soundness`. Telekinesis membangun siklus
++     formulir — tampilkan, kirim, tampilkan ulang dengan galat — di atas semua ini, sebagai
++     `orchestrate`.
+
+% 0 1 0 070e6e8be6a8f9610ec1f5ab60ce86d1
+
+% 0 1 0 1dc3224e54923d0a1218577fb61cf5e6
+
+% 0 1 0 169399e3e1ecc60f01686c3e992b7b35
+
+% 0 1 0 03350034340ac5a2108cf9d4c98d2f7d
+
+% 0 1 0 16a78fc871728de60b1963a5fc0890ea
+
+@ 0 6 0 05edf16bf9127f321c1805a562b0c922
++ entry .elicit   menampilkan formulir untuk sebuah tipe, opsional diisi dari `Query` yang dikirim, beserta pesan-pesan validasinya
++     `elicit[Value](query, validation, submit)` menampilkan seluruh formulir untuk `Value`, yang
++     harus `Formulaic`, melalui given `Formulation` dalam cakupan. `query` adalah apa yang
++     dikirim, untuk menampilkan kembali isian pengguna (`Unset` untuk formulir kosong);
++     `validation` memuat pesan-pesan yang dilekatkan ke field, dengan kunci `Pointer` setiap
++     field (`Validation()` bila tidak ada); dan `submit` adalah label tombol kirim, atau `Unset`
++     untuk bawaan formulation.
+
+% 2 1 0 0d13ad250e4390271e55e2b8f7b09475
+
+% 3 1 0 15dd599ba608c15c1abc964d3930585e
+
+% 4 1 0 097f7701f318ac1d1d9df6661eea5b1c
+
+% 5 1 0 0bc5d2bd7794a32418780fcb9ce5cd2e
+
+% 2 1 0 15369c286d01570f1ab9509943fb7583
+
+% 0 1 0 07a95ab6c9d9b4430b2fa306fa272985
+
+% 0 1 0 0a2cbbf91e2154de0f70ab1858e945d3
+
+% 0 1 0 0ae20a52d6fbf87e1d51697ad280eb65
+
+% 1 1 0 055802dc285765ff05482d5f9b4e0850
+
+@ 0 4 0 0f679f9f7bd890e715ff6f8f87ea5afe
++     Setiap field diberi label dari namanya, dipecah pada huruf kapitalnya dan diawali huruf
++     kapital (`firstName` menjadi _First name_), dan case class bersarang menjadi sebuah
++     `<fieldset>` dengan label field tersebut sebagai legendanya. Widget sebuah field dinamai
++     menurut path bertitiknya, `speaker.name`, yang merupakan kunci tempat nilainya dikirimkan.
+
+@ 0 5 0 0bb9c6010d743f4915b273e6bda72fc9
++ entry .edit   menampilkan formulir untuk sebuah nilai, terisi dengan field-field nilai tersebut
++     Ekstensi pada nilai apa pun yang sekaligus `Formulaic` dan `Encodable in Query`:
++     `value.edit(validation, submit)` adalah formulir yang ditampilkan `elicit`, terisi dengan
++     field nilai itu sendiri yang dikodekan sebagai `Query`, untuk mengubah rekaman yang sudah
++     ada. Ekstensi ini membutuhkan `Formulation` dalam cakupan.
+
+% 2 1 0 0bc5fde39d0172a705e5b04f2e8c621f
+
+% 3 1 0 08847ded56ac6ac6076a871273c5adaa
+
+% 4 1 0 111e442fab2d0b9a030e84d984b2956d
+
+% 2 1 0 150f0eee9d896de31dea105f150d413d
+
+% 0 1 0 1c27a48ee6ceffbf017c4b15fbfcf9a8
+
+% 1 1 0 15554eb473c2a5e9076f21b85b3e7326
+
+@ 0 1 0 12ca44f0eafb14781e19a3058ab74c8e
++ entry .formulations   cara-cara standar membingkai formulir dalam HTML, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 0c9ee1cf5e56377f0ff933b435b3aa49
+
+@ 0 3 0 02bcf320134ec454173c8a6b76a81916
++       Cara sebuah formulir dan baris-barisnya ditampilkan ditentukan oleh `Formulation` dalam
++       cakupan, dan `import soundness.*` tidak membawa satu pun: sebuah formulation diimpor
++       berdasarkan nama, atau aplikasi mendefinisikan miliknya sendiri agar sesuai dengan
++       desainnya.
+
+% 2 1 0 165647207bcadcb101799250713e4873
+
+% 3 1 0 08daf9406e36c21a1b7d685235444e3a
+
+% 0 1 0 11e571ee7c39219108c83c7a1daefdd7
+
+% 1 1 0 15abc6b9bab8db7000bbae132f1cf76f
+
+@ 0 7 0 1c6b3d318950b06d0110d7b355ef1863
++   entry .postFormulation   formulir polos tanpa gaya yang mengirim (post) kembali ke URL-nya sendiri
++       Formulirnya adalah `<form action="." method="post">` yang memuat baris-baris dan sebuah
++       tombol kirim berlabel teks `submit`, atau _Submit_ jika teks itu `Unset`. Setiap baris
++       adalah sebuah `<div>` yang memuat `<p class="alert">` berisi pesan validasi field tersebut,
++       jika ada, sebuah `<label>` yang membungkus legenda dan widget, serta
++       `<span class="required">*</span>`, sehingga sebuah stylesheet dapat memberi gaya pada
++       peringatan dan penandanya. Penanda tersebut saat ini ditampilkan pada setiap baris, baik
++       field-nya wajib maupun tidak.
+
+@ 0 1 0 05c503e6c3a368e40b17779b2132147d
++ entry .Formulation   cara sebuah formulir, dan setiap baris berlabelnya, dibingkai dalam HTML
+
+% 1 1 0 10460bfeb23b13cc0607c609fb5e57e2
+
+@ 0 5 0 01b2d9f02de036d7160d219e2d89dbea
++       `Formulation` adalah penyajian sebuah formulir, terpisah dari cara field-fieldnya
++       diturunkan: `#form` membungkus baris-baris dan tombol kirim, dan `#element` membingkai satu
++       widget beserta legenda dan pesan validasinya. `elicit` dan `edit` menerimanya sebagai nilai
++       kontekstual; `formulations.postFormulation` adalah yang standar, dan sebuah aplikasi
++       mendefinisikan miliknya sendiri untuk markup-nya sendiri:
+
+% 2 1 0 0ad6a71e0796600e0f568897f53e5695
+
+% 3 1 0 03fb70bd85af054f019ad547f16c16ea
+
+% 0 1 0 1da6d46e0f216dc51283ca7212c8124f
+
+% 0 1 0 0d8e888e819df8f814afe8969b6f167d
+
+% 0 1 0 0b0a8ef604f9f4a40a0ed28dd987a3a7
+
+% 0 1 0 10f2f08127a2b95a06de001a69d8dd56
+
+% 0 1 0 1e81af7ffeb068ce0cb4d44bf5ebc5f8
+
+% 0 1 0 0b6b75ba305165e70c42b455889c228c
+
+% 0 1 0 1fa500fbe95b054100263919a5314f59
+
+% 0 1 0 0e34cc68eb25a2981e153e8dbc7a33d0
+
+% 1 1 0 10b0051310137f7117bd851c31b64056
+
+@ 0 1 0 122d221d1cd604c003120e241aa0dd7b
++       `Formulation` dilacak capture-nya (`Findable`), sehingga sebuah formulation boleh menutup
++       (close over) sebuah kapabilitas.
+
+% 0 1 0 15c23bf2061bb1600928dd660875b8de
+
+@ 0 2 0 12569fce9f2b15bb1988e883c44e09f1
++   entry #form      membungkus baris-baris formulir dan tombol kirimnya, berlabel teks tersebut atau label bawaan
++   entry #element   membingkai satu widget beserta legendanya, pesan validasinya, dan apakah field-nya wajib
+
+@ 0 1 0 1f1ac04e489e9e31112bb344858906db
++ entry .Formulaic   tipe yang dapat disajikan sebagai baris-baris formulir: diturunkan untuk case class, field demi field
+
+% 1 1 0 1b83b47346db263600e5935d187a9039
+
+@ 0 5 0 06b6751aa2dca019006ccd94d89caa3e
++       `Formulaic` adalah typeclass yang dibutuhkan `elicit` dan `edit`. Typeclass ini diturunkan
++       untuk tipe produk dari field-fieldnya — setiap field harus `Formulaic` juga — dan diberikan
++       untuk setiap nilai tunggal yang `Elicitable` dan yang widget-nya `Renderable` sebagai HTML
++       phrasing. Produk yang diturunkan ditampilkan sebagai `<fieldset>` dengan sebuah `<legend>`,
++       sehingga penyarangan dalam data menjadi penyarangan dalam formulir.
+
+@ 0 3 0 152ed909f6ff51eb041e5f6869530ee2
++       `#fields` menerima `Pointer` nilai tersebut di dalam keseluruhan formulir, legendanya,
++       bagian `Query` yang dikirimkan di bawah pointer tersebut, `Validation`, dan `Formulation`;
++       sebuah field tunggal mencari pesannya sendiri dalam validasi berdasarkan pointer-nya.
+
+% 0 1 0 17efcd80442d96ac1c3da3efbf099571
+
+% 1 1 0 115498ebfd5488df1ebbf0a6bb3d3fa9
+
+@ 0 8 0 1fbaf0d4a48e4b5c018d12e089482a13
++   entry .elicitable   baris sebuah field tunggal: widget `Elicitable`-nya, ditampilkan dan dibingkai beserta pesannya
++       Membuat widget untuk nilai tersebut dengan nama bertitik, legenda, dan nilai kiriman field
++       itu, menampilkannya, dan membingkainya dengan `element` milik formulation.
++   entry .conjunction   menurunkan baris-baris sebuah case class: sebuah fieldset berisi baris-baris setiap field
++       Derivasi yang digunakan `Formulaic` untuk produk. Legenda setiap field adalah namanya yang
++       dipecah pada huruf kapital dan diawali huruf kapital, dan pointer-nya memperpanjang
++       pointer induknya dengan nama field tersebut.
++   entry #fields   baris-baris formulir untuk sebuah nilai, berdasarkan pointer, legenda, kueri kiriman, validasi, dan formulation-nya
+
+@ 0 1 0 18f839fa05ebcad70a3f9527a36f7502
++ entry .Elicitable   widget mana yang menyunting sebuah tipe, dan bagaimana nilainya dimasukkan sebagai teks
+
+% 1 1 0 05d08716e46f26ec0c391c46912b892d
+
+@ 0 3 0 03d36f91579674910a06fb32853b7aec
++       `value is Elicitable` menyatakan seperti apa field formulir bertipe `value`: `Operand`-nya
++       adalah tipe `Widget`, `#widget` membuatnya dengan nama, legenda, dan nilai terkini sebuah
++       field, dan `#input` memberikan teks yang digunakan untuk mengirimkan sebuah nilai. Given
++       dalam objek pendamping menentukan pilihannya:
+
+@ 0 6 0 049737dcc05651f41bb7d86fc5c734b1
++       - nilai apa pun yang `Encodable in Text` — `Text`, angka, tipe tervalidasi seperti
++         `EmailAddress` — adalah `Field` teks (`decodable`, dalam `Elicitable2`, berprioritas
++         lebih rendah);
++       - `Boolean` adalah `Checkbox`, yang dikirimkan sebagai `on` ketika dicentang (`boolean`);
++       - tipe `Enumerable` adalah `Combobox` yang menawarkan nama setiap nilai (`enumerable`);
++       - `Reference[Entity]` ke entitas tersimpan adalah `Dropdown` berisi setiap entitas
++         tersimpan, ditampilkan melalui tampilan `Showable`-nya (`reference`).
+
+@ 0 1 0 01dbf0b07d7acde516b1aa85eb1ca2ef
++       Tipe buatan sendiri mendapatkan widget yang berbeda dengan given miliknya sendiri.
+
+% 0 1 0 138d9437b8bcaa5719360097d57a553a
+
+% 0 1 0 1a90924ff14ae77008f767372188e94e
+
+@ 0 10 0 0f5348b04ba32a8d03f489a857380a3c
++   entry .boolean      menyunting `Boolean` dengan `Checkbox`, dimasukkan sebagai `on` ketika benar dan kosong ketika salah
++   entry .enumerable   menyunting tipe `Enumerable` dengan `Combobox` berisi nama-nama nilainya
++       Setiap nilai dimasukkan melalui namanya, sebagaimana `Enumerable` menamainya, dan daftar
++       combobox menawarkan semuanya.
++   entry .reference    menyunting `Reference` ke entitas tersimpan dengan `Dropdown` berisi semua entitas sejenis
++       Membutuhkan entitas tersebut bersifat `Listable`, `Showable` dan `Referenceable`, dan
++       operand referensinya bersifat `Encodable in Text`: setiap entitas tersimpan dienumerasi,
++       setiap opsi diberi kunci berupa referensinya yang dikodekan dan diberi label berupa `show`
++       entitas tersebut.
++   entry #input    teks yang digunakan untuk memasukkan atau mengirimkan nilai bertipe ini
++   entry #widget   widget untuk sebuah field, dari nama, legenda, dan teks terkininya
+
+@ 0 1 0 1a0e0576f25699e71928579331e08e0a
++ entry .Elicitable2   given `Elicitable` berprioritas lebih rendah, untuk tipe apa pun yang dapat dikodekan sebagai teks
+
+% 1 1 0 031ac0efbd25710205bcf22a8f8742c8
+
+@ 0 4 0 1f13fc7dd808d50803e168aae9d16288
++       Dicampurkan ke dalam objek pendamping `Elicitable` agar given yang lebih spesifik di sana
++       menang.
++   entry #decodable   menyunting nilai `Encodable in Text` apa pun dengan `Field` teks, dimasukkan sebagai pengodeannya
++       Meskipun namanya demikian, given ini hanya mensyaratkan tipenya `Encodable in Text`: field
++       menampilkan pengodean nilai tersebut, dan kirimannya didekode secara terpisah, melalui
++       `Query`.
+
+@ 0 1 0 02f61cb5f53f7a33047b5a6fddd9d3bf
++ entry .Widget   kontrol formulir, beserta nama tempat nilainya dikirimkan dan nilai terkininya
+
+% 1 1 0 177b940413d19b5e1b75509edaac9574
+
+@ 0 5 0 0a85aa46a5d8d26514cbab90f3ea160c
++       Bentuk umum dari `Field`, `Checkbox`, `Combobox`, `Dropdown` dan `RadioGroup`: masing-masing
++       adalah case class dengan `#name`, path bertitik field tersebut di dalam formulir, dan
++       `#value`, teks yang dimuatnya, dan setiap objek pendampingnya memiliki given `Renderable`
++       yang menampilkannya sebagai HTML phrasing.
++   entry #name    nama tempat kontrol dikirimkan: path bertitik field tersebut di dalam formulir
++   entry #value   teks yang dimuat kontrol, dari kueri kiriman atau dari nilai yang sedang disunting
+
+@ 0 1 0 0e7c195511e6b9631aad2f1dcb1f023c
++ entry .Field   input teks, widget untuk nilai apa pun yang dapat dikodekan sebagai teks
+
+% 1 1 0 1a49d4a00561f3dc1e304a8ffde27e7f
+
+@ 0 6 0 1d68747965062124112443416ed2689a
++       Ditampilkan sebagai `<input type="text">` dengan nama dan nilai widget; labelnya ditampilkan
++       oleh `Formulation` yang membungkusnya.
++   entry .renderable   menampilkan field sebagai `<input type="text">`
++   entry #label   legenda field
++   entry #name    nama tempat field dikirimkan: path bertitiknya di dalam formulir
++   entry #value   teks di dalam field
+
+@ 0 1 0 1a35a8e65b9cc31c07449c79fd1325bd
++ entry .Checkbox   kotak centang, widget untuk `Boolean`
+
+% 1 1 0 0edd8eac35c79f2705596ab5fd2bb45b
+
+@ 0 6 0 0f99e2b4f5d770570b866cc3e04274f2
++       Ditampilkan sebagai `<input type="checkbox">`, tercentang ketika nilainya tidak kosong.
++       Kotak yang tercentang dikirimkan sebagai `on` dan yang tidak tercentang tidak dikirimkan
++       sama sekali, itulah sebabnya `Boolean` didekode dari `Query` berdasarkan ada tidaknya
++       kuncinya.
++   entry .renderable   menampilkan kotak centang, tercentang jika nilainya tidak kosong
++   entry #name    nama tempat kotak dikirimkan: path bertitiknya di dalam formulir
++   entry #value   `on` ketika tercentang, dan kosong jika tidak
+
+@ 0 1 0 1bf23067b5c39c551fe5af29d7b0ca58
++ entry .Combobox   input teks dengan daftar saran, widget untuk sebuah enumerasi
+
+% 1 1 0 0ea90385ffadc4d2090c11f2709cc047
+
+@ 0 9 0 1a3f909613d2e7ba156b8faafc1116a5
++       Ditampilkan sebagai `<input>` yang terikat melalui atribut `list`-nya ke `<datalist>` berisi
++       opsi-opsi, sehingga peramban menyarankan nilai-nilai tersebut sambil tetap menerima teks
++       yang diketik, yang kemudian harus dapat didekode. Id datalist adalah nama widget, sehingga
++       nama tersebut harus berupa id DOM yang valid: field yang namanya mengandung spasi putih,
++       atau enumerasi tunggal pada akar formulir (yang namanya kosong), tidak dapat ditampilkan.
++   entry .renderable   menampilkan combobox sebagai `<input>` beserta `<datalist>`-nya
++   entry #name      nama tempat input dikirimkan, sekaligus id datalist-nya
++   entry #options   nilai-nilai yang disarankan
++   entry #value     teks di dalam input
+
+@ 0 1 0 064a473e89d5fabc117448668aacebaf
++ entry .Dropdown   pilihan dari daftar tetap berisi opsi berlabel, widget untuk referensi tersimpan
+
+% 1 1 0 03fa308343f8791a0cb3da576ff7f9f8
+
+@ 0 5 0 1ef8e03dc7bda702002e2c0cecc5b9cd
++       Ditampilkan sebagai `<select>` berisi `<option>`, masing-masing mengirimkan `key`-nya dan
++       menampilkan `value`-nya.
++   entry .renderable   menampilkan dropdown sebagai `<select>` berisi opsi-opsinya
++   entry #name      nama tempat pilihan dikirimkan
++   entry #options   opsi-opsinya, masing-masing berupa kunci yang dikirimkan dan label yang ditampilkan
++   entry #value     kunci yang sedang dipilih
+
+@ 0 1 0 10bbf692c1710aac101133d3b4ede78c
++ entry .RadioGroup   sekumpulan tombol radio yang berbagi satu nama, salah satunya dipilih
+
+% 1 1 0 03f3f88765e8aa44161d3c5bf637fe51
+
+@ 0 7 0 139b2c6549d06e400fc510eeb9cb2d7f
++       Ditampilkan sebagai satu `<label>` per opsi yang membungkus `<input type="radio">`. Tidak ada
++       `Elicitable` standar yang menghasilkannya; tipe yang seharusnya dipilih dengan tombol radio
++       membutuhkan given `Elicitable` yang `Operand`-nya adalah `RadioGroup`.
++   entry .renderable   menampilkan grup radio sebagai satu tombol radio berlabel per opsi
++   entry #name      nama tempat setiap tombol dalam grup dikirimkan
++   entry #options   opsi-opsinya, masing-masing dengan kunci, nilai yang dikirimkan, dan label
++   entry #value     nilai yang sedang dipilih
+
+@ 0 1 0 0c22e949889dde441aa8281e2a2f1259
++ entry .Query   pasangan kunci–nilai berpengodean formulir: string kueri URL atau kiriman formulir, beserta codec-nya
+
+% 1 1 0 137af14deeb112ec00c613b3f2b68da5
+
+@ 0 5 0 0f51853c59e73535067d2117d14dfb23
++       `Query` adalah list berurutan berisi pasangan `(key, value)` bertipe `Text`, sebagaimana
++       dimuat oleh string kueri `a=1&b=2` atau body `application/x-www-form-urlencoded`. Data
++       bersarang diratakan menjadi kunci bertitik — `speaker.name` — sehingga sebuah case class
++       dikodekan menjadi `Query` field demi field dan didekode darinya, dan dengan cara inilah
++       kiriman formulir dan parameter kueri menjadi nilai bertipe.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 1b09dd2943dee7711572a7bfadc804cc
++         label Kueri kosong
+
+% 1 1 0 16c9d472591ea8dd02f8aafdc192b6df
+
+% 2 1 0 12a2456f9b36a6011006ff90bbaa3d83
+
+% 3 1 0 08dcf1ae0320a69e16e79e656dc6d046
+
+% 0 1 0 0f6604aca456157c076ffbd6576104a6
+
+% 0 1 0 06905ce725fd03b80b21ad458f2bd17d
+
+% 1 1 0 0419a33130f082510faea32938bf8826
+
+@ 0 1 0 1528526bb45882680d954d07c66c22b9
++         label Satu parameter
+
+% 1 1 0 143fe1041fa84df80b2aaad07bc9bdcb
+
+% 2 1 0 165199b7c45c17540e84612d7c0c3ec4
+
+% 3 1 0 0e00f8ecc5cdab511d014cdddcfd3933
+
+% 0 1 0 17ce139a6ee8b48a1716c7e365bbfe1a
+
+% 0 1 0 1835039ffdbda110081cb4a34823baf3
+
+% 1 1 0 1978244a25d24cce0dd2323876784140
+
+@ 0 1 0 12c5315c9eb94bed047d8758b71b5ec3
++         label Parameter kedua ditambahkan
+
+% 1 1 0 0ddbfb79563f1af508bd058b9dfea02a
+
+% 2 1 0 1fb7d47f45e5b99601954302a67039fd
+
+% 3 1 0 0540e3a41eb11a7f19f93b2ad3dd83be
+
+% 0 1 0 16e6c69df601f7f208549ccc75d9df9f
+
+% 0 1 0 03ca07f99a6c8fef0d1db700890b7b36
+
+% 1 1 0 08e169406b5acbae1948685ed2832135
+
+@ 0 1 0 019f83119e5d231c1dff88b42fd02f91
++         label Keduanya disarangkan di bawah sebuah prefiks, lalu didekode
+
+% 1 1 0 1a903d77f0414b921fd6e74b67c65d73
+
+% 2 1 0 10a72e118fe3b0dc0e97a905edc3763e
+
+% 3 1 0 10f60762e5b3dd350f509f57c39d445c
+
+% 0 1 0 1b053025a27ea06517187934ed192b18
+
+% 0 1 0 028cbf1bc02f01461e50fd4b7924dcb1
+
+% 0 1 0 0284c59024acf3610df830e8efe4ff56
+
+% 0 1 0 0928d04a94c6473509a82e8d8f61b8a6
+
+% 0 1 0 0af8ff365f39d1e7101a708b64c80cf3
+
+% 0 1 0 181c7dd74e919bda06473d8ad93d2483
+
+% 0 1 0 0b4df2833d5769ca08c6dad0b50d4848
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 6 0 0cdf9675725c8adc164a3ed13d28823a
++       Teks didekode menjadi `Query` dengan `as[Query]`, dan `Query` dikodekan, atau di-`show`,
++       sebagai string berpengodean URL. Tipe apa pun yang `Encodable in Text` dikodekan menjadi
++       `Query` berisi satu nilai tanpa nama, dan setiap case class yang field-fieldnya dapat
++       dikodekan juga dikodekan field demi field; dekode mencerminkan keduanya, dengan memunculkan
++       `Query.Error` untuk parameter yang tidak ada. Di bawah strategi akumulatif (`validate`),
++       setiap field case class yang tidak ada atau tidak valid dilaporkan, masing-masing dengan
++       `Pointer` bertitiknya, dan konstruktor case class hanya dijalankan jika setiap field
++       berhasil didekode.
+
+@ 0 2 0 0bcbe581d6c3478f1289be879fddac1d
++       Parameter bernama dibaca dan ditulis secara dinamis — `query.name`, `query.name = value`,
++       `Query.make(name = value)` — ketika sebuah given `Parametric` memberi tipe pada nama tersebut.
+
+% 0 1 0 0d44f2f2eef4167a1888e88c0fedc130
+
+% 1 1 0 01776fce97be213013ba7803b719b32c
+
+@ 0 9 0 1522f651ee9bfaa11a104873b45328e0
++   entry .apply   kueri kosong, kueri berisi satu nilai tanpa nama, atau kueri berisi pasangan-pasangan yang diberikan, secara berurutan
++       `Query()` kosong, `Query(text)` memuat nilai tunggal `text` dengan kunci kosong — bentuk
++       yang dihasilkan pengodean nilai `Encodable in Text` — dan `Query(pairs)` memuat list
++       pasangan `(key, value)` apa adanya.
++   entry .encodable   mengodekan `Query` sebagai teks berpengodean URL; dan nilai atau case class apa pun yang dapat dikodekan sebagai `Query`
++       Dua given berbagi nama ini. Yang satu menampilkan `Query` sebagai pasangan `key=value` yang
++       digabungkan dengan `&`, dengan setiap kunci dan nilai dikodekan URL. Yang lain, sebuah
++       given inline, menjadikan tipe apa pun
++       `Encodable in Query`: tipe `Encodable in Text` menjadi kueri berisi satu nilai tanpa nama, dan case class
++       mengodekan setiap field di bawah namanya, dengan field bersarang di bawah kunci bertitik.
+
+% 2 1 0 05a97a552f8f10420569d682a98ae57b
+
+% 3 1 0 051ce768152bc62e1e53c5145e59b13c
+
+% 0 1 0 0a4d74c49ca30e9a09fa549eddb9e89f
+
+% 0 1 0 08659b3d3fcf27d70c388bc3af27a2a8
+
+% 1 1 0 0583592f11ffca320ad3c6ce0a4eb204
+
+@ 0 6 0 094a3ae0062884f005612a030911b750
++   entry .decodable   mendekode teks berpengodean URL sebagai `Query`; dan `Query` sebagai nilai atau case class apa pun yang dapat didekode
++       Dua given berbagi nama ini. Yang satu memecah teks pada `&` dan setiap bagiannya pada `=`
++       pertamanya, dengan mendekode URL kedua sisinya; bagian tanpa `=` adalah kunci dengan nilai
++       kosong. Yang lain, sebuah given inline, menjadikan tipe apa pun `Decodable in Query`: tipe
++       `Decodable in Text` didekode dari nilai tanpa nama milik kueri, dan case class didekode
++       field demi field dari parameter di bawah nama-nama field-nya.
+
+@ 0 5 0 02f19e1f145824811722ae4d1388e55e
++       Nilai yang tidak ada memunculkan `Query.Error` dengan alasan `Missing`, kecuali tipenya
++       memiliki `Default`, yang digunakan setelah galat dimunculkan. Di bawah strategi akumulatif,
++       setiap field case class yang tidak ada dimunculkan, masing-masing difokuskan pada
++       `Pointer` bertitiknya, dan konstruktor tidak dijalankan atas nilai cadangan — sehingga
++       konstruktor tipe yang diperhalus tidak pernah melaporkan galat semu untuk field yang tidak
++       diisi pengguna.
+
+% 2 1 0 1244ea5d9101d6f21fb0973f792b728c
+
+% 3 1 0 1b25642fd9ea393b094c76707529bf5b
+
+% 4 1 0 0cf38464b4c02c1218a4411950e73613
+
+% 0 1 0 0a65634d34e41fa013d1a661b1826922
+
+% 0 1 0 01b2b051011e6cec09418ebf69486153
+
+% 1 1 0 1af07ce2b7769e0c11cd91cda6fa9a01
+
+@ 0 1 0 0fd106d2d9e88a0707bd22a6179b3c89
++   entry .EncodableDerivation   derivasi produk untuk `Encodable in Query`: setiap field dikodekan di bawah namanya
+
+% 1 1 0 14070ab33649d1b70fd2897cf1bd5d93
+
+@ 0 3 0 107d3c6632e80c4d1eca8d3eb92737ba
++         Digunakan oleh given inline `encodable` untuk case class; biasanya tidak disebut secara
++         langsung.
++     entry .conjunction   mengodekan produk sebagai gabungan kueri field-fieldnya, masing-masing diberi prefiks nama field tersebut
++   entry .DecodableDerivation   derivasi produk untuk `Decodable in Query`: setiap field didekode dari parameternya
+
+% 1 1 0 03f8eb496f34821a1e62aeae1b67816f
+
+@ 0 17 0 19ce6a1c6fc478de102d535c563e4ab8
++         Digunakan oleh given inline `decodable` untuk case class; biasanya tidak disebut secara
++         langsung. Derivasi ini mendekode field-field dalam satu penelusuran, memfokuskan galat
++         setiap field pada `Pointer`-nya (galat rekaman bersarang jatuh pada `outer.inner`), dan
++         mengonstruksi produk hanya ketika setiap field berhasil didekode dengan bersih.
++     entry .conjunction   mendekode produk field demi field, mengonstruksinya hanya jika setiap field berhasil didekode
++   entry .booleanEncodable   mengodekan `Boolean` seperti kotak centang: `on` ketika benar, dan tidak ada apa-apa ketika salah
++   entry .booleanDecodable   mendekode `Boolean` sebagai kiriman kotak centang: benar jika nilainya ada sama sekali
++       Kotak centang yang tidak tercentang tidak dikirimkan, sehingga field `Boolean` tidak pernah
++       hilang: ketiadaannya berarti `false`.
++   entry .showable   menampilkan `Query` sebagai string kueri berpengodean URL-nya, sebagaimana diberikan `#queryString`
++   entry .inspectable   tampilan debug sebuah `Query`: pasangan `key = "value"`, dipisahkan koma, tanpa pengodean URL
++   entry .applyDynamicNamed   `Query.make(name = value, …)`: kueri dari parameter bernama yang bertipe
++       Setiap nama parameter harus memiliki given `Parametric` dalam cakupan yang menyatakan tipe
++       nilainya, dan setiap nilai harus `Encodable in Query`; keduanya diperiksa saat kode
++       dikompilasi. Nilai dengan tipe yang salah adalah galat kompilasi, _the parameter `name`
++       takes values of `T` but the provided value had type `U`_; nama tanpa `Parametric` adalah
++       galat lain (galat `↯/s.87.4`), dan nilai tanpa pengodean adalah galat ketiga (galat
++       `↯/s.87.3`).
+
+% 2 1 0 0826fa908f9a8284081e876f583ab2e4
+
+% 3 1 0 0708f5e69e07063a1d5b3ddf7b78ade8
+
+% 0 1 0 07ed1395cacb9602103c25c3f2b48e17
+
+% 0 1 0 0f58a88339cd075f1d52467860846253
+
+% 0 1 0 1990392abd9337a20f2b72c048e42865
+
+% 1 1 0 13cf69521ce6c47e0a359fcdc9e5631e
+
+@ 0 4 0 1ab0ebbbe60e3ba310a59ad5d358e9b8
++       `queryParameters.arbitraryQueryParameter` milik Telekinesis, yang diimpor berdasarkan nama,
++       menerima nama apa pun dengan nilai apa pun.
++   entry .addable   `query + query`: pasangan dari keduanya, yang kiri lebih dahulu
++   entry .Error   dimunculkan ketika parameter yang dibutuhkan sebuah nilai tidak ada dalam kueri
+
+% 1 1 0 0b1419ee9c644788159abf8beb09406c
+
+@ 0 4 0 0adf787ba22ec3951e3f155e297ec3c8
++         Galat `↯/s.87.2`: _the query parameter could not be read because the parameter was not
++         present in the query string_. Dimunculkan oleh given `Decodable in Query` ketika nilai
++         yang wajib tidak memiliki parameter, dan difokuskan pada `Pointer` field tersebut ketika
++         sebuah case class didekode, sehingga strategi akumulatif melaporkan setiap field formulir
++         yang tidak ada.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 109b642e3654197f1a7d7f072c241117
+
+% 0 1 0 189f17deb544cc2610dffbeffc3157b9
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 1 0 1f4fe7028e1915fc06bec5182b9af9ce
++     entry .Reason   mengapa sebuah parameter kueri tidak dapat dibaca: `Missing`, satu-satunya alasan
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 26 0 09bdf08dd217babb135e62d253816837
++           `Missing` (1): parameter tersebut tidak ada dalam string kueri.
++       entry #number   nomor alasan tersebut, bagian kedua dari kode galat
++     entry .communicable   menampilkan alasan sebagai pesan: _the parameter was not present in the query string_
++     entry #reason   `Query.Error.Reason`
++   entry #values   pasangan `(key, value)` milik kueri, berurutan, dengan kunci bertitik untuk field bersarang
++   entry #append   kueri dengan pasangan-pasangan dari kueri lain setelah pasangan milik kueri ini
++   entry #nil      apakah kueri tidak memuat pasangan apa pun
++   entry #++       kueri dengan pasangan-pasangan dari kueri lain setelah pasangan milik kueri ini, seperti `#append`
++   entry #selectDynamic   `query.name`: parameter `name`, didekode ke tipe yang disebut `Parametric`-nya
++       Membutuhkan `"name" is Parametric to Result` dan `Result is Decodable in Query`; bagian
++       kueri di bawah `name` (nilainya sendiri dan anak-anak bertitiknya) didekode, dengan
++       memunculkan `Query.Error` jika bagian itu tidak ada.
++   entry #updateDynamic   `query.name = value`: kueri dengan parameter `name` ditambahkan, dikodekan dari nilai bertipe
++       Membutuhkan `"name" is Parametric to Result` dan nilainya `Encodable in Query`. Nilai yang
++       dikodekan menjadi satu nilai tanpa nama ditambahkan di bawah `name`; nilai terstruktur
++       ditambahkan di bawah `name.` dan setiap kuncinya sendiri. Receiver-nya tidak berubah.
++   entry #at      nilai di bawah sebuah kunci, didekode dari teks, atau `Unset` jika tidak ada
++       `query.at[Int](t"page")` adalah nilai parameter `page` sebagai `Int`, atau `Unset` ketika
++       tidak ada parameter `page` yang memiliki nilainya sendiri. Metode ini membutuhkan `Tactic`
++       untuk dekodenya.
++   entry #as      seluruh kueri didekode sebagai sebuah nilai, dengan galat difokuskan pada `Pointer`-nya
++       `query.as[Person]` mendekode melalui `Person is Decodable in Query`, sehingga field yang
++       tidak ada memunculkan `Query.Error` yang difokuskan pada pointer bertitik field tersebut.
++   entry #apply   nilai tanpa nama milik kueri, atau `Unset`; atau bagian kueri di bawah sebuah kunci
++       `query()` adalah nilai dari kueri yang memuat tepat satu pasangan dengan kunci kosong, dan
++       `Unset` jika tidak. `query(t"speaker")` adalah subkueri di bawah `speaker`: pasangan
++       berkunci `speaker` menjadi nilai tanpa nama dan setiap kunci yang diawali `speaker.`
++       kehilangan prefiks tersebut.
+
+% 2 1 0 0543e539d56086811457cf05068a8073
+
+% 3 1 0 1f74ba6ae2c54ec71774573220d0575a
+
+% 4 1 0 0c471cd2b6595fc00ad723d08c0df6c5
+
+% 0 1 0 1a27cfe8169c39d60dbe764489b9c0c4
+
+% 0 1 0 1c27f2f20d8314d01b25b94ed8a06ff4
+
+% 0 1 0 0987d6ed079bf941164d877fb0a0e14b
+
+% 1 1 0 13cefe27880b8eda11ec728e4fb4679e
+
+@ 0 6 0 1e8426939dd1d7791ccc29a5deca0794
++   entry #prefix   kueri dengan setiap kuncinya diletakkan di bawah sebuah prefiks: `name` menjadi `prefix.name`
++       Kunci dari nilai tanpa nama menjadi prefiks itu sendiri, sehingga nilai yang dikodekan
++       secara tersendiri lalu diberi prefiks menjadi parameter bernama.
++   entry #queryString   kueri sebagai teks berpengodean URL, dengan nilai tanpa nama ditulis sendirian, tanpa `=`
++       Setiap pasangan adalah `key=value`, dikodekan URL, digabungkan dengan `&`; pasangan dengan
++       kunci kosong ditulis sebagai nilainya saja.
+
+@ 0 1 0 1accb5ab4afe0dea06f3fbc6a1169948
++ entry .Parametric   tipe yang diterima sebuah parameter kueri bernama, untuk `query.name` dan `Query.make(name = …)`
+
+% 1 1 0 184aef61f501fd3502bca1794e81d639
+
+@ 0 5 0 1edbb27fd21efa20031667f4ac36bb05
++       `"name" is Parametric to Result` menyatakan bahwa parameter kueri `name` memuat nilai
++       bertipe `Result`. Ini adalah bukti yang dibutuhkan accessor dinamis `Query` —
++       `query.name`, `query.name = value` dan `Query.make(name = value)` — sehingga sebuah
++       parameter dibaca dan ditulis pada tipe yang tetap, yang diperiksa saat kode dikompilasi.
++       Ia tidak membawa perilaku apa pun, sehingga given-nya ditulis sebagai placeholder yang
++       di-erase:
+
+% 2 1 0 0c7793b1a9d1f74319b636dd65e852f6
+
+% 3 1 0 12c07bb37ddf1b0a12d3265e38fce1f5
+
+% 0 1 0 1b7378daaa5d8a721f6f4802d08e4df0
+
+% 1 1 0 155dc05194c3d7bb1ca3e0d29e1a8dac
+
+@ 0 2 0 0466e96d12a2535b00317b1422b8ddca
++       `queryParameters.arbitraryQueryParameter` milik Telekinesis memberikan setiap tipe untuk
++       setiap nama, bagi kode yang menginginkan akses dinamis tanpa mendeklarasikan setiap
++       parameter.
+
+% 0 1 0 081014bdc9d21eaa0b93d3b5f9647b1e
+
+@ 0 1 0 0695963a36d8411219de4a069f83369a
++   entry #Self   nama parameter, sebagai tipe literal `Label`
+
+@ 0 1 0 0a9a8278e381b2ae17a0188c9c9e0b1e
++ entry .internal   makro di balik `Query.make`
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 2 0 1ea659d4152ea6c313b6977fa3317271
++       Tidak untuk digunakan secara langsung: objek ini ada agar makro tersebut memiliki tempat
++       yang stabil.
++   entry .query   makro di balik `Query.make(name = value, …)`: memeriksa `Parametric` setiap nama dan mengodekan setiap nilai

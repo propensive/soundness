@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 11 0 0d8437f96b7f51390097d96c0bd1f4ef
++ flare 플러그인(`etc/tools`에 고정되고, `.pyrocosm/flare/config.tel`로 설정되며,
++ `flareToolchain`의 `-P:flare:` 옵션으로 검사 대상 컴포넌트 모두에서 활성화됨)이 집계를
++ 제공합니다. 설정에 있는 모든 규칙을 소스 전체에 대해 셉니다: 선언된 탈출구(`unsafely`,
++ `caps.unsafe` 계열, `unsafe` 접두사가 붙은 모든 이름, 토큰으로 게이트된 모든 메서드),
++ 컴파일러 신뢰 우회(`asInstanceOf`, `.nn`, `@unchecked`, `???`, 모든 것을 잡는 절), 부분적
++ 읽기, 그리고 스트리밍 커널이 가두어야 할 명령형 구문입니다. `make unsafety`는
++ `flare metrics --dry-run`을 실행해 집계를 출력하고, `flare metrics`는 커밋마다 집계를 git
++ 노트에 기록하므로, 추세는 로드맵의 문단이 아니라 git에 남습니다. 규칙 하나는 이미 게이트
++ 역할을 합니다. `S1.1`, 즉 `(using Unsafe)`를 받는 메서드의 이름은 `unsafe…`여야 한다는
++ 규칙은 빌드를 실패시킵니다. 그 역인 `S1.2`는 권고 사항이며, 이를 어기는 여덟 개의 정의가
++ `doc/work/standards/naming.md`에 나열되어 있습니다.
+
+@ 0 7 0 0d173ddf177ff3580a0262c16790a340
++ 캡처 검사와 분리 검사를 실제로 쓸 수 있게 만드는 비법들, 즉 타입이 언제 Exclusive, Shared,
++ Unscoped, Mutable, Pure인지와 그 사이에 놓인 격자의 함정, 정직한 given의 플레이북
++ (`(tactic: Tactic[E]) => ((X is TC)^{tactic})`, 컨텍스트 바운드 대신 명시적으로 캡처하는 증거),
++ 새로운 결과를 만들어 낼 수 있는 곳과 없는 곳, `consume`과 대여의 이음매, 테스트가 할 수 있는
++ 것과 없는 것은 2400줄짜리 로그인 `rep/DECISIONS.md`의 항목으로만 존재합니다. 이것들은
++ `safety-2`가 의존하는 태그 어휘와 각 태그에 대해 허가된 단 하나의 탈출구 형태와 함께
++ `doc/work/standards/capabilities.md`에 있어야 하며, `doc/work/philosophy/capture-checking.md`에서
++ 그곳을 가리켜야 합니다.
+
+@ 0 2 0 184abde0f441241915e910e4b48261e0
++ 완료 조건: `doc/work/standards/capabilities.md`가 존재하고, 집계가 인식하는 모든 태그를
++ 정의하며, `rep/DECISIONS.md`의 비법 절들이 내용을 되풀이하지 않고 그 문서로 링크합니다.

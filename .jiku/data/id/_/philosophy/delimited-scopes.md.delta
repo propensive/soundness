@@ -1,0 +1,159 @@
+jiku 2 language
+
+@ 0 1 0 15d61a42cfc8ebd90ef3e513b9e3d5f7
++ # Cakupan terbatas
+
+@ 0 7 0 1e4d5aa9ab013e0c0bee47f1362dd0f9
++ Soundness menggunakan fungsi konteks untuk membatasi blok-blok tempat sebuah kapabilitas atau
++ konteks tambahan tersedia. Memasuki blok semacam itu — untuk menangani galat, menjalankan tugas
++ konkuren, menahan sebuah sumber daya tetap terbuka — membuat nilai-nilai kontekstual yang relevan
++ tersedia di dalamnya dan menariknya kembali di batasnya. Karena itu jangkauan sebuah kapabilitas
++ terlihat dalam struktur kode itu sendiri: sebuah kapabilitas berlaku tepat di tempat yang
++ dinyatakan oleh bloknya, dan tidak lebih. Pembatasan struktural inilah yang kemudian ditegakkan di
++ dalam tipe oleh [pemeriksaan capture](capture-checking.md).
+
+@ 0 1 0 182d61a630d365b00cc707c94117bb0b
++ ## Satu bentuk, di mana-mana
+
+@ 0 2 0 0949f07ad9e9af50178a6bde4b1b548e
++ Pola yang sama memperkenalkan sebuah sumber daya, handler galat, konteks konkurensi, dan rahasia
++ yang dipinjamkan. Mengenalinya sekali berarti mengenali semuanya:
+
+% 2 1 0 150773a18b0dfa7b0633e6b06935a0ed
+
+% 3 1 0 0bcb8136ec1bc4d904183fae567951fb
+
+% 4 1 0 0eca05afe4986a3000831daa72f4fa55
+
+% 0 1 0 140e5dd57243cd3f10ccaa75527863d8
+
+% 0 1 0 15d5d175bff5f9a30f2b42fb44fda259
+
+% 0 1 0 1286ab9e4062e2c717549c709e5e7a14
+
+% 0 1 0 0c5b48f9a53ae50d15051c342c618152
+
+% 0 1 0 1fb74406d1b64bef06148f6d54815341
+
+% 0 1 0 1548ee3ef66c5283179ab1deae8f1167
+
+% 0 1 0 1ad537c6cf1a386b02c70fe6d7907a6d
+
+% 0 1 0 16fd4b340c492b2b167ef521dbaf2235
+
+% 0 1 0 13ba912b44dc874409c867769842ac5d
+
+% 1 1 0 02be1ae0330118a10cf896b480bbbf7c
+
+@ 0 3 0 17a76be72fc445c40d5f2aa421022517
++ Dalam setiap kasus, kapabilitas tersebut ada di dalam kurung kurawal dan tidak di tempat lain, dan
++ jangkauan blok adalah jangkauan kapabilitas — terlihat di halaman, tanpa perlu membaca dokumentasi
++ apa pun tentang masa hidup.
+
+@ 0 1 0 0f845d3e6c5d749516fede9047c25c19
++ ## Mengapa blok, bukan konstruktor
+
+@ 0 1 0 161d0e446dbb946619f933d24b8f0118
++ Alternatifnya adalah mengonstruksi kapabilitas, menggunakannya, lalu melepaskannya:
+
+% 2 1 0 1c6b6963fc68a89f1883c0f620153564
+
+% 3 1 0 0b4ef4af8c3b99651c8a828b04b9fa86
+
+% 4 1 0 1fd7a04c9824b42d1bf4f74b3f6eb7ea
+
+% 0 1 0 1792013304fc896d06c4fac6ebd73604
+
+% 0 1 0 0bc703a8f20071dd057f8aa66d1607cf
+
+% 1 1 0 08055d312a59260e17c767fa58478372
+
+@ 0 4 0 0f4cffbf8500fac8070aa5767aabda12
++ Cara ini memiliki tiga cacat yang tidak dimiliki bentuk blok. `close` dapat terlupakan, atau
++ ditempatkan di tempat yang dilewati oleh return awal. Handle tersebut ada sebagai nilai *sebelum*
++ ia valid dan *sesudah* ia tidak lagi valid, sehingga tipenya tidak mengatakan apa pun tentang kapan
++ ia boleh digunakan. Dan menyarangkan dua di antaranya menggandakan seremoninya, dengan urutan
++ pelepasan yang dinyatakan secara manual.
+
+@ 0 2 0 0bf5c70ab2e60aea1707244877d82982
++ Bentuk blok memperbaiki masing-masing: tidak ada pelepasan yang perlu ditulis, kapabilitas hanya
++ berada dalam cakupan selama ia valid, dan menyarangkan dua sumber daya berarti menyarangkan dua
++ blok.
+
+@ 0 1 0 10cf37bd950e7d9e02d6ef70c530f449
++ ## Cakupan adalah instrumen yang presisi
+
+@ 0 4 0 15a1c922632128d6064cbd239e48f435
++ Karena mekanismenya adalah cakupan leksikal biasa, granularitasnya adalah apa pun yang dibutuhkan
++ kode. Given yang diimpor di bagian atas berkas mengonfigurasi berkas itu; given yang
++ dideklarasikan di dalam sebuah metode mengonfigurasi metode itu, menimpa pilihan yang lebih luas;
++ blok `locally` membatasi sebuah pengecualian pada beberapa baris saja:
+
+% 2 1 0 11b350b050bda128113e9a42214b22aa
+
+% 3 1 0 04085bf39e2b3a4a04ee39719f0cd9a8
+
+% 4 1 0 058d9e57e17f74ab0c30811ce28cece8
+
+% 0 1 0 0d2451b6474da3780123f5bcca399f0f
+
+% 0 1 0 1713b723343ad4240a44a0dfaf90cb33
+
+% 0 1 0 1ce56f8149b9021819efd845b2ba91d3
+
+% 0 1 0 02d46d4a051a899110041929ea41bb5e
+
+% 0 1 0 0e34db07470cb8631aaef2f9ede40b25
+
+% 0 1 0 1e37049925fe18571e4e747e84736cf7
+
+% 0 1 0 155ce7bf0c4ba643122956989fd4487c
+
+% 1 1 0 18a60f504236cc0e01b4f68bba4fd17e
+
+@ 0 2 0 032693b2c2b7987e062a0fddd71aa1a7
++ Tidak ada yang perlu mendukung granularitas ini secara khusus. Granularitas itu muncul dengan
++ sendirinya dari penggunaan aturan cakupan milik bahasa itu sendiri, alih-alih mekanisme
++ konfigurasi buatan khusus.
+
+@ 0 1 0 15117289264c368706ba363a9c536dbc
++ ## Apa sebenarnya arti "ditarik kembali di batasnya"
+
+@ 0 5 0 1bd021c390e95f6803b6e9b8037423a8
++ Secara struktural, kapabilitas meninggalkan cakupan ketika blok berakhir. Itu saja tidak akan
++ mencegah sebuah nilai *membawanya* keluar — stream lazy yang masih memegang berkas terbuka,
++ closure yang masih memegang handler galat, tugas yang masih memegang supervisor-nya. Pelolosan
++ semacam itu justru yang terlewat oleh penalaran kasatmata, karena laziness, closure, dan
++ konkurensi memisahkan kapan kode berjalan dari di mana kode itu ditulis.
+
+@ 0 3 0 046fd529cf1ef20c10c260509085c5be
++ [Pemeriksaan capture](capture-checking.md) menutup celah tersebut: cakupan kapabilitas ikut
++ berpindah di dalam tipe nilai, sehingga pelolosan menjadi galat kompilasi, bukan kejutan pada waktu
++ eksekusi. Cakupan terbatas menyatakan maksudnya; pemeriksaan capture menjadikannya jaminan.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Apa biayanya
+
+@ 0 1 0 17a2511765a941c813f0e8f41d2e6936
++ Dua biaya, keduanya nyata.
+
+@ 0 5 0 0fe7d414c896df000e1c825912012eb3
++ **Pergeseran ke kanan.** Setiap kapabilitas yang bersarang menambah indentasi kode, dan fungsi
++ yang membutuhkan empat kapabilitas sudah empat tingkat menjorok sebelum mulai bekerja. Sintaksis
++ lambda titik dua milik Scala menjaga hal ini pada satu tingkat per kapabilitas, alih-alih satu
++ tingkat ditambah kurung kurawal penutup, tetapi kode yang membutuhkan banyak kapabilitas tetap
++ tampak sangat bersarang — dan ketika hal itu menjadi sulit dibaca, jawabannya adalah memisahkan
++ pekerjaan bagian dalam ke sebuah metode yang mendeklarasikan apa yang dibutuhkannya, bukan
++ memperlebar cakupannya.
+
+@ 0 5 0 0dbd12442f91dada19d427499e0db9ab
++ **Kapabilitas tidak dapat begitu saja disimpan.** Nilai yang membutuhkan handle berkas pada suatu
++ saat kemudian yang tidak berhubungan tidak dapat memegangnya; nilai itu harus mengerjakan tugasnya
++ di dalam cakupan atau mengambil salinan memoized dari apa yang dibutuhkannya. Itu batasan yang
++ sungguhan, dan batasan itulah yang bekerja: "pegang sumber daya ini tanpa batas waktu dan
++ berharap" persis merupakan pola yang hendak disingkirkan.
+
+@ 0 3 0 024c8c94b0011b82179ff59cd5b4507b
++ Lihat [konteks deklaratif](declarative-context.md) untuk apa yang dimasukkan ke dalam cakupan ini,
++ dan [konkurensi terstruktur](structured-concurrency.md) untuk kasus ketika hal yang dicakup adalah
++ sekumpulan tugas yang sedang berjalan.

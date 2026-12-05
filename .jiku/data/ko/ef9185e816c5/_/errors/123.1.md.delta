@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 39 0 11858b2ec214705a09ba3459bf03fd37
++ column  코드
++ column  사유
++ column  의미
++ column  메시지
++ column  해결 방법
++ row  `↯/s.123.1.1`  `CannotExecuteGit`  `git` 명령 자체를 실행할 수 없었습니다. 검색 경로에서 `git` 바이너리를 찾지 못했거나, 바이너리를 시작할 수 없었습니다.  `` ↯/s.123.1.1 the Git operation could not be completed because the `git` command could not be executed ``  Git을 설치하거나, 바이너리의 경로로 `Commandline.Command`를 제공하십시오.
++ row  `↯/s.123.1.2`  `NoRepository`  저장소로 연 경로가 저장소가 아닙니다. 베어 저장소도, `.git/` 디렉터리도, 그런 디렉터리를 담은 작업 트리도, 연결된 워크트리의 `<worktree>/.git` 파일도 아닙니다.  `↯/s.123.1.2 the Git operation could not be completed because /tmp/x is not a Git repository`  `git rev-parse --git-dir` 명령이 받아들일 경로를 열거나, `Git.init`으로 저장소를 초기화하십시오.
++ row  `↯/s.123.1.3`  `NoWorktree`  인덱스와 작업 파일이 필요한 `Git.Worktree`로 베어 저장소를 열었습니다.  `↯/s.123.1.3 the Git operation could not be completed because the repository has no working tree`  대신 `Git.Repo`로 열거나, 그 저장소의 연결된 워크트리를 여십시오.
++ row  `↯/s.123.1.4`  `Moved`  비교 후 교환(compare-and-swap)이 실패했습니다. ref가 작업의 전제였던 `Stale` 값과 다른 값을 가지고 있었습니다. 다른 프로세스가 읽기와 쓰기 사이에 ref를 옮긴 것입니다.  `↯/s.123.1.4 the Git operation could not be completed because refs/heads/main was 3f2a… when read but is now 9c1d…`  ref를 다시 읽고, 작업이 여전히 유효한지 판단한 뒤 새 값으로 다시 시도하십시오.
++ row  `↯/s.123.1.5`  `NoSuchRef`  작업에서 지목한 리비전이나 참조가 존재하지 않습니다.  `↯/s.123.1.5 the Git operation could not be completed because the reference refs/heads/feature does not exist`  이름을 확인하십시오. 존재 여부를 확인하는 용도라면 `resolve`는 오류를 발생시키는 대신 `Unset`을 반환합니다.
++ row  `↯/s.123.1.6`  `NoSuchObject`  주어진 해시의 객체가 객체 데이터베이스에 없거나, 요청한 종류의 객체가 아닙니다.  `↯/s.123.1.6 the Git operation could not be completed because the object 5c1d… does not exist`  객체를 가져오거나, 해시를 확인하십시오.
++ row  `↯/s.123.1.7`  `RefExists`  ref를 만들려 했으나 같은 이름의 ref가 이미 있습니다.  `↯/s.123.1.7 the Git operation could not be completed because the reference refs/tags/v1 already exists`  다른 이름을 고르거나, 기존 ref를 먼저 삭제하십시오.
++ row  `↯/s.123.1.8`  `Unmerged`  `force` 없이 브랜치를 삭제하려 했으나, 브랜치의 끝이 HEAD에서 도달할 수 없어 삭제하면 커밋을 잃게 됩니다.  `↯/s.123.1.8 the Git operation could not be completed because the branch feature at 3f2a… is not fully merged`  브랜치를 먼저 병합하거나, `force = true`로 삭제하십시오.
++ row  `↯/s.123.1.9`  `Conflict`  충돌로 멈출 수 없는 작업(fast-forward만 허용하는 pull, 깔끔하게 적용되어야 하는 stash pop)이 충돌하는 변경을 만났습니다.  `↯/s.123.1.9 the Git operation could not be completed because there are conflicts in a, b`  충돌을 `Stopped` 결과로 보고하는 `merge`처럼 멈출 수 있는 작업으로 충돌을 해결하십시오.
++ row  `↯/s.123.1.10`  `NothingToCommit`  트리가 부모 커밋의 트리와 똑같은 커밋이 요청되었고, 빈 커밋은 허용되지 않았습니다.  `↯/s.123.1.10 the Git operation could not be completed because there is nothing to commit`  변경을 스테이징하거나, `allowEmpty = true`를 넘기십시오.
++ row  `↯/s.123.1.11`  `Detached`  작업에는 HEAD가 브랜치 위에 있어야 하는데, HEAD가 분리(detached)되어 있습니다.  `↯/s.123.1.11 the Git operation could not be completed because HEAD is detached`  먼저 브랜치로 전환하십시오.
++ row  `↯/s.123.1.12`  `Dirty`  작업이 나열된 파일의 로컬 변경을 덮어쓰게 됩니다.  `↯/s.123.1.12 the Git operation could not be completed because local changes would be overwritten in a, b`  먼저 파일을 커밋하거나, stash하거나, 복원하십시오.
++ row  `↯/s.123.1.13`  `NotFastForward`  (`FastForward.Only`에 의해, 또는 fast-forward가 아닌 push를 거부하는 리모트에 의해) fast-forward가 필요했는데 히스토리가 갈라졌습니다.  `↯/s.123.1.13 the Git operation could not be completed because the update is not a fast-forward`  먼저 병합하거나 리베이스하십시오. 강제 갱신이 의도한 바라면 갱신을 강제하십시오.
++ row  `↯/s.123.1.14`  `OutsideWorktree`  작업 트리 작업에 주어진 경로가 작업 트리 밖에 있습니다.  `↯/s.123.1.14 the Git operation could not be completed because /etc/passwd is outside the working tree`  워크트리 핸들로부터 만든 경로를 사용하십시오.
++ row  `↯/s.123.1.15`  `Untracked`  추적되는 파일에 대한 작업에 주어진 경로가 추적되고 있지 않습니다.  `↯/s.123.1.15 the Git operation could not be completed because loose is not tracked`  먼저 파일을 추가하거나, `clean`처럼 추적되지 않는 파일을 위한 작업을 사용하십시오.
++ row  `↯/s.123.1.16`  `NoOperationInProgress`  진행 중인 merge, rebase, cherry-pick, revert가 없는데 `continue`, `skip`, `abandon` 또는 `quit`이 호출되었습니다.  `↯/s.123.1.16 the Git operation could not be completed because no merge, rebase, cherry-pick or revert is in progress`  계속하기 전에 `operation()`을 확인하십시오.
++ row  `↯/s.123.1.17`  `OperationInProgress`  merge, rebase, cherry-pick 또는 revert가 아직 멈춘 상태에서 새 작업이 시작되었습니다.  `↯/s.123.1.17 the Git operation could not be completed because an operation is already in progress`  먼저 진행 중인 작업을 계속하거나 포기하십시오.
++ row  `↯/s.123.1.18`  `NoSuchRemote`  지목한 리모트가 설정되어 있지 않습니다.  `↯/s.123.1.18 the Git operation could not be completed because the remote origin does not exist`  `addRemote`로 추가하십시오.
++ row  `↯/s.123.1.19`  `RemoteExists`  이미 사용 중인 이름으로 리모트를 추가하려 했습니다.  `↯/s.123.1.19 the Git operation could not be completed because the remote origin already exists`  다른 이름을 고르거나, `setRemoteUrl`을 사용하십시오.
++ row  `↯/s.123.1.20`  `Unauthorized`  리모트가 제시된 자격 증명을 거부했거나, 자격 증명을 요구했으나 사용할 수 있는 것이 없었습니다.  `↯/s.123.1.20 the Git operation could not be completed because authentication with origin failed`  리모트에 대한 자격 증명을 설정하십시오.
++ row  `↯/s.123.1.21`  `Unreachable`  리모트에 도달할 수 없었습니다. 호스트 이름이 해석되지 않았거나, 호스트가 연결을 거부했거나 연결 시간이 초과되었습니다.  `↯/s.123.1.21 the Git operation could not be completed because the remote origin could not be reached`  URL과 네트워크를 확인하십시오.
++ row  `↯/s.123.1.22`  `RemoteRejected`  리모트가 연결은 받아들였지만, 스스로 밝힌 이유로 ref 갱신을 거부했습니다.  `↯/s.123.1.22 the Git operation could not be completed because the remote rejected refs/heads/main: pre-receive hook declined`  이유를 읽어 보십시오. 그것은 리모트의 정책입니다.
++ row  `↯/s.123.1.23`  `LeaseFailed`  `Push.Force.Lease`를 쓴 push에서 리모트의 ref가 기대한 값과 다른 값을 가리키고 있었습니다.  `↯/s.123.1.23 the Git operation could not be completed because the remote's refs/heads/main was expected to be 3f2a… but is 9c1d…`  fetch한 뒤 다시 검토하고, 새로운 기대값으로 push하십시오.
++ row  `↯/s.123.1.24`  `NoteNotFound`  노트 참조에 대해 `content`가 호출되었는데, 그 네임스페이스에서 해당 커밋에 첨부된 노트가 없습니다.  `↯/s.123.1.24 the Git operation could not be completed because no note was attached to the given object`  오류를 발생시키는 대신 `Unset`을 반환하는 `note`를 사용하십시오.
++ row  `↯/s.123.1.25`  `NoSuchConfig`  작업에 필요한 설정 키가 git이 찾아보는 어느 곳에도 설정되어 있지 않습니다. 커밋이라면 보통 `user.name`이나 `user.email`입니다.  `↯/s.123.1.25 the Git operation could not be completed because the configuration key user.email is not set`  `configure`로, 또는 전역 설정에서 설정하십시오.
++ row  `↯/s.123.1.26`  `InvalidConfig`  설정 키나 값의 형식이 잘못되었습니다. 섹션이 없는 키가 그 예입니다.  `↯/s.123.1.26 the Git operation could not be completed because nosection is not a valid value for `  `section.name` 또는 `section.subsection.name` 형식의 키를 사용하십시오.
++ row  `↯/s.123.1.27`  `BadSignature`  커밋이나 태그의 서명이 검증되지 않았습니다.  `↯/s.123.1.27 the Git operation could not be completed because the signature could not be verified: …`  서명자의 키가 신뢰되는지, 그리고 객체가 변경되지 않았는지 확인하십시오.
++ row  `↯/s.123.1.28`  `SigningFailed`  서명자가 서명을 만들 수 없었습니다.  `↯/s.123.1.28 the Git operation could not be completed because the object could not be signed: …`  서명 키와 서명 프로그램을 확인하십시오.
++ row  `↯/s.123.1.29`  `Unsupported`  사용 중인 백엔드가 이 작업을 구현하지 않습니다.  `↯/s.123.1.29 the Git operation could not be completed because skipping is not supported by this backend`  다른 백엔드나 다른 작업을 사용하십시오.
++ row  `↯/s.123.1.30`  `Unexpected`  git이 사유 표가 인식하지 못하는 방식으로 실패했습니다. 오류의 `detail`에 git 자체의 메시지가 담겨 있습니다.  `↯/s.123.1.30 the Git operation could not be completed because git reported an unexpected failure`  `detail`을 읽으십시오.
++ row  `↯/s.123.1.31`  `NoteExists`  그 네임스페이스에 이미 노트가 있는 커밋에 `force` 없이 노트를 추가하려 했습니다.  `↯/s.123.1.31 the Git operation could not be completed because a note is already attached to 5c1d…`  교체하려면 `force = true`를 넘기거나, `appendNote`를 사용하십시오.
++ row  `↯/s.123.1.32`  `NoSuchWorktree`  주어진 경로가 저장소의 연결된 작업 트리가 아닙니다.  `↯/s.123.1.32 the Git operation could not be completed because /tmp/x is not a linked working tree`  `worktrees()`로 워크트리 목록을 확인하십시오.
++ row  `↯/s.123.1.33`  `NoSuchStash`  stash 항목이 더 이상 존재하지 않습니다. 목록을 가져온 뒤에 pop되었거나 drop되었습니다.  `↯/s.123.1.33 the Git operation could not be completed because the stash entry does not exist`  stash 목록을 다시 가져오십시오.
++ row  `↯/s.123.1.34`  `Locked`  잠금 파일(`<ref>.lock`, `index.lock` 또는 `config.lock`)이 있습니다. 다른 프로세스가 같은 ref, 인덱스, 설정 파일에 쓰고 있거나, 비정상 종료되면서 잠금을 남겨 두었습니다.  `↯/s.123.1.34 the Git operation could not be completed because the lock file for refs/heads/main is held by another process`  다른 프로세스가 끝난 뒤 다시 시도하십시오. 잠금을 가진 프로세스가 없다면 오래된 잠금 파일을 직접 삭제하십시오.

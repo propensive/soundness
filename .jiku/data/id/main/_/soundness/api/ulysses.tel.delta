@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 0450822459eee1f20f7aeabc1cecdbfb
++       Palimpsest mengodekan `n` hash berukuran masing-masing `H` byte dalam
++       `H + k_i + k_r·(n − 2) + 1` byte (atau `H + 1` untuk satu hash), alih-alih `H·n`, dengan
++       meng-XOR setiap hash ke dalam body bersama pada offset yang diberikan `Cadence`-nya,
++       sehingga masing-masing menimpa sebagian tetangganya. Sebuah byte penutup dipilih sehingga
++       semua byte palimpsest jika di-XOR menghasilkan byte kadens, yang membuat pengodean itu
++       mendeskripsikan dirinya sendiri (penerima tidak memerlukan parameter) dan memberikan
++       pemeriksaan integritas satu byte.

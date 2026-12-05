@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 05f3800cbe100b1608128bf5e66aadc9
++       Objek `Hex` juga merupakan extractor untuk bilangan heksadesimal yang ditulis sebagai teks (`.unapply`).
++   entry .unapply   mencocokkan teks yang berupa bilangan heksadesimal, dengan memberikan nilainya sebagai `Int`
++       `case Hex(n)` mencocokkan teks yang dapat dibaca `Numerals.int(text, 16)` — digit
++       heksadesimal ASCII huruf besar maupun kecil, dengan tanda opsional — dan mengikat
++       nilainya; teks lain, atau bilangan yang terlalu besar untuk `Int`, tidak cocok.

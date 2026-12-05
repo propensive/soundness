@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1395deb66a5d3fe90a70b538ce536ea1
++   entry .markup   menampilkan pohon diagnostik sebagai markup semantik: teks yang ditulis `.render`, tanpa warnanya, dengan strukturnya ditandai
++       Penanda `tree` mengapit pohon, dan penanda `node` mengapit baris setiap node beserta baris
++       anak-anaknya, sebagaimana `delicious.Markup` membacanya. Tanpa penanda-penanda itu, teksnya
++       sama, sehingga pembaca teks polos tidak kehilangan apa pun. Makro penjelas menulis ini
++       ketika kompiler berjalan dengan `-Zsemantic-diagnostics`.

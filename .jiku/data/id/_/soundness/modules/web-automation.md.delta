@@ -1,0 +1,326 @@
+jiku 2 language
+
+@ 0 1 0 1683d3798e6598930c0f174aa56f32a2
++ ## Otomatisasi web
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 4 0 0f591615f6e77b8a0edd57ae264cdc53
++ Mengendalikan peramban dan membuat skrip untuk halaman adalah dua sisi otomatisasi web, dan keduanya
++ dibahas di sini. Peramban dikendalikan melalui protokol
++ [WebDriver](https://www.w3.org/TR/webdriver2/). Chrome atau Firefox diluncurkan,
++ [sesi][session] dibuka, halaman dinavigasi, dan elemen ditemukan, diklik, dan diisi ketikan; inilah
++ perangkat dasar pengujian end-to-end.
+
+@ 0 3 0 1fc59d8db8413cdb18664757881ea576
++ Perilaku di sisi peramban ditulis sebagai JavaScript yang *bertipe*. Ekspresi DOM diperiksa terhadap
++ definisi antarmuka [WebIDL](https://en.wikipedia.org/wiki/Web_IDL) milik peramban sendiri saat kode
++ dikompilasi, lalu ditampilkan sebagai JavaScript untuk handler peristiwa sebuah halaman.
+
+@ 0 1 0 01e33bd4ea64d6e80b098f5b4185ba4e
++ ### Tentang mengotomatisasi web
+
+@ 0 4 0 1c31f6cb3b247e83120a503b58af65ed
++ Skrip otomatisasi peramban bertipe string dua kali lipat. Elemen ditemukan melalui string selector,
++ dan perilaku yang disuntikkan berupa JavaScript dalam literal string, tidak diperiksa sampai
++ peramban menjalankannya. Metode DOM yang salah eja, seperti `getElementByld`, adalah persis jenis
++ kesalahan yang menjadi alasan keberadaan kompiler untuk menangkapnya, dan persis jenis kesalahan
++ yang disembunyikan oleh string-string ini.
+
+@ 0 6 0 104ae37710c055960725f0c2e0018b20
++ Di sini kedua lapisan bertipe. Elemen ditemukan melalui selector bertipe dan identifier tervalidasi
++ yang sama dengan yang digunakan oleh [CSS](css.md) dan [HTML](html.md). Skrip DOM diperiksa terhadap
++ definisi antarmuka DOM yang sebenarnya, sehingga hanya metode yang ada, dengan argumen bertipe
++ benar, yang dapat ditulis. Sesi yang terkurung dalam bloknya, dan skrip halaman yang diperiksa
++ terhadap definisi DOM sendiri, mengikuti [cakupan terbatas](../../philosophy/delimited-scopes.md)
++ dan [keamanan melalui konstruksi](../../philosophy/safety-by-construction.md).
+
+@ 0 2 0 159e7253226fe6d109786f5e34739131
++ Semuanya berasal dari paket `soundness`, dengan akses internet, klien HTTP untuk berbicara dengan
++ driver, dan konkurensi untuk proses driver dalam cakupan:
+
+% 0 1 0 05f2ae76781bc53c0f28815590cdc90c
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 18ae396b9904f6e1093e5037604e75ac
+
+% 0 1 0 126ea9b3e0450b920c7880db223bf337
+
+% 0 1 0 08a1699a28eaa36e15c02fc5fa78fa3d
+
+% 0 1 0 0ef43ebb468b6866066a6976c6eee4e9
+
+% 0 1 0 0189ca70729c68090dc6a72473b09ed5
+
+% 0 1 0 07e2cd564ae26ae60d2bca9b2ff8480e
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 0cac328595c4173e1ea47b6f00edbe51
+
+% 0 1 0 1346275f0ca3e4a003aa4260910f7dac
+
+% 1 1 0 0e23e86ae81b750f047cfaa2192660e5
+
+@ 0 1 0 03ab0efadb174eab0d9be849ee5779d7
++ Contoh-contoh yang mengendalikan peramban dikompilasi tetapi tidak dijalankan.
+
+@ 0 1 0 082da622afb8974b1563de0d63f6add6
++ ### Mengendalikan peramban
+
+@ 0 2 0 1f07a9b2dfb8f251135e40d81f6efb81
++ Sesi peramban meluncurkan driver, membuka sesi, dan menutup keduanya ketika blok berakhir, baik blok
++ itu mengembalikan nilai maupun melempar eksepsi. Di dalamnya, sesi melakukan navigasi dan kueri:
+
+% 2 1 0 1b1c307c2188b9b612a251813584719f
+
+% 3 1 0 09cd9dc7db64c38f1ba16211c3d4f78f
+
+% 4 1 0 17df9d385a03692a0b3df37da6104e04
+
+% 5 1 0 01f9d58fb3986bce13a81eee29ce73c1
+
+% 6 1 0 1cc477e17b71d557097fadcb7b5d358b
+
+% 0 1 0 0c6bc228d82d96011233283748bfd5e0
+
+% 0 1 0 0bb780337a7cf1461316e1346ac661d0
+
+% 1 1 0 083eb6a5f8834bbe0bacb3e90ce4bbb7
+
+@ 0 3 0 06fa3b6233d86b59041437c5898a55f3
++ `WebDriver.Firefox`, `WebDriver.Safari`, dan `WebDriver.Edge` bekerja secara identik, dan masing-masing
++ mengendalikan executable driver standarnya. `WebDriver(url"http://localhost:4444", capabilities)`
++ mengendalikan driver yang sudah berjalan, termasuk grid remote, melalui antarmuka yang sama.
+
+@ 0 5 0 0aa1cb1a2e226d3d0a119edf660d931a
++ Handle sesi adalah sebuah [kapabilitas][capability], yang dikurung oleh pemeriksaan capture ke blok
++ yang memilikinya. Mengembalikannya, atau apa pun yang meng-capture-nya, merupakan galat kompilasi,
++ karena sesi yang telah ditutup bukanlah sesuatu yang semestinya dapat dipegang oleh program.
++ Sebaliknya, handle elemen adalah nilai murni. Namun setiap operasi pada handle elemen membutuhkan
++ sesi dalam cakupan, sehingga handle itu tidak berdaya di luarnya.
+
+@ 0 1 0 0eeba2e8552706e504512797b9ae52d6
++ ### Menemukan dan menggunakan elemen
+
+@ 0 1 0 02f54ca385b2db3d13c7a69848150edc
++ Elemen ditemukan berdasarkan kriteria bertipe. `\` mengembalikan setiap kecocokan, dan `element`
++ tepat satu:
+
+% 2 1 0 022d05f4c84c97ea0c23ee750d0bd0df
+
+% 0 1 0 1c101cb65c9387ff089075078f37b1a5
+
+@ 0 8 0 192a4c69fda1df2b0bae2622f136bf1e
++ column  Ditulis sebagai
++ column  Mencocokkan berdasarkan
++ row  tag HTML  `H1`, `Button`  nama tag
++ row  daftar selector CSS  `SelectorList.parse(t"nav li")`  selector CSS
++ row  id DOM tervalidasi  `Name[DomId](t"query")`  selector CSS, id diberi prefiks `#`
++ row  daftar kelas  `ClassList["checkbox"]()`  selector CSS, setiap kelas diberi prefiks `.`
++ row  XPath  `xp"//li"`  XPath
++ row  sebuah `Text`  `t"Sign in"`  teks tautan
+
+% 1 1 0 1b86897a11eb85fb14f3f78413807be8
+
+@ 0 2 0 1d2cbcae91af76540671034c6ca30b13
++ Elemen yang ditemukan di dalam elemen menuruni pohon, dan masing-masing menawarkan operasi yang
++ dibutuhkan oleh sebuah tes:
+
+% 2 1 0 14a8b54a27d4c1611d5caae6b20bccb4
+
+% 3 1 0 14562c58cce498130a9fafd49ee687ff
+
+% 4 1 0 003fdce09ac5bd2316b874038642a405
+
+% 0 1 0 1842b9c5dc5960d41f15df4cf22b7ce2
+
+% 0 1 0 1fc9838b78d8789711406c3ffe982615
+
+% 2 1 0 02f6338c0aceacd416f7d72f910bb21b
+
+% 3 1 0 1643c3f6be77d43d00447e85634f7cfd
+
+% 0 1 0 142b725252c61a541a20af1ce4eec0b2
+
+% 0 1 0 0f949dd57a77e2f20f2c5a678cc04f6e
+
+% 0 1 0 1705c47398c79dea0ab647719370e736
+
+% 0 1 0 06c1dd2ca393ee0514edb1b4b91f3b7b
+
+% 0 1 0 06447f83973c2ec916832cbfccfea5ab
+
+% 0 1 0 0a2cf4c7c678ebc203c65a0c101b22b8
+
+% 0 1 0 1717ce40cc28f70b1ec750c966a25f42
+
+% 0 1 0 0402c34679e196720eb16e6f3c712a52
+
+% 0 1 0 1400ae6cb3c50b700055d944d87dc299
+
+% 1 1 0 1b168b8d5addf4320de4d518efc2f9a1
+
+@ 0 2 0 093a7b2816df73ae1bfdfff59277f442
++ `property` membaca properti DOM yang hidup, bukan markup-nya. Berikut operasi-operasi pada sebuah
++ elemen, dan semuanya membutuhkan sesi dalam cakupan:
+
+% 2 1 0 098a45806171da7c15d47d340a0790d2
+
+@ 0 13 0 1b75ebc267eb8af905d75ce46584874f
++ column  Operasi
++ column  Melakukan
++ row  `click()`, `clear()`  mengklik elemen, atau mengosongkan input
++ row  `value(text)`  mengetik ke dalam input
++ row  `innerText()`  membaca teks yang ditampilkan
++ row  `attribute(name)`, `property(name)`  membaca atribut markup, atau properti DOM yang hidup, sebagai `Optional`
++ row  `cssValue(name)`  membaca nilai CSS yang terhitung
++ row  `tagName()`, `role()`, `label()`  membaca tag, peran aksesibel, dan label aksesibel elemen
++ row  `enabled()`, `selected()`, `displayed()`  melaporkan keadaan elemen
++ row  `rect()`  membaca posisi dan ukuran elemen
++ row  `screenshot()`, `screenshotData()`  menangkap elemen sebagai `Raster in Png`, atau sebagai byte PNG
++ row  `element(locator)`, `\`  menemukan elemen di dalamnya
++ row  `shadowRoot()`  mencapai shadow root terbukanya
+
+% 1 1 0 0b0aee203bf2ec8104bfe6498136f9d7
+
+@ 0 5 0 1850cd75c656dc4f0166ec4bf348c45f
++ Apa pun yang tidak dapat diungkapkan oleh locator dicapai dengan `execute`, yang menjalankan
++ JavaScript di halaman dan mengembalikan hasilnya sebagai `Json`. Modifier, kombinasi tombol, hover,
++ dan seret melalui `perform` dan API aksi bertipe. Kegagalan jenis apa pun tiba sebagai
++ `WebDriver.Error`, yang membawa kode galat W3C yang dilaporkan driver, pesannya, dan stack trace dari
++ sisi peramban.
+
+@ 0 1 0 1929ffb4de3748920d5d609e19cbab8e
++ ### Menunggu
+
+@ 0 2 0 10a34aa8d90d9a170621011ac5aba71e
++ Sebagian besar penyebab otomatisasi peramban tidak stabil adalah pewaktuan, dan protokolnya hanya
++ membantu sebagian. Batas waktu *implisit* WebDriver mencakup perintah pencarian, dan ditetapkan
++ sekali untuk sesi:
+
+% 2 1 0 19008e8a8b4a83d5097b5300bef1140f
+
+% 3 1 0 0a0514df068f27d506dba54a8a3556a8
+
+% 4 1 0 101708dbb6a8f12b133a1c53391aa385
+
+% 5 1 0 1db29423a965660a1c4fe90b6f3a5820
+
+% 6 1 0 0b2e90e973596ba91dd6d41062c2a6e6
+
+% 0 1 0 02c5afc32e3d9e3e11bc474e6defb97d
+
+% 1 1 0 01eec85da9c1a1ce1902c1fd5d373878
+
+@ 0 2 0 16ceae27f45a973106e37104de7f9db2
++ Tidak ada hal lain yang memiliki konsep menunggu di sisi server. Untuk tombol yang menjadi aktif,
++ atau judul yang teksnya berubah, tiga metode melakukan polling di bawah kebijakan percobaan ulang
++ dalam cakupan:
+
+% 2 1 0 0bb5e9dbab69083e01189aa395a4f6b3
+
+@ 0 6 0 16212bb91db7b5750a8bfcd9dfb52f7a
++ column  Metode
++ column  Menunggu sampai
++ column  Mengembalikan
++ row  `awaitElement(locator)`  sebuah elemen cocok  kecocokan pertama
++ row  `awaitElements(locator)`  elemen mana pun cocok  setiap kecocokan
++ row  `awaitUntil(condition)`  suatu kondisi terpenuhi  tidak ada
+
+% 1 1 0 1f89a33ecd55a2d21ec406c59ff3195c
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 3 1 0 1ba4ca4d3f4f3c581e95b14aed4cf220
+
+% 4 1 0 1ef3f9c56b399d0f1fcb7e5a6eea1603
+
+% 0 1 0 041f58525b124e6a1e2ea54b00b4cad7
+
+% 2 1 0 11d32dba5a0e50df08bd723ed67612ed
+
+% 3 1 0 07bf6983b14664221ee336bc0656964f
+
+% 0 1 0 1735b48893f649a5131e6267fa4ca880
+
+% 0 1 0 158e18e44a64ab61189af8013e15ba4c
+
+% 1 1 0 069f241e40e9aa0a196798d12b032adc
+
+@ 0 6 0 12202d9859fcbe451235aeef8245108c
++ Kebijakannya adalah `Tenacity`, yaitu [jadwal percobaan ulang](concurrency.md#retrying) yang sama
++ dengan yang digunakan di tempat lain, sehingga interval dan jumlah percobaan menjadi milik pemanggil.
++ Menghabiskannya memunculkan `Tenacity.Error`. Metode-metode ini melakukan polling ke endpoint jamak,
++ yang melaporkan ketiadaan sebagai list kosong dan bukan sebagai galat. Hal itu disengaja.
++ [Strategi][strategy] galat sebuah sesi ditetapkan saat sesi dibuka, sehingga kegagalan yang
++ dimunculkan di dalam blok yang di-polling tidak dapat ditangkap di sini untuk mendorong percobaan
++ berikutnya.
+
+@ 0 1 0 0ee277fbab855a691cad92900b1e0ace
++ ### Skrip halaman bertipe
+
+@ 0 4 0 02ba42bf86d41b33114324d84db5a6a1
++ Perilaku yang dilekatkan pada halaman, seperti `onclick` atau `onchange`, ditulis sebagai ekspresi
++ DOM bertipe, bukan sebagai string JavaScript. Nilai `document` dan `window` menavigasi antarmuka DOM
++ yang sesungguhnya, diperiksa terhadap WebIDL, dan ditampilkan sebagai JavaScript di tempat atribut
++ [HTML](html.md) mengharapkan skrip:
+
+% 2 1 0 09680ae80952cf6f02812324170353a2
+
+% 0 1 0 08a86cbdc9b8cb0109ed8ce5b435ce67
+
+% 1 1 0 0cd6459499a6bd5203d659b3bcc1b6aa
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 0 1 0 10a015fbb549ff8011f948ce95f0e5d2
+
+% 0 1 0 09473cf9e8f4146b1c839348c664a020
+
+% 1 1 0 029aca4d1d8ac11f1c3a8530e08ebe4b
+
+@ 0 1 0 1d2aad6c43d6316c06f0d35b5f53b3f3
++ Metode yang tidak didefinisikan oleh DOM, atau argumen dengan tipe yang salah, merupakan galat
++ kompilasi:
+
+% 2 1 0 18695607f2a3a2390d429a4723942e11
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 1825a32e774c34a00d9b21e4eb91a863
+
+% 1 1 0 14cb5e96844c9a1414e0e452e3419bae
+
+@ 0 2 0 1ac568729aa89f0b0ab156d415a0c5c9
++ JavaScript yang sampai ke halaman diketahui well-formed terhadap antarmuka yang dipanggilnya.
+
+@ 0 1 0 1b567a34a312e8bd1837dbd47b0d9d83
++ ### Tempat masing-masing berperan
+
+@ 0 4 0 1c1abcbb952ffa350835f9b63927a7ad
++ Kedua bagian bertemu dalam pengujian. Halaman yang handler-nya dibangkitkan dari ekspresi yang
++ diperiksa diuji oleh driver yang locator-nya merupakan selector yang diperiksa. Seluruh round trip,
++ yaitu membangkitkan, menyajikan, mengendalikan, dan melakukan asersi, tetap berada di dalam sistem
++ tipe, dengan peramban sebagai satu-satunya komponen yang tidak diperiksa.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 8 0 10a35aa49d7a42a21abebc59fa88aebf
++ - [HTML](html.md) dan [CSS](css.md) menjelaskan dokumen, selector, dan identifier bertipe yang
++   digunakan bersama oleh locator dan handler.
++ - [DOM peramban](dom.md) menjelaskan skrip yang berjalan di dalam peramban itu sendiri, di bawah
++   Scala.js.
++ - [Interoperabilitas asing](foreign-interop.md) menjelaskan cara definisi WebIDL dibaca.
++ - [Pengujian](testing.md) menampung tes end-to-end yang mengendalikan peramban.
++ - [Konkurensi](concurrency.md#retrying) menjelaskan `Tenacity` yang mengatur penantian.
++ - [Citra](images.md) menjelaskan `Raster in Png` yang diberikan oleh tangkapan layar.
++ - [Sistem berkas](filesystem.md), [terminal](terminal.md), dan [XML](xml.md) menjelaskan handle,
++   tekanan tombol, dan locator XPath yang digunakan oleh sesi peramban.

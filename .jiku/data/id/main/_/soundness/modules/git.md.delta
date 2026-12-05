@@ -1,0 +1,25 @@
+jiku 2 language
+
+% 0 1 0 134c8e6b7ea1cc491094a86b877f8dc6
+
+@ 0 5 0 0a5cef6d2ccaf4cc07de6687d5a01a88
++ column  Bekerja dengan
++ column  Menjangkau remote
++ column  Pilihan untuk
++ row  `gitBackends.commandlineGit`  menjalankan perintah `git`  seperti `git`  perilaku git sendiri secara penuh: hook, filter, credential helper, submodule
++ row  `gitBackends.soundnessGit`  membaca dan menulis format git secara langsung  melalui transport: `SmartHttp`, `SshCommand`  tanpa ketergantungan pada `git`
+
+@ 0 8 0 11a4a3e1cff18b870dcb7fc794afb25e
++ `gitBackends.soundnessGit` adalah backend native. Objek, baik loose maupun packed, ref, index,
++ konfigurasi, note, worktree tertaut, merge, rebase, dan stash semuanya dibaca dan ditulis secara
++ langsung, dalam format milik Git sendiri. Karena itu repositori selalu merupakan repositori yang
++ dipahami `git` sendiri, dan operasi yang dihentikan satu sisi karena konflik dapat dilanjutkan
++ oleh sisi lain. Ia menjangkau repositori di sistem berkas yang sama melalui path. Repositori
++ remote membutuhkan transport, yang disediakan komponen `http` dan `ssh` sebagai given dalam
++ `gitTransports`. Backend ini memakai transport mana pun yang diimpor di sampingnya, dan berbicara
++ dengan protokol transmisi Git melaluinya: di sini, melalui `Http.Backend` mana pun yang ada
++ dalam cakupan, dan melalui `ssh` yang dijalankan.
+
+% 0 1 0 0cd9132ba64d3d380592875927fec596
+
+% 0 1 0 1f476a035d62a352130e150fb51ebe16

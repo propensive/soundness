@@ -1,0 +1,69 @@
+jiku 2 language
+
+@ 0 5 0 15dd5c2b8ac8ba3f0cd8232201ae0f36
++     entry .apply   바이트 시퀀스에 대한 구분자, 건너뛰기 테이블을 만듦
++     entry #bytes   구분자의 바이트
++     entry #length   구분자의 길이, 바이트 단위
++     entry #find   `from`부터 `end`까지 안에서 구분자가 온전히 처음 시작하는 인덱스, 또는 `-1`
++   entry .Snapshot   커서의 버퍼, 위치, 쓰기 끝에 대한 파서 지역 사본, 인라인 트레이트로
+
+@ 0 10 0 07cd36ae4090a1d30c537433a8be01c4
++         빠른 파서는 모든 요소를 커서를 통해 읽지 않습니다. 버퍼 참조(`cells`, 실제 `byte[]`나
++         `char[]`), 읽기 위치(`pos`), 쓰기 끝(`bufEnd`)의 자체 사본을 JIT가 레지스터에 두는
++         평범한 필드에 보관하고, 다시 채우기, 표시, 잘라내기, 오류 지점에서만 커서와 동기화합니다.
++         `Snapshot[medium, operand]`는 그 프로토콜을 인라인 트레이트로 나타낸 것입니다. 그 본문은
++         `operand`를 치환하여 각 파서에 복사되므로, `Snapshot[Data, Byte]`는 `byte[]` 필드를,
++         `Snapshot[Text, Char]`는 `char[]` 필드를 줍니다. 이는 일반 트레이트로는 표현할 수 없는
++         특수화입니다. 파서가 수신자이고(`this`가 파서), 언어 플래그가 필요 없으며, 커서는 배타적
++         뷰 접근자를 가진 중립적인 `AnyRef`(`cursor0`)로 보관되므로, 풀에 있는 파서는 재설정할
++         때마다 커서를 다시 가리킬 수 있습니다.
+
+@ 0 3 0 1a8021e5b5ee267a089d6ff7450b62d9
++   entry #rebuild   `hold`와 같되, 블록이 값의 바이트를 새로 만드는 동안 보관할 빈 홀딩 두 개를 추가로 빌려줌
++       파일 옆에서는 두 홀딩이 파일이며, 블록이 끝나면 삭제됩니다. 그 밖의 경우에는 힙에
++       있습니다.
+
+@ 0 8 0 0aafc09aa709a8fd06f10d8f0f114e23
++       덕트는 단일 소유자의 가변 상태(압축기, 부분 원자)이므로 상태를 가진 케이퍼빌리티입니다.
++       `step`, `flush`, `close`는 배타적 참조가 필요한 `update` 메서드이고, `translate`,
++       `quantum`, `regulation`은 순수한 질의입니다. 두 `Addressable` 인스턴스는 given이 아니라
++       평범한 멤버 `#input`과 `#output`이므로, 같은 매체의 덕트가 모호한 인스턴스 두 개를 보는
++       일이 없습니다. 오프셋 기반 JDK API(문자 집합 코더, 암호, 압축기)를 감싸는 커널은 그
++       경계에서 `Region.borrow`/`Slate.borrow`를 통해, 또는 `Unsafe` 뒤의 `unsafeRaw`로, 브랜드가
++       붙은 구간을 다시 오프셋으로 넓힙니다.
+
+@ 0 1 0 09fae5abf46a14551d413a0c1e4fb1f9
++   entry .Progress   `step`이 반환하는 박싱되지 않은 (소비량, 생산량) 쌍
+
+@ 0 30 0 0d78aef42f772c3d1cec4aaf08457fa2
++         두 `Int`를 담은 불투명 `Long`이므로 스텝은 아무것도 할당하지 않습니다.
++         `Duct.Progress(consumed, produced)`로 만들고, `consumed`와 `produced`로 다시 읽습니다.
++     entry .apply   `consumed`개 입력 요소와 `produced`개 출력 요소의 진행
++     entry .consumed   스텝이 소비한 입력 요소의 수
++     entry .produced   스텝이 생산한 출력 요소의 수
++   entry .feed   값 전체가 스트림의 유일한 영역인 것처럼 덕트를 구동함
++       `Duct.feed(value, duct)`는 입력이 소비될 때까지 값의 저장소(매체가 백킹을 노출하면 그것을
++       직접, 그렇지 않으면 한 번 복사해 넣은 것)에 대해 `step`을 실행하여 출력을 매체의 빌더에
++       누적한 뒤, `flush`하고 `close`합니다. 엔드포인트도, 크레딧 계산도, 다시 채우기 주기도 없는,
++       `stream.viaDuct(duct)`의 값 전체 대응물입니다. 출력 윈도를 위해 `Buffering`이 필요합니다.
++       `compress[Gzip]`과 `encode[Base64]`가 손에 있는 값에 대해 스트리밍 커널을 실행하는 방식이
++       이것입니다.
++   entry #input   피연산자 매체의 `Addressable` 인스턴스
++   entry #output   결과 매체의 `Addressable` 인스턴스
++   entry #Transport   하류 수요 타입
++   entry #Upstream   상류에 제시하는 수요 타입
++   entry #regulation   하류 수요 타입의 `Regulation`
++   entry #translate   하류 수요를 이 덕트가 상류에 제시하는 수요로 변환함
++   entry #quantum   `step`이 진행을 보장하는 데 필요한 최소 출력 공간; 기본값은 `1`
++       가장 작은 출력 원자가 두 요소인 덕트(16진수 인코더, 서로게이트 쌍을 내보내는 UTF-8
++       디코더)이면 `2`입니다.
++   entry #sizing   스트리밍 드라이버가 이 덕트를 위해 할당하는 출력 윈도; 기본값은 스테이징 블록
++       호출마다 큰 고정 비용(JNI 경계 넘기)을 치르고 입력을 확장하는(압축 해제) 커널을 가진
++       덕트는 이를 전송 블록으로 재정의하여, 고정 비용이 열여섯 배의 출력에 걸쳐 분할 상환되게
++       합니다.
++   entry #step   원천 영역의 읽을 수 있는 범위를 대상 슬레이트의 쓸 수 있는 공간으로 변환함
++   entry #flush   상류가 끝난 뒤 마지막 상태를 내보냄; `0`을 반환할 때까지 반복해서 호출됨
++       기본 구현은 `0`을 반환합니다. 한 스텝을 넘어 전달되지 않은 출력을 보유할 수 있는
++       덕트(압축 해제기)는 이를 재정의해야 합니다. 처음 나온 `0`이 스트림의 끝으로 받아들여지기
++       때문입니다.
++   entry #close   파이프라인이 덕트를 다 쓴 뒤, 덕트의 자원을 해제함

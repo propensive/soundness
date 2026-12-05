@@ -1,0 +1,81 @@
+jiku 2 language
+
+% 0 1 0 16eb7807439918eb0e93df5cdcf01599
+
+@ 0 1 0 1bc17e73757ad821185ab2819e0693e9
++ Telekinesis가 TCP/TLS 연결을 수립할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 3 0 1d605ca80eb27d6c0ff1b9dc773e3319
++ `Connect.Error`는 HTTP 교환이 일어나기 전, 연결을 설정하는 중에 생긴 실패를 보고합니다.
++ 메시지는 `the TCP connection failed
++ because $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 195eb014e5f6a968082360a4ebaf599b
+
+@ 0 1 0 15fcb2bd8cb9f04a14faebd23104a2c7
++ 서버의 호스트 이름을 해석할 수 없었습니다.
+
+@ 0 1 0 1744e137e508c8a9140df9154c19ebff
++ **예시.** `[↯/s.103.5.1] the TCP connection failed because the server address could not be resolved by DNS`
+
+@ 0 1 0 1513e4df6d01695211baefa37a13a8e5
++ **해결 방법.** 호스트 이름이 올바른지, DNS에 도달할 수 있는지 확인하십시오.
+
+% 0 1 0 0760008c4207c13205ef4e330d6e9ec8
+
+@ 0 2 0 0ce6f1de3ade498a07b794936fa52e22
++ 서버가 연결을 적극적으로 거부했습니다(예: 해당 포트에서 아무것도 수신 대기하고 있지 않음).
+
+@ 0 1 0 075b40a0993d308306676cba4198ec58
++ **예시.** `[↯/s.103.5.2] the TCP connection failed because the connection was refused`
+
+@ 0 2 0 128ebb63b2441b0a10538c7a1ab6267c
++ **해결 방법.** 서버가 실행 중이며 기대하는 포트에서 수신 대기하고 있는지 확인하고,
++ 방화벽을 점검하십시오.
+
+% 0 1 0 0e78d0f49813296115caa60898973eda
+
+@ 0 2 0 053de12d95c5949904651faafd904281
++ TLS 핸드셰이크가 실패했습니다. 중첩된 `Ssl.Reason`이 `Handshake`, `Key`, `Peer`, `Protocol`
++ 실패를 구별합니다.
+
+@ 0 1 0 03cf6eeb763c44170fcc836bdd75a47e
++ **예시.** `[↯/s.103.5.3] the TCP connection failed because the SSL/TLS layer could not be established because the remote peer's identity could not be verified`
+
+@ 0 3 0 09e43bdcbfc4a88c1bb02723adc2a966
++ **해결 방법.** 내부 사유를 살펴보십시오. 인증서와 신뢰 체인(`Peer`), 키 자료(`Key`), 지원되는
++ 프로토콜 버전(`Protocol`), 또는 암호 스위트 협상(`Handshake`)을 확인하십시오.
+
+% 0 1 0 1b5ddd0ae49cb2b909aef043e8d4af7a
+
+@ 0 1 0 1dcb661dcfb3750514199e17ef03eb18
++ 서버가 허용된 시간 안에 응답하지 않았습니다.
+
+@ 0 1 0 149a6622e99353ec1b028d07f9265256
++ **예시.** `[↯/s.103.5.4] the TCP connection failed because the server did not respond within the time limit`
+
+@ 0 2 0 11ddc6b6043db8c51931a3118530cf82
++ **해결 방법.** 더 긴 타임아웃으로 재시도하거나, 서버가 느린 이유를 조사하십시오.
+
+% 0 1 0 115f811f400a7ae2039df4254b9a4138
+
+@ 0 1 0 0a421aea22ad484805c112a8c14fbe8a
++ 원인이 더 구체적인 어떤 변형과도 맞지 않습니다.
+
+@ 0 1 0 146f9e23d7e31dc31db8204c2a0b1c9a
++ **예시.** `[↯/s.103.5.5] the TCP connection failed because an unrecognized error occurred`
+
+@ 0 1 0 13efeb42befe83eb0920f372080aa165
++ **해결 방법.** 로그와 오류에 첨부된 원인을 살펴보십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 1a64f4547cd1c4f50851e87816b6a570
++ - 소스: `lib/telekinesis/src/core/telekinesis.Connect.scala`

@@ -1,0 +1,415 @@
+jiku 2 language
+
+@ 0 1 0 098808a389a42a8814133f871316a033
++ # Menulis dokumentasi Soundness
+
+@ 0 4 0 1efeb7ce6cc01e4b0190590f69778b60
++ Dokumen-dokumen di `doc/modules/` adalah tutorial, masing-masing memperkenalkan satu fitur
++ Soundness — sebuah kapabilitas yang mungkin merentang beberapa modul internal — kepada pembaca yang
++ baru pertama kali menjumpainya. Panduan ini menjabarkan cara menulisnya: siapa yang dituju, suara
++ yang digunakan, dan konvensi yang diikuti.
+
+@ 0 1 0 155d0ba08f3554271c10aab11f4227ad
++ ## Pembaca dan cakupan
+
+@ 0 2 0 13c3571862ed43300024cfe4cc12cca4
++ Anggaplah pembaca memiliki pemahaman dasar tentang Scala dan tentang pokok bahasan yang dibahas,
++ tetapi atur tempo prosanya untuk seseorang yang baru pertama kali menjumpai cara Soundness
++ menanganinya.
+
+@ 0 5 0 0e861c5752b85e8716c64da44b1de54c
++ Jelaskan implementasi milik Soundness sendiri secara mendalam. Konsep-konsep yang menjadi dasar
++ Soundness — JSON, ekspresi reguler, zona waktu — tidak perlu diajarkan dari nol, tetapi berikan
++ secukupnya dari masing-masing untuk memotivasi desain yang mengikutinya. Tautkan latar belakang
++ yang rumit atau esoterik ke sumber eksternal, seperti Wikipedia, alih-alih menjelaskannya di
++ tempat.
+
+@ 0 1 0 01d73cb3cc5d6a4b02e44f0de75c6609
++ Batasi istilah dan frasa pada yang dikenal oleh pembaca Inggris Britania maupun Amerika.
+
+@ 0 5 0 120e8ed86b7bc0c30279a38ef4f8daca
++ Sebelum menulis, tentukan siapa yang membuka halaman itu dan mengapa. Pembaca datang ke sebuah
++ tutorial untuk menyelesaikan sesuatu — membaca berkas konfigurasi, memanggil sebuah layanan,
++ memahami sebuah galat — dan membaca dengan pertanyaan-pertanyaan yang seharusnya dijawab halaman
++ itu sesuai urutan kemunculannya: apa yang paling sedikit yang sudah berfungsi, apa yang terjadi
++ ketika gagal, berapa biayanya, bagaimana kecocokannya dengan apa yang sudah digunakan. Letakkan
++ tugas yang paling umum di depan, dan jawab kekhawatiran sebelum pembaca harus mencarinya.
+
+@ 0 2 0 190ac18e4e508a781a318804f63ed63d
++ Utamakan kalimat pendek yang masing-masing menyampaikan satu hal. Kalimat yang membutuhkan dua
++ titik koma atau tanda kurung di dalam tanda pisah sebenarnya adalah dua atau tiga kalimat.
+
+@ 0 1 0 0b995a892b43e6dc00e4e7f9124c66b6
++ ## Suara: Classic Style
+
+@ 0 5 0 1c6f95e12feafe4709af1bcaef2a584d
++ Tulislah dalam Classic Style, sebagaimana dijelaskan oleh Steven Pinker: penulis menunjukkan
++ kepada pembaca sesuatu yang benar atau menarik di dunia dan membantunya melihatnya dengan jelas,
++ sebagai percakapan antara dua pihak yang setara. Pembaca itu cerdas dan cakap. Kebenaran dapat
++ dilihat dan dideskripsikan dengan lugas, dan keberhasilan diukur dari apakah pembaca menangkap
++ maksudnya tanpa bersusah payah.
+
+@ 0 21 0 003db5aa8e65cd0206f65aa414478280
++ - **Tunjukkan, jangan umumkan.** Sajikan gagasannya itu sendiri, bukan niat Anda untuk
++   menyajikannya. Hindari basa-basi pembuka ("Di bagian ini…", "Penting untuk dicatat bahwa…") dan
++   penunjuk arah ("Pertama-tama…", "Sebagai kesimpulan…").
++ - **Tetap tak terlihat.** Hindari kata ganti orang pertama dan pembahasan meta tentang tulisan,
++   dokumen, atau strukturnya. Jangan menyebut dokumen berdasarkan genrenya: jangan pernah
++   membenarkan sebuah pilihan sebagai pilihan yang "cocok untuk tutorial" atau dibuat "untuk panduan
++   ini". Nyatakan pilihannya secara langsung — tulis "strategi `throwUnsafely` memunculkan eksepsi
++   saat gagal", bukan "memunculkan eksepsi cocok untuk tutorial".
++ - **Bersikaplah lugas dan langsung.** Utamakan frasa yang lugas daripada kata-kata yang berbunga,
++   membesar-besarkan, atau teknis tanpa perlu. Buang kekacauan, keraguan, dan kualifikasi yang
++   tidak perlu.
++ - **Pancarkan keyakinan.** Nyatakan sesuatu dengan lugas alih-alih ragu-ragu atau meminta maaf;
++   hindari kualifikasi berlebihan ala akademis.
++ - **Membumikan yang abstrak.** Gunakan citra dan contoh konkret untuk menambatkan gagasan
++   abstrak.
++ - **Arahkan pandangan pembaca.** Susun setiap kalimat agar perhatian jatuh secara alami pada hal
++   yang paling penting.
++ - **Terdengar seperti seseorang yang menguasai pokok bahasannya.** Suaranya tenang, berpengetahuan,
++   dan tidak dipaksakan; prosanya terasa mudah meskipun telah direvisi berkali-kali.
++ - **Hindari perangkat yang bergantung pada konteks bersama.** Nyatakan maksudnya secara langsung
++   alih-alih melalui pertanyaan retoris atau kiasan. Hindari prosa birokratis, kalimat pasif yang
++   berlebihan, dan diksi yang sok.
+
+@ 0 1 0 1dc4f0668f26612d05fca3c4b258429e
++ ## Penekanan
+
+@ 0 4 0 0b13d9f1e2e3618c16a3fa441542b499
++ Arahkan perhatian pada keamanan tipe dan pemeriksaan waktu kompilasi yang dilakukan Soundness, dan
++ jelaskan gagasan desain di balik setiap API — terutama yang mungkin tidak konvensional. Sesekali
++ hubungkan hal-hal ini dengan filosofi desain umum Soundness, agar pembaca melihat tidak hanya
++ bagaimana sebuah fitur bekerja, tetapi juga mengapa bentuknya seperti itu.
+
+@ 0 1 0 1b73b691c1b10b8b1c0c9a350d9d581e
++ ## Bahasa dan ejaan
+
+@ 0 2 0 1caf2ac94c759b00118530fa0e72e53a
++ Gunakan ejaan bahasa Inggris Amerika. Selalu tulis "runtime" dan "compiletime" sebagai satu kata,
++ tidak pernah sebagai "run time", "run-time", "compile time", atau "compile-time".
+
+@ 0 1 0 160cce29ae547a03052fee8223f69a04
++ ## Struktur dokumen
+
+@ 0 4 0 173232c52a4140e91f320983cc4402b1
++ Mulailah dengan `## Title`, lalu hingga tiga paragraf pengantar yang memberikan gambaran umum
++ tentang cakupan pokok bahasan. Di dalamnya, bagian `### About` memberikan gambaran umum dan bagian
++ `### On <topic>` memotivasi desainnya. Setelah pengantar, bahas topik-topik individual dalam
++ bagian `###` masing-masing.
+
+@ 0 2 0 1b096cedea8904770697d38df72fcf5f
++ Prioritaskan detail-detail mendasar dan fitur-fitur yang paling sering digunakan; nomorduakan
++ detail implementasi dan fitur-fitur esoterik.
+
+@ 0 6 0 0b162a62b6f897eb1c414741d7cb04a6
++ Pembaca sudah tahu bahwa pokok bahasannya adalah Soundness, jadi jangan menjadikan "Soundness"
++ subjek refleks di setiap kalimat, terlebih lagi di kalimat pembuka. Awali dengan kapabilitasnya atau
++ hal itu sendiri — "Ekspresi reguler diperiksa saat kode dikompilasi", bukan "Soundness memeriksa
++ ekspresi reguler saat kode dikompilasi". Sebutkan nama proyek di tempat nama itu benar-benar
++ menandai kontras — apa yang dilakukan Soundness dibandingkan apa yang dilakukan pustaka lain — dan
++ ketika Anda menyebutkannya, sebut "Soundness", jangan pernah nama modul internal.
+
+@ 0 1 0 1815fd0fef95cebf0803711cf6c7e6da
++ ## Contoh kode
+
+@ 0 3 0 1142d4ad1ee6c8ee0c937a1ab9899b52
++ Tulis kode dalam Scala Soundness yang idiomatis, diformat menurut `syntax.md`. Gunakan backtick
++ inline untuk kode, dan untuk nama spesifik dari term dan tipe; gunakan blok triple-backtick untuk
++ contoh tingkat blok.
+
+@ 0 4 0 1cd72d7adf635f1d11983558820c6911
++ Contoh-contoh harus lengkap — termasuk impor bila diperlukan, meskipun impor wildcard boleh — dan
++ harus saling bersambung: term dengan nama tertentu berarti hal yang sama di seluruh dokumen, dan
++ satu identifier tidak pernah ditetapkan lebih dari sekali.
+
+@ 0 2 0 1b8e5bc722d723520e8f57aec0449609
++ Setiap contoh diperiksa secara mekanis, dua kali, dan kedua pemeriksa mengikuti fence-fence secara
++ berurutan sebagai satu sesi:
+
+% 2 1 0 0ff552bdb251b9a50bb62a937a35214e
+
+@ 0 5 0 0a0bca91bc8fe3bf030a854ced26ca94
++ column  Perintah
++ column  Memeriksa
++ row  `make fuelcheck`  mengompilasi setiap tutorial dengan fuel terhadap test assembly milik `main` sendiri (`.pyrocosm/fuel/config.tel`)
++ row  `make doccheck`  mengevaluasi setiap fence melalui REPL flame (`etc/doccheck.py`) terhadap rilis terbaru, dan memeriksa nama-nama yang digunakan terhadap kode sumber (`etc/doccheck-names.py`)
++ row  `make doccheck DOC=json`  sama, untuk satu tutorial
+
+% 1 1 0 05a43a7c853d5117087237b44ced9239
+
+@ 0 1 0 0a285a0d3c46b6ec1cdecc219e258ec6
++ Beberapa konvensi memungkinkan hal itu:
+
+@ 0 10 0 13a4d65622258b1e0d0aa7b1af0a82ae
++ - Sebuah contoh harus memperkenalkan setiap nama yang digunakannya, dalam fence di tutorial yang
++   sama, sehingga fence-fence membentuk satu sesi yang berkesinambungan. Jika sebuah tutorial
++   membutuhkan nilai yang tidak dapat dibangun secara wajar dalam prosa — path yang harus ada,
++   layanan yang sedang berjalan — letakkan binding-nya di `doc/fixtures/<tutorial>.scala`, yang
++   dikompilasi oleh kedua pemeriksa sebelum fence pertama.
++ - Baris yang dimaksudkan untuk tidak dapat dikompilasi membawa komentar `// does not compile` di
++   akhir baris (dengan penjelasan opsional setelah titik dua). Kedua pemeriksa mengompilasinya
++   secara terpisah dan melaporkannya jika ternyata dapat dikompilasi; fuel menampilkan galatnya
++   sebagai catatan pada baris tersebut. Contoh-contoh baru menggunakan fence `errors show` sebagai
++   gantinya, dengan alasan yang diberikan di bawah "Menunjukkan, bukan menceritakan".
++ - Fence yang menyatakan lebih dari kodenya melakukannya dalam preamble TEL: fence itu dibuka dengan
++   ` ```scala fuel `, dan preamble berakhir pada baris yang berisi `##`. Direktif-direktifnya ada di
++   bawah.
+
+@ 0 1 0 030fb08f3d7d7a3210258fccc30281a7
++ Direktif-direktif preamble:
+
+% 2 1 0 1c086764955fdac11a7d2dd22a257b6c
+
+@ 0 16 0 041da133697a2f270e148a16357b7787
++ column  Direktif
++ column  Gunakan untuk
++ column  Makna
++ row  `typecheck`  fence yang tidak dapat berjalan dalam sesi REPL: yang membuka peramban, mem-bind socket, membaca terminal, atau men-dispatch JVM  fuel mengompilasinya, dan pemeriksa REPL membiarkannya
++ row  `errors show`  fence yang intinya adalah galatnya  galatnya ditampilkan di bawahnya
++ row  `run`  fence yang intinya adalah apa yang dicetaknya, atau galat yang dilemparnya  fuel mengompilasi dan menjalankannya, serta menampilkan keluarannya di bawahnya; pemeriksa REPL membiarkannya
++ row  `highlight`  bagian fence yang dibahas prosa  rentangnya digarisbawahi, dengan keterangan di sampingnya
++ row  `error`, `caution`  bagian fence yang salah, atau berisiko, secara sengaja  rentangnya ditandai seperti yang akan dilakukan kompiler, dengan keterangan yang diberikan
++ row  `parse`  sketsa yang sama sekali tidak dimaksudkan untuk dikompilasi  hanya diurai
++ row  `feature experimental.captureChecking`  fence pertama yang membutuhkan fitur bahasa  fitur itu diaktifkan sejak saat itu
++ row  `restart`  fence yang tidak boleh mengikuti fence-fence sebelumnya  sesi dimulai dari awal
++ row  `frame`  animasi  setiap `frame` memiliki `code`-nya (dan mungkin `label`); fence-fence berikutnya mengikuti yang terakhir
++ row  `alternative`  versi-versi dari kode yang sama, satu di bawah setiap tab  masing-masing memiliki `code`-nya (atau `frame`-nya); fence-fence berikutnya mengikuti yang pertama
++ row  `substitute`  kode yang harus ada agar dapat dikompilasi tetapi mengganggu pembaca  rentangnya ditampilkan sebagai `...`, atau teks yang diberikan
++ row  `focus`  satu wilayah dari fragmen panjang, atau dari satu frame, yang dibahas prosa  semua yang lain di dalam blok memudar
++ row  `path`  fence yang berisi isi sebuah berkas  nama berkasnya ditampilkan di atasnya, dan fence `run` dapat membacanya
+
+% 1 1 0 1eedfd435d6a3f5e059160f0c0243572
+
+@ 0 7 0 03e355b4655fe6880614304955c3459f
++ Gunakan animasi hanya jika menyaksikan kode berubah dari satu frame ke frame berikutnya mengajarkan
++ sesuatu yang tidak akan diajarkan oleh dua fence yang berdampingan: setiap frame dibangun di atas
++ frame sebelumnya. Jika versi-versinya justru merupakan pilihan yang dibuat pada titik yang sama —
++ program yang sama di bawah impor kebijakan, backend, atau kalender lain, atau hal yang sama yang
++ ditulis dengan dua cara — jadikan alternatif, dengan judul tab satu atau dua kata (`Julian`,
++ `RE2`, `Imported`). Hanya alternatif pertama yang bergabung dengan sesi, jadi letakkan di depan
++ alternatif yang digunakan oleh sisa tutorial, dan jangan ada apa pun setelah `##` dalam fence
++ seperti itu. `etc/doccheck.py` juga menjalankan alternatif pertama.
+
+@ 0 4 0 0711decf518873681033b2f4fe490372
++ Sebuah `substitute` menyebutkan rentangnya seperti sebuah tanda — literal, atau `start..end`,
++ diperhalus oleh `line` dan `occurrence` — dan digunakan untuk `???` yang mewakili sesuatu yang
++ disediakan, kunci atau literal panjang yang isinya bukan intinya, atau persiapan yang diulang di
++ setiap frame. Jangan menyubstitusi kode yang dibahas prosa.
+
+@ 0 1 0 14a3c09806bc78f2070fdbfa9d214d33
++ ### Menunjukkan, bukan menceritakan
+
+@ 0 3 0 14e8490ee60975d10ef017063a22b586
++ Sebuah contoh menunjukkan apa yang dilakukan kode; contoh itu tidak mendeskripsikannya. Komentar
++ dalam contoh adalah penulis yang berbicara di atas kode, sehingga sebuah contoh tidak memilikinya.
++ Setiap hal yang dulu dikatakan oleh komentar memiliki tempat yang lebih baik:
+
+% 2 1 0 0bccf011f82a8d6d097b0eb36aec221c
+
+@ 0 7 0 0af5f6c1db619a0f1d1eb5188bcf551e
++ column  Alih-alih komentar yang menyatakan
++ column  Tulis
++ row  hasil evaluasi sebuah ekspresi  fence `run` yang mencetaknya, sehingga keluaran sebenarnya muncul di bawahnya
++ row  kegunaan sebuah baris  `highlight` dengan keterangan, atau sebuah kalimat sebelum fence
++ row  mengapa kode tidak dapat dikompilasi  fence `errors show`, sehingga pesan kompiler itu sendiri ditampilkan
++ row  apa yang dilempar sebuah program  fence `run` dengan `errors show`
++ row  bahwa sesuatu berisiko atau tidak dianjurkan  tanda `caution`, atau sebuah kalimat sebelum fence
+
+% 1 1 0 024d4baec5b55a421e5d6d885e050700
+
+@ 0 2 0 0a316a8ea8bd73bd0e6c3392fec16964
++ Fence yang mencetak membutuhkan `Stdio` dalam cakupan, sehingga tutorial dengan fence `run`
++ mengimpornya sekali, bersama impor-impor pertamanya, dan menyatakan dalam satu klausa untuk apa
++ baris itu:
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1460ddc5c9f921c51716cc9f0e2f9d0b
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 4 0 17448826c862a78d16ad603e768997a7
++ Fence `run` mencetak dengan `Out.println`. Cetak sebuah nilai dengan `show` jika nilai itu memiliki
++ instans `Showable`, karena itulah bentuk yang akan ditampilkan pengguna, dan dengan `inspect` jika
++ tidak — `Boolean`, case class, struktur bersarang. Cetak nilai-nilai yang ingin dilihat pembaca
++ dan tidak lebih: satu fence dengan tiga baris keluaran mengajarkan lebih banyak daripada tiga fence
++ dengan satu baris.
+
+@ 0 4 0 187747f5f6d9de291544c15960a8dfff
++ Utamakan kata-kata kompiler daripada parafrasenya. Pembaca yang menjumpai galat dalam kodenya
++ sendiri mencari teksnya, sehingga contoh yang gagal menampilkan pesan yang akan mereka lihat. Pesan
++ satu baris muncul sebagai catatan pada baris tersebut; pesan yang lebih panjang muncul sebagai
++ kartu di bawah fence. Contoh yang gagal adalah fence tersendiri, yang hanya berisi kode yang gagal:
+
+% 2 1 0 1c8a925dc051ea1b094fb941d1b7be8d
+
+@ 0 4 0 1cc4217694b1ae4f07e53e5c1bd88289
++ column  Bentuk
++ column  Gunakan ketika
++ row  `compile` dan `errors show`  kode tidak dapat dikompilasi
++ row  `run` dan `errors show`  kode dapat dikompilasi, dan gagal saat dijalankan
+
+% 1 1 0 187d6cce0b3c8cf80edaf1fa0a4b929b
+
+@ 0 5 0 01e960871bb679bd0a9a890b7c9d0ac1
++ Jaga ekspresi yang gagal tetap minimal: satu pemanggilan yang salah, tanpa pemanggilan-pemanggilan
++ yang akan mengikutinya. Hindari penanda `// does not compile` pada contoh baru. Fence yang
++ memuatnya tidak pernah bergabung dengan sesi, dan setiap baris bertanda serta fence `run` setelahnya
++ kemudian gagal karena tidak adanya fence itu, yang dihitung fuel sebagai kegagalan yang diharapkan
++ — sehingga baris yang sebenarnya dapat dikompilasi dengan baik dapat lolos sebagai baris yang tidak
++ dapat dikompilasi.
+
+@ 0 3 0 0b9f63aba9aa57fb096525c47fa833ec
++ Periksa apa yang ditampilkan sebuah contoh, selain bahwa contoh itu lolos. Baca keluaran yang
++ ditangkap dan setiap pesan galat di halaman yang telah ditampilkan: sebuah contoh dapat
++ dikompilasi, berjalan, dan tetap mencetak sesuatu yang berbeda dari apa yang dikatakan prosa di
++ sekitarnya.
+
+@ 0 1 0 0e35e341796e5e3319a270ff601fe35d
++ Sesi memiliki beberapa aturannya sendiri, yang harus dihormati oleh fence-fence sebuah tutorial:
+
+@ 0 14 0 1984b4e698cd82200aaf0c5aef21a93e
++ - Definisi yang digunakan oleh fence-fence berikutnya ditempatkan di fence biasa, dan fence `run`
++   hanya mencetak. Pemeriksa REPL melewati setiap fence yang menyebutkan sebuah mode, sehingga
++   definisi di dalamnya hilang baginya.
++ - Nama yang didefinisikan dalam tutorial — case-case sebuah enumerasi, anggota-anggota objek
++   pendamping — tidak terbawa ke fence berikutnya oleh `import` atasnya. Tulis `Color.Red` di fence
++   berikutnya, atau ulangi impor itu di fence yang membutuhkannya.
++ - Namai given yang tipenya diawali dengan tipe yang didefinisikan di tutorial:
++   `given personParsable: (Person is Json.Parsable)`. `given Person is …` yang anonim
++   menyembunyikan `Person` dari setiap fence berikutnya.
++ - Given yang harus ditemukan selagi given lain diturunkan dideklarasikan di fence yang
++   menggunakannya, di dalam blok `locally`, seperti halnya impor kebijakan yang berbeda.
++ - Fence yang kodenya bergantung pada ekspansi makro atau given inline membutuhkan `compile`, karena
++   `typecheck`, yang merupakan bawaan, berhenti sebelum ekspansi.
++ - Impor yang tidak dapat di-resolve merusak setiap fence setelahnya, karena fence yang gagal tetap
++   meninggalkan impor-impornya. Perbaiki galat pertama dalam sebuah tutorial sebelum membaca galat
++   lainnya.
+
+@ 0 3 0 01c432df6112554f0f79c843aac5225d
++ `inspect` menuliskan nilai opsional yang ada di antara kurung siku sudut dan nilai yang absen
++ sebagai `○`, dan bilangan titik mengambang tidak memiliki `show` tanpa `Decimalizer` dalam
++ cakupan, sehingga bilangan itu juga dicetak dengan `inspect`. Nyatakan arti notasi itu di tempat
++ sebuah tutorial pertama kali menampilkannya.
+
+@ 0 8 0 1106b8fcb681b311104573bb7a5b0435
++ Fence `run` yang menyentuh dunia di luar program — disk, subproses — membuat apa yang dibutuhkannya
++ di dalam dirinya sendiri, dan tidak bergantung pada apa yang ditinggalkan oleh fence `run`
++ sebelumnya. Fuel menjalankan ulang sebuah fence hanya ketika fence itu berubah, sehingga pada build
++ ulang parsial, efek dari fence sebelumnya mungkin tidak ada, atau berada di direktori sementara
++ yang berbeda. Berikan tutorial semacam itu satu lokasi kerja yang tetap, tulis ke sana dengan flag
++ yang menggantikan apa yang ada, dan cetak hasil, jangan pernah path: path absolut dalam keluaran
++ yang ditangkap, atau dalam pesan galat yang ditangkap, adalah path di mesin mana pun yang
++ membangun dokumentasi. Dengan alasan yang sama, jangan `run` fence yang mencetak lingkungan
++ sebenarnya, nama pengguna, atau nama host; berikan lingkungan yang tetap sebagai gantinya.
+
+@ 0 3 0 02590160a70fc54d0c164ce6b38377e9
++ Fence yang tidak dapat berjalan di tempat dokumentasi dibangun — yang membutuhkan jaringan,
++ terminal, peramban, atau layanan yang sedang berjalan — tetap `typecheck`, dan prosanya menyatakan
++ apa yang akan dilakukannya. Jangan pernah menulis keluaran fence semacam itu secara manual
++ seolah-olah telah ditangkap.
+
+@ 0 1 0 069b26148e45eb300225ee54eb98923b
++ ## Tautan
+
+@ 0 2 0 0701af5105aaac470be3a385ab33c1a9
++ Tutorial jarang dibaca sendirian. Pembaca datang dengan sesuatu yang harus diselesaikan, dan hal
++ yang mereka butuhkan berikutnya sering kali ada di halaman lain, jadi tautkan ke sana pada titik
++ mereka akan menginginkannya:
+
+@ 0 9 0 0e6c539b2394aa901e0a8b46e930709c
++ - konsep yang diajarkan tutorial lain, pada penggunaan pertamanya di setiap bagian, dengan anchor
++   bagian itu jika targetnya adalah satu bagian dari halaman yang panjang:
++   `[strategy](errors.md#choosing-a-strategy)`;
++ - kombinasi dua fitur, dari kedua halaman. Jika sebuah instans menghubungkan tipe satu modul dengan
++   typeclass modul lain — tanggal yang dikodekan dalam JSON, kuantitas yang ditampilkan dalam tabel,
++   path yang menjadi parameter baris perintah — setiap tutorial memberikan kombinasi itu sebuah
++   bagian pendek atau sebuah kalimat, dengan contoh, dan menautkan ke yang lain;
++ - gagasan desain, ke esainya di `doc/philosophy/`, sekali, di tempat desain itu sedang dijelaskan;
++ - entitas API, dengan menyebutkannya dalam kode inline beserta sigilnya (`` `#Json` `` untuk tipe,
++   `` `.fetch` `` untuk term), yang di-resolve dan ditautkan oleh fuel.
+
+@ 0 2 0 01123fdf70e4cec200e9e49041bf430b
++ Teks tautan adalah nama hal yang ditautkan, tidak pernah "di sini" atau "halaman ini".
++ `fuel compile` memeriksa bahwa setiap tautan memiliki target.
+
+@ 0 1 0 06f3d4564772e7ab18fb1b62403fb361
++ ## Glosarium
+
+@ 0 4 0 1639d66f42495a041361dfcac1c10305
++ Kata dengan makna yang tepat di Soundness — *taktik*, *strategi*, *kapabilitas*, *paket pilihan* —
++ didefinisikan di `doc/en/glossary.tel`, dan ditulis dalam kurung siku di tempat pembaca mungkin
++ belum mengenalnya: `[tactic]`, atau `[strategies][strategy]` untuk bentuk berinfleksi. Fuel
++ menampilkan definisinya ketika istilah itu ditunjuk, dan menautkannya ke halaman yang disebutkan
++ dalam entrinya.
+
+@ 0 10 0 0b1093167b75c14310ab49ce1a27c346
++ - Tandai sebuah istilah pada penggunaan pertamanya di sebuah bagian, bukan pada setiap penggunaan.
++ - Definisi berupa satu hingga tiga kalimat sederhana yang dapat dipahami oleh pembaca yang belum
++   membaca apa pun, dan definisi itu menyebutkan halaman yang menjelaskan istilah tersebut secara
++   lengkap sebagai `link`-nya.
++ - Tambahkan sebuah istilah ketika sebuah tutorial bergantung pada kata yang makna sehari-harinya
++   akan menyesatkan, atau yang digunakan Soundness secara lebih sempit daripada Scala. Kosakata Scala
++   biasa yang dianggap sudah diketahui pembaca — *trait*, *case class* — tidak didefinisikan. Sebuah
++   istilah juga didefinisikan ketika terjemahannya harus sama di mana pun, agar setiap bahasa
++   menerjemahkannya secara seragam, meskipun istilah itu kosakata biasa.
++ - Fuel tidak melaporkan istilah berkurung siku yang tidak memiliki definisi; istilah itu
++   ditampilkan sebagai teks berkurung siku biasa, jadi carilah kata-kata berkurung siku di tutorial
++   sebelum melakukan commit.
+
+@ 0 1 0 1efcb8c25d685ce8066dccc4dd9aacb8
++ ## Tabel
+
+@ 0 6 0 16a091c615a961c41435c459a2c86ff4
++ Fuel tidak mendukung tabel pipa Markdown. Tabel adalah fence bertanda `tabular`, yang ditulis dalam
++ TEL: satu baris `column` per kolom (dengan `title` dan `align` yang diindentasi bila perlu), satu
++ baris `row` per baris, dan `caption` opsional. Field dipisahkan oleh dua spasi, sehingga sebuah sel
++ boleh memuat spasi tunggal tetapi tidak pernah dua spasi berturut-turut. Baris dengan sel kosong
++ menggunakan bentuk panjang, `row` saja dengan satu baris `cell` yang diindentasi per sel, dan
++ `cell` polos untuk sel yang kosong. Sel berupa frasa Markdown, dan kode yang mengandung backtick
++ membutuhkan span double-backtick.
+
+% 2 1 0 15f5bb940663c3351a7d002b6f3a8265
+
+@ 0 4 0 0d6ba04b8e1ef6cb1fc45b7861c0c224
++ column  Glif
++ column  Makna
++ column  Contoh
++ row  `↗`  superskrip  `x↗2` adalah *x²*
+
+% 0 1 0 1c1dc6ca4e4a1e000f1cbb8c8302a19d
+
+@ 0 1 0 020e6a911e2a3cb50b14125b92e34c57
++   cell  subskrip
+
+% 0 1 0 0ed568419db6988e15566084b5954923
+
+% 1 1 0 1a8eadecc0663acd1b08d1b94578a18d
+
+@ 0 4 0 1cbce7bce4fcfa5e111a6b1171c2f900
++ Gunakan tabel ketika butir-butirnya memiliki atribut yang sama: sebuah enumerasi, pemetaan,
++ perbandingan, alasan-alasan yang dapat dibawa sebuah galat, pilihan-pilihan yang dibuat oleh sebuah
++ impor. Penjelasan — alasan, kompromi, peringatan — tetap dalam prosa. Perkenalkan tabel dengan
++ sebuah kalimat, sebagaimana contoh diperkenalkan, dan jaga setiap sel tetap berupa frasa.
++ `fuel compile` memvalidasi setiap tabel.
+
+@ 0 1 0 0edd1fa7bfe3f84a1d9d00601362ff74
++ Halaman-halaman format berbagi tiga tata letak, agar setiap format terbaca sama:
+
+% 2 1 0 1eee394f16579ec81c3363133d30a62f
+
+@ 0 5 0 125e51a5d91475ee13fbdf8589848630
++ column  Tata letak
++ column  Kolom
++ row  Kebijakan field opsional  *Field yang* · *Dibaca sebagai* · *Kecuali*
++ row  Mode codec  *Impor* · *Untuk rekaman* · *Untuk tipe lain apa pun*
++ row  Bentuk keluaran  *Bentuk* · *Diserialisasi pada* · *Menyerahkan*
+
+% 1 1 0 069a2b2b8d994ffd0db39001fa88bd09

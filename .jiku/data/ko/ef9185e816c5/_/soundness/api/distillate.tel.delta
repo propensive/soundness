@@ -1,0 +1,81 @@
+jiku 2 language
+
+@ 0 30 0 1d656877d513d8041fb518737b4deec2
++   entry .int   10진수 텍스트에서 `Int`를 디코딩함, 파싱 불가와 범위 초과를 구별함
++       `Tactic[Number.Error]`가 필요합니다. `Numerals.int`로 파싱하므로, 텍스트는 앞뒤
++       공백 없이 부호가 선택적으로 붙은 ASCII 10진 숫자로 된 정수여야 합니다. 정수가 아닌
++       텍스트는 `Reason.Unparseable`과 함께 `Number.Error`를 발생시키고, `Int`의 범위 밖의
++       정수는 `Reason.OutOfRange`와 함께 발생시킵니다.
++   entry .byte   10진수 텍스트에서 `Byte`를 디코딩함, 파싱 불가와 범위 초과를 구별함
++       `Tactic[Number.Error]`가 필요합니다. 정수가 아닌 텍스트는 `Reason.Unparseable`과
++       함께 `Number.Error`를 발생시키고, −128에서 127 밖의 정수는 `Reason.OutOfRange`와
++       함께 발생시킵니다.
++   entry .short   10진수 텍스트에서 `Short`를 디코딩함, 파싱 불가와 범위 초과를 구별함
++       `Tactic[Number.Error]`가 필요합니다. 정수가 아닌 텍스트는 `Reason.Unparseable`과
++       함께 `Number.Error`를 발생시키고, `Short`의 범위 밖의 정수는
++       `Reason.OutOfRange`와 함께 발생시킵니다.
++   entry .long   10진수 텍스트에서 `Long`을 디코딩함, 파싱 불가와 범위 초과를 구별함
++       `Tactic[Number.Error]`가 필요하며, `Numerals.long`으로 파싱합니다. 정수가 아닌
++       텍스트는 `Reason.Unparseable`과 함께 `Number.Error`를 발생시키고, `Long`의 범위 밖의
++       정수는 `Reason.OutOfRange`와 함께 발생시킵니다.
++   entry .double   텍스트에서 `Double`을 디코딩함, 파싱할 수 없으면 `Number.Error`를 발생시킴
++       `Tactic[Number.Error]`가 필요하며, `Numerals.double`로 파싱하므로 지수,
++       `NaN`, `Infinity`를 Java가 받아들이는 대로 받아들입니다.
++   entry .float   텍스트에서 `Float`를 디코딩함, 파싱할 수 없으면 `Number.Error`를 발생시킴
++       `Tactic[Number.Error]`가 필요하며, `Numerals.float`로 파싱합니다.
++   entry .char   텍스트의 첫 문자로 `Char`를 디코딩함
++       전술이 필요 없습니다. 첫 문자 이후의 텍스트는 무시하며, 빈 텍스트인지는 검사하지
++       않습니다. 정확히 한 문자로 된 텍스트만 매칭하는 `As[Char]`를 쓰는 편이 낫습니다.
++   entry .boolean   스코프의 모든 `Truth` 표기에서 대소문자 구별 없이 `Boolean`을 디코딩함, `Truth.Error`를 발생시킴
++       `Tactic[Truth.Error]`가 필요하며, 스코프의 모든 `Truth`를 모읍니다(`Every[Truth]`).
++       텍스트는 앞뒤 공백을 자르고 소문자로 바꾼 뒤 각 표기에 차례로 제시되며, 어느 것도
++       인식하지 못하는 텍스트는 `Truth.Error`를 발생시킵니다. `Truth` 동반 객체에 있는
++       `Truth.trueFalse`는 언제나 스코프에 있으며, 임포트한 각 `truths` given은 이를 대체하지
++       않고 그 옆에 표기를 추가합니다.
+
+@ 0 1 0 17f8d135d053e59c0a9099d676a5d6b5
++ entry .Numerals   예외 없이 텍스트에서 숫자를 읽는 파서들, 각각 대체 값을 가짐
+
+% 1 1 0 0146abd76d9aa980077a63f83ae6e62d
+
+@ 0 5 0 060629c8f20bdb8105a24b204e2012fa
++       각 파서는 텍스트와, 텍스트가 그 타입의 숫자가 아닐 때 내놓을 값을 이름에 의한 인자로
++       받습니다. 그래서 `Numerals.int(text)(Unset)`은 `Optional[Int]`이고, `Numerals.int(text)
++       (abort(…))`는 오류를 발생시키며, `Numerals.int(text)(0)`은 박싱되지 않은 평범한
++       `Int`입니다. 파서들은 인라인이며
++       `try Integer.parseInt(…) catch case _: NumberFormatException => …`를 대체합니다.
++       숫자 `Decodable`과 `Extractable` 인스턴스는 이것들 위에 만들어집니다.
+
+% 2 1 0 159167428bdb263d13c151308a9a6584
+
+% 3 1 0 1bd9bfc9a51e8bae10e05fe9727bdf30
+
+% 0 1 0 1cb72493952a1d5412eb2a276ccbab84
+
+% 0 1 0 14ca14ef91aee5471c81d476282a5430
+
+% 0 1 0 17aaed7af25c2e451d8fbd47db99a185
+
+% 0 1 0 135a9fb898a5196d1f49ececd5d8080c
+
+% 1 1 0 0d33b8976d74933016eabb561934c4c5
+
+@ 0 17 0 1ced3d097d07c7950950bb2cc88fd467
++   entry .int   2에서 36 사이의 기수로 `Int`를 읽거나, 대체 값을 냄
++       선택적인 `+`나 `-` 다음에 그 기수의 숫자가 하나 이상 옵니다. 숫자는 ASCII 숫자이며,
++       기수가 10을 넘으면 대소문자 구별 없는 ASCII 문자도 숫자입니다. `Integer.parseInt`와
++       달리 다른 문자 체계의 숫자는 읽지 않습니다. `Int`의 범위를 벗어난 수는 대체 값을
++       냅니다.
++   entry .long   2에서 36 사이의 기수로 `Long`을 읽거나, 대체 값을 냄
++       `int`와 같으며, `Long`의 범위에 대한 것입니다.
++   entry .short   2에서 36 사이의 기수로 `Short`를 읽거나, 대체 값을 냄
++       `int`와 같으며, `Short`의 범위에 대한 것입니다.
++   entry .byte   2에서 36 사이의 기수로 `Byte`를 읽거나, 대체 값을 냄
++       `int`와 같으며, `Byte`의 범위에 대한 것입니다.
++   entry .double   `Double.parseDouble`이 읽는 대로 `Double`을 읽거나, 대체 값을 냄
++       텍스트를 `Double.parseDouble`이 받아들이는 문법, 즉 앞뒤 공백, 부호, 그다음 `NaN`,
++       `Infinity`, 선택적 지수가 붙은 10진 가수, 또는 2진 지수가 붙은 16진 가수, 그리고
++       선택적 `f`, `F`, `d`, `D`에 대해 검사한 뒤, 그것으로 변환하므로 결과는 올바르게
++       반올림됩니다.
++   entry .float   `Float.parseFloat`가 읽는 대로 `Float`를 읽거나, 대체 값을 냄
++       `double`과 같으며, `Float.parseFloat`로 변환합니다.

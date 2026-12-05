@@ -1,0 +1,809 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 135f99229467d8821f05735b5e5994a2
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 05772917a1ce118015eec2e617a18b5c
++ info   skrip edit minimal antara dua urutan, sebagai nilai yang dapat diterapkan, dibalik, diselaraskan, diserialisasi, dan dijadikan redraft
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 0481dc3f9421873606e2a603c7c67c07
++     _Dissonance_ menghitung perbedaan antara dua urutan sebagai nilai imutabel. `diff`
++     menjalankan algoritma Myers atas dua `Sequence` apa pun, dengan kesamaan atau perbandingan
++     pilihan pemanggil, dan mengembalikan sebuah `Diff`: skrip edit berupa penyisipan
++     (`Diff.Ins`), penghapusan (`Diff.Del`), dan elemen yang tidak berubah (`Diff.Par`),
++     masing-masing dengan posisinya dalam kedua urutan.
+
+@ 0 6 0 0e15268e4561d8fc068e763f88b13d5b
++     Sebuah `Diff` dapat diterapkan pada aslinya sebagai patch, dibalik dengan `flip`,
++     dikelompokkan menjadi deretan yang berubah dan yang tidak berubah, diperhalus dengan `rdiff`
++     menjadi `RDiff` yang memasangkan penghapusan dengan penyisipan yang menggantikannya sebagai
++     substitusi (`Diff.Sub`), diserialisasi dalam format `diff` unix, dan dibaca kembali dari
++     format itu. `Redraft` adalah bentuk patch yang pemaaf, yang hanya menyebutkan baris yang
++     harus dihapus dan ditambahkan lalu menemukan tempatnya, dan `Evolution` mengikuti setiap
++     elemen melalui banyak versi, bukan hanya dua.
+
+% 2 1 0 1859e7f790d94e9102a00caf8d46e178
+
+% 3 1 0 0489071a72bc29770b0fb909dd603e7a
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1223ae28266dd8440738ca5b9e458b59
+
+% 0 1 0 1053e055a687c8e21576ea606c53ac16
+
+% 0 1 0 080da6aab21a4f8f0bba6bcffa750f5a
+
+% 0 1 0 0533c12dadfb997b096ac099f7618e80
+
+% 1 1 0 1f6f3ed8ffd7bccc178197cb96972248
+
+@ 0 4 0 080d2c676c520acb060ac71435344e9b
++     Diff yang dihitung oleh `diff`, atau di-resolve dari sebuah redraft, membawa setiap elemen
++     dalam edit-editnya, dan menyatakannya dalam tipenya: diff itu adalah
++     `Diff[element] & Retained`, yang padanya `kept` membaca nilai sebuah edit tanpa menangani
++     ketiadaan. Diff yang dibaca dari format unix tidak memiliki nilai untuk baris-baris yang
++     tidak berubah, sehingga hanya berupa `Diff` biasa, dan tidak dapat ditampilkan sebagai
++     redraft.
+
+@ 0 2 0 040d03a1d2ec7b831f32fcdc6a9a6565
++     Pustaka ini adalah set sumber tunggal `dissonance.core`, yang dapat dikompilasi untuk JVM,
++     Scala.js, dan Scala Native. Semuanya diekspor ke payung `soundness`.
+
+% 0 1 0 1c05bf4ee47dd1e500b737adf58b91cc
+
+% 0 1 0 1e32564d1cd51cc71961ab841471d954
+
+% 0 1 0 04d03e334547df2214a04d51c9d81383
+
+% 0 1 0 0d4474326c2fc7bf1a3daa864ff9a18b
+
+@ 0 6 0 1726112647e0258b112b71948c6c6827
++ entry .diff   skrip edit minimal yang mengubah satu urutan menjadi urutan lain, dengan algoritma Myers
++     `diff(left, right)` membandingkan dua `Sequence` dan mengembalikan penyisipan dan
++     penghapusan paling sedikit yang mengubah `left` menjadi `right`, diselingi dengan
++     elemen-elemen yang tidak berubah, sebagai sebuah `Diff`. Argumen ketiga menggantikan `==`
++     dengan perbandingan apa pun, seperti perbandingan yang tidak peka huruf besar-kecil; elemen
++     `right` yang dipasangkan dengan elemen `left` yang sama dilaporkan sebagai `Diff.Par` yang
++     memuat elemen dari `left`.
+
+% 2 1 0 12ef142ef7282ac011bed5e237b4f34c
+
+% 3 1 0 109a57299457cbad08b1addd099559eb
+
+% 0 1 0 1880788b16cd7de21203ffe4e6f10b81
+
+% 0 1 0 0c815ea58c5674420a79d538ece9a53e
+
+% 0 1 0 1cd07cbc74e1280a00fc828ccb176a7d
+
+% 1 1 0 0de3df4512f1fdf81f9abc7bd21d0992
+
+@ 0 3 0 1ce03669ed2fff69108d06aa849a8a9d
++     Setiap edit yang dibuat algoritma memuat elemennya, sehingga hasilnya adalah
++     `Diff[element] & Retained`: hasil itu dapat ditampilkan sebagai `Redraft`, dan `kept`
++     membaca nilai edit-editnya secara langsung. Elemennya boleh bertipe apa saja.
+
+@ 0 1 0 167be5d967b7133711914750c9984af9
++ entry .Diff   skrip edit: penyisipan, penghapusan, dan elemen yang tidak berubah di antara dua urutan
+
+% 1 1 0 1afd950f9e931e351b458209bb397e06
+
+@ 0 4 0 12d9588af899b4ac0e1c61c8ceb156ad
++       Sebuah `Diff` adalah urutan `#edits`, masing-masing berupa `Ins`, `Del`, atau `Par`,
++       dalam urutan penerapannya. Masing-masing membawa posisinya dalam urutan kiri, urutan
++       kanan, atau keduanya, dan, secara opsional, elemennya. Diff biasanya dibuat oleh `diff`,
++       tetapi dapat juga disusun secara manual atau dibaca dari format unix.
+
+% 2 1 0 18daf4a0ba7db46211a82b86e5a9c574
+
+% 3 1 0 1308c0009e852b9e09318a2c1b075c22
+
+% 0 1 0 153130800463f6e50c69e69ccb42888c
+
+% 0 1 0 1a75875f9c803a90166b020aaecca6cc
+
+% 0 1 0 15e90832dd50cd650de92af09720d277
+
+% 0 1 0 02d7899b3ccb9b6d1a86f889b60254ed
+
+% 0 1 0 1a07454f2cfd4cd41b2cda67b1616e35
+
+% 1 1 0 05e034fce9b8a91707069873c7a90911
+
+@ 0 3 0 0a865e56399142590c10d0675d2f0907
++       Diff atas baris-baris `Text` diserialisasi ke format `diff` unix dengan `.serialize`, dan
++       format itu dibaca kembali dengan `read[Diff[Text]]`, melalui `.aggregable`. Diff `Text`
++       yang retained ditampilkan sebagai `Redraft` dengan `.redraft`.
+
+% 0 1 0 07f33fb4790caf24087bfb6be5445419
+
+% 0 1 0 0bc896c0597c8cae06d31ce4c96f7c85
+
+% 0 1 0 13ff3e22cb16b87f1e6a65403b02bc5b
+
+@ 0 5 0 0d1a57cc1a67d9b102769ab49b524886
++   entry .aggregable   membaca `Diff[Text]` dari baris-baris diff berformat unix, sebagai `read[Diff[Text]]`
++       Given yang membuat `Diff[Text]` dapat dibaca dari stream baris `Text` dalam format
++       default (`diff` tanpa opsi): baris perintah seperti `2c2,3`, `3d2`, dan `0a1`, baris yang
++       dihapus berawalan `< `, baris yang disisipkan berawalan `> `, dan `---` di antaranya.
++       Given ini memerlukan `Tactic[Diff.Error]`, yang dimunculkan untuk baris yang tidak dapat
++       dibacanya.
+
+% 2 1 0 02ce28f225f691a31ae04d1693c8fd72
+
+% 3 1 0 1d639a1fdd0eb2cb15e6cebd6bb81059
+
+% 4 1 0 042d246d3d6524bf0fb185c85af398ce
+
+% 0 1 0 1633ab8ab31e00a5089b6a52a1eeba09
+
+% 0 1 0 05e7af60d4356f970e082066cf210c13
+
+% 1 1 0 14a324be9fda49af17867208f4f35a1f
+
+@ 0 9 0 04cbe879ecd43c661851a101d72a1631
++       Format itu tidak mengulang baris-baris yang tidak berubah, sehingga `Par` pada diff hasil
++       penguraian tidak membawa nilai: diff itu tetap mem-patch aslinya dengan baik, tetapi
++       berupa `Diff` biasa, bukan yang `Retained`, sehingga tidak dapat ditampilkan dengan
++       `.redraft`.
++   entry .serialize   diff atas teks sebagai baris-baris diff berformat unix
++       Ekstensi pada `Diff[Text]`, yang mengembalikan `Chain[Text]`: untuk setiap wilayah yang
++       berubah, sebuah baris perintah (`<left>a<right>`, `<left>d<right>`, atau `<left>c<right>`,
++       dengan rentang ditulis `start,end`), lalu setiap baris yang dihapus berawalan `< `, baris
++       `---` jika wilayah itu menghapus sekaligus menyisipkan, dan setiap baris yang disisipkan
++       berawalan `> `. Baris yang tidak berubah tidak ditulis. Baris-baris itu dibaca kembali
++       dengan `read[Diff[Text]]`.
+
+% 2 1 0 10972ea5debea5a40ff52a37acc717be
+
+% 3 1 0 06c06b8d7435d54c01e5fe8e09d3b3fd
+
+% 0 1 0 1157a3f882021e8c11ddb0107f9b95df
+
+% 0 1 0 19597f3633580e4d07f7213b62bc6fe9
+
+% 1 1 0 0fd133825339f0630848e6c7c3dd9304
+
+@ 0 6 0 135a8cff43ca197707a98b280d94d41c
++   entry .redraft   menampilkan diff teks yang retained sebagai `Redraft`, dengan konteks sebanyak yang diminta
++       Ekstensi pada `Diff[Text] & Retained`, seperti hasil `diff`. Konteksnya adalah
++       `Redraft.Context`: `Minimal` (default) hanya mempertahankan baris tidak berubah yang
++       diperlukan untuk menempatkan setiap perubahan tanpa ambigu, `Full` mempertahankan
++       semuanya, dan `Fixed(n)` mempertahankan baris yang berjarak paling jauh `n` baris dari
++       sebuah perubahan. Redraft yang ditampilkan dari sebuah diff selalu dapat diterapkan pada
++       aslinya untuk menghasilkan target diff itu.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0dac36ff7bea52e6153f98fe1f80f62d
+
+% 1 1 0 135ec5837037683c18323f3429d93d17
+
+% 2 1 0 016ce39a1bb73ec4039d98b9d00c86ed
+
+% 3 1 0 16971d1a36d8cea81c7ab0b771a25c0b
+
+% 0 1 0 18241eb46aa6a3d114544c9db11d03f2
+
+% 0 1 0 0da7f9964ef259901510193a0f963478
+
+% 0 1 0 1356bed9bedcf11e08812d64996f01f6
+
+% 1 1 0 0eba94037a76d104003b77cb1d050b37
+
+% 2 1 0 1b7f80d078af7bb00783cc3355ed37e2
+
+% 3 1 0 0d574ef8528062cd0613089c1cbc3b83
+
+% 0 1 0 09027bc403eb958d180d2dd0364814cc
+
+% 0 1 0 07c83c46cd00c6ec133a6e9150aac30b
+
+% 0 1 0 1e828c75e032975d1d8ad6a90aea92c1
+
+% 1 1 0 19597f0e39f86ac50fe7ede9ad7cbc9d
+
+% 2 1 0 11eccba92d3c670815c75442ebb1f260
+
+% 3 1 0 160fb7ce6fdf019b19a6039a7902b6e4
+
+% 0 1 0 002c6629684c0d1b0a4a573c1400d262
+
+% 0 1 0 0d4a518880fd56ca09ecd25251a82940
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 3 0 0c485717e066e47014d89fe4a442ecfa
++       Diff hasil penguraian, yang baris-baris tidak berubahnya tidak memiliki nilai, tidak
++       `Retained` sehingga tidak memiliki `redraft`: tipenya menutup kemungkinan tampilan yang
++       tidak dapat mereproduksi aslinya.
++   entry .Error   dimunculkan ketika sebuah baris diff berformat unix tidak dapat dibaca
+
+% 1 1 0 1938449aaa6b1005073a5fdf583315b3
+
+@ 0 19 0 111f25c69251e0ab14c77a182dff06f7
++         Galat `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_. Dimunculkan oleh
++         `Diff.aggregable` (`read[Diff[Text]]`) untuk baris perintah yang rentangnya bukan angka,
++         atau yang sama sekali bukan perintah. Rentang yang cacat menghentikan pembacaan; baris
++         perintah yang tidak dikenali dimunculkan sebagai galat lalu dilewati, sehingga di bawah
++         taktik yang memulihkan, sisa diff tetap dibaca.
++     entry #lineNo   nomor baris, dihitung dari 1, dari baris yang tidak dapat dibaca
++     entry #line     teks baris yang tidak dapat dibaca
++   entry #edits     edit-edit, dalam urutan penerapannya
++   entry #size      jumlah penyisipan dan penghapusan, tidak termasuk elemen yang tidak berubah
++       Bernilai nol tepat ketika kedua urutan sama.
++   entry #flip      diff kebalikan, yang mengubah urutan kanan kembali menjadi urutan kiri
++       Setiap `Ins` menjadi `Del` dan setiap `Del` menjadi `Ins`, dan posisi setiap `Par`
++       ditukar. Tipe elemennya menjadi `Optional[element]`, karena penyisipan yang dibalik adalah
++       penghapusan yang nilainya ada tetapi bertipe opsional.
++   entry #map       menerapkan fungsi pada elemen setiap edit
++       Posisi dipertahankan; edit tanpa nilai tetap tanpa nilai. Hasilnya adalah `Diff` biasa,
++       bukan yang `Retained`: tandai ulang dengan `retained` jika setiap edit masih membawa
++       nilainya.
++   entry #patch     menerapkan diff pada urutan asli, menghasilkan targetnya
+
+% 1 1 0 0ae45443f90e7f6e07140d84b1e93eb6
+
+@ 0 5 0 1d695b7fccd747cb06a462fa2f60bb95
++         `diff.patch(original)` menelusuri edit-edit atas sebuah `List` berisi elemen-elemen asli:
++         penyisipan diambil dari diff, penghapusan melewati satu elemen, dan elemen yang tidak
++         berubah dipertahankan. Hasilnya berupa `Chain`. Untuk `Par` yang bernilai, argumen kedua
++         yang opsional, `update(fromDiff, fromOriginal)`, memilih apa yang dikeluarkan; secara
++         default itu adalah nilai milik diff sendiri, dan untuk `Par` tanpa nilai, seperti pada
++         diff hasil penguraian, itu adalah nilai aslinya.
+
+% 2 1 0 0ccf2e34139ec9a316cb5de00e1cf915
+
+% 3 1 0 1fd1470f7ee70b2f03f693619d4bd4ab
+
+% 0 1 0 0669755daec78d2b002efab7cc78043d
+
+% 0 1 0 1d822d19dad5342d0d0fc152e28ad96a
+
+% 0 1 0 1454096cde6592e6123d6528364b1d3b
+
+% 1 1 0 0caa6a38ee414bfa133daead38d7a252
+
+@ 0 3 0 190b11afbaa50eff080d8968de8f0279
++         Diff yang menghapus atau mempertahankan elemen melewati akhir urutan tempat ia diterapkan
++         akan panik: diff itu dihitung terhadap asli yang berbeda.
++   entry #rdiff     memasangkan setiap penghapusan dengan penyisipan yang serupa sebagai substitusi, menghasilkan `RDiff`
+
+% 1 1 0 0de5d415e45dfb26028a4355f4d497c3
+
+@ 0 5 0 151880463e43e53c01b1c50e726f83c9
++         `diff.rdiff(similar)` memeriksa setiap wilayah yang berubah dalam diff (setiap
++         `Tract.Changed`) dan, di wilayah yang menghapus sekaligus menyisipkan, memasangkan
++         penghapusan dengan penyisipan sebagai `Sub`. Di dalam sebuah wilayah, pemasangan itu
++         sendiri adalah diff antara elemen-elemen yang dihapus dan yang disisipkan, dengan
++         `similar` sebagai perbandingannya, sehingga pasangan serupa sebanyak mungkin ditemukan,
++         secara berurutan; sisanya tetap berupa `Del` dan `Ins` biasa.
+
+% 2 1 0 14d9d16977951cd91858986a5182d53a
+
+% 3 1 0 0bb3268ff8655ee30e02198f52323677
+
+% 0 1 0 04ba46e26096c45a0a90f16d843bce57
+
+% 0 1 0 0911a8846dc1a8a607c50cfae3b62f43
+
+% 0 1 0 08e77f8c287716e10b0d0694875e2dbb
+
+% 0 1 0 14d712934fa769a610dcf35446d302ba
+
+% 0 1 0 0f0c337d33695c310b66336cc0070075
+
+% 0 1 0 072be6f4abfad85011f9c70a616bc2b3
+
+% 0 1 0 19cce9433e426b310961547c2b5ec1f1
+
+% 1 1 0 0f310b179036088008e677ff0e44cd2e
+
+@ 0 13 0 15d9e7cacd35b262197c24346e7b2db7
++         Parameter kedua, `subSize` (default `1`), langsung memasangkan sebuah wilayah, tanpa
++         menanyakan `similar`, bila wilayah itu memiliki jumlah penghapusan dan penyisipan yang
++         sama dan tidak lebih dari `subSize` masing-masing: pada ukuran itu korespondensinya jelas
++         bahkan ketika nilai-nilainya sama sekali tidak mirip. Edit tanpa nilai, seperti pada diff
++         hasil penguraian, tidak pernah serupa dengan apa pun.
++   entry #collate   edit-edit yang dikelompokkan menjadi deretan elemen tidak berubah dan berubah secara berselang-seling
++       Sebuah `List` berisi `Tract`: setiap deretan maksimal `Par` adalah `Tract.Unchanged`, dan
++       setiap deretan penghapusan dan penyisipan di antaranya adalah `Tract.Changed`, yang
++       memuat penghapusan dan penyisipannya secara terpisah.
++   entry #chunks    wilayah-wilayah yang berubah, masing-masing dengan posisinya serta penghapusan dan penyisipannya
++       Sebuah `Chain` berisi `Chunk`, satu untuk setiap wilayah yang berubah, sebagaimana format
++       unix menuliskannya; elemen tidak berubah di antaranya tidak diwakili. `Diff.serialize`
++       ditulis di atas ini.
+
+@ 0 1 0 019c93a94fac73411b6ac42033c5d138
++   entry .Change   satu langkah `RDiff`: sebuah edit, atau substitusi satu elemen dengan elemen lain
+
+% 1 1 0 09b70e29016e1ac61ffec7bbcabfa68a
+
+@ 0 3 0 0fc7fdb4a786ba3b163f6eaacb08274f
++         Supertipe tersegel dari `Edit` (jadi dari `Ins`, `Del`, dan `Par`) dan dari `Sub`,
++         substitusi yang dibuat `Diff#rdiff` dari penghapusan dan penyisipan yang serupa.
++         Pencocokan atas `#changes` sebuah `RDiff` memiliki empat case.
+
+% 2 1 0 1e5a24c6c24bd3741bb64eb089ab6b2f
+
+% 3 1 0 08b05827b53dc7211ea5758bd4d076cd
+
+% 0 1 0 17051ab99b5a6f820fbb734c2a7b9bfa
+
+% 0 1 0 0fe17d39ee4c6408024830ff17515742
+
+% 0 1 0 18ae0a5805f5a99907a4f90d34e1d84c
+
+% 0 1 0 1d4b8c212081ce5012338461a2e1e8d2
+
+% 0 1 0 056e4e0a175918f61af4d4d0005513b9
+
+% 1 1 0 0f43ed8ba8a9542e016405a702420b46
+
+% 0 1 0 12348145daba71b511f9ff9ac57c2011
+
+% 0 1 0 128360b0b8637d6e0affd79eb4789755
+
+@ 0 2 0 1eb4d03c544356b3007aec5bb181d02e
++     entry #map   menerapkan fungsi pada elemen, atau elemen-elemen, perubahan itu, dengan mempertahankan posisinya
++   entry .Chunk   satu wilayah diff yang berubah: letaknya, apa yang dihapusnya, dan apa yang disisipkannya
+
+% 1 1 0 15ac7c2662c48f06055c0a72054765d1
+
+@ 0 7 0 03e22e424c2404ae04c8b152ac3db7ff
++         Satuan format `diff` unix, diberikan oleh `Diff#chunks`: posisi awal wilayah itu dalam
++         urutan kiri dan kanan, lalu penghapusan dan penyisipannya.
++     entry #position        posisi awal wilayah dalam urutan kiri
++     entry #rightPosition   posisi awal wilayah dalam urutan kanan
++     entry #dels            penghapusan dalam wilayah, secara berurutan
++     entry #inss            penyisipan dalam wilayah, secara berurutan
++   entry .Edit   satu langkah `Diff`: penyisipan, penghapusan, atau elemen yang tidak berubah
+
+% 1 1 0 18705ee6a4031dcc0803c35b98cb908b
+
+@ 0 2 0 106cdcd355fb32410281fa99a20f9b3d
++         Supertipe tersegel dari `Ins`, `Del`, dan `Par`, tiga jenis edit penyusun `Diff`.
++         Sebuah `Edit` juga merupakan `Change`, tipe yang lebih luas untuk langkah-langkah
++         `RDiff`, yang menambahkan `Sub`.
+
+@ 0 3 0 1453d6695b7ac6ad09bc26104ab7b298
++         Setiap edit memiliki `#value`, yang bersifat `Optional`: `Ins` selalu memilikinya, tetapi
++         `Del` atau `Par` mungkin tidak, seperti pada diff yang dibaca dari format unix. Pada edit
++         yang tipenya `Retained`, `kept` membaca nilainya sebagai elemen polos.
+
+% 0 1 0 1fec29d8fa8be0651fc27f2097791143
+
+% 0 1 0 03c87158145bb8ed189b8d3a6d7b627d
+
+@ 0 5 0 17a2b4cd7a319ecb107a8ce9136d8a47
++     entry #value   elemen yang menjadi urusan edit itu, jika dibawa
++     entry #map     menerapkan fungsi pada elemen edit, dengan mempertahankan posisinya
++         Hasilnya adalah `Edit` dengan jenis yang sama; tanda `Retained` tidak dipertahankan, dan
++         dapat dipasang kembali dengan `retained`.
++   entry .Del   penghapusan: elemen urutan kiri yang tidak ada di urutan kanan
+
+% 1 1 0 04301b65aff75468087ef97827de9dad
+
+@ 0 6 0 160955f4fcf33a6f129c7f08dbe550f6
++         `Del(left, value)`: elemen pada posisi `left` di urutan kiri dihapus. Nilainya bersifat
++         `Optional` dan default-nya `Unset`, karena patch hanya memerlukan posisinya; diff dari
++         `diff` selalu mencatatnya, demikian pula diff yang dibaca dari format unix.
++     entry #left    posisi elemen yang dihapus dalam urutan kiri, dari nol
++     entry #value   elemen yang dihapus, jika dibawa
++   entry .Ins   penyisipan: elemen urutan kanan yang tidak ada di urutan kiri
+
+% 1 1 0 06a21cd56bc4faef01dcf3cba3db280f
+
+@ 0 5 0 0ef98a4584b3a1140ff17e452c47f672
++         `Ins(right, value)`: `value` disisipkan pada posisi `right` di urutan kanan. Penyisipan
++         selalu membawa nilainya, karena tanpa itu patch tidak dapat menghasilkannya.
++     entry #right   posisi elemen yang disisipkan dalam urutan kanan, dari nol
++     entry #value   elemen yang disisipkan
++   entry .Par   elemen yang tidak berubah, ada pada suatu posisi di setiap urutan
+
+% 1 1 0 14d0268197a20af50ed4422b92f94a16
+
+@ 0 7 0 0c8164645a4e52d9075da221ecb3f6e6
++         `Par(left, right, value)`: elemen pada posisi `left` di urutan kiri adalah elemen pada
++         `right` di urutan kanan. Secara default nilainya `Unset`: diff yang dibaca dari format unix,
++         yang tidak mengulang baris tidak berubah, tidak memilikinya.
++     entry #left    posisi elemen dalam urutan kiri, dari nol
++     entry #right   posisi elemen dalam urutan kanan, dari nol
++     entry #value   elemen itu, jika dibawa
++   entry .Sub   substitusi: elemen urutan kiri yang digantikan oleh elemen serupa di urutan kanan
+
+% 1 1 0 1100e2a9a8b2eb621499c3174aefe256
+
+@ 0 8 0 032a5ee7223a92d016a98a5f3b409a7b
++         Hanya dibuat oleh `Diff#rdiff`, dari penghapusan dan penyisipan yang dinilainya
++         berkorespondensi. `Sub(left, right, leftValue, rightValue)` menyatakan bahwa elemen pada
++         `left`, `leftValue`, menjadi elemen pada `right`, `rightValue`. Kedua nilai bersifat
++         `Optional`, karena penghapusan pada diff hasil penguraian mungkin tidak memilikinya.
++         `RDiff#flip` menukar kedua sisinya.
++     entry #left         posisi elemen yang digantikan dalam urutan kiri
++     entry #right        posisi elemen pengganti dalam urutan kanan
++     entry #leftValue    elemen yang digantikan, jika dibawa
++     entry #rightValue   elemen yang menggantikannya, jika dibawa
+
+@ 0 1 0 092e813e2074b6b30eb355362a0da949
++ entry .RDiff   diff yang diselaraskan, tempat penghapusan dan penyisipan yang serupa dipasangkan sebagai `Sub`
+
+% 1 1 0 13a0900412ca60e31699baaa0530da05
+
+@ 0 4 0 0360aa1d68a9c1d70cc0a1a1d31d5ca5
++       Hasil `Diff#rdiff`: langkah-langkah yang sama dengan `Diff`, kecuali bahwa di tempat
++       penghapusan dan penyisipan saling berkorespondensi, keduanya menjadi satu `Diff.Sub`.
++       Bentuk ini cocok untuk tampilan — baris yang berubah ditampilkan sebagai modifikasi baris
++       lama, bukan sebagai penghapusan dan penambahan yang tidak berhubungan — dan untuk
++       perbandingan rekaman terstruktur, tempat rekaman yang dimodifikasi tetap rekaman yang sama.
+
+% 2 1 0 1c45aace9e7522991bf8da2b3d680585
+
+% 3 1 0 09f4c355d4dae355003a68ae46084c7d
+
+% 0 1 0 1789e65888ca03ad1329a9d152760838
+
+% 0 1 0 162ad885e2395f9e0d6992f615faef7f
+
+% 1 1 0 0aaa7de91007991e12af9aa37f609b62
+
+% 1 1 0 0445d0a02ca20d4f1d065f9e925c448f
+
+% 0 1 0 1ec5174d63c98c3b0d8112feb9d6307d
+
+@ 0 5 0 0fe050d5592ecf3d0f31dabafbf2befa
++   entry #changes   langkah-langkahnya, secara berurutan: `Par`, `Del`, `Ins`, dan `Sub`
++   entry #flip      diff terselaraskan kebalikan, dari urutan kanan kembali ke urutan kiri
++       Penyisipan dan penghapusan bertukar tempat, dan setiap `Diff.Par` dan `Diff.Sub` ditukar
++       kedua posisinya (dan, untuk `Diff.Sub`, kedua nilainya).
++   entry #map       menerapkan fungsi pada elemen, atau elemen-elemen, setiap langkah
+
+@ 0 1 0 150a022fd3691ced17c6c1e9bc1bf6a7
++ entry .Tract   satu deretan diff: wilayah yang berubah atau bentangan elemen yang tidak berubah
+
+% 1 1 0 01ca002c4d999fd51678420bb94a2b0d
+
+@ 0 3 0 0937287770bd8dc50dbf6f3c5f04a72d
++       `Diff#collate` membagi diff menjadi `Tract` yang berselang-seling. Tract `Changed` memuat
++       penghapusan dan penyisipan sebuah wilayah secara terpisah, yang dipasangkan oleh
++       `Diff#rdiff`; tract `Unchanged` memuat `Diff.Par` di antara wilayah-wilayah.
+
+% 2 1 0 177df52756b815101374a1d1d0e0de21
+
+% 3 1 0 100c35a56a4074630b8a4352f5c5f474
+
+% 0 1 0 0aa08982e6043d3600fbec3d80733683
+
+% 0 1 0 052bbd09f733caa30df3b2c155cc702e
+
+% 0 1 0 1fcd19a9c4be0d2e031a60a70bcb5a37
+
+% 1 1 0 1865d56d66d14c5219ff7c050b7b0014
+
+@ 0 5 0 09daf727ab98f56c04e113aeb6184938
++   entry .Changed   wilayah yang berubah: penghapusan dan penyisipannya
++     entry #deletions    penghapusan dalam wilayah, secara berurutan
++     entry #insertions   penyisipan dalam wilayah, secara berurutan
++   entry .Unchanged   deretan elemen yang tidak berubah
++     entry #retentions   `Par` dalam deretan itu, secara berurutan
+
+@ 0 6 0 0a6b67309365b4cd1d1721328fe628e0
++ entry .Retained   bukti tingkat tipe bahwa setiap edit dalam diff membawa elemennya
++     `Retained` adalah refinement, `Any { type Retain = true }`, yang menandai `Diff.Edit` atau
++     `Diff` yang nilainya diketahui ada. `diff` dan `Redraft#resolve` mengembalikan
++     `Diff[element] & Retained`; diff yang dibaca dari format unix, atau disusun secara manual,
++     tidak demikian. Karena berupa refinement dan bukan trait, tanda ini tidak memakan biaya apa
++     pun pada waktu eksekusi: `Diff.Edit[Text] & Retained` adalah `Diff.Edit` seperti yang lain.
+
+@ 0 3 0 1cb8a1d91522cb6d03a1eeff454d4e58
++     Dua operasi memerlukan bukti ini. `kept` membaca nilai sebuah edit sebagai elemen polos
++     alih-alih `Optional`, dan `Diff.redraft` menampilkan diff sebagai `Redraft`, yang harus
++     mereproduksi setiap baris yang dipertahankan dan dihapus.
+
+% 2 1 0 1ca7027e5cd54a3a066acc277b18636f
+
+% 3 1 0 09a6b3789ef41e1701c903dd21563814
+
+% 0 1 0 1c30bbd6fa7a25d20e904a805505e003
+
+% 0 1 0 15cb6620c8ab183e1248f76642a3719a
+
+% 1 1 0 1577b50d1ae2071705019453182e30e4
+
+@ 0 2 0 17f3ff53566adb99108b9b216ccedee9
++     `retained` menandai sebuah nilai sebagai retained, untuk diff atau edit yang secara
++     konstruksi diketahui membawa nilainya, dan `retentions` memberikan edit-edit diff yang
++     retained beserta tandanya.
+
+@ 0 5 0 16ffb69c5e3adbcc14ef1d54dbcf6764
++ entry .retained   menandai edit atau diff sebagai `Retained`, ketika setiap nilai diketahui ada
++     Ekstensi pada `Diff.Edit` dan pada `Diff`, yang mengembalikan receiver dengan tipe
++     `& Retained`. Ekstensi ini tidak memeriksa apa pun: inilah tempat kode yang baru saja
++     menyediakan setiap nilai mencatat fakta itu, seperti yang dilakukan `diff` dan
++     `Redraft#resolve`. Menandai diff yang edit-editnya tidak memiliki nilai membuat `kept`
++     mengembalikan nilai yang tidak ada seolah-olah elemen, dan membuat redraft yang
++     ditampilkan menjadi salah.
+
+% 2 1 0 10b9a1927d164a770ba0bdf4625ac9b6
+
+% 3 1 0 053883b54c0cf29200aebb8eaccbe98a
+
+% 0 1 0 11b123dbddfc274d14daaf929028113a
+
+% 0 1 0 0b6e7fd04a0d389c14e65e6a44501669
+
+% 1 1 0 11bd81eeb17cd13014c8421d2821296f
+
+@ 0 2 0 1cbeb1293df5b4990d61e5f210c90e62
++     `Diff.Edit#map` dan `Diff#map` membuang tanda itu, yang harus diterapkan ulang dengan
++     `retained` bila nilai-nilai hasil pemetaan masih ada semuanya.
+
+@ 0 5 0 145744e2a6c6832e00f50d7ca22a74f1
++ entry .kept   nilai sebuah edit: elemen polos pada edit `Retained`, dan `Optional` selain itu
++     Ekstensi pada `Diff.Edit` apa pun. Pada edit yang tipe statisnya `Retained`, ekstensi ini
++     adalah accessor `transparent inline` yang mengembalikan elemen itu sendiri, sehingga tidak
++     ada ketiadaan yang perlu ditangani; pada edit lain, atau ketika tipenya tidak diketahui,
++     hasilnya adalah `#value`, sebuah `Optional[element]`.
+
+% 2 1 0 1cc1d9c65040905103473c07037dab3c
+
+% 3 1 0 1cbd7b12c5dfe67f0d157110939f4b6e
+
+% 0 1 0 176ed9826aaf0da001ff6fb5ffc151cf
+
+% 0 1 0 03b00ce7ad32f5be05f4e483a09c78e7
+
+% 1 1 0 0d03c3a570ece5da174c7ae31ac46488
+
+@ 0 3 0 011e14053c4cf27c1dac9bc2ed8a474c
++ entry .retentions   edit-edit sebuah diff yang retained, masing-masing bertipe `Retained`
++     Ekstensi pada `Diff[element] & Retained`, yang memberikan `#edits`-nya sebagai
++     `List[Edit[element] & Retained]`, sehingga `kept` dapat diterapkan pada masing-masing untuk
++     membaca elemen polos.
+
+@ 0 1 0 008a82923608c8cb0d63f17082435f44
++ entry .Redraft   patch baris teks yang pemaaf: hanya perubahannya, yang letaknya dicari dalam aslinya
+
+% 1 1 0 18b18466b2a7b4cc067dbcef64dc8c8d
+
+@ 0 5 0 163f5cbd47d07e710bc41643d417882f
++       Format `diff` unix menyatakan posisi setiap perubahan secara persis, dan tidak dapat
++       diterapkan pada teks yang telah bergeser. `Redraft` hanya menyatakan baris yang harus
++       dihapus dan baris yang harus ditambahkan, dengan baris tidak berubah sesedikit yang
++       diperlukan untuk menempatkannya, dan menemukan tempatnya dengan mencari dalam aslinya.
++       Inilah bentuk yang memungkinkan seseorang, atau model bahasa, mengusulkan suntingan pada
++       teks yang hanya pernah dibacanya.
+
+@ 0 1 0 14328d95c97dded31769953397b7f164
++       Redraft adalah urutan `Redraft.Directive`, biasanya diurai dari baris-baris teks dengan
+
+% 0 1 0 1d912f6033f64b931f5d7dc34e785b8a
+
+@ 0 5 0 1022eb7a55063e37040624acdf6aa8ea
++       - `- line` menghapus `line`, dan `+ line` menyisipkan `line`;
++       - `< line` dan `> line` menghapus dan menyisipkan tanpa syarat;
++       - baris lainnya adalah konteks, yang harus cocok dengan sebuah baris dari aslinya;
++       - baris yang diawali `\` adalah konteks dengan `\` dibuang, untuk baris konteks yang
++         sendirinya diawali penanda.
+
+% 2 1 0 12624fc76c3391ec1383277f3c32dc4c
+
+% 3 1 0 1c9a6254f46917f41c1dddf84edaee83
+
+% 4 1 0 0932fae0e310f5e511b6ae1d7efb20c5
+
+% 0 1 0 06bf6c1fc80760bf04c6639ac8036e72
+
+% 0 1 0 0ab5dd85835952a80c47350d189e4ead
+
+% 0 1 0 0108b2fcb07c6d0312453abac90b8b1c
+
+% 1 1 0 064818c1f48b593f134cffec183327a0
+
+@ 0 7 0 009c7622a9672e7815ac07404626778a
++       Baris konteks dan baris yang dihapus dicocokkan secara berurutan, masing-masing dengan
++       baris cocok pertama setelah baris sebelumnya, sehingga baris tidak berubah di antaranya
++       tidak perlu ditulis; penyisipan ditempatkan setelah baris terakhir yang cocok. Baris
++       `- x` atau `+ x` ambigu bila aslinya juga memiliki baris literal `- x` atau `+ x`, yang
++       mungkin menjadi konteksnya: ambiguitas itu dilaporkan, dan ejaan tanpa syarat `<`/`>`
++       menyelesaikannya. Perubahan yang juga akan cocok lebih jauh ke bawah — `- a` terhadap
++       `a`, `b`, `a` — kurang berjangkar dan dilaporkan, alih-alih diterapkan berdasarkan tebakan;
++       satu baris konteks tambahan menjangkarkannya.
+
+@ 0 3 0 005120896ab87af00be47dbb8d0390b8
++       `#patch` menerapkan redraft, `#resolve` mengubahnya menjadi `Diff` yang dijelaskannya, dan
++       `#verify` mendaftar masalah-masalahnya tanpa memunculkan galat. `Diff.redraft`
++       menampilkan diff sebagai redraft, dan `#serialize` menuliskannya kembali sebagai
++       baris-baris.
+
+% 1 1 0 05596dd78d926b0b1d0bb216a6c89219
+
+% 0 1 0 09e1d38840383d7001529b3722f7813d
+
+@ 0 6 0 012d884e3cd2967708c5a8ed6551df31
++   entry .parse   membaca redraft dari baris-baris teks
++       Setiap baris menjadi satu `Redraft.Directive`: `+ ` dan `- ` (atau `+` atau `-` saja)
++       menjadi `Mark` yang menyisipkan atau menghapus sisa baris, `> ` dan `< ` menjadi `Add`
++       atau `Cut` tanpa syarat, baris yang diawali `\` menjadi `Keep` atas sisanya, dan baris
++       lainnya menjadi `Keep` atas dirinya sendiri. Penguraian tidak pernah gagal; apakah
++       redraft dapat diterapkan diperiksa terhadap suatu asli oleh `Redraft#resolve`,
++       `Redraft#patch`, atau `Redraft#verify`.
+
+% 2 1 0 0d64da100682189419fc6aaa2595877c
+
+% 3 1 0 161a90c0fc3e4894139d5292d2156be2
+
+% 0 1 0 1288798be4d5098f02e2e125c204520c
+
+% 0 1 0 0a9ff90c83d16cd00bfffd5d23c5eb62
+
+% 1 1 0 0ef0692e4a9227ac171e1e349d561e74
+
+@ 0 7 0 180d898bf9907886155a26ea15262b4c
++   entry .render   menampilkan diff teks yang retained sebagai redraft dengan konteks yang diberikan
++       Implementasi `Diff.redraft`, yang merupakan cara biasa untuk memanggilnya. Konteks
++       `Minimal` ditemukan secara greedy: baris konteks dibuang, yang terjauh dari perubahan
++       lebih dulu, selama redraft masih dapat diterapkan pada aslinya tanpa ambiguitas dan
++       memberikan hasil yang sama. Penyisipan atau penghapusan yang akan ambigu sebagai `+` atau
++       `-` ditulis sebagai `>` atau `<`.
++   entry .Directive   satu baris redraft: konteks, penyisipan, penghapusan, atau tanda yang ambigu
+
+% 1 1 0 0f11b9c3b2c637691172de24a5a6a42a
+
+@ 0 17 0 14b98061910bc23f07a02bff7421aadb
++         Apa yang dibuat `Redraft.parse` dari setiap baris, dan apa yang ditulis kembali oleh
++         `Redraft#serialize`. `Mark` adalah bentuk `+`/`-` yang biasa, yang dibaca sebagai
++         penyisipan atau penghapusan kecuali aslinya memiliki baris bertanda literal itu sebagai
++         konteks; `Add` dan `Cut` adalah bentuk tanpa syarat `>`/`<`.
++     entry .Keep   baris konteks, yang harus cocok dengan sebuah baris dari aslinya
++       entry #line   teks baris itu
++     entry .Add    penyisipan tanpa syarat, ditulis `> line`
++       entry #line   baris yang akan disisipkan
++     entry .Cut    penghapusan tanpa syarat, ditulis `< line`, atas baris yang harus ada dalam aslinya
++       entry #line   baris yang akan dihapus
++     entry .Mark   penyisipan atau penghapusan, ditulis `+ line` atau `- line`
++       entry #line     baris yang akan disisipkan atau dihapus, tanpa penandanya
++       entry #insert   `true` untuk penyisipan (`+`), `false` untuk penghapusan (`-`)
++   entry .Anomaly   masalah yang ditemukan saat menerapkan redraft: di mana, apa, dan mengapa
++       Dikembalikan oleh `Redraft#verify`, dan merupakan inti `Redraft.Error`. `line` adalah
++       indeks, dari nol, direktif yang bermasalah, `text` baris yang disebutkannya, dan `reason`
++       sebuah `Redraft.Error.Reason`.
+
+% 2 1 0 0d140fa7d914641810b510043b1e14f9
+
+% 3 1 0 074a1953731af6f904d2e13ab72d31a6
+
+% 0 1 0 1d4866d6e9b23c391577f37fb3750f4a
+
+% 0 1 0 012f2d32eb2aec390d0daa63488d523d
+
+% 1 1 0 01efba5656bf286a12ab3cc7c8ae937c
+
+@ 0 1 0 11788a8fb6d59ce4004853bedd329079
++   entry .Context   seberapa banyak konteks tidak berubah yang dipertahankan redraft yang ditampilkan
+
+% 1 1 0 1f9fad89c7318e4d03c4090fecef68f5
+
+@ 0 6 0 0007e60e020028000c10e7fb07300b22
++         Diberikan kepada `Diff.redraft`. `Minimal` hanya mempertahankan baris konteks yang
++         tanpanya redraft akan ambigu atau akan diterapkan di tempat lain; `Full` mempertahankan
++         setiap baris yang tidak berubah; `Fixed(lines)` mempertahankan baris yang berjarak paling
++         jauh `lines` dari sebuah perubahan, seperti yang dilakukan unified diff.
++     entry .Fixed   baris-baris tidak berubah dalam jarak tetap dari sebuah perubahan
++       entry #lines   berapa baris konteks yang dipertahankan di kedua sisi setiap perubahan
++   entry .Error   dimunculkan ketika redraft tidak dapat diterapkan pada aslinya
+
+% 1 1 0 1c5321af5aed8ad5101e4a8c31f96af5
+
+@ 0 3 0 0d9f7d7efc88bc4013a9d30360a7ed32
++         Galat `↯/s.78.2`: _the redraft could not be applied at line `line` (`text`) because `reason`_.
++         Dimunculkan oleh `Redraft#resolve` dan `Redraft#patch`, untuk anomali pertama yang
++         ditemukan; gunakan `Redraft#verify` untuk mendaftar semuanya.
+
+% 2 1 0 11e5dab5b088f875197688d9ee7230c0
+
+% 3 1 0 1f42ab1c5b3b29721f01a8417845be54
+
+% 0 1 0 199d7e5ac508520317122dd2f84a380b
+
+% 0 1 0 0a37570b5a960a8a12e3d1e2ca4d241b
+
+% 0 1 0 1b2fb71bc79ff8fe1c9a54ea50495033
+
+% 1 1 0 062f775054c5f364092508e54b8c8625
+
+@ 0 1 0 0d86d72f6ff3352c1d7062c04c1780d8
++     entry .Reason   alasan sebuah direktif redraft tidak dapat diterapkan
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 24 0 019d3fabddd7f9ac06f76cb03ba1d7a7
++           `NoMatch` (_no matching line could be found in the original_): baris konteks atau
++           baris yang dihapus tidak ada dalam aslinya setelah baris-baris yang cocok sebelumnya.
++           `Ambiguous` (_the change could be interpreted in more than one way_): baris `+`/`-`
++           dapat berupa perubahan atau baris konteks untuk baris bertanda literal itu; tulis
++           dengan `>`/`<`, atau escape konteksnya dengan `\`. `Unanchored` (_there is not enough
++           context to locate the change unambiguously_): baris itu juga akan cocok lebih jauh ke
++           bawah; tambahkan baris konteks.
++       entry .communicable   menjelaskan setiap alasan sebagai pesan
++       entry #number   nomor alasan, bagian kedua dari kode galat
++     entry #line     indeks, dari nol, direktif yang tidak dapat diterapkan
++     entry #text     baris teks yang disebutkan direktif itu
++     entry #reason   alasan direktif itu tidak dapat diterapkan, sebagai `Redraft.Error.Reason`
++   entry #directives   direktif-direktif redraft, secara berurutan
++   entry #serialize    redraft sebagai baris-baris teks, yang dibaca kembali oleh `Redraft.parse`
++       `Mark` ditulis `+ ` dan `- `, `Add` dan `Cut` sebagai `> ` dan `< `, dan baris konteks
++       yang diawali penanda atau `\` di-escape dengan `\`.
++   entry #resolve      `Diff` yang dijelaskan redraft terhadap suatu asli, atau `Redraft.Error`
++       Mencocokkan direktif-direktif redraft dengan `original`, menggunakan `==` atau
++       perbandingan yang diberikan, dan mengembalikan `Diff[Text] & Retained` atas setiap baris
++       aslinya. Metode ini memunculkan `Redraft.Error` untuk anomali pertama, sehingga
++       memerlukan `Tactic[Redraft.Error]`.
++   entry #verify       setiap anomali redraft terhadap suatu asli, tanpa memunculkan galat
++       `List` kosong berarti redraft dapat diterapkan dengan bersih.
++   entry #patch        menerapkan redraft pada suatu asli, menghasilkan baris-baris yang telah disunting
++       `#resolve` diikuti `Diff#patch`: sebuah `Chain[Text]`, atau `Redraft.Error`, yang
++       dimunculkan melalui `Tactic[Redraft.Error]` dalam cakupan.
+
+% 2 1 0 149c7015a4d86f3905d9fd77c4c00580
+
+% 3 1 0 15f6551646d0f175105ddcca44447744
+
+% 4 1 0 0bb5b8bfbabf8b47178f1c828c1dc3f8
+
+% 0 1 0 069df5c5321100b81ec997af24be4295
+
+% 1 1 0 14bc7d916b43e14210911858a0aa51e0
+
+@ 0 7 0 0598dfe5c90d2a3f0889aedfcf413871
++ entry .evolve   melacak elemen melalui serangkaian versi, mengidentifikasi masing-masing di seluruh versi
++     `evolve(versions)` membandingkan setiap versi dengan versi berikutnya dan menggabungkan
++     hasilnya menjadi satu `Evolution`: satu urutan atom, masing-masing berupa elemen beserta
++     himpunan versi tempat elemen itu ada. Elemen yang menghilang lalu kembali dikenali sebagai
++     atom yang sama sejauh diff-diffnya memungkinkan. Perbandingan `similar` yang opsional
++     menjadikan setiap langkah diff yang diselaraskan (`Diff#rdiff`), sehingga elemen yang
++     dimodifikasi melanjutkan atomnya alih-alih memulai atom baru. Tipe elemennya memerlukan
++     `ClassTag`.
+
+% 2 1 0 1bfe916e08595b33004e4aad30ebf326
+
+% 3 1 0 1466de2f5c5184a31f8c82869387fb97
+
+% 0 1 0 1c48a4b0b0a44b2609396fa6f0a2024d
+
+% 0 1 0 0f5507654fabb6dc08ce627f0ace4470
+
+% 0 1 0 11d6e4e68912594408d6dca05181a7bd
+
+% 1 1 0 1f5bd808cf89d75615b90e5f00dc96e5
+
+@ 0 1 0 12dcdd5d77af3cfc138a9506e82016ec
++ entry .Evolution   riwayat banyak versi, sebagai satu urutan elemen yang ditandai dengan versinya
+
+% 1 1 0 0e4c5943892a97d904130a4fdf4b6058
+
+@ 0 5 0 1ff184e988dd000e01022817b0694592
++       Dibuat oleh `evolve`. `#sequence`-nya menyelang-nyelingkan setiap elemen dari setiap
++       versi, dalam urutan yang konsisten dengan masing-masing versi, dan setiap `Evolution.Atom`
++       mencatat versi-versi, berdasarkan `Ordinal`, tempat atom itu muncul. Bila diterapkan pada
++       sebuah ordinal, ia merekonstruksi versi itu secara persis, dan itulah struktur yang
++       dibutuhkan riwayat dokumen, tumpukan undo, atau serangkaian draf.
+
+% 0 1 0 15b660f675beea740331433608e2096c
+
+@ 0 7 0 044f18260b2844341a50f06a4265e621
++   entry .Atom   satu elemen evolusi, beserta versi-versi tempat elemen itu ada
++     entry #value      elemen itu
++     entry #presence   ordinal versi-versi tempat elemen itu muncul
++     entry #add        atom yang sama, yang juga ada dalam versi lain
++     entry #has        apakah elemen itu ada dalam sebuah versi
++   entry #sequence   setiap elemen dari setiap versi, secara berurutan, masing-masing dengan versinya
++   entry #apply      merekonstruksi satu versi, berdasarkan ordinalnya (`Prim` untuk yang pertama)

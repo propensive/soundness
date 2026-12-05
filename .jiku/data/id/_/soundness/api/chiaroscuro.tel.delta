@@ -1,0 +1,539 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 015587dc09e5240f1c3b9da7d11009cd
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1c84feaa32907a2a1fe8e8afd1e6cbb4
++ info   perbandingan struktural dua nilai: dekomposisi menjadi field dan elemen, serta jukstaposisi perbedaannya
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 06a482676938ebbc142192fd321d7ff0
++     _Chiaroscuro_ adalah kontras di balik asersi yang gagal. Ketika sebuah framework tes akan
++     mencetak "expected X but found Y" sebagai dua `toString` dan membiarkan pembaca
++     membandingkannya dengan mata, pustaka ini **mendekomposisi** kedua nilai — case class
++     menjadi field, koleksi menjadi elemen yang disejajarkan, nilai opsional menjadi ada atau
++     tidak ada, teks menjadi karakter — dan **menjukstaposisikan** kedua dekomposisi itu,
++     sehingga laporannya berupa pohon dengan daun-daun yang berbeda ditandai: usia yang berbeda
++     dua, list dengan satu elemen yang disubstitusi, teks dengan karakter-karakter yang berubah
++     diberi pita warna.
+
+% 2 1 0 12b5f1b9e578ecca18217aca2a9fced0
+
+% 3 1 0 1789a3743ce0b10d0cd595cde64af9e1
+
+% 0 1 0 18ee8e1ba585b2ee198a70721d374a1a
+
+% 0 1 0 1793b50cb06822170a8fc5a992ff2606
+
+% 0 1 0 1d03397bdfa2a6701f08105fec460a3b
+
+% 0 1 0 1d88fb3a5acb32d7199216a6c07d94f2
+
+% 1 1 0 1ec392da29f79cb719b3da357f191860
+
+@ 0 12 0 02e802d2770cb3430bc951e6ad989278
++     Tiga typeclass melakukan pekerjaannya. `Decomposable` mengubah sebuah nilai menjadi
++     `Decomposition` — daun `Primitive`, `Product` berisi field bernama, `Sequence` berisi
++     elemen, atau `Sum` yang membungkus variannya — dan diturunkan untuk case class, enum,
++     koleksi, atau nilai opsional apa pun, dengan setiap daun yang tersisa dirender melalui
++     `Inspectable`, sehingga kegagalan menampilkan tepat apa yang ditampilkan `.inspect`.
++     `Contrastable` mengubah dua nilai menjadi `Juxtaposition` — `Same`, `Different` (dengan
++     perbedaan opsional seperti `+2`), atau `Collation` berisi anak-anak berlabel — dan
++     diturunkan dengan cara yang sama, dengan fondasi tulisan tangan untuk angka (yang
++     melaporkan selisih bertanda), set (yang melaporkan apa yang hanya dimiliki masing-masing
++     sisi), eksepsi, dan teks. Urutan disejajarkan melalui diff milik dissonance, sehingga
++     sisipan ditampilkan sebagai sisipan, bukan sebagai setiap elemen sesudahnya yang berbeda,
++     dan elemen yang berubah sebagai satu substitusi yang diuraikan hingga field yang berubah.
++     `Similarity` adalah gagasan yang dapat dipasang-ganti tentang "cukup mirip untuk
++     dipasangkan" untuk penyempurnaan itu.
+
+@ 0 3 0 12dd21e70cfaf98401556c7039f669e6
++     Mesin diagnosis framework tes probably memanggil `contrast` pada kedua sisi kesetaraan
++     yang gagal, ketika host memintanya, mencatat `Juxtaposition` sebagai
++     `Verdict.Detail.Compare`, dan meratakannya menjadi `TestEvent.CompareRow` untuk host;
++     `Harness#capture` mencatat nilai yang telah di-`decompose`.
+
+@ 0 8 0 00ec618bc72d58741aadfefc3cfe6c2c
++     Pustaka ini memiliki dua komponen. `chiaroscuro.core` (JVM, Scala.js, dan Scala Native)
++     berisi typeclass dan kedua pohon; `chiaroscuro.render` menambahkan `JuxtapositionPalette`
++     dan given `teletypeables.juxtapositionTeletype`, yang merender `Juxtaposition` sebagai
++     tabel perbedaan bergaya untuk terminal. Semuanya diekspor ke payung `soundness`; paket
++     pilihan `teletypeables` bergabung dengan milik payung sendiri, dan given-nya diimpor
++     berdasarkan nama, karena `import soundness.*` tidak mengimpor given — dan escapade merender
++     nilai `Showable` apa pun tanpa gaya, sehingga tempat pemanggilan yang lupa mengimpornya
++     mencetak teks enum alih-alih gagal dikompilasi.
+
+% 0 1 0 126d4430e82066a01dde3a794048ac94
+
+% 0 1 0 1f42fa97c9d7c76d1df0f2012427b25b
+
+% 0 1 0 179c3dfbc1570928005eea298ec5f5b9
+
+% 0 1 0 16a2f7c83ee0afd21ee464348f8cf9b8
+
+% 0 1 0 190bcb346d1952440bc4c807d0b1fbe7
+
+@ 0 4 0 18f0580a3fd4a0311ab259cd569e01b9
++ entry .decompose   `value.decompose`: nilai sebagai `Decomposition`, melalui `Decomposable`-nya
++     Ekstensi pada nilai apa pun yang memiliki `Decomposable`, yang diturunkan untuk hampir
++     segala hal: `24.decompose` adalah `Decomposition.Primitive(t"Int", t"24", 24)`, dan case
++     class adalah `Decomposition.Product` dari field-fieldnya.
+
+% 2 1 0 1bfd96e88f98567f0bc1ae4881a64a0f
+
+% 3 1 0 0d6cbc7cb1b42088065f8462e1310302
+
+% 0 1 0 13620d89823384a20318b636c938c1ca
+
+% 0 1 0 13ab68abd3ec972d046f93df4d3756a1
+
+% 0 1 0 11d713e744499b761dbeaef323566385
+
+% 1 1 0 07850df4413837521a290d6eb00f417b
+
+@ 0 5 0 0efc1195c04da1801da03158c8d80f54
++ entry .contrast   `left.contrast(right)`: kedua nilai dijukstaposisikan, melalui `Contrastable`-nya
++     Ekstensi pada nilai apa pun yang memiliki `Contrastable`, yang diturunkan untuk case
++     class, enum, koleksi, dan apa pun yang `Decomposable` atau `Showable`. Nilai kiri adalah
++     yang diharapkan, yang kanan adalah yang diamati, sesuai cara perenderan asersi yang gagal
++     melabelinya. Nilai yang setara menghasilkan `Juxtaposition.Same`.
+
+% 2 1 0 1895662e49632ca318ac0aed7c628892
+
+% 3 1 0 011fae6348486b630bf33a6b6270422e
+
+% 0 1 0 100106d4c74317970ea37c930a2a4d09
+
+% 0 1 0 096451e2e98252af02b846c1db830f6e
+
+% 0 1 0 1664ec68d1b3e7a40e5b7ac08256aa2c
+
+% 1 1 0 084bd78f5c5f2086036f9aa1de3955aa
+
+@ 0 1 0 08c99927e68572ef1236e92ed3470cbb
++ entry .Contrastable   cara dua nilai sebuah tipe dijukstaposisikan menjadi `Juxtaposition` perbedaannya
+
+% 1 1 0 0197d54baa4fdd8500c7b6a1ce514c85
+
+@ 0 8 0 0356eab8aae182831252446f418fcd2f
++       Typeclass di balik `contrast`. Given `.derived`-nya di-resolve dalam urutan ini:
++       `Contrastable.Foundation` untuk tipe tersebut (instans tulisan tangan untuk angka, set,
++       eksepsi, teks, dan `Decomposition` itu sendiri); derivasi case class, yang
++       menjukstaposisikan field demi field menjadi `Collation` berlabel nama field; derivasi
++       enum, yang menjukstaposisikan dekomposisi kedua varian; dan selain itu jukstaposisi
++       `Decomposition` kedua nilai, yang digunakan oleh koleksi, nilai opsional, dan struktur
++       bersarang. Tipe yang hanya memiliki `Showable` jatuh ke `Foundation.showable`: `Same`
++       jika setara, dan jika tidak, `Different` dari kedua teks yang ditampilkan.
+
+% 2 1 0 17dda7fe8e3da6bd0c5240af887505ca
+
+% 3 1 0 0554d95459b75cc81b31d9e5b40d27c9
+
+% 5 1 0 0e1822c9d2f3759c1a3a5a450a36a6a3
+
+% 0 1 0 14de558d96c494be1d01889e976c936b
+
+% 0 1 0 025192f232bc27981161de3f06a3913f
+
+% 0 1 0 148b6d6ef1bf1b0a05f46389bbb040d8
+
+% 0 1 0 15ef5f70f7dbf9c91e5db456ce6caafa
+
+% 1 1 0 1371f82e68cbe4b119f8abc7258995b1
+
+@ 0 2 0 01ddb704aee77eef14ddb6c3e8b8c8e8
++       `Contrastable` adalah typeclass murni; `#contramap` membuat instans untuk tipe lain dari
++       sebuah fungsi yang memetakan ke tipe ini.
+
+% 1 1 0 0f6a28305b1ad1e312df2dbc54b0858e
+
+% 1 1 0 052c5336ee96b4f91e68f12363bad9ed
+
+% 1 1 0 185fe01db0b7376f11786f70b351231b
+
+@ 0 3 0 0ee0e3d0aba61ce1037ec8c1c041419f
++   entry .derived   given inline yang menurunkan `Contrastable` untuk tipe apa pun, dalam cakupan implisit
++       Fondasi lebih dulu, lalu product, lalu sum, lalu melalui dekomposisi.
++   entry .Derivation   derivasi wisteria untuk `Contrastable` bagi product dan sum
+
+% 1 1 0 19ef5cc12073914c103a6371450433cf
+
+@ 0 7 0 1c96475c9a7e80b90d1f705d04dc2fdd
++         Sebuah `Derivable[Contrastable]`: `conjunction` menjukstaposisikan case class field demi
++         field menjadi `Collation` (atau `Same` dari nilai yang ditampilkan jika keduanya
++         setara), dan `disjunction` menjukstaposisikan enum melalui dekomposisi variannya.
++         Dijangkau melalui `.derived`, bukan dipanggil secara langsung.
++     entry .conjunction   case class, field demi field
++     entry .disjunction   enum, melalui variannya
++   entry .Foundation   instans-instans tulisan tangan, dan trait yang di-extend instans milik pemanggil sendiri
+
+% 1 1 0 1bd6284d6fa330d11fe510d6007dc942
+
+@ 0 6 0 17d3369d292927ee143b2a1d446fdf67
++         `Contrastable.Foundation` sebagai **trait** adalah `Contrastable` dengan satu metode
++         abstrak `#juxtaposition`; `.derived` mencoba `Foundation` sebelum derivasi apa pun,
++         sehingga tipe yang kontrasnya tidak seharusnya struktural (tipe yang memiliki identitas,
++         atau angka dengan selisih yang bermakna) menyediakannya di objek pendampingnya. Sebagai
++         **objek**, ia memuat fondasi-fondasi standar, masing-masing dalam cakupan implisit, dan
++         mewarisi `showable` berprioritas terendah dari `Contrastable.Protofoundation`.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 04a1a934086c0b401f08a9325263c73d
+
+% 0 1 0 07b1eb30182ba34702c408ecac6e6446
+
+% 0 1 0 14782ddf9a35854914e427c1fb97b4fd
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 21 0 10368be9c9509f0a0a2d521e1d5de3ea
++     entry .decomposition   dua `Decomposition`, dijukstaposisikan secara struktural
++     entry .int   dua `Int`: `Same`, atau `Different` dengan selisih bertanda
++     entry .short   dua `Short`, seperti `.int`
++     entry .byte   dua `Byte`, seperti `.int`
++     entry .long   dua `Long`: `Same`, atau `Different` dengan selisih bertanda, `+2` atau `-3`
++     entry .float   dua `Float`, seperti `.double`
++     entry .double   dua `Double`: `Different` dengan selisih bertanda hingga empat angka penting
++         Kedua sisi ditampilkan dengan tempat desimal yang cukup untuk membedakannya; selisihnya
++         ditampilkan dengan tanda plus jika positif.
++     entry .set   dua `Set` berelemen `Showable`: apa yang hanya dimiliki masing-masing sisi
++         Selisihnya terbaca `+{4}` untuk elemen yang hanya ada di kanan, `-{1}` untuk yang hanya
++         ada di kiri, atau `-{1}╱+{4}` untuk keduanya, dengan set berisi lebih dari lima elemen
++         diringkas.
++     entry .exception   dua `Exception`: sama jika kelas dan pesannya sama
++     entry .string   dua `String`, seperti `.text`
++     entry .text   dua `Text`, karakter demi karakter
++         Karakter-karakter disejajarkan dengan diff milik dissonance, sehingga sisipan atau
++         penghapusan ditampilkan sebagai satu perubahan, bukan sebagai setiap karakter sesudahnya
++         yang berbeda; hasilnya adalah `Collation` bernama `Text` yang anak-anaknya berupa
++         karakter tunggal, yang ditampilkan perender terminal sebagai dua baris berpita warna.
++     entry #juxtaposition   jukstaposisi dua nilai
++   entry .Protofoundation   dasar objek pendamping `Foundation`, yang memuat given `showable` berprioritas terendah
+
+% 1 1 0 0f2f7d70dfef86731aba7837c69a3d70
+
+@ 0 20 0 0048d6f4f6790c650c8a0a2b4d798170
++         `Contrastable.Foundation` mewarisi `showable` dari sini, sehingga setiap fondasi
++         mengunggulinya.
++     entry #showable   tipe `Showable` apa pun: `Same` jika setara, `Different` dari kedua teks yang ditampilkan
++   entry .nothing   `Contrastable` yang melaporkan setiap pasangan sebagai `Same`, dengan menampilkan dekomposisi nilai kiri
++       Inline; memerlukan `Decomposable` untuk tipe tersebut. Untuk posisi yang mensyaratkan
++       `Contrastable` tetapi tidak memiliki apa pun untuk dibandingkan.
++   entry .juxtaposition   menjukstaposisikan dua `Decomposition` dengan bentuk apa pun, dengan nama tipe untuk hasilnya
++       Referensi yang setara menghasilkan `Same`; dua `Primitive` menghasilkan `Different`
++       berdasarkan teksnya; dua `Sequence` disejajarkan oleh `.comparison`; dua `Product`
++       menghasilkan `Collation` atas gabungan nama field keduanya, dengan field yang tidak ada di
++       satu sisi dibandingkan dengan kekosongan; dua `Sum` membandingkan variannya (menyebut
++       kedua tipe, `Circle/Square`, jika berbeda); dan dua dekomposisi dengan bentuk berbeda
++       menghasilkan `Different` berdasarkan jenisnya, `<product>`/`<sequence>`.
++   entry .comparison   menyejajarkan dua array dekomposisi dengan diff, sebagai `Collation` berisi baris berlabel
++       Setiap baris dilabeli dengan indeksnya: `3` untuk elemen pada indeks yang sama di kedua
++       sisi, `³╱₂` (superskrip untuk kiri, subskrip untuk kanan) jika indeksnya berbeda, ` ╱₂`
++       untuk sisipan, `³╱ ` untuk penghapusan. Elemen yang disubstitusi dijukstaposisikan secara
++       rekursif, sehingga rekaman dengan satu field yang berubah ditampilkan sebagai selisih
++       field itu. Diff-nya adalah `rdiff` milik dissonance dengan jendela sepuluh.
++   entry #juxtaposition   jukstaposisi dua nilai bertipe tersebut
++   entry #contramap   `Contrastable` untuk tipe lain, dengan memetakannya ke tipe ini
+
+@ 0 1 0 0667fdee091d968a1e40d5b793f692f2
++ entry .Decomposable   cara sebuah nilai diuraikan menjadi `Decomposition` untuk ditampilkan
+
+% 1 1 0 02523ca6969c1d2f0f6d10a5d658ce37
+
+@ 0 11 0 066bba67d27369cd148e0831446f4c51
++       Typeclass di balik `decompose`, dan yang digunakan `Harness#capture` dan makro-makro
++       asersi untuk merender kedua sisi sebuah kegagalan. Given `derived`-nya di-resolve secara
++       berurutan: `Decomposable.Base` untuk tipe tersebut (`Text`, `Int`, `String`,
++       `Decomposition`); derivasi case class menjadi `Product` berisi field bernama; derivasi
++       enum menjadi `Sum`; `Any`, `AnyRef`, dan `Matchable` sebagai daun `Any`; `Optional`
++       sebagai `Sum` bernama `Optional` dari nilainya atau daun `Unset` yang ditampilkan sebagai
++       `∅`; dan setiap daun yang tersisa melalui `Inspectable`, yang derivasinya sendiri selalu
++       berhasil, sehingga `Char` dirender `'a'`, `Double` tidak dibulatkan oleh `Decimalizer`
++       dalam cakupan, dan tipe yang tidak memiliki keduanya jatuh ke `toString` bertanda milik
++       `Inspectable`. `.list`, `.sequence`, dan `.frozenArray` milik objek pendamping
++       mendekomposisi koleksi elemen demi elemen. Objek pendamping mewarisi `derived`,
++       `primitive`, `any`, dan `Derivation` dari `Decomposable2`, serta `fallback` dari
+
+% 0 1 0 11eb76e8a50c2a8f0b45c093ec4cc9db
+
+% 2 1 0 081017c8f0ea86ca0bdd21ad2c2b7663
+
+% 3 1 0 0ca5be12fc0f35ed154ba53c46604823
+
+% 5 1 0 1a3896417d5f22c9073a30173677e671
+
+% 0 1 0 0542b8184bdc1bec15d462b0eb41b8bc
+
+% 0 1 0 07824561bd64858108d74732513ecd0c
+
+% 0 1 0 020f4d6c2fe8d4e01ff3b6eb6a309b0a
+
+% 0 1 0 1d603c94b960b7651d85805b8fdc3e39
+
+% 1 1 0 0534803debaafcd6194250ac05739831
+
+@ 0 3 0 0f003d5b90e58f241b8865e57fd9f6dd
++       Dekomposisi merender daun melalui `Inspectable`, bukan `Showable`: kegagalan tes dibaca
++       oleh programmer, sehingga ia harus menampilkan apa yang ditampilkan `.inspect`, dan tipe
++       yang `Showable` dan `Inspectable`-nya berbeda didekomposisi sesuai yang terakhir.
+
+% 0 1 0 1e5655353a7565ec1c5e7e4df538da8b
+
+% 0 1 0 0332d6654a61f09c00ecbd613acb4263
+
+% 0 1 0 03ec24798555039b13e1fae02f0e6f64
+
+@ 0 1 0 0efb013b712c58ee1bbe6cead4c29521
++   entry .Base   instans-instans daun tulisan tangan, dan trait yang di-extend instans milik pemanggil sendiri
+
+% 1 1 0 04885834aa82e14b1b78eb1183a9fca0
+
+@ 0 11 0 0f258563d09c1b6d0437c730d2538aa8
++         `Decomposable.Base` sebagai **trait** adalah `Decomposable` yang dicoba `derived` sebelum
++         derivasi apa pun; sebagai **objek**, ia memuat daun-daun standar.
++     entry .text   `Text` sebagai `Primitive` bernama `Text`
++     entry .int   `Int` sebagai `Primitive` bernama `Int`
++     entry .string   `String` sebagai `Primitive` bernama `String`
++     entry .decomposition   `Decomposition` sebagai dirinya sendiri
++     entry #decomposition   dekomposisi sebuah nilai
++   entry .list   `List` apa pun berelemen yang dapat didekomposisi, sebagai `Sequence` bernama `List`
++   entry .sequence   `Sequence` apa pun berelemen yang dapat didekomposisi, sebagai `Sequence` bernama `Sequence`
++   entry .frozenArray   `Array[element]^{}` beku berelemen yang dapat didekomposisi, sebagai `Sequence` bernama `Array`
++   entry #decomposition   dekomposisi sebuah nilai
+
+@ 0 1 0 082952b9d271d97711fa8b6137d37d63
++ entry .Decomposable2   trait dasar objek pendamping `Decomposable` yang memuat `derived`, `primitive`, `any`, dan `Derivation`
+
+% 1 1 0 0786a7edc332de870508415256423bfa
+
+% 2 1 0 0f045a3bb88908001ecae41f6d48f1ae
+
+@ 0 13 0 090ac6401e70020b1ea274ade003bb70
++       Sebuah lapisan prioritas: anggota-anggotanya dijangkau sebagai `Decomposable.derived`,
++       `Decomposable.primitive`, `Decomposable.any`, dan `Decomposable.Derivation`, yang
++       diwarisi objek pendamping dari sini.
++   entry #derived   given inline yang menurunkan `Decomposable` untuk tipe apa pun, dalam cakupan implisit
++       Dijangkau sebagai `Decomposable.derived`. Base, lalu product, lalu sum, lalu `Any`, lalu
++       `Optional`, lalu `Inspectable`.
++   entry #primitive   `Decomposable` yang merender setiap nilai sebagai `Primitive` dengan nama tipe yang diberikan, melalui `toString`
++   entry #any   `Decomposable` yang merender setiap nilai sebagai `Primitive` bernama `Any`, melalui `toString`
++       Yang digunakan makro-makro asersi ketika tidak ada instans yang lebih baik yang dapat
++       diturunkan untuk tipe hasil sebuah tes.
++   entry #Derivation   derivasi wisteria untuk `Decomposable` bagi product dan sum
++     entry .conjunction   case class sebagai `Product` dari field-fieldnya, berdasarkan label
++     entry .disjunction   enum sebagai `Sum` dari dekomposisi variannya
+
+@ 0 1 0 1083006c00e5b9731b9c2791c072eb1c
++ entry .Decomposable3   lapisan prioritas terendah objek pendamping `Decomposable`, yang memuat `fallback`
+
+% 1 1 0 1b0ac97c22c4739c00aa4549f328ccfb
+
+% 2 1 0 17ad12e17de2720f03d300093fa3a237
+
+@ 0 2 0 072273ae073726910a828ffa99c5cb5c
++       Dijangkau sebagai `Decomposable.fallback`, yang diwarisi objek pendamping dari sini.
++   entry #fallback   given berprioritas terendah: `Primitive` bernama `Any` melalui `toString`, untuk tipe apa pun
+
+@ 0 1 0 0aff1b7d1fb326a913abd4f9296ca260
++ entry .Decomposition   nilai yang diuraikan untuk ditampilkan: daun, product berisi field, urutan, atau sum
+
+% 1 1 0 154ec192984b74e0015d820f6879d845
+
+@ 0 8 0 1eb0d3243d4a38c21485d9a6edc12851
++       Keempat case: `Primitive(typeName, value, ref)` adalah daun dengan teks yang telah
++       dirender; `Product(name, values, ref)` adalah case class dengan field-fieldnya
++       berdasarkan label; `Sequence(name, values, ref)` adalah elemen-elemen sebuah koleksi; dan
++       `Sum(name, value, ref)` adalah enum atau `Optional` yang membungkus variannya.
++       Masing-masing menyimpan nilai aslinya sebagai `#ref`, yang dibandingkan lebih dulu oleh
++       `Contrastable.juxtaposition`, sehingga referensi yang setara menghasilkan `Same` tanpa
++       penelusuran. `#text` merender pohon dalam beberapa baris, berindentasi; `#short` adalah
++       ringkasan satu baris (`[..3..]` untuk urutan, nama tipe untuk product); dan
++       `.inspectable` menjadikan `inspect` sama dengan `#text`.
+
+% 1 1 0 01148bc8b605070e1cae945243793930
+
+% 1 1 0 1d3287596afb0b4c099aa326caec57cf
+
+@ 0 11 0 05da326df0defc3701c3709f14953c52
++   entry .apply   `Decomposition` dari dekomposisi opsional, dengan daun `Unset` untuk ketiadaan
++   entry .inspectable   merender dekomposisi sebagai `#text`-nya
++       Ditulis tangan alih-alih diturunkan: kelas anonim dari instans turunan ditolak oleh
++       pipeline Scala.js.
++   entry #ref   nilai asli
++   entry #text   pohon yang dirender dalam beberapa baris, setiap tingkat berindentasi dua spasi
++       Field-field sebuah product muncul sebagai `name:` dengan nilainya di bawahnya; elemen
++       sebuah urutan dinomori mulai dari nol; sum ditampilkan sebagai `Name.` sebelum variannya.
++   entry #text2   rendering satu baris: `Name(field: value, …)`, `[a, b]`, `Name:value`
++   entry #short   ringkasan satu baris: teks sebuah daun, `[..n..]` untuk urutan, nama sebuah product
++   entry #multiline   menambahkan rendering multibaris ke `TextBuilder` dalam cakupan, pada suatu indentasi
+
+@ 0 1 0 15aec9304fa4aab91269bdd15f01c813
++ entry .Juxtaposition   hasil perbandingan dua nilai: sama, berbeda, atau kolasi perbedaan berlabel
+
+% 1 1 0 1223b87c75a9e0b00bb6f833edcf7e5c
+
+@ 0 7 0 047c6b281ce257df1e81946ecb1bb0c4
++       `Same(value)` adalah satu teks untuk kedua sisi; `Different(left, right, difference)`
++       memuat teks yang diharapkan, teks yang diamati, dan ringkasan opsional perbedaannya
++       (`+2`, `-{1}╱+{4}`); `Collation(typeName, comparison, left, right)` adalah list berlabel
++       berisi jukstaposisi anak — nama field untuk product, label indeks untuk urutan, satu per
++       karakter untuk teks — beserta seluruh teks kedua sisi. Kolasi yang anak-anaknya semuanya
++       karakter tunggal adalah perbandingan teks, yang ditampilkan perender terminal sebagai dua
++       baris berpita warna, bukan sebagai tabel.
+
+% 2 1 0 0268004a0807d4bb0ba58c5998a385bd
+
+% 3 1 0 1827d6f0b59844371179fe81c943b4a6
+
+% 0 1 0 08bde9157142745b024b85e8e9462dfc
+
+% 0 1 0 1e9930e3a81ad59f06672c69df255d30
+
+% 0 1 0 14f36b342393adfd0a7f39ac49abf293
+
+% 0 1 0 1c829767ddb8bd0904240fd1fac28125
+
+% 1 1 0 160b0c9a335ee5351f4079279e4df84c
+
+@ 0 3 0 0063aebf1fc9f3090845b25eefe700a2
++       Framework probably meratakan jukstaposisi menjadi `TestEvent.CompareRow`, secara
++       pre-order beserta kedalamannya, untuk host; `teletypeables.juxtapositionTeletype`
++       merendernya untuk terminal.
+
+% 1 1 0 1c500a0372e0b0f9151a3c4aee3e47b0
+
+% 1 1 0 14948d5aa0a125d10c21546847a228e6
+
+% 0 1 0 01c2cfadf2b8540c1dcbf66165383509
+
+@ 0 3 0 05ef101b9e5ff4b6089094e3b755f694
++   entry #singleChar   apakah kedua sisi paling banyak satu karakter: bentuk anak-anak sebuah perbandingan teks
++   entry #leftWidth   lebar sisi yang diharapkan dalam karakter, dijumlahkan atas anak-anak sebuah kolasi
++   entry #rightWidth   lebar sisi yang diamati dalam karakter, dijumlahkan atas anak-anak sebuah kolasi
+
+@ 0 1 0 1b7dfaaa4a7857741d768fe595b62651
++ entry .Similarity   apakah dua nilai cukup mirip untuk ditampilkan sebagai satu substitusi, bukan sebagai penghapusan dan sisipan
+
+% 1 1 0 14176038f4cc6b3a03e2cc3b2d753dd6
+
+@ 0 6 0 1eb47fa2d5173fb70b3f140b48f415e4
++       Perbandingan saja hanya dapat menyatakan *sama* atau *berbeda*, sehingga diff mentah dua
++       urutan melaporkan elemen yang berubah sebagai penghapusan di samping sisipan yang tidak
++       berkaitan. `Similarity` adalah typeclass untuk penyempurnaan yang memasangkan elemen yang
++       dihapus dengan elemen yang ditambahkan — rekaman dengan identifier yang sama dan sebuah
++       field yang berubah — sehingga keduanya ditampilkan sebagai satu substitusi yang
++       diuraikan hingga field yang berubah. Typeclass ini kontravarian, sehingga instans untuk
++       sebuah supertipe melayani subtipe-subtipenya; `.generic` adalah kesetaraan.
+
+% 1 1 0 13098005430c736d06ef43c37255897b
+
+@ 0 2 0 1ef102bde4b77d8710708fd0ee52da20
++   entry .generic   given untuk tipe apa pun: mirip jika setara
++   entry #similar   apakah dua nilai mirip
+
+@ 0 1 0 028ce282952db318064fedba60332a75
++ entry .JuxtapositionPalette   warna-warna yang digunakan jukstaposisi yang dirender, dalam sRGB
+
+% 1 1 0 0ba251c740d8cfc71e1eb2705a2c71db
+
+@ 0 7 0 14cda3fc1092097e14a25076576e4f7d
++       Sebuah `Palette` (iridescence) dengan peran-peran yang dibutuhkan tabel perbedaan:
++       `#unaccented` untuk garis dan margin, `#informative` untuk nilai yang tidak berubah,
++       `#subdued` untuk pengurangan penekanan, `#positive` untuk sisi yang diharapkan, dan
++       `#negative` untuk sisi yang diamati, selain `foreground` dan `background` yang diwarisi.
++       Sebuah trait sungguhan, bukan penghalusan struktural, karena seleksi struktural memerlukan
++       refleksi waktu eksekusi, yang tidak dimiliki Scala Native. Given
++       `teletypeables.juxtapositionTeletype` menerimanya sebagai parameter kontekstual;
++       framework probably tidak lagi merender, sehingga host menyediakan miliknya sendiri.
+
+% 2 1 0 02d67dbe14e1ea6803341fb1b56ba080
+
+% 3 1 0 19eb8d1aac21f6061824d3e4e2ecc24a
+
+% 2 1 0 12cbfa40ef44b7f40009bdbceccab15f
+
+% 3 1 0 01fa08153fac0e8a1e00d9d70da8091e
+
+% 4 1 0 1677048267bd74b201eb7accc38df207
+
+% 5 1 0 1156b60285bb9c8f1b19b8671c421975
+
+% 6 1 0 0cd88d540a9854920b3c72e04041c19a
+
+% 7 1 0 114e52f568addeb31f5d93f0787bfc8f
+
+% 8 1 0 15807b95465068f201a0a48c350a50ba
+
+% 9 1 0 09e5414c6e2d755010a0a279f8f6cfcb
+
+% 1 1 0 1610c22efc75b187171d332ec16e20d6
+
+% 0 1 0 06dc077bc012490f10547a2c3d729c96
+
+@ 0 6 0 026d5bcd00d66d5d13c77e84a14ee8c7
++   entry #Form   bentuk warna: `Srgb`
++   entry #unaccented   garis, margin, dan bingkai tabel
++   entry #informative   nilai yang sama di kedua sisi
++   entry #subdued   teks yang dikurangi penekanannya
++   entry #positive   sisi yang diharapkan
++   entry #negative   sisi yang diamati
+
+@ 0 1 0 05c623e377e40ce81e96194f073fad3c
++ entry .teletypeables   rendering terminal untuk `Juxtaposition`, given yang diimpor berdasarkan nama
+
+% 1 1 0 07bc8316976990400c7453da5828fefb
+
+@ 0 4 0 1bdc977aa4e63fa3133b4a0c9e3f3158
++       Dalam `chiaroscuro.render`. Given ini tidak berada dalam cakupan implisit
++       `Juxtaposition`, dan escapade merender nilai `Showable` apa pun tanpa gaya, sehingga
++       tempat pemanggilan yang tidak mengimpornya menurun mutunya secara diam-diam — mencetak
++       `Collation(Text,List(…))` — alih-alih gagal dikompilasi.
+
+% 2 1 0 1b3290796740ca260cbf87dd79a4a2b4
+
+% 3 1 0 1125c907f85303a30fb5558ef8ad73f0
+
+% 0 1 0 11ad1264a616272912da5271c03e7538
+
+% 0 1 0 1c58b5179ed796c41c6345855147b3ee
+
+% 0 1 0 1e9dd25e19f6f6dd08c050b2345e61b9
+
+% 2 1 0 0ebe17494b92cb9b088c5065b5775be9
+
+% 3 1 0 10414af9b94339f20636059841b03e0e
+
+% 4 1 0 17935d861245f6b00b46fdff58d76f4f
+
+% 5 1 0 11a23503e9f8b68900c4d1b7742db2e9
+
+% 6 1 0 1809b695ae43b1541ddd6229bcee58a8
+
+% 7 1 0 1a68a249a91130d40f08ac109b146033
+
+% 8 1 0 172affde7f97b3b10b214015e60419f4
+
+% 9 1 0 1c283fca2ba23a4518d8600c01931aaa
+
+% 0 1 0 02c03398e24afec00d296dc701242c02
+
+% 0 1 0 0de34cdf4cdfe81800941312d992a7f2
+
+% 1 1 0 1fa3895dc089e47915255db672a72aba
+
+@ 0 8 0 1c4799bef1f7929c184b07cf9f8cdf79
++   entry .juxtapositionTeletype   merender `Juxtaposition` sebagai teks terminal bergaya
++       Memerlukan `Text is Measurable` (untuk lebar kolom) dan `JuxtapositionPalette`. `Same`
++       dirender sebagai _The value `v` was expected_; `Different` sebagai _The result `right`
++       did not equal `left`_; `Collation` berisi karakter tunggal sebagai dua baris berpita
++       warna, yang diharapkan di atas yang diamati dengan karakter yang berbeda disorot dan
++       offset karakter di margin, dibungkus pada 110 kolom; dan `Collation` lainnya sebagai
++       tabel dengan pohon label, kolom `Expected`, kolom `Observed`, dan kolom `Details` yang
++       memuat setiap perbedaan (atau jarak Levenshtein antara dua teks yang berbeda).

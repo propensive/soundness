@@ -1,0 +1,170 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 12c51ec2a255dfe307ae1a2f6c8a8e5f
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0c0b1b5741d01c6f05e4b0c520bc2c4d
++ info   메타프로그래밍 도우미: 스코프의 모든 given 인스턴스, 매크로 결과 타입, 호출 지점의 임포트
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 3 0 1291c08b85811cb200c43dac6bf0ae4e
++     _Gigantism_은 Soundness 라이브러리 자체의 매크로를 위한, 그리고 그들처럼 Scala의 공개
++     리플렉션 API가 제공하는 것보다 컴파일러에게서 조금 더 필요로 하는 모든 라이브러리를 위한
++     작은 도구 모음입니다.
+
+@ 0 5 0 019c1c4f82f00505127179dc87dd9c68
++     핵심 기능은 `every[T]`로, 호출된 곳에서 보이는 `T`의 given 인스턴스를 *모두*(일반
++     `summon`이 거부하는, 서로 모호한 인스턴스까지 포함하여) `Every[T]`로 모읍니다.
++     라이브러리는 이 방식으로 사용자가 given 여러 개를 임포트하여 여러 옵션을 한꺼번에 켤 수
++     있게 합니다. `Boolean` 디코더는 `Every[Truth]`를 모으고, coaxial의 소켓은 스코프에
++     있는 소켓 옵션을 `Every`로 모읍니다.
+
+% 2 1 0 1aa7a7da55f13e3e07cd70c0b3e49155
+
+% 3 1 0 0fd3a53392543d5511cbd4b4dd3647bc
+
+% 0 1 0 1a12b930d81785af0cdb0afe65193532
+
+% 0 1 0 0c3293b2b2b128301d71855ae329f96b
+
+% 0 1 0 0fec5d581218f4890945106668d0ba3e
+
+% 0 1 0 0168540847d4a6341ab85d30168fd7c2
+
+% 0 1 0 041d27ca0f62882504744b38f137bde8
+
+% 0 1 0 1d702f3a53eeae5915bddd80620bdc6f
+
+% 0 1 0 0a79be357cd823be1aa8834531d4fb2b
+
+% 1 1 0 16446a5e2430100219877d6eda977191
+
+@ 0 3 0 048a9b46899a268e19297e88800ee581
++     그 밖에 매크로 구현 결과의 타입인 `Macro[T]`, Soundness의 표현식 `List`를 인용된 리스트와
++     가변 인자로 리프트하는 `Lifts`, 매크로 호출 지점의 스코프에 있는 임포트를 나열하는
++     `metaprogramming.imports`가 있습니다.
+
+@ 0 4 0 1f8ebae719f41ea811625dc1f00dc2f4
++     `every`와 `metaprogramming`은 컴파일러의 내부 API(`dotty.tools.dotc`)에 접근하므로,
++     Soundness를 빌드하는 컴파일러 버전에 묶여 있습니다. 이 라이브러리에는 소스 세트
++     `gigantism.core` 하나만 있으며, 모든 것이 `soundness` 우산 패키지로 내보내집니다.
+
+% 0 1 0 09c4d1410d2ef3811f0fe94795bccf97
+
+% 0 1 0 19dff483c4b51ba71cc4ae0bde1647be
+
+% 0 1 0 1bce562b9ec6aaef0fdb047a1bfde797
+
+@ 0 1 0 1a54cd97dfdde41e04a33a6c83a7d91f
++ entry .Every   호출 지점에서 보이는 어떤 타입의 given 인스턴스 전부를 리스트로 모은 것
+
+% 1 1 0 1795abc8182d4f3905fc5a0a0c880462
+
+@ 0 4 0 102dcbb844481f271da70b843046c4c8
++       `Every[T]`는 소환된 곳의 스코프에 있는 given `T`를 모두 `#values`에 담습니다.
++       `every[T]`로 만들거나, 임포트가 필요 없는 컴패니언의 `.default` given을 통해 컨텍스트
++       매개변수로 소환합니다. `(using Every[Option])`을 받는 메서드는 호출자의 스코프에 있는
++       모든 `Option` given을 봅니다.
+
+% 0 1 0 18315661a642cc4713beb70855b927f5
+
+% 0 1 0 03e156f9b4684ee71e065e8ff9f301d3
+
+% 0 1 0 04b0044dd6433a0b04e8a680bdf25784
+
+% 0 1 0 04ea60bb96ff950e0c3026d4e670f2d0
+
+% 0 1 0 1abc9a1ab52eb50a1e4420c99214b47a
+
+% 0 1 0 0caf0dfd4031115204f8421a7d8a8426
+
+% 0 1 0 02b0368c71fde08a14bbe10217cecb65
+
+% 0 1 0 18233de54dc657b118d1cd7c26747087
+
+@ 0 3 0 160d3aff2c561ac202f298e0a72f6de8
++       인스턴스는 지역적이든, 이름으로 임포트되었든, 암시적 스코프에 있든 찾아지며, 서로
++       모호한 것도 모두 포함됩니다. 스코프 밖의 인스턴스는 포함되지 않습니다. 값의 순서는
++       정해져 있지 않습니다. 스코프에 인스턴스가 없으면 `#values`는 비어 있습니다.
+
+% 0 1 0 05cd74e95943f8e6048971c9cdcf0a0c
+
+@ 0 11 0 00de7323de3b023410731949273dd4ec
++   entry .default   스코프에 있는 모든 `T` 인스턴스의 `Every[T]`를 컨텍스트 매개변수로 소환함
++       transparent 인라인 given입니다. 사용 지점마다 확장되므로, 그곳의 스코프에 있는
++       인스턴스를 봅니다.
++   entry .summonAll   확장 지점의 스코프에 있는 어떤 타입의 인스턴스를 모두 모으는 매크로
++       `every`와 `.default` 뒤의 구현입니다. 이미 찾은 것을 무시하면서 인스턴스를 반복해서
++       검색하고, 컴파일러 내부의 `AmbiguousImplicits`를 통해 모호한 검색에서 두 대안을 모두
++       복구합니다.
++   entry #values   찾은 인스턴스, 표준 라이브러리 `List`로
++       이 리스트는 Soundness의 것이 아니라 Scala 표준 라이브러리의 것입니다. 모은 인스턴스가
++       케이퍼빌리티를 지닐 수 있는데, Soundness의 `List`는 이를 담지 않기 때문입니다.
++       `List.from(every[T].values)`로 변환합니다.
+
+@ 0 4 0 0ef33791380a46530907b2dfef9476ec
++ entry .every   호출 지점에서 보이는 어떤 타입의 given 인스턴스를 모두 `Every`로 모음
++     `every[T]`는 호출 지점의 스코프에 있는 각 given `T`를 담은 `Every[T]`로 확장되며, 서로
++     모호한 인스턴스도 포함합니다. 스코프에 하나도 없어도 실패하지 않으며, 그때 결과는 비어
++     있습니다.
+
+% 2 1 0 1e6e0e9590e8cdb7097f7202cabe589d
+
+% 3 1 0 116aa2aee29b49a30f13bd01285ad581
+
+% 0 1 0 1d8ea0e093ca76b800e7f8d1610728f5
+
+% 0 1 0 0fd9f35046b3f6270f71df2216711b29
+
+% 0 1 0 145fad91442647bb15e9e560a201c5e3
+
+% 0 1 0 0757b072cb32fe1901cb1cbc36971cb4
+
+% 1 1 0 0c39eede3e04bc570eb616eca85395a6
+
+@ 0 3 0 0fa294985018e9120a922eba13d1898b
++ entry .Macro   매크로 구현 결과의 타입: `Quotes ?=> Expr[T]`
++     `Macro[T]`를 반환한다고 선언한 매크로 구현은 `Quotes`를 컨텍스트 매개변수로 받으므로,
++     `def impl(x: Expr[Int]): Macro[Text] = '{…}`에는 `(using Quotes)`가 필요 없습니다.
+
+@ 0 1 0 1f44a5ffd935e92c01ab85a71b6b3f42
++ entry .Lifts   Soundness의 표현식 `List`를 인용된 리스트와 가변 인자로 리프트함
+
+% 1 1 0 174d807dc6bbf97f1e363e627d3a7076
+
+@ 0 5 0 135c00abe6204d6b0cab5da6d047ac72
++       리프트한 표현식을 표준 라이브러리 `Seq`가 아니라 Soundness `List`에 담는 매크로 코드를
++       위한, `Expr.ofList`와 `Varargs`에 대응하는 것입니다.
++   entry .list   표현식의 `List`를 `List`의 표현식으로 리프트함
++   entry .varargs   표현식의 `List`를 가변 인자 `Expr[Seq[T]]`로 리프트함
++   entry .Varargs   가변 인자에 매칭하여, 그 요소 표현식을 `List`로 돌려줌
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 3 0 1c33f3fb42989d8f0344c2764de6a915
++         `Lifts.varargs`에 대응하는 추출자입니다. `case Lifts.Varargs(elements) =>`는 리터럴
++         인자로 쓴 `Expr[Seq[T]]`에 매칭합니다.
++     entry .unapply   리터럴 인자로 썼다면, 가변 인자의 요소 표현식
+
+@ 0 4 0 0461b64f53e3287918ee46b8d45b7571
++ entry .metaprogramming   스코프의 `Quotes`를 위한, 공개 리플렉션 API를 넘어서는 컴파일러 기능
++     매크로 구현 안에서 `metaprogramming`은 스코프에 있는 `Quotes`를 `Metaprogramming`으로
++     감싸므로, `metaprogramming.imports`가 매크로 호출 지점에서 보이는 임포트를 나열합니다.
+
+@ 0 1 0 1262f1a883756bac0b4c1ac6357fd4f0
++ entry .Metaprogramming   `Quotes` 하나를 위한, 공개 리플렉션 API를 넘어서는 컴파일러 기능
+
+% 1 1 0 034793d8705e9c3b0db32a1cd681c8ec
+
+@ 0 7 0 090f5c53810cc41b01c01e7c880cb99a
++       매크로 구현 안에서 `metaprogramming`으로 만듭니다. 컴파일러의 내부 컨텍스트에
++       접근하므로, 컴파일러 버전에 의존합니다.
++   entry #Import   매크로 호출 지점에서 보이는 임포트 하나
++     entry #wildcard   임포트가 와일드카드 `import p.*`인지
++     entry #term   임포트의 출처인 텀, `TermRef`로
++   entry #quotes   이것이 감싸는 `Quotes`
++   entry #imports   매크로 호출 지점의 스코프에 있는 모든 임포트, 가장 바깥쪽부터

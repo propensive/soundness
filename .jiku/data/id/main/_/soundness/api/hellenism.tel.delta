@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 21 0 1a313c4e5c59df9e143eecf3ee0f3c92
++         `Deferential` adalah induk-dahulu, urutan standar JVM: loader menanyakan setiap nama
++         kepada induknya sebelum mencari di entri-entrinya sendiri, seperti yang dilakukan
++         `URLClassLoader` biasa, sehingga kelas yang dapat dimuat induk dibagikan kepada kode yang
++         sedang dimuat. `Preferential` adalah anak-dahulu: loader mencari di entri-entrinya sendiri
++         terlebih dahulu dan menyerahkan kepada induknya hanya untuk nama yang tidak dapat
++         ditemukannya, sehingga versi pustaka bersama milik classpath membayangi versi milik
++         induk. Loader `Preferential` tetap mematuhi kontrak `ClassLoader`: ia memeriksa
++         `findLoadedClass` di bawah kunci pemuatan per nama sebelum mendefinisikan sebuah kelas,
++         sehingga permintaan kedua untuk nama yang sama, atau dua thread yang berlomba atasnya,
++         tidak pernah mencapai `defineClass` dua kali.
++   entry #java   `java.lang.ClassLoader` yang mendasarinya
++       Classloader Java mentah, untuk API Java yang menerimanya. Dua `Classloader` adalah loader
++       yang sama jika instans `java` mereka sama.
++   entry #Plane   plane tempat classloader ini menemukan path: `Classpath`
++   entry #parent   classloader induk, atau `Unset` untuk bootstrap loader
++       Setiap classloader JVM kecuali bootstrap loader memiliki induk tempat ia mendelegasikan;
++       ini menelusuri satu langkah ke atas rantai, dibungkus sebagai `Classloader`.
++   entry #use   menjalankan sebuah blok dengan loader ini sebagai classloader konteks milik thread
++       Memasang classloader ini sebagai classloader konteks milik thread saat ini, mengevaluasi
++       blok, dan memulihkan yang sebelumnya dalam `finally`, sehingga perubahan classloader
++       dicakupkan tepat pada kode yang membutuhkannya — memuat plugin, atau memanggil pustaka
++       Java yang membaca loader konteks — alih-alih dibiarkan terpasang untuk thread itu.
+
+@ 0 9 0 0e833990cbbaf75c165aecb265102690
++   entry #on   memuat dan menginisialisasi kelas berdasarkan nama binernya, jika loader ini memilikinya
++       `Class.forName(name, true, java)`: kelas diinisialisasi, dan hasilnya adalah `Unset`
++       alih-alih `ClassNotFoundException` yang dilempar ketika loader tidak dapat menemukannya.
++       Nama itu adalah nama biner JVM, dengan `$` di antara kelas bersarang dan pemiliknya.
++   entry #resource   byte dari sebuah sumber daya, atau `Unset` jika loader ini tidak memilikinya
++       Membaca seluruh `getResourceAsStream(path)` dan menutup stream-nya. Path bersifat relatif,
++       tanpa `/` di depan, sebagaimana diterima API Java. Metode ini tidak menerima kapabilitas,
++       sehingga hasilnya tidak menahan apa pun dan pembacaan dapat berada di dalam blok `safely`;
++       `#apply` adalah pembacaan yang sama dengan hasil yang dicatat.

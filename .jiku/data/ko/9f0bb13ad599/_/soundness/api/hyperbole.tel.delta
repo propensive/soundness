@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 7 0 17ba98e4f07396441288739143c29fab
++ entry .tastySymbolTeletypeable   `Tasty.Symbol`을 속성들의 두 열 표로 렌더링함
++     `TastyPalette`가 필요한, `Tasty.Symbol`을 위한 `Teletypeable` given입니다. 표에는
++     이름 행(접두사는 흐리게, 이름은 굵게), 설정된 것을 팔레트의 `flagOn` 색으로 강조한
++     플래그 행, 설정된 것을 `propertyOn`으로 표시한 속성 행, 그리고 세부 정보마다 행이
++     하나씩 있습니다. 최상위 given이므로 `hyperbole` 안에서는 임포트 없이, 다른 곳에서는
++     이름으로 찾아집니다: `import soundness.tastySymbolTeletypeable`.

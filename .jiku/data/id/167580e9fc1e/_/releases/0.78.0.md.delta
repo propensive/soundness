@@ -1,0 +1,40 @@
+jiku 2 language
+
+% 0 1 0 03509a883e5a8112049d036dd5d8a5b0
+
+@ 0 1 0 18aac1dcdbb85c3e043ff5e7430ec1ce
++ Dirilis pada 22 November 2026, dengan 8 pull request sejak 0.77.0. Perubahan yang mengharuskan kode diperbarui dicantumkan dalam [catatan migrasi](https://github.com/propensive/soundness/blob/main/etc/migration/0.78.0.md).
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Umum
+
+@ 0 4 0 1e9037e25fdfa0d21ddb25356a57328d
++ - Dokumentasi disimpan dalam store Jiku, yang menampung setiap dokumen dalam setiap bahasa pada setiap rilis. ([#2540](https://github.com/propensive/soundness/pull/2540))
++ - Dokumentasi diterjemahkan ke dalam bahasa Jerman, Jepang, Rusia, Spanyol, Portugis Brasil, dan Italia, dan terjemahan bahasa Prancis dilengkapi. ([#2544](https://github.com/propensive/soundness/pull/2544))
++ - Sebuah rilis membaca catatan migrasinya dari store Jiku. ([#2545](https://github.com/propensive/soundness/pull/2545))
++ - Build menjalankan rilis terbaru Flare, Fume, dan Flame. ([#2533](https://github.com/propensive/soundness/pull/2533))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Inti
+
+@ 0 3 0 134612840ae06706095314c3aacf605e
++ - `Map.build` meminjamkan sebuah builder kepada sebuah blok dan mengembalikan `Map` biasa, yang diisi dalam tabel hash datar yang beberapa kali lebih cepat dibuat dan dibaca, dan `at` yang diperiksa menemukan sebuah kunci dalam satu probe. ([#2531](https://github.com/propensive/soundness/pull/2531))
++ - Literal map, konversi, map yang dibentuk ulang, dan map yang didekode dari JSON, CBOR, YAML, TEL, dan XML semuanya diisi di tempat dengan `Map.build`, tanpa perlu perubahan di tempat map-map itu dipakai. ([#2532](https://github.com/propensive/soundness/pull/2532))
++ - `PerfectHash` menemukan perfect hash untuk sekumpulan kunci: `Map.fixed` membuat map yang hash-nya ditemukan saat kode dikompilasi, dan `optimize` menemukannya pada waktu eksekusi. ([#2541](https://github.com/propensive/soundness/pull/2541))
+
+% 0 1 0 05b414a1afc56e3b04af9457409734df
+
+@ 0 2 0 15a2f1ca5a3b93850df3306fe2d60b42
++ - Parser [JSON](../soundness/modules/json.md) yang dihasilkan mencari field dan case enumerasi melalui perfect hash, dan parser langsung sebuah koleksi mengevaluasi parser elemennya sekali, bukan untuk setiap elemen. ([#2541](https://github.com/propensive/soundness/pull/2541))
++ - Sebuah [diff](../soundness/modules/diffing.md) menghitung baris-barisnya sekali, sehingga pekerjaan backtrack-nya berkurang separuh. ([#2542](https://github.com/propensive/soundness/pull/2542))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Alat
+
+@ 0 1 0 0bf6fffeea05bf8c1c7b44702c70c919
++ - Backend [git](../soundness/modules/git.md) native membaca setiap indeks pack sekali, bukan untuk setiap objek, sehingga menelusuri riwayat sebuah repositori sebanding dengan riwayat yang ditelusuri. ([#2542](https://github.com/propensive/soundness/pull/2542))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 1 0 0de079eb69af030f0d4b37da831a739c
++ - Jenis [grafik](../soundness/modules/charts.md) yang menggambar `Dag` sebagai pita-pita konsentris diganti namanya dari `Doughnut` menjadi `Annulus`. ([#2541](https://github.com/propensive/soundness/pull/2541))

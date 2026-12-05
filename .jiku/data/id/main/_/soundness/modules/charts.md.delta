@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 19 0 1893272b162883e005ff84384125cd1e
++ column  Menggambar
++ column  Didefinisikan pada
++ row  `fontStyle`, `lettering`  ukuran dan warna teks; setiap deret teks  `Chart.Style`
++ row  `backdrop`  kanvas di belakang grafik  `Chart.Style`
++ row  `swatch`, `legendLabel`  sebuah entri legenda  `Chart.Style`
++ row  `leader`  garis dari label yang dipindahkan kembali ke titiknya  `Chart.Style`
++ row  `axisLine`  goresan setiap sumbu  `Chart.Cartesian`
++ row  `axisBreak`  tanda putus ketika sumbu linear dimulai jauh dari nol  `Chart.Cartesian`
++ row  `arrowhead`  ujung sebuah sumbu  `Chart.Cartesian`
++ row  `tick`, `gridLine`  sebuah gradasi dan garis kisinya  `Chart.Cartesian`
++ row  `tickLabel`  label sebuah tick, letaknya, dan apakah label itu diputar  `Chart.Cartesian`
++ row  `axisTitle`  judul sebuah sumbu  `Chart.Cartesian`
++ row  `marker`, `errorBar`  sebuah titik dan intervalnya  `Chart.Cartesian`
++ row  `pointLabel`  catatan sebuah titik `Noted`  `Chart.Cartesian`
++ row  `bar`  sebuah batang  `Bars.Style`
++ row  `line`, `band`  garis seri dan pita sebuah estimasi  `Lines.Style`
++ row  `box`, `whisker`, `median`  bagian-bagian box plot  `Boxes.Style`
++ row  `wedge`, `wedgeLabel`  sebuah irisan dan persentasenya  `Pie.Style`
++ row  `shade`, `sector`, `remainder`  warna sebuah sektor dan kedua bagiannya  `Annulus.Style`
+
+@ 0 9 0 1e4aad53cc6886910289dd81211f1aed
++ column  Memuat
++ column  Pada
++ row  `backdrop`  kanvas, dalam warna latar belakang palet  setiap grafik
++ row  `grid`  garis-garis kisi  grafik kartesius
++ row  `abscissa`, `ordinate`  setiap sumbu, gradasinya, dan judulnya  grafik kartesius
++ row  `legend`  legenda  grafik yang memiliki legenda
++ row  `series-0`, `series-1`, …  setiap seri  grafik kartesius
++ row  `wedges`  setiap irisan dan labelnya  `Pie`
++ row  `rank-0`, `rank-1`, …  setiap pita  `Annulus`

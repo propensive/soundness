@@ -1,0 +1,39 @@
+jiku 2 language
+
+% 0 1 0 002ede7bd5f8998210efef2f7636d1b6
+
+@ 0 1 0 08b102ae8e91858712849761ea07e83f
++ XML 문서를 XML Schema로 읽을 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 2 0 100005ac3ad5e5cb03e4621e7795b9e6
++ `Xsd.parse`는 스키마 문서를 `Xsd` 모델로 읽고, 받아들일 수 없는 첫 구성 요소를 보고합니다.
++ 메시지는 `the XML Schema could not be read because $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 12 0 0a02af38c5b2849215bf4cb1adb66dd8
++ column  코드
++ column  사유
++ column  의미
++ column  메시지
++ column  해결 방법
++ row  `↯/s.128.3.1`  `NotSchema`  문서 요소가 XML Schema 네임스페이스의 `schema`가 아닙니다.  `[↯/s.128.3.1] the XML Schema could not be read because the document element is root, not an XML Schema`  `xs:`, `xsd:` 또는 기본 접두사가 `http://www.w3.org/2001/XMLSchema`에 바인딩된 스키마 문서 자체를 넘기십시오.
++ row  `↯/s.128.3.2`  `Unexpected`  스키마 문법이 허용하지 않는 곳에 요소가 나타납니다.  `[↯/s.128.3.2] the XML Schema could not be read because {http://www.w3.org/2001/XMLSchema}oops may not appear in schema`  스키마를 고치거나, 모델이 아직 읽지 못하는 구성 요소라면 그 구성 요소를 보고하십시오.
++ row  `↯/s.128.3.3`  `MissingAttribute`  선언에 전역 요소의 `name`처럼 반드시 있어야 하는 속성이 없습니다.  `[↯/s.128.3.3] the XML Schema could not be read because the element has no name attribute`  속성을 추가하십시오.
++ row  `↯/s.128.3.4`  `BadOccurs`  `minOccurs`나 `maxOccurs`가 숫자도 아니고 `unbounded`도 아닙니다.  `[↯/s.128.3.4] the XML Schema could not be read because lots is not a valid number of occurrences`  음이 아닌 정수를 쓰거나, `maxOccurs`에는 `unbounded`를 쓰십시오.
++ row  `↯/s.128.3.5`  `UnknownPrefix`  `type`, `ref`, `base`, `itemType`, `memberTypes` 또는 `substitutionGroup`이 문서가 바인딩하지 않은 접두사를 사용합니다.  `[↯/s.128.3.5] the XML Schema could not be read because the prefix zz is not bound to a namespace`  스키마 요소나 그 조상 요소에 `xmlns:zz="…"`로 접두사를 선언하십시오.
++ row  `↯/s.128.3.6`  `BadFacet`  숫자가 아닌 `length`처럼, 패싯의 값이 그 패싯이 받는 종류의 값이 아닙니다.  `[↯/s.128.3.6] the XML Schema could not be read because many is not a valid value for the maxLength facet`  패싯에 올바른 종류의 값을 주십시오.
++ row  `↯/s.128.3.7`  `Duplicate`  전역 요소, 타입, 속성 또는 그룹이 한 이름으로 두 번 선언되었습니다.  `[↯/s.128.3.7] the XML Schema could not be read because the element a is declared more than once`  선언 중 하나를 제거하거나 이름을 바꾸십시오.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+% 0 1 0 179ff6b5b3b621a911c0d3101a18c746

@@ -1,0 +1,64 @@
+jiku 2 language
+
+@ 0 1 0 1909ad80c5ca6ba41464414c326971e8
++ # 타입이 지정된 필드를 가진 설정 파일
+
+@ 0 3 0 17e87c89e06216f00741a1b0193c4cd9
++ case 클래스의 필드는 텍스트에서 읽을 수 있는 어떤 타입이든 될 수 있습니다. IP 주소와 버전
++ 번호는 YAML에 대해 아무것도 모르는 다른 라이브러리에서 오며, 설정 파일은 그 타입들로 곧장
++ 디코딩됩니다.
+
+% 2 1 0 1e596f43e77bfdd20b4363735e348e21
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 1b5236fd0284c8460978fa0289a836da
++   label 텍스트 필드
+
+% 1 1 0 1327b5bf5937bc720491466aa70fb436
+
+% 2 1 0 18e22da4af13ccc9043bceba07dd4ad3
+
+% 0 1 0 1bbbe8acb33a02631d5e72b63165cc29
+
+% 2 1 0 0720eeb0355b753917daea39118fa4a1
+
+% 1 1 0 1bb613c31b8e870116a263ee64fd6da0
+
+@ 0 3 0 1f659ebf4e5dd2e81ba7ae36dac4df41
++   label 고유한 타입의 필드
++   highlight Ipv4  네트워크 라이브러리에서
++   highlight Semver  버전 관리 라이브러리에서
+
+% 1 1 0 11f4675701cd41b919fa75825f4241b8
+
+% 2 1 0 08bda070439c2b170f7771d196047d77
+
+% 0 1 0 0983ca252d7de20f0e72ce543a243339
+
+% 2 1 0 0efbc5e106f46e3a034b915200e58363
+
+% 1 1 0 1ff6570528578fde1217d6fd07385f90
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 0 1 0 08a86cbdc9b8cb0109ed8ce5b435ce67
+
+% 1 1 0 0cd6459499a6bd5203d659b3bcc1b6aa
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 0 1 0 064ca4d7f77b9f66003e313046d1aa2e
+
+% 0 1 0 10955cc68628d8d61fe7eeb72e6b2fba
+
+% 1 1 0 0c163ed81cd2ef4211b77eaa5257089a
+
+@ 0 2 0 0f3f162a2fe516e610002675a6428874
++ [디코딩](../../soundness/modules/decoding.md)에서 타입을 텍스트에서 읽을 수 있게 되는 방법을,
++ [YAML](../../soundness/modules/yaml.md#parsing-and-decoding)에서 문서를 디코딩하는 방법을
++ 설명합니다.

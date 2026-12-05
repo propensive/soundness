@@ -1,0 +1,1669 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0ca98edbf8c026ea06beef76a82b0787
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 13b937258a6302250e974521ed5b4518
++ info   percakapan bertipe dengan model bahasa: sesi, streaming, tool sebagai metode Scala, jawaban terstruktur, dan batch
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 10 0 0715b6f537baf7651b0d1d238bda320a
++     _Sibylline_ berbicara dengan model bahasa besar melalui satu kosakata, apa pun penyedianya.
++     Penyedia dan model adalah nilai biasa (`Anthropic`, `OpenAI`, `Gemini`, atau server yang
++     kompatibel dengan OpenAI seperti vLLM, Ollama atau Groq), yang disetel dengan metode-metode
++     yang masing-masing mengembalikan nilai baru; percakapan adalah sebuah `Llm.Session`, dibuka
++     pada nilai tersebut dengan `session` dan dijangkau di dalam bloknya sebagai `llm`, yang
++     mengakumulasi riwayat dan penggunaan tokennya; sebuah giliran mengembalikan `Llm.Reply`,
++     data murni yang menyatakan mengapa model berhenti; output yang di-stream adalah
++     `Llm.Response` yang teksnya ditarik dari koneksi yang masih hidup; tool adalah metode Scala
++     biasa yang dianotasi `@ability`, dikumpulkan ke dalam `Toolkit` yang skema JSON-nya
++     diturunkan dari tipe-tipe parameternya; dan `solicit[T]` meminta jawaban bertipe tertentu
++     dan mendekode dokumen yang diberikan model terhadap skema yang diturunkan dari `T`.
+
+% 2 1 0 1a601cffb1af49350b194d4332ea62c9
+
+% 3 1 0 024ddbbdf9d9c64410f767dc13cad61d
+
+% 0 1 0 15d9e9539b91fada08baa01cab1bcfc5
+
+% 0 1 0 1e13bb2d27b6fcca0581e75784422724
+
+% 0 1 0 11638efeb008c55609d015e26792ca37
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1ce543c070756ca7033d2356903af397
+
+% 0 1 0 06c45d481874d88318d8fe9c3997b2da
+
+% 1 1 0 03a3551516fdbca6012781329e2a4fbd
+
+% 3 1 0 1279980e0316c0890d1cc3722196db91
+
+% 4 1 0 00f09b46ddd6c4d6064c9a4b74bf9108
+
+% 5 1 0 156d677cbdfeb1391088a4fd74fd72e5
+
+% 0 1 0 08d922d2f9d53ff30f55a8338d18369d
+
+% 0 1 0 10c8ea13f41671cf06517e74ba5f0ecb
+
+% 0 1 0 04a6cc00e2dabfc11aff3785f9f9f9d5
+
+% 0 1 0 19a2a01ec462eaaf074fb6cc785dc4d6
+
+% 0 1 0 0a183a7314e1a5671b55c5e40335debb
+
+% 0 1 0 13a7161d2aad9f3f19af355e422d0eb0
+
+% 1 1 0 12bb4639713d43e206f54410409a4877
+
+@ 0 8 0 0dfd98bb9b5e6b4e1bb16172b4b6e3fc
++     API setiap penyedia adalah sebuah dialek JSON: permintaan berisi model, pesan-pesan sejauh
++     ini dan beberapa kenop penyetelan; balasan berisi blok konten, alasan berhenti dan jumlah
++     token; varian streaming berupa server-sent events; dan protokol pemanggilan tool.
++     Dialek-dialek itu berbeda dalam setiap detail dan sepakat dalam setiap konsep, sehingga
++     konsep-konsepnya dimodelkan sekali — `Llm.Message`, `Llm.Content`, `Llm.Reply`,
++     `Llm.Usage`, `Llm.Tool`, `Llm.Stop`, `Llm.Event` — dan diterjemahkan ke setiap format
++     transmisi oleh `Llm.Dialect` privat yang dibangun oleh `Sessional` milik penyedia. Blok yang
++     tidak dimodelkan oleh format transmisi disimpan apa adanya sebagai `Llm.Content.Opaque`,
++     sehingga transkrip tidak pernah berbohong.
+
+@ 0 7 0 0d0fe813f38d5cdf1a70923378cf5bc3
++     Sesi adalah kapabilitas yang dikurung dalam bloknya oleh pemeriksaan capture: nilai-nilai
++     murni yang dihasilkannya (sebuah `Reply`, cuplikan `history`, `usage` yang terakumulasi)
++     keluar dengan bebas, sedangkan sesi itu sendiri dan setiap `Response` yang sedang berjalan
++     tidak dapat dikembalikan atau disimpan, sehingga koneksi tidak dapat tetap terbuka secara
++     tidak sengaja, dan giliran baru tidak dapat dimulai selagi sebuah stream belum dikuras.
++     `Toolkit` yang diberikan sebagai given dalam cakupan menjadikan `ask` seluruh loop tool:
++     pemanggilan dari model dijalankan, hasilnya dilaporkan, dan percakapan dilanjutkan sampai
++     model menjawab dengan teks atau batas `iterating` terlampaui.
+
+@ 0 7 0 099b17e54c4077fc0b642e28e7cb3f78
++     Setiap kegagalan adalah sebuah `Llm.Error` (galat `↯/s.126.1`) yang `Reason`-nya salah satu
++     dari himpunan tetap, dengan status HTTP dan jeda `retry-after` jika ada; batas laju atau
++     kelebihan beban dicoba ulang tiga kali sebelum dimunculkan. Sebuah panggilan membutuhkan
++     kapabilitas `Online` (`internetAccess.online`), sebuah `Http.Backend`
++     (`httpBackends.javaNetHttp`), sebuah `Http.Event is Loggable` (`logging.silentLogging`)
++     dan sebuah `Tactic[Llm.Error]`, yang semuanya diambil dari cakupan oleh given `sessional`
++     milik penyedia ketika `session` dipanggil; `Toolkit` adalah satu-satunya given yang dibaca
++     sesi pada setiap `ask`, dan `Toolkit.empty` berlaku jika tidak ada yang diberikan.
+
+@ 0 6 0 14a29542e52a20fe177dcf1067c7c86d
++     Pustaka ini terdiri atas satu set sumber, `sibylline.core`, untuk JVM: setiap panggilan
++     adalah round trip sinkron pada thread pemanggil, dan percobaan ulang atau `await` milik
++     batch menidurkan thread tersebut. `Anthropic`, `Gemini`, `OpenAI`, `Llm`, `Toolkit`,
++     `ability`, `llm` dan `solicit` diekspor ke payung `soundness`. Anotasi `@about` yang
++     mendeskripsikan sebuah tool adalah milik synesthesia, sehingga satu deskripsi melayani
++     metode yang diekspos sekaligus sebagai tool MCP dan sebagai kemampuan model.
+
+% 0 1 0 1fc455017438ca130998dfa1187b5b78
+
+% 0 1 0 09cb290cc5ab9d241ec091ed5e5acb7c
+
+% 0 1 0 04121744e7f6cc091c3906354ab6aa22
+
+% 0 1 0 18ad8144451e1f3012ee2254feca4b5c
+
+% 0 1 0 07be8226c30cbf3b0439e5959ff04f85
+
+% 0 1 0 166cc4d0886a856a16b7ffd21a41aa97
+
+% 0 1 0 1e24e828971b676d1ed50bc89da023b4
+
+@ 0 5 0 03c9cbef869a0451137eed478520ab58
++ entry .llm   sesi yang dipinjamkan oleh blok `provider.session:`, sebagai accessor kontekstual
++     `llm` adalah `Llm.Session` yang diberikan kepada blok `session` yang melingkupinya:
++     `llm.ask(…)`, `llm.stream(…)`, `llm.solicit[T](…)`, `llm.history` dan `llm.usage`. Ini
++     adalah parameter kontekstual bernama, bukan `summon`, sehingga ia merujuk tepat pada sesi
++     yang dimiliki blok, dan hasilnya menangkap sesi tersebut, yang membuatnya tetap terkurung
++     dalam blok.
+
+% 2 1 0 0b1ba538fe7e7dfc0c91c17a6e5be450
+
+% 3 1 0 026bbeaadff8925b0e17400f0f886cac
+
+% 4 1 0 16043f616b7db6f7156adec9be220e92
+
+% 5 1 0 179de008530042a41b209fffa1f79e61
+
+% 0 1 0 11218212b5b0a1cb09936fb30ab98825
+
+% 0 1 0 145f229efe736e9b1a9b5bd21fbec897
+
+% 1 1 0 122c601e7e26845e0aeeeec87948e0bf
+
+@ 0 9 0 1823bdefc2dc06f61861c8216ecc8854
++ entry .solicit   jawaban terstruktur bertipe yang disebutkan, didekode dari dokumen yang diberikan model
++     Sebuah ekstensi pada `Llm.Session`. `llm.solicit[T](prompt)` menurunkan skema JSON dari
++     `T` (`T is Schematic over JsonSchema`, diturunkan untuk case class), mengirim `prompt`
++     sebagai giliran pengguna, dan mendekode balasan menjadi `T` (`T is Decodable in Json`).
++     Cara skema mencapai model adalah urusan dialek: pada dialek yang format transmisinya
++     membatasi balasan secara bawaan (`Anthropic`, melalui output format milik Messages API),
++     skema itu menjadi `format` balasan; pada dialek lain, model dipaksa memanggil satu tool
++     sintetis bernama `answer` yang argumennya memiliki skema tersebut, dan argumen itulah yang
++     didekode. Pemanggil menyebutkan sebuah tipe dan menerima sebuah nilai, pada setiap
++     penyedia, termasuk server lokal tanpa mode output terstruktur.
+
+% 2 1 0 07f340fecf410e01186498a47ec90915
+
+% 3 1 0 14307e64a478d0f61b4d7664cad0addb
+
+% 0 1 0 107a83b4d229a25410b1e1af43d018c5
+
+% 1 1 0 1ffdbf66ed8555720c666c1138e5b305
+
+% 3 1 0 185b7c1c78e174e11463a5019fb24ce9
+
+% 4 1 0 0f2e6d660342e923010535a7d47984ad
+
+% 5 1 0 180525cc1afdc8e119e78beaeaf0b6e9
+
+% 5 1 0 1ab9a1cea928f9b10ca8fe21d160f4a4
+
+% 0 1 0 1f1067b83240da480ad69003bf5377fb
+
+% 1 1 0 13a5cc91b4db34950e5defb1d6151509
+
+@ 0 4 0 0b02cac9950cdec902fbb1de511af807
++     Balasan yang mengabaikan tool yang dipaksakan, yang bukan JSON, atau yang dokumennya tidak
++     dapat didekode menjadi `T` memunculkan `Llm.Error` dengan alasan `Malformed`, melalui
++     taktik milik sesi itu sendiri, sehingga jawaban yang cacat menjadi galat yang harus
++     ditangani alih-alih nilai yang tampak benar. Giliran tersebut dicatat ke riwayat seperti
++     giliran lainnya.
+
+@ 0 8 0 18068fe74a55e9930c82e1e95f393f1b
++ entry .ability   menandai metode sebagai tool yang boleh dipanggil model, untuk diturunkan oleh `Toolkit(…)`
++     Sebuah `StaticAnnotation`, ditulis `@ability` pada metode objek yang menjadi dasar
++     pembangunan `Toolkit`. Daftar parameter pertama metode menjadi skema JSON tool (setiap
++     tipe parameter membutuhkan `Schematic over JsonSchema` dan `Decodable in Json`), tipe
++     kembaliannya dikodekan sebagai hasil (`Encodable in Json`), dan daftar parameter kedua
++     yang kontekstual di-summon di tempat `Toolkit(…)` ditulis. Deskripsinya adalah
++     `@about(text)` milik synesthesia, yang digunakan bersama integrasi MCP; metode tanpa
++     anotasi itu memiliki deskripsi kosong. Namanya `ability`, bukan `tool`, yang sudah
++     diekspor oleh synesthesia.
+
+% 2 1 0 0b0e174d74241b791b0138d44cbd3b76
+
+% 3 1 0 1afabbc00a61a4e00d6adaf4243b8b7e
+
+% 0 1 0 1003d67f7f071a05065a93f3cb623587
+
+% 0 1 0 1ab9429fe5f39b000834cd2b0517e75f
+
+% 0 1 0 01d218d223fd60521cb3d8a27358d216
+
+% 0 1 0 01d64e5aee2bbcc70b06965db3479379
+
+% 0 1 0 10c0acf990c6bb19035df6900c09de4d
+
+% 1 1 0 0c5d37d1148ad252009a3d7f35d7c56e
+
+@ 0 1 0 09acda63e1e3ceee115536c53e9a2771
++ entry .Toolkit   tool-tool yang ditawarkan percakapan kepada modelnya: spesifikasinya dan sebuah dispatcher
+
+% 1 1 0 17f836fa6e07c7811d67e177e327721a
+
+@ 0 7 0 0c2684e6bfcb8a941ed312678b231e43
++       `Toolkit` adalah yang dibaca sesi, sebagai given, pada setiap `ask`: `#specs` adalah
++       `Llm.Tool` yang ditawarkan kepada model, dan `#invoke` menjalankan tool yang disebut
++       model dengan argumen JSON yang diberikannya. Dengan toolkit sebagai given dalam cakupan,
++       `ask` menjalankan seluruh loop — pemanggilan dari model diinvokasi, setiap hasil
++       dilaporkan kembali sebagai `Llm.Content.ToolResult`, dan pertukaran itu dikirim ulang —
++       sampai model berhenti karena alasan selain `ToolCall` atau batas `iterations` terlampaui
++       dengan `Llm.Error(ToolLoopExceeded)`. Tanpa given dalam cakupan, `.empty` berlaku, dan
++       balasan `ToolCall` dikembalikan kepada pemanggil untuk ditangani.
+
+@ 0 1 0 0440209f553a99d516e337a4d10dd1a2
++       `Toolkit(target)` menurunkan toolkit dari metode-metode beranotasi `@ability` pada
++       sebuah objek:
+
+% 2 1 0 1534ab0b260783b709f67ca31b135a99
+
+% 3 1 0 0a587cc57724356b122d6d09837d5842
+
+% 4 1 0 15b69bccf823903e15a3df337ed0f028
+
+% 0 1 0 1b6c69b95a39cf760a87452a4edfbafb
+
+% 1 1 0 1f81c9d3d2cc8a1e1b563365e797c80a
+
+% 0 1 0 013c2476ae8a109716c276f9981c8fbe
+
+% 0 1 0 1f2e7534b7d4a7180b80a49058282f57
+
+% 0 1 0 069b34891e9d67310feeb4f592b03150
+
+% 0 1 0 1a2e2fcea9d438b30d1d4ca94afa5533
+
+% 0 1 0 0d057af74a126d841981c72f3f9e81cc
+
+% 1 1 0 1d444c442973ef3c086503c999f3ec4b
+
+% 3 1 0 05044bd71b2cab820c94359c4efce9ce
+
+% 4 1 0 158da5c96b01ab63185487fd71a9f99c
+
+% 5 1 0 082a9bdc96270a631d33ef43c4335fcb
+
+% 6 1 0 0181a494e7ad03df0d7842024db131b8
+
+% 0 1 0 04b44cc96b47268801c66e9534c9ee12
+
+% 0 1 0 0735c2aaf0a4ede31ccfb4e0cdc87b55
+
+% 1 1 0 1a9f0da165a019c40e9a6b4765c02186
+
+@ 0 5 0 0410b8ed3d9872cd05a9242528c456f2
++       Kegagalan di dalam `invoke` — tool yang tidak dikenal, argumen yang hilang atau cacat,
++       atau galat yang dimunculkan metode itu sendiri — sampai ke model sebagai hasil tool yang
++       ditandai sebagai galat, yang dapat dikoreksi model sendiri, alih-alih mengakhiri
++       percakapan. Hasil tekstual dikirim sebagai prosa, bukan sebagai string ber-quote JSON.
++       Setiap giliran yang dibuat loop dicatat ke riwayat sesi, sehingga catatannya
++       menunjukkan pemanggilan yang dibuat model dan apa yang disampaikan kepadanya.
+
+@ 0 3 0 1b5b8b48065bca8a0b20a225abd3f003
++       Toolkit yang dibangun di tempat sebuah kapabilitas berada dalam cakupan akan menangkapnya
++       (parameter kontekstual di-summon di lokasi pembangunan), dan pemeriksaan capture
++       mengurung toolkit itu sesuai dengannya; toolkit berisi metode-metode murni adalah nilai
++       biasa yang boleh dibagikan.
+
+% 0 1 0 0747d51ddd5cf4fc1a44bff388f15743
+
+% 0 1 0 0c5cfe4809422b4d0589dc2f194f1f61
+
+@ 0 14 0 1ff1e03a0136839d1d815cce3cc2c028
++   entry .empty   toolkit yang dimiliki sesi kecuali ada yang lain diberikan: tanpa tool
++       Given bawaan, di objek pendamping `Toolkit`: `specs` kosong dan `invoke` memunculkan
++       `Llm.Error(Invalid)`, _no tool named `name` is defined_, untuk pemanggilan yang
++       seharusnya tidak pernah datang. `given Toolkit = Toolkit(…)` di dalam blok sesi
++       mengunggulinya.
++   entry .apply   menurunkan toolkit dari metode-metode `@ability` sebuah objek
++       `Toolkit(target)` adalah makro. Untuk setiap metode pada tipe `target` yang dianotasi
++       `@ability` (secara langsung, atau pada metode yang di-override-nya), makro ini membuat
++       sebuah `Llm.Tool` yang dinamai menurut metode tersebut, dideskripsikan oleh anotasi
++       `@about`-nya (atau kosong), yang skemanya berupa objek JSON dengan satu properti wajib
++       per parameter dari daftar parameter pertama, dengan skema setiap tipe parameter di-summon
++       sebagai `Schematic over JsonSchema`; serta sebuah dispatcher yang mendekode setiap
++       argumen (`Decodable in Json`), menerapkan metode, dan mengodekan hasilnya (`Encodable in
++       Json`). Sebuah metode boleh memiliki satu daftar parameter eksplisit dan, secara
++       opsional, satu daftar kontekstual, yang nilai-nilainya di-summon di tempat `Toolkit(…)`
++       ditulis, sehingga model tidak pernah melihatnya.
+
+% 2 1 0 1b3a7c95bb3f5ccc09a865319ee87c5f
+
+% 3 1 0 028dc691747421761e7b180d2e9c1ca6
+
+% 4 1 0 0d0dea79a3c097661f642ee7677bd593
+
+% 0 1 0 00c6ac8d21845ed41c8c038830daa121
+
+% 1 1 0 124b8ccae4de15c90e473bab21d164a0
+
+% 0 1 0 0ded71eaa38f61ef0837f613fb054798
+
+% 0 1 0 1ec531c0c86af131021a095d588ca887
+
+% 0 1 0 1fb77ab78783e1610db5361e20c985d1
+
+% 1 1 0 059f976b92d30f30006d39aab4b73318
+
+@ 0 8 0 08303769d2e6a4f505fde453a46bc2bc
++       Masing-masing berikut adalah galat kompilasi: target tanpa metode `@ability`, parameter
++       tanpa skema JSON atau dekoder, tipe kembalian tanpa enkoder, parameter kontekstual yang
++       tidak disediakan oleh apa pun dalam cakupan, atau metode dengan lebih dari dua daftar
++       parameter.
++   entry #specs   tool-tool yang ditawarkan kepada model: masing-masing berupa nama, deskripsi, dan skema argumen
++   entry #invoke   menjalankan tool yang disebutkan dengan argumen JSON dari model, dan mengodekan hasilnya sebagai JSON
++       Memunculkan `Llm.Error` dengan alasan `Invalid` untuk tool yang tidak dimiliki toolkit,
++       atau argumen yang hilang atau tidak dapat didekode; loop tool milik sesi mengubah galat
++       semacam itu menjadi `ToolResult` bertanda galat untuk dibaca model.
+
+@ 0 1 0 19eba929f90758711384876e94cd8084
++ entry .internal   implementasi makro di balik `Toolkit(…)`
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 4 0 0206850fae9e5db10276567998c8d435
++       Bukan untuk digunakan langsung: objek ini ada agar makro `Toolkit.apply` memiliki tempat
++       yang stabil.
++   entry .argument   mendekode satu argumen tool dari JSON, atau `Unset` jika argumen itu cacat
++   entry .toolkit   makro di balik `Toolkit.apply`: metode `@ability` menjadi spesifikasi dan sebuah dispatcher
+
+@ 0 1 0 098a8775d55e32c40b9375bf74f33481
++ entry .Llm   kosakata yang netral terhadap penyedia: pesan, balasan, sesi, stream, tool, penggunaan, dan galat
+
+% 1 1 0 1ef3d656ac354a6e18a8491d23a174b3
+
+@ 0 7 0 1bfceed477f40cac12440effd67c715c
++       `Llm` adalah objek yang memuat segala sesuatu yang dimiliki bersama oleh dialek-dialek.
++       Percakapan adalah sebuah `.Session`, yang hanya diperoleh melalui `session` milik
++       penyedia dan dijangkau sebagai `llm`; giliran adalah `.Message` dari sebuah `.Role` dan
++       list blok `.Content`; giliran asisten yang selesai adalah `.Reply` dengan alasan `.Stop`
++       dan `.Usage`-nya; giliran yang di-stream adalah `.Response` dari `.Event`; tool adalah
++       `.Tool`; kenop yang dinyatakan setiap format transmisi adalah `.Settings`; kegagalan
++       adalah `.Error`. Adaptor penyedia adalah `.Dialect`, yang mengodekan `.Exchange` ke format
++       transmisinya dan menerjemahkan balasan atau stream kembali.
+
+% 2 1 0 18c8e35b6cbb165d135d08e6a430e86b
+
+% 3 1 0 12f3a09907517e571064b98dc1d087e1
+
+% 4 1 0 177631a612b8151713460a9194d4f3da
+
+% 0 1 0 1c9258f7e74083bf0968296336229a26
+
+% 0 1 0 09f3a952f0e62425021aedcb553e0a45
+
+% 0 1 0 1e2662303c3d4356085c206e7d1c67b7
+
+% 1 1 0 183ca6b061851566066567313f320a10
+
+% 0 1 0 099ca0a03b22a10218c7c3ff5a2d4335
+
+% 0 1 0 08a22c78fdd5ef4514a3179f432ed705
+
+% 1 1 0 077c1575ce5fcfd2087de77b8a1fba67
+
+@ 0 4 0 010c67462a4151a90fc220a926d01729
++       Identifier bertipe menurut apa yang dinamainya: `Llm.Id[Llm.Reply]` milik sebuah
++       balasan, `Llm.Id[Llm.Request]` milik permintaan dalam batch, `Llm.Id[Anthropic.Batch[?]]`
++       milik sebuah batch, dan tidak satu pun berupa `Text`, sehingga identifier balasan tidak
++       dapat diserahkan ke metode yang mengharapkan identifier batch. Sebuah batch pertanyaan
++       adalah list `.Request` dan dijawab sebagai `.Outcome`.
+
+% 1 1 0 0d8b5c92e68cd13e133443d2fbd16da8
+
+% 0 1 0 16133429e72fd15218813f5fc36fcbb1
+
+% 0 1 0 03f6820bc01c15ed1620baa0af856d2d
+
+% 0 1 0 0f4c377284416eb410e37380e7a7326a
+
+% 0 1 0 00ced71607ea10bf048920ee23eba48b
+
+% 0 1 0 0d53b2332de89bc802e6efdab6e22c32
+
+@ 0 5 0 163f196b5528dc08031a7cb926a3edc6
++   entry .Role   dua peran yang bergiliran: `User` dan `Assistant`
++       Percakapan berganti-ganti di antara keduanya. Prompt sistem bukan sebuah peran — dua API
++       transmisi membawanya di luar list pesan — sehingga ia ditetapkan pada nilai penyedia
++       dengan `prompted` dan berpindah sebagai field dari `Exchange`, tidak pernah sebagai pesan.
++   entry .Id   identifier bertipe menurut apa yang dinamainya: balasan, permintaan dalam batch, atau batch
+
+% 1 1 0 180decf21982855f0b65f9378db84c94
+
+@ 0 4 0 1369d72e34df28e6140a29909e6ed0de
++         `Llm.Id[subject]` adalah tipe opaque atas `Text`: penyedia mencetak identifier balasan
++         (`Reply#id`, `Event.Started#id`) dan identifier batch (`Anthropic.Batch#id`) dari
++         transmisi, dan pemanggil mencetak identifier permintaan dengan `.request`, yang
++         memeriksanya sebelum penyedia mana pun dapat menolaknya. Teksnya dibaca kembali dengan
++         `.text`, dan subjek yang berbeda tidak pernah tercampur.
+
+% 2 1 0 0ff748a28b41008d098bc1cd663a2d96
+
+% 3 1 0 0f6995751f8adc920107c041ba4aa191
+
+% 4 1 0 0d7313fbcbea84fd15d19630b13208b0
+
+% 5 1 0 16779dec8eeae19e0b71188cfd720635
+
+% 0 1 0 0a779c02cbfa940b0d892ca65833fe94
+
+% 0 1 0 1521d73ad4be4073076a61fee6b26779
+
+% 0 1 0 18d707a7794b213d10b6915ba2ba8cae
+
+% 1 1 0 1a37c5f2f1d7d0fb13a45432ff2e227d
+
+@ 0 16 0 072f494bd546e018034fc915199174cb
++         `Id` bersifat `Showable` (sebagai teksnya), dapat dikodekan dan didekode dalam `Text`
++         sehingga juga dalam JSON, dan diinspeksi sebagai `Llm.Id(…)` agar tidak dikira `Text`
++         biasa.
++     entry .request   identifier permintaan pilihan pemanggil, diperiksa sebelum pengiriman
++         Menerima satu hingga enam puluh empat karakter berupa huruf, angka, `_` dan `-` —
++         aturan `custom_id` milik Anthropic, yang paling ketat di antara API transmisi, berlaku
++         untuk setiap dialek — dan memunculkan `Llm.Error` dengan alasan `Invalid`, _the request
++         identifier `text` is not permitted_, untuk yang lain, sehingga identifier yang buruk
++         gagal sebelum batch dikirim.
++     entry .text   teks identifier
++         Sebuah ekstensi pada `Id[subject]` apa pun: `reply.id.let(_.text) == t"msg_1"`.
++     entry .showable   menampilkan identifier sebagai teksnya
++     entry .encodable   mengodekan identifier sebagai teks, dan dengan demikian sebagai string JSON
++     entry .decodable   mendekode teks apa pun sebagai identifier, tanpa pemeriksaan
++         Membaca kembali identifier batch yang disimpan: `text.as[Llm.Id[Anthropic.Batch[?]]]`.
++         Tidak ada aturan yang diterapkan; `.request` adalah cara terperiksa untuk mencetak
++         identifier permintaan.
++     entry .inspectable   menginspeksi identifier sebagai `Llm.Id("…")`, membedakannya dari `Text`
++   entry .Request   satu pertanyaan dalam batch: identifier dan prompt-nya
+
+% 1 1 0 008c3d15f317d85e1be747f275e6d57c
+
+@ 0 3 0 13294abae036d4711ee44236ffd9ecc2
++         `Llm.Request(id, prompt)` adalah elemen list yang diterima `Anthropic#elicitAll`:
++         masing-masing menjadi pertukarannya sendiri, dengan prompt sistem, priming dan
++         pengaturan nilai penyedia, dan `Outcome`-nya dikunci oleh `#id`, karena penyedia
++         mengembalikan hasil dalam urutan sembarang.
+
+% 2 1 0 040799102f8467570427683846e3d37f
+
+% 3 1 0 12802cd6d05e83fc0b72ca5711863fe3
+
+% 4 1 0 019fa23e8e4821d419aea93138823956
+
+% 5 1 0 174cb7c0f285118f1d9b93902422ee3c
+
+% 1 1 0 18f5e688d8bd20b20da4a846e7bed6c2
+
+% 2 1 0 0432be20f0c7b3500e4e92213c09e095
+
+% 3 1 0 0db2eb329c3377a40dca1f729823213e
+
+% 1 1 0 03348d3fa1e65938196653310f197e2b
+
+@ 0 3 0 08c1e1f1d6aa9837147594e4d27cc9ab
++     entry #id   identifier yang akan dibawa hasilnya, dibuat dengan `Llm.Id.request`
++     entry #prompt   giliran pengguna dalam pertukaran permintaan tersebut
++   entry .Outcome   nasib satu permintaan dalam batch: jawabannya yang didekode, atau galat yang menggantikannya
+
+% 1 1 0 0fffade0e499253606cad83803491af1
+
+@ 0 6 0 05c85a269a1a5277037b8b3c82c15ae5
++         `Anthropic.Batch#outcomes()` mengembalikan satu `Outcome[value]` per permintaan, dalam
++         urutan penyedia. `#result` adalah `value | Llm.Error`: balasan permintaan yang berhasil,
++         didekode menjadi tipe batch, atau `Llm.Error` untuk permintaan yang mengalami galat
++         (dengan alasan dari penyedia), dibatalkan (`Provider("canceled")`), kedaluwarsa
++         (`Provider("expired")`), atau yang jawabannya tidak cocok dengan skemanya
++         (`Malformed`). Cocokkan pada union-nya:
+
+% 2 1 0 0efcec99436fd173138680ed44f8fb9f
+
+% 3 1 0 095679c49da1a9b21f2167dda0dd1b0b
+
+% 4 1 0 1576b5284c01fa51096ee214a6b38844
+
+% 0 1 0 0970a8d58f4932021734912854822b00
+
+% 1 1 0 0c5ee51933fd407913b7f1754c9d6aa5
+
+% 2 1 0 1156068c544f22c70636e46ea2c61d8d
+
+% 3 1 0 0b43f3e5c29679bf0fc3fd9bc4006df7
+
+% 4 1 0 1a96212d0fecae121813e3d033d5abbe
+
+@ 0 3 0 0ece7da46576ec4805174170ac98d1c6
++     entry #id   identifier permintaan itu sendiri, yang digunakan untuk mencocokkan hasil dengan pertanyaannya
++     entry #result   jawaban yang didekode, atau `Llm.Error` yang menggantikannya
++   entry .Content   satu blok dalam pesan, dalam kosakata yang diterjemahkan dari dan ke oleh setiap dialek
+
+% 1 1 0 034a4e3e15a48eeb0a0eb48c7eb1fcf6
+
+@ 0 10 0 15db91814e116c7c0c5d378cdcee3b47
++         Konten sebuah pesan adalah list blok. `Textual(text)` adalah prosa; `Graphic(source)`
++         sebuah gambar dan `Document(source)` sebuah dokumen (misalnya PDF), masing-masing dari
++         sebuah `.Source`; `ToolUse(id, tool, arguments)` pemanggilan yang dibuat model, dengan
++         argumennya sebagai `Json`; `ToolResult(id, content, failure)` jawaban atas pemanggilan
++         itu, dalam giliran pengguna, dengan `failure = true` menandai galat yang harus
++         dipulihkan model; `Thinking(text, signature)` penalaran model bila penyedia
++         memperlihatkannya, dan `Redacted(data)` penalaran yang ditahannya; serta
++         `Opaque(provider, json)` blok penyedia apa pun yang tidak dimodelkan kosakata ini, apa
++         adanya. Sebuah dialek memutar ulang blok opaque milik penyedianya sendiri ketika
++         riwayat dikirim ulang dan membuang milik penyedia lain, sehingga transkrip tidak pernah
++         rusak dan tidak pernah berbohong.
+
+% 2 1 0 1ab9aeac381b0cb410b4c1374ffe0345
+
+% 3 1 0 01ee2a42afb1044701b969fb0749606c
+
+% 4 1 0 06d485ee0a815fd9131a83b00560be9f
+
+% 0 1 0 1e4c76d9baab902109b17efadf46f9c6
+
+% 0 1 0 174d23685f97e0c016b4e433e2d39e36
+
+% 0 1 0 1ad28f9dcb19fcb805a3278ae2c109f9
+
+% 1 1 0 01c265ec5996357f19e2a5696b9aafa3
+
+@ 0 3 0 172db2166b2392830ae723ebb71848e5
++         Tidak setiap blok memiliki bentuk pada setiap format transmisi: Chat Completions milik
++         OpenAI membuang `Document`, dan Gemini tidak membawa identifier pada pemanggilan tool,
++         sehingga di sana nama tool berfungsi sebagai id `ToolUse` dan `ToolResult` merujuk
++         pemanggilannya dengan nama itu.
+
+% 0 1 0 06d9af2efdacc295013b0f16817e5f29
+
+@ 0 4 0 0c5e8d71f3ab779a16857f64ecae203a
++     entry .Source   tempat konten biner berada: byte inline dengan tipe media, atau sebuah URL
++         `Inline(data, mediaType)` membawa byte itu sendiri, ditampilkan sebagai base64 dalam
++         transmisi (atau sebagai data URL, pada format transmisi yang hanya menerima URL);
++         `Remote(url)` adalah `HttpUrl` yang diambil sendiri oleh penyedia.
+
+% 2 1 0 053966957faae95509a9e3185b7883db
+
+% 3 1 0 0e9205c29ef085fd0bcfb0e1b738470f
+
+% 4 1 0 0e8e48c14485c17d125c1e4b55019a95
+
+% 0 1 0 0f657f44bab99de508b6e78404864f52
+
+% 1 1 0 09acc9991ea3502b0f1d2d5823719ec5
+
+@ 0 1 0 19bd76cd62d7ac0a0bc416a42a596c20
++   entry .Message   satu giliran percakapan: sebuah peran dan list blok konten
+
+% 1 1 0 10a8e9be049f263518bab45ebc7a1600
+
+@ 0 4 0 09c0746e2f0eb6dc08605d1961f55016
++         `Message(role, content)` adalah giliran pengguna atau asisten; `Message(role, text)`
++         membuat giliran tekstual satu blok yang umum. `Session#ask` dan `Session#stream`
++         menerima pesan semudah menerima teks, dan dengan cara itulah gambar, dokumen atau hasil
++         tool dikirim, sedangkan `Session#record` menambahkan satu pesan ke riwayat tanpa round
++         trip.
+
+% 2 1 0 054444f646a490d80e72d63d3a61c99f
+
+% 3 1 0 035a11b0cd10a49b07bc6c8ae358c595
+
+% 4 1 0 1accc3047233da501f547fd9cb4e5e28
+
+% 0 1 0 077203d4b12401411e25055612031abd
+
+% 0 1 0 1975cf7e6c16719d058eae4eb0444da0
+
+% 0 1 0 04e12c209b2434170c88db2868258287
+
+% 0 1 0 052e3579021c8f2615f75fe6e2e85751
+
+% 0 1 0 190569f0e57c54b01b1f0f68007c6761
+
+% 0 1 0 06455c30c938b6fd0c45123db73815d0
+
+% 1 1 0 18d8c3e2506a83e6167a60f5e9aa392e
+
+% 0 1 0 122f6495c1d21b5c1bfdc7f6b9a02465
+
+@ 0 12 0 031d2a2d664a29c71a8d51fb5ffb0cfb
++     entry .apply   `Message(role, text)`: giliran berisi satu blok tekstual
++     entry #role   `User` atau `Assistant`
++     entry #content   blok-blok giliran itu, berurutan
++   entry .Stop   mengapa model berhenti menghasilkan output
++       `Ended` adalah akhir giliran yang wajar; `Exhausted` batas token output; `ToolCall`
++       permintaan untuk menjalankan tool, yang menjadi dasar dispatch loop tool milik sesi;
++       `Refused` sebuah penolakan; `Sequence(text)` salah satu urutan `stopping`, yang ikut
++       dibawa; `Filtered(detail)` filter konten; dan `Other(code)` alasan apa pun yang tidak
++       dimodelkan kosakata ini, dengan kode dari penyedia dipertahankan. Dekodenya total,
++       sehingga tidak ada alasan berhenti yang hilang. Balasan yang berisi pemanggilan tool
++       adalah `ToolCall` pada setiap dialek, bahkan ketika format transmisinya (Gemini)
++       menyatakan bahwa ia berhenti secara normal.
++   entry .Usage   pencatatan token: jumlah input dan output, serta jumlah cache dan penalaran yang opsional
+
+% 1 1 0 084a6b09a87bed0c1c55d2cc479a0213
+
+@ 0 6 0 0a172afe53a402350a57854a50355ad1
++         `Usage(input, output, cacheRead, cacheWrite, reasoning)`: hanya jumlah input dan output
++         yang universal, dan sisanya `Optional`, dilaporkan oleh sebagian penyedia saja —
++         `cacheRead` dan `cacheWrite` oleh Anthropic (dan `cacheRead` oleh OpenAI), `reasoning`
++         oleh Gemini. Penggunaan sebuah balasan adalah biaya giliran itu; `Session#usage` adalah
++         akumulasi atas setiap giliran yang dicatat, dan `.addable` adalah cara akumulasinya:
++         jumlah yang tidak ada ditambah jumlah yang tidak ada tetap tidak ada, sehingga total
++         tidak pernah dikarang.
+
+% 2 1 0 0788bccfcdbb4cde17599a6d91ef7977
+
+% 3 1 0 1b4f1f88cac06a311261355bba259106
+
+% 0 1 0 1a72d02dd7aaf22c1b5bfae29bd5b0df
+
+% 0 1 0 07b0504efaa555ce0e02607ff5778c8f
+
+% 1 1 0 19d5929d7d3c561809c79632942657c5
+
+@ 0 9 0 0600426f98889ae614cbbc42a6bb8f87
++     entry .addable   `usage + usage`: menjumlahkan jumlah-jumlahnya, mempertahankan jumlah opsional tetap tidak ada bila keduanya tidak ada
++     entry #input   token input
++     entry #output   token output
++     entry #cacheRead   token input yang dibaca dari cache prompt penyedia, bila dilaporkan
++         Inilah kegunaan `Anthropic#caching`: prompt sistem yang di-cache muncul di sini pada
++         setiap permintaan yang memakainya bersama.
++     entry #cacheWrite   token input yang ditulis ke cache prompt, bila dilaporkan
++     entry #reasoning   token yang dihabiskan untuk berpikir, bila dilaporkan
++   entry .Reply   satu giliran asisten yang selesai: pesannya, alasan berhenti, penggunaan, model, dan identifier
+
+% 1 1 0 1ede9c57603de4eb031a354122edf00c
+
+@ 0 4 0 0a8a73e09d102cb512e756f3bbd29d8a
++         Data murni, sehingga boleh keluar dari blok sesi. `#text` menggabungkan blok-blok
++         tekstualnya dan `#toolCalls` memilih blok `ToolUse`-nya; `#stop` menyatakan mengapa
++         model berhenti dan `#usage` berapa biaya giliran itu; `#model` dan `#id` adalah yang
++         dilaporkan penyedia, bila penyedia melaporkannya.
+
+% 2 1 0 0fe3d1aa060fc81d1645a8b43aae3e79
+
+% 3 1 0 16a85e3a57ce6232001fff885ff43041
+
+% 4 1 0 15253cb9b7ae4933100b0ace6fed2289
+
+% 0 1 0 1087b73f39b85ce7068ff6f7c50fddbe
+
+% 0 1 0 14b90f4760989e110ebc196e468da57c
+
+% 0 1 0 0191bb84ca07454816aa10a2d34427b5
+
+% 0 1 0 03481736f450a50f14a4f2d484c7a5ef
+
+% 0 1 0 1edf27c11459d6e605cc0d2f0685f0ce
+
+% 1 1 0 101843fc86c48b960248ba0dbca9dd53
+
+% 1 1 0 174c83bfbff15d691239531ad8e7e97c
+
+@ 0 16 0 15b21e3046cd13570d01dfaeae3e1db9
++     entry #message   pesan asisten, dengan setiap blok konten yang dikirim model
++     entry #stop   mengapa model berhenti: `Ended`, `Exhausted`, `ToolCall`, …
++     entry #usage   token yang dihabiskan giliran ini
++     entry #model   model yang dilaporkan penyedia, atau `Unset`
++     entry #id   identifier balasan sebagaimana diterbitkan penyedia, atau `Unset`
++     entry #text   blok-blok tekstual balasan, digabungkan
++         Penalaran, pemanggilan tool dan blok opaque tidak disertakan; balasan tanpa teks
++         bernilai kosong.
++     entry #toolCalls   blok-blok `ToolUse` balasan, berurutan
++         Yang dijalankan loop tool ketika `#stop` adalah `ToolCall`; kosong untuk balasan yang
++         tidak memanggil tool.
++   entry .ToolChoice   apakah model boleh, harus, tidak boleh, atau harus secara spesifik memanggil sebuah tool
++       `Auto` menyerahkan pilihan kepada model, `Forbidden` mencegah pemanggilan apa pun,
++       `Required` menuntut satu pemanggilan, dan `Named(tool)` menuntut tool tersebut.
++       Ditetapkan melalui `Settings#toolChoice`; `solicit` menetapkan `Named("answer")` untuk
++       satu giliran paksanya pada dialek tanpa output terstruktur bawaan. Setiap format
++       transmisi mendukung keempatnya.
++   entry .Settings   kenop permintaan yang dinyatakan setiap format transmisi
+
+% 1 1 0 1d4d3a69450892261a56377fa40c42a9
+
+@ 0 14 0 124ab6cac9837acc0913fc290d8f94f1
++         `maxTokens`, `temperature`, `topP`, `stopSequences`, `toolChoice` dan `iterations`,
++         masing-masing opsional: kenop yang dibiarkan `Unset` dihilangkan dari permintaan,
++         sehingga nilai bawaan penyedia sendiri yang berlaku, alih-alih dikirim sebagai nilai
++         bawaan pustaka. `limit`, `warmth`, `sampling`, `stopping` dan `iterating` milik nilai
++         penyedia menetapkannya satu per satu; kenop khusus penyedia (anggaran berpikir, caching,
++         header beta) adalah metode nilai penyedia, bukan field di sini. Format transmisi
++         Anthropic mewajibkan `max_tokens`, sehingga `maxTokens` yang tidak ditetapkan dikirim
++         sebagai 4096 di sana.
++     entry #maxTokens   jumlah token output terbanyak yang boleh dihasilkan satu giliran
++     entry #temperature   temperatur sampling
++     entry #topP   ambang nucleus sampling
++     entry #stopSequences   teks-teks tempat model berhenti; kosong untuk tidak ada
++     entry #toolChoice   apakah dan tool mana yang harus dipanggil model
++     entry #iterations   jumlah round trip loop tool terbanyak yang boleh dilakukan satu `ask`; 16 bila tidak ditetapkan
++   entry .Tool   tool yang boleh dipanggil model: namanya, deskripsinya, dan skema JSON argumennya
+
+% 1 1 0 1429651669d202471f9cedc4c6d641f3
+
+@ 0 4 0 17ecd3967dbd51bd18a5d0673dad5f5d
++         `Tool(name, description, parameters)` hanyalah spesifikasi transmisi; makro `Toolkit`
++         menghasilkan satu per metode `@ability`, bersama dispatcher yang menjalankannya.
++         `tooled(tools)` milik nilai penyedia mengiklankan tool pada setiap giliran tanpa toolkit
++         untuk menjalankannya, bagi program yang menangani balasan `ToolCall` sendiri.
+
+% 1 1 0 0c2335f18537b52815a6706116db5bc0
+
+@ 0 4 0 1362c72f6bcd1f331d9548301bf0bbd8
++     entry #name   nama yang dipakai model untuk memanggilnya
++     entry #description   apa yang dilakukannya, sebagaimana dibaca model
++     entry #parameters   skema JSON argumennya, sebuah objek dengan satu properti per parameter
++   entry .Exchange   deskripsi murni satu permintaan: semua yang dibutuhkan dialek untuk mengodekan panggilan transmisi
+
+% 1 1 0 1edfccdee9bf1d211a272a37f6bb7030
+
+@ 0 11 0 1f18d687a84ef3ab1e811c49e9bbda07
++         `Exchange(system, history, tools, settings, format)`: prompt sistem, seluruh riwayat
++         termasuk giliran baru, tool yang ditawarkan, pengaturan, dan, bila ditetapkan, skema
++         JSON yang harus dipatuhi teks balasan. Sesi membangun satu per round trip dan dialek
++         mengodekannya; dialek yang tidak `structured` tidak pernah melihat `format`. Sebuah
++         program hanya berurusan dengan `Exchange` ketika mengimplementasikan atau memalsukan
++         sebuah `Dialect`.
++     entry #system   prompt sistem, atau `Unset`
++     entry #history   setiap pesan sejauh ini, diakhiri dengan giliran yang sedang dikirim
++     entry #tools   tool yang ditawarkan pada giliran ini
++     entry #settings   kenop untuk giliran ini
++     entry #format   skema JSON yang harus dipatuhi balasan terstruktur, atau `Unset`
++   entry .Event   kosakata streaming yang netral: blok dibuka, bertambah dengan inkremen, dan ditutup
+
+% 1 1 0 19f9a058ad2d9737091fc82b4c8ec94d
+
+@ 0 8 0 18a8747e9190f29914537e5cc902c96b
++         Stream peristiwa setiap format transmisi direduksi ke bentuk berindeks yang sama.
++         `Started(id, model)` memulai pesan; `Opened(index, content)` membuka blok konten, saat
++         blok itu pertama kali muncul; `Delta(index, increment)` menambahnya dengan sebuah
++         `.Increment`; `Closed(index)` menutupnya; `Update(stop, usage)` membawa keadaan tingkat
++         pesan, mungkin beberapa kali (Anthropic melaporkan token input di awal dan token output
++         di akhir, dan akumulatornya menjumlahkan keduanya); dan `Finished` mengakhiri pesan.
++         `Response#events` menghasilkan peristiwa-peristiwa ini, dan `Response#reply()`
++         mengakumulasikannya menjadi `Reply`; stream yang berakhir tanpa `Finished`, atau dengan
++         blok yang masih terbuka, memunculkan `Llm.Error(Interrupted)`.
+
+% 2 1 0 0f8ec885c58e2f9f1d54759f078b4fc0
+
+% 3 1 0 1c9490fc71e1343a0a06e30bd7dc59b9
+
+% 4 1 0 08f5df4c81837cf00bb936a7c21d59a5
+
+% 0 1 0 1e23d7d88f5d8fea003c9edc7f4844d2
+
+% 1 1 0 1ecb7e520b4352bb03226ae974f28f6b
+
+% 0 1 0 0ce4656d99b3301c1a46bcfd5dda10eb
+
+% 0 1 0 07c62ffed8f398ed1308682d16b2afb0
+
+% 0 1 0 14a00ab1823a77281f275a872efb828f
+
+% 0 1 0 08503266e41060fe06d8f4328c9a0d0e
+
+% 0 1 0 1ee16d8da7cac0d3031e3a47b33e62a9
+
+% 0 1 0 090638ccacb53c6b1b3b2870df9849e9
+
+% 0 1 0 119e89fbb2dc1f0d0fc3d88a14947681
+
+% 1 1 0 03f9d47709f6bbc6104968c6c121fc4d
+
+@ 0 2 0 02d951d7a6168e0b1b7f3d3bdf02cfbc
++         Delta teks mengisi blok yang dirujuknya; argumen pemanggilan tool datang sebagai JSON
++         parsial yang diurai ketika bloknya ditutup (`Malformed` jika saat itu belum berupa
++         JSON).
+
+% 1 1 0 0c96d9f1f7a3147e09b9942666b3b2d4
+
+@ 0 5 0 18bb9d0f6755234304ecd1e30787388c
++     entry .Increment   fragmen dari blok yang terbuka: teks, penalaran, tanda tangan, atau argumen JSON parsial
++         `Textual(text)` memperpanjang blok teks, `Thinking(text)` blok penalaran,
++         `Signature(text)` tanda tangan blok penalaran, dan `Arguments(json)` argumen pemanggilan
++         tool dengan teks JSON parsial, yang baru lengkap ketika bloknya ditutup.
++   entry .Dialect   sambungan yang diimplementasikan adaptor penyedia: mengodekan pertukaran, melakukan panggilan, menerjemahkan balasan
+
+% 1 1 0 0aa30aa5b42f7d311f3865af79bdbe37
+
+@ 0 8 0 08557f97f124d30a16a8a10337fd7632
++         Sebuah dialek menguasai dua metode: `#exchange` untuk satu balasan penuh, `#stream`
++         untuk stream peristiwa, keduanya dari `Exchange` yang murni; `#name` menamai format
++         transmisi, dan `#structured` menyatakan apakah ia mematuhi `Exchange#format` secara
++         bawaan. Keempat dialek pustaka ini (Messages API milik Anthropic, Chat Completions dan
++         Responses milik OpenAI, Gemini) bersifat privat dan dibangun oleh `Sessional` milik
++         setiap penyedia, dengan menangkap kapabilitas HTTP dan taktik pemanggil, sehingga sesi
++         tidak pernah menyentuh HTTP. Trait ini publik agar sebuah tes dapat memalsukannya;
++         konstruktor `Session`, yang menerima dialek, tidak publik, sehingga dialek kustom tidak
++         dapat dijalankan melalui `Session` dari luar pustaka.
+
+% 2 1 0 1e2b2254fded5ad01c553a1940f7751c
+
+% 3 1 0 1930a98182867eb509798b1c9dd81972
+
+% 0 1 0 11dfeea4d299bdb2085352be60372494
+
+% 0 1 0 0bcb7b86128ad1e20a0d6aeb1df414db
+
+% 0 1 0 0fb6d9247ae4f10f0ec6801fbc0f9374
+
+% 0 1 0 0dbfb9029a13416308198755f434997e
+
+% 0 1 0 0d6d162b292059b50991ab806e1822d8
+
+% 0 1 0 164eb772f95f93971fe85d4bd322892f
+
+% 1 1 0 03977cf7fd0030801c8710c57c09f029
+
+@ 0 14 0 03e5c657834683fb17add4706251f49e
++         Mesin HTTP bersama di balik dialek-dialek sungguhan menerapkan satu kebijakan percobaan
++         ulang: 429, 503 atau 529 dicoba ulang tiga kali, setelah jeda `retry-after` bila
++         penyedia mengirimkannya dan dengan backoff eksponensial (1, 2, 4 detik) bila tidak;
++         kegagalan lain apa pun dipetakan melalui amplop galat milik dialek dan dimunculkan
++         sebagai `Llm.Error`.
++     entry #name   nama format transmisi: `anthropic`, `openai`, `openai-responses`, `gemini`
++     entry #exchange   satu round trip tanpa streaming: pertukaran menjadi `Reply`
++     entry #stream   satu round trip dengan streaming: pertukaran menjadi iterator `Event`
++         Hasilnya menangkap dialek dan keadaan streaming baru yang dimajukannya, sehingga
++         tipenya `Iterator[Event]^{this, caps.any}`; implementasi harus mendeklarasikan tipe yang
++         sama.
++     entry #structured   apakah format transmisi membatasi balasan ke skema JSON secara bawaan; `false` kecuali di-override
++         Dialek Anthropic bernilai `true`. Bila `false`, `solicit` memperoleh jawaban terstruktur
++         melalui pemanggilan tool yang dipaksakan, dan pemanggil tidak melihat perbedaan; dialek
++         palsu yang meng-override-nya menjadi `true` harus mengembalikan dokumen JSON sebagai
++         teks balasan.
++   entry .Error   dimunculkan ketika permintaan ke model gagal: tak terjangkau, tak berwenang, terkena batas laju, cacat, …
+
+% 1 1 0 109796590a6f69fd1d8c82c398f46616
+
+@ 0 8 0 16384e94e625ed4e059854b9e8764352
++         Galat `↯/s.126.1`, dengan subkode menurut `.Reason`: _the model request failed because
++         `reason`: `detail`_. Setiap kegagalan yang dapat ditimbulkan penyedia, jaringan, atau
++         penerjemahan adalah `Llm.Error`; `#status` adalah status HTTP bila ada, dan `#retry`
++         jeda `retry-after` dalam detik pada batas laju atau kelebihan beban, dua fakta yang
++         dibutuhkan pemanggil untuk memutuskan apakah dan kapan mencoba lagi. Batas laju atau
++         kelebihan beban sudah dicoba ulang tiga kali saat dimunculkan. `Tactic[Llm.Error]`
++         diambil ketika `session` dibuka, sehingga `strategies.throwUnsafely`, `safely` atau
++         `recover` di sekitar panggilan sesi menangani setiap giliran di dalamnya:
+
+% 2 1 0 10a8f7e5985f399215276c398bfff753
+
+% 3 1 0 1d2bf543aa2957e41cf16f977cb1f1a4
+
+% 4 1 0 1edb59dd07af4fa3092e3ea7df3bb8a5
+
+% 0 1 0 1ffe5c415422113702a4a9b03386f84a
+
+% 0 1 0 01e93273e73663551a59f9c0dbf3ac5f
+
+% 0 1 0 1bd04f2b9ed31e571f3b76d22c30f2a7
+
+% 0 1 0 0b79751e49aae3fb1ba012b8324a4d00
+
+% 0 1 0 0435fc7907e9f5c21ff734bcfe72d3b9
+
+% 0 1 0 10668dddf3dbacb90364827279b84605
+
+% 0 1 0 153ddedd54b96a0d11610b6337beac43
+
+% 0 1 0 0fc6d4a4742132c701e3311479ff01d4
+
+% 1 1 0 0190b4c4f813754e0cc28a5363a6efba
+
+@ 0 5 0 0e451c69723b0dc8085b66debc2f213a
++         Amplop galat transmisi dipetakan ke sebuah alasan menurut tipe atau statusnya, dan kode
++         galat yang tidak cocok dengan alasan mana pun disimpan di bawah `Provider(code)`,
++         sehingga galat asli dari transmisi tidak pernah hilang.
++     entry .Reason   himpunan tetap jenis kegagalan, masing-masing menjadi subkode galat
++         Nomor-nomornya dibekukan; alasan yang ditambahkan kemudian diletakkan di akhir:
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+% 0 1 0 0c1c263a0de533d10a1161cb385ec376
+
+@ 0 3 0 0eb3d7445acc8af719d14fda8bb910a7
++         column  Kode
++         column  Pesan
++         column  Catatan
+
+% 0 1 0 188aaf81bbd2a7961ba58b7d51269f63
+
+% 0 1 0 11b1cec9802fccf10d09ae2d55e6cc3e
+
+@ 0 1 0 098354c23f590cbf111d15974b7a75e2
++         row  `Invalid`  3  _the provider rejected the request as invalid_  juga tool yang tidak dikenal, argumen yang cacat, atau identifier permintaan yang buruk
+
+% 0 1 0 0a25b3bfb05a14921df357edd5d4cd12
+
+% 0 1 0 02234ad997dc4a1d16e33545cef8602a
+
+% 0 1 0 1a679c4c5d46407b180650a1778f5dca
+
+% 0 1 0 18c9b50e57402550005529f9aad032f5
+
+@ 0 1 0 0bae174aa004ed230b373c0436396433
++         row  `Malformed`  8  _the provider's reply could not be interpreted_  balasan, frame stream, atau jawaban terstruktur
+
+% 0 1 0 134d0335931c6f820d4a8352afe3d3ac
+
+@ 0 2 0 084abe775dcf619d1900603194ffacb8
++         row  `ToolLoopExceeded`  10  _the tool-use loop exceeded its iteration limit_  batas `iterations`-nya
++         row  `Provider(code0)`  11  _the provider reported the error code `code0`_  kode yang tidak dipetakan ke satu pun dari yang lain
+
+% 1 1 0 10aea4a79330c538056d433a8b3126ea
+
+@ 0 6 0 0a5459386a32ff3210935be35a83faa5
++     entry .communicable   menampilkan setiap alasan sebagai pesan yang dibawa galat
++     entry #reason   jenis kegagalan yang terjadi
++     entry #detail   pesan dari penyedia, atau penjelasan pustaka atas kegagalan lokal
++     entry #status   status HTTP, bila ada
++     entry #retry   jeda `retry-after` dalam detik, pada batas laju atau kelebihan beban yang mengirimkannya
++   entry .Response   giliran asisten yang di-stream dan sedang berjalan: peristiwanya, teksnya, dan balasannya setelah dikuras
+
+% 1 1 0 1e790bdac1a8812d117923566ee500b6
+
+@ 0 6 0 13d25fe1654b49951b32cbbff07e82bb
++         `Session#stream` mengembalikan satu. `#text` adalah iterator fragmen teks, ditarik
++         secara sinkron dari koneksi saat fragmen tiba, dan `#events` adalah `Event` yang lebih
++         rinci; `#reply()` menguras apa pun yang tersisa, mengakumulasikan semuanya menjadi
++         `Reply`, dan mencatat giliran pengguna dan asisten ke riwayat sesi bersama-sama. Setiap
++         peristiwa yang ditarik melalui salah satu dari ketiganya mengisi akumulator yang sama,
++         sehingga stream yang baru sebagian dikonsumsi tetap selesai pada `reply()`, dan
++         `reply()` bersifat idempoten.
+
+% 2 1 0 0694d7fd81c345681b54a9102a048c3d
+
+% 3 1 0 19128e7e1b3316a903a737551f131888
+
+% 4 1 0 0261e09258de2aee1e5d3daaa1785dca
+
+% 5 1 0 1329ff53ce7cb42415de42cce6aa4c45
+
+% 0 1 0 16c1a9a6a1bfa5cb0c956f91dac0c939
+
+% 0 1 0 1997d9c4444c58fa0af99a9f8c5cdcd6
+
+% 0 1 0 1fb8b074425682d81db3c7a1a4a711aa
+
+% 1 1 0 1271debe3de1d6f7140df60a737183af
+
+@ 0 5 0 0ae27b32af7648560bde529a81e109db
++         Tidak ada yang dicatat sampai `reply()` dipanggil: stream yang ditinggalkan atau gagal
++         membiarkan riwayat seperti semula, sehingga giliran yang gagal cukup ditanyakan ulang
++         dari batas giliran sebelumnya. Respons meminjam sesi, sehingga ia terkurung dalam blok
++         sesi dan — karena sesi bersifat eksklusif — tidak ada giliran lain yang dapat dimulai
++         selagi respons belum dikuras; menyimpannya dalam variabel luar merupakan galat
++         kompilasi.
+
+% 1 1 0 037782a368b3228e00b00ab1ab1c4962
+
+% 0 1 0 111264adaa660bd71d949e29fc43464b
+
+@ 0 9 0 017c4e2deac73ce116f631bedbd26aa4
++     entry #events   setiap peristiwa streaming, satu kali, berurutan
++     entry #text   hanya delta teks, saat tiba
++         Untuk `response.text.each(Out.print(_))`; inkremen penalaran, argumen tool dan tanda
++         tangan diserap tetapi tidak dihasilkan.
++     entry #reply   menguras stream, merakit `Reply`, dan mencatat giliran ke sesi
++         Memunculkan `Llm.Error(Interrupted)` jika stream berakhir sebelum `Finished` atau dengan
++         blok yang masih terbuka, dan `Malformed` jika argumen pemanggilan tool yang di-stream
++         bukan JSON. Panggilan kedua mengembalikan `Reply` yang sama tanpa menyentuh stream.
++   entry .Session   sebuah percakapan: satu-satunya pemegang mutabel atas riwayat dan penggunaannya, terkurung dalam bloknya
+
+% 1 1 0 07ae1513b5ae603606591be02556e331
+
+@ 0 6 0 1caf9c7ede9cb3ca1dbd6d4b464be045
++         Sesi dibuka pada nilai penyedia dengan `session` — `claude.session: …` — dan dijangkau
++         di dalam blok sebagai `llm`; ia tidak memiliki konstruktor publik. `#ask` mengirim
++         sebuah giliran dan mengembalikan `Reply`, sambil mencatat kedua giliran ke `#history`;
++         `#stream` mengirim sebuah giliran dan mengembalikan `Response` untuk dibaca saat tiba;
++         `solicit[T]` meminta jawaban bertipe; `#record` mengisi riwayat tanpa round trip;
++         `#usage` adalah akumulasi biaya setiap giliran yang dicatat.
+
+@ 0 2 0 18b4ced297b241ef0b5bf6fe2d9e3c34
++         Dengan `Toolkit` sebagai given dalam cakupan, `ask` menjalankan loop tool, dan riwayat
++         bertambah dengan setiap giliran yang dibuat loop:
+
+% 2 1 0 0497022606a47e1e0d2b37692af3f04e
+
+% 1 1 0 158e85274d8cd94c0c04d4c98d8066a7
+
+@ 0 1 0 1863e3c490a787aa0106e5d4215271c9
++           label Pertanyaannya
+
+% 1 1 0 10ea8b4bf2be2cf214ed7bc9f2b8ad1e
+
+% 2 1 0 00320df58d6a3d551ed5926da6372d8a
+
+% 4 1 0 1dabf0f7c7087e5f09429ec9b73b59eb
+
+% 0 1 0 196503d32d2c44851d7531e08dedb564
+
+% 1 1 0 17aea8ba62c2b50b1fac1c9867f280bc
+
+@ 0 1 0 14bb77e478ab21ef1b7bc0f2828fd4c5
++           label Model berhenti untuk memanggil sebuah tool
+
+% 1 1 0 11972878058aa97a0df6b3984d64e587
+
+% 2 1 0 1f2dadc199f0f0bc1333ff995bd13262
+
+% 4 1 0 00867dd8a1993d23068a3f0441863b3f
+
+% 6 1 0 1594cce6ca1a9ee71f3af5ddfcfb242a
+
+% 7 1 0 096a26005280c60a0a78b908ccfacd1c
+
+% 8 1 0 0fc39708b01aed4910ed511698abf16d
+
+% 0 1 0 1a9e1f54903995e309153a2965c6431b
+
+% 1 1 0 1899493f28b63d0c15a1a07a2978b4c4
+
+@ 0 1 0 145f78d6d8d398bc1462f7538eb006db
++           label Loop menjalankan tool dan melaporkan hasilnya
+
+% 1 1 0 137c8acdb31d089e078dba13c7aebe5e
+
+% 2 1 0 1824f3a75080fe8610b6f3d8ab12c1e5
+
+% 4 1 0 16e248854a9674be1d7663bf48063ee0
+
+% 6 1 0 06165245c0c2d4311699a7c0ec7222b3
+
+% 7 1 0 1c4ed12060bc65000cba3dc402ade956
+
+% 8 1 0 19391acf448f83a01f70e5fe367a4403
+
+% 10 1 0 0b4c2495f6435a0c1e7e4356d88f3cca
+
+% 11 1 0 1e659620c622f1621fb2e686e58be0ba
+
+% 12 1 0 0f220cef203b5645180ea1ec35b94e3c
+
+% 0 1 0 0673390d503c36b0031de7194c5fb3b0
+
+% 1 1 0 1c5a407e191cce2b0b34dc22cd35b2a1
+
+@ 0 1 0 1dcdc7ac49baec5d138ecbf53441b011
++           label Model menjawab dengan teks, dan loop berakhir
+
+% 1 1 0 0eb773b565a4001606d2628ab57d9578
+
+% 2 1 0 10c323ca9683cb3602599da77eb24c01
+
+% 4 1 0 0891ba1bb74714ee08aece8823bc19c8
+
+% 6 1 0 1a0c76a5250d9e9017ab8ff2daee8d48
+
+% 7 1 0 19a113194cbfd1141d56c3e63c0170a1
+
+% 8 1 0 168cba01c653bced1e82add217b62e93
+
+% 10 1 0 1abf290e4ea17b3f1c50417f5a1f690f
+
+% 11 1 0 091b9b6273a9e03a08c25ae7c9000778
+
+% 12 1 0 15b0dec360ce3d0a18b3e7508679b1ed
+
+% 0 1 0 0f1cef74f0377ae8086886adf4bb27f5
+
+% 0 1 0 066626f642a40b4e0e46f5f46368cbea
+
+% 1 1 0 0564ffcfa50736ad0c2f03e1f7603ee9
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 3 0 01d713413de6b889018f8247d9dab9ac
++         Riwayat empat pesan itulah yang dimuat `llm.history` setelah satu `ask` yang melakukan
++         satu pemanggilan tool, dan yang dikirim utuh oleh `ask` berikutnya: riwayat diputar ulang
++         oleh klien pada setiap format transmisi, tidak pernah dirangkai di sisi server.
+
+@ 0 5 0 068e8efca7751c52055ef637cc5b9ac7
++         Sesi adalah kapabilitas eksklusif yang memiliki keadaan: `ask`, `stream` dan `record`
++         adalah pembaruan, `Response` yang di-stream meminjamnya, dan tipe hasil blok `session`
++         dikuantifikasi di luar blok, sehingga mengembalikan sesi, atau closure atasnya,
++         merupakan galat kompilasi, sedangkan `Reply`, cuplikan `history` atau `Usage` keluar
++         dengan bebas. Setiap metode memunculkan `Llm.Error` melalui taktik yang diambil ketika
++         sesi dibuka.
+
+% 0 1 0 19413298c27779060aabb398a69aee7f
+
+% 0 1 0 0148fff2045bc8480366cc4e117abc3c
+
+% 1 1 0 14f4ef22aea38bee109a710e8fe2a604
+
+% 1 1 0 1a2db6bbf7d0871e1450e3e5cf39922b
+
+@ 0 16 0 1dbf12538773047e0889ba72c9e5bc28
++     entry #history   setiap pesan yang dicatat sejauh ini, sebagai cuplikan yang boleh keluar dari blok
++     entry #usage   akumulasi `Usage` dari setiap giliran yang dicatat
++     entry #record   menambahkan pesan ke riwayat tanpa round trip
++         Memutar ulang transkrip, atau mengisi konteks: pesan yang direkam dikirim bersama
++         setiap giliran berikutnya tetapi tidak berbiaya sampai saat itu. `primed(messages)`
++         milik nilai penyedia melakukan hal yang sama untuk setiap sesi yang dibuka padanya.
++     entry #ask   mengirim sebuah giliran dan mengembalikan balasan, menjalankan loop tool jika `Toolkit` diberikan
++         `ask(text)` mengirim giliran pengguna satu blok; `ask(message)` mengirim `Message` apa
++         pun, dan dengan cara itulah gambar, dokumen atau hasil tool buatan tangan dikirim.
++         Giliran pengguna dan balasannya dicatat ke riwayat bersama-sama, setelah panggilan
++         berhasil. Jika `Toolkit` yang diberikan memiliki tool dan alasan berhenti balasan adalah
++         `ToolCall`, setiap pemanggilan diinvokasi, hasilnya (atau, untuk pemanggilan yang gagal
++         atau tidak dikenal, hasil bertanda galat) dikirim sebagai giliran pengguna berikutnya,
++         dan pertukaran itu diulang sampai model berhenti karena alasan lain, dengan setiap
++         giliran dicatat; `Settings#iterations` (`iterating`, bawaan 16) membatasi jumlah round
++         trip, dan melampauinya memunculkan `Llm.Error(ToolLoopExceeded)`. Tanpa tool yang
++         ditawarkan, balasan `ToolCall` dikembalikan kepada pemanggil untuk ditangani.
+
+% 2 1 0 0c417c48f6b374090e973860b65630d1
+
+% 3 1 0 1bdc3641a86fbdd10d2a18d881e2690f
+
+% 4 1 0 0acb02d2701ca5951416e939f0d57aa9
+
+% 5 1 0 1fbaec152ef6c3dd005bccb1ebd6d868
+
+% 0 1 0 05db5f5502097ab21407dab7126cced8
+
+% 0 1 0 177aab4a939323531bf56a1af420c4da
+
+% 1 1 0 1ba0f4923a084d4807609c927e42998e
+
+@ 0 7 0 0603b769edee96a706035c832885506c
++     entry #stream   mengirim sebuah giliran dan mengembalikan `Response` untuk dibaca saat tiba
++         `stream(text)` atau `stream(message)`. Tidak ada yang dicatat sampai `reply()` milik
++         respons dipanggil; respons meminjam sesi, sehingga tidak ada giliran lain yang dapat
++         dimulai selagi respons belum dikuras, dan respons tidak dapat keluar dari blok.
++     entry #structured   apakah dialek sesi ini membatasi balasan ke sebuah skema secara bawaan
++         `true` pada Anthropic; `solicit` membacanya untuk memilih antara format bawaan dan
++         pemanggilan tool yang dipaksakan.
+
+@ 0 1 0 005993d32ca370001c476538ffcb949d
++ entry .Anthropic   model Claude pada Messages API milik Anthropic: nilai murni yang dapat dipakai ulang untuk membuka sesi dan batch
+
+% 1 1 0 1c0988512448c4831ca4683704dd662d
+
+@ 0 6 0 19458f8c826df3de0d16cee7fb195548
++       `Anthropic(model, key)` menyebutkan sebuah model dan membawa kunci API; setiap metode
++       penyetelan mengembalikan nilai baru, sehingga model yang telah dikonfigurasi adalah nilai
++       imutabel yang boleh berupa `val`, dibagikan dan dipakai ulang di berbagai sesi. Nilai ini
++       adalah sasaran `session`, melalui given `.sessional`, dan juga menawarkan apa yang hanya
++       dimiliki Messages API: batch terstruktur (`#elicitAll`, `#batch`), penghitungan token
++       (`#countTokens`), caching prompt (`#caching`), header versi (`#versioned`) dan fitur beta
++       (`#trying`).
+
+% 2 1 0 058189a368a616d001913576939031d0
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 05ffe52a7ef1b6e4190edf4d94169349
++         label Sebuah model dan kuncinya
+
+% 1 1 0 0bb6ac39b551692f0fbbe152d413d458
+
+% 2 1 0 1d41096f12a3622604d8d56616f49cb7
+
+% 4 1 0 0348cadad3727bca148ef66c20147528
+
+% 1 1 0 0ef008b0b80fa025031dc782b46a4e01
+
+@ 0 1 0 1261a5df538f652e0e5b39b170f145a2
++         label Prompt sistem dan batas output
+
+% 1 1 0 1c9e49d2d464bd8a0b077860f00f6126
+
+% 2 1 0 1709b8e3d3d5c3380ccbd018ba72abb8
+
+% 4 1 0 11e71c4d11b130f2018d83947a655d7c
+
+% 5 1 0 1e1d34d57d384e2a05779c8afd9210e4
+
+% 6 1 0 0b6652290ae52924126fed0a23f1c180
+
+% 1 1 0 0defe4a9740a67f41ca770cf2a45dac1
+
+@ 0 1 0 0c09ccf90334cf25199f344788bfb78c
++         label Prompt yang di-cache di penyedia, dan loop tool yang dibatasi
+
+% 1 1 0 02d7dae147809367008d262fdc66bb88
+
+% 2 1 0 08fbd0a9bb969ee71aa51139d13357c5
+
+% 4 1 0 1eaf4ed3a4d866420c4b083883285fef
+
+% 5 1 0 01e3fae680f780ba0a7e25ae53c5d197
+
+% 6 1 0 1cf062d4b4b7405d13626e0be15e3d89
+
+% 0 1 0 10e909d867879b2410fb7feb60e2f448
+
+% 0 1 0 02724b01f4abc4f204bdb5662aa76380
+
+% 1 1 0 0f872b530a658b9f12ec75b1aa70050d
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+% 3 1 0 1531fe4b04fb71cf12be58c9430a6d06
+
+% 4 1 0 17ddb6ab61819f19043551fbd16f2e0a
+
+% 5 1 0 0d4505ff73c9ad3b026b88958f35151d
+
+% 6 1 0 13e4e7c2bb18598d1cf18f4cb989c04e
+
+% 1 1 0 1bad254f693cedb51e832856c7d427cc
+
+% 2 1 0 1e14a86c11f17a590ff9e640f21bbdae
+
+@ 0 9 0 1ae4581717d7fc16085e5438147f948a
++       Membuka sesi membutuhkan `Online`, `Http.Backend`, `Http.Event is Loggable` dan
++       `Tactic[Llm.Error]` dalam cakupan (`internetAccess.online`, `httpBackends.javaNetHttp`,
++       `logging.silentLogging`, `strategies.throwUnsafely`). Header transmisi (`x-api-key`,
++       `anthropic-version`, `anthropic-beta`) dideklarasikan sebagai given di objek pendamping,
++       sehingga menggunakan `Anthropic` tidak memerlukan impor. Messages API tidak menyimpan
++       keadaan per permintaan, sehingga sesi hanyalah memori, dan dialeknya adalah dialek yang
++       membatasi balasan terstruktur secara bawaan, sehingga `solicit[T]` mengirim skema sebagai
++       format balasan alih-alih tool yang dipaksakan. Kenop yang dibiarkan tidak ditetapkan
++       dihilangkan dari permintaan, kecuali `max_tokens`, yang diwajibkan format transmisi dan
++       dikirim sebagai 4096 bila `limit` belum dipanggil.
+
+@ 0 2 0 034ec9a56ad1653f0557ddd1048d5bed
++       Kelas ini sengaja bukan case class: `Anthropic(…)` bertipe `Anthropic` biasa, yang
++       dicocokkan oleh instans `Sessional`.
+
+% 1 1 0 033efcb191caf45d090de921657b74ae
+
+% 0 1 0 15fa96b81f370d490cb54d6f823fc8f8
+
+% 0 1 0 1f268e5a7a448cb61ba6e9d336361801
+
+@ 0 7 0 18476e30694e1b941d7bebf57ed37a51
++   entry .apply   `Anthropic(model, key)`: model pada `api.anthropic.com`, versi `2023-06-01`, tanpa pengaturan lain
++   entry .xApiKey   direktif header `x-api-key`, sehingga `xApiKey = key` menyebutkannya dalam permintaan HTTP
++       Berada dalam cakupan implisit melalui objek pendamping; digunakan oleh dialek, dan
++       tersedia bagi program yang memanggil API secara langsung dengan telekinesis.
++   entry .anthropicVersion   direktif header `anthropic-version`
++   entry .anthropicBeta   direktif header `anthropic-beta`
++   entry .Sessional   instans `Sessional` yang membuka `Llm.Session` pada nilai `Anthropic`
+
+% 1 1 0 1da702b077cafb981c1807462af10419
+
+@ 0 6 0 17274e06c67866f01690779a3976aabc
++         Kelas di balik `.sessional`: `Self` adalah `Anthropic`, `Result` adalah
++         `Llm.Session^` yang baru, dan `session(target)(block)` membangun dialek Messages dari
++         kapabilitas HTTP dan taktik dalam cakupan lalu meminjamkan sesi di atasnya kepada blok.
++         Kapabilitas `Result` baru untuk setiap panggilan, sehingga mengembalikan sesi, atau apa
++         pun yang menangkapnya, dari blok ditolak oleh pemeriksa capture. Berupa kelas bernama
++         alih-alih given anonim agar tipe `Result`-nya dinyatakan secara tepat.
+
+% 0 1 0 1a38ddbe4fcbeabf04038a4a795b60db
+
+@ 0 7 0 036841be80306e870159adf36c291d2f
++     entry #Result   `Llm.Session^`, handle sesi baru yang diterima blok
++     entry #session   membuka sesi pada target dan menjalankan blok dengannya
++   entry .sessional   given yang membuat `anthropic.session: …` dapat di-resolve
++       Berada dalam cakupan implisit melalui objek pendamping. Given ini membutuhkan `Online`,
++       `Http.Backend`, `Http.Event is Loggable`, `Tactic[Llm.Error]` dan `Diagnostics` di
++       tempat `session` dipanggil, dan menangkap tiga yang pertama.
++   entry .Batch   batch pertanyaan terstruktur pada Message Batches API, sebagaimana terakhir terlihat
+
+% 1 1 0 1493e635e93bd23d008204524144973b
+
+@ 0 7 0 1352a35821e9d77d061af96332fa7654
++         `Anthropic#elicitAll[T](requests)` mengirimkan satu batch dan `Anthropic#batch[T](id)`
++         menemukannya kembali. `Batch[T]` adalah rekaman murni berisi `#id`, `#status` dan
++         `#counts`-nya, serta tipe yang menjadi hasil dekode setiap jawaban; menanyai penyedia
++         — `#refresh()`, `#await()`, `#outcomes()` — mengambil kapabilitas HTTP dan taktik pada
++         saat panggilan, sehingga batch boleh disimpan, diedarkan, atau dilanjutkan dari
++         identifiernya dalam proses lain di kemudian hari. Message Batches API menjalankan
++         permintaan secara asinkron, selama beberapa menit hingga beberapa jam, dengan separuh
++         harga Messages API.
+
+% 2 1 0 04eaa1a6cf6596201d991fa5a6afbda7
+
+% 3 1 0 0f6f3d81160631b11252d8656044e1dd
+
+% 4 1 0 0839638c1eef900b1c6a0bfac77ee4ab
+
+% 1 1 0 08d36e84ac55a4bf0e045457201580e3
+
+% 2 1 0 0714b3d754afcdfb0e9942e2d31803fb
+
+% 3 1 0 1ea3b7f992b614dc15ef2c1e9c9b5a4c
+
+% 0 1 0 04e277e40837bfbe0829c7fa9a27f654
+
+% 0 1 0 1b5936224110b6001be62efd60004080
+
+% 0 1 0 10b65e2816e2513111d869b1157e0033
+
+% 1 1 0 196afd79a58f6f9c09d8f54cae0e8da6
+
+% 2 1 0 17856df979a56e150bf85241394cd41e
+
+% 3 1 0 10cda8da2b5547cb1d5776d5a2ece214
+
+% 4 1 0 143859f8edddaaee0ac024c01cf2703a
+
+@ 0 2 0 1d07614d80c7b3b611a7313956738604
++         Hasil datang dalam urutan penyedia, bukan urutan pengiriman, sehingga masing-masing
++         membawa identifier permintaannya.
+
+% 0 1 0 016942df15a93560109943f65d1de723
+
+% 0 1 0 13a3a8007aeaa9021b1c3be23148f13d
+
+@ 0 4 0 17e5e918b63f14a50f485f3dd5bb0e4a
++     entry .Status   posisi batch dalam siklus hidupnya: `Processing`, `Canceling`, `Ended`, atau `Other(code)`
++         Dekodenya total: status yang tidak dimodelkan kosakata ini mempertahankan kode dari
++         penyedia. `await` melakukan polling sampai `Ended`.
++     entry .Counts   berapa banyak permintaan dalam batch yang berada di setiap keadaan
+
+% 1 1 0 07c4bb915f27e87d0a37383592501381
+
+@ 0 51 0 083eba63e78fc3961b6e3f24facf8730
++           `Counts(processing, succeeded, errored, canceled, expired)`; `processing` mencapai
++           nol ketika batch sudah `Ended`.
++       entry #processing   permintaan yang masih berjalan
++       entry #succeeded   permintaan yang menghasilkan balasan
++       entry #errored   permintaan yang ditolak penyedia
++       entry #canceled   permintaan yang dibatalkan sebelum berjalan
++       entry #expired   permintaan yang kedaluwarsa oleh batch sebelum berjalan
++     entry #id   identifier batch, sebuah `Llm.Id[Anthropic.Batch[?]]`, yang dipakai untuk menemukannya kembali
++     entry #status   status sebagaimana terakhir terlihat; `refresh()` untuk status terkini
++     entry #counts   jumlah permintaan sebagaimana terakhir terlihat
++     entry #refresh   mengambil status dan jumlah terkini batch, sebagai `Batch` baru
++         Satu `GET` atas sumber daya batch; memunculkan `Llm.Error` (`NotFound` untuk
++         identifier yang tidak dikenal penyedia). Receiver tidak berubah.
++     entry #await   melakukan polling sampai batch berakhir, tidur selama `seconds` (bawaan 30) di antara polling
++         Penantian blocking biasa pada thread pemanggil, dengan setiap polling berupa
++         `refresh()`; mengembalikan batch yang telah berakhir. Batch yang sudah `Ended` langsung
++         kembali.
++     entry #outcomes   hasil setiap permintaan, dalam urutan penyedia
++         Membaca berkas hasil (JSON Lines) dan mendekode setiap baris menjadi `Llm.Outcome[T]`:
++         teks balasan permintaan yang berhasil diurai sebagai JSON dan didekode menjadi `T`,
++         atau `Llm.Error` untuk permintaan yang mengalami galat, dibatalkan, kedaluwarsa, atau
++         yang jawabannya tidak cocok dengan skema. Batch seharusnya sudah `Ended`; memunculkan
++         `Llm.Error` jika hasilnya belum tersedia.
++   entry #model   identifier model, sebagaimana diberikan kepada `Anthropic(model, key)`
++   entry #system   prompt sistem yang ditetapkan oleh `#prompted`, atau `Unset`
++   entry #settings   `Llm.Settings` yang telah dibangun oleh metode-metode penyetelan
++   entry #priming   riwayat awal setiap sesi yang dibuka pada nilai ini
++   entry #tools   tool yang diiklankan pada setiap giliran, ditetapkan oleh `#tooled`
++   entry #cached   apakah prompt sistem ditandai sebagai breakpoint cache prompt
++   entry #prompted   salinan dengan prompt sistem
++       Prompt sistem berpindah di luar list pesan, sebagaimana diterima Messages API.
++   entry #caching   salinan yang prompt sistemnya menjadi breakpoint cache prompt
++       Mengirim prompt sistem sebagai blok konten dengan kontrol cache sementara, sehingga
++       setiap permintaan yang memakainya bersama — setiap giliran dalam sesi panjang, atau
++       setiap permintaan dalam batch — membaca prefiks dari cache penyedia;
++       `Llm.Usage#cacheRead` pada setiap balasan melaporkan seberapa banyak yang dibaca. Hanya
++       bermakna setelah `#prompted`.
++   entry #limit   salinan dengan jumlah maksimum token output
++       Dikirim sebagai `max_tokens`; 4096 dikirim bila metode ini belum dipanggil, karena format
++       transmisi mewajibkan sebuah nilai.
++   entry #warmth   salinan dengan temperatur sampling
++   entry #sampling   salinan dengan ambang nucleus sampling (`top_p`)
++   entry #stopping   salinan dengan urutan berhenti
++       Balasan yang berakhir pada salah satunya memiliki `Llm.Stop.Sequence(text)` sebagai
++       alasan berhentinya.
++   entry #iterating   salinan dengan batas round trip loop tool per `ask`; 16 kecuali ditetapkan
++   entry #primed   salinan yang sesi-sesinya dimulai dengan riwayat yang diberikan
++       Memutar ulang transkrip: pesan-pesannya dikirim bersama setiap giliran dan tidak berbiaya
++       sampai saat itu. `Llm.Session#record` menambahkannya ke satu sesi saja.
++   entry #tooled   salinan yang mengiklankan `Llm.Tool` yang diberikan pada setiap giliran
++       Hanya spesifikasi: tanpa `Toolkit` yang diberikan untuk menjalankannya, balasan
++       `ToolCall` dikembalikan kepada pemanggil. `Toolkit` yang diberikan di dalam blok sesi
++       menawarkan tool-nya sendiri sebagai tambahan.
++   entry #on   salinan yang menuju base URL yang berbeda
++       Untuk proksi atau gateway yang berbicara dengan Messages API; bawaannya
+
+% 0 1 0 0f37704a55c932741e6ea38f30e995a8
+
+@ 0 10 0 1cbbbdf3209ceab9152e01c7ef7d3501
++   entry #versioned   salinan yang mengirim header `anthropic-version` yang berbeda; bawaannya `2023-06-01`
++   entry #trying   salinan yang mengirim header `anthropic-beta`, untuk ikut serta dalam fitur beta
++   entry #elicitAll   mengirimkan banyak pertanyaan terstruktur sebagai satu batch, dijawab kemudian dengan separuh harga
++       `claude.elicitAll[T](requests)` membuat satu pertukaran per `Llm.Request` — prompt
++       sistem, priming dan pengaturan nilai ini, prompt permintaan sebagai giliran pengguna,
++       dan skema yang diturunkan dari `T` sebagai format balasan — dan mengirimkannya ke Message
++       Batches API, dengan mengembalikan `Anthropic.Batch[T]` dalam keadaan awal `Processing`.
++       Membutuhkan `T is Schematic over JsonSchema` dan `T is Json.Decodable`, ditambah
++       kapabilitas HTTP dan `Tactic[Llm.Error]`. Identifier setiap permintaan sebaiknya berasal
++       dari `Llm.Id.request`, yang menerapkan aturan `custom_id` sebelum apa pun dikirim.
+
+% 2 1 0 03c70606ea6d287511af51d87fcc32d7
+
+% 3 1 0 1793dc8177b5df3e0c686ca365f0a686
+
+% 4 1 0 0e4433491cdb726815e38b6652a988de
+
+% 0 1 0 067307a8571ceaaf1ea33b4f93e4d0bb
+
+% 0 1 0 095be59ba3dbc64608558d5e719c4742
+
+% 1 1 0 1add633bb4a706a61c1f5f0a77c984e6
+
+@ 0 4 0 0be6834c97fc5a9912459cbb9ca09d50
++   entry #batch   batch yang dikirimkan sebelumnya, dalam proses ini atau proses lain, ditemukan kembali dengan identifiernya
++       `claude.batch[T](id)` mengambil status dan jumlah terkini batch; `T` adalah tipe hasil
++       dekode jawabannya, yang harus disebutkan ulang oleh pemanggil, karena penyedia tidak
++       mencatatnya. Memunculkan `Llm.Error(NotFound)` untuk identifier yang tidak dikenal.
+
+% 2 1 0 0da62be8d01da15515ad454ba8267fd1
+
+% 3 1 0 05399789c1d434a113090661d43c9f9b
+
+% 4 1 0 009d11ab1a74ae1b02381547a108eea2
+
+% 0 1 0 12cbe99612b511ee1c2852aa7d0f619b
+
+% 0 1 0 024fa6aa49b4f9af0fa06627da89627f
+
+% 1 1 0 056c1448f3b4b1d018f0118fc1880e9a
+
+@ 0 5 0 1bd967568d531d231a699ec0cc657d25
++   entry #countTokens   token input yang akan dihabiskan sebuah calon percakapan, tanpa menjalankannya
++       `claude.countTokens(messages, system)` memanggil endpoint `count_tokens` dengan model
++       ini, pesan-pesan itu dan prompt sistem opsional, lalu mengembalikan jumlahnya, sehingga
++       program dapat memutuskan apakah sebuah dokumen muat sebelum mengirimkannya. Memunculkan
++       `Llm.Error(Malformed)` jika jumlah itu tidak ada dalam balasan.
+
+% 2 1 0 0c87c1edc6f655be0c6632a2bb3d5be9
+
+% 3 1 0 0ea4427d0fa9f30c08b464a939b06cc0
+
+% 4 1 0 0d92da99dfee6a600714efab36163ee4
+
+% 0 1 0 1c32bc395aa33fef1b1c70afccbc256e
+
+% 1 1 0 0d26d47b2d87937d1dd8a87296011b18
+
+@ 0 1 0 14db2b0b03a14cc31de8675206312ef4
++ entry .OpenAI   model pada Chat Completions API milik OpenAI, atau server kompatibel mana pun: nilai murni yang dapat dipakai ulang
+
+% 1 1 0 17d65b15f17d1a15174ff1ee77a331ac
+
+@ 0 6 0 1685369bb92ae4960f1429986a55d99d
++       `OpenAI(model, key)` menyebutkan sebuah model di `api.openai.com`;
++       `OpenAI.compatible(base, model, key)` menyebutkan model pada server mana pun yang
++       berbicara dengan format transmisi yang sama — vLLM, Ollama, Groq, Mistral dan lainnya —
++       di mana hanya base URL yang berubah dan server lokal mungkin sama sekali tidak memerlukan
++       kunci. Metode penyetelan mengembalikan nilai baru, dan nilai ini adalah sasaran `session`
++       melalui given `.sessional`. `#responses` adalah model yang sama yang diajak bicara
++       melalui Responses API milik OpenAI.
+
+% 2 1 0 063c93ea81107ce81f4341efcdeff2c0
+
+% 3 1 0 1f2feabd0b38bee501c61da8f5f04068
+
+% 0 1 0 0268e78af5d8b7080f627bfe926470d8
+
+% 0 1 0 1effdcf42ed612770502c97b531db29c
+
+% 1 1 0 0b0b46f061872dfa1be0cd7e929b1635
+
+% 3 1 0 085dba25b90fd7ab07195b35c7988c91
+
+% 4 1 0 0223be501bc339da1462ef227186bee0
+
+% 5 1 0 1762383177b7f9be1281911bd18c2cf4
+
+% 0 1 0 1cf4962429aefc73031d404f8ee1f5bf
+
+% 1 1 0 14147f325063245319ef7ce1ab822df4
+
+% 2 1 0 16d35a77d18518c3182e9e19aadb134a
+
+@ 0 6 0 046dd9d855ec81ac0ab4e7a8222c73fb
++       Kunci, bila ada, dikirim sebagai bearer token; prompt sistem menjadi pesan `system` di
++       awal; permintaan yang di-stream meminta chunk penggunaan terakhir; argumen pemanggilan
++       tool, yang dibawa format transmisi ini sebagai string JSON, diurai menjadi `Json`. Dialek
++       Chat tidak `structured`, sehingga `solicit[T]` memaksakan pemanggilan ke tool sintetis
++       `answer`. Blok `Document` tidak memiliki bentuk pada format transmisi ini dan dibuang.
++       Kelas ini bukan case class, sehingga `OpenAI(…)` bertipe `OpenAI` biasa, yang dicocokkan
++       oleh instans `Sessional`.
+
+% 1 1 0 150ad11f0d76d2121c0507fa9c5a16b4
+
+% 0 1 0 1d88f035b58ea0981fc4d961cb8c5951
+
+@ 0 6 0 02f64d8e14618c851ff1b20449da0111
++   entry .apply   `OpenAI(model, key)`: model pada `api.openai.com/v1`, tanpa pengaturan lain
++   entry .compatible   `OpenAI.compatible(base, model, key)`: format transmisi yang sama pada server lain, kuncinya opsional
++       `OpenAI.compatible(url"http://localhost:11434/v1", t"llama3")` untuk server lokal tanpa
++       kunci; dengan kunci, kunci itu dikirim sebagai bearer token. Endpoint dialamatkan di
++       bawah base, sehingga base mencakup `/v1` bila server mengharapkannya.
++   entry .Sessional   instans `Sessional` yang membuka `Llm.Session` pada nilai `OpenAI`
+
+% 1 1 0 09a88b3614a16ddf0f0bf24a2f15fbd4
+
+@ 0 4 0 12e9157f13dc3434053d8eeb5a10c663
++         Kelas di balik `.sessional`: `Self` adalah `OpenAI`, `Result` adalah `Llm.Session^`
++         yang baru, dan `session(target)(block)` membangun dialek Chat Completions dari
++         kapabilitas HTTP dan taktik dalam cakupan lalu meminjamkan sesi di atasnya kepada blok,
++         yang tidak dapat mengembalikannya.
+
+% 0 1 0 0827f0834d7e5c941ce365dcf172c48f
+
+@ 0 7 0 1ccb0768df9082561d866ee1531c5a0c
++     entry #Result   `Llm.Session^`, handle sesi baru yang diterima blok
++     entry #session   membuka sesi pada target dan menjalankan blok dengannya
++   entry .sessional   given yang membuat `openai.session: …` dapat di-resolve
++       Berada dalam cakupan implisit melalui objek pendamping; membutuhkan `Online`,
++       `Http.Backend`, `Http.Event is Loggable`, `Tactic[Llm.Error]` dan `Diagnostics` di
++       tempat `session` dipanggil.
++   entry .Responses   nilai `OpenAI` yang diajak bicara melalui Responses API alih-alih Chat Completions
+
+% 1 1 0 00c53c00723a75100e5bb3a51488dd2a
+
+@ 0 7 0 009f560b3cb1a098014e418fd9680008
++         Diperoleh dengan `OpenAI(model, key).responses`: kredensial, model dan kenop yang sama,
++         dengan bentuk transmisi yang berbeda — input berbasis item, dengan prompt sistem
++         sebagai `instructions`, dan peristiwa streaming semantik. Nilai ini adalah sasaran
++         `session` melalui `.sessional`-nya sendiri. Riwayat diputar ulang oleh klien pada
++         setiap giliran, seperti pada setiap dialek lain; item penalaran dalam output dibuang,
++         penolakan menjadi teks, dan item lain apa pun disimpan sebagai
++         `Llm.Content.Opaque("openai-responses", …)`. Seperti dialek Chat, dialek ini tidak
++         `structured`, sehingga `solicit[T]` memaksakan tool `answer`.
+
+% 2 1 0 19bd1f9b7f12479319c921c47e81722d
+
+% 3 1 0 1719375c1ba8aff70b2c85837b39707a
+
+% 4 1 0 02b86181baba1f9a18d1f9dd6008ae8f
+
+% 0 1 0 0d4a8e2c32e24c5a0bb1f50cac6a39b8
+
+% 0 1 0 10bc1dbd9859df4900faf70d53068fd1
+
+% 1 1 0 1738c5072f447a711a458c09688a1ef6
+
+@ 0 3 0 1f4f520bdc3b330e04ba8bfc8a1c16c0
++         Nilai ini tidak memiliki metode penyetelan sendiri: konfigurasikan nilai `OpenAI`
++         terlebih dahulu, lalu ambil `responses`.
++     entry .Sessional   instans `Sessional` yang membuka `Llm.Session` pada nilai `Responses`
+
+% 1 1 0 1c4be54c1883d9441ee5a728213fdecf
+
+@ 0 2 0 0fc566a1e9983ed1004ae887383a0755
++           `Self` adalah `OpenAI.Responses`, `Result` adalah `Llm.Session^` yang baru;
++           `session` membangun dialek Responses di atas pengaturan nilai `OpenAI` yang
++           mendasarinya.
+
+% 0 1 0 1e8992b55d351e9c068f591429661e24
+
+@ 0 21 0 10e3753dd10cf8df0a05b92be55c0b2e
++       entry #Result   `Llm.Session^`, handle sesi baru yang diterima blok
++       entry #session   membuka sesi pada target dan menjalankan blok dengannya
++     entry .sessional   given yang membuat `openai.responses.session: …` dapat di-resolve
++         Berada dalam cakupan implisit melalui objek pendamping; membutuhkan `Online`,
++         `Http.Backend`, `Http.Event is Loggable`, `Tactic[Llm.Error]` dan `Diagnostics` yang
++         sama seperti `OpenAI.sessional`.
++   entry #model   identifier model
++   entry #system   prompt sistem yang ditetapkan oleh `#prompted`, atau `Unset`
++   entry #settings   `Llm.Settings` yang telah dibangun oleh metode-metode penyetelan
++   entry #priming   riwayat awal setiap sesi yang dibuka pada nilai ini
++   entry #tools   tool yang diiklankan pada setiap giliran, ditetapkan oleh `#tooled`
++   entry #prompted   salinan dengan prompt sistem, dikirim sebagai pesan `system` di awal
++   entry #limit   salinan dengan jumlah maksimum token output (`max_completion_tokens`)
++   entry #warmth   salinan dengan temperatur sampling
++   entry #sampling   salinan dengan ambang nucleus sampling (`top_p`)
++   entry #stopping   salinan dengan urutan berhenti
++   entry #iterating   salinan dengan batas round trip loop tool per `ask`; 16 kecuali ditetapkan
++   entry #primed   salinan yang sesi-sesinya dimulai dengan riwayat yang diberikan
++   entry #tooled   salinan yang mengiklankan `Llm.Tool` yang diberikan pada setiap giliran, tanpa menjalankannya
++   entry #responses   model, kredensial dan kenop yang sama melalui Responses API
++       Mengembalikan `OpenAI.Responses`, yang `session`-nya berbicara dengan `/responses`
++       alih-alih `/chat/completions`.
+
+@ 0 1 0 1b9c7f3c7b4e55901327e61ede1c471f
++ entry .Gemini   model pada Gemini API milik Google: nilai murni yang dapat dipakai ulang untuk membuka sesi
+
+% 1 1 0 0fe36609ff7f1c650f6a2adc5d04fdff
+
+@ 0 3 0 13c4237550635214156dce5688cc8d5e
++       `Gemini(model, key)` menyebutkan model pada `generativelanguage.googleapis.com` dan
++       membawa kunci API, yang dikirim sebagai header `x-goog-api-key`. Metode penyetelan
++       mengembalikan nilai baru, dan nilai ini adalah sasaran `session` melalui given
++       `.sessional`.
+
+% 2 1 0 084212456aeeb7570267367d5eb24668
+
+% 3 1 0 11362361574c781719a75163b2589e45
+
+% 0 1 0 04a8a4f725ffae37110330eed5d631e2
+
+% 1 1 0 09e9b93585371aba10ec74fec5d8fa47
+
+% 3 1 0 03d1ae2b5914394a14c9d9e32c7c4516
+
+% 4 1 0 18221b1f74ab97320bec358811581e3c
+
+% 5 1 0 0dfc875be2c07f2c12c52de5286d165f
+
+% 0 1 0 134903c3683bde35037213251c412318
+
+% 1 1 0 0f47a5768d211f5b1c8ac1b112843c5c
+
+% 2 1 0 1fa3c28c68c026940b19fb052ef7ec33
+
+@ 0 9 0 0d652da7f65cb96919c91c39d9c21e56
++       Konvensi format transmisinya diterjemahkan: prompt sistem menjadi instruksi sistem, peran
++       asisten adalah `model`, balasan yang berisi pemanggilan fungsi adalah
++       `Llm.Stop.ToolCall` meskipun API menyatakan bahwa ia berhenti secara normal, pemblokiran
++       karena keamanan atau resitasi adalah `Llm.Stop.Filtered(code)`, dan jumlah token
++       penalaran dilaporkan sebagai `Llm.Usage#reasoning`. Pemanggilan fungsi tidak membawa
++       identifier pada format transmisi ini, sehingga id blok `ToolUse` adalah nama tool, dan
++       `ToolResult` merujuk pemanggilannya dengan nama itu. Dialek ini tidak `structured`,
++       sehingga `solicit[T]` memaksakan pemanggilan ke tool sintetis `answer`. Kelas ini bukan
++       case class, sehingga `Gemini(…)` bertipe `Gemini` biasa, yang dicocokkan oleh instans
++       `Sessional`.
+
+% 1 1 0 1bb02ee5cc918df90c66188f38d44a91
+
+@ 0 4 0 191a47d6df8236501ffe867028bb3c74
++   entry .apply   `Gemini(model, key)`: model pada `generativelanguage.googleapis.com`, tanpa pengaturan lain
++   entry .xGoogApiKey   direktif header `x-goog-api-key`, sehingga `xGoogApiKey = key` menyebutkannya dalam permintaan HTTP
++       Berada dalam cakupan implisit melalui objek pendamping.
++   entry .Sessional   instans `Sessional` yang membuka `Llm.Session` pada nilai `Gemini`
+
+% 1 1 0 1a19009c9e79c3ed00d3e8426578245d
+
+@ 0 3 0 1e4cb4cc152c70fd0c225d900833c0fe
++         Kelas di balik `.sessional`: `Self` adalah `Gemini`, `Result` adalah `Llm.Session^`
++         yang baru, dan `session(target)(block)` membangun dialek Gemini dari kapabilitas HTTP
++         dan taktik dalam cakupan lalu meminjamkan sesi di atasnya kepada blok, yang tidak dapat
++         mengembalikannya.
+
+% 0 1 0 03359daed869bd48052a7a2447c8763c
+
+@ 0 22 0 13d9764a2f9bbe330d1da7d43a51cc6f
++     entry #Result   `Llm.Session^`, handle sesi baru yang diterima blok
++     entry #session   membuka sesi pada target dan menjalankan blok dengannya
++   entry .sessional   given yang membuat `gemini.session: …` dapat di-resolve
++       Berada dalam cakupan implisit melalui objek pendamping; membutuhkan `Online`,
++       `Http.Backend`, `Http.Event is Loggable`, `Tactic[Llm.Error]` dan `Diagnostics` di
++       tempat `session` dipanggil.
++   entry #model   identifier model, yang dialamatkan dalam path endpoint
++   entry #system   prompt sistem yang ditetapkan oleh `#prompted`, atau `Unset`
++   entry #settings   `Llm.Settings` yang telah dibangun oleh metode-metode penyetelan
++   entry #priming   riwayat awal setiap sesi yang dibuka pada nilai ini
++   entry #tools   tool yang diiklankan pada setiap giliran, ditetapkan oleh `#tooled`
++   entry #prompted   salinan dengan prompt sistem, dikirim sebagai instruksi sistem
++   entry #limit   salinan dengan jumlah maksimum token output (`maxOutputTokens`)
++   entry #warmth   salinan dengan temperatur sampling
++   entry #sampling   salinan dengan ambang nucleus sampling (`topP`)
++   entry #stopping   salinan dengan urutan berhenti
++   entry #iterating   salinan dengan batas round trip loop tool per `ask`; 16 kecuali ditetapkan
++   entry #primed   salinan yang sesi-sesinya dimulai dengan riwayat yang diberikan
++   entry #tooled   salinan yang mengiklankan `Llm.Tool` yang diberikan pada setiap giliran, tanpa menjalankannya
++   entry #on   salinan yang menuju base URL yang berbeda
++       Untuk proksi atau gateway yang berbicara dengan Gemini API; path `v1beta/models/…`
++       ditambahkan di bawahnya.

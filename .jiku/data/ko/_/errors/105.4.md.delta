@@ -1,0 +1,58 @@
+jiku 2 language
+
+% 0 1 0 0175068990ac4ec90175f87c94d87198
+
+@ 0 1 0 082d27b5813492f414cda6558a358c0b
++ Enigmatic이 DER로 인코딩된 ASN.1 값을 읽을 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 10 0 17415dccb299e5c9142cc15cf69c24c0
++ DER(Distinguished Encoding Rules)는 BER의 정규 부분집합으로, 모든 값에 유효한 인코딩이
++ 정확히 하나 있습니다. Enigmatic의 디코더는 엄격하므로, BER은 허용하지만 DER은 허용하지 않는
++ 것(무한 길이, 필요 이상으로 긴 길이와 태그 번호, 최소가 아닌 정수, 구성형 문자열, 정렬되지
++ 않은 집합)은 용인할 대상이 아니라 오류입니다. 이 엄격함 덕분에 읽어 들인 값을 원래의
++ 바이트로 다시 인코딩할 수 있으며, 인증서의 `TBSCertificate`에 대한 서명 검증이 바로 여기에
++ 의존합니다. 메시지는 `could not process the ASN.1 value because $reason`이며, 모든 사유에는
++ 문제가 발견된 바이트 오프셋이 담깁니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 24 0 0a1e3ba2a4d9ab901c74026ef83dbfd4
++ column  코드
++ column  사유
++ column  의미
++ column  메시지
++ column  해결 방법
++ row  `↯/s.105.4.1`  `Truncated`  현재 값이 끝나기 전에 입력이 끝남.  `[↯/s.105.4.1] could not process the ASN.1 value because the input was truncated at byte 42`  입력이 완전한지 확인함. 잘린 PEM 본문이나 잘못된 오프셋에서 읽은 길이 접두사가 흔한 원인임.
++ row  `↯/s.105.4.2`  `IndefiniteLength`  값이 DER이 금지하는 BER의 무한 길이 형식을 씀.  `[↯/s.105.4.2] could not process the ASN.1 value because an indefinite length was found at byte 1`  입력을 DER로 다시 인코딩함. `openssl asn1parse`로 무한 길이가 있는 곳을 볼 수 있음.
++ row  `↯/s.105.4.3`  `NonMinimalLength`  길이가 가능한 가장 적은 바이트로 쓰이지 않음. 128 미만의 길이에 긴 형식을 썼거나, 첫 바이트가 0임.  `[↯/s.105.4.3] could not process the ASN.1 value because an overlong length was found at byte 1`  입력을 DER로 다시 인코딩함.
++ row  `↯/s.105.4.4`  `NonMinimalTag`  31 미만의 태그 번호를 높은 태그 번호 형식으로 썼거나, 높은 태그 번호의 첫 그룹이 0임.  `[↯/s.105.4.4] could not process the ASN.1 value because an overlong tag number was found at byte 1`  입력을 DER로 다시 인코딩함.
++ row  `↯/s.105.4.5`  `NonMinimalInteger`  정수 앞에 불필요한 `0x00` 또는 `0xFF` 바이트가 있음. DER은 가장 짧은 2의 보수 표현을 요구함.  `[↯/s.105.4.5] could not process the ASN.1 value because an overlong integer was found at byte 0`  입력을 DER로 다시 인코딩함.
++ row  `↯/s.105.4.6`  `EmptyInteger`  정수에 내용 옥텟이 없음. ASN.1은 최소 하나를 요구함.  `[↯/s.105.4.6] could not process the ASN.1 value because an integer with no content was found at byte 0`  입력을 만든 쪽을 확인함. 0은 단일 바이트 `0x00`으로 인코딩해야 함.
++ row  `↯/s.105.4.7`  `Overflow`  길이나 태그 번호가 너무 커서 표현할 수 없음. 4바이트보다 많이 필요한 길이, `Int.MaxValue`보다 큰 길이, `Int.MaxValue`보다 큰 태그 번호 등.  `[↯/s.105.4.7] could not process the ASN.1 value because an unrepresentable length was found at byte 1`  이렇게 큰 값은 거의 언제나 입력이 아예 DER이 아니거나 잘못된 오프셋에서 파싱을 시작했다는 신호임.
++ row  `↯/s.105.4.8`  `Trailing`  완전한 값을 읽었지만 그 뒤에 바이트가 남음. DER 문서에는 값이 정확히 하나 있음.  `[↯/s.105.4.8] could not process the ASN.1 value because unexpected trailing bytes were found from byte 2`  인증서 체인처럼 입력에 여러 값이 이어 붙어 있다면 디코딩 전에 나눔.
++ row  `↯/s.105.4.9`  `InvalidUtf8`  문자열의 내용 옥텟이 유효한 UTF-8이 아님.  `[↯/s.105.4.9] could not process the ASN.1 value because invalid UTF-8 was found at byte 12`  원본 텍스트의 인코딩을 확인함. `UTF8String` 이외의 ASN.1 문자열 타입은 다른 문자 집합을 담을 수 있음.
++ row  `↯/s.105.4.10`  `ReservedTag`  X.690이 예약한 범용 태그 번호 0이 발견됨.  `[↯/s.105.4.10] could not process the ASN.1 value because the reserved tag number 0 was found at byte 0`  입력이 유효한 ASN.1이 아님. 값의 시작 위치에서 디코딩을 시작했는지 확인함.
++ row  `↯/s.105.4.11`  `BadOid`  객체 식별자의 형식이 잘못됨. 내용이 없거나, 마지막 하위 식별자의 연속 비트가 설정되었거나, 하위 식별자가 패딩 바이트 `0x80`으로 시작함.  `[↯/s.105.4.11] could not process the ASN.1 value because a malformed object identifier was found at byte 3`  입력을 DER로 다시 인코딩함.
++ row  `↯/s.105.4.12`  `OidArcOverflow`  객체 식별자 아크가 `Int`에 담기에 너무 큼. 이렇게 큰 아크는 UUID 아크 `2.25` 아래에서 나타나는데, Enigmatic의 `Asn1.ObjectId`는 아직 이를 모델링하지 않음.  `[↯/s.105.4.12] could not process the ASN.1 value because an arc too large for Int was found at byte 3`  당분간 값을 원시 바이트로 읽음. 더 넓은 아크는 계획된 확장임.
++ row  `↯/s.105.4.13`  `UnsortedSet`  `SET`의 멤버가 X.690 §11.6이 요구하는 대로 인코딩의 오름차순으로 되어 있지 않음.  `[↯/s.105.4.13] could not process the ASN.1 value because the set at byte 5 was not in ascending order`  입력을 DER로 다시 인코딩함. BER을 내보내는 인코더는 흔히 `SET` 멤버를 선언 순서대로 둠.
++ row  `↯/s.105.4.14`  `BadTime`  `UTCTime`이나 `GeneralizedTime`이 DER이 허용하는 유일한 형식(각각 `YYMMDDHHMMSSZ`와 `YYYYMMDDHHMMSSZ`)이 아니거나, 존재하지 않는 날짜를 가리킴.  `[↯/s.105.4.14] could not process the ASN.1 value because a malformed time value was found at byte 0`  입력을 DER로 다시 인코딩함. 소수점 이하 초, UTC로부터의 오프셋, 초 생략은 모두 금지됨.
++ row  `↯/s.105.4.15`  `BadBoolean`  불리언의 내용 옥텟이 `0x00`도 `0xFF`도 아님. BER은 0이 아닌 모든 바이트를 `true`로 허용하지만 DER은 그렇지 않음.  `[↯/s.105.4.15] could not process the ASN.1 value because a boolean with the content byte 1 was found at byte 0`  입력을 DER로 다시 인코딩함.
++ row  `↯/s.105.4.16`  `BadLength`  값의 길이가 그 타입이 허용하는 길이가 아님. 내용이 있는 `NULL`, 길이가 1이 아닌 불리언, 내용이 없는 `BIT STRING` 등.  `[↯/s.105.4.16] could not process the ASN.1 value because the tag 5 had the invalid length 1 at byte 0`  입력을 만든 쪽을 확인함.
++ row  `↯/s.105.4.17`  `BadUnusedBits`  `BIT STRING`의 첫 옥텟이 사용하지 않는 비트를 7개보다 많이 선언했거나, 빈 문자열에 사용하지 않는 비트를 선언했거나, 사용하지 않는다고 선언한 비트가 0이 아님.  `[↯/s.105.4.17] could not process the ASN.1 value because a bit string declaring 8 unused bits was found at byte 0`  입력을 DER로 다시 인코딩함.
++ row  `↯/s.105.4.18`  `NotPrimitive`  DER이 기본형으로 요구하는 타입(문자열 타입, 정수, `BIT STRING`, `OCTET STRING`, `NULL`, 객체 식별자, 두 시간 타입)이 구성형으로 인코딩됨.  `[↯/s.105.4.18] could not process the ASN.1 value because the tag 4 was encoded in constructed form at byte 0`  입력을 DER로 다시 인코딩함. 분할된(구성형) 문자열은 BER의 기능임.
++ row  `↯/s.105.4.19`  `NotConstructed`  `SEQUENCE`나 `SET`이 기본형으로 인코딩됨.  `[↯/s.105.4.19] could not process the ASN.1 value because the tag 16 was encoded in primitive form at byte 0`  입력이 유효한 ASN.1이 아님. 값의 시작 위치에서 디코딩을 시작했는지 확인함.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 3 0 07b83881075914fe1c1efc2980698422
++ - 소스: `lib/enigmatic/src/asn1/enigmatic.Asn1.scala`
++ - `↯/s.105.1` — DER 내용을 감싼 PEM 아머를 파싱할 수 없을 때 발생하는 `PemError`

@@ -1,0 +1,73 @@
+jiku 2 language
+
+% 0 1 0 09fbcbdae03a5ca4160f26a8aac8c980
+
+@ 0 1 0 140a0843629ce8ad000b7aca0f860cda
++ Enigmatic이 X.509 인증서를 만들 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 6 0 13cca1974cfbe8bf07752ba0d0dd89a0
++ 인증서 생성은 구조적으로는 유효하지만 어떤 검증기도 받아들이지 않을 인증서를 만들어 낼
++ 입력을 거부합니다. X.509가 허용하는 범위를 벗어난 일련번호, 결코 시작되지 않는 유효 기간,
++ 인코딩이 `SubjectPublicKeyInfo`가 아닌 키, 그 쌍에 할당된 객체 식별자가 없는 암호와
++ 다이제스트가 그렇습니다. 메시지는 `could not build the certificate because $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 13f2fc8bb3f129f51b3286c1a6a6888a
+
+@ 0 3 0 16ca40573160779407d7a418b13715f1
++ 암호와 주변 스코프의 `SignatureDigest` 조합에 해당하는 서명 알고리즘 객체 식별자가 없습니다.
++ RSA와 ECDSA에는 SHA-256, SHA-384, SHA-512에 대해서만 식별자가 할당되어 있습니다.
+
+@ 0 1 0 1e3541f31b0b2cea07832466a53fc17f
++ **예시.** `[↯/s.105.5.1] could not build the certificate because no signature algorithm is assigned to SHA1`
+
+@ 0 2 0 0e6d79dc6137c72a1917c733f541f398
++ **해결 방법.** 식별자가 있는 다이제스트 중 하나를 선택하십시오. 기본값인 SHA-256은 현재의
++ 모든 인증서 프로필이 의무화하는 것입니다.
+
+% 0 1 0 0e3b55bc87972f5619c65cd151e06819
+
+@ 0 2 0 013b4903dd15e17c1d7a70a431d43ee7
++ 키의 공개 부분이 DER `SubjectPublicKeyInfo`가 아니므로 인증서에 넣을 수 없습니다.
+
+@ 0 1 0 145083d0aa97c2e71805504b23f997cb
++ **예시.** `[↯/s.105.5.2] could not build the certificate because the public key was not a SubjectPublicKeyInfo`
+
+@ 0 2 0 1a6125439d32eb8d05d83319ac57335b
++ **해결 방법.** 이는 프로바이더가 `Crypto` 계약의 키 인코딩을 따르지 않는다는 뜻입니다.
++ 스코프에 어떤 프로바이더가 있는지 확인하십시오.
+
+% 0 1 0 0687947107d0cfa20c8c5b10dee7df02
+
+@ 0 2 0 04f2172e95419ae81cb809723a4a2bc9
++ 일련번호가 0이거나 음수였습니다. RFC 5280은 양의 정수를 요구합니다.
+
+@ 0 1 0 128703b3715221d419087741274c5711
++ **예시.** `[↯/s.105.5.3] could not build the certificate because the serial number was negative or zero`
+
+@ 0 2 0 0c4d9ea341a3aa5b01fce545c3e21ae9
++ **해결 방법.** 양의 일련번호를 사용하십시오. 인증 기관이라면 일련번호는 그 기관이 발급한
++ 인증서 사이에서 고유해야 합니다.
+
+% 0 1 0 0ca4125e71421fb70cbaf68a43c535e9
+
+@ 0 1 0 0bd7218162cbd6d70ddfb404c25a5a7b
++ 유효 기간의 끝이 시작보다 뒤가 아니었습니다.
+
+@ 0 1 0 1b374f263443b1431f1e13e6248298c6
++ **예시.** `[↯/s.105.5.4] could not build the certificate because the validity period ended before it began`
+
+@ 0 2 0 197a038feb19064d16a947f0dbfa3777
++ **해결 방법.** `notBefore ~ notAfter`처럼 앞선 순간을 먼저 두어 기간을 만드십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 3 0 1cfce0c752685a200ce00f0c359faa8f
++ - 소스: `lib/enigmatic/src/x509/enigmatic.Certificate.scala`
++ - `↯/s.105.4` — 인증서의 DER을 다시 읽을 수 없을 때 발생하는 `Asn1Error`

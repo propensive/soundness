@@ -1,0 +1,82 @@
+jiku 2 language
+
+% 0 1 0 15e6138b4d17655c05cb116ac5bc40be
+
+@ 0 1 0 0c317f1bccbd5c540db4dc02e817c466
++ Dirilis pada 15 November 2026, dengan 32 pull request sejak 0.75.0. Perubahan yang mengharuskan kode diperbarui dicantumkan dalam [catatan migrasi](https://github.com/propensive/soundness/blob/main/etc/migration/0.76.0.md).
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Umum
+
+@ 0 14 0 1e952956f9127589088cf132bee1df78
++ - Galat diidentifikasi dengan kode bolt, skema yang dipakai bersama oleh Soundness, Proscala, TEL, dan XEK: `↯/s.100.2.3` adalah varian ketiga dari galat kedua pustaka 100. `fulminate.Bolt` membaca dan menuliskannya, dan [halaman galat](../errors/modules.md) dinomori dengan kode-kode itu. ([#2493](https://github.com/propensive/soundness/pull/2493))
++ - Nama-nama yang mengklaim lebih daripada maknanya disarangkan di dalam pemiliknya: `TableCell`, `CompileEvent`, dan `AcpAgent` pindah ke dalam objek konsepnya masing-masing, kata tunggal seperti `Frame`, `Pane`, dan `Image` pindah ke bawah pemilik yang spesifik, dan tidak ada lagi nama yang diekspor oleh dua pustaka. ([#2484](https://github.com/propensive/soundness/pull/2484))
++ - Soundness dibangun dengan Proscala 1.1.3, yang memperbaiki regresi inliner pada 1.1.1, sehingga solusi sementara untuknya telah dihapus. ([#2494](https://github.com/propensive/soundness/pull/2494))
++ - Soundness dibangun dengan Proscala 1.1.4, yang memperbaiki tiga kesalahan dalam kompilasi ulang dari TASTy, sehingga solusi sementara untuknya telah dihapus. ([#2505](https://github.com/propensive/soundness/pull/2505))
++ - Setiap contoh dalam dokumentasi, tes, dan benchmark diambil dari Shakespeare, mengikuti [standar contoh](../standards/examples.md) yang baru. ([#2483](https://github.com/propensive/soundness/pull/2483))
++ - Setiap [tutorial](../soundness/modules/overview.md) ditulis ulang agar lebih jelas, dengan output setiap sampel ditampilkan di bawahnya, pesan kompiler sendiri untuk sampel yang gagal, dan glosarium istilah. ([#2467](https://github.com/propensive/soundness/pull/2467))
++ - Dokumentasi diterjemahkan ke dalam bahasa Prancis. ([#2496](https://github.com/propensive/soundness/pull/2496))
++ - Tabel-tabel dokumentasi ditulis sebagai tabel Fuel, sekitar 600 jumlahnya, masing-masing diperiksa terhadap kode sumber. ([#2439](https://github.com/propensive/soundness/pull/2439))
++ - Kode yang ditampilkan untuk beberapa pilihan, seperti kalender, hash, atau backend, menjadi satu blok dengan satu tab untuk setiap pilihan. ([#2441](https://github.com/propensive/soundness/pull/2441))
++ - Overlay API terkompilasi di bawah Fuel, yang memeriksa setiap komponen yang didokumentasikannya, termasuk komponen WASI, server OAuth, dan formulir. ([#2430](https://github.com/propensive/soundness/pull/2430))
++ - Tutorial, standar, peta jalan, halaman galat, dan catatan migrasi terkompilasi di bawah Fuel, yang sebelumnya melaporkan 433 galat di dalamnya dan sesudahnya 8. ([#2431](https://github.com/propensive/soundness/pull/2431))
++ - Tutorial [derivasi](../soundness/modules/derivation.md) kembali menuliskan operasi koleksi pada aturan-aturannya secara langsung di dalam body inline-nya. ([#2433](https://github.com/propensive/soundness/pull/2433))
++ - Tujuh kegagalan diperbaiki: dalam pengukuran teks, dalam notasi diagnostik CBOR, dalam `Catalog#apply`, dalam menjalankan language server, dalam `Introspect.syntax`, dalam URL dasar OpenAPI, dan dalam pesan kompiler tentang APK. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `make test` dan `make bench` membatasi paralelisme Mill, sehingga mesin 16 GB tidak lagi kehabisan memori saat membangun modul tes terbesar. ([#2470](https://github.com/propensive/soundness/pull/2470))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Inti
+
+@ 0 9 0 1b7c73854f61347f0593941402fb498a
++ - `deferRecover`, `deferMitigate`, `deferHandle`, dan `deferAccrue` menangani [galat](../soundness/modules/errors.md) di dalam body sebuah `inline def`, tempat `recover` dan kerabatnya tidak pernah dapat dikompilasi. ([#2440](https://github.com/propensive/soundness/pull/2440))
++ - Operasi yang memerlukan instans kontekstual, seperti `join`, `cut`, dan `to[List]`, bekerja di dalam body `inline def` sebagaimana di dalam `def` biasa, sehingga aturan [derivasi](../soundness/modules/derivation.md) dapat memakainya secara langsung. ([#2432](https://github.com/propensive/soundness/pull/2432))
++ - Parameter berulang sebuah metode diterima sebagai `List`, bukan `Seq`, melalui instans `Gatherable`. ([#2443](https://github.com/propensive/soundness/pull/2443))
++ - `sequence`, `traverse`, `compact`, dan `entire` bekerja pada setiap [koleksi](../soundness/modules/collections.md) Soundness, dan mengembalikan koleksi dengan jenis yang sama. ([#2442](https://github.com/propensive/soundness/pull/2442))
++ - [Stack trace](../soundness/modules/stack-traces.md) melakukan demangle terhadap setiap nama yang dibuat kompiler, dari satu tabel penanda. ([#2442](https://github.com/propensive/soundness/pull/2442))
++ - Adversaria menyisipkan (splice) [anotasi](../soundness/modules/annotations.md) persis seperti yang ditulis, sehingga anotasi yang argumennya tidak dapat dibangun ulang tidak lagi dibuang. ([#2487](https://github.com/propensive/soundness/pull/2487))
++ - Sebuah [UUID](../soundness/modules/uuid.md) harus memiliki bentuk kanonis 8-4-4-4-12, baik dalam literal `uuid"…"` maupun dalam `Uuid.parse`. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `strictLinefeedsLineSeparation` mengakhiri baris pada line feed dan mempertahankan carriage return sebagai teks. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `entire`, `border`, `dotted`, charset dan codepage ISO 8859-1, serta kalibrasi eksponensial diekspor melalui `import soundness.*`. ([#2486](https://github.com/propensive/soundness/pull/2486))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI dan sistem
+
+@ 0 2 0 14ab3b494146357314c9ab694c701abc
++ - `path.mapped` memetakan seluruh berkas secara read-only dan meminjamkan tampilan zero-copy atasnya, yang dibatasi pada bloknya oleh pemeriksaan capture, di JVM dan Scala Native. ([#2474](https://github.com/propensive/soundness/pull/2474))
++ - `path.own` mengambil kepemilikan eksklusif atas nama sebuah [berkas](../soundness/modules/filesystem.md) dan menerbitkan versi-versi imutabelnya secara atomik, sementara `path.published` membaca versi terkini tanpa pernah mengambil kunci (lock). ([#2476](https://github.com/propensive/soundness/pull/2476))
+
+% 0 1 0 05b414a1afc56e3b04af9457409734df
+
+@ 0 10 0 1fe0a693aae1d05c0ba60fa05d1e6958
++ - RaTEL, pengodean akses acak dari [TEL](../soundness/modules/tel.md), ditulis sebagai satu image dan dibaca di tempat dari berkas yang dipetakan ke memori, sehingga satu proses dapat menerbitkan sebuah dokumen dan proses lain dapat mencari rekaman-rekamannya tanpa mendekode sisanya. ([#2489](https://github.com/propensive/soundness/pull/2489))
++ - `Ratel.Provider` memberi tipe pada rekaman-rekaman sebuah image RaTEL berdasarkan skemanya, tanpa memerlukan case class untuk setiap rekaman. ([#2490](https://github.com/propensive/soundness/pull/2490))
++ - Tabel RaTEL dicari melalui indeks sekunder dengan path yang diakhiri sebuah penugasan, sebagaimana sebuah lens menamai apa yang diperbaruinya. ([#2494](https://github.com/propensive/soundness/pull/2494))
++ - Skema dari skema-skema `tels` naik ke 2.1.0, sehingga sebuah skema dapat mendeklarasikan tata letak penyimpanan yang dibutuhkan RaTEL: `width` dan `intern` sebuah skalar, serta path `index` sebuah field. ([#2477](https://github.com/propensive/soundness/pull/2477))
++ - Spesifikasi [rekaman](../soundness/modules/records.md) dapat dibaca dalam sebuah konteks, yang diminta oleh setiap anggota rekamannya, dan `Ratel.Provider` dibangun ulang di atasnya. ([#2491](https://github.com/propensive/soundness/pull/2491))
++ - Baris TEL yang diawali `!` setelah indentasinya mempertahankan `!`-nya. ([#2497](https://github.com/propensive/soundness/pull/2497))
++ - [Derivasi](../soundness/modules/derivation.md) codec me-resolve anotasinya saat diekspansi, dan menghitung konstantanya sekali saja, sehingga kompilasi sepertiga lebih cepat dan kode yang dihasilkan untuk setiap field jauh lebih kecil. ([#2475](https://github.com/propensive/soundness/pull/2475))
++ - [Pengodean basis](../soundness/modules/base-encoding.md) diperbaiki: uuencoding memiliki seluruh 64 karakter, oktal tidak lagi mendekode `=`, dan Base32 Crockford membaca `l` sebagai 1. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - Chunk [diff](../soundness/modules/diffing.md) yang langsung mengikuti chunk lain mendapat nomor baris yang benar saat diserialisasi. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `lowerDottedRedesignation` dan `lowerSlashedRedesignation` memberi header kolom [CSV](../soundness/modules/csv.md) nama yang dijanjikan oleh nama-nama metode itu. ([#2439](https://github.com/propensive/soundness/pull/2439))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Pengujian
+
+@ 0 2 0 027422e90da61ec60fe286523f4bfdc8
++ - Asersi yang gagal didiagnosis setelah kejadian, dari TASTy milik suite itu sendiri, dan ditampilkan sebagai pohon nilai-nilai antaranya yang dievaluasi pada nilai yang gagal. ([#2485](https://github.com/propensive/soundness/pull/2485))
++ - Probably mencatat [tes](../soundness/modules/testing.md) mana yang menjangkau kode mana, dengan mengompilasi ulang kelas dari TASTy yang sudah ada di classpath dengan sebuah probe di setiap metode dan cabang. ([#2488](https://github.com/propensive/soundness/pull/2488))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Alat
+
+@ 0 3 0 077dc85a0de212e012ea8e827b5b5c71
++ - Abscission, pustaka baru, menyusutkan sebuah classpath menjadi apa yang dijangkau oleh titik masuknya dengan mengompilasinya ulang dari TASTy, dan membuat JAR yang dapat dieksekusi yang lebih kecil. ([#2495](https://github.com/propensive/soundness/pull/2495))
++ - Setiap pelengkapan (completion) yang ditawarkan [kompiler](../soundness/modules/compiler.md) membawa namanya yang dikualifikasi dengan pemiliknya, sehingga sebuah REPL dapat mencarinya dalam dokumentasi. ([#2469](https://github.com/propensive/soundness/pull/2469))
++ - Kegagalan sesekali pada `restore --staged` milik Octogenarian terhadap repositori [git](../soundness/modules/git.md) telah diperbaiki. ([#2494](https://github.com/propensive/soundness/pull/2494))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 3 0 16324c5c04d2dbe71ea5a50cafdc9cc6
++ - [Tipe media](../soundness/modules/media-types.md) sebuah stream dideteksi melalui pencocokan pola, seperti `case Media["image/png"](png)`, dengan tingkat kepastian setiap deteksi dalam tipenya. ([#2468](https://github.com/propensive/soundness/pull/2468))
++ - Sufiks FastInfoset ditulis `fastinfoset`, sebagaimana didaftarkan oleh IANA. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `lineUp`, `lineDown`, `lineLeft`, dan `lineRight` milik Savagery melangkah ke arah yang dinamainya, dalam path [SVG](../soundness/modules/svg.md). ([#2486](https://github.com/propensive/soundness/pull/2486))

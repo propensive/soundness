@@ -1,0 +1,186 @@
+jiku 2 language
+
+@ 0 1 0 06243999aacdebca1046ca79b2e9d7b9
++ # Signature jujur
+
+@ 0 6 0 05a48d9403baa413163dbe62a380a680
++ Sebuah signature di Soundness mengatakan kebenaran, seluruh kebenaran, dan tidak lain selain
++ kebenaran tentang apa yang dibutuhkan sebuah operasi. Bagian yang terpenting adalah *tidak lain
++ selain*: sebuah signature tidak mendeklarasikan persyaratan apa pun kecuali persyaratan itu selalu
++ dibutuhkan. Sebuah typeclass mendeskripsikan satu-satunya kapabilitas yang diabstraksikannya, tanpa
++ memperluas metode-metodenya untuk mengakomodasi apa yang mungkin diinginkan suatu implementasi —
++ tidak ada parameter konteks "untuk berjaga-jaga", tidak ada galat yang dideklarasikan karena satu
++ implementasi dapat gagal.
+
+@ 0 8 0 050776059537a5f21ebabb954ea5dcc4
++ Persyaratan yang hanya dimiliki implementasi tertentu menjadi milik implementasi-implementasi itu.
++ Sebuah `given` mendeklarasikan di dalam signature-nya sendiri kapabilitas-kapabilitas yang menjadi
++ tumpuan implementasinya — instans yang didukung jaringan membutuhkan `Online`, instans yang dapat
++ gagal membutuhkan `Tactic` — dan persyaratan itu dipenuhi di tempat instans tersebut dipilih, tidak
++ dipaksakan pada typeclass dan setiap implementasi lainnya. Jadi persyaratan efektif sebuah metode
++ ditentukan oleh instans-instans yang benar-benar digunakannya: kode generik yang sama bersifat
++ murni dengan instans yang murni dan berjaringan dengan instans yang berjaringan, dan signature-nya
++ sendiri tidak mengklaim keduanya.
+
+@ 0 5 0 19082702522ce140151b159258ce26f0
++ Hasilnya adalah signature yang dapat dipercaya ke dua arah. Tidak ada yang dibutuhkan sebuah
++ operasi yang tersembunyi, sehingga pemanggil melihat biaya sebenarnya; dan tidak ada yang
++ dideklarasikannya yang tidak terpakai, sehingga sebuah persyaratan dalam signature selalu
++ bermakna. Typeclass yang minimal juga lebih mudah diimplementasikan — celah antara apa yang dituntut
++ sebuah antarmuka dan apa yang dibutuhkan sebagian besar implementasi persis merupakan asal mula
++ signature yang tidak jujur.
+
+@ 0 1 0 0d28bfa57dc178a50304b9d5357bae5a
++ ## Persyaratan ikut bersama instansnya
+
+@ 0 1 0 0e41017bf66db072143a9a63e7e34aa4
++ Sebuah typeclass hanya menyatakan apa yang diabstraksikannya:
+
+% 2 1 0 08511f38946741341bbbf25a2dfb526d
+
+% 3 1 0 190757efa6c1350e0d2c538315b96a61
+
+% 4 1 0 182f0d26b73fd2bf1a4948b33c9a9dd4
+
+% 0 1 0 02c7a26df30c501401305c4e011932e8
+
+% 0 1 0 179e46bbddd58b5718c8476807347cb6
+
+% 1 1 0 09f07a0a8270411015169f9365ad7e85
+
+@ 0 3 0 03b85a07d3ca79261d859371b061b0c8
++ Tanpa galat, tanpa konteks, tanpa kapabilitas — karena menampilkan sebuah nilai, secara umum, tidak
++ membutuhkan satu pun. Instans yang *memang* membutuhkan sesuatu mendeklarasikannya di dalam
++ signature-nya sendiri, di tempat hal itu benar:
+
+% 2 1 0 17b9f3afad580fd100610b38255e08fd
+
+% 3 1 0 0e7a270e06526271137ac9dcd3d8f10f
+
+% 0 1 0 03e13cd376d520e502eba14b435cf3f4
+
+% 1 1 0 05fa8d9217c170b60ac90a2b81c4d78c
+
+% 0 1 0 0576420aca7e7e5e1922ada5e9e10712
+
+% 1 1 0 0301648f5402448b0e9aaf57d6d004cc
+
+@ 0 3 0 1eb4fbfd17b3a20901a1a04d5eddc357
++ Konsekuensinya, persyaratan efektif kode generik ditentukan oleh instans-instans yang
++ di-resolve-nya. Fungsi yang sama bersifat murni ketika diberi instans yang murni dan dapat gagal
++ ketika diberi instans yang dapat gagal, dan signature-nya sendiri — secara jujur — tidak mengklaim
++ keduanya.
+
+@ 0 1 0 14c93dff3f1441dc0bcc6b31b8049d15
++ ## Seperti apa signature yang tidak jujur
+
+@ 0 2 0 12cc30a02acc2dec17ef1bd8aee97fe3
++ Mode kegagalannya mudah dikenali begitu diberi nama. Sebuah antarmuka diperluas agar implementasi
++ yang paling menuntut dapat masuk:
+
+% 2 1 0 1e7efb761f35b79d1c3c5271c7c51c76
+
+% 3 1 0 14b629fbe10a291d183c2a96bb44aaa5
+
+% 4 1 0 1a6b3e7bf3fe96fe0f953f448acc836a
+
+% 0 1 0 0727f4fb3a23969f0fc305662732b161
+
+% 0 1 0 16e69ac9995d45220388ca90409a8294
+
+% 1 1 0 011286b2edac3720076089c0a7c14268
+
+@ 0 3 0 16d30ec94ef4c4461cc98c4bbf2d793b
++ Satu implementasi mengambil skema melalui jaringan; satu lagi dapat gagal; jadi *antarmuka*-nya
++ membutuhkan keduanya, dan kini setiap pemanggil dari setiap codec harus menyediakan kapabilitas
++ `Online` dan strategi galat, terlepas dari apakah instans yang mereka gunakan membutuhkan salah
++ satunya.
+
+@ 0 5 0 0ccd8660e14c807304867b93771297c6
++ Ini lebih buruk daripada sekadar ketidaknyamanan. Signature tersebut berhenti membawa informasi:
++ pembaca yang melihat `Online` tidak lagi dapat menyimpulkan bahwa operasi itu menyentuh jaringan,
++ karena persyaratan itu ada untuk alasan yang mungkin tidak berlaku. Begitu beberapa persyaratan
++ diketahui palsu, tidak ada satu pun yang dapat dipercaya, dan disiplinnya runtuh.
+
+@ 0 1 0 1bbf1444ff9ae7e813bfb30914acccaa
++ ## Apa yang memang dibawa signature
+
+@ 0 1 0 09b0b4f11ecac9060fcc8dd1df39d4d2
++ Karena minimal, klausa-klausa yang *memang* ada memiliki makna:
+
+% 2 1 0 1b9c0c2072582f3313ab390678fd32bb
+
+% 3 1 0 0e43f4f614af615d05cbbf7dbbae4860
+
+% 4 1 0 1ed4edba580ed74604a1f8e82e2785d2
+
+% 0 1 0 018857ea871317110933c6faf344c891
+
+% 0 1 0 1ecb71c330c5f881087473b1f8518e17
+
+% 0 1 0 0e153cc65cba77c11a3d496a51bad7a4
+
+% 0 1 0 1969367c3b0bd78c082ca5e93302bda7
+
+% 1 1 0 12174855fc549fbe0659ccd5b8f2054e
+
+@ 0 1 0 1e03a2962898606107cba51ed2c04eaf
++ Setiap klausa membuat satu klaim:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 6 0 04e35d87f6c057221c6fa6843d9bec8c
++ column  Klausa
++ column  Berarti metode tersebut
++ row  `using Online`  menjangkau jaringan
++ row  `raises`  dapat gagal, dan menyatakan bagaimana
++ row  `logs`  memancarkan peristiwa bertipe itu, sehingga pemanggil tahu apa yang harus diarahkan ke mana
++ row  `using Monitor`  dapat menangguhkan strand pemanggil
+
+% 1 1 0 125abc22c916799009e53ae83ab12207
+
+@ 0 2 0 1c21f921c834a2a917fef31061bc918a
++ Metode yang tidak memiliki satu pun klausa ini tidak melakukan satu pun hal tersebut, dan itu
++ adalah klaim yang layak dapat dibuat.
+
+@ 0 1 0 1e7d385d16e6fa0f13a6c2a7d4909e82
++ ## Kejujuran tentang capture
+
+@ 0 4 0 02148923c21d21470b2aebc16f24e140
++ Ada ketidakjujuran yang lebih halus yang dapat dilakukan sebuah signature: mengembalikan nilai
++ yang diam-diam bergantung pada sesuatu yang bercakupan. Stream yang masih memegang berkas terbuka,
++ closure yang masih memegang handler galat — tipenya mengatakan `Stream[Text]` dan kebenarannya
++ adalah "sebuah stream, tetapi hanya selama berkas itu terbuka".
+
+@ 0 6 0 0a6594ecb32835f4187e2b96e8e5c0a4
++ [Pemeriksaan capture](capture-checking.md) menjadikan hal itu bagian dari signature juga. Tipe
++ sebuah nilai mencatat kapabilitas yang ditangkapnya, sehingga sebuah operasi tidak dapat diam-diam
++ mengembalikan sesuatu yang validitasnya lebih sempit daripada yang tersirat dari tipenya. Inilah
++ sebabnya prinsip kejujuran dan pemeriksaan capture saling melengkapi: yang satu menyangkut apa yang
++ *dibutuhkan* sebuah operasi, yang lain menyangkut apa yang menjadi *tumpuan* hasilnya, dan keduanya
++ merupakan kasus sebuah signature yang menyatakan seluruh kebenaran.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Apa biayanya
+
+@ 0 3 0 074cbc2bef00b976167e30cdcc717a22
++ **Instans membawa lebih banyak.** Mendorong persyaratan ke instans berarti instans-lah yang
++ mendeklarasikannya, dan signature instans yang dapat gagal lebih panjang daripada versi naifnya.
++ Pembaca yang diuntungkan adalah yang memanggil kode generik, bukan yang menulis instansnya.
+
+@ 0 4 0 16b1d044219973741b5eed38ca038ac2
++ **Persyaratan merambat.** Metode yang memanggil sesuatu yang membutuhkan `Online` harus
++ menyediakannya atau mendeklarasikannya. Itu adalah mekanisme yang bekerja — biaya dari signature
++ yang bermakna adalah bahwa signature itu harus dipelihara — tetapi artinya perubahan jauh di dalam
++ rantai pemanggilan dapat muncul di puncaknya.
+
+@ 0 5 0 1c9e03e016d626df186b6663a8c70eca
++ **Kegagalan resolusi bersifat tidak langsung.** Ketika instans yang dibutuhkan tidak ada, kompiler
++ melaporkan pencarian implisit yang gagal, bukan "operasi ini membutuhkan `Online`". Mengimpor
++ `explainMissingContext` mengubahnya menjadi diagnosis yang menyebutkan impor yang akan
++ memenuhinya, yang merupakan perbaikan bagi biaya yang jika tidak demikian akan jatuh tepat pada
++ orang-orang yang hendak dilayani oleh kejujuran itu.
+
+@ 0 2 0 07287f51d3dceaae098c1fe31ad3aff3
++ Lihat [konteks deklaratif](declarative-context.md) untuk bagaimana persyaratan itu disediakan, dan
++ [penanganan galat](error-handling.md) untuk yang paling umum di antaranya.

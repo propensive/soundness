@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 09935a9b7dfa3def05efc9931741e5ca
++ column  코드
++ column  사유
++ column  의미
++ column  메시지
++ column  해결 방법
++ row  `↯/s.132.1.1`  `BadSgrParameters`  SGR(Select Graphic Rendition) 매개변수 시퀀스가 올바르지 않음.  `↯/s.132.1.1 an ANSI escape code could not be handled because [38;9 is not a valid SGR parameter sequence`  이스케이프 시퀀스를 만든 쪽을 확인함. SGR 매개변수는 문서화된 범위 안의, 세미콜론으로 구분된 정수임.
++ row  `↯/s.132.1.2`  `BadCsiParameter`  CSI 명령이 받아들이는 값 밖의 매개변수를 받음.  `↯/s.132.1.2 an ANSI escape code could not be handled because 99 is not a valid CSI parameter for the H command`  매개변수를 그 명령에 허용된 범위로 제한함.
++ row  `↯/s.132.1.3`  `NonintegerSgrParameter`  숫자여야 하는 SGR 매개변수가 숫자가 아님.  `↯/s.132.1.3 an ANSI escape code could not be handled because abc is not a numerical SGR parameter`  SGR 시퀀스의 `;` 구분자 사이에는 숫자로만 된 매개변수만 내보냄.
++ row  `↯/s.132.1.4`  `BadColor`  256색 또는 팔레트 매개변수가 유효 범위 밖의 색 인덱스를 가리킴.  `↯/s.132.1.4 an ANSI escape code could not be handled because 300 is not a valid color number`  0에서 255 사이(기본 팔레트는 0에서 15 사이)의 색 인덱스를 사용함.
++ row  `↯/s.132.1.5`  `BadOscParameter`  OSC(Operating System Command)가 인식되지 않는 매개변수를 사용함.  `↯/s.132.1.5 an ANSI escape code could not be handled because 999 is not a recognized OSC parameter`  문서화된 집합의 OSC 매개변수를 사용함.
++ row  `↯/s.132.1.6`  `BadCsiCommand`  CSI 시퀀스의 종결 문자가 주어진 매개변수에 대해 인식되는 CSI 명령이 아님.  `↯/s.132.1.6 an ANSI escape code could not be handled because Z (with parameter 1) is not a valid CSI command`  해당 매개변수 집합에 대해 문서화된 CSI 최종 바이트를 사용함.
++ row  `↯/s.132.1.7`  `BadCsiEscape`  CSI 시퀀스 안에 허용되지 않는 문자가 나타남.  `↯/s.132.1.7 an ANSI escape code could not be handled because @ is not valid in a CSI escape sequence`  CSI 시퀀스에는 문서화된 중간 바이트와 매개변수 바이트만 허용됨. 시퀀스를 만든 쪽을 검토함.
++ row  `↯/s.132.1.8`  `BadFeEscape`  `ESC` 다음 문자가 올바른 Fe(C1) 이스케이프가 아님.  `↯/s.132.1.8 an ANSI escape code could not be handled because Q is not a valid Fe escape`  `ESC` 다음에 문서화된 C1 도입 문자(`[`, `]`, `P` 등)를 사용함.

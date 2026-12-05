@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 00543af9c2a3807e111626140b6fb5eb
++ 이것이 기여하는 규칙은 [불가능한 상태](impossible-states.md)를, 그런 리터럴을 만드는 방법은
++ [보간](/doc/soundness/modules/interpolation.md)을 보십시오.

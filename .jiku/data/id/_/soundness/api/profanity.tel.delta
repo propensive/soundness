@@ -1,0 +1,1366 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1e011ea158cf197909bd07fd93e181a5
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 075285b0bbf2513f083b127035e7f4f0
++ info   sesi terminal mode raw: tekanan tombol dan laporan terminal sebagai peristiwa bertipe, penyuntingan baris, dan menu
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 17a11c26eec487471037eccbbdbe8f9d
++     _Profanity_ adalah sisi input sebuah program terminal interaktif. Terminal melaporkan
++     segalanya — tekanan tombol, perubahan ukuran, perubahan fokus, tempelan, warna latar
++     belakangnya — sebagai escape sequence pada input standar, dan hanya dalam mode raw, yang harus
++     dimatikan lagi bagaimanapun program itu keluar. Profanity membatasi sesi mode raw pada sebuah
++     blok, mendekode input menjadi `Terminal.Event` bertipe, dan membangun penyuntingan baris serta
++     menu di atas stream peristiwa itu.
+
+@ 0 4 0 13c10f0f39147cd409678dd164cd957c
++     Sesinya adalah `interactive`. Di dalamnya, sebuah `Terminal` adalah kapabilitas kontekstual:
++     `Terminal#eventIterator`-nya menghasilkan peristiwa-peristiwa, `Terminal#stdio`-nya menulis ke
++     layar dengan lebar dan kedalaman warna terminal yang sebenarnya, dan pemeriksaan capture
++     mengurungnya di dalam blok, karena mode raw dan input standar dibongkar ketika blok berakhir.
+
+% 2 1 0 13959f646b55088d012f6e4d7bedcfa2
+
+% 3 1 0 1ac916edf41b973b1876ef86cebea8f6
+
+% 4 1 0 144e400af5b690c1026fc33bd4081058
+
+% 5 1 0 16b5fe680128a0721f2c6d78efd6998b
+
+% 0 1 0 0f78d076a2e1731e0b86593735a0f7a8
+
+% 0 1 0 19cd01961f0ca871033869efd334646a
+
+% 0 1 0 07c68d15da07179906837500c206b2b4
+
+% 0 1 0 044b0703a247bc140f10eeec8560f8cc
+
+% 0 1 0 0ac9a58fd2fa62eb05ce2a7347cfbd2e
+
+% 1 1 0 065cf98ea66657bf1d123006a33f8ec4
+
+@ 0 6 0 1ab1fac5768018051dbf7875cbe71d3a
++     Sebuah `Terminal.Event` adalah gabungan dari empat kosakata: sebuah `Keypress` clavichord
++     (sebuah karakter, tombol penyuntingan bernama, tombol fungsi, atau salah satunya yang ditekan
++     bersama `Shift`, `Alt`, `Ctrl`, atau `Meta`), laporan `Terminal.Info` dari terminal, sebuah
++     `Interrupt` (sinyal POSIX seperti `WINCH`), dan sebuah `WindowsSignal`. `Keyboard.Standard`
++     melakukan pendekodean, mencakup urutan tombol lama dan VT, parameter modifier, bentuk CSI-u
++     dari protokol keyboard kitty, bracketed paste, laporan fokus, laporan posisi kursor dan
++     ukuran, serta balasan warna latar belakang.
+
+@ 0 6 0 0a1e61fbc02331161b72f8e7549d16c7
++     Mode terminal opsional — bracketed paste, pelaporan fokus, pelacakan mouse, layar alternatif,
++     protokol keyboard kitty — adalah `Terminal.Feature` dalam paket `terminalFeatures`.
++     `interactive` menyalakan setiap fitur yang ada dalam cakupan untuk sesi itu dan mematikannya
++     lagi di akhir sesi, sehingga program memilih mode-modenya dengan mengimpor given-nya
++     **berdasarkan nama**: `import pkg.*` tidak mengimpor given. Paket `keyboards` juga memegang
++     dekoder-dekoder yang dapat dipilih sebuah program.
+
+@ 0 5 0 0d8a5cea46392c860fee414453520f79
++     Di atas stream peristiwa terdapat dua widget, masing-masing mesin keadaan murni (sebuah
++     peristiwa masuk, keadaan baru keluar) yang digerakkan oleh sebuah `Interaction` yang
++     menampilkannya: `LineEditor` untuk satu baris teks, atau beberapa, dan `SelectMenu` untuk
++     pilihan di antara opsi-opsi. Keduanya menggambar melalui sebuah `Board`, sehingga widget yang
++     sama ditampilkan inline di posisi kursor (`InlineBoard`), di seluruh terminal
++     (`TerminalBoard`), atau di dalam sebuah panel dari tata letak yang lebih besar.
+
+% 2 1 0 0635333a64a7584d10291e8b766a0b8b
+
+% 3 1 0 0901e1cbdeb5fd810434c40e6ab5a8ba
+
+% 4 1 0 08c7ddf91030909e063fea62c33ee343
+
+% 5 1 0 1f5e13c3e2667b501e3397c56b4acfb2
+
+% 0 1 0 145b8ff511bb47c1052048e226809213
+
+% 0 1 0 14a8e5cea526d0a70fde2d89956d4de2
+
+% 0 1 0 1e11ac88b364ed100165a0f926810ee3
+
+% 1 1 0 18d6b8e2cf3e400805af134574ba2bf8
+
+@ 0 4 0 0ef6eb59310bb480053fb2fe50179498
++     Sinyal mencapai sesi melalui `Console` tempat sesi itu berjalan: perubahan ukuran atau
++     pelanjutan diubah menjadi peristiwa, dan ukuran yang diukur oleh peluncur, jika ada, dicatat
++     secara langsung. Sebuah `Signal` membawa `Interrupt` atau `WindowsSignal` beserta apa pun yang
++     dilampirkan pengirimnya.
+
+@ 0 6 0 1f3c99b6cf79a09515240c3638d2d9f5
++     `interactive` memerlukan sebuah `Console` — yang disediakan blok `cli` milik exoskeleton,
++     baik program berjalan sebagai dirinya sendiri maupun di bawah daemon ethereal — serta sebuah
++     `Monitor`, sebuah `Probate`, sebuah `Environment`, dan sebuah `Tactic[Terminal.Error]`.
++     Pustaka ini adalah satu set sumber, `profanity.core`, untuk JVM: sesi menyetel mode raw
++     dengan menjalankan `stty`. Semuanya diekspor ke payung `soundness`, dan paket pilihan
++     `keyboards` dan `terminalFeatures` bergabung dengan paket milik payung itu sendiri.
+
+% 0 1 0 1e9daf8658f616a205c5a8814277d05f
+
+% 0 1 0 164a924f19667e0d1aeb87c70c2e0f46
+
+% 0 1 0 1992f2fed2cbfca508a83aabf3c8c62e
+
+% 0 1 0 0c217fa01a5dd684076bdf79351898fb
+
+% 0 1 0 1fb5f0ff4464cc3808339230f20795f9
+
+% 0 1 0 1a7f9eee164def8c05f4b12ebb2fba4f
+
+% 0 1 0 1797ecdbacccb8871a70287d860932f0
+
+@ 0 1 0 0309ae6e8c7cb468021728a23e63ec89
++ entry .interactive   menjalankan sebuah blok sebagai sesi terminal mode raw, dengan sebuah `Terminal` dalam konteks
+
+% 1 1 0 12e1d72fb4598cc805100ff75a769424
+
+@ 0 4 0 0e2079088f8b6cbd144d3c8ed9ae0e8d
++       `interactive(block)` membuat sebuah `Terminal`, menempatkan terminal dalam mode raw,
++       menerapkan setiap `Terminal.Feature` dalam cakupan, dan mengevaluasi blok itu dengan terminal
++       sebagai nilai kontekstual; ketika blok berakhir, bagaimanapun cara berakhirnya, ia mematikan
++       fitur-fitur itu dalam urutan terbalik, menutup input standar, menghentikan stream peristiwa,
++       dan menunggu pompa input selesai.
+
+% 2 1 0 1c95ecbc2ab2279d19c5296f5568e13c
+
+% 3 1 0 08399ea6e14d5e590b7b7790f51c2b58
+
+% 4 1 0 0e3108e323ac46d70319b22dcf3ee7cf
+
+% 0 1 0 1738c4feca27eb6517464ff992a96ccc
+
+% 2 1 0 18927299611a0e0003109cff53fce4d9
+
+% 3 1 0 084f34c8b617cf3e066def97a3204148
+
+% 0 1 0 0e3c7987cac67a1a159cdc68c5e4ca42
+
+% 0 1 0 0efb4d4e49657e700d6ec92362948b6b
+
+% 0 1 0 0afc87a990fda19b1b592a2ace02e9fa
+
+% 1 1 0 1eb1b2abdbe0e3bd146c6335fed94fde
+
+@ 0 8 0 0c54b43613e33b1e04017093322d8a6b
++       Mode raw disetel dengan `stty intr undef -echo icanon raw opost` ketika stream standar
++       `Console` adalah milik proses itu sendiri; di bawah daemon, yang stream-nya diteruskan dari
++       sebuah peluncur, peluncur sudah menyetel terminal klien dan tidak ada yang dijalankan. Mode
++       raw mematikan penanganan `Ctrl`+`C` oleh driver terminal, sehingga kombinasi itu tiba
++       sebagai tekanan tombol `Keypress.Ctrl('C')`, bukan sebagai sinyal. Begitu mode raw menyala,
++       sesi menanyakan ukuran terminal (`Terminal.reportSize`), karena shell tidak mengekspor
++       `LINES` dan `COLUMNS` secara bawaan; hingga balasannya tiba, terminal dianggap berukuran
++       80×24.
+
+@ 0 4 0 16296aad8732697f012eba0e90e578e1
++       Ia memerlukan sebuah `Console`, sebuah `Monitor`, dan sebuah `Probate` (pompa input adalah
++       tugas daemon), sebuah `Environment` (untuk `TERMINAL_BG`, `LINES`, dan `COLUMNS`), sebuah
++       `Every[Terminal.Feature]` (kosong ketika tidak ada fitur yang diimpor), dan sebuah
++       `Tactic[Terminal.Error]`, yang dimunculkan ketika `stty` gagal karena input standar bukan
++       terminal.
+
+@ 0 3 0 1e04850df658c5d70c0643427b6a17b7
++       `Terminal` adalah kapabilitas eksklusif, dan pemeriksaan capture mengurungnya di dalam blok:
++       ia tidak dapat dikembalikan, ditangkap oleh closure yang dikembalikan, atau disimpan dalam
++       variabel luar, karena sesi yang diwakilinya telah berakhir ketika blok berakhir.
+
+% 2 1 0 16db94b19a9b51270671efdf02f36f1a
+
+% 3 1 0 057463f463e273d212387068931f4771
+
+% 0 1 0 0b0f9e790a5ed17315d4a13383744d99
+
+% 0 1 0 09f4a7c7864fa0aa1d3617bc1372ac5d
+
+% 0 1 0 195ddc35616aa424028011286c89fc8a
+
+% 1 1 0 19d6ada385792aa518f4b6a9daf54307
+
+% 1 1 0 172b562cf38b82161af832dd8568d304
+
+% 0 1 0 06d7546c86dd8f8b0c343fe04ef2c488
+
+% 0 1 0 1a3f84fbf06c3fc31f8e5121189dd32c
+
+@ 0 7 0 0bed0163028dd0430c6536ada9d49057
++ entry .terminalStdio   stream standar yang disediakan sebuah `Terminal` dalam cakupan, sebagai `Stdio`
++     Given tingkat atas yang menjadikan `Terminal#stdio` sebagai `Stdio` di mana pun sebuah
++     `Terminal` berada dalam konteks, sehingga `Out.println` di dalam blok `interactive` menulis
++     melalui stream sesi itu, dengan termcap yang melaporkan dukungan ANSI, true color, dan lebar
++     terminal yang aktual. Ia adalah satu instans kanonis, bukan pilihan, sehingga merupakan given
++     bernama di tingkat atas paket. Ia diekspor oleh payung, dan karena `import soundness.*` tidak
++     mengimpor given, ia diimpor berdasarkan nama di tempat yang memerlukannya:
++     `import soundness.terminalStdio`.
+
+@ 0 1 0 0852c7454f8244550dcbbb7b027195cf
++ entry .Terminal   sesi terminal mode raw yang hidup: stream peristiwanya, ukurannya, dan stream outputnya
+
+% 1 1 0 10dec3ecf76792a0066b9e6818885cb5
+
+@ 0 5 0 1e0d81053e94f06802dfdc0d996f9d7e
++       Sebuah `Terminal` adalah kapabilitas yang dipinjamkan `interactive` kepada bloknya. Ia
++       memegang keadaan sesi: stream `Terminal.Event` yang didekode sebuah daemon pompa input dari
++       input standar, ukuran terminal seperti yang terakhir dilaporkan, apakah latar belakangnya
++       terang atau gelap, dan `Stdio` yang dipakai untuk menulis kepadanya. Ia adalah sebuah
++       `Interactivity[Terminal.Event]`, sehingga widget `LineEditor` dan `SelectMenu` mengambil
++       peristiwanya langsung darinya.
+
+% 2 1 0 07ab49492d70810b1bf4a7bc599bdd9d
+
+% 3 1 0 0c6394ca69db1139063e7d4e54a42cec
+
+% 4 1 0 15af882cbaf8ca1e0134ae5a6769b5b5
+
+% 5 1 0 14cce234f0d0b67b03e4d5191d1b7e7a
+
+% 0 1 0 04d77058a8531fb107e950ed8ad069e3
+
+% 1 1 0 15fc3aab607b025713da021e32502f3b
+
+% 0 1 0 1572f797828cdc0e0932c7affab5a461
+
+% 0 1 0 0e20f430687bde8d132708f2b68d92ef
+
+% 0 1 0 0a0f9bf770ee14ee19daf999875ec813
+
+% 1 1 0 0b4749ec995d363b0790d20389f92a0d
+
+@ 0 5 0 05d3f96179acefd009fca24773980abd
++       Ukurannya pertama-tama diambil dari termcap `Console` — di bawah daemon, peluncur telah
++       mengukur terminal klien — lalu dari `LINES` dan `COLUMNS`, dan diperbarui oleh setiap
++       laporan ukuran dan setiap sinyal perubahan ukuran; `#knownColumns` dan `#knownRows` memakai
++       80×24 sebagai cadangan selama ukurannya belum diketahui. `#mode` dibaca dari variabel
++       lingkungan `TERMINAL_BG` dan diperbarui oleh balasan yang diminta oleh
++       `terminalFeatures.backgroundColorFeature`.
+
+@ 0 5 0 14bed44cbe2faa8e02c2e452495c8d3a
++       Perubahan ukuran ditangani sepenuhnya: pada `WINCH` (atau `CONT`), sesi menanyakan posisi
++       kursor dan, jika sinyal itu tidak membawa ukuran baru, ukurannya juga. Stream peristiwa
++       menerima `Interrupt` seketika, sebuah `Terminal.Info.WindowSize` (seketika jika sinyal
++       membawa ukurannya, dan jika tidak, ketika terminal membalas), dan sebuah
++       `Terminal.Info.CursorPosition` yang memberi tahu renderer inline ke mana reflow memindahkan
++       bloknya.
+
+@ 0 2 0 144afd5c111de12d05b78cb59fedf890
++       `Terminal` hanya dibuat oleh `interactive`, yang juga membongkarnya; ia adalah kapabilitas
++       eksklusif, sehingga tidak dapat hidup lebih lama daripada blok tersebut.
+
+% 1 1 0 0cb4c9904eece3411239e8ddf77282ff
+
+% 0 1 0 09b462d82f78e8031aef48ee58c4df88
+
+% 1 1 0 04b9c35e9cb62b9001eb70d93f69e5ed
+
+% 0 1 0 10b1715f22a1535905ff3793a0bde2e1
+
+@ 0 12 0 1a77d356721ff24a04a282273b9e3b93
++   entry .reportSize   escape sequence yang menanyakan ukuran terminal
++       Menyimpan kursor, memindahkannya sejauh mungkin ke kanan dan ke bawah yang diizinkan
++       terminal, menanyakan posisinya, lalu memulihkannya: `\e7\e[4095C\e[4095B\e[6n\e8`.
++       Balasan terminal, yaitu laporan posisi kursor dari sudut kanan bawah, didekode sebagai
++       `Terminal.Info.WindowSize`. `interactive` mengirimkannya ketika sesi dimulai, dan
++       `terminalFeatures.terminalSizeFeature` adalah sequence ini sebagai sebuah fitur.
++   entry .anchorQuery   escape sequence yang menanyakan letak kursor: `\e[6n`
++       Perubahan ukuran mengirimkannya sebelum probe ukuran, agar renderer inline mengetahui ke
++       mana reflow terminal memindahkan sel tempat kursornya berada. Balasannya memiliki bentuk
++       yang sama dengan balasan probe ukuran; sesi membedakan keduanya berdasarkan urutan
++       pengirimannya, dan melaporkan yang ini sebagai `Terminal.Info.CursorPosition`.
++   entry .Error   dimunculkan ketika input standar tidak terhubung ke terminal
+
+% 1 1 0 119d8e695a3e36221161efa635866739
+
+@ 0 4 0 0444f5b599fbf2a50d88d641f0149ee9
++         Galat `↯/s.95.2`: _STDIN is not attached to a TTY_. Dimunculkan oleh `interactive` ketika
++         `stty` gagal menempatkan terminal dalam mode raw, seperti yang terjadi ketika input
++         program berupa pipe atau berkas.
++   entry .Feature   mode terminal yang dinyalakan dan dimatikan oleh sepasang escape sequence
+
+% 1 1 0 0ddb5b68a4c923ed0f525b7f8295cab3
+
+@ 0 7 0 05598ed316945ded0b59c8249f258b5f
++         `Feature` adalah sequence `#enable` dan sequence `#disable`: bracketed paste, pelaporan
++         fokus, pelacakan mouse, layar alternatif, protokol keyboard kitty. Fitur-fitur standar
++         adalah given di paket `terminalFeatures`, dan `interactive` men-summon setiap fitur
++         dalam cakupan sebagai `Every[Terminal.Feature]`, menyalakan masing-masing untuk sesi
++         dan mematikannya di akhir sesi, secara bersarang sehingga yang terakhir dinyalakan
++         adalah yang pertama dimatikan. Kueri sekali jalan, seperti untuk warna latar belakang
++         atau ukuran, memiliki `#disable` yang kosong.
+
+% 2 1 0 1662851680272ceb1401e3a06399365c
+
+% 3 1 0 13be9312c8bd094805a121dce373b8e1
+
+% 0 1 0 1dfc23811e46fff304eaf60957f87a63
+
+% 0 1 0 0bef6af9d3208dd60481bd78503e77dd
+
+% 1 1 0 1b6e6ef5de64f8f213ffed2806794a09
+
+@ 0 1 0 06468e20a8989d99003156463c355f62
++         Sebuah fitur juga dapat diterapkan di sekitar blok di dalam sesi, dengan `#apply`.
+
+% 0 1 0 188087308212848c139ffefd2492f848
+
+@ 0 5 0 0544507f22b49e4618b8d148144f4e07
++     entry #enable   escape sequence yang menyalakan mode
++     entry #disable   escape sequence yang mematikan mode; kosong untuk kueri sekali jalan
++     entry #apply   menjalankan blok dengan mode menyala, lalu mematikannya bagaimanapun blok berakhir
++         Memerlukan `Terminal` dalam konteks, yang melalui `Stdio`-nya sequence-sequence ditulis,
++         sehingga fitur hanya dapat diterapkan di dalam sesi `interactive`.
+
+% 2 1 0 1c29d21e3e243642166f16e649ab935a
+
+% 3 1 0 1a7117e86a4ce5e71da1ea0bec7cdf28
+
+% 4 1 0 1f4e6fb60a80dfc51c2718fe889e7d6f
+
+% 5 1 0 1db464497bdaa9321ff6a8eb205ebb49
+
+% 0 1 0 1a01abec6ff4315917ce134873ae30c3
+
+% 0 1 0 166c0eb9a13a78090f3230ee01a4475d
+
+% 1 1 0 1bf8368c424abbd9175b488323233a98
+
+@ 0 1 0 0d94f30fd94a83711ebb183ac315559f
++   entry .Info   laporan dari terminal: ukurannya, kursor, latar belakangnya, fokus, atau sebuah paste
+
+% 1 1 0 083c20bae5397cff078a1c4c44a46226
+
+@ 0 1 0 0fa6f2bb267798831773239be93defb2
++         Peristiwa yang dikirim terminal yang bukan tekanan tombol, didekode oleh
++         `Keyboard.Standard`:
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+% 0 1 0 0c1c263a0de533d10a1161cb385ec376
+
+@ 0 8 0 0c865628745518d407e3fa84d8c120c1
++         column  Laporan
++         column  Dikirim
++         row  `WindowSize(rows, columns)`  ukuran terminal; `Terminal` mencatatnya sebelum meneruskannya  sebagai balasan atas `Terminal.reportSize`: saat sesi dimulai, setelah perubahan ukuran, atau untuk `terminalFeatures.terminalSizeFeature`
++         row  `CursorPosition(row, column)`  letak kursor, dalam koordinat layar berbasis satu  sebagai balasan atas `Terminal.anchorQuery`, atau sebagai laporan DECXCPR berawalan `?`
++         row  `BgColor(red, green, blue)`  warna latar belakang, dengan komponen enam belas bit; `Terminal` memperbarui `#mode`-nya dari warna ini  sebagai balasan atas kueri `terminalFeatures.backgroundColorFeature`
++         row  `LoseFocus`, `GainFocus`  perubahan fokus  dengan `terminalFeatures.focusReportingFeature`
++         row  `Paste(text)`  keseluruhan bracketed paste, alih-alih satu tekanan tombol per karakter  dengan `terminalFeatures.bracketedPasteFeature`
++         row  `Redraw`  permintaan untuk menggambar ulang  tidak pernah oleh terminal: aplikasi menaruhnya di stream peristiwa untuk membangunkan loop peristiwanya setelah tugas latar belakang mengubah apa yang ditampilkan
+
+% 1 1 0 1ee5272832958f0b15f90eb4e1d94475
+
+% 2 1 0 002fa8b633dd6fc7190701b80c862d93
+
+% 3 1 0 195338b73e3796210ed8fc86336f1a02
+
+% 4 1 0 1554ecc07fd3136915c463dc51c77a77
+
+% 5 1 0 06eab14e0fbc215e02fc5dcaf079a1ad
+
+% 0 1 0 1d4dcd99b8af1dd10ff1d2b1d138b99b
+
+% 0 1 0 030e8a728ce283b309e53cbfb3c7203f
+
+% 0 1 0 0ade5055e51a1f271358653557b2e6c7
+
+% 0 1 0 087fc6764020dba6197d3ec666a27263
+
+% 0 1 0 0979a79bfb7ac53313e997f0ac2285bb
+
+% 1 1 0 109583d4d07d756f1ee876f768dd2f59
+
+@ 0 46 0 0d30209a278fae42140ff6cf3269d977
++   entry .Event   setiap peristiwa yang dihasilkan sesi terminal: tekanan tombol, laporan, atau sinyal
++       Union `Keypress | Terminal.Info | Interrupt | WindowsSignal`. `Keypress` milik
++       clavichord, agar driver peramban dapat menamai tekanan tombol tanpa bergantung pada
++       pustaka terminal; berupa union alih-alih sealed trait, karena tipe di modul lain tidak
++       dapat meng-extend sealed trait di sini. Pencocokan atasnya tetap diperiksa
++       kelengkapannya.
++   entry #in   stream input standar sesi
++   entry #out   stream output standar sesi
++   entry #err   stream error standar sesi
++   entry #keyboard   decoder `Keyboard.Standard` yang mengubah input menjadi peristiwa
++       `Keyboard.Lookahead`-nya merujuk input langsung: karakter escape tunggal yang segera
++       diikuti input lain mengawali sebuah sequence, dan yang diikuti saluran yang sunyi selama
++       sepuluh milidetik adalah tombol `Escape`.
++   entry #mode   apakah latar belakang terminal terang atau gelap, jika diketahui
++       Sebuah `Optional[Brightness]`, dibaca saat sesi dimulai dari variabel lingkungan
++       `TERMINAL_BG` (sebagai komponen heksadesimal `rrrr/gggg/bbbb`), dan diperbarui ketika
++       terminal membalas kueri yang dikirim `terminalFeatures.backgroundColorFeature`. Nilainya
++       juga dapat ditetapkan.
++   entry #rows   tinggi terminal dalam baris, jika diketahui
++       Diperbarui oleh setiap laporan ukuran dan sinyal perubahan ukuran, dan dapat ditetapkan di
++       dalam sesi: `terminal.rows = 10`.
++   entry #columns   lebar terminal dalam kolom, jika diketahui
++       Diperbarui oleh setiap laporan ukuran dan sinyal perubahan ukuran, dan dapat ditetapkan di
++       dalam sesi: `terminal.columns = 40`.
++   entry #knownColumns   lebar terminal, atau 80 selama belum diketahui
++       Nilai cadangan yang konservatif ini disengaja: menggambar untuk terminal yang lebih sempit
++       daripada yang sebenarnya tidak berbahaya, sedangkan menganggapnya lebih lebar akan
++       menghamburkan output yang dialamatkan secara absolut.
++   entry #knownRows   tinggi terminal, atau 24 selama belum diketahui
++   entry #cap   termcap sesi: ANSI, true color, dan lebar langsung terminal
++   entry #stdio   stream standar sesi, yang membawa `#cap` sebagai termcap-nya
++       `Stdio` yang digunakan untuk menulis ke terminal, dengan stream milik `Console` dan
++       termcap yang lebarnya mengikuti lebar terminal. `terminalStdio` menjadikannya `Stdio`
++       dalam cakupan di mana pun `Terminal` berada.
++   entry #events   relay tempat pemompa input dan handler sinyal menaruh peristiwa
++       Sebuah `Relay[Terminal.Event]`. Aplikasi dapat menaruh peristiwanya sendiri di sana —
++       seperti `Terminal.Info.Redraw`, untuk membangunkan loop peristiwa — dan `interactive`
++       menghentikannya ketika sesi berakhir, yang mengakhiri setiap iterator di atasnya.
++   entry #eventIterator   iterator atas peristiwa-peristiwa sesi, dalam urutan kedatangannya
++       Setiap panggilan menguras antrean peristiwa bersama dari awal, sehingga dua iterator
++       berbagi peristiwa di antara keduanya alih-alih masing-masing melihat semuanya. Iterator
++       habis ketika input sesi berakhir.
++   entry #pumpInput   tugas daemon yang membaca input standar dan mendekodenya menjadi peristiwa
++       Dimulai bersama sesi, tugas ini membaca karakter dari input `Console`, mendekodenya
++       dengan `#keyboard`, mencatat setiap laporan ukuran atau warna latar belakang, dan menaruh
++       setiap peristiwa di `#events`. Bagaimanapun tugas ini berakhir — sesi menutup input
++       standar, input habis, atau kegagalan dekode — ia menghentikan stream peristiwa, sehingga
++       loop atas peristiwa-peristiwa melihat akhirnya alih-alih memblokir selamanya.
++       `interactive` menunggunya saat pembongkaran.
+
+@ 0 1 0 0996e5a991f1c1951a52116e23ec4338
++ entry .Console   konsol tempat sesi terminal berjalan: stream standarnya, dan sebuah trap sinyal
+
+% 1 1 0 0e8f4815f76c87cd1bc4f3e8164565d4
+
+@ 0 4 0 0a78aa30119ca0ab1b7568681a26f79c
++       `interactive` memerlukan `Console`: stream standar yang dibaca dan ditulis sesi, serta
++       cara untuk diberi tahu tentang sinyal. `Cli` milik Exoskeleton, yang disediakan blok
++       `cli`, adalah salah satunya, baik program berjalan secara langsung maupun sebagai klien
++       daemon ethereal, yang stream dan sinyalnya diteruskan oleh peluncur.
+
+@ 0 2 0 0ccaadd819b4a6dd0afdcd34560856aa
++       `Console(stdio)` membuat konsol di atas `Stdio` apa pun, yang `#trap`-nya mengabaikan
++       setiap handler, untuk sesi yang tidak memerlukan sinyal.
+
+% 1 1 0 061178b17e7e1fa002e3d993a27c4867
+
+% 1 1 0 1ebc344845fda1ea1f1895cf1332adf5
+
+@ 0 6 0 04b4d460d2cc5f711eecc4c3fafe89ca
++   entry .apply   konsol di atas stream standar yang diberikan, yang tidak menerima sinyal
++   entry #stdio   stream standar konsol
++   entry #trap   mendaftarkan handler untuk sinyal-sinyal yang diterima konsol
++       Sebuah `PartialFunction[Signal, SignalResponse]`. `Terminal` mendaftarkan satu untuk
++       `WINCH` dan `CONT`, untuk melacak perubahan ukuran, dan mengubah setiap sinyal lainnya
++       menjadi peristiwa. Konsol yang dibuat oleh `Console(stdio)` membuang handler tersebut.
+
+@ 0 1 0 0f157c5f7872c2060db70a2857fe4739
++ entry .Keyboard   decoder dari karakter-karakter yang dikirim terminal ke tekanan tombol yang dimaksudkannya
+
+% 1 1 0 1b0c8f47d5de743d06092de8644d4242
+
+@ 0 3 0 0f1e93b51f9be53203426e3cdbe553ae
++       `Keyboard` mengubah `Chain[Char]` input yang malas menjadi `Chain` bertipe `#Keypress`-nya.
++       `Keyboard.Standard` adalah decoder yang digunakan `Terminal`, dan paket `keyboards`
++       memuatnya bersama dua decoder sederhana sebagai given yang diimpor berdasarkan nama.
+
+% 2 1 0 18b7d3dec8be11f50b52fd61ee074863
+
+% 3 1 0 0437536c1a6f7e01194d8d71f234f187
+
+% 0 1 0 1dc91c1c82b76a521835669693a19273
+
+% 0 1 0 012d9074d8d6d1411ee6485dc9779315
+
+% 1 1 0 1ed91ad83572d9030d327c43ce7706b2
+
+@ 0 2 0 0230ac03bac617d708c57e7d07deafb7
++       Fungsi-fungsi pembantu di objek pendamping adalah bagian-bagian penyusun
++       `Keyboard.Standard`, dan bersifat publik untuk decoder pengodean yang berkaitan.
+
+% 0 1 0 176793f42160888c057b771c2ae61f78
+
+% 0 1 0 19ba5e7336e3f41802300af8614dd72b
+
+@ 0 13 0 1e0b3c110db068b51d8840ab5afaf94d
++   entry .modified   membungkus tombol dengan modifier yang dinamai oleh digit modifier lama
++       `Keyboard.modified(digit, key)` membaca digit dari sequence seperti `\e[1;5A` sebagai satu
++       ditambah sebuah bitmask, dan membungkus tombol seperti yang dilakukan `applyModifiers`:
++       `'5'` adalah `Ctrl`, sehingga `\e[1;5A` adalah `Ctrl(Up)`.
++   entry .applyModifiers   membungkus tombol dengan modifier yang dinamai sebuah bitmask: shift 1, alt 2, ctrl 4, meta 8
++       Modifier-modifier bersarang ke luar dalam urutan itu, sehingga bitmask 5 menghasilkan
++       `Ctrl(Shift(key))`. Bitmask tersebut adalah nilai modifier protokol kitty dikurangi satu.
++   entry .csiu   mendekode parameter sequence CSI-u protokol kitty menjadi tekanan tombol
++       Menerima karakter-karakter di antara `\e[` dan `u` penutup, berbentuk
++       `codepoint[:shifted[:base]][;modifiers[:event]][;text]`. Code point 13, 9, 27, dan 8 atau
++       127 adalah `Enter`, `Tab`, `Escape`, dan `Backspace`, yang dapat membawa modifier apa
++       pun; code point lainnya adalah karakter, yang dijadikan tekanan tombol `Ctrl` dengan
++       modifier control dan dijadikan huruf besar dengan modifier shift.
+
+% 2 1 0 0607d080365045d31aed9609bafeba74
+
+% 3 1 0 1895057223eaa74602e07cf332911aca
+
+% 0 1 0 034c7970fc5bfaba16bbc206534b1414
+
+% 1 1 0 0b2081761869486b1375a9b4f1a896a6
+
+@ 0 3 0 037370087472460e15600cb151c99622
++   entry .ctrlChar   tekanan tombol `Ctrl` untuk sebuah karakter, atau karakter polos jika tidak memiliki bentuk control
++       Huruf (besar maupun kecil) serta `@`, `[`, `\`, `]`, `^`, dan `_` memiliki bentuk control.
++   entry .navigation   tombol penyuntingan yang dinamai huruf terakhir sequence kursor: `A` adalah `Up`, `H` adalah `Home`
+
+% 1 1 0 02d41d1392980dbc04159da76bcb8fe2
+
+@ 0 2 0 115b5a4e9e1d5b220d622cedeb1273ac
++       column  Huruf
++       column  Tombol
+
+% 0 1 0 052d72c9eb6079c11f45aa6d9bf7d101
+
+% 0 1 0 049c2d81143aaac812afb8179d15539d
+
+% 0 1 0 0f73ce9940dae9e3140f3640ac9c4060
+
+% 0 1 0 0f5bdfc032edb2580d586cb9686111eb
+
+% 0 1 0 04a24469606fc47b0d2b03a26cd633bd
+
+% 0 1 0 15181381a27bdbef15175cce0232ad82
+
+@ 1 1 0 16f04aab4469b5290b20fceeac7bbc5f
++       row  lainnya  `Escape`
+
+% 2 1 0 02ffc9699d56e167033fad8bca35d517
+
+@ 0 1 0 135351a5b475b1910a9ad64ed935ed33
++   entry .vt   tombol penyuntingan yang dinamai digit sequence VT `\e[n~`: `2` adalah `Insert`, `5` adalah `PageUp`
+
+% 1 1 0 17cc387dae1df775150813c331ad8bcf
+
+% 0 1 0 0724b05368f7723210002bff9833e9ca
+
+@ 1 1 0 1f5c8ef75d7c565e0c181cf5385caf70
++       column  Tombol
+
+% 0 1 0 1bf7b813c81d980d0d2c302d09fb1ddc
+
+% 0 1 0 12d9d8bdd9c2ceee17d133c20b945db6
+
+% 0 1 0 1c4089c700b9a1d6109f6060f7bda07f
+
+% 0 1 0 0f226e59c961569410ec8231edabbd65
+
+% 0 1 0 121f32173d2c620b0afb9d8743070237
+
+% 0 1 0 157f1e84a8442c180a24b20d5be62f90
+
+@ 1 1 0 023419fde3d35de50a874d522aa76a31
++       row  lainnya  `Escape`
+
+% 2 1 0 09900549704e9a010ece5cba2f0ef73c
+
+@ 0 1 0 00361b5f5b1626a21d0d539a6f3ba5ef
++   entry .Lookahead   menentukan apakah karakter escape mengawali sebuah sequence atau merupakan tombol `Escape`
+
+% 1 1 0 10d7033490515aaf0b91ec3d7607f81b
+
+@ 0 3 0 0aafed3ce62ce5bd030131811dffc26d
++         Tombol escape dan awal escape sequence adalah karakter yang sama; keduanya dibedakan
++         berdasarkan apakah ada input lain yang menyusul dengan cepat. `#sequenceFollows` diberi
++         sisa input setelah sebuah escape dan menjawab apakah sisa itu termasuk dalam sequence.
+
+@ 0 9 0 0106194fffa8e2bc14a2725ad933d21c
++         Terminal menulis seluruh sequence sekaligus, sehingga pada terminal langsung input yang
++         sudah di-buffer langsung menentukan, dan hanya saluran yang sunyi yang menunggu, sebentar,
++         sisa sequence yang terpecah ke beberapa paket (seperti yang dapat dilakukan koneksi SSH)
++         sebelum escape dilaporkan sebagai tombol. `.tty` adalah kebijakan itu; `.immediate`, di
++         objek pendamping dan karenanya dalam cakupan implisit, untuk input yang sudah lengkap.
++     entry .immediate   untuk input lengkap, seperti tes atau pemutaran ulang: sequence menyusul jika ada apa pun yang menyusul
++         `Keyboard.Lookahead` yang digunakan `Keyboard.Standard()` ketika tidak ada yang lain
++         diberikan. Ia menguji apakah sisa input kosong, yang pada terminal langsung akan
++         memblokir hingga tekanan tombol berikutnya; gunakan `.tty` di sana.
+
+% 2 1 0 110746a89674e3cf00c954caec2a25ee
+
+% 3 1 0 15a25404323507ce084a53684d5faec1
+
+% 0 1 0 0c7c60507c046b7904a42667bb21e473
+
+% 1 1 0 08569ea59181e7651c3b1195b4d32ee7
+
+@ 0 6 0 124d241463d6041d02c8b33bb5ff7bfb
++     entry .tty   untuk terminal langsung: input yang di-buffer langsung menentukan, saluran yang sunyi menunggu hingga tenggat
++         `Keyboard.Lookahead.tty(stdio, deadline)` menanyakan kepada `Stdio` apakah input sudah
++         siap, dengan memeriksa setiap milidetik hingga `deadline` milidetik (sepuluh secara
++         bawaan). Keyboard milik `Terminal` sendiri menggunakannya.
++     entry #sequenceFollows   apakah input setelah karakter escape melanjutkan sebuah escape sequence
++   entry .Standard   decoder untuk apa yang dikirim terminal: tombol, modifier, CSI-u, paste, dan laporan
+
+% 1 1 0 06c2e47a6a7454c90113ff77d7309d13
+
+@ 0 3 0 08e04b17d5ae18570877b93f0fce98b7
++         `Keyboard.Standard()` mendekode menjadi `clavichord.Keypress | Terminal.Info`, dengan
++         `Keyboard.Lookahead` dari konteks untuk membedakan tombol `Escape` dari awal sebuah
++         sequence (`Keyboard.Lookahead.immediate` kecuali ada yang lain dalam cakupan). Decoder
++         ini membaca:
+
+@ 0 4 0 11769739b1e3b30518fcd2ab12d5546b
++         - karakter control: backspace (`\b` atau DEL), tab, line feed atau carriage return
++           sebagai `Enter`, dan kode C0 lainnya sebagai `Ctrl` dari hurufnya;
++         - `\eO` yang diikuti sebuah huruf sebagai `FunctionKey`;
++         - sequence kursor dan penyuntingan VT (`\e[A`, `\e[3~`), dengan digit modifier lama
+
+% 0 1 0 0a6fdc827bfb0a9307b7fae06e301fce
+
+@ 0 8 0 1c0d3a7721b4ebe71d709a7219f76a6f
++         - sequence protokol keyboard kitty, `\e[…u`, melalui `Keyboard.csiu`;
++         - bracketed paste, `\e[200~…\e[201~`, sebagai satu `Terminal.Info.Paste`;
++         - laporan posisi kursor, sebagai `Terminal.Info.WindowSize` (bentuk polos, yang
++           diklasifikasi ulang oleh `Terminal` ketika sedang menjawab `Terminal.anchorQuery`) atau
++           `Terminal.Info.CursorPosition` (bentuk berawalan `?`);
++         - laporan fokus, sebagai `Terminal.Info.LoseFocus` dan `Terminal.Info.GainFocus`;
++         - balasan atas kueri warna latar belakang OSC 11, sebagai `Terminal.Info.BgColor`;
++         - sequence CSI lainnya sebagai `EscapeSeq`, dan setiap karakter lainnya sebagai `CharKey`.
+
+@ 0 1 0 087f3001cdd27f8512e7a8089276d2eb
++         Laporan yang cacat dibuang, dan dekode berlanjut setelahnya.
+
+% 2 1 0 0c70687d4acc7bb61e0b2625deee3796
+
+% 3 1 0 1ded1784043a624a07ac6754e4a41432
+
+% 0 1 0 18d71a0ed0d668360785cd3b9721819e
+
+% 0 1 0 1430913a6c87b4ab04c1a4e04329737a
+
+% 0 1 0 17eae69e948e45881f09a0559e28ffdd
+
+% 0 1 0 00793140f5ffde9213eace31bb6ba9b9
+
+% 1 1 0 15935775b9e2eff90c93c1da5093cbf7
+
+% 0 1 0 0e79edfce2aebceb154e2927a83fc41b
+
+@ 0 5 0 06bacf42b9b8f7b50039d91ca2e1f6bb
++     entry #process   mendekode stream karakter input yang malas menjadi tekanan tombol dan laporan
++         Malas di kedua arah: setiap peristiwa didekode begitu karakter yang dibutuhkannya tiba,
++         sehingga input terminal langsung dapat diproses selagi diketik.
++   entry #Keypress   tipe peristiwa hasil dekode keyboard
++   entry #process   mendekode stream karakter input yang malas menjadi stream peristiwa yang malas
+
+@ 0 1 0 0e8abec7b038b7241615ca2df541155b
++ entry .keyboards   decoder-decoder keyboard, masing-masing berupa given yang diimpor berdasarkan nama
+
+% 1 1 0 17976d276aa3442301a761958dcdf0cb
+
+@ 0 2 0 0071e1cd25993eaa012be82c510f0f3d
++       Given `Keyboard` memilih cara karakter input didekode. `import soundness.*` tidak membawa
++       satu pun dari given ini, karena `import pkg.*` tidak mengimpor given; satu given diimpor
++       berdasarkan nama.
+
+% 2 1 0 0c53e23c2528284c14a015ee97abb674
+
+% 3 1 0 100530f0e2957fc31fb72fc0861ce682
+
+% 0 1 0 114dc1f47291e7e5064f13f081def73d
+
+% 1 1 0 05f3be14ad8e9ecd10f5742003d940ba
+
+@ 0 2 0 1b108cd3dc1c32fc0fdfe0a1b68da507
++       `Terminal` selalu mendekode dengan `Keyboard.Standard` miliknya sendiri; given-given ini
++       untuk kode yang memproses input sendiri.
+
+% 1 1 0 0bbcdc83277672a203554c50289d8522
+
+@ 0 6 0 135f34b6eca76fcf0543219716a2b593
++   entry .rawKeyboard   meneruskan setiap karakter tanpa didekode, sebagai `Char`
++   entry .numericKeyboard   meneruskan setiap karakter tanpa didekode, sebagai kode `Int`-nya
++   entry .standardKeyboard   decoder lengkap, `Keyboard.Standard`, sebagai given
++       Memerlukan `Monitor` dan `Probate` dalam cakupan, dan menggunakan
++       `Keyboard.Lookahead.immediate` dari cakupan implisit, yang cocok untuk input lengkap;
++       terminal langsung memerlukan `Keyboard.Lookahead.tty`, seperti yang dimiliki keyboard
++       `Terminal` sendiri.
+
+@ 0 1 0 071160c77c955d25001a4c6d870db64a
++ entry .terminalFeatures   mode-mode terminal standar, masing-masing berupa given yang diimpor berdasarkan nama
+
+% 1 1 0 014db85f9f9f7b1012c6c69f9182551b
+
+@ 0 3 0 1ede905708c60b591c1e2d7aea1112fb
++       Setiap given adalah `Terminal.Feature`, yang dinyalakan `interactive` untuk sesi dan
++       dimatikan di akhir sesi. Sebuah sesi hanya memiliki mode-mode yang given-nya berada dalam
++       cakupan, dan karena `import pkg.*` tidak mengimpor given, masing-masing diimpor
++       berdasarkan nama:
+
+% 2 1 0 0907aa7040a16537125dcdfc93e296c7
+
+% 3 1 0 03829d7a73e91ff41bdb2d112fc7e298
+
+% 4 1 0 1f0df74bf7c106ff02a55efd6c742490
+
+% 0 1 0 17aa6d6e6b9836bd0f85df4722138035
+
+% 2 1 0 086a1f60a82d9c040c081831242253e2
+
+% 3 1 0 0d890ca2bc14a9b712798ef1ca9887a1
+
+% 0 1 0 166215a91eb5446018f23a5c8da1e7bd
+
+% 0 1 0 01a2363d77382f5e19a49a3da210e73f
+
+% 1 1 0 02ebb8e3f37587c31ae6ee912d98e7f8
+
+@ 0 1 0 1408318ab0a7e8ef15b3e8b5cfe5ff07
++       Efeknya paling jelas terlihat dengan menambahkan mode satu per satu:
+
+% 2 1 0 184f77d80f294aef198fc6590626ba75
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0a7ced9514274eac1e33f8ef804a3bf7
++         label Tanpa fitur: hanya tombol dan laporan ukuran
+
+% 1 1 0 0cecffa1ca2cab1e1e776735962ff545
+
+% 1 1 0 12b571dbd8abd8df02ddb11c616f449f
+
+% 2 1 0 05d0e701db1305d6195ecaef11b1110c
+
+% 1 1 0 0f2f95fafee7064c1028b0ca9c73de3f
+
+@ 0 1 0 055f53a7619877341d3fe6ce64500fd4
++         label Bracketed paste: sebuah paste adalah satu peristiwa
+
+% 1 1 0 04369d9f0eb0a9370625c724a96bac2f
+
+% 0 1 0 196d526d45b002dc0175b7415df8690c
+
+% 2 1 0 0e781546a4c75ad5094e6877106f9d14
+
+% 3 1 0 18747a2679e85c3d1d4339b74b5de10b
+
+% 0 1 0 09b8747e9ab0804604f21dde2cdbd12d
+
+% 1 1 0 066c8ca290fb553d1fd64a88e64d849a
+
+@ 0 1 0 081b40456d77c0dc1b106b2520264287
++         label Ditambah protokol kitty: tombol bermodifier dapat dibedakan
+
+% 1 1 0 1e4610532fcb47970273b6cc86d48ede
+
+% 2 1 0 1629071840454b0b012cb59b918cece6
+
+% 2 1 0 1b057c3d58e446ac1b7ba15d4347cb6e
+
+% 3 1 0 19b28004eabc26ea0eebf9f84d368bbc
+
+% 0 1 0 1decbe48982e543605c09a65623ab4c9
+
+% 1 1 0 0824c39cc24ee2250220010b7efc3809
+
+@ 0 1 0 0a0646cd26afed360d723f0866faed20
++         label Ditambah layar alternatif: scrollback dibiarkan utuh
+
+% 1 1 0 0f02e44788c8c7891b9ecb2cc9238ef8
+
+% 2 1 0 066804919c941a5c18656cd0926a384f
+
+% 0 1 0 01c25d61576e3e0b05bb3e278ef61455
+
+% 2 1 0 150b9a8cb5d4a8021e33a893c51fd1dd
+
+% 3 1 0 042252a070cc157707f1c235ebbb7195
+
+% 1 1 0 06b8c37fdd9c19bf1155ddf62b4d2139
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+% 0 1 0 11982b576565c8031005ba1d875343de
+
+% 1 1 0 0aa730172cd70865085dbc59e87dcf54
+
+@ 0 23 0 0d90e2adf22724310b34f7bccc96d35c
++   entry .bracketedPasteFeature   bracketed paste: sebuah paste tiba sebagai satu `Terminal.Info.Paste`
++       `\e[?2004h` untuk menyalakan, `\e[?2004l` untuk mematikan. Tanpanya, teks yang di-paste
++       tidak dapat dibedakan dari ketikan, dan baris baru yang di-paste adalah `Enter`.
++   entry .focusReportingFeature   pelaporan fokus: peristiwa `Terminal.Info.GainFocus` dan `LoseFocus`
++       `\e[?1004h` untuk menyalakan, `\e[?1004l` untuk mematikan.
++   entry .mouseTrackingFeature   pelacakan mouse, dalam bentuk SGR: penekanan tombol mouse sebagai escape sequence
++       `\e[?1000h\e[?1006h` untuk menyalakan, `\e[?1006l\e[?1000l` untuk mematikan. Laporannya
++       tidak didekode menjadi peristiwa mouse: laporan tiba sebagai `Keypress.EscapeSeq`.
++   entry .alternateScreenFeature   buffer layar alternatif, yang membiarkan scrollback tetap utuh
++       `\e[?1049h` untuk menyalakan, `\e[?1049l` untuk mematikan: antarmuka layar penuh
++       menggambar di layar terpisah, dan isi terminal sebelumnya kembali ketika sesi berakhir.
++   entry .kittyKeyboardFeature   protokol keyboard kitty: tombol dan modifier yang tidak ambigu sebagai CSI-u
++       `\e[>1u` mendorong flag disambiguasi protokol, dan `\e[<u` mengeluarkannya. Dengannya,
++       kombinasi `Shift`+`Enter`, `Ctrl`+`I` dan `Tab`, atau `Escape` dan `Alt` dilaporkan secara
++       terpisah, didekode oleh `Keyboard.csiu`. Terminal yang tidak mengimplementasikan protokol
++       ini mengabaikan kedua sequence.
++   entry .backgroundColorFeature   kueri sekali jalan untuk warna latar belakang, dijawab sebagai `Terminal.Info.BgColor`
++       Mengirim `\e]11;?\e\` ketika sesi dimulai dan tidak mengirim apa pun di akhirnya.
++       Balasannya memperbarui `Terminal#mode`, sehingga program dapat memilih warna terang atau
++       gelap.
++   entry .terminalSizeFeature   kueri sekali jalan untuk ukuran, dijawab sebagai `Terminal.Info.WindowSize`
++       Mengirim `Terminal.reportSize` ketika sesi dimulai dan tidak mengirim apa pun di akhirnya.
++       `interactive` sudah mengirimkannya sekali pada terminal sungguhan, sehingga fitur ini
++       terutama berguna untuk sesi di atas stream yang diteruskan.
+
+@ 0 1 0 1fd0b663cde207c5051b8cce42340188
++ entry .Board   permukaan tempat widget menggambar: kursor untuk dipindahkan, teks untuk ditaruh, dan sebuah ukuran
+
+% 1 1 0 0582ae0fd35ff7380c3e3e4661545b89
+
+@ 0 5 0 197287e6542dfb5918d3896664a5ca50
++       Setiap renderer menggambar melalui `Board`, dan mengatur posisi hanya dengan `#move`,
++       tidak pernah dengan mencetak kode escape, sehingga kode widget yang sama menggambar
++       inline di posisi kursor (`InlineBoard`), di seluruh terminal (`TerminalBoard`), atau ke
++       dalam wilayah terpotong dari tata letak yang lebih besar. Koordinat bersifat lokal
++       terhadap permukaan, berupa `Ordinal` berbasis nol, dengan kolom sebelum baris.
+
+% 2 1 0 1867c204d5d7d08a011d26cb1e89f52f
+
+% 3 1 0 17c82bd92ffe3d47171cb4712aec4bed
+
+% 0 1 0 18218bad2333e1351e44660cae822966
+
+% 1 1 0 1cc3c59f74370ac40e555eca740cc2ef
+
+% 1 1 0 1a522806f89ce98d1f8f5a8976df4550
+
+% 0 1 0 1ed53f4994ecb4d01a275670378cc368
+
+% 0 1 0 0b27c8f9843c5d9b075b1642760da878
+
+% 1 1 0 0b6e9de382337661191c19ae6d56179e
+
+@ 0 3 0 1e0e5bdcd1eaf43017fc9ffdb71406e6
++       Board adalah kapabilitas eksklusif yang memiliki keadaan: menggambar mengubahnya, sehingga
++       setiap operasi menggambar adalah metode `update`, yang hanya dapat dipanggil melalui
++       referensi eksklusif (`Board^`).
+
+@ 0 3 0 12d7401210b80e3d15a48e8287804e5d
++       Dengan `Terminal` dalam konteks, `.inlineBoard`, di objek pendamping, menyediakan
++       `InlineBoard` di atasnya; sebuah panel menyediakan board-nya sendiri dalam cakupan yang
++       lebih dekat, yang lebih diutamakan, dan begitulah `LineEditor` yang diminta di dalam
++       panel menggambar di dalamnya.
+
+% 0 1 0 1fa5cfe46a4dfdb409b087fc8bca3c96
+
+% 0 1 0 0ecbfac8155d43b517dc51498fb914ee
+
+% 1 1 0 1f58a98c4d79926e0f1cf0138cc889ab
+
+@ 0 14 0 13ce4f86b1fe980d058114dcdd627456
++   entry .inlineBoard   dengan `Terminal` dalam konteks, `InlineBoard` di posisi kursornya
++       Dalam cakupan implisit, sehingga widget yang diminta di dalam blok `interactive`
++       menggambar di tempat pada prompt tanpa mengimpor apa pun.
++   entry #width   lebar permukaan dalam sel
++   entry #height   tinggi permukaan dalam sel
++   entry #move   memindahkan kursor ke sebuah sel, menurut kolom lalu baris
++   entry #put   menulis teks, atau teks `Teletype` bergaya, di posisi kursor, sambil memajukannya
++   entry #clear   menghapus seluruh permukaan
++   entry #clearLine   menghapus baris saat ini dari posisi kursor ke kanan
++   entry #cursor   menampilkan atau menyembunyikan kursor perangkat keras
++   entry #showCaret   meninggalkan kursor yang terlihat di sebuah sel, setelah frame digambar
++       Permukaan yang ber-buffer dapat memindahkan kursor saat menuliskan sebuah frame, sehingga
++       widget yang menampilkan caret menempatkannya setelah `#flush`.
++   entry #flush   mengesahkan sebuah frame; tidak melakukan apa pun pada permukaan yang tidak ber-buffer
+
+@ 0 1 0 16ed0a10f57cc9bf0a98ec63587b627f
++ entry .InlineBoard   `Board` di posisi kursor terminal, digambar dengan gerakan relatif sehingga tetap berada di prompt
+
+% 1 1 0 02159f8d6722e786057c115d0c6029ec
+
+@ 0 6 0 003614f39f5870340ee49c584b7ee936
++       `InlineBoard` menggambar widget di tempat, di posisi kursor saat ia mulai: baris 0 adalah
++       baris itu dan kolom 0 adalah tepi kirinya, dan setiap `#move` menjadi gerakan vertikal
++       relatif dan kolom absolut, sehingga widget menggambar ulang di atas dirinya sendiri, bukan
++       di bagian atas layar, dan scrollback di atasnya dibiarkan. Ia melacak kursornya sendiri,
++       dengan menghitung baris baru atau pembungkusan di `#width` sebagai perpindahan ke baris
++       berikutnya. `put` untuk `Teletype` menulis teks polosnya.
+
+@ 0 2 0 139391b6245c91dd090329a344f99c8e
++       Dengan `Terminal` dalam konteks, `Board.inlineBoard` menyediakan satu di atasnya, sehingga
++       inilah board yang digunakan `LineEditor` dan `SelectMenu` dalam blok `interactive`.
+
+% 1 1 0 0b55dcaa6d404c8f0e888e95698e406e
+
+@ 0 3 0 11a238e9fd5284f014cc0c0c9b7f35a6
++   entry .apply   board inline di atas sebuah terminal, dengan lebar dan tinggi yang diketahui
++   entry #width   lebar tempat teks dibungkus
++   entry #height   tinggi yang digunakan saat board dibuat
+
+@ 0 1 0 1ea0d64cfff98f5301f8d508b849155d
++ entry .TerminalBoard   `Board` di atas seluruh terminal, dengan pemosisian absolut dan ukuran langsung
+
+% 1 1 0 1832dcbf09ea10be0928782517a6ed6a
+
+@ 0 4 0 1fd711507009d68913e0e6760b5ec40b
++       Setiap `#move` adalah posisi kursor absolut, sehingga board ini adalah seluruh layar,
++       seperti yang diinginkan antarmuka layar penuh pada layar alternatif. Ia tidak menyimpan
++       kursornya sendiri, dan membiarkan terminal memajukan kursor saat teks ditulis, serta
++       membaca ukurannya ketika ditanya, sehingga mengikuti perubahan ukuran.
+
+% 2 1 0 1d053290f1d6064d1940bc831afbaf38
+
+% 3 1 0 01c49fc1791dc4e1004b951a045e9b58
+
+% 4 1 0 163f9260d6c60cbd1ab953664a91e4b8
+
+% 0 1 0 0652cc050e61baed0c2f7e6e1431f80f
+
+% 2 1 0 05465710a51529e30a24bde743994057
+
+% 0 1 0 0837ef0d6355ba37132cf4f0cb7e6125
+
+% 1 1 0 14fbde570416c9f70cef36866eea9377
+
+% 1 1 0 0983d2351bf49d1706cdabbb70c52d57
+
+% 0 1 0 1250e54b7e07460611ee8b05ada48733
+
+% 1 1 0 1ba16f6d97d73e5f196737ea4542f83e
+
+@ 0 2 0 182d448ee9fdb01011ba00a6ab020ef7
++       Board ini menangkap terminalnya hanya untuk membaca ukurannya, sehingga set capture-nya
++       adalah `{terminal.rd, caps.any}`: thunk ukuran yang diberikan kepada konstruktor hanya
++       boleh membaca.
+
+% 1 1 0 1b940104a0ee32ec0e94f8f10b095a19
+
+@ 0 5 0 043e0e69884a226a1e9513727b5c6138
++   entry .apply   board di atas sebuah terminal, dengan ukuran langsung, atau board berukuran tetap di atas `Stdio` dalam cakupan
++       `TerminalBoard(terminal)` membaca `Terminal#knownColumns` dan `Terminal#knownRows` setiap
++       kali ditanya ukurannya, dan menulis melalui `Stdio` milik terminal.
++       `TerminalBoard(width, height)` memiliki ukuran tetap dan menulis melalui `Stdio` dalam
++       konteks.
+
+@ 0 1 0 0724d0c32def007418c8695093dafba5
++ entry .Interaction   cara widget digambar dan dijawab: menampilkan setiap keadaan, dan menentukan apa yang mengirimkannya
+
+% 1 1 0 09accfbd037519d61d64f6d386e62adf
+
+@ 0 6 0 0f8d42be70515a2211a3b1950d94e2d5
++       `Interaction[answer, question]` menjalankan sebuah widget — sebuah `question`, seperti
++       `LineEditor` atau `SelectMenu` — atas stream peristiwa: ia menampilkan setiap keadaan
++       dengan `#render`, meneruskan setiap peristiwa kepada widget untuk membuat keadaan
++       berikutnya, dan berhenti ketika sebuah peristiwa mengirimkan (`#submits`, secara bawaan
++       `Enter`) atau membatalkan (`Escape`, `Ctrl`+`C`, `Ctrl`+`D`, atau berakhirnya peristiwa).
++       Jawabannya adalah `#result` dari keadaan akhir, atau `Unset` jika widget dibatalkan.
+
+@ 0 3 0 158873453b87673a055504d0d2f52497
++       `.selectMenu` dan `.lineEditor` milik objek pendamping menampilkan melalui `Board` dalam
++       cakupan, sehingga `ask` pada widget mana pun tidak memerlukan impor. Interaksi buatan
++       sendiri dapat menampilkan secara berbeda, atau tidak sama sekali, dan begitulah logika
++       sebuah widget dites tanpa terminal:
+
+% 2 1 0 0da29299c3974aee15952f7b61ce3920
+
+% 3 1 0 126ddbe3bf35a4b11026e4b0f9efd3df
+
+% 0 1 0 01be35fb0ea4c8180c34d3c75423a06f
+
+% 0 1 0 1ae53966b870af3c186e913c6e1d0601
+
+% 0 1 0 0eae9e837c4b71ad01f5b1527869a5ff
+
+% 0 1 0 08b7918f11201fe917ee2715957c66a1
+
+% 0 1 0 1fb321f3747b28a60ff7c8cab0d4223a
+
+% 1 1 0 0a20bb47a7baa1b617c98e9d9b3e464b
+
+@ 0 2 0 0217429ebe9c011b0e819a2f7d2c6b85
++       `#react` memungkinkan interaksi mengubah keadaan sebagai tanggapan atas sebuah peristiwa
++       sebelum widget melihatnya, seperti yang dilakukan completer pada `Tab`.
+
+% 1 1 0 0d1e4cc4b89a3bc814abe124ff9c9f3e
+
+% 2 1 0 1a94b6f590dbf8960569a00b6001abd2
+
+% 1 1 0 180e3a43a36feca102ca7a2ff6b4d012
+
+@ 0 17 0 0bbcdff2196ed77d103c551ca9345b7f
++   entry .selectMenu   menggambar `SelectMenu` pada `Board` dalam cakupan, satu opsi per baris, dengan `>` pada opsi saat ini
++       Menyembunyikan kursor selama menu ditampilkan, menggambar ulang seluruh menu pada setiap
++       perubahan — dengan menghitung opsi yang lebih lebar daripada board sebagai baris-baris
++       tempat ia dibungkus — lalu menghapusnya dan memulihkan kursor ketika menu dijawab.
++       Memerlukan `Showable` untuk opsi-opsinya.
++   entry .lineEditor   menggambar `LineEditor` pada `Board` dalam cakupan, dengan caret-nya, sambil membungkus teks yang lebar
++       Menggambar ulang teks editor di setiap frame dan menempatkan caret di posisi yang
++       ditunjukkan `LineEditor.cursorPosition`, dengan memperhitungkan baris baru yang tertanam,
++       pembungkusan, dan karakter lebar; mengirimkan sebagaimana diputuskan `LineEditor.Mode`
++       milik editor, dan berpindah ke baris baru di bawah teks ketika dijawab.
++   entry #before   dipanggil sekali sebelum keadaan pertama digambar; secara bawaan tidak melakukan apa pun
++   entry #render   menggambar sebuah keadaan, dengan keadaan yang digambar sebelumnya, jika ada
++   entry #after   dipanggil sekali setelah widget dijawab atau dibatalkan; secara bawaan tidak melakukan apa pun
++   entry #result   jawaban yang diberikan keadaan akhir
++   entry #submits   apakah sebuah peristiwa mengirimkan widget dalam keadaannya saat ini; secara bawaan, `Enter`
++   entry #react   mengubah keadaan sebagai tanggapan atas sebuah peristiwa sebelum widget melihatnya; secara bawaan, tidak melakukan apa pun
++       Dipanggil untuk setiap peristiwa yang tidak mengirimkan maupun membatalkan. Interaksi yang
++       melengkapi sebuah kata pada `Tab` meng-override-nya:
+
+% 2 1 0 151bfda1a71d32b102d9b1b9edeeca5f
+
+% 3 1 0 152fdbabf72c475f16b516da9b665d90
+
+% 0 1 0 01b427046b5026bf01e90f5055197d74
+
+% 0 1 0 055f56b446b51c5516e2d4e67fd9db3b
+
+% 0 1 0 0f1f59121454a4490feb8f26aafd83a3
+
+% 0 1 0 106e020933e2fc9e11e96ed6e2d05d93
+
+% 0 1 0 13bc67b33db2c35d0b6bc44c6d4b096a
+
+% 0 1 0 026c9eb78e66effe0b712b01a03d6416
+
+% 0 1 0 05c271110039865617d20bd62709fbd2
+
+% 1 1 0 1f2255570d66def50021a8e0f2b82b83
+
+@ 0 6 0 0945d9ab80a6a00f055bb70a0a05576c
++   entry #recur   loop peristiwa: menampilkan, membaca sebuah peristiwa, lalu mengirimkan, membatalkan, atau melanjutkan
++       Biasanya tidak dipanggil langsung: `#apply` memanggilnya setelah `#before`.
++   entry #apply   menjalankan widget atas iterator peristiwa, dari keadaan awal, hingga sebuah jawaban atau `Unset`
++       `interaction(events, state)(step)`, dengan `step` membuat keadaan berikutnya dari sebuah
++       keadaan dan sebuah peristiwa — `_(_)` untuk `Question`, yang `apply`-nya adalah langkah
++       tersebut. Memanggil `#before`, menjalankan loop, lalu `#after`.
+
+@ 0 1 0 1f5e9ffdf829ba71196bf3cba100785c
++ entry .Interactivity   sumber peristiwa yang dibaca widget, seperti `Terminal`
+
+% 1 1 0 1ea5b2bc434e82fe000b21fc9fec2f2b
+
+@ 0 5 0 0d9bed7685d9ea3506665aa38b7bab96
++       `LineEditor#ask` dan `SelectMenu#ask` mengambil peristiwanya dari
++       `Interactivity[Terminal.Event]` dalam konteks, yang di dalam blok `interactive` adalah
++       `Terminal` itu sendiri. Keduanya menyerahkan kepada kelanjutannya sebuah `Interactivity`
++       di atas iterator yang sama yang dibacanya, sehingga widget yang diminta dalam kelanjutan
++       itu meneruskan dari tempat widget pertama berhenti, alih-alih kehilangan peristiwa yang
++       sudah dibaca lebih dulu.
+
+% 1 1 0 119682e38a2e91201401d9c350cf1154
+
+@ 0 2 0 00d7b1abb3fbacbd029b1d87a27bab4e
++   entry .apply   `Interactivity` yang menyerahkan iterator yang sudah sedang dibaca
++   entry #eventIterator   iterator peristiwa yang akan dibaca
+
+@ 0 1 0 08e10609f9ef8dbb1664b146db2d63a4
++ entry .Question   widget sebagai mesin keadaan: satu peristiwa masuk, keadaan berikutnya keluar
+
+% 1 1 0 1120c35809eb32af14df6807c4511d5f
+
+@ 0 3 0 050d0f40c25ea90d0388a66dc882b7e8
++       `LineEditor` dan `SelectMenu` adalah `Question`. `#apply` sebuah pertanyaan menerima satu
++       `Terminal.Event` dan memberikan keadaan berikutnya; `Interaction` menggambar keadaan-
++       keadaan itu dan menentukan kapan salah satunya menjadi jawaban.
+
+% 1 1 0 1e0e4f863f5ce74417249308511dcd64
+
+% 2 1 0 17c2a764c101a56d0cacf4dedda1ee68
+
+% 1 1 0 10cd3e864d2963c01629ef382e9626c5
+
+@ 0 1 0 1f4710808e9695f11c83addbad5ffdef
++   entry .Error   dimunculkan ketika pengguna membatalkan widget alih-alih menjawabnya
+
+% 1 1 0 17823a08b638480008873c0df93f6e07
+
+@ 0 4 0 07ec2885cf2d7e72029faac8b59dc849
++         Galat `↯/s.95.1`: _the user dismissed an interaction_. Dimunculkan oleh `LineEditor#ask`
++         dan `SelectMenu#ask` ketika pengguna menekan `Escape`, `Ctrl`+`C`, atau `Ctrl`+`D`, atau
++         input berakhir, sebelum mengirimkan.
++   entry #apply   keadaan berikutnya, setelah sebuah peristiwa
+
+@ 0 1 0 0cb4a8858e2e8cd910c0fad765eaeae0
++ entry .LineEditor   satu baris teks yang dapat disunting, atau beberapa, dengan kursor: widget yang ditanyai teksnya
+
+% 1 1 0 0d6399a46509e3190b2c6dd86afc1595
+
+@ 0 6 0 17d4d44a411a84521e08fcf9a5d8b3d4
++       `LineEditor` adalah keadaan sebuah field teks: `#value`-nya dan `#position` kursor di
++       dalamnya. Setiap tekanan tombol membuat editor baru, dengan tombol penyuntingan yang
++       lazim: karakter disisipkan di posisi kursor; `Backspace` dan `Delete` menghapus di salah
++       satu sisinya; `Left`, `Right`, `Home`, dan `End` memindahkannya; `Ctrl` dengan `Left`
++       atau `Right` memindahkannya per kata; `Ctrl`+`W` menghapus kata sebelum kursor dan
++       `Ctrl`+`U` menghapus semua yang sebelum kursor.
+
+% 2 1 0 084dae7347c0f523066d09c6dd14a563
+
+% 3 1 0 06113737b9e3d6270d4f41e235a4b1f9
+
+% 4 1 0 0260a3f452ded9cc00f98f86df31fe86
+
+% 5 1 0 05fa9160169ce7f500bf722c64334b3a
+
+% 0 1 0 12c31b1adb2569eb17427d5ae8fe9a27
+
+% 0 1 0 010fb786143f22a21822068e05bca3ed
+
+% 1 1 0 0c5803354ece202e0d3396c350685312
+
+@ 0 3 0 0c84fd206c3496650380b2fe3aa7b18b
++       `#ask` menjalankan editor di terminal, menggambarnya inline di posisi kursor (atau di
++       `Board` dalam cakupan), dan meneruskan teks yang dikirimkan ke kelanjutannya;
++       membatalkannya memunculkan `Question.Error`.
+
+@ 0 4 0 1e7cccd48c1f9f790c39e717123980e6
++       Dalam `LineEditor.Mode.Multiline`, tombol panah serta `Home` dan `End` berpindah antarbaris
++       dan di dalam baris, dan sebuah predikat atas teks menentukan apakah `Enter` mengirimkan
++       atau menyisipkan baris baru; `Shift`+`Enter`, yang memerlukan
++       `terminalFeatures.kittyKeyboardFeature` agar terminal melaporkannya, selalu mengirimkan.
+
+% 2 1 0 00b324318bd8641f0c987ed26a4c14ee
+
+% 3 1 0 13596aaf83a523680ed6ff5b37383b74
+
+% 0 1 0 0d3979cd3b3fd79503dafe6cfbbd1990
+
+% 1 1 0 1ba6bb8b0900aaa105bb2d4b7b4d8075
+
+% 1 1 0 1c546554db94d10915e30cd985fba155
+
+% 2 1 0 17b64895f535d7d31b5b29fcec423444
+
+% 1 1 0 10a2f3c06b4f9bef0f4a15711247245e
+
+@ 0 1 0 127a1bb31252a56a197c4e7f9a8570f1
++   entry .Mode   apakah `Enter` mengirimkan editor, atau menyisipkan baris baru
+
+% 1 1 0 119925f1dafc9664180d164a65f70084
+
+@ 0 10 0 1785a5e150db799e1037d732c86a6596
++         `SingleLine` (bawaan): `Enter` mengirimkan. `Multiline(submit)`: `Enter` mengirimkan jika
++         `submit` berlaku untuk teks sejauh ini, dan selain itu menyisipkan baris baru;
++         `Shift`+`Enter` selalu mengirimkan; `Up` dan `Down` berpindah antarbaris, dan `Home` serta
++         `End` menuju ujung-ujung baris saat ini.
++   entry .cursorPosition   baris dan kolom dari offset karakter dalam teks yang ditata dengan lebar tertentu
++       `LineEditor.cursorPosition(text, position, columns)` menata teks seperti yang dilakukan
++       grid sel: per kluster grafem, dengan karakter lebar seperti `中` menempati dua sel dan
++       tanda kombinasi tidak menempati sel apa pun, membungkus kluster yang akan melampaui
++       lebar, dan berpindah ke baris berikutnya di setiap baris baru. Untuk teks polos tanpa
++       baris baru, hasilnya adalah `position/columns` dan `position%columns`.
+
+% 2 1 0 0b64c66dd6814e8111ffb6a0033eb342
+
+% 3 1 0 13a20c6d37771fae1b68a34ded60afb6
+
+% 0 1 0 0c5d83779c04c3890ab59e009856dd01
+
+% 0 1 0 0fc7e931cd458cef156b75de0395e53a
+
+% 1 1 0 0a776937b66396da02c1dfeb738a93c9
+
+@ 0 14 0 07c331ad99619d9a1e1aea3229610080
++   entry #value   teks yang sedang disunting
++   entry #position0   offset kursor yang diberikan kepada konstruktor, atau `Unset` untuk akhir teks
++   entry #mode   apakah `Enter` mengirimkan atau menyisipkan baris baru, sebagai `LineEditor.Mode`
++   entry #position   offset kursor di dalam teks
++   entry #submitsOn   apakah sebuah peristiwa mengirimkan editor ini, menurut `LineEditor.Mode`-nya
++   entry #apply   editor setelah sebuah tekanan tombol
++       Tekanan tombol yang tidak ditangani editor, atau yang akan memindahkan kursor ke luar
++       jangkauan, membiarkan editor seperti semula.
++   entry #ask   menjalankan editor di terminal dan meneruskan teks yang dikirimkan ke sebuah kelanjutan
++       Memerlukan `Interactivity[Terminal.Event]` (`Terminal`, di dalam blok `interactive`),
++       `Interaction[Text, LineEditor]` (`Interaction.lineEditor` milik objek pendamping, yang
++       menggambar di `Board` dalam cakupan), dan `Tactic[Question.Error]`, yang dimunculkan jika
++       editor dibatalkan. Hasil kelanjutan adalah hasil `ask`; di dalamnya, widget berikutnya
++       membaca peristiwa-peristiwa yang sama.
+
+@ 0 1 0 0577df0118dec185177767207f1338ad
++ entry .SelectMenu   pilihan di antara beberapa opsi, dijelajahi dengan tombol panah: widget yang ditanyai pilihannya
+
+% 1 1 0 096dcf4dba8ad5760a67e32bc443b377
+
+@ 0 3 0 09e1aee0ba2aceb209fc7b257804a385
++       `SelectMenu` adalah keadaan sebuah menu: `#options`-nya dan opsi `#current`. `Up` dan
++       `Down` berpindah satu per satu, berhenti di ujung-ujungnya, dan `Home` serta `End` menuju
++       opsi pertama dan terakhir.
+
+% 2 1 0 1b3a520b214aec641879689f3ffe502a
+
+% 3 1 0 08e27f5b2cea7e9206f22d088a2c2481
+
+% 4 1 0 0a824ae9c497324d190c657385a560da
+
+% 5 1 0 0356e0f79c360642006950cc6b595a5e
+
+% 0 1 0 1cf6703c08df86830e3cc0450de2a097
+
+% 0 1 0 059c96c042d06bb416a0a03680a5eeb9
+
+% 1 1 0 1d9c463aa871532908407b8d3c928989
+
+@ 0 3 0 03fdf38e1a5c321a0d08dc0bf7a2ba95
++       `#ask` menggambar menu inline di posisi kursor (atau di `Board` dalam cakupan), satu opsi
++       per baris dengan `>` sebelum opsi saat ini, dan meneruskan opsi yang dipilih dengan
++       `Enter` ke kelanjutannya; membatalkannya memunculkan `Question.Error`.
+
+% 1 1 0 056900c4ccb6df440a79d48e4f70b2fa
+
+% 2 1 0 052bfdfafcf934e9009229f15204288c
+
+% 1 1 0 1e14671f23bdc210108670a3d0f75191
+
+@ 0 8 0 1dbbe05ad228c93f0046c9e57d3c2c18
++   entry #options   opsi-opsi, dalam urutan penampilannya
++   entry #current   opsi tempat menu berada
++   entry #apply   menu setelah sebuah tekanan tombol
++   entry #ask   menjalankan menu di terminal dan meneruskan opsi yang dipilih ke sebuah kelanjutan
++       Memerlukan `Interactivity[Terminal.Event]` (`Terminal`, di dalam blok `interactive`),
++       `Interaction[item, SelectMenu[item]]` (`Interaction.selectMenu` milik objek pendamping,
++       yang memerlukan opsi-opsinya `Showable`), dan `Tactic[Question.Error]`, yang dimunculkan
++       jika menu dibatalkan.
+
+@ 0 1 0 01d1dda4495a666f10dcd5aed8eebf87
++ entry .Signal   sinyal sebagaimana dikirimkan ke program, dengan ukuran terminal atau tenggat yang dilampirkan pengirimnya
+
+% 1 1 0 06ac24334d59fef21c0e7ba1e9e805c8
+
+@ 0 5 0 0bbbb4b2c6a73bfc11370d832b662000
++       Sinyal POSIX tidak membawa apa pun miliknya sendiri, tetapi peluncur yang meneruskannya
++       dapat membawa sesuatu: klien ethereal mengirim `WINCH` dan `CONT` dengan ukuran terminal,
++       yang tidak dapat diukur oleh daemon di ujung lain socket, serta peristiwa close, logoff,
++       atau shutdown Windows dengan waktu yang diizinkan sistem sebelum mengakhiri proses apa
++       pun yang terjadi. Sinyal yang dimunculkan pada proses itu sendiri tidak membawa apa pun.
+
+@ 0 1 0 15361c8345cfe7a21f5905ce2974da69
++       Handler `Console#trap` menerima `Signal`:
+
+% 2 1 0 09a48295363ab02a15e761e8532f16eb
+
+% 3 1 0 1bec0156b47eaeb811cba29d27e6fcc8
+
+% 0 1 0 12f594ab8ad330df0de41f485e959753
+
+% 0 1 0 034f380523efd52812255bf23af255f7
+
+% 0 1 0 0794bb28e3bfb1d302c6274434b31e5e
+
+% 0 1 0 1e15d4b74e7ec4a70a266f5518e8eab3
+
+% 1 1 0 028842c54b157298038042b75c8393d3
+
+@ 0 1 0 182a64a91ef194281c03ec2dde5fe29d
++       Sinyal ditampilkan sebagai nama pendeknya: `WINCH`, `CTRL_LOGOFF`.
+
+% 1 1 0 1a359dd4a3ce0c4f1cd3164aba499f98
+
+% 1 1 0 0bb33998f4b8c8d31adb874fa6d50f04
+
+% 0 1 0 006c10eff367ede31dfbc661ab814e13
+
+@ 0 6 0 0988537e27b0fad90b6a644471f5e42f
++   entry .showable   menampilkan sinyal sebagai nama pendeknya, seperti `WINCH` atau `CTRL_CLOSE`
++   entry #interrupt   sinyalnya: `Interrupt` (sinyal POSIX) atau `WindowsSignal`
++   entry #columns   lebar terminal, jika pengirim melampirkannya
++   entry #rows   tinggi terminal, jika pengirim melampirkannya
++   entry #deadline   waktu sebelum sistem mengakhiri proses, jika pengirim melampirkannya
++   entry #size   ukuran terminal sebagai `(columns, rows)`, jika pengirim melampirkan keduanya
+
+@ 0 4 0 185ed17237b17e9b02a993bdfe784151
++ entry .SignalResponse   cara handler sinyal menjawab: `Accept`, `Reject`, atau `Defer`
++     `Accept` menyatakan bahwa handler telah menangani sinyal; `Reject` bahwa handler belum
++     menanganinya, sehingga aksi bawaan sinyal berlaku (peluncur yang tidak meneruskan ke
++     handler mana pun menjawab `Reject`); `Defer` bahwa sinyal akan ditangani kemudian.
+
+@ 0 1 0 0f9b23b4b64bdc8b10f0e9acce3132ff
++ entry .Interrupt   sinyal POSIX, `HUP` hingga `SYS`, dengan nama dan nomornya
+
+% 1 1 0 08e57d8d952bcbc81883306d7842e46e
+
+@ 0 5 0 18550079aa82ac76189de483de470107
++       Ketiga puluh sinyal POSIX sebagai enum: `Hup`, `Int`, `Quit`, `Ill`, `Trap`, `Abrt`,
++       `Bus`, `Fpe`, `Kill`, `Usr1`, `Segv`, `Usr2`, `Pipe`, `Alrm`, `Term`, `Chld`, `Cont`,
++       `Stop`, `Tstp`, `Ttin`, `Ttou`, `Urg`, `Xcpu`, `Xfsz`, `Vtalrm`, `Prof`, `Winch`, `Io`,
++       `Pwr`, dan `Sys`. Ia juga merupakan `Terminal.Event`: `Terminal` menaruh setiap sinyal
++       yang diterima konsolnya di stream peristiwanya. `UnixSignal` adalah nama lain baginya.
+
+% 2 1 0 1804ff33f44202d208d726f1663cb5e6
+
+% 3 1 0 15f8c5b8d74fb64b04aa8be03552d9a8
+
+% 0 1 0 002c8860b98773e1109d4b739a37849d
+
+% 0 1 0 13baac11c7a5de701bfe7745cf50bbc8
+
+% 0 1 0 1fefab2981e900401573ede8d9f637c0
+
+% 1 1 0 1e7e7390b384e89108bad3971434ecf3
+
+% 2 1 0 02b63df9647a452c1fc5c25d1a3e0b9c
+
+% 1 1 0 03563d8bb0f8107800c8b841155ee565
+
+@ 0 10 0 08c203520ccfd1c60afca2174bf7125d
++   entry .decoder   mendekode sinyal dari nama pendeknya, dalam huruf besar atau kecil: `WINCH` atau `winch`
++       Nama tanpa awalan `SIG`. Nama yang bukan nama sinyal melempar
++       `IllegalArgumentException`, alih-alih memunculkan galat melalui sebuah taktik.
++   entry .encodable   mengodekan sinyal sebagai nama pendeknya, `WINCH`
++   entry .showable   menampilkan sinyal sebagai nama pendeknya, `WINCH`
++   entry #shortName   nama tanpa awalannya, dalam huruf kapital: `WINCH`
++   entry #name   nama lengkapnya: `SIGWINCH`
++   entry #id   nomor sinyal, dalam penomoran Linux: `HUP` adalah 1, `TERM` 15, `CHLD` 17
++       Dinomori mulai 1 menurut urutan enum, dengan melewati 16. Nomor-nomornya milik Linux;
++       macOS dan BSD menomori sinyal mulai `URG` dan seterusnya secara berbeda.
+
+@ 0 4 0 07b99606a919ba11046d8dd6c7bdeb98
++ entry .UnixSignal   nama lain untuk `Interrupt`, sinyal-sinyal POSIX
++     Baik alias tipe maupun objek pendampingnya, sehingga `UnixSignal.Winch` dan
++     `case _: UnixSignal` berfungsi seperti halnya dengan `Interrupt`. Enum ini dinamai
++     `Interrupt` karena `Signal` adalah sinyal yang dikirimkan beserta payload-nya.
+
+@ 0 1 0 115d3fa70edcdc4b0ce662a82afba73e
++ entry .WindowsSignal   peristiwa kontrol konsol Windows: `Ctrl`+`C`, `Ctrl`+`Break`, close, logoff, shutdown
+
+% 1 1 0 02d68d199cd9a00a1c0fddd03ab29202
+
+@ 0 4 0 170400dc570458951bf0b06c8b30a22f
++       Lima peristiwa yang dikirimkan konsol Windows sebagai pengganti sinyal POSIX: `CtrlC`,
++       `CtrlBreak`, `Close`, `Logoff`, dan `Shutdown`. Peluncur meneruskannya, dan `Signal`
++       `Close`, `Logoff`, atau `Shutdown` membawa tenggat sebelum sistem mengakhiri proses. Ia
++       juga merupakan `Terminal.Event`.
+
+% 2 1 0 075c2f26394227af143d464efd0f6bd3
+
+% 3 1 0 01435168c86222611760bf218596eba0
+
+% 0 1 0 1148c66a9d42d9cc0f470b2365acdbb7
+
+% 1 1 0 1d85deb4c2288eae090b62bf08016e7b
+
+% 2 1 0 1ef48cf20355f91318a45c2056895769
+
+% 1 1 0 15e0ccc792956eb50d6ce129340f5c23
+
+@ 0 6 0 05d0a6a3134f2c4314776d78583c2f01
++   entry .decoder   mendekode peristiwa dari nama pendeknya, seperti `CTRL_C` atau `CTRL_LOGOFF`
++       Dalam huruf besar atau kecil. Nama yang bukan nama peristiwa melempar
++       `IllegalArgumentException`, alih-alih memunculkan galat melalui sebuah taktik.
++   entry .encodable   mengodekan peristiwa sebagai nama pendeknya, seperti `CTRL_BREAK`
++   entry .showable   menampilkan peristiwa sebagai nama pendeknya, seperti `CTRL_BREAK`
++   entry #shortName   nama yang digunakan peluncur: `CTRL_C`, `CTRL_BREAK`, `CTRL_CLOSE`, `CTRL_LOGOFF`, `CTRL_SHUTDOWN`
+
+@ 0 1 0 1be0788a1a2439961bec2f4d21c38c26
++ entry .CtrlChar   mencocokkan karakter control C0 sebagai huruf atau simbol asal pembuatannya oleh `Ctrl`
+
+% 1 1 0 0e03e46aa23011f108056d06c30718a3
+
+@ 0 4 0 12bbacd16e9f813217aef56ef8af875e
++       Sebuah extractor: `case CtrlChar(letter)` mencocokkan karakter yang kodenya, ditambah 64,
++       adalah `@`, huruf kapital, atau salah satu dari `[`, `\`, `]`, `^`, dan `_`, lalu mengikat
++       karakter tersebut, dengan tipe union singleton. `Keyboard.Standard` menggunakannya untuk
++       mendekode `\u0003` sebagai `Keypress.Ctrl('C')`.
+
+% 2 1 0 0a4cc21e842310c408396a9654f2f1cc
+
+% 3 1 0 0808407a509a3bea12f8e47e55a3ad59
+
+% 0 1 0 0c7b2bac9ecfdb5a1ff036c3369ba934
+
+% 0 1 0 16748a97ee3d96941a90e706c8f7d688
+
+% 0 1 0 12b2a32cd0515b4e109999417f4b9924
+
+% 1 1 0 0796b821681ee9500c21c7ef02f39a52
+
+@ 0 1 0 1643f46ea1c7eed41331a27fbe1bf53b
++   entry .unapply   huruf atau simbol karakter control, atau `None` untuk karakter lainnya

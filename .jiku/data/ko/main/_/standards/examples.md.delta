@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 9 0 0bc6de79c6defbd700aa7414f4a8d871
++ - API나 프로토콜 자체인 이름. `Newton`과 `Henry` 같은 단위, harlequin, sibylline, synesthesia,
++   bitumen의 `Role`, `Bar`와 차트의 막대, parasite의 `Worker`, X.509의 `Organization`, 리액터의
++   보스 스레드;
++ - 가져오거나 캡처한 데이터. IANA 레지스트리, CommonMark 명세, 서드파티 OpenAPI 문서와 스키마, W3C
++   샘플, 유니코드 데이터, *War and Peace*;
++ - 표준이 공개한 테스트 벡터. 그 바이트는 고정되어 있음(변수 이름은 그렇지 않음);
++ - 릴리스된 마이그레이션 노트. 작성된 내용의 기록이므로;
++ - 사람이나 회사를 암시하지 않는 일반적이고 중립적인 데이터. 도형, 색, 과일, "Hello world", 팬그램,
++   그리고 지리나 시간이 주제일 때의 실제 도시.

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1f474342442d2e791197b69f37f09a62
++ Prefiks yang ditampilkan muncul dalam output kompilasi sebagai `↯/s.m.n.v`, berwarna jika
++ pengaturan `-color` kompiler aktif. Di dalam kode sumber, nomor-nomor itu adalah argumen pertama
++ `fulminate.Error` dan `halt`: `Error(118, 1,

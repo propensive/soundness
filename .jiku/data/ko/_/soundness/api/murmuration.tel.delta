@@ -1,0 +1,1229 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0891d2e1337ca82f081ff30029930b5d
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1707d965dc0205e5096e83fedd21dd99
++ info   컬렉션 타입클래스, 그 위에 세운 연산, 그리고 일회성 `Iterator`
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 10 0 07471364d7c8990d0d23b9d5ec4f334f
++     _Murmuration_은 Soundness 컬렉션의 어휘입니다. 컬렉션이 *할 수 있는 일*, 즉 순회되기,
++     자신의 모양으로 다시 만들어지기, 매핑되기, 뒤집히기, 다른 모양으로 변환되기, 포함 여부를
++     검사받기를 말하는 타입클래스들과, 그 타입클래스들 위에 한 번만 작성된 연산들로
++     이루어지므로, `map`, `filter`, `bind`, `fold`, `group`, `sweep` 등은 수신자가 `List`,
++     `Set`, `Map`, `Chain`, 동결된 `Array`, (문자로 순회되는) `Text`, 또는 Java 컬렉션이든
++     똑같이 읽힙니다. 컬렉션 *타입* 자체, 즉 `List`, `Sequence`, `Set`, `Map`, `Ledger`, 지연
++     `Chain`, 동결된 `Array[element]^{}`(`Array[Byte]^{}`로서의 `Data` 포함)는 표준
++     라이브러리 구조를 감싼 proscenium의 불투명 래퍼입니다. murmuration은 그 각각에 어휘를
++     부여하는 인스턴스와 어휘 자체를 제공합니다.
+
+@ 0 11 0 1b02f0491494335e1c0b0f1d09ff017c
++     설계에는 세 계층이 있습니다. `Traversable`은 값의 요소에 대한 새로운 일회성
++     `Iterator`를 만들어 내며, 연산이 컬렉션을 *읽기* 위해 필요한 유일한 것입니다.
++     `Reshapable`은 재구성 관계입니다. 원본 모양과 새 요소 타입으로부터 자연스러운 결과
++     모양을 골라 만들어 내므로, `Set`에 대한 `filter`는 `Set`을, `Map`에 대한 `remap`은
++     결과가 쌍이면 `Map`을, 아니면 `List`를 주고, `Text`에 대한 `filter`는 `Text`를 줍니다.
++     그 하위 트레이트인 `Reshapable.Stable`은 순서를 보존하는 모양을 표시하며, 순서에
++     민감한 연산(`sort`, `order`, `distinct`, `zip`, `excerpt`, `span`, `batched`,
++     `trace`)이 이를 요구하므로, 이 연산들은 임의의 일을 하도록 정의되는 대신 `Set`과
++     `Map`에는 정직하게 *존재하지 않습니다*. `Mappable`이 세 번째입니다. `map`은
++     `Traversable`이 아니라 이것으로 구동되므로 `Map`은 키를 유지한 채 *값*을 매핑하며,
++     `remap`은 쌍 단위 형태입니다.
+
+% 2 1 0 192638d7db14765119e6de67f849760e
+
+% 3 1 0 1f9e4c20b5acab5700d15337dcb7c9de
+
+% 0 1 0 1be519899da4252c095f41fc1efce63f
+
+% 0 1 0 0088be0e17ed730304eb277b1216f6bc
+
+% 0 1 0 1f41e4b7f38ec3c80be56d3090332f6f
+
+% 0 1 0 087b331951ae1551061929a4aa74a6ab
+
+% 0 1 0 034e345c2e53cf401f223cdae09b4462
+
+% 0 1 0 0472e440aa8b064207deeb48f847df61
+
+% 0 1 0 0b1e8e6199587cee1740bc485c411bb8
+
+% 0 1 0 014cbb0209f74ae40d58f53608f54d0d
+
+% 0 1 0 1388e03c75def0b7100390a5efc42703
+
+% 0 1 0 0b098e941c0f51b002f089ca74b1ebad
+
+% 0 1 0 10b9d2d10750ef77168f00c92fab9aea
+
+% 0 1 0 1ef85ef4642802ff1f98923cf82fa517
+
+% 1 1 0 14d99f67fe4c02dd181aab9a1a251c86
+
+@ 0 1 0 1c213780242f712a10fda9b18eac3e34
++     처음 놀라기 전에 알아 둘 만한 어휘 규칙이 몇 가지 있습니다.
+
+@ 0 37 0 04e8b566d9caae5301013189c8c49419
++     - **이름.** `bind`는 모나드 바인드입니다. `flatMap`은 같은 연산이며 `for` 컴프리헨션이
++       이것으로 디슈가링되기 때문에만 존재합니다. (rudiments의) `each`가 루프이고,
++       `foreach`는 같은 디슈가링 이유로 존재합니다. `fold`는 표준 라이브러리의 `foldLeft`,
++       `trace`는 그 `scanLeft`, `sweep`은 그 `collect`, `group`은 그 `groupBy`, `batched`는
++       그 `grouped`, `excerpt`는 그 `slice`, `deduplicate`는 그 `distinctBy`, `has`는 그
++       `contains`, `flat`은 그 `flatten`, (rudiments의) `keep`/`skip`은 그 `take`/`drop`,
++       `order`는 그 `sortBy`, `except`는 그 `diff`입니다. `filterNot`은 없습니다.
++       `filter(!predicate(_))`로 씁니다.
++     - **값에 의한 오버로드와 술어에 의한 오버로드.** 메서드가 비교할 값이나 적용할 술어를
++       받을 수 있는 곳에서는, 요소 타입이 허용하는 한 둘 다 한 이름으로 제공됩니다. `count`와
++       `where`는 예외입니다. 요소 타입이 경로 의존적이면 값 오버로드가 모든 람다와 모호해지므로,
++       한 요소를 세는 관용구는 `count(_ == value)`입니다.
++     - **비용은 숨기지 않고 인정합니다.** 이름이 암시하는 것보다 비용이 큰 연산, 즉 `List`의
++       `size`와 `last`, `Chain`의 `size`, `List`의 위치 기반 `at`은 denominative의
++       `dysasymptotics` 패키지에 있는 이름 붙은 given 뒤에 게이트되어 있으며(`import
++       dysasymptotics.linearSize`, `linearAccess`, `unboundedSize`), 비용을 받아들이는 파일이나
++       블록에서 *이름으로* 임포트합니다. `nil`(비어 있음)은 어디서나 O(1)이며 게이트되지
++       않습니다. `.stdlib`로 게이트를 피하지 마십시오. 비용이 타당한 곳에서 여십시오.
++     - **변환**은 `xs.to[List]`, `xs.to[Set]`, `pairs.to[Map]`, `chars.to[Text]`,
++       `xs.to[Array]`(`Convertible` 위의 rudiments의 `to`)입니다. 모양을 타입으로 명명하는
++       *대괄호* 형태입니다. 표준 라이브러리의 괄호 형태 `xs.to(List)`는 자체 멤버 `to`를 지닌
++       표준 라이브러리 수신자에서만 살아남습니다. (이전의 `transmute[T]`는 임시 이름으로 된 이
++       연산이었으며, 지금은 `to[T]`입니다.)
++     - **정렬은 알고리즘을 명명합니다.** (rudiments의) `sort`와 `order`에는 스코프에
++       `SortAlgorithm` given이 필요하며, `sortingAlgorithms` 중 하나를 이름으로 임포트하여
++       고릅니다. 기본값은 없고 두 임포트는 모호성이 됩니다. 또한 요소나 키에 대한
++       `Comparable`이 필요합니다.
++     - **표준 라이브러리는 경계입니다.** 임의의 불투명 컬렉션에 대한 `xs.stdlib`는 복사 없이
++       바탕 구조를 드러내며, `List.from(…)`, `Set.from(…)`, …으로 돌아옵니다. 그러한 모든
++       경계 넘기는 grep으로 찾을 수 있으며, 덕분에 프로그램의 나머지 부분이 전체 어휘 안에
++       머물 수 있습니다. `java.lang.Iterable`, `java.util.Iterator`, `java.util.Map`,
++       `java.util.Enumeration`에 대한 `Traversable` 인스턴스도 있으므로, `javaList.to[List]`에는
++       아무런 변환도 필요하지 않습니다.
++     - **배열은 컬렉션이 아닙니다.** 동결된 `Array[e]^{}`는 `Traversable`, `Reshapable`,
++       `Convertible`이므로 읽고, 매핑하고, 변환할 수 있지만, `List` 같은 표면을 통해서가 아니라
++       복사로 편집합니다(proscenium과 denominative의 `define`, `omit`, `Array.concat`,
++       `Array.thaw`/`Array.freeze`). 가변 `Array[e]^`는 `sort()`로 제자리에서 정렬됩니다.
+
+@ 0 6 0 0be15dda3f703cf3017485c41a3440ac
++     이 라이브러리의 유일한 구체 타입은 `Iterator[element]`입니다. 원본에서 값을 끌어오는,
++     분리 검사되고 일회성이며 할당하지 않는 풀(pull)로, Soundness 전체에서 `scala.Iterator`를
++     대체합니다. `Traversable.traverse`가 이것을 만들고 모든 연산이 이것을 소비하므로 대부분
++     내부 공통 매개체이지만, 소켓의 프레임, 프로세스의 줄, 터미널의 키 입력처럼 바깥 세계에서
++     정확히 한 번 읽는 모든 것에 대한 정직한 타입이기도 하며, Soundness에서 `Iterator`라는
++     이름은 이제 이 타입을 뜻합니다.
+
+@ 0 8 0 0b6681cd297da5f41f9b9b1164dafc04
++     `murmuration.core`는 JVM, Scala.js, Scala Native용으로 컴파일되는 단일 소스 집합입니다.
++     denominative와 vacuous보다 *아래*에 있으므로, 여기서는 아무것도 `Ordinal`이나
++     `Optional`을 알지 못합니다. `Optional`을 반환하는 연산(`head`, `last`, `find`, `where`,
++     `reap`)이나 `Ordinal`을 받는 연산(`each`, `at`, `indexed`)은 rudiments에서 바로 이
++     타입클래스들 위에 정의됩니다. 모든 것이 `soundness` 우산 패키지로 내보내지고 rudiments도
++     이를 다시 내보내므로, 사용자는 `import soundness.*`(또는 `import rudiments.*`. 둘 다는
++     결코 안 됩니다. 다시 내보낸 것들 때문에 모든 연산이 모호해집니다)만 쓰면 됩니다.
++     `sortingAlgorithms` 선택 패키지는 우산 패키지 자신의 것과 합쳐집니다.
+
+% 0 1 0 1a285f1b9a4e3b5202fb08c6f0de9c2d
+
+% 0 1 0 04635bc9908a882d0a77f6aee5a58e98
+
+% 0 1 0 035c1ee2fff408c606c92bda1485d739
+
+% 0 1 0 1f3e71f7021938cd19b3669605c54189
+
+% 0 1 0 1a5a16a134e12dd803ff7dd0e5e0e554
+
+% 0 1 0 1937552efbee812107700684c6af4a56
+
+@ 0 1 0 09547eaeb1fd9a5b19819a7873df94df
++ entry .Traversable   요소를 순서대로 방문할 수 있는 타입. `Self is Traversable by Operand`
+
+% 1 1 0 0f221ec0d0dc3c5916e090ef680863c2
+
+@ 0 8 0 112b1e229349039a1850ba03f991dcee
++       `Traversable`은 연산이 컬렉션을 *읽기* 위해 필요한 유일한 것입니다. 인스턴스는 요소가
++       무엇인지(`by`로 묶은 `Operand`: `List[Int] is Traversable by Int`,
++       `Map[k, v] is Traversable by (k, v)`, `Text is Traversable by Char`)와 그 위에 새로운
++       일회성 `Iterator`를 만드는 방법(`#traverse`)을 말합니다. murmuration과 rudiments에서
++       읽기만 하는 모든 연산, 즉 `exists`, `fold`, `count`, `Inclusive`를 통한 `has`, `head`,
++       `find`, `each`, 그리고 `map`, `filter`, `bind`, `group`, `sort`의 입력 쪽은 이를 증거로
++       받으며, 새로운 모양은 인스턴스 하나를 제공함으로써 어휘 전체를 얻습니다.
+
+% 2 1 0 1d0f6b9051d8f0f000221592202f2d82
+
+% 3 1 0 0f5cbcdd1d17514705678c49458307bf
+
+% 5 1 0 1ffe28fe05f5cb77110c0f94b24d7c88
+
+% 7 1 0 14d69e59fc5738631d20b4bbb8cd483b
+
+% 0 1 0 091947093952925610fe32c2b041640b
+
+% 0 1 0 156fa35b54dd806e1a8d9e46fcfbf0c4
+
+% 0 1 0 19fae3e75e893c3f1078993a867c5a3e
+
+% 1 1 0 055905dab405d65503209117054a2594
+
+@ 0 7 0 00d963c90e27957701c8c40fa0e9c1dd
++       불투명 `List`, `Chain`, `Sequence`, `Set`, (쌍으로서의) `Map`과 (쌍으로서의)
++       `Ledger`, 동결된 배열 `Array[e]^{refs}`와 그 `Sized` 형태, 모든 `scala.Iterable`
++       (`.iterable`, 낮은 우선순위), 그리고 Java의 `Iterable`, `Iterator`, `Map`,
++       `Enumeration`에 대한 인스턴스가 있습니다. 모두 이 컴패니언에 있으므로 임포트 없이
++       해석됩니다. 컬렉션 인스턴스는 *하위 타입 매개변수적*(`list <: List[element]`)이므로,
++       `List[e] & Populated`로 타입이 지정된 수신자(`List(a, b)` 리터럴, `occupied` 결과)도
++       일반 수신자와 마찬가지로 이와 일치합니다.
+
+@ 0 4 0 1cc36b2cd399c0cb0f054deb96a1e6bd
++       `Text`가 `Traversable`이므로 모든 범용 연산이 텍스트에 적용되며, 같은 이름의 텍스트
++       전용 확장은 우산 패키지에서 모호해집니다. 그래서 gossamer는 경쟁하는 확장 대신
++       (`traversableTextual`, `reversibleTextual`을 통해) *인스턴스*를 제공합니다.
+
+@ 0 4 0 13958ceb5766f45b07271b49247453ad
++       `traverse`가 반환하는 이터레이터는 배타적(`Iterator[Operand]^`)입니다. 순회는 빌려
++       오며, 정확히 하나의 연산이 이를 소비합니다. 따라서 `Iterator`는 의도적으로 그 자체가
++       `Traversable`이 *아닙니다*. 두 번 순회할 수 없기 때문이며, 자신의 멤버 `to[List]`로
++       소진됩니다.
+
+% 1 1 0 10ab2975acb3b6441182c41eb7887ac7
+
+% 0 1 0 0b630511969c641f04e15ff128af9906
+
+% 0 1 0 00ca6c0b3b952d2f12aa01b08c98bdfd
+
+@ 0 31 0 1a18e2aa2c9cda001eb99f239771db71
++   entry #traverse   값의 요소에 대한 순서대로의 새로운 일회성 `Iterator`
++       이터레이터는 배타적(`Iterator[Operand]^`)이며 그것을 요청한 연산이 소비합니다. 내부 공통
++       매개체이며, 호출자가 손으로 끌어오고 싶을 때 rudiments의 `xs.iterator`가 이를
++       드러냅니다.
++   entry .list   불투명 `List`를 요소별로. `List[e] & Populated`와도 일치함
++   entry .chain   지연 `Chain`. 이터레이터가 나아감에 따라 필요할 때 요소를 끌어옴
++   entry .sequence   인덱스가 있는 `Sequence`를 요소별로
++   entry .set   불투명 `Set`을 그 자신의 (순서 없는) 반복 순서로
++   entry .map   불투명 `Map`을 `(key, value)` 쌍으로 순회함
++       쌍이 `Operand`이므로 `map.fold`, `map.filter`, `map.remap`, `map.count`는 항목을
++       봅니다. `map.map`은 `Mappable`을 통해 값을 봅니다.
++   entry .ledger   삽입 순서를 따르는 `Ledger`를 삽입 순서대로의 `(key, value)` 쌍으로
++   entry .frozenArray   임의의 읽기 전용 참조를 통해 읽는 동결된 배열
++       `(Array[element]^{refs}) is Traversable by element`이며, `refs`에 대해 캡처
++       다형적이므로 정적으로 동결된 `Array[e]^{}`, 박싱된 캡처 변수, `any.rd` 참조가 모두
++       일치합니다. 분리 검사는 읽기 측이 별칭을 만드는 곳에서 살아 있는 쓰기 측을 배제하므로,
++       공유 참조를 통한 읽기는 건전합니다.
++   entry .sizedFrozenArray   `Sized[length]` 동결된 배열. 별도의 인스턴스로 처리함
++       `(Array[element]^{refs} & Sized[length]) is Traversable by element`입니다.
++       `.frozenArray`를 넓히는 대신 별도의 인스턴스인 이유는, 캡처하는 타입으로 상한이 정해진
++       타입 변수가 `array^{any.rd}`로 구체화되어 순수 배열에 대해 선언된 증거를 통과하지
++       못하기 때문입니다. `Self`에 브랜드를 적으면 모양이 정확하게 유지됩니다.
++   entry .javaIterable   모든 `java.lang.Iterable`: `java.util.List`, `Set`, `Collection`, …
++       하위 타입 매개변수적이므로 `java.util.ArrayList[Int]`나 `jar.Attributes`가 해석됩니다.
++       `javaList.to[List]`와 `javaList.each(…)`에는 `asScala`가 필요하지 않습니다.
++   entry .javaIterator   남은 요소를 넘겨받는 `java.util.Iterator`
++   entry .javaMap   `(key, value)` 쌍으로 순회하는 `java.util.Map`
++       (`.javaIterable`과 달리) 두 매개변수 모두에 대해 불변입니다. 매개변수가 둘인 하위 타입
++       매개변수적 인스턴스는 컴파일러가 관련 없는 불투명 타입을 추측으로 Java 맵으로 취급하게
++       만들었습니다. `jar.Attributes` 같은 하위 타입은 먼저
++       `java.util.Map[Object, Object]`로 타입을 명시합니다.
++   entry .javaEnumeration   남은 요소를 넘겨받는 `java.util.Enumeration`
+
+@ 0 1 0 13126ddf3ba59c621c0bc91b6011db22
++ entry .Traversable2   낮은 우선순위의 `Iterable` 인스턴스를 담은 부모 트레이트
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 0f5ae8cb78bfbb0916f71cbdc8505649
++       직접 쓰기 위한 것이 아닙니다. `object Traversable`이 이를 확장하여, 포괄적인
++       `scala.Iterable` 인스턴스가 컴패니언의 별칭별 인스턴스보다 낮게 순위가 매겨지도록
++       합니다. 그렇지 않으면 컴파일러는 별칭 수신자에 대해 이를 모호하다고 보고할 것입니다.
++   entry #iterable   모든 `scala.Iterable[element]`는 `Traversable by element`임
++       원시 표준 라이브러리 컬렉션(`Vector`, `Range`, `IndexedSeq`, …)을 위한 대체 동작으로,
++       그 자신의 `iterator`를 통합니다. `Traversable`의 컴패니언에 있는 모든 인스턴스보다
++       우선순위가 낮습니다.
+
+@ 0 1 0 1aa2138d9e41b40e18c66dc3209f53d7
++ entry .Reshapable   원본 모양이 새 요소로부터 자신을 다시 만드는 방법. `Self is Reshapable by Operand to Result`
+
+% 1 1 0 1e19a6116bfa1ca116924088298b4db8
+
+@ 0 9 0 0c8ceba3f91aaa4a19562ad0eb8e894c
++       `Reshapable`은 모든 변환 연산 뒤에 있는 재구성 관계입니다. `remap`, `bind`, `filter`,
++       `sweep`, `group`, `partition`, `flat` 등은 `Traversable`을 통해 원본을 읽고 결과
++       이터레이터를 `#reshape`에 넘기며, 이것이 결과를 만듭니다. 인스턴스는 *(원본 모양, 새
++       요소 타입)*마다 선택되므로, 결과가 클래스 계층이 허용하는 것보다 더 정밀할 수
++       있습니다. 무엇이든 담은 `List`는 `List`이고, 무엇이든 담은 `Set`은 `Set`입니다. 쌍으로
++       다시 만든 `Map`은 `Map`(`.map`)이고, 다른 것으로 다시 만들면 `List`(`.mapToList`)이며,
++       순서에 민감한 연산이 `Stable` 결과를 요구하면 `Ledger`(`.mapToLedger`)입니다. `Text`는
++       자신의 문자로부터만 다시 만들어지고, 다른 것으로부터는 만들어지지 않습니다.
+
+% 2 1 0 0c91ccd0d51be41b102f93e6501bc4db
+
+% 3 1 0 0484998a788fa574062018b3aaac3d9f
+
+% 0 1 0 121e215f69f8c9c004d253050505088a
+
+% 0 1 0 03d3762e3d8e731c0c524998940e9e26
+
+% 0 1 0 15b4a0f15a22e5b1086071cc6bb0abb9
+
+% 0 1 0 0e1dc7b3cc72b16511d1c52a8ddf8fbd
+
+% 1 1 0 0857b5468d40dbd21ea41c567851a659
+
+@ 0 6 0 197b89ee19f47fcd185935affa20e1a3
++       `.Stable`은 모양이 순서를 보존하는 인스턴스를 표시합니다. 의미가 순서에 의존하는 연산,
++       즉 `sort`와 `order`, `distinct`, `deduplicate`, `zip`, `excerpt`, `span`, `trace`,
++       `batched`, rudiments의 `indexed`는 `Reshapable.Stable`을 요구하므로 `Set`이나 `Map`에는
++       존재하지 않습니다. 정렬된 집합은 나가는 길에 다시 순서를 잃을 것이므로, 컴파일러가
++       대신 그렇게 말해 줍니다. `partition`과 `sweep`은 의도적으로 `Stable`이 *아닌데*,
++       순서 없는 모양에서 모으는 일은 의미가 있기 때문입니다.
+
+@ 0 4 0 095260220e2cc21a1beccb2a04f0afb2
++       `reshape`는 *캡처하는* 이터레이터(`Iterator[Operand]^`)를 받습니다. 연산이 만드는
++       이터레이터가 호출자의 람다를 캡처하기 때문입니다. `.chain`을 제외한 모든 인스턴스는
++       이를 즉시 소진하므로 아무것도 빠져나가지 않습니다. 체인은 의도적인 예외이며 원본의
++       지연성을 유지합니다. 직접 만드는 엄격한 인스턴스는 `.build`를 통한 한 줄짜리입니다:
+
+% 2 1 0 1421f6a0872817ec095c6543113b3e77
+
+% 3 1 0 056caa0c350d94171376dc74d5188940
+
+% 5 1 0 060c521468933d9a120802f99a90349c
+
+% 7 1 0 18ae2c7776f6e70609b262c4f23f3b64
+
+% 0 1 0 15a3bdb578956ba217983677ad54c0c1
+
+% 0 1 0 1534c12fe50da5591ab15e5c407956f6
+
+% 1 1 0 1331f49d409a03e61f171ed914913705
+
+% 1 1 0 1731862c531cfb4309f54d9951093716
+
+% 0 1 0 0f80b1fd9477341711f7253537702eb5
+
+@ 0 28 0 1980d38bdbdd4082108df2ead8c3a65e
++   entry #reshape   새 요소의 이터레이터로부터 `Result`를 만듦
++       이터레이터는 배타적이며 그 요소를 만든 람다를 캡처할 수 있습니다. 엄격한 인스턴스는
++       호출 안에서 이를 완전히 소비합니다.
++   entry .Stable   모양이 요소 순서를 보존하는 인스턴스의 하위 트레이트
++       `List`, `Sequence`, `IndexedSeq`, `Chain`, 동결된 배열, `Ledger`, 그리고 (`Ledger`나
++       `List`로 가는) `Map` 인스턴스가 이를 확장하며, `.set`이나 `.map`은 확장하지 않습니다.
++       `self is Reshapable.Stable by e to r`을 요구하는 연산은 그로써 순서 없는 수신자에서
++       쓸 수 없게 되며, 이 때문에 `Set(3, 1, 2).sort`는 특별한 순서 없는 집합을 반환하는 대신
++       컴파일에 실패합니다. 이 이름은 정렬 알고리즘이 안정적이라는 것이 아니라 *모양*이
++       순서를 유지한다는 뜻입니다. 전자에 대해서는 `SortAlgorithm`을 참조하십시오.
++   entry .list   `List`는 새 요소 타입의 `List`로 다시 만들어짐(안정)
++       원본에 대해 하위 타입 매개변수적이므로(`list <: List[element]`), `List[e] & Populated`
++       수신자도 모양이 바뀝니다. 변환이 목록을 비울 수 있으므로 결과는 일반
++       `List[element2]`입니다.
++   entry .set   `Set`은 `Set`으로 다시 만들어짐(순서 없음, 안정 아님)
++   entry .sequence   `Sequence`는 `Sequence`로 다시 만들어짐(안정)
++   entry .indexedSeq   표준 라이브러리 `IndexedSeq`는 `IndexedSeq`로 다시 만들어짐(안정)
++   entry .chain   `Chain`은 강제될 때 이터레이터에서 끌어오면서 `Chain`으로 지연 재구성됨
++       유일한 비엄격 인스턴스입니다. 이터레이터가 체인 안으로 빠져나가고, 체인은 끌어온 것을
++       메모이즈합니다. 따라서 무한 체인에 대한 `naturals.filter(_%2 == 0)`은 문제없습니다.
++   entry .frozenArray   동결된 `Array[e]^{}`는 새로운 동결된 `Array[e2]^{}`로 다시 만들어짐
++       새 요소 타입의 `ClassTag`가 필요합니다. 다시 만든 배열은 새것이므로, 동결은 구성에 의해
++       보장됩니다.
++   entry .map   `(key2, value2)` 쌍으로 다시 만든 `Map`은 `Map[key2, value2]`임
++       우선순위가 가장 높은 `Map` 인스턴스입니다. 쌍 결과를 내는 `remap`과 쌍 단위 `bind`는
++       `Map`으로 남습니다. `Stable`이 아니며, 안정적인 쌍 재구성은 `.Fallback`의
++       `mapToLedger`로 넘어갑니다.
++   entry .ledger   쌍으로 다시 만든 `Ledger`는 `Ledger`이며, 정당하게 안정적임
++       삽입 순서가 `Ledger`의 정체성이므로, 순서에 민감한 표면 전체를 지닙니다:
+
+% 0 1 0 1245809bd73be7530cc8482995934b3b
+
+@ 0 1 0 1c2f70dbf45683200306f93b1578bb16
++   entry .Fallback   `Map`/`Ledger` 우선순위 사다리의 가운데 단
+
+% 1 1 0 1c74e22dd7ad454019852514d7a026a4
+
+@ 0 11 0 1ab86cf37532b49f1468ffb423299696
++         `Reshapable`의 컴패니언의 부모 트레이트이므로, 그 인스턴스는 컴패니언 자체에 선언된
++         것보다 낮고 `.Fallback2`의 것보다 높게 순위가 매겨집니다. 이 사다리는 람다의 결과가
++         쌍이 아닐 때나 안정적인 결과가 요구될 때, `Map`이나 `Ledger`가 무엇으로 모양이
++         바뀌는지를 모호성 없이 결정합니다.
++     entry #mapToLedger   `Map`의 안정적인 쌍 재구성은 `Ledger`를 냄
++         `Map[k, v] is Reshapable.Stable by (k2, v2) to Ledger[k2, v2]`입니다. 순서 없는
++         `Map`은 순서에 민감한 결과를 정직하게 받을 수 없지만 삽입 순서를 따르는 `Ledger`는
++         받을 수 있으므로, `ages.order(_(1))`은 정렬된 순서로 반복하는 `Ledger`입니다.
++         `.map`보다 우선순위가 낮으므로, 일반 `filter`나 `remap`은 여전히 더 저렴한 `Map`을
++         다시 만듭니다.
++     entry #ledgerToList   쌍이 아닌 요소로 다시 만든 `Ledger`는 순서가 보존된 `List`임
++   entry .Fallback2   가장 낮은 단: 쌍이 아닌 것으로 다시 만든 `Map`은 `List`임
+
+% 1 1 0 1fe4966112bc98f71131490e53edef12
+
+@ 0 9 0 15a6b9f428f5a69e1b5957f552becc55
++         `.Fallback`의 부모로, 다른 모든 `Map` 인스턴스에 져야 하는 인스턴스를 담습니다.
++     entry #mapToList   쌍이 아닌 요소로 다시 만든 `Map`은 `List`임(안정)
++         `ages.remap { (name, age) => name }`은 `List[Text]`로, 표준 라이브러리의
++         `Iterable`보다 더 정밀한 결과입니다.
++   entry .build   이터레이터를 표준 라이브러리 `Builder`로 소진하고 그것이 만든 것을 반환함
++       엄격한 재구성으로, 표준 라이브러리 빌더 위에 직접 인스턴스를 작성하기 위한 것입니다:
++       `Reshapable.build(elements, sci.Vector.newBuilder[e])`. 컴패니언의 인스턴스가 람다이기
++       때문에만 공개되어 있으며, 이 계층이 빌더와 만나는 유일한 곳입니다.
+
+@ 0 1 0 1e5b029f0227e9d018db5f1fe8b3bb4c
++ entry .Mappable   모양을 보존하는 `map`: 컨테이너, 그 람다가 보는 것, 그리고 매핑된 컨테이너
+
+% 1 1 0 1b8ae71a21e2b40302835fbd62e0b9bd
+
+@ 0 7 0 13f414dfa45acd96177bbee953db9922
++       `map`은 `Traversable`과 `Reshapable`이 아니라 `Mappable`로 구동되는데, 이유는 하나입니다.
++       순회라면 람다에 `(key, value)` 쌍을 넘기겠지만, `Map`은 키를 유지한 채 *값*을 매핑해야
++       합니다. 인스턴스는 컨테이너만으로부터 람다가 받는 것(`Operand`: 요소, 또는 `Map`이라면
++       값)과 매핑된 컨테이너의 생성자(`Result[_]`, 종류 `* -> *`. 그래서 이것은 `Resultant`
++       타입클래스가 아닙니다)를 고정합니다. 둘 다 람다가 구체화되기 전에 결정되므로,
++       `xs.map(_.field)`는 요소 타입을 추론합니다.
+
+% 2 1 0 0a4318a35f6d8b260dd4db208e6df901
+
+% 3 1 0 0a7b944d7147457d18c87dcd8db2d4e2
+
+% 0 1 0 0c7f051a6bc3a71919dd5fbade694774
+
+% 0 1 0 19d74ea84c7637c003d6e1ba8c56e7f1
+
+% 0 1 0 1ced897bb1fc7daa157579b3b2585dd0
+
+% 0 1 0 0a03ceedc35f551c1532fea910e1d203
+
+% 1 1 0 0c544889e9675e0f0ec03a4240605288
+
+@ 0 7 0 0cc3b2e03aed85d00ca3e4edfddc0c52
++       인스턴스는 하위 타입 매개변수적(`container <: List[element]`)이며, 이 덕분에
++       `List[e] & Populated` 수신자와 우산 패키지의 재수출 별칭이 일치합니다. 원시 표준
++       라이브러리 컬렉션은 `.Fallback`의 `iterable`로 넘어가 `List`로 매핑됩니다. 여기서 함정이
++       하나 생깁니다. 대체 동작을 통해 도달한 표준 라이브러리 `scala.collection.immutable.Map`은
++       값이 아니라 *항목*을 매핑하므로, Soundness의 `Map`을 의도한 파일은 그 이름이
++       `proscenium.Map`으로 해석되는지 확인해야 합니다(표준 라이브러리 `Map` 임포트가 가리지
++       않는 한 `import soundness.*` 아래에서는 그렇게 해석됩니다).
+
+@ 0 2 0 177abcd663b6598f050d21d1e700be44
++       확장 `map`은 `inline`이 아닌 평범한 `def`입니다. 인라인 확장은 캡처 검사 아래에서 호출
++       지점마다 결과를 다시 추론하며 새로운 케이퍼빌리티를 누출합니다.
+
+% 0 1 0 08f0c9a68a026667118de2d07994ea57
+
+% 0 1 0 11614d68039f3171099550c133e4dcb7
+
+% 1 1 0 11d99a0a366baf45040de3fea49d6063
+
+@ 0 9 0 0c5845e0054824960c12ad9f7dff0d70
++   entry #Result   새 요소 타입에 적용되는 매핑된 컨테이너의 생성자
++   entry #map   모든 `Operand`를 람다로 매핑하여 `Result[element2]`로 만듦
++   entry .list   `List`는 람다 결과의 `List`로 매핑됨
++   entry .set   `Set`은 (결과가 순수한 `Set.map` 기본 연산을 통해) `Set`으로 매핑됨
++   entry .sequence   `Sequence`는 `Sequence`로 매핑됨
++   entry .chain   `Chain`은 `Chain`으로 지연 매핑됨
++   entry .map   `Map`은 키를 유지한 채 값을 매핑함: `Operand`는 값, `Result[v2] = Map[key, v2]`
++   entry .ledger   `Ledger`는 키를 유지한 채 삽입 순서대로 값을 매핑함
++   entry .Fallback   원시 표준 라이브러리 컬렉션을 위한 낮은 우선순위 인스턴스
+
+% 1 1 0 168900d215f9820e19113f5751af2ee9
+
+@ 0 5 0 192e86ab2ef5f3431668a27399b238ca
++         `Mappable`의 컴패니언의 부모 트레이트이므로, 그 유일한 인스턴스는 컴패니언에 선언된
++         모든 별칭 인스턴스에 집니다.
++     entry #iterable   모든 `scala.Iterable[element]`는 `List[element2]`로 매핑됨
++         예전의 범용 `map`이 그랬듯이 범위, 벡터 및 기타 원시 컬렉션에서 `.map`이 계속
++         작동하게 합니다. 이 경로로 도달한 표준 라이브러리 `Map`은 `(key, value)`를 피연산자로
++         가집니다.
+
+@ 0 1 0 06341c7aa52f30c119e718810af67172
++ entry .Convertible   요청한 모양으로의 변환. `Self is Convertible in Form to Result`
+
+% 1 1 0 0452b19383b814a913c2395ec0e299da
+
+@ 0 5 0 01ee5a4a8134c22b1e960fe3593173c4
++       `Convertible`은 rudiments의 `xs.to[Form]`이 해석하는 것입니다. `Form`은 대상을
++       명명하며(`List`, `Set`, `Map`, `Sequence`, `Chain`, `Array`, `java.util.List` 같은
++       적용되지 않은 생성자, 또는 `Text` 같은 고유 타입), `Result`는 암시적 탐색이 이에 대해
++       도출하는 완전히 적용된 결과입니다. `Form`은 `<: AnyKind`로 선언되므로, 표준
++       라이브러리의 `Factory`를 받는 `to(List)`와 달리 `to` 하나가 두 종류 모두를 처리합니다.
+
+% 2 1 0 1a96fbf38667cca71958484d212bc9d4
+
+% 3 1 0 015602978ad9ecba0e8638922ca54992
+
+% 0 1 0 171fd8391c198d24091110fc3e6d0e4e
+
+% 0 1 0 0ab17e324dc05b401056b402f6407e02
+
+% 0 1 0 134bc0cbfd154e37148e046e3143e85c
+
+% 0 1 0 12bdc99007053e6c1f3500ae40fffcfb
+
+% 0 1 0 084b7d0def00ae42027152b359671d3b
+
+% 0 1 0 197af6e21c1f81cc0d3759234f8648a8
+
+% 1 1 0 063433958fde02f3075dddebe6afefc6
+
+@ 0 4 0 040f220342af675c1539185a70c7612e
++       여기의 모든 인스턴스는 `Traversable`로부터 도출되므로, 순회 가능한 것이라면 무엇이든,
++       즉 Soundness 컬렉션, `Text`, Java 컬렉션, 자체 `Traversable` 인스턴스를 지닌 값이 추가
++       인스턴스 없이 이 모양들 중 어느 것으로든 변환됩니다. `Text` 같은 타입*으로의* 변환은 그
++       타입(gossamer)이 자신의 컴패니언에서 제공합니다.
+
+@ 0 7 0 17fa132c64feccef006cf17289b05f2a
++       표기: `xs.to[List]`(대괄호)가 일반적인 형태입니다. 괄호 형태 `xs.to(List)`는 표준
++       라이브러리 수신자 자신의 멤버 `to`가 이기는 곳에서만 살아남습니다. `Set`, `Array`,
++       `Data` 수신자에서는 괄호 형태가 모호해질 수도 있으며, 대괄호 형태가 해결책입니다.
++       `Iterator`는 `Traversable`이 아니므로 `Convertible`도 아닙니다. 자신의 멤버
++       `iterator.to[List]`로 소진됩니다. `to` 확장은 `transparent inline`이므로, 아무것도 기대
++       타입을 고정하지 않는 곳(단언 안의 `xs.to[List] == List(1, 2)`)에서는 비교 전에 수신자를
++       먼저 타입이 지정된 `val`에 묶어야 할 수 있습니다.
+
+% 1 1 0 130acd2536eab34609632c133810a017
+
+@ 0 16 0 19999a8c3c682cfe10e45f8c8c1e6e26
++   entry #Form   요청한 모양: 타입 생성자(`List`, `Map`) 또는 고유 타입(`Text`)
++   entry #convert   값으로부터 `Result`를 만듦
++   entry .list   모든 `Traversable`을 그 요소의 `List`로
++   entry .set   모든 `Traversable`을 그 요소의 `Set`으로
++   entry .sequence   모든 `Traversable`을 `Sequence`로
++   entry .indexedSeq   모든 `Traversable`을 표준 라이브러리 `IndexedSeq`로
++   entry .chain   모든 `Traversable`을 순회에서 지연으로 끌어오는 `Chain`으로
++   entry .map   `(key, value)` 쌍의 모든 `Traversable`을 `Map`으로
++   entry .ledger   `(key, value)` 쌍의 모든 `Traversable`을 삽입 순서를 따르는 `Ledger`로
++   entry .javaList   모든 `Traversable`을 새로운 가변 `java.util.ArrayList`로
++       Java 경계입니다. `xs.to[java.util.List]`는 호출 지점에서 표준 라이브러리 다리 없이
++       순회로부터 플랫폼 컬렉션을 직접 만들며, 받는 API가 결과를 온전히 소유합니다.
++   entry .frozenArray   모든 `Traversable`을 동결된 `Array[element]^{}`로
++       요소의 `ClassTag`가 필요합니다. 만든 배열은 새것이므로 그 구성 이후에 살아남는 쓰기
++       측이 없으며, 결과는 순수합니다.
+
+@ 0 1 0 0a055b3eec914279176bde8cb0a2215a
++ entry .Inclusive   값의 포함 여부를 검사할 수 있는 타입. `Self is Inclusive by Operand`
+
+% 1 1 0 058a294b33544b791a6a6ea95a678537
+
+@ 0 7 0 1f816abbd046a4e41234ae7e763ca89d
++       `collection.has(value)`를 뒷받침합니다. 조회하는 타입은 인스턴스의 `Operand`로,
++       컬렉션의 *정확한* 요소 타입에 고정되므로 `list.has(wrongType)`은 컴파일 오류이며,
++       `map.has(key)`도 그렇습니다. `Map`의 요소는 `(key, value)` 쌍이며, *키*가 있는지는 포함
++       여부가 아니라 `Applicable`의 `defines`(rudiments)입니다. `List`(단일 선형 패스이므로
++       게이트되지 않음), `Set`, `Sequence`, 동결된 배열, 맨 JVM 배열, 모든 `scala.Iterable`
++       (`.Fallback`), 그리고 gossamer에서는 `Char`에 의한 `Text`에 대한 인스턴스가 있습니다.
++       부분 문자열 포함은 대신 `subsumes`입니다.
+
+% 2 1 0 0e0bfab39f2a6ca7116bd49c8d287ae0
+
+% 3 1 0 0db292a94c898f1718fdc316fae734f6
+
+% 0 1 0 0ccfc7ec384f76081a6699fed8829efc
+
+% 0 1 0 018739793ebe523f012aef02aac16261
+
+% 0 1 0 14c8dd3af96b41f8132d056fa206c14b
+
+% 1 1 0 12467a4778f2fc9910bdd19bd55f1aa8
+
+% 0 1 0 1766782e2edaa124148105c8d14dedfd
+
+@ 0 6 0 06c592deac17c2ef198334d0ff226bc3
++   entry #has   `value`가 요소들 중에 있는지 여부
++   entry .Element   `scala.Iterable`의 정확한 요소 타입. 매치 타입
++       `Element[collection]`은 `Iterable[element]`를 `element`로 줄이며, 이로써 `.Fallback`의
++       인스턴스가 공변성을 통해 `Matchable`로 넓히지 않고 조회 타입을 정확히 고정합니다.
++   entry .Fallback   `scala.Iterable` 인스턴스를 담은 낮은 우선순위의 부모
+
+% 1 1 0 1a9189a503caa34002de5658b054849f
+
+@ 0 8 0 0830e21a54a359350630239c69f2121f
++         `Inclusive`의 컴패니언의 부모이므로, 불투명 컬렉션에 대한 세분화되지 않은
++         `X is Inclusive` 조회가 별칭별 인스턴스와 모호하다고 보고되지 않습니다.
++     entry #iterable   모든 `scala.Iterable`은 `exists`를 통해 그 정확한 요소에 의해 `Inclusive by`임
++   entry .frozenArray   동결된 `Array[element]^{}`는 선형 탐색으로 `Inclusive by element`임
++   entry .sequence   `Sequence`는 그 요소에 의해 `Inclusive by`임
++   entry .set   `Set`은 해싱으로 그 요소에 의해 `Inclusive by`임
++   entry .list   `List`는 한 번의 선형 패스로 그 요소에 의해 `Inclusive by`임(게이트되지 않음)
++   entry .array   맨 `scala.Array[element]`는 `Inclusive by element`임
+
+@ 0 1 0 1120171a024521df1797a5f0330e800a
++ entry .Intersectable   추상 수신자에 대한 집합 대수: `intersect`와 `except`
+
+% 1 1 0 1b0162f5f04f82330eff0cdd4e8ed23e
+
+@ 0 4 0 07acda36a63cee5406c8e6927480205d
++       `left.intersect(right)`는 양쪽에 모두 있는 요소를 남기고, `left.except(right)`는
++       `right`의 요소를 제거합니다(표준 라이브러리의 `diff`). 합집합은 여기에 없습니다. 순서
++       없고 중복 없는 모양에서 합집합은 단순한 연결이며, symbolism의 `Concatenable`이 이미
++       `left + right`로 제공하고, 단일 요소는 `:+`로 추가합니다.
+
+% 2 1 0 0fc2ec50ff2731dc098084332023c15f
+
+% 3 1 0 097e412e404593530e591b4004912bce
+
+% 0 1 0 0edade6d66df18b11d9120d6f4b4e61b
+
+% 0 1 0 1fbcc088a2d8aa16170e5d7ff49b261d
+
+% 0 1 0 13453fe2f09839171c05094c9333420a
+
+% 0 1 0 1d2751bfaeb84df60f0114d1d3aee03c
+
+% 1 1 0 069fde203ebdaa1001b034f6610ead9b
+
+@ 0 2 0 03d534063c4d8f050eb29e0b7bc96d16
++       유일한 인스턴스인 `.set`은 의도적으로 하위 타입 매개변수적이지 않습니다. 교집합은
++       비어 있지 않은 수신자를 비울 수 있으므로, `& Populated` 브랜드가 그 뒤까지 살아남아서는
++       안 됩니다.
+
+% 0 1 0 1ddbbfbe492ef9250cf8d12186d3cde4
+
+% 0 1 0 1637b10357a1f34114f405893b9f7c89
+
+@ 0 3 0 1e37ad30dafffcd21844dbca1d71a12f
++   entry #intersect   `left`와 `right` 양쪽에 모두 있는 요소
++   entry #except   `right`의 요소를 뺀 `left`
++   entry .set   다른 `Set[element]`를 `Operand`로 하는 `Set[element] is Intersectable`
+
+@ 0 3 0 1d5dae510fbcce350f35d6360b0c151d
++ entry .intersect   `left.intersect(right)`: 양쪽에 모두 있는 요소. 모든 `Intersectable`에 대해
++     `self is Intersectable by operand`에 대한 확장입니다. `Set`에서 `right`는 같은 요소
++     타입의 다른 `Set`이며 결과는 `Set`입니다.
+
+@ 0 3 0 005d4144f37ded2c17b7d055ec9f361d
++ entry .except   `left.except(right)`: `right`의 요소를 뺀 `left`. 모든 `Intersectable`에 대해
++     문장처럼 읽히는 이름으로 된 표준 라이브러리의 `diff`입니다. `Set`에서 `right`는 같은
++     요소 타입의 다른 `Set`입니다.
+
+@ 0 1 0 16e2dc045f5c11970a1d85dfdda3b3d8
++ entry .Keyed   키가 있는 컨테이너의 표면: 컨테이너에 따라 타입이 정해지는 `keys`와 `values`
+
+% 1 1 0 1718d2c5feb31d0f182422818c135a25
+
+@ 0 5 0 1363e2b5aedf6d1419fd241e3d7a3f51
++       표준 라이브러리의 `Iterable` 결과보다 타입이 더 잘 정해집니다. `Map`의 키는
++       `Set`(중복 없고 순서 없음)이고, `Ledger`의 키는 `List`(삽입 순서가 그 정체성)이며, 두
++       컨테이너의 값은 모두 `List`입니다. 결과 타입은 인스턴스에 세분화로 선언되므로
++       (`type Keys = Set[key]`), 확장이 이를 타입 매개변수로 묶을 수 있고 우산 패키지의 내보내기
++       포워더가 이를 재현합니다.
+
+% 2 1 0 1f5c4f85fba4421e049b1d3c165c32d1
+
+% 3 1 0 0ce91d829c5453d80d63fc89e1931e56
+
+% 0 1 0 0e8a216ad2d662781cbead46d96c033b
+
+% 0 1 0 10b3eee46c536de2157744e5399d00a8
+
+% 0 1 0 160a2a226c66382714a95d11688ca684
+
+% 1 1 0 1b365f0f893b5f380187eb2ce38075bf
+
+% 0 1 0 10a990ba0ead939b1c3ef58b749999a6
+
+% 0 1 0 1496c32569592f0b18813a5d8d596cc9
+
+@ 0 6 0 05306075db6ea60e0a74fecb36324d4a
++   entry #Keys   `keys`가 반환하는 타입: `Map`이면 `Set[key]`, `Ledger`면 `List[key]`
++   entry #Values   `values`가 반환하는 타입: 둘 다 `List[value]`
++   entry #keys   `Keys`로서의 컨테이너의 키
++   entry #values   `Values`로서의 컨테이너의 값
++   entry .map   `Keys = Set[key]`이고 `Values = List[value]`인 `Map[key, value] is Keyed`
++   entry .ledger   `Keys = List[key]`이고 `Values = List[value]`이며 둘 다 삽입 순서인 `Ledger[key, value] is Keyed`
+
+@ 0 2 0 18655f1f5f24fa1b0d0f7238bc127c77
++ entry .keys   `container.keys`: 임의의 `Keyed` 컨테이너의 키. 그 `Keys` 타입으로
++     `Map`이면 `Set[key]`, `Ledger`면 삽입 순서대로의 `List[key]`입니다.
+
+@ 0 1 0 0de325d3bad9cd02026bdb873ea74545
++ entry .values   `container.values`: 임의의 `Keyed` 컨테이너의 값. `List`로
+
+@ 0 1 0 01a2a7a033269f681a52df5a141c8a23
++ entry .Reversible   순서 뒤집기. `Self is Reversible to Result`이며 컬렉션과 텍스트에 걸쳐 통합됨
+
+% 1 1 0 0132785018fc478c0a882ec789712a8b
+
+@ 0 5 0 10cba66ac6dde6b01391fa390db4a537
++       `reverse` 확장 하나가 `List`, `Sequence`, 모든 텍스트 타입을 처리합니다. gossamer가
++       경쟁하는 텍스트 전용 확장 대신 `Reversible` *인스턴스*(각 텍스트 타입의 컴패니언에
++       게시된 `reversibleTextual`)를 제공하기 때문이며, 그런 확장은 우산 패키지에서 이것과
++       충돌했을 것입니다. `Set`과 `Map`에는 인스턴스가 없습니다. 순서 없는 모양을 뒤집는
++       것은 아무 의미가 없으므로 `set.reverse`는 컴파일되지 않습니다.
+
+% 2 1 0 0c0a9750ac15119f149c09a514ba36c4
+
+% 3 1 0 0cdfe47ffe9183511d8a585caba22588
+
+% 0 1 0 1a24080da4443ef31548595df69afc57
+
+% 0 1 0 035b86af272009890495558b55e7517e
+
+% 1 1 0 19ea45c89e2ee9560d3647a81348fd41
+
+@ 0 3 0 14fa3f8e9c91a1af1c186f762350ad28
++       인스턴스는 하위 타입 매개변수적이므로 `List[e] & Populated`도 뒤집히며, 우산 패키지의
++       포워더가 재현할 수 있도록 `Result`는 확장에서 평범한 타입 매개변수로 묶입니다.
+
+% 0 1 0 13d3f41e9879d785037a12fac7db19b2
+
+@ 0 3 0 190e13673dd7da821b2a022b0b53b069
++   entry #reverse   요소를 반대 순서로 둔 값
++   entry .list   `List`는 `List`로 뒤집힘
++   entry .sequence   `Sequence`는 `Sequence`로 뒤집힘
+
+@ 0 3 0 1f0f11ba36921b81151a50ea74f9aadf
++ entry .reverse   `value.reverse`: 임의의 `Reversible` 값에 대해 역순으로 둔 요소
++     목록과 시퀀스는 자신의 모양으로 뒤집히며, `Text`(또는 gossamer의 인스턴스를 통한 모든
++     텍스트 타입)는 문자 단위로 뒤집힙니다. `Set`과 `Map`에는 없습니다.
+
+@ 0 1 0 1312eaacd86ca11d1b12050625f804ff
++ entry .SortAlgorithm   정렬 알고리즘: 임시 배열을 비교자에 따라 순서대로 놓음
+
+% 1 1 0 1dcd1b8f581f810713a06232025a0b9f
+
+@ 0 7 0 1278890f9f48db220e7c9c0d66ea29ea
++       알고리즘은 요소 배열을 `java.util.Comparator`에 따라 순서대로 놓는 방법일 뿐이며, 이
++       트레이트도 그것이 전부입니다. 정렬하는 모든 연산, 즉 컬렉션에 대한 rudiments의 `sort`와
++       `order`, 가변 배열에 대한 `sort()`는 그것에 요소를 배열에 넣고 다시 꺼내는 준비를 더한
++       것이므로, 알고리즘은 자신이 처리하는 컬렉션으로 매개변수화되지 않습니다. (예전에는
++       그랬습니다. 모든 구현이 어차피 수신자를 배열로 소진했고, 그러지 않은 하나는 다섯에서
++       일곱 배 느렸습니다.)
+
+@ 0 3 0 0552cdbdaa5af2791a7718b93955fad7
++       어느 알고리즘으로 정렬할지는 스코프의 `SortAlgorithm` given이 정하며,
++       `sortingAlgorithms` 중 하나를 이름으로 임포트하여 고릅니다. 의도적으로 기본값은
++       없습니다. 스코프에 하나도 없으면 `sort`는 컴파일되지 않고, 둘이 있으면 모호합니다. 여섯
++       가지는 다음과 같습니다:
+
+% 0 1 0 16a4f2fae7bcd8cc1df54f58ca7e7d4d
+
+@ 0 11 0 0f62a81cc6f4f6e30e6af1432f65d2f8
++       column  알고리즘
++       column  안정
++       column  제자리
++       column  적응형
++       column  비고
++       row  `timsort`  예  아니요  예  표준 라이브러리의 `sorted` 뒤에 있는, 객체용 JDK 자체의 `Arrays.sort`
++       row  `powersort`  예  아니요  예  Timsort의 병합 정책을 거의 최적인 이진 병합 트리(Munro와 Wild, 2018)로 대체하고 갤로핑 병합을 사용함. 부분적으로 정렬된 데이터에 알맞음
++       row  `quicksort`  아니요  예  아니요  호어 분할을 쓰는 세 값의 중앙값 피벗, 열두 요소 미만에서는 삽입 정렬, 재귀는 log₂(n) 프레임으로 제한됨
++       row  `heapsort`  아니요  예  아니요  이차 최악 경우가 없음
++       row  `insertionSort`  예  예  예  아주 작은 입력에서만 쓸 만함
++       row  `bubbleSort`  예  예  예  아주 작은 입력에서만 쓸 만함. 교환 없는 패스 뒤에 멈춤
+
+% 1 1 0 10d385cc7010deb509ec03d48cf72f47
+
+@ 0 4 0 1dbe0b33841e7c880ba3f39e852a9a0a
++       안정성, 즉 같은 요소들이 원본 순서를 유지하는지는 타입이 아니라 알고리즘의 속성입니다.
++       `timsort` 아래에서 `pairs.order(_(0))`은 동점인 쌍을 원래 순서로 남기지만,
++       `quicksort` 아래에서는 그러지 않을 수 있습니다. *모양*이 순서를 보존하는 것에 관한
++       `Reshapable.Stable`과 혼동해서는 안 됩니다.
+
+@ 0 4 0 18a37f322bd3d39e10643a1b868f451a
++       알고리즘은 평범한 메서드이며 의도적으로 `inline`이 아닙니다. 공유되는 하나의 간결한
++       루프가 호출 지점마다의 복사본보다 JIT에 의해 더 잘 인라인되며, 복사본 쪽이 더 느린
++       것으로 측정되었습니다(요소 십만 개에 대해 5.59ms 대 6.68ms). 사용자 정의 알고리즘은
++       이 타입의 임의의 값이며, 지역 given으로 묶습니다.
+
+% 0 1 0 09dc3cccb0117b5107733e5440e728af
+
+@ 0 1 0 050b7b719b4472fc1712417adb2202e3
++   entry #sort   `comparator`가 말하는 대로 `array`를 제자리에서 정렬함
+
+@ 0 1 0 0c328a13d444c85d0c56efaf523131c6
++ entry .sortingAlgorithms   여섯 가지 정렬 알고리즘. 각각 이름으로 임포트하는 given
+
+% 1 1 0 0ffa8e3bac106388107c0a9d86934936
+
+@ 0 5 0 055efd024c4acd9105126835a1dfbaa7
++       Soundness의 모든 정렬, 즉 `sort`, `order`, 제자리 `sort()`는 `SortAlgorithm`을 받으며,
++       선택은 결코 암묵적이지 않습니다. `import soundness.*`는 이 중 어느 것도 들여오지 않으며,
++       정렬하는 파일이나 블록에서 정확히 하나를 이름으로 임포트합니다. 스코프에 둘이 있으면
++       모든 정렬이 모호해지는데, 이는 호출 지점에서 달리 말하지 않는 한 프로그램이 하나의
++       알고리즘으로 정렬한다는 것을 말하는 의도된 방식입니다.
+
+% 2 1 0 1d950552daf21c31020acfaf20a48fd7
+
+% 3 1 0 000fac4c4473ff8006aa1349c353f8a5
+
+@ 0 1 0 1ab60bd163dc97ce197400bb39afd0ec
++         label 알고리즘을 고르지 않음
+
+% 1 1 0 14a99d0470363c3d189863fb94372535
+
+% 2 1 0 1cabd36d423cd2cc1ac7edeb81237746
+
+% 1 1 0 1df7488ae340999510cac7bf3d905c73
+
+% 1 1 0 1c6df09a68dadf9b16cc1ab4f0fd1555
+
+@ 0 1 0 1876dc4be7e5cbaf0219ab712b0b4acf
++         label Timsort, JDK 자체의 것
+
+% 1 1 0 07aa7f16b61b8406175e8e224ac7d316
+
+% 2 1 0 07c901f53fa4981d0a88876d374d2c0b
+
+% 0 1 0 0e0a6fe1e0aaead2044fcde6d6bcaf4f
+
+% 0 1 0 162a0f8b732c42e818a567b8066baa94
+
+% 1 1 0 11555639494f8500182507c5aafe4cd5
+
+@ 0 1 0 0e03382901a7ab6f1da5149c93d3c3b1
++         label Powersort, 부분적으로 정렬된 데이터의 안정 정렬용
+
+% 1 1 0 0fddc1096968e95a01e6a7adedc2f41c
+
+% 2 1 0 14f167f8794d5e6417e240574a70d165
+
+% 0 1 0 19a17354efe9b465082a15b7c81a8a73
+
+% 0 1 0 17ccf2e82fa2503a032e6d50dc3d22db
+
+% 1 1 0 1ea95117c06d8009169d3fe6b9b1e4e6
+
+@ 0 1 0 0390263352d8d68616664b60602e880f
++         label 두 임포트는 모호성
+
+% 1 1 0 13cacc83f2a8dc4505258fdd9a7b26d2
+
+% 2 1 0 14371aa04e6331b20cad638c524e4ecd
+
+% 0 1 0 1022ce49e5cc631c007407ba48b3dcf6
+
+% 1 1 0 1f53216e80140db00a287ce4c6af1ae5
+
+% 1 1 0 13f71e1f478ff30e17f947e07fd6584f
+
+% 2 1 0 19df307d5af04ff109a1a03c3ed2e522
+
+@ 0 5 0 078ed96dc810f7e8056278ef099b0d92
++       프로그램의 한 부분이 나머지와 다른 알고리즘을 필요로 할 때는 블록 스코프 임포트가
++       관용구입니다. 정렬 자체에는 요소(또는 `order`에서는 키)에 대한 `Comparable`도
++       필요합니다. 숫자와 문자에는 있고, `Text`는 콜레이션을 골라야 하며, 순서가 여전히 표준
++       라이브러리 `Ordering`인 타입은 `Comparable`의 컴패니언에 있는 다리를 통해 정렬됩니다.
+
+% 0 1 0 00bf30526ba7bede10e5660e4f742dd8
+
+@ 0 10 0 08e60d913d5b6c0a1e0b275046668e0c
++   entry .timsort   객체용 JDK의 `Arrays.sort`: 적응형, 안정, 표준 라이브러리의 `sorted`
++   entry .powersort   Powersort: Timsort의 런을 거의 최적의 순서로 병합하고 갤로핑을 사용함. 안정
++       Munro와 Wild의 2018년 알고리즘입니다. 이미 정렬된 입력은 하나의 런이며, 그 사실을
++       발견한 탐색만으로 정렬이 끝나고 병합 버퍼는 전혀 할당되지 않습니다.
++   entry .quicksort   세 값의 중앙값 퀵 정렬. 제자리이며 안정 아님
++       호어 분할, 열두 요소 미만에서는 삽입 정렬, 더 작은 쪽으로 재귀하므로 깊이는
++       log₂(n)으로 제한됩니다.
++   entry .heapsort   힙 정렬. 제자리이며 이차 최악 경우가 없음. 안정 아님
++   entry .bubbleSort   거품 정렬. 안정이며 이미 정렬된 입력에서는 패스 한 번
++   entry .insertionSort   삽입 정렬. 안정이며 아주 작은 입력에서만 올바른 선택
+
+@ 0 4 0 1f9b1bc6f99d9bd11404bf121d496c78
++ entry .has   `collection.has(value)`: 값이 요소들 중에 있는지 여부
++     임의의 `Inclusive` 수신자에 대한 확장입니다. 조회하는 타입은 정확한 요소 타입이므로,
++     `Map`에는 `has(key)`를 물을 수 없습니다. 키는 요소가 아니며, 그것은 (rudiments의)
++     `defines`입니다. `List(1, 2, 3).has(2)`, `Set(t"a").has(t"b")`, `t"hello".has('e')`.
+
+@ 0 6 0 151ff11e90e930b504a34ed5becc75e5
++ entry .map   `xs.map(lambda)`: 모양을 보존하는 매핑. `Map`에서는 값을 매핑함
++     `Mappable`로 구동되며, 확장에서 소환되므로 람다가 구체화되기 전에 람다의 매개변수가
++     구체적인 요소 타입이 됩니다(`xs.map(_.field)`가 추론됨). `List`는 `List`로, `Set`은
++     `Set`으로, `Chain`은 `Chain`으로 지연 매핑되고, `Map`은 같은 키와 매핑된 값을 지닌
++     `Map`으로, `Ledger`도 마찬가지로 순서대로, 원시 `scala.Iterable`은 `List`로 매핑됩니다.
++     `Map`의 항목을 쌍으로 다루려면 `remap`을 쓰십시오.
+
+% 2 1 0 154e7abbaae8d8c4032db567cca25a4f
+
+% 3 1 0 0f04b0c624a3d00a1db04f71559980de
+
+% 0 1 0 0d22450aed04275c06e9b84a3f2c47b0
+
+% 0 1 0 1aee958ce2b24ae91577dbffe3481763
+
+% 1 1 0 1f2442ff6559596007089423eaa97f5d
+
+@ 0 5 0 1bace0d32c10ca370fff3e41e12d18b3
++ entry .remap   `xs.remap(lambda)`: `Reshapable`을 통해 다시 만들어지는 쌍 단위 매핑
++     람다는 순회된 각 요소(`Map`이라면 `(key, value)` 쌍)를 받으며, 결과는 원본과 새 요소에
++     대해 `Reshapable`이 도출하는 모양을 취합니다. 결과가 쌍인 `Map`은 `Map`으로 남고,
++     그렇지 않은 것은 `List`가 되며, `List`에서 `remap`은 그냥 `map`입니다.
+
+% 2 1 0 0c823e7191e848651f6e35a69ba114ca
+
+% 3 1 0 1f67e248d0a10d6d16f3c6f6c30737d4
+
+% 0 1 0 1ee540adf156cfc415b80041f2bd6fb9
+
+% 0 1 0 0176b61a84618b2c179b4226cc6391e7
+
+% 1 1 0 1d502dbcd82cec031c0ca82a9e7b3b04
+
+@ 0 6 0 0a793260a1620577061fd9fb6b30f855
++ entry .subsumes   `xs.subsumes(ys)`: `ys`가 `xs` 안에 연속된 런으로 나타나는지 여부
++     `Text`에 대해서는 부분 문자열 검사이며(gossamer의 오버로드가 `indexOf`로 지름길을
++     택함), 임의의 `Traversable`에 대해서도 같은 질문입니다.
++     `List(1, 2, 3, 4).subsumes(List(2, 3))`은 참, `List(1, 2, 3, 4).subsumes(List(2, 4))`는
++     거짓이며, 빈 부분 시퀀스는 항상 존재합니다. 양쪽의 타입이 같아야 합니다.
++     `& Populated`로 타입이 지정된 리터럴 수신자에는 먼저 일반 `List`에 묶지 않고서는
++     `List.empty`에 대해 물을 수 없습니다.
+
+@ 0 5 0 0a7444b2852be8aa1069a3e56b6d658b
++ entry .bind   `xs.bind(lambda)`: 컬렉션 값을 내는 람다를 평탄화하는 모나드 바인드
++     표준 라이브러리가 `flatMap`이라 부르는 것의 선호되는 이름입니다. 람다는 임의의
++     `Traversable`을 반환할 수 있으며(다른 모양도 괜찮아서 `List(1, 2).bind(n => Set(n))`는
++     `List`입니다), 결과는 수신자의 모양으로 다시 만들어집니다. `flatMap`은 `for`
++     컴프리헨션이 디슈가링되는 이름으로 된 같은 연산입니다.
+
+% 2 1 0 07b7f4ff665362ca038cb46a9adc5dfd
+
+% 3 1 0 010b5fdd6e2f1dab007aae8ae90c8f4b
+
+% 0 1 0 0d54c5109887e7df03910ab398cab456
+
+% 1 1 0 17d3bd1f0a8c0c8b12349b563dcd3d28
+
+@ 0 3 0 0fe9078b2bda8bc51467ac475455a398
++ entry .flatMap   `for` 컴프리헨션이 요구하는 이름으로 된, `bind`와 같은 연산
++     오로지 `for a <- xs; b <- f(a) yield …`가 디슈가링되도록 남겨 두었습니다. 명시적인 호출
++     지점에서는 `bind`를 쓰십시오.
+
+@ 0 3 0 13cc18a23e4206ed106182a13ca05ebe
++ entry .filter   `xs.filter(predicate)`: 술어를 만족하는 요소. 원본의 모양으로
++     `filterNot`은 없습니다. `filter(!predicate(_))`로 쓰십시오. `Set`은 `Set`으로, `Chain`은
++     `Chain`으로 지연, `Map`은 (그 쌍에 따라) `Map`으로, `Text`는 `Text`로 걸러집니다.
+
+@ 0 4 0 0750aeaa53ccf32d070e06f8d31513d5
++ entry .withFilter   `for` 컴프리헨션의 가드가 디슈가링되는 `filter`. 엄격함
++     표준 라이브러리의 지연 `WithFilter` 캐리어와 달리 의도적으로 엄격합니다. 그렇지 않으면
++     캡처된 술어가 캡처 검사 아래에서 디슈가링된 모든 단계를 거쳐 전달되어야 합니다.
++     `for n <- xs if n > 1 yield n`은 기대대로 작동합니다. 그 밖에는 아무것도 이것을 호출해서는
++     안 됩니다.
+
+@ 0 3 0 1f5c3a47db33b2270da2ae39c121b998
++ entry .foreach   `xs.foreach(lambda)`: 모든 요소를 방문함. `for` 루프를 위해 존재함
++     `for (x <- xs) do …` 루프가 디슈가링되는 이름입니다. 명시적인 호출 지점에서 루프는
++     rudiments의 `each`이며, 이는 요소의 서수도 컨텍스트 값으로 제공합니다.
+
+@ 0 1 0 069d824f1191c36001a6ebf9bec47c9f
++ entry .exists   `xs.exists(predicate)`: 어떤 요소가 술어를 만족하는지 여부. 첫 번째에서 멈춤
+
+@ 0 5 0 0ffccb966480d24a136ebda55306047e
++ entry .fold   `xs.fold(initial)(lambda)`: 요소들에 걸쳐 왼쪽에서 오른쪽으로 상태를 누적함
++     표준 라이브러리의 `foldLeft`이며, 상태의 타입은 `initial`로 고정됩니다(표준 라이브러리
++     `fold`의 상위 타입으로의 확대는 제공하지 않습니다). `List(1, 2, 3).fold(0)(_ + _)`는
++     `6`이며, 빈 수신자에서는 `initial`입니다. `Map`은 `(key, value)` 쌍에 걸쳐 접히므로,
++     람다는 `{ case (acc, (k, v)) => … }`나 매개변수가 둘인 패턴으로 씁니다.
+
+@ 0 4 0 19247e50fc8041701428f062626c71d9
++ entry .count   `xs.count(predicate)`: 술어를 만족하는 요소의 개수
++     술어 형태만 있습니다. 요소 타입이 경로 의존적이므로 값을 받는 오버로드는 모든 람다
++     인자와 모호해질 것이며, 따라서 한 요소를 세는 것은 `xs.count(_ == value)`입니다.
+
+@ 0 4 0 015c148456ebde1611cc3c1f6f39e596
++ entry .flat   `xss.flat`: 중첩을 한 단계 제거함. 바깥 원본의 모양으로
++     안쪽 값은 임의의 `Traversable`일 수 있으므로 `List[Set[e]]`는 `List[e]`로 평탄화되고,
++     `List(List(1, 2), List(3)).flat`은 `List(1, 2, 3)`입니다. 표준 라이브러리의
++     `flatten`입니다.
+
+@ 0 4 0 0fc4350d79b17a2211986029eb136f06
++ entry .trace   `xs.trace(initial)(lambda)`: 접기의 모든 중간 상태. 초기 상태가 먼저 옴
++     원본 자신의 모양으로 된 표준 라이브러리의 `scanLeft`입니다:
++     `List(1, 2, 3).trace(0)(_ + _)`는 `List(0, 1, 3, 6)`입니다. 순서에 민감하므로
++     `Reshapable.Stable`을 요구하며 `Set`과 `Map`에는 없습니다.
+
+@ 0 6 0 03620b53d3f663a60b1eff930cbb47bb
++ entry .excerpt   `xs.excerpt(from, until)`: 위치로 고른 요소의 런. 끝은 제외하며 항상 성공함
++     `Int` 위치에 의한 표준 라이브러리의 `slice`입니다: `List(1, 2, 3, 4, 5).excerpt(1, 3)`은
++     `List(2, 3)`입니다. 원본 밖의 경계는 실패하지 않고 잘립니다. `List(1, 2).excerpt(5, 9)`는
++     비어 있고, `List(1, 2, 3).excerpt(2, 99)`는 `List(3)`입니다. `Reshapable.Stable`을
++     요구합니다. 서수에 의한 위치 구간(`before`, `upto`, `from`, `after`, `keep`, `skip`)은
++     rudiments의 `Segmentable` 어휘입니다.
+
+@ 0 4 0 1f391054285c37bf1dda9a285fd474ba
++ entry .zip   `xs.zip(ys)`: 위치별로 짝지은 요소. 더 짧은 쪽에서 멈춤
++     `ys`는 임의의 `Traversable`일 수 있습니다. 쌍은 `xs`의 모양으로 다시 만들어지며, 그
++     모양은 `Reshapable.Stable`이어야 합니다. `List(1, 2, 3).zip(List(t"a"))`는
++     `List((1, t"a"))`입니다. 위치와 짝짓는 것은 rudiments의 `indexed`입니다.
+
+@ 0 4 0 12bde49ab2a95789106826ced557cc2e
++ entry .group   `xs.group(lambda)`: 함수로 키를 정한 요소. 원본의 모양으로 된 그룹의 `Map`으로
++     표준 라이브러리의 `groupBy`입니다: `List(1, 2, 3, 4).group(_%2)`는
++     `Map(1 -> List(1, 3), 0 -> List(2, 4))`입니다. 각 그룹은 수신자 자신의 모양으로 다시
++     만들어지므로, `Set`을 그룹으로 묶으면 `Set`의 `Map`이 됩니다.
+
+@ 0 3 0 0ed3bb634b9f3bf40e81f7c5c9717165
++ entry .distinct   `xs.distinct`: 반복된 요소를 버리고 각각의 첫 출현을 남김
++     어느 출현이 살아남는지는 위치에 따른 것이므로 이는 `Reshapable.Stable`을 요구하며,
++     (반복이 없는) `Set`이나 `Map`에서는 정직하게 쓸 수 없습니다.
+
+@ 0 3 0 0021219d71f2fb221037d25f4b3bd0d4
++ entry .deduplicate   `xs.deduplicate(key)`: `key`의 값마다 첫 번째 요소. 첫 출현 순서로
++     표준 라이브러리의 `distinctBy`입니다: `List(10, 43, 22, 71, 52).deduplicate(_%10)`은
++     `List(10, 43, 22, 71)`입니다. `distinct`처럼 위치에 따르므로 `Stable`로 게이트됩니다.
+
+@ 0 4 0 0d350fc7bf36acf0193c7ecdaaaf3949
++ entry .span   `xs.span(predicate)`: 술어를 만족하는 가장 긴 앞부분 런과 나머지
++     `List(1, 2, 3, 1).span(_ < 3)`은 `(List(1, 2), List(3, 1))`입니다. 하나의 이터레이터는
++     두 번 소비될 수 없으므로 양쪽은 독립적으로 순회됩니다. 순서에 민감하므로 `Stable`로
++     게이트됩니다. 위치를 무시하는 분할은 `partition`을 참조하십시오.
+
+@ 0 4 0 191bbcbfe81d4a0f0d7451ee979276cb
++ entry .partition   `xs.partition(predicate)`: 술어를 만족하는 요소와 만족하지 않는 요소
++     `span`과 달리 소속은 위치를 무시하므로, `Set`이나 `Map`도 의미 있게 분할됩니다:
++     `Set(1, 2, 3, 4).partition(_%2 == 0)`은 `(Set(2, 4), Set(1, 3))`입니다. `List`에서는
++     양쪽 모두 순서를 유지합니다.
+
+@ 0 6 0 17ef383ec07742c51df9b1b999f39db2
++ entry .sweep   `xs.sweep { case … }`: 부분 함수를 통해 한 패스로 거르고 매핑함
++     표준 라이브러리의 `collect`입니다:
++     `List(1, 2, 3, 4).sweep { case n if n%2 == 0 => n*10 }`은 `List(20, 40)`입니다.
++     `Stable`로 게이트되지 않습니다. `Set`에서 모으는 일은 의미가 있습니다. 부분 함수는
++     케이퍼빌리티 애너테이션이 붙어 있으므로 `Tactic`을 통해 오류를 발생시키는 케이스 본문도
++     받아들여지며, 즉시 적용되고 아무것도 보유하지 않습니다. 결과가 하나인 형제는
++     rudiments의 `reap`입니다.
+
+@ 0 5 0 1e09b53c89f65eaa02c9f46b3e9b870d
++ entry .batched   `xs.batched(size)`: 최대 `size`개 요소의 연속된 묶음. 원본 모양의 `List`로
++     표준 라이브러리의 `grouped`입니다: `List(1, 2, 3, 4, 5).batched(2)`는
++     `List(List(1, 2), List(3, 4), List(5))`이며, 마지막 묶음은 더 짧을 수 있습니다. 묶음
++     경계는 순서에 의존하므로 `Stable`로 게이트됩니다. 이름이 `chunked`가 아니라
++     `batched`인 것은 전자가 turbulence의 바이트 스트림 연산이기 때문입니다.
+
+@ 0 1 0 01b62bd34b0b38541597fa76ac81d9c8
++ entry .Iterator   요소의 원본에서 끌어오는 일회성, 분리 검사되는 풀. Soundness의 `Iterator`
+
+% 1 1 0 1609825cd81c41460b8656b59ddf0a29
+
+@ 0 6 0 1ae0c4ffe7ccc5e61429ef456d43ff40
++       `Iterator[element]`는 컬렉션 계층의 내부 공통 매개체이며(`Traversable.traverse`가 이것을
++       만들고 모든 연산이 이것을 소비합니다), 소켓의 프레임, 프로세스의 출력 줄, 터미널의 키
++       입력, 각 페이로드가 열릴 때의 아카이브 항목처럼 바깥 세계에서 정확히 한 번 읽는 모든
++       것의 정직한 타입입니다. Soundness 전체에서 `scala.Iterator`를 대체합니다.
++       `import soundness.*`(또는 `import rudiments.*`) 아래에서 맨 이름 `Iterator`는 이
++       타입이며, 표준 라이브러리 이터레이터는 `scala.collection.Iterator`로 씁니다.
+
+@ 0 5 0 141e9e0beadae4dc023fb3a350d7e3d7
++       표준 라이브러리의 것과 달리 캡처 검사와 분리 검사를 받으며, 없는 요소를 요청할 방법이
++       없습니다. `caps.Stateful`을 확장하므로 `Iterator[e]^`로 타입이 지정된 값은
++       배타적입니다. 이를 전진시키는 메서드는 `update def`이고, 이를 넘겨받는 조합자는
++       `consume def`이며, 소비된 이터레이터를 두 번째로 사용하면 컴파일되지 않습니다.
++       `hasNext`/`next()` 쌍은 없습니다. 이터레이터를 읽는 정직한 방법은 세 가지입니다:
+
+@ 0 10 0 1fddbad34ca44d2f1b2fb58c7df94d49
++       - **종단 연산**(`#each`, `#fold`, `#exists`, `#all`, `#count`, `#size`, `#seek`,
++         `#chain`, `#to`)은 이터레이터를 그 자리에서 소진합니다. `each`가 루프입니다.
++       - **`#next`**는 이터레이터를 필드에 보유하는 상태 있는 소비자(`Stream` 원본, 이벤트
++         펌프)를 위한 것입니다. 한 번 호출하면 전진하여 `element | Iterator.Exhausted`를
++         내며, 호출자는 요소를 얻기 전에 `.Exhausted`에 대해 매칭합니다.
++       - **이동 스타일**인 `#pull`은 요소와, 요소 사이에서 멈출 권리가 필요한 손으로 작성한
++         루프를 위한 것입니다. 이터레이터를 소비하고 `.Exhausted` 또는 이터레이터를 소유하는
++         `.Cursor`를 내며, `cursor.value`는 요소를 읽고 `cursor.pull`은 커서를 소비하여
++         전진합니다. 아무것도 할당하지 않습니다. 커서는 이터레이터 참조이고 센티널은
++         `null`입니다.
+
+% 2 1 0 0ae402df9f893ccf0f78ec63e65e1583
+
+% 3 1 0 114f8a43ec6912a40aa39794b5ed826f
+
+% 0 1 0 1709ea217859561f070ccd0be4079829
+
+% 0 1 0 1195191c56d033171f3b44b002c51a41
+
+% 0 1 0 05becf99cdad422a0419ddec6a8a892c
+
+% 0 1 0 1edbd9ab68dcb67906cabdf96b309f02
+
+% 0 1 0 194c9226093233d100c57e17576fc8f5
+
+% 0 1 0 055b6cd883364d4f1969058438b5bab8
+
+% 1 1 0 1c51d53e5da44d8c0ab875429461eedf
+
+@ 0 3 0 1ea8d12f765ad03d12446f9ccd1230a2
++       같은 표현식 안에서 `pull` 전에 `value`를 읽고, 타입 있는 패턴으로 분기하고, 매 단계
++       핸들을 다시 묶으십시오. 이미 끌어온 커서를 재사용하거나 커서 없이 `value`를 읽으면
++       컴파일러가 거부합니다.
+
+@ 0 6 0 09f52fbf69a805371b3e692274e736ac
++       지연 조합자(`#map`, `#filter`, `#sweep`, `#keep`, `#skip`, `#zip`, `#indexed`,
++       `#trace`, `#excerpt`, `#batched`, `#deduplicate`, `#distinct`, `#concat`,
++       `#flatMap`)는 자신이 변환하는 이터레이터를 소비하고 자신에게 주어진 람다를 *공유*하므로,
++       결과의 캡처 집합은 람다를 명명합니다(`Iterator[e2]^{lambda, caps.any}`). 람다는 그 뒤에도
++       계속 쓸 수 있으며, 배타적인 값을 캡처하는 람다는 결과도 배타적으로 만듭니다.
++       파이프라인은 소비하는 단계를 하나씩 더하며 자랍니다:
+
+% 2 1 0 085c42ac5caea65a1e0425dbcc4cdbf2
+
+% 3 1 0 0b1589019964adca1190721d6004a77b
+
+@ 0 1 0 145cbc791c6eb15c062a16c20e621fd3
++         label 원본
+
+% 1 1 0 1ed3bf238f3e8bcc04fde1cb5cdac1df
+
+% 0 1 0 15046cef68c11b6e0eed6d5865ec295d
+
+% 1 1 0 13bec071edaeffa613b48f17523156c6
+
+@ 0 1 0 02bc193ff75532be02b6165d881ce0fd
++         label 지연 변환
+
+% 1 1 0 16c587019b34de0c1d86275f68705641
+
+% 0 1 0 1f895b7ddf66a69c1dcb9bc590d4787f
+
+% 1 1 0 03463ec896b16083102240f59dc635d9
+
+@ 0 1 0 0bfd837f81d1117c14ed6ed72cede13b
++         label 걸러내기, 여전히 지연
+
+% 1 1 0 16ecdae5ca2696880599fb0d0bf83691
+
+% 0 1 0 068180f8b38ca72d196d34b9a3c6b418
+
+% 1 1 0 0271a8b53c7d31e20c5ff17ba508e050
+
+@ 0 1 0 0b15aa5f981c206400a5cb329ace2fc8
++         label 부분 함수로 훑기
+
+% 1 1 0 0a02b01ded68a784096ae41a6b80b487
+
+% 0 1 0 0db20e410275b9d30dddb1d5c4f8ca53
+
+% 1 1 0 11428f488bea1303119f04c6274d3611
+
+@ 0 1 0 1e778057112990f318d41083e66994d4
++         label 모양으로 소진하기
+
+% 1 1 0 026d48fcaf0665c6032d5b564d9b4371
+
+% 0 1 0 180b8df27f2cf2fb08f8b8b363f19fb6
+
+% 1 1 0 17b6c66f7ecca8e213e7252a13b284a6
+
+% 2 1 0 0a3de3bd82442bad12a0e3fa543321e8
+
+@ 0 7 0 1324e48e7a667955067d173b915fa632
++       구현은 두 멤버로 `new Iterator[e]:`를 작성하고 나머지를 상속합니다. 다음 요소로 이동하여
++       그것을 `var`에 구체화하는 `update def advance(): Boolean`과, 박싱 없는 평범한 읽기인
++       `def current: e`입니다. 둘 다 이 패키지와 구현자에게만 열려 있으므로, 호출자는
++       전진하지 않고서는 `current`를 읽을 수 없습니다. 클래스는 새로운 이터레이터를 `val`에
++       보유할 수 없습니다("hides enclosing instance"). 팩토리에서 발행하여 지역 변수를
++       캡처하거나, 공유 상태 위에서 접근할 때마다 다시 만들거나, 생성자 매개변수로 받으십시오.
+
+@ 0 5 0 1ff87c8384d484c0101e8965b1179685
++       `Iterator`는 의도적으로 `Traversable`이 *아닙니다*. 순회는 빌려 오는 것이며, 배타적인
++       이터레이터를 호출보다 오래 사는 결과 안으로 빌려 오는 것은 분리 검사가 금지하는
++       일입니다. 그래서 범용 `to`가 아니라 자신의 `#to` 멤버로 소진되며, `#flatMap`의 람다는
++       이터레이터가 아니라 *컬렉션*(`Traversable`인 무엇이든)을 반환합니다. 람다는 함수 타입을
++       통해 새로 발행한 케이퍼빌리티를 돌려줄 수 없습니다.
+
+@ 0 3 0 0b418698304f9d0407f78d17fab67638
++       표준 라이브러리와 Java에는 경계에서만 도달합니다. `.from`은 들어올 때
++       `scala.collection.Iterator`, `java.util.Iterator`, `java.util.Enumeration`을 감싸고,
++       `#stdlib`는 그것을 고집하는 API에 이터레이터를 내줍니다.
+
+% 1 1 0 1ae3f8f6254437bd0ee01f0f14ae70fe
+
+% 1 1 0 024da96a1531c097141c4f797c1e2637
+
+@ 0 10 0 171095cc2b11484e16a4d327a0c3cf17
++   entry .Exhausted   "더 이상 요소 없음"을 나타내는 센티널. 타입이자 값
++       `null`로 뒷받침되어 비용이 들지 않는 불투명 타입 `<: Matchable & caps.Pure`이며, 그
++       타입의 값이기도 합니다. vacuous가 `Unset`을 쓰는 방식대로 씁니다(vacuous 아래에 있는 이
++       모듈은 그것을 명명할 수 없습니다). 유니언 `element | Iterator.Exhausted`는 `element`가
++       순수할 때마다 순수하며, `.nn`은 이를 벗겨 내지 않습니다. `#next` 루프나 `#pull` 매치에서
++       `case Iterator.Exhausted =>`로 먼저 매칭합니다. `CanEqual` 인스턴스 덕분에 임의의 값과
++       `==`로 비교할 수 있습니다.
++   entry .exhaustedEquality   `CanEqual[value, Exhausted]`. 덕분에 `next() == Iterator.Exhausted`가 타입 검사를 통과함
++   entry .equalityExhausted   `CanEqual[Exhausted, value]`. 같은 비교를 반대 방향으로
++   entry .Cursor   존재하는 요소 위의 선형 토큰. 자신이 나온 이터레이터를 소유함
+
+% 1 1 0 1ef25d731ffdd798187651677835e89d
+
+@ 0 84 0 13c587ce9936193f083c75c9c24ae996
++         `Cursor[element]^`는 이터레이터 참조 자체이며, 위조할 수 없도록 불투명하고, `match`가
++         `.Exhausted`와 대조해 이를 검사할 수 있도록 `Stateful`로 상한이 정해져 있습니다
++         (`case cursor: Iterator.Cursor[Int]`. 패턴 안의 클래스 타입 매개변수는 백틱으로
++         감쌉니다). `.value`는 요소를 읽고 `.pull`은 커서를 소비하여 전진하며 다음 `.Pull`을
++         냅니다. 분리 검사는 끌어온 뒤에 사용된 커서를 거부합니다.
++     entry .apply   소비된 이터레이터를 커서로 감쌈. 성공 시 `Iterator#pull`이 반환하는 것
++     entry .value   전진하지 않고 읽는 커서 아래의 요소
++     entry .pull   커서를 소비하고 전진함: 다음 커서 또는 `Exhausted`
++   entry .Pull   `Exhausted | Cursor[element]^`: `pull`이 내는 것
++   entry .array   실행되는 동안 어떤 쓰기 측도 닿지 않는 JVM 배열에 대한 이터레이터
++       `scala.Array[e]^{caps.any.rd}`에 대한 `Iterator.array(array)`로, 동결된 배열의
++       `Traversable` 인스턴스가 사용합니다. 기본 타입 요소는 표준 라이브러리의 배열
++       이터레이터가 박싱하는 것처럼 박싱됩니다.
++   entry .empty   요소가 없는 이터레이터
++   entry .apply   `Iterator(a, b, c)`: 주어진 요소에 대한 이터레이터
++   entry .range   `Iterator.range(start, end)` 또는 `(start, end, step)`: `start`부터 `end` 직전까지의 정수
++       `step`이 음수이면 범위는 거꾸로 셉니다: `Iterator.range(10, 0, -3)`은
++       `10, 7, 4, 1`을 냅니다.
++   entry .fill   `Iterator.fill(n)(element)`: `n`번 새로 평가되는 `element`
++   entry .tabulate   `Iterator.tabulate(n)(lambda)`: `lambda(0)`부터 `lambda(n - 1)`까지
++   entry .continually   `Iterator.continually(element)`: 끝없이 새로 평가되는 `element`
++   entry .iterate   `Iterator.iterate(initial)(lambda)`: `initial`, 그다음 거듭 적용되는 `lambda`
++   entry .from   표준 라이브러리 `Iterator`, `java.util.Iterator`, `java.util.Enumeration`을 감쌈
++       표준 라이브러리와 Java에서 들어오는 경계입니다. 일회성 원본의 남은 요소를 이
++       이터레이터가 넘겨받습니다. 표준 라이브러리 오버로드는 인자를 소비합니다.
++   entry #pull   이터레이터를 소비함: 첫 요소 위의 `Cursor` 또는 `Exhausted`
++       이동 스타일입니다. `consume def`이므로 호출 뒤에는 이터레이터가 사라지고 (있다면)
++       커서만 남습니다. `cursor.value`는 읽고, `cursor.pull`은 전진합니다.
++   entry #next   전진하여 다음 요소를 냄. 원본이 다 쓰이면 `Exhausted`
++       선형 토큰이 살 수 없는, 이터레이터를 필드에 보유하는 상태 있는 소비자를 위한 것입니다.
++       `hasNext` 없는 `next`가 없는 것은 둘이 같은 호출이기 때문입니다:
++       `case Iterator.Exhausted => … case value: Int => …`로 매칭하십시오. 소진된 뒤에는 모든
++       호출이 다시 `Exhausted`를 냅니다. `Text` 같은 불투명 요소 타입은 매치에서 타입 검사할
++       수 없으므로, 그곳에서는 `#option`이나 `#seek`를 쓰십시오.
++   entry #each   남은 모든 요소를 방문하며 이터레이터를 소진함
++   entry #fold   남은 요소들에 걸쳐 상태를 누적하며 이터레이터를 소진함
++   entry #exists   남은 요소 중 어떤 것이 술어를 만족하는지 여부. 거기서 멈춤
++       첫 번째 일치에서 멈추므로 그 뒤의 요소는 남습니다.
++   entry #all   남은 모든 요소가 술어를 만족하는지 여부. 만족하지 않는 첫 요소에서 멈춤
++   entry #count   남은 요소 중 술어를 만족하는 것의 개수. 이터레이터를 소진함
++   entry #seek   술어를 만족하는 첫 요소를 연속체에 넘김. 나머지는 소비되지 않은 채 남음
++       `iterator.seek(predicate)(absent)(present)`: `Optional` 결과 대신 두 연속체를 쓰므로,
++       요소가 검사나 캐스트 없이 그 자신의 타입으로 호출자에게 도달합니다(이 모듈은
++       `Optional`을 명명할 수 없으며, rudiments의 `find`는 `seek(p)(Unset)(identity(_))`입니다).
++       일치 뒤의 요소는 남습니다: `Iterator(1, 2, 3, 4).seek(_ > 1)(-1)(identity(_))`는
++       `2`이며, `3, 4`를 남깁니다.
++   entry #option   다음 요소를 표준 라이브러리 `Option`으로. 클로저를 통해 끌어오는 표준 라이브러리 지연 모양을 위한 것
++   entry #chain   남은 요소를 지연 `Chain`으로. 강제될 때 한 칸씩 끌어옴
++       이터레이터가 소유자보다 오래 살 수 있게 하는 유일한 모양입니다. 체인은 끌어온 것을
++       메모이즈하며, `Chain`은 순수하므로 그것이 끌어오는 이터레이터를 아무것도 기록하지
++       않습니다.
++   entry #to   `iterator.to[List]`, `to[Set]`, …: 주어진 모양의 컬렉션으로 소진함
++       `Reshapable`을 통하며, 모양은 타입 생성자로 명명합니다. 이터레이터는 `Traversable`이
++       아니므로(순회는 빌려 오는 것인데 배타적인 이터레이터는 이를 허용할 수 없습니다) 범용
++       `to`가 아니라 멤버이며, rudiments의 어휘적 스코프를 가진 범용 `to`가 확장보다
++       우선하므로 컴패니언 확장이 아니라 멤버입니다.
++   entry #size   남은 요소의 개수. 그것들을 소진하여 셈
++   entry #map   남은 각 요소를 람다에 지연으로 통과시킴. 수신자를 소비함
++   entry #filter   남은 요소 중 술어를 만족하는 것. 지연이며 수신자를 소비함
++   entry #sweep   부분 함수를 통해 한 패스로 거르고 매핑함. 지연
++   entry #flatMap   각 요소를 *컬렉션*으로 바꾸고, 그 요소들을 차례로 냄
++       람다는 `List`, `Set`, `Text` 같은 `Traversable`인 무엇이든 반환하며, 결코
++       이터레이터를 반환하지 않습니다. 람다는 함수 타입을 통해 새로 발행한 케이퍼빌리티를
++       돌려줄 수 없기 때문입니다. 안쪽 순회는 결과가 전진할 때 여기서 열립니다.
++       `Iterator(1, 2, 3).flatMap(n => List.fill(n)(n)).to[List]`는
++       `List(1, 2, 2, 3, 3, 3)`입니다.
++   entry #zip   이 이터레이터의 요소를 다른 것의 요소와 짝지음. 더 짧은 쪽에서 멈추며 둘 다 소비함
++   entry #indexed   각 요소를 0부터 센 위치(`Int`)와 짝지음
++       denominative가 이 모듈 위에 있으므로 `Ordinal`이 아니라 `Int`입니다. 컬렉션에 대한
++       rudiments의 `indexed`는 서수로 변환합니다.
++   entry #keep   처음 `n`개 요소, 또는 술어를 만족하는 가장 긴 앞부분 런. 지연
++       `keep(3)`은 표준 라이브러리의 `take`, `keep(_ < 7)`은 그 `takeWhile`입니다.
++   entry #skip   처음 `n`개 요소 뒤의 모든 것, 또는 술어를 만족하는 앞부분 런 뒤의 모든 것
++       `skip(2)`는 표준 라이브러리의 `drop`, `skip(_ < 2)`는 그 `dropWhile`입니다.
++   entry #trace   접기의 모든 중간 상태. 초기 상태가 먼저이며, 표준 라이브러리의 `scanLeft`
++   entry #excerpt   위치 `from`(포함)부터 `until`(제외)까지의 요소
++   entry #deduplicate   각 키의 첫 출현. 첫 출현 순서로
++   entry #distinct   각 요소의 첫 출현. 첫 출현 순서로
++   entry #batched   최대 `n`개 요소의 연속된 묶음. 각각 `List`이며 마지막은 더 짧을 수 있음
++   entry #concat   이 이터레이터의 요소, 그다음 다른 것의 요소. 둘 다 소비함
++       표준 라이브러리의 `++`입니다.
++   entry #stdlib   이것을 소진하는 `scala.collection.Iterator`. 표준 라이브러리와 Java로의 경계
++       이 이터레이터를 소비합니다. 이제부터는 표준 라이브러리 뷰가 이를 소유합니다. 이 뷰는
++       모든 표준 라이브러리 이터레이터처럼 순수 타입이므로, `IterableOnce` 팩토리와 JDK API에
++       넘길 수 있습니다. 모든 `.stdlib`처럼 태그가 붙은 다리이므로, 네이티브 형태(`#to`,
++       `#each`, `#chain`)가 있는 곳에서는 그것을 선호하십시오.

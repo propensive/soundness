@@ -1,0 +1,642 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 14b7ea2cc44022971599f7702adf9185
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1e79e4695b1c25aa085ae9689953b275
++ info   코드가 컴파일될 때 읽은 스키마로 필드의 타입이 정해지는 레코드와 이름 있는 튜플
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 1e8127f8c079d09919e45f48bafacc90
++     _Polyvinyl_은 Soundness의 스키마 기반 레코드 밑에 있는 타입 프로바이더 장치입니다.
++     **명세**, 즉 `Specification`을 확장하는 객체는 호출하는 코드가 컴파일되는 동안 스키마(JSON
++     Schema, XML Schema, TEL 스키마 문서, 데이터베이스의 테이블 정의)를 읽고, 그 `record`와
++     `tuple` 메서드는 원시 데이터를 스키마가 선언한 바로 그 타입의 필드를 가진 값으로
++     바꿉니다. 스키마를 반영하는 Scala 클래스를 작성하지 않아도, `record.name`은 `Text`로
++     타입 검사되고 `record.nope`은 컴파일되지 않습니다.
+
+@ 0 1 0 0834dd4adcd801ed166db1a53f6f5320
++     구성 요소들은 다음과 같이 맞물립니다:
+
+@ 0 10 0 0664c3fe8a052e101a4bf2b07848130c
++     - `Specification`은 스키마를 순서 있는 `Specification.Member` 목록으로 제공하고, 하부
++       데이터에 대한 몇 가지 기본 연산, 즉 `access`, `absent`, `repeated`와, 더 풍부한 형식을
++       위한 `entries`, `kind`, `elements`, `pairs`를 제공합니다.
++     - 각 `Specification.Member`는 `Specification.Member.Value`(타입 레이블로 이름이 붙은
++       스칼라), 하위 멤버들로 이루어진 `Specification.Member.Record`, 또는 대안들로 이루어진
++       `Specification.Member.Union`이며, `One`, `Optional`, `Many`, `Keyed` 중 하나인
++       `Specification.Multiplicity`를 지닙니다.
++     - 타입 레이블마다 있는 `Intensional` 인스턴스는 스칼라가 어떤 Scala 타입이 되는지와 그
++       값 하나를 어떻게 읽는지를 밝히며, `Intensional.Fallible` 읽기는 실패할 수 있습니다.
++     - `record`와 `tuple` 매크로는 이들을 엮어, 지연해서 읽는 `Record`의 구조적 세분화나
++       즉시 읽는 이름 있는 튜플을 만듭니다.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 0312b5b1490cf40113dea322c192b2c9
+
+% 0 1 0 138e6f155c61d06f1b614e1acbe56630
+
+% 0 1 0 16e2f0b08bc444f40dc50acffb8c9a1a
+
+% 0 1 0 1854204de30aae1f097a5db828bd42ba
+
+% 0 1 0 1b06eaaee677f79211fa8f98f2a2ea36
+
+% 0 1 0 096cd005e507031b151f4a286aabfd00
+
+% 0 1 0 1e5b4ee5df4d29d0134b95df1bdea303
+
+% 0 1 0 0b5cc8f746dd9f3c0fd26f43b2590475
+
+% 0 1 0 1e1efd36401482cc05976ff2fb8d3853
+
+% 0 1 0 0c09b282f14c934105380f2d61776caf
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 3 0 0ecc7b9abca2d9ef19bb1a3bfec72653
++     구체적인 명세는 각 형식과 함께 있습니다. jacinta의 `Json.Provider`, xylophone의
++     `Xml.Provider`, stratiform의 `Tel.Provider`, 그리고 OpenAPI 클라이언트의 `record()`입니다.
++     Polyvinyl 자체는 어떤 형식도 알지 못합니다.
+
+@ 0 5 0 13814946ae99b7081ff36a8c97741498
++     **컴파일 순서.** 매크로는 호출 지점이 컴파일되는 동안 컴파일러의 클래스패스를 통해 명세
++     객체의 클래스를 불러와 평가하므로, 객체는 그 `record`나 `tuple`을 호출하는 코드보다 먼저
++     컴파일되어야 합니다. 객체는 별도의 파일에 선언합니다. 컴파일러는 이를 위해 한 실행의 서로
++     다른 파일들의 순서를 정하며, 객체가 생성될 때까지 호출하는 단위를 일시 중단합니다. 둘을
++     모두 담은 하나의 파일은 순서를 정할 수 없습니다.
+
+@ 0 7 0 03d6defeebaf71970d29dcf683434708
++     이 라이브러리에는 배포되는 소스 집합 `polyvinyl.core` 하나가 있으며, 모든 플랫폼용으로
++     컴파일되고 `soundness` 우산 패키지로 전부 익스포트됩니다. `Intensional`,
++     `Specification.Member`, `Specification.Multiplicity`, `Record`, `Specification`입니다. 두
++     번째 컴포넌트인 `polyvinyl.fixtures`는 내부용이며 배포되지 않습니다. 테스트가 호출 지점보다
++     먼저 컴파일되어 있어야 하는 테스트용 명세들(작은 `Tree` 문서 타입에 대한 `TreeProvider`,
++     그리고 `PersonRecords`와 `ShapeRecords` 같은 객체)을 담고 있으며, 완전한 `Specification`의
++     간결한 실제 예이기도 합니다.
+
+@ 0 2 0 1f1a10506a35df8b0632f87cc55271e9
++     레코드는 `Selectable`이므로, 레코드를 읽는 코드는 캡처 검사를 받지 않아야 합니다. 캡처
++     검사 아래에서는 세분화된 `Record`의 `Text` 필드를 선택하는 것이 현재 거부됩니다.
+
+% 0 1 0 0aa68fcad3c751a111ec846d97a35e0a
+
+% 0 1 0 0dca070edc2c86bf1112695f8698ddca
+
+% 0 1 0 16187f063511b01604dea561fe643b12
+
+% 0 1 0 1c71f6f59de9a0780d892be6fd794b68
+
+% 0 1 0 021cb88f010b1f73025cf2443a5423e4
+
+@ 0 1 0 100beaa20e60510717c444d34cb67290
++ entry .Specification   한 문서 형식에 대한 타입 프로바이더: `#fields`로 나타낸 스키마와 읽기용 기본 연산
+
+% 1 1 0 1fbc5970b762e715016eccc2ebfd7252
+
+@ 0 3 0 1c5fa61f0dee663c0a0aa9d890177dc1
++       `Specification`은 스키마 기반 레코드 타입이 나오는 객체입니다. 구체적인 명세는
++       `object`(보통 `Json.Provider` 같은 형식의 프로바이더 클래스를 확장함)이며 다음을
++       밝힙니다:
+
+@ 0 6 0 011e8977a78be7b000563b4ea5d5da64
++       - 원시 데이터의 타입인 `#Origin`(`Json`, `Xml`, `Tel`)과, 명세의 `Intensional`
++         인스턴스를 찾는 기준이 되는 마커 타입인 `#Form`
++       - 어떤 필드든 읽힐 때 실패할 수 있는 오류인 `#Failure`
++       - 이름 있는 `Member`의 순서 있는 목록으로 나타낸 스키마인 `#fields`
++       - 기본 연산 `#access`, `#absent`, `#repeated`와, 형식에 있다면 `#required`, `#entries`,
++         `#kind`, `#elements`, `#pairs`, `#unoffered`
+
+@ 0 4 0 007b8cd4c0642f4805e9307f2f7ce837
++       그러면 더 선언하지 않아도 `#record`와 `#tuple`을 갖게 됩니다. 둘 다 `transparent
++       inline`이며 명세 객체를 수신자로 하여 호출된 곳에서 전개되므로, 매크로는 그 객체를
++       타입으로 찾아 불러오고 `#fields`를 평가합니다. 따라서 객체는 호출하는 코드보다 먼저,
++       별도의 파일에서 컴파일되어야 합니다.
+
+% 2 1 0 1ba2a1518413244d046144d495162184
+
+% 3 1 0 115a10cc3936fbe71a094491ee1e4fbc
+
+% 0 1 0 060c8756c5bc68ed03ef8b25b8228dda
+
+% 0 1 0 0b1657291b3efd4d0c5ac8aed6ec388b
+
+% 0 1 0 1fca43ca7261d78c05f46113f329e024
+
+% 0 1 0 0bc89da13a281f5d0a9d1813da65509c
+
+% 0 1 0 19cd78cf64ddf0201e9e5979281cca0b
+
+% 0 1 0 144ffbf443339eba1b39755e26d7410b
+
+% 0 1 0 18f5109599ebad670609d5653e74b597
+
+% 0 1 0 0c4026e4f15aef1514c17d49cf3d3754
+
+% 0 1 0 10234c844f7d73da0b755346d7aefc15
+
+% 0 1 0 12057c34d6bf407a097383a6c4098455
+
+% 0 1 0 1c2e2c134f494a6d1bc2d88ff3d7774d
+
+% 0 1 0 07b4b179c928eee30d3a5756aac40de3
+
+% 0 1 0 13d8ae79615cd9e517477034f73bfee9
+
+% 0 1 0 05042ad12966d193132c46df4bffd617
+
+% 0 1 0 047c59d1efb5309b0c5c45ecfd713942
+
+% 0 1 0 0711717e7789638f1ecefd9bd3906c58
+
+% 0 1 0 1eb3f0e0b5f7491d17ea9c45f88a172f
+
+% 0 1 0 064fc1ca2eee24a4068cf5e62c9a03e0
+
+% 0 1 0 028eb5f288598e2c15416a39418d0873
+
+% 0 1 0 1bd02338c9ee809209f8c3e9ce5c32f3
+
+% 0 1 0 09309df4f1d70f38003a2ee87aba12a1
+
+% 0 1 0 15436800a5b04cd91b753b845975dcf0
+
+% 0 1 0 10f0bbaeb36ee2851a58b00a0ae48660
+
+% 0 1 0 1b7e8e262e48d1d719ca96e099015f99
+
+% 1 1 0 02e618c23026e3680fa1de89cdbc137c
+
+@ 0 4 0 0643bd446b3c111e04aca73da73e8bf8
++       이렇게 하면 다른 파일에 있는 `object People extends TreeProvider(List(t"name" ->
++       Member.Value(t"text")))`로 인해 `People.record(tree).name`은 `Text` 타입의 필드가 됩니다.
++       `Intensional` 인스턴스는 `#Form` 타입의 컴패니언에 있으므로 임포트 없이 찾아집니다.
+
+@ 0 3 0 0a234a897cd99b70160f71d983b0ef53
++       읽을 수 없는 스키마는 `#fields`에서 `Specification.Error`로 발생하며, 매크로는 타입
++       레이블에 `Intensional` 인스턴스가 없는 필드와 마찬가지로 이를 호출 지점의 컴파일 오류로
++       보고합니다.
+
+% 1 1 0 17be0a99ef75a7420098461be2fa466c
+
+% 0 1 0 006eef61ad47c1da151826df85d6b981
+
+% 0 1 0 14c25f9bf061344b034538f2863046cc
+
+@ 0 1 0 11417341a0d8ec3d0c3a414c426b82f2
++   entry .Error   읽을 수 없는 스키마: `record`나 `tuple`을 호출한 곳에서 컴파일 오류로 보고됨
+
+% 1 1 0 0847baaf210a3918063f4ddc85607ac8
+
+@ 0 94 0 17fdf5fc09e1c1de1b31c1ff3004b6bd
++         _the specification could not be read because `detail`_. 명세의 스키마를 파싱하거나
++         조합할 수 없을 때(잘못된 형식의 문서, 해석되지 않는 참조) 명세의 `#fields`가
++         발생시킵니다. `record`와 `tuple` 매크로는 컴파일을 중단하는 전술 아래에서 필드를
++         읽으므로, 오류는 런타임이 아니라 호출 지점의 컴파일 오류로 나타납니다.
++     entry #detail   스키마에서 무엇이 잘못되었는지
++   entry .Raising   `origin`에서 `form`으로 읽으며, 필드가 `failure`로 실패하는 명세
++       `Specification.Raising[form, origin, failure]`는 `(Specification in form from origin) {
++       type Failure = failure }`입니다. 매크로가 참조하는 명세 객체의 타입으로,
++       `.recordExpansion`과 `.tupleExpansion`이 사용합니다.
++   entry .record   `Specification#record` 뒤에 있는 매크로 구현
++       직접 호출하지 않습니다. 명세 객체의 `#record`가 이것을 스플라이스하며, 이는 싱글턴
++       타입으로 객체를 찾아 `#fields`를 평가하고, 세분화된 `Record` 타입과 필드를 읽는 변환을
++       만듭니다. 수신자가 객체가 아니면 _record and tuple can only be called on a specification
++       object_로 중단합니다.
++   entry .tuple   `Specification#tuple` 뒤에 있는 매크로 구현
++       직접 호출하지 않습니다. 명세 객체의 `#tuple`이 이것을 스플라이스합니다. 이름 있는 튜플
++       타입과 모든 필드를 한꺼번에 읽는 코드를 만들며, 호출 지점에서 `Tactic[Failure]`를 찾지
++       못하면 _the tuple's fields may raise `Failure`, but no Tactic for it is in scope_로
++       중단합니다.
++   entry .recordExpansion   명시적인 필드 목록으로부터 만드는 세분화된 `Record` 타입과 그 변환
++       문서 일부의 필드(예컨대 OpenAPI 문서 안의 응답 스키마)를 이미 손에 쥔 다른 라이브러리의
++       매크로와, 형식의 기본 연산과 `Intensional` 인스턴스만 제공하는 명세 객체를 위한
++       것입니다. 세분화된 `Record` 타입과 `#build`에 넘길 변환을 반환합니다. 매크로 안에서
++       `Quotes` 아래 실행됩니다.
++   entry .tupleExpansion   명시적인 필드 목록으로부터 만드는 이름 있는 튜플 타입과 이를 만드는 함수
++       `.recordExpansion`과 같지만 이름 있는 튜플 형태를 위한 것입니다. 이름 있는 튜플 타입과,
++       출처 타입의 값을 읽어 그 튜플로 만드는 코드를 반환합니다. 매크로 안에서 `Quotes` 아래
++       실행됩니다.
++   entry #Origin   `Json`이나 `Xml`처럼 명세가 읽는 원시 데이터의 타입
++   entry #Form   명세의 `Intensional` 인스턴스를 찾는 기준이 되는 마커 타입
++       타입 레이블 `"text"`에 대한 인스턴스는 `"text" is Intensional in Form from Origin to
++       Text`입니다. 보통 `Form`은 프로바이더 클래스 자체이므로, 인스턴스는 그 컴패니언에 있고
++       암시적 스코프를 통해 찾아집니다.
++   entry #Failure   모든 필드가 읽힐 때 실패할 수 있는 오류
++       없는 필수 값, 종류가 잘못된 값, 스키마의 제약을 어기는 값입니다. 레코드의 필드는
++       `Record.Field[result, Failure]` 타입이므로 접근할 때마다 `Tactic[Failure]`가 필요하며,
++       호출자는 한 전술 아래에서 문서의 모든 문제를 모을 수 있습니다(`validate`와 `track`,
++       그리고 필드마다 `venture` 하나). 명세가 사용하는 모든 `Intensional.Fallible` 인스턴스는
++       `Failure`나 그 하위 타입을 발생시켜야 합니다.
++   entry #fields   스키마: 레코드의 필드를 순서대로, 각각 이름과 `Member`
++       호출 지점이 컴파일되는 동안 매크로가 평가합니다. 레코드의 멤버에는 순서가 없지만, 이름
++       있는 튜플의 요소는 이 순서를 따릅니다. 읽을 수 없는 스키마는 `Specification.Error`를
++       발생시키며, 이는 컴파일 오류가 됩니다.
++   entry #access   값 안에서 이름 붙은 필드의 값, 또는 없는 필드를 나타내는 센티널
++       모든 `Multiplicity.One`과 `Multiplicity.Optional` 필드를 가져오는 기본 연산입니다. JSON
++       객체의 속성, 필드의 레이블을 가진 XML 요소의 자식입니다. 여기서 없는 필드는 오류가
++       아니며, `#absent`가 참인 값입니다.
++   entry #absent   `#access`가 반환한 값이 없는 필드를 나타내는지 여부
++       이것이 참인 곳에서 `Optional` 필드는 `Unset`입니다.
++   entry #repeated   임의 개수의 값을 지니는 필드의 모든 값, 문서 순서대로
++       `Multiplicity.Many` 뒤의 기본 연산입니다. JSON 배열의 요소들, 또는 필드를 반복하는
++       형식에서 필드의 키워드를 가진 모든 형제 요소입니다. 없는 필드에는 값이 하나도 없습니다.
++   entry #required   반드시 있어야 하는 필드의 값, 형식이 정한 곳에서 실패함
++       `Multiplicity.One`으로 읽는 필드에 적용됩니다. 기본적으로 값을 그대로 반환하고, 없는
++       값은 필드의 `Intensional` 인스턴스가 처리합니다. 명세는 이를 오버라이드하여 없는 필수
++       필드에 대해 자신의 `#Failure`를 발생시킵니다.
++   entry #entries   `Multiplicity.Keyed`를 위한, 키 있는 필드의 값들을 이름별로
++       사전이 있는 형식이 이를 오버라이드합니다. 기본적으로 _this specification has no keyed
++       fields_로 패닉하므로, 키 있는 멤버는 이것이 오버라이드된 곳에서만 사용할 수 있습니다.
++   entry #kind   `Member.Union`이 대안을 고르는 기준인 값의 종류
++       `t"leaf"`, `t"node"`, `t"string"`, `t"array"`처럼, 명세가 자기 값이 취할 수 있는 모양에
++       붙인 이름이며, 유니언의 대안이 키로 삼는 종류와 일치합니다. 기본적으로 _this
++       specification has no unions_로 패닉합니다.
++   entry #elements   유니언의 `Many` 대안을 위한, 그 자체가 시퀀스인 값의 요소들
++       기본적으로 _this specification has no unions_로 패닉합니다.
++   entry #pairs   `Keyed` 대안을 위한, 그 자체가 사전인 값 안의 이름 있는 값들
++       기본적으로 _this specification has no unions_로 패닉합니다.
++   entry #unoffered   종류가 유니언의 어떤 대안에도 없는 값에 대해 실패함
++       값의 종류와 제공되는 종류들을 받습니다. 명세는 이를 오버라이드하여 자신의 `#Failure`를
++       발생시키며, 기본적으로 _the value's kind, `kind`, is none the union offers_로 패닉합니다.
++   entry #Context   원본이 값 안에 있지 않은 명세에서, 레코드의 멤버를 읽는 맥락
++       예를 들어 열린 파일로, 레코드는 그 안에서 어디를 볼지만 알려 줍니다.
++       `Specification.recordWith`로 만든 레코드는 멤버가 선택될 때마다 `Tactic`과 함께
++       컨텍스트를 요구하고, 이를 `#accessWith`, `#repeatedWith`, `#entriesWith`, `#series`에
++       넘깁니다. 컨텍스트는 넘겨지는 곳마다 추적되므로, 지정한 타입이 케이퍼빌리티임을 밝힐
++       필요는 없으며 케이퍼빌리티여도 됩니다. 컨텍스트가 없는 명세는 이를 정의하지 않은 채로
++       둡니다.
++   entry #accessWith   컨텍스트 안의 `#access`
++       `recordWith`로 만든 레코드가 필드를 가져올 때 쓰는 연산입니다. 기본적으로 `#access`입니다.
++   entry #repeatedWith   컨텍스트 안의 `#repeated`
++   entry #entriesWith   컨텍스트 안의 `#entries`
++   entry #Series   다중도가 `Series`인 멤버가 읽히는 컬렉션
++       명세 자신의 타입이며, 레코드를 만들 때 쓴 컨텍스트와 요소의 타입에 따라 정해집니다.
++   entry #series   요소 하나를 읽는 함수로부터 `Series` 멤버의 컬렉션을 만듦
++       함수는 값, 컨텍스트, 전술에 적용되며, `Many` 멤버라면 매크로가 각 요소에 적용했을
++       함수입니다. 컬렉션은 이를 보관하다가 요소를 요청받으면, 그때 주어진 컨텍스트에서 요소를
++       읽습니다. 기본적으로 _this specification has no series_로 패닉합니다.
++   entry #build   값과 필드 변환을 `Record`로 감쌈
++       생성된 코드가 각 레코드와 중첩 레코드마다 호출하며, 기본값은 `Record(data,
++       transform)`입니다. 레코드가 변환을 보관하므로 변환은 순수 함수입니다.
++   entry #record   값 위에서 지연해서 읽는 레코드, 필드마다 타입 있는 멤버 하나로 세분화됨
+
+% 1 1 0 007c1cb5af8091181fa8a2dcd1c3bee1
+
+@ 0 2 0 1a27bd262b87d64316a2fb21450ec03c
++         `spec.record(value)`는 `Record`를 반환하도록 선언되어 있지만, `transparent inline`이므로
++         그 호출은 그 구조적 세분화를 타입으로 가집니다. 필드가 세 개인 스키마라면
+
+% 0 1 0 149fcd8c21a180b510eccac2249a0e19
+
+@ 0 2 0 16a12e10bc41f1d71fe57f95badf3c66
++         def employed: Record.Field[Boolean, Failure] }`입니다. 스키마에 없는 필드는 컴파일되지
++         않습니다.
+
+@ 0 4 0 0f0ccf862cb718ca002fa23107baa166
++         레코드는 원시 값을 보관하고 필드가 선택될 때마다 그 필드를 읽으므로, 잘못된 형식의
++         필드는 읽힐 때에야 발견되고, 두 번 읽은 필드는 두 번 변환됩니다. 각 필드 접근은 필드가
++         선택되는 스코프의 `Tactic[Failure]`를 통해 실패합니다.
+
+% 2 1 0 00b4976bd926d33f125bbe7a3b261d25
+
+% 3 1 0 121a94869cd2721e1c6bc9283d4d2795
+
+% 4 1 0 1b812c3e122227de031c36ab55c04c88
+
+% 5 1 0 0c049e0247be77a104c3e9a14e6fb743
+
+% 6 1 0 13088df6c7d6fe6612ce9be68d700b80
+
+% 8 1 0 1b7d57d6d97740ba037a948ee7ae747d
+
+% 0 1 0 1cda08154806309318f088b013407e3d
+
+% 0 1 0 115eaaba5cfad25b03899f5c860e1633
+
+% 1 1 0 0b0653c6fead68b00ec26d7ca826325e
+
+@ 0 3 0 090a62edb826260e1766500faf3935ae
++         중첩된 `Member.Record`는 중첩 레코드가 되고, `Many` 멤버는 `List`, `Optional` 멤버는
++         `Optional`, `Keyed` 멤버는 `Map[Text, _]`가 됩니다.
++   entry #tuple   값 위에서 즉시 읽는 이름 있는 튜플, 스키마 순서대로 필드마다 요소 하나
+
+% 1 1 0 04ff8b7e8e4fffdc103afc65640b8d0f
+
+@ 0 4 0 068792a01a52975b110004e26bbc90ba
++         `spec.tuple(value)`는 튜플이 만들어질 때 모든 필드를 한꺼번에 읽습니다. 잘못된 형식의
++         필드는 사용되든 사용되지 않든 구성을 실패시키므로, 요소는 평범한 타입(`Record.Field[Int,
++         Failure]`가 아니라 `Int`)을 가지며, 호출 지점에 `Tactic[Failure]`가 스코프에 있어야
++         하고, 없으면 컴파일되지 않습니다.
+
+% 2 1 0 144c0768ca524bac028923e839dba54e
+
+% 3 1 0 06ba25ec2e8a8c3217e76e5bc362fdf0
+
+% 4 1 0 13d43eeecb193f8402c6c3c541c6a8ea
+
+% 5 1 0 0955b589a9f2bd2e1190d731f0f31e3a
+
+% 6 1 0 16036521f1651df404cfc8b1dce7ebf0
+
+% 8 1 0 1b9a71e35d0c4ef415b26a2d0454a5ae
+
+% 0 1 0 0acaa67d173345b31443c58194348e1b
+
+% 0 1 0 08b852a2f56771a90983bd9b2cafa156
+
+% 0 1 0 13776354efa1c93a1177916e170d9cc7
+
+% 1 1 0 0e37fdffe4f28a300b8a7f8060880544
+
+@ 0 2 0 01bef1c5f4bc78bf12e2bec4159f883d
++         중첩된 레코드 멤버는 중첩된 이름 있는 튜플이 되고, 유니언의 레코드 대안도 중첩된 튜플이
++         됩니다.
+
+@ 0 1 0 18b4a4cafca3ead31a9fea0dfff7f8ec
++   entry .Member   명세 스키마의 필드 하나: 스칼라, 중첩 레코드, 또는 유니언
+
+% 1 1 0 0b3bf64a5abea3e600d45492aafce34d
+
+@ 0 2 0 1f9074e137c197b3002eca37ca7ca304
++         명세의 `#fields`는 이름 있는 `Member`의 목록이며, 그 순서는 이름 있는 튜플의 요소가
++         따르는 순서입니다. 종류는 세 가지입니다:
+
+@ 0 8 0 0dd6d23bbeded09815af083f0e62ce73
++         - `Member.Value(fieldType, params, multiplicity)`: 레이블 `fieldType`(`t"text"`,
++           `t"integer"`)에 대한 `Intensional` 인스턴스가 읽는 스칼라로, 인스턴스는 `params`(경계,
++           패턴)를 그대로 받습니다.
++         - `Member.Record(fields, multiplicity)`: 하위 멤버들로 이루어진 중첩 레코드로, 같은
++           명세가 필드 자신의 값에서 읽습니다.
++         - `Member.Union(alternatives, multiplicity)`: 대안들로, 각각 자신을 선택하는 값의
++           종류(`Specification#kind`가 보고하는 것)를 키로 가지며, 그 타입들의 Scala 유니언으로
++           읽힙니다.
+
+@ 0 2 0 0b04922c9a4ab46217a4e5443f26f0f3
++         각각 `Multiplicity`를 지니며, 기본값은 `One`이고 `#optional`, `#many`, `#keyed`로
++         설정합니다.
+
+% 2 1 0 1468f666ba2632571dbec997dde2ab02
+
+% 0 1 0 10c83641e9ec49e30ab13c21bd7364fd
+
+% 1 1 0 0207a0cab5a7499a0bf4506eda1da0fb
+
+% 0 1 0 1e2fb9f2e29dd9980021853d34359368
+
+% 0 1 0 00343613fc5ffbdb100127d9a55f59d4
+
+% 1 1 0 00194a939c0357f71032585ee6ef9920
+
+% 0 1 0 12d529a03583becd0c5333702ab09647
+
+% 0 1 0 1956b32af6bb29250457fd2299849140
+
+% 1 1 0 1a382d4db2b976b11296eccb33aef446
+
+% 0 1 0 1166592741ffe09d0f8f67dffc4d3dff
+
+% 0 1 0 13d778ec4e5f83e40a7591aa293dec73
+
+% 1 1 0 1684f67196560de702b99859d6bef2d4
+
+% 0 1 0 124ba4f248340fc20e682d26dbade710
+
+% 0 1 0 01695ae756265dff093df446e8aa7709
+
+% 1 1 0 153518dd4f7d1c101037f60f366e8f67
+
+% 0 1 0 0845c0ee572c6b540865f9198bb5388f
+
+% 0 1 0 1b3bc51b641e4a581eff98734477948e
+
+% 0 1 0 1dd3a30aa1df9d420cddbf3ca2e46bc4
+
+% 1 1 0 196098c5347c0bac0aa5f2d272740a99
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 3 0 14317d5ff51da6a40af8640b5aa32b96
++         유니언의 대안은 자신의 다중도를 가질 수 있으므로, 대안이 하나인 유니언은 다중도 안에
++         다른 다중도를 중첩합니다(`List[List[Text]]`). `Member` 하나만으로는 다중도를 하나만
++         지닙니다.
+
+% 0 1 0 0a6c368f0b21219e1265105d86c78017
+
+% 0 1 0 1a199b8b1cd93f121f0f321014da98af
+
+@ 0 12 0 047f6eb3ec781e3515b147624a7813a5
++     entry .Value   타입 레이블에 대한 `Intensional` 인스턴스가 읽는 스칼라 필드
++       entry #fieldType   필드의 `Intensional` 인스턴스를 찾는 기준인 `t"text"` 같은 타입 레이블
++           인스턴스는 정확한 레이블을 키로 가집니다. `t"Text"`는 `"text"`에 대한 인스턴스를 찾지
++           못하며, 인스턴스가 없는 레이블은 컴파일 오류, _could not find an Intensional instance
++           for the field `name` with type `label`_입니다.
++       entry #params   인스턴스에 그대로 넘겨지는 멤버의 매개변수
++           `Intensional.parametric`으로 만든 인스턴스를 위한 경계나 패턴 같은 것입니다.
++       entry #multiplicity   필드가 지니는 값의 개수
++     entry .Record   하위 멤버들로 이루어진 중첩 레코드
++       entry #fields   중첩 레코드의 필드, 순서대로
++       entry #multiplicity   필드가 지니는 중첩 레코드의 개수
++     entry .Union   값이 여러 모양 중 하나를 취할 수 있고, 종류에 따라 선택되는 필드
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 20 0 1c273ff4b56e8b440b76f9f0c8d00c9a
++           각 대안은 자신을 선택하는 값의 종류(`Specification#kind`)를 키로 가지며, 필드는
++           대안들의 타입의 유니언(`Text | List[Text]`)으로 읽힙니다. 종류가 어떤 대안에도 없는
++           값은 `Specification#unoffered`로 넘겨집니다. 튜플에서 레코드 대안은 중첩된 이름 있는
++           튜플이 됩니다.
++       entry #alternatives   각 대안, 자신을 선택하는 값의 종류를 키로 함
++       entry #multiplicity   필드가 지니는 값의 개수
++     entry #multiplicity   필드가 지니는 값의 개수
++     entry #of   다른 다중도를 가진 이 멤버
++     entry #optional   `Optional`로 읽는 이 멤버, 값이 없으면 `Unset`
++     entry #many   임의 개수의 값을 담은 `List`로 읽는 이 멤버
++     entry #keyed   각각 이름 아래 있는 값들의 `Map[Text, _]`로 읽는 이 멤버
++     entry #series   요소별로 읽는, 명세 자신의 컬렉션으로 읽는 이 멤버
++   entry .Multiplicity   필드가 지니는 값의 개수: 하나, 최대 하나, 임의 개수, 또는 이름별 임의 개수
++       `One`은 `Specification#access`와 `Specification#required`를 통해 정확히 하나의 값을
++       읽습니다. `Optional`은 최대 하나를 읽으며, `Specification#absent`가 참인 곳에서는
++       `Unset`인 `Optional`이 됩니다. `Many`는 `Specification#repeated`를 통해 임의 개수를
++       `List`로 읽고, `Keyed`는 `Specification#entries`를 통해 각각 이름 아래 있는 임의 개수를
++       `Map[Text, _]`로 읽습니다. `Series`는 임의 개수를 명세 자신의 컬렉션, 즉 `#Series`로
++       읽는데, 이는 `Specification#series`가 만들며 요소를 요청받을 때에만 읽습니다.
++       `#Context` 안에서 읽는 명세를 위한 것입니다.
+
+@ 0 3 0 1a386b3bd90c18f41fd2115afe0f2098
++       다중도는 매크로가 직접 적용하므로, `Intensional` 인스턴스는 단일 값만 기술하고, 명세는
++       선택성이나 반복에 대해 더 말하지 않습니다. `Member`는 `#of`, 또는 `#optional`, `#many`,
++       `#keyed`로 다중도를 받습니다.
+
+@ 0 1 0 05b2f7a22824f92f09a5ddf9f99bc5a7
++ entry .Record   명세가 필드의 타입을 정하고, 하부 데이터에서 지연해서 읽는 값
+
+% 1 1 0 01256a4c1a3b8fb30ec5a18b8d6b4a02
+
+@ 0 5 0 101d7d3dbee135b20169b2c5891ec48d
++       `Record`는 원시 값(`#recordData`)과, 필드 이름에서 그 필드의 읽기로 가는
++       함수(`#recordAccess`) 위의 `Selectable`입니다. 직접 만들지 않습니다. 명세의 `record`
++       메서드가 스키마 필드마다 `Record.Field[result, Failure]` 타입의 멤버 하나를 가진 `Record
++       from Origin`의 구조적 세분화를 반환하므로, 선택된 필드는 스키마의 타입을 가지며 호출자의
++       `Tactic`을 통해 읽힙니다.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 05af3bccaae7232102b763a9c4c9bc67
+
+% 0 1 0 120f060ef5cfca661bd1cdd26d5d66d3
+
+% 0 1 0 180089370c1d10780972ae432a4d7076
+
+% 0 1 0 044278a0f086c25013a038d69169575d
+
+% 1 1 0 1b77df62f0be3244068fb7bba1d8d215
+
+@ 0 5 0 0a45ab6df480da940d311ab7fd0cbace
++       스키마가 거의 어떤 필드 이름이든 선언할 수 있도록, 레코드 자체의 멤버는 일부러 흔치
++       않은 이름(`recordData`, `recordAccess`)을 갖습니다. 원시 데이터에는 확장 `.data`로
++       접근하며, `data`라는 이름의 스키마 필드가 이보다 우선합니다. `java.lang.Object`의
++       메서드(`notify`, `toString`)와 같은 이름의 스키마 필드는 선택으로는 접근할 수 없고
++       `#selectDynamic`으로만 접근할 수 있습니다.
+
+% 1 1 0 037f76c84e5ff13018aa5d45cc0e2d8c
+
+@ 0 20 0 01e5c14f3d076e8d0be0ac6a8e307ab5
++   entry .Field   레코드 필드의 타입: 그 필드를 읽는 코드의 `Tactic` 아래에서 읽히는 값
++       `Record.Field[result, failure]`는 순수 컨텍스트 함수 `Tactic[failure]^ ?-> result`이며,
++       `result raises failure`가 그렇듯 필드가 선택되는 곳마다 적용됩니다. 순수하므로, 레코드를
++       언급하는 타입(레코드를 페이로드로 지닌 오류 등)은 아무것도 캡처하지 않습니다.
++   entry .apply   값과 필드 변환 위의 레코드
++       `Record(data, access)`: 생성된 코드가 레코드를 만드는 방법으로, `Specification#build`가
++       호출합니다. 레코드가 접근자를 보관하므로 접근자는 순수 함수입니다.
++   entry .data   명세의 `Origin` 타입으로 나타낸 레코드의 하부 데이터
++       멤버가 아니라 확장이므로, 스키마는 `data`라는 필드를 선언할 수 있고 그러면 그 필드가
++       우선합니다. 세분화의 멤버가 확장보다 먼저 선택되기 때문입니다.
++   entry #recordData   레코드가 필드를 읽어 오는 원시 값
++   entry #recordAccess   필드 이름과 레코드의 데이터에서 그 필드의 읽기로 가는 함수
++   entry #selectDynamic   세분화된 레코드의 필드 선택이 하듯, 이름으로 필드를 읽음
++       이름은 JVM 인코딩된 형태(`street-address`에 대한 `street$minusaddress`)로 도착하며, 찾기
++       전에 디코딩됩니다. 결과는 필드의 읽기, 즉 명세의 `Tactic[Failure]`에 대한 컨텍스트
++       함수이며, 세분화된 필드 타입은 이를 호출 지점에서 적용합니다. 이름으로 호출하면 호출자가
++       이를 캐스트하고 적용합니다. 필드가 아닌 이름은 _the record has no field named `field`_로
++       패닉합니다.
+
+@ 0 1 0 1243bb4a6e9beba718cc43f2bcea7086
++ entry .Intensional   스칼라 타입 레이블을 읽는 방법: 그것이 되는 Scala 타입과 값 하나를 읽는 방법
+
+% 1 1 0 0da8945ec082949c1cb43f4c0fe55fa2
+
+@ 0 4 0 012b14412e2f378416a0311d64f611e9
++       명세는 자신의 스키마가 이름을 붙일 수 있는 스칼라 타입 레이블마다 인스턴스를 하나씩
++       선언합니다. `"text" is Intensional in Form from Origin to Text`는
++       `Specification.Member.Value(t"text")`를 명세의 `Origin` 값에서 `Text`로 읽습니다. `Form`은
++       명세의 마커 타입이므로, 인스턴스는 그 컴패니언에 given으로 있고 임포트 없이 찾아집니다.
+
+% 2 1 0 08652242f78d0b2004f187869f0a2fe5
+
+% 3 1 0 1332dfdad31ea9cd13523fb8223948f1
+
+% 0 1 0 0723387d36447c2802dcda6c5b7f85c2
+
+% 0 1 0 08f2ff5a34b9e4c8003f1c36f4420995
+
+% 0 1 0 040f32c4a66024181a3a2330549eff60
+
+% 0 1 0 0008f08f938ccae116a377729ed135f2
+
+% 0 1 0 1aec714bd69579831df92817866abefd
+
+% 0 1 0 087bd9b09db6efb7060285b6318299f2
+
+% 1 1 0 109ff7d3c0ec9ff41ea2e463ed4a9622
+
+@ 0 4 0 06d7cb2c2e1d06e21c5d01a02d5685bf
++       인스턴스는 값 하나를 읽습니다. 멤버의 `Specification.Multiplicity`는 매크로가 그 주위에
++       적용합니다. 실패할 수 있는 읽기는 대신 `Intensional.Fallible`이며, 보통
++       `Intensional.Reading`으로 만듭니다. 인스턴스는 접근자를 보관하므로 접근자가 캡처하는
++       것을 그대로 캡처하며, 순수 함수 위의 인스턴스는 그 자체로 순수합니다.
+
+% 1 1 0 05f258209aa23315014eba4d1806de66
+
+% 1 1 0 11df7d05bc42b12b171a55af59535d79
+
+@ 0 1 0 0e56a3fa84abed50152a2a79f81bb276
++   entry .Fallible   읽기가 `Error`에 대한 `Tactic`을 통해 실패할 수 있는 `Intensional`
+
+% 1 1 0 16b41b321df325520f725efce156c4ea
+
+@ 0 4 0 142977d89304885d158146619359fc09
++         실패할 수 있는 읽기(종류가 잘못된 값, 경계를 벗어난 값, 패턴과 일치하지 않는 문자열)는
++         `Fallible`이며, 그 `#transform`은 `Tactic[Error]`를 받습니다. 레코드에서는 필드를
++         선택하는 코드의 `Tactic` 아래에서, 튜플에서는 튜플을 만드는 곳의 전술 아래에서
++         필드를 읽습니다.
+
+@ 0 9 0 06c8c241ef9c3e770c9892425ef638f5
++         모든 필드가 한 가지 방식으로 실패하도록, 인스턴스의 `Error`는 명세의 `Failure`이거나
++         그 하위 타입이어야 합니다. 다른 것을 발생시키는 인스턴스는 컴파일 오류, _the instance
++         for `label` raises `error`, not the specification's `failure`_입니다. 캡처 검사 아래에서는
++         `raises` 결과가 추상 메서드를 구현할 수 없으므로, 실패 가능성은 `raises` 결과가 아니라
++         여기서 선언합니다.
++     entry #Self   이 인스턴스가 읽는 타입 레이블
++     entry #Error   읽기가 발생시킬 수 있는 오류
++     entry #transform   멤버의 매개변수를 받아 값 하나를 읽으며, `Tactic`을 통해 오류를 발생시킴
++   entry .Reading   값, 매개변수, `Tactic`에 대한 순수 함수 위의 `Fallible` 인스턴스
+
+% 1 1 0 17a83e990dde0bc512536346a59c4571
+
+@ 0 4 0 063b0222be71aecd0321528cd7712737
++         `Intensional.Reading[label, form, origin, result, error]`는 클래스이므로, 형식은 실패할
++         수 있는 각 리더를 클래스 타입의 given으로 선언할 수 있습니다. 세분화된 `Fallible`로
++         타입을 지정한 given은 `any`를 캡처하는 필드가 되어, 그것을 담은 객체를
++         케이퍼빌리티로 만들 것입니다.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 1 1 0 11621829530a7bef0191b6af5796467c
+
+% 0 1 0 0d3e9870591dc63401924cece0565571
+
+% 0 1 0 1a1315823408bce809a79f992364962d
+
+% 0 1 0 07009eedece20825038f65815972471c
+
+% 0 1 0 145b92940fec9a39046bcd6d77bf8f09
+
+% 0 1 0 07412f7cbbe51efb0c85f7c54860b0f1
+
+% 0 1 0 0d68c179663c3aea13a937c1f54493ee
+
+% 0 1 0 0e929d0885f3dc501a4c040152ccaa18
+
+% 1 1 0 123b18ed36c9eafe04c35744221ae67d
+
+@ 0 9 0 07f7b98d2ffbfb6415ef0830da83f30a
++   entry .apply   값만 받는 함수로 만든 인스턴스
++       `Intensional(accessor)`는 멤버의 매개변수를 무시하는 인스턴스를 만듭니다. 레이블, 형식,
++       출처, 결과 타입은 그것이 정의하는 given의 기대 타입에서 옵니다.
++   entry .parametric   값과 멤버의 매개변수를 받는 함수로 만든 인스턴스
++       경계 있는 정수나 패턴처럼 읽기가 매개변수에 따라 달라지는 타입 레이블을 위한 것입니다.
++       함수는 `Specification.Member.Value`의 `params`를 그대로 받습니다.
++   entry #Self   이 인스턴스가 읽는 타입 레이블, `"text"` 같은 리터럴 `String` 타입
++   entry #transform   멤버의 매개변수를 받아 출처 타입의 값 하나를 읽음

@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 16 0 06ca3a202a7a54020c8544e1d50ece46
++   entry .Unset   satu-satunya nilai yang tidak ada; tipenya adalah `Unset` yang opaque
++       `Unset` adalah tipe opaque `Unset <: Matchable & caps.Pure` sekaligus satu-satunya
++       nilainya. Representasi dasarnya adalah `null`, sehingga nilai yang ada tidak pernah
++       di-box dan ketiadaan tidak memakan biaya, tetapi tipenya opaque: `Unset` bukan subtipe
++       `Null`, sehingga `nn` tidak menghapusnya dan `Unset | value` dinormalisasi secara dapat
++       diprediksi dalam resolusi given. Tipe ini murni, sehingga `Optional[value]` murni
++       setiap kali `value` murni. Nama ini juga diekspor di tingkat paket, sehingga `Unset`
++       dapat dicapai hanya dengan `import soundness.*`.
++   entry .unsetEquality   `CanEqual[value, Unset]`: nilai apa pun boleh dibandingkan dengan `Unset`
++       Di bawah kesetaraan ketat, `optional == Unset` akan ditolak untuk `value` yang tidak
++       memiliki `CanEqual` sendiri; given ini dan `.equalityUnset` mengizinkan perbandingan
++       dalam kedua urutan, dan menjadi hasil kompilasi `absent` dan `present`.
++   entry .equalityUnset   `CanEqual[Unset, value]`: `Unset` boleh dibandingkan dengan nilai apa pun
++   entry .apply   mengubah nilai yang dapat bernilai null menjadi `Optional`: `Optional(javaResult)`
++       `Optional(value)` bernilai `Unset` ketika `value` adalah `null` dan `value` jika tidak.
++       Ini adalah titik masuk untuk hasil API Java yang dapat bernilai null:
+
+@ 0 3 0 03c5722b0db1c04e0b4e2566d3ca4551
++       `Default` bersifat kovarian dan murni (langsung `scala.caps.Pure`, karena ia
++       diparameterisasi alih-alih dipilih melalui anggota `Self`), serta `Findable`, penanda
++       milik beneficence untuk tipe yang nilai-nilainya disediakan secara kontekstual.
+
+@ 0 1 0 0de7213c706502de127fde98c53b048e
++ entry .internal   implementasi makro di balik bukti-bukti dan `or` yang dioptimalkan

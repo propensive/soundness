@@ -1,0 +1,221 @@
+jiku 2 language
+
+@ 0 9 0 005634f84464dfcd05e283c9434a113a
++     중심 타입은 `Css`입니다. 스타일시트를 `Css.Node`들(규칙, 선언, at-규칙)의 목록으로
++     나타낸 것으로, `read[Css]`로 텍스트에서 읽고, `css"…"` 보간자로 쓰고, `+`로 결합하며,
++     `formatting` 패키지에서 이름으로 고른 `Css.Formatting` 아래에서 `show`로 렌더링합니다.
++     규칙의 셀렉터는 `Selector`들의 `SelectorList`이며, 각 셀렉터는
++     `Selector.Combinator`로 이어진 `Selector.Simple` 부분들의 `Selector.Compound`로서
++     Selectors Level 4 전체를 다룹니다. 속성 값에는 타입이 있습니다. 길이, 각도, 시간, 그리드
++     flex는 CSS 자체 단위의 물리량이고(`4.0*Px`, `90.0*Deg`, `200.0*Ms`, `2.0*Fr`), 색은
++     16진수 세 쌍으로 렌더링되며, `Css.Convertible` 타입클래스는 어떤 네이티브 타입이 어떤 값
++     정의 타입에 허용되는지 말합니다.
+
+@ 0 4 0 11ec27d164e78a991fd5a8aa84902959
++       컴패니언은 치환에 쓸 타입 있는 값으로서의 CSS 전역 키워드(`.inherit`, `.initial`,
++       `.unset`, `.revert`, `.revertLayer`)와 색 키워드(`.transparent`, `.currentColor`),
++       인라인 스타일을 위한 `.Style` 생성자, `.Convertible` 타입클래스, `.Syntax` 문법 타입,
++       그리고 `.Error`들도 담습니다.
+
+@ 0 7 0 1cf499503d2b46fb19890116cff87b34
++   entry .aggregable   텍스트에서 스타일시트를 읽으며, 모든 `Css.Error`를 하나의 `Css.Errors`로 누적함
++       텍스트를 `read[Css]`할 수 있게 하는 given입니다. 파싱은 모든 선언을 검증하며(속성은
++       알려진 것이어야 하고, 그 값은 속성의 문법을 충족해야 함), `track` 아래에서 실행되므로
++       각 `Css.Error`는 파싱을 멈추는 대신 누적되고, 끝에서 그 모두를 담은 `Css.Errors` 하나가
++       발생합니다. 완전히 유효한 스타일시트는 아무것도 발생시키지 않고 `Css`를 줍니다. 스코프에
++       `Tactic[Css.Errors]`와 `Diagnostics`가 필요합니다.
+
+@ 0 25 0 19aa7f0d3f146299123396b2e2b72b2a
++       직접 만든 노드는 검증되지 않습니다. 검사를 거치는 경로는 `read[Css]`와 `css"…"`입니다.
++   entry .streamable   제공을 위해 스타일시트를 `Stream[Text]`로 지연 렌더링함
++       `Css`를 청크 단위로 스트리밍할 수 있게 하는 given이므로, 큰 스타일시트가 하나의
++       텍스트로 보관되는 일이 없습니다. 스트림이 소비되는 동안 생산자가 작업 안에서 렌더링
++       결과를 씁니다. 스코프에 `Monitor`, `Probate`, `Css.Formatting`이 필요하며, 스타일시트를
++       HTTP 응답으로 제공하기 위해 `.media`와 짝을 이룹니다.
++   entry .showable   스코프의 `Css.Formatting` 아래에서 스타일시트를 텍스트로 렌더링함
++       `css.show`는 스타일시트 전체를 하나의 `Text`로 씁니다. 규칙과 선언의 배치는 형식 지정의
++       몫입니다. `formatting.indentedCssFormatting`은 블록마다 규칙 하나, 두 칸 들여쓰기,
++       끝의 줄 바꿈을 주고, `formatting.compactCssFormatting`은 `a{color:red;}`를 줍니다.
++       렌더링은 왕복합니다. 자신의 렌더링 결과에서 다시 읽은 스타일시트는 원본과 같습니다.
++   entry .interpolator   `css"…"` 뒤에 있는 `Interpolable`, `cataclysm.css` 참고
++       `css"…"` 리터럴을 확장하는 컨텍스트 보간자 given입니다. 결과 타입은 투명합니다. 맨
++       선언만 있는 리터럴은 `Css.Style`이고, 셀렉터나 at-규칙이 있는 리터럴은 `Css`입니다.
++       직접 호출하지 않으며, `StringContext`에 대한 `css` 확장 메서드가 그 표면입니다.
++   entry .addable   `css + css`: 두 규칙 목록을 순서대로 담은 하나의 스타일시트
++       `Addable` given입니다. `css"a { … }" + css"b { … }"`는 두 규칙의 스타일시트이고,
++       `stylesheet + Css.fontFace(font)`는 페이지 자체의 스타일에 폰트의 at-규칙들을
++       덧붙입니다.
++   entry .media   HTTP를 위한 스타일시트의 미디어 타입: `text/css; charset=UTF-8`
++       `Media` given이므로, `Css`는 올바른 콘텐츠 타입을 가진 응답 본문으로 쓰이며
++       `.streamable`을 통해 스트리밍됩니다.
++   entry .Style   인라인 `style="…"` 속성을 위한 선언들의 집합, 코드가 컴파일될 때 검사됨
+
+@ 0 5 0 065e24c7fe3a75430a410039a920b63d
++         `Css.Style`은 셀렉터가 없는 속성–값 쌍의 목록으로, 요소의 `style` 속성을 위한
++         것입니다. 이름 있는 인자로 만드는데, 각 이름은 camelCase 속성 이름이고(케밥 케이스로
++         변환되어 `borderWidth`는 `border-width`가 됨), 각 값은 속성이 받아들이는 값 정의
++         타입의 `Css.Convertible`이 있는 어떤 타입이든 됩니다. 길이에는 `4.0*Px`, 색에는 색,
++         어디에나 `Css.inherit`를 씁니다.
+
+@ 0 7 0 1293d4cb4743278e0980612f9fbfe003
++         데이터셋이 모르는 속성은 컴파일 오류(_cataclysm: `name` is not a known CSS
++         property_)이고, 종류가 잘못된 값도 컴파일 오류(_cataclysm: a `length` value is not
++         valid for the `color` property_)입니다. 맨 선언만 있는 `css"…"` 리터럴
++         (`css"color: red; width: 4px"`)도 `Css.Style`이며, 두 스타일은 `+`로 결합됩니다.
++         `cataclysm.html`과 함께라면 `Css.Style`은 honeycomb `style` 속성으로 직접
++         받아들여지며(`inlineStyle`), `cataclysm.fonts`의 `style` 확장 메서드는 phoenicia
++         `Face`를 고르는 스타일을 만듭니다.
+
+@ 0 15 0 050deb7b7e19b29900bd1c09e4da73ff
++     entry .of   이미 렌더링된 속성–값 쌍으로 만든 스타일, 검사 없음
++         `Css.Style.of(List(t"font-family" -> t"\"Inter\""))`는 텍스트 쌍으로 검사 없이 스타일을
++         만듭니다. `Css.Style(…)` 매크로와 폰트 `style` 확장 메서드가 내보내는 팩토리이며,
++         데이터셋이 검사할 수 없는 선언을 실어 나르는 방법입니다.
++     entry .applyDynamic   `Css.Style()`: 빈 스타일
++     entry .applyDynamicNamed   `Css.Style(property = value, …)`: 검사되는 이름 있는 인자 생성자
++         `Css.Style(borderWidth = 2.0*Px, color = red)` 뒤에 있는 매크로입니다. 각 이름은
++         리터럴로 읽혀 CSS 속성 이름으로 camelCase가 풀리고, 값의 `Css.Convertible`이
++         소환됩니다. 속성은 데이터셋에 존재해야 하고 그 변환 가능한 타입의 값을 받아들여야
++         하며, 그렇지 않으면 코드가 컴파일되지 않습니다.
++     entry .addable   `style + style`: 두 속성 목록을 순서대로 담은 하나의 스타일
++     entry #properties   속성–값 쌍들, 각각 이미 텍스트로 렌더링됨
++     entry #text   `style` 속성 텍스트로 나타낸 선언들: `color: #ff0000; width: 4px`
++         각 쌍을 `name: value`로 렌더링하여 `; `로 잇고, 끝에 세미콜론을 붙이지 않습니다.
++   entry .Value   값 정의 타입으로 태그된, 렌더링된 CSS 값, `Css.Value of "length"`
+
+@ 0 6 0 11fb3d9ef5545f490f060c3a6650ec03
++         `Css.Value`는 이미 CSS용으로 렌더링된 텍스트이며, `Topic` 타입 멤버가 그 값이 충족하는
++         값 정의 타입을 지칭합니다. `"length"`, `"color"`, `"time"`, `"angle"`,
++         `"percentage"`, `"number"`, `"integer"`, `"flex"`, 또는 CSS 전역 키워드라면
++         `"*"`입니다. 이 트레이트는 `into`이므로, `Css.Convertible`이 있는 네이티브 값(물리량,
++         색, `Int`)은 그 주제의 `Css.Value of`가 기대되는 곳 어디서나 받아들여지며
++         `.converter`로 리프트됩니다. `Css.Value(text)`는 텍스트를 주제 없이 감쌉니다.
+
+@ 0 24 0 1ea14f949f41f15218ebef830ad71863
++     entry .apply   이미 렌더링된 텍스트를 주제 없는 값으로 감쌈
++     entry .converter   어떤 `Css.Convertible` 타입이든 그 주제의 `Css.Value of`로 리프트하는 `Conversion`
++         제네릭 given 하나이므로, 새 변환 가능 타입에 드는 비용은 `Css.Convertible` 인스턴스
++         하나뿐이며 별도의 변환은 필요 없습니다.
++     entry #text   CSS 텍스트로 나타낸 값
++   entry .Keyword   CSS 전역 키워드 `inherit`, `initial`, `unset`, `revert`, `revert-layer`
++       `Inherit`, `Initial`, `Unset`, `Revert`, `RevertLayer`를 케이스로 갖는 열거형으로, 모든
++       속성의 유일한 값으로 유효합니다. 소문자 값 `Css.inherit`, `Css.initial`, `Css.unset`,
++       `Css.revert`, `Css.revertLayer`로 접근하는데, 이는 맨 `Unset`이 vacuous의 `Unset`과
++       일으킬 충돌을 피하기 위함입니다. 이들의 `Css.Convertible`은 주제가 `"*"`이므로,
++       `Css.Style(…)`이나 `css"…"`에서 알려진 어떤 속성에든 받아들여집니다.
++   entry .ColorKeyword   색 키워드 `transparent`와 `currentcolor`
++       `Transparent`와 `CurrentColor`를 케이스로 갖는 열거형으로, `Css.transparent`와
++       `Css.currentColor`로 접근하며, 주제가 `"color"`인 `Css.Convertible`을 가집니다.
++   entry .inherit   `inherit` 키워드, 어떤 속성의 값으로든 쓰임
++   entry .initial   `initial` 키워드, 어떤 속성의 값으로든 쓰임
++   entry .unset   `unset` 키워드, 어떤 속성의 값으로든 쓰임
++       vacuous의 `Unset`을 가리지 않도록 소문자로 이름 붙였습니다.
++   entry .revert   `revert` 키워드, 어떤 속성의 값으로든 쓰임
++   entry .revertLayer   `revert-layer` 키워드, 어떤 속성의 값으로든 쓰임
++   entry .transparent   `transparent` 색 키워드
++   entry .currentColor   `currentcolor` 색 키워드
++   entry .Error   CSS 텍스트의 결함 하나, 그 줄, 열, 이유와 함께
+
+@ 0 6 0 1f084579ffa8c4870a27b6efebc84333
++         오류 `↯/s.90.1`: _invalid CSS at line `n` column `n`: `reason`_, 이유 자체의 번호가
++         하위 코드입니다. 스타일시트를 읽거나 셀렉터, 문법, 값을 파싱하는 동안 발견된 문제마다
++         하나씩 발생합니다. `read[Css]`는 그 모두를 `Css.Errors`로 모으고,
++         `SelectorList.parse`와 `Css.Syntax.Matcher.check`는 `Tactic[Css.Error]`를 통해
++         `Css.Error` 하나를 발생시킵니다. 생성하려면 `Diagnostics`가 필요합니다.
+
+@ 0 6 0 0101ff0bec1f978c19c4e404fc93f083
++         컴패니언의 인스턴스들은 CSS 단위들(`Pixels`, `Rems`, `Exs`, `Chs`, 뷰포트 단위,
++         백분율 단위의 모든 `Quantity`, 그리고 quantitative 자체의 `Ems`, `Metres`, `Inches`,
++         `Points`, `Picas`, `Seconds`), 각도와 flex 단위, `Int`와 `Double`, 키워드들, 그리고
++         `Chromatic` 인스턴스가 있는 모든 색을 다룹니다. 숫자는 불필요한 `.0` 없이 렌더링되며
++         (`12.0px`가 아니라 `12px`), 변환된 물리적 길이에 부동소수점 잡음이 새어 나오지 않도록
++         소수점 여섯째 자리에서 반올림됩니다.
+
+@ 0 38 0 020c63d52bbf21351d4f860eede4a6d3
++     entry .pixels   `<length>`로서의 `Pixels` 물리량: `4px`
++     entry .ems   `<length>`로서의 (quantitative의) `Ems` 물리량: `2em`
++     entry .rems   `<length>`로서의 `Rems` 물리량: `2rem`
++     entry .exs   `<length>`로서의 `Exs` 물리량: `1ex`
++     entry .chs   `<length>`로서의 `Chs` 물리량: `40ch`
++     entry .vws   `<length>`로서의 `ViewportWidths` 물리량: `100vw`
++     entry .vhs   `<length>`로서의 `ViewportHeights` 물리량: `100vh`
++     entry .vmins   `<length>`로서의 `ViewportMins` 물리량: `50vmin`
++     entry .vmaxes   `<length>`로서의 `ViewportMaxes` 물리량: `50vmax`
++     entry .metres   `<length>`로서의 모든 물리적 길이(`Metres` 물리량), `mm` 단위
++         `3.0*Cm`, `10.0*Mm`, `1.0*Metre` 또는 quantitative의 어떤 길이로 쓴 `Distance`
++         물리량은 밀리미터로 렌더링되는데, CSS는 `cm`, `mm`, `m`을 똑같이 읽기 때문입니다.
++         `3.0*Cm`은 `30mm`입니다. 인치, 포인트, 파이카는 자신의 단위를 유지합니다.
++     entry .inches   `<length>`로서의 `Inches` 물리량: `1in`
++     entry .points   `<length>`로서의 `Points` 물리량: `12pt`
++     entry .picas   `<length>`로서의 `Picas` 물리량: `1pc`
++     entry .percents   `<percentage>`로서의 `Percents` 물리량: `50%`
++     entry .chromatic   `<color>`로서의 `Chromatic` 인스턴스가 있는 모든 색, 16진수로 렌더링됨
++         anticipation의 `Chroma`와 iridescence의 모든 색 형태(`Srgb`, `Hsl`, `Cielab`, …,
++         그리고 `rgb"#3344ff"` 리터럴)를 그 `Color.chromatic` 인스턴스를 통해 다루며, 각각을
++         0–255로 제한한 빨강, 초록, 파랑 채널로부터 여섯 자리 16진수 세 쌍으로 렌더링합니다.
++         인스턴스는 색의 모든 상위 타입에 대해 탐색되므로, 형태로부터 `Chromatic`을 얻는 색
++         클래스도 `Css.Style(…)`이 값의 정확한 타입을 요구할 때 발견됩니다.
++     entry .seconds   `<time>`으로서의 모든 시간(`Seconds` 물리량), `ms` 단위
++         `200.0*Ms`는 `200ms`이고, `1.5*S`는 `1500ms`입니다.
++     entry .degrees   `<angle>`로서의 `Degrees` 물리량: `90deg`
++     entry .radians   `<angle>`로서의 `Radians` 물리량: `1rad`
++     entry .turns   `<angle>`로서의 `Turns` 물리량: `0.5turn`
++     entry .flexes   `<flex>`로서의 `Flexes` 물리량: `2fr`
++     entry .integer   `<integer>`로서의 `Int`
++     entry .decimal   `<number>`로서의 `Double`, 불필요한 `.0` 없이
++     entry .keyword   CSS 철자로 나타낸 `Css.Keyword`, 모든 속성에 유효함
++         주제는 `"*"`이며, 속성 검사는 이를 알려진 모든 속성에 대해 받아들입니다.
++     entry .colorKeyword   `transparent`나 `currentcolor`로서의 `Css.ColorKeyword`
++     entry #value   네이티브 값을 CSS 텍스트로 렌더링함
++   entry #rules   스타일시트의 노드들, 순서대로
++   entry .Syntax   CSS 값 정의 구문으로 나타낸 속성의 값 문법, 트리로
+
+@ 0 8 0 1284f818821f385e1d630a760aa00006
++     치환에는 타입이 있습니다. **값** 위치에서 `$value`는 선언의 값 전체여야 하며, 그 타입에는
++     속성이 받아들이는 주제의 `Css.Convertible`이 있어야 합니다. `color`에는 색, `width`에는
++     길이, `transition-duration`에는 시간, 어디에나 CSS 전역 키워드가 쓰입니다. **셀렉터**
++     위치에서 `$name`은 `Name[CssClass]`나 `Name[DomId]`여야 하며, 이는 클래스 셀렉터(점과
++     이름)나 id 셀렉터(해시와 이름)로 렌더링되고 리터럴 텍스트와 복합될 수 있습니다
++     (`div$button`). 그 밖의 위치, 즉 속성 이름, at-규칙 서두, 또는 값 안에서 리터럴 텍스트와
++     섞인 곳(`margin: $width 0`)은 컴파일 오류입니다.
+
+@ 0 26 0 081040a659812f0e0d165134b5bce0d6
++ entry .Rem   루트 요소의 글꼴 크기 하나, `Quantity[Rems[1]]`: `2.0*Rem`은 `2rem`으로 렌더링됨
++ entry .Ex   요소 폰트의 x-높이 하나, `Quantity[Exs[1]]`: `ex`로 렌더링됨
++ entry .Ch   요소 폰트의 `0` 전진 폭 하나, `Quantity[Chs[1]]`: `ch`로 렌더링됨
++ entry .Vw   뷰포트 너비의 1퍼센트, `Quantity[ViewportWidths[1]]`: `vw`로 렌더링됨
++ entry .Vh   뷰포트 높이의 1퍼센트, `Quantity[ViewportHeights[1]]`: `vh`로 렌더링됨
++ entry .Vmin   뷰포트의 짧은 변의 1퍼센트, `Quantity[ViewportMins[1]]`: `vmin`으로 렌더링됨
++ entry .Vmax   뷰포트의 긴 변의 1퍼센트, `Quantity[ViewportMaxes[1]]`: `vmax`로 렌더링됨
++ entry .Cm   1센티미터, quantitative `Metres`로: `3.0*Cm`은 `30mm`로 렌더링됨
++     새 타입이 아니라 `Metres`의 편리한 크기입니다. `3.0*Cm == 0.03*Metre`이며, 모든 물리적
++     길이는 `Css.Convertible.metres`를 통해 밀리미터로 렌더링됩니다.
++ entry .Mm   1밀리미터, quantitative `Metres`로: `10.0*Mm`은 `10mm`로 렌더링됨
++ entry .Pt   타이포그래피 포인트 하나, `Quantity[Points[1]]`: `pt`로 렌더링됨
++     quantitative의 `Points`이므로 인치, 파이카, 미터와 상호 변환됩니다.
++ entry .Pc   1파이카, `Quantity[Picas[1]]`: `pc`로 렌더링됨
++ entry .Pct   1퍼센트, `Quantity[Percents[1]]`: `50.0*Pct`는 `50%`로 렌더링됨
++     숫자가 아니라 새 차원입니다. 백분율은 길이나 `Double`에 더할 수 없으며,
++     `Css.Convertible.percents`는 이를 주제 `"percentage"`로 렌더링합니다.
++ entry .S   1초, quantitative `Seconds`로: `1.5*S`는 `1500ms`로 렌더링됨
++     시간은 어떤 크기로 썼든 밀리초로 렌더링됩니다.
++ entry .Ms   1밀리초, quantitative `Seconds`로: `200.0*Ms`는 `200ms`로 렌더링됨
++ entry .Deg   1도, `Quantity[Degrees[1]]`: `90.0*Deg`는 `90deg`로 렌더링됨
++     각도는 서로 변환되지 않는 새 차원들입니다. `1.0*Deg + 1.0*Rad`는 컴파일되지 않습니다.
++ entry .Rad   1라디안, `Quantity[Radians[1]]`: `rad`로 렌더링됨
++ entry .Turn   한 바퀴, `Quantity[Turns[1]]`: `0.5*Turn`은 `0.5turn`으로 렌더링됨
++ entry .Fr   그리드 트랙 여유 공간의 한 비율, `Quantity[Flexes[1]]`: `2.0*Fr`은 `2fr`로 렌더링됨
+
+@ 0 6 0 109c49662c54b3800f423c4d7e09a84d
++       이름 붙은 given의 타입은 제한된 given 타입 문법으로 파싱되는데, 이 문법에서는 중위
++       피연산자가 리터럴 타입일 수 없으므로 서체를 괄호로 감쌉니다:
++       `given inter: (Typeface of "Inter") is Typesettable in Web = …`. 브라우저 이외의
++       렌더러(SVG의 `<style>`, PDF)도 쓸 수 있는 프로비전은 `Typesettable in (? >: Web)`을
++       요구하며, `Web` 프로비전과 내장된 `Medium` 프로비전이 모두 이를 충족합니다.
+
+@ 0 5 0 03aec654fb6c85560b51918ec912ddf0
++       리소스는 매크로 확장 중에(경로마다 한 번) 읽히고 파싱되므로, 스타일시트는 컴파일러의
++       클래스패스에 있어야 합니다. 또 리터럴이 있는 given 타입이 그래야 하듯, 이름 붙은
++       given의 타입은 괄호로 감쌉니다. 읽거나 파싱할 수 없는 스타일시트는 그 경로를 지칭하는
++       컴파일 오류가 됩니다. 이 기능은 `cataclysm.html`에만 있으며, hellenism과 honeycomb에
++       의존합니다.

@@ -1,0 +1,52 @@
+jiku 2 language
+
+% 0 1 0 12449672bad8caa5135a98b985856cd2
+
+@ 0 2 0 0f86df0190823637185b3a16f206f4c9
++ Dimunculkan ketika Distillate tidak dapat mendekode nilai teks menjadi tipe numerik.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 5 0 0ebc0a05fd24632802581ec0f663a3f6
++ Instans `Decodable in Text` milik Distillate untuk primitif numerik mengurai input melalui parser
++ bilangan JDK, lalu memeriksa rentangnya terhadap batas tipe target. Konstruktornya mencatat
++ `text` yang bermasalah, `specializable` (tipe target), dan `reason: Reason`; pesan yang
++ ditampilkan adalah `$text is not a valid
+
+% 0 1 0 05250b55c47efd0d0ce5a2713024c72b
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varian
+
+% 0 1 0 19dda8f4ff93aeb90f0ad888562693f9
+
+@ 0 3 0 072d9c0b4e25b328176cac9230332bc1
++ Input tersebut bukan bilangan yang valid secara sintaksis untuk tipe target — `Integer.parseInt`
++ (atau sejenisnya) melempar `NumberFormatException`.
+
+@ 0 1 0 0afd67c4ebdb5629042434081fece0a6
++ **Contoh.** `[↯/s.25.1.1] abc is not a valid Int because the input could not be parsed as a number`
+
+@ 0 2 0 1e23c6696f04df8a1c033034332ba597
++ **Penyelesaian.** Sanitasi input sebelum mendekode, atau lindungi dari nilai non-numerik.
+
+% 0 1 0 0c7f9fca9e9f0a991c8d833e612afa8e
+
+@ 0 4 0 0e0b05467c4746ef1f29597c64f8bc93
++ Input tersebut merupakan bilangan yang valid secara sintaksis tetapi berada di luar rentang yang
++ dapat direpresentasikan tipe target — saat ini dimunculkan oleh decoder `Byte` dan `Short` ketika
++ bilangan bulatnya berada di luar batasnya.
+
+@ 0 1 0 1728082eede3e2230f82632e059fa5e3
++ **Contoh.** `[↯/s.25.1.2]300 is not a valid Byte because the input was outside the target type's representable range`
+
+@ 0 2 0 0ccfab37794347bb1580fe375ec042ef
++ **Penyelesaian.** Dekode ke tipe yang lebih lebar (misalnya `Int`), atau batasi nilainya sebelum
++ mendekode.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 1dfb810349e636350de39c82796e9678
++ - Sumber: `lib/distillate/src/core/distillate.Number.scala`

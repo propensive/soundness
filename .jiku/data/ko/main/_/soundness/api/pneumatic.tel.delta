@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1fff36ed579ffd2f10ab20c81c2c5944
++ entry .Compressor   모든 압축 형식이 확장하는 마커 타입
++     `Deflate`, `Gzip`, `Zlib`, `Brotli`, `Xz`, `Lzma2`, `Lzw`는 각각 인스턴스가 없는 `sealed trait
++     extends Compressor`입니다. 형식은 `compress[Gzip]`처럼 타입 인자로만 이름이 불리며,
++     동사에 붙은 바운드 `format <: Compressor`가 관계없는 타입이 그 자리에 오지 못하게 합니다.
++     형식의 동작은 전부 그 형식의 `Compression` given에 있습니다.

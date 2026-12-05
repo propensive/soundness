@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 3 0 13a897fb3f83882d10c8f99872d7e849
++ Lensa tidak mengetahui apa pun tentang JSON, dan JSON tidak mengetahui apa pun tentang lensa,
++ tetapi dokumen yang telah diurai diperbarui dengan path dan penugasan yang memperbarui sebuah case
++ class. Satu-satunya impor yang diperlukannya adalah izin untuk menjangkau ke dalam dokumen
++ berdasarkan nama.
+
+% 0 1 0 15a3e10b6543ef710cb936675067c7f7

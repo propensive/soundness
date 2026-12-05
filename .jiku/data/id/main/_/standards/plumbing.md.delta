@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 8 0 04144387835bffe00b5562200691ae16
++ `flare assess plumbing` menemukannya. Aturan `plumbing` di `.pyrocosm/flare/config.tel` menyebutkan
++ modelnya, kriteria di bawah ini beserta bobotnya, dan berkas ini sebagai rubriknya; flare
++ mengumpulkan definisi-definisi kandidat dari pohon parse, meminta model menjawab kriteria secara
++ berkelompok, dan mencatat setiap putusan sebagai BinTEL di git notes di bawah
++ `refs/notes/flare-assess/plumbing`. Sebuah definisi diidentifikasi oleh *lokus*-nya — path,
++ definisi-definisi yang melingkupinya, dan signature, tidak pernah baris — dan putusannya dikunci
++ dengan digest dari teksnya yang dinormalisasi, sehingga sebuah definisi dinilai sekali selama
++ teksnya, rubrik ini, kriterianya, dan modelnya tidak berubah. `make plumbing` menjalankannya;
++ `flare assess plumbing --show HEAD` mencetak peringkat yang dicatat untuk sebuah commit.

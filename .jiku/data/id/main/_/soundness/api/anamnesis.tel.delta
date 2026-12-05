@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1d6c26e0f5090fcd09024a83eae15d8f
++       `#store` dijaga oleh mutex, sehingga penyimpanan konkuren melakukan interning secara
++       konsisten; metode-metode yang menghubungkan tidak dijaga, dan basis data yang relasinya
++       diubah dari beberapa thread memerlukan sinkronisasinya sendiri.

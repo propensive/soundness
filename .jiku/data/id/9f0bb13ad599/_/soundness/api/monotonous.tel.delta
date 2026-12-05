@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 1 0 163676075f1e9927052753894fd4a055
++   entry .Bits   bit yang dibawa setiap karakter sebuah pengodean, sebagai tipe: `Serialization.Bits[Hex]` adalah `4`
+
+% 0 1 0 0d2aab38ee569ecc0f5bcc34eb049c93
+
+@ 0 6 0 0a795d45706928b61794a1ff1025f7ee
++       `Alphabet(chars, padding)` adalah satu-satunya cara untuk membuatnya, dan `chars` harus
++       berupa literal string, karena ia diperiksa saat panggilan itu dikompilasi: ia harus
++       memiliki tepat `2^bits` karakter untuk pengodean tersebut, ditambah satu untuk padding
++       ketika `padding` bernilai `true`; tidak ada karakter yang boleh muncul dua kali; dan
++       setiap karakter harus ASCII. Alfabet yang melanggar salah satu aturan ini tidak dapat
++       dikompilasi, sehingga alfabet yang salah tidak mungkin ada pada waktu eksekusi. Sebuah
++       alfabet bersifat murni (`caps.Pure`), sehingga tidak boleh menangkap kapabilitas.
+
+@ 0 23 0 1e225fc8f81c7002092d64c65fbc4b09
++   entry .serialization     mengalirkan byte melalui sebuah alfabet sebagai tahap, menghasilkan teks
++       Given `Ductile` yang memungkinkan `via(alphabet)` menserialisasi `Stream[Data] over Credit`
++       menjadi `Stream[Text] over Credit`. Permintaan diterjemahkan dengan aritmetika basis yang
++       eksak, sehingga permintaan hilir untuk 1024 karakter heksadesimal meminta 512 byte ke
++       hulu; padding, jika alfabet memilikinya, ditulis ketika stream berakhir.
++   entry .deserialization   mengalirkan teks melalui sebuah alfabet sebagai tahap, menghasilkan byte
++       Given `Ductile` yang memungkinkan `via(alphabet)` mendeserialisasi
++       `Stream[Text] over Credit` menjadi `Stream[Data] over Credit`. Ia memerlukan
++       `Tactic[Serialization.Error]`, yang dimunculkan untuk karakter yang tidak ada di alfabet,
++       dan instans itu menangkap taktik tersebut. Grup dan padding yang terbelah di antara chunk
++       dibawa ke chunk berikutnya.
++   entry .apply        `Alphabet("…", padding)`: alfabet dari literal string, dengan ukuran dan karakternya diperiksa pada waktu kompilasi
++       Argumen ketiga memberikan `#tolerance`. Pengodean diambil dari tipe yang diharapkan, atau
++       ditulis sebagai `Alphabet[Hex]("…", false)`.
++   entry #chars        karakter pengodean dalam urutan nilai, lalu karakter padding jika ada
++   entry #bits         bit yang dibawa setiap karakter, dari pengodeannya: 4 untuk `Hex`, 6 untuk `Base64`
++   entry #padding      apakah output dilengkapi hingga satu grup utuh dengan karakter terakhir dari `#chars`
++   entry #tolerance    karakter tambahan yang diterima saat deserialisasi, dipetakan ke nilai yang diwakilinya
++       Kosong untuk alfabet yang ketat. Untuk alfabet yang toleran, biasanya invers dari alfabet
++       ketat dengan huruf besar-kecil yang lain, seperti milik `hexUpperCase` adalah
++       `hexStrictLowerCase.inverse`.
++   entry #apply        karakter untuk sebuah nilai, dimulai dari nol
++   entry #invert       nilai sebuah karakter, atau `Serialization.Error` pada posisi yang diberikan
++       `alphabet.invert(position, char)` mencari karakter itu di `#inversions`; karakter tanpa
++       nilai memunculkan `Serialization.Error(position, char)`, sehingga ia memerlukan

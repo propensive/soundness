@@ -1,0 +1,79 @@
+jiku 2 language
+
+@ 0 7 0 1868107d5845e6b80bea06c2683bb5cb
++     - `digression.core` — `StackTrace`, `Codepoint`, `Fqcn`, `Smap`, `stackTrace`, `fqcn"…"`
++       dan `idempotent`, dengan tampilan teks biasa (`Showable` dan `Communicable`). Komponen ini
++       tidak membaca berkas, sehingga dapat dikompilasi untuk setiap platform; `StackTrace.Resolver`
++       default tidak melakukan apa-apa, dan resolver yang membaca TASTy untuk menemukan kode
++       sumber setiap frame adalah `stackResolutions.tastyStackResolution`, di hyperbole.
++     - `digression.ansi` — `StackTracePalette` dan paket `teletypeables`: tampilan terminal
++       berwarna dan bertabel untuk trace, frame, metode, dan eksepsi.
+
+@ 0 7 0 17bb354860528c7a13282722937470c8
++       `Codepoint` adalah case class, sehingga dua di antaranya sama bila menamai berkas dan
++       baris yang sama, dan dengan cara itulah `idempotent` mengenali sebuah situs. Tipe ini
++       bersifat `Findable`, sehingga dapat di-summon sebagai nilai kontekstual.
++   entry .default   posisi situs pemanggilan, sebagaimana ditemukan makro di tempat given di-summon
++   entry #source   path lengkap berkas sumber, sebagaimana dilihat kompiler
++   entry #line   nomor baris, dihitung dari 1
++   entry #text   segmen path terakhir berkas dan barisnya, seperti `app.scala:42`
+
+@ 0 4 0 04f239cd0bf587fd00f56ad197c666d2
++           row  `InvalidChar(char)`  1  _a segment of the name may not contain the character `char`_
++           row  `InvalidStart(char)`  2  _a segment of the name may not start with the character `char`_  sebuah digit
++           row  `EmptyName`  3  _a segment of the name cannot be empty_
++           row  `JavaKeyword(keyword)`  4  _a segment of the name cannot be the Java keyword, `keyword`_
+
+@ 0 8 0 1663d6649d2891be18173230f6a6021e
++       entry #number   nomor alasan, `1` hingga `4`
++     entry .communicable   menampilkan setiap `Fqcn.Error.Reason` sebagai pesan
++     entry #name   teks yang bukan nama kelas yang valid
++     entry #reason   alasan mengapa teks itu tidak valid
++   entry #parts   segmen-segmen nama, secara berurutan, bertipe tidak kosong
++   entry #text   nama sebagai teks bertitik: `com.example.Main`
++   entry #className   segmen terakhir: nama sederhana kelas
++   entry #packageName   setiap segmen kecuali yang terakhir, bertitik: paketnya, atau kosong untuk paket default
+
+@ 0 4 0 0f6af87b7cfdba3b1156a75278f7662b
++       Sebuah trace ditampilkan sebagai teks biasa yang rata dengan `show` (`.showable`), sebagai
++       pesan (`.communicable`), dan, dengan komponen `digression.ansi`, berwarna dengan `teletype`
++       melalui `teletypeables.stackTraceTeletype`. Apakah galat milik Soundness sendiri menangkap
++       trace atau tidak ditentukan oleh given `Diagnostics` dalam cakupan.
+
+@ 0 1 0 060523d106d04e131b398e0925537a6f
++ entry .StackTracePalette   warna-warna untuk menggambar stack trace di terminal: pesan, berkas, metode, baris, dan aksen
+
+@ 0 5 0 02eb11d695cfee6a1448acba2857cc29
++       Sebuah `iridescence.Palette` berisi warna sRGB untuk tampilan `teletypeables`, dalam
++       komponen `digression.ansi`: warna `#message`, `#file`, `#method`, dan `#line`, sebuah
++       `#separator`, dan lima aksen yang mewarnai paket-paket frame secara bergiliran, sehingga
++       frame dari satu paket berbagi satu warna. `.default` milik objek pendamping berada dalam
++       cakupan implisit; given milik sendiri menimpanya.
+
+@ 0 12 0 14d9fa997288a2c40e26b736180f0cb9
++   entry .default   teks putih di atas hitam, dengan berkas dan baris berwarna teal serta aksen hangat
++   entry #Form   ruang warna palet, `Srgb`
++   entry #message   warna baris eksepsi dan `caused by:`
++   entry #file   warna nama berkas
++   entry #method   warna nama metode
++   entry #line   warna nomor baris
++   entry #separator   warna pemisah: `at`, `.`, `:`
++   entry #accent1   aksen paket pertama
++   entry #accent2   aksen paket kedua
++   entry #accent3   aksen paket ketiga
++   entry #accent4   aksen paket keempat
++   entry #accent5   aksen paket kelima; paket keenam memakai aksen pertama lagi
+
+@ 0 1 0 1c09cb40807264a11d3f2c07f51fda4c
++ entry .teletypeables   tampilan terminal berwarna untuk trace, frame, metode, dan eksepsi, diimpor berdasarkan nama
+
+@ 0 8 0 1dd0aa36af7c43e10e49ef2441e337f1
++   entry .stackTraceTeletype   trace sebagai tabel tanpa bingkai: satu baris per frame, rata, diwarnai menurut paket
++       Baris eksepsi, lalu satu baris per frame — `at`, kelas dan metode sebagai satu kolom yang
++       rata, berkas dan baris sebagai kolom lain, dan kutipan kode sumber dari frame yang sudah
++       di-resolve, yang merupakan kolom pertama yang dihilangkan bila terminal sempit — dengan
++       baris `↳` di bawahnya untuk setiap tingkat inlining. Frame dari kelas yang sama dengan
++       frame di atasnya ditampilkan redup, demikian pula perkakas internal kompiler; penyebab
++       menyusul setelah `caused by:`.
++   entry .exceptionTeletype   sebuah `Exception` yang ditampilkan sebagai stack trace-nya, ditangkap dengan resolver dalam cakupan
++       Memerlukan `Text is Measurable` dan `StackTrace.Resolver`, dan ditampilkan melalui

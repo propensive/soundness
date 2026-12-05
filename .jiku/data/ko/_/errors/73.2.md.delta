@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 1 0 147b1f6e08a14cdb1f2c01a272be6df2
++ # `↯/s.73.2` — 시간 리터럴: 59를 넘는 분 값
+
+@ 0 2 0 067839bc34cb23190bec384c31f06947
++ 시간 리터럴의 분 구성 요소가 60 이상일 때 Aviation의 `validTime` 매크로가
++ 발생시킵니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 3 0 181f0330f6da46dd001bcf82005b8aec
++ 이 매크로는 리터럴 `Double` 값을 `Clockface`로 디코딩합니다. 소수 부분은 분을 나타내는
++ 두 자리 숫자로 해석되며, 60 이상의 값은 유효하지 않습니다.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## 메시지 예시
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 12ddda0e799f205815344af3d5ffa97c
+
+% 1 1 0 1dda9e2352416fd800a58183c2a4f8b4
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 해결 방법
+
+@ 0 1 0 159ebf847881ec5f0c7ee94e4b94bb4f
++ 리터럴에 0–59의 분 값을 사용하십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 2 0 134e7c69bc3b1f9c187f8ba40d928c64
++ - 다른 시간 리터럴 오류: [계열](README.md#families)
++ - 소스: `lib/aviation/src/core/aviation.internal.scala`

@@ -1,0 +1,512 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 08926ec14e05d6290e7fae9d5c65ea19
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 082da890488dbe48049aba06c6b618ec
++ info   코드가 컴파일될 때 검사되는 시맨틱 버전과, 타입이 있는 속성으로서의 JAR 매니페스트
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 0e46a0c24cbc38970540b5295c320fc7
++     _Revolution_은 두 종류의 릴리스 메타데이터에 제대로 된 타입을 줍니다. **시맨틱 버전**은
++     `Semver`이며, 코드가 컴파일되는 동안 SemVer 2.0 문법에 맞는지 검사하는 `v"…"` 보간자로
++     쓰거나, 타입 있는 `Semver.Error`와 함께 텍스트에서 파싱합니다. 버전은 사전순이 아니라 명세의
++     우선순위 규칙에 따라 비교되며, 두 버전은 그 사이를 가르는 `Compatibility`의 종류를 말해 줄
++     수 있습니다. **JAR 매니페스트**는 표준 속성이 `manifestAttributes` 패키지의 이름 붙은
++     값인 `Manifest`이며, 각 속성은 자신의 타입으로 읽고 씁니다. `Main-Class`는 문자열이 아니라
++     `Fqcn`입니다.
+
+% 2 1 0 04f1c24f2bb420860f8f66bd788660b3
+
+% 3 1 0 17134af42d13dd731e1cfd4762d1af91
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 10663b515a32dfbe0790c682553d03eb
+
+% 0 1 0 13d20654929717351703ea262da09ce2
+
+% 0 1 0 16ee26686adf087003dd8a5e4acd9633
+
+% 0 1 0 119802e22d0df7471930a064333c529d
+
+% 0 1 0 1c83310f85cc4c941e97e63bf82786a1
+
+% 1 1 0 10f0be7f223aab2b15d1be9e0d2cb586
+
+@ 0 1 0 170af30ee833fd7815f6a7596ccb2832
++     라이브러리는 두 소스 집합으로 나뉩니다:
+
+@ 0 3 0 06281c0266b856bf19dba42b9c6c2990
++     - `revolution.core` — `Manifest`, 그 `EncodableManifest`와 `DecodableManifest`
++       타입클래스, `manifestAttributes` 패키지
++     - `revolution.semver` — `Semver`, `Compatibility`, `v"…"` 보간자
+
+@ 0 3 0 1b0fe10e0c673e2718e20d9b3582d32c
++     둘 다 `soundness` 우산 패키지로 익스포트되며, `manifestAttributes`는 그곳에 패키지로
++     반영됩니다. 그 멤버는 given이 아니라 객체이므로 `import manifestAttributes.*`가 모두
++     가져옵니다.
+
+% 0 1 0 14316f0b4ccfa28419c07cc5020f6d35
+
+% 0 1 0 07e39725eb5d0cab1d4088e2638a47fd
+
+% 0 1 0 07aab2a83bd234a4167429e96c4bdb17
+
+% 0 1 0 13b90fade746e9e60b4a1bc8fd7826b7
+
+% 0 1 0 1e568f110f3886511bc57c65a819821b
+
+@ 0 1 0 1dad7596b954acb20331b37101a3e97a
++ entry .Semver   시맨틱 버전: 메이저, 마이너, 패치 번호와 프리릴리스 식별자 및 빌드 식별자
+
+% 1 1 0 0b2a18d4a06756421c69d841f08a67fd
+
+@ 0 5 0 1911928398d6ef691190e98b44ce09b6
++       `Semver`는 [SemVer 2.0](https://semver.org/)이 말하는 버전입니다. 세 개의 수, 선택적인
++       프리릴리스(`-rc.1`), 선택적인 빌드 메타데이터(`+build.5`)로 이루어지며, 뒤의 둘은 각각
++       식별자의 목록이고 식별자는 수로 파싱되면 수, 아니면 텍스트입니다. `v"…"`로 검사된
++       리터럴로 쓰고, `as[Semver]`로 텍스트에서 디코딩하며, 쓴 그대로 다시 인코딩됩니다.
+
+% 2 1 0 0cf355cf1f4879b615589cf59c764c90
+
+% 3 1 0 17f2ddcf6c58ba5c001449ec06677312
+
+% 4 1 0 0d6ba827a3ee3cb60f01888d83bcd5c4
+
+% 0 1 0 1cbe3dd771c4038408fe499fd76f2a9c
+
+% 0 1 0 082439d3fa4b5b4e1ac374ffd88ff318
+
+% 0 1 0 0b4af58fd5f65821074bac485f759d84
+
+% 0 1 0 0df9fbcd53dba1391bbfde14ee722882
+
+% 1 1 0 129b8be09e27f853082e153c273fb643
+
+@ 0 4 0 145bf4d3461b3ae705a382ba65822944
++       버전은 명세의 우선순위에 따라 정렬됩니다(`.comparable`). 메이저, 마이너, 패치를 수로
++       비교하고, 릴리스는 그 모든 프리릴리스 뒤에 오며, 프리릴리스 식별자는 하나씩 비교하되 수는
++       수로 비교하고 텍스트보다 앞에 둡니다. 빌드 메타데이터는 정렬에도 동등성에도 관여하지
++       않습니다: `v"1.0.0+a" == v"1.0.0+b"`.
+
+@ 0 2 0 021aa399dfb40f291e7cd3527fc5082e
++       `#compatibility`는 두 버전 사이의 변경을 분류하고, `#next`는 주어진 종류의 변경 다음에
++       오는 버전을 줍니다.
+
+% 0 1 0 131345e21704ea151aa0db1fefc9608b
+
+% 0 1 0 090aa9b1821f60d50f81f504412d28c4
+
+% 0 1 0 139e04537d31d8aa1da93d97fe024300
+
+@ 0 9 0 02e68d1890c8fe640597dd56d9ffb348
++   entry .encodable   버전을 SemVer 텍스트로 씀: `1.2.3-rc.1+build.5`
++       컴패니언에 있으므로 암시적 스코프에 있습니다: `version.encode`. 텍스트에서 디코딩한
++       버전은 같은 텍스트로 인코딩됩니다.
++   entry .showable   버전을 `.encodable`이 쓰는 것과 같은 SemVer 텍스트로 보여 줌
++   entry .decodable   SemVer 텍스트에서 버전을 읽음, 형식이 잘못되면 `Semver.Error`를 발생시킴
++       `Tactic[Semver.Error]`가 필요합니다. 텍스트는 SemVer 2.0 문법 전체에 대해 검사됩니다.
++       앞자리 0이 없는 세 개의 수, 그리고 비어 있지 않고 `[0-9A-Za-z-]`에서 뽑은 문자로
++       이루어지며 (숫자로 된 프리릴리스 식별자라면) 앞자리 0이 없는 프리릴리스 식별자와 빌드
++       식별자여야 합니다. 각 실패는 저마다의 `Semver.Error.Reason`으로 발생합니다.
+
+% 2 1 0 00f5d284b5890ed2176b1e300839055c
+
+% 3 1 0 1f5a661348e463441ee90b990d71caec
+
+% 0 1 0 0540ec075cd0a72d0626c069f63372ef
+
+% 0 1 0 0b843dc30d71c81414da56d865c43524
+
+% 1 1 0 03bd206ef20c6ddc0c3f5d3f21efe27b
+
+@ 0 1 0 04a5fc0c69b8592912e0e5af95542d30
++   entry .comparable   버전을 SemVer 우선순위로 정렬함, 그래서 `<`와 정렬이 명세대로 동작함
+
+% 1 1 0 11f49644a6c52eb109b8735a1348edc0
+
+% 2 1 0 119b663355d72d92181641685030f9a8
+
+% 0 1 0 03ee7a140ff3ced4029754699ab81ae6
+
+% 0 1 0 1ec95724466a0a6802e32e481687c817
+
+% 0 1 0 1f509cebdeb0b40512cb86e218f04bd4
+
+% 0 1 0 0dd49b8bbc2598b513856b0907efaef4
+
+% 1 1 0 0e14aeca3ee0b05c007171467ef21b18
+
+@ 0 1 0 06d26ba4165a424e185bbd3fd57d10e2
++   entry .Error   텍스트가 유효한 시맨틱 버전이 아닐 때 발생함
+
+% 1 1 0 06de591042abab9c0f833812c4aedbcb
+
+@ 0 8 0 18d050a497243d08041c16ce2aa1c492
++         오류 `↯/s.97.1`: _`version` is not a valid semantic version because …_이며, 사유는
++         네 가지 중 하나입니다: `BadFormat`(_the string did not match the SemVer 2.0 grammar_,
++         `1.2`나 `1.2.3.4` 같은 경우), `EmptyIdentifier`(_a prerelease or build identifier was
++         empty_, `1.2.3-`의 경우), `LeadingZero`(_a numeric identifier had a leading zero_,
++         `01.1.1`이나 `1.2.3-0123`의 경우), `InvalidCharacter`(_an identifier contained a
++         character outside `[0-9A-Za-z-]`_). `Semver.decodable`이 발생시키며, `v"…"` 리터럴은
++         같은 문제를 대신 컴파일 오류로 보고합니다.
++     entry .Reason   텍스트가 시맨틱 버전이 아닌 이유: 잘못된 형식, 빈 식별자, 앞자리 0, 잘못된 문자
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 1 0 1c5ba06f9a1ff6d9030eec78505296c4
++           각 케이스의 오류 `↯/s.97.1` 하위 번호는 그 `#number`입니다:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 4 0 04af6999f7a3c8f2148ac6a8f2bbcb05
++           column  케이스
++           column  코드
++           column  메시지
++           column  비고
+
+% 0 1 0 04fb74599b2a732709d1cd4ac612eb1d
+
+% 0 1 0 0737f3cb9ebd1e381b8ab6c333062789
+
+% 0 1 0 0b39f75b57dcb4051baab677789fed54
+
+% 0 1 0 11dd99274a1a3deb0fd02a1758b29a70
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 20 0 1e224615aa60391b0a019a44f6de4acf
++       entry #number   사유의 오류 `↯/s.97.1` 하위 번호
++     entry .communicable   각 사유를 _… is not a valid semantic version because …_를 완성하는 구절로 렌더링함
++     entry #version   파싱에 실패한 텍스트
++     entry #reason   유효한 시맨틱 버전이 아닌 이유
++   entry #major   메이저 버전 번호, 바뀌면 호환성을 깨는 변경을 뜻함
++   entry #minor   마이너 버전 번호, 올라가면 추가를 뜻함
++   entry #patch   패치 버전 번호, 바뀌면 내부 수정을 뜻함
++   entry #prerelease   프리릴리스 식별자, 수는 `Long`으로, 나머지는 `Text`로, 릴리스에서는 비어 있음
++   entry #build   빌드 메타데이터 식별자, 수는 `Long`으로, 나머지는 `Text`로, 정렬에서는 무시됨
++   entry #development   버전이 메이저 버전 0인 초기 개발 단계인지 여부
++       SemVer에서 `0.x.y` 버전은 아무것도 약속하지 않습니다. 어떤 변경이든 호환성을 깰 수
++       있습니다. `#compatibility`는 그런 버전이 끼는 모든 쌍을 `Breaking`으로 취급하고, `#next`는
++       호환성을 깨는 변경에 메이저 번호가 아니라 마이너 번호를 올립니다.
++   entry #release   이 버전이 프리릴리스나 빌드인 대상 릴리스: 식별자 없이 같은 번호
++       `v"2.0.0-rc.1+build.7".release == v"2.0.0"`입니다.
++   entry #compatibility   이 버전에서 다른 버전으로의 변경 종류, `Compatibility`로
++       `current.compatibility(other)`는 둘 중 하나가 프리릴리스이거나, 둘 중 하나가 초기 개발
++       단계이거나, 메이저 번호가 다르거나, 다른 쪽의 마이너 번호가 더 낮으면 `Breaking`이고,
++       다른 쪽의 마이너 번호가 더 높으면 `Additions`, 패치 번호만 다르면 `Internal`, 그 밖에는
++       `Unchanged`입니다.
+
+% 2 1 0 01094735156184ac1d375feba79d55dd
+
+% 3 1 0 0297f52fb248d36e1de5c513fb862310
+
+% 0 1 0 1f60c548945e306313d641292448d910
+
+% 0 1 0 1bbbe7ff16b3190e0178a5a4a167044f
+
+% 0 1 0 051d0136904315fa134cc113810c2aa2
+
+% 1 1 0 0f14b8826cbb627f1c28ee4df91efeaf
+
+@ 0 6 0 186d8abef568b78802bb29e2763e91f7
++       패치 번호가 *내려가도* 여전히 `Internal`입니다. 이 메서드는 비교만 할 뿐, 다른 버전이 더
++       나중인지 검사하지 않습니다.
++   entry #next   주어진 종류의 변경에 대해 이 버전 다음에 오는 버전
++       결과에는 프리릴리스 식별자도 빌드 식별자도 없습니다. `Breaking` 변경은 메이저 번호를
++       올리며, 초기 개발 단계(메이저 0)에서는 마이너 번호를 올립니다. `Additions`는 마이너를
++       올리고, `Internal`과 `Unchanged`는 둘 다 패치를 올립니다.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 1171cd2f0b2a9c0e107147ce6d5f469b
+
+% 1 1 0 048f6b7df73e8d3d1fdde4361668937c
+
+% 0 1 0 1c9ef8f78e0ea8ce1ddf8a1339bb00ec
+
+% 0 1 0 1fb6e8fe3f401b5000abae181d82a97f
+
+% 1 1 0 0de18e41e7809b580f9ed348ee8c546b
+
+% 0 1 0 104eb669bd236a661114eabd2c9fb587
+
+% 0 1 0 0f99c43cca7b82650ee4c59d0a3768f2
+
+% 1 1 0 0074a6dc1049dc2007645e753f4cda2a
+
+% 0 1 0 0e868744b1de14a90cec3cbc4eeb754b
+
+@ 0 1 0 19ae88b641742902134b93114ccb0763
++       alternative 초기 개발
+
+% 1 1 0 08b139607ec2e75119b053822f44118c
+
+% 0 1 0 1a90c94c7b912f1800943cdd8c9f99f0
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 5 0 12598eaa1d9966eb153a3fc09608f99e
++ entry .Compatibility   두 버전을 가르는 변경의 종류: 호환성 깨짐, 추가, 내부, 없음
++     `Semver#compatibility`가 반환하고 `Semver#next`가 받는 분류입니다. `Breaking`은 한
++     버전을 대상으로 작성한 코드가 다른 버전에서 동작하지 않을 수 있다는 뜻이고, `Additions`는
++     나중 버전이 앞 버전에 추가만 한다는 뜻, `Internal`은 구현만 바뀌었다는 뜻, `Unchanged`는
++     두 버전이 같은 릴리스라는 뜻입니다.
+
+% 2 1 0 0ddaa1e3c52593e70ca1062a4ffb70d1
+
+% 3 1 0 16ca15f541d7cf6d1979c1feb24d54f6
+
+% 0 1 0 1099aabcdd40d8331dd05044b484d31f
+
+% 0 1 0 012942c2004002bd18020b72b513d2f5
+
+% 1 1 0 0fede9602fec45f9086a5f2a81a2bc0d
+
+@ 0 5 0 19f47db3cf91460b0d8b3c358952abe6
++ entry .v   `v"…"` 보간자: 코드가 컴파일될 때 검사되는 시맨틱 버전
++     `v"1.4.2"`는 `Semver`입니다. 리터럴은 코드가 컴파일되는 동안 `Semver.decodable`과 같은
++     문법으로 파싱되며, 형식이 잘못된 리터럴은 컴파일 오류 _invalid semantic
++     version_입니다. 이 보간자는 `$`-치환을 받지 않습니다. 런타임에 계산한 버전이라면 텍스트를
++     `as[Semver]`로 디코딩하십시오.
+
+% 2 1 0 10afd7e0811d19c71cce049fa15e9827
+
+% 3 1 0 06d2f5e44cfb2e39188df79e4748249e
+
+% 0 1 0 07281006ba6ef59f1916bf84893e3c33
+
+% 0 1 0 10cd8c3e3900355511256646c5fe79f4
+
+% 1 1 0 1ea16fa93fb43bf41d55dc6f834ac9d0
+
+@ 0 1 0 1617e35fe993b3fc0783acbf4dc5d244
++ entry .internal   `v"…"` 뒤에 있는 매크로 구현
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 3 0 0414a3c8ccf99d6112934d13900f5288
++       직접 사용하는 것이 아닙니다. 이 객체는 컴파일 타임에 버전 리터럴을 검증하는 매크로를
++       담습니다.
++   entry .semver   `v"…"` 뒤에 있는 매크로: 리터럴을 검증한 뒤 런타임에 디코딩함
+
+@ 0 1 0 1a3a9168111888f60bc62a302c2d0be0
++ entry .Manifest   JAR 매니페스트의 주 속성, 타입 있는 값으로 읽고 씀
+
+% 1 1 0 1c5e6bca5ee8078c0cf52adb6f39c165
+
+@ 0 5 0 1ba259f8eca894300952b21faa4dfbed
++       `Manifest`는 JAR의 `META-INF/MANIFEST.MF` 주 섹션으로, 속성 이름에서 그 텍스트로 가는
++       맵으로 보관됩니다. 속성의 이름은 `manifestAttributes` 패키지의 객체가 붙이며, 속성을
++       읽거나 쓸 때는 그 속성 자신의 타입을 거칩니다. `manifest(MainClass)`는
++       `Optional[Fqcn]`이고, `MainClass(fqcn"…")`는 `Fqcn`에서 항목을 만듭니다.
+
+% 2 1 0 1f9ca33e6522ff310f251e47bb93ec83
+
+% 3 1 0 0786a30e7f8871660ca73a806a87930b
+
+% 4 1 0 0c24c9c312e8d11f1ce85926ecf9825e
+
+% 5 1 0 1bf20e20a557b0e5159d342cb678be4d
+
+% 7 1 0 083c7d9addfe41b816c0ff0da50f2c2f
+
+% 0 1 0 0187d5edf0d62cf31cc9ea79aad2966d
+
+% 0 1 0 1850e55a38b7f13411c3f87fcb482e84
+
+% 0 1 0 11421236e945d1500c894ec4c6bc8b9b
+
+% 1 1 0 1dd225ce0d61038e1409540e863231db
+
+@ 0 4 0 1c7e002f024f6b4b08cd5d72b2002d1c
++       매니페스트는 `Data`로 `Streamable`하고 `Aggregable`하므로, `#serialize`로 직렬화하거나
++       바이트를 기대하는 곳이면 어디든 스트리밍하고, 어떤 바이트 소스에서든 `read[Manifest]`로
++       다시 읽습니다. 직렬화는 `java.util.jar.Manifest`를 거치므로, 이 형식의 72바이트 줄 바꿈과
++       연속 줄은 호출자 대신 처리됩니다.
+
+% 0 1 0 0dd8b53c8a68d3ca1f393ce9031fc576
+
+% 1 1 0 0115925e294dcba60397b8543bf343da
+
+% 1 1 0 0f64fdbe6322ad11195d9306650eb109
+
+@ 0 9 0 0f7c98a0aa393de8101f62990fc2e3e3
++   entry .apply   주어진 항목으로 이루어진 매니페스트
++       `Manifest(entries*)`는 `Manifest.Entry` 값을 받으며, 이 값은 보통 속성을 그 값에
++       적용해서 만듭니다: `Manifest(ManifestVersion(()), MainClass(fqcn"com.example.Main"))`.
++       같은 속성에 대한 나중 항목이 앞 항목을 대체합니다.
++   entry .streamable   매니페스트를 `MANIFEST.MF`의 바이트로 스트리밍함
++   entry .aggregable   바이트 스트림에서 매니페스트를 읽음, `source.read[Manifest]`
++       `java.util.jar.Manifest`를 통해 주 섹션을 파싱하며, 모든 속성의 이름과 텍스트를
++       보관합니다. 항목별 섹션은 보관하지 않습니다.
++   entry .addable   `manifest + entry`: 속성 하나를 추가하거나 대체함
+
+% 1 1 0 13f5e403476991bd06eaff5a76d3134f
+
+% 2 1 0 1ad8acfde08e86cf08c37ef1fd24fce0
+
+% 1 1 0 12679d811b7ca49300d9751c86c8e3a8
+
+% 0 1 0 19916b9fb1ac3660034a48b336f0c574
+
+% 1 1 0 10e5f346c8f5b9c70af6ef8e9a6b8ff6
+
+@ 0 4 0 00e96d701aa0ca9110fe174f532259be
++   entry .subtractable   `manifest - attribute`: 속성을 그 객체로 지정해 제거함
++       `manifest - MainClass`는 `Main-Class` 속성이 없는 매니페스트입니다. 없는 속성을 제거하면
++       매니페스트는 그대로입니다.
++   entry .Attribute   매니페스트 속성, 키의 리터럴 타입으로 이름이 붙음
+
+% 1 1 0 1d3f9747fa2de5ad0e4c4366a258a29a
+
+@ 0 5 0 0e7c740b56b6d9e21a52e439d3fd4263
++         `manifestAttributes`의 객체는 `Manifest.Attribute["Main-Class"]` 같은 것을
++         확장합니다. 속성의 키는 리터럴 타입 매개변수이며, 그 리터럴 타입에 대한
++         `EncodableManifest`와 `DecodableManifest` 인스턴스가 값이 무엇인지 정합니다.
++         `"Main-Class"`는 `Fqcn`, `"Manifest-Version"`은 `Unit`, `"Created-By"`는 `Text`입니다.
+
+@ 0 1 0 1eb588f0a38b5433033dc749ba08f9bd
++         새 속성은 같은 모양의 객체이며, 그 키에 대한 인스턴스를 함께 줍니다:
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 115b736eec875da30479e7773eda7284
+
+% 0 1 0 0fa2c88b87a00cd1134f48463d4e50c5
+
+% 0 1 0 1cb916c035354c9e19d206771b65b998
+
+% 0 1 0 0ca1d71d6db29b64087110e6794d6863
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 10 0 026bb09db3200e0b035cd6c0a79a8147
++     entry #key   매니페스트에 나타나는 그대로의 속성 이름
++     entry #parse   텍스트를 이 속성의 값으로 디코딩함, 그 `DecodableManifest`를 통함
++         `MainClass.parse(t"com.example.Main")`는 `Fqcn`입니다. 키의 `DecodableManifest`
++         인스턴스와, 그것이 필요로 하는 것(`Main-Class`라면 `Tactic[Fqcn.Error]`)이
++         필요합니다.
++     entry #apply   이 속성 타입의 값에 대한 매니페스트 항목을 만듦
++         `MainClass(fqcn"com.example.Main")`는 `Manifest.Entry`입니다. 값의 타입은 키의
++         `EncodableManifest`의 `Topic`이므로, 인스턴스가 없는 속성은 아예 적용할 수
++         없습니다.
++   entry .Entry   매니페스트의 속성 하나, 키와 인코딩된 텍스트로
+
+% 1 1 0 17c9bd4742835b3b02c63b838093290e
+
+@ 0 9 0 1998d6788c72e1ef00baff58c3b8b07a
++         `MainClass(fqcn"com.example.Main")`처럼 `Manifest.Attribute#apply`로 만들며,
++         `Manifest(entries*)`로 모으거나 `+`로 추가합니다.
++     entry #key     속성의 이름
++     entry #value   텍스트로 인코딩된 속성의 값
++   entry #entries   모든 속성의 이름과 텍스트, 맵으로
++   entry #apply   속성의 값을 그 타입으로 디코딩한 것, 매니페스트에 없으면 `Unset`
++       `manifest(MainClass)`는 `Optional[Fqcn]`입니다. 키의 `DecodableManifest` 인스턴스가
++       필요합니다.
++   entry #serialize   `MANIFEST.MF` 파일의 바이트로 나타낸 매니페스트, 형식이 요구하는 대로 줄 바꿈됨
+
+@ 0 1 0 1638bc55b9fa1f89074df56dbbc71d99
++ entry .EncodableManifest   매니페스트 속성의 값을 텍스트로 쓰는 타입클래스, 속성 이름을 키로 함
+
+% 1 1 0 185094c9203c6ff80e6543854ebf1858
+
+@ 0 3 0 02128c9a2a15fedf0bc2ad32124c9525
++       인스턴스는 `"Main-Class" is EncodableManifest of Fqcn`처럼 씁니다. `Self`는 리터럴
++       타입으로 나타낸 속성 이름이고, `Topic`은 그 값의 타입입니다. `MainClass(fqcn"…")`가
++       `Fqcn`만 받게 하는 것이 이것입니다.
+
+@ 0 4 0 03c4d4cc622a21b31b1d73b96b60eec0
++       컴패니언에 인스턴스가 있는 키는 셋뿐입니다: `Main-Class`(`Fqcn`),
++       `Manifest-Version`(`Unit`, 언제나 `1.0`으로 씀), `Created-By`(`Text`).
++       `ClassPath`처럼 인스턴스가 없는 `manifestAttributes`의 속성은 인스턴스가 주어질
++       때까지 적용할 수 없습니다.
+
+% 1 1 0 1e49721e9e7459be06c0ab5f955b17ba
+
+% 1 1 0 1f74f17c13f3ff3b18b2974b61479ae6
+
+@ 0 4 0 03014f6bc088493e0db0cb49dc0e272e
++   entry .mainClass   `Fqcn`에서 `Main-Class`를 씀
++   entry .manifestVersion   `()`에서 `Manifest-Version`을 씀, 언제나 `1.0`으로
++   entry .createdBy   텍스트에서 `Created-By`를 씀
++   entry #encode   값을 속성의 텍스트로 씀
+
+@ 0 1 0 082ed426ccc9c0fc15a02f078bb9f275
++ entry .DecodableManifest   매니페스트 속성의 텍스트를 타입 있는 값으로 읽는 타입클래스, 속성 이름을 키로 함
+
+% 1 1 0 13db33e95a4f857b00830227c7f43960
+
+@ 0 3 0 1ec56832d9fc3bd2141f71efbbccb6dd
++       인스턴스는 `"Main-Class" is DecodableManifest of Fqcn`처럼 씁니다. `Self`는 리터럴
++       타입으로 나타낸 속성 이름이고, `Topic`은 그 텍스트가 디코딩되는 타입입니다.
++       `manifest(MainClass)`를 `Optional[Fqcn]`으로 만드는 것이 이것입니다.
+
+@ 0 4 0 19d1d79112668e951c3da2135d03bafa
++       컴패니언에는 `Main-Class`(`Fqcn`, `Tactic[Fqcn.Error]`가 필요함)와
++       `Created-By`(`Text`)에 대한 인스턴스가 있습니다. `Manifest-Version`을 포함한 다른
++       속성에는 인스턴스가 없으므로, 인스턴스가 주어질 때까지 `Manifest#apply`로 읽는 코드는
++       컴파일되지 않습니다. 그래도 `Manifest#entries`는 그 텍스트를 담고 있습니다.
+
+% 1 1 0 1f153163e430578a04bb89871c5606ca
+
+% 1 1 0 06523eebaa3b151c0577e6b972e2df1b
+
+@ 0 3 0 0fc44e939a76e667061fd9ea2dd6e973
++   entry .mainClass   `Main-Class`를 `Fqcn`으로 읽음, 유효한 클래스 이름이 아니면 `Fqcn.Error`를 발생시킴
++   entry .createdBy   `Created-By`를 텍스트로 읽음
++   entry #decoded   속성의 텍스트를 그 값으로 디코딩함
+
+@ 0 1 0 1b88ce97f70362811f1bf6c185c91e65
++ entry .manifestAttributes   표준 JAR 매니페스트 속성, `Manifest`를 읽고 쓰는 데 쓰는 객체로
+
+% 1 1 0 0d0d2bd303cefb280aaadbef97f10172
+
+@ 0 3 0 07e41d69168da77606d9cbff349b4fec
++       각 객체는 JAR 명세가 정의하는 속성 이름 중 하나를 키로 하는 `Manifest.Attribute`입니다.
++       평범한 객체이므로 `import manifestAttributes.*`가 모두 스코프로 가져옵니다.
+
+% 2 1 0 1afebf64e735ed450a33e57437c0b49c
+
+% 3 1 0 0e17a0cc5f7eb1a406d75cfb0b436468
+
+% 4 1 0 1c14f262d9d4f8361bf3485633b25994
+
+% 5 1 0 0aadd9971fc715ea0058f11b63c6562f
+
+% 7 1 0 10eb8be110ccd8b614a75762d79e72c6
+
+% 0 1 0 1d84d74168f571dd1b69c44690bd7aee
+
+% 1 1 0 06b4bb366101967f067c7c778015e14b
+
+@ 0 18 0 029bf695f49abfd50e6558ddb56baa1c
++       타입 있는 값은 `EncodableManifest`와 `DecodableManifest` 인스턴스를 통해 `MainClass`,
++       `ManifestVersion`, `CreatedBy`에만 있습니다. 나머지는 `-`와 프로그램이 제공하는
++       인스턴스를 위해 그 속성에 이름을 붙일 뿐입니다.
++   entry .ManifestVersion   `Manifest-Version`: 매니페스트 형식의 버전, `()`에서 `1.0`으로 씀
++   entry .MainClass   `Main-Class`: `java -jar`가 그 `main` 메서드를 실행하는 클래스, `Fqcn`으로
++   entry .CreatedBy   `Created-By`: 아카이브를 만든 도구, 텍스트로
++   entry .ClassPath   `Class-Path`: 클래스패스에 추가로 넣을 JAR, 이 JAR에 대한 상대 경로
++   entry .ContentType   `Content-Type`: 함께 묶인 리소스의 MIME 타입
++   entry .ExtensionList   `Extension-List`: 아카이브가 필요로 하는 선택적 패키지
++   entry .ExtensionName   `Extension-Name`: 아카이브가 제공하는 선택적 패키지의 이름
++   entry .ImplementationTitle   `Implementation-Title`: 구현의 제목
++   entry .ImplementationVendor   `Implementation-Vendor`: 구현을 만든 조직
++   entry .ImplementationVersion   `Implementation-Version`: 구현의 버전
++   entry .Sealed   `Sealed`: 아카이브의 패키지가 다른 곳에서 온 클래스에 대해 봉인되어 있는지 여부
++   entry .SignatureVersion   `Signature-Version`: 서명 파일 형식의 버전
++   entry .SpecificationTitle   `Specification-Title`: 구현된 명세의 제목
++   entry .SpecificationVendor   `Specification-Vendor`: 명세를 소유한 조직
++   entry .SpecificationVersion   `Specification-Version`: 구현된 명세의 버전

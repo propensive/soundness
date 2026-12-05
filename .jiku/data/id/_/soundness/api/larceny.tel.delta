@@ -1,0 +1,298 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 112f433dd235acf61601691ede4cb2e4
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 166fcb9214aa69d3101d6173570fb605
++ info   plugin kompiler yang menangkap galat dan peringatan kompilasi sebuah blok sebagai nilai, untuk pengujian
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 0a59d7955d7939bd17b1c96def7de828
++     _Larceny_ membuat kegagalan kompilasi dapat diuji. Kode yang dibungkus `demilitarize`
++     dikompilasi secara terpisah, dan galat serta peringatan yang jatuh di dalamnya diserahkan
++     ke program sebagai `List[CompileError]` alih-alih menggagalkan build. Tes kemudian dapat
++     menegaskan bahwa literal yang tidak valid, penjumlahan dengan mata uang yang salah, atau
++     relasi yang tidak dideklarasikan memang tidak dapat dikompilasi: ketika invarian berada di
++     dalam tipe, kemustahilan itulah fiturnya, dan beginilah ia diuji.
+
+% 2 1 0 0762838422b359a8070ecb6b2a1ffbd3
+
+% 3 1 0 0dab47b159ebbac61b2a2b5f3331cf57
+
+% 4 1 0 03bc766bd43f0367101b203a926b0167
+
+% 5 1 0 1edf626254384227184b9e55b7f83ba7
+
+% 0 1 0 0b37b4b2167c832e1f237ad128b46fc6
+
+% 1 1 0 1dff888dd1ed2bd40322bc80b1175855
+
+% 1 1 0 0672f655d214027710b3cd43bfcce752
+
+% 0 1 0 0e1ee0cd344335e80570133032f659bd
+
+% 1 1 0 0ce7505fab0b7967074f8384d4beda3a
+
+% 2 1 0 16abe7e07f43009e1705249ffef35adc
+
+@ 0 7 0 001352af2d0345cc0b9386bffafa369a
++     Pustaka ini adalah plugin kompiler, dan `demilitarize` tidak melakukan apa pun tanpanya:
++     plugin harus diaktifkan untuk setiap kompilasi yang kode sumbernya memakainya, dengan
++     memberikan jar-nya ke kompiler sebagai `-Xplugin:<path to the larceny plugin jar>`
++     (`plugin.properties` milik jar itu menyebut `larceny.LarcenyPlugin`). Plugin ini
++     dipublikasikan sebagai artefak tersendiri, bukan dalam bundel Soundness, karena jar
++     `-Xplugin` harus mendeklarasikan tepat satu plugin; jar itu juga harus ada di classpath
++     kompilasi, karena `demilitarize` dan `CompileError` adalah simbol biasa. Modul-modul tes
++     milik Soundness sendiri menambahkan keduanya.
+
+@ 0 10 0 0a05d6b364dfce8b0058acfc3ac68b7a
++     Plugin berjalan setelah penguraian dan sebelum pemberian tipe. Untuk setiap unit kompilasi
++     yang memuat blok `demilitarize`, plugin mengompilasi kode sumber yang sama sekali lagi
++     dalam sub-kompilasi, pada classpath yang sama dan dengan pengaturan bahasa, prelude
++     (`-Yimports`, `-Yno-predef`), `-Ycc-new`, fitur `-Z`, `-preview`, flag peringatan
++     (`-deprecation`, `-feature`, `-unchecked`, `-Wall`, `-Wunused`, `-Wconf`), dan plugin lain
++     yang sama, tetapi tanpa dirinya sendiri. Diagnostik yang titiknya jatuh di dalam setiap
++     blok ditangkap dan diganti, dalam kompilasi utama, dengan kode yang mengonstruksi nilai
++     `CompileError` yang bersesuaian; pemberian tipe kemudian hanya melihat konstruksi-konstruksi
++     itu, sehingga build berhasil selama tidak ada yang salah di luar blok `demilitarize`.
++     `-Werror` sengaja tidak diteruskan, sehingga peringatan ditangkap sebagai peringatan.
+
+@ 0 6 0 16163ce3920087b01c8c1c03857b8728
++     Galat pada fase awal menghentikan fase-fase berikutnya. Agar satu blok yang gagal tidak
++     dapat menyembunyikan diagnostik blok lain, plugin mengganti setiap blok yang memuat galat
++     dengan `{}` lalu mengompilasi ulang, sebanyak yang diperlukan, dan karena itulah berkas
++     dengan banyak blok `demilitarize` dikompilasi lebih lambat daripada yang tersirat dari
++     ukurannya. Di dalam satu blok, galat menekan peringatan fase akhir blok itu (termasuk
++     deprecation), yang tidak pernah tercapai.
+
+@ 0 3 0 0eeaafe8c814ba891bfe4baa4ed0db02
++     Di dalam blok `demilitarize`, pemanggilan melalui sintaks ekstensi inline dapat
++     men-dealias koleksi opaque dalam tipe proksi dan melaporkan ketidakcocokan palsu antara
++     tipe `scala.collection` dan `proscenium`; panggil metode yang mendasarinya secara langsung
++     di dalam blok semacam itu.
+
+@ 0 3 0 16c38e08aebeee300ef53e49f6c0b6af
++     Pustaka ini adalah satu set sumber khusus JVM, `larceny.plugin`, yang bergantung pada
++     kompiler Scala dan tidak pada apa pun milik Soundness. `CompileError` dan `demilitarize`
++     diekspor ke payung `soundness`.
+
+% 0 1 0 0141e3d9b45e3e9f16f8308ab00f6534
+
+% 0 1 0 057d0d63d42ebd960ee33c0f28dabf6e
+
+% 0 1 0 1975e75192374a421896f0d007cb7e83
+
+@ 0 5 0 0a86b32d189385f80d716caff9833cc8
++ entry .demilitarize   mengompilasi sebuah blok secara terpisah dan mengembalikan galat dan peringatan kompilasinya sebagai nilai
++     `demilitarize(code)` ditulis ulang oleh plugin larceny, sebelum pemberian tipe, menjadi
++     `List[CompileError]` dari setiap diagnostik yang titiknya berada di dalam `code`, dalam
++     urutan pelaporannya oleh kompiler. Kode yang terkompilasi tanpa masalah menghasilkan list
++     kosong. Blok itu sendiri tidak pernah diberi tipe dalam kompilasi utama, sehingga dapat
++     memuat apa pun yang dapat diurai.
+
+% 2 1 0 12e3489b19580966122dd2747da65f3c
+
+% 3 1 0 123ab041c859a5b60029dafcaccf56a7
+
+% 4 1 0 17aa33153e4ceb061e43910c6b10546e
+
+% 5 1 0 03f83296092f1ece0b4ff8506577a4c4
+
+% 0 1 0 0f6232e2bc37417c131a7e210f9c5dd3
+
+% 0 1 0 08c27ac2f465d9650437ca40636bc27c
+
+% 0 1 0 0b03c8b2e82a750317d246c33feb6b08
+
+% 1 1 0 0c3231f370da4c2e15e25d6009020925
+
+% 0 1 0 08ad9ad34e1bbf9216fc481fdcf023b0
+
+% 1 1 0 1ba40fe08d30b73802114476190154d8
+
+% 0 1 0 0cdaaca70851d5a616a0d33e2affec03
+
+% 1 1 0 092a92ed42e834ba0bd737ac49eda9b2
+
+% 2 1 0 06101ec9e7e37a681ad10189f69b12ee
+
+@ 0 4 0 0bca7b7f5c95ef331472490b143b2ec0
++     Tanpa plugin yang diaktifkan, pemanggilan ini adalah metode biasa, dan mengembalikan list
++     kosong: setiap asersi atas sebuah kegagalan akan gagal, alih-alih lolos diam-diam. Blok
++     yang memuat galat tidak melaporkan satu pun peringatan fase akhirnya sendiri, karena
++     kompilasi blok itu berhenti pada galat tersebut.
+
+@ 0 4 0 05cfe83393c02186006984dde9201f78
++ entry .procrastinate   menunda kompilasi sebuah blok kode sumber hingga waktu eksekusi, melalui `Subcompiler`
++     Plugin menulis ulang `procrastinate(code)` menjadi pemanggilan pada `Subcompiler` yang
++     membawa teks sumber blok dan classpath, sehingga kode dikompilasi ketika program berjalan,
++     bukan ketika dibangun. Tanpa plugin, ia mengembalikan argumennya.
+
+@ 0 1 0 05f7cfc4e556e41501cbb1bc9888cb1c
++ entry .CompileError   satu diagnostik yang ditangkap `demilitarize`: alasan, pesan, posisi, dan tingkat keparahannya
+
+% 1 1 0 1a765ec200c1df63153c6a492dc85910
+
+@ 0 5 0 1409897ad47acf090761175e816d3349
++       Case class yang mendeskripsikan satu galat, peringatan, atau pesan informasi kompiler
++       dari dalam blok `demilitarize`. `#reason` adalah pengenal pesan milik kompiler sendiri,
++       sebagai `CompileError.Reason`, yang merupakan hal paling andal untuk diasersikan;
++       `#message` adalah teks lengkapnya; `#focus` adalah teks sumber yang dicakup diagnostik
++       itu; dan `#importance` menyatakan apakah ia galat, peringatan, atau informasi.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 0 1 0 03e156f9b4684ee71e065e8ff9f301d3
+
+% 0 1 0 1eaa6f959b7ee02b03f3be3758d531a0
+
+% 0 1 0 0a0ab87ac720e22b155c0a8a266cc703
+
+% 0 1 0 00b0c9e4ee824acd15243a0528555649
+
+% 0 1 0 1e93f88dfaae2911026fa84afad97845
+
+% 0 1 0 14162e0d294e75031b28f956606da924
+
+% 0 1 0 163ab2c8a5ce58550a7b2c35bbc2d6f8
+
+% 0 1 0 1b250c3ec7801aeb08bbf38791b0b178
+
+% 0 1 0 18233de54dc657b118d1cd7c26747087
+
+@ 0 4 0 1ef3665fa189b00609c119d3a60994b4
++       Posisi diambil dari kode sumber pengguna bahkan untuk diagnostik yang dimunculkan di
++       dalam ekspansi inline atau makro: plugin mengambil posisi tersempit dalam unit kompilasi
++       yang berada di dalam lokasi pemanggilan, sehingga `#focus` adalah, misalnya, splice yang
++       salah dalam sebuah interpolator alih-alih seluruh literal.
+
+% 0 1 0 0d6676f448e169f0022629e5d2f9bcb1
+
+% 0 1 0 11aafa57d56bb34613eda9497c7c1810
+
+@ 0 5 0 0864b110969fa7460532c0412d5ff14c
++   entry .apply   `CompileError` dari ordinal alasan, pesan, fokus, awal, offset, dan tingkat keparahan
++       Bentuk yang dibangkitkan plugin. Ordinal yang lebih baru daripada yang dikenal
++       `CompileError.Reason` menjadi `NoExplanation`, dan tingkat di luar rentang yang dikenal
++       menjadi `Error`, sehingga diagnostik dari kompiler yang lebih baru tetap ditangkap
++       alih-alih dibuang diam-diam.
++   entry .Importance   tingkat keparahan diagnostik yang ditangkap: `Info`, `Warning`, atau `Error`
+
+% 1 1 0 04dc0f09fc96b3771ef219ef0008bc82
+
+@ 0 5 0 00011cf0ab793d511cc1e7480b0efa1c
++         Enum yang case-case-nya mencerminkan tingkat diagnostik kompiler Scala dan dinamai
++         seperti milik `anthology.Importance`. Ia dinyatakan ulang di sini karena plugin tidak
++         bergantung pada apa pun milik Soundness.
++     entry .apply   tingkat kepentingan untuk tingkat diagnostik kompiler, dengan memperlakukan tingkat yang tidak dikenal sebagai `Error`
++   entry .Reason   pengenal kompiler untuk jenis sebuah diagnostik, seperti `TypeMismatch`
+
+% 1 1 0 1c67d14758992a8903aa15c2066f559d
+
+@ 0 7 0 144c3e904649d92b17798f7cca54f986
++         Enum dengan satu case untuk setiap `ErrorMessageID` milik kompiler Scala 3, dalam
++         urutan yang sama, sehingga diagnostik yang ditangkap dapat dicocokkan berdasarkan
++         jenisnya alih-alih berdasarkan susunan kata pesannya: `TypeMismatch`, `NotAMember`,
++         `MissingImplicitArgument`, `AmbiguousOverload`, `PatternMatchExhaustivity`,
++         `MatchCaseUnreachable`, dan seterusnya. `NoExplanation` adalah alasan untuk diagnostik
++         tanpa pengenal spesifik, yang mencakup setiap galat yang dimunculkan makro dengan
++         `halt` dan setiap `compiletime.error`. Case-case yang ditandai _old_ di kode sumber
++         adalah pengenal yang dihentikan dan disimpan demi posisinya.
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+% 0 1 0 1df5341098744f941cc2cd12aa621758
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 02660c3ffe200bb508b57acfa1152426
+
+% 0 1 0 0a8178f38f3d06500a346c08ea923a92
+
+% 0 1 0 19d6d7d1a6324d7009047ed4d978ac10
+
+% 0 1 0 1b0e0764abfb386f0a06b4f8bb451057
+
+% 0 1 0 09128362491f487919752aeab2a16e17
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 12 0 0d02f053f8a2430004c74f34c96958f7
++   entry .Id   ekstraktor yang mencocokkan `CompileError` berdasarkan `CompileError.Reason`-nya
++       `case CompileError.Id(reason) =>` mengikat alasan galat itu; ia selalu cocok. Dulu ia
++       adalah tipe tersendiri, `CompileErrorId`.
++   entry #reason   pengenal kompiler untuk jenis diagnostik, sebagai `CompileError.Reason`
++   entry #message   teks lengkap diagnostik, sebagaimana ditulis kompiler
++   entry #focus   teks sumber yang dicakup posisi diagnostik
++   entry #start   offset dalam berkas sumber tempat rentang diagnostik dimulai
++   entry #offset   jarak titik diagnostik dari awal rentangnya
++   entry #importance   apakah diagnostik berupa galat, peringatan, atau informasi
++   entry #point   offset dalam berkas sumber dari titik diagnostik: `#start` ditambah `#offset`
++   entry #warning   apakah diagnostik berupa peringatan
++   entry #error   apakah diagnostik berupa galat
+
+@ 0 1 0 10938b283332ee761e2a82603962c315
++ entry .LarcenyPlugin   kelas plugin kompiler, yang disebut dalam `plugin.properties` milik larceny
+
+% 1 1 0 0e40596355a0768c09b6cd327634fc94
+
+@ 0 2 0 0e2e0b32ea3dea4811aea6053a5d84a5
++       `StandardPlugin` yang diinstansiasi kompiler ketika jar larceny diberikan dengan
++       `-Xplugin:`. Ia memasang satu fase, `LarcenyTransformer`, dan tidak dipakai secara
++       langsung.
+
+% 0 1 0 157715bb850a8b9f1ce2ea77dc08ea74
+
+@ 0 1 0 01b2c434f4daf7b10df1850d1a5193d7
++   entry #name   nama plugin, `larceny`
+
+@ 0 1 0 14cc39b91734552d1849084d2a80bf91
++ entry .LarcenyTransformer   fase plugin yang menemukan blok `demilitarize` dan menggantikan galat-galatnya
+
+% 1 1 0 148a4d2149169b2c14b96886c2193edd
+
+% 2 1 0 00ff6cccdd4a1dc807cec6f873b0c0a2
+
+@ 0 8 0 13736ac6ef4f1d42156f723d7f90a9ec
++       Bukan untuk dipakai langsung. Fase bernama `errorcap`, yang berjalan setelah `parser` dan
++       sebelum `typer`, yang mengumpulkan wilayah setiap blok `demilitarize` dalam sebuah unit,
++       menjalankan `Subcompiler` atas kode sumber unit itu, dan menulis ulang setiap blok menjadi
++       konstruksi `CompileError` yang ditangkapnya.
++   entry .isLarceny   apakah sebuah path `-Xplugin` (jar atau direktori) adalah plugin larceny itu sendiri
++       Dibaca dari `plugin.properties` milik path itu; beginilah plugin menjauhkan dirinya dari
++       sub-kompilasinya sendiri, yang bila tidak akan berekursi.
++   entry #phaseName   nama fase, `errorcap`
+
+@ 0 1 0 039de50815d375b5064d80f3e67205b3
++ entry .Subcompiler   sub-kompilasi yang mengompilasi kode sumber dan mengumpulkan diagnostiknya
+
+% 1 1 0 106491663e55fe8d0b559129f3dd376c
+
+% 2 1 0 0d8f1295e1188fd20281ae28a6ec4577
+
+@ 0 6 0 12fd3c11f7b4c0280d6237cb45ae80ff
++       Bukan untuk dipakai langsung. `.compile` mengompilasi kode sumber dengan kompiler baru,
++       mengumpulkan setiap diagnostik sebagai `CompileError`; bila diberi wilayah-wilayah, ia
++       mengosongkan setiap wilayah yang memuat galat dan mengompilasi ulang hingga tidak ada
++       galat baru yang muncul, sehingga galat satu blok tidak dapat menyembunyikan diagnostik
++       blok lain.
++   entry .compile   mengompilasi kode sumber dan mengembalikan diagnostiknya sebagai `CompileError`
++   entry .CustomReporter   reporter kompiler yang mencatat diagnostik sebagai `CompileError`
+
+% 1 1 0 1ac60320c74122f61c7f53034d36731b
+
+@ 0 4 0 190b83d903c8415503b70d9f0a2cbe36
++         Menempatkan setiap diagnostik pada posisi tersempit dalam kode sumber unit kompilasi itu
++         sendiri yang berada di dalam lokasi pemanggilan pengguna.
++     entry #errors   diagnostik yang tercatat sejauh ini
++     entry #doReport   mencatat satu diagnostik sebagai `CompileError`

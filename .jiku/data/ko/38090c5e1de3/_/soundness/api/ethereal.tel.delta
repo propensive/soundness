@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 10 0 1b05c2c20b8cc8d10c46a37a3628e3a6
++   entry .Composition   스키마의 기반과 그 계층 일부, 그리고 그 아래에서 쓰인 문서가 담는 시그니처
++       런처는 데몬이 공개하는 `.acceptance`에서 구성을 고르고, 데몬은 자신에게 쓰인 구성
++       그대로 답합니다. `interrupts`는 이 구성에 `interrupts` 계층이 있는지 알려 줍니다.
++   entry .base   스키마의 기반만으로 된 구성, 모든 런처가 이 아래에서 쓸 수 있음
++   entry .layered   기반에 `interrupts` 계층을 더한 구성
++   entry .acceptance   런처가 연결하기 전에 참조하도록, 데몬이 읽는 것: 기반, 그리고 데몬이 가진 각 계층
++   entry .recognize   세션의 첫 문서가 담은 메시지와, 그 문서가 쓰인 구성
++       가장 풍부한 구성부터 시도하며, 세션의 나머지는 찾아낸 구성 아래에서 읽고 씁니다.
+
+@ 0 13 0 1b941d28e5fa9e3c11cf3d8ac7dde519
++           `canonical`은 쿡드 모드를 요청하며, `echo`도 설정되어 있으면 에코가 함께 켜집니다.
++           에코 없는 정규 모드는 비밀번호를 읽는 방법이고, 두 플래그가 모두 없으면 로
++           모드입니다. 런처는 아무 응답도 하지 않으며, 자신이 소유하지 않은 터미널은 그대로
++           둡니다. `Resident#cooked`와 `Resident#concealed`가 이를 보냅니다.
++
++           `interrupts`는 스키마의 `interrupts` 계층 아래에서만 전달됩니다. 로 모드에서 이
++           플래그는 Ctrl-C, Ctrl-\, Ctrl-Z가 계속 신호를 생성하게 두므로, 키보드를 읽고 있지 않은
++           호출도 키보드로 인터럽트할 수 있습니다. 호출이 로 모드에서 처음 stdin을 읽으면 이 키들은
++           stdin의 바이트가 되며, 되돌려지지 않습니다.
++       entry #canonical   쿡드 모드, 거짓이면 로 모드
++       entry #echo   입력한 내용을 터미널이 에코하는지
++       entry #interrupts   로 모드에서, 신호를 생성하는 키를 터미널에 남겨 두는지
++     entry .Closed   이름이 붙은 스트림이 리더를 잃었음

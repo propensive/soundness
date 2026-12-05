@@ -1,0 +1,104 @@
+jiku 2 language
+
+@ 0 6 0 01ed15579da58da005844d1dfb17009c
++   entry .parse   mengurai Markdown menjadi `Markdown of Layout`, dari teks atau dari chunk
++       Empat overload: `parse(text: Text)`, `parse(chain: Chain[Text])`,
++       `parse(iterator: Iterator[Text])` dan `parse(stream: Stream[Text] over Credit)(using
++       Buffering)`, yang terakhir menghabiskan stream-nya. Bentuk teks memindai dengan
++       pencarian baris tervektorisasi milik JVM dan paling cepat untuk teks yang sudah berada
++       di memori; bentuk lainnya membaca secara inkremental. Keempatnya menghasilkan pohon yang
++       sama untuk input yang sama.
+
+@ 0 13 0 0f0e0fdc71930066127342f835cb96c2
++       Renderer terminal dalam `punctuation.ansi`, yang digerakkan oleh ekstensi `terminal` dan
++       given `markdownPrintable`. Ia mengubah `Markdown of Layout` menjadi `Teletype` milik
++       escapade dengan lebar kolom tertentu: heading dicetak tebal dan berwarna, dengan garis
++       `━` di bawah heading tingkat 1, garis `─` di bawah heading tingkat 2, dan prefiks `###`
++       yang diredam untuk sisanya; paragraf dibungkus pada lebar tersebut, dengan mengukur
++       karakter lebar sebagai dua sel dan memenggal kata panjang di akhir baris melalui
++       `Hyphenation` dalam cakupan; penekanan dicetak miring dan penekanan kuat dicetak tebal;
++       code span diwarnai di atas latar belakang; tautan digarisbawahi, diwarnai, dan dibungkus
++       dalam hyperlink OSC 8 ke tujuannya, demikian pula gambar, yang ditampilkan sebagai teks
++       alternatifnya dalam kurung siku; block quote diindentasi di balik batang `▎`; butir list
++       menggantung pada `•` atau nomornya; pemisah tematik adalah garis `─` selebar penuh; dan
++       blok kode diindentasi dua kolom, dengan penyorotan sintaks oleh `TeletypeFormattable`
++       pertama dalam cakupan yang menerima bahasanya, atau diredam jika tidak ada. Blok-blok
++       dipisahkan oleh baris kosong, sedangkan butir-butir list yang rapat tidak.
+
+@ 0 6 0 16b2b61ffe58249905fe592c7fbd17f7
++       Warnanya berasal dari `MarkdownPalette` dalam cakupan, yang nilai bawaan di objek
++       pendampingnya cocok untuk terminal true-color dengan latar belakang terang maupun gelap;
++       sebuah `Hyphenation` diperlukan, dan nilai cadangan di objek pendamping tidak memenggal
++       apa pun, sehingga `hyphenations.englishHyphenation` diimpor untuk teks bahasa Inggris;
++       dan `TeletypeFormattable` adalah yang mana pun yang terlihat di lokasi pemanggilan,
++       dengan `teletypeFormattables.scalaTeletypeFormattable` dan
++       `teletypeFormattables.javaTeletypeFormattable` sebagai dua yang standar.
+
+@ 0 4 0 05961a1708ff555803da2be4eda73157
++       MarkdownPalette)`. Lebarnya dalam kolom terminal; konten block quote atau butir list
++       dibungkus pada lebar yang tersisa setelah batang atau penandanya. Hasilnya adalah
++       `Teletype` yang `plain`-nya berupa teks tanpa gaya dan yang `render(termcap)`-nya berupa
++       teks dengan escape yang dipahami terminal.
+
+@ 0 1 0 0b819d42123e3be802041a47c79e137c
++ entry .MarkdownPalette   warna yang digunakan renderer terminal, sebagai case class dengan nilai bawaan
+
+@ 0 2 0 144f7a0f11914073137bd247cca938b9
++       Tujuh warna `Chroma` 24-bit, masing-masing sebuah field dengan nilai bawaan yang dipilih
++       agar terbaca di latar belakang terang maupun gelap pada terminal true-color:
+
+@ 0 1 0 1220608f41646d6d1dac884c0e009e5d
++ entry .TeletypeFormattable   menampilkan blok kode ber-fence sebagai teks terminal bergaya, untuk bahasa yang dikenalnya
+
+@ 0 6 0 01ea089611d22af71d58c574ab7f12e4
++       Padanan terminal dari `Formattable`. Saat `Renderer` menjumpai `Layout.CodeBlock`,
++       setiap given `TeletypeFormattable` yang terlihat di lokasi pemanggilan dikumpulkan ke
++       dalam `Every[TeletypeFormattable]` dan masing-masing ditawari info string serta isi blok
++       secara bergiliran; `#format` mengembalikan `Teletype` yang akan ditampilkan, atau
++       `Unset` untuk menolak, dan blok yang tidak diterima formattable mana pun ditampilkan
++       dalam warna redam palet. `Self` adalah tipe label bahasa tersebut, sehingga sebuah given
++       terbaca sebagai `"scala" is TeletypeFormattable`.
+
+@ 0 1 0 00335077824c8b7e00517b621d272612
++ entry .teletypeFormattables   penyorotan sintaks untuk blok kode `scala` dan `java` dalam output terminal, untuk diimpor menurut nama
+
+@ 0 6 0 18b23fb3ba0e0e0a190e47aa99a69d70
++       Paket pilihan berisi given `TeletypeFormattable` untuk `Renderer` dan `terminal`.
++       Masing-masing mengklaim satu bahasa berdasarkan kata pertama info string sebuah fence,
++       menjalankan blok melalui tokenizer harlequin, dan mewarnai token-tokennya menurut given
++       `ScalaSyntaxPalette` dalam cakupan — sebuah `Palette` milik iridescence dengan satu warna
++       untuk setiap aksen (`scalaKeyword`, `scalaString`, `scalaType`, …) — sehingga sebuah
++       palet harus disediakan bersama impor tersebut. Tanpa impor apa pun, blok kode
++       ditampilkan tanpa penyorotan dalam warna redam.
+
+@ 0 6 0 0bed904994b66acb1d9df59cd0e20a71
++   entry .scalaTeletypeFormattable   menyorot blok kode `scala` dengan harlequin, diwarnai oleh `ScalaSyntaxPalette` dalam cakupan
++       Menerima blok yang info string-nya diawali `scala` dan menolak yang lain. Memerlukan given
++       `ScalaSyntaxPalette`.
++   entry .javaTeletypeFormattable   menyorot blok kode `java` dengan harlequin, diwarnai oleh `ScalaSyntaxPalette` dalam cakupan
++       Menerima blok yang info string-nya diawali `java` dan menolak yang lain. Memerlukan given
++       `ScalaSyntaxPalette`.
+
+@ 0 9 0 0a39b605648097250303923c70f26801
++       Paket pilihan berisi given `Formattable` untuk `html` pada `Markdown of Layout`, yang
++       disumbangkan ke paket ini oleh komponen `harlequin.md` milik pustaka harlequin.
++       Masing-masing mengklaim satu bahasa berdasarkan kata pertama info string sebuah fence,
++       men-tokenisasi blok dengan harlequin, dan mengeluarkan `div` berkelas `amok` yang memuat
++       `pre` berisi satu `span.line` per baris, dengan setiap token berupa elemen `code` yang
++       kelas-kelasnya menyebut aksennya (`keyword`, `string`, `type`, …) dan, untuk term atau
++       tipe, perannya (`binding` atau `usage`), sehingga stylesheet yang menentukan warnanya.
++       Keduanya adalah `CommonFormattable`, basis harlequin untuk formattable HTML semacam itu.
++       Tanpa impor tersebut, blok kode ditampilkan sebagai `pre` dan `code` polos dengan kelas
++       `language-scala`.
+
+@ 0 1 0 1cda2cd74cce39871ffb785fda303965
++ entry .BulletMarker   internal parser: penanda bullet list yang dikenali pada sebuah baris
+
+@ 0 1 0 01ee825915e7136607f4236e2f103d3d
++ entry .OrderedMarker   internal parser: penanda list berurutan yang dikenali pada sebuah baris
+
+@ 0 1 0 03642a14c0cf2ddf0dad78b94bbc80aa
++ entry .CodeSpanMatch   internal parser: code span backtick yang dikenali
+
+@ 0 1 0 0f6baebfaad58c550259ae2a443c0ed7
++ entry .AutolinkMatch   internal parser: autolink `<…>` yang dikenali

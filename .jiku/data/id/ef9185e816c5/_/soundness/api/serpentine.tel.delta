@@ -1,0 +1,222 @@
+jiku 2 language
+
+@ 0 5 0 1ee7f595bf8faef81676a8d7584a7735
++     Path yang dibangun dengan `/` bersifat netral platform sampai `on` mengikatnya, sambil
++     memeriksa setiap nama; path yang dibangun dari nilai yang sudah memiliki plane
++     (`Drive('C') / "Windows"`) tetap berada pada plane itu, dan setiap nama yang ditambahkan
++     diperiksa saat ditambahkan. Jika nama-namanya berupa literal, pemeriksaan itu, beserta
++     aritmetika `+`, `toward` dan `conjunction`, terjadi saat kode dikompilasi; jika berupa teks
++     waktu eksekusi, `Tactic[Path.Error]` harus ada dalam cakupan.
+
+@ 0 7 0 09e7569883f3661109a539c0f0e60853
++       `Path of …` dengan `Topic` yang diketahui dikonversi secara implisit ke path yang sama
++       pada sebuah plane (`.convert`), sambil memeriksa nama-namanya, sehingga path literal dapat
++       diberikan di tempat yang menginginkan `Path on Linux`. Teks didekode menjadi path hanya
++       jika plane-nya disebutkan (`as[Path on Linux]`), karena plane-lah yang menentukan pemisah
++       dan aturannya; akar dibaca oleh `Eradicable` milik plane, yang memunculkan `Path.Error`
++       beralasan `InvalidRoot` melalui `Tactic[Path.Error]` dalam cakupan. Pemisah di akhir
++       diabaikan. Setiap nama diperiksa terhadap aturan plane, sebagaimana `/` memeriksanya.
+
+% 0 1 0 074111dad224241e1a33719958f6fba5
+
+@ 0 4 0 1601c1dcc41da618173f5338122d16ed
++       Sebuah jebakan: nama yang tipenya diperhalus di lokasi pemanggilan — `dir / t"$name.txt"`,
++       atau path yang dibangun dari parameter lambda — menghasilkan `Topic` yang tidak cocok
++       dengan sebagian given atas `Path on Linux` biasa. Ikat path tersebut ke sebuah `val`
++       yang dianotasi `Path on Linux`, atau panggil `on[Linux]` langsung setelah menyusunnya
++       dari nilai yang stabil.
+
+@ 0 10 0 02864fce25dc5879061d678bc706db64
++   entry .%   akar path POSIX, diekspor ke paket sebagai `%`
++       Sebuah objek yang menurunkan `Path(t"/")` dengan `Topic` kosong, yang `Limit`-nya adalah
++       tipenya sendiri. `% / "name"` adalah awal setiap path POSIX; objek ini diekspor ke
++       `serpentine` dan payung `soundness`, sehingga ditulis tanpa kualifikasi.
++   entry .apply   path dari teks akar dan nama-namanya, mulai dari daun, dengan plane dan tipe yang dipilih
++       `Path(t"/", t"capulet", t"verona")` adalah konstruktor case class: teks akar, lalu
++       nama-nama mulai dari yang terdalam, dan nilainya sama dengan `% / "verona" / "capulet"`.
++       Overload `Path[filesystem, root, topic](root, descent: List[Text])` membuat path dengan
++       ketiga anggota tipe ditetapkan, tanpa memeriksa apa pun: inilah bahan dasar
++       operasi-operasinya, dan dekoder milik plane itu sendiri.
+
+@ 0 40 0 0f6882833da21021115ede2192a9f5c9
++   entry .unplatformed   path dengan topik dan akar yang diketahui tetapi tanpa plane, tanpa pemeriksaan
++       `Path.unplatformed[root, topic](root, descent*)`: yang dibangun `/` ketika anak tidak
++       dapat diterima pada plane induknya, sehingga hasilnya tidak memiliki `Plane` sampai `on`
++       mengikatkannya.
++   entry .decodable   membaca `Path on filesystem` dari teks, dengan pemisah dan akar milik plane
++       Membutuhkan `Filesystem` milik plane, serta `Radical` dan `Eradicable` untuk tipe
++       akarnya. Akar dibaca oleh `Eradicable`, sisanya dipecah pada pemisah, nama kosong di
++       akhir dibuang, dan setiap nama di-unescape. Setiap nama lalu diperiksa dengan
++       `Admissible` milik plane untuk `Text`, sehingga nama yang dilarang plane, seperti `..`
++       atau nama kosong di antara dua pemisah, ditolak sebagaimana `/` menolaknya; instans ini
++       menyimpan `Eradicable` dan `Admissible`, dan bersama keduanya taktik apa pun yang mereka
++       terima, sehingga plane yang akarnya tidak mungkin cacat dan yang menerima setiap nama
++       (web) menghasilkan dekoder yang tidak memerlukan taktik.
++   entry .decodable2   membaca `Path on filesystem under root` dari teks, dengan mempertahankan tipe akar
++       Seperti `.decodable`, untuk tipe sasaran yang juga menyebutkan akarnya, seperti `Path on
++       Linux under %.type`, yang dibutuhkan pencocokan pola dengan `/:`.
++   entry .instantiable   membuat `Path on filesystem` dari teks, untuk API yang menerima tipe path apa pun
++       Given `Instantiable across Paths from Text`: pustaka yang mengembalikan path dengan tipe
++       pilihan pemanggil (`entry[Path on Linux]()`) mendekodenya melalui given ini, dengan
++       persyaratan yang sama seperti `.decodable`.
++   entry .trustedInstantiable   membuat `Path on filesystem` dari teks path yang sudah diketahui sah
++       Given `Instantiable across Paths from Paths.Trusted`: data path yang berasal dari sistem
++       berkas itu sendiri tidak mungkin cacat, sehingga dekodenya dijalankan di bawah
++       `unsafely`-nya sendiri dan pemanggil tidak memerlukan `Tactic[Path.Error]`. Given ini
++       membutuhkan `Filesystem` milik plane, `Radical` milik akarnya, dan `Eradicable` yang
++       menerima taktik.
++   entry .encodable   menampilkan path sebagai teks dalam notasi plane-nya: akar, lalu nama-nama yang digabung dengan pemisahnya
++       Membutuhkan `Filesystem` milik plane; setiap nama di-escape oleh `Filesystem#escape`.
++       Path Windows `Drive('D') / "Globe"` dikodekan sebagai `D:\Globe`.
++   entry .showable   menampilkan path sebagai teks terkodenya, untuk path apa pun pada plane yang memiliki `Filesystem`
++   entry .communicable   menampilkan path sebagai pesan, berupa teks terkodenya
++   entry .inspectable   tampilan debug untuk path apa pun, dengan atau tanpa plane: `/verona/capulet`
++       Selalu tersedia, karena tidak membutuhkan `Filesystem`: akar ditampilkan sebagaimana
++       disimpan, yang sudah membawa notasi plane, dan nama-nama digabung dengan `/`, tanpa
++       escape. `(% / "verona" / "capulet").inspect` adalah `t"/verona/capulet"`.
++   entry .nominable   nama sebuah path, untuk API yang menamai sesuatu: daunnya, atau teks akarnya jika tidak memiliki daun
++   entry .generic   path apa pun pada plane yang memiliki `Filesystem` sebagai `Abstractable across Paths to Text`
++       Yang memungkinkan path serpentine diberikan ke API mana pun yang menerima path bertipe
++       apa pun (seperti `Classpath.Directory(path)`): path itu diabstraksikan menjadi teks
++       terkodenya.
++   entry .convert   konversi implisit path dengan nama-nama yang diketahui ke path yang sama pada sebuah plane
++       `Conversion[Path of topic under root, Path of topic on filesystem under root]`, melalui
++       `#on`, sehingga nama-namanya diperiksa terhadap plane sasaran saat kode dikompilasi:
+
+@ 0 13 0 0a4d2495e4f0a50719b68e22501f48be
++   entry .quotient   ekstraktor `/:` untuk path: akarnya, lalu sisanya sebagai nama atau `Relative`
++       Path tanpa nama tidak cocok. Path dengan satu nama cocok sebagai `root /: name`, dan path
++       dengan lebih banyak nama sebagai `root /: relative`, dengan `Relative` yang dapat
++       dicocokkan lagi dengan `/:`, sambil mengupas nama teratas setiap kali. Akar didekode
++       dengan `Eradicable` milik plane. Jika `Limit` path diketahui (`Path on Linux under
++       %.type`), akar memiliki tipe tersebut, dan akar yang bisa cacat membutuhkan
++       `Tactic[Path.Error]`; path yang tipenya hanya menyebutkan plane-nya (`Path on Linux`)
++       dicocokkan melalui `.quotient2`, yang mengambil tipe akar dari plane dan tidak memerlukan
++       taktik.
++   entry .conjunction   leluhur bersama terdalam dari dua path, dihitung saat kode dikompilasi bila memungkinkan
++       Sebuah ekstensi pada `Path` apa pun. Jika nama-nama kedua path diketahui dan keduanya
++       berbagi akar, nama-nama hasilnya ada dalam tipenya: `(% / "home" / "work" /
++       "data").conjunction(% / "home" / "more")` adalah `Path of Mono["home"]`. Selain itu,
++       hasilnya dihitung pada waktu eksekusi. Hasilnya `Optional`, untuk dua path dengan akar
++       yang berbeda.
+
+@ 0 4 0 012abb066c6812390b7074a2bf0f6b27
++         Galat ini dimunculkan oleh `Eradicable` milik plane ketika teks didekode sebagai path,
++         dan oleh `Path#resolve`. Nama yang melanggar aturan plane, baik ditambahkan ke path
++         maupun dibaca sebagai bagian darinya, juga memunculkannya, dengan alasan `InvalidName`
++         dan nama itu sebagai path-nya.
+
+@ 0 14 0 0cc9dd5d09c7dc09112d8194dc587262
++   entry #name  nama daun path, atau teks akarnya jika tidak memiliki nama
++   entry #nil   apakah path tidak memiliki nama: hanya akar
++   entry #knownElementTypes   apakah `Topic` berupa tuple yang diketahui, meskipun sebagian namanya berupa nilai waktu eksekusi
++   entry #knownElements   apakah setiap nama dalam `Topic` berupa literal yang diketahui kompiler
++       `(% / "verona" / "capulet").knownElements` bernilai `true`; path dengan nama dari
++       variabel, atau path yang dianotasi `Path on Linux`, bernilai `false`.
++   entry #depth   berapa banyak nama yang dimiliki path, dihitung dari `Topic` bila diketahui
++   entry #on   path ini yang diikat ke sebuah plane, dengan memeriksa setiap nama terhadap aturannya
++       `path.on[Linux]` memeriksa setiap nama dengan instans `Admissible on Linux`-nya — pada
++       waktu kompilasi untuk literal, dan melalui `Tactic[Path.Error]` untuk teks waktu
++       eksekusi — dan memeriksa akarnya: bahwa tipenya `Submissible` pada plane tersebut, atau
++       dapat didekode dengan `Eradicable` milik plane, atau bahwa plane memiliki akar tunggal.
++       Path yang sudah berada pada plane tersebut dikembalikan apa adanya. Akar dari plane lain
++       merupakan galat kompilasi, sehingga `(Drive('C') / "verona").on[Linux]` tidak lolos
++       kompilasi, dan path di Linux dapat dikonversi dengan bebas ke `MacOs`.
+
+@ 0 6 0 007608d85b29ea5502ee46fa693929b4
++   entry #/   anak dari path ini: satu nama tambahan, diperiksa terhadap plane jika path memilikinya
++       Anak dapat berupa string literal, `Text`, `Name`, atau nilai apa pun yang memiliki
++       instans `Navigable` (`Uuid`, `Ordinal` pada pointer JSON). Jika anak tersebut
++       `Admissible` pada plane path, hasilnya tetap berada pada plane itu, dan namanya diperiksa
++       — pada waktu kompilasi untuk literal, melalui `Tactic[Path.Error]` untuk teks waktu
++       eksekusi. Selain itu, hasilnya netral platform, dengan tipe singleton anak ditambahkan
++       ke `Topic`.
+
+@ 0 14 0 19cb7ba2d595acf816bdaed57c0839a3
++   entry #peer   saudara dari path ini: daunnya diganti dengan nama lain
++       `path.peer("montague")` pada `% / "verona" / "capulet"` adalah `% / "verona" /
++       "montague"`. Nama tersebut harus `Admissible` pada plane path. Metode ini membaca
++       `Topic`, sehingga pada path yang `Topic`-nya abstrak ia merosot; di sana, bangun
++       saudaranya dari `#parent`.
++   entry #parent   path satu tingkat di atas, atau `Unset` untuk akar
++       Bertipe menurut `Topic` bila diketahui, sehingga induk dari `Path of ("capulet",
++       "verona")` adalah `Path of Mono["verona"]`, dan induk dari akar secara statis `Unset`.
++   entry #ancestors   setiap leluhur path ini, mulai dari yang terdekat, sampai ke akar
++   entry #+   path ini dengan path relatif diterapkan: naik sesuai pendakiannya, lalu turun melalui nama-namanya
++       `(% / "home" / "work" / "data") + (? / ^ / "more")` adalah `% / "home" / "work" /
++       "more"`, dengan `Topic` hasil dihitung dari keduanya. Path relatif yang naik lebih jauh
++       daripada kedalaman path ini merupakan galat saat kode dikompilasi, jika keduanya
++       diketahui dari tipenya, dan tidak diperlukan taktik; jika tidak diketahui, ia
++       memunculkan `Path.Error` dengan alasan `RootParent`, melalui `Tactic[Path.Error]` yang
++       kemudian harus ada dalam cakupan.
+
+@ 0 4 0 0b6db716d5aac47a07bf8a0ff9263fe7
++       Path relatif dihasilkan oleh `Path#toward`, diterapkan dengan `Path#+`, dan dikodekan
++       serta didekode dengan nama diri, nama induk dan pemisah milik plane-nya, sehingga
++       `? / ^ / "verona"` menjadi `../verona` di Linux dan `..\verona` di Windows. Seperti
++       path, path relatif didekode dari teks hanya jika plane-nya disebutkan.
+
+@ 0 43 0 1e7d62af47900c7414b789fc94bcf06a
++   entry .^   satu langkah ke atas, ditulis setelah `?` atau langkah lain: `? / ^ / ^`
++       Diekspor ke paket sebagai `^`. Ia tidak membawa nilai sendiri: `Ascent#/` menerimanya
++       dan menambahkan satu pada pendakian.
++   entry .?   lokasi saat ini, `Relative` yang kosong, tempat path relatif dibangun
++       Diekspor ke paket sebagai `?`. Sebuah `Ascent` bernilai nol, sehingga `?` dikodekan
++       sebagai nama diri plane, `.`, dan `? / ^` naik satu tingkat.
++   entry .apply   path relatif dari pendakian dan nama-namanya, mulai dari daun, dengan plane dan tipe yang dipilih
++       `Relative(1, List(t"verona"))` adalah konstruktor case class, dan sama dengan
++       `? / ^ / "verona"`. Overload `Relative[filesystem, topic, limit](ascent, descent*)`
++       menetapkan ketiga anggota tipe tanpa memeriksa apa pun.
++   entry .decodable   membaca `Relative on filesystem` dari teks, dengan nama diri, nama induk dan pemisah milik plane
++       Teks yang sama dengan nama diri adalah `?`; selain itu teks dipecah pada pemisah, nama
++       kosong di akhir dan nama diri di awal dibuang, nama induk di awal dihitung sebagai
++       pendakian, dan sisanya diambil sebagai turunan. Setiap nama turunan diperiksa dengan
++       `Admissible` milik plane untuk `Text`, sehingga nama induk setelah nama pertama ditolak.
++   entry .encodable   menampilkan path relatif dalam notasi plane-nya: `../verona` di Linux, `..\verona` di Windows
++       Path relatif-diri adalah nama diri (`.`), dan path dengan pendakian tanpa nama adalah
++       nama induk yang diulang (`../..`).
++   entry .showable   menampilkan path relatif sebagai teks terkodenya, untuk path pada plane yang memiliki `Filesystem`
++   entry .inspectable   tampilan debug untuk path relatif apa pun, dalam notasi POSIX: `../../verona`, atau `.`
++       Selalu tersedia, dengan atau tanpa plane: setiap langkah ke atas adalah `..`, nama-nama
++       digabung dengan `/`, dan path relatif-diri adalah `.`.
++   entry .conversion   konversi implisit path relatif dengan nama-nama yang diketahui ke path yang sama pada sebuah plane
++       Melalui `#on`, sehingga nama-namanya diperiksa terhadap plane sasaran.
++   entry .quotient   ekstraktor `/:` untuk path relatif: nama teratasnya, lalu sisanya
++       Path relatif dengan dua nama cocok sebagai `name /: name`, dan yang lebih banyak sebagai
++       `name /: relative`, sehingga path yang dicocokkan dengan `/:` dapat diurai nama demi
++       nama. Path relatif dengan kurang dari dua nama tidak cocok.
++   entry #ascent   berapa langkah path naik sebelum turun
++   entry #descent   nama-nama path, mulai dari daun
++   entry #Topic   tuple nama-nama path, mulai dari yang terdalam, bila kompiler mengetahuinya
++   entry #Limit   pendakian path, sebagai tipe literal bila diketahui
++   entry #delta   perubahan kedalaman path: jumlah namanya dikurangi pendakiannya
++   entry #name   nama daun, atau `Unset` jika path tidak memiliki nama
++   entry #self   apakah ini path relatif-diri, tanpa pendakian dan tanpa nama
++   entry #rename   path ini dengan daunnya diganti nama oleh fungsi atas nama lamanya, dibaca sebagai `prior`
++   entry #on   path relatif ini yang diikat ke sebuah plane, dengan memeriksa setiap nama terhadap aturannya
++       Path relatif yang sudah berada pada plane yang `Compliant` terhadap plane sasaran (path
++       Linux, di dalam arsip tar) dikonversi tanpa pemeriksaan; selain itu setiap nama diperiksa
++       oleh instans `Admissible`-nya pada plane sasaran.
++   entry #unqualified   path relatif ini dengan plane-nya dilupakan
++   entry #parent   path satu tingkat di atas: daunnya dibuang, atau satu langkah pendakian lagi jika tidak memiliki nama
++   entry #/   anak dari path relatif ini: satu nama tambahan, diperiksa terhadap plane jika memilikinya
+
+@ 0 5 0 1a0e3fb0cdc22aae0744a436310ec52f
++       `value is Admissible on plane` memeriksa teks yang akan menjadi nama dalam path pada
++       `plane`, ketika `Path#/`, `Path#peer` dan `on` menambahkannya. String literal diperiksa
++       pada waktu kompilasi terhadap aturan `Nominative` milik plane (`.admissible`), sehingga
++       `% / "fo/o"` di Linux tidak lolos kompilasi; `Text` waktu eksekusi diperiksa saat
++       ditambahkan, dengan memunculkan `Path.Error` melalui `Tactic[Path.Error]` dalam cakupan
++       (`.text`), kecuali teks itu sudah berupa `Name` milik plane tersebut.
+
+% 0 1 0 0198b387a1201e38018a3b036cfa24a5
+
+@ 0 7 0 1c7891465d02e90a079ee5d19b4d973f
++   entry .unchecked   instans yang menerima setiap nilai, untuk tipe nama yang tidak mungkin tidak sah
++   entry .apply   instans dari sebuah fungsi pemeriksa, yang memunculkan galat jika teksnya bukan nama yang sah
++   entry .text   memeriksa `Text` waktu eksekusi terhadap aturan plane, melalui `Tactic[Path.Error]`
++       `Name` milik plane tidak memerlukan pemeriksaan maupun taktik; teks lain mana pun
++       diperiksa sebagai `Name` saat ditambahkan ke path, dengan memunculkan `Path.Error` jika
++       melanggar suatu aturan.
++   entry .admissible   memeriksa string literal terhadap aturan `Nominative` milik plane saat kode dikompilasi
++   entry #check   memeriksa teks sebuah nama, memunculkan galat jika nama itu tidak dapat diterima

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 4 0 14931b02eca34bd916f67997ce15cdca
++ Sesekali pertanyaannya bukan apa yang *ditipekan* kompiler, melainkan apa yang *dihasilkannya*:
++ apakah sebuah kombinator lenyap karena di-inline, atau menjadi apa sebuah jalur panas setelah
++ dikompilasi. Sebuah berkas kelas diurai menjadi metode dan instruksi bertipe, dan setiap instruksi
++ membawa state stack operand, yang direkonstruksi. Byte yang bukan berkas kelas memunculkan
++ `Classfile.Error`:
+
+% 0 1 0 02841fa017604ac603dfae8ad7043c4f

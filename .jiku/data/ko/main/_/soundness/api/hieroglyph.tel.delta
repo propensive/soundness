@@ -1,0 +1,352 @@
+jiku 2 language
+
+@ 0 1 0 1e50ca655d7cd50f1b7d8db1851d62f7
++ info   문자 인코딩, 새니타이저, 표시 너비, 유니코드 속성, 자소 경계, 콜레이션
+
+@ 0 16 0 1b59ae60a12af17f02d3d4b6efebdde5
++     - **표시 너비**: `metrics`는 `textMetrics`에서 고른, 스코프에 있는 `Measurable` given을
++       통해 `Char`나 `Text`를 측정합니다. `uniformMetric`은 모든 문자를 한 열로 세고,
++       `eastAsianScriptsMetric`은 넓은 표의 문자에 두 열을 주며,
++       `wideCharacterWidthMetric`은 여기에 더해 결합 기호와 제어 문자에 열을 주지 않습니다.
++     - **유니코드 속성**: `Char`에 대한 확장 메서드 `letter`, `digit`, `whitespace`,
++       `control`, `printable`, `majuscular`, `minuscular`, `description`, `superscript`,
++       `subscript`, 유니코드 이름으로 문자를 얻는 `ucs"…"` 보간자, 그리고 이름과 동아시아
++       너비에 대한 `Unicode`의 표입니다.
++     - **자소 클러스터**: `GraphemeBreak.boundaries`는 UAX #29의 규칙에 따라 사용자가
++       인지하는 문자 하나가 끝나고 다음 문자가 시작되는 곳을 찾습니다.
++     - **정규화와 콜레이션**: `Normalization.decompose`는 텍스트의 정준 분해(NFD)를 주고,
++       `CollationTable`은 유니코드 콜레이션 알고리즘(UTS #10)으로 텍스트를 정렬하며, 흔한
++       유럽식 테일러링을 위한 `tailor`를 갖추고 있습니다. gossamer의
++       `collations.unicodeCollation`과 `Writing`은 이것들 위에 만들어집니다. 콜레이션 타입은
++       `hieroglyph.CollationTable`, `hieroglyph.CollationRule`,
++       `hieroglyph.CollationLevel`로 접근하며, `soundness` 우산 패키지는 이를 내보내지
++       않습니다.
+
+@ 0 6 0 1e1e5adfe1c982ad18c6d7c1e1d33319
++     콜레이션 타입을 제외한 모든 것이 `soundness` 우산 패키지로 내보내지며, 다섯 선택 패키지
++     `charsets`, `codepages`, `textSanitizers`, `textMetrics`, `communication`은 우산
++     패키지에 있는 같은 이름의 패키지와 합쳐집니다. `import soundness.*`는 given을 임포트하지
++     않으므로, 프로그램은 원하는 인코딩, 새니타이저, 측정 기준을 이름으로 지정합니다:
++     `import codepages.utf8Codepage`, `import textSanitizers.strictSanitizer`,
++     `import textMetrics.uniformMetric`.
+
+@ 0 1 0 192a71819e517a9b0f54a4c7f6632f51
++ entry .Charset   한 인코딩으로 바이트를 텍스트로 디코딩하며, 잘못된 입력은 새니타이저가 정하는 대로 다룸
+
+@ 0 4 0 0f477b817138554f13d2b984572f0170
++       청크 스트림의 디코딩(`decoded(stream: Chain[Data])`)은 점진적입니다. 두 청크에 걸쳐
++       나뉜 멀티바이트 문자는 경계를 넘어 이어져 온전하게 디코딩되며, 입력이 끝날 때까지
++       불완전한 시퀀스는 마지막 위치의 결함입니다. 따라서 엄격한 새니타이저 아래에서 잘린
++       `café`는 `Charset.Error(4, …)`입니다.
+
+@ 0 11 0 14cebbd3fc014c9b12483c05130f2560
++   entry .system   스코프의 새니타이저를 쓰는 플랫폼의 기본 문자셋
++       `Charset.defaultCharset`을 `Charset`으로 감싼 것으로, 로캘과 JVM의 `file.encoding`에
++       따라 달라지므로 given이 아니며 결코 암시적으로 해석되지 않습니다. 플랫폼 기본값을
++       원하는 프로그램은 이 이름으로 요청합니다. `TextSanitizer`가 필요합니다.
++   entry .unapply   런타임에 인코딩 이름으로 문자셋을 찾음, `Option`으로
++       `Charset.unapply(t"ISO-8859-1")`는 `Encoding.unapply(name)`을 스코프의
++       `TextSanitizer`와 함께 `Charset`으로 감싼 것입니다. 플랫폼에 그 인코딩이 있으면(표시
++       이름이나 별칭으로, 대소문자 구분 없이) `Some`, 없으면 `None`입니다. 매칭에서 추출자로
++       쓸 수 있습니다. `charsets` given은 이렇게 만들어지며, `Content-Type` 헤더에 지정된
++       문자셋도 이렇게 해석됩니다.
++   entry .Focus   누적형 새니타이저의 `validate` 블록을 위한, 디코딩 중인 위치
+
+@ 0 2 0 0329fc9d173afc4109c48e60acccc391
++     entry #position   결함이 일어난 바이트 오프셋
++   entry .Error   바이트 시퀀스를 디코딩할 수 없고 새니타이저가 엄격할 때 발생함
+
+@ 0 23 0 10bc97cb3486804703274a321c6d7eb4
++         `encoding`_. `textSanitizers.strictSanitizer`가 디코딩할 수 없는 첫 시퀀스에서,
++         `textSanitizers.accrueSanitizer`가 그런 시퀀스마다(디코딩은 계속하면서)
++         `Tactic[Charset.Error]`를 통해 발생시킵니다. 위치는 입력에서의 바이트 오프셋으로,
++         스트림을 디코딩할 때는 청크에 걸쳐 세며, 입력 끝에서 불완전하게 남은 시퀀스는 입력의
++         길이 위치에서 보고됩니다. 건너뛰는 새니타이저와 대체하는 새니타이저는 결코 이를
++         발생시키지 않습니다.
++     entry #position   디코딩할 수 없는 시퀀스의 바이트 오프셋
++     entry #encoding   그것을 디코딩하지 못한 인코딩
++   entry #encoding   이 문자셋이 디코딩하는 인코딩
++   entry #sanitizer   디코딩할 수 없는 각 바이트 시퀀스에서 조회하는 새니타이저
++       문자셋을 만들 때 스코프에 있던 `TextSanitizer`입니다. `charsets` given은 사용 위치에서
++       이를 가져오므로, 같은 `charsets.utf8Charset`이라도 거기서 어떤 새니타이저를
++       임포트했느냐에 따라 한 블록에서는 엄격하고 다른 블록에서는 관대합니다.
++   entry #Self   이 문자셋이 만들어 내는 것: `Text`
++   entry #Form   이 문자셋이 소비하는 것: `Data`
++   entry #decoded   바이트의 텍스트, 또는 바이트 스트림에서 얻은 텍스트 스트림
++       `decoded(bytes)`는 `Data` 전체를 하나의 `Text`로 디코딩합니다. `decoded(stream)`은
++       `Chain[Data]`를 받아 `Chain[Text]`를 주며, 버퍼 분량이 도착할 때마다 디코딩하고
++       불완전한 멀티바이트 시퀀스는 다음 청크로 넘기므로, 입력을 청크로 나눈 방식이 텍스트에
++       결코 영향을 주지 않습니다. 빈 청크는 출력에서 빠집니다. 둘 다 결함마다 `#sanitizer`를
++       조회하므로, `strictSanitizer`나 `accrueSanitizer` 아래에서는 그 전술을 통해
++       `Charset.Error`를 발생시킬 수 있습니다. 매개변수가 둘인 오버로드
++       `decoded(bytes, omit)`은 `decoded(bytes)`와 같습니다.
+
+@ 0 2 0 07c11dd6fc84b4041175e81593bc570a
++       문자의 이름은 `char.description` 또는 `char.designation`으로도 얻을 수 있고, 이름으로
++       문자를 얻으려면 `ucs"…"`를 쓰며, 이는 코드가 컴파일될 때 검사됩니다.
+
+@ 0 30 0 10b0c13f244d86e4056fa637dd45cc21
++   entry .smallCaps   소문자 ASCII 글자를 작은 대문자로 바꾼 텍스트
++       `a`–`z`는 `ᴀ`–`ᴢ`가 되며(`f`는 `ꜰ`, `q`는 `ǫ`이고, 작은 대문자 형태가 없는 `s`와
++       `x`는 그대로 둠), 그 밖의 모든 문자는 바뀌지 않습니다.
++       `communication.unicodeCharNamesCommunicable`이 문자의 이름을 조판하는 데 씁니다.
++   entry .Category   문자의 유니코드 일반 범주와 그에 대한 유니코드의 약어
+
+@ 0 38 0 1f7520746c997b00104d0e26e6aadd93
++         유니코드가 부여하는 서른 가지 범주로, `UppercaseLetter`(`Lu`)부터
++         `PrivateUse`(`Co`)까지이며, 유니코드가 할당하지 않은 문자에는 `Unassigned`(`Cn`)가
++         있습니다. 문자의 범주는 JVM의 테이블에서 읽는 `char.category`입니다. 술어 `#letter`,
++         `#mark`, `#number`, `#punctuation`, `#symbol`, `#separator`, `#other`는 각각 하나의
++         주요 분류, 즉 약어가 `L`, `M`, `N`, `P`, `S`, `Z` 또는 `C`로 시작하는 범주들에 대해
++         성립합니다.
++
++         ```scala
++         import soundness.*
++
++         'A'.category                       // Unicode.Category.UppercaseLetter
++         '-'.category.abbreviation          // t"Pd"
++         '$'.category.symbol                // true
++         ```
++     entry .apply   문자의 범주
++     entry #abbreviation   범주에 대한 유니코드의 두 글자 약어, 예: `Lu`
++     entry #letter   범주가 글자인지 여부: `Lu`, `Ll`, `Lt`, `Lm` 또는 `Lo`
++     entry #mark   범주가 결합 부호인지 여부: `Mn`, `Mc` 또는 `Me`
++     entry #number   범주가 숫자인지 여부: `Nd`, `Nl` 또는 `No`
++     entry #punctuation   범주가 문장 부호인지 여부: `Pc`, `Pd`, `Ps`, `Pe`, `Pi`, `Pf` 또는 `Po`
++     entry #symbol   범주가 기호인지 여부: `Sm`, `Sc`, `Sk` 또는 `So`
++     entry #separator   범주가 구분자인지 여부: `Zs`, `Zl` 또는 `Zp`
++     entry #other   범주가 제어, 서식, 서로게이트, 사용자 정의 영역, 또는 할당되지 않은 문자인지 여부
++   entry .EaWidth   `EastAsianWidth.txt`에서 가져온 코드 포인트의 동아시아 너비 범주
++     detail
++         유니코드가 부여하는 여섯 가지 범주로, `Neutral`(`N`), `Narrow`(`Na`), `Wide`(`W`),
++         `Ambiguous`(`A`), `FullWidth`(`F`), `HalfWidth`(`H`)입니다. `#width`는 이것을 열
++         수로 줄이고, `.unapply`는 테이블의 두 글자 코드에서 범주를 읽습니다. `Ambiguous`
++         문자(그리스 문자, 키릴 문자, 일부 기호)는 동아시아의 레거시 환경에서는 넓고 그 밖에서는
++         좁습니다. `#width`는 이를 한 열로 셉니다.
++     entry .unapply   테이블 코드에 해당하는 범주: `N`, `Na`, `W`, `A`, `F` 또는 `H`
++         `Text`에 대한 추출자이며, 그 밖의 텍스트에는 `None`입니다.
++     entry #width   범주의 열 너비: `Wide`와 `FullWidth`는 2, 그 밖에는 1
++   entry .eastAsianWidth   문자나 코드 포인트의 `EaWidth`, 테이블에 없으면 `Unset`
++       `Char` 또는 `Int` 코드 포인트를 받습니다. 조회는 테이블의 범위들을 검색하므로 문자마다
++       테이블 크기의 로그만큼 비용이 듭니다. 어떤 범위에도 속하지 않는 코드 포인트는
++       `Unset`이며, `textMetrics`는 이를 한 열로 취급합니다.
++   entry .visible   표시를 위해 제어 문자를 Control Pictures 글리프로 나타낸 것
++       `DEL`은 `␥`, 공백은 `␣`가 되며, 공백 이하의 그 밖의 문자는 `␀`–`␟` 블록의 그림이
++       됩니다(`'\t'`는 `␉`, `'\n'`은 `␊`). 그 밖의 모든 문자는 그대로입니다. 그렇지 않으면
++       보이지 않거나 터미널에 작용할 제어 문자를 가진 텍스트를 보여 주기 위한 것입니다.
++   entry .apply   유니코드 이름에 해당하는 문자, 또는 `Unset`
++       `Unicode(t"GREEK SMALL LETTER ALPHA")`는 `'α'`입니다. 이름은 `UnicodeData.txt`가
++       쓰는 대로 대문자로 씁니다. 기본 다국어 평면 밖의 문자는 `Char`가 아니라 서로게이트
++       쌍으로 된 `Text`이므로 결과는 `Optional[Char | Text]`입니다. 조회는 `.unicodeData`를
++       쓰므로 첫 호출에서 테이블을 불러옵니다.
++   entry .name   타이틀 케이스로 나타낸 문자의 유니코드 이름, 또는 `Unset`
++       `Unicode.name('é')`는 `t"Latin Small Letter E With Acute"`, 즉 테이블의 이름에서 각
++       단어의 첫 글자를 대문자로 한 것입니다. 제어 문자나 할당되지 않은 코드 포인트처럼
++       테이블에 이름이 없는 문자는 `Unset`입니다. `char.description`과
++       `char.designation`으로도 얻을 수 있습니다.
++   entry .unicodeData   `UnicodeData.txt`가 쓰는 이름을 키로 한, 이름이 있는 모든 문자
++       대문자로 쓴 이름에서 문자로의 지연 생성 `Map[Text, Char | Text]`입니다. 문자는
++       `Char`이거나, 기본 다국어 평면 밖의 문자이면 두 서로게이트로 된 `Text`입니다.
++       `<CJK Ideograph, First>` 같은 범위 항목은 빠집니다.
++   entry .unicodeNames   문자를 키로 한, 이름이 있는 모든 문자의 타이틀 케이스 이름
++       `.unicodeData`의 역으로, 이름의 각 단어 첫 글자를 대문자로 한
++       `Map[Char | Text, Text]`입니다. `Unicode.name`이 이것을 읽습니다.
++   entry .eastAsianWidths   코드 포인트 범위에서 `EaWidth`로의 동아시아 너비 테이블
++       `hieroglyph.internal.CharRange`에서 `EaWidth`로의 지연 로딩 `TreeMap`으로, 같은
++       범주의 인접한 범위는 병합되어 있습니다. `.eastAsianWidth`가 이것을 검색하며, 도구가
++       테이블을 열거할 수 있도록 공개되어 있습니다.
+
+@ 0 4 0 08213c07f730391909b1e59464a142a4
++ entry .minuscule   소문자로 바꾼 문자
++     `Char`에 대한 확장으로, `java.lang.Character.toLowerCase`입니다. 술어는 `minuscular`입니다.
++     이 쌍의 이름은 `lower`/`upper`가 아니라 글자 형태에서 따왔습니다. 그 두 이름은
++     gossamer의 `Text` 대소문자 변환이어서 `soundness` 우산 패키지에서 충돌하기 때문입니다.
+
+@ 0 2 0 00b6a0bf34a940570c27f4aec675cbdd
++ entry .majuscule   대문자로 바꾼 문자
++     `Char`에 대한 확장으로, `java.lang.Character.toUpperCase`입니다. 술어는 `majuscular`입니다.
+
+@ 0 4 0 1c70bf17d33dc27b0b869c0d5e64170c
++ entry .titlecase   타이틀 케이스로 바꾼 문자
++     `Char`에 대한 확장으로, `java.lang.Character.toTitleCase`입니다. 이중 문자에는 대문자와
++     소문자 사이의 타이틀 케이스 형태가 있습니다. `'ǆ'.majuscule`이 `'Ǆ'`인 반면
++     `'ǆ'.titlecase`는 `'ǅ'`입니다. 그 밖의 글자의 타이틀 케이스는 대문자입니다. 술어는
++     `titular`입니다.
+
+@ 0 3 0 096c521b590ee2b61432f650ed2b3a72
++ entry .whitespace   문자가 공백인지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isWhitespace`입니다. 스페이스, 탭, 줄
++     바꿈, 유니코드 공백 구분자를 공백으로 세지만 줄 바꿈 없는 공백은 세지 않습니다.
+
+@ 0 3 0 07004f73e34bdcda0efef18684e277c9
++ entry .control   문자가 ISO 제어 문자인지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isISOControl`이며 `0x00`–`0x1f`와
++     `0x7f`–`0x9f`입니다.
+
+@ 0 3 0 1ea60a1f1a3dc4ef01e5e3f6f4427e51
++ entry .letter   문자가 어떤 문자 체계의 글자인지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isLetter`입니다. 따라서 `'a'.letter`와
++     마찬가지로 `'é'.letter`와 `'身'.letter`도 성립하고, `'7'.letter`와 `'.'.letter`는 성립하지
++     않습니다.
+
+@ 0 3 0 179ec2b267da0b8c03102a47fc8458cd
++ entry .digit   문자가 어떤 문자 체계의 숫자인지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isDigit`이며, `0`–`9`뿐 아니라 다른 문자
++     체계의 숫자(아랍-인도 숫자, 데바나가리 숫자, …)도 포함합니다.
+
+@ 0 3 0 16f6b135bef082b7129a65a53b28882b
++ entry .alphanumeric   문자가 글자나 숫자인지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isLetterOrDigit`입니다. 문장 부호와 공백은
++     어느 쪽도 아닙니다.
+
+@ 0 3 0 0c72430b6398e06a087f6840fa527f00
++ entry .majuscular   문자가 대문자인지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isUpperCase`입니다. `'A'.majuscular`는
++     성립하고, `'a'`와 대소문자가 없는 `'7'`은 성립하지 않습니다. 변환은 `majuscule`입니다.
+
+@ 0 3 0 06bfc5a2fcde45e31f4bae44c5d3366f
++ entry .minuscular   문자가 소문자인지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isLowerCase`입니다. `'a'.minuscular`는
++     성립하고, `'A'`와 대소문자가 없는 `'7'`은 성립하지 않습니다. 변환은 `minuscule`입니다.
+
+@ 0 3 0 06857620545b141a04f68168060a7ad6
++ entry .titular   문자가 타이틀 케이스인지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isTitleCase`입니다. `'ǅ'` 같은 몇몇 이중
++     문자만 해당합니다. 변환은 `titlecase`입니다.
+
+@ 0 3 0 101ec18bf6b6f3cc03f30691641e2910
++ entry .alphabetic   문자가 알파벳 문자인지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isAlphabetic`입니다. `letter`보다 넓어서
++     `'Ⅻ'` 같은 글자 숫자에 대해서도 성립합니다.
+
+@ 0 2 0 0b64d24b4f5819710aa1a18ef8043935
++ entry .ideographic   문자가 CJK 표의 문자인지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isIdeographic`이므로 `'身'.ideographic`이
++     성립합니다.
+
+@ 0 2 0 149626844f0a8415078be690196c11ef
++ entry .category   문자의 유니코드 일반 범주
++     `Char`에 대한 확장으로, `java.lang.Character.getType`에서 읽은 `Unicode.Category`입니다.
+
+@ 0 4 0 12bee6266082895809f264d8c43b127b
++ entry .separator   문자가 유니코드 공백, 줄 또는 문단 구분자인지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isSpaceChar`이며 범주 `Zs`, `Zl`, `Zp`입니다.
++     `whitespace`와 달리 줄 바꿈 없는 공백을 포함하고 탭과 줄 바꿈 문자는 제외합니다.
+
+@ 0 2 0 0d5fb6edef4a444018f1abda119adc42
++ entry .defined   유니코드가 그 문자를 할당하는지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isDefined`입니다. `'\uffff'.defined`는
++     성립하지 않습니다.
+
+@ 0 3 0 0b6b4703c89a155914ecaf3376529500
++ entry .mirrored   문자가 오른쪽에서 왼쪽으로 쓰는 텍스트에서 좌우 반전되는지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isMirrored`이므로 `'('.mirrored`가
++     성립합니다. 오른쪽에서 왼쪽으로 쓰는 텍스트에서는 `)`로 보입니다.
+
+@ 0 3 0 1449b6192dcb3a2c15a68b8ef6d0cafd
++ entry .directionality   문자의 양방향 분류
++     `Char`에 대한 확장으로, `java.lang.Character.getDirectionality`이며,
++     `java.lang.Character`의 `DIRECTIONALITY_` 상수 중 하나인 `Byte`입니다.
+
+@ 0 2 0 06b766c5d848f17d09d647399dfd670a
++ entry .javaIdentifierStart   문자가 Java 식별자를 시작할 수 있는지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isJavaIdentifierStart`입니다. 글자, `$`,
++     `_`입니다.
+
+@ 0 3 0 0355b29c4b09801b06404075a66174f5
++ entry .javaIdentifierPart   문자가 Java 식별자를 이어 갈 수 있는지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isJavaIdentifierPart`입니다. 식별자를 시작할
++     수 있는 문자에 더해 숫자와 무시 가능한 문자입니다.
+
+@ 0 3 0 123665a3c8efeb1e03cfd1d5b9744ac6
++ entry .unicodeIdentifierStart   문자가 유니코드 식별자를 시작할 수 있는지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isUnicodeIdentifierStart`입니다. Java의
++     규칙과 달리 `$`와 `_`는 시작할 수 없습니다.
+
+@ 0 2 0 1a947ea1213bb29d1a36ba869cc2af2a
++ entry .unicodeIdentifierPart   문자가 유니코드 식별자를 이어 갈 수 있는지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isUnicodeIdentifierPart`입니다.
+
+@ 0 3 0 1a2318cc0639aac512851a295ebf906c
++ entry .ignorable   문자가 식별자 안에서 무시되는지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isIdentifierIgnorable`입니다. 공백이 아닌
++     제어 문자와, 폭 없는 공백 같은 서식 문자입니다.
+
+@ 0 4 0 042eb6209db06fac11f83783d8748071
++ entry .numeral   어떤 기수에서 숫자로서의 문자의 값, 또는 `Unset`
++     `Char`에 대한 확장으로, `java.lang.Character.digit`입니다. `'f'.numeral(16)`은 `15`,
++     `'g'.numeral(16)`은 `Unset`이며, 다른 문자 체계의 숫자도 세므로 `'٣'.numeral(10)`은
++     `3`입니다.
+
+@ 0 4 0 0ff7792ded8c1d6109e63faacc301f7d
++ entry .numeric   유니코드에서 문자의 숫자 값, 또는 `Unset`
++     `Char`에 대한 확장으로, `java.lang.Character.getNumericValue`입니다. `'Ⅻ'.numeric`은
++     `12`입니다. 숫자 값이 없는 문자, 또는 `'½'`처럼 값이 정수가 아닌 문자는 `Unset`입니다.
+
+@ 0 3 0 1ffe69a0b943915c1cd127c4a05c690a
++ entry .surrogate   문자가 UTF-16 서로게이트인지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isSurrogate`입니다. 기본 다국어 평면 밖의
++     코드 포인트는 상위 서로게이트 뒤에 하위 서로게이트가 오는 두 `Char`입니다.
+
+@ 0 2 0 1002205d2f9cd0d9003f982740779b55
++ entry .highSurrogate   문자가 상위(앞쪽) UTF-16 서로게이트인지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isHighSurrogate`입니다.
+
+@ 0 2 0 064127ab756157731a785a53c145a669
++ entry .lowSurrogate   문자가 하위(뒤쪽) UTF-16 서로게이트인지 여부
++     `Char`에 대한 확장으로, `java.lang.Character.isLowSurrogate`입니다.
+
+@ 0 2 0 122115d9ea5f12fc1fe55bc56d965c06
++ entry .surrogatePair   문자와 주어진 문자가 상위 서로게이트와 하위 서로게이트인지 여부
++     `Char`에 대한 확장으로, `high.surrogatePair(low)`이며 `java.lang.Character.isSurrogatePair`입니다.
+
+@ 0 3 0 064627963c7ac82a00afc52d81a137c2
++ entry .codepoint   상위 서로게이트와 주어진 하위 서로게이트가 인코딩하는 코드 포인트
++     `Char`에 대한 확장으로, `high.codepoint(low)`이며 `java.lang.Character.toCodePoint`입니다.
++     쌍은 검사하지 않으므로 먼저 `surrogatePair`를 쓰십시오.
+
+@ 0 2 0 11fff30b0696043904bdcf3b3035439d
++ entry .reversedBytes   두 바이트를 서로 바꾼 문자
++     `Char`에 대한 확장으로, `java.lang.Character.reverseBytes`입니다.
+
+@ 0 1 0 04c8c9b166a5c80f194e1c7732fd6308
++ entry .Normalization   `UnicodeData.txt`에서 가져온 정규 분해(NFD)와 결합 클래스
+
+@ 0 4 0 18ae7505c01722ab0a33e6c06ad0e6fd
++       `CollationTable`에 필요한 정규화입니다. 텍스트의 정규 분해로, 유니코드 정규화 형식 D가
++       규정하는 대로 한글 음절은 산술적으로 자모로 분해되고 결합 부호는 결합 클래스에 따라
++       다시 정렬됩니다. 합성(NFC)은 제공하지 않습니다.
+
+@ 0 3 0 0cd6b29e0e2b7b061cad9e46de72b30d
++       이것들은 turbulence의 `read[Text]`, `utf8`, 그리고 바이트에서 텍스트로의 `Readable`과
++       `Aggregable` given이 해석되는 대상입니다. 여기에 나열되지 않은 인코딩은
++       `enc"…".decoder`로, 로컬 `given Charset`으로 바인딩합니다.
+
+@ 0 9 0 06b47927f8158ac31db1fa3c4835820a
++   entry .utf8Charset   UTF-8, 스코프 안의 새니타이저와 함께
++   entry .utf16Charset   UTF-16, 바이트 순서 표식을 읽고 기본값은 빅 엔디언, 스코프 안의 새니타이저와 함께
++   entry .utf16LeCharset   UTF-16 리틀 엔디언, 스코프 안의 새니타이저와 함께
++   entry .utf16BeCharset   UTF-16 빅 엔디언, 스코프 안의 새니타이저와 함께
++   entry .asciiCharset   US-ASCII, 스코프 안의 새니타이저와 함께
++       `0x7f`보다 큰 바이트는 결함이며, 새니타이저가 정하는 대로 처리됩니다.
++   entry .iso88591Charset   ISO-8859-1(Latin-1), 스코프 안의 새니타이저와 함께
++       모든 바이트가 유효한 Latin-1 문자이므로 새니타이저를 참조하는 일은 없지만, 다른
++       문자 집합과 마찬가지로 하나가 스코프 안에 있어야 합니다.
+
+@ 0 16 0 1edc0ac9def240781510bae8a50aceea
++   entry .skipSanitizer   디코딩할 수 없는 시퀀스를 버리고 계속함
++       모든 결함에서 `Unset`으로 답합니다. 텍스트는 디코딩할 수 있었던 것만으로 이루어지며,
++       무엇을 잃었는지는 드러나지 않습니다.
++   entry .substituteSanitizer   디코딩할 수 없는 시퀀스 자리에 `?`를 쓰고 계속함
++   entry .strictSanitizer   디코딩할 수 없는 첫 시퀀스에서 `Charset.Error`로 중단함
++       해석되는 곳의 스코프 안에 `Tactic[Charset.Error]`(`strategies.throwUnsafely`, 또는
++       `safely`, `capture`, `recover` 블록)가 있어야 하며, 오류는 결함의 바이트 오프셋과
++       인코딩을 밝힙니다. 새니타이저는 전술을 보유하므로, 자신을 해석한 스코프만큼
++       살아 있습니다.
++   entry .accrueSanitizer   디코딩할 수 없는 모든 시퀀스를 기록하고, `?`를 쓰고 계속함
++       결함마다 `Charset.Focus(position)`을 포커스로 하여 `Charset.Error`를 발생시킨 다음
++       `?`로 대체하고 계속하므로, 디코딩이 끝까지 진행되고 모든 결함이 보고됩니다.
++       `Tactic[Charset.Error]`와 `Foci[Charset.Focus]`가 필요하며,
++       `validate[Charset.Focus](accumulator)` 블록이 이를 제공합니다. 그 첫 블록은 각 오류가
++       누산기에 어떻게 합쳐지는지(`prior`가 포커스)를 말하고, `protect` 블록이 디코딩을
++       수행합니다.

@@ -1,0 +1,217 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 06562905e99fab72131bd8cdc5dc656a
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 191f5c47ae476c8315ebd94bdf845c5b
++ info   halaman manual Unix sebagai pohon dokumen bertipe, diserialisasi ke roff dengan escaping yang benar
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 1f5000e31f89543b1bd717c6c473d82c
++     _Virility_ membangun halaman manual Unix sebagai nilai — dokumen `Roff` berisi
++     bagian-bagian berjudul, paragraf, paragraf bertag, contoh, dan blok terindentasi, dengan
++     deret tebal dan miring — dan menserialisasinya menjadi sumber roff yang ditampilkan oleh
++     `man`, menggunakan paket makro man (`.TH`, `.SH`, `.SS`, `.P`, `.TP`, `.EX`/`.EE`,
++     `.RS`/`.RE`).
+
+@ 0 5 0 14eca3cdcb1c4c7a00e0d43680c364a1
++     Escaping adalah alasan keberadaan pustaka ini: teks yang ditulis ke dalam dokumen roff
++     secara manual mudah disalahartikan sebagai markup. Setiap `-` dalam prosa menjadi `\-`,
++     agar opsi seperti `--verbose` tetap dapat dicari dan disalin di halaman yang ditampilkan;
++     setiap `\` menjadi `\[rs]`; baris yang diawali `.` atau `'`, yang akan dianggap roff sebagai
++     baris kontrol, dilindungi dengan `\&`; dan baris baru di dalam sebuah baris menjadi spasi.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 06fd7c3732f9b38e0978880242cd4b75
+
+% 0 1 0 1971fb6fdff5c85c0b46d3f40555a9a2
+
+% 0 1 0 195b9d1eee049e791f6a3ecf764ce91f
+
+% 0 1 0 0f8bd7b4e74b432904b1c46105a11685
+
+% 0 1 0 17bdfbae78c37db113c8deb4c82feda9
+
+% 0 1 0 009d850715cc550a1520b319b75ee172
+
+% 0 1 0 1dc09c07682b520516f528a29c19fe11
+
+% 0 1 0 10742f2393ecd0941ad69c3264589e1f
+
+% 0 1 0 1e987cb7719ebbb1107899c5ab15a25b
+
+% 0 1 0 09b05a5367acd98e0f7bfced010bc903
+
+% 0 1 0 177c315e378d99e60b2361e1b4a42185
+
+% 0 1 0 1ae0477d94da20240f6cdb53292509d3
+
+% 0 1 0 14f98e6f1ba318e20b1c53802fd5a08a
+
+% 0 1 0 1072917e9c55263a172a24bf6a17feec
+
+% 0 1 0 1e448bf5421592c81299436fad8a5b07
+
+% 0 1 0 0df06f87942f510f1f640b3a246bf2e1
+
+% 0 1 0 0fd4c46719e6757016e0b5c33feaa608
+
+% 0 1 0 0a5413908b6447e605ee4780fc4270ff
+
+% 0 1 0 187ee86dc0a8927c1709d7d2a9c37afc
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 3 0 019ae1017e865c7904384a4fee815414
++     Dukungan manpage milik Exoskeleton membangkitkan halaman-halamannya melalui pustaka ini,
++     dari definisi baris perintah program itu sendiri. Virility memiliki satu set sumber,
++     `virility.core`, dan semuanya diekspor ke payung `soundness`.
+
+% 0 1 0 008c746b5bd31cef04c583614389c524
+
+% 0 1 0 0f00b820f8a0117a1d0cb24afd9a0eb3
+
+% 0 1 0 118e3f9a71c0b01e122f18a574fb4cfa
+
+@ 0 1 0 04ba6ff3899deabc08e9d19eca78aa46
++ entry .Roff   halaman manual Unix: baris judul `.TH`-nya dan list blok, diserialisasi sebagai roff
+
+% 0 1 0 0d66ee75ebc1a706051aa7278dbe12c1
+
+@ 0 4 0 0742a97fd5e788bc0c957e7ef092c923
++       Sebuah `Roff` adalah satu halaman manual. Field-field-nya menjadi argumen baris `.TH` yang
++       mengawali halaman: `#title` (ditampilkan dalam huruf kapital), nomor `#section`, serta
++       `#date`, `#source` (program dan versinya), dan `#manual` (judul manual tempat halaman itu
++       berada, seperti `User Commands`) yang opsional. `#blocks`-nya adalah body.
+
+% 2 1 0 1ae52a075d1a6665126844f1e602f345
+
+% 3 1 0 187409dfaaea47510d150875324119da
+
+% 0 1 0 0a635894ded961811991631df9b7b841
+
+% 0 1 0 166a4715d83eb1b901b8035b439e74d2
+
+% 0 1 0 043f0f7e2f3dd65400cbb4cb3176867c
+
+% 1 1 0 18dd2c791d3ec8a905cea710dbc9f513
+
+@ 0 3 0 1236d665aa07a6940973423e29155804
++       Argumen tak diset di bagian akhir dibuang dari baris `.TH`, dan argumen tak diset sebelum
++       argumen yang diset ditulis sebagai argumen ber-quote kosong. Sebuah `Roff` ditampilkan,
++       dan dikodekan sebagai `Text`, sebagai sumber hasil `#serialize`-nya, sehingga dapat
++       ditulis ke berkas dengan `write`.
+
+% 0 1 0 112329b882b74d0b04cc94c5d8deb2ee
+
+% 0 1 0 1db2d2b50643db6f1d5d120097e5a476
+
+@ 0 6 0 0b486e15195d84e603f7dd8fbb49d38b
++   entry .showable   menampilkan halaman sebagai sumber roff-nya
++   entry .encodable   mengodekan halaman sebagai teks sumber roff-nya
++   entry .escape   meng-escape teks untuk baris teks roff
++       Setiap `-` menjadi `\-`, `\` menjadi `\[rs]`, dan baris baru menjadi spasi. Fungsi ini
++       tidak melindungi `.` atau `'` di awal: blok-blok melakukannya untuk setiap baris yang
++       dipancarkannya, sehingga teks yang hanya melewati `.escape` dan ditulis di awal baris
++       tetap memerlukan `\&`.
+
+% 2 1 0 04eb90a98edc8269120d8a2a66c51592
+
+% 3 1 0 0b4887d72c23d52b1e27789c8cb1cb29
+
+% 0 1 0 0d17328f2083b1da06fed240c2a9b5fc
+
+% 1 1 0 0979fb72fcb0377b00a1870455407dbb
+
+@ 0 4 0 1e320c064134fbbe0b49689362c1b794
++   entry .quote   meng-escape teks dan mengapitnya dengan tanda kutip ganda sebagai argumen makro
++       Untuk argumen `.TH`, `.SH`, dan `.SS`. Di dalam tanda kutip, `"` menjadi `\[dq]` dan `\`
++       menjadi `\[rs]`, tetapi `-` dibiarkan: tanda hubung dalam judul atau tanggal adalah
++       prosa, dan tanda hubung yang di-escape dalam tanggal `.TH` menggagalkan penguraian
++       tanggal oleh `mandoc`.
+
+% 2 1 0 1b495a85e3e9b6d60a44a6c82e04a6c6
+
+% 3 1 0 1277a10f25335b67165f009f1d4ab0b8
+
+% 0 1 0 017ad8c0894f64df14fcd7038f0fddae
+
+% 1 1 0 07a629f0052c8618045826d1ef2258a9
+
+@ 0 1 0 0a993f9b2159092e0f897bc36c166d87
++   entry .Inline   deret teks di dalam sebuah baris: polos, tebal, atau miring
+
+% 1 1 0 0de0d7c5d4d4253c1937946f617497ef
+
+@ 0 4 0 083333e70ac657fa0faf47b7688a5c59
++         Sebuah enum dengan tiga case. `Plain(text)` adalah teks yang di-escape; `Bold(inlines)`
++         dan `Italic(inlines)` membungkus list deret lebih lanjut dalam perubahan fon
++         `\fB…\fP` dan `\fI…\fP`, sehingga gaya dapat bersarang. `plain`, `bold`, dan `italic`
++         pada objek pendamping membuat bentuk-bentuk umum yang terdiri atas satu deret.
+
+% 2 1 0 158f842d810dd6b71e30d85ef35f4d15
+
+% 3 1 0 1f684d954814f8461643c413d698aeb3
+
+% 0 1 0 139c11efba42b4130410ae4317caafdc
+
+% 0 1 0 142469118c1d7d2719cf60cf3cc81fb5
+
+% 1 1 0 1d4f51e31f74c7620fe742a7d5096b70
+
+@ 0 5 0 0841fc3682ed3cf81c1b7f940d8364ed
++     entry .plain   list berisi satu deret teks polos, bentuk yang diambil prosa sebuah paragraf
++     entry .bold   satu deret tebal dari teks polos
++     entry .italic   satu deret miring dari teks polos
++     entry #serialize   deret sebagai teks roff, di-escape dan dengan perubahan fonnya
++   entry .Block   blok dari halaman manual: bagian, paragraf, paragraf bertag, contoh, atau indentasi
+
+% 1 1 0 17c75931a837f1fa08f546479ae50a27
+
+@ 0 1 0 00fadf1f4b79a37a10ee9f0a114f7f76
++         Sebuah enum dari struktur-struktur blok makro man:
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+% 0 1 0 0c1c263a0de533d10a1161cb385ec376
+
+@ 0 8 0 1007c670d1cfa94415026d8ba737a7e2
++         column  Makro
++         column  Blok
++         row  `Section(title, blocks)`  `.SH`  sebuah bagian, seperti `Name`, `Synopsis`, atau `Options`
++         row  `Subsection(title, blocks)`  `.SS`  sebuah subbagian
++         row  `Paragraph(prose)`  `.P`  paragraf berisi deret inline; sebagai blok pertama sebuah bagian atau subbagian, `.P` yang berlebihan dihilangkan
++         row  `Tagged(tag, body)`  `.TP`  bentuk entri sebuah opsi: tag pada satu baris dan deskripsinya terindentasi di bawahnya; body kosong hanya memancarkan tag
++         row  `Example(lines)`  `.EX`, `.EE`  baris-baris literal, masing-masing di-escape dan dilindungi
++         row  `Indented(blocks)`  `.RS`, `.RE`  blok-blok terindentasi
+
+% 1 1 0 06e035ecc20ff5951b483a5308814210
+
+% 2 1 0 08a1aaa27a33b3d600c40a4777139099
+
+% 3 1 0 15ed7097a93bde601582783fd7b9ecca
+
+% 0 1 0 01246ac97dbd57bd0310858cfe204f70
+
+% 0 1 0 0d4156af82670a3402e1e5f4806801e7
+
+% 1 1 0 050f9320d81c09911fa055695197b539
+
+@ 0 10 0 1d5565edffaf45670398c3909f024993
++     entry #serialize   blok sebagai baris-baris sumber roff
++         Setiap baris teks yang diawali `.` atau `'` dilindungi dengan `\&`, sehingga prosa tidak
++         pernah dapat dianggap sebagai baris kontrol.
++   entry #title   nama halaman, biasanya nama perintahnya, ditampilkan dalam huruf kapital pada baris `.TH`
++   entry #section   nomor bagian manual: 1 untuk perintah pengguna, 5 untuk format berkas, 8 untuk administrasi
++   entry #date   tanggal perubahan terakhir halaman, sebagai teks
++   entry #source   sumber program, biasanya nama dan versinya
++   entry #manual   judul manual tempat halaman itu berada, seperti `User Commands`
++   entry #blocks   body halaman
++   entry #serialize   seluruh halaman sebagai sumber roff, diakhiri baris baru

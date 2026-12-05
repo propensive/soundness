@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 1 0 0bec4d26f67c1519138f93d5276b1ada
++ entry .Alignment   penempatan horizontal sebuah baris di dalam bentangan yang lebih lebar: kiri, kanan, tengah, atau rata kiri-kanan
+
+@ 0 14 0 1389e6d96b804f070efe433e6508eead
++   entry .Left   menambahkan padding pada konten di sebelah kanan
++   entry .Right   menambahkan padding pada konten di sebelah kiri
++   entry .Center   menengahkan konten, dengan menaruh sel sisa yang ganjil di sebelah kanan
++       Berbeda dengan `center` milik gossamer, yang menaruh sel ganjil di sebelah kiri.
++   entry .Justify   meregangkan celah antarkata untuk mengisi lebar, kecuali pada baris terakhir sebuah paragraf
++       Ketika `last` bernilai true, baris diberi padding di sebelah kanan, sebagaimana `Left`
++       melakukannya: baris terakhir sebuah paragraf tidak diregangkan. Jika tidak, ruang sisa
++       dibagi di antara celah-celah antarkata, dengan sisa pembagian diberikan ke celah-celah
++       yang lebih belakang.
++   entry .Vertical   penempatan vertikal konten di dalam bentangan yang lebih tinggi: `Top`, `Middle`, atau `Bottom`
++       Enumerasi tiga case, dipakai ketika sebuah sel lebih pendek dari baris tempatnya berada —
++       ketika sel lain di baris itu terbungkus menjadi lebih banyak baris.
++   entry #pad   menambahkan padding pada konten hingga tepat selebar tertentu, dengan mempertimbangkan apakah itu baris terakhir sebuah paragraf
++       `pad(content, width, last)`, dengan `last` bernilai true secara default; hanya `Justify`
++       yang memperhatikannya. Metode ini membutuhkan `Text is Measurable` dalam cakupan.
+
+@ 0 1 0 05b0c05587b12aa9118e5ac95bc514c7
++ entry .Flex   track yang bersaing memperebutkan ruang di sepanjang sebuah sumbu: metriknya, bobotnya, batasnya, dan perilaku keruntuhannya

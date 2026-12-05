@@ -1,0 +1,76 @@
+jiku 2 language
+
+@ 0 34 0 05679073b2e8fc4d0775ad6ce595259e
++ - **Keamanan.** Sulit atau mustahil untuk menulis kode Soundness yang gagal secara mengejutkan pada
++   waktu eksekusi. Setiap API bersifat total, atau
++   [mendeklarasikan galat yang dimunculkannya](../philosophy/error-handling.md). Mutabilitas hanya
++   diizinkan di tempat pemeriksaan separasi membuktikannya aman; pemeriksaan capture menegakkan apa
++   yang dijanjikan signature. Ketidaktotalan di mana pun — termasuk di pustaka standar Java dan Scala
++   di bawah kita — melemahkan segalanya, sehingga API parsial diganti, bukan ditoleransi.
++ - **Koherensi.** API dapat diprediksi, jelas, dan digeneralisasi. Hal-hal yang serupa berbagi satu
++   API; variasi adalah parameter, bukan nama. Jika dua hal berbagi nama, keduanya adalah hal yang
++   sama; jika namanya berbeda, keduanya bukan hal yang sama.
++ - **Baterai sudah termasuk.** Satu platform untuk aplikasi CLI, aplikasi web (server dan
++   front-end), pengetesan, pekerjaan ilmiah, dan perkakas pengembangan — dibangun di atas
++   standar terbuka, bukan temuan proprietary, dan cukup modular sehingga baterai yang tidak dipakai
++   tidak menimbulkan biaya.
++ - **Kesetaraan target.** JVM, Android, JavaScript, dan WASM/WASI semuanya merupakan target yang
++   layak, dan membangun untuk masing-masing tidak lebih sulit daripada untuk JVM.
++ - **Dunia yang terasa native.** Mengembangkan, men-debug, dan menjalankan kode Soundness tidak
++   pernah terasa seperti mengoperasikan sistem canggih di dalam lingkungan yang tidak dirancang
++   untuknya. Pengodean Java untuk nilai tidak pernah terlihat.
++ - **Mudah dipelajari, terdokumentasi, terspesifikasi.** Setiap API terdokumentasi; setiap pesan
++   galat informatif dan memiliki halaman dokumentasi; setiap gagasan baru memiliki spesifikasi.
++   Dokumentasi ditulis agar manusia maupun agen AI dapat bertindak berdasarkan dokumentasi itu
++   secara andal.
++ - **Stabilitas yang mengutamakan migrasi.** API berubah setiap kali ada desain yang lebih baik atau
++   lebih aman. Stabilitas tidak datang dari membekukan API, tetapi dari membuat migrasi murah:
++   setiap perubahan yang merusak dikirim bersama instruksi yang cukup presisi untuk dijalankan
++   sebuah agen.
++ - **Toolchain yang tepercaya.** Membangun, mengetes, men-debug, menjelajahi, dan mendistribusikan
++   kode Soundness dilakukan melalui perkakasnya sendiri — `fury`, `fume`, `flame`, `fluence`,
++   server LSP `exegesis`, debugger `vivisection`, dan server MCP `synesthesia` — dengan rilis yang
++   beratestasi, dapat diprediksi, dan dapat diverifikasi, serta pustaka yang didistribusikan sebagai
++   berkas LIRA yang dijamin dapat dikomposisikan dengan aman. TEL adalah bahasa konfigurasi di mana
++   pun konfigurasi dibutuhkan. Perkakas yang bukan modul repositori ini — fury, fume, flame,
++   fluence — dikembangkan di repositorinya masing-masing; peta jalan ini hanya melacak apa yang
++   harus disediakan Soundness bagi perkakas-perkakas itu. Soundness dibangun dengan kompiler
++   Proscala, yang dapat dimodifikasi kapan pun keamanan menuntutnya, dengan satu batasan: artefak
++   yang dipublikasikan tetap dapat dibaca oleh kompiler Scala arus utama.
+
+@ 0 19 0 126e198d4e09544111f5d9bc21c23212
++ - **Identifier butir bersifat permanen.** Identifier itu berprefiks jalur dan berurutan, dan tidak
++   pernah dipakai ulang — disiplin yang sama dengan kode bolt. Butir yang sudah selesai
++   mempertahankan judulnya, dan mendapat baris `Done:` yang menyebutkan commit atau pull request
++   penutupnya. Satu-satunya pengecualian adalah butir yang kriterianya *adalah* penghapusan sebuah
++   artefak.
++ - **Setiap kriteria adalah perintah atau fakta yang dapat diamati.** Blok `Done when:` memuat
++   perintah yang dapat dijalankan beserta output yang diharapkan sebagai komentar di akhirnya, atau
++   menyatakan fakta tentang keberadaan berkas, kekosongannya, atau status pemeriksaan CI. Selain itu
++   tidak dapat diterima. "Hampir selesai" dan "sebagian besar selesai" bukanlah kriteria; jika
++   sesuatu tidak dapat dihitung, di-grep, atau diamati, ia tidak berada di sini.
++ - **Garis dasar diberi tanggal.** Angka bergeser seiring pekerjaan berjalan; agen yang mengukur
++   ulang garis dasar harus memperkirakan pergeseran dan melaporkannya, bukan diam-diam memercayai
++   angka yang usang.
++ - **Horizon bukanlah tanggal.** *Dekat* adalah himpunan kerja saat ini; *menengah* adalah apa
++   yang dibuka oleh horizon dekat; *jauh* mendekati keadaan akhir jalur itu. Kemajuan diukur
++   dengan kriteria, tidak pernah dengan kalender.
++ - **Status berada di
++   [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel).**
++   Berkas prosa menyebutkan apa dan mengapa;
++   `status.tel` — satu rekaman per butir, dapat dibaca mesin, ditulis dalam TEL — menyebutkan posisi
++   setiap butir. Prosa tidak pernah mengklaim penyelesaian; prosa menautkan.
+
+@ 0 12 0 0784a4e159f446670750dceae9e6274f
++ - Identifier butir adalah jangkar yang stabil; kutiplah identifier itu (`core-3`, `dist-2`)
++   alih-alih menggambarkan pekerjaan dalam prosa.
++ - Verifikasi setiap klaim kemajuan dengan menjalankan perintah `Done when:` milik butir itu; jangan
++   pernah memercayai prosa atau ingatan di atas output perintah itu. Ukur ulang garis dasar sebelum
++   mengandalkannya dan laporkan pergeserannya.
++ - Baca
++   [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel)
++   untuk status terkini; perbarui berkas itu dalam commit yang sama dengan pekerjaan
++   yang dijelaskannya.
++ - Ketika sebuah butir peta jalan mengubah API publik, ikuti konvensi instruksi migrasi yang
++   didefinisikan oleh `dist-2` di `doc/standards/migration.md` — konvensi itulah yang membuat "API berubah dengan
++   bebas" dan "kode tetap berfungsi" dapat berjalan bersama.

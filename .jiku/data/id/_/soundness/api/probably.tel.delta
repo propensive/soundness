@@ -1,0 +1,2079 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 15a79ecf9193b41d08b338a67c1c74b4
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 18a73cbf36db49000b31a7ff44697573
++ info   framework tes: suite tes sebagai nilai, asersi dengan kontras struktural, dan stream peristiwa bertipe untuk host
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 16e72a68d9901b151609bd1b2aec7caa
++     _Probably_ adalah framework tes milik Soundness. Sebuah tes adalah **nilai**: `test(m"…")`
++     menamainya, blok di bawahnya menghasilkan sebuah hasil, dan `assert`, `check`, atau
++     `matches` menyatakan apa yang harus berlaku pada hasil itu. Asersi kesamaan yang gagal
++     dilaporkan bukan sebagai dua `toString`, melainkan sebagai **kontras** struktural antara
++     nilai yang diharapkan dan nilai yang teramati (`Juxtaposition` milik chiaroscuro), dan
++     setiap hasil meninggalkan suite sebagai `TestEvent` bertipe, sehingga sebuah host dapat
++     menampilkan eksekusi itu sesuka hatinya.
+
+% 2 1 0 1d7a38919fdae0941821c2d44d56d552
+
+% 3 1 0 1f3524100f14ef5b0ada9b3fcfff6983
+
+% 0 1 0 09d36b8a1c1202c71cd9e02bf572e5a8
+
+% 0 1 0 0a9de0b62369958e032f3dc0052472d9
+
+% 0 1 0 11c97151aafb539d10219f1e737f28c0
+
+% 0 1 0 0505914d45a7d63910e10da63e9d8742
+
+% 0 1 0 08276fd2a86277760ab4e293cb8aacaf
+
+% 1 1 0 0578abe7559af877164177e31345002f
+
+% 0 1 0 18404f8d39f8a64c10a601eb2ab4cb0c
+
+% 0 1 0 118b4f55d30a236a010ea49dde1ffdcc
+
+% 0 1 0 18b42bd6d5c7ad900151e8cb76790d6b
+
+% 1 1 0 15f2df14b6470ca10cd59efda6cee03b
+
+% 1 1 0 08d13d5edb07f3c21c10bdb014ca60ef
+
+@ 0 8 0 061fc18794c4faaa1c2ee716b7483f9e
++     Sebuah `Suite` **bukan kelas main** dan tes-tesnya tidak memiliki `main`: plugin kompiler
++     beneficence mencantumkan setiap objek `Suite` di `META-INF/services/probably.Suite`, dan
++     setiap tes di `META-INF/probably/tests`, dan runner `fume` menemukan suite dari indeks-indeks
++     itu pada classpath yang telah dibangun, menjalankan masing-masing melalui `Suite#invoke`
++     dengan sebuah sink peristiwa, dan menampilkan `TestEvent`-nya. Komponen `events` membawanya
++     melintasi batas classloader sebagai frame BinTEL berawalan panjang (`Streamer`), atau keluar
++     dari JVM terpisah (`Standalone`). Repositori yang menginginkan titik masuk `java` biasa
++     untuk CI menulis `Suite.main(arguments, Tests)`, yang mencetak satu baris per tes yang
++     selesai dan keluar dengan status suite-suite itu.
+
+@ 0 1 0 0031065f2dc8fd2d136cbcd30c9214d4
++     Bagian-bagiannya, dari permukaan ke bawah:
+
+@ 0 22 0 141e2eed77dcc3781e901145a7fb9def
++     - **Mendeklarasikan**: `test`, `suite`, `impromptu`, dan `aspirationally` adalah fungsi
++       tingkat paket; masing-masing memerlukan `Testable` dalam cakupan (milik `Suite` itu
++       sendiri, milik blok `suite`, atau milik blok `impromptu`) dan, untuk melakukan asersi,
++       sebuah `Runner`. Sebuah tes dapat membawa moniker yang stabil (`n"square"`) dan tag
++       (`n"slow"`), keduanya literal `n"…"` yang diperiksa pada waktu kompilasi terhadap plane
++       penamaan `Probing` dan `Tagging`.
++     - **Melakukan asersi**: `Test#assert` dan `Test#check` adalah makro yang menemukan
++       `Runner` dan `Inclusion` untuk tipe laporannya, menjalankan badan tes, dan mencatat sebuah
++       `Verdict`. `assert` menuntut badan yang **murni** (yang tidak menutup kapabilitas apa
++       pun), yang memungkinkan runner berantrean (`--workers=<n>`) menjalankannya di thread
++       worker; `check` menerima badan apa pun, menjalankannya secara inline, dan mengembalikan
++       nilainya. Keduanya tidak me-resolve apa pun tentang bagaimana sebuah kegagalan akan
++       ditampilkan: asersi yang gagal didiagnosis sesudahnya, dan hanya jika host memintanya
++       (`--diagnose=…`; lihat `Diagnosis`).
++     - **Menyebarkan**: `Test.Id#over` menjalankan satu tes sekali per nilai sebuah `Axis` (atau
++       per kombinasi dua sumbu), dengan mencatat setiap putusan pada koordinat itu dari satu tes
++       bernama.
++     - **Menjalankan**: sebuah `Runner` dibangun dari `Selection` (diurai dari term baris
++       perintah: hash, moniker, glob, `kind:`, `tag:`, `not:`, batasan sumbu, `--list`,
++       `--scale=`, `--workers=`) dan sebuah `Reporter`; `Reporter.report` mengakumulasi sebuah
++       `Report`, yaitu pohon `Entry` yang sel-selnya memuat `Run` berisi `Metric`, dan
++       mengeluarkan setiap datum sebagai `TestEvent`.
++     - **Mengukur**: `Benchmark`, `Strain`, dan `Hotspots` adalah hasil dari tiga jenis yang
++       diukur waktunya (benchmark, tes stres, profil, dideklarasikan melalui pustaka sedentary),
++       masing-masing dengan `Inclusion[Report, …]` yang mencatatnya sebagai metrik pada sebuah
++       koordinat.
+
+@ 0 11 0 1c329d577e48e36b0a7ab042056c9d59
++     Pustaka ini memiliki empat komponen. `probably.core` (JVM, Scala.js, dan Scala Native)
++     memuat segalanya kecuali `Suite` dan format transmisi; `probably.cli` menambahkan `Suite`;
++     `probably.events` menambahkan `Streamer` dan `Standalone`, framing BinTEL untuk stream
++     peristiwa bagi host; dan `probably.diagnosis` (hanya JVM) menambahkan `Dissector`, mesin
++     yang mendiagnosis asersi yang gagal, dan bersamanya dependensi pada kompiler. Semuanya
++     diekspor ke payung `soundness` kecuali `probably.Tag`, yang namanya di sana adalah tag
++     HTML milik honeycomb: tulis `probably.Tag` ketika tipe itu harus dinamai (tag biasanya
++     ditulis sebagai literal `n"…"`). Kosakata pemeriksaan hypotenuse — `===`, `!==`, `+/-`,
++     `±`, `Checkable`, dan `Tolerance` — diekspor ulang di sini agar `import probably.*` tetap
++     menyediakannya. Paket pilihan `harnesses` dan `decimalizers` memuat given yang diimpor
++     berdasarkan nama, karena `import probably.*` tidak mengimpor given.
+
+@ 0 4 0 05b331b9c42a29a9199cdbad6f492d1b
++     Sebuah listing (`--list`, yang merupakan cara host menganggarkan sebuah eksekusi sebelum
++     menyiapkan apa pun) mengeksekusi seluruh `run()`: badan `assert` dilewati jika tidak
++     terpilih, tetapi setiap badan `check` dijalankan, begitu pula setiap pernyataan di antara
++     tes, sehingga `val` yang hanya dikonsumsi di dalam badan tes sebaiknya dibuat `lazy`.
+
+% 0 1 0 16c984898692604517e2e92b3c9518f9
+
+% 0 1 0 16df343634c20762131a5431b1cbb45e
+
+% 0 1 0 190bcb346d1952440bc4c807d0b1fbe7
+
+% 0 1 0 0d64ecec458e8b390962c97835796ad3
+
+% 0 1 0 15e2503a0704dd491d66f83e9ee832f3
+
+% 0 1 0 190bc98bfc70b6331251f026351307c2
+
+% 0 1 0 179c3dfbc1570928005eea298ec5f5b9
+
+@ 0 1 0 0396e174688c5fe414874cf960bd781e
++ entry .test   mendeklarasikan sebuah tes menurut deskripsinya, dengan moniker dan tag opsional
+
+% 1 1 0 0c4750caa41b96861196c632a5407ca2
+
+@ 0 6 0 0b0be6a9076f1b730e4bdf5dce21ecb7
++       `test(m"…")` membuat `Test.Id` dari sebuah deskripsi, `Testable` dalam cakupan (yang
++       menyatakan suite tempat tes itu berada), dan `Codepoint` panggilan itu; menerapkan id itu
++       pada sebuah blok menghasilkan `Test`, yang kemudian dijalankan oleh `assert`, `check`,
++       atau `matches`. Deskripsi dapat diikuti tag, `test(m"fetches", n"slow", n"network")`,
++       yang dipakai sebuah seleksi untuk menerima atau mengecualikan tes itu; masing-masing
++       adalah literal `n"…"` yang diperiksa terhadap aturan `Tagging` (karakter identifier dan
++       `-`).
+
+@ 0 3 0 02d32ba03b95b4d00980ad1ef4fe88ad
++       Bentuk kedua menamai tes dengan sebuah **moniker** lebih dulu, `test(n"square", m"square a
++       number")`: identifier Java yang diperiksa pada waktu kompilasi, yang merujuk tes itu
++       secara stabil dalam seleksi dan grafik, bagaimanapun deskripsinya diubah kata-katanya.
+
+% 2 1 0 1a6af09365070626199d9b4e9d11aafc
+
+% 3 1 0 007cfff478f7dca51ef06a8484b907c8
+
+% 4 1 0 1a2417821f775aa514ad0460d37db985
+
+% 6 1 0 0afc5dadde2ab76914688ce5b875a7ba
+
+% 3 1 0 0e3d1025a1b9fe2a08c61a7d1bd0f955
+
+% 0 1 0 06bc1580fb355db00b9a50251b94e31d
+
+% 0 1 0 069fce817e4dbb721f7617d49701e953
+
+% 1 1 0 17556d1a7b9e6f2a13015103bafef6e2
+
+@ 0 5 0 0744daeca4d82a1a06a4a8cf756c6ddd
++       Sebuah `test` tanpa `Testable` dalam cakupan adalah galat kompilasi, _a test must be
++       declared for a Suite — in its body, or in a method taking `(using Testable of "<the
++       suite's name>")` — or inside an `impromptu` block_. Metode yang mendeklarasikan tes untuk
++       sebuah suite menamai suite itu menurut id-nya, `def numbers()(using Testable of
++       "parser"): Unit`, atau bersifat generik pada topiknya, `[topic <: Label](using Testable
++       of topic)`.
+
+% 1 1 0 042692cf66a94da01ffac212e000814a
+
+% 1 1 0 07bb8c49fdc4f1dc1c67a2a258627c89
+
+% 0 1 0 1c9aea237a4092c70d819bcb4ed03ce2
+
+@ 0 1 0 0bf66ced2c94a445150b49bfda84d40a
++ entry .suite   mengelompokkan tes di bawah sebuah nama, sebagai suite bersarang dari suite dalam cakupan
+
+% 1 1 0 1f877c65f81c7b0c0646785c16ef1555
+
+@ 0 6 0 1fec6b17fe6578a10d8df0f1b07fbf5b
++       `suite(m"Numbers") { … }` mendeklarasikan sebuah grup: blok itu dijalankan dengan
++       `Testable` baru bertopik sama dengan yang melingkupinya, sehingga tes-tes di dalamnya
++       termasuk dalam grup itu, yang termasuk dalam suite, dan path-nya
++       (`parser/Numbers/a decimal integer parses`) serta id-nya mencerminkan hal itu. Ia
++       memerlukan `Testable` yang melingkupinya, sebuah `Runner` (yang memasuki grup itu dan
++       melaporkan awal dan akhirnya), dan sebuah `Codepoint`. Bentuk kedua memberi grup itu
++       sebuah moniker, `suite(n"numbers", m"Numbers")`.
+
+@ 0 4 0 079832ad22bb64d702daf9205d859b49
++       Sebuah grup selalu dimasuki, apa pun seleksinya: badannya murah, dan memangkas menurut
++       nama akan menggagalkan seleksi menurut hash atau moniker atas tes-tes di dalamnya. Dengan
++       runner berantrean, peristiwa `SuiteEnded` milik grup itu ditahan hingga asersi terakhir
++       yang diantrekan di dalamnya selesai.
+
+% 1 1 0 11d26f283887ab9d17b2f1b4b2c25bfc
+
+% 1 1 0 1d7da67f3428d33715438001e93e43f0
+
+@ 0 1 0 02851ccdab783e5e1ef23fb81e1e9b28
++ entry .impromptu   menerima tes yang tidak dideklarasikan secara statis oleh `Suite` mana pun
+
+% 1 1 0 0581ab007e2b2fd71c490002d0fa712f
+
+@ 0 7 0 14dcf23321fa28ef00032e4b356d2b86
++       Tes yang dibuat sebuah program sambil berjalan — satu per berkas dari korpus kesesuaian —
++       atau tes yang dijalankan pada `Runner` milik pemanggil sendiri, di luar suite mana pun,
++       dideklarasikan di dalam blok `impromptu`. Di dalamnya `test`, `suite`, dan sisanya
++       bekerja seperti biasa, diatribusikan pada posisi `Testable` di sekitarnya jika ada
++       (`Testable.detached` jika tidak), tetapi topik `Testable`-nya adalah `Impromptu`,
++       sehingga plugin beneficence tidak menyertakannya dalam indeks tes yang ditulisnya, dan
++       sebuah host baru mengetahuinya saat tes-tes itu berjalan.
+
+% 2 1 0 1e05c73a04d240cb09257c624cf35e56
+
+% 3 1 0 04895e28117a6adc18de006bcc15e71b
+
+% 5 1 0 16210dc211f877f61a317c30328c0c0f
+
+% 6 1 0 0fa794e4bdab66f20fb6e9d89b3009f7
+
+% 2 1 0 0477f7f55aa1d53116502438a40f92c8
+
+% 0 1 0 019cca88fb1057ab06c87cbfaf2c7060
+
+% 0 1 0 1f189306eee82e1107369672921dbbc3
+
+% 1 1 0 093f76ef9c76c5e81402baf1b625a262
+
+@ 0 1 0 06749a2d6759d35f0f9cd76aaa33413b
++       Hasil blok itu dikembalikan, sehingga `impromptu(test(m"probe"))` adalah sebuah `Test.Id`.
+
+% 1 1 0 1509a6c5a6d15600188c3274fe2a5903
+
+% 1 1 0 1f01927154ada7e70004cd1567d63a07
+
+@ 0 1 0 127f99ae33b7ffa80a9aba8ffb78d1f1
++ entry .aspirationally   mencatat setiap asersi di dalam blok sebagai aspirasi, tidak gagal dan tidak dilupakan
+
+% 1 1 0 1892b6fbe691ba8a1d157dd9ea07f072
+
+@ 0 7 0 14f800edbc1dde000e3c35bc753e6645
++       Tes yang *seharusnya* lulus tetapi diketahui belum lulus ditulis seperti tes lainnya, di
++       dalam blok `aspirationally`. Setiap putusan di dalamnya dicatat sebagai
++       `Verdict.AspirePass` atau `Verdict.AspireFail` (dan eksepsi sebagai `AspireFail`),
++       sehingga eksekusi tidak gagal karenanya, dan sebuah host melaporkannya secara tersendiri
++       begitu tes itu mulai lulus. Blok itu melihat pandangan `Runner.Aspirational` dari runner
++       kontekstual, yang berbagi state dan laporannya dan hanya berbeda dalam cara putusan
++       dicatat; aspirasi yang murni diantrekan seperti asersi lainnya di bawah `--workers`.
+
+% 2 1 0 1bb955e3187bf21f14affec3f14bc6bd
+
+% 3 1 0 1ae2bd8c24ec666f1a28b06de605817c
+
+% 5 1 0 09b947f69921150f10529640dff1a711
+
+% 6 1 0 0cd32a79ff66034d04e52bc469dd882a
+
+% 0 1 0 0c52cf27a569c90e08e13e2d3afc08bf
+
+% 0 1 0 14561097192d2e010b785e01cfe1c933
+
+% 0 1 0 0fd1b8e0e27c94fd13988a6697ee292e
+
+% 0 1 0 12b2bd9689dcddfb1249c094dcdfb35d
+
+% 1 1 0 184e366e8f3209d609e0ca70bf4c9679
+
+% 1 1 0 0b19f1f1cb4922ea1e8bc98ea62d80c7
+
+% 1 1 0 0d33ed41d59ace62024d548c094f0fdb
+
+@ 0 1 0 110367fc5461f162198391248b58df8c
++ entry .Suite   suite tes: objek dengan judul, id, dan badan `run()`, yang dijalankan host melalui `invoke`
+
+% 1 1 0 0eb5a2efc1a492c71018ee005deb1036
+
+@ 0 6 0 0039e783f9e955671f0be398d541ffe6
++       Sebuah `Suite` adalah unit yang dijalankan host. Ia adalah `object` yang memperluas
++       `Suite(id, title)` atau `Suite(title)` yang badan `#run`-nya mendeklarasikan tes, dan ia
++       **bukan kelas main**: plugin beneficence mencatat setiap objek `Suite` di indeks
++       `META-INF/services/probably.Suite` milik jar, dan runner fume menemukan suite di sana,
++       menjalankan masing-masing melalui `#invoke` dengan sebuah sink peristiwa, dan menampilkan
++       stream `TestEvent`. Suite itu sendiri tidak menampilkan apa pun.
+
+% 2 1 0 11e9cb92c4e501910106f08a0588cac4
+
+% 3 1 0 02ab662639b691a31f4af379bbc564ed
+
+% 4 1 0 152ae1da069417491a06650c5fa956b1
+
+% 0 1 0 0e636f17610c418313f06ee6ac052dd8
+
+% 1 1 0 101e6f126de9c9621f147f64b5f699d3
+
+% 0 1 0 1dee046c3f7e7eee1b4f98799669803c
+
+% 0 1 0 005b58f2c611d8f71d8eb69bf426213c
+
+% 0 1 0 1109e2c89bad9009186e40f8aa1590eb
+
+% 0 1 0 18d2279a23523aed01989e084081c5b1
+
+% 1 1 0 1c221e79f8b55aea0e77df640291aa49
+
+@ 0 8 0 17dea4705b6e74a5145cddb7125a32a0
++       Sebuah suite memiliki **judul** dan **id**. Id adalah nama yang dikenal oleh seleksi dan
++       path, dan diberikan sebagai literal string sebelum judul, atau diturunkan dari judul oleh
++       `.derive`: `Suite(m"Honeycomb Tests")` memiliki id `honeycomb-tests`. Id yang diberikan
++       juga merupakan tipe `Topic` milik suite: di dalam badannya, `Testable` kontekstual adalah
++       `Testable of "parser"`, setiap blok `suite` meneruskan topik itu, dan metode yang
++       mendeklarasikan tes untuk suite itu menyatakannya dengan `(using Testable of "parser")`.
++       Suite dengan id turunan memiliki topik `Derived`, yang tidak sama dengan literal apa pun,
++       sehingga tes-tesnya ditulis di dalam badannya atau di dalam metode yang generik pada
++       topiknya.
+
+@ 0 5 0 17117f8d92c966ba125d65264ec612cf
++       Sebuah suite adalah `Testable` (namanya adalah judulnya, `key`-nya adalah id-nya) dan
++       menyediakan dua given untuk badannya: `#testable`, pandangan murni atas dirinya sendiri,
++       dan `#runner`, runner dari invokasi saat ini. Sebuah host dapat menginvokasi sebuah suite
++       berapa kali pun melalui satu classloader: setiap `#invoke` memasang runner baru, dan
++       `#runner` bersifat `inline` sehingga setiap asersi membaca runner yang sekarang.
+
+@ 0 2 0 1311ad80e0455b9102920548b164baaa
++       Untuk CI, atau host yang terlalu lama untuk membaca skema peristiwa jar, `.main` dan
++       `.run` adalah titik masuk biasa: `main` milik objek tes sendiri adalah
++       `Suite.main(arguments, Tests)`.
+
+% 1 1 0 1a9404b7e600a127095c57efa1171557
+
+% 1 1 0 024ca385db0ea80b0f2ea8b8c3b3c45b
+
+% 1 1 0 142cb7662f0b21a80b1dd71cb9e0654f
+
+% 1 1 0 0d0c1e21ae9d50cc1e1fc6ad8250aa1f
+
+@ 0 9 0 0d3e1562c0e5a6b0187050ad071b1f14
++   entry .Derivation   bukti yang menetapkan topik suite yang hanya berjudul sebagai `Derived`
++       `Suite(title)` memiliki parameter tipe yang tidak dibatasi oleh hal lain; satu-satunya
++       instans `Derivation`, `.derivation`, adalah `Derivation[Derived]`, yang memberi suite
++       semacam itu topik `Derived`. Bukan sesuatu yang ditulis pengguna.
++   entry .derivation   given `Derivation[Derived]`, dalam cakupan implisit
++   entry .derive   id yang diturunkan dari sebuah judul: huruf kecil dan digit, dengan `-` di antara deretnya
++       Setiap deret berisi apa pun selain huruf atau digit menjadi satu `-`, tanpa ada di kedua
++       ujung, dan `suite` jika tidak ada yang tersisa: `Suite.derive(t"Honeycomb Tests")` adalah
++       `honeycomb-tests`, dan `Suite.derive(t"  y\"…\" interpolator (v2) ")` adalah
+
+% 0 1 0 1be2944eb9069c8e11bd75b6a836c9f1
+
+@ 0 7 0 05f03400528380631daa8b50bd1b6caa
++   entry .run   menjalankan suite dengan laporan teks biasa pada `Stdio` dalam cakupan, dengan menjawab statusnya
++       `Suite.run(arguments, suites*)` menginvokasi setiap suite dengan argumen-argumennya (term
++       seleksi, dipisahkan spasi atau baris baru; teks kosong berarti semua), dengan mencetak
++       `[pass] parser / Numbers / a decimal integer parses` per tes yang selesai, sebuah
++       `DetailMessage` atau `expected:`/`found:` dari sebuah `DetailCompare` di bawahnya,
++       `suite threw: …` untuk eksekusi yang dihentikan, dan akhirnya `3 passed, 1 failed`. Ia
++       mengembalikan status terburuk: 0 lulus, 1 ada kegagalan, 2 sebuah suite melempar. Ia
++       memerlukan `Stdio`, seperti `stdios.javaLangSystemStdio`.
+
+% 2 1 0 1ed1210949b568bc05ff46dc20aff95b
+
+% 3 1 0 1231d90ccd896808149de3517a1884f9
+
+% 0 1 0 1d0b2713fa1789c10c19a076366533d2
+
+% 2 1 0 05e4428ed03bf51f0686e343c2fc9fec
+
+% 0 1 0 097fba90868731c313f59422748889f5
+
+% 0 1 0 1ca744e6b3cde6050bd25e43aa9d5004
+
+% 1 1 0 1bc4d70fff214b32175b2a4b4e875f38
+
+@ 0 13 0 0a321758a2f4a9f5036c83cba6feb051
++   entry .main   titik masuk `java` untuk sebuah objek tes: menjalankan suite-suite, lalu keluar dengan statusnya
++       `Suite.main(arguments, Tests)` adalah `.run` atas `Stdio` standar, diikuti oleh
++       `Exit(status).terminate()`. Objek tes yang ingin diluncurkan sebagai `java -cp …
++       Tests` mendefinisikan `def main(arguments: Array[String]): Unit = Suite.main(arguments, Tests)`;
++       host seperti fume tidak pernah membutuhkannya.
++   entry #Topic   topik suite: id-nya sebagai tipe literal, atau `Derived`
++   entry #workers   berapa banyak worker yang boleh menjalankan asersi berantrean milik suite ini, ketika host memakai antrean sama sekali
++       Dengan `--workers=<n>`, runner memakai yang lebih besar antara jumlah milik host dan nilai
++       ini; default-nya, 1, mempertahankan urutan deklarasi. Timpa nilai ini dalam suite yang
++       asersi-asersi murninya boleh berjalan berdampingan. Hanya asersi yang telah diverifikasi
++       murni oleh kompiler yang diantrekan, sehingga tidak ada yang dicakup oleh blok-blok suite
++       dapat dibagikan antar-worker, tetapi efek yang tidak dilacak pemeriksa (I/O JDK mentah,
++       properti sistem, pustaka yang terikat pada thread) tetap menjadi tanggung jawab suite
++       itu sendiri.
+
+% 2 1 0 09d18066f3398b8d1133e6ffe7526b39
+
+% 3 1 0 01ff550f55e7904f1af7c38fb4697b81
+
+% 4 1 0 0c91b8008771f7c4062ad6f5066e417c
+
+% 0 1 0 0a2666563368cab1123dd9c74af4e90a
+
+% 0 1 0 1fbc55b5c0b08de000d4d2c3cf2357fb
+
+% 0 1 0 1d6fc7b78ec9508d170ad8e41df010ce
+
+% 1 1 0 061691119e5e2ff814163b68255441ad
+
+@ 0 26 0 008c00f5c78383b81a872eeda83fd3e6
++   entry #runner0   runner dari invokasi saat ini, diganti oleh setiap `invoke`
++       State per eksekusi. Ia adalah `var` publik hanya agar `#runner` dapat berupa
++       `inline given` yang membacanya; badan suite menjangkau runner melalui `#runner`, dan host
++       melalui `#invoke`.
++   entry #runner   given `Runner[Report]` yang dipakai badan suite untuk melakukan asersi
++       Inline, sehingga setiap summon membaca runner yang *sekarang*: alias yang dimemoisasi akan
++       mempertahankan runner pertama yang pernah dilihat sebuah suite, yang salah untuk suite
++       yang diinvokasi lebih dari sekali dalam satu classloader, oleh host yang menjalankan
++       beberapa suite melalui satu loader, atau oleh suite lain yang menginvokasinya sebagai
++       suite bersarang.
++   entry #testable   given `Testable of Topic` yang menjadi sasaran deklarasi tes di badan suite
++       Pandangan `Testable` yang murni atas suite itu alih-alih suite itu sendiri, yang
++       menangkap runner-nya dan karena itu merupakan kapabilitas. Kesamaan `Testable` bersifat
++       struktural (nama dan induk), sehingga pandangan itu dapat dipertukarkan dengan suite di
++       mana pun tes dikelompokkan atau dilaporkan.
++   entry #run   badan suite: tempat tes-tesnya dideklarasikan
++       Abstrak; setiap pernyataan di dalamnya dijalankan pada setiap invokasi, termasuk invokasi
++       `--list`, sehingga nilai yang hanya dikonsumsi di dalam badan tes sebaiknya
++       dideklarasikan `lazy`.
++   entry #apply   menjalankan badan suite sebagai suite bersarang dari runner dalam cakupan
++       `Tests()` di dalam badan suite lain memasuki suite ini sebagai grup dari suite itu, pada
++       runner milik pemanggil, yang menjadi `#runner` suite ini selama berlangsung.
++   entry #invoke   menjalankan suite dengan sebuah sink peristiwa dan mengembalikan status keluarnya
++       `invoke(arguments, sink)` mengurai argumen-argumen sebagai `Selection` (term yang
++       dipisahkan baris baru dalam satu `Text`, teks kosong berarti tidak ada), memasang runner
++       baru yang laporannya mengeluarkan setiap datum sebagai `TestEvent` melalui `sink`,
++       menjalankan `#run`, menguras asersi yang diantrekan, dan mengembalikan 0 (lulus), 1 (ada
++       kegagalan), atau 2 (suite melempar, setelah peristiwa `RunTerminated`). Stream berakhir
++       dengan `RunCompleted`; seleksi yang tidak menerima apa pun mengeluarkan `NothingMatched`
++       lebih dulu.
+
+@ 0 4 0 068864593521d8e21e1e22e0a4810320
++       Dengan `--list` di antara argumen, tidak ada yang dijalankan: penelusuran mencatat apa
++       yang diterima seleksi dan mengeluarkan satu `TestScheduled` per tes yang diterima, dengan
++       jenis, perkiraan waktu pengukuran, tag, dan sumbunya, yang merupakan cara host
++       menganggarkan sebuah eksekusi sebelum menyiapkan apa pun.
+
+% 2 1 0 1b250c8c524caf0113bdc1a0556a9906
+
+% 3 1 0 10a4b421fd36d3b10eb6104a0c0b07e9
+
+% 5 1 0 1528ae978e0fe1ec1862c8b2f8471d54
+
+% 1 1 0 14cb300d1f86823b10489eedc776d05f
+
+% 0 1 0 1a4360cdcc1239691068da04b017d244
+
+% 0 1 0 1e92350ae479102d133dcaef0ae2ff4c
+
+% 0 1 0 04a6cbcba78d64a419bc4e8671c2710e
+
+% 0 1 0 1e046f71bcfda4f81a90d87f37ba26d0
+
+% 1 1 0 0a42ed35f4dd2c490a674d74a935329f
+
+@ 0 2 0 03359035ed7417dc182402e7e55ac254
++       Sink adalah fungsi murni (`TestEvent -> Unit`) dan dapat dipanggil dari thread worker di
++       bawah `--workers`, sehingga ia harus aman dipanggil secara konkuren.
+
+@ 0 1 0 00c52d6d6c04e3d815ecaab445e3223d
++ entry .Testable   tempat tes dilekatkan: sebuah `Suite`, grup `suite`, atau blok `impromptu`
+
+% 1 1 0 15bf09be10c654cd0efdfeada1a2c0ef
+
+@ 0 7 0 1b20fdfbdd77398704f7c48df2484550
++       Setiap deklarasi `test` dan `suite` menerima `Testable` sebagai parameter kontekstual,
++       yang menyatakan tempat tes itu berada; `#Topic`-nya menyatakannya secara **statis**: id
++       literal dari `Suite` yang menjadi sasaran deklarasi tes itu (`Testable of "parser"`), yang
++       diteruskan oleh setiap grup `suite` di dalamnya; `Derived` untuk suite yang id-nya
++       diturunkan dari judulnya; atau `Impromptu` untuk tes yang hanya diketahui dengan
++       menjalankannya. Karena itu kompiler menolak tes yang tidak berada di mana pun, dan plugin
++       beneficence, yang membaca topik dari setiap deklarasi yang dikompilasinya, mencantumkan
++       tes setiap suite tanpa menjalankan apa pun.
+
+@ 0 4 0 0862453795c4053401843fcc97912535
++       Sebuah `Testable` memiliki `#name` (sebuah `Message`), `#parent` opsional, `#moniker`
++       opsional, dan, untuk sebuah suite, `#key` (id-nya). Kesetaraannya struktural — nama dan
++       induknya — sehingga dua nilai yang dibangun pada baris berbeda untuk posisi yang sama dalam
++       hierarki adalah setara, dan `Test.Id#id` adalah fungsi dari teks nama-namanya saja.
+
+% 2 1 0 0b220132041f9e69078c141bc829eb23
+
+% 3 1 0 0068f9994aeafa1700325faff86cf5af
+
+% 0 1 0 1a82537c8ccbfded0549558574f81c20
+
+% 0 1 0 025f170ab08f18ff0998d6e2ee0e45b5
+
+% 0 1 0 1205b6ccf06baff904b0685e67322ccf
+
+% 1 1 0 03624fa2b3b5e86f0718eb713fba68e3
+
+% 1 1 0 06a5c0ce3df87dea0bacc76394a86da9
+
+% 1 1 0 18c37e73bebb2c100500983de13d0c8b
+
+% 1 1 0 1886e396d31f391d132c91db01de766e
+
+% 0 1 0 0aadd1e1bfcc1f6e173418802d748fa1
+
+@ 0 2 0 01144bfdcd317d9b0fea0e465d8cf6f5
++   entry .orphan   galat kompilasi untuk sebuah `test` tanpa `Testable` dalam cakupan
++       Teks anotasi `@missingContext` pada parameter setiap deklarasi: _a test
+
+% 0 1 0 0da547da681bba050490062d582ef479
+
+% 0 1 0 03a61b6f1ec0f6c11fb771ec370aac6a
+
+@ 0 18 0 1e41037514b5d3dd085f4925989ad18c
++   entry .of   membuat `Testable of topic` dari sebuah nama, dengan induk, moniker, dan kunci opsional
++       `Testable.of[topic](name, parent, moniker, key)` memerlukan sebuah `Codepoint`, yang
++       menandai tempat ia dideklarasikan. `suite` menggunakannya untuk membuat `Testable` setiap
++       grup dari yang melingkupinya.
++   entry .impromptu   posisi yang sama dalam hierarki seperti sebuah `Testable`, dengan topik `Impromptu`
++       Untuk tes yang tidak secara statis diatribusikan ke `Testable` yang diberikan: `impromptu`
++       membangun konteks bloknya dengan cara ini, sehingga tes impromptu dilaporkan pada posisi
++       suite di sekitarnya, tetapi tidak ada dalam indeks.
++   entry .detached   tempat tes `impromptu` berada ketika tidak ada `Testable` yang melingkupi bloknya
++       Sebuah `Testable of Impromptu` akar bernama `impromptu`, dan nilai yang di-bind sebagai
++       given ketika tes dijalankan di luar suite mana pun, seperti yang dilakukan REPL atau
++       tutorial.
++   entry #Topic   suite tempat tes-tes itu berada, sebagai tipe: id literal, `Derived`, atau `Impromptu`
++   entry #name   judul suite atau grup
++   entry #moniker   moniker stabil grup, jika grup itu diberi moniker
++   entry #key   id sebuah suite, sebagai teks; `Unset` untuk grup
++       Berbeda dengan moniker, id tidak harus berupa identifier Java (`html-5` adalah id), sehingga
++       id berupa teks biasa, dan seleksi yang menyebutnya dapat diurai sebagai glob.
++   entry #parent   grup atau suite tempat yang satu ini berada, atau `Unset` untuk akar
++   entry #id   `Test.Id` dari suite atau grup itu sendiri: yang dipakai oleh path dan node laporan untuk mengenalinya
+
+@ 0 4 0 1325b7623eaa2199007c113a40c012d6
++ entry .Impromptu   topik sebuah `Testable` yang tesnya tidak diatribusikan ke sebuah `Suite` pada waktu kompilasi
++     Sebuah `Label` opaque yang tidak sama dengan literal apa pun: tes yang dideklarasikan di bawah
++     `Testable of Impromptu` (di dalam blok `impromptu`, atau untuk metode yang menerima
++     `(using Testable of Impromptu)`) hanya dikenal dengan menjalankannya, dan tidak ada daftar
++     yang dibuat tanpa menjalankan suite yang mencakupnya.
+
+@ 0 5 0 1142414bf30122871e28217f5e1b744c
++ entry .Derived   topik sebuah suite yang id-nya diturunkan dari judulnya
++     Sebuah `Label` opaque yang tidak sama dengan literal apa pun, seperti `Impromptu`, sehingga
++     tes dari `Suite(m"Jacinta tests")` hanya dapat dideklarasikan di tempat `Testable` miliknya
++     sendiri berada dalam cakupan — badannya — atau dalam metode yang generik pada topiknya,
++     `[topic <: Label](using Testable of topic)`. Suite yang diberi id memiliki id itu sebagai
++     topiknya.
+
+@ 0 1 0 1cd9e1c0228d2401022b9740adc87555
++ entry .Test   tes yang dideklarasikan beserta badannya, siap untuk di-assert, diperiksa, atau dicocokkan
+
+% 1 1 0 10cdbdda22643e6517966343c09534bd
+
+@ 0 3 0 18dbcef5e891101c0ebba8291a31444a
++       Sebuah `Test[result]` memasangkan `Test.Id` dengan `#action`, yaitu badan tes sebagai fungsi
++       dari `Harness` yang menjalankannya, dan dibuat dengan menerapkan `Test.Id` pada sebuah
++       blok: `test(m"…")(body)`. Ekstensi pada objek pendamping (companion) adalah tiga cara untuk
++       menjalankannya:
+
+@ 0 10 0 1cff00a92a3a624a092b069bcc7608cf
++       - `.assert(predicate)` menjalankan badan tes, menerapkan predikat, mencatat sebuah
++         `Verdict`, dan mengembalikan `Unit`. Badannya harus **murni** — tidak boleh menutup atas
++         kapabilitas apa pun (sebuah `Monitor` dari `supervise` yang melingkupinya, sebuah
++         `Online`, server yang sudah dijalankan) — karena runner berantrean dapat menjalankannya
++         pada sebuah worker setelah blok yang menjadi cakupan kapabilitas itu berakhir. Badan yang
++         memerlukan kapabilitas membuatnya di dalam dirinya sendiri, atau tes itu menjadi sebuah
++         `check`. Sebuah `assert` yang tidak terseleksi tidak pernah dijalankan sama sekali.
++       - `.check(predicate)` menerima badan apa pun, menjalankannya secara inline, mencatat
++         putusannya, dan **mengembalikan nilainya**, sehingga tes berikutnya dapat dibangun di
++         atasnya. Sebuah `check` yang tidak terseleksi tetap dijalankan (nilainya diteruskan),
++         tetapi tidak mencatat apa pun.
++       - `.matches { case … }` menegaskan bahwa nilai itu cocok dengan sebuah pola.
+
+% 2 1 0 00e812cc4835509c186994839fe0a40d
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 02673415149e3cd2086e02e3d5c1994a
++         label Sebuah tes adalah nilai yang bernama
+
+% 1 1 0 068d034c1bd349d30250e61d66fd6eef
+
+% 2 1 0 146bc98a616803790124c7772f4f2104
+
+% 4 1 0 1516ed574110415b0e9580b6f3991b02
+
+% 5 1 0 023312f6ba7753db1709d3792fff1178
+
+% 7 1 0 19ff268ef9a0e225175d73a0f23c61fa
+
+% 0 1 0 0400a891b63f5c23038995aecca0fb46
+
+% 1 1 0 11746f8389a0b6921a9b12f875292d29
+
+@ 0 1 0 00110fb8b7bd16d815ac92638f46b456
++         label Sebuah asersi mencatat putusan dan tidak mengembalikan apa pun
+
+% 1 1 0 12f07540d46b7d800346c18ce954f14b
+
+% 2 1 0 170be942ebb6ac5f0097e859cf3b5648
+
+% 3 1 0 03e3bcd7a718ae621ad2c9e47616d385
+
+% 5 1 0 0a9478c087a0d57f18c786121c0fc010
+
+% 6 1 0 161fb19c5cc56db00fe600091746a2e8
+
+% 8 1 0 0a1007f632c4827a15a348509fc6b76e
+
+% 0 1 0 0266961267021b3607e4916866b789e9
+
+% 1 1 0 1d18d388b25dd5fd1d2ed7470954ccea
+
+@ 0 1 0 1387fb6d50f0be011060cc42e9bdcf68
++         label Sebuah check mengembalikan nilai agar tes berikutnya dapat dibangun di atasnya
+
+% 1 1 0 04b49aaa56f2626912a0403f26c1dfbe
+
+% 2 1 0 1a65f73c0e32ba2411ffd5788600f124
+
+% 3 1 0 15d4353cc3c1abb009ddd30346bb08f1
+
+% 5 1 0 060ef5207dc249861038dbafd725b8a1
+
+% 6 1 0 0af84b0b6e2df7e503d9939dec9c13b5
+
+% 8 1 0 1ab03fa05f7bae6206722d37b67b0aba
+
+% 0 1 0 0b6e5c30591f88211c651d8607733a4f
+
+% 0 1 0 0e4b7df6c6778e3908963ec834ea559b
+
+% 1 1 0 08f6055ab353e18a09eee7ac91881732
+
+@ 0 1 0 10d7724afbe569ff10c08b1f646b0dac
++         label Kesetaraan yang gagal dilaporkan sebagai kontras, field demi field
+
+% 1 1 0 1cc98a39e8150ebd08a35ad4d4b8aaad
+
+% 2 1 0 13f79a07c4d860a917f4ba090cd8345d
+
+% 3 1 0 056300f5d837926f0fea3077aa032f6e
+
+% 5 1 0 1c76a96c1145f65d1117d2fbef28fc7b
+
+% 6 1 0 05fc5cb5d452a7d51e6a8b9c64525852
+
+% 8 1 0 0b6ec48ddfd450de1fb46dd17ba069bc
+
+% 0 1 0 0ea2eee90952a7141318367f6e8d2ecf
+
+% 0 1 0 166f47a2278e821a0bb53037a07bc712
+
+% 1 1 0 0d804373d0fae29e0efb0bb3e6a36883
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 12 0 09019798abe4575413c6e9c2ebe40079
++       Baik `assert` maupun `check` adalah makro yang menemukan `Runner` dalam cakupan (jika
++       tidak ada, terjadi galat kompilasi, _No `Runner` instance is available_) serta
++       `Inclusion[report, Verdict]` dan `Inclusion[report, Verdict.Detail]` untuk tipe laporannya.
++       Tidak ada hal lain yang di-resolve pada asersi: asersi mencatat tempat predikatnya ditulis
++       dan, hanya saat gagal, mengumpulkan variabel lokal yang ditutup oleh predikat itu. Predikat
++       yang gagal kemudian diserahkan kepada `Diagnostician` yang terpasang, jika eksekusi diminta
++       untuk mendiagnosis kegagalan; penjelasannya — sebuah `Verdict.Detail.Dissection` atas nilai
++       antara predikat, dan untuk kesetaraan sebuah `Verdict.Detail.Compare` atas kedua sisinya —
++       dicatat dan dipancarkan sebagai `TestEvent.DetailDissection` dan `TestEvent.DetailCompare`.
++       Badan yang melempar eksepsi mencatat
++       `Verdict.Throws`; predikat yang melempar eksepsi, `Verdict.CheckThrows`. Nilai yang
++       ditangkap dengan `Harness#capture` selama tes yang gagal dicatat sebagai
++       `Verdict.Detail.Captures`.
+
+% 1 1 0 0d9cf07f5adc422404acc29251562888
+
+% 1 1 0 00227d75aba64b8419b9cadb64f01567
+
+% 1 1 0 1ec124565bf3b65b0731f73feb850132
+
+% 1 1 0 10f675517d27b73613862b81c9e9c5a0
+
+% 1 1 0 079b9330fe7bf9d407b04fb552c13739
+
+@ 0 18 0 004e2db5df6f4860175effd17cb0104e
++   entry .assert   menjalankan tes murni dan mencatat apakah predikatnya terpenuhi; `assert()` mencatat bahwa tes itu dijalankan
++       Sebuah ekstensi pada `Test[test]`. `assert(predicate)` mencatat `Pass` atau `Fail` (atau,
++       di dalam `aspirationally`, `AspirePass`/`AspireFail`); `assert()` tanpa predikat lulus
++       setiap kali badannya selesai mengembalikan nilai. Badannya harus murni: dalam unit yang
++       diperiksa capture-nya, sebuah `Test` yang menangkap kapabilitas ditolak di lokasi
++       pemanggilan oleh pemeriksa capture, karena ekspansinya meneruskannya ke parameter bertipe
++       `Test[test]` yang murni. Hanya asersi yang telah diverifikasi murni oleh kompiler yang
++       dimasukkan ke antrean
++       di bawah `--workers`; asersi dari unit yang dikompilasi tanpa pemeriksaan capture dijalankan
++       secara inline, berurutan.
++   entry .matches   menegaskan bahwa nilai cocok dengan pola sebuah fungsi parsial
++       `test(m"…")(value).matches { case Some(_) => }` sama dengan `assert(pf.isDefinedAt(_))`.
++   entry .check   menjalankan tes apa pun secara inline, mencatat putusannya, dan mengembalikan nilainya
++       Sebuah ekstensi pada `Test[test]^`, sehingga badannya boleh menutup atas kapabilitas.
++       Nilainya dikembalikan untuk dipakai tes berikutnya; badan yang melempar eksepsi melemparnya
++       kembali setelah mencatat `Verdict.Throws`, karena tidak ada nilai untuk dikembalikan.
++       Sebuah `check` tetap dijalankan meskipun seleksi tidak menerimanya, dan juga di bawah
++       `--list`, sehingga komputasi panjang yang hanya diperlukan oleh asersi berikutnya
++       membebani setiap pembuatan daftar.
++   entry .Id   identitas sebuah tes: namanya, suite-nya, tempat ia dideklarasikan, serta moniker, tag, dan kuncinya
+
+% 1 1 0 02cc942834040e3a0d43abb34984c083
+
+@ 0 5 0 168b721de8d119790b8958f5369c8853
++         Sebuah `Test.Id` adalah apa yang dikembalikan `test(m"…")` sebelum badan diberikan, dan
++         menjadi kunci setiap baris laporan, peristiwa, dan seleksi. `#id`-nya adalah enam digit
++         heksadesimal yang dihitung dari **teks** nama tes dan nama suite-suitenya saja, sehingga
++         host yang membaca indeks plugin beneficence sampai pada id yang sama tanpa membangun
++         tesnya. Id ini bersifat `Comparable` secara leksikografis berdasarkan path id dari akar.
+
+@ 0 2 0 032e644c616443d61b336c5e4d37d3f4
++         Menerapkan sebuah id pada blok menghasilkan `Test`; `#over` justru menyebarkannya ke satu
++         atau dua sumbu.
+
+% 0 1 0 1be038fca72645e01fb87bce5d0b3fce
+
+% 0 1 0 08248bb1543949521c28c5e6760d3893
+
+@ 0 26 0 1a63d099dc4f2fc4010520848c265dea
++     entry .comparable   mengurutkan id berdasarkan path hash-nya dari suite akar
++     entry #name   deskripsinya, sebagai `Message`
++     entry #suite   `Testable` tempat tes dideklarasikan, atau `Unset` untuk akar
++     entry #codepoint   tempat tes dideklarasikan: berkas sumber dan baris
++     entry #moniker   identifier `n"…"` yang stabil, jika diberikan
++     entry #tags   tag yang dideklarasikan, dalam urutan deklarasi
++     entry #key   id sebuah suite; `Unset` untuk tes atau grup
++     entry #timestamp   kapan id dibangun, dalam milidetik sejak epoch
++     entry #id   enam digit heksadesimal: 24 bit terendah dari hash nama-nama
++         Dengan `h(suite)` sebagai jumlah `String#hashCode` dari teks nama suite dan nama
++         leluhurnya, id-nya adalah 24 bit terendah dari `h(suite) ^ name.text.hashCode` dalam
++         heksadesimal, sehingga `a quoted name` di bawah `Probably Tests/group` memiliki id yang
++         dapat dihitung oleh siapa pun yang membaca nama-nama itu.
++     entry #ids   id-id dari entri ini hingga akar, dimulai dari yang ini
++     entry #label   yang menunjuk entri ini selain hash dan namanya: sebuah moniker, atau id suite
++     entry #apply   membuat `Test` dari sebuah badan, yang boleh memakai `Harness` dalam cakupan
++         `test(m"…")(body)`: badannya adalah `Harness ?=> result`, sehingga boleh memanggil
++         `capture`. Capture kapabilitas apa pun oleh badan itu jatuh pada `Test` yang dikembalikan
++         (`Test[result]^{body}`), bukan pada `result`, sehingga tes yang menegaskan nilai murni yang
++         dihitung melalui sebuah kapabilitas tidak membubuhkan kapabilitas itu pada tipe nilainya.
++     entry #over   menyebarkan tes ke satu atau dua sumbu, satu sel per nilai yang didefinisikan badan
++         `over(axis)(body)` adalah sebuah `Spread`: badannya dijalankan sekali per nilai `Axis`, dan
++         setiap putusan dicatat pada koordinat nilai itu dalam satu tes bernama ini. Badan parsial
++         (`{ case … }`) meninggalkan celah pada nilai yang tidak didefinisikannya. Objek pendamping
++         (companion) sebuah enum dapat menggantikan sumbu, `over(Codec)`, dengan case-case enum itu
++         sebagai nilainya. `over(first, second)` adalah sebuah `Spread2` atas kisi dua sumbu.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 11484d296722d2901d59412f447e10fb
+
+% 0 1 0 02b23851acf6cc14036aebc5882c785c
+
+% 0 1 0 14c6a61b109d3fc90a0fde7def253b07
+
+% 0 1 0 0bae4a69a36e11e610be3c56d7cbcfc3
+
+% 0 1 0 18cdbedc4f5ed69f1b2aa2dc71a380cc
+
+% 0 1 0 051e13b32723cd8612ac72b1a91cc67d
+
+% 0 1 0 0abba437830a5d4906e96e60c4129248
+
+% 0 1 0 01358bbbbf19d48104ef1f0c77673d5b
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 3 0 143a3d11b715cd651276bd899e6ad604
++     entry #depth   berapa tingkat di bawah akar entri ini berada
++   entry #id   `Test.Id` milik tes
++   entry #action   badan tes, sebagai fungsi dari `Harness` yang menjalankannya
+
+@ 0 1 0 11c3386f893ef06507888dc57d54338c
++ entry .Tag   label pada sebuah tes, ortogonal terhadap namanya: `slow`, `network`, `nightly`
+
+% 1 1 0 0ccfff7a60736a7c141e2bbfe947c7c6
+
+@ 0 5 0 0e263d4a6e7654b00822d3758842d734
++       Tag ditulis sebagai literal `n"…"` setelah deskripsi tes, `test(m"fetches",
++       n"slow", n"network")`, dan diperiksa pada waktu kompilasi terhadap aturan `Tagging`
++       (`[A-Za-z_][A-Za-z0-9_-]*`, sehingga dapat diketik tanpa tanda kutip di baris perintah dan
++       dilengkapi oleh shell). Seleksi menerima berdasarkan tag (`tag:slow,network`: salah satunya)
++       dan mengecualikan berdasarkan tag (`not:tag:slow`), dan host dapat menghitung tag yang
++       dibawa sebuah classpath dari indeksnya.
+
+@ 0 4 0 04a3c3e437396a51197f9224f96e9be6
++       `Tag` adalah tipe tersendiri, bukan `Text`, sehingga deklarasi tidak dapat keliru menganggap
++       deskripsi sebagai tag, dan merupakan tipe `into`, sehingga literal `Name[Tagging]` diterima
++       secara langsung. Tipe ini **tidak** diekspor ke payung `soundness`, tempat `Tag` adalah tag
++       HTML milik honeycomb: sebut sebagai `probably.Tag` ketika tipenya harus ditulis.
+
+% 0 1 0 0584ac7ea544517111ff119d161b4304
+
+% 1 1 0 0f1ccabcd97cf8d81bb425d24b709662
+
+@ 0 8 0 1f80db6d9f1f3d99025d9e8e59625dce
++   entry .showable   menampilkan tag sebagai teksnya
++   entry .inspectable   menampilkan tag sebagai `Tag(slow)`
++   entry .conversion   `Conversion[Name[Tagging], Tag]` yang memungkinkan literal `n"…"` menjadi tag
++       Dengan plane milik `Probing` juga dalam cakupan, literal yang merupakan identifier Java yang
++       valid disimpulkan sebagai irisan kedua plane itu dan menjadi `Name[Tagging]` melalui
++       kovariansi; literal yang mengandung `-` hanya menjadi tag.
++   entry #name   tag sebagai `Name[Tagging]` yang tervalidasi
++   entry #text   teks tag itu
+
+@ 0 1 0 0b983a100a9a0ab905362e7e209befe7
++ entry .Tagging   plane penamaan untuk tag: `Name[Tagging]`
+
+% 1 1 0 1ea1b1e56b237f6a14e9a88f67515800
+
+@ 0 5 0 1c8544289e2383b11996bc65e61849e6
++       Sebuah sealed trait tanpa nilai sendiri, dipakai sebagai plane nama nomenklatur untuk tag.
++       Aturan `.nominative`-nya adalah `MustMatch["[A-Za-z_][A-Za-z0-9_-]*"]`, dan diekspor pada
++       tingkat paket sebagai `taggingNominative`, sehingga `n"no-network"` valid di mana pun
++       `probably` diimpor.
++   entry .nominative   aturan yang harus dipenuhi nama tag: karakter identifier dan `-`
+
+@ 0 1 0 019027ec5d5306220a98195ea713a9ef
++ entry .Probing   plane penamaan untuk moniker: `Name[Probing]`
+
+% 1 1 0 1eae97b59bb64d14035911cc66839b12
+
+@ 0 6 0 0c547dc1db704e41085c480b1f403490
++       Sebuah sealed trait tanpa nilai sendiri, dipakai sebagai plane identifier yang stabil untuk
++       tes, suite, dan sumbu. Aturan `.nominative`-nya adalah `JavaIdentifier`, dan diekspor pada
++       tingkat paket sebagai `nominative`, sehingga `n"square"` valid di mana pun `probably`
++       diimpor; sebuah moniker menunjuk sebuah tes dalam seleksi, grafik, dan perbandingan
++       historis, terlepas dari deskripsinya.
++   entry .nominative   aturan yang harus dipenuhi moniker: identifier Java yang valid
+
+@ 0 5 0 084e872f3f41012e04f7bdac82fea33f
++ entry .nominative   `Probing.nominative`, diekspor agar moniker `n"…"` berfungsi dengan `import probably.*`
++     Ini dan `taggingNominative` berada dalam cakupan bersama-sama, sehingga literal yang valid
++     di kedua plane (`n"slow"`) disimpulkan sebagai irisan keduanya dan dapat dipakai sebagai
++     moniker maupun tag; literal yang mengandung `-` hanya menjadi tag. Payung `soundness`
++     mengekspornya dengan nama yang sama, sehingga suite yang memakai literal `n"…"` mengimpor
++     `soundness.nominative` berdasarkan nama.
+
+@ 0 1 0 00efcd0d875dc3c402fa3571ab20ac9c
++ entry .taggingNominative   `Tagging.nominative`, diekspor agar tag `n"…"` berfungsi dengan `import probably.*`
+
+@ 0 6 0 190ab6a78d8c820f02cae9919f8397e4
++ entry .Checkable   `Checkable` milik hypotenuse, diekspor ulang: cara `===` membandingkan sebuah nilai dengan nilai lain
++     Kosakata pemeriksaan — `===`, `!==`, `+/-`, `±`, `Checkable`, dan `Tolerance` — berada di
++     `hypotenuse.check`, sehingga modul yang hanya membandingkan nilai tidak perlu bergantung pada
++     framework tes, dan diekspor ulang di sini agar `import probably.*` tetap menyediakannya.
++     `left === right` memerlukan `left is Checkable against right`: array beku yang setara,
++     chain elemen demi elemen, nilai `Commensurable` apa pun, atau sebuah nilai terhadap sebuah
++     `Tolerance`.
+
+% 2 1 0 0254c86f158f7dcc09b642eee48afc1d
+
+% 3 1 0 00a61528876178a5067fc205bcda4a3a
+
+% 0 1 0 050b2b72426fbf11149ed98c04ef8033
+
+% 0 1 0 1fb326121d1db29004cc168ddf7361e7
+
+% 0 1 0 18d586290779212d0608249e003e7a5d
+
+% 1 1 0 0b1bed186660021809ae6c6759a79e46
+
+@ 0 4 0 13a08b4bc1a9d51d00342b0e0d49659f
++ entry .Tolerance   `Tolerance` milik hypotenuse, diekspor ulang: nilai dengan margin, dibuat oleh `+/-` atau `±`
++     `base +/- tolerance` (atau `base ± tolerance`) adalah sebuah `Tolerance[value]` yang
++     `covers` setiap nilai yang berada tepat di dalam margin, untuk `===` dalam asersi numerik
++     ketika kesetaraan eksak tidak tepat.
+
+@ 0 1 0 0c3d23680fe7ad6508f5df94175065be
++ entry .Harness   lingkungan tempat badan tes dijalankan: tempat menangkap nilai bernama untuk laporan kegagalan
+
+% 1 1 0 13d3e43915023f84052593da3a10869d
+
+@ 0 6 0 1e7eefe4d5619d310f070d65d173ed2b
++       Setiap badan tes adalah `Harness ?=> result`; runner menyediakan `Harness` baru per
++       eksekusi, dan `#capture` mencatat sebuah nilai bernama padanya. Ketika tes gagal, nilai yang
++       ditangkap dicatat sebagai `Verdict.Detail.Captures` dan dipancarkan sebagai
++       `TestEvent.DetailCaptures`, sehingga laporan menampilkan nilai antara di samping putusannya.
++       Given `harnesses.threadLocalHarness` menangkap melalui harness runner yang sedang aktif dari
++       kode yang tidak memiliki `Harness` sendiri.
+
+% 2 1 0 11460e7e40dd79fe065afdb74d383ea0
+
+% 3 1 0 0296899e2559020719b85e1a6450ea6c
+
+% 5 1 0 1c25b00dbc25695c04b05c684363087e
+
+% 6 1 0 05da82368410452c156c4f1c56edf954
+
+% 0 1 0 01625f8d295eda8009eefe2f6da534cf
+
+% 0 1 0 10f21de0d58ad99111676bc776f4ff19
+
+% 0 1 0 12b71f3942364ab00745ec26d755d2ed
+
+% 0 1 0 00f3b51ba3acff0f137a556b7adf0557
+
+% 0 1 0 1504fa6f948001c3194edaec6b636f7d
+
+% 1 1 0 0218613d52112a1c044238e194478fcf
+
+@ 0 3 0 1383d913a1cc9da716987a820ef6168b
++   entry #capture   mencatat nilai bernama, didekomposisi untuk laporan, dan mengembalikannya tanpa perubahan
++       Memerlukan `Decomposable` untuk tipe nilainya (diturunkan untuk case class, koleksi, dan apa
++       pun yang `Inspectable`); tampilannya adalah `inspect` dari dekomposisi itu.
+
+@ 0 1 0 1441bde88e60e53b17b962aa4ac6c7cd
++ entry .Diagnosis   cara asersi yang gagal didiagnosis setelahnya: permintaannya, dan situsnya
+
+% 1 1 0 030d192820bf1ba113ce554164f5183c
+
+@ 0 5 0 1f2d5323ca762bb90cfbbb555827ba4f
++       Situs asersi tidak memuat logika tampilan apa pun. Ketika predikatnya gagal, dan eksekusi
++       dimulai dengan `--diagnose=<presentations>`, `Diagnostician` yang terpasang diberi situs itu,
++       nilai yang gagal, dan variabel lokal yang ditutup oleh predikat, lalu menjawab dengan
++       `Verdict.Detail`. Badan tes tidak dijalankan lagi; predikatnya dievaluasi sekali lagi, pada
++       nilai yang sama.
+
+% 1 1 0 1c2c7607776589810100c81512c2dd11
+
+% 0 1 0 1dd798981ee15bec1c1a7dea38b2c991
+
+% 1 1 0 140afe7f809f173103fd41c7d54be28d
+
+@ 0 5 0 194e06d225380346008d6b53c306d26c
++       Karena tampilannya dipilih ketika diagnosis dibuat, sebuah suite menyumbangkan instans
++       `Inspectable`, `Showable`, dan `Contrastable` — dalam objek pendamping (companion), melalui
++       impor yang mendahului asersi, atau sebagai anggota objek tempat suite itu ditulis — tanpa
++       mengetahui apakah ada front-end yang akan memintanya. Given yang lokal pada sebuah metode,
++       atau anggota sebuah kelas alih-alih objek, tidak terlihat.
+
+% 1 1 0 10b4ad9765963dd807c48cc3f43fdc20
+
+% 1 1 0 057958c328ed37001f4d0b8aad3af27e
+
+@ 0 13 0 06324554b77e24ad1a22525b1beeb894
++   entry .Presentation   satu cara menyajikan kegagalan: `Inspect`, `Show`, `Contrast`, atau `Dissect`
++       `Inspect` menampilkan setiap nilai melalui `Inspectable`, dan `Show` melalui `Showable`
++       (masing-masing beralih ke yang lain sebagai cadangan); `Contrast` membandingkan kedua sisi
++       kesetaraan yang gagal secara struktural; `Dissect` memberikan setiap nilai antara predikat.
++   entry .Request   presentasi yang diminta oleh host
++     entry .none   tanpa diagnosis sama sekali, bawaannya
++     entry .parse   membaca daftar `inspect`, `show`, `contrast`, dan `dissect` yang dipisahkan koma, mengabaikan kata lain
++     entry #nil   apakah tidak ada yang diminta
++     entry #has   apakah sebuah presentasi diminta
++   entry .Site   tempat predikat ditulis: kelas tingkat atas yang melingkupinya, offset sumbernya, dan teksnya
++       Offset-nya adalah offset pohon predikat dalam TASTy kelas itu, yang digunakan mesin untuk
++       menemukannya kembali. `#known` bernilai false untuk predikat yang tidak ditulis pada
++       asersi, seperti predikat milik `assert()`.
+
+@ 0 1 0 05980b86a5c6a4e11b294c3a96841d7b
++ entry .Diagnostician   mesin yang dapat menjelaskan predikat yang gagal
+
+% 1 1 0 15639446330ba76f0540a398e07c140a
+
+@ 0 4 0 033acf17887118750da22ac8c3ba5d05
++       `#diagnose` menjawab detail sebuah kegagalan, atau `Nil` ketika tidak ada yang dapat
++       dikatakannya; ia tidak pernah melempar eksepsi. Mesin dipasang untuk sebuah classloader
++       dengan `.install`, yang dilakukan oleh `Streamer.stream` ketika `probably.diagnosis` ada di
++       classpath. Tanpa mesin terpasang, kegagalan yang didiagnosis mencatat `toString` nilainya
++       sebagai pesan.
+
+% 1 1 0 0293b2926a966ba21be98a867be5f888
+
+@ 0 2 0 0667e414bf1105a9197dc38c00afe832
++   entry .install   menjadikan sebuah mesin sebagai tujuan asersi yang gagal
++   entry .apply   mesin yang terpasang, jika ada
+
+@ 0 1 0 0a3e7e92a2de888506678e888e50c307
++ entry .Dissector   mesin yang membaca predikat gagal dari TASTy dan mengompilasi salinannya yang diinstrumentasi
+
+% 1 1 0 00f39fe32b20c93316c3477a55fb7828
+
+@ 0 6 0 1d4a2bc2e4fbfb791a503b2148cca396
++       Berada di `probably.diagnosis`, yang bergantung pada kompiler. Untuk setiap situs yang
++       gagal, sekali saja: pohon predikat dibaca dari TASTy kelas yang melingkupinya (TASTy
++       di-pickle sebelum inlining, sehingga pohon itu ada di sana seperti yang ditulis); setiap
++       subekspresi dibungkus dalam perekam inline, parameternya menjadi nilai yang gagal dan setiap
++       variabel lokal bebas menjadi nilai yang ditangkap situs itu; dan hasilnya dikompilasi oleh
++       kompiler staging dalam classloader suite. Typeclass mana yang menampilkan sebuah nilai baru
++       di-resolve pada saat itu.
+
+@ 0 4 0 15b05b462f82c0fa09267b12facd87c0
++       Predikat yang tidak dapat diinstrumentasi — karena memakai anggota privat atau metode
++       lokal, atau salinan terinstrumentasinya tidak dapat dikompilasi — didiagnosis dengan kurang
++       rinci: tanpa menelusuri argumen pemanggilan inline, lalu hanya berdasarkan nilai yang gagal.
++       Menetapkan properti sistem `probably.diagnosis.debug` mencetak alasannya.
+
+% 1 1 0 1cb9118fd16e1e761e25804be466b5d9
+
+@ 0 1 0 09d19207d7ee20b6156d1c2830f8a488
++   entry #diagnose   detail satu kegagalan, dari diagnosis situs yang di-cache
+
+@ 0 1 0 17cdc4444ecce98e019d5785b9e6ece7
++ entry .harnesses   kebijakan `Harness`, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 197fe4bd364380a003bc62c2ca6c1797
+
+@ 0 6 0 0315f2a1af0266e4079b93cc3750fbc7
++       Sebuah `Harness` biasanya adalah yang diterima badan tes secara kontekstual. Yang diberikan
++       di sini melayani kode yang tidak memegang harness tetapi berjalan di dalam sebuah tes.
++   entry .threadLocalHarness   sebuah `Harness` yang menangkap melalui tes mana pun yang sedang berjalan di thread ini
++       `capture` mendelegasikan ke harness runner yang sedang aktif untuk thread itu (`Runner.run`
++       memasangnya selama durasi setiap badan tes), dan mengembalikan nilai tanpa perubahan ketika
++       tidak ada tes yang berjalan.
+
+@ 0 1 0 133ce82e227af5df0cb5c26fe0b92925
++ entry .decimalizers   tampilan bawaan desimal dalam perbandingan numerik, sebuah given untuk diimpor berdasarkan nama
+
+% 1 1 0 0ce31bcf169057f211acbb91c8b94733
+
+@ 0 3 0 14f0a48da32c8ca412a1fa7fbd9bd505
++       `Axable.double` memberi label nilai sumbu dengan `show`, yang memerlukan `Decimalizer`;
++       paket ini menyediakan bawaannya, alih-alih `import probably.*` melakukannya diam-diam.
++   entry .fourDecimalPlaces   sebuah `Decimalizer(4)`
+
+@ 0 1 0 1ecae4ba9012004d0f43bfbce0f8ce7b
++ entry .Verdict   hasil satu eksekusi sebuah pemeriksaan: lulus, gagal, melempar, atau aspirasi
+
+% 1 1 0 0606f6be87a50f271391ec324bb77d9a
+
+@ 0 7 0 0c402bc0a7595f3d05d0291c3da25dc1
++       `Pass(duration)` dan `Fail(duration)` adalah jawaban predikat; `Throws(exception,
++       duration)` berarti badannya melempar eksepsi, dan `CheckThrows(exception, duration)` berarti
++       predikatnya; `AspirePass` dan `AspireFail` adalah putusan di dalam blok `aspirationally`,
++       tempat eksepsi juga merupakan `AspireFail`. Durasi dinyatakan dalam nanodetik. Tes dengan
++       beberapa sel lulus ketika putusannya seragam `Pass`, seragam `AspirePass`, atau seragam
++       `AspireFail`; kegagalan, eksepsi, atau campuran apa pun membuatnya gagal. Dalam transmisi,
++       putusan adalah sebuah `TestEvent.Outcome`, dengan eksepsi ditampilkan sebagai
++       `TestEvent.Trace`.
+
+% 0 1 0 087fe600c2a523430625369efa469921
+
+% 1 1 0 006fb71a6ce060191f92c715488465cd
+
+@ 0 10 0 0229dbf74bd1513b03ae1d38bd894391
++   entry .Detail   informasi pendukung sebuah kegagalan: stack trace, capture, kontras, atau pesan
++       `Throws(stack)` dan `CheckThrows(stack)` membawa `StackTrace`; `Captures(values)` membawa
++       nilai yang ditangkap dengan `Harness#capture`, berdasarkan nama; `Compare(expected, found,
++       juxtaposition)` membawa teks terdekomposisi dari kedua sisi kesetaraan yang gagal beserta
++       `Juxtaposition`-nya; `Dissection(source, rows, reproducible)` membawa nilai antara predikat
++       yang gagal, dan apakah predikat itu gagal lagi ketika dievaluasi untuk diagnosisnya; dan
++       `Message(message)` membawa teks bebas. Masing-masing dicatat melalui
++       `Inclusion[Report, Verdict.Detail]` dan dipancarkan sebagai `TestEvent.Detail…` yang sesuai.
++   entry #timestamp   kapan putusan dibuat, dalam milidetik sejak epoch
++   entry #duration   berapa lama badan tes berjalan, dalam nanodetik
+
+@ 0 1 0 0b61d0124340a437090a47e77ea77b9e
++ entry .Trial   hasil mentah menjalankan badan tes: nilainya atau eksepsinya, beserta waktunya dan capture-nya
+
+% 1 1 0 03b0f468dd4494d50e1951d31171e512
+
+@ 0 5 0 036e86c63e77da5b099bc40926cae27b
++       `Runner#run` mengembalikan sebuah `Trial`: `Returns(result, duration, context)` atau
++       `Throws(exception, duration, context)`, dengan `context` berupa map dari nama ke nilai yang
++       ditangkap dan eksepsinya berupa thunk yang melemparnya kembali. `assert` dan `check`
++       mengubah trial menjadi `Verdict`.
++   entry #get   hasilnya, atau melempar kembali eksepsinya
+
+@ 0 1 0 15630c4d2114fe6a0fedb7d83c949721
++ entry .Runner   menjalankan tes di bawah sebuah seleksi, melaporkan melalui sebuah `Reporter`
+
+% 1 1 0 1a4d1e3c13c1ede5186d7a0ac221ec85
+
+@ 0 6 0 03762dd3820d170a1d94eb1b5d5d18aa
++       Sebuah `Runner[report]` adalah yang di-summon oleh `assert`, `check`, `suite`, dan jenis-jenis
++       pengukuran untuk mencatat hasil: ia memegang `Selection` yang menentukan apa yang
++       dijalankan, `#report` yang terakumulasi sejauh ini, dan antrean worker ketika seleksi
++       memintanya. Sebuah `Suite` membuat satu runner per invokasi dan menyediakannya sebagai
++       given; di luar suite, `Runner()` membuat satu runner atas `Selection.all` dengan
++       `Reporter[Report]` dalam cakupan implisit.
+
+% 2 1 0 07596ea427cdaa670c777b4ec9cc7e21
+
+% 3 1 0 1e30c68dbb725a5e1fbbe33f124c9cb0
+
+% 4 1 0 1d13e407a0903d400cc986d3b4182847
+
+% 6 1 0 1ae3c7390dab9046024df7ce95c6e575
+
+% 0 1 0 0bed739c563a4c570dcd3091ce85f594
+
+% 2 1 0 01b3c057be74c22111c2bf9b2458172f
+
+% 0 1 0 174b633390d030bc03e27d1e6b302a46
+
+% 0 1 0 1e65846d1c17fff900de1f6ba2798914
+
+% 1 1 0 1500ed529343d03f1b5d4bdb21b999e6
+
+@ 0 8 0 0d2c874a707ae47306804fe575158d74
++       **Eksekusi berantrean.** Dengan `--workers=<n>` (`Selection#workers`), asersi murni tidak
++       dijalankan di tempat penelusuran menjumpainya: thunk-nya dimasukkan ke antrean, diumumkan
++       kepada reporter, dan dijalankan oleh salah satu dari `n` worker virtual-thread sementara
++       penelusuran berlanjut, sehingga kode suite di antara tes dijalankan tepat sekali dan
++       jadwalnya diketahui secepat badan-badan tes berjalan. Hanya asersi yang telah diverifikasi
++       murni oleh kompiler yang dimasukkan ke antrean, sehingga worker tidak pernah dapat
++       menjangkau sumber daya yang telah dilepaskan penelusuran; `check` dan semua hal lain
++       dijalankan secara inline. `#drain` menunggu setiap worker sebelum `#complete` memutuskan
++       apakah eksekusi lulus, dan `Throwable` yang lolos dari sebuah worker dilempar kembali di
++       thread penelusuran.
+
+@ 0 3 0 1fa5b1f94c35dd9707ec368eec52e508
++       **Pembuatan daftar.** Dengan `--list` (`Selection#listOnly`), `#skip` mencatat setiap tes
++       yang diterima alih-alih menjalankannya, dan `#listed` adalah jadwalnya: satu baris per tes
++       dengan jenisnya, perkiraan waktu pengukurannya, dan sumbu-sumbunya.
+
+% 1 1 0 10489ce0f8f0819a05c8fd8995092878
+
+% 0 1 0 0e31493a8622dec30306e4b060d1ccd5
+
+% 1 1 0 00f5d50c6c07411d0c47002c92ebb02d
+
+% 1 1 0 1f7573f0949f7bb2123e211b42d7d783
+
+@ 0 5 0 05d9a68d9c60912f1d4e7a4de6df482a
++   entry .apply   runner akar atas sebuah seleksi, dengan jumlah worker opsional, yang melapor ke `Reporter` dalam cakupan
++       `Runner(selection, workers)` adalah sebuah `Runner.Root`. Jumlah worker menimpa jumlah
++       milik seleksi (suite boleh meminta lebih banyak daripada yang ditawarkan host, tetapi
++       tidak pernah meminta antrean yang tidak diminta host).
++   entry .Scheduled   satu baris daftar: sebuah tes, jenisnya, perkiraan waktunya, dan sumbu-sumbunya
+
+% 1 1 0 1e831453ecfe96ac02552dd96955362b
+
+@ 0 44 0 01ef0975435895f4138875a0f5c232ac
++         Apa yang dihasilkan `--list` per tes yang diterima. Setiap sel dari sebaran aksial
++         memanggil `#skip`, tetapi sel-sel itu adalah satu tes dengan koordinat, bukan banyak tes,
++         sehingga `#expected` baris itu adalah jumlah atas sel-selnya yang diterima dan `#axes`-nya
++         membawa nilai-nilai berbeda yang terlihat, dalam urutan kemunculan pertama, diikuti
++         sumbu emergen apa pun yang dideklarasikan.
++     entry #id   id tes itu
++     entry #kind   check, bench, stress, atau profile
++     entry #expected   nanodetik yang akan dihabiskan tes untuk mengukur, dijumlahkan atas sel-selnya; tidak ada untuk jenis tanpa pengukuran waktu
++     entry #axes   sumbu-sumbu tes dengan nilai, atau batas yang dideklarasikan, dari sel-selnya yang diterima
++     entry #tags   tag milik tes itu sendiri
++   entry .Aspirational   runner di dalam blok `aspirationally`: runner dasar, yang mencatat putusan sebagai aspirasi
++       Berbagi keadaan dan laporan dengan runner dasar; hanya `#aspirational` yang berbeda.
++   entry .Root   runner yang dibuat `Runner.apply`: seleksi, pembuatan daftar, antrean, dan laporan menjadi satu
++   entry #aspirational   apakah putusan dicatat sebagai `AspirePass`/`AspireFail`; `false` kecuali di `Runner.Aspirational`
++   entry #report   laporan yang terakumulasi sejauh ini
++   entry #queued   apakah asersi murni dimasukkan ke antrean untuk worker alih-alih dijalankan secara inline
++   entry #defer   memasukkan sisa sebuah asersi ke antrean untuk worker, mengumumkannya sebagai terjadwal
++       Worker dimulai pada penundaan pertama, sehingga eksekusi yang tidak mengantrekan apa pun
++       tidak memiliki thread.
++   entry #drain   menunggu setiap asersi yang diantrekan, melempar kembali `Throwable` apa pun yang dibiarkan lolos oleh worker
++   entry #scale   pengali durasi milik seleksi, yang diterapkan jenis-jenis berwaktu pada targetnya
++   entry #skip   apakah sebuah tes, atau satu sel dari tes aksial, dikecualikan oleh seleksi
++       `skip(id, kind, coordinates, expected)` berkonsultasi dengan `Selection#admits` beserta
++       tag-tag tes itu; dalam mode pembuatan daftar setiap tes dilewati, dan tes yang diterima
++       dicatat untuk `#listed` dengan `expected`, yaitu perkiraan pemanggil dalam nanodetik tentang
++       berapa lama tes itu akan mengukur (metadata yang dideklarasikan, bukan janji; `Unset` untuk
++       check biasa). Bentuk yang lebih pendek, `skip(id)` dan `skip(id, kind, coordinates)`,
++       meneruskan `Check` dan `Unset`.
++   entry #declare   mengumumkan, untuk sebuah daftar, sumbu emergen sebuah tes beserta batas tempat nilai-nilainya akan berada
++       `N` pada sapuan stress baru memperoleh nilai-nilainya ketika eksekusi menghasilkannya;
++       mendeklarasikannya dengan `least` dan `most` memungkinkan host menawarkan rentangnya tanpa
++       mengiterasi sel-sel yang belum ada. Tidak melakukan apa-apa di luar mode pembuatan daftar,
++       dan hanya dilaporkan jika tes itu sendiri masuk daftar.
++   entry #listed   jadwal yang dihasilkan eksekusi `--list`: satu `Runner.Scheduled` per tes yang diterima, dalam urutan kemunculan pertama
++   entry #admitted   berapa banyak tes atau sel yang diterima seleksi, untuk peristiwa `NothingMatched`
++   entry #run   menjalankan badan tes di bawah `Harness` baru, mengukur waktunya, diapit oleh `started` dan `ended` milik reporter
++       Mengembalikan sebuah `Trial`: nilainya, atau `Exception` yang dilempar badannya, beserta
++       durasi dan capture-nya. Sebuah `Error` tidak ditangkap, tetapi apitannya tetap ditutup,
++       sehingga penghentian tidak melaporkan tes itu sebagai aktif.
++   entry #suite   memasuki sebuah grup: mendeklarasikannya, menjalankan bloknya dengan `Testable`-nya, dan mengakhirinya
++       Sebuah grup selalu dimasuki, apa pun seleksinya. Jika masih ada asersi yang diantrekan dari
++       dalam blok itu, akhir grup dilaporkan ketika asersi terakhir selesai.
++   entry #terminate   meninggalkan apa yang ada di antrean, menunggu apa yang sedang berjalan, dan melaporkan eksekusi sebagai dihentikan
++       Dipanggil oleh `Suite#invoke` ketika `run()` melempar eksepsi: `fail` milik reporter
++       menerima galatnya dan tes-tes yang aktif saat itu, lalu disusul `complete`.
++   entry #complete   menuntaskan eksekusi: `Report#passed` diputuskan di sini dan `RunCompleted` dipancarkan
++   entry #maybeRun   menjalankan tes kecuali seleksi melewatinya, mengembalikan `Trial` atau `Unset`
+
+@ 0 1 0 126b81048c12bf8411909264db6376d0
++ entry .Reporter   cara runner mendeklarasikan, mengapit, dan menuntaskan hasil yang dicatatnya, untuk sebuah tipe laporan
+
+% 1 1 0 170caf7d0f61ad950129aefdef6d396b
+
+@ 0 7 0 027dcc77647eaa1e0d7af6ee4920334a
++       Sebuah `Reporter[report]` membuat `#report` yang menjadi tempat akumulasi sebuah `Runner`
++       dan menerima siklus hidup eksekusi: `#declare` untuk setiap grup, `#started`/`#ended` di
++       sekitar setiap tes dan grup, `#scheduled` untuk setiap asersi yang diantrekan, `#fail` untuk
++       eksekusi yang dihentikan, dan `#complete` di akhir. Putusan dan pengukuran mencapai laporan
++       melalui given `Inclusion[report, …]`. `.report` adalah reporter standar atas `Report`;
++       sebuah `Suite` memasang reporter miliknya sendiri yang laporannya memancarkan setiap datum
++       sebagai `TestEvent`, dan host yang hanya menginginkan daftar dapat melapor ke `Unit`.
+
+% 2 1 0 1674c018ca8495681da1fc14c91d10bc
+
+% 3 1 0 0d1ed6357e08ed4c1cc0a45ef4a3acc6
+
+% 0 1 0 1294f659d6cb8b3c0a4e9c360eee6d9c
+
+% 0 1 0 0d6c7ff289d43b8d038e2bb573c341e2
+
+% 0 1 0 0de3ea42cc7d1ba605a092adb41d60ca
+
+% 0 1 0 036986b93efad98c025740da4f05fa8e
+
+% 0 1 0 0fbbd0ee8203f6b91b768a8f4229173f
+
+% 0 1 0 08456b909e8598e009b6624211f86459
+
+% 1 1 0 1a71896e24f42d12058712423afd66b1
+
+% 1 1 0 1378673f555b7bc00d077d92b363d60e
+
+% 1 1 0 08dceaffe8a687060cfd9efc276442e3
+
+% 1 1 0 1067ad8527d7c96411303c8680f73c1e
+
+@ 0 8 0 15de3777cd28a7a90fa7cbf79856c5ca
++   entry .report   given `Reporter[Report]`, dalam cakupan implisit: `Report` baru per eksekusi
++   entry #report   membuat laporan tempat akumulasi sebuah eksekusi
++   entry #fail   eksekusi berhenti dengan galat ketika tes-tes yang diberikan sedang aktif
++   entry #declare   sebuah grup atau suite dimasuki
++   entry #complete   eksekusi telah selesai; laporan memutuskan apakah eksekusi itu lulus
++   entry #started   sebuah tes (atau, ketika `suite` bernilai true, sebuah grup) telah dimulai; bawaannya tidak melakukan apa-apa
++   entry #ended   sebuah tes atau grup telah berakhir; bawaannya tidak melakukan apa-apa
++   entry #scheduled   sebuah asersi murni diantrekan untuk worker; asersi itu dimulai dan berakhir kemudian, dalam apitan worker
+
+@ 0 1 0 168cb48048d955fe10c2914245016112
++ entry .Report   hasil terakumulasi sebuah eksekusi: pohon suite yang daunnya adalah `Entry` berisi sel-sel
+
+% 1 1 0 0e1143d1e873888f03731a94c339dfe9
+
+@ 0 5 0 1b0b0accb0cf2fc61863a4e6bfa4a61a
++       Representasi antara laporan. Suite hanya berfungsi sebagai namespace; setiap daun adalah
++       sebuah `Entry` — satu per tes bernama dari jenis apa pun — yang memegang sumbu-sumbu tes
++       dan map renggang sel-sel, masing-masing sebuah `Tally` dari `Run`. Tampilan adalah urusan
++       konsumen: dengan sink terpasang (seperti yang dilakukan `Suite#invoke`), setiap datum yang
++       dicatat juga keluar sebagai `TestEvent`, dan `#complete` memancarkan `RunCompleted` alih-alih
++       menampilkan apa pun.
+
+@ 0 3 0 08c9d9301b9714050dff949579dd3994
++       Putusan, detail, dan pengukuran masuk melalui given `Inclusion` di objek pendamping
++       (companion) (`.verdict`, `.detail`, `.anchor`) serta di `Benchmark`, `Strain`, dan
++       `Hotspots`, yang masing-masing mencatat sebuah `Run` pada sebuah koordinat dan memancarkan
++       peristiwa yang sesuai.
+
+% 2 1 0 01e9a973dc9e5d451f698d180c6b913b
+
+% 3 1 0 058fd30e573ed6720224525c3610dcfe
+
+% 5 1 0 0e77c8a2fb67557b09573d3e64962405
+
+% 6 1 0 04dc5ba0c86984cf0c1aed5735b22620
+
+% 0 1 0 0c6e63aab6448eb60bfd608a14801051
+
+% 0 1 0 0376665915c879740b5ff7fb5f56f0b7
+
+% 0 1 0 192aa2f87936809806679525a5ba08ae
+
+% 1 1 0 0599231fcf58a28e1342dee307c36af8
+
+@ 0 2 0 1f4f01f05cb8993619c7a039cbb142fb
++       Eksekusi yang tidak menghitung apa pun belum lulus: sebuah check terhitung setelah memiliki
++       putusan, dan sebuah pengukuran terhitung karena telah dijalankan sama sekali.
+
+% 0 1 0 1138b9d9526dd8451f82a8fccf4d448d
+
+% 0 1 0 09843eff3fec3d840cbc60f36f8cfe0e
+
+% 1 1 0 1065e5f50d90e166130dce078e967e36
+
+% 1 1 0 1b48d034febbfed41dc1dc75618561e1
+
+@ 0 19 0 1a2146addee2437a0d204564fb2703be
++   entry .verdict   `Inclusion[Report, Verdict]`: mencatat putusan sebagai `Run` dengan durasinya, dan memancarkan `TestCompleted`
++       Putusan `Throws` atau `CheckThrows` juga mencatat stack trace-nya sebagai detail dan
++       memancarkan `DetailThrows`.
++   entry .anchor   `Inclusion[Report, Anchor]`: menetapkan jangkar perbandingan sebuah tes dan memancarkan `AnchorRecorded`
++   entry .detail   `Inclusion[Report, Verdict.Detail]`: mencatat sebuah detail dan memancarkan peristiwa `Detail…` yang sesuai
++   entry #passed   apakah eksekusi lulus: tanpa penghentian, ada yang terhitung, dan tidak ada entri yang gagal
++       Diputuskan oleh `#complete`; `false` sebelumnya.
++   entry #resolve   node `ReportLine.Suite` dari sebuah `Testable`, dari akar
++   entry #declare   mencatat suite atau grup, memancarkan `SuiteStarted`; deklarasi kedua dengan id yang sama digabungkan
++       Dua suite yang berbeda dapat berbagi `Test.Id` (identitas adalah nama dan induk, dan setiap
++       suite tingkat atas dengan nama yang sama memiliki id yang sama), sehingga deklarasi
++       digabungkan ke node yang sudah ada alih-alih mengganti subpohonnya.
++   entry #fail   mencatat penghentian: galatnya, dan tes-tes yang aktif ketika itu terjadi; memancarkan `RunTerminated`
++   entry #record   mencatat satu `Run` pada satu koordinat dari satu tes, membuat entrinya saat pertama kali terlihat
++       Eksekusi berulang pada koordinat yang sama terakumulasi di dalam sel; `headline`, jika
++       diberikan, menetapkan metrik utama entri itu.
++   entry #addDetail   menambahkan sebuah `Verdict.Detail` ke detail-detail sebuah tes
++   entry #anchor   menetapkan jangkar perbandingan entri sebuah tes; tidak melakukan apa-apa jika tes itu tidak mencatat sel
++   entry #complete   menuntaskan eksekusi: memutuskan `#passed` dan memancarkan `RunCompleted`
+
+@ 0 4 0 0a7626c80460ec09105e63fe9222d8a9
++ entry .ReportLine   node sebuah `Report`: suite dengan anak-anaknya, atau item yang memegang sebuah `Entry`
++     `ReportLine.Suite(suite, tests)` adalah node namespace yang `tests`-nya adalah `TestsMap`
++     dari anak-anaknya, dengan kunci `Test.Id`; `ReportLine.Item(entry)` adalah daun. Akarnya
++     adalah sebuah `Suite` tanpa `Testable`.
+
+@ 0 5 0 12264b2cb2dec6731a7c94aa7aa47832
++ entry .TestsMap   map baris laporan dalam satu node suite, terurut menurut penyisipan dan dijaga mutex
++   entry #list   baris-barisnya dalam urutan penyisipan, beserta id-nya
++   entry #apply   baris milik sebuah id tes, atau `Unset`
++   entry #update   menetapkan baris milik sebuah id tes
++   entry #getOrElseUpdate   baris milik sebuah id tes, menyisipkan baris yang diberikan jika belum ada
+
+@ 0 1 0 1f51974f6f5c065c041b0f2294e32393
++ entry .Inclusion   cara sepotong data tes dimasukkan ke dalam laporan, pada koordinat sebuah tes
+
+% 1 1 0 09a02b82675d5fc114d49196d51e9ec6
+
+@ 0 5 0 0d3c3bd52e96ddc0114ee631ff11b3d3
++       `Inclusion[report, data]` adalah typeclass yang di-summon oleh makro `assert`/`check` dan
++       jenis-jenis pengukuran untuk mencatat sebuah `Verdict`, `Verdict.Detail`, `Benchmark`,
++       `Strain`, `Hotspots`, atau `Anchor` dalam laporan bertipe `report`. `Report` memiliki given
++       untuk masing-masing; tipe laporan milik pemanggil sendiri menyediakan given-nya sendiri.
++       Data yang dicatat tanpa koordinat menjadi milik satu-satunya sel tes itu.
+
+% 2 1 0 100177820ccddd6101a8a2744561ed43
+
+% 3 1 0 04f7abb810fc26320380ac6a74c93be1
+
+% 0 1 0 065a0c10f03c2849184b6420dcd836cd
+
+% 0 1 0 03df2fa47cecfffe01c3679031416a4f
+
+% 1 1 0 0ca88ee78384682308ba13dd4540ad33
+
+% 1 1 0 1535b89b57fbf3940457714ae20cc279
+
+@ 0 2 0 1b25c0692fcce28d0b7effb8f7d52fc8
++   entry #include   mencatat datum pada koordinat yang diberikan dari tes yang diberikan, mengembalikan laporannya
++       Bentuk tiga argumen mencatat pada `Nil`, satu-satunya sel dari tes tanpa sumbu.
+
+@ 0 1 0 140804aea7e1c6321d0f60c49a2cb24f
++ entry .Entry   satu tes bernama beserta hasilnya: list sumbu yang terurut dan map sel yang renggang
+
+% 1 1 0 0fcda11736103e4f037c162f57c1dbec
+
+@ 0 5 0 061d80d8861c53750888a297926d183a
++       Sebuah daun dari `Report`. `#axes`-nya dapat bertambah selama eksekusi, ketika sumbu emergen
++       memperoleh koordinat; `#cells`-nya berkunci koordinat dalam ruang sumbu, sejajar secara
++       posisional dengan sumbu-sumbunya, masing-masing sebuah `Tally` dari eksekusi pada alamat
++       itu. Tes tanpa sumbu memiliki tepat satu sel, pada `Nil`; kombinasi nilai sumbu tanpa sel
++       adalah celah, yang ditampilkan sebagai posisi kosong dalam kisi.
+
+% 1 1 0 0d6a69f364ee20230a3e2954da6e87b9
+
+% 1 1 0 0f2cb85b918f7d2516d54c3cc2b5890e
+
+% 0 1 0 1e80f490f8798dba0b939f2778b07a8c
+
+@ 0 15 0 07bfe618bbb66b70110a115437714246
++   entry .Kind   empat jenis entri: `Check`, `Bench`, `Stress`, dan `Profile`
++       Yang dipilih oleh `kind:test`, `kind:bench`, `kind:stress`, dan `kind:profile`, dan field
++       `kind` dari peristiwa `TestCompleted` (`check`, `bench`, `stress`, `profile`).
++   entry #id   id tes itu
++   entry #kind   jenis entri itu
++   entry #headline   metrik yang ditampilkan kisi atau perbandingan untuk entri ini, jika ada yang ditetapkan
++   entry #anchor   jangkar perbandingan, jika `Report#anchor` menetapkannya
++   entry #axes   sumbu-sumbu yang terlihat sejauh ini, dalam urutan kemunculan pertama
++   entry #cells   setiap sel beserta nilai koordinatnya
++   entry #cell   `Tally` pada koordinat yang diberikan, dibuat jika belum ada
++       Menambahkan sumbu yang belum terlihat dan mendaftarkan nilai-nilai setiap sumbu dalam
++       urutan kemunculan pertama.
++   entry #values   nilai koordinat satu sumbu dalam urutan penyajian
++       Urutan kemunculan pertama untuk sumbu diskret, urutan numerik untuk sumbu integral atau
++       desimal.
+
+@ 0 1 0 0d5f6130394735b10cda7fe433408905
++ entry .Run   satu eksekusi dari satu sel: putusan, metrik yang dicatat, detail kegagalan, dan payload apa pun
+
+% 1 1 0 1abcbb5f565c8d4e09143591e9668d33
+
+@ 0 13 0 10bdff8d3d6b613d07d4403b4af0d806
++       Untuk sebuah check, `#verdict` ada dan `#metrics` memegang `Metric.Duration`; untuk sebuah
++       pengukuran, putusannya tidak ada dan metriknya membawa angka-angka (urutan penyisipan adalah
++       urutan penyajian). `#payload` memegang struktur yang tidak dapat dibawa oleh angka: frame
++       terpanas sebuah profil, atau satuan ukuran-operasi sebuah benchmark. Dalam pencarian
++       kapasitas, `#sustained` menandai eksekusi yang unggul.
++   entry .Payload   struktur yang tidak dapat dibawa oleh metrik numerik
++       `Frames(hotspots)` adalah `Hotspots` sebuah profil; `Sizing(operationSize, operationRate)`
++       adalah satuan benchmark yang sudah diformat sebelumnya.
++   entry #verdict   putusannya, untuk sebuah check
++   entry #metrics   metrik yang dicatat, dalam urutan penyajian
++   entry #details   detail kegagalan yang dilekatkan pada eksekusi ini
++   entry #payload   payload struktural, jika ada
++   entry #sustained   apakah eksekusi ini adalah baris unggul dari sebuah pencarian kapasitas
+
+@ 0 1 0 0dab6c20838217ef11cb747653824efb
++ entry .Tally   eksekusi-eksekusi terakumulasi pada satu koordinat sebuah tes
+
+% 1 1 0 17465921df33840c154e783032ec8fca
+
+@ 0 5 0 0df6eb229efcec9b1fd3d3cbbbe1872b
++       Eksekusi berulang dari sel yang sama berkumpul di sini, yang menggeneralisasi akumulasi
++       putusan berulang ke setiap jenis tes. Dijaga mutex, karena worker milik runner berantrean
++       mencatat secara konkuren.
++   entry #record   menambahkan sebuah eksekusi
++   entry #runs   eksekusi-eksekusi sejauh ini
+
+@ 0 1 0 186cdffb7cccb8be00c4393961f36083
++ entry .Axis   satu variabel input sebuah tes: domain nilai berlabel, masing-masing sebuah koordinat sel-sel tes itu
+
+% 1 1 0 1648191eb735e7a510871b791560c792
+
+@ 0 8 0 110363947b4015661b7feb5428f73405
++       Sebagian besar tes tidak memiliki sumbu. Jika diberi satu, `Test.Id#over` menjalankan
++       badannya sekali per nilai dan mencatat setiap putusan pada koordinat nilai itu dalam satu tes
++       bernama; benchmark komparatif memiliki sumbu diskret berupa implementasi-implementasi, dan
++       data input dengan ukuran berbeda membentuk sumbu numerik. Sumbu dibangun dari label dan
++       nilai, `Axis(t"n")(1, 2, 3)`, dari label dan rentang, `Axis(t"n")(1 to 64)`, atau dari objek
++       pendamping (companion) sebuah enum, `Axis(Codec)`, yang labelnya adalah nama enum dalam
++       huruf kecil dan nilai-nilainya adalah case-case-nya. `Axis` adalah tipe `into`, sehingga
++       objek pendamping enum diterima secara langsung di mana pun sumbu konkret diharapkan
++       (`.companion`).
+
+% 2 1 0 1155b1b14e1cbdcd099fb4677ff65c9d
+
+% 3 1 0 0ee1872eff9a6fcd057e0ba33b8b42e1
+
+% 0 1 0 06b67ea4407e0dd81cb5c417684df7db
+
+% 0 1 0 064ae291c697f504086bdba4ff8ab2fa
+
+% 0 1 0 1275e2a880afddf1023ad07fb222e8fe
+
+% 0 1 0 1ff9051654b7d5821b460e961c77ffe4
+
+% 0 1 0 0587467006b4df470e31093668e7e4b1
+
+% 0 1 0 0712225afcdb55e2099150576f1f62ce
+
+% 1 1 0 1635e50496930e0b0f25b00434baa538
+
+@ 0 2 0 075185a9639b21e2030d7ac736079c5c
++       Tipe nilainya memerlukan sebuah `Axable`, yang memberi setiap nilai label stabil dan, untuk
++       domain numerik, sebuah angka, yang membuat sumbu itu dapat diurutkan dan digambar dalam
++       grafik.
+
+% 0 1 0 0aff5bdda8b75102175c672ffc94177c
+
+% 1 1 0 03fbe8e83c171a31045c3388274019a0
+
+% 1 1 0 016ce3509efb85d81fb1bef77d33990a
+
+@ 0 2 0 1417c793bd0b1a2d16fce846a2c4120c
++   entry .Domain   jenis sebuah sumbu: label `Discrete` dalam urutan deklarasi, atau koordinat `Integral`/`Decimal` dalam urutan numerik
++   entry .Spec   deskripsi sumbu yang ter-erase seperti yang dicatat laporan: labelnya, domainnya, dan apakah ia emergen
+
+% 1 1 0 04338fd3ed60208516e5f2ea6a391995
+
+@ 0 7 0 05f41f441e87b9161ca7a74e288b3032
++         Yang dikonsumsi oleh seleksi, tampilan, dan pembuatan grafik. Sumbu emergen memperoleh
++         nilai koordinatnya dari eksekusi itu sendiri (`N` pada sapuan stress), bukan dari domain
++         yang dideklarasikan.
++     entry #label   label sumbu itu, yang disebut oleh batasan sumbu seperti `N<32`
++     entry #domain   diskret, integral, atau desimal
++     entry #emergent   apakah eksekusi, bukan deklarasi, yang menghasilkan nilai-nilainya
++   entry .Schedule   apa yang diketahui sebuah daftar tentang satu sumbu sebuah tes sebelum apa pun dijalankan
+
+% 1 1 0 1385795309401bd90bb9ab202f840a91
+
+@ 0 25 0 18a506129cae16e219f51948044d8208
++         Spesifikasinya, nilai-nilai berbeda dari sel yang diterima seleksi dalam urutan
++         kemunculan pertama (tidak ada untuk sumbu emergen), dan, untuk sumbu emergen yang
++         produsennya mendeklarasikannya, batas tempat nilai-nilainya akan berada. Host melengkapi
++         batasan sumbu dari informasi ini.
++     entry #spec   sumbunya
++     entry #values   nilai-nilai sel yang diterima; kosong untuk sumbu emergen
++     entry #least   nilai terkecil yang akan dihasilkan sumbu emergen, jika dideklarasikan
++     entry #most   nilai terbesar yang akan dihasilkan sumbu emergen, jika dideklarasikan
++   entry .apply   sumbu dari label dan nilai, label dan sebuah `Range`, atau objek pendamping sebuah enum
++       `Axis(label)(values*)` memerlukan `Axable` untuk tipe nilainya; `Axis(label)(range)` adalah
++       sebuah `Axis[Int]`; `Axis(companion)` menerima objek pendamping sebuah enum (apa pun yang
++       memiliki `valueOf`) beserta sebuah `Enumerable`, dilabeli dengan nama sederhana enum itu
++       dalam huruf kecil.
++   entry .emergent   sumbu tanpa nilai yang dideklarasikan, yang diisi oleh eksekusi
++       `Axis.emergent[Int](t"N")`: spesifikasinya ditandai emergen, dan `Entry#cell` memperluas
++       nilai-nilai sumbu itu ketika koordinat berdatangan.
++   entry .companion   `Conversion` yang memungkinkan objek pendamping sebuah enum mewakili sebuah sumbu
++       Posisi generik seperti `over` tidak dapat menggerakkan konversi ini, sehingga posisi itu
++       menerima overload eksplisit untuk objek pendamping.
++   entry #label   label sumbu itu
++   entry #values   nilai-nilai yang dideklarasikan, dalam urutan deklarasi
++   entry #emergent   apakah nilai-nilainya berasal dari eksekusi
++   entry #axable   `Axable` untuk tipe nilainya
++   entry #spec   `Axis.Spec` yang ter-erase
++   entry #point   satu nilai sebagai `Value`
++   entry #coordinate   satu nilai sebagai pasangan `(Axis.Spec, Value)` yang menjadi alamat sebuah sel
+
+@ 0 1 0 1b6dda17a1a086381a0bd09f803b3ed3
++   entry .Value   satu koordinat pada satu sumbu: label diskret, bilangan bulat, atau desimal
+
+% 1 1 0 0c6188de0a3dd0601afc6adcf7a838c5
+
+@ 0 7 0 07e0828463c03b9d1c43e94396612c3d
++         Sebuah sel tes dialamatkan dengan list nilai yang sejajar secara posisional dengan
++         sumbu-sumbu tes itu; tes tanpa sumbu memiliki satu alamat, `Nil`. `Value(x)` membuat satu
++         nilai melalui `Axable` dalam cakupan: `Discrete(label)` untuk domain diskret,
++         `Integral(number)` atau `Decimal(number)` untuk domain numerik.
++     entry .apply   sebuah nilai dari nilai domain, melalui `Axable`-nya
++     entry #text   label yang dicocokkan seleksi: label diskret, atau angka yang ditampilkan
++     entry #numeric   angkanya, atau `Unset` untuk nilai diskret
+
+@ 0 1 0 1b6f6f76e7c60e0b1c3b7a79e93cd1d1
++ entry .Axable   cara nilai domain menjadi titik pada sumbu: label stabil dan, untuk domain numerik, sebuah angka
+
+% 1 1 0 1b79088e24c1e393108cc20dc2e50cba
+
+@ 0 4 0 0c4b525299dbc4a0190229cde5f3c993
++       Typeclass di balik `Axis`. Objek pendampingnya mencakup `Int` dan `Long` (integral),
++       `Double` (desimal, dilabeli dengan `Decimalizer` dalam cakupan), `Text` (diskret), dan
++       setiap `reflect.Enum` yang memiliki `Enumerable` (diskret, dilabeli dengan nama case). Tipe
++       milik pemanggil sendiri menyediakan `label`, serta `domain`/`numeric` jika tipenya numerik.
+
+% 1 1 0 1a0caaa1004e2f71083d25160785d2b1
+
+% 1 1 0 14d5f11fe0bf3e2617d963004158c811
+
+@ 0 8 0 1f7e655eb77a8aa803079c30d93ada61
++   entry .int   `Int` pada sumbu integral
++   entry .long   `Long` pada sumbu integral
++   entry .double   `Double` pada sumbu desimal
++   entry .text   `Text` pada sumbu diskret, dilabeli dengan dirinya sendiri
++   entry .enumerable   enum apa pun yang memiliki `Enumerable`, pada sumbu diskret yang dilabeli dengan nama case
++   entry #domain   domain sumbu untuk tipe itu; `Discrete` secara bawaan
++   entry #label   teks stabil sebuah nilai, dipakai dalam laporan dan dicocokkan oleh seleksi `axis=value`
++   entry #numeric   nilai itu sebagai angka, untuk domain numerik; `Unset` secara bawaan
+
+@ 0 1 0 0c61012d5b3711fe1549cc840e4778b5
++ entry .Anchor   titik perbandingan istimewa sebuah tes: satu nilai pada satu sumbu, dengan pengaturan `Baseline`
+
+% 1 1 0 10f6afbc6716ebb91d8f2e4c46fdffbf
+
+@ 0 6 0 15d2b09180c57f9c13a282e99d950d7a
++       Benchmark komparatif menjangkarkan satu nilai sumbu, dan setiap sel lain di sepanjang sumbu
++       itu ditampilkan relatif terhadapnya. Dicatat melalui `Report.anchor` dan dipancarkan
++       sebagai `TestEvent.AnchorRecorded`.
++   entry #axis   sumbu tempat jangkar berada
++   entry #value   nilai yang dijangkarkan
++   entry #baseline   cara sel-sel lain dibandingkan dengannya
+
+@ 0 1 0 02b89aa08a76b7270729083295ff21ef
++ entry .Baseline   cara sel dibandingkan dengan jangkar: statistik mana, metrik mana, dan rata-rata mana
+
+% 1 1 0 016c05abaa3b027c149c99895673c3c8
+
+@ 0 9 0 1089830fee3b89d511ce8ac11fec9b27
++       `Baseline(compare, metric, mode)` secara bawaan memakai `Mean` dari metrik `Cadential` di
++       bawah mode `Geometric`. Case-case ketiga enum itu diekspor pada tingkat paket, sehingga
++       `Baseline(Min, Temporal, Arithmetic)` terbaca tanpa kualifikasi.
++   entry .Compare   statistik sel mana yang dibandingkan: `Min`, `Mean`, atau `Max`
++   entry .Metric   angka mana yang dibandingkan: `Cadential` (throughput) atau `Temporal` (waktu)
++   entry .Mode   rata-rata mana yang merangkum perbandingan: `Geometric` atau `Arithmetic`
++   entry #compare   statistiknya
++   entry #metric   angkanya
++   entry #mode   rata-ratanya
+
+@ 0 7 0 1dc58a379c85a88118cecbdc25466372
++ entry .Min   `Baseline.Compare.Min`, diekspor pada tingkat paket
++ entry .Mean   `Baseline.Compare.Mean`, diekspor pada tingkat paket
++ entry .Max   `Baseline.Compare.Max`, diekspor pada tingkat paket
++ entry .Cadential   `Baseline.Metric.Cadential`, diekspor pada tingkat paket
++ entry .Temporal   `Baseline.Metric.Temporal`, diekspor pada tingkat paket
++ entry .Arithmetic   `Baseline.Mode.Arithmetic`, diekspor pada tingkat paket
++ entry .Geometric   `Baseline.Mode.Geometric`, diekspor pada tingkat paket
+
+@ 0 1 0 1d23130e05b58645038611e3e7305720
++ entry .Benchmark   hasil terukur sebuah benchmark: iterasi, pengukuran waktu, kepercayaan, dan alokasi
+
+% 1 1 0 0cc06bb758f7ecdc06670c7dab257d8a
+
+@ 0 7 0 0b8b4ebfe2194d711a116044ca3a3d3a
++       Apa yang dihasilkan `Bench` milik pustaka sedentary untuk satu sel dan dicatat melalui
++       `.inclusion`: `#nanoseconds` pengukuran atas `#iterations` dalam `#runs` batch; `#mean`,
++       `#min`, `#max`, dan simpangan baku `#sd` dari waktu per operasi dalam nanodetik; persentil
++       `#confidence` dari intervalnya; serta `#operationSize`, `#operationRate`,
++       `#operationQuantity` opsional dan byte `#allocation` per operasi. Waktu dinyatakan dalam
++       nanodetik; metrik utamanya adalah `Throughput` jika ukuran operasi dideklarasikan, dan
++       `Mean` jika tidak.
+
+% 1 1 0 0bfa10cfa33550e90a73ae457a755050
+
+% 0 1 0 1c72aea31cb3ed901de16e442bd5ffa4
+
+% 0 1 0 115fbdc33a1fefee14498e416da9bb9e
+
+@ 0 23 0 16a53548f8781a710409e87ac640831e
++   entry .inclusion   `Inclusion[Report, Benchmark]`: mencatat angka-angka sebagai metrik pada sebuah koordinat, dan memancarkan `BenchmarkRecorded`
++       Metriknya adalah `Iterations`, `Mean`, `Least`, `Most`, `Deviation`, `Percentile`,
++       `Confidence` (setengah lebar interval sebagai pecahan dari rata-rata), `Throughput`, dan,
++       jika diukur, `Allocation`; satuan yang dideklarasikan dibawa sebagai `Run.Payload.Sizing`.
++   entry .Percentiles   tingkat kepercayaan yang dapat dilaporkan benchmark: `80 | 85 | 90 | 95 | 96 | 97 | 98 | 99`
++   entry #nanoseconds   total waktu pengukuran
++   entry #iterations   berapa banyak operasi yang diukur waktunya
++   entry #runs   berapa banyak eksekusi pengukuran independen yang menjadi dasar statistiknya
++   entry #mean   waktu rata-rata per operasi, dalam nanodetik
++   entry #min   rata-rata eksekusi tercepat
++   entry #max   rata-rata eksekusi paling lambat
++   entry #sd   simpangan baku dari rata-rata eksekusi
++   entry #confidence   persentil interval kepercayaan
++   entry #operationSize   ukuran satu operasi yang sudah diformat, jika dideklarasikan
++   entry #operationRate   satuan laju yang sudah diformat, jika dideklarasikan
++   entry #operationQuantity   ukuran satu operasi sebagai angka, dalam satuan yang disebut `operationSize`
++       Belum dibawa oleh `TestEvent.BenchmarkRecorded`, sehingga host tidak melihatnya.
++   entry #allocation   byte yang dialokasikan per operasi, jika harness mengukurnya
++   entry #tQuantile   kuantil t Student satu sisi untuk sebuah persentil dan derajat kebebasan
++       Ditabulasikan untuk df hingga 29 (membulatkan df di luar tabel ke bawah, untuk interval
++       yang sedikit lebih lebar) dan memakai kuantil normal di atasnya.
++   entry #confidenceInterval   setengah lebar interval kepercayaan, dalam nanodetik
++   entry #throughput   operasi per detik, dari rata-ratanya
+
+@ 0 1 0 1da12fb2af1645081f690880e6d673c0
++ entry .Strain   respons terukur terhadap tes stress: throughput, memori, dan latensi di bawah konkurensi
+
+% 1 1 0 0997cd600e7198cd00e136a8f4237eb0
+
+@ 0 9 0 048bd0deb6e3c0451ba8e5b268572704
++       Pasangan memori dan penskalaan dari `Benchmark`, dihasilkan oleh `Stress` milik sedentary
++       untuk satu sel: `#concurrency` worker menjalankan sebuah badan berulang kali selama jendela
++       waktu jam dinding sepanjang `#nanoseconds`, menyelesaikan total `#operations`;
++       `#allocation` adalah heap yang dialokasikan selama jendela itu, `#peakHeap` titik
++       tertingginya, `#retained` set hidup setelah koleksi pascaeksekusi (desain dengan memori
++       terbatas menunjukkan nilai kecil yang datar), dan `#gcCount`/`#gcTime` selisih kolektor
++       (waktu dalam milidetik). `#p50`, `#p90`, `#p99`, dan `#p999` yang opsional adalah persentil
++       latensi per operasi dalam nanodetik. Dalam pencarian kapasitas, `#compliance` adalah pecahan
++       operasi yang berada dalam ambang latensi dan `#sustained` menandai baris yang unggul.
+
+% 1 1 0 1a332407d675edc81b9e56f363d5a81f
+
+% 1 1 0 0988baa1a543713d06301d8721c37716
+
+@ 0 20 0 07858e39571db95d02be1ef6a715c868
++   entry .inclusion   `Inclusion[Report, Strain]`: mencatat angka-angka sebagai metrik pada sumbu emergen `N`, dan memancarkan `StrainRecorded`
++       Konkurensi adalah koordinat, bukan metrik: setiap strain jatuh pada sumbu integral emergen
++       `N` (kecuali produsennya menyediakan sumbu sendiri), sehingga langkah-langkah sebuah sapuan
++       terakumulasi sebagai sel-sel dari satu entri. Metrik utamanya adalah `Throughput`.
++   entry #concurrency   berapa banyak worker yang menjalankan badan itu
++   entry #operations   berapa banyak operasi yang selesai
++   entry #nanoseconds   panjang jendela waktunya
++   entry #allocation   total alokasi heap selama jendela itu, dalam byte
++   entry #peakHeap   titik tertinggi pool heap, dalam byte
++   entry #retained   set hidup setelah koleksi pascaeksekusi, dalam byte
++   entry #gcCount   koleksi selama jendela itu
++   entry #gcTime   waktu yang dihabiskan dalam koleksi, dalam milidetik
++   entry #p50   median latensi per operasi, dalam nanodetik, jika diukur
++   entry #p90   latensi persentil ke-90, jika diukur
++   entry #p99   latensi persentil ke-99, jika diukur
++   entry #p999   latensi persentil ke-99,9, jika diukur
++   entry #compliance   pecahan operasi yang berada dalam ambang latensi, dalam pencarian kapasitas
++   entry #sustained   apakah ini baris unggul dari sebuah pencarian kapasitas
++   entry #throughput   operasi per detik selama jendela itu
++   entry #allocationRate   byte yang dialokasikan per operasi
+
+@ 0 1 0 03ce88ff0e733ced15ee8a9ec17947d5
++ entry .Hotspots   respons terukur terhadap sebuah profil: sampel eksekusi dan metode-metode terpanas
+
+% 1 1 0 169b57286ded749201030eafdf6d87cd
+
+@ 0 4 0 00ede69dd444b014032a5d52bbdd4d74
++       Dihasilkan oleh `Profile` milik sedentary dari sampel eksekusi JFR: sebanyak `#total` sampel
++       diambil selama jendela profiling, dan `#frames` adalah metode-metode terpanas dalam urutan
++       jumlah sampel menurun, berdasarkan waktu sendiri (self time). Host menampilkannya sebagai
++       histogram, diwarnai menurut paket.
+
+% 1 1 0 018f85bfecd8f79900b48d8ecac9f433
+
+@ 0 7 0 0c18b016803b250c0404f087b9270aff
++   entry .inclusion   `Inclusion[Report, Hotspots]`: mencatat `Samples` sebagai metrik dengan frame-frame sebagai payload, dan memancarkan `HotspotsRecorded`
++   entry .Frame   satu metode panas: nama kelas dan metodenya yang sudah di-demangle, dan berapa banyak sampel yang jatuh di dalamnya
++     entry #className   kelasnya, sudah di-demangle
++     entry #method   metodenya
++     entry #samples   sampel yang frame teratasnya adalah metode ini
++   entry #total   berapa banyak sampel yang diambil
++   entry #frames   metode-metode terpanas, yang sampelnya terbanyak lebih dulu
+
+@ 0 1 0 1d4a641a62c6117c05c740fea34c73b2
++ entry .Metric   himpunan tertutup kuantitas yang dapat dicatat sebuah eksekusi, masing-masing dengan dimensi, arah, dan label
+
+% 1 1 0 006591e8b622b20a121ee9e1ea76adc0
+
+@ 0 12 0 06e36f4e99481d091c36ae9eb3b1679c
++       Setiap sel sebuah tes menyimpan map dari metrik-metrik ini ke nilai, dan salah satunya
++       (atau, untuk sebuah check, putusannya) menjadi metrik utama tes itu. Waktu dinyatakan dalam
++       nanodetik, memori dalam byte, laju dalam operasi per detik, dan pecahan dalam interval
++       satuan. Case-case-nya adalah `Duration`, `Mean`, `Least`, `Most`, `Deviation`, `Percentile`,
++       `Confidence`, `Iterations`, `Throughput`, `Operations`, `Allocation`, `PeakHeap`,
++       `Retained`, `GcCount`, `GcTime`, `P50`, `P90`, `P99`, `P999`, `Compliance`, dan `Samples`.
++       Dalam transmisi, sebuah metrik berkunci nama case-nya, yang stabil sementara labelnya tidak.
++   entry .Dimension   interpretasi fisik sebuah nilai: `Time`, `Memory`, `Rate`, `Count`, atau `Fraction`
++   entry .Sense   apakah lebih kecil atau lebih besar yang lebih baik: `LowerIsBetter`, `HigherIsBetter`, atau `Neutral`
++   entry #dimension   dimensi metrik itu, yang menentukan pemformatannya
++   entry #sense   arah mana yang merupakan perbaikan, untuk perbandingan dan orientasi grafik
++   entry #label   label tampilan: `μ`, `σ`, `p99`, `Alloc·op¯¹`, …
+
+@ 0 1 0 1be19ab96dbf56b6040c6646a58771c7
++ entry .Selection   tes mana, dan sel mana dari tes-tes itu, yang diterima sebuah eksekusi, diurai dari suku baris perintah
+
+% 1 1 0 055c81b9fc76613e0d556c344c9ed467
+
+@ 0 9 0 0eebe74ca87d09bf161acd12462fba10
++       `Selection.parse(terms)` membaca suku-suku yang diteruskan host ke `Suite#invoke`. Suku
++       identitas — hash enam digit heksadesimal, moniker, dan glob nama — digabungkan (union) satu
++       sama lain; suku `kind:test|bench|stress|profile`, suku `tag:a,b` (salah satu dari tag yang
++       didaftarkan; suku `tag:` kedua beririsan) dan batasan sumbu (`parser=jacinta`, `N<32`,
++       `N>=4`, `N=4..64`, `N=4..`, `N=..64`) diiriskan dengan gabungan itu; dan suku `not:<term>`
++       dikurangkan paling akhir, masing-masing menghapus apa pun yang akan diterima oleh sukunya.
++       Suku yang tidak dikenali adalah glob nama. Glob mengikuti aturan kaleidoscope: `*` cocok di
++       dalam satu mata rantai path yang digabung dengan `/`, sehingga melintasi suite memerlukan
++       `**`, seperti dalam `jacinta/**` atau `**/parseJson`; id suite (yang dapat memuat `-`) juga
++       cocok. Seleksi kosong menerima segalanya.
+
+% 2 1 0 1a78cf8b3c9d5cdb1708b50936bcd9d8
+
+% 3 1 0 06336fc246ca0d1f1ce6305c15752e3f
+
+% 0 1 0 1a3e9ad4ef158f9d1e1d66a18d74eaec
+
+% 2 1 0 111117ffb3560b80168fbb55ca95d674
+
+% 0 1 0 109bacbff0cf4e211c2cb360bc0415c0
+
+% 0 1 0 1965a768ca3abdc4061f47cba7e75a11
+
+% 0 1 0 1326344d935638481ea5daf2e3c5061a
+
+% 0 1 0 0d132094b32e2cd60972d9248d23c264
+
+% 0 1 0 03959b5d6039c5e806730dd59c404c15
+
+% 1 1 0 1869225ba07cd4c91f411e4567b392ec
+
+@ 0 5 0 0364cbf7abe65bd51e2fee0c6c1bb621
++       Tiga suku lagi bukan seleksi, tetapi datang pada baris perintah yang sama: `--list`
++       (menghitung daftar, tidak menjalankan apa pun), `--scale=<factor>` (mengalikan setiap durasi
++       pengukuran yang dideklarasikan; faktor yang tidak positif atau tidak dapat diurai diabaikan),
++       dan `--workers=<n>` (mengantrekan asersi murni pada `n` worker; 0, bawaannya, menjalankan
++       semuanya secara inline).
+
+% 1 1 0 0e7c643d9b5a9e4c06766e4eb751b9c8
+
+% 0 1 0 01fa7351c072a8b40d8f875e3ae0619d
+
+% 1 1 0 0215f004b872ba910a87105b711097ff
+
+@ 0 2 0 1aeb53a409392e181d499f01fc70de53
++   entry .Term   suku identitas: sebuah `Identifier` (moniker atau hash) atau sebuah `Glob` (dicocokkan dengan nama dan path)
++   entry .Constraint   batasan sumbu: `Membership`, `Least`, `Most`, atau `Interval`
+
+% 1 1 0 0cc8e1d21080a85203ad14c17068dbf0
+
+@ 0 20 0 0e234047fd2acb5a05614f8ed0574061
++         `Membership(axis, values)` adalah `N=4,8`; `Least(axis, limit, inclusive)` adalah `N>4`
++         atau `N>=4` (dan `N=4..`); `Most` adalah cerminannya; `Interval(axis, least, most)`
++         adalah `N=4..64`, inklusif di kedua ujungnya. Batasan pada sumbu yang tidak dimiliki
++         sebuah sel menerima sel itu, tetapi sebagai suku `not:` tidak menghapus apa pun.
++     entry #axis   label sumbu yang disebut batasan itu
++   entry .all   seleksi kosong, yang menerima segalanya
++   entry .parse   seleksi dari suku-suku baris perintah
++   entry #terms   suku-suku identitas, digabungkan
++   entry #kinds   jenis-jenis yang diterima; kosong berarti semuanya
++   entry #constraints   batasan-batasan sumbu, diiriskan
++   entry #tags   setiap suku `tag:` sebagai himpunan alternatif; himpunan-himpunan itu diiriskan
++   entry #exclusions   suku-suku `not:`, masing-masing seleksi satu suku, dikurangkan setelah penerimaan
++   entry #listOnly   apakah `--list` diberikan
++   entry #scale   pengali untuk setiap durasi pengukuran yang dideklarasikan; 1.0 secara bawaan
++       Geometris: 2.0 menjalankan setiap pengukuran dua kali lebih lama, 0.25 seperempat lamanya.
++       Ambang latensi tidak diskalakan, karena merupakan kriteria lulus/gagal, bukan durasi.
++   entry #workers   berapa banyak worker yang mengeksekusi asersi yang diantrekan; 0 tidak mengantrekan apa pun
++   entry #diagnosis   cara asersi yang gagal didiagnosis (`--diagnose=…`); secara bawaan tidak sama sekali
++   entry #trivial   apakah seleksi tidak memilih sesuatu yang khusus: tanpa suku, jenis, batasan, tag, atau pengecualian
++   entry #admits   apakah sebuah tes, dari suatu jenis, pada koordinat tertentu, dengan tag tertentu, diterima
+
+@ 0 1 0 03dfbe00321a278c18bd589a6de54e19
++ entry .Spread   tes yang disebarkan ke domain satu sumbu, menunggu asersinya
+
+% 1 1 0 053d9cdac41d1a26056988f169c91e46
+
+@ 0 5 0 14644fa3055698ed1824dc8ee394641d
++       `test(m"…").over(axis)(body)` adalah sebuah `Spread[value, result]`. `.assert`-nya
++       menjalankan badan tes sekali per nilai sumbu yang didefinisikan badan itu dan mencatat
++       setiap putusan pada koordinat nilai itu dalam satu tes bernama; nilai yang tidak
++       didefinisikan oleh badan parsial adalah celah. Badannya murni, seperti badan `Test.assert`,
++       dan asersinya melihat hasilnya saja, atau nilai sumbu dan hasilnya bersama-sama.
+
+% 1 1 0 0a4ae4d72c16b51e154fd8923de1e781
+
+% 1 1 0 041440e3aec2844e0a0248bc820feabe
+
+@ 0 6 0 187f27cf222fb2b60af513ea036fdb13
++   entry .assert   menegaskan setiap sel: tanpa predikat, dengan predikat atas hasilnya, atau dengan predikat atas nilai dan hasilnya
++       Memerlukan sebuah `Runner` dan `Inclusion` untuk putusan dan detail dalam cakupan, seperti
++       halnya `Test.assert`.
++   entry #id   id tes itu
++   entry #axis   sumbunya
++   entry #action   badan tes: fungsi parsial atas nilai-nilai sumbu, per harness
+
+@ 0 1 0 1ef57aeea574f4c419bf2afb60d1df9f
++ entry .Spread2   tes yang disebarkan ke domain dua sumbu: satu sel per kombinasi yang didefinisikan badannya
+
+% 1 1 0 01f9f99e3363fa4e06895234ca607d2f
+
+@ 0 3 0 07305c2687323cf00386694652658097
++       `test(m"…").over(first, second)(body)` adalah sebuah `Spread2[left, right, result]`,
++       ditampilkan sebagai kisi dengan celah pada kombinasi yang tidak terdefinisi. Predikat yang
++       diberikan ke `.assert` dapat menerima hasilnya saja, atau kedua nilai sumbu dan hasilnya.
+
+% 0 1 0 1b4903f07b31195307026841a7800055
+
+@ 0 5 0 055c2a3b48367b1d090b6a602aa44da2
++   entry .assert   menegaskan setiap sel kisi yang terdefinisi
++   entry #id   id tes itu
++   entry #first   sumbu pertama
++   entry #second   sumbu kedua
++   entry #action   badan tes: fungsi parsial atas pasangan nilai, per harness
+
+@ 0 1 0 0c16accd313c09c314cc29acd8358767
++ entry .TestEvent   stream peristiwa bertipe yang dihasilkan sebuah eksekusi, untuk host yang menampilkan hasil sendiri
+
+% 1 1 0 18b812898b9a23a109c3a6ed945a255c
+
+@ 0 11 0 096cc3268f6db04c176b4d418f9722fd
++       Pasangan tingkat rendah dari akumulator `Report`: setiap datum yang dicatat sebuah eksekusi
++       juga keluar, melalui sink yang dipasang `Suite#invoke`, sebagai salah satu peristiwa ini,
++       dan host (fume, atau `Suite.run`) menampilkannya sebagai tampilan terminal, HTML, atau apa
++       pun. Peristiwa-peristiwa ini kaya tetapi **aman untuk transmisi**: setiap payload adalah case
++       class datar berisi skalar, `Optional`, `List`, dan `Map[Text, Text]`, sehingga seluruh enum
++       menurunkan skema dan codec BinTEL tanpa instans yang ditulis tangan, dan `Streamer`
++       membawanya melintasi batas classloader. Struktur rekursif diratakan secara struktural:
++       stack trace menjadi rantai penyebabnya secara berurutan (`Trace`), sebuah `Juxtaposition`
++       menjadi baris-baris berindeks kedalaman (`CompareRow`) yang darinya renderer membangun
++       kembali pohonnya, dan buku besar metrik menjadi list nilai berlabel (`MetricValue`). Sebuah
++       `Message` ditampilkan menjadi `Text` pada batas ini.
+
+@ 0 1 0 129e42db53b254270d296e549d9be67a
++       Case-case-nya, dalam urutan yang dipancarkan sebuah eksekusi:
+
+@ 0 8 0 0b0a5aee0b9ee29a11006c1fb937f9d4
++       - `TestScheduled(test, kind, expected, tags, axes)` — jadwalnya: satu per tes yang diterima
++         seleksi `--list`, atau per asersi yang ditunda runner berantrean, sebelum dijalankan.
++       - `SuiteStarted(suite, timestamp)` dan `SuiteEnded(suite, timestamp)` — di sekitar sebuah
++         suite atau grup; akhirnya ditahan hingga asersi terakhir grup itu yang diantrekan selesai.
++       - `TestStarted(test, timestamp)` dan `TestEnded(test, timestamp)` — hanya kemajuan, yang
++         mengapit eksekusi sebuah tes untuk tampilan langsung.
++       - `TestCompleted(test, kind, coordinates, outcome, metrics, timestamp)` — hasil sebuah
++         check, menyusul `TestEnded`.
+
+% 0 1 0 1202d6d7e2db721c1c2d2e0137cb582d
+
+% 0 1 0 057a3d10a264efc31dec32ca8c9dfc35
+
+@ 0 10 0 17cb9197adcac3c80cdafb16e5a4af2a
++         `DetailMessage(test, message)`, dan `DetailThrows(test, check, stack)` — informasi
++         pendukung sebuah kegagalan (`check` menyatakan apakah predikat, bukan badan tes, yang
++         melempar eksepsi).
++       - `BenchmarkRecorded`, `StrainRecorded`, `HotspotsRecorded` — angka-angka jenis pengukuran
++         pada sebuah koordinat, field demi field seperti `Benchmark`, `Strain`, dan `Hotspots`.
++       - `AnchorRecorded(test, axis, discrete, integral, decimal, compare, metric, mode)` — sebuah
++         jangkar perbandingan.
++       - `NothingMatched(admitted)` — seleksi yang tidak trivial tidak menerima apa pun.
++       - `RunTerminated(error, active, timestamp)` — suite melempar eksepsi, beserta tes-tes yang
++         aktif.
++       - `RunCompleted(passed, timestamp)` — selalu paling akhir.
+
+% 2 1 0 16b8dd92bc84291e0e0497c0d521eb0a
+
+% 3 1 0 1a4a627bf1da1b350aca2ff066b06cab
+
+% 5 1 0 1b80ee04b6aa1eb51d0fe7a72dc864c7
+
+% 0 1 0 0dbf25190c2a3a96070f1e5077f8fd3a
+
+% 0 1 0 18b14d94067595f715bd046b71376360
+
+% 0 1 0 0986dee5c16c50e81efe184b18be0946
+
+% 0 1 0 1360703f17a3c4cd0e19260f19bc1ca9
+
+% 0 1 0 0c700cebb05147360ca28f5b7e9fa647
+
+% 0 1 0 108ad0eaf7af7f2d01cb27be4cbf9cdb
+
+% 1 1 0 1650c1bc0d5134c806cccdbc2b5e2a4a
+
+@ 0 3 0 06675052723df18a1650d245fda90624
++       Setiap perubahan pada field sebuah case mengubah tata letak stream dan
++       `Streamer.fingerprint`, sehingga host yang dibangun terhadap versi lain melaporkan suite itu
++       sebagai tidak kompatibel alih-alih salah membacanya.
+
+% 1 1 0 079b3603bc3b9ef21fc168b000617495
+
+% 1 1 0 1ceecad80b6bed630c58eabbfed62117
+
+% 1 1 0 060d1b88c138ee9c0e2ed4f1e6abf01d
+
+@ 0 1 0 0847be007e514bf4126c8221392888e9
++   entry .Ref   identitas sebuah tes atau suite dalam transmisi: hash, nama, moniker, path, dan situs deklarasi
+
+% 1 1 0 06f0c4eb2e01320702ddb0a47b165a0b
+
+@ 0 27 0 180b519531fae76310df7d548bad041f
++         `path` adalah path lengkap nama-atau-moniker dari suite akar ke entri itu, termasuk entri
++         itu sendiri, sehingga sebuah pohon dapat dibangun kembali dari ref saja. Untuk suite,
++         `name` adalah judulnya dan `moniker` adalah id-nya.
++     entry .of   ref dari sebuah `Test.Id`
++     entry #id   hash enam digit heksadesimal
++     entry #name   nama tampilan
++     entry #moniker   monikernya, atau id suite, jika ada
++     entry #path   label-label dari suite akar hingga entri ini
++     entry #file   berkas sumber tempat deklarasi
++     entry #line   baris tempat deklarasi
++   entry .Frame   satu stack frame: kelas, metode, berkas, dan baris
++     entry #className   kelas frame itu
++     entry #method   metodenya
++     entry #file   berkas sumbernya
++     entry #line   barisnya, jika diketahui
++   entry .Hotspot   satu metode panas sebuah profil: kelas, metode, dan sampel
++     entry #className   kelasnya, sudah di-demangle
++     entry #method   metodenya
++     entry #samples   sampel yang frame teratasnya adalah metode ini
++   entry .TraceComponent   satu eksepsi dari rantai penyebab yang diratakan: nama kelasnya, pesannya, dan frame-frame-nya
++     entry #className   nama kelas eksepsi itu
++     entry #message   pesannya yang sudah ditampilkan
++     entry #frames   stack frame-nya
++   entry .Trace   stack trace yang diratakan menjadi rantai penyebabnya, yang terluar lebih dulu
++     entry .of   trace dari sebuah `StackTrace`
++     entry #components   rantainya, eksepsi terluar lebih dulu
++   entry .Outcome   putusan tanpa eksepsi hidupnya: `pass`, `fail`, `throws`, `check-throws`, `aspire-pass`, atau `aspire-fail`
+
+% 1 1 0 11e8ba99267085c006ddd336eb9a1a52
+
+@ 0 6 0 05c0c69acaf5c84f10c808e2a77b7259
++         Kedua hasil yang melempar eksepsi membawa `stack`; `duration` dinyatakan dalam nanodetik.
++     entry .of   hasil dari sebuah `Verdict`
++     entry #outcome   kata hasilnya
++     entry #duration   durasi badan tes
++     entry #stack   trace-nya, untuk hasil yang melempar eksepsi
++   entry .DissectRow   satu nilai antara dari predikat yang dibedah, pre-order dengan kedalaman
+
+% 1 1 0 0763a305f01b02190a59eaebdfbde396
+
+@ 0 4 0 11b124cb00c308ee056d0e1b3d24545e
++         `start` dan `end` adalah offset ke dalam sumber predikat, dan `code` adalah potongan
++         itu, sehingga renderer dapat menempatkan setiap nilai di bawah subekspresi tempatnya
++         berada. `kind` adalah `value`, atau `thrown` untuk akar predikat yang melempar eksepsi.
++   entry .CompareRow   satu baris dari `Juxtaposition` yang diratakan, pre-order dengan kedalaman
+
+% 1 1 0 143e9600ed83b61a013bfef36085c2af
+
+@ 0 11 0 066009345be280030cc11642a5e0f459
++         `kind` adalah `same`, `different`, atau `collation`; nama tipe sebuah kolasi dibawa dalam
++         `difference`, dan anak-anaknya menyusul pada `depth + 1`, sehingga renderer dapat
++         membangun kembali pohonnya.
++     entry .flatten   baris-baris dari sebuah `Juxtaposition`
++     entry #depth   kedalaman baris itu dalam pohon
++     entry #label   nama field atau indeks urutan
++     entry #kind   `same`, `different`, atau `collation`
++     entry #left   sisi yang diharapkan
++     entry #right   sisi yang teramati
++     entry #difference   perbedaannya, atau nama tipe sebuah kolasi
++   entry .Coordinate   koordinat sumbu dalam transmisi: field-field spesifikasinya, dan nilainya sebagai salah satu dari tiga `Optional`
+
+% 1 1 0 1e89e353578971d718f77ef3ecc08fee
+
+@ 0 22 0 01935387078a4d2e11c484323da5e07f
++         Tepat satu dari `discrete`, `integral`, dan `decimal` yang ada, sesuai dengan `domain`.
++     entry .of   koordinat dari spesifikasi dan nilai, atau list dari koordinat-koordinat
++     entry #axis   label sumbu
++     entry #domain   `discrete`, `integral`, atau `decimal`
++     entry #emergent   apakah sumbu itu emergen
++     entry #discrete   labelnya, untuk sumbu diskret
++     entry #integral   bilangan bulatnya, untuk sumbu integral
++     entry #decimal   angkanya, untuk sumbu desimal
++   entry .MetricValue   satu metrik dari sebuah hasil, berkunci nama case `Metric`
++     entry .of   nilai-nilai dari buku besar metrik
++     entry #metric   nama case, stabil antarversi sementara labelnya tidak
++     entry #value   nilainya
++   entry .AxisSchedule   satu sumbu dari tes terjadwal: spesifikasinya, label nilai-nilai yang diterima, dan batas yang dideklarasikan
++     entry .of   bentuk transmisi dari sebuah `Axis.Schedule`
++     entry #axis   label sumbu
++     entry #domain   `discrete`, `integral`, atau `decimal`
++     entry #emergent   apakah sumbu itu emergen
++     entry #values   label nilai-nilai sel yang diterima; tidak ada untuk sumbu emergen
++     entry #least   nilai terkecil yang akan dihasilkan sumbu emergen, jika dideklarasikan
++     entry #most   nilai terbesar, jika dideklarasikan
++   entry .kindName   nama transmisi sebuah `Entry.Kind`: `check`, `bench`, `stress`, atau `profile`
+
+@ 0 1 0 051e1f4f7b7bf9031b3121a6bc978e46
++ entry .internal   implementasi makro di balik `Test.assert` dan `Test.check`
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 12 0 0e934ade7ad105c401c165079288537d
++       Bukan untuk penggunaan langsung. Objek ini ada agar makro asersi memiliki tempat yang stabil;
++       `assertion` adalah kode waktu eksekusi tempat keduanya berekspansi, yang dipanggil langsung
++       oleh `Spread` dan `Spread2`.
++   entry .check   makro di balik `Test.check`: sebuah `Trial` yang nilainya dikembalikan
++   entry .assert   makro di balik `Test.assert`: meneruskan tes melalui `pure`, dan mencatat apakah unit itu diperiksa capture-nya
++   entry .pure   identitas pada `Test[test]` yang dipegang pemeriksa capture pada tipe parameternya yang murni
++   entry .succeed   predikat yang selalu terpenuhi, untuk `assert()` dan `check()`
++   entry .assertion   menjalankan, menilai, dan mencatat satu asersi, secara inline atau berantrean
++       Melewati `assert` yang tidak terseleksi, menjalankan `check` yang tidak terseleksi tanpa
++       mencatat, mengantrekan `assert` murni yang terseleksi ketika runner memiliki worker, dan
++       jika tidak, menjalankannya secara inline; mencatat putusannya, kontras dari kesetaraan yang
++       gagal ketika sebuah ekspektasi diangkat, dan capture-nya.
+
+@ 0 1 0 1cb29cf62ad67054174ef2eebf78058b
++ entry .Streamer   menulis `TestEvent` sebuah eksekusi sebagai frame BinTEL berawalan panjang ke `OutputStream` milik host
+
+% 1 1 0 17f26b331e0907680bb55aa98fc57115
+
+@ 0 7 0 1eea09090d81bb3e0d42cf008e016eb2
++       Satu-satunya permukaan bertipe JDK dari komponen `events`, karena host (alat penjalan tes
++       seperti fume) dapat memanggil `.stream` secara reflektif dari **dunia classloader lain**,
++       yang kelas-kelas Soundness-nya bukan milik dunia ini: ia ter-erase menjadi `stream(String,
++       String, OutputStream): int`. Frame pertama adalah **sidik jari** skema: kedua ujung
++       menurunkan skema BinTEL dari `TestEvent` milik masing-masing dan membandingkannya, sehingga
++       selisih versi yang mengubah tata letak transmisi terdeteksi sebelum peristiwa apa pun
++       didekode. Setiap frame adalah panjang 4 byte big-endian lalu payload-nya, di-flush saat
++       ditulis.
+
+% 2 1 0 06d5744eceefbd6600bfab196e2df011
+
+% 3 1 0 03713fd3c0154970184488cca690c9cd
+
+% 4 1 0 0cf8cb434bcc97271a080e88bf71ba26
+
+% 0 1 0 15111d8815179d2f11e0a97037a7e372
+
+% 0 1 0 1d2e53abe3fbabc20952ee17bc4fc439
+
+% 1 1 0 15907a74b411d7fd0116bc6c8d5bf862
+
+% 1 1 0 19ec8d69d695ba3c125e9b3cae4dcb80
+
+% 1 1 0 01a67ce0d1a30dac0e045a9bf58bfea9
+
+% 0 1 0 1a0a4da59c92712407ea22a2834df45c
+
+@ 0 19 0 10a3a165ddc1915a02a07d113d8c6f14
++   entry .reentrant   `true`: suite di classpath ini dapat diinvokasi berulang kali melalui satu classloader
++       Host memeriksa keberadaan metode ini secara reflektif; ketiadaannya berarti Probably versi
++       lama yang suite-suitenya memoisasi runner pertamanya dan memerlukan loader baru setiap kali.
++   entry .queued   `true`: suite di classpath ini memahami `--workers=<n>`
++       Diperiksa secara reflektif seperti `.reentrant`; bagi Probably versi lama, suku itu adalah
++       glob nama yang tidak menerima apa pun, sehingga host tidak boleh meneruskannya begitu saja.
++   entry .diagnostic   `true`: suite di classpath ini memahami `--diagnose=<presentations>`
++       Diperiksa secara reflektif seperti `.reentrant`.
++   entry .fingerprint   hash BLAKE3 dari struktur skema `TestEvent` yang diturunkan
++       Sidik jari tata letak transmisi: dua versi yang `TestEvent`-nya berbeda dalam field, urutan,
++       atau case apa pun menghasilkan sidik jari yang berbeda.
++   entry .read   mendekode payload satu frame kembali menjadi `TestEvent`
++       Kebalikan dekode, untuk host yang modul-modulnya sendiri diperiksa separasinya dan tidak
++       dapat mengekspansi dekoder turunan itu sendiri. Kegagalan dekode melempar eksepsi; bungkus
++       pemanggilannya dalam `safely`.
++   entry .stream   menjalankan suite bernama dengan suku seleksi, menulis sidik jari lalu satu frame per peristiwa
++       `stream(suite, arguments, output)` memuat objek `Suite` yang disebut (`parser.Tests`, dari
++       classloader ini), menginvokasinya dengan suku-suku yang dipisahkan baris baru, menulis
++       setiap peristiwa di bawah mutex, menutup stream, dan mengembalikan status suite: 0 lulus,
++       1 ada kegagalan, 2 suite atau mesinnya melempar eksepsi.
+
+@ 0 1 0 055c4512f4f8818e07c350d253aa9708
++ entry .Standalone   titik masuk untuk menjalankan satu suite dalam JVM tersendiri
+
+% 1 1 0 0d9cfab1b98082a302241abb73f1c02f
+
+@ 0 6 0 0f6cccf7fa9bbd281f7b4f8f14af5ea7
++       `java -cp <classpath> probably.Standalone <suite> <term>…` adalah yang diluncurkan host
++       ketika sebuah suite tidak boleh berbagi prosesnya. Eksekusinya di-stream persis seperti
++       `Streamer.stream` melakukannya, pada output standar, yang dicadangkan untuk frame-frame:
++       apa pun yang dicetak suite itu sendiri ke output standar dikirim ke galat standar. JVM keluar
++       dengan status suite (0 lulus, 1 ada kegagalan, 2 melempar eksepsi; 2 juga jika tidak ada
++       suite yang disebut).
+
+% 1 1 0 0a0481a5bfc9d29806e0ff7a2ae860ae
+
+@ 0 1 0 1ba21580b811ce591e27e5fc48ed164e
++   entry .main   menjalankan suite yang disebut oleh argumen pertama dengan sisanya sebagai suku, dan keluar dengan statusnya

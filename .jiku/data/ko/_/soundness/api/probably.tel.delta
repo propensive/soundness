@@ -1,0 +1,2037 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 15a79ecf9193b41d08b338a67c1c74b4
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 18a73cbf36db49000b31a7ff44697573
++ info   테스트 프레임워크: 값으로서의 테스트 스위트, 구조적 대조를 갖춘 단언, 호스트를 위한 타입 있는 이벤트 스트림
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 16e72a68d9901b151609bd1b2aec7caa
++     _Probably_는 Soundness의 테스트 프레임워크입니다. 테스트는 **값**입니다. `test(m"…")`가
++     이름을 붙이고, 그 아래 블록이 결과를 만들며, `assert`, `check`, `matches`가 그 결과에
++     대해 성립해야 하는 것을 명시합니다. 실패한 동등성 단언은 두 개의 `toString`이 아니라
++     기대한 값과 관찰된 값의 구조적 **대조**(chiaroscuro의 `Juxtaposition`)로 보고되며, 모든
++     결과는 타입 있는 `TestEvent`로 스위트를 떠나므로 호스트는 실행을 원하는 대로 렌더링합니다.
+
+% 2 1 0 1d7a38919fdae0941821c2d44d56d552
+
+% 3 1 0 1f3524100f14ef5b0ada9b3fcfff6983
+
+% 0 1 0 09d36b8a1c1202c71cd9e02bf572e5a8
+
+% 0 1 0 0a9de0b62369958e032f3dc0052472d9
+
+% 0 1 0 11c97151aafb539d10219f1e737f28c0
+
+% 0 1 0 0505914d45a7d63910e10da63e9d8742
+
+% 0 1 0 08276fd2a86277760ab4e293cb8aacaf
+
+% 1 1 0 0578abe7559af877164177e31345002f
+
+% 0 1 0 18404f8d39f8a64c10a601eb2ab4cb0c
+
+% 0 1 0 118b4f55d30a236a010ea49dde1ffdcc
+
+% 0 1 0 18b42bd6d5c7ad900151e8cb76790d6b
+
+% 1 1 0 15f2df14b6470ca10cd59efda6cee03b
+
+% 1 1 0 08d13d5edb07f3c21c10bdb014ca60ef
+
+@ 0 8 0 061fc18794c4faaa1c2ee716b7483f9e
++     `Suite`는 **메인 클래스가 아니며** 테스트에는 `main`이 없습니다. beneficence 컴파일러
++     플러그인이 모든 `Suite` 객체를 `META-INF/services/probably.Suite`에, 모든 테스트를
++     `META-INF/probably/tests`에 나열하고, `fume` 러너가 빌드된 클래스패스에서 그 색인들로부터
++     스위트를 찾아내어, 각각을 이벤트 싱크와 함께 `Suite#invoke`로 구동하고 `TestEvent`들을
++     렌더링합니다. `events` 컴포넌트는 그것들을 길이 접두사가 붙은 BinTEL 프레임으로
++     클래스로더 경계 너머로(`Streamer`), 또는 별도의 JVM 밖으로(`Standalone`) 나릅니다. CI를
++     위해 평범한 `java` 진입점을 원하는 저장소는 `Suite.main(arguments, Tests)`를 쓰며, 이것은
++     완료된 테스트마다 한 줄을 출력하고 스위트들의 상태로 종료합니다.
+
+@ 0 1 0 0031065f2dc8fd2d136cbcd30c9214d4
++     표면에서 아래로 내려가며 구성 요소는 다음과 같습니다.
+
+@ 0 22 0 141e2eed77dcc3781e901145a7fb9def
++     - **선언**: `test`, `suite`, `impromptu`, `aspirationally`는 패키지 수준 함수입니다.
++       각각은 스코프에 `Testable`(`Suite` 자신의 것, `suite` 블록의 것, 또는 `impromptu`
++       블록의 것)이 필요하고, 단언하려면 `Runner`가 필요합니다. 테스트는 안정된 모니커
++       (`n"square"`)와 태그(`n"slow"`)를 가질 수 있으며, 둘 다 `Probing`과 `Tagging` 이름
++       짓기 플레인에 대해 컴파일 타임에 검사되는 `n"…"` 리터럴입니다.
++     - **단언**: `Test#assert`와 `Test#check`는 `Runner`와 그 보고서 타입에 대한
++       `Inclusion`들을 찾고, 본문을 실행하고, `Verdict`를 기록하는 매크로입니다. `assert`는
++       **순수한** 본문(어떤 케이퍼빌리티도 닫아 넣지 않는 것)을 요구하며, 이 덕분에 대기열
++       러너(`--workers=<n>`)가 그것을 작업자 스레드에서 실행할 수 있습니다. `check`는 어떤
++       본문이든 받아 인라인으로 실행하고 값을 반환합니다. 둘 다 실패를 어떻게 보여 줄지에
++       관한 것은 아무것도 해석하지 않습니다. 실패한 단언은 나중에, 그리고 호스트가 요청한
++       경우에만 진단됩니다(`--diagnose=…`, `Diagnosis` 참고).
++     - **펼치기**: `Test.Id#over`는 하나의 테스트를 `Axis`의 값마다(또는 두 축의 조합마다)
++       한 번씩 실행하고, 각 판정을 이름 붙은 단일 테스트의 해당 좌표에 기록합니다.
++     - **실행**: `Runner`는 `Selection`(명령줄 항목들, 즉 해시, 모니커, 글롭, `kind:`,
++       `tag:`, `not:`, 축 제약, `--list`, `--scale=`, `--workers=`에서 파싱됨)과
++       `Reporter`로 만들어집니다. `Reporter.report`는 셀에 `Metric`들의 `Run`을 담는
++       `Entry`들의 트리인 `Report`를 누적하고, 모든 데이터를 `TestEvent`로 내보냅니다.
++     - **측정**: `Benchmark`, `Strain`, `Hotspots`는 시간을 재는 세 종류(sedentary
++       라이브러리를 통해 선언되는 벤치마크, 스트레스 테스트, 프로파일)의 결과이며, 각각
++       좌표에 메트릭으로 기록하는 `Inclusion[Report, …]`을 가집니다.
+
+@ 0 11 0 1c329d577e48e36b0a7ab042056c9d59
++     이 라이브러리에는 네 개의 컴포넌트가 있습니다. `probably.core`(JVM, Scala.js, Scala
++     Native)는 `Suite`와 전송 형식을 뺀 모든 것을 담고, `probably.cli`는 `Suite`를 더하며,
++     `probably.events`는 호스트를 위한 이벤트 스트림의 BinTEL 프레이밍인 `Streamer`와
++     `Standalone`을 더하고, `probably.diagnosis`(JVM 전용)는 실패한 단언을 진단하는 엔진
++     `Dissector`와 함께 컴파일러에 대한 의존성을 더합니다. `probably.Tag`를 제외한 모든 것이
++     `soundness` 우산 패키지로 내보내지며, 거기서 그 이름은 honeycomb의 HTML 태그입니다.
++     타입 이름을 써야 할 때는 `probably.Tag`라고 쓰십시오(태그는 보통 `n"…"` 리터럴로 씀).
++     hypotenuse의 검사 어휘(`===`, `!==`, `+/-`, `±`, `Checkable`, `Tolerance`)는
++     `import probably.*`가 여전히 그것을 제공하도록 여기서 다시 내보내집니다. 선택 패키지
++     `harnesses`와 `decimalizers`는 이름으로 임포트하는 given들을 담습니다.
++     `import probably.*`는 given을 임포트하지 않기 때문입니다.
+
+@ 0 4 0 05b331b9c42a29a9199cdbad6f492d1b
++     목록 조회(`--list`, 호스트가 무언가를 스테이징하기 전에 실행 예산을 잡는 방법)는
++     `run()` 전체를 실행합니다. 선택되지 않은 `assert` 본문은 건너뛰지만, 모든 `check`
++     본문과 테스트 사이의 모든 문장은 실행되므로, 테스트 본문 안에서만 소비되는 `val`은
++     `lazy`로 만드는 것이 좋습니다.
+
+% 0 1 0 16c984898692604517e2e92b3c9518f9
+
+% 0 1 0 16df343634c20762131a5431b1cbb45e
+
+% 0 1 0 190bcb346d1952440bc4c807d0b1fbe7
+
+% 0 1 0 0d64ecec458e8b390962c97835796ad3
+
+% 0 1 0 15e2503a0704dd491d66f83e9ee832f3
+
+% 0 1 0 190bc98bfc70b6331251f026351307c2
+
+% 0 1 0 179c3dfbc1570928005eea298ec5f5b9
+
+@ 0 1 0 0396e174688c5fe414874cf960bd781e
++ entry .test   설명으로 테스트를 선언함, 선택적 모니커와 태그와 함께
+
+% 1 1 0 0c4750caa41b96861196c632a5407ca2
+
+@ 0 6 0 0b0be6a9076f1b730e4bdf5dce21ecb7
++       `test(m"…")`는 설명, 스코프 안의 `Testable`(테스트가 어느 스위트에 속하는지 말함),
++       호출의 `Codepoint`로부터 `Test.Id`를 만듭니다. 그 id를 블록에 적용하면 `Test`가 되며,
++       그다음 `assert`, `check`, `matches`가 그것을 실행합니다. 설명 뒤에 태그를 붙일 수
++       있으며(`test(m"fetches", n"slow", n"network")`), 선택 조건은 이것으로 테스트를
++       포함하거나 제외합니다. 각 태그는 `Tagging` 규칙(식별자 문자와 `-`)에 대해 검사되는
++       `n"…"` 리터럴입니다.
+
+@ 0 3 0 02d32ba03b95b4d00980ad1ef4fe88ad
++       두 번째 형태는 테스트에 **모니커**를 먼저 붙입니다: `test(n"square", m"square a
++       number")`. 컴파일 타임에 검사되는 Java 식별자로, 설명이 어떻게 바뀌든 선택 조건과
++       차트에서 테스트를 안정적으로 가리킵니다.
+
+% 2 1 0 1a6af09365070626199d9b4e9d11aafc
+
+% 3 1 0 007cfff478f7dca51ef06a8484b907c8
+
+% 4 1 0 1a2417821f775aa514ad0460d37db985
+
+% 6 1 0 0afc5dadde2ab76914688ce5b875a7ba
+
+% 3 1 0 0e3d1025a1b9fe2a08c61a7d1bd0f955
+
+% 0 1 0 06bc1580fb355db00b9a50251b94e31d
+
+% 0 1 0 069fce817e4dbb721f7617d49701e953
+
+% 1 1 0 17556d1a7b9e6f2a13015103bafef6e2
+
+@ 0 1 0 18deaaf94a96999a053d92a146941a65
++       스코프에 `Testable`이 없는 `test`는 컴파일 오류 _a test must be declared for a
+
+% 0 1 0 1957fa2d6d023f4d1a5fbb9f53fec204
+
+@ 0 3 0 05ac422e1cec1b92112fc6f3f0f00d93
++       or inside an `impromptu` block_입니다. 스위트를 위한 테스트를 선언하는 메서드는
++       `def numbers()(using Testable of "parser"): Unit`처럼 스위트를 id로 지정하거나,
++       `[topic <: Label](using Testable of topic)`처럼 주제에 대해 제네릭입니다.
+
+% 1 1 0 042692cf66a94da01ffac212e000814a
+
+% 1 1 0 07bb8c49fdc4f1dc1c67a2a258627c89
+
+% 0 1 0 1c9aea237a4092c70d819bcb4ed03ce2
+
+@ 0 1 0 0bf66ced2c94a445150b49bfda84d40a
++ entry .suite   이름 아래에 테스트들을 묶음, 스코프에 있는 스위트의 중첩 스위트로
+
+% 1 1 0 1f877c65f81c7b0c0646785c16ef1555
+
+@ 0 6 0 1fec6b17fe6578a10d8df0f1b07fbf5b
++       `suite(m"Numbers") { … }`는 그룹을 선언합니다. 블록은 감싸는 것과 같은 주제의 새
++       `Testable`로 실행되므로, 안의 테스트들은 그룹에 속하고 그룹은 스위트에 속하며, 그
++       경로(`parser/Numbers/a decimal integer parses`)와 id가 그것을 반영합니다. 감싸는
++       `Testable`, `Runner`(그룹에 들어가고 그 시작과 끝을 보고함), `Codepoint`가 필요합니다.
++       두 번째 형태는 그룹에 모니커를 붙입니다: `suite(n"numbers", m"Numbers")`.
+
+@ 0 4 0 079832ad22bb64d702daf9205d859b49
++       그룹은 선택 조건과 관계없이 언제나 들어갑니다. 본문은 비용이 적고, 이름으로 가지치기를
++       하면 그 안의 테스트를 해시나 모니커로 선택하는 것이 무력해지기 때문입니다. 대기열
++       러너에서는 그룹의 `SuiteEnded` 이벤트가 그 안에서 대기열에 들어간 마지막 단언이 완료될
++       때까지 보류됩니다.
+
+% 1 1 0 11d26f283887ab9d17b2f1b4b2c25bfc
+
+% 1 1 0 1d7da67f3428d33715438001e93e43f0
+
+@ 0 1 0 02851ccdab783e5e1ef23fb81e1e9b28
++ entry .impromptu   어떤 `Suite`도 정적으로 선언하지 않는 테스트를 허용함
+
+% 1 1 0 0581ab007e2b2fd71c490002d0fa712f
+
+@ 0 7 0 14dcf23321fa28ef00032e4b356d2b86
++       프로그램이 실행하면서 만들어 내는 테스트(적합성 코퍼스의 파일마다 하나씩)나, 어떤
++       스위트에도 속하지 않고 호출자 자신의 `Runner`에서 실행되는 테스트는 `impromptu` 블록
++       안에 선언합니다. 그 안에서 `test`, `suite` 등은 평소처럼 동작하며 둘러싼 `Testable`이
++       있으면 그 위치에 귀속되지만(없으면 `Testable.detached`), 그 `Testable`의 주제는
++       `Impromptu`이므로 beneficence 플러그인은 자신이 쓰는 테스트 색인에서 그것들을 빼고,
++       호스트는 그것들이 실행될 때에야 알게 됩니다.
+
+% 2 1 0 1e05c73a04d240cb09257c624cf35e56
+
+% 3 1 0 04895e28117a6adc18de006bcc15e71b
+
+% 5 1 0 16210dc211f877f61a317c30328c0c0f
+
+% 6 1 0 0fa794e4bdab66f20fb6e9d89b3009f7
+
+% 2 1 0 0477f7f55aa1d53116502438a40f92c8
+
+% 0 1 0 019cca88fb1057ab06c87cbfaf2c7060
+
+% 0 1 0 1f189306eee82e1107369672921dbbc3
+
+% 1 1 0 093f76ef9c76c5e81402baf1b625a262
+
+@ 0 1 0 06749a2d6759d35f0f9cd76aaa33413b
++       블록의 결과가 반환되므로, `impromptu(test(m"probe"))`는 `Test.Id`입니다.
+
+% 1 1 0 1509a6c5a6d15600188c3274fe2a5903
+
+% 1 1 0 1f01927154ada7e70004cd1567d63a07
+
+@ 0 1 0 127f99ae33b7ffa80a9aba8ffb78d1f1
++ entry .aspirationally   블록 안의 모든 단언을 지향 테스트로 기록함, 실패하지도 잊히지도 않음
+
+% 1 1 0 1892b6fbe691ba8a1d157dd9ea07f072
+
+@ 0 7 0 14f800edbc1dde000e3c35bc753e6645
++       통과*해야* 하지만 아직 통과하지 않는다고 알려진 테스트는 다른 테스트처럼 작성하되
++       `aspirationally` 블록 안에 둡니다. 그 안의 모든 판정은 `Verdict.AspirePass` 또는
++       `Verdict.AspireFail`로 기록되므로(예외는 `AspireFail`로), 실행은 그것 때문에 실패하지
++       않으며, 호스트는 그것이 통과하기 시작하면 따로 보고합니다. 블록은 컨텍스트 러너의
++       `Runner.Aspirational` 뷰를 보는데, 이것은 러너의 상태와 보고서를 공유하고 판정을
++       기록하는 방식만 다릅니다. 순수한 지향 테스트는 `--workers` 아래에서 다른 단언처럼
++       대기열에 들어갑니다.
+
+% 2 1 0 1bb955e3187bf21f14affec3f14bc6bd
+
+% 3 1 0 1ae2bd8c24ec666f1a28b06de605817c
+
+% 5 1 0 09b947f69921150f10529640dff1a711
+
+% 6 1 0 0cd32a79ff66034d04e52bc469dd882a
+
+% 0 1 0 0c52cf27a569c90e08e13e2d3afc08bf
+
+% 0 1 0 14561097192d2e010b785e01cfe1c933
+
+% 0 1 0 0fd1b8e0e27c94fd13988a6697ee292e
+
+% 0 1 0 12b2bd9689dcddfb1249c094dcdfb35d
+
+% 1 1 0 184e366e8f3209d609e0ca70bf4c9679
+
+% 1 1 0 0b19f1f1cb4922ea1e8bc98ea62d80c7
+
+% 1 1 0 0d33ed41d59ace62024d548c094f0fdb
+
+@ 0 1 0 110367fc5461f162198391248b58df8c
++ entry .Suite   테스트 스위트: 제목, id, `run()` 본문을 가진 객체, 호스트가 `invoke`로 구동함
+
+% 1 1 0 0eb5a2efc1a492c71018ee005deb1036
+
+@ 0 6 0 0039e783f9e955671f0be398d541ffe6
++       `Suite`는 호스트가 실행하는 단위입니다. `#run` 본문이 테스트를 선언하는,
++       `Suite(id, title)` 또는 `Suite(title)`을 확장하는 `object`이며, **메인 클래스가
++       아닙니다**. beneficence 플러그인이 모든 `Suite` 객체를 jar의
++       `META-INF/services/probably.Suite` 색인에 기록하고, fume 러너가 거기서 스위트를 찾아
++       각각을 이벤트 싱크와 함께 `#invoke`로 구동하며 `TestEvent`의 스트림을 렌더링합니다.
++       스위트 자신은 아무것도 렌더링하지 않습니다.
+
+% 2 1 0 11e9cb92c4e501910106f08a0588cac4
+
+% 3 1 0 02ab662639b691a31f4af379bbc564ed
+
+% 4 1 0 152ae1da069417491a06650c5fa956b1
+
+% 0 1 0 0e636f17610c418313f06ee6ac052dd8
+
+% 1 1 0 101e6f126de9c9621f147f64b5f699d3
+
+% 0 1 0 1dee046c3f7e7eee1b4f98799669803c
+
+% 0 1 0 005b58f2c611d8f71d8eb69bf426213c
+
+% 0 1 0 1109e2c89bad9009186e40f8aa1590eb
+
+% 0 1 0 18d2279a23523aed01989e084081c5b1
+
+% 1 1 0 1c221e79f8b55aea0e77df640291aa49
+
+@ 0 8 0 17dea4705b6e74a5145cddb7125a32a0
++       스위트에는 **제목**과 **id**가 있습니다. id는 선택 조건과 경로가 스위트를 아는
++       이름이며, 제목 앞에 문자열 리터럴로 주어지거나 `.derive`로 제목에서 파생됩니다.
++       `Suite(m"Honeycomb Tests")`의 id는 `honeycomb-tests`입니다. 주어진 id는 스위트의
++       `Topic` 타입이기도 합니다. 본문 안에서 컨텍스트 `Testable`은 `Testable of "parser"`이고,
++       각 `suite` 블록은 주제를 넘겨주며, 스위트를 위한 테스트를 선언하는 메서드는
++       `(using Testable of "parser")`로 그렇다고 밝힙니다. id가 파생된 스위트의 주제는 어떤
++       리터럴과도 같지 않은 `Derived`이므로, 그 테스트는 본문 안이나 주제에 대해 제네릭인
++       메서드 안에 작성합니다.
+
+@ 0 5 0 17117f8d92c966ba125d65264ec612cf
++       스위트는 `Testable`이며(이름은 제목, `key`는 id) 본문에 두 given을 제공합니다. 자신의
++       순수한 뷰인 `#testable`과, 현재 호출의 러너인 `#runner`입니다. 호스트는 하나의
++       클래스로더를 통해 스위트를 몇 번이든 호출할 수 있습니다. 각 `#invoke`가 새 러너를
++       설치하며, `#runner`는 `inline`이므로 모든 단언이 현재 러너를 읽습니다.
+
+@ 0 2 0 1311ad80e0455b9102920548b164baaa
++       CI를 위해, 또는 jar의 이벤트 스키마를 읽기에는 너무 오래된 호스트를 위해, `.main`과
++       `.run`은 평범한 진입점입니다. 테스트 객체 자신의 `main`은
++       `Suite.main(arguments, Tests)`입니다.
+
+% 1 1 0 1a9404b7e600a127095c57efa1171557
+
+% 1 1 0 024ca385db0ea80b0f2ea8b8c3b3c45b
+
+% 1 1 0 142cb7662f0b21a80b1dd71cb9e0654f
+
+% 1 1 0 0d0c1e21ae9d50cc1e1fc6ad8250aa1f
+
+@ 0 17 0 152eedb7588aa0ec0e4739a3231ae3f2
++   entry .Derivation   제목만 있는 스위트의 주제를 `Derived`로 고정하는 증거
++       `Suite(title)`에는 다른 어떤 것도 제약하지 않는 타입 매개변수가 있습니다. `Derivation`의
++       유일한 인스턴스 `.derivation`은 `Derivation[Derived]`이며, 이것이 그런 스위트에 주제
++       `Derived`를 줍니다. 사용자가 작성하는 것이 아닙니다.
++   entry .derivation   암시적 스코프에 있는 given `Derivation[Derived]`
++   entry .derive   제목에서 파생한 id: 소문자와 숫자, 구간 사이에 `-`
++       문자나 숫자가 아닌 것의 각 구간은 `-` 하나가 되고, 양 끝에는 없으며, 그 결과 아무것도
++       남지 않으면 `suite`입니다. `Suite.derive(t"Honeycomb Tests")`는 `honeycomb-tests`이고,
++       `Suite.derive(t"  y\"…\" interpolator (v2) ")`는 `y-interpolator-v2`입니다.
++   entry .run   스코프 안의 `Stdio`에 평범한 텍스트 보고서로 스위트를 실행하고, 그 상태를 답함
++       `Suite.run(arguments, suites*)`는 인자(공백이나 줄 바꿈으로 구분된 선택 항목, 빈
++       텍스트는 전부를 뜻함)로 각 스위트를 호출하며, 완료된 테스트마다 `[pass] parser /
++       Numbers / a decimal integer parses`를, 그 아래에 `DetailMessage`나 `DetailCompare`의
++       `expected:`/`found:`를, 종료된 실행에는 `suite threw: …`를, 마지막으로
++       `3 passed, 1 failed`를 출력합니다. 가장 나쁜 상태를 반환합니다. 0은 통과, 1은 실패,
++       2는 스위트가 예외를 던진 것입니다. `stdios.javaLangSystemStdio` 같은 `Stdio`가
++       필요합니다.
+
+% 2 1 0 1ed1210949b568bc05ff46dc20aff95b
+
+% 3 1 0 1231d90ccd896808149de3517a1884f9
+
+% 0 1 0 1d0b2713fa1789c10c19a076366533d2
+
+% 2 1 0 05e4428ed03bf51f0686e343c2fc9fec
+
+% 0 1 0 097fba90868731c313f59422748889f5
+
+% 0 1 0 1ca744e6b3cde6050bd25e43aa9d5004
+
+% 1 1 0 1bc4d70fff214b32175b2a4b4e875f38
+
+@ 0 13 0 0a321758a2f4a9f5036c83cba6feb051
++   entry .main   테스트 객체를 위한 `java` 진입점: 스위트를 실행한 뒤 그 상태로 종료함
++       `Suite.main(arguments, Tests)`는 표준 `Stdio` 위의 `.run` 뒤에
++       `Exit(status).terminate()`가 이어지는 것입니다. `java -cp … Tests`로 실행되기를 원하는
++       테스트 객체는 `def main(arguments: Array[String]): Unit = Suite.main(arguments, Tests)`를
++       정의합니다. fume 같은 호스트에는 결코 필요하지 않습니다.
++   entry #Topic   스위트의 주제: 리터럴 타입으로 된 id, 또는 `Derived`
++   entry #workers   호스트가 대기열을 쓸 때, 이 스위트의 대기열 단언이 실행될 수 있는 작업자 수
++       `--workers=<n>`이면 러너는 호스트의 수와 이 값 중 큰 것을 씁니다. 기본값 1은 선언
++       순서를 유지합니다. 순수한 단언들이 나란히 실행되어도 되는 스위트에서 재정의하십시오.
++       컴파일러가 순수하다고 검증한 단언만 대기열에 들어가므로 스위트의 블록이 범위를 정한
++       어떤 것도 작업자 사이에 공유될 수 없지만, 검사기가 추적하지 않는 효과(원시 JDK I/O,
++       시스템 속성, 스레드에 묶인 라이브러리)는 여전히 스위트 자신의 책임입니다.
+
+% 2 1 0 09d18066f3398b8d1133e6ffe7526b39
+
+% 3 1 0 01ff550f55e7904f1af7c38fb4697b81
+
+% 4 1 0 0c91b8008771f7c4062ad6f5066e417c
+
+% 0 1 0 0a2666563368cab1123dd9c74af4e90a
+
+% 0 1 0 1fbc55b5c0b08de000d4d2c3cf2357fb
+
+% 0 1 0 1d6fc7b78ec9508d170ad8e41df010ce
+
+% 1 1 0 061691119e5e2ff814163b68255441ad
+
+@ 0 26 0 008c00f5c78383b81a872eeda83fd3e6
++   entry #runner0   현재 호출의 러너, `invoke`마다 교체됨
++       실행별 상태입니다. `#runner`가 그것을 읽는 `inline given`이 될 수 있도록 공개 `var`일
++       뿐입니다. 스위트의 본문은 `#runner`를 통해, 호스트는 `#invoke`를 통해 러너에 닿습니다.
++   entry #runner   스위트의 본문이 단언할 때 거치는 given `Runner[Report]`
++       인라인이므로 모든 소환이 *현재* 러너를 읽습니다. 메모이즈된 별칭은 스위트가 처음 본
++       러너를 계속 유지할 것이며, 이는 한 클래스로더 안에서 두 번 이상 호출되는 스위트, 즉
++       하나의 로더로 여러 스위트를 실행하는 호스트나 그 스위트를 중첩 스위트로 호출하는 다른
++       스위트에 의해 호출되는 경우에 잘못입니다.
++   entry #testable   스위트의 본문이 테스트를 선언하는 대상인 given `Testable of Topic`
++       스위트 자신이 아니라 스위트의 순수한 `Testable` 뷰입니다. 스위트 자신은 러너를
++       캡처하므로 케이퍼빌리티입니다. `Testable`의 동등성은 구조적이므로(이름과 부모), 테스트가
++       묶이거나 보고되는 곳 어디서나 이 뷰는 스위트와 바꿔 쓸 수 있습니다.
++   entry #run   스위트의 본문: 테스트가 선언되는 곳
++       추상입니다. 그 안의 모든 문장은 `--list` 호출을 포함해 모든 호출에서 실행되므로,
++       테스트 본문 안에서만 소비되는 값은 `lazy`로 선언하는 것이 좋습니다.
++   entry #apply   스위트의 본문을 스코프 안 러너의 중첩 스위트로 실행함
++       다른 스위트의 본문 안에서 `Tests()`는 이 스위트를 그 스위트의 그룹으로서 호출자의
++       러너 위에서 들어가며, 그동안 그 러너가 이 스위트의 `#runner`가 됩니다.
++   entry #invoke   이벤트 싱크와 함께 스위트를 실행하고 종료 상태를 반환함
++       `invoke(arguments, sink)`는 인자를 `Selection`으로 파싱하고(하나의 `Text` 안에서 줄
++       바꿈으로 구분된 항목, 빈 텍스트는 아무것도 없음을 뜻함), 모든 데이터를 `sink`를 통해
++       `TestEvent`로 내보내는 보고서를 가진 새 러너를 설치하고, `#run`을 실행하고, 대기열에
++       남은 단언을 비운 뒤, 0(통과), 1(실패), 2(`RunTerminated` 이벤트 뒤 스위트가 예외를
++       던짐)를 반환합니다. 스트림은 `RunCompleted`로 끝나며, 아무것도 허용하지 않는 선택
++       조건은 먼저 `NothingMatched`를 내보냅니다.
+
+@ 0 4 0 068864593521d8e21e1e22e0a4810320
++       인자 중에 `--list`가 있으면 아무것도 실행되지 않습니다. 순회는 선택 조건이 허용하는
++       것을 기록하고, 허용된 테스트마다 그 종류, 예상 측정 시간, 태그, 축과 함께
++       `TestScheduled` 하나를 내보내며, 호스트는 이것으로 무언가를 스테이징하기 전에 실행
++       예산을 잡습니다.
+
+% 2 1 0 1b250c8c524caf0113bdc1a0556a9906
+
+% 3 1 0 10a4b421fd36d3b10eb6104a0c0b07e9
+
+% 5 1 0 1528ae978e0fe1ec1862c8b2f8471d54
+
+% 1 1 0 14cb300d1f86823b10489eedc776d05f
+
+% 0 1 0 1a4360cdcc1239691068da04b017d244
+
+% 0 1 0 1e92350ae479102d133dcaef0ae2ff4c
+
+% 0 1 0 04a6cbcba78d64a419bc4e8671c2710e
+
+% 0 1 0 1e046f71bcfda4f81a90d87f37ba26d0
+
+% 1 1 0 0a42ed35f4dd2c490a674d74a935329f
+
+@ 0 2 0 03359035ed7417dc182402e7e55ac254
++       싱크는 순수 함수(`TestEvent -> Unit`)이며 `--workers` 아래에서는 작업자 스레드에서
++       호출될 수 있으므로, 동시에 호출해도 안전해야 합니다.
+
+@ 0 1 0 00c52d6d6c04e3d815ecaab445e3223d
++ entry .Testable   테스트가 붙는 대상: `Suite`, `suite` 그룹, 또는 `impromptu` 블록
+
+% 1 1 0 15bf09be10c654cd0efdfeada1a2c0ef
+
+@ 0 7 0 1b20fdfbdd77398704f7c48df2484550
++       모든 `test`와 `suite` 선언은 테스트가 속하는 곳을 말해 주는 `Testable`을 컨텍스트
++       매개변수로 받으며, 그 `#Topic`이 그것을 **정적으로** 말합니다. 테스트가 선언된
++       `Suite`의 리터럴 id(`Testable of "parser"`)로서 그 안의 모든 `suite` 그룹이 이를
++       넘겨주거나, id가 제목에서 파생된 스위트의 경우 `Derived`이거나, 실행해 봐야만 알 수
++       있는 테스트의 경우 `Impromptu`입니다. 따라서 컴파일러는 어디에도 속하지 않는 테스트를
++       거부하며, beneficence 플러그인은 자신이 컴파일하는 각 선언에서 주제를 읽어 아무것도
++       실행하지 않고 모든 스위트의 테스트를 나열합니다.
+
+@ 0 4 0 0862453795c4053401843fcc97912535
++       `Testable`은 `#name`(`Message`), 선택적인 `#parent`, 선택적인 `#moniker`, 그리고
++       스위트라면 `#key`(스위트의 id)를 가집니다. 동등성은 구조적입니다. 즉 이름과 부모로
++       판단하므로, 계층의 같은 위치에 대해 서로 다른 줄에서 만든 두 값은 같으며,
++       `Test.Id#id`는 이름들의 텍스트만으로 정해지는 함수입니다.
+
+% 2 1 0 0b220132041f9e69078c141bc829eb23
+
+% 3 1 0 0068f9994aeafa1700325faff86cf5af
+
+% 0 1 0 1a82537c8ccbfded0549558574f81c20
+
+% 0 1 0 025f170ab08f18ff0998d6e2ee0e45b5
+
+% 0 1 0 1205b6ccf06baff904b0685e67322ccf
+
+% 1 1 0 03624fa2b3b5e86f0718eb713fba68e3
+
+% 1 1 0 06a5c0ce3df87dea0bacc76394a86da9
+
+% 1 1 0 18c37e73bebb2c100500983de13d0c8b
+
+% 1 1 0 1886e396d31f391d132c91db01de766e
+
+% 0 1 0 0aadd1e1bfcc1f6e173418802d748fa1
+
+@ 0 2 0 01144bfdcd317d9b0fea0e465d8cf6f5
++   entry .orphan   스코프에 `Testable`이 없는 `test`에 대한 컴파일 오류
++       모든 선언의 매개변수에 붙은 `@missingContext` 애너테이션의 텍스트: _a test
+
+% 0 1 0 0da547da681bba050490062d582ef479
+
+% 0 1 0 03a61b6f1ec0f6c11fb771ec370aac6a
+
+@ 0 18 0 1e41037514b5d3dd085f4925989ad18c
++   entry .of   이름과 선택적인 부모, 모니커, 키로 `Testable of topic`을 만듦
++       `Testable.of[topic](name, parent, moniker, key)`에는 선언된 위치를 표시하는
++       `Codepoint`가 필요합니다. `suite`는 이것으로 각 그룹의 `Testable`을 그것을 감싸는
++       상위 항목으로부터 만듭니다.
++   entry .impromptu   `Testable`과 계층상 같은 위치이면서 주제가 `Impromptu`인 것
++       주어진 `Testable`에 정적으로 귀속되지 않는 테스트를 위한 것입니다. `impromptu`는
++       블록의 컨텍스트를 이렇게 만들므로, 즉석 테스트는 둘러싼 스위트의 위치에 보고되지만
++       인덱스에는 나타나지 않습니다.
++   entry .detached   블록을 둘러싼 `Testable`이 없을 때 `impromptu` 테스트가 놓이는 곳
++       이름이 `impromptu`인 루트 `Testable of Impromptu`이며, REPL이나 튜토리얼처럼 어떤
++       스위트 바깥에서 테스트를 실행하는 곳에서 given으로 바인딩할 값입니다.
++   entry #Topic   테스트가 속한 스위트를 나타내는 타입: 리터럴 id, `Derived` 또는 `Impromptu`
++   entry #name   스위트나 그룹의 제목
++   entry #moniker   그룹에 안정적인 모니커가 주어졌다면 그 모니커
++   entry #key   텍스트로 된 스위트의 id. 그룹이면 `Unset`
++       모니커와 달리 id는 Java 식별자일 필요가 없으므로(`html-5`도 id입니다) 일반
++       텍스트이며, id를 지정하는 선택 조건은 글롭으로 파싱될 수 있습니다.
++   entry #parent   이 그룹이나 스위트를 포함하는 그룹 또는 스위트. 루트라면 `Unset`
++   entry #id   스위트나 그룹 자체의 `Test.Id`: 경로와 보고서 노드가 이것을 가리키는 식별자
+
+@ 0 4 0 1325b7623eaa2199007c113a40c012d6
++ entry .Impromptu   컴파일 타임에 `Suite`에 귀속되지 않는 테스트를 가진 `Testable`의 주제
++     어떤 리터럴과도 같지 않은 불투명 `Label`입니다. `Testable of Impromptu` 아래에서
++     선언된 테스트(`impromptu` 블록 안에서, 또는 `(using Testable of Impromptu)`를 받는
++     메서드에서 선언된 테스트)는 실행해야만 알 수 있으며, 스위트를 실행하지 않고 만든
++     목록에는 포함되지 않습니다.
+
+@ 0 5 0 1142414bf30122871e28217f5e1b744c
++ entry .Derived   제목에서 id를 파생하는 스위트의 주제
++     `Impromptu`처럼 어떤 리터럴과도 같지 않은 불투명 `Label`이므로,
++     `Suite(m"Jacinta tests")`의 테스트는 그 스위트 자신의 `Testable`이 스코프에 있는 곳,
++     즉 본문 안에서만, 또는 주제에 대해 제네릭인 메서드
++     `[topic <: Label](using Testable of topic)` 안에서만 선언할 수 있습니다. id가 주어진
++     스위트는 대신 그 id를 주제로 가집니다.
+
+@ 0 1 0 1cd9e1c0228d2401022b9740adc87555
++ entry .Test   본문을 갖추고 단언, 검사 또는 매칭할 준비가 된, 선언된 테스트
+
+% 1 1 0 10cdbdda22643e6517966343c09534bd
+
+@ 0 3 0 18dbcef5e891101c0ebba8291a31444a
++       `Test[result]`는 `Test.Id`와 `#action`(테스트를 실행하는 `Harness`의 함수로 표현된
++       본문)의 쌍이며, `Test.Id`를 블록에 적용해서 만듭니다:
++       `test(m"…")(body)`. 컴패니언의 확장 메서드는 테스트를 실행하는 세 가지 방법입니다.
+
+@ 0 10 0 1cff00a92a3a624a092b069bcc7608cf
++       - `.assert(predicate)`는 본문을 실행하고, 술어를 적용하고, `Verdict`를 기록하고,
++         `Unit`을 반환합니다. 본문은 **순수**해야 합니다. 즉 어떤 케이퍼빌리티(감싸는
++         `supervise`의 `Monitor`, `Online`, 시작된 서버)도 클로저로 캡처해서는 안 됩니다.
++         큐에 넣는 러너는 케이퍼빌리티의 스코프를 정한 블록이 끝난 뒤에 워커에서 본문을
++         실행할 수 있기 때문입니다. 케이퍼빌리티가 필요한 본문은 그것을 본문 안에서
++         만들거나, 아니면 그 테스트를 `check`로 바꿉니다. 선택되지 않은 `assert`는 전혀
++         실행되지 않습니다.
++       - `.check(predicate)`는 어떤 본문이든 받아 인라인으로 실행하고, 판정을 기록하고,
++         **값을 반환**하므로, 이후의 테스트가 그 값을 바탕으로 이어 갈 수 있습니다.
++         선택되지 않은 `check`도 실행은 되지만(그 값이 다음으로 흘러가므로) 아무것도
++         기록하지 않습니다.
++       - `.matches { case … }`는 값이 패턴에 맞는다고 단언합니다.
+
+% 2 1 0 00e812cc4835509c186994839fe0a40d
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 02673415149e3cd2086e02e3d5c1994a
++         label 테스트는 이름이 붙은 값
+
+% 1 1 0 068d034c1bd349d30250e61d66fd6eef
+
+% 2 1 0 146bc98a616803790124c7772f4f2104
+
+% 4 1 0 1516ed574110415b0e9580b6f3991b02
+
+% 5 1 0 023312f6ba7753db1709d3792fff1178
+
+% 7 1 0 19ff268ef9a0e225175d73a0f23c61fa
+
+% 0 1 0 0400a891b63f5c23038995aecca0fb46
+
+% 1 1 0 11746f8389a0b6921a9b12f875292d29
+
+@ 0 1 0 00110fb8b7bd16d815ac92638f46b456
++         label 단언은 판정을 기록하고 아무것도 반환하지 않음
+
+% 1 1 0 12f07540d46b7d800346c18ce954f14b
+
+% 2 1 0 170be942ebb6ac5f0097e859cf3b5648
+
+% 3 1 0 03e3bcd7a718ae621ad2c9e47616d385
+
+% 5 1 0 0a9478c087a0d57f18c786121c0fc010
+
+% 6 1 0 161fb19c5cc56db00fe600091746a2e8
+
+% 8 1 0 0a1007f632c4827a15a348509fc6b76e
+
+% 0 1 0 0266961267021b3607e4916866b789e9
+
+% 1 1 0 1d18d388b25dd5fd1d2ed7470954ccea
+
+@ 0 1 0 1387fb6d50f0be011060cc42e9bdcf68
++         label 검사는 이후의 테스트가 이어 쓸 값을 반환함
+
+% 1 1 0 04b49aaa56f2626912a0403f26c1dfbe
+
+% 2 1 0 1a65f73c0e32ba2411ffd5788600f124
+
+% 3 1 0 15d4353cc3c1abb009ddd30346bb08f1
+
+% 5 1 0 060ef5207dc249861038dbafd725b8a1
+
+% 6 1 0 0af84b0b6e2df7e503d9939dec9c13b5
+
+% 8 1 0 1ab03fa05f7bae6206722d37b67b0aba
+
+% 0 1 0 0b6e5c30591f88211c651d8607733a4f
+
+% 0 1 0 0e4b7df6c6778e3908963ec834ea559b
+
+% 1 1 0 08f6055ab353e18a09eee7ac91881732
+
+@ 0 1 0 10d7724afbe569ff10c08b1f646b0dac
++         label 실패한 동등 비교는 필드별 대조로 보고됨
+
+% 1 1 0 1cc98a39e8150ebd08a35ad4d4b8aaad
+
+% 2 1 0 13f79a07c4d860a917f4ba090cd8345d
+
+% 3 1 0 056300f5d837926f0fea3077aa032f6e
+
+% 5 1 0 1c76a96c1145f65d1117d2fbef28fc7b
+
+% 6 1 0 05fc5cb5d452a7d51e6a8b9c64525852
+
+% 8 1 0 0b6ec48ddfd450de1fb46dd17ba069bc
+
+% 0 1 0 0ea2eee90952a7141318367f6e8d2ecf
+
+% 0 1 0 166f47a2278e821a0bb53037a07bc712
+
+% 1 1 0 0d804373d0fae29e0efb0bb3e6a36883
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 12 0 09019798abe4575413c6e9c2ebe40079
++       `assert`와 `check`는 모두 매크로로서, 스코프에 있는 `Runner`(없으면
++       _No `Runner` instance is available_라는 컴파일 오류가 납니다)와, 그 보고서 타입에
++       대한 `Inclusion[report, Verdict]`와 `Inclusion[report, Verdict.Detail]`을 찾습니다.
++       단언 지점에서 해석되는 것은 이것뿐입니다. 단언은 술어가 작성된 위치를 기록하고,
++       실패했을 때에만 술어가 클로저로 캡처하는 지역 값들을 모읍니다. 실행이 실패 진단을
++       요청받았다면, 실패한 술어는 설치된 `Diagnostician`에 넘겨지고, 그 진단기가 내놓는
++       설명, 즉 술어의 중간 값들에 대한 `Verdict.Detail.Dissection`과 동등 비교의 경우 양쪽에
++       대한 `Verdict.Detail.Compare`가 기록되어 `TestEvent.DetailDissection`과
++       `TestEvent.DetailCompare`로 내보내집니다. 본문이 예외를 던지면
++       `Verdict.Throws`가 기록되고, 술어가 예외를 던지면 `Verdict.CheckThrows`가
++       기록됩니다. 실패한 테스트 중에 `Harness#capture`로 캡처한 값은
++       `Verdict.Detail.Captures`로 기록됩니다.
+
+% 1 1 0 0d9cf07f5adc422404acc29251562888
+
+% 1 1 0 00227d75aba64b8419b9cadb64f01567
+
+% 1 1 0 1ec124565bf3b65b0731f73feb850132
+
+% 1 1 0 10f675517d27b73613862b81c9e9c5a0
+
+% 1 1 0 079b9330fe7bf9d407b04fb552c13739
+
+@ 0 18 0 004e2db5df6f4860175effd17cb0104e
++   entry .assert   순수한 테스트를 실행하고 술어가 성립했는지 기록함. `assert()`는 실행되었다는 사실을 기록함
++       `Test[test]`에 대한 확장 메서드입니다. `assert(predicate)`는 `Pass` 또는 `Fail`을
++       (`aspirationally` 안에서는 `AspirePass`/`AspireFail`을) 기록합니다. 술어 없는
++       `assert()`는 본문이 반환하기만 하면 통과합니다. 본문은 순수해야 합니다. 캡처 검사를
++       하는 컴파일 단위에서는, 케이퍼빌리티를 캡처하는 `Test`를 캡처 검사기가 호출 지점에서
++       거부합니다. 확장 결과가 그것을 순수한 `Test[test]` 타입의 매개변수에 넘기기
++       때문입니다. 컴파일러가 순수함을 검증한 단언만 `--workers`에서 큐에 들어가며, 캡처
++       검사 없이 컴파일된 단위의 단언은 순서대로 인라인으로 실행됩니다.
++   entry .matches   값이 부분 함수의 패턴에 맞는다고 단언함
++       `test(m"…")(value).matches { case Some(_) => }`는 `assert(pf.isDefinedAt(_))`와
++       같습니다.
++   entry .check   어떤 테스트든 인라인으로 실행하고, 판정을 기록하고, 값을 반환함
++       `Test[test]^`에 대한 확장 메서드이므로 본문이 케이퍼빌리티를 클로저로 캡처할 수
++       있습니다. 값은 이후의 테스트가 쓰도록 반환됩니다. 본문이 예외를 던지면, 반환할
++       값이 없으므로 `Verdict.Throws`를 기록한 뒤 다시 던집니다. `check`는 선택 조건이
++       그것을 허용하지 않을 때에도, 그리고 `--list`에서도 실행되므로, 이후의 단언에만
++       필요한 긴 계산은 매번 목록을 만들 때마다 비용이 듭니다.
++   entry .Id   테스트의 정체성: 이름, 스위트, 선언된 위치, 그리고 모니커, 태그, 키
+
+% 1 1 0 02cc942834040e3a0d43abb34984c083
+
+@ 0 5 0 168b721de8d119790b8958f5369c8853
++         `Test.Id`는 본문이 주어지기 전에 `test(m"…")`가 반환하는 것이며, 모든 보고서 줄,
++         이벤트, 선택 조건이 이것을 키로 삼습니다. `#id`는 이름과 스위트 이름들의
++         **텍스트**만으로 계산한 16진수 여섯 자리이므로, beneficence 플러그인의 인덱스를
++         읽는 호스트는 테스트를 생성하지 않고도 같은 id에 도달합니다. 루트에서부터의 id
++         경로에 대해 사전순으로 `Comparable`합니다.
+
+@ 0 2 0 032e644c616443d61b336c5e4d37d3f4
++         id를 블록에 적용하면 `Test`가 만들어지고, 대신 `#over`를 쓰면 테스트를 하나 또는
++         두 개의 축에 걸쳐 펼칩니다.
+
+% 0 1 0 1be038fca72645e01fb87bce5d0b3fce
+
+% 0 1 0 08248bb1543949521c28c5e6760d3893
+
+@ 0 26 0 1a63d099dc4f2fc4010520848c265dea
++     entry .comparable   루트 스위트에서부터의 해시 경로로 id를 정렬함
++     entry #name   `Message`로 된 설명
++     entry #suite   테스트가 선언된 `Testable`. 루트라면 `Unset`
++     entry #codepoint   테스트가 선언된 위치: 소스 파일과 줄
++     entry #moniker   안정적인 `n"…"` 식별자가 주어졌다면 그 식별자
++     entry #tags   선언된 태그들, 선언 순서대로
++     entry #key   스위트의 id. 테스트나 그룹이면 `Unset`
++     entry #timestamp   id가 생성된 시각, 에포크 이후 밀리초 단위
++     entry #id   16진수 여섯 자리: 이름들의 해시의 하위 24비트
++         `h(suite)`를 스위트 이름과 그 조상들 이름의 텍스트에 대한 `String#hashCode`의
++         합이라고 하면, id는 `h(suite) ^ name.text.hashCode`의 하위 24비트를 16진수로 쓴
++         것입니다. 따라서 `Probably Tests/group` 아래의 `a quoted name`은 이름을 읽을 수 있는
++         누구나 계산할 수 있는 id를 가집니다.
++     entry #ids   이 항목에서 루트까지의 id들, 이 항목이 맨 앞
++     entry #label   해시와 이름 외에 이 항목을 가리키는 것: 모니커 또는 스위트의 id
++     entry #apply   스코프의 `Harness`를 쓸 수 있는 본문으로 `Test`를 만듦
++         `test(m"…")(body)`: 본문은 `Harness ?=> result`이므로 `capture`를 호출할 수
++         있습니다. 본문이 캡처한 케이퍼빌리티는 `result`가 아니라 반환되는 `Test`
++         (`Test[result]^{body}`)에 붙습니다. 따라서 케이퍼빌리티를 거쳐 계산한 순수한 값을
++         단언하는 테스트는 그 케이퍼빌리티를 값의 타입에 새기지 않습니다.
++     entry #over   테스트를 하나 또는 두 개의 축에 걸쳐 펼침. 본문이 정의하는 값마다 셀 하나
++         `over(axis)(body)`는 `Spread`입니다. 본문은 `Axis`의 값마다 한 번씩 실행되고, 각
++         판정은 이 하나의 이름 붙은 테스트에서 그 값의 좌표에 기록됩니다. 부분적인 본문
++         (`{ case … }`)은 정의하지 않은 값의 자리를 빈칸으로 남깁니다. 열거형의 컴패니언
++         객체는 축을 대신할 수 있으며(`over(Codec)`), 그 열거형의 케이스들이 값이 됩니다.
++         `over(first, second)`는 두 축의 격자에 대한 `Spread2`입니다.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 11484d296722d2901d59412f447e10fb
+
+% 0 1 0 02b23851acf6cc14036aebc5882c785c
+
+% 0 1 0 14c6a61b109d3fc90a0fde7def253b07
+
+% 0 1 0 0bae4a69a36e11e610be3c56d7cbcfc3
+
+% 0 1 0 18cdbedc4f5ed69f1b2aa2dc71a380cc
+
+% 0 1 0 051e13b32723cd8612ac72b1a91cc67d
+
+% 0 1 0 0abba437830a5d4906e96e60c4129248
+
+% 0 1 0 01358bbbbf19d48104ef1f0c77673d5b
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 3 0 143a3d11b715cd651276bd899e6ad604
++     entry #depth   이 항목이 루트에서 몇 단계 아래에 있는지
++   entry #id   테스트의 `Test.Id`
++   entry #action   본문. 테스트를 실행하는 `Harness`의 함수로 표현됨
+
+@ 0 1 0 11c3386f893ef06507888dc57d54338c
++ entry .Tag   테스트에 붙는, 이름과는 독립적인 레이블: `slow`, `network`, `nightly`
+
+% 1 1 0 0ccfff7a60736a7c141e2bbfe947c7c6
+
+@ 0 5 0 0e263d4a6e7654b00822d3758842d734
++       태그는 테스트 설명 뒤에 `n"…"` 리터럴로 씁니다(`test(m"fetches",
++       n"slow", n"network")`). 태그는 컴파일 타임에 `Tagging` 규칙
++       (`[A-Za-z_][A-Za-z0-9_-]*`)에 대해 검사되므로, 명령줄에서 따옴표 없이 입력하고
++       셸로 자동 완성할 수 있습니다. 선택 조건은 태그로 허용하고(`tag:slow,network`:
++       그중 하나라도) 태그로 제외하며(`not:tag:slow`), 호스트는 클래스패스에 있는 태그들을
++       인덱스에서 열거할 수 있습니다.
+
+@ 0 4 0 04a3c3e437396a51197f9224f96e9be6
++       `Tag`는 `Text`가 아닌 별도의 타입이므로 선언에서 설명을 태그로 착각할 수 없으며,
++       `into` 타입이므로 `Name[Tagging]` 리터럴을 그대로 받습니다. `soundness` 우산
++       패키지로는 **내보내지지 않습니다**. 거기서 `Tag`는 honeycomb의 HTML 태그이기
++       때문입니다. 타입을 직접 써야 할 때는 `probably.Tag`라고 적습니다.
+
+% 0 1 0 0584ac7ea544517111ff119d161b4304
+
+% 1 1 0 0f1ccabcd97cf8d81bb425d24b709662
+
+@ 0 8 0 1f80db6d9f1f3d99025d9e8e59625dce
++   entry .showable   태그를 그 텍스트로 렌더링함
++   entry .inspectable   태그를 `Tag(slow)`로 렌더링함
++   entry .conversion   `n"…"` 리터럴을 태그로 쓸 수 있게 하는 `Conversion[Name[Tagging], Tag]`
++       `Probing`의 플레인도 스코프에 있으면, 유효한 Java 식별자인 리터럴은 두 플레인의
++       교차 타입으로 추론되며 공변성에 의해 `Name[Tagging]`이 됩니다. `-`가 들어간
++       리터럴은 태그로만 쓰입니다.
++   entry #name   검증된 `Name[Tagging]`으로서의 태그
++   entry #text   태그의 텍스트
+
+@ 0 1 0 0b983a100a9a0ab905362e7e209befe7
++ entry .Tagging   태그의 명명 플레인: `Name[Tagging]`
+
+% 1 1 0 1ea1b1e56b237f6a14e9a88f67515800
+
+@ 0 5 0 1c8544289e2383b11996bc65e61849e6
++       자체 값이 없는 봉인된 트레이트로, 태그용 nomenclature 이름의 플레인으로 쓰입니다.
++       `.nominative` 규칙은 `MustMatch["[A-Za-z_][A-Za-z0-9_-]*"]`이며 패키지 수준에서
++       `taggingNominative`로 내보내지므로, `probably`를 임포트한 곳이면 어디서나
++       `n"no-network"`가 유효합니다.
++   entry .nominative   태그 이름이 맞아야 하는 규칙: 식별자 문자와 `-`
+
+@ 0 1 0 019027ec5d5306220a98195ea713a9ef
++ entry .Probing   모니커의 명명 플레인: `Name[Probing]`
+
+% 1 1 0 1eae97b59bb64d14035911cc66839b12
+
+@ 0 6 0 0c547dc1db704e41085c480b1f403490
++       자체 값이 없는 봉인된 트레이트로, 안정적인 테스트, 스위트, 축 식별자의 플레인으로
++       쓰입니다. `.nominative` 규칙은 `JavaIdentifier`이며 패키지 수준에서 `nominative`로
++       내보내지므로, `probably`를 임포트한 곳이면 어디서나 `n"square"`가 유효합니다.
++       모니커는 선택 조건, 차트, 과거 결과와의 비교에서 설명과 무관하게 테스트를
++       가리킵니다.
++   entry .nominative   모니커가 맞아야 하는 규칙: 유효한 Java 식별자
+
+@ 0 5 0 084e872f3f41012e04f7bdac82fea33f
++ entry .nominative   `import probably.*`로 `n"…"` 모니커가 동작하도록 내보낸 `Probing.nominative`
++     이것과 `taggingNominative`가 함께 스코프에 있으므로, 두 플레인 모두에서 유효한
++     리터럴(`n"slow"`)은 둘의 교차 타입으로 추론되어 모니커로도 태그로도 쓸 수 있습니다.
++     `-`가 들어간 리터럴은 태그로만 쓰입니다. `soundness` 우산 패키지도 같은 이름으로
++     이것을 내보내므로, `n"…"` 리터럴을 쓰는 스위트는 `soundness.nominative`를 이름으로
++     임포트합니다.
+
+@ 0 1 0 00efcd0d875dc3c402fa3571ab20ac9c
++ entry .taggingNominative   `import probably.*`로 `n"…"` 태그가 동작하도록 내보낸 `Tagging.nominative`
+
+@ 0 6 0 190ab6a78d8c820f02cae9919f8397e4
++ entry .Checkable   다시 내보낸 hypotenuse의 `Checkable`: `===`가 한 값을 다른 값과 비교하는 방법
++     검사용 어휘(`===`, `!==`, `+/-`, `±`, `Checkable`, `Tolerance`)는 `hypotenuse.check`에
++     있습니다. 값을 비교하기만 하는 모듈이 테스트 프레임워크에 의존하지 않아도 되도록
++     하기 위해서이며, `import probably.*`가 여전히 이것을 제공하도록 여기서 다시
++     내보냅니다. `left === right`에는 `left is Checkable against right`가 필요합니다.
++     동등한 동결된 배열, 요소별로 비교하는 체인, 모든 `Commensurable` 값, 또는
++     `Tolerance`에 대한 값이 여기에 해당합니다.
+
+% 2 1 0 0254c86f158f7dcc09b642eee48afc1d
+
+% 3 1 0 00a61528876178a5067fc205bcda4a3a
+
+% 0 1 0 050b2b72426fbf11149ed98c04ef8033
+
+% 0 1 0 1fb326121d1db29004cc168ddf7361e7
+
+% 0 1 0 18d586290779212d0608249e003e7a5d
+
+% 1 1 0 0b1bed186660021809ae6c6759a79e46
+
+@ 0 4 0 13a08b4bc1a9d51d00342b0e0d49659f
++ entry .Tolerance   다시 내보낸 hypotenuse의 `Tolerance`: `+/-`나 `±`로 만드는, 허용 오차가 있는 값
++     `base +/- tolerance`(또는 `base ± tolerance`)는 허용 오차 안에 엄밀히 들어가는 모든
++     값을 `covers`하는 `Tolerance[value]`이며, 정확한 동등 비교가 맞지 않는 수치 단언에서
++     `===`와 함께 씁니다.
+
+@ 0 1 0 0c3d23680fe7ad6508f5df94175065be
++ entry .Harness   테스트 본문이 실행되는 환경: 실패 보고서를 위해 이름 붙은 값을 캡처하는 곳
+
+% 1 1 0 13d3e43915023f84052593da3a10869d
+
+@ 0 6 0 1e7eefe4d5619d310f070d65d173ed2b
++       모든 테스트 본문은 `Harness ?=> result`입니다. 러너는 실행마다 새 `Harness`를
++       제공하고, `#capture`는 거기에 이름 붙은 값을 기록합니다. 테스트가 실패하면 캡처한
++       값들이 `Verdict.Detail.Captures`로 기록되고 `TestEvent.DetailCaptures`로
++       내보내지므로, 보고서는 판정 옆에 중간 값들을 보여 줍니다.
++       `harnesses.threadLocalHarness` given은 자신의 `Harness`가 없는 코드에서 러너의
++       현재 하네스를 통해 캡처합니다.
+
+% 2 1 0 11460e7e40dd79fe065afdb74d383ea0
+
+% 3 1 0 0296899e2559020719b85e1a6450ea6c
+
+% 5 1 0 1c25b00dbc25695c04b05c684363087e
+
+% 6 1 0 05da82368410452c156c4f1c56edf954
+
+% 0 1 0 01625f8d295eda8009eefe2f6da534cf
+
+% 0 1 0 10f21de0d58ad99111676bc776f4ff19
+
+% 0 1 0 12b71f3942364ab00745ec26d755d2ed
+
+% 0 1 0 00f3b51ba3acff0f137a556b7adf0557
+
+% 0 1 0 1504fa6f948001c3194edaec6b636f7d
+
+% 1 1 0 0218613d52112a1c044238e194478fcf
+
+@ 0 3 0 1383d913a1cc9da716987a820ef6168b
++   entry #capture   이름 붙은 값을 보고서용으로 분해해 기록하고, 값을 그대로 반환함
++       값의 타입에 대한 `Decomposable`이 필요합니다(case 클래스, 컬렉션, 그리고
++       `Inspectable`인 모든 것에 대해 파생됩니다). 렌더링은 분해 결과의 `inspect`입니다.
+
+@ 0 1 0 1441bde88e60e53b17b962aa4ac6c7cd
++ entry .Diagnosis   실패한 단언을 사후에 진단하는 방법: 요청과 단언 지점
+
+% 1 1 0 030d192820bf1ba113ce554164f5183c
+
+@ 0 5 0 1f2d5323ca762bb90cfbbb555827ba4f
++       단언 지점에는 렌더링 로직이 없습니다. 술어가 실패하고 실행이
++       `--diagnose=<presentations>`로 시작되었다면, 설치된 `Diagnostician`이 단언 지점,
++       실패한 값, 술어가 클로저로 캡처하는 지역 값들을 받아 `Verdict.Detail`들로
++       답합니다. 테스트 본문은 다시 실행되지 않으며, 술어만 같은 값에 대해 한 번 더
++       평가됩니다.
+
+% 1 1 0 1c2c7607776589810100c81512c2dd11
+
+% 0 1 0 1dd798981ee15bec1c1a7dea38b2c991
+
+% 1 1 0 140afe7f809f173103fd41c7d54be28d
+
+@ 0 5 0 194e06d225380346008d6b53c306d26c
++       렌더링은 진단할 때 선택되므로, 스위트는 어떤 프런트엔드가 그것을 요청할지 알지
++       못한 채 `Inspectable`, `Showable`, `Contrastable` 인스턴스를 제공합니다. 컴패니언에
++       두거나, 단언보다 앞선 임포트로 가져오거나, 스위트가 작성된 객체의 멤버로 두면
++       됩니다. 메서드에 지역적인 given이나, 객체가 아닌 클래스의 멤버인 given은 보이지
++       않습니다.
+
+% 1 1 0 10b4ad9765963dd807c48cc3f43fdc20
+
+% 1 1 0 057958c328ed37001f4d0b8aad3af27e
+
+@ 0 13 0 06324554b77e24ad1a22525b1beeb894
++   entry .Presentation   실패를 보여 주는 한 가지 방식: `Inspect`, `Show`, `Contrast` 또는 `Dissect`
++       `Inspect`는 각 값을 `Inspectable`로, `Show`는 `Showable`로 렌더링합니다(각각
++       다른 쪽으로 대체됩니다). `Contrast`는 실패한 동등 비교의 양쪽을 구조적으로
++       비교하고, `Dissect`는 술어의 모든 중간 값을 보여 줍니다.
++   entry .Request   호스트가 요청한 표현 방식들
++     entry .none   진단을 전혀 하지 않음. 기본값
++     entry .parse   쉼표로 구분된 `inspect`, `show`, `contrast`, `dissect` 목록을 읽고, 다른 단어는 무시함
++     entry #nil   아무것도 요청하지 않았는지 여부
++     entry #has   어떤 표현 방식이 요청되었는지 여부
++   entry .Site   술어가 작성된 곳: 그것을 감싸는 최상위 클래스, 소스 오프셋, 텍스트
++       오프셋은 클래스의 TASTy에서 술어 트리가 차지하는 위치이며, 엔진은 이것으로 술어를
++       다시 찾습니다. `assert()`의 술어처럼 단언 지점에 작성되지 않은 술어에 대해서는
++       `#known`이 거짓입니다.
+
+@ 0 1 0 05980b86a5c6a4e11b294c3a96841d7b
++ entry .Diagnostician   실패한 술어를 설명할 수 있는 엔진
+
+% 1 1 0 15639446330ba76f0540a398e07c140a
+
+@ 0 4 0 033acf17887118750da22ac8c3ba5d05
++       `#diagnose`는 실패의 세부 사항을 답하거나, 아무것도 말할 수 없으면 `Nil`을 답하며,
++       절대 예외를 던지지 않습니다. 엔진은 `.install`로 클래스로더마다 하나씩
++       설치되는데, `probably.diagnosis`가 클래스패스에 있으면 `Streamer.stream`이 이를
++       수행합니다. 설치된 엔진이 없으면, 진단된 실패는 값의 `toString`을 메시지로
++       기록합니다.
+
+% 1 1 0 0293b2926a966ba21be98a867be5f888
+
+@ 0 2 0 0667e414bf1105a9197dc38c00afe832
++   entry .install   엔진을 실패한 단언이 넘겨질 엔진으로 지정함
++   entry .apply   설치된 엔진. 있다면
+
+@ 0 1 0 0a3e7e92a2de888506678e888e50c307
++ entry .Dissector   실패한 술어를 TASTy에서 읽어 계측된 사본을 컴파일하는 엔진
+
+% 1 1 0 00f39fe32b20c93316c3477a55fb7828
+
+@ 0 6 0 1d4a2bc2e4fbfb791a503b2148cca396
++       컴파일러에 의존하는 `probably.diagnosis`에 있습니다. 실패하는 단언 지점마다 한
++       번씩, 술어의 트리를 그것을 감싸는 클래스의 TASTy에서 읽고(TASTy는 인라인 전에
++       피클되므로 작성된 그대로 남아 있습니다), 각 하위 표현식을 인라인 기록기로 감싸고,
++       매개변수를 실패한 값으로, 각 자유 지역 변수를 단언 지점이 캡처한 값으로 바꾼 뒤,
++       그 결과를 스위트의 클래스로더 안에서 스테이징 컴파일러로 컴파일합니다. 어떤
++       타입클래스가 값을 렌더링할지는 그때에야 해석됩니다.
+
+@ 0 4 0 15b05b462f82c0fa09267b12facd87c0
++       계측할 수 없는 술어, 즉 private 멤버나 지역 메서드를 쓰거나 계측된 사본이
++       컴파일되지 않는 술어는 덜 세밀하게 진단됩니다. 먼저 인라인 호출의 인자 안으로
++       내려가지 않고 진단하고, 그것도 안 되면 실패한 값만으로 진단합니다.
++       `probably.diagnosis.debug` 시스템 속성을 설정하면 그 이유를 출력합니다.
+
+% 1 1 0 1cb9118fd16e1e761e25804be466b5d9
+
+@ 0 1 0 09d19207d7ee20b6156d1c2830f8a488
++   entry #diagnose   단언 지점에 캐시된 진단에서 얻은, 실패 하나의 세부 사항
+
+@ 0 1 0 17cdc4444ecce98e019d5785b9e6ece7
++ entry .harnesses   `Harness` 정책들. 각각 이름으로 임포트하는 given
+
+% 1 1 0 197fe4bd364380a003bc62c2ca6c1797
+
+@ 0 6 0 0315f2a1af0266e4079b93cc3750fbc7
++       `Harness`는 보통 테스트 본문이 컨텍스트로 받는 것입니다. 여기서 주는 given은
++       하네스를 직접 갖고 있지 않지만 테스트 안에서 실행되는 코드를 위한 것입니다.
++   entry .threadLocalHarness   이 스레드에서 실행 중인 테스트를 통해 캡처하는 `Harness`
++       `capture`는 그 스레드에 대한 러너의 현재 하네스에 위임하며(`Runner.run`은 각 테스트
++       본문이 실행되는 동안 하네스를 설치합니다), 실행 중인 테스트가 없으면 값을 그대로
++       반환합니다.
+
+@ 0 1 0 133ce82e227af5df0cb5c26fe0b92925
++ entry .decimalizers   수치 비교에서 소수를 렌더링하는 기본 방식. 이름으로 임포트하는 given
+
+% 1 1 0 0ce31bcf169057f211acbb91c8b94733
+
+@ 0 3 0 14f0a48da32c8ca412a1fa7fbd9bd505
++       `Axable.double`은 축 값에 `show`로 레이블을 붙이는데, 여기에는 `Decimalizer`가
++       필요합니다. `import probably.*`가 이를 조용히 제공하는 대신 이 패키지가 기본값을
++       제공합니다.
++   entry .fourDecimalPlaces   `Decimalizer(4)`
+
+@ 0 1 0 1ecae4ba9012004d0f43bfbce0f8ce7b
++ entry .Verdict   검사를 한 번 실행한 결과: 통과, 실패, 예외, 또는 지향 테스트의 결과
+
+% 1 1 0 0606f6be87a50f271391ec324bb77d9a
+
+@ 0 7 0 0c402bc0a7595f3d05d0291c3da25dc1
++       `Pass(duration)`와 `Fail(duration)`은 술어의 답입니다. `Throws(exception,
++       duration)`는 본문이 예외를 던졌다는 뜻이고, `CheckThrows(exception, duration)`는
++       술어가 던졌다는 뜻입니다. `AspirePass`와 `AspireFail`은 `aspirationally` 블록 안의
++       판정이며, 거기서는 예외도 `AspireFail`입니다. 지속 시간은 나노초 단위입니다. 셀이
++       여러 개인 테스트는 판정이 모두 `Pass`이거나, 모두 `AspirePass`이거나, 모두
++       `AspireFail`일 때 통과합니다. 실패나 예외가 하나라도 있거나 판정이 섞여 있으면
++       실패합니다. 전송 형식에서 판정은 `TestEvent.Outcome`이며, 예외는
++       `TestEvent.Trace`로 렌더링됩니다.
+
+% 0 1 0 087fe600c2a523430625369efa469921
+
+% 1 1 0 006fb71a6ce060191f92c715488465cd
+
+@ 0 10 0 0229dbf74bd1513b03ae1d38bd894391
++   entry .Detail   실패를 뒷받침하는 정보: 스택 트레이스, 캡처한 값, 대조 결과 또는 메시지
++       `Throws(stack)`와 `CheckThrows(stack)`는 `StackTrace`를 담습니다.
++       `Captures(values)`는 `Harness#capture`로 캡처한 값을 이름별로 담고, `Compare(expected,
++       found, juxtaposition)`는 실패한 동등 비교 양쪽의 분해된 텍스트와 그
++       `Juxtaposition`을 담습니다. `Dissection(source, rows, reproducible)`는 실패한 술어의
++       중간 값들과, 진단을 위해 다시 평가했을 때 또 실패했는지를 담고, `Message(message)`는
++       자유 텍스트를 담습니다. 각각은 `Inclusion[Report, Verdict.Detail]`을 통해 기록되고
++       그에 맞는 `TestEvent.Detail…`로 내보내집니다.
++   entry #timestamp   판정이 내려진 시각, 에포크 이후 밀리초 단위
++   entry #duration   본문이 걸린 시간, 나노초 단위
+
+@ 0 1 0 0b61d0124340a437090a47e77ea77b9e
++ entry .Trial   테스트 본문을 실행한 원시 결과: 값 또는 예외, 걸린 시간, 캡처한 값
+
+% 1 1 0 03b0f468dd4494d50e1951d31171e512
+
+@ 0 5 0 036e86c63e77da5b099bc40926cae27b
++       `Runner#run`은 `Trial`을 반환합니다. `Returns(result, duration, context)` 또는
++       `Throws(exception, duration, context)`이며, 여기서 `context`는 이름에서 캡처한 값으로의
++       맵이고, 예외는 그것을 다시 던지는 썽크입니다. `assert`와 `check`는 시행 결과를
++       `Verdict`로 바꿉니다.
++   entry #get   결과를 반환하거나, 예외를 다시 던짐
+
+@ 0 1 0 15630c4d2114fe6a0fedb7d83c949721
++ entry .Runner   선택 조건에 따라 테스트를 실행하고 `Reporter`를 통해 보고함
+
+% 1 1 0 1a4d1e3c13c1ede5186d7a0ac221ec85
+
+@ 0 6 0 03762dd3820d170a1d94eb1b5d5d18aa
++       `Runner[report]`는 `assert`, `check`, `suite`와 측정형 테스트들이 결과를 기록하려고
++       소환하는 것입니다. 무엇을 실행할지 정하는 `Selection`, 지금까지 누적된 `#report`,
++       그리고 선택 조건이 워커를 요청했다면 워커들의 큐를 가집니다. `Suite`는 호출마다
++       러너를 하나 만들어 given으로 제공합니다. 스위트 바깥에서는 `Runner()`가
++       `Selection.all`과 암묵적 스코프에 있는 `Reporter[Report]`로 러너를 만듭니다.
+
+% 2 1 0 07596ea427cdaa670c777b4ec9cc7e21
+
+% 3 1 0 1e30c68dbb725a5e1fbbe33f124c9cb0
+
+% 4 1 0 1d13e407a0903d400cc986d3b4182847
+
+% 6 1 0 1ae3c7390dab9046024df7ce95c6e575
+
+% 0 1 0 0bed739c563a4c570dcd3091ce85f594
+
+% 2 1 0 01b3c057be74c22111c2bf9b2458172f
+
+% 0 1 0 174b633390d030bc03e27d1e6b302a46
+
+% 0 1 0 1e65846d1c17fff900de1f6ba2798914
+
+% 1 1 0 1500ed529343d03f1b5d4bdb21b999e6
+
+@ 0 8 0 0d2c874a707ae47306804fe575158d74
++       **큐 실행.** `--workers=<n>`(`Selection#workers`)을 쓰면 순수한 단언은 순회가 그것을
++       만난 자리에서 실행되지 않습니다. 그 썽크는 큐에 들어가 리포터에 알려지고, 순회가
++       계속되는 동안 `n`개의 가상 스레드 워커 중 하나가 실행합니다. 따라서 테스트 사이의
++       스위트 코드는 정확히 한 번 실행되고, 일정은 본문이 실행되는 속도만큼 빨리
++       알려집니다. 컴파일러가 순수함을 검증한 단언만 큐에 들어가므로 워커는 순회가 이미
++       해제한 리소스에 결코 닿을 수 없습니다. `check`와 그 밖의 모든 것은 인라인으로
++       실행됩니다. `#drain`은 `#complete`가 실행의 통과 여부를 결정하기 전에 모든 워커를
++       기다리며, 워커에서 빠져나온 `Throwable`은 순회 스레드에서 다시 던져집니다.
+
+@ 0 3 0 1fa5b1f94c35dd9707ec368eec52e508
++       **목록 만들기.** `--list`(`Selection#listOnly`)를 쓰면 `#skip`은 허용된 모든 테스트를
++       실행하는 대신 기록하고, `#listed`가 일정이 됩니다. 테스트마다 한 행이며, 종류,
++       예상 측정 시간, 축을 담습니다.
+
+% 1 1 0 10489ce0f8f0819a05c8fd8995092878
+
+% 0 1 0 0e31493a8622dec30306e4b060d1ccd5
+
+% 1 1 0 00f5d50c6c07411d0c47002c92ebb02d
+
+% 1 1 0 1f7573f0949f7bb2123e211b42d7d783
+
+@ 0 5 0 05d9a68d9c60912f1d4e7a4de6df482a
++   entry .apply   선택 조건과 선택적인 워커 수로, 스코프의 `Reporter`에 보고하는 루트 러너
++       `Runner(selection, workers)`는 `Runner.Root`입니다. 워커 수는 선택 조건의 값을
++       덮어씁니다(스위트는 호스트가 제공한 것보다 많은 워커를 요청할 수 있지만, 호스트가
++       요청하지 않은 큐 실행을 요청할 수는 없습니다).
++   entry .Scheduled   목록의 한 행: 테스트, 종류, 예상 시간, 축
+
+% 1 1 0 1e831453ecfe96ac02552dd96955362b
+
+@ 0 44 0 01ef0975435895f4138875a0f5c232ac
++         `--list`가 허용된 테스트마다 만드는 것입니다. 축에 걸쳐 펼친 테스트의 셀들은 각각
++         `#skip`을 호출하지만, 여러 테스트가 아니라 좌표를 가진 하나의 테스트이므로, 행의
++         `#expected`는 허용된 셀들에 대한 합이고 `#axes`는 처음 나타난 순서대로 관찰된 서로
++         다른 값들과, 그 뒤에 선언된 창발 축들을 담습니다.
++     entry #id   테스트의 id
++     entry #kind   check, bench, stress 또는 profile
++     entry #expected   테스트가 측정에 쓸 나노초, 셀들에 대해 합산. 시간을 재지 않는 종류에는 없음
++     entry #axes   테스트의 축들과, 허용된 셀들의 값 또는 선언된 범위
++     entry #tags   테스트 자체의 태그
++   entry .Aspirational   `aspirationally` 블록 안의 러너: 판정을 지향 테스트의 결과로 기록하는 기본 러너
++       기본 러너의 상태와 보고서를 공유하며, `#aspirational`만 다릅니다.
++   entry .Root   `Runner.apply`가 만드는 러너: 선택 조건, 목록, 큐, 보고서를 하나로 담음
++   entry #aspirational   판정을 `AspirePass`/`AspireFail`로 기록하는지 여부. `Runner.Aspirational` 외에는 `false`
++   entry #report   지금까지 누적된 보고서
++   entry #queued   순수한 단언을 인라인으로 실행하지 않고 워커의 큐에 넣는지 여부
++   entry #defer   단언의 나머지를 워커의 큐에 넣고, 예정되었다고 알림
++       워커는 첫 번째 지연 시점에 시작되므로, 아무것도 큐에 넣지 않는 실행에는 스레드가
++       없습니다.
++   entry #drain   큐에 든 모든 단언을 기다리고, 워커가 놓친 `Throwable`을 다시 던짐
++   entry #scale   선택 조건의 지속 시간 배수. 시간을 재는 종류들이 목표 시간에 적용함
++   entry #skip   테스트, 또는 축에 걸친 테스트의 셀 하나가 선택 조건에 의해 제외되는지 여부
++       `skip(id, kind, coordinates, expected)`는 테스트의 태그와 함께 `Selection#admits`를
++       조회합니다. 목록 모드에서는 모든 테스트를 건너뛰며, 허용된 테스트는 측정에 걸릴
++       시간을 호출자가 나노초로 추정한 값인 `expected`와 함께 `#listed`에 기록됩니다(약속이 아니라 선언된 메타데이터이며, 일반 검사라면 `Unset`).
++       더 짧은 형태인 `skip(id)`와 `skip(id, kind, coordinates)`는 `Check`와 `Unset`을
++       넘깁니다.
++   entry #declare   목록을 위해, 테스트의 창발 축과 그 값들이 놓일 범위를 알림
++       스트레스 스윕의 `N`은 실행이 값을 만들어 낼 때에야 값을 얻습니다. `least`와 `most`로
++       그것을 선언하면, 호스트는 아직 존재하지 않는 셀들을 순회하지 않고도 그 범위를
++       제시할 수 있습니다. 목록 모드 밖에서는 아무 일도 하지 않으며, 테스트 자체가 목록에
++       오를 때에만 보고됩니다.
++   entry #listed   `--list` 실행이 만든 일정: 허용된 테스트마다 `Runner.Scheduled` 하나, 처음 나타난 순서대로
++   entry #admitted   선택 조건이 허용한 테스트 또는 셀의 수. `NothingMatched` 이벤트용
++   entry #run   새 `Harness`에서 테스트 본문을 실행하고 시간을 잼. 리포터의 `started`와 `ended`로 감쌈
++       `Trial`을 반환합니다. 값 또는 본문이 던진 `Exception`과 함께, 지속 시간과 캡처한
++       값들을 담습니다. `Error`는 잡지 않지만 감싸기는 여전히 닫히므로, 종료되더라도
++       테스트가 활성 상태로 보고되지 않습니다.
++   entry #suite   그룹에 들어감: 그룹을 선언하고, 그 `Testable`로 블록을 실행하고, 그룹을 끝냄
++       그룹에는 선택 조건과 무관하게 항상 들어갑니다. 블록 안에서 큐에 넣은 단언이 아직
++       남아 있으면, 그룹의 끝은 그중 마지막 단언이 완료될 때 보고됩니다.
++   entry #terminate   큐에 든 것은 버리고, 진행 중인 것은 기다리고, 실행이 종료되었다고 보고함
++       `run()`이 예외를 던지면 `Suite#invoke`가 호출합니다. 리포터의 `fail`이 오류와 그때
++       활성 상태였던 테스트들을 받고, 이어서 `complete`가 호출됩니다.
++   entry #complete   실행을 마무리함: 여기서 `Report#passed`가 결정되고 `RunCompleted`가 내보내짐
++   entry #maybeRun   선택 조건이 건너뛰지 않는 한 테스트를 실행하고, `Trial` 또는 `Unset`을 반환함
+
+@ 0 1 0 126b81048c12bf8411909264db6376d0
++ entry .Reporter   러너가 기록하는 결과를 선언하고, 감싸고, 마무리하는 방법. 보고서 타입별로 정의됨
+
+% 1 1 0 170caf7d0f61ad950129aefdef6d396b
+
+@ 0 7 0 027dcc77647eaa1e0d7af6ee4920334a
++       `Reporter[report]`는 `Runner`가 누적할 `#report`를 만들고, 실행의 생명 주기를
++       전달받습니다. 각 그룹에 대해 `#declare`, 각 테스트와 그룹 앞뒤로
++       `#started`/`#ended`, 큐에 든 각 단언에 대해 `#scheduled`, 종료된 실행에 대해 `#fail`,
++       마지막에 `#complete`가 호출됩니다. 판정과 측정값은 대신 `Inclusion[report, …]`
++       given을 통해 보고서에 들어갑니다. `.report`는 `Report`에 대한 표준 리포터입니다.
++       `Suite`는 모든 데이터를 `TestEvent`로 내보내는 보고서를 가진 자체 리포터를
++       설치하며, 목록만 원하는 호스트는 `Unit`에 보고할 수 있습니다.
+
+% 2 1 0 1674c018ca8495681da1fc14c91d10bc
+
+% 3 1 0 0d1ed6357e08ed4c1cc0a45ef4a3acc6
+
+% 0 1 0 1294f659d6cb8b3c0a4e9c360eee6d9c
+
+% 0 1 0 0d6c7ff289d43b8d038e2bb573c341e2
+
+% 0 1 0 0de3ea42cc7d1ba605a092adb41d60ca
+
+% 0 1 0 036986b93efad98c025740da4f05fa8e
+
+% 0 1 0 0fbbd0ee8203f6b91b768a8f4229173f
+
+% 0 1 0 08456b909e8598e009b6624211f86459
+
+% 1 1 0 1a71896e24f42d12058712423afd66b1
+
+% 1 1 0 1378673f555b7bc00d077d92b363d60e
+
+% 1 1 0 08dceaffe8a687060cfd9efc276442e3
+
+% 1 1 0 1067ad8527d7c96411303c8680f73c1e
+
+@ 0 8 0 15de3777cd28a7a90fa7cbf79856c5ca
++   entry .report   암묵적 스코프에 있는 given `Reporter[Report]`: 실행마다 새 `Report`
++   entry #report   실행이 누적할 보고서를 만듦
++   entry #fail   주어진 테스트들이 활성 상태인 동안 실행이 오류로 종료됨
++   entry #declare   그룹이나 스위트에 들어감
++   entry #complete   실행이 끝남. 통과 여부는 보고서가 결정함
++   entry #started   테스트가 (또는 `suite`가 참이면 그룹이) 시작됨. 기본 구현은 아무것도 하지 않음
++   entry #ended   테스트나 그룹이 끝남. 기본 구현은 아무것도 하지 않음
++   entry #scheduled   순수한 단언이 워커의 큐에 들어감. 나중에 워커의 감싸기 안에서 시작하고 끝남
+
+@ 0 1 0 168cb48048d955fe10c2914245016112
++ entry .Report   실행의 누적 결과: 잎이 셀들의 `Entry`인 스위트 트리
+
+% 1 1 0 0e1143d1e873888f03731a94c339dfe9
+
+@ 0 5 0 1b0b0accb0cf2fc61863a4e6bfa4a61a
++       보고서의 중간 표현입니다. 스위트는 네임스페이스 역할만 하며, 각 잎은 `Entry`로,
++       종류와 무관하게 이름 붙은 테스트마다 하나씩 있으며, 테스트의 축들과 셀의
++       희소 맵을 담고, 각 셀은 `Run`들의 `Tally`입니다. 렌더링은 소비자의 몫입니다.
++       싱크가 설치되어 있으면(`Suite#invoke`가 그렇게 합니다) 기록된 모든 데이터가
++       `TestEvent`로도 나가며, `#complete`는 아무것도 렌더링하지 않고 `RunCompleted`를
++       내보냅니다.
+
+@ 0 3 0 08c9d9301b9714050dff949579dd3994
++       판정, 세부 사항, 측정값은 컴패니언에 있는 `Inclusion` given들(`.verdict`, `.detail`,
++       `.anchor`)과 `Benchmark`, `Strain`, `Hotspots`에 있는 given들을 통해 들어갑니다.
++       각각은 한 좌표에 `Run`을 기록하고 그에 맞는 이벤트를 내보냅니다.
+
+% 2 1 0 01e9a973dc9e5d451f698d180c6b913b
+
+% 3 1 0 058fd30e573ed6720224525c3610dcfe
+
+% 5 1 0 0e77c8a2fb67557b09573d3e64962405
+
+% 6 1 0 04dc5ba0c86984cf0c1aed5735b22620
+
+% 0 1 0 0c6e63aab6448eb60bfd608a14801051
+
+% 0 1 0 0376665915c879740b5ff7fb5f56f0b7
+
+% 0 1 0 192aa2f87936809806679525a5ba08ae
+
+% 1 1 0 0599231fcf58a28e1342dee307c36af8
+
+@ 0 2 0 1f4f01f05cb8993619c7a039cbb142fb
++       아무것도 집계되지 않은 실행은 통과하지 않은 것입니다. 검사는 판정이 나오면
++       집계되고, 측정은 실행되기만 하면 집계됩니다.
+
+% 0 1 0 1138b9d9526dd8451f82a8fccf4d448d
+
+% 0 1 0 09843eff3fec3d840cbc60f36f8cfe0e
+
+% 1 1 0 1065e5f50d90e166130dce078e967e36
+
+% 1 1 0 1b48d034febbfed41dc1dc75618561e1
+
+@ 0 19 0 1a2146addee2437a0d204564fb2703be
++   entry .verdict   `Inclusion[Report, Verdict]`: 판정을 지속 시간과 함께 `Run`으로 기록하고 `TestCompleted`를 내보냄
++       `Throws`나 `CheckThrows` 판정은 스택 트레이스도 세부 사항으로 기록하고
++       `DetailThrows`를 내보냅니다.
++   entry .anchor   `Inclusion[Report, Anchor]`: 테스트의 비교 앵커를 설정하고 `AnchorRecorded`를 내보냄
++   entry .detail   `Inclusion[Report, Verdict.Detail]`: 세부 사항을 기록하고 그에 맞는 `Detail…` 이벤트를 내보냄
++   entry #passed   실행의 통과 여부: 종료되지 않았고, 무언가 집계되었고, 실패한 항목이 없음
++       `#complete`가 결정하며, 그 전에는 `false`입니다.
++   entry #resolve   루트에서부터 찾은 `Testable`의 `ReportLine.Suite` 노드
++   entry #declare   스위트나 그룹을 기록하고 `SuiteStarted`를 내보냄. 같은 id를 두 번 선언하면 병합함
++       서로 다른 두 스위트가 같은 `Test.Id`를 가질 수 있으므로(정체성은 이름과 부모이며,
++       이름이 같은 최상위 스위트는 모두 같은 id를 가집니다), 선언은 기존 노드의 하위
++       트리를 교체하지 않고 그 노드에 병합합니다.
++   entry #fail   종료를 기록함: 오류와 그때 활성 상태였던 테스트들. `RunTerminated`를 내보냄
++   entry #record   한 테스트의 한 좌표에 `Run` 하나를 기록함. 처음 보는 테스트면 항목을 만듦
++       같은 좌표에서 반복된 실행은 셀에 누적됩니다. `headline`이 주어지면 그것이 항목의
++       대표 지표가 됩니다.
++   entry #addDetail   테스트의 세부 사항에 `Verdict.Detail`을 덧붙임
++   entry #anchor   테스트 항목의 비교 앵커를 설정함. 테스트가 기록한 셀이 없으면 아무 일도 하지 않음
++   entry #complete   실행을 마무리함: `#passed`를 결정하고 `RunCompleted`를 내보냄
+
+@ 0 4 0 0a7626c80460ec09105e63fe9222d8a9
++ entry .ReportLine   `Report`의 노드: 자식들을 가진 스위트, 또는 `Entry`를 담은 항목
++     `ReportLine.Suite(suite, tests)`는 네임스페이스 노드이며, 그 `tests`는 `Test.Id`를
++     키로 하는 자식들의 `TestsMap`입니다. `ReportLine.Item(entry)`는 잎입니다. 루트는
++     `Testable`이 없는 `Suite`입니다.
+
+@ 0 5 0 12264b2cb2dec6731a7c94aa7aa47832
++ entry .TestsMap   한 스위트 노드 안의 보고서 줄들을 담는, 삽입 순서를 유지하고 뮤텍스로 보호되는 맵
++   entry #list   삽입 순서대로의 줄들과 그 id
++   entry #apply   테스트 id에 해당하는 줄, 또는 `Unset`
++   entry #update   테스트 id의 줄을 설정함
++   entry #getOrElseUpdate   테스트 id의 줄. 없으면 주어진 줄을 삽입함
+
+@ 0 1 0 1f51974f6f5c065c041b0f2294e32393
++ entry .Inclusion   테스트 데이터 하나를 테스트의 좌표에서 보고서에 포함하는 방법
+
+% 1 1 0 09a02b82675d5fc114d49196d51e9ec6
+
+@ 0 5 0 0d3c3bd52e96ddc0114ee631ff11b3d3
++       `Inclusion[report, data]`는 `assert`/`check` 매크로와 측정형 테스트들이 `report`
++       타입의 보고서에 `Verdict`, `Verdict.Detail`, `Benchmark`, `Strain`, `Hotspots` 또는
++       `Anchor`를 기록하려고 소환하는 타입클래스입니다. `Report`에는 각각에 대한 given이
++       있고, 호출자가 정의한 보고서 타입은 자체 given을 제공합니다. 좌표 없이 기록된
++       데이터는 테스트의 유일한 셀에 속합니다.
+
+% 2 1 0 100177820ccddd6101a8a2744561ed43
+
+% 3 1 0 04f7abb810fc26320380ac6a74c93be1
+
+% 0 1 0 065a0c10f03c2849184b6420dcd836cd
+
+% 0 1 0 03df2fa47cecfffe01c3679031416a4f
+
+% 1 1 0 0ca88ee78384682308ba13dd4540ad33
+
+% 1 1 0 1535b89b57fbf3940457714ae20cc279
+
+@ 0 2 0 1b25c0692fcce28d0b7effb8f7d52fc8
++   entry #include   주어진 테스트의 주어진 좌표에 데이터를 기록하고 보고서를 반환함
++       인자가 세 개인 형태는 축이 없는 테스트의 유일한 셀인 `Nil`에 기록합니다.
+
+@ 0 1 0 140804aea7e1c6321d0f60c49a2cb24f
++ entry .Entry   이름 붙은 테스트 하나와 그 결과: 순서 있는 축 목록과 셀의 희소 맵
+
+% 1 1 0 0fcda11736103e4f037c162f57c1dbec
+
+@ 0 5 0 061d80d8861c53750888a297926d183a
++       `Report`의 잎입니다. `#axes`는 창발 축들이 좌표를 얻으면서 실행 중에 늘어날 수
++       있습니다. `#cells`는 축 공간의 좌표를 키로 하며, 좌표는 축들과 위치로 정렬되고,
++       각 셀은 그 주소에서의 실행들의 `Tally`입니다. 축이 없는 테스트는 `Nil`에 정확히
++       하나의 셀을 가집니다. 셀이 없는 축 값 조합은 빈칸이며, 격자에서 빈 자리로
++       렌더링됩니다.
+
+% 1 1 0 0d6a69f364ee20230a3e2954da6e87b9
+
+% 1 1 0 0f2cb85b918f7d2516d54c3cc2b5890e
+
+% 0 1 0 1e80f490f8798dba0b939f2778b07a8c
+
+@ 0 15 0 07bfe618bbb66b70110a115437714246
++   entry .Kind   네 가지 항목 종류: `Check`, `Bench`, `Stress`, `Profile`
++       `kind:test`, `kind:bench`, `kind:stress`, `kind:profile`이 선택하는 대상이며,
++       `TestCompleted` 이벤트의 `kind` 필드(`check`, `bench`, `stress`, `profile`)입니다.
++   entry #id   테스트의 id
++   entry #kind   항목의 종류
++   entry #headline   격자나 비교에서 이 항목에 대해 보여 줄 지표. 지정되었다면
++   entry #anchor   `Report#anchor`가 설정했다면 그 비교 앵커
++   entry #axes   지금까지 관찰된 축들, 처음 나타난 순서대로
++   entry #cells   모든 셀과 그 좌표 값
++   entry #cell   주어진 좌표의 `Tally`. 없으면 만듦
++       아직 보지 못한 축을 덧붙이고, 각 축의 값을 처음 나타난 순서대로 등록합니다.
++   entry #values   한 축의 좌표 값들, 표시 순서대로
++       이산 축은 처음 나타난 순서, 정수 축이나 소수 축은 수치 순서입니다.
+
+@ 0 1 0 0d5f6130394735b10cda7fe433408905
++ entry .Run   셀 하나를 한 번 실행한 것: 판정, 기록된 지표, 실패 세부 사항, 그리고 페이로드
+
+% 1 1 0 1abcbb5f565c8d4e09143591e9668d33
+
+@ 0 13 0 10bdff8d3d6b613d07d4403b4af0d806
++       검사에서는 `#verdict`가 있고 `#metrics`에 `Metric.Duration`이 들어 있습니다.
++       측정에서는 판정이 없고 지표가 수치를 담습니다(삽입 순서가 곧 표시 순서입니다).
++       `#payload`는 숫자로 담을 수 없는 구조, 즉 프로파일의 핫 프레임이나 벤치마크의 연산
++       크기 단위를 담습니다. 용량 탐색에서는 `#sustained`가 이긴 실행을 표시합니다.
++   entry .Payload   수치 지표로는 담을 수 없는 구조
++       `Frames(hotspots)`는 프로파일의 `Hotspots`이고, `Sizing(operationSize,
++       operationRate)`는 벤치마크의 미리 서식화된 단위입니다.
++   entry #verdict   검사의 판정
++   entry #metrics   기록된 지표들, 표시 순서대로
++   entry #details   이 실행에 붙은 실패 세부 사항
++   entry #payload   구조적 페이로드. 있다면
++   entry #sustained   이 실행이 용량 탐색에서 이긴 행인지 여부
+
+@ 0 1 0 0dab6c20838217ef11cb747653824efb
++ entry .Tally   테스트의 한 좌표에서 누적된 실행들
+
+% 1 1 0 17465921df33840c154e783032ec8fca
+
+@ 0 5 0 0df6eb229efcec9b1fd3d3cbbbe1872b
++       같은 셀을 반복 실행한 결과가 여기에 모이며, 이로써 반복된 판정의 누적이 모든
++       테스트 종류로 일반화됩니다. 큐 실행 러너의 워커들이 동시에 기록하므로 뮤텍스로
++       보호됩니다.
++   entry #record   실행 하나를 덧붙임
++   entry #runs   지금까지의 실행들
+
+@ 0 1 0 186cdffb7cccb8be00c4393961f36083
++ entry .Axis   테스트의 입력 변수 하나: 레이블이 붙은 값의 도메인이며, 각 값은 테스트 셀의 좌표
+
+% 1 1 0 1648191eb735e7a510871b791560c792
+
+@ 0 8 0 110363947b4015661b7feb5428f73405
++       대부분의 테스트에는 축이 없습니다. 축이 주어지면 `Test.Id#over`는 값마다 본문을 한
++       번씩 실행하고, 각 판정을 이름 붙은 하나의 테스트에서 그 값의 좌표에 기록합니다.
++       비교 벤치마크에는 구현들의 이산 축이 있고, 크기가 다른 입력 데이터는 수치 축을
++       이룹니다. 축은 레이블과 값들로(`Axis(t"n")(1, 2, 3)`), 레이블과 범위로
++       (`Axis(t"n")(1 to 64)`), 또는 열거형의 컴패니언 객체로(`Axis(Codec)`) 만듭니다.
++       마지막 경우 레이블은 소문자로 바꾼 열거형 이름이고 값은 그 케이스들입니다.
++       `Axis`는 `into` 타입이므로, 구체적인 축이 필요한 곳 어디에서나 열거형 컴패니언을
++       그대로 받습니다(`.companion`).
+
+% 2 1 0 1155b1b14e1cbdcd099fb4677ff65c9d
+
+% 3 1 0 0ee1872eff9a6fcd057e0ba33b8b42e1
+
+% 0 1 0 06b67ea4407e0dd81cb5c417684df7db
+
+% 0 1 0 064ae291c697f504086bdba4ff8ab2fa
+
+% 0 1 0 1275e2a880afddf1023ad07fb222e8fe
+
+% 0 1 0 1ff9051654b7d5821b460e961c77ffe4
+
+% 0 1 0 0587467006b4df470e31093668e7e4b1
+
+% 0 1 0 0712225afcdb55e2099150576f1f62ce
+
+% 1 1 0 1635e50496930e0b0f25b00434baa538
+
+@ 0 2 0 075185a9639b21e2030d7ac736079c5c
++       값들의 타입에는 `Axable`이 필요합니다. 이것은 각 값에 안정적인 레이블을 주고,
++       수치 도메인이라면 숫자도 주어, 축을 정렬하고 차트로 그릴 수 있게 합니다.
+
+% 0 1 0 0aff5bdda8b75102175c672ffc94177c
+
+% 1 1 0 03fbe8e83c171a31045c3388274019a0
+
+% 1 1 0 016ce3509efb85d81fb1bef77d33990a
+
+@ 0 2 0 1417c793bd0b1a2d16fce846a2c4120c
++   entry .Domain   축의 종류: 선언 순서의 `Discrete` 레이블, 또는 수치 순서의 `Integral`/`Decimal` 좌표
++   entry .Spec   보고서가 기록하는, 소거된 축 설명: 레이블, 도메인, 창발 축인지 여부
+
+% 1 1 0 04338fd3ed60208516e5f2ea6a391995
+
+@ 0 7 0 05f41f441e87b9161ca7a74e288b3032
++         선택 조건, 렌더링, 차트가 소비하는 것입니다. 창발 축은 선언된 도메인이 아니라
++         실행 자체(스트레스 스윕의 `N`)에서 좌표 값을 얻습니다.
++     entry #label   축의 레이블. `N<32` 같은 축 제약이 이것을 지칭함
++     entry #domain   이산, 정수 또는 소수
++     entry #emergent   선언이 아니라 실행이 값을 만들어 내는지 여부
++   entry .Schedule   아무것도 실행되기 전에 목록이 테스트의 한 축에 대해 아는 것
+
+% 1 1 0 1385795309401bd90bb9ab202f840a91
+
+@ 0 25 0 18a506129cae16e219f51948044d8208
++         명세, 선택 조건이 허용한 셀들의 서로 다른 값들(처음 나타난 순서대로, 창발 축에는
++         없음), 그리고 생산자가 선언한 창발 축이라면 그 값들이 놓일 범위입니다. 호스트는
++         이것들로 축 제약을 자동 완성합니다.
++     entry #spec   축
++     entry #values   허용된 셀들의 값. 창발 축이면 비어 있음
++     entry #least   창발 축이 만들어 낼 가장 작은 값. 선언되었다면
++     entry #most   창발 축이 만들어 낼 가장 큰 값. 선언되었다면
++   entry .apply   레이블과 값들, 레이블과 `Range`, 또는 열거형의 컴패니언 객체로 만든 축
++       `Axis(label)(values*)`에는 값들의 타입에 대한 `Axable`이 필요합니다.
++       `Axis(label)(range)`는 `Axis[Int]`입니다. `Axis(companion)`은 `Enumerable`이 있는
++       열거형의 컴패니언(`valueOf`를 가진 것이면 무엇이든)을 받으며, 열거형의 단순 이름을
++       소문자로 바꾼 것을 레이블로 삼습니다.
++   entry .emergent   선언된 값이 없고 실행이 값을 채우는 축
++       `Axis.emergent[Int](t"N")`: 명세는 창발 축으로 표시되고, 좌표가 도착할 때마다
++       `Entry#cell`이 축의 값을 늘립니다.
++   entry .companion   열거형의 컴패니언 객체가 축을 대신하게 하는 `Conversion`
++       `over` 같은 제네릭 위치는 이 변환을 일으킬 수 없으므로, 대신 명시적인 컴패니언
++       오버로드를 받습니다.
++   entry #label   축의 레이블
++   entry #values   선언된 값들, 선언 순서대로
++   entry #emergent   값이 실행에서 오는지 여부
++   entry #axable   값들의 타입에 대한 `Axable`
++   entry #spec   소거된 `Axis.Spec`
++   entry #point   값 하나를 `Value`로 나타낸 것
++   entry #coordinate   값 하나를, 셀의 주소가 되는 `(Axis.Spec, Value)` 쌍으로 나타낸 것
+
+@ 0 1 0 1b6dda17a1a086381a0bd09f803b3ed3
++   entry .Value   한 축 위의 좌표 하나: 이산 레이블, 정수 또는 소수
+
+% 1 1 0 0c6188de0a3dd0601afc6adcf7a838c5
+
+@ 0 7 0 07e0828463c03b9d1c43e94396612c3d
++         테스트의 셀은 테스트의 축들과 위치로 정렬된 값 목록으로 주소가 정해집니다. 축이
++         없는 테스트의 주소는 `Nil` 하나뿐입니다. `Value(x)`는 스코프의 `Axable`을 통해
++         값을 만듭니다. 이산 도메인이면 `Discrete(label)`, 수치 도메인이면
++         `Integral(number)` 또는 `Decimal(number)`입니다.
++     entry .apply   도메인 값으로부터 그 `Axable`을 통해 만든 값
++     entry #text   선택 조건이 매칭하는 레이블: 이산 레이블, 또는 표시된 숫자
++     entry #numeric   숫자. 이산 값이면 `Unset`
+
+@ 0 1 0 1b6f6f76e7c60e0b1c3b7a79e93cd1d1
++ entry .Axable   도메인 값이 축 위의 점이 되는 방법: 안정적인 레이블과, 수치 도메인이면 숫자
+
+% 1 1 0 1b79088e24c1e393108cc20dc2e50cba
+
+@ 0 4 0 0c4b525299dbc4a0190229cde5f3c993
++       `Axis`를 뒷받침하는 타입클래스입니다. 컴패니언은 `Int`와 `Long`(정수),
++       `Double`(소수, 스코프의 `Decimalizer`로 레이블을 붙임), `Text`(이산), 그리고
++       `Enumerable`이 있는 모든 `reflect.Enum`(이산, 케이스 이름으로 레이블을 붙임)을
++       다룹니다. 호출자가 정의한 타입은 `label`을 제공하고, 수치 타입이면
++       `domain`/`numeric`도 제공합니다.
+
+% 1 1 0 1a0caaa1004e2f71083d25160785d2b1
+
+% 1 1 0 14d5f11fe0bf3e2617d963004158c811
+
+@ 0 8 0 1f7e655eb77a8aa803079c30d93ada61
++   entry .int   정수 축 위의 `Int`
++   entry .long   정수 축 위의 `Long`
++   entry .double   소수 축 위의 `Double`
++   entry .text   이산 축 위의 `Text`. 자기 자신을 레이블로 씀
++   entry .enumerable   `Enumerable`이 있는 모든 열거형. 케이스 이름을 레이블로 쓰는 이산 축 위에 놓임
++   entry #domain   타입의 축 도메인. 기본값은 `Discrete`
++   entry #label   값의 안정적인 텍스트. 보고서에 쓰이고 `axis=value` 선택 조건이 매칭함
++   entry #numeric   수치 도메인에서 값을 숫자로 나타낸 것. 기본값은 `Unset`
+
+@ 0 1 0 0c61012d5b3711fe1549cc840e4778b5
++ entry .Anchor   테스트의 기준이 되는 비교 지점: 한 축 위의 값 하나와 `Baseline` 설정
+
+% 1 1 0 10f6afbc6716ebb91d8f2e4c46fdffbf
+
+@ 0 6 0 15d2b09180c57f9c13a282e99d950d7a
++       비교 벤치마크는 축 값 하나를 앵커로 삼고, 그 축을 따라 있는 다른 모든 셀은 그에
++       대한 상대값으로 렌더링됩니다. `Report.anchor`를 통해 기록되고
++       `TestEvent.AnchorRecorded`로 내보내집니다.
++   entry #axis   앵커가 놓인 축
++   entry #value   앵커로 삼은 값
++   entry #baseline   다른 셀들을 앵커와 비교하는 방법
+
+@ 0 1 0 02b89aa08a76b7270729083295ff21ef
++ entry .Baseline   셀을 앵커와 비교하는 방법: 어떤 통계량, 어떤 지표, 어떤 평균
+
+% 1 1 0 016c05abaa3b027c149c99895673c3c8
+
+@ 0 9 0 1089830fee3b89d511ce8ac11fec9b27
++       `Baseline(compare, metric, mode)`의 기본값은 `Geometric` 방식에서 `Cadential`
++       지표의 `Mean`입니다. 세 열거형의 케이스는 패키지 수준으로 내보내지므로,
++       `Baseline(Min, Temporal, Arithmetic)`처럼 한정 없이 쓸 수 있습니다.
++   entry .Compare   셀의 어떤 통계량을 비교하는지: `Min`, `Mean` 또는 `Max`
++   entry .Metric   어떤 수치를 비교하는지: `Cadential`(처리량) 또는 `Temporal`(시간)
++   entry .Mode   비교를 어떤 평균으로 요약하는지: `Geometric` 또는 `Arithmetic`
++   entry #compare   통계량
++   entry #metric   수치
++   entry #mode   평균
+
+@ 0 7 0 1dc58a379c85a88118cecbdc25466372
++ entry .Min   패키지 수준으로 내보낸 `Baseline.Compare.Min`
++ entry .Mean   패키지 수준으로 내보낸 `Baseline.Compare.Mean`
++ entry .Max   패키지 수준으로 내보낸 `Baseline.Compare.Max`
++ entry .Cadential   패키지 수준으로 내보낸 `Baseline.Metric.Cadential`
++ entry .Temporal   패키지 수준으로 내보낸 `Baseline.Metric.Temporal`
++ entry .Arithmetic   패키지 수준으로 내보낸 `Baseline.Mode.Arithmetic`
++ entry .Geometric   패키지 수준으로 내보낸 `Baseline.Mode.Geometric`
+
+@ 0 1 0 1d23130e05b58645038611e3e7305720
++ entry .Benchmark   벤치마크의 측정 결과: 반복 횟수, 시간, 신뢰도, 할당량
+
+% 1 1 0 0cc06bb758f7ecdc06670c7dab257d8a
+
+@ 0 7 0 0b8b4ebfe2194d711a116044ca3a3d3a
++       sedentary 라이브러리의 `Bench`가 셀 하나에 대해 만들어 `.inclusion`을 통해 기록하는
++       것입니다. `#runs`개의 배치에서 `#iterations`회에 걸친 `#nanoseconds`의 측정 시간,
++       연산당 시간(나노초)의 `#mean`, `#min`, `#max`, 표준 편차 `#sd`, 구간의
++       `#confidence` 백분위, 그리고 선택적인 `#operationSize`, `#operationRate`,
++       `#operationQuantity`, 연산당 `#allocation` 바이트를 담습니다. 시간은 나노초입니다.
++       연산 크기가 선언되었으면 대표 지표는 `Throughput`이고, 그렇지 않으면 `Mean`입니다.
+
+% 1 1 0 0bfa10cfa33550e90a73ae457a755050
+
+% 0 1 0 1c72aea31cb3ed901de16e442bd5ffa4
+
+% 0 1 0 115fbdc33a1fefee14498e416da9bb9e
+
+@ 0 23 0 16a53548f8781a710409e87ac640831e
++   entry .inclusion   `Inclusion[Report, Benchmark]`: 수치들을 한 좌표에 지표로 기록하고 `BenchmarkRecorded`를 내보냄
++       지표는 `Iterations`, `Mean`, `Least`, `Most`, `Deviation`, `Percentile`,
++       `Confidence`(평균에 대한 비율로 나타낸 구간의 반폭), `Throughput`, 그리고 측정했다면
++       `Allocation`입니다. 선언된 단위는 `Run.Payload.Sizing`으로 전달됩니다.
++   entry .Percentiles   벤치마크가 보고할 수 있는 신뢰 수준: `80 | 85 | 90 | 95 | 96 | 97 | 98 | 99`
++   entry #nanoseconds   전체 측정 시간
++   entry #iterations   시간을 잰 연산 횟수
++   entry #runs   통계의 바탕이 된 독립 측정 실행 횟수
++   entry #mean   연산당 평균 시간, 나노초 단위
++   entry #min   가장 빠른 실행의 평균
++   entry #max   가장 느린 실행의 평균
++   entry #sd   실행 평균들의 표준 편차
++   entry #confidence   신뢰 구간의 백분위
++   entry #operationSize   연산 하나의 미리 서식화된 크기. 선언되었다면
++   entry #operationRate   미리 서식화된 비율 단위. 선언되었다면
++   entry #operationQuantity   `operationSize`가 지칭하는 단위로 나타낸, 연산 하나의 크기
++       아직 `TestEvent.BenchmarkRecorded`가 전달하지 않으므로 호스트는 이것을 볼 수
++       없습니다.
++   entry #allocation   하네스가 측정했다면, 연산당 할당된 바이트
++   entry #tQuantile   백분위와 자유도에 대한 단측 스튜던트 t 분위수
++       자유도 29까지는 표로 정리되어 있고(표를 벗어난 자유도는 내림하여 구간을 약간
++       넓힙니다), 그 이상은 정규 분위수를 씁니다.
++   entry #confidenceInterval   신뢰 구간의 반폭, 나노초 단위
++   entry #throughput   평균에서 계산한 초당 연산 수
+
+@ 0 1 0 1da12fb2af1645081f690880e6d673c0
++ entry .Strain   스트레스 테스트의 측정 결과: 동시성에서의 처리량, 메모리, 지연 시간
+
+% 1 1 0 0997cd600e7198cd00e136a8f4237eb0
+
+@ 0 9 0 048bd0deb6e3c0451ba8e5b268572704
++       `Benchmark`의 메모리 및 확장성 대응물로, sedentary의 `Stress`가 셀 하나에 대해
++       만듭니다. `#concurrency`개의 워커가 `#nanoseconds` 길이의 벽시계 시간 창 동안
++       본문을 반복 실행해 모두 `#operations`개의 연산을 완료했습니다. `#allocation`은 그
++       창 동안 할당된 힙, `#peakHeap`은 최고 수위, `#retained`는 실행 후 수집 뒤의 살아
++       있는 집합(메모리가 제한된 설계라면 평평하고 작은 값을 보입니다),
++       `#gcCount`/`#gcTime`은 수집기 변화량(시간은 밀리초)입니다. 선택적인 `#p50`,
++       `#p90`, `#p99`, `#p999`는 나노초 단위의 연산당 지연 시간 백분위입니다. 용량
++       탐색에서 `#compliance`는 지연 시간 임계값 안에 든 연산의 비율이고, `#sustained`는
++       이긴 행을 표시합니다.
+
+% 1 1 0 1a332407d675edc81b9e56f363d5a81f
+
+% 1 1 0 0988baa1a543713d06301d8721c37716
+
+@ 0 20 0 07858e39571db95d02be1ef6a715c868
++   entry .inclusion   `Inclusion[Report, Strain]`: 수치들을 창발 축 `N` 위에 지표로 기록하고 `StrainRecorded`를 내보냄
++       동시성은 지표가 아니라 좌표입니다. 모든 결과는 (생산자가 축을 주지 않았다면)
++       창발 정수 축 `N`에 놓이므로, 스윕의 단계들이 한 항목의 셀들로 누적됩니다. 대표
++       지표는 `Throughput`입니다.
++   entry #concurrency   본문을 실행한 워커 수
++   entry #operations   완료된 연산 수
++   entry #nanoseconds   시간 창의 길이
++   entry #allocation   시간 창 동안의 전체 힙 할당량, 바이트 단위
++   entry #peakHeap   힙 풀의 최고 수위, 바이트 단위
++   entry #retained   실행 후 수집 뒤의 살아 있는 집합, 바이트 단위
++   entry #gcCount   시간 창 동안의 수집 횟수
++   entry #gcTime   수집에 쓴 시간, 밀리초 단위
++   entry #p50   연산당 지연 시간의 중앙값, 나노초 단위. 측정했다면
++   entry #p90   90번째 백분위 지연 시간. 측정했다면
++   entry #p99   99번째 백분위 지연 시간. 측정했다면
++   entry #p999   99.9번째 백분위 지연 시간. 측정했다면
++   entry #compliance   용량 탐색에서 지연 시간 임계값 안에 든 연산의 비율
++   entry #sustained   이것이 용량 탐색에서 이긴 행인지 여부
++   entry #throughput   시간 창 동안의 초당 연산 수
++   entry #allocationRate   연산당 할당된 바이트
+
+@ 0 1 0 03ce88ff0e733ced15ee8a9ec17947d5
++ entry .Hotspots   프로파일의 측정 결과: 실행 샘플과 가장 뜨거운 메서드들
+
+% 1 1 0 169b57286ded749201030eafdf6d87cd
+
+@ 0 4 0 00ede69dd444b014032a5d52bbdd4d74
++       sedentary의 `Profile`이 JFR 실행 샘플로부터 만듭니다. 프로파일링 시간 창 동안
++       `#total`개의 샘플을 얻었고, `#frames`는 자체 시간 기준으로 샘플 수가 많은 순서로
++       나열한 가장 뜨거운 메서드들입니다. 호스트는 이것을 패키지별로 색칠한
++       히스토그램으로 렌더링합니다.
+
+% 1 1 0 018f85bfecd8f79900b48d8ecac9f433
+
+@ 0 7 0 0c18b016803b250c0404f087b9270aff
++   entry .inclusion   `Inclusion[Report, Hotspots]`: `Samples`를 지표로, 프레임을 페이로드로 기록하고 `HotspotsRecorded`를 내보냄
++   entry .Frame   뜨거운 메서드 하나: 디맹글링한 클래스 이름과 메서드 이름, 그 메서드에 떨어진 샘플 수
++     entry #className   디맹글링한 클래스
++     entry #method   메서드
++     entry #samples   최상위 프레임이 이 메서드였던 샘플 수
++   entry #total   얻은 샘플 수
++   entry #frames   가장 뜨거운 메서드들, 샘플이 많은 것부터
+
+@ 0 1 0 1d4a641a62c6117c05c740fea34c73b2
++ entry .Metric   실행이 기록할 수 있는 양의 닫힌 집합. 각각 차원, 방향, 레이블을 가짐
+
+% 1 1 0 006591e8b622b20a121ee9e1ea76adc0
+
+@ 0 12 0 06e36f4e99481d091c36ae9eb3b1679c
++       테스트의 각 셀은 이것들에서 값으로의 맵을 저장하며, 그중 하나(검사라면 판정)가
++       테스트의 대표 지표입니다. 시간은 나노초, 메모리는 바이트, 비율은 초당 연산 수,
++       분수는 단위 구간의 값입니다. 케이스는 `Duration`, `Mean`, `Least`, `Most`,
++       `Deviation`, `Percentile`, `Confidence`, `Iterations`, `Throughput`, `Operations`,
++       `Allocation`, `PeakHeap`, `Retained`, `GcCount`, `GcTime`, `P50`, `P90`, `P99`,
++       `P999`, `Compliance`, `Samples`입니다. 전송 형식에서 지표는 케이스 이름을 키로
++       삼는데, 레이블과 달리 케이스 이름은 안정적이기 때문입니다.
++   entry .Dimension   값의 물리적 해석: `Time`, `Memory`, `Rate`, `Count` 또는 `Fraction`
++   entry .Sense   작은 쪽과 큰 쪽 중 어느 것이 좋은지: `LowerIsBetter`, `HigherIsBetter` 또는 `Neutral`
++   entry #dimension   지표의 차원. 서식을 결정함
++   entry #sense   비교와 차트 방향을 위해, 어느 쪽이 개선인지
++   entry #label   표시 레이블: `μ`, `σ`, `p99`, `Alloc·op¯¹`, …
+
+@ 0 1 0 1be19ab96dbf56b6040c6646a58771c7
++ entry .Selection   실행이 허용하는 테스트와 그 셀들. 명령줄 항목에서 파싱함
+
+% 1 1 0 055c81b9fc76613e0d556c344c9ed467
+
+@ 0 9 0 0eebe74ca87d09bf161acd12462fba10
++       `Selection.parse(terms)`는 호스트가 `Suite#invoke`에 넘기는 항목들을 읽습니다.
++       정체성 항목(16진수 여섯 자리 해시, 모니커, 이름 글롭)은 서로 합집합을 이룹니다.
++       `kind:test|bench|stress|profile` 항목, `tag:a,b` 항목(나열된 태그 중 하나라도 있으면
++       됩니다. 두 번째 `tag:` 항목은 교집합을 이룹니다), 축 제약(`parser=jacinta`, `N<32`,
++       `N>=4`, `N=4..64`, `N=4..`, `N=..64`)은 그 합집합과 교집합을 이룹니다. 그리고
++       `not:<term>` 항목은 마지막에 빼며, 각각은 그 항목이 허용했을 것을 제거합니다.
++       인식되지 않는 항목은 이름 글롭입니다. 글롭은 kaleidoscope의 규칙을 따릅니다. `*`는
++       경로에서 `/`로 이어진 한 마디 안에서만 매칭되므로, 스위트를 넘나들려면
++       `jacinta/**`나 `**/parseJson`처럼 `**`가 필요합니다. 스위트의 id(`-`를 담을 수
++       있습니다)도 매칭됩니다. 빈 선택 조건은 모든 것을 허용합니다.
+
+% 2 1 0 1a78cf8b3c9d5cdb1708b50936bcd9d8
+
+% 3 1 0 06336fc246ca0d1f1ce6305c15752e3f
+
+% 0 1 0 1a3e9ad4ef158f9d1e1d66a18d74eaec
+
+% 2 1 0 111117ffb3560b80168fbb55ca95d674
+
+% 0 1 0 109bacbff0cf4e211c2cb360bc0415c0
+
+% 0 1 0 1965a768ca3abdc4061f47cba7e75a11
+
+% 0 1 0 1326344d935638481ea5daf2e3c5061a
+
+% 0 1 0 0d132094b32e2cd60972d9248d23c264
+
+% 0 1 0 03959b5d6039c5e806730dd59c404c15
+
+% 1 1 0 1869225ba07cd4c91f411e4567b392ec
+
+@ 0 5 0 0364cbf7abe65bd51e2fee0c6c1bb621
++       다음 세 항목은 선택 조건이 아니지만 같은 명령줄로 전달됩니다. `--list`(열거만 하고
++       아무것도 실행하지 않음), `--scale=<factor>`(선언된 모든 측정 지속 시간에 곱함.
++       양수가 아니거나 파싱할 수 없는 배수는 무시됨), `--workers=<n>`(순수한 단언을 `n`개의
++       워커 큐에 넣음. 기본값인 0이면 모든 것을 인라인으로 실행함)입니다.
+
+% 1 1 0 0e7c643d9b5a9e4c06766e4eb751b9c8
+
+% 0 1 0 01fa7351c072a8b40d8f875e3ae0619d
+
+% 1 1 0 0215f004b872ba910a87105b711097ff
+
+@ 0 2 0 1aeb53a409392e181d499f01fc70de53
++   entry .Term   정체성 항목: `Identifier`(모니커 또는 해시) 또는 `Glob`(이름과 경로에 매칭됨)
++   entry .Constraint   축 제약: `Membership`, `Least`, `Most` 또는 `Interval`
+
+% 1 1 0 0cc8e1d21080a85203ad14c17068dbf0
+
+@ 0 20 0 0e234047fd2acb5a05614f8ed0574061
++         `Membership(axis, values)`는 `N=4,8`이고, `Least(axis, limit, inclusive)`는
++         `N>4`나 `N>=4`(그리고 `N=4..`)이며, `Most`는 그 반대입니다.
++         `Interval(axis, least, most)`는 양 끝을 포함하는 `N=4..64`입니다. 셀에 없는 축에
++         대한 제약은 그 셀을 허용하지만, `not:` 항목으로 쓰면 아무것도 제거하지 않습니다.
++     entry #axis   제약이 지칭하는 축 레이블
++   entry .all   모든 것을 허용하는 빈 선택 조건
++   entry .parse   명령줄 항목으로 만든 선택 조건
++   entry #terms   합집합으로 묶인 정체성 항목들
++   entry #kinds   허용된 종류들. 비어 있으면 전부
++   entry #constraints   교집합으로 묶인 축 제약들
++   entry #tags   각 `tag:` 항목을 대안들의 집합으로 나타낸 것. 집합들은 교집합을 이룸
++   entry #exclusions   `not:` 항목들. 각각 항목 하나짜리 선택 조건이며, 허용 판단 뒤에 빠짐
++   entry #listOnly   `--list`가 주어졌는지 여부
++   entry #scale   선언된 모든 측정 지속 시간에 곱하는 배수. 기본값은 1.0
++       기하적입니다. 2.0이면 각 측정을 두 배 길게, 0.25면 4분의 1만큼 실행합니다. 지연
++       시간 임계값은 지속 시간이 아니라 통과/실패 기준이므로 배율이 적용되지 않습니다.
++   entry #workers   큐에 든 단언을 실행하는 워커 수. 0이면 아무것도 큐에 넣지 않음
++   entry #diagnosis   실패한 단언을 진단할 방법(`--diagnose=…`). 기본값은 진단하지 않음
++   entry #trivial   선택 조건이 특별히 선택하는 것이 없는지 여부: 항목, 종류, 제약, 태그, 제외가 모두 없음
++   entry #admits   어떤 종류의 테스트가 주어진 좌표와 태그로 허용되는지 여부
+
+@ 0 1 0 03dfbe00321a278c18bd589a6de54e19
++ entry .Spread   한 축의 도메인에 걸쳐 펼쳐져 단언을 기다리는 테스트
+
+% 1 1 0 053d9cdac41d1a26056988f169c91e46
+
+@ 0 5 0 14644fa3055698ed1824dc8ee394641d
++       `test(m"…").over(axis)(body)`는 `Spread[value, result]`입니다. 그 `.assert`는 본문이
++       정의하는 축 값마다 본문을 한 번씩 실행하고, 각 판정을 이름 붙은 하나의 테스트에서
++       그 값의 좌표에 기록합니다. 부분적인 본문이 정의하지 않는 값은 빈칸입니다. 본문은
++       `Test.assert`의 본문처럼 순수하며, 단언은 결과만 보거나 축 값과 결과를 함께
++       봅니다.
+
+% 1 1 0 0a4ae4d72c16b51e154fd8923de1e781
+
+% 1 1 0 041440e3aec2844e0a0248bc820feabe
+
+@ 0 6 0 187f27cf222fb2b60af513ea036fdb13
++   entry .assert   모든 셀을 단언함: 술어 없이, 결과에 대한 술어로, 또는 값과 결과에 대한 술어로
++       `Test.assert`처럼 스코프에 `Runner`와, 판정과 세부 사항에 대한 `Inclusion`들이
++       필요합니다.
++   entry #id   테스트의 id
++   entry #axis   축
++   entry #action   본문: 하네스별로 축 값들에 대해 정의된 부분 함수
+
+@ 0 1 0 1ef57aeea574f4c419bf2afb60d1df9f
++ entry .Spread2   두 축의 도메인에 걸쳐 펼친 테스트: 본문이 정의하는 조합마다 셀 하나
+
+% 1 1 0 01f9f99e3363fa4e06895234ca607d2f
+
+@ 0 3 0 07305c2687323cf00386694652658097
++       `test(m"…").over(first, second)(body)`는 `Spread2[left, right, result]`이며,
++       정의되지 않은 조합 자리가 빈칸인 격자로 렌더링됩니다. `.assert`에 주는 술어는
++       결과만 받거나, 두 축 값과 결과를 모두 받을 수 있습니다.
+
+% 0 1 0 1b4903f07b31195307026841a7800055
+
+@ 0 5 0 055c2a3b48367b1d090b6a602aa44da2
++   entry .assert   격자에서 정의된 모든 셀을 단언함
++   entry #id   테스트의 id
++   entry #first   첫 번째 축
++   entry #second   두 번째 축
++   entry #action   본문: 하네스별로 값의 쌍들에 대해 정의된 부분 함수
+
+@ 0 1 0 0c16accd313c09c314cc29acd8358767
++ entry .TestEvent   실행이 만드는 타입 있는 이벤트 스트림. 결과를 직접 렌더링하는 호스트를 위한 것
+
+% 1 1 0 18b812898b9a23a109c3a6ed945a255c
+
+@ 0 11 0 096cc3268f6db04c176b4d418f9722fd
++       `Report` 누적기의 저수준 대응물입니다. 실행이 기록하는 모든 데이터는
++       `Suite#invoke`가 설치하는 싱크를 통해 이 이벤트들 중 하나로도 나가며, 호스트(fume
++       또는 `Suite.run`)는 이것들을 터미널 화면, HTML 또는 그 밖의 무엇으로든 렌더링합니다.
++       이벤트는 풍부하지만 **전송에 안전**합니다. 모든 페이로드는 스칼라, `Optional`,
++       `List`, `Map[Text, Text]`로 이루어진 평평한 case 클래스이므로, 열거형 전체가 직접
++       작성한 인스턴스 없이 BinTEL 스키마와 코덱을 파생하고, `Streamer`가 그것을
++       클래스로더 경계 너머로 운반합니다. 재귀적인 구조는 구조적으로 평평하게 펼쳐집니다.
++       스택 트레이스는 순서대로 나열한 원인 체인(`Trace`)이 되고, `Juxtaposition`은
++       렌더러가 트리를 다시 만들 수 있는 깊이 인덱스 행들(`CompareRow`)이 되며, 지표
++       장부는 레이블이 붙은 값들의 목록(`MetricValue`)이 됩니다. `Message`는 이 경계에서
++       `Text`로 렌더링됩니다.
+
+@ 0 1 0 129e42db53b254270d296e549d9be67a
++       실행이 내보내는 순서대로 나열한 케이스는 다음과 같습니다.
+
+@ 0 8 0 0b0a5aee0b9ee29a11006c1fb937f9d4
++       - `TestScheduled(test, kind, expected, tags, axes)`: 일정. `--list` 선택 조건이 허용한
++         테스트마다, 또는 큐 실행 러너가 미룬 단언마다 실행 전에 하나씩 나옵니다.
++       - `SuiteStarted(suite, timestamp)`와 `SuiteEnded(suite, timestamp)`: 스위트나 그룹의
++         앞뒤에 나옵니다. 끝은 그룹에서 큐에 넣은 마지막 단언이 완료될 때까지 보류됩니다.
++       - `TestStarted(test, timestamp)`와 `TestEnded(test, timestamp)`: 진행 상황 전용으로,
++         실시간 화면을 위해 테스트 실행의 앞뒤를 감쌉니다.
++       - `TestCompleted(test, kind, coordinates, outcome, metrics, timestamp)`: 검사의
++         결과이며, `TestEnded` 뒤에 나옵니다.
+
+% 0 1 0 1202d6d7e2db721c1c2d2e0137cb582d
+
+% 0 1 0 057a3d10a264efc31dec32ca8c9dfc35
+
+@ 0 10 0 17cb9197adcac3c80cdafb16e5a4af2a
++         `DetailMessage(test, message)`, `DetailThrows(test, check, stack)`: 실패를
++         뒷받침하는 정보입니다(`check`는 본문이 아니라 술어가 예외를 던졌는지 여부입니다).
++       - `BenchmarkRecorded`, `StrainRecorded`, `HotspotsRecorded`: 측정형 테스트들의 한
++         좌표에서의 수치이며, `Benchmark`, `Strain`, `Hotspots`와 필드가 하나하나
++         대응합니다.
++       - `AnchorRecorded(test, axis, discrete, integral, decimal, compare, metric, mode)`:
++         비교 앵커입니다.
++       - `NothingMatched(admitted)`: 사소하지 않은 선택 조건이 아무것도 허용하지
++         않았습니다.
++       - `RunTerminated(error, active, timestamp)`: 스위트가 예외를 던졌으며, 그때 활성
++         상태였던 테스트들을 담습니다.
++       - `RunCompleted(passed, timestamp)`: 항상 마지막입니다.
+
+% 2 1 0 16b8dd92bc84291e0e0497c0d521eb0a
+
+% 3 1 0 1a4a627bf1da1b350aca2ff066b06cab
+
+% 5 1 0 1b80ee04b6aa1eb51d0fe7a72dc864c7
+
+% 0 1 0 0dbf25190c2a3a96070f1e5077f8fd3a
+
+% 0 1 0 18b14d94067595f715bd046b71376360
+
+% 0 1 0 0986dee5c16c50e81efe184b18be0946
+
+% 0 1 0 1360703f17a3c4cd0e19260f19bc1ca9
+
+% 0 1 0 0c700cebb05147360ca28f5b7e9fa647
+
+% 0 1 0 108ad0eaf7af7f2d01cb27be4cbf9cdb
+
+% 1 1 0 1650c1bc0d5134c806cccdbc2b5e2a4a
+
+@ 0 3 0 06675052723df18a1650d245fda90624
++       케이스의 필드가 바뀌면 스트림의 배치와 `Streamer.fingerprint`가 바뀌므로, 다른
++       버전에 맞춰 빌드된 호스트는 스트림을 잘못 읽는 대신 스위트가 호환되지 않는다고
++       보고합니다.
+
+% 1 1 0 079b3603bc3b9ef21fc168b000617495
+
+% 1 1 0 1ceecad80b6bed630c58eabbfed62117
+
+% 1 1 0 060d1b88c138ee9c0e2ed4f1e6abf01d
+
+@ 0 1 0 0847be007e514bf4126c8221392888e9
++   entry .Ref   전송 형식에서 테스트나 스위트의 정체성: 해시, 이름, 모니커, 경로, 선언 위치
+
+% 1 1 0 06f0c4eb2e01320702ddb0a47b165a0b
+
+@ 0 27 0 180b519531fae76310df7d548bad041f
++         `path`는 루트 스위트에서 항목까지, 항목 자신을 포함하는 이름 또는 모니커의 전체
++         경로이므로, ref만으로 트리를 다시 만들 수 있습니다. 스위트의 경우 `name`은 그
++         제목이고 `moniker`는 그 id입니다.
++     entry .of   `Test.Id`의 ref
++     entry #id   16진수 여섯 자리 해시
++     entry #name   표시 이름
++     entry #moniker   모니커, 또는 스위트의 id. 있다면
++     entry #path   루트 스위트에서 이 항목까지의 레이블들
++     entry #file   선언한 소스 파일
++     entry #line   선언한 줄
++   entry .Frame   스택 프레임 하나: 클래스, 메서드, 파일, 줄
++     entry #className   프레임의 클래스
++     entry #method   메서드
++     entry #file   소스 파일
++     entry #line   줄. 알려져 있다면
++   entry .Hotspot   프로파일의 뜨거운 메서드 하나: 클래스, 메서드, 샘플 수
++     entry #className   디맹글링한 클래스
++     entry #method   메서드
++     entry #samples   최상위 프레임이 이 메서드였던 샘플 수
++   entry .TraceComponent   평평하게 펼친 원인 체인의 예외 하나: 클래스 이름, 메시지, 프레임
++     entry #className   예외의 클래스 이름
++     entry #message   렌더링된 메시지
++     entry #frames   스택 프레임들
++   entry .Trace   원인 체인으로 평평하게 펼친 스택 트레이스. 가장 바깥 예외가 먼저
++     entry .of   `StackTrace`의 트레이스
++     entry #components   체인. 가장 바깥 예외가 먼저
++   entry .Outcome   살아 있는 예외를 뺀 판정: `pass`, `fail`, `throws`, `check-throws`, `aspire-pass` 또는 `aspire-fail`
+
+% 1 1 0 11e8ba99267085c006ddd336eb9a1a52
+
+@ 0 6 0 05c0c69acaf5c84f10c808e2a77b7259
++         예외를 던진 두 결과는 `stack`을 담습니다. `duration`은 나노초 단위입니다.
++     entry .of   `Verdict`의 결과
++     entry #outcome   결과를 나타내는 단어
++     entry #duration   본문이 걸린 시간
++     entry #stack   예외를 던진 결과의 트레이스
++   entry .DissectRow   분해한 술어의 중간 값 하나. 전위 순서이며 깊이를 가짐
+
+% 1 1 0 0763a305f01b02190a59eaebdfbde396
+
+@ 0 4 0 11b124cb00c308ee056d0e1b3d24545e
++         `start`와 `end`는 술어 소스 안의 오프셋이고 `code`는 그 구간의 소스이므로,
++         렌더러는 각 값을 해당 하위 표현식 아래에 배치할 수 있습니다. `kind`는 `value`이며,
++         예외를 던진 술어의 루트라면 `thrown`입니다.
++   entry .CompareRow   평평하게 펼친 `Juxtaposition`의 한 행. 전위 순서이며 깊이를 가짐
+
+% 1 1 0 143e9600ed83b61a013bfef36085c2af
+
+@ 0 11 0 066009345be280030cc11642a5e0f459
++         `kind`는 `same`, `different` 또는 `collation`입니다. 콜레이션의 타입 이름은
++         `difference`에 담기고 그 자식들은 `depth + 1`에서 뒤따르므로, 렌더러가 트리를
++         다시 만들 수 있습니다.
++     entry .flatten   `Juxtaposition`의 행들
++     entry #depth   트리에서 행의 깊이
++     entry #label   필드 이름 또는 시퀀스 인덱스
++     entry #kind   `same`, `different` 또는 `collation`
++     entry #left   기대한 쪽
++     entry #right   관찰된 쪽
++     entry #difference   차이, 또는 콜레이션의 타입 이름
++   entry .Coordinate   전송 형식의 축 좌표: 명세의 필드들과, 세 `Optional` 중 하나로 나타낸 값
+
+% 1 1 0 1e89e353578971d718f77ef3ecc08fee
+
+@ 0 22 0 01935387078a4d2e11c484323da5e07f
++         `domain`에 따라 `discrete`, `integral`, `decimal` 중 정확히 하나가 있습니다.
++     entry .of   명세와 값으로 만든 좌표, 또는 좌표들로 만든 목록
++     entry #axis   축 레이블
++     entry #domain   `discrete`, `integral` 또는 `decimal`
++     entry #emergent   축이 창발 축인지 여부
++     entry #discrete   이산 축이면 레이블
++     entry #integral   정수 축이면 정수
++     entry #decimal   소수 축이면 숫자
++   entry .MetricValue   결과의 지표 하나. `Metric` 케이스의 이름을 키로 함
++     entry .of   지표 장부의 값들
++     entry #metric   케이스 이름. 레이블과 달리 버전이 바뀌어도 안정적임
++     entry #value   값
++   entry .AxisSchedule   일정에 오른 테스트의 축 하나: 명세, 허용된 값들의 레이블, 선언된 범위
++     entry .of   `Axis.Schedule`의 전송 형식
++     entry #axis   축 레이블
++     entry #domain   `discrete`, `integral` 또는 `decimal`
++     entry #emergent   축이 창발 축인지 여부
++     entry #values   허용된 셀 값들의 레이블. 창발 축이면 없음
++     entry #least   창발 축이 만들어 낼 가장 작은 값. 선언되었다면
++     entry #most   가장 큰 값. 선언되었다면
++   entry .kindName   `Entry.Kind`의 전송 이름: `check`, `bench`, `stress` 또는 `profile`
+
+@ 0 1 0 051e1f4f7b7bf9031b3121a6bc978e46
++ entry .internal   `Test.assert`와 `Test.check`를 뒷받침하는 매크로 구현
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 12 0 0e934ade7ad105c401c165079288537d
++       직접 쓰기 위한 것이 아닙니다. 이 객체는 단언 매크로들이 안정적으로 자리 잡을 곳을
++       두기 위해 존재합니다. `assertion`은 두 매크로가 모두 확장되는 런타임 함수이며,
++       `Spread`와 `Spread2`는 이것을 직접 호출합니다.
++   entry .check   `Test.check`를 뒷받침하는 매크로: 값이 반환되는 `Trial`
++   entry .assert   `Test.assert`를 뒷받침하는 매크로: 테스트를 `pure`에 통과시키고, 컴파일 단위가 캡처 검사되었는지를 기록함
++   entry .pure   캡처 검사기가 순수한 매개변수 타입에 맞춰 검사하는, `Test[test]`에 대한 항등 함수
++   entry .succeed   항상 성립하는 술어. `assert()`와 `check()`용
++   entry .assertion   단언 하나를 인라인으로 또는 큐에 넣어 실행하고, 판정하고, 기록함
++       선택되지 않은 `assert`는 건너뛰고, 선택되지 않은 `check`는 기록 없이 실행하며,
++       러너에 워커가 있으면 선택된 순수 `assert`를 큐에 넣고, 그렇지 않으면 인라인으로
++       실행합니다. 판정, 기대값이 리프트되었을 때 실패한 동등 비교의 대조 결과, 캡처한
++       값들을 기록합니다.
+
+@ 0 1 0 1cb29cf62ad67054174ef2eebf78058b
++ entry .Streamer   실행의 `TestEvent`들을 길이 접두 BinTEL 프레임으로 호스트의 `OutputStream`에 씀
+
+% 1 1 0 17f26b331e0907680bb55aa98fc57115
+
+@ 0 7 0 1eea09090d81bb3e0d42cf008e016eb2
++       `events` 컴포넌트에서 JDK 타입으로만 이루어진 유일한 표면입니다. 호스트(fume 같은
++       테스트 실행 도구)가 Soundness 클래스가 이쪽과 다른 **다른 클래스로더 세계**에서
++       리플렉션으로 `.stream`을 호출할 수 있기 때문이며, 이것은 `stream(String, String,
++       OutputStream): int`로 소거됩니다. 첫 프레임은 스키마 **핑거프린트**입니다. 양쪽
++       끝은 각자의 `TestEvent`에서 BinTEL 스키마를 파생해 비교하므로, 전송 배치를 바꾸는
++       버전 불일치는 어떤 이벤트를 디코딩하기도 전에 감지됩니다. 각 프레임은 4바이트 빅
++       엔디언 길이 뒤에 페이로드가 오며, 쓰는 즉시 플러시됩니다.
+
+% 2 1 0 06d5744eceefbd6600bfab196e2df011
+
+% 3 1 0 03713fd3c0154970184488cca690c9cd
+
+% 4 1 0 0cf8cb434bcc97271a080e88bf71ba26
+
+% 0 1 0 15111d8815179d2f11e0a97037a7e372
+
+% 0 1 0 1d2e53abe3fbabc20952ee17bc4fc439
+
+% 1 1 0 15907a74b411d7fd0116bc6c8d5bf862
+
+% 1 1 0 19ec8d69d695ba3c125e9b3cae4dcb80
+
+% 1 1 0 01a67ce0d1a30dac0e045a9bf58bfea9
+
+% 0 1 0 1a0a4da59c92712407ea22a2834df45c
+
+@ 0 19 0 10a3a165ddc1915a02a07d113d8c6f14
++   entry .reentrant   `true`: 이 클래스패스의 스위트들은 하나의 클래스로더로 반복 호출할 수 있음
++       호스트는 이 메서드를 리플렉션으로 탐지합니다. 이것이 없다는 것은 스위트가 첫 러너를
++       메모이즈해서 매번 새 로더가 필요했던 예전 Probably라는 뜻입니다.
++   entry .queued   `true`: 이 클래스패스의 스위트들은 `--workers=<n>`을 이해함
++       `.reentrant`처럼 리플렉션으로 탐지합니다. 예전 Probably에게 이 항목은 아무것도
++       허용하지 않는 이름 글롭이므로, 호스트는 이것을 무작정 넘겨서는 안 됩니다.
++   entry .diagnostic   `true`: 이 클래스패스의 스위트들은 `--diagnose=<presentations>`를 이해함
++       `.reentrant`처럼 리플렉션으로 탐지합니다.
++   entry .fingerprint   파생된 `TestEvent` 스키마 구조의 BLAKE3 해시
++       전송 배치의 핑거프린트입니다. `TestEvent`의 필드, 순서, 케이스가 조금이라도 다른 두
++       버전은 서로 다른 핑거프린트를 만듭니다.
++   entry .read   프레임 하나의 페이로드를 `TestEvent`로 다시 디코딩함
++       디코딩 쪽의 역연산으로, 자신의 모듈이 분리 검사되어 파생된 디코더를 직접 확장할 수
++       없는 호스트를 위한 것입니다. 디코딩에 실패하면 예외를 던지므로, 호출을 `safely`로
++       감쌉니다.
++   entry .stream   이름으로 지정한 스위트를 선택 항목들로 실행하고, 핑거프린트와 이벤트마다 프레임 하나를 씀
++       `stream(suite, arguments, output)`은 이름으로 지정한 `Suite` 객체(`parser.Tests`,
++       이 클래스로더에서)를 로드하고, 줄바꿈으로 구분된 항목들로 호출하고, 모든 이벤트를
++       뮤텍스 아래에서 쓰고, 스트림을 닫은 뒤, 스위트의 상태를 반환합니다. 0은 통과, 1은
++       실패, 2는 스위트나 실행 장치가 예외를 던진 경우입니다.
+
+@ 0 1 0 055c4512f4f8818e07c350d253aa9708
++ entry .Standalone   스위트 하나를 그 자신의 JVM에서 실행하기 위한 진입점
+
+% 1 1 0 0d9cfab1b98082a302241abb73f1c02f
+
+@ 0 6 0 0f6cccf7fa9bbd281f7b4f8f14af5ea7
++       `java -cp <classpath> probably.Standalone <suite> <term>…`은 스위트가 프로세스를
++       공유해서는 안 될 때 호스트가 실행하는 명령입니다. 실행은 `Streamer.stream`과
++       똑같이 표준 출력으로 스트리밍되며, 표준 출력은 프레임 전용으로 예약됩니다. 스위트
++       자신이 표준 출력에 출력하는 것은 모두 표준 오류로 보내집니다. JVM은 스위트의
++       상태로 종료합니다(0은 통과, 1은 실패, 2는 예외. 스위트를 지정하지 않았을 때도
++       2입니다).
+
+% 1 1 0 0a0481a5bfc9d29806e0ff7a2ae860ae
+
+@ 0 1 0 1ba21580b811ce591e27e5fc48ed164e
++   entry .main   첫 번째 인자로 지정한 스위트를 나머지 인자를 항목으로 하여 실행하고, 그 상태로 종료함

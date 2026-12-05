@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 198496c7999977bd08ee9e3009a45d42
++ Modul `cellulose`, yang mengimplementasikan CoDL dan bentuk binernya, BCoDL, telah dihapus.
++ Perannya diisi oleh [TEL](/doc/soundness/modules/tel.md), yang pengodean binernya adalah BinTEL.

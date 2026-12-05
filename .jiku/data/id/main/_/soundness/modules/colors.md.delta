@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 9 0 004be0c045b2290218d5ea60cfd66bdd
++ column  Koordinat
++ column  Cocok untuk
++ row  `Srgb`  `red`, `green`, `blue`  layar
++ row  `Hsl`  `hue`, `saturation`, `lightness`  penyesuaian yang intuitif
++ row  `Hsv`  `hue`, `saturation`, `value`  penyesuaian yang intuitif, serta tint dan shade
++ row  `Cielab`  `lightness`, `greenRed`, `blueYellow`  jarak perseptual dan pencampuran
++ row  `Xyz`  `x`, `y`, `z`  acuan yang tidak bergantung pada perangkat
++ row  `Cmy`  `cyan`, `magenta`, `yellow`  cetak
++ row  `Cmyk`  `cyan`, `magenta`, `yellow`, `key`  cetak, dengan tinta hitam

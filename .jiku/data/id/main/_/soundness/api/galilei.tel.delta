@@ -1,0 +1,151 @@
+jiku 2 language
+
+@ 0 9 0 07e4b58da6f5683e0592ce7a1835de24
++     **Cakupan.** `path.open[File](Read & Write)` menjalankan sebuah blok dengan `Handle` yang
++     hanya ada selama blok itu, dan `path.open[Directory](…)` dengan `Directory.Handle` yang
++     path-path-nya hidup pada plane baru, sehingga `..` tidak lolos kompilasi dan tidak ada
++     turunan handle yang lolos keluar. `Mode` dibawa dalam tipe handle sebagai `Grant`, sehingga
++     menulis melalui handle hanya-baca adalah galat kompilasi; `Exclusive` dan `Shared` juga
++     mengambil kunci advisori OS dan mendaftar dalam `AccessRegister` di dalam proses.
++     `create[File]()` dan `create[Directory]()` adalah padanannya untuk sesuatu yang belum ada.
++     `Scratch` dan `Scratch.File` adalah bentuk yang entrinya dibuat baru dan dihapus ketika
++     cakupan berakhir, bagaimanapun cara berakhirnya. `Ram` (JVM) memetakan berkas ke memori,
++     dan `Slice` membuka jendela atas satu rentang byte darinya.
+
+@ 0 5 0 087378f65f71dcf60bc643f07343da8b
++     Di luar path tunggal: `Cas` adalah penyimpanan beralamat konten berisi blob di bawah sebuah
++     direktori; `Searchpaths.Stems` me-resolve plane searchpath XDG (`Xdg.Data`, `Xdg.Config`)
++     ke direktori nyata dengan `discover`, `locations`, `listing`, dan `destination`; `Umask`
++     dan `Fdtable` adalah nilai kontekstual yang disediakan daemon atas nama klien (mask yang
++     dihormati pembuatan-pembuatannya, dan tabel deskriptor yang dipakai untuk membuka path
++     `/dev/fd/N`-nya).
+
+@ 0 3 0 05bf334d50fa8d1a0dc7ddc29448f356
++       - `create[…]`: tidak ada yang diwajibkan. `CreateFlag.Parents` dan `CreateFlag.Replace`
++         menyatakan maksudnya di lokasi pemanggilan; kebijakan `CreateParents`, bila ada dalam
++         cakupan tempat `create` dipanggil, juga dihormati.
+
+@ 0 48 0 0d1ecf3d6a3fdfaf1868807515e5766c
++   entry .dereferenceSymlinks   ikuti tautan simbolik pada komponen terakhir: beroperasi pada apa yang ditunjuknya
++       `DereferenceSymlinks` yang permisif: `entry()` melaporkan tipe target, `copyTo` menyalin
++       konten target, `descendants` dan `checksum` menelusuri direktori yang ditautkan,
++       `hardLinks()` menghitung tautan milik target.
++   entry .preserveSymlinks   jangan ikuti tautan simbolik: beroperasi pada tautan itu sendiri
++       `DereferenceSymlinks` yang ketat: `entry()` melaporkan `Symlink`, `copyTo` menyalin
++       tautannya, penelusuran tidak turun melalui direktori yang ditautkan. `filesize()` selalu
++       memakai ini, sehingga ukuran sebuah tautan adalah ukuran tautan itu.
++   entry .moveAtomically   `moveTo` harus atomik, dan menjadi `Unsupported` bila tidak dapat atomik
++       `MoveAtomically` yang meminta backend melakukan rename atomik (`ATOMIC_MOVE` di JVM).
++       Pembaca tidak pernah melihat entri yang setengah dipindahkan; pemindahan antar-volume,
++       yang tidak dapat atomik, memunculkan `Io.Error` dengan `Unsupported` alih-alih jatuh
++       kembali ke penyalinan.
++   entry .moveNonAtomically   `moveTo` boleh berupa penyalinan yang diikuti penghapusan
++       `MoveAtomically` yang mengizinkan pemindahan non-atomik, sehingga pemindahan
++       antar-volume berhasil, dengan risiko bahwa kegagalan di tengah jalan dapat meninggalkan
++       sumber sekaligus tujuan yang belum lengkap.
++   entry .copyAttributes   salinan membawa serta atribut sumber (stempel waktu, izin)
++       `CopyAttributes` yang permisif. Saat ini tidak ada operasi yang berkonsultasi padanya:
++       kebijakan ini ada agar perlakuan salinan terhadap atribut dinyatakan begitu backend
++       menghormatinya.
++   entry .discardAttributes   salinan hanya mengambil konten; atribut salinan masih baru
++       `CopyAttributes` yang ketat; lihat `.copyAttributes` untuk kedudukannya saat ini.
++   entry .deleteRecursively   `delete` dan `wipe` pada direktori lebih dulu menghapus segala isinya
++       `DeleteRecursively on <plane>` yang permisif, untuk plane apa pun yang memiliki
++       `Explorable` dan backend. Ia menghapus anak-anak secara depth-first sebelum operasi yang
++       dijaganya, sehingga `wipe()` menghapus seluruh pohon. Ia juga yang diperlukan
++       `overwritePreexisting`, agar penggantian direktori dapat mengosongkannya.
++   entry .deleteOnlyEmpty   `delete` dan `wipe` menolak direktori yang memiliki anak
++       `DeleteRecursively` yang ketat: direktori dengan anak apa pun memunculkan `Io.Error`
++       dengan `Operation.Delete` dan `Reason.DirectoryNotEmpty` sebelum apa pun disentuh.
++       Program yang tidak boleh menghapus lebih dari satu entri sekaligus mengimpor ini.
++   entry .overwritePreexisting   tujuan yang sudah ada dihapus lebih dulu
++       `OverwritePreexisting on <plane>` yang permisif, yang memerlukan `DeleteRecursively on
++       <plane>` dalam cakupan (untuk mengosongkan direktori yang diganti). `copyTo`, `moveTo`,
++       `hardLinkTo`, `symlinkTo`, dan `Device.create` kemudian tidak dapat memunculkan
++       `AlreadyExists`.
++   entry .failOnPreexisting   tujuan yang sudah ada adalah `Io.Error`
++       `OverwritePreexisting` yang ketat: operasi berjalan tanpa campur tangan, dan backend
++       memunculkan `Io.Error` dengan `Reason.AlreadyExists` ketika bertabrakan dengan entri
++       yang sudah ada, yang kemudian harus ditangani pemanggil.
++   entry .createParents   direktori leluhur tujuan yang belum ada akan dibuat
++       `CreateParents on <plane>` yang permisif, yang memerlukan backend. Sebelum operasi,
++       setiap leluhur tujuan yang tidak ada dibuat, naik mulai dari yang terdekat.
++       Direktori-direktori itu dibuat dengan mask milik proses. `copyInto`, `moveInto`, dan
++       `symlinkInto` memakainya secara implisit, karena direktori tujuannya disebutkan. Dengan
++       kebijakan ini dalam cakupan, `create[…]` juga membuat leluhur yang belum ada, seolah-olah
++       `CreateFlag.Parents` telah diberikan.
++   entry .requireParents   tujuan yang induknya tidak ada adalah `Io.Error`
++       `CreateParents` yang ketat: tidak ada yang dibuat, dan backend memunculkan `Io.Error`
++       dengan `Reason.Nonexistent` untuk induk yang tidak ada.
+
+@ 0 8 0 01ce54825919b00a0d171acf21294f6c
++       Kebijakan planar (`CreateParents on Linux`) yang `#apply`-nya membungkus operasi.
++       `filesystemOptions.createParents` membuat setiap leluhur yang belum ada;
++       `filesystemOptions.requireParents` membiarkan backend memunculkan `Nonexistent`.
++       Diperlukan oleh `copyTo`, `moveTo`, `hardLinkTo`, `symlinkTo`, dan `Device.create`.
++       Operasi `create[…]` tidak memerlukannya, tetapi menghormati kebijakan yang ada dalam
++       cakupan tempat operasi itu dipanggil: di bawah `createParents`, operasi tersebut membuat
++       leluhur yang belum ada tanpa `CreateFlag.Parents`.
++   entry #apply   menjalankan operasi pada `path`, setelah membuat atau tidak membuat leluhurnya yang belum ada
+
+@ 0 3 0 0a52b8ee30150a1d10cd9b4208fe0501
++       Instans-instansnya diinstansiasi oleh `Platform.fileCreatable`, `directoryCreatable`, dan
++       `fifoCreatable`, sehingga tidak diperlukan impor; objek ini dicapai secara langsung hanya
++       untuk `.wipe`.
+
+@ 0 6 0 1d281b82ec4216041045f60aef4ac4d6
++   entry .wipe   `Creation.wipe(path)`: menghapus sebuah entri beserta, secara rekursif, segala sesuatu di bawahnya
++       Penghapusan rekursif yang dilakukan oleh cakupan pembuatan yang gagal dan oleh
++       `CreateFlag.Replace`, dibuat publik agar pembersihan tercakup lainnya dapat
++       memakainya bersama. Ia tidak menerima kebijakan `DeleteRecursively` — rekursi adalah
++       tujuannya — dan memunculkan `Io.Error`. Operasi path yang diatur kebijakan adalah
++       `wipe()`.
++   entry .DirectoryCreatable   membuat direktori, atau menyusunnya di dalam sebuah cakupan melalui handle pada plane baru
+
+@ 0 8 0 13276af35555abb513735c287fb8d8c8
++         Instans untuk `create[Directory]`. Hak aksesnya adalah `Read & Write`, dan hasilnya
++         `Directory.Handle { type Under = filesystem }`. Direktori yang baru lahir memiliki nama
++         yang dipilih pemanggil dan terlihat, sehingga tidak seperti cakupan `Scratch`, ia ikut
++         serta dalam `AccessRegister` seperti direktori terbuka lainnya, dan pembukaan yang
++         berkonflik memunculkan `Busy`. Throwable yang lolos dari blok menghapus isi direktori
++         sebelum merambat keluar.
++     entry #make   membuat direktori, dengan menghormati `Parents` dan `Replace` serta `Umask`
++     entry #create   membuat direktori dan menjalankan blok dengan handle atasnya, menghapusnya bila gagal
++   entry .FileCreatable   membuat berkas kosong, atau menyusunnya ke dalam berkas saudara sementara yang dipindahkan ke tempatnya bila berhasil
+
+@ 0 10 0 0beda9dacf006c4a1a82ce7d94e2a148
++         Instans untuk `create[File]`. Bentuk tercakupnya menulis konten ke berkas saudara
++         sementara (nama target dengan `.` di depan dan sufiks `part`) lalu memindahkannya ke
++         target secara atomik ketika blok selesai: pembuatan adalah satu-satunya momen ketika
++         penggantian atomik tidak berbiaya, karena belum ada apa pun yang dapat memegang path
++         itu. Throwable yang lolos dari blok menghapus berkas saudara tersebut, sehingga target
++         tidak pernah ada dalam keadaan setengah tertulis. Tanpa `Replace`, target yang sudah ada
++         menjadi `AlreadyExists` sebelum penulisan apa pun.
++     entry #make   membuat berkas kosong, dengan menghormati `Parents` dan `Replace` serta `Umask`
++     entry #create   menyiapkan penulisan blok di berkas saudara dan memindahkannya ke target bila berhasil
++   entry .FifoCreatable   membuat named pipe; bentuk tercakupnya ditolak
+
+@ 0 5 0 172c9a4b41d429071d06019e43ae212f
++         Instans untuk `create[Fifo]`. Hanya `#make` yang melakukan sesuatu: `#create`
++         memunculkan `Io.Error` dengan `Unsupported`, karena membuka salah satu ujung FIFO akan
++         memblokir sampai pihak lawan muncul, sehingga handle tercakup tidak pernah dapat
++         disediakan dengan aman.
++     entry #make   membuat FIFO, dengan menghormati `Parents` dan `Replace` serta `Umask`
++     entry #create   memunculkan `Io.Error` dengan `Unsupported`
+
+@ 0 6 0 0947a4380680bcb2185c7164604b18a2
++         Membuat berkas bernama itu, memperluasnya hingga ukuran tersebut, memetakannya
++         baca-tulis untuk cakupan, dan menghapusnya bila cakupan gagal. `CreateFlag.Parents`
++         dan `CreateFlag.Replace` dihormati; `Size` yang tidak ada, tidak positif, atau melebihi
++         `Int.MaxValue` adalah `Unsupported`, dan berkas yang sudah ada tanpa `Replace` adalah
++         `AlreadyExists`.
++     entry #create   membuat, menentukan ukuran, dan memetakan berkas, lalu menjalankan blok dengan sebuah `RamHandle`
++   entry .creatable   `path.create[Ram](…)` untuk path platform apa pun, yang memerlukan backend dan `Tactic[Io.Error]`
+
+@ 0 6 0 1daeb7852ad49c840410307abdc236f5
++ entry .socketCreatable   `path.create[Sock]()`: melakukan bind socket domain Unix pada path POSIX, selama cakupan sebuah blok
++     Given `Creatable` untuk bentuk `Sock`, di `galilei.jvm`, yang memerlukan backend dan
++     `Tactic[Io.Error]`. Blok menerima `Sock` yang memegang `ServerSocketChannel` yang sudah
++     di-bind, yang ditutup ketika blok berakhir; `CreateFlag.Parents` dan
++     `CreateFlag.Replace` dihormati. Berkas socket tetap ada sesudahnya, kecuali ada eksepsi
++     yang lolos dari cakupan.

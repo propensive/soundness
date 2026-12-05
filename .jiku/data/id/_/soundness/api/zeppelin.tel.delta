@@ -1,0 +1,798 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1e8bbf48ecb8ae4b17d80e9572aae0cc
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0d1a657f9da0f8ab1bb0692d104ddbe3
++ info   arsip ZIP dan JAR sebagai nilai imutabel: path entri bertipe, konten yang di-stream, pembacaan bercakupan
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 0b0a295f7248a9ca1543ebb169ddfae1
++     _Zeppelin_ membaca dan menulis arsip ZIP, serta berkas JAR yang merupakan arsip ZIP dengan
++     manifest, tanpa objek akses-acak mutabel dari `java.util.zip`. Sebuah `Zipfile` adalah list
++     imutabel berisi `Zip.Entry`, masing-masing dengan path relatif-arsip yang tervalidasi —
++     sebuah `Path on Zip`, yang tidak dapat absolut atau naik melampaui akar arsip, sehingga nama
++     entri seperti `../../etc/passwd` ditolak alih-alih diekstrak — dan konten yang dihasilkan
++     sebagai stream ketika dibaca. Sebuah arsip terserialisasi sebagai stream byte, sehingga
++     menulisnya sama dengan menulis nilai lain mana pun, dan membacanya berarti mengembang
++     (inflate) setiap entri secara inkremental, dalam chunk terbatas, hanya ketika entri itu
++     dibaca.
+
+% 2 1 0 1a448366d47d40d70434e60dc1e4bb1a
+
+% 3 1 0 0c514026b44fe92912664c42ba7f454e
+
+% 0 1 0 0b1e22680a708fa418dc46e682b2353f
+
+% 0 1 0 1ce543c070756ca7033d2356903af397
+
+% 1 1 0 09c267d03fbd154c133e88f6b7f1fda4
+
+% 0 1 0 1d2af722c8e4b261066c45ab5c60c654
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 1 1 0 1f5fcfc0ea8e3f9f0728c798d9ffcd49
+
+% 0 1 0 12c5c459f0fc46b61a922ccc93d29672
+
+% 0 1 0 0d5bf406e74cd04a13d75d4030990ef7
+
+% 0 1 0 1bea4071f15eeb820f218f7a33ce6017
+
+% 0 1 0 07d57cd5146c8b3616aa98ff287388ae
+
+% 0 1 0 02bacfd70fe85ef60f817389619d9d23
+
+% 0 1 0 1d9f9d44d85c577f051a097907178a9d
+
+% 1 1 0 1001f2843aa2f9b811ddbf46a0cc52c3
+
+@ 0 6 0 0656958534e0338108c6f61897b02023
++     Sebuah arsip dipakai dengan salah satu dari dua cara. `Zipfile.read` memberikan `Zipfile`
++     yang terlepas, yang entri-entrinya membuka ulang berkas untuk setiap pembacaan sehingga tetap
++     dapat dipakai di mana saja. `path.open[Zip]()` (atau `data.open[Zip]()`) sebaliknya membuka
++     sebuah cakupan tempat `zipfile` adalah `Zip.Handle` yang membaca melalui satu view atas
++     berkas yang tetap terbuka selama blok, sehingga entri harus dikonsumsi di dalamnya;
++     `path.open[Jar]()` memberikan `Jar.JarHandle`, handle yang sama dengan manifest yang sudah
++     diurai. `directory.archive[Zip]()` mengarsipkan seluruh pohon direktori, secara
++     deterministik.
+
+@ 0 6 0 1e8df00c17681147197e6078ec97cad7
++     Entri yang dibaca dari sebuah arsip menyimpan setiap field header di sekeliling kontennya,
++     sehingga menuliskannya kembali mereproduksi aslinya byte demi byte, kecuali rekaman ZIP64,
++     yang dibangun ulang; entri dapat diratakan (align) untuk pemetaan memori, seperti yang
++     dilakukan `zipalign` Android; sebuah arsip dapat membawa `prefix` berupa byte di depan, yang
++     merupakan cara membuat arsip yang mengekstrak sendiri atau yang dapat dieksekusi langsung;
++     dan arsip yang melampaui batas 4 GiB dan 65,535 entri dari format aslinya ditulis dan dibaca
++     dengan rekaman ZIP64.
+
+@ 0 4 0 1d860c69c21c0dcf17bed53b4c0d90c1
++     Kompresi adalah kebijakan `Zip.Compression` yang kontekstual: deflasi secara default,
++     melalui deflater pneumatic yang ditulis murni dalam Scala, dengan kembali ke penyimpanan
++     tanpa kompresi setiap kali deflasi tidak membuat entri lebih kecil. Setiap kegagalan adalah
++     `Zip.Error` yang `Zip.Error.Reason`-nya menyatakan apa yang salah.
+
+@ 0 4 0 0d810cea298ed0b3016139afafeb01cf
++     Pustaka ini memiliki satu set sumber, `zeppelin.core`, yang terkompilasi di mana pun
++     `FilesystemBackend` milik galilei terkompilasi, karena setiap berkas dibaca melalui backend
++     yang ada dalam cakupan. Untuk saat ini arsip dibuka hanya-baca: mode `Write` ditolak.
++     Semuanya diekspor ke payung `soundness`.
+
+% 0 1 0 18aabcbb4496be941e25c71009534a0e
+
+% 0 1 0 012a33d9804eb76f1c243a7d444b58d5
+
+% 0 1 0 13daa7adc91d932c0cc858f4a7e49723
+
+% 0 1 0 1804693b49c7c27a174ad557d9dbc257
+
+@ 0 1 0 09a4cee687f134831e159c172205cb22
++ entry .Zip   bentuk dan plane ZIP: entri, kompresi, galat, dan handle arsip bercakupan
+
+% 1 1 0 13353c89dab52cb2128c08c932ebbc9f
+
+@ 0 6 0 0a96c1a227dd97121b50d34c6d25af3e
++       `Zip` adalah dua hal yang berbagi satu nama. Sebagai **tipe**, ia adalah _bentuk_ arsip,
++       yang disebut dalam `path.open[Zip]()` dan `directory.archive[Zip]()`, dan **plane** bagi
++       path di dalam arsip: path sebuah entri adalah `Path on Zip`, dipisahkan dengan `/` dan
++       relatif terhadap akar arsip, dengan setiap segmen tunduk pada `.Rules`. Sebagai **objek**,
++       ia memuat tipe-tipe yang dipakai setiap arsip — `Entry`, `Compression`, `Method`, `Error`,
++       `Event` dan `Handle` — serta given-given yang membuat bentuk dan plane itu berfungsi tanpa
++       impor.
+
+% 2 1 0 1ac6c56b08ffcf431d0b13f203c703a8
+
+% 3 1 0 13228830c744fdef0bf066c875f0616b
+
+% 4 1 0 008aa55b73960d2c09d9b27515fdf029
+
+% 5 1 0 035977da03a6b64e1909beebaae088b4
+
+% 1 1 0 032851a103b17b3b10f22217df890ee2
+
+% 0 1 0 07669de67c0de995108800a72ecdeaba
+
+% 0 1 0 1962f3b4d9401952177858ac5562ac2a
+
+% 0 1 0 00c483949672a8770beaf3bf2c44f07a
+
+% 0 1 0 03cf93040e3573620320233fd4821b27
+
+% 0 1 0 001a3686c3052a84139808bc642561cc
+
+% 1 1 0 1b721ea274c782721df4fd666ed3b79a
+
+@ 0 3 0 050b64c25121dd580618e430aa51797b
++       Path pada plane `Zip` dikodekan tanpa `/` di depan, karena nama entri ZIP bersifat relatif
++       dan `java -jar` menolak nama yang absolut; teks yang menyebut path absolut, naik dengan
++       `..`, atau memuat karakter yang dilarang Windows atau format itu tidak dapat didekode.
+
+% 1 1 0 10b43204e6a55c57093a6b12f542bf0a
+
+% 1 1 0 11706be789f004c60c219e20a1fb6d7b
+
+% 2 1 0 19a16cf2a8500ccc04e10250a65e7aa9
+
+@ 0 33 0 14c78ca3aea3b356174b9d1e2247dba5
++   entry .Rules   apa yang boleh menjadi segmen sebuah path di dalam arsip ZIP
++       Sebuah segmen tidak boleh memuat `\`, `"`, `/`, `:`, `*`, `?`, `<`, `>` atau `|`, dan tidak
++       boleh berupa `.` atau `..`. Aturan ini diterapkan pada setiap nama entri saat arsip dibaca,
++       sehingga nama yang menjelajah keluar (Zip Slip) memunculkan `Zip.Error` dengan alasan
++       `InvalidName` alih-alih menghasilkan path yang lolos dari arsip.
++   entry .compliant   menyatakan bahwa segmen path Linux adalah segmen entri ZIP yang sah
++       Given `Linux is Compliant on Zip`, yang memungkinkan path pada sistem berkas Linux
++       ditafsirkan ulang sebagai path di dalam arsip.
++   entry .compliant2   menyatakan bahwa segmen path macOS adalah segmen entri ZIP yang sah
++       Given `MacOs is Compliant on Zip`, sebagaimana `.compliant` untuk Linux.
++   entry .nominative   given yang menundukkan segmen path ZIP pada `.Rules`
++   entry .submissible   menerima akar `%` dari path apa pun yang dipindahkan ke plane ZIP dengan `path.on[Zip]`
++       Akar sebuah path diperiksa ketika path itu dipindahkan ke plane lain; akar arsip bersifat
++       implisit, sehingga pemeriksaannya selalu lolos.
++   entry .filesystem   plane ZIP sebagai `Filesystem`: dipisahkan dengan `/`, tanpa akar yang unik
++       Bernama `ZIP`, dengan `/` sebagai pemisahnya serta `.` dan `..` sebagai segmen diri dan
++       segmen induk.
++   entry .radical   menulis akar arsip sebagai teks kosong, sehingga sebuah path dikodekan sebagai `a/b.txt`
++   entry .eradicable   membaca akar arsip dari teks, yang tidak dapat gagal
++       Akar sebuah arsip tersirat dalam nama setiap entri, sehingga ia tidak menempati karakter
++       apa pun dan teks apa pun terdekode menjadi akar `%`.
++   entry .openable   membuka arsip pada sebuah path sebagai `Zip`: `path.open[Zip]()`
++       Given `Openable` untuk tipe path apa pun pada plane yang memiliki `FilesystemBackend` dalam
++       cakupan. Ia membutuhkan backend itu, sebuah `Tactic[Zip.Error]` dan sebuah
++       `Tactic[Io.Error]`, dan berada di objek pendamping `Zip`, sehingga tidak membutuhkan impor.
++       Hasilnya adalah `Zip.Handle`, yang dijangkau di dalam blok sebagai `zipfile`.
++   entry .dataOpenable   membuka arsip di memori sebagai `Zip`: `data.open[Zip]()`
++       Given `Openable` untuk `Data`, yang membutuhkan `Tactic[Zip.Error]`. Tidak ada kanal yang
++       terlibat, tetapi aksesnya tetap bercakupan, demi konsistensi dengan arsip yang dibuka dari
++       sebuah path.
++   entry .archivable   mengarsipkan pohon direktori sebagai `Zipfile`: `directory.archive[Zip]()`
++       Berada di objek pendamping `Zip`, sehingga tidak membutuhkan impor. Ia membutuhkan
++       `FilesystemBackend`, `Tactic[Io.Error]`, `Tactic[Zip.Error]` dan sebuah `Zip.Compression`
++       (deflasi default ada dalam cakupan implisit). Lihat `Zip.Archivable` untuk apa yang
++       diarsipkan.
++   entry .Archivable   pengarsip di balik `directory.archive[Zip]()`: setiap keturunan, dalam urutan yang tetap
+
+% 1 1 0 07bce91f7192965f0ecfb47021733a90
+
+@ 0 5 0 1746e3ad45796ff0140a51da7ffa8529
++         Setiap keturunan direktori menjadi sebuah entri — direktori sebagai entri direktori,
++         berkas beserta isi dan waktu modifikasinya — dalam pre-order, dengan anak-anak setiap
++         direktori diurutkan menurut urutan codepoint, sehingga pohon yang sama selalu
++         menghasilkan arsip yang sama, byte demi byte. ZIP sebagaimana ditulis zeppelin tidak
++         memiliki symlink, sehingga tautan diikuti. `Zip.Compression` kontekstual berlaku kecuali
++         ada yang diberikan sebagai flag.
+
+% 2 1 0 1a2e5668e97a9b1f13a2aea256138ddc
+
+% 3 1 0 0ef5c8b703113b7a1971dd1ea7462194
+
+% 4 1 0 024d0cb38cfcf8210c8b7a66eb624cc7
+
+% 5 1 0 10f2c2cffd437c2a0c54e5faec466292
+
+% 0 1 0 1fc240acafda73dd16e0bbcd13b68942
+
+% 0 1 0 134eb99f061417b01184bb4cedcc9aba
+
+% 0 1 0 034a7bf5dcaa67e2007122258741e1f3
+
+% 0 1 0 0bac0e053e933caa0a2f8aca728e1848
+
+% 1 1 0 091a4b29c6c3c14105e6d7e825932934
+
+@ 0 4 0 0ac60586bb6559740a0fac6da36eaf5b
++         Nama yang tidak dapat menjadi `Path on Zip` memunculkan `Zip.Error` dengan alasan
++         `InvalidName`, dan berkas yang tidak dapat dibaca memunculkan `Io.Error`.
++     entry #archive   mengarsipkan pohon di bawah sebuah path, dengan flag `Zip.Compression` opsional
++   entry .Method   metode kompresi yang tercatat pada sebuah entri: `Stored` atau `Deflate`
+
+% 1 1 0 1abce7a9b40c70f807b0bec7b123c5db
+
+@ 0 6 0 03ff912a447de2130bf0cc3c101cc531
++         Wujud sebenarnya byte-byte sebuah entri di dalam arsip, berbeda dengan kebijakan
++         `Zip.Compression` yang diminta: entri yang bentuk terdeflasinya tidak lebih kecil daripada
++         kontennya menjadi `Stored` apa pun kebijakannya. Arsip yang memakai metode lain apa pun
++         memunculkan `Zip.Error` dengan alasan `UnsupportedMethod` ketika dibaca.
++     entry #id   nomor metode dalam header ZIP: `0` untuk `Stored`, `8` untuk `Deflate`
++   entry .Compression   kebijakan untuk mengompresi entri baru: menyimpannya apa adanya, atau mendeflasinya
+
+% 1 1 0 0020eec6def441a6081909b1f388391f
+
+@ 0 5 0 1be7479db49a124b1d83bcc51c5b0ac5
++         Dirujuk, sebagai nilai kontekstual, ketika sebuah `Zip.Entry` dibuat dari konten mentah,
++         dan diberikan sebagai flag kepada `directory.archive[Zip]`. `Stored` mempertahankan
++         byte-byte setiap entri apa adanya; `Deflate(level)` mendeflasi, dengan kembali ke
++         penyimpanan tanpa kompresi untuk entri apa pun yang tidak menjadi lebih kecil oleh
++         deflasi. Deflasinya adalah milik pneumatic, yang memiliki satu tingkat kompresi saja,
++         sehingga `Deflate(0)` menyimpan tanpa kompresi, seperti tingkat 0 pada zlib, dan setiap
++         tingkat lain mendeflasi dengan cara yang sama.
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+% 0 1 0 1a6fba7ec3b71bd81f5deb1485204af9
+
+% 1 1 0 0cd1aba26319078c140ac2cb1c113554
+
+% 2 1 0 147a87a87b21c5c4040d47e3c180225c
+
+% 0 1 0 1c78a6f7f43d5ba11f3f8d0ead58c5dd
+
+% 0 1 0 03277e74cabbf3650feacd7afde9a504
+
+% 0 1 0 0f00e7dc253c4a000ef8be9a86d23b3a
+
+% 1 1 0 01d3090a793502d41149cf9101647381
+
+% 2 1 0 1a7baf6b5554e22c1f69cc3447bcd5cc
+
+% 4 1 0 04383e9f3746d6410a35fc2250c3fca4
+
+% 0 1 0 0802c79896e2e59107d65f54d69c8e34
+
+% 1 1 0 0ed9573c86708cb1118a9e13e9ff9c2d
+
+% 2 1 0 0dde70f3a15f360316e4a275ff04d616
+
+% 0 1 0 1f4d6e8610fe8c731e1e0379d9d4d31d
+
+% 1 1 0 1281c1be559e2d791a62fb1771bd5123
+
+% 2 1 0 1d02534c76211bbb116a687110487a27
+
+% 4 1 0 0fdf24510c43849f13fd6bd0aca2eb95
+
+% 0 1 0 050869e88ce8b8311dedc5aad66b4347
+
+% 1 1 0 0fa8148b4d43057a1fe3836eb1289b70
+
+% 2 1 0 0f649d006a58f34d19d06d22de61a7a9
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 4 0 0a6eba7c67b3e4751189320a82837c66
++     entry .default   kebijakan default, `Deflate(-1)`, ditemukan dalam cakupan implisit tanpa impor
++     entry .Deflate   mendeflasi setiap entri, kecuali bila deflasi tidak membuatnya lebih kecil
++       entry #level   tingkat yang diminta; `0` menyimpan tanpa kompresi, dan setiap tingkat lain mendeflasi dengan cara yang sama
++   entry .Entry   satu entri arsip ZIP: path-nya, konten terkompresinya, dan field-field header-nya
+
+% 1 1 0 060056013e5b2b6e170b588431b19a92
+
+@ 0 5 0 1ea0fd054bc474e30a9e771752efbf70
++         Sebuah nilai imutabel: `#ref` yang relatif terhadap arsip, `#method` yang dipakai untuk
++         menyimpan byte-byte-nya, CRC-32 dan ukurannya, produsen byte yang tersimpan, stempel waktu
++         DOS, dan setiap field header lain yang dapat dibawa sebuah arsip. Sebuah entri dibuat
++         dari konten apa pun yang `Streamable by Data`, dikompresi sekali di bawah
++         `Zip.Compression` kontekstual, dan ia dapat dibaca, sambil mengembang secara inkremental,
++         sebagai tipe apa pun melalui given `.streamable`.
+
+% 2 1 0 1b8b0377d0b08924065604fb7bfe2b4e
+
+% 3 1 0 1a3f2b71ffbbd23f1a1aa45feada48ba
+
+% 4 1 0 196da67c7a875d5904ad04af9abd89ca
+
+% 0 1 0 15c01b294fb63eeb12f214421a322d6b
+
+% 0 1 0 09a207a70e7ba39814ab584185d9547d
+
+% 0 1 0 0cdde7fb0901bfc502360e39466648ea
+
+% 0 1 0 051aed030c7067db0c583232446896a7
+
+% 0 1 0 03c84cd7fcd484cb0bc3348cce4bfdc9
+
+% 1 1 0 060d5a3ef4d9d5dc1fcb2cb3f9f06ac6
+
+@ 0 8 0 0c2cac832d51aeb4199cd625f07fdf71
++         Field-field header setelah `#alignment` ada agar arsip yang dibaca terurai dapat ditulis
++         kembali byte demi byte: `Unset` berarti nilai yang diturunkan zeppelin sendiri (flag
++         UTF-8 tepat ketika nama membutuhkannya; versi 20, atau 45 untuk entri ZIP64; atribut
++         eksternal `0x10` untuk direktori dan 0 untuk lainnya; tanpa extra field), dan sebuah nilai
++         ditulis apa adanya. Field-field ini diubah dengan `#withHeaders`, perataannya dengan
++         `#aligned`, dan flag direktorinya dengan `#asDirectory`: `copy` milik case class itu
++         sendiri tidak dapat dipanggil dari kode yang diperiksa capture-nya, karena ia akan
++         meneruskan produsen `#storedBytes` melalui parameter murni.
+
+% 0 1 0 171463546db9ece10cc4ddf84f6d2fb6
+
+% 0 1 0 065ddf38b7b25ce11485515cf3f3cde0
+
+@ 0 10 0 0ec81c24b319b3f30ac42b8b2ec58c76
++     entry .apply   entri yang dibuat dari konten apa pun yang dapat di-stream, dikompresi di bawah kebijakan yang ada dalam cakupan
++         `Zip.Entry(ref, content)` membaca konten sekali, menghitung CRC-32-nya, dan menyimpan atau
++         mendeflasinya sebagaimana ditentukan `Zip.Compression` kontekstual, dengan epoch DOS
++         (1 Januari 1980) sebagai stempel waktunya. Konstruktor lengkap case class itu, yang
++         menerima setiap field secara eksplisit, bernama sama.
++     entry .at   entri yang dibuat dari konten, dengan waktu modifikasi yang diberikan sebagai tipe instan apa pun
++         Seperti `.apply`, dengan waktu yang dicatat dalam field tanggal dan waktu DOS milik
++         entri, dalam UTC, karena stempel waktu ZIP tidak mencatat zona. Instan itu dapat berupa
++         tipe apa pun yang `Abstractable across Instants to Long`; instan sebelum 1980, yang tidak
++         dapat direpresentasikan DOS, dicatat sebagai detik pertama tahun 1980, dan waktu DOS
++         disimpan dengan presisi dua detik.
+
+% 2 1 0 0830a6e334adf5a40076ce1e8c68dd77
+
+% 3 1 0 0d45bbae3a69ca710185d596c5ddf0c8
+
+% 0 1 0 0c67f2a717400322177809ffaa236967
+
+% 1 1 0 116c96e182f70ef809aa058f34cf18aa
+
+@ 0 43 0 1af734adab5eeb4717fe597d53d200dc
++     entry .streamable   membaca konten entri yang sudah didekompresi sebagai byte, atau sebagai tipe apa pun yang dapat didekode
++         Given `Streamable by Data over Credit`, sehingga sebuah entri dapat dibaca dengan
++         `read[Text]`, `read[Data]` atau sebagai apa pun yang dapat didekode dari sebuah stream;
++         setiap pembacaan adalah stream baru dari `#contents`.
++     entry #ref   path entri di dalam arsip
++     entry #method   metode kompresi yang dipakai untuk menyimpan byte-byte-nya, sebagai `Zip.Method`
++     entry #crc32   CRC-32 dari konten yang tidak terkompresi
++     entry #uncompressedSize   ukuran konten, dalam byte
++     entry #compressedSize   ukuran byte yang tersimpan di dalam arsip
++     entry #storedBytes   produsen byte yang tersimpan (mungkin terkompresi), dipanggil sekali per pembacaan
++         Dipanggil dari awal untuk setiap pembacaan, sehingga entri yang dibaca dari `Zipfile`
++         yang terlepas membuka ulang sumbernya setiap kali dan tetap dapat dipakai ulang.
++         `#contents` adalah bentuk yang sudah didekompresi.
++     entry #dosTime   waktu modifikasi, dalam format waktu DOS yang dikemas
++     entry #dosDate   tanggal modifikasi, dalam format tanggal DOS yang dikemas
++     entry #directory   apakah entri berupa direktori, yang ditulis dengan `/` di akhir namanya
++     entry #comment   komentar entri, atau `Unset`
++     entry #alignment   kelipatan byte tempat data entri harus dimulai; `1` untuk tanpa perataan
++     entry #flags   flag bit serbaguna, atau `Unset` untuk flag yang diturunkan zeppelin
++         Bit 3 menandai entri sebagai ter-stream (`#streamed`): CRC dan ukurannya ditulis dalam
++         data descriptor setelah payload, yang merupakan cara sebuah arsip ditulis ke sink yang
++         tidak dapat melakukan seek. Bit 11, yang menyatakan bahwa nama berupa UTF-8, dinyalakan
++         secara default tepat ketika nama membutuhkannya.
++     entry #versionMadeBy   "version made by" pada header pusat, atau `Unset` untuk nilai milik zeppelin sendiri
++     entry #localVersion   "version needed to extract" pada header lokal, atau `Unset` untuk nilai milik zeppelin sendiri
++     entry #centralVersion   "version needed to extract" pada header pusat, atau `Unset` untuk nilai milik zeppelin sendiri
++     entry #internalAttributes   atribut berkas internal, atau `Unset` untuk tanpa atribut
++     entry #externalAttributes   atribut berkas eksternal, tempat mode Unix berada, atau `Unset` untuk nilai default
++         Nilai default-nya adalah `0x10`, atribut direktori DOS, untuk direktori, dan 0 untuk
++         lainnya. Mode Unix disimpan dalam enam belas bit atas.
++     entry #localExtra   extra field pada header lokal, tanpa rekaman ZIP64-nya, atau `Unset`
++     entry #centralExtra   extra field pada header pusat, tanpa rekaman ZIP64-nya, atau `Unset`
++         Rekaman ZIP64 dikeluarkan dari kedua extra field karena writer merekonstruksinya dari
++         ukuran dan offset entri.
++     entry #localSizes   apakah header lokal entri yang ter-stream mengulang CRC dan ukurannya
++         Writer berbeda-beda: sebagian mengulangnya, sebagian membiarkannya nol dan hanya
++         mengandalkan data descriptor. Diabaikan untuk entri yang tidak ter-stream.
++     entry #streamed   apakah data descriptor mengikuti payload entri, menurut bit 3 dari `#flags`
++     entry #contents   konten entri yang sudah didekompresi, sebagai stream baru per panggilan
++         Entri `Deflate` dikembangkan secara inkremental, sehingga payload berukuran berapa pun,
++         termasuk yang melampaui 2 GiB, dibaca, dikembangkan, dan dikonsumsi dalam chunk
++         terbatas.
++     entry #aligned   entri yang sama, dengan datanya diharuskan dimulai pada kelipatan suatu offset byte
++         Dicapai dengan menambahkan padding byte nol pada extra field header lokal, seperti yang
++         dilakukan `zipalign`. Ini hanya bermakna untuk entri yang disimpan tanpa kompresi, yang
++         byte-nya dapat dipetakan langsung ke memori oleh pembaca: `classes.dex` atau
++         `resources.arsc` yang diratakan, atau pustaka native yang diratakan per halaman
++         (`4096`), tidak membutuhkan salinan.
+
+% 2 1 0 1b910724c891c639093b71f62918262e
+
+% 3 1 0 0cfbc21604f5c37e1839b97802068a81
+
+% 4 1 0 14358a597b70e2d106b3bbe05ecc19c7
+
+% 0 1 0 0bcd14ac3af2545219185a5b360c9820
+
+% 0 1 0 1ff27b9257ecc4e217ec9f07a585be08
+
+% 1 1 0 013461966d21e51b012dacdda0f16c01
+
+@ 0 7 0 1365bc334ebe1b420c19c5a60d07a42e
++     entry #asDirectory   entri yang sama, dicatat sebagai direktori
++         Namanya terserialisasi dengan `/` di akhir dan atribut direktori DOS dinyalakan.
++     entry #withHeaders   entri yang sama dengan sebagian field header-nya diganti
++         Setiap parameter — `flags`, `versionMadeBy`, `localVersion`, `centralVersion`,
++         `internalAttributes`, `externalAttributes`, `localExtra`, `centralExtra` dan
++         `localSizes` — memiliki nilai default berupa nilai entri saat ini, sehingga sebuah
++         panggilan hanya menyebut field yang ditetapkannya.
+
+% 2 1 0 14ecc634ccbd903f1202918070364eed
+
+% 3 1 0 06185d486e293e941c0ccb7eca2ada6e
+
+% 4 1 0 12fb9f6a70d9a07b0e02fb46819a4403
+
+% 0 1 0 1414bc1c113341ec1d7137992d78882d
+
+% 0 1 0 1401e9bea5172c7a078d35a08d979aee
+
+% 1 1 0 10d597a2b4981ed50fa5d485c205dde6
+
+@ 0 1 0 086dcc165fe69fb000d5727ffdcec60f
++   entry .Error   kegagalan membaca, menulis, atau membuka arsip ZIP, beserta alasannya
+
+% 1 1 0 110d78b99dc114a01b574d1883464cf6
+
+@ 0 4 0 1859a4047b9eaf381569c1b9b9332fd9
++         Galat `↯/s.136.1`: _the ZIP operation failed because `reason`_, dengan nomor
++         `Zip.Error.Reason` sebagai subkodenya. Dimunculkan oleh `Zipfile.read`, oleh
++         `Zipfile#entry`, oleh serialisasi sebuah `Zipfile`, oleh pembukaan arsip sebagai `Zip`
++         atau `Jar`, dan oleh `Zipfile.rebase`.
+
+% 2 1 0 1fd4dfd08a6b8e341db528bf0ac6b558
+
+% 3 1 0 0c5622044e6cf7c50df77b4a7a2c5e31
+
+% 1 1 0 10c75085845bdbdf08b47c1db265ea53
+
+% 0 1 0 0192ef8f5c8f67f2163d849f2e5ab4c4
+
+% 0 1 0 19f616cedf5fd96c1eb49b733b60b39d
+
+% 1 1 0 1b024bb482f12f020ff5eeedee48e2bb
+
+@ 0 1 0 19aa2ea90119289003f3c5f9ccca9d39
++     entry .Reason   apa yang salah pada sebuah arsip atau operasi ZIP, masing-masing dengan nomor yang stabil
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 1 0 1dc99bc41c9997701b7c6ca7547e3b49
++           Setiap case memiliki nomor yang stabil:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+% 0 1 0 01d268914a0d3e2d01fb4fa702406f38
+
+@ 0 4 0 0494ab04bd0b0b701b32622e26d4b05b
++           column  Kode
++           column  Pesan
++           column  Catatan
++           row  `DuplicateEntry(path)`  1  _the path `path` is a duplicate entry_  ditolak sebelum byte apa pun diserialisasi
+
+% 0 1 0 133d54a35e467a211464d3a9124c88c5
+
+@ 0 3 0 0e3a229cb87bcbe102ecf874290a3aba
++           row  `InvalidName(name)`  3  _the name `name` is not valid for a ZIP entry_  bukan `Path on Zip` yang sah
++           row  `UnsupportedMethod(method)`  4  _the compression method `method` is not supported_  apa pun selain stored atau deflate
++           row  `MissingEocd`  5  _no end-of-central-directory record could be found_  sehingga byte-byte itu bukan arsip ZIP
+
+% 0 1 0 10cc00bda4dbac7a1e1d21b6ec1f7fe1
+
+% 0 1 0 1910ab939c0cc6181c26bfec0309caae
+
+% 0 1 0 17ab75001486a54a110a31afb0a967d2
+
+@ 0 1 0 1b29a216d3ec3e580b8b8a97deda3bf5
++           row  `WriteUnsupported`  9  _ZIP archives cannot yet be opened for writing_  arsip yang dibuka dalam mode dengan `Write`
+
+% 0 1 0 1e1142f93520fd4f15bfab13e688393a
+
+% 0 1 0 06eefce5ebc9bdf9143d81cdaad67e8c
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 16 0 1d4a16a2c3cf626b1a534384cd0e5ee3
++       entry .DuplicateEntry   dua entri dalam satu arsip berbagi satu path
++         entry #path   path yang terduplikasi
++       entry .NotFound   arsip tidak memiliki entri pada path yang diminta
++         entry #path   path yang diminta
++       entry .InvalidName   nama entri bukan path yang sah di dalam arsip
++         entry #name   nama itu, sebagaimana dieja oleh arsip
++       entry .UnsupportedMethod   sebuah entri memakai metode kompresi selain stored atau deflate
++         entry #method   nomor metode itu, dari header entri
++       entry .BadSignature   signature sebuah rekaman bukan yang diharapkan pada posisi itu
++         entry #expected   signature yang diharapkan
++       entry .CannotWrite   sebuah arsip tidak dapat ditulis
++         entry #detail   apa yang salah
++       entry #number   subkode alasan, dari 1 hingga 11
++     entry .communicable   menampilkan setiap `Zip.Error.Reason` sebagai kalimat, seperti _the ZIP archive ended unexpectedly_
++     entry #reason   apa yang salah, sebagai `Zip.Error.Reason`
++   entry .Event   apa yang dicatat dalam log saat membaca arsip ZIP
+
+% 1 1 0 078b72eed5bccc321c02bc337c0d88ca
+
+@ 0 8 0 0d370e517fb84fbd15ef8174de2aa148
++         `Zipfile.read` dari sebuah path mencatat `Read` pada tingkat `info`, dengan tag
++         `Log.Serialization`. Sebuah `Zip.Event is Loggable` harus berada dalam cakupan untuk
++         pembacaan itu; `logging.silentLogging` membuangnya.
++     entry .communicable   menampilkan setiap peristiwa sebagai pesan
++     entry .Read   sebuah arsip telah dibaca: _read `entries` entries from the zip archive `path`_
++       entry #path   path arsip, sebagai teks
++       entry #entries   jumlah entri yang dimuatnya
++   entry .Handle   arsip yang dibuka selama sebuah blok berlangsung, dijangkau sebagai `zipfile`
+
+% 1 1 0 12c958ba9ea3ee8000258b12e0172abd
+
+@ 0 5 0 15ea76fa7f4921ad01b7a5787c0e9c46
++         Handle bercakupan yang disediakan `path.open[Zip]()` dan `data.open[Zip]()`, yang
++         dinamai `zipfile` di dalam blok. Tidak seperti `Zipfile` yang terlepas, yang entrinya
++         membuka ulang berkas untuk setiap pembacaan, `Zip.Handle` membaca melalui satu view atas
++         berkas, yang dibiarkan terbuka oleh backend sistem berkas selama blok berlangsung,
++         sehingga entri dibaca tanpa membuka dan menutup per pembacaan — dan, sebagai
++         konsekuensinya, harus dikonsumsi di dalam blok.
+
+% 2 1 0 0c08b6e60940bc8d0448fa40f0be5578
+
+% 3 1 0 075f5224f7690df801afb4aa4864e425
+
+% 4 1 0 09f61b59ca1fb8991de5e3a86e5b7307
+
+% 5 1 0 1d0e2bbf007d91cf080bbea4ba128071
+
+% 1 1 0 1df72dbc1dce8f6407bf7b8e5628418d
+
+% 0 1 0 0ce457194c18199d0a664f021fe2a429
+
+% 0 1 0 0ff4261ea2b89eb30e4e1c9af76c72a3
+
+% 0 1 0 167de41d58746bc719076025ec9d0fa8
+
+% 0 1 0 12d9f97331248bd71fb79675402ce514
+
+% 1 1 0 1bb7b8c50a4e2fe010aca076dd6a0642
+
+@ 0 2 0 0d3fc781ab6f5a2319f185aa126d4680
++         Ia adalah sebuah kapabilitas, sehingga bagi pemanggil yang dikompilasi dengan
++         pemeriksaan capture, handle dan entri-entri yang dihasilkannya terkurung di dalam blok.
+
+% 0 1 0 05b78bb8bce360c70daa5fa4c47c4629
+
+% 0 1 0 02598879ef218ece01db3985c3f0735a
+
+@ 0 4 0 13ba76083714c01e07326f507f0dfe40
++     entry #entries   entri-entri arsip, menurut urutan direktori pusatnya
++     entry #entry   entri pada sebuah path, memunculkan `Zip.Error` dengan alasan `NotFound` jika tidak ada
++     entry #comment   komentar arsip, atau `Unset`
++   entry .Openable   pembuka di balik `path.open[Zip]()`, untuk path pada plane apa pun yang memiliki backend sistem berkas
+
+% 1 1 0 1986abdca09a669d083309930d9fdfa8
+
+@ 0 4 0 1c8158d0d386abc10188cfe4a8135c07
++         Dibangun oleh given `Zip.openable`; pemanggil tidak pernah menyebut kelas ini. Mode dengan
++         `Write` memunculkan `Zip.Error` dengan alasan `WriteUnsupported`, karena untuk saat ini
++         arsip dibuka hanya-baca.
++     entry #open   mengurai arsip melalui view backend atas berkas, lalu menjalankan blok
++   entry .DataOpenable   pembuka di balik `data.open[Zip]()`, untuk arsip yang sudah ada di memori
+
+% 1 1 0 0c6d618b6bee5be5054451f1a3f1e335
+
+@ 0 3 0 0957840be91c536b07c05fba15506441
++         Dibangun oleh given `Zip.dataOpenable`. Mode dengan `Write` memunculkan `Zip.Error`
++         dengan alasan `WriteUnsupported`.
++     entry #open   mengurai arsip dari byte-byte, lalu menjalankan blok dengan handle-nya
+
+@ 0 1 0 05f315dc490d349f078e29dc482b0793
++ entry .Zipfile   arsip ZIP sebagai nilai imutabel: entri, komentar, dan byte di depannya
+
+% 1 1 0 133736b562abd07f12c853da278e6731
+
+@ 0 5 0 0cb81c70b78e75890be3a4dc88b55dff
++       Sebuah `Zipfile` adalah seluruh arsip di tangan: `List` berisi `Zip.Entry`, komentar arsip
++       yang opsional, dan `prefix` opsional berupa byte mentah yang ditempatkan sebelum arsip yang
++       sebenarnya. Ia dibuat langsung dari entri, dibaca dari path atau dari byte dengan `.read`,
++       atau dihasilkan oleh `directory.archive[Zip]()`, dan ia terserialisasi sebagai stream,
++       sehingga dapat ditulis ke tujuan mana pun dengan `write`.
+
+% 2 1 0 128d018e3eced88b14642f855795377c
+
+% 3 1 0 15381a93ddc6e8a0095551b1cf498501
+
+% 4 1 0 0a5085fb407d2284176445729e8cbc87
+
+% 5 1 0 13df7869f2c0e00c061047eceb55aa46
+
+% 6 1 0 1ce3d14f3ef38ae10bc1cfe5b845204c
+
+% 0 1 0 0b1a7e211e92884b152d013f713fb2b2
+
+% 1 1 0 041863eca0f6d4e71b29eb621b1a83f0
+
+% 2 1 0 0be81e5794b1ee14108c0284f63e7871
+
+% 0 1 0 1c0776b8e34a019e0658cd09129183c4
+
+% 0 1 0 0e4e84be3dad8958021eba426c1ae340
+
+% 0 1 0 0493806620a27ab903a45370e2590736
+
+% 0 1 0 1c19913b0acf881b1050932e304f238b
+
+% 0 1 0 0f9802a621b9fcd915b974e515a98840
+
+% 0 1 0 10d7d3e3e15d6777141a49f0ce1f29c9
+
+% 1 1 0 0f078e4e5eac7d311809ad5f92ac5810
+
+@ 0 3 0 0c67c64b9f93d06317107c3fbf942d68
++       Entri-entri `Zipfile` yang dibaca dari sebuah path bersifat terlepas: setiap pembacaan
++       membuka ulang berkas melalui backend, sehingga nilainya dapat dipakai di mana saja, dengan
++       biaya satu pembukaan per pembacaan. `path.open[Zip]()` sebaliknya membaca melalui satu view
++       yang terbuka, selama sebuah blok berlangsung.
+
+@ 0 5 0 13e3dd5612e983250edc1bfd71ac2287
++       Pembaca ZIP menemukan direktori arsip dari akhir berkas, bukan dari awal, dan setiap offset
++       yang dicatatnya bersifat relatif, sehingga arsip yang disambungkan pada byte-byte awal
++       sembarang tetap dapat dibaca. Untuk itulah `prefix` ada: arsip yang mengekstrak sendiri
++       atau yang dapat dieksekusi langsung adalah sebuah peluncur yang diikuti sebuah ZIP.
++       Membaca arsip yang memiliki byte di depan mengembalikan byte-byte itu sebagai `prefix`-nya.
+
+% 1 1 0 166c77553d0abd5619d549a5acfe5d78
+
+% 2 1 0 0f092eb3504f211f022695f81be2f8a2
+
+@ 0 7 0 17a6f13b79e8aee711e0018884dabd5a
++   entry .read   membaca arsip dari sebuah path, atau dari byte di memori
++       `Zipfile.read(path)` membaca direktori pusat melalui `FilesystemBackend` yang ada dalam
++       cakupan, membutuhkan `Tactic[Io.Error]` dan `Tactic[Zip.Error]`, dan mencatat
++       `Zip.Event.Read`, sehingga `Zip.Event is Loggable` juga harus berada dalam cakupan.
++       `Zipfile.read(data)` membaca dari byte dan tidak mencatat apa pun. Di sini hanya direktori
++       dan header lokal setiap entri yang dibaca; payload dibaca saat entri dibaca. Memunculkan
++       `Zip.Error` dengan alasan `MissingEocd` untuk byte yang bukan arsip ZIP, dan `InvalidName`
++       untuk nama entri yang akan lolos dari arsip.
+
+% 2 1 0 1dd3b76c34af240a14d497ce3a078a6d
+
+% 3 1 0 05e8e2a67a921b5d10bd9bb7142c84f3
+
+% 1 1 0 08179c3df5912f8c1f58536a294a48ae
+
+% 0 1 0 1196fba2dd8f4bfd10ac74e8e9957175
+
+% 1 1 0 1061ce2d980c10d10d8cc7f9e9ce55aa
+
+@ 0 10 0 1902e1fc5787a7260878ba30a130cf07
++   entry .rebase   menggeser satu-satunya offset fisik dalam arsip ZIP64, setelah byte ditambahkan di depannya
++       Setiap offset yang dicatat arsip ZIP bersifat relatif terhadap direktori pusatnya, dengan
++       satu pengecualian: penunjuk locator ZIP64 ke rekaman ZIP64 end-of-central-directory adalah
++       offset fisik di dalam berkas. Menambahkan prefiks di depan arsip dengan penyambungan, atau
++       memotong byte darinya, membuat tepat field itu tidak sahih. Pembaca Zeppelin
++       menoleransinya, tetapi pembaca JDK mengikuti penunjuk itu lalu menolak membuka arsip,
++       tanpa diagnostik. `Zipfile.rebase(path, delta)` menggeser penunjuk sebanyak `delta` byte,
++       di tempat, melalui `FilesystemBackend` yang ada dalam cakupan; arsip tanpa locator ZIP64 —
++       apa pun yang kurang dari 65,535 entri dan 4 GiB, yang berarti hampir semuanya — dibiarkan
++       tidak tersentuh. Penunjuk yang akan keluar dari berkas memunculkan `Zip.Error` dengan
++       alasan `Zip64Error`.
+
+@ 0 17 0 00c985ea42edd9960a44e96a0076ab34
++       `Zipfile` yang ditulis dengan `prefix` tidak perlu di-rebase, karena offset-nya dihitung
++       dengan prefiks itu sudah di tempatnya.
++   entry .streamable   menserialisasi `Zipfile` sebagai stream byte, sehingga dapat ditulis ke mana saja
++       Given `Streamable by Data over Credit`, yang membutuhkan `Tactic[Zip.Error]` karena
++       serialisasi menolak nama entri yang terduplikasi. Ia berada di objek pendamping `Zipfile`,
++       sehingga `path.write(zipfile)` tidak membutuhkan impor.
++   entry #entries   entri-entri arsip, menurut urutan penulisannya
++   entry #comment   komentar arsip, atau `Unset`
++   entry #prefix   byte mentah yang ditempatkan sebelum arsip yang sebenarnya, atau `Unset`
++   entry #entry   entri pada sebuah path, memunculkan `Zip.Error` dengan alasan `NotFound` jika tidak ada
++   entry #serialize   arsip sebagai stream byte yang malas, dengan payload entri-entrinya dibuka bergiliran
++       Memunculkan `Zip.Error` dengan alasan `DuplicateEntry` sebelum byte apa pun dihasilkan jika
++       dua entri berbagi satu path, karena tidak ada pembaca yang dapat me-resolve-nya. Prefiks
++       datang lebih dulu, lalu header lokal, payload, dan data descriptor setiap entri — setiap
++       payload baru dibuka ketika stream mencapainya, dan dikuras dalam chunk terbatas — lalu
++       direktori pusat dan rekaman-rekaman akhir, dengan rekaman ZIP64 di mana pun sebuah entri,
++       offset, atau jumlah entri melampaui format aslinya.
+
+@ 0 1 0 181845abf83ae2b51af592b209e1c946
++ entry .Jar   bentuk untuk arsip Java: `path.open[Jar]()` memberikan handle ZIP dengan manifest yang sudah diurai
+
+% 1 1 0 1fd6bd6bf6dc9c7b1ddb4350b5d3dee3
+
+@ 0 4 0 11a64dcfc709cf1d015adb33ec7fc9d4
++       JAR adalah ZIP, sehingga membukanya sebagai `Jar` memberikan `Jar.JarHandle`, yaitu
++       `Zip.Handle` yang diperhalus dengan atribut-atribut utama `META-INF/MANIFEST.MF`; entri dan
++       kontennya berperilaku persis seperti pada bentuk `Zip`. JAR ditulis seperti `Zipfile` lain
++       mana pun, dengan entri yang dibuat `Jar.manifest` di urutan pertama.
+
+% 2 1 0 1aacd1083e7d329d0a9df3137e2281da
+
+% 3 1 0 1903f8e0bf945b251680fbd494de3546
+
+% 4 1 0 10e9e30f6c5ca83810768e9fbbbd79e2
+
+% 5 1 0 12f235b16154c3a414cfff25e78f7476
+
+% 6 1 0 1c13324f10efa80317b18932d3152765
+
+% 1 1 0 09b61aaf44ce2be11b600e13eb868346
+
+% 2 1 0 1048afc7b48242b60b74171c696ebe01
+
+% 0 1 0 1d9dba871db33e261045fd93bd8a9c54
+
+% 0 1 0 01f4842cf4f321aa12bb2c4e1f60ef5f
+
+% 0 1 0 009b058abbc575c6004ef491e6a7d1b2
+
+% 0 1 0 0ca07f862bff4ebc0efa056d5cdc19e2
+
+% 0 1 0 07a36df3657642d80750581d3bbd0857
+
+% 1 1 0 0d46e106fdf179c81fda7e1239a320f5
+
+% 1 1 0 11cd4683cd52e9b6136115739f4d3e32
+
+% 1 1 0 18397302048da7ed0147a291589430b2
+
+@ 0 6 0 17bf4c589d7529ea15b9fcdcbac270a8
++   entry .manifest   entri `META-INF/MANIFEST.MF` untuk sebuah list atribut utama
++       Setiap atribut ditulis sebagai `Key: value`, dengan baris yang dibungkus pada 72 byte sesuai
++       spesifikasi JAR menggunakan baris lanjutan yang diawali spasi, akhir baris `\r\n`, dan
++       sebuah baris kosong yang mengakhiri bagian utama. Entri itu dikompresi di bawah
++       `Zip.Compression` yang ada dalam cakupan, dan menurut konvensi lebih disukai berada di
++       urutan pertama dalam `Zipfile`.
++   entry .JarHandle   JAR yang dibuka: `Zip.Handle` dengan atribut-atribut utama manifest-nya
+
+% 1 1 0 05e94faea536d34c07514d505fc36c61
+
+@ 0 7 0 104e6021f622271406e605171275f9cf
++         Yang dinamai `zipfile` di dalam blok `path.open[Jar]()` atau `data.open[Jar]()`.
++         Entri-entrinya, dan cara membacanya, adalah milik `Zip.Handle`.
++     entry #manifest   atribut-atribut utama manifest, atau map kosong jika arsip tidak memilikinya
++         Dibaca dari `META-INF/MANIFEST.MF`: baris lanjutan (yang diawali spasi) disambungkan
++         kembali ke atribut sebelumnya, sebagaimana diwajibkan spesifikasi, dan penguraian berhenti
++         pada baris kosong pertama, yang mengakhiri bagian utama, sehingga bagian per entri tidak
++         disertakan.
++   entry .JarOpenable   pembuka di balik `path.open[Jar]()`, untuk path pada plane apa pun yang memiliki backend sistem berkas
+
+% 1 1 0 1d010e583ae55e9a0073bc5e84050080
+
+@ 0 4 0 1ac2c74acd579ddf1a17d368f5d530e1
++         Dibangun oleh given `Jar.openable`. Mode dengan `Write` memunculkan `Zip.Error` dengan
++         alasan `WriteUnsupported`.
++     entry #open   mengurai arsip melalui view backend atas berkas, lalu menjalankan blok
++   entry .JarDataOpenable   pembuka di balik `data.open[Jar]()`, untuk JAR yang sudah ada di memori
+
+% 1 1 0 05deddc83025555b03c3f80f6064b941
+
+@ 0 7 0 0939113282c865220d799a87cab2222c
++         Dibangun oleh given `Jar.dataOpenable`.
++     entry #open   mengurai arsip dari byte-byte, lalu menjalankan blok dengan handle-nya
++   entry .openable   membuka JAR pada sebuah path sebagai `Jar`: `path.open[Jar]()`
++       Membutuhkan `FilesystemBackend` untuk plane path itu, `Tactic[Zip.Error]` dan
++       `Tactic[Io.Error]`. Berada di objek pendamping `Jar`, sehingga tidak membutuhkan impor.
++   entry .dataOpenable   membuka JAR di memori sebagai `Jar`: `data.open[Jar]()`
++       Membutuhkan `Tactic[Zip.Error]`. Berada di objek pendamping `Jar`, sehingga tidak
++       membutuhkan impor.
+
+@ 0 4 0 0457a0ae1821056f0440a90e4e93a454
++ entry .zipfile   handle arsip yang ada dalam cakupan, di dalam blok `path.open[Zip]()` atau `open[Jar]`
++     Menyebut `Zip.Handle` kontekstual, sebagaimana `file` milik galilei menyebut berkas yang
++     terbuka. Ia bersifat transparan, sehingga tipenya adalah tipe presisi milik handle itu
++     sendiri: `Jar.JarHandle`, dengan `manifest`, di dalam blok `open[Jar]`.
+
+% 2 1 0 05d096a49379936c1bd44a6010244f15
+
+% 3 1 0 1cfbe987c1d0012707a3ab56d49eadcc
+
+% 1 1 0 0131c69c6998e20b073cb77c91c7dfbd
+
+% 1 1 0 07780dfd83bc4a2306ed804b6de043b1
+
+% 0 1 0 0bf6db96624e2cda0e2f2ce05bb912a3
+
+% 0 1 0 105a46f3f55eb1f617c3717ba8e2564f
+
+% 0 1 0 1d14c913af4e82a11ef36885e9790056
+
+% 0 1 0 134a594970cb4c031733a19a40b45e13
+
+% 1 1 0 078bc06d88eacf88186e10b746cc98dd

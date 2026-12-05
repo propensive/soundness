@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 11 0 1f902bd79280361b10ba58acbbd8d7cb
++       오류는 세 개의 번호로 식별되며, 이 번호들이 볼트 코드를 이룹니다. `module`은
++       `doc/errors`의 `bolt.tel`에 기록된, 오류가 속한 라이브러리의 번호입니다. `number`는 그
++       라이브러리 안에서 오류 고유의 번호로, 오류 타입을 작성할 때 비어 있는 다음 번호이며
++       결코 재사용되지 않습니다(폐기된 번호는 그렇게 표시된 채 레지스트리에 남습니다).
++       `variant`는 오류 사유의 번호, 즉 `Clarification`을 확장하는 열거형인 `Reason`의
++       케이스의 `number`이며, 사유가 없는 오류라면 0입니다. 오류는 원인과 일반적인 해결책과
++       함께 `doc/errors/<module>.<number>.md`에 문서화되어 있으므로, 사용자의 보고에 나온
++       `↯/s.25.1`은 추측할 필요 없이 찾아볼 수 있습니다. `Error(message)`로 작성한 오류는
++       `module = 0`이어서 코드가 없으며, 대신 `getMessage`가 그 컴포넌트를 접두사로 붙입니다.
++       코드는 `#labelled`, `getMessage`, 컴파일 타임 `halt`의 `[↯/s.25.1.2]` 접두사로
++       표현됩니다.
+
+@ 0 3 0 18479486cd81994d11e7509da0fbbecc
++       Soundness의 각 코드가 무엇을 뜻하는지에 대한 기록은 `doc/errors`의 `bolt.tel`이며,
++       [bolt](https://github.com/propensive/bolt) 저장소의 코드 색인이 이를 지목합니다.

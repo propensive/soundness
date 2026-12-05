@@ -1,0 +1,72 @@
+jiku 2 language
+
+@ 0 1 0 13f238314765d59d0159c433fa627cb5
++ # Contoh
+
+@ 0 3 0 118caabe485a828e0f4ef835380646e5
++ Ini adalah kumpulan contoh singkat. Masing-masing menunjukkan satu hal yang mungkin ingin dilakukan
++ pembaca dengan Soundness, dalam terang satu gagasan yang mengalir di seluruh Soundness, dalam dua
++ sampai sepuluh baris kode. Contoh-contoh ini dimaksudkan untuk dibaca satu per satu, dipilih dari
++ dua daftar.
+
+@ 0 1 0 16f462eb3f0ed69103512ea22b3a401c
++ ## Dua aspek
+
+@ 0 3 0 0d374221d04d833c09f1abfaa03232a2
++ *Topik* adalah apa yang dilakukan contoh: membaca JSON, membuat permintaan HTTP, menulis tanggal.
++ Topik-topik itu adalah tutorial dalam [dokumentasi](../soundness/modules/overview.md), dan didaftar
++ di `topics.tel`.
+
+@ 0 4 0 0cc9265ff2e3ae7c05702092f7db1d0a
++ *Tema* adalah gagasan yang ditunjukkan contoh: bahwa sebuah literal diperiksa oleh kompiler, bahwa
++ sebuah galat disebutkan dalam tipe, bahwa sebuah kapabilitas tidak dapat meninggalkan cakupannya.
++ Tema-tema itu didaftar di `themes.tel`, masing-masing dengan satu kalimat yang menyatakan artinya,
++ dan sebagian besar memiliki esainya sendiri di bawah [filosofi](../philosophy/correctness.md).
+
+@ 0 5 0 165a921dbd9cca9e1eb10bd9c03fe67a
++ Contoh untuk tema `checked-literals` pada topik `json` adalah berkas `json/checked-literals.md`.
++ Contoh kedua untuk pasangan yang sama memiliki sebuah kata sesudah temanya, seperti
++ `json/checked-literals.pointer.md`. Sebagian besar pasangan tidak memiliki contoh, karena sebagian
++ besar topik hanya menunjukkan sebagian tema dengan baik: contoh hanya ditulis ketika pasangan itu
++ mengajarkan sesuatu yang tidak diajarkan oleh salah satu aspek saja.
+
+@ 0 1 0 109912b0e81854f51798283e62286277
++ `python3 etc/check-examples.py --matrix` menunjukkan pasangan mana yang sudah terisi.
+
+@ 0 1 0 06547c0c9f012f3100bacf887bbc5a33
++ ## Menulis contoh
+
+@ 0 3 0 11eff9b174d597c019639fdd0d3186a9
++ Sebuah contoh terdiri atas judul, satu atau dua kalimat, satu blok kode, dan satu kalimat yang
++ mengarah ke tutorial atau esai di baliknya. Standar untuk prosa dan kode adalah standar
++ [tutorial](../standards/style.md), dan aturan-aturan berikut ditambahkan padanya:
+
+@ 0 20 0 01f3017254127fe91f38190ec2a9ee0b
++ - Judul menyatakan apa yang ditunjukkan contoh, dengan kata-kata topiknya, dan tidak menyebutkan
++   satu pun aspek.
++ - Kodenya adalah yang paling sedikit untuk menunjukkan gagasan itu: dua sampai sepuluh baris dalam
++   setiap frame. Data contoh berasal dari Shakespeare, seperti
++   [di tempat lain](../standards/examples.md).
++ - Kodenya tidak memiliki komentar. Apa yang akan dikatakan sebuah komentar dikatakan oleh
++   `highlight` atau `focus`, oleh `label` sebuah frame, atau oleh kalimat-kalimat di sekitar kode.
++ - Ketika gagasannya adalah bahwa sesuatu yang salah tidak dapat dikompilasi, contohnya berupa
++   animasi: sebuah frame bertanda `errors show` yang memuat kesalahan itu, dengan pesan kompiler
++   sendiri di atasnya, lalu sebuah frame yang membetulkannya. Galat tidak pernah ditulis secara
++   manual.
++ - Ketika gagasannya adalah sebuah pilihan, seperti strategi, kalender, atau backend, versi-versinya
++   adalah `alternative`, di bawah tab.
++ - Setiap frame dikompilasi. Contoh yang menunjukkan hasil mencetaknya dari fence `run` sesudah
++   animasi, dan contoh yang tidak dapat dijalankan di tempat dokumentasi dibangun, karena memerlukan
++   jaringan atau terminal, menyatakan hal itu.
++ - Sebuah tanda menyebutkan rentangnya tanpa spasi di dalamnya, karena apa yang mengikuti spasi
++   pertama adalah keterangannya: rentang yang terdiri atas beberapa kata ditulis dari karakter-karakter
++   pertamanya sampai yang terakhir, seperti `raises..Error`. Setiap tanda memiliki keterangan.
++ - Ketika setiap frame akan mengulang beberapa impor yang sama, impor-impor itu ditempatkan dalam
++   fence biasa sebelum animasi, yang kemudian diikuti oleh frame-frame.
++ - Sebuah contoh berdiri sendiri. Contoh itu mengimpor apa yang diperlukannya, di luar paket
++   `soundness` itu sendiri, dan tidak bergantung pada contoh lain.
+
+@ 0 3 0 1e54fb1abfaef2e60c3bec21aa9a4411
++ Jika kode yang diperlukan sebuah contoh tidak singkat, atau tidak aman, kesalahannya mungkin ada pada
++ API dan bukan pada contoh. Kasus seperti itu dicatat pada issue yang melacaknya, dan contoh itu
++ ditinggalkan sampai API-nya layak untuk ditunjukkan.

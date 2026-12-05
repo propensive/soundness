@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 0afaf95b85157dfe0991332fd72ac158
++ Hypotenuse의 `bounded` 매크로에서 범위 표현식이 인식되는 비교 연산자
++ 중 하나를 쓰지 않을 때 컴파일 타임에 발생합니다.

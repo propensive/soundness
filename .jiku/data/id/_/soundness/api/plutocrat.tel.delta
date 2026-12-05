@@ -1,0 +1,581 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0a8319544e2ec9d2084ea275fc7a7f38
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1f58a0ebe9d5c3a91c97303a289457f4
++ info   jumlah uang dengan mata uang dalam tipenya, harga beserta pajak, dan ISIN yang diperiksa
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 072311343e49fde908023c89339ff466
++     _Plutocrat_ merepresentasikan uang sebagai hitungan titik tetap satuan minor sebuah mata
++     uang, dengan mata uang itu dalam tipenya: `Money in "EUR"` dan `Money in "GBP"` tidak dapat
++     dijumlahkan, karena menambahkan euro ke pound adalah kekeliruan, bukan penjumlahan. Dalam
++     satu mata uang, jumlah uang dapat ditambahkan, dikurangkan, diskalakan, dibagi,
++     dibandingkan, dan dipecah menjadi bagian-bagian yang jumlahnya tepat sama dengan
++     keseluruhannya; `Price` memisahkan jumlah pokok dari pajaknya; dan sebuah jumlah uang
++     ditampilkan menurut `Currency.Style` dalam cakupan, dengan simbol mata uang atau kode ISO-nya.
+
+% 2 1 0 12ea31803aa7bc00049db7000afb7f1f
+
+% 3 1 0 107dbe5c22ecff6f09c9a97b8bc0696f
+
+% 0 1 0 1164ae0ce1c1e0780026602ddf1809d8
+
+% 0 1 0 0ab865311279c5950b2f577701c35259
+
+% 0 1 0 1963cc3860b02ebf19c038fbc976ac3b
+
+% 0 1 0 1b0e879f71c09d2612d01a43a2162264
+
+% 0 1 0 12b9839401583e9e1dd867c544a48872
+
+% 0 1 0 190b65b085c485730f2b926c2a81c211
+
+% 0 1 0 19f15d0d8ec2a3670d30dda38163d685
+
+% 1 1 0 1fe4d9857851971e1a7605c7e1b18799
+
+@ 0 5 0 1c1c9d76c2880f3c18b058038f83602b
++     Mata uang adalah sebuah given, `"EUR" is Currency of "Euro" in "€" over 100`, yang mencatat
++     kode ISO, nama, simbol, dan banyaknya satuan minor dalam satu satuan mayor; tiga puluh enam
++     mata uang yang paling banyak diperdagangkan ada di paket `currencies`, dan mata uang lain
++     cukup satu baris. Tidak ada penukaran antarmata uang: sebuah konversi memiliki kurs, waktu,
++     dan sumber, dan diserahkan kepada program.
+
+@ 0 4 0 17cd92fe2450746d1de460d4da6e434f
++     Pustaka ini juga memeriksa identifier di bidang keuangan: `Isin`, identifier internasional
++     sebuah sekuritas, divalidasi beserta digit pemeriksanya pada waktu kompilasi oleh `isin"…"`
++     atau pada waktu eksekusi oleh `Isin(…)`, dan `Luhn` menghitung serta memeriksa digit Luhn
++     yang dipakai nomor kartu.
+
+@ 0 5 0 02e791b3f4ae9e361b120f3d479a72d7
++     Pustaka ini adalah satu set sumber, `plutocrat.core`, yang netral terhadap platform.
++     Semuanya diekspor ke payung `soundness`. Mata uang dan gaya mata uang adalah given dalam
++     paket pilihan `currencies` dan `currencyStyles`, diimpor berdasarkan nama karena
++     `import currencies.*` tidak mengimpor given; keduanya bergabung dengan paket payung yang
++     bernama sama.
+
+% 0 1 0 00ca4d00e25e636d07df6d8f3ecc2eb1
+
+% 0 1 0 0b335e9646b20e460c7e8f3f060d9742
+
+% 0 1 0 140f839de7dcf12b1f1873c1e3871845
+
+% 0 1 0 0407b75b72c7255a13c49bdc658a87bd
+
+% 0 1 0 16188c92c7a93f7310513636768a82ab
+
+@ 0 6 0 1d75488114cfa7de05341ea50c1241cf
++ entry .Money   sejumlah uang: bilangan bulat satuan minor sebuah mata uang, dengan mata uang itu dalam tipenya
++     `Money` adalah tipe opaque `plutocrat.internal.Money`, diekspor di sini, di atas sebuah
++     `Long`. `Money in "EUR"` adalah sejumlah euro; `Money` saja adalah sejumlah uang dalam mata
++     uang yang tidak ditentukan, yang menjadi tujuan pelebaran setiap `Money in c`. Sebuah
++     jumlah uang dibuat dengan menerapkan mata uang, `Eur(3.01)`, yang membulatkan ke satuan
++     minor terdekat, atau dari hitungan satuan minor dengan `Money["EUR"](301L)`.
+
+% 2 1 0 069fd1743bf6f6121e128bd5ef26ab52
+
+% 3 1 0 16beb947864a6b670d15bee52b43612b
+
+% 0 1 0 01dc4217f16c12d019d17434c549e87d
+
+% 0 1 0 1216f5221388d2b605ad749e51aa65a1
+
+% 0 1 0 01fabbb535b521600810044462bdb158
+
+% 0 1 0 078bb1b9e07184db07af6549ced46163
+
+% 0 1 0 177471f0797195ed018a1d7244447240
+
+% 0 1 0 0288b3880aad582416d984b1fc33aa31
+
+% 0 1 0 07ce89a41bc6f05c1a90e5f353d1400d
+
+% 0 1 0 1ff48870a96827d0178ff31df9a5554c
+
+% 1 1 0 1afdcff569adf52915afcf4fd9030c84
+
+@ 0 3 0 1a7b636ba8e1287a02b668915a4974e5
++     Operator menerima dua jumlah uang dalam mata uang yang sama, sehingga mencampur mata uang
++     menghasilkan galat kompilasi. Pembagian dengan sebuah bilangan memotong ke arah nol,
++     menjadi satuan minor utuh; `share` adalah pembagian yang tidak kehilangan apa pun.
+
+@ 0 6 0 17334a2e6a3aa87d012e03250c52fc90
++     Kode mata uang tiga huruf dikemas ke dalam lima belas bit teratas `Long`, dan jumlahnya,
++     dalam satuan minor, ke dalam empat puluh sembilan bit terbawah, sehingga sebuah jumlah
++     dapat dipulihkan sebagai uang bahkan ketika tipenya telah dilebarkan (`money.currency`
++     memberikan `t"EUR"`), dan jumlah terbesarnya sekitar 2.8 × 10¹⁴ satuan minor. Karena
++     representasinya adalah `Long`, `toString` memberikan bilangan yang dikemas itu: tampilkan
++     sebuah jumlah dengan `show`, di bawah sebuah `Currency.Style`, atau `inspect`, yang
++     memberikan `¤EUR301ₘ`.
+
+@ 0 2 0 1febf784e4ad48c50a4db5a6c60237bd
++     Ekstensi pada sebuah jumlah uang, di `plutocrat.internal`, adalah `currency`, `value`
++     (hitungan satuan minor), `tax` dan `share`.
+
+@ 0 5 0 0c4ebd3d911b0b52000f8e6422fc116a
++ entry .Isin   International Securities Identification Number, divalidasi dan dikemas ke dalam `Long`
++     `Isin` adalah tipe opaque `plutocrat.internal.Isin`, diekspor di sini. Sebuah ISIN terdiri
++     atas dua belas karakter: kode negara dua huruf, nomor nasional sembilan karakter yang
++     berupa digit dan huruf besar, dan sebuah digit pemeriksa yang dihitung dengan algoritma
++     Luhn. Nilai bertipe ini telah lolos setiap pemeriksaan, dan biaya menyimpan atau
++     membandingkannya tidak lebih besar daripada sebuah `Long`.
+
+% 2 1 0 1200ca50f5c2aac00c8d80a975217d2a
+
+% 3 1 0 0025a716fe19c8b81250997e6fc36c1b
+
+% 0 1 0 15ad72895dd42c88120f5a09481f0629
+
+% 0 1 0 1351b04171e3afcb0f386871f1dfba09
+
+% 0 1 0 0171c3de4cb892a2016e294d570445ca
+
+% 0 1 0 0ae9f55f6147226a0996daba9ad07a40
+
+% 1 1 0 072882ec4e9de8030f5e269dc38fbb0c
+
+@ 0 3 0 000ff2979d7d5521195461cc31d768cc
++     `isin"…"` memeriksa sebuah literal pada waktu kompilasi; `Isin(text)` memeriksanya pada
++     waktu eksekusi, dengan memunculkan `Isin.Error`. Sebuah `Isin` diinspeksi sebagai
++     interpolator yang akan menghasilkannya, `isin"US0378331005"`.
+
+@ 0 5 0 06532bc8bb79ee8c0e9ad07b1875d8fa
++ entry .isin   interpolator `isin"…"`: ISIN yang diperiksa saat kode dikompilasi
++     `isin"GB00BH4HKS39"` memvalidasi literalnya saat kode dikompilasi, dengan pemeriksaan yang
++     sama seperti `Isin(…)`, dan melaporkan kegagalan sebagai galat kompilasi yang membawa pesan
++     `Isin.Error`, seperti _the ISIN number is not valid because its last digit failed the Luhn
++     check_. Interpolator ini tidak menerima substitusi.
+
+% 2 1 0 10df69c657e63a6c01f1096a3c2d6bbb
+
+% 3 1 0 153a89c038b8f1981de8507607aa166b
+
+% 0 1 0 144fbb38b24240c50ce3e39aea7d43ec
+
+% 0 1 0 09586dd5ab0825b70af51fe9327cf8b8
+
+% 1 1 0 1f1e6328df86edd213dbea74fc0e67c0
+
+@ 0 1 0 01831c8991a7e38e0fe19715df4b1a44
++ entry .Currency   mata uang: kode ISO, nama, simbol, dan banyaknya satuan minornya, sebagai given
+
+% 1 1 0 0c6be9c9c2073f810b9ab7f5652ec20a
+
+@ 0 2 0 1e7a7bc6905d278807dfa209e7fe7c4d
++       Mata uang adalah given yang tipenya membawa semua faktanya sebagai tipe literal, dan yang
++       membuat jumlah uang:
+
+% 2 1 0 04ab162c9281b05014f8908ea1284ecc
+
+% 3 1 0 1e794cb913b847ec16f5189ae2227a49
+
+% 0 1 0 03f12f5b933b3ba61d93b1ceeb5a3f74
+
+% 0 1 0 0fecaae7e647a20315dc4a0792ea0d0e
+
+% 1 1 0 001f5516721d229e1e81bb8b2f420d8b
+
+@ 0 5 0 1b59296c1f16d54002d52234cfe67c0c
++       `Self` adalah kode ISO 4217, `Topic` namanya, `Form` simbolnya, dan `Transport` banyaknya
++       satuan minor dalam satu satuan mayor. Kodenya harus berupa tiga huruf besar ASCII, karena
++       dikemas ke dalam setiap jumlah uang. Mata uang standar ada di paket `currencies`,
++       masing-masing diimpor berdasarkan nama; `Currency` dalam cakupan juga dibutuhkan oleh `show`
++       milik `Money` dan oleh nilai nolnya.
+
+% 0 1 0 102c4a76074a50ab1ef295378874df39
+
+% 1 1 0 0effa39d9276bc6712ab1332871b58e4
+
+@ 0 4 0 1457b760255672801ebd54e9a9fddde3
++   entry .apply   membuat mata uang dari tipe literal dalam tipe yang dideklarasikan untuk given-nya: `= Currency()`
++       Keempat fakta itu dibaca dari tipe yang dianotasikan pada hasilnya, sehingga sebuah mata
++       uang dideklarasikan hanya melalui tipenya.
++   entry .Style   bagaimana sebuah jumlah uang ditampilkan: dengan simbol mata uang, atau dengan kodenya
+
+% 1 1 0 1b45d43a557b96c00d85a80512634ffc
+
+@ 0 2 0 19f3e41d26350ad30d04a587a22c7a3a
++         `Currency.Style` dalam cakupan adalah yang dipakai `Showable` milik `Money`. Paket
++         `currencyStyles` memiliki dua, yang diimpor berdasarkan nama:
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+@ 0 1 0 0118ebd67e1219af1a4264c3a2de9e69
++         alternative Lokal
+
+% 1 1 0 180a769c3046e25701bad0523f9c07e6
+
+% 2 1 0 1025f2323b2e21a41976b178bc3c2302
+
+% 3 1 0 0f78730de4b6c9231674dce4692f4d94
+
+% 0 1 0 13e3386dba5b3e8110ba19dc0120e2e2
+
+% 0 1 0 0bee76bb669c391902e6b36372b1f539
+
+@ 0 1 0 07434e86b03c90c91689bd92ec6aba0f
++         alternative Generik
+
+% 1 1 0 0738e958c04f39f1096742a4456ff383
+
+% 2 1 0 0e98568a18ad1215116f356288293e2f
+
+% 3 1 0 1de633305294273604af3a65910a7f63
+
+% 0 1 0 0a2553b4c2edfe4d1f7e9b3f93042ba1
+
+% 0 1 0 1f87a0ff687ace38186611d3e968db02
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 15 0 0dae81d14fad4ac81abebcb741157a25
++         Gaya buatan sendiri adalah lambda dari kode, simbol, satuan mayor, dan satuan minor dua
++         digit ke teks.
++     entry #format   menampilkan sebuah jumlah uang dari kode dan simbol mata uang serta satuan mayor dan minornya
++   entry #Self   kode ISO 4217 mata uang itu, sebagai tipe literal: `"EUR"`
++   entry #Topic   nama mata uang itu, sebagai tipe literal: `"Euro"`
++   entry #Transport   banyaknya satuan minor dalam satu satuan mayor, sebagai tipe literal: `100`
++   entry #Form   simbol mata uang itu, sebagai tipe literal: `"€"`
++   entry #code   kode ISO 4217 mata uang itu, `EUR`
++   entry #name   nama mata uang itu, `Euro`
++   entry #symbol   simbol mata uang itu, `€`
++   entry #modulus   banyaknya satuan minor dalam satu satuan mayor, `100`
++   entry #apply   sejumlah uang dalam mata uang ini, dari bilangan desimal yang dibulatkan ke satuan minor terdekat
++       `Eur(3.01)` adalah `Money in "EUR"` sebesar 301 sen. Bilangannya berupa `Double`, dikalikan
++       dengan modulus dan dibulatkan, sehingga literal dengan lebih banyak tempat desimal daripada
++       yang dimiliki mata uang itu dibulatkan alih-alih ditolak.
+
+@ 0 1 0 0568f88a0236c43c0d000da17316c4ce
++ entry .Price   sejumlah uang dengan pajaknya dipisahkan: pokok dan pajak
+
+% 1 1 0 1f534c8251af0aa61f393d141e51c1b1
+
+@ 0 3 0 181759afed15d71f0421febd4b32b32e
++       `Price in "GBP"` menyimpan jumlah tanpa pajak dan pajaknya sendiri, sehingga angka penjual,
++       pembeli, dan otoritas pajak masing-masing tepat, alih-alih direkonstruksi melalui
++       pembagian. Biasanya dibuat dengan `tax` pada sebuah jumlah uang.
+
+% 2 1 0 0cb0b052865635530570135caa84d680
+
+% 3 1 0 00979ed76d035a9d075699d73425efac
+
+% 0 1 0 00b4528a81acc269157e07486f526390
+
+% 0 1 0 044e8b694921fbbf12e40fed821427c4
+
+% 0 1 0 03ea397c6d634b2a1d21167a93f8b4c1
+
+% 0 1 0 1c81e2a88f9b554a195ac3b82d61a5d4
+
+% 0 1 0 02bfbeed0dde6f801c9db8d58bab19ad
+
+% 1 1 0 1fb58cc8b82d31f81217ba3d6cf754a5
+
+@ 0 5 0 0cf2d2dba6b5950a0a05c9b627fe4bc7
++       Pajaknya adalah pokok dikali tarif, dibulatkan ke satuan minor terdekat (setengah ke
++       atas), sehingga dua puluh persen dari £2.94, yaitu £0.588, adalah £0.59. Harga dalam satu
++       mata uang dapat ditambahkan, dikurangkan, dan dinegasikan, komponen demi komponen, serta
++       dibagi dengan `Double` (sebuah given anonim di objek pendamping). Harga tidak memiliki
++       `Showable`: apakah jumlah yang termasuk atau tidak termasuk pajak yang ditampilkan,
++       program yang menentukan, dengan menampilkan `#inclusive` atau `#principal`.
+
+% 1 1 0 0b46b1d3b0847dbb07c38d03ee95304b
+
+@ 0 9 0 11c000fe43abc8870ca156a1c3973941
++   entry .apply   harga dari pokok dan pajak dalam mata uang yang sama
++   entry .addable   menjumlahkan dua harga dalam satu mata uang, pokok dengan pokok dan pajak dengan pajak
++   entry .subtractable   mengurangkan satu harga dari harga lain dalam mata uang yang sama, komponen demi komponen
++   entry .negatable   menegasikan pokok dan pajak sebuah harga
++   entry #Form   mata uangnya, sebagai kode ISO literalnya
++   entry #principal   jumlah tanpa pajak
++   entry #tax   pajak atas pokok
++   entry #effectiveTaxRate   pajak sebagai pecahan dari pokok
++   entry #inclusive   jumlah termasuk pajak: pokok ditambah pajak
+
+@ 0 1 0 1e70b1267fbc5abc0c17e6e92dc9691e
++ entry .Luhn   digit pemeriksa Luhn, yang dipakai nomor kartu dan ISIN
+
+% 1 1 0 1b8dc4e991103ed41b4aaa22777c9b2b
+
+@ 0 2 0 1520ef51b8ff62f418d90892181dbe4a
++       [Algoritma Luhn](https://en.wikipedia.org/wiki/Luhn_algorithm) mendeteksi setiap salah
++       ketik satu digit dan sebagian besar pertukaran posisi dua digit yang bersebelahan.
+
+% 2 1 0 174c99efd07b9f3c1f8d85915fca8134
+
+% 3 1 0 073829a3772f8c160d893f61bf53a5fe
+
+% 0 1 0 0ac121678d77c58515dc75ef3b695f8d
+
+% 0 1 0 1a2e1d82e45fb9000180495ec51434df
+
+% 0 1 0 1c369713365170791f8401651d624fa7
+
+% 1 1 0 0345ce4bcde5c82b0f2c7071c1e7b2f0
+
+@ 0 4 0 17e20effad3a35e118d93298102ec3a1
++   entry .digit   digit pemeriksa yang ditambahkan ke string digit desimal
++       Inputnya harus berupa digit desimal saja; karakter lain memberikan hasil yang tidak
++       bermakna.
++   entry .check   apakah digit terakhir sebuah bilangan adalah digit pemeriksa Luhn yang benar untuk sisanya
++       Menerima bilangan itu sebagai `Text` atau sebagai `Long`. Teks kosong bernilai `false`.
+
+@ 0 1 0 10a331e90017a96519734aa653a88229
++ entry .currencyStyles   gaya mata uang yang disediakan, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 1a20b65a6d0e3e5c08221cd6191c12fc
+
+@ 0 3 0 0a5a5086bacf717014da69a3ed0b9881
++       Paket pilihan, digabungkan dengan `currencyStyles` milik payung. Sebuah jumlah uang
++       memerlukan `Currency.Style` dalam cakupan agar dapat ditampilkan, dan tidak ada satu pun
++       dalam cakupan implisit: salah satunya diimpor berdasarkan nama.
+
+% 2 1 0 1eca638f4d71cd6006a029a2ebbd2448
+
+% 3 1 0 19156eef4f1b9b7a10a1328edf87fcd7
+
+% 0 1 0 06d41685fa561a5811edd26c1a90cdb0
+
+% 0 1 0 060e2cd692e3c85317dd006cb74bec53
+
+% 0 1 0 10ac8f77233ea1e205e49d81d81e2403
+
+% 1 1 0 1838d7ffb106d69c16849f785b563a7f
+
+@ 0 5 0 02e98da6acf6197e145844679591cfe5
++   entry .localCurrencyStyle   simbol mata uang sebelum jumlahnya: `€3.01`
++       Cocok untuk konteks yang mata uangnya sudah dipahami, meskipun beberapa mata uang
++       memakai simbol yang sama (`$`, `kr`, `¥`).
++   entry .genericCurrencyStyle   jumlahnya diikuti kode ISO: `3.01 EUR`
++       Tidak ambigu, sehingga cocok untuk konteks dengan lebih dari satu mata uang.
+
+@ 0 1 0 0a8b4427c5575ec910bde6fb27b471f1
++ entry .currencies   tiga puluh enam mata uang yang paling banyak diperdagangkan, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 06a47bdf28897714114cb94341f9c6f0
+
+@ 0 4 0 1e02e611b0536e780230b2a4294c4112
++       Paket pilihan, digabungkan dengan `currencies` milik payung. Setiap anggota adalah given
++       `Currency` untuk satu mata uang, dinamai menurut kode ISO-nya dalam title case, dan
++       diimpor berdasarkan nama: ia sekaligus bukti yang dibutuhkan `show` sebuah jumlah uang
++       dan nilai yang membuat jumlah uang.
+
+% 2 1 0 078cd85e91f957dc08207328503beec0
+
+% 3 1 0 19de69d00d6a6f7f1b8a006be91246ae
+
+% 0 1 0 1754e9540216fe6f0bdcd5ce036a37b0
+
+% 0 1 0 187e1e520abafe1b12aedacc4b1b39c8
+
+% 1 1 0 0d8bab419972968f117dd32cbdac2e84
+
+@ 0 39 0 0a9990234708bb220b9f6f10c3b339da
++       Setiap mata uang di sini memiliki modulus 100, termasuk mata uang yang, seperti yen dan
++       won, dalam praktiknya tidak memiliki satuan minor. Mata uang yang tidak ada di sini
++       dideklarasikan dengan `Currency()`.
++   entry .Usd   dolar AS, `USD`, ditampilkan dengan simbol `$`
++   entry .Eur   euro, `EUR`, ditampilkan dengan simbol `€`
++   entry .Jpy   yen Jepang, `JPY`, ditampilkan dengan simbol `¥`
++   entry .Gbp   pound sterling, `GBP`, ditampilkan dengan simbol `£`
++   entry .Cny   renminbi, `CNY`, ditampilkan dengan simbol `¥`
++   entry .Aud   dolar Australia, `AUD`, ditampilkan dengan simbol `A$`
++   entry .Cad   dolar Kanada, `CAD`, ditampilkan dengan simbol `C$`
++   entry .Chf   franc Swiss, `CHF`, ditampilkan dengan simbol `CHF`
++   entry .Hkd   dolar Hong Kong, `HKD`, ditampilkan dengan simbol `HK$`
++   entry .Sgd   dolar Singapura, `SGD`, ditampilkan dengan simbol `S$`
++   entry .Sek   krona Swedia, `SEK`, ditampilkan dengan simbol `kr`
++   entry .Krw   won Korea Selatan, `KRW`, ditampilkan dengan simbol `₩`
++   entry .Nok   krone Norwegia, `NOK`, ditampilkan dengan simbol `kr`
++   entry .Nzd   dolar Selandia Baru, `NZD`, ditampilkan dengan simbol `NZ$`
++   entry .Inr   rupee India, `INR`, ditampilkan dengan simbol `₹`
++   entry .Mxn   peso Meksiko, `MXN`, ditampilkan dengan simbol `$`
++   entry .Twd   dolar Taiwan Baru, `TWD`, ditampilkan dengan simbol `NT$`
++   entry .Zar   rand Afrika Selatan, `ZAR`, ditampilkan dengan simbol `R`
++   entry .Brl   real Brasil, `BRL`, ditampilkan dengan simbol `R$`
++   entry .Dkk   krone Denmark, `DKK`, ditampilkan dengan simbol `kr`
++   entry .Pln   złoty Polandia, `PLN`, ditampilkan dengan simbol `zł`
++   entry .Thb   baht Thailand, `THB`, ditampilkan dengan simbol `฿`
++   entry .Ils   shekel baru Israel, `ILS`, ditampilkan dengan simbol `₪`
++   entry .Idr   rupiah Indonesia, `IDR`, ditampilkan dengan simbol `Rp`
++   entry .Czk   koruna Ceko, `CZK`, ditampilkan dengan simbol `Kč`
++   entry .Aed   dirham Uni Emirat Arab, `AED`, ditampilkan dengan simbol `AED`
++   entry .Try   lira Turki, `TRY`, ditampilkan dengan simbol `₺`
++   entry .Huf   forint Hungaria, `HUF`, ditampilkan dengan simbol `Ft`
++   entry .Clp   peso Chili, `CLP`, ditampilkan dengan simbol `$`
++   entry .Sar   riyal Saudi, `SAR`, ditampilkan dengan simbol `SR`
++   entry .Php   peso Filipina, `PHP`, ditampilkan dengan simbol `₱`
++   entry .Myr   ringgit Malaysia, `MYR`, ditampilkan dengan simbol `RM`
++   entry .Cop   peso Kolombia, `COP`, ditampilkan dengan simbol `$$`
++   entry .Rub   rubel Rusia, `RUB`, ditampilkan dengan simbol `₽`
++   entry .Ron   leu Rumania, `RON`, ditampilkan dengan simbol `lei`
++   entry .Pen   sol Peru, `PEN`, ditampilkan dengan simbol `S/`
+
+@ 0 1 0 1f4baac04c5838f51f408c61fab914cc
++ entry .internal   tipe opaque `Money` dan `Isin`, objek pendamping dan ekstensinya, serta makro `isin"…"`
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 5 0 19a7a8bc08547bff0351715e562a74ef
++       Objek ini ada agar `Money` dan `Isin` dapat menjadi opaque di atas `Long`: hanya di sini
++       representasinya terlihat. Kedua tipe itu diekspor ke paket `plutocrat`, yang halaman
++       `Money` dan `Isin`-nya memuat penjelasan lengkap; metode ekstensinya adalah anggota objek
++       ini, dan berada dalam cakupan implisit untuk setiap jumlah uang atau ISIN.
++   entry .Money   sejumlah uang, opaque di atas `Long`; lihat `plutocrat.Money`
+
+% 1 1 0 187b2ab5c6298a3a0f69b94b9eee46a7
+
+@ 0 12 0 1ba6a14c57908a331358bd5522137581
++         Kode mata uang dan hitungan satuan minor, dikemas ke dalam satu `Long`. Objek
++         pendampingnya memuat given aritmetika, perbandingan, dan tampilan untuk jumlah uang
++         dalam satu mata uang, sehingga tidak ada yang perlu diimpor; masing-masing menerima dua
++         jumlah uang dalam mata uang yang sama, dan itulah yang membuat pencampuran mata uang
++         menjadi galat kompilasi.
++     entry .apply   sejumlah uang dari hitungan satuan minor, dengan mata uang sebagai argumen tipe
++         `Money["EUR"](301L)` adalah €3.01, berapa pun modulus `Currency`-nya; given `Currency`
++         tidak diperlukan.
++     entry .underlying   bukti bahwa representasi sebuah jumlah uang adalah bilangan primitif, untuk kode numerik generik
++     entry .showable   menampilkan sejumlah uang menurut `Currency.Style` dalam cakupan, dengan simbol atau kode mata uangnya
++         Memerlukan given `Currency` milik jumlah itu (dari `currencies`, atau dideklarasikan)
++         dan sebuah `Currency.Style` (dari `currencyStyles`). Satuan minornya selalu ditulis
++         dengan dua digit.
+
+% 2 1 0 1503271d71976630038d9e272351e6b3
+
+% 3 1 0 08efdcfd224dfe910d2fe9fc2743774e
+
+% 0 1 0 07fbac1b8ae16fc2092051a828ebfad1
+
+% 0 1 0 03436b954cc0bdbc0d734708c58a20ec
+
+% 0 1 0 03e4708d7d1498121d244820ce86f387
+
+% 1 1 0 1541aa25dc4f56001be2c0dd9c44f068
+
+@ 0 18 0 0d90dd75d95697180df2f6a99b32a790
++         Jumlah negatif tidak ditampilkan dengan benar: satuan mayor dan satuan minornya
++         masing-masing ditulis dengan tanda minus.
++     entry .inspectable   menginspeksi sejumlah uang secara persis, sebagai kode mata uang dan satuan minornya: `¤EUR301ₘ`
++         Tidak memerlukan `Currency` maupun gaya, karena kodenya dikemas ke dalam nilai itu.
++         `ₘ` menandai hitungan itu sebagai satuan minor, sehingga €3.01 tidak dapat salah dibaca
++         sebagai tiga ratus satu euro.
++     entry .addable   menjumlahkan dua jumlah uang dalam mata uang yang sama
++     entry .subtractable   mengurangkan sejumlah uang dari jumlah lain dalam mata uang yang sama
++     entry .multiplicable   mengalikan sejumlah uang dengan `Double`, membulatkan ke satuan minor terdekat
++     entry .divisible   membagi sejumlah uang dengan `Double`, memotong menjadi satuan minor utuh
++     entry .divisible2   membagi sejumlah uang dengan jumlah lain dalam mata uang yang sama, memberikan rasionya sebagai `Double`
++     entry .divisible3   membagi sejumlah uang dengan `Int`, memotong menjadi satuan minor utuh
++         Untuk pembagian tepat menjadi beberapa bagian, gunakan `share`.
++     entry .orderable   membandingkan dua jumlah uang dalam mata uang yang sama dengan `<`, `<=`, `>` dan `>=`
++     entry .zeroic   jumlah nol sebuah mata uang, yang memerlukan given `Currency`
++         Memungkinkan jumlah uang dijumlahkan, seperti `List(…).total`, dengan nol sebagai jumlah
++         dari ketiadaan.
++     entry .negatable   menegasikan sejumlah uang: `-Eur(1.99)`
++   entry .Isin   sebuah ISIN, opaque di atas `Long`; lihat `plutocrat.Isin`
+
+% 1 1 0 07939a7caff2bb761951da63ed507d61
+
+@ 0 6 0 1b4bf02234fabad616b7a6d1225e373c
++         Kode negara dua huruf dan nomor nasional sembilan karakter, dikemas ke dalam `Long`;
++         digit pemeriksanya dihitung ulang ketika ISIN ditampilkan.
++     entry .apply   memeriksa ISIN dalam teks, memunculkan `Isin.Error` jika tidak valid
++         Memerlukan `Tactic[Isin.Error]`. Yang diperiksa adalah panjangnya, kode negara (dua
++         huruf besar), karakter-karakter nomor nasional (digit dan huruf besar), dan digit
++         pemeriksa Luhn.
+
+% 2 1 0 15dc9d1a1d81ad4c02ea03bd917f8811
+
+% 3 1 0 1d6f623489d826691b4d25a8a001e81d
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 0f625644990da65c152ae19e0e5182f6
+
+% 1 1 0 00fac05d1213193b07636911a397942d
+
+@ 0 2 0 04af04bc776c64bf0f62f592a6c32faf
++     entry .inspectable   menginspeksi ISIN sebagai interpolator yang akan menghasilkannya: `isin"US0378331005"`
++     entry .Error   dimunculkan ketika teks bukan ISIN yang valid, dengan menyebut aturan yang dilanggarnya
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 6 0 1fdeb46fa8111afc12ce9486eeb80657
++           Galat `↯/s.50.1`: _the ISIN number is not valid because …_, dengan alasannya: panjang
++           yang salah (_it had length 11, but it should be 12 characters long_), kode negara yang
++           tidak benar, karakter yang bukan digit atau huruf besar (beserta posisinya), atau
++           digit terakhir yang gagal dalam pemeriksaan Luhn. Dimunculkan oleh `Isin(…)`, dan
++           dilaporkan sebagai galat kompilasi oleh `isin"…"`.
++       entry .Reason   aturan mana yang dilanggar sebuah ISIN yang tidak valid
+
+% 0 1 0 1fa5966119e8ae1109b0dcda52a971aa
+
+@ 0 1 0 0777515db4777fcb044e1deabe572334
++             Dinomori sebagai subnomor galat (`↯/s.50.1.3` untuk panjang yang salah):
+
+% 0 1 0 17a12efcb5b524961abe798015d06fdd
+
+% 0 1 0 08cac11e5e41ebb9142e1f3a01d7d839
+
+@ 0 3 0 158e43f99e5794bd087abb0e4f19797c
++             column  Kode
++             column  Pesan
++             column  Catatan
+
+% 0 1 0 1189da36231d059b0e3363ff5fcf143b
+
+% 0 1 0 1d1fbb07ce716a7315a09850dc2efd7f
+
+% 0 1 0 1a096cb0522653e701cfd480ca073ee2
+
+% 0 1 0 09cf0767c8f8abe618d5f8ccc3395ffe
+
+% 0 1 0 0886f09d22a849f8174ec96cea203f24
+
+@ 0 18 0 019f7805f21d2a27119bc63a56e17ea1
++         entry #number   nomor alasan itu, yaitu subnomor galat
++       entry .communicable   mendeskripsikan sebuah alasan sebagai klausa yang melengkapi pesan galat
++       entry .InvalidCharacter   alasan untuk karakter yang bukan digit atau huruf besar, pada suatu indeks
++       entry .BadCountryCode   alasan untuk kode negara yang bukan dua huruf besar
++       entry .WrongLength   alasan untuk teks yang panjangnya bukan dua belas karakter
++       entry .LuhnCheck   alasan untuk digit terakhir yang bukan digit pemeriksa Luhn dari sisanya
++       entry #reason   aturan mana yang dilanggar teks itu
++   entry .currency   kode ISO mata uang sebuah jumlah uang, dibaca dari jumlah itu sendiri: `t"EUR"`
++       Ekstensi pada `Money`, tersedia bahkan ketika tipe jumlah itu telah dilebarkan menjadi
++       `Money` saja.
++   entry .value   jumlah uang sebagai hitungan satuan minor: 301 untuk €3.01
++       Ekstensi pada `Money`.
++   entry .tax   `Price` dari jumlah ini dan pajaknya pada suatu tarif: `Gbp(2.30).tax(0.2)`
++       Ekstensi pada `Money in c`. Pajaknya adalah jumlah itu dikali tarif, dibulatkan ke satuan
++       minor terdekat.
++   entry .share   membagi sejumlah uang menjadi sejumlah bagian yang jumlahnya tepat sama dengannya
++       Ekstensi pada `Money in c`. Bagian-bagiannya berbeda paling banyak satu satuan minor, dan
++       bagian yang lebih besar didahulukan:
+
+% 2 1 0 049140896ec2d40b1034f1325807bc2c
+
+% 3 1 0 14921e32d8d51b830d025cea9cc2e93f
+
+% 0 1 0 03feb3af7b834e61019156afa08e8cb8
+
+% 0 1 0 18774c9f070da0bc073c2258924050c5
+
+% 0 1 0 1e82a914c7a7e155058342857a77bb86
+
+% 1 1 0 1df8220b9a4e09f6056783fcacdaa247
+
+@ 0 5 0 13a4e8866d47071c0e8b6152942e9411
++       Banyaknya bagian harus minimal satu.
++   entry .countryCode   kode negara dua huruf sebuah ISIN: `t"US"`
++   entry .nsin   nomor nasional sebuah ISIN beserta digit pemeriksanya: sepuluh karakter terakhir
++   entry .isin   ISIN sebagai dua belas karakternya: `t"US0378331005"`
++   entry .interpolator   makro di balik `isin"…"`

@@ -1,0 +1,632 @@
+jiku 2 language
+
+@ 0 6 0 1a2b3635ca8b8b0b0d7b465634796fb5
++     _Escapade_ menjadikan output terminal bergaya sebuah **nilai**, bukan aliran kode escape.
++     Sebuah `Teletype` adalah teks yang membawa gaya — warna, ketebalan, garis bawah, hyperlink —
++     untuk setiap karakter, dibangun dengan interpolator `e"…"` dan dirender hanya pada saat
++     output, ke apa pun yang dapat ditampilkan terminal penerima: warna 24-bit pada terminal yang
++     mampu, yang terdekat dari 256 warna pada terminal yang lebih lama, dan teks polos bila output
++     sama sekali bukan terminal, sehingga berkas log tidak pernah dipenuhi escape sequence.
+
+@ 0 9 0 0f7f67f2b32bd5fd01572b9944220657
++     Di dalam `e"…"`, penanda `Bold`, `Italic`, `Underline`, `Strike`, `Reverse`, `Conceal`,
++     `Faint`, `DoubleUnderline`, `BlinkSlow`, `BlinkFast`, atau `Overline` yang disubstitusikan,
++     warna `Fg` atau `Bg`, warna `Chromatic` apa pun, pasangan `Escape`, atau sebuah `Hyperlink`,
++     yang diikuti rentang berkurung — `(…)`, `[…]`, `{…}`, `<…>`, atau `«…»` — memberi gaya pada
++     rentang itu, dan rentang dapat bersarang: setiap substitusi adalah *transformasi* atas
++     `TextStyle` yang sedang berlaku (sebuah instans `Stylize`), yang didorong ke sebuah stack dan
++     diambil kembali pada kurung penutup, sehingga warna di dalam kembali memberi tempat kepada
++     warna di luar tempat ia berakhir, sesuatu yang tidak dapat diungkapkan ANSI mentah. Nilai
++     lain apa pun disubstitusikan sebagai teks, melalui instans `Teletypeable` atau `Showable`
++     miliknya, dengan mempertahankan gayanya sendiri jika nilai itu sudah berupa `Teletype`.
++     Kurung yang tidak ditutup adalah galat kompilasi.
+
+@ 0 4 0 13df59b2129502e908dabae606c044fb
++       Tidak ada yang dirender sampai `#render` dipanggil dengan sebuah `Termcap`: terminal tanpa
++       dukungan ANSI mendapat teks polos, terminal dengan 256 warna mendapat warna terdekat dari
++       kubus warna, dan terminal true-colour mendapat warna 24-bit. Given `Printable` melakukan ini
++       untuk `Out.println`, melalui `Termcap` yang dilaporkan `Stdio` dalam cakupan.
+
+@ 0 55 0 10cb3483fb1d579010c7efc8370328e7
++     entry #length   berapa banyak karakter yang telah ditambahkan sejauh ini
++   entry #plain   teks tanpa gaya apa pun: tepat karakter-karakter yang ditampilkan terminal
++   entry #styles   kata gaya: satu per karakter ditambah satu penutup, atau satu per deret
++       Dalam bentuk padat, `styles` memiliki `plain.length + 1` entri, yang terakhir adalah
++       gaya akhir (gaya yang berlaku setelah karakter terakhir); dalam bentuk renggang, ia
++       memiliki satu entri per deret di `#boundaries` ditambah gaya akhir. Bacalah melalui
++       `#styleAt`, bukan melalui indeks.
++   entry #hyperlinks   hyperlink OSC 8, menurut posisi karakter tempat masing-masing dibuka
++       `e"hi ${Hyperlink(t"https://x.test")}[click]".hyperlinks(3)` adalah `t"https://x.test"`.
++       Flag `HyperlinkChange` dalam kata gaya pada posisi itu menandai tempat tautan dibuka,
++       dan flag penutupnya menandai tempat tautan berakhir.
++   entry #insertions   escape sequence mentah yang dikeluarkan sebelum karakter pada setiap posisi
++       Yang ditinggalkan oleh substitusi `Escape(on, off)`: sequence `on` di awal rentangnya
++       dan sequence `off` di akhirnya, masing-masing dikunci menurut posisi dan dikeluarkan apa
++       adanya oleh `#render` pada terminal yang mendukung ANSI.
++   entry #boundaries   posisi awal setiap deret gaya, atau kosong untuk bentuk padat
++       `boundaries(0)` selalu `0` bila ada; deret `i` mencakup dari `boundaries(i)` hingga batas
++       berikutnya atau akhir teks. `#isDense` menyatakan apakah ini kosong.
++   entry #isDense   apakah gaya disimpan satu per karakter, bukan sebagai deret
++   entry #styleAt   kata gaya karakter pada suatu posisi, atau gaya akhir pada posisi sepanjang teks
++       `styleAt(p)` untuk `0 ≤ p ≤ plain.length`: `StyleWord` terkemas (sebagai `Long`) milik
++       karakter pada `p`, yang ditemukan dengan pencarian biner atas deret dalam bentuk
++       renggang, atau gaya akhir bila `p` adalah panjang teks.
++       `(teletype.styleAt(0) & StyleWord.Bold) != 0` menguji apakah karakter pertama tebal.
++   entry #trailingStyle   gaya yang berlaku setelah karakter terakhir
++       Gaya yang dilanjutkan oleh `#append`, dan yang dibawa oleh penggabungan melintasi batas.
++       Untuk `e"$Bold(abc)def"` nilainya `0L`, gaya bawaan, karena rentang tebal sudah ditutup.
++   entry #asSparseArrays   gaya sebagai deret: pasangan `(styles, boundaries)` dari bentuk renggang
++       Waktu konstan untuk teletype yang sudah renggang, dan pemindaian karakter untuk teletype
++       yang padat. `#append` memakainya untuk menggabungkan dua teletype dengan bentuk berbeda.
++   entry #explicit   rendering true-color dengan setiap karakter escape ditulis sebagai `\e`, untuk inspeksi
++       `e"$Bold(x)".explicit` adalah `t"\e[1mx\e[22m"` sebagai teks yang terlihat: rendering
++       untuk xterm true-color, dengan karakter kendali diganti oleh dua karakter `\` dan `e`,
++       untuk tes dan output debugging.
++   entry #append   teletype ini diikuti teletype lain, atau teks tanpa gaya
++       `append(that: Teletype)` menyambung keduanya, menggeser hyperlink dan sisipan milik yang
++       kedua sejauh panjang yang pertama dan menggabungkan deret bersebelahan yang gayanya sama;
++       `append(text: Text)` menambahkan teks dengan `#trailingStyle`. Menambahkan operan kosong
++       mengembalikan receiver tanpa perubahan. `+` sama saja, melalui `.add`.
++   entry #dropChars   teletype tanpa `n` karakter pertamanya, atau tanpa yang terakhir dengan `Rtl`
++       `e"abcdef".dropChars(2)` adalah `e"cdef"`, dan `dropChars(2, Rtl)` adalah `e"abcd"`,
++       masing-masing dengan gaya, hyperlink, dan sisipan dari karakter yang dipertahankan
++       dipindahkan ke posisi barunya. Membuang lebih dari panjangnya menghasilkan
++       `Teletype.empty`; membuang jumlah yang tidak positif menghasilkan receiver.
++   entry #takeChars   `n` karakter pertama teletype, atau yang terakhir dengan `Rtl`
++       `e"abcdef".takeChars(3)` adalah `e"abc"`, dan `takeChars(3, Rtl)` adalah `e"def"`. Gaya
++       akhir hasilnya adalah gaya bawaan. Mengambil setidaknya sepanjang teks menghasilkan
++       receiver.
++   entry #render   teks dengan escape sequence ANSI untuk terminal, sebagaimana dijelaskan oleh `Termcap`
++       Bila `termcap.ansi` bernilai false, hasilnya adalah `#plain`. Selain itu, kata gaya
++       ditelusuri deret demi deret dan hanya *perbedaan* antara gaya yang berurutan yang
++       dikeluarkan, masing-masing sebagai satu sequence SGR (`\e[1;38;2;255;0;0m`), dengan warna
++       sebagai `38;2;r;g;b` 24-bit bila `termcap.color` adalah `ColorDepth.TrueColor` dan sebagai
++       entri terdekat dari kubus 256 warna (`38;5;n`) selain itu; hyperlink menjadi sequence
++       OSC 8 dan sisipan dikeluarkan apa adanya pada posisinya. Gaya akhir dikeluarkan di
++       bagian akhir, sehingga teletype yang berakhir di dalam suatu rentang tetap di-reset.
+
+@ 0 7 0 1951af8ea0473bce169144aa1eade9bc
++     - nilai **markup** — apa pun yang memiliki instans `Stylize` (`Bold`, `Italic`, `Fg(…)`,
++       `Bg(…)`, warna `Chromatic` seperti `WebColors.Red`, sebuah `Escape`) atau sebuah
++       `Hyperlink` — yang, bila langsung diikuti oleh `(`, `[`, `{`, `<` atau `«`, memberi gaya
++       pada rentang hingga kurung penutup yang sepadan, dan selain itu berlaku untuk sisa
++       rentang yang melingkupinya;
++     - nilai **teks** — sebuah `Teletype`, yang mempertahankan gayanya sendiri, atau nilai
++       `Teletypeable` atau `Showable` apa pun, ditampilkan sebagai teks. Kurung setelah nilai
++       teks adalah teks biasa: `e"${42}(text)"` adalah `42(text)`.
+
+@ 0 1 0 18befd1dd557c4211bc33d2fdddd26ff
++ entry .Italic   penanda yang membuat suatu rentang miring: `e"$Italic(text)"` (SGR 3)
+
+@ 0 3 0 06b83a4c5f50980312a73ab240531ba5
++ entry .Conceal   penanda yang menyembunyikan karakter suatu rentang: `e"$Conceal(text)"` (SGR 8)
++     Karakter-karakternya tetap ada di `Teletype#plain` dan tetap menempati selnya; terminal
++     yang mematuhi SGR 8 menggambarnya secara tak terlihat.
+
+@ 0 1 0 09106161f78f3cc609597591487024eb
++ entry .Fg   warna latar depan, untuk `e"${Fg(color)}(text)"` dan `Colorable`
+
+@ 0 6 0 09936771fb1021ee0e6cee7fa89dbf2f
++       `Fg(color)` membungkus sebuah `Chroma` — warna 24-bit — sebagai latar depan. `Fg.apply`
++       menerima nilai `Chromatic` apa pun (`Color in Srgb` dari iridescence, entri `WebColors`,
++       literal `rgb"…"`, sebuah `Chroma`), sehingga `Fg(WebColors.Red)` dan
++       `Fg(Chroma(255, 0, 0))` sama. Instans `Stylize`-nya (`Ansi.fg`) menetapkan latar depan
++       gaya yang berlaku untuk suatu rentang; nilai `Chromatic` polos yang disubstitusikan ke
++       dalam `e"…"` melakukan hal yang sama melalui `Ansi.chromatic`, sehingga
++       `e"${WebColors.Red}(text)"` sama sekali tidak memerlukan `Fg`.
+
+@ 0 7 0 0b4237cc93b5ea261bd0d59f2c97cfb8
++   entry .apply   `Fg(color)` untuk warna `Chromatic` apa pun
++   entry #color   warnanya, sebagai `Chroma`
++   entry #bg   warna yang sama sebagai latar belakang
++   entry #ansi   sequence SGR yang menetapkan latar depan ini, untuk suatu kedalaman warna
++       `\e[38;2;r;g;bm` untuk `ColorDepth.TrueColor`, dan `\e[38;5;nm` dengan entri terdekat
++       dari kubus 256 warna (abu-abu pada tangga 24 langkah, hitam murni `16` dan putih `231`)
++       untuk kedalaman lainnya. `Teletype#render` mengeluarkan kode yang sama.
+
+@ 0 1 0 079adf49037678e719469b6e3fd3ef17
++ entry .Bg   warna latar belakang, untuk `e"${Bg(color)}(text)"`
+
+@ 0 4 0 17f1f7a428a3853d17dfd4eebf40f0ba
++       `Bg(color)` membungkus sebuah `Chroma` sebagai latar belakang; `Bg.apply` menerima nilai
++       `Chromatic` apa pun. Instans `Stylize`-nya (`Ansi.bg`) menetapkan latar belakang gaya
++       yang berlaku untuk suatu rentang, dan `#highContrast` memilih latar depan — hitam atau
++       putih — yang paling mudah dibaca di atasnya, dan dengan cara itulah `Ribbon` mewarnai
++       labelnya.
+
+@ 0 10 0 031fe984f76e5bb2193c237b6d5c61c5
++   entry .apply   `Bg(color)` untuk warna `Chromatic` apa pun
++   entry #color   warnanya, sebagai `Chroma`
++   entry #fg   warna yang sama sebagai latar depan
++   entry #highContrast   hitam atau putih sebagai latar depan, mana pun yang lebih kontras dengan latar belakang ini
++       Putih (`Chroma(0xffffff)`) bila luma latar belakang — `0.21·red + 0.72·green +
++       0.07·blue` — paling banyak 128, dan hitam selain itu. `Bg(Chroma(0, 0, 0)).highContrast`
++       adalah putih; `Bg(Chroma(255, 255, 255)).highContrast` adalah hitam.
++   entry #ansi   sequence SGR yang menetapkan latar belakang ini, untuk suatu kedalaman warna
++       `\e[48;2;r;g;bm` dalam true color, dan `\e[48;5;nm` dengan entri kubus 256 warna
++       terdekat selain itu.
+
+@ 0 1 0 155d7931f138682e1f44d0b077c79900
++ entry .TextStyle   gaya satu karakter: warnanya dan sebelas flag atribut, sebagai rekaman
+
+@ 0 5 0 131edd32261efd7c1773c26e8cd4b55d
++       Rekaman yang diubah oleh transformasi `Stylize`. Setiap field memiliki nilai bawaan —
++       warna `Unset` dan flag `false` — sehingga transformasi ditulis dengan `copy`:
++       `Stylize(_.copy(bold = true, fg = Chroma(0xff0000)))`. Interpolator `e"…"` menyimpan
++       tumpukan rekaman ini selama mengurai, satu didorong untuk setiap rentang yang dibuka,
++       dan mengemas masing-masing menjadi `StyleWord` (`#styleWord`) untuk karakter yang
++       dicakupnya.
+
+@ 0 22 0 0738a40f16152a1f087aee222abc6e82
++   entry .esc   karakter escape, `'\u001b'`
++   entry #fg   warna latar depan, atau `Unset` untuk bawaan terminal
++   entry #bg   warna latar belakang, atau `Unset` untuk bawaan terminal
++   entry #italic   apakah teks miring
++   entry #bold   apakah teks tebal
++   entry #reverse   apakah latar depan dan latar belakang ditukar
++   entry #underline   apakah teks bergaris bawah
++   entry #conceal   apakah teks disembunyikan
++   entry #strike   apakah teks dicoret
++   entry #faint   apakah teks diredupkan
++   entry #doubleUnderline   apakah teks bergaris bawah ganda
++   entry #blinkSlow   apakah teks berkedip lambat
++   entry #blinkFast   apakah teks berkedip cepat
++   entry #overline   apakah teks bergaris atas
++   entry #styleWord   gaya yang dikemas ke dalam `Long`, sebagaimana disimpan oleh `Teletype#styles`
++       24 bit latar depan di byte rendah dengan flag `FgSet`, 24 bit latar belakang di atasnya
++       dengan `BgSet`, dan satu bit per atribut: tata letak yang didokumentasikan oleh
++       `StyleWord`. `TextStyle().styleWord` adalah `0L`, gaya bawaan.
++   entry #addChanges   menambahkan ke buffer sequence SGR yang mengubah gaya ini menjadi gaya lain
++       `addChanges(buffer, next, colorDepth)` hanya mengeluarkan perbedaan antara gaya ini dan
++       `next`, seperti yang dilakukan `StyleWord.emitDiff`; `Teletype#render` bekerja dengan
++       cara yang sama, deret demi deret.
+
+@ 0 5 0 0f6ea27d4a9b81b61a223ba268d0fc4f
++       Given ini ditulis sebagai fungsi dari nilai ke markup (`_ => Stylize(…)`), sehingga
++       field sebuah nilai dapat menentukan gaya, sebagaimana `Ansi.fg` membaca warna dari
++       sebuah `Fg`. Instans untuk kesebelas penanda, `Fg`, `Bg`, setiap warna `Chromatic`, dan
++       `Escape` berada di objek pendamping `Ansi`, dan `Hyperlink` adalah substitusi dengan
++       label yang sama yang membuka tautan OSC 8, bukan sebuah gaya.
+
+@ 0 1 0 010980e168f5d3bc1632a219601fb267
++ entry .Ansi   mesin di balik `e"…"`: instans `Stylize`, keadaan parser, dan runtime-nya
+
+@ 0 6 0 1e15edce1973d8500b3132829dc3315e
++       `Ansi` memuat segala sesuatu yang membangun interpolator `e"…"`. Objek pendampingnya
++       membawa given `Stylize` untuk penanda dan warna (sehingga semuanya ter-resolve tanpa
++       impor), `Input` yang menjadi wujud sebuah substitusi, `State` yang diakumulasi parser
++       dan `Runtime` yang menggerakkannya, serta `Ansi.Error`, eksepsi yang dimunculkan oleh
++       interpolasi yang cacat. Program yang memberi gaya pada teks melalui `e"…"` tidak perlu
++       menyentuh satu pun dari semua itu; kode yang menghasilkan teletype tanpa interpolator
++       dapat menggerakkan `Runtime` secara langsung.
+
+@ 0 3 0 12bc2c2eadcfe4ba1b6089c430e16514
++       `Ansi.strip(text)` menghapus setiap escape sequence ANSI dari teks; `unstyled` (di
++       `escapade.csi`) adalah ekstensi pada `Text` yang lebih ketat, yang hanya mencocokkan
++       sequence CSI yang lengkap.
+
+@ 0 36 0 0aa5c516790a39b00c5d43e8915d3668
++   entry .Transform   fungsi `TextStyle -> TextStyle`: hasil dari sebuah instans `Stylize`
++   entry .strip   teks dengan setiap escape sequence ANSI dihapus
++       Mencocokkan `\e[` yang diikuti parameter dan sebuah byte akhir dalam rentang `@`–`~`,
++       lalu menghapus setiap kecocokan, sehingga tersisa karakter-karakter yang semestinya
++       dicetak. Ekstensi `unstyled` biasanya lebih baik: ia hanya mencocokkan sequence CSI yang
++       lengkap (`csi.pattern`).
++   entry .escape   instans `Stylize` untuk `Escape`: pasangan mentahnya disisipkan di sekeliling rentang
++   entry .chromatic   instans `Stylize` untuk warna `Chromatic` apa pun: latar depan rentang
++       `e"${WebColors.Red}(text)"` mewarnai teks dengan merah tanpa pembungkus `Fg`; literal
++       `rgb"…"` atau sebuah `Chroma` bekerja dengan cara yang sama.
++   entry .bg   instans `Stylize` untuk `Bg`: latar belakang rentang
++   entry .fg   instans `Stylize` untuk `Fg`: latar depan rentang
++   entry .bold   instans `Stylize` untuk `Bold`
++   entry .italic   instans `Stylize` untuk `Italic`
++   entry .underline   instans `Stylize` untuk `Underline`
++   entry .strike   instans `Stylize` untuk `Strike`
++   entry .conceal   instans `Stylize` untuk `Conceal`
++   entry .reverse   instans `Stylize` untuk `Reverse`
++   entry .faint   instans `Stylize` untuk `Faint`
++   entry .doubleUnderline   instans `Stylize` untuk `DoubleUnderline`
++   entry .blinkSlow   instans `Stylize` untuk `BlinkSlow`
++   entry .blinkFast   instans `Stylize` untuk `BlinkFast`
++   entry .overline   instans `Stylize` untuk `Overline`
++   entry .hyperlink   substitusi untuk `Hyperlink`: rentangnya menjadi tautan OSC 8
++       Diberi label `esc` seperti sebuah `Stylize`, sehingga kurung setelahnya membuka rentang,
++       tetapi rentang itu adalah frame tautan, bukan frame gaya.
++   entry .Input   wujud substitusi ke dalam `e"…"`: teks, markup, pasangan escape mentah, atau hyperlink
++       Sebuah enum dengan empat case. `TextInput(text: Teletype)` adalah nilai yang ditampilkan
++       sebagai teks, ditambahkan dengan gayanya digabungkan di bawah gaya yang berlaku;
++       `Markup(transform: Transform)` adalah nilai `Stylize`, yang tertunda hingga karakter
++       berikutnya menentukan apakah ia membuka rentang; `Escape(on: Text, off: Text)` — tipe
++       yang dinamai oleh alias paket `Escape` — adalah pasangan mentah; `Hyperlink(url: Text)`
++       membuka tautan. `Runtime.insert` memberikan salah satunya kepada sebuah `State`.
++   entry .Pending   substitusi markup, tautan, atau escape yang menunggu apakah ada kurung yang mengikutinya
++       Lookahead satu token milik parser, sebagai enum: `Style(transform)`, `Link(url)` atau
++       `Escape(on, off)`. Karakter berikutnya menentukannya — kurung pembuka mendorong sebuah
++       frame, garis miring terbalik membatalkannya, dan karakter lain apa pun menerapkannya pada
++       sisa rentang yang melingkupinya.
++   entry .Frame   rentang terbuka di tumpukan parser, dengan kurung yang akan menutupnya
+
+@ 0 6 0 1d348731b3c3ec5d035c151e2342eb2f
++         Sebuah enum: `Style(bracket)` untuk rentang bergaya, `Link(bracket)` untuk hyperlink,
++         dan `Escape(bracket, off)` untuk pasangan escape mentah, yang mengingat sequence `off`
++         yang akan disisipkan saat rentang ditutup. Masing-masing mengetahui kurung penutup
++         yang ditunggunya, sehingga kurung penutup jenis lain adalah teks biasa.
++     entry #bracket   kurung penutup yang mengakhiri rentang ini: `)`, `]`, `}`, `>` atau `»`
++   entry .State   akumulator mutabel yang diisi oleh interpolator: teks, gaya, tautan, sisipan, dan rentang terbuka
+
+@ 0 26 0 11353d9194bd6428024dd3f10bde88bc
++         Satu `State` dibuat per interpolasi oleh `Runtime.initial`, diisi oleh `Runtime.parse`
++         dan `Runtime.insert`, dan diubah menjadi `Teletype` oleh `Runtime.complete`. Objek ini
++         mutabel dan sekali pakai: program yang membangun teletype secara manual sebaiknya
++         memakai `Teletype.Builder`, yaitu akumulator yang sama tanpa penguraian kurung.
++     entry #plain   karakter-karakter sejauh ini
++     entry #styles   kata gaya setiap karakter sejauh ini
++     entry #hyperlinks   hyperlink yang dibuka sejauh ini, menurut posisi
++     entry #insertions   escape sequence mentah sejauh ini, menurut posisi
++     entry #last   substitusi yang menunggu kurungnya, jika ada
++     entry #stack   rentang-rentang terbuka, yang terdalam lebih dulu
++     entry #styleStack   gaya yang berlaku di luar setiap rentang gaya yang terbuka, yang terdalam lebih dulu
++     entry #currentStyle   gaya yang akan dipakai karakter berikutnya
++     entry #linkArmed   apakah karakter berikutnya membuka atau menutup hyperlink
++     entry #appendChar   menambahkan satu karakter dengan gaya saat ini
++     entry #appendChars   menambahkan teks, setiap karakternya dengan gaya saat ini
++     entry #appendTeletype   menambahkan teletype, gaya setiap karakternya digabungkan di bawah gaya saat ini
++         Gaya dalam menang bila ia menetapkan warna, dan flag atribut dari keduanya
++         dipertahankan, sebagaimana didefinisikan oleh `StyleWord.combine`; hyperlink dan
++         sisipan milik teletype itu digeser ke posisi barunya.
++     entry #addInsertion   mencatat escape sequence mentah yang dikeluarkan sebelum karakter pada suatu posisi
++     entry #pushStyleFrame   membuka rentang bergaya: menyimpan gaya saat ini dan menerapkan sebuah transformasi
++     entry #pushLinkFrame   membuka rentang hyperlink pada posisi saat ini
++     entry #pushEscapeFrame   membuka rentang escape mentah, dengan menyisipkan sequence `on`-nya
++     entry #popFrame   menutup rentang terdalam, memulihkan gaya atau menyisipkan sequence `off`
++     entry #applyOnce   menerapkan transformasi pada gaya saat ini tanpa rentang yang menutupnya
++   entry .Runtime   parser: memberikan bagian literal dan substitusi kepada sebuah `State`, lalu menyelesaikannya
+
+@ 0 3 0 011802b2d08c496e1b83a708586f97a5
++         Fungsi-fungsi yang pemanggilannya dikeluarkan oleh makro `e"…"`, dan yang juga
++         dijalankannya pada waktu kompilasi atas bagian-bagian literal untuk menemukan galat
++         kurung. Masing-masing menerima `State`, memutasinya, dan mengembalikannya, sehingga
++         pemanggilannya dapat dirangkai.
+
+@ 0 18 0 040069e32ba950dc0f163fe7c95a369c
++     entry .initial   sebuah `State` baru yang kosong
++     entry .parse   memberikan satu bagian literal interpolasi kepada keadaan
++         Menentukan substitusi tertunda mana pun berdasarkan karakter pertama bagian itu (kurung
++         pembuka mendorong sebuah frame; garis miring terbalik membatalkan; karakter lain
++         menerapkannya sekali), lalu memindai kurung penutup milik frame terdalam, menambahkan
++         teks hingga kurung itu dan mengeluarkan frame-nya, berulang kali, dengan escape teks
++         (`\n`, `\t`, `\u…`) didekode. Escape yang salah memunculkan `Ansi.Error`.
++     entry .insert   memberikan sebuah substitusi kepada keadaan
++         `TextInput` langsung ditambahkan; `Markup`, `Escape` dan `Hyperlink` menjadi substitusi
++         tertunda yang ditentukan oleh `parse` berikutnya.
++     entry .skip   memberikan input teks kosong, yang tidak menentukan apa pun dan tidak menambahkan apa pun
++         Yang dikeluarkan makro untuk substitusi yang markup-nya dibatalkan oleh `\\` di
++         depannya.
++     entry .complete   `Teletype` yang sudah jadi, atau `Ansi.Error` jika masih ada rentang yang terbuka
++         Memunculkan `Ansi.Error`: _the closing brace does not match an opening brace_ bila
++         tumpukan frame tidak kosong; selain itu menambahkan gaya akhir, memadatkan gaya
++         menjadi deret bila hal itu membantu, dan mengembalikan teletype-nya.
++   entry .Error   eksepsi untuk interpolasi yang cacat: rentang yang tidak ditutup atau escape teks yang salah
+
+@ 0 5 0 129cbaf9dceac3b00bcac50656597358
++         Sebuah `Exception` yang pesannya adalah `#detail`. Makro `e"…"` menjalankan parser
++         pada waktu kompilasi dan melaporkan detail yang sama sebagai galat kompilasi, sehingga
++         pada waktu eksekusi eksepsi ini hanya muncul bila `Runtime` digerakkan secara langsung.
++     entry #detail   apa yang salah, sebagai `Message`
++   entry .Escapes   bagaimana setiap atribut gaya dieja sebagai escape sequence: trait-nya, dan ejaan SGR `Standard`
+
+@ 0 14 0 136d4b73e508d2c4066130d2a35311bb
++         Trait `Findable` dengan satu metode per atribut, yang mengembalikan sequence untuk
++         menyalakan atau mematikannya, serta masing-masing satu untuk latar depan dan latar
++         belakang 24-bit. `Escapes.Standard` adalah ejaan SGR biasa (`\e[1m` dan `\e[22m` untuk
++         tebal, `\e[38;2;r;g;bm` untuk latar depan). `Teletype2#render` menerimanya sebagai
++         nilai kontekstual; `Teletype#render` mengeja sequence-nya sendiri dari `Termcap`.
++     entry .Standard   sequence SGR standar: `\e[1m`/`\e[22m`, `\e[3m`/`\e[23m`, dan seterusnya
++     entry #bold   sequence yang menyalakan atau mematikan tebal
++     entry #italic   sequence yang menyalakan atau mematikan miring
++     entry #underline   sequence yang menyalakan atau mematikan garis bawah
++     entry #reverse   sequence yang menyalakan atau mematikan video terbalik
++     entry #conceal   sequence yang menyalakan atau mematikan penyembunyian
++     entry #strike   sequence yang menyalakan atau mematikan coretan
++     entry #foreground   sequence yang menetapkan warna latar depan 24-bit
++     entry #background   sequence yang menetapkan warna latar belakang 24-bit
+
+@ 0 6 0 0282744434a793db0023937ac2d88a6e
++       `value.teletype` merender nilai sebagai teks bergaya, sebagaimana `value.show`
++       merendernya sebagai teks polos. Instans di objek pendamping mencakup `Teletype` itu
++       sendiri, `Text`, `Message` (kutipan bersarangnya dalam huruf miring kuning), `Option`,
++       `Double` (dalam warna kuning, melalui `Decimalizer` yang ada dalam cakupan), `Error`
++       (pesannya) dan `Throwable` (nama kelas sederhananya dalam warna merah), dan setiap nilai
++       `Showable` beralih ke rendering polosnya; tipe yang memiliki instans `Colorable`
++       dirender dalam warna itu.
+
+@ 0 2 0 1045ee6844931abd0f34b31f08b82406
++       Pustaka lain menambahkan instans di paket `teletypeables` — gambar `Graphical` di sini,
++       eksepsi dan stack trace di digression, URL di urticose — yang diimpor berdasarkan nama.
+
+@ 0 20 0 141dfea5d9624adf03ff19a5654a6d0a
++   entry .teletype   sebuah `Teletype` adalah rendering bagi dirinya sendiri
++   entry .text   sebuah `Text` dirender tanpa gaya
++   entry .message   sebuah `Message` dirender dengan bagian kutipannya dalam huruf miring kuning, dan kutipan bersarang juga tebal
++       Pesan dilipat tingkat demi tingkat: teks polos pada tingkat 0, kutipan tingkat 1
++       (`$path` dalam `m"the file $path"`) dalam huruf miring `Chroma(0xefe68b)`, dan sarang
++       yang lebih dalam dalam huruf miring tebal `Chroma(0xffd600)`.
++   entry .option   sebuah `Option` merender nilainya, atau teks `empty`
++   entry .colorable   nilai yang memiliki instans `Showable` dan `Colorable` dirender dalam warnanya
++       Satu given berprioritas, bukan dua yang setara: sebagai dua given, tipe yang memiliki
++       kedua instans hulu cocok dengan keduanya secara ambigu. Given ini mengutamakan
++       `Colorable`, dan `Teletypeable2#showable` (pemilik berprioritas lebih rendah) adalah
++       cadangan polosnya.
++   entry .error   sebuah `Error` dirender sebagai `Message`-nya
++   entry .double   sebuah `Double` dirender dalam warna kuning, diformat oleh `Decimalizer` yang ada dalam cakupan
++   entry .throwable   sebuah `Throwable` dirender sebagai nama kelas sederhananya, dalam warna merah
++       Deretan karakter setelah `.` terakhir dari nama biner kelas, dalam `Chroma(0xdc133b)`;
++       `teletypeables` milik digression memiliki rendering stack trace yang lengkap.
++   entry #teletype   rendering sebuah nilai
++   entry #contramap   instans untuk tipe lain, melalui fungsi ke tipe ini
++       `summon[Text is Teletypeable].contramap[Int](_.show)` merender `Int` melalui instans
++       teks.
+
+@ 0 4 0 1d615bf9ace188300a3614bd206443d0
++ entry .teletype   `value.teletype`: nilai yang dirender sebagai `Teletype` melalui instans `Teletypeable`-nya
++     Ekstensi pada nilai apa pun yang memiliki instans `Teletypeable`. `42.teletype` dirender
++     melalui cadangan `Showable`, `m"…".teletype` dalam gaya pesan, dan nilai yang memiliki
++     instans `Colorable` dalam warnanya.
+
+@ 0 1 0 19aa3de75f04213d00d4d89a0b63882d
++ entry .Colorable   typeclass yang memberi sebuah nilai warna latar depan, sehingga nilai itu dirender dengannya
+
+@ 0 3 0 0d4ba6ab0f170186033939c5507dea31
++       Tipe yang memiliki instans `Colorable` dirender melalui `Teletypeable.colorable` sebagai
++       teks `show`-nya dalam warna yang diberikan `#color`, tanpa `Teletypeable` sendiri.
++       Warnanya dapat tetap untuk tipe itu atau dipilih per nilai:
+
+@ 0 5 0 173b08fded61cd230313b78ea5cb7cde
++   entry .apply   instans dari warna `Chromatic` yang tetap, atau dari fungsi yang memilih warna per nilai
++       `Colorable[T](color)` mewarnai setiap `T` dengan warna yang sama; `Colorable[T](chooseColor)`
++       menerima `T -> color` untuk tipe warna `Chromatic` apa pun. Parameter tipenya diberikan
++       secara eksplisit pada bentuk kedua, karena tipe parameter fungsi tidak dapat diinferensi
++       dari hasilnya.
++   entry #color   warna nilai, sebagai `Fg`
+
+@ 0 1 0 0d59a0653ac5449e069bc117aa3e3ae1
++ entry .Imprintable   typeclass untuk konten yang terurai menjadi sel grafem, masing-masing dengan sebuah `StyleWord`
+
+@ 0 6 0 1c8ed1a40d061abc1e2bc99ec8527ed1
++       Permukaan terminal menempatkan konten sel demi sel, dan sebuah sel memuat sebuah
++       *grafem* — glif CJK lebar atau emoji ZWJ adalah satu sel, tanda diakritik gabung tidak
++       menambah sel — bukan sebuah `Char`. `cells(content)(lambda)` memanggil `lambda` sekali
++       per grafem dengan kata gaya yang memberinya gaya: gaya bawaan untuk `Text`, `Ascii` dan
++       `Writing`, dan untuk `Teletype` gaya karakter pertama grafem itu, sehingga warna tetap
++       bertahan setelah penguraian. Instansnya berada di objek pendamping, sehingga semua tipe
++       ini dapat dicetak tanpa impor.
+
+@ 0 1 0 1403b3c4daad25f1022a52d64938d0a7
++ entry .Ribbon   sederet label berwarna dengan sambungan berbentuk panah, sebagai baris status atau breadcrumb
+
+@ 0 5 0 05987fbba16741190cffcf6bd09f1ba0
++       `Ribbon(colors*)` menerima warna latar belakang, dan `#fill(parts*)` meletakkan setiap
++       bagian di atas latar belakang yang bersesuaian — dalam hitam atau putih `Bg#highContrast`
++       — diikuti glif panah powerline (U+E0B0) dalam warna latar belakang itu, sehingga setiap
++       segmen tampak menunjuk ke segmen berikutnya, seperti pada prompt powerline. Glif ini
++       memerlukan fon dengan simbol powerline. Tanpa warna, bagian-bagiannya digabung dengan
++       spasi.
+
+@ 0 5 0 05a188c4cf10bc4e102566dda6699c4a
++   entry .apply   `Ribbon(colors*)` dari warna `Chromatic` apa pun, masing-masing dibungkus sebagai `Bg`
++   entry #colors   latar belakangnya, satu per segmen
++   entry #fill   bagian-bagian yang diletakkan berurutan di atas latar belakang, digabung dengan glif panah
++       Bagian yang melebihi jumlah warna dibuang (pasangan-pasangannya di-zip), dan panah segmen
++       terakhir menunjuk ke latar belakang bawaan terminal.
+
+@ 0 1 0 1d5f2ba005115c260d91824c84c7f1a6
++ entry .escapes   sequence SGR mentah dari terminal enam belas warna, sebagai pasangan `Escape`
+
+@ 0 5 0 194cd0d539e112100a31ebf5a55df905
++       Warna dan atribut terminal klasik, masing-masing berupa pasangan `Escape(on, off)` untuk
++       sebuah rentang dalam `e"…"`, bagi program yang menginginkan palet *milik terminal itu
++       sendiri* (`escapes.foreground.Red` adalah warna apa pun yang dijadikan merah oleh tema
++       pengguna), bukan `Chroma` yang dipilihnya sendiri. `Fg` atau `Bg` dengan warna 24-bit
++       adalah pilihan yang lazim; pasangan-pasangan ini untuk menyamai palet shell di
++       sekitarnya.
+
+@ 0 1 0 0b12faac9b11a48e077024ad693825e5
++   entry .foreground   enam belas warna latar depan, SGR 30–37 dan 90–97, masing-masing di-reset oleh SGR 39
+
+@ 0 3 0 0d58b9f2af81e3220a607b9fcec5e831
++         `Black`, `Red`, `Green`, `Yellow`, `Blue`, `Magenta`, `Cyan` dan `White` adalah SGR 30
++         hingga 37; delapan `Bright…` adalah SGR 90 hingga 97. Masing-masing ditutup dengan
++         `[39m`, latar depan bawaan.
+
+@ 0 2 0 09e2c5e46fad5ca6004d592da48ccec9
++     entry .BrightWhite   SGR 97
++   entry .background   enam belas warna latar belakang, SGR 40–47 dan 100–107, masing-masing di-reset oleh SGR 49
+
+@ 0 2 0 060e9ae8532f156b137f9f750a73a322
++         `Black` hingga `White` adalah SGR 40 hingga 47; delapan `Bright…` adalah SGR 100
++         hingga 107. Masing-masing ditutup dengan `[49m`, latar belakang bawaan.
+
+@ 0 1 0 0bae50777e43cc3c0e778027ac0ca14f
++   entry .styles   pasangan atribut: tebal, tipis, miring, garis bawah, kedip, terbalik, sembunyi, coret
+
+@ 0 2 0 0545c349a1eae847148ba860ef151198
++         Masing-masing adalah kode SGR yang menyalakan atribut, dipasangkan dengan kode yang
++         mematikannya: `Bold` adalah `[1m`/`[22m`, `Light` (redup) `[2m`/`[22m`, `Italic`
+
+@ 0 22 0 1de8fc8cdd6f3c8c0a80a8383e21106e
++         `[6m`/`[25m`, `Reverse` `[7m`/`[27m`, `Conceal` `[8m`/`[28m` dan `Strike` `[9m`/`[29m`.
++         Penanda `Bold`, `Italic` dan seterusnya melakukan hal yang sama melalui tumpukan gaya,
++         dan merupakan pilihan yang lazim.
++     entry .Bold   SGR 1, di-reset oleh 22
++     entry .Light   SGR 2 (redup), di-reset oleh 22
++     entry .Italic   SGR 3, di-reset oleh 23
++     entry .Underline   SGR 4, di-reset oleh 24
++     entry .SlowBlink   SGR 5, di-reset oleh 25
++     entry .FastBlink   SGR 6, di-reset oleh 25
++     entry .Reverse   SGR 7, di-reset oleh 27
++     entry .Conceal   SGR 8, di-reset oleh 28
++     entry .Strike   SGR 9, di-reset oleh 29
++   entry .Reset   SGR 0: setiap atribut dan warna kembali ke bawaan
++   entry .EraseLine   `[0K`: menghapus dari kursor hingga akhir baris
++       Sequence `off`-nya adalah `[0m`, sehingga bila dipakai sebagai rentang, ia juga
++       me-reset gaya di tempat rentang itu ditutup.
++   entry .title   sequence OSC 0 yang menetapkan judul jendela terminal
++       `escapes.title(t"build")` adalah `Escape` tanpa reset, sehingga disubstitusikan tanpa
++       kurung: `e"${escapes.title(t"build")}"`.
++   entry .link   teks yang dibungkus dalam hyperlink OSC 8, sebagai `Text` mentah
++       `escapes.link(url, text)` menerima tipe URL apa pun yang `Abstractable across Urls to Text`
++       dan mengembalikan teks dengan sequence tautan di sekelilingnya, yang sudah dirender.
++       Untuk tautan di dalam `Teletype`, gunakan `Hyperlink`, yang tetap berupa nilai hingga
++       dirender.
+
+@ 0 8 0 00bc9d66c61033e50c87d6c87a2cf96e
++ entry .unstyled   `text.unstyled`: teks dengan setiap sequence kendali ANSI dihapus
++     Ekstensi pada `Text`, di `escapade.csi`, yang menghapus setiap kecocokan `csi.pattern`,
++     sehingga tersisa karakter-karakter yang akan tercetak seandainya escape-nya dipatuhi —
++     semua sequence CSI, bukan hanya yang SGR, sehingga perpindahan kursor atau penghapusan
++     baris yang dikeluarkan ke stream yang ditangkap ikut lenyap bersama gayanya. Arahnya
++     berkebalikan dengan `Teletype`: `Teletype#plain` membaca konten teletype yang dibangun
++     secara struktural, sedangkan `unstyled` berangkat dari teks yang escape-nya sudah berupa
++     karakter, seperti output sebuah subproses.
+
+@ 0 8 0 0f9e2c6b97a28a29032d0db086e3b7fd
++ entry .StyleWord   gaya satu karakter yang dikemas ke dalam `Long`: dua warna 24-bit dan dua belas bit flag
++     `StyleWord` adalah tipe opaque `escapade.internal.StyleWord`, yang diekspor di sini. 24
++     bit rendah memuat RGB latar depan dan bit 24 hingga 47 memuat RGB latar belakang; bit 48
++     (`FgSet`) dan bit 49 (`BgSet`) menyatakan apakah masing-masing ditetapkan, dan bit 50
++     hingga 61 adalah `Bold`, `Faint`, `Italic`, `Underline`, `DoubleUnderline`, `BlinkSlow`,
++     `BlinkFast`, `Reverse`, `Conceal`, `Strike`, `Overline` dan `HyperlinkChange`, masing-masing
++     sebuah konstanta `Long` di objek pendamping untuk masking. `StyleWord.Default` adalah
++     `0L`, `StyleWord(raw)` membungkus sebuah `Long`, dan `TextStyle#styleWord` mengemas sebuah
++     rekaman menjadi satu kata gaya.
+
+@ 0 10 0 1276eed8898162b10baa684b66951ea8
++     Karena di-erase menjadi `Long`, sebuah `Array[StyleWord]` adalah `long[]` tanpa boxing;
++     given `classTag` milik objek pendamping memungkinkan grid sel mengalokasikannya. Metode
++     ekstensinya membacanya: `raw`, `fgRgb`, `bgRgb`, `hasFg`, `hasBg`, `isBold`, `isFaint`,
++     `isItalic`, `isUnderline`, `isDoubleUnderline`, `isBlinkSlow`, `isBlinkFast`, `isReverse`,
++     `isConceal`, `isStrike`, `isOverline` dan `hasHyperlinkChange`; dan mengubahnya:
++     `withFg(rgb)`, `withBg(rgb)`, `clearFg`, `clearBg`, `withBit(bit)`, `withoutBit(bit)` dan
++     `applyTransform(mask, bits)`. `StyleWord.combine(outer, inner)` adalah cara gaya teletype
++     bersarang digabungkan di bawah gaya yang melingkupinya — warna dalam menang bila
++     ditetapkan, dan flag dari keduanya dipertahankan — dan
++     `StyleWord.emitDiff(buffer, prev, next, depth)` menulis sequence SGR yang mengubah satu
++     gaya menjadi gaya lain, yaitu yang dikeluarkan `Teletype#render` di antara deret.
+
+@ 0 9 0 09f01e918e6906af17b7032ed02de9a2
++       Bukan untuk dipakai langsung: objek ini ada agar makro dan tipe-tipe opaque memiliki
++       tempat yang stabil. `CharSpan` dan `StyleWord` diekspor dari sini ke paket `escapade`,
++       dan halaman keduanya di sana memuat penjelasan lengkapnya.
++   entry .eMacro   makro di balik `e"…"`: memeriksa kurung pada waktu kompilasi dan mengeluarkan penguraian waktu eksekusi
++       Membaca bagian-bagian literal, men-summon `Insertion[Ansi.Input, T]` untuk tipe setiap
++       substitusi, menjalankan `Ansi.Runtime` atas bagian-bagian itu pada waktu kompilasi
++       sehingga rentang yang tidak ditutup menjadi galat kompilasi, lalu men-splice rangkaian
++       pemanggilan `parse` dan `insert` yang setara, yang diakhiri dengan `complete`. `\\` di
++       depan substitusi markup dikonsumsi dan markup-nya dilewati.
++   entry .CharSpan   rentang posisi setengah terbuka dalam sebuah `Long`; lihat `escapade.CharSpan`
+
+@ 0 1 0 0934acbf68360d6a003808a74767abea
++         `CharSpan(start, end)`, `CharSpan.Nowhere` dan given `comparable`.
+
+@ 0 14 0 135f9753f3c8bfc31d4d5d36c24affcf
++     entry .comparable   rentang diurutkan menurut `Long` terkemasnya: berdasarkan awal, lalu akhir yang lebih belakang lebih dulu
++     entry .Nowhere   rentang kosong pada `Int.MaxValue`
++   entry .start   posisi pertama sebuah `CharSpan`
++   entry .end   posisi setelah posisi terakhir sebuah `CharSpan`
++   entry .nil   apakah sebuah `CharSpan` kosong
++   entry .trimLeft   `CharSpan` dengan `n` posisi dibuang dari depan frame-nya
++   entry .takeLeft   `CharSpan` yang dipotong menjadi `n` posisi pertama frame-nya
++   entry .shift   `CharSpan` yang dipindahkan `n` posisi ke kanan
++   entry .AnsiStyle   gaya sebagai himpunan 64-bit: untuk setiap atribut sebuah bit *set* dan sebuah bit *nilai*, ditambah dua warna 24-bit
++       Representasi yang dipakai `Teletype2`, sebagai `B64` dari hypotenuse. Masing-masing dari
++       tebal, miring, garis bawah, coret, dan sembunyi memiliki satu bit yang menyatakan apakah
++       gaya ini menetapkannya dan satu bit yang menyatakan nilainya, sehingga
++       `update(changes)` hanya dapat menerapkan atribut yang disebut oleh suatu perubahan;
++       `indexes` menamai posisi-posisi bitnya.
++   entry .indexes   posisi bit flag dan field warna sebuah `AnsiStyle`, sebagai `Interval` dan mask
+
+@ 0 39 0 04abbe9c76643d5b02b662cecef54940
++         Setiap atribut memiliki posisi `Set…`, yang menyatakan apakah suatu gaya menyebutnya,
++         dan posisi sesudahnya untuk nilainya; warna adalah `Interval` 24-bit, masing-masing
++         didahului bit `Set…`-nya. Mask-mask itu memilih kelompok bit untuk `update`.
++     entry .SetBold   bit yang menyatakan bahwa gaya menetapkan tebal
++     entry .Bold   bit yang memuat nilai tebal
++     entry .SetItalic   bit yang menyatakan bahwa gaya menetapkan miring
++     entry .Italic   bit yang memuat nilai miring
++     entry .SetUnderline   bit yang menyatakan bahwa gaya menetapkan garis bawah
++     entry .Underline   bit yang memuat nilai garis bawah
++     entry .SetStrike   bit yang menyatakan bahwa gaya menetapkan coretan
++     entry .Strike   bit yang memuat nilai coretan
++     entry .SetConcealed   bit yang menyatakan bahwa gaya menetapkan penyembunyian
++     entry .Concealed   bit yang memuat nilai penyembunyian
++     entry .SetForeground   bit yang menyatakan bahwa gaya menetapkan latar depan
++     entry .Foreground   24 bit warna latar depan
++     entry .SetBackground   bit yang menyatakan bahwa gaya menetapkan latar belakang
++     entry .Background   24 bit warna latar belakang
++     entry .Changes   setiap bit yang menyatakan bahwa gaya menetapkan sesuatu
++     entry .FlagChanges   bit `Set…` dari kelima flag atribut
++     entry .Mask   bit nilai dari kelima flag atribut
++     entry .FgMask   bit-bit warna latar depan
++     entry .BgMask   bit-bit warna latar belakang
++   entry .setBold   apakah sebuah `AnsiStyle` menetapkan tebal
++   entry .bold   nilai tebal yang ditetapkan sebuah `AnsiStyle`
++   entry .setItalic   apakah sebuah `AnsiStyle` menetapkan miring
++   entry .italic   nilai miring yang ditetapkan sebuah `AnsiStyle`
++   entry .setUnderline   apakah sebuah `AnsiStyle` menetapkan garis bawah
++   entry .underline   nilai garis bawah yang ditetapkan sebuah `AnsiStyle`
++   entry .setStrike   apakah sebuah `AnsiStyle` menetapkan coretan
++   entry .strike   nilai coretan yang ditetapkan sebuah `AnsiStyle`
++   entry .setConcealed   apakah sebuah `AnsiStyle` menetapkan penyembunyian
++   entry .concealed   nilai penyembunyian yang ditetapkan sebuah `AnsiStyle`
++   entry .setForeground   apakah sebuah `AnsiStyle` menetapkan latar depan
++   entry .foreground   latar depan yang ditetapkan sebuah `AnsiStyle`, sebagai `Chroma`
++   entry .setBackground   apakah sebuah `AnsiStyle` menetapkan latar belakang
++   entry .background   latar belakang yang ditetapkan sebuah `AnsiStyle`, sebagai `Chroma`
++   entry .changed   apakah sebuah `AnsiStyle` menetapkan sesuatu sama sekali
++   entry .update   sebuah `AnsiStyle` dengan perubahan dari gaya lain diterapkan di atasnya
++   entry .StyleWord   gaya sebuah karakter yang dikemas ke dalam `Long`; lihat `escapade.StyleWord`
+
+@ 0 6 0 0cb32abcd7afdb071336e02360a2f371
++         Tipe opaque-nya, konstanta bit-mask-nya, `Default`, given `classTag`, `apply`,
++         `combine` dan `emitDiff`, serta metode ekstensi yang membaca dan mengubah sebuah kata
++         gaya.
++     entry .FgMask   24 bit rendah: RGB latar depan
++     entry .BgMask   bit 24 hingga 47: RGB latar belakang
++     entry .FgSet   bit 48: latar depan ditetapkan
++     entry .BgSet   bit 49: latar belakang ditetapkan
+
+@ 0 34 0 1ff2ef2e6600a0d612e965abd4ff5dca
++     entry .HyperlinkChange   bit 61: hyperlink dibuka atau ditutup pada karakter ini
++     entry .FlagsMask   setiap bit flag, dari `FgSet` hingga `HyperlinkChange`
++     entry .Default   `0L`: tanpa warna, tanpa atribut
++     entry .classTag   `ClassTag` yang memungkinkan `Array[StyleWord]` dialokasikan tanpa boxing, sebagai `long[]`
++     entry .apply   `StyleWord(raw)`: sebuah `Long` sebagai kata gaya
++     entry .combine   gaya dalam yang digabungkan di bawah gaya luar: warna dalam bila ditetapkan, selain itu warna luar; flag dari keduanya
++     entry .emitDiff   menambahkan ke buffer satu sequence SGR yang mengubah suatu gaya menjadi gaya lain, pada suatu kedalaman warna
++         Mengeluarkan `39`/`49` untuk warna yang dihapus, `38;2;r;g;b` atau `38;5;n` (dan
++         `48…`) untuk warna yang berubah, dan kode nyala/mati setiap flag yang berbalik,
++         digabung dengan `;` dalam satu `\e[…m`. Tidak ada yang ditulis bila keduanya sama.
++     entry .raw   kata gaya sebagai `Long`
++     entry .fgRgb   RGB 24-bit latar depan
++     entry .bgRgb   RGB 24-bit latar belakang
++     entry .hasFg   apakah latar depan ditetapkan
++     entry .hasBg   apakah latar belakang ditetapkan
++     entry .isBold   apakah flag tebal ditetapkan
++     entry .isFaint   apakah flag redup ditetapkan
++     entry .isItalic   apakah flag miring ditetapkan
++     entry .isUnderline   apakah flag garis bawah ditetapkan
++     entry .isDoubleUnderline   apakah flag garis bawah ganda ditetapkan
++     entry .isBlinkSlow   apakah flag kedip lambat ditetapkan
++     entry .isBlinkFast   apakah flag kedip cepat ditetapkan
++     entry .isReverse   apakah flag terbalik ditetapkan
++     entry .isConceal   apakah flag sembunyi ditetapkan
++     entry .isStrike   apakah flag coret ditetapkan
++     entry .isOverline   apakah flag garis atas ditetapkan
++     entry .hasHyperlinkChange   apakah hyperlink dibuka atau ditutup di sini
++     entry .withFg   kata gaya dengan latar depan ditetapkan ke suatu nilai RGB
++     entry .withBg   kata gaya dengan latar belakang ditetapkan ke suatu nilai RGB
++     entry .clearFg   kata gaya tanpa latar depan
++     entry .clearBg   kata gaya tanpa latar belakang
++     entry .withBit   kata gaya dengan sebuah bit flag ditetapkan
++     entry .withoutBit   kata gaya dengan sebuah bit flag dihapus
++     entry .applyTransform   kata gaya dengan bit-bit di bawah sebuah mask diganti

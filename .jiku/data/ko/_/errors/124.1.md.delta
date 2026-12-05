@@ -1,0 +1,62 @@
+jiku 2 language
+
+% 0 1 0 0292e2dfdcb7403215d50f7937088a37
+
+@ 0 1 0 18ea679750e0b63e1ac591e5ad022f4d
++ MCP(Model Context Protocol) 작업이 실패할 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 5 0 1da40d407528f8151f08bdc1000ae14f
++ Synesthesia의 MCP 런타임은 들어오는 요청을 사용자가 정의한 도구, 프롬프트, 리소스로
++ 디스패치합니다. 디스패치나 매개변수 바인딩이 실패하면 이 오류가 발생합니다. 생성자는
++ `reason: Reason`을 받으며, 렌더링된 메시지는
++ `the MCP operation failed because $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 0d261b202fafd66c1819ac48206e009b
+
+@ 0 2 0 003f897fd98523f313caf2ca9eacbe13
++ 요청의 메서드 이름이 등록된 어떤 도구나 프롬프트와도 일치하지 않았습니다. 생성된
++ 디스패처의 와일드카드 폴백에 해당합니다.
+
+@ 0 1 0 15f7d839cef425ef1c8e7003f24eaf0d
++ **예시.** `[↯/s.124.1.1] the MCP operation failed because the method name does not match any registered tool or prompt`
+
+@ 0 2 0 018dac47dae614dc033a43f70abc6059
++ **해결 방법.** 메서드 이름이 서버 인터페이스에 선언된 이름과 일치하는지 확인하고, 오타나
++ 대소문자 불일치가 없는지 살펴보십시오.
+
+% 0 1 0 151173fdde9da43e049d114e7aabc530
+
+@ 0 2 0 14ec6ac1062967510b093ca9194d005e
++ 리소스 요청의 URI가 서버 인터페이스가 선언한 URI 패턴 중 어느 것과도 일치하지
++ 않았습니다.
+
+@ 0 1 0 166c122f7dc9293513cddfa9e59ca3f7
++ **예시.** `[↯/s.124.1.2] the MCP operation failed because the URI does not match any registered resource`
+
+@ 0 2 0 0cd6bb8ca21cccda17d3400908bf2c95
++ **해결 방법.** URI가 인터페이스에 `@resource(...)`로 선언된 패턴 중 하나와 일치하는지
++ 확인하십시오.
+
+% 0 1 0 1bd74ee9c69bbb43112ca4b13c8f1102
+
+@ 0 2 0 15d16cc4c9e48dd1183fb6b5561887d8
++ 도구 메서드의 필수 매개변수가 요청의 입력 맵에 없었습니다.
+
+@ 0 1 0 17fb25ff8d0cc2130e2550f8ca2c32cc
++ **예시.** `[↯/s.124.1.3] the MCP operation failed because a required parameter was not present in the input`
+
+@ 0 3 0 17cfd0b3841963e91476d5137830770b
++ **해결 방법.** 필수 매개변수를 모두 JSON-RPC 인자 객체에 담아 보내거나, 서버
++ 인터페이스에서 그 매개변수를 선택적으로 표시하십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 19d4132abcd44a2619fb7809055aa7ca
++ - 소스: `lib/synesthesia/src/core/synesthesia.Mcp.scala`

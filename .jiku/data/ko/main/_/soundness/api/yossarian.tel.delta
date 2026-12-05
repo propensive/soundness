@@ -1,0 +1,112 @@
+jiku 2 language
+
+@ 0 9 0 15d52e1ac413693011e6ac12352d2d4a
++     에뮬레이터는 실제 프로그램과 셸이 쓰는 어휘를 구현합니다. 커서 주소 지정과 이동, 지우기,
++     문자와 줄의 삽입과 삭제, 스크롤 영역, 열여섯 색 팔레트와 256색 큐브와 24비트 색을 쓰는
++     `SGR` 스타일, 대체 화면, 커서 가시성, 포커스와 브래킷 붙여넣기 모드, 창 제목과 `OSC 8`
++     하이퍼링크, 그리고 프로그램이 요청할 수 있는 장치 보고입니다. 유니코드는 자소 클러스터
++     단위로 다룹니다. 넓은 문자는 두 셀을 차지하고, 결합 문자는 왼쪽 셀에 합쳐집니다. 화면에
++     보이는 것에 아무 영향을 주지 않는 시퀀스, 즉 키패드 모드, 문자 집합 지정, 키보드 프로토콜
++     협상, 셸 알림은 받아들이고 무시합니다. 에뮬레이터가 이해할 수 없는 시퀀스는 `Pty.Error`를
++     일으킵니다.
+
+@ 0 8 0 1ae789e94d38974b0ba53cbe5158be3c
++         오류 `↯/s.132.1`: _an ANSI escape code could not be handled because `reason`_이며, 여기서
++         사유는 `Pty.Error.Reason`입니다. `Pty#consume`(그리고 `Pty.stream`)이 인식하지 못하거나
++         매개변수가 유효하지 않은 이스케이프 시퀀스에 대해 일으키므로, 테스트는 실제 터미널이
++         조용히 망가뜨려 버리는 대신 프로그램이 깨진 시퀀스를 내보낸다는 것을 발견합니다. 대부분의
++         결함은 오류를 일으킨 뒤 처리를 계속하므로, 누적형 전략 아래에서는 입력의 나머지도 여전히
++         해석됩니다. 유효하지 않은 `SGR` 매개변수, 숫자가 아닌 매개변수, 범위를 벗어난 색 번호는
++         중단합니다.
++     entry .Reason   `Pty`가 해석할 수 없었던 이스케이프 시퀀스의 결함
+
+@ 0 5 0 1861cc12b7fe74ee0e615852aba8724c
++           row  `BadColor(n)`  4  _`n` is not a valid color number_  0부터 255 밖의 256색 인덱스
++           row  `BadOscParameter(parameter)`  5  _`parameter` is not a recognized OSC parameter_  제목도, 하이퍼링크도, 무시되는 셸 알림도 아님
++           row  `BadCsiCommand(param, char)`  6  _`char` (with parameter `param`) is not a valid CSI command_  에뮬레이터가 구현하지 않는 마지막 문자
++           row  `BadCsiEscape(char)`  7  _`char` is not valid in a CSI escape sequence_  제어 시퀀스 안에 나올 수 없는 바이트
++           row  `BadFeEscape(char)`  8  _`char` is not a valid Fe escape_  알려진 어떤 시퀀스도 시작하지 않는 문자가 뒤따르는 `ESC`
+
+@ 0 1 0 06265d32a5d867800a8839c85962c0d2
++ entry .Style   셀의 외모: 여덟 속성 플래그, 두 색, 그리고 각 색이 기본값인지 여부
+
+@ 0 5 0 1f2c7dbc8a2a121a0c5b44da3296e275
++       `Style`은 `Long` 위의 불투명 타입으로, `yossarian.internal`에 선언되어 여기로 내보내지며
++       확장 메서드로 읽습니다. `bold`, `faint`, `italic`, `underline`, `blink`, `reverse`,
++       `conceal`, `strike`가 플래그이고, `foreground`와 `background`는 `Chroma`로 나타낸 색이며,
++       `defaultForeground`와 `defaultBackground`는 각 색이 출력이 고른 색이 아니라 터미널 자신의
++       기본값인지를 말합니다.
+
+@ 0 5 0 04a69190b0d364b51c7420eb1b7dcd1f
++       이 구별은 렌더러에게 중요합니다. 새 셀, 그리고 `SGR 0`, `SGR 39`, `SGR 49` 뒤에 쓴 셀은
++       기본 색을 가집니다. 그 `Chroma`는 이 에뮬레이터가 그 색들을 보여 주는 방식(검정 바탕에 흰
++       글자)일 뿐이며, 자신의 테마로 화면을 그리는 렌더러는 자신의 색을 쓸 수 있습니다. 출력이
++       명시적으로 설정한 색은 기본 chroma와 같더라도 플래그를 지웁니다.
+
+@ 0 5 0 1ba11c65ad3de138117c539ea56c9204
++       `SGR 30`–`37`과 `40`–`47`은 열여섯 색 팔레트에서, `90`–`97`과 `100`–`107`은 그 밝은
++       절반에서, `38;5;n`과 `48;5;n`은 256색 팔레트(열여섯 색, 6×6×6 큐브, 24단계 회색 램프)에서
++       고르며, `38;2;r;g;b`와 `48;2;r;g;b`는 임의의 24비트 색을 고릅니다. 스타일 변경은
++       터미널에서처럼 이미 화면에 있는 셀이 아니라 그 뒤에 쓰는 셀에 영향을 줍니다.
+
+@ 0 2 0 0ea02f650341561b19790d4b04469f20
++       스타일의 디버그 표현은 간결하게 플래그들(꺼진 것은 이름 앞에 `!`가 붙음)과 두 색으로,
++       `[Bo !F !I … DF DB … …]`처럼 나타납니다.
+
+@ 0 4 0 0c12c0bda19dcb0c0db3c4dd6123aee4
++         불투명 타입 `Style = Long`입니다. `yossarian` 패키지 아래의 해당 페이지에 전체 설명이
++         있으며, 비트를 인코딩하고 디코딩하는 멤버들은 여기에 있습니다.
++     entry .apply   기본 스타일: 검정 바탕에 흰 글자이며, 두 색 모두 기본값으로 표시됨
++     entry .Bits   스타일의 24비트 색 필드 하나를 읽고 씀
+
+@ 0 9 0 1acf50b745e7b373125d7dd274e678c6
++           색은 `Long`의 한 오프셋에서 24비트를 차지합니다. `Foreground`와 `Background`가 그 두
++           인스턴스입니다.
++       entry #apply    스타일의 필드에 저장된 색을 `Chroma`로 나타냄
++       entry #update   필드를 한 색으로 설정한 스타일의 사본: `Style.Foreground(style) = chroma`
++     entry .Foreground   스타일의 전경색 필드
++     entry .Background   스타일의 배경색 필드
++     entry .chromaInspectable   스타일의 디버그 표현을 위해, `Chroma`를 패킹된 정수로 렌더링함
++     entry .inspectable   스타일을 그 플래그들과 색들로 렌더링함: `[Bo !F … DF DB fg bg]`
++     entry .Bit   스타일의 플래그 하나: 속성, 또는 색이 터미널의 기본값인지 여부
+
+@ 0 9 0 11b84d3a46498c621ce1b2f74f1cf044
++           속성 플래그 `Bold`, `Faint`, `Italic`, `Strike`, `Blink`, `Underline`, `Conceal`,
++           `Reverse`, 그리고 `DefaultForeground`와 `DefaultBackground`입니다. 뒤의 둘은 색이
++           터미널의 기본값인 동안(재설정 시, 그리고 `SGR 39`나 `49` 뒤) 설정되며, 출력이 설정하는
++           어떤 색이든 이를 지웁니다. 플래그는 `Bit.Bold(style)`로 스타일을 읽고
++           `Bit.Bold(style) = true`로 씁니다.
++       entry #bit      스타일의 `Long` 안에서 플래그의 비트 위치
++       entry #apply    스타일에 플래그가 설정되어 있는지 여부
++       entry #update   플래그를 설정하거나 지운 스타일의 사본
++   entry .Screen   스타일이 입혀진 셀들의 격자: `yossarian.Screen` 참고
+
+@ 0 28 0 10664a7d8251d90e1f932308b1d9c6d3
++     entry #styles    행 단위로 읽은, 모든 셀 스타일의 동결된 사본
++     entry #scroll    화면이나 영역의 행들을 몇 행 위로, 음수이면 아래로 옮김
++         `scroll(n)`은 화면 전체를, `scroll(n, top, bottom)`은 `top`부터 `bottom`까지(양끝 포함)의
++         행들을 스크롤합니다. 드러난 행들은 빈 셀로 채워집니다. 화면을 제자리에서 바꿉니다.
++         스크롤되어 나간 행은 버려집니다. 스크롤백은 없습니다.
++     entry #set       셀에 자소, 스타일, 하이퍼링크를 제자리에서 씀
++         열과 행, 또는 셀 인덱스로 주소를 지정합니다. 화면은 제자리에서 바뀝니다.
++     entry #copy      화면의 독립적인 사본으로, 이후 어느 쪽에 쓰든 다른 쪽에 영향을 주지 않음
++   entry .bold                스타일이 굵은지 여부: `SGR 1`로 설정되고 `SGR 21`이나 `22`로 지워짐
++   entry .italic              스타일이 기울임인지 여부: `SGR 3`으로 설정되고 `SGR 23`으로 지워짐
++   entry .blink               스타일이 깜박이는지 여부: `SGR 5`로 설정되고 `SGR 25`로 지워짐
++   entry .faint               스타일이 흐린지 여부: `SGR 2`로 설정되고 `SGR 22`로 지워짐
++   entry .conceal             스타일이 감춰졌는지 여부: `SGR 8`로 설정되고 `SGR 28`로 지워짐
++   entry .strike              스타일에 취소선이 있는지 여부: `SGR 9`로 설정되고 `SGR 29`로 지워짐
++   entry .underline           스타일에 밑줄이 있는지 여부: `SGR 4`로 설정되고 `SGR 24`로 지워짐
++   entry .reverse             스타일이 색을 맞바꾸는지 여부: `SGR 7`로 설정되고 `SGR 27`로 지워짐
++   entry .foreground          `Chroma`로 나타낸 스타일의 전경색
++       `defaultForeground`가 참이면, 이는 이 에뮬레이터가 터미널의 기본값으로 보여 주는 색(흰색)일
++       뿐이며, 렌더러는 자신의 색으로 바꿀 수 있습니다.
++   entry .background          `Chroma`로 나타낸 스타일의 배경색
++       `defaultBackground`가 참이면, 이는 이 에뮬레이터가 터미널의 기본값으로 보여 주는 색(검정)일
++       뿐이며, 렌더러는 자신의 색으로 바꿀 수 있습니다.
++   entry .defaultForeground   스타일의 전경이 출력이 설정한 색이 아니라 터미널의 기본값인지 여부
++       새 셀과 `SGR 0`이나 `SGR 39` 뒤에는 참이고, 어떤 전경색이든 설정된 뒤에는 그 색이 기본값의
++       chroma와 같더라도 거짓입니다.
++   entry .defaultBackground   스타일의 배경이 출력이 설정한 색이 아니라 터미널의 기본값인지 여부
++       새 셀과 `SGR 0`이나 `SGR 49` 뒤에는 참이고, 어떤 배경색이든 설정된 뒤에는 그 색이 기본값의
++       chroma와 같더라도 거짓입니다.

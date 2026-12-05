@@ -1,0 +1,244 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 082c183b14f8412400c6cf416a9e480d
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 050c561742c60e5d1da6d9f2706fd530
++ info   엔터티에 대한 타입 있는 참조, 키만 담고 저장소를 통해 다시 해석됨
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 165c198dfaf4a0380e9de6258e9be4f3
++     _Gnossienne_은 엔터티(사람, 상품, 행)에 대한 참조를, 엔터티의 키만 담고 무엇을 참조하는지로
++     타입이 정해지는 값으로 나타냅니다. `t"juliet@example.com"`으로 만든 `Reference to
++     Person`은 `Text`가 아니며, 다른 어떤 것에 대한 참조와도 혼동될 수 없습니다.
+
+@ 0 5 0 0d3e22cb5db93ca40e1253ea49bd2d13
++     키가 엔터티를 찾는 방법은 `Resolvable` 타입클래스 인스턴스가 정합니다. 보통의
++     인스턴스는 값의 집합으로 `Resolvable(store)`를 써서 만들며, `@primary` 애너테이션이 붙은
++     필드로 값을 검색합니다. 이 인스턴스가 스코프에 있으면 `ref` 확장은 어떤 값의 참조든
++     가져오고, 참조를 적용하면 다시 해석되며, 저장소에 그 키를 가진 것이 없으면
++     `Reference.Error`를 발생시킵니다.
+
+% 2 1 0 1126c05c50a3369e022aa000ddbe7877
+
+% 3 1 0 08cec7ff608e3d5e057e46fbfd8b182f
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 2 1 0 1c7dc61d53a29d8b061b2bba1dd82fd6
+
+% 0 1 0 1ac908a88e2af4bd14442782478975c3
+
+% 1 1 0 0337c74c2cf22f661b88e950e0d8e899
+
+% 0 1 0 14d9782da58e6c961428ff598f24584c
+
+% 0 1 0 0676d78f6a5371bf02c1c6f77fd476cb
+
+% 0 1 0 1b6d075363438ad4083e12421b9d076a
+
+% 0 1 0 0b237a8b4919e02b1c4e18e03809e12a
+
+% 0 1 0 0a16332cc20701de19baca19d5ab591c
+
+% 1 1 0 1753336499458167141afa111752b4f9
+
+@ 0 2 0 16166f0ae511d9010d0aed3952a25478
++     참조는 키로 인코딩되고 키에서 디코딩되므로, 텍스트로 저장하거나 보낸 뒤 나중에 해석할 수
++     있습니다. 참조는 만들 때가 아니라 적용할 때만 검증됩니다.
+
+@ 0 3 0 09190bc14448707a16b1e72dd19ba4e7
++     이 라이브러리에는 모든 플랫폼을 위한 소스 세트 `gnossienne.core` 하나만 있으며, 모든
++     것이 `soundness` 우산 패키지로 내보내집니다. 데이터베이스 튜토리얼에서 관계와 함께 쓰는
++     참조를 보여 줍니다.
+
+% 0 1 0 0e36480fb14dca771324f8eb427889d4
+
+% 0 1 0 125fe216bebe48d10ca1f6c0c08fa479
+
+% 0 1 0 18cf172329b85318071977aff881b740
+
+% 0 1 0 00e3da3dfa54be6812bd8334fb98cde5
+
+@ 0 1 0 19e0e115124f7efb10d472bcb1d9bd78
++ entry .Reference   엔터티에 대한 타입 있는 참조, 키를 담고 `Resolvable`을 통해 해석됨
+
+% 1 1 0 03a448e92f3fd8aa1cd4154d3b446b35
+
+@ 0 4 0 1d619a95af6bd54d0f9d3a49f10a9ba9
++       `Reference`는 엔터티의 키를 담고, `#Result` 타입 멤버로 참조하는 엔터티의 타입을
++       가집니다. `Reference to Person`은 `Person`에 대한 참조입니다. 값에서 `ref` 확장으로
++       만들거나, 키에서 `Reference[Person](key)`로 만듭니다. 어느 쪽이든 `#key`의 타입은
++       스코프에 있는 `Resolvable` 인스턴스의 `Operand`입니다.
+
+@ 0 4 0 12a047f3a84551450b9fdc1db1bc09c5
++       참조를 적용하면(`reference()`) `Person is Resolvable`을 통해 키를 조회하여 엔터티를
++       돌려주며, 없으면 `Reference.Error`를 발생시킵니다. 아무것과도 일치하지 않는 키로 만든
++       참조도 여전히 유효한 참조입니다. 실패는 적용할 때만 일어납니다.
+
+% 2 1 0 1b2bd7e6836fc16c16413a9c7f5db92f
+
+% 3 1 0 066d0923965235f61762cbecc2701a26
+
+% 4 1 0 1b5952cfb9b2cf99144942aeebae835d
+
+% 0 1 0 03192bf9c781dae10151efc5bfe7d029
+
+% 0 1 0 0764f101609dc5c408f7899bc196c085
+
+% 0 1 0 085b66bfd9ef18e4117ffa58a3be9bd6
+
+% 0 1 0 0474fe082ebd5cb91ba19501c625ecc7
+
+% 0 1 0 1d5fdd59d4acd1ca1a7fbfacf05158f8
+
+% 1 1 0 05e68c83701539ef04ce678c3fb81a3e
+
+@ 0 2 0 0aeb4d982fa5d2b900a3d506b0b3aed0
++       참조는 `.encodable`을 통해 텍스트로 인코딩되고 `.decodable`을 통해 디코딩되며, 둘 다 키
++       자체의 코덱을 거치므로, `t"1001".as[Reference to Product]`로 참조를 읽습니다.
+
+% 0 1 0 165cda82ce1c6a321430f1b948ed1292
+
+% 0 1 0 169a1c95367cc8c30aa77110c57a79a7
+
+@ 0 11 0 1c96f4c2d7d7e9fe1bb4f0709dc523b2
++   entry .apply   `Reference[Entity](key)`처럼, 키로 참조를 만듦
++       키의 타입은 엔터티에 대한 `Resolvable` 인스턴스의 `Operand`이며, 이 인스턴스는
++       스코프에 있어야 합니다. 아무것도 조회하지 않습니다. 어떤 엔터티와도 일치하지 않는 키는
++       적용할 때 `Reference.Error`를 발생시키는 참조를 만듭니다.
++   entry .encodable   참조를 텍스트로 인코딩함: 키의 인코딩
++       `Entity is Resolvable`이고 키 타입이 `Encodable in Text`이면 `Reference to Entity`에
++       대해 사용할 수 있습니다. 암시적 스코프에 있습니다.
++   entry .decodable   키를 디코딩하여, 텍스트에서 참조를 디코딩함
++       `Entity is Resolvable`이고 키 타입이 `Decodable in Text`이면 `Reference to Entity`에
++       대해 사용할 수 있습니다. 디코딩한 참조는 적용할 때까지 저장소와 대조되지 않습니다.
+
+% 2 1 0 09479b5c768963c410b170eefb118ade
+
+% 3 1 0 0f57a4f823b9303e1d156994d3464936
+
+% 4 1 0 1189d248c90512e31393b3aab10755d9
+
+% 6 1 0 11268607142430ff0a681d94b4d948cb
+
+% 0 1 0 104bcb25460eb5470c472c1a2064a69e
+
+% 0 1 0 0fac05e1d49696a814722a83c89d2f8e
+
+% 1 1 0 0e2e2da6fcd958060375a58be8ea0fcf
+
+@ 0 1 0 030f5fd136f6306810cb2a2b6898e703
++   entry .Error   참조의 키가 저장소의 어떤 엔터티와도 일치하지 않을 때 발생함
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 7 0 007249a8de547b371b1ac80401859390
++         오류 `↯/s.31.1`: _the reference `reference` could not be resolved because `reason`_.
++         저장소에 `@primary` 필드가 키와 같은 엔터티가 없을 때 `Reference#apply`(그리고
++         `Resolvable#resolve`)가 발생시킵니다. `#reference`는 텍스트로 인코딩한 키입니다.
++     entry #reference   해석할 수 없었던 키, 텍스트로 인코딩됨
++     entry #reason   참조를 해석할 수 없었던 이유, `Reference.Error.Reason`
++     entry .Reason   참조를 해석할 수 없었던 이유
++         유일한 케이스는 `NotFound`입니다: _no target with that reference was found in the
+
+% 0 1 0 07fc1c0bc035989a0ed2a1ca405d6aa4
+
+@ 0 8 0 12a7e79d129455b31c3e428f420b176a
++     entry .communicable   `Reference.Error.Reason`을 메시지로 렌더링함
++   entry #Result   참조가 가리키는 엔터티의 타입
++   entry #key   참조의 키, `Resolvable` 인스턴스의 `Operand` 타입
++       키의 타입을 정하는 `Result is Resolvable`이 스코프에 있어야 합니다.
++   entry #apply   참조를 엔터티로 해석하며, 없으면 `Reference.Error`를 발생시킴
++       스코프에 `Result is Resolvable`과 `Tactic[Reference.Error]`가 필요합니다. 적용할
++       때마다 키를 새로 조회하므로, 엔터티가 저장소에 추가되기 전에 만든 참조도 엔터티가 생기면
++       해석됩니다.
+
+@ 0 1 0 1a99baa4ad8060030b831ba3275213ad
++ entry .Resolvable   `Operand` 타입의 키가 `Self` 타입의 엔터티로 해석되는 방법을 나타내는 타입클래스
+
+% 1 1 0 129cb53513dddf8d05dd397383bbaddc
+
+@ 0 3 0 0d6c838d499cd6960d3b191330a82fd9
++       `Person is Resolvable by Text`는 `Text` 키가 `Person`을 식별하며, `Person`의 어느
++       필드가 그 키이고(`#field`), 키가 어떻게 해석되는지(`#resolve`)를 나타냅니다. `ref`
++       확장과 `Reference#apply` 모두 스코프에 이것이 필요합니다.
+
+@ 0 1 0 0f513113d3242a1102a034bc6ac6f7e6
++       보통의 인스턴스는 값의 저장소로 `Resolvable(store)`를 써서 만듭니다.
+
+% 2 1 0 0373e8a323ce26431f057f8493563f5b
+
+% 3 1 0 1e2f0f2e18f56a751359581a0e66b136
+
+% 4 1 0 00385efef82382d013f8e2b511c710dc
+
+% 6 1 0 1168c682dabb32701e4e79dd5bf3488a
+
+% 0 1 0 014ab5048463d0b9187cedf65314118f
+
+% 0 1 0 0668617fa0ee633c04f88dab7eb15377
+
+% 0 1 0 0fbfc0bb4ff805f70727e3401459cada
+
+% 0 1 0 1b794459f9c4c1c4027801ef50b6c3da
+
+% 1 1 0 178252eba82f44150ac3ae9c0ee2e25e
+
+@ 0 2 0 0ddbb4b9f9c6eaf304aed5a01e94241b
++       데이터베이스 테이블이나 원격 서비스 같은 다른 종류의 저장소는 트레이트를 직접 구현할 수
++       있습니다.
+
+% 0 1 0 1f89e113889f43d80b463269e38ad210
+
+% 0 1 0 1a5adb2a45d0f5c81e52f2466562e150
+
+@ 0 5 0 1ec29f1aa428c49810f648da33915d3f
++   entry .apply   값의 집합을 `@primary` 필드로 검색하는 `Resolvable`
++       `Resolvable(store)`에는 엔터티 타입에 `@primary` 애너테이션이 붙은 필드가 정확히 하나
++       있어야 하고(그래서 `Annotated by primary`이고), 그 필드를 `Dereferenceable to
++       Operand`로 선택할 수 있어야 하며, 필드의 타입이 (오류 메시지를 위해) `Encodable in
++       Text`여야 합니다. 키의 타입과 필드는 모두 애너테이션에서 추론됩니다.
+
+@ 0 3 0 1586cbc4300a743d17cb3ea0b465c5e4
++       저장소는 이름에 의한 전달로 받아 해석할 때마다 평가되므로, 바뀌는 저장소는 참조를 적용하는
++       순간의 상태로 검색됩니다. 검색은 집합에 대한 선형 탐색입니다.
+
+@ 0 7 0 06176ca5588dea32057abe9994cc6711
++       결과 타입이 `raises Reference.Error`이므로, 키를 해석하기 전에는 아무것도 실패할 수
++       없는데도 인스턴스를 만들려면 스코프에 `Tactic[Reference.Error]`가 필요합니다(또는
++       `unsafely(Resolvable(store))`).
++   entry #Self   키가 해석되는 엔터티의 타입
++   entry #Operand   키의 타입
++   entry #resolve   주어진 키를 가진 엔터티를 찾으며, 없으면 `Reference.Error`를 발생시킴
++   entry #field   엔터티의 키 필드 이름, 텍스트로
+
+@ 0 4 0 15bf15b143a345091ecfff133f60340e
++ entry .primary   `Resolvable(store)`를 위해, case 클래스에서 키가 되는 필드를 표시함
++     case 클래스의 매개변수 하나에 붙이는 애너테이션입니다. `case class Person(@primary email:
++     Text, name: Text)`. `Resolvable(store)`는 `Annotated by primary`를 통해 애너테이션이
++     붙은 필드를 찾고, 그 타입을 그 클래스에 대한 모든 `Reference`의 키 타입으로 씁니다.
+
+@ 0 4 0 097f6379bb5b114f0cfd6b84377be524
++ entry .ref   값에 대한 참조: 값의 타입에 대한 `Reference`로 타입이 정해진 그 키
++     타입이 `Resolvable`인 모든 값에 대한 확장입니다. 값의 키 필드(`@primary`로 표시된 것)를
++     읽어 `Reference to Entity`로 감쌉니다. 아무것도 조회하지 않으므로 전술이 필요 없으며,
++     나중에 참조를 적용하면 다시 해석됩니다.
+
+% 2 1 0 0c495ed8c153c68413285640a3834eae
+
+% 3 1 0 1001fcf1764c42d01832b3fd168d1c40
+
+% 2 1 0 11facafdcea7c03c07bd970bd84fcdbb
+
+% 1 1 0 1088d3ae6bab006a0a18203b364810ca
+
+% 0 1 0 1c511eb281f3e0a71350970840d6d2cb
+
+% 0 1 0 114e2f84450ce25500dab855159892f0
+
+% 1 1 0 1b6d37ee3e6225cd0ebd76dd4a944e2d

@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 27 0 0cbcdb6f03000e1e0789fb6e4b47d642
++   entry .streamable   `Stream[Text] over Credit`로서의 문서, 당겨지는 대로 렌더링됨
++       `.emit` 위에 만들어지므로 스트림의 청크는 방출기의 블록입니다. `Yaml.Formatting`과
++       `Buffering`이 필요합니다. 이 덕분에 `Yaml`을 스트림을 받는 어떤 텍스트 싱크에든 쓸 수
++       있습니다.
++   entry .Formatting   문서를 렌더링할 때의 옵션: 현재는 블록 스타일뿐
++       `show`, `in[Text
++       over Yaml]`, `.emit`, `.streamable`, `.abstractable`, 그리고 HTTP given들에는 스코프에
++       `Yaml.Formatting`(`zephyrine.Formatting`)이 있어야 합니다. YAML의 블록 스타일은
++       고정되어 있고 왕복 가능성의 제약을 받으므로, 이 트레이트에는 아직 옵션이 없습니다.
++       `formatting.blockYamlFormatting`이 유일한 인스턴스이며 이름으로 임포트합니다.
++   entry .decodable   `Yaml is Decodable in Text`: `text.as[Yaml]`은 텍스트 전체를 문서로 파싱함
++       `Yaml is Decodable in Text`로서 이것은 `text.as[Yaml]`입니다. 스코프에 있는
++       `PositionTracking` 아래에서 `Yaml.Parser`로 텍스트 전체를 파싱하며(위치는
++       `parsing.trackPositions`를 임포트했을 때만 기록됨), 형식이 잘못된 입력에는 `Parse.Error`를
++       발생시킵니다.
++   entry .aggregable   텍스트 스트림을 도착하는 대로 하나의 문서로 파싱함
++       `text.read[Yaml]`과 `stream.read[Yaml]` 뒤에 있는 `Yaml is Aggregable by Text`입니다.
++       `Chain[Text]`는 이어 붙여 통째로 파싱하지만, `Stream[Text] over Credit`은 당겨지는 대로
++       UTF-8로 트랜스코딩되어 파서의 커서에 공급되므로, 큰 문서도 통째로 보관되는 일이 없고 두
++       청크에 걸쳐 나뉜 `---` 표지도 여전히 경계가 됩니다. `Tactic[Parse.Error]`가 필요하며
++       스코프에 있는 `PositionTracking`을 따릅니다.
++   entry .aggregableData   바이트 스트림을 트랜스코딩 없이 하나의 문서로 파싱함
++       `data.read[Yaml]`과 파일이나 HTTP 본문 읽기 뒤에 있는 `Yaml is Aggregable by Data`입니다.
++       파서는 UTF-8 바이트 기반이므로 바이트를 전달된 그대로 읽고, 앞에 있는 바이트 순서 표시는
++       흡수됩니다. `Tactic[Parse.Error]`가 필요합니다.
++   entry .aggregableAll   `---`로 구분된 스트림을 문서마다 하나씩 `List[Yaml]`로 읽음
++       `text.read[List[Yaml]]`: YAML 스트림의 모든 문서를 순서대로 읽습니다. 디렉티브(`%YAML`,
++       `%TAG`)는 명세대로 바로 뒤따르는 문서에만 적용되며, 빈 텍스트는 빈 리스트가 됩니다.
++       `.aggregable`처럼 `PositionTracking`을 따릅니다.
+
+@ 0 7 0 1fb10af00148cf3c16a152a7e7432c56
++         `case class Config(…) derives Yaml.Direct`는 `Config`의 `Yaml.Parsable`과
++         `Yaml.Printable`을 컴패니언 안에 한 번 유도하며, 그곳에서 이들이 모든 `read[Config in
++         Yaml]`과 `in[Text over Yaml]`에 쓰입니다. `import codecs.direct`가 있든 없든 마찬가지인데,
++         그 임포트는 그렇지 않으면 사용할 때마다 이들을 새로 유도할 것이고, 컴패니언 인스턴스가
++         임포트보다 우선하므로 이들이 먼저 쓰입니다. `Self` 타입 타입클래스는 그 자체로 `derives`
++         절에 나타날 수 없으며, 그래서 이 매개변수화된 캐리어가 있습니다. `Parsable`과
++         `Printable`의 `.declared`가 이를 풀어냅니다.
+
+@ 0 10 0 133feb59f548887202a66d992b465427
++         직접 읽기의 선택형 표면입니다. `Yaml.Parsable`이 있는 타입은 `read[T in Yaml]`이
++         `Decodable in Yaml`이 아니라 `.aggregableParsed`를 통해 읽습니다. 인스턴스는
++         `derives Yaml.Direct`, given으로 바인딩한 `Parsable.derived[T]`,
++         `import codecs.direct`(모든 곱 타입을 사용 지점에서 유도함), 또는 브리지 `fromField`와
++         `fromDecodable`에서 옵니다. `Parsable`은 `Yaml.Field`이므로, 레코드의 파서는 다른 레코드
++         안에서 필드 파서로도 쓰입니다. 직접 파서는 트리 경로와 같은 결과와 같은 포커스를 맞춘
++         오류를 내며, `@name`, 기본값, `optionalityOptions` 정책을 존중합니다.
++         `generated` given은 우선순위 계층 `Parsable2`에서 상속되며, 그곳에 문서화되어 있습니다.
+
+@ 0 7 0 1119325f46ff118a120c946cf785d45f
++       직접 쓰기 위한 것이 아닙니다. 이 객체는 매크로에 안정적인 자리를 주기 위해 존재합니다.
++       `y"…"`는 리터럴의 부분들을 센티널 표지로 잇고, 그 결과를 실제 파서로 파싱하며, 트리에서
++       센티널을 구멍으로 인식합니다. 파싱 오류의 오프셋은 부분들을 거슬러 템플릿의 소스 범위로
++       대응됩니다.
++   entry .interpolator   표현식으로서의 `y"…"` 뒤에 있는 매크로
++   entry .extractor   패턴으로서의 `y"…"` 뒤에 있는 매크로
++   entry .yamlPath   `yp"…"` 뒤에 있는 매크로: 컴파일하면서 리터럴을 디코딩하고 결함이 있는 문자를 보고함

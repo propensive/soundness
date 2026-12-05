@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 4 0 09ee26e28c4b1a660ffc6ecac11f3665
++       Socket yang mendengarkan memiliki backlog 1024 (kernel membatasinya: 128 pada macOS
++       bawaan, 4096 pada Linux). Kegagalan di dalam satu koneksi dicatat sebagai
++       `Httpd.Event.ConnectionFailed` dan terkurung pada koneksi itu; server tetap menerima
++       koneksi.
+
+@ 0 20 0 0c61c84743e813b21de449739184d56b
++   entry #port   port yang diberikan saat konstruksi: port yang akan di-bind, atau `0` untuk port bebas mana pun
++       `Service` yang dikembalikan oleh `#handle` melaporkan port yang benar-benar di-bind,
++       demikian pula setiap `Http.Connection` yang dilayani, sehingga server yang dibangun
++       dengan `0` tetap dapat dialamati.
++   entry #local   apakah hanya `localhost` yang di-bind (`true`, bawaannya) atau setiap antarmuka jaringan
++   entry #ssl   `SSLContext` untuk melayani TLS, atau `Unset` untuk koneksi tanpa enkripsi
++       Server TLS menawarkan `h2` dan `http/1.1` melalui ALPN; koneksi yang menegosiasikan `h2`
++       dijalankan oleh mesin HTTP/2, dengan handler yang sama. Jalur TLS selalu menggunakan satu
++       virtual thread per koneksi, apa pun `Frontend` yang ada dalam cakupan, karena sebuah
++       `SSLSocket` tidak dapat menumpang pada selector.
++   entry #handle   melayani setiap permintaan dengan sebuah handler, pada `Frontend` yang dipilih
++       Mem-bind port dan mengembalikan `Service^` yang menghentikan server saat dibatalkan.
++       Handler-nya adalah fungsi konteks dari `Http.Connection` ke
++       `Http.Response^{connection}`: ia boleh menyimpan koneksi dalam body yang di-stream, dan
++       tidak ada yang lain. Ia membutuhkan `Monitor` dan `Probate` (loop penerimaan server dan
++       setiap koneksi berjalan sebagai daemon di bawahnya), `Httpd.Event is Loggable`,
++       `Tactic[Httpd.Error]` (dimunculkan jika port tidak dapat di-bind), dan sebuah `Frontend`,
++       yang bawaannya dari objek pendamping adalah `Frontend.ThreadPerConnection` dan yang
++       ditimpa oleh `import frontends.reactiveFrontend` untuk server tanpa enkripsi: `Reactor`
++       berbasis selector loop kemudian melayaninya, dengan handler dijalankan secara inline di
++       loop itu. Server TLS mengabaikan frontend itu dan mengambil jalur daemon per koneksi.

@@ -1,0 +1,66 @@
+jiku 2 language
+
+% 0 1 0 0c9b5709c5b8f33705340a6c4dca7337
+
+@ 0 1 0 0e558e104f395bb811a99398843bc3b1
++ Dirilis pada 20 November 2026, dengan 12 pull request sejak 0.76.0. Perubahan yang mengharuskan kode diperbarui dicantumkan dalam [catatan migrasi](https://github.com/propensive/soundness/blob/main/etc/migration/0.77.0.md).
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Umum
+
+@ 0 5 0 014828cbb0b10854090b67cced59cd55
++ - Suite tes berjalan di daemon fume milik pengguna sendiri, masing-masing dalam JVM tersendiri, sehingga satu putaran penuh suite memakan waktu sekitar separuhnya. ([#2529](https://github.com/propensive/soundness/pull/2529))
++ - Build menjalankan rilis terbaru Flare, Fume, dan Flame, menyematkan versi Fuel, dan aturan penamaan ketat milik Flare dinamai dengan kode bolt-nya. ([#2513](https://github.com/propensive/soundness/pull/2513))
++ - Dokumentasi berbahasa Prancis menjelaskan kode bolt dari sebuah notifikasi kompiler. ([#2514](https://github.com/propensive/soundness/pull/2514))
++ - Beberapa nama diubah setelah peninjauan: `createNonexistentParents` menjadi `createParents`, `query` DNS menjadi `ask`, `search()` menjadi `discover()`, dan `Coverage` menjadi `Font.Coverage`. ([#2520](https://github.com/propensive/soundness/pull/2520))
++ - `Sha384` dan `Sha512` milik Gastronomy dihapus, begitu pula artefak kosong `hallucination-ansi` dan `punctuation-html`. ([#2520](https://github.com/propensive/soundness/pull/2520))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Inti
+
+@ 0 4 0 04fde36cf5b647af09527cde62ac2584
++ - Sebuah `Permutation` bekerja pada bagian depan sebuah urutan, dan sebuah `Alphabet` hanya dibuat dari literal, yang diperiksa saat kode dikompilasi. ([#2520](https://github.com/propensive/soundness/pull/2520))
++ - `Spring[Data](…)` dan `Flags#bits` ditambahkan, dan `justify` berfungsi. ([#2520](https://github.com/propensive/soundness/pull/2520))
++ - `encodingSanitizers.strictEncodingSanitizer` yang ketat ditambahkan, dan charset ISO 8859-1 meminta sebuah `TextSanitizer`. ([#2520](https://github.com/propensive/soundness/pull/2520))
++ - Polaris dipensiunkan, dan Zephyrine menurunkan [tata letak biner](../soundness/modules/binary-data.md) yang tetap dari sebuah case class sebagai `Structural`, yang membaca seluruh rekaman dengan satu pemeriksaan batas, dalam urutan byte mana pun, dan juga menuliskannya. ([#2521](https://github.com/propensive/soundness/pull/2521))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI dan sistem
+
+@ 0 4 0 13f8ac8e80cb59371367204d0c2bee6e
++ - Berkas dan direktori sementara dibuat sebagai pinjaman `Scratch`, yang menghapus apa yang dibuatnya ketika cakupannya berakhir, dan berkas sementara milik JDK sendiri dilarang di seluruh Soundness. ([#2524](https://github.com/propensive/soundness/pull/2524))
++ - Path pada [sistem berkas](../soundness/modules/filesystem.md) milik host sendiri bertipe `Path on Local`, bukan `Path on Linux`, sehingga path yang berakar pada drive dapat diberikan ke pustaka build, staging, daemon, dan git. ([#2527](https://github.com/propensive/soundness/pull/2527))
++ - `path.hold` memetakan sebuah berkas untuk diubah di tempat pada Scala Native, sebagaimana di JVM. ([#2523](https://github.com/propensive/soundness/pull/2523))
++ - `create` mematuhi `createParents` ketika berada dalam cakupan, dan `Home.Config` serta empat tata letak lainnya mengikuti variabel XDG dari [lingkungan](../soundness/modules/environment.md). ([#2520](https://github.com/propensive/soundness/pull/2520))
+
+% 0 1 0 05b414a1afc56e3b04af9457409734df
+
+@ 0 2 0 08c75de91f90535d03540c8c554fd7b9
++ - Image [RaTEL](../soundness/modules/tel.md) mengikuti format sebagaimana kini dispesifikasikan, dibagikan melalui sebuah case class yang dideklarasikan baik oleh penerbit maupun pembacanya, dan dapat diubah di tempat. Image yang ditulis oleh 0.76.0 harus ditulis ulang. ([#2518](https://github.com/propensive/soundness/pull/2518))
++ - Enigmatic memperoleh primitif kriptografis, dukungan COSE, dan X.509 yang dibutuhkan JOSE dan WebAuthn. ([#2530](https://github.com/propensive/soundness/pull/2530))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Sains
+
+@ 0 1 0 07fe52e8a0f4201315949ea6df176307
++ - `Layering` milik Acyclicity dan diagram [graf](../soundness/modules/graphs.md) berlapis milik Dendrology mengembalikan koleksi Soundness. ([#2523](https://github.com/propensive/soundness/pull/2523))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Pengujian
+
+@ 0 1 0 040ae66e34adb6500ae5bab45239f652
++ - Cakupan (coverage) Probably menghitung berapa kali setiap [tes](../soundness/modules/testing.md) menjangkau setiap probe, tidak hanya apakah tes itu menjangkaunya. ([#2515](https://github.com/propensive/soundness/pull/2515))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Alat
+
+@ 0 2 0 032365459579839111bb69a820ab1390
++ - Notifikasi [kompiler](../soundness/modules/compiler.md) membawa kode bolt Proscala, yang diaktifkan oleh `scalacOptions.boltCodes`. ([#2512](https://github.com/propensive/soundness/pull/2512))
++ - Sebuah `Classfile` dan bytecode metode-metodenya memunculkan `Classfile.Error`, alih-alih melempar eksepsi. ([#2520](https://github.com/propensive/soundness/pull/2520))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 3 0 1632af47ed7f453c086f49873b5c8a29
++ - Sigillate, pustaka baru, menandatangani, mengenkripsi, dan memverifikasi token [JOSE](../soundness/modules/jose.md) (JWS, JWE, JWK, dan JWT), dengan memilih algoritma berdasarkan tipe kuncinya. ([#2530](https://github.com/propensive/soundness/pull/2530))
++ - Orthodoxy memverifikasi token ID OpenID Connect. ([#2530](https://github.com/propensive/soundness/pull/2530))
++ - Chatelaine, pustaka baru, adalah sisi relying party dari [WebAuthn](../soundness/modules/webauthn.md), untuk masuk dengan passkey. ([#2530](https://github.com/propensive/soundness/pull/2530))

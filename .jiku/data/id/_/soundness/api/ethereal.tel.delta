@@ -1,0 +1,1618 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 056c57bc4ef7bf5506a0d19322e2ba39
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1cd070e7e6856e821e25c6f6561fc98c
++ info   aplikasi baris perintah yang di-daemon-kan: satu JVM hangat melayani setiap invokasi melalui peluncur native
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 094b1663d30bbd2106dc2822098a8983
++     _Ethereal_ mengubah aplikasi baris perintah menjadi sebuah **daemon**: JVM yang dimulai
++     pada invokasi pertama dan tetap berjalan, sehingga setiap invokasi berikutnya dikirimkan
++     kepadanya oleh sebuah **peluncur** native kecil dan kembali secepat alat native, dengan
++     biaya startup JVM dan pemanasan kompiler just-in-time-nya dibayar sekali, bukan pada
++     setiap eksekusi. Kode aplikasinya sama dengan kode CLI biasa: body sebuah blok
++     `application`, yang dibungkus dalam `cli` sebagai gantinya.
+
+% 2 1 0 1dd141755db302680a80b90fcbf43d75
+
+% 3 1 0 09ba168a1aa797dc0ad97e45fd22a0dc
+
+% 4 1 0 0370b28a3281ffcc0db58d694d6d9575
+
+% 5 1 0 1466603a795504f006a7c95689d1905c
+
+% 7 1 0 1187a29642ba00cf00485f2af9d470ca
+
+% 8 1 0 138f34899bd26cbb1394297dd19133ce
+
+% 9 1 0 192f59ba094d137916b61d42409da0de
+
+% 10 1 0 17bb1afae4ea1b7d0fb8f3e22abd56ce
+
+% 12 1 0 066bbd17daaa269e0a955b019af44fcc
+
+% 13 1 0 0f8e0627f0ee786c0ec5ff12a74cd3ab
+
+% 14 1 0 0a29c91b98467a37109c6b43db6de4c8
+
+% 0 1 0 1135438ce87c7c5f098050a294733649
+
+% 1 1 0 1186081b12d6a74a1622b23bd12c83d9
+
+% 2 1 0 1e66fc695cf9d6eb1952e4953757c3d6
+
+@ 0 11 0 0447c687c3b9ba981688a3c0dae838a4
++     Yang berbeda adalah model prosesnya. `application` biasa adalah satu proses per invokasi,
++     dan argumen, lingkungan, direktori kerja, stream standar, serta sinyalnya adalah milik
++     proses itu sendiri. Di bawah `cli`, satu proses — daemon — melayani banyak invokasi
++     sekaligus, dan *tak satu pun* dari hal-hal itu bersifat global: setiap invokasi tiba
++     pada koneksinya sendiri, dengan argumennya sendiri, `Environment`-nya sendiri, direktori
++     kerjanya sendiri, stdin, stdout dan stderr-nya sendiri, status keluarnya sendiri dan
++     sinyalnya sendiri, semuanya diteruskan oleh peluncur dan semuanya dibaca melalui
++     `arguments`, `Out`, `Err`, `Exit`, `trap` dan `Environment` yang sama dengan yang dipakai
++     aplikasi biasa. `println` milik Scala sendiri menulis ke `System.out` milik daemon, yang
++     tidak menjangkau pengguna mana pun: output melewati `Out` dan `Err`, yang me-resolve
++     `Stdio` milik invokasi, dan pustaka yang menulis ke `System.out` dialihkan dengan
++     `Stdio.divert`, yang mengikuti thread dan tugas-tugas yang di-spawn di bawahnya, bukan
++     JVM.
+
+@ 0 13 0 1b04aee981e01c531655ac7a21b4ed85
++     Peluncurnya adalah runner Rust yang dipublikasikan oleh `propensive/xek`
++     (`curl -fsSL https://propensive.dev/xek | sh` memasangnya), dan `xek build mytool.jar`
++     menggabungkan stub platform, sebuah rekaman konfigurasi, dan JAR aplikasi menjadi satu
++     executable. Satu invokasi executable itu adalah satu koneksi ke daemon melalui Unix
++     domain socket, yang membawa dokumen-dokumen BinTEL dengan skema TEL `ethereal-launcher`
++     (`Launcher.schemaText`, sumber daya `ethereal/ethereal-launcher.tel`): dokumen `init`
++     berisi argumen, lingkungan, direktori kerja, pengguna, flag terminal, dan deskriptor
++     milik invokasi, kemudian chunk-chunk `data` dari setiap stream di bawah kredit per
++     stream, `signal`/`signal-ack`, `mode`, `run`/`exited` dan `closed`, hingga
++     `exit-status` dari daemon mengakhiri sesi. Setiap dokumen membawa signature 33 byte milik
++     skema, sehingga peluncur dan daemon yang dibangun dengan kontrak berbeda saling menolak
++     pada dokumen pertama, alih-alih saling salah membaca; `Launcher.Message` adalah enum yang
++     mencerminkan skema itu, dan `Launcher.encode`/`Launcher.decode` adalah codec-nya.
+
+@ 0 16 0 1417c38defe346dc06c6fae205e131b7
++     **Daemon** dimulai oleh peluncur dengan lingkungan tersanitasi miliknya sendiri, di `/`,
++     di bawah umask `077`, sehingga tidak ada keadaan daemon yang bergantung pada siapa yang
++     kebetulan memulainya: kode yang membaca `environments.javaBaseEnvironment` atau
++     `workingDirectories.javaBaseWorkingDirectory` melihat keadaan itu, bukan keadaan milik
++     invokasi. Lingkungan dan direktori kerja milik invokasi itu sendiri adalah given
++     `environments.daemonClientEnvironment` dan
++     `workingDirectories.daemonClientWorkingDirectory` (diimpor berdasarkan nama —
++     `import soundness.*` tidak mengimpor given), dan lingkungan yang dipakai untuk
++     meluncurkan daemon itu sendiri adalah `DaemonEnvironment`, given
++     `environments.daemonEnvironment`. Daemon menyimpan keadaannya di bawah
++     `$XDG_RUNTIME_DIR/<name>/` (atau state home): sebuah `socket`, berkas `pid`, berkas
++     `build` yang mencatat peluncur asal daemon dimulai, dan berkas `acceptance` yang menamai
++     skema yang dipakainya; daemon mencatat `DaemonLogEvent` ke syslog di bawah `ethereal`,
++     mempensiunkan dirinya setelah enam jam menganggur, bila sebuah berkas keadaan dihapus,
++     bila peluncurnya dibangun ulang, atau bila diminta, dan subperintah bawaan `'{admin}'`
++     melaporkan pid-nya (`pid`), mengakhirinya (`kill`) atau mengurasnya (`shutdown`: tidak
++     ada invokasi lebih lanjut yang dilayani, invokasi yang sedang berjalan diselesaikan, lalu
++     daemon keluar). Tetapkan `ETHEREAL_DEBUG=1` di shell agar peluncur menelusuri apa yang
++     dilakukannya ke stderr.
+
+@ 0 8 0 058b0cdab6938a88148db22f10be6d9a
++     Di dalam blok, `resident` adalah handle invokasi atas daemon, sebuah `Resident`: stream
++     mana yang merupakan terminal (`cliInput`, `cliOutput`, `cliError`), nama yang dipakai
++     untuk memanggil executable, umask, ukuran terminal saat ini, `bus` pesan bertipe di
++     antara invokasi-invokasi yang konkuren, blok `cooked` dan `concealed` yang meminta mode
++     terminal kanonis kepada peluncur, `terminal` untuk menjalankan editor atau `sudo` di
++     terminal klien, dan `retire()` untuk menguras daemon. `Installer.install` menyalin
++     executable ke `PATH`, dan `Upgrade` menyiapkan pengganti bertanda tangan yang diverifikasi
++     peluncur dan dipasang di tempatnya pada awal invokasi berikutnya, tanpa mengganggu
++     klien-klien daemon yang sedang berjalan.
+
+@ 0 7 0 19b1a5d1c0b794a01f7a3870089a9403
++     Pustaka ini adalah satu set sumber, `ethereal.core`, untuk JVM; ia dibangun di atas
++     `exoskeleton` (mesin CLI: `Cli`, `Executive`, `arguments`, `execute`, `Help`), `coaxial`
++     (domain socket), `stratiform` (protokol BinTEL), `surveillance` (mengamati berkas-berkas
++     keadaan), `galilei`, `guillotine`, `profanity` dan `turbulence`. Set sumber kedua,
++     `ethereal.example`, memuat titik masuk `run` dan `fixture` yang dipakai tes dan tutorial.
++     Semuanya diekspor ke payung `soundness`, dan paket pilihan `environments` dan
++     `workingDirectories` bergabung dengan paket milik payung sendiri.
+
+% 0 1 0 0e061a3fa7b2d06d12605d986a235875
+
+% 0 1 0 0a62337f801f53a70065f038ab643aa2
+
+% 0 1 0 0cbbe490b6f76ec9138d91f21a26c8b6
+
+% 0 1 0 0617736c3b31639710ab6ae532f58561
+
+% 0 1 0 19d85e7a1e11b43604e88c751eb60ee6
+
+@ 0 1 0 0b4be2c42650d47e01e5828838903a6f
++ entry .cli   menjalankan body sebagai daemon: satu JVM yang tetap berjalan, melayani setiap invokasi peluncur pada koneksinya sendiri
+
+% 1 1 0 1a7ffda3d67aed571cc66d0a9b511394
+
+@ 0 9 0 1ed23e248120447e1705aadf77f8e035
++       `cli` adalah padanan `application` yang di-daemon-kan: body yang sama, struktur
++       pelengkapan yang sama, dan `execute`, `arguments`, `Out` serta `Exit` yang sama, tetapi
++       dijalankan oleh proses yang tetap berjalan dan melayani setiap invokasi executable
++       hingga ia pensiun. Ia tidak menerima argumen sendiri — peluncur meneruskan argumen,
++       lingkungan, direktori kerja, stream standar, ukuran terminal, dan sinyal milik invokasi —
++       dan blok dijalankan sekali per koneksi klien, dengan `Resident over bus` milik invokasi,
++       `Interface` milik executive (`Cli`), `Environment`-nya, dan sebuah `Monitor` sebagai
++       nilai kontekstual, sehingga `resident`, `arguments`, `execute`,
++       `Environment[Text](t"HOME")` dan `task` semuanya ter-resolve di dalamnya.
+
+% 2 1 0 113a1387f163c5b91f60067f2c94c579
+
+% 3 1 0 10235eb385f2eab201268197cb12fb3c
+
+% 1 1 0 196763793b32db02032b83bb4b7efc71
+
+@ 0 1 0 0bc35960eb1a6b281828c532651f8200
++         label Aplikasi baris perintah biasa
+
+% 1 1 0 14d81defea7e368c1113f8119bedec4e
+
+% 2 1 0 082bef5c54688db81863e54023fc7d6f
+
+% 4 1 0 0dc6f67ee07c27c21512b9d8a8872e01
+
+% 5 1 0 06ebe32c52b9dda7007d5f68eb9ba191
+
+% 6 1 0 0bef36cbefe69c59098bed7bfacee5e5
+
+% 7 1 0 19de36845bec704702ba56534f625a38
+
+% 9 1 0 061b41740448234306fc4a82d62078c7
+
+% 0 1 0 14b9227aa498132317b3b55d44cd55bd
+
+% 1 1 0 136a1a9266ba28f20d03424d2ef88689
+
+% 2 1 0 16f9ded4702b3b7512bc117caaded41d
+
+% 3 1 0 07bb325edd1c28f41dabab0fb41c8cae
+
+% 4 1 0 0cfb7a90e1cba44b15869fecc46389ef
+
+@ 0 1 0 141cffdc7d8cecd80fbe63aa20c84852
++         label Body yang sama, tetap berjalan: `cli` sebagai pengganti `application`
+
+% 1 1 0 0792ab4ea12f514c06f1ef0aab818e0e
+
+% 2 1 0 1e56ceeced7f829e042322ab01a16aac
+
+% 4 1 0 17092bc4c5951c8d14a62a237454a151
+
+% 5 1 0 0c2eb30042d9fa08014c588380887921
+
+% 6 1 0 10a2c753d3d244950401b60d99079e6e
+
+% 7 1 0 1f2239a5a467004a1bb145d1ddb7f27f
+
+% 9 1 0 0a1169af22ccdc2311d65b178f856ead
+
+% 10 1 0 13022d9f3a67e66703a95d156504974a
+
+% 11 1 0 0a9a0fd8b626dca40f110e883b11f4d6
+
+% 2 1 0 020c52e3298a905e1f508018ec71e9df
+
+% 3 1 0 168f3c8e3655688c067c4df22137bd1e
+
+% 4 1 0 15a3dff6dbc2c7ff131be1a28f9be02b
+
+@ 0 1 0 192b25e0b0c43fd21dd5ecaf0a40b9fc
++         label Apa yang diketahui invokasi tentang kliennya, melalui `resident`
+
+% 1 1 0 1c14f6f9c802ed5204bc94072e752696
+
+% 2 1 0 0a3d48b66e8bae970c4f37e29ab61579
+
+% 4 1 0 170db18c8b6d10f20ef1bc4a5f7aacea
+
+% 5 1 0 12ec38e4d7af24c51ffb842aeec86448
+
+% 6 1 0 11368cbe75ed4f801f43c597ee43de97
+
+% 7 1 0 117d8b5203e964421c1820f7872bb628
+
+% 9 1 0 1862a5de0200678e093407f0a68d29be
+
+% 10 1 0 044d227767c427b411350221f7a6a62b
+
+% 11 1 0 1449f90b78e446a204151ee322256cc8
+
+% 0 1 0 16a3fb1b0d8ed65b080f95ed50589537
+
+% 0 1 0 0d95e6b69489f05e17c83923d9ef94bc
+
+% 0 1 0 0680d2fcf2b97e811fee575a94d6203e
+
+% 1 1 0 1b16da8b0cefb45804d54fb997330962
+
+% 2 1 0 134a955fb5bcae2212831bda88afea82
+
+@ 0 1 0 0e0db99c8b4b10141954340f4f578fd3
++         label Bus bertipe di antara invokasi-invokasi daemon yang konkuren
+
+% 1 1 0 06817cfabb5dccb316515f84d53ab8e3
+
+% 2 1 0 1840479683d14c181d5325b82c51ac13
+
+% 4 1 0 06869070e8589a7e0511f80eacede402
+
+% 5 1 0 0bb7b500632b5fa201a7d6fd86aa2ae6
+
+% 6 1 0 1ffbb5dd479822961a4222ffb05bd23e
+
+% 7 1 0 04c62ed1e94e258c1b0f1a3e345482fa
+
+% 0 1 0 179a94d0634727f80468eeb81fa8e565
+
+% 0 1 0 0f64eee0d043e81a14dc61009cccb155
+
+% 2 1 0 0dff69b1286239941680e2f33dd8a7d7
+
+% 0 1 0 1f1920d750b6da0611198783873a6dfe
+
+% 1 1 0 171a66ec35fd809802815031a5ae8c8b
+
+% 0 1 0 0744bf5df021563a0f6fb35083300322
+
+% 1 1 0 0d322f2feeb557f91bd4d387397e80ad
+
+% 2 1 0 00f298891c0e70d00a013f732fcaa511
+
+% 1 1 0 1d0872aa195bc1e90f7bf2c14e2bf418
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 9 0 059e22eb0633b1a20fd1b4c9e3cfda43
++       Argumen tipe `bus` adalah tipe pesan yang dipertukarkan invokasi-invokasi daemon
++       melalui `resident.bus` dan `resident.broadcast`; ia `Matchable` dan dibiarkan tidak
++       diterapkan untuk daemon yang tidak mempertukarkan apa pun. Nilai kontekstual yang
++       diperlukan `cli` sama dengan milik `application` — sebuah `Executive`
++       (`executives.completionsExecutive` untuk pelengkapan tab, satu-satunya executive yang
++       dapat menghasilkan pohon `resident.help()`), sebuah `Interpreter`, sebuah `Threading`
++       dan sebuah `Backstop` — ditambah sebuah `Watcher`, yang dipakainya untuk mengamati
++       berkas-berkas keadaannya (bawaannya berasal dari objek pendamping `Watcher`). Blok
++       berjalan pada tugas milik koneksi, sehingga hanya boleh menangkap kapabilitas yang
++       *tahan lama* — monitor, logger, dan stream standar milik daemon; sumber daya eksklusif
++       dibuka dan dimiliki di dalam blok.
+
+@ 0 11 0 0db5f04d04ae9af2113b893e80b30ff3
++       Invokasi pertama memulai daemon: peluncur memulai JVM dengan properti `ethereal.name`
++       (nama executable), `ethereal.script` (path-nya), `ethereal.user.id`/`ethereal.user.name`,
++       `ethereal.startTime`, `build.id` dan `ethereal.environment=stdin`, dan `cli` membaca
++       `DaemonEnvironment` dari input standarnya, menulis berkas `acceptance`-nya, mem-bind
++       socket, menulis berkas `build` dan `pid` (peluncur menunggu keduanya sebelum terhubung),
++       dan memulai tugas yang mengamati berkas-berkas itu dan peluncur itu sendiri, sehingga
++       berkas keadaan yang terhapus atau executable yang ditulis ulang segera mengakhiri daemon,
++       alih-alih membiarkannya terus melayani no-op yang rusak. JVM yang dijalankan
++       tanpa peluncur — `java -jar mytool.jar` — tidak memiliki `ethereal.name`, mencetak
++       _This application must be invoked through its XEK launcher_ dengan baris `xek build`
++       yang perlu dijalankan, dan keluar dengan status 1.
+
+@ 0 7 0 1f86507955f52d8c17c218df09db895d
++       Setiap koneksi kemudian dibuka dengan satu `Launcher.Message`: `Init` memulai sebuah
++       `Session` dan menjalankan blok dengan `Resident` yang dibangun untuknya; `Shutdown`
++       menguras daemon; `Verify` menjawab apakah berkas peluncur masih memiliki konten yang
++       menjadi asal daemon dimulai, dan menguras daemon bila tidak; dokumen dengan skema lain
++       dicatat sebagai `DaemonLogEvent.ProtocolMismatch` dan koneksinya ditutup, dan pihak lawan
++       yang bukan pemilik socket, atau `Init` dari pengguna lain, ditolak (`PeerRefused`).
++       Invokasi yang tiba ketika daemon sedang dikuras ditolak dengan status keluar 2.
+
+@ 0 11 0 0a9fedaab3db1b000636f2d73719e4cc
++       Apa pun yang dilakukan blok, sesi berakhir dengan sebuah status keluar: `Egress.Error`
++       (penulisan ke stream yang pembacanya sudah pergi, `mytool | head -1` setelah `head`
++       keluar) mengakhiri invokasi dengan status 141, seperti `SIGPIPE` mengakhiri sebuah
++       proses; throwable lain apa pun — termasuk `java.lang.Error` — dicatat sebagai
++       `DaemonLogEvent.Failure` dan diserahkan kepada `Backstop`, yang melaporkannya di stderr
++       milik invokasi dan memilih statusnya. Daemon pensiun setelah enam jam menganggur
++       (`DaemonLogEvent.IdleTimeout`), dan pengurasan — dari `'{admin}' shutdown`, putusan
++       basi, atau `resident.retire()` — menunggu invokasi yang sedang berjalan, paling lama tiga
++       puluh detik, lalu keluar. Argumen dan entri lingkungan yang bukan UTF-8 yang valid tiba
++       dengan U+FFFD di tempat byte-byte yang bermasalah, sebagaimana JVM sendiri akan
++       menyerahkannya, dan byte aslinya adalah `resident.rawArgument` dan
++       `resident.rawEnvironment`.
+
+% 1 1 0 16de7a40dc1091ed1ca1b1e7d9ab30ed
+
+% 1 1 0 0125474b7720626e1bc8d67de743cd7e
+
+% 1 1 0 1590f76bfd6415920e07ae1041e4f4a6
+
+% 0 1 0 1cbb8b9d5ba260de1002e0eaf0af00e1
+
+% 0 1 0 0fbbebc6556549f00bd2c4fc280257ef
+
+@ 0 5 0 08935edc7d73836e052222c701e7c44e
++ entry .resident   `Resident` milik invokasi, handle atas daemon yang melayaninya, di dalam blok `cli`
++     `resident` men-summon `Resident over bus` yang disediakan `cli` untuk invokasi saat ini,
++     sehingga `resident.cliInput`, `resident.invokedAs`, `resident.cooked`,
++     `resident.broadcast` dan seterusnya terbaca secara alami di dalam blok. Ia adalah
++     kapabilitas, sehingga hasilnya mempertahankannya: ia tidak dapat disimpan melewati
++     invokasi atau diberikan kepada invokasi lain.
+
+% 2 1 0 19d1fd7b2f5bf9451dd8ee6173f7c126
+
+% 3 1 0 143651ed23ea923808c2670a504852e1
+
+% 4 1 0 0ef54f73748fbfcd0c9cc4bfd99aec3d
+
+% 5 1 0 0ff35aeed836a3f11aa873f9d197c27b
+
+% 7 1 0 124f72a6669fc9d909c5a30836e20b51
+
+% 8 1 0 0673885743aab533099acabf9cbce21e
+
+% 9 1 0 087f5485e47570920f9efa6ba7ef1371
+
+% 10 1 0 19ee806eadf3e4ab1e5abadae15e87a9
+
+% 12 1 0 00d25f3b303935b21f24fd58f288b351
+
+% 13 1 0 03ec2b7a0e9d3f0c1bed44c3a80e5c3c
+
+% 14 1 0 17600cdc40b0cae31c59d9264b905bb5
+
+% 0 1 0 193d8d4eefb4ddbc1ce55eaf523b30af
+
+% 1 1 0 1d1c3cbd2cd922db0c88ca1ba0aa7169
+
+% 2 1 0 0c4892d63c514f6f1bb0814d81fdbacd
+
+@ 0 1 0 0ee2c3d0b9ddfe6d00ca1bd34874452c
++ entry .Resident   handle invokasi atas daemon: apa yang diberitahukan peluncur tentang klien, dan kendali-kendali daemon
+
+% 1 1 0 00623f18cd702eaa14ddaac7959e2de7
+
+@ 0 6 0 01c9296b594530b00edc5b9bc605b283
++       `Resident` adalah kapabilitas yang dibangun `cli` untuk setiap invokasi dan di-summon
++       `resident` di dalam blok. Ia memuat semua yang diketahui daemon tentang klien — yang
++       hanya dapat diketahuinya dari dokumen `init` milik peluncur, karena daemon memegang
++       socket, bukan proses klien — bersama kendali-kendali milik daemon sendiri: bus pesan
++       bertipe di antara invokasi-invokasi yang konkuren, permintaan mode terminal dan
++       permintaan menjalankan di terminal yang dikirim kembali melalui sesi, dan `retire()`,
++       yang menguras daemon.
+
+% 2 1 0 16337afc43092d48129d0ba9504d3030
+
+% 3 1 0 012d88f32567d757061588819f013db7
+
+% 4 1 0 0e84a0f82013872d1c498136e840f725
+
+% 5 1 0 08463a5c8e639e7610851e03fec52329
+
+% 7 1 0 0418033a46c7f8330884745830c44060
+
+% 8 1 0 1ba67e9fc7fc4de7089bb0a700796073
+
+% 9 1 0 10858e52f991d002115584fdcd4ba906
+
+% 10 1 0 164a16e5c7a6a87b0e751e41c2b199eb
+
+% 12 1 0 196cbbc986aea47a1e7c3e31ce5692cc
+
+% 13 1 0 0c29253214d6cf7c1733344363d956d8
+
+% 14 1 0 0272f7dd9c4f29b216a8c62c679fd588
+
+% 0 1 0 111060f4a0fe5ea91c0bfb0fb441e5fe
+
+% 0 1 0 1bbfd5271465aba31abc1e9907c21813
+
+% 0 1 0 08cf5df4c74e4fe60c49b739ca5790ef
+
+% 0 1 0 0620f51defe09c881f52abf435b6b5bf
+
+% 0 1 0 15dcf910ff8972d31c3ebef3a9cc775c
+
+% 0 1 0 11b4fbb3cbac28de1a806ae03dd7b834
+
+% 2 1 0 15f87bc34c9b870a1997aa843275a295
+
+% 3 1 0 039b2eb04fe0e76f15a72cc7099b4036
+
+@ 0 7 0 199902a238edcbdd0fa6223920fc193e
++       Ia adalah sebuah `Entrypoint` (`#script`, `#executable`, `#retire`), sebuah
++       `Umask.Provider` (`#umask`-nya adalah yang diterapkan pustaka sistem berkas pada apa pun
++       yang dibuat invokasi) dan sebuah `Fdtable.Provider` (`#fdtable`-nya adalah cara
++       `/dev/stdin` atau `/dev/fd/63` dari `mytool <(…)` membuka deskriptor milik *klien*, yang
++       dibawa melalui sesi, alih-alih milik daemon sendiri). Anggota tipe `#Transport` adalah
++       tipe pesan bus, ditulis `Resident over Message`; tipe yang disediakan `cli[Message]`.
++       Sebagai kapabilitas eksklusif, ia tidak dapat disimpan melewati invokasi.
+
+@ 0 4 0 01d62b568191a569171b3ee6e413a0f8
++       Sebagian besar parameter konstruktornya adalah `val` publik yang diisi daemon dari
++       dokumen `init`; thunk-thunk di antaranya (`#shutdown`, `#helpThunk`, `#setMode`, `#run`,
++       `#sizeThunk`) adalah kait mentah di balik `#retire`, `#help`, `#cooked`, `#terminal`
++       dan `#windowSize`, yang merupakan metode yang semestinya dipanggil.
+
+% 1 1 0 1d0b26d6244456a2008fa24576efa349
+
+% 1 1 0 1869cb6cdb87dcf20e71c8116e0be18e
+
+% 0 1 0 048901eb78408994046451246fbe4a6e
+
+% 0 1 0 06cb0d549e867cb71832c928104f8307
+
+@ 0 7 0 06ce493e0628ea0b02ac7b2dce655f1a
++   entry #Transport   tipe pesan yang dipertukarkan invokasi-invokasi daemon ini melalui bus
++       Abstrak, dibatasi oleh `Matchable`, dan ditetapkan oleh argumen tipe untuk `cli`: di
++       dalam `cli[Message]`, resident-nya adalah `Resident over Message`, sehingga
++       `#broadcast` menerima sebuah `Message` dan `#bus` menghasilkannya. Daemon tanpa argumen
++       tipe tidak mempertukarkan apa pun.
++   entry #bus   pesan-pesan yang disiarkan oleh invokasi-invokasi lain milik daemon, saat tiba
++       Sebuah `Chain[Transport]` yang tumbuh saat invokasi lain memanggil `#broadcast`:
++       membacanya memblokir hingga pesan berikutnya. Siaran milik invokasi itu sendiri tidak
++       dikirimkan kepadanya.
+
+% 2 1 0 1b76ba48a25eaada0161b9864c53af7c
+
+% 3 1 0 024105e7fe0b8f1d0fc641cb774be860
+
+% 4 1 0 001442c655f8b4f20dc353a6ba7d4c43
+
+% 5 1 0 09354f5a6a6f4da019fe8d3354d8a97d
+
+% 7 1 0 15f9370095ce9ce505f70c6e8488d0fc
+
+% 8 1 0 0fc8c7319a40c9201c6e5687e7e5db72
+
+% 9 1 0 0911b1c98d7bb9be1a5381570ff9f283
+
+% 10 1 0 1624780318500f391b8435d5e6584650
+
+% 0 1 0 13c480d646110f1313a35ce6fab9ad30
+
+% 0 1 0 00d10b82d2435fd90648bb39d93e748b
+
+% 2 1 0 0029d6d2a696fcc9176f502de28b6fc4
+
+% 0 1 0 162188eb6b41edaa11e6d65aaec04127
+
+% 1 1 0 18024a47fb045499101570c204cbab72
+
+% 0 1 0 1a275177d219fa5d1cfaabca4d5782ff
+
+% 0 1 0 14aee964dc17e2cf1ca13474cf7a8c6c
+
+% 2 1 0 02ec42a43d28b8b11935c50391332c1e
+
+% 3 1 0 0d0ef454b26f0c6e09f519b230c33e0a
+
+@ 0 74 0 1be0a5ef0f7766300b755f97b5499dc0
++   entry #broadcast   mengirim pesan ke setiap invokasi lain dari daemon
++       Mengantarkan pesan ke `#bus` milik setiap invokasi yang sedang terhubung kecuali milik
++       pengirim. Dengan cara inilah `watch` yang sedang berjalan mengetahui bahwa invokasi lain
++       baru saja mengubah konfigurasi.
++   entry #retire   meminta daemon berhenti setelah invokasi ini selesai
++       Daemon berhenti menerima invokasi, membiarkan invokasi yang sedang berjalan selesai
++       (paling lama tiga puluh detik), lalu keluar; invokasi berikutnya memulai daemon baru.
++       Subperintah `'{admin}' shutdown` melakukan hal yang sama dari shell. Metode ini
++       meng-override `Entrypoint#retire`, yang tidak melakukan apa pun untuk aplikasi biasa,
++       sehingga alat yang ditulis terhadap `Entrypoint` bekerja di bawah keduanya.
++   entry #shutdown   thunk yang dipanggil `#retire`: pengurasan daemon
++   entry #pid   pid proses klien, sebagaimana dilaporkan peluncur
++       Pid proses *peluncur* yang melayani shell pengguna, bukan pid daemon; pid ini menjadi
++       kunci tabel klien terhubung milik daemon, dan dibawa oleh `DaemonLogEvent.Init` dan
++       `CloseConnection`.
++   entry #cliInput   apakah stdin klien berupa terminal atau pipe
++       Sebuah `Terminus`: `Terminal` ketika peluncur melaporkan stdin terhubung ke terminal,
++       `Pipe` jika tidak. Daemon tidak dapat mengetahuinya sendiri — stream-nya adalah socket
++       peluncur — sehingga ini adalah laporan peluncur dan bukan yang lain. `#cooked` dan
++       `#concealed` adalah no-op kecuali nilai ini `Terminal`.
++   entry #cliOutput   apakah stdout klien berupa terminal atau pipe
++       Dilaporkan terpisah dari stdin, karena keduanya memang berbeda: `mytool > file` yang
++       dijalankan dari terminal memiliki stdin pada terminal dan stdout pada berkas. Ketika stdout
++       bukan terminal, `Termcap` milik invokasi tidak memiliki lebar, sehingga tidak ada yang
++       dibungkus.
++   entry #cliError   apakah stderr klien berupa terminal atau pipe
++   entry #executable   path executable peluncur yang dijalankan invokasi
++       Field `script` dari dokumen `init`, sebagai `Path on Local`: path kanonis executable itu.
++       `Installer.install` menyalin berkas ini ke `PATH`.
++   entry #script   nama executable, sebagaimana diberikan kepada daemon
++       Properti `ethereal.name` yang dipakai peluncur untuk memulai daemon: nama perintah, yang
++       juga menamai direktori keadaan dan direktori data milik daemon.
++   entry #startTime   kapan daemon dimulai, dalam milidetik epoch
++       Dari properti `ethereal.startTime`, atau dari jam JVM ketika tidak ada peluncur.
++       `#started` dan `#uptime` membacanya sebagai nilai bertipe.
++   entry #helpThunk   thunk di balik `#help`: pohon bantuan milik executive, atau `Unset`
++   entry #setMode   hook di balik `#cooked` dan `#concealed`: meminta mode `Tty` kepada peluncur
++       Mengirim `Launcher.Message.Mode` melalui sesi. Hanya peluncur yang dapat mengubah terminal
++       klien, dan peluncur yang stdin-nya bukan terminal miliknya mengabaikan permintaan itu.
++       Utamakan `#cooked` dan `#concealed`, yang memulihkan mode raw sesudahnya.
++   entry #run   hook di balik `#terminal`: sebuah perintah, argumennya, dan sebuah direktori, menjadi status akhirnya
++   entry #invokedAs   nama yang dipakai untuk memanggil executable: `argv[0]` sebagaimana diberikan pemanggil
++       `Unset` di bawah peluncur yang tidak melaporkannya. Satu executable yang dipasang dengan
++       beberapa nama melalui symbolic link dapat melakukan dispatch berdasarkan nilai ini,
++       sementara setiap alias berbagi satu daemon yang sudah hangat; path-nya sebagaimana ditulis
++       pemanggil, jadi ambil segmen terakhirnya untuk nama polosnya.
++   entry #sizeThunk   thunk di balik `#windowSize`: ukuran terminal sebagaimana terakhir diukur
++   entry #umask   mask pembuatan berkas milik invokasi, jika dilaporkan peluncur
++       Sebuah `Umask` galilei, di-parse dari field oktal `umask` dalam dokumen `init`. Melalui
++       `Umask.Provider`, pustaka sistem berkas menerapkannya pada apa pun yang dibuat invokasi,
++       sehingga berkas yang dibuat daemon memiliki mode yang akan diberikan shell klien, bukan
++       `077` milik daemon sendiri.
++   entry #fdtable   tabel deskriptor klien, untuk path yang menamai sebuah deskriptor
++       Sebuah `Fdtable` yang dirujuk pustaka sistem berkas sebelum membuka apa pun: `/dev/stdin`,
++       `/dev/stdout`, `/dev/stderr`, `/dev/fd/N` dan `/proc/self/fd/N` menamai deskriptor
++       *milik klien* — stream sesi itu sendiri untuk 0, 1 dan 2; berkas biasa di balik sebuah
++       deskriptor melalui path aslinya; pipe seperti `mytool <(…)` yang dibawa sebagai stream
++       begitu peluncur dimintai — dan deskriptor yang tidak diumumkan klien tidak menamai apa
++       pun, apa pun isi tabel milik daemon sendiri pada nomor itu. `Unset` tanpa peluncur.
++   entry #raws   byte native dari setiap argumen, entri lingkungan, atau direktori kerja yang teksnya kehilangan sesuatu
++       Rekaman `Launcher.Raw` dari dokumen `init`: kosong dalam kasus biasa, ketika setiap nilai
++       merupakan UTF-8 yang valid. `#rawArgument`, `#rawEnvironment` dan `#rawWorkingDirectory`
++       mencarinya.
++   entry #windowSize   ukuran terminal klien sebagai (kolom, baris), sebagaimana terakhir diukur peluncur
++       Diukur saat koneksi dan lagi pada setiap `WINCH` dan `CONT`, sehingga nilainya hidup;
++       `Termcap` milik invokasi membaca pengukuran yang sama, sehingga tabel dan teks yang
++       dibungkus pas dengan terminal sebagaimana keadaannya sekarang. `Unset` ketika stdout klien
++       bukan terminal, atau tidak ada ukuran yang dilaporkan.
++   entry #cooked   menjalankan blok dengan terminal klien dalam mode kanonis, dengan echo
++       Peluncur memasukkan terminal ke mode raw sebelum terhubung, agar tekanan tombol dapat
++       diteruskan ke sesi interaktif; itu keliru untuk perintah yang hanya menginginkan satu
++       baris input, karena tidak ada echo dan Backspace tiba sebagai byte di dalam baris.
++       `cooked` meminta mode kanonis kepada peluncur selama blok berjalan — driver terminal lalu
++       menyediakan echo dan penyuntingan baris — dan memulihkan mode raw sesudahnya, dalam
++       `finally`. No-op ketika `#cliInput` bukan terminal, dan diam-diam tidak berpengaruh di
++       bawah peluncur yang terlalu lama untuk menawarkan kanal kontrol.
+
+% 2 1 0 15e324fb2d682549032fa0d4d813d76a
+
+% 3 1 0 0b2a3fdeb2608e0205a0286646c9ebbe
+
+% 4 1 0 1affdc3ce9ce74751183cec0a915815b
+
+% 5 1 0 1e9d0b7d64daa0fb1348f927a8a84c5f
+
+% 7 1 0 162d789a7dc434ef195131f5f67cca98
+
+% 8 1 0 07cae91c76fb2ccd156cb1ad3dc9bcd1
+
+% 9 1 0 0c2632634853399d18202bb6709f6710
+
+% 10 1 0 11a427ddd6d161c00ae86ecb1b3bd8c0
+
+% 12 1 0 1f78bdb23125e3fe0cf6cdfe0b62e4a6
+
+% 0 1 0 0c88ac1c1f2fef7e0fa77c260c1d4924
+
+% 1 1 0 06dcd2230c4ac5410014d8af6376b9a5
+
+% 0 1 0 14ff90ba9d3e658b0402cba3ef272a61
+
+% 0 1 0 1aec06132a346e4e057c751053ff8852
+
+% 0 1 0 138bff2b59c8e5cd1dd5a46f79562c32
+
+% 0 1 0 1002a9c25a85f1a11ebca16707cc4429
+
+% 1 1 0 1f869170c6ceba800150eb133b1b6710
+
+% 2 1 0 0eed422ce40344f10ac5f7f7af8001c0
+
+@ 0 13 0 0ba6d801fe3ac0270423ba231f7d4bc8
++   entry #concealed   menjalankan blok dalam mode kanonis tanpa echo apa pun: cara membaca kata sandi
++       Seperti `#cooked`, dengan penyuntingan baris dari driver terminal tetapi tanpa echo, selama
++       blok berjalan; mode raw dipulihkan sesudahnya. No-op ketika stdin bukan terminal.
++   entry #terminal   menjalankan perintah pada terminal klien, dan memberikan status akhirnya
++       Untuk editor, pager, `ssh` atau `sudo`: program yang membutuhkan terminal, yang tidak dapat
++       dijangkau proses daemon karena terlepas dari terminal mana pun. Peluncur berhenti
++       meneruskan input terminal dan menahan output invokasi, memulihkan keadaan terminal yang
++       tersimpan, menjalankan perintah dengan lingkungan dan stream standar milik klien — di
++       `pwd` jika diberikan — dan, ketika perintah berakhir, mengembalikan terminal lalu
++       melaporkan statusnya: kode keluar, 128 ditambah sinyal yang membuatnya mati, atau 127 jika
++       perintah tidak dapat dijalankan, yang juga merupakan jawabannya ketika stdin klien bukan
++       terminal. Satu perintah berjalan pada satu waktu. Outputnya menuju terminal, bukan
++       invokasi; untuk menangkap output sebuah program, jalankan di proses ini dengan
++       `sh"…".exec`.
+
+% 2 1 0 0d1abdd88af359c613a81c8491e6beb7
+
+% 3 1 0 1d52f3708c472f9e00485c24defb5520
+
+% 4 1 0 0eaedc0acf634125003a4f3bfba193ff
+
+% 5 1 0 1195bae3826cda0e093f824d805a789a
+
+% 7 1 0 0a8d4ee15eb9f3e507411dbe13a3aa68
+
+% 8 1 0 0d5175fdb6bc11490c8a7e1e369f63b0
+
+% 9 1 0 0034259de9ce65b90ec046dca30c9424
+
+% 10 1 0 1d4b4f11e556dfe61435a5baedaa5ebe
+
+% 12 1 0 0eee76151e3b31620243d77aa81cd984
+
+% 0 1 0 173649a6212830dc00cc31d3d26c52c4
+
+% 1 1 0 19083e0a9b00ecd21c6a0024b1fa1dfa
+
+% 0 1 0 1f3e4cbf24c0c8cc06dd2b892f716046
+
+% 0 1 0 1489c10d10263cb20ad75173a5645514
+
+% 1 1 0 13eae29cdf9fb2950523dbce53e2297d
+
+@ 0 28 0 136b5667a06a4f241688adf53c5e7bae
++   entry #rawArgument   byte asli milik sistem operasi dari argumen pada sebuah indeks, ketika teksnya kehilangan sesuatu
++       Argumen yang bukan UTF-8 valid sampai ke `arguments` dengan U+FFFD menggantikan byte yang
++       bermasalah, sebagaimana JVM akan mengantarkannya; ini memberikan byte sebagaimana
++       diberikan — di Unix byte itu sendiri, di Windows unit kode UTF-16, little-endian — untuk
++       argumen pada `index`, dihitung dari 0. `Unset` untuk argumen yang teksnya membawanya
++       dengan tepat, yang merupakan kasus biasa, sehingga pemanggil kembali ke teksnya.
++   entry #rawEnvironment   byte asli milik sistem operasi dari entri lingkungan (`NAME=value`) pada sebuah indeks
++       Seperti `#rawArgument`, untuk entri pada `index` dari lingkungan yang diteruskan peluncur;
++       `Unset` untuk entri yang teksnya tepat.
++   entry #rawWorkingDirectory   byte direktori kerja, ketika teksnya tidak dapat membawanya
++   entry #help   pohon bantuan terstruktur untuk perintah ini, dari executive completions
++       Dihasilkan secara lazy dan di-memoize oleh daemon: bagian murni aplikasi dijalankan ulang
++       dalam mode tab-completion untuk menemukan pohon subperintah dan flag-nya. Hanya
++       `executives.completionsExecutive` yang dapat menghasilkan pohon itu; di bawah executive
++       lain, ini adalah `Help` akar dengan nama perintah dan tidak ada apa pun di bawahnya.
++   entry #localHelp   pohon bantuan yang dipersempit ke subperintah yang sejauh ini telah dicocokkan invokasi ini
++       Memerlukan `Cli` milik invokasi: `help().local(cli.matches)`, sehingga satu bagian
++       aplikasi hanya mendokumentasikan dirinya sendiri, dengan kembali ke pohon lengkap ketika
++       belum ada yang dicocokkan atau path yang dicocokkan tidak ada di dalamnya.
++   entry #buildId   build id executable yang menjadi asal daemon dimulai; nol tanpa peluncur
++       Properti 64-bit `build.id` yang diteruskan peluncur (`--build-id` milik xek), atau sumber
++       daya classpath `build.id` ketika tidak ada peluncur, atau nol. Bandingkan dengan build id
++       dari rilis yang ditawarkan sebelum menyiapkan sebuah `Upgrade`.
++   entry #started   kapan daemon dimulai, sebagai tipe instan apa pun yang dibuat dari milidetik epoch
++       `resident.started[Instant]`, untuk `Instantiable across Instants from Long` apa pun.
++   entry #uptime   berapa lama daemon telah berjalan, sebagai tipe durasi apa pun yang dibuat dari nanodetik
++       `resident.uptime[Duration]`, untuk `Instantiable across Durations from Long` apa pun;
++       tidak pernah negatif.
+
+@ 0 1 0 131e47acbb0a92ef03cf720d02d88522
++ entry .Launcher   protokol peluncur-ke-daemon: skema TEL `ethereal-launcher`, pesan-pesannya, dan codec BinTEL-nya
+
+% 1 1 0 00522e759a580c73117a5ac368148636
+
+@ 0 14 0 1fcb7480f7308aee058b0a7d69184ed8
++       `Launcher` adalah kontrak antara peluncur Ethereal — runner Rust yang dipublikasikan oleh
++       `propensive/xek` — dan daemon-nya. Satu invokasi adalah satu koneksi: koneksi dibuka
++       dengan dokumen `init` lalu membawa, dalam kedua arah, dokumen-dokumen sebuah sesi —
++       chunk `data` dari setiap stream, `end`, `credit`, `open`, `signal`/`signal-ack`, `mode`,
++       `run`/`exited` dan `closed` — hingga `exit-status` dari daemon mengakhirinya; `verify` dan
++       `shutdown` ditanyakan melalui koneksi pendeknya sendiri. Skema TEL adalah spesifikasinya:
++       teksnya adalah sumber daya `ethereal/ethereal-launcher.tel` di dalam jar milik ethereal
++       sendiri, byte demi byte sama dengan `spec/ethereal-launcher.tel` milik xek, dan
++       `.Message` mencerminkannya varian demi varian. Setiap dokumen dalam transmisi adalah satu
++       dokumen BinTEL ber-framing — magic, panjang, `.signature` 33 byte milik skema, body — dan
++       kedua sisi membandingkan signature sebelum membaca satu field pun, sehingga peluncur dan
++       daemon yang dibangun terhadap skema berbeda saling menolak pada dokumen pertama
++       (`DaemonLogEvent.ProtocolMismatch`) alih-alih salah membaca field. Daemon membaca dari
++       pihak lawan yang tidak tepercaya, sehingga panjang yang dideklarasikan melebihi
++       `.maximumLength` ditolak sebelum ditindaklanjuti.
+
+% 2 1 0 094dd935b9eb1b48187b02752fcd74c2
+
+% 3 1 0 12c0048936a7c4f81bcb90047bf2cd44
+
+% 0 1 0 15197dcf0196e01b079447687171f2d6
+
+% 0 1 0 0abad2860619fc471fbd13fc658fa1ea
+
+% 0 1 0 169ec0141778a3f41243c7207b6f24db
+
+% 1 1 0 18718fa4de8a1ce404caa60f6143050d
+
+@ 0 3 0 0d1dd33cfb6e674b172d9ced1f4dabe8
++       Aplikasi tidak pernah berbicara dengan protokol ini sendiri: `cli` dan `Session` yang
++       melakukannya. Objek ini publik agar alat yang menggerakkan daemon secara langsung, atau tes
++       yang mengunci byte transmisi terhadap milik runner, dapat membangun dan membaca dokumen
++       yang sama.
+
+% 1 1 0 1c5f318544675c6412d5bb8bbf74c4dd
+
+% 0 1 0 1832d31b21f1cfa70bae914e70f57824
+
+@ 0 25 0 18ccefedc3055e040a87536cae7520de
++   entry .schemaText   teks skema TEL `ethereal-launcher`, dibaca dari jar milik ethereal sendiri
++       Sumber daya `ethereal/ethereal-launcher.tel`, dibaca sekali melalui classloader milik
++       ethereal sendiri (`Classloader[Launcher.type]`), sehingga thread pertama yang
++       membutuhkannya boleh membawa context classloader apa pun. Ketiadaannya adalah galat
++       pengemasan dan menyebabkan lemparan.
++   entry .schema   skema `Tels` yang telah di-parse dan divalidasi, yang menjadi acuan pengodean codec
++       Di-parse sekali dari `.schemaText`; skema yang cacat adalah galat pemrograman, bukan
++       kondisi waktu eksekusi.
++   entry .signature   signature palimpsest 33 byte milik skema, yang dibawa setiap dokumen
++       Dibandingkan byte demi byte saat diterima: `.decode` memberikan `Unset` untuk dokumen yang
++       membawa signature lain. Daemon juga menuliskannya ke berkas keadaan `acceptance`-nya,
++       untuk dirujuk peluncur sebelum terhubung.
++   entry .maximumLength   dokumen terpanjang yang akan dibaca daemon: satu mebibyte
++       Panjang yang dideklarasikan melebihinya membuat `.readDocument` memberikan `Unset` tanpa
++       membaca body. Sebuah chunk paling banyak `.maximumChunk`, dan lingkungan serta argumen
++       sebuah invokasi muat dengan leluasa.
++   entry .maximumChunk   jumlah byte terbanyak yang dibawa satu dokumen `data`: 65536
++       Juga kredit awal setiap stream di setiap arah (`Session.window`).
++   entry .encode   sebuah pesan sebagai satu dokumen BinTEL ber-framing
++       Magic, varint panjang, `.signature`, body. Pesan `Data` di-framing secara manual,
++       byte-nya langsung masuk ke frame tanpa teks BASE-256 di antaranya, karena setiap chunk
++       dari setiap stream melewati jalur ini. Tidak dapat gagal: elemen-elemennya dibangun
++       terhadap skema milik pustaka sendiri.
++   entry .decode   pesan yang dibawa sebuah dokumen ber-framing, atau `Unset`
++       `Unset` ketika dokumen cacat, membawa signature skema lain, atau tidak cocok dengan
++       `.Message`; dokumen `Data` dibaca secara manual, sebagaimana `.encode` menuliskannya.
+
+% 2 1 0 1407a8db742030040a6e87d65ebdf2b0
+
+% 3 1 0 00c4cd1e6429af2f153664e53cbc88c4
+
+% 0 1 0 05273ff249c4eab8071c612c7cc57733
+
+% 1 1 0 112ebe47a4a7816b0f36be0a11955485
+
+@ 0 6 0 0c4e80291795c88706809d60722baa91
++   entry .readDocument   membaca tepat satu dokumen ber-framing dari sebuah `java.io.InputStream`
++       Membaca magic empat byte, varint panjang, lalu sejumlah byte yang dideklarasikan, membiarkan
++       apa pun yang mengikutinya tidak terbaca, dan memberikan seluruh frame untuk `.decode`.
++       `Unset` pada akhir input, pada header yang cacat, pada panjang melebihi `.maximumLength`,
++       atau ketika stream berakhir sebelum panjang yang dideklarasikan.
++   entry .Descriptor   deskriptor berkas yang dipegang klien, sebagaimana diumumkan dokumen `init`
+
+% 1 1 0 191554fd0930a4990a2b463178c1488b
+
+@ 0 10 0 0d34264539d0a28b14624dab6dc1a260
++         Deskriptor klien diberi nomor sebagaimana klien melihatnya (0, 1 dan 2 termasuk di
++         antaranya), masing-masing dengan arahnya, jenisnya, dan, untuk berkas biasa, path asli
++         yang boleh dibuka daemon secara langsung; selain itu dijangkau dengan membuka deskriptor
++         sebagai stream yang dinamai dengan nomornya, melalui `Launcher.Message.Open`.
++         `Resident#fdtable` merujuk deskriptor-deskriptor ini.
++     entry #fd   nomor deskriptor, sebagaimana dipegang klien
++     entry #direction   `r`, `w` atau `rw`, sebagaimana deskriptor itu dibuka
++     entry #kind   `file`, `pipe`, `tty`, `socket` atau `other`
++     entry #path   path asli, untuk berkas biasa; `Unset` jika bukan
++   entry .Raw   sebuah nilai dari dokumen `init` sebagaimana diberikan sistem operasi, ketika teksnya kehilangan sesuatu
+
+% 1 1 0 1d7297d5ea0f8c570c93d63e041c613e
+
+@ 0 9 0 08d5f861866b854e02de0a6b49637b29
++         Argumen atau entri lingkungan yang bukan UTF-8 valid (atau di Windows memuat surrogate
++         tanpa pasangan), atau direktori kerja, dikirim sebagai teks dengan U+FFFD menggantikan
++         apa yang tidak dapat dibawa, dan sekali lagi sebagai `Raw`: byte asli platform — byte di
++         Unix, unit kode UTF-16, little-endian, di Windows. `Resident#rawArgument`,
++         `Resident#rawEnvironment` dan `Resident#rawWorkingDirectory` mencarinya.
++     entry #kind   `argument`, `environment` atau `pwd`
++     entry #index   posisi di antara argumen atau entri lingkungan, dari 0; `Unset` untuk `pwd`
++     entry #bytes   byte asli platform dari nilai itu
++   entry .Message   dokumen-dokumen protokol, satu case per varian skema
+
+% 1 1 0 18c5b78d5c48089215dacab4c6b67594
+
+@ 0 3 0 0a951a324e23ff97054d51f62c516949
++         Lima belas varian dari `select` akar skema, dalam urutannya, sehingga indeks setiap case
++         adalah indeks variannya dalam transmisi. Peluncur mengirim `Init`, `Data`, `End`,
++         `Credit`, `Signal`, `Closed`, `Exited`, `Verify` dan `Shutdown`; daemon mengirim
+
+% 0 1 0 0c6f5aa9130687861990d05eeae0b43d
+
+@ 0 1 0 115433792b861fcc1a4f99d2edac2f22
++         dan `Verdict`. `Verify` dan `Shutdown` tidak membawa field.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 1ea55570eda2a0d91aad24856340d0d2
+
+% 0 1 0 09f52cc11c8467c10f3d885a12ab3805
+
+% 0 1 0 1422f0b7fb29dd3f0aab36f019e9b412
+
+% 0 1 0 0ccb4f5ad6e7bf6610ed93fe129fb64e
+
+% 0 1 0 03833d4a5c8a68261da19d95a13e2276
+
+% 0 1 0 14bd6dfebf2c4e9d1b07527e9dd6cc24
+
+% 0 1 0 1140b2a5cf4b69680b8e2f6e7bf0e937
+
+% 0 1 0 05f6a2c155c6ee4d0192f811ed5d989d
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 7 0 16377d3c38c810e5178ce1a14644b7f2
++         `Verify` menanyakan, melalui koneksinya sendiri, apakah berkas peluncur yang menjadi asal
++         daemon dimulai masih memiliki isi yang diingatnya (dikirim ketika mtime berkas itu tidak
++         cocok dengan berkas `build` milik daemon); daemon menjawab dengan `Verdict` dan, jika
++         basi, menguras dirinya agar daemon baru milik peluncur dapat menggantikannya. `Shutdown`
++         meminta daemon untuk tidak menerima invokasi lagi, membiarkan yang sedang berjalan
++         selesai, lalu berakhir; permintaan ini tidak dijawab.
++     entry .Init   invokasi baru, yang membuka sesi yang membawanya
+
+% 1 1 0 0e78c49ef3e12ebd1ee4d27be946e710
+
+@ 0 24 0 01214a4ca54881ef075a5c314ae92a44
++           Dokumen pertama dari koneksi setiap invokasi. Tiga flag tty menyatakan stream klien mana
++           yang terhubung ke terminal, yang tidak dapat ditentukan daemon sendiri; pengguna adalah
++           identifier platform (numerik di Unix, SID di Windows), dan `Init` dari pengguna selain
++           pemilik daemon ditolak dengan status keluar 2. Daemon yang sedang menguras menolaknya
++           dengan cara yang sama.
++       entry #pid   pid proses klien
++       entry #uid   identifier platform untuk pengguna: numerik di Unix, SID di Windows
++       entry #username   nama login pengguna
++       entry #script   path kanonis executable
++       entry #pwd   direktori kerja invokasi
++       entry #stdinTty   apakah stdin klien berupa terminal
++       entry #stdoutTty   apakah stdout klien berupa terminal
++       entry #stderrTty   apakah stderr klien berupa terminal
++       entry #arguments   argumen invokasi, sebagai teks
++       entry #environment   lingkungan invokasi, setiap entri sebagai `NAME=value`
++       entry #invokedAs   `argv[0]` sebagaimana diberikan pemanggil, sebagai dasar dispatch bagi biner multi-panggilan
++       entry #umask   umask invokasi, dalam oktal, jika dilaporkan
++       entry #columns   lebar terminal ketika stdout berupa terminal
++       entry #rows   tinggi terminal ketika stdout berupa terminal
++       entry #inputCodepage   code page input konsol Windows, jika ada
++       entry #outputCodepage   code page output konsol Windows, jika ada
++       entry #descriptors   deskriptor yang dipegang klien, yang boleh dibuka daemon sebagai stream
++       entry #raws   nilai-nilai yang bentuk teksnya kehilangan sesuatu, sebagaimana diberikan sistem operasi
++     entry .Data   satu chunk dari sebuah stream, paling banyak `Launcher.maximumChunk` byte
+
+% 1 1 0 0def5007e78c5ace04c30da62b29f12d
+
+@ 0 6 0 1131e25ae2c859aa1affde4d3e0773a4
++           Dikirim dalam kedua arah. Stream-nya adalah `stdin`, `stdout`, `stderr` atau nomor
++           deskriptor yang terbuka, dan pengirim tidak pernah memiliki byte tertunda pada sebuah
++           stream melebihi kredit yang dipegangnya untuk stream itu.
++       entry #stream   `stdin`, `stdout`, `stderr` atau nomor sebuah deskriptor
++       entry #bytes   byte dari chunk itu
++     entry .End   stream yang disebut telah berakhir, setelah setiap chunk yang dikirim sebelumnya
+
+% 1 1 0 1bb398c87792bfe70161c82f7cb01a76
+
+@ 0 5 0 12be1476df2506d713ffdf0623a6223a
++           Akhir berkas bagi pembaca stdin milik daemon atau pembaca deskriptor yang dibuka untuk
++           dibaca, atau penutupan oleh daemon atas deskriptor yang dibuka untuk ditulis. Tidak ada
++           lagi yang dikirim pada stream itu.
++       entry #stream   stream yang telah berakhir
++     entry .Credit   penerima sebuah stream dapat menerima sebanyak ini byte tambahan darinya
+
+% 1 1 0 08fc86de210c1958077bbc9b44b7fed6
+
+@ 0 7 0 1bb733cb4a7b600706ceaa509430b0e4
++           Kendali aliran: setiap stream dibuka dengan kredit 65536 byte di setiap arah, dan
++           penerima memberikan tambahan seiring ia mengonsumsi, dalam kelipatan setengah jendela
++           alih-alih per chunk. Produsen yang kliennya lambat menguras hanya menghentikan stream
++           miliknya sendiri, sehingga `mytool | less` yang sedang dijeda tetap menerima sinyal.
++       entry #stream   stream yang menjadi tujuan kredit itu
++       entry #bytes   berapa banyak byte lagi yang boleh dikirim, di samping kredit yang telah diberikan sebelumnya
++     entry .Open   meminta peluncur mulai membawa deskriptor yang diumumkan klien
+
+% 1 1 0 179b26300910df7c06f2fd8d73228bd9
+
+@ 0 6 0 0384960b49afb9ea1782ecb33d425efe
++           Dikirim oleh daemon ketika invokasi membuka `/dev/fd/N`: sebagai dokumen `Data` dari
++           klien jika deskriptor dibuka untuk dibaca, atau dengan menulis dokumen `Data` yang
++           dikirim daemon jika dibuka untuk ditulis. Tidak dijawab; stream itu langsung dimulai.
++           Deskriptor yang tidak diumumkan daemon, atau yang dibuka lagi selagi masih terbuka,
++           diabaikan.
++       entry #stream   nomor deskriptor
++     entry .Signal   sinyal yang diterima klien, atau peristiwa kontrol konsol Windows
+
+% 1 1 0 12b25603ba2f63651323b931db442265
+
+@ 0 10 0 1bb793b497fa582b024175b174990b10
++           Dinamai tanpa prefiks `SIG`-nya. `WINCH` dan `CONT` membawa ukuran terminal saat ini;
++           peristiwa close, logoff atau shutdown Windows membawa jumlah milidetik yang diizinkan
++           sistem sebelum ia mengakhiri klien apa pun yang terjadi. Daemon meneruskannya ke trap
++           milik invokasi sebagai `Signal` profanity dan menjawab dengan `SignalAck`; peluncur
++           tidak mengirim sinyal berikutnya sampai menerima jawaban itu.
++       entry #name   nama sinyal tanpa prefiks `SIG`-nya, atau peristiwa Windows
++       entry #columns   lebar terminal, bersama `WINCH` dan `CONT`
++       entry #rows   tinggi terminal, bersama `WINCH` dan `CONT`
++       entry #deadline   jumlah milidetik yang diizinkan oleh close, logoff atau shutdown Windows
++     entry .SignalAck   apakah invokasi menerima sinyal yang terakhir dikirim
+
+% 1 1 0 06e3b463ac7f9814137a2005141b407d
+
+@ 0 5 0 0125cd8670c905dc18cc33b13ef22808
++           `accept` bernilai true ketika sebuah trap menjawab `SignalResponse.Accept`; false —
++           trap yang menolak atau menundanya, tidak ada trap, atau trap yang terlalu lambat
++           menjawab — membuat peluncur kembali ke perilaku bawaan sistem operasi untuk sinyal itu.
++       entry #accept   apakah invokasi menerima sinyal itu
++     entry .Mode   meminta peluncur memasukkan terminal klien ke mode kanonis atau mode raw
+
+% 1 1 0 165ad5937bb059930d315cd890ce88da
+
+@ 0 7 0 00a8b2fe995ec39e18080a86f7599ed4
++           `canonical` meminta mode cooked, dengan echo jika `echo` juga ditetapkan; mode kanonis
++           tanpa echo adalah cara membaca kata sandi; tanpa kedua flag berarti mode raw. Peluncur
++           tidak menjawab apa pun, dan membiarkan terminal yang bukan miliknya apa adanya.
++           `Resident#cooked` dan `Resident#concealed` mengirimnya.
++       entry #canonical   mode cooked, atau raw jika false
++       entry #echo   apakah terminal menampilkan echo dari apa yang diketik
++     entry .Closed   stream yang disebut telah kehilangan pembacanya
+
+% 1 1 0 156161a9d5e727fe09ad954d7631df0e
+
+@ 0 7 0 187aa1e611852ea0005d2dc60e663ab3
++           Dari peluncur: stdout atau stderr klien, atau deskriptor yang dibuka untuk ditulis,
++           tidak dapat ditulisi; penulisan berikutnya oleh invokasi ke stream itu memunculkan
++           `Egress.Error`, sebagaimana pipe yang putus. Dari daemon: invokasi menutup deskriptor
++           yang dibukanya untuk dibaca sebelum membacanya sampai habis, dan peluncur berhenti
++           membawanya.
++       entry #stream   stream yang pembacanya telah pergi
++     entry .ExitStatus   status keluar invokasi, yang mengakhiri sesi
+
+% 1 1 0 12190c840639a7cf1002e590935a758a
+
+@ 0 4 0 15d1f5eb7815e0ea0db9a7149d927692
++           Dokumen terakhir yang ditulis daemon, setelah setiap chunk dari setiap stream; koneksi
++           ditutup begitu peluncur menerimanya.
++       entry #code   status keluar
++     entry .Verdict   jawaban daemon terhadap `Verify`: apakah berkas peluncurnya tidak berubah
+
+% 1 1 0 16b2d7d2729673ff0ff30ceb78cceadf
+
+@ 0 6 0 017cca875e3c57b80e308cf20002794d
++           `fresh` ketika isi berkas peluncur sama dengan isi saat daemon dimulai (perubahan yang
++           hanya menyangkut metadata seperti `touch`, yang diingat daemon agar hash tidak perlu
++           diulang); jika tidak, daemon menguras dirinya dan peluncur, sambil menunggu daemon itu
++           mati, memulai yang baru.
++       entry #fresh   apakah berkas peluncur masih memiliki isi yang diingat daemon
++     entry .Run   meminta peluncur menjalankan perintah pada terminal klien
+
+% 1 1 0 0222fc517ae0b4e60f8ef39fc55db1da
+
+@ 0 9 0 067cac8609d5f89a0785c4155cccccc0
++           Untuk editor, pager, `ssh` atau `sudo`. Peluncur berhenti membawa input terminal,
++           menahan output invokasi, memulihkan keadaan terminal yang tersimpan, menjalankan
++           perintah dengan lingkungan dan stream milik klien — di `pwd`, jika diberikan — dan
++           menjawab dengan `Exited` ketika perintah berakhir. Klien yang stdin-nya bukan terminal
++           miliknya langsung menjawab `Exited(127)`. `Resident#terminal` mengirimnya.
++       entry #command   perintah yang dijalankan
++       entry #arguments   argumen-argumennya
++       entry #pwd   direktori tempat menjalankannya, jika bukan direktori milik invokasi
++     entry .Exited   status akhir perintah yang diminta daemon untuk dijalankan
+
+% 1 1 0 06c9800360d7d73a0bcb4d71ce441479
+
+@ 0 3 0 01467809d8f46f1b073567784c91bc68
++           Kode keluar, 128 ditambah sinyal yang membuatnya mati, atau 127 jika perintah tidak
++           dapat dijalankan.
++       entry #code   status itu
+
+@ 0 1 0 10d1a488772dfc7c1df0431dde18943e
++ entry .Session   separuh milik daemon dari sesi sebuah invokasi: satu koneksi, satu thread pembaca, dan satu thread penulis
+
+% 1 1 0 0896673bcfd7675b018df2636d4631d6
+
+% 2 1 0 0c4cc088ac8235b0128da9acca2a7081
+
+@ 0 10 0 00826d135bb4ac9e03e6c21c477f1bc1
++       Bukan untuk dipakai langsung: `cli` membuat satu per `Init`, dan `Stdio` milik invokasi
++       dibangun di atas stream-stream-nya. Sesi membawa setiap stream invokasi sebagai dokumen
++       `Launcher.Message.Data` di bawah kredit per stream, dengan lalu lintas kontrol di
++       antaranya: pembaca tidak pernah menunggu apa pun selain socket — ia menitipkan setiap chunk
++       pada stream-nya, langsung menindaklanjuti setiap dokumen kontrol, dan menyerahkan sinyal ke
++       thread tersendiri, karena sebuah trap mungkin tidur — dan penulis adalah satu-satunya
++       thread yang menulis ke koneksi, dengan dokumen kontrol didahulukan dari data. Produsen
++       sebuah stream menunggu kredit di luar kunci mana pun, sehingga stream yang lambat dikuras
++       klien hanya menghentikan produsennya sendiri. Objek pendampingnya menyimpan angka-angka
++       protokol, `.window` dan `.chunk`, serta `.governed`, yang menyatakan path deskriptor mana
++       milik sebuah proses yang menamai sebuah deskriptor.
+
+% 1 1 0 08d458f20bc48dd61a6041f78ec623d8
+
+@ 0 18 0 06c212de1abd4a350e8891a7ffc20367
++   entry .window   kredit awal setiap stream di setiap arah: 65536 byte
++   entry .chunk   jumlah byte terbanyak yang dibawa satu dokumen `data`: `Launcher.maximumChunk`
++   entry .governed   nomor deskriptor yang dinamai path seperti `/dev/stdin` atau `/dev/fd/63`, jika path itu menamai satu
++       `/dev/stdin`, `/dev/stdout` dan `/dev/stderr` adalah 0, 1 dan 2; `/dev/fd/N` dan
++       `/proc/self/fd/N` adalah `N`, untuk bilangan desimal kurang dari delapan digit; path lain
++       apa pun adalah `Unset`. Setiap path semacam itu menjadi tanggung jawab tabel milik klien
++       untuk dijawab, entah klien memegang deskriptor itu atau tidak, sehingga tabel milik daemon
++       sendiri tidak pernah tercapai melaluinya.
++   entry #send   mengantrekan dokumen kontrol untuk penulis, mendahului data apa pun
++   entry #finish   mengakhiri sesi dari sisi ini: `exit-status` di belakang semua yang telah diantrekan sebelumnya
++   entry #awaitWritten   menunggu antrean penulis terkuras setelah `#finish`, agar status sampai ke peluncur
++   entry #stdin   stdin invokasi, sebuah `SessionInput` yang diisi oleh dokumen `data` dari peluncur
++   entry #stdout   stdout invokasi, sebuah `SessionOutput` yang dikirim di bawah kredit
++   entry #stderr   stderr invokasi, sebuah `SessionOutput` yang dikirim di bawah kredit
++   entry #windowSize   ukuran terminal klien sebagaimana terakhir diukur peluncur, sebagai `Atomic.Ref`
++   entry #terminal   menjalankan perintah pada terminal klien dengan dokumen `Run`, dan menunggu `Exited`
++       Satu per satu; 127 jika peluncur sudah tidak ada atau tidak pernah menjawab.
++   entry #start   memulai thread penulis dan pembaca
++   entry #fdtable   deskriptor klien sebagai `Fdtable`, yang dirujuk untuk path bergaya `/dev/stdin`
+
+@ 0 1 0 00e4f62b3c104d1404f61fc5c841844c
++ entry .SessionInput   chunk-chunk dari satu stream yang dikirim peluncur, sebagai `java.io.InputStream`
+
+% 1 1 0 0b8f32879c9ec1de12abf51ca9e96011
+
+% 2 1 0 067d2fa0a0108ab4041ddfa00aa4691c
+
+@ 0 10 0 183bcb19dd5a12391bb3aa78fa8f896a
++       Bukan untuk dipakai langsung: stream di balik stdin sebuah invokasi, atau deskriptor yang
++       dibuka untuk dibaca. Chunk dititipkan oleh pembaca sesi dengan `#push` dan diambil oleh apa
++       pun yang membaca stdin invokasi; stream memberikan kredit tambahan kepada peluncur dalam
++       kelipatan setengah jendela seiring ia mengonsumsi, sehingga input klien yang diambil tidak
++       melebihi yang diminta invokasi.
++   entry #push   menitipkan sebuah chunk; diabaikan setelah stream berakhir
++   entry #end   menandai stream telah berakhir: pembacaan melewati chunk yang dititipkan memberikan akhir berkas
++   entry #isEnded   apakah peluncur telah mengirim `end` untuk stream itu
++   entry #read   memblokir hingga sebuah chunk tersedia atau stream telah berakhir
++   entry #available   byte yang telah dititipkan dan belum dibaca
+
+@ 0 1 0 0674b31ba9e20a0719dca2105b6d0e85
++ entry .SessionOutput   stream yang dikirim daemon, di-buffer hingga satu chunk dan dikirim di bawah kredit
+
+% 1 1 0 16dc597fee12397c1dd02b3f1f0b8f5d
+
+% 2 1 0 1463cf3a95cd59c114ce4b76331169d2
+
+@ 0 9 0 13a411787ef4b00c0e7f30d9e1caf45c
++       Bukan untuk dipakai langsung: stream di balik stdout atau stderr sebuah invokasi, atau
++       deskriptor yang dibuka untuk ditulis. Byte di-buffer hingga `Session.chunk` dan dikirim
++       pada `flush` — yang dilakukan `PrintStream` milik invokasi setelah setiap penulisan — atau
++       ketika penuh, setiap chunk begitu peluncur telah memberikan kredit untuknya. Begitu
++       peluncur melaporkan stream itu tertutup, atau sudah tidak ada, penulisan memunculkan
++       `Egress.Error`.
++   entry #severed   ditetapkan begitu pembaca stream di sisi klien telah pergi: setiap penulisan sesudahnya memunculkan `Egress.Error`
++   entry #write   mem-buffer byte, mem-flush setiap chunk yang penuh
++   entry #flush   mengirim byte yang di-buffer sebagai chunk, menunggu kredit untuk masing-masing
++   entry #close   melakukan flush; koneksi ditutup oleh sesi, bukan oleh stream
+
+@ 0 1 0 1fbedda9791939ce1873e11aa4b79d7c
++ entry .Client   apa yang disimpan daemon tentang sebuah invokasi di luar sesinya: bus dan `Cli`-nya
+
+% 1 1 0 1e7f0a47e29a875e17f425fb21240eb8
+
+% 2 1 0 0fd0bde47fc8e2971ad2e460dee9e2fa
+
+@ 0 10 0 09df864e6e072cc3141bc876e1fc1122
++       Bukan untuk dipakai langsung: catatan daemon tentang klien yang terhubung, berkunci pid
++       klien, yang menyimpan tempat klien pada bus pesan dan promise atas `Cli`-nya, yang mungkin
++       dibutuhkan dispatch sinyal milik sesi sebelum invokasi membuatnya. `Client[bus](pid)`
++       membuat satu yang `Topic`-nya adalah tipe pesan bus itu.
++   entry .apply   catatan klien untuk sebuah pid, bertipe sesuai bus milik daemon
++   entry #pid   pid proses klien
++   entry #Topic   tipe pesan bus
++   entry #invocation   promise atas `Cli` milik invokasi, dipenuhi begitu invokasi telah membuatnya
++   entry #bus   relai tempat broadcast dari invokasi lain tiba untuk klien
++   entry #receive   mengantarkan pesan yang di-broadcast oleh invokasi lain
+
+@ 0 1 0 18977be9a59f7a7f0e4fed805e4c38da
++ entry .DaemonEnvironment   lingkungan tempat daemon diluncurkan, sebagaimana dikirim peluncur
+
+% 1 1 0 1862cfc4d7dbf93211b98c0ecbdea097
+
+@ 0 9 0 0663fbd71dc982431fa4f69c540c9b2b
++       Peluncur memulai daemon dengan lingkungan tersanitasi miliknya sendiri — hanya `PATH`,
++       `HOME`, `USER`, `LOGNAME`, `SHELL`, `LANG`, `LC_*`, `TZ`, `TMPDIR`, direktori dasar
++       `XDG_*`, variabel opsi JVM, dan `ETHEREAL_DEBUG` — agar keadaan daemon tidak bergantung
++       pada siapa yang kebetulan memulainya, lalu mengirim lingkungan tempat peluncur itu sendiri
++       dimulai melalui input standar daemon, setiap entri `NAME=value` diakhiri byte NUL,
++       sebagaimana diumumkan properti `ethereal.environment=stdin`. `DaemonEnvironment` adalah
++       lingkungan itu, disimpan di memori dan tidak pernah ditulis ke mana pun; tanpa properti
++       itu (peluncur yang lebih lama, atau JVM yang dijalankan langsung), ini adalah lingkungan
++       milik JVM sendiri, yang dalam hal itu memang lingkungan peluncurnya.
+
+@ 0 4 0 0b01f9824816aa6c05475e5182c25ad2
++       Hanya sedikit hal yang menginginkan ini alih-alih lingkungan *invokasi*, yang tiba bersama
++       setiap invokasi dan merupakan `Environment` yang diberikan di dalam blok `cli` (serta
++       pilihan `environments.daemonClientEnvironment`); lingkungan ini dipilih secara eksplisit,
++       sebagai given `environments.daemonEnvironment`, yang diimpor berdasarkan nama.
+
+% 2 1 0 19727fb8699efa7b1fc23571f7e2cb34
+
+% 3 1 0 0f4f92e56247173c0a850f42b90d925b
+
+% 4 1 0 07bd8b5a689eb4cb1440317281e60b3c
+
+% 5 1 0 02349b4058dff59d1b65d4f144ed1701
+
+% 0 1 0 1e3d671d52d999f118e925f5619ad808
+
+% 0 1 0 012e2f36a656344304416be99d61addc
+
+% 1 1 0 0daae3e855d308df0c05c8e95684901c
+
+% 1 1 0 1394a766fe239927126cff2b7bd286d7
+
+% 0 1 0 176091ba11bc41320dc4bf4a486273ec
+
+@ 0 6 0 18c60c2fe2acd84a1c685e39a9c09899
++   entry .capture   membaca lingkungan yang dikirim peluncur, jika belum dibaca
++       `cli` memanggilnya saat daemon dimulai, sebelum socket di-bind: peluncur mengirim
++       lingkungan itu hanya selama ia menunggu socket muncul, dan input standar daemon dibaca
++       sampai habis.
++   entry .variable   nilai satu variabel, atau `Unset`
++   entry .entries   setiap variabel, sebagai `Map`
+
+@ 0 1 0 0f67165628a3a51c1bf3a2354ac79e4f
++ entry .LazyEnvironment   sebuah `Environment` atas list entri `NAME=value`, di-parse saat pertama kali dipakai
+
+% 1 1 0 0a3c65d931ad43e9188ed68f4fa6a7dc
+
+@ 0 5 0 02788ef1a9c4e6cf04f32e3e4bee43e5
++       `Environment` sebuah invokasi di dalam blok `cli`: entri-entri yang diteruskan peluncur
++       dalam dokumen `init`, dipisah pada `=` pertama ketika lingkungan itu pertama kali dirujuk
++       (entri tanpa `=` dibuang). Inilah hasil resolusi dari given
++       `environments.daemonClientEnvironment`, dan yang dibaca `Environment[Text](name)` di dalam
++       blok.
+
+% 2 1 0 0eb016d3d79c38670ba88c546f421475
+
+% 3 1 0 0afca2400dc8ae081def8fd0d0cd981f
+
+% 0 1 0 0cd771d84b3e4491050fa49ddb6ab2fb
+
+% 0 1 0 10af1c9d629871e6043d45dc26a6a331
+
+% 1 1 0 11c9673525b5e22a1dfcbfa871abb4b7
+
+@ 0 2 0 090308664b46a5360d12eb4883fb8cb7
++   entry #variable   nilai satu variabel, atau `Unset`
++   entry #entries   setiap variabel, sebagai `Map`
+
+@ 0 1 0 09e53f357b45af3b0c2b7a2711e303f8
++ entry .DaemonLogEvent   apa yang dicatat daemon ke syslog saat melayani, menguras, dan pensiun
+
+% 1 1 0 1fa1ef6ce912677906a38406eace3740
+
+@ 0 5 0 1f6b81ebc3b0c2f91bfc9c3a760fc660
++       Setiap peristiwa yang dicatat daemon di bawah identitas syslog `ethereal`, masing-masing
++       ditandai dengan kategori `Log` tempatnya berada (`Log.Process`, `Log.Network`,
++       `Log.Protocol`, `Log.Filesystem`, `Log.Scheduler` atau `Log.Runtime`). Objek pendamping
++       memberikan `Communicable` yang menampilkan masing-masing sebagai pesan dan `Message
++       transcribes DaemonLogEvent` yang memungkinkan logger menerimanya, keduanya dalam cakupan
++       implisit.
+
+@ 0 9 0 175bd018307ce7ae1fe34db619eebeb9
++       Case-case singleton: `Shutdown` (sedang dimatikan); `Termination` (mengakhiri koneksi
++       klien: peluncur ditulis ulang atau verdict basi diberikan, dicatat sebagai peringatan
++       sebelum daemon keluar); `IdleTimeout` (dimatikan setelah enam jam menganggur); `NewCli`
++       (menginstansiasi CLI baru, pada `fine`); `UnrecognizedMessage` (dokumen yang bukan pesan
++       peluncur, atau dokumen yang semestinya berada di dalam sesi tetapi tiba di luarnya);
++       `ProtocolMismatch` (dokumen dari skema protokol peluncur lain: peluncur yang dibangun
++       terhadap kontrak berbeda); dan `Draining` (tidak menerima invokasi lagi; keluar ketika
++       invokasi yang sedang berjalan berakhir). `Installer.install` mencatat `WriteExecutable`,
++       dan `cli` mencatat sisanya.
+
+% 1 1 0 089232da6cd7b92e128d9e74d070941f
+
+@ 0 5 0 1844b6fa4c3f5461044686b1ffc52768
++   entry .transcribable   memungkinkan sebuah `Logger` menerima peristiwa daemon sebagai `Message`
++   entry .communicable   menampilkan setiap peristiwa sebagai pesan
++   entry .WriteExecutable   installer sedang menulis executable: _writing the executable to `location`_
++     entry #location   path yang sedang ditulis
++   entry .Failure   sebuah invokasi melempar: _the invocation failed: `error`_
+
+% 1 1 0 0796f4e6bc7240e31800675085553fe7
+
+@ 0 10 0 1e5d2ef430ab36da17dbff1ddc78ff81
++         Dicatat sebagai kegagalan sebelum throwable diberikan kepada `Backstop`, yang
++         melaporkannya pada stderr invokasi dan memilih status keluar.
++     entry #error   throwable itu, ditampilkan sebagai teks
++   entry .ReceivedSignal   peluncur meneruskan sebuah sinyal: _received signal `signal`_
++     entry #signal   `UnixSignal` atau `WindowsSignal` yang diterima
++   entry .CloseConnection   sebuah invokasi berakhir: _closing the connection from `pid`_
++     entry #pid   pid klien
++   entry .Init   sebuah invokasi dimulai: _initialising `pid`_
++     entry #pid   pid klien
++   entry .PeerRefused   koneksi dari pengguna lain ditolak: _refusing a connection from another user: `user`_
+
+% 1 1 0 13912359eeec09620faf45cc92b74b84
+
+@ 0 7 0 15b8ed65afcb49a312d1367a833e9b0d
++         Socket hanya menerima pemiliknya: pihak lawan yang pengguna menurut kernel-nya bukan
++         pemilik daemon, atau `Init` yang mengaku sebagai user id lain, ditolak tanpa dibaca.
++     entry #user   pengguna pihak lawan
++   entry .Refused   sebuah invokasi tiba ketika daemon sedang menguras: _refusing invocation `pid`: the daemon is shutting down_
++     entry #pid   pid klien
++   entry .Closed   pembaca sebuah stream di sisi klien telah pergi: _the invocation's `stream` has no reader_
++     entry #stream   `stdout`, `stderr` atau nomor sebuah deskriptor
+
+@ 0 1 0 1f62adacdea5fdbb10b94099feb45979
++ entry .Egress   stdout atau stderr sebuah invokasi: stream yang gagal begitu peluncur melaporkan pembacanya telah pergi
+
+% 1 1 0 1bedfb9ec862975b1fb335b6520f6431
+
+@ 0 6 0 0b0c7d0cb2db47d9101a89cc051abb4b
++       `java.io.OutputStream` di balik `Out` dan `Err` milik invokasi: ia mendelegasikan ke
++       stream sesi hingga peluncur mengirim `closed` untuknya — `mytool | head -1`, begitu `head`
++       telah keluar — dan setelah itu setiap penulisan memunculkan `.Error`, sehingga program yang
++       menulis sampai tidak bisa lagi akan berakhir, sebagaimana jika ia menulis ke pipe. `cli`
++       menangkap galat itu dan mengakhiri invokasi dengan status 141, sebagaimana `SIGPIPE`
++       mengakhiri sebuah proses (128 ditambah 13), tanpa merujuk `Backstop`, yang akan menulis ke
++       stream yang sama.
+
+% 1 1 0 1d448f571a733b9a0ba05e4782ec04d7
+
+@ 0 1 0 1a430acc810f50871fa70e1934531df7
++   entry .Error   dimunculkan oleh penulisan ke stdout atau stderr sebuah invokasi yang pembacanya telah pergi
+
+% 1 1 0 01a4b54c3c149f131e1739c1fe942100
+
+@ 0 7 0 16d3155091f585260d346754a28a52a5
++         _the invocation's `stream` has no reader_: padanan di daemon untuk `EPIPE` yang akan
++         diterima proses yang menulis ke pipe. Galat ini sengaja bukan `IOException`, yang akan
++         ditelan `java.io.PrintStream`: galat ini harus sampai ke invokasi, yang diakhiri `cli`
++         dengan status keluar 141. Invokasi yang ingin bertahan dari hilangnya output-nya
++         menangkapnya sebagai `case error: Egress.Error`.
++     entry #stream   `stdout` atau `stderr`
++   entry #write   menulis ke stream di bawahnya, atau memunculkan `Egress.Error` begitu pembacanya telah pergi
+
+@ 0 1 0 07b1e5db1caddcd30e01b3d64499adcf
++ entry .Installer   menyalin executable yang sedang berjalan ke `PATH`, dari dalam daemon
+
+% 1 1 0 1d68399e04d2235e142b32d134098690
+
+@ 0 6 0 13e51abe33cd6da01217d94499cd63a6
++       Aplikasi yang dibangun dengan `xek build` adalah satu berkas — stub peluncur native,
++       sebuah rekaman konfigurasi, dan JAR — dan `Installer.install` menaruh salinannya di tempat
++       yang akan ditemukan shell: direktori pertama yang dapat ditulisi pada `PATH`, dengan
++       mengutamakan direktori `bin` XDG, `/usr/local/bin` dan `/usr/bin`, atau sebuah `target`
++       pilihan pemanggil. Inilah yang dijalankan subperintah bawaan `'{admin}' install`, dan
++       sebuah aplikasi dapat menawarkannya dengan nama miliknya sendiri.
+
+% 2 1 0 0e44827552716d79110504f2906715d0
+
+% 3 1 0 17b6219ae6a7e2ec00447da0a7768638
+
+% 4 1 0 1cfbc0b575ccb2811636b2ca1abd7ee3
+
+% 5 1 0 1b4f578d8432ce7817d974c72de98593
+
+% 6 1 0 108606e2ee731e001a6d4bd91c677c28
+
+% 0 1 0 0b1a7e211e92884b152d013f713fb2b2
+
+% 2 1 0 1ff9c31895a143dc01e69d28a1f55dd7
+
+% 3 1 0 105dfb4013424fe70cd7c43b02a35f57
+
+% 4 1 0 18626929ebb33fcd10bd0bad41a99e44
+
+% 5 1 0 0bece7c829df61e80caf7497fa374ea1
+
+% 7 1 0 1a41178c8717f6cb1342a81431ecd57e
+
+% 8 1 0 186495b85eaa7022084ccb2bc2c2409b
+
+% 0 1 0 0fdc8129bb44091518883861c5fd576f
+
+% 0 1 0 15ab98637993c0dc03ff720448c6c0c0
+
+% 0 1 0 0deb762eb28b035101e67765529e6b7f
+
+% 0 1 0 00fa9843221a5d021f6dd3d77ed8ead9
+
+% 0 1 0 1b697ea6f3a606bb1634db7cdf91f26a
+
+% 0 1 0 10475d1d38be3b820246e1a78a983146
+
+% 0 1 0 0f35258e106b05761ce8ff1ae77a1d74
+
+% 0 1 0 187dbbfc1f6b1a1211adf117c6aee03c
+
+% 0 1 0 14090552b70065da168291e95a15a78f
+
+% 0 1 0 15663324a500adc3018351365ee97a19
+
+% 0 1 0 0ec7fb98364197ce0613d9bdaf88b485
+
+% 0 1 0 07310c69e5abba8103b3401453d54b16
+
+% 1 1 0 03f7f08584cec25e172027ab6d8af63e
+
+@ 0 8 0 098e4a724e141bca0ec7bce5520fe0bb
++       Salinan itu menghilangkan payload yang tertanam dalam peluncur (stub runner untuk platform
++       lain, yang ukurannya diteruskan peluncur sebagai `ethereal.payloadSize` dan
++       `ethereal.jarSize`) dan memindahkan basis locator ZIP64 milik JAR ke offset barunya,
++       sehingga berkas yang terpasang adalah peluncur polos untuk platform tempat ia berjalan.
++       Berkas itu ditulis ke saudara tersembunyi lalu di-rename menimpa target, yang memberi
++       target sebuah inode baru: di macOS, cache code-signing bersifat per-vnode, dan menimpa isi
++       biner yang pernah dieksekusi di tempat akan meracuninya sehingga setiap exec berikutnya
++       dimatikan dengan `SIGKILL` — jebakan yang sama menanti `cp new old` manual atas peluncur
++       yang terpasang; gunakan `mv`, atau hapus berkasnya terlebih dahulu.
+
+% 1 1 0 189fe3347ac481a9024bada5a372a092
+
+@ 0 1 0 0f1b79d549c805f50153984cac3374bf
++   entry .Result   apa yang dilakukan `Installer.install`
+
+% 1 1 0 0507da6d2786c9fa0e0db0112e74102a
+
+% 0 1 0 03795321c6d9e6691ad86278e297ea72
+
+% 0 1 0 1cb11e77c7ca1ae501a0c588dc9481ac
+
+@ 0 29 0 150f0027cf0f009c0cb2636cd6015c23
++         `path`._, ketika `command -v` sudah me-resolve nama itu ke executable yang sedang
++         berjalan dan `force` tidak diberikan; dan `PathNotWritable` — _No directory on the PATH
++         environment variable was writable_, ketika berkas sementara tidak dapat dibuat.
++         `Communicable` milik objek pendamping menampilkan masing-masing sebagai pesan.
++     entry .communicable   menampilkan sebuah hasil sebagai pesan
++     entry .AlreadyOnPath   perintah itu sudah ter-resolve ke executable yang sedang berjalan
++       entry #script   nama perintah
++       entry #path   path tempat ia terpasang
++     entry .Installed   executable telah disalin ke sebuah direktori pada `PATH`
++       entry #script   nama perintah
++       entry #path   path tujuan pemasangannya
++   entry .candidateTargets   direktori-direktori pada `PATH` yang dapat ditulisi, yang terbaik lebih dulu
++       Setiap direktori pada variabel `PATH` yang ada dan dapat ditulisi (dibaca dari
++       `Environment` dalam cakupan — milik invokasi, di dalam blok `cli`), diurutkan dengan
++       direktori `bin` XDG lebih dulu, lalu `/usr/local/bin`, `/usr/bin`, `/usr/local/sbin`,
++       `/opt/bin` dan `/bin`, dan direktori lain dalam urutan `PATH` sesudahnya. Memerlukan
++       `Resident`, `System`, `Tactic[Install.Error]` (dimunculkan dengan alasan `Environment`
++       untuk `PATH` yang tidak dapat dibaca atau path tidak valid di dalamnya, atau `Io` untuk
++       kegagalan sistem berkas) dan `DaemonLogEvent is Loggable`.
++   entry .install   memasang executable yang sedang berjalan ke `PATH`, atau ke direktori yang dipilih
++       `install(force, target)`: `target` adalah direktori tujuan pemasangan, secara bawaan yang
++       pertama dari `.candidateTargets`; `force` tetap memasang meskipun perintah itu sudah
++       ter-resolve ke executable yang sedang berjalan. Memerlukan `Resident` (untuk `executable`
++       dan `script`), `Environment` untuk membaca `PATH`, sebuah `Effectful` (ini adalah efek
++       samping pada sistem berkas), `Diagnostics`, `Tactic[Install.Error]` dan `DaemonLogEvent
++       is Loggable`, serta mencatat `DaemonLogEvent.WriteExecutable` saat menulis.
++       `Install.Error` dimunculkan dengan alasan `Environment` ketika nama, path, `PATH`, atau
++       properti ukuran peluncur tidak dapat dibaca, dan `Io` ketika penyalinan, perubahan basis
++       ZIP, atau rename gagal.
+
+@ 0 1 0 01a1fb6f8fbc103f1e5e46b7d38f5cbb
++ entry .Upgrade   menyiapkan executable pengganti bertanda tangan untuk diverifikasi dan diterapkan peluncur
+
+% 1 1 0 1366a03dc161e3bf157a80002b41506d
+
+@ 0 12 0 0034488e204c5cba1deafac674ced45f
++       Peningkatan mandiri, dari sisi daemon. Sebuah aplikasi menyiapkan byte dari executable
++       lengkap bertanda tangan — rilis yang dibangun dengan `xek build --build-id … --public-key
++       … --app-id …` dan ditandatangani dengan `xek sign` — sebagai `.pending` di direktori
++       datanya (`$XDG_DATA_HOME/<name>/`, atau `~/.local/share/<name>/`; `%LOCALAPPDATA%\<name>\`
++       di Windows), dan peluncur mengerjakan sisanya pada awal invokasi **berikutnya** dari
++       perintah itu: ia memverifikasi kandidat terhadap kunci dan identifier aplikasi dalam
++       rekaman executable yang *sedang berjalan*, mewajibkan build id-nya lebih baru,
++       menukarnya ke tempatnya, menyimpan executable yang digantikan di sampingnya, melakukan
++       re-exec, dan mencatat apa yang dilakukannya di `.upgrade-result`. Pemeriksaan
++       kebasiannya kemudian menggeser daemon yang sedang berjalan dengan sendirinya, sehingga
++       tidak ada apa pun di sini yang keluar atau memunculkan ulang apa pun, dan klien yang sedang
++       dilayani daemon terus berjalan tanpa terganggu. Sisi Scala tidak memverifikasi apa pun:
++       verifikasi terjadi di peluncur, sebelum JVM dimulai, sehingga tidak ada kode aplikasi
++       yang berada di batas kepercayaan.
+
+% 2 1 0 1edd9eb2a10a13281dbbbdad37495a0f
+
+% 3 1 0 03f247c12dd739390a43eb96c5947f83
+
+% 4 1 0 0db5ffe5f73ac0640454faa6e251bd45
+
+% 5 1 0 074b5cf42fb05f3d1f9a96737ce5e3c6
+
+% 6 1 0 1d4dbee9ca0a1da91749212af1e380b8
+
+% 7 1 0 10b2707fddf6366c1fbc7623ae5e9d8d
+
+% 0 1 0 0116a331765d22681fde66f1f935428d
+
+% 0 1 0 1884f26bf28188a80dd0c391c47df8c6
+
+% 0 1 0 0d95e158a2e74a4308f5a7dadf486a7f
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 1c32320d2604466d0639d7a7b6f55d2f
+
+% 0 1 0 1501b6df3804c4840ff4d33b251f778e
+
+% 0 1 0 01fc928ffa17d5480ce3ed1836b2fe6a
+
+% 0 1 0 09c891a3bbe5157a025fff54c6539899
+
+% 0 1 0 10e5e04cfa4e120f0aac1b871a151223
+
+% 0 1 0 07c40df96ae514d2190cffa088d8f11b
+
+% 1 1 0 017add060fb14f900b35914c1f4b79ab
+
+@ 0 7 0 072fa0d37c3673c804299fc04446d1b9
++       Setiap metode memerlukan `Environment` dan `System` (lingkungan invokasi,
++       `environments.daemonClientEnvironment`, di dalam blok `cli`) untuk menemukan direktori
++       data dan properti `ethereal.name`. `.outcome` membaca apa yang dilakukan peluncur terhadap
++       kandidat terakhir, dan `.acknowledge` menghapusnya agar setiap hasil dilaporkan sekali;
++       `.enabled` menyatakan apakah peluncur executable yang sedang berjalan akan menerima
++       kandidat bertanda tangan sama sekali, dan `Resident#buildId` adalah identifier build yang
++       sedang berjalan, untuk dibandingkan dengan rilis yang ditawarkan.
+
+% 1 1 0 04c2afc3706a350b0fdf10c5943cfa5f
+
+% 1 1 0 01421a22e629075f14354ce27cc9158c
+
+@ 0 16 0 15d13f747b16ca920dfc9c6e19ef4223
++   entry .stage   menulis executable kandidat sebagai `.pending`, untuk diterapkan peluncur pada kesempatan berikutnya
++       Menerima sumber apa pun yang `Readable to Data` — berkas, respons HTTP, stream —
++       membacanya utuh, menuliskannya ke berkas sementara di samping `.pending` lalu
++       me-rename-nya ke tempatnya, sehingga peluncur yang dimulai secara bersamaan tidak pernah
++       membaca kandidat yang separuh jadi. Metode ini kembali secara normal: peningkatan berlaku
++       pada saat berikutnya perintah dijalankan, yang sebaiknya diberitahukan aplikasi kepada
++       pengguna. Memunculkan `Upgrade.Error` dengan alasan `CannotResolveName` ketika daemon tidak
++       diberi namanya oleh peluncur, `CannotWritePending` ketika direktori data atau berkas itu
++       tidak dapat ditulisi, dan `CannotReadSource` ketika sumber tidak dapat dibaca.
++   entry .pending   apakah ada kandidat yang telah disiapkan dan sedang menunggu peluncur
++       Apakah `.pending` ada di direktori data; false ketika direktori itu tidak dapat
++       di-resolve.
++   entry .outcome   apa yang terakhir dilakukan peluncur terhadap kandidat yang disiapkan, sampai diakui
++       Membaca `.upgrade-result` dari direktori data: kata hasil, build id kandidat dan
++       executable sebelumnya, serta kapan hal itu terjadi. `Unset` ketika tidak ada rekaman,
++       rekaman tidak dapat dibaca, atau rekaman menamai hasil yang tidak dikenal versi ini.
+
+% 2 1 0 0869379b5f06112b1d572a098d4cb7fd
+
+% 3 1 0 0eeccbcc70fb07a115f9a5a777b00772
+
+% 4 1 0 0039843ae483513f1364f9c8e70e6768
+
+% 5 1 0 0e8dd59a80b76e3403d7277feed43887
+
+% 6 1 0 007d7ba6a028bfe113919c24533a7c31
+
+% 7 1 0 161349d4e4179a53082376a93f43c13c
+
+% 0 1 0 0df44814831ba12603ea0f5db931fbd6
+
+% 0 1 0 091e4a60da0e612718de5f2fded4e2be
+
+% 0 1 0 073218ebef3804371da5d8973e63e9ee
+
+% 0 1 0 0029f2db5afd66f00b108564ad94586c
+
+% 1 1 0 1c261bba6a47a6f9064ba62cff7d0d90
+
+@ 0 8 0 12602106ddc831d30f3073ad7616979c
++   entry .acknowledge   melupakan hasil terakhir, agar aplikasi melaporkan masing-masing sekali
++       Menghapus `.upgrade-result`; kegagalan melakukannya diabaikan.
++   entry .enabled   apakah peluncur executable yang sedang berjalan akan menerima peningkatan bertanda tangan sama sekali
++       Properti `ethereal.upgradable` yang ditetapkan peluncur: false untuk executable yang
++       dibangun tanpa kunci rilis dan identifier aplikasi — build pengembangan, yang peluncurnya
++       menolak setiap kandidat — dan false ketika properti itu tidak ada (peluncur yang lebih
++       lama, atau tanpa peluncur). Memerlukan `System`.
++   entry .Outcome   apa yang dilakukan peluncur terhadap kandidat yang disiapkan: hasilnya, build id-nya, dan kapan
+
+% 1 1 0 0bdce2fa8884300119844dca284eee9b
+
+@ 0 4 0 12bd85d4b15d39361d924821f7995ba4
++         Dibaca kembali oleh `Upgrade.outcome` dari rekaman yang ditulis peluncur. `candidate`
++         adalah build id executable yang disiapkan (nol jika tidak memiliki rekaman) dan
++         `previous` build id executable yang memeriksanya, sehingga sebuah laporan dapat
++         menyatakan build mana yang menggantikan build mana.
++     entry .Result   putusan peluncur atas sebuah kandidat
+
+% 1 1 0 14248996274bd89d1f273be1b9ac9f92
+
+% 0 1 0 153978e317e497e918913b2752abbc49
+
+@ 0 10 0 114c6845544e343a01a11c05ce0028ea
++           not accept upgrades_ (tidak ada kunci atau application id yang dibangun di dalamnya);
++           `NoRecord` — _the candidate is not an XEK executable_; `WrongApplication` — _the
++           candidate was built for another application_, meskipun ditandatangani dengan kunci
++           yang sama; `BadSignature` — _the candidate's signature does not verify_, yang
++           dihasilkan berkas tanpa tanda tangan atau yang telah diubah; `NotNewer` — _the
++           candidate is not newer than the running executable_, kecuali rilis itu ditandatangani
++           dengan `--allow-downgrade`; `SwapFailed` — _the candidate could not be swapped into
++           place_. Rilis yang ditandatangani dengan kunci pemulihan diterapkan sama seperti rilis
++           yang ditandatangani dengan kunci rilis.
++       entry .communicable   menampilkan setiap hasil sebagai pesan
++       entry .parse   hasil yang dinamai kata dari peluncur, atau `Unset` untuk kata yang tidak dikenal versi ini
+
+% 0 1 0 19f4f121ea702b3a070f29e26898e519
+
+@ 0 8 0 0960eb52be4b5d50087f4732d5ca5d53
++           `not-newer` dan `swap-failed`.
++     entry #result   putusan peluncur
++     entry #candidate   build id executable yang disiapkan, atau nol jika tidak memiliki rekaman
++     entry #previous   build id executable yang memeriksa kandidat
++     entry #time   kapan hal itu terjadi, dalam milidetik epoch
++     entry #when   kapan hal itu terjadi, sebagai tipe instan apa pun yang dibuat dari milidetik epoch
++         `outcome.when[Instant]`, untuk `Instantiable across Instants from Long` apa pun.
++   entry .Error   dimunculkan ketika sebuah kandidat tidak dapat disiapkan
+
+% 1 1 0 114447d4942a7522146a13d672c59ae8
+
+@ 0 7 0 1307c8eff37ef6af16edece447d2a72d
++         Galat `↯/s.140.1`: _could not stage the upgrade because `reason`_, dimunculkan oleh
++         `Upgrade.stage`. Alasannya adalah sebuah `Clarification`, sehingga kode lengkapnya
++         `↯/s.140.1.1` hingga `↯/s.140.1.3`: `CannotReadSource` (1) — _the upgrade source could
++         not be read_; `CannotWritePending` (2) — _the .pending file could not be written_;
++         `CannotResolveName` (3) — _the running application's name is not available_, yang
++         terjadi pada JVM yang dijalankan tanpa peluncur.
++     entry .Reason   mengapa kandidat tidak dapat disiapkan
+
+% 1 1 0 1690d163d4862fce1792f6660bc47fe7
+
+@ 0 5 0 0d9309b46db27f24135d9fd222220549
++           `CannotReadSource`, `CannotWritePending` atau `CannotResolveName`, bernomor 1 hingga
++           3; `Communicable` milik objek pendamping menampilkan masing-masing.
++       entry .communicable   menampilkan setiap alasan sebagai pesan
++       entry #number   nomor alasan di dalam galat `↯/s.140.1`
++     entry #reason   mengapa kandidat tidak dapat disiapkan
+
+@ 0 1 0 1dc02c91de0e7a361cba8fca521c012a
++ entry .Terminus   apa yang terhubung dengan salah satu stream standar klien: terminal atau pipe
+
+% 1 1 0 1d8af006801c661c139a50b8770f61eb
+
+@ 0 7 0 0e6ca6ca72d48f94026ca3b307f51b42
++       `Terminal` atau `Pipe`. Daemon tidak dapat mengetahuinya sendiri — stream-nya adalah
++       socket peluncur, bukan terminal klien — sehingga masing-masing `Resident#cliInput`,
++       `Resident#cliOutput` dan `Resident#cliError` adalah apa pun yang dilaporkan peluncur dalam
++       dokumen `init`, dan ketiganya memang berbeda: `mytool > file` yang dijalankan dari
++       terminal memiliki stdin pada terminal dan stdout pada berkas. Berkas, socket, atau null
++       device dihitung sebagai `Pipe`. Tipe ini dikodekan ke dan didekode dari teks huruf kecil
++       `terminal` dan `pipe`.
+
+% 2 1 0 0d57ac00aba9908d1c875f33faf5ca05
+
+% 3 1 0 0dc92000c69b468a0272a6be1ff78262
+
+% 4 1 0 14ab552f1bddd2d00f463ccf1402f261
+
+% 5 1 0 139c45d6cbe844161597b58b1b813801
+
+% 7 1 0 04654627ee76ff011f8f2201e572c86f
+
+% 8 1 0 09b64098cdd9cd6d03f2196b3695d401
+
+% 9 1 0 09d1fdc7e8ce3edf10811e39529eb003
+
+% 10 1 0 10defd038c9286f717d94bcc4d25da47
+
+% 12 1 0 0a75bf29d839c8490a42c7900582bdeb
+
+% 13 1 0 03b71b6a259d192312b3cfeeb43d0bb1
+
+% 14 1 0 05ae8da65bd611fa0c1d9b477f98ee46
+
+% 0 1 0 1dc100b8dea0d1b5055bc4f1d3b04b65
+
+% 0 1 0 059792989eed65001336b077420e3136
+
+% 0 1 0 082d58cb682c34d1127d2f2059e657a0
+
+% 2 1 0 0978c4cfc33050bf1795fe6d63692bb8
+
+% 3 1 0 1d39378daa00fede18a21f7d4ab2ca5c
+
+% 1 1 0 0589d39ede868c391917be9fd22bd7dc
+
+@ 0 2 0 1019260ea467f316052696fcc71d8f18
++   entry .decoder   membaca `terminal` atau `pipe` (dalam huruf apa pun) sebagai `Terminus`
++   entry .encodable   menulis `Terminus` sebagai `terminal` atau `pipe`
+
+@ 0 1 0 054397a2c6f411d91a0e5b542f8d215e
++ entry .Tty   mode yang diminta dari terminal klien: raw, kanonis dengan echo, atau kanonis tanpa echo
+
+% 1 1 0 19ebc14406eeeaa818bd165c60017992
+
+@ 0 7 0 1b4614e676d4f91014377652ad86d0a9
++       Peluncur memasukkan stdin terminal ke mode raw sebelum terhubung, agar setiap tekanan
++       tombol dapat diteruskan ke sesi interaktif. Perintah yang menginginkan input baris biasa
++       meminta, melalui sesi, `Canonical` — driver terminal lalu menyediakan echo dan penyuntingan
++       baris sendiri — atau `Concealed`, mode kanonis tanpa echo, yang merupakan cara membaca
++       kata sandi; `Raw` mengembalikannya. `Resident#cooked` dan `Resident#concealed` membuat
++       permintaan itu dan memulihkan `Raw` sesudahnya; `#canonical` dan `#echo` adalah dua flag
++       dari dokumen `Launcher.Message.Mode` yang dihasilkan masing-masing.
+
+% 1 1 0 1c4535dc6f7145991438f2d0a4dc13e0
+
+@ 0 2 0 1f0976c8097bf409056f22a9636d61b3
++   entry #canonical   apakah modenya cooked: true untuk `Canonical` dan `Concealed`
++   entry #echo   apakah terminal menampilkan echo dari apa yang diketik: true hanya untuk `Canonical`
+
+@ 0 8 0 1da828f6fc5584f10ec95eb386f2fafd
++ entry .Transcoder   mengodekan ulang input konsol Windows dari code page-nya ke UTF-8, satu karakter setiap kali
++     Sebuah `java.io.InputStream` di atas stream lain, yang mendekode byte dalam code page input
++     konsol (yang dilaporkan dokumen `init` sebagai `inputCodepage`, ketika bukan 65001, UTF-8)
++     dan mengantarkan pengodean UTF-8-nya, sehingga bagian daemon lainnya membaca input invokasi
++     sebagai UTF-8. Ia membaca satu karakter setiap kali — pasangan surrogate sebagai satu —
++     sehingga input klien yang diambil dari koneksi tidak melebihi yang diminta invokasi. `cli`
++     membungkus stdin sesi dengannya ketika code page memerlukannya; `available()` adalah byte
++     tertunda dari karakter terakhir, dan `close()` menutup pembaca di bawahnya.

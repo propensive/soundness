@@ -1,0 +1,485 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 13c6964abcab3e38030c763a9b0d905f
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 192402b37623601c003f65f2662a0e55
++ info   검사되는 문자열 보간자의 장치: 리터럴은 컴파일 중에 파싱되고, 구멍은 타입클래스로 타입이 정해짐
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 1f9d313478bf56310d542564dc41695e
++     _Contextual_은 Soundness의 모든 검사된 리터럴(`url"…"`, `sh"…"`, `json"…"`, `t"…"`,
++     `media"…"`) 뒤에 있는 단 하나의 장치이자, 새로운 리터럴을 정의하는 방법입니다. 이것으로
++     정의한 보간자는 컴파일 중에 리터럴 부분을 검증하고, 결함을 일으킨 바로 그 문자에서
++     보고하며, 자신이 선언한 타입의 치환만 받아들이고, 각 치환을 그것이 채우는 구멍에 대해
++     검사합니다. 배관 작업을 위해 매크로를 손으로 쓸 필요가 없습니다. 리터럴 부분과 소스
++     파일에서의 위치를 포착하는 일은 `interpolation` 매크로가 한 번에 처리하며, 보간자의
++     작성자는 타입클래스 인스턴스를 씁니다.
+
+@ 0 5 0 04d90b9fd33fa98e09a61d936bbae2d9
++     보간자는 세 부분으로 이루어집니다. `interpolation[Target](context)`를 호출하고 그
++     `Interpolation`을 반환하는 `StringContext`의 접두사 메서드, 부분과 치환된 값으로부터 값을
++     만드는 대상 타입의 `Interpolable` 인스턴스, 그리고 어떤 타입이 구멍을 채울 수 있고 각각이
++     어떻게 들어가는지를 말하는 `Insertion` 또는 `Substitution` 인스턴스입니다.
++     `Extrapolable` 인스턴스는 같은 리터럴을 패턴으로도 쓸 수 있게 합니다.
+
+% 2 1 0 0c9428b493c4c10d04d5a39c82d017de
+
+% 3 1 0 0e4e8c190f5ccabe037350052dd16ce8
+
+% 0 1 0 0e6dcf14681ef31d11be62d6896d8cfd
+
+% 0 1 0 09a6623c5e3e30eb186d7589b88820a9
+
+% 0 1 0 0e7818acb6057cbd1f8fa9de4a211b8e
+
+% 0 1 0 11ad5ee1daa9d46419a4e0d57ab20b7d
+
+% 0 1 0 0cb4de2ae88d0ec71dac323078c2ea1e
+
+% 0 1 0 1404bb330acf509f11291fcf93a0fbbc
+
+% 0 1 0 181dce71bcf79a9f174c858c43ca07b9
+
+% 0 1 0 0490ed618a55385d0659b89eeccd69e4
+
+% 2 1 0 1549a2cebfe631cf0ed3c063f817d956
+
+% 0 1 0 1a7623445f18adde16d9ec7776670c6d
+
+% 0 1 0 1e0e58a963f7737f13f6bceae20def45
+
+% 1 1 0 0e6eaf1440e776f41ece7db3f6b55f40
+
+@ 0 8 0 1fe1235554e8df5001faf9194c11cbc2
++     리터럴의 부분들은 문자열 리터럴 타입들의 튜플인 타입 매개변수 `parts`로, 그 소스
++     위치들은 `origins`로 `Interpolable#interpolate`에 도달합니다. 그래서 인스턴스 뒤의
++     매크로가 이를 파싱하고 `Interpolation.sourcePosition`에서 `halt`할 수 있습니다. 접두사
++     메서드가 `transparent inline`이므로, 보간자는 대상보다 더 정밀한 타입을 반환할 수
++     있습니다. 특정 플랫폼의 경로, 유효함이 증명된 이름, 스키마로 타입이 붙은 문서가 그
++     예입니다. Soundness 전체의 관례는 모든 보간자를 같은 코드를 실행하는 런타임 파서와
++     짝짓는 것(`as[Url]` 옆의 `url"…"`)이므로, 리터럴과 동적 텍스트가 서로 어긋날 수
++     없습니다.
+
+@ 0 3 0 0b5fc900b1cdb1730776faa0a40e2845
++     이 라이브러리에는 모든 플랫폼용으로 컴파일되는 단일 소스 세트 `contextual.core`가 있으며,
++     모든 것이 `soundness` 우산 패키지로 익스포트됩니다. 선택 패키지는 없습니다. given들은
++     컴패니언에 있으며 암시적 스코프를 통해 해결됩니다.
+
+% 0 1 0 0587d7db92ab08131d385fb13eafb98d
+
+% 0 1 0 094a322bf7c941eb0692b55c30ea0da9
+
+% 0 1 0 1319a01e2290f60c0e704de9678ae28b
+
+% 0 1 0 1b228ba61b32a98a1a5b152c3d008110
+
+% 0 1 0 1b5cec878649db561a48b27a5164bdb8
+
+% 0 1 0 10526691d5bb1b47090c62b14dda0ee3
+
+@ 0 6 0 02ae0bac7484da1b12665c62d5908176
++ entry .interpolation   모든 보간자 접두사 메서드 뒤의 매크로: 리터럴의 부분과 위치를 포착함
++     `interpolation[Target](context)`는 보간된 리터럴의 `StringContext`(컴파일러가 아는
++     리터럴이어야 함)를 받아, `Topic`이 `Target`이고 `Transport`와 `Origins` 타입 멤버가
++     리터럴의 부분과 그 소스 위치를 인코딩하는 `Interpolation`을 반환합니다. 리터럴이
++     매크로까지 살아남도록, 접두사 메서드는 `inline` `StringContext`에 대한 `transparent
++     inline` 확장으로 작성합니다:
+
+% 2 1 0 1a718ac094a67da31faf476bb0a1ec1f
+
+% 3 1 0 1dccbc306f5aff2d0ace1b7fb58f561c
+
+% 2 1 0 1c5b6fbbb8438da51995499519736640
+
+% 0 1 0 16810c01f18d71690a707f3c9581c514
+
+% 1 1 0 045e62765b370ad1169af775536afaa2
+
+@ 0 3 0 1d18b6f3b06e796f0fe49a56daed5141
++     그러면 `media"text/plain"`은 `Interpolation#apply`를 호출하며, 이는 인코딩된 부분들을
++     `MediaType is Interpolable` 인스턴스에 건넵니다. `case media"text/plain" =>`는
++     `Interpolation#unapply`를 호출하며, 이는 부분들을 `MediaType is Extrapolable`
++     인스턴스에 건넵니다.
+
+@ 0 1 0 19a1a681f7ef8ef20a95bc76018206e4
++ entry .Interpolation   하나의 보간된 리터럴, 그 대상, 부분, 위치를 타입으로 지님
+
+% 1 1 0 13def7941716c74f0fb2578a5079fa7f
+
+@ 0 5 0 1ec09104b1b6407f030ab60b254222e0
++       `Interpolation`은 접두사 메서드가 반환하는 것으로, 보간자의 대상(`#Topic`), 리터럴
++       부분(`#Transport`), 그 소스 위치(`#Origins`)를 타입 멤버로 지니는 순수 값입니다. 이를
++       호출하면(`#apply`) 대상 타입의 값을 만들고, 패턴으로 쓰면(`#unapply`) 값을 분해합니다.
++       값은 `interpolation` 매크로만 만듭니다.
+
+@ 0 4 0 0bdacb3a8ed8ad0b00fda31e0df4cc40
++       두 타입 튜플은 가장 안쪽부터 만들어지므로 부분들을 **역순으로** 담습니다.
++       `slug"a${x}b${y}c"`에서 `constValueTuple[parts].toList`는 `List("c", "b", "a")`입니다.
++       빈 부분을 포함해 모든 부분이 존재하므로, 구멍이 `n`개인 리터럴에는 항상 `n + 1`개의
++       부분이 있습니다. `slug"$x"`에는 빈 부분이 두 개 있습니다.
+
+@ 0 2 0 06dc19dce473778c0db0f55a7eb5bedd
++       컴패니언에는 보간자 자신의 매크로가 타입 수준의 부분과 원점을 다시 값으로 바꾸고 올바른
++       문자에서 결함을 보고하는 데 쓰는 도우미들이 있습니다.
+
+% 2 1 0 01777d6c91d853c00c39a90119ce4bb0
+
+% 3 1 0 0ccf061a8b9b3dec14aa4aa074417d68
+
+% 4 1 0 177e5226b99a421617a7dd9f52ea1d52
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 0 1 0 19cc96edc586318316b31ec0030d2a58
+
+% 0 1 0 00080427682c796d137c57e2a691bddd
+
+% 0 1 0 0393af642a05c002165d2ff732ff3120
+
+% 0 1 0 178139b8aa40ae351032e0e0c4d9e3d7
+
+% 0 1 0 0eafc5b98446697a151de9573505a3c3
+
+% 0 1 0 10adb5b26f87cbe504bd2dd73d731495
+
+% 0 1 0 037df2f49453b590050566fddef3681f
+
+% 1 1 0 00f95a1eb6d780e71e1a28cb2c204e7f
+
+% 0 1 0 0a7144b78e8b961518d4217e0e8cee6f
+
+% 1 1 0 076e59f720f1725f05d58b5f06d1a0dc
+
+@ 0 28 0 1d115cb61e2e3e3a08610969cead0e68
++   entry .apply   `interpolation`의 매크로 구현: 리터럴에 대한 `Interpolation`을 만듦
++       직접 호출하지 않습니다. `interpolation[topic](context)`가 이를 스플라이스합니다.
++       `StringContext`의 부분들을 읽고, 소스 파일에서 각 부분의 시작과 끝을 찾아, 둘 다 새
++       `Interpolation`의 튜플 타입으로 인코딩합니다.
++   entry .decodeParts   `Transport` 타입이 인코딩한 리터럴 부분들, 소스 순서로, 매크로 안에서
++       `Interpolation.decodeParts[parts]`에는 `Quotes`와 `Type[parts]`가 필요하며, 타입 수준
++       튜플을 다시 소스 순서로 뒤집습니다. 문자열 리터럴 타입이 아닌 튜플 요소는 확장을
++       중단시킵니다.
++   entry .decodeOrigins   `Origins` 타입이 인코딩한 각 리터럴 부분의 소스 `(start, end)`, 매크로 안에서
++       `Interpolation.decodeOrigins[origins]`는 쌍들을 소스 순서로 반환합니다. 읽을 수 없는
++       요소는 알 수 없는 원점의 표지인 `(0, 0)`으로 디코딩됩니다.
++   entry .literalOrigins   `StringContext` 트리에 있는 각 문자열 리터럴의 소스 `(start, end)`
++       `Inlined`, `Typed`, `Block`, `Apply` 래퍼를 거쳐 `StringContext.apply(…)` 트리를 순회하며
++       모든 문자열 리터럴의 위치를 모읍니다. 찾은 수가 기대한 수와 다르면 모든 부분이
++       `(0, 0)`이 되어, 오류가 엉뚱한 문자가 아니라 표현식 전체에 놓이게 됩니다.
++   entry .sourcePosition   리터럴을 조립한 텍스트 안의 파서 오프셋에 대한 소스 파일 위치
++       `Interpolation.sourcePosition(parts, origins, substitutionWidth, offset, length)`는
++       보간자의 파서가 "조립된" 입력(각 구멍 자리에 `substitutionWidth`개의 문자를 넣어
++       부분들을 이은 것) 안에서 보고한 오프셋을 받아, 결함이 있는 문자의 소스 파일상
++       `Position`을 적어도 한 문자 길이로 반환하며, `halt`가 이를 기준으로 보고합니다. 소스에서
++       값보다 긴 이스케이프(`$$`와 `\uHHHH`)는 보정됩니다. 구멍 안이나 원점을 알 수 없는 부분
++       안에 떨어지는 오프셋은 표현식 전체의 위치를 줍니다.
++   entry .buildMapping   리터럴 부분 값의 각 문자 인덱스를 소스 텍스트에서의 인덱스에 대응시킴
++       `Interpolation.buildMapping(source, value)`는 `$$`(`$` 하나에 소스 문자 두 개)와
++       `\uHHHH`(하나에 여섯 개)를 고려합니다. 0 미만의 인덱스는 `0`에, 끝을 넘는 인덱스는
++       마지막 위치에 대응됩니다.
+
+% 2 1 0 1a11f4d0214de4580b576cd2d07ab16a
+
+% 3 1 0 059b9479b72ad3be003288e76d1f7c88
+
+% 0 1 0 0445d963169a20dd1f92344b1bbf9190
+
+% 0 1 0 005ff8a9de45f0cb1817f36f6d4d8f5e
+
+% 1 1 0 1ff58a27dff366e71a292bcec11cdbcf
+
+@ 0 11 0 1f413967cbfc80881e341a0efcb656ca
++   entry #Topic   보간자의 대상 타입, `Interpolable` 인스턴스를 찾는 타입
++   entry #Transport   리터럴 부분들, 소스 역순의 문자열 리터럴 타입 튜플로
++   entry #Origins   각 리터럴 부분의 소스 `(start, end)`, 역순의 정수 리터럴 쌍 튜플로
++   entry #apply   리터럴과 치환된 값들로 대상 값을 만듦
++       `slug"hello $name"` 같은 보간된 리터럴이 치환된 값들을 `insertions`로 하여 호출합니다.
++       스코프에 `Topic is Interpolable`(보통 대상의 컴패니언에 있음)이 필요하며, 그
++       인스턴스의 `interpolate`가 반환하는 것을 그대로 반환합니다. `transparent inline`이므로
++       정밀한 타입을 유지합니다.
++   entry #unapply   리터럴이 패턴으로 쓰일 때, 리터럴에 대해 값을 분해함
++       `case slug"hello" =>` 같은 패턴이 호출합니다. 스코프에 `Topic is Extrapolable`이
++       필요하며, 그 인스턴스의 `Extrapolation`을 반환합니다.
+
+@ 0 1 0 070904ea43899b8419bc6fad3bf3a2bd
++ entry .Interpolable   보간된 리터럴의 부분과 구멍으로 자기 타입의 값을 만드는 타입클래스
+
+% 1 1 0 0bcf6f1fd2fa3593163c74f83af9a243
+
+@ 0 6 0 1277370119c85cd817d0b5dd687c2f32
++       `T is Interpolable`은 `Interpolation#apply`가 찾는 것입니다. 그 유일한 메서드
++       `#interpolate`는 `inline`이며, 리터럴의 부분과 원점을 타입 매개변수 `parts`와
++       `origins`로, 치환된 값들을 `insertions`로 받습니다. 단순한 인스턴스는
++       `compiletime.constValueTuple`로 부분을 읽습니다. 검사하는 인스턴스는
++       `Interpolation.decodeParts`로 부분을 디코딩하고 파싱하며 결함이 있으면
++       `Interpolation.sourcePosition`에서 중단하는 매크로를 스플라이스하므로, 잘못된 리터럴은
++       결코 컴파일되지 않습니다.
+
+% 2 1 0 159c06eb6c67a4970c7b8985cb5f49b4
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 141e3d6b3c742dde01b7a304c87275c2
++         label 대상 타입
+
+% 1 1 0 0fbeb7b8ae4fb82110331fd13c67aead
+
+% 2 1 0 09caa5c3556c71cb1e1cd5096fb637f2
+
+% 2 1 0 094d631368bf08a50f06bb9dcf01a8ab
+
+% 1 1 0 115c6a374e31477513561f29187428a2
+
+@ 0 1 0 0d3515a3346925f11d6baa0c11edbc0a
++         label 컴패니언 안의 `Interpolable` 인스턴스: 부분들은 역순으로 도착함
+
+% 1 1 0 1bc350639008d7a51e51b650226d0749
+
+% 2 1 0 05ab56d30dcfdec7060940181ab6e16e
+
+% 3 1 0 0ad5b0dd00df53340a9121ab2dadc6a3
+
+% 5 1 0 0167fa53dbe742f60b98ecf3193dc762
+
+% 7 1 0 1c2b01cec9b0b07d10d0d403326bcf56
+
+% 8 1 0 1efb9a7db8125f6f0621f03fcc2512bb
+
+% 9 1 0 061505cc35ff5fcc039f535788c0a162
+
+% 10 1 0 17d1976cf3a01d6205a16a5f3b7dbe0a
+
+% 11 1 0 140b057b3cc6b9a80f5c0d252c671e8a
+
+% 12 1 0 0cb8ff20c25fcd2c11df772bd4f1c17f
+
+% 1 1 0 09f3270af4d7f2370e2c3fbd234efaf8
+
+@ 0 1 0 184667ef882e5ed2086769f611256c5e
++         label 접두사 메서드를 더하면 보간자가 완성됨
+
+% 1 1 0 0b5a887f8dab9a7919900ae31b537778
+
+% 2 1 0 08e64f52a41d247a19e9e4c892dc2010
+
+% 3 1 0 17d6758a5b93151a1b4363d47d950ef7
+
+% 5 1 0 12b0d1df99eb934113be2781c7959e76
+
+% 7 1 0 0acb98d9dcdacfef1786baf450f3f672
+
+% 8 1 0 179c47117dfc978e004cf619be1a6f67
+
+% 9 1 0 1daf2826fcbc00380a2c8101795a6f16
+
+% 10 1 0 04c1857567a0dd17104078dae196e1e8
+
+% 11 1 0 165ec38e381021560ff2335e5effe4f6
+
+% 12 1 0 1c04dd591b503d521e75fcb57859a35d
+
+% 0 1 0 0945211460bc1f54181ed18f1d46a60a
+
+% 0 1 0 00681e9801bf03d015f08f2d3aafd8d8
+
+% 0 1 0 02827dc973bf7bb11cc6706472ba4042
+
+% 1 1 0 0cfbcaa1ca2bee311a312623bc2867f6
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 2 0 06c8f36d29787ed90ba7352621a8c68c
++       실제 쓰이는 보간자는 파싱을 매크로에 넣으므로, 같은 파서가 컴파일 타임에는 리터럴을,
++       런타임에는 동적 텍스트를 처리합니다:
+
+% 2 1 0 05e9cd5cc2fceee00046fd2389101a13
+
+% 3 1 0 0685817040bea8250db46bb67d66c3cc
+
+% 4 1 0 0ac2afbfd06767a3023dc8388530653b
+
+% 0 1 0 10a764d547cbe2261cb7a037335eb718
+
+% 0 1 0 08c18fcacbe0e7dd0fe7e86e6ce53261
+
+% 0 1 0 14373b8073fbf3c31fed36cfbaf4caed
+
+% 0 1 0 1bde45994d9904e5154875346e84504a
+
+% 1 1 0 1aa864a4d24bc20d119b97912baf740e
+
+% 0 1 0 06aeea67296d5c3d0f79cbd31c529a54
+
+% 1 1 0 0be35365d022e97502df6c4e2ef61e1b
+
+@ 0 7 0 03b104b2d78905121f491a93a23191aa
++   entry #Self   보간자의 대상 타입
++   entry #interpolate   리터럴의 부분(타입 수준, 역순)과 치환된 값들로 대상 값을 만듦
++       `parts`는 리터럴의 부분들을 소스 역순으로 담은 문자열 리터럴 타입 튜플이고,
++       `origins`는 마찬가지로 그 소스 위치들이며, `insertions`는 소스 순서의 치환된 값들입니다.
++       `inline`이고 `insertions`도 `inline`으로 전달되므로, 그 뒤의 매크로는 각 치환된
++       표현식과 그 타입을 보고, 각각에 대해 `Insertion`이나 `Substitution`을 해결할 수
++       있습니다.
+
+@ 0 1 0 0846ea3caa57768b07be6cf190288c2b
++ entry .Extrapolable   자기 타입의 값을 보간된 리터럴에 패턴으로 매칭하는 타입클래스
+
+% 1 1 0 064b10de5a397e4b1d225bf6dbcaa6a4
+
+@ 0 3 0 0ee54d8484a911b105f32367b70b45d0
++       `T is Extrapolable`은 `Interpolation#unapply`가 찾는 것이므로, 보간된 리터럴이 `case`
++       패턴이 될 수 있습니다. `json"…"`과 `html"…"` 패턴이 이렇게 동작합니다. 하나의 접두사
++       메서드가 생성과 매칭 모두를 맡습니다.
+
+% 2 1 0 1a54f146573f9cfe0f99ca7b0159fd91
+
+% 3 1 0 0ac7d5745e5240651a92801875028515
+
+% 0 1 0 0fb60ccc3ad9fbe302e2a3204c6e9185
+
+% 2 1 0 032fb820512bc0ae1bcf82c08e05d81b
+
+% 0 1 0 0e557f1d6ca308ba004234f34813dce9
+
+% 0 1 0 198ac6e5e00085f2030f62e3a291099c
+
+% 0 1 0 0a40a3c110f46fc119a91cd1d33fabcc
+
+% 0 1 0 0deb5c0568f292f21859f51239f25edf
+
+% 0 1 0 075e46fe5cf6da6119b38a9f565df8be
+
+% 0 1 0 10781ed7e3fffbf409a3de7aa67aff52
+
+% 0 1 0 03fbb93e38caf9d404adeb3237d5d987
+
+% 0 1 0 1641f627ca1d0e0513ae6365fd4c626c
+
+% 0 1 0 0d13d395d610af870c86e711bf20f384
+
+% 0 1 0 094198c599ba95cd0fc2d1234a9d997b
+
+% 1 1 0 08f328c2234011841f6fb9268210a58e
+
+% 0 1 0 18712d2469f95dec0ac79adf88019a9e
+
+% 1 1 0 1a377ebdbdd362b402479047e4bea1a7
+
+@ 0 5 0 095f52a60cc772fc0e3a5587f2af6fcc
++   entry #Self   패턴이 분해하는 타입
++   entry #extrapolate   검사 대상을 리터럴의 부분들에 매칭해 `Extrapolation`을 줌
++       `Interpolable#interpolate`와 똑같이 부분과 원점을 타입 매개변수로 받고, 매칭되는 값을
++       받습니다. 구멍이 없는 패턴에는 `Boolean`을, 구멍이 있는 패턴에는 바인딩된 값(또는 그
++       튜플)의 `Option`을 반환합니다.
+
+@ 0 4 0 0b5a823c31319cc309646343a8ffa033
++ entry .Extrapolation   `Extrapolable` 매칭이 반환하는 것: `Boolean`, 또는 바인딩된 값들의 `Option`
++     `Extrapolation[result]`는 `Boolean | Option[Tuple | result]`로, Scala의 패턴 매칭이
++     `unapply`로부터 받아들이는 세 형태입니다. 아무것도 바인딩하지 않는 패턴에는 `Boolean`,
++     구멍 하나에는 `Option[result]`, 여러 개에는 튜플의 `Option`입니다.
+
+@ 0 1 0 0c008df3242301fe032a63af0c4062c0
++ entry .Insertion   타입클래스: 어떤 타입의 치환된 값이 보간자의 입력 타입으로 들어가는 방식
+
+% 1 1 0 045a35adffda2a621d72504cb68f112a
+
+@ 0 5 0 1e4b2d36c36ddac01e105a39436413d3
++       `Insertion[input, value]`는 구멍에 치환된 `value`를 보간자 자신의 `input` 타입으로
++       바꾸므로, 외부 값이 들어오는 방식을 `toString`이 아니라 보간자가 결정합니다. 인스턴스가
++       없는 타입은 아예 치환할 수 없으며, 보간자는 이렇게 안전하게 만들 수 없는 것을
++       금지합니다. 새 타입은 보간자를 건드리지 않고 인스턴스 하나로 치환 가능해집니다.
+
+% 2 1 0 0cf89c97171d8aa0111f523880162a76
+
+% 3 1 0 0df616145bc908101b2ee00ba54a92f8
+
+% 4 1 0 057faf9242199794198081ce43551d53
+
+% 0 1 0 09087eb5eb59919f0390219a413c237a
+
+% 0 1 0 02403bcc0e34a3c71ae4010347985b25
+
+% 1 1 0 0ee21940a67a349b1d42b973aed5b27a
+
+@ 0 2 0 0282dbfa9c5191f61f91de040741dfe7
++       `value`는 반공변이므로 상위 타입에 대한 인스턴스가 그 하위 타입들에도 쓰입니다.
++       `Substitution`은 구멍이 무엇을 나타내는지 파서에게도 알려 주는 삽입입니다.
+
+% 0 1 0 133593b5134bc7ef1426b7271fd300de
+
+% 0 1 0 062655dc7609d1f403fe7776bf515f18
+
+@ 0 5 0 0c6ec05848f995eb0f8eb9b8aad267c9
++   entry .embeddable   모든 `Embeddable` 타입에 대한 `"x"` 레이블의 `Substitution`, 암시적 스코프에 있음
++       `Embeddable`인 `value`에 대해 `Embeddable#embed`를 통해 임베딩하는
++       `Substitution[value.Operand, value, "x"]`를 주므로, 치환을 요구하는 보간자는 자체
++       인스턴스 없이도 모든 임베딩 가능한 타입에 대해 하나를 찾습니다.
++   entry #embed   치환된 값을 보간자의 입력 타입으로 변환함
+
+@ 0 8 0 141e77f482a5f27215f9db82a5b3e5ef
++ entry .Substitution   구멍을 대신하는 레이블을 파서에게도 주는 `Insertion`
++     `Substitution[input, value, label]`은 런타임에 `Insertion[input, value]`와 똑같이
++     동작합니다. 컴파일 타임에는 싱글턴 `Label`이 보간자의 파서에게 구멍에 무엇이 있었는지
++     알려 주므로, 파서는 치환된 타입을 대표하는 토큰(숫자이면 `"0"`, 문자열이면 `""""`)이
++     거기 쓰여 있는 것처럼 진행할 수 있고, 첫 구멍에서 포기하는 대신 구멍이 있는 리터럴의
++     *형태*를 검사할 수 있습니다. 구멍마다 받아들이는 것이 다를 때(URL의 포트는 숫자를,
++     경로는 텍스트를 받음) 이를 구별하는 것이 레이블입니다.
+
+% 2 1 0 1e4c688d2b01982e02675979a6807104
+
+% 3 1 0 0b827b88ded5223a116746c9542cb76e
+
+% 0 1 0 1cf4d0147af92fdb117a3719d699a9d7
+
+% 0 1 0 0b8047f887e8ad7e178247d1006b41e8
+
+% 0 1 0 0575e7bbe23af63c1a10122f76c449a9
+
+% 0 1 0 0c7ffd9ba6f1ae8a0aeabd357e921f1d
+
+% 0 1 0 009b5fd324d01c3c145987215dfb720e
+
+% 1 1 0 02d2de82138bed7506c99d01926c5f5a
+
+@ 0 1 0 0ef53b6f4bc4eaeb077dbe101427585a
++ entry .Embeddable   대상이 `Form`인 보간자의 `Operand`로 값을 임베딩하는 타입클래스
+
+% 1 1 0 15fab12b7878f67d04c95812391b4102
+
+@ 0 4 0 1ec38557dd9ad1931c2a55aaf13aba9c
++       `T is Embeddable by Operand in Form`은 `T`를 `Form`을 대상으로 하는 보간자에 치환할 수
++       있으며, `Operand`로 들어간다는 뜻입니다. `Insertion`의 타입클래스 스타일 형태입니다.
++       치환되는 타입의 컴패니언에 인스턴스 하나를 두면, `Insertion.embeddable`이 그로부터
++       대응하는 `Substitution`을 파생합니다.
+
+% 2 1 0 122be92254b53b4b046b896a78811155
+
+% 3 1 0 0409f978291bc31c1d0a32b3f66913e9
+
+% 2 1 0 0c80c91d5021e0561612a71972879efd
+
+% 0 1 0 00dbec56e062e8820eb78dabd887ff92
+
+% 0 1 0 17c509f2a1d5cfca1919d8710744c228
+
+% 0 1 0 0999f7ae768f63c51346c7e906883f4f
+
+% 0 1 0 0974b593a86d57550489505036832057
+
+% 0 1 0 132c0030149584be19727c2736c950e1
+
+% 1 1 0 1f138b4a0dc92288155ecbf7c29981d5
+
+% 1 1 0 01a7798f960b19f101569c320280be23
+
+@ 0 5 0 1e05cef6979b5be80dcb0d3fa04c8832
++   entry #embed   값을 보간자의 피연산자 타입으로 변환함
++   entry #contramap   다른 타입을 위한 임베딩, 이 타입으로 가는 함수를 거침
++       `embeddable.contramap[Int](count => Tag(count.show))`는
++       `Int is Embeddable by Text in Slug`로, `Int`를 먼저 `Tag`로 만든 뒤 임베딩합니다.
++       결과는 이 인스턴스와 함수를 모두 포착합니다.

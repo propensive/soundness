@@ -1,0 +1,185 @@
+jiku 2 language
+
+@ 0 4 0 076f3a2c7175aad905094f6428929d7f
++ 디스크의 파일은 그 파일을 이미 기술하고 있는 타입이 있는 [경로](paths.md)를 통해 읽고 씁니다.
++ `Path on Local`에는 디스크를 건드리는 연산이 있습니다. 읽거나 쓰기 위해 열기, 파일이나
++ 디렉터리로 생성하기, 자식 나열하기, 복사, 이동, 삭제가 그것입니다. 각 연산은 발생시킬 수
++ 있는 오류를 선언합니다.
+
+% 0 1 0 07a6bbccfdc10c36118bf8c330ca242d
+
+% 0 1 0 1e08e13d7ad73e8b06fccd1c9451ef37
+
+@ 0 9 0 09472bfee23aa8780d430b81cdd4858a
++ column  임포트
++ column  결정하는 것
++ row  `filesystemBackends.javaBaseFilesystem`  어떤 구현이 디스크를 건드리는지: 여기서는 `java.nio`
++ row  `pathInterfaces.pathOnLocal`  표준 디렉터리가 주어지는 경로 타입
++ row  `filesystemOptions`의 다섯 가지  정책에 관한 질문의 답, [복사, 이동, 삭제](#copying-moving-and-deleting)에서 설명함
++ row  `charsets`, `codepages`, `textSanitizers`  바이트가 텍스트가 되고 텍스트가 바이트가 되는 방식, [문자](characters.md)에서 설명함
++ row  `environments`, `systems`, `temporaryDirectories`  [환경](environment.md), 시스템 속성, 임시 디렉터리를 어디에서 가져오는지
++ row  `strategies.throwUnsafely`  오류가 예외로 던져진다는 것, 다른 전략은 [오류](errors.md#choosing-a-strategy)에 있음
++ row  `stdios`, `termcapDefinitions`  예제가 결과를 출력하는 곳
+
+% 0 1 0 0ad34dc7ef8466c117a9041d5906cbf7
+
+@ 0 4 0 147dc8c57905f0090c0f6c64e0ab2d19
++ 기본적으로 생성은 무엇도 파괴하기를 거부합니다. 이미 있는 것 위에 생성하는 것은 `Io.Error`이며,
++ 여기서처럼 `filesystemOptions.createParents`를 임포트하지 않는 한 존재하지 않는 부모 아래에
++ 생성하는 것도 마찬가지입니다. 무엇을 임포트했든, 플래그는 그 일이 일어나는 자리에서 두 의도
++ 중 하나를 밝힙니다.
+
+@ 0 7 0 16fb572e6cc32f1402ae4baac6748de7
++ `hold`는 파일 전체를 그 자리에서 변경하기 위해 매핑하고, `Holding`을 빌려줍니다. 이는
++ 로드할 뿐 아니라 저장도 하는 `Terrain`입니다. `set8`, `set16`, `set32`, `set64`는 오프셋에
++ 정수를 저장하고, `write`는 `Data`를 저장하며, `zero`는 범위를 지우고 `move`는 파일 안에서 한
++ 범위를 복사하며, `expand`는 홀딩을, 그리고 그와 함께 파일을 더 길게 만듭니다. 없는 파일은
++ `hold`에 주어진 크기로 생성됩니다. 블록이 지속되는 동안 파일에 배타적 잠금이 유지되므로, 이
++ 프로그램에서든 다른 프로그램에서든 같은 파일에 대한 두 번째 `hold`는 `Busy`로 거부됩니다.
+
+% 2 1 0 0f3c4b9942efdd081df38bf6eafdd2be
+
+% 3 1 0 177034a6d9894cbe127cbf3eae086fd7
+
+% 4 1 0 054a5474f62499da0a27b7acf9cc7681
+
+% 0 1 0 0af503765f93353d0df404e5d3c69bc0
+
+% 0 1 0 1c5c36c18c1959fd0f77c99d72c55579
+
+% 0 1 0 15b561bea16c7fa31aa61d31c281b743
+
+% 0 1 0 17df5e4110d84b3905d413d42e1a8f69
+
+% 0 1 0 0f2775ab3cab1ac7117e9be7db3cdea5
+
+% 0 1 0 057efa6db286cdf1064285e5f8199fd2
+
+% 0 1 0 1eb09499a06180c012723d68125c5448
+
+% 0 1 0 00802cf9c0b1f1c4184307590f2bb478
+
+% 1 1 0 0aea9e473a740da0017fd73374d836cb
+
+@ 0 7 0 02555c401ec87a6918c92d82f27c5fa8
++ `expand`가 메모리를 옮길 수 있으므로 홀딩은 자신의 메모리에 대한 주소를 내주지 않습니다. 모든
++ 로드와 저장은 오프셋에서 이루어지고, 홀딩의 `slice`는 홀딩을 통해 읽으므로 그 이후에도 유효하게
++ 남습니다. 저장된 것은 블록이 끝날 때 파일에 들어 있습니다. 제자리에서 변경되는 형식은 이것을
++ 통해 변경되며, [RaTEL](tel.md#ratel)의 이미지도 그것을 소유한 프로그램에 의해 그렇게
++ 변경됩니다. `Holding(size)`는 아직 파일이 아닌 이미지를 위한 힙 위의 홀딩입니다. 변경을 위한
++ 파일 매핑은 JVM과 Scala Native에서 이루어지며, 파일을 매핑하지도 잠그지도 못하는 WASI는
++ `Unsupported`를 보고합니다.
+
+@ 0 3 0 0842c470117a4cba1a2a1189913eb77e
++ `observe`는 소유자가 게시하는 것을 읽는 `Observer`를 줍니다. 그 `map`은 자신이 보유한 버전에
++ 대한 `Terrain` 뷰를 빌려주고, `refresh`는 옵서버를 그 이름이 현재 가리키는 버전으로 옮기며
++ 그런 버전이 있었는지 알려 줍니다.
+
+% 0 1 0 1bbca05c3d1bc9580b5665ebbe8cdca2
+
+% 0 3 0 1ff26da9489229c61aff298fe794b21b
+
+@ 0 4 0 15815165a3adbf851793b882b34d4012
++ 옵서버는 잠금을 얻지 않으므로 소유자를 결코 지연시키지 않으며, 소유자도 옵서버를 결코
++ 지연시키지 않습니다. 이 스레드에서든 다른 스레드에서든 `refresh`가 일어날 때 사용 중인 뷰는 그
++ 블록이 끝날 때까지 유효합니다. 두 에디션은 정확히 파일의 같은 버전일 때 같으며, 순서는
++ 없습니다.
+
+@ 0 4 0 00bc870c28c4b9601fe8c8dab4a6d6bb
++ `claim`과 `observe`에 주어지는 타입이 그 이름 아래에 게시되는 것입니다. 제자리에서 읽는 형태의
++ 경우, 옵서버의 `open`은 현재 버전을 매핑하고 그것을 그 타입으로 한 블록 안에서 엽니다.
++ [RaTEL](tel.md#ratel)에서 보여 주듯이, `Ratel of Playbill`의 옵서버는 `Playbill`의 이미지를
++ 열고, 다른 무엇의 이미지든 거부합니다.
++
++ 옵서버는 자신이 매핑한 버전을, 더 새로운 버전이 그 이름 아래에서 이를 대체한 뒤에도 계속
++ 존재하게 합니다. 그러므로 오래 사는 옵서버는 메시지를 통해서든 이름을
++ [감시](#watching-for-changes)해서든 새로운 것이 있음을 알게 되면 `refresh`해야 합니다. 잠금은
++ 권고 잠금이며, 한 기계의 자체 파일 시스템에서 협력하는 프로그램 사이에서는 믿을 수 있지만
++ 네트워크 파일 시스템에서는 그렇지 않습니다.
+
+@ 0 6 0 0e5ce7e73de4158f1720e7710640f9bb
+
+@ 0 8 0 10f3fcf8c82d6c4212bb3847d07244c9
++ column  질문
++ column  예
++ column  아니요
++ row  목적지에 이미 있는 것을 대체하는가?  `overwritePreexisting`  `failOnPreexisting`
++ row  디렉터리를 삭제하기 전에 비우는가?  `deleteRecursively`  `deleteOnlyEmpty`
++ row  없는 부모 디렉터리를 생성하는가?  `createParents`  `requireParents`
++ row  심볼릭 링크를 따라가는가?  `dereferenceSymlinks`  `preserveSymlinks`
++ row  원자적으로 이동하는가?  `moveAtomically`  `moveNonAtomically`
+
+% 0 1 0 0c1835cc187004d314b03272bc4ef7ec
+
+% 0 4 0 0d4d5b87a0846880033f872371cd899c
+
+% 0 1 0 165ceb6e1937d87b0dfe97b5d3b085aa
+
+@ 0 43 0 03721c2519adc866044f8709d2a55acd
++ column  레이아웃
++ column  디렉터리
++ column  읽기 전용
++ row  `Home`  `~`  아니요
++ row  `Home.Cache`  `~/.cache` 또는 `$XDG_CACHE_HOME`  아니요
++ row  `Home.Config`  `~/.config` 또는 `$XDG_CONFIG_HOME`  아니요
++ row  `Home.Local`  `~/.local`  아니요
++ row  `Home.Local.Bin`  `~/.local/bin` 또는 `$XDG_BIN_HOME`  아니요
++ row  `Home.Local.Lib`  `~/.local/lib`  아니요
++ row  `Home.Local.Share`  `~/.local/share` 또는 `$XDG_DATA_HOME`  아니요
++ row  `Home.Local.State`  `~/.local/state` 또는 `$XDG_STATE_HOME`  아니요
++ row  `Base`  `/`  아니요
++ row  `Base.Boot`  `/boot`  예
++ row  `Base.Dev`  `/dev`  아니요
++ row  `Base.Dev.Shm`  `/dev/shm`  아니요
++ row  `Base.Efi`  `/efi`  예
++ row  `Base.Etc`  `/etc`  아니요
++ row  `Base.Home`  `/home`  아니요
++ row  `Base.Proc`  `/proc`  아니요
++ row  `Base.Proc(pid)`  `/proc/<pid>`  예
++ row  `Base.Proc.Sys`  `/proc/sys`  예
++ row  `Base.Root`  `/root`  아니요
++ row  `Base.Run`  `/run`  아니요
++ row  `Base.Run.Log`  `/run/log`  아니요
++ row  `Base.Run.User`  `/run/user`  아니요
++ row  `Base.Srv`  `/srv`  아니요
++ row  `Base.Sys`  `/sys`  예
++ row  `Base.Tmp`  `/tmp`  아니요
++ row  `Base.Usr`  `/usr`  예
++ row  `Base.Usr.Bin`  `/usr/bin`  예
++ row  `Base.Usr.Include`  `/usr/include`  예
++ row  `Base.Usr.Lib`  `/usr/lib`  예
++ row  `Base.Usr.Share`  `/usr/share`  예
++ row  `Base.Usr.Share.Doc`  `/usr/share/doc`  예
++ row  `Base.Usr.Share.Factory`  `/usr/share/factory`  예
++ row  `Base.Usr.Share.Factory.Etc`  `/usr/share/factory/etc`  예
++ row  `Base.Usr.Share.Factory.Var`  `/usr/share/factory/var`  예
++ row  `Base.Var`  `/var`  아니요
++ row  `Base.Var.Cache`  `/var/cache`  아니요
++ row  `Base.Var.Lib`  `/var/lib`  아니요
++ row  `Base.Var.Log`  `/var/log`  아니요
++ row  `Base.Var.Spool`  `/var/spool`  아니요
++ row  `Base.Var.Tmp`  `/var/tmp`  아니요
+
+@ 0 6 0 1610caae51f739a60fbfe549b33fe7f8
++ 대부분의 레이아웃은 고정된 장소입니다.
++ [XDG 명세](environment.md#standard-directories)가 사용자에게 옮길 수 있게 허용하는 다섯 개는
++ 그렇지 않습니다. `Home.Config`는 보통 `$HOME/.config`이지만, 사용자가 `$XDG_CONFIG_HOME`을
++ 절대 경로로 설정한 경우에는 그 값입니다. 레이아웃을 적용하면 요청된 디렉터리
++ 타입이 무엇이든 그 타입의 값이 만들어지므로, 같은 이름이 `Path on Local`과 다른 모든 표현에
++ 쓰입니다.
+
+@ 0 5 0 1e6e64ccc98c34b21b9e72e2a13cf126
++ 많은 파일은 한 위치가 아니라 위치 목록을 따라 찾습니다. XDG 데이터 디렉터리 중 어느 곳이든
++ 아이콘을 가진 곳에서 아이콘을 찾거나, 여러 장소 중 첫 번째 곳에서 설정 파일을 찾는 식입니다.
++ `Searchpaths.Stems` 인스턴스는 시도할 디렉터리를 순서대로 지정합니다. 대응하는 플레인 위의
++ 상대 경로는 `discover`로 그것을 가진 첫 번째 디렉터리로, 또는 `Unset`으로 해석됩니다.
+
+% 0 1 0 0a9c7cabe0be34810f28ad757cda9796
+
+% 0 2 0 01cf3bfe0c9892600d0e18f210b3580a
+
+% 0 1 0 00cb6418191de455117c8274c4ff2ad1
+
+% 0 1 0 1271d4d30a1427360bcc88397a941d7c
+
+% 0 1 0 1ae5474dbd0db4ae06de468d53dbd2a3

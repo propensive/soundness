@@ -1,0 +1,478 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 07e53f3de3fd2d2c0bd6471728e693c3
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 02038a9ec49aa55d1a80d0aef80afd20
++ info   타입이 있는 부분들로 구성하고, 스코프에 있는 것으로 선택한 쿠리어를 통해 보내는 이메일
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 0ba0d551b9e81bf8068af2d174e23bcf
++     _Caduceus_는 텍스트나 HTML 또는 둘 다로 된 본문, 인라인 콘텐츠, 첨부 파일 같은 타입이
++     있는 부분들로 이메일을 구성하고, 컨텍스트 값인 배달 서비스 `Courier`를 통해 보냅니다.
++     MIME 구조는 콘텐츠에서 따라 나오며(HTML이 있는 텍스트는 `multipart/alternative`,
++     인라인이 있으면 `multipart/related`, 첨부 파일이 있으면 `multipart/mixed`), 주소는
++     urticose의 `EmailAddress`로, `email"…"` 리터럴로 쓰면 코드가 컴파일될 때 검사됩니다.
+
+@ 0 3 0 1e452a5de5abce540cb4270080aed1b0
++     `Sendable`인 것은 무엇이든(`Text`, HTML 페이지처럼 미디어 타입을 가진 문서, 또는
++     구성한 `Email`) `send`로 보냅니다. 이 메서드는 제목과 수신자를 받으며, 스코프에
++     `Courier`와 `Sender`가 있어야 합니다.
+
+% 2 1 0 19131b85c88bf3dc11aba0e458545462
+
+% 3 1 0 0d63d29b8b9158f206a4e322f6fa6a7b
+
+% 4 1 0 17c82306264d1bb6124677c13495db0e
+
+% 5 1 0 03e120a31c951a44097d81d54d5f86fc
+
+% 6 1 0 08c73028ce0bdd321fc8a6d8829a39ab
+
+% 7 1 0 0b9e1d765ba1f3f805b0bd9605b5cafa
+
+% 8 1 0 016ef003097081eb08952e01981ce485
+
+% 9 1 0 126b5c62da9f38900b02fa192014f014
+
+% 0 1 0 055bee1611938ddc0e54e567c7ffef73
+
+% 1 1 0 0fe7a29ee0f5170700e823f985719b0c
+
+% 0 1 0 0b4ee182bacbc5d915f88aa97ff9e12f
+
+% 0 1 0 0ae1e022b087dbfd0cce418b43b2112f
+
+% 1 1 0 0ce1033e2711eaa301c335d7c91a7db3
+
+@ 0 2 0 1bd9ce2956662af50950766cfb01c3cc
++     `send`의 결과는 쿠리어 자체의 `Result` 타입입니다. Resend 쿠리어는 `Resend.Receipt`를
++     반환하며, 다른 쿠리어는 다른 것이나 `Unit`을 반환할 수 있습니다.
+
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     라이브러리에는 소스 세트가 둘 있습니다.
+
+@ 0 5 0 1a160b5a2c63e2171b0c06a7ed7c3a0b
++     - `caduceus.core`: `Email`, `Envelope`, `Sender`, `Courier`, `Sendable`과 `Attachable`
++       타입클래스, 그리고 `send` 확장 메서드입니다. 무엇을 하든 쿠리어가 필요합니다.
++     - `caduceus.resend`: `Resend`와, [Resend](https://resend.com/) HTTP API를 통해
++       배달하는 `couriers.resendCourier` given입니다. HTTP 클라이언트가 필요하므로 JVM
++       전용입니다.
+
+@ 0 3 0 03432ec8e08b97bb097df4449282112d
++     모든 것이 `soundness` 우산 패키지로 내보내집니다. `import couriers.*`는 given을
++     임포트하지 않으므로, 쿠리어는 `couriers` 선택 패키지에서 이름으로 임포트하여
++     선택합니다. 이 패키지는 우산 패키지 자체의 같은 이름 패키지와 합쳐집니다.
+
+% 0 1 0 14796e252ed6e26c1b77dad1df6a7eea
+
+% 0 1 0 067bb704e114285301e73353f6c80976
+
+% 0 1 0 19e47db073b361d11d987303c5cbed6f
+
+% 0 1 0 1edaa5787b66fe1911389bf194dc2f8a
+
+% 0 1 0 0293a070f9126adc157138b1dc4d75b4
+
+@ 0 5 0 06bb7a67316da708050cb1f1a478748b
++ entry .send   스코프의 `Courier`를 통해, 모든 `Sendable` 값을 제목과 수신자와 함께 이메일로 보냄
++     `value.send(subject, to, cc, bcc, replyTo)`는 값을 그 `Sendable`로 `Email`로 바꾸고,
++     스코프의 `Sender`와 인자들로 `Envelope`를 만든 뒤, 둘을 스코프의 `Courier`에
++     넘깁니다. `to`, `cc`, `bcc`, `replyTo`는 각각 `EmailAddress` 하나나 그것의 `List`를
++     받으며, `to`를 제외한 나머지는 기본값이 없음입니다.
+
+% 2 1 0 10681245943b095602255db22008ecab
+
+% 3 1 0 008b3a593bebdf0c1f566ce4757d2d62
+
+% 4 1 0 195d7c9259c4b7f01cc7db60d4d20949
+
+% 5 1 0 1bfc6763e8024ade13484d041710d26d
+
+% 6 1 0 1164e8994e8521a712f83da14b5dc6d3
+
+% 7 1 0 02cc9acf5b300c750de48af358571c8a
+
+% 8 1 0 0dea2a4a6c79972804f563b0ea941c5a
+
+% 9 1 0 067781534e8ff7e21f3e97513e9f6596
+
+% 0 1 0 0e3f0fcc8256783d0bb95f5dfc1002e6
+
+% 1 1 0 09f67f9a2ab97bb912ad1a4f7d0ecb4d
+
+% 0 1 0 017fe614f93018621488e05762be9243
+
+% 0 1 0 15f4ae15d0abb29d16ab954696802106
+
+% 0 1 0 0624eed76b04e9cb07a173998d870840
+
+% 0 1 0 03949c3479c5054b141c22a2b5faa942
+
+% 1 1 0 025acb249ecd472104cb589f3090f11b
+
+@ 0 2 0 098e389bc6970c4810d31f1903aa2597
++     결과 타입은 쿠리어의 `Result`이며, 실패를 보고하는 것은 쿠리어의 몫입니다. Resend
++     쿠리어는 `Courier.Error`를 발생시킵니다.
+
+@ 0 1 0 0537c7925b3332e709cdc14f7b43bb0f
++ entry .Sender   이메일을 보내는 주소, 컨텍스트 값으로
+
+% 1 1 0 1324b5400a6fde8e09b62d8dfb8446e5
+
+@ 0 4 0 0ac070b473cdd4c11ce01f0f53b14626
++       `given Sender = Sender(email"noreply@example.com")`: `send`는 봉투의 `from` 주소를
++       스코프의 `Sender`에서 가져오므로, 보낼 때마다 반복하지 않고 프로그램이나 스코프에
++       대해 한 번 선택합니다.
++   entry #email   보내는 사람의 주소
+
+@ 0 1 0 09e12d46a7e1dc150efc367d783aadb7
++ entry .Envelope   이메일을 누가 누구에게 보내는지와 그 제목: 쿠리어가 메시지 외에 필요로 하는 것
+
+% 1 1 0 03eb80a3c8a059391954613b00fb9832
+
+@ 0 12 0 03bd18b7cc5b69121ce4c347ff93a804
++       `Document[Email]`의 메타데이터로, 보내는 사람, 수신자 `to`, `cc`, `bcc`, `replyTo`,
++       그리고 제목입니다. `send`는 자신의 인자와 스코프의 `Sender`로 이를 만들고,
++       `Courier`는 문서의 `metadata`에서 이를 읽습니다.
++   entry .many   값 하나나 값의 목록을 목록으로
++       `Envelope.many(address)`는 `List(address)`이고, `Envelope.many(addresses)`는 그 목록
++       자체입니다. `send`가 각 수신자 필드에 두 형태를 모두 받는 방법이 이것입니다.
++   entry #from   보내는 사람의 주소
++   entry #to   주 수신자
++   entry #cc   참조 수신자
++   entry #bcc   다른 수신자에게 보이지 않는 숨은 참조 수신자
++   entry #replyTo   보내는 사람이 아닌 경우, 답장이 가야 할 주소
++   entry #subject   제목 줄
+
+@ 0 1 0 18a1633c8c316d040bac363387f5cdc0
++ entry .Email   이메일 메시지: 헤더, 텍스트나 HTML 또는 둘 다로 된 본문, 인라인 콘텐츠, 첨부 파일
+
+% 1 1 0 003dc32dd6fe4edb1087472caf4dc956
+
+@ 0 5 0 15e388d77eedd2ed081b6512bf250870
++       `Email`은 추가 헤더의 맵과 `Email.Message`이며, 후자는
++       `Email.Content`(`Email.Body`와 임의의 `Email.Inline`들)를 각각 `Asset`인 첨부 파일
++       목록 안에 담습니다. 각 계층은 자신이 담은 것에서 도출한 자기 MIME 콘텐츠 타입을
++       보고합니다. 이메일은 `Envelope`를 메타데이터로 가진 `Documentary`이므로, 쿠리어는
++       `Document[Email]`을 받습니다.
+
+% 2 1 0 1670be706feada051e138bd40b621e7a
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 188bcd9e354a606f0f55a6c0819e8f10
++         label 텍스트만
+
+% 1 1 0 0e0ae5c3e10b232b17a2153169e2645c
+
+% 2 1 0 080629a45b31ad8d0adf208962eac9e3
+
+% 0 1 0 0d6ec7600c40e0b203ad68d7f5aab751
+
+% 0 1 0 0aba77f389a48d4b127444835f4b4d3e
+
+% 1 1 0 032e9a7981207afb1b7b71319b7397c2
+
+@ 0 1 0 1f2c9d645d5f2ff21e36ac6b3d1412c4
++         label HTML이 있는 텍스트
+
+% 1 1 0 199018d2fedd3ca419d1ac254b796dcb
+
+% 2 1 0 1b5e8853a5c4dc9217b0e01c3d08634f
+
+% 4 1 0 0b4d23b2270dbd3e1198a9d536751188
+
+% 0 1 0 169554eba9f06c7b1862b182b25d1e33
+
+% 0 1 0 059eaf49bbed3f670ac7ac1a49bd884b
+
+% 1 1 0 1ebec5aba4e068ea03cba084cdcda264
+
+@ 0 1 0 0261c7ad1f0c7a06045a9cc46bf8ef60
++         label 첨부 파일 포함
+
+% 1 1 0 1459fce406f884a613988a9ff5f1ffdc
+
+% 2 1 0 1fb93c9b849c50650332afeaea196f22
+
+% 4 1 0 0531a84d5cdf432c1e4843edd019a6f8
+
+% 0 1 0 105342b7b9425f541a306be932dfebe6
+
+% 0 1 0 17ccd87eb66850940df22c7d406f9979
+
+% 0 1 0 162ccfe9a01cb0ac13eb35974412ebf2
+
+% 1 1 0 1d730ea3f4cbc3e70a35a73edbecd25e
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 2 0 0655973d78a05cc2042d9c85fcdb72b5
++       이메일은 `#text`, `#html`, `#inlines`, `#attachments`로 자신의 부분들을 다시 알려
++       주므로, 구성한 메시지를 보내기 전에 확인할 수 있습니다.
+
+% 0 1 0 074e17cc3a2215cf0b1455194bd451bb
+
+% 0 1 0 110fdbcbdad69e970b9ee010fc5d89c4
+
+% 0 1 0 11a23e0551e024510784d2c9437d0488
+
+@ 0 5 0 08fbcce876853c100ccd61221f82ec5f
++   entry .apply   모든 `Sendable` 값으로 만든 이메일: `Email(t"hello")`
++       값의 `Sendable`을 씁니다. 텍스트는 일반 텍스트 본문이 되고, HTML 문서는 HTML만 있는
++       본문이 되며, `Email`은 그 자체입니다. 결과에는 헤더, 인라인, 첨부 파일이 없습니다.
++   entry .Body   이메일의 본문: 텍스트, HTML, 또는 대안으로서의 둘 다
+
+% 1 1 0 06c7e9063d3ce7f3170eead1998f7922
+
+@ 0 4 0 0e867e91161d1acf0f8f742d434bfca9
++         세 케이스로 된 열거형입니다. `TextOnly(content)`, `HtmlOnly(content)`,
++         `Alternatives(textContent, htmlContent)`입니다. 마지막 것은
++         `multipart/alternative`로 보내지므로, HTML을 표시할 수 있는 클라이언트는 HTML을
++         보여 주고 그 밖의 클라이언트는 텍스트를 보여 줍니다.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 15027c01b2f1e1f41c0d709fa1c6b4c1
+
+% 0 1 0 010b11b3d8c3c96317e7fecfffac221d
+
+% 0 1 0 196b9977168da0fb18655f347d1bdd70
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 5 0 1e83626dddf89c8713716c5daa61d067
++     entry .apply   텍스트 본문, 또는 텍스트와 HTML 대안: `Email.Body(text, html)`
++     entry #html   HTML 버전, 또는 텍스트만 있는 본문이면 `Unset`
++     entry #text   텍스트 버전, 또는 HTML만 있는 본문이면 `Unset`
++     entry #contentType   본문이 가진 버전에 따라 `text/plain`, `text/html` 또는 `multipart/alternative`
++   entry .Inline   HTML 본문이 콘텐츠 ID로 참조하는 콘텐츠, 예컨대 삽입된 이미지
+
+% 1 1 0 16afa03eeaa0102c00536c9431cac31a
+
+@ 0 7 0 078e7bec05acec550aaec46a9d3c48ed
++         인라인 부분에는 HTML이 `cid:…`로 참조하는 콘텐츠 ID `cid`, 미디어 타입, 본문이
++         있습니다. 인라인 부분이 있으면 콘텐츠는 `multipart/related`가 됩니다. Resend
++         쿠리어는 인라인 부분을 보내지 않습니다.
++     entry #cid   HTML이 참조하는 콘텐츠 ID
++     entry #contentType   인라인 콘텐츠의 미디어 타입
++     entry #body   인라인 콘텐츠
++   entry .Content   본문과 그것이 참조하는 인라인 콘텐츠
+
+% 1 1 0 1dc1cf2f24e157b406d5a05d514196c6
+
+% 0 1 0 0a5dc4e5b72c1a9b147c8d17ee2685ac
+
+@ 0 18 0 12671497e1fec5a70ab71157ab852a85
++     entry #body   텍스트 본문 또는 HTML 본문
++     entry #inlines   본문이 참조하는 인라인 부분
++     entry #contentType   인라인이 있으면 `multipart/related`, 없으면 본문의 타입
++   entry .Message   첨부 파일을 포함한 이메일의 콘텐츠
++     entry #content   본문과 그 인라인 부분
++     entry #attachments   첨부된 파일, 순서대로
++     entry #contentType   첨부 파일이 있으면 `multipart/mixed`, 없으면 콘텐츠의 타입
++   entry #headers   이름별 추가 헤더
++   entry #message   본문, 인라인 콘텐츠, 첨부 파일
++   entry #Self   문서 타입, 즉 `Email` 자체
++   entry #Metadata   이메일 문서의 메타데이터: `Envelope`
++   entry #html   본문의 HTML 버전, 또는 없으면 `Unset`
++   entry #text   본문의 텍스트 버전, 또는 없으면 `Unset`
++   entry #inlines   콘텐츠의 인라인 부분
++   entry #attachments   첨부된 파일, 첨부한 순서대로
++   entry #attach   끝에 첨부 파일을 추가한 이메일
++       모든 `Attachable` 값을 받습니다. `Asset`, 또는 이름, 미디어 타입, 바이트 스트림을
++       가진 모든 것입니다. 이메일은 불변이므로 `attach`는 새 이메일을 반환합니다.
+
+% 2 1 0 0ff9829287cc373a08b1e3f5ec011c83
+
+% 3 1 0 019d56ed747f519e0c2823efb12164e1
+
+% 0 1 0 1ef7996c4e3931960b260a7edfb87b14
+
+% 0 1 0 0d0083e3e5984721030f99dd3363160c
+
+% 1 1 0 1fb37cccd2ac5af01b26ab0b39087c38
+
+@ 0 1 0 0e6868dee12c87381c751ec1a5aec3ad
++ entry .Sendable   이메일로 보낼 수 있는 값의 타입클래스
+
+% 1 1 0 1b143225cda10c640fb795f1ac121987
+
+@ 0 4 0 01dd1738ffb9b28e08912bb790549e21
++       `value.send(…)`와 `Email(value)`는 `Sendable`을 가진 모든 값을 받으며, 이 타입클래스는
++       그 값을 `Email`로 바꿉니다. 인스턴스는 `Text`, `Email` 자체, 그리고 honeycomb의 HTML
++       페이지처럼 텍스트로 스트리밍되는 미디어 타입을 가진 모든 문서에 대해 주어집니다. 새
++       타입은 이미 보낼 수 있는 타입으로 대응시켜서 보낼 수 있게 만듭니다.
+
+% 2 1 0 01caba7933f461751b035902f67370d9
+
+% 3 1 0 1e00d9cc3eedf0971d1d2dc6f01bebd3
+
+% 0 1 0 1ccc7f7c4179ab711cb96aa5a2a978a5
+
+% 0 1 0 0d7598ec7a95c78c0307734bbee43cb6
+
+% 1 1 0 05a095e0aa856b7e05c91e613ac6f712
+
+@ 0 8 0 013318d286cfad2d1f87d83fe413eec2
++   entry .text   텍스트는 일반 텍스트 본문으로 보내짐
++   entry .document   미디어 타입을 가진 문서는 그 텍스트로 보내짐, `text/html`이면 HTML만으로
++       `Media`와 `Streamable by Text`가 있는 모든 타입에 대해, 미디어 타입이 `text/html`인
++       문서는 `HtmlOnly` 본문이 되고, 그 밖의 문서는 텍스트 본문이 됩니다. 문서는 이메일을
++       만들 때 전부 읽힙니다.
++   entry .email   이메일은 그 자체로 보내짐
++   entry #email   이메일로서의 값
++   entry #contramap   다른 타입을 먼저 이 타입으로 변환하는, 그 타입을 위한 `Sendable`
+
+@ 0 1 0 00befc19f7e1e0f61d1995b69a40c75a
++ entry .Attachable   이메일에 첨부할 수 있는 값의 타입클래스
+
+% 1 1 0 099ca588d97d2f0e198ce5fef30a6289
+
+@ 0 10 0 1ee3c0d599a9ba1b03ccfdd8a084063d
++       `Email#attach`는 `Attachable`을 가진 모든 값을 받으며, 이 타입클래스는 그 값을 이름,
++       미디어 타입, 바이트로 된 `Asset`으로 바꿉니다. `Asset`은 그 자체로 첨부할 수 있고,
++       이름(`Nominable`), 미디어 타입(`Media`), 바이트 스트림을 가진 모든 값은 추가 작업
++       없이 첨부할 수 있습니다.
++   entry .generic   이름, 미디어 타입, 바이트 스트림을 가진 모든 값을 첨부함
++       `Nominable`, `Media`, `Streamable by Data`가 있는 타입에 대해, 애셋은 값의 이름을
++       파일 이름으로, 값의 미디어 타입을, 그리고 값의 바이트를 스트림으로 취합니다.
++   entry .asset   `Asset`은 그 자체로 첨부됨
++   entry #attachment   첨부할 애셋으로서의 값
++   entry #contramap   다른 타입을 먼저 이 타입으로 변환하는, 그 타입을 위한 `Attachable`
+
+@ 0 1 0 158da013069726a21334ee785ebdf672
++ entry .Courier   이메일 배달 서비스, 컨텍스트 값으로 선택함
+
+% 1 1 0 1aec6a696664da1501e8206ac9214d42
+
+@ 0 3 0 03b068df2dff101d10c4252100b87054
++       `Courier`는 `Document[Email]`(이메일과 그 `Envelope`)을 보내고, 스스로 고른
++       `Result`를 반환합니다. 제공되는 것은 `couriers.resendCourier`이며, 다른 서비스는 단
++       하나의 메서드를 구현하여 끼워 넣습니다.
+
+% 2 1 0 1dbe9805e9072660039cfcca6150d699
+
+% 3 1 0 084c5b80683655e2110a96644de8fc63
+
+% 0 1 0 1fe4bfb356b3bce90f1149b1baac6357
+
+% 0 1 0 19f448fc1bd758f0103f0ad6892c4995
+
+% 0 1 0 061863b080fbea9c03c375486deb7d32
+
+% 0 1 0 0390482d9817f18f1c5a1993b023e38a
+
+% 1 1 0 075b5674b15cd15814c490682f32dfe1
+
+@ 0 2 0 08eb07dc3a004749160b821967bb2a13
++       쿠리어는 케이퍼빌리티입니다. 다른 케이퍼빌리티(HTTP 클라이언트, `Tactic`)로 만들어지며
++       그것들을 보유합니다.
+
+% 0 1 0 1fdc4baa5e9023620e0a79fc2d7223d7
+
+@ 0 1 0 0b0a3722d1061f2f12ef76e2e3b1d8ba
++   entry .Error   쿠리어가 이메일을 전달할 수 없을 때 일어남
+
+% 1 1 0 1d58274a4431a5371d95e72f74ee607a
+
+@ 0 7 0 129d9df656656c550b75f19a468d0b78
++         오류 `↯/s.107.1`: _unable to send email from `from` to `to` with subject `subject`_.
++         Resend 쿠리어는 연결 실패, HTTP 오류 상태, 읽을 수 없는 응답 모두에 대해 이 오류를
++         일으킵니다. `to`는 봉투의 주 수신자 중 첫 번째입니다.
++     entry #from   발신자의 주소
++     entry #to   첫 번째 주 수신자의 주소
++     entry #subject   이메일의 제목
++   entry #send   이메일을 봉투와 함께 전달하고, 쿠리어의 `Result`를 반환함
+
+@ 0 1 0 1b7dc90d177140b903ffae4b777fa6a3
++ entry .Resend   Resend 쿠리어의 설정과 결과
+
+% 1 1 0 0024329820ebda9a1a74c3ad6d11a366
+
+@ 0 3 0 00d7bc9a87f0848515fcaae80cb613fb
++       [Resend](https://resend.com/)는 HTTP API를 가진 이메일 전달 서비스입니다. 그 쿠리어인
++       `couriers.resendCourier`는 `Resend.ApiKey` given에서 API 키를 가져오며, 보낸 각
++       이메일에 대해 `Resend.Receipt`를 반환합니다.
+
+% 0 1 0 08cb027500f1a5ee0802a6fba8af4b2a
+
+@ 0 1 0 1a49cd5ae364e9e905c3b69c268221da
++   entry .ApiKey   컨텍스트 값으로서의 Resend API 키
+
+% 1 1 0 0bed7bd1d9e20a38038eed4908c638ea
+
+@ 0 5 0 108b360478ac5d4f0e648b5b0bc4be9a
++         `given Resend.ApiKey = Resend.ApiKey(t"re_…")`. 모든 요청에 bearer 토큰으로
++         전송됩니다. 소스에 적어 넣지 말고 환경이나 비밀 저장소에서 읽으십시오.
++     entry #key   텍스트로서의 키
++   entry .Receipt   Resend가 받아들인 이메일에 대한 확인
+
+% 1 1 0 0b857952bce497800550b3236d09ced9
+
+@ 0 3 0 1597fd2ab7ff54b10a323383e379dde3
++         전송에 대한 JSON 응답에서 디코딩됩니다. ID는 Resend의 API와 대시보드에서 이메일을
++         식별합니다.
++     entry #id   Resend에서의 이메일 ID
+
+@ 0 1 0 014d67d3b3ef54f71c829509d6f082d1
++ entry .couriers   제공되는 이메일 쿠리어들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 0ab14400c58df02108680c4eb25d1325
+
+@ 0 3 0 06940dc59a891aa811429ff934332f6d
++       엄브렐라의 `couriers`와 병합되는 선택 패키지입니다. 어떤 서비스가 이메일을 전달할지는
++       스코프의 `Courier` given이 정하며, `import soundness.*`는 아무것도 가져오지 않으므로
++       하나를 이름으로 임포트합니다.
+
+% 2 1 0 001d2d2d6ac8b83516bd1bbfd3e82d17
+
+% 3 1 0 0b5ff29358ffac9a0291a46f30ee5d98
+
+% 2 1 0 1ab22b42e16385d1083cf8240e6bd996
+
+% 1 1 0 120479115a50a4761f5d05ddf97e909f
+
+@ 0 6 0 1e0446e3457a356d01769df6fd95842a
++   entry .resendCourier   Resend HTTP API를 통해 이메일을 전달하고, `Resend.Receipt`를 반환함
++       각 이메일을 텍스트 본문과 HTML 본문, 추가 헤더, (Base64로 인코딩한) 첨부 파일과 함께
++       스코프의 `Resend.ApiKey`로 인가하여 `https://api.resend.com/emails`에 POST합니다.
++       `Tactic[Courier.Error]`, (`internetAccess`에서 오는) `Online`, `Http.Client`(예:
++       `httpBackends.javaNetHttp`), API 키가 필요하며, HTTP 요청을 `Http.Event`로
++       기록합니다.
+
+% 2 1 0 1f18be80eaf84f1015f33f92007d3379
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 2 1 0 1a73ed501bc05b9609c7ade416500758
+
+% 0 1 0 1884f26bf28188a80dd0c391c47df8c6
+
+% 0 1 0 0d95e158a2e74a4308f5a7dadf486a7f
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 01d1437f6d67cab0197176d451a04963
+
+% 0 1 0 1687bf0756babc9e1c45ad2e22eaf34f
+
+% 0 1 0 003d1a042ee935141a0456949a47f253
+
+% 1 1 0 1c30cc213fa31402001a60513fcddf7c
+
+@ 0 3 0 171fac63a3e3461601065f5db5ae0e24
++       연결 실패, 오류 상태, 읽을 수 없는 응답은 `Courier.Error`를 일으키며, 근본 사유는 먼저
++       표준 출력에 인쇄됩니다. 인라인 파트는 전송되지 않으며, `to` 수신자가 없는 이메일은 오류를
++       일으키지 않고 실패합니다.

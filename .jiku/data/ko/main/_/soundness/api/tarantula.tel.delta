@@ -1,0 +1,157 @@
+jiku 2 language
+
+% 0 1 0 00f11d7cea85a13712a814f463a384a7
+
+@ 0 2 0 1140fe626badada311ea985208055956
++       entry .apply   `no such element` 같은 W3C 오류 코드를 그 `Reason`으로 디코딩
++           항상 성공합니다: 알아보지 못한 코드는 `Other(code)`가 됩니다.
+
+@ 0 8 0 1499ece3e2e90ee10dbba25d4134850f
++       entry #x   뷰포트나 화면의 원점에서 잰 왼쪽 가장자리
++       entry #y   뷰포트나 화면의 원점에서 잰 위쪽 가장자리
++       entry #width   너비, CSS 픽셀 단위
++       entry #height   높이, CSS 픽셀 단위
++     entry .cm   센티미터 단위의 길이, 인쇄 페이지와 여백이 받는 `Quantity[Metres[1]]`로 나타냄
++         `WebDriver.Session.cm(1.5)`는 15밀리미터입니다. `Page`나 `Margin`에는 어떤 길이
++         물리량이든(`21.0*Centi(Metre)`, `8.5*Inch`) 쓸 수 있으므로, 이것은 편의 기능일 뿐입니다.
++     entry .Page   인쇄 레이아웃의 용지 크기, 기본값은 US Letter
+
+@ 0 3 0 134592f498efdbde021b25424d880a4c
++           길이는 `Quantity[Metres[1]]`이므로 어떤 단위로든 쓸 수 있고, 프로토콜이 요구하는
++           센티미터로 드라이버에 보내집니다. 기본값은 명세 자체의 값인 21.59cm × 27.94cm입니다.
+
+@ 0 3 0 0260b2fa9c42d6e3123bff1ac48f0c05
++       entry #width   페이지의 너비, 길이로 나타냄
++       entry #height   페이지의 높이, 길이로 나타냄
++     entry .Margin   인쇄 페이지의 네 여백, 기본값은 각각 1센티미터
+
+@ 0 3 0 09dfb0ad1a19e0911a60e2cdfe981bd6
++           길이는 `Quantity[Metres[1]]`이며 센티미터로 드라이버에 보내집니다. `.uniform`은 같은
++           여백 네 개를 만듭니다.
++       entry .uniform   주어진 길이의 같은 여백 네 개
+
+@ 0 4 0 167c5a1f0b31e4de1997703be1579bc5
++           모든 필드에는 명세의 기본값이 있습니다: `Portrait`, 배율 `1.0`, 배경 그래픽 없음, US
++           Letter `Page`, 1센티미터 `Margin`, 맞춤 축소, 모든 페이지. `pageRanges`는 범위가 한쪽으로
++           열려 있을 수 있으므로 `List(t"1-3", t"5")`처럼 프로토콜 고유의 텍스트 형식을 씁니다.
+
+@ 0 8 0 1621f1d53a22e20d002b00d6c8c2573e
++       entry #orientation   `Portrait` 또는 `Landscape`
++       entry #scale   배율, 0.1부터 2.0까지, 기본값은 `1.0`
++       entry #background   배경 색과 이미지를 인쇄할지 여부, 기본값은 `false`
++       entry #page   용지 크기, `WebDriver.Session.Page`로 나타냄
++       entry #margin   여백, `WebDriver.Session.Margin`으로 나타냄
++       entry #shrinkToFit   내용을 페이지 너비에 맞게 줄일지 여부, 기본값은 `true`
++       entry #pageRanges   인쇄할 페이지, `1-3`이나 `5` 같은 텍스트로 나타냄, 비어 있으면 모든 페이지
++     entry .Timeouts   세션이 유지하는 세 가지 타임아웃, 밀리초 단위
+
+@ 0 34 0 1ca14ddfb081e19e1ecafc70f0a6f038
++       entry .encodable   동작을 `{"type":"keyDown","value":"a"}` 같은 명세의 JSON으로 인코딩
++           판별자가 카멜 케이스 값을 가진 `type` 필드이고 변형마다 고유한 키를 담으므로 직접
++           작성했습니다. 원점이 없는 `PointerMove`는 `viewport`에 대한 상대 이동입니다.
++       entry .KeyDown   입력하는 문자나 코드 포인트로 지정한 키를 누름
++         entry #value   키, 문자 또는 `WebDriver.Session.Action.codepoint`가 주는 사용자 정의 영역 코드 포인트
++       entry .KeyUp   입력하는 문자나 코드 포인트로 지정한 키를 뗌
++         entry #value   키, 문자 또는 `WebDriver.Session.Action.codepoint`가 주는 사용자 정의 영역 코드 포인트
++       entry .Pause   다음 단계 전에 몇 밀리초 동안 기다림
++         entry #duration   일시 정지 시간, 밀리초 단위
++       entry .PointerDown   포인터 버튼을 누름, 기본값은 왼쪽 버튼
++         entry #button   DOM의 번호로 나타낸 버튼: 왼쪽 `0`, 가운데 `1`, 오른쪽 `2`
++       entry .PointerUp   포인터 버튼을 뗌, 기본값은 왼쪽 버튼
++         entry #button   DOM의 번호로 나타낸 버튼: 왼쪽 `0`, 가운데 `1`, 오른쪽 `2`
++       entry .PointerMove   뷰포트나 요소의 중심을 기준으로 포인터를 옮김
++         entry #x   가로 오프셋, CSS 픽셀 단위
++         entry #y   세로 오프셋, CSS 픽셀 단위
++         entry #duration   이동에 걸리는 시간, 밀리초 단위, 기본값은 `100`
++         entry #origin   오프셋의 기준이 되는 중심을 가진 요소, 또는 뷰포트라면 `Unset`
++     entry #sessionId   세션을 만들 때 드라이버가 이 세션에 준 id
++     entry #capabilities   드라이버가 동의한 것, 요청한 것과 다를 수 있음
++         `POST /session`에 대한 드라이버의 응답에 담긴, 협상된 기능 객체입니다. 응답한
++         브라우저와 그 버전을 지칭하고, `setWindowRect`나 `acceptInsecureCerts` 같은 선택적
++         동작을 쓸 수 있는지 알려 줍니다. 벤더 키(`moz:*`, `goog:*`)는 `Json`으로 남겨 두며,
++         `#browserName`, `#browserVersion`, `#platformName`이 공통 키를 읽습니다.
++     entry #browserName   응답한 브라우저의 이름, 협상된 기능에서 읽음
++     entry #browserVersion   응답한 브라우저의 버전, 드라이버가 알려 주지 않았으면 `Unset`
++     entry #platformName   브라우저가 실행되는 운영 체제, 드라이버가 알려 주지 않았으면 `Unset`
++     entry #navigateTo   현재 창에서 URL을 불러오고, 로드가 끝날 때까지 기다림
++         `url"https://…"`의 결과 같은 `HttpUrl`이나, `Abstractable across Urls to Text`인 어떤
++         URL 타입이든 받습니다. `HttpUrl`을 위한 오버로드가 있는 것은 보간자의 결과가 싱글턴
++         타입 `Url["https"]`을 가지는데, `Url["http" | "https"]`에 대해 선언된 제네릭 형태는
++         이것을 거부하기 때문입니다.
+
+@ 0 21 0 06523951e7356d0a1a19054d2e2bd61a
++     entry #url   현재 창의 URL, 호출자가 고른 URL 타입으로 나타냄
++         `browser.url[HttpUrl]()`, 또는 `Instantiable across Urls from Text`인 어떤 타입이든
++         됩니다.
++     entry #back   현재 창의 기록에서 한 페이지 뒤로 감
++     entry #forward   현재 창의 기록에서 한 페이지 앞으로 감
++     entry #refresh   현재 페이지를 다시 불러옴
++     entry #title   현재 페이지의 제목
++     entry #source   현재 페이지의 마크업, 브라우저가 자신의 DOM을 직렬화한 것
++         서버가 보낸 바이트가 아니라 지금 상태 그대로의 DOM을 직렬화한 것입니다. 페이지의
++         스크립트가 바꾼 것은 무엇이든 포함됩니다.
++     entry #screenshotData   현재 뷰포트나 요소 하나의 PNG, 원시 바이트로 나타냄
++         `screenshotData()`는 뷰포트를, `screenshotData(element)`는 요소 하나를 캡처합니다.
++         바이트는 드라이버가 보낸 것을 Base64에서 디코딩한 것입니다. `tarantula.image` 컴포넌트의
++         `screenshot` 확장 메서드는 이것을 더 디코딩하여 `Raster in Png`로 만듭니다.
++     entry #window   현재 창이나 탭의 핸들
++     entry #windows   열려 있는 모든 창과 탭의 핸들, 순서는 정해져 있지 않음
++     entry #closeWindow   현재 창을 닫고, 남은 창들의 핸들을 반환
++         `#switchTo`가 다른 창을 선택할 때까지 명령은 어느 창으로도 가지 않습니다. 마지막 창을
++         닫으면 드라이버 입장에서는 브라우저의 세션이 끝납니다.
++     entry #switchTo   핸들로 지정한 다른 창이나 탭을 모든 명령의 대상으로 만듦
++         명령에는 현재 창만 응답하므로, `#newWindow`나 `#windows`에서 얻은 핸들을 여기에 넘겨야
++         그 창을 쓸 수 있습니다.
+
+@ 0 15 0 1f8baeed0726c23a1fbda2702d19b014
++     entry #newWindow   새 탭이나 창을 열고, 그것으로 전환하지 않은 채 핸들을 반환
++         `newWindow()`는 탭을, `newWindow(tab = false)`는 창을 엽니다. 명세가 정한 대로 현재 창은
++         그대로 남습니다. 새 창을 쓰려면 핸들을 `#switchTo`에 넘깁니다.
++     entry #windowRect   현재 창의 위치와 크기, 또는 창을 옮기고 크기를 바꿈
++         `windowRect()`는 창의 `WebDriver.Session.Rect`를 읽고, `windowRect(rect)`는 새 위치와
++         크기를 요청합니다. 창 관리자는 이를 완전히 들어주지 않을 수 있고, 헤드리스 브라우저는
++         무시할 수 있습니다.
++     entry #maximize   현재 창을 최대화하고, 실제로 적용된 위치와 크기를 반환
++     entry #minimize   현재 창을 최소화하고, 실제로 적용된 위치와 크기를 반환
++     entry #fullscreen   현재 창을 전체 화면으로 만들고, 실제로 적용된 위치와 크기를 반환
++     entry #frame   요소나 인덱스로 지정한 프레임에 들어가 모든 명령의 대상으로 삼음
++         명령은 현재 브라우징 컨텍스트를 지칭하므로, 프레임에 들어가는 것은 명령마다 주는 인자가
++         아니라 모드의 변경입니다. `#parentFrame`은 한 단계 바깥으로 나오고, `#topFrame`은 어떤
++         깊이에서든 최상위 문서로 돌아갑니다. 없는 프레임은 사유가 `NoSuchFrame`인
++         `WebDriver.Error`를 발생시킵니다.
+
+@ 0 29 0 1dc7a62c129e75570cf4f96e1f54a4fe
++     entry #shadowRoot   요소가 품은 열린 섀도 루트
++         보통 요소의 `shadowRoot` 확장 메서드로 씁니다. 닫혔거나 없는 섀도 루트는 사유가
++         `NoSuchShadowRoot`인 `WebDriver.Error`를 발생시킵니다.
++     entry #click   요소의 중심을 클릭, 먼저 요소가 보이도록 스크롤함
++         보통 `click` 확장 메서드로 씁니다: `button.click()`. 다른 요소에 가려진 요소는 사유가
++         `ElementClickIntercepted`인 `WebDriver.Error`를, 클릭할 수 없는 요소는
++         `ElementNotInteractable`을 발생시킵니다.
++     entry #clear   입력란이나 텍스트 영역처럼 편집 가능한 요소를 비움
++     entry #value   키보드처럼 요소에 텍스트를 입력
++         보통 `value` 확장 메서드로 씁니다: `field.value(t"search terms")`. 텍스트는 이미 있는
++         내용 뒤에 덧붙으므로, 바꾸려면 먼저 `#clear`합니다.
++     entry #innerText   `innerText` 알고리즘에 따른 요소의 렌더링된 텍스트
++         DOM의 `textContent`가 아니라, 숨겨진 텍스트는 빠지고 레이아웃이 놓은 자리에 줄 바꿈이
++         들어간, 독자가 보는 텍스트입니다. `soundness` 우산 패키지에 이미 확장 메서드로 있는
++         `text` 대신 `innerText`라는 이름을 씁니다.
++     entry #tagName   `h1` 같은 요소의 태그 이름
++     entry #role   `button`이나 `heading` 같은 요소의 계산된 ARIA 역할
++     entry #label   스크린 리더가 읽어 줄 요소의 계산된 접근 가능한 이름
++     entry #enabled   폼 컨트롤이 활성화되어 있는지 여부
++     entry #selected   체크박스, 라디오 버튼, 옵션이 선택되어 있는지 여부
++     entry #attribute   마크업에 있는 그대로의 속성, 요소에 그 속성이 없으면 `Unset`
++         스크립트가 노드를 건드리는 순간 `#property`와 달라집니다. 입력란의 `value` 속성은
++         페이지가 제공될 때의 값이고, 그 프로퍼티는 필드가 지금 담고 있는 값입니다.
++     entry #property   요소의 살아 있는 DOM 프로퍼티, 없으면 `Unset`
++     entry #css   요소에 대한 `color` 같은 CSS 속성의 계산된 값
++     entry #rect   요소의 경계 상자, CSS 픽셀 단위의 `WebDriver.Session.Rect`로 나타냄
++     entry #displayed   명세의 표시 여부 검사에 따라 요소가 표시되어 있는지 여부
++         W3C 명세는 JSON Wire Protocol의 `displayed` 명령을 없앴으므로, 이것은 모든 규격 준수
++         클라이언트가 하듯이 요소의 `getClientRects().length > 0`을 스크립트로 실행합니다.
+
+@ 0 3 0 162be19f0493f12110fa158b6ae9bccc
++ entry .click   스코프에 있는 `WebDriver.Session`을 통해 요소의 중심을 클릭
++     `WebDriver.Element`에 대한 확장 메서드로, `WebDriver.Session#click`에 위임합니다. 다른
++     요소에 가려진 요소는 사유가 `ElementClickIntercepted`인 `WebDriver.Error`를 발생시킵니다.

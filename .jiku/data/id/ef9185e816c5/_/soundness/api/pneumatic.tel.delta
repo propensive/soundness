@@ -1,0 +1,87 @@
+jiku 2 language
+
+@ 0 3 0 1d35a1bffe7c2dd41c5cecfc7292df04
++     Input yang tidak berada dalam formatnya, rusak, atau terpotong dimunculkan oleh decoder
++     sebagai `Compression.Error`, melalui `Tactic` yang ada dalam cakupan tempat dekompresor itu
++     dibuat. Alasannya adalah `Corrupt`, disertai detail, `Truncated`, atau `Unsupported`.
+
+@ 0 26 0 07a0284ae314e7ab0e7304a95e90048f
++   entry #Self   format yang dilayani instans ini, sebuah subtipe dari `Compressor`
++   entry #compress   chain chunk yang malas, dikompresi chunk demi chunk
++       `compression.compress(chain)` adalah yang dipanggil oleh `chain.compress[format]`.
++       Implementasi bawaannya mengadaptasi chain menjadi stream, menjalankannya melalui
++       `#compressor`, dan menghasilkan satu chunk output untuk setiap pengisian ulang duct; hasilnya
++       adalah `Chain[Data]` yang malas, sehingga tidak ada yang dikompresi sampai hasil itu
++       dikonsumsi. Batas-batas chunk pada output tidak berhubungan dengan batas-batas chunk pada
++       input.
++   entry #decompress   chain chunk terkompresi yang malas, didekompresi chunk demi chunk
++       `compression.decompress(chain)` adalah yang dipanggil oleh `chain.decompress[format]`,
++       melalui `#decompressor`. Input boleh terpotong di batas byte mana pun: header gzip atau
++       header chunk LZMA2 yang diumpankan satu byte demi satu byte dirakit ulang oleh tahap itu.
++       Input yang rusak memunculkan `Compression.Error` ketika chain dipaksa, bukan ketika chain
++       dibangun, sehingga taktiknya harus masih berada dalam cakupan pada saat itu.
++   entry #compressor   tahap `Duct[Data, Data]` pengompresi yang baru, untuk pipeline streaming
++       Pabrik yang digunakan oleh `stream.compress[format]` dan `data.compress[format]`. Ia
++       menerima sebuah `Buffering` dan mengembalikan duct yang `Transport` dan `Upstream`-nya
++       sama-sama `Credit`: permintaan diteruskan tanpa perubahan, karena rasio kompresi tidak
++       dapat diketahui sebelumnya, dan buffer terbatas milik duct itu sendiri menyerap pemuaian.
++       Setiap panggilan membuat duct baru dengan keadaannya sendiri, sehingga sebuah duct tidak
++       pernah dipakai bersama oleh dua stream.
++   entry #decompressor   tahap `Duct[Data, Data]` pendekompresi yang baru, untuk pipeline streaming
++       Pabrik yang digunakan oleh `stream.decompress[format]` dan `data.decompress[format]`,
++       dengan menerima sebuah `Buffering`. Keluarga DEFLATE berhenti di akhir stream-nya dan
++       mengonsumsi trailer gzip tanpa memverifikasinya; `Xz` memverifikasi pemeriksaan CRC-32,
++       CRC-64, atau SHA-256 pada setiap blok, dan stream yang terpotong merupakan galat. Ia juga
++       menerima sebuah `Tactic[Compression.Error]`, yang disimpan oleh duct dan dipakainya untuk
++       memunculkan galat; stream gzip, zlib, atau deflate yang berakhir terlalu cepat juga
++       merupakan galat.
+
+@ 0 6 0 1bb955c7b37df5050d5c513d78a35350
++       Bentuk-bentuk itu saling bekerja sama: apa yang dihasilkan `compress` sebagai nilai utuh
++       dapat didekompresi melalui stream, dan sebaliknya. Input yang tidak berada dalam format yang
++       disebut, rusak, atau terpotong memunculkan `Compression.Error` melalui `Tactic` dalam
++       cakupan — ketika bentuk `Data` kembali, atau ketika chain atau stream dipaksa — yang
++       alasannya menyebutkan yang mana. `Lzma2` mentah tidak membawa ukuran kamus, sehingga
++       `decompress[Lzma2]` mengasumsikan kamus prasetel 6 sebesar 8 MiB;
++       `Lzma2.decompress(chain, dictSize)` menerima ukuran lain.
+
+@ 0 4 0 1169142a64854653148118af1d68d584
++       Deflater-nya memiliki satu tingkat kompresi saja, bawaan zlib yaitu 6: tidak ada parameter
++       untuk memilih tingkat lain. Di JVM, stream dihasilkan oleh `java.util.zip`; di platform
++       lain oleh port Scala murni di `pneumatic.core`, dengan output yang identik byte demi byte.
++       Stream yang rusak memunculkan `Compression.Error` saat dibaca.
+
+@ 0 2 0 0d04c95d0388b34e0a8751e78ba98789
++       Stream yang berakhir sebelum datanya lengkap memunculkan `Compression.Error` dengan alasan
++       `Truncated`.
+
+@ 0 4 0 1dc0a05c3bcccfdb17e6bcac3559b369
++ entry .gunzip   `data.gunzip`: seluruh nilai gzip didekompresi, dalam satu panggilan
++     Ekstensi pada `Data` yang mendekompresi seluruh nilai `Gzip` dan mengembalikan byte aslinya
++     sebagai satu `Data`; `data.decompress[Gzip]` adalah transformasi yang sama melalui duct.
++     Input yang bukan gzip memunculkan `Compression.Error` melalui `Tactic` dalam cakupan.
+
+@ 0 5 0 1743ed2e6b4b38750d397e18ab68a843
++       `Lzma2` adalah codec yang sama tanpa framing kontainer, yang hubungannya dengan `Xz` sama
++       seperti `Deflate` dengan `Gzip`. Input yang rusak memunculkan `Compression.Error`: alasannya
++       adalah `Corrupt` untuk sesuatu yang sama sekali bukan `.xz` atau yang pemeriksaannya tidak
++       cocok, dan `Truncated` untuk stream yang berakhir terlalu cepat. Stream yang menggunakan
++       filter selain LZMA2 (filter cabang BCJ, delta) memiliki alasan `Unsupported`.
+
+@ 0 7 0 0f850033f242e92411d19b9e0967eebd
++       Apa yang semestinya dicatat oleh kontainer harus diketahui pemanggil: stream LZMA2 mentah
++       tidak menyebutkan ukuran kamus yang dipakai untuk mengodekannya, sehingga
++       `decompress[Lzma2]` mengasumsikan kamus `.DefaultPreset` (8 MiB), dan stream yang dikodekan
++       pada prasetel lain dengan `.compress` atau `.compressor` didekode dengan `.decompress` atau
++       `.decompressor` dengan diberi ukuran kamus yang dipakai prasetel itu: 256 KiB, 1 MiB, 2 MiB,
++       4 MiB, 4 MiB, 8 MiB, 8 MiB, 16 MiB, 32 MiB, dan 64 MiB untuk prasetel 0 sampai 9. Ukuran yang
++       terlalu kecil untuk referensi mundur stream itu gagal sebagai data rusak, dengan detail
++       _invalid match distance_.
+
+@ 0 3 0 171f9fd954375c1c07fbc760675cd947
++       Tidak seperti `Xz`, encoder mentah mem-buffer seluruh inputnya sebelum mengodekan, karena
++       tidak ada framing blok untuk memotongnya; decoder-nya inkremental dan tidak menyimpan lebih
++       dari payload terkompresi satu chunk. Input yang rusak memunculkan `Compression.Error`.
+
+@ 0 1 0 1886493538fd81100d927bd3af19de3b
++       Input yang rusak memunculkan `Compression.Error`.

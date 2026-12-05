@@ -1,0 +1,183 @@
+jiku 2 language
+
+@ 0 37 0 04e9a53b2135f254002f4eff76432d69
++     - **Nama.** `bind` adalah bind monadik; `flatMap` adalah operasi yang sama dan ada hanya
++       karena `for`-comprehension di-desugar menjadi itu. `each` (di rudiments) adalah loop,
++       `foreach` ada karena alasan desugaring yang sama. `fold` adalah `foldLeft` stdlib, `trace`
++       adalah `scanLeft`-nya, `sweep` adalah `collect`-nya, `group` adalah `groupBy`-nya,
++       `batched` adalah `grouped`-nya, `excerpt` adalah `slice`-nya, `deduplicate` adalah
++       `distinctBy`-nya, `has` adalah `contains`-nya, `flat` adalah `flatten`-nya, `keep`/`skip`
++       (rudiments) adalah `take`/`drop`-nya, `order` adalah `sortBy`-nya, dan `except` adalah
++       `diff`-nya. Tidak ada `filterNot`: ia ditulis `filter(!predicate(_))`.
++     - **Overload menurut nilai dan menurut predikat.** Bila sebuah metode dapat menerima nilai
++       untuk dibandingkan atau predikat untuk diterapkan, keduanya ditawarkan dengan satu nama di
++       mana pun tipe elemen memungkinkannya. `count` dan `where` adalah pengecualian: dengan tipe
++       elemen yang bergantung pada path, overload nilai menjadi ambigu dengan setiap lambda,
++       sehingga `count(_ == value)` adalah idiom untuk menghitung satu elemen.
++     - **Biaya diakui, bukan disembunyikan.** Operasi yang biayanya lebih buruk daripada yang
++       disiratkan namanya — `size` dan `last` pada `List`, `size` pada `Chain`, `at` posisional
++       pada `List` — digerbangi oleh given bernama dari paket `dysasymptotics` milik denominative
++       (`import dysasymptotics.linearSize`, `linearAccess`, `unboundedSize`), yang diimpor
++       *menurut nama* di berkas atau blok yang menerima biaya itu. `nil` (kekosongan) bernilai
++       O(1) di mana-mana dan tidak pernah digerbangi. Jangan menghindari gerbang dengan
++       `.stdlib`: bukalah gerbang itu di tempat biayanya tepat.
++     - **Konversi** adalah `xs.to[List]`, `xs.to[Set]`, `pairs.to[Map]`, `chars.to[Text]`,
++       `xs.to[Array]` (`to` milik rudiments, atas `Convertible`): bentuk *kurung siku*, yang
++       menamai bentuk koleksi sebagai tipe. `xs.to(List)` berkurung biasa dari pustaka standar
++       hanya bertahan pada receiver stdlib, yang memiliki anggota `to` sendiri. (`transmute[T]`
++       yang lebih awal adalah operasi ini dengan nama sementara; kini ia adalah `to[T]`.)
++     - **Pengurutan menyebutkan algoritmanya.** `sort` dan `order` (rudiments) memerlukan given
++       `SortAlgorithm` dalam cakupan, yang dipilih dengan mengimpor salah satu dari
++       `sortingAlgorithms` menurut nama — tidak ada bawaan, dan dua impor menimbulkan ambiguitas
++       — serta sebuah `Comparable` untuk elemen atau kuncinya.
++     - **Pustaka standar adalah batas.** `xs.stdlib` pada koleksi opaque apa pun mengekspos
++       struktur dasarnya tanpa menyalin, dan `List.from(…)`, `Set.from(…)`, … membawanya
++       kembali. Setiap penyeberangan semacam itu dapat di-grep, yang memungkinkan bagian lain
++       program tetap berada di dalam kosakata yang total. Instans `Traversable` juga ada untuk
++       `java.lang.Iterable`, `java.util.Iterator`, `java.util.Map` dan `java.util.Enumeration`,
++       sehingga `javaList.to[List]` sama sekali tidak memerlukan konversi.
++     - **Array bukan koleksi.** `Array[e]^{}` yang beku adalah `Traversable`, `Reshapable` dan
++       `Convertible`, sehingga ia dapat dibaca, dipetakan, dan dikonversi, tetapi ia disunting
++       dengan menyalin (`define`, `omit`, `Array.concat`, `Array.thaw`/`Array.freeze`, di
++       proscenium dan denominative), bukan melalui permukaan yang menyerupai `List`;
++       `Array[e]^` yang mutabel diurutkan di tempat dengan `sort()`.
+
+@ 0 7 0 0fe2573c827e03f907ef8e264e04c2b1
++       Penulisan: `xs.to[List]` (kurung siku) adalah bentuk normalnya. `xs.to(List)` berkurung
++       biasa hanya bertahan bila anggota `to` milik receiver stdlib itu sendiri yang menang; pada
++       receiver `Set`, `Array` atau `Data` bentuk berkurung biasa bahkan bisa ambigu, dan bentuk
++       kurung siku adalah perbaikannya. Sebuah `Iterator` bukan `Traversable` dan karena itu bukan
++       `Convertible`: ia dikuras dengan anggotanya sendiri `iterator.to[List]`. Ekstensi `to`
++       adalah `transparent inline`, sehingga bila tidak ada yang menetapkan tipe yang diharapkan
++       (`xs.to[List] == List(1, 2)` dalam sebuah asersi) perbandingannya mungkin memerlukan
++       receiver diikat lebih dulu ke sebuah `val` bertipe.
+
+@ 0 1 0 1312eaacd86ca11d1b12050625f804ff
++ entry .SortAlgorithm   algoritma pengurutan: mengurutkan sebuah array sementara berdasarkan sebuah comparator
+
+@ 0 7 0 1be4d0ce44b605bd0480cb905dfb4170
++       Sebuah algoritma tidak lain adalah cara mengurutkan array elemen berdasarkan sebuah
++       `java.util.Comparator`, dan hanya itulah trait ini. Setiap operasi yang mengurutkan —
++       `sort` dan `order` milik rudiments atas sebuah koleksi, serta `sort()` atas array
++       mutabel — adalah algoritma itu ditambah pengaturan untuk memasukkan elemen ke dalam array
++       dan mengeluarkannya kembali, sehingga algoritmanya tidak diparameterisasi oleh koleksi
++       yang dilayaninya. (Dulu ia diparameterisasi; setiap implementasi bagaimanapun juga
++       menguras receiver-nya ke dalam array, dan satu-satunya yang tidak melakukannya lima hingga
++       tujuh kali lebih lambat.)
+
+@ 0 7 0 023085c4194f64cd14ed48b033af9685
++       Sebuah implementasi menulis `new Iterator[e]:` dengan dua anggota dan mewarisi sisanya:
++       `update def advance(): Boolean`, yang berpindah ke elemen berikutnya dan
++       mematerialisasikannya ke dalam sebuah `var`, dan `def current: e`, pembacaan biasa tanpa
++       boxing. Keduanya digerbangi untuk paket ini dan untuk pengimplementasi, sehingga pemanggil
++       tidak dapat membaca `current` tanpa sudah memajukan iterator. Sebuah kelas tidak dapat
++       menyimpan iterator fresh dalam sebuah `val` ("hides enclosing instance"): buat iterator itu
++       dalam sebuah factory dan tangkap variabel lokalnya, buat ulang setiap kali diakses atas
++       keadaan bersama, atau terima iterator itu sebagai parameter konstruktor.
+
+@ 0 3 0 0b418698304f9d0407f78d17fab67638
++       Pustaka standar dan Java hanya dicapai di batas: `.from` membungkus sebuah
++       `scala.collection.Iterator`, `java.util.Iterator`, atau `java.util.Enumeration` pada arah
++       masuk, dan `#stdlib` menyerahkan satu iterator kepada API yang bersikeras memerlukannya.
+
+@ 0 10 0 1ac7d40417a77c4100b6a18f934f0a97
++   entry .Exhausted   sentinel untuk "tidak ada elemen lagi", sebagai tipe sekaligus nilai
++       Sebuah `case object` murni, dan tipe dari singleton-nya, sehingga pencocokan dengan satu
++       case untuknya dan satu case untuk tipe elemen terlihat exhaustive dan tidak membutuhkan
++       `@unchecked`. Union `element | Iterator.Exhausted` murni setiap kali `element` murni, dan
++       `.nn` tidak membuangnya, karena ia bukan `null`. Dicocokkan lebih dulu —
++       `case Iterator.Exhausted =>` — dalam perulangan `#next` atau pencocokan `#pull`; instans
++       `CanEqual` memungkinkannya dibandingkan dengan `==` terhadap nilai apa pun.
++   entry .exhaustedEquality   `CanEqual[value, Exhausted]`, sehingga `next() == Iterator.Exhausted` lolos pemeriksaan tipe
++   entry .equalityExhausted   `CanEqual[Exhausted, value]`, perbandingan yang sama dengan arah sebaliknya
++   entry .Cursor   token linear atas elemen yang ada, yang memiliki iterator asalnya
+
+@ 0 84 0 13c587ce9936193f083c75c9c24ae996
++         `Cursor[element]^` adalah referensi iterator itu sendiri, opaque agar tidak dapat
++         dipalsukan dan dibatasi oleh `Stateful` agar sebuah `match` dapat mengujinya terhadap
++         `.Exhausted` (`case cursor: Iterator.Cursor[Int]`; beri backtick pada parameter tipe
++         kelas dalam pola). `.value` membaca elemennya dan `.pull` mengonsumsi kursor untuk
++         maju, menghasilkan `.Pull` berikutnya. Pemeriksaan separasi menolak kursor yang dipakai
++         setelah di-pull.
++     entry .apply   membungkus iterator yang dikonsumsi sebagai kursor; apa yang dikembalikan `Iterator#pull` saat berhasil
++     entry .value   elemen di bawah kursor, dibaca tanpa maju
++     entry .pull   mengonsumsi kursor dan maju: kursor berikutnya, atau `Exhausted`
++   entry .Pull   `Exhausted | Cursor[element]^`: apa yang dihasilkan `pull`
++   entry .array   iterator atas array JVM yang tidak dijangkau penulis mana pun selama iterator berjalan
++       `Iterator.array(array)` atas sebuah `scala.Array[e]^{caps.any.rd}`, yang digunakan oleh
++       instans-instans `Traversable` milik array beku. Elemen primitif di-box sebagaimana
++       iterator array pustaka standar melakukan boxing.
++   entry .empty   iterator tanpa elemen
++   entry .apply   `Iterator(a, b, c)`: iterator atas elemen-elemen yang diberikan
++   entry .range   `Iterator.range(start, end)` atau `(start, end, step)`: integer dari `start` hingga `end`, eksklusif
++       Dengan `step` negatif, rentangnya menghitung mundur: `Iterator.range(10, 0, -3)`
++       menghasilkan `10, 7, 4, 1`.
++   entry .fill   `Iterator.fill(n)(element)`: `element` dievaluasi ulang `n` kali
++   entry .tabulate   `Iterator.tabulate(n)(lambda)`: `lambda(0)` hingga `lambda(n - 1)`
++   entry .continually   `Iterator.continually(element)`: `element` dievaluasi ulang tanpa akhir
++   entry .iterate   `Iterator.iterate(initial)(lambda)`: `initial`, lalu `lambda` diterapkan berulang kali
++   entry .from   membungkus `Iterator` stdlib, `java.util.Iterator`, atau `java.util.Enumeration`
++       Batas masuk dari pustaka standar dan Java: elemen-elemen tersisa dari sumber sekali jalan
++       itu diambil alih oleh iterator ini. Overload stdlib mengonsumsi argumennya.
++   entry #pull   mengonsumsi iterator: sebuah `Cursor` atas elemen pertamanya, atau `Exhausted`
++       Gaya berpindah (moving). Sebuah `consume def`, sehingga iterator hilang setelah
++       pemanggilan dan hanya kursor (jika ada) yang tersisa; `cursor.value` membaca,
++       `cursor.pull` maju.
++   entry #next   maju dan menghasilkan elemen berikutnya, atau `Exhausted` begitu sumbernya habis
++       Untuk konsumen berkeadaan yang menyimpan iterator dalam sebuah field, tempat token linear
++       tidak dapat hidup. Tidak ada `next` tanpa `hasNext` karena keduanya adalah pemanggilan
++       yang sama: cocokkan `case Iterator.Exhausted => … case value: Int => …`. Setelah habis,
++       setiap pemanggilan kembali menghasilkan `Exhausted`. Tipe elemen opaque seperti `Text`
++       tidak dapat diuji tipenya dalam pencocokan; gunakan `#option` atau `#seek` di sana.
++   entry #each   mengunjungi setiap elemen yang tersisa, menguras iterator
++   entry #fold   mengakumulasi sebuah keadaan atas elemen-elemen yang tersisa, menguras iterator
++   entry #exists   apakah ada elemen tersisa yang memenuhi predikat, berhenti di sana
++       Berhenti pada kecocokan pertama, sehingga elemen-elemen setelahnya tetap tersisa.
++   entry #all   apakah setiap elemen tersisa memenuhi predikat, berhenti pada yang pertama tidak memenuhinya
++   entry #count   berapa banyak elemen tersisa yang memenuhi predikat, menguras iterator
++   entry #seek   elemen pertama yang memenuhi predikat, diserahkan ke sebuah kontinuasi; sisanya tidak dikonsumsi
++       `iterator.seek(predicate)(absent)(present)`: dua kontinuasi alih-alih hasil `Optional`,
++       sehingga elemen mencapai pemanggil dengan tipenya sendiri tanpa uji dan tanpa cast (modul
++       ini tidak dapat menamai `Optional`; `find` milik rudiments adalah
++       `seek(p)(Unset)(identity(_))`). Elemen-elemen setelah kecocokan tetap tersisa:
++       `Iterator(1, 2, 3, 4).seek(_ > 1)(-1)(identity(_))` adalah `2`, menyisakan `3, 4`.
++   entry #option   elemen berikutnya sebagai `Option` stdlib, untuk bentuk stdlib lazy yang menarik melalui closure
++   entry #chain   elemen-elemen tersisa sebagai `Chain` lazy, ditarik satu sel demi satu sel saat dipaksa
++       Satu-satunya bentuk yang memungkinkan iterator hidup lebih lama daripada pemiliknya:
++       chain memoisasi apa yang telah ditariknya, dan tidak ada yang mencatat iterator yang
++       ditariknya, karena `Chain` murni.
++   entry #to   `iterator.to[List]`, `to[Set]`, …: menguras ke dalam koleksi berbentuk yang diberikan
++       Melalui `Reshapable`, dengan bentuknya dinamai sebagai konstruktor tipe. Berupa anggota
++       alih-alih `to` generik karena iterator bukan `Traversable` (penelusuran meminjam, dan
++       iterator eksklusif tidak dapat mengizinkannya), dan berupa anggota alih-alih ekstensi
++       objek pendamping karena `to` generik milik rudiments yang bercakupan leksikal akan
++       mengungguli sebuah ekstensi.
++   entry #size   berapa banyak elemen yang tersisa, dengan mengurasnya
++   entry #map   setiap elemen tersisa melalui lambda, secara lazy; mengonsumsi receiver
++   entry #filter   elemen-elemen tersisa yang memenuhi predikat, secara lazy; mengonsumsi receiver
++   entry #sweep   filter dan map dalam satu lintasan melalui fungsi parsial, secara lazy
++   entry #flatMap   setiap elemen menjadi sebuah *koleksi*, yang elemen-elemennya dihasilkan secara bergiliran
++       Lambda mengembalikan apa pun yang `Traversable` — `List`, `Set`, `Text` — tidak pernah
++       iterator, karena lambda tidak dapat mengembalikan kapabilitas yang baru dibuat melalui
++       tipe fungsi; penelusuran dalam dibuka di sini saat hasilnya maju.
++       `Iterator(1, 2, 3).flatMap(n => List.fill(n)(n)).to[List]` adalah `List(1, 2, 2, 3, 3, 3)`.
++   entry #zip   elemen-elemen iterator ini dipasangkan dengan elemen iterator lain, berhenti pada yang lebih pendek; mengonsumsi keduanya
++   entry #indexed   setiap elemen dipasangkan dengan posisinya dari nol, sebagai `Int`
++       Sebuah `Int`, bukan `Ordinal`, karena denominative berada di atas modul ini; `indexed`
++       milik rudiments pada sebuah koleksi mengonversi ke ordinal.
++   entry #keep   `n` elemen pertama, atau deret awal terpanjang yang memenuhi predikat; secara lazy
++       `keep(3)` adalah `take` pustaka standar, `keep(_ < 7)` adalah `takeWhile`-nya.
++   entry #skip   segala sesuatu setelah `n` elemen pertama, atau setelah deret awal yang memenuhi predikat
++       `skip(2)` adalah `drop` pustaka standar, `skip(_ < 2)` adalah `dropWhile`-nya.
++   entry #trace   setiap keadaan antara dari sebuah fold, dimulai dari keadaan awal; `scanLeft` milik stdlib
++   entry #excerpt   elemen-elemen dari posisi `from` (inklusif) hingga `until` (eksklusif)
++   entry #deduplicate   kemunculan pertama setiap kunci, dalam urutan kemunculan pertama
++   entry #distinct   kemunculan pertama setiap elemen, dalam urutan kemunculan pertama
++   entry #batched   kelompok berurutan berisi paling banyak `n` elemen, masing-masing sebuah `List`; yang terakhir boleh lebih pendek
++   entry #concat   elemen-elemen iterator ini, lalu elemen iterator lain; mengonsumsi keduanya
++       `++` milik pustaka standar.
++   entry #stdlib   sebuah `scala.collection.Iterator` yang menguras iterator ini; batas ke stdlib dan Java
++       Mengonsumsi iterator ini: tampilan stdlib memilikinya sejak saat itu. Tampilan itu
++       diberi tipe murni, sebagaimana setiap iterator stdlib, sehingga dapat diserahkan ke factory
++       `IterableOnce` dan API JDK. Sebuah jembatan bertag, seperti setiap `.stdlib`; utamakan
++       bentuk native (`#to`, `#each`, `#chain`) di mana pun tersedia.

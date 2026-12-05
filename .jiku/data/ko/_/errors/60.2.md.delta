@@ -1,0 +1,34 @@
+jiku 2 language
+
+% 0 1 0 186b8925cd923891109d7b6bf0e504df
+
+@ 0 1 0 01a8afc5336e3e4f0a2bca1365fddad4
++ Zephyrine이 등록된 형식의 값을 파싱할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 3 0 008fe1f3aeeb26fe1c29ca7a478f391f
++ `Parse.Error`는 범용 형식 파싱 오류입니다. 파싱 중인 `Format`, 파서가 위치해 있던
++ `Position`, 형식별 파서가 보고한 `Issue`를 담습니다.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## 메시지 예시
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0ccc4e63a32e18c61e567331bdfd82bd
+
+% 1 1 0 16d943718c7bde1f1a88476bf205b137
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 해결 방법
+
+@ 0 2 0 1d64bd2b0d7ac48f0db6bc6545cc1361
++ 포함된 `Position`과 `Issue`를 사용해 입력에서 문제의 위치를 찾아 바로잡으십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 0fc70e27209fc31b0cb8ffc1209b0732
++ - 소스: `lib/zephyrine/src/core/zephyrine.Parse.scala`

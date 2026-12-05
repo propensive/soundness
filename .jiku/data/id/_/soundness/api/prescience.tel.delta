@@ -1,0 +1,312 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0974b95d2450cfe20d1272f99940498e
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0f4f0c4707ac858807a73212a5ad6c39
++ info   bukti konsep: instans typeclass yang menghasilkan kode saat ekspansi makro, dievaluasi secara langsung oleh makro penderivasi
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 0fb427f410ef764401d67e37e0431de3
++     _Prescience_ mendemonstrasikan satu teknik: sebuah typeclass, `Inlinable`, yang metode
++     utamanya adalah generator kode — ia menerima `Expr` dari inputnya dan mengembalikan `Expr`
++     dari nilai hasil dekode — sehingga makro penderivasi dapat men-splice kode milik instans
++     yang ditulis manual langsung ke dalam kode yang dihasilkannya, alih-alih panggilan ke
++     instans itu pada waktu eksekusi. Ia adalah mekanisme di balik typeclass `Inlinable` pada
++     reader dan writer hasil staging milik pustaka-pustaka format (`jacinta`, `breviloquence`,
++     `locomotion`, BinTEL milik `stratiform`), dibuktikan di sini secara terpisah atas format
++     transmisi mainan.
+
+@ 0 3 0 0840d1651b162d6f0023bc9a8e169ab3
++     Kesulitannya adalah bahwa sebuah makro hanya memegang `Expr` dari instans yang di-summon-nya,
++     padahal ia membutuhkan instans yang hidup untuk memanggil `read`. Makro penderivasi,
++     `Prescience.read`, memperolehnya melalui hingga tiga tingkat, per field:
+
+@ 0 9 0 17c37cf21a2cabf810d6a16e843326de
++     - **Tingkat A**: instans yang berupa rujukan ke objek statis yang telah dikompilasi
++       sebelumnya, atau anggota tanpa parameter dari objek semacam itu, dimuat melalui
++       classloader makro dan dipakai secara langsung, sebagaimana interpreter splice milik
++       kompiler sendiri memuat implementasi makro.
++     - **Tingkat B** (hanya `Prescience.readStaging`): instans yang dapat ditemukan pencarian
++       implisit dari cakupan global (objek pendamping dan given tingkat paket di classpath),
++       termasuk given bersyarat, di-summon di dalam `staging.Compiler` baru di dalam makro lalu
++       dijalankan, dengan biaya satu eksekusi kompiler penuh per instans, yang dilaporkan
++       sebagai diagnostik info.
++     - **Waktu eksekusi**: apa pun selain itu — given yang dicakup secara leksikal, atau yang
++       dikompilasi dalam eksekusi yang sama dengan lokasi penggunaannya — justru mendapat
++       panggilan yang di-splice ke `Inlinable#readRuntime`-nya.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 04c2e69897d904dd1e83ea747e99b812
+
+% 0 1 0 173b371c6ae83ec10827dc674c30b6dd
+
+% 0 1 0 19493503eabc5b741ddccd1715fc9fa2
+
+% 0 1 0 0e83a5c1e90a1cd00119a8ec3b21cd7c
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 4 0 15eb71e4790c5b350c94fe3b296017aa
++     Instans yang didefinisikan dalam eksekusi kompilasi yang mengekspansi makro tidak pernah
++     dievaluasi, di tingkat mana pun: berkas kelasnya belum ada atau sudah usang dari kompilasi
++     inkremental sebelumnya, sehingga ia selalu mengambil tingkat waktu eksekusi, dan build
++     bersih maupun inkremental memberikan hasil yang sama. Outputnya sama di setiap tingkat;
++     yang berbeda hanya di mana kode itu dihasilkan.
+
+@ 0 6 0 0929e69c0aae64211391a169d440ee42
++     Pustaka ini memiliki dua set sumber, keduanya khusus JVM, karena teknik ini membutuhkan
++     classloader makro serta artefak `scala3-compiler` dan `scala3-staging`: `prescience.core`
++     (`Inlinable`, `Prescience`, dan makronya) dan `prescience.leaves` (instans contoh, yang
++     dikompilasi satu tahap lebih awal daripada lokasi penggunaan mana pun, agar tingkat A
++     dapat memuatnya). Tidak ada yang diekspor ke payung `soundness`: impor `prescience.*`, dan
++     given contoh berdasarkan nama dari `prescience.inlinables`, karena `import pkg.*` tidak
++     mengimpor given.
+
+% 0 1 0 1a67559e9e07e67f0dce9c0c6a32e912
+
+% 0 1 0 1fd7359c9fa719e70b2b9f02d1be5899
+
+% 0 1 0 0196848d0eed20fb08b086fca09c82dc
+
+@ 0 1 0 1b1071fafecc5d561cac547c9bada258
++ entry .Inlinable   typeclass yang instans-instansnya menghasilkan kode yang membaca tipenya, untuk di-inline oleh makro penderivasi
+
+% 1 1 0 1d46a0cfe8aa3680013b71b8a95e4a8e
+
+@ 0 4 0 1f2ce2afa473adc606ddc0ed61ba4c51
++       `T is Inlinable` memiliki dua metode yang harus sepakat: `#read`, yang dijalankan saat
++       ekspansi makro dan mengembalikan *kode* yang membaca `T` dari sebuah ekspresi `String`,
++       dan `#readRuntime`, pembacaan yang sama yang dilakukan pada waktu eksekusi, yang dipanggil
++       makro penderivasi ketika tidak dapat memperoleh instans yang hidup pada waktu ekspansi.
+
+% 2 1 0 095203c8dbba59d4082c63972749e0b8
+
+% 3 1 0 1a366b674b86ef980489b8aa0fb62dff
+
+% 4 1 0 18c688412a460c48074f83210d8c92bf
+
+% 0 1 0 19cc96edc586318316b31ec0030d2a58
+
+% 0 1 0 08d384165f98242111e3f7eab610dd74
+
+% 0 1 0 109ccb9784661b880a56804c15cea582
+
+% 0 1 0 088eb31ef854748302ff33db79a2bbcd
+
+% 0 1 0 112fe295da9c383a104581ff7c6d97d0
+
+% 0 1 0 1054f55a7d8350bc18d85b66a33a2ede
+
+% 0 1 0 071fd481869f08ab18f9fa835cc4666c
+
+% 0 1 0 0f84a150133923bc0cfecd719b1ae86c
+
+% 0 1 0 190e6f83abb95de411dfd519a16995e3
+
+% 1 1 0 0bd3c325f98acad7048b0c6fdb98e0df
+
+@ 0 4 0 14dda2abd6bb683c169a2c18a5beecc6
++       Apakah `#read` dipakai bergantung pada letak instans itu: objek statis atau anggotanya,
++       yang dikompilasi lebih awal daripada lokasi penggunaan, dievaluasi oleh
++       `Prescience.read`; given bersyarat di objek pendamping hanya oleh
++       `Prescience.readStaging`; apa pun yang dikompilasi dalam eksekusi yang sama, atau dicakup
++       secara leksikal, hanya pernah melalui `#readRuntime`.
+
+% 0 1 0 03d42e08af053b4912ba99fb5a1bc6b2
+
+@ 0 6 0 14709989c86454200c59e4cdd44bc744
++   entry #read   kode yang membaca nilai bertipe ini dari sebuah ekspresi `String`, dihasilkan saat ekspansi makro
++       Dipanggil oleh makro penderivasi dengan `Expr[String]` dari teks field dan sebuah
++       `Quotes`; `Expr[Self]` yang dikembalikan di-splice ke dalam reader yang dihasilkan,
++       menggantikan panggilan apa pun.
++   entry #readRuntime   membaca nilai bertipe ini dari teks pada waktu eksekusi, ketika instans itu tidak dapat dievaluasi saat ekspansi
++       Harus memberikan hasil yang sama dengan kode yang dihasilkan `#read`, karena mana di
++       antara keduanya yang dipakai bergantung pada tempat instans itu didefinisikan dan cara
++       program dikompilasi.
+
+@ 0 1 0 19a15888f844ee301facf0396a9c154b
++ entry .Prescience   makro-makro penderivasi: reader case class yang dirakit dari instans `Inlinable` milik field-fieldnya
+
+% 1 1 0 1f740202326cce341ad16d49366a0fd3
+
+@ 0 4 0 064adca98bd5345205b72e572e8555eb
++       Setiap metode menderivasi, untuk case class non-generik, sebuah reader dari satu baris
++       field yang dipisahkan koma (format mainan: yang penting adalah mekanismenya): input dipecah
++       sekali, dan kode setiap field berasal dari instans `Inlinable` milik tipenya, yang
++       di-inline ketika instans itu dapat dievaluasi pada waktu ekspansi, dan jika tidak, berupa
++       panggilan ke `Inlinable#readRuntime`.
+
+% 2 1 0 00f9092c8379ecfb14a280a8da0046f4
+
+% 3 1 0 0fa94a383f99adcc0e42769ea304acac
+
+% 4 1 0 00381d6811bca08b0f8435c30a740e9a
+
+% 0 1 0 01bb0085309bc0240b6190f59a428dc9
+
+% 0 1 0 1ce8fc6aa42b16f91fa2d5b2f0cdba65
+
+% 0 1 0 14e1a5006e7d33bb06cc0c4040ef0c24
+
+% 1 1 0 1d2c0ffec023f335189efa46ea33e9bb
+
+@ 0 2 0 16e1c8af2c191bc71f00126424353192
++       Tipe yang bukan case class, case class generik, atau tipe field tanpa `Inlinable` dalam
++       cakupan, adalah galat kompilasi.
+
+% 0 1 0 068be8b9328b11d118fc95678d1d408e
+
+@ 0 12 0 06a698862589c95c15ac7a85cfbfde5c
++   entry .read   membaca case class dari teks yang dipisahkan koma, dengan meng-inline setiap instans field yang dapat dievaluasi secara statis
++       Hanya tingkat A: instans yang ter-resolve ke objek statis yang telah dikompilasi
++       sebelumnya, atau anggota tanpa parameter dari objek semacam itu, menyumbangkan kode
++       `Inlinable#read`-nya; instans lain dipanggil pada waktu eksekusi melalui
++       `Inlinable#readRuntime`.
++   entry .readStaging   seperti `Prescience.read`, juga mengevaluasi given bersyarat dan given terderivasi di bawah kompiler di dalam makro
++       Untuk setiap field yang instansnya tidak dapat dievaluasi tingkat A, menjalankan
++       pencarian implisit di dalam `scala.quoted.staging.Compiler` baru atas classpath makro
++       (tanpa direktori output saat ini) dan memakai instans yang dihasilkannya. Ini hanya
++       melihat given yang terjangkau dari cakupan global (objek pendamping dan given tingkat
++       paket di classpath), bukan yang dicakup secara leksikal, hanya berfungsi untuk tipe
++       kelas non-generik, dan memakan satu eksekusi kompiler penuh di memori per instans,
++       masing-masing dilaporkan sebagai diagnostik info beserta durasinya. Field yang tidak dapat
++       dilayaninya mengambil tingkat waktu eksekusi.
+
+@ 0 1 0 1db33178c1de050d1ab135d485d02139
++ entry .internal   implementasi makro di balik `Prescience.read` dan `Prescience.readStaging`
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 4 0 1e83d31bcaaeb99b1e5b79f73fe7d67f
++       Bukan untuk penggunaan langsung. `readStaged` publiknya adalah makro yang di-splice
++       `Prescience.read` dan `Prescience.readStaging`, dengan sebuah flag yang memilih apakah
++       tingkat B dijalankan.
++   entry .readStaged   makro penderivasi: reader untuk sebuah case class, dengan atau tanpa tingkat staging
++       Bukan untuk penggunaan langsung; dipanggil dari splice `Prescience.read` dan
++       `Prescience.readStaging`.
+
+@ 0 1 0 1984419fa3436385010e3783f3a46b4b
++ entry .inlinables   given `Inlinable` contoh untuk `Int`, `String`, dan `Boolean`, sebagai anggota sebuah objek statis
+
+% 1 1 0 10553208af05cbc11e17e3ad0a7a7af3
+
+@ 0 4 0 14fad333ce2813af10f6402d8856423d
++       Alias given yang didefinisikan di `prescience.leaves`, sehingga dikompilasi sebelum lokasi
++       penggunaan mana pun dan tingkat A dapat mengevaluasinya melalui jalur akses anggota (muat
++       objeknya, panggil accessor tanpa parameter). Impor berdasarkan nama, karena
++       `import prescience.inlinables.*` tidak mengimpor given:
+
+% 2 1 0 04b06c9f3d7f9a4d0cbd40c58130c01c
+
+% 3 1 0 05c472be778e1d890ebf1558ede12891
+
+% 4 1 0 1aab5c5520c365cf0e1ee109a49955d8
+
+% 0 1 0 03413ea95b05279f1482dad625d5d201
+
+% 0 1 0 18b340a875490bb917eb6b6e3ac05d4a
+
+% 0 1 0 1ff745f3fd6952b21e59823b60b34687
+
+% 1 1 0 11ee144e41c131030e3cecc0d988f535
+
+@ 0 3 0 147cdde9185d09fc19638f3fadff793c
++       Metode `Inlinable#readRuntime` milik instans-instans ini sengaja melempar
++       `AssertionError`, sehingga reader yang diam-diam kembali ke tingkat waktu eksekusi gagal
++       secara mencolok: instans-instans ini adalah demonstrasi tingkat A, bukan instans serba
++       guna.
+
+% 0 1 0 1b8b991cf49716ff1f5b1930d8dcce3f
+
+@ 0 3 0 16a680dbfd8873c100152631e8bd7600
++   entry .int   `Int is Inlinable`, sebagai `IntInlinable`
++   entry .string   `String is Inlinable`, sebagai `StringInlinable`
++   entry .boolean   `Boolean is Inlinable`, sebagai `BooleanInlinable`
+
+@ 0 1 0 0436df64d9fba49f11371fd1508549c1
++ entry .IntInlinable   `Int is Inlinable` statis yang mengurai teks field yang telah dipangkas sebagai bilangan bulat
+
+% 1 1 0 06d926a6ded0b89f0b47b759438e2bcd
+
+@ 0 2 0 03bf066ac27bf3fa111dc2eaff54cf3c
++       Kode yang dihasilkan adalah `Integer.parseInt` atas teks yang telah dipangkas.
++       `#readRuntime`-nya melempar `AssertionError`, karena ia ada untuk membuktikan bahwa
++       tingkat A mengevaluasinya pada waktu ekspansi.
+
+% 0 1 0 056396b5d54db03e09df2c666f917b86
+
+@ 0 2 0 00f581e7d6816a0a006e97a9bf714003
++   entry .read   kode yang mengurai ekspresi `String` yang telah dipangkas sebagai `Int`
++   entry .readRuntime   selalu melempar: instans ini hanya dimaksudkan untuk di-inline
+
+@ 0 1 0 085a69a1aeba5bc713f9869e4c866c79
++ entry .StringInlinable   `String is Inlinable` statis yang kode hasilnya adalah teks field itu sendiri
+
+% 1 1 0 155c806e7d6f52bd0dcdfdb9c7742269
+
+@ 0 2 0 1e2ce5d8c1df3ad80e3bde8c372197b9
++       `#readRuntime`-nya melempar `AssertionError`, karena ia ada untuk membuktikan bahwa
++       tingkat A mengevaluasinya pada waktu ekspansi.
+
+% 0 1 0 0980e4945ae84d3a02904437166c3952
+
+@ 0 2 0 09b87004474815041b716e7409999fc7
++   entry .read   ekspresi `String` milik field, tanpa perubahan
++   entry .readRuntime   selalu melempar: instans ini hanya dimaksudkan untuk di-inline
+
+@ 0 1 0 03dfb86fb32a8262134fcd8106c906b8
++ entry .BooleanInlinable   `Boolean is Inlinable` statis yang mengurai teks field yang telah dipangkas sebagai Boolean
+
+% 1 1 0 0ca61694c96f671306ff6e1614905760
+
+@ 0 2 0 16b68372d3b61753195471c2d0259d6b
++       Kode yang dihasilkan adalah `java.lang.Boolean.parseBoolean` atas teks yang telah
++       dipangkas, sehingga apa pun selain `true` (dalam huruf besar-kecil apa pun) adalah
++       `false`. `#readRuntime`-nya melempar `AssertionError`.
+
+% 0 1 0 1f42a50a957a27551b469bbf09a9c776
+
+@ 0 2 0 102635ead65d96c212d263aba7c234ba
++   entry .read   kode yang mengurai ekspresi `String` yang telah dipangkas sebagai `Boolean`
++   entry .readRuntime   selalu melempar: instans ini hanya dimaksudkan untuk di-inline
+
+@ 0 1 0 0090d3e87faf2de8151ec30ce47c1a63
++ entry .Celsius   tipe contoh yang given bersyarat di objek pendampingnya hanya dapat dievaluasi oleh tingkat staging
+
+% 1 1 0 1a0614fc93c69102140f8abe5b05461e
+
+@ 0 5 0 1aa73955d00fc62901e4244301d8fc33
++       `Celsius(degrees)` memiliki given `Inlinable` di objek pendampingnya dengan parameter
++       `DummyImplicit`, sehingga instans yang di-summon berupa aplikasi alih-alih path statis,
++       dan tingkat A tidak dapat memuatnya; `Prescience.readStaging` me-resolve dan
++       menjalankannya di bawah kompiler di dalam makro, lalu meng-inline kodenya.
++       `Inlinable#readRuntime`-nya melempar, sehingga pembacaan yang berhasil membuktikan bahwa
++       tingkat staging yang melakukan pekerjaannya.
+
+% 2 1 0 0b6c8a7b25d710f90b81de52b92a6366
+
+% 3 1 0 1e97f48484f0d46915baba71209a4bf4
+
+% 4 1 0 04a1b66b4097f02210a16be5a8ea7aaa
+
+% 0 1 0 1f685b1abac5b42908124fb30dedce35
+
+% 0 1 0 102c382bc17710831630c57a5fe79c16
+
+% 0 1 0 0b0cdafbd9a04d5d18948d997894d858
+
+% 1 1 0 06a69edb1de1191905b9e5f778574c78
+
+@ 0 2 0 00d3766b0f1c713018184e07bfa1c6f3
++   entry .inlinable   given bersyarat `Celsius is Inlinable`, yang hanya dapat dievaluasi oleh `Prescience.readStaging`
++   entry #degrees   suhu, dalam derajat Celsius bulat

@@ -1,0 +1,194 @@
+jiku 2 language
+
+@ 0 4 0 0ba9241593186871111637fc1d577277
++       Setiap tipe yang di-stream sebagai `Data` juga dapat dibaca sebagai `Text`, dan
++       sebaliknya: `Readable` menjembatani melalui `Charset` atau `Codepage` dalam cakupan,
++       sehingga satu instans `Streamable` sudah cukup untuk sebuah sumber. `#contramap`
++       menurunkan instans untuk tipe yang dapat diubah menjadi tipe yang sudah memiliki instans.
+
+@ 0 43 0 153cd3a6b42014281e6885283c846559
++   entry #Transport   tipe permintaan yang dipakai untuk menarik stream: `Credit` untuk setiap instans di sini
++   entry #stream   membuka nilai sebagai endpoint pull yang baru (fresh)
++       Setiap panggilan mencetak `(Stream[Operand] over Transport)^` baru; stream-nya adalah
++       kapabilitas eksklusif, yang dikuras oleh satu konsumen. `value.source[element]` adalah
++       bentuk fasihnya.
++   entry #contramap   instans untuk `self2`, dengan terlebih dahulu mengubahnya menjadi `Self`
++       `streamable.contramap(lambda)` adalah `self2 is Streamable by Operand over Transport`,
++       yang men-stream `lambda(value)`. Hasilnya meng-capture instans asli dan lambda itu.
++   entry .bytes   sebuah `Data` di-stream sebagai dirinya sendiri, dalam satu jendela
++       `Data is Streamable by Data over Credit`: `Stream(data)`, stream yang stabil-region
++       yang satu-satunya jendelanya adalah array itu sendiri, dibagikan melalui referensi dan
++       tidak pernah disalin.
++   entry .sizedBytes   sebuah `Data & Sized[length]` di-stream sebagai byte-nya
++       Blok berukuran adalah penghalusan `Data` yang tidak cocok dengan instans `.bytes` ber-`Self`
++       eksak, sehingga ia memiliki instansnya sendiri dengan perilaku yang sama.
++   entry .transported   byte yang ditandai dengan sebuah format, `Data over transport`, di-stream sebagai byte biasa
++       Apa yang ditulis `value.in[Data over Protobuf]` dibaca kembali melalui pipeline byte
++       biasa: tag-nya adalah phantom dan stream-nya adalah `Stream(data)`.
++   entry .text   sebuah `Text` (atau subtipe apa pun) di-stream sebagai dirinya sendiri, dalam satu jendela
++       `textual is Streamable by Text over Credit` untuk setiap `textual <: Text`, sehingga teks
++       yang diperhalus atau ber-brand tidak memerlukan instansnya sendiri.
++   entry .textData   sebuah `Text` di-stream sebagai byte, dikodekan melalui `Codepage` dalam cakupan
++       Memerlukan `Codepage` dan `Buffering`. Teks dikodekan secara inkremental melalui duct
++       encoder, sehingga `text.source[Data]` dan `text.read[Data]` tidak pernah memegang seluruh
++       hasil pengodean sekaligus. Dengan `Codepage` dalam cakupan, `load` lebih memilih rute
++       byte ini untuk sumber `Text`, sebagaimana `read`.
++   entry .chainData   sebuah `Chain[Data]` malas berisi chunk adalah sumber byte
++       Setiap chunk menjadi satu jendela. Produksi chain berada di luar kendali permintaan
++       stream — sebuah `Chain` diproduksi oleh siapa pun yang membangunnya — sehingga kredit
++       hanya membatasi seberapa banyak dari setiap chunk yang terekspos pada satu waktu.
++   entry .chainText   sebuah `Chain[Text]` malas berisi chunk adalah sumber teks
++   entry .httpBody   sebuah `HttpStreams.Body` (protokol pertukaran body HTTP) adalah sumber byte
++       Memerlukan `Buffering`. Setiap pengisian ulang meminta satu chunk seukuran blok dari body,
++       sehingga body permintaan atau respons di-`read` secara langsung, tanpa terlebih dahulu
++       diwujudkan.
++   entry .spring   sebuah `Spring[Data]` zephyrine adalah sumber byte, yang mencetak endpoint baru per pull
++       Memerlukan `Tactic[Truncation.Error]`, yang di-capture oleh instans: `apply()` milik
++       sebuah spring memunculkannya ketika sumbernya terpotong, sehingga body permintaan atau
++       bagian multipart dapat di-`read` atau diserahkan ke parser apa adanya.
++   entry .inputStream   `java.io.InputStream` apa pun adalah sumber byte
++       Memerlukan `Tactic[Truncation.Error]` dan `Buffering`. Pembacaan melalui sebuah channel di
++       atas stream, langsung ke penyimpanan milik stream itu sendiri, paling banyak satu blok
++       yang diberikan (`buffering.capacity(Substrate.Bytes)`) pada satu waktu. Akhir input
++       menutup `InputStream`; `IOException` di tengah pembacaan menutupnya dan membatalkan
++       dengan `Truncation.Error` yang membawa byte yang telah dikirimkan sejauh itu.
+
+@ 0 7 0 1e82c6bb196ea45c1b710b988dd56c47
++       `source is Readable to result` adalah apa yang diperlukan `value.read[result]`. Ia hampir
++       tidak pernah ditulis dengan tangan: objek pendamping `Readable` menyusunnya dari instans
++       `Streamable` untuk sumber dan instans `Aggregable` untuk hasil, menjembatani byte dan
++       teks melalui `Charset` atau `Codepage` dalam cakupan bila keduanya tidak cocok. Keempat
++       pipeline itu adalah given berprioritas biasa: `dataToData` di `Readable` sendiri yang
++       tertinggi, lalu `textToText` di `Readable1`, `dataToText` di `Readable2` dan `textToData`
++       di `Readable3`. Menurut sumber dan hasil:
+
+@ 0 7 0 1c25a60a0e1881f3021a922d9960e724
++       Trait ini memiliki dua metode. `#aggregate` menerima bentuk lama, sebuah `Chain` malas
++       berisi chunk; `#accept` menerima endpoint pull dan, secara bawaan, mewujudkan satu chunk
++       per pengisian ulang lalu mendelegasikan ke `aggregate`. Instans `Data` dan `Text`
++       meng-override `accept` untuk menyalin setiap jendela langsung ke builder, tanpa chunk
++       perantara, dan format yang `accept`-nya melakukan streaming sebaiknya berbuat sama.
++       `#map` menurunkan instans untuk tipe yang dapat dicapai dari tipe yang diagregasi,
++       meneruskan `accept` maupun `aggregate` agar `accept` yang melakukan streaming tidak
++       hilang di bawah pemetaan.
+
+@ 0 17 0 1c6befeb585ba02f08665acf6eb0782d
++   entry #aggregate   membangun hasil dari sebuah `Chain` malas berisi chunk
++   entry #accept   membangun hasil dengan menguras sebuah endpoint pull
++       Bawaannya mengisi ulang dengan kredit tak terbatas, mewujudkan setiap jendela sebagai
++       sebuah chunk, dan menyerahkan chain malas berisi chunk-chunk itu ke `#aggregate`.
++       Override-lah untuk membaca jendela-jendela itu secara langsung.
++   entry #map   instans untuk `self2`, dengan mentransformasi `Self` yang diagregasi
++       Instans hasil pemetaan meneruskan `accept` maupun `aggregate`, dan meng-capture instans
++       asli serta lambda itu.
++   entry .bytesData   stream `Data` diagregasi menjadi satu `Data`
++       Menyalin setiap jendela ke dalam builder byte yang terus bertambah, satu salinan per
++       region, dan membangun hasilnya sekali. Bentuk `aggregate` menjumlahkan panjang chunk dan
++       menempatkan setiap chunk.
++   entry .bytesText   stream `Data` diagregasi menjadi `Text`, didekode melalui `Charset` dalam cakupan
++       `.bytesData` yang dipetakan melalui `Charset#decoded`: byte dikumpulkan utuh dan didekode
++       dalam satu langkah.
++   entry .textText   stream `Text` diagregasi menjadi satu `Text`
++   entry .stream   sebuah `Chain[element2]` dapat diagregasi oleh `element` di mana pun `element2` dapat
++       Setiap chunk diagregasi tersendiri, sehingga `read[Chain[Text]]` menghasilkan satu elemen
++       per chunk sumber, bukan satu nilai yang digabungkan.
+
+@ 0 6 0 096594943c21462c081244b1a799deb5
++ entry .inputStream   stream byte sebagai `java.io.InputStream`, untuk diserahkan ke API JDK
++     Dua bentuk. Pada `(Stream[Data] over Credit)^` (yang memerlukan `Buffering`), hasilnya
++     menarik melalui jendela satu blok kredit pada satu waktu dan tidak pernah mewujudkan
++     chunk; `close` menutup endpoint, demikian pula ketika mencapai akhirnya. Pada
++     `Chain[Data]`, hasilnya menelusuri chunk-chunk chain; `close`-nya tidak melakukan apa-apa.
++     Keduanya adalah jembatan ke pustaka Java yang bersikeras menerima `InputStream`.
+
+@ 0 5 0 10d50fe056f393c20e3e12f5f8153d7a
++ entry .httpBody   stream byte sebagai `HttpStreams.Body`, protokol pertukaran body HTTP
++     Ekstensi pada `(Stream[Data] over Credit)^` (dikonsumsi): setiap `next(limit)` milik body
++     mengisi ulang stream dengan kredit sebesar `limit` dan mewujudkan region yang dikirimkan,
++     lalu mengembalikan `null` setelah stream berakhir. Kebalikan dari ekstensi `stream` pada
++     sebuah body. Tidak diekspor ke payung: capailah sebagai `turbulence.httpBody`.
+
+@ 0 3 0 04981f61728219f912a7422119d87395
++       `more` adalah `Chain` kontekstual berlabel `"more"` yang diikat `flow` di samping `next`:
++       ekor yang masih harus dikonsumsi. Ia adalah accessor inline yang me-resolve nilai berlabel
++       itu, sehingga di dalam `stream.flow(end)(... more ...)` ia terbaca sebagai nama biasa.
+
+@ 0 5 0 1b0215bccbc374ef1b40416f7263c704
++       `chain.flow(termination)(proceed)` mengevaluasi `proceed` dengan `next` (kepala) dan
++       `more` (ekor) diikat sebagai nilai kontekstual bila chain tidak kosong, dan `termination`
++       bila sebaliknya. Ia adalah pola `case next #:: more => … case _ => …` dalam bentuk
++       kombinator, yang dipakai untuk menulis `condense`, `drop` dan `take`. Di bawah
++       pemeriksaan capture, ikatan berlabel itu mungkin memerlukan `next.asInstanceOf[element]`
++       pada beberapa posisi.
+
+@ 0 6 0 0563a2837a9c8d4e0c2120f5c6c81d4a
++       `Out.print` dan `Out.println` menampilkan nilai `Printable` apa pun — `Text`, `Teletype`
++       bergaya, apa pun yang memiliki instans `Printable` — di bawah `Termcap` milik `Stdio`,
++       sehingga warna dan gaya hanya dipancarkan di tempat terminal dapat menampilkannya, lalu
++       menuliskannya ke `out` milik `Stdio`. Argumennya adalah `Termcap ?=> textual`, sehingga
++       ekspresi yang memerlukan termcap untuk ditampilkan dapat diteruskan secara langsung.
++       `println` menerima sejumlah baris berapa pun dan menuliskannya di bawah sebuah lock,
++       sehingga baris dari para penulis serentak tidak saling menyela.
+
+@ 0 19 0 060722ace84d8281081a1058f449684c
++   entry .muteStdio   `Stdio` yang membuang semua output dan berada di akhir input, dengan `Termcap` dasar
++       Untuk tes, atau program yang tidak boleh mencetak: `out` dan `err` adalah
++       `Stdio.MutePrintStream` dan `in` adalah `Stdio.MuteInputStream`. Tidak memerlukan
++       `Termcap`.
++   entry .javaLangSystemStdio   `System.out`, `System.err` dan `System.in` milik JVM, dengan `Termcap` dalam cakupan
++       Output yang ditulis melaluinya tunduk pada `Stdio.divert` dan `Stdio.capture`, karena
++       keduanya mengalihkan stream JVM.
++   entry .fileDescriptorStdio   deskriptor berkas 0, 1 dan 2 milik proses sendiri, dengan `Termcap` dalam cakupan
++       `PrintStream` baru dan sebuah `FileInputStream` di atas `FileDescriptor.out`, `err` dan
++       `in`: stream sebagaimana sistem operasi menyerahkannya kepada proses, melewati apa pun
++       yang dipasang JVM atau host di `System.out`. Tidak ada yang ditulis melaluinya yang sampai
++       ke `Stdio.divert`.
++   entry .wasiStdio   `Stdio` di atas sumber daya stream WASI CLI, untuk komponen Wasm
++       Di `turbulence.wasi`, dengan `Termcap` dalam cakupan. Setiap penulisan memperoleh handle
++       stream `stdout` atau `stderr`, memanggil `blocking-write-and-flush`-nya, lalu membuang
++       handle itu; pembacaan memperoleh `stdin` dan memanggil `blocking-read`, memblokir hingga
++       sebuah byte tersedia, dengan stream yang tertutup dibaca sebagai akhir input. `print` dan
++       `printErr` mengirim byte UTF-8 teks secara langsung alih-alih melalui `PrintStream`.
++       Given ini `inline`, sehingga impor WASI terwujud di lokasi yang men-summon-nya, yang juga
++       harus melihat `wasiApis.wasiCliApi`; summon sekali saja, di titik masuk komponen.
+
+@ 0 9 0 07307d8470d070ef0ac25462a699a808
++       `Confluence(sources*)` adalah fan-in. Arsitektur pull tidak memiliki `select` atas
++       pengisian ulang yang terblokir, sehingga penggabungan adalah harga jujur dari
++       multiplexing: satu tugas pompa per input, masing-masing menarik kredit seukuran transfer
++       ke dalam antrean bersama yang terbatas — antrean yang penuh memarkir pompa-pompa itu,
++       sehingga konsumsi yang lambat memberi backpressure kepada setiap input secara merata —
++       dan sebuah endpoint pembaca yang parkir selama antrean kosong. Stream gabungan berakhir
++       ketika setiap input telah berakhir; kegagalan sebuah input dilempar ulang dari pengisian
++       ulang berikutnya milik pembaca. Di `turbulence.async`: ia memerlukan `Addressable` milik
++       medium, sebuah `Buffering`, serta `Monitor` dan `Probate` parasite, sehingga berjalan di
++       dalam `supervise`. Pompa-pompa itu adalah anak dari cakupan yang melingkupinya, dan
++       membatalkan cakupan itu melepaskan pompa yang terparkir pada penggabungan yang tidak
++       dibaca siapa pun.
+
+@ 0 10 0 1946cd2179ee088305e4d8dc3e7177e9
++       `Divergence(source, count)` adalah fan-out: satu tugas pompa menarik sumber dan
++       mengirimkan setiap chunk ke masing-masing dari `count` endpoint pelanggan melalui sebuah
++       ring terbatas per pelanggan. Chunk diwujudkan sekali dan dibagikan secara hanya-baca di
++       antara para pelanggan; ring yang penuh memarkir pompa, sehingga pelanggan paling lambat
++       menjadi gerbang bagi sumber, dan itulah backpressure yang tepat untuk replikasi.
++       Pelanggan yang menutup stream-nya menutup ring-nya, melepaskan pompa dan membuang
++       pengiriman berikutnya, sehingga pelanggan lambat yang ditinggalkan tidak dapat mengganjal
++       yang lain. Kegagalan sumber dilempar ulang dari pengisian ulang berikutnya milik setiap
++       pelanggan. Di `turbulence.async`: memerlukan `Addressable` milik medium, sebuah
++       `Buffering`, serta `Monitor` dan `Probate` parasite, sehingga berjalan di dalam
++       `supervise`; sumbernya dikonsumsi.
+
+@ 0 6 0 1a0ccf9ab3e6afed14eab4b33ef0e9ad
++       Sebuah ekstensi di `turbulence.async` pada `(Stream[medium] over transport)^` yang
++       dikonsumsi: `stream.convey(intake)` adalah `stream.pump(intake)` yang dijalankan pada
++       tugas parasite, mengembalikan `Task[Unit]`, untuk transfer fire-and-forget dan untuk
++       pipeline dengan batas asinkron, tempat inilah satu-satunya thread yang memompa. Kedua
++       endpoint berpindah ke tugas itu; pemanggil tidak memegang satu pun. Memerlukan `Monitor`
++       dan `Probate`, sehingga berjalan di dalam `supervise`, dan membatalkan cakupan itu
++       melepaskan pompa yang terblokir pada saluran yang kosong.
+
+@ 0 3 0 1f221e55eea75131160d134719c3f39e
++       Di `turbulence.wasi`. Tipe yang menjadi acuan pemeriksaan tipe navigasi
++       `stdios.wasiStdio`, dan yang dirujuk materialiser `call` untuk impor `get-stdout`,
++       `get-stderr` dan `get-stdin` serta metode-metode sumber daya stream. Nilainya adalah

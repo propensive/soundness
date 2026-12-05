@@ -1,0 +1,2370 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1dc5e629935d905319a491e5a1a8a06a
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0856b83007c342180225e6890cec472c
++ info   모든 Soundness 라이브러리가 딛고 서는 토대: 조합자, 컬렉션 연산, 증명, 빌더, 아토믹
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 1471a1f80e2d67e40e50299c37ce69bd
++     _Rudiments_는 다른 모든 Soundness 라이브러리가 사용하는 범용 정의들의 계층이며, Soundness로
++     작성한 프로그램은 이 정의들이 어느 라이브러리에 속한다는 생각조차 없이 끊임없이 이를
++     찾아 씁니다. 중심이 되는 타입은 없고, 어휘가 있습니다. Soundness를 처음 접하는 독자는
++     대략 다음 순서로 그 조각들을 만납니다.
+
+@ 0 33 0 0bc2c1ff476dd59e0b0432d3b2ceda14
++     - 어떤 값에나 쓰는 **일상적인 조합자**: `pipe`, `tap`, `also`, `when`, `give`, `twin`,
++       `yet`, `upon`, 그리고 접기와 반복 연산이 람다에 건네는 컨텍스트 접근자 `state`, `next`,
++       `prior`, `ordinal`.
++     - **컬렉션 연산**. `Traversable`, `Countable`, `Applicable`, `Segmentable`과 그 친척
++       타입클래스들 위에 한 번만 작성되어 있으므로, `head`, `last`, `tail`, `keep`, `skip`,
++       `snip`, `before`, `after`, `sort`, `order`, `fuse`, `each`, `indexed`, `seek`, `where`,
++       `total`, `mean` 등은 `List`, `Sequence`, `Set`, `Map`, 동결된 `Array`, `Text`, 그리고
++       인스턴스가 있는 다른 모든 타입에서 같은 뜻을 가집니다. 타입클래스 자체는
++       `murmuration`(`Traversable`, `Reshapable`, `Mappable`, `Convertible`, …)과
++       `denominative`(`Countable`, `Applicable`, `Definable`, …)에 있으며 여기서 다시
++       내보내지므로, `import rudiments.*` 하나로 하나의 표면이 드러납니다.
++     - **타입 안의 증명**. 일부 입력에서만 안전한 연산을 부분 함수로 만들지 않고, 증명을
++       요구하는 타입을 부여합니다. `head`, `last`, `lead`, `tail`, `reduce`는 `& Populated`로
++       타입이 매겨진 수신자(비어 있지 않은 리터럴, 또는 `occupied`의 결과)에서는 항상 성공하고,
++       그 밖에는 `Optional`입니다. `confine`, `pick`, `iterate` 또는 `Surveyor`가 컬렉션에 대해
++       검사한 서수는 `Ordinal in xs.type`으로 타입이 매겨지고, 그런 인덱스로 `xs(i)`를 하면
++       요소를 그대로 읽으며, 다른 인덱스로는 `Optional`을 읽습니다. 길이가 리터럴인 동결된
++       배열은 `& Sized[n]`으로 타입이 매겨지고, `n`을 넘는 리터럴 서수는 컴파일되지 않습니다.
++       연결 리스트의 `size`나 위치 접근의 비용도 마찬가지로 조용한 순회가 아니라 하나의
++       증명, 즉 `dysasymptotics.linearSize`나 `linearAccess`의 임포트입니다.
++     - 파서와 코덱의 핫 루프를 위한 **빌더와 스캐너**: `Array.scribe`와 `Array.collect`는
++       `Scribe`(모든 인덱스가 범위 안에 있음이 증명된 쓰기 핸들)를 빌려주고, `survey`는
++       `Surveyor`(런이 브랜드된 구간으로 돌아오는 보폭 커서)를 빌려주며, `lattice`는
++       2차원 평면을 주소 지정하고, `pairs`/`triples`/`quads`는 컬렉션을 묶음 단위로 걸으며,
++       `Scroll`은 박싱 없는 가변 길이 배열입니다.
++     - **동시성 기본 요소**: JDK 아토믹 위의 `Atomic` 셀(`cell()`로 읽고, `cell() = v`로
++       쓰며, `_ + 1` 같은 람다 리터럴을 JDK 인트린식으로 컴파일하는 `ere`와 `since`로 전이),
++       `Mutex`, 스레드에 묶인 `Scoped` 값, 그리고 백그라운드 작업을 위한 멈출 수 있는 반복인
++       `Loop`.
++     - **작은 값들**: `Exit`와 `Termination`(명령이 반환하는 것), `Bytes`(`kib`/`mib`/`gib`
++       리터럴을 가진 바이트 수), `Digit`, 그리고 컴파일 타임 도우미 `typeName`,
++       `reflectClass`, `probe`, `!!`.
+
+% 2 1 0 1952c9361316573007d1e8185c2a09e6
+
+% 3 1 0 0a3ffc15827748f5156a52681336e96d
+
+% 4 1 0 041867c881835ff00f14cd92a27246e2
+
+% 0 1 0 097e48206aa1712e1e35289c7bc93717
+
+% 0 1 0 0088be0e17ed730304eb277b1216f6bc
+
+% 0 1 0 0e80b59ebc1de7b21d228d4a1aedf3bc
+
+% 0 1 0 18d4b92d0c6c15a70e378af499ec65cf
+
+% 0 1 0 1002d24306e491cd0a8c794885d4a108
+
+% 0 1 0 1bb9fd8c801f83311a72e06befce42f8
+
+% 0 1 0 0c60cc9855bf31d1156c8276d7a6d7a0
+
+% 0 1 0 06dee464bb4276a7071f2471e2082026
+
+% 0 1 0 06c1b67e946d9c1e163eaa0cc839c7bf
+
+% 0 1 0 1f0034626edc9b32128dd1a9b5617d12
+
+% 0 1 0 0078701ccdcba2900a7bfcf7da12358a
+
+% 0 1 0 148035c480be40c905e2bb707e1d4853
+
+% 0 1 0 0451c02ce6d6363b0760275320e85442
+
+% 0 1 0 004ffe1ba55ff23c092e2abfd8981efa
+
+% 1 1 0 135f26b3535af277125fbaec396c0be5
+
+@ 0 11 0 0394e6696b54dcb6112a694e8426cfbe
++     이 패키지는 두 라이브러리가 선언하며, 이 분할은 네임스페이스가 아니라 빌드 그래프에 관한
++     것입니다. `rudiments.core`는 조합자, 컬렉션 연산, `Atomic`, `Mutex`, `Scoped`, `Loop`,
++     `Exit`, `Bytes`, 정렬 연산을 담고, `murmuration`, `denominative`, `vacuous`,
++     `symbolism`, `anticipation`에 의존합니다. rudiments 아래의 라이브러리들도 안전하게
++     인덱싱할 수 있도록 `denominative` 바로 위에 놓인 `concordance` 라이브러리는 한정된
++     인덱싱 어휘인 `apply`, `at`, `defines`, `confine`, `pick`, `unsafeAttested`, `sized`와
++     `Populated`, `Segmentable`, `Appendable`, `Prependable`, `Bijection`, `Scribe`,
++     `Scroll`, `Surveyor`, `Lattice`, 그리고 묶음 조합자들을 모두 `package rudiments` 안에
++     선언하며, 해당 항목마다 그렇게 밝혀 둡니다. 둘 다 JVM, Scala.js, Scala Native용으로
++     컴파일되며, 플랫폼이 제공하는 곳에서는 `Atomic`이 `java.util.concurrent.atomic` 위에
++     놓입니다.
+
+@ 0 8 0 1fa4a32196b1b9c90beaed1db2e4aa08
++     거의 모든 것이 `soundness` 우산 패키지로 내보내집니다. 예외는 `import rudiments.occupied`
++     같은 이름 지정 임포트로 가져오는 것들로, `occupied`, `find`, `Scribe`, `appendVarint`와
++     `appendUtf8`를 포함한 `Array.scribe`/`Array.collect`, `Surveyor`와 `survey`, `Lattice`와
++     `lattice`, `Scroll`, 그리고 묶음 조합자 `pairs`, `triples`, `quads`, `quints`,
++     `octuples`, `adjacent`입니다. 의존 타입을 가진 이 대여 함수들은 합성된 export 포워더가
++     그 타입을 옮기지 못하기 때문에 제외됩니다. 정렬 알고리즘은 `sortingAlgorithms`에서
++     이름으로 고르는 given이며(`import sortingAlgorithms.timsort`), 이는 `import soundness.*`가
++     given을 하나도 임포트하지 않기 때문입니다.
+
+% 0 1 0 0b440c0eefac4b7716b9bc5dc1f4fe1f
+
+% 0 1 0 100265f3014fcb951356d2733b6ae83f
+
+% 0 1 0 11125257a7f305a6126c2afaab885805
+
+% 0 1 0 0d54f2283abdb2871d3e51c55d84141b
+
+% 0 1 0 09cebb02f6da96ec174adeab0a89769f
+
+% 0 1 0 1a285f1b9a4e3b5202fb08c6f0de9c2d
+
+% 0 1 0 1e652ce139c6bbfc0d8a31b5d83b32e9
+
+@ 0 4 0 146d3e876d0c8ed40e9b9383280f6f05
++ entry .pipe   `value.pipe(f)`: 값에 함수를 적용하며, 왼쪽에서 오른쪽으로 씀
++     `value.pipe(lambda)`는 `lambda(value)`이므로, 계산이 안에서 밖으로가 아니라 일어나는
++     순서대로 읽힙니다. 수신자는 이름에 의한 전달이고 메서드는 인라인이므로, 아무것도
++     할당되지 않으며 값은 정확히 한 번 평가됩니다.
+
+% 2 1 0 1e03be572968264512c465aff38a921c
+
+% 3 1 0 1d9104a50bce7ac214bee7254d686447
+
+% 0 1 0 031dea022f2c94cd0bbbc0cae9b879bc
+
+% 1 1 0 01482a1a2b1fff0919f539d154ecc9a0
+
+@ 0 4 0 1c71aab84ff282681e777ddbe4b2a75c
++ entry .tap   `value.tap(f)`: 값에 부수 효과를 실행하고 그 값을 반환함
++     `value.tap(block)`은 값을 한 번 평가하고, 그 효과(로깅, 단언, 측정)를 위해 `block`에
++     건넨 다음, 값을 바꾸지 않고 내놓으므로, 체인 중간의 한 단계를 이름에 묶지 않고도
++     관찰할 수 있습니다.
+
+% 2 1 0 0b564ab039e3a8520743fd8e951c10d9
+
+% 3 1 0 05692b6d0f4189b3130d4a25d35d140b
+
+% 0 1 0 13d71bd59acee33b0df07fa0c51ddd28
+
+% 0 1 0 1be0b75d6b6a998b0068f5ed5648f0bf
+
+% 1 1 0 0841812adc2d89630b47b6257636e6fb
+
+@ 0 3 0 0ca31e3600668c830098bf5abf7ff6b2
++ entry .also   `value.also(block)`: 값 다음에 블록을 평가하고, 그 값을 반환함
++     `tap`과 같지만 블록이 값을 받지 않습니다. `value.also(cleanup())`은 값을 평가하고,
++     이어서 블록을 평가한 뒤, 값을 내놓습니다.
+
+@ 0 5 0 1646cd89ad2f647d02081b0214044eb5
++ entry .when   `value.when(condition)(f)`: 조건이 성립할 때만 함수를 적용함
++     오버로드가 두 개 있습니다. `value.when(predicate: Boolean)(lambda)`와
++     `value.when(predicate: value => Boolean)(lambda)`입니다. 둘 다 조건이 참이면
++     `lambda(value)`를, 그렇지 않으면 바뀌지 않은 `value`를 내놓습니다. 값을 되풀이하는
++     `if`/`else` 없이 파이프라인의 조건부 단계를 이룹니다.
+
+% 2 1 0 031dd27802a256a408f3150f303a4829
+
+% 3 1 0 040e9d15a0afcde81c9d73de13a0c3af
+
+% 0 1 0 0307b3e53e4772140bb31158290f72a4
+
+% 1 1 0 15c775de96bdf2ca111c8739b8d8a395
+
+@ 0 4 0 1263515e12167832065aa8f8a538150c
++ entry .give   `value.give(block)`: 블록 안에서 값을 컨텍스트 값으로 쓸 수 있게 함
++     `value.give { summon[Type] }`은 `value`를 그 타입의 given으로 삼아 블록을 평가합니다.
++     `block: value ?=> result`입니다. 컨텍스트 값을 기대하는 코드에 명시적인 값을 건네는
++     방법이며, 둘러싼 스코프에 `given`을 선언할 필요가 없습니다.
+
+@ 0 3 0 11fba40799afb5d605bf2e014944d2c8
++ entry .unit   값을 버리고 `()`를 내놓음
++     `expression.unit`은 표현식을 그 효과를 위해 평가하고 `Unit`을 주며, `val _ = expression`
++     이나 끝에 붙인 `()`보다 깔끔합니다.
+
+@ 0 3 0 1ad5d412846b09db18893706e2a4385f
++ entry .waive   `value.waive`: 인자를 무시하고 값을 반환하는 상수 함수
++     `value.waive`는 `_ => value`이며 타입은 `Any => value`입니다. 함수를 받는 API에
++     호출자가 값만 가지고 있을 때 씁니다. 예를 들어 `optional.lay(fallback.waive)(f)`입니다.
+
+@ 0 2 0 0a3af870957c65ee0ead594ac158e5cf
++ entry .twin   `value.twin`: 쌍 `(value, value)`
++     쌍을 받는 API를 위해 값을 자기 자신과 짝짓습니다.
+
+@ 0 1 0 145f67964174f338022b4221b0dd9d55
++ entry .triple   `value.triple`: 세 쌍 `(value, value, value)`
+
+@ 0 3 0 13cc66e45e5e216a11f4a5a2bd538f50
++ entry .typed   `value.typed[Subtype]`: 값이 정적 타입의 하위 타입의 인스턴스인지 여부
++     `value.typed[T]`는 `value.isInstanceOf[T]`이며, `T`의 상한이 값 자신의 타입으로
++     제한되어 있으므로 관련 없는 타입에 대한 검사는 늘 `false`인 상수가 아니라 컴파일
++     오류가 됩니다.
+
+@ 0 8 0 0654ee848f807ebc19ed71a0ad67fcd9
++ entry .unsafeMatchable   `Unsafe` 토큰 아래에서 값을 `value & Matchable`로 캐스트함
++     타입이 `Matchable`이 아닌 값(불투명 타입이나 추상 타입 매개변수)에 대한 패턴 매칭은
++     엄격한 매칭 가능성 아래에서 금지됩니다. `value.unsafeMatchable`은 캐스트로 정적 타입에
++     `Matchable`을 더하고, 소거된 `Unsafe` 컨텍스트 매개변수를 받으므로 그 자리는
++     `unsafely` 안에 있어야(또는 달리 토큰을 가지고 있어야) 합니다. 이름은 컴파일러의 보장이
++     한쪽으로 밀려났음을 말해 줍니다. 불투명 타입의 표현에 대한 매칭이야말로 불투명성이 막으려던
++     바로 그것이기 때문입니다. transparent이므로 결과의 타입은 정확히 `value & Matchable`입니다.
+
+@ 0 4 0 15e9cd01d02acd601ec98fef880392e1
++ entry .yet   `statement yet block`: 문장을 평가한 뒤 블록을 평가하고, 블록의 결과를 내놓음
++     `Unit` 표현식에 쓰는 중위 순차 연산자입니다. `log() yet compute()`는 `log()`를 그 효과를
++     위해 실행하고 `compute()`를 내놓습니다. 첫 동작이 효과인 한 줄짜리 메서드의 끝에서
++     잘 읽힙니다.
+
+@ 0 3 0 019fe3846d55faf910e80287dea2282d
++ entry .upon   `lambda.upon(value)`: 이름에 의한 함수를 이름에 의한 인자에 적용함
++     `(=> input) => result` 타입의 함수를 위한 것입니다. `lambda.upon(expression)`은
++     표현식을 평가하지 않은 채 건네므로, 그것을 평가할지와 언제 평가할지는 함수가 정합니다.
+
+@ 0 3 0 097c2bdcab77407d062cd110daca4534
++ entry .and   `lambda and input`: 중위 함수 적용
++     `lambda and argument`는 이름에 의한 평가로 `lambda(argument)`입니다. 연산 체인에서
++     함수를 문장의 주어로 만들어 줍니다. `handler and event`처럼 씁니다.
+
+@ 0 4 0 1acdb0c9e872d3bd1c92f84d933ca8b8
++ entry .context   `lambda.context`: 함수를 컨텍스트 함수로
++     `input => result`를 `input ?=> result`로 바꾸므로, 평범한 함수를 컨텍스트 함수가
++     기대되는 자리, 즉 인자를 `summon`으로 읽거나 `state` 같은 접근자를 통해 읽는 블록
++     자리에 건넬 수 있습니다.
+
+@ 0 4 0 01b06757df82c02d17995f3d791ed8a5
++ entry .that   `that(block)`: 강조를 위한, 이름에 의한 블록의 항등 함수
++     `that { … }`은 블록을 평가하고 그 결과를 내놓습니다. 구성을 그것이 단언하는 바로
++     이름 붙일 수 있도록(`assert(that(x > 0))`), 그리고 필요한 곳에서 인라인 블록에 구문상의
++     닻을 주기 위해 존재합니다.
+
+@ 0 5 0 03c3052d266af5e51230b6853ca202e5
++ entry .state   `fuse` 람다 안의 누산값, 컨텍스트 값으로
++     `fuse` 람다는 태그된 두 값, 즉 진행 중인 상태와 다음 요소를 받는 컨텍스트 함수입니다.
++     `state`는 첫째 것을 읽습니다. `xs.fuse(0)(state + next)`입니다. 태그는 타입
++     `value aka "state"`이며 이를 공급하는 것은 `fuse`뿐이므로, 그 밖에서 `state`를 쓰면
++     그 타입의 given을 찾지 못했다는 컴파일 오류가 납니다.
+
+@ 0 3 0 016140fd99be07d408072f3a35e29b05
++ entry .next   `fuse` 람다 안의 다음 요소, 컨텍스트 값으로
++     `fuse` 람다가 받는 두 번째 태그된 값입니다. `xs.fuse(t"")(state + next.show)`입니다.
++     태그 방식은 `state`를 보십시오.
+
+@ 0 3 0 08f6551faf7c90e11f1a8c9d26349ad9
++ entry .prior   이전 값을 받는 람다 안의 이전 값, 컨텍스트 값으로
++     컨텍스트 `value aka "prior"`를 읽습니다. 이를 건네는 다른 라이브러리의 쌍 단위 스캔
++     같은 연산에서 두 요소 중 앞의 것입니다.
+
+@ 0 4 0 07871485936f670e1cbcbc10869b9003
++ entry .ordinal   `each` 람다 안의 현재 요소의 위치, 컨텍스트 값으로
++     `each` 람다는 요소의 `Ordinal`을 컨텍스트 `Ordinal aka "ordinal"`로 받고, `ordinal`이
++     그것을 읽습니다. `xs.each { x => labels ::= t"$ordinal: $x" }`입니다. 위치는 `Prim`부터
++     시작합니다.
+
+@ 0 3 0 143b9e58015f76120033bed9230c7e1d
++ entry .repeat   `repeat(count)(action)`: 동작을 정해진 횟수만큼 실행함
++     `repeat(3) { step() }`은 블록을 세 번 평가하며, 인덱스가 필요 없는 루프입니다. 횟수가
++     음수이거나 0이면 한 번도 실행하지 않습니다.
+
+@ 0 5 0 1ffce46aba42832402989c937b3471c7
++ entry .fixpoint   `fixpoint(initial)(recur ?=> …)`: 매듭을 묶는 람다로 표현한 재귀 계산
++     `fixpoint(initial)`은 초기값에 `Fixpoint`를 적용합니다. 람다는 재귀 자체를 컨텍스트
++     함수 `recur: value => value`로 받고, 재귀하려면 그것을 호출합니다. 매듭은 지연되어
++     묶이므로 `recur`는 적용될 때에만 람다로 다시 들어가며, 재귀가 언제 멈출지는 람다가
++     정합니다.
+
+% 2 1 0 1bd2dd2058029f9f03f64d96e033f020
+
+% 3 1 0 191c499d30f0f8f90c2023fdf78156e8
+
+% 0 1 0 17b141d40e0bd94d09ee0404c58f727d
+
+% 0 1 0 151ac6f36045e089008490070e19cbac
+
+% 1 1 0 097e5d910d9fca0d00c510ae3c4b3922
+
+@ 0 1 0 138b17b5a9220a4e1ecbb9629e393d17
++ entry .Fixpoint   `fixpoint` 람다의 모양: 재귀를 받아 값에 대한 함수가 됨
+
+% 1 1 0 1fd9e9f366c3502c09e6517619e6326b
+
+@ 0 5 0 0ad9d1ea19be35d30e46e89442a269df
++       `apply`가 재귀를 컨텍스트 `value ->{this} value`로 받아 단계 `value ->{recur} value`를
++       내놓는 SAM 트레이트입니다. 컨텍스트 함수 리터럴 `recur ?=> …`은 `fixpoint` 호출에서
++       이것으로 변환됩니다. 이 트레이트가 존재하는 까닭은 컨텍스트 함수가 자기 타입 안에서
++       함수 값 자신을 이름 붙일 수 없고, 재귀가 캡처 검사를 통과하려면 `recur`의 유지되는
++       캡처를 밝혀 두어야 하기 때문입니다.
+
+% 0 1 0 1c84e199e517a6080565db4f8ede49ba
+
+@ 0 1 0 09c09e4542a9338403a25f0f1c809f7f
++   entry #apply   호출할 재귀를 받는 단계
+
+@ 0 5 0 1579a59524022c8d103011bb1e7bd34e
++ entry .probe   `probe[T]`: 컴파일을 중단하고 타입 `T`가 무엇인지 보고함
++     타입 수준 코드를 위한 디버깅 도구입니다. `probe[SomeMatchType[X]]`는 컴파일러가 보는
++     대로, 별칭을 풀고 넓힌 타입을 보여 주는 _the type is …_와 함께 컴파일에 실패하므로,
++     복잡한 타입이 무엇으로 환원되는지 추측 없이 알 수 있습니다. `Nothing`을 반환하며,
++     실행 단계까지 살아남지 않습니다.
+
+@ 0 4 0 0084682249ed8d370c25f87af0b2aa45
++ entry .typeName   `typeName[T]`: 타입의 이름을 컴파일 타임에 텍스트로
++     `typeName[List[Int]]`는 `t"List[Int]"`이며, 코드가 컴파일될 때 컴파일러 자신의 프린터로
++     렌더링되고 캡처 검사 애너테이션은 모두 제거됩니다. 메시지에, 그리고 자신이 인스턴스화된
++     타입을 이름으로 말하는 제네릭 코드에 유용합니다.
+
+@ 0 4 0 0a4495726683f49c01a7840d21292aac
++ entry .reflectClass   `reflectClass[T]`: 타입의 전체 이름으로 찾은 `Class[T]`
++     코드가 실행될 때 `Class.forName`으로 타입 심볼의 이름을 써서 클래스를 찾고, 타입은
++     `Class[T]`입니다. 특정 클래스로더로 로드된 클래스나 중첩 클래스라면
++     `hellenism.ClassRef[T]`가 바이너리 이름을 올바르게 해석하므로 이쪽이 더 낫습니다.
+
+@ 0 6 0 1a68d262497d45b507d8afc397bfe074
++ entry .!!   `!![T]`: 소거된 증명이나 증거 매개변수를 위한, 아무 타입의 소거된 값
++     `!![T]`로 쓰며, 컴파일러의 소거된 값 소환자입니다. 컴파일 타임에만 존재하고 런타임
++     표현이 없는 `T`를 내놓으므로, 그 타입의 `erased` 매개변수가 필요한 곳에 건넬 수 있고
++     그 밖의 곳에는 건넬 수 없습니다. `dynamically`가 허가를 주는 방식이
++     `lambda(using !![data is Dynamical])`입니다. 값이 한 번이라도 평가되는 사용은 컴파일
++     오류입니다.
+
+@ 0 5 0 050b8a46791e09c10a98d9198930a9ba
++ entry .each   모든 요소를 방문하며, 람다에 각 요소의 위치를 컨텍스트 `ordinal`로 건넴
++     오버로드가 두 개 있습니다. 하나는 모든 `Traversable` 수신자(불투명 컬렉션, `Text`, 동결된
++     배열)를 위한 것이고, 다른 하나는 표준 라이브러리 `Iterable`을 위한 것입니다. 람다는
++     요소의 `Ordinal`을 `Ordinal aka "ordinal"`로 받는 컨텍스트 함수이며, `ordinal`로 읽고
++     `Prim`부터 셉니다. `each`는 `foreach`의 이 라이브러리식 표기이며, 그쪽은 `for`
++     루프의 디슈가링을 위해서만 남아 있습니다.
+
+% 2 1 0 02f1ca1a89081b39145e654222ca18dd
+
+% 3 1 0 01e1d89bfc67d345007aa44b0ffa6bb7
+
+% 0 1 0 0bfb2c35de08db64184bb07e4986372e
+
+% 0 1 0 0f40905cb882073b1dc119dc621253f7
+
+% 0 1 0 0fa3bb4e115ff8a20dc4c676d1e8ad4e
+
+% 0 1 0 10ac5a5ee9859a4301ad612d20291283
+
+% 1 1 0 0fd573d5d6c5281201469154b9855daf
+
+@ 0 5 0 08d193c36d47a9841b7ca382f95c843c
++ entry .fuse   왼쪽부터 접으며, 누산값과 다음 요소를 `state`와 `next`로 건넴
++     `xs.fuse(base)(lambda)`는 람다가 컨텍스트 함수인 왼쪽 접기입니다. 람다는 진행 중인
++     누산값을 `state`로, 요소를 `next`로 읽으므로 `xs.fuse(0)(state + next)`는 합을 구합니다.
++     모든 `Traversable`과 표준 라이브러리 `Iterable`에 대해 오버로드되어 있고, 인라인이므로
++     루프가 그 자리에 쓰입니다.
+
+% 2 1 0 05882bfc69cb0bd000fc1e2f907ccc18
+
+% 3 1 0 0d3ef4e339b19fd61125f17febb69b52
+
+% 0 1 0 1227941a64c1b9ee14f247116a5b821b
+
+% 0 1 0 1313c99e15a1b2e818245224ff2b4d01
+
+% 1 1 0 19b1d1218cc8eaa51086969eee464bd6
+
+@ 0 3 0 035bbc4896e17f3e16e72fafedc1ab4a
++ entry .all   모든 요소가 술어를 만족하는지 여부
++     `xs.all(_ > 0)`은 표준 라이브러리의 `forall`이며, `Traversable` 수신자와 `Iterable`에
++     대해 오버로드되어 있습니다. 빈 수신자에서는 참입니다.
+
+@ 0 4 0 1c7212dd2c9f9a92105a057ef8de3467
++ entry .find   술어를 만족하는 첫 요소, 또는 `Unset`
++     모든 `Traversable`에 대한 `xs.find(predicate)`로, `Option`이 아니라 `Optional[element]`를
++     내놓습니다. `seek`와 같은 연산을 표준 라이브러리의 이름으로 부른 것입니다. `soundness`
++     우산 패키지로 내보내지지 않으므로 `import rudiments.find`를 쓰거나 `seek`를 쓰십시오.
+
+@ 0 5 0 094005dab921437b0cc60f69af8d781b
++ entry .seek   술어를 만족하는 첫 요소, 또는 `Unset`
++     모든 `Traversable`에 대한 `xs.seek(_.startsWith(t"x"))`는 요소를 `Optional`로 내놓습니다.
++     값을 받는 오버로드(`seek(value)`)는 없습니다. 경로 의존 요소 타입에서는 모든 람다에 대해
++     술어 형태와 모호해지기 때문입니다. 따라서 특정 요소는 `seek(_ == value)`로 찾고, 그
++     위치는 `where`로 찾습니다.
+
+@ 0 4 0 061675a97387d70c1466c504ac79ed93
++ entry .reap   부분 함수가 받아들이는 첫 요소를 그 함수로 변환한 것, 또는 `Unset`
++     `xs.reap { case Some(x) => x }`는 표준 라이브러리 `collectFirst`의 항상 성공하는
++     대응물이며, `sweep`의 단일 결과 형제입니다. `seek`의 오버로드가 아니라 별도의 이름인
++     까닭은 case 리터럴 클로저가 술어 모양과 부분 함수 모양 둘 다에 들어맞기 때문입니다.
+
+% 2 1 0 1377fea5dbf50d0f1f1246715adc548e
+
+% 3 1 0 04c6204ce2b7050b1f7af09515759068
+
+% 0 1 0 1c7c17ee257eeb6d17300112c4640e02
+
+% 1 1 0 1d4e66f5cc8f2b1215f303eec38e04c0
+
+@ 0 3 0 1915d5815e2b073518073bdccbe17710
++ entry .where   술어를 만족하는 첫 요소의 위치, `Optional[Ordinal]`로
++     `xs.where(_ == x)`는 `indexOf`를 대신합니다. 결과는 `Int`가 아니라 `Ordinal`이며, 일치하는
++     것이 없으면 `-1`이 아니라 `Unset`입니다. 요소 자체는 `seek`로 찾습니다.
+
+% 2 1 0 126e350bcde1570a038ba739ebe4ee9c
+
+% 3 1 0 018e259aa11d3ed1171b8b2c2a4ae6d2
+
+% 0 1 0 18aaf930dd65d6b1098eaa3dc35e9d83
+
+% 1 1 0 19724826174019000abd325de5a69537
+
+@ 0 5 0 0b81f79a45507ac90f8dba3cf8dc583d
++ entry .indexed   각 요소를 그 `Ordinal`과 짝지은 것, 수신자 자신의 모양으로
++     `xs.indexed`는 `zipWithIndex`의 항상 성공하는 대응물입니다. `List`는 `List[(element,
++     Ordinal)]`을, `Sequence`는 쌍들의 `Sequence`를 줍니다. `Reshapable.Stable` 인스턴스가
++     필요하므로, 요소에 위치가 없는 순서 없는 `Set`이나 `Map`은 받아들이지 않습니다. 서수는
++     `Prim`을 기준으로 0부터 시작하며, 그에 대한 산술은 `n0`이나 서수 덧셈을 거칩니다.
+
+@ 0 5 0 0a8ddc0a56ddd83b1b81f1c37d2b5819
++ entry .sift   어떤 타입의 인스턴스인 요소들을 그 타입의 컬렉션으로
++     `xs.sift[Subtype]`은 타입 검사에 맞는 요소들을 남기고 결과의 타입을 좁힙니다.
++     `List(None, Some(1), None).sift[None.type]`은 `List[None.type]`이며, 싱글턴 타입이나
++     싱글턴 타입들의 유니언도 됩니다(`List.range(0, 10).sift[5 | 7]`은 `List(5, 7)`). `Traversable`
++     (결과는 `List`)과 `Iterable`에 대해 오버로드되어 있습니다.
+
+@ 0 3 0 1d1cd45881fe61ea0c3a74884c92523a
++ entry .bi   각 요소를 자기 자신과 짝지은 것, 모양을 보존함
++     `List(1, 2).bi`는 `List((1, 1), (2, 2))`이고, `Set`은 쌍들의 `Set`을 줍니다.
++     `Traversable`에서는 `Reshapable` 인스턴스가 필요하며, `Iterable` 오버로드는 직접 매핑합니다.
+
+@ 0 2 0 1f4f8c62d954257315c227bb8b383312
++ entry .tri   각 요소를 자기 자신과 세 겹으로 묶은 것, 모양을 보존함
++     `Set(1, 2).tri`는 `Set((1, 1, 1), (2, 2, 2))`입니다. `bi`를 보십시오.
+
+@ 0 3 0 1849d881385ab37b1a65777fb289b925
++ entry .weave   두 `Iterable`을 요소 단위로 번갈아 엮음
++     `left.weave(right)`는 `left(0), right(0), left(1), right(1), …`을 내놓으며, 어느 한쪽이
++     다 떨어지면 멈춥니다. 표준 라이브러리 `Iterable`에만 정의되어 있습니다.
+
+@ 0 4 0 1bdf0696bfa559eb1d3f344402288c71
++ entry .annex   각 요소를 계산한 값과 짝지으며, 튜플 요소는 평탄하게 펼침
++     `xs.annex(f)`는 각 요소 `x`를 `(x, f(x))`로 매핑합니다. 요소가 이미 튜플이면 `f(x)`를
++     중첩하지 않고 추가 구성 요소로 덧붙입니다. 표준 라이브러리 `Iterable`에 쓰며,
++     `Iterable[Tuple]`을 내놓고 그 정확한 타입은 호출 지점에서 세분화됩니다.
+
+@ 0 4 0 0f7be42f08d29fea08d63095f14522d0
++ entry .intercalate   중첩된 `Iterable`들을 사이에 구분자를 넣어 이음
++     `parts.intercalate(List(0))`은 안쪽 컬렉션들을 이어 붙이며 각 쌍 사이에 구분자를 넣습니다.
++     구분자의 기본값은 아무것도 없음이므로 `intercalate()`는 평탄화입니다. 표준 라이브러리
++     `Iterable[Iterable[value]]`에 씁니다.
+
+@ 0 7 0 17c826334cb83aa711f9b1d77d445014
++ entry .total   요소들의 합, 그 `Addable` 인스턴스에 따라
++     `xs.total`은 요소들을 더합니다. 결과 타입은 상황에 맞춰집니다. 요소 타입에 `Zeroic`
++     인스턴스가 있으면(모든 숫자 타입에 있습니다) 합은 0에서 시작하고 결과는 요소 타입 그대로입니다.
++     그렇지 않으면 `Optional`이며, 빈 수신자에서는 `Unset`입니다. `Traversable`과 `Iterable`에
++     대해 오버로드되어 있고 transparent이므로, 기대 타입이 있는 인자 위치에서는 좁히기가 되지
++     않을 수 있습니다. 그런 곳에서는 `xs.total.or(0)`이 견고한 표기입니다. `Int`는
++     `Optional[Int]`에 부합하기 때문입니다.
+
+% 2 1 0 0e4ccec85fe0eca11ea9f509158438cc
+
+% 3 1 0 1bcd4c1837a8b387133a6b677abf82eb
+
+% 0 1 0 014c0585dbb75fb31a85a2369acf1df1
+
+% 0 1 0 0772ddcc30bf07de16c9eaab82ad9794
+
+% 1 1 0 1c733524c63c6c011df76364a5af2cb8
+
+@ 0 3 0 167f5446f85a1e90081e167544e4fad4
++ entry .product   요소들의 곱, 그 `Multiplicable`과 `Unital` 인스턴스에 따라
++     `xs.product`는 타입의 `one`에서 시작해 요소들을 곱합니다. `Traversable`과 `Iterable`에
++     대해 오버로드되어 있습니다.
+
+@ 0 2 0 01f1140792d6c9031b2b5856fc4832d7
++ entry .sumBy   각 요소의 수치 투영의 합
++     표준 라이브러리 `Iterable`에 대한 `xs.sumBy(_.length)`로, 투영된 타입의 `Numeric`을 씁니다.
+
+@ 0 4 0 0d256334ccffd4b01fb80ff2ddc6cf5d
++ entry .mean   요소들의 산술 평균, 빈 수신자에서는 `Unset`
++     `xs.mean`은 `xs.total`을 개수로 나눈 것으로, 자기 자신과 `Addable`이고 `Double`로 나누어
++     자기 자신이 되는 `Divisible`인 요소 타입, 즉 `Double`이나 물리량에 씁니다. `Traversable`과
++     `Iterable`에 대해 오버로드되어 있습니다.
+
+@ 0 5 0 0c08d14a22473491017c7dda8f71c504
++ entry .mean2   더 나은 수치 안정성을 위해 임의의 기준점을 중심으로 계산한 평균
++     `xs.mean2`는 모든 요소에서 첫 요소를 빼고, 그 차이들의 평균을 낸 뒤, 기준점을 다시
++     더합니다. 값들이 크고 서로 가까울 때 `mean`보다 정밀도를 덜 잃습니다. 표준 라이브러리
++     `Iterable`에 쓰며, 산술에 필요한 뺄셈/덧셈/나눗셈 인스턴스가 필요합니다.
+
+@ 0 3 0 0addf39177e67d3d1bb1dda80f630667
++ entry .variance   요소들의 모분산, 빈 수신자에서는 `Unset`
++     `mean`으로부터의 편차 제곱의 평균입니다. `Traversable`과 `Iterable`에 대해 오버로드되어
++     있으며, 결과 타입은 요소의 제곱을 `Double`로 나눈 것의 타입입니다.
+
+@ 0 3 0 1bc8eaefa3381a3003af012c7382717f
++ entry .std   요소들의 모표준편차, 빈 수신자에서는 `Unset`
++     첫 요소의 단위로 계산하므로, 차원을 가진 물리량의 표준편차는 그 물리량 자신의 타입으로
++     돌아옵니다. `Traversable`과 `Iterable`에 대해 오버로드되어 있습니다.
+
+@ 0 3 0 00bf76bccee6ac4b0c0782addc9bc16b
++ entry .indexBy   계산한 키에서 각 요소로 가는 맵
++     `xs.indexBy(_.id)`는 `Map[key, element]`를 만듭니다. 두 요소가 키를 공유하면 나중 것이
++     이깁니다. 표준 라이브러리 `Iterable`에 씁니다.
+
+@ 0 4 0 19f8fd77ad9f07291da4cfdd2101996b
++ entry .longestTrain   술어를 만족하는 요소들의 가장 긴 연속 구간의 시작과 길이
++     `xs.longestTrain(_ == 0)`은 술어가 성립하는 가장 긴 연속 구간의 `(start, length)`이며,
++     0부터 시작하는 `Int`들입니다. 그런 구간이 없으면 `(0, 0)`입니다. `Traversable`과
++     `Iterable`에 대해 오버로드되어 있습니다.
+
+% 2 1 0 1c2a35fd60b799011c043187f15c7561
+
+% 3 1 0 1ad7c380559943261902ca592b7051e2
+
+% 0 1 0 17233a1d697d528907836c195c1ca4de
+
+% 1 1 0 0d8b5e848fa0cd640410ba54e80c7bab
+
+@ 0 4 0 0ea9bf6ba19e3e7d1e0f7e0f1e5b94c1
++ entry .iterator   요소를 당겨 오는 소비자를 위한, `Traversable`의 일회성 순회
++     `xs.iterator`는 요소들 위의 murmuration `Iterator`이며, 그 `next()`는 끝에서 예외를
++     던지지 않고 `Iterator.Exhausted`를 내놓습니다. `each`가 요소를 건네주기를 기다리지 않고
++     요소를 하나씩 당겨 와야 하는 루프를 위한 것입니다.
+
+@ 0 8 0 0b6dc291f4a34cea17080a5be739c96f
++ entry .to   컬렉션을 요청한 모양으로 변환함: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
++     `xs.to[Form]`은 수신자에서 그 형태로 가는 `Convertible` 인스턴스를 거치며, 형태는 고유한
++     타입일 수도 있고 적용되지 않은 생성자일 수도 있습니다. 모든 `Traversable`에는 컬렉션들에
++     대한 인스턴스가 있고, `Text`는 `Char`의 컬렉션으로 변환됩니다. 두 번째 오버로드는 튜플을
++     case 클래스로 변환합니다. `(t"Hamlet", 30).to[Person]`이며, `Mirror.ProductOf`를 거칩니다.
++     transparent이므로 결과는 호출 지점에서 완전히 적용됩니다. 기대 타입이 결과를 고정해 주지
++     않는 곳에서는 생성자만 쓰면 적용되지 않은 채 남을 수 있으며, 그때는 괄호로 감싼 팩토리
++     형태 `xs.to(List)`가 대안입니다.
+
+% 2 1 0 0145e9dbad8894040e9421801346f5e3
+
+% 3 1 0 0687585246a75b9b06cceb3888284f52
+
+% 0 1 0 1e5e7764220cbd490a2d76cf00b5f449
+
+% 0 1 0 1d7f4095206501b1089cbb72ee674199
+
+% 1 1 0 087e97e7542417aa037af40f42aa3d2c
+
+@ 0 6 0 0c295279913daa3d0021faf785afdb99
++ entry .occupied   값이 비어 있지 않은지 한 번 검사하고, 그 증명을 `& Populated`로 기록함
++     `xs.occupied`는 `Optional[xs.type & Populated]`입니다. 빈 수신자에서는 `Unset`이고,
++     그렇지 않으면 비어 있지 않다는 증명을 타입에 실은 같은 값이며, 그 위에서 `head`, `last`,
++     `lead`, `tail`, `reduce`는 항상 성공합니다. 읽을 때마다 `Optional`을 거치는 대신 한 번
++     검사하고 타입으로 해소합니다. `soundness` 우산 패키지로 내보내지지 않으므로 `import
++     rudiments.occupied`를 쓰십시오.
+
+% 2 1 0 17d7fd2df403323a1d5732e586db9046
+
+% 3 1 0 19f0ca6b5e6d5833048f06054434053a
+
+% 0 1 0 0969f05a35c8acae1228f5af4b1e84dd
+
+% 0 1 0 1ea7b92cf800b6e9050c075d7a5aa5a4
+
+% 0 1 0 1b57f3a3e9c3c7f21e5ea56a3ce0ad18
+
+% 1 1 0 0d3d2c42c29627d0161b9ba4646e5d4c
+
+@ 0 10 0 09f80845643d38711203600530eba2f0
++ entry .Populated   컬렉션이 비어 있지 않다는, 타입 안의 증명
++     `Populated`는 `proscenium.Populated`, 즉 구조적 세분화 `Any { type Occupied =
++     true }`를 이전 코드가 쓰던 이름으로 여기에 다시 선언한 것이며, `concordance` 라이브러리에
++     들어 있습니다. `List[Int] & Populated`로 타입이 매겨진 값은 요소가 있음이 알려져 있으므로,
++     그 위에서 `head`, `last`, `lead`, `tail`, `reduce`는 항상 성공합니다. 이 증명은 컬렉션
++     컴패니언의 비어 있지 않은 리터럴 생성자(`List(1, 2, 3)`에는 있고, `List()`와
++     `List(xs*)`에는 없습니다), `occupied`, 그리고 `Text#cut`처럼 비어 있지 않다고 알려진
++     것을 반환하는 API가 발행합니다. 구조적이므로 소거되면 아무것도 남지 않습니다.
++     `Text & Populated`는 런타임에 여전히 `String`이며, `populatedEquality` 덕분에 브랜드된
++     값을 브랜드 없는 자기 자신과 비교할 수 있습니다.
+
+@ 0 7 0 0cbb07a61ce38ffb057b1f501a4fec9c
++ entry .head   첫 요소: `Populated` 수신자에서는 그대로, 그 밖에는 `Optional`
++     `xs.head`는 수신자의 타입이 증명하는 바에 맞춰집니다. 비어 있지 않은 리터럴이나
++     `occupied`의 결과인 `List[Int] & Populated`에서는 `Int`이고, 평범한 `List[Int]`에서는
++     비어 있는지를 한 번 검사한 뒤 `Optional[Int]`이며 비어 있으면 `Unset`입니다. 예외를 던질
++     수 있는 부분적인 `head`는 없습니다. 크기를 모르는 컬렉션에서 요소를 그대로 원하는
++     프로그램은 먼저 `occupied`를 바인딩하거나 `at(Prim)`을 씁니다. `List`에서 `head`는 비용이
++     없고, `at(Sec)` 이후는 리스트를 걸어야 하므로 `dysasymptotics.linearAccess`가 필요합니다.
+
+% 2 1 0 1cc63d3f1d40a34a1c0c602fb57b99da
+
+% 3 1 0 0bf0536d3a25ef761d52caef9218d1f5
+
+@ 0 1 0 1854497f21db9f7215928b0ce002a9b1
++       label 증명되지 않은 리스트: head는 Optional
+
+% 1 1 0 0b0ccc11015bf91807a79bb7ed32f795
+
+% 0 1 0 1399b8218c9871a20a67fa53b000b346
+
+% 0 1 0 04d3ad29e33b3d4d14a2c1806baadbd7
+
+% 1 1 0 15dc2f8bf5dd7f6c1976f5e3d5b94497
+
+@ 0 1 0 0300df5b47ad78cc0968ab49572ebd3e
++       label 리터럴은 스스로를 증명함: head는 그대로
+
+% 1 1 0 0ca3c7233be52ed8009e4a226cd41ef3
+
+% 0 1 0 167d13c003e1a02f1e7a12cd1a1ddfd6
+
+% 1 1 0 1e82086adf23b57e02b4ac913f14d750
+
+@ 0 1 0 04bc2976d905976f1649b57e3a0595d0
++       label 검사한 값은 증명을 블록 안으로 가져감
+
+% 1 1 0 13c0499e3873bac70f2c92d69a2c4af2
+
+% 0 1 0 01bf6f107225b2b30d0501b6a6e0a3bf
+
+% 0 1 0 1b604f942fe4295805d9999f7b46ede1
+
+% 1 1 0 17882c064c75821e183f2463d44eec26
+
+% 2 1 0 0d84dc0f1de8b7f90272dfa29912f987
+
+@ 0 2 0 0ba2097a5e4f509a1a76bc695c70a624
++     함정이 하나 있습니다. 수신자는 이름 붙은 값이나 리터럴이어야 합니다. `(if c then xs else
++     ys).head` 같은 표현식은 컴파일러가 달리 볼 수 있었을 증명을 지니지 못할 수 있습니다.
+
+@ 0 5 0 02ef8f738dae7874138843ca1643bfb9
++ entry .last   마지막 요소: `Populated` 수신자에서는 그대로, 그 밖에는 `Optional`
++     `xs.last`는 수신자의 `Terminable` 인스턴스를 거치므로, 각 컨테이너는 자기 비용으로
++     답합니다. `Sequence`나 배열은 O(1), `List`는 순회(그래서 `dysasymptotics.linearSize`가
++     필요합니다), `Chain`은 강제 평가(`unboundedSize`)입니다. `head`처럼 맞춰집니다.
++     `Populated` 수신자에서는 요소, 그 밖에는 `Optional`입니다.
+
+@ 0 4 0 0f1aa142cfdc329d0e58b42d133da4f2
++ entry .lead   마지막 요소 앞의 모든 것: `Populated` 수신자에서는 그대로, 그 밖에는 `Optional`
++     `xs.lead`는 `tail`의 거울상으로, 수신자의 `Truncable` 인스턴스를 거칩니다. `lead`와
++     `last`를 합치면 전체가 다시 만들어집니다. 결과는 평범한 컬렉션 타입이며 결코 브랜드되지
++     않습니다. 요소가 하나인 리스트의 lead는 비어 있기 때문입니다.
+
+@ 0 5 0 1d3dd77a468ff431042c6b565874154d
++ entry .tail   첫 요소 뒤의 모든 것: `Populated` 수신자에서는 그대로, 그 밖에는 `Optional`
++     `xs.tail`은 `Segmentable`이고 `Countable`인 모든 수신자에 대해 `xs.skip(1)`이며, 여기에는
++     `Text`도 포함됩니다(`t"hello".tail`은 `t"ello"`). `head`처럼 맞춰지므로, 증명되지 않은
++     수신자에서는 `Optional`이고 빈 수신자에서는 `Unset`입니다. 요소가 하나인 값의 tail은
++     비어 있으므로 부분 자체는 결코 브랜드되지 않습니다.
+
+@ 0 4 0 19f012ac990b575017b0d28de43d269d
++ entry .reduce   요소들을 왼쪽부터 둘씩 결합하며, `Populated` 수신자에서만 쓸 수 있음
++     `xs.reduce(_ + _)`는 `& Populated`로 타입이 매겨진 수신자에만 정의되며, 이것이 이 연산을
++     항상 성공하게 합니다. 빈 경우가 없습니다. 크기를 모르는 컬렉션은 먼저 `occupied`를
++     거치거나, 기준값을 가진 `fuse`를 씁니다.
+
+@ 0 3 0 1ae6128771d4b1f71d159e7164aafe78
++ entry .populatedEquality   `value & Populated`를 평범한 `value`와 비교할 수 있게 함
++     암시적 스코프에 있는 `CanEqual` given입니다. 이것이 없으면 리터럴의 타입은 증명을 지니고
++     `xs`는 지니지 않을 때 엄격한 동등성이 `List(1, 2) == xs`를 거부합니다.
+
+@ 0 1 0 182ffd10f14cd45402ca35a351a2f569
++ entry .populatedEqualityReversed   반대 방향의 `value == (value & Populated)`를 위한 `CanEqual`
+
+@ 0 3 0 1d850d109b58786f101732a5b0c17bee
++ entry .sizedEquality   `value & Sized[n]`을 평범한 `value`와 비교할 수 있게 함
++     암시적 스코프에 있는 `CanEqual` given으로, 리터럴 길이 배열을 브랜드 없는 배열과 비교할
++     수 있게 합니다.
+
+@ 0 1 0 1f8ee637f4139f6c146ac6aaa526d7d2
++ entry .sizedEqualityReversed   반대 방향의 `value == (value & Sized[n])`을 위한 `CanEqual`
+
+@ 0 6 0 092c276755c753de0c3d78277f7c063f
++ entry .segment   `value.segment(interval)`: 값에서 구간 안에 드는 부분
++     `xs.segment(Sec thru Quat)`은 서수의 `Interval`에 걸친 임의의 `Segmentable` 값의 부분을
++     인스턴스의 `Segment` 타입으로 내놓습니다. `List`에는 `List`, `Text`에는 `Text`, 동결된
++     배열에는 동결된 배열입니다. 위치 연산 `before`, `upto`, `from`, `after`, `keep`, `skip`,
++     `snip`, `tail`은 모두 이것으로 작성되어 있으며, 값의 범위를 넘는 구간은 범위 안으로
++     잘립니다.
+
+% 2 1 0 0d30c300738307211c3dd5700096c75a
+
+% 3 1 0 006b4f08964eae33093a62bd7776dfca
+
+% 0 1 0 0d40a1dd3a6d167214b0533784092bf7
+
+% 1 1 0 07895d7f45a9b8b81cd28b45cdc2b39b
+
+@ 0 6 0 1448bfc06c757a840a7da941b25b6e53
++ entry .before   어떤 위치 앞의 모든 것, 또는 술어에 맞는 첫 요소 앞의 모든 것
++     `xs.before(Ter)`는 처음 두 요소로 된 부분입니다. 술어 오버로드 `xs.before(_ == ' ')`는
++     처음으로 일치하는 요소 바로 앞까지의 모든 것이며, 일치하는 것이 없으면 마지막 요소
++     앞까지의 모든 것입니다. `Segmentable`이고 `Countable`인 모든 값(서수 형태), 또는 거기에
++     더해 `Traversable`인 값(술어 형태)에 씁니다.
+
+@ 0 3 0 028fcb13558a40a60083f201f578058c
++ entry .upto   어떤 위치까지 그 위치를 포함한 모든 것, 또는 술어에 맞는 첫 요소까지
++     `xs.upto(Ter)`는 처음 세 요소입니다. `xs.upto(_ == ':')`는 일치하는 요소를 포함하며,
++     일치하는 것이 없으면 마지막 요소까지 이릅니다.
+
+@ 0 3 0 05e882fcc6d18e28157ed5938cb1da86
++ entry .from   어떤 위치부터 그 뒤의 모든 것
++     `xs.from(Ter)`는 세 번째 요소부터 끝까지의 부분입니다. 다른 어떤 라이브러리도 값에 대한
++     `from`을 내보내지 않으므로, 이 이름은 `soundness` 우산 패키지에서 모호하지 않습니다.
+
+@ 0 2 0 0c11371dd87b19670aa280fc29aee990
++ entry .after   어떤 위치 뒤의 모든 것
++     `xs.after(Ter)`는 네 번째 요소부터 끝까지의 부분입니다.
+
+@ 0 8 0 1b39d4ce164d9e7b13cec9d409d3d7d2
++ entry .keep   처음(또는 `Rtl`이면 마지막) `count`개의 요소, 또는 술어에 맞는 앞쪽의 연속 구간
++     `xs.keep(3)`은 표준 라이브러리의 `take`이고, `xs.keep(3, Rtl)`은 `takeRight`이며, `xs.keep(_ <
++     4)`는 `takeWhile`, `xs.keep(predicate, Rtl)`은 그 오른쪽에서 왼쪽으로 가는 쌍둥이입니다.
++     모든 형태는 `Segmentable`을 통해 모양을 보존하며(`Text`는 그 타입을, 스타일이 입혀진
++     텍스트는 그 스타일을 유지합니다), 개수가 범위를 넘으면 실패하지 않고 범위 안으로
++     잘립니다. `Chain`에는 `Segmentable` 인스턴스가 없습니다. 부분을 잘라 내면 강제 평가가 되기
++     때문입니다. 대신 그 컴패니언에 지연된 `keep`과 `skip` 오버로드가 따로 있으며(`Bidi`
++     없이), 오버로드 해석은 `Chain` 수신자에 대해 이것을 우선합니다.
+
+% 2 1 0 17cee86077059f3706e6e8a97eb21b5f
+
+% 3 1 0 17fcfce205e0f42c194f41329ef22a93
+
+% 0 1 0 1b67ae63a79275ef1253558f2c887fc6
+
+% 0 1 0 09e4677c6ad2b13c1ec42e243423942a
+
+% 0 1 0 08e86adf036fb17a1066f3681d71dccb
+
+% 1 1 0 15a159a0676f2174113569ca157e6920
+
+@ 0 3 0 0fa9e78b259caec204a21e518073935e
++ entry .skip   처음(또는 `Rtl`이면 마지막) `count`개를 뺀 모든 요소, 또는 앞쪽의 일치 구간 뒤의 모든 것
++     `xs.skip(2)`는 표준 라이브러리의 `drop`, `xs.skip(2, Rtl)`은 `dropRight`, `xs.skip(_ ==
++     ' ')`는 `dropWhile`입니다. `keep`처럼 모양을 보존하고 범위 안으로 잘리며, `Chain`에서는
++     지연됩니다.
+
+@ 0 5 0 0d44e5ae9b0e8e5802a384479068ebf8
++ entry .snip   값을 어떤 위치, 또는 술어에 맞는 첫 요소에서 두 부분으로 나눔
++     `t"Hello".snip(2)`는 `(t"He", t"llo")`로, 처음 `count`개의 요소와 나머지입니다. 술어
++     오버로드 `xs.snip(predicate, start)`는 `start` 또는 그 뒤에서 일치하는 첫 요소를 찾아,
++     일치한 요소가 오른쪽을 시작하는 두 쪽을 `Optional`로 내놓으며, 일치하는 것이 없으면
++     `Unset`입니다.
+
+@ 0 5 0 19e52517831565461ae8ca9e0528820d
++ entry .define   위치 하나나 키 하나를 설정한 컨테이너의 사본: `at`의 쓰기 쌍둥이
++     `Sequence`에서는 `xs.define(Sec, 9)`, `Map`에서는 `map.define(key, value)`이며, 수신자의
++     `Definable` 인스턴스를 거칩니다. 항상 성공합니다. 범위를 벗어난 서수는 컨테이너를 바꾸지
++     않고 반환하며, 없는 키는 새 항목을 정의합니다. `List`에서 위치 정의는 리스트를 걸어야
++     하므로 `dysasymptotics.linearAccess`가 필요합니다.
+
+@ 0 3 0 12febad58ad231cc1ab75dda132172c8
++ entry .omit   키 하나나 위치 하나를 뺀 컨테이너의 사본
++     `map.omit(key)`는 항목을 제거하며(없는 키는 맵을 그대로 둡니다), 동결된 배열은 위치를
++     `omit`합니다. 수신자의 `Omissible` 인스턴스를 거칩니다.
+
+@ 0 10 0 10dac1cfa8da3f3204bbf152d2989a3a
++ entry .sort   요소 타입의 `Comparable`과 스코프에 있는 알고리즘에 따라, 요소들을 그 자체의 순서로
++     `xs.sort`는 `Reshapable.Stable` 수신자(`List`, `Sequence`, `Chain`, 동결된 배열이며,
++     `Map`은 그 쌍들을 `Ledger`로 정렬합니다)를 요소 타입의 `Comparable`(숫자에는 있고,
++     `Text`에는 `collationComparable`과 함께 쓰는 `collations.codepointCollation` 같은
++     콜레이션이 필요합니다)과 스코프에 있는 `SortAlgorithm` given에 따라 정렬하며, 이
++     given은 `sortingAlgorithms`에서 이름으로 고릅니다. `Set`에는 안정적인 인스턴스가 없으므로
++     정렬되지 않습니다. 순서를 조용히 버리는 것이 아니라 정직하게 거부하는 것입니다. 두 번째
++     오버로드 `array.sort()`는 가변 `Array^`를 제자리에서 정렬하고 아무것도 반환하지 않습니다.
++     임시 배열은 파일이 그 게이트를 열어 두었으면(`List`라면 `linearSize`) 수신자의
++     `Countable` 인스턴스로 크기를 정하고, 그렇지 않으면 이터레이터로부터 키워 갑니다.
+
+% 2 1 0 072eb08ac58a71461f23c08156810f1b
+
+% 3 1 0 1bff1f359076e7d40a85775b654b863a
+
+% 4 1 0 130c999c8484a0c60f6a53e8f78bc42c
+
+% 0 1 0 114019d44cbebe68120ef00f2ecc1e7d
+
+% 0 1 0 1601313cbc738e131406efd811c15b47
+
+% 1 1 0 005ea0f9d3ced86e0b95f8b24c0efbd3
+
+@ 0 7 0 06da9ee08f56af9a067350edbcd0c564
++ entry .order   각 요소에서 계산한 키로 정렬한 요소들: `xs.order(_.age)`
++     `xs.order(lambda)`는 표준 라이브러리의 `sortBy`이며 안정적이므로, 같은 키는 순서를
++     유지합니다. 키는 비교마다 두 번이 아니라 정렬 전에 요소마다 한 번 계산됩니다. `sort`와
++     마찬가지로 키에 대한 `Comparable`, `sortingAlgorithms`의 `SortAlgorithm`, 그리고
++     `Reshapable.Stable` 수신자가 필요합니다. 비교자 오버로드(`sortWith`)는 없습니다. 두
++     매개변수 람다는 `map.order { (key, value) => key }`처럼 쌍을 요소로 가진 수신자에서
++     언튜플링을 깨뜨리기 때문입니다.
+
+% 2 1 0 01d33ff11d31cf64118d939cef48abb7
+
+% 3 1 0 1cf28ef576aa5839137b7de617333144
+
+% 4 1 0 1060110ed4c0a5550cc618dc377b3351
+
+% 0 1 0 1ea6ee3f69ae02c400e7cc8668774b60
+
+% 0 1 0 0ad69b5674847eb50df80876de345b78
+
+% 1 1 0 0eb4a660a264e14d0a94cb8728d033a9
+
+@ 0 5 0 14be4e9bb840593d18a3dcb66dcc9620
++ entry .maximize   키가 가장 큰 요소, 빈 수신자에서는 `Unset`
++     `xs.maximize(_.score)`는 `xs.order(_.score).last`가 줄 요소를 한 번의 순회로 찾습니다.
++     키가 같은 요소가 여럿이면 첫 번째가 이깁니다. hypotenuse의 수치 전용 `maximum`과 달리
++     `Text`, `Ordinal`, 날짜 등 모든 `Comparable` 키에 대해 동작합니다. 스코프에 있는 지역
++     `def maximize`는 이 확장 메서드를 가립니다.
+
+@ 0 2 0 1512b80a2ebbee401744f54dd567c997
++ entry .minimize   키가 가장 작은 요소, 빈 수신자에서는 `Unset`
++     `maximize`의 대응물입니다. `xs.minimize(_.length)`입니다.
+
+@ 0 1 0 0156283d47a1076e05a26aca65d5b68c
++ entry .sortingAlgorithms   정렬 알고리즘들, 각각 이름으로 임포트하는 `SortAlgorithm` given
+
+% 1 1 0 07afd6615a390ccf07613740d093c415
+
+@ 0 5 0 1ce686b2500646de08d7e67f6c0357b3
++       `sort`, `order`, `array.sort()`가 어떤 알고리즘을 쓸지는 스코프에 있는 `SortAlgorithm`
++       given이 정하며, 암시적인 것은 없습니다. 파일에 `import sortingAlgorithms.timsort`(또는
++       다른 것)가 있어야 합니다. 이 패키지는 `murmuration.sortingAlgorithms`를 그대로 비추어,
++       `rudiments`를 통해 컬렉션에 다가가는 코드가 `rudiments.sortingAlgorithms.x`로 하나를
++       고를 수 있게 합니다. `soundness` 우산 패키지는 둘을 병합합니다.
+
+% 2 1 0 09565f705cc270030c795101941890fc
+
+% 3 1 0 1f9429ba58d270b818c5f9fb5190542e
+
+% 0 1 0 181bdb6108d3a40a1c0ebcab9db44ebd
+
+% 0 1 0 078817f50e87290a07194cade0bfa3fb
+
+% 1 1 0 1d0f1a1da4b7b96402b79112e674b35b
+
+@ 0 8 0 1308bb8d2906933d0f66686699bd68fc
++       Timsort와 Powersort는 안정적이며 부분적으로 정렬된 데이터에서 빠릅니다. 퀵소트와 힙소트는
++       메모리를 덜 씁니다. 버블 정렬과 삽입 정렬은 아주 작은 입력에 알맞습니다.
++   entry .timsort   Timsort: 안정적이고 적응적이며, JDK 자체의 객체 정렬
++   entry .powersort   Powersort: 안정적이고 적응적이며, Timsort보다 증명 가능하게 나은 병합 정책을 가짐
++   entry .quicksort   퀵소트: 제자리 정렬, 안정적이지 않음
++   entry .heapsort   힙소트: 제자리 정렬, 안정적이지 않음, 보장된 상한을 가짐
++   entry .bubbleSort   버블 정렬: 안정적, 2차 시간, 아주 작은 입력용
++   entry .insertionSort   삽입 정렬: 안정적, 2차 시간, 거의 정렬된 아주 작은 입력에서 빠름
+
+@ 0 1 0 1f81b95581b00e871b49891f55b7bc62
++ entry .sorting   컬렉션과 정렬 알고리즘이 정렬하는 배열 사이의 연결 장치
+
+% 1 1 0 1720f3dd8461facb18139d94c8c17e57
+
+% 2 1 0 1b90e2162628cd16148a85b1573ce7cf
+
+@ 0 12 0 038021a3549dd62f13bbea34c9560aaa
++       직접 사용하지 않습니다. `sort`와 `order`가 인라인이어서 private에 접근할 수 없기 때문에
++       공개되어 있을 뿐입니다. `Entry`는 `order`를 위해 키와 그 요소를 짝짓습니다. `extremum`은
++       `maximize`와 `minimize` 뒤에 있는 한 번의 스캔입니다. `comparator`는 `Comparable`을
++       알고리즘이 받는 `java.util.Comparator`로 바꿉니다. `sorted`와 `ordered`는 이터레이터를
++       임시 배열로 비워 내고, 정렬한 뒤, 다시 순회합니다.
++   entry .Entry   정렬 키와 그 키가 나온 요소를 나란히 둔 것
++     entry #key   `order`의 람다가 계산한 키, 타입 없음
++     entry #element   키를 계산한 원래 요소, 타입 없음
++   entry .extremum   키가 가장 크거나 가장 작은 요소, 한 번의 순회로
++   entry .comparator   `Comparable`로부터 만든 `java.util.Comparator`
++   entry .sorted   이터레이터의 요소들을 그 자체의 순서로 정렬한 것
++   entry .ordered   이터레이터의 요소들을 투영으로 정렬한 것
+
+@ 0 3 0 0dd005b15e73a14e119afd9d87496d1f
++ entry .upsert   현재 값이 있든 없든, 그 값의 함수로 키 하나를 설정한 맵
++     `map.upsert(key, _.or(0) + 1)`은 현재 값을 `Optional`로 건네고 결과를 저장합니다. 키가
++     없었으면 삽입이고, 그렇지 않으면 갱신입니다.
+
+@ 0 3 0 1e1038453eb8dd120536cc468d1a2395
++ entry .collate   두 맵을 병합하며, 양쪽에 있는 키의 값은 결합함
++     `left.collate(right)(merge)`는 어느 한쪽 맵의 모든 키를 가집니다. 양쪽 모두 키를 정의하면
++     값은 `merge(leftValue, rightValue)`입니다.
+
+% 2 1 0 0dcef7462ff64fd91d9f923154259f8a
+
+% 3 1 0 19397f9056b7bf1b1302cd4768a3caf3
+
+% 0 1 0 046f54319d3654321599558bb1ecd8c7
+
+% 0 1 0 06758eb9a81a02b81309164456355d9d
+
+% 0 1 0 01cf28d65d19a60f0019442323ceb269
+
+% 1 1 0 17dfd3782006dc74127ed06c612f7658
+
+@ 0 3 0 173255c7d741978c1252a78d344538ab
++ entry .establish   가변 맵의 키에 있는 값, 없으면 계산해서 저장함
++     `scala.collection.mutable.Map`에 대한 `map.establish(key)(compute)`는 `getOrElseUpdate`로,
++     항목이 한 번 확립된다는 것을 말해 주는 이름을 붙인 메모이즈 관용구입니다.
+
+@ 0 3 0 08eb875ecb8e1fe81f88b34fa101aad7
++ entry .plus   `Map[key, List[value]]`의 키에 있는 리스트에 요소를 더함
++     `map.plus(key, value)`는 `key` 아래의 리스트 앞에 `value`를 붙이며, 키가 없으면 새 리스트를
++     시작합니다. 멀티맵의 삽입입니다.
+
+@ 0 3 0 140b887e56cc9ef10b900d4797cdc24e
++ entry .unwind   리스트를 뒤집어 다른 리스트 앞에 붙임: `reversed.unwind(tail)`
++     `list.unwind(tail)`은 `list.reverse + tail`입니다. 앞에 붙여 가며 만든 누산값을 마무리하는
++     단계로, 그 뒤에 덧붙일 나머지가 있을 때 씁니다.
+
+@ 0 3 0 198c1c8a3fb4dd7014b4f44772384582
++ entry .unique   요소가 하나인 리스트의 유일한 요소, 또는 `Unset`
++     `list.unique`는 리스트에 요소가 정확히 하나 있으면 그 요소이고, 비어 있거나 더 긴
++     리스트이면 `Unset`입니다. 조회가 정확히 하나의 답을 찾았는지 확인하는 검사입니다.
+
+@ 0 4 0 0ad80351736c701e16201258727db26a
++ entry .unused   `unused(base)(taken)`: `base`, `base2`, `base3`, … 중 `taken`이 거부하지 않는 첫 번째
++     자체 카운터 없이 새 이름(생성된 코드의 변수, 다른 파일들 옆의 파일)을 고르기 위한
++     것입니다. 꾸밈없는 `base`가 첫 후보이고 접미사는 2부터 시작하므로, `base1`은 결코 만들어지지
++     않습니다.
+
+% 2 1 0 0628cefdf216be3e04a51e85f07e0311
+
+% 3 1 0 12c67d13b6e442f107a35cce0002253a
+
+% 0 1 0 1647140c3cf4b568150c67330faf0d4b
+
+% 0 1 0 1e08c1e90a0719d615c9dbeab55931d3
+
+% 1 1 0 17af720a2c5edf1d0c4369df9861d164
+
+@ 0 2 0 0653b737515a90bc03eb8ccd0e11b97f
++ entry .runs   리스트를 같은 인접 요소들의 최대 연속 구간으로 나눔
++     `List(1, 2, 2, 1, 1, 1).runs`는 `List(List(1), List(2, 2), List(1, 1, 1))`입니다.
+
+@ 0 3 0 03b062f9e377dc6209e161e44b573bd8
++ entry .runsBy   리스트를 투영이 같은 인접 요소들의 연속 구간으로 나눔
++     `List(1, 2, 2, 1, 1, 1, 4, 4).runsBy(_%3)`은 투영으로 묶으므로, `1, 1, 1, 4, 4`가
++     하나의 연속 구간을 이룹니다.
+
+@ 0 3 0 0dd5cb00cdb32a0d12b237a500037f4a
++ entry .snapshot   가변 `scala.Array`의 동결된 사본
++     `array.snapshot`은 JVM 배열을 새로운 동결된 `Array[element]^{}`로 복사하며, 이후 원본에
++     대한 쓰기는 사본에 영향을 주지 못합니다. 요소에 대한 `ClassTag`가 필요합니다.
+
+@ 0 4 0 10b244155b463f750b1486f13abfd91b
++ entry .place   동결된 배열을 가변 `scala.Array`의 한 위치에 복사함
++     `target.place(source, ordinal)`은 동결된 배열에서 가변 배열로의 `System.arraycopy`이며,
++     `ordinal`(기본값은 `Prim`)에서 시작합니다. `Scribe`를 위한 한정된 형태는
++     `Scribe#place`입니다.
+
+@ 0 3 0 0088ff1efa63d9c10d27b25cea25b841
++ entry .javaInputStream   `Data`를 `java.io.InputStream`으로
++     스트림을 읽는 Java API에 바이트를 건네기 위한 것입니다. 배열 위의
++     `ByteArrayInputStream`이며, 복사하지 않습니다.
+
+@ 0 8 0 0d4a7cc443cc7a3b165736414ce663b3
++ entry .Bytes   물리량으로서의 바이트 수: `4.kib`, `data.bytes`
++     `Bytes`는 불투명 타입 `rudiments.internal.Bytes`, 즉 불투명한 `Long`이며 여기서
++     내보내집니다. 산술과 비교는 이를 물리량으로 다룹니다. 두 `Bytes`는 더하고 뺄 수 있고,
++     `Bytes`는 `Int`로 곱하고 나눌 수 있으며, `Bytes`를 다른 바이트 수로 나누면 `Double`
++     비율이 됩니다. 모두 그 컴패니언의 given을 거치므로 임포트가 필요 없습니다. `Bytes(long)`이나
++     `Int` 또는 `Long`에 대한 리터럴 확장 `b`, `kib`, `mib`, `gib`, `tib`로 만들며(이진
++     단위이므로 `1.kib`는 1024바이트입니다), `Data`로부터는 `bytes`로 만듭니다. `long`으로 다시
++     읽고, `1024 bytes`로 표시됩니다.
+
+% 2 1 0 00932d85a6921757064e26a6e56a7308
+
+% 3 1 0 10881c050a9a0b0f1ee397b30e4e37e2
+
+% 0 1 0 1b7d436d0877d6251b50d1013e47f363
+
+% 0 1 0 15a2f032bb2d416f1f9e73c7938145ec
+
+% 0 1 0 1ff93883786571760b6eb8b6071fe709
+
+% 1 1 0 17ec48607ef8899c1bf9c9ede6ea7df6
+
+@ 0 6 0 1e368e7a077d158815f8729945dcc69b
++ entry .b   `n.b`: `n`바이트인 `Bytes`, `Int`나 `Long`에 씀
++ entry .kib   `n.kib`: `n`키비바이트(×1024)인 `Bytes`
++ entry .mib   `n.mib`: `n`메비바이트(×1024²)인 `Bytes`
++ entry .gib   `n.gib`: `n`기비바이트(×1024³)인 `Bytes`
++ entry .tib   `n.tib`: `n`테비바이트(×1024⁴)인 `Bytes`
++ entry .bytes   `data.bytes`: `Data`의 길이를 `Bytes`로
+
+@ 0 5 0 1a8da5c6066dea59017d33fe71b7374f
++ entry .Digit   타입으로서의 10진 숫자, `0`부터 `9`까지
++     `Digit`는 불투명 타입 `rudiments.internal.Digit`, 즉 유니언 `0 | 1 | … | 9`이며 여기서
++     내보내지므로, `Digit`로 타입이 매겨진 값은 10진 숫자 하나임이 알려져 있습니다.
++     `Digit(char)`와 `Digit(int)`는 이를 `Optional`로 만들며, 그 밖의 것에는 `Unset`입니다.
++     확장 `int`와 `char`가 이를 다시 읽습니다.
+
+% 2 1 0 1e8c88fd32c0312a1c9fcb00d0ff3b14
+
+% 3 1 0 065025eba33198df1e0d175021be2895
+
+% 0 1 0 03f18f19cf7a05ed1157a9bd706c5c11
+
+% 0 1 0 05194f237c40d8c4159f4dd88e1a92ce
+
+% 1 1 0 0c6ae1031bac64f70c6ddaf7180fa10d
+
+@ 0 3 0 1152a441acff1522026ea9825bb991af
++ entry .tuple   case 클래스를 그 필드들의 튜플로
++     `person.tuple`은 `Tuple.fromProductTyped(person)`이며, 타입은 곱 타입의
++     `MirroredElemTypes`입니다. 튜플의 `to[Product]` 변환의 역입니다.
+
+@ 0 3 0 191bb31f27479ea900e6f829ca46d3d9
++ entry .contains   `tuple.contains[T]`: 튜플 타입에 어떤 타입의 구성 요소가 있는지 여부, 컴파일 타임에
++     `Tuple`에 대한 인라인 소거 확장입니다. `(erasedValue[(Int, Text)]).contains[Text]`는
++     타입들로부터 계산되어 `true`입니다. `soundness` 우산 패키지로 내보내지지 않습니다.
+
+@ 0 2 0 09c7c9943c15d49e050b6b1c134a020c
++ entry .indexOf   `tuple.indexOf[T]`: 튜플 타입에서 구성 요소 타입의 위치, 또는 `-1`
++     타입들로부터 컴파일 타임에 계산됩니다. 우산 패키지로 내보내지지 않습니다.
+
+@ 0 3 0 0ec357c44eb18e0f00957a40a7a2f848
++ entry .subtypes   `tuple.subtypes[S]`: 튜플 타입의 구성 요소 중 어떤 타입의 하위 타입인 것들, 튜플 타입으로
++     파생 코드가 쓰는 transparent 인라인 타입 수준 필터입니다. 우산 패키지로 내보내지지
++     않습니다.
+
+@ 0 5 0 1e68393baf0d8d6108aa458cdb038cd9
++ entry .literal   매크로에서 `TypeRepr`로부터 리터럴 상수를 읽음
++     `repr.literal[Int]`(또는 모든 원시 타입, `String`, `Unit`, `Null`)는 `ConstantType`이 담고
++     있는 상수를 `Optional`로 내놓으며, 다른 타입이나 다른 종류의 상수에는 `Unset`입니다. 매크로
++     작성자를 위한 `quotes.reflect.TypeRepr`의 확장이며, 우산 패키지로 내보내지지 않습니다.
+
+@ 0 1 0 00909455c03bd2e4028480e6a7a59465
++ entry .Atomic   JDK 아토믹 위의 원자적 셀: `Atomic.Int`, `Atomic.Long`, `Atomic.Bool`, `Atomic.Ref`와 배열들
+
+% 1 1 0 0479f6561d6be84b1d3e3af39f3b236f
+
+@ 0 7 0 1c18bdafa4926e35144a9d0ba1a6f8c7
++       `Atomic` 셀은 스레드 사이에 공유되는 값으로, 읽기와 쓰기가 원자적이고 전이가 락 없이
++       이루어집니다. 각각은 대응하는 `java.util.concurrent.atomic` 클래스를 감싼 불투명
++       래퍼이며(`AtomicInteger` 위의 `Atomic.Int`, `AtomicLong` 위의 `Atomic.Long`,
++       `AtomicBoolean` 위의 `Atomic.Bool`, `AtomicReference` 위의 `Atomic.Ref[value]`, 그리고
++       원자적 배열 위의 `Atomic.Ints`, `Atomic.Longs`, `Atomic.Refs`), 모든 연산이 인라인이므로
++       바이트코드는 날것의 JDK 호출입니다. 이름은 셀이 무엇을 위한 것인지가 아니라 무엇을
++       담는지를 말합니다.
+
+@ 0 8 0 17173fdccc6fe3af04db860d9557848f
++       `Atomic[value]`는 어떤 타입에 맞는 셀을 표기해 주는 매치 타입입니다. `Atomic[Int]`는
++       `Atomic.Int`, `Atomic[Boolean]`은 `Atomic.Bool`이고, 그 밖의 타입은 `Atomic.Ref`입니다.
++       이 덕분에 박싱 없는 셀이 가장 자연스러운 표기가 됩니다(`Atomic.Ref[Int]`도 허용되지만
++       쓸 때마다 박싱합니다). `Atomic(initial)`은 인자의 타입에 따라 생성하므로 `Atomic(0)`은
++       `Atomic.Int`입니다. `Atomic[Int](0)`은 제네릭 `Ref` 갈래를 선택해 부합하지 않으며, 이는
++       조용한 박싱이 아니라 타입 오류입니다. 불투명 컬렉션 타입이나 추상 타입 매개변수
++       (`Atomic[List[x]]`)에 대해서는 매치 타입이 환원되지 않으며, 그런 셀은
++       `Atomic.Ref[List[x]]`로 씁니다.
+
+% 2 1 0 0726a11f32de371e19197e85ea790045
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0174fb0f730d18bc1dfd74a1bdc140b3
++         label var로 둔 공유 카운터는 데이터 경쟁임
+
+% 1 1 0 0164db097a2aadd11576b4aae39863a4
+
+% 0 1 0 0eafd200297710950885edf6a3ff9c59
+
+% 0 1 0 1143032b3d37d5d4022aff7002270168
+
+% 1 1 0 1b320da8a316663701233a5eacc21830
+
+@ 0 1 0 0aaca3e1c383d7d40ec6271a1236c426
++         label 원자적 셀은 `cell()`로 읽고 `cell() = v`로 씀
+
+% 1 1 0 120583ca20e79a1405993beb984fb32f
+
+% 2 1 0 0bd93a48f95931ec0a7ada37fe66402a
+
+% 0 1 0 04bf7e296cbcfb21066add83feab85b3
+
+% 1 1 0 0f553a9c13e231bd06529b11abef1b89
+
+@ 0 1 0 0659a6c8879a5de30c4a49abf629e007
++         label 전이는 JDK 인트린식으로 컴파일되는 하나의 원자적 단계임
+
+% 1 1 0 192de7b53ddf715601da84a9a9cf617a
+
+% 2 1 0 18af3c7007bdd28312af8e21b073f7da
+
+% 0 1 0 0e7a64ae5bb486130ce15ac32f8ecd63
+
+% 1 1 0 1ab0c57775861165024d6fc4ca6160dd
+
+% 2 1 0 081b3423bf27c01d0aa724a6a044d7b4
+
+@ 0 6 0 1e6647e57e505709140ffb119d125c0a
++       모든 셀은 `apply()`로 읽고, `update`로 쓰며(그래서 `cell() = v`), 릴리스 저장으로
++       게시하고, `swap`으로 교체하며, `replace`로 비교 후 설정합니다. 스칼라 셀과 `Ref`는
++       `ere`와 `since`로도 전이합니다. 같은 전이이되, 밀려난 값을 반환하느냐 새로 설치된 값을
++       반환하느냐가 다릅니다. 참조 셀은 `nn`이 결코 필요 없습니다. `Unset`을 담은
++       `Ref[Optional[x]]`는 `Unset`으로 읽히는데, 날것의 `AtomicReference`에 `nn`을 호출하면
++       예외를 던질 것입니다.
+
+% 0 1 0 066d72055af8f10300952218e05bf5aa
+
+@ 0 5 0 15eb73b0270f0f5a15498f2d61ada392
++   entry .apply   `Atomic(initial)`: 인자의 타입에 맞는 셀
++       `Int`, `Long`, `Boolean`, 그리고 그 밖의 모든 타입에 대해 오버로드되어 매치 타입의
++       갈래들을 그대로 비춥니다. `Atomic(0)`은 `Atomic.Int`, `Atomic(t"x")`는
++       `Atomic.Ref[Text]`입니다. 선택은 인자가 결정하므로 타입 인자를 넘기지 마십시오.
++   entry .Int   `AtomicInteger` 위의 원자적 32비트 정수
+
+% 1 1 0 131361ee91ad46bc198bcf03df20cccc
+
+@ 0 6 0 06efd485932db7470ad145dab716d208
++         `Atomic.Int(initial)`(또는 0에서 시작하는 `Atomic.Int()`)로 만듭니다. 읽기는
++         `count()`, 쓰기는 `count() = n`입니다. 전이 `ere`와 `since`는 컴파일 타임에 람다의
++         모양을 알아봅니다. `_ + 1`은 `getAndIncrement`/`incrementAndGet`, `_ + n`은
++         `getAndAdd`/`addAndGet`, `_ - 1`과 `_ - n`은 그 감소 쌍둥이, 상수는 `getAndSet`이 되고,
++         그 밖의 모양은 전이의 본문이 인라인된 비교 후 설정 재시도 루프가 됩니다. 어느 경우에도
++         아무것도 할당되지 않습니다.
+
+% 2 1 0 0b22895f2ff0ff970711af4bdf69f8b3
+
+% 3 1 0 1364d684f22b9b0c0974f396dac888a7
+
+% 0 1 0 0bef53516ba92f600337acbc2c0909c8
+
+% 0 1 0 0fe0e501b241e1f61d9ba006f4144f42
+
+% 0 1 0 1b41d073cf0f8e061c5fea1d413556f8
+
+% 0 1 0 011c9491126f4608099c172e161d3c7b
+
+% 0 1 0 1e6f8191e6f9925c1b794ba7aa07e6a8
+
+% 1 1 0 0a513cef12c34bed13cfadaef6aff63c
+
+@ 0 19 0 0bcfd80220f8ed471f79ed94b3cce603
++     entry .apply   `Atomic.Int(initial)`은 셀을 만들며 기본값은 0에서 시작함; `count()`는 셀을 읽음
++         이름을 공유하는 두 오버로드입니다. 컴패니언에서 `Atomic.Int(initial)`(또는
++         `Atomic.Int()`)은 새 `AtomicInteger` 위에 셀을 만듭니다. 셀에 대한 확장으로서
++         `count()`는 휘발성 읽기, 즉 `get`입니다.
++     entry .update   `count() = n`: 휘발성 저장
++     entry .publish   `count.publish(n)`: 릴리스 저장, 이후의 저장보다 앞서 순서가 정해지지만 `update`보다 저렴함
++         `lazySet`입니다. 단일 생산자 링은 슬롯 쓰기를 게시하고, 그 뒤에 게시된 인덱스를 보는
++         읽는 쪽이 그 쓰기도 본다는 것을 알 수 있습니다. 저장 자체가 게시 지점인 곳에서는
++         `update`를 대신하지 못합니다.
++     entry .swap   `count.swap(n)`: `n`을 저장하고 밀려난 값을 반환함
++     entry .replace   `count.replace(expected, updated)`: 비교 후 설정, 성공하면 참
++     entry .ere   `count.ere(transition)` 또는 `count.ere(n)`: 전이를 적용하고 그것이 밀어낸 값을 반환함
++         전이는 람다 리터럴이며, 컴파일 타임에 그 모양을 살핍니다. 값을 주는 `ere(n)`은
++         `getAndSet`입니다. `since(n)`은 없습니다. 자기 인자를 반환할 뿐일 것이고, 이전 값이
++         필요 없는 설정은 `count() = n`이기 때문입니다.
++     entry .since   `count.since(transition)`: 전이를 적용하고 그것이 설치한 값을 반환함
++         `_ + 1`은 `incrementAndGet`으로, `_ + n`은 `addAndGet`으로, `_ - 1`과 `_ - n`은 그
++         감소 쌍둥이로, 그 밖의 모양은 비교 후 설정 루프로 컴파일됩니다.
++   entry .Long   `AtomicLong` 위의 원자적 64비트 정수
+
+% 1 1 0 0fe143539f3e5e7c002a620471aea7be
+
+@ 0 13 0 05ec850c25ee5a0f05865cff5bc5ba33
++         `Long`을 위한 `Atomic.Int`입니다. `Atomic.Long(initial)` 또는 `Atomic.Long()`으로
++         만들며, 같은 연산과 같은 컴파일 타임 전이 모양 인식을 가집니다(`AtomicLong`의
++         인트린식에 이릅니다).
++     entry .apply   `Atomic.Long(initial)`은 셀을 만들며 기본값은 0에서 시작함; `tally()`는 셀을 읽음
++         이름을 공유하는 두 오버로드입니다. 새 `AtomicLong` 위의 컴패니언 생성자와, 휘발성
++         읽기인 확장 `tally()`입니다.
++     entry .update   `tally() = n`: `Atomic.Long`에 대한 휘발성 저장
++     entry .publish   `tally.publish(n)`: `Atomic.Long`에 대한 릴리스 저장(`lazySet`)
++     entry .swap   `tally.swap(n)`: `Atomic.Long`에 값을 저장하고 밀려난 값을 반환함
++     entry .replace   `tally.replace(expected, updated)`: `Atomic.Long`에 대한 비교 후 설정, 성공하면 참
++     entry .ere   `Atomic.Long`에 전이를 적용하고(또는 값을 저장하고) 밀려난 값을 반환함
++     entry .since   `Atomic.Long`에 전이를 적용하고 설치된 값을 반환함
++   entry .Bool   `AtomicBoolean` 위의 원자적 플래그
+
+% 1 1 0 0bdcc34ee306918d01163f3a30141214
+
+@ 0 4 0 16df0113ec22e9b70e05953d33b40090
++         `Atomic.Bool()`은 `false`에서 시작합니다. 일회성 관용구는 `flag.ere(true)`입니다. 이
++         호출은 플래그를 올린 호출자에게 정확히 한 번 `false`를 반환하고, 이후의 모든 호출자에게는
++         `true`를 반환하므로, "내가 그것을 닫은 호출이다"가 하나의 표현식이 됩니다.
++         `since(!_)` 같은 전이는 비교 후 설정 루프로 부정합니다.
+
+% 2 1 0 0da895482ad0bd9a1b93ed8442633c08
+
+% 3 1 0 1c2c223ed9a0c2f71c19a364ec7ae342
+
+% 0 1 0 1449b0ea9937b38403da538dc7ec23a8
+
+% 0 1 0 1a4098cbdfc392980c0f6370d3184778
+
+% 1 1 0 0bf62a7edaf768a919046265850c5a9c
+
+@ 0 12 0 1f2145f915323e820cb9719c05f46367
++     entry .apply   `Atomic.Bool(initial)`은 플래그를 만들며 기본값은 `false`; `flag()`는 플래그를 읽음
++         이름을 공유하는 두 오버로드입니다. 새 `AtomicBoolean` 위의 컴패니언 생성자와, 휘발성
++         읽기인 확장 `flag()`입니다.
++     entry .update   `flag() = state`: `Atomic.Bool`에 대한 휘발성 저장
++     entry .publish   `flag.publish(state)`: `Atomic.Bool`에 대한 릴리스 저장(`lazySet`)
++     entry .swap   `flag.swap(state)`: `Atomic.Bool`에 상태를 저장하고 밀려난 상태를 반환함
++     entry .replace   `flag.replace(expected, updated)`: `Atomic.Bool`에 대한 비교 후 설정, 성공하면 참
++     entry .ere   `Atomic.Bool`에 전이를 적용하고(또는 상태를 저장하고) 밀려난 상태를 반환함
++         `flag.ere(true)`는 일회성 관용구입니다. 플래그를 올린 호출자에게 정확히 한 번 `false`를
++         반환합니다.
++     entry .since   `Atomic.Bool`에 전이를 적용하고 설치된 상태를 반환함
++   entry .Ref   `AtomicReference` 위의 원자적 참조 셀
+
+% 1 1 0 09c891f07df23fd31444a7cbc8a18228
+
+@ 0 8 0 14d20cb68a302df515ee98ba06da55e4
++         `Atomic.Ref(initial)`은 어떤 값이든 담습니다. `Atomic.Ref.vacant[value]`는 `Unset`에서
++         시작하는 `Atomic.Ref[Optional[value]]`입니다. 읽기에는 `nn`이 결코 필요 없고, 빈 셀은
++         예외를 던지지 않고 `Unset`으로 읽힙니다. 전이 `ere`와 `since`는 람다 리터럴을 받으며,
++         이 람다는 값의 메서드를 호출하거나, 값으로부터 생성하거나, 값에 매칭해 다시 만들 수
++         있습니다. 리터럴이 아니라 함수 *값*인 전이는 `revise`를 거칩니다. `value` 자체가 함수
++         타입이면 `ere`의 값 오버로드를 선택할 수 없으므로(컴파일러가 전이 오버로드로 확정합니다),
++         함수는 `cell() = f`로 저장하십시오.
+
+% 2 1 0 0dd94f17147d8a5903a102f2a8f97db2
+
+% 3 1 0 06bda2d6236ee4981a1d92a01d76e23a
+
+% 0 1 0 022035ece1c06dca0edc8fd2b9bbe1d3
+
+% 0 1 0 145b450f0b53bbd71eceae55c8cb5817
+
+% 0 1 0 0c60cf9924ea869b109add0f445d0e85
+
+% 0 1 0 0348b235305e69f508f8bd169233dae0
+
+% 1 1 0 0cc62cab9aa7a1b2029dd26dceb1d58d
+
+@ 0 17 0 17284737de3bbf741af1fc222d4d05eb
++     entry .apply   `Atomic.Ref(initial)`은 `initial`을 담은 셀을 만듦; `cell()`은 셀을 읽음
++         이름을 공유하는 두 오버로드입니다. 새 `AtomicReference` 위의 컴패니언 생성자와, 확장
++         `cell()`입니다. 후자는 `nn`이 필요 없고 `Unset`을 담은 셀에서도 예외를 던지지 않는 휘발성
++         읽기입니다.
++     entry .vacant   `Atomic.Ref.vacant[value]`: 처음에는 값이 없는 `Ref[Optional[value]]`
++     entry .update   `cell() = value`: `Atomic.Ref`에 대한 휘발성 저장
++     entry .publish   `cell.publish(value)`: `Atomic.Ref`에 대한 릴리스 저장(`lazySet`)
++     entry .swap   `cell.swap(value)`: `Atomic.Ref`에 값을 저장하고 밀려난 값을 반환함
++     entry .replace   `cell.replace(expected, updated)`: 참조 동등성에 의한 비교 후 설정, 성공하면 참
++     entry .ere   `Atomic.Ref`에 전이를 적용하고(또는 값을 저장하고) 밀려난 값을 반환함
++     entry .since   `Atomic.Ref`에 전이를 적용하고 설치된 값을 반환함
++     entry .revise   리터럴이 아닌 함수 값인 전이를 적용하고, 설치된 값을 반환함
++         매개변수로 넘겨받은 함수처럼 모양을 살필 수 없는 전이를 위한 탈출구입니다. 비교 후
++         설정 루프를 실행하므로 경합 중에 전이가 다시 실행될 수 있으며, 따라서 전이는 순수해야
++         합니다. 같은 참조를 반환하는 전이는 쓰지 않고 끝납니다.
++   entry .Ints   `AtomicIntegerArray` 위의, `Ordinal`로 인덱싱되는 32비트 정수의 원자적 배열
+
+% 1 1 0 0ca37f84d72ff5520ca6aa627d8d8231
+
+@ 0 13 0 0e05a79dad0fd8e80f23866bbdc83cdf
++         `Atomic.Ints(size)`는 모두 0이며, 슬롯은 평범한 `Int`로 읽힙니다. 새로 생긴 0은 값이지
++         부재가 아닙니다. 슬롯은 Soundness의 모든 인덱스가 그렇듯 `Ordinal`로 주소 지정됩니다.
++         마스크된 링 인덱스는 구성상 범위 안에 있으므로 서수는 한정되지 않습니다. 슬롯별
++         `ere`/`since`는 없습니다. 배열은 게시하고 읽을 뿐입니다.
++     entry .apply   `Atomic.Ints(size)`는 0으로 채운 배열을 만듦; `ints(ordinal)`은 슬롯을 읽음
++         이름을 공유하는 두 오버로드입니다. 새 `AtomicIntegerArray` 위의 컴패니언 생성자와,
++         슬롯의 휘발성 읽기인 확장 `ints(ordinal)`입니다.
++     entry .countable   `size`를 위한 `Atomic.Ints`의 크기
++     entry .update   `ints(ordinal) = n`: `Atomic.Ints`의 슬롯에 대한 휘발성 저장
++     entry .publish   `ints.publish(ordinal, n)`: `Atomic.Ints`의 슬롯에 대한 릴리스 저장
++     entry .swap   `ints.swap(ordinal, n)`: `Atomic.Ints`의 슬롯에 저장하고 밀려난 값을 반환함
++     entry .replace   `ints.replace(ordinal, expected, updated)`: `Atomic.Ints`의 슬롯에 대한 비교 후 설정
++   entry .Longs   `AtomicLongArray` 위의, `Ordinal`로 인덱싱되는 64비트 정수의 원자적 배열
+
+% 1 1 0 1c8d716a694f36be158217b508cadc6c
+
+@ 0 10 0 153e8d92ecd046531651a73e684b59e4
++         `Long` 슬롯을 위한 `Atomic.Ints`입니다.
++     entry .apply   `Atomic.Longs(size)`는 0으로 채운 배열을 만듦; `longs(ordinal)`은 슬롯을 읽음
++         이름을 공유하는 두 오버로드입니다. 새 `AtomicLongArray` 위의 컴패니언 생성자와,
++         슬롯의 휘발성 읽기인 확장 `longs(ordinal)`입니다.
++     entry .countable   `size`를 위한 `Atomic.Longs`의 크기
++     entry .update   `longs(ordinal) = n`: `Atomic.Longs`의 슬롯에 대한 휘발성 저장
++     entry .publish   `longs.publish(ordinal, n)`: `Atomic.Longs`의 슬롯에 대한 릴리스 저장
++     entry .swap   `longs.swap(ordinal, n)`: `Atomic.Longs`의 슬롯에 저장하고 밀려난 값을 반환함
++     entry .replace   `longs.replace(ordinal, expected, updated)`: `Atomic.Longs`의 슬롯에 대한 비교 후 설정
++   entry .Refs   `AtomicReferenceArray` 위의 참조의 원자적 배열, 슬롯은 `Optional`
+
+% 1 1 0 179fd5ba3e878c0b050fe0308b0162f0
+
+@ 0 12 0 178e8fb8bfdf4c8c078bec5728b0e217
++         `Atomic.Refs[value](size)`는 모든 슬롯이 null인 채로 시작하며, null은 부재이므로 슬롯은
++         `Optional[value]`로 읽힙니다. 값을 주어 생성하는 `Atomic.Ref`, 그리고 새 슬롯이 실제
++         0을 담는 `Atomic.Ints`와의 정직한 차이입니다.
++     entry .apply   `Atomic.Refs[value](size)`는 `Unset` 슬롯들의 배열을 만듦; `refs(ordinal)`은 슬롯을 읽음
++         이름을 공유하는 두 오버로드입니다. 새 `AtomicReferenceArray` 위의 컴패니언 생성자와,
++         슬롯을 `Optional`로 읽는 휘발성 읽기인 확장 `refs(ordinal)`입니다.
++     entry .countable   `size`를 위한 `Atomic.Refs`의 크기
++     entry .update   `refs(ordinal) = value`: `Atomic.Refs`의 슬롯에 대한 휘발성 저장
++     entry .publish   `refs.publish(ordinal, value)`: `Atomic.Refs`의 슬롯에 대한 릴리스 저장
++     entry .swap   `refs.swap(ordinal, value)`: `Atomic.Refs`의 슬롯에 저장하고 밀려난 값을 반환함
++     entry .replace   `refs.replace(ordinal, expected, updated)`: `Atomic.Refs`의 슬롯에 대한 비교 후 설정
+
+@ 0 1 0 04816ad0f54d8e800f8a880c7f47a297
++ entry .atomicMacros   `Atomic`의 `ere`와 `since` 뒤에 있는 매크로들
+
+% 1 1 0 084d776bf2d1b7bd1fc0dcbf20f20f01
+
+% 2 1 0 00dfd8b54083fa0309b9529b6210510e
+
+@ 0 7 0 19e9353139b0d6d208ca4f6f3dbc60d9
++       직접 사용하지 않습니다. `int`, `long`, `bool`, `ref` 각각은 전이 람다의 트리를 살펴,
++       알아본 모양(`_ + 1`, `_ + n`, `_ -
++       n`, 상수)에는 JDK 인트린식을, 그 밖에는 비교 후 설정 루프를 내보냅니다.
++   entry .int   `Atomic.Int`를 위한 전이 매크로
++   entry .long   `Atomic.Long`을 위한 전이 매크로
++   entry .bool   `Atomic.Bool`을 위한 전이 매크로
++   entry .ref   `Atomic.Ref`를 위한 전이 매크로
+
+@ 0 1 0 0640e67a1a0a4f3d1de13466b8ccbdbd
++ entry .Mutex   블록에 적용하는 재진입 가능 락: `mutex { … }`
+
+% 1 1 0 16e42be15f35253300d97a6e148fb711
+
+@ 0 4 0 0812debe9f80734a08f86c143f9f4e35
++       `Mutex()`는 `ReentrantLock`을 감싸며, `mutex(block)`(또는 `mutex { … }`)은 락을 쥔 채로
++       블록을 평가하고 `finally`에서 놓습니다. 인라인이므로 잠금과 해제가 호출자 자신의 코드에서
++       블록을 둘러쌉니다. 공유된 값 하나에는 대개 `Atomic` 셀이 더 나은 도구이며, 뮤텍스는 여러
++       값의 복합 갱신을 지킵니다.
+
+% 2 1 0 0f4d4ade3289f6591c18ff5aca4c17bf
+
+% 3 1 0 07617115dcc9822103293bc8fd279189
+
+% 0 1 0 1cf25415ae0c32120f588b88a2f5a623
+
+% 0 1 0 0c9cbf5569f970fd11ccbe39a8d822ad
+
+% 0 1 0 195a7b970357a109140e6b1ac076e00f
+
+% 0 1 0 1e39f3ecdfe692b203942c6fa86ef8df
+
+% 0 1 0 15274bd2d2fb60900e28604476a74d4c
+
+% 1 1 0 138cd4ede8903603036194847041de9d
+
+@ 0 1 0 06504564d8f726cd1d55a9cee9cc0224
++   entry #apply   락을 쥔 채로 블록을 평가함
+
+@ 0 1 0 045859e7a46faa291daba2ab5e17a72d
++ entry .Scoped   블록이 실행되는 동안 현재 스레드에 묶인 값
+
+% 1 1 0 12a531e7a514acd80a832658adbab568
+
+@ 0 5 0 1cfb5696d96867a30dfe45995e354b85
++       `Scoped[value]()`는 블록이 바인딩하기 전까지 `Unset`으로 읽히는 스레드 로컬 슬롯입니다.
++       `scoped(v) { … }`는 그 스레드에서 `scoped()`가 `v`를 읽는 상태로 블록을 평가하고, 이후
++       (블록이 예외를 던지더라도) 이전 바인딩을 복원하며, 이전 바인딩이 없었으면 항목을 아예
++       제거하므로 풀에 속한 스레드에는 아무것도 남지 않습니다. 다른 스레드는 자기 바인딩이나
++       `Unset`을 봅니다.
+
+% 2 1 0 09f0cca1c5e7f2c21c9b492666163c84
+
+% 3 1 0 07da46be87f1d6751b21f9a6bea82e86
+
+% 0 1 0 1e58d17b98f6428c06d5097c94b95b2b
+
+% 0 1 0 123b91b84131b0041e051e580f5e8f9a
+
+% 0 1 0 0b5d706242d70f20187b997da26875fa
+
+% 0 1 0 0b914abfa22fdc110ce8045df43b1eeb
+
+% 0 1 0 108ee56ed1634a4d14d452da40a04c76
+
+% 1 1 0 1fc129b90ab4ea641fd9f9fc6bfbb209
+
+@ 0 2 0 137f7505487c237516886b9b5e7a9e26
++   entry .apply   `Scoped[value]()`: 바인딩되지 않은 새 슬롯
++   entry #apply   `scoped()`: 현재 바인딩, 또는 `Unset`; `scoped(v)(block)`: 블록 동안 바인딩함
+
+@ 0 1 0 0372e44ba7bd825e1567730559190f2f
++ entry .Loop   한 작업에서 실행되고 다른 작업에서 멈추는, 멈출 수 있는 반복
+
+% 1 1 0 0abaab00ea63c1aa0f61e939ece2e53d
+
+@ 0 6 0 19d26cbf037d756a16febb29f9c40c0c
++       `Loop`는 상태가 `Active`인 동안 반복을 되풀이하여 실행하며, 어느 스레드에서든 `stop()`을
++       호출하면 `Stopping`으로 옮겨 가므로 진행 중인 반복은 끝나고 다음 반복은 시작되지 않습니다.
++       그런 다음 `run()`이 `Finished`로 표시합니다. `loop { … }`로 만들어 작업에 넘깁니다.
++       소켓 서버의 수락 루프, 파일 시스템 감시자의 폴링 루프가 그 예입니다. 반복은 작업에서
++       실행되고 다른 곳에서 멈추므로, 공유된 케이퍼빌리티만 캡처할 수 있습니다.
+
+% 2 1 0 029cb7de0739365d14844bf9d4a61289
+
+% 3 1 0 1b8dc8fdb216293c119a4dd8122894e7
+
+% 0 1 0 12e7a1af61532d821d99b1d4839e2cd2
+
+% 0 1 0 184a57e8ae288e4c15326d3086c7db3a
+
+% 0 1 0 17793854676f27431624b5d409e82b2c
+
+% 0 1 0 111a1327fe7e0a651c0519a6dd33095d
+
+% 1 1 0 1b4f5f311c6f48150e7429acfbc42c61
+
+% 0 1 0 1adc9ff2c6cffdb30ab39540f9dea883
+
+@ 0 6 0 17e9a1e21339c9a90146d4fc6729269f
++   entry .State   루프의 수명 주기: `Active`, `Stopping`, `Finished`
++       루프가 차례로 거치는 세 상태의 열거형입니다. `stop()`이 호출될 때까지는 `Active`,
++       진행 중인 반복이 끝날 때까지는 `Stopping`, `run()`이 반환하면 `Finished`입니다.
++   entry #stop   현재 반복이 끝난 뒤 루프에 멈추라고 요청함
++   entry #run   루프가 멈출 때까지 반복을 실행한 뒤, 끝났다고 표시함
+
+@ 0 4 0 10d463f105a5484c09d8515b004fd044
++ entry .loop   `loop { … }`: 반복이 블록인 `Loop`
++     효과들의 블록으로 `Loop`를 만들며, 루프 자신의 새 케이퍼빌리티는 생성 시점에 흡수되므로
++     순수한 상태에 대한 루프는 순수한 값입니다. 블록은 `Durable`(공유된) 케이퍼빌리티만
++     유지할 수 있습니다.
+
+@ 0 1 0 0313d76eb178a97e09387fc1cb72e77d
++ entry .Exit   프로세스 종료 상태: `Exit.Ok` 또는 `Exit.Fail(status)`
+
+% 1 1 0 06da261918e6d21c03f1dfb13bfc04dd
+
+@ 0 4 0 1b7568c8bb74ff800c128b99099478d3
++       명령줄 프로그램이 반환하는 결과입니다. `Exit.Ok`는 상태 0이고 `Exit.Fail(n)`은 0이 아닌
++       상태입니다. `Exit(n)`은 정수를 분류하고, `exit()`는 정수를 다시 읽습니다. `Exit`는
++       `Termination`이므로, 애플리케이션의 본문은 이것을, 또는 `Exit`와 자체 `Status` 객체의
++       유니언을 반환할 수 있습니다.
+
+% 2 1 0 1c6b53688db445ad15d077d3fa384d85
+
+% 3 1 0 1e87b49d03bee75313021e9d040c89ea
+
+% 0 1 0 01ef92540632a28b06061b7850d6c257
+
+% 0 1 0 17b1dbdf15c105141e933ff2000f370b
+
+% 0 1 0 0ce71e360264ba7406e51e02a77d60cb
+
+% 1 1 0 14807d7a640e3a500a83b6620a9ae9e7
+
+% 0 1 0 1208ee3fec2e3c3b0b4d18276ec4ab13
+
+@ 0 4 0 0aab3656d3b0b3100ed9fbbd80591ced
++   entry .apply   `Exit(status)`: 0이면 `Ok`, 그렇지 않으면 `Fail(status)`
++   entry #exit   종료 그 자체, 그 `Termination`으로서
++   entry #apply   `Int`로 나타낸 상태: `Ok`이면 0
++   entry #terminate   이 상태로 JVM을 종료하며, 결코 반환하지 않음
+
+@ 0 1 0 1e115e60be7a06cd14c8fcbdcfc2e67a
++ entry .Termination   프로세스의 종료 상태를 결정할 수 있는 모든 것
+
+% 1 1 0 1ddd8f0e3a45a7e81cafb58cf6f6e8f1
+
+@ 0 6 0 12cbb6b14d82859f1ef7cdfd0c991b35
++       애플리케이션의 결과가 구현하는 트레이트입니다. `exit`는 그것이 어느 `Exit`에 대응하는지를
++       말합니다. `Exit`는 가장 단순한 `Termination`입니다. 이름 붙은 결과가 여럿인 프로그램은
++       이를 확장하는 `Status` 객체들을 선언하고 그 유니언을 반환하며, CLI 장치는 이를 기록해
++       도움말 트리가 명령이 끝날 수 있는 상태들을 나열할 수 있게 합니다. 종료는 순수하므로
++       (`scala.caps.Pure`를 확장합니다) 살아 있는 케이퍼빌리티를 결코 담을 수 없습니다.
++   entry #exit   이 결과가 대응하는 `Exit`
+
+@ 0 1 0 1cee08f40865eaf90743017af3aa4ffe
++ entry .Dynamical   타입 없는 데이터 값에 대한 `scala.Dynamic` 필드 접근의 소거된 허가
+
+% 1 1 0 16c538298a15cd98096a84c162267109
+
+@ 0 6 0 19f65bf1dea209de0ef087b6c9c09b02
++       `Json`, `Yaml`, `Cbor`, `Tel` 같은 형식은 동적 멤버 접근(`json.
++       server.port`)을 `(? >: Json) is Dynamical`로 게이트하므로, 허가는 그 형식 하나에만
++       (`Json is Dynamical`, 형식의 `dynamicAccess` given이 제공), 형식들의 유니언에, 또는 모든
++       형식에(`Any is Dynamical`) 주어집니다. 봉인되고 소거되어 있어 그 값은 결코 존재하지
++       않으며, 블록 안에서 하나를 발행하는 유일한 방법은 `dynamically`입니다.
++       `rudiments.core`에 들어 있습니다.
+
+% 1 1 0 0b6de20d60f9fb960acd6b67489417c5
+
+% 0 1 0 0658c764e3175f4a06f97efe16a29e92
+
+@ 0 1 0 0cc969d430c446c6194a9fafee395cd9
++ entry .Dynamically   `Dynamical` 허가의 블록 형태: `Dynamically[data](block)`
+
+% 1 1 0 1507d40b315cc10314d09ff9f8f866b8
+
+@ 0 4 0 037ba256dbf25ccd0dd881ac451aa3fb
++       `Dynamically`는 객체 `Dynamically[Any]`이고, `Dynamically[-data]`는 소거된
++       `(? >: data) is Dynamical`을 스코프에 둔 채로 블록을 평가하는 `apply`를 가진 반공변
++       클래스입니다. 반공변이므로 그 객체는 모든 `data`에 대해 `Dynamically[data]`이며,
++       타입 인자 없는 `dynamically`는 `Any`로 추론됩니다. `dynamically`를 통해 사용합니다.
+
+% 1 1 0 0e6d92f61ad7aa1e13251c25c8c305df
+
+@ 0 1 0 117d35886f44fbcf0010892b420fc7b0
++   entry #apply   허가를 스코프에 둔 채로 블록을 평가함
+
+@ 0 5 0 0cdb9462870f37260365d2b9c72b16b0
++ entry .dynamically   `dynamically[Json] { … }`: 블록에 대해 동적 멤버 접근을 허가함
++     `dynamically[Json]`은 블록 안에서 JSON에 한해 `json.field.subfield`를 허용합니다. 유니언
++     `dynamically[Json | Yaml]`은 여러 형식을 포괄하고, 타입 인자 없는 `dynamically`는 동적
++     접근을 가진 모든 형식을 포괄합니다. 허가는 소거되므로 블록에 드는 비용은 없습니다.
+
+% 2 1 0 042ecf57b77db2a20ca511bd779ef599
+
+% 3 1 0 1a7d906e53c5afb9149a0a47d4f82030
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1ae140ed179c925e18b873aa83aad471
+
+% 0 1 0 1ed4604c5ef2be1e199ad00fc1ecf803
+
+% 0 1 0 13caeacfdbf3766116109151311a4743
+
+% 1 1 0 0f7b1c99eb2b76e709b79e2d2d3c29fd
+
+@ 0 1 0 1aab3a156b051d250d9469dedcacd0b0
++ entry .Defaulting   아무것도 제약하지 않을 때 타입 매개변수가 어떤 타입으로 기본 설정된다는 증거
+
+% 1 1 0 12cd904e032267ed0908b436abc840c4
+
+@ 0 6 0 17e0a4815f7f511801dbecf1f8ff1ac9
++       `topic is Defaulting to Text`는 소거된 given으로, `topic`이 추론되었으면 컴패니언의
++       인스턴스를 통해 그 자신으로 해석되고, 제약 없이 남았으면 우선순위가 낮은
++       `Defaulting2` 인스턴스가 기본값으로 해석합니다. `Flag[topic](name)` 같은 팩토리는 이를
++       사용하여, 타입 인자 없는 `Flag(t"jobs")`는 `Flag of Text`를, `Flag[Int](t"jobs")`는
++       `Flag of Int`를 내놓게 합니다. 트레이트는 봉인되어 있고 값이 없으며, 두 given 모두
++       소거됩니다.
+
+% 0 1 0 0ba0ec54b13fc04f0328123cc87aa0a1
+
+@ 0 1 0 0f148883810fa9830431a5150da1d6e8
++ entry .Defaulting2   제약 없는 매개변수를 기본값으로 해석하는 대체 `Defaulting` 인스턴스
+
+% 1 1 0 18ec57295348eaeb1192d2cf32acd0d8
+
+% 2 1 0 1f98652ff904c5470153143b36cafb47
+
+@ 0 3 0 08cd066e6b42ef3309a05936766f9246
++       직접 사용하지 않습니다. `Defaulting` 컴패니언의 우선순위가 낮은 부모로, 제약 없는
++       매개변수가 떨어져 닿는 `[value, anything] => value is Defaulting to anything` given을
++       담습니다.
+
+@ 0 1 0 0d55ad1194bea1d414c0f99a9d102337
++ entry .DecimalConverter   `Double`을 텍스트로 렌더링함: 숫자 표시 뒤에 있는 정책
+
+% 1 1 0 0ebc3fcfc513244e14bd85861a6f8641
+
+@ 0 5 0 00cba6dcd494807e1ccd878f0498fcc9
++       `DecimalConverter`에는 메서드가 하나, `decimalize(double): Text`가 있으며, `Findable`
++       컨텍스트 값이므로 소수 렌더링은 스코프에 있는 변환기가 정합니다. Gossamer의
++       `Decimalizer(significantFigures, decimalPlaces, …)`가 설정 가능한 구현이며, 수치
++       `Showable` 인스턴스들이 이를 소환합니다.
++   entry #decimalize   `Double`을 텍스트로
+
+@ 0 5 0 089a2ada8d04d77213aa85ce49f6f59f
++ entry .&   `case A(x) & B(y)`: 하나의 값을 두 추출자에 한꺼번에 매칭함
++     `rudiments.internal`에서 내보내는 추출자 객체로, 그 `unapply`는 검사 대상을 두 번
++     내놓습니다. `value match case AsInt(x) & AsLong(y) => …`는 같은 값에서 첫 추출자로 `x`를,
++     둘째 추출자로 `y`를 바인딩하며, 이것이 없으면 중첩된 매칭이나 가드가 필요합니다.
+
+@ 0 1 0 12fdeff0dd305b5e13d7ea1b051e00a7
++ entry .internal   `Bytes`, `Digit`, `&` 추출자, 그리고 `probe`, `typeName`, `reflectClass` 뒤에 있는 매크로들의 거처
+
+% 1 1 0 047a97f65e431f090d73fff44cf79a35
+
+% 2 1 0 0ecb8edcede973a11c1f788697dd595f
+
+@ 0 4 0 1738b17d2007985f152fad9e0e258470
++       직접 사용하지 않습니다. `Bytes`, `Digit`, `&`는 여기서 `rudiments` 패키지로 내보내지며
++       그 페이지들은 그쪽에 있습니다. `probe`, `name`, `reflectClass`는 매크로 구현입니다.
++   entry .Bytes   불투명한 바이트 수, 물리량으로 다루는 `Long`; `rudiments.Bytes`를 보십시오
+
+% 1 1 0 1a9b1e222bfc3e371042c38a07017433
+
+@ 0 7 0 1d7781037ce087c0189942ec13fe92e6
++         불투명 타입 `Bytes = Long`과 그 생성자, 산술 및 비교 given, 접근자입니다. `rudiments`
++         패키지 아래의 페이지에 전체 설명이 있습니다. 여기의 모든 given은 `Bytes`에 대해 암시적
++         스코프에 있습니다.
++     entry .apply   `Bytes(long)`: `Long`으로부터 만든 바이트 수
++     entry .comparable   바이트 수를 수치로 정렬함
++     entry .zeroic   0바이트, 그래서 바이트 수에 대한 `total`은 0에서 시작하고 그대로 나옴
++     entry .communicable   메시지에서 바이트 수를 `n bytes`로 렌더링함
+
+% 0 1 0 07083782653a076f107485ff40107d5f
+
+% 0 1 0 1a270c8aea0f9abb1dd49c93a3e39aa2
+
+% 0 1 0 025466a3b94dbb861d5cc6bafa37a607
+
+% 0 1 0 0e97f2d9ca1546e80070c4b1831cb087
+
+% 0 1 0 033b7aaa1bbd0cf80ca85a3c69ff0d48
+
+@ 0 4 0 14d8a8d333e7b0f207eab40d8341e365
++     entry .divisible2   `Bytes / Bytes`, `Double` 비율로
++     entry .long   `bytes.long`: 개수를 `Long`으로
++     entry .text   `bytes.text`: 개수를 텍스트로, `1024 bytes`
++   entry .Digit   불투명한 10진 숫자, `0 | 1 | … | 9`; `rudiments.Digit`를 보십시오
+
+% 1 1 0 04c58a93a8eec80e1594dd64f375fe7e
+
+@ 0 6 0 1471aae313909061149c930c86c91933
++         불투명 타입 `Digit`와 그 생성자들입니다. 접근자 `int`와 `char`는 `internal`에서 그
++         옆에 선언된 확장입니다.
++     entry .apply   `Digit('7')` 또는 `Digit(7)`: 문자나 정수로부터 만든 숫자, 또는 `Unset`
++   entry .int   `digit.int`: `Digit`를 `Int`로
++   entry .char   `digit.char`: `Digit`를 `Char`로, `'0'`부터 `'9'`까지
++   entry .&   쌍둥이 추출자; `rudiments.&`를 보십시오
+
+% 1 1 0 1a35a4c181b1f7dd009fda63efe155f2
+
+@ 0 6 0 18ce72b28632ce640fec4fa8c4608179
++         `unapply`가 검사 대상을 두 번 반환하는 객체로, `case A(x) & B(y)`가 하나의 값을 두
++         추출자에 매칭하게 합니다.
++     entry .unapply   검사 대상을 자기 자신과 짝지어 내놓으며, 항상 일치함
++   entry .probe   `probe[T]` 뒤에 있는 매크로: 타입의 이름과 함께 중단함
++   entry .name   `typeName[T]` 뒤에 있는 매크로
++   entry .reflectClass   `reflectClass[T]` 뒤에 있는 매크로
+
+@ 0 2 0 0cc36c0e91d4b989105ffaab0c6d1950
++ entry .Traversable   `murmuration`에서 다시 내보냄: 요소 단위로 순회할 수 있는 모든 것의 타입클래스
++     `import rudiments.*`는 컬렉션 타입클래스들을 하나의 표면으로 드러내므로, `Traversable`,
+
+% 0 1 0 11ecae477f004f2f10db00b66b79f9f5
+
+@ 0 40 0 0110ea6feb3dc01313e13c71448f526a
++     `Intersectable`, `Iterator`, `SortAlgorithm`이 그 위에 작성된 연산들과 함께
++     `murmuration`에서 여기로 내보내집니다. 각각의 전체 설명은 `murmuration` 페이지에 있습니다.
++     `Ordinal`이나 `Optional`이 필요한 연산(`each`, `seek`, `where`, `head`, …)은 `rudiments`
++     자체에 선언되어 있습니다.
++ entry .Reshapable   `murmuration`에서 다시 내보냄: 변환된 요소들로 컬렉션을 그 자신의 모양으로 다시 만듦
++ entry .Mappable   `murmuration`에서 다시 내보냄: `map` 뒤에 있는 값 매핑 타입클래스
++ entry .Reversible   `murmuration`에서 다시 내보냄: `reverse` 뒤에 있는 타입클래스
++ entry .Inclusive   `murmuration`에서 다시 내보냄: `has` 뒤에 있는 소속 타입클래스
++ entry .Convertible   `murmuration`에서 다시 내보냄: 요청한 모양으로의 변환, `to[Form]` 뒤에 있음
++ entry .Keyed   `murmuration`에서 다시 내보냄: 키와 값을 가진 컨테이너, `keys`와 `values` 뒤에 있음
++ entry .Intersectable   `murmuration`에서 다시 내보냄: `intersect`와 `except` 뒤에 있는 집합 대수 타입클래스
++ entry .SortAlgorithm   `murmuration`에서 다시 내보냄: `sortingAlgorithms`에서 고르는 정렬 알고리즘
++ entry .Iterator   `murmuration`에서 다시 내보냄: 끝에서 `next()`가 `Iterator.Exhausted`를 내놓는 일회성 순회
++ entry .reverse   `murmuration`에서 다시 내보냄: 요소들을 역순으로
++ entry .has   `murmuration`에서 다시 내보냄: 컬렉션이 값을(`Map`이면 그 키를) 담고 있는지 여부
++ entry .map   `murmuration`에서 다시 내보냄: 각 요소(`Map`이면 그 값)를 모양을 보존하며 변환함
++ entry .remap   `murmuration`에서 다시 내보냄: 각 요소(`Map`이면 그 쌍)를 새 모양으로 변환함
++ entry .bind   `murmuration`에서 다시 내보냄: 모나드 bind, 각 요소를 컬렉션으로 바꾸어 평탄화함
++ entry .flatMap   `murmuration`에서 다시 내보냄: `for` 컴프리헨션이 디슈가링되는 이름으로 부른 `bind`
++ entry .filter   `murmuration`에서 다시 내보냄: 술어를 만족하는 요소들; `filterNot`은 없음
++ entry .withFilter   `murmuration`에서 다시 내보냄: `for` 컴프리헨션이 디슈가링되는 가드
++ entry .foreach   `murmuration`에서 다시 내보냄: 각 요소를 방문함; 권장 표기는 `each`
++ entry .exists   `murmuration`에서 다시 내보냄: 어떤 요소가 술어를 만족하는지 여부
++ entry .fold   `murmuration`에서 다시 내보냄: 두 매개변수 람다를 쓰는 왼쪽 접기; 컨텍스트 형태는 `fuse`
++ entry .flat   `murmuration`에서 다시 내보냄: 중첩을 한 단계 평탄화함
++ entry .trace   `murmuration`에서 다시 내보냄: 모든 중간 상태를 남기는 왼쪽 접기
++ entry .excerpt   `murmuration`에서 다시 내보냄: 0부터 세는 두 위치 사이의 요소들
++ entry .group   `murmuration`에서 다시 내보냄: 키에 따라 `Map`으로 묶은 요소들
++ entry .distinct   `murmuration`에서 다시 내보냄: 중복을 제거한 요소들
++ entry .deduplicate   `murmuration`에서 다시 내보냄: 키에 따른 중복을 제거한 요소들
++ entry .zip   `murmuration`에서 다시 내보냄: 두 컬렉션의 요소들을 짝지음
++ entry .batched   `murmuration`에서 다시 내보냄: 일정한 크기의 묶음으로 나눈 요소들
++ entry .span   `murmuration`에서 다시 내보냄: 술어를 만족하지 않는 첫 요소에서 나눔
++ entry .partition   `murmuration`에서 다시 내보냄: 술어를 만족하는 요소들과 나머지로 나눔
++ entry .sweep   `murmuration`에서 다시 내보냄: 부분 함수가 받아들이는 요소들을 변환한 것; 표준 라이브러리의 `collect`
++ entry .keys   `murmuration`에서 다시 내보냄: 키를 가진 컨테이너의 키들
++ entry .values   `murmuration`에서 다시 내보냄: 키를 가진 컨테이너의 값들
++ entry .count   `murmuration`에서 다시 내보냄: 술어를 만족하는 요소의 개수; `count(_ == x)`는 값을 셈
++ entry .intersect   `murmuration`에서 다시 내보냄: 두 집합이 공유하는 요소들
++ entry .except   `murmuration`에서 다시 내보냄: 다른 집합에 없는, 한 집합의 요소들
+
+@ 0 8 0 1db8da0a6c1550a31c5bd8e012685cd6
++ entry .apply   `xs(index)`: 한정된 인덱스로는 요소를 그대로, 그 밖의 인덱스로는 `Optional`로 읽음
++     `concordance` 라이브러리에 들어 있는 보편적인 인덱스 읽기 연산으로, `Applicable` 인스턴스를
++     가진 모든 값에 씁니다. 컬렉션은 `Ordinal`로, `Map`은 키로, `Text`는 `Ordinal`로,
++     `Bijection`은 키로 읽습니다. 컴파일 타임에 인덱스의 타입에 따라 분기합니다.
++     `Operand in xs.type`으로 타입이 매겨진 인덱스, 즉 `confine`, `pick`, `iterate`, `within`,
++     `Surveyor` 또는 `Lattice`가 *바로 이* 값에 대해 이미 검사한 인덱스는 요소에 곧바로 닿고
++     결과는 요소 그대로입니다. 그 밖의 인덱스는 경계 검사를 거치고 결과는 `Optional`입니다.
++     예외를 던질 수 있는 부분적인 읽기는 없습니다.
+
+% 2 1 0 0bbed1313d3f94f40c3136767c4fff5b
+
+% 3 1 0 1e4907700d1960ea0ea7e1ed29420c89
+
+@ 0 1 0 165cce3032208c14078a36fa388354f2
++       label 검사하지 않은 인덱스는 Optional을 읽음
+
+% 1 1 0 0f5001cc97ce698f0f5ccddd076a8807
+
+% 0 1 0 12cc05c723d951d01bf333e3a35bc131
+
+% 0 1 0 1dfe1171c01f57561f68a3d689e24b64
+
+% 0 1 0 107f7ffecd41739112ffb8ca0aae6cd2
+
+% 1 1 0 0b198210f35e050312f221c95b4a9d15
+
+@ 0 1 0 0edb32f1b5639fa10507fa1aae5b864d
++       label confine은 한 번 검사하고 인덱스를 브랜드함
+
+% 1 1 0 17b341a5824ee32c14c90f455e0e94c9
+
+% 0 1 0 0eab6ee4e9c61fca1db8630807488092
+
+% 1 1 0 1413ed0e7f302f1a1d5b86a7b52eeb2a
+
+@ 0 1 0 1c2e6de8db1110b90dae09ea8cf310f6
++       label pick은 검사와 사용을 하나로 합침
+
+% 1 1 0 1b7229d7c2f4bbf612d45228d9cbeed6
+
+% 0 1 0 1f4d3266e3024f14125cf713378f06ba
+
+% 1 1 0 049c9241d174927904f8629326552a40
+
+@ 0 1 0 1a1f468aa1d2b78010da0381d72418e7
++       label iterate는 이미 증명된 인덱스를 건네줌
+
+% 1 1 0 18d8cbf3347d0ebb1c223d3a27135c34
+
+% 0 1 0 0a0e62a455a4b496031624e203295df2
+
+% 1 1 0 00b7dc73c21b93ac062c1aec81b301a2
+
+% 2 1 0 07df9bc68aa19fed13d21e93ee733071
+
+@ 0 7 0 054e39aeb023cc7a16a91acd17428b3e
++     `& Sized[n]`으로 타입이 매겨진 동결된 배열(리터럴 길이의 `Array.fill`, `Array.tabulate`,
++     `Data.fill`, 또는 `sized[n]`)에는 오버로드가 하나 더 있습니다. *리터럴* 서수(`Ter`, `7.z`)는
++     코드가 컴파일될 때 `n`과 비교되므로, 읽기는 그대로 이루어지고 범위를 벗어난 리터럴은
++     컴파일 오류 _the ordinal 3 is beyond the array's proven length of 3_가 됩니다. 변수 서수는
++     `Optional` 경로를 탑니다. `List`에서 머리 너머의 위치는 리스트를 걸어야 하므로
++     `dysasymptotics.linearAccess`가 필요합니다. 와일드카드로 임포트한 `rudiments.*`는 가변
++     `Array^` 자신의 `apply(Int)`를 이것으로 가립니다.
+
+@ 0 4 0 141b705ce1e723dc045b0b064f96343f
++ entry .at   `xs.at(index)`: `xs(index)`와 같은 읽기를 예전 이름으로
++     `apply`와 동일하며(한정된 인덱스로는 그대로, 그 밖에는 `Optional`), 위치 접근을
++     `xs.at(Sec)`로, 키 접근을 `map.at(key)`로 쓰는 코드를 위한 다리로 남아 있습니다.
++     `concordance` 라이브러리에 들어 있습니다.
+
+@ 0 4 0 0803d5decb6f8d2d1aa5bb7bda85b2e4
++ entry .defines   `xs.defines(index)`: 값에 대해 인덱스나 키가 정의되어 있는지 여부
++     `Applicable` 인스턴스를 거치는 `map.defines(key)`와 `xs.defines(ordinal)`, 그리고 표준
++     라이브러리 `scala.collection.Map`에 대한 `map.defines(key)`입니다. `concordance`
++     라이브러리에 들어 있습니다.
+
+@ 0 6 0 0ec98f63a85bc4a1198c56543601359f
++ entry .confine   `xs.confine(index)`: 인덱스를 값에 대해 검사하고 그 값에 브랜드하여 반환함
++     `Optional[Operand in xs.type]`을 내놓습니다. 인덱스가 정의되지 않았으면 `Unset`이고,
++     그렇지 않으면 `xs`에 대해 범위 안에 있다는 증명을 지닌 인덱스 자체이므로, 이어지는
++     `xs(i)`는 그대로 읽히고 두 번째 검사를 하지 않습니다. denominative의 `within`(서수용)을
++     맵 키를 포함한 모든 인덱스 타입으로 일반화합니다. 안정 경로 위의 불변 수신자에 대해
++     건전합니다. `concordance` 라이브러리에 들어 있습니다.
+
+% 2 1 0 07d9c7f33edbdbe114fb3daf56ac3d30
+
+% 3 1 0 03792bc28574b97201a38ca982ef66e1
+
+% 0 1 0 15cf56b2bc02120016b6b20e40e2baaf
+
+% 0 1 0 0da9c637cc4e9b64118a0f91df8eab30
+
+% 1 1 0 1c21d1584739288d11a66d75c481722e
+
+@ 0 5 0 06471e8c5ac7790a0c5ea33c7f8094ab
++ entry .pick   `xs.pick(index)(lambda)`: `confine`과 `let`을 합친 형태
++     검사된 인덱스는 이미 한정된 상태로 람다에 닿으므로, 본문에서 그 인덱스로 `xs`를 읽는
++     것은 그대로 이루어지고, 중간의 `Optional[Operand]`는 만들어지지 않습니다. 결과는
++     `Optional[result]`이며, 인덱스가 정의되지 않았으면 `Unset`입니다. 본문이 요소를 읽기만
++     한다면 `xs(index)`로 이미 충분합니다. `concordance` 라이브러리에 들어 있습니다.
+
+% 2 1 0 1a03d2902deac80906c11fe4cdeaaefd
+
+% 3 1 0 1ec24d7142837f85159868d4d8a287bb
+
+% 0 1 0 0c8ffee8a59f2d47097aa598b759c0af
+
+% 0 1 0 0fde935f94566e1915268c6a871cada3
+
+% 1 1 0 10d16cf69683761f1dd6ca578e403708
+
+@ 0 8 0 1b50183640cfef100ffb23ea3a883160
++ entry .unsafeAttested   호출자의 말을 믿고 인덱스나 구간을 값에 대해 유효하다고 브랜드함
++     `xs.unsafeAttested(index)`는 검사 없는 `confine`입니다. `Unsafe` 토큰 아래에서(그래서 그
++     자리는 `unsafely` 안에 있습니다) `Operand in xs.type`을 곧바로 발행하며, 증명이 프로그램을
++     따라갈 수 없는 두 곳, 즉 매크로의 인용 경계와 인덱스 산술을 위한 것입니다. 블록 형태
++     `xs.unsafeAttested(index) { i => … }`는 증명을 람다 안으로 한정하고,
++     `interval.unsafeAttested(xs)`는 `xs.iterate(range)` 같은 일괄 연산을 위해 `Interval`을
++     증명합니다. 모든 호출 지점에는 경계를 증명하는 구성을 밝히는 주석이 붙습니다. 그 주석이
++     곧 증명입니다. `concordance` 라이브러리에 들어 있습니다.
+
+% 2 1 0 1cd85ead19fdec4703634a9a40e683ad
+
+% 3 1 0 0b0d21502cdd7db105acc32c456e0422
+
+% 0 1 0 11ffb27e0432af721657799d6bedaaa1
+
+% 0 1 0 1ee937620fd36ed00be4b497beef38db
+
+% 0 1 0 04533c7bf32cb0ae13438b2019f825fc
+
+% 0 1 0 1f4851f735ca7cdf1d5f6948c7c02ac4
+
+% 1 1 0 10cd1a69ef614cbe000df8a84294e013
+
+@ 0 7 0 06ee487203d6dc1a042a835f87ce92f3
++ entry .sized   `xs.sized[n]`: 값의 길이를 한 번 검사하고, 그것을 `& Sized[n]`으로 기록함
++     `Array(1, 2, 3, 4).sized[4]`는 `Optional[xs.type & Sized[4]]`입니다. 길이가 다르면
++     `Unset`이고, 그렇지 않으면 길이를 타입에 실은 그 값이므로, `n`보다 작은 리터럴 서수는
++     그대로 읽히고 그 이상인 것은 컴파일되지 않습니다. 모든 `Countable` 값에 대한, 길이를
++     위한 `occupied`의 대응물입니다. 리터럴 생성자 `Array.fill(n)`, `Array.tabulate
++     (n)`, `Data.fill(n)`도 `n`이 리터럴이면 결과를 같은 방식으로 브랜드합니다(`val` 길이는
++     그렇지 않습니다). `concordance` 라이브러리에 들어 있습니다.
+
+% 2 1 0 1e391b7e6f981cce0093871ceb6ea71a
+
+% 3 1 0 0487f07a08dcdcc41b5524594e013d44
+
+% 0 1 0 0dd65affd32388491946efc95b0b306d
+
+% 0 1 0 0ddc205161ed88c804ef921137450220
+
+% 1 1 0 02b80e8c963a1f210ec0aca89c7b5db2
+
+@ 0 3 0 19985a3640bac60406e8258bab6061c8
++ entry .bijection   `map.bijection`: 표준 라이브러리 맵으로부터 만든 `Bijection`
++     `scala.collection.Map`에 대한 확장으로, 역방향 맵을 함께 만듭니다. `concordance`
++     라이브러리에 들어 있습니다.
+
+@ 0 1 0 0172e50f04b03f921722ee88cce2826c
++ entry .Bijection   양방향으로 읽을 수 있는 일대일 맵
+
+% 1 1 0 164e37163e6dabf21d2add349f16b209
+
+@ 0 5 0 165c070d8d6b2d140c127a940534e803
++       `Bijection(map)`은 표준 라이브러리의 불변 맵과 그 전치를 담으므로, `flip`은 상수 시간에
++       키와 값을 맞바꾸고, `get`은 키로 조회하며, `-`는 키를 그 전치된 항목과 함께 제거합니다.
++       쌍들의 표준 라이브러리 `Map`이자 `Iterable`이며, 키에 대해 `Applicable`이므로
++       `bijection(key)`, `at`, `defines`가 그 위에서 동작합니다. `concordance` 라이브러리에
++       들어 있습니다.
+
+% 2 1 0 1c986bffa397b5451b139bfb6a8b4054
+
+% 3 1 0 123461f1e4b56f6d03aa9fe372f3eba4
+
+% 0 1 0 0e9fce4d71e1a7220bb3be962a0240d7
+
+% 0 1 0 0b7732fb2a9be54817d641b15a116686
+
+% 0 1 0 0a07342b0ce5e2e4021027f5f57f8a3a
+
+% 0 1 0 0b54f2a250c3c0d4103bfd073ff0ae43
+
+% 1 1 0 0668d4f465c1d7800c185bb98c34c544
+
+@ 0 8 0 00d9ce1d073cfd9f13e65ea208297780
++   entry .apply   `Bijection(map)`: 맵으로부터 그 역을 계산해 만든 전단사
++   entry .indexable   `Applicable` 인스턴스: 전단사는 키로 인덱싱함
++   entry #map   정방향 맵
++   entry #transposition   값에서 키로 가는 역방향 맵
++   entry #iterator   정방향 맵의 순서로 나열한 쌍들
++   entry #-   키와 그 전치된 항목을 제거함; 여러 키에 대해 오버로드됨
++   entry #get   키에 있는 값, 표준 라이브러리 `Option`으로
++   entry #flip   두 맵을 공유하는 역 전단사; 두 번 뒤집으면 원래의 것이 됨
+
+@ 0 1 0 06a3f49c55061f620e81c07ce33fc59a
++ entry .Segmentable   `Interval`로 연속된 일부를 떼어 낼 수 있는 값들의 타입클래스
+
+% 1 1 0 101c66efb61c2b961782d5232ec0e0e9
+
+@ 0 16 0 1a88a31abcdbbc310e0ef198bc0be915
++       `value is Segmentable`에는 메서드 `segment(value, interval)` 하나와 결과를 위한 타입
++       멤버 `Segment`가 있습니다. 컬렉션에서는 평범한 컬렉션 타입이고(비어 있지 않은 리스트의
++       부분이 비어 있을 수 있으므로 `Populated` 브랜드는 남지 않습니다), 텍스트 타입에서는 값
++       자신의 타입이며, `Textual`이 이를 고정하므로 스타일이 입혀진 텍스트의 부분은 스타일을
++       유지합니다. 모든 위치 연산 `segment`, `before`, `upto`, `from`, `after`, `keep`,
++       `skip`, `snip`, `tail`이 이 위에 작성되어 있습니다. `List`, `Sequence`, 동결된 배열,
++       표준 라이브러리 `IndexedSeq`, `Text`에 대한 인스턴스는 컴패니언에 있습니다. `Chain`에는
++       일부러 인스턴스가 없습니다. 부분을 잘라 내면 강제 평가가 되기 때문이며, 대신 자체의 지연된
++       `keep`과 `skip`을 가집니다. `concordance` 라이브러리에 들어 있습니다.
++   entry .indexedSeq   표준 라이브러리 `IndexedSeq`, `slice`로
++   entry .frozenArray   동결된 배열, `slice`를 거치지 않고 그 `ClassTag`로 복사함
++   entry .sequence   `Sequence`(모든 하위 타입이므로 브랜드된 리터럴도 해당)를 평범한 `Sequence`로
++   entry .list   `List`(모든 하위 타입)를 평범한 `List`로
++   entry .text   `Text`, `substring`으로, 텍스트의 길이 안으로 잘림
++   entry #Segment   부분의 타입: 평범한 컬렉션, 또는 텍스트 타입 자체
++   entry #segment   값에서 구간 안에 드는 부분
+
+@ 0 1 0 05330b14bd24730715aae296c3cb41d6
++ entry .Appendable   `xs :+ element` 뒤에 있는 타입클래스: 요소 하나만큼 늘리기
+
+% 1 1 0 0012e75db999894a048d28196c1a61cf
+
+@ 0 8 0 07238222d46e03ba1d315551b108bc6c
++       `self is Appendable by element`는 요소 하나를 덧붙입니다. 순서 있는 모양(`List`,
++       `Sequence`, `Chain`, 동결된 배열)에서는 끝에, 끝이 없는 `Set`에서는 원소 추가로
++       덧붙입니다. 컬렉션과 컬렉션의 연결은 symbolism의 `Concatenable`, 즉 `xs + ys`입니다.
++       덧붙이기가 컬렉션 전체를 다시 만드는 인스턴스(`List`와 동결된 배열, 둘 다 O(n))는
++       `Dysasymptotic.LinearSize` 표지를 요구하므로, 리스트에 덧붙이는 파일은
++       `dysasymptotics.linearSize`를 임포트하여 그 사실을 밝힙니다. `Sequence`, `Chain`,
++       `Set`은 게이트 없이 덧붙입니다. 수신자에 대해 하위 타입 매개변수적이므로, 브랜드된
++       비어 있지 않은 리터럴은 브랜드를 유지합니다. `concordance` 라이브러리에 들어 있습니다.
+
+% 2 1 0 0b28ddeffa04e78e1fa8829856e69b15
+
+% 3 1 0 135bce9d30fb33e51b10c93ff860421d
+
+% 0 1 0 0bf87a32fe9bce971e59d6ea8c2a0221
+
+% 0 1 0 11a54c60b13fec2014ffd68bf0f50705
+
+% 0 1 0 11a8e71c5f4441111fd5352b9eddd523
+
+% 0 1 0 0ef2fe39bcbd927401c72a99bdc404e9
+
+% 1 1 0 067ef1e1653b2d940ba9d749d9d9d2b8
+
+@ 0 6 0 16430718bfb4aa9d19f702d706f52d06
++   entry .list   `List`를 복사하여 덧붙임: `linearSize`로 게이트됨
++   entry .sequence   `Sequence`에 덧붙임
++   entry .chain   `Chain`에 지연하여 덧붙임
++   entry .set   `Set`에 요소를 추가함
++   entry .frozenArray   동결된 배열을 다시 만들어 덧붙임: `linearSize`로 게이트됨
++   entry #append   요소 하나를 더한 컬렉션
+
+@ 0 3 0 0dd36966a267d6ce09d42acbf7a73c49
++ entry .:+   `xs :+ element`: `Appendable`을 거쳐 요소 하나를 덧붙인 컬렉션
++     `concordance` 라이브러리에 들어 있습니다. `List`나 동결된 배열에서는 덧붙이기가 선형이므로
++     스코프에 `dysasymptotics.linearSize`가 필요합니다.
+
+@ 0 1 0 138732ab51bf5b970e203833abe07b90
++ entry .Prependable   `element +: xs` 뒤에 있는 타입클래스: 앞쪽으로 요소 하나만큼 늘리기
+
+% 1 1 0 02ab087e25abe6260bb0a01c908f0590
+
+@ 0 8 0 096690c3b3e401bd1c1f0bc9e67dbd6a
++       `Appendable`의 앞에 붙이기 대응물입니다. 앞에 붙이기는 `List`와 `Chain`에서 O(1)이므로,
++       동결된 배열의 재구성만 `Dysasymptotic.LinearSize`로 게이트됩니다. `Sequence`는 게이트
++       없이 앞에 붙입니다. `concordance` 라이브러리에 들어 있습니다.
++   entry .list   `List` 앞에 붙임, `::`처럼
++   entry .sequence   `Sequence` 앞에 붙임
++   entry .chain   `Chain` 앞에 지연하여 붙임
++   entry .frozenArray   동결된 배열을 다시 만들어 앞에 붙임: `linearSize`로 게이트됨
++   entry #prepend   요소 하나를 앞에 둔 컬렉션
+
+@ 0 3 0 00e284b17b7f99c812f2817ce340d8ec
++ entry .+:   `element +: xs`: `Prependable`을 거쳐 요소 하나를 앞에 붙인 컬렉션
++     오른쪽 결합이므로 수신자는 요소이고 컬렉션은 인자입니다. `concordance` 라이브러리에
++     들어 있습니다.
+
+@ 0 1 0 0d573a260a28e23611a6a0683f3bef14
++ entry .Scribe   모든 인덱스가 범위 안에 있음이 증명된, 새 배열에 대한 쓰기 핸들
+
+% 1 1 0 0426eb4f25923b8d0a2c0c02ba6fd498
+
+@ 0 10 0 1165bd5e815f3d8d1c5a6eb23df53069
++       `Scribe[element]`는 한정된 읽기의 쓰기 쪽 대응물입니다. `Array.scribe`나 `Array.collect`가
++       막 할당한 배열에 대한 불투명 핸들로, 쓰기(와 되읽기)를 스크라이브 자신에 브랜드된
++       서수를 통해서만 허용하며(`i: Ordinal in scribe.type`인 `scribe(i) = v`), 자체 커서에서의
++       순차적인 `append`도 허용합니다. 이 덧붙이기는 정확한 크기의 버퍼에서는 끝에서 잘리고,
++       크기가 정해지지 않은 버퍼는 키웁니다. 호출자가 닿을 수 있는 어떤 위치도 범위를 벗어나지
++       않으며, 대여자가 람다가 반환될 때 유일한 쓰기 주체를 거두어 들이므로 결과를 동결하는 데
++       복사가 필요 없습니다. 스크라이브는 `Countable`이므로 한정된 스캔 계열 전체(`iterate`,
++       `spot`, `lead`, `pare`, `retrace`)와 `lattice`를 그 위에 곧바로 쓸 수 있습니다.
++       `concordance` 라이브러리에 들어 있으며, `soundness` 우산 패키지로 내보내지지 않으므로
++       `import rudiments.*`나 `import rudiments.{Scribe, scribe}`를 쓰십시오.
+
+% 2 1 0 111c6b769e9b32ed0374c96dbc6b579b
+
+@ 0 1 0 1b37cbc63d64b0a31268700657abfadb
++       alternative JDK 스트림
+
+% 1 1 0 00cc9ac3f75593f208b44d40daab7ed9
+
+% 0 1 0 099a245f4b461b9f16fea7de35561733
+
+% 0 1 0 0619683095c7ac4f19da1cd620f96cdf
+
+% 0 1 0 0a58d2b91b6ab5220cf3a7042469e024
+
+% 0 1 0 04127fc204e7b6b417b7bd950902f559
+
+@ 0 1 0 1931c8d8ad311abd000202e4559841fc
++       alternative 크기를 정하지 않은 스크라이브
+
+% 1 1 0 0aba5ff1cae5244a0c8c93b7ffc5023f
+
+% 0 1 0 036272047b09ae7515113fb5cb5d34fc
+
+% 0 1 0 03452cd9c32155f319c5a49a3fe63f69
+
+% 0 1 0 1aad5137a790d48a00fa8ec28ca06aec
+
+% 0 1 0 009247110c41171a027d2ad242b06d26
+
+% 0 1 0 1fd9766e21a893991b57463fb451f537
+
+@ 0 1 0 0b5b8cbb6010e0ee074cb62d1cd8f488
++       alternative 크기를 정한 스크라이브
+
+% 1 1 0 12a82291a6605bab02d1b077bf233034
+
+% 0 1 0 0f6de79b4633b4bf16fd96f8e4f8985f
+
+% 0 1 0 0ed0879315885e1516f3aacb226bf176
+
+% 0 1 0 1185ed626bfeebc61c5da7c09b8e0324
+
+% 1 1 0 177a52d428bd207f1fbdee0eaeffd83c
+
+% 2 1 0 0d53e48d12c1f6500baaa334542001b1
+
+@ 0 2 0 10edd69970ec4019018b3fe52f370d75
++       바이트 스크라이브에는 `appendVarint`와 `appendUtf8`도 있으며, 이들은 값 하나 전체를 한
++       번의 용량 검사로 씁니다.
+
+% 0 1 0 1aa8d125363a8a491af3e35f32479ae3
+
+% 0 1 0 0744d36044a6ee7f0f4841d1c2027f33
+
+% 0 1 0 09b47ccc21ac248800fedddb8dbc00cc
+
+@ 0 1 0 13179e2e30221efe13ed7c8816f2be2a
++   entry .Core   스크라이브 뒤에 있는 캐리어: 버퍼와 그 커서
+
+% 1 1 0 16ea6ef1ce25accf01047d5261b75fb5
+
+% 2 1 0 1f98a4512f835cc2115116ae80eaca90
+
+@ 0 27 0 012d8cde5632554d13075f76b8c65c23
++         직접 사용하지 않습니다. 인라인 대여자와 접근자가 호출자의 패키지에서 전개되며 이것을
++         이름으로 불러야 하므로 공개되어 있을 뿐입니다. 타입 없는 버퍼, 덧붙이기 커서 `mark`,
++         그리고 스크라이브가 커지는지 여부를 담습니다.
++     entry #mark   덧붙이기 커서
++     entry #buffer   타입 없는 바탕 배열
++     entry #growable   끝을 넘는 덧붙이기가 버퍼를 키우는지 여부
++   entry .countable   스크라이브의 크기는 그 버퍼의 길이이므로, 한정된 스캔 계열을 그 위에 쓸 수 있음
++   entry .apply   `Scribe(buffer)`는 정확한 크기의 스크라이브를 발행함; `scribe(i)`는 브랜드된 서수에서 되읽음
++       이름을 공유하는 두 오버로드입니다. 컴패니언에서 `Scribe(buffer)`는 가변 JVM 배열을 정확한
++       크기의 스크라이브로 감쌉니다. `Array.scribe`가 쓰는 발행 수단으로, 키우지 않고 잘라
++       냅니다. 스크라이브에 대한 확장으로서 `scribe(i)`는 `i: Ordinal in scribe.type`에 있는
++       요소를 되읽으며, 브랜드가 범위를 증명하므로 경계 검사를 하지 않습니다.
++   entry .varintLength   `Long`의 LEB128 인코딩이 차지하는 바이트 수, 1부터 10까지
++   entry .varintInto   `Long`을 JVM 바이트 배열의 한 위치에 LEB128로 쓰고, 그 다음 위치를 반환함
++   entry .utf8Length   문자열을 인코딩하지 않고 구한 그 UTF-8 인코딩의 길이
++       서로게이트 쌍은 4바이트 시퀀스 하나로, 짝 없는 서로게이트는 JDK 인코더가 대신 넣는
++       `?`의 1바이트로 셉니다.
++   entry .utf8Into   문자열을 JVM 바이트 배열의 한 위치에 UTF-8로 인코딩하고, 그 다음 위치를 반환함
++   entry .update   `scribe(i) = value`: 스크라이브에 브랜드된 서수에 경계 검사 없이 씀
++   entry .append   스크라이브의 커서에 쓰고 커서를 전진시킴: 요소 하나, 동결된 배열 전체, 또는 그 일부 윈도
++       `append(value)`는 요소 하나를 씁니다. `append(array)`는 동결된 배열을 복사합니다. `append(array,
++       from, count)`는 배열의 한 윈도를 복사하며, 더 큰 블록의 일부를 덧붙이는 프레이밍 형식을
++       위한 것입니다. 정확한 크기의 스크라이브에서 끝을 넘는 쓰기는 버려지고, 크기를 정하지 않은
++       스크라이브는 두 배씩 커집니다.
++   entry .mark   `scribe.mark`: 지금까지 스크라이브에 덧붙인 요소의 수
++   entry .place   `scribe.place(array, at)`: 동결된 배열을 브랜드된 위치에 복사해 넣고, 들어간 개수를 반환함
++       복사는 스크라이브의 끝에서 잘리며, 덧붙이기 커서를 움직이지 않습니다.
+
+@ 0 3 0 08a90da4569ad68e085eeed55d103a1b
++ entry .appendVarint   `scribe.appendVarint(long)`: 바이트 스크라이브에 LEB128 varint를 덧붙임
++     1바이트에서 10바이트까지를 한 번의 용량 검사로 씁니다. 128보다 작은 값은 그 자체인 1바이트로
++     덧붙여집니다. `concordance` 라이브러리에 들어 있으며, 우산 패키지로 내보내지지 않습니다.
+
+@ 0 4 0 0d278120dfdc114c0a18d0795efbf6ed
++ entry .appendUtf8   `scribe.appendUtf8(string)`: 바이트 스크라이브에 문자열의 UTF-8 인코딩을 덧붙임
++     중간 배열 없이 버퍼에 곧바로 인코딩하며, ASCII 빠른 경로가 있습니다. 짝 없는 서로게이트는
++     `?`로 인코딩됩니다. `concordance` 라이브러리에 들어 있으며, 우산 패키지로 내보내지지
++     않습니다.
+
+@ 0 8 0 13bbb9591793e5501089c40fe5de3df1
++ entry .scribe   `Array.scribe[element](size)(scribe => extent => …)`: 할당하고, 스크라이브를 빌려주고, 동결함
++     `Array` 컴패니언에 대한 확장으로, `concordance` 라이브러리에 들어 있습니다. 정확히
++     `size`개의 요소로 된 배열을 할당하고, 그 위의 `Scribe`를 그 범위와 함께
++     `Interval in scribe.type`으로 빌려주며(따라서 `scribe.iterate(extent)`와
++     `scribe(i) = v`는 항상 성공합니다), 유일한 작성자인 람다가 반환되면 동결된 배열을
++     반환합니다. `append`로 끝을 넘어 쓴 값은 버려지며 배열이 늘어나지 않습니다. 결과는 언제나
++     정확히 `size` 길이입니다. 요소에 대한 `ClassTag`가 필요합니다. 우산 패키지로 내보내지지
++     않습니다: `import rudiments.scribe`.
+
+% 2 1 0 0028c7f169f53ae91ecddecf0b1bbb86
+
+% 3 1 0 12e4ad49820580fc1adefc3be8980a05
+
+% 0 1 0 131b7078fa788d5914928ff900d90b64
+
+% 0 1 0 1f9fe3a6ba7de5ec033bddc95187970e
+
+% 0 1 0 04f8b52eb7b936ad1da79b3e504ede7e
+
+% 0 1 0 05c71502cccae5ff0e7c3b9d9e770025
+
+% 1 1 0 0e781b5e07af689d018f101451d04c8b
+
+@ 0 9 0 16c709ef2229ed89049b1e5efa369457
++ entry .collect   `Array.collect[element](hint)(scribe => …)`: 블록이 덧붙인 것만으로 정확히 이루어진 배열
++     `Array` 컴패니언에 대한 확장으로, `concordance` 라이브러리에 들어 있습니다. 길이를 미리 알
++     수 없는 결과를 위한, 늘어날 수 있는 대여 함수입니다. 어디서나 `java.io.ByteArrayOutputStream`을
++     꺼내 쓰던 자리를 대신하되, 그 동기화도, 일어날 수 없는 `IOException`도, 호출할 때마다
++     `toByteArray`가 만드는 복사도 없습니다. 스크라이브는 `hint`개(최소 16개)의 요소로 시작해
++     `append`가 요구하는 대로 두 배씩 늘어나며, 버퍼가 정확히 채워졌다면 결과는 복사 없이
++     동결됩니다. 브랜드를 붙일 고정된 범위가 없으므로 람다는 브랜드가 붙은 범위를 받지 않습니다.
++     크기가 정해지지 않은 스크라이브에는 `append`와 `place`로 씁니다. 우산 패키지로 내보내지지
++     않습니다: `import rudiments.collect`.
+
+% 2 1 0 1d7d94b2ff1df95c171b89d64b0efb68
+
+% 3 1 0 0aebc319b3ab30c019350d6b3a3c4633
+
+% 0 1 0 08288b8fd3de9931063f267df82ded5f
+
+% 0 1 0 070f79ed6730c4b40b079fa09f564956
+
+% 0 1 0 144076bb95e49f0d143b1c88125a4853
+
+% 0 1 0 0a71cccc5744238013517f252c16be85
+
+% 1 1 0 0b6381153a2a17ad0748ffd73065a3b6
+
+@ 0 1 0 1e7720f70f91b9f90a025f5b09de267c
++ entry .Scroll   `Int`로 인덱싱되는, 박싱되지 않고 늘어날 수 있는 기본 타입(또는 무엇이든)의 배열
+
+% 1 1 0 0a13d99c00ba95e615c31f75cb20e894
+
+@ 0 8 0 1b3aed103d963c790e52e2d26f5a90a3
++       `Scroll[Int]()`는 표준 라이브러리 `ArrayBuffer[Int]`를 박싱 없이 대체합니다.
++       표준 라이브러리 버퍼의 저장소는 박싱된 참조를 담지만, 구체적인 요소 타입의 스크롤은 기본 타입의
++       JVM 배열을 직접 읽고 쓰므로 `scroll.append(1)`은 `iastore` 하나입니다. 계산된 위치에
++       쓰고 여러 번의 파싱에 걸쳐 재사용되는 디스크립터 빌더와 스타일 스택을 위한 `Scribe`의
++       형제입니다. 공개적으로 생성할 수 있고, `clear`할 수 있으며, `length`에 대해 검사되는
++       일반 `Int`로 인덱싱됩니다(그렇지 않으면 `IndexOutOfBoundsException`). `freeze`는
++       지금까지의 요소를 정확한 크기의 동결된 배열로 내주며 스크롤은 계속 쓸 수 있게
++       남겨 둡니다. `concordance` 라이브러리에 들어 있으며, 우산 패키지로 내보내지지 않으므로
+
+% 0 1 0 03c53e76f862cf6003f9742d9da2ad81
+
+% 2 1 0 1c2f11c2405d91bd1ccdba1ed184833b
+
+% 3 1 0 0bfc9d946f24058813fb39a885db1abb
+
+% 0 1 0 0624148bf54848f9022c856de4aadf66
+
+% 0 1 0 1d1d10126e8c749314788e3bd0d3898b
+
+% 0 1 0 0e3360120345563106df8579c9888a3e
+
+% 0 1 0 062aeb2a0bcb6c3a1c98c4bd2669fa51
+
+% 0 1 0 1d9f3e4dedb9d33201f95ff7bb7ce2ac
+
+% 0 1 0 1918dc4f65d189d116a2fd2fa4b433aa
+
+% 0 1 0 0e143a1317a2e898026eac693ea50cb2
+
+% 0 1 0 1057533327ecb6f213944b7eeb34e82c
+
+% 1 1 0 023533307e7139eb1396d34a052a673f
+
+% 0 1 0 16fabe80158479210589a2063b025141
+
+@ 0 1 0 0d95fdc49f7c80bd01bd411f643a3707
++   entry .Core   스크롤 뒤의 캐리어: 타입 없는 버퍼와 그 길이
+
+% 1 1 0 1e908079d7899d281702c8b0248ecff6
+
+% 2 1 0 00d21d58328154b8113af06657f90cef
+
+@ 0 16 0 03754967e09f524603e10bfda778b9c3
++         직접 사용하기 위한 것이 아닙니다. 인라인 접근자가 호출하는 쪽의 패키지에서 전개되기
++         때문에 공개되어 있습니다.
++     entry #buffer   타입 없는 저장소 배열
++     entry #length   담고 있는 요소의 수
++   entry .apply   `Scroll[element](capacity)`는 빈 스크롤을 만들고, `scroll(index)`는 요소를 읽음
++       이름을 공유하는 두 오버로드입니다. 컴패니언에서 `Scroll[element](capacity)`는 최소
++       16개의 슬롯을 가진 빈 스크롤을 만들며, 요소에 대한 `ClassTag`가 필요합니다. 스크롤에
++       대한 확장으로서 `scroll(index)`는 0부터 세는 `Int` 위치의 요소이며, 길이에 대해
++       검사되어 그 너머에서는 `IndexOutOfBoundsException`을 던집니다.
++   entry .length   `scroll.length`: 스크롤이 담고 있는 요소의 수
++   entry .isEmpty   `scroll.isEmpty`: 스크롤에 요소가 하나도 없는지 여부
++   entry .update   `scroll(index) = value`: 길이보다 작은 인덱스에 있는 스크롤의 요소를 교체함
++   entry .last   `scroll.last`: 스크롤에 가장 최근에 덧붙인 요소. 빈 스크롤에서는 예외를 던짐
++   entry .append   스크롤에 요소 하나, 다른 스크롤의 모든 요소, 또는 JVM 배열의 한 윈도를 덧붙임
++   entry .retract   `scroll.retract(count)`: 용량은 유지한 채 스크롤의 마지막 `count`개 요소를 잊음
++   entry .clear   `scroll.clear()`: 용량은 유지한 채 스크롤의 모든 요소를 잊음
++   entry .freeze   `scroll.freeze`: 지금까지의 요소를 정확한 크기의 동결된 배열로. 스크롤은 바뀌지 않음
+
+@ 0 1 0 0b810339d7d741951f314449eb3b5408
++ entry .Surveyor   인덱싱된 컬렉션 위를 나아가는 커서로, 그 런과 위치가 브랜드가 붙어 돌아옴
+
+% 1 1 0 00f5e6a047ae40140f5b90690d500bb4
+
+@ 0 10 0 0c25df8e118cf3d6001f6faec803dfb9
++       `Surveyor`는 한정된 파서 커서입니다. 안정적이고 인덱싱할 수 있는 컬렉션 위의 가변
++       위치로, `value.survey { surveyor => … }`가 빌려주며, 그것이 만드는 모든 것은 컬렉션에
++       브랜드가 붙습니다. 런은 `Interval in value.type`으로, 위치는 `Ordinal in value.type`으로
++       돌아오므로, 범위 검사 없이 `apply`, `iterate`, `segment`에 넘길 수 있고, 런의 길이는
++       인덱스 계산이 아니라 구간의 크기에서 나옵니다. 스캐닝 파서들이 수렴한 형태가 바로
++       이것입니다. `pace(_ == ' ')`는 공백을 건너뛰며 얼마나 건너뛰었는지 알려 주고,
++       `pace(_ != ':')`는 구분자까지 훑으며, `peek`는 현재 요소에 따라 분기하고, `next`는
++       하나를 소비하며, `matches`는 마커를 검사하고, `glimpse`는 고정된 길이의 미리 보기를
++       빌려줍니다. 맨 위치에서의 읽기는 제공되지 않으므로 호출할 부분 함수가 존재하지 않습니다.
++       `concordance` 라이브러리에 들어 있으며, 우산 패키지로 내보내지지 않습니다
++       (`import rudiments.{Surveyor, survey}`).
+
+% 2 1 0 05ccf2e65e75d0e60dc007b60dab1d7a
+
+% 3 1 0 1943ac968cf207ae02f00c27792c8495
+
+% 0 1 0 001a59c0422f73f90a787d3de4f2b71a
+
+% 0 1 0 06906807fb58cd08128be32388bf272f
+
+% 0 1 0 0b90ada8824b9cce0f0e37b6aec25796
+
+% 0 1 0 1d25350e9dbbe4db1332cd13924a95fe
+
+% 0 1 0 03a1f923022f5460080f0ece23b7e86f
+
+% 0 1 0 1e0e9b95e8bc065d0d00abccb2962901
+
+% 0 1 0 17f8a9f9b1a84d901e87b4d160e7a9d4
+
+% 0 1 0 0e472172ca4365340200cc2a5c211fb6
+
+% 1 1 0 13bda11534736bfc13113e48c08f6be6
+
+% 0 1 0 03aac2006e934f88094ad5ab8e03d880
+
+@ 0 14 0 1dad381cc79397280ae55bd9aa881f6d
++   entry #passed   컬렉션의 시작부터 센 위치
++   entry #more   요소가 적어도 하나 남아 있는지 여부
++   entry #advance   요소 하나를 건너뜀. 소진되면 false
++   entry #peek   전진하지 않고 현재 요소가 술어를 만족하는지 여부. 소진되면 false
++   entry #next   `next(otherwise)(lambda)`: 현재 요소를 소비해 람다에 넘기거나, 소진되면 `otherwise`를 내줌
++   entry #take   최대 `count`개의 요소를 소비하고, 실제로 지나간 브랜드가 붙은 런을 반환함
++   entry #matches   전진하지 않고, 여기의 요소들이 주어진 동등성 아래에서 패턴과 일치하는지 여부
++       `surveyor.matches(t"bcd") { (left, right) => left == right }`는 `Countable`이고
++       `Applicable by Ordinal`인 어떤 패턴과도 요소별로 비교합니다. 남은 요소가 패턴의 요소보다
++       적으면 false입니다.
++   entry #glimpse   전진하지 않고 다음 `count`개 요소의 브랜드가 붙은 윈도, 남은 요소가 더 적으면 `Unset`
++   entry #point   브랜드가 붙은 현재 위치, 소진되면 `Unset`
++   entry #remainder   아직 지나가지 않은 모든 것, 브랜드가 붙고 비어 있을 수도 있는 구간으로
++   entry #pace   술어를 만족하는 요소들의 런을 지나 전진하고, 그 런을 브랜드가 붙은 구간으로 반환함
+
+@ 0 8 0 0fce32316058257e1ee2dccb26b07129
++ entry .survey   `value.survey { surveyor => … }`: 컬렉션, 또는 브랜드가 붙은 부분 구간 위의 `Surveyor`를 빌려줌
++     `Applicable by Ordinal`이고 `Countable`인 모든 값(`Text`, `Sequence`, 동결된 배열,
++     `Scribe`)에 대한 확장으로, `concordance` 라이브러리에 들어 있습니다. 인자 하나를 받는
++     형태인 `value.survey(range)`는 서베이어를 `Interval in value.type`(예를 들어
++     `value.extent.capped(4)`나 `value.extent.beyond(2)`)으로 한정합니다. 서베이어는 구간의
++     시작에서 출발해 그 한계에서 소진되므로, 컬렉션 자체의 길이가 아닌 다른 것으로 경계가
++     정해진 스캔도 그 경계를 넘을 수 없습니다. 우산 패키지로 내보내지지 않습니다:
++     `import rudiments.survey`.
+
+@ 0 1 0 061f8c4654ea9b5d026be70646ae095e
++ entry .Lattice   선형 컬렉션의 2차원 주소 지정: 브랜드가 붙은 구간과 서수로서의 행과 점
+
+% 1 1 0 185a5df4333be6550f5fcca28975f79b
+
+@ 0 9 0 0f14e961aef2c7e11ae8629be445b61c
++       `Lattice`는 스스로 아무것에도 브랜드를 붙이지 않습니다. `(x, y)` 좌표로부터 컬렉션에
++       대한 선형의, 브랜드가 붙은 구간과 서수를 이끌어 내므로, 모든 접근이 한정된 체계를 거쳐
++       흐릅니다. 이것이 대체하는 계산은 너비와 다른 보폭을 쓰는 `y*stride + x`입니다. 픽셀
++       평면, 인터레이스된 행, 서브샘플링된 색차가 그런 예입니다. `row(y)`는 행을
++       `Interval in value.type`으로, `point(x, y)`는 위치를 `Ordinal in value.type`으로
++       나타내며, 각각 격자 밖에서는 `Unset`이고, `rows`는 모든 행을 그 인덱스와 함께
++       방문합니다. 대여 함수는 높이를 들어맞는 온전한 행의 수로 제한하므로 `row`와 `point`는
++       구성에 의해 항상 성공하며, 불완전한 마지막 행은 격자 밖에 놓입니다. `concordance`
++       라이브러리에 들어 있으며, 우산 패키지로 내보내지지 않습니다(`import rudiments.lattice`).
+
+% 2 1 0 0fae1d0c9dd4ae931ad0b2480bbcebc2
+
+% 3 1 0 129a121ece6e4b5709d0e2b98345ab8e
+
+% 0 1 0 0bf68aae6c11b23b0ffdce76ac3c9980
+
+% 0 1 0 1d58359ff74e59e715acc4e49fba74df
+
+% 0 1 0 1be6527587b3db5a148feeaec479f91b
+
+% 0 1 0 139553c7c469e7db158f20b9f0f5374d
+
+% 0 1 0 1bb19472cb5722ab0e707e15e8718ecb
+
+% 0 1 0 13c890324b44d12c0317e4c688c6cd29
+
+% 0 1 0 0f6130ac4cbb0a2c0071228b7c5a74dc
+
+% 1 1 0 0d46ef9d8a8443e2188c933cc9546f9c
+
+% 0 1 0 09ca94c70a1efec307e2a980b31026cd
+
+@ 0 5 0 0bcc97e4dd0927ab1682c074b69edf71
++   entry #width   한 행의 요소 수
++   entry #height   컬렉션에 들어맞는 온전한 행의 수
++   entry #row   행 `y`를 브랜드가 붙은 구간으로, 격자 밖이면 `Unset`
++   entry #point   `(x, y)`의 선형 위치를 브랜드가 붙은 서수로, 격자 밖이면 `Unset`
++   entry #rows   모든 행을 순서대로 그 인덱스와 브랜드가 붙은 구간으로 방문함
+
+@ 0 6 0 08d36a1b7710c94d11318b738773a0c0
++ entry .lattice   `value.lattice(width, stride, offset) { lattice => … }`: `Countable` 값 위의 `Lattice`를 빌려줌
++     보폭은 최소한 너비가 되도록 제한되고(겹치는 행은 서로 별칭이 됩니다), 퇴화한 기하는
++     높이가 0인 격자를 내며, 높이는 `offset`부터 들어맞는 온전한 행의 수입니다.
++     `value.lattice(width)`는 처음부터 연속된 행으로 이루어진 격자입니다. `Scribe`는
++     `Countable`이므로, 그 위의 격자는 쓰기 핸들의 주소를 지정합니다. `concordance`
++     라이브러리에 들어 있으며, 우산 패키지로 내보내지지 않습니다.
+
+@ 0 7 0 1a42d6c79f045183002f634414894b86
++ entry .pairs   컬렉션을 겹치지 않는 온전한 쌍으로 방문하고, 남은 꼬리를 브랜드가 붙은 구간으로 반환함
++     `Countable`이고 `Applicable by Ordinal`인 모든 값에서 `xs.pairs { (a, b) => … }`는 각 쌍의
++     요소를 순서대로 넘기고, 끝에 남은 0개 또는 1개의 요소를 `Interval in xs.type`으로
++     반환하며, 그 뒤에 `iterate`나 `apply`가 코덱이 정한 대로 그것을 처리합니다. `List`에는
++     `dysasymptotics.linearSize`와 `linearAccess`가 모두 필요하고, `Sequence`, `Text`, 동결된
++     배열에는 둘 다 필요하지 않습니다. `concordance` 라이브러리에 들어 있으며, 우산 패키지로
++     내보내지지 않습니다(`import rudiments.pairs`).
+
+% 2 1 0 0d183aefa193cc410e18b4596950f1b8
+
+% 3 1 0 1dd5eb5861431bec0a3e9501bbfe22ab
+
+% 0 1 0 045cb050cab877f90dfa50c0e9869be8
+
+% 0 1 0 034140ba1135937a006c27da995bbeeb
+
+% 0 1 0 0de1be3d49af471a07084bc14ad95f41
+
+% 0 1 0 05afac5ddec816bb0fbbabe8d41a707c
+
+% 1 1 0 04bfe202603d706118f24103358bf974
+
+@ 0 3 0 127675960d86a86e0057a762bd958dda
++ entry .triples   컬렉션을 겹치지 않는 온전한 세 개 묶음으로 방문함. 브랜드가 붙은 나머지는 0~2개의 요소를 담음
++     `pairs`와 같되, 한 번에 세 개씩입니다. `concordance` 라이브러리에 들어 있으며, 우산
++     패키지로 내보내지지 않습니다.
+
+@ 0 3 0 1d0882102b8ee38e0485031817d30342
++ entry .quads   컬렉션을 겹치지 않는 온전한 네 개 묶음으로 방문함. 브랜드가 붙은 나머지는 0~3개의 요소를 담음
++     `pairs`와 같되, 한 번에 네 개씩입니다. `concordance` 라이브러리에 들어 있으며, 우산
++     패키지로 내보내지지 않습니다.
+
+@ 0 3 0 1e13582bf7b123c41b4bbafa231a4733
++ entry .quints   컬렉션을 겹치지 않는 온전한 다섯 개 묶음으로 방문함. 브랜드가 붙은 나머지는 0~4개의 요소를 담음
++     `pairs`와 같되, 한 번에 다섯 개씩입니다. `concordance` 라이브러리에 들어 있으며, 우산
++     패키지로 내보내지지 않습니다.
+
+@ 0 3 0 03232a0c7b5addf30fe524f2d1eeb4c0
++ entry .octuples   컬렉션을 겹치지 않는 온전한 여덟 개 묶음으로 방문함. 브랜드가 붙은 나머지는 0~7개의 요소를 담음
++     `pairs`와 같되, 한 번에 여덟 개씩입니다. `concordance` 라이브러리에 들어 있으며, 우산
++     패키지로 내보내지지 않습니다.
+
+@ 0 4 0 1386a864c1ded95f0e4731ad6422867d
++ entry .adjacent   겹치는 모든 인접 쌍을 방문함: 경계 윈도 형태
++     `xs.adjacent { (left, right) => … }`는 `(xs(0), xs(1))`, `(xs(1), xs(2))`, …를 순서대로
++     넘깁니다. 요소가 네 개면 `pairs`는 두 쌍을 내지만 이것은 세 쌍을 내고, 요소가 두 개
++     미만이면 아무것도 내지 않습니다. `concordance` 라이브러리에 들어 있으며, 우산 패키지로
++     내보내지지 않습니다.
+
+% 2 1 0 09c2510bf4eca1bc1de18793d28fdaf2
+
+% 3 1 0 089adbc33e270abd1438d361bfb3dffd
+
+% 0 1 0 180d763d9e7af827102d3d4e56ddd476
+
+% 0 1 0 1d02fa391a513307171c7574dc40437e
+
+% 0 1 0 120513fab8e73ab90207dfb6f795c456
+
+% 0 1 0 023ac62009eb8ea502df1649555c7b63
+
+% 1 1 0 09eff49e6bb96a0b106b314cc83a7c32
+
+@ 0 1 0 0353f6d909b1f66b0db99f89eb733c26
++ entry .sizedMacros   `Sized` 배열에서 리터럴 서수로 읽기를 뒷받침하는 매크로
+
+% 1 1 0 03a3b8c2824c3eea09e06d995fc2404d
+
+% 2 1 0 1b0a79799c184f060bf23e2cc2e960c0
+
+@ 0 7 0 0a0d03d39efa425c13ba0c195a5e33ad
++       직접 사용하기 위한 것이 아닙니다. `read`는 `Array[element] & Sized[n]`의 `apply`가
++       전개합니다. 인라인된 트리에서 리터럴 서수(`z`를 거친 `Int` 리터럴, 또는 이름 붙은 서수
++       `Prim`부터 `Sept`까지 중 하나)를 알아보고, 그것을 `n`과 비교해, 검사 없는 읽기나 컴파일
++       오류 _the ordinal i is beyond the array's proven length of n_을 내보냅니다. 변수 서수는
++       검사되는 `Optional` 읽기로 내보내집니다. `concordance` 라이브러리에 들어 있습니다.
++   entry .read   매크로: 코드가 컴파일될 때 리터럴 서수를 증명된 길이와 대조해 검사함

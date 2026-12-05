@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 6 0 1c1adabd3cdeaea802a09a80d2ad9b65
++       `jacinta.optics`. Inilah yang membuat `json.lens(…)` bekerja: lens panopticon untuk field
++       bernama, dan optik yang menjangkau ke dalam array. Semuanya berada di sebuah paket alih-alih
++       di objek pendamping `Json` sehingga impor yang terlewat menghasilkan galat kompilasi
++       alih-alih perubahan perilaku tanpa suara; `import optics.given` membawa semuanya (atau
++       `import soundness.optics.given`, tempat optik dari setiap pustaka bergabung); impor
++       wildcard tidak mengimpor given. Penugasan lens juga memerlukan akses dinamis yang
++       diaktifkan dan, untuk menugaskan nilai biasa, `conversions.encodableToJson`.
+
+% 0 1 0 03cc38314ff6e76d1e4c3887cbc40ab7

@@ -1,0 +1,242 @@
+jiku 2 language
+
+@ 0 1 0 174847c0af5a008b055dafe37865ab7f
++ ## Bloom filter
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 3 0 16a1dd7e6b51372f0cf1eeda60fe2dca
++ Sebuah [Bloom filter](https://en.wikipedia.org/wiki/Bloom_filter) menjawab pertanyaan "pernahkah
++ saya melihat ini sebelumnya?" dalam ruang konstan, dengan harga sesekali terjadi positif palsu.
++ Jawaban *tidak* selalu benar. Jawaban *ya* benar dengan probabilitas yang dikendalikan oleh
++ ukuran filter.
+
+@ 0 3 0 1d8b735dbbf310120b059033382a744b
++ Filter dibangun dari dua bilangan yang benar-benar penting: kira-kira berapa banyak elemen yang
++ akan dimuatnya, dan laju positif palsu yang dapat ditoleransi. Ukuran array bit dan jumlah hash
++ dihitung dari keduanya.
+
+@ 0 3 0 058a065521401ff61f62900c3a3f718c
++ Nilai apa pun yang [dapat di-digest](hashing.md#hashing-your-own-types) dapat ditambahkan, dan
++ algoritme hash dipilih sebagai sebuah tipe. Filter bersifat [imutabel][immutable]: menambahkan
++ elemen menghasilkan filter baru, sehingga filter dibagikan dan diakumulasikan seaman nilai lain
++ mana pun.
+
+@ 0 1 0 0b13d7632ca9b2171ad13922dfcc172d
++ ### Tentang keanggotaan probabilistik
+
+@ 0 3 0 083265a7789a65ed18be96864c95fd1c
++ Menyimpan setiap elemen dari himpunan yang besar, hanya untuk menjawab apakah sesuatu merupakan
++ anggota, sering kali merupakan pemborosan. Cache URL yang sudah diambil, penjaga agar notifikasi
++ tidak terkirim dua kali, dan pemeriksaan sebelum pencarian yang mahal semuanya tetap berfungsi
++ meski sesekali ada *ya* palsu.
+
+@ 0 4 0 164620c662e795ee14ef03dfcfc1d753
++ Bloom filter melakukan hash atas setiap elemen ke beberapa posisi dalam sebuah array bit, dan
++ hanya mengingat bit-bitnya. Itu berarti beberapa bit untuk setiap elemen, berapa pun ukuran
++ elemennya. Namun menyetel sebuah filter berarti memilih ukuran array bit dan jumlah fungsi hash,
++ dengan rumus yang oleh sebagian besar kode disalin dari buku teks, kadang-kadang dengan keliru.
+
+@ 0 5 0 1b9f52631f9956900c3f54f1e990c4ed
++ Di sini filter diminta berdasarkan maksud: ukuran yang diharapkan, dan laju galat sasaran.
++ Parameter-parameternya dihitung. Laju galat adalah [bilangan terbatas](numbers.md#bounded-numbers),
++ sehingga laju di luar `[0, 1]` tidak dapat dikompilasi. Laju galat filter ditetapkan oleh cara ia
++ dibangun, dan tidak diperiksa pada setiap pemakaian, yaitu
++ [keamanan melalui konstruksi](../../philosophy/safety-by-construction.md).
+
+@ 0 2 0 0a6cb9795323e1cd184ee79c5f26a44d
++ Semuanya berasal dari paket `soundness`. Penyedia algoritme hash berada dalam cakupan, dan impor
++ terakhir memungkinkan contoh-contoh mencetak hasilnya:
+
+% 2 1 0 01ce785686a310d0044d228be12b9f67
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 15d424d635741b6c0b0280f10d3a9f19
+
+% 0 1 0 081221781e257e3608baf9d74a781dd3
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 10e23740bb9874ad0feab5b8a47f2db8
++ ### Membuat dan menambahkan
+
+@ 0 2 0 02ba9ab52bae748413739488b3845a40
++ Filter dibuat untuk sebuah tipe elemen, ukuran yang diharapkan, dan laju galat. `+` menambahkan
++ satu elemen, dan `++` menambahkan banyak elemen:
+
+% 2 1 0 0a66508a63d57df909bf4e3304744cb7
+
+% 0 1 0 0b21618dc1d85a2a07d712164f497759
+
+% 0 1 0 178a7b8ab1af34bb107f72e22f9a3891
+
+% 1 1 0 00d2492281c1206316018e7f86585ecd
+
+@ 0 2 0 0783a574a0f07d210a37b9b4e6049a2e
++ Apa pun yang memiliki instans `Digestible` dapat menjadi elemen, termasuk teks, bilangan, dan
++ case class, karena elemen masuk ke filter melalui hashing yang sama dengan segala hal lainnya.
+
+@ 0 1 0 1fb6126a0c9918ec0ff7c75f289d2371
++ Laju galat yang bukan probabilitas tidak dapat dikompilasi:
+
+% 2 1 0 143033d6c79f789917dde4d99a2ad129
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 01e66449976668ab11b2846f7f45ef6d
+
+% 1 1 0 0acd992af8d33b6d1e9c157165066ebd
+
+@ 0 1 0 08738ff9214c82e812358f7e33270b16
++ ### Kueri
+
+@ 0 3 0 1dfaf8c5957a4ff602a267df88c85b34
++ `hits` menanyakan apakah sebuah elemen mungkin ada. `false` bersifat pasti: elemen itu tidak
++ pernah ditambahkan. `true` berarti *mungkin sekali*, dengan probabilitas positif palsu yang
++ menjadi dasar pembangunan filter itu:
+
+% 2 1 0 14a821e6789644a801420dcf512a157f
+
+% 3 1 0 06b2e17ab406f5400737136342bd9336
+
+% 4 1 0 082075b2eaa6140119e248cd418d899b
+
+% 0 1 0 1d1c2899acfeef2c19b90ed21e2baf18
+
+% 0 1 0 0f2076b931df83490560f6ab983f3407
+
+% 0 1 0 0678bbe59443f1ae1b62392850b5a4f2
+
+% 1 1 0 12eea25f86243f0d193c5ea980f790f2
+
+@ 0 1 0 03a25ec862de6cd31d2fc40c42582efe
++ Baris terakhir menunjukkan bahwa `bloom` sendiri tidak berubah ketika `fuller` dibuat darinya.
+
+@ 0 2 0 15a4ecb4c61124340c87a225a130ac5f
++ Asimetri itulah kontraknya. Bloom filter cocok tepat di tempat-tempat yang *ya* palsunya hanya
++ memakan biaya sebuah pemeriksaan yang berlebihan, sedangkan *tidak* palsu akan menjadi bug.
+
+@ 0 1 0 029985e4be79f65e0fce58b981d609fc
++ ### Memilih parameter
+
+@ 0 5 0 014e1f435b87ae1a0770f3b5a37393c5
++ Dua bilangan yang diberikan saat konstruksi adalah jumlah elemen yang diharapkan dan laju positif
++ palsu yang dapat ditoleransi. Ukuran array bit dan jumlah fungsi hash mengikuti dari keduanya,
++ dengan rumus-rumus standar. Menyatakan maksud, bukan parameter, berarti keduanya tidak dapat
++ saling bertentangan: filter yang diukur untuk seratus elemen pada satu banding seribu memang
++ tepat seperti itu.
+
+@ 0 4 0 07ab69e4520e620c196db3a814288f10
++ Ada baiknya mengetahui apa yang terjadi ketika *ukuran yang diharapkan* keliru. Filter yang diberi
++ jauh lebih banyak elemen daripada yang menjadi dasar pembangunannya tetap berfungsi, tetapi laju
++ positif palsunya naik melebihi laju yang diminta. Laju itu adalah janji tentang filter yang
++ dipakai sebagaimana dimaksudkan, bukan jaminan yang berlaku bagaimanapun filter itu diisi.
+
+@ 0 1 0 18808b8c12902a0618a932b73f12f82d
++ ### Dari mana bit-bit itu berasal
+
+@ 0 6 0 1c4579dc026aa27a1b5d27b3a7aa8079
++ Algoritme hash adalah bagian dari tipe filter, dan setiap posisi bit diturunkan dari satu digest
++ elemen. Dua word 64-bit pertama dari digest itu, `h₁` dan `h₂`, memberikan posisi *i* sebagai
++ `h₁ + i·h₂`, modulo ukuran array bit. Ini adalah skema double hashing yang juga dipakai Guava, dan
++ biayanya satu digest untuk setiap elemen, berapa pun posisi yang dibutuhkan. Algoritme yang
++ digest-nya lebih pendek dari enam belas byte, seperti CRC, diterapkan lagi di bawah sebuah
++ penghitung sampai cukup byte terkumpul.
+
+@ 0 2 0 0b7040fc13f27a621debba7bf6c7fdf5
++ Karena itu algoritme dalam cakupan menentukan perilaku filter, dan dua filter atas elemen yang
++ sama hanya sepakat jika keduanya sepakat tentang algoritmenya.
+
+@ 0 4 0 0330bff726a1c32a195be868e573a559
++ Bloom filter tidak memiliki lawan untuk dihadapi, hanya distribusi untuk disebar, sehingga BLAKE3
++ yang kriptografis lebih dari hash yang dibutuhkannya. `Murmur3`, MurmurHash3 128-bit, memakan
++ biaya sekitar seperlimanya untuk setiap elemen, dan merupakan algoritme yang dipakai filter-filter
++ Guava. Ia dipilih dengan menyebutnya, di balik [izin](hashing.md#fast-hashing) yang sama dengan
++ checksum:
+
+% 2 1 0 1fe6db2d31bb9b8912480d71004e2f55
+
+% 0 1 0 0e1affdd8762138d14054d267c5066b2
+
+% 0 1 0 1b2c4d2d751ec2541d344f482ea9ba8d
+
+% 1 1 0 0d719128773f580212a9af75806e7ffa
+
+@ 0 1 0 184784bd75b5884a013a7a4caec7a850
++ ### Mengisi filter di tempat
+
+@ 0 3 0 066798a43c548108176483f8b85d6565
++ Filter yang baru keluar dari `BloomFilter[Text](n, p)` bersifat *eksklusif*. Ia milik kode yang
++ membuatnya, dan kode itu mengisinya di tempat, dengan `add` dan `addAll`, tanpa penyalinan sama
++ sekali, lalu membekukannya:
+
+% 2 1 0 04e715f8448464ed1c5a91545a3a9e1a
+
+% 0 1 0 06526a1fe714a2f41ea9273f4465db00
+
+% 0 1 0 0f287de235e586830f91fa5f61a82f20
+
+% 0 1 0 1f4f03f504aba3190b7709147b6e5467
+
+% 0 1 0 1234e807fc2df9cd145e72d173f40705
+
+% 1 1 0 11b5dd044d32d6470d005fcd3d34924f
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 3 1 0 04c049ea837a3e4c17c50ffc346d11a6
+
+% 4 1 0 1025778e8f9b9a8b0fdea80a22512f3a
+
+% 0 1 0 197e78722fae5ffc1cc655f0a0074fd3
+
+% 0 1 0 1b08a5456ea5b5c61e7cde9e2155ebb4
+
+% 1 1 0 0b5b1915b95430a712709ff47b5dbc1d
+
+@ 0 4 0 1db155a6e1eeb0a81df3082334db3b99
++ `freeze` mengonsumsi filter eksklusif itu, dan pemeriksaan separasi kompiler menolak pemakaian
++ `filter` apa pun sesudahnya. Yang diberikannya adalah bentuk beku, yang boleh dibagikan antar
++ thread, disimpan dalam struktur data, dan di-kueri dari mana saja, tetapi tidak pernah ditulisi.
++ Ini adalah disiplin yang sama dengan membekukan array, dan inilah yang membuat imutabilitas di
++ bawah ini gratis, bukan hasil penyalinan.
+
+@ 0 1 0 0ef55e8e615c12861dbd1e19cef5f274
++ ### Imutabilitas
+
+@ 0 4 0 1a2f4b87a51a7450086c2972020d28ee
++ `+` dan `++` menghasilkan filter baru, dan tidak mengubah yang asli, dengan harga satu salinan bit
++ untuk masing-masing. Membangun filter dari koleksi besar dengan `++` adalah satu lintasan dan satu
++ salinan, bukan rangkaian salinan yang akan dibuat oleh `+` yang diulang-ulang. Mengisi filter
++ eksklusif dengan `addAll`, sebelum membekukannya, tidak membuat salinan sama sekali.
+
+@ 0 1 0 054bd7ba6ad676440f219e48e3e83f3d
++ Operasi-operasi pada filter, berdampingan:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 10 0 058d88079a09cc610aa926879705b5d2
++ column  Operasi
++ column  Berlaku untuk
++ column  Menghasilkan
++ column  Menyalin bit
++ row  `filter + element`  filter apa pun  filter beku yang baru  sekali
++ row  `filter ++ elements`  filter apa pun  filter beku yang baru  sekali
++ row  `filter.add(element)`  filter eksklusif  tidak ada; mengisinya di tempat  tidak pernah
++ row  `filter.addAll(elements)`  filter eksklusif  tidak ada; mengisinya di tempat  tidak pernah
++ row  `BloomFilter.freeze(filter)`  filter eksklusif, dikonsumsi  filter beku  tidak pernah
++ row  `filter.hits(element)`  filter apa pun  `false` jika tidak ada, `true` jika mungkin ada  tidak pernah
+
+% 1 1 0 01063ef32a8e10320b68d65bd4781c51
+
+@ 0 2 0 18d295fc2d21e8c814f1d38d31d625ba
++ [Caching](caching.md) membahas kasus ketika jawaban itu sendiri harus diingat, bukan hanya
++ apakah sesuatu sudah pernah dilihat.

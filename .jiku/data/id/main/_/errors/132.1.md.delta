@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 0b4563074a2fad51048613e7dbb05c87
++ column  Kode
++ column  Alasan
++ column  Makna
++ column  Pesan
++ column  Penyelesaian
++ row  `↯/s.132.1.1`  `BadSgrParameters`  Urutan parameter SGR (Select Graphic Rendition) tidak valid.  `↯/s.132.1.1 an ANSI escape code could not be handled because [38;9 is not a valid SGR parameter sequence`  Periksa penghasil urutan escape tersebut: parameter SGR adalah bilangan bulat yang dipisahkan titik koma dalam rentang yang terdokumentasi.
++ row  `↯/s.132.1.2`  `BadCsiParameter`  Sebuah perintah CSI menerima parameter di luar nilai yang diterimanya.  `↯/s.132.1.2 an ANSI escape code could not be handled because 99 is not a valid CSI parameter for the H command`  Batasi parameter tersebut ke rentang yang diizinkan untuk perintah itu.
++ row  `↯/s.132.1.3`  `NonintegerSgrParameter`  Parameter SGR yang seharusnya berupa angka ternyata tidak numerik.  `↯/s.132.1.3 an ANSI escape code could not be handled because abc is not a numerical SGR parameter`  Keluarkan hanya parameter yang terdiri dari digit di antara pemisah `;` dalam urutan SGR.
++ row  `↯/s.132.1.4`  `BadColor`  Parameter 256 warna atau palet merujuk ke indeks warna di luar rentang yang valid.  `↯/s.132.1.4 an ANSI escape code could not be handled because 300 is not a valid color number`  Gunakan indeks warna antara 0 dan 255 (atau 0 dan 15 untuk palet dasar).
++ row  `↯/s.132.1.5`  `BadOscParameter`  Sebuah OSC (Operating System Command) menggunakan parameter yang tidak dikenali.  `↯/s.132.1.5 an ANSI escape code could not be handled because 999 is not a recognized OSC parameter`  Gunakan parameter OSC dari himpunan yang terdokumentasi.
++ row  `↯/s.132.1.6`  `BadCsiCommand`  Karakter penutup sebuah urutan CSI bukan perintah CSI yang dikenali untuk parameter yang diberikan.  `↯/s.132.1.6 an ANSI escape code could not be handled because Z (with parameter 1) is not a valid CSI command`  Gunakan byte akhir CSI yang terdokumentasi untuk himpunan parameter yang bersangkutan.
++ row  `↯/s.132.1.7`  `BadCsiEscape`  Sebuah karakter muncul di dalam urutan CSI di tempat yang tidak diizinkan.  `↯/s.132.1.7 an ANSI escape code could not be handled because @ is not valid in a CSI escape sequence`  Urutan CSI hanya mengizinkan byte perantara dan byte parameter yang terdokumentasi; tinjau penghasilnya.
++ row  `↯/s.132.1.8`  `BadFeEscape`  Karakter setelah `ESC` bukan escape Fe (C1) yang valid.  `↯/s.132.1.8 an ANSI escape code could not be handled because Q is not a valid Fe escape`  Gunakan pembuka C1 yang terdokumentasi (`[`, `]`, `P`, dan sebagainya) setelah `ESC`.

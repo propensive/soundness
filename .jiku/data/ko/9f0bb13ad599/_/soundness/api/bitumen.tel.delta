@@ -1,0 +1,15 @@
+jiku 2 language
+
+% 4 1 0 15e6a895458bd2d6147acefbbfe52eef
+
+% 4 1 0 01433c0f4787890615aaec8a85cd9611
+
+% 4 1 0 0122d02c7f95aad1136f263bc9575658
+
+@ 0 6 0 1c74390e481d23371a212d68849cc0ca
++     플레인에 대한 `CreateParents`와 `OverwritePreexisting` 정책
++     (`filesystemOptions`에서 이름으로 임포트), `Tactic[Io.Error]`, `Tactic[Tar.Error]`가
++     필요합니다. 모드는 `unix:mode` 속성으로 설정되며, 이것이 지원되지 않는 곳에서는 조용히
++     파일 시스템의 기본값으로 남습니다. `Tarfile`로 담기에 너무 큰 아카이브를 풀려면
++     `Tarfile.read`나 `open[Tar]` 블록을 순회하며 한 번에 항목 하나씩으로 된 `Tarfile`을
++     만드십시오.

@@ -1,0 +1,60 @@
+jiku 2 language
+
+% 0 1 0 04ca74f1b6c0c7661e69d6bb2fe49e3d
+
+% 0 1 0 06c9b06b07d2a2cf005e60ebef404cc1
+
+@ 0 11 0 08192d9d5c0c28d8071c75301139abd5
++       Sebuah galat diidentifikasi oleh tiga angka, yang membentuk kode bolt-nya. `module` adalah
++       nomor pustaka tempat galat itu berada, sebagaimana dicatat oleh `bolt.tel` di
++       `doc/errors`; `number` adalah nomor milik galat itu sendiri di dalam pustaka tersebut, yaitu
++       nomor bebas berikutnya saat tipe galat ditulis, dan tidak pernah dipakai ulang (nomor yang
++       dihentikan tetap berada di registri, dengan tanda demikian); dan `variant` adalah nomor
++       alasan galat — `number` dari case `Reason`-nya, sebuah enum yang memperluas
++       `Clarification` — atau 0 jika galat tidak memiliki alasan. Galat itu didokumentasikan di
++       `doc/errors/<module>.<number>.md` beserta penyebabnya dan penyelesaian yang lazim, sehingga
++       `↯/s.25.1` dalam laporan pengguna dapat dicari alih-alih ditebak. Galat yang ditulis
++       `Error(message)` memiliki `module = 0`: tidak ada kode, dan `getMessage` hanya berupa pesannya.
++       Kodenya adalah `↯/s.25.1.2` yang mengawali `#labelled`, `getMessage`, dan pesan `halt` waktu
++       kompilasi.
+
+@ 0 11 0 000cbaad378af5e01b203f7247b049d1
++   entry #fullClass   nama lengkap kelas galat, sebagai segmen-segmennya
++   entry #className   nama sederhana kelas galat
++   entry #component   segmen pertama nama kelas: pustaka yang mendefinisikannya
++       Segmen pertama nama lengkap kelas, yang bagi galat Soundness adalah paket tingkat atas.
++       Stack trace menyebutkannya bersama kelas galat, untuk menyatakan dari mana galat itu
++       berasal; tidak ada pesan yang diberi awalan dengannya.
++   entry #errorCode   kode sebagai teks, `↯/s.25.1` atau `↯/s.25.1.2`; kosong untuk galat tanpa nomor
++   entry #colourCode   kode sebagai `↯/s.25.1.2`, dengan warna ANSI; kosong untuk galat tanpa nomor
++   entry #labelled   pesan dengan awalan kodenya: `↯/s.25.1.2 message`
++       Hanya pesannya ketika galat tidak memiliki nomor. Inilah yang dilaporkan `HaltTactic`
++       ketika sebuah galat menjadi galat kompilasi.
+
+@ 0 18 0 035a0a8bbee325fb1611e4f145b88e2b
++   entry .Soundness   huruf yang dipakai kode bolt untuk menamai Soundness, `s`
++   entry .Uncoded   kode untuk diagnostik yang tidak memiliki kode
++   entry .prefix   kode yang mengawali sebuah teks, berkurung atau tidak, dan berapa karakter yang ditempatinya
++       `Uncoded` dan nol jika teks tidak diawali dengan kode. Hitungannya mencakup spasi yang
++       mengikuti kode, sehingga membuang karakter sebanyak itu menyisakan pesannya.
++   entry .parse   kode yang membentuk sebuah teks; `Uncoded` jika teks itu bukan tepat sebuah kode
++   entry #project   huruf proyek
++   entry #subdivision   nomor bagian proyek: bagi Soundness, nomor pustaka
++   entry #error   nomor galat di dalam subdivisi
++   entry #variant   nomor varian galat, atau 0
++   entry #site   nomor situs tempat galat dilaporkan, atau 0
++   entry #cause   kode yang menjadi alasan galat ini dilaporkan, atau `null`
++   entry #coded   apakah ini memang sebuah kode: false hanya untuk `Uncoded`
++   entry #carrier   galat yang dilaporkan, tanpa penyebabnya
++   entry #carrying   kode ini yang membawa kode lain, yang ditempatkan paling dalam pada kode majemuk
++   entry #text   kode sebagaimana ditulis, `↯/s.25.1.2`; kosong untuk `Uncoded`
++   entry #label   kode sebagaimana ditulis sebelum sebuah pesan: `#text`, tanpa kurung siku
++   entry #colorLabel   kode dengan warna ANSI
+
+@ 0 7 0 1e3ddf4daef2c3650aa96251f89ece52
++     `↯/s.25.1 ` — `halt(module, number, message)`, `halt(module, number, message,
++     position)` — atau berupa nomor alasannya sebagai `↯/s.25.1.2 `: `halt(module, number,
++     reason, message)` dan `halt(module, number, reason, message, position)`, dengan `reason`
++     berupa sebuah `Clarification`. Parameter posisi dari bentuk bernomor bertipe `Matchable`,
++     dan nilai yang bukan `quotes.reflect.Position` (atau `null`) dilaporkan tanpa posisi. Setiap
++     kode yang dimunculkan makro memiliki halaman di `doc/errors`, seperti galat waktu eksekusi.

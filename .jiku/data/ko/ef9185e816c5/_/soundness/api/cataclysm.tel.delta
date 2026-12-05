@@ -1,0 +1,131 @@
+jiku 2 language
+
+@ 0 1 0 103824356dd531aa090b1ccd3d5abc40
++     entry .Reason   CSS가 유효하지 않았던 이유: 각각 번호가 매겨진 열 가지 결함
+
+@ 0 1 0 00d2fb736573525c1462c169294409fb
++           `Reason`은 `#number`가 있는 `Clarification`이며, 이 번호가 오류의 하위 코드가 됩니다.
+
+@ 0 4 0 04af6999f7a3c8f2148ac6a8f2bbcb05
++           column  케이스
++           column  코드
++           column  메시지
++           column  참고
+
+@ 0 3 0 0436cee7d69ba8a90b6237e8e9e2cf12
++           row  `UnsupportedValue(property, types)`  8  _the value of `property` uses an unsupported type_  속성의 문법이 매처가 구현하지 않은 값 타입을 쓰며, 그 타입들은 `types`에 나열됨
++           row  `InvalidName(name)`  9  _`name` is not a valid CSS identifier_  클래스 또는 id
++           row  `UnknownDescriptor(rule, name)`  10  _`name` is not a recognized descriptor of the @`rule` rule_  `@font-face` 같은 at-규칙의 블록 안에 있는 선언
+
+@ 0 6 0 1cee0f3071fca5d014d2ac12d14ccdc7
++       entry .communicable   각 이유를 그 메시지로 렌더링함
++       entry #number   이유의 번호, 1부터 10까지이며 오류의 하위 코드임
++     entry #reason   잘못된 것
++     entry #line   결함이 있는 줄, `Ordinal`로
++     entry #column   결함이 있는 열, `Ordinal`로
++   entry .Errors   스타일시트를 읽는 동안 발견된 모든 `Css.Error`, 한 번에 발생함
+
+@ 0 5 0 1c95e5dd62a786c41f96d0ab96443b70
++         _the CSS contained `n` errors_. 스타일시트 전체를 파싱한 뒤 `read[Css]`
++         (`Css.aggregable`)가 발생시키며, 각 결함을 문서 순서대로 `#errors`에 담으므로, 잘못된
++         선언이 여럿인 스타일시트는 그 모두를 한 번에 보고합니다. 타입이 복수형인 이유는, 결함이
++         여럿인 문서에서 결함을 하나씩 보고하는 것이 린터나 빌드 단계에 맞지 않는 모양이기
++         때문입니다.
+
+@ 0 4 0 01fac1821cb5ab43154e46b80ef9df22
++         사용자 정의 인스턴스의 주제는 속성의 문법이 지칭하는 것이어야 합니다. `"length"`,
++         `"color"`, `"percentage"`, `"number"`, `"integer"`, `"time"`, `"angle"`, `"flex"`는
++         문법에 대해 검사되며, 그 밖의 주제는 검사 없이 받아들여집니다.
+
+@ 0 38 0 15177b5972e74eeb18897d1f690c0e42
++     entry .pixels   `<length>`로서의 `Pixels` 물리량: `4px`
++     entry .ems   `<length>`로서의 (quantitative의) `Ems` 물리량: `2em`
++     entry .rems   `<length>`로서의 `Rems` 물리량: `2rem`
++     entry .exs   `<length>`로서의 `Exs` 물리량: `1ex`
++     entry .chs   `<length>`로서의 `Chs` 물리량: `40ch`
++     entry .vws   `<length>`로서의 `ViewportWidths` 물리량: `100vw`
++     entry .vhs   `<length>`로서의 `ViewportHeights` 물리량: `100vh`
++     entry .vmins   `<length>`로서의 `ViewportMins` 물리량: `50vmin`
++     entry .vmaxes   `<length>`로서의 `ViewportMaxes` 물리량: `50vmax`
++     entry .metres   `<length>`로서의 모든 물리적 길이(`Metres` 물리량), `mm` 단위
++         `3.0*Cm`, `10.0*Mm`, `1.0*Metre` 또는 quantitative의 어떤 길이로 쓴 `Distance`
++         물리량은 밀리미터로 렌더링되는데, CSS는 `cm`, `mm`, `m`을 똑같이 읽기 때문입니다.
++         `3.0*Cm`은 `30mm`입니다. 인치, 포인트, 파이카는 자신의 단위를 유지합니다.
++     entry .inches   `<length>`로서의 `Inches` 물리량: `1in`
++     entry .points   `<length>`로서의 `Points` 물리량: `12pt`
++     entry .picas   `<length>`로서의 `Picas` 물리량: `1pc`
++     entry .percents   `<percentage>`로서의 `Percents` 물리량: `50%`
++     entry .chromatic   `<color>`로서의 `Chromatic` 인스턴스가 있는 모든 색, 16진수로 렌더링됨
++         anticipation의 `Chroma`와 iridescence의 모든 색 형태(`Srgb`, `Hsl`, `Cielab`, …,
++         그리고 `rgb"#3344ff"` 리터럴)를 그 `Color.chromatic` 인스턴스를 통해 다루며, 각각을
++         0–255로 제한한 빨강, 초록, 파랑 채널로부터 여섯 자리 16진수 세 쌍으로 렌더링합니다.
++         인스턴스는 색의 모든 상위 타입에 대해 탐색되므로, 형태로부터 `Chromatic`을 얻는 색
++         클래스도 `Css.Style(…)`이 값의 정확한 타입을 요구할 때 발견됩니다.
++     entry .seconds   `<time>`으로서의 모든 시간(`Seconds` 물리량), `ms` 단위
++         `200.0*Ms`는 `200ms`이고, `1.5*S`는 `1500ms`입니다.
++     entry .degrees   `<angle>`로서의 `Degrees` 물리량: `90deg`
++     entry .radians   `<angle>`로서의 `Radians` 물리량: `1rad`
++     entry .turns   `<angle>`로서의 `Turns` 물리량: `0.5turn`
++     entry .flexes   `<flex>`로서의 `Flexes` 물리량: `2fr`
++     entry .integer   `<integer>`로서의 `Int`
++     entry .decimal   `<number>`로서의 `Double`, 불필요한 `.0` 없이
++     entry .keyword   CSS 철자로 나타낸 `Css.Keyword`, 모든 속성에 유효함
++         주제는 `"*"`이며, 속성 검사는 이를 알려진 모든 속성에 대해 받아들입니다.
++     entry .colorKeyword   `transparent`나 `currentcolor`로서의 `Css.ColorKeyword`
++     entry #value   네이티브 값을 CSS 텍스트로 렌더링함
++   entry #rules   스타일시트의 노드들, 순서대로
++   entry .Syntax   CSS 값 정의 구문으로 나타낸 속성의 값 문법, 트리로
+
+@ 0 4 0 037f8d752d8e36460da8f47202fd71fc
++         `<line-width> || <line-style> || <color>` 같은 값 정의 구문 문자열(MDN 데이터셋에서
++         모든 속성의 허용 값을 기술하는 표기법)을 파싱한 형태로, `Css.Syntax.Matcher`가
++         구체적인 값을 이에 대조합니다. `PropertyDef#grammar`가 속성의 `Css.Syntax`입니다.
+
+@ 0 2 0 02aa6566c5711204046e89dcb59441fb
++         우산 패키지에서 stenography의 `Syntax`와 충돌하지 않도록 최상위가 아니라 `Css` 아래에
++         있습니다.
+
+@ 0 1 0 10aaf54c52c3fe0b0d316f1cd65e1109
++     entry .Matcher   속성 값을 그 문법에 대조함: 유효, 무효 또는 지원되지 않음
+
+@ 0 11 0 056f5650113d0cc31af4bbf5dd39411f
++           `Css.Syntax.Matcher.check(property, value)`는 값을 토큰화하고(`ValueToken`) 속성의
++           `Css.Syntax`에 백트래킹으로 대조합니다. 이때 복합 `<type>`들은 MDN `syntaxes.json`
++           데이터셋으로 해석하고, 잎 기본 타입들(`<length>`, `<percentage>`, `<number>`,
++           `<integer>`, `<angle>`, `<time>`, `<resolution>`, `<frequency>`, `<flex>`,
++           `<ratio>`, `<string>`, `<url>`, `<hex-color>`, 식별자 타입들)은 토큰 수준에서
++           대조합니다. 결과는 `Outcome`입니다. `Valid`, `Invalid`, 또는 문법이 매처가 복합
++           타입으로도 기본 타입으로도 구현하지 않은 타입에 닿았을 때의 `Unsupported(types)`이므로,
++           문법에서 구현되지 않은 구석은 조용히 통과하거나 실패하는 대신 보고됩니다. 이것이
++           `read[Css]`, `css"…"`, `Css.Style(…)`이 모든 선언에 적용하는 검사입니다.
+
+@ 0 1 0 149d2567dd24c50e02387fde71dee163
++ entry .SyntaxMatching   `Css.Syntax.Matcher.check`를 담는 트레이트
+
+% 1 1 0 11404277c923a1900ed4fa47e53f37fb
+
+@ 0 2 0 08f37693408ce0041dc04ccb54d2f903
++       `object Matcher extends SyntaxMatching`이므로, `check`는 이를 통해
++       `Css.Syntax.Matcher.check`로 접근합니다.
+
+@ 0 5 0 1faf72e6fe088cd01a48ddf10a68931c
++   entry #check   값을 속성의 문법에, 또는 `Css.Syntax`에 직접 대조함
++       오버로드가 둘 있습니다. `check(property: PropertyDef, value)`는 속성의 파싱된 문법을
++       쓰고, `check(grammar: Css.Syntax, value)`는 임의의 문법을 씁니다. 둘 다
++       `Tactic[Css.Error]`가 필요하며, 이는 값의 텍스트를 토큰화할 수 없을 때(종료되지 않은
++       문자열)에만 발생합니다.
+
+@ 0 2 0 13d4c41cee9c4f7a1cd571bf767e3a22
++       사용자 정의 속성(`--name`)은 정의 없이도 유효하며 호출자의 책임입니다. `of`는 이에 대해
++       `Unset`을 반환합니다.
+
+@ 0 9 0 0f6b192ddb5b9646140987a0b248e2c4
++   entry .list   알려진 모든 속성, 데이터셋 순서대로
++   entry .all   알려진 모든 속성, `Dictionary`에서 이름을 키로 함
++   entry .descriptors   at-규칙의 알려진 모든 서술자, `Dictionary`에서 `rule/descriptor`를 키로 함
++   entry .descriptor   `font-face`의 `src` 같은 at-규칙 서술자의 정의, 또는 `Unset`
++   entry .descriptive   at-규칙이 데이터셋이 정의하는 서술자를 블록에 담는 규칙인지 여부
++   entry .of   이름 붙은 속성의 정의, 인식되는 속성이 아니면 `Unset`
++   entry #name   케밥 케이스로 쓴 속성의 이름
++   entry #syntax   데이터셋이 쓰는 그대로의 값 문법, `<length> | auto`
++   entry #grammar   `Css.Syntax`로 파싱한 값 문법, 처음 쓸 때 계산됨

@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 30 0 0642d31c7b12f98a19ed76289a4256e7
++   entry .int   mendekode `Int` dari teks desimal, membedakan yang tidak dapat diurai dari yang di luar jangkauan
++       Memerlukan `Tactic[Number.Error]`. Mengurai dengan `Integer.parseInt`, sehingga teksnya
++       harus berupa bilangan bulat desimal yang boleh bertanda, tanpa spasi di sekitarnya. Teks
++       yang bukan bilangan bulat memunculkan `Number.Error` dengan `Reason.Unparseable`;
++       bilangan bulat di luar jangkauan `Int` memunculkannya dengan `Reason.OutOfRange`.
++   entry .byte   mendekode `Byte` dari teks desimal, membedakan yang tidak dapat diurai dari yang di luar jangkauan
++       Memerlukan `Tactic[Number.Error]`. Teks yang bukan bilangan bulat memunculkan
++       `Number.Error` dengan `Reason.Unparseable`; bilangan bulat di luar −128 hingga 127
++       memunculkannya dengan `Reason.OutOfRange`.
++   entry .short   mendekode `Short` dari teks desimal, membedakan yang tidak dapat diurai dari yang di luar jangkauan
++       Memerlukan `Tactic[Number.Error]`. Teks yang bukan bilangan bulat memunculkan
++       `Number.Error` dengan `Reason.Unparseable`; bilangan bulat di luar jangkauan `Short`
++       memunculkannya dengan `Reason.OutOfRange`.
++   entry .long   mendekode `Long` dari teks desimal, membedakan yang tidak dapat diurai dari yang di luar jangkauan
++       Memerlukan `Tactic[Number.Error]`; mengurai dengan `java.lang.Long.parseLong`. Teks yang
++       bukan bilangan bulat memunculkan `Number.Error` dengan `Reason.Unparseable`; bilangan
++       bulat di luar jangkauan `Long` memunculkannya dengan `Reason.OutOfRange`.
++   entry .double   mendekode `Double` dari teks, memunculkan `Number.Error` jika tidak dapat diurai
++       Memerlukan `Tactic[Number.Error]`; mengurai dengan `java.lang.Double.parseDouble`,
++       sehingga eksponen, `NaN`, dan `Infinity` diterima sebagaimana Java menerimanya.
++   entry .float   mendekode `Float` dari teks, memunculkan `Number.Error` jika tidak dapat diurai
++       Memerlukan `Tactic[Number.Error]`; mengurai dengan `java.lang.Float.parseFloat`.
++   entry .char   mendekode `Char` sebagai karakter pertama teks
++       Tidak memerlukan taktik. Teks setelah karakter pertama diabaikan, dan teks kosong tidak
++       diperiksa: utamakan `As[Char]`, yang hanya cocok dengan teks yang tepat satu karakter.
++   entry .boolean   mendekode `Boolean` dari ejaan `Truth` mana pun dalam cakupan, dengan huruf besar atau kecil, memunculkan `Truth.Error`
++       Memerlukan `Tactic[Truth.Error]` dan mengumpulkan setiap `Truth` dalam cakupan
++       (`Every[Truth]`). Teks dipangkas dan diubah ke huruf kecil, lalu ditawarkan kepada setiap
++       ejaan secara bergiliran; teks yang tidak dikenali satu pun memunculkan `Truth.Error`.
++       `Truth.trueFalse`, dalam objek pendamping `Truth`, selalu berada dalam cakupan, dan setiap
++       given `truths` yang diimpor menambahkan sebuah ejaan di sampingnya alih-alih
++       menggantikannya.
+
+@ 0 18 0 16885b2e9230ab0910a207397079e908
++   entry .stringText   mengonversi `String` menjadi `Text`
++   entry .irrefutable   sebuah `String` dikonversi dengan `Irrefutable` milik `Text`, setelah dikonversi ke `Text`
++   entry .textString   mengonversi `Text` menjadi `String`
++   entry .ident   mengonversi nilai apa pun menjadi dirinya sendiri
++   entry .byteShort   memperlebar `Byte` menjadi `Short`
++   entry .byteInt   memperlebar `Byte` menjadi `Int`
++   entry .byteLong   memperlebar `Byte` menjadi `Long`
++   entry .byteFloat   memperlebar `Byte` menjadi `Float`
++   entry .byteDouble   memperlebar `Byte` menjadi `Double`
++   entry .shortInt   memperlebar `Short` menjadi `Int`
++   entry .shortLong   memperlebar `Short` menjadi `Long`
++   entry .shortFloat   memperlebar `Short` menjadi `Float`
++   entry .shortDouble   memperlebar `Short` menjadi `Double`
++   entry .intLong   memperlebar `Int` menjadi `Long`
++   entry .intDouble   memperlebar `Int` menjadi `Double`
++   entry .floatDouble   memperlebar `Float` menjadi `Double`
++   entry #unapply   mengonversi sebuah nilai; tidak dapat gagal
++   entry #contramap   konversi irrefutable dari tipe baru, yang lebih dulu menerapkan fungsi murni

@@ -1,0 +1,162 @@
+jiku 2 language
+
+@ 0 1 0 040d3839eadabb860ed437b47e76c5de
++ # Standar pesan Soundness
+
+@ 0 7 0 1157aed8e8bbd5f11ba5f6a4f1937a96
++ Dokumen ini mendefinisikan gaya baku untuk pesan yang dapat dibaca manusia yang ditulis dengan
++ interpolator `m"…"`: teks galat `fulminate`, `Message` yang dibawa oleh peristiwa log
++ `eucalyptus`, dan diagnostik yang dilaporkan sebuah makro. Ketiganya berbagi satu gaya, karena
++ pembaca menjumpainya di tempat yang sama — terminal, log, galat kompiler — dan seharusnya tidak
++ dapat membedakan dari prosanya modul mana yang menulisnya. Dokumen ini melengkapi `logging.md`
++ (kapan dan apa yang di-log) dan `naming.md` (bagaimana tipe galat dinamai). Contoh-contohnya
++ diambil dari `lib/*/src/core/*.scala`.
+
+% 0 1 0 1a916e1fddcfa8c50e66201e1e56795e
+
+@ 0 2 0 0a441a9021ca74b90efb97dd772c5173
++ Sebuah pesan menyatakan fakta tentang dunia pada saat pesan itu ditulis, sebagaimana seorang
++ rekan yang berpengetahuan akan mengucapkannya: tenang, spesifik, dan singkat.
+
+@ 0 17 0 010c4815c5ee02ca1e636691bdf0d6f7
++ - **Huruf kecil.** Pesan diawali huruf kecil, kecuali kata pertamanya adalah nama diri atau
++   identifier (`Burdock can only repackage a JAR file, not a directory`).
++ - **Tanpa titik di akhir.** Pesan adalah fragmen yang diberi tanda baca oleh tampilan di
++   sekitarnya; pesan disematkan dalam stack trace, diawali dengan sebuah kode, atau dicantumkan
++   sebagai butir, dan titik di akhir akan salah di setiap tempat itu.
++ - **Kala kini, modus indikatif.** Nyatakan apa yang *ada*, bukan apa yang *telah terjadi* atau apa
++   yang *seharusnya*: `the JAR has no manifest`, bukan `the JAR did not have a manifest` atau
++   `the JAR should have a manifest`. Pengecualiannya adalah operasi yang gagal secara keseluruhan,
++   yang memakai kala lampau karena kegagalan itulah faktanya: `could not list the releases of
++   $repository (HTTP $status)`.
++ - **Ringkas.** Katakan satu hal yang dibutuhkan pembaca untuk bertindak. Tanpa permintaan maaf
++   (`sorry`), tanpa tanda bahaya (`fatal`, `!`), tanpa saran kecuali obatnya pasti dan singkat, dan
++   tanpa mengulang apa yang sudah dinyatakan oleh nama tipe galat.
++ - **Tanpa jargon dari implementasi.** Pesan menamai hal-hal dalam istilah pembaca — port, path,
++   header, field — tidak pernah kelas, metode, atau variabel dari pustaka yang memunculkannya.
++   `unknown variables reference` ditujukan kepada klien DAP; `null frameRef in scopes()` tidak.
+
+@ 0 1 0 0061313c865e5a150c82da9f02a2b1b8
++ ## 2. Struktur
+
+@ 0 2 0 04afbb509a01dc520079381480bbc896
++ Sebuah pesan memiliki subjek, yaitu hal spesifik yang bermasalah, dan predikat, yaitu apa yang
++ salah dengannya. Awali dengan subjek jika subjek itu adalah hal yang akan dicari pembaca:
+
+% 0 1 0 1d7c7855fd07bfa012c75794e827bf90
+
+% 0 1 0 09b5fa9fdb683198093442a904f2e1fa
+
+% 0 1 0 0f22a4e1f16aab361d157fcc315c0608
+
+@ 0 5 0 067fd17856774e3f06ef5b7ebcc3dc87
++ Interpolasikan konteks; jangan mendeskripsikannya. Pesan yang berbunyi `the file could not be read`
++ membuat pembaca mencari berkasnya; `${path} could not be read` tidak. Sebutkan sumber daya spesifik
++ yang bermasalah — path, port, URL, identifier, nama header, baris dan kolom — dan kuantifikasikan
++ setiap kali angkanya sudah tersedia: `${items.size} CBOR issues`, bukan `some CBOR issues`.
+
+@ 0 2 0 11a4fb64ca443bec16c53b658fb3f9e1
++ Jika penyebabnya diketahui dan berbeda dari gejalanya, tambahkan penyebab itu dalam tanda kurung
++ atau setelah titik dua, dengan urutan preferensi tersebut:
+
+% 0 1 0 165c774a6a8e0b341b80d7bc5dbcd66d
+
+% 0 1 0 11318639235892601a6666bc7cbf0da0
+
+@ 0 2 0 190ce2e9f97341cd02befd39671c66b0
++ Pesan yang menggabungkan pesan lain menyatakan berapa banyak, dan membiarkan instans `List[Message]`
++ dari `Communicable` menampilkannya sebagai butir-butir di bawahnya:
+
+% 0 1 0 1f95f053fe4aeabe10e7c0f5ad8e99dc
+
+@ 0 1 0 04697c2f9668183b11ddfb09fd94b4d1
++ ## 3. Kosakata
+
+@ 0 1 0 060086407914c9690ec020fde74a7b18
++ Setiap situasi yang berulang memiliki satu frasa:
+
+% 2 1 0 102bb8a92c02849f1046d94665e0b49b
+
+@ 0 10 0 073bb44515ed9bcd0d12d4e59adc43e5
++ column  Frasa
++ column  Untuk
++ column  Contoh
++ row  *is not a valid X*  nilai yang gagal diurai sebagai X  `the value $value is not a valid ISO 8601 repeating interval`
++ row  *is not a known X*  nilai yang dapat diurai tetapi tidak ada dalam himpunannya
++ row  *could not* + kata kerja  operasi yang gagal di lingkungan (jaringan, sistem berkas, proses)  `could not list the releases of $repository`
++ row  *cannot* + kata kerja  permintaan yang ditolak pustaka secara konstruksi  `a command cannot end with an escape character`
++ row  *has no X*  bagian yang tidak ada  `the JAR has no manifest`
++ row  *already has X*  bagian yang berkonflik
++ row  *must*  hanya aturan yang dapat dipenuhi pembaca dengan mengubah inputnya  `a port number must be specified after a colon`
+
+% 1 1 0 00c76919e9eefe48191d87bac4d9a8b0
+
+@ 0 5 0 1ed03f945cc5a5cb05569802eabdaea5
++ - Utamakan kata benda tunggal yang konkret (`the manifest`, `this JAR`, `the document`) daripada
++   kategori (`input`, `data`, `object`), dan kata sandang takrif jika hanya ada satu hal seperti
++   itu dalam konteksnya.
++ - Jangan pernah *invalid*, *illegal*, *bad*, atau *error* sebagai keseluruhan predikat: kata-kata
++   itu menamai fakta bahwa sebuah pesan ada, bukan isinya.
+
+@ 0 1 0 15aefff1dd791f3906d891ee81e2f0b9
++ ## 4. Apa yang tidak boleh dikandung pesan
+
+% 2 1 0 1886ff37e4f5826f11f7cee32eba1491
+
+@ 0 6 0 1c7b9222dbe5d0f30faea783c7c494f3
++ column  Jangan pernah
++ column  Sebagai gantinya
++ row  rahasia: token, kata sandi, materi kunci, cookie, atau nilai `Authorization`, bahkan sebagian  *sumber* kredensialnya, jika membantu (`the GITHUB_TOKEN environment variable`)
++ row  payload: body permintaan atau respons, isi berkas, dokumen yang diserialisasi  *fragmen* yang bermasalah (sebuah baris, token, field) dan posisinya
++ row  stack trace atau teks eksepsi  penyebabnya dinyatakan ulang dalam istilah §3, dengan yang asli dilampirkan sebagai penyebab galat
++ row  pemformatan: escape ANSI, Markdown, spasi penyelaras  tidak ada; `Message` itu terstruktur, dan penampil yang menentukan tampilannya
+
+% 1 1 0 064c95d6aab1dbf20ad37031b4943f55
+
+@ 0 1 0 0cd39488b492804a1e929b54f96bad9f
++ ## 5. Komposisi melalui `Communicable`
+
+@ 0 3 0 17218340da6f11590577468a6a8db6a7
++ `Message` bukan string. Interpolator `m"…"` menyimpan setiap nilai yang diinterpolasikan sebagai
++ bagian `Message`, yang dikonversi melalui instans `Communicable` milik nilai itu, sehingga
++ pemformatan berada di satu tempat per tipe alih-alih di setiap pesan. Konsekuensinya:
+
+@ 0 13 0 01f2eb64620692c5048fbfc08f651825
++ - Interpolasikan nilai bertipe, bukan tampilannya: `m"…$path…"`, bukan `m"…${path.show}…"`.
++   Instans `Path` menentukan bagaimana sebuah path terbaca dalam prosa, dan setiap pesan tentang
++   path seragam.
++ - Berikan tipe yang muncul dalam pesan sebuah instans `Communicable` di objek pendampingnya,
++   biasanya diturunkan dari instans `Textualizable` atau `Showable`-nya; jangan menampilkannya
++   secara manual di lokasi pemanggilan.
++ - Teks yang mungkin kosong atau ber-padding dikutip oleh instans `Text` (`“ ”`) agar nilai yang
++   absen atau berupa spasi putih terlihat; jangan pernah menambahkan tanda kutip sendiri di sekitar
++   `Text` yang diinterpolasikan.
++ - Daftar pesan adalah list, bukan string yang digabung: `List[Message]` ditampilkan sebagai
++   butir-butir, satu per baris. Jangan `join` pesan dengan koma.
++ - Diagnostik waktu kompilasi yang dimunculkan oleh makro membawa kode bolt-nya dalam prefiks
++   standar (`m"${bolt.label} $message"`); body pesan mengikuti standar ini tanpa perubahan.
+
+@ 0 1 0 1f19b20982c8aa011c3cc1048e9e114f
++ ## 6. Peristiwa log
+
+@ 0 5 0 124b19d4644c3db50691b1e5d6f7d157
++ Peristiwa log adalah nilai dari tipe `Event` sebuah modul, dan instans `Communicable`-nya
++ menampilkan pesannya. Register yang sama berlaku, dengan satu tambahan: sebuah peristiwa
++ menyebutkan operasi dan subjeknya (`resolved $hash to $url`, `listening on $port`), dalam kala
++ lampau jika operasi itu sudah selesai dan dalam bentuk present participle jika baru dimulai. Level
++ dipilih menurut `logging.md`; pesan tidak menyatakan ulang levelnya (`warning:` bukan bagian dari
++ pesan).
+
+@ 0 1 0 1e7de92576a275d310f2a572e2294fa0
++ ## 7. Daftar periksa
+
+@ 0 2 0 02bbabe8605fc958162d9fab8269d7a5
++ Sebelum menambahkan pesan, bacalah pesan itu sebagaimana akan tampil — setelah `[↯/s.…]`, dalam
++ daftar berisi dua belas, atau di akhir stack trace — dan periksa:
+
+@ 0 5 0 0d19267b8db329d30ee8839805621a76
++ 1. huruf pertama kecil, tanpa titik di akhir, kala kini;
++ 2. sumber daya spesifik yang bermasalah diinterpolasikan, sebagai nilai bertipe;
++ 3. angka diberikan jika diketahui;
++ 4. tidak ada rahasia, tidak ada payload, tidak ada nama implementasi;
++ 5. nama tipe galat dan pesannya tidak menyatakan hal yang sama.

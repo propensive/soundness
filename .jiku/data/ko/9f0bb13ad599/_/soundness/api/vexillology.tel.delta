@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 01becbfee9c75a7014a280a00d20f9d7
++         `Long` 위의 불투명 타입입니다. 자세한 설명은 `vexillology` 패키지 아래의 해당 페이지에
++         있습니다.
++     entry .apply   열거형에 대한 빈 플래그 집합, 설정된 비트 없음, `Flags[Color]()`
++   entry .apply   어떤 플래그에 케이스가 설정되어 있는지 여부, `flags(case)`
++       케이스의 서수를 찾기 위해 열거형이 `Enumerable`이어야 합니다.
++   entry .update   케이스를 설정하거나 해제한 플래그의 복사본, `flags(case) = enabled`
++       수신자를 바꾸지 않고 새 `Flags`를 반환하므로, 플래그를 담은 변수는 다시 대입합니다:
++       `flags = flags(Orange) = true`.
++   entry .bits   플래그를 그 기반 비트인 `B64`로 나타냄: 인덱스가 `n`인 케이스가 비트 `n`을 소유함
++       `Enumerable`이 필요 없습니다. `B64`는 `.long`으로 `Long`으로 변환됩니다.
++   entry .set   어떤 플래그에 설정된 케이스들, 열거형의 `Set`으로 나타냄
++       설정된 비트만, 가장 낮은 것부터 방문합니다.

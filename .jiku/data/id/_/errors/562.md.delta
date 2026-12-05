@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 1 0 0b98bc416933750306dc5714b9265015
++ # `SN-562` — `XPathError` (dihentikan)
+
+@ 0 6 0 0ffc8a3ca64e935d0755c2cfaef31ad1
++ **Kode ini tidak lagi dimunculkan.** *Ekspresi* XPath yang salah bentuk kini menjadi
++ `Parse.Error` (`↯/s.60.2`) atas format `XPath`, sama seperti setiap kegagalan penguraian lain
++ dalam basis kode: `XPath` mengimplementasikan `zephyrine.Format`, seperti yang sudah dilakukan
++ `Xml`, dan case `Reason` yang dulu dimilikinya kini menjadi `XPath.Issue`. `Position` masih
++ membawa offset karakter, sehingga interpolator `xp"…"` tetap menempatkan tanda sisipannya dengan
++ tepat.
+
+@ 0 2 0 024ac7ee7d30b6e61498b9eaa5d86d87
++ Nama `XPath.Error` kini menjadi milik kegagalan lain, yaitu kegagalan saat *mengevaluasi*
++ ekspresi yang berhasil diurai — lihat `↯/s.128.2`.
+
+@ 0 4 0 02898dd2a11114941cb4fdb9554a06a5
++ Dua dari alasan sebelumnya dihapus alih-alih dipindahkan: `ExpectedSlash` dan `BadStep` hanya
++ dimunculkan oleh parser posisional pra-AST dan dipertahankan semata-mata agar penomoran tetap
++ stabil. `Issue` tidak bernomor, sehingga tidak ada yang perlu menjaga tempatnya.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 2 0 0c03179f2199054914477c1304fe2fc3
++ - Digantikan oleh: `↯/s.60.2` (`Parse.Error`, format `XPath`)
++ - Terkait: `↯/s.128.2` (`XPath.Error`, evaluasi)

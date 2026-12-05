@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1331d587038b96e510e95b4bf50eca28
++ Modul [metaprogramming](/doc/soundness/modules/metaprogramming.md) ada sebagian untuk memungkinkan
++ hal ini: jika sebuah klaim tentang apa yang dihasilkan kompiler layak dibuat, klaim itu layak
++ diperiksa pada setiap build.

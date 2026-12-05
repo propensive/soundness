@@ -1,0 +1,70 @@
+jiku 2 language
+
+% 0 1 0 131a497328dbef2f01ecabb365a5687f
+
+@ 0 2 0 1aff889ff96d2ec704529b2481b3e9c6
++ Dimunculkan ketika sebuah nilai tidak dapat diurai sebagai ISIN (International Securities
++ Identification Number) yang valid.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 3 0 124cf9b6f046be790e5d562d8df72a27
++ Plutocrat memeriksa bahwa sebuah ISIN panjangnya dua belas karakter, diawali kode negara dua huruf
++ yang dikenal, hanya memuat digit dan huruf kapital, serta lolos checksum Luhn. Pesannya adalah `the ISIN
+
+% 0 1 0 1b16a3a466c2709b122ead5815df06cd
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varian
+
+% 0 1 0 048ba65fd3a9786c1c27cb4c302d19fa
+
+@ 0 1 0 0f0b95dffa1c87921009ca8f5f7fe4e3
++ Sebuah karakter bukan digit dan bukan huruf kapital.
+
+@ 0 1 0 19211d6080aee3820f8cb33fd0eb7cd6
++ **Contoh.** `[↯/s.50.1.1] the ISIN number is not valid because the character - at position 4 is not a digit or uppercase letter`
+
+@ 0 1 0 08fe827cec4245fe1910e67daa05460f
++ **Penyelesaian.** Gunakan hanya `0`–`9` dan `A`–`Z`.
+
+% 0 1 0 164b0416c4b6bb4b071150cf269efe9e
+
+@ 0 2 0 0a4a90403b504c2111f2a603af55a921
++ Dua karakter pertama bukan kode negara ISO 3166-1 alpha-2 yang dikenal.
+
+@ 0 1 0 0928f229aefd9a190c3551eb7ee21360
++ **Contoh.** `[↯/s.50.1.2] the ISIN number is not valid because its country code XX was not valid`
+
+@ 0 1 0 1eae73207f1ee4370d3c61171daa529e
++ **Penyelesaian.** Gunakan kode negara ISO yang berlaku sebagai awalan.
+
+% 0 1 0 16a8b418112d13b11844437d88d9da20
+
+@ 0 1 0 0431b4ad5c7799ec13b762f4c3b24593
++ Panjang totalnya bukan 12 karakter.
+
+@ 0 1 0 153dfec354f07e300afd133c40160cad
++ **Contoh.** `[↯/s.50.1.3] the ISIN number is not valid because it had length 11, but it should be 12 characters long`
+
+@ 0 2 0 10792e53475fee300968c30d8c8d321a
++ **Penyelesaian.** Tambah atau pangkas input hingga tepat 12 karakter dalam bentuk yang disyaratkan.
+
+% 0 1 0 1a2a9fb5016e6c2e06a966962de28d52
+
+@ 0 2 0 1b215df8d4e1e9540857a736eacf0495
++ Digit pemeriksa terakhir tidak cocok dengan checksum Luhn dari 11 karakter sebelumnya.
+
+@ 0 1 0 011a270379a1e0d30f3c388cb0da0aa2
++ **Contoh.** `[↯/s.50.1.4] the ISIN number is not valid because its last digit failed the Luhn check`
+
+@ 0 2 0 1a04f42b829724040553eb49b7953405
++ **Penyelesaian.** Hitung ulang digit pemeriksa, atau perbaiki salah ketik dalam badan ISIN yang
++ menyebabkan ketidakcocokan itu.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 188dc3235fa075d20589c3bc2ed66021
++ - Sumber: `lib/plutocrat/src/core/plutocrat.internal.scala`

@@ -1,0 +1,102 @@
+jiku 2 language
+
+@ 0 1 0 1f8691b1782495660b01673b3ac9d434
++   entry .Absement   jarak·waktu
+
+@ 0 1 0 0edadcd7e13188130ec3c32ae9d558c0
++   entry .Capacitance   jarak⁻²·massa⁻¹·waktu⁴·arus²
+
+@ 0 6 0 161c3d23bcbbd1ec0e6853ee867cd79c
++       Trait yang diimplementasikan keempat skala — `Celsius`, `Fahrenheit`, `Rankine`, dan skala
++       kelvin yang diberikan di `temperatureScales` — dan given yang dibutuhkan
++       `Temperature.showable` dalam cakupan: `suffix` ditulis setelah pembacaan (`°C`),
++       `reading(temperature)` adalah pembacaan suatu suhu *pada skala ini*
++       (`Celsius.reading(Celsius(30))` bernilai 30.0), dan `unapply` memungkinkan skala digunakan
++       sebagai extractor, `case Celsius(reading) =>`. Setiap objek skala juga memiliki `apply`
++       yang membuat `Temperature` dari pembacaan pada skala tersebut.
+
+@ 0 3 0 04812de87fd322af0d841a8215f10d35
++   entry #suffix   teks yang ditulis setelah pembacaan: `K`, `°C`, `°F`, `°R`
++   entry #reading   pembacaan suatu suhu pada skala ini, sebagai `Double`
++   entry #unapply   mengekstrak pembacaan pada skala ini: `case Celsius(degrees) =>`
+
+@ 0 19 0 1bd8f1fe3387733e199f115b1c724aa7
++ entry .Dyne   dyne, satuan CGS untuk gaya, sebuah `MetricUnit`
++ entry .Erg   erg, satuan CGS untuk energi, sebuah `MetricUnit`
++ entry .Barye   barye, sepersepuluh pascal: satuan CGS untuk tekanan, sebuah `MetricUnit`
++ entry .Poise   poise, sepersepuluh pascal-detik: satuan CGS untuk viskositas dinamis, sebuah `MetricUnit`
++ entry .Galileo   gal, satu sentimeter per detik kuadrat: satuan CGS untuk percepatan, sebuah `MetricUnit`
++ entry .Stokes   stokes, satuan CGS untuk viskositas kinematik, sebuah `MetricUnit`
++ entry .Gauss   gauss, satuan CGS untuk kerapatan fluks magnetik, sebuah `MetricUnit`
++ entry .Maxwell   maxwell, satuan CGS untuk fluks magnetik, sebuah `MetricUnit`
++ entry .Oersted   oersted, 1000/4π ampere per meter: satuan CGS untuk kuat medan magnet, sebuah `MetricUnit`
++ entry .Gilbert   gilbert, 10/4π ampere: satuan CGS untuk gaya gerak magnet, sebuah `MetricUnit`
++ entry .Biot   biot, sepuluh ampere: satuan CGS untuk arus, sebuah `MetricUnit`
++ entry .Emu   satuan elektromagnetik untuk momen magnetik, 10⁻³ ampere meter persegi, sebuah `MetricUnit`
++ entry .Franklin   franklin, 3.33564×10⁻¹⁰ coulomb: satuan CGS untuk muatan, sebuah `MetricUnit`
++ entry .Debye   debye, 3.33564×10⁻³⁰ coulomb-meter: satuan momen dipol listrik, sebuah `MetricUnit`
++ entry .Lambert   lambert, satuan CGS untuk luminans, sebuah `MetricUnit`
++ entry .Phot   phot, satuan CGS untuk iluminans, sebuah `MetricUnit`
++ entry .Langley   langley, 41840 joule per meter persegi, sebuah `MetricUnit`
++ entry .Kayser   kayser, bilangan gelombang satu per sentimeter, sebuah `MetricUnit`
++ entry .Darcy   darcy, 9.869233×10⁻¹³ meter persegi: satuan permeabilitas, sebuah `MetricUnit`
+
+@ 0 4 0 11dd2cb54430e583136b34be56733427
++       Simbol `ly`. Nilai satuannya adalah `Lightyear`.
++   entry .designation   simbol `ly`
++   entry .ratio   `Ratio[Lightyears[1] & Metres[-1], 1.0570008340246154E-16]`: satu meter adalah 1.057×10⁻¹⁶ tahun cahaya
++ entry .Points   poin tipografis, satuan untuk `Distance`: `Points[power]`
+
+@ 0 5 0 1b23cd8c69831f5c19935f000201786f
++       Simbol `pt`; satu poin adalah sepertujuh puluh dua inci, 0.3528 milimeter.
++       Panjang yang nyata, dapat dikonversi ke inci dan meter, tidak seperti `Ems` yang relatif.
++   entry .designation   simbol `pt`
++   entry .ratio   `Ratio[Points[-1] & Metres[1], 3.5277777777777776E-4]`: satu poin adalah sebanyak itu meter
++ entry .Picas   pica tipografis, satuan untuk `Distance`: `Picas[power]`
+
+@ 0 4 0 06684336247de2650612dacbfebbbc39
++       Simbol `gr`; satu grain adalah 64.8 miligram. Nilai satuannya adalah `Grain`.
++   entry .designation   simbol `gr`
++   entry .ratio   `Ratio[Kilograms[1] & Grains[-1], 0.00006479891]`: satu grain adalah sebanyak itu kilogram
++ entry .Drams   dram, satuan imperial untuk `Mass`: `Drams[power]`
+
+@ 0 5 0 103598ef8008ad601813f577497716b8
++       Simbol `dr`; satu dram adalah 1.772 gram. Tidak memiliki nilai satuan; satu dram adalah
++       `Quantity[Drams[1]](1.0)`.
++   entry .designation   simbol `dr`
++   entry .ratio   `Ratio[Kilograms[1] & Drams[-1], 0.0017718451953125]`: satu dram adalah sebanyak itu kilogram
++ entry .Ounces   ons, satuan imperial untuk `Mass`: `Ounces[power]`
+
+@ 0 4 0 1c659626824ed96b04fbdbfa23244631
++       Simbol `oz`; satu ons adalah 28.35 gram. Nilai satuannya adalah `Ounce`.
++   entry .designation   simbol `oz`
++   entry .ratio   `Ratio[Kilograms[1] & Ounces[-1], 0.028349523125]`: satu ons adalah sebanyak itu kilogram
++ entry .Pounds   pon, satuan imperial untuk `Mass`: `Pounds[power]`
+
+@ 0 4 0 03d0034fee54f8a40b28d3214e5c0819
++       Simbol `lb`; satu pon adalah 0.4536 kilogram. Nilai satuannya adalah `Pound`.
++   entry .designation   simbol `lb`
++   entry .ratio   `Ratio[Kilograms[1] & Pounds[-1], 0.45359237]`: satu pon adalah 0.45359237 kilogram
++ entry .Stones   stone, satuan imperial untuk `Mass`: `Stones[power]`
+
+@ 0 4 0 1008a4c9eb8087b2018f81e92b30155e
++       Simbol `qr`; satu quarter adalah dua stone, 12.7 kilogram. Tidak memiliki nilai satuan.
++   entry .designation   simbol `qr`
++   entry .ratio   `Ratio[Kilograms[1] & Quarters[-1], 12.70058636]`: satu quarter adalah 12.7 kilogram
++ entry .Hundredweights   hundredweight, satuan imperial untuk `Mass`: `Hundredweights[power]`
+
+@ 0 3 0 12812edc6f5f501b11d72b235eb87bf8
++       Simbol `ton`; dua puluh hundredweight, 1016 kilogram. Nilai satuannya adalah `Ton`.
++   entry .designation   simbol `ton`
++   entry .ratio   `Ratio[Kilograms[1] & Tons[-1], 1016.0469088]`: satu ton adalah 1016 kilogram
+
+@ 0 4 0 0e85e9f1e929b9550cd3e5aa24c19a0d
++       Simbol `sd`; 86164.0905 detik, rotasi Bumi relatif terhadap bintang-bintang. Tidak
++       memiliki nilai satuan.
++   entry .designation   simbol `sd`
++   entry .ratio   `Ratio[Seconds[1] & SiderealDays[-1], 86164.0905]`: satu hari sideris adalah 86164.0905 detik
+
+@ 0 3 0 12f8597aaa26af821243e5cc625c3273
++   entry .MagneticConstant   μ₀, permeabilitas vakum, 1.25663706127×10⁻⁶ N·A⁻²
++   entry .ElectricConstant   ε₀, permitivitas vakum, 8.8541878188×10⁻¹² F·m⁻¹
++   entry .CharacteristicImpedanceOfVacuum   Z₀, 376.730313412 Ω

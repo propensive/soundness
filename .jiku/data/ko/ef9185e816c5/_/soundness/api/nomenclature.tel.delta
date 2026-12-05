@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 8 0 0b9204f4827a51480c8ce4f88f0f56b5
++ entry .n   `n"…"` 보간자: 코드가 컴파일될 때 스코프 안의 플레인들에 대해 검사되는 이름 리터럴
++     `n"main"`은 스코프 안에 `Nominative` given이 있고 리터럴이 그 규칙을 만족하는 모든
++     플레인의 교차 타입을 플레인으로 갖는 `Name`이므로, 리터럴 하나가 그 플레인 중 어느
++     것이 필요한 곳에서나 쓰입니다. 스코프 안의 어떤 플레인도 받아들이지 않으면 컴파일
++     오류이며, _the name `.` is not a valid identifier in any namespace in scope_ 뒤에 그
++     플레인들 각각에서 이름이 어기는 규칙이 이어집니다. 기대 타입이 `Name[Tag]`일 때
++     `Tag`의 규칙 하나를 어기는 리터럴은 부합하지 않습니다. `Tag`가 그 리터럴이 유효하다고
++     확인된 플레인들 가운데 없기 때문입니다.
+
+@ 0 23 0 1d3d4d19160870a61fc9a3bdede26579
++     entry .verify   `Name.verify[literal, plane]`: 코드가 컴파일될 때 한 플레인에 대해 검사되는 리터럴
++         이름을 리터럴 문자열 타입으로, 플레인을 타입으로 받아, `Name[plane]`으로 캐스트된
++         리터럴로 펼쳐지거나 규칙 자신의 말(_the name 0day is not valid because it must not
++         start with 0_)로 컴파일을 실패시키는 `inline` 메서드입니다. 검사된 리터럴을 쓰는 일반적인
++         방법은 `n"…"` 보간자이며, `verify`는 플레인을 이미 손에 쥐고 있어 `n"…"`가 수행하는
++         스코프 안 모든 플레인에 대한 추론을 원하지 않는 코드를 위한 형태입니다.
++     entry .encodable   이름은 그 자신인 텍스트로 인코딩됨
++         모든 `Name[plane]`에 대한 `Encodable in Text` given입니다. 항등 함수이므로, 이름은
++         그 텍스트와 정확히 같게 직렬화됩니다.
++     entry .inspectable   이름의 디버그 표현은 `n"…"`이어서, 이름을 이루는 텍스트와 구별됨
++         `Name[Any]`의 모든 하위 타입에 대한 `Inspectable` given입니다. `Name`은 `Text`이므로,
++         자신의 인스턴스가 없으면 `Text` 인스턴스에 닿아 `t"…"`로 렌더링되며, 검증된 이름이
++         검사되지 않은 텍스트와 구별되지 않게 됩니다. 이 인스턴스는 텍스트 리터럴처럼 문자를
++         이스케이프해 `n"puck"`으로 렌더링합니다. 타입클래스의 `Self`는 불변이어서
++         `Name[Linux]`에 대한 인스턴스가 `Name[Linux & Posix]`를 포괄하지 못하므로, 한 플레인이
++         아니라 `Name[Any]`의 모든 하위 타입에 대해 작성되어 있습니다.
++     entry .decodable   `text.as[Name[plane]]`: `Decodable` 타입클래스를 통한 검증된 디코딩
++         스코프에 `Nominative` given이 있는 모든 `plane`에 대해 쓸 수 있으며, 텍스트를
++         `Name[plane](text)`로 디코딩하는 `inline` given입니다. 텍스트가 실패한 첫 규칙과 함께
++         발생시킬 `Tactic[Name.Error]`가 스코프에 필요하므로, 필드를 `Decodable`을 통해
++         디코딩하는 모든 형식(JSON 문서, 명령줄 인자, 경로 요소)은 `Name[plane]`을 직접 읽고
++         유효하지 않은 것을 경계에서 거부할 수 있습니다.

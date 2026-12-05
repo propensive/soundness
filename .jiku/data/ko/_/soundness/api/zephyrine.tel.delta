@@ -1,0 +1,2594 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 18dbedbffd0608e41131c56a64aade5b
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 09bb07969539992115f498a5ac10ee09
++ info   스트리밍 커널: 파서를 위한 커서, 풀 엔드포인트와 푸시 엔드포인트, 덕트, 프로듀서, 버퍼링 정책
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 00df25393621e96d046476702bd5a409
++     _Zephyrine_은 Soundness의 모든 파서와 직렬화기가 딛고 서는 계층입니다. 세 가지를
++     제공합니다. 첫째는 **`Cursor`**로, 파서가 원소를 하나씩 읽어 가는 뷰이며, 소스가 어떻게
++     청크로 나뉘었든 소스에서 다시 채워지는 하나의 연속된 버퍼 위에 놓입니다. 둘째는 **스트리밍
++     커널**로, `Stream`은 풀 엔드포인트, `Intake`는 푸시 엔드포인트, `Duct`는 어느 쪽에든 붙일 수
++     있는 동기 변환, `Conduit`은 데이터가 스레드 사이를 건너는 유일한 장소이며, 수요(`Credit`)가
++     역압 메시지입니다. 셋째는 **`Producer`**로, 직렬화기가 쓰는 싱크이며, 같은 쓰기 코드가 이를
++     동기적으로(`Producer.collect`) 또는 블록의 스트림으로(`Producer.apply`, `Producer.sink`,
++     `Producer.utf8`) 구동합니다.
+
+@ 0 8 0 0e1f5334f58691850281c77e5c0beed8
++     형식 라이브러리들은 `Cursor` 위에서 파싱합니다. jacinta의 JSON 파서, stratiform의 TEL
++     파서, locomotion의 Protobuf 파서, breviloquence의 CBOR 파서, xylophone, ypsiloid, honeycomb은
++     각각 `Cursor.Snapshot`을 확장하여, 레지스터에 상주하는 핫 루프를 위해 커서의 버퍼, 읽기 위치,
++     쓰기 끝을 자기 필드에 두고, 매번 다시 채울 때, 표시할 때, 오류가 날 때 커서와 다시
++     동기화합니다. 프로토콜 파서(telekinesis의 요청 헤드 파서)는 `peek`, `expect`, `seek`,
++     `hold`, `mark`, `grab`을 통해 커서를 직접 씁니다. 쓰기 쪽에서는 같은 형식들이
++     `Producer[Text]`나 `Producer[Data]`를 통해 렌더링하므로, `show`, `emit`, `lend`가 하나의
++     작성기를 공유합니다.
+
+% 2 1 0 0f80be650e46d8ac00e141a266e1d8b6
+
+% 3 1 0 1ed13503f06ab03d070bc2101881a854
+
+% 0 1 0 1a361e006e56d2a017a44f7643e1c822
+
+% 0 1 0 0bcca23d01aba20200e1ef0cfd962dec
+
+% 0 1 0 1b41216440506a06118b0d1053185fcc
+
+% 0 1 0 061d1a993b1606d905d93e750ea6ab13
+
+% 0 1 0 0d4c8c83be44b6c30388cb707ef5e5de
+
+% 0 1 0 0b6385aad408743f1681326d939b8235
+
+% 0 1 0 11c38e6a2dd6133112472d5948d2ddce
+
+% 0 1 0 0b3a2051513e306915f98cd2d62abe6b
+
+% 1 1 0 101712720c2fc0460c7a4de45607bbae
+
+@ 0 9 0 0268b620fec4c8bf0d260ec1f343a1a7
++     `Cursor`는 값 전체(`Cursor(data)`, `Data`에 대해서는 복사 없음), 청크의 `Iterator`, 청크의
++     `Chain`, `Stream`, 또는 로더 썽크 위에 만들어지며, 그 매체는 `Addressable`인 것이면
++     무엇이든 됩니다. `Data`(바이트 커서), `Text`(문자 커서), 또는 레코드의 동결된 배열입니다.
++     **블로킹 미리 보기 위험**은 살아 있는 연결 위의 모든 파서를 지배합니다. `more`, `finished`,
++     `peek`, `next()`는 버퍼가 비면 소스에서 다시 채우며, 다시 채우기는 소스가 내놓을 때까지
++     블로킹됩니다. 메시지 사이에 스트림 끝이 없는 상태로 메시지 경계에서 멈추는 파서는 마지막
++     구분자를 `peek`(또는 `expect`)로 소비한 뒤 결코 다시 채우지 않는 `advance()`를 써야 하며,
++     읽기를 `available`, `take`, 또는 명시적 길이로 제한해야 합니다.
+
+@ 0 6 0 0ad07e99bc0a85801099a9ea8d210990
++     스트림은 큐 없이 소비자의 스레드에서 합성됩니다. `stream.via(stage)`는 `Ductile`
++     인스턴스가 있는 모든 값(`Charset`, `Codepage`, 압축 방식, 암호 모드)을 붙이며, 종단 연산
++     `memoize`, `drain`, `gather`, `chunks`, `records`가 스트림을 비우고 닫습니다. `Stream`은
++     배타적 케이퍼빌리티입니다. 한 소유자가 한 번 읽으며, 이를 쓰는 모듈은 캡처 검사와 분리 검사를 켜고
++     컴파일되므로, 스트림에 별칭을 만들거나 소비 연산 뒤에 읽는 것은 컴파일 오류입니다.
+
+% 2 1 0 1b7dbbd35afd48db00eca600ed9d7545
+
+% 3 1 0 029b5ab2fcd24a9e047bdfb400aab76e
+
+% 4 1 0 034690b84adb4c4c08c5427c009a93e7
+
+% 0 1 0 0b1e22680a708fa418dc46e682b2353f
+
+% 0 1 0 0fa7d1ff594903310b01de83c23aa37e
+
+% 0 1 0 1898f01a23411eee051dbf8517cf14ae
+
+% 0 1 0 11215e13a8ca98f71ec999d65bf577c9
+
+% 1 1 0 17c6de075f876b340a413706b1dce7b7
+
+@ 0 3 0 0f0a38f1033cc4971f105366098ff8e3
++     모든 단계는 스코프에 있는 `Buffering` given(다른 것이 제공되지 않으면
++     `Buffering.standard`)을 통해 버퍼 크기를 정합니다. 스테이징 블록당 4096바이트, 2048자, 또는
++     256레코드, 비동기 전송당 스테이징 블록 열여섯 개, 그리고 콘딧 깊이 열여섯입니다.
+
+@ 0 8 0 1638e9e6f784cddb19d79650dadb4fb5
++     이 라이브러리는 JVM, Scala.js, Scala Native를 위한 컴포넌트 `zephyrine.core` 하나이며,
++     `Words.load` 뒤의 SWAR 워드 읽기는 플랫폼별로 제공됩니다. `core-jvm`은 바이트 배열
++     `VarHandle`을 통해, `core-portable`은 시프트와 OR로 워드를 읽습니다. 내보내기 목록에 있는
++     모든 것은 `soundness` 우산 패키지에 있으며, `lineation`과 `parsing` 선택 패키지는 우산
++     패키지 자신의 것과 합쳐집니다. `Region`과 `Slate`는 의도적으로 내보내지 *않으며*(그 의존
++     타입 인라인 확장 메서드가 내보내기 포워더를 거치면 살아남지 못함), 커널 내부의 `Utf8`,
++     `Words`, `WordLoad`, `Blockpool`, `Handoff`, `Freelist`도 마찬가지입니다. 이들은
++     `zephyrine.Region`, `zephyrine.Utf8` 등으로 접근합니다.
+
+@ 0 5 0 18c457fa3a6c6b37150cf8216c3d56ab
++     `import soundness.*`는 given을 하나도 임포트하지 않으므로, 다음 given들은 이름으로
++     임포트합니다. 줄과 열을 추적하는 `Lineation`(`import lineation.linefeedChar` 또는
++     `linefeedByte`; 컴패니언 기본값 `Lineation.untrackedChars`/`untrackedData`는 아무것도
++     추적하지 않음), 그리고 위치를 아는 파서들이 `locate`를 위해 소스 위치를 기록하게 하는
++     `import parsing.trackPositions`입니다.
+
+@ 0 8 0 12c3395bc766b2771b73e158db46d06b
++     인덱싱 규율: `Cursor`의 버퍼는 `lend`를 통해 읽습니다. 이는 브랜드가 붙은
++     `Interval in region.type`과 함께 `Region`을 빌려주므로 소비자가 만들 수 있는 모든 인덱스가
++     범위 안에 있습니다. 또는 버퍼를 필드에 스냅숏하는 신뢰된 핫 루프라면 `Unsafe` 토큰 뒤에 있는
++     `unsafeBuffer`/`unsafePos`/`unsafeWriteEnd` 세 짝을 통해 읽는데, 그 참조는 버퍼를 다시
++     채우거나, 압축하거나, 키울 수 있는 다음 연산 전까지만 유효합니다. 커널 안의
++     `readUnchecked`와 `charAt` 읽기는 각각 인덱스를 범위 안에 두는 불변식을 밝히는 주석으로
++     정당화됩니다. 소비자 코드는 브랜드가 붙은 조합자를 우선해야 합니다.
+
+% 0 1 0 153247f8b348ebd40e705f58039e9471
+
+% 0 1 0 1726f3cf462785a00f14ad44bc115d1e
+
+% 0 1 0 0a7dc94a9bd824db1aa26e7cc17841dd
+
+% 0 1 0 10fdcd9d80aa2ed3020efe4ad0a8404b
+
+% 0 1 0 0bc492e6ab3c47c20a2e976c24e82bee
+
+% 0 1 0 091e05a08d5d57fa1d1abf41a15c5c71
+
+% 0 1 0 002a6679fa9b5dbf08b628e42b43f3ce
+
+@ 0 1 0 127c1d5291f2714503c3467c2cfec076
++ entry .Cursor   버퍼에 담긴 바이트, 문자, 레코드의 연속 위의 위치, 나아가면서 소스에서 다시 채움
+
+% 1 1 0 0040035dcff8e09c03082b7e76fb8628
+
+@ 0 7 0 0673ff06876ab7dd1442e6451071d53e
++       `Cursor[data, cap]`은 하나의 연속된 버퍼에서 원소를 하나씩 읽으며, 읽기 위치가 끝을
++       지나면 소스에서 버퍼를 다시 채웁니다. 그래서 파서는 소스가 어떻게 청크로 나뉘었든 끊김
++       없는 하나의 원소 연속을 봅니다. `data`는 매체(`Data`, `Text`, 또는 동결된
++       `Array[record]^{}`)이고 `cap^`은 로더의 캡처 집합입니다. 값, 반복자, 체인, 스트림 위의
++       커서라면 `{}`이고, 스트리밍 로더라면 그것이 끌어 쓰는 케이퍼빌리티들이므로, 파일을 읽는 로더 위의
++       커서는 파일의 스코프를 벗어날 수 없습니다.
+
+@ 0 6 0 12e070a41e5913ba1a6407b649e0c430
++       커서는 상태를 가진 케이퍼빌리티입니다. 맨 `Cursor` 참조는 `position`, `line`, `column`,
++       `available`만 질의할 수 있으며, 팩토리가 돌려주는 배타적 `Cursor[…]^`는 모든 탐색
++       메서드(`advance`, `next`, `more`, `seek`, `hold`, `mark`, `cue`, `take`…)에 필요합니다.
++       `caps.Mutable`이므로 소비자는 이를 필드에 담을 수 있습니다(풀링된 파서가 그렇게 함).
++       반복자나 스트림 위에 만든 커서는 바인딩해 재사용하기보다 `consume` 인자로 인라인으로 쓰는
++       것이 가장 좋습니다.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 02d60e86e434af1a01b6b31bd404094c
++         label 텍스트 청크 두 개 위의 커서
+
+% 1 1 0 1eee380d333c907b0b7c4ffb90d86de4
+
+% 2 1 0 1198519f745b1d141bb1c0ee3a8f04a4
+
+% 4 1 0 09f175e27742be040b22c99efbe0b6af
+
+% 0 1 0 1fb976375fbe706c019d3dc38286852b
+
+% 1 1 0 06629bbd6a2cd2ad03a36308ee7de194
+
+@ 0 1 0 136f0c51afbd1f881159704368e0fa57
++         label 구분자까지 나아가며 키를 구체화함
+
+% 1 1 0 0e0a680150b0671f0338c6b2f27b865f
+
+% 2 1 0 18fbe4006ea7e7db0640636e84505fc6
+
+% 4 1 0 02b1cefc679a12381caa27e2acf9dc14
+
+% 6 1 0 1e4353086b79a20010b7153a92d60aab
+
+% 7 1 0 0fad1fda4c6c9b3c1777c33b6f5ff936
+
+% 8 1 0 067d46182ced17ac1742c37e2c581ed0
+
+% 9 1 0 1714ca0bee3581d106705ebd6c0de8d2
+
+% 1 1 0 1cc5a40788a937511420f0706ce92370
+
+@ 0 1 0 0570a98e949f59aa1b7faddb6280c298
++         label 스냅숏을 찍고, 미리 보고, 복원함
+
+% 1 1 0 1c1e892fdb28e09518ce0c13abf0aadd
+
+% 2 1 0 114492c6be3eb70502318985b1a0e9c3
+
+% 4 1 0 1f0a7f5df0af92de0c4c4f4d898248e0
+
+% 6 1 0 18d5fc49a088138602149710a20220ff
+
+% 7 1 0 14028cd2c20d13a009d2ff5922eb0044
+
+% 8 1 0 049eeaf61424c9c30a79f9a460d6aa26
+
+% 9 1 0 15c1188fbcfae9540740de3045b164bd
+
+% 11 1 0 0c1084d4073b23fb09d8e101ce56b67d
+
+% 0 1 0 1c96db370f86f81a1eb2baba343f6440
+
+% 1 1 0 1b97c1e937eeb34618b0f25f891c7238
+
+@ 0 1 0 06d7a061eb6b7635176d849fd8982d27
++         label 청크 경계를 넘어 구분자와 값을 소비함
+
+% 1 1 0 15999a96f54097f80708d5038c79b74f
+
+% 2 1 0 0abaf8246e1922e717f8591cb5bc2d69
+
+% 4 1 0 149e9d09d0470f3a0404848511607e4e
+
+% 6 1 0 014488ed3ecee3ee04806d37ec45a414
+
+% 7 1 0 18663d8f50cbd5b808cce5195ef80d95
+
+% 8 1 0 059c921162fc65ef161d55d881da2eea
+
+% 9 1 0 0ae3f49379269c371ad4aae001bcff13
+
+% 11 1 0 109902ddc68856c7115c8f46a43bfcf1
+
+% 0 1 0 06423604434873721d64050c09a528d9
+
+% 0 1 0 169ef4a47ca0be3a142009e8c89cc619
+
+% 0 1 0 0579a9332b05c64116fe5d893634e205
+
+% 0 1 0 1ea641e4b6b290f703fd17a9e062e8d4
+
+% 0 1 0 17a747f24527600119568592d51f9f76
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 5 0 04a898bd49965ba61855e86b20048e7b
++       표시는 `#hold` 안에서만 찍을 수 있습니다. 홀드는 시작된 지점부터 버퍼를 고정하여
++       압축이 표시된 영역을 버리지 못하게 합니다. 홀드 밖에서 커서는 지나온 것을 자유롭게 버릴 수
++       있습니다. `#grab`은 두 표시 사이의 원소들을 하나의 값으로 구체화하고, `#clone`은 이를
++       빌더에 복사하며, `#slice`는 저장소를 빌려주고, `#cue`는 표시로 되돌아갑니다.
+
+@ 0 9 0 0563083b7d528e5a01edbb39dcec2fc1
++       **블로킹 미리 보기 위험.** 원소가 있는지를 묻는 모든 연산, 즉 `#more`, `#finished`,
++       `.peek`, `#next`(소비한 뒤 끝에서 `more`를 실행함)는 버퍼가 비면 소스에서 다시 채우며,
++       다시 채우기는 소스가 데이터를 내놓거나 끝날 때까지 블로킹됩니다. 유한한 입력에서는 이것이
++       즉각적이고 무해합니다. 하지만 메시지 사이에 스트림 끝이 없는 살아 있는 연결(HTTP
++       keep-alive, 모든 요청/응답 프로토콜)에서는 상대가 응답을 받기 전까지 아무것도 더 보내지
++       않으므로, 파서는 메시지의 마지막 원소 너머를 결코 보아서는 안 됩니다. 마지막 구분자는
++       `.peek` 다음 `#advance`로 소비하고(`.expect`와 `#take`가 그렇게 함), 읽기는
++       `#available`, `#take`, 또는 명시적 길이로 제한합니다.
+
+@ 0 6 0 0efe04e20f0ea0a6150e4b74c2f9143d
++       줄과 열은 스코프에 있는 `Lineation`이 활성일 때만 추적됩니다.
++       `import lineation.linefeedChar`(또는 `linefeedByte`)는 `\n`에서 줄을 셉니다. 컴패니언
++       기본값 `Lineation.untrackedChars`와 `untrackedData`는 아무것도 추적하지 않으며 나아갈
++       때마다 드는 비용도 없습니다. 대량 스캔을 실행하고 위치를 한 번에 밀어 넣는 파서
++       (`#unsafeAdvanceBy`)는 줄과 열 갱신(`#unsafeBumpLine`, `#unsafeBumpColumn`,
++       `#unsafeSetColumn`)을 스스로 책임집니다.
+
+% 0 1 0 0e43ff4645197ca60e9485bf71ddb137
+
+% 0 1 0 0c0c39b9fc77a47c00fdc646841c8b22
+
+% 1 1 0 16d5cf3ed43b3ef9142f469d2e21f634
+
+% 0 1 0 0722f80cc97e2c5503d8f18ae5e70d87
+
+% 1 1 0 09a43d63ac6a493919002e859082e6d4
+
+@ 0 4 0 0bc823017c1495140dc17c3731a9d65a
++   entry .apply   값, 청크의 반복자나 체인, 스트림, 또는 로더 썽크 위의 커서
++       다섯 가지 팩토리가 있으며, 각각 매체의 `Addressable`(`Data`, `Text`, 레코드 배열에 대해서는
++       암시적 스코프에 있음)과 원소 타입에 대한 `Lineation`(추적하는 것을 이름으로 임포트하지
++       않는 한 추적하지 않는 기본값이 해석됨)이 필요합니다.
+
+@ 0 18 0 187ecf837a438faa18002625cc115e61
++       - `Cursor(value)`: 값 전체 위에 미리 채워진 커서입니다. 바탕 저장소를 노출하는
++         매체(`Data`)는 복사 없이 제자리에서 빌려 쓰며, 이때 커서는 *정적*입니다. 버퍼에 결코
++         쓰지 않고, 결코 당기지 않으며, `#repoint`할 수 있습니다. 다른 매체는 한 번 복사됩니다.
++       - `Cursor(iterator)`: 청크의 `murmuration.Iterator` 위에 놓이며, 다시 채울 때마다 하나씩
++         당깁니다. 이 형태에서는 커서의 `Operand`와 `Target` 멤버가 추상이므로, 직접 호출하는
++         `clone`이나 `seek`는 인자를 캐스트합니다
++         (`' '.toByte.asInstanceOf[cursor.addressable.Operand]`). 매체별 확장 메서드 `peek`,
++         `expect`와 타입이 정해진 버퍼는 영향을 받지 않습니다.
++       - `Cursor(chain)`: 청크의 지연 `Chain` 위에 놓이며, 다시 채울 때마다 최대 한 셀을
++         강제합니다.
++       - `Cursor(stream)`: 소비된 `Stream[data] over Credit` 위에 놓입니다(`Buffering`이 필요함).
++         자기 것이 살아 있지 않으면 커서는 스트림의 다음 영역을 복사 없이 제자리에서 읽으며,
++         크레딧은 `Buffering`의 `window`입니다. 홀드가 다시 채우기에 걸쳐 있는 동안에는 그
++         영역을 한 번의 복사로 자기 버퍼에 옮깁니다. 크레딧은 어떤 상류 단계든 한 번 채울 때
++         만들어 내는 양을 제한하므로, 임의로 큰 입력을 파싱하는 동안에도 메모리가 제한된 채로
++         유지됩니다.
++       - `Cursor(load)`: 썽크 `() ->{cap} Optional[data]` 위의 transparent inline 팩토리로,
++         썽크는 각 청크를 내놓고 끝에서 `Unset`을 내놓습니다. 썽크의 캡처 집합이 커서의
++         `cap`이 됩니다.
+
+% 2 1 0 0761b8f9f014e7ae1f97cb5ff6395263
+
+% 3 1 0 15e01bc1b240d8de18a47b72823cc84a
+
+% 4 1 0 0aa61e9371bbe1da154d1456e1351533
+
+% 0 1 0 1b4ac8db708a882610cac2dd8fe21569
+
+% 0 1 0 083cc20347ede2eb1415f4b7fb3c701e
+
+% 0 1 0 0615560c593bea2313725ffdd5427a40
+
+% 0 1 0 1e043af386b2abca11cc54bcc136b913
+
+% 1 1 0 17e1351176515b490dbdc0deee42a20f
+
+@ 0 3 0 167f425bf069fc7f03c4270350350f3c
++       모든 커서는 비어 있지 않은 첫 청크를 미리 적재하므로, `unsafeDatum`과 `peek`은
++       `next()`를 한 번도 호출하기 전에도 유효합니다.
++   entry .Mark   홀드 안에서 얻는 스트림의 절대 위치로, 되돌아가거나 복사를 시작할 지점
+
+% 1 1 0 140a489c668316aa0c707f9468199172
+
+@ 0 10 0 13cc49125bcf5f1a177c63198e58f971
++         불투명한 `Long`으로, `Cursor#mark`가 호출된 지점의 절대 스트림 오프셋입니다. 마크는
++         버퍼 인덱스가 아니라 스트림 위치이므로 컴팩션을 거쳐도 살아남지만, 그 영역을
++         버퍼에 유지하는 `Cursor#hold` 안에서만 얻을 수 있습니다. 두 마크는 `grab`, `clone`,
++         `slice`의 범위를 정하고, `cue`는 한 마크로 되돌아갑니다. `Mark.Initial`은 위치 0이며,
++         `Mark(absolute)`는 오프셋으로부터 마크를 만듭니다. 마크는 오프셋으로 비교됩니다.
++         `Mark`는 패키지 수준에서도 `zephyrine.Mark`로 내보내집니다.
++     entry .Initial   스트림 시작의 마크: 오프셋 0
++     entry .apply   절대 스트림 오프셋에 놓인 마크
++     entry .comparable   마크는 절대 오프셋으로 비교되고 정렬됨
++   entry .Offset   줄과 열을 하나의 `Long`에 담은 값으로, 줄 추적이 켜져 있을 때 마크마다 기록됨
+
+% 1 1 0 0d5a9315dfab9e8d1c2edd87b094d603
+
+@ 0 16 0 05499e1bb8987f520aa836b5813f12e6
++         `Offset(line, column)`은 두 서수를 하나의 `Long`에 담습니다. `Cursor#offset(mark)`는
++         마크를 얻을 때 기록된 오프셋을 찾아 주므로, `cue`는 위치와 함께 줄과 열도
++         복원합니다. 오프셋은 담긴 값으로 비교됩니다. `Offset`은 패키지 수준에서도
++         `zephyrine.Offset`으로 내보내집니다.
++     entry .apply   줄과 열(둘 다 서수)로 만든 오프셋
++     entry .comparable   오프셋은 담긴 값으로 비교됨
++   entry .absolute   `Mark`의 절대 스트림 오프셋, `Long`으로
++   entry .line   `Offset`의 줄, 서수로
++   entry .column   `Offset`의 열, 서수로
++   entry .Held   홀드가 열려 있다는 증거로, `mark`가 요구함
++       상태가 없는 토큰입니다. `Cursor#mark`는 `using Cursor.Held`를 받는데, 이를 제공하는
++       것은 `Cursor#hold`(와 `.lookahead`)뿐이므로, 컴팩션이 마크된 영역을 버릴 수 없는
++       곳에서만 마크를 얻을 수 있습니다. 공유 인스턴스 하나, `.shared`가 모든 홀드에
++       쓰입니다.
++   entry .shared   모든 홀드가 제공하는 단 하나의 `Cursor.Held` 인스턴스
++   entry .Loader   로더 썽크 타입: `() => Optional[data]`, 호출마다 청크 하나, 끝에서는 `Unset`
++   entry .Filler   청크 프로토콜을 거치지 않고 커서의 버퍼에 직접 쓰는 리필 전략
+
+% 1 1 0 1377ddaa311f9cde01d72750185b718f
+
+@ 0 9 0 1c36bcfe35c134f91caace4d51d41686
++         `fill(storage, offset, space)`는 커서 버퍼의 `offset`에 최대 `space`개의 요소를 쓰고,
++         쓴 개수를 반환합니다. 아무것도 허용되지 않았으면 `0`(커서가 재시도함),
++         스트림 끝이면 `-1`을 반환합니다. 따라서 풀 엔드포인트의 영역은 청크로
++         구체화된 뒤 다시 복사되지 않고, 한 번의 복사로 커서에 옮겨집니다. `block`은
++         증가 힌트입니다. 커서는 매번 채우기 전에 버퍼를 `writeEnd + block` 쪽으로
++         늘립니다. 스트림 팩토리 `Cursor(stream)`가 이를 설치합니다.
++     entry #block   증가 힌트: 매번 채우기 전에 커서가 확보하는 공간의 크기
++     entry #fill   `offset`에 최대 `space`개의 요소를 쓰고 개수, `0` 또는 `-1`을 반환함
++   entry .Lender   소스가 영역을 복사 없이 제자리에서 읽도록 빌려줄 수도 있는 필러
+
+% 1 1 0 1320dc7b0bf6b0a60eb1e18552ff4d15
+
+@ 0 9 0 017708ddadd01ab606065d2a197a6042
++         `borrow()`는 소스의 다음 영역, 곧 `lentStorage`, `lentStart`, 그리고 반환된 개수
++         (아무것도 허용되지 않았으면 `0`, 끝이면 `-1`)를 드러내며, 커서는 자기 버퍼에
++         살아 있는 것이 없을 때마다 그 영역을 제자리에서 읽습니다. 영역은 다음 `borrow`나
++         `fill`까지 유효하므로, 블록을 재활용하는 소스도 커서가 아직 읽고 있는 블록을
++         덮어쓰지 않습니다.
++     entry #borrow   소스의 다음 영역을 빌려주고 그 개수, `0` 또는 `-1`을 반환함
++     entry #lentStorage   마지막으로 빌려준 영역의 저장소
++     entry #lentStart   마지막으로 빌려준 영역의 저장소 안 시작 위치
++   entry .Delimiter   대량으로 찾을 바이트 시퀀스로, Horspool 건너뛰기 표를 한 번만 계산함
+
+% 1 1 0 02d3ebec915d1eec1b93b95286bcdf30
+
+@ 0 6 0 1e6dabe96957fdf518161e9c3f79daea
++         멀티파트 경계, 아카이브 시그니처, 줄 종결자 같은 것입니다.
++         `Cursor.Delimiter(bytes)`는 이동 표를 한 번만 만들고, `#find`는 각 후보 창의
++         마지막 바이트를 검사해 표에 따라 이동하므로, 구분자와 닮지 않은 데이터에서는
++         모든 바이트가 아니라 대략 `length` 바이트마다 하나씩만 방문합니다.
++         `Cursor[Data]`는 `.distance`로 버퍼에서 구분자를 찾고,
++         `streamOf(cursor, delimiter)`는 다음 출현 앞의 모든 것을 스트림으로 빌려줍니다.
+
+% 2 1 0 0527a54c79af99331e6f5d96f163155a
+
+% 3 1 0 1db9b791cecd8fa2156fd80a1babf94b
+
+% 0 1 0 1549dce1def0d2b3146a423ec9cc1b2e
+
+% 0 1 0 1146535748ba383f1db426cab6ec2def
+
+% 0 1 0 03ee34e908d10c3b07d8bad4b3e003d7
+
+% 0 1 0 02a4108514ac612e0f4a2d2c516e6d9c
+
+% 1 1 0 189aeb3a6c0540140fde980cdc7198e0
+
+@ 0 5 0 15dd5c2b8ac8ba3f0cd8232201ae0f36
++     entry .apply   바이트 시퀀스에 대한 구분자로, 건너뛰기 표를 만듦
++     entry #bytes   구분자의 바이트
++     entry #length   구분자의 바이트 길이
++     entry #find   `from`부터 `end` 전까지의 범위 안에서 구분자가 처음으로 온전히 시작하는 인덱스, 또는 `-1`
++   entry .Snapshot   커서의 버퍼, 위치, 쓰기 끝을 파서가 지역적으로 복사해 두는 인라인 트레이트
+
+% 1 1 0 1fbbfd74aa5f127209f9f512e574bdb7
+
+@ 0 10 0 11fee544a326e29f18f1a2288e025550
++         빠른 파서는 모든 요소를 커서를 통해 읽지 않습니다. 버퍼 참조(`cells`, 실제
++         `byte[]`나 `char[]`), 읽기 위치(`pos`), 쓰기 끝(`bufEnd`)의 사본을 JIT가
++         레지스터에 두는 평범한 필드에 보관하고, 리필, 마크, 슬라이스, 오류 지점에서만
++         커서와 동기화합니다. `Snapshot[medium, operand]`는 이 프로토콜을 인라인
++         트레이트로 만든 것입니다. 그 본문은 `operand`가 치환된 채 각 파서에 복사되므로,
++         `Snapshot[Data, Byte]`는 `byte[]` 필드를, `Snapshot[Text, Char]`는 `char[]` 필드를
++         줍니다. 이는 평범한 트레이트로는 표현할 수 없는 특수화입니다. 파서가 수신자이고
++         (`this`가 파서임), 언어 플래그가 필요 없으며, 커서는 배타적 뷰 접근자를 갖춘
++         중립적인 `AnyRef`(`cursor0`)로 보관되므로, 풀에 담긴 파서는 재설정할 때마다
++         커서를 다시 가리키게 할 수 있습니다.
+
+@ 0 12 0 1ad9b34f9fe279fc14c16be0733ffdb8
++         파서가 따르는 protected 프로토콜은 다음과 같습니다. 시작할 때 `cursor0`을 대입하고
++         `syncFrom()`을 호출합니다. `more`가 참인 동안 `peek`과 `advance()`로 읽습니다.
++         위치를 참조하는 커서 연산 앞에서는 `syncTo()`를, 버퍼를 컴팩션하거나 늘리거나
++         넘겨받을 수 있는 연산 뒤에서는 `syncFrom()`을 호출합니다. 두 훅은 추상이며
++         **반드시** 구현해야 합니다. `reconcile()`(모든 리필 전에 호출되며, 위치를 추적하는
++         파서는 여기서 `reconcileLineation()`, `reconcileUtf8()` 또는 `reconcileUtf16()`으로
++         커서의 줄 추적을 따라잡게 하고, 그렇지 않으면 `()`)과 `resynced()`(모든
++         `syncFrom()` 뒤에 호출되며, 버퍼의 규모에서 무언가를 유도하는 파서를 위한 것이고,
++         그렇지 않으면 `()`)입니다. 이들이 추상인 것은 의도된 것입니다. 복사된 본문이
++         수신자가 *재정의한* 멤버를 호출하면 재정의가 아니라 트레이트 자신의 사본에
++         바인딩되므로, 기본 본문이 있는 훅은 결코 파서의 버전에 도달하지 못합니다. 같은
++         이유로, 트레이트의 구체 멤버를 재정의하면 아무 경고 없이 잘못 동작합니다.
+
+% 2 1 0 17b8d1219efadb020ff9921e4b0e1741
+
+% 3 1 0 126edc8a61d27e5417aa0fe0be6ddae3
+
+% 0 1 0 16d0b8d93ebde3f70d610bfd5afa9856
+
+% 0 1 0 0af6916fbc1d22970789a0dcf4e6c574
+
+% 0 1 0 1295ee07e53232691913609221edf1d2
+
+% 0 1 0 1e78f0d3ab3f305110ddc04b3e5d5213
+
+% 0 1 0 182512513b894d7d0ecda81752a03302
+
+% 0 1 0 090d902d0c69365e101aeb65f7dab874
+
+% 0 1 0 0c46ffd0de5cd32605f4f2fb6f89bfef
+
+% 0 1 0 07d79b22a652cdd41a01ec534d7074bb
+
+% 0 1 0 10d438ce3180769004a593df6ad2c34a
+
+% 0 1 0 0ea79135712f96aa068c8eab109c3d90
+
+% 0 1 0 1b297eb480de8fab0c9b2082fa8bbf1e
+
+% 0 1 0 10a4a6aa7d401586113f0ee7cba440c3
+
+% 1 1 0 00bafd71a563e782109ae4ec1b6ee081
+
+@ 0 18 0 021f1c1bf3b16ccd00a716c44c32ce8c
++         스냅숏은 커서 없이 입력 전체 위에 설 수도 있습니다(`cells`는 입력 자신의 배열,
++         `cursor0`은 null). 이때 입력은 `bufEnd`에서 끝납니다. jacinta, xylophone,
++         stratiform, ypsiloid, honeycomb, locomotion, breviloquence가 각각 이를 확장합니다.
++     entry #position   다음 요소의 절대 스트림 오프셋: 모든 오류가 보고하는 값
++         `base + pos`이며, `base`는 `syncFrom()`마다 다시 고정되므로 위치가 컴팩션을
++         거쳐도 살아남습니다. `#more`처럼 public입니다. 파서의 구동부가 끝난 파싱에 대해
++         둘 다 묻기 때문입니다.
++     entry #more   다른 요소를 쓸 수 있는지 여부로, 버퍼가 바닥나면 소스에서 리필함
++         `pos < bufEnd || moreSlow()`입니다. 느린 경로는 커서와 동기화하고, `reconcile()`
++         훅을 호출하고, 커서에 더 요청한 뒤 다시 동기화하므로, JIT는 빠른 경로를
++         레지스터 비교 하나로 유지합니다. `Cursor`에 설명된 블로킹 미리보기 위험의
++         영향을 받습니다.
++   entry .peek   현재 요소를 `Datum`으로, 커서가 끝났으면 `Datum.End`
++       바이트 커서와 문자 커서를 위한 `Cursor[data, cap]`의 확장입니다(그 밖의 매체는
++       컴파일 오류). 할당이 없습니다. 바이트는 부호 없이(`0..255`), 문자는 그 코드로
++       올려지므로, 결과는 `Char`나 `Byte` 리터럴과 바로 비교되고 그 비교는 `int == int`
++       하나로 컴파일됩니다. 검사하는 요소를 가져오느라 블로킹할 수는 있지만(어떤 일치든
++       그 요소가 있어야 하므로), 그 너머를 읽는 일은 없습니다.
+
+% 2 1 0 0a01207cec9dc98e064f41bcf9a09f15
+
+% 3 1 0 0bccbbd57d28df751dfc71d83f1e99fb
+
+% 0 1 0 0444ed26c5433cf81bb38909ee743192
+
+% 0 1 0 10497d7e8165cf701fce30f631816da2
+
+% 1 1 0 0e8cbb6aa406fe5b0d3edaebcb9c1f9d
+
+% 1 1 0 0f02dce95f3efa5500b7f5c800a29698
+
+% 0 1 0 005827d1cba5a0a71130d4585bfd1b61
+
+% 1 1 0 1d5bbf7d0f13ede9101a816ee3dbb7de
+
+@ 0 7 0 087f9213c7c9d14c0cfe0bd5e4822689
++   entry .expect   현재 요소를 문자와 맞춰 보고, 일치하면 지나가고 아니면 주어진 오류를 발생시킴
++       바이트 커서와 문자 커서에 대한 확장입니다. `cursor.expect('H')(Mismatch())`는
++       불일치이거나 스트림 끝이면 범위 안의 `Tactic[error]`를 통해 `failure`를 발생시키고,
++       그렇지 않으면 `next()`가 아니라 `advance()`로 요소를 소비합니다. 따라서
++       keep-alive 스트림에서 메시지의 마지막 구분자를 소비해도, 그 뒤의 바이트를 위한
++       블로킹 리필이 강제되지 않습니다. 대상은 두 매체 모두 `Char`이므로, `Cursor[Data]`에
++       `.toByte`가 필요 없습니다.
+
+% 2 1 0 05cf6eb1911db1380fa9ae3428c81351
+
+% 3 1 0 018b8aa7defb93131d0774aab3a2e672
+
+% 4 1 0 1b1edd67ef1d62cb06757fd8f4701de8
+
+% 1 1 0 08a97ad9339449050a755c2ce70902c5
+
+% 0 1 0 07f2ea9c28761f2a111da12946df9139
+
+% 0 1 0 0245d0794ea30c5807e391d6064030a2
+
+% 0 1 0 02324d0db4831b830abd00ccdb319023
+
+% 0 1 0 16ccbfe5ef38be4e0c18f6b734f1d37a
+
+% 0 1 0 00913ac6438b1d0d0c690ed090f92ce8
+
+% 1 1 0 1cb431e2018b20aa17264f3debe70cd3
+
+@ 0 5 0 0bcd86867152240c029e8879c6999cd3
++   entry .lookahead   홀드 안에서 동작을 실행하고 커서를 진입 시점의 위치로 복원함
++       모든 커서에 대한 확장으로, 소비하지 않는 미리보기입니다. 동작 안에서 얻은 마크는
++       암시적 `Cursor.Held`를 통해 쓸 수 있으며, 결과와 상관없이 빠져나올 때 커서가
++       되돌려지므로 이후의 파싱은 같은 요소를 봅니다. 바깥 홀드 안에서는 바깥의 마크가
++       보존됩니다.
+
+% 2 1 0 1205aaa834a49dbf020d894eaa95b19d
+
+% 3 1 0 1768e321bafb04d0137d300de0b99564
+
+% 0 1 0 1a54513798c566c9110629848a01d1f7
+
+% 0 1 0 190a741a68588d331d851fe7534b522e
+
+% 0 1 0 099963c6acb35bdf0dcb79b8115f38bb
+
+% 1 1 0 0ee33f8e4e20a410133a179ddb921a25
+
+@ 0 73 0 057bcfc0d8010c981085315efd2d24a9
++   entry .unsafeDataBuffer   `Cursor[Data]`의 현재 바탕 저장소, `scala.Array[Byte]`로
++       `Unsafe` 토큰 뒤에 있는 `#unsafeBuffer`의 타입이 지정된 형태입니다. 참조는 버퍼를
++       컴팩션하거나 늘릴 수 있는 다음 커서 연산 전까지만 유효하며, 호출자는 `unsafePos`부터
++       `unsafeWriteEnd` 전까지의 범위 안에서 인덱싱할 책임을 집니다.
++   entry .distance   `Cursor.Delimiter`가 버퍼 안에서 `Cursor[Data]`보다 얼마나 앞에서 처음 시작하는지, 또는 `-1`
++       버퍼에 담긴 영역을 대량으로 검색합니다. 커서는 움직이지 않고 리필도 일어나지
++       않으므로, `#seek`과 달리 라이브 스트림에서 블로킹할 수 없습니다. 아무것도 찾지 못한
++       검색은 버퍼에 담긴 바이트 중 마지막 `delimiter.length - 1`개(리필에 걸친 구분자의
++       앞부분일 수 있음)를 제외한 전부를 소비하고, 더 도착하면 다시 검색해야 합니다.
++       `streamOf(cursor, delimiter)`가 하는 일이 바로 이것입니다.
++   entry .unsafeTextBuffer   `Cursor[Text]`의 현재 바탕 저장소, `scala.Array[Char]`로
++       `.unsafeDataBuffer`와 같으며, 문자 커서를 위한 것입니다.
++   entry #addressable   매체의 `Addressable` 인스턴스로, 그 `Storage`, `Operand`, `Target`을 명시하는 추적되는 값
++   entry #lineation   커서를 만들 때 쓴 `Lineation`
++   entry #repoint   정적 커서가 빌려 온 다른 영역을 가리키게 하고 모든 위치를 재설정함
++       드러난 바탕 저장소가 있는 매체(`Data`) 위에 `Cursor(value)`로 만든 커서만 다시
++       가리키게 할 수 있으며, 그 밖의 커서는 패닉을 일으킵니다. 이는 연결마다 커서 하나를
++       두는 관용구입니다. 서버는 커서를 할당하거나 헤드를 복사해 내지 않고, 누산기에서
++       곧바로 각 요청 헤드를 파싱합니다. 저장소는 팩토리가 받는 것과 같은 중립적
++       운반체(`storage: AnyRef`, `Data`의 경우 `scala.Array[Byte]`)이며, 영역은 그것을
++       읽는 파싱이 끝날 때까지 쓰이지 않은 채로 있어야 합니다.
++   entry #advance   소스를 건드리지 않고 현재 요소를 소비함
++       위치를(그리고 줄 추적이 켜져 있으면 줄이나 열을) 증가시킵니다. 검사를 하지
++       않습니다. 다음 `more`, `peek` 또는 `next()`가 버퍼를 읽기 전에 리필을 강제하므로,
++       위치는 버퍼 끝을 하나 넘어설 수 있습니다. 따라서 이것이 경계에 안전한
++       프리미티브입니다. 리필 가능성 *없이* 요소를 소비하는 유일한 방법이며, 라이브
++       스트림에서 메시지 경계에 멈추는 파서는 마지막 구분자에 이것을 써야 합니다
++       (`.expect`와 `#take`가 그렇게 합니다).
++   entry #unsafeAdvanceWith   이미 읽은 요소를 지나가며, 그것을 줄 추적에 재사용함
++       `#unsafeBuffer`에서 현재 요소를 막 읽은 스캔 루프를 위한 것입니다. 제공된
++       피연산자는 다시 적재되는 대신 줄과 열 추적에 쓰입니다.
++   entry #unsafeBumpPos   줄 추적 갱신 없이 위치를 `by`개 요소만큼 전진시킴
++       레지스터에 상주하는 스캔 루프를 위한 대량 전진 프리미티브입니다. 호출자는 줄바꿈을
++       직접 추적하고, `#unsafeBumpLine`, `#unsafeBumpColumn`, `#unsafeSetColumn`으로
++       줄 추적을 한 번에 맞춥니다.
++   entry #unsafeBumpLine   열은 그대로 두고 줄 카운터를 `by`만큼 늘림
++   entry #unsafeBumpColumn   열 카운터를 `by`만큼 늘림. 줄바꿈을 가로질러 호출해서는 안 됨
++   entry #unsafeSetColumn   줄바꿈을 포함한 범위를 대량으로 전진한 뒤 열을 직접 설정함
++   entry #next   전진하고 남은 것이 더 있는지 보고함: `advance(); more`
++       요소가 남아 있는 동안 `true`를, 소스가 바닥나면 `false`를 반환합니다. 끝의 `more`는
++       버퍼가 비면 리필을 기다리며 블로킹하므로, 라이브 스트림에서 메시지의 마지막 요소를
++       소비하는 데 써서는 결코 안 됩니다. 그곳에서는 `peek` 다음에 `advance()`를 씁니다.
++   entry #more   현재 위치에서 요소를 쓸 수 있는지 여부로, 버퍼가 비었으면 리필함
++       핫 경로는 비교 하나, `pos < writeEnd`입니다. 버퍼가 비었을 때만 별도의 느린 경로가
++       리필합니다. 소스가 데이터를 내주거나 끝날 때까지 블로킹합니다.
++   entry #finished   소스가 바닥났는지 여부: `!more`
++   entry #position   다음 요소의 절대 스트림 위치, 서수로
++   entry #available   리필 없이, 현재 위치 너머에 버퍼된 요소의 개수
++       라이브 스트림 파서가 읽을 수 있는 한계입니다. 그 너머를 읽으면 리필이 일어납니다.
++   entry #line   `Lineation`이 줄을 추적하면 현재 줄을 서수로, 그렇지 않으면 `Prim`
++   entry #column   `Lineation`이 줄을 추적하면 현재 열을 서수로, 그렇지 않으면 `Prim`
++   entry #lineActive   설정된 `Lineation`이 켜져 있는지 여부로, 생성 시 캐시됨
++       핫 루프의 호출자는 요소마다 인터페이스 디스패치가 일어나는 `lineation.active` 대신
++       이것을 검사합니다.
++   entry #remainder   현재 위치부터 소비되지 않은 모든 것의 지연 `Chain`
++       버퍼에 담긴 꼬리가 먼저 청크 하나로 오고, 그다음 로더의 청크가 당겨지는 대로
++       옵니다. 호출자가 구동합니다. 생성 시 아무것도 당기지 않으므로, 응답을 받을 때까지
++       데이터를 보류하는 프로토콜(WebSocket 업그레이드)도 체인을 만든다고 교착 상태에
++       빠지지 않습니다. 커서의 위치는 버퍼의 끝으로 이동합니다.
++   entry #unsafeBuffer   `Unsafe` 뒤에 있는 원시 바탕 저장소
++       커서가 현재 읽고 있는 `addressable.Storage`로, 커서 자신의 버퍼일 수도 있고
++       소스가 빌려준 영역일 수도 있습니다. 리필, 컴팩션, 증가가 일어날 수 있는 다음
++       연산 전까지만 유효합니다. 이를 필드에 스냅숏으로 담는 파서는 구체 배열 타입으로
++       한 번 캐스트하므로(`Cursor.Snapshot`이 그렇게 함) JIT가 참조를 레지스터에
++       유지합니다. 대신 `addressable.storageAddress`로 읽으면 요소마다 인터페이스 호출과
++       언박싱 비용이 듭니다. 타입이 지정된 형태는 `.unsafeDataBuffer`와
++       `.unsafeTextBuffer`입니다.
++   entry #unsafePos   `Unsafe` 뒤에 있는, 버퍼로의 읽기 인덱스
++   entry #unsafeWriteEnd   `Unsafe` 뒤에 있는, 버퍼에 담긴 유효한 요소의 개수
++   entry #lend   읽을 수 있는 영역을 브랜드가 붙은 구간과 함께 람다에 빌려줌
++       `pos until writeEnd` 요소에 대한 경계에 안전한 뷰입니다. 람다는
++       `Region[data]`와 `Interval in region.type`을 받으므로, 만들 수 있는 모든 인덱스가
++       범위 안에 있고 `Unsafe`가 필요 없습니다. 호출이 지속되는 동안에만 유효합니다.
++       커서 연산을 가로질러 버퍼를 캐시하지 않는 스캔 루프에 권장되는 경계입니다.
+
+% 2 1 0 0db25a50303fad74132cf466b82749f9
+
+% 3 1 0 18d0e2939156e99a0e774d1f0a451ebe
+
+% 0 1 0 05bebe825de5b534074fb77797c3da14
+
+% 0 1 0 1361aa329a62d9460225b89adcc0e3f9
+
+% 0 1 0 0da4a454f4783db61bc354934833a939
+
+% 1 1 0 07dea33af408330a10bd8db2c835ba4b
+
+@ 0 17 0 07366bf5b1bad56d100353ca61ead952
++   entry #unsafeAdvanceBy   줄 추적 없이 위치를 `n`개 요소만큼 전진시킴
++       위치의 사본을 직접 유지하는 파서를 위한 것입니다. 리필, 마크, 슬라이스 지점에서
++       그 위치를 커서에 되돌려 줍니다. `#lineActive`가 참일 때는 호출자가 줄과 열 갱신을
++       책임집니다.
++   entry #unsafeDatum   `Unsafe` 뒤에서, `Addressable` 인스턴스를 통해 읽은 현재 요소
++       커서가 `finished`가 아닐 때만 유효합니다. 끝에서 읽으면 낡은 저장소를 보게 됩니다.
++       `peek`이 안전한 형태입니다.
++   entry #lay   현재 요소에 적용한 람다의 결과, 커서가 끝났으면 `otherwise`
++   entry #let   현재 요소가 있으면 그것에 람다를 실행함
++   entry #process   현재 요소가 있으면 그것에 람다를 실행하고 결과를 버림
++   entry #seek   대상과 같은 다음 요소로 전진하며, 찾았는지 보고함
++       일치하는 요소를 소비하지 않고 그 *위에* 멈추며, 찾은 뒤에는 리필하지 않습니다.
++       대상은 매체의 `Operand`입니다(따라서 이터레이터 팩토리로 만든 커서를 가진 호출자는
++       `' '.toByte.asInstanceOf[cursor.addressable.Operand]`라고 씁니다). 대상은 한 번
++       언박싱되어 원시 타입으로 비교되며, 바이트는 같은 값의 ASCII 문자와 일치합니다.
++       라이브 스트림에서 대상을 찾지 못한 검색은 소스가 끝날 때까지 리필합니다.
+
+% 2 1 0 1fea7dac174b8e45001f96402a557322
+
+% 3 1 0 09ae73c7cbc802700634290e7e366bab
+
+% 4 1 0 18ab0c0fdc8497e90abc48ee2c22c556
+
+% 0 1 0 11989e62a2df63e21bf4005a4f832a30
+
+% 0 1 0 1858fa87a12934a90b17c1602d2a841a
+
+% 0 1 0 02243260e5db3f420e7b8169d7677fc0
+
+% 1 1 0 10bb93eccc678dd304bf3e9c99e0452e
+
+@ 0 19 0 12c785e8e91c44a118a618b0b288b398
++   entry #consume   리터럴 문자열을 요소 단위로 맞춰 보고, 첫 불일치에서 `otherwise`를 실행함
++       매크로입니다. `cursor.consume(fail())("--")`는 상수여야 하는 리터럴의 문자마다
++       `next()` 하나와 비교 하나로 전개됩니다. 각 문자는 `next()` *뒤에* 비교되므로,
++       호출할 때 커서는 리터럴 바로 앞의 요소 위에 있어야 하고, 호출 뒤에는 리터럴의
++       마지막 문자 위에 있습니다. 매 단계가 `next()`를 쓰므로, 라이브 스트림에서
++       메시지의 마지막 바이트에는 안전하지 않습니다.
++   entry #mark   홀드 안에서 얻는, 현재 위치를 나타내는 `Cursor.Mark`
++       `Cursor.Held`가 필요하며, 이를 제공하는 것은 `#hold`와 `.lookahead`뿐입니다. 줄
++       추적이 켜져 있으면 줄과 열이 박싱되지 않은 병렬 배열에 마크와 나란히 기록되므로,
++       `#cue`가 그것을 복원할 수 있습니다.
++   entry #offset   마크를 얻을 때 기록된 줄과 열
++   entry #cue   커서를 마크로 되돌리고 줄과 열을 복원함
++       마크는 현재 홀드 안에 있어야 합니다. 홀드된 영역만이 여전히 버퍼에 있다고 보장되기
++       때문입니다.
++   entry #hold   현재 위치부터 버퍼를 고정한 채 동작을 실행하므로, 마크를 얻을 수 있음
++       가장 바깥 홀드가 시작될 때부터 끝날 때까지 컴팩션은 홀드 시작 이후의 어떤 것도
++       버릴 수 없으므로, 안에서 얻은 모든 마크는 여전히 버퍼에 있습니다. 중첩된 홀드는
++       바깥의 고정을 공유합니다. 가장 바깥 홀드가 반환될 때 홀드가 닫히고 마크가
++       해제됩니다. 매우 긴 영역에 걸친 홀드는 그 전부를 메모리에 유지합니다.
+
+% 2 1 0 0c48be4092731f6000debc11acfc3d0d
+
+% 3 1 0 0b0979899640366c0f5d9ddd97031bec
+
+% 0 1 0 126f32416c53c0a207baf119ae5a7e0c
+
+% 0 1 0 0998547a8d7401f100f30c508b01dc94
+
+% 0 1 0 0e46b2ce119920e7019b86e365947431
+
+% 0 1 0 0575ef83f2f765eb07228b018bccc031
+
+% 0 1 0 1ac897f5df117e691f4a214b4741d1e6
+
+% 1 1 0 0fafaad054550f6d0d8d78de629f5656
+
+@ 0 12 0 17ac0f7905e501b914d9bbb07a576bc0
++   entry #grab   두 마크 사이의 요소를 매체의 값 하나로 구체화한 것
++       마크가 일치하거나 순서가 뒤바뀌었으면 빈 값입니다. 두 마크 모두 현재 홀드 안에
++       있어야 합니다.
++   entry #slice   두 마크 사이의 저장소, 오프셋, 길이를 복사 없이 람다에 빌려줌
++       람다는 저장소 참조를 보관해서는 안 됩니다. 호출 뒤에 컴팩션이 그것을 무효로 만들
++       수 있습니다.
++   entry #clone   두 마크 사이의 요소를 매체의 `Target` 타입 빌더에 복사함
++       `Text`의 경우 대상은 `java.lang.StringBuilder`이고, `Data`의 경우
++       `ByteArrayOutputStream`입니다.
++   entry #take   다음 `length`개의 요소를 값 하나로, 소스가 먼저 끝나면 `otherwise`
++       각 요소를 소비하기 전에 그것이 있도록 만들고 마지막 요소 뒤에는 결코 리필하지
++       않으므로, 라이브 스트림에서 메시지의 마지막 바이트(청크마다 한 바이트씩 도착하는
++       WebSocket 프레임의 마스크와 페이로드)에도 안전합니다. 스트림이 일찍 끝나면
++       `otherwise`를 내놓습니다.
+
+% 2 1 0 1edd031546d76c22145e169c9b159303
+
+% 3 1 0 18f4bc235974bf5b06b95215af4cfadb
+
+% 0 1 0 0629f2130df3c5a70af5c335efbd9a06
+
+% 0 1 0 1d4429040fd7bcde03c86de4f6ce09cb
+
+% 1 1 0 16e45596e57b532c181210b06c0fd462
+
+@ 0 1 0 02496442c420a4e91780ca02dfe48155
++ entry .Datum   `peek`이 읽은 바이트나 문자, 또는 `Datum.End`로, `Char`나 `Byte` 리터럴과 바로 비교됨
+
+% 1 1 0 0cfdeb10af4341fa02c95829211d8c57
+
+@ 0 5 0 0178302b588333bc1f818781b34d4a85
++       `internal`에서 내보내는 불투명한 `Int`입니다. 부호 없는 바이트(`0..255`), 문자의
++       코드, 또는 바닥난 커서를 위한 센티널 `Datum.End`(`-1`)이며, 마지막 것은 바이트나
++       문자에서 유도할 수 없는 유일한 데이텀입니다. 산술이나 바이트와 문자의 혼동이
++       조용히 일어나지 않도록 원시 `Int`와 구별됩니다. 리터럴과의 비교는 전용 `CanEqual`
++       given을 거치며, 여전히 `int == int` 하나로 컴파일됩니다.
+
+% 2 1 0 0f66a77e15ab97c91466361948c3384d
+
+% 3 1 0 0c20e5f8931a66f91646401882f6539a
+
+% 0 1 0 11463cbf7b94676b18aeb50c0c00fddf
+
+% 0 1 0 1829b243a84bb9150de5ff040607445b
+
+% 0 1 0 0f4cab95d5e3ff6a1510b6e8fb718688
+
+% 0 1 0 117f670a057f22bd0c4a3c41c275f8de
+
+% 1 1 0 05d0941fd10e7ae90f62f5eb397ee1bf
+
+% 0 1 0 044f074a4ef7b1151e0cdc621e822040
+
+@ 0 1 0 0c1a29f569b77d281011eee00c720fc3
++ entry .Credit   세밀한 역압 수요: 소비자가 더 받아들일 수 있는 요소의 개수
+
+% 1 1 0 17ba2c3f42d873211b7ad0b73217db65
+
+@ 0 6 0 179c24062fbcc4f40afd861859306b1f
++       `internal`에서 내보내는 불투명한 `Long`(`<: Long`이므로 캡처 검사는 이를 추적되지
++       않는 값으로 다룸)입니다. 바이트 수가 아니라 매체의 `Operand` 타입 요소(바이트,
++       문자 또는 레코드)의 개수이므로, 매체를 바꾸는 `Duct`를 지나면 그 의미가 바뀌며,
++       그 변환은 `Duct#translate`가 수행합니다. `Credit(Long.MaxValue)`는 무제한
++       수요입니다. 커널의 팩토리가 만드는 모든 엔드포인트의 `Transport`이며
++       (`Stream[Data] over Credit`), `Regulation.credit`가 그 산술입니다.
+
+% 2 1 0 0f7be773163bef4e067abb54809240b5
+
+% 3 1 0 12e59f97355384880b37a4b5469e65a6
+
+% 0 1 0 1b215ced3d9f2a3d05a03f694e467934
+
+% 0 1 0 1114ffe4ae11ff4c0a033b465101fd15
+
+% 1 1 0 0727000874e27ccf0252fc8cb163f4c3
+
+% 0 1 0 020d8ce913c36163144e3d42c2ac5aa6
+
+% 0 1 0 07ba1173fb1267f51c858c97add79fb6
+
+@ 0 3 0 044627c2f82382e708158afdda360843
++ entry .Mark   패키지 수준에서 내보낸 `Cursor.Mark`
++     불투명한 마크 타입은 `Cursor` 컴패니언에서 `export`되므로, `Cursor.Mark`뿐 아니라
++     `zephyrine.Mark`로도 접근할 수 있습니다. `Cursor.Mark`를 보십시오.
+
+@ 0 3 0 1637184c88790eee1d2e2510071bf6e1
++ entry .Offset   패키지 수준에서 내보낸 `Cursor.Offset`
++     줄과 열을 담은 타입은 `Cursor` 컴패니언에서 `export`되므로, `Cursor.Offset`뿐 아니라
++     `zephyrine.Offset`으로도 접근할 수 있습니다. `Cursor.Offset`을 보십시오.
+
+@ 0 1 0 158e8bda3751b38e1f6d79b1292a5383
++ entry .Addressable   스트리밍 매체의 타입클래스: 요소, 저장소, 빌더, 그리고 그 사이의 복사
+
+% 1 1 0 0c38b618d939d781143819e7564e4b9e
+
+@ 0 11 0 1f62278d266f6be8181259d73855e64e
++       `medium is Addressable`은 `Cursor`, `Stream`, `Intake`, `Duct`, `Producer`가 `Data`,
++       `Text`, 레코드 청크에 대해 제네릭일 수 있게 해 주는 것입니다. 세 타입을
++       명시합니다. 요소인 `Operand`(`Byte`, `Char` 또는 레코드 타입), 가변 버퍼인
++       `Storage`(`scala.Array[Byte]`, `scala.Array[Char]` 또는 소거된
++       `scala.Array[AnyRef]`), 빌더인 `Target`(`ByteArrayOutputStream`, `StringBuilder`,
++       `ArrayBuffer`)이며, 값, 그 저장소, 빌더 사이에서 요소를 옮기는 프리미티브도
++       명시합니다. 인스턴스는 컴패니언에 있으므로 임포트 없이 해석됩니다. `Data`에는
++       `.bytes`, `Text`에는 `.text`, `Array[Text]^{}`에는 `.texts`, `Array[Data]^{}`에는
++       `.frames`, `ClassTag`가 있는 그 밖의 `Array[record]^{}`에는 `.boxed`입니다. `Data`와
++       `Text` 인스턴스는 `inline given`이므로, 컴파일 타임에 인스턴스를 해석하는 핫 경로
++       호출 지점은 직접 배열 접근으로 낮춰집니다.
+
+@ 0 2 0 1379f9e352e3afa90930f37cf63e3aca
++       매체는 자기 타입을 정확히 명시합니다. 브랜드가 붙은 `Data & Sized[16]`은 매체가
++       아니므로, `Cursor(…)`, `Stream(…)` 또는 `stream`에 넘길 값에는 `: Data`라고
++       타입을 지정합니다.
+
+@ 0 4 0 001bc50602f749f31e0d748f8dd94aeb
++       저장소 프로토콜은 캡처 타입이 지정되어 있습니다. `allocate`는 새로운 배타적 버퍼를
++       만들어 내고, 쓰는 쪽은 그것을 `Storage^`로, 읽는 쪽은 읽기 전용 뷰로 받습니다.
++       커널의 소비자가 이것들을 직접 호출하는 일은 드물지만(`Region`, `Slate`,
++       엔드포인트가 감싸 줌), `Stream`, `Intake`, `Duct`의 구현은 직접 호출합니다.
+
+% 1 1 0 1b99ee04296f319216bc36cd8645607c
+
+% 1 1 0 1b4985ac8c0c651c1fcf0ca36b71f3f1
+
+@ 0 41 0 1918b991a06b94080d1081b2350b0496
++   entry .bytes   `Data is Addressable`: `scala.Array[Byte]`에 담기고 `ByteArrayOutputStream`으로 만들어지는 바이트
++       바탕 배열을 드러내므로(`#backing`), `Data` 청크는 복사되지 않고 참조로 커서,
++       스트림 또는 콘딧에 빌려지며, `assemble`은 조각을 한 번의 복사로 합칩니다.
++   entry .text   `Text is Addressable`: `scala.Array[Char]`에 담기고 `java.lang.StringBuilder`로 만들어지는 문자
++       `String`은 `char[]`가 아니므로, 텍스트 청크에는 드러낼 바탕 저장소가 없어 버퍼로
++       복사됩니다. `assemble`은 `String.join`으로 조각을 합치며 결과의 크기를 정확히
++       맞춥니다.
++   entry .boxed   `ClassTag`가 있는 모든 참조 요소 타입에 대한 `Array[element]^{} is Addressable`
++       레코드 매체입니다. 청크는 레코드의 동결된 배열이고, 작업 저장소는 소거된
++       `scala.Array[AnyRef]`이며, 크레딧은 레코드를 셉니다(`Substrate.Boxes`). 요소는
++       참조 타입으로 소거되어야 하고, `ClassTag` 덕분에 구체화된 청크는 진짜
++       `element[]`가 됩니다. `<: AnyRef`가 아닌 `Text`와 `Data` 요소에는 전용 인스턴스
++       `.texts`와 `.frames`가 있습니다.
++   entry .texts   `Array[Text]^{} is Addressable`: 텍스트 레코드(줄, 토큰)의 청크
++   entry .frames   `Array[Data]^{} is Addressable`: 바이트 레코드(프레임, 메시지)의 청크
++   entry #Storage   가변 버퍼 타입: `scala.Array[Byte]`, `scala.Array[Char]` 또는 `scala.Array[AnyRef]`
++   entry #empty   매체의 빈 값
++   entry #substrate   `Buffering`이 버퍼 크기를 정할 수 있도록, 저장소가 물리적으로 어떻게 표현되는지
++   entry #blank   힌트로 크기를 정한 새 빌더
++   entry #build   빌더가 담고 있는 값
++   entry #length   값에 담긴 요소의 개수
++   entry #address   값의 한 서수에 있는 요소
++   entry #clone   값에서 두 서수 사이(양 끝 포함)의 요소를 빌더에 복사함
++   entry #grab   값에서 두 서수 사이의 요소를 새 값으로
++   entry #allocate   `size`개 요소의 새로운 배타적 버퍼를 만들어 냄
++   entry #storageSize   버퍼의 용량
++   entry #storageAddress   버퍼의 한 인덱스에 있는 요소
++       인스턴스가 컴파일 타임에 해석되지 않으면 `Object`를 반환하는 인터페이스 호출과
++       언박싱으로 소거되므로, 핫 루프는 대신 버퍼를 한 번 캐스트합니다.
++   entry #storageUpdate   배타적 버퍼의 한 인덱스에 요소 하나를 씀
++   entry #append   빌더에 요소 하나를 덧붙임
++   entry #copyChunk   값의 한 오프셋부터 `len`개 요소를 버퍼의 한 오프셋에 복사함
++   entry #transfer   한 버퍼에서 다른 버퍼로 `len`개 요소를 복사함
++   entry #materialize   버퍼의 한 오프셋부터 복사한 `len`개 요소로 이루어진 새 값
++   entry #cloneStorage   버퍼의 한 오프셋부터 `len`개 요소를 빌더에 복사함
++   entry #assemble   정확한 크기의 조각들을 순서대로, 전체 길이의 값 하나로 합침
++       `memoize`의 종단입니다. 기본 구현은 새 저장소와 `materialize`를 거쳐 복사하며,
++       `Data`와 `Text`는 한 번만 복사하도록 이를 재정의합니다.
++   entry #backing   매체가 불변이고 그 표현이 `Storage`일 때, 값 자신의 저장소
++       `Data`는 자기 배열을 반환하고, `Text`는 `Unset`을 반환하므로 호출자가 복사합니다.
++       드러난 바탕 저장소를 통해 써서는 결코 안 됩니다. 그 위에 만든 커서는 정적이며,
++       그것을 빌려주는 스트림은 `regionStable`을 보고합니다.
+
+@ 0 5 0 15dffed321deef4a16355deb20c52dd4
++ entry .Substrate   버퍼가 물리적으로 표현되는 방식: `Bytes`, `Chars` 또는 `Boxes`
++     `Bytes`와 `Chars`는 결정적인 메모리 사용량을 가집니다. `Boxes`(힙 레코드의 버퍼)는
++     참조 개수로 세므로 그 메모리 사용량에 결정적인 상한이 없고, `Buffering.standard`는
++     이들의 크기를 더 작게 정합니다(4096바이트나 2048문자에 비해 스테이징 블록당 256).
++     `Addressable` 인스턴스는 자신의 기반을 명시합니다.
+
+@ 0 1 0 1d6e1174e66ed72a1dee531fbbe086bd
++ entry .Buffering   모든 단계가 버퍼를 할당할 때 참조하는 문맥적 크기 정책
+
+% 1 1 0 0ea95d31498abbc30016d9017a63e057
+
+@ 0 10 0 145592ba13cfebc10fc134fe0f882f9f
++       `Buffering`은 순수한 크기 정책(아무것도 캡처하지 않음)이며, 단계마다 생성 시 한 번
++       참조됩니다. 따라서 적응형 인스턴스는 새 단계마다 그것을 보지만 살아 있는 단계의
++       크기를 바꾸지는 않습니다. `.standard`는 암시적 범위에 있으며, 다른 인스턴스를 지역
++       given으로 바인딩하면 파이프라인이 다시 조정됩니다. 그 멤버는 다음과 같습니다.
++       `#capacity(substrate)`는 스테이징 블록(캐시에 상주: 4096바이트, 2048문자,
++       256레코드), `#transfer(substrate)`는 비동기 경계를 건너는 블록(각각 동기화된 인계
++       비용이 들기 때문에 스테이징 블록 16개), `#depth`는 `Conduit`가 쓰는 쪽과 읽는 쪽
++       사이에 여유분으로 두는 전송 블록의 수(16), `#window(substrate)`는 커서가 제자리에서
++       읽는 스트림에 요청하는 크레딧(스테이징 블록 하나), `#recycle`은 콘딧의 비워진
++       블록이 쓰는 쪽으로 돌아가는지 여부(켜짐)입니다.
+
+% 2 1 0 04cb73c31d700277130320a15a88d677
+
+% 3 1 0 1c722302c25757e91604e0b4bcab9051
+
+% 0 1 0 024902c67eb3f2481356eb44773a021e
+
+% 0 1 0 025260768bd965100012c31f580fa4c0
+
+% 0 1 0 17b05650567989c80dc6102662e099b1
+
+% 0 1 0 137c39f2935db98705daa689782d0326
+
+% 1 1 0 02a99b69a5ac436303e344b863ff163d
+
+@ 0 4 0 12b2bce03a81b23318fb9f148083da3b
++       콘딧에서 전송 중인 데이터는 대략 `2*depth + 1`개의 전송 블록으로 제한됩니다. 인계
++       처리량은 매우 얕은 깊이에서 급감하고, 보조를 맞추는 생산자와 소비자의 경우 기본값
++       부근에서 평탄해지므로, 폭주가 잦은 파이프라인은 `depth`를 전송 블록 단위의 폭주
++       크기로 재정의합니다.
+
+% 1 1 0 0b84a37af9d7e6d31d4ec3bc311c5c39
+
+% 1 1 0 122ffc7f0d2e90c5099d4ab71f9b9951
+
+@ 0 10 0 1a009d95629a1d3a13edf882d181d598
++   entry .standard   기본 정책: 블록당 4096바이트, 2048문자 또는 256레코드, 깊이 16
++   entry #capacity   한 기반의 스테이징 블록 크기: 단계가 자기 버퍼로 할당하는 크기
++   entry #depth   `Conduit`가 쓰는 쪽과 읽는 쪽 사이에 두는 전송 블록의 수
++   entry #transfer   비동기 경계를 건너는 블록의 크기. 기본값은 스테이징 블록 16개
++   entry #window   커서가 제자리에서 읽는 스트림에 요청하는 크레딧. 기본값은 스테이징 블록 하나
++       빌려 온 영역에는 버퍼 비용이 들지 않으므로, 더 큰 창은 채우기가 더 적고 그 사이의
++       대량 스캔이 더 길다는 뜻일 뿐이며, 크레딧이 상류 단계에 생산을 허용하는 양으로
++       제한됩니다.
++   entry #recycle   `Conduit`가 비워진 전송 블록을 쓰는 쪽으로 재활용하는지 여부. 기본값은 켜짐
++       끄면 엄격한 블록별 할당이 복원되거나, 측정에서 풀의 효과를 분리할 수 있습니다.
+
+@ 0 1 0 034a7382e59275a50242929229ac66ba
++ entry .Lineation   어떤 요소가 줄을 끝내는지 정하는 정책으로, 커서가 줄과 열을 추적할 수 있게 함
+
+% 1 1 0 0d78daa0a0cb41dd1832faa97d89248b
+
+@ 0 5 0 064a545dadd521361d1caa109bc70490
++       `Lineation by Operand`에는 추적이 켜져 있는지 여부인 `active`와, 요소가 줄을
++       끝내는지 여부인 `track(datum)`이 있습니다. `Cursor`는 생성 시 `active`를 한 번 읽으므로,
++       꺼진 줄 추적은 전진할 때마다 아무 비용도 들지 않습니다. 컴패니언의
++       `.untrackedChars`와 `.untrackedData`는 암시적 범위에 있는 기본값으로, 아무것도
++       추적하지 않습니다. 추적하는 정책은 `lineation` 선택 패키지에 있으며 이름으로
++       임포트합니다.
+
+% 2 1 0 00c15a6cc755fcc31b02d51e4b8f8feb
+
+% 3 1 0 106fd24e8bf0be4a0c41e07a9c70c16d
+
+% 0 1 0 01abe52853067b410f9ac12aec26ffcf
+
+% 0 1 0 1dad14e2d4dfa6cb18065a1f3095df63
+
+% 0 1 0 0a6ead42316ff2dc1ea9949c49847696
+
+% 0 1 0 05c049afdb015b5d0810b4ac3e76e507
+
+% 1 1 0 0def2ee77eb328f51f9ea1dfce784c24
+
+% 0 1 0 03c1b3395f867e3b142c7381a7e754c8
+
+@ 0 4 0 02ad7679fc052414103504bf9cbc9dbe
++   entry .untrackedChars   문자 커서의 기본값: 줄이나 열을 추적하지 않음
++   entry .untrackedData   바이트 커서의 기본값: 줄이나 열을 추적하지 않음
++   entry #active   이 정책이 줄을 추적하기는 하는지 여부
++   entry #track   요소가 줄을 끝내는지 여부
+
+@ 0 1 0 1f7155e55039b1760347c33a08427c8e
++ entry .lineation   줄 추적 정책들로, 각각 이름으로 임포트하는 given
+
+% 1 1 0 1dcc49d3fe0b657b0fa1cdbe58ed1f7c
+
+@ 0 3 0 0cd56b2e4f0a342815c6c49e5db77674
++       `import soundness.*`는 이 중 어느 것도 가져오지 않습니다. 이름으로 하나를 임포트하지
++       않으면 추적하지 않는 컴패니언 기본값이 해석되며, 어휘적으로 임포트한 given이
++       컴패니언의 given보다 우선합니다. 각각 `inline given`이므로, 요소별 검사가 커서의
++       `advance`에 인라인됩니다.
+
+% 2 1 0 12d034253277223e0a9ef89c087b027e
+
+% 3 1 0 1113cea576f9ef82042b16146d71c921
+
+% 4 1 0 188fda242bb52ade0f6cb89d163c9e66
+
+% 0 1 0 167bad68329d48bc193ddf4de7681a1e
+
+% 0 1 0 10afb423d6c84f7e11e0b81f2642e0a9
+
+% 0 1 0 0f536cf9882d3acf00f4bd5e9233f451
+
+% 0 1 0 04d164c2a3fe74c200a2caad78cf9cfc
+
+% 1 1 0 0c797ae017ae344c19b0968d1983729d
+
+@ 0 4 0 1d8cbdb088f121b809070d3d0853556a
++   entry .linefeedChar   문자 커서의 줄이 `\n`에서 끝남
++   entry .carriageReturnChar   문자 커서의 줄이 `\r`에서 끝남
++   entry .linefeedByte   바이트 커서의 줄이 바이트 10에서 끝남
++   entry .carriageReturnByte   바이트 커서의 줄이 바이트 13에서 끝남
+
+@ 0 1 0 07f9adb6c75f89190d5d2e9d80d00fdd
++ entry .PositionTracking   위치를 인식하는 모든 파서가 공유하는, 소스 위치 기록 여부의 토글
+
+% 1 1 0 14885fab8221db06128841481136ddd0
+
+@ 0 6 0 1682c7b203e46b790e549a6f81e463b5
++       `On` 또는 `Off`입니다. 컴패니언의 `.default`는 `Off`이므로, jacinta, stratiform,
++       xylophone, ypsiloid, honeycomb의 제네릭한 `read`/`load` 진입점은 추적 없이 파싱하고
++       아무 비용도 치르지 않습니다. `import parsing.trackPositions`는 이를 `On`으로
++       재정의하며, 그러면 같은 `read`가 `locate`로 소스 위치를 찾을 수 있는 값을 내놓습니다.
++       (`import soundness.*` 아래에서 contingency의 `Tracking`과 충돌하지 않도록 `Tracking`이
++       아니라 `PositionTracking`이라고 이름 붙였습니다.)
+
+% 0 1 0 0dddc834632989ef133b2b864e2c3216
+
+% 0 1 0 0fae750822f8307d1f2ef21f1f1d9cf1
+
+@ 0 1 0 168f07c171e3b50c193ba0ae5f518f43
++   entry .default   컴패니언 기본값: `Off`
+
+@ 0 1 0 19eb4e885bf1ab3b07c5da7c3fe6c912
++ entry .parsing   위치 추적을 켜는 given으로, 이름으로 임포트함
+
+% 1 1 0 0bef2dac4588a34407890ee0fb438cc9
+
+% 1 1 0 129f526836097231016708ddcda3f573
+
+% 2 1 0 0bc97b6e16268c230d2159d6da92bed9
+
+% 0 1 0 1cdc57769a14db061e8c86d90120bb16
+
+% 0 1 0 0cbd6cb6c2cd1b8d020d1f35618e7660
+
+% 1 1 0 09653e6b0c1b8fcc052b68788d4d391d
+
+@ 0 1 0 0e0a79665822a85913e444d5c668ffb1
++   entry .trackPositions   `PositionTracking.On`: 위치를 인식하는 파서가 소스 위치를 기록함
+
+@ 0 1 0 0d90c73d4a2193b10d10947cd3bfb63a
++ entry .Positionable   파싱된 값을 그 노드를 가리키는 경로 타입과, 각 노드가 해석되는 위치에 연결함
+
+% 1 1 0 00cf4de232e2825a166831655d8e33f9
+
+@ 0 8 0 065c9db5203022ca0ad3594c4425bcc4
++       예를 들어 `Json is Positionable by JsonPointer to Json.Ast.Position`에서 `Operand`는
++       경로 타입이고 `Result`는 구체적인 `Format.Position`입니다. 일관된 `locate`와
++       `locateKey` 확장이 이를 통해 디스패치하므로, 추적을 인식하는 모든 형식은 위치
++       조회를 같은 방식으로 드러냅니다. 범위 안에 `parsing.trackPositions` 없이 파싱된
++       값은 위치를 갖지 않으며, 모든 조회가 `Unset`입니다.
++   entry #Result   형식이 해석해 내는 위치 타입으로, `Format.Position`
++   entry #locate   경로가 가리키는 노드의 위치, 또는 `Unset`
++   entry #locateKey   경로의 마지막 세그먼트와 일치하는 키의 위치, 또는 `Unset`
+
+@ 0 4 0 0f27f1fd55b15305156560c57b0e888c
++ entry .locate   파싱된 값 안에서 경로가 가리키는 노드의 소스 위치, 또는 `Unset`
++     `Positionable` 인스턴스가 있는 모든 값에 대한 확장이며, 경로 타입은 그 인스턴스가
++     정합니다(`Json`은 `JsonPointer`로 위치를 찾음). 경로가 해석되지 않거나 값이 위치
++     추적 없이 파싱되었으면 `Unset`입니다.
+
+% 2 1 0 00a024433d47710b0573b43dfbea91cb
+
+% 3 1 0 1a39726494b63d55076de6ebe6531c6d
+
+% 0 1 0 13f9e480a6c9c27310d328742295d6da
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 1 1 0 1ed7e4e174629fc20d371ebb8c7095ec
+
+% 0 1 0 0805a5b706e5d2bd03813f5b40795c70
+
+% 0 1 0 03c287662b1545331db4b9ac12e03a10
+
+% 1 1 0 14c268f9ce1517101cd971d43398b628
+
+@ 0 2 0 008194125c221b8509b9de847c66fc5c
++ entry .locateKey   경로의 마지막 세그먼트가 가리키는 객체나 매핑 키의 소스 위치, 또는 `Unset`
++     `locate`와 같지만, 값이 아니라 키를 위한 것입니다.
+
+@ 0 1 0 1fd084e7b11911fd0b9d8716f8a7292d
++ entry .Format   파싱된 형식의 이름, 그리고 그 파싱 오류가 담는 위치와 문제의 타입
+
+% 1 1 0 12b33cba8485bede1a2454234ce2b1cb
+
+@ 0 3 0 057d004c2cece05c1a96ad7e71ca9e31
++       각 형식 객체(jacinta의 `Json`, stratiform의 `Tel`, …)는 `Format`이며, 자신의
++       `Position`(소스의 어디인지) 타입과 `Issue`(무엇이 잘못되었는지) 타입을 명시하므로
++       `Parse.Error`가 `the JSON was not valid at line 3, column 7 because …`를 일관되게
++       보고할 수 있습니다.
+
+% 0 1 0 042d0ae504c0c6270f1c89b10840ccad
+
+@ 0 1 0 1e41c8018a6ad29017292f11b0d8bd9a
++   entry .Position   소스에서 오류가 발견된 곳
+
+% 1 1 0 1eb14a5775f72c7a097edabb7a6a87e9
+
+@ 0 12 0 1507aceb0a19adb402293324ae556163
++         `describe`는 위치를 렌더링합니다. `offset`과 `length`는 둘 다 기본값이 `Unset`이며
++         문자 범위를 주고, `span`은 공개 오류 API가 드러내는 일관된 `Span`으로, 줄을
++         추적하는 구현자가 재정의하지 않는 한 오프셋과 길이로 만들어집니다.
++     entry #describe   텍스트로 렌더링한 위치
++     entry #offset   알려져 있다면, 문자 오프셋
++     entry #length   알려져 있다면, 영향받은 범위의 길이
++     entry #span   `Span`으로 나타낸 위치
++   entry .Issue   입력에서 무엇이 잘못되었는지
++     entry #describe   메시지로 나타낸 문제
++   entry #name   오류 메시지에 나타나는 형식의 이름
++   entry #Position   형식의 위치 타입
++   entry #Issue   형식의 문제 타입
+
+@ 0 1 0 07cf99f6122476491b4d466f0b65d63d
++ entry .Parse   모든 형식 파서가 발생시키는 오류
+
+% 1 1 0 1b8e1c7c800172841523b8a2519e3643
+
+@ 0 9 0 0e711355b5a5a062017e3b92d0265999
++       `Parse.Error(format, position, issue)`는 오류 `↯/s.60.2`, _the `name` was not valid at
++       `position` because `issue`_이며, 형식 자신의 위치 타입과 문제 타입을 씁니다.
++       `#span`은 위치를 `Span`으로 드러냅니다. 커널 위에 만들어진 모든 파서가
++       `Tactic[Parse.Error]`를 통해 발생시킵니다.
++   entry .Error   오류 `↯/s.60.2`: _the `format` was not valid at `position` because `issue`_
++     entry #format   입력을 거부한 형식
++     entry #position   입력이 거부된 곳
++     entry #issue   거부된 이유
++     entry #span   일관된 `Span`으로 나타낸 위치
+
+@ 0 4 0 0d22a781d489f7e21cbb1eb8d17fceac
++ entry .Formatting   직렬화기의 출력 서식 설정을 나타내는 표지 트레이트
++     들여쓰기, 줄 바꿈, 끝의 줄바꿈 문자 같은 것입니다. 각 형식은 자신에게 맞는 매개변수를
++     가진 하위 타입을 정의하고(YAML은 탭 들여쓰기를 금지하고, HTML의 공백은 구조적임),
++     `formatting` 네임스페이스에 임포트할 수 있는 인스턴스를 드러냅니다.
+
+@ 0 1 0 02b3e577fdd588e5026d6984c193e18f
++ entry .Truncation   모든 것을 전달하기 전에 끝난 스트림
+
+% 1 1 0 1c5dbc85f96387071d77ed6f57d6954a
+
+@ 0 6 0 1c5ef2dde2ec18b81bd7f1b947f272f0
++       발생시키는 쪽이 아니라 데이터의 상태를 따라 이름 지었습니다. `Spring`의 당기기와
++       turbulence의 `Streamable`, `Writable`, `Sink`가 모두 이를 보고하므로, `Stream`,
++       `Spring`과 함께 있습니다. turbulence가 이를 다시 내보내므로, `Truncation`은
++       `import soundness.*`와 `import turbulence.*` 어느 쪽으로도 해석됩니다.
++   entry .Error   오류 `↯/s.60.1`: _the stream was cut prematurely after `total`_
++     entry #total   스트림이 끊겼을 때까지 전달된 양
+
+@ 0 1 0 0221e497196125c801fd2c36b5346b4b
++ entry .Expanse   바이트 범위에 대한 임의 접근 뷰로, 위치로 접근하는 형식을 위한 것
+
+% 1 1 0 061285e266a03f2213d916db1f882985
+
+@ 0 8 0 133f06f3c368a04b0ec8123f770fdef0
++       ZIP 중앙 디렉터리, PDF 상호 참조 표, 메모리 매핑된 파일은 순차적으로가 아니라
++       오프셋으로 읽습니다. `Expanse`는 범위 읽기를 제공할 수 있는 모든 매체(파일 채널,
++       메모리 내 버퍼, `Range` 요청을 받아들이는 HTTP 리소스) 위의 `size`와
++       `read(offset, length)`입니다. 구현은 자신의 수명 규율(범위 동안 리소스를 열어
++       두거나, 읽을 때마다 다시 획득하거나)을 밝힙니다. 열린 리소스를 나타내는 구현은
++       추적되는 `Expanse^`로 빌려집니다. `streamOf(expanse, offset, length)`는 그 한 범위를
++       한 번에 전송 블록 하나씩 스트림으로 읽습니다.
+
+% 0 1 0 118fa1efcd363acb0d47825882e44b5d
+
+% 1 1 0 0b1cd4f040a58a33093ee503f640f668
+
+@ 0 2 0 198ef93c5b508f0c0c47f2adb186f4b9
++   entry #size   바이트 단위의 길이
++   entry #read   `offset`부터 `length`바이트, `Data`로
+
+@ 0 1 0 0f123abb5eef47bd018ff94920bf28d2
++ entry .Malleable   바이트를 제자리에서 바꿀 수도 있는 `Expanse`로, 메모리 매핑된 파일의 경우처럼
+
+% 1 1 0 150d4afb9c9b5c5b1c49b72fa5836e0a
+
+@ 0 2 0 054ba14542ea1c5c0856db4c15115364
++       영역은 고정되어 있습니다. `write`는 `size`를 넘어설 수 없습니다.
++   entry #write   `offset`의 바이트를 `data`로 바꿈
+
+@ 0 1 0 1c77d82579912cf11ff143118ab1e7b4
++ entry .Spring   다시 구체화할 수 있는 스트림의 소스: 당길 때마다 같은 내용에 대한 새로운 배타적 엔드포인트를 만들어 냄
+
+% 1 1 0 02115936965a0b930121c676ab4811ac
+
+@ 0 6 0 02071cebebe3086a02c2f77d9d00b932
++       `Stream`은 한 번 읽히지만, `Spring[medium]`은 몇 번이든 당길 수 있으며 `apply()`할
++       때마다 같은 내용에 대한 새 스트림을 줍니다. 함수 타입이 아니라 트레이트인 것은,
++       메서드의 결과는 호출 지점마다 수준이 다시 매겨지는 반면 람다는 새로운 범위가 있는
++       케이퍼빌리티를 결과로 만들어 낼 수 없기 때문입니다. 또한 `apply`가
++       `Tactic[Truncation.Error]`를 받으므로(소스가 짧게 끊긴 것은 당길 때 보고됨) 단일
++       추상 메서드가 아니어서, 스프링은 익명 클래스로 작성합니다.
+
+% 2 1 0 19b1263e7b7df9d71a6c27850597ffa1
+
+% 3 1 0 0be701dcc4b1b2f40dd64cf1b1681da6
+
+% 4 1 0 07468e4087cbab570c6f4930bd98e186
+
+% 0 1 0 181c89a3a3c9eff71379d302524ae8b3
+
+% 0 1 0 01695849077b5cc30440a2ef48c02fbe
+
+% 0 1 0 11f896df7461384f0b65ce24a38b5dad
+
+% 1 1 0 17b175ebad885ace0f6da2c3ce0ea8b5
+
+@ 0 1 0 15de867e149d64bb0eece21b2f630b82
++   entry #apply   내용에 대한 새 스트림으로, 짧게 끊기면 `Truncation.Error`를 발생시킴
+
+@ 0 1 0 013119bf19f8054f0ba3487acd7aab57
++ entry .Stream   파이프라인의 풀 엔드포인트: 읽을 수 있는 영역을 소비자 하나에게 복사 없이 빌려주는 버퍼
+
+% 1 1 0 041abf34c52003ef1dac8a85d4dcec1d
+
+@ 0 6 0 1d8a70897e9e8c7a1c7db42e2f1e30cc
++       `Stream[medium] over transport`는 소비자가 받을 준비가 된 양으로 `#refill(demand)`를
++       호출하고, 그것이 보고하는 영역(`#lend`, 또는 `#start`부터 `#limit`까지의
++       `#unsafeStorage`)을 읽은 뒤, 읽은 만큼 `#skip`하는 방식으로 읽습니다. 아무것도
++       복사되지 않고 아무것도 보관되지 않습니다. 리필하지 않는 소비자는 아무것도 요구하지
++       않으며, 이 덕분에 역압은 호출이 없는 것 자체가 됩니다. `transport`는 수요 타입이며,
++       커널의 팩토리가 만드는 모든 것에서 `Credit`입니다.
+
+@ 0 9 0 15092141a7af154c0649dcfc10c7f6cb
++       스트림은 배타적 케이퍼빌리티입니다. 팩토리가 반환하는 `Stream[…]^`가 있어야 리필,
++       건너뛰기, 닫기를 할 수 있고, 조합자에는 `consume` 인자로 넘겨지며, `via`, `pump`,
++       `memoize` 또는 그 밖의 소비하는 연산 뒤에 그것을 쓰면 컴파일 오류입니다. 스트림은
++       값, 체인 또는 청크 이터레이터에 대한 `.apply`로, `stream` 확장으로, `Conduit`로,
++       커서나 익스팬스에 대한 `streamOf`로, 그리고 turbulence의 `Streamable` 인스턴스로
++       만들어집니다. `via`/`viaDuct`로 변환되고, `truncate`/`discard`로 범위가 제한되고,
++       `pump`로 인테이크에 연결되며, 종단 연산(`memoize`, `drain`, `gather`, `chunks`,
++       `chain`, `records`)으로 비워지고, 종단 연산이 스트림을 닫습니다.
+
+% 2 1 0 1b3a7c95bb3f5ccc09a865319ee87c5f
+
+% 3 1 0 028dc691747421761e7b180d2e9c1ca6
+
+% 0 1 0 0118432fc424a220047be4bef12e3f73
+
+% 0 1 0 0de9305be7d8f5be1ef586db4d80b999
+
+% 0 1 0 114d27d8ffad0a4d18276c55ed13cc4e
+
+% 0 1 0 1a65f575378e5dd90314af00771028ac
+
+% 0 1 0 0b222ef96d8a1f301fd292d18a3463db
+
+% 0 1 0 025e640c913cf9d0057353815a2ecccd
+
+% 1 1 0 0667119edf779d7811554fdff348f722
+
+@ 0 8 0 14184198831ca91e0101086b8f2a5a5c
++       구현하려면 `storage0`(버퍼, `AnyRef`로), `start`, `limit`, `skip`, `refill`을 제공하고,
++       소스를 해제하도록 `close`를 재정의합니다. 다른 스트림을 감싸 그것이 받는 수요를
++       기록하는 테스트 스위트의 `Recorder`가 가장 작은 형태입니다. `Stream`은 구현이 자기
++       소스(이터레이터, 큐, 소켓)를 캡처할 수 있도록 `Mutable`이 아니라
++       `ExclusiveCapability, Stateful`을 확장합니다. 그 대가로 배타적 필드에 담긴 스트림은
++       읽기 전용이므로, 래퍼는 상류 스트림을 중립적인 `AnyRef` 운반체로 보관하고 접근자에서
++       소유권을 다시 주장합니다.
+
+% 1 1 0 0f76380d67c0d9d80dd2a54d715f0f60
+
+% 1 1 0 16df8353429aa48b1a926d479b63dec2
+
+% 1 1 0 072e7ec5845e07b705c7f3c6324b3fe6
+
+% 0 1 0 171d7620a4c610b00930843ef35c4564
+
+% 1 1 0 1ed0753ff5c250f103c4b303be64b37b
+
+@ 0 30 0 14d0bd302ccc73b80cc05b727f595faa
++   entry .apply   단일 값, 청크의 지연 체인 또는 청크 이터레이터에 대한 스트림
++       `Stream(value)`는 영역이 하나인 메모리 내 스트림입니다. `Data`는 참조로 공유되고
++       (영역 범위가 안정적이므로 팬아웃이 그것을 공유할 수 있음), 그 밖의 매체는 첫
++       리필 때 한 번 복사됩니다. `Stream(chain)`은 리필마다 최대 한 셀을 강제하므로, 수요가
++       체인의 지연성이 허용하는 만큼 정확히 생산을 구동합니다. `Stream(iterator)`는 청크의
++       `murmuration.Iterator`를 맞춰 쓰며, 수요가 허용하는 만큼 리필마다 각 청크를
++       드러냅니다. 이터레이터 자체의 생산은 스트림이 통제하지 못하며, 그 캡처는 스트림
++       자신의 캡처와 함께 유지됩니다.
++   entry #addressable   매체의 `Addressable` 인스턴스
++   entry #Transport   수요 타입: 커널이 만드는 모든 것에서 `Credit`
++   entry #refill   `demand`가 허용하는 것 이상은 생산하지 않으면서 적어도 한 요소를 읽을 수 있게 하고, 그 개수를 반환함
++       필요하면 블로킹합니다. `demand`가 아무것도 허용하지 않을 때만 `0`을, 스트림 끝에서는
++       `Unset`을, 그 밖에는 `limit - start`를 반환합니다. 영역에 아직 소비되지 않은
++       요소가 있으면 더 생산하지 않고 그것을 보고합니다. 건너뛰지 않은 영역은 확장되지
++       않고 그대로 보고됩니다.
++   entry #lend   읽을 수 있는 영역과 그 브랜드가 붙은 구간을 복사 없이 람다에 빌려줌
++       람다는 `Region[medium]`과 `start until limit`를 덮는 `Interval in region.type`을
++       받으므로, 만들 수 있는 모든 인덱스가 범위 안에 있습니다. 다음 `refill`이나 `close`
++       전까지만 유효합니다.
++   entry #unsafeStorage   `Unsafe` 뒤에 있는 원시 바탕 저장소
++       영역 범위를 참조로 공유하는 팬아웃 배관과, 인덱스 산술이 영역 조합자의 능력을
++       넘어서는 커널을 위한 것입니다. `Addressable` 인스턴스는 매체마다 유일하므로, 타입이
++       없는 `storage0`에서의 캐스트는 건전합니다.
++   entry #start   저장소에서 읽을 수 있는 첫 요소의 인덱스
++   entry #limit   읽을 수 있는 마지막 요소 다음의 인덱스
++   entry #skip   영역의 요소 `count`개를 구체화하지 않고 소비함
++   entry #regionStable   앞선 영역 범위가 이후의 리필 뒤에도 유효한지 여부. 재정의하지 않으면 `false`
++       `refill`이 확장만 하고 `skip`이 전진만 하는 고정된 단일 버퍼(`Stream(value)`,
++       `streamOf(expanse, …)`)에서 참이므로, 팬아웃이 범위를 복사하지 않고 참조로 공유할 수
++       있습니다. 버퍼를 재사용하는 스트림은 결코 이를 주장해서는 안 됩니다.
++   entry #close   스트림의 리소스를 해제하며, 상류로 체인 전체에 전파함
+
+@ 0 4 0 161d5b40e0219c3f1146a7da0bb7c877
++ entry .stream   `value.stream` 또는 `iterator.stream`: 유창하게 쓰는 메모리 내 풀 스트림
++     두 확장입니다. 모든 `Addressable` 값에는 `Stream(value)`, 청크의
++     `murmuration.Iterator`에는 `Stream(iterator)`입니다. 값의 타입은 매체를 정확히
++     명시해야 합니다(브랜드가 붙은 `Data & Sized[n]`이 아니라 `: Data`).
+
+% 2 1 0 080df36b773f75c118ae971d896610c4
+
+% 3 1 0 1aab7df39d965c56192e16bae9bcee1a
+
+% 4 1 0 06716235d73e93f912bacb99ac4669e9
+
+% 0 1 0 1c5b97c24680db870d73755175ce873a
+
+% 0 1 0 1c0d3157fe8c901b15b930f050a3db64
+
+% 0 1 0 0841063399fbdbef1fd9c23daa375f84
+
+% 1 1 0 02efd1c148d839d807ded3b798308a84
+
+@ 0 1 0 0174011a768130b2019b52a6b20885b6
++ entry .Intake   파이프라인의 푸시 엔드포인트: 쓸 수 있는 영역을 생산자 하나에게 복사 없이 빌려주는 버퍼
+
+% 1 1 0 1a8882a2dcee1ba401c29fea91a8cf1f
+
+@ 0 8 0 16eb301caa98f9d704b2e545122352d1
++       `Intake[medium] over transport`는 현재의 `#demand`(받아들일 수 있는 양)를 보고하며,
++       `#reserve`/`#unsafeBuffer`/`#mark`/`#commit`이라는 기본 프로토콜을 통해 씁니다. 쓰는
++       쪽은 연속된 공간을 예약하고, `mark` 위치의 저장소에 직접 쓴 뒤 커밋합니다. `#put`,
++       `#push`, `#absorb`는 이 프로토콜 위의 final 루프이며, `Intake`가 `Producer`를
++       확장하므로 `put`/`push`에 맞춰 작성된 직렬화 코드는 그대로 파이프라인을
++       구동합니다. `#finish`는 스트림을 (정확히 한 번) 끝내고, `#flush`는 끝내지 않고 버퍼된
++       데이터를 전파하며, `#fail`은 중단하고 다음 비동기 경계에서 읽는 쪽에 오류를
++       전파합니다.
+
+@ 0 4 0 0e800e99a1dadb2c0af67961c8e743e0
++       인테이크는 `accepting`/`acceptingDuct`로 타입이 다른 인테이크로 변환되고,
++       `pump`(스트림을 소비함)나 `ingest`(인테이크를 돌려줌)로 스트림 전체를 공급받으며,
++       스레드를 가로지르는 파이프라인의 쓰는 스레드를 위해 `Conduit`가 만듭니다. 구현하려면
++       `demand`, `buffer0`, `mark`, `reserve`, `commit`, `finish`를 제공합니다.
+
+% 2 1 0 0f1485e9907a7a6e16049abface3ad23
+
+% 3 1 0 09356ea711311e0d09bd119221b15075
+
+% 4 1 0 019b4ecdd9039b8f0581e14212016243
+
+% 6 1 0 08343c66237c808d12a99eb9af295aee
+
+% 7 1 0 1730aa11dbabd5ea13600468a2304827
+
+% 0 1 0 14a1c9e9619c69440d1984add2658069
+
+% 0 1 0 160c77780c7d0f5d02f5d34110df5c7e
+
+% 0 1 0 00360ed7642d03d6057868baa5f3c03c
+
+% 1 1 0 1517187fe4c83cd00aeeba99b99c3299
+
+% 1 1 0 18454649d59a46751d276d3449da6f0d
+
+% 0 1 0 127f5cd70a2338820e5b52260ff146be
+
+% 1 1 0 09082623fdce1b9d027c95c91225f7bb
+
+% 1 1 0 13c9893028fd84d1173ec38bb351ad3e
+
+@ 0 21 0 07ea99d7b1703b5916b461f3728661ff
++   entry #addressable   매체의 `Addressable` 인스턴스
++   entry #Operand   요소 타입: `addressable.Operand`
++   entry #Transport   수요 타입
++   entry #demand   이 인테이크가 현재 보고하는 수요: 상류 생산을 제한하기 위한 권고
++       요청할 때 계산되며 결코 캐시되지 않습니다. 실제로 블로킹하는 것은 `reserve`입니다.
++   entry #reserve   적어도 한 요소의 연속된 쓰기 공간을 확보하며, 필요하면 블로킹하고, 그 크기를 반환함
++       `min`은 요청입니다. 구현은 더 적게 반환할 수도 있지만(쓰는 쪽은 `reserve`/`commit`을
++       반복함), 큰 요청을 크기 힌트로 받아들일 수도 있습니다. `Conduit`는 그에 맞춰 더 큰
++       전송 블록을 만들어 냅니다.
++   entry #unsafeBuffer   `Unsafe` 뒤에 있는 저장소로, `mark`부터 예약된 공간까지 쓸 수 있음
++       다음 `commit`, `flush` 또는 `finish` 전까지만 유효합니다.
++   entry #mark   다음 요소가 쓰일 인덱스
++   entry #commit   `mark`에 `count`개 요소를 썼다고 선언함. 하류로 동기적으로 연쇄 전달할 수 있음
++   entry #flush   스트림을 끝내지 않고 버퍼된 데이터를 지금 하류로 전파함
++   entry #finish   스트림을 끝냄: 플러시하고, 단계의 종료 상태를 내보내고, 하류를 해제함. 한 번 호출됨
++   entry #fail   중단함: 단계들이 리소스를 해제하도록 오류를 하류로 전파하며, 읽는 쪽에서 다시 던져짐
++   entry #absorb   저장소의 한 오프셋부터 `count`개 요소를 예약/커밋 루프를 거쳐 복사함
++   entry #put   값 전체, 또는 한 서수부터 그 `size`개 요소를 예약/커밋 루프를 거쳐 씀
++       재정의할 수 있습니다. 비동기 경계는 대신 큰 불변 청크를 참조로 통과시키며,
++       `Conduit`의 인테이크가 그렇게 합니다.
++   entry #push   요소 하나를 씀
+
+@ 0 1 0 03cb2a2c7baf72df17ae21fae04f9912
++ entry .Conduit   비동기 경계: 쓰는 스레드를 위한 인테이크와 읽는 스레드를 위한 스트림
+
+% 1 1 0 0bbb2854115f380b0ae329598c949189
+
+@ 0 10 0 1b4f123df29133830c6a743678ee3b59
++       `Conduit[medium]()`은 `(intake, stream)`을 내놓으며, 각각을 건드리는 스레드는 정확히
++       하나입니다. 데이터는 크기가 제한된 잠금 없는 링(`Handoff`)을 통해 블록 단위로
++       건너가므로, 읽는 쪽을 앞지르는 쓰는 쪽은 `reserve`에서 대기합니다(스레드 간 역압).
++       남은 용량이 인테이크가 `demand`로 보고하는 크레딧입니다. 파이프라인에서 동기화되는
++       유일한 구성 요소이며, 그 밖의 모든 단계는 어느 한쪽에 있는 단일 소유자 상태입니다.
++       매체가 바탕 저장소를 드러내는(`Data`) 블록 하나 이상 길이의 청크는 복사 없이 참조로
++       건너가고, 더 작은 쓰기는 전송 블록으로 합쳐지며, 읽는 쪽은 그 블록을 재사용하도록
++       쓰는 쪽에 돌려주고(`Buffering#recycle`), 콘딧이 끝나면 공유 `Blockpool`에 돌려줍니다.
++       생산자의 `fail(error)`는 읽는 쪽의 다음 `refill`에서 다시 던져집니다.
+
+% 2 1 0 05ceec52fe58e8a90783362e47c574e7
+
+% 3 1 0 16e5dbf21b41b09217329db0b4cf93f4
+
+% 4 1 0 1ebeed6afb039ae6159cbbf0ef8675bf
+
+% 1 1 0 1b051369c5ecbac71bdde5a6a0bc2e5c
+
+% 2 1 0 1bdd9fb62bf462340ada7ef468fb9356
+
+% 3 1 0 1e7029d19d6382601cc98005572697f5
+
+% 4 1 0 1621fdb544ca12340c9a0205debabc5f
+
+% 0 1 0 0a35f0aba06068c009b25aa85100c0b5
+
+% 2 1 0 0097b737bcb26f45139a48f6bd537338
+
+% 0 1 0 1014eb47d89cb9701d8a7cc648fa5273
+
+% 0 1 0 088ca3711ac5f64312b2b56dc4d5f95e
+
+% 0 1 0 08e718551e4d10830720237ab3b03a41
+
+% 0 1 0 06e787397d846135173236ca01d345f1
+
+% 0 1 0 01f8e1c7f64be372050f199b48580669
+
+% 0 1 0 03645c946ce2c81613dc507925cabfcf
+
+% 1 1 0 081dbae6d269ab2f0364ac1e4365a248
+
+@ 0 6 0 1fc754e9fb5a923510c93315c18a5b84
++       이 경계에서는 스레드 방식이 처리량을 결정합니다. 유휴 코어 위의 몇 안 되는
++       파이프라인은 플랫폼 스레드에서 가장 빨리 실행됩니다. 스핀 예산이 커널 전환 없이
++       대부분의 교환을 잡아내기 때문입니다. 반면 부하가 큰 상황(코어보다 파이프라인이
++       많을 때)에서는 양쪽 엔드포인트가 모두 가상 스레드에서 실행되어야 모든 대기가
++       캐리어 풀 위에서 파이버 방식으로 중단됩니다. `Buffering`(블록 크기, 전송 상한, 깊이,
++       재활용 정책을 위해)이 필요합니다.
+
+% 0 1 0 09f373a5d6d577ab1f4fabf973c3f2ee
+
+% 1 1 0 0ddc2d922006915314ae3b7df0cde4c8
+
+% 1 1 0 0f84c267b216b8e20ff4a243abc0951d
+
+@ 0 1 0 1375fc3156be0cf312c7e849211621af
++   entry .apply   공유 링 위의 새로운 쓰는 쪽 인테이크와 읽는 쪽 스트림의 쌍
+
+@ 0 1 0 1c6d121ca1c27d1e1b11bda0f233690d
++ entry .Duct   동기적 변환 단계로, `viaDuct`로 스트림에, `acceptingDuct`로 인테이크에 붙일 수 있음
+
+% 1 1 0 0504bf4efc305ea416497795a3151921
+
+@ 0 6 0 1cfec6a3ced28a75097d0d20ca03d3e0
++       `Duct[operand, result]`는 버퍼에서 버퍼로의 커널입니다. `#step`은 소스 `Region`의
++       읽을 수 있는 범위를 대상 `Slate`의 쓸 수 있는 공간으로 변환하고 얼마나 소비하고
++       생산했는지 반환합니다. `#flush`는 상류가 끝나면 종료 상태를 내보냅니다.
++       `#translate`는 하류 수요(`result` 요소 단위)를 상류에 제시할 수요(`operand` 요소
++       단위)로 변환합니다. 수요는 어느 방향으로 보고되든 변환되므로, 같은 인스턴스가 두
++       부착 방향 모두에 쓰입니다.
+
+@ 0 11 0 0f3f77ccfa5f0d710d313fd9b99b019d
++       `step`이 지켜야 할 계약은 다음과 같습니다. 적어도 한 입력 요소와 적어도
++       `#quantum`개 요소의 출력 공간이 주어지면 적어도 한 요소를 소비하거나 생산합니다.
++       아직 변환할 수 없는 입력(제공된 입력 끝의 불완전한 원자)은 소비되어 덕트 자신의
++       상태에 실려 가며, 단계를 가로질러 소비되지 않은 채 남지 않습니다. 상태가 한 단계의
++       공간을 넘는 출력을 담아 둘 수 있는 덕트(압축 해제기)는 `flush`를 재정의해야 하며,
++       이 메서드는 `0`을 반환할 때까지 반복 호출됩니다. `translate`는 굶겨서는 안 되며
++       (`demand`가 적어도 `quantum`을 허용할 때마다 변환 결과는 적어도 하나를 허용함),
++       무제한 크레딧을 오버플로 없이 다뤄야 합니다(`n - n/2` 같은 올림 나눗셈). 변환은
++       정확한 산술이 아니라 보수적인 상한입니다. 잉여분은 다음 전송을 위해 보관되며, 이
++       덕분에 비율을 알 수 없는 덕트(압축)가 가능합니다.
+
+% 2 1 0 053082ae6cfc105307d2e49cde396556
+
+% 3 1 0 1ab7d8d4ec8caedf117bdfd01c3a448c
+
+% 4 1 0 07efc7abb207dfef1945730625cc208f
+
+% 0 1 0 01f6a2c49c4b045e18ac643bf17811d9
+
+% 0 1 0 1c728c49341b2d1d0cbeb2b48394bf93
+
+% 0 1 0 0e2dad5c39a34f901f36c8983471e7a1
+
+% 0 1 0 14bc6bedb7885a681b37758bea8ea258
+
+% 0 1 0 14cafdbd19f0023401353183999d0db5
+
+% 0 1 0 07640f76279679a617989a8016a95069
+
+% 0 1 0 18e710159cc938ec17ec014be8c22df2
+
+% 0 1 0 1939a9b894808cd81fc093de087c60e4
+
+% 0 1 0 09dd9d277bc506f51231b7cd352025b6
+
+% 0 1 0 12da11f99b1b0b4d0ef7ef14c7b28411
+
+% 0 1 0 0d5d962fcf227a8e0f1a5ee9411b7163
+
+% 0 1 0 119ae55bd9f4790a17bca6e4f5c3c415
+
+% 0 1 0 1ce8d976c1db239c1d064033c11e3615
+
+% 0 1 0 0434a4af7b627d0d178628d5144cbbad
+
+% 0 1 0 0ab5a3f91c5a37b01a5ce611d10222aa
+
+% 0 1 0 017f60c1650511761007ab72aad18b10
+
+% 0 1 0 1b0fe2e377d583190829e49e3dbc3e91
+
+% 0 1 0 1b5ac14e7d368d3501cc97b68b527625
+
+% 0 1 0 0d4ecb7453aeec8d1241f2caba64fdae
+
+% 0 1 0 029581c67bfd27e70ec6b4a2d60cbb47
+
+% 1 1 0 0f627e00fc372399054a061ff5af5709
+
+@ 0 8 0 0aafc09aa709a8fd06f10d8f0f114e23
++       덕트는 단일 소유자의 가변 상태(압축기, 불완전한 원자)이므로 상태를 가진
++       케이퍼빌리티입니다. `step`, `flush`, `close`는 배타적 참조가 필요한 `update`
++       메서드이고, `translate`, `quantum`, `regulation`은 순수한 조회입니다. 두 `Addressable`
++       인스턴스는 given이 아니라 평범한 멤버 `#input`과 `#output`이므로, 같은 매체의 덕트가
++       모호한 인스턴스 두 개를 보지 않습니다. 오프셋 기반 JDK API(문자셋 코더, 암호,
++       압축기)를 감싸는 커널은 경계에서 `Region.borrow`/`Slate.borrow`를 통해, 또는
++       `Unsafe` 뒤의 `unsafeRaw`를 통해 브랜드가 붙은 구간을 다시 오프셋으로 넓힙니다.
+
+% 1 1 0 1a548c2f47b23fda0a3ef9c1b855cac6
+
+% 1 1 0 128a045a0d0ac4b80ae6d7722faa3fb8
+
+% 1 1 0 0ce428425c81860b1efb459f82f67195
+
+% 1 1 0 09c492df64c71d91095003df81debc56
+
+@ 0 1 0 09fae5abf46a14551d413a0c1e4fb1f9
++   entry .Progress   `step`이 반환하는, 박싱되지 않은 (소비량, 생산량) 쌍
+
+% 1 1 0 1740da87cab6165a121c37e39f7157cd
+
+@ 0 30 0 036d7c23be285ff5064243007eb419a9
++         두 `Int`를 담은 불투명한 `Long`이므로 단계는 아무것도 할당하지 않습니다.
++         `Duct.Progress(consumed, produced)`가 하나를 만들고, `consumed`와 `produced`가 다시
++         읽어 냅니다.
++     entry .apply   입력 요소 `consumed`개와 출력 요소 `produced`개의 진행
++     entry .consumed   단계가 소비한 입력 요소의 개수
++     entry .produced   단계가 생산한 출력 요소의 개수
++   entry .feed   값 전체를 스트림의 단일 영역인 것처럼 덕트로 구동함
++       `Duct.feed(value, duct)`는 입력이 소비될 때까지 값의 저장소(매체가 바탕 저장소를
++       드러내면 그것을 직접, 아니면 한 번 복사해 넣은 것) 위에서 `step`을 실행해 출력을
++       매체의 빌더에 모으고, 그다음 `flush`와 `close`를 수행합니다. 이는
++       `stream.viaDuct(duct)`의 값 전체 버전으로, 엔드포인트도, 크레딧 계산도, 리필 주기도
++       없습니다. 출력 창을 위해 `Buffering`이 필요합니다. `compress[Gzip]`과
++       `encode[Base64]`는 이렇게 손에 든 값 위에서 스트리밍 커널을 실행합니다.
++   entry #input   피연산자 매체의 `Addressable` 인스턴스
++   entry #output   결과 매체의 `Addressable` 인스턴스
++   entry #Transport   하류 수요 타입
++   entry #Upstream   상류에 제시하는 수요 타입
++   entry #regulation   하류 수요 타입의 `Regulation`
++   entry #translate   하류 수요를 이 덕트가 상류에 제시하는 수요로 변환함
++   entry #quantum   `step`이 진행을 보장하는 데 필요한 최소 출력 공간. 기본값은 `1`
++       가장 작은 출력 원자가 두 요소인 덕트(16진 인코더, 서로게이트 쌍을 내보내는 UTF-8
++       디코더)에서는 `2`입니다.
++   entry #sizing   스트리밍 구동부가 이 덕트를 위해 할당하는 출력 창. 기본값은 스테이징 블록
++       호출마다 큰 고정 비용(JNI 경계 넘기)을 치르고 입력을 확장하는(압축 해제) 커널을
++       가진 덕트는 이를 전송 블록으로 재정의하여, 고정 비용을 16배의 출력에 걸쳐
++       분산합니다.
++   entry #step   소스 영역의 읽을 수 있는 범위를 대상 슬레이트의 쓸 수 있는 공간으로 변환함
++   entry #flush   상류가 끝난 뒤 종료 상태를 내보냄. `0`을 반환할 때까지 반복 호출됨
++       기본 구현은 `0`을 반환합니다. 한 단계를 넘어 전달되지 않은 출력을 담아 둘 수 있는
++       덕트(압축 해제기)는 이를 재정의해야 합니다. 첫 `0`이 스트림의 끝으로 간주됩니다.
++   entry #close   파이프라인이 덕트를 다 쓰고 나면 덕트의 리소스를 해제함
+
+@ 0 1 0 0b10b102f989d80a14910dbe10fa4bd0
++ entry .Ductile   단계 서술자(문자셋, 코드 페이지, 압축 방식)를 덕트로 붙일 수 있게 함
+
+% 1 1 0 14f88a6a043e39bb075fb3b1dec1b7f3
+
+@ 0 9 0 1e39da691eccc94b055580f0ff97d69f
++       `stage is Ductile by in to out over transport`는 그 값이 단계를 서술한다는 뜻이며,
++       `duct(stage)`가 그에 대한 `Duct`를 만들고, `Upstream`(상류에 제시하는 수요 타입,
++       거의 모든 경우 `Credit`)이 또 하나의 멤버입니다. `stream.via(stage)`와
++       `intake.accepting(stage)`가 이를 소환하므로 `Charset`, `Codepage`, `Gzip` 또는 암호
++       모드는 바로 붙습니다. 반면 `Duct` 자체는 단계의 서술이 아니라 이미 단계이므로
++       `viaDuct`/`acceptingDuct`로 붙으며 인스턴스가 없습니다. 컴패니언에는
++       `.charset`(바이트에서 텍스트로)과 `.codepage`(텍스트에서 바이트로)가 있고, 압축과
++       암호 라이브러리는 자신의 인스턴스를 제공합니다. 인스턴스는 `Typeclass.Pure`가
++       아닙니다. 덕트가 발생시키는 경로를 캡처할 수 있으므로, 캡처하는 증거로 전달됩니다.
+
+% 2 1 0 1df60f1a4c506e5b0a9ee458c7579de5
+
+% 3 1 0 180ce050582c4a57164a3b0f60cda93d
+
+% 1 1 0 0d1f8497cbba54791224f580b43e14fc
+
+% 1 1 0 1e8df8b21f74db690d88e65730c9e5bf
+
+% 0 1 0 08c3da08f4303f1b0452fc3d476e3bbe
+
+% 0 1 0 010aff897097917d0eea9c233a07b5c3
+
+% 0 1 0 10ef8daf6c4f66480a2c906decd99ed7
+
+% 1 1 0 08c81535a2f6536b1b009a782fd472f6
+
+% 1 1 0 00da09e238104c7815d8dc8328bb94fa
+
+% 1 1 0 00122de11fcabae40fe2cf4c45bbf4d1
+
+% 1 1 0 1aa717014bd9b944096917c69d60cdb7
+
+@ 0 15 0 1223f23c0f2a4b0e0580f1d4a3252d54
++   entry .Instance   다섯 멤버를 모두 명시하는, 완전히 결정된 인스턴스 타입: `Instance[stage, in, out, transport, upstream]`
++   entry .charset   단계로서의 문자 디코딩: `Charset is Ductile by Data to Text over Credit`
++       바이트가 내부에서 스테이징되므로 리필에 걸쳐 나뉜 멀티바이트 문자가 이어지며,
++       잘못된 입력은 값 전체 디코딩과 똑같이 문자셋의 `TextSanitizer`를 통해 대체됩니다.
++       UTF-8은 직접 작성한 커널을 씁니다. ASCII 구간은 한 번에 여덟 바이트씩 넓히고,
++       멀티바이트 시퀀스는 엄격한 유효성 검사와 함께 인라인으로 디코딩하며, 잘못된 입력에
++       대해서만 JDK 디코더로 돌아갑니다. 아스트랄 문자는 서로게이트 쌍을 내보내므로 덕트의
++       퀀텀은 `2`입니다.
++   entry .codepage   단계로서의 문자 인코딩: `Codepage is Ductile by Text to Data over Credit`
++       스트림 끝에서 나뉜 서로게이트 쌍과 매핑할 수 없는 문자는 값 전체 인코딩을 따라
++       대체됩니다. 수요는 인코더의 문자당 최악의 바이트 수로 변환되며, 하한은 1입니다.
++   entry #Transport   만들어지는 덕트의 하류 수요 타입
++   entry #Upstream   덕트가 상류에 제시하는 수요 타입
++   entry #duct   단계를 소비하여 그에 대한 덕트를 만듦. `Buffering`이 필요함
+
+@ 0 1 0 066c6e1dfe900c0c13de129c00243d33
++ entry .Regulation   수요 타입의 산술: 얼마를 허용하는지, 어떻게 소진되는지, 어떻게 `Long`에 담기는지
+
+% 1 1 0 07f9f3130f13b5ff07fcb3e837b93a7b
+
+@ 0 13 0 125c1cf2cf2155bd10d03f5bfb3ca7ce
++       수요 값은 메시지로 오가지 않습니다. 단계는 요청을 받으면 하류의 수요를 변환하여
++       (`Duct#translate`) 자신의 수요를 계산하며, 이는 비동기 경계의 공유 상태에서
++       끝납니다. `encode`/`decode`는 모든 수요 타입을 `Long`에 담으므로, 그 공유 상태는
++       타입에 상관없이 원자적 값 하나입니다. 컴패니언에는 `.credit`와 `.pace`가 있습니다.
++   entry .credit   `Credit is Regulation`: 처음에는 무제한이며, `0..Int.MaxValue`로 제한한 개수를 허용함
++   entry .pace   `Pace is Regulation`: `Halted`는 아무것도 허용하지 않고 나머지는 모두 허용함. `Measured`는 펌프에 속도 조절을 요청함
++   entry #initial   아무 수요도 보고되기 전의 수요
++   entry #grant   수요가 허용하는 요소의 개수, `Int`로
++   entry #spend   `count`개 요소가 생산된 뒤의 수요
++   entry #measured   수요가 펌프에 블록 사이에서 속도 조절을 요청하는지 여부
++   entry #encode   `Long`에 담은 수요
++   entry #decode   `Long`에서 꺼낸 수요
+
+@ 0 4 0 041fa0d67bddc4361d1770eec3d9a53f
++ entry .Pace   거친 역압 수요: `Free`, `Measured` 또는 `Halted`
++     요소를 셀 필요가 없는 싱크를 위한 것입니다. `Free`는 상류에 자유롭게 보내라고,
++     `Measured`는 블록 사이에서 속도를 조절하라고, `Halted`는 수요를 다시 조회할 때까지
++     생산을 멈추라고 요청합니다. `Regulation.pace`가 그 산술입니다.
+
+@ 0 8 0 0897470f1deaad9b1ccd39c6d916fe01
++ entry .Records   파싱된 레코드의 스트림: `Stream[Array[record]^{}] over Credit`
++     각 영역은 레코드의 동결된 배열 청크이므로, 크레딧은 레코드를 세고 `Buffering`은 참조
++     개수로 버퍼 크기를 정합니다. 레코드는 단계와 스레드 경계를 참조로 건너는 불변 값이며
++     (레코드 자체가 살아 있는 엔드포인트를 담아서는 안 됨), 레코드 타입은 참조 타입으로
++     소거되어야 하고, 그것을 받아들이는 `Addressable` given(`Addressable.boxed`, `texts`
++     또는 `frames`)이 스트림 생성 시 적용됩니다. `records`는 그런 스트림의 레코드를
++     순회하고, `memoize`는 그것을 동결된 배열 하나로 구체화합니다.
+
+% 2 1 0 092affa8483ef9fb0efa93531f4c5154
+
+% 3 1 0 1de60199d07bcdf607ea501ce73c8443
+
+% 5 1 0 0ecc8c96325182ae0f984e9112941dac
+
+% 0 1 0 1dcb51ed6c17a2b60a742515079b522e
+
+% 0 1 0 0748e31aab97c69d1934a64fb55e865a
+
+% 1 1 0 19fb5f86cc60fb52156efe81e2eac2e5
+
+@ 0 1 0 0035b3c95f71826f15e639f5eee552e1
++ entry .via   `stream.via(stage)`: `Ductile` 인스턴스가 있는 단계를 거쳐 당기는, 타입이 다른 스트림
+
+% 1 1 0 1e57636bec6a2eef1c0e435beb595901
+
+@ 0 6 0 1d0fe19e3fd93447180bf67b8cac8d20
++       풀 합성입니다. 결과의 리필은 단계를 거쳐 수요를 변환하고 소비된 상류에서 당기며,
++       전적으로 소비자의 스레드에서 일어납니다. 단계는 `Upstream`이 스트림의 전송
++       타입인 `stage is Ductile by in` 인스턴스를 가진 어떤 값이든 될 수 있습니다.
++       `Charset`, `Codepage`, 압축 방식, 암호 모드 같은 것입니다. `Buffering`이 필요합니다.
++       생산적인 수요를 아무것도 허용하지 않는 수요로 변환하는 단계는 계약 위반이며,
++       라이브락에 빠지지 않고 패닉을 일으킵니다.
+
+% 2 1 0 1a9a1e11a0bff7420ddfde2ea94fd10d
+
+% 3 1 0 14ceef6df6b8a52c084a47ba42d9a481
+
+% 4 1 0 056187e4436c19871c86decdacd5d005
+
+% 1 1 0 0db1633309bd6df21d41fe4371fccf12
+
+% 0 1 0 0c1d2768b51d4005161e6ff04bdafd6e
+
+% 0 1 0 1f162c84acc472110d23ef9d598b0166
+
+% 1 1 0 144f2ba1f196f6ee18378f237fcf6292
+
+@ 0 3 0 0fcbbb8b806ba9d8068b5edab64e112e
++       `soundness` 우산 패키지의 포워더는 직접 작성되었습니다. 합성된 export 포워더는 캡처
++       검사 아래에서 의존적인 `ductile.Result` 세분화를 잃기 때문입니다. 동작은
++       똑같습니다.
+
+% 1 1 0 1e9d80c0d9b3d91a1841dd221db54cc6
+
+% 1 1 0 181b7211140ee50815451ac1c7868a0a
+
+@ 0 1 0 0f05192ad32249eb1d605444270fce7a
++ entry .viaDuct   `stream.viaDuct(duct)`: `Duct`를 직접 거쳐 당기는, 타입이 다른 스트림
+
+% 1 1 0 0aa763f0f7274bca146feb4ba20a452e
+
+@ 0 6 0 1c825539a97d0c3a019d6c7d7e84ded9
++       `Duct`는 단계의 서술이 아니라 단계이므로 `Ductile` 인스턴스가 필요 없습니다. 덕트
++       타입이 이미 피연산자, 결과, 두 전송 타입을 명시합니다. 덕트와 스트림은 모두
++       소비되며, 결과를 닫으면 둘 다 닫힙니다. 대신 `Ductile`을 거친다면 덕트 자신의
++       타입으로 인스턴스를 만들어야 하는데, 캡처 검사는 이를 표현할 수 없습니다.
++       `Doubler`라는 이름의 `Duct[Data, Data]`가 있으면,
++       `bytes.stream.viaDuct(Doubler()).memoize`는 두 배가 된 바이트입니다.
+
+% 1 1 0 189b6babec88c20f09f4a721f8d1c4a0
+
+@ 0 1 0 189e8896ea5c042b1d2143a6351764eb
++ entry .pump   `stream.pump(intake)`: 호출한 스레드에서 풀 체인을 푸시 체인으로 비워 냄
+
+% 1 1 0 1d5ef6506c4282e11a26360b1b42ee6e
+
+@ 0 6 0 11ba0722df02d5d20a108e6f196d2c68
++       펌프 루프는 인테이크의 수요를 조회하고, 그 수요로 스트림을 리필한 뒤, 영역을
++       인테이크로 옮깁니다. 파이프라인에서 데이터가 풀 쪽에서 푸시 쪽으로 건너가는 유일한
++       곳입니다. 두 엔드포인트 모두 소비되며 펌프가 끝나면 스트림이 닫히므로, 인테이크가
++       모은 것은 다른 방법으로 읽거나, 인테이크를 돌려주는 `ingest`를 통해 읽어야 합니다.
++       가득 찬 `Conduit`로 펌프하면 읽는 쪽이 비울 때까지 대기합니다.
+
+% 2 1 0 012b7eb830824dc21853870ed2200c34
+
+% 3 1 0 14ed1730740411c81670165e43767cef
+
+% 4 1 0 00a150835584b1f0085692408bf07260
+
+% 6 1 0 161e50faf6efb6ad125fa5036a7d6ae9
+
+% 7 1 0 03a41cc157a1425e0224bf3dc3d2a51f
+
+% 0 1 0 0cdc50a213e5d7160e08ba61cc8e935c
+
+% 0 1 0 1cda2817fb1139d60b1c4761314aa7f9
+
+% 1 1 0 0a452dcca35dacbd1811203cae330de3
+
+% 0 1 0 0cd6b4122744d80e0ab4f3edf09ee5a9
+
+@ 0 1 0 1341722eb23b43d40faa5e63bab0036a
++ entry .ingest   `intake.ingest(stream)`: 스트림 전체를 받아들이고, 호출자 자신의 클래스 타입으로 인테이크를 반환함
+
+% 1 1 0 1691f1cd32608f65067b842df60f5518
+
+@ 0 4 0 16dc1801a7395a9d1c707c0b6ff67fd0
++       `stream.pump(intake)`와 같지만, 스트림이 바닥나고 인테이크가 끝나면 인테이크를
++       돌려주므로, 인테이크가 모은 것을 반환된 참조 하나를 통해 읽을 수 있으며
++       (`Gather().ingest(bytes.stream).data`), 두 번째 참조는 결코 존재하지 않습니다.
++       스트림은 소비되고 닫힙니다.
+
+@ 0 1 0 16fc237c48d7c0f41190e46be9a19fe4
++ entry .accepting   `intake.accepting(stage)`: `Ductile` 인스턴스가 있는 단계를 거쳐 밀어 넣는, 타입이 다른 인테이크
+
+% 1 1 0 09417d5d9e7d2fa90dd6346fec30c745
+
+@ 0 4 0 17be4762823202c508344be7ddfd33c9
++       푸시 합성입니다. 결과는 변환된 수요를 보고하며, 그 커밋은 단계를 거쳐 소비된
++       인테이크의 쓸 수 있는 영역으로 동기적으로 진행됩니다. 같은 단계 값이 `via`와
++       `accepting` 모두에 쓰이며, 부착 방식만 다릅니다. `Buffering`이 필요합니다. 우산
++       패키지의 포워더는 `via`의 포워더와 같은 이유로 직접 작성되었습니다.
+
+% 2 1 0 055dab4120e2055518f71093f6318d2e
+
+% 3 1 0 0d5520df907d0d220f3884f95fb73d55
+
+% 4 1 0 0a97a5bdb93e87ea0e62dc17cbbceb6f
+
+% 6 1 0 1f019140dc4faccb0745a2109e89df86
+
+% 7 1 0 0d7dc2fdbc29778108a1d6b6eef152be
+
+% 0 1 0 1928a6cf2760935d14fc223ebc6396b1
+
+% 0 1 0 0d4c1a22efd3ed870d53d4b33f389bc6
+
+% 0 1 0 09030135f338f3160c7123c2ac5b4c39
+
+% 0 1 0 0ec798575009b76f14c460baa23e1976
+
+% 1 1 0 1ab2d96abb2c454f1766eb5edd1350d3
+
+% 1 1 0 17184e48c8a653c30b056ce0fe6b7a8c
+
+% 0 1 0 04abc9ad8ebd1d4d1378659c9d3f964d
+
+@ 0 1 0 0c160f2c913badfa06e3ca2414002865
++ entry .acceptingDuct   `intake.acceptingDuct(duct)`: `Duct`를 직접 거쳐 밀어 넣는, 타입이 다른 인테이크
+
+% 1 1 0 077795e7c938ac0e1b2af817de9bf426
+
+@ 0 2 0 095daeb31a0604a610307a17a5a04498
++       `accepting`과 같지만, 서술자가 아니라 손에 든 `Duct`를 위한 것입니다. 덕트의
++       `flush`는 결과가 끝날 때 실행되고, `close`는 끝나거나 실패할 때 실행됩니다.
+
+@ 0 1 0 0a3fc23996d9c5850ee1e58097d3c609
++ entry .drain   `stream.drain(operation)`: 연이은 각 영역과 그 브랜드가 붙은 구간에 연산을 적용하는 종단 연산
+
+% 1 1 0 036894de7e2110cf1884e81ac7114626
+
+@ 0 4 0 00ee2ac2684866f0086fb27fab6804cd
++       스트림을 비우고 닫으며, 각 영역을 `Interval in region.type`과 함께
++       `Region[medium]`으로 `operation`에 빌려줍니다. 연산은 호출이 끝난 뒤 영역을 보관해서는
++       안 됩니다. 리필마다 전송 블록 하나만큼의 크레딧을 요청하므로, 더 큰 영역이 여러 번의
++       부분 리필로 잘게 나뉘지 않습니다. `Buffering`이 필요합니다.
+
+% 2 1 0 0309abd42e17d07d064b8fb8e0e76c3e
+
+% 3 1 0 07571f813da9f544049f18575492fb75
+
+% 0 1 0 0ad9be060c40f7b017c05c257f106424
+
+% 0 1 0 108f2fe17546d2751eafdcb27c12aa2e
+
+% 0 1 0 1ee3fea9fd48edb918046136d122d84f
+
+% 0 1 0 184559d96310fc730648529c3e0e054f
+
+% 1 1 0 0426730cfa55f24b047f5d2a93b32317
+
+% 0 1 0 15d6a6418ec1ae420c1cfd5a0f3cf4d8
+
+% 1 1 0 173a5d9d4487f16f034b3af58978b737
+
+@ 0 1 0 0e70c1ddbeb2c98e1fbc4ea9a0c35df6
++ entry .memoize   `stream.memoize`: 스트림을 그 매체의 불변 값 하나로 비워 냄
+
+% 1 1 0 0a0a0d96fed9ec56020716d8b6487c34
+
+@ 0 6 0 14fa176b8cf7cbfc1dd5e90b3b2cf42b
++       지연 리스트의 암묵적 캐싱을 명시적이고 제한된 방식으로 대체하는 것입니다. 스트림은
++       한 번 비워지고 닫히며, 결과는 동결되어 자유롭게 공유할 수 있습니다. 각 영역은 정확한
++       크기로 한 번 복사되고, 조각들은 마지막에 한 번 합쳐지므로(`Addressable#assemble`),
++       영역 하나로 전달된 값은 한 번, 그 밖의 값은 두 번 복사됩니다. 빈 스트림은 매체의
++       `empty`를 내놓습니다. 레코드 스트림의 경우 결과는 모든 레코드를 담은 동결된 배열
++       하나입니다. `Buffering`이 필요합니다.
+
+% 2 1 0 0e4de8826b860a361657b5a9e96ad287
+
+% 3 1 0 08a57ea6053431c40b8b6e372d86d242
+
+% 0 1 0 083fd92bea86153711677ae6375e552f
+
+% 1 1 0 05d771059d39452908536cfeb12d2f52
+
+@ 0 1 0 1d79e58a8c3f06421be40f52b470ab0d
++ entry .gather   `stream.gather(initial)(operation)`: 각 영역을 거치며 누산기를 이어 가는 종단 연산
+
+% 1 1 0 04ab26780e33db740790ce5b751ddb79
+
+@ 0 4 0 01a79a39dbd1f60c01ab2e0b2d729843
++       `drain`의 누적 버전입니다. 연산은 각 영역과 그 브랜드가 붙은 구간과 함께 진행 중인
++       상태를 받으며, 스트림이 비워지고 닫히면 최종 상태가 반환됩니다. 컬렉션에 대한 요소별
++       폴드와 달리 영역 전체를 드러내므로, 바이트 축약이 요소별 박싱 없이 배열 위에서
++       실행됩니다.
+
+% 2 1 0 1881bc5a0849a4cf1310d33bc1e1c089
+
+% 3 1 0 09c9ff5c7a0c31aa17a41d42141301de
+
+% 0 1 0 0b26c023580ed19d17b371cd8db71042
+
+% 0 1 0 0ed59ec2279dc7c612414dfd7a4757a1
+
+% 0 1 0 1d61665714eeb666089651b3ccc6bc8a
+
+% 0 1 0 08105365b7c6eee512da4e8b940360e9
+
+% 0 1 0 169c63e23b3fd31a145aca275b0e3e8f
+
+% 0 1 0 11d8c8d29b9310740fb17e44304efeb5
+
+% 1 1 0 07e5b38de320879f1990165002de4303
+
+@ 0 5 0 09c28a9c06b161fa0b54a6018be05212
++ entry .truncate   `stream.truncate(count)`: 처음 `count`개 요소, 그다음 스트림 끝
++     상류의 나머지는 `close`할 때 읽히지 않은 채 해제됩니다. 컬렉션 요소가 아니라 매체의
++     요소(바이트, 문자 또는 레코드)를 세며, 그래서 `take`라는 이름을 빌려 쓰지 않습니다.
++     `discard`와 합성하면 슬라이스가 되고, `via`와 합성하면 제한된 파이프라인이 됩니다.
+
+% 2 1 0 1101933133fa517011859fb0d59a0626
+
+% 3 1 0 1063ca69bf7343100543951e9b3ef1b0
+
+% 0 1 0 19b0ccb0d7efe6220da1e50fc1fa4669
+
+% 0 1 0 02ca7f1429c144d00d7da298da2fef1d
+
+% 1 1 0 07a6af35deaefdeb0bd6cf97c818b851
+
+@ 0 3 0 047eea0183bdf8e20f684f1a7b388097
++ entry .discard   `stream.discard(count)`: 처음 `count`개 요소를 건너뛰고, 나머지를 그대로 통과시킴
++     건너뛴 요소는 첫 `refill`에서 당겨져 버려집니다. 컬렉션 요소가 아니라 매체의 요소를
++     세며, 그래서 `drop`이라고 부르지 않습니다.
+
+@ 0 6 0 0f0dcd526720771614d4bef3122079fa
++ entry .chunks   `stream.chunks`: 구체화된 청크를 리필마다 하나씩 내는, 소비자가 하나인 이터레이터
++     스트림 전체를 구체화하지 않고 스트림 내용을 다른 값과 섞을 수 있게 하는 다리입니다
++     (헤더 사이의 아카이브 페이로드, 경계 사이의 파트). 이터레이터가 엔드포인트를
++     소유합니다. 바닥났다고 보고할 때 스트림을 닫으므로, 상류를 해제하려면 소비자가
++     이터레이터를 비우거나 다른 방법으로 스트림을 닫아야 합니다. `Buffering`이 필요합니다.
+
+@ 0 6 0 0efe136dcda116641269f05d6173946e
++ entry .chain   `stream.chain`: 리필마다 구체화된 청크 하나로 이루어진 지연 `Chain`으로, 철저히 수요가 구동함
++     생성 시 아무것도 당기지 않으며, 강제되는 셀마다 최대 한 번 리필합니다. 아직 커널로
++     전환되지 않은 소비자를 위한, 감사를 거친 다리입니다. `Chain`은 순수하므로 그 셀들이
++     캡처하는 엔드포인트 케이퍼빌리티를 담을 수 없으며, 이 지점부터는 소유권 규율이
++     중단되고 강제된 모든 청크가 보관됩니다. 커널 종단 연산(`memoize`, `drain`, `gather`,
++     `chunks`)을 우선 사용하십시오.
+
+@ 0 4 0 1cdc423088e08cac100e16d1d43b62db
++ entry .records   `stream.records`: `Records[record]` 스트림의 레코드를 순서대로 도는 이터레이터
++     레코드 스트림에 대한, 영역을 가로지르는 요소별 접근입니다. 이터레이터가 엔드포인트를
++     소유하며, 바닥났다고 보고할 때 스트림을 닫습니다. 레코드별 조합자는 `Iterator`
++     인터페이스에서 오며, 핫 루프를 위한 영역 수준 접근은 `drain`/`gather`입니다.
+
+% 2 1 0 02e98f23d1f6552c0196b99264dbc03c
+
+% 3 1 0 0735fae2e3bc9af402c0b02e08735d95
+
+% 5 1 0 0d098ca9ad0c6373054f672e3ad38faa
+
+% 0 1 0 0575bc7e3b034d3610a8165c7a58210d
+
+% 1 1 0 1bb5c81e222bff0016366e64047c0471
+
+@ 0 1 0 192fe115e953cca31b39d72a11817303
++ entry .streamOf   커서의 일부(길이로, 또는 구분자까지)나 `Expanse`의 한 범위를 빌려주는 스트림
+
+% 1 1 0 102a6c2d771c5cb60d76dd73251166f3
+
+@ 0 1 0 1e9c696e8554c2ac058902f7377d979b
++       세 팩토리가 있으며, 각각 `Stream[…] over Credit`을 내놓습니다.
+
+@ 0 18 0 08b3bd2abbcfa4c7092d7b369774e93a
++       - `streamOf(cursor, length)`: 커서의 다음 `length`개 요소(`Unset`이면 남은 전부)로,
++         커서 자신의 버퍼에서 복사 없이 드러냅니다. 스트림을 건너뛰면 커서가 전진합니다.
++         커서는 소비되지 않고 **빌려집니다**. 스트림을 닫아도 커서는 열린 채 경계에
++         위치하므로, 호출자가 이어서 쓸 수 있습니다. 이는 더 긴 파싱 안에 구분된
++         페이로드의 형태입니다. 다음 파이프라인 요청 앞의 HTTP 본문, 다음 헤더 앞의
++         아카이브 항목 같은 것입니다. 빌려준 스트림이 살아 있는 동안 호출자는 커서를
++         건드려서는 안 되며, 대량 건너뛰기는 줄 추적을 우회하므로 줄 추적이 꺼진 커서만
++         빌려주십시오.
++       - `streamOf(cursor, delimiter)`: `Cursor[Data]`에서 `Cursor.Delimiter`의 다음 출현
++         앞에 있는 바이트로, `distance`로 대량으로 찾습니다. 다음 채우기에 걸친 구분자의
++         시작일 수 있는 바이트는 별도의 스크래치에 실려 가고, 다음 영역과 이어 붙여
++         검색됩니다. 스트림 끝에서 커서는 구분자 뒤에 있거나, 입력이 먼저 끝났으면
++         바닥나 있습니다. 호출자는 `finished`로 둘을 구별합니다.
++       - `streamOf(expanse, offset, length)`: `Expanse`의 한 범위로, 소비자가 요구하는 대로
++         한 번에 전송 블록 하나씩 읽으므로, 소비되지 않은 페이로드에는 비용이 들지 않고
++         어떤 길이의 페이로드도 제한된 메모리로 스트리밍됩니다. 영역은 안정적입니다(리필마다
++         새 불변 청크를 설치함). `Buffering`이 필요합니다.
+
+% 2 1 0 0e32f7033ebef72406c9948b813a0658
+
+% 3 1 0 1c1d5fb5b9e095d31266a5935c788e0a
+
+% 0 1 0 084c27bd53c3e7e30103a10d05f55364
+
+% 0 1 0 0e395b278a2aae19131520815ce68b77
+
+% 0 1 0 19dfaf4082522fc91307592b916c50eb
+
+% 1 1 0 1b0fd0da36faf9f21d2260276235c55f
+
+% 0 1 0 1c2aa085c77d996000a32eeb0335fd73
+
+% 0 1 0 06612eacd74232070366e417a603cace
+
+@ 0 1 0 09cfd3a4f74fa71212c296fec8fcf7c7
++ entry .Producer   직렬화기가 조각조각 쓰는 싱크: 동기적으로, 블록의 채널로, 또는 푸시 싱크로 구동됨
+
+% 1 1 0 1ad5c29212e602160c9508556b4599d1
+
+@ 0 12 0 08cf82727e4da472103b62286825ec1f
++       `Producer[medium]`은 `#put(value)`, `#put(value, offset, size)`, `#push(element)`를
++       받으며, `Operand`는 `Producer[Text]`에서는 `Char`, `Producer[Data]`에서는 `Byte`입니다.
++       같은 생산 코드가 중복 없이 세 가지 방식으로 실행됩니다. `.collect`는 이를 빌더에
++       동기적으로 실행하고 값 전체를 반환합니다(`show`와 `encode`). `.apply`는 블록을 크기가
++       제한된 큐에 스테이징하는 `Channel`을 만들며, 다른 파이버가 `Channel#iterator`로 그
++       큐를 비웁니다(스트리밍되는 HTTP 본문). `.sink`는 호출한 스레드에서 각 블록을 소비자에게
++       인라인으로 넘깁니다(파일, 소켓, `OutputStream`). `.utf8`과 `.lendUtf8`은 블록이 UTF-8
++       바이트로 전달되는 텍스트 생산자로, 문자가 도착하는 대로 인코딩하며, `.Emission`은
++       형식의 푸시 형태가 요청받은 매체에 따라 `sink`와 `utf8` 중 하나를 고릅니다. 어느 것도
++       연속된 구간을 따라 `put`마다 할당하지 않습니다. `Intake`는 `Producer`이므로, 생산자에
++       맞춰 작성된 코드는 그대로 파이프라인을 구동합니다.
+
+% 2 1 0 02ebb0b6de9512ad1c1c0b4d1549fd1f
+
+% 3 1 0 13c3ab3787471e971eca795c39fb4090
+
+% 4 1 0 1ca01cf3b6f054d8020c6ea55dabfe42
+
+% 0 1 0 1be0ae514c3a41d905625d8a07c6d115
+
+% 0 1 0 03839f6bb68318350dc9cce65f20c976
+
+% 0 1 0 1608fcf438bec9970a964d82fd2aa277
+
+% 0 1 0 0095432741e90cfd128848fbe08f8456
+
+% 0 1 0 0243e68486416607057c6935c24c0938
+
+% 0 1 0 1e70307c74f8603400b061b84ec15963
+
+% 0 1 0 0852be1a59f30ce9051dfddd5147cedc
+
+% 1 1 0 12def620b083a10a0cd1ab11ce36602d
+
+@ 0 5 0 11c218bef339a1751431286a972f9399
++       생산자는 상태를 가진 케이퍼빌리티입니다. 쓰기에는 팩토리가 본문에 넘겨주는 배타적
++       `Producer[…]^`가 필요하며, 쓰기 메서드는 `update` 메서드입니다. 바이트 수준의
++       `.Utf8Writer`는 텍스트 형식의 푸시 형태가 대여받은 바이트 블록에 곧바로 인코딩하고
++       이스케이프하는 데 쓰는 더 낮은 수준의 작성기이므로, 문서가 `Text`로 만들어졌다가 다시
++       인코딩되는 일이 없습니다.
+
+% 1 1 0 13f8298ac4e15bc700fb7aad8cf0f68e
+
+% 1 1 0 1452d2448fc1ea7c10dea4fdb47b549d
+
+% 1 1 0 1c78c1d3cfa17d271cec52fa1e94c5a5
+
+@ 0 8 0 0989da1096a90b190a5bb073854b5f45
++   entry .Bytes   요소가 `Byte`로 고정된 `Producer[Data]`: 이진 인코더가 쓰는 형태
++   entry .apply   스트리밍 생산자: 블록이 역압과 함께 큐에 들어가고 그 이터레이터로 비워짐
++       `Producer[medium](block, depth)`는 `Channel`을 만듭니다. `put`/`push`는
++       `block`개 요소(기본값은 매체에 대한 `Buffering`의 용량)의 스테이징 블록을 채우고, 가득
++       찬 블록마다 큐에 넣으며, `Channel#iterator`가 큐를 비웁니다. 큐에 `depth`개 블록(기본값
++       2)이 차면 `put`이 블로킹하므로, 생산 코드는 소비자와 다른 파이버에서 실행되어야 합니다.
++       `finish()`는 불완전한 마지막 블록을 플러시하고 이터레이터를 끝냅니다.
+
+% 2 1 0 19dfd6303a2eeff50b7d3bfa57d5d59b
+
+% 3 1 0 089e2688d7c9e21e1ef357af44d5e478
+
+% 1 1 0 1a7334ce87e9a14e10c0dce3e2fd7446
+
+% 2 1 0 0713c7c819b4c67b1899770234e7e064
+
+% 3 1 0 03af42a65b6268e5186962f534ba1396
+
+% 4 1 0 154b9abf56e78dfc025d4cac26298b6a
+
+% 2 1 0 1a85a57fbeeb07860ed416a422b9f47d
+
+% 0 1 0 0029f9fa7fc7c0581f751f98d5c9c62e
+
+% 0 1 0 1fb917b526d33adc0483b00f51f927ed
+
+% 0 1 0 09b08c93142ae15b17d5c984a70fefd3
+
+% 0 1 0 18a9aa70c31566a1091d1240f1befc79
+
+% 0 1 0 05f18dc934b199ad063116d94fa384ce
+
+% 0 1 0 032f2740c0d8d1841218ae445525f448
+
+% 1 1 0 0dbc8aecd04775f01184ea3f6c9a6b3f
+
+@ 0 5 0 1ca6707347ad1df70be3c84075cca187
++   entry .collect   생산자를 대상으로 본문을 동기적으로 실행하고 값 전체를 반환함
++       `Producer.collect[Text](hint)(body)`: 동시성도, 청크 버퍼도, 스트리밍 경로의 단일
++       스레드 교착 위험도 없습니다. 힌트는 초기 빌더의 크기를 정하며 기본값은 256입니다.
++       빌더는 채워지면서 두 배로 커지고, 큰 시작 크기는 모든 작은 출력이 그 비용을 고스란히
++       치르기 때문입니다.
+
+% 2 1 0 03ff2b3762d16f7407dae4a0988bd40e
+
+% 3 1 0 1c7b3267c5d3b33a0ccfb0988f65dc41
+
+% 0 1 0 12709bb12042415215aa0ac9f4fde739
+
+% 0 1 0 08de0925e3f87d0401ed5d81d39a581e
+
+% 1 1 0 04f21a59b7b17c6e148028fc8222bd09
+
+@ 0 7 0 15f31910c8b4ee740066d22d607c4f92
++   entry .sink   채워진 각 블록을 소비자에게 인라인으로 넘기는 생산자를 대상으로 본문을 실행함
++       `Producer.sink[medium](deliver, block)(body)`: 동기적 스트리밍 형태로,
++       `OutputStream`에 쓰는 생성기의 모델입니다. 각 스테이징 블록은 채워지는 대로 호출한
++       스레드에서 `deliver`에 넘겨지므로, 소비자는 출력이 완성되기 전에 조각으로 보며, 파이버도
++       큐도 없습니다. 불완전한 마지막 블록은 `body`가 반환되면 플러시됩니다. 풀 소비자
++       (이터레이터, HTTP 본문)에게는 대신 `.apply`의 채널이 필요합니다. `Buffering`이
++       필요합니다.
+
+% 2 1 0 1bb35cc4aa750dac0a1ada70a588c014
+
+% 3 1 0 04e4d0c2c68641ba1c6c6ba3774ed428
+
+% 0 1 0 1c6acd8db6275ce10039d903d27d8670
+
+% 0 1 0 0f19fb1fb4ad1933129603b4d07fe4b8
+
+% 0 1 0 1294604e285400fd11ec24a0248dde08
+
+% 0 1 0 0c4a08acd7536ef5156b8018d4dded4f
+
+% 1 1 0 074d99231a530fa81461a62b61e10286
+
+@ 0 1 0 08deb1726435f67c1a4b1265534b54e4
++   entry .Staged   스트리밍 생산자들이 공유하는 스테이징: 요소의 블록으로, 가득 차면 게시됨
+
+% 1 1 0 044636c7eedb585b1ba7176b7b09ad34
+
+@ 0 10 0 184cc9b8ddb605850fcdca96ae78ed99
++         `Channel`과 `Sink`의 추상 클래스입니다. 쓰기는 `block`개 요소의 블록을 채우며, 가득 찬
++         블록마다(그리고 `finish` 때는 불완전한 마지막 블록도) 구체화되어 protected
++         `publishChunk`에 넘겨지고, 하위 클래스는 이를 큐 넣기나 소비자 호출로 구현합니다.
++         보통 사용자가 확장하지 않으며, `.apply`와 `.sink`가 두 하위 클래스를 만듭니다.
++     entry #addressable   매체의 `Addressable` 인스턴스
++     entry #put   값, 또는 한 서수부터 그 `size`개 요소를 스테이징 블록을 거쳐 씀
++     entry #push   요소 하나를 씀
++     entry #finish   불완전한 마지막 블록을 게시함
++   entry .Channel   `Producer.apply`가 만드는 스트리밍 생산자: 다른 파이버의 이터레이터를 위해 큐에 넣는 블록
+
+% 1 1 0 0574e174285073ed030e96a23221b59e
+
+@ 0 23 0 160dce6361138d3d066fc5c271533ba7
++         `Channel[medium, operand]`는 가득 찬 블록마다 `depth`개 블록 크기의 제한된
++         `ArrayBlockingQueue`에 넣으며, 큐가 차면 생산자를 대기시킵니다. `#iterator`는 읽는
++         쪽의 뷰로, 호출할 때마다 큐만을 대상으로 하는 새 이터레이터이므로, 생산자가 자기
++         파이버로 옮겨진 뒤에도 살아남습니다. `#finish`는 끝 표지를 큐에 넣습니다.
++     entry #iterator   읽는 쪽의 뷰: 큐에 들어간 블록의 이터레이터로, `finish` 뒤에 끝남
++         호출할 때마다 큐에 대한 새 이터레이터를 만들어 내는 `def`입니다. 소비하는 스레드가
++         소유하며, 게시되는 대로 블록을 가져가고, 블록이 도착하거나 생산자가 끝날 때까지
++         대기합니다.
++     entry #finish   불완전한 마지막 블록을 게시하고 이터레이터를 끝냄
++   entry .Sink   `Producer.sink`가 만드는 푸시 생산자: 가득 찬 각 블록을 소비자에게 인라인으로 넘김
++   entry .Lending   채워진 블록을 빌려받는 소비자의 타입: `(region: Region[medium]) => (Interval in region.type) => Unit`
++       블록의 저장소는 브랜드가 붙은 범위와 함께 `Region`으로 빌려지며, 호출이 지속되는
++       동안에만 유효하므로(`Stream#lend`의 규율) 아무것도 복사되지 않습니다. 바이트를
++       보관해야 하는 소비자는 `region.materialize(range)`로 직접 구체화합니다.
++   entry .lendUtf8   블록이 UTF-8 바이트 영역으로 빌려지는 텍스트 생산자로, 문자가 도착하는 대로 인코딩함
++       `Producer.lendUtf8(lending, block)(body)`: 문자는 `block`바이트(기본값은
++       `Buffering`의 바이트 용량)의 바이트 블록에 곧바로 인코딩되고, 가득 찬 블록마다
++       `lending`에 인라인으로 빌려지므로, 텍스트 직렬화기는 블록마다 `Text`를 구체화했다가
++       다시 인코딩하지 않고, 블록을 복사하지도 않고 소켓에 바이트를 씁니다. 짝 없는
++       서로게이트는 `String.getBytes`처럼 U+FFFD로 인코딩됩니다. 바이트 블록과 문자
++       스크래치는 `Blockpool`에서 대여받으며 본문이 끝나면 반환됩니다.
++   entry .utf8   블록이 소비자가 보관해도 되는 새 UTF-8 `Data`로 전달되는 텍스트 생산자
++       `.lendUtf8`의 소유하는 형태입니다. 각 블록이 구체화되어 `deliver`에 넘겨집니다.
+
+% 2 1 0 02050f6632da72ea1a24a498a56c4d64
+
+% 3 1 0 0b30a5cbcd47d06d1a9e3e4fefd42cb2
+
+% 0 1 0 1c67461e74b010b90053b626c86e69cd
+
+% 0 1 0 064377d05ceb92a41b617865faf51022
+
+% 0 1 0 0d032be5b12c1a9b1497630ffc093c88
+
+% 0 1 0 0e6c0d81c348fad108a1653c9b8e3315
+
+% 1 1 0 081cb956b3fecea61810e45522c99c68
+
+@ 0 1 0 165c17e84866ba5a1068c8774856c23e
++   entry .Utf8Sink   `lendUtf8`과 `utf8` 뒤에 있는 생산자: 대여받은 바이트 블록에 인코딩하는 `Producer[Text]`
+
+% 1 1 0 155eb420489f34e11cf408f5d3584b81
+
+@ 0 8 0 09e656f55175a2481831f3a7a9efdd26
++         인코딩은 ASCII 경로가 벡터화된 JDK의 UTF-8 `CharsetEncoder`를 거칩니다. 문자는
++         재사용되는 스크래치로 늘려진 뒤 바이트 블록에 인코딩되고, 블록은 가득 차면 `Lending`을
++         통해 게시됩니다. 끝의 상위 서로게이트는 호출 사이에 유지되며, 잘못된 쌍은 U+FFFD로
++         인코딩됩니다.
++     entry #put   텍스트, 또는 한 서수부터 그 `size`개 문자를 씀
++     entry #push   문자 하나를 씀
++     entry #finish   남은 꼬리를 인코딩하고, 마지막 블록을 게시하고, 버퍼를 풀에 반환함
++   entry .Utf8Writer   텍스트 형식의 푸시 형태를 위한 바이트 수준 작성기: 대여받은 블록에 UTF-8 인코딩과 이스케이프를 한 번에 수행함
+
+% 1 1 0 0d1116325a817e1011110df205d0ccea
+
+@ 0 6 0 1dc3668120ca75110f120716e4361bf7
++         `Utf8Writer(lending, block)`는 `Blockpool`에서 대여받은 바이트 블록에 UTF-8을 곧바로
++         인코딩하며, 진행하면서 각 문자열을 형식의 표로 이스케이프하고, 채워진 블록마다
++         `lendUtf8`처럼 `lending`에 빌려줍니다. 이를 통해 쓰는 직렬화기는 출력을 위해
++         `Text`를 결코 만들지 않으므로, 아무것도 두 번 인코딩되지 않습니다. JSON, XML, TEL의
++         바이트 작성기 뒤에 있는 모델이며, 각 형식이 자신의 이스케이프만 제공하면 되도록
++         공유됩니다. 본문이 반환되면 플러시하는 `.lend`로 작성합니다.
+
+@ 0 7 0 1efc56cd993bfdc303eaf7d8671f3ebe
++         메서드는 모두 `update` 메서드입니다. `#ascii`는 ASCII로 알려진 텍스트(마크업)를,
++         `#name`은 문서에서 반복되는 이름을 식별성이나 동등성으로 맞춰 보는 인코딩된 이름의
++         캐시를 거쳐, `#text`는 아무것도 이스케이프하지 않는 텍스트를, `#escaped`는
++         `Escapes` 표에 명시된 각 ASCII 문자를 그 엔터티로 바꾼 텍스트를, `#bytes`는 이미
++         인코딩된 바이트를, `#byte`는 바이트 하나를, `#long`은 10진 정수를 쓰며, 그리고
++         `#finish`가 있습니다. 짝 없는 서로게이트는 U+FFFD로 인코딩되지만, `name`에서는
++         예외로 `String.getBytes`가 `?`를 씁니다(올바른 형식의 이름은 서로게이트를 담지
++         않음).
+
+% 2 1 0 1cd755b065789a2718ffc71456102bbd
+
+% 3 1 0 1087154c5e95b1270145882b53492464
+
+% 0 1 0 186a1163c1e4f0a306875f1bbfb28817
+
+% 0 1 0 0e1078e26fe505bb07bf75439e0e9d8d
+
+% 0 1 0 07cf68bfa1638ab3104712a3056f33f5
+
+% 0 1 0 163ea8536e2057bd1db29a18b46d3fd3
+
+% 0 1 0 0b9bc8bea61407290d73b61813d91ada
+
+% 0 1 0 0ff24f426449ea9f17c19a63e3b417d9
+
+% 0 1 0 12bd722714fd5b171e951408c887e519
+
+% 1 1 0 0f3a63c306baf55a077f1b8e3693b3f8
+
+@ 0 2 0 1189383ce67012a20cb244b0bdc5023e
++     entry .NameSlots   작성기의 이름 캐시에 있는 슬롯의 수: 256
++     entry .Escapes   이스케이프 표: 각 ASCII 문자에 대해, 그것을 대체하는 엔터티가 있다면 그 엔터티
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 19 0 0cb079722df70226059bf433367dd62f
++           `.escapes`로 만듭니다. `codes`는 각 ASCII 문자에 대해, 그대로 쓰이면 0을, 아니면
++           엔터티의 1부터 시작하는 번호를 담습니다. `offsets`와 `data`는 엔터티의 바이트를
++           담습니다. 순수하고 평평하므로, 인코딩 루프는 문자마다 한 바이트를 검사합니다.
++       entry #codes   각 ASCII 문자에 대해, 0 또는 1부터 시작하는 엔터티 번호
++       entry #offsets   `data` 안 엔터티의 경계
++       entry #data   이어 붙인 엔터티의 바이트
++     entry .escapes   나열된 각 ASCII 문자를 그 엔터티로 바꾸는 이스케이프 표
++     entry .lend   각 블록을 빌려주는 작성기를 통해 본문으로 쓴 뒤 플러시함
++         `Producer.Utf8Writer.lend(lending, block)(body)`. 블록 크기의 기본값은
++         `Buffering`의 바이트 용량입니다.
++     entry #byte   바이트 하나를 씀
++     entry #ascii   ASCII로 알려진 텍스트를 문자당 한 바이트로 씀
++     entry #bytes   이미 UTF-8로 인코딩된 바이트 `source(from until end)`를 씀
++     entry #text   아무것도 이스케이프하지 않고 텍스트를 UTF-8로 씀
++     entry #name   최근에 쓴 이름의 캐시를 거쳐, 이름을 UTF-8로 씀
++     entry #escaped   `Escapes` 표가 명시한 문자를 그 엔터티로 바꾸어, 텍스트를 UTF-8로 씀
++     entry #long   10진 정수를 씀
++     entry #finish   마지막 블록을 플러시하고 버퍼를 풀에 반환함. 작성기는 다 쓰인 상태가 됨
++   entry .Emission   텍스트 직렬화기의 푸시 형태가 전달될 수 있는 매체: `Text` 블록 또는 UTF-8 `Data` 블록
+
+% 1 1 0 18e89a2bd3f7ab841e01058769e75b79
+
+@ 0 9 0 1b474fc0c756b437001ea9b92d060e2b
++         형식의 `emit[medium](value, deliver)`는 `medium is Emission`을 소환하므로, 직렬화기는
++         `Producer[Text]`에 맞춰 한 번만 작성됩니다. `.text`는 이를 `.sink`로, `.data`는
++         `.utf8`로 실행합니다.
++     entry .text   `Producer.sink`를 통해 `Text` 블록을 전달함
++     entry .data   `Producer.utf8`을 통해 UTF-8 `Data` 블록을 전달함
++     entry #run   텍스트 생산자를 대상으로 본문을 실행하고 매체의 블록을 전달함. `Buffering`이 필요함
++   entry #Operand   요소 타입: `Producer[Text]`에서는 `Char`, `Producer[Data]`에서는 `Byte`
++   entry #put   값 전체, 또는 한 서수부터 그 `size`개 요소를 씀
++   entry #push   요소 하나를 씀
+
+@ 0 1 0 009970c27e46b24619d179c96b3ee21f
++ entry .Region   매체 저장소의 경계에 안전한 조각: 범위가 브랜드가 붙은 구간으로 함께 다니는 불투명한 참조
+
+% 1 1 0 1099deb72c6bff83162740f748b64735
+
+@ 0 8 0 1cb6350a147f51e7035af2066ca918ba
++       `Region[medium]`은 직접 접근을 허용하지 않습니다. 길이도, 원시 인덱스 읽기도 없습니다.
++       유효한 범위는 그 옆에 `Interval in region.type`으로 함께 빌려지며, 브랜드가 붙은
++       서수를 만드는 것은 여기 있는 신뢰할 수 있는 조합자뿐이므로, `apply`는 전역적입니다.
++       경계 검사도, `Optional`도 없습니다. 영역과 그 범위는 참조 하나와 `Long` 하나로
++       할당이 없으며, 커널이 한때 스트림과 덕트에 걸쳐 넘기던 `(storage, offset, length)`
++       삼중항을 대체합니다. 유효성은 시간적이며(빌려준 쪽의 다음 리필이나 재사용까지),
++       브랜드는 이를 표현할 수 없습니다. 그것은 여전히 `Stream#lend`와 `Cursor#lend`의 단일
++       소유자 규율로 남습니다. `Slate`가 쓰기 쪽 대응물입니다.
+
+@ 0 5 0 132055082efba6ab1afe939893c59a34
++       `Region`은 `soundness` 우산 패키지로 내보내지지 않습니다(의존 타입이 지정된 인라인
++       확장이 export 포워더를 거치면 살아남지 못함). 그것을 이름으로 쓰는 곳에서
++       `import zephyrine.Region` 또는 `import zephyrine.*`라고 쓰십시오. 접근자는 컴패니언의
++       확장 메서드로 암시적 범위를 통해 찾아지므로, `region(index)`,
++       `region.visit(range)`, `region.materialize(range)`는 인스턴스 메서드처럼 읽힙니다.
+
+% 2 1 0 0c33c39d8c3be3381d9a73506ac96211
+
+% 3 1 0 08db894386602548033d182f9db52281
+
+% 0 1 0 1df0f05853ba78f70161207f33f1ca57
+
+% 0 1 0 1b652508ccbaf18c09f30d88b07b9e9b
+
+% 0 1 0 0302243a9440da621c9a3d4b95d5a0c9
+
+% 0 1 0 0792e1beadfa35cc0cda6220c272630f
+
+% 0 1 0 1bab2ae3d0b34bd310b6392fa5ca4782
+
+% 0 1 0 1c2da7794ade2edc18f6044231ce0fe5
+
+% 1 1 0 10a8c9b33d9e3bf707c25d83a5fd9587
+
+@ 0 3 0 0c33b8a619fb3a361817d72a9340db0b
++       커널 안에서는 구간 자신의 인라인 연산을 적용하기 전에 브랜드를 넓혀 없앱니다
++       (`val interval: Interval = range`). 인라이너가 세분화를 꿰뚫어 보지 못하기 때문입니다.
+
+% 1 1 0 0c680235f99088a30612c1f4d33752e9
+
+% 1 1 0 00d118ec3800dbe70005c47ac8a84c67
+
+@ 0 21 0 0b5dc797580f50b5153a86dc5c818905
++   entry .over   신뢰할 수 있는 생성자: 저장소 위의 영역을 빌려주며, 그 범위를 저장소의 실제 범위로 제한함
++       `Region.over[medium, result](storage, offset, limit)(lambda)`이며, 매체의
++       `Addressable`이 필요합니다. 영역은 안정된 이름에 바인딩되고 람다는 저장소 안으로
++       제한된 `offset until limit`인 브랜드가 붙은 구간과 함께 영역을 받으므로, 전역성
++       불변식이 생성 시점에 확립됩니다.
++   entry .apply   브랜드가 붙은 서수에 있는 요소: 전역적이며 경계 검사가 없음
++   entry .visit   범위의 브랜드가 붙은 각 서수에 순서대로 람다를 실행함
++   entry .visit8   연속된 여덟 서수에 한 번에 람다를 실행하고, 꼬리에는 두 번째 람다를 실행함
++       펼친 핫 루프를 위한 유도 인덱스의 해답입니다. `+1`..`+7` 산술은 여기서 한 번
++       증명되며, 사용자 코드는 브랜드가 붙은 서수만 보게 됩니다.
++   entry .materialize   범위에서 복사한 매체의 새 값
++   entry .cloneTo   범위를 매체의 `Target` 타입 빌더에 복사함
++   entry .transfer   범위 중 슬레이트의 공간에 들어가는 만큼 복사하고 그 개수를 반환함
++   entry .unsafeRaw   인덱스 산술이 조합자의 능력을 넘어서는 커널을 위해 `Unsafe` 뒤에 있는 원시 저장소
++       압축기의 역참조 같은 것으로, 호출자가 경계에 대한 책임을 다시 집니다.
++   entry .borrow   바이트 영역의 원시 배열을 범위의 오프셋, 길이와 함께 빌려줌. `(array, offset, length)` API를 위한 것
++       `Region[Data]`에 대한 확장입니다. `OutputStream.write`, `ByteBuffer.wrap`,
++       `Deflater.setInput`, 다이제스트의 `update`는 생성 시점에 범위 안에 있는 삼중항을
++       받으므로 `Unsafe`가 필요 없습니다. 배열은 호출 동안에만 보이며, 호출은 배열을
++       보관하거나 삼중항 밖을 인덱싱해서는 안 됩니다.
+
+@ 0 1 0 08f4c2b5c7d7967e0a0eedc6ff4481c9
++ entry .Slate   `Region`의 쓰기 쪽 대응물: 브랜드가 붙은 서수로 쓰는 덕트의 출력 저장소
+
+% 1 1 0 108f4d08958a59470d78a1e0281941df
+
+@ 0 6 0 1713e466eb23eff80cd8a5e176920963
++       `Slate[medium]`은 `apply` 대신 `update`를 가지며, 브랜드 규율은 같습니다.
++       `slate(index) = element`는 브랜드가 붙은 서수에 쓰고, `visit`은 범위를 순회하며,
++       `borrow`는 삼중항을 채우는 API(`Deflater.deflate`, `InputStream.read`)를 위해 원시
++       바이트 배열을 범위의 오프셋, 길이와 함께 빌려줍니다. `Slate.over`는 배타적 저장소
++       위의 슬레이트를 빌려줍니다. `Region`처럼 우산 패키지로 내보내지지 않으므로 `import
++       zephyrine.Slate`라고 씁니다.
+
+% 2 1 0 0f2c870cec1e68c01f156dd8e92dbe3c
+
+% 3 1 0 045de9dae6f305630f8d6aa36d945d12
+
+% 0 1 0 02d1f364f37b02bc186d7c872472a6ec
+
+% 0 1 0 1cb5235d0a3db3b41c4465ae630b3aec
+
+% 0 1 0 031b59592320e74a0dcfd0a4f7c382e1
+
+% 0 1 0 0a149f0063d0750012c68e2c9a78e92f
+
+% 0 1 0 070876b5bd4168e302499e641950bdb8
+
+% 1 1 0 126c2be984a36c0803bc09d1faff1814
+
+% 1 1 0 1ba75285fb5c67cf1c1369496b3494aa
+
+% 1 1 0 107206c8b3d3c9c018684c604e973d0c
+
+@ 0 5 0 0f32f5333c45088f098f342e0426d43c
++   entry .over   배타적 저장소 위의 슬레이트를 빌려주며, 그 범위를 저장소의 실제 범위로 제한함
++   entry .update   브랜드가 붙은 서수에 요소를 씀
++   entry .visit   범위의 브랜드가 붙은 각 서수에 순서대로 람다를 실행함
++   entry .unsafeRaw   `Unsafe` 뒤에 있는 원시 배타적 저장소
++   entry .borrow   바이트 슬레이트의 원시 배열을 공간의 오프셋, 길이와 함께 배타적으로 빌려줌
+
+@ 0 1 0 138bd8aa65b773dc0bf5313bcef0d759
++ entry .Utf8   바이트 버퍼 위의 엄격한 UTF-8로, 바이트를 스캔하고 보관할 슬라이스만 텍스트로 구체화하는 파서를 위한 것
+
+% 1 1 0 1887c4cbb57141cb0d6ff0a0ffe9438e
+
+@ 0 5 0 0e7ca348e4e33a9f06676b4fe17ee76c
++       디코딩은 `Ductile.charset`의 커널처럼 엄격합니다. 과잉 길이 형식, 인코딩된
++       서로게이트, U+10FFFF를 넘는 값은 잘못된 것으로, 결코 대체되지 않으므로, 파서는 문서에
++       U+FFFD를 조용히 실어 나르는 대신 나쁜 입력을 거부할 수 있습니다. 모두 ASCII인
++       슬라이스는 JDK의 Latin-1 `String` 생성자를 거쳐 배열 복사 한 번의 비용이 듭니다.
++       우산 패키지로 내보내지지 않으며 `zephyrine.Utf8`로 접근합니다.
+
+% 2 1 0 03985dcb7bad7471182ec71e09f85a26
+
+% 3 1 0 0cc15b401b34de8803e96b95578470d1
+
+% 0 1 0 06fb58b5fa7e90950891f445924ba6da
+
+% 0 1 0 00cf5ea19209fe4b04b295a6e887a4f2
+
+% 0 1 0 0d3989befcc3a7531bf0a22f707f4c73
+
+% 0 1 0 06e192147399102a1100dc98e9ecdd84
+
+% 1 1 0 0dccaba506c76798049d9c4dc540a89a
+
+% 0 1 0 15083a8c8fb269db0652695c16f8deb3
+
+@ 0 12 0 1623612443cab11b06c86f8fe57626db
++   entry .Malformed   잘못된 시퀀스에 대한 `point`의 결과: `-1`
++   entry .Incomplete   끝에서 끊긴 유효한 앞부분에 대한 `point`의 결과: `-2`
++       입력이 더 올 호출자는 리필하고 다시 시도합니다.
++   entry .width   선두 바이트가 시작하는 시퀀스의 바이트 수: 1부터 4, 또는 선두가 될 수 없는 바이트에 대해서는 0
++       연속 바이트, 과잉 길이 선두 C0과 C1, F5부터 FF는 시퀀스를 시작할 수 없습니다.
++   entry .continuation   바이트가 연속 바이트 `10xxxxxx`인지 여부
++       연속 바이트가 *아닌* 바이트를 세면 범위 안의 코드 포인트를 세게 됩니다.
++   entry .point   한 오프셋에서 시작하여 `end` 앞에 온전히 놓인 시퀀스의 코드 포인트, 또는 `Malformed`나 `Incomplete`
++   entry .asciiEnd   범위에서 첫 비ASCII 바이트의 오프셋, 없으면 범위의 끝. 한 단계에 여덟 바이트씩 스캔함
++   entry .ascii   호출자가 ASCII임을 아는 범위의 텍스트: 복사 한 번, 검증 없음
++   entry .decode   바이트 범위의 텍스트, 또는 유효한 UTF-8이 아니면 `Unset`
++   entry .append   바이트 범위의 텍스트를 `StringBuilder`에 덧붙이거나, 유효하지 않으면 아무것도 덧붙이지 않고 `false`를 반환함
+
+@ 0 1 0 039eb356eeeab7e104349eb218e22465
++ entry .Words   바이트 버퍼에 대한 SWAR 기본 연산: 8바이트를 하나의 워드로 읽어 레인별로 분류함
+
+% 1 1 0 1cb1c9571ae4ae43127457a24ff00840
+
+@ 0 8 0 0f48a5a1e9dfc58904a4137b0fae29a2
++       `load`는 (플랫폼의 `WordLoad`를 통해) 8바이트를 리틀 엔디언 `Long`으로 읽고, 마스크들은
++       고전적인 0 바이트 판별 산술로 각 레인을 분류하므로, 정지 바이트를 찾는 스캔은 한 번에
++       8바이트씩 전진합니다. 모든 마스크는 검사를 만족하는 각 레인의 최상위 비트가 설정되어
++       있습니다. 표시된 레인 하나에서 생긴 빌림이 그 위의 레인들로 넘칠 수 있으므로 *가장 낮은*
++       표시된 레인만이 정확합니다. 그것이 `first`가 보고하는 레인이며, 스캔에 필요한 유일한
++       레인입니다. 이 검사들은 ASCII 레인에 대해 유효합니다. 자신의 최상위 비트가 설정된 레인은
++       `nonAscii`가 표시하며, 이를 신경 쓰는 스캔이 따로 처리해야 합니다. 우산 패키지로
++       익스포트되지 않으며, `zephyrine.Words`로 접근합니다.
+
+% 2 1 0 04a78af3b455f7ae12c4516a63e0f503
+
+% 3 1 0 0226e654180d41b21e19ac5accacf155
+
+% 0 1 0 14b3fc831dad771d1e34007d6c826509
+
+% 0 1 0 1863f385c60c483313702480ae8b1753
+
+% 0 1 0 0945a251802226bc05468440365c0375
+
+% 0 1 0 02db0b51040520df0b89a42b46778271
+
+% 1 1 0 044f9c965e4729de087bb56277435cde
+
+% 0 1 0 076001865b6fef7e09b6e419d189177a
+
+% 0 1 0 19955bd8c72b65c91ec204255c62bd24
+
+@ 0 9 0 02aee1792d09b6d804496e454bb2b88b
++   entry .HighBits   모든 레인의 최상위 비트: `0x8080808080808080L`
++   entry .EveryByte   모든 레인에 1: `0x0101010101010101L`
++   entry .load   어떤 인덱스에서부터의 8바이트, 리틀 엔디언 `Long`으로
++   entry .replicate   여덟 레인 모두에 복제한 바이트 값, `matches`와 `below`의 비교 대상
++   entry .zeroes   워드에서 0인 레인들
++   entry .matches   워드에서 복제된 바이트와 같은 레인들
++   entry .below   워드에서 복제된 바이트보다 작은 레인들, 둘 다 ASCII일 때
++   entry .nonAscii   워드에서 ASCII가 아닌 바이트를 담은 레인들
++   entry .first   0이 아닌 마스크에서 가장 낮은 표시된 레인의 워드 내 오프셋
+
+@ 0 1 0 00c44fbc43ef66b4038a198f7269bb17
++ entry .WordLoad   `Words.load` 뒤에 있는, 바이트 버퍼에 대한 플랫폼의 리틀 엔디언 64비트 읽기
+
+% 1 1 0 1daa0fffe1481b231a7e722904df0d2d
+
+@ 0 6 0 1314ce79b147738c1f97b2019d8e20bc
++       플랫폼과 관계없이 리틀 엔디언이므로, `Words.first(mask)`는 어디서나
++       `numberOfTrailingZeros(mask) >> 3`입니다. JVM 변형(`core-jvm`)은 바이트 배열 뷰
++       `VarHandle`을 통해 워드를 읽고, Scala.js와 Scala Native 변형(`core-portable`)은 둘 다
++       `java.lang.invoke`가 없으므로 시프트와 OR로 워드를 조립합니다. 우산 패키지로
++       익스포트되지 않습니다.
++   entry .get   어떤 인덱스에서부터의 8바이트, 리틀 엔디언 `Long`으로
+
+@ 0 1 0 17c490d06d11996214590a7158dd3a96
++ entry .Blockpool   다 쓴 전송 블록을 담는, 프로세스 전체에 걸친 크기 제한 풀, 콘딧과 라이터들이 공유함
+
+% 1 1 0 1515464603b99c5210577bbbca7e6d68
+
+@ 0 9 0 178e6f6f058c7f6d1acd36b020501137
++       각 `Conduit`의 `Freelist` 뒤에 있는 2단계 캐시입니다. 프리리스트는 콘딧의 수명 동안 한
++       라이터와 리더 사이에서 블록을 재활용하고, 이 풀은 블록을 수명과 수명 *사이에서*
++       옮기므로, 수명이 짧은 콘딧, `Utf8Sink`, `Utf8Writer`는 새로 할당하는 대신 앞선 것들의
++       블록으로 자신의 블록을 만듭니다. 블록은 저장 클래스와 정확한 물리적 크기별로 풀에
++       보관되며, 각 클래스는 약 16 MiB까지 보유하도록 제한됩니다(최소 블록 네 개, 최대 256개).
++       다중 생산자, 다중 소비자이며, 두 연산 모두 블로킹하지 않고 최선을 다할 뿐입니다. `poll`이
++       비면 호출자가 할당하고, 한도를 넘는 `offer`는 버려집니다. 내용은 결코 읽지 않습니다.
++       재사용된 블록은 공개되기 전에 덮어쓰입니다. 우산 패키지로 익스포트되지 않습니다.
+
+% 1 1 0 064819271936cce91be5f2b161072e22
+
+% 0 1 0 18c754ef829de52511696a710495f40b
+
+@ 0 3 0 0adba4a814d2870d10ce8631fa09f8fe
++   entry .offer   클래스와 정확한 물리적 크기를 가진 다 쓴 블록을 캐시함, 그 클래스가 한도에 이르렀으면 버림
++       블록은 그것을 내놓는 쪽이 완전히 포기한 것이어야 합니다.
++   entry .poll   정확히 이 클래스와 물리적 크기를 가진 풀의 블록, 또는 `null`이며, 이 경우 호출자가 할당함
+
+@ 0 1 0 021d3a7987e27fa3195cc6b6fbb28fbe
++ entry .Handoff   크기가 제한된 단일 생산자, 단일 소비자 전달 링: `Conduit` 뒤의 교환 장치
+
+% 1 1 0 06963f381ac1dc7c1464d0a7f33b714b
+
+@ 0 7 0 1dce8018e5faecb912d2683c21089494
++       정확히 한 스레드가 생산자 연산(`offer`, `finish`)을, 정확히 한 스레드가 소비자
++       연산(`take`, `drain`, `close`)을 호출합니다. 양쪽 모두 파킹하기 전에 잠시 스핀하므로,
++       보조를 맞추는 생산자와 소비자는 커널 전환 없이 항목을 교환합니다. 언파킹 핸드셰이크는
++       데커(Dekker) 패턴이므로 깨우기를 놓치는 일이 없습니다. 인터럽트는 취소입니다. 파킹된
++       쪽은 블로킹 큐가 그러하듯 `InterruptedException`을 발생시킵니다. 이 보장은 앨리어싱
++       분석이 아니라 volatile 공개 순서에서 나옵니다. 우산 패키지로 익스포트되지 않으며,
++       parasite의 큐들도 이 위에 세워집니다.
+
+% 1 1 0 11ba1634f54d7d3a05e96398df5f631b
+
+@ 0 11 0 0dd3de458555885d0a28649aefc16776
++   entry #width   링의 슬롯 수: `drain`이 한 번에 옮길 수 있는 가장 큰 묶음
++   entry #size   대략적인 점유량, 참고용 수요 계산을 위한 것이며 동기화에는 결코 쓰지 않음
++   entry #free   대략적인 빈 슬롯 수
++   entry #offer   생산자 쪽: 슬롯이 빌 때까지 스핀한 뒤 파킹함, 소비자가 닫았으면 항목을 버림
++   entry #finish   생산자 쪽: 더 이상 항목을 내놓지 않음; 멱등적
++   entry #drain   소비자 쪽: 버퍼에 있는 모든 항목을 한 번에 호출자가 소유한 배열로 넘겨받음, 적어도 하나가 도착할 때까지 블로킹함
++       옮긴 개수를 반환하며, 0은 생산자가 끝났고 링이 비었을 때에만 나옵니다. `take` 루프는
++       항목마다 `head` 공개 한 번과 생산자 언파킹 한 번을 치르지만, 이것은 묶음마다 한 번씩만
++       치릅니다.
++   entry #take   소비자 쪽: 다음 항목, 또는 생산자가 끝났고 링이 비었으면 `null`
++   entry #close   소비자 쪽: 받기를 멈추고, 버퍼에 있는 항목들을 비우며(파킹된 생산자를 풀어 줌), 이후의 내놓기를 버림
+
+@ 0 1 0 12b9ca3d61f9a03319998c779c99cb17
++ entry .Freelist   다 쓴 블록을 담는 크기 제한 단일 생산자, 단일 소비자 풀: 콘딧의 반환 경로
+
+% 1 1 0 133be1f0a61ad5c818abcb4a159fde8f
+
+@ 0 6 0 012d53b7e16107e30add4cf0548a3534
++       `Conduit`의 리더가 비운 블록을 수집기에 버리고 라이터가 새 블록을 만드는 대신, 그 블록을
++       라이터에게 돌려주어 재사용하게 합니다. 정확히 한 스레드(리더)가 내놓고 한 스레드(라이터)가
++       가져가며, 어느 쪽도 블로킹하지 않습니다. 이것은 랑데부가 아니라 최선을 다할 뿐인
++       캐시이므로, 라이터는 빈 풀 때문에 멈추는 일이 결코 없습니다. 멈춘다면 바로 그 라이터를
++       기다리며 파킹된 리더와 교착 상태에 빠질 것입니다. 우산 패키지로 익스포트되지 않습니다.
+
+% 1 1 0 00564f65e64a85a71d6a17b5d4b4989b
+
+@ 0 2 0 15a25002047bbd1e051158f3d45aba7b
++   entry #offer   다 쓴 블록을 캐시하고, 받아들였는지 여부를 반환함; 가득 찬 풀은 거절함
++   entry #poll   재사용할 캐시된 블록, 풀이 비었으면 `null`
+
+@ 0 1 0 19e0016da50ee0a80d6e189b8a3cb7d6
++ entry .internal   `Credit`과 `Datum` 불투명 타입, 그리고 `consume` 매크로가 있는 곳
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 16 0 116ce23e42a07f260e3e1f35f4eac33b
++       직접 사용하기 위한 것이 아닙니다. `Credit`과 `Datum`은 여기서 `zephyrine` 패키지로
++       익스포트되며, `consume`은 `Cursor#consume` 뒤에 있는 매크로입니다.
++   entry .Credit   수요 타입; `zephyrine.Credit` 참조
++     entry .apply   `count`개 요소의 크레딧
++     entry .count   크레딧이 허락하는 요소의 수, `Long`으로
++   entry .Datum   엿본 요소의 타입; `zephyrine.Datum` 참조
++     entry .End   소진된 커서를 나타내는 센티널
++     entry .apply   부호 없는 바이트나 문자를 `Datum`으로 끌어올림
++     entry .datumByte   `Datum == Byte` 비교
++     entry .byteDatum   `Byte == Datum` 비교
++     entry .datumChar   `Datum == Char` 비교
++     entry .charDatum   `Char == Datum` 비교
++     entry .datumDatum   `Datum == Datum` 비교
++     entry .asInt   내부의 `Int`; 이것이 새어 나가는 곳에서는 구별이 사라짐
++     entry .isEnd   이 데이텀을 만든 커서가 소진되었는지 여부
++   entry .consume   `Cursor#consume` 뒤의 매크로: 리터럴의 문자마다 `next()` 한 번과 비교 한 번

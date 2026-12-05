@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 6 0 0aaa5261434db0f9012492040d71c8de
++ column  코드
++ column  사유
++ column  의미
++ column  메시지
++ column  해결 방법
++ row  `↯/s.128.1.1`  `Malformed`  요소에 텍스트가 있었지만, 그 텍스트가 기대한 타입의 값을 나타내지 않았습니다.  `↯/s.128.1.1 the XML could not be read because the text abc is not a valid Int`  내용을 고치거나, 그 내용을 받아들이는 타입으로 필드를 읽으십시오.
+
+% 0 1 0 09b0a986568a7aa902266995b18767ba
+
+@ 0 1 0 153fb584f821941d12de62a5d958de13
++ row  `↯/s.128.1.6`  `UnknownVariant`  판별 속성이 읽고 있는 합 타입의 어떤 변형도 지목하지 않았습니다.  `↯/s.128.1.6 the XML could not be read because circle does not name a variant of Shape`  합 타입의 변형 이름 중 하나를 사용하거나, 변형의 레이블을 바꾸십시오.

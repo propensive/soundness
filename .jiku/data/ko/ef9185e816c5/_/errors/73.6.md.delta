@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 1d0d77212c0b2e9304a57f77e98950f1
++ column  코드
++ column  사유
++ column  의미
++ column  메시지
++ column  해결 방법
++ row  `↯/s.73.6.1`  `CouldNotParseTime`  그 줄의 시간 값을 파싱하지 못함.  `↯/s.73.6.1 the timezone could not be parsed at line 42: could not parse time 25:00`  원본 TZDB 파일을 복구하거나 다른 사본을 사용.
++ row  `↯/s.73.6.2`  `UnexpectedRule`  파서가 예상하지 않은 곳에 `Rule` 줄이 나타남.  `↯/s.73.6.2 the timezone could not be parsed at line 42: unexpected rule`  파일이 문서화된 TZDB 구조를 따르는지 확인.
++ row  `↯/s.73.6.3`  `UnexpectedLink`  예상치 못한 위치에 `Link` 줄이 나타남.  `↯/s.73.6.3 the timezone could not be parsed at line 42: unexpected link`  파일이 문서화된 TZDB 구조를 따르는지 확인.
++ row  `↯/s.73.6.4`  `UnexpectedZoneInfo`  있어서는 안 될 곳에 시간대 정보 줄이 나타남.  `↯/s.73.6.4 the timezone could not be parsed at line 42: unexpected zone info`  파일이 문서화된 TZDB 구조를 따르는지 확인.
++ row  `↯/s.73.6.5`  `UnparsableDate`  그 줄의 날짜 필드를 파싱할 수 없음.  `↯/s.73.6.5 the timezone could not be parsed at line 42: the date could not be parsed`  문제가 되는 줄을 복구.
++ row  `↯/s.73.6.6`  `BadZoneInfo`  시간대 정보 줄의 내용이 구조적으로 유효하지 않음.  `↯/s.73.6.6 the timezone could not be parsed at line 42: bad zone information: [ Elsinore Hamlet Yorick ]`  그 줄의 열 개수와 순서가 올바른지 확인.
++ row  `↯/s.73.6.7`  `BadName`  (시간대나 규칙의) 이름이 문법적으로 유효하지 않음.  `↯/s.73.6.7 the timezone could not be parsed at line 42: the name verona/Juliet! is not valid`  TZDB 문법이 허용하는 문자만 사용.
++ row  `↯/s.73.6.8`  `NoTzdbFile`  지정한 TZDB 파일을 클래스패스에서 찾을 수 없음.  `↯/s.73.6.8 the timezone could not be parsed at line 0: the zonefile europe could not be found on the classpath`  TZDB 리소스가 클래스패스에 포함되어 있는지 확인. Aviation 배포판이 이를 제공함.

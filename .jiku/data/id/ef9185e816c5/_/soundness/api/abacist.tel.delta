@@ -1,0 +1,43 @@
+jiku 2 language
+
+@ 0 4 0 16f37026cb55f1f20dc093849446ab6f
++       Setiap komponen yang ditampilkan adalah angkanya diikuti namanya, dan komponen-komponen itu
++       digabungkan dengan `#separator`, setelah `#prefix`. Komponen nol dihilangkan, seperti pada
++       penyajian default, dan setiap nama tetap melekat pada satuannya sendiri: `Quanta(5, 0)`
++       sebagai `Height` ditampilkan sebagai `5'`. Nilai yang semua komponennya nol ditampilkan
++       sebagai nol dari satuan terkecilnya, `0"`.
+
+@ 0 3 0 19e74022b2a2f4d10373b7f097bfa2af
++   entry #prefix   teks yang mendahului komponen-komponen yang ditampilkan: kosong secara default
++   entry #separator   teks di antara komponen-komponen yang ditampilkan: sebuah spasi secara default
++   entry #units   nama-nama satuan dalam kaskade, dari yang terbesar
+
+@ 0 27 0 1e16b1758e2bb0a112516b9e5eb9c7b5
++     entry .divisible   `/` dengan sebuah `Double`, dibulatkan setengah ke atas ke satuan dasar terdekat
++     entry .negatable   `-` uner pada sebuah `Quanta`, menegasikan setiap komponen
++     entry .showQuanta   membangun `Showable` untuk tipe `Quanta`: nama-nama dari given `UnitsNames`, atau simbol satuan
++         Implementasi di balik `.showable` dan `.showableBare`. Tanpa `UnitsNames`, setiap
++         komponen bukan nol adalah angkanya dan simbol satuannya, digabungkan dengan spasi
++         (`1st 3lb 2oz`); nilai yang semua komponennya nol ditampilkan sebagai nol dari satuan
++         terkecilnya (`0oz`).
++     entry .inspectQuanta   membangun `Inspectable` untuk tipe `Quanta`: setiap komponen, termasuk yang nol
++         Implementasi di balik `.inspectable` dan `.inspectableBare`, yang menyajikan
++         `Quanta(0st 3lb 2oz)`, sehingga `Long` yang dikemas tidak pernah diperiksa sebagai angka
++         polos.
++     entry .inspectable   memeriksa `Quanta` dengan `Form` sebagai `Quanta(0st 3lb 2oz)`
++     entry .inspectableBare   memeriksa `Quanta[Base]` polos sebagai `Quanta(9s)`
++     entry .showable   menampilkan `Quanta` dengan `Form` melalui komponen-komponen bukan nolnya, sebagai `3lb 2oz`
++     entry .showableBare   menampilkan `Quanta[Base]` polos melalui hitungan dan satuannya, sebagai `9s`
++     entry .distributiveQuanta   membangun `Distributive` untuk tipe `Quanta`, melalui komponen-komponennya
++         Implementasi di balik `.distributive2` dan `.distributive2Bare`: bagian-bagian sebuah
++         nilai adalah komponen-komponennya sebagai `Long`, dari satuan terbesar, dan
++         bagian-bagian yang telah diformat ditempatkan sebagai `2 st, 3 lb, 4 oz`.
++     entry .distributive2   memformat `Quanta` dengan `Form` komponen demi komponen, sebagai `Distributive by Long`
++     entry .distributive2Bare   memformat `Quanta[Base]` polos sebagai satu-satunya komponennya, sebagai `Distributive by Long`
++     entry .distributive   membuat `Distributive by Long` dari fungsi bagian dan fungsi penempatan
++   entry .long   nilai sebagai satu `Long`: seluruhnya dihitung dalam satuan terkecilnya
++       Ekstensi pada setiap `Quanta`. `TimeSeconds` bernilai `Quanta(1, 30, 0)` adalah `5400`.
++   entry .apply   komponen sebuah `Quanta` dalam salah satu satuannya, sebagai `value[Minutes]`
++       Ekstensi pada setiap `Quanta`, yang menerima konstruktor tipe satuan itu (`Feet`, bukan
++       `Feet[1]`). Satuan yang tidak ada di dalam kaskade adalah galat kompilasi, _the Quanta
++       does not include this unit_ (557).

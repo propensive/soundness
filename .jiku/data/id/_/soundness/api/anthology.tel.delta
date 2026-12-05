@@ -1,0 +1,3447 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 14f7aa466e39789e07dd342ef8c79b5e
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0c5523d30a7fc3671ba9d1752c8af003
++ info   kompiler dan linker sebagai nilai: Scala, Java, dan Kotlin di dalam proses, dengan output JVM, JavaScript, Wasm, native, dan Android
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 09f62f0ec16d9d5e1b340a75a9af44c0
++     _Anthology_ menjalankan kompiler dan linker secara terprogram, sebagai nilai bertipe alih-alih
++     baris perintah. Sebuah kompiler — `Scalac`, `Javac`, atau `Kotlinc` — adalah nilai yang
++     membawa opsi bertipe, yang hanya valid untuk versi bahasa yang menerimanya; ia mengompilasi
++     map berisi sumber bernama terhadap sebuah `LocalClasspath` ke dalam sebuah direktori, dan
++     mengembalikan sebuah `Compiler.Process` yang diagnostiknya (`Compiler.Notice` beserta tingkat
++     kepentingan, berkas, dan rentangnya), kemajuannya, dan `Compiler.Result`-nya berupa nilai,
++     bukan output konsol yang harus diurai ulang. Crash berupa `Compiler.Result.Crash` beserta
++     stack trace-nya, dan kompilasi yang sedang berjalan dapat dibatalkan.
+
+@ 0 10 0 1428d965ec33213b1ee8fb238c6681cb
++     Penautan (linking) adalah separuh kedua. Representasi perantara yang dikeluarkan sebuah
++     kompilasi adalah `Toolchain.Universe` — `Classfile`, `Sjsir`, atau `Nir` — dan hal-hal yang
++     dihasilkan sebuah build adalah node `Artifact.Application`: `Artifact.Jar` yang dapat
++     dieksekusi, JAR `Library`, JavaScript (`anthology.Js`) di bawah sistem modul yang dipilih,
++     Wasm peramban (`anthology.Wasm`), komponen WASI (`Wasi`), `OciImage` yang membungkus komponen
++     itu, `Artifact.Binary` native per `Toolchain.Triple`, arsip `Dex`, dan `Apk` yang
++     ditandatangani. Universe, bahasa, dan aplikasi adalah node dari sebuah `Toolchain`, yaitu graf
++     asiklik berarah yang edge-nya adalah alat; menghasilkan satu format dari format lain adalah
++     pencarian path di atasnya, sehingga build multitahap (classfile di-dex, lalu dikemas sebagai
++     APK; sebuah komponen ditautkan, lalu dibungkus sebagai artefak OCI) tersusun dari edge-edge
++     itu tanpa pipeline khusus apa pun.
+
+% 2 1 0 0a3763b60b4026df09c530ee112265ca
+
+% 3 1 0 19aab03d5d126116047009c66ad81379
+
+% 4 1 0 1b9252ff92e034061ca0aea8595bc220
+
+% 5 1 0 1dc9ef76f0de76ad044c9387739b6b03
+
+% 0 1 0 1fc8caa31dddf31c0d4ed3cae383aa63
+
+% 1 1 0 05a5bc03c943f0e707070d932bb37b69
+
+% 0 1 0 059174723a298f9c186e2cbad03d1515
+
+% 1 1 0 0cfe3034adb5262a0e3d2eb0c3bc8b17
+
+% 2 1 0 1de2dfdc296b7b470c4d7858bd37afc0
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 0 1 0 1daff35678ce6b8600453c8e520497ad
+
+% 2 1 0 1c8225d2f6837393147b5f42cfd3bb75
+
+% 0 1 0 1333bc44a24f46261439344aeb1c1f44
+
+% 0 1 0 1365544696e0382616d99992ebd6c6d1
+
+% 0 1 0 02c573240d33b38616e69334fc6d9971
+
+% 0 1 0 115cf8af5d07d6211402ae9bbafe6b7d
+
+% 0 1 0 10b113be7e4c898e0a17cdce1b75f4f5
+
+% 0 1 0 02a4f10577e41fa8130a6cad9d4037af
+
+% 0 1 0 069316fd43d405ae1f375d77714bbdf3
+
+% 0 1 0 0e302c872a805ed409e2355f0ddfdd15
+
+% 0 1 0 117d88c50896774b163adcfb2b4a4020
+
+% 0 1 0 06255cdbc33f329e009de700fec5dd88
+
+% 0 1 0 019855415bc8afad10bb48e865d571b8
+
+% 0 1 0 0c6ade4afe0c9d4218b7e2d61e83adf5
+
+% 0 1 0 1652fc113c1a9ca508484fe844fa2a70
+
+% 0 1 0 1b7b0d95a750e1d417303f22849269d1
+
+% 0 1 0 0059f4cd4f54e0561d9d0f0c2ad43964
+
+% 1 1 0 1dc8f30069a5c8130ed97c8e9a80b7e9
+
+@ 0 2 0 09c20860749775e4111a0113f1a9b744
++     Pustaka ini dibagi menjadi komponen-komponen menurut alat yang dibungkus masing-masing, agar
++     sebuah build hanya membawa dependensi yang digunakannya:
+
+@ 0 26 0 0aab66024295014f0b3993b8d10f0791
++     - `anthology.core` — kosakatanya: `Compiler`, `Compiler.Process`, `Compiler.Notice`,
++       `Importance`, `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`,
++       `Deliverable`, `Edge`, `Toolchain.Tool`, `Toolchain`, `EntryPoint`, `Link`, `LinkEvent`,
++       `Toolchain.Triple`, `NirPlugin`, serta dua node tanpa edge, `Component` dan `WasmObject`.
++       Hanya JVM (membutuhkan classpath milik hellenism).
++     - `anthology.scala` — `Scalac`, `scalacOptions`-nya, `Scalac.Session` yang hangat, dan edge
++       kompilasi `scalacEdges`. Kompiler Scala (`scala3-compiler`) adalah dependensi *khusus
++       kompilasi*: program yang menjalankannya menaruh kompiler yang diinginkannya di classpath
++       waktu eksekusinya sendiri, dan `Scalac.version` melaporkan kompiler mana itu.
++     - `anthology.java` — `Javac` dan `javacEdges`, atas kompiler milik JDK yang sedang berjalan.
++     - `anthology.kotlin` — `Kotlinc`, `kotlincOptions`, dan `kotlincEdges`, atas
++       `kotlin-compiler-embeddable`, juga khusus kompilasi: pemanggil menyediakan kompilernya.
++     - `anthology.linker` — `jarEdges`, `jarOptions`, `Library`, dan `Bundler`: pengemasan JAR,
++       yang tidak memerlukan alat eksternal.
++     - `anthology.link` — `sjsEdges`, `linkerOptions`, `Wasi`, `WasiToolchain` (serta node
++       `anthology.Js` dan `anthology.Wasm` yang tidak diekspor), yang menjalankan linker Scala.js,
++       sebuah pustaka JVM yang dibundel bersama komponen ini. Penautan komponen WASI juga memanggil
++       `wasm-tools` dan fork scala-wasm dari `wit-bindgen` melalui shell, yang keberadaannya
++       diperiksa oleh `WasiToolchain()`.
++     - `anthology.nir` — `nativeEdges` dan `nativeOptions`, yang menjalankan build Scala Native
++       (`tools_3`, dibundel) melalui `clang` dan `clang++`, yang keberadaannya di `PATH` diperiksa
++       oleh `nativeEdges()`. Mengompilasi *ke* `Toolchain.Universe.Nir` memerlukan plugin kompiler
++       Scala Native, yang disebut oleh given `NirPlugin`.
++     - `anthology.dex` — `Dex`, `dexEdges`, dan `dexOptions`, yang menjalankan dexer D8 milik R8
++       (dibundel).
++     - `anthology.apk` — `Apk`, `apkEdges`, `apkOptions`, dan `Axml`: paket Android lengkap yang
++       ditandatangani dan di-zip-align tanpa alat build Android SDK sama sekali; hanya sebuah
++       keystore.
++     - `anthology.oci` — `OciImage`, `ociEdges`, `ociOptions`, dan `OciConfiguration`: komponen
++       WASI yang dibungkus sebagai artefak OCI Wasm.
+
+@ 0 7 0 09384b8fcd14ce56130a085023aef86f
++     Setiap komponen hanya untuk JVM, dan semuanya diekspor ke payung `soundness` kecuali tiga nama
++     yang akan bertabrakan di sana: `anthology.Js` dan `anthology.Wasm` (`Js` dan `Wasm` milik
++     payung adalah milik xenophile, yaitu antarmuka fungsi asing JavaScript dan Wasm) serta
++     `anthology.Language` (milik payung adalah milik cosmopolite). Di bawah `import soundness.*`
++     ketiganya ditulis dengan kualifikasi penuh, `anthology.Js(anthology.Js.Module.Es)`. Objek opsi
++     `scalacOptions` dan `kotlincOptions` dicerminkan sebagai paket di payung, sehingga
++     `scalacOptions.experimental` terbaca sama dari keduanya.
+
+@ 0 7 0 03785cd4e890719900a96deb734dd4ce
++     Nilai kontekstual yang dibutuhkan sebuah kompilasi adalah `System` (`systems.javaBaseSystem`),
++     `Monitor` (di dalam `supervise`, dengan given `threads`) dan `Probate`
++     (`probates.cancelProbate`), `Compiler.Event is Loggable` (`logging.silentLogging` untuk
++     membuang peristiwanya), dan `Tactic[Compiler.Error]`; sebuah `Toolchain#produce` memerlukan
++     `Monitor`, `System`, `WorkingDirectory`, `Tactic[Link.Error]`, dan
++     `LinkEvent is Loggable`. Konstruktor pemeriksa alat `WasiToolchain()` dan `nativeEdges()`
++     juga memerlukan `WorkingDirectory` dan `Environment`.
+
+% 0 1 0 0e5152cb0a80081d0813ac40ff570a5a
+
+% 0 1 0 112d5899b7f448111d9c9e07371fbd4f
+
+% 0 1 0 0438d508389f00610ac2343ba5984ccb
+
+% 0 1 0 036915c7f1a495321b4eb5654965392f
+
+% 0 1 0 07fa6f2b7258bb0805a0b62a75dbcb9a
+
+% 0 1 0 08073aad6bf47e221d5d5d1e427b7d45
+
+@ 0 1 0 069537f19599add5185e2c67a0309c5d
++ entry .Compiler   bentuk sebuah kompiler di dalam proses: sebuah versi, serta sumber dan classpath menjadi `Compiler.Process`
+
+% 1 1 0 141c62780ed717e015fcbbac154028e1
+
+@ 0 6 0 07efbfc398415c6f0d86c125a12115d8
++       `Compiler` adalah antarmuka yang ditampilkan oleh `Scalac`, `Javac`, dan `Kotlinc`:
++       `#version` melaporkan kompiler yang dijalankan nilai itu, sebagaimana dilaporkan kompiler itu
++       sendiri, dan `#apply` mengompilasi map berisi sumber bernama terhadap sebuah `LocalClasspath`
++       ke dalam direktori output, mengembalikan `Process` yang diagnostik dan hasilnya tiba sebagai
++       nilai. Setiap kompiler menerima argumen yang sama dalam urutan yang sama, sehingga alat yang
++       mengorkestrasi kompilasi tidak mengubah idiomnya untuk setiap bahasa.
+
+% 2 1 0 0967b3ade6d6057b1542027bc7e7acf9
+
+% 3 1 0 18b3da96c4644c001942c698f66b240e
+
+% 4 1 0 02527c84bb9023c417bf0795f09e048e
+
+% 5 1 0 0c5d19d7bc72796f09d1aa6efd673844
+
+% 6 1 0 1718c4e0b4398acf0aab0c241cc695c2
+
+% 7 1 0 1ae27f0773f6fe520216e8cd1a8e640b
+
+% 8 1 0 06e716b090967240184b66976f3ae6be
+
+% 9 1 0 14f89392bd14605314b4a0d7bae9556b
+
+% 10 1 0 0efb71e6b638651b128a6f25be8101ec
+
+% 12 1 0 171db999561a2d1113cf19f56cea90f6
+
+% 13 1 0 0749ca327acffe3e14e71354e17b0fd5
+
+% 15 1 0 1fc8b1677711c2171c49d66bc3878c3b
+
+% 0 1 0 194678915c6896d1178d0f43e2922dad
+
+% 1 1 0 15edf89c2f6bf2e205c747f82dad1087
+
+% 2 1 0 00daa24ed9a13e100d2f6e6717dec580
+
+@ 0 2 0 17a457035cf8458217865b865ad5de2d
++       Objek pendamping memuat `Compiler.Error`, satu-satunya galat yang dimunculkan setiap kompiler
++       bila ia sama sekali tidak dapat dikonfigurasi, berbeda dari kompilasi yang berjalan lalu
++       gagal.
+
+% 1 1 0 0d0fb41b4b8d456d141232c189f4d1b0
+
+% 0 1 0 060c52244f3056531fa561f5f28b29b6
+
+% 1 1 0 11df5025adaafc7c1e899298e77a4fdd
+
+% 1 1 0 1260a6c499a162d8074eff6753677f18
+
+@ 0 1 0 1f7b7bc742428bab10b92ddcec9b0b97
++   entry .Error   dimunculkan ketika sebuah kompiler tidak dapat disiapkan dari opsinya
+
+% 1 1 0 0479fd3dfa8873fa1967344cb37db399
+
+@ 0 19 0 1d48c60e8bc8841a0fa3cafaf4062521
++         Galat `↯/s.137.3`: _there was a problem with the compiler configuration_. Dimunculkan bila
++         konteks dasar kompiler tidak dapat dibangun dari argumen yang diberikan kepada `Scalac` —
++         sebuah opsi yang ditolak kompiler tertanam — yang terjadi saat sebuah `Scalac.Session`
++         dibuka. Ini adalah kesalahan konfigurasi, bukan kegagalan kompilasi: sumber yang tidak
++         dapat dikompilasi menghasilkan `Result.Failure` beserta `Notice`, dan kompiler yang
++         melempar eksepsi menghasilkan `Result.Crash`, dan tidak satu pun dari keduanya memunculkan
++         galat ini.
++   entry #version   versi kompiler yang dijalankan nilai ini, sebagaimana dilaporkan kompiler itu
++       `3.10.0` untuk kompiler Scala tertanam, `25.0.4` untuk kompiler Java milik JDK yang sedang
++       berjalan, `2.4.10` untuk kompiler Kotlin di classpath. Sebuah build mencatatnya sebagai alat
++       yang menghasilkan sebuah output, dan kunci memoisasi harus menyertakannya agar build ulang
++       meleset ketika kompilernya berubah. `Process` yang dikembalikan sebuah kompilasi membawa teks
++       yang sama sebagai `version`-nya sendiri.
++   entry #apply   mengompilasi sumber bernama terhadap sebuah classpath ke dalam sebuah direktori, sebagai `Compiler.Process`
++       `compiler(classpath)(sources, out)`: sumbernya adalah `Map` dari nama (yang akan dikutip
++       diagnostik, `hello.scala`) ke isinya, classpath-nya adalah `LocalClasspath` yang menjadi acuan
++       kompilasi sumber, dan `out` adalah tipe path apa pun yang `Abstractable across Paths to Text`.
++       Ia memerlukan `System` dan `Monitor`, mencatat `Compiler.Event`, dan memunculkan
++       `Compiler.Error`. Direktori output harus sudah ada untuk `Scalac`; edge kompilasi sebuah
++       `Toolchain` membuatnya, tetapi panggilan langsung tidak.
+
+@ 0 1 0 088c983663b3e2fe13922a915d0b86f4
++   entry .Process   kompilasi yang sedang berjalan atau sudah selesai: diagnostik, kemajuan, dan hasilnya sebagai nilai
+
+% 1 1 0 1561927ab96f638f0f7702e8d787feaf
+
+@ 0 7 0 1cdbf4f1776fe006196749764bc93672
++         `apply` milik setiap kompiler langsung mengembalikan sebuah `Process`, sementara
++         kompilasinya berjalan dalam tugasnya sendiri (`Scalac`, `Javac`, `Kotlinc`) atau sudah
++         selesai (sebuah `Scalac.Session.Process`). `#complete()` menunggu `Result`; `#notices`
++         adalah list diagnostik sejauh ini, yang terlama lebih dahulu; `#errors` dan `#warnings`
++         menghitungnya; dan `#updates` adalah umpan langsung yang menyelang-nyelingkan diagnostik dan
++         tick kemajuan dalam urutan kedatangan, untuk alat yang menampilkan kompilasi saat ia
++         berlangsung. `#abort()` meminta kompiler berhenti pada tick kemajuan berikutnya.
+
+% 2 1 0 1708328d8d6d4d791166ee14307150c3
+
+% 3 1 0 097c2289c4de5e920bbb9cd55b0ee6e3
+
+% 4 1 0 089f6f392efbc1ba03ea6b8da6dd8d7a
+
+% 5 1 0 15ebc65531ad5ae507a4ff63606b8726
+
+% 6 1 0 0ee2b6d23688c5ad1969ae07fd61cf0f
+
+% 7 1 0 04d2551ff72dc51406137cd50d29ccd6
+
+% 8 1 0 009ee397ad7777f016640e60b2a7d7ed
+
+% 9 1 0 00bad761efcea2e71dca866df95d2da7
+
+% 10 1 0 08135abd70c5851517f90db2ab5e1cef
+
+% 12 1 0 06a58ee3905592d6132a70cde7676038
+
+% 13 1 0 0151dd9fdac58056108e4773b1fca530
+
+% 15 1 0 167b21a33a3afc9805e27d38fe26a065
+
+% 0 1 0 01ffb0e476b78c0a1090683d8b731f9c
+
+% 0 1 0 185d4189271be9250591eda7ecbf1b0c
+
+% 0 1 0 0d71d5e30a1ff6690e5b4cb98678329d
+
+% 0 1 0 0c5df8d6c36b94691e24e721874d305d
+
+% 0 1 0 0ffa97939ea79b50104f65e9305b59ea
+
+% 1 1 0 11d92feda25b5c48185f41327786b7a4
+
+@ 0 4 0 071d51b36657a4180535d4ce9d31e4ce
++         Sebuah proses juga merupakan sink tempat kompiler menulis — tiga overload `#put` — yang
++         merupakan cara alat yang membungkus kompiler lain mengisinya. `#version`-nya adalah versi
++         kompiler yang menjalankannya, sehingga kompilasi yang sudah selesai dapat menyatakan apa
++         yang menghasilkan output-nya tanpa pemanggil harus tetap memegang kompilernya.
+
+% 0 1 0 1f2ea1ed2bd6fcef083747faa9f44468
+
+% 0 1 0 176736af42a4829b1b32edf7a2d69570
+
+% 0 1 0 07921ad559fcf1e9081f569ce51b4adc
+
+@ 0 4 0 169b0eb8cf0d4e1601fb930b6747d63d
++     entry .Update   satu elemen umpan langsung: sebuah diagnostik, atau sebuah tick kemajuan
++         `Noticed(notice)` membawa sebuah `Notice` sebagaimana dilaporkan kompiler dan
++         `Progressed(progress)` sebuah `Progress`, dalam urutan kedatangannya; `#updates`
++         menghasilkannya. Konsumen mencocokkan kedua case itu:
+
+% 2 1 0 0f4872edb456157b0d45c68012df6887
+
+% 3 1 0 1e60045c4122aca81d14e43e74d38efe
+
+% 0 1 0 1d4e2cc410e368ec02bdc034f708ebce
+
+% 0 1 0 1ae1064bf1137a4219ed59c91a2dcb91
+
+% 0 1 0 19f55bf95c1472cc15ac2086aa56e43a
+
+% 1 1 0 0fed48038575b7570c53ea8674b97220
+
+@ 0 27 0 1ba005e717319ec1192838a44949376f
++     entry #version   versi kompiler yang menjalankan kompilasi ini
++     entry #put   mencatat sebuah notice, tick kemajuan, hasil, atau tugas yang menjalankan kompilasi
++         Empat overload, untuk kompiler-kompiler yang mengisi sebuah proses: `put(notice)`
++         menambahkan sebuah `Notice`, menghitungnya sebagai galat atau peringatan menurut tingkat
++         kepentingannya, dan menawarkannya ke umpan; `put(progress)` menawarkan sebuah `Progress` ke
++         umpan; `put(result)` menyelesaikan proses dengan sebuah `Result`; dan `put(task)`
++         mendaftarkan `Task[Unit]` tempat kompilasi berjalan, agar `#complete()` dapat menunggunya
++         selesai setelah hasilnya.
++     entry #errors   jumlah notice tingkat galat yang dilaporkan sejauh ini
++     entry #warnings   jumlah notice tingkat peringatan yang dilaporkan sejauh ini
++     entry #complete   menunggu hasil kompilasi, lalu menghentikan umpan pembaruan
++         Menunggu `Result` — `Success`, `Failure`, atau `Crash` — lalu menunggu tugas kompilasi
++         selesai dan menghentikan umpan, sehingga konsumen `#updates` melihat akhirnya. Ia memerlukan
++         `Monitor`, `Tactic[Async.Error]` (untuk penantiannya), dan `Event is Loggable`. Setelah ia
++         kembali, `#notices` sudah lengkap.
++     entry #abort   meminta kompiler berhenti
++         Mengosongkan flag atomik yang diperiksa kompiler melalui callback kemajuannya, sehingga
++         kompilasi yang dibatalkan berhenti pada tick kemajuan berikutnya alih-alih berjalan sampai
++         selesai. Hasil yang kemudian digunakan untuk menyelesaikannya adalah apa pun yang
++         dilaporkan kompiler. `#cancelled` membaca kembali flag itu.
++     entry #cancelled   apakah `#abort()` telah dipanggil
++     entry #updates   umpan langsung diagnostik dan tick kemajuan, sebagai stream jendela
++         Stream dengan pemilik tunggal atas relay proses: setiap jendela adalah sebuah `Array` dari
++         `Process.Update`, yang pertama tiba ketika pembaruan pertama tiba dan sisanya menguras apa
++         pun yang tiba sejak itu. Klaim sekali, dan konsumsi per elemen dengan
++         `updates.records.each`. Stream berakhir ketika kompilasi selesai (`#complete()`
++         menghentikan relay); klaim setelah selesai memutar ulang seluruh umpan lalu berakhir,
++         sehingga proses yang sudah selesai tetap dapat diperiksa. Ia memerlukan `Buffering` dalam
++         cakupan.
+
+% 2 1 0 0ed40a3055c9eefc16be84c3a5650e1d
+
+% 3 1 0 1bc6ffd78c82f231139fa9beb8fbd3cb
+
+% 4 1 0 1523806a8d2906ac1bd4a33f2e9e2d95
+
+% 5 1 0 1d712504714df9da1e69bae083a75d1d
+
+% 6 1 0 1412f9af950f60090f1590fa8ffe08e8
+
+% 7 1 0 11fe73a79c584b260f79093579db904b
+
+% 8 1 0 13481b05fb177d480a63584f6c1d8bce
+
+% 9 1 0 08a3520c7a4c39fb05378c2c26e8f0e3
+
+% 10 1 0 12f992422363bbb417cfc596e7d42dae
+
+% 12 1 0 1431149c19f72ef20dc487dc67a2b196
+
+% 13 1 0 033d66b75b53c6a51191323397cc001f
+
+% 15 1 0 1ef4b0fdf3a003db0c1a1a9f14bead70
+
+% 0 1 0 10fc6d011bc04f991cff4889126b4d82
+
+% 0 1 0 163cc6d22219fefc0df7c00680f2d80c
+
+% 0 1 0 0e414d68fb8182d30f78dfb99a3f05fd
+
+% 0 1 0 1e668aa35349cdb70431aa8a77e9b2c0
+
+% 0 1 0 1b6563f0c153f734194d759870fa0e4b
+
+% 1 1 0 1d95eae59715b7651c081f0991ec2386
+
+@ 0 10 0 1415dd745f73c3fa1e644fc6f2a0aa03
++     entry #notices   diagnostik yang dilaporkan sejauh ini, yang terlama lebih dahulu
++         Snapshot ketat untuk pemeriksaan setelah kejadian, lengkap setelah `#complete()` kembali.
++         Konsumen langsung sebaiknya memilih `#updates`, yang juga membawa kemajuan.
++   entry .Result   cara sebuah kompilasi berakhir: sukses, gagal, atau crash beserta stack trace-nya
++       `Success` berarti kompiler berjalan dan tidak melaporkan galat; `Failure` berarti ia berjalan
++       dan melaporkan setidaknya satu galat, yang dideskripsikan oleh `notices` milik `Process`; dan
++       `Crash(error)` berarti kompiler itu sendiri melempar eksepsi, beserta `StackTrace` yang
++       dilemparnya. Crash tiba sebagai nilai alih-alih eksepsi, dan setelahnya kompiler tanpa state
++       mengganti instans kompiler bersamanya (`Scalac.refresh()`, `Javac.refresh()`) dan sebuah
++       `Scalac.Session` membangun ulang state hangatnya, sehingga kompilasi berikutnya dimulai
++       dalam keadaan bersih.
+
+% 2 1 0 1214ce4199b597e7153434001c9e191d
+
+% 3 1 0 055f8bd79dbc6e2202581f54521a2eaa
+
+% 0 1 0 0b340abfa9e5f10b1bd42f06c3c64bee
+
+% 0 1 0 0e1879f1353c3b3d095e3a730b568f04
+
+% 0 1 0 190c6de313de9b43080c79183f95716d
+
+% 0 1 0 0c5539a9dc21dab00b01245f506bc6bd
+
+% 1 1 0 084080476a3eedcd0bcd599a1186e1ac
+
+@ 0 1 0 1ce10f99a511ad0f0af723783045b24f
++   entry .Event   apa yang dicatat kompiler saat berjalan: mulai, argumen, setiap diagnostik, crash
+
+% 1 1 0 04cc29d98413d62a0796cb40bee8f40e
+
+@ 0 7 0 0f81b98d63e3591118c17196cf690907
++         Setiap `Compiler.Event` membawa tag `Log.Compiler`. `Running(arguments)` dicatat pada
++         tingkat `info` dengan daftar argumen lengkap kompiler sebelum ia dimulai;
++         `Notice(diagnostic)` pada `fine` untuk setiap diagnostik saat dilaporkan; `CompilerCrash`
++         pada `fail` ketika kompiler melempar eksepsi; dan `Start` pada `info` oleh `Javac` dan
++         `Kotlinc` sebelum keduanya berjalan. `Compiler.Event is Loggable` harus berada dalam
++         cakupan untuk setiap kompilasi; `logging.silentLogging` membuangnya, dan `Event.relay`
++         meneruskannya ke saluran `LinkEvent`.
++     entry .communicable   merender setiap peristiwa sebagai pesan
+
+% 0 1 0 15b58f0234bfe27d1d5cb6562bcaac0a
+
+@ 0 9 0 057fcf6e9ccc14fa1d5edb7a0c157592
++         `diagnostic`_ dan _running the compiler with arguments `arguments`_.
++     entry .relay   sebuah `Event is Loggable` yang meneruskan setiap peristiwa sebagai `LinkEvent.Message`
++         Edge kompilasi sebuah `Toolchain` diberi `LinkEvent is Loggable` milik toolchain,
++         sementara kompiler yang dijalankannya berbicara dalam `Event`; `Event.relay(using linkEvents)`
++         menjembatani keduanya selama sebuah kompilasi, sehingga build yang mengamati peristiwa satu
++         path melihat kompilasi dan penautan sekaligus. Setiap peristiwa dirender melalui
++         `Event.communicable` dan dicatat pada tingkat yang sama sebagai `LinkEvent.Message`. Ia
++         menangkap apa pun yang ditangkap saluran penautan.
++   entry .Progress   sebuah tick kemajuan: fraksi yang sudah selesai dan tahap kompiler saat ini
+
+% 1 1 0 18eeca25a44c29cd1b5af7ddc689e35c
+
+@ 0 6 0 096c7bc4cc61dde104e5e55c6358ac42
++         `Scalac` melaporkan satu tick per poin persentase penuh, dengan nama fase kompiler saat itu
++         (`typer`, `erasure`, …) sebagai `#stage`-nya; `Javac` dan `Kotlinc`, yang tidak
++         menampilkan kemajuan, melaporkan `0.1` saat mulai dan `1.0` saat sukses, dengan nama
++         kompiler sebagai tahapnya. Tick tiba melalui `Process#updates` sebagai `Update.Progressed`.
++     entry #complete   fraksi kompilasi yang sudah selesai, dari `0.0` hingga `1.0`
++     entry #stage   fase kompiler saat ini, sebagaimana dinamainya
+
+@ 0 1 0 1a5e3e374787867d0e3babf29877e364
++   entry .Notice   satu diagnostik: tingkat kepentingan, berkas, pesan, rentang, dan markup semantiknya
+
+% 1 1 0 1b1eda47efba43781a8911f3d0c86cd6
+
+@ 0 6 0 1261d6c225c0fa6009e39ef163c91f89
++         Apa yang dilaporkan kompiler tentang sumber, sebagai nilai: `#importance` adalah `Info`,
++         `Warning`, atau `Error`; `#file` adalah nama yang diberikan kepada sumber dalam `Map`
++         kompilasi (`hello.scala`), bukan path di disk; `#message` adalah teksnya; dan `#span`
++         adalah wilayah sumber yang bersangkutan, sebagai `Span` denominative, atau `Unset` untuk
++         diagnostik tanpa posisi. Sebuah alat dapat menggarisbawahi kode yang bermasalah alih-alih
++         menggemakan output kompiler.
+
+% 2 1 0 0812b646c7317998008d744709e46446
+
+% 3 1 0 09187b25bb5c032403f7edce48d6826a
+
+% 0 1 0 14d493e25a69f88c0dcb749c094cc8ad
+
+% 0 1 0 195f7ebe823acfbe09059e1f48c7fa87
+
+% 1 1 0 143c7c85e1cc1b9b084b47c01ffecdbc
+
+@ 0 10 0 1ab603186ef837121676d232b7ce449a
++         `#markup` hanya ditetapkan oleh `Scalac` di bawah `scalacOptions.semanticDiagnostics`: pesan
++         mentah dengan penanda semantik in-band milik kompiler (U+E000 dan pendampingnya) tetap
++         dipertahankan, yang diurai pustaka delicious menjadi `SemanticMessage` berisi rentang
++         bergaya, placeholder, dan tipe yang di-pickle, sehingga pesan "found `A`, required `B`" tiba
++         sebagai dua tipe untuk dirender dan dibandingkan alih-alih teks yang harus diurai ulang.
++     entry #importance   apakah notice itu bersifat informasi, peringatan, atau galat
++     entry #file   nama yang diberikan kepada sumber saat dikompilasi
++     entry #message   teks diagnostik, dengan penanda semantik apa pun dihapus
++     entry #span   wilayah sumber yang bersangkutan dengan notice itu, atau `Unset`
++     entry #markup   pesan mentah dengan penanda semantik, di bawah `-Zsemantic-diagnostics`, selain itu `Unset`
+
+@ 0 1 0 0dd67d78f06bb78a16e1547a8d57a4a9
++ entry .Compilation   direktori output dan classpath sebuah kompilasi, ditandai dengan `Universe`-nya
+
+% 1 1 0 025cf6a683a7e3ac1207276bf1602c95
+
+@ 0 5 0 16b829744f7c234603d42d19ce4c8e25
++       Sebuah token yang memasangkan direktori tempat kompilasi menulis dengan `LocalClasspath` yang
++       menjadi acuan kompilasinya, dan membawa universe tempatnya berada sebagai parameter tipe,
++       sehingga sebuah `Compilation[Toolchain.Universe.Sjsir]` tidak dapat diberikan di tempat
++       yang membutuhkan `Compilation[Toolchain.Universe.Nir]`: keduanya tipe yang berbeda, dan
++       ketidakcocokannya menjadi galat kompilasi di alat build alih-alih kegagalan pada waktu
++       penautan.
+
+% 2 1 0 0e89697f7ee6f4a11e2237ee421444b3
+
+% 3 1 0 11e957325721085b1c7005e3235a9e00
+
+% 0 1 0 035b83b2969ca61318513a41f99a62b6
+
+% 0 1 0 1e0282d9f69044fc1fe75ab96becb5d8
+
+% 1 1 0 11fbc502ef86fb8f0cfe4359fd7f2bff
+
+@ 0 4 0 18fb9260c9510b3d12181e8c63ae68bc
++       Mesin `Toolchain` mengalirkan pasangan yang sama tanpa tanda, sebagai
++       `Deliverable.Emission`, karena di sana universe adalah node graf alih-alih tipe.
++   entry #out   direktori tempat kompilasi menulis output-nya
++   entry #classpath   classpath yang menjadi acuan kompilasi sumber
+
+@ 0 4 0 13bda76a6fe9b6a609962e6b5a8039c7
++ entry .Importance   tingkat sebuah diagnostik: `Info`, `Warning`, atau `Error`
++     Diurutkan seperti tingkat milik kompiler Scala sendiri (ordinalnya sama dengan milik
++     kompiler), sehingga sebuah notice terhitung sebagai galat bila tingkat kepentingannya
++     `Importance.Error`. `Link.Error.Reason
++     .CompilationFailed` menghitung galatnya dengan cara yang sama:
+
+% 0 1 0 051203dee9ea8f28147a0475fe3d3103
+
+@ 0 7 0 0f164081aecc301808cd6bc47ef8f631
++ entry .Language   bahasa sumber, sebagai node sumber sebuah toolchain: `Scala`, `Java`, `Kotlin`
++     Sebuah `Artifact.Source` per bahasa yang memiliki kompiler di pustaka ini, dengan id `scala`,
++     `java`, dan `kotlin`: node tempat sebuah `Deliverable.Sources` berada, dari situ
++     `scalacEdges`, `javacEdges`, dan `kotlincEdges` mengarah ke universe yang dapat dikeluarkan
++     setiap kompiler. Ia **tidak diekspor** ke payung `soundness`, yang `Language`-nya adalah milik
++     cosmopolite, sehingga di bawah `import soundness.*` ia ditulis `anthology.Language.Scala`.
++     `Artifact.source(t"scala")` adalah node yang sama.
+
+% 2 1 0 178ec7b8c45f99c30d454dd3b3776479
+
+% 3 1 0 0d839f7b7dcabedf02d6e4d834e879e5
+
+% 1 1 0 0e3bcc542e4df8490371466e2b036867
+
+% 0 1 0 09866ebe08e4f9d51cc144ad69591a7c
+
+% 0 1 0 0173b2ad47146740019a1868ff52a795
+
+% 1 1 0 102447f14271f35a0fb55ecc0e5ca14b
+
+@ 0 1 0 0bac91480f5ba1391bb89a94cb91e830
++ entry .NirPlugin   lokasi plugin kompiler Scala Native, sebagai bukti bahwa NIR dapat dihasilkan
+
+% 1 1 0 1d8ccb6c866ef9751c3444c5256ecd6d
+
+@ 0 6 0 13bb082eaa1f91d91c9a3458e57b0112
++       NIR dihasilkan oleh sebuah plugin kompiler (`nscplugin`), bukan oleh backend yang terpasang
++       di dalam kompiler Scala, sehingga mengompilasi ke `Toolchain.Universe.Nir` memerlukan
++       pengetahuan tentang letak JAR plugin itu. Given `NirPlugin` dalam cakupan adalah bukti itu:
++       `Toolchain.Universe.nir` membangun `Toolchain.Universe.Emission[Toolchain.Universe.Nir]`
++       darinya, dengan menambahkan `-Xplugin:<jar>` ke argumen kompiler, dan `scalacEdges.nir`
++       menuntutnya. Tanpa given itu, `Scalac#targeting[Toolchain.Universe.Nir]` tidak dapat
++       diterapkan dan edge-nya tidak dapat dibangun.
+
+% 2 1 0 04db0529a669695512ab95fb2d84f7c2
+
+% 3 1 0 13fc1b0f409549ae1a26e9a5e4d20e1e
+
+% 4 1 0 1e102465f6d389ba0f902e46fd814b82
+
+% 0 1 0 1ada3ecc6a4015280b3387780ef305db
+
+% 0 1 0 01e83936a27cdc72155afe699cb38397
+
+% 1 1 0 0dc7e531bf3e0187062b6f6b1a8eabb2
+
+@ 0 5 0 1b80c844dd1539ce183726a305e3007b
++       Plugin standar yang dipublikasikan (`org.scala-native:nscplugin_<scala version>:0.5.12`)
++       berfungsi dengan kompiler Soundness; runtime Scala Native (`scalalib`, `scala3lib`,
++       `javalib`, `auxlib`, `clib`, `posixlib`, dan `nativelib`) dimasukkan ke classpath seperti
++       pustaka lain, dan ketidakhadirannya tampak sebagai diagnostik kompiler biasa.
++   entry #jar   path JAR plugin itu
+
+@ 0 1 0 1cc15878bd757ed91705e89621a4b618
++ entry .Artifact   sebuah node toolchain: bahasa sumber, representasi antara, atau format aplikasi
+
+% 1 1 0 105f2ed0e9934be10bf862eeb668dfac
+
+@ 0 5 0 11a96319824699aa13c10cc6a177ddc8
++       Setiap node `Toolchain` adalah sebuah `Artifact`, dalam salah satu dari tiga tingkat:
++       `.Source` seperti `anthology.Language.Scala`, yang dikonsumsi kompiler; `.Ir` seperti
++       `Toolchain.Universe`, yang memuat konten dunia-terbuka sebelum penautan, tempat
++       pustaka-pustaka tersusun; atau `.Application` seperti `Artifact.Jar` atau `Apk`, format
++       tertutup yang dijalankan oleh sebuah host. Alat mengonsumsi format apa pun, tetapi hanya
++       pernah menghasilkan `Ir` atau `Application` — `Edge` menyatakannya dalam tipenya.
+
+@ 0 7 0 02716b434315460902fd8fbad5202cca
++       Identitas sebuah format adalah `#kind` dan `#id`-nya, dan tidak ada yang lain: `equals` dan
++       `hashCode` bersifat final dan hanya membandingkan keduanya. Jadi, di mana pun sebuah
++       parameter mengubah apa yang diterima pengguna — sistem modul artefak JavaScript, versi
++       antarmuka artefak WASI, target triple biner native — parameter itu menjadi bagian dari `id`,
++       dan setiap parameterisasi adalah node yang berbeda.
++       `Artifact.Binary(Toolchain.Triple.Arm64MacOs)` sama berbedanya dari
++       `Artifact.Binary(Toolchain.Triple.X64Linux)` seperti JAR dari bundel JavaScript; bahwa
++       keduanya berbagi linker tidak menjadikannya dapat dipertukarkan.
+
+@ 0 5 0 09d79f71c842f73308b3ae189853f3ca
++       Himpunan node bersifat terbuka. Sebuah format dapat dideklarasikan sebagai data, melalui
++       jenis dan namanya, dengan `.apply`, `.source`, `.ir`, dan `.application`, sebagaimana
++       registri yang dibaca pada waktu eksekusi mendeklarasikan bentuk-bentuk yang tidak dikenal
++       oleh rilis Soundness mana pun; dan format yang dideklarasikan adalah *node yang sama*
++       dengan format bawaan dengan jenis dan nama yang sama, sehingga `Artifact.ir(t"classfile")`
++       menjangkau setiap edge yang terdaftar untuk `Toolchain.Universe.Classfile`.
+
+% 2 1 0 111bdceda737564a150b2708edef6d62
+
+% 3 1 0 0a2d1c8e7911f8a7097f934806bcc685
+
+% 0 1 0 03a870baaaff7c8f083e4b61f1465d36
+
+% 0 1 0 1681485231a06feb0dc615f736e7b952
+
+% 0 1 0 01ba4a490045f1cc0d5f6234fe5da0b0
+
+% 0 1 0 0676cc91e152dc82104e6a4c12da32f4
+
+% 1 1 0 182307eb95df21f31f83c1791e77ce86
+
+@ 0 4 0 19bcee6c5016528a1fff74d7bfe2b33f
++       Kelas yang meng-extend `Artifact` selain melalui salah satu dari ketiga trait tingkat harus
++       mendefinisikan `#kind` sendiri, dan tidak satu pun boleh meng-override `equals` atau
++       `hashCode`; case class yang meng-extend-nya tidak memiliki kesetaraan struktural yang
++       disintesis, sehingga format yang parameternya membedakan node harus mengodekannya dalam
++       `id`-nya, seperti yang dilakukan setiap format bawaan.
+
+% 1 1 0 117d7cb7f5622b42050553e7bfbc2452
+
+% 1 1 0 0cf545747b5ed81c1a70c67e9822655e
+
+% 1 1 0 1f43fe9da9580bf51b1a90b5a686fa66
+
+@ 0 12 0 1fe2585207a827841a14f947d7f0944c
++   entry .Kind   tingkat tempat sebuah format berada: `Source`, `Ir`, atau `Application`
++       Jenis yang digunakan untuk mendeklarasikan sebuah format, sebagai data. Dua format setara
++       hanya jika jenisnya setara, sehingga sumber dan aplikasi boleh berbagi nama.
++   entry .Source   tingkat format yang dikonsumsi kompiler: sebuah bahasa sumber
++       `kind` ditetapkan ke `Kind.Source`. Sumber bawaan adalah case-case dari
++       `anthology.Language`; `Artifact.source(id)` mendeklarasikan yang lain.
++   entry .Ir   tingkat representasi antara: classfile, `.sjsir`, `.nir`, komponen
++       `kind` ditetapkan ke `Kind.Ir`. Representasi antara bawaan adalah `Toolchain.Universe`
++       yang dihasilkan oleh kompilasi Scala, ditambah `Component` dan `WasmObject` yang tidak
++       memiliki edge; `Artifact.ir(id)` mendeklarasikan yang lain.
++   entry .Application   tingkat format tertutup yang dijalankan host: JAR, APK, bundel, biner
++       `kind` ditetapkan ke `Kind.Application`. Aplikasi bawaan adalah `Artifact.Jar`,
+
+% 0 1 0 0271cbce6a3f56101113d3d03ea6aef7
+
+@ 0 6 0 1c2f7a81f5f7074b10ecc2266db85978
++       `Dex`, dan `Apk`; `Artifact.application(id)` mendeklarasikan yang lain.
++   entry .Jar   JAR yang dapat dieksekusi, terikat pada JDK: node yang dijangkau `jarEdges` dari `Classfile`
++       Node aplikasi dengan id `jar`: JAR yang dapat dieksekusi dari output sebuah kompilasi
++       beserta seluruh classpath-nya, dengan satu-satunya `EntryPoint` sebagai `Main-Class`-nya.
++       Ia ditempatkan bersarang di sini sebagai `Artifact.Jar` karena `Jar` milik payung
++       `soundness` adalah milik zeppelin.
++   entry .Binary   executable kode mesin untuk satu target `Triple`: satu node per triple
+
+% 1 1 0 0619c7a1489c5c69146bd6a3eb690aca
+
+@ 0 21 0 000fd10830743dbf1a9f026e64237eae
++         Node aplikasi dengan id `binary-<triple>`, misalnya `binary-arm64-apple-darwin`, yang
++         dijangkau dari `Toolchain.Universe.Nir` melalui `nativeEdges`. Sebuah biner terikat pada
++         pustaka C dari satu sistem operasi dan arsitektur, sehingga setiap triple adalah node
++         tersendiri, dan toolchain yang dibangun dengan `nativeEdges(Toolchain.Triple.X64Linux)`
++         tidak memiliki path ke `Artifact.Binary(Toolchain.Triple.Arm64MacOs)`. Ditempatkan
++         bersarang di sini sebagai `Artifact.Binary` karena `Binary` milik payung adalah milik
++         monotonous.
++     entry #triple   platform target tempat biner itu berjalan
++   entry .apply   `Artifact(kind, id)`: format yang dideklarasikan sebagai data, melalui jenis dan namanya
++       Mendelegasikan berdasarkan jenisnya ke `.source`, `.ir`, atau `.application`. Hasilnya
++       setara dengan, dan memiliki hash yang sama dengan, format bawaan dengan jenis dan id itu,
++       jika ada.
++   entry .source   `Artifact.source(id)`: format sumber yang dideklarasikan
++       `Artifact.source(t"proto")`, untuk bahasa yang tidak dikenal oleh kompiler Soundness mana
++       pun tetapi dapat dikonsumsi oleh edge yang terdaftar. Ia diinspeksi sebagai
++       `Artifact.source(proto)`.
++   entry .ir   `Artifact.ir(id)`: representasi antara yang dideklarasikan
++       `Artifact.ir(t"descriptor")`, sebuah universe dengan pembawanya sendiri.
++       `Artifact.ir(t"classfile")` adalah `Toolchain.Universe.Classfile`.
++   entry .application   `Artifact.application(id)`: format aplikasi yang dideklarasikan
++       `Artifact.application(t"bundle")`, sebuah hasil kiriman dengan kontrak host-nya sendiri.
++       `Artifact.application(t"js-es")` adalah `anthology.Js(anthology.Js.Module.Es)`.
++   entry #id   nama format, yang bersama jenisnya merupakan seluruh identitasnya
++   entry #kind   tingkat tempat format itu berada
+
+@ 0 1 0 0c829b480001570a1fd03c9ac65b7611
++ entry .Deliverable   nilai yang mengalir di sepanjang path toolchain: sumber, emisi, atau produk
+
+% 1 1 0 151bc6266ec0044b09ec9a18a1483221
+
+@ 0 7 0 0f3c13b41b61205f190d3d56435acdad
++       Apa yang dikonsumsi dan dihasilkan oleh alat setiap edge, dan case-nya menyatakan di mana
++       tempatnya dalam graf: `Sources(sources, classpath)` — map berisi sumber bernama dan
++       classpath tempat sumber-sumber itu dikompilasi — berada di node bahasa sumber;
++       `Emission(out, classpath)` — direktori output sebuah kompilasi dan classpath yang
++       digunakan untuk mengompilasinya — di representasi antara; dan `Product(file)` — berkas
++       yang telah ditautkan atau dikemas — di aplikasi. `Toolchain#produce` menerima salah
++       satunya sebagai input, di node yang disebutkannya sebagai sumber.
+
+% 2 1 0 00d54e188e6812bf0160f8750c9630a6
+
+% 3 1 0 07f0c868c5478d3911de43fd84b1de74
+
+% 4 1 0 13b694e2625b0aac048ee5375bdb75af
+
+% 2 1 0 1d9e30cc6acb539604ba44fbaac23acb
+
+% 3 1 0 0cf8c7f5173ab1961222e335a6ae2776
+
+% 0 1 0 1da197e2b47ddf85135e4849c87502b8
+
+% 0 1 0 093da03dae26d63f1ae5f444c63e8c11
+
+% 0 1 0 1ab626aa629512b01131bf4c6b0a934d
+
+% 1 1 0 1697d2142ef918b10b781d42ad1efa6a
+
+@ 0 4 0 083110e1d1fc41d30d169c33acd3433d
++       Sebuah alat mengetahui secara statis varian mana yang dikonsumsi edge-nya, dan ketiga
++       accessor `#sources`, `#emission`, dan `#product` adalah koersinya: masing-masing
++       memunculkan `Link.Error` dengan alasan `UnexpectedInput(format)` ketika diberi varian lain,
++       dengan menyebutkan format yang sedang diproduksi; begitulah toolchain yang salah
++       dirangkai didiagnosis.
+
+% 1 1 0 1f4d46aacff176b90a64e3e6ac8058be
+
+% 0 1 0 086080c132c88e4409d1d47cf72df74d
+
+@ 0 7 0 14f3d17d73315b1203c3a29e51f2bc45
++   entry #sources   sumber bernama dan classpath, untuk edge kompilasi
++       Memunculkan `Link.Error(UnexpectedInput(target.id))` kecuali ini adalah `Sources`.
++   entry #emission   direktori output dan classpath, untuk edge penautan atau pengemasan
++       Memunculkan `Link.Error(UnexpectedInput(target.id))` kecuali ini adalah `Emission`.
++   entry #product   berkasnya, untuk edge yang mengemas ulang produk yang sudah jadi
++       Alat `Apk` dan `OciImage` mengonsumsi produk dari edge sebelumnya dengan cara ini.
++       Memunculkan `Link.Error(UnexpectedInput(target.id))` kecuali ini adalah `Product`.
+
+@ 0 1 0 0eed15c837aadf3a079502173a3e56a7
++ entry .Edge   satu edge toolchain: sebuah alat yang menghasilkan format `target` dari format `source`
+
+% 1 1 0 0feb29f5c70baf6b1f14b4498c9b1f19
+
+@ 0 6 0 0db9eb664159fc24111ec85d3424fafd
++       `Edge(source, target, tool)`. Target bertipe `Artifact.Ir | Artifact.Application`, karena
++       sumber tidak pernah dihasilkan. Penyedia edge — `jarEdges()`, `dexEdges()`, `apkEdges()`,
++       `sjsEdges()`, `nativeEdges()`, `ociEdges()`, `scalacEdges.classfile(…)`, `javacEdges(…)`,
++       `kotlincEdges(…)` — masing-masing mengembalikan edge untuk alatnya, dan `Toolchain(…)`
++       merangkai sejumlah list semacam itu; edge untuk format baru ditulis secara langsung,
++       dengan `Toolchain.Tool`-nya sendiri.
+
+% 2 1 0 01c3ea951a307ac1130b01d59454404d
+
+% 0 1 0 07b750cd940b39ca13b1331c684c2c28
+
+% 1 1 0 0c350a5776ffba69126c55b22df55c94
+
+% 2 1 0 164f3912a0e3096a1a3539b6de2a98d8
+
+% 0 1 0 125a0b1fea034da615ceb193786a129d
+
+% 0 1 0 04e093c6a316e443122742045c3bcad9
+
+% 0 1 0 163261c8c2c7e1341ec2576f3eda60db
+
+% 0 1 0 1f4b349e0c1bb195095b9298523b9784
+
+% 1 1 0 091fcbae2c768aaa145901781759efc4
+
+@ 0 3 0 063ecf2775b0706f1125fff3bbe3470e
++   entry #source   format yang dikonsumsi alat itu
++   entry #target   format yang dihasilkan alat itu: representasi antara atau aplikasi
++   entry #tool   alat yang menjalankan edge itu
+
+@ 0 1 0 131e1e0e147296581595a88077fbd74c
++ entry .Toolchain   graf format dan alat, tempat menghasilkan satu format dari format lain adalah pencarian path
+
+% 1 1 0 194196834444fe331dfde7265cdc7692
+
+@ 0 6 0 17f1db0504217bd60731ccfb6e6bb7b2
++       `Toolchain` adalah graf asiklik berarah yang node-nya adalah `Artifact` dan edge-nya adalah
++       `Tool`. `#produce` menerima apa yang Anda miliki, format yang Anda inginkan, dan lokasi
++       output, menemukan path terpendek yang unik di antara kedua node itu, lalu menjalankan
++       setiap alat di sepanjang path itu secara bergiliran; `#path` melaporkan rutenya tanpa
++       menjalankan apa pun. Graf dirangkai dari list edge dengan `.apply`, yang menolak edge
++       duplikat di antara pasangan format yang sama dan menolak siklus.
+
+% 2 1 0 1a77a263c13c7a180afbeb74473b841f
+
+% 3 1 0 1dc5e5eb7773e22e1876c99380688606
+
+@ 0 1 0 0061aaf52951885106ed47248a96fad4
++         label JAR yang dapat dieksekusi ditautkan langsung dari classfile
+
+% 1 1 0 06d5986612f677d80dffd224833ec580
+
+% 2 1 0 0e97645fcc83886213ead0f26561f166
+
+% 3 1 0 10a7bfe14b36c91f12e61624a59cfc4e
+
+% 0 1 0 0a9d40be72e6d6121f2082917aa968d3
+
+% 0 1 0 030c599ba8c360131de08b1a3df07b19
+
+% 1 1 0 0e92294235d14d9a168de93dfc995e2d
+
+@ 0 1 0 0a4fc41495f8d11a0c171bb6d2c750a8
++         label Menambahkan edge dex membuat `Dex` dapat dijangkau, satu langkah jauhnya
+
+% 1 1 0 08798e8109eeb288141ce050bdc7b0e5
+
+% 2 1 0 1c6aec41e23a4df01fc4c12ff4d50597
+
+% 3 1 0 0da7e97ac78e437a08c324884d9add4f
+
+% 0 1 0 0e081d05f55a111701a48a95c76d4a0b
+
+% 0 1 0 09bee58fd0bdb2fc126a419e39741746
+
+% 1 1 0 13e4c171e7cadaf40724809aa5a0fd37
+
+@ 0 1 0 158e4917699c26131653be7a276b84d6
++         label Menambahkan edge APK memperpanjang path: classfile di-dex, lalu dikemas
+
+% 1 1 0 0bd5955e16a0a6571c1ba4060ed52a94
+
+% 2 1 0 0a7f53fd08f6960409f5ad5da2bf7bf8
+
+% 3 1 0 17bf905d6821ceb9157f2b17b131d4a4
+
+% 0 1 0 118267e9d00f7dd6080d86d3cdf7c1ff
+
+% 0 1 0 1fdb0c6cf3e3e5961a3bec3808227f9e
+
+% 1 1 0 0c1015352e2387281c28682361e35920
+
+% 2 1 0 11e52f4b93f872301e5f7ac6e3404694
+
+@ 0 5 0 1f8639846a1b06021841b1e7d04c52ab
++       Tidak ada apa pun tentang urutan dua tahap itu yang ditulis ke dalam alat APK: path-lah yang
++       menyusunnya. Format yang tidak dapat dijangkau memunculkan `Link.Error` dengan alasan
++       `NoPath`, dengan menyebutkan kedua format itu, alih-alih gagal di tengah jalan; dua rute yang
++       sama pendeknya memunculkan `AmbiguousPath`, yang diselesaikan dengan menghasilkan format
++       antara secara eksplisit dalam langkah terpisah, bukan dengan pemecah seri yang tidak dapat
++       dilihat pemanggil.
+
+@ 0 5 0 0f0e36229080ed850cb910f7ffe58423
++       Alat dikonfigurasi oleh `.Setting` yang ditujukan kepada *format* yang produksinya
++       dikonfigurasi, bukan kepada alat: `apkOptions.minApi(24)` berlaku untuk `Dex` maupun `Apk`,
++       karena level API menentukan cara D8 melakukan desugar sekaligus apa yang dideklarasikan
++       manifest, dan `linkerOptions.optimize.fast` berlaku untuk setiap format yang dihasilkan
++       linker Scala.js. Pengaturan yang tidak cocok dengan format mana pun di path ditolak sebelum
++       alat apa pun berjalan.
+
+% 1 1 0 076e5fcbe81cb5f304d37ed5465d0c1f
+
+% 0 1 0 076ae5d98fd7e29f196bc19236e47322
+
+% 0 1 0 027fdaa6954674f20c92338b1fb7b79e
+
+@ 0 6 0 13f98e980ce8c13f1093260b4cfab91e
++   entry .apply   merangkai toolchain dari sejumlah list edge, sambil memeriksa duplikat dan siklus
++       `Toolchain(jarEdges(), dexEdges(), apkEdges())`, atau `Toolchain(List(edge1, edge2))`.
++       Memunculkan `Link.Error` dengan alasan `DuplicateEdge(source, target)` ketika dua edge
++       menghubungkan pasangan format yang sama, dan `CyclicToolchain` ketika edge-edge itu
++       membentuk siklus; karena itu, toolchain yang ada adalah DAG yang setiap pasangan node-nya
++       memiliki paling banyak satu edge langsung.
++   entry .Error   dimunculkan ketika alat native yang dipanggil toolchain melalui shell tidak ada di `PATH`
+
+% 1 1 0 00f42e2da20a3c7f0b2d2a34f1186222
+
+@ 0 8 0 11c07500d3c79b17027d365e12de8fca
++         Galat `↯/s.137.2`: _the native tool `tool` is not available on the PATH_. Dimunculkan oleh
++         konstruktor pemeriksa — `WasiToolchain()` untuk `wasm-tools` dan `wit-bindgen`,
++         `nativeEdges()` untuk `clang` dan `clang++` — sehingga edge yang perkakasnya tidak ada
++         tidak dapat dibangun, dan alat yang hilang ditemukan ketika toolchain dirangkai, bukan
++         ketika penautan gagal. `nativeEdges()` juga melaporkan host build yang tidak dikenali, yang
++         tidak dapat menyebutkan triple-nya sendiri, sebagai ketidakhadiran `clang`.
++     entry #tool   nama alat yang hilang
++   entry .Setting   pengaturan alat, yang ditujukan kepada format yang produksinya dikonfigurasinya
+
+% 1 1 0 15e04692eb4a845b0ec4718374dbf04f
+
+@ 0 6 0 07b4951109da55df132398fa53c087b7
++         `Toolchain` menerapkan setiap pengaturan, sesuai urutan yang diberikan, pada pengaturan
++         awal setiap edge di path yang targetnya diterima oleh `#appliesTo`; `#edit` kemudian
++         mentransformasi pengaturan edge itu. Kontraknya adalah bahwa `appliesTo(format)`
++         menyiratkan `edit(format, _)` menerima dan mengembalikan tipe pengaturan setiap edge yang
++         menargetkan `format`; pengaturan yang mencakup format dengan tipe pengaturan berbeda —
++         level API Android mengonfigurasi dexing sekaligus pengemasan — mendelegasikan berdasarkan
++         argumen `format`-nya.
+
+@ 0 3 0 1a43aa41468c3b4a0301b45ee6dca5e3
++         Objek-objek opsi (`jarOptions`, `linkerOptions`, `nativeOptions`, `dexOptions`,
++         `apkOptions`, `ociOptions`) adalah pengaturan bawaan; `.apply` membuat pengaturan untuk
++         alat milik pemanggil sendiri.
+
+% 2 1 0 0e2c9cd7433c0fb0118cc4083df2cb05
+
+% 3 1 0 1cba62e45aae209106a890bb66295196
+
+% 0 1 0 1ed0464a715b81921899537ded62f450
+
+% 0 1 0 16005f14cd51f0dd063f4efa109edb98
+
+% 1 1 0 177df02babf9af120d62c99a57cb5cf4
+
+@ 0 14 0 07cb33e211c16efd09c98ed9902fc3ba
++     entry .apply   `Toolchain.Setting[settings](appliesTo)(edit)`: pengaturan atas satu tipe pengaturan
++         Argumen pertama menyatakan format mana yang dikonfigurasi oleh pengaturan itu; argumen kedua
++         menyunting pengaturan setiap edge yang menargetkan salah satunya, dengan tipe `settings`.
++         `edit` yang melempar eksepsi menggagalkan produksi dengan `Link.Error` beralasan `Failed`.
++     entry #appliesTo   apakah pengaturan itu mengonfigurasi produksi sebuah format
++     entry #edit   pengaturan yang diterapkan pada pengaturan sebuah edge, berdasarkan format yang dihasilkan edge itu
++   entry #edges   edge-edge toolchain itu
++   entry #path   path terpendek yang unik di antara dua format, sebagai edge-edge yang dijalankan secara berurutan
++       `toolchain.path(Toolchain.Universe.Classfile, Apk)` adalah list `Edge` dari format pertama
++       ke format kedua; sebuah format adalah path sepanjang nol dari dirinya sendiri. Memunculkan
++       `Link.Error` dengan alasan `NoPath(source, target)` ketika tidak ada rute — berlawanan
++       dengan arah edge, atau ke node yang edge-nya tidak pernah didaftarkan — dan
++       `AmbiguousPath(source, target)` ketika dua rute atau lebih sama pendeknya. Format yang
++       dideklarasikan (`Artifact.ir(t"classfile")`) dirutekan persis seperti format bawaan yang
++       setara dengannya.
+
+% 2 1 0 0d047b56f7dc91ba1c977af9d5a797f2
+
+% 3 1 0 1031d2a0e904570006be91a0b871a649
+
+% 4 1 0 125ae66345f238fa1d3a433dd2125d66
+
+% 0 1 0 10f1d822669d2cb71aa3d7b432e952cb
+
+% 0 1 0 10aad8b148fc98c610757b6796b9a26f
+
+% 0 1 0 1459b5d0ca5ec0ad1f89ebaded0c728a
+
+% 0 1 0 0fa1f8081108963f160142b99e497b5c
+
+% 1 1 0 0e24c0741884485d08607f2696067d58
+
+@ 0 7 0 0e5e121e1c03194e0d0a2fa8269c2cba
++   entry #produce   menghasilkan format target dari input dengan menjalankan setiap alat di path, dan mengembalikan path output
++       `produce(input, source, target, out, settings = Nil, entryPoints = Nil)`: `input` adalah
++       `Deliverable` di `source`; setiap produk antara pada path multitahap ditulis di bawah `out`
++       dalam direktori yang dinamai menurut `id` formatnya (arsip dex milik APK berakhir di
++       `out/dex/`), dan produk akhir di `out` itu sendiri. Hasilnya adalah berkas dari `Product`
++       akhir, atau, ketika targetnya adalah representasi antara seperti
++       `Toolchain.Universe.Classfile`, direktori dari `Emission`.
+
+@ 0 5 0 085951d06390c8331ce49fd6c9d41a72
++       Setiap pengaturan diperiksa terlebih dahulu terhadap target-target path, dan pengaturan yang
++       tidak berlaku untuk satu pun memunculkan `Link.Error` dengan alasan `InapplicableSetting`
++       sebelum alat apa pun berjalan. Entry point bersifat ambien di sepanjang path: JAR yang dapat
++       dieksekusi menerima paling banyak satu sebagai `Main-Class`-nya, biner native dan APK
++       memerlukan tepat satu, dan `Library` atau `Dex` mengabaikannya.
+
+% 2 1 0 00c221a9d7a3804e1b85c35ef65d99f9
+
+% 3 1 0 14c230b6462b7d74140290de1eb958da
+
+% 4 1 0 11a998e1a2d2503f1d40a25ef8da7c27
+
+% 5 1 0 1d16481b094d1d011deb7923016bd957
+
+% 6 1 0 1ba1d10547447f491d67f842d370200a
+
+% 7 1 0 1645a0cb01faa4f41102cba74049329c
+
+% 8 1 0 17295f3d963b66ac0ffeab57d9799c19
+
+% 9 1 0 1f6d7f6863df885817c8f4d9ff38c278
+
+% 10 1 0 15c31f60958776981c4d6df7e0ee1f51
+
+% 11 1 0 15ff53ae8fe32fa9151f28b091b9f832
+
+% 13 1 0 1bcc016081ea17170bfcb4e121993158
+
+% 14 1 0 0af5450541a0fe5810f74df9fda21dc1
+
+% 15 1 0 051844a652a1b1cd025c62d6d2f1e0a1
+
+% 17 1 0 0b890d294390ec531e1099b6e6799825
+
+% 0 1 0 1443eaec1627e96219fbb9821ce26be2
+
+% 1 1 0 0b252077dcdc00fb153e19b2994ba3c0
+
+% 2 1 0 0991d4b5040f595818c633cb8ce33d1a
+
+% 3 1 0 0e109b573613e56f08f00d9224980052
+
+% 4 1 0 0abb66841659adf91b7d3721568b1f0d
+
+% 0 1 0 1ac93889ed5c9b3b15fb838589d557c5
+
+% 1 1 0 0138846a66c36db1039c8f32acaeb7f7
+
+% 2 1 0 1546060f6ea00e721b586112ebe69098
+
+@ 0 4 0 1c845998e1c7227e02eede3adca71883
++       Ia memerlukan `Monitor`, `System`, dan `WorkingDirectory`, memunculkan `Link.Error`, dan
++       mencatat `LinkEvent.Start` sebelum alat pertama serta `LinkEvent.Linked` beserta path output
++       setelah alat terakhir; edge kompilasi di path meneruskan `Compiler.Event`-nya ke kanal yang
++       sama.
+
+@ 0 1 0 1d859deced4cc9960548caaeea305c21
++   entry .Universe   representasi antara yang dihasilkan sebuah kompilasi: `Classfile`, `Sjsir`, atau `Nir`
+
+% 1 1 0 08f425c0f49c8eed1559536764866e9b
+
+@ 0 8 0 16c9844f93b34d850aa61e2c8859e74f
++         Sebuah kompilasi menghasilkan satu representasi antara, dan pilihan itu menentukan artefak
++         pustaka mana yang dapat ditautkannya dan format aplikasi apa yang dapat menjadi hasilnya.
++         `Classfile` adalah classfile JVM, yang dapat ditautkan sebagai `Artifact.Jar`, `Dex`, atau
++         `Apk`; `Sjsir` adalah IR Scala.js, yang bentuk tertautnya — JavaScript, Wasm browser, atau
++         komponen WASI — dipilih pada waktu penautan; `Nir` adalah IR Scala Native, yang ditautkan
++         ke kode mesin melalui LLVM. Setiap universe adalah node `Artifact.Ir` dari sebuah
++         `Toolchain`, dengan id `classfile`, `sjsir`, dan `nir`, dan setiap universe juga memiliki
++         JAR `Library` yang mengemas output-nya yang belum ditautkan.
+
+@ 0 6 0 1038e3eb74e8ccd51ef46f88c3cebaad
++         Universe juga merupakan sebuah *tipe*, parameter tipe kedua dari `Scalac`, sehingga kompiler
++         yang dikonfigurasi untuk satu universe tidak dapat digunakan sebagai universe lain:
++         `Scalac[3.8](options)` menargetkan `Toolchain.Universe.Classfile`, dan
++         `targeting[Toolchain.Universe.Sjsir]` mengubah targetnya. Flag kompiler yang dibutuhkan
++         setiap universe mengikuti dari `.Emission` yang diberikan untuknya — tidak ada untuk
++         classfile, `-scalajs` untuk Scala.js, dan flag plugin untuk Native, yang hanya ada ketika
++         `NirPlugin` berada dalam cakupan — alih-alih diberikan secara manual.
+
+% 2 1 0 108835822d2a83d21dd309b74cf2ae1d
+
+% 3 1 0 198e9dbbc0a2fd2517fc09df4a747d97
+
+% 0 1 0 0879b33f4c92082b1568ecf8d9b9c55b
+
+% 0 1 0 0fd248cb658c1e3e18a229824bfe1a94
+
+% 1 1 0 13da595c848d46271ec44cfc2867fc69
+
+@ 0 5 0 0df6d241477e41e403611e1f9ae54a99
++         Setiap universe selain milik JVM memiliki prasyarat waktu eksekusi, yang diberikan di
++         classpath seperti pustaka lain: `Sjsir` memerlukan `scalajs-javalib`,
++         `scalajs-library_2.13`, `scalajs-scalalib_2.13`, dan `scala3-library_sjs1`, dan `Nir`
++         memerlukan runtime Scala Native (`scalalib`, `scala3lib`, `javalib`, `auxlib`, `clib`,
++         `posixlib`, `nativelib`). Ketidakhadirannya muncul sebagai diagnostik kompiler biasa,
++         bukan sebagai kegagalan tersendiri.
+
+% 0 1 0 1ee07b172b0fe65d13fc285421c04121
+
+% 0 1 0 0d81c7104794edc712c161f37d95f0b4
+
+% 0 1 0 065745a6d33313f00d2ed69db7dbc612
+
+@ 0 15 0 01e714e98b2a9cba1a9a1b3bdba2f33a
++     entry .Classfile   classfile JVM; juga tipe `Toolchain.Universe.Classfile`, tipe singleton case itu
++         Universe yang ditargetkan oleh `Scalac[version](options)` biasa, dan satu-satunya yang
++         dihasilkan `Javac` dan `Kotlinc`. Ia ditautkan sebagai `Artifact.Jar`,
++         `Library(Toolchain.Universe.Classfile)`, `Dex`, atau `Apk`. Alias tipe
++         `Toolchain.Universe.Classfile` adalah `Universe.Classfile.type`, sehingga case itu dapat
++         disebut sebagai parameter tipe: `Compilation[Toolchain.Universe.Classfile]`.
++     entry .Sjsir   IR Scala.js; juga tipe `Toolchain.Universe.Sjsir`
++         Dicapai dengan `scalac.targeting[Toolchain.Universe.Sjsir]`, yang menambahkan `-scalajs`. Ia
++         ditautkan melalui `sjsEdges` sebagai JavaScript dengan sistem modul apa pun, sebagai Wasm
++         browser, atau — jika diberi `WasiToolchain` dan `Wasi.World` — sebagai komponen WASI, dan
++         dikemas sebagai `Library(Toolchain.Universe.Sjsir)`.
++     entry .Nir   IR Scala Native; juga tipe `Toolchain.Universe.Nir`
++         Dicapai dengan `scalac.targeting[Toolchain.Universe.Nir]`, yang memerlukan given
++         `NirPlugin` untuk flag `-Xplugin:`-nya. Ia ditautkan melalui `nativeEdges` ke
++         `Artifact.Binary` per target triple, dan dikemas sebagai `Library(Toolchain.Universe.Nir)`.
++     entry .Emission   flag kompiler yang dibutuhkan emisi sebuah universe, sebagai typeclass atas universe itu
+
+% 1 1 0 057dc921ba3e7cbe0d3504cdcc41acb5
+
+@ 0 17 0 1917383e929f89aa18d51aea9519598b
++           `Universe.Emission[universe]` adalah apa yang di-summon oleh `Scalac#apply` dan sesi
++           `Scalac.Setup` untuk mengetahui flag yang perlu ditambahkan bagi universe yang
++           ditargetkan kompiler. Ketiga given `.classfile`, `.sjsir`, dan `.nir` berada di objek
++           pendamping ini, sehingga tidak diperlukan import; yang terakhir hanya ada ketika
++           `NirPlugin` berada dalam cakupan, dan itulah yang membuat kompilasi untuk Native mustahil
++           tanpa menyebutkan plugin-nya.
++       entry #flags   argumen yang ditambahkan ke baris perintah kompiler
++     entry .classfile   given `Emission[Classfile]`: tanpa flag tambahan
++     entry .sjsir   given `Emission[Sjsir]`: `-scalajs`
++     entry .nir   given `Emission[Nir]`, dibangun dari `NirPlugin` dalam cakupan: `-Xplugin:<jar>`
++         Men-summon-nya tanpa given `NirPlugin` merupakan galat kompilasi, sehingga `Scalac` yang
++         diubah targetnya ke `Toolchain.Universe.Nir` tidak dapat diterapkan sampai lokasi plugin
++         berada dalam cakupan.
++     entry #section   label bagian LIRA yang memuat konten universe ini: `jvm`, `sjsir`, atau `nir`
++     entry #suffixes   sufiks nama berkas dari bentuk tersimpan universe ini, beserta `.tasty`
++         `.class` dan `.tasty` untuk `Classfile`, `.sjsir` dan `.tasty` untuk `Sjsir`, `.nir` dan
++         `.tasty` untuk `Nir`: bentuk biner setiap universe, ditambah TASTy yang membawa
++         antarmukanya.
++   entry .Tool   implementasi sebuah edge toolchain: kompiler, linker, atau pengemas, beserta tipe pengaturannya
+
+% 1 1 0 16901b51e2c9525b1e296a269d9c3a1e
+
+@ 0 5 0 10a73d6ed562cc4415b81083884d0245
++         `Tool` adalah nilai yang inert: kapabilitas yang dibutuhkan eksekusinya — `Monitor`,
++         `System`, `WorkingDirectory` — mengalir melalui konteks `#run`, alih-alih ditangkap ketika
++         alat itu dibangun. Ia mendeklarasikan tipe `#Settings` dan konfigurasi `#initial` bertipe
++         itu, yang ke dalamnya `Toolchain#produce` melipat `Toolchain.Setting` yang berlaku sebelum
++         memanggil `#run`.
+
+% 2 1 0 1b2d2cc938c8239b162ccb7da30893e9
+
+% 3 1 0 123476d8466ba2a507abb2897ba0e542
+
+% 0 1 0 0910f4fc3beb3dce0079016a23e734ee
+
+% 0 1 0 0b317198c6e307071b9c1af5bfcfb938
+
+% 0 1 0 18f58e7e8c1c208210069aaa4b9d4c5d
+
+% 0 1 0 1f0504696923f2f4165425fdfbe7fe46
+
+% 0 1 0 164744d2dd6ec6141de78dea0b8cf765
+
+% 0 1 0 183eb08167ab1ebc0610dc4c5ede3371
+
+% 0 1 0 1f0676876a9e0bc00b0cbdd9025c1120
+
+% 0 1 0 08472d2aa9215f6a0baf8c12ba8b5366
+
+% 0 1 0 1bcd247f1820b7f4052609718236776c
+
+% 0 1 0 18f76edda21d541215878834b1ac3473
+
+% 0 1 0 1a4d2de65a1abe7c0680702582d7ca3a
+
+% 0 1 0 1d0bf88cb6b211d417c249fac5d6f318
+
+% 0 1 0 1484b2546a7aba5a1a2338bf069840fe
+
+% 1 1 0 10521d29af348ec10c42d5a306885caf
+
+@ 0 2 0 122a945c05f8183e140e195c5156074e
++         Alat bawaan bersifat privat bagi penyedia edge-nya; yang dipegang pengguna adalah `Edge`,
++         yang `tool.name`-nya adalah apa yang dilaporkan sebuah path.
+
+% 0 1 0 08abb907433137ce196aa82b35b75d02
+
+% 0 1 0 09887fcb8b19f2240a9d92d8ad074b83
+
+@ 0 14 0 192d39523706a5591675ba2a261a9713
++     entry #Settings   tipe konfigurasi yang menggerakkan alat ini
++         `Unit` untuk edge kompilasi (kompiler membawa opsinya sendiri), `Text` untuk edge JAR (nama
++         berkas), `StandardConfig` Scala.js untuk `sjsEdges`, `NativeConfig` Scala Native untuk
++         `nativeEdges`, `Apk.Configuration` untuk `apkEdges`, dan `OciConfiguration` untuk
++         `ociEdges`.
++     entry #name   nama alat, sebagaimana dilaporkan sebuah path: `scalac`, `jar`, `dex`, `apk`, `oci`, …
++     entry #initial   pengaturan bawaan, sebelum `Toolchain.Setting` apa pun diterapkan
++     entry #run   menjalankan alat pada sebuah hasil kiriman, menulis ke sebuah direktori, dan mengembalikan apa yang dihasilkannya
++         `run(settings, input, entryPoints, out)`: `input` adalah `Deliverable` di node sumber
++         edge itu, `entryPoints` bersifat ambien di sepanjang path (setiap alat menerapkan atau
++         mengabaikannya sesuai tuntutan formatnya), dan `out` adalah direktori tujuan penulisan. Ia
++         memerlukan `Monitor`, `System`, dan `WorkingDirectory`, memunculkan `Link.Error`, dan
++         mencatat `LinkEvent`.
++   entry .Triple   platform target untuk penautan native, dirender sebagai target triple LLVM
+
+% 1 1 0 05069f348205d8a50d67ddca136cb101
+
+@ 0 7 0 023d3d2e96621258136195e8a7907c1d
++         Enam target: `Arm64MacOs`, `X64MacOs`, `Arm64Linux`, `X64Linux`, `Arm64Windows`, dan
++         `X64Windows`, masing-masing dirender melalui `#text` sebagai triple LLVM yang diberikan
++         kepada Scala Native (`arm64-apple-darwin`, `x86_64-apple-darwin`,
++         `aarch64-unknown-linux-gnu`, `x86_64-unknown-linux-gnu`, `aarch64-pc-windows-msvc`,
++         `x86_64-pc-windows-msvc`). `Artifact.Binary(triple)` adalah node aplikasi untuk biner di
++         platform itu, dan `nativeEdges(triples*)` mendaftarkan satu edge per triple. Target di
++         luar host build memerlukan toolchain C dan sysroot yang mampu melakukan kompilasi silang
++         ke target itu.
+
+% 2 1 0 081b578b3103963d0bafd1d7dd31eae6
+
+% 3 1 0 0f63f7a230f0304f1cda122afc52cd70
+
+% 0 1 0 18960e1aab2a5ca3040ac42567b2ae5a
+
+% 0 1 0 02483ba0dca24a3d05f285d7e0292ea3
+
+% 1 1 0 1aa57e0e9ef56f650579e41535a3d8e9
+
+% 0 1 0 0138ccf1a0c4bc230f787c7c1805abaa
+
+@ 0 5 0 01504425488783d8029a1eac82a9f441
++     entry .host   triple milik host build sendiri, dari `os.name` dan `os.arch`, atau `Unset` jika tidak dikenali
++         macOS, Linux, dan Windows pada ARM64 atau x86-64 dikenali; platform lain apa pun adalah
++         `Unset`, dan `nativeEdges()` tanpa triple eksplisit melaporkannya sebagai ketidakhadiran
++         `clang`, karena host semacam itu juga tidak memiliki runtime Scala Native.
++     entry #text   target triple LLVM
+
+@ 0 8 0 171a398bd465899506ad84e59d46efa9
++ entry .Component   universe komponen WebAssembly: node antara yang belum memiliki edge
++     Sebuah `Artifact.Ir` dengan id `component`: komponen pustaka WebAssembly, yang tersusun satu
++     sama lain melalui antarmuka yang dideskripsikan oleh WIT, sebagaimana TASTy memungkinkan
++     `sjsir` dan `nir` tersusun. Ia adalah `Ir` alih-alih `Toolchain.Universe`, karena tidak ada
++     kompilasi Scala yang menghasilkannya — sebuah komponen adalah aplikasi (`Wasi`) ketika world
++     yang diekspornya dapat dijalankan, dan merupakan konten dalam universe ini ketika disusun
++     dengan komponen lain. Tidak ada edge bawaan yang menghasilkan atau mengonsumsinya; node ini
++     ada agar alat penyusun komponen dapat mendaftarkan edge-nya, dan path ke node ini memunculkan
++     `NoPath` sampai ada yang melakukannya.
+
+@ 0 1 0 02d80569a85aac6602e7b93135e665ce
++ entry .EntryPoint   kelas yang `main(args: Array[String])`-nya berjalan ketika artefak tertaut dimuat
+
+% 1 1 0 183dab6d473b828c1be627be42ecbdf5
+
+@ 0 9 0 0e9e3328e870d67206e9ad101873b4cd
++       `EntryPoint(Fqcn(t"com.example.Main"))`. Entry point diteruskan ke `Toolchain#produce` dan
++       bersifat ambien di sepanjang path, dengan setiap alat menerapkan atau mengabaikannya sesuai
++       tuntutan formatnya: `Artifact.Jar` yang dapat dieksekusi menerima paling banyak satu,
++       sebagai `Main-Class`-nya (tanpa entry point berarti JAR tanpa kelas main; dua entry point
++       memunculkan `Link.Error` beralasan `ManyEntryPoints`); `Artifact.Binary` native memerlukan
++       tepat satu (jika tidak, `NoEntryPoint`); `Apk` memerlukan tepat satu, yaitu activity
++       peluncurnya; penautan JavaScript dan Wasm menginisialisasi masing-masing sebagai module
++       initializer; dan `Library` atau `Dex` mengabaikannya sepenuhnya, karena keduanya tidak
++       mencatat entry point.
++   entry #mainClass   nama kelas yang sepenuhnya terkualifikasi
+
+@ 0 1 0 17a7314c6d909c901cc90860952fd558
++ entry .Link   namespace dari `Link.Error`, kegagalan penautan, pencarian path, atau pengemasan
+
+% 1 1 0 1532d5392e8753ee1b198fc804364aaa
+
+@ 0 7 0 11901c477df2daef0e04096d268414c2
++       Segala kegagalan yang dapat dialami `Toolchain` adalah `Link.Error` yang membawa
++       `Link.Error.Reason`, sehingga satu `Tactic[Link.Error]` mencakup perangkaian toolchain,
++       pencarian di dalamnya, dan menjalankan alat-alatnya. Kesalahan alat itu sendiri (eksepsi
++       yang dilempar) adalah `Failed` beserta stack trace-nya; kesalahan struktural (tidak ada
++       path, edge duplikat, pengaturan yang tidak mengonfigurasi apa pun) adalah alasan
++       tersendiri; dan kegagalan edge kompilasi adalah `CompilationFailed`, yang membawa setiap
++       `Compiler.Notice` yang dilaporkan kompiler.
++   entry .Error   dimunculkan oleh toolchain: galat `↯/s.137.1`, _linking failed because `reason`_
+
+% 1 1 0 05ae7d45d2f88fc40a7afc6b82185f70
+
+@ 0 2 0 099422ebabed691218216dd9656911f8
++         `Link.Error(reason)`; bagian detail dari nomornya adalah nomor alasan itu sendiri.
++         Cocokkan pada `#reason` untuk membedakan case-casenya:
+
+% 2 1 0 09b426e2c23ed0941430064a1cd2d80a
+
+% 3 1 0 10c538f61454c48f1ad491268c14a039
+
+% 0 1 0 08a95c731285b88e0c020fc4aa1b64ac
+
+% 0 1 0 11e521e8345140c01c359979bac9c994
+
+% 0 1 0 0d43cc015d8188ee194183ed32a11a75
+
+% 0 1 0 05fd37d2a97e3be20ac16633fe6dcd3f
+
+% 0 1 0 1ac38e0856a5230d099633a5196c2666
+
+% 1 1 0 10a24088556484350e6576e5a3eaadbd
+
+@ 0 1 0 1d02e34a23b9b5000a50285d6039d3bd
++     entry .Reason   mengapa penautan gagal: empat belas case bernomor, masing-masing dengan pesannya
+
+% 1 1 0 1895944420d17ba902a8aafe3cb1a254
+
+@ 0 2 0 06f7bdef3270b8ea0d736e11c09ce540
++           Setiap case membawa nomornya sebagai `#number`, yang merupakan bagian detail dari kode
++           galat (`443.5` untuk `NoPath`):
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+% 0 1 0 01d268914a0d3e2d01fb4fa702406f38
+
+@ 0 5 0 13cdcef221d2cf2113d8802e85064470
++           column  Kode
++           column  Pesan
++           column  Catatan
++           row  `Failed(trace)`  1  _the linker terminated abnormally_  sebuah alat melempar eksepsi; `StackTrace`-nya disimpan
++           row  `NoEntryPoint`  3  _the artifact requires exactly one entry point_  dimunculkan untuk biner native dan untuk APK, yang memerlukan activity peluncurnya
+
+% 0 1 0 1a2b3914663ab5330e1d6f1618c6f98f
+
+% 0 1 0 03e55c6b6631602a08476b762fe8b03d
+
+% 0 1 0 12ea113648aadd2812b372c564fc103d
+
+% 0 1 0 19b0b8f8460eaf2e0002957d1f940d6b
+
+% 0 1 0 12c6426b143d860c0c9bab02bb6f4136
+
+% 0 1 0 11f682ee1ba3b0ab0354d5bac9910670
+
+@ 0 2 0 0bf19dfcca24a2650861269fa986d4da
++           row  `UnexpectedInput(format)`  10  _the tool producing `format` cannot consume the content it was given_  `Deliverable` dengan varian yang salah mencapai sebuah alat
++           row  `CompilationFailed(notices)`  11  _compilation failed with N errors_  N menghitung notice yang tingkat kepentingannya `Error`; list-nya memuat setiap diagnostik
+
+% 0 1 0 0ee5b79dacbc82890b3172384be11154
+
+@ 0 3 0 11326b32bac489061e315ab9cfeb7cbd
++           row  `Packaging(detail)`  13  _packaging failed: `detail`_  kesalahan zip, path, I/O, atau nama berkas saat membundel JAR, melakukan dexing, atau mengemas APK, beserta pesan galat yang mendasarinya
++           row  `CompilerCrash`  14  _the compiler crashed_  kompiler sebuah edge kompilasi melempar eksepsi
++           row  `CompilerUnusable(detail)`  15  _the compiler could not be run: `detail`_  sebuah edge kompilasi tidak dapat mengonfigurasi atau menunggu kompilernya (`scalac`, `javac`, `kotlinc`)
+
+% 1 1 0 10196ec02554ec581674e0b0956f75c4
+
+@ 0 3 0 064b7846d2775b97145f03e15e678a4b
++       entry #number   nomor alasan itu, bagian detail dari kode galat
++     entry .communicable   merender setiap alasan sebagai pesan yang tercantum di bawah `Link.Error.Reason`
++     entry #reason   mengapa penautan gagal
+
+@ 0 1 0 0cefd79cc458dc8c0d237a9356a782f5
++ entry .LinkEvent   apa yang dicatat toolchain saat menautkan: mulai, setiap pesan, dan path output
+
+% 1 1 0 14f4ed9fa2bd0f9d0e4f68545bea2149
+
+@ 0 8 0 11d88ad6d436d3471916a067b54ccb75
++       Setiap `LinkEvent` membawa tag `Log.Compiler`. `Toolchain#produce` mencatat `Start` pada
++       `info` sebelum alat pertama dan `Linked(path)` pada `info` setelah alat terakhir; setiap
++       alat meneruskan output linker-nya sendiri sebagai `Message(message)` — galat dan peringatan
++       linker Scala.js pada `warn`, info-nya pada `info`, dan sisanya pada `fine`; galat dan
++       peringatan D8 pada `warn`; dan, melalui `Compiler.Event.relay`, `Compiler.Event` dari edge
++       kompilasi pada levelnya masing-masing. `LinkEvent is Loggable` harus berada dalam cakupan
++       untuk setiap `produce`.
++   entry .communicable   merender setiap peristiwa sebagai pesan
++       _starting linking_, _the linker reported: `message`_, dan _linked output written to
+
+% 0 1 0 0e37d24bece68b8b065a96ebfe6251d3
+
+@ 0 6 0 00ccf17e17e689a61cdb432280b1b900
++ entry .WasmObject   universe objek WebAssembly yang dapat direlokasi: node antara yang belum memiliki edge
++     Sebuah `Artifact.Ir` dengan id `wasm-object`: objek WebAssembly yang dapat direlokasi, yang
++     tersusun melalui simbol-simbol pada bagian penautannya — apa yang dihasilkan
++     `rustc --target wasm32` dan clang, ditautkan oleh `wasm-ld` menjadi modul WASI 0.1 atau
++     diangkat oleh alat komponen ke universe `Component`. Tidak ada kompilasi Scala yang
++     menghasilkannya dan tidak ada edge bawaan yang menghasilkan atau mengonsumsinya; node ini ada
++     agar kompiler asing dan linker wasm dapat mendaftarkan edge-nya.
+
+@ 0 1 0 0b39a2372fe60a2d00f6e65e7e430805
++ entry .Scalac   kompiler Scala sebagai nilai: opsi bertipe, versi bahasa, dan universe target
+
+% 1 1 0 0b008520c2c860b20662d9d6bf93771e
+
+@ 0 5 0 1c84a56221b938d01d57a2c61b8663e0
++       `Scalac[version, universe]` membawa list `Scalac.Option`, masing-masing bertipe menurut
++       versi bahasa yang menerimanya, serta `Toolchain.Universe` yang dihasilkannya.
++       `Scalac[3.8](options)` — bentuk dengan satu argumen tipe — menargetkan
++       `Toolchain.Universe.Classfile`; `#targeting` mengubah targetnya. Jika diterapkan pada
++       classpath dan sumber, ia melakukan kompilasi di dalam proses, dalam tugasnya sendiri, dan
++       mengembalikan `Compiler.Process`:
+
+% 2 1 0 094c9d99d8d631921aa54d45d08111e3
+
+% 3 1 0 1d3be146434fd267037c3aac3aaab1ba
+
+% 4 1 0 1352bfee9bf83d9113ac23dc787f9f53
+
+% 5 1 0 0f006428a77ca0da1bd881e6e2e7ebf4
+
+% 6 1 0 19f60f48d398547f0376405c88c5e246
+
+% 7 1 0 0be051becc29460d1bcc79fbdec2e887
+
+% 8 1 0 0d840e7db2d2e53e0a40e9c903d25534
+
+% 9 1 0 0bc67c3750f7e5ab13ed36dc865f729c
+
+% 10 1 0 12094f24dbf9e1cd1561ce49bac4c439
+
+% 12 1 0 13e2d2a1327f226a14f77472f6a0298f
+
+% 13 1 0 0e33727c01dbcb081581a327fcbaaab8
+
+% 15 1 0 02c4c35a953c3242137de956763008fe
+
+% 0 1 0 0afd0b1562317dc809874c317d277aeb
+
+% 0 1 0 10028864858006f40268069fd953fd67
+
+% 1 1 0 0531e8d35fa6737c00c2fc49f4075882
+
+% 2 1 0 113d228b41c5b00c1772825bc5764b07
+
+@ 0 6 0 1de8d96650d11530002901182acf0093
++       Parameter versi adalah *target bahasa yang dideklarasikan* yang membatasi opsi secara
++       statis: opsi yang versinya tidak mencakup versi kompiler merupakan galat kompilasi di dalam
++       alat, bukan keluhan dari kompiler pada waktu eksekusi. Parameter itu tidak memilih kompiler.
++       Kompiler yang benar-benar berjalan adalah `scala3-compiler` mana pun yang ada di classpath
++       waktu eksekusi program — dependensi khusus kompilasi dari `anthology.scala`, sehingga
++       program penggeraknya yang memilih — dan `.version` melaporkan yang mana.
+
+% 2 1 0 1e4054a6ee9c279e1b8ecb01b58b5fa9
+
+% 3 1 0 1bcda290ac512bef0f017c44b33c6115
+
+@ 0 1 0 1557865e2668c2541d0b72ce7b5d9460
++         label Opsi yang valid di setiap versi
+
+% 1 1 0 1edb019a206b64df1afd3a58a7358c27
+
+% 2 1 0 1b438690a8a7298206617d8ce0c7200d
+
+% 0 1 0 0352ac8321cd33e40d97fefcbd4f9d1f
+
+% 0 1 0 1246eebebd3a8f520c3fcac65455e14e
+
+% 1 1 0 15149d78314b122c1480432930cd1a33
+
+@ 0 1 0 10af12f7c887cd2608db6cfe9f1ba67d
++         label `experimental` diterima dari 3.4 hingga 3.8, sehingga 3.8 boleh menerimanya
+
+% 1 1 0 01924a6421a11a6f010bf8703ff336f1
+
+% 2 1 0 1bfdc5c3f57a4b6d0b86d5583f8828be
+
+% 4 1 0 0ea758cd51ee510c00f3da80b693a0e3
+
+% 0 1 0 1a938c0521290933168283170d7c4555
+
+% 1 1 0 10728212bbd8d1110b9abae0d1a8b0d1
+
+@ 0 1 0 1b3abc3c67e872831029ad9ed3435b64
++         label `semanticDiagnostics` hanya ada di 3.9: kompiler 3.8 menolaknya
+
+% 1 1 0 02333973931d81e707b1ec0e31c4f56e
+
+% 2 1 0 0cbaaa0eee9626c61ee24c245f5931f2
+
+% 0 1 0 0010b648d3e0fc8502d59bdf2274fd9c
+
+% 1 1 0 1f1987607ea853531a2fb82f62050f39
+
+@ 0 1 0 09e79408322400c210b64cc1c73aadb3
++         label Mengubah target mempertahankan opsi dan mengganti universe
+
+% 1 1 0 0bf4ff12df35a5631f34250dba6b4414
+
+% 2 1 0 05adb88349bbb05d16d76dd32f0e6e63
+
+% 4 1 0 0baf670bb1709722130a4e2c1134b29c
+
+% 0 1 0 0fa699198e7f42f5152e7284bafdbb65
+
+% 0 1 0 1a0c200d1fbf2c1811a38305dc88d004
+
+% 1 1 0 1c954e8e9f00942610209b0c3159937a
+
+% 2 1 0 16f51a4b6d7b540d122411717bece391
+
+@ 0 4 0 0e830c9900f307fb001061b1b568b306
++       Selain `#apply` yang tanpa status, kompiler yang diikat ke sebuah classpath dengan `#on`
++       membuka *sesi hangat* — `scalac.on(classpath).session: …` — tempat beberapa kompilasi
++       berbagi satu tabel simbol yang telah dimuat, masing-masing melihat apa yang didefinisikan
++       oleh kompilasi sebelumnya; lihat `Scalac.Session`. Edge kompilasi sebuah `Toolchain`
++       (`scalacEdges`) membawa `Scalac` dengan cara yang sama.
+
+@ 0 5 0 08acd1158f4b25620f4c76cd4d3160b8
++       Kompilasi tanpa status berbagi satu instans kompiler di seluruh program (`.compiler()`), yang
++       diganti oleh `.refresh()` setelah crash. Diagnostik menjadi `Compiler.Notice` beserta
++       rentangnya; di bawah `scalacOptions.semanticDiagnostics`, masing-masing juga menyimpan
++       markup semantiknya. Kemajuan dilaporkan per satu poin persentase penuh, dengan fase kompiler
++       sebagai tahapnya, dan `Compiler.Process#abort()` diperhatikan pada tick berikutnya.
+
+% 0 1 0 1426e4bc1b07478b1f38ddab2c1c72db
+
+% 0 1 0 14290c98bd1293a711e89af755795208
+
+% 1 1 0 1bc7629506b6722711f53b58cbc8e767
+
+% 1 1 0 12c3f68a7abacb0c0625108975fc034f
+
+@ 0 5 0 1c7a54083e35fcd50a4bcdeefe8d4e6d
++   entry .Versions   versi bahasa yang dapat dideklarasikan untuk `Scalac`: `3.0` hingga `3.9`
++       Union tipe literal `3.0 | 3.1 | … | 3.9`, batas parameter versi `Scalac` dan versi terluas
++       yang dapat dideklarasikan untuk sebuah `Option`. Versi adalah literal, `Scalac[3.8]`, tidak
++       pernah sebuah nilai.
++   entry .Option   opsi kompiler, sebagai flag yang ditambahkannya, bertipe menurut versi yang menerimanya
+
+% 1 1 0 0a645daa2540c7150edc3a061cfccf0a
+
+@ 0 4 0 117233462df9668f07f76478370e0ec2
++         `Scalac.Option[-version <: Versions](flags*)`: parameter versi bersifat *kontravarian*,
++         sehingga opsi yang dideklarasikan untuk `3.4 | 3.5 | 3.6` diterima oleh `Scalac[3.5]`, dan
++         opsi yang dideklarasikan untuk `Scalac.Versions` diterima oleh semuanya. Objek
++         `scalacOptions` memuat opsi-opsi bawaan; opsi yang tidak ada di objek itu ditulis secara
++         langsung:
+
+% 2 1 0 01c31c4835d2e5821bc301959d20fb3c
+
+% 3 1 0 1506f365d87646a117799e0c97ec9560
+
+% 0 1 0 0612b2aa1f375bb415c46c72907cacf4
+
+% 0 1 0 15bef381fc7a781c00a9d367bf94f27d
+
+% 1 1 0 0743b4d0786da4d10f29c2aa25a71238
+
+@ 0 13 0 13a431bb524f871916ed2c76a1341d15
++     entry #flags   argumen baris perintah yang disumbangkan opsi itu, secara berurutan
++   entry .refresh   mengganti instans kompiler bersama, seperti yang terjadi setelah crash
++       Kompilasi tanpa status berbagi satu `dotty.tools.dotc.Compiler`; crash menggantinya secara
++       otomatis, dan `refresh()` melakukannya sesuai permintaan.
++   entry .compiler   instans kompiler bersama tempat kompilasi tanpa status berjalan
++   entry .version   versi kompiler tertanam, sebagaimana dilaporkannya sendiri
++       `dotty.tools.dotc.config.Properties.versionNumberString`: versi `scala3-compiler` di
++       classpath waktu eksekusi, yang dilaporkan oleh `#version` setiap `Scalac` dan `version`
++       setiap proses.
++   entry .apply   `Scalac[version](options)`: kompiler untuk universe classfile
++       Bentuk dengan satu argumen tipe, yang menetapkan universe ke
++       `Toolchain.Universe.Classfile`; `#targeting` mengubahnya. Versi setiap opsi harus mencakup
++       versi yang disebutkan.
++   entry .Setup   kompiler yang diikat ke sebuah classpath: subjek sesi hangat
+
+% 1 1 0 05e004c2acac02e5027fd5c706e04f00
+
+@ 0 11 0 03e4838487bced7e1c15aa8a5a6e412e
++         `scalac.on(classpath)` membuatnya, dan `.session` padanya membuka `Scalac.Session`
++         melalui `Sessional` milik aperture — given `.sessional` di sini — tempat tabel simbol
++         classpath, yang dimuat sekali, dipertahankan di antara kompilasi. `Setup` hanyalah
++         pasangan itu; sesi adalah tempat state berada.
++     entry .sessional   given `Sessional` yang membuka `Scalac.Session` dari sebuah `Setup`
++         Berada di objek pendamping, sehingga tidak diperlukan import. Ia memerlukan `System`,
++         `Toolchain.Universe.Emission` untuk universe setup itu, `Tactic[Compiler.Error]`, dan
++         `Compiler.Event is Loggable`, dan ke sinilah `setup.session: …` di-resolve.
++     entry #scalac   kompilernya, beserta opsi dan universe-nya
++     entry #classpath   classpath yang digunakan sesi untuk mengompilasi
++   entry .Session   sesi kompiler hangat: satu tabel simbol yang dipertahankan di antara beberapa kompilasi
+
+% 1 1 0 1cb0c0e20a9f3dfe08cd379129c3f436
+
+@ 0 8 0 1b3c8400618e13e501ca3454d50f85a3
++         Dibuka dengan `scalac.on(classpath).session: …`; di dalam blok itu, sesi adalah
++         `Scalac.Session^` kontekstual, yang dicapai sebagai `compilation`, dan
++         `sources.compile()` atau `compilation.compile(sources)` mengompilasi di dalamnya. Satu
++         konteks dasar, yang tabel simbolnya bertahan dari satu run ke run berikutnya seperti di
++         REPL, dan satu kompiler digunakan ulang, sehingga kompilasi kedua melihat kelas-kelas dari
++         kompilasi pertama dan tidak membayar lagi untuk pemuatan classpath apa pun. Kompilasi
++         berjalan secara sinkron di thread pemanggil (kompiler menyematkan konteks ke thread run
++         pertamanya), dan `.Process` yang dikembalikan sudah selesai pada saat dikembalikan.
+
+% 2 1 0 15ac4e247adcce3c14f88617c8639a52
+
+% 3 1 0 0687a59b983af7fb064018a40d023b56
+
+% 4 1 0 152960a0d1fe069d0a47eef9c26b6b5f
+
+% 5 1 0 149d054bd98ce12f072d38bfa0f311a7
+
+% 6 1 0 1987f2f3f9fa56a10fe77db25c22af63
+
+% 1 1 0 0ef91427fd5ba7ce1185a09ea5211102
+
+% 2 1 0 031f6a6aa94f1d46191b32975868b6d8
+
+% 2 1 0 0b1701676bd110d20cc69be97473332f
+
+% 0 1 0 110b7e1cc2e5a0ed1056865c3b0e8854
+
+% 0 1 0 11eda7c4544c71420df0899b50cec233
+
+% 0 1 0 18cdeb2fc09830c1092c07b461cdaf5c
+
+% 0 1 0 1a7c118a21be7a651eb25d62b130348c
+
+% 0 1 0 146cc0fbe34373450cc58c93d8951c15
+
+% 0 1 0 0b26043acbf04d7e1f663f426d461b33
+
+% 0 1 0 16e306b1cd9d6fe10bcd2ccb223baf1d
+
+% 1 1 0 065ac7ce3f99d11618d1ba8bfd3e0ca8
+
+@ 0 5 0 1d2e59db2df83ce80f9fa2b678c58290
++         Output disimpan di memori: `Process#classfiles` mengekspos setiap artefak yang dihasilkan
++         dengan kunci path classpath-nya, dan `Process#save(directory)` menuliskannya ke disk
++         hanya jika diinginkan. Kompilasi yang gagal membiarkan sesi tetap dapat digunakan; crash
++         membangun ulang kompiler dan konteksnya bersama-sama, sehingga kompilasi berikutnya dimulai
++         dalam keadaan bersih. Membuka sesi dengan opsi yang ditolak kompiler memunculkan
++         `Compiler.Error`.
+
+@ 0 7 0 091b589111114bf9061ed4bcd9010c2d
++         Dua keterbatasan timbul dari tabel simbol bergaya REPL yang dipertahankan: mendefinisikan
++         ulang nama tingkat atas yang dikompilasi sebelumnya dalam sesi yang sama tidak didukung
++         (nama sumber dan nama kelas yang berbeda per kompilasi, seperti yang dihasilkan REPL,
++         aman); dan makro yang didefinisikan oleh satu kompilasi dimuat pada penggunaan berikutnya
++         dari *classpath*, bukan dari simbol yang dipertahankan, sehingga pemanggil yang
++         menginginkan ekspansi makro dalam sesi yang sama harus melakukan `save` ke direktori di
++         classpath sesi itu. Handle sesi adalah kapabilitas fresh dan eksklusif yang terkurung
++         dalam blok, sehingga tidak dapat dikembalikan dari blok itu.
+
+% 0 1 0 05e277de48eb383a049435f9ea651b05
+
+% 0 1 0 1d472696a8069f5415d7a3fe4e4a77a4
+
+@ 0 1 0 0aacf5ae5940d6e61e5b126515e7a375
++     entry .Frontend   kompiler, konteks dasar, classpath, dan opsi sesi, sebagaimana keadaannya saat ini
+
+% 1 1 0 0b3c61ce1fdd96fe154dec9e191d861f
+
+@ 0 11 0 04ecb061c442415e05704b5a7518e156
++           Untuk alat yang memeriksa tipe sumber di dalam sesi tanpa mengompilasinya — given
++           `highlighting.sessionScala` milik harlequin menerimanya — sehingga melihat apa yang
++           telah didefinisikan oleh kompilasi-kompilasi sesi, tanpa membayar lagi untuk pemuatan
++           apa pun. Ini adalah nilai-nilai milik kompiler sendiri: hanya berlaku di thread sesi,
++           dan hanya sampai crash berikutnya (yang menggantinya), sehingga pemanggil mengambil
++           `Session#frontend` yang baru untuk setiap penggunaan alih-alih menyimpannya.
++       entry #compiler   `dotty.tools.dotc.Compiler` milik sesi
++       entry #context   konteks dasar yang tabel simbolnya telah dimuat dan ditambahi oleh sesi
++       entry #classpath   classpath yang digunakan untuk membuka sesi, sebagai teks
++       entry #options   argumen kompiler yang digunakan untuk membuka sesi
++     entry .Process   proses satu kompilasi di dalam sesi, dengan output-nya disimpan di memori
+
+% 1 1 0 076231dc755746430b1f8314c7d569c1
+
+@ 0 7 0 0fcc7ece943dfba80a409cd7256ad2ef
++           `Compiler.Process` yang hasilnya sudah selesai ketika dikembalikan, karena kompilasi
++           sesi berjalan secara sinkron; `complete()` tetap berfungsi dan mengembalikannya.
++           `#classfiles` memuat apa yang dihasilkan kompilasi dan `#save` mewujudkannya.
++       entry #classfiles   setiap artefak yang dihasilkan kompilasi, dengan kunci path-nya di classpath
++           Classfile, TASTy, `.sjsir`, atau `.nir`, sebagai `Map[Path on Classpath, Data]` dengan
++           kunci lokasi yang akan dimiliki masing-masing pada classpath yang berakar di output
++           (`/Alpha.class`, `/pkg/Name.tasty`). Kosong jika kompilasi gagal sebelum back end
++           berjalan.
+
+% 0 1 0 16e5dd92da138cdb1a8049c3ab21a689
+
+% 0 1 0 1c2fd15b30390e3506e0f272e8cd0f7d
+
+% 0 1 0 06d7630252786fc7146a6e450199213b
+
+% 0 1 0 16c0b404a7d26af80d6112a507e67420
+
+% 0 1 0 1f3de2f7adc1dab51cbd6eaa5740b17c
+
+% 0 1 0 169a67029de3597111dd5ef561c10396
+
+% 0 1 0 1a4dfa2b92355b06107ac50272122c8e
+
+% 0 1 0 1da1174df5658ea10629769fcbb34ce5
+
+% 0 1 0 031eb4897d6fcd7a0e81b13dd3ac6fa8
+
+% 0 1 0 19298100a9451d411fba2a48873684dd
+
+% 0 1 0 1223ec82a4c4441d0c8719e4c5161652
+
+% 1 1 0 0e681e20b37f21d809db0b5112a0122b
+
+@ 0 11 0 199c91bd5b6d34641e8f4c8a78917a6b
++       entry #save   menulis artefak yang dihasilkan di bawah sebuah direktori, sebagai `pkg/Name.class`
++           Menerima tipe path apa pun yang `Abstractable across Paths to Text`, sambil membuat
++           direktori paket sesuai kebutuhan. Menyimpan ke direktori di classpath sesi adalah cara
++           agar makro yang dikompilasi dalam sesi dapat diekspansi oleh kompilasi-kompilasi
++           berikutnya.
++     entry #frontend   kompiler dan konteks sesi sebagaimana keadaannya saat ini, untuk pemeriksaan tipe tanpa kompilasi
++     entry #compile   mengompilasi sumber bernama di dalam sesi, secara sinkron
++         `session.compile(sources)` — atau, dengan sesi yang kontekstual, `sources.compile()` —
++         menjalankan kompiler di thread pemanggil terhadap tabel simbol yang dipertahankan dan
++         mengembalikan `Scalac.Session.Process` yang hasilnya sudah selesai. Proses itu meminjam
++         sesi, sehingga kompilasi berikutnya menunggu sampai proses itu dikonsumsi.
++   entry .Sessional   kelas instans `aperture.Sessional` yang membuka `Scalac.Session` untuk sebuah `Setup`
+
+% 1 1 0 1221f22b717ac34e0449df4188a54c5e
+
+@ 0 18 0 0df6be18c88976000a40f9a8bc8896ec
++         Kelas bernama di balik `Scalac.Setup.sessional`; pengguna hanya mencapainya melalui
++         `setup.session: …`. `#Self`-nya adalah `Scalac.Setup[version, universe]` dan `#Result`-nya
++         adalah handle `Scalac.Session^` fresh yang dikurung oleh setiap pemanggilan `session` dalam
++         bloknya.
++     entry #Self   subjeknya: `Scalac.Setup[version, universe]`
++     entry #Result   handle yang diterima sebuah blok sesi: `Scalac.Session^` yang fresh
++     entry #session   menjalankan sebuah blok dengan sesi baru sebagai handle kontekstualnya
++         Tidak ada apa pun di tingkat OS yang dibongkar ketika blok berakhir: konteks hangat itu
++         hanyalah memori, yang diklaim kembali bersama handle-nya.
++   entry #options   opsi kompiler, secara berurutan
++   entry #commandLineArguments   flag setiap opsi, digabungkan secara berurutan
++       Apa yang disumbangkan opsi-opsi itu; flag emisi universe, `-d`, `-classpath`, dan sumbernya
++       ditambahkan pada saat pemanggilan.
++   entry #version   versi kompiler tertanam, `Scalac.version`
++   entry #targeting   kompiler yang sama dengan target universe lain: `scalac.targeting[Toolchain.Universe.Sjsir]`
++       Opsi dipertahankan; hanya universe yang berubah, dan bersamanya flag emisi yang ditambahkan
++       kompilasi (`-scalajs`, atau `-Xplugin:` untuk Native, yang kemudian memerlukan given
++       `NirPlugin` pada saat pemanggilan).
++   entry #on   mengikat kompiler ke sebuah classpath, sebagai `Scalac.Setup`, siap membuka sesi
+
+% 0 1 0 16ff1a8e94d7d15a0f21276c16565932
+
+@ 0 10 0 04f10e1b449122b311def997cc25d958
++   entry #apply   mengompilasi sumber bernama terhadap sebuah classpath ke dalam sebuah direktori, dalam tugasnya sendiri
++       `scalac(classpath)(sources, out)`: argumen kompiler adalah flag emisi universe, `-d out`,
++       `-classpath`, lalu `#commandLineArguments`; ia mencatatnya sebagai
++       `Compiler.Event.Running`, memulai tugas bernama `scalac` yang menjalankan kompilasi pada
++       kompiler bersama, dan langsung mengembalikan `Compiler.Process`. Ia memerlukan `System`,
++       `Monitor`, `Probate`, `Toolchain.Universe.Emission` untuk universe kompiler,
++       `Tactic[Compiler.Error]`, dan `Compiler.Event is Loggable`. Direktori output harus sudah
++       ada: kompiler menolak `-d` yang tidak dapat ditemukannya, yang tidak dibuat oleh pemanggilan
++       langsung (alat-alat `scalacEdges` membuatnya). Crash menjadi `Compiler.Result.Crash` dan
++       mengganti kompiler bersama.
+
+@ 0 3 0 032df2150f83dd5011f5e2b759d0989e
++       Sumber yang sama di bawah kompiler yang sama menghasilkan output yang identik byte demi byte,
++       dari run ke run dan apa pun direktori output-nya: UUID TASTy adalah hash dari bagian-bagian
++       berkas itu sendiri, dan sumber virtual membawa nama yang diberikan kepadanya.
+
+@ 0 1 0 02d283fe39ddc78d018352da8e148e86
++ entry .scalacOptions   opsi kompiler Scala sebagai nilai bertipe, masing-masing hanya valid di versi yang menerimanya
+
+% 1 1 0 014bc52f39c9accc10c2f89c27a57e10
+
+@ 0 7 0 0c0a1d12dfb8341216edf158a8ce98c8
++       Mencerminkan baris perintah kompiler — sintaks, peringatan, fitur bahasa, flag internal —
++       sebagai `Scalac.Option` di bawah `scalacOptions`, masing-masing bertipe menurut versi bahasa
++       yang menerimanya, sehingga `Scalac[3.8](List(scalacOptions.experimental))` dapat
++       dikompilasi dan `Scalac[3.9](List(scalacOptions.experimental))` tidak. Objek-objek bersarang
++       mengelompokkannya: `warnings` (dengan `warnings.lint`), `internal`, `advanced`, dan
++       `language.experimental`. Objek ini dicerminkan sebagai paket dari payung `soundness`,
++       sehingga `scalacOptions.newSyntax` terbaca sama dari keduanya.
+
+% 2 1 0 0a4f6b3e46ea27020cac81a8a2db5f43
+
+% 3 1 0 18f974eba03693980b1e7a994908d8e4
+
+% 0 1 0 14a01fae496c6f2f14216d88dd93b39e
+
+% 0 1 0 0ae0b16a64b1ec0b049818b0507c8a6e
+
+% 0 1 0 18b2fb50fa8e2023100bf2994920b553
+
+% 0 1 0 1c01abb9a15781500cb839826f82e58b
+
+% 0 1 0 00a19046d3c927dc0faa8be34cee75fb
+
+% 0 1 0 1df7aeea8cbfe82e02b09308cd2ac80d
+
+% 0 1 0 02b48e918a7d59ac10622e3a6b8431b4
+
+% 0 1 0 085e147b0b457365052f988065dfec59
+
+% 1 1 0 07cc25c150b889e613becf4923f31d39
+
+@ 0 1 0 02f7b4a8848ac2c90775a84663260c35
++       Opsi yang tidak ada di objek itu ditulis secara langsung sebagai
++       `Scalac.Option[Scalac.Versions](flags*)`.
+
+% 1 1 0 0f5beef8bf304f2d1b8ed5083df34a7b
+
+@ 0 9 0 0412f16e913861d11f0ff40878c6b219
++   entry .newSyntax   `-new-syntax`, di setiap versi
++   entry .sourceFuture   `-source future`, di setiap versi
++   entry .experimental   `-experimental`, di 3.4 hingga 3.8
++   entry .semanticDiagnostics   `-Zsemantic-diagnostics`, di 3.9: menyimpan markup semantik setiap notice
++       Di bawah opsi ini, kompiler menandai setiap argumen terinterpolasi dari sebuah pesan di dalam
++       teksnya, dengan TASTy ter-pickle untuk tipe-tipe di antaranya, dan `Compiler.Notice`
++       menyimpan bentuk bermarkup itu sebagai `markup`-nya di samping `message` polos, agar pustaka
++       delicious dapat mengurainya menjadi `SemanticMessage`.
++   entry .warnings   opsi peringatan: `-feature`, `-deprecation`, flag `-W…`, dan `-Wunused`
+
+% 1 1 0 06af99217caafc5c15c3a4e2f4b459e4
+
+@ 0 14 0 1f29d5baa9189f7014f1ba412f2e145c
++         Masing-masing adalah `Scalac.Option` yang bertipe menurut versi tempat ia ada; `.unused`
++         menerima pilihan `Unused`, dan `.lint` memuat flag `-Wshadow`.
++     entry .feature   `-feature`, di setiap versi
++     entry .deprecation   `-deprecation`, di setiap versi
++     entry .implausiblePatterns   `-Wimplausible-patterns`, di 3.3 hingga 3.6
++     entry .enumCommentDiscard   `-Wenum-comment-discard`, di 3.4 hingga 3.6
++     entry .unstableInlineAccessors   `-WunstableInlineAccessors`, di 3.4 hingga 3.6
++     entry .nonUnitStatement   `-Wnonunit-statement`, di 3.4 hingga 3.6
++     entry .valueDiscard   `-Wvalue-discard`, di 3.4 hingga 3.6
++     entry .unused   `-Wunused:…` dari pilihan `Unused`: semua, tidak ada, atau sebagian fitur
++         `warnings.unused(Unused.All)` adalah `-Wunused:all`, `Unused.None` adalah
++         `-Wunused:none`, dan `Unused.Subset(List(UnusedFeature.Privates, UnusedFeature.Locals))`
++         adalah `-Wunused:privates,locals`. Versi opsi itu adalah versi pilihannya.
++     entry .lint   flag lint `-Wshadow`
+
+% 1 1 0 11fff09eaf01ca391174bb3136cfa239
+
+@ 0 1 0 0c92f782c6a0e4370f60a51b43f10e20
++           `privateShadow` dan `typeParameterShadow`, di 3.4 hingga 3.6.
+
+% 0 1 0 035be3d050a219e61fec5495d7176d5b
+
+% 0 1 0 1c1c670b861088ed18c04f7155651825
+
+@ 0 1 0 1cdc0887147d0a161f643c74fe9afcdf
++   entry .internal   flag `-Y`: nama target, safe init, null eksplisit, pemeriksaan pola, pemeriksaan capture
+
+% 1 1 0 168683455d6cf9dc004f78d9ad24eca9
+
+@ 0 9 0 0acc7982d1d8f6b409efdb3eb05be046
++         Opsi internal kompiler, sebagai nilai.
++     entry .requireTargetName   `-Yrequire-targetName`, di setiap versi
++     entry .safeInit   `-Ysafe-init`, di setiap versi
++     entry .explicitNulls   `-Yexplicit-nulls`, di setiap versi
++     entry .checkPatterns   `-Ycheck-all-patmat`, di setiap versi
++     entry .ccNew   `-Ycc-new`, di 3.4 hingga 3.6
++     entry .ccDebug   `-Ycc-debug`, di 3.5 dan 3.6
++     entry .ccLog   `-Ycc-log`, di 3.5 dan 3.6
++   entry .advanced   flag `-X`
+
+% 1 1 0 1add7cf74d5851a00d37da4246f0a05f
+
+@ 0 3 0 1be80a3bd3c2432c1add120cf4a0a395
++         Sejauh ini hanya `maxInlines`; yang lain ditulis secara langsung sebagai `Scalac.Option`.
++     entry .maxInlines   `-Xmax-inlines n`, di setiap versi
++   entry .language   opsi `-language:`
+
+% 1 1 0 083ed279504b64b7021f673ee8e6495b
+
+@ 0 2 0 10bfac5a00c34fac1a83b094ddcc7099
++         Memuat `experimental`, fitur-fitur `-language:experimental.…`.
++     entry .experimental   fitur-fitur `-language:experimental.…`, masing-masing di versi yang menyediakannya
+
+% 1 1 0 05474da1a2707970106661f288a5222b
+
+@ 0 24 0 1a81a70536ef4abe127e200abadd176d
++           Satu opsi per fitur bahasa eksperimental, dinamai sesuai nama fiturnya:
++           `clauseInterleaving` (3.3 hingga 3.6), `givenLoopPrevention` (3.4 hingga 3.6),
++           `fewerBraces` (3.1 hingga 3.6), `into` (3.4 hingga 3.6), `relaxedExtensionImports`
++           (3.3), `erasedDefinitions` (semua), `saferExceptions` (3.2 hingga 3.6),
++           `namedTypeArguments` (semua), `pureFunctions` (3.3 hingga 3.6), `captureChecking` (3.3
++           hingga 3.6), `modularity` (3.5 dan 3.6), `namedTuples` (3.5 dan 3.6),
++           `genericNumberLiterals` (semua), `betterMatchTypeExtractors` (3.5 dan 3.6),
++           `quotedPatternsWithPolymorphicFunctions` (3.6), dan `betterFors` (3.6).
++       entry .clauseInterleaving   `-language:experimental.clauseInterleaving`, di 3.3 hingga 3.6
++       entry .givenLoopPrevention   `-language:experimental.givenLoopPrevention`, di 3.4 hingga 3.6
++       entry .fewerBraces   `-language:experimental.fewerBraces`, di 3.1 hingga 3.6
++       entry .into   `-language:experimental.into`, di 3.4 hingga 3.6
++       entry .relaxedExtensionImports   `-language:experimental.relaxedExtensionImports`, di 3.3
++       entry .erasedDefinitions   `-language:experimental.erasedDefinitions`, di setiap versi
++       entry .saferExceptions   `-language:experimental.saferExceptions`, di 3.2 hingga 3.6
++       entry .namedTypeArguments   `-language:experimental.namedTypeArguments`, di setiap versi
++       entry .pureFunctions   `-language:experimental.pureFunctions`, di 3.3 hingga 3.6
++       entry .captureChecking   `-language:experimental.captureChecking`, di 3.3 hingga 3.6
++       entry .modularity   `-language:experimental.modularity`, di 3.5 dan 3.6
++       entry .namedTuples   `-language:experimental.namedTuples`, di 3.5 dan 3.6
++       entry .genericNumberLiterals   `-language:experimental.genericNumberLiterals`, di setiap versi
++       entry .betterMatchTypeExtractors   `-language:experimental.betterMatchTypeExtractors`, di 3.5 dan 3.6
++       entry .quotedPatternsWithPolymorphicFunctions   `-language:experimental.quotedPatternsWithPolymorphicFunctions`, di 3.6
++       entry .betterFors   `-language:experimental.betterFors`, di 3.6
+
+@ 0 1 0 031208798f1af983079e653f89a4e5e1
++ entry .scalacEdges   edge kompilasi Scala dari sebuah toolchain: `Language.Scala` ke setiap universe
+
+% 1 1 0 1540383fb8db3011129c98a68be94275
+
+@ 0 5 0 132bcfe14a47b2db0c0fa0a90d6ffb1c
++       Setiap edge membawa `Scalac` yang digerakkannya, lengkap dengan opsinya, sehingga
++       konfigurasi kompiler itu sendiri tetap berada di tempat pemanggil menulisnya dan pengaturan
++       edge itu kosong (`Unit`). Toolchain yang memuatnya dapat dimulai dari
++       `Deliverable.Sources`, sehingga satu path berjalan dari teks `.scala` hingga JAR yang dapat
++       dijalankan, dengan kompiler dan pembundel sama-sama dipilih oleh path:
+
+% 2 1 0 04401e91251c74791a71c6fc95ec353c
+
+% 3 1 0 09070696289c4cbd19041da10dc84910
+
+% 4 1 0 1442a79ab8ed5e230cace83949a66f08
+
+% 5 1 0 16bc55793823365a03ce41fb5d3828ba
+
+% 6 1 0 1369d898a7423e5412ff38b35ce243e3
+
+% 7 1 0 04feaa5ad1180b85183e968c9ac14bbc
+
+% 8 1 0 1e15819a75025e950f510653c8f6e800
+
+% 9 1 0 01f1d495abb31a3d1ca2a7d608b38d55
+
+% 10 1 0 008f023f739d19f915d0722a8d70e128
+
+% 11 1 0 166b0343fc807a280a632b5a942b416d
+
+% 13 1 0 1e75049d6042a1fe0b2ff7ccf9ab5665
+
+% 1 1 0 1967c7baf710caf8168882ebefd3c6df
+
+% 0 1 0 123839e576b32bfe057b6f4420be2ab6
+
+% 2 1 0 1ebdc4a89653c8500b0b97ccc3391326
+
+% 0 1 0 05a8a29ab98ceda217de13ae95aa4dfe
+
+% 0 1 0 1b5783985d8bcbe6045d48a2a55eedd8
+
+% 0 1 0 05e97918ca8c1c5b0f896aaec23b9635
+
+% 0 1 0 198c434feb4e116302d17cce3bcd83d1
+
+% 1 1 0 0378038f5166f5c10b4b1b1d4fb498ef
+
+% 1 1 0 0c9b8ce8de6443cb13d8e9b76ae504e4
+
+% 0 1 0 124731dbd6fc62b21296ee90346ffd3c
+
+% 1 1 0 1ec19ac0ac5459d61312a5e5acc4824e
+
+% 2 1 0 1896345fc9acf8f00ddb7a3cd9332dab
+
+@ 0 6 0 08cc288befd38254049790f37930c275
++       Alat itu, bernama `scalac`, membuat direktori output, meneruskan `Compiler.Event` kompiler
++       ke kanal `LinkEvent` milik toolchain, dan memetakan hasilnya: kegagalan memunculkan
++       `Link.Error` dengan alasan `CompilationFailed(notices)` yang membawa setiap diagnostik, crash
++       memunculkan `CompilerCrash`, dan kompiler yang tidak dapat dikonfigurasi atau ditunggu
++       memunculkan `CompilerUnusable(t"scalac")`. Given `Scalac` diubah targetnya ke universe edge
++       itu, untuk apa pun ia dideklarasikan.
+
+% 1 1 0 0402d20a57b3eb1d01bb9e8bbf83f0cd
+
+% 1 1 0 059ae2b44f7081e5117dbd193b2feb25
+
+@ 0 5 0 0ad21b520c04a83a111ff4cadfbea84e
++   entry .classfile   edge dari `Language.Scala` ke `Toolchain.Universe.Classfile`, yang menggerakkan given `Scalac`
++   entry .sjsir   edge dari `Language.Scala` ke `Toolchain.Universe.Sjsir`, yang menambahkan `-scalajs`
++   entry .nir   edge dari `Language.Scala` ke `Toolchain.Universe.Nir`; memerlukan given `NirPlugin`
++       NIR dihasilkan oleh plugin kompiler Scala Native, sehingga edge ini hanya ada jika diberi
++       bukti lokasi plugin itu, yang menyediakan flag `-Xplugin:`-nya.
+
+@ 0 4 0 06542e815eb7c86f12a82431b3cec076
++ entry .compile   `sources.compile()`: mengompilasi map sumber bernama di dalam `Scalac.Session` kontekstual
++     Sebuah ekstensi pada `Map[Text, Text]`, yang dapat digunakan di dalam blok
++     `scalac.on(classpath).session: …`, tempat sesi adalah `Scalac.Session^` kontekstual; ia
++     mendelegasikan ke `compile` milik sesi itu sendiri. Hasilnya adalah `Scalac.Session.Process`
++     yang sudah selesai.
+
+% 2 1 0 19e614465e9b858e0d7d6ef9b04f080c
+
+% 3 1 0 0f5d63539020ada70c421b00fa242390
+
+% 4 1 0 167456c870b426b2024466a32908d318
+
+% 5 1 0 0811cf8a3faf19e3178d28e5a6c01d15
+
+% 1 1 0 0f10f48845cf5f3a0ff95c84f7617e49
+
+% 1 1 0 1f5fcfc0ea8e3f9f0728c798d9ffcd49
+
+% 2 1 0 186c628c923e452b0be1a299e2f3b006
+
+% 2 1 0 1c0fefe70711057817380fee6a746eef
+
+% 0 1 0 15ced8f030bf173e0a8d327cb91498e7
+
+% 0 1 0 038ad3a8ffba26331c583a19314d3f7b
+
+% 1 1 0 07c07fe6f97ad94c0eb991488333bf92
+
+@ 0 5 0 12643cf45a2675380acabd6c2a79345c
++ entry .compilation   handle `Scalac.Session` kontekstual, di dalam blok sesi
++     Sebuah `transparent inline def` yang mengembalikan sesi dalam cakupan dengan tipenya yang
++     presisi dan tercakup, sehingga `compilation.compile(sources)` dan `compilation.frontend` dapat
++     ditulis di tempat handle itu tidak memiliki nama. Di luar blok `session: …` tidak ada sesi
++     yang dapat di-summon, dan pemanggilan itu tidak dapat dikompilasi.
+
+@ 0 3 0 0e537e9812e323161a1fdf4f79d157b3
++ entry .CompileFlag   enumerasi dengan satu-satunya case `Explain`
++     Dideklarasikan di `anthology.scala` tetapi tidak dikonsumsi oleh apa pun di pustaka:
++     `-explain` tidak termasuk dalam `scalacOptions`, dan akan ditulis sebagai
++     `Scalac.Option[Scalac.Versions](t"-explain")`.
+
+@ 0 1 0 080ffb98d2d43d520b9b83a384a7fa07
++ entry .JavaVersion   rilis Java, sebagai JDK atau JRE: `Jdk(version)` atau `Jre(version)`
+
+% 1 1 0 05baf19a80f758a8071b90d1944ea6d5
+
+@ 0 4 0 18f17cf53aede13111d4f0585cf7d99e
++       `JavaVersion.Jdk(21)` atau `JavaVersion.Jre(17)`, dengan versi berupa literal dari
++       `.Version`, `8` hingga `26`. Ia dideklarasikan di `anthology.scala` tetapi tidak dikonsumsi
++       oleh opsi mana pun di pustaka.
++   entry .Version   nomor rilis Java, sebagai tipe literal: `8 | 9 | … | 26`
+
+@ 0 1 0 007ee7449c0598d21a41f1c8d1d054e7
++ entry .LanguageFeature   nama-nama fitur bahasa Scala, sebagai enumerasi
+
+% 0 1 0 16712a173aa3eab5076b37e15271ddfa
+
+% 0 1 0 1de3de20b3eee3a218a1793134417cb3
+
+@ 0 3 0 1ee57e21e36c72711c94ade2c66c0383
++     `CaptureChecking`, `GenericNumberLiterals`, `NamedTypeArguments`, `PureFunctions`, dan
++     `Into`. Dideklarasikan di `anthology.scala` tetapi tidak dikonsumsi oleh apa pun di pustaka;
++     opsi `-language:` adalah nilai-nilai dari `scalacOptions.language.experimental`.
+
+@ 0 4 0 1f7eee21f3cf3ee00e7ded37f7e3e9e0
++ entry .Unused   pilihan untuk `-Wunused`: `All`, `None`, atau `Subset` dari `UnusedFeature`
++     Argumen dari `scalacOptions.warnings.unused`, bertipe menurut versi: `All` dan `None` ada di
++     3.1 hingga 3.8, dan `Subset(features)` di 3.3 hingga 3.8, dengan versinya mengikuti
++     fitur-fitur yang disebutkannya. `Unused.None` adalah case enumerasi ini, bukan `Unset` milik
++     vacuous.
+
+% 2 1 0 0196ff061700ccc2108f4005b3c83297
+
+% 3 1 0 02cabef723eab1030e9c2ec8ffe29132
+
+% 0 1 0 1938c7f6cdbd750a13056d0c504ac433
+
+% 0 1 0 02f9f4713e77a39319bb6f93350a3dea
+
+% 1 1 0 16a2287d95ee401b01f676ba0e91e063
+
+@ 0 1 0 0e4d90d4cea9e7460a54ea72c7a4436e
++ entry .UnusedFeature   satu kategori yang dapat diperiksa `-Wunused`: imports, privates, locals, explicits, implicits, params, linted
+
+% 1 1 0 06d6c0cb8db427990242a7ea22ca8998
+
+@ 0 4 0 0eb096eceecc12ec03e195b2091e0313
++       `Imports(strict)` ada di 3.3; `Privates`, `Locals`, `Explicits`, `Implicits`, `Params`, dan
++       `Linted` di 3.3 hingga 3.6. `#name` adalah kata yang diterima `-Wunused:`, dan `List` berisi
++       kategori-kategori itu adalah `Unused.Subset`.
++   entry #name   kategori itu sebagaimana dieja `-Wunused`: `imports`, `privates`, `locals`, …
+
+@ 0 3 0 1cdc9bdcf27820e216baf538df3a3cea
++ entry .WarningFlag   enumerasi dari `Deprecation` dan `Feature`
++     Dideklarasikan di `anthology.scala` tetapi tidak dikonsumsi oleh apa pun di pustaka; opsi
++     yang bersesuaian adalah `scalacOptions.warnings.deprecation` dan
++     `scalacOptions.warnings.feature`.
+
+@ 0 1 0 05730931cf41e7fe1b91c6545bf46aba
++ entry .Javac   kompiler Java sebagai nilai, di atas kompiler milik JDK yang sedang berjalan
+
+% 1 1 0 01e08a7ca4c9ba680614a56caaf6b8f1
+
+@ 0 5 0 1da8a677f6d1ec54008232aebfe8b64d
++       `Javac(options)` menggerakkan kompiler Java sistem (`ToolProvider.getSystemJavaCompiler`) di
++       dalam proses, melalui bentuk API yang sama dengan `Scalac`: map sumber bernama dan sebuah
++       classpath dikompilasi ke dalam sebuah direktori dalam tugasnya sendiri, dan hasilnya adalah
++       `Compiler.Process`. Java memiliki satu backend, sehingga output-nya selalu
++       `Toolchain.Universe.Classfile`, dan aplikasi campuran Scala dan Java ditautkan menjadi satu
++       artefak.
+
+% 2 1 0 194af61c3fbc8dac0d7a0edc8fc3e060
+
+% 3 1 0 1bf9e0dab3bb0e8919abd1121ce3a232
+
+% 4 1 0 173fa0fbdc0720e00e0e75d9eada0d40
+
+% 5 1 0 1b0129f81085a64511e2903db8e693cd
+
+% 6 1 0 1ec0d7971f7bb9cd062ffc50f58ace37
+
+% 7 1 0 0e77da2e807cc7b71691bb9a946d417a
+
+% 8 1 0 19c4c3323e2c6f170daa218d4c1dbe83
+
+% 9 1 0 1f9c265ec0ffa13111e566457e1b9914
+
+% 10 1 0 18e7916b2b0f9ac707e37cbbaa59c844
+
+% 12 1 0 0dd2c399fd8fa079189ce4c1e10b7756
+
+% 13 1 0 0ed9e3e425cff1d618ed9b48f1d0160e
+
+% 15 1 0 12f0ded1722a3bf011529348550535ac
+
+% 0 1 0 1909c6d30ecfe23409f0b6cd7d4c3f85
+
+% 0 1 0 079c8c9de2978bae0a083008e32031a3
+
+% 1 1 0 10510deea89171481af789ef10aaf05a
+
+% 2 1 0 0f92dc4502443bd11af8360d33224c62
+
+@ 0 7 0 0d963ea7348093b50787c970ca6c8c92
++       Diagnostik Java menjadi `Compiler.Notice`: galat sebagai `Error`, peringatan dan peringatan
++       wajib sebagai `Warning`, sisanya sebagai `Info`, masing-masing dengan rentang satu baris
++       ketika kompiler memberikan posisi. `file` dari notice saat ini bukan nama yang diberikan
++       kepada sumbernya: ia adalah placeholder `name`, sehingga alat yang harus mengaitkan
++       diagnostik Java dengan sumbernya sebaiknya membaca pesannya. Kemajuan berupa dua tick,
++       `0.1` saat dimulai dan `1.0` saat berhasil. Kompilernya adalah milik JDK yang sedang
++       berjalan, sehingga tidak ada parameter versi dan `.version` adalah versi runtime.
+
+% 1 1 0 08e5a03ddfb0824c1c57e56ec438c061
+
+% 0 1 0 00f3ddcd1542ba2614aff16685efcfc8
+
+@ 0 4 0 1f091ec7e15595f10fff854d36667e1d
++   entry .refresh   mengganti instans kompiler bersama, seperti yang terjadi setelah crash
++   entry .compiler   `javax.tools.JavaCompiler` bersama tempat kompilasi berjalan
++   entry .version   versi JDK yang sedang berjalan, `Runtime.version()`: `25.0.4`
++   entry .Option   opsi kompiler Java, sebagai flag yang ditambahkannya
+
+% 1 1 0 0feb91e8f1c2c9d40c0ed7a8b371d873
+
+@ 0 2 0 0b644df5fc15bbf10576199ae41cae72
++         `Javac.Option(flags*)`: opsi Java tidak bertipe menurut versi, karena kompilernya adalah
++         JDK mana pun yang sedang berjalan. `Javac.Option(t"--release", t"17")` atau
+
+% 0 1 0 109e54d5d87a9f9b0e525252eeabcc7e
+
+@ 0 4 0 12188ea39d50e9c5166dbc59cce7b70a
++     entry #flags   argumen baris perintah yang disumbangkan opsi itu
++   entry #options   opsi kompiler, secara berurutan
++   entry #version   versi JDK yang sedang berjalan, `Javac.version`
++   entry #JavaSource   sumber bernama di memori, sebagai `JavaFileObject` yang dibaca kompiler
+
+% 1 1 0 1e3aeadedbffa65413a418151790b93a
+
+@ 0 11 0 1792ac14466fff211ea9d0b859c60d5a
++         `javac.JavaSource(name, code)`, sebuah `SimpleJavaFileObject` dengan URI `string:///name`
++         yang kontennya adalah kode itu. `#apply` membungkus setiap sumber dalam satu objek
++         semacam itu; ia publik untuk alat yang menggerakkan API `JavaCompiler` secara langsung.
++     entry #name   nama sumber
++     entry #code   konten sumber
++   entry #apply   mengompilasi sumber bernama terhadap sebuah classpath ke dalam sebuah direktori, dalam tugasnya sendiri
++       `javac(classpath)(sources, out)`: menjalankan kompiler sistem dengan `-classpath`, `-d`, dan
++       opsi-opsinya, dalam tugas `async`, dan langsung mengembalikan `Compiler.Process`. Ia
++       memerlukan `System`, `Monitor`, dan `Probate`, mencatat `Compiler.Event` (`Start`,
++       `Running`, dan `CompilerCrash` saat terjadi lemparan) dan dideklarasikan memunculkan
++       `Compiler.Error`. Crash menjadi `Compiler.Result.Crash` dan mengganti kompiler bersama.
+
+@ 0 1 0 15a94b907f1d275b1f3b8153caaccc67
++ entry .javacEdges   edge kompilasi Java dari sebuah toolchain: `Language.Java` ke `Toolchain.Universe.Classfile`
+
+% 1 1 0 14ef23bf815044c70d95f132249bc78c
+
+@ 0 5 0 0d3e9be74350d19a08498b1abcf30f18
++       `javacEdges(javac)` adalah list satu edge yang membawa `Javac` yang digerakkannya. Alat itu,
++       bernama `javac`, membuat direktori output, meneruskan peristiwa kompiler ke kanal
++       `LinkEvent` milik toolchain, dan memetakan kegagalan ke `Link.Error` beralasan
++       `CompilationFailed(notices)`, crash ke `CompilerCrash`, dan kompiler yang tidak dapat
++       dikonfigurasi ke `CompilerUnusable(t"javac")`.
+
+% 2 1 0 0bf773d8c74203970d3cba67f5a2ce1c
+
+% 3 1 0 0b082cf2259b733816a53f9f5eead8e0
+
+% 4 1 0 1a85f852156ae1991cb3c5989c71e8aa
+
+% 0 1 0 06ab7b773ff7c2990b6b03586028f22b
+
+% 0 1 0 0dd897b4371f88fc17902a224efc5103
+
+% 1 1 0 1dacaa089454467f178128ce5998d031
+
+@ 0 1 0 08b85d45c987b0ca071a8b292d99e313
++   entry .apply   list edge untuk sebuah `Javac`
+
+@ 0 1 0 0ebd5875d24fa62c18af7adb016eb127
++ entry .Kotlinc   kompiler Kotlin sebagai nilai: opsi bertipe dan versi bahasa, yang menghasilkan classfile
+
+% 1 1 0 195f5889ff304c451cefa77035684504
+
+@ 0 6 0 1c5ce0899f0a060502ccabcff7d61107
++       `Kotlinc[version](options)` menggerakkan kompiler Kotlin di dalam proses, dengan antarmuka
++       yang sama seperti `Scalac` dan `Javac`: map sumber bernama dan sebuah classpath dikompilasi
++       ke dalam sebuah direktori, dan pesan-pesan kompiler menjadi `Compiler.Notice` pada
++       `Compiler.Process` yang dihasilkan. Parameter versi adalah salah satu dari `.Versions`
++       (`1.9` hingga `2.4`), dan setiap nilai `kotlincOptions` bertipe menurut versi yang
++       menerimanya, sehingga opsi yang tidak dimiliki sebuah versi merupakan galat kompilasi di
++       dalam alat.
+
+% 2 1 0 09f22bc432a98a3b0ec7bb20ca4d123c
+
+% 3 1 0 1422c24185a3633105ade1990f7de83a
+
+% 4 1 0 0e60dfcac830f19a0f36ef45a1533a41
+
+% 5 1 0 0a03300a9e63ce3e1b2dce7956e6460c
+
+% 6 1 0 0baa27cb0bea83f60f1d1d036333e17f
+
+% 7 1 0 1579076ae73e47b40d28ee57ab9ad48c
+
+% 8 1 0 17d4657e97620ec8147a0505cfc00f83
+
+% 9 1 0 071df32682cd7ce50e66c87ae52e9fec
+
+% 10 1 0 044f3fe7e2ff6afb07c0bc53b2c9d5a9
+
+% 12 1 0 0fe64466160c60470481fa1dda8dc36e
+
+% 13 1 0 0a105d31201c0723126b5a111518671e
+
+% 0 1 0 152a1de7a14944b6058780800c557985
+
+% 2 1 0 10a38408f0b6a0691f6d4648717c9898
+
+% 0 1 0 1fc242f58cd8aa2a1f057a1b7c8b066e
+
+% 0 1 0 076654d24676b62d16f6a8faa40d9b2f
+
+% 1 1 0 0f7e1b4d009924c6199fe3c5d9c5c89e
+
+% 2 1 0 150b7bef2eddd6c904cfdab6651b9129
+
+@ 0 6 0 18dbef1ac19e12c00d0a03b2a6c641b8
++       Kotlin membaca sumbernya dari disk, sehingga sumber-sumber itu ditulis ke direktori
++       sementara selama kompilasi berlangsung, dan dihapus ketika kompilasi berakhir; diagnostik
++       tetap menyebutkan sumber sebagaimana diberikan (`demo/Greeting.kt`), bukan berkas tempat ia
++       ditulis. Pustaka standar Kotlin tidak pernah tersirat — kompiler berjalan dengan
++       `-no-stdlib`, sehingga `kotlin-stdlib` dimasukkan ke classpath seperti entri lainnya — dan
++       output-nya adalah classfile, yang dapat ditautkan seperti artefak classfile mana pun,
++       termasuk `Dex` atau `Apk`.
+
+@ 0 5 0 100848e82d5156be1fc7939812b09b5c
++       Hanya apa yang dikatakan kompiler tentang sumber-sumber itu yang menjadi notice: pesan
++       tingkat info tanpa lokasi sumber (pencatatan yang dibuat melimpah oleh `-verbose`)
++       dibuang. Kompiler itu sendiri (`kotlin-compiler-embeddable`) adalah dependensi khusus
++       kompilasi dari `anthology.kotlin`: program yang menggerakkannya menaruh versi yang
++       diinginkannya di classpath waktu eksekusinya sendiri, dan `.version` melaporkan yang mana.
+
+% 0 1 0 1d9494e4f90eb71b1b404f85e0e4daf1
+
+% 0 1 0 0f7502748bd40d5700ce55ae14819939
+
+% 1 1 0 05751aea5b43acfd09cad2b65285bdec
+
+@ 0 2 0 0fb7402a4dcde0c017751d5949122cf5
++   entry .Versions   versi bahasa Kotlin yang dapat dideklarasikan untuk `Kotlinc`: `1.9` hingga `2.4`
++   entry .Option   opsi kompiler Kotlin, sebagai flag yang ditambahkannya, bertipe menurut versi yang menerimanya
+
+% 1 1 0 037817dbc2f586ac1f44b6896d08b624
+
+@ 0 3 0 087f99671c8dc8fe042f91d7bb9be4d8
++         `Kotlinc.Option[-version <: Versions](flags*)`, kontravarian dalam versinya seperti
++         `Scalac.Option`, sehingga opsi yang dideklarasikan untuk `Kotlinc.Versions` cocok untuk
++         kompiler mana pun. Opsi yang tidak ada di `kotlincOptions` ditulis secara langsung:
+
+% 0 1 0 12b196b3fee60c5810eb37d603e6ec8f
+
+@ 0 13 0 1d1b0103935c475d072e12e533dbc8c4
++     entry #flags   argumen baris perintah yang disumbangkan opsi itu
++   entry .version   versi kompiler tertanam, sebagaimana dilaporkannya sendiri: `2.4.10`
++   entry #options   opsi kompiler, secara berurutan
++   entry #commandLineArguments   flag setiap opsi, digabungkan secara berurutan
++   entry #version   versi kompiler tertanam, `Kotlinc.version`
++   entry #apply   mengompilasi sumber bernama terhadap sebuah classpath ke dalam sebuah direktori, dalam tugasnya sendiri
++       `kotlinc(classpath)(sources, out)`: menulis sumber-sumber ke direktori sementara,
++       menjalankan kompiler JVM dengan `-no-stdlib`, `-classpath`, `-d`, dan opsi-opsinya, dalam
++       tugas `async`, dan langsung mengembalikan `Compiler.Process`; pohon sementara itu dihapus
++       ketika tugas berakhir. Ia memerlukan `System`, `Monitor`, dan `Probate`, mencatat
++       `Compiler.Event`, dan dideklarasikan memunculkan `Compiler.Error`. Diagnostik membawa
++       rentang yang dilaporkan kompiler, dipetakan kembali ke nama yang diberikan kepada setiap
++       sumber; crash menjadi `Compiler.Result.Crash`.
+
+@ 0 1 0 1e01c8e17533b2ac0c7fb0b057292bdf
++ entry .kotlincOptions   opsi kompiler Kotlin sebagai nilai bertipe
+
+% 1 1 0 01e298e56650b9420c9d354be5b77e86
+
+@ 0 4 0 10d3e1ea8d0e27b913cf803adcad25d9
++       Mencerminkan baris perintah Kotlin di bawah `kotlincOptions`, masing-masing sebuah
++       `Kotlinc.Option` yang bertipe menurut versi yang menerimanya, dengan objek-objek bersarang
++       `warnings`, `compatibility`, `explicitApi`, dan `advanced`. Objek ini dicerminkan sebagai
++       paket dari payung `soundness`.
+
+% 2 1 0 05ef0915647fcda51500af09e3b03430
+
+% 3 1 0 05b9b297d94216cd01bae46d1cdbbf75
+
+% 0 1 0 1c6c394755b598b304ee1d90cb43eb9f
+
+% 0 1 0 0b5aa0ee5abb0eda156c1b3cf9247940
+
+% 0 1 0 181704fe0c4190c2062183a8780681a9
+
+% 1 1 0 16c784aef3c1f58004b24e3cef5b0521
+
+% 1 1 0 0411c533ffbf07e910e3d50bdf6263e2
+
+@ 0 4 0 052422c06a40ac09051740861a5d253c
++   entry .javaParameters   `-java-parameters`: mempertahankan nama parameter untuk refleksi Java
++   entry .noJdk   `-no-jdk`: tidak memasukkan JDK ke classpath
++   entry .progressive   `-progressive`: mengaktifkan mode progresif
++   entry .verbose   `-verbose`: pencatatan kompiler yang terperinci (pesannya bukan notice)
+
+% 0 1 0 0e2632139563ad36040c1ec90ef208b4
+
+@ 0 3 0 1a08b9e07fa547f415c493334ca46c74
++   entry .jvmTarget   `-jvm-target version`: versi bytecode JVM, sebagai angka seperti `17`
++   entry .optIn   `-opt-in marker`: memilih untuk menggunakan API yang beranotasi
++   entry .warnings   `-nowarn`, `-Werror`, dan `-Wextra`
+
+% 1 1 0 18a198bdb49e008215d967c5b7f29ca5
+
+@ 0 1 0 1bb9fbb65040afde18c6d44de4a43234
++         `none` dan `asErrors` di setiap versi; `extra` sejak 2.0.
+
+% 0 1 0 077d414b8de0e0ca052c9f84a3d206e4
+
+@ 0 3 0 1ec7e53698bd2f441f6d1a9fc535f484
++     entry .asErrors   `-Werror`: peringatan menggagalkan kompilasi
++     entry .extra   `-Wextra`, di 2.0 hingga 2.4
++   entry .compatibility   versi API, bahasa, dan rilis JDK yang menjadi acuan kompilasi
+
+% 1 1 0 0f99178734ac8c900e481bf276345efe
+
+@ 0 1 0 05367f19e21aed8004fc41034c6f4cc7
++         `api` dan `language` menerima literal `Kotlinc.Versions`; `jdkRelease` menerima nomor JDK.
+
+% 0 1 0 1933d9f0a38a8f8609158839f85b80fe
+
+% 0 1 0 1bf3e017cd904ddc0715ba56e52b53cd
+
+% 0 1 0 11bdb0303dab05041e1b382f0f01120c
+
+@ 0 1 0 0f57b4231210efcb0629000c5d079640
++   entry .explicitApi   `-Xexplicit-api=strict` atau `=warning`
+
+% 1 1 0 05e6a6c21eae970e1488d4ecd315bd3c
+
+@ 0 2 0 134f01c2df121d5d18f30aab1dd905f7
++         Mode API eksplisit, untuk penulis pustaka: setiap deklarasi publik harus menyatakan
++         visibilitas dan tipe kembaliannya.
+
+% 0 1 0 0135889d22ade2f6122d7e8f003b04e2
+
+% 0 1 0 1a7f5b8a8c552b5613d371e713128fbc
+
+@ 0 1 0 02181b95065d318309a58a6ffe260739
++   entry .advanced   `-Xno-call-assertions` dan `-Xno-param-assertions`
+
+% 1 1 0 043bab3c655062bd197c926855e1327c
+
+@ 0 1 0 134ab047d016d9801ddecf536b78cec1
++         Membuang asersi pemeriksaan null yang dihasilkan Kotlin di batas-batas Java.
+
+% 0 1 0 17908a4b5e12dfcd1dcc66575ec4b398
+
+% 0 1 0 1a0c3033e491415d037468d41c778fcb
+
+@ 0 1 0 0fd7226cca69355513b826d3924127eb
++ entry .kotlincEdges   edge kompilasi Kotlin dari sebuah toolchain: `Language.Kotlin` ke `Toolchain.Universe.Classfile`
+
+% 1 1 0 03666c5dee90bcde03437f1cbd6be0d5
+
+@ 0 6 0 06ce6c02d79c947b13faf53fe31da553
++       `kotlincEdges(kotlinc)` adalah list satu edge yang membawa `Kotlinc` yang digerakkannya.
++       Hanya backend JVM yang dimodelkan: backend Kotlin lainnya menghasilkan klib, bukan universe
++       yang dikenal anthology. Alat itu, bernama `kotlinc`, memetakan kegagalan ke `Link.Error`
++       beralasan `CompilationFailed(notices)`, crash ke `CompilerCrash`, dan kompiler yang tidak
++       dapat dikonfigurasi ke `CompilerUnusable(t"kotlinc")`, seperti yang dilakukan `scalacEdges`.
++   entry .apply   list edge untuk sebuah `Kotlinc`
+
+@ 0 1 0 1918390493227b810c27fa70b8da2f66
++ entry .Js   JavaScript yang terikat pada sebuah host melalui sistem modul: satu node aplikasi per sistem modul
+
+% 1 1 0 0db2eba1395ed8cb082e49799c0f9b18
+
+@ 0 6 0 0a051d80803107960abbcbaaae692022
++       `anthology.Js(module)` adalah node aplikasi dengan id `js-<module>`: `js-es`,
++       `js-commonjs`, atau `js-script`. Sistem modul adalah bagian dari kontrak pengikatan artefak
++       — cara browser atau Node mengimpornya — sehingga ia menjadi bagian dari identitas node, dan
++       `sjsEdges()` mendaftarkan satu edge dari `Toolchain.Universe.Sjsir` ke masing-masing. Ia
++       **tidak diekspor** ke payung `soundness`, yang `Js`-nya adalah antarmuka fungsi asing
++       JavaScript milik xenophile, sehingga di bawah `import soundness.*` ia ditulis dengan nama
++       terkualifikasi penuh.
+
+% 2 1 0 0d35a7d8064a1c1e0b2a0cb386582f98
+
+% 3 1 0 1f7ea5757a18c4610670bb5bb4981d2e
+
+% 4 1 0 0d5e05c12c1f8f9c009e16238076ee13
+
+% 0 1 0 1bc8d57a04c1106e0b61a1636064a80d
+
+% 0 1 0 140ef1e2dd2707971cd4e37397ce2ec7
+
+% 0 1 0 0f7b9cbb0c6861720516a96c21bd10f2
+
+% 1 1 0 14df9a5774f4236b171030482a398140
+
+@ 0 1 0 18e22391882df3ea0bbda5bff09032dd
++       Penautan menulis `main.js` ke dalam direktori output.
+
+% 1 1 0 0515e646812691f40e2d0ba214d69d5e
+
+% 1 1 0 0301c32cf39f804b0cc759f053f89720
+
+@ 0 1 0 1ad1d878602b19a21572fc6ccbfb8dc0
++   entry .Module   cara host JavaScript mengonsumsi artefak: `Es`, `CommonJs`, atau `Script`
+
+% 1 1 0 03385c8ce38673f502bb2f048372f7ab
+
+@ 0 4 0 14bae4edd1ed65b30c934d3f5c0926ee
++         Modul ECMAScript (`ModuleKind.ESModule`), modul CommonJS, atau skrip biasa tanpa sistem
++         modul, dengan `#id` berturut-turut `es`, `commonjs`, dan `script`.
++     entry #id   nama sistem modul di dalam id node
++   entry #module   sistem modul tempat artefak itu terikat
+
+@ 0 1 0 1236a68738406caa07cdb84801cc3e5e
++ entry .Wasi   artefak WebAssembly mandiri yang terikat pada sebuah versi antarmuka WASI: satu node per versi
+
+% 1 1 0 124612397eba8e39109932e3b972f350
+
+@ 0 9 0 04fcacad43d66c8b1a4929d8023ba584
++       `Wasi(version)` adalah node aplikasi yang id-nya adalah id versi itu: `wasip1`, `wasip2`,
++       atau `wasip3`. Generasi WASI adalah node yang terpisah karena menentukan ABI artefak, dan
++       hanya `Wasi(Wasi.Version.Wasip2)` — `.wasm` model komponen yang import dan ekspornya
++       dideskripsikan oleh WIT — yang memiliki edge yang menghasilkannya, `sjsEdges.wasi()`,
++       sehingga meminta `Wasip3` memunculkan `NoPath`, alih-alih diam-diam menghasilkan sesuatu
++       yang lain. Edge komponen memiliki dua prasyarat selain linker, keduanya berupa given:
++       `WasiToolchain`, yang hanya dapat diperoleh dengan memeriksa keberadaan `wasm-tools` dan
++       `wit-bindgen`, dan `.World` yang menyebutkan direktori WIT dan world yang menjadi acuan
++       penautan. `ociEdges()` kemudian membungkus komponen itu sebagai `OciImage`.
+
+% 2 1 0 0b3e84c7f5dda4bf0c889e325e4943ba
+
+% 3 1 0 1454b3b135130d700f9dc029e296445c
+
+% 4 1 0 0ff1f4abffce8ff4064b60a5e71a6f68
+
+% 5 1 0 159c5a0c54af082d1b85a928ffa1d9ba
+
+% 6 1 0 1dfd8ba93a9459c71ef95f2db2b3371b
+
+% 7 1 0 0c734a29e59d2dad0270c85bd7d3678c
+
+% 8 1 0 18d5111c1da4e49116589682b07c4089
+
+% 9 1 0 05af5dae904ba1d41e48a42b21ba31a6
+
+% 10 1 0 0f9161bd2106353b1a7ab675208835fe
+
+% 11 1 0 1196deea3e4945411afc460f955d5c92
+
+% 13 1 0 1812610f7f7e4eda05dffab9f575f2e8
+
+% 14 1 0 0c0486d77c2100981ed89de5330d1704
+
+% 15 1 0 0838618d37e1bcfc01635435c698465f
+
+% 2 1 0 0fc76cbee0fddc1c07b6d44ad3f7fb1d
+
+% 0 1 0 173acea7d21a48540263d311d6ea9723
+
+% 2 1 0 0f2bcc40d72629210c7921626be0bc0f
+
+% 0 1 0 0706d703b369efe007f6ce6753230a7b
+
+% 0 1 0 0a9f3345381fcd6c1d6612e81aa7de47
+
+% 1 1 0 1393f7b0e32f1b1412bab4d78faa981a
+
+@ 0 1 0 187d74bcb70b33c01ed5267ed1e693a6
++       Penautan menulis `main.wasm` ke dalam direktori output.
+
+% 0 1 0 01df9b0199fe9ff80d02db4267fb0dd1
+
+% 1 1 0 1d49d89da07772651c1010ed054e1297
+
+% 1 1 0 0af70cba11ea949d165527ce1a33b860
+
+@ 0 1 0 1f0255ee3447163d04ee71d0a8894ef2
++   entry .Version   generasi-generasi WASI: `Wasip1`, `Wasip2`, `Wasip3`
+
+% 1 1 0 16bccbfaa50ffced1aab2af39a4cbb92
+
+@ 0 5 0 0a09e5465eb478130f445191152d5288
++         `wasip1` (0.1) adalah ABI syscall datar bergaya libc pada modul inti; `wasip2` (0.2)
++         adalah model komponen, dengan import dan ekspor yang dideskripsikan oleh WIT; `wasip3`
++         (0.3) menambahkan asinkroni native. `#id` adalah namanya dalam huruf kecil.
++     entry #id   `wasip1`, `wasip2`, atau `wasip3`
++   entry .World   definisi WIT yang menjadi acuan resolusi penautan komponen: direktori paket dan nama world
+
+% 1 1 0 1760cfc3b83a415703df5a92bab9694e
+
+@ 0 7 0 0316d4a1abdcc6750b982b796da2577f
++         `Wasi.World(directory, world)`: direktori itu memuat paket `.wit` (dengan dependensinya di
++         bawah `deps/`), dan `world` menyebutkan world yang akan ditautkan. `sjsEdges.wasi()` dan
++         `ociEdges()` keduanya menerimanya sebagai given; alat OCI membaca import dan ekspor world
++         itu dari berkas-berkas `.wit` tingkat atas di direktori tersebut untuk mendeskripsikan
++         artefak.
++     entry #directory   direktori paket `.wit`
++     entry #world   nama world yang akan ditautkan
++   entry #version   generasi WASI tempat artefak itu terikat
+
+@ 0 1 0 06536cac64b15db211a7eedc8d88fc26
++ entry .WasiToolchain   bukti bahwa `wasm-tools` dan `wit-bindgen` terpasang, yang hanya diperoleh dengan pemeriksaan
+
+% 1 1 0 044acdc13e78da3a1d56a907cc9a2f3c
+
+@ 0 6 0 04ef5782cc725d331c0671bbf49ed3d6
++       Penautan komponen WASI memanggil `wasm-tools` dan fork scala-wasm dari `wit-bindgen` melalui
++       shell; nilai `WasiToolchain` adalah bukti bahwa keduanya ada, dan satu-satunya cara
++       membuatnya adalah `.apply`, yang menjalankan masing-masing dengan `--version`.
++       `sjsEdges.wasi()` menerimanya sebagai given, sehingga edge komponen yang perkakasnya tidak
++       ada tidak dapat dikonstruksi, dan alat yang hilang ditemukan ketika toolchain dirangkai,
++       bukan ketika penautan gagal.
+
+% 2 1 0 18078f920668209c0cca14d92e102920
+
+% 3 1 0 10c3348e3e9438ba0195d77fd56cb250
+
+% 4 1 0 11fa46ffa0a347eb1ae8c83ff3fa815f
+
+% 5 1 0 13434c5ce15232fd0e8313214657337d
+
+% 6 1 0 109eb3f980258a0c072c878d2f238e6a
+
+% 1 1 0 13411c2f830bff2c0178e813bb4a80c0
+
+% 1 1 0 06c49b41b7bd78ba0d73dfde718821dd
+
+% 2 1 0 0bcfe51d22bdc3c70444b66095f0ae3e
+
+% 1 1 0 0ff29296da0278f90c768ad642e19c30
+
+@ 0 5 0 09c280bd037e366a0078fb412ce435f6
++   entry .apply   memeriksa keberadaan `wasm-tools` dan `wit-bindgen`, memunculkan `Toolchain.Error` jika salah satunya hilang
++       Menjalankan `<tool> --version` melalui guillotine dengan `WorkingDirectory` dan
++       `Environment` dalam cakupan — sediakan lingkungan yang harus diwarisi proses-proses itu
++       (`environments.javaBaseEnvironment`, atau milik CLI sendiri) — dan memunculkan
++       `Toolchain.Error` yang menyebutkan alat pertama yang tidak keluar dengan sukses.
+
+@ 0 6 0 0c69a16fd9c08f031fb92f2eb2f2f86a
++ entry .Wasm   modul WebAssembly inti dengan perekat JavaScript, terikat pada host JavaScript
++     `anthology.Wasm` adalah node aplikasi dengan id `wasm`, yang dijangkau dari
++     `Toolchain.Universe.Sjsir` melalui `sjsEdges()`: backend WebAssembly dari linker Scala.js,
++     yang dihasilkan sebagai modul ES2022 yang dimuat browser atau Node beserta perekatnya. Ia
++     **tidak diekspor** ke payung `soundness`, yang `Wasm`-nya adalah milik xenophile, sehingga
++     ia ditulis dengan nama terkualifikasi penuh. Penautan menulis `main.wasm` ke dalam direktori
++     output, dan tidak memerlukan perkakas native.
+
+@ 0 1 0 18f8eea5c8ff2274036495f9a8db0057
++ entry .linkerOptions   pengaturan untuk setiap format yang dihasilkan linker Scala.js: pemeriksaan IR, source map, versi ES, optimizer
+
+% 1 1 0 0e2586ab2d0d22c007ccde59a9366c08
+
+@ 0 3 0 0c96d05de824786200d190e98f58c643
++       Masing-masing adalah `Toolchain.Setting` yang ditujukan kepada `anthology.Js` (sistem modul
++       apa pun), `anthology.Wasm`, dan `Wasi` sekaligus, yang menyunting `StandardConfig` milik
++       linker; pada path yang tidak menghasilkan satu pun dari format itu, ia ditolak sebagai
++       `InapplicableSetting`.
+
+% 2 1 0 007378b96c5128020a470a0f2fd273e8
+
+% 3 1 0 1cfa81cd1a7ac20c0775f8b4e8ddcc70
+
+% 0 1 0 0d750b2488aff2ab068ad399cb99ad80
+
+% 1 1 0 0e1c81840a1c5c411049f52646bde49b
+
+@ 0 3 0 0c7c61612752ee761b1201482d0889da
++   entry .checkIr   memeriksa IR sebelum penautan
++   entry .sourceMaps   menghasilkan source map
++   entry .esVersion   versi ECMAScript yang dihasilkan: `es2015` hingga `es2022`
+
+% 1 1 0 07ca1544701be734075b827121d7145b
+
+@ 0 10 0 0c45db5389ef3a310452b22616a659eb
++         Satu pengaturan per versi, misalnya `linkerOptions.esVersion.es2020`.
++     entry .es2015   menargetkan ECMAScript 2015
++     entry .es2016   menargetkan ECMAScript 2016
++     entry .es2017   menargetkan ECMAScript 2017
++     entry .es2018   menargetkan ECMAScript 2018
++     entry .es2019   menargetkan ECMAScript 2019
++     entry .es2020   menargetkan ECMAScript 2020
++     entry .es2021   menargetkan ECMAScript 2021
++     entry .es2022   menargetkan ECMAScript 2022
++   entry .optimize   apakah optimizer linker dijalankan: `none` atau `fast`
+
+% 1 1 0 1586c85452763e27089495ba105e51a6
+
+@ 0 3 0 133a72a0422d88ba130a1fc7647bc00b
++         `fast` mengaktifkan optimizer, `none` menonaktifkannya.
++     entry .none   menonaktifkan optimizer
++     entry .fast   mengaktifkan optimizer
+
+@ 0 1 0 042497b0dd1f31710303171d74272a03
++ entry .sjsEdges   edge penautan Scala.js: `Sjsir` ke setiap sistem modul JavaScript, ke Wasm browser, dan ke komponen WASI
+
+% 1 1 0 08e26b4e96dbb84b1d27032bee39a8bb
+
+@ 0 8 0 196f3c65b47a140f199e0fc05522d714
++       `sjsEdges()` mendaftarkan empat edge dari `Toolchain.Universe.Sjsir`: ke `anthology.Js` di
++       bawah sistem modul ES, CommonJS, dan skrip, serta ke `anthology.Wasm`; `.wasi()` menambahkan
++       edge kelima, ke `Wasi(Wasi.Version.Wasip2)`, dan hanya ada jika diberi `WasiToolchain` dan
++       `Wasi.World`. Semuanya menggerakkan linker Scala.js — pustaka JVM yang dibundel bersama
++       `anthology.link` — atas direktori emisi serta direktori dan JAR dari classpath-nya, dengan
++       setiap `EntryPoint` sebagai module initializer yang memanggil `main`-nya, dan menulis
++       `main.js` atau `main.wasm` ke dalam direktori output. Pesan-pesan linker dicatat sebagai
++       `LinkEvent.Message`, dan linker yang melempar eksepsi memunculkan `Link.Error` beralasan
++       `Failed`.
+
+% 2 1 0 09950cd73ece48d91cc1cb447ade211a
+
+% 3 1 0 1f6ad6b27373de550f11c1db77948e2f
+
+% 4 1 0 0365aeac3507a6f10c671b41715e523f
+
+% 5 1 0 08d0f6eec37514d411f76688e803b0a2
+
+% 6 1 0 1478fa0495fa36b31c63bf3ad18fd426
+
+% 7 1 0 1c312cb0f74036941101499c7aaa8928
+
+% 8 1 0 1ee505ede02156d40454c60d26af40c1
+
+% 9 1 0 0594ba8d92785a2a0166f172a906de54
+
+% 10 1 0 0bd4f900fd22eff410dbc761957a4720
+
+% 11 1 0 028db6dd818a611f02086418a5df7d9c
+
+% 13 1 0 046bda7d69379c6e042182eca19b0b7b
+
+% 14 1 0 15f644ed3b9882061d807f781061d502
+
+% 15 1 0 057f61a0828ef8821a556a2824be23a0
+
+% 17 1 0 1104c9493e5291860269a1cbf5be6b98
+
+% 0 1 0 1197124d30dc6c8701da11dbd65fc0f8
+
+% 1 1 0 047557205e0ab89316217463217eb8fe
+
+% 0 1 0 1c598954c37840ba068bb7ac2f6eae57
+
+% 0 1 0 123e0a0d3a912afe01385c2356406d25
+
+% 1 1 0 032971743b99eca21bafd3b79431a0a9
+
+% 0 1 0 1789d1c554ac11ac00fa6fc5f8bfeab2
+
+% 1 1 0 0bb531d181b1ba66043e393cfc170988
+
+% 2 1 0 0a3aed749845f9c90bc07702faffad22
+
+@ 0 3 0 08efa8b57538dabe1817abbbc62ce005
++       Emisi itu harus telah dikompilasi dengan `-scalajs` (sebuah `Scalac` yang diubah targetnya
++       ke `Toolchain.Universe.Sjsir`) terhadap JAR runtime Scala.js; kompilasi classfile tidak
++       memiliki path ke node mana pun di antara ini.
+
+% 1 1 0 0441521a9904ac01180a14fec8344a97
+
+% 1 1 0 011597c60a4f988d0cce026fd83b0561
+
+@ 0 7 0 030959eae3bec77b1576b38a1390db5a
++   entry .apply   empat edge yang tidak memerlukan perkakas native: tiga sistem modul JavaScript dan Wasm browser
++       Alat masing-masing dinamai menurut id node-nya (`js-es`, `js-commonjs`, `js-script`,
++       `wasm`), dan edge Wasm menetapkan ES2022 serta backend WebAssembly.
++   entry .wasi   edge ke `Wasi(Wasip2)`, jika diberi `WasiToolchain` yang telah diperiksa dan `Wasi.World`
++       Mengonfigurasi linker untuk modul `WasmComponent` terhadap direktori WIT dan nama world dari
++       world itu; penautan menjalankan `wasm-tools` dan `wit-bindgen` sambil berjalan. Penautan
++       WASI yang perkakas native-nya tidak ada tidak dapat diekspresikan, karena given-nya tidak
++       dapat dibuat.
+
+@ 0 1 0 13967596cd0f90621df76f8cfc7fc8e1
++ entry .Bundler   classpath aplikasi yang sedang berjalan, dan perakitan JAR dari sebuah classpath
+
+% 1 1 0 153a416b051266e705726a171d5202dc
+
+@ 0 4 0 04b03cbf26fc0f1b01388f21c0f2a684
++       `.applicationClasspath` adalah classpath tempat program yang sedang berjalan dimuat. Rig
++       staging yang harus memasukkan classpath berjalannya sendiri ke dalam JAR yang dihasilkannya
++       memasangkannya dengan output terkompilasinya sebagai `Deliverable.Emission` dan mengemas
++       keduanya melalui edge `Artifact.Jar`, sehingga JAR itu membawa eksekutor dan dependensi rig
++       itu sendiri:
+
+% 2 1 0 1fe60bc9ddc7112f12749338fef1defe
+
+% 3 1 0 04e0fa1308b32d0c1ddb563095857ddc
+
+% 4 1 0 09c25b0a37ed7917185ffd2ca28549c5
+
+% 5 1 0 12974115ea32b0c90a700bc2c3167bd0
+
+% 6 1 0 1d710eb5a6126874062951bbd695b6fc
+
+% 7 1 0 0a482b5b279372d60144814f35526198
+
+% 8 1 0 0a10037415fdb3750d742bebb9bda887
+
+% 9 1 0 06950b3ae6f7ce65155ea9428eeb96ce
+
+% 10 1 0 0645438ca7b7cbcb023bab3bb4594a08
+
+% 11 1 0 14d7775b913c8fde0297217f53f7c2dc
+
+% 0 1 0 07b49c87e2f5febb021c779dfd9946ec
+
+% 1 1 0 0764c51678fcf8411684a59902ff8044
+
+% 0 1 0 01638f983ab43bc51bcbf9078bdfa268
+
+% 1 1 0 1f2638d8a9695fa902d9414c3e89f32d
+
+% 1 1 0 186f7a4c1ef85c2d173df45010f39b65
+
+% 0 1 0 118c04c921b2c40a0f022775153749bc
+
+% 0 1 0 12afd83aa5bd02d617bd439a2e0be8da
+
+% 0 1 0 0a284ee05bbf4d0d0a6ffe8419d21326
+
+% 1 1 0 0f06efa503abc2c8011c11a72f56e148
+
+@ 0 13 0 1bf641e5a96f6eaf178537965afb2d3a
++       `.assemble` adalah perakitan JAR yang dijalankan alat-alat `jarEdges`, untuk alat yang
++       mengemas classpath miliknya sendiri.
++   entry .assemble   menulis JAR berisi segala sesuatu di sebuah classpath, dengan `Main-Class` jika diberikan
++       Berkas-berkas dari entri direktori ditambahkan, tanpa `MANIFEST.MF` atau
++       `plugin.properties` apa pun, dan entri-entri dari entri JAR dihasilkan ulang apa adanya,
++       tanpa manifest-nya; jika dua entri memiliki path yang sama, yang pertama dipertahankan.
++       Manifest mencatat `Created-By: Soundness`. Inilah yang digunakan edge `Shrunk.Jar` milik
++       `Abscission` untuk mengemas sebuah dunia tertutup.
++   entry .applicationClasspath   classpath aplikasi yang sedang berjalan, dibaca dari classloader-nya sendiri
++       `LocalClasspath.of(Classloader[Bundler.type])`: diintrospeksi dari classloader yang memuat
++       kelas ini — miliknya sendiri, bukan context loader milik thread, yang mungkin diwarisi
++       thread dalam pool dari apa pun yang berjalan lebih dulu — dengan cadangan ke properti
++       `java.class.path`. Di bawah host seperti runner tes, yang mengisolasi kode dalam
++       `URLClassLoader`, inilah classpath tempat kode itu sebenarnya berasal.
+
+@ 0 1 0 07ba521275f264d2103473d2d2f581b6
++ entry .Library   JAR berisi output kompilasi satu universe yang belum ditautkan, untuk perakitan hilir: satu node per universe
+
+% 1 1 0 117511d71a01e9691c09d5adc0c9ad0a
+
+@ 0 7 0 0cf0490c80d308400e0aef957f16370e
++       `Library(universe)` adalah node aplikasi dengan id `library-<universe>`
++       (`library-classfile`, `library-sjsir`, `library-nir`), yang dijangkau dari universe-nya
++       melalui `jarEdges()`. Ia hanya mengemas output kompilasi itu sendiri — classfile, dan
++       `.sjsir` atau `.nir` apa pun di sampingnya, beserta TASTy-nya — bukan classpath, dan tidak
++       mencatat entry point, sehingga entry point diabaikan. Universe sebuah pustaka harus cocok
++       dengan universe kompilasinya:
++       `Toolchain(jarEdges()).path(Toolchain.Universe.Sjsir, Library(Toolchain.Universe.Nir))`
++       memunculkan `NoPath`.
+
+% 2 1 0 16e9056b76e4370d0251a9f1eebe27eb
+
+% 3 1 0 17cadf9b1c6d44a109243ba4d7260435
+
+% 4 1 0 05e85d2d73b7bf3f1a504d9bdea43451
+
+% 5 1 0 1778f9899950ea9c0c59be29a85f5f6b
+
+% 6 1 0 13bd2161fc24b9780a19ff1c9b06367e
+
+% 7 1 0 028f11721d9029e808784a2707f828c3
+
+% 8 1 0 15a2800451b0bbf903587afd5ebd515a
+
+% 9 1 0 04544301dfc12c400762e8ed19697ba8
+
+% 10 1 0 1d6d0fd17d385df306d53f3626c71d62
+
+% 11 1 0 09989d124070c51317f59e53677f359f
+
+% 13 1 0 1a21405f6824d7ea154d33bed1150769
+
+% 14 1 0 15a89684197114d309e5da2f373713cb
+
+% 15 1 0 124690bcc2f59df1137ac59aa6f5e25e
+
+% 17 1 0 07fd7187ea7c844015cc2d058ae013e8
+
+% 1 1 0 11f0948af202fa07109b1b6459c0d691
+
+% 0 1 0 096e0943ddaa4bb7149c5cb43aa3b593
+
+% 1 1 0 08c544500e7b060e0ac8f293d45de9dd
+
+@ 0 1 0 14377d3b2acdaaf003d9a367743773cd
++       JAR itu dinamai `main.jar` kecuali `jarOptions.name` menyatakan lain.
+
+% 0 1 0 1cec89d1243fcb9b169636d0d7d4d79e
+
+@ 0 1 0 0b1b40c9fed912aa0111e943b868c620
++   entry #universe   universe yang output-nya dikemas pustaka itu
+
+@ 0 1 0 04ee5ffa084c3fb30b4a260bffa06063
++ entry .jarOptions   pengaturan untuk edge pengemasan JAR
+
+% 1 1 0 090cf8392815041f112cd46e935df412
+
+@ 0 4 0 0497ba20bf0e983d0f6246548967ff02
++       Hanya nama berkas: `jarOptions.name(t"app.jar")`, yang ditujukan kepada `Artifact.Jar` dan
++       setiap node `Library` sekaligus.
++   entry .name   nama berkas JAR di dalam direktori output, untuk node `Artifact.Jar` dan `Library`
++       Bawaannya adalah `main.jar`.
+
+@ 0 1 0 0eab1549de9b18f506ce10d231d68770
++ entry .jarEdges   edge pengemasan JAR: `Classfile` ke `Artifact.Jar`, dan setiap universe ke `Library`-nya
+
+% 1 1 0 1988fc767d6de20d0df8951a61e78924
+
+@ 0 4 0 00af02d6e73085da07abd85be017640a
++       `jarEdges()` mendaftarkan empat edge, tanpa memerlukan alat eksternal: dari
++       `Toolchain.Universe.Classfile` ke `Artifact.Jar`, dan dari masing-masing
++       `Toolchain.Universe.Classfile`, `Toolchain.Universe.Sjsir`, dan `Toolchain.Universe.Nir` ke
++       `Library`-nya. Pengaturan kedua alat adalah nama berkas JAR (`jarOptions.name`, bawaan
++       `main.jar`).
+
+@ 0 8 0 1a63ac3969cb0a180d577e25c6a6709c
++       Alat `jar` membundel direktori emisi *dan seluruh classpath*: berkas-berkas dari entri
++       direktori ditambahkan (tanpa `MANIFEST.MF` dan `plugin.properties` apa pun), entri-entri dari
++       entri JAR dihasilkan ulang kata demi kata tanpa kompresi ulang (tanpa manifest-nya), dan
++       duplikat berdasarkan path dibuang, dengan kemunculan pertama yang menang. Manifest mencatat
++       `Created-By: Soundness` dan, dari satu-satunya `EntryPoint`, `Main-Class`; tanpa entry point,
++       JAR yang dihasilkan tidak memilikinya, dan dua entry point memunculkan `Link.Error` beralasan
++       `ManyEntryPoints`. Alat `library` hanya membundel direktori emisi dan mengabaikan entry
++       point. Kesalahan zip, path, I/O, pemotongan, atau nama berkas adalah `Link.Error` beralasan
++       `Packaging(detail)`.
+
+% 2 1 0 06ae6aa21f20d4ec14230f24075f6b29
+
+% 3 1 0 0fd18477968c7b5011f9ab9ebdace48b
+
+% 4 1 0 189c7090aeb4c3d8174ebe8de867a05e
+
+% 5 1 0 0eebdb8945ab2d07080779228ea71f3e
+
+% 6 1 0 11f051931f8a21700bd16814b0072a93
+
+% 7 1 0 0f43cafaee83905c0dff34e268a9abe7
+
+% 8 1 0 0fd86d7901f0b1fd1b271e52df127bca
+
+% 9 1 0 0a04dce752762fd70c752fb52f645460
+
+% 10 1 0 111a7a24d6feb30c0fa3dcb62fdfa083
+
+% 11 1 0 0a46608ea85c752d0f29f4fbac3e4897
+
+% 13 1 0 007373394c52e7cd06c2f14f29e41f19
+
+% 14 1 0 086359f581a047a217bb321c863947c6
+
+% 15 1 0 0389e371f7b81d4f0d98ab8caae4a7bb
+
+% 17 1 0 00c51760eacfe38911a3e05f2b3b53a3
+
+% 0 1 0 165e8320bf514c191a1a632c353fbd0b
+
+% 0 1 0 0ed71cad938583411afa0ce138c15c66
+
+% 0 1 0 0faa226560b3b74e1e3f99ff2c58b073
+
+% 0 1 0 08b2e678e0a1abe814cbcc7be90aa66f
+
+% 0 1 0 0f8ef6146b4cfe1c1d49a35b925e467c
+
+% 0 1 0 0538c36499e1c6570dc20ea1101da6d7
+
+% 0 1 0 140613f9e197d9fb19742eb448593864
+
+% 0 1 0 0359070cdf2df9d91c3be443d38d4fd9
+
+% 0 1 0 035b50401f34660801f276a741fabdf6
+
+% 1 1 0 1b7f2c844e9b462e02819ddcd4b8a7ba
+
+% 0 1 0 1911e334ae3c39740d91dd26202ab949
+
+% 0 1 0 13101da96eb979a707021a417c83f6dd
+
+@ 0 1 0 06dbef78737e1a3f125296533afccad5
++   entry .apply   keempat edge pengemasan
+
+@ 0 1 0 10869736d71f52c8089d00c96af44ecb
++ entry .nativeOptions   pengaturan untuk biner native: garbage collector, mode build, dan optimisasi waktu penautan
+
+% 1 1 0 08993f36b5b4e7a1021bc7033d5f064f
+
+@ 0 3 0 02595b06027c37ef0a066022870941e1
++       Masing-masing adalah `Toolchain.Setting` yang ditujukan kepada setiap node `Artifact.Binary`,
++       yang menyunting `NativeConfig` milik Scala Native; pada path yang tidak menghasilkan biner,
++       ia ditolak sebagai `InapplicableSetting`. Bawaannya adalah `gc.immix`, `mode.debug`, dan
++       `lto.none`.
+
+% 2 1 0 0c10c8a751f3d8c209b78b889e3a7c8c
+
+% 3 1 0 161d2682437c9ea9099aa00374185e77
+
+% 0 1 0 15b1b6d6d33272a31b760a8bfd0f2891
+
+% 1 1 0 000584194cc5388c031318a4973d7eae
+
+@ 0 1 0 1b139e8f2e5373341eb3a8c4d350aa7e
++   entry .gc   garbage collector: `immix`, `commix`, `boehm`, atau `none`
+
+% 1 1 0 01e04f0c123121261dbd9cf97c59525c
+
+@ 0 7 0 00f63babad12178b1fe3f5ee2e669637
++         Immix adalah bawaannya; Commix varian konkurennya; Boehm collector konservatif; `none`
++         mengalokasikan tanpa mengumpulkan.
++     entry .immix   collector Immix (bawaan)
++     entry .commix   collector Commix yang konkuren
++     entry .boehm   collector konservatif Boehm
++     entry .none   tanpa garbage collection
++   entry .mode   mode build: `debug`, `releaseFast`, atau `releaseFull`
+
+% 1 1 0 0019bb1bf6e9a8011cc8ffab9f09a91f
+
+@ 0 6 0 0646b067fd2a6bf40ee550caaaa240d2
++         `debug` adalah bawaan dan paling cepat ditautkan; mode-mode rilis melakukan optimisasi,
++         `releaseFull` paling agresif.
++     entry .debug   build debug (bawaan)
++     entry .releaseFast   build teroptimisasi, yang mengutamakan waktu penautan
++     entry .releaseFull   build yang teroptimisasi sepenuhnya
++   entry .lto   optimisasi waktu penautan: `none`, `thin`, atau `full`
+
+% 1 1 0 15811db183f7e8f90872c709bfdb07f2
+
+@ 0 2 0 14e9944b7dc9adb50ed58674590fb6f1
++         `none` adalah bawaannya.
++     entry .none   tanpa optimisasi waktu penautan (bawaan)
+
+% 0 1 0 09c538363fd3780f09b45c87c65f9491
+
+@ 0 1 0 005240dd54a2946c066573ac1a3a823e
++     entry .full   LTO penuh
+
+@ 0 1 0 022a9ddfe7bff2940b033583c07203ef
++ entry .nativeEdges   edge penautan native: `Nir` ke `Artifact.Binary` per target triple, melalui `clang`
+
+% 1 1 0 1e7648fc9b6334711340525abb644fae
+
+@ 0 9 0 10a48d7032423c9c09bab3c53935d96a
++       `nativeEdges(triples*)` memeriksa sekali keberadaan `clang` dan `clang++` di `PATH` (dengan
++       `WorkingDirectory` dan `Environment` dalam cakupan), memunculkan `Toolchain.Error` jika
++       salah satunya hilang, dan mendaftarkan satu edge dari `Toolchain.Universe.Nir` ke
++       `Artifact.Binary(triple)` untuk setiap triple yang diberikan — atau untuk triple milik host
++       build sendiri, `Toolchain.Triple.host`, jika tidak ada yang diberikan. Alat itu
++       menggerakkan build Scala Native (dibundel bersama `anthology.nir`) atas direktori emisi dan
++       classpath-nya, memerlukan tepat satu `EntryPoint` sebagai kelas main biner (jika tidak,
++       `NoEntryPoint`), dan menulis biner, bernama `main`, di bawah direktori output. Target di
++       luar host build memerlukan toolchain C dan sysroot yang mampu melakukan kompilasi silang ke
++       target itu.
+
+% 2 1 0 0239b20b6c7644e40dd9218a2189e004
+
+% 3 1 0 166fa80b43decaa814793d1281e07b8e
+
+% 4 1 0 0e9ae7c6e883e245045dea4d0ad7e7bc
+
+% 5 1 0 1d29fb912dedb8f709fead2e6ed10c19
+
+% 6 1 0 0656b988d84cbb66036367ebd991f803
+
+% 7 1 0 0448eea319bd00980febfc8df06b9067
+
+% 8 1 0 031f24a4c2a2d9600247237ae496dfc2
+
+% 9 1 0 1fb956e875c41842167b96b7c693d44f
+
+% 10 1 0 0a2450bb637785ca05559ca917d0726e
+
+% 11 1 0 1e4aeb2c31b418a503ac450c11407dc9
+
+% 13 1 0 1f39ff01853858551154f2ff87ff9d92
+
+% 14 1 0 04aeb66afa14d2901159cd1846ffc2d4
+
+% 15 1 0 027cd77129f8ed95102e8c9b4e723826
+
+% 17 1 0 0567596fb68aecd31e3fb0dfb554adba
+
+% 0 1 0 07e8d17aff5e42d21dca3041271ea709
+
+% 1 1 0 0787cab354a85dee03fb4c941c101051
+
+% 0 1 0 04245693ec507ffd0950c56eaeee444a
+
+% 0 1 0 046c35ab9be5442a197d41594a7d7e1c
+
+% 1 1 0 1775e012333399910e4419ed1f161df1
+
+% 0 1 0 0e2e0db736ea2e361cfe1bac711789e3
+
+% 1 1 0 034079658edf94c315584e874fbd9b25
+
+% 2 1 0 0738455bf29f29800123aa07ceadcf2c
+
+@ 0 5 0 012d9c2dccb100e50d5853d1442b11bc
++       Emisi itu harus telah dikompilasi ke `Toolchain.Universe.Nir` — sebuah `Scalac` yang diubah
++       targetnya dengan given `NirPlugin` — terhadap JAR runtime Scala Native. JAR milik kompiler
++       sendiri hanya berada di classpath kompilasi dan tidak terjangkau pada waktu eksekusi native,
++       itulah sebabnya kode yang menggunakan kompiler hanya di dalam makro tetap dapat ditautkan.
++       Build yang melempar eksepsi memunculkan `Link.Error` beralasan `Failed`.
+
+% 0 1 0 03186baae0321f3b1a71aac313e890a2
+
+% 0 1 0 1569ac098ad1c0500228f407bd013965
+
+% 0 1 0 025a4d3ac3d4f28f059fdba52f7e57f9
+
+@ 0 3 0 1d9200de069c81ec11c40347cd770762
++   entry .apply   memeriksa keberadaan `clang` dan `clang++`, lalu satu edge per triple (atau milik host)
++       Memunculkan `Toolchain.Error(t"clang")` untuk kompiler yang hilang, dan hal yang sama untuk
++       host build yang triple-nya tidak dikenali ketika tidak ada triple yang disebutkan.
+
+@ 0 1 0 1b523e83825a447909f9ba0d6515e628
++ entry .Dex   bytecode Dalvik yang terikat pada runtime Android: arsip berisi berkas `classes*.dex`
+
+% 1 1 0 006a073c21f53f680502a72e59ac7b37
+
+@ 0 5 0 0e073f86eafde74a0c95f91303565f5e
++       Node aplikasi dengan id `dex`, yang dijangkau dari `Toolchain.Universe.Classfile` melalui
++       `dexEdges()`: arsip zip, `main.dex.jar`, berisi `classes.dex`, `classes2.dex`, …, yang
++       dikonsumsi langsung oleh ART dan `DexClassLoader`, dan merupakan node antara pada path dari
++       classfile ke `Apk`. DEX tidak membawa metadata entry point — ART diberi tahu kelas main-nya
++       pada saat invokasi — sehingga edge itu mengabaikan entry point.
+
+% 2 1 0 1fcfa66b728cbdea0e52aae384d01b37
+
+% 3 1 0 13109ffc6140cbe81f027acee0223095
+
+% 4 1 0 1f6cc53a892985d507e4d02932dd80e2
+
+% 5 1 0 1692a6ac044145ab04bedd561d124a2d
+
+% 6 1 0 057fa0f5ce524f5c1ce5e2da81b6b1aa
+
+% 7 1 0 0a8ada0cc023ff4a07f8eec598f3806a
+
+% 8 1 0 17734aadd44a23291b51e9bc94c330bf
+
+% 9 1 0 01d2e126a2d19fde1c948bbcecfff95e
+
+% 10 1 0 165c66ba389897ae05b4278704b1f55b
+
+% 11 1 0 1e5804a98de5530c0d47a362d4520024
+
+% 13 1 0 1be66225120533a0104d1a38c18c9019
+
+% 14 1 0 18bf729c41026e1705b6c42259137467
+
+% 15 1 0 06ed58e649963c87106dcfdf395462a1
+
+% 17 1 0 1117892636e60f810355932a90b8782a
+
+% 0 1 0 098db4a3821f2b610ba3fd8f0871b515
+
+% 1 1 0 017c9008e601cd8d030458ed39a99413
+
+@ 0 4 0 1e090e5e8f0b51f103705ca01eeea97b
++       Output Scala 3 dapat di-dex dengan bersih: kompiler menghasilkan berkas kelas Java 17 dengan
++       lambda sebagai `invokedynamic` tetapi tanpa `ConstantDynamic` dan tanpa atribut nest,
++       sehingga area desugaring D8 yang paling lemah tidak tersentuh, dan level API 26 tidak
++       memerlukan stub platform. Pustaka yang memerlukan Panama atau `java.net.http` tidak memiliki
++       runtime Android untuk dijalankan, baik di-dex maupun tidak.
+
+% 0 1 0 0f17ba6deae1df1d1cf5c283842675f7
+
+% 0 1 0 014cba2b91456dfd0d24eb0c054c3d40
+
+% 1 1 0 19ac69457fda358d07014d1b2b4262b2
+
+@ 0 1 0 1ed49d5448edfba41ca2ae1673969c05
++ entry .dexOptions   pengaturan untuk dexing: level API minimum, stub platform, dan mode D8
+
+% 1 1 0 0e9a0f570f4b35d70503943ebe1bc02b
+
+@ 0 10 0 1b290876090ae54306943d421e5dc154
++       Masing-masing adalah `Toolchain.Setting` yang ditujukan kepada node `Dex`. Bawaannya adalah
++       level API 26, mode debug, dan tanpa stub platform. `apkOptions.minApi` menetapkan level itu
++       pada `Dex` dan `Apk` bersama-sama, yang sebaiknya diutamakan oleh build APK.
++   entry .minApi   level API Android terendah tempat output harus berjalan (bawaan 26)
++       Level yang lebih rendah mengharuskan D8 melakukan lebih banyak desugaring. Level di bawah 24
++       tidak memiliki metode antarmuka default native, yang dihasilkan Scala 3 untuk anggota trait,
++       sehingga level itu juga menuntut `.platform` sebagai acuan desugaring.
++   entry .platform   stub platform dari Android SDK, `platforms/android-<n>/android.jar`
++       Hanya diperlukan di bawah level API 24, atau ketika program merujuk ke tipe-tipe platform.
++   entry .mode   mode kompilasi D8: `debug` atau `release`
+
+% 1 1 0 032d98201509390300c6e5c43702d6f1
+
+@ 0 1 0 1d9c1f196eec60de175e800e966b1ebd
++         `debug` adalah bawaannya.
+
+% 0 1 0 1d200bd92bb5c9621abe8079fee536c0
+
+% 0 1 0 09388589ab85e056158d4cd7e0bdd0b5
+
+@ 0 1 0 168feab37582220e1b4eef91d4b05435
++ entry .dexEdges   edge dexing: `Classfile` ke `Dex`, yang menggerakkan D8 milik R8 melalui API-nya
+
+% 1 1 0 119be04b14d9607d095b51f74ed3a7d3
+
+@ 0 7 0 1047cf8a9d54bec0073945ee1d33e1e5
++       `dexEdges()` adalah list satu edge. Alat itu, bernama `dex`, memberi D8 (pustaka JVM yang
++       dibundel bersama `anthology.dex`) classfile dari direktori emisi dan seluruh classpath —
++       arsip secara utuh, direktori sebagai berkas `.class` yang dienumerasi, dengan
++       `module-info.class` dikecualikan — dan menulis `main.dex.jar` ke dalam direktori output.
++       Galat dan peringatan D8 dicatat sebagai `LinkEvent.Message` pada `warn`; run yang melempar
++       eksepsi memunculkan `Link.Error` beralasan `Failed`.
++   entry .apply   edge dexing
+
+@ 0 1 0 0413c9671a0a596b1af40918b24a550e
++ entry .Apk   paket Android yang lengkap dan dapat dipasang: kode yang di-dex, manifest biner, disejajarkan dan ditandatangani
+
+% 1 1 0 0b7211113ec574e002078a1bbb0456e8
+
+@ 0 7 0 1fce06496d08acc016bc40a6f50f95eb
++       Node aplikasi dengan id `apk`, yang dijangkau dari `Toolchain.Universe.Classfile` melalui
++       `Dex` oleh `Toolchain(dexEdges(), apkEdges())`. Alat itu mengodekan `AndroidManifest.xml`
++       biner (`Axml`), menyimpan berkas-berkas dex tanpa kompresi dan sejajar 4 byte agar runtime
++       dapat memetakannya ke memori, dan menandatangani paket dengan APK Signature Scheme v2
++       (`.Signer`) — sebuah `app.apk` yang dapat di-debug dan dipasang di emulator, dihasilkan tanpa
++       alat build Android SDK apa pun, hanya dengan sebuah keystore. Tepat satu `EntryPoint`
++       diperlukan: kelasnya adalah activity peluncur.
+
+% 2 1 0 01004cd2b2634cab008b6d159a04b555
+
+% 3 1 0 0c6afc49d79e0c4d1bb940b649bf7c27
+
+% 4 1 0 15c311c26775758217a7da513f7f893f
+
+% 5 1 0 0eb4bf06f354b7bd095f1abd328ed7a9
+
+% 6 1 0 03ce822cfe35ab151f5b8e02fd66dc12
+
+% 7 1 0 113c94e53f92564f0ed677561b2f05f8
+
+% 8 1 0 193428311f0bd814169cf1f0f667f2fc
+
+% 9 1 0 0a3a7da38de8ca1016706b7eb0273c80
+
+% 10 1 0 01dc1873ccf0e6a2011f508153dcb61a
+
+% 11 1 0 1b2022e7dd12271006ecbb44d0a37b56
+
+% 13 1 0 0861e781dd7a8f700b29461d1ca08f5b
+
+% 14 1 0 1c603d57cbe4fc74134a4993da5e8275
+
+% 15 1 0 16bedb80f046e5e2066c9acd9a6af601
+
+% 17 1 0 083fe95f978e27ec1ec64232b01b029b
+
+% 0 1 0 1c5a01f751f18f8014c111fba2522140
+
+% 1 1 0 11402526311369451d367eec63435878
+
+% 2 1 0 00b95b4e9465e67111dd6f0a75e0943c
+
+% 3 1 0 138f78d678351f8f032c7054f82788a9
+
+% 4 1 0 16c847c67cf7b63b10639613bf2c3445
+
+% 0 1 0 052e3579021c8f2615f75fe6e2e85751
+
+% 0 1 0 033c22466d29cbaa0ff54c9d3db16aeb
+
+% 0 1 0 15869da06d25118a1f2d400d9b31d798
+
+% 0 1 0 1be25ab62f899ddf00f4cc6c5cc9463b
+
+% 0 1 0 15093b90528ca58e0734f548cc901038
+
+% 1 1 0 17d19cca0c98fbc9123bc55ce559d5bf
+
+% 2 1 0 136f1ad7ff954ab404dd74d5053b4677
+
+@ 0 5 0 07187997c406ba8301cdd555bab906d8
++       Bawaan konfigurasi (`Apk.Configuration.default`) menandatangani dengan keystore debug Android
++       yang lazim, `~/.android/debug.keystore`, yang juga digunakan Android Studio; build rilis
++       menyebutkan keystore-nya sendiri dengan `apkOptions.keystore`. Arsip dex berakhir di
++       `staged/dex/` dan paketnya di `staged/app.apk`, di samping `unsigned.apk` yang menjadi asal
++       penandatanganannya.
+
+% 0 1 0 1c2781edbf4da9621482d3b491530227
+
+% 0 1 0 11a0968b570293fe010b1f16ba9f4dd6
+
+% 0 1 0 086ec2368cb757f306bb2204d51eb388
+
+% 0 1 0 099eb86e8478bdae1119d845afbb6208
+
+@ 0 1 0 0f6724e26a3016ac174a401496946955
++   entry .Configuration   apa yang dibutuhkan sebuah paket selain kodenya: level API, nama, izin, dan kunci penandatanganan
+
+% 1 1 0 198aef1793cda74609ce39866fcb1abe
+
+@ 0 21 0 1634f4e94c0282610c6459fffce79809
++         Tipe pengaturan alat APK, yang disunting oleh `apkOptions`: rentang level API, nama paket
++         dan label untuk manusia, kode dan nama versi, izin waktu eksekusi yang diminta, serta
++         keystore PKCS#12, kata sandinya, alias kunci, dan kata sandi kunci. Activity peluncur
++         tidak ada di sini: ia adalah `EntryPoint` dari path.
++     entry .default   bawaannya: API 26 hingga 34, `dev.soundness.app`, versi 1 `1.0`, keystore debug Android
++         `minApi` 26, `targetApi` 34, paket `dev.soundness.app`, kode versi 1 dan nama `1.0`, label
++         `Soundness App`, tanpa izin, dan keystore debug `~/.android/debug.keystore` dengan kata
++         sandi store `android`, alias `androiddebugkey`, dan kata sandi kunci `android`.
++     entry #minApi   level API Android terendah tempat aplikasi berjalan
++     entry #targetApi   level API yang ditargetkan aplikasi
++     entry #packageName   nama paket Android
++     entry #versionCode   kode versi berupa bilangan bulat
++     entry #versionName   versi yang dapat dibaca manusia
++     entry #label   label aplikasi
++     entry #permissions   izin waktu eksekusi yang diminta, berdasarkan nama
++     entry #keystore   path keystore PKCS#12 yang digunakan untuk menandatangani
++     entry #storePass   kata sandi keystore
++     entry #alias   alias kunci penandatanganan di dalam keystore
++     entry #keyPass   kata sandi kunci penandatanganan
++   entry .Manifest   membangun pohon `Axml.Element` dari sebuah manifest Android
+
+% 1 1 0 192a43b3e367168e0982b9af6e4599cd
+
+% 0 1 0 0b6b28a0b668122c0133fca451ff81aa
+
+@ 0 7 0 17f9f0a1af6d9c0d005009ec3851c177
++         activity, permissions)` mengembalikan elemen `manifest` — `uses-sdk`, satu
++         `uses-permission` per izin, dan `application` yang memuat `activity` peluncur yang
++         diekspor dengan intent filter `MAIN`/`LAUNCHER`-nya — siap untuk `Axml.encode`. ID sumber
++         daya atribut adalah konstanta publik `android.R.attr` yang stabil, sehingga tidak ada
++         `android.jar` platform yang dirujuk.
++     entry .apply   elemen manifest untuk paket, versi, level API, label, activity, dan izin yang diberikan
++   entry .Signer   APK Signature Scheme v2, atas paket yang sudah jadi tetapi belum ditandatangani
+
+% 1 1 0 0ad830875e11a35708e59774d40ae4f1
+
+@ 0 9 0 1b60b72a9a5d29401f7879390f7846b7
++         Menandatangani ZIP yang sudah disejajarkan dan belum ditandatangani dengan menyisipkan APK
++         Signing Block di antara entri-entrinya dan direktori pusatnya; tanda tangan mencakup
++         digest SHA-256 dari seluruh berkas dalam chunk 1 MiB, sehingga perubahan byte apa pun
++         setelahnya membatalkannya, itulah sebabnya penandatanganan adalah langkah terakhir. Tanda
++         tangan RSA (`SHA256withRSA`), keystore, dan sertifikat menggunakan `java.security` secara
++         langsung, sehingga kuncinya harus berupa kunci RSA dalam store PKCS#12. Tidak ada alat
++         Android SDK yang terlibat: ini menggantikan `apksigner`.
++     entry .sign   menandatangani byte paket yang belum ditandatangani dengan kunci dan sertifikat dari sebuah keystore
++         `Apk.Signer.sign(unsigned, keystore, storePass, alias, keyPass)` mengembalikan byte paket
++         yang telah ditandatangani.
+
+@ 0 1 0 02ae2524ccd93da702b849bdd0a69982
++ entry .Axml   XML biner Android: pengodean `AndroidManifest.xml` di dalam sebuah paket
+
+% 1 1 0 08376fdfa442cd2607e783df51d9a52a
+
+@ 0 6 0 0e96eae56efdae4d0b32f03d8b768598
++       Android membaca manifest sebuah paket sebagai XML biner, dengan string pool, map sumber daya,
++       dan nilai atribut bertipe, bukan sebagai teks. `Axml` memodelkan dokumen sebagai `.Element`
++       dengan `.Attribute` yang nilainya berupa `.Value` — string, bilangan bulat, atau boolean,
++       karena Android membaca setiap atribut pada tipe tertentu — dan `.encode` menulis bentuk
++       binernya. `Apk.Manifest` membangun pohon yang dibutuhkan sebuah aplikasi; `Axml` publik untuk
++       manifest yang membutuhkan lebih banyak.
+
+% 2 1 0 17873d7d651f6bc7147dfd0188c0d29c
+
+% 3 1 0 0152ab6a72f96f7b1a27d071c84b7756
+
+% 0 1 0 14961cc2dda55942110cd2286cf6b49d
+
+% 0 1 0 0747a5ba53b79ca0097a0ba3878b48e8
+
+% 0 1 0 1b90cfe4e08f52e60d248aef06095987
+
+% 0 1 0 03c249c4079b9cf00c636425a9bf3f8d
+
+% 0 1 0 0b6156dd96c7065d15ce8f8599d1aed5
+
+% 0 1 0 18777be31127c6bd07535d47692f247f
+
+% 1 1 0 16321c51011a981116d5a503c28b4651
+
+% 1 1 0 0d2e85865c1222b116791756f0fab8f0
+
+@ 0 7 0 0ff553e9c112dfc703c5073a09a3469c
++   entry .androidUri   namespace sumber daya Android, `http://schemas.android.com/apk/res/android`
++   entry .androidPrefix   prefiks yang lazim diikatkan sebuah manifest ke namespace itu, `android`
++   entry .Value   nilai atribut bertipe: `Str(text)`, `Num(value)`, atau `Bool(flag)`
++       Android membaca setiap atribut pada tipe `TypedValue` tertentu, sehingga encoder berkomitmen
++       pada satu tipe alih-alih menghasilkan setiap nilai sebagai string: string merujuk ke pool,
++       bilangan bulat atau boolean disimpan secara inline.
++   entry .Attribute   sebuah atribut: namespace, nama lokal, ID sumber daya publik, dan nilai bertipenya
+
+% 1 1 0 1c91b315ddc47a0612d8df19cbd26fc8
+
+@ 0 9 0 178f7a9ef4597e211ce67543ea700d4d
++         `Axml.Attribute(namespace, name, resourceId, value)`: namespace-nya adalah `.androidUri`
++         untuk atribut `android:` atau `Unset` untuk atribut tanpa namespace seperti `package`; ID
++         sumber daya adalah konstanta publik `android.R.attr` yang digunakan Android untuk
++         mengidentifikasi atribut itu, atau `Unset`.
++     entry #namespace   URI namespace, atau `Unset`
++     entry #name   nama lokal
++     entry #resourceId   ID sumber daya publik, atau `Unset`
++     entry #value   nilai bertipe
++   entry .Element   sebuah elemen: nama, atribut, dan anak-anaknya
+
+% 1 1 0 06c798d95ea57ffc119a8196f77f876d
+
+% 0 1 0 01898fb6dbec30e61bfadacc12610d58
+
+@ 0 7 0 00c5481d3e58190611a0f11e0379c1b8
++     entry #name   nama elemen
++     entry #attributes   atribut elemen, secara berurutan
++     entry #children   elemen-elemen anak, secara berurutan
++   entry .encode   dokumen XML biner untuk sebuah pohon elemen, sebagai `Data`
++       Menulis header chunk, string pool (setiap nama, namespace, dan nilai string, di-intern
++       sesuai urutan penggunaan pertama), map sumber daya berisi ID atribut, deklarasi namespace
++       `android`, dan pohon elemen, dengan setiap chunk sejajar 4 byte.
+
+@ 0 1 0 1a7a78a9fc7b7b0815359e90e39cc798
++ entry .apkOptions   pengaturan untuk paket Android: level API, nama paket, label, versi, izin, keystore
+
+% 1 1 0 0ef420562bb2ea6f0269018cdc73f4df
+
+@ 0 4 0 0d85026c3c1c889608d47fcdbf109940
++       Masing-masing adalah `Toolchain.Setting` yang menyunting `Apk.Configuration` pada node
++       `Apk`; hanya `.minApi` yang juga ditujukan kepada `Dex`, karena level itu menentukan cara D8
++       melakukan desugar sekaligus apa yang dideklarasikan manifest. Pengaturan Dex selain level
++       itu (`dexOptions.mode`, `dexOptions.platform`) ditujukan kepada node `Dex`.
+
+% 2 1 0 13230623721467ed1d9a5635fa9d1280
+
+% 3 1 0 1cfcc597af27602c055e7753a4496d78
+
+% 5 1 0 03349d882e3b6d9208a1533ebe79c5b2
+
+% 6 1 0 13a4e59421ca135e1d22c5160b4b9469
+
+% 0 1 0 02651bd544b3afea1ca463f54cc326a0
+
+% 0 1 0 178d396a357c79d70ceb08e953075685
+
+% 0 1 0 03d84b0843568a77056d6d9ee901b518
+
+% 0 1 0 06fd3b5796f6043503c4d827ecdf81c7
+
+% 1 1 0 192a345e67e3abe0070cad31c39ed8b8
+
+@ 0 10 0 02649e1e405fdb6f1ce1bcc689a15ffd
++   entry .minApi   level API terendah, diterapkan pada `Dex` maupun `Apk`
++       Mendelegasikan berdasarkan format tempat ia diterapkan: `DexConfiguration` pada `Dex`,
++       `Apk.Configuration` pada `Apk`.
++   entry .targetApi   level API yang ditargetkan aplikasi
++   entry .packageName   nama paket Android
++   entry .label   label aplikasi untuk manusia
++   entry .version   kode versi dan nama versi, bersama-sama
++   entry .permission   menambahkan izin waktu eksekusi yang diminta, seperti `android.permission.VIBRATE`
++       Dapat diulang: setiap pemanggilan menambahkan satu.
++   entry .keystore   path keystore PKCS#12, kata sandinya, alias kunci, dan kata sandi kunci
+
+@ 0 1 0 1f336ca6082230c804406cc28f6f6476
++ entry .apkEdges   edge pengemasan: `Dex` ke `Apk`
+
+% 1 1 0 1b95294e04293b2b09828f7f5154d174
+
+@ 0 8 0 028e2d99354b2c770f22ad7cabed49c2
++       `apkEdges()` adalah list satu edge, yang mengonsumsi arsip dex yang dihasilkan edge `Dex`
++       sebelumnya di path, sehingga `Toolchain(dexEdges(), apkEdges())` adalah pasangan yang lazim.
++       Alat itu, bernama `apk`, memerlukan tepat satu `EntryPoint` (jika tidak, `NoEntryPoint`
++       atau `ManyEntryPoints`), mengodekan manifest, menyimpan setiap `classes*.dex` dari arsip
++       tanpa kompresi dan sejajar 4 byte, menulis `unsigned.apk`, menandatanganinya, dan menulis
++       `app.apk`. Arsip dex yang tidak dapat dibaca, atau paket yang tidak dapat ditulis, adalah
++       `Link.Error` beralasan `Packaging(detail)`.
++   entry .apply   edge pengemasan
+
+@ 0 1 0 0aff9641fc32b56414b1d49a05d7e6c8
++ entry .OciConfiguration   metadata yang ditulis ke config artefak OCI: arsitektur, OS, penulis, anotasi
+
+% 1 1 0 15847d21bdafc0400f12662cc5eab4b0
+
+@ 0 5 0 18aa2cfe4147aa9d1ca1c799fd799e76
++       Tipe pengaturan alat OCI, yang disunting oleh `ociOptions`; bawaannya adalah arsitektur
++       `wasm`, OS `wasip2`, tanpa penulis, dan tanpa anotasi. `#os` menyebutkan generasi WASI yang
++       menjadi target build komponen: itulah field yang menjadi dasar pendelegasian runtime
++       kontainer, dan ia bergerak seiring WASI — `wasip1` untuk ABI syscall preview-1, `wasip2`
++       untuk model komponen, `wasip3` setelah async native hadir.
+
+% 2 1 0 0c2927b5ea9ac45305a84be23102b852
+
+% 3 1 0 0a6ecd2615cfcf8d1affbdec9693fe0e
+
+% 0 1 0 18a5198cce5a7b7c12552eb2004d4c86
+
+% 0 1 0 097ba3832ef71b5514782c3a03c7e633
+
+% 1 1 0 1ddf5c763a2fced504d7f5a268ed505b
+
+@ 0 4 0 0b5b502a7e9e5737168c978dcc8a8a70
++   entry #architecture   arsitektur platform, `wasm` secara bawaan
++   entry #os   OS platform, yaitu generasi WASI: `wasip2` secara bawaan
++   entry #author   penulis artefak, atau `Unset`
++   entry #annotations   anotasi OCI, sebagai map
+
+@ 0 10 0 1f027631c103c0891f9caed79fcdb102
++ entry .OciImage   komponen WASI yang dikemas sebagai artefak OCI Wasm, ditulis sebagai `oci-archive`
++     Node aplikasi dengan id `oci`, yang dijangkau dari `Toolchain.Universe.Sjsir` melalui komponen
++     `wasip2` oleh `Toolchain(sjsEdges(), List(sjsEdges.wasi()), ociEdges())`: bentuk yang
++     dijadwalkan oleh runtime kontainer dengan shim Wasm (`io.containerd.wasmtime.v1`) dan
++     didistribusikan oleh registri. Alat itu menulis `image.tar` ke dalam direktori output, dengan
++     komponennya di `linked/wasip2/` di sampingnya. Metadata `component`-nya — antarmuka yang
++     diimpor dan diekspor workload — dibaca dari `Wasi.World` yang menjadi acuan penautan
++     komponen, bukan dari binernya; world yang mengekspor `wasi:http/incoming-handler@0.2.0`
++     ditandai dengan target `wasi:http/proxy@0.2.0`, yang memungkinkan host mengetahui bahwa
++     komponen itu dapat dilayani.
+
+@ 0 1 0 04610546023663ad08dd0f51dfc08e34
++ entry .ociOptions   pengaturan untuk image OCI: arsitektur, OS, penulis, dan anotasi
+
+% 1 1 0 11bd2c1d7073623e1fe59204ac6e57c6
+
+@ 0 1 0 11144e62dd75b6dc0265b3e607fcba95
++       Masing-masing adalah `Toolchain.Setting` yang menyunting `OciConfiguration` pada node
++       `OciImage`.
+
+% 2 1 0 1bae4957a291e1be0353cada3b1ce63a
+
+% 3 1 0 1feb58087ca7592d1db1d0fe1b117bf2
+
+% 5 1 0 05b93819edda9dba19938fdeb073fac1
+
+% 6 1 0 1095569b0bcc5db1158eaae6aef6439a
+
+% 0 1 0 1506fe343d5baa6f07d6b53c3647c691
+
+% 0 1 0 19b962048c90c63f0de6234b4e9e38ee
+
+% 1 1 0 03e9f00c7649b4f40d267072a91931e2
+
+@ 0 5 0 0d16c739f81b03df0bc706bbad3ed287
++   entry .architecture   arsitektur platform (bawaan `wasm`)
++   entry .os   OS platform, yaitu generasi WASI (bawaan `wasip2`)
++   entry .author   penulis artefak
++   entry .annotation   menambahkan satu anotasi OCI, berdasarkan kunci dan nilai
++       Dapat diulang: setiap pemanggilan mendefinisikan satu kunci lagi.
+
+@ 0 1 0 11ac0c1a0c2a4c8919f93614a2d5a8f5
++ entry .ociEdges   edge pembungkus: komponen `wasip2` ke `OciImage`-nya
+
+% 1 1 0 1d09cf93fcac8fa30f35e462287207cd
+
+@ 0 10 0 100403ce67ee8708112f950c460b66dc
++       `ociEdges()` adalah list satu edge dari `Wasi(Wasi.Version.Wasip2)` ke `OciImage`, yang
++       menerima `Wasi.World` sebagai given. Alat itu, bernama `oci`, mengonsumsi komponen yang
++       ditautkan oleh edge sebelumnya (`sjsEdges.wasi()`), membangun image melalui `Image.wasm`
++       milik embarcadero dengan import dan ekspor world yang dibaca dari berkas-berkas `.wit`
++       tingkat atas di direktori world itu (hanya tingkat itu yang dicari: `deps/` memuat
++       paket-paket yang digunakan world, dan tidak satu pun mendeklarasikan world itu sendiri;
++       world yang tidak dapat ditemukan tidak menyumbangkan antarmuka apa pun alih-alih gagal), dan
++       menulis `image.tar`. Edge itu sendiri hanya memerlukan world-nya — edge komponenlah yang
++       penyedianya memeriksa toolchain WASI — sehingga bentuk grafnya dapat diperiksa tanpa
++       `wasm-tools` terpasang. Penulisan yang melempar eksepsi memunculkan `Link.Error` beralasan
++       `Failed`.
+
+% 2 1 0 10468ae43dbbd49b050862605204ca00
+
+% 3 1 0 0061f3491b12e7950b5e7a727c402a89
+
+% 4 1 0 04ff4e7ff24727e111e62f3c89fe9636
+
+% 0 1 0 077c78bdbf9b3dd40dfc2fcce5e945b7
+
+% 0 1 0 10a7d292ac57b1230f4303a7be5decfb
+
+% 0 1 0 18405e7ebef15e7f12d79cda6de59615
+
+% 1 1 0 1613e4cba1aba10d05b7363b8237d7af
+
+% 1 1 0 1caa4d516486d7d808fdf18095e9bcae
+
+% 1 1 0 0642cb25da4aad2e16615e8be236405d
+
+@ 0 1 0 13d9850eef3bbae705f04e6fdaf2619b
++   entry .apply   edge pembungkus, jika diberi `Wasi.World`

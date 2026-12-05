@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 8 0 107b358d0629d709038c662ccb2b3bd8
++   entry .encodable   로캘을 `t"fr"` 같은 언어 코드로 씀
++   entry .inspectable   로캘의 디버그 표현, `Locale(fr)` 형태로
++       생성자 형태이므로 `.encodable`이 쓰는 코드 자체로 오인되지 않습니다.
++   entry .decodable   언어 코드에서 로캘을 읽음, 알 수 없으면 영어로 대체함
++       `Locale[en & pl & fr & de & es]`로 디코딩됩니다. `t"pl"`, `t"fr"`, `t"de"`, `t"es"`는
++       대소문자와 상관없이, 지역 하위 태그는 무시하고 각자의 언어이므로 `t"FR"`,
++       `t"fr-CA"`, `t"fr_CA"`는 모두 프랑스어입니다. 그 밖의 모든 텍스트는 조용히 `en`이
++       됩니다.
++   entry #language   이 로캘이 말하는 언어

@@ -1,0 +1,55 @@
+jiku 2 language
+
+% 0 1 0 1ac284462187383109a09dd0276414ce
+
+@ 0 1 0 045c312c1dcfaa560812fe72fae69766
++ 산술 연산이 표현 가능한 결과를 낼 수 없을 때 발생합니다.
+
+@ 0 2 0 1e445dbeaa96a90810b92ee08e274393
++ 이는 표현할 수 없는 *값*과는 다르며, 그런 경우는 타입에 따라
++ `Decimal.Error`나 `Rational.Error`입니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 3 0 000e68e93e3e64bf00e6ce2b65809593
++ Hypotenuse의 검사되는 나눗셈은 정수를 0으로 나누거나
++ `MinValue / -1`(양수 범위를 넘침)처럼 계산하는 경우에 이 오류를
++ 발생시킵니다.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## 메시지 예시
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 139202f658cf802305415a82c62875d3
+
+% 1 1 0 1a6d749e730282fb187a0e8de0844cad
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 16cecf001828935f0cf594fda17190aa
+
+@ 0 2 0 0f68f9e8dcfa842b193e86bfcdc666d0
++ 제수가 0이었습니다. `import arithmeticOptions.checkedDivision` 아래에서만 발생하며,
++ 검사하지 않는 기본값에서는 플랫폼 자체의 나눗셈 의미론이 적용됩니다.
+
+% 0 1 0 011ca2852200d3010e938667025ca930
+
+@ 0 3 0 1d4fa29541cdd4880f2eca5d28f25dc4
++ 결과가 그 타입의 범위를 넘었습니다. `import arithmeticOptions.checkedOverflow`
++ 아래에서만 발생합니다. 둘이 통합되기 전까지 이것은 `SN-331`(`OverflowError`)이었습니다.
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 해결 방법
+
+@ 0 2 0 1962d90b53da4c6912aece05fefdbfc0
++ 0인 제수에 대비하십시오. `MinValue / -1`의 경우에는 나누기 전에
++ 피제수를 넓히십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 058561df40e5f36c17b6a42792798270
++ - 소스: `lib/hypotenuse/src/core/hypotenuse.Arithmetic.scala`

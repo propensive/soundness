@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 1 0 186241f81256611416f14903a058e8a9
++ # `↯/s.27.5` — Literal biner harus 8, 16, 32, atau 64 bit
+
+@ 0 2 0 1a4e9d2ca4e2d45a014847d506e05100
++ Dimunculkan pada waktu kompilasi oleh makro literal `bin"…"` milik Hypotenuse ketika jumlah bit
++ literal tersebut bukan salah satu lebar yang didukung.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 2 0 0db28c25dc67ce421fbc5481aecfe623
++ Literal biner diberi tipe berdasarkan jumlah bitnya; hanya `8`, `16`, `32`, dan `64` yang
++ didukung.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Contoh pesan
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0e966dde2714ff0d15816095457f9006
+
+% 1 1 0 031416e01a613cf410f36df4f6b30465
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Penyelesaian
+
+@ 0 1 0 05cbff40b3dce73e0a44450b0309da3d
++ Tambahkan padding atau pangkas literal tersebut menjadi salah satu lebar yang didukung.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 2 0 1f783763bc94d7c00f0bb1776327e25f
++ - Galat literal biner dan heksadesimal lainnya: [Keluarga](README.md#families)
++ - Sumber: `lib/hypotenuse/src/core/hypotenuse.protointernal.scala`

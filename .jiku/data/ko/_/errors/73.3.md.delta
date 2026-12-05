@@ -1,0 +1,77 @@
+jiku 2 language
+
+% 0 1 0 1e03424cfee6a5cf08bc0919fa79db82
+
+@ 0 1 0 0f55c16ef5a9281103adce6e91156496
++ Aviation이 상용 날짜-시간 값을 결정할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 5 0 1e4dae32af3d4f640260bed6fd9669a2
++ `Moment`는 날짜, 시계 시간, 시간대를 하나로 묶은 것이며, 이 오류는 모멘트를 만드는
++ 모든 연산이 발생시킵니다. 형식에 맞춰 텍스트를 파싱하기, 달력에서 날짜를 구성하기, 월
++ 이름 짓기, 벽시계 시간을 순간에 고정하기가 그 연산입니다. 메시지는 `the date was not valid
++ because $reason`입니다.
+
+@ 0 2 0 0c28884dd517f3511d3babbcff4b8dc5
++ 지속 시간은 모멘트가 아니므로, 파싱에 실패한 지속 시간은 이 오류의 변형이 아니라
++ `Timespan.Error`(`↯/s.73.4`)를 발생시킵니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 143decb5d8cc66890779b58410619d72
+
+@ 0 1 0 0b74023595698ef507d92bb3715b1235
++ 입력이 파싱 중인 날짜 형식과 일치하지 않았습니다.
+
+@ 0 1 0 098ec7ddd50b42b90e3c4e045d72cab1
++ **예시.** `[↯/s.73.3.1] the date was not valid because 2026-13-01 does not conform to format ISO-8601 (... at ...)`
+
+@ 0 2 0 04af7532ec28053f1e3bc157b88a5aba
++ **해결 방법.** 형식과 일치하는 입력을 전달하거나, 입력과 일치하는 형식을 고르십시오.
+
+% 0 1 0 0b4e9a2038dc3da21a4524c6a7d9a879
+
+@ 0 2 0 1b6c61492ff8e2bb085d50387423eb84
++ 숫자 구성 요소들이 선택한 달력에 존재하지 않는 날짜를 이룹니다(예: 그레고리력의 2월
++ 30일).
+
+@ 0 1 0 1415c8f0c512f5921492ade0795defb8
++ **예시.** `[↯/s.73.3.2] the date was not valid because 2026-2-30 does not exist in the calendar Gregorian`
+
+@ 0 1 0 0acd84d63fc4d9f308f8f3d1a00cfb8f
++ **해결 방법.** 일, 월, 연도를 유효한 조합으로 조정하십시오.
+
+% 0 1 0 0bca2e34a8a39f8008f1425a53345f8e
+
+@ 0 2 0 0e379201f30fe08e1d1c370907ced669
++ 텍스트 값이 인정된 날짜 종류(예: 요일 이름, 월 이름)를 가리키지 않았습니다.
+
+@ 0 1 0 1a759dca434c61e1015f311f01c39e39
++ **예시.** `[↯/s.73.3.3] the date was not valid because Ides is not a recognized weekday`
+
+@ 0 1 0 1f607ab27ef2f8b80436f03c8ead87d6
++ **해결 방법.** 그 종류에 대해 문서화된 이름 중 하나를 사용하십시오.
+
+% 0 1 0 0f020800e09f0ad714b154d2f49a6dc4
+
+@ 0 1 0 1f9ed17356246401118f542cf66ecb80
++ 벽시계 시간이 존재하지 않는 순간을 가리킵니다. 시계가 그 시간을 건너뛰어 앞으로
++ 움직였기 때문입니다.
+
+@ 0 1 0 0110e99a46dce5bb13b995609521d77f
++ **예시.** `[↯/s.73.3.4] the date was not valid because the wall-clock time does not exist in its timezone (a spring-forward DST gap)`
+
+@ 0 1 0 13fa12e77d33d62a1395dc3b180aec80
++ **해결 방법.** `GapPolicy`를 고르십시오. 기본 정책은 시간을 공백 너머 앞으로 밀고, 다른
++ 정책들은 시간을 뒤로 밀거나 이 오류를 발생시킵니다. 애플리케이션에 맞는 정책을
++ 임포트하십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 2 0 12f3589d8cbf62051ed41b4b1420c332
++ - 소스: `lib/aviation/src/core/aviation.Moment.scala`
++ - 관련: `↯/s.73.4` (`Timespan.Error`)

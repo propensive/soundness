@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 9 0 1a241fe6c66dbd9507172f836d70279f
++       큐와 라이터 데몬은 **호출 지점**과 대상에 속합니다. 같은 소스 위치에서 같은 대상으로 만든
++       모든 `Logger`는 하나를 공유하므로, 소환할 때마다 다시 평가되는 given이 매번 새 스레드를
++       시작하지 않으며, 한 줄에서 서로 다른 경로로 `Logger(path)`를 만드는 헬퍼는 경로마다 큐를
++       하나씩 얻습니다.
++   entry #accepts   로거가 어떤 수준의 이벤트를 기록하는지: 임계 수준 이상
++   entry #submit   전사한 이벤트를 수준과 타임스탬프와 함께, 형식화하고 쓰도록 큐에 넣음
++       `#accepts`와 `admits`를 통과하면 `Loggable.fanOut`이 호출합니다. 이벤트는 호출한
++       스레드에서 형식화되고, 그 레코드는 라이터 데몬을 위해 큐에 들어갑니다. 보통 직접
++       호출하지 않습니다.
+
+@ 0 4 0 1f408433dcd1404302e9905c86c98c22
++ entry .dateFormat   타임스탬프 형식의 날짜와 시간 패턴: `2026-Nov-04 09:30:00.250`
++     JVM의 기본 시간대에서 `yyyy-MMM-dd HH:mm:ss.SSS`에 대한
++     `java.time.format.DateTimeFormatter`로, `timestampedLogFormat`과
++     `ansiTimestampedLogFormat`이 사용합니다. 불변이므로 여러 스레드에서 사용해도 안전합니다.
+
+@ 0 18 0 04ccd8bc38e978cb08d9b89461024798
++       `timestampedLogFormat`과 `untimestampedLogFormat`은 모든 `Communicable` 값을
++       형식화하고, `ansiTimestampedLogFormat`과 `googleCloudPlatformLogFormat`은 `Message`만
++       형식화하며, `Logger[…, Message]`가 모든 이벤트를 그 타입으로 전사합니다.
++       `Log.Level`을 렌더링하는 `textLevelLogFormat`과 `teletypeableLogFormat`은 다른 형식들이
++       사용합니다.
++   entry .timestampedLogFormat   텍스트 한 줄: 날짜와 시간, 괄호 안의 수준, 그리고 메시지
++       `2026-Nov-04 09:30:00.250 [INFO] server listening on 8080`처럼 줄바꿈으로 끝나며, 모든
++       `Communicable` 이벤트에 대해 동작하고, 타임스탬프는 `dateFormat`으로 형식화됩니다.
++   entry .untimestampedLogFormat   텍스트 한 줄: 괄호 안의 수준, 그리고 메시지
++       `[INFO] server listening on 8080`처럼 줄바꿈으로 끝나며, 모든 `Communicable` 이벤트에
++       대해 동작합니다. `Syslog`처럼 자체 타임스탬프를 붙이는 대상에 어울립니다.
++   entry .textLevelLogFormat   `Log.Level`을 `FINE`, `INFO`, `WARN`, `FAIL`로 렌더링함
++       텍스트 형식들이 보간하는 `Log.Level`의 `Showable`입니다.
++   entry .ansiTimestampedLogFormat   텔레타이프: 흐리게 표시한 날짜와 시간, 색 바탕 위의 수준, `>`, 그리고 메시지
++       `eucalyptus.ansi`에 있는, 터미널을 위한 `Message is Inscribable in Teletype`입니다. 색을
++       위해 스코프에 `LogPalette`가 필요합니다. 메시지는 최대 76자의 줄로 잘리며, 이어지는 각
++       줄은 첫 줄의 메시지 아래에 맞추어 들여쓰기됩니다. 대상이 `Out`이면
++       `writables.outTeletypeWritable`과 `Stdio`도 필요합니다.
+
+@ 0 11 0 190478ab175d462714e45d0774375a5a
++       각 레코드는 줄바꿈으로 끝납니다.
++   entry .teletypeableLogFormat   `Log.Level`을 그 수준의 `LogPalette` 색 위에 굵은 레이블로 렌더링함
++       `ansiTimestampedLogFormat`이 사용하는, `eucalyptus.ansi`에 있는 `Log.Level`의
++       `Teletypeable`입니다. `LogPalette`가 필요합니다.
++   entry .googleCloudPlatformLogFormat   이벤트마다 압축된 JSON 객체 하나, `severity`와 `message` 포함
++       `eucalyptus.gcp`에 있는 `Message is Inscribable in Text`로,
++       `{"severity":"WARNING","message":"…"}`를 씁니다. 이는 Google Cloud의 로깅 에이전트가
++       컨테이너의 표준 출력에서 읽는 구조화된 형태입니다. 수준은 `DEBUG`, `INFO`, `WARNING`,
++       `ERROR`로 대응되며, 메시지는 스타일 없는 평문입니다. 에이전트가 자체 타임스탬프를
++       기록하므로 타임스탬프는 쓰지 않습니다. 각 레코드는 줄바꿈으로 끝나므로, 한 줄에 객체
++       하나입니다.

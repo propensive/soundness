@@ -1,0 +1,85 @@
+jiku 2 language
+
+@ 0 12 0 10ca590af1c6f32116cc230058719290
++     `Name`은 `Text`의 하위 타입이므로 텍스트가 쓰이는 곳 어디에나 전달되며, 자신이 감싼
++     텍스트와 같다고 비교됩니다. 또한 플레인에 대해 공변이므로 `Name[A & B]`는 `Name[A]`나
++     `Name[B]`가 필요한 곳에 쓰일 수 있으며, 이 덕분에 `n"…"` 리터럴 하나가 자신이 규칙을
++     만족하는 스코프 안의 모든 플레인의 타입을 갖습니다. 규칙은 `Check` 타입과 짝을 이룬
++     `Rule` 객체로, 각각 리터럴로 매개변수화된 `MustStart`, `MustNotStart`, `MustEnd`,
++     `MustNotEnd`, `MustContain`, `MustNotContain`, `MustNotEqual`, `MustNotBeReserved`,
++     `MustMatch`, `MustNotMatch`, 그리고 대신 자신의 설명으로 매개변수화된 세 술어 규칙
++     `JavaIdentifier`, `CssIdentifier`, `DomIdentifier`가 있습니다. 규칙은 자신을 설명하는
++     방법을 알고 있으므로, 잘못된 리터럴에 대한 컴파일 오류와 잘못된 입력에 대한 런타임
++     오류는 같은 내용을 같은 말로 전합니다. 플레인 `DomId`, `CssClass`, `Required`는 내장되어
++     있으며, galilei의 파일 시스템 플레인(`Linux`, `Windows`, `MacOs`, …), hellenism의
++     `Classpath` 플레인, probably의 테스트 id를 위한 `Probing` 플레인도 같은 방식으로
++     정의됩니다.
+
+@ 0 6 0 1742caf5ff2a0c341fff318da6bfd1fb
++ entry .Check   매개변수에 적용된 규칙의 타입: `MustStart["x-"]`는 `Check["x-"]`임
++     규칙의 봉인된 트레이트가 확장하는 트레이트로, 규칙의 리터럴 매개변수로 매개변수화됩니다.
++     플레인의 규칙은 `Check`들의 교차 타입이며, 매크로는 그 교차 타입을 `Check` 멤버들로
++     분해하고, 각각의 매개변수를 문자열 상수로 읽은 뒤, 같은 이름을 가진 `Rule` 객체를
++     찾습니다. `Check`는 결코 인스턴스화되지 않으며, 타입 수준의 설명일 뿐입니다.
+
+@ 0 5 0 09cc3cf5ec22f98f1c7040507bab69b9
++ entry .MustNotBeReserved   이름이 대소문자에 관계없이, 그리고 확장자 하나가 붙어도 예약된 이름이 아니어야 한다는 규칙: `MustNotBeReserved["AUX"]`
++     _must not be AUX, with or without an extension, since that name is reserved_. `AUX`,
++     `aux`, `Aux.txt`는 거부하고, `AUX.tar.gz`와 `AUXILIARY`는 받아들입니다. galilei의
++     `Windows` 플레인은 각 장치 이름에 이 규칙을 사용하므로, 오류는 정규 표현식을 보여 주는
++     대신 장치 이름을 지목합니다.
+
+@ 0 8 0 0061ccbc2875d44b089bbea15e9895cd
++ entry .JavaIdentifier   이름이 Java 식별자여야 한다는 규칙, 자신의 설명으로 매개변수화됨
++     `JavaIdentifier["a valid Java identifier"]`에 대해 _must be a valid Java identifier_.
++     검사는 `java.lang.Character`의 정의를 따릅니다. 비어 있지 않고, 식별자 시작 문자 뒤에
++     식별자 구성 문자들이 오며, 키워드는 제외되지 않습니다. `Must…` 규칙들과 달리 매개변수는
++     비교할 대상이 아니라 오류가 사용할 문구이며, 이것은 검사가 리터럴과의 비교가 아니라
++     자체 술어일 때 규칙이 취하는 형태입니다. 테스트 id의 플레인인 probably의 `Probing`
++     플레인의 규칙입니다.
+
+@ 0 7 0 0d89d18e708d8eeb0a46d59570db1bb1
++ entry .CssIdentifier   이름이 CSS 식별자여야 한다는 규칙, 자신의 설명으로 매개변수화됨
++     `CssIdentifier["a valid CSS identifier"]`에 대해 _must be a valid CSS identifier_.
++     검사는 이스케이프를 뺀 CSS Syntax Module Level 3의 `<ident-token>` 문법입니다. 선택적인
++     선행 `-` 또는 `--`, 식별자 시작 문자(문자, `_`, 또는 ASCII가 아닌 모든 문자), 그다음
++     숫자와 `-`도 허용하는 식별자 문자들이 옵니다. 단독 `-`, 숫자로 시작하는 것, 이스케이프
++     시퀀스는 모두 거부됩니다. `CssClass` 플레인의 규칙입니다.
+
+@ 0 4 0 0adb34d2d666cbee0567089bedc4124f
++ entry .DomIdentifier   이름이 HTML 요소 id여야 한다는 규칙, 자신의 설명으로 매개변수화됨
++     `DomIdentifier["a valid DOM id"]`에 대해 _must be a valid DOM id_. 검사는 HTML Living
++     Standard의 것입니다. 적어도 한 문자이며 ASCII 공백(탭, 줄 바꿈, 폼 피드, 캐리지 리턴,
++     스페이스)이 없어야 합니다. `DomId` 플레인의 규칙입니다.
+
+@ 0 23 0 058507c1570f496e184b3e5745fbb804
++     entry .verify   `Name.verify[literal, plane]`: 코드가 컴파일될 때 한 플레인에 대해 검사되는 리터럴
++         이름을 리터럴 문자열 타입으로, 플레인을 타입으로 받아, `Name[plane]`으로 캐스트된
++         리터럴로 펼쳐지거나 규칙 자신의 말(_the name 0day is not valid because it must not
++         start with 0_)로 컴파일을 실패시키는 `inline` 메서드입니다. 검사된 리터럴을 쓰는 일반적인
++         방법은 `n"…"` 보간자이며, `verify`는 플레인을 이미 손에 쥐고 있어 `n"…"`가 수행하는
++         스코프 안 모든 플레인에 대한 추론을 원하지 않는 코드를 위한 형태입니다.
++     entry .encodable   이름은 그 자신인 텍스트로 인코딩됨
++         모든 `Name[plane]`에 대한 `Encodable in Text` given입니다. 항등 함수이므로, 이름은
++         그 텍스트와 정확히 같게 직렬화됩니다.
++     entry .inspectable   이름의 디버그 표현은 `n"…"`이어서, 이름을 이루는 텍스트와 구별됨
++         `Name[Any]`의 모든 하위 타입에 대한 `Inspectable` given입니다. `Name`은 `Text`이므로,
++         자신의 인스턴스가 없으면 `Text` 인스턴스에 닿아 `t"…"`로 렌더링되며, 검증된 이름이
++         검사되지 않은 텍스트와 구별되지 않게 됩니다. 이 인스턴스는 텍스트 리터럴처럼 문자를
++         이스케이프해 `n"puck"`으로 렌더링합니다. 타입클래스의 `Self`는 불변이어서
++         `Name[Linux]`에 대한 인스턴스가 `Name[Linux & Posix]`를 포괄하지 못하므로, 한 플레인이
++         아니라 `Name[Any]`의 모든 하위 타입에 대해 작성되어 있습니다.
++     entry .decodable   `text.as[Name[plane]]`: `Decodable` 타입클래스를 통한 검증된 디코딩
++         스코프에 `Nominative` given이 있는 모든 `plane`에 대해 쓸 수 있으며, 텍스트를
++         `Name[plane](text)`로 디코딩하는 `inline` given입니다. 텍스트가 실패한 첫 규칙과 함께
++         발생시킬 `Tactic[Name.Error]`가 스코프에 필요하므로, 필드를 `Decodable`을 통해
++         디코딩하는 모든 형식(JSON 문서, 명령줄 인자, 경로 요소)은 `Name[plane]`을 직접 읽고
++         유효하지 않은 것을 경계에서 거부할 수 있습니다.
+
+@ 0 6 0 14802cd909618fe30e0334c84d33a2b3
++       entry #name   거부된 텍스트
++       entry #rule   그것을 거부한 `Rule`, 예를 들어 `MustNotStart`나 `CssIdentifier`
++       entry #parameter   규칙의 매개변수: 그 `Check` 타입이 적용된 리터럴
++           `MustNotStart["0"]`의 경우 `0`이고, `CssIdentifier["a valid CSS identifier"]`처럼
++           설명으로 매개변수화된 규칙의 경우 그 설명입니다.
++     entry .Extractor   `n"…"` 리터럴이 펼쳐지는 객체: 추론에 의한 이름, 또는 패턴

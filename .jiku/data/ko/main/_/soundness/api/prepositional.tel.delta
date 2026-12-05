@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 4 0 15641f29390de9c5120182a0dcb08b6d
++       `Typeclass`는 값이 컨텍스트 값으로 제공되는 타입을 위한 beneficence의 마커 트레이트
++       `Findable`을 확장하므로(`System`, `Environment`, `Calendar`도 이것을 지님), 타입클래스
++       인스턴스는 생성할 것이 아니라 찾아낼 것으로 인식됩니다.
+
+@ 0 1 0 08ffb47967e846f200f45e928e7169cf
++ entry .Transferable   한 운반체 위의 값을 다른 운반체 위로 옮기는 방법, 그것이 타입 이상을 바꿀 때
+
+% 1 1 0 1bc37505a6b87a731bda8314fb14e55a
+
+@ 0 5 0 0b1a2305d427536019ef4f3730d49dcc
++       `(Instant over Unix) is Transferable by Tai to (Instant over Tai)`는 순간을 한
++       타임라인에서 다른 타임라인으로 변환합니다. `value.over[transport]`는 인스턴스가 있으면
++       그것을 사용하고, 없으면 값이 탈 운반체의 이름만 붙입니다. `Self`는 값의 타입,
++       `Operand`는 값을 옮겨 갈 운반체, `Result`는 그때의 타입입니다.
++   entry #transfer   다른 운반체 위로 옮긴 값

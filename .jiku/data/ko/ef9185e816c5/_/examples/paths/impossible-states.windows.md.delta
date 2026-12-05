@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 1 0 08a0ae389d0e5b6c1b64f7ab5a4eee75
++ # Windows가 예약한 이름
+
+@ 0 2 0 1733bbef33c06da30fb7772ae0a1e5e6
++ Windows는 장치를 위해 특정 이름을 남겨 두므로, 파일 이름을 `aux`나 `con`으로 지을 수
++ 없습니다. 플랫폼의 규칙은 코드가 컴파일될 때, 이름을 쓴 자리에서 검사됩니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 06178944aa88a25d19c57124b657ea6a
++   label 장치 이름
+
+% 0 1 0 1477c34ff41c7c99183443e1d3238ae1
+
+% 1 1 0 0960c596329e4eb20a0b442aaa85c43a
+
+% 0 1 0 129c689ee983173e11a60369bdb464e5
+
+% 1 1 0 0de4bad7ccf842c80fd178aefc7194f8
+
+@ 0 2 0 0d2c08b4461aa0c40675015311d49409
++   label 그 밖의 이름
++   highlight "auxiliary"  장치가 아님
+
+% 1 1 0 0e6f3050fc1721bc1f2db5599ee69016
+
+% 0 1 0 0d3a8a5d54aa5dc41b7bcb5b62d84e14
+
+% 1 1 0 0bf054cdeb9f2bee137112cce227e40c
+
+@ 0 2 0 1a32f596fecbe1c31dd0f8e5490bbd6d
++   label 같은 이름이 Linux에서는 문제없음
++   highlight Linux  그런 규칙이 없는 플랫폼
+
+% 1 1 0 07acaf0627db203804846ed790fc5697
+
+% 0 1 0 15c98a79f56b487f1f0ec454861a23dc
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 2 0 0612dfe21dc871d317502abb0e9ea1b2
++ [플랫폼](../../soundness/modules/paths.md#platforms)에서 규칙이 가장 엄격한 `Local`을
++ 설명합니다.

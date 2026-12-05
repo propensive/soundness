@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 2 0 0f3d1198b0e978311a11bfe6394f1f89
++   baseline  101 topik di doc/soundness/modules/; 145 dari 145 pustaka tercakup (2026-10-21; 1 dari 144 tidak tercakup pada 2026-09-25; 91 topik dan 35 tidak tercakup pada 2026-08-01)
++   criterion  python3 etc/check-doc-coverage.py melaporkan setiap pustaka tercakup dan keluar dengan 0
+
+@ 0 2 0 05558c8a0afe616c19ef03f4c9b525c6
++   baseline  suite DAP yang diskrip berhenti di breakpoint, melangkah, dan memeriksa nilai melalui instans Inspectable-nya; topik doc/soundness/modules/debugging.md (2026-10-21; objek diperiksa sebagai nama kelas JVM dan tidak ada topik pada 2026-09-25)
++   criterion  sesi DAP yang diskrip (breakpoint, langkah, pemeriksaan dengan nilai yang disajikan Soundness) lulus terhadap aplikasi yang sedang berjalan di CI
+
+@ 0 2 0 1ecc3855de818f6814bc9b756c382eb7
++   baseline  etc/migration.md dan 0.65.0.md–0.73.0.md ada; direktif migrasi di etc/release menjadi gerbang rilis; tidak ada pemeriksaan pull request (2026-10-21; catatan hingga 0.68.0 pada 2026-09-25)
++   criterion  etc/migration.md ada; rilis (direktif migrasi di etc/release) menolak membuat tag tanpa etc/migration/<version>.md; sebuah pemeriksaan CI menggagalkan setiap pull request yang mengubah lib/**/src tanpa menyentuh etc/migration/<version>.md yang belum dirilis
+
+@ 0 2 0 174e5970ec87b6671ec8b4594cff11a1
++   baseline  lib/reliquary (7387 baris) ditambah anthology.lira, degustation.lira, mandible.lira, xenophile.lira beserta tes-tesnya (2026-09-25)
++   criterion  lib/reliquary tidak ada, tidak ada direktori lib/*/src/lira yang tersisa, dan build.mill, etc/, serta doc/soundness/modules tidak menyebut reliquary
+
+@ 0 3 0 1ab90a58f440346102cbf922b597507a
++   status done
++   done  #2530 (2026-11-20)
++   baseline  lib/sigillate: Jws, Jwe, Jwk, dan Jwt, dengan komponen `http` dan `server`; 95 tes, yang mengambil vektornya dari RFC 7515 §A.1–A.7, RFC 7516 §A.1–A.5, RFC 7517, RFC 7638, dan RFC 8037; `↯/s.147.1`; doc/soundness/modules/jose.md (2026-11-20)
+
+@ 0 1 0 04b2a086c09d9a4a0bf490e3f6a25ee5
++   baseline  lib/chatelaine: WebAuthn.registration/register dan authentication/authenticate, atestasi `none` dan `packed`, dengan komponen `server`; seremoni registrasi dan autentikasi dari vektor tes spesifikasi W3C (§16.2–16.11) lulus, demikian pula seremoni yang diskrip terhadap autentikator perangkat lunak di kode sumber tes; belum ada autentikator virtual peramban yang digerakkan; `↯/s.148.1`; doc/soundness/modules/webauthn.md (2026-11-20)

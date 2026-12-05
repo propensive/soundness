@@ -1,0 +1,565 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 156c0042ea075de716dcd091500586e5
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 103629cd6cdabfbe1a2d06180576bdf5
++ info   타입 있는 값으로서의 주기율표, 분자, 화학식, 화학 반응식
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 163bd43c71dd86ee06f3fcdad7e99da5
++     _Charisma_는 화학 표기법을 텍스트가 아니라 구조로 모델링합니다. 118개 원소는
++     `PeriodicTable`의 값입니다. 원소들은 `*`로 결합하여 `Molecule`이 되며, 분자는 전하와
++     물리적 상태를 가질 수 있습니다. 계수가 붙은 분자들은 `+`로 더해져 `Chemical.Formula`가
++     되고, 두 화학식은 다섯 가지 타입 있는 반응 화살표 중 하나로 이어져 `Chemical.Equation`이
++     되며, 반응식은 균형이 맞는지 말할 수 있습니다.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 1a7e25f2ee091fad1e8e94495e464ada
+
+% 0 1 0 114147192ce1f0220ad31cc37492a060
+
+% 0 1 0 0e5cb0ce3a9e5f4d1473d79a002fb3a5
+
+% 0 1 0 1012ba5281a966e01246e89a8478e66e
+
+% 0 1 0 1faab479dc315f50055bdd6e3dc14f38
+
+% 0 1 0 059d8d04765b34801b9939b3fc9f84ef
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 4 0 03316eaea154698c0a4825b2ba7ff5a9
++     연산자는 두 트레이트에 정의되어 있습니다. 원소와 분자가 확장하는 `Molecular`에는 결합
++     `*`, 계수 `*`, 전하 연산자가 있고, 모든 분자 값과 모든 화학식이 확장하는 `Formulable`에는
++     `+`와 반응 화살표들이 있습니다. 그래서 원소, 분자, 화학식 모두 반응식의 어느 쪽에든 설 수
++     있습니다.
+
+@ 0 4 0 0b02f2ec81907e990a81ff3de5f350ee
++     각 값은 `show`로 관례적인 표기법(아래 첨자 개수, 위 첨자 전하, 탄소와 수소를 먼저 쓰는
++     Hill 순서)에 따라 렌더링되며, 디버그 표현은 서로 구별되므로 테스트 실패에서 원소,
++     분자, 항이 하나인 화학식이 결코 혼동되지 않습니다.
+
+@ 0 2 0 1a15cd6622cbd41609137a3e65e7a9f8
++     이 라이브러리는 플랫폼 중립적인 단일 소스 집합 `charisma.core`이며, 모든 것이
++     `soundness` 우산 패키지로 내보내집니다. 임포트할 given은 없습니다.
+
+% 0 1 0 0eec00f5382711ff1472fbe828f8ef2f
+
+% 0 1 0 098fa0d92269751b19c86629687019d4
+
+% 0 1 0 01a59ab4267dbf1404f2279078ad0f74
+
+% 0 1 0 13ba45690287a76b111f880282b5d119
+
+% 0 1 0 12ac5f266e89c3e819f797ab2885a785
+
+@ 0 1 0 01378691848364bd0c1742170214fc0a
++ entry .Chemical   화학 어휘를 위한 네임스페이스: 원소, 화학식, 반응식
+
+% 1 1 0 04297b7914bf33d91dd7afaac6083ff2
+
+@ 0 3 0 04a30196041a52d20363a4761b23bab3
++       `Chemical` 타입은 없습니다. 이 객체는 `Element`, `Formula`, `Equation`을 담는데, 이 세
++       가지 화학적 대상의 이름은 그렇지 않으면 우산 패키지에 두기에 너무 일반적이기
++       때문입니다. 분자는 패키지 최상위의 `Molecule`입니다.
+
+% 1 1 0 089dce62e63601a7054c213f69120113
+
+% 1 1 0 0816248f4e0f5a6a17684c30f30b6387
+
+@ 0 1 0 15280788efa6e7fe01d962a7f4219bf2
++   entry .Element   화학 원소: 원자 번호, 기호, 이름
+
+% 1 1 0 1e9f63d226eacbb900203f3f8c73ce69
+
+@ 0 2 0 1cb708e16a6d6c500ab5eb339dfb569e
++         원소는 보통 `PeriodicTable`에서 가져오는 값이며 `Molecular`입니다. 홀로 있으면 원자
++         하나짜리 분자이고, `*`로 결합하며, 타입 인자로 반복됩니다.
+
+% 2 1 0 11699786aed31c42129bd572020eac4b
+
+% 3 1 0 03cad26679fb0123177a651a87f203ac
+
+% 0 1 0 0096caa091644153111ed891aed90540
+
+% 0 1 0 0adc88edff1ea2960c26e1e718ef8d41
+
+% 0 1 0 02afd1e76f78712a184b6496ab3b2b8c
+
+% 0 1 0 19df082991b2d1c316c8b1e3533d013f
+
+% 0 1 0 1f85c15cd92f731f05f58a5332c6b463
+
+% 1 1 0 15c294af6ab7f216055d63c7883a9833
+
+@ 0 12 0 075d3928f014d4471d2719d0d1d023c3
++         원소는 맨 기호로 보이고, 원자 기호와 원자 번호를 붙여 디버그 표현되므로 다른 어떤 짧은
++         텍스트와도 구별됩니다.
++     entry .showable   원소를 기호로 보여 줌, `Fe`
++     entry .inspectable   원소를 원자 기호와 번호를 붙여 나타낸 디버그 표현, `⚛Fe(26)`
++     entry #number   원자 번호
++     entry #symbol   화학 기호, `Fe`
++     entry #name   영어 이름, `Iron`
++     entry #apply   이 원소를 반복한 분자, 개수는 타입 인자로, `O[2]`
++         `O[2]`는 산소 원자 두 개로 된 분자입니다. 개수는 리터럴 자연수 타입이므로 코드가
++         컴파일될 때 알려져 있어야 합니다. 런타임에만 알 수 있는 개수라면 `O ** n`을 쓰십시오.
++     entry #molecule   원자 하나짜리 분자로서의 이 원소
+
+@ 0 1 0 0077ef00fcb0f3680ffcfc506fc0a4f1
++   entry .Formula   각각 계수가 붙은 분자들의 합: `2H₂ + O₂`
+
+% 1 1 0 1272e01e968dc3dd07f2db09511e03c8
+
+@ 0 3 0 042704868b197ab71e4e71dd3b9ad73b
++         화학식은 각 `Molecule`에서 그 계수로 가는 `Ledger`입니다. 계수가 붙은 분자 값
++         (`H[2]*2`)이나 `.apply`로 만들며, `+`로 늘어나는데, 두 항 모두에 나타나는 분자의
++         계수는 더해집니다.
+
+% 2 1 0 1769c7c84d8bedf4189f8bb584e34a10
+
+% 3 1 0 12ca4fb91296658b18c9199f8c0c139c
+
+% 4 1 0 13f1e469ce15e1c40b26c549ff2023b0
+
+% 0 1 0 19ad8c51345cc3450a0ce64afef48876
+
+% 0 1 0 07e382595117bb4910c2106daa7e8255
+
+% 0 1 0 06fa04dfcbe9bcbd0b38b5982ec53f2d
+
+% 0 1 0 0a493f9b96054150086122d8a0ac74dd
+
+% 1 1 0 0f841ca3789a71fa142d772e265bd38e
+
+@ 0 10 0 19ab90aeb0c93bb31f3a0866d6f14e5b
++         계수 1은 `show`에서는 생략되지만 `inspect`에서는 쓰이므로, 항이 하나인 화학식은 결코
++         그것이 담은 분자와 같게 디버그 표현되지 않습니다.
++     entry .apply   계수가 1인 단일 분자의 화학식
++     entry .showable   화학식을 ` + `로 이은 항들로 보여 줌, 계수 1은 생략함
++     entry .inspectable   모든 계수를 써서 화학식을 나타낸 디버그 표현, 비어 있으면 `∅`
++     entry #molecules   화학식의 각 분자와 그 계수
++     entry #formula   `Formulable`이 요구하는 대로의 화학식 자체
++     entry #atoms   모든 항에 걸친 원소별 원자 수, 계수를 반영함
++         반응식 한쪽의 원자 다중집합입니다. 각 분자의 원자에 그 계수를 곱해 더한 것입니다. 두
++         쪽의 `atoms`가 같으면 균형이 맞습니다.
+
+@ 0 1 0 194a8438e2a9c3b70a4461cd53f44389
++   entry .Equation   반응 화살표로 이어진 두 화학식: `2H₂ + O₂ → 2H₂O`
+
+% 1 1 0 182deb5e124895120ac60687384d4422
+
+@ 0 2 0 07fd50d897fb637c0a8c4e995c72be4d
++         반응식은 두 화학식화 가능한 값을 `Formulable`의 화살표 `-->`, `<->`, `<=>`, `<~>`, `===`
++         중 하나로 이어 만들며, 화살표마다 다른 `Reaction`을 줍니다.
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+@ 0 1 0 0b6a79d6518c7cd31c35d380a8d87779
++         alternative 정반응
+
+% 1 1 0 0ac0f6686f027f880a8532a051d5d81c
+
+% 2 1 0 1124775b40b143831f70f2e8107f006b
+
+% 3 1 0 16fe0e1d451b3f270c74906a0ab4bd97
+
+% 0 1 0 0feaff12a952ea2d1d4e380a15a55960
+
+@ 0 1 0 1b3ffd6b576a53be15442b32343077f0
++         alternative 양방향
+
+% 1 1 0 08a6c54cf8b769771d0e7d7c2c64f884
+
+% 2 1 0 04cc48c803e42c4d1505a33be8fc5353
+
+% 3 1 0 1178f24c8c38c4cf08ef75352cfa29b9
+
+% 0 1 0 0afe359ff97567560a618265bb732998
+
+@ 0 1 0 1a30953c37a0de5817c11df8a4b4e32e
++         alternative 평형
+
+% 1 1 0 14acf53d0be933de05a998f6bb5672f5
+
+% 2 1 0 1e35bb5c8115c5d70e02b24de0e4f7d0
+
+% 3 1 0 03963f30aca3773e0a2acfc803c08a7e
+
+% 0 1 0 169f763e838c5384154f8d0ae0f2ddcf
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 12 0 04673803ee0dd1c8014fef67403ae88d
++         `#balanced`는 두 쪽의 원자를 비교합니다. 그 밖에는 아무것도 검사하지 않으므로, 균형이
++         맞지 않는 반응식도 유효한 값입니다.
++     entry .showable   반응식을 두 쪽과 그 사이의 반응 화살표로 보여 줌
++     entry .inspectable   반응식을 그 부분들과, 그려지지 않고 이름으로 쓰인 반응으로 나타낸 디버그 표현
++         `Equation(2H₂ + 1O₂ ╱ NetForward ╱ 2H₂O)`이므로, 디버그 표현은 결코 `show`가 만드는
++         표기법과 같지 않습니다.
++     entry #lhs   화살표 왼쪽의 화학식
++     entry #reaction   화살표가 나타내는 반응의 종류
++     entry #rhs   화살표 오른쪽의 화학식
++     entry #balanced   두 쪽이 원소별로 같은 수의 원자를 가지는지 여부
++         `lhs.atoms`와 `rhs.atoms`를 비교합니다. 전하는 비교하지 않으므로, 두 쪽이 전하만 다른
++         반응식은 균형이 맞는 것으로 간주됩니다.
+
+% 2 1 0 0c094415c82b92411d3a819b9ddc5f06
+
+% 3 1 0 065730463cdf797402532ddecd4e0576
+
+% 4 1 0 1084f693e06ddf6b06c900d0b94e789b
+
+% 0 1 0 093947e4d98b46460b97a37c5a91a5c7
+
+% 0 1 0 08434e7dd6145fb203157befad794b98
+
+% 1 1 0 0c29dda3e34fde8b08ab075db97195ef
+
+@ 0 1 0 061c2f7b6bdae24f0977b7658719df52
++ entry .Molecule   함께 결합한 원자들, 전하와 선택적인 물리적 상태를 지님
+
+% 1 1 0 1171cca64a2a4a561fa02602f2dc48dc
+
+@ 0 3 0 057f831ccb9ad2281310ce59b76b50cc
++       분자는 각 원소에서 그 개수로 가는 `Map`, 전하, 그리고 선택적 `PhysicalState`입니다.
++       보통 직접 생성하기보다 `Molecular`의 연산자로 원소들로부터 만듭니다.
+
+% 2 1 0 1efaedfebf415a400482e5e7844b615e
+
+% 3 1 0 17bf00c6e47c25e41573d4c87717fcff
+
+% 0 1 0 1be9af58c81138fa0f9c01122e57d8da
+
+% 0 1 0 0e6f22dab54a5e1e019a6cc08a161f43
+
+% 0 1 0 17a2f104107ba83106e7e8431c34a9f4
+
+% 0 1 0 026740018ae032c3143abff95f1e2e6f
+
+% 1 1 0 0184b3434265f1fa1f4ce6d73983582c
+
+@ 0 6 0 1eaad6d717391a1e1331d3b754b964d4
++       Hill 순서로 보입니다. 분자에 탄소가 있으면 탄소가 먼저, 그다음 수소가 오고, 나머지 모든
++       원소(탄소가 없는 분자에서는 수소 포함)는 기호의 알파벳 순서를 따릅니다. 개수는 아래
++       첨자이고, 전하는 위 첨자 크기(±1이면 생략)에 이어 `⁺`나 `⁻`이며, 상태는 괄호 안에
++       뒤따릅니다. 두 분자를 결합하면 원자와 전하는 합산되고 상태는 설정되지 않은 채로
++       남으므로, 상태는 완성된 분자에 적용해야 합니다.
+
+% 0 1 0 1a750f59616e982b154c42bc6dbeebe9
+
+% 1 1 0 1b31ebf85c8a86cc0f31d46c7adbb38f
+
+@ 0 7 0 09c5da15e3ef67420c4d1b305fb14a4d
++   entry .apply   비어 있고 전하가 없는 분자, 또는 한 원소의 원자 하나로 된 분자
++   entry .showable   분자를 Hill 순서로, 아래 첨자 개수, 전하, 상태와 함께 보여 줌: `O₄S²⁻(aq)`
++   entry .inspectable   분자를 `show`가 주는 화학식으로 나타낸 디버그 표현, `H₂O`
++   entry #elements   분자의 각 원소와 그 원자 수
++   entry #charge   기본 전하 단위로 나타낸 전하
++   entry #state   물리적 상태, 주어지지 않았으면 `Unset`
++   entry #molecule   `Molecular`가 요구하는 대로의 분자 자체
+
+@ 0 1 0 0da2972d9e5737d804a9a556c3da284b
++ entry .Molecular   분자인 모든 것: `*`로 결합하고, 배수가 되며, 전하와 상태를 지님
+
+% 1 1 0 083fba2ddb236a651e2df312d2fd217e
+
+@ 0 2 0 17bfc81dc38a48c31be174f46e093700
++       `Chemical.Element`와 `Molecule`이 확장하는 트레이트입니다. 각 연산자는 값의
++       `#molecule`에 대해 동작합니다.
+
+% 2 1 0 098f7220f814690211fc5f4b2bd37913
+
+% 3 1 0 0b70cc632c2fa46b136753117011eda9
+
+% 0 1 0 0b38a06ea3a181070caecea128802ddb
+
+% 0 1 0 099cc170dddeb36316411e71b74b4f37
+
+% 0 1 0 01b054fdcb6b58fa10b1f7253648005e
+
+% 0 1 0 0681b0d6ddccc517094d98b7013c9453
+
+% 0 1 0 1d11e3bc931e973417f148daf0336f3c
+
+% 0 1 0 1dd67adc018989370874e069516867b2
+
+% 1 1 0 0bc9d1ab28b6c5380494699ee1e197a8
+
+@ 0 3 0 130621a1f012e7a6185c1335c4da7a7b
++       곱셈은 두 가지이며 둘 다 `*`로 씁니다. 다른 분자 값과 곱하면 둘을 결합하여 하나의
++       `Molecule`로 만들고, `Int`와 곱하면 그 계수를 가진 `Chemical.Formula`를 줍니다. `**`는
++       대신 분자 안의 원자 수를 곱합니다.
+
+% 1 1 0 1a4965b24bdfa4d0175fb4f55c921636
+
+% 0 1 0 14ced0bdf8a0ff7901b77a2603ca4bc0
+
+@ 0 12 0 097182029a6ec3760fd03df2ff9bd53a
++   entry #molecule   `Molecule`로서의 이 값
++   entry #formula   계수가 1인 분자 하나짜리 화학식으로서의 이 값
++   entry #*   다른 분자와 결합하거나, `Int` 계수를 붙여 화학식을 줌
++       `H[2]*O`는 둘의 원자와 전하를 모두 가진 분자 하나이고, `water*2`는 화학식 `2H₂O`입니다.
++       결합은 물리적 상태를 설정되지 않은 채로 둡니다.
++   entry #**   모든 원자 수와 전하를 곱한 분자
++       `(H[2]*O) ** 3`은 단일 분자 `H₆O₃`입니다. 계수를 주는 `Int`와의 `*`와 비교해 보십시오.
++   entry #unary_-   전하를 하나 낮춘 분자: `-Cl`은 염화 이온
++   entry #unary_+   전하를 하나 높인 분자: `+Na`는 소듐 이온
++   entry #ion   전하를 바꾼 분자: `Fe.ion(3)`
++   entry #inState   물리적 상태를 바꾸거나 `Unset`으로 제거한 분자
+
+% 1 1 0 15bd0166f7899cee0cf9f9879770e211
+
+% 2 1 0 1106c3b1fc862df21e28b03fbb570482
+
+% 0 1 0 0973230b615ea8b1139d782f38e5c8b7
+
+% 0 1 0 17618ec681b98a25189d4cf481196a35
+
+% 1 1 0 1ee8e69699eabe34179a2e0977eab669
+
+@ 0 2 0 022b063e6d4ed1df10b776d0d7313221
++       우선순위에 주의하십시오. `Na*Cl.inState(…)`는 염소에만 상태를 설정하며, 그다음 결합이
++       그 상태를 버립니다.
+
+@ 0 1 0 0eac964146e5769010bb15a4eafbe3fc
++ entry .Formulable   반응식의 한쪽이 될 수 있는 모든 것: `+`로 더하고 반응 화살표를 받음
+
+% 1 1 0 129c56c341f42db404fd69753e9e2344
+
+@ 0 2 0 1096f692aaa2f356076ca5d215ca1bf2
++       `Molecular` 값들과 `Chemical.Formula`가 확장하는 트레이트입니다. 연산자는 값의
++       `#formula`에 대해 동작하므로, 원소, 분자, 화학식을 자유롭게 섞을 수 있습니다.
+
+% 2 1 0 1fc93bec26c6983f19bbd1bebae9ec51
+
+% 3 1 0 17a36e365651b0e10d40d3a8df386ab6
+
+% 0 1 0 10786b38141cebb218e31b1534ee1ed1
+
+% 0 1 0 1eb5b0ac1072c0be1e28f48133c9e8a8
+
+% 0 1 0 08a39b1c2298ea2518f1fcd895c28ad3
+
+% 0 1 0 0d812ea3a471517b036599f4bdb7d5f7
+
+% 1 1 0 03e681f2f7db20fc05f65c8e9f13cac3
+
+@ 0 3 0 1f0e81482fe61fa41a3e58d426dc7ae9
++       `-->`는 `-`로 시작하므로 `+`와 정확히 같은 강도로 결합하고 왼쪽으로 결합합니다. 그래서
++       오른쪽의 합은 괄호로 감싸야 하며, 그렇지 않으면 `+`가 반응식에 적용되어 그 줄은
++       컴파일되지 않습니다. 다른 화살표들은 `+`보다 느슨하게 결합합니다.
+
+@ 0 3 0 14b6406d7847411d07f45bf9ea21743f
++       각 화살표는 서로 다른 `Reaction`을 가진 `Chemical.Equation`을 만듭니다. `-->`는 알짜
++       정반응, `<=>`는 양방향으로 진행하는 반응, `<~>`는 평형 상태의 반응, `<->`는 공명,
++       `===`는 화학량론적 관계입니다.
+
+% 0 1 0 0dc1772b1c87e5df122940ec0a3c85cb
+
+% 0 1 0 144a5504c36ee2bd1eca19311c5501f6
+
+@ 0 10 0 0f91c64fcf78c2f1062e5df9f199f093
++   entry #formula   `Chemical.Formula`로서의 이 값
++   entry #+   두 화학식의 합, 둘 모두에 있는 분자의 계수를 더함
++   entry #-->   알짜 정반응의 반응식, `→`
++       `lhs --> rhs`. `+`와 같은 강도로 결합하고 왼쪽으로 결합하므로, 오른쪽의 합에는 괄호가
++       필요합니다. `CH₄ + 2O₂ → CO₂ + 2H₂O`는 `C*H[4] + O[2]*2 --> (C*O[2] + H[2]*O*2)`입니다.
++   entry #<->   공명의 반응식, `Reaction.Resonance`
++   entry #<=>   양방향으로 진행하는 반응식, `⇄`
++   entry #<~>   평형 상태의 반응식, `⇋`
++   entry #===   화학량론적 관계의 반응식, `Reaction.Stoichiometric`
+
+@ 0 1 0 0996117b8cd57ad900cb4f7c5be984e1
++ entry .PhysicalState   분자의 물질 상태: 고체, 액체, 기체 또는 수용액
+
+% 1 1 0 1408c0187a5d0c701b1c8d12aca4154e
+
+@ 0 5 0 0dc504a4604e3a73040659a61d8fd4dd
++       `Solid`, `Liquid`, `Gas`, `Aqueous`의 열거형으로, 분자 뒤에 `(s)`, `(l)`, `(g)`,
++       `(aq)`로 보입니다. 상태는 `Molecular#inState`로 적용하며 주석일 뿐, 결합에서 물질의
++       정체성의 일부가 아닙니다. 두 분자를 결합하면 결과의 상태는 설정되지 않은 채로 남습니다.
++   entry .showable   상태를 `(s)`, `(l)`, `(g)` 또는 `(aq)`로 보여 줌
+
+@ 0 1 0 06a978e891636c0409d10cae95bb2061
++ entry .Reaction   화학 반응식이 두 쪽 사이에 주장하는 관계
+
+% 1 1 0 0ac93b4b92993c9f0738d8c3e70d5330
+
+@ 0 5 0 1873ab0c7ba5917117a8dfb71699998a
++       `NetForward`(`-->`에서 나오며 `→`로 보임), `BothDirections`(`<=>`에서, `⇄`),
++       `Equilibrium`(`<~>`에서, `⇋`), `Stoichiometric`(`===`에서, `↔`), `Resonance`(`<->`에서,
++       `=`)의 열거형입니다. 화학자가 어떤 화살표를 쓰는지에는 의미가 있으며, 반응식은 이를
++       보존합니다.
++   entry .showable   반응을 그 화살표로 보여 줌
+
+@ 0 1 0 1b744dbb3f1c51c20d2f00aac13d326c
++ entry .PeriodicTable   118개 화학 원소, 기호, 원자 번호 또는 이름으로
+
+% 1 1 0 021c67b693c55e71180fda499144d818
+
+@ 0 2 0 113a849ad24c43e71b0247c764ee1587
++       모든 원소는 그 기호를 이름으로 하는 `val`이므로 개별적으로 또는 한꺼번에 임포트할 수
++       있으며, 원소는 런타임에 번호나 기호로 찾을 수 있습니다.
+
+% 2 1 0 035098e25528a19613fe44df9d7d1d90
+
+% 3 1 0 104694ccee4e9d6b1d9dfcd8ba909f38
+
+% 0 1 0 05ad2a909b4f448c1fddacb0931dcb41
+
+% 0 1 0 0ff1d406afbb5dab0852f3745a0c7d11
+
+% 0 1 0 05ec797a958ea4890258076c8c822f67
+
+% 0 1 0 151de6032a494c7118a0c15c2c1f6755
+
+% 0 1 0 18c268f064998c6c1f9b9fe008babfc9
+
+% 0 1 0 0aab1fdad10e5b5e027e4495f8151c07
+
+% 1 1 0 10344f8ee16d43900585870247520a2e
+
+@ 0 1 0 04b7971097e31a3b1441b3df4bd2a19f
++       오가네손 너머로는 `.element`가 어떤 원자 번호에 대해서든 IUPAC 체계적 원소를 줍니다.
+
+% 0 1 0 07ff5912b246d3cf14720c8e16c084b0
+
+@ 0 129 0 10f3e29466f9954d1a3d0d0eefd3eece
++   entry .apply   원자 번호나 기호에 해당하는 원소, 없으면 `Unset`
++       `PeriodicTable(26)`과 `PeriodicTable(t"Fe")`는 둘 다 철입니다. 1부터 118 밖의 번호나
++       알려지지 않은 기호는 `Unset`입니다. 기호 조회는 대소문자를 구분합니다.
++   entry .elements   모든 원소, 원자 번호 순서대로
++   entry .symbols   모든 원소, 기호를 키로 함
++   entry .element   원자 번호에 해당하는 원소, IUPAC 체계적 이름과 기호를 가짐
++       번호의 각 자릿수로부터 임시 이름을 만듭니다(`nil`, `un`, `bi`, `tri`, `quad`, `pent`,
++       `hex`, `sept`, `oct`, `enn`). 여기에 `ium`을 붙이며, 겹친 `i`는 하나를 생략합니다.
++       119는 `Ununennium`(`Uue`), 120은 `Unbinilium`(`Ubn`), 122는 `Unbibium`(`Ubb`)입니다.
++       표에서 실제 이름이 있는 번호를 포함해 모든 번호에 대해 체계적 원소를 줍니다.
++   entry .H   수소, 1번 원소
++   entry .He   헬륨, 2번 원소
++   entry .Li   리튬, 3번 원소
++   entry .Be   베릴륨, 4번 원소
++   entry .B   붕소, 5번 원소
++   entry .C   탄소, 6번 원소
++   entry .N   질소, 7번 원소
++   entry .O   산소, 8번 원소
++   entry .F   플루오린, 9번 원소
++   entry .Ne   네온, 10번 원소
++   entry .Na   소듐, 11번 원소
++   entry .Mg   마그네슘, 12번 원소
++   entry .Al   알루미늄, 13번 원소
++   entry .Si   규소, 14번 원소
++   entry .P   인, 15번 원소
++   entry .S   황, 16번 원소
++   entry .Cl   염소, 17번 원소
++   entry .Ar   아르곤, 18번 원소
++   entry .K   포타슘, 19번 원소
++   entry .Ca   칼슘, 20번 원소
++   entry .Sc   스칸듐, 21번 원소
++   entry .Ti   타이타늄, 22번 원소
++   entry .V   바나듐, 23번 원소
++   entry .Cr   크로뮴, 24번 원소
++   entry .Mn   망가니즈, 25번 원소
++   entry .Fe   철, 26번 원소
++   entry .Co   코발트, 27번 원소
++   entry .Ni   니켈, 28번 원소
++   entry .Cu   구리, 29번 원소
++   entry .Zn   아연, 30번 원소
++   entry .Ga   갈륨, 31번 원소
++   entry .Ge   저마늄, 32번 원소
++   entry .As   비소, 33번 원소
++   entry .Se   셀레늄, 34번 원소
++   entry .Br   브로민, 35번 원소
++   entry .Kr   크립톤, 36번 원소
++   entry .Rb   루비듐, 37번 원소
++   entry .Sr   스트론튬, 38번 원소
++   entry .Y   이트륨, 39번 원소
++   entry .Zr   지르코늄, 40번 원소
++   entry .Nb   나이오븀, 41번 원소
++   entry .Mo   몰리브데넘, 42번 원소
++   entry .Tc   테크네튬, 43번 원소
++   entry .Ru   루테늄, 44번 원소
++   entry .Rh   로듐, 45번 원소
++   entry .Pd   팔라듐, 46번 원소
++   entry .Ag   은, 47번 원소
++   entry .Cd   카드뮴, 48번 원소
++   entry .In   인듐, 49번 원소
++   entry .Sn   주석, 50번 원소
++   entry .Sb   안티모니, 51번 원소
++   entry .Te   텔루륨, 52번 원소
++   entry .I   아이오딘, 53번 원소
++   entry .Xe   제논, 54번 원소
++   entry .Cs   세슘, 55번 원소
++   entry .Ba   바륨, 56번 원소
++   entry .La   란타넘, 57번 원소
++   entry .Ce   세륨, 58번 원소
++   entry .Pr   프라세오디뮴, 59번 원소
++   entry .Nd   네오디뮴, 60번 원소
++   entry .Pm   프로메튬, 61번 원소
++   entry .Sm   사마륨, 62번 원소
++   entry .Eu   유로퓸, 63번 원소
++   entry .Gd   가돌리늄, 64번 원소
++   entry .Tb   터븀, 65번 원소
++   entry .Dy   디스프로슘, 66번 원소
++   entry .Ho   홀뮴, 67번 원소
++   entry .Er   어븀, 68번 원소
++   entry .Tm   툴륨, 69번 원소
++   entry .Yb   이터븀, 70번 원소
++   entry .Lu   루테튬, 71번 원소
++   entry .Hf   하프늄, 72번 원소
++   entry .Ta   탄탈럼, 73번 원소
++   entry .W   텅스텐, 74번 원소
++   entry .Re   레늄, 75번 원소
++   entry .Os   오스뮴, 76번 원소
++   entry .Ir   이리듐, 77번 원소
++   entry .Pt   백금, 78번 원소
++   entry .Au   금, 79번 원소
++   entry .Hg   수은, 80번 원소
++   entry .Tl   탈륨, 81번 원소
++   entry .Pb   납, 82번 원소
++   entry .Bi   비스무트, 83번 원소
++   entry .Po   폴로늄, 84번 원소
++   entry .At   아스타틴, 85번 원소
++   entry .Rn   라돈, 86번 원소
++   entry .Fr   프랑슘, 87번 원소
++   entry .Ra   라듐, 88번 원소
++   entry .Ac   악티늄, 89번 원소
++   entry .Th   토륨, 90번 원소
++   entry .Pa   프로트악티늄, 91번 원소
++   entry .U   우라늄, 92번 원소
++   entry .Np   넵투늄, 93번 원소
++   entry .Pu   플루토늄, 94번 원소
++   entry .Am   아메리슘, 95번 원소
++   entry .Cm   퀴륨, 96번 원소
++   entry .Bk   버클륨, 97번 원소
++   entry .Cf   캘리포늄, 98번 원소
++   entry .Es   아인슈타이늄, 99번 원소
++   entry .Fm   페르뮴, 100번 원소
++   entry .Md   멘델레븀, 101번 원소
++   entry .No   노벨륨, 102번 원소
++   entry .Lr   로렌슘, 103번 원소
++   entry .Rf   러더포듐, 104번 원소
++   entry .Db   더브늄, 105번 원소
++   entry .Sg   시보귬, 106번 원소
++   entry .Bh   보륨, 107번 원소
++   entry .Hs   하슘, 108번 원소
++   entry .Mt   마이트너륨, 109번 원소
++   entry .Ds   다름슈타튬, 110번 원소
++   entry .Rg   뢴트게늄, 111번 원소
++   entry .Cn   코페르니슘, 112번 원소
++   entry .Nh   니호늄, 113번 원소
++   entry .Fl   플레로븀, 114번 원소
++   entry .Mc   모스코븀, 115번 원소
++   entry .Lv   리버모륨, 116번 원소
++   entry .Ts   테네신, 117번 원소
++   entry .Og   오가네손, 118번 원소

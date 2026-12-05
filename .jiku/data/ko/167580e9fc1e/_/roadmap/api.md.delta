@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 2 0 066aaeb51b24ab230523fd39492a5681
++ 표면은 이미 측정되었습니다. `etc/api-reduction-candidates.md`는 `soundness` 패키지가 내보내는
++ 모든 식별자의 목록을 작성하고, 축소 후보를 분류합니다.
+
+@ 0 3 0 17e26bb135f0896e0d3cd0368f332847
++ 완료 조건: `etc/api-nesting-proposal.md`(C1 절을 대체함)의 이름 변경 표가 모두 적용되고,
++ 목록의 "Remaining names by prefix family" 절에 "Reviewed items which should not be moved" 밖의
++ 이름이 하나도 나열되지 않음.
+
+@ 0 2 0 13bb210f1e21a6561a82bf562dce0f6a
++ 완료 조건: 목록의 C2 절이 비어 있음. (C3와 C3b는 `etc/api-nesting-proposal.md`로 대체되어
++ 그와 함께 종결되었습니다.)
+
+@ 0 4 0 07f55ed7fa1d73e7092eee115a72ffa6
++ `doc/work/standards/naming.md`와 `doc/work/standards/given-naming.md`의 이름 짓기 표준에 준수
++ 여부 점검이 더해져, 다시 비일관성으로 흘러가는 것을 리뷰가 아니라 기계적으로 잡아냅니다.
++ `make build`가 실행하는 `etc/check-given-uniqueness.py`가 given 이름 짓기 절반을 다룹니다.
++ `naming.md`를 검사하는 것은 없지만, flare의 `S1.1` 규칙이 그 안의 `unsafe…` 조항 하나를
++ 강제합니다.
+
+% 0 1 0 1d3fa0088fed0fe510c1edd92a8d31f0
+
+@ 0 5 0 132121a5579d6de90996f0565b4058f9
++ api-1은 접두사가 문맥을 되풀이하는 이름을 중첩시킵니다. 이 항목은 떼어 낼 접두사가 없는 경우를
++ 다룹니다. 한 라이브러리의 개념을 가리키면서 맨 철자로는 일반적인 개념을 주장하는 한 단어
++ 이름입니다. ultimatum의 레이아웃 트리는 *그* `Frame`이 아닙니다. 각 후보는
++ `etc/api-nesting-proposal.md`의 규칙 R8에 비추어 하나하나 판단됩니다. 편의를 위해 이름을
++ 최상위에 두는 것은 그것이 라이브러리의 주된 타입이거나 정말로 일반적인 개념일 때뿐입니다.
+
+@ 0 4 0 153039203ba264620a4145959946ed5e
++ 완료 조건: 둘 이상의 라이브러리가 `package soundness`로 내보내는 이름이 없고, 충돌을 피하기
++ 위해서만 존재하는 `@unexported`가 없으며, `etc/api-nesting-proposal.md`의 R8 표의 모든 행이
++ 적용되었거나 "Reviewed and kept
++ top-level" 목록으로 옮겨졌음.

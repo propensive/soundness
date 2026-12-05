@@ -1,0 +1,475 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 09f9b3580b93958b12c3b3f6816f2dd0
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 164b271f5c6c84e113b0375784e19f44
++ info   가벼운 애플리케이션 JAR: 콘텐츠 해시로 이름 붙인 의존성을 실행 시에 가져오고, 검증하고, 캐시함
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 0d22614a4426a84705af0707c7336625
++     _Burdock_은 애플리케이션 JAR을 깨지기 쉽게 만들지 않으면서 작게 만듭니다. 필요한
++     모든 의존성을 담은 JAR은 수십 메가바이트의 라이브러리 코드를 싣고 배포되는데, 그
++     대부분은 이미 어딘가에 공개되어 있습니다. Burdock은 공개된 각 의존성을 컴파일러가
++     읽은 정확한 바이트의 SHA-256으로 이름 붙인 참조로 바꾸고, 작은 부트스트랩 로더가
++     애플리케이션이 시작할 때 그것들을 가져오고, 검증하고, 캐시합니다.
+
+@ 0 1 0 139226c9051e22730df2cf8677630385
++     작업은 세 단계로 이루어집니다.
+
+@ 0 11 0 131f44ef7edf332015a82411ee735ea4
++     - **컴파일 타임에**, `externalize`가 애플리케이션의 진입점을 감쌉니다. 그 매크로는
++       빌드 클래스패스에 있는 모든 의존성 JAR을 해시하고, 각각을 Burdock 캐시에 하드
++       링크하며, 해시 목록을 컴파일된 출력에 리소스 META-INF/burdock.deps로 넣습니다.
++     - **빌드 후에**, `soundness.repackage` 진입점(여기의 `repackage` 메서드)이 JAR을
++       제자리에서 다시 씁니다. 힌트로 준 GitHub 저장소의 릴리스 애셋(`GitHub`)이나
++       deps.dev(`DepsDev`)를 통해 공개 URL로 해석되는 각 해시는 `Burdock-Require` 참조가
++       되고, 나머지는 캐시에서 인라인됩니다.
++     - **실행 시에**, 다시 패키징된 JAR이 추가하는 유일한 클래스인 `Bootstrap`이 아직
++       캐시되지 않은 모든 요구 사항을 내려받고, 각각을 해시와 대조하며, 매니페스트
++       순서대로 된 클래스패스에서 애플리케이션을 시작합니다.
+
+% 2 1 0 0b2da459aa70eb6b0973908a153dce34
+
+% 3 1 0 06c0ff0a23330d70059e2d9cec06abf0
+
+% 4 1 0 0a83c018dfabd88b1220ace28c621fd0
+
+% 5 1 0 0166f0d4ee644fac1807ae5402293925
+
+% 7 1 0 1e49be2a5d47ef1a1ef7bdf9a38b136a
+
+% 8 1 0 11837241d1e97b8105d88523e0b43e90
+
+% 9 1 0 0f8e1858a617a1711ff47f04adca2465
+
+% 10 1 0 0f5d07125506a414159da9fc56eb961e
+
+% 0 1 0 04b53e90373db9ee0dcbb0c2bab35fe3
+
+% 0 1 0 14a5bda1ec07d949162b52ecd9e9b0a0
+
+% 0 1 0 068d187c050d033b11ee166b57afb891
+
+% 1 1 0 0eb3a4d2a3dd1c65154b2914098fa517
+
+@ 0 6 0 1d7611d41d71ca2603bac864b3baf66b
++     **캐시.** 의존성 JAR은 해시별로 `~/.cache/soundness/jars/<sha256>.jar`에 보관됩니다.
++     `externalize` 매크로와 리패키저는 사용자 홈 아래의 이 디렉터리를 씁니다. 부트스트랩은
++     `XDG_CACHE_HOME`을 존중하여, 이 변수가 설정되어 있고 비어 있지 않으면
++     `$XDG_CACHE_HOME/soundness/jars`를 씁니다. 이전 릴리스는 `~/.cache/burdock`을 썼는데,
++     이를 옮겨 주는 것은 없으므로 업그레이드 후 첫 실행은 모든 요구 사항을 다시 내려받으며,
++     예전 디렉터리는 지워도 됩니다.
+
+@ 0 3 0 0db1b1d06f2e38551f35c8aa3dc05df9
++     참조는 정확한 바이트를 지목하므로 완전성 불변식이 성립합니다. 모든 의존성은 참조되거나
++     포함되어 있으며, 둘 다 아닌 해시는 `Repackager.RepackageError`로 리패키징을 멈추고,
++     체크섬이 맞지 않는 내려받기는 실행을 멈춥니다.
+
+@ 0 5 0 19228348add8886c161275291d3054aa
++     라이브러리에는 JVM 전용 소스 세트가 둘 있습니다. `burdock.core`에는 `externalize`,
++     `Repackager`와 그 리졸버가 있으며, 이는 `soundness.repackage` 명령줄 진입점과 함께
++     `soundness` 우산 패키지로 내보내집니다. `burdock.boot`는 단일 Java 클래스
++     `Bootstrap`으로, 어떤 의존성도 가져오기 전에 실행될 수 있도록 JDK 외에는 아무것에도
++     의존하지 않습니다.
+
+% 0 1 0 0931b7e60dd25bf3150928dd9f610638
+
+% 0 1 0 08d48c5e1e07dc071b37cab7daf96619
+
+% 0 1 0 0e945906d49b33771688ae210349e6cb
+
+% 0 1 0 11e972ab47fd639e11d49653b8ae1b22
+
+@ 0 7 0 16486a260e83ba770327f3b30a9eb78e
++ entry .externalize   Burdock이 의존성을 외부화할 수 있도록 애플리케이션의 진입점을 감쌈
++     `externalize(block)`은 런타임에 `block`을 그대로 반환합니다. 그 매크로는 코드가
++     컴파일되는 동안 컴파일러의 클래스패스를 읽고, 그 안의 모든 의존성 JAR의 SHA-256을
++     계산하고, 각각을 캐시의 `~/.cache/soundness/jars/<sha256>.jar`에 하드 링크하며(캐시가
++     다른 파일 시스템에 있으면 복사합니다), 해시를 한 줄에 하나씩 컴파일 출력의 리소스
++     META-INF/burdock.deps에 씁니다. 그래서 이 리소스는 다른 리소스처럼 JAR에
++     패키징됩니다.
+
+% 2 1 0 0e99dbb96856deed1bfe34487250c571
+
+% 3 1 0 1cf760a014630032131a351affb02874
+
+% 4 1 0 183a17f8ee5a4f341299c037e83c6902
+
+% 5 1 0 11afc1d17b0751970ddb8203f166e35a
+
+% 7 1 0 0eb60e62c7ebec2b089703a773e8545b
+
+% 8 1 0 11c34d50498e175a0ae47790ad0b317e
+
+% 9 1 0 0020bdcc58fd239e1c109a8146c402cd
+
+% 10 1 0 1f497d8dd48e6f14067cd3eceb07978f
+
+@ 0 5 0 0bd499fda97382a51126a28c9e2f2725
++     애플리케이션에 대해 다른 것은 아무것도 바뀌지 않습니다. 애플리케이션은 평범한 JAR로
++     빌드되고, 테스트되고, 실행되며, 리소스는 `repackage`가 읽기 전까지 아무 작용도 하지
++     않습니다. 각 의존성이 공개되어 있는지는 나중에 리패키저가 판단하며, 해석할 수 없는
++     것은 캐시가 맡습니다. 하드 링크는 빌드 머신에 있으므로, 공개되지 않은 의존성을 가진
++     JAR은 빌드한 곳에서 다시 패키징해야 합니다.
+
+@ 0 1 0 1cbada924fd2db7f021fb2ded0eba203
++ entry .repackage   실행 중인 애플리케이션의 JAR을 제자리에서 다시 쓰며, 공개된 의존성을 외부화함
+
+% 1 1 0 09d270df3b7fb84c0d386c61854fa3ca
+
+@ 0 2 0 1b4b49ab38566914077fe73aca394571
++       `soundness.repackage` 뒤에 있는 명령줄 로직으로, 애플리케이션 JAR과 Burdock을
++       클래스패스에 두고 실행합니다.
+
+% 0 1 0 0ea4573b9a94b84305f895477a981119
+
+% 0 1 0 1f73723a902ae2b60b45da869918b11d
+
+% 1 1 0 0deb161ba903856c05416f7294440c5c
+
+@ 0 6 0 1210980a5882d1a8167043c059c3b4d2
++       META-INF/burdock.deps를 담은 클래스패스 항목을 애플리케이션 JAR로 찾아내고(그런
++       항목이 없거나 그 항목이 디렉터리이면 `Repackager.UserError`를 발생시킵니다),
++       Burdock 자신의 JAR에서 `Bootstrap` 클래스를 읽고, deps.dev보다 먼저 힌트로 준
++       GitHub 저장소를 참조하는 리졸버를 만든 뒤, `Repackager.repackage`를 호출하여 임시
++       형제 파일에 쓰고, 그 파일이 원본을 원자적으로 대체합니다. `GITHUB_TOKEN` 환경 변수가
++       설정되어 있으면 GitHub의 비인증 요청 한도가 풀립니다.
+
+@ 0 6 0 0d6e3521b62ba700041e60902c480ed2
++       `--github owner/repo`, `--github=owner/repo` 형태의 인자나 그 둘 중 하나의 쉼표로
++       구분한 목록만 받습니다(`parseArguments` 참조). 해석하는 동안, 표준 출력이 터미널이면
++       진행 막대를 제자리에 그리고, 리다이렉트되어 있으면 그리지 않습니다. 끝에는 요약을
++       출력합니다. 읽고 쓴 항목, 유지하고 인라인하고 제거한 클래스, 색인한 GitHub 애셋,
++       그리고 외부화한 각 요구 사항입니다. 오류가 나면 그것을 출력하고 프로세스는 상태
++       1로 종료합니다.
+
+@ 0 3 0 043f76f9a1fdedab16e284d8ce3204bd
++       이 메서드는 `soundness` 우산 패키지로 내보내지 않습니다. 우산 패키지 자체의
++       `soundness.repackage`, 즉 인자를 `Text*`로 받는 `@main` 메서드가 실행할 진입점이며,
++       이것이 `burdock.repackage`를 호출합니다.
+
+% 1 1 0 1f48e5804c979b4d11c0beb9ab7884e8
+
+% 0 1 0 0cae827af171905f05384bd36fc64a12
+
+@ 0 6 0 0e92cb8c46f91d70033296e7458121fb
++ entry .parseArguments   `--github` 힌트를 GitHub 저장소로 파싱함
++     `--github owner/repo`, `--github=owner/repo`, 그리고 두 형태 중 하나의 쉼표로 구분한
++     목록을 몇 번이든 받습니다. 인식할 수 없는 인자, 피연산자가 없는 `--github`, 또는
++     owner/repo 형태가 아닌 저장소는 사용법 줄
++     _usage: soundness.repackage [--github owner/repo]..._와 함께 `Repackager.UserError`를
++     발생시킵니다. `soundness` 우산 패키지로 내보내지 않으므로 `burdock.parseArguments`로
++     접근합니다.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 1 1 0 1ce24c5daafd9a3201fb893f381ddb2a
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 09533f74603f57ba0eacded4b81f0b69
+
+% 1 1 0 0c001e31ec66b99703edeb8f5962d164
+
+@ 0 1 0 1df4c03f584521611a01eea0b7ce0efb
++ entry .Repackager   JAR을 다시 씀: 공개된 의존성은 참조가 되고, 나머지는 캐시에서 인라인됨
+
+% 1 1 0 163607676bda89480bf3cc6f644ecb38
+
+@ 0 6 0 1a44ada56dd335181a71c52953b2efed
++       리패키저의 핵심으로, 입력 JAR을 읽고 출력을 쓰는 것 말고는 I/O가 없습니다.
++       `.repackage`는 애플리케이션 자체의 클래스를 유지하고, URL로 해석할 수 있는 모든
++       의존성의 번들된 클래스를 버리며(대신 `Burdock-Require` 매니페스트 속성에 나열합니다),
++       나머지의 클래스는 캐시에서 인라인하고, `Bootstrap` 클래스를 추가하며, `Main-Class`가
++       `burdock.Bootstrap`이 되고 `Burdock-Main`이 원래 진입점이 되도록 매니페스트를 다시
++       씁니다.
+
+@ 0 2 0 1336e017d37f61d80a6bcd49ef6957a2
++       리졸버, 캐시 조회, 진행 콜백은 주입되므로, 네트워크나 파일 시스템 없이도 로직을
++       테스트할 수 있습니다.
+
+% 2 1 0 0abc498caa38428c1ef8691940e4480f
+
+% 3 1 0 0edfd905c3610aa213587d3de558b097
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 139ea05eb8cdf49d09fa72d435c9020e
+
+% 0 1 0 1cc1242f9ac8b87412cbe382eb11e3f0
+
+% 0 1 0 190d1b8975778ff21be5ad9f287382c9
+
+% 0 1 0 057eefc8822dbc30041c7fca98195e4d
+
+% 1 1 0 0f2c90f5e812666d15f7bc909ca1683f
+
+@ 0 5 0 03bf209784f976f009bdeddb1c8b3e76
++       항목은 압축된 상태 그대로 복사되므로, Stored 항목은 Stored로 남고 Deflated 항목은
++       CRC와 압축된 크기를 유지합니다. 새 매니페스트와 부트스트랩 클래스만 새로 압축됩니다.
++       디렉터리 항목은 버려지며, 두 항목이 같은 이름을 가지면 앞의 것이 유지됩니다. 강제로
++       포함한 부트스트랩이 번들된 사본보다, 애플리케이션 클래스가 캐시된 클래스보다
++       우선합니다.
+
+% 0 1 0 0f95ff38b7c458c0135a8c2b9bdfdb18
+
+% 0 1 0 04f876c8ceebf2f60af4923eff4509bb
+
+% 0 1 0 19073802cd2eecf011a26563eff4be06
+
+@ 0 36 0 14bcbb8670b1636302daa60f33a3bbf9
++   entry .partition   의존성 해시를 참조할 요구 사항과 인라인할 캐시 항목으로 나눔
++       `partition(hashes, resolve, cached, progress)`는 모든 해시를 분류합니다. `resolve`가
++       URL로 대응시키는 해시는 `Requirement`가 되고, `cached`가 찾는 해시는 그 항목들을
++       보태며, 둘 다 아닌 해시는 `Repackager.RepackageError`
++       _dependency `hash` is neither published nor cached_를 발생시킵니다. 조회는 가상
++       스레드에서 한 번에 열여섯 개씩 동시에 실행되며, `progress`는 각 묶음이 끝날 때마다
++       호출 스레드에서 `(completed, total)`과 함께 호출됩니다. 결과는 `hashes`의 순서,
++       즉 클래스패스 순서를 따릅니다.
++   entry .repackage   `inputJar`를 `outputJar`로 다시 쓰고 `Repackager.Summary`를 반환함
++       입력 경로와 출력 경로, `Resolver`, `CacheReader`, `Bootstrap` 클래스의 바이트, 선택적
++       `Progress` 콜백을 받습니다. JAR에 매니페스트, META-INF/burdock.deps 리소스, 또는
++       `Main-Class`가 없을 때, 의존성이 공개되지도 캐시되지도 않았을 때, 그리고 파일
++       시스템, 스트림, 아카이브의 모든 실패에 대해 `Repackager.RepackageError`를
++       발생시킵니다. 캐시에서 찾은 공개된 의존성은 번들된 항목이 제거됩니다. 캐시에 없는
++       의존성은 식별할 수 없으므로 그 항목은 번들된 채로 남습니다. 여전히 올바르며, 가벼워지지
++       않을 뿐입니다.
++   entry .Resolver   의존성 해시를 공개 내려받기 URL로 해석함, 또는 `Unset`
++       `Text => Optional[HttpUrl]`입니다. 명령줄은 `GitHub.index`와 `DepsDev.mavenUrl`을
++       조합합니다.
++   entry .Progress   각 의존성 묶음이 분류된 뒤 `(completed, total)`을 받는 콜백
++   entry .CacheReader   로컬 캐시에서 의존성 해시를 조회하여 그 항목들을 주거나 `Unset`을 줌
++       `Text => Optional[List[Zip.Entry]]`입니다. 디렉터리와 매니페스트는 제외되며, 페이로드는
++       지연된 채로 남으므로, 공개된 의존성의 항목을 이름으로 제거할 때 캐시된 JAR의 내용을
++       읽지 않습니다.
++   entry .Requirement   외부화된 의존성: 그 URL과 일치해야 하는 SHA-256
++     entry #url   부트스트랩이 의존성을 내려받는 곳
++     entry #digest   의존성의 SHA-256, 소문자 16진수로
++     entry #text   `Burdock-Require`에 나타나는 형태의 요구 사항: `<sha256>:<url>`
++   entry .Summary   리패키징이 한 일, 호출자가 보고하기 위한 것
++     entry #inputEntries   입력 JAR의 항목 수
++     entry #directoriesSkipped   버려진 디렉터리 항목 수
++     entry #ownKept   유지된 애플리케이션 자체 항목 수
++     entry #externalized   `Burdock-Require`에 쓴 요구 사항, 클래스패스 순서대로
++     entry #inlined   캐시된 의존성에서 인라인한 항목 수
++     entry #stripped   제거된 공개 의존성의 번들 항목 수
++     entry #outputEntries   매니페스트를 포함한 출력 JAR의 항목 수
++   entry .UserError   리패키저를 호출하는 방식의 실수
+
+% 1 1 0 028a4557d562a6470e673d9403605f9d
+
+@ 0 5 0 077be3f129bfcc5211f6354e94c2296b
++         Burdock으로 빌드하지 않은 JAR(_this JAR was not built with Burdock
++         (no META-INF/burdock.deps)_), 파일이 아니라 디렉터리인 JAR, 형식이 잘못된 인자나
++         저장소 힌트, 그리고 힌트로 준 저장소의 릴리스 목록을 가져오지 못한 경우에 발생합니다.
++     entry #detail   무엇이 잘못되었는지
++   entry .RepackageError   다시 패키징할 수 없었던 JAR
+
+% 1 1 0 1715383ca4c1cb8d0e9fa2561e886ad6
+
+@ 0 12 0 157f2f3b67450e2315685c592df4269a
++         `Repackager.repackage`와 `Repackager.partition`이 발생시킵니다. 매니페스트가 없음,
++         `Main-Class`가 없음, META-INF/burdock.deps 리소스가 없음, 공개되지도 캐시되지도
++         않은 의존성, 또는 파일 시스템, 스트림, 아카이브, 동시성의 실패입니다.
++     entry #detail   무엇이 잘못되었는지
++   entry .BurdockMain   `Burdock-Main` 매니페스트 속성: 애플리케이션 자체의 진입점
++   entry .BurdockRequire   `Burdock-Require` 매니페스트 속성: 외부화된 의존성
++   entry .BurdockVerbosity   `Burdock-Verbosity` 매니페스트 속성: 부트스트랩이 출력하는 양
++       `silent`, `error`(기본값), `info`, `debug` 중 하나이며, 리패키저는 `silent`를 씁니다.
++       그 밖의 값은 상태 2로 실행을 멈춥니다.
++   entry .burdockMain   `Burdock-Main`을 완전한 클래스 이름으로 씀
++   entry .burdockRequire   `Burdock-Require`를 공백으로 구분한 `<sha256>:<url>` 항목들로 씀
++   entry .burdockVerbosity   `Burdock-Verbosity`를 텍스트로 씀
+
+@ 0 1 0 017efeb28fc711ee18dd3b77cc5e33cf
++ entry .Bootstrap   다시 패키징된 JAR의 런타임 진입점: 의존성을 가져오고, 검증하고, 불러옴
+
+% 1 1 0 1b2efb5ce38b59a01b91d974e97160ba
+
+@ 0 3 0 10b8d8d9e9437cfd015bb1d44b8a8af3
++       `burdock.boot`에 있는 Java 클래스이며, 다시 패키징된 JAR이 추가하는 유일한
++       클래스입니다. 어떤 의존성도 없는 상태에서 실행되어야 하므로 JDK만 쓰며, 단일 클래스
++       파일로 컴파일됩니다. `java -jar app.jar`가 매니페스트의 `Main-Class`로서 이를
++       시작합니다.
+
+@ 0 7 0 0d8eff739504d6c1003ade7398abfe85
++       `Burdock-Require`를 읽고, 아직 캐시에 없는 모든 요구 사항을 내려받습니다. 캐시는
++       그 변수가 설정되어 있고 비어 있지 않으면
++       `$XDG_CACHE_HOME/soundness/jars`, 그렇지 않으면 `~/.cache/soundness/jars`입니다.
++       연결 타임아웃과 읽기 타임아웃을 두고 한 번에 최대 여덟 개씩 내려받으며, 각 내려받은
++       파일의 SHA-256을 매니페스트의 해시와 대조합니다(캐시된 파일도 대조합니다). 그런 다음
++       JAR과 요구 사항들에 대해 매니페스트 순서대로 클래스로더를 만들고, 이를 스레드의
++       컨텍스트 클래스로더로 설정한 뒤, `Burdock-Main`이 지목하는 클래스의 `main`을
++       호출합니다.
+
+@ 0 6 0 15e52b37128aac2f1c01490edb7c4575
++       체크섬이 맞지 않으면 상태 1로 종료합니다. 형식이 잘못된 `Burdock-Require` 항목,
++       잘못된 `Burdock-Verbosity`, 매니페스트나 진입점의 누락, 또는 실행의 모든 실패는 상태
++       2로 종료합니다. 시작을 감독하는 런처는 시스템 속성 `burdock.progress`에 파일 경로를
++       설정할 수 있습니다. 가져오는 동안 부트스트랩은 그 파일에 `<completed> <total> <bytes>`
++       한 줄을 원자적으로 써서 유지하고, 끝나면 그 파일을 지웁니다.
++   entry .main   요구 사항을 가져온 뒤 `Burdock-Main`이 지목하는 애플리케이션을 실행함
+
+@ 0 1 0 0a1dd24d114dcf4f049b632f34ddc683
++ entry .DepsDev   Google의 deps.dev를 통해 의존성의 SHA-256을 Maven Central URL로 해석함
+
+% 1 1 0 094237d50d6ea78c037a9c5204273668
+
+@ 0 10 0 0606d3b6dc8cc72d004e43c862373cfb
++       deps.dev("Open Source Insights")는 공개된 아티팩트를 콘텐츠 해시로 색인합니다.
++       `.mavenUrl`은 그 질의 API에 어떤 Maven 아티팩트가 해당 해시를 갖는지 묻고
++       repo1.maven.org에서의 아티팩트 URL을 만듭니다. deps.dev가 Maven 아티팩트로 알지 못하는
++       것은 모두 `Unset`이며, 그러면 리패키저는 대신 캐시에서 의존성을 인라인합니다. case
++       클래스들은 API JSON 응답 중 중요한 부분을 모델링합니다.
++   entry .mavenUrl   주어진 SHA-256을 가진 JAR의 Maven Central URL, 또는 `Unset`
++       해시를 16진수로 받아 API가 기대하는 대로 base64로 인코딩하여 보내고, 시스템이
++       `MAVEN`인 첫 결과를 고릅니다. `DepsEvent.Querying`을 `fine`에서, `DepsEvent.Resolved`를
++       `info`에서 로그로 남기므로, 스코프에 `DepsEvent is Loggable`이 있어야 합니다. 네트워크,
++       예상하지 못한 응답, 알 수 없는 아티팩트 등 모든 실패는 `Unset`을 줍니다.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 0 1 0 0b1a7e211e92884b152d013f713fb2b2
+
+% 0 1 0 07da053f9c0b2b5d15bbdce39289346e
+
+% 1 1 0 0d03016d6659f3b713f59404cbd2bc34
+
+@ 0 12 0 14b089f0af61a84e0a6aa897dd9cd1d5
++   entry .Unresolved   알려진 Maven 아티팩트가 아닌 해시
++       _not a known Maven artifact_. `.mavenUrl` 안에서 발생하고 잡히며, 이 메서드는
++       `Unset`으로 답합니다.
++   entry .VersionKey   deps.dev 응답에서 아티팩트의 정체
++     entry #system   패키지 시스템, 예컨대 `MAVEN`
++     entry #name   아티팩트의 이름, Maven이면 `group:artifact`
++     entry #version   아티팩트의 버전
++   entry .Version   deps.dev 응답의 한 버전
++     entry #versionKey   버전의 정체
++   entry .Result   deps.dev 응답의 한 일치 항목
++     entry #version   일치하는 버전
++   entry .QueryResult   deps.dev 해시 질의의 응답
++     entry #results   해당 해시를 가진 모든 아티팩트 버전
+
+@ 0 1 0 19be9a02a8c15fbe0f88da33ea825730
++ entry .GitHub   힌트로 준 GitHub 저장소의 릴리스 애셋에 대해 의존성 해시를 해석함
+
+% 1 1 0 17f9e09ca091045a1e889963e5a216d1
+
+@ 0 5 0 02ad2c4537e855e1066affc77c88fe10
++       GitHub은 해시에 대한 전역 색인을 두지 않지만, 그 REST API는 저장소의 릴리스를
++       나열하며 각 애셋은 `digest`(`sha256:<hex>`)를 지닙니다. 그래서 `--github`로 지목한
++       저장소들은 미리 색인되며(의존성마다 요청 하나가 아니라 저장소마다 요청 몇 개),
++       사용자가 지목한 저장소가 우선해야 하므로 이 색인은 deps.dev보다 먼저 참조됩니다.
+
+% 2 1 0 12cc9fc3fd5a47a30e05c0e877e99d06
+
+% 3 1 0 0bc8a46706f4aefb0293b15d762a9e70
+
+% 0 1 0 04929fe2ec184346089b9ceb60c2cddd
+
+% 0 1 0 1370d09ab79aaed3047b32fdced57f66
+
+% 0 1 0 17a7dadad77c147101f325e4b938634e
+
+% 1 1 0 0dbfe35bd647f2d61156c655c9c7bb60
+
+% 1 1 0 09b5503bf82ce0101b4475ce543429d7
+
+@ 0 27 0 1721ed627c7bf6d51beff5c2ec3585f3
++   entry .Repository   소유자와 이름으로 나타낸 GitHub 저장소
++     entry .parse   `owner/repo`를 읽음, 그 밖의 것에는 `Repackager.UserError`를 발생시킴
++         정확히 하나의 슬래시가 있고 두 부분 모두 비어 있지 않아야 합니다. `t"owner"`,
++         `t"owner/"`, `t"/repo"`, `t"a/b/c"`는 모두 _`text` is not a GitHub repository of the
++         form owner/repo_와 함께 거부됩니다.
++     entry .showable   저장소를 `owner/repo`로 보여 줌
++     entry #owner   저장소를 소유한 사용자나 조직
++     entry #name   저장소의 이름
++     entry #text   `owner/repo` 형태의 저장소
++   entry .Asset   릴리스 API가 기술하는 하나의 릴리스 애셋
++     entry #name   애셋의 파일 이름
++     entry #url   JSON 필드 `browser_download_url`에서 읽은 애셋의 내려받기 URL
++     entry #digest   애셋의 다이제스트 `sha256:<hex>`, 또는 GitHub이 다이제스트를 계산하기 전에 올린 애셋이면 `Unset`
++   entry .Release   애셋을 포함한 저장소의 한 릴리스
++     entry #assets   릴리스의 애셋
++   entry .indexReleases   릴리스 목록의 `.jar` 애셋을 SHA-256으로 색인함
++       순수하므로 네트워크가 필요 없습니다. 이름이 .jar로 끝나고 다이제스트가 SHA-256인
++       모든 애셋은 소문자 16진수를 키로 삼으며, 다른 애셋은 건너뜁니다. API는 가장 새로운
++       릴리스를 먼저 나열하므로, 한 해시가 여러 릴리스에 나타나면 첫 번째, 즉 가장 새로운
++       URL이 채택됩니다.
++   entry .releases   GitHub API를 통해 저장소의 모든 릴리스를 나열함
++       빈 페이지가 돌아올 때까지 한 번에 백 개의 릴리스씩 API를 페이지 단위로 넘깁니다.
++       선택적 토큰은 bearer 토큰으로 보냅니다. `DepsEvent.Indexing`을 로그로 남기며, HTTP
++       오류, 연결 실패, 또는 기대한 JSON이 아닌 응답에 대해 `Repackager.UserError`를
++       발생시킵니다.
++   entry .index   힌트로 준 모든 저장소에 걸친, SHA-256에서 내려받기 URL로 가는 하나의 색인
++       각 저장소를 차례로 나열하고 색인하며, 찾은 애셋 수와 함께 `DepsEvent.Indexed`를 로그로
++       남기고, 둘 이상에서 발견된 해시에 대해서는 첫 URL을 유지합니다.
+
+@ 0 1 0 04842bb705db60c01f87b5ada4e0042d
++ entry .DepsEvent   Burdock이 의존성을 해석하면서 로그로 남기는 것
+
+% 1 1 0 0763ed18cdc8a14b0d8386e188c00069
+
+@ 0 15 0 18cbd6384e3439bf16decde4337da731
++       모든 이벤트에는 `Log.Dependency` 태그가 붙고, 요청을 보내는 두 이벤트에는
++       `Log.Network` 태그도 붙습니다. `DepsDev.mavenUrl`은 `Querying`을 `fine`에서,
++       `Resolved`를 `info`에서 로그로 남기며, `GitHub.releases`는 `Indexing`을 `fine`에서,
++       `GitHub.index`는 `Indexed`를 `info`에서 로그로 남깁니다. 스코프에
++       `DepsEvent is Loggable`이 있어야 하며, `logging.silentLogging`은 이벤트를 버립니다.
++   entry .communicable   각 이벤트를 메시지로 렌더링함
++   entry .Querying   deps.dev 조회가 시작됨: _querying deps.dev for the artifact with hash `hash`_
++     entry #hash   의존성의 SHA-256
++   entry .Resolved   해시가 해석됨: _resolved hash `hash` to `url`_
++     entry #hash   의존성의 SHA-256
++     entry #url   해석된 URL
++   entry .Indexing   저장소의 릴리스를 나열하는 중: _listing the GitHub releases of `repository`_
++     entry #repository   `owner/repo` 형태의 저장소
++   entry .Indexed   저장소가 색인됨: _indexed `assets` release assets of `repository`_
++     entry #repository   `owner/repo` 형태의 저장소
++     entry #assets   색인된 애셋 수
+
+@ 0 1 0 09753f9634f20c980accdb31157b1222
++ entry .ProgressBar   리패키저의 진행 막대: 엠버 색상으로 된 40칸 게이지
+
+% 1 1 0 080c4cb16041d332079db3be3fccaddf
+
+@ 0 7 0 0a708a6472d2d7ad1e857d6be97faaef
++       그림은 ultimatum의 게이지로, 부드러운 8분의 1 블록 막대, 유니코드 글리프, 엠버
++       팔레트가 고정되어 있습니다. 제자리에서 다시 그리는 일은 호출자에게 맡깁니다.
++   entry .width   칸 단위의 막대 너비: 40
++   entry .render   완료 비율을 `Teletype` 막대로 렌더링함
++       비율은 0에서 1 사이로 고정됩니다. 빈 막대는 모두 공백이고, 가득 찬 막대는 모두 꽉 찬
++       블록이며, 칸 사이에 걸친 비율은 부분 블록 하나로 끝납니다. 막대는 언제나 40칸
++       너비입니다.
+
+% 2 1 0 12cb43780e486d7c0d6709debba2bb98
+
+% 3 1 0 1c1918cfca42c7ed05bb103b3c17ac4a
+
+% 0 1 0 013da7fb3e51e78f0bd6f66a48e0df8d
+
+% 1 1 0 0b20bd6c3600f261049392c2e2b1b9c9
+
+@ 0 1 0 04485c9a00a1b20217d526b8244d9b98
++ entry .internal   `externalize` 뒤에 있는 매크로 구현
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 4 0 0df719edce35862903cfa6461d90de0a
++       직접 쓰기 위한 것이 아닙니다. Burdock의 컴파일 타임 쪽 절반으로, 컴파일러의 JVM에서
++       실행되므로 JDK만으로 작성되었습니다.
++   entry .ResourcePath   의존성 해시를 담는 리소스: `META-INF/burdock.deps`
++   entry .externalize   매크로: 클래스패스의 JAR을 해시하고 캐시하며, 리소스를 쓰고, 블록을 반환함

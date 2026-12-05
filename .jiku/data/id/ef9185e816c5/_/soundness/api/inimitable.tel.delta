@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 0f6d9be83ed132d01a735d9d7ec702f5
++ entry .uuid   interpolator `uuid"…"`: literal UUID, yang diperiksa saat kode dikompilasi
++     Sebuah makro yang mengurai literal pada waktu kompilasi dan berekspansi menjadi
++     `Uuid(msb, lsb)` dengan kedua paruhnya sebagai konstanta, sehingga tidak ada penguraian pada
++     waktu eksekusi. Literal yang cacat adalah galat kompilasi yang menyebutkan bagaimana literal itu
++     cacat, pada karakter yang bermasalah: _not-a-uuid is not a
++     valid UUID: n is not a hexadecimal digit_. Interpolator ini tidak menerima substitusi.

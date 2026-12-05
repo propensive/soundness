@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0f6d9be83ed132d01a735d9d7ec702f5
++ entry .uuid   `uuid"…"` 보간자: 코드가 컴파일될 때 검사되는 UUID 리터럴
++     리터럴을 컴파일 타임에 파싱하여 두 절반을 상수로 하는 `Uuid(msb, lsb)`로 전개하는
++     매크로이므로, 런타임에는 파싱이 일어나지 않습니다. 잘못된 형식의 리터럴은 어떻게 잘못되었는지를
++     잘못된 문자 위치에서 알려 주는 컴파일 오류입니다: _not-a-uuid is not a valid UUID: n is
++     not a hexadecimal digit_. 이 보간자는 치환을 받지 않습니다.

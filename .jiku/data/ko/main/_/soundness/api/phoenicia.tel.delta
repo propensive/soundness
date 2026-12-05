@@ -1,0 +1,243 @@
+jiku 2 language
+
+@ 0 4 0 0c92507de9aed5d90ee106cb82566dec
++       폰트의 테이블은 `#tables`를 통해 읽습니다. 이것은 `Sfnt.Table.Tag`에서 테이블의
++       `TableOffset`으로 가는 `Map`이며, 라이브러리가 이름 붙이지 않은 태그는 여기서 빠집니다.
++       `Sfnt.assemble`은 그 역으로, 테이블 집합을 폰트 파일로 직렬화하며, `Truetype#subset`이
++       결과를 쓰는 방식이 이것입니다.
+
+@ 0 12 0 10abf26dbd0083821c5419bfd0fd53e8
++   entry .apply   바이트나 스트리밍 가능한 소스에서 폰트를 `Truetype` 또는 `Opentype`으로 읽음
++       `Sfnt(data)`는 `Data` 값을 감싸고, `Sfnt(source)`는 `Streamable by Data over Credit`
++       소스를 통째로 읽어 그 결과를 감쌉니다. 둘 다 테이블 디렉터리에서 `CFF ` 테이블(PostScript
++       윤곽선)을 찾아, 있으면 `Opentype`을, 없으면 `Truetype`을 반환합니다. 이 탐색은
++       `safely`로 감싸여 있으므로, 디렉터리를 읽을 수 없는 바이트는 실패하지 않고 `Truetype`이
++       됩니다. 생성은 항상 성공하며, 결함은 테이블을 처음 읽을 때 `Font.Error`로 드러납니다.
++   entry .PlatformId   `cmap`이나 `name` 레코드의 플랫폼: 유니코드, Macintosh, Windows, 사용자 정의
++       서수가 OpenType 플랫폼 식별자 0부터 3인 enum입니다. 라이브러리는
++       `CmapTable.GlyphEncoding`과 `NameTable.Record`에서 플랫폼 식별자를 평범한 `Int`로
++       읽으며, Windows와 유니코드 레코드를 Macintosh 레코드보다 우선합니다. 이 enum은 그
++       값들에 이름을 붙입니다.
++   entry .EncodingId   `cmap` 레코드의 유니코드 인코딩 식별자
+
+@ 0 4 0 1dad303b077e6fd1112ca4c4bd7c5559
++       `UnicodeVariation`, `UnicodeFull`이며, 그 서수가 유니코드 플랫폼의 인코딩 식별자
++       0부터 6입니다. `CmapTable#best`는 BMP 전용 인코딩보다 전체 유니코드 인코딩(4와 6)을
++       선호합니다.
++   entry .NameId   이름 테이블 문자열의 식별자. 각 케이스의 서수가 그 이름 id
+
+@ 0 3 0 1bd1296a9fa0004407ab53638fd7100f
++       `WwsFamily`, `WwsSubfamily`, `LightBackgroundPalette`, `DarkBackgroundPalette`,
++       `VariationsPostScriptNamePrefix`이며, OpenType `name` 테이블의 id 0부터 25의 순서를
++       따릅니다. `NameTable#apply`는 이 중 하나를 받아 그에 맞는 가장 좋은 레코드를 줍니다.
+
+@ 0 1 0 0646bfdbf9cdc8c11f65cf95da95f936
++   entry .Table   폰트가 담을 수 있는 테이블의 태그, `Ttf`(TrueType)와 `Otf`(OpenType) enum으로
+
+@ 0 12 0 1328713b5ea681db15f3c00cda3bcd5a
++         디렉터리에서 테이블을 식별하는 것은 그 테이블의 네 글자 태그입니다. 태그는 TrueType
++         집합(`Sfnt.Table.Ttf`: `cmap`, `head`, `hhea`, `hmtx`, `maxp`, `name`, `post`,
++         `glyf`, `loca`, `fvar`, …)과 OpenType 집합(`Sfnt.Table.Otf`: `CFF `, `OS/2`, `GSUB`,
++         `GPOS`, `GDEF`, `STAT`, …)으로 나뉘며, 둘 다 `Sfnt.Table.Tag`이고 `Sfnt#tables`의
++         키입니다. 각 컴패니언은 태그 텍스트의 추출자이므로, 디렉터리 항목은
++         `Sfnt.Table.Otf(tag)`와 `Sfnt.Table.Ttf(tag)`에 매칭해 분류합니다. 어느 쪽도 이름
++         붙이지 않은 태그는 테이블 맵에서 빠집니다.
++     entry .Tag   `Ttf`와 `Otf` 태그의 공통 타입
++       entry #text   파일에 적힌 그대로의 태그: `cmap`, `OS/2`, `CFF `, `cvt `
++           `CFF `와 `cvt `의 뒤따르는 공백을 포함한 네 글자입니다. TrueType 태그는 소문자,
++           OpenType 태그는 대문자이며, `OS/2`와 `CFF `가 예외입니다.
++     entry .Ttf   TrueType 테이블: `avar`, `cmap`, `cvar`, `cvt `, `fpgm`, `fvar`, `gasp`, `glyf`, …
+
+@ 0 5 0 19822a736b603574149397700cf8bf03
++           `Hhea`, `Hmtx`, `Kern`, `Loca`, `Maxp`, `Meta`, `Name`, `Post`, `Prep`, `Sbix`, `Vhea`,
++           `Vmtx`입니다. 컴패니언은 텍스트에서 케이스를 추출하며(`Sfnt.Table.Ttf(t"cmap")`),
++           `cvt `는 뒤따르는 공백과 함께 씁니다.
++       entry .extract   네 글자 텍스트에 해당하는 `Ttf` 태그, 또는 `Unset`
++     entry .Otf   OpenType 테이블: `BASE`, `CFF `, `CFF2`, `COLR`, `GDEF`, `GPOS`, `GSUB`, `OS/2`, …
+
+@ 0 13 0 1650c32a890ec4af15fb6873adb25c62
++           `Stat`, `Svg`, `Vdmx`, `Vorg`, `Vvar`입니다. 컴패니언은 텍스트에서 케이스를
++           추출하며(`Sfnt.Table.Otf(t"OS/2")`), `OS/2`와 `CFF `는 파일에 적힌 그대로 씁니다.
++       entry .extract   네 글자 텍스트에 해당하는 `Otf` 태그, 또는 `Unset`
++   entry .assemble   태그 붙은 테이블을 체크섬과 함께 완전한 sfnt 파일로 직렬화
++       `Sfnt.assemble(version, tables)`는 네 바이트 버전(폰트의 처음 네 바이트로, TrueType이면
++       `0x00010000`)과 `(tag, bytes)` 쌍의 리스트를 받아, 헤더, 형식이 요구하는 검색 필드와
++       함께 태그 순으로 정렬한 디렉터리, 그리고 네 바이트 경계에 맞추고 0으로 채운 테이블을
++       씁니다. 각 디렉터리 항목은 그 테이블의 체크섬을 지니며, 그중 `head` 테이블이 있으면
++       파일 전체의 합이 형식의 상수가 되도록 그 체크섬 조정값을 설정합니다. `head` 테이블은
++       조정값을 0으로 만든 채 넘겨야 합니다. `Truetype#subset`은 이 방식으로 결과를 만듭니다.
++   entry #data   폰트 파일의 바이트
++   entry #TableOffset   디렉터리 항목: 테이블의 태그, 체크섬, 오프셋, 길이
+
+@ 0 20 0 1a4b769cdd4b1bf016f8c4a94b36a283
++         `#tables`의 값입니다. 오프셋과 길이는 `#data` 안에서 테이블의 위치를 가리킵니다.
++         체크섬은 파일에 적힌 것으로, 라이브러리는 이를 기록하지만 검증하지는 않습니다.
++     entry #id   테이블의 `Sfnt.Table.Tag`
++     entry #checksum   디렉터리가 기록한 체크섬, `B32`로
++     entry #offset   파일 시작에서 테이블까지의 오프셋
++     entry #length   바이트 단위의 테이블 길이
++   entry #numTables   디렉터리가 선언한 테이블 수
++   entry #searchRange   디렉터리의 `searchRange` 필드: 개수를 넘지 않는 가장 큰 2의 거듭제곱에 16을 곱한 값
++   entry #entrySelector   디렉터리의 `entrySelector` 필드: `searchRange`를 16으로 나눈 값의 로그
++   entry #rangeShift   디렉터리의 `rangeShift` 필드: 개수에 16을 곱하고 `searchRange`를 뺀 값
++   entry #tables   라이브러리가 이름 붙인 모든 테이블, 태그별로 오프셋과 길이와 함께
++       디렉터리에서 읽은 `Map[Sfnt.Table.Tag, TableOffset]`입니다. `Ttf`나 `Otf` 케이스
++       어느 쪽도 아닌 태그는 빠지므로, 폰트의 비공개 테이블은 나타나지 않습니다. 맵 읽기는
++       항상 성공합니다. 디렉터리가 잘못되면 맵이 비고, 그러면 모든 테이블 접근자가
++       `MissingTable`과 함께 `Font.Error`를 발생시킵니다.
++   entry #glyph   폰트가 선호하는 문자 맵을 통해 얻은, 문자에 대한 글리프
++       `cmap.glyph(char)`입니다. 글리프는 이 폰트로 타입이 정해진 `Glyph[this.type]`이므로,
++       한 폰트의 글리프를 다른 폰트와 함께 쓸 수 없습니다. 폰트가 매핑하지 않은 문자는 오류가
++       아니라 누락 글리프인 글리프 0이 됩니다. 폰트에 쓸 수 있는 `cmap` 하위 테이블이 없으면
++       `MissingEncoding`과 함께, `cmap`이 없으면 `MissingTable`과 함께 `Font.Error`를
++       발생시킵니다.
+
+@ 0 35 0 0d7121c47a1ae3971e23617ee33a90eb
++   entry #leftSideBearing   폰트의 디자인 단위로 나타낸 문자의 왼쪽 사이드 베어링
++       `hmtx`에서 얻은 문자 글리프의 베어링으로, 메트릭 수를 넘는 글리프에 대해서는 별도의
++       배열로 이어집니다. 필요한 테이블이 없으면 `Font.Error`를 발생시킵니다.
++   entry #head   `head` 테이블: em당 단위, 경계 상자, 생성 날짜, `loca` 형식
++       `HeadTable`로 풀어 냅니다. 없으면 `MissingTable`과 함께, 테이블의 검사 상수가 형식의
++       `0x5f0f3cf5`가 아니면 `MagicNumber`와 함께 `Font.Error`를 발생시킵니다.
++   entry #cmap   `cmap` 테이블: 문자에서 글리프로의 매핑
++       `CmapTable`로 읽으며, 그 `best` 하위 테이블은 유니코드 선호도에 따라 고르고 그
++       `glyph`는 문자를 해석합니다. 없으면 `MissingTable`과 함께 `Font.Error`를 발생시킵니다.
++   entry #hhea   `hhea` 테이블: 어센더, 디센더, 줄 간격, 메트릭 수
++       `HheaTable`로 풀어 냅니다. 없으면 `MissingTable`과 함께 `Font.Error`를 발생시킵니다.
++   entry #hmtx   `hmtx` 테이블: 글리프별 전진 폭과 왼쪽 사이드 베어링
++       `hhea.numberOfHMetrics`로 크기를 정한 `HmtxTable`로 읽습니다. 두 테이블 중 하나라도
++       없으면 `Font.Error`를 발생시킵니다.
++   entry #maxp   `maxp` 테이블: 글리프 수
++       `MaxpTable`로 읽습니다. 없으면 `MissingTable`과 함께 `Font.Error`를 발생시킵니다.
++   entry #post   `post` 테이블: 이탤릭 각도, 밑줄 메트릭, 폰트가 고정폭인지 여부
++       `PostTable`로 읽습니다. 없으면 `MissingTable`과 함께 `Font.Error`를 발생시킵니다.
++   entry #os2   `OS/2` 테이블: 굵기와 너비 클래스, 타이포그래피 메트릭, 임베딩 권한
++       `Os2Table`로 읽습니다. 없으면 `MissingTable`과 함께 `Font.Error`를 발생시킵니다.
++   entry #name   `name` 테이블: `Sfnt.NameId`별로 현지화된 폰트 이름
++       `NameTable`로 읽습니다. 없으면 `MissingTable`과 함께 `Font.Error`를 발생시킵니다.
++   entry #fontName   폰트의 PostScript 이름, 또는 `Unset`
++       `Font.Error`를 흡수한 `name(Sfnt.NameId.PostScriptName)`으로, PDF와 PostScript
++       문서가 폰트를 참조할 때 쓰는 이름입니다. 이름을 기록하지 않았거나 `name` 테이블이
++       없는 폰트에서는 `Unset`입니다.
++   entry #familyName   폰트의 패밀리 이름, 또는 `Unset`
++       `Font.Error`를 흡수한 `name(Sfnt.NameId.Family)`입니다.
++   entry #fvar   가변 폰트의 `fvar` 테이블, 정적 폰트이면 `Unset`
++       가변 폰트의 윤곽선이 움직이는 축과 각 축의 범위입니다. 이 테이블이 있으면
++       `Font.Coverage.of`는 여기서 굵기와 너비 범위를 읽습니다.
++   entry #features   폰트가 구현하는 레이아웃 기능, 태그별, `GSUB`와 `GPOS`에서 읽음
++       두 레이아웃 테이블의 기능 목록을 중복 없이 `Face.Feature`로 모은 것입니다. 두
++       테이블이 모두 없는 폰트는 기능을 하나도 구현하지 않습니다. `Font.Coverage.of`가
++       기록하는 것이 바로 이것이므로, 폰트에 없는 기능을 켜는 페이스는 거부됩니다.
+
+@ 0 20 0 0e944d5ec2eec0541e55ab3a7ccba2d1
++     entry #offset   파일 안에서 테이블의 오프셋
++     entry #version   테이블의 버전. 뒤쪽 필드 중 어느 것이 있는지를 정함
++     entry #weightClass   1–1000 척도의 굵기. `Weight(weightClass)`가 그 `Weight`
++     entry #widthClass   너비 클래스, 1부터 9. `Stretch.widthClass`가 그 이름을 붙임
++     entry #fsType   임베딩 권한 비트
++     entry #familyClass   IBM 폰트 클래스와 하위 클래스
++     entry #selection   `fsSelection` 비트: 이탤릭, 밑줄, 반전, 외곽선, 취소선, 굵게, …
++     entry #typoAscender   타이포그래피 어센더
++     entry #typoDescender   타이포그래피 디센더
++     entry #typoLineGap   타이포그래피 줄 간격
++     entry #winAscent   Windows 어센트: 클리핑 영역의 위쪽
++     entry #winDescent   Windows 디센트: 클리핑 영역의 아래쪽
++     entry #xHeight   x-높이, 테이블 버전 2부터 있음. 그 전에는 `Unset`
++     entry #capHeight   대문자 높이, 테이블 버전 2부터 있음. 그 전에는 `Unset`
++     entry #embeddable   폰트를 문서에 임베드할 수 있는지 여부
++         설치 가능 임베딩은 0이고, 제한 비트 중 `0x0002`만이 임베딩을 완전히 금지하므로,
++         미리 보기 및 인쇄용 폰트와 편집 가능 폰트는 임베드할 수 있는 것으로 칩니다.
++     entry #italic   선택 비트가 페이스를 이탤릭이나 오블리크로 표시하는지 여부
++         `fsSelection`의 비트 0은 이탤릭 페이스를, 비트 9는 오블리크 페이스를 표시하며,
++         어느 쪽이든 기울어진 것입니다.
++   entry #NameTable   이름 테이블: 패밀리 이름이나 PostScript 이름 같은, 현지화된 플랫폼별 문자열
+
+@ 0 9 0 1e995057357f21b71e5c520cfc59d7a3
++         `name` 테이블의 레코드로, 각각 한 플랫폼, 인코딩, 언어에서 한 이름 id에 대한
++         문자열입니다. `apply`는 `Sfnt.NameId`에 대해 가장 좋은 레코드를 고릅니다. Windows 미국
++         영어가 먼저, 그다음 다른 Windows와 유니코드 레코드, 그다음 레거시 Macintosh입니다.
++         Windows와 유니코드 문자열은 UTF-16BE에서, Macintosh 문자열은 MacRoman에서 디코딩하며,
++         ISO-8859-1을 대체 동작으로 씁니다.
++     entry #offset   파일 안에서 테이블의 오프셋
++     entry #count   이름 레코드의 수
++     entry #records   모든 레코드와 그 플랫폼, 인코딩, 언어, 이름 id, 범위
++     entry #apply   이름 id에 대한 가장 좋은 문자열, 폰트가 기록하지 않았으면 `Unset`
+
+@ 0 9 0 038cb873360cfb9b1701bcf053a6c547
++     entry #Record   이름 레코드 하나: 플랫폼, 인코딩, 언어, 이름 id, 문자열의 위치
++       entry #platformId   플랫폼: 0 유니코드, 1 Macintosh, 3 Windows
++       entry #encodingId   플랫폼 안의 인코딩
++       entry #languageId   언어. `0x409`는 Windows 미국 영어
++       entry #nameId   이름 id, `Sfnt.NameId#ordinal`과 대조함
++       entry #length   바이트 단위의 문자열 길이
++       entry #start   파일 안에서 문자열의 오프셋
++       entry #decode   플랫폼의 인코딩으로 디코딩한 문자열
++   entry #CmapTable   문자에서 글리프로의 매핑, 여러 형식의 인코딩 하위 테이블로 구성
+
+@ 0 20 0 117d6773ea55655908939344d0b24f49
++         `cmap` 테이블에는 하나 이상의 `GlyphEncoding` 하위 테이블이 있으며, 각각 한 플랫폼과
++         인코딩에 대한 것이고, 라이브러리가 읽는 형식 중 하나입니다. 0(바이트 색인 배열),
++         4(기본 다국어 평면 위의 구간 범위), 6(조밀한 연속 구간), 12(유니코드 전체를 덮는
++         그룹)입니다. `best`는 선호하는 하위 테이블을 고르고(BMP보다 전체 유니코드를, Windows
++         기호와 Macintosh보다 유니코드를), `glyph`는 그것을 통해 문자를 해석합니다. 다른
++         형식의 하위 테이블은 그 `format`을 처음 읽을 때 `UnknownFormat`과 함께 `Font.Error`를
++         발생시킵니다.
++     entry #offset   파일 안에서 테이블의 오프셋
++     entry #version   테이블의 버전
++     entry #numTables   인코딩 하위 테이블의 수
++     entry #glyphEncodings   모든 인코딩 하위 테이블과 그 플랫폼, 인코딩, 오프셋
++     entry #best   선호하는 하위 테이블, 없으면 `Unset`
++         (플랫폼, 인코딩)으로 순위를 매깁니다. Windows 전체 유니코드 (3, 10)가 먼저이고, 그다음
++         유니코드 전체 (0, 4)와 (0, 6), Windows BMP (3, 1), 유니코드 BMP (0, 3), 기타 유니코드,
++         Windows 기호 (3, 0)이며, Macintosh Roman (1, 0)이 마지막입니다.
++     entry #glyph   가장 좋은 하위 테이블을 통해 얻은, 문자에 대한 글리프
++         하위 테이블이 없으면 `MissingEncoding`과 함께, 가장 좋은 하위 테이블이 라이브러리가
++         읽지 않는 형식이면 `UnknownFormat`과 함께 `Font.Error`를 발생시킵니다. 매핑되지 않은
++         문자는 글리프 0입니다.
++     entry #GlyphEncoding   인코딩 하위 테이블 하나: 플랫폼, 인코딩, 오프셋, 파싱된 형식
+
+@ 0 30 0 10bd53b315d267e21e0736dd7b8aa133
++           하위 테이블의 `format`은 처음 쓸 때 한 번 파싱되어, `glyph`로 조회를 수행하는
++           `Format`이 됩니다. 파싱 결과는 뮤텍스 아래에서 메모이즈되므로 동시에 읽는 쪽들이
++           이를 공유합니다.
++       entry #platformId   하위 테이블의 플랫폼
++       entry #encodingId   하위 테이블의 인코딩
++       entry #offset   파일 안에서 하위 테이블의 오프셋
++       entry #formatId   하위 테이블의 형식 번호, 즉시 읽음
++       entry #format   파싱된 하위 테이블. 읽지 않는 형식이면 `UnknownFormat`과 함께 `Font.Error`를 발생시킴
++       entry #Segment   형식 4의 구간: 델타와 범위 오프셋을 가진 문자 범위
++         entry #start   구간의 첫 문자
++         entry #end   구간의 마지막 문자
++         entry #delta   범위 오프셋이 0일 때, 문자에 더해 글리프를 얻는 값
++         entry #rangeOffset   구간이 글리프 id 배열을 통해 간접 참조할 때 0이 아님
++       entry #Format   파싱된 모든 하위 테이블이 할 수 있는 일: 문자를 이 폰트의 글리프로 매핑
++         entry #glyph   문자에 대한 글리프, 매핑되지 않았으면 글리프 0
++       entry #Format0   처음 256개 문자 코드만을 위한, 바이트로 색인하는 글리프 id 배열
++         entry #start   배열의 오프셋
++         entry #glyph   256 미만 문자에 대한 글리프, 그 밖에는 글리프 0
++       entry #Format4   기본 다국어 평면 위의 구간 범위, 델타나 간접 참조로 매핑
++         entry #idRangeOffsetsStart   범위 오프셋 배열의 오프셋. 간접 참조는 이 위치에 상대적
++         entry #segments   끝 문자 순서로 놓인 구간
++         entry #glyph   문자에 대한 글리프: 구간으로 찾은 뒤, 델타로 또는 글리프 id 배열을 통해 얻음
++       entry #Format6   연속된 문자 코드 범위에 대한 조밀한 글리프 id 연속 구간
++         entry #first   연속 구간의 첫 문자 코드
++         entry #count   연속 구간에 든 코드의 수
++         entry #start   글리프 id 배열의 오프셋
++         entry #glyph   연속 구간 안 문자에 대한 글리프, 그 밖에는 글리프 0
++       entry #Format12   유니코드 전체를 덮는 순차 매핑 그룹, 이진 탐색으로 찾음
++         entry #groupCount   그룹의 수
++         entry #start   그룹 배열의 오프셋
++         entry #glyph   그룹에 대한 이진 탐색으로 찾은, 문자에 대한 글리프
+
+@ 0 4 0 02b6fede37f4de701e90c2f28720ff75
++       각 렌더러는 자신의 매체를 컴패니언을 가진 트레이트로 선언하며, 그 매체가 항상 지킬 수
++       있는 프로비전은 그 컴패니언, 곧 암시적 스코프에 놓입니다. cataclysm의 `object Web`은
++       CSS 일반 패밀리를, facsimile의 `object Print`는 PDF의 표준 14개 폰트를 담습니다.
++       테스트나 자체 렌더러는 매체 하나를 한 줄로 선언합니다:
+
+@ 0 5 0 0a50e9ef2b02585b1fd58229342d76d9
++       프로비전은 `Locative`입니다. 클래스패스 리소스로 만들면
++       (`Typesettable.embedded(cp"/fonts/Inter.ttf")`) 그 경로를 `Locus`로 간직하며, 그것으로
++       만든 `Font`는 코드가 컴파일될 때 파일과 대조해 검사됩니다. 이때 리터럴 타입이 든 중위
++       체인은 그대로는 given의 타입으로 허용되지 않으므로, 이름 있는 given 안에서 타입 전체를
++       괄호로 감쌉니다:

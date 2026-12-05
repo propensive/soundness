@@ -1,0 +1,46 @@
+jiku 2 language
+
+% 0 1 0 1f2d50a97e27975513bbd3392115d7f8
+
+@ 0 1 0 0b119d4ee899af6e0e2ca3a32b4ec22c
++ Dimunculkan ketika operasi arsip ZIP tidak dapat diselesaikan.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 2 0 0043c3c490bb158f1ac51cd786798b86
++ Zeppelin mengelola entri ZIP berdasarkan path. Galat ini melaporkan path yang duplikat atau tidak
++ ada serta nama entri yang tidak valid. Pesannya adalah `the ZIP
+
+% 0 1 0 0a337e3286fa960d1c4fa365be454124
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varian
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 16 0 109e4b1f7c05f65e1954c533fa0f305d
++ column  Kode
++ column  Alasan
++ column  Makna
++ column  Pesan
++ column  Penyelesaian
++ row  `↯/s.136.1.1`  `DuplicateEntry`  Entri yang ditambahkan memiliki path yang sama dengan entri yang sudah ada di arsip.  `[↯/s.136.1.1] the ZIP operation failed because the path /hamlet/act1.txt is a duplicate entry`  Pilih path lain, atau hapus entri yang sudah ada terlebih dahulu.
++ row  `↯/s.136.1.2`  `NotFound`  Sebuah operasi merujuk ke path entri yang tidak ada di arsip.  `[↯/s.136.1.2] the ZIP operation failed because path /hamlet/act1.txt was not found in the ZIP file`  Daftarkan entri sebelum membaca; periksa salah ketik pada path.
++ row  `↯/s.136.1.3`  `InvalidName`  Nama entri tidak valid untuk entri ZIP — misalnya berisi karakter yang dilarang oleh format tersebut.  `[↯/s.136.1.3] the ZIP operation failed because the name hamlet\act1 is not valid for a ZIP entry`  Sanitasi nama tersebut menjadi path entri yang valid.
++ row  `↯/s.136.1.4`  `UnsupportedMethod`  Entri tersebut dikompresi dengan metode selain *stored* atau *deflate*.  `[↯/s.136.1.4] the compression method 12 is not supported`  Kompresi ulang arsip dengan deflate, atau simpan entri tanpa kompresi.
++ row  `↯/s.136.1.5`  `MissingEocd`  Tidak ditemukan rekaman end-of-central-directory, sehingga indeks arsip tidak dapat ditemukan.  `[↯/s.136.1.5] no end-of-central-directory record could be found`  Berkas tersebut bukan arsip ZIP, atau bagian ekornya hilang. Periksa apakah berkas terunduh sepenuhnya.
++ row  `↯/s.136.1.6`  `TruncatedArchive`  Arsip berakhir sebelum struktur yang dideklarasikannya lengkap.  `[↯/s.136.1.6] the ZIP archive ended unexpectedly`  Berkas tersebut tidak lengkap. Dapatkan kembali berkasnya.
++ row  `↯/s.136.1.7`  `BadSignature`  Sebuah rekaman tidak diawali dengan signature empat byte yang diwajibkan format di posisi itu.  `[↯/s.136.1.7] an expected record signature (67324752) was absent`  Arsip tersebut rusak, atau offset-nya dihitung dari indeks yang rusak. Memulihkan entri dengan pemindaian mungkin berhasil ketika indeks tidak.
++ row  `↯/s.136.1.8`  `Zip64Error`  Ekstensi ZIP64, yang membawa ukuran dan offset yang terlalu besar untuk format aslinya, tidak dapat diinterpretasikan.  `[↯/s.136.1.8] the ZIP64 metadata could not be interpreted`  Arsip tersebut menggunakan ZIP64 dengan cara yang tidak didukung pembaca ini, atau metadatanya rusak.
++ row  `↯/s.136.1.9`  `WriteUnsupported`  Arsip dibuka dengan hak akses `Write`, yang tidak ditawarkan saat membuka sebagai `Zip`.  `[↯/s.136.1.9] ZIP archives cannot yet be opened for writing`  Bangun `Zipfile` baru dari entri-entri tersebut lalu tulis (`path.write(Zipfile(entries))`), alih-alih membuka arsip yang sudah ada untuk dimodifikasi.
++ row  `↯/s.136.1.10`  `AlreadyExists`  Saat membuat arsip, ternyata sudah ada sesuatu di path tersebut.  `[↯/s.136.1.10] an archive already exists at this path`  Pilih path lain, atau berikan `CreateFlag.Replace` untuk menimpa secara sengaja.
++ row  `↯/s.136.1.11`  `CannotWrite`  Arsip tidak dapat ditulis, karena alasan yang dilaporkan sistem berkas di bawahnya.  `[↯/s.136.1.11] the archive could not be written: permission denied`  Detailnya membawa penjelasan dari sistem operasi; bertindaklah berdasarkan itu.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 10dca2f394721a9b023e9944aad3cdec
++ - Sumber: `lib/zeppelin/src/core/zeppelin.Zip.scala`

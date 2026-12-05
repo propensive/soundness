@@ -1,0 +1,184 @@
+jiku 2 language
+
+@ 0 1 0 1697104509eaad480ac7b84102fc11d4
++ entry .Terrain   `Expanse` yang byte-nya ada di memori, dan dibaca di tempatnya: berkas yang dipetakan, atau byte di heap
+
+% 1 1 0 1d2d43abbc556280043457e64eb6d264
+
+@ 0 13 0 110b3ddc217ac7a50f82398a9c83af58
++       Bilangan bulat dimuat pada offset mana pun, little-endian, tanpa salinan, dan `slice`
++       adalah view yang lebih sempit atas memori yang sama. Sebuah terrain dimiliki oleh suatu
++       cakupan -- sebuah berkas dipetakan selama sebuah blok berlangsung -- sehingga ia
++       dipinjamkan sebagai `Terrain^` yang terlacak, dan tidak ada yang dimuat dari memori yang
++       sudah tidak dipetakan lagi. `Terrain(data)` adalah terrain atas byte yang sudah ada di
++       heap.
++   entry #u8   byte tak bertanda pada sebuah offset, sebagai `Int`
++   entry #u16   bilangan bulat 16-bit tak bertanda pada sebuah offset, sebagai `Int`
++   entry #u32   bilangan bulat 32-bit tak bertanda pada sebuah offset, sebagai `Long`
++   entry #u64   bilangan bulat 64-bit pada sebuah offset, sebagai `Long`
++   entry #i32   32 bit pada sebuah offset sebagai `Int` bertanda
++   entry #slice   view atas sebagian memori, berbagi memori itu beserta masa hidupnya
++   entry #same   apakah byte pada sebuah offset sama dengan byte sebuah `Data`, dibandingkan di tempat
++   entry #compare   urutan sejumlah byte relatif terhadap sebuah `Data`, dibandingkan di tempat, dengan prefiks sejati diurutkan lebih dulu
+
+@ 0 1 0 07161a9b0652a0aa1a17db213819117e
++ entry .Structural   typeclass bagi tipe dengan tata letak byte yang tetap: rekaman berisi bilangan bulat berukuran, dibaca oleh `unpack` dan ditulis oleh `pack`
+
+% 1 1 0 1dbdb63afee1f932156ed79702a8c661
+
+@ 0 6 0 128e315dd90f3568120e87157c8b8686
++       Case class yang field-field-nya berupa bilangan bulat berukuran (`B32`, `U16`, `S64`, …,
++       atau `Byte`, `Short`, `Int` dan `Long` biasa) *adalah* sebuah tata letak biner: tipe setiap
++       field menyatakan lebarnya dan interpretasinya, dan `Structural.derived` menyusunnya
++       menurut urutan deklarasi, menghitung setiap offset di tempat tata letak itu dideklarasikan.
++       Urutan byte di dalam sebuah field adalah milik format, sehingga salah satu given
++       `byteOrders` harus berada dalam cakupan saat derivasi, dan ditetapkan di sana.
+
+% 2 1 0 1028348aece70ff31c7aaeed6837ca1c
+
+% 3 1 0 1896b8c0fd7e20bf1ab326a30c99f925
+
+% 1 1 0 08179c3df5912f8c1f58536a294a48ae
+
+% 0 1 0 145c2a0e5b655f4a01551ae66745ea11
+
+% 0 1 0 168466ec95ae64f612bc885cb2b2841d
+
+% 0 1 0 093c6418b1f1700a18f1408c98a066b3
+
+% 0 1 0 0615a36d4f727fca02926d57d58112ad
+
+% 0 1 0 189ffa41490178111b536fb9e978357e
+
+% 0 1 0 0d039d9fc0a074461f06c4c8881b3917
+
+% 0 1 0 0623aad5d5ab330b14edbda2daf2aa25
+
+% 0 1 0 1ddb200b0bd0fd091d26a860a273ba8d
+
+% 1 1 0 0d40c4a93de9c323126dc8a441ea820a
+
+@ 0 5 0 15c8c758d092fc251614546e2bfce78a
++       Derivasi diekspansi menjadi satu pemuatan (dan satu penyimpanan) per field pada offset-nya,
++       sehingga membaca sebuah rekaman berarti satu pemeriksaan batas dan pemuatan sebanyak jumlah
++       field. Field dengan tipe lain mana pun membutuhkan instans `Structural` sendiri: begitulah
++       rekaman bersarang, masing-masing mempertahankan urutan byte yang dipakai saat ia
++       dideklarasikan, dan begitulah sebuah field diberi representasi yang tidak ditawarkan oleh
++       bilangan bulat berukuran.
+
+@ 0 2 0 13110f9cb023a7e71678dba20250a369
++       Ia berada dalam komponen `zephyrine.layout`, yang menambahkan dependensi pada hypotenuse
++       untuk bilangan bulat berukuran, dan terkompilasi untuk setiap platform.
+
+% 0 1 0 1ccfba1656f9ccc70c9054f4bd681ef1
+
+% 0 1 0 058d7a75c2bb1d1903db18c18ef15834
+
+% 0 1 0 1ef84f397a13cf410f01323e64924852
+
+@ 0 4 0 1bc592d720ca964706fd45171fed07e4
++   entry .derived   tata letak sebuah case class, dalam urutan byte yang ada dalam cakupan; tidak terkompilasi tanpanya, atau untuk field tanpa tata letak tetap
++   entry .width   jumlah byte yang ditempati nilai suatu tipe, tanpa perlu memegang nilainya
++   entry .Error   sebuah rekaman diminta pada offset yang tidak memuat seluruh lebarnya
++       Membawa `offset`, `width` rekaman, dan `size` data atau expanse.
+
+% 0 1 0 1c4f3e0c99e11c4411895c65f9246c30
+
+@ 0 3 0 0ac6e16edc7a15da10ff1df8d7dd4462
++   entry #width   jumlah byte yang ditempati tata letak
++   entry #load   nilai yang ditata pada sebuah offset, tanpa pemeriksaan: `unpack` adalah titik masuk yang diperiksa
++   entry #store   menata sebuah nilai dalam array byte pada sebuah offset, tanpa pemeriksaan: `pack` adalah titik masuk yang diperiksa
+
+@ 0 5 0 073bbbd5db87b69d1bc422484fb59138
++ entry .unpack   membaca rekaman bertata letak tetap dari `Data`, atau dari sebuah `Expanse`, pada sebuah offset
++     `data.unpack[T](offset)` memeriksa sekali bahwa seluruh rekaman ada di sana, memunculkan
++     `Structural.Error` jika tidak, lalu memuatnya. `data.unpack[T](offset, count)` membaca
++     bagian berulang berisi `count` rekaman sebagai sebuah array. Pada sebuah `Expanse`, seperti
++     `Terrain` atas memori yang dipetakan, offset-nya berupa `Long`, dan hanya byte milik rekaman
++     itu sendiri yang dibaca.
+
+@ 0 1 0 1a8068e940a69be61d8478647b738c6b
++ entry .pack   byte-byte sebuah nilai bertata letak tetap: tepat sebanyak lebar tata letaknya
+
+@ 0 3 0 08bb951cb83163ed1539cbb483ceb5f2
++ entry .ByteOrder   urutan byte sebuah field multi-byte: `BigEndian` atau `LittleEndian`
++     Dirujuk oleh `Structural.derived` di tempat tata letak dideklarasikan, melalui given yang
++     diimpor dari `byteOrders`.
+
+@ 0 3 0 06b7ea3d72d532bf1160db93d95677f1
++ entry .byteOrders   urutan-urutan byte, masing-masing berupa given yang diimpor menurut namanya di tempat tata letak diderivasi
++   entry .bigEndianByteOrder   byte paling signifikan lebih dulu, seperti pada format jaringan dan berkas fon
++   entry .littleEndianByteOrder   byte paling tidak signifikan lebih dulu
+
+@ 0 1 0 0833390a9f3ea0de00a05e7c4ef60e79
++ entry .layoutInternal   makro di balik `Structural.derived`, beserta operasi penyimpanan yang dihasilkan ekspansinya
+
+% 1 1 0 0f148338f1aac85318242f2f9b2fe261
+
+@ 0 1 0 1c20bcc328e8566b052a425d501b2b14
++ entry .Holding   `Terrain` yang dapat diubah di tempatnya: disimpan pada sebuah offset, dan diperbesar
+
+% 1 1 0 05f75a5b3e3bdc5b121c3e8a020f114f
+
+@ 0 14 0 1fc606f03c17fca60f8681cc5ca8bb55
++       Sarana untuk mengubah format yang disimpan dan diubah di tempat: berkas yang dipetakan
++       untuk ditulis oleh satu proses yang memilikinya (`hold` milik galilei), atau byte di heap
++       (`Holding(size)`, `Holding(data)`). Setiap penyimpanan dilakukan pada sebuah offset, dan
++       tidak ada alamat ke dalam memorinya yang diserahkan, karena `expand` dapat
++       memindahkannya; `slice` membaca melalui holding asalnya, dan tetap sahih melewati
++       pembesaran.
++   entry #set8   menyimpan sebuah byte pada sebuah offset
++   entry #set16   menyimpan bilangan bulat 16-bit pada sebuah offset, little-endian
++   entry #set32   menyimpan bilangan bulat 32-bit pada sebuah offset, little-endian
++   entry #set64   menyimpan bilangan bulat 64-bit pada sebuah offset, little-endian
++   entry #write   menyimpan byte-byte sebuah `Data` mulai dari sebuah offset
++   entry #zero   menyimpan byte nol pada sebuah rentang
++   entry #move   menyalin sebuah rentang ke offset lain, yang boleh tumpang tindih dengannya
++   entry #expand   membuat holding setidaknya berukuran tertentu, dengan byte-byte baru bernilai nol; tidak pernah menyusut
++   entry #flush   membuat apa yang telah disimpan menjadi tahan lama, bila ada berkas tempat ia dapat bertahan
+
+@ 0 1 0 0d8f4cf87083945e1a83c5e80dcf998d
++ entry .Viewable   typeclass bagi nilai yang byte-nya dapat dipinjamkan sebagai `Terrain` selama sebuah blok berlangsung
+
+% 1 1 0 02d61088aef9e5921be1c93bfc7a44dd
+
+@ 0 8 0 0bef3200f1a8e8871cba9f72bec143a9
++       Sebuah path adalah `Viewable`, dengan berkasnya dipetakan selama blok; begitu pula image
++       yang sudah ada di heap, dan terrain yang sudah di tangan. Format yang dibaca di tempat
++       dibuka dari mana pun di antaranya dengan cara yang sama.
++   entry #view   meminjamkan byte-byte nilai sebagai `Terrain`
++   entry #hold   meminjamkan byte-byte nilai untuk diubah, sebagai `Holding`, atau menjawab `otherwise` jika byte itu tidak dapat diubah
++       Sebuah berkas dipetakan untuk ditulis di bawah kunci eksklusif, dan holding yang sudah di
++       tangan dipinjamkan apa adanya; byte yang imutabel, seperti apa pun yang tidak menyatakan
++       sebaliknya, menjawab `otherwise`.
+
+@ 0 1 0 1d63dd87fd4f5677117bdc5b51b32bce
++ entry .Surveyable   typeclass bagi bentuk yang dibaca di tempat dari view atas byte-nya: `Form is Surveyable by Flag to Handle`
+
+% 1 1 0 145174b3209a5d680323fbd5ec8e1ae5
+
+@ 0 4 0 16f068234f5f4b8b18a0176f5834c305
++       Ia adalah instans untuk bentuk itu, dan bukan untuk yang meminjamkan view, dan itulah yang
++       memungkinkan peminjam yang dirinya sendiri sebuah kapabilitas -- `Observer` atas sebuah
++       nama terbitan -- membuka view itu sebagai bentuk tersebut.
++   entry #survey   membuka sebuah view sebagai bentuk itu, dengan flag, dan menyediakan handle secara kontekstual selama sebuah blok berlangsung
+
+@ 0 1 0 1c77d82579912cf11ff143118ab1e7b4
++ entry .Spring   sumber stream yang dapat dimaterialisasi ulang: setiap tarikan mencetak endpoint baru yang eksklusif atas konten yang sama
+
+@ 0 8 0 17dc62c86d3ce90c1f9827154fa5f3ca
++       Sebuah `Stream` dibaca sekali; sebuah `Spring[medium]` dapat ditarik berapa kali pun,
++       setiap `apply()` memberikan stream baru atas konten yang sama. Ia berupa trait, bukan tipe
++       fungsi, karena sebuah lambda tidak boleh mencetak kapabilitas bercakupan yang baru sebagai
++       hasilnya, sedangkan hasil sebuah metode disetarakan ulang di setiap lokasi pemanggilan;
++       dan karena `apply` menerima `Tactic[Truncation.Error]` (tarikan adalah tempat sumber yang
++       terpotong dilaporkan), sebuah lambda tidak terkonversi menjadi spring. `Spring(expression)`
++       membuat spring yang mengevaluasi ekspresi itu dari awal pada setiap `apply()`; berikan
++       argumen tipenya, seperti `Spring[Data](…)`, bila tipe yang diharapkan saja tidak
++       menetapkannya. Kelas anonim juga dapat dipakai.
+
+% 0 1 0 01b8dfabb485bf69089d4d5c0df0dc55
+
+@ 0 2 0 0367f1a4510612701c9cef84eb244384
++   entry .apply   `Spring(expression)`: spring yang setiap tarikannya mengevaluasi ekspresi untuk stream baru
++   entry #apply   stream baru atas konten, memunculkan `Truncation.Error` jika konten itu terpotong

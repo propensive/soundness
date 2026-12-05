@@ -1,0 +1,48 @@
+jiku 2 language
+
+% 0 1 0 00d86367a96ef12003dfc89c82494938
+
+@ 0 2 0 17d1045161d1c26a031bb1df94400dae
++ Dimunculkan ketika Phoenicia tidak dapat membaca berkas fon, atau ketika sebuah face diminta dari
++ penyediaan yang tidak dapat menyajikannya.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 6 0 037e9c87e496846000947f2a0b2c506c
++ Phoenicia mengurai berkas fon (biasanya TrueType/OpenType) dan melaporkan galat ini ketika berkas
++ itu tidak memiliki tabel wajib, memakai format yang tidak dikenal, atau gagal dalam pemeriksaan
++ magic number. Phoenicia juga melaporkannya ketika sebuah `Font` dibuat dari `Face` — ketebalan,
++ kemiringan, lebar, variasi, atau fitur — yang tidak dicakup oleh penyediaan `Typesettable`
++ milik typeface itu, sehingga dokumen tidak berlanjut ke perenderan yang disintesis atau
++ disubstitusi. Pesannya adalah `the font could not be used because $reason`.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varian
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 15 0 0cb32a6fa27d64c719fbb7d376703295
++ column  Kode
++ column  Alasan
++ column  Makna
++ column  Pesan
++ column  Penyelesaian
++ row  `↯/s.89.1.1`  `MissingTable`  Tabel wajib yang diidentifikasi oleh `tag` tidak ditemukan dalam berkas fon.  `[↯/s.89.1.1] the font could not be used because the table cmap was not found`  Gunakan fon yang memuat tabel-tabel wajib; banyak alat subsetting fon dapat membuang tabel wajib.
++ row  `↯/s.89.1.2`  `UnknownFormat`  Sebuah tabel ditemukan, tetapi isinya tidak cocok dengan versi format mana pun yang dapat dibaca Phoenicia.  `[↯/s.89.1.2] the font could not be used because the table contains data in an unknown format`  Gunakan fon yang mematuhi versi spesifikasi OpenType/TrueType yang didukung.
++ row  `↯/s.89.1.3`  `MagicNumber`  Byte awal fon tidak cocok dengan magic number yang diharapkan, yang menandakan bahwa berkas itu bukan fon yang dikenali Phoenicia.  `[↯/s.89.1.3] the font could not be used because the font did not contain expected check data`  Pastikan berkas itu fon TrueType atau OpenType dan tidak rusak; periksa bahwa berkas dibuka dalam mode biner.
++ row  `↯/s.89.1.4`  `MissingEncoding`  Fon itu tidak mendeklarasikan pemetaan karakter-ke-glif yang dapat dipakai pembaca ini.  `[↯/s.89.1.4] the font contains no usable character encoding`  Gunakan fon dengan subtabel `cmap` Unicode. Fon yang hanya membawa pengodean Macintosh lama atau pengodean simbol tidak dapat memetakan karakter ke glif.
++ row  `↯/s.89.1.5`  `UncoveredWeight`  Penyediaan itu tidak menawarkan face pada ketebalan yang diminta.  `[↯/s.89.1.5] the font could not be used because Inter is not provided at weight 700`  Sematkan berkas dengan ketebalan itu (atau fon variabel yang sumbu `wght`-nya mencakupnya), deklarasikan ketebalan itu dalam cakupan penyediaan yang ditautkan, atau minta ketebalan yang dimiliki penyediaan itu.
++ row  `↯/s.89.1.6`  `UncoveredSlant`  Penyediaan itu tidak memiliki face miring (atau face tegak).  `[↯/s.89.1.6] the font could not be used because Inter is not provided in an italic face`  Tambahkan berkas miring ke penyediaan itu, atau atur face menjadi tegak.
++ row  `↯/s.89.1.7`  `UncoveredStretch`  Penyediaan itu tidak menawarkan face pada lebar yang diminta.  `[↯/s.89.1.7] the font could not be used because Inter is not provided at a stretch of 75.0%`  Tambahkan berkas condensed atau expanded, atau gunakan lebar normal.
++ row  `↯/s.89.1.8`  `UnknownAxis`  Face itu memvariasikan sumbu yang tidak dimiliki fon.  `[↯/s.89.1.8] the font could not be used because Inter has no variation axis opsz`  Periksa tabel `fvar` fon untuk melihat sumbu yang didefinisikannya; `Sfnt.fvar` mendaftarkannya.
++ row  `↯/s.89.1.9`  `AxisOutOfRange`  Face itu menetapkan sebuah sumbu ke nilai di luar rentang yang diterima fon.  `[↯/s.89.1.9] the font could not be used because Inter does not admit 950.0 on its wght axis`  Jaga nilainya di antara minimum dan maksimum sumbu itu.
++ row  `↯/s.89.1.10`  `MissingFeature`  Face itu mengaktifkan fitur tata letak yang tidak diimplementasikan oleh tabel `GSUB` dan `GPOS` fon.  `[↯/s.89.1.10] the font could not be used because Inter does not implement the layout feature onum`  Gunakan fon yang mengimplementasikan fitur itu, atau hapus pengaturannya; `Sfnt.features` mendaftarkan apa yang diimplementasikan sebuah berkas.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 0e86a3df8efdcb251ec31daa5feda606
++ - Sumber: `lib/phoenicia/src/core/phoenicia.Font.scala`

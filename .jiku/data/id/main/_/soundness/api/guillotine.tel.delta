@@ -1,0 +1,119 @@
+jiku 2 language
+
+@ 0 10 0 12d9ad953b29993c123b71946b082044
++ entry .sh   interpolator `sh"…"`: sebuah `Command` yang diurai saat kode dikompilasi, dengan substitusi yang di-escape
++     `sh"ls -la $directory"` adalah sebuah `Command` yang argumennya adalah kata-kata dalam
++     literal, dipisahkan pada spasi putih dengan tanda kutip tunggal, tanda kutip ganda, dan
++     escape backslash diperlakukan sebagaimana shell POSIX memperlakukannya. Tidak ada shell
++     yang dijalankan: argumen langsung diteruskan ke program, sehingga metakarakter di dalam
++     nilai yang disubstitusikan tidak pernah ditafsirkan. Penguraian terjadi saat kode
++     dikompilasi, melalui parser `Sh.Runtime`, dan galat dilaporkan pada karakter
++     penyebabnya: _this single quote is never closed_ dan _this double quote is never closed_
++     pada tanda kutip yang dibuka, _a command cannot end with an escape character_ pada
++     backslash di akhir, dan _an escape character cannot appear immediately before a
++     substitution_ pada backslash yang ditulis sebelum `$`.
+
+@ 0 103 0 0f7e8696ce8c9a8f131fdaf543c13c9e
++   entry #alias   `alias` (menampilkan atau mendefinisikan alias shell) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #ar   `ar` (mengelola pustaka arsip) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #at   `at` (mengantrekan perintah untuk dijalankan nanti) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #awk   `awk` (bahasa pemindaian pola) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #basename   `basename` (memangkas path menjadi segmen terakhirnya) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #batch   `batch` (mengantrekan perintah untuk dijalankan ketika beban memungkinkan) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #bc   `bc` (kalkulator presisi sembarang) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #cat   `cat` (menggabungkan berkas) dijalankan sebagai `Chain[Text]`: baris-barisnya, secara malas
++   entry #chgrp   `chgrp` (mengubah grup berkas) dijalankan sebagai `Exit`: statusnya adalah hasilnya
++   entry #chmod   `chmod` (mengubah mode berkas) dijalankan sebagai `Exit`: statusnya adalah hasilnya
++   entry #chown   `chown` (mengubah pemilik berkas) dijalankan sebagai `Exit`: statusnya adalah hasilnya
++   entry #cksum   `cksum` (checksum CRC dan ukuran berkas) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #cmp   `cmp` (membandingkan dua berkas byte demi byte) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #comm   `comm` (baris yang sama atau berbeda pada dua berkas terurut) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #command   `command` (menjalankan perintah dengan melewati fungsi shell) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #cp   `cp` (menyalin berkas) dijalankan sebagai `Exit`: statusnya adalah hasilnya
++   entry #crontab   `crontab` (menyunting tabel cron) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #csplit   `csplit` (memecah berkas berdasarkan konteks) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #cut   `cut` (memilih kolom dari setiap baris) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #date   `date` (mencetak atau mengatur tanggal) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #dd   `dd` (menyalin dan mengonversi blok) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #df   `df` (ruang disk yang tersisa) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #diff   `diff` (perbedaan antara dua berkas) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #dirname   `dirname` (memangkas path menjadi direktorinya) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #du   `du` (penggunaan disk) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #echo   `echo` (menuliskan argumennya) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #ed   `ed` (penyunting baris) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #env   `env` (mencetak atau mengubah lingkungan) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #expand   `expand` (mengubah tab menjadi spasi) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #expr   `expr` (mengevaluasi ekspresi) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #file   `file` (menebak tipe berkas) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #find   `find` (menelusuri pohon direktori) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #fold   `fold` (membungkus baris panjang) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #gencat   `gencat` (membangun katalog pesan) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #getconf   `getconf` (nilai konfigurasi) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #getopts   `getopts` (mengurai argumen opsi) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #grep   `grep` (baris yang cocok dengan pola) dijalankan sebagai `Chain[Text]`: baris-barisnya, secara malas
++   entry #hash   `hash` (tabel hash perintah milik shell) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #head   `head` (baris-baris pertama berkas) dijalankan sebagai `Chain[Text]`: baris-barisnya, secara malas
++   entry #iconv   `iconv` (mengonversi antarpengodean karakter) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #id   `id` (identitas pengguna dan grup) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #join   `join` (menggabungkan dua berkas pada field bersama) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #kill   `kill` (mengirim sinyal) dijalankan sebagai `Exit`: statusnya adalah hasilnya
++   entry #ln   `ln` (membuat tautan) dijalankan sebagai `Exit`: statusnya adalah hasilnya
++   entry #locale   `locale` (informasi locale) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #localedef   `localedef` (mengompilasi definisi locale) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #logger   `logger` (menulis ke log sistem) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #logname   `logname` (nama login) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #lp   `lp` (mengirim berkas ke pencetak) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #ls   `ls` (menampilkan isi direktori) dijalankan sebagai `Chain[Text]`: baris-barisnya, secara malas
++   entry #m4   `m4` (pemroses makro) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #mailx   `mailx` (mengirim dan membaca surel) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #man   `man` (halaman manual) dijalankan sebagai `Chain[Text]`: baris-barisnya, secara malas
++   entry #mesg   `mesg` (mengizinkan atau menolak pesan ke terminal) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #mkdir   `mkdir` (membuat direktori) dijalankan sebagai `Exit`: statusnya adalah hasilnya
++   entry #mkfifo   `mkfifo` (membuat pipe bernama) dijalankan sebagai `Exit`: statusnya adalah hasilnya
++   entry #mknod   `mknod` (membuat berkas khusus) dijalankan sebagai `Exit`: statusnya adalah hasilnya
++   entry #mv   `mv` (memindahkan berkas) dijalankan sebagai `Exit`: statusnya adalah hasilnya
++   entry #newgrp   `newgrp` (mengubah grup saat ini) dijalankan sebagai `Exit`: statusnya adalah hasilnya
++   entry #od   `od` (menampilkan isi berkas dalam oktal atau basis lain) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #paste   `paste` (menggabungkan berkas baris demi baris) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #patch   `patch` (menerapkan diff) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #patchchk   `patchchk` (memeriksa patch) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #pax   `pax` (pengarsip portabel) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #pr   `pr` (membagi berkas menjadi halaman untuk dicetak) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #printf   `printf` (output berformat) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #ps   `ps` (proses yang sedang berjalan) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #pwd   `pwd` (direktori kerja) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #read   `read` (membaca satu baris ke dalam variabel) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #renice   `renice` (mengubah prioritas proses) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #rm   `rm` (menghapus berkas) dijalankan sebagai `Exit`: statusnya adalah hasilnya
++   entry #rmdir   `rmdir` (menghapus direktori kosong) dijalankan sebagai `Exit`: statusnya adalah hasilnya
++   entry #sed   `sed` (penyunting stream) dijalankan sebagai `Chain[Text]`: baris-barisnya, secara malas
++   entry #sleep   `sleep` (berhenti sejenak selama suatu waktu) dijalankan sebagai `Exit`: statusnya adalah hasilnya
++   entry #sort   `sort` (mengurutkan baris) dijalankan sebagai `Chain[Text]`: baris-barisnya, secara malas
++   entry #split   `split` (memecah berkas menjadi beberapa bagian) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #strings   `strings` (string yang dapat dicetak dalam berkas biner) dijalankan sebagai `Chain[Text]`: baris-barisnya, secara malas
++   entry #stty   `stty` (membaca atau mengatur disiplin baris terminal) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #tabs   `tabs` (mengatur posisi tab terminal) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #tail   `tail` (baris-baris terakhir berkas) dijalankan sebagai `Chain[Text]`: baris-barisnya, secara malas
++   entry #tee   `tee` (menyalin input ke berkas dan ke output) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #test   `test` (mengevaluasi kondisi) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #touch   `touch` (memperbarui stempel waktu berkas, membuatnya bila perlu) dijalankan sebagai `Exit`: statusnya adalah hasilnya
++   entry #tput   `tput` (kapabilitas terminal) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #tr   `tr` (menerjemahkan karakter) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #tsort   `tsort` (pengurutan topologis) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #tty   `tty` (nama perangkat terminal) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #umask   `umask` (mask pembuatan berkas) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #unalias   `unalias` (menghapus alias) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #uname   `uname` (nama sistem) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #unexpand   `unexpand` (mengubah spasi menjadi tab) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #uniq   `uniq` (membuang atau menghitung baris berulang) dijalankan sebagai `Chain[Text]`: baris-barisnya, secara malas
++   entry #uudecode   `uudecode` (mendekode berkas ber-uuencode) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #uuencode   `uuencode` (mengodekan berkas untuk surel) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #waitCommand   `wait` (menunggu pekerjaan latar belakang) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #wc   `wc` (menghitung baris, kata, dan byte) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #who   `who` (siapa yang sedang login) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #write   `write` (menulis ke terminal pengguna lain) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #which   `which` (mencari program pada `PATH`) dijalankan sebagai tipe path yang diminta pemanggil
++       Sebuah given inline, untuk tipe apa pun yang `Instantiable across Paths from Text`: `val git: Path on
++       Linux = sh"which git"()` membaca output yang sudah dipangkas sebagai path, melalui instans
++       `Computable` untuk tipe path. Tipenya harus ditetapkan oleh tipe yang diharapkan, karena
++       perintah itu sendiri tidak dapat memilihnya.

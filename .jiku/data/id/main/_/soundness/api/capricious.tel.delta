@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 4 0 1d7594fab101ebd20c23499aee0c5825
++       Sebuah `Random` membungkus `scala.util.Random`. Ini adalah kapabilitas (`caps.Unscoped`),
++       sehingga kode yang mengambil darinya membawanya di dalam capture set-nya, dan ini adalah
++       `Findable`, sehingga dicapai sebagai nilai kontekstual. Nilai ini dibuat oleh `stochastic`
++       atau `Seed#stochastic` dari `Randomization` dalam cakupan, atau dicapai berdasarkan nama
++       sebagai `Random.global` atau `Random.secure`.
+
+@ 0 14 0 0babfad4db5352d61a77beae373f1c1d
++   entry .global   sebuah `Random` di atas satu generator bersama tanpa seed, untuk dipakai tanpa cakupan
++       Setiap panggilan membungkus generator yang sama untuk seluruh proses, yang dibuat secara
++       lazy oleh `randomization.unseededRandomization`, sehingga pengambilan darinya tidak pernah
++       dapat direproduksi. Generator ini disebutkan namanya di tempat ia dipakai, sebagai
++       `arbitrary[Int]()(using Random.global)`: tidak ada yang mengambil darinya tanpa diminta.
++   entry .secure   sebuah `Random` di atas satu generator bersama yang aman secara kriptografis
++       Seperti `global`, di atas `randomization.secureUnseededRandomization`: sumber untuk nilai
++       yang harus sulit ditebak, seperti identifier sebuah sesi, di tempat tidak ada `Random`
++       yang diteruskan.
++   entry .apply   sebuah `Random` baru dari `Randomization` dalam cakupan, diberi seed dengan `Seed` yang diberikan
++       `Random(seed)` menginisialisasi generator dari `Randomization` kontekstual, yang di-resolve
++       dengan `seed` dalam cakupan: di bawah `seededRandomization` generator dimulai dari `seed`,
++       sebagaimana di dalam `Seed#stochastic`, dan randomization tanpa seed mengabaikannya.
++   entry .Size   berapa banyak elemen yang dimiliki koleksi acak, sebagai nilai kontekstual
+
+@ 0 2 0 0b661e39adf3ac5a18fdae69b6cf4c64
++       Varian dipilih melalui indeksnya, yang tidak mungkin gagal, sehingga sebuah enumerasi
++       menurunkan instans tanpa strategi galat dalam cakupan.

@@ -1,0 +1,27 @@
+jiku 2 language
+
+% 0 1 0 0e43190bab175e980c27f719e12f19cb
+
+@ 0 2 0 11dacab92aad8e891c53c037ffc151c0
++ 인증 암호의 태그가 검증되지 않았습니다. 암호문, 연관 데이터 또는 논스가 봉인된 것과 다르거나,
++ 키가 봉인에 쓴 키가 아닙니다.
+
+@ 0 1 0 19cdb20592782188093ffb6a7d9cb5a7
++ **예시.** `[↯/s.105.2.6] could not decrypt the data because the authentication tag did not verify`
+
+@ 0 2 0 0675a479b730d28c0058667a1b24cf0f
++ **해결 방법.** 데이터를 위조되었거나 손상된 것으로 취급하고, 그 어떤 부분도 사용하지
++ 마십시오. 논스와 연관 데이터가 `seal`에 준 것과 정확히 같은지 확인하십시오.
+
+% 0 1 0 153ed8c0c255acbb0cb6a1d1954d7c01
+
+@ 0 2 0 00ea0454ec6b67bd0fdfd23339a52e81
++ 래핑된 키 자료가 키 래핑에 내장된 무결성 검사를 통과하지 못했습니다. 다른 키로 래핑되었거나,
++ 변경되었거나, 64비트 블록의 정수 배가 아닙니다.
+
+@ 0 1 0 17b17d9d86f73a5a064b0259a988d01f
++ **예시.** `[↯/s.105.2.7] could not decrypt the data because the wrapped key did not pass its integrity check`
+
+@ 0 2 0 03acd4f006818d770927f160ff7bac33
++ **해결 방법.** 키 암호화 키가 그 자료를 래핑할 때 쓴 키인지, 래핑된 자료가 완전하게
++ 도착했는지 확인하십시오.

@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 1 0 0d713c33dc4248420843f325cb530a3d
++ # 같은 텍스트를 다른 인코딩으로
+
+@ 0 2 0 0a47b3c631bc9cf30ef569df787b18ad
++ 텍스트 한 조각이 몇 바이트가 되는지는 인코딩에 따라 달라지며, 인코딩은 임포트된 `Codepage`가
++ 무엇이냐로 정해집니다. 변환은 한 번만 작성하고, 인코딩의 이름은 결코 쓰지 않습니다.
+
+% 2 1 0 06c792ca59639bd51573334a0cca45e6
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 2 0 0d7416031f18c304103002611f2ee563
++   label 악센트가 붙은 글자가 2바이트인 UTF-8
++   highlight codepages.utf8Codepage  8바이트
+
+% 1 1 0 1bdab4489f0dc7720955b68c6f979e7a
+
+% 0 1 0 05c7b6b663c0853b10f681bb6ec5d7d3
+
+% 2 1 0 14cf45d14b33ddd90adea01a53a03161
+
+% 1 1 0 0af03cb53b914491048a9f18c4825d75
+
+@ 0 2 0 15cb564045badc121ac28b00ec2a0630
++   label 모든 글자가 1바이트인 ISO-8859-1
++   highlight codepages.iso88591Codepage  7바이트
+
+% 1 1 0 12cebfaba54169a81f1b1fac163542fe
+
+% 0 1 0 13098b8cc1db86691e982d7d03fc07eb
+
+% 2 1 0 0336218c1c9e33af1fd360eb3f3ea9a3
+
+% 1 1 0 0f307ff7485a4d6e0000122766bd4f65
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 0 1 0 08a86cbdc9b8cb0109ed8ce5b435ce67
+
+% 1 1 0 0cd6459499a6bd5203d659b3bcc1b6aa
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 0 1 0 10ebe3a8bcc51b1c0fbf4d7459fa2180
+
+% 1 1 0 1f351bd8c2d0cd8f1c291503f8d0f534
+
+@ 0 3 0 1ff470eac2b17e151b56ccf43b01fed6
++ 일곱 문자는 ISO-8859-1에서 7바이트이고, UTF-8에서는 8바이트가 됩니다.
++ [인코딩](../../soundness/modules/characters.md#encodings)에 코드 페이지가 나열되어 있고,
++ [선언적 컨텍스트](../../philosophy/declarative-context.md)에서 임포트를 설명합니다.

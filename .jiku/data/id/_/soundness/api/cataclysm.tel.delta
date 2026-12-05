@@ -1,0 +1,1682 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1f5833b64febbc391dfd68b455ef5b25
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 07810fa37386b2841145bd095841df34
++ info   CSS sebagai nilai bertipe: stylesheet, selector, dan properti yang diperiksa terhadap tata bahasa aslinya
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 069510c983c180ea1dbd5740495f3c14
++     _Cataclysm_ merepresentasikan CSS — stylesheet, aturan dan selector-nya, serta nilai
++     properti-propertinya — sebagai nilai bertipe, yang diperiksa terhadap tata bahasa
++     sesungguhnya dari setiap properti, alih-alih dibiarkan untuk diabaikan browser. Browser
++     tidak pernah menolak CSS: properti yang salah eja atau nilai yang cacat gagal dengan tidak
++     melakukan apa-apa. Di sini, kesalahan yang sama menjadi `Css.Error` ketika teks dibaca pada
++     waktu eksekusi, dan galat kompilasi ketika ditulis dalam literal `css"…"` atau konstruktor
++     `Css.Style(…)`, keduanya diperiksa terhadap sintaksis definisi nilai dari data MDN untuk
++     lebih dari enam ratus properti.
+
+@ 0 9 0 1dd74f4461c977dd14de6fc8d94343bc
++     Tipe utamanya adalah `Css`: sebuah stylesheet sebagai list `Css.Node` — aturan, deklarasi,
++     dan at-rule — yang dibaca dari teks dengan `read[Css]`, ditulis dengan interpolator
++     `css"…"`, digabungkan dengan `+`, dan dirender dengan `show` di bawah `Css.Formatting` yang
++     dipilih berdasarkan nama dari paket `formatting`. Selector sebuah aturan adalah
++     `SelectorList` berisi `Selector`, masing-masing berupa `Selector.Compound` dari bagian-bagian
++     `Selector.Simple` yang digabungkan oleh `Selector.Combinator`, yang mencakup seluruh
++     Selectors Level 4. Nilai properti bertipe: panjang, sudut, waktu, dan flex grid adalah
++     kuantitas dalam satuan milik CSS sendiri (`4.0*Px`, `90.0*Deg`, `200.0*Ms`, `2.0*Fr`),
++     warna dirender sebagai triplet heksadesimal, dan typeclass `Css.Convertible` menyatakan
++     tipe native mana yang dapat diterima untuk tipe definisi nilai mana.
+
+% 2 1 0 1a257b602f1fee4e0b752b96f1b70b87
+
+% 3 1 0 0aacf5c7c1e2ef2d1ddec05a106f7565
+
+% 4 1 0 1238f33caae5a3c71f32cef7fce1a5f1
+
+% 5 1 0 0359ba011e66231d1a3b756e79ace53b
+
+% 0 1 0 0b014b2c52185b23001af5573e592715
+
+% 0 1 0 1dbeabf7faf35a0207e7efe71a3bb312
+
+% 1 1 0 028065ec59253bd214e476227eea4848
+
+% 0 1 0 03c376ea4340b39b1946e5f08dffe69c
+
+% 0 1 0 12c3817e848da3db000fb963c091dfa1
+
+% 0 1 0 02e3d7ad5804118f18c3d2c26bf57487
+
+% 0 1 0 043231e68ecb1c9e01b3b2150977aa79
+
+% 0 1 0 0d01e097593e8eb8047158bf73bd9ca1
+
+% 1 1 0 12a6040a24546d660d668b8c881464b4
+
+@ 0 4 0 1d6766da4be6647913ec34be27a1c55e
++     Pembacaan mengakumulasi setiap kesalahan — properti yang tidak dikenal, nilai yang buruk,
++     komentar yang tidak ditutup — ke dalam satu `Css.Errors`, alih-alih berhenti pada yang
++     pertama, sehingga sebuah stylesheet diperbaiki dalam satu kali jalan. Galat memerlukan
++     `Diagnostics` dalam cakupan, seperti `errorDiagnostics.stackTracesDiagnostics`.
+
+@ 0 1 0 1c2315358367c5db196b18bacc02b83e
++     Pustaka ini dipecah menjadi tiga set sumber:
+
+@ 0 13 0 01b86c7132a5e90d1935d62809b2a4fd
++     - `cataclysm.core` — `Css` dan node-node, galat, kata kunci, serta `Css.Convertible`-nya;
++       model selector (`SelectorList`, `Selector`, `Selector.Compound`, `Selector.Simple`, …);
++       dataset properti (`PropertyDef`, `Css.Syntax.Matcher`, `Css.Syntax`, `ValueToken`,
++       `Css.Outcome`); satuan-satuan (`Px`, `Rem`, `Vw`, `Pct`, `Deg`, `Fr`, …); interpolator
++       `css"…"`; ekstensi `classes` dan `ids`; serta paket `formatting` dan `construables`.
++       Dikompilasi untuk JVM, Scala.js, dan Scala Native.
++     - `cataclysm.fonts` — medium `Web` dan penyediaan typeface-nya (`Web.linked`,
++       `Web.imported`, `Web.local`, keluarga-keluarga generik), `FontFace`, `Css.fontFace` dan
++       `Css.fontFaces`, serta ekstensi `style` yang mengubah `Face` atau `Font` phoenicia
++       menjadi `Css.Style` yang memilihnya.
++     - `cataclysm.html` — binding honeycomb: `inlineStyle` memungkinkan `Css.Style` menjadi
++       atribut `style`, dan `Styles` bersama `cssBindings.checkedBinding` memeriksa setiap nama
++       kelas dan id dalam sebuah templat terhadap stylesheet pada classpath saat kode
++       dikompilasi.
+
+@ 0 5 0 02e17f91ed1c8d1913eef9d1ee919f45
++     Semuanya diekspor ke payung `soundness`. Paket `formatting`, `construables`, dan
++     `cssBindings` bergabung dengan paket milik payung itu sendiri, dan given-given-nya diimpor
++     berdasarkan nama, karena `import soundness.*` tidak mengimpor given: sebuah program menulis
++     `import formatting.indentedCssFormatting` (atau `compactCssFormatting`) sebelum merender
++     stylesheet, dan `import cssBindings.checkedBinding` untuk mengaktifkan nama kelas yang
++     diperiksa.
+
+% 0 1 0 07ce35ed5adcf912137e4969eb82aa49
+
+% 0 1 0 1e76a5bc6f0eb468009d699aed48f969
+
+% 0 1 0 0dd1f832fb8c066609e118cb295c1e2f
+
+% 0 1 0 1b8b5a251a8376950c2b1b40128db44e
+
+% 0 1 0 127fa8577891928b1c4c2f045c784deb
+
+% 0 1 0 1bd33b1ba6cc0bb10f3bb8f198e4cf9e
+
+% 0 1 0 05d54a31471a1d230b48892305a6d3ce
+
+@ 0 1 0 01bbbd690e12eb2c000782917ac32410
++ entry .Css   sebuah stylesheet: list aturan, deklarasi, dan at-rule, yang dibaca, ditulis, digabungkan, dan dirender
+
+% 1 1 0 136b8849e2f8bbf409ab28ab3008984d
+
+@ 0 6 0 168fe9b0434d714a11d4751e499a8c85
++       `Css` adalah stylesheet sebagai nilai: `#rules`-nya adalah `Css.Node`, masing-masing
++       berupa aturan dengan `SelectorList` hasil penguraian dan sebuah body, deklarasi sebuah
++       properti beserta nilainya, atau at-rule dengan nama, prelude, dan body opsionalnya. Ia
++       dibuat dengan membaca teks (`.aggregable`), dengan interpolator `css"…"`, dengan
++       `Css.fontFace` dari sebuah fon, atau langsung dari node; dua stylesheet digabungkan dengan
++       `+` (`.addable`) menjadi satu stylesheet berisi kedua list aturannya.
+
+% 2 1 0 1192de110b3c8e55022837b6be00015a
+
+% 3 1 0 037ba08fce5d53300def16d5525d07f9
+
+% 4 1 0 11ea339f5674227e12ee30f3903320c4
+
+% 5 1 0 0bb9f456f3aefe10058c9f2af9eaf66f
+
+% 1 1 0 08f6eccee8d2c96b1f8e7d0b180960c8
+
+% 0 1 0 1ed2830211ce9d8a004a8e9f2cfe0fab
+
+% 0 1 0 0dee864c9f6372d519615db2552f2fde
+
+% 0 1 0 18f2111631ed00fe0d4cff22198faeec
+
+% 0 1 0 13d5fd7b18071a781219a5be4f3dc8f0
+
+% 1 1 0 01470bc32e860e400e2b8e5fcc272953
+
+@ 0 7 0 1c83e5cb6e6ca54f02bb0d5395786c47
++       Pembacaan memvalidasi setiap deklarasi terhadap tata bahasa properti dan mengakumulasi
++       setiap masalah ke dalam `Css.Errors`, yang dimunculkan sekali di akhir. Rendering melewati
++       `Css.Formatting` dalam cakupan — `formatting.indentedCssFormatting` menaruh setiap aturan
++       dan deklarasi pada barisnya sendiri yang berindentasi, `formatting.compactCssFormatting`
++       membuang setiap karakter yang tidak esensial — sebagai `show` (`.showable`), sebagai
++       `Stream[Text]` yang lazy (`.streamable`), atau sebagai body HTTP `text/css` (`.media`).
++       Dalam setiap gaya, `;` mengikuti setiap deklarasi, termasuk yang terakhir.
+
+@ 0 4 0 1907c4649b564c571d2efdb8bc8b97ec
++       Objek pendampingnya juga memuat kata kunci yang berlaku di seluruh CSS (`.inherit`,
++       `.initial`, `.unset`, `.revert`, `.revertLayer`) dan kata kunci warna (`.transparent`,
++       `.currentColor`) sebagai nilai bertipe untuk substitusi, konstruktor `.Style` untuk gaya
++       inline, typeclass `.Convertible`, tipe tata bahasa `.Syntax`, dan galat-galat `.Error`.
+
+% 0 1 0 155d931f148ccac60ccc59a389e97b03
+
+% 1 1 0 11991a81ee71faaf17bb6a7ddc29ba8b
+
+% 0 1 0 1f88529129e197f613ba16389aeb2267
+
+% 0 1 0 11f9dd4bdb9d48741676827e28912b4a
+
+@ 0 7 0 1cf499503d2b46fb19890116cff87b34
++   entry .aggregable   membaca stylesheet dari teks, sambil mengakumulasi setiap `Css.Error` ke dalam satu `Css.Errors`
++       Given yang memungkinkan teks di-`read[Css]`. Penguraian memvalidasi setiap deklarasi —
++       propertinya harus dikenal, dan nilainya harus memenuhi tata bahasa properti itu — dan
++       berjalan di bawah `track`, sehingga setiap `Css.Error` diakumulasi alih-alih
++       menghentikan penguraian, dan satu `Css.Errors` yang memuat semuanya dimunculkan di
++       akhir. Stylesheet yang sepenuhnya valid menghasilkan `Css` tanpa ada yang dimunculkan.
++       Ia memerlukan `Tactic[Css.Errors]` dan `Diagnostics` dalam cakupan.
+
+% 2 1 0 1b9332c42957904f0b8a52b91ac0fa0e
+
+% 3 1 0 021aa0602baf40e31740726eca48e9e2
+
+% 4 1 0 1b6c37c8e9c750061658a3f80f339956
+
+% 5 1 0 0490e819ae59e9cb0b9efea8e42aa841
+
+% 0 1 0 11027fce74fad78903fa89ddaa262c78
+
+% 0 1 0 0b8f2e07d4c19ddc0a13c131ad26c2ae
+
+% 0 1 0 0cb1ef552c2a79fb03dea1870d33cecb
+
+% 1 1 0 013e3e092d67b4221e995dfff9b76907
+
+@ 0 4 0 011d66183fad0553175ec738e991729b
++       Properti kustom (`--name`) diterima tanpa definisi. Nilai yang tata bahasanya
++       menggunakan tipe yang tidak diimplementasikan matcher dilaporkan sebagai
++       `UnsupportedValue` alih-alih diloloskan diam-diam.
++   entry .Formatting   cara stylesheet dirender: dengan baris baru dan indentasi, atau secara ringkas
+
+% 1 1 0 008da007572e478d1f38006613174426
+
+@ 0 7 0 0d29f620ed0a56f307b5f1b8194a8fbf
++         `Css.Formatting` menyatakan apakah rendering menaruh setiap aturan dan deklarasi pada
++         barisnya sendiri yang berindentasi (`#newlines`) dan apakah ia menambahkan spasi
++         kosmetik setelah `:` dan sebelum `{` (`#spaces`). Instans `Showable`, `Streamable`,
++         dan `Media` milik `Css` masing-masing menerimanya sebagai nilai kontekstual, sehingga
++         harus ada satu dalam cakupan untuk merender: dua yang standar adalah
++         `formatting.indentedCssFormatting` (keduanya aktif) dan
++         `formatting.compactCssFormatting` (keduanya nonaktif), yang diimpor berdasarkan nama,
++         dan `Css.Formatting(newlines, spaces)` membuat yang lain.
+
+% 2 1 0 16d8090b072a1659081c318d43984b3a
+
+% 3 1 0 0e5accbf7522106c03ee770545cae12c
+
+% 4 1 0 07da06d43d5ef99f056db17ea60481ad
+
+% 5 1 0 092aa883f49df90d1957174fe543e7a8
+
+% 0 1 0 0795dadc4571c07c10992f14d10d7e93
+
+% 2 1 0 164af54cf5c4578d1e15fa6708660f91
+
+% 0 1 0 185126c59ec9115e040f741858f0fdd6
+
+% 0 1 0 146ddad6baf7650a000763f5d824ad52
+
+% 2 1 0 07dbd12b8e200b930361b5d7b1cd3659
+
+% 0 1 0 036c2537c44262f718d7ae0561bb0e09
+
+% 0 1 0 0bf685bf123631011095e3c27eac8995
+
+% 1 1 0 1a058ef924b516fb19264eb10f3447b9
+
+% 0 1 0 13421b03ae58513a079ac2c7eb922fd2
+
+@ 0 11 0 0b62871f02deafac08e7f401587b1279
++     entry .apply   formatting dengan pilihan baris baru dan spasi yang diberikan
++     entry #newlines   apakah setiap aturan dan deklarasi ditaruh pada barisnya sendiri yang berindentasi
++     entry #spaces   apakah spasi mengikuti setiap `:` dan mendahului setiap `{`
++   entry .Node   satu node sebuah stylesheet: aturan, deklarasi, atau at-rule
++       Tiga jenis node yang dimuat stylesheet, sebagai enum. `Rule(selector, body)` adalah
++       aturan dengan `SelectorList` hasil penguraian dan body berisi node-node lebih lanjut,
++       sehingga aturan bersarang direpresentasikan secara langsung. `Declaration(property,
++       value)` adalah satu properti beserta nilainya, keduanya sebagai teks, dengan komentar
++       dibuang dan spasi putih dinormalisasi. `At(name, prelude, body)` adalah at-rule
++       berdasarkan namanya (tanpa `@`), teks prelude-nya, dan body-nya, yang bernilai `Unset`
++       untuk at-rule pernyataan seperti `@import url("x.css");` dan berupa list node untuk
++       at-rule blok seperti `@media screen { … }`.
+
+% 2 1 0 1fdaefcaa7f496721a3cfa6fe2e68850
+
+% 3 1 0 16d9e95b9a6a970714a8134eb2b536d4
+
+% 0 1 0 06a707affab00f8014cd1d73980e3f8e
+
+% 0 1 0 09d1e48e204a39571e6f9116092ab652
+
+% 0 1 0 0fedb8efbdb4e9ea092ef59013b0b202
+
+% 0 1 0 15315b59c8776cd11622e421a63d394c
+
+% 1 1 0 1a47bb0d039feb2e00dca2c42ff485b6
+
+@ 0 25 0 19aa7f0d3f146299123396b2e2b72b2a
++       Node yang dibangun secara langsung tidak divalidasi; `read[Css]` dan `css"…"` adalah
++       jalur yang diperiksa.
++   entry .streamable   merender stylesheet secara lazy sebagai `Stream[Text]`, untuk disajikan
++       Given yang memungkinkan `Css` di-stream chunk demi chunk, sehingga stylesheet besar tidak
++       pernah disimpan sebagai satu teks: sebuah produsen menulis hasil rendering dari sebuah
++       tugas sementara stream dikonsumsi. Ia memerlukan `Monitor`, `Probate`, dan
++       `Css.Formatting` dalam cakupan, dan berpasangan dengan `.media` untuk menyajikan
++       stylesheet sebagai respons HTTP.
++   entry .showable   merender stylesheet sebagai teks, di bawah `Css.Formatting` dalam cakupan
++       `css.show` menulis seluruh stylesheet ke satu `Text`. Tata letak aturan dan deklarasinya
++       mengikuti formatting itu: `formatting.indentedCssFormatting` memberikan satu aturan per
++       blok dengan indentasi dua spasi dan baris baru di akhir, `formatting.compactCssFormatting`
++       memberikan `a{color:red;}`. Rendering bersifat bolak-balik: stylesheet yang dibaca
++       kembali dari hasil renderingnya sendiri sama dengan aslinya.
++   entry .interpolator   `Interpolable` di balik `css"…"`; lihat `cataclysm.css`
++       Given interpolator kontekstual yang mengekspansi literal `css"…"`. Tipe hasilnya
++       transparan: literal berisi deklarasi polos adalah `Css.Style`, dan literal dengan
++       selector atau at-rule adalah `Css`. Tidak dipanggil langsung; ekstensi `css` pada
++       `StringContext` adalah permukaannya.
++   entry .addable   `css + css`: satu stylesheet berisi kedua list aturan, secara berurutan
++       Given `Addable`: `css"a { … }" + css"b { … }"` adalah stylesheet berisi kedua aturan,
++       dan `stylesheet + Css.fontFace(font)` menambahkan at-rule sebuah fon ke gaya milik
++       halaman itu sendiri.
++   entry .media   tipe media stylesheet untuk HTTP: `text/css; charset=UTF-8`
++       Given `Media`, sehingga `Css` dapat disajikan sebagai body respons dengan tipe konten
++       yang benar, di-stream melalui `.streamable`.
++   entry .Style   sekumpulan deklarasi untuk atribut inline `style="…"`, diperiksa saat kode dikompilasi
+
+% 1 1 0 17ee461165e53d4212741f04874febee
+
+@ 0 5 0 1ab114043833e9cb07ff96d13ee4e2f8
++         `Css.Style` adalah list pasangan properti–nilai tanpa selector, untuk atribut `style`
++         sebuah elemen. Ia dibangun dengan argumen bernama, di mana setiap nama adalah nama
++         properti dalam camelCase (dikonversi ke kebab-case: `borderWidth` adalah
++         `border-width`) dan setiap nilai adalah tipe apa pun yang memiliki `Css.Convertible`
++         yang tipe definisi nilainya diterima properti itu — `4.0*Px` untuk panjang, warna untuk
++         warna, `Css.inherit` di mana saja:
+
+% 2 1 0 052616ee7334d3fe1ab9d356cc877ebe
+
+% 3 1 0 1a7760d08c542f001cff893743e0eb2e
+
+% 0 1 0 16234519696ec00e19150ecf53ccdaa9
+
+% 0 1 0 0dfaedb6e96a5e430fdaf862cca82b47
+
+% 0 1 0 18451809714387020aa23527d0361fc5
+
+% 0 1 0 17bcb3d80c1cb32e1456aecc190233e1
+
+% 0 1 0 0653ac124c80f6d51bc1bc3b0234670c
+
+% 0 1 0 17891a815bc686ad1488bcff35ecdfcb
+
+% 0 1 0 0fd15cbe0f8c1bba0dfb1e0106dde0bd
+
+% 1 1 0 13ac435a43806ee3026e226bf1224557
+
+@ 0 7 0 1293d4cb4743278e0980612f9fbfe003
++         Properti yang tidak dikenal dataset adalah galat kompilasi, _cataclysm: `name` is not
++         a known CSS property_, dan nilai dengan jenis yang salah adalah galat lain, _cataclysm:
++         a `length` value is not valid for the `color` property_. Literal `css"…"` berisi
++         deklarasi polos (`css"color: red; width: 4px"`) juga merupakan `Css.Style`, dan dua
++         gaya digabungkan dengan `+`. Dengan `cataclysm.html`, `Css.Style` diterima langsung
++         sebagai atribut `style` honeycomb (`inlineStyle`); ekstensi `style` dari
++         `cataclysm.fonts` membuat gaya yang memilih `Face` phoenicia.
+
+% 0 1 0 014b1384a91ba80514911d6179a23d50
+
+% 0 1 0 07ba80a1554ce3471aded571a7f4d248
+
+@ 0 15 0 050deb7b7e19b29900bd1c09e4da73ff
++     entry .of   gaya dari pasangan properti–nilai yang sudah dirender, tanpa pemeriksaan
++         `Css.Style.of(List(t"font-family" -> t"\"Inter\""))` membangun gaya dari pasangan
++         teks tanpa pemeriksaan; ini adalah factory yang dihasilkan makro `Css.Style(…)` dan
++         ekstensi `style` fon, dan cara membawa deklarasi yang tidak dapat diperiksa dataset.
++     entry .applyDynamic   `Css.Style()`: gaya kosong
++     entry .applyDynamicNamed   `Css.Style(property = value, …)`: konstruktor argumen bernama yang diperiksa
++         Makro di balik `Css.Style(borderWidth = 2.0*Px, color = red)`: setiap nama dibaca
++         sebagai literal, dikembalikan dari camelCase ke properti CSS-nya, dan
++         `Css.Convertible` milik nilainya di-summon; properti itu harus ada di dataset dan
++         harus menerima nilai bertipe milik convertible itu, atau kodenya tidak terkompilasi.
++     entry .addable   `style + style`: satu gaya berisi kedua list properti, secara berurutan
++     entry #properties   pasangan properti–nilai, masing-masing sudah dirender sebagai teks
++     entry #text   deklarasi-deklarasi sebagai teks atribut `style`: `color: #ff0000; width: 4px`
++         Setiap pasangan dirender sebagai `name: value`, digabungkan dengan `; ` dan tanpa
++         titik koma di akhir.
++   entry .Value   nilai CSS yang sudah dirender dan ditandai dengan tipe definisi nilainya, `Css.Value of "length"`
+
+% 1 1 0 15981be65be319151e2bfac5302e4b8b
+
+@ 0 6 0 1472ceff838454391e2903d767904e76
++         `Css.Value` adalah teks yang sudah dirender untuk CSS, yang anggota tipe `Topic`-nya
++         menamai tipe definisi nilai yang dipenuhinya: `"length"`, `"color"`, `"time"`,
++         `"angle"`, `"percentage"`, `"number"`, `"integer"`, `"flex"`, atau `"*"` untuk kata
++         kunci yang berlaku di seluruh CSS. Trait-nya bersifat `into`, sehingga nilai native
++         yang memiliki `Css.Convertible` — sebuah kuantitas, sebuah warna, sebuah `Int` —
++         diterima di mana pun `Css.Value of` topiknya diharapkan, diangkat oleh `.converter`.
++         `Css.Value(text)` membungkus teks tanpa topik.
+
+% 0 1 0 0d1bb26d2146bbbf0944a3085d600fa6
+
+@ 0 24 0 10546eaa6861644716a326f7572e670b
++     entry .apply   membungkus teks yang sudah dirender sebagai nilai tanpa topik
++     entry .converter   `Conversion` yang mengangkat tipe `Css.Convertible` apa pun menjadi `Css.Value of` topiknya
++         Satu given generik, sehingga tipe convertible baru hanya memerlukan satu instans
++         `Css.Convertible` dan tidak memerlukan konversinya sendiri.
++     entry #text   nilai itu sebagai teks CSS
++   entry .Keyword   kata kunci yang berlaku di seluruh CSS: `inherit`, `initial`, `unset`, `revert`, dan `revert-layer`
++       Enum dengan case `Inherit`, `Initial`, `Unset`, `Revert`, dan `RevertLayer`, yang
++       valid sebagai satu-satunya nilai setiap properti. Mereka dijangkau melalui nilai
++       berhuruf kecil `Css.inherit`, `Css.initial`, `Css.unset`, `Css.revert`, dan
++       `Css.revertLayer`, yang menghindari bentrokan yang akan terjadi antara `Unset` polos
++       dan `Unset` milik vacuous, dan `Css.Convertible`-nya memiliki topik `"*"`, sehingga
++       salah satunya diterima untuk properti apa pun yang dikenal dalam `Css.Style(…)` atau
++       `css"…"`.
++   entry .ColorKeyword   kata kunci warna `transparent` dan `currentcolor`
++       Enum dengan case `Transparent` dan `CurrentColor`, dijangkau sebagai `Css.transparent`
++       dan `Css.currentColor`, dengan `Css.Convertible` bertopik `"color"`.
++   entry .inherit   kata kunci `inherit`, sebagai nilai untuk properti apa pun
++   entry .initial   kata kunci `initial`, sebagai nilai untuk properti apa pun
++   entry .unset   kata kunci `unset`, sebagai nilai untuk properti apa pun
++       Dinamai dengan huruf kecil agar tidak membayangi `Unset` milik vacuous.
++   entry .revert   kata kunci `revert`, sebagai nilai untuk properti apa pun
++   entry .revertLayer   kata kunci `revert-layer`, sebagai nilai untuk properti apa pun
++   entry .transparent   kata kunci warna `transparent`
++   entry .currentColor   kata kunci warna `currentcolor`
++   entry .Error   satu kesalahan dalam teks CSS, beserta baris, kolom, dan alasannya
+
+% 1 1 0 06c3c1cb68f6bc1f0b80b4f473d0ecaf
+
+@ 0 6 0 1f084579ffa8c4870a27b6efebc84333
++         Galat `↯/s.90.1`: _invalid CSS at line `n` column `n`: `reason`_, dengan nomor milik
++         alasan itu sendiri sebagai subkode. Satu galat dimunculkan untuk setiap masalah yang
++         ditemukan saat membaca stylesheet atau mengurai selector, tata bahasa, atau nilai;
++         `read[Css]` mengumpulkan semuanya ke dalam `Css.Errors`, sedangkan `SelectorList.parse`
++         dan `Css.Syntax.Matcher.check` memunculkan satu `Css.Error` melalui
++         `Tactic[Css.Error]`. Mengonstruksinya memerlukan `Diagnostics`.
+
+% 2 1 0 0b47c26dd99ca38b00c23c0d0be03b56
+
+% 3 1 0 0318b808bd7a64da0f21f587e04ec87a
+
+% 4 1 0 17f21349a82b947400acffadb3ffc5e5
+
+% 5 1 0 1aaf28139e72c02c0515b86ace202b69
+
+% 0 1 0 008c4875626e08c00a3d5719dc6185fc
+
+% 0 1 0 0777326cdce2c61100e39c530edf78b4
+
+% 1 1 0 118bbb0ba9aaf01504e69832c9d226ea
+
+% 0 1 0 199d8570e7eb59dc0e0dc55a8037a8e8
+
+@ 0 1 0 197d6754ae7f5c75116d7cc176416a9e
++     entry .Reason   mengapa CSS itu tidak valid: sembilan jenis kesalahan, masing-masing bernomor
+
+% 1 1 0 03b9dc4c8e1bdebf0fdbd9d2178062e3
+
+@ 0 1 0 00d2fb736573525c1462c169294409fb
++           `Reason` adalah `Clarification` dengan `#number`, yang menjadi subkode galat:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+% 0 1 0 01d268914a0d3e2d01fb4fa702406f38
+
+@ 0 3 0 075c8938c15f40a10e73d11963c54606
++           column  Kode
++           column  Pesan
++           column  Catatan
+
+% 0 1 0 16bfc7654963ac8e0f33de3199ef0d63
+
+% 0 1 0 16788bef4b0475f20f40b9a517a9ddd9
+
+% 0 1 0 13a199f694608e1a1785cc238d8f266c
+
+% 0 1 0 068b2b0ea0adc4a1114ae978467baa03
+
+@ 0 1 0 1345781c2bcc687705f1866a368a7e9d
++           row  `EmptySelector`  5  _a selector was expected but none was found_  aturan tanpa apa pun sebelum `{`-nya
+
+% 0 1 0 11f732d0771ea45a01e5b21e4b936544
+
+% 0 1 0 0978b9ebefd53070004951fecbe5109a
+
+@ 0 2 0 0541151e4d5c8da9066caafc7cf5f327
++           row  `UnsupportedValue(property, types)`  8  _the value of `property` uses an unsupported type_  tata bahasa properti menggunakan tipe nilai yang tidak diimplementasikan matcher, didaftar dalam `types`
++           row  `InvalidName(name)`  9  _`name` is not a valid CSS identifier_  sebuah kelas atau id
+
+% 1 1 0 1f8f5da489b3945f063fc0e11ac04b21
+
+@ 0 6 0 00832669e398a8a5106514aa1d524b98
++       entry .communicable   merender setiap alasan sebagai pesannya
++       entry #number   nomor alasan, 1 hingga 9, yang merupakan subkode galat
++     entry #reason   apa yang salah
++     entry #line   baris kesalahan, sebagai `Ordinal`
++     entry #column   kolom kesalahan, sebagai `Ordinal`
++   entry .Errors   setiap `Css.Error` yang ditemukan saat membaca stylesheet, dimunculkan sekali
+
+% 1 1 0 09185f4ded35f1ec188d79181ea1c1b6
+
+@ 0 5 0 1c95e5dd62a786c41f96d0ab96443b70
++         _the CSS contained `n` errors_. Dimunculkan oleh `read[Css]` (`Css.aggregable`) setelah
++         seluruh stylesheet diurai, dengan memuat setiap kesalahan dalam `#errors` menurut
++         urutan dokumen, sehingga stylesheet dengan beberapa deklarasi buruk melaporkan
++         semuanya sekaligus. Tipenya jamak karena melaporkan satu kesalahan setiap kali dari
++         dokumen yang memiliki beberapa kesalahan adalah bentuk yang keliru bagi linter atau
++         langkah build.
+
+% 2 1 0 0a6793c37fe781cc0e584a3f231ea530
+
+% 3 1 0 0a94eec2f61942751c3081d407992261
+
+% 4 1 0 010ad11590df81ae06dc7def35fd0eff
+
+% 5 1 0 04f86e3f7925cbe61596c696efbe5b48
+
+% 0 1 0 1761800b0ad8298d04d13d53927462e2
+
+% 1 1 0 1d1920b13ed0c33118d47c289a882c7f
+
+@ 0 3 0 1bf2fa2ae4c2322815fcca98e150c1a4
++     entry #errors   kesalahan-kesalahan itu, menurut urutan dokumen
++     entry #+   agregat ini dengan satu galat lagi ditambahkan
++   entry .Convertible   tipe native mana yang dirender sebagai nilai CSS, dan dengan tipe definisi nilai apa
+
+% 1 1 0 008ca6a59c423ac219d5e842e7f3f26b
+
+@ 0 7 0 1fd7e7d1953a84651cfb01f7325dc497
++         `T is Css.Convertible of "length"` menyatakan bahwa `T` dirender menjadi teks CSS
++         (`#value`) yang memenuhi tipe definisi nilai `<length>`. Ini adalah typeclass di balik
++         setiap substitusi dalam `css"…"` dan setiap argumen untuk `Css.Style(…)`: makro
++         men-summon instans untuk tipe nilai itu sendiri, membaca `Topic`-nya, dan memeriksa
++         bahwa properti menerima nilai bertipe itu, sehingga `css"a { color: $length }"` tidak
++         terkompilasi. Satu `Conversion` generik (`Css.Value.converter`) mengangkat tipe
++         convertible apa pun menjadi `Css.Value of Topic`, sehingga tipe baru hanya memerlukan
++         satu instans di sini.
+
+@ 0 6 0 12b112d9180208491c5a14e8f8c401ca
++         Instans-instans di objek pendamping mencakup satuan-satuan CSS — setiap `Quantity`
++         dalam satuan `Pixels`, `Rems`, `Exs`, `Chs`, viewport, dan persentase, serta `Ems`,
++         `Metres`, `Inches`, `Points`, `Picas`, dan `Seconds` milik quantitative sendiri —
++         satuan sudut dan flex, `Int` dan `Double`, kata kunci, dan warna apa pun yang memiliki
++         instans `Chromatic`. Angka dirender tanpa `.0` yang berlebihan (`12px`, bukan
++         `12.0px`), dibulatkan ke enam tempat desimal agar panjang fisik yang dikonversi tidak
++         membocorkan derau floating-point.
+
+% 2 1 0 0dd59ffc2177ae15191a1f021854832d
+
+% 3 1 0 1f37bb86c8f3d38e121d1cf3260d3787
+
+% 0 1 0 1d1dd5f871464c8418e211e5e71ffd1f
+
+% 0 1 0 1c49fccedb6a18f1181f92c8c2c3a538
+
+% 0 1 0 19b19d14f72935330e83da7dcff433c5
+
+% 0 1 0 13a1763fa87e92f118c57630aa45137a
+
+% 1 1 0 0251985269c0a3a3049d78b4ad74a492
+
+@ 0 4 0 01fac1821cb5ab43154e46b80ef9df22
++         Topik instans buatan pengguna harus salah satu yang disebut tata bahasa properti:
++         `"length"`, `"color"`, `"percentage"`, `"number"`, `"integer"`, `"time"`, `"angle"`,
++         atau `"flex"` diuji terhadap tata bahasa; topik lain apa pun diterima tanpa
++         pemeriksaan.
+
+% 0 1 0 1386a1370919716110b2b850716783a6
+
+% 0 1 0 07a2e320d6a2e7af1b5e1f20fb2bc4a2
+
+@ 0 37 0 164705d2a3b77de619c3d19ad1562656
++     entry .pixels   kuantitas `Pixels` sebagai `<length>`: `4px`
++     entry .ems   kuantitas `Ems` (milik quantitative) sebagai `<length>`: `2em`
++     entry .rems   kuantitas `Rems` sebagai `<length>`: `2rem`
++     entry .exs   kuantitas `Exs` sebagai `<length>`: `1ex`
++     entry .chs   kuantitas `Chs` sebagai `<length>`: `40ch`
++     entry .vws   kuantitas `ViewportWidths` sebagai `<length>`: `100vw`
++     entry .vhs   kuantitas `ViewportHeights` sebagai `<length>`: `100vh`
++     entry .vmins   kuantitas `ViewportMins` sebagai `<length>`: `50vmin`
++     entry .vmaxes   kuantitas `ViewportMaxes` sebagai `<length>`: `50vmax`
++     entry .metres   panjang fisik apa pun (kuantitas `Metres`) sebagai `<length>`, dalam `mm`
++         Kuantitas `Distance` — ditulis sebagai `3.0*Cm`, `10.0*Mm`, `1.0*Metre`, atau panjang
++         quantitative apa pun — dirender dalam milimeter, karena CSS membaca `cm`, `mm`, dan
++         `m` dengan sama baiknya: `3.0*Cm` adalah `30mm`. Inci, poin, dan pica mempertahankan
++         satuannya sendiri.
++     entry .inches   kuantitas `Inches` sebagai `<length>`: `1in`
++     entry .points   kuantitas `Points` sebagai `<length>`: `12pt`
++     entry .picas   kuantitas `Picas` sebagai `<length>`: `1pc`
++     entry .percents   kuantitas `Percents` sebagai `<percentage>`: `50%`
++     entry .chromatic   warna apa pun yang memiliki instans `Chromatic` sebagai `<color>`, dirender dalam heksadesimal
++         Mencakup `Chroma` milik anticipation dan setiap bentuk warna iridescence (`Srgb`,
++         `Hsl`, `Cielab`, …, dan literal `rgb"#3344ff"`) melalui instans `Color.chromatic`
++         mereka, masing-masing dirender sebagai triplet heksadesimal enam digit dari channel
++         merah, hijau, dan birunya, yang dijepit ke 0–255. Instans dicari untuk supertipe apa
++         pun dari warna itu, sehingga kelas warna yang memperoleh `Chromatic`-nya dari bentuknya
++         tetap ditemukan ketika `Css.Style(…)` meminta tipe persis nilai itu.
++     entry .seconds   waktu apa pun (kuantitas `Seconds`) sebagai `<time>`, dalam `ms`
++         `200.0*Ms` adalah `200ms`; `1.5*S` adalah `1500ms`.
++     entry .degrees   kuantitas `Degrees` sebagai `<angle>`: `90deg`
++     entry .radians   kuantitas `Radians` sebagai `<angle>`: `1rad`
++     entry .turns   kuantitas `Turns` sebagai `<angle>`: `0.5turn`
++     entry .flexes   kuantitas `Flexes` sebagai `<flex>`: `2fr`
++     entry .integer   `Int` sebagai `<integer>`
++     entry .decimal   `Double` sebagai `<number>`, tanpa `.0` yang berlebihan
++     entry .keyword   `Css.Keyword` sebagai ejaan CSS-nya, valid untuk setiap properti
++         Topiknya adalah `"*"`, yang diterima pemeriksaan properti untuk properti apa pun yang
++         dikenal.
++     entry .colorKeyword   `Css.ColorKeyword` sebagai `transparent` atau `currentcolor`
++     entry #value   merender nilai native sebagai teks CSS
++   entry .Syntax   tata bahasa nilai sebuah properti, dalam sintaksis definisi nilai CSS, sebagai pohon
+
+% 1 1 0 1da14e63c935b2340591ec064f796812
+
+@ 0 4 0 037f8d752d8e36460da8f47202fd71fc
++         Bentuk hasil penguraian dari string sintaksis definisi nilai seperti `<line-width> ||
++         <line-style> || <color>` — notasi yang digunakan dataset MDN untuk menggambarkan
++         nilai-nilai yang diizinkan bagi setiap properti — yang dicocokkan oleh
++         `Css.Syntax.Matcher` dengan sebuah nilai konkret. `PropertyDef#grammar` adalah
++         `Css.Syntax` sebuah properti.
+
+@ 0 10 0 05030362c8d802a01cc399a85cb549db
++         Case-case-nya mengikuti notasi itu. `Keyword(name)` adalah identifier literal seperti
++         `auto`; `Literal(token)` adalah token literal seperti `/`, `,`, atau `'+'` yang dikutip;
++         `Type(name, bounds)` adalah `<length>` atau `<integer [1,4]>`, dengan batas-batasnya
++         disimpan mentah; `Property(name)` adalah rujukan ke tata bahasa properti lain,
++         `<'border-width'>`; `Function(name, body)` adalah notasi fungsional,
++         `rgb( <number>#{3} )`; `Sequence(terms)` adalah penjajaran, secara berurutan;
++         `OneOf(options)` adalah kombinator `|` (tepat satu); `AnyOf(terms)` adalah kombinator
++         `||` (satu atau lebih, dalam urutan apa pun); `AllOf(terms)` adalah kombinator `&&`
++         (semuanya, dalam urutan apa pun); `Repeated(term, min, max, separated)` adalah
++         pengali `?`, `*`, `+`, `{m,n}`, dan `#` (dipisahkan koma), dengan `max` bernilai
++         `Unset` untuk tanpa batas; dan `Mandatory(term)` adalah pengali `!`.
+
+% 2 1 0 10169b8d97ea61760408678017d39302
+
+% 3 1 0 14a6b9e9fcaa1c9a13ee179a4639fdaa
+
+% 0 1 0 1c8a1f422922e8240f1896c3e015d21a
+
+% 1 1 0 1b3dbba6fc98b72a17aeda64f24ddda6
+
+@ 0 2 0 02aa6566c5711204046e89dcb59441fb
++         Ia berada di bawah `Css` alih-alih di tingkat atas agar tidak bentrok dengan `Syntax`
++         milik stenography di payung.
+
+% 0 1 0 1d0446be19eb7adf0e482ef490a27b14
+
+% 0 1 0 026b7fb46772449f1ed46aae6ce41462
+
+@ 0 2 0 0d3d6df6921ce97e07cbb50ff9ebe5c3
++   entry #rules   node-node stylesheet, secara berurutan
++     entry .Matcher   memeriksa nilai properti terhadap tata bahasanya: valid, tidak valid, atau tidak didukung
+
+% 1 1 0 00a70d75ba8457391414de0bc9e9b47c
+
+@ 0 11 0 056f5650113d0cc31af4bbf5dd39411f
++           `Css.Syntax.Matcher.check(property, value)` men-tokenisasi nilai (`ValueToken`) dan
++           mencocokkannya, dengan backtracking, terhadap `Css.Syntax` milik properti, sambil
++           me-resolve `<type>` komposit dari dataset MDN `syntaxes.json` dan mencocokkan
++           primitif-primitif daun — `<length>`, `<percentage>`, `<number>`, `<integer>`,
++           `<angle>`, `<time>`, `<resolution>`, `<frequency>`, `<flex>`, `<ratio>`, `<string>`,
++           `<url>`, `<hex-color>`, tipe-tipe identifier — di tingkat token. Hasilnya adalah
++           `Outcome`: `Valid`, `Invalid`, atau `Unsupported(types)` ketika tata bahasa mencapai
++           tipe yang tidak diimplementasikan matcher baik sebagai komposit maupun sebagai
++           primitif, sehingga sudut tata bahasa yang belum diimplementasikan dilaporkan alih-alih
++           diloloskan atau digagalkan secara diam-diam. Inilah pemeriksaan yang diterapkan
++           `read[Css]`, `css"…"`, dan `Css.Style(…)` pada setiap deklarasi.
+
+@ 0 4 0 1e201df391ff98131a03b939dcca8516
++           Nilai yang memuat fungsi substitusi sembarang, `var()` atau `env()`, selalu valid,
++           sebagaimana nilai substitusi tertunda; kata kunci yang berlaku di seluruh CSS valid
++           sebagai satu-satunya nilai setiap properti; dan `calc()`, `min()`, `max()`, `clamp()`,
++           serta fungsi matematika lainnya diterima di mana pun primitif numerik diharapkan.
+
+% 0 1 0 1347c58a42787fa91b2b19aa23e9089b
+
+% 1 1 0 06b2b3821b59f61500c87df20de0e769
+
+% 0 1 0 169a67029de3597111dd5ef561c10396
+
+% 0 1 0 1012e0401a4235931db671ec67f92f61
+
+% 0 1 0 03dfaca54a3b71b4088823f8e16f3484
+
+% 0 1 0 19250033e5fa0ece1479d8b37786414a
+
+% 0 1 0 10496e97d0f59c0702e448bf2160c270
+
+% 1 1 0 12c93b2706510cd21872d68bf2ce46d3
+
+% 0 1 0 0efb5e5172f3856800dcc3db18225d0d
+
+% 0 1 0 05d3a9ace20b225011950a8083d8975a
+
+% 0 1 0 086b29a4778fb6be12cac90fea05a216
+
+@ 0 5 0 0c2181a169f5ba1e137578f26a0a450e
++       entry .check   sebuah nilai terhadap tata bahasa properti, atau langsung terhadap `Css.Syntax`
++           Dua overload: `check(property: PropertyDef, value)` menggunakan tata bahasa hasil
++           penguraian milik properti, dan `check(grammar: Css.Syntax, value)` menggunakan tata
++           bahasa apa pun. Keduanya memerlukan `Tactic[Css.Error]`, yang hanya dimunculkan ketika
++           teks nilai tidak dapat ditokenisasi (string yang tidak ditutup).
+
+@ 0 4 0 180483d5490337ca08e1ac6f23276bc8
++   entry .Outcome   hasil pemeriksaan nilai terhadap tata bahasa: `Valid`, `Invalid`, atau `Unsupported`
++       Enum yang dikembalikan oleh `Css.Syntax.Matcher.check`. `Valid` dan `Invalid` adalah
++       putusan yang pasti; `Unsupported(types)` menamai tipe-tipe definisi nilai yang tidak
++       dapat diverifikasi matcher, yang dilaporkan `read[Css]` sebagai
++       `Css.Error.Reason.UnsupportedValue`.
+
+@ 0 7 0 1b400e3c3319883006f8dfa8729becfe
++ entry .css   interpolator `css"…"`: stylesheet atau gaya inline, diperiksa saat kode dikompilasi
++     `css"a { color: red }"` adalah `Css`, dan `css"color: red; width: 4px"` — deklarasi polos
++     tanpa selector — adalah `Css.Style`; tipe hasilnya transparan, dan ditentukan oleh
++     isinya. Literal itu diurai dan divalidasi saat kode dikompilasi, dengan pemeriksaan yang
++     sama seperti `read[Css]`: properti yang tidak dikenal, nilai yang tidak memenuhi tata
++     bahasa properti, komentar atau string yang tidak ditutup, atau selector yang cacat adalah
++     galat kompilasi, yang dilaporkan pada baris dan kolom kesalahannya.
+
+@ 0 8 0 0d3abc69314df2641b6263cac69ae728
++     Substitusi bertipe. Pada posisi **nilai**, `$value` harus merupakan seluruh nilai sebuah
++     deklarasi, dan tipenya harus memiliki `Css.Convertible` yang topiknya diterima properti:
++     warna untuk `color`, panjang untuk `width`, waktu untuk `transition-duration`, atau kata
++     kunci yang berlaku di seluruh CSS untuk apa pun. Pada posisi **selector**, `$name` harus
++     berupa `Name[CssClass]` atau `Name[DomId]`, yang dirender sebagai selector kelas (titik dan
++     nama) atau selector id (tanda pagar dan nama) dan dapat dimajemukkan dengan teks literal
++     (`div$button`). Di tempat lain mana pun — nama properti, prelude at-rule, atau bercampur
++     dengan teks literal di dalam nilai (`margin: $width 0`) — merupakan galat kompilasi.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 0c8e70bf2437f7730f7b39c33f6f43ef
++       label Stylesheet literal, diperiksa saat dikompilasi
+
+% 1 1 0 1b02fab7a85088ee071c98206d7fc438
+
+% 2 1 0 019c679383089de2180c18171befb00f
+
+% 0 1 0 0aa0eda6dcda95d51d762d7fdd376ecf
+
+% 1 1 0 079ce60b3094a6ef067cf91954446c59
+
+@ 0 1 0 1ba70d013b74dbe91501177047a67b91
++       label Warna dan panjang yang disubstitusikan ke dalam nilai
+
+% 1 1 0 01cd5ae16189355e013370978d28112d
+
+% 2 1 0 17081356650e685d18aaf98e8b46ad93
+
+% 4 1 0 04a20c70d1b516a90a478028d0067ba0
+
+% 5 1 0 01b3ce7c349740b4066f5aa820379279
+
+% 0 1 0 05c64818bb601362085cb37a2cda11ef
+
+% 1 1 0 042c8e31f524000f16473a39107ab498
+
+@ 0 1 0 10a7f6ffe295f1050c923b44954285b7
++       label Nama kelas yang disubstitusikan ke dalam selector
+
+% 1 1 0 18df31a39a8496551273b6f7392aa689
+
+% 2 1 0 13942dd81dce9ca917cfb582acb95952
+
+% 4 1 0 0a72e390a626ebd9023fdc58cfd753f0
+
+% 5 1 0 0787760edd216a520b4245fe4031e429
+
+% 6 1 0 1ffebc23edc976010b6c3599e1534257
+
+% 0 1 0 19204601251d48040c6721af4adc99d7
+
+% 1 1 0 15f491b954453c0c0925e34efa186009
+
+@ 0 1 0 08386460acbc195c0e1ed695734dec0c
++       label Substitusi dengan tipe yang salah tidak terkompilasi
+
+% 1 1 0 0a88442ebea951071bee4e47c6d29c46
+
+% 2 1 0 02dff1e227079d8f1379b59924869e92
+
+% 4 1 0 0d83be61ab054cf01b0d8811f540cc6a
+
+% 5 1 0 11acd002cee6fe2b09366a516ad2bad1
+
+% 6 1 0 01490461c186a04c01d38abe69b44f3e
+
+% 0 1 0 1f164169f6b5e1d61a9a5394fe759501
+
+% 0 1 0 0a13e4a3017b1f2b119dab972e32971c
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 3 0 0dda9743d00fbb9a1d073abb9f300f8e
++     Hasilnya adalah `Css` yang dibangun dari node-node hasil penguraian, dengan setiap
++     substitusi dirender melalui `Css.Convertible`-nya pada waktu eksekusi, sehingga
++     `css"a { color: $red }"` sama dengan `t"a { color: #ff0000 }".read[Css]`. Stylesheet
++     digabungkan dengan `+`, demikian pula gaya inline.
+
+@ 0 6 0 100d615c96ee5bc803ea4c36ef8a60e3
++ entry .classes   nama-nama kelas yang disebut selector sebuah stylesheet, sebagai `Set[Name[CssClass]]`
++     Ekstensi pada `Css`. Menelusuri setiap aturan, termasuk aturan yang bersarang di dalam
++     aturan lain dan di dalam body at-rule, serta argumen list selector dari `:is()`,
++     `:where()`, `:not()`, `:has()`, dan `:nth-child(… of …)`, sambil mengumpulkan setiap
++     `Selector.Simple.Class`. Inilah set yang digunakan `Styles` dan
++     `cssBindings.checkedBinding` untuk memeriksa nama-nama kelas dalam templat HTML.
+
+% 2 1 0 1bcc9823b4d9ce55004a998a6a99fba0
+
+% 3 1 0 14f63afcfde333ac10f348d2ad541331
+
+% 4 1 0 0374ae47aceb40ea05565c698add238b
+
+% 5 1 0 1154b2e9c8b4d8740b750ce5acd4e047
+
+% 0 1 0 0f04776eed85fc821f3a0e662fdf2c73
+
+% 0 1 0 142af66c11a50d2e102a01ae90861bee
+
+% 1 1 0 163038994d2627e21013954a94f3995b
+
+@ 0 3 0 08b5b65c3732dd6e1ae15932083ad04a
++ entry .ids   nama-nama id yang disebut selector sebuah stylesheet, sebagai `Set[Name[DomId]]`
++     Ekstensi pada `Css`, padanan `classes` untuk bagian-bagian `Selector.Simple.Id`: setiap
++     selector id dalam setiap list selector, sedalam apa pun ia bersarang.
+
+@ 0 1 0 0ca9228f0bc7615f1bf516c9e041b5fc
++ entry .formatting   dua rendering standar sebuah stylesheet, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 0de3241572bfec6f1a4a6229a36305c7
+
+@ 0 3 0 19e90fd9813e7b0c0871a7e742ff6d81
++       Merender `Css` memerlukan `Css.Formatting` dalam cakupan, dan `import soundness.*` tidak
++       membawa satu pun: sebuah program mengimpor salah satu dari berikut ini berdasarkan nama,
++       atau mengikat `Css.Formatting(newlines, spaces)` miliknya sendiri sebagai given lokal.
+
+% 2 1 0 0b725675bf1222831d95207992f983a1
+
+@ 0 1 0 111d95d52c2ff33b11ad745df3b0669b
++       alternative Berindentasi
+
+% 1 1 0 0e5468dda34c539e0927db36e44bd2b2
+
+% 2 1 0 124a90d7384ad360019e9671381ff0cb
+
+% 3 1 0 00729481344fc36c0a07ffb9228797d2
+
+% 4 1 0 09dde44d19c9b53f12e393424d3e5fb6
+
+% 6 1 0 02a4d189c6605bc0091a693598962989
+
+% 8 1 0 09acd21a2f6a5b9a0395df8b44e440ec
+
+% 0 1 0 06cd5fa85ead98060d34bda35ddde442
+
+% 0 1 0 08124e87a7d06c741e676479cc61a536
+
+@ 0 1 0 0595e598221146b1165c699509e4abe3
++       alternative Ringkas
+
+% 1 1 0 12b1f2e7519fc2c708515716d18d30a0
+
+% 2 1 0 0308e45cd2f79ed6011e3b3aee16bbab
+
+% 3 1 0 0381fc73316444e908d79e6a12e6afa4
+
+% 4 1 0 04f07c20ced178420b9a6dca9bcc6c7f
+
+% 6 1 0 0439ae00ebaebd61149ecf9be5f532d0
+
+% 8 1 0 1f539e33627c693e051f90cf67680075
+
+% 0 1 0 05f5b9421db7b90b0e9e3f2841dbe9b7
+
+% 0 1 0 016b6c73e667be1813aecb9d2ff07097
+
+% 1 1 0 0281a551ca92c3bb150ff47a16879772
+
+% 2 1 0 098f5efcc745d9ad19bd29efe8133a96
+
+@ 0 7 0 1621495164e096d81dc734183414bb6f
++   entry .indentedCssFormatting   satu aturan per blok, deklarasi pada baris berindentasi, baris baru di akhir
++       `Css.Formatting(newlines = true, spaces = true)`: spasi sebelum setiap `{` dan setelah
++       setiap `:`, indentasi dua spasi per tingkat, baris kosong di antara aturan tingkat atas,
++       dan baris baru di bagian akhir.
++   entry .compactCssFormatting   tanpa baris baru dan tanpa spasi kosmetik: `a{color:red;}`
++       `Css.Formatting(newlines = false, spaces = false)`. `;` tetap mengikuti setiap
++       deklarasi, termasuk yang terakhir dalam sebuah blok.
+
+@ 0 1 0 15ece9bc601c31c510ec7735ec2f0b45
++ entry .construables   konstruksi tipe media untuk stylesheet, sebuah given yang diimpor berdasarkan nama
+
+% 1 1 0 1358bdde28d0f9581dc49098f2c66b67
+
+@ 0 5 0 181519e1262c383713e80a0ede882b22
++       Paket `Construable`, yang juga diisi oleh pustaka-pustaka lain: given di sini
++       memungkinkan body dengan tipe media tertentu dikonstruksi sebagai nilai.
++   entry .cssConstruable   mengonstruksi `Css` dari body `text/css`
++       `"text/css" is Construable to Css`: body HTTP atau sumber teks CSS lain yang bertipe
++       media dibaca sebagai `Css`, melalui `Css.aggregable`.
+
+@ 0 1 0 00fe4d4904c3384913885fc06841df9f
++ entry .SelectorList   list selector yang dipisahkan koma, prelude sebuah aturan
+
+% 1 1 0 0fdc7195c25ac353154660ac5c81cab7
+
+@ 0 5 0 17d8e8acbc54aaed09678c03312225e0
++       Tingkat paling longgar dari tiga tingkat selector CSS: `SelectorList` memuat
++       alternatif-alternatif yang dipisahkan koma, masing-masing berupa `Selector` (selector
++       kompleks: compound-compound yang digabungkan oleh kombinator), yang masing-masing
++       `Selector.Compound`-nya adalah rangkaian bagian `Selector.Simple`. Inilah yang dibawa
++       `Css.Node.Rule`, dan yang diterima `:is()`, `:not()`, `:has()`, dan `:where()` sebagai
++       argumennya.
+
+% 2 1 0 13852ea3d821814a052677ed1e978cff
+
+% 3 1 0 1230d45761f386d11577888a246b6067
+
+% 4 1 0 1f6728342b38caea1239a6190135e70a
+
+% 5 1 0 0f0a4ed3d59073e40f9d034e77df79af
+
+% 0 1 0 07dac6a9768e7d3f03b5307a985e74dc
+
+% 0 1 0 11f0e944e021a65b084e64cf12e867f8
+
+% 0 1 0 066e02f0885d2c130c3a404daddea0b7
+
+% 1 1 0 10cfe677a0cdc8710c37d89f2aa51fb3
+
+@ 0 5 0 154e99f52d8c47c50cccc7310ae20fc4
++       Parser-nya mengikuti Selectors Level 4: kelima kombinator termasuk kolom `||`, selector
++       tipe dan atribut ber-namespace, setiap matcher atribut dan pengubah `i`/`s`,
++       pseudo-class fungsional dengan list selector bersarang, argumen `An+B` dengan `odd`,
++       `even`, dan klausa `of`, serta selector nesting `&`. Selector yang cacat memunculkan
++       `Css.Error`.
+
+% 0 1 0 0f4885655bd85e700e6edf26459d456a
+
+% 0 1 0 130cea9ab6bbacd11ba99433a99fee63
+
+% 0 1 0 17c50e0f9e7997960642a37f81c30e3b
+
+@ 0 14 0 021693a79a97004a17bb995b8eb8a8ea
++   entry .showable   merender list dengan `, ` di antara selector-selector
++   entry .focusable   memungkinkan list selector menjadi fokus tarantula, dengan strategi `css selector`
++       Given `Focusable`, sehingga pencarian otomasi browser dapat menerima selector hasil
++       penguraian alih-alih teks.
++   entry .parse   mengurai teks selector, sambil memunculkan `Css.Error` jika cacat
++       Memerlukan `Tactic[Css.Error]`. Teksnya dianggap bebas komentar dan spasi putihnya sudah
++       dinormalisasi, seperti prelude aturan setelah `read[Css]` membuang komentar; input yang
++       tersisa setelah list selector yang lengkap adalah `UnexpectedChar`, dan list kosong
++       adalah `EmptySelector`.
++   entry .unsafeRead   penguraian yang digunakan ekspansi `css"…"`, dijaga oleh `Unsafe`
++       Membangun ulang selector sebuah aturan pada waktu eksekusi dari teks yang sudah diurai
++       interpolator saat ekspansi, sehingga tidak dapat gagal; token `Unsafe` menegaskan hal
++       itu. Teks sembarang melewati `.parse`.
++   entry #selectors   alternatif-alternatifnya, secara berurutan
+
+@ 0 1 0 163865b53faef6ef1bac16006c505b2c
++ entry .Selector   selector kompleks: compound kepala dan langkah-langkah kombinator–compound setelahnya
+
+% 1 1 0 01ec5d6d7a5edd7017306f5027f1fb65
+
+@ 0 4 0 0ab8aeac4abbe60b1ad76cd5574bf284
++       `Selector(lead, head, rest)` adalah selector seperti `ul > li a`: `#head`-nya adalah
++       `Compound` pertama (`ul`), dan `#rest` adalah langkah-langkah yang mengikutinya,
++       masing-masing berupa `Combinator` dan `Compound` yang dicapainya (`Child` ke `li`,
++       `Descendant` ke `a`). `#lead` hanya diisi untuk selector relatif, yaitu `>` dalam
++       `:has(> img)`, dan selain itu bernilai `Unset`.
+
+% 2 1 0 0e48303ae1c7115e168b31776a3fb60b
+
+% 3 1 0 10d6ea5298519fd211100d0e76846ca9
+
+% 0 1 0 08c4f3d812be396e0c3ea6104b05f826
+
+% 0 1 0 04f7b019c1f4522e0436c803e38336ab
+
+% 0 1 0 154952d1ec5d9d4b1c06bcd3e795b943
+
+% 0 1 0 038ff332b3343a151d0deb6e06cecf9f
+
+% 1 1 0 0eaa8a0dcb34c3931df09f7468ffda65
+
+% 1 1 0 09402fd84985227516e549717a8ecba4
+
+% 0 1 0 02614ea18f2de5aa1511a8d05e6f9434
+
+@ 0 4 0 15ed835fda00ecd70415bf146c1761d1
++   entry .showable   merender selector, dengan spasi di sekeliling setiap kombinator kecuali kombinator descendant
++   entry #lead   kombinator awal dari selector relatif, atau `Unset`
++   entry #head   compound pertama
++   entry #rest   langkah-langkah setelah kepala, masing-masing berupa kombinator dan compound yang dicapainya
+
+@ 0 1 0 09b276293d0406ad0719d6b22611461b
++   entry .Compound   selector compound: selector-selector sederhana tanpa apa pun di antaranya, `li.item:hover`
+
+% 1 1 0 0403478717ac0c6210e5b2cb049feaac
+
+@ 0 7 0 010a1e6d1ef9d2aa0069f3430c290c21
++         Rangkaian bagian `Simple` yang terikat bersama tanpa kombinator dan tanpa spasi putih:
++         selector tipe atau universal, jika ada, diikuti oleh id, kelas, selector atribut,
++         pseudo-class, dan pseudo-element. `Compound(List(Simple.Type(Unset, t"a"),
++         Simple.PseudoClass(t"hover", Unset)))` adalah `a:hover`.
++     entry .showable   merender bagian-bagiannya secara bersambung
++     entry #parts   selector-selector sederhana, secara berurutan
++   entry .Simple   satu selector sederhana: tipe, kelas, id, atribut, pseudo-class, pseudo-element, `*`, atau `&`
+
+% 1 1 0 101c9d266cbc250800c3af4642152533
+
+@ 0 7 0 1f05807b50db4e760ed1a93ca4475d8e
++         Delapan jenis selector sederhana, sebagai enum. `Universal(namespace)` adalah `*`,
++         dengan `Prefix` namespace opsional; `Type(namespace, name)` adalah nama elemen seperti
++         `div` atau `svg|rect`; `Id(name)` adalah selector id (tanda pagar dan nama), bertipe
++         `Name[DomId]`; `Class(name)` adalah selector kelas (titik dan nama), bertipe
++         `Name[CssClass]`; `Nesting` adalah `&` dari aturan bersarang;
++         `Attribute(namespace, name, test)` adalah `[name]` dengan `AttributeTest` opsional
++         seperti `^="https" i`; `PseudoClass(name, argument)` adalah `:hover` atau
++         `:nth-child(2n+1)`, dengan `PseudoArgument` opsional; dan `PseudoElement(name,
++         argument)` adalah `::before`.
+
+% 2 1 0 11aef3ba7f39f5e6069709031e3cdb94
+
+% 3 1 0 176c176a02168d76187fe48747cff13a
+
+% 0 1 0 0e98122967f320ad065c2370c39c9b71
+
+% 0 1 0 076db4ed83b2322d00d5ceac3ee39cfc
+
+% 0 1 0 185db11603769c830586a7fd79c373c2
+
+% 1 1 0 17fcc179ed92503019c6c650e58cafa4
+
+@ 0 3 0 00bff296fe9ef8df1172d2c44104a08f
++         Nama kelas dan id adalah `Name`, sehingga nama yang bukan identifier CSS valid ditolak
++         saat diurai (`Css.Error.Reason.InvalidName`), dan `classes` serta `ids` pada `Css`
++         mengembalikannya dalam keadaan bertipe.
+
+% 0 1 0 1cf8a0429ccc56e413f1ddc109bddd26
+
+% 0 1 0 0afef677894ac0751b0157cf520abec2
+
+% 0 1 0 038f1466212e87a01d1927776a52dcc8
+
+@ 0 9 0 190779c347effb0f1fb451c3c82faab9
++     entry .showable   merender setiap jenis sebagai CSS: `*`, `div`, selector id atau kelas, `&`, `[a^=b i]`, `:is(…)`, `::before`
++         Argumen `An+B` dikanonisasi: `1n` dirender sebagai `n`, `-1n` sebagai `-n`, dan `a`
++         yang bernilai nol sebagai `b` saja. Nilai atribut dirender tanpa tanda kutip.
++   entry .Combinator   hubungan antara dua compound: descendant, child, next sibling, subsequent sibling, atau column
++       Enum berisi lima kombinator Selectors Level 4: `Descendant` (spasi putih), `Child`
++       (`>`), `NextSibling` (`+`), `SubsequentSibling` (`~`), dan `Column` (`||`).
++       `Selector#rest` memasangkan satu kombinator dengan setiap compound setelah kepala. Given
++       `showable` di objek pendamping merender masing-masing sebagai simbolnya, dengan
++       descendant sebagai satu spasi.
++   entry .AttributeTest   sisi kanan selector atribut: matcher, nilai, dan pengubah
+
+% 1 1 0 0d9e3135c8916f7d0d5bee9cc5933fca
+
+@ 0 21 0 105b5ea8dbe68482120e563285d7a2d5
++         `AttributeTest(matcher, value, modifier)` adalah `^="https" i` dari `[href^="https"
++         i]`: `AttributeMatcher`, nilai yang dibandingkan (tanpa tanda kutip), dan pengubah
++         sensitivitas huruf besar-kecil opsional `i` atau `s`. `Simple.Attribute` tanpa uji,
++         `[disabled]`, memuat `Unset` sebagai gantinya.
++     entry #matcher   cara nilai dibandingkan
++     entry #value   nilai yang dibandingkan, tanpa tanda kutipnya
++     entry #modifier   pengubah huruf `i` atau `s`, atau `Unset`
++   entry .AttributeMatcher   cara selector atribut membandingkan nilainya: `=`, `~=`, `|=`, `^=`, `$=`, atau `*=`
++       Enum berisi enam matcher: `Exact` (`=`), `Includes` (`~=`, sebuah kata yang dipisahkan
++       spasi putih), `DashMatch` (`|=`, nilainya atau awalan `value-`), `Prefix` (`^=`),
++       `Suffix` (`$=`), dan `Substring` (`*=`). `AttributeTest` memuat satu matcher beserta
++       nilai yang dibandingkannya.
++   entry .Prefix   awalan namespace dari selector tipe, universal, atau atribut
++       Enum berisi tiga bentuk, yang bermakna berbeda dan dijaga tetap terpisah: `Any` adalah
++       `*|` (namespace apa pun), `Default` adalah `|` polos (tanpa namespace), dan
++       `Named(prefix)` adalah namespace yang dideklarasikan, `svg|`. Selector tanpa awalan sama
++       sekali memuat `Unset`.
++   entry .PseudoArgument   argumen pseudo-class fungsional: list selector, `An+B`, atau teks mentah
++       Enum berisi tiga bentuk. `Selectors(list)` adalah `SelectorList` bersarang dari
++       `:is()`, `:where()`, `:not()`, dan `:has()`, sehingga isinya sendiri dapat diperiksa;
++       `Nth(a, b, of)` adalah `An+B` dari `:nth-child()` dan saudara-saudaranya, dengan `odd`
++       dinormalisasi menjadi `2n+1` dan `even` menjadi `2n`, serta list selector `of` opsional
++       disimpan di sampingnya; dan `Raw(text)` adalah argumen fungsi lain apa pun, seperti
++       `:lang(en)`, yang disimpan sebagai teks.
+
+@ 0 1 0 1b64f832f7e578e0173277da10afaac5
++ entry .PropertyDef   definisi properti CSS dari dataset MDN: nama dan tata bahasa nilainya
+
+% 1 1 0 168da26e540bb2fc17e643fc2cd3752a
+
+@ 0 5 0 140024ca9d024f921154cd81ea8cbe16
++       Setiap properti CSS yang dikenal — lebih dari enam ratus, dari dataset MDN
++       `css/properties.json` (CC0), yang dikompilasi ke dalam pustaka pada waktu build —
++       adalah `PropertyDef` yang terdiri atas `#name`-nya dan `#syntax`-nya, string sintaksis
++       definisi nilai mentah, yang diurai `#grammar` sesuai kebutuhan menjadi `Css.Syntax`.
++       `PropertyDef.of(name)` mencarinya; `.all` adalah seluruh tabel dan `.list` adalah hal
++       yang sama dalam urutan dataset.
+
+% 2 1 0 08228765f7fcff641cb080b3410a684f
+
+% 3 1 0 1be8dd8431da57420aed9abca240056d
+
+% 4 1 0 12447d1c72aa6b740944f26eb6aca354
+
+% 5 1 0 133cb7a9aa4089f203a5829ce2dd8ffa
+
+% 0 1 0 0b0f81b16134aa9802f93a7bb8f5522c
+
+% 0 1 0 04adf092583363041da1b928e564d9e9
+
+% 0 1 0 031e0eda6d5ceb1509fe20e2154bfa02
+
+% 0 1 0 1042dfed1de4110019d80f925d1c6c41
+
+% 0 1 0 1f431b651d42916502c2a6c263cf0dd1
+
+% 1 1 0 13887cd5746beb7e0f455ca803f15741
+
+@ 0 2 0 13d4c41cee9c4f7a1cd571bf767e3a22
++       Properti kustom (`--name`) valid tanpa definisi dan menjadi tanggung jawab pemanggil:
++       `of` mengembalikan `Unset` untuknya.
+
+% 0 1 0 1a8a14ab85f11d760e2380a68041b00a
+
+% 0 1 0 091130df2e046a020e378b26cae4a4a5
+
+@ 0 6 0 1997c8251ae9322416b5e8df2d6cc4f5
++   entry .list   setiap properti yang dikenal, dalam urutan dataset
++   entry .all   setiap properti yang dikenal, dengan kunci nama dalam sebuah `Dictionary`
++   entry .of   definisi properti bernama, atau `Unset` jika bukan properti yang dikenali
++   entry #name   nama properti, dalam kebab-case
++   entry #syntax   tata bahasa nilai seperti yang ditulis dataset, `<length> | auto`
++   entry #grammar   tata bahasa nilai yang diurai menjadi `Css.Syntax`, dihitung pada penggunaan pertama
+
+@ 0 4 0 09bc6d42674c3d0b1852b063883b99be
++ entry .ValueToken   satu token nilai properti: identifier, angka, dimensi, string, fungsi, …
++     Satuan yang menjadi hasil pemecahan nilai properti sebelum pencocokan, mengikuti tokenizer
++     CSS Syntax Module Level 3 untuk token-token yang muncul dalam nilai. `Css.Syntax.Matcher`
++     mengonsumsinya; token-token itu diekspos agar sebuah alat dapat memeriksa bentuk leksikal
++     sebuah nilai. Case-case-nya:
+
+% 0 1 0 1b6bea430224b167173b77cbfa415e01
+
+% 0 1 0 00d62c8f7c14f2630532257fb6ee7ca8
+
+% 0 1 0 0e66ac324e5f7db2115a2e976aa17d1b
+
+@ 0 9 0 05fe858c879c6af40ddc6b212725eeec
++     row  `Whitespace`  spasi putih
++     row  `Ident(value)`  identifier: `auto`, `solid`, atau `--my-var`
++     row  `Function(name)`  identifier yang langsung diikuti `(`
++     row  `Hash(value)`  `#ff0000`, memuat `ff0000`
++     row  `Quoted(value)`  isi sebuah string, tanpa tanda kutipnya
++     row  `Url(value)`  `url(…)` tanpa tanda kutip
++     row  `Number(value, integer, raw)`  angka
++     row  `Percentage(value, raw)`  persentase
++     row  `Dimension(value, unit, raw)`  angka dengan satuan: `10px`
+
+% 0 1 0 10feff17d8b2e8ce125cbb444ce19797
+
+@ 0 2 0 06d96a51dbc549c81ccc5f5ff9bbaec7
++     row  `Open`, `Close`  `(` dan `)`
++     row  `Delim(char)`  karakter tunggal lain apa pun, seperti `/` atau `+`
+
+% 1 1 0 0ee300beb0cd6cc91b2d4f9583171ec4
+
+@ 0 9 0 0fe4cf025239e85802df3840168328c7
++ entry .Px   satu piksel CSS, `Quantity[Pixels[1]]`: sebuah panjang adalah `4.0*Px`
++     Nilai satuan yang dikalikan dengan sebuah angka untuk membuat panjang dalam piksel,
++     dirender sebagai `4px` melalui `Css.Convertible.pixels`. `Px` adalah dimensi baru tanpa
++     rasio terhadap dimensi lain mana pun, sehingga `2.0*Px + 3.0*Cm` dan
++     `(1.0*Px).convert[Metres]` tidak terkompilasi: ukuran fisik sebuah piksel ditentukan oleh
++     browser. Hal yang sama berlaku untuk setiap satuan relatif dan viewport (`Rem`, `Ex`,
++     `Ch`, `Vw`, `Vh`, `Vmin`, `Vmax`, `Pct`), sudut (`Deg`, `Rad`, `Turn`), dan flex grid
++     (`Fr`); satuan fisik `Cm`, `Mm`, `Pt`, `Pc`, serta `Inch` dan `Metre` milik quantitative
++     sendiri berbagi dimensi `Distance` dan saling dikonversi seperti biasa, dan `S` serta `Ms`
++     adalah detik quantitative.
+
+% 2 1 0 093c1b33b2e7dc3802cc6979782a60af
+
+% 3 1 0 05d0e9e444e6e77d193e71c34770e0f4
+
+% 1 1 0 10a8cb6a043cf5a2049209bb9d26b579
+
+% 0 1 0 1e640e86d47efbfe003fbf990f7947c3
+
+% 0 1 0 166b78631fb5e7c61211243523a9d42f
+
+% 1 1 0 0adb8906cb3d351b0f4b0c829083b6c8
+
+@ 0 26 0 1f8194715cce01571b59a4bf043f8189
++ entry .Rem   satu ukuran fon elemen akar, `Quantity[Rems[1]]`: `2.0*Rem` dirender sebagai `2rem`
++ entry .Ex   satu tinggi-x fon elemen, `Quantity[Exs[1]]`: dirender sebagai `ex`
++ entry .Ch   satu lebar majuan `0` pada fon elemen, `Quantity[Chs[1]]`: dirender sebagai `ch`
++ entry .Vw   satu persen lebar viewport, `Quantity[ViewportWidths[1]]`: dirender sebagai `vw`
++ entry .Vh   satu persen tinggi viewport, `Quantity[ViewportHeights[1]]`: dirender sebagai `vh`
++ entry .Vmin   satu persen sisi viewport yang lebih kecil, `Quantity[ViewportMins[1]]`: dirender sebagai `vmin`
++ entry .Vmax   satu persen sisi viewport yang lebih besar, `Quantity[ViewportMaxes[1]]`: dirender sebagai `vmax`
++ entry .Cm   satu sentimeter, sebagai `Metres` quantitative: `3.0*Cm` dirender sebagai `30mm`
++     Besaran `Metres` yang praktis, bukan tipe baru: `3.0*Cm == 0.03*Metre`, dan setiap
++     panjang fisik dirender dalam milimeter melalui `Css.Convertible.metres`.
++ entry .Mm   satu milimeter, sebagai `Metres` quantitative: `10.0*Mm` dirender sebagai `10mm`
++ entry .Pt   satu poin tipografis, `Quantity[Points[1]]`: dirender sebagai `pt`
++     `Points` milik quantitative, sehingga dapat saling dikonversi dengan inci, pica, dan meter.
++ entry .Pc   satu pica, `Quantity[Picas[1]]`: dirender sebagai `pc`
++ entry .Pct   satu persen, `Quantity[Percents[1]]`: `50.0*Pct` dirender sebagai `50%`
++     Dimensi baru, bukan angka: persentase tidak dapat ditambahkan ke panjang atau `Double`,
++     dan `Css.Convertible.percents` merendernya dengan topik `"percentage"`.
++ entry .S   satu detik, sebagai `Seconds` quantitative: `1.5*S` dirender sebagai `1500ms`
++     Waktu dirender dalam milidetik, apa pun besaran yang digunakan untuk menuliskannya.
++ entry .Ms   satu milidetik, sebagai `Seconds` quantitative: `200.0*Ms` dirender sebagai `200ms`
++ entry .Deg   satu derajat, `Quantity[Degrees[1]]`: `90.0*Deg` dirender sebagai `90deg`
++     Sudut adalah dimensi-dimensi baru yang tidak dapat saling dikonversi: `1.0*Deg + 1.0*Rad`
++     tidak terkompilasi.
++ entry .Rad   satu radian, `Quantity[Radians[1]]`: dirender sebagai `rad`
++ entry .Turn   satu putaran penuh, `Quantity[Turns[1]]`: `0.5*Turn` dirender sebagai `0.5turn`
++ entry .Fr   satu pecahan ruang bebas sebuah track grid, `Quantity[Flexes[1]]`: `2.0*Fr` dirender sebagai `2fr`
+
+@ 0 15 0 0d63ba7de70b50eb15e73bb293def779
++ entry .Pixels   satuan piksel CSS, `Pixels[1]`, atas dimensi `CssPixel`
++     Tipe satuan dari `Px`; `Quantity[Pixels[1]]` adalah panjang dalam piksel. Parameter tipe
++     `Power` adalah eksponennya, seperti pada setiap tipe satuan quantitative.
++ entry .Rems   satuan ukuran fon elemen akar, atas `CssRootFontSize`
++ entry .Exs   satuan tinggi-x, atas `CssXHeight`
++ entry .Chs   satuan lebar majuan karakter, atas `CssCharacterWidth`
++ entry .ViewportWidths   satuan persentase lebar viewport, atas `CssViewportWidth`
++ entry .ViewportHeights   satuan persentase tinggi viewport, atas `CssViewportHeight`
++ entry .ViewportMins   satuan persentase minimum viewport, atas `CssViewportMin`
++ entry .ViewportMaxes   satuan persentase maksimum viewport, atas `CssViewportMax`
++ entry .Percents   satuan persentase, atas `CssRatio`
++ entry .Degrees   satuan derajat, atas `CssDegree`
++ entry .Radians   satuan radian, atas `CssRadian`
++ entry .Turns   satuan putaran, atas `CssTurn`
++ entry .Flexes   satuan pecahan flex grid, atas `CssFlex`
+
+@ 0 3 0 18e8fbd3eeecd2ed1371f7bed7d8b579
++ entry .CssPixel   dimensi piksel CSS, tanpa rasio terhadap dimensi lain mana pun
++     Dimensi sealed tersendiri, sehingga panjang piksel tidak dapat ditambahkan ke, maupun
++     dikonversi menjadi, panjang fisik atau relatif apa pun. Setiap dimensi khusus CSS —
+
+% 0 1 0 0741980216f6550706eba74b4679a20b
+
+% 0 1 0 1c21b93ee85eba2400b283f80b6fef90
+
+@ 0 14 0 113744479309546012676b1ae9ffb77a
++     `CssRadian`, `CssTurn`, dan `CssFlex` — sengaja dibuat tidak dapat dikonversi, karena
++     ukuran fisiknya ditentukan oleh browser, fon, atau viewport, bukan oleh stylesheet.
++ entry .CssRootFontSize   dimensi panjang `rem`, tidak dapat dikonversi
++ entry .CssXHeight   dimensi panjang `ex`, tidak dapat dikonversi
++ entry .CssCharacterWidth   dimensi panjang `ch`, tidak dapat dikonversi
++ entry .CssViewportWidth   dimensi panjang `vw`, tidak dapat dikonversi
++ entry .CssViewportHeight   dimensi panjang `vh`, tidak dapat dikonversi
++ entry .CssViewportMin   dimensi panjang `vmin`, tidak dapat dikonversi
++ entry .CssViewportMax   dimensi panjang `vmax`, tidak dapat dikonversi
++ entry .CssRatio   dimensi persentase, tidak dapat dikonversi menjadi angka biasa
++ entry .CssDegree   dimensi sudut dalam derajat, tidak dapat dikonversi menjadi radian atau putaran
++ entry .CssRadian   dimensi sudut dalam radian, tidak dapat dikonversi
++ entry .CssTurn   dimensi sudut dalam putaran, tidak dapat dikonversi
++ entry .CssFlex   dimensi pecahan flex grid, tidak dapat dikonversi
+
+@ 0 1 0 0eb0db0b7aa8f81913033a3ec608564c
++ entry .internal   implementasi makro di balik `css"…"` dan `Css.Style(…)`
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 15 0 018f5c2ca1a16d630bf2e3d76306c20b
++       Tidak untuk digunakan langsung: objek ini ada agar makro-makro memiliki rumah yang stabil.
++   entry .expand   makro di balik `css"…"`: mengurai literal saat ekspansi dan membangunnya ulang sebagai `Css` atau `Css.Style`
++       Menggabungkan bagian-bagian literal dengan sebuah sentinel di setiap substitusi, mengurai
++       dan memvalidasi keseluruhannya pada waktu kompilasi (kesalahan dilaporkan pada baris dan
++       kolomnya), lalu men-splice node-node kembali sebagai ekspresi: nilai deklarasi yang
++       berupa substitusi tunggal menjadi nilai bertipe, yang diperiksa terhadap properti
++       melalui `propertyIssue`; substitusi dalam selector harus berupa `Name[CssClass]` atau
++       `Name[DomId]`.
++   entry .style   makro di balik `Css.Style(property = value, …)`
++       Mengembalikan setiap nama literal dari camelCase ke propertinya, men-summon
++       `Css.Convertible` milik nilainya, memeriksa bahwa properti menerima topik convertible
++       itu, lalu menghasilkan `Css.Style.of`.
++   entry .topicOf   topik definisi nilai yang dibawa tipe sebuah instans `Css.Convertible`, atau kosong
++   entry .propertyIssue   `Unset` jika properti menerima nilai bertopik tertentu; selain itu pesan yang menjelaskan alasannya
++       Properti yang tidak dikenal, atau contoh topik itu (`1px` untuk `"length"`, `#000000`
++       untuk `"color"`, …) yang ditolak tata bahasa properti. Topik `"*"` diterima untuk setiap
++       properti yang dikenal, dan topik tanpa contoh tidak diperiksa.
+
+@ 0 1 0 0d8fc098bc89a68c12f621c1e765daf6
++ entry .Web   web sebagai medium penataan huruf: cara browser memperoleh typeface, dan keluarga-keluarga generik
+
+% 1 1 0 1e786ab39f5f92ac14d2893d600b0b9e
+
+@ 0 11 0 0fb32b7cf68e852e1896cb520cb7dd68
++       `Web` adalah `Medium` phoenicia: medium teks yang ditata oleh browser dari CSS, di mana
++       sebuah typeface tersedia jika halaman membawa `@font-face` untuknya, mengimpor
++       stylesheet yang membawanya, atau menyebut keluarga generik. Typeface disediakan untuk
++       web oleh given `(Typeface of "Inter") is Typesettable in Web`, yang dideklarasikan sekali
++       melalui salah satu factory objek pendamping — `.linked` untuk berkas fon di sebuah URL,
++       `.imported` untuk stylesheet milik layanan fon, `.local` untuk fon yang telah dipasang
++       pembaca — atau `in Medium` melalui `Typesettable.embedded` milik phoenicia untuk berkas
++       yang dibawa di dalam halaman. Keenam keluarga generik CSS (`.sansSerif`, `.serif`,
++       `.monospace`, `.cursive`, `.fantasy`, `.systemUi`) sudah disediakan di sini, di objek
++       pendamping medium itu, yang berada dalam cakupan implisit `(Typeface of "sans-serif")
++       is Typesettable in Web`, sehingga tidak memerlukan deklarasi maupun impor.
+
+@ 0 6 0 087d7304d880a6b30aaa9622c79fb182
++       `Font in Web` adalah face yang dipasangkan dengan penyediaan dalam cakupan untuk
++       typeface-nya, dibuat dengan `.font` (atau `Font.of[Web](face)` milik phoenicia);
++       typeface tanpa penyediaan dalam cakupan tidak dapat menjadi fon web, dan face yang tidak
++       dapat ditata oleh jangkauan penyediaan itu — italic dari berkas yang dideklarasikan hanya
++       tegak — adalah `Font.Error` saat dipasangkan. At-rule fon itu kemudian adalah
++       `Css.fontFace(font)`, dan deklarasi yang memilih face itu adalah `font.style`.
+
+% 2 1 0 16bc24922b7cc0f005c86c389635d88d
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 039d619bf9240d3317a4d926c3b5dee6
++         label Sebuah typeface, disediakan untuk web sebagai berkas fon yang ditautkan
+
+% 1 1 0 1995340f1fff09f81fbf3514ac0df656
+
+% 2 1 0 18be736f26df1e29079366bc1698fdeb
+
+% 3 1 0 047bf1a07b90d9e709c96c43f7f99607
+
+% 4 1 0 1dbb3ce86cbf5f511bb85d13204e4fbd
+
+% 6 1 0 1ffc32543e9ca51619e5c9ce0a99442c
+
+% 8 1 0 1977fb8e34ca09fa0f0af18da4d2f67d
+
+% 9 1 0 157f79cecc41af3a11430552e97a9333
+
+% 10 1 0 0db124faba3331f30aa0139e59c16009
+
+% 11 1 0 1625278c475ce34a128a8d258c56ad14
+
+% 1 1 0 0ecc045748105a4c00cb4e652d8d9403
+
+@ 0 1 0 01f2937430ea5de6122c05929733c097
++         label Face yang dipasangkan dengan penyediaannya: sebuah fon untuk web
+
+% 1 1 0 0fa4888c8c1c8c301e3292149a24ca6c
+
+% 2 1 0 07b49417258f2fa7183db4a09381f115
+
+% 3 1 0 0355c22de0cf18721a24bf1d223f1e6f
+
+% 4 1 0 1b59359efbf26fac1c0bb1e489521051
+
+% 6 1 0 06c45e63c9b7820a098dfe4af956abc1
+
+% 8 1 0 173b3a13d38358491442423d6d08fa2a
+
+% 9 1 0 18bf8daf183e86cd061cc4f57504200c
+
+% 10 1 0 015aa60f87df5ea70d8522ae0190fd95
+
+% 11 1 0 1dda46fc4d1c61fc19f884a5ed186f72
+
+% 13 1 0 0bf7be817b9596d104d845e8fcbd5390
+
+% 1 1 0 0731751560ffa31918ec5113b4618166
+
+@ 0 1 0 1397335d7b61f07c0620ec6dc1c10af3
++         label At-rule yang dibutuhkan halaman, dan deklarasi yang memilih face itu
+
+% 1 1 0 04467541121d1c89179d54fdd6c2537e
+
+% 2 1 0 188160e468f0979f087e18b5f0cda13f
+
+% 3 1 0 1bbb659c27e3f47f09d61c8f645dbdc3
+
+% 4 1 0 0187659025b78a9009da50a373681598
+
+% 6 1 0 051918f4673063bd09902bb122c748bc
+
+% 8 1 0 08ebe3b5686e762905aecbb6ad3d4de3
+
+% 9 1 0 05cb61d350201bcf15ab67252afb5cba
+
+% 10 1 0 15400704a34161b20adbdef9530a6e11
+
+% 11 1 0 06fae3bb85c9bd24006f7e90c05965d7
+
+% 13 1 0 07b7d6ddd19ca3100c0eef39d6e59400
+
+% 0 1 0 0297529c3ba49bdd01f4e0aff5ee6416
+
+% 0 1 0 1d9867411d8fd2431c5a974d35111095
+
+% 0 1 0 071d5e8ae2bc98d80e1451ec1577285c
+
+% 0 1 0 126cf11fdc25fa7e102948834a335567
+
+% 1 1 0 0980e04a570ab26b1543f93d0127ee06
+
+% 2 1 0 0b4d6e5713a968c51daa7b54de22e564
+
+@ 0 6 0 049bb7a47a646cb60f770042f48e549f
++       Tipe given bernama diurai dengan tata bahasa tipe given yang terbatas, di mana operand
++       infiks tidak boleh berupa tipe literal, sehingga typeface-nya diberi tanda kurung:
++       `given inter: (Typeface of "Inter") is Typesettable in Web = …`. Penyediaan yang juga
++       dapat digunakan oleh renderer selain browser — `<style>` milik SVG, sebuah PDF —
++       meminta `Typesettable in (? >: Web)`, yang dipenuhi baik oleh penyediaan `Web` maupun
++       penyediaan `Medium` yang tertanam.
+
+% 1 1 0 0cce7d9b4eae472b004d432706a25e12
+
+% 0 1 0 05c8cabf634f0b23118d27e69a40cb1b
+
+% 0 1 0 01f127d5f0a0c64c1bdaa3ac9b67c0fd
+
+@ 0 1 0 1cd8e0a12386afb5193d73e99a82a0ba
++   entry .Provision   penyediaan web sebagai nilai: sumber-sumber dan jangkauan yang dideklarasikannya
+
+% 1 1 0 0804590f42bc84a60d88d1a12029584a
+
+@ 0 32 0 0df8b63a566a8b3119c030156e5b52d0
++         Kelas yang dikembalikan oleh setiap factory di `Web`, sehingga sebuah penyediaan
++         memiliki tipe yang stabil: `Web.Provision[family](sources, coverage)` adalah
++         `(Typeface of family) is Typesettable in Web` yang `#sources`-nya adalah
++         `Typesettable.Source` tempat browser memperoleh typeface itu dan yang `#coverage`-nya
++         adalah `Coverage` yang digunakan saat deklarasinya. `FontFace.rules` merender satu
++         sumber setiap kali.
++     entry #sources   tempat browser memperoleh typeface itu: ditautkan, diimpor, lokal, atau generik
++     entry #coverage   bobot, kemiringan, lebar, dan sumbu yang dideklarasikan ditawarkan oleh penyediaan itu
++     entry #Self   typeface yang disediakan, `Typeface of family`
++     entry #Form   mediumnya, `Web`
++   entry .sansSerif   keluarga generik `sans-serif`, disediakan di web tanpa deklarasi
++       Browser menata setiap keluarga generik dari apa pun yang dimilikinya, sehingga
++       penyediaan ini memiliki satu sumber `Generic` dan `Coverage.Unknown`, yang menerima
++       setiap face; ia tidak merender at-rule apa pun, dan merender `font-family: sans-serif`
++       tanpa tanda kutip.
++   entry .serif   keluarga generik `serif`, disediakan tanpa deklarasi
++   entry .monospace   keluarga generik `monospace`, disediakan tanpa deklarasi
++   entry .cursive   keluarga generik `cursive`, disediakan tanpa deklarasi
++   entry .fantasy   keluarga generik `fantasy`, disediakan tanpa deklarasi
++   entry .systemUi   keluarga generik `system-ui`, disediakan tanpa deklarasi
++   entry .linked   penyediaan dari berkas fon yang diambil browser dari sebuah URL
++       `Web.linked[family](url, coverage, format)` menerima tipe URL apa pun yang
++       `Abstractable across Urls to Text` (`HttpUrl` dari `url"…"`, atau teks), `Coverage`
++       yang dideklarasikan dimiliki berkas itu — karena berkasnya tidak tersedia untuk dibaca,
++       hanya apa yang dideklarasikan yang diterima, sehingga fon yang dideklarasikan pada satu
++       bobot menolak permintaan untuk bobot lain alih-alih membiarkan browser mensintesisnya —
++       dan `Typesettable.Source.Format` opsional (`Ttf`, `Otf`, `Woff`, atau `Woff2`) untuk
++       petunjuk `format()`. Argumen tipe `family` biasanya diinferensi dari tipe yang
++       dideklarasikan given itu. Ia dirender sebagai `@font-face` yang `src`-nya adalah
++       `url("…") format("woff2")`.
++   entry .local   penyediaan dari fon yang diharapkan telah dipasang pembaca
++       `Web.local[family](coverage)` menyebut typeface itu dalam `src: local("Name")`, dengan
++       nama keluarga typeface berupa literal `family`. Tidak ada yang menjamin pembaca
++       memilikinya, sehingga ini adalah penyediaan yang paling lemah, dan jangkauannya —
++       `Coverage.Unknown` kecuali diberikan, yang menerima setiap face — hanya menyatakan apa
++       yang dideklarasikan.
+
+% 2 1 0 17fa1e0d38e4ddd41e39a95e0ff9fa68
+
+% 3 1 0 05934999dfd98b76111a09540f8a0931
+
+% 4 1 0 18149310ec53a6091b035bd6b83a1882
+
+% 1 1 0 153d7515339ef8d803587bc9d8f544fb
+
+% 0 1 0 0237c1b9d179fa560ecd81c7a9693b5b
+
+% 0 1 0 067b11d41706a4ac09dcffb2362d13dc
+
+% 0 1 0 1701a766acd79f470d91d1ad6c758cd2
+
+% 1 1 0 1cda5002adab070315a8a7ac1c1e3406
+
+@ 0 17 0 0af2834f533cc9ac17f4dca9726d089d
++   entry .imported   penyediaan dari sebuah stylesheet, seperti milik layanan fon, yang mendeklarasikan typeface itu sendiri
++       `Web.imported[family](url, coverage)` menerima URL stylesheet itu (tipe apa pun yang
++       `Abstractable across Urls to Text`) dan jangkauan yang dideklarasikan ditawarkannya;
++       halaman kemudian membawa `@import url("…");`, yang ditempatkan `Css.fontFaces` sebelum
++       setiap aturan lain, sebagaimana dituntut CSS.
++   entry .sansSerifFont   sans-serif generik sebagai `Font in Web`: default yang tidak dapat gagal
++       `Typeface.SansSerif.face` yang dipasangkan dengan `.sansSerif`; karena keluarga generik
++       menerima setiap face, pemasangan itu tidak pernah memunculkan galat, dan `Css.fontFace`
++       untuknya kosong.
++   entry .font   face yang dipasangkan dengan penyediaannya dalam cakupan, sebagai `Font in Web`
++       `Web.font(face)` memerlukan given `(Typeface of family) is Typesettable in (? >: Web)`
++       untuk typeface milik face itu — penyediaan web atau penyediaan tertanam — dan
++       `Tactic[Font.Error]`, yang dimunculkan ketika jangkauan penyediaan tidak dapat menata face
++       itu. Typeface tanpa penyediaan dalam cakupan adalah galat kompilasi. Face itu adalah
++       parameter inline, sehingga face yang permintaannya ada di tipenya (`inter.bold.italic`)
++       dan penyediaan yang berkas fonnya ada di classpath diperiksa saat kode dikompilasi,
++       dengan penolakan yang sama dilaporkan sebagai galat kompilasi. Di mana tipe yang
++       diharapkan sudah menyebut mediumnya, `Font(face)` milik phoenicia sudah cukup.
+
+@ 0 1 0 08d3dfe7bfd653e605c6d296d61bc44d
++ entry .FontFace   aturan `@font-face` dan `@import` yang dibutuhkan penyediaan sebuah fon, sebagai `Css.Node`
+
+% 1 1 0 1f162ba3e7666dfc022fc109fb868377
+
+@ 0 10 0 13fd315eddaca39119cbd5222a736de5
++       Merender sumber-sumber sebuah penyediaan sebagai at-rule: fon tertanam menjadi
++       `@font-face` yang `src`-nya adalah URI `data:` base-64 (`font/otf` dengan
++       `format("opentype")` untuk `Opentype`, selain itu `font/ttf` dengan
++       `format("truetype")`), sehingga stylesheet — atau SVG yang membawanya — bersifat
++       mandiri; fon yang ditautkan menjadi `@font-face` dengan URL dan petunjuk formatnya; fon
++       lokal menjadi `@font-face` dengan `src: local("Name")`; stylesheet yang diimpor menjadi
++       `@import url("…");`; dan keluarga generik tidak menjadi apa pun. Setiap `@font-face`
++       membawa `font-weight` (satu bobot atau rentang `100 900`), serta `font-style` dan
++       `font-stretch` di mana face-face dalam jangkauan berbeda dari default, mencakup setiap
++       entri jangkauan agar pencocokan face oleh browser menemukan apa yang dimiliki berkas itu.
++       `Css.fontFace` dan `Css.fontFaces` adalah permukaan yang biasa digunakan.
+
+% 1 1 0 08b5a34a8feb295b1322853ac9330934
+
+% 0 1 0 096695ba1e0fa8e9087b1f0cf918cf86
+
+@ 0 4 0 0065336cfd1875bb06e06eeefa42254a
++   entry .rules   at-rule untuk typeface satu fon, sebagai node
++   entry .stylesheet   stylesheet berisi aturan untuk beberapa fon, setiap typeface sekali, `@import` lebih dahulu
++       Menerima `List` fon; typeface yang muncul lebih dari sekali mendapat aturannya sekali
++       saja, dan setiap `@import` dipindahkan sebelum `@font-face`, sebagaimana dituntut CSS.
+
+@ 0 6 0 015833c1cfe2ecf00ea9c6abf042c712
++ entry .fontFace   `Css.fontFace(font)`: at-rule yang dibutuhkan halaman untuk typeface sebuah fon, sebagai `Css`
++     Ekstensi pada objek pendamping `Css`, di `cataclysm.fonts`, yang menerima `Font in (? >:
++     Web)` — fon web, atau fon yang penyediaannya berupa penyediaan `Medium` tertanam — dan
++     mengembalikan stylesheet `FontFace.rules` untuknya. Digabungkan ke aturan milik
++     stylesheet itu sendiri dengan `+`, sehingga halaman membawa fon-fon yang disebut
++     gaya-gayanya; keluarga generik menghasilkan stylesheet kosong.
+
+% 2 1 0 15753ac2e28c248b1d6fa5befee68a03
+
+% 3 1 0 07ee49716cd297f90168077063bdc354
+
+% 4 1 0 1aa65ece10f7b8f40b850adfe7a6421b
+
+% 5 1 0 16515ab8aa2d6d5312d126545046e705
+
+% 7 1 0 0d543fd2827577b81daf3cc749249273
+
+% 0 1 0 1c40f0e944b40b261a3e7dc0c451c068
+
+% 0 1 0 08d49ac6a1beb64c1ac3ebad0a7323fe
+
+% 1 1 0 16d5aa23739a1ada034b47d622d2dace
+
+@ 0 2 0 1ee968e57ec15d4314e023973273fe4b
++     Deklarasi yang memilih face itu, `code.style`, adalah `Css.Style` untuk atribut `style`
++     sebuah elemen, bukan aturan stylesheet.
+
+@ 0 3 0 04bce3f5840a790b022f7d8599367b9b
++ entry .fontFaces   `Css.fontFaces(fonts*)`: aturan untuk beberapa fon, setiap typeface sekali, `@import` lebih dahulu
++     Ekstensi pada objek pendamping `Css`, di `cataclysm.fonts`: `FontFace.stylesheet` atas
++     fon-fon yang diberikan, sehingga halaman yang menggunakan dua face dari satu typeface
++     mendeklarasikannya sekali.
+
+% 2 1 0 12b4a252b089cdbe0805988b85b7e416
+
+% 3 1 0 1fb94814b932b59f14e3686d1c43ab3b
+
+% 4 1 0 0a10d441308edba70908f3e05a92474c
+
+% 5 1 0 03b8f0098032cfd81c29e441dda19245
+
+% 7 1 0 0c7227874adbdec1177a9d82c5e3b987
+
+% 0 1 0 00bc4a044a70b8f202c55cb40547a199
+
+% 0 1 0 05aff051718afb251de9ed7b47f45728
+
+% 0 1 0 16787f619320e2120cf6f76bf891c974
+
+% 1 1 0 03f1401c4d689e5618b5e5a5274b37d7
+
+@ 0 8 0 0dbab9f85273927a11e33654309e66e5
++ entry .style   deklarasi yang memilih `Face` atau `Font` phoenicia, sebagai `Css.Style`
++     Ekstensi pada `Face`, dan pada `Font` (melalui face-nya), di `cataclysm.fonts`. Gaya itu
++     selalu memiliki `font-family` — keluarga generik tanpa tanda kutip, nama lain apa pun
++     dengan tanda kutip — dan `font-weight`, dan hanya menambahkan apa yang berbeda dari
++     default: `font-style: italic` atau `oblique 12deg` untuk kemiringan, `font-stretch` untuk
++     lebar, `font-variation-settings` untuk posisi pada sumbu-sumbu milik fon itu sendiri, dan
++     `font-feature-settings` untuk fitur tata letak yang diaktifkan atau dinonaktifkan. Sumbu
++     bobot, lebar, dan italic yang terdaftar melewati properti tingkat tinggi, sehingga fon
++     statis dan fon variabel diminta dengan cara yang sama.
+
+% 2 1 0 193ad132b5473c5c06f812c2ad9186d5
+
+% 3 1 0 07596f66d01a0e5b0df5155fb6a3271c
+
+% 0 1 0 16f500912f13cb8f08eeb14977aa4460
+
+% 0 1 0 1e44ca007687b9671aefa04f736f3da2
+
+% 0 1 0 042d1a899d76748c0c2a8b2c1da6b429
+
+% 0 1 0 03fbeec2d686fcf31918aace7b3d14c8
+
+% 0 1 0 043a7e5e16719ee5046db5fab897f4f9
+
+% 0 1 0 18a3778012bf373c0d70cf7630056eea
+
+% 0 1 0 1043c88bf7f1c7f2122ea4b60b01e2db
+
+% 1 1 0 07b70998d9bf3f740b631702894a02c3
+
+@ 0 2 0 12c2cafaf89d767d0d4d2b85136dbe3c
++     Hasilnya adalah `Css.Style`, sehingga dapat digabungkan dengan gaya lain melalui `+` dan
++     berfungsi sebagai atribut `style` honeycomb melalui `inlineStyle`.
+
+@ 0 1 0 1a33ef216a9d69a619861d2629ddebbd
++ entry .Styles   stylesheet pada classpath, yang diikat agar nama kelas dan id HTML diperiksa terhadapnya
+
+% 1 1 0 125b6f372b7160ae10dd3b5ad31ee1a7
+
+@ 0 7 0 10e41b582ecd1cdd0caf96b941366f04
++       `Styles` adalah penanda yang membawa path classpath sebuah stylesheet sebagai tipe
++       `Locus`-nya: `Styles(cp"/site.css")` adalah `Styles at "/site.css"`. Bila dibawa ke dalam
++       cakupan sebagai given, dengan `cssBindings.checkedBinding` diimpor, ia membuat setiap
++       atribusi honeycomb `Tag.name(…)` me-resolve `name` terhadap `classes` dan `ids` milik
++       stylesheet saat kode dikompilasi: nama kelas melekatkan `class="name"`, id melekatkan
++       `id="name"`, nama yang tidak disebut stylesheet adalah galat kompilasi, dan nama yang
++       sekaligus kelas dan id juga merupakan galat kompilasi, sehingga kelas yang salah eja
++       dalam templat tidak dapat mencapai browser.
+
+% 2 1 0 163c4900ecd0f6280499182757ac5fd6
+
+% 3 1 0 1c350d87f0c5287809ba383ce3f69d7c
+
+% 4 1 0 0fb2ce39cb59faa807bb88be92800e4f
+
+% 5 1 0 18c395cda1ce026a0e5f83c9dd5cff58
+
+% 6 1 0 12246ba9326e5c8e08e866b54053e74b
+
+% 8 1 0 0f9f826b5f5b7384070cff8cc4789e58
+
+% 9 1 0 0f956bfbee8acbef037ddba7b36f42be
+
+% 0 1 0 097d654e069ae4d913ecd2a3c2390ff3
+
+% 0 1 0 0dbe63b6552631ff131854da9bd9989f
+
+% 1 1 0 1f81570e6157d4c2089d875a6773ce69
+
+@ 0 5 0 08bf2d2915743c5000e98ac3fc84de24
++       Sumber daya dibaca dan diurai selama ekspansi makro (sekali per path), sehingga
++       stylesheet harus berada pada classpath kompiler, dan tipe given bernama itu diberi tanda
++       kurung, sebagaimana keharusan bagi tipe given yang memuat literal. Stylesheet yang tidak
++       dapat dibaca atau diurai adalah galat kompilasi yang menyebutkan path-nya. Hanya
++       `cataclysm.html` yang memiliki ini; modul itu bergantung pada hellenism dan honeycomb.
+
+% 0 1 0 1791425329c23fdc127add256328e171
+
+% 0 1 0 0ac410be3847382f1121e42b35ca4a89
+
+% 0 1 0 1e1b26233a2737e40298d059ecf4b437
+
+@ 0 4 0 0c9268bf6f5b1a7f0e0e39184548f954
++   entry .apply   `Styles(cp"/path.css")`: penanda yang `Locus`-nya adalah path sumber daya
++       Makro yang mengangkat `Locus` sumber daya `cp"…"` ke dalam tipe hasil, sehingga
++       `Styles(cp"/site.css")` bertipe `Styles at "/site.css"`; sumber daya tanpa `Locus`
++       adalah galat kompilasi.
+
+@ 0 7 0 182401e38076570818326c3bc02f0f19
++ entry .attributeFor   atribut, `class` atau `id`, yang ditunjuk sebuah nama dalam stylesheet `Styles` dalam cakupan
++     `attributeFor["button"]` berekspansi menjadi `t"class"` atau `t"id"` sesuai dengan yang
++     dideklarasikan stylesheet `Styles` dalam cakupan, dan gagal dikompilasi jika nama itu
++     bukan keduanya (_cataclysm: `name` is not a class or id in the stylesheet_), merupakan
++     keduanya (_… is both a class and an id in the stylesheet; rename one_), atau tidak ada
++     given `Styles` dalam cakupan (_cataclysm: no stylesheet is in scope; add a `given Styles
++     at "/path"`_). Nama itu harus berupa literal string. `cssBindings.checkedBinding`
++     dibangun di atasnya.
+
+@ 0 6 0 1ca501dcb030435e10f5c76272a8ccf4
++ entry .inlineStyle   memungkinkan `Css.Style` menjadi nilai atribut `style` honeycomb
++     Given `Css.Style is Attributive to Whatwg.Css`, dalam `cataclysm.html`, sehingga
++     `Div(style = Css.Style(color = red, width = 4.0*Px))` merender `style="color: #ff0000;
++     width: 4px"`. Ini adalah given tingkat atas dengan nama unik, dan berada dalam cakupan
++     dengan `import soundness.*` hanya jika diimpor berdasarkan nama
++     (`import soundness.inlineStyle`) atau melalui `import cataclysm.inlineStyle`.
+
+@ 0 1 0 0e4b54c2261fb56f0ef0aeaa949e2ca7
++ entry .cssBindings   nama class dan id yang diperiksa untuk HTML, given yang diimpor berdasarkan nama
+
+% 1 1 0 1120a0daa08471f51dece44cd49f937f
+
+@ 0 3 0 14d34b3ea7bfd2660a9c1c4973fa0a3f
++       Paket yang memuat `checkedBinding`, yang mengubah atribusi `Tag.name(…)` milik honeycomb
++       menjadi nama yang diperiksa terhadap stylesheet `Styles` dalam cakupan. Given ini
++       diimpor berdasarkan nama, setelah given `Styles` dideklarasikan:
+
+% 2 1 0 0b05d33ce07b7c6e0b7b36b787c4c7f6
+
+% 3 1 0 01be99e34347bb44159644b595ab3847
+
+% 4 1 0 0b8b2cbb05975afc144256e013793974
+
+% 5 1 0 02e52007ecc784e50682cd33f9d02526
+
+% 6 1 0 124f8aed1f6240d5179d2c40a56a6894
+
+% 8 1 0 17571c125a70863d11183d65ae99ef9b
+
+% 9 1 0 0876acc0da80c5781346c0a2890ed8e2
+
+% 1 1 0 1b3ce83a7a540f331beeaac54a9c71cf
+
+@ 0 6 0 03cdf203582e356a11e3493b2a6d597c
++   entry .checkedBinding   membuat `Tag.name(…)` melekatkan `class="name"` atau `id="name"` sesuai stylesheet dalam cakupan
++       Given inline `Attribution of name` untuk setiap nama literal kecuali `apply`, yang
++       berekspansi melalui `attributeFor` menjadi atribut yang tepat, atau menjadi galat
++       kompilasi untuk nama yang tidak dideklarasikan stylesheet `Styles` dalam cakupan.
++       Padanannya yang tidak diperiksa adalah `stylesheets.uncheckedClasses` milik honeycomb,
++       yang melekatkan `class="name"` untuk nama apa pun; keduanya adalah alternatif, masing-masing
++       diimpor berdasarkan nama, dan tidak keduanya sekaligus.

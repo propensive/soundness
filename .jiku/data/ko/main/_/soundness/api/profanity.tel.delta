@@ -1,0 +1,110 @@
+jiku 2 language
+
+@ 0 6 0 02680990e0651574109a7cd166522913
++     _Profanity_는 대화형 터미널 프로그램의 입력 측입니다. 터미널은 키 입력, 크기 변경,
++     포커스 변화, 붙여넣기, 배경색 등 모든 것을 표준 입력의 이스케이프 시퀀스로
++     보고하며, 그것도 로 모드에서만 그렇습니다. 로 모드는 프로그램이 어떻게 종료되든 다시
++     꺼야 합니다. Profanity는 로 모드 세션을 블록 하나로 한정하고, 입력을 타입 있는
++     `Terminal.Event`로 디코딩하며, 이벤트 스트림 위에 줄 편집과 메뉴를 구축합니다.
+
+@ 0 4 0 0061aaa4b8e080a302c5e38e09834aad
++     세션은 `interactive`입니다. 그 안에서 `Terminal`은 컨텍스트 케이퍼빌리티입니다. 그
++     `Terminal#eventIterator`는 이벤트를 내고, 그 `Terminal#stdio`는 터미널의 실제 너비와
++     색 깊이로 화면에 쓰며, 블록이 끝나면 로 모드와 표준 입력이 해제되므로 캡처 검사가
++     이를 블록 안에 가둡니다.
+
+@ 0 6 0 1e02801de0c65a02089598cf125394d8
++     `Terminal.Event`는 네 가지 어휘의 유니언입니다: clavichord의 `Keypress`(문자, 이름이
++     있는 편집 키, 기능 키, 또는 이들 중 무엇이든 `Shift`, `Alt`, `Ctrl`, `Meta`와 함께
++     누른 것), 터미널이 보내는 `Terminal.Info` 보고, `Interrupt`(`WINCH` 같은 POSIX
++     시그널), 그리고 `WindowsSignal`. 디코딩은 `Keyboard.Standard`가 맡으며, 레거시 및 VT
++     키 시퀀스, 수정자 매개변수, kitty 키보드 프로토콜의 CSI-u 형식, 브래킷 붙여넣기,
++     포커스 보고, 커서 위치 및 크기 보고, 배경색 응답을 다룹니다.
+
+@ 0 7 0 1c59f44ae6dadd231247605d3ceffa9a
++ entry .terminalStdio   스코프에 있는 `Terminal`이 제공하는 표준 스트림, `Stdio`로
++     `Terminal`이 컨텍스트에 있는 곳 어디서나 `Terminal#stdio`를 `Stdio`로 만드는 최상위
++     given입니다. 그래서 `interactive` 블록 안의 `Out.println`은 ANSI 지원, 트루 컬러,
++     터미널의 실시간 너비를 보고하는 termcap과 함께 세션의 스트림을 통해 씁니다. 선택이
++     아니라 하나뿐인 정규 인스턴스이므로, 패키지 최상위에 이름 있는 given으로 둡니다.
++     우산 패키지가 이를 내보내며, `import soundness.*`는 given을 임포트하지 않으므로 필요한
++     곳에서 이름으로 임포트합니다: `import soundness.terminalStdio`.
+
+@ 0 7 0 1b91b4a1ce2b29a8186fccdfccf97f3b
++         `Feature`는 `#enable` 시퀀스와 `#disable` 시퀀스로 이루어집니다: 브래킷 붙여넣기,
++         포커스 보고, 마우스 추적, 대체 화면, kitty 키보드 프로토콜. 표준 기능들은
++         `terminalFeatures` 패키지에 given으로 있으며, `interactive`는 스코프에 있는 기능을
++         모두 `Every[Terminal.Feature]`로 소환해 세션 동안 각각을 켜고 세션이 끝나면 끕니다.
++         이때 중첩되므로 마지막에 켠 것이 처음으로 꺼집니다. 배경색이나 크기를 묻는 것과
++         같은 일회성 질의는 `#disable`이 비어 있습니다.
+
+@ 0 9 0 1d7354ed3cec169a07681f849a25572d
++         column  케이스
++         column  보고 내용
++         column  보내는 때
++         row  `WindowSize(rows, columns)`  터미널의 크기. `Terminal`은 이를 기록한 뒤 전달함  `Terminal.reportSize`에 대한 응답으로: 세션 시작 시, 크기 변경 후, 또는 `terminalFeatures.terminalSizeFeature`가 있을 때
++         row  `CursorPosition(row, column)`  커서의 위치, 1부터 시작하는 화면 좌표로  `Terminal.anchorQuery`에 대한 응답으로, 또는 `?` 접두사가 붙은 DECXCPR 보고로
++         row  `BgColor(red, green, blue)`  배경색, 16비트 성분으로. `Terminal`은 이것으로 `#mode`를 갱신함  `terminalFeatures.backgroundColorFeature`의 질의에 대한 응답으로
++         row  `LoseFocus`, `GainFocus`  포커스 변화  `terminalFeatures.focusReportingFeature`가 있을 때
++         row  `Paste(text)`  문자마다 키 입력 하나가 아니라, 브래킷 붙여넣기 전체  `terminalFeatures.bracketedPasteFeature`가 있을 때
++         row  `Redraw`  다시 그리기 요청  터미널은 보내지 않음: 백그라운드 작업이 표시 내용을 바꾼 뒤 이벤트 루프를 깨우려고 애플리케이션이 이벤트 스트림에 넣음
+
+@ 0 23 0 1f21e230a13e07fa0a14941b475cd3bb
++   entry #knownColumns   터미널의 너비, 알 수 없는 동안에는 80
++       보수적인 대체 값은 의도된 것입니다. 실제보다 좁은 터미널에 맞춰 그리는 것은 해가
++       없지만, 더 넓다고 가정하면 절대 주소로 지정한 출력이 흩어집니다.
++   entry #knownRows   터미널의 높이, 알 수 없는 동안에는 24
++   entry #cap   세션의 termcap: ANSI, 트루 컬러, 터미널의 실시간 너비
++   entry #stdio   `#cap`을 termcap으로 지니는 세션의 표준 스트림
++       터미널에 쓰는 데 쓰는 `Stdio`로, `Console`의 스트림과 터미널의 너비를 따라가는
++       termcap을 갖습니다. `terminalStdio`는 `Terminal`이 있는 곳 어디서나 이것을 스코프의
++       `Stdio`로 만듭니다.
++   entry #events   입력 펌프와 시그널 핸들러가 이벤트를 넣는 릴레이
++       `Relay[Terminal.Event]`입니다. 애플리케이션은 이벤트 루프를 깨우기 위한
++       `Terminal.Info.Redraw`처럼 자신의 이벤트를 여기에 넣을 수 있으며, 세션이 끝나면
++       `interactive`가 이를 멈추어 그 위의 모든 이터레이터를 끝냅니다.
++   entry #eventIterator   세션의 이벤트를 도착한 순서대로 내는 이터레이터
++       호출할 때마다 공유 이벤트 큐를 새로 비워 가므로, 두 이터레이터는 각자 모든 이벤트를
++       보는 것이 아니라 이벤트를 나누어 가집니다. 세션의 입력이 끝나면 이터레이터도
++       소진됩니다.
++   entry #pumpInput   표준 입력을 읽어 이벤트로 디코딩하는 데몬 작업
++       세션과 함께 시작되어 `Console`의 입력에서 문자를 읽고, `#keyboard`로 디코딩하고,
++       크기나 배경색 보고를 기록하고, 각 이벤트를 `#events`에 넣습니다. 세션이 표준 입력을
++       닫든, 입력이 끝나든, 디코딩이 실패하든, 어떻게 끝나더라도 이벤트 스트림을 멈추므로
++       이벤트를 도는 루프는 영원히 막혀 있지 않고 끝을 보게 됩니다. `interactive`는 해제할
++       때 이 작업을 기다립니다.
+
+@ 0 8 0 00a4a2b0cf97e9771812368e6079fc4f
++         - kitty 키보드 프로토콜 시퀀스 `\e[…u`는 `Keyboard.csiu`를 통해;
++         - 브래킷 붙여넣기 `\e[200~…\e[201~`는 `Terminal.Info.Paste` 하나로;
++         - 커서 위치 보고는 `Terminal.Info.WindowSize`(평범한 형태로, `Terminal`이
++           `Terminal.anchorQuery`에 응답받는 중이면 다시 분류함) 또는
++           `Terminal.Info.CursorPosition`(`?` 접두사가 붙은 형태)으로;
++         - 포커스 보고는 `Terminal.Info.LoseFocus`와 `Terminal.Info.GainFocus`로;
++         - OSC 11 배경색 질의에 대한 응답은 `Terminal.Info.BgColor`로;
++         - 그 밖의 CSI 시퀀스는 `EscapeSeq`로, 그 밖의 모든 문자는 `CharKey`로.
+
+@ 0 23 0 1e4fa3a7d97d49aa1dfd1b6ad917a85c
++   entry .bracketedPasteFeature   브래킷 붙여넣기: 붙여넣기가 `Terminal.Info.Paste` 하나로 도착함
++       `\e[?2004h`로 켜고 `\e[?2004l`로 끕니다. 이것이 없으면 붙여넣은 텍스트를 타이핑과
++       구별할 수 없고, 붙여넣은 줄 바꿈은 `Enter`가 됩니다.
++   entry .focusReportingFeature   포커스 보고: `Terminal.Info.GainFocus`와 `LoseFocus` 이벤트
++       `\e[?1004h`로 켜고 `\e[?1004l`로 끕니다.
++   entry .mouseTrackingFeature   SGR 형식의 마우스 추적: 버튼 누름을 이스케이프 시퀀스로
++       `\e[?1000h\e[?1006h`로 켜고 `\e[?1006l\e[?1000l`로 끕니다. 보고는 마우스 이벤트로
++       디코딩되지 않고 `Keypress.EscapeSeq`로 도착합니다.
++   entry .alternateScreenFeature   스크롤백을 건드리지 않는 대체 화면 버퍼
++       `\e[?1049h`로 켜고 `\e[?1049l`로 끕니다. 전체 화면 인터페이스는 별도의 화면에
++       그리며, 세션이 끝나면 터미널의 이전 내용이 돌아옵니다.
++   entry .kittyKeyboardFeature   kitty 키보드 프로토콜: 모호하지 않은 키와 수정자를 CSI-u로
++       `\e[>1u`는 프로토콜의 모호성 해소 플래그를 푸시하고, `\e[<u`는 그것을 팝합니다. 이것이
++       있으면 `Shift`+`Enter`, `Ctrl`+`I`와 `Tab`, 또는 `Escape`와 `Alt` 조합이 서로
++       구별되어 보고되며, `Keyboard.csiu`가 디코딩합니다. 이 프로토콜을 구현하지 않은
++       터미널은 두 시퀀스를 모두 무시합니다.
++   entry .backgroundColorFeature   배경색에 대한 일회성 질의, `Terminal.Info.BgColor`로 응답받음
++       세션이 시작될 때 `\e]11;?\e\`를 보내고 끝날 때는 아무것도 보내지 않습니다. 응답은
++       `Terminal#mode`를 갱신하므로 프로그램은 밝은 색이나 어두운 색을 고를 수 있습니다.
++   entry .terminalSizeFeature   크기에 대한 일회성 질의, `Terminal.Info.WindowSize`로 응답받음
++       세션이 시작될 때 `Terminal.reportSize`를 보내고 끝날 때는 아무것도 보내지 않습니다.
++       실제 터미널에서는 `interactive`가 이미 한 번 보내므로, 이것은 주로 전달된 스트림
++       위의 세션에서 의미가 있습니다.

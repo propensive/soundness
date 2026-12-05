@@ -1,0 +1,86 @@
+jiku 2 language
+
+@ 0 6 0 1274b1d1c8efd7140ac846930710dad7
++         에이전트가 턴 안에서 한 모든 일을 마친 뒤 `Connection#prompt`가 반환하는 것입니다.
++         `EndTurn`은 에이전트가 끝마쳤음을, `MaxTokens`와 `MaxTurnRequests`는 토큰이나 모델
++         요청의 예산이 바닥났음을, `Refusal`은 계속하기를 거절했음을, `Cancelled`는
++         클라이언트가 `Connection#cancel`로 턴을 취소했음을 뜻하며, 에이전트는 이 경우
++         반드시 이렇게 응답해야 합니다. 전송 시 케이스는 `end_turn`, `max_tokens`,
++         `max_turn_requests`, `refusal`, `cancelled`입니다.
+
+@ 0 9 0 169e296c4c4cf30109215c8b2b42df4a
++         허가 핸들러의 결과입니다. `Selected`는 제공된 선택지 중 하나를 명명하고,
++         `Cancelled`는 선택을 거절합니다. `Cancelled`는 또한 턴이 취소될 때 대기 중인 모든
++         허가 요청에 대해 프로토콜이 요구하는 응답이며, 연결이 이를 직접 공급합니다.
++         `Connection#cancel` 뒤에 도착한 요청에는 핸들러를 호출하지 않고 `Cancelled`로
++         응답하며, 취소가 도착할 때 이미 핸들러 안에 있던 요청에는 핸들러가 반환할 때
++         `Cancelled`로 응답하고 그 선택은 버립니다. 전송 시 결과는 `outcome` 멤버로
++         판별됩니다.
++     entry .encodable   결과를 `outcome` 판별자와 함께 인코딩
++     entry .decodable   `outcome` 멤버로 디코딩, 알 수 없는 결과이면 `Json.Error`를 발생
+
+@ 0 4 0 0b3d9a81e52d9f55155c943d7a714083
++   entry .Cancelled   아무것도 고르지 않는 허가 응답, 취소된 턴에 필수
++       `RequestPermissionOutcome`입니다. 핸들러는 거절하기 위해 이를 반환하며, 핸들러가
++       등록되지 않은 요청에 대한 응답이기도 합니다. 취소된 턴이 끝나는 방식인
++       `StopReason.Cancelled`와는 다릅니다.
+
+@ 0 8 0 0bf14783c12a33610537f67755fee19e
++   entry .permission   `session/request_permission`의 핸들러를 등록
++       `Acp.sessionId`, `Acp.toolCall`, `Acp.options`를 빌려 받고 `Acp.Selected(optionId)`나
++       `Acp.Cancelled`를 반환하는 `PermissionHandler`입니다. 핸들러가 등록되지 않으면 모든
++       요청은 `Cancelled`로 응답됩니다. 취소된 턴의 요청은 핸들러가 무엇이라고 하든
++       `Cancelled`로 응답됩니다.
++   entry .readFile   `fs/read_text_file`의 핸들러를 등록하고, 그 기능을 알림
++       `Acp.path`, `Acp.line`, `Acp.limit`을 빌려 받고 텍스트를 반환하는
++       `ReadFileHandler`입니다. 이를 등록하면 `FsCapabilities#readTextFile`이 설정됩니다.
+
+@ 0 7 0 02d75603007c7e620cf7b3ca37faa8e6
++         에이전트에서 온 메시지는 종류에 따라 라우팅됩니다. 응답은 그것을 기다리는 요청과
++         대응되므로, 여러 요청이 동시에 진행되고 어떤 순서로든 응답될 수 있습니다.
++         `session/update` 알림은 읽기 작업에서 순서대로 전달됩니다. 요청(허가, 파일 연산,
++         터미널)은 각각 새로 생성된 작업에서 전달되므로, 사용자를 기다리는 허가 핸들러는
++         업데이트도 응답도 멈추지 않습니다. 이 라이브러리가 모델링하지 않는 메서드에 대한
++         요청은 `Method not found`로 응답되며, 모델링되지 않은 알림은 무시됩니다.
+
+@ 0 40 0 157c9ff27f14fa8b1039e0829ce64e60
++     entry #Origin   연결의 반대쪽 끝: `Acp.Agent`
++     entry #lifecycle   `Acp.Agent.Lifecycle`에 대해 생성된 클라이언트: `initialize`와 `authenticate`
++         이를 직접 호출하면 연결 자체의 메서드가 하는 오류 변환과 버전 검사를 우회합니다.
++     entry #sessions   `Acp.Agent.Session`에 대해 생성된 클라이언트: `session/*` 메서드
++         `#lifecycle`과 마찬가지로, 연결 자체의 메서드를 선호하십시오.
++     entry #send   메시지를 주어진 그대로 보냄, id를 발급하지 않고 응답을 기다리지 않음
++         이 라이브러리가 모델링하지 않는 확장 메서드나 알림을 위한 원시 이음매입니다. 이렇게
++         보낸 요청은 응답이 어디로도 라우팅되지 않으므로, 알림용입니다.
++     entry #initialize   핸드셰이크: 프로토콜 버전과 클라이언트의 기능을 보냄
++         `Acp.connect`가 연결을 빌려주기 전에 이를 호출하므로, 클라이언트는 호출하지
++         않습니다. 에이전트가 `Acp.version`이 아닌 프로토콜 버전으로 응답하면 사유
++         `Incompatible`과 함께 `Acp.Error`를 발생시키며, `#agentCapabilities`와
++         `#authMethods`를 위해 에이전트의 응답을 기록합니다.
++     entry #authenticate   에이전트가 제공한 방법 중 하나로, 그 id를 써서 인증
++         요청에 `Acp.Error.Reason.AuthRequired`로 응답한 에이전트를 위한 것입니다. id는
++         `#authMethods`에 있는 `AuthMethod#id`입니다.
++     entry #newSession   선택적 MCP 서버와 함께 작업 디렉터리에서 세션을 엶
++         `newSession(cwd, mcpServers)`는 `NewSessionResult`를 반환하며, 그 `sessionId`는
++         세션에 관한 이후의 모든 호출이 받습니다. 에이전트는 `cwd`를 기준으로 작업하므로
++         이는 절대 경로여야 합니다.
++     entry #loadSession   id로 세션을 재개하고, 업데이트 핸들러를 통해 그 이력을 다시 재생
++         에이전트는 이 메서드가 반환되기 전에 전체 대화를 `session/update` 알림으로 다시
++         재생하며, 이는 `UserMessageChunk`를 포함하여 `Acp.updated`로 등록된 핸들러로
++         라우팅됩니다. `AgentCapabilities#loadSession`이 `true`인 에이전트만 이를
++         지원합니다.
++     entry #prompt   프롬프트 턴 하나: 에이전트가 턴이 끝난 이유를 보고할 때까지 블록
++         `prompt(sessionId, content)`는 `List[ContentBlock]`을, `prompt(sessionId,
++         text)`는 단일 `TextContent`를 받습니다. 에이전트가 턴 안에서 한 모든 일을 마치면
++         `StopReason`을 반환하며, 그동안 턴의 업데이트는 업데이트 핸들러로 동시에
++         스트리밍됩니다. 턴을 열면 세션의 취소 상태가 지워지므로, 클라이언트는 취소한 뒤
++         다시 프롬프트를 보낼 수 있습니다.
++     entry #cancel   세션의 현재 턴을 취소
++         요청이 아니라 알림입니다. 턴의 결과는 진행 중인 `#prompt`이며, 에이전트는 이를
++         `StopReason.Cancelled`로 완료해야 합니다. 이것이 호출될 때 대기 중인 허가 요청과
++         다음 턴이 열리기 전에 도착하는 허가 요청은 프로토콜이 요구하는 대로 `Cancelled`로
++         응답됩니다.
++     entry #setMode   세션을 id로 지정한 모드 중 하나로 전환
++         id는 `NewSessionResult#modes`에 있는 `SessionMode#id`입니다.
++     entry #agentCapabilities   초기화 시 에이전트가 보고한, 자신이 할 수 있는 일
++     entry #authMethods   초기화 시 에이전트가 제공한 인증 방법

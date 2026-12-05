@@ -1,0 +1,121 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0c8aebbcc5fa8d0f1f490e0d394ed554
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 18d9b8eb055272b705a4c8a7570112e5
++ info   JOSE: 서명되고 암호화된 토큰, JSON으로 나타낸 키, bearer 인증
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 1568b6bc0a765c590a9f4dadff0fe8ec
++     _Sigillate_는 웹 API가 인증에 쓰는 토큰의 바탕이 되는 표준(RFC 7515–7519)인
++     [JOSE](https://www.rfc-editor.org/rfc/rfc7515)를 구현합니다. 서명이나 MAC이 붙은
++     콘텐츠인 `Jws`, 암호화된 콘텐츠인 `Jwe`, JSON으로 나타낸 키인 `Jwk`와 `Jwks`, 그리고 둘 중
++     어느 것에든 담기는 클레임 집합인 `Jwt`입니다. 이들은 enigmatic의 키와 암호, jacinta의
++     JSON 위에 만들어져 있습니다.
+
+@ 0 3 0 08f49886b7ea3fbf0324bdd42871d1d4
++     키의 타입이 알고리즘을 고릅니다. 헤더의 `alg`는 키의 암호가 나타내는 알고리즘과 비교될
++     뿐, 키로 무엇을 할지 정하는 데는 결코 쓰이지 않으므로, 토큰의 레이블을 바꿔 다른 방식으로
++     검사되게 할 수 없습니다:
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 0ad93198262cba4102f10ea1980b5899
+
+% 0 1 0 15fecec1136068c01035a37d89ba0cd2
+
+% 0 1 0 1166258a5e9c00d8005e2019d58fd80e
+
+% 0 1 0 15d9e9539b91fada08baa01cab1bcfc5
+
+% 0 1 0 09583daf6313cc2613f1f3df627c02f3
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 098392ca96d9bb94167323c7f9c2a04c
+
+% 0 1 0 08c6a1e2df2e49520d917eb41b8ac957
+
+% 0 1 0 0f919ae58b75716307fb565236e72019
+
+% 0 1 0 19f482543f932e1713b0c4a3d38efd16
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 1 0 1c948d45ba03373419b271c209842386
++     이 라이브러리에는 소스 세트가 세 개 있습니다.
+
+@ 0 6 0 1bf58aa7ae48949108e0638f93cf1516
++     - `sigillate.core`: `Jws`, `Jwe`, `Jwk`, `Jwks`, `Jwt`, 그리고 헤더, 오류, 암호를 알고리즘
++       이름에 대응시키는 타입클래스들을 담은 `Jose`.
++     - `sigillate.http`: 소유자가 게시한 URL에서 가져오는 키 집합인 `Jwks.retrieve`.
++     - `sigillate.server`: scintillate 미들웨어로 구현한 bearer 토큰 인증인 `bearerAuth`로,
++       검증된 토큰을 `jwt`로 스코프에 둡니다.
+
+@ 0 4 0 07c5232cdb1a6ff403991cfa173a8acf
++     모든 것이 `soundness` 우산 패키지로 익스포트됩니다. 자체 선택 패키지는 없습니다. 서명과
++     암호화에는 `Crypto` 프로바이더(`providers.javaBaseProvider`)가, 개인 키를 읽는 데는
++     `Cloak`(`cloaks.heapCloak`)이, 토큰을 검증하는 데는 `Clock`이 필요하며, 모든 실패는
++     `Jose.Error`입니다.
+
+% 0 1 0 0afd0252650f07bc02371d49ca8ea624
+
+% 0 1 0 0afd0252650f07ae02371d49ca8ea616
+
+% 0 1 0 0afd0252650f07b402371d49ca8ea61c
+
+% 0 1 0 0afd0252650f07bd02371d49ca8ea625
+
+% 0 1 0 0d279ef8f3faed7101fb8a9080e2ef7c
+
+@ 0 1 0 17d9f76318a7b6c906ba68f88f0e1817
++ entry .Jws   JSON Web Signature: 콘텐츠와 그 위의 서명 또는 MAC, 그리고 헤더
+
+% 1 1 0 16ae6fe5a457bae7048183941dbd92f9
+
+@ 0 4 0 08f45c7d675d50760eed1cc0c38cc92b
++       `Jws(payload, key)`는 키의 암호가 나타내는 알고리즘으로 서명합니다. `#verify`는 공개 키나
++       대칭 키로 서명을 검사하고 페이로드를 주며, 이것이 페이로드에 닿는 유일한 방법입니다.
++       간결한 직렬화는 `Text` 코덱이고, JSON 직렬화는 `#flattened`, `Jws.general`,
++       `Jws.read`입니다.
+
+@ 0 1 0 1ea449b11cb1e7810e477ec7c7cab379
++ entry .Jwe   JSON Web Encryption: 수신자에게 전달되는 키로 암호화된 콘텐츠
+
+% 1 1 0 0d4259bad081eca11eeb15b434744e4b
+
+@ 0 3 0 10243a5f08f9f5b300c0b7e37628aedc
++       `Jwe[content](payload, key)`는 타입 인자가 지정하는 콘텐츠 암호로 암호화하고, 수신자의
++       키가 나타내는 키 관리 계열로 그 키를 전달합니다. `#decrypt`는 이를 되돌립니다. 복호화
++       실패는 모두 같은 오류입니다.
+
+@ 0 1 0 1882e86fd62e8c350607debc7a10aeaa
++ entry .Jwk   JSON Web Key: JSON 객체로 나타낸 공개 키, 개인 키 또는 대칭 키
+
+% 1 1 0 12d35099084b1dc307cd7ac775a63298
+
+@ 0 3 0 047245c45fa3fc91051bd5681784f8a4
++       `Jwk(key)`는 공개 키를 쓰고, `Jwk(key, Divulgence)`는 개인 키나 대칭 키를 씁니다.
++       `#publicKey`, `#privateKey`, `#symmetricKey`는 이를 지정한 암호의 키로 다시 읽으며,
++       `#thumbprint`는 그 RFC 7638 지문입니다.
+
+@ 0 1 0 12c390603090b3b804fc2cb473c089b3
++ entry .Jwt   JSON Web Token: 등록된 클레임과 애플리케이션 자체의 클레임
+
+% 1 1 0 1cd1f4f810fb48c604d6652902a5f17d
+
+@ 0 3 0 18c182f6f854eeda030f5ca22f1152c1
++       `Jwt.verify`는 서명된 토큰을 키로 검사하고, 그 유효 기간을 스코프의 `Clock`으로
++       검사합니다. `#validate`는 발급자와 대상(audience)을 검사하고, `#sign`은 그것으로
++       `Jws`를 만듭니다.

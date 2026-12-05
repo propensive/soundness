@@ -1,0 +1,158 @@
+jiku 2 language
+
+@ 0 1 0 106a4523943e569304e25e3ed1a03c55
++ # 중위 타입
+
+@ 0 12 0 1b187bd43a1fdc9307a82dd2c06605f0
++ Soundness는 어디서나 중위 타입을 사용하여, 타입이 괄호의 뒤엉킴이 아니라 하나의 구절처럼
++ 읽히게 합니다. 전치사와 동사로 쓰인 중위 타입(`Path on Linux`, `Html of
++ "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, 그리고
++ `raises HttpError`나 `logs ExecEvent`인 메서드)은 시그니처가 값이 무엇이고 연산에 무엇이
++ 필요한지를 평이한 말로 표현하게 해 주며, 이는 코드를 [우아한 산문](elegant-prose.md)처럼
++ 읽히게 하는 일의 일부입니다. 중위 타입의 진정한 힘은 [조합](composability.md)된다는 데
++ 있습니다. 각각이 중첩 없이 타입에 절을 하나씩 더하므로,
++ `Html.Element of "ul" over "li" in Whatwg`는 영어 설명이 쌓여 가는 방식과 똑같이 구성되며,
++ 같은 `of`, `in`, `by`, `over`는 어디에 나타나든 같은 의미를 지닙니다. 이런 타입 하나를
++ 이해한 독자는 다음 타입을 유추로 읽을 수 있고, 작성자는 깊이 매개변수화된 타입을 조립하는
++ 대신 그 부분들을 차례로 이름 붙여 정확한 타입을 기술할 수 있습니다.
+
+@ 0 1 0 1c7bd5f570572279183fcbc50c97ddec
++ ## 작동 방식
+
+@ 0 2 0 1e1bf1adafa25b550e5e5d27378ffac2
++ 각 전치사는 타입 멤버 하나를 세분화하는 타입 별칭입니다. `in`은 `Form`을, `on`은
++ `Plane`을, `by`는 `Operand`를, `to`는 `Result`를 설정합니다.
+
+% 2 1 0 0a3df684de560fff0d4b8eb2b00c0562
+
+% 3 1 0 0f3a125fff11041918dd93bbf3878ae9
+
+% 4 1 0 030c16e6e39be4991a9fdaab5e4afb5d
+
+% 0 1 0 1d5d9e707fe0ada50cf575c783e452c4
+
+% 0 1 0 05efabe8b7e73b2503618d9a2ca651aa
+
+% 0 1 0 080bd845c627aa000c78c57eceee71a0
+
+% 0 1 0 14a7a79b32edc6600882c9bb36df5e8a
+
+% 1 1 0 0d83cb08ce19efe112195f97b969972f
+
+@ 0 2 0 1e0987335cab534b05380b1fbf31d327
++ 메커니즘은 이것이 전부입니다. 각 전치사가 *서로 다른* 멤버를 세분화하므로, 중첩 없이
++ 연달아 적용할 수 있고 순서도 상관없습니다.
+
+% 2 1 0 030a110766d416d610571db6d2994c25
+
+% 3 1 0 0ff3ee90f6f72488084d6dccd7b000de
+
+% 4 1 0 0af939135b405f2801f67018b84da68c
+
+% 0 1 0 0fb6a82d35c6d65e08ba5ec18939021e
+
+% 0 1 0 15554d82c81fd691118c9a77e608b965
+
+% 0 1 0 0a2a2f80e83aef561494cc52ab2ef156
+
+% 1 1 0 11d2afd3e28e6048128c0d794dce417b
+
+@ 0 2 0 012a8ed522fb026a13adfb3e4c9eb2f1
++ 전치사의 집합은 작고 고정되어 있으며, 각 전치사는 어디서나 같은 의미를 유지합니다. `over`는
++ 언제나 전송 계층이고, `by`는 언제나 피연산자이며, `on`은 언제나 플레인입니다.
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 16 0 0b7c4fed747e3de7077648114648e0b8
++ column  전치사
++ column  세분화하는 멤버
++ column  가리키는 것
++ column  예
++ row  `in`  `Form`  형태 또는 형식  `Text is Decodable in Json`
++ row  `on`  `Plane`  플레인  `Path on Linux`
++ row  `of`  `Topic`  주제  `Html of "br"`
++ row  `by`  `Operand`  피연산자  `Quantity is Multiplicable by Duration`
++ row  `to`  `Result`  결과  `Text is Extractable to Int`
++ row  `from`  `Origin`  출처  `Ordinal is Optical from Yaml`
++ row  `over`  `Transport`  전송 계층  `value is Streamable by Data over Credit`
++ row  `across`  `Domain`  도메인  `Xml is Instantiable across HttpRequests`
++ row  `onto`  `Target`  대상  `Http.Client onto Origin["http"]`
++ row  `against`  `Contrast`  대조 대상  `Aes[256] over BlockCipher.Cbc against BlockCipher.Pkcs7`
++ row  `under`  `Limit`  제한  `Tar is Nominative under Rules`
++ row  `at`  `Locus`  위치  `value is Decodable in Json at Json.Focus`
+
+% 1 1 0 13386474ce3c48a51bf7497908e7fef5
+
+@ 0 1 0 0167c0eab2af1f2f086d3e4a8aa69241
++ ## 대안의 비용
+
+@ 0 1 0 1130aa6323a3cd741e708c998c351e09
++ 같은 타입을 관례적인 방식으로 쓰면 다음과 같습니다.
+
+% 2 1 0 12447cf3f3ecad87049cea40e2a465e8
+
+% 3 1 0 18f7e451aba2759d009736ff874b1898
+
+% 4 1 0 0737e30e6ccac50a145dd3d85123f82c
+
+% 0 1 0 0898652a95445ba01ad78444cd9d30c6
+
+% 0 1 0 1a47321b8fd4c1a012a8a33f07bd7861
+
+% 0 1 0 10432b0bcb872a860db1c35c8ee27e5e
+
+% 1 1 0 1a76458bf0c8c55f1e3402c338afbf2b
+
+@ 0 1 0 0b18e533ee96d8ee0a3bb95bcf8ee0ec
++ 세 가지 문제가 있으며, 중위 형태는 그 각각을 피합니다.
+
+@ 0 3 0 003e2395844199371045b7eb102bed34
++ **위치가 의미를 실어 나릅니다.** `Element["ul", "li", Whatwg]`에서 독자는 첫 번째 매개변수가
++ 태그이고, 두 번째가 허용되는 자식이며, 세 번째가 명세라는 것을 알아야 합니다.
++ `Html.Element of "ul" over "li" in Whatwg`에서는 전치사가 그것을 말해 줍니다.
+
+@ 0 4 0 086393719a25e98504d3774758b0d3bd
++ **모든 매개변수를 제공해야 합니다.** 관례적인 타입 생성자는 인자를 전부 받거나 전혀 받지
++ 않으므로, 부분적으로 지정된 타입에는 언급하지 않은 위치마다 와일드카드가 필요합니다. 중위
++ 형태는 제약하는 것만 언급합니다. `Text is Decodable`은 완벽하게 좋은 타입이며, `in Json`이
++ 그것을 좁힙니다.
+
+@ 0 3 0 18d9ba4ea4717eeb181835e936c861cf
++ **확장이 호환성을 깨는 변경입니다.** `Element[…]`에 네 번째 타입 매개변수를 추가하면 모든
++ 사용처가 무효가 됩니다. 네 번째 세분화를 추가하는 것은 기존 코드가 언급할 필요 없는 전치사를
++ 하나 더하는 것입니다.
+
+@ 0 1 0 0adc6f59495157dc008d9185c67e66b0
++ ## 잘 읽히지 않는 경우
+
+@ 0 1 0 0e8c224a0b726c420d0a3f7e71ac6c1c
++ 이 관례에도 실패하는 경우가 있으며, 그중 두 가지는 알아 둘 만합니다.
+
+@ 0 4 0 17b184d0f01ac7da02100a58fd1cc6a9
++ 절이 많은 타입은 길어질 수 있고, 긴 중위 타입은 여러 줄에 걸쳐 어색하게 줄 바꿈됩니다.
++ `(value is Streamable by Data over Credit) { type Transport = Credit }`는 누구의 기준으로도
++ 산문이 아닙니다. 그런 경우의 해답은 대개 더 긴 구절이 아니라 이름 붙인 별칭입니다.
+
+@ 0 5 0 101a2de97981623e0ecbaae479028550
++ 그리고 전치사는 그것이 불러일으키는 유추만큼만 좋습니다. "전송 계층"을 뜻하는 `over`는
++ `Stream[Data] over Credit`에서는 자연스럽게 읽히지만, 타임라인이 아무것도 전송하지 않는
++ `Instant over Unix`에서는 덜 자연스럽습니다. 어휘가 충분히 작아서 이런 무리가 눈에 띄며,
++ 이는 숨기지 않고 받아들입니다. 대안은 각 단어가 덜 자주 쓰이고 덜 잘 기억되는 더 큰
++ 어휘입니다.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## 그 비용
+
+@ 0 3 0 11d65db4c15472f90399495df585913a
++ 중위 타입은 낯섭니다. 평범한 Scala에서 온 독자는 중위 위치에서 `A => B`와 `A & B` 말고는
++ 별로 본 적이 없으므로, `Text is Decodable in Json`은 타입으로 보이기 전에 여러 가지로
++ 보입니다. 이 비용은 처음에 몰려 있고 한 번만 치릅니다.
+
+@ 0 4 0 12066019a77a9fcb1a29e4ccc64d4ddf
++ 더 오래 남는 비용은 오류 메시지입니다. 컴파일러는 *디슈가링된* 세분화를 보고하므로, 불일치는
++ `in Json`이 아니라 `{ type Form = Json }`의 관점에서 기술되고, 독자는 이 문법이 덜어 주려던
++ 번역을 직접 해야 합니다.
+
+@ 0 2 0 1156763ef15ece801ae39e250cccb9e9
++ 이것이 기여하는 속성은 [조합 가능성](composability.md)을, 이것이 목표로 하는 읽기 경험은
++ [우아한 산문](elegant-prose.md)을 보십시오.

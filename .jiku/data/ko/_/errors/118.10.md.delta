@@ -1,0 +1,50 @@
+jiku 2 language
+
+% 0 1 0 06446e9a39f62e3507ccb9ffef598286
+
+@ 0 1 0 1b38fbff9b18d78e1b0a261b128e2cf8
++ TEL 문서가 `Tel.Provider`가 읽을 때 따르는 스키마에 맞지 않을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 4 0 0e145a3d5d510b671effa85ec11846c3
++ Stratiform의 `Tel.Provider`는 레코드의 필드를 읽는 시점에 스키마를 통해 문서를 읽고,
++ 불일치를 하나하나 그 필드를 읽는 코드의 `Tactic`을 통해 보고하므로, 검증하는 리더가
++ 불일치를 모두 모을 수 있습니다. 메시지는
++ `the TEL did not conform to its schema because $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 1414bac3b0e5ccc61cf4ab26c45b1161
+
+@ 0 1 0 1c8091b1eb0a18cb130521b74f2ef2fb
++ 스키마가 요구하는 필드가 문서에 없습니다.
+
+@ 0 1 0 183419b440a5b75f0ef7f8124ae4f7c4
++ **예시.** `[↯/s.118.10.1] the TEL did not conform to its schema because the field first-name is required`
+
+@ 0 1 0 003370cb5fc2dedb1dded204d9c65e45
++ **해결 방법.** 필드를 추가하거나, 스키마에서 그 필드를 선택적으로 만드십시오.
+
+% 0 1 0 14428d06f4f508ef03f56b63f7ea2902
+
+@ 0 1 0 0441e219ebeee7af1c58c5446274c489
++ `Sigil` 검증기로 읽는 필드에 두 글자 이상의 아톰이 들어 있습니다.
+
+@ 0 1 0 134b87d0a09020b114fdba18b08f1cdc
++ **예시.** `[↯/s.118.10.2] the TEL did not conform to its schema because the value ab is not a single character`
+
+@ 0 1 0 070fffe127b5331d02a17136303bb986
++ **해결 방법.** 필드에 한 글자를 주십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+% 0 1 0 1f718dc1c824c1411f5f8454e02273b2
+
+% 0 1 0 179ff6b5b3b621a911c0d3101a18c746
+
+@ 0 1 0 007e19a11ea4dc8d028056994263800f
++ - 소스: `lib/stratiform/src/core/stratiform.Tel4.scala`

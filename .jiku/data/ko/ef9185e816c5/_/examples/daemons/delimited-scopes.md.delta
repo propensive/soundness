@@ -1,0 +1,64 @@
+jiku 2 language
+
+@ 0 1 0 0b09f50980960f230f41275d122e6984
++ # 블록 하나 동안의 쿡드 모드 터미널
+
+@ 0 3 0 1a91fe34a33e030b119be14d0183cb17
++ 데몬의 런처는 터미널을 로 모드로 유지하는데, 에코와 Backspace가 있는 한 줄 입력을 원하는 명령에는
++ 이것이 맞지 않습니다. `cooked`는 블록이 실행되는 동안 정규 모드를 요청하며, 블록이 끝나면 로
++ 모드가 돌아옵니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 1b5e8dd3e9bdaa121ec275ee61638bf6
++   label 로 모드에서 묻는 질문
+
+% 1 1 0 1b6f4a9bf2d7c80a0eba041ecc1645a8
+
+% 2 1 0 043e93282e26fc7916f8c05b56abecaa
+
+% 3 1 0 0f94ab15391452f007431429407986ed
+
+% 5 1 0 169474750753681a0e6b04784c7b6fd2
+
+% 6 1 0 0406fdda264de0a41d41dcfdf62c0920
+
+% 0 1 0 0b89e0b20cae50f305f3e7d13ae91df9
+
+% 1 1 0 00d76993db74dc200df4758809e7790c
+
+% 1 1 0 15c02c11820acf4a073d29a79539fc62
+
+@ 0 2 0 1a5a854a7a42553109b1734bb9056f2e
++   label 쿡드 모드 터미널에서 묻는 같은 질문
++   highlight resident.cooked:  블록이 끝날 때까지 정규 모드
+
+% 1 1 0 1d7786f2a5c706f5142416cd7bc2cb37
+
+% 2 1 0 170c06277646d03519bc6e19c0ba6c7e
+
+% 3 1 0 0726341765094dff034efa4fd24040eb
+
+% 5 1 0 15f1407e5ccf00660e1f91257ae8ec88
+
+% 6 1 0 0949b6884a3881371937c60c6ddab0ff
+
+% 0 1 0 15f6a5c46abf05510b567b57ec4b249e
+
+% 0 1 0 16e4abc28e819e3d0a3ab2fdc62014e2
+
+% 1 1 0 175eba0219a5080d0ece949de7ddb649
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 4 0 15feca10130a90071680aa21c5b7303b
++ 이 예제는 프로그램 전체를 정의하므로 컴파일만 하고 실행하지는 않습니다.
++ [쿡드 터미널 요청하기](../../soundness/modules/daemons.md#asking-for-a-cooked-terminal)에서
++ 답을 읽고, [구획된 스코프](../../philosophy/delimited-scopes.md)에서 이 모드를 전환하지 않고
++ 블록에 빌려주는 이유를 설명합니다.

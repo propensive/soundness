@@ -1,0 +1,531 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0ccec126e6ef834d0295d5459f8b67cc
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0e0b52da7b114da211aabf53557e99bb
++ info   `Log`가 내보내는 타입 있는 이벤트를 위한 로거, 로그 형식, 로그 대상
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 0bf8906695a569ce188dd5267d985dc6
++     _Eucalyptus_는 Soundness의 타입 있는 로깅에서 런타임 쪽 절반입니다. 로그를 남기는
++     메서드는 그 사실을 타입에 밝히고(`Long logs Backup.Event`), `Log.info`, `Log.warn` 등으로
++     타입 있는 이벤트를 내보냅니다. 이 이름들은 `Log.Level`, `Loggable`, `LogSink` 트레이트와
++     함께, 로그를 남기는 모든 라이브러리보다 아래에 있는 `anticipation`에 있습니다.
++     Eucalyptus는 *애플리케이션*이 더하는 것을 제공합니다. 즉 given으로 스코프에 둔
++     `LogSink`인 `Logger`, 각 이벤트를 렌더링하는 로그 형식(`Inscribable`), 그리고 이벤트를
++     쓸 대상입니다.
+
+@ 0 4 0 1c43ee1c5041321c0fac8a5df497f4e8
++     스코프에 있는 모든 `Logger`는 자신이 받아들이는 모든 이벤트를 받으므로, 라우팅은 어떤
++     로거들이 스코프에 있느냐의 문제이며, 각 로거는 자신만의 임계 수준, 범주, 형식, 대상을
++     가집니다. 스코프에 로거가 하나도 없으면 로깅은 조용하고 비용이 없습니다. 모든 `Log`
++     메서드의 인자는 이름에 의한 전달이며, 어떤 로거가 그 수준을 받아들이지 않는 한 평가되지
++     않습니다.
+
+% 2 1 0 1f3ac7ed2b2cb9660452ea5d8263cdce
+
+% 3 1 0 07d2d9cfa7fca7070e9d31d29e24ea5d
+
+% 4 1 0 15a80a1b8904630d0dbf3455ea7b68fe
+
+% 5 1 0 09dc85d9de11a52d068864afdcd17f0e
+
+% 0 1 0 1ce543c070756ca7033d2356903af397
+
+% 0 1 0 1619ecc7ffe347c9086fae87aebae597
+
+% 0 1 0 0b178855fe8e97de19453fe2261f42bc
+
+% 0 1 0 11940fc83390cb92044b6066111370d3
+
+% 0 1 0 0a521d99b45fc7d610917706d09c2d5c
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 037c3d11b9a634a1015cf79f672406ef
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 0 1 0 0b10b55d046ad30e04a673b2be4d5060
+
+% 0 1 0 02c573240d33b38616e69334fc6d9971
+
+% 0 1 0 1d70a33a28591f950407d01673683cbe
+
+% 0 1 0 0b03cdf861f7f9ca13a3d49ccd6a5f62
+
+% 0 1 0 1341e110599cae041f2ca3b0349ef68b
+
+% 1 1 0 00c2720300089f161ce7b38ed2b97baf
+
+@ 0 6 0 17322d27e34bffd61ccf6b9033af3c57
++     `Logger`는 백그라운드 데몬에서 쓰므로, `supervise`가 제공하는 `Monitor`, 감독이 끝날 때
++     그 데몬을 어떻게 정리할지 정하는 `Probate`(`probates`에서), 그리고 대상에 대한
++     `Writable`이 필요합니다. 형식은 `logFormats`에서 given 하나를 이름으로 임포트하여 고르며,
++     `logging.silentLogging`은 파일 전체를 조용하게 만듭니다. 둘 다 선택 패키지이며,
++     `import logFormats.*`는 given을 임포트하지 않으므로 이름으로 임포트합니다.
+
+@ 0 5 0 035bcd0c5584de611ad49ac0623fea9f
++     터미널에 쓰려면 형식의 형태로 쓸 수 있는 대상이 필요합니다. `Out`은 escapade의
++     `writables.outTeletypeWritable`을 통해 `Teletype`으로만 쓸 수 있으므로, 터미널 로거는
++     `LogPalette`와 함께 `Teletype` 형식 `ansiTimestampedLogFormat`을 사용합니다. `Text`로
++     쓰는 `Out`의 `Writable`은 없으므로, `timestampedLogFormat`과 함께 쓴 `Logger(Out)`은
++     컴파일되지 않습니다.
+
+@ 0 1 0 023bbc681e3a961c01643d67e0d3bd59
++     이 라이브러리에는 소스 세트가 네 개 있습니다.
+
+@ 0 7 0 04b6b34380962c9414ec2331d8a9e70c
++     - `eucalyptus.core`: `Logger`, `Inscribable`, `mute`, `Taggable`, 텍스트 형식
++       `timestampedLogFormat`과 `untimestampedLogFormat`, 그리고 `logging.silentLogging`.
++     - `eucalyptus.ansi`: `LogPalette`와 터미널 형식 `ansiTimestampedLogFormat`.
++     - `eucalyptus.gcp`: `googleCloudPlatformLogFormat`, Google Cloud의 로깅 에이전트가 읽는
++       모양으로 이벤트마다 JSON 객체 하나.
++     - `eucalyptus.syslog`: `Syslog`, `logger` 명령을 통해 줄을 시스템 로그에 넘기는 대상.
+
+@ 0 2 0 1a2101a3b7e72fe312918ad7326971a5
++     모든 것이 `soundness` 우산 패키지로 내보내지며, `logFormats`와 `logging` 선택 패키지는
++     우산 패키지 자신의 같은 이름 패키지와 병합됩니다.
+
+% 0 1 0 12c5b3d8a770eeea1c3861fe65e897f0
+
+% 0 1 0 0710479ed3336c9703adce0c5329d37e
+
+% 0 1 0 12fa5bf8a2f2106a07edb1105ccaa9c1
+
+% 0 1 0 0a73aa28a7e969cf0dc18b840c884f47
+
+% 0 1 0 082f0b3b90faa2840558f5665b7fbb1c
+
+% 0 1 0 17f53a2bc14be2941c6423732c5014dd
+
+% 0 1 0 0af2b1943a09bb1f1b6efba761c48d64
+
+@ 0 1 0 141937c5be689caf1cc03bcd284791d8
++ entry .Logger   각 이벤트를 형식으로 렌더링하여 대상에 쓰는 로그 싱크
+
+% 1 1 0 11bc2533fc63b09505ef41e256fd12fe
+
+@ 0 5 0 1bd0ee0a8e91765b1a500b6fbb7f524a
++       `Logger[Event, Form]`은 `LogSink`입니다. given으로 스코프에 두면, 그 스코프에서 기록되는
++       `Event` 타입(또는 하위 타입)의 모든 이벤트 가운데 임계 수준 이상인 것을 받습니다. 첫 번째
++       타입 매개변수는 어떤 이벤트를 받을지 고르며(모두 받으려면 `Any`), 두 번째는 형식화하기
++       전에 이벤트를 전사할 캐리어로, 보통은 모든 `Communicable` 이벤트가 변환되는
++       `Message`입니다.
+
+% 2 1 0 014307bf02819b671f8945a8e9c131ba
+
+% 3 1 0 13e8b49eeae9462c06cbcf01eb301408
+
+% 4 1 0 038e7eb99f6712c108bcb72c41be48a7
+
+% 5 1 0 02c1e41d838af427088ebe95fe536f43
+
+% 0 1 0 05c7b6b663c0853b10f681bb6ec5d7d3
+
+% 0 1 0 1c4feda9015341a80f1b872d295c8d8c
+
+% 1 1 0 15ef1512078e38f21ea84a9b721a8b69
+
+% 0 1 0 1f6b7d85434f8a0f0596cfc8c38449be
+
+% 1 1 0 0a9da5baa3d8112f0d7acd3e0cbe7b45
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 04056516d35cf1d601f7d1e0db07ca4d
+
+% 1 1 0 030b1f52d68ee63b1a9ec7e8e6008402
+
+% 0 1 0 05da92369f2ca9f70e4665b985045ad5
+
+% 0 1 0 04166a8e0922cdee113a4ee01d545d76
+
+% 2 1 0 00b71327dc7caf4808ff0d2ade4e9fac
+
+% 0 1 0 189d3013649b2fa812c81da8eb9d8e67
+
+% 0 1 0 0febba9b2b1b932906ca717ba2ecb624
+
+% 0 1 0 01cf1b354c3b44751ec38be8ed8ba099
+
+% 1 1 0 171e7bed863cbdc01b8bdbc83bd62e53
+
+@ 0 5 0 1e116f4a6736d28a197a14a5a3b24624
++       여러 로거가 한꺼번에 스코프에 있을 수 있으며, `Loggable.fanOut`은 각 이벤트를 그것을
++       받아들이는 모든 로거에 전달합니다. 로거는 이벤트의 수준이 로거의 임계 수준 이상이고
++       (`#accepts`), 로거에 범주가 주어졌다면 이벤트의 런타임 타입이 그중 하나를 믹스인할 때
++       (`admits`) 이벤트를 받아들입니다. 이벤트는 어떤 로거가 받아들일 때만 생성되고
++       형식화됩니다.
+
+@ 0 5 0 10115d3b33ee82a51c7f8869b6285bfa
++       형식화는 로깅하는 스레드에서, 쓰기는 데몬에서 일어납니다. 각 이벤트는 큐의 레코드 하나가
++       되고, 데몬은 이를 대상으로 스트리밍합니다. 쓰기가 실패하면(`Truncation.Error`) 그
++       스트림은 끝나고, 데몬은 같은 큐에서 새 스트림을 시작하므로, 일시적인 실패가 로거를
++       침묵시키지 않습니다. 데몬은 VM이 종료될 때 멈춥니다.
+
+% 1 1 0 04cdee506d3bd5d31f3aba033a6d4bea
+
+% 0 1 0 171744aece8ce670069cf50284aee4e1
+
+% 0 1 0 0f2763c8a52f5010178bc4f95b17241d
+
+@ 0 5 0 0afa8854f2ad843b1b7f10dc813008b9
++   entry .apply   임계 수준과 선택적인 범주를 가지고, 대상에 쓰는 로거를 만듦
++       `Logger(destination, level, name, categories)`. `level`의 기본값은 `Log.Level.Info`이고,
++       `categories`의 기본값은 모든 범주의 이벤트를 받아들이는 빈 집합입니다. 비어 있지 않은
++       `Log.Category` 집합(`Log.Network`, `Log.Filesystem`, …)은 런타임 타입이 그 표지
++       트레이트 중 하나를 믹스인하는 이벤트만 받아들입니다. `name`은 받기는 하지만 아직
++       사용되지 않습니다.
+
+@ 0 5 0 13a0225eccb9c44a1fd866048d6091df
++       스코프에 필요한 것은 로거의 캐리어에 대한 형식 `Form is Inscribable in Format`
++       (`logFormats` given 중 하나), 그 형식의 배열로 대상에 쓰는 `Writable`(`Text`로 쓸 수 있는
++       대상이라면 `Writable.chunked`를 통해 모두 해당합니다), `Buffering`, `Monitor`
++       (`supervise`에서), `Probate`, 그리고 컴파일러가 제공하는 `Codepoint`입니다.
+
+@ 0 11 0 08b6410a2702dd6c1ce2d570cc897deb
++       큐와 라이터 데몬은 **호출 지점**에 속합니다. 같은 소스 위치에서 만든 모든 `Logger`는
++       하나를 공유하므로, 소환할 때마다 다시 평가되는 given이 매번 새 스레드를 시작하지
++       않습니다. 그 결과 대상은 그 위치의 첫 호출로 정해집니다. 한 줄에서 서로 다른 경로로
++       `Logger(path)`를 만드는 헬퍼는 그 모두를 첫 경로에 씁니다. 대상이 다른 로거는 서로 다른
++       호출 지점에서 만드십시오.
++   entry #accepts   로거가 어떤 수준의 이벤트를 기록하는지: 임계 수준 이상
++   entry #submit   전사한 이벤트를 수준과 타임스탬프와 함께, 형식화하고 쓰도록 큐에 넣음
++       `#accepts`와 `admits`를 통과하면 `Loggable.fanOut`이 호출합니다. 이벤트는 호출한
++       스레드에서 형식화되고, 그 레코드는 라이터 데몬을 위해 큐에 들어갑니다. 보통 직접
++       호출하지 않습니다.
+
+@ 0 1 0 01f23714e4f6b8050f5171fcca911262
++ entry .Inscribable   로그 형식: 값이 수준과 타임스탬프와 함께 레코드 하나로 렌더링되는 방식
+
+% 1 1 0 1ad5c70e545178790d2839c3a78848c8
+
+@ 0 4 0 17c52d5247cd3a6e17f40ebde12bd29a
++       타입클래스 `Message is Inscribable in Text`이며, 그 `#formatter`는 값, 그 `Log.Level`,
++       그리고 타임스탬프(에포크 이후 밀리초)를 `Form` 타입의 레코드 하나로 바꿉니다. `Logger`는
++       자신의 캐리어 타입에 대해 스코프에 있는 것을 사용하며, 표준 형식은 `logFormats`에서
++       이름으로 임포트합니다. 사용자 정의 형식은 람다입니다.
+
+% 2 1 0 18ffe2a7acfcf7fa0dd556a09ae778c8
+
+% 3 1 0 01cd5b82ed8163ce1656bd2531990aaa
+
+% 0 1 0 06f3c9423dcc0e0c0e2eb8bb09d5818c
+
+% 0 1 0 1bf89d00fe1712970beeeaff66de4823
+
+% 1 1 0 067724501d31efe80b3bd43774441596
+
+@ 0 2 0 068fdf478391e22100b18825bd57ab3f
++       대상은 레코드를 차례로 이어서 쓰므로, 텍스트 형식은 각 레코드를 줄바꿈으로 끝내야
++       합니다.
+
+% 1 1 0 1774c6543172df4a01c0f1217070a709
+
+@ 0 6 0 10b982234ed493e0062731a4101ed4d0
++   entry #formatter   값을 수준과 타임스탬프와 함께 레코드 하나로 렌더링함
++   entry #contramap   다른 타입을 먼저 이 타입으로 변환하는, 그 타입을 위한 형식
++       `format.contramap[Event](_.message)`는 `Event`를 이 형식이 다루는 타입으로 매핑하여
++       형식화합니다. 수준과 타임스탬프는 그대로 전달됩니다.
++   entry #format   값에 대한 확장 메서드로, 값을 레코드로 렌더링함
++       `message.format(level, timestamp)`이며, `#formatter`와 같습니다.
+
+@ 0 1 0 13032050755a496e0343c60b71a62384
++ entry .Taggable   `Operand` 타입의 태그를 붙일 수 있는 값을 위한 타입클래스
+
+% 1 1 0 13369e02b063625b1c0ffb769af99f30
+
+@ 0 3 0 010f7b80afbe31f01be0933614c70536
++       `value.tag(operand)`는 태그가 붙은 값을 돌려줍니다. Soundness에서 아직 인스턴스를
++       제공하거나 사용하는 곳은 없습니다.
++   entry #tag   태그가 붙은 값
+
+@ 0 5 0 17615a27363cfcae0a15e467065aee55
++ entry .mute   스코프에 어떤 로거가 있든, 한 이벤트 타입의 로깅을 억제한 채 블록을 실행함
++     `mute[Event]:`는 조용한 `Event is Loggable` given을 주고 블록을 평가합니다. 이 given은
++     스코프의 로거들이 제공했을 `Loggable.fanOut`보다 우선하므로, 블록 안에서 정확히 그 타입의
++     이벤트는 버려지고 다른 모든 이벤트는 평소처럼 기록됩니다. 기록되기 전에 다른 타입으로
++     전사된 이벤트는 영향을 받지 않습니다.
+
+% 2 1 0 0227f722b0a7cf981a7a3f3af083aa3c
+
+% 3 1 0 067c3a1976d8433e10109c410ef7f32b
+
+% 4 1 0 07c79db7c2da4b541c5c0fa5234c1602
+
+% 5 1 0 0007de54ed699eaf1ed42a400b1ee2e6
+
+% 0 1 0 1ada92353fa6ddde1632d32f66e61a60
+
+% 0 1 0 16fb5d50566da01109298db539961a51
+
+% 0 1 0 11d4ff0576bcb9751615aba5345b8ecd
+
+% 0 1 0 1f1a7df1e3ce1ac20304bc881d29aaa9
+
+% 0 1 0 08c6e88c35954d9d170f0860fa9f5983
+
+% 0 1 0 1e44ae0c3334bc1f1ffa25564d7c0da2
+
+% 0 1 0 067500ae5726e0a9145ad21631985588
+
+% 0 1 0 18ab3e12f7fc3a4c0229c588c51c7db4
+
+% 0 1 0 038cb454ebe9ad4a083ac525354e8db2
+
+% 1 1 0 188f77a1884b666e16deba745dc5b23e
+
+@ 0 5 0 178377afbf899c3113d25ede5fa0be84
++ entry .dateFormat   타임스탬프 형식의 날짜와 시간 패턴: `2026-Nov-04 09:30:00.250`
++     JVM의 기본 시간대에서 `yyyy-MMM-dd HH:mm:ss.SSS`에 대한 `java.text.SimpleDateFormat`으로,
++     `timestampedLogFormat`과 `ansiTimestampedLogFormat`이 사용합니다. `SimpleDateFormat`은
++     동시 사용에 안전하지 않으므로, 여러 스레드에서 직접 호출해서는 안 됩니다.
+
+@ 0 4 0 06ddaf65c8ade4070b6a153833d6af86
++ entry .LogPalette   `ansiTimestampedLogFormat`이 수준과 날짜를 칠하는 색
++     `Srgb`의 `Palette`에 네 가지 색을 더한 것입니다. `Fail`에는 `error`, `Warn`에는
++     `warning`, `Info`에는 `informative`, `Fine`과 날짜에는 `subdued`를 씁니다. 팔레트는
++     제공되지 않으므로, 터미널 로거는 팔레트를 given으로 정의합니다.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 1 1 0 1ce24c5daafd9a3201fb893f381ddb2a
+
+% 0 1 0 12cc132884ad92d21728ad250527aa86
+
+% 0 1 0 045552636ab390d117494ddfc8a2cba6
+
+% 0 1 0 1391c565c244eb0509de2ecaf3d88970
+
+% 0 1 0 006e2bc7f09e26c30f554b4235b3d8ee
+
+% 0 1 0 16e6a90a8f27bdec134d021182a42479
+
+% 0 1 0 1c191978229114421d99a1839c5328c2
+
+% 0 1 0 150a25c9b8ae2af903953681ebf47a06
+
+% 0 1 0 077a29b127cf27d009a2a48530b272ea
+
+% 1 1 0 1552d453f6a404551645440ad3b5bb5d
+
+@ 0 1 0 0e2b7f6658ec93651db583f5d8213d82
++ entry .Syslog   시스템 로그를 로그 대상으로, 각 줄에 선택적인 태그를 붙임
+
+% 1 1 0 1cf0579c0c6a04d305d2f37e0b0cc92d
+
+@ 0 5 0 1e6cf176540342f01503d53ca6af6ab7
++       `Syslog(tag)`는 `Text` 형식을 쓰는 `Logger`의 대상입니다. 레코드는 `logger` 명령의 표준
++       입력으로 파이프되며, 태그가 주어지면 `-t tag`가 붙으므로, `logger`가 쓰는 그대로 시스템
++       로그에 도착합니다. `logger`를 실행하거나 그것에 쓰는 데 실패하면 오류를 발생시키지 않고
++       무시하며, 실행 자체도 기록하지 않습니다.
+
+% 2 1 0 1ca7d0300c2c35930c1c50db82b43d54
+
+% 3 1 0 124d1e4358d9326b02f853d880883418
+
+% 4 1 0 1fa6c135f625a4d20d314029ff1d4527
+
+% 5 1 0 0fb75a2c9a6130310fb8f6a36c75f1a1
+
+% 1 1 0 1ade5faef96ded430d0e7bedbbdbc536
+
+% 1 1 0 0b0ea79ca47b401a11e959474b75a85b
+
+% 1 1 0 1d378d75969569d41e4c7e06d8aa594d
+
+% 2 1 0 11cc57f4cc1f838d1d869aed412a7bf0
+
+% 0 1 0 1bb3badd16a9a4cf0b6ca904b78709dc
+
+% 0 1 0 10d9fd00ee4fc0a51db9fc044a867b0f
+
+% 1 1 0 01158e10044404d3060003b27f887709
+
+@ 0 6 0 08a1dab565d9c6fc105d26a10a4f0248
++       시스템 로그가 자체 타임스탬프를 붙이므로, 타임스탬프가 없는 형식이 어울립니다.
++       `logger` 명령이 경로에 있어야 하므로, 이는 유닉스 계열 시스템을 위한 것입니다.
++   entry .writable   `Syslog`는 `Text`로 `Writable`함: 각 스트림은 `logger` 프로세스로 파이프됨
++       스코프에 `Monitor`가 필요하며, `Logger`의 `supervise` 블록이 이를 제공합니다. 텍스트는
++       시스템의 기본 코드 페이지로 인코딩됩니다.
++   entry #tag   `logger -t`가 각 줄에 붙이는 태그, 없으면 `Unset`
+
+@ 0 1 0 0cff200417d9c57f1bfeebee5dd93ccc
++ entry .EucalyptusGcp   `eucalyptus.gcp` 소스 세트의 빈 표지 객체
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 1 0 0e3157755fde47e31533ddaaa6718dd2
++       직접 사용하지 않습니다. Google Cloud 형식은 `logFormats.googleCloudPlatformLogFormat`입니다.
+
+@ 0 1 0 1e5cc560acfeddd80f80b58465794cd9
++ entry .logFormats   표준 로그 형식, 각각 이름으로 임포트하는 given
+
+% 1 1 0 181c20a900bd90810978de4425d5b71c
+
+@ 0 3 0 1885f09e030bbcc01c69e6e2054e3739
++       `Logger`는 캐리어에 대해 스코프에 있는 `Inscribable` given으로 각 이벤트를 렌더링하며,
++       암시적 스코프에는 아무것도 없습니다. `import logFormats.*`는 given을 임포트하지
++       않으므로 하나를 이름으로 임포트합니다.
+
+% 2 1 0 1c28ca043dc89693045a459ef4938542
+
+@ 0 1 0 0a312f54c8f327751435acd336ef783d
++       alternative 타임스탬프 포함
+
+% 1 1 0 1784426b20d96f5f0a049dc2000c28d3
+
+% 2 1 0 038d8551ce1f09300e42f8ec1e3303d3
+
+% 0 1 0 16d245f5c3f18951058f7d3cfb727b7e
+
+% 2 1 0 06c9e6d86c160b5701a1bcec7439f538
+
+% 3 1 0 1413923e701164c80ecbb510c92789a0
+
+% 0 1 0 1736c71cf7c37de608153f969048869d
+
+@ 0 1 0 10ca40bf9a63c7b70d32a3c4b6b575f8
++       alternative 타임스탬프 없음
+
+% 1 1 0 0c45bb7b1ff1a3dd061852a0bd2b2152
+
+% 2 1 0 056bbd241b4725451e33a4a814742e98
+
+% 0 1 0 1414d599d9bd800d09340c970c877d7a
+
+% 2 1 0 19f2bdf0b30eef8e1b484b31e1495fac
+
+% 3 1 0 1533e3f9bf9015551d285bcdb1c67683
+
+% 0 1 0 11d5491b31fe67cd011d8190dc16ec7e
+
+% 0 1 0 09cb2ba5df3d22e505e062c187400130
+
+% 1 1 0 0c9281cfa6e2fb8c09557be0fbfb698e
+
+% 2 1 0 164c22bd7386834e00a27fcf8b6f605c
+
+% 0 1 0 0beb8705f7c8b44b1e920db1d2648e54
+
+% 2 1 0 0e53bc5e7bc8d44b0be644a062aae158
+
+% 3 1 0 1ff2917c5eedb685195ea4e0fcbb4447
+
+% 0 1 0 080eeea6a4cc35051d24baeb395db192
+
+% 1 1 0 17d079d1b971851912729ae2800b6fd1
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 20 0 0837d9fce7ce78ab11a555eb46de00ce
++       `timestampedLogFormat`과 `untimestampedLogFormat`은 모든 `Communicable` 값을
++       형식화하고, `ansiTimestampedLogFormat`과 `googleCloudPlatformLogFormat`은 `Message`만
++       형식화하며, `Logger[…, Message]`가 모든 이벤트를 그 타입으로 전사합니다.
++       `Log.Level`을 렌더링하는 `textLevelLogFormat`과 `teletypeableLogFormat`은 다른 형식들이
++       사용하며, 우산 패키지의 `logFormats`로는 내보내지지 않습니다.
++   entry .timestampedLogFormat   텍스트 한 줄: 날짜와 시간, 괄호 안의 수준, 그리고 메시지
++       `2026-Nov-04 09:30:00.250 [INFO] server listening on 8080`처럼 줄바꿈으로 끝나며, 모든
++       `Communicable` 이벤트에 대해 동작하고, 타임스탬프는 `dateFormat`으로 형식화됩니다.
++   entry .untimestampedLogFormat   텍스트 한 줄: 괄호 안의 수준, 그리고 메시지
++       `[INFO] server listening on 8080`처럼 줄바꿈으로 끝나며, 모든 `Communicable` 이벤트에
++       대해 동작합니다. `Syslog`처럼 자체 타임스탬프를 붙이는 대상에 어울립니다.
++   entry .textLevelLogFormat   `Log.Level`을 `FINE`, `INFO`, `WARN`, `FAIL`로 렌더링함
++       텍스트 형식들이 보간하는 `Log.Level`의 `Showable`입니다. 우산 패키지의 `logFormats`
++       패키지로는 내보내지지 않으므로, `eucalyptus.logFormats.textLevelLogFormat`으로
++       임포트합니다.
++   entry .ansiTimestampedLogFormat   텔레타이프: 흐리게 표시한 날짜와 시간, 색 바탕 위의 수준, `>`, 그리고 메시지
++       `eucalyptus.ansi`에 있는, 터미널을 위한 `Message is Inscribable in Teletype`입니다. 색을
++       위해 스코프에 `LogPalette`가 필요합니다. 메시지는 최대 76자의 줄로 잘리며, 이어지는 각
++       줄은 첫 줄의 메시지 아래에 맞추어 들여쓰기됩니다. 대상이 `Out`이면
++       `writables.outTeletypeWritable`과 `Stdio`도 필요합니다.
+
+% 2 1 0 121166e142bfa6631d6c74a0a2a1dec4
+
+% 3 1 0 1dfa9dec4d374c0500be1b42ce3f8ea2
+
+% 4 1 0 051ccd7f33271c9615b538d37ba76087
+
+% 5 1 0 032d5eaa16dccc620bdd4cc1b85c0fd9
+
+% 0 1 0 0db93c1f93e7563403069dce88e9043c
+
+% 1 1 0 0be73e12f3d9cc6914df752efc0e58ea
+
+% 0 1 0 097beb2d551a40861eb78cf8410cfc61
+
+% 0 1 0 0735120d942630ba078c2e2d1d2d49c2
+
+% 1 1 0 12ebf5ace5b38af30f5a490e48a38fa3
+
+% 0 1 0 1f5b362253dbea8907db7b747d1958c1
+
+% 0 1 0 024e3953ffdde04b1a9c6da8602dede1
+
+% 0 1 0 0b4daaf07ee83e5d097c1d72c83a34a8
+
+% 0 1 0 0360f05ad4ca9ed8023f066cefc0cf0c
+
+% 0 1 0 103d56bd0323da9507b622e4319c1e8a
+
+% 0 1 0 1613bb2420871d4518c43569f57fcbb1
+
+% 0 1 0 081f210512adfd2009f49ff275f843e7
+
+% 0 1 0 15934dced264e82e043010c35fd83d64
+
+% 0 1 0 13ed7dfeccf697c2055659443cb2a25c
+
+% 2 1 0 0ca8f8baeb079cb714ed3efff419ea28
+
+% 0 1 0 00abc36b07433beb075370c3c3a2a2c4
+
+% 0 1 0 0086a82005593420173e05557a6c4248
+
+% 1 1 0 06e97cbfb8c149fc180d1d378dacd50c
+
+@ 0 12 0 052cd92f50fb673602376e017a96b1f2
++       레코드에는 끝 줄바꿈이 없으므로, `Out`에 연이어 쓴 이벤트는 줄바꿈으로 구분되지
++       않습니다.
++   entry .teletypeableLogFormat   `Log.Level`을 그 수준의 `LogPalette` 색 위에 굵은 레이블로 렌더링함
++       `ansiTimestampedLogFormat`이 사용하는, `eucalyptus.ansi`에 있는 `Log.Level`의
++       `Teletypeable`입니다. `LogPalette`가 필요하며, 우산 패키지의 `logFormats` 패키지로는
++       내보내지지 않습니다.
++   entry .googleCloudPlatformLogFormat   이벤트마다 압축된 JSON 객체 하나, `severity`와 `message` 포함
++       `eucalyptus.gcp`에 있는 `Message is Inscribable in Text`로,
++       `{"severity":"WARNING","message":"…"}`를 씁니다. 이는 Google Cloud의 로깅 에이전트가
++       컨테이너의 표준 출력에서 읽는 구조화된 형태입니다. 수준은 `DEBUG`, `INFO`, `WARNING`,
++       `ERROR`로 대응되며, 메시지는 스타일 없는 평문입니다. 에이전트가 자체 타임스탬프를
++       기록하므로 타임스탬프는 쓰지 않으며, 레코드에는 끝 줄바꿈이 없습니다.
+
+@ 0 1 0 04ae0a4fe0cfbfda1dd174a1b1b76f88
++ entry .logging   이름으로 임포트하여 스코프의 로거보다 우선하는 로거
+
+% 1 1 0 1236c58cde4a781c0a64b5e15a8e8268
+
+@ 0 7 0 1b3268d2e55da413045a26a123dcdda4
++       우산 패키지의 `logging`과 병합되는 선택 패키지입니다. 이름으로 임포트한 given은
++       스코프의 로거들이 제공하는, 컴패니언 스코프의 `Loggable.fanOut`보다 우선합니다.
++   entry .silentLogging   임포트된 스코프 전체에서, 모든 이벤트를 버림
++       `import logging.silentLogging`은 모든 이벤트 타입에 대해 조용한 `Loggable`을 제공하므로,
++       파일에서 기록된 어떤 것도 `Logger`에 도달하지 않으며, 이벤트는 아예 생성되지 않습니다.
++       로그를 남기는 라이브러리를 호출하지만 그 출력은 원하지 않는 테스트나 스크립트에
++       어울립니다. 한 블록 안의 한 이벤트 타입에 대해서는 `mute`가 더 세밀합니다.
+
+% 2 1 0 0a5244e24b8de8e805a0f411dc48cdb4
+
+% 3 1 0 11d03768b7dae62f18892c35da2b9479
+
+% 0 1 0 0b1a7e211e92884b152d013f713fb2b2
+
+% 0 1 0 0c5bb0523ba9d5151e79e1cc1e0b8d5c
+
+% 1 1 0 047a6a08833bb4ab186c8b2c7144c0b4

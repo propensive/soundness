@@ -1,0 +1,79 @@
+jiku 2 language
+
+% 0 1 0 0f7c5e2c5bc906011288134ddce1a000
+
+@ 0 1 0 0b9a95c22f0385bf01be3f9435e0b08d
++ 값을 유효한 DNS 호스트 이름으로 파싱할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 4 0 03514acdb2e43087196a44ed5371d5d9
++ Urticose는 DNS 규칙에 따라 호스트 이름을 검증합니다. 전체 길이는 253 이하, 각 레이블은
++ 63자 이하여야 하며, `A`-`Z`, `a`-`z`, `0`-`9`, `-`만 허용됩니다(`-`는 레이블의 맨 앞에 올
++ 수 없습니다). 메시지는 `the
++ hostname is not valid because $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 18be17ea0f059f870f208ef5f7dbb3c9
+
+@ 0 1 0 1e736d64dd66f77208b70959fe2683e6
++ DNS 레이블 하나가 63자보다 깁니다.
+
+@ 0 1 0 1d4ab59b11582e27190e9782b1d4347d
++ **예시.** `[↯/s.100.10.1] the hostname is not valid because the DNS label tomorrowandtomorrowandtomorrow... is longer than 63 characters`
+
+@ 0 1 0 0a37cf1d3e985a89066421b931893410
++ **해결 방법.** 문제가 되는 레이블을 줄이십시오.
+
+% 0 1 0 0fd8e96b3217a75305468e22744cac09
+
+@ 0 1 0 140dc22cf5832a91098f9ebeacad2141
++ 호스트 이름 전체가 253자를 넘습니다.
+
+@ 0 1 0 1202b9e52c53571c10ce3652f2a43c6c
++ **예시.** `[↯/s.100.10.2] the hostname is not valid because the hostname is longer than 253 characters`
+
+@ 0 1 0 1d9dda003ebfc37b0ca1310c39b68d18
++ **해결 방법.** 더 짧은 정규화된 도메인 이름을 사용하십시오.
+
+% 0 1 0 0ff64bb0f206b2ae177218029b51b7ab
+
+@ 0 1 0 05008ea48ba8d14d095a285dfc2b22fb
++ DNS 호스트 이름에 허용되지 않는 문자가 나타납니다.
+
+@ 0 1 0 1d7284f4c2f4543a17cc853573bad044
++ **예시.** `[↯/s.100.10.3] the hostname is not valid because the character _ is not allowed in a hostname`
+
+@ 0 1 0 1cf229672fd1dbf81eaad111162e603e
++ **해결 방법.** 문제가 되는 문자를 제거하거나 바꾸십시오.
+
+% 0 1 0 1bbcaa38e8c1c1f7113f93b8c9b7cd8e
+
+@ 0 2 0 02d88aef9c3c3d07184c21bae7276335
++ 레이블이 비어 있습니다. 보통 입력의 `..`이나 맨 앞 또는 맨 끝의 점 때문에 생깁니다.
+
+@ 0 1 0 1c07acd2f9e83d070bfdd9d8b795a8f1
++ **예시.** `[↯/s.100.10.4] the hostname is not valid because a DNS label cannot be empty`
+
+@ 0 1 0 1e09978f8d72f1b01af1f3d2ee7ab85d
++ **해결 방법.** 빈 레이블을 제거하십시오.
+
+% 0 1 0 0ff0529bd290b2440a95bfabac3d395f
+
+@ 0 1 0 12376c16eedd6d8c0498c56e90df2419
++ 레이블이 `-`로 시작하는데, DNS는 이를 허용하지 않습니다.
+
+@ 0 1 0 1d7f8649ff328de11c495e970f1e9ce5
++ **예시.** `[↯/s.100.10.5] the hostname is not valid because the DNS label -elsinore begins with a dash which is not allowed`
+
+@ 0 1 0 1c02c6c40591a29f0f1f38c20c0e98af
++ **해결 방법.** 맨 앞의 대시를 제거하거나 다른 위치로 옮기십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 0358e14015706fb902370159834cd347
++ - 소스: `lib/urticose/src/core/urticose.Hostname.scala`

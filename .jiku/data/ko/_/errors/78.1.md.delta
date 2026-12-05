@@ -1,0 +1,36 @@
+jiku 2 language
+
+% 0 1 0 1c375a34b0582db91809b712f3d1528a
+
+@ 0 1 0 0b7dfa40306cda1e183dfb774e1646d0
++ Dissonance가 통합 diff(unified diff) 입력을 파싱할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 5 0 1a9daf7bebdc09550e3d93df2e03cf88
++ Dissonance의 diff 파서는 입력을 한 줄씩 훑습니다. 어떤 줄이 그것이 나타난 위치에서
++ 예상되는 diff 문법(헤더, 헝크 헤더, `+` 추가, `-` 삭제, 문맥 줄) 중 어느 것과도
++ 일치하지 않으면, 줄 번호와 문제의 텍스트와 함께 이 오류가 던져집니다.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## 메시지 예시
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 1062119f33fc306c053b3f149ef87cc2
+
+% 1 1 0 14eb713530dbbc78132cb1ee4ff68cb5
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 해결 방법
+
+@ 0 2 0 1bb8ca4fbd0ac8d50de939623df9013d
++ 입력이 올바른 형식의 통합 diff인지 확인하고, 엉뚱한 텍스트나 잘린 패치가 없는지
++ 살펴보십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 07058c58bae2dd5702538c9ef97f772f
++ - 소스: `lib/dissonance/src/core/dissonance.Diff.scala`

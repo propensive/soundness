@@ -1,0 +1,316 @@
+jiku 2 language
+
+@ 0 1 0 00760b9ac28ed0bc18ff7eed1db7c234
++ # Paritas platform
+
+@ 0 5 0 02e0e1edbcf8665814961578b89e88fc
++ Platform yang "lengkap dengan baterainya" hanya layak menyandang sebutan itu jika baterainya
++ berfungsi di tempat aplikasi benar-benar berjalan: di JVM, di browser, sebagai biner native, di
++ dalam runtime WASM, dan di perangkat Android. Janjinya bukan bahwa setiap modul berjalan di
++ mana-mana — browser tidak memiliki sistem berkas — melainkan bahwa setiap pengecualian bersifat
++ inheren, dinyatakan, dan diperiksa, dan bahwa membangun untuk target apa pun tidak lebih sulit
++ daripada membangun untuk JVM.
+
+@ 0 1 0 01b7abbd40ce8f4c05a1e98866bb5983
++ Posisi setiap target saat ini:
+
+% 2 1 0 0883e0b79cb06b510b571ab7dbc9b5d5
+
+% 0 1 0 1e932b393ec640131ad6284b7e0f707e
+
+@ 0 2 0 075e97f87937d8d2035a92bd947454ed
++ column  Saat ini
++ column  Diselesaikan oleh
+
+% 0 1 0 0aec46afecb114b107d658bb65b3b471
+
+@ 0 4 0 16af8a79585bec4a13d81e58af4e5b72
++ row  JavaScript  sebagian besar modul  plat-3
++ row  Native  sebagian besar modul  plat-3
++ row  WASI  irisan yang sempit tetapi nyata, dibangun di atas model komponen WASM  plat-4
++ row  Android  menyeluruh — dexing D8 dan penandatanganan APK tanpa Android SDK — tetapi di luar build biasa  plat-2
+
+% 1 1 0 0a3afe9e3c46ec421ee33a70c32b2104
+
+@ 0 3 0 12c576a84f39ace80384922fd3d5edd8
++ Paritas berarti menutup setiap kualifikasi itu, dan instrumen untuk melakukannya adalah sebuah
++ manifes: matriks platform sebagai data yang di-check-in, tempat setiap "tidak" membawa alasan, dan
++ CI gagal ketika kenyataan mundur dari manifes. Ketika satu-satunya alasan yang tersisa adalah
++ alasan yang inheren, pernyataan paritas berlaku.
+
+@ 0 1 0 0c0d9dd5db7d32ca0190c6fa32c2b6a2
++ Butir-butir jalur ini, beserta horizon dan dependensi kerasnya; [`status.tel`](status.tel) mencatat posisi masing-masing:
+
+% 2 1 0 1a49486c3b4d2d2d15f5c2c51b85eebd
+
+@ 0 2 0 19713a418b5f653b07d58e9a0583f064
++ column  Butir
++ column  Judul
+
+% 0 1 0 1d660ee4e7a7cab803a3c88e3fac2fde
+
+@ 0 8 0 08c70124f0a6abb80e415cda23a54abe
++ column  Membutuhkan
++ row  plat-1  manifes platform ditegakkan  dekat
++ row  plat-2  Android dalam build biasa  dekat → menengah
++ row  plat-3  JavaScript dan Native dengan cakupan penuh di luar pengecualian  menengah  plat-1
++ row  plat-4  WASI melampaui tujuh backend pertama  menengah → jauh
++ row  plat-5  pernyataan paritas berlaku  jauh  plat-4
++ row  plat-6  browser adalah target aplikasi kelas satu  menengah
++ row  plat-7  degustation mengatomisasi TASTy tanpa kompiler  menengah  plat-3
+
+% 1 1 0 170d3f3709b3deef1cd2ff673b424c42
+
+@ 0 1 0 046e448e2e19632a01bcd6f0bb7f0299
++ ## plat-1: manifes platform ditegakkan
+
+@ 0 2 0 101f07bd9906972015586fe41eb3f43b
++ Horizon: dekat
++ Garis dasar: 104 dari 145 baris dibangun untuk JavaScript, 108 untuk Native; 34 pengecualian JavaScript, semuanya beralasan (diukur 2026-10-21; 101 dari 144 pada 2026-09-25; 94 dari 132 pada 2026-08-01)
+
+@ 0 6 0 0955585b3bd56b54186f37d0a4c93f52
++ `doc/compatibility.tsv` mencatat matriks itu, dan `etc/check-compatibility.py` (dijalankan oleh
++ `make build`) membangkitkan ulang kolom-kolom platformnya dari `build.mill` — flag
++ `scalaJs`/`scalaNative` setiap komponen dan himpunan sumber `sources`/`jsSources`/`nativeSources`
++ — dan gagal pada setiap penyimpangan dari salinan yang di-commit atau pada pengecualian tanpa
++ alasan di `notes`. Karena itu matriks tersebut adalah sebuah kontrak: modul yang ditambahkan tanpa
++ baris, atau flag yang dibalik tanpa berkas itu, menggagalkan build, dan satu-satunya isi yang
++ ditulis tangan adalah alasan untuk setiap sel `no` atau `core`.
+
+@ 0 2 0 155a8ca79eb6b193158be804bdda4d43
++ Selesai bila: build biasa membangkitkan ulang manifes, gagal pada penyimpangan dari salinan yang
++ di-commit, dan tidak ada baris pengecualian dengan alasan kosong — terpenuhi oleh
++ `etc/check-compatibility.py`. Pengukur sementara:
+
+% 0 1 0 131c76c742857dfc08f4e5d29215867d
+
+@ 0 1 0 193f187e802cd4da03fde08c28230438
++ ## plat-2: Android dalam build biasa
+
+@ 0 1 0 1ab880ee5d02c1ea1d60c0cf49f6c644
++ Horizon: dekat → menengah
+
+@ 0 3 0 0d9b885c84dd405e1e692c1bbe35853c
++ Jalur dexing dan penandatanganan APK sudah berfungsi tetapi bergantung pada `ANDROID_HOME` dan
++ dikecualikan dari CI. Aplikasi Android semestinya dibangun dan ditandatangani pada setiap run yang
++ diatestasi, sehingga regresi langsung muncul, bukan pada percobaan manual berikutnya.
+
+@ 0 2 0 1e32707143aaedca1cb799318a771c46
++ Selesai bila: `make attest` menyertakan tahap Android, dan CI mencatat APK bertanda tangan untuk
++ setiap rilis.
+
+@ 0 1 0 134e5670da1189d31ee1387d2bff0082
++ ## plat-3: JavaScript dan Native dengan cakupan penuh di luar pengecualian
+
+@ 0 2 0 1a40572e16b707af0053a8ba6efb463d
++ Horizon: menengah
++ Membutuhkan: plat-1
+
+@ 0 2 0 02e1d0dd4b7a16dc110414ffd42a8393
++ Setiap modul dibangun untuk JavaScript dan Native kecuali alasan pengecualiannya inheren, dan
++ cakupan Native diverifikasi oleh pemeriksaan link biner yang sesungguhnya di seluruhnya, bukan
++ hanya oleh kompilasi.
+
+@ 0 2 0 041a025fe2e13f960ed32836dac38a64
++ Selesai bila: manifes tidak menunjukkan pengecualian JavaScript atau Native yang alasannya tidak
++ inheren, dan pemeriksaan link Native mencakup setiap modul yang mampu Native.
+
+@ 0 8 0 1de2b5b5d0d17643106252bfe802ccde
++ Tidak ada lagi celah Native non-inheren yang diketahui. Ditutup pada 2026-10-22: pseudo-terminal
++ milik guillotine, ditulis ulang di atas interop C Scala Native (`posix_openpt`, `posix_spawn`,
++ `poll`; yang untuk JVM memakai Panama), sehingga `Command#pty` menjalankan terminal sungguhan di
++ Native. Ditutup pada 2026-10-21: backend native milik coaxial bergabung ke grup multicast (membawa
++ syndesis ke Native); klien `soundnessHttp` milik telekinesis pindah ke `telekinesis.sockets` yang
++ dikompilasi lintas platform, sehingga Native mendapat `Http.Backend` (HTTP/1.1, di atas koneksi
++ OpenSSL milik coaxial untuk `https`); dan konstruksi classloader milik hellenism pindah ke himpunan
++ sumber `core-jvm`, sehingga sumber daya `cp"…"`, stylesheet HTML milik cataclysm, dan ketujuh
++ backend WASI juga dapat dikompilasi untuk Native.
+
+@ 0 8 0 084e5ab8dc7699011608878f3e56df6d
++ Kriptografi tidak lagi menjadi pengecualian JavaScript: `SoundnessCrypto` Scala murni milik
++ enigmatic (AES dalam setiap mode, HMAC, AES-GCM, ChaCha20-Poly1305, X25519, Ed25519) mendukung build
++ Scala.js dan Scala Native, dan `import providers.soundnessProvider` memilihnya di mana saja. Apa yang
++ tidak dicakupnya — RSA, DSA, ECDSA, ML-DSA — tetap pada JDK dan OpenSSL. Provider di atas Web Crypto
++ API milik browser bergantung pada JSPI: `crypto.subtle` hanya berbasis Promise sedangkan kontrak
++ `Crypto` bersifat sinkron, sehingga diperlukan `js.async`/`js.await` milik fork itu yang terbukti
++ di bawah backend Wasm terlebih dahulu (plat-6); dengan itu, Web Crypto masuk sebagai provider
++ alternatif untuk primitif yang dimilikinya, tanpa perubahan API.
+
+@ 0 9 0 12a5fc1273536a500f0c21bcafa80635
++ Pemeriksaan link kembali berhasil (2026-10-22): Proscala 1.0.4 menerbitkan pustaka pelengkapnya
++ sebagai `proscala-library_native0.5_3`, sehingga `scala.caps.SharedUnscoped` (yang saat itu
++ dijangkau setiap link Native melalui `contingency.ThrowTactic`; sejak #2328 hanya
++ `scala.Spreadable` yang dijangkau) memiliki NIR dari toolchain itu sendiri, melalui
++ `nativeToolchain.runtimeDeps`; `nativelink.shim` satu-trait yang menjembatani celah itu sudah tidak
++ ada. Rilis yang sama membawa `tasty-core` untuk Scala.js dan Scala Native, yang memungkinkan
++ `hyperbole.tasty` membaca TASTy di keduanya tanpa kompiler. `nativelink.binary` berjalan pada
++ setiap atestasi, menguji FFI, sistem berkas, socket, supervisor, pseudo-terminal, dan OpenSSL;
++ yang tersisa adalah memperluasnya ke setiap modul yang mampu Native (dan menghidupkan kembali
++ `nativelink.testSuites`).
+
+@ 0 1 0 0fa7e2f0fee933fe1a48b937c471cbaf
++ ## plat-4: WASI melampaui tujuh backend pertama
+
+@ 0 2 0 17c1d8017e0250cd1c575622676e221f
++ Horizon: menengah → jauh
++ Garis dasar: 7 backend WASI; HTTP mengirim metode apa pun dengan body, socket hanya TCP (diukur 2026-09-25; HTTP hanya GET pada 2026-08-01)
+
+@ 0 6 0 1416fb93ea44981a19f11aea36bd6765
++ Irisan WASI — lingkungan, jam, acak, socket, sistem berkas, HTTP, stdio — membuktikan pendekatan
++ model komponen WIT; paritas memerlukan himpunan metode HTTP yang lengkap, UDP, dan backend untuk
++ setiap modul yang domainnya dapat diungkapkan WASI. Sisi kompilernya sudah dalam jangkauan:
++ Soundness dibangun dengan Proscala, sehingga backend Wasm dan pembangkitan binding (saat ini fork
++ `wit-bindgen` di luar pohon, yang akan di-vendor) berada di tangan kita untuk diperbaiki. Gerbang
++ yang benar-benar eksternal adalah WASI itu sendiri: antarmukanya harus cukup matang untuk
++ mengungkapkan apa yang diperlukan backend.
+
+@ 0 2 0 1f97f24449afbeb7112fabfd020f055c
++ Selesai bila: kolom WASI di manifes sama dengan kolom JavaScript kecuali jika alasan
++ pengecualiannya menyebut kapabilitas WASI yang belum ada. Pengukur sementara:
+
+% 0 1 0 0f3c66635b03a3d8184117850749fa05
+
+@ 0 6 0 0b24b16a2cc6cc9b0b2aca4f3c467fc2
++ Sebuah komponen kini dapat di-deploy sekaligus dijalankan: `Image.wasm` (embarcadero) mengemasnya
++ sebagai Wasm OCI Artifact, format `OciImage` milik anthology menjangkaunya dari kompilasi dalam satu
++ jalur, dan `make wasm-e2e` menyajikan komponen HTTP yang dikemas di bawah `wasmtime serve`. Yang
++ masih kurang antara titik ini dan workload Wasm yang berjalan di sebuah kluster adalah distribusi —
++ tidak ada apa pun di pohon yang berbicara dengan protokol registri OCI, sehingga sebuah artifak
++ hanya mencapai registri melalui `skopeo` atau `ctr` — dan klien containerd belum dapat menyebut
++ runtime Wasm ketika membuat kontainer.
+
+@ 0 1 0 02f1e2e8561cbdb510ef20b1aac51275
++ ## plat-5: pernyataan paritas berlaku
+
+@ 0 2 0 0466901bc3fdba5500ca8101a96a2228
++ Horizon: jauh
++ Membutuhkan: plat-4
+
+@ 0 3 0 1fea897334dc6c930413010bdeb03d43
++ Keadaan akhirnya, dinyatakan sebagai fakta tentang manifes: tidak ada alasan pengecualian di
++ dalamnya yang berarti "belum". Setiap alasan bersifat inheren — platform tidak dapat mendukung
++ kapabilitas itu — dan alasan-alasan dalam manifes itu sendiri adalah sinyal penyelesaian.
+
+@ 0 2 0 19c6e43d758f5543098910d9595bfb3a
++ Selesai bila: setiap alasan pengecualian di `doc/compatibility.tsv` mendeskripsikan keterbatasan
++ platform yang inheren, dan pemeriksaan kosakata alasan di CI menegakkan pembedaan itu.
+
+@ 0 1 0 0da7504b41531da817583bd42934a04f
++ ## plat-7: degustation mengatomisasi TASTy tanpa kompiler
+
+@ 0 3 0 1c6f1f2429f9712b011b3967768bf151
++ Horizon: menengah
++ Membutuhkan: plat-3
++ Garis dasar: `degustation.core` (1.179 baris) menjalankan `scala3-tasty-inspector` di atas refleksi kompiler; khusus JVM, dengan `scala3-compiler_3` di classpath-nya (diukur 2026-10-23)
+
+@ 0 7 0 131a8d07937bbf450ba91a9290b2fef2
++ degustation — atomizer `tasty/1` di balik disiplin Scala milik LIRA — adalah modul terakhir yang
++ dijauhkan dari JavaScript dan Native oleh kompiler karena alasan yang tidak inheren: disiplin itu
++ *didefinisikan* atas model semantik kompiler (`tasty.md` §4), sehingga atomizer melakukan
++ pencocokan pola pada tipe-tipe `quotes.reflect` dan menanyakan `fullName`, `signature`,
++ `children`, dan flag milik simbol. Proscala 1.0.4 menerbitkan `tasty-core` untuk ketiga platform,
++ dan `hyperbole.tasty` sudah membaca TASTy melaluinya, sehingga pertanyaannya adalah apa yang
++ dibutuhkan degustation di luar byte-byte itu. Dicakup pada 2026-10-23:
+
+@ 0 19 0 007cbbfcfdf377a80c6a638053cf64d5
++ - **Struktural, dan tersedia dari TASTy mentah**: modifier (seluruh himpunan flag `tasty/1`,
++   `PRIVATEqualified` untuk aturan visibilitas, `ARTIFACT`/`SYNTHETIC`), anotasi (termasuk anotasi
++   `@Child` yang merupakan list anak sealed/enum, dalam urutan deklarasi), parent sebuah template,
++   self type, parameter tipe dan deklarasi, tipe yang dideklarasikan setiap anggota (`tpt`
++   parameter dan hasil, batas, alias), body inline dan makro sebagai pohon dengan simbol lokal yang
++   dapat dialamatkan untuk normalisasi alfa, referensi berkualifikasi paket
++   (`TERMREFpkg`/`TYPEREFpkg`), dan — di sisi yang *merujuk* — signature terhapus (erased) itu
++   sendiri, yang dibawa setiap `TERMREF` ke anggota ter-overload dalam nama `SIGNED`-nya.
++   Placeholder `LazyRef` milik kompiler, yang harus ditangani khusus oleh §7, tidak ada di berkas.
++ - **Semantik, dan memerlukan model classpath dependensi**: hanya dua hal. (1) Pembeda
++   signature terhapus pada kunci sebuah *deklarasi* (§6): menghapus tipe parameter yang
++   dideklarasikan berarti menguraikan aliasnya, menghapus tipe opaque dan kelas nilai ke tipe
++   dasarnya, referensi parameter tipe ke batasnya, dan sebuah interseksi menurut pembedaan
++   kelas/trait bagian-bagiannya — masing-masing menanyakan apa sebenarnya tipe yang dirujuk, dalam
++   TASTy sebuah dependensi atau classfile Java. (2) Pemilik yang mendeklarasikan anggota yang dipilih
++   (§6 "keying is by declaration", `TastyDiscipline`): `play.title` di-pickle sebagai nama
++   bertanda tangan milik `title` terhadap tipe `play`, dan menemukan bahwa `title` dideklarasikan di
++   `Base` adalah pencarian anggota di sepanjang parent `Play`. Tidak satu pun memerlukan subtyping,
++   inferensi tipe, substitusi as-seen-from, atau urutan completion; keduanya memerlukan classpath yang
++   dimuat secara malas, yang memang menjadi alasan keberadaan `tasty-query`.
+
+@ 0 1 0 1d98056fdb067ade032b7191b71ee9ae
++ Tiga cara untuk menutupnya:
+
+@ 0 10 0 080cce816217458b162958cf03a981f9
++ 1. **Lapisan semantik sendiri di atas `tasty-core`** (direkomendasikan): lima komponen, didaftar di
++    bawah, sekitar 6.000 baris dibandingkan 19.000 baris `tasty-query`, karena degustation tidak
++    memerlukan subtyping, peta tipe, maupun pembaca pickle Scala 2 miliknya.
++ 2. **Bergantung pada `tasty-query`**: ~1.000 baris berubah, tetapi berupa dependensi 19.000 baris
++    yang diterbitkan hanya untuk JVM dan Scala.js — Native akan memerlukan build lintas yang kita
++    terbitkan sendiri, seperti yang kini dilakukan Proscala untuk `tasty-core` — yang erasure dan
++    resolusi anggotanya merupakan implementasi ulangnya sendiri atas milik kompiler, dengan
++    keterikatan yang sama pada setiap rilis Scala.
++ 3. **Biarkan pada kompiler** dan golongkan pengecualiannya sebagai inheren: atomisasi berjalan pada
++    saat perakitan dan publikasi, ketika JVM tersedia. Jujur untuk saat ini, tetapi menutup
++    kemungkinan atomisasi dari alat build Native atau Wasm, yang justru menjadi alasan
++    menginginkannya.
+
+@ 0 1 0 15db87563e3ccecc1d0a15650e714cc2
++ Komponen-komponen opsi pertama dan perkiraan ukurannya:
+
+% 2 1 0 154dee85a73f7db51eeda1313f888bdd
+
+@ 0 8 0 1553f8c8c8c7cc080c8cf62d5f0bca91
++ column  Komponen
++ column  Baris
++ column  Catatan
++ row  unpickler pohon ke data biasa  ~2.000  `hyperbole.tasty` menyumbang header dan tabel nama
++ row  pemuat classpath malas atas direktori dan jar, dengan pembaca classfile Java untuk jenis kelas, parameter tipe, dan deskriptor anggota  ~1.200
++ row  erasure dan pengejaan signature Scala 3  ~900  mengikuti `TypeErasure` dan `Signature` milik dotc
++ row  pencarian anggota di sepanjang parent  ~300
++ row  atomizer yang diungkapkan ulang atas model data  ~1.200  aturan pengodean tidak berubah
+
+% 1 1 0 157de62fd75c206a1cc90286752da647
+
+@ 0 9 0 093346393e7d9e5c1c86492523a436df
++ Salah satu dari dua opsi pertama adalah disiplin baru, `tasty/2` (`tasty.md` §1: setiap perubahan
++ pada kanonikalisasi adalah disiplin baru): ekstraksi §4 atas TASTy mentah alih-alih model
++ kompiler; §6, §11, dan §12 mengeja erasure sebagaimana didefinisikan disiplin itu, bukan "as the
++ compiler computes it"; §7 kehilangan klausa `LazyRef`; janji §14 menjadi dapat diperiksa secara
++ nyata, karena dua toolchain tidak lagi dapat berbeda pendapat tentang model yang hanya dibangun oleh
++ salah satunya. Verifikasinya bersifat diferensial: jalankan atomizer baru dan yang digerakkan
++ kompiler atas setiap `*.tasty` yang diterbitkan Soundness dan tuntut daftar (kunci, kelas, nilai)
++ yang identik — tes yang sudah ada, "a real module's TASTy atomizes", adalah benih korpus itu —
++ sebelum yang digerakkan kompiler dipensiunkan.
+
+@ 0 8 0 1020e0c3605055370442f216b8d5df23
++ Kemajuan (2026-10-23, branch `degustation-tasty`): opsi 1 sudah dibangun. `degustation.tasty`
++ memuat model data, pembaca, `Universe` classpath, `Erasure`, dan `Degustation.atomize`, dan
++ menyeberang ke ketiga platform; `degustation.core` mempertahankan `Inspection.atomize` sebagai wajah
++ sistem berkasnya (direktori dan jar melalui `java.util.zip`, kelas-kelas JDK melalui class loader
++ platform) dan karena alasan itu khusus JVM, tanpa dependensi kompiler. Atas 147 modul build, atom-atom
++ yang dihasilkan identik byte demi byte dengan milik atomizer yang digerakkan kompiler kecuali di
++ tempat keluaran kompiler merupakan artefak dari run itu (`tasty.md` §16); atomizer yang digerakkan
++ kompiler adalah orakel bagi suite tes. `tasty.md` menjelaskan `tasty/2`.
+
+@ 0 4 0 131c830233371c8f0a3f343802904c3b
++ Selesai bila: `degustation.core` bergantung pada `tasty-core` dan bukan pada kompiler, dibangun
++ untuk JavaScript dan Native (atau wajah sistem berkasnya terbukti sebagai satu-satunya sisa JVM,
++ dan alat build Native dapat menyediakan kelas-kelas JDK sebagai jar), dan mengatomisasi korpus
++ Soundness secara identik dengan atomizer yang digerakkan kompiler yang digantikannya; `tasty.md`
++ menjelaskan `tasty/2`.
+
+@ 0 1 0 1fb046d6f3ec99ee170722975e2b27ce
++ ## plat-6: browser adalah target aplikasi kelas satu
+
+@ 2 1 0 13ea3a3481ee418b0a4388cf054a0697
++ Horizon: menengah
+
+@ 0 6 0 09494f8572db532814bc66c3047a566c
++ Mengompilasi untuk JavaScript itu perlu tetapi tidak cukup: situs web yang dibangun dengan
++ Soundness semestinya ditulis dalam Soundness dari ujung ke ujung, dengan front-end dalam Scala.js
++ dan setiap API web — DOM, fetch, penyimpanan, media — dijangkau melalui facade bertipe yang
++ dibangkitkan dari WebIDL oleh xenophile, di atas DOM bertipe milik querencia. Tanpa JavaScript yang
++ ditulis tangan, tanpa sambungan `js.Dynamic` yang tidak bertipe. Buktinya adalah dogfood:
++ front-end soundness.dev sendiri, yang disajikan oleh situs web di dalam pohon, dibangun dengan cara
++ ini.
+
+@ 0 2 0 135645698bafe5f61df9262090290d39
++ Selesai bila: front-end soundness.dev dikirim sebagai Scala.js yang dikompilasi Soundness, dengan
++ seluruh akses API web melalui facade bertipe yang dibangkitkan, dan dibangun dalam build biasa.

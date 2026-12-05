@@ -52,6 +52,14 @@ axis
     name tr
     parent en
     translation true
+  value
+    name id
+    parent en
+    translation true
+  value
+    name ko
+    parent en
+    translation true
 axis
   name release
   kind git

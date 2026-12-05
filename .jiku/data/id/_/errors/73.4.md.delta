@@ -1,0 +1,34 @@
+jiku 2 language
+
+% 0 1 0 10845fed894833bb0b53594a21d2dd5a
+
+@ 0 1 0 0d59322883cb12ad1de53e66420d2464
++ Dimunculkan ketika sebuah nilai teks tidak dapat diurai sebagai durasi ISO-8601.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 4 0 1567acc00a4f000c1f2bdefe8d184361
++ Instans `Decodable` milik `Timespan` dan interpolator `dur"…"` berbagi satu parser. Ketika parser
++ itu menolak input — `P` saja, designator yang hilang, atau komponen yang tidak berurutan — galat
++ ini membawa teks yang bermasalah. Pesannya adalah `$text is not a recognized duration`.
+
+@ 0 3 0 142ffd6f5ba293110eb256932824db97
++ Galat ini dulunya varian dari `↯/s.73.3` sampai durasi dipisahkan dari momen: durasi tidak
++ memiliki tanggal, waktu jam, maupun zona waktu, sehingga kegagalan membacanya bukanlah kegagalan
++ menentukan sebuah momen.
+
+@ 0 1 0 1262b2985f54c3b214f87a1be9286940
++ **Contoh.** `[↯/s.73.4] P is not a recognized duration`
+
+@ 0 3 0 1818c7d9be5c5a4a04ab11516b196e84
++ **Penyelesaian.** Berikan durasi ISO-8601 yang lengkap, seperti `P1Y2M3DT4H5M6S` untuk satu tahun,
++ dua bulan, tiga hari, empat jam, lima menit, dan enam detik. Literal `dur"…"` diperiksa pada waktu
++ kompilasi dan tidak dapat memunculkan galat ini.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 2 0 1ab10b974bc931010f83b0218eb959ec
++ - Sumber: `lib/aviation/src/core/aviation.Timespan.scala`
++ - Terkait: `↯/s.73.3` (`Moment.Error`)

@@ -1,0 +1,95 @@
+jiku 2 language
+
+@ 0 13 0 1f804944cbbab0300db1429dc29c7687
++ column  종류
++ column  그리는 것
++ column  가로축
++ column  세로축
++ column  스타일
++ row  `Bars()`  계열 하나, 또는 계열의 컬렉션  범주형  연속형  `Bars.Style`
++ row  `StackedBars()`  계열의 컬렉션  범주형  연속형  `StackedBars.Style`
++ row  `Lines()`  계열 하나, 또는 계열의 컬렉션  연속형  연속형  `Lines.Style`
++ row  `Scatter()`  계열 하나, 또는 계열의 컬렉션  연속형  연속형  `Scatter.Style`
++ row  `Pie()`  정확히 계열 하나  범주형  연속형  `Pie.Style`
++ row  `Histogram()`  `Samples`, 또는 그 컬렉션  연속형  개수  `Histogram.Style`
++ row  `Boxes()`  `Samples`, 또는 그 컬렉션  집합마다 상자 하나  연속형  `Boxes.Style`
++ row  `Annulus()`  `Weighted`, `Progressive` 노드로 이루어진 `Dag`  없음  없음  `Annulus.Style`
+
+@ 0 20 0 07a1c9f65a6293bd096dfd926a73c63d
++ column  훅
++ column  그리는 것
++ column  정의된 곳
++ row  `fontStyle`, `lettering`  텍스트의 크기와 색, 텍스트의 모든 런  `Chart.Style`
++ row  `backdrop`  차트 뒤의 캔버스  `Chart.Style`
++ row  `swatch`, `legendLabel`  범례 항목  `Chart.Style`
++ row  `leader`  옮겨진 레이블에서 그 점으로 돌아가는 선  `Chart.Style`
++ row  `axisLine`  각 축의 선  `Chart.Cartesian`
++ row  `axisBreak`  선형 축이 0이 아닌 곳에서 시작할 때의 생략 표시  `Chart.Cartesian`
++ row  `arrowhead`  축의 끝  `Chart.Cartesian`
++ row  `tick`, `gridLine`  눈금과 그 격자선  `Chart.Cartesian`
++ row  `tickLabel`  틱의 레이블, 그 위치와 회전 여부  `Chart.Cartesian`
++ row  `axisTitle`  축의 제목  `Chart.Cartesian`
++ row  `marker`, `errorBar`  점과 그 구간  `Chart.Cartesian`
++ row  `pointLabel`  `Noted` 점의 주석  `Chart.Cartesian`
++ row  `bar`  막대  `Bars.Style`
++ row  `line`, `band`  계열의 선과 추정값의 띠  `Lines.Style`
++ row  `box`, `whisker`, `median`  상자 그림의 각 부분  `Boxes.Style`
++ row  `wedge`, `wedgeLabel`  쐐기와 그 백분율  `Pie.Style`
++ row  `shade`, `sector`, `remainder`  부채꼴의 색과 그 두 부분  `Annulus.Style`
+
+@ 0 10 0 1c600122182c2eb2189e07b099bd189d
++ column  식별자
++ column  담는 것
++ column  쓰이는 곳
++ row  `backdrop`  팔레트의 배경색으로 칠한 캔버스  모든 차트
++ row  `grid`  격자선  데카르트 차트
++ row  `abscissa`, `ordinate`  각 축과 그 눈금, 그 제목  데카르트 차트
++ row  `legend`  범례  범례가 있는 차트
++ row  `series-0`, `series-1`, …  각 계열  데카르트 차트
++ row  `wedges`  모든 쐐기와 그 레이블  `Pie`
++ row  `rank-0`, `rank-1`, …  각 띠  `Annulus`
+
+@ 0 1 0 09524893beb0e5fc110f8d8b22a39a27
++ ### 고리 차트
+
+@ 0 5 0 094a00dfd1bbeae2143c54d55798a5bd
++ `Annulus`는 의존성 그래프, 즉 [`Dag`](graphs.md)를 동심원 띠로 그립니다. 아무것에도 의존하지
++ 않는 노드는 가장 안쪽 띠에 있고, 바깥 띠로 갈수록 한 랭크씩 더 바깥에 있는 노드를 담으므로,
++ 빌드는 중심에서 바깥으로 채워집니다. 각 노드는 자기 띠의 부채꼴 하나이며, 랭크 안에서 차지하는
++ 크기에 비례하는 각도를 쓸고 지나갑니다. 띠의 두께는 전체 크기에서 그 랭크가 차지하는 몫만큼입니다.
+
+@ 0 7 0 11568818c01018f40832037731e60764
++ 노드의 크기와 `0.0`부터 `1.0`까지의 진행률은 노드 타입에 대한 두 타입클래스, `Weighted`와
++ `Progressive`에서 옵니다. 부채꼴은 노드가 완료된 만큼 시계 방향으로 채워지고, 나머지 부분은
++ 부채꼴 색을 차분하게 누그러뜨린 색조로 칠해집니다. 그 색은 팔레트의 첫 번째 색이며, 부채꼴이
++ 놓인 위치에 따라 음영이 달라집니다. 색상은 왼쪽에서 오른쪽으로 30도에 걸쳐 돌고, 가운데보다
++ 아래에서는 더 어둡고 위에서는 더 밝습니다. 고리 차트에는 레이블도 범례도 없습니다. 각 띠는
++ `rank-0`, `rank-1`, … 그룹이고, 각 부채꼴은 `sector-0`, `sector-1`, … 경로이며, 부채꼴의
++ 끝나지 않은 부분은 `sector-0-rest`입니다.
+
+@ 0 3 0 0fbbeed84c453a461e364d4fa195aed8
++ 노드가 자신의 진행률을 지니므로 고리 차트는 다른 차트처럼 새 데이터로 개정됩니다. 맞춤은 같은
++ 모양과 크기의 그래프라면 무엇이든 견디며, 부채꼴이 더 채워진 띠만 교체됩니다:
+
+% 0 1 0 1877856c8ab7469c04f0ffb78800176f
+
+% 0 1 0 14e225babf96351702cd5d73f93e40d6
+
+% 0 1 0 14c1482790cf4ef70542451dfecf4315
+
+@ 0 5 0 0882828f30df7a830a6f292209c4fb9f
++ `Chart.Standard(hole = 0.3)`은 중심을 비웁니다. `sectorGap`과 `bandGap`은 부채꼴 사이와 띠
++ 사이의 줄눈 너비입니다. `Annulus.Style`에는 위치에 따른 부채꼴의 색을 정하는 `shade`와, 부채꼴의
++ 두 부분을 위한 `sector`와 `remainder`가 있습니다. 랭크 매기기는 [그래프](graphs.md#layering)에서
++ 설명하는 것과 같습니다. `import rankings.balancedRanking`을 쓰면 각 노드를 중심에 가깝게가
++ 아니라 자신의 의존자에 최대한 가깝게 그립니다.
+
+@ 0 8 0 16557cb6cd42445b1d8d52e13d86e255
++ - [SVG](svg.md)는 차트가 렌더링되는 그림을 설명합니다.
++ - [레이블 배치](label-placement.md)는 차트의 레이블이 서로 겹치지 않는 방법을 설명합니다.
++ - [폰트](fonts.md)는 차트에 쓸 수 있는 서체를 설명합니다.
++ - [물리량](quantities.md)은 축의 제목이 되는 단위를 설명합니다.
++ - [그래프](graphs.md)는 고리 차트가 그리는 `Dag`를 설명합니다.
++ - [색](colors.md)은 팔레트의 색을 설명합니다.
++ - [시간](time.md)은 연속 축이 담을 수 있는 지속 시간과 순간을 설명합니다.
++ - [게이지](gauges.md)와 [표](tables.md)는 값을 터미널에 표시하고, [테스트](testing.md)는 벤치마크 결과를 차트로 그립니다.

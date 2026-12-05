@@ -1,0 +1,33 @@
+jiku 2 language
+
+% 0 1 0 17df6bc4998523f51d396de7b8f9e1cb
+
+@ 0 2 0 0d4b4ffb47b04a1d140ec0f4b92e6270
++ Impor itu adalah sebuah izin, bukan pilihan: menjangkau ke dalam dokumen menurut nama anggota
++ adalah [akses dinamis](json.md#fields-as-members), yang diberikan setiap format dengan impornya
++ sendiri.
+
+@ 0 4 0 11d9e0696125dfdb02f3f2d93452aad6
++ Nilai biasa yang dapat dikodekan, seperti `Text`, `Int` atau sebuah case class, mewakili nilai
++ milik format itu sendiri di sebelah kanan `=`. JSON dan XML mengodekannya saat ditugaskan, dan
++ format-format lain meminta impor dari `conversions`. Optik sebuah format ditemukan di objek
++ pendampingnya tanpa impor, atau diimpor dari `optics`:
+
+@ 0 1 0 0bc8a1b050a3dbd51baffc8c8004efbc
++ row  [JSON](json.md)  tidak ada: konversinya berada di objek pendamping `Json`  di objek pendamping `Json`
+
+@ 0 4 0 033a1a213687a87a1543e3e8f947bde6
++ row  [XML](xml.md)  tidak ada: konversinya berada di objek pendamping `Xml`  di objek pendamping `Xml`
++ row  YAML  `conversions.encodableToYaml`  di objek pendamping `Yaml`
++ row  CBOR  `conversions.encodableToCbor`  di objek pendamping `Cbor`
++ row  Protobuf  `conversions.encodableToProtobuf`  di objek pendamping `Protobuf`, menurut nomor field
+
+@ 0 1 0 0788a572b15ea183186d18593a9e3cba
++ ### Ketika sebuah path salah
+
+@ 0 5 0 133f8ad762bf2cdc162f2acd20465990
++ Kesalahan dalam sebuah path dilaporkan sebagaimana adanya. Field yang tidak dimiliki sebuah case
++ class disebutkan di samping field yang dimilikinya, _`Scene` has no field `setting`; its fields
++ are `place`, `number`_; nilai bertipe salah ditolak sebagai _a value of type `Text` was assigned
++ where a value of type `Int` is wanted_; dan path ke dalam dokumen, ketika akses dinamis belum
++ diberikan, menyebutkan impor yang memberikannya.

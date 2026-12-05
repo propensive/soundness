@@ -1,0 +1,215 @@
+jiku 2 language
+
+@ 0 1 0 07a548547464ca600d35aef5aeaaa6a0
++ # 컨텍스트 값 명명 표준
+
+@ 0 8 0 1ef4fa18394e7f2716140265dc3a2349
++ 이 표준은 import할 수 있는 `given` 값의 이름을 짓고 묶는 방법을 정합니다. 대상은 *고아* 컨텍스트
++ 값, 즉 사용자가 이름으로 스코프에 들여오는 값입니다. 이런 값은 선택 패키지에서
++ (`import strategies.throwUnsafely`), 또는 동반 객체에 고정할 수 없는 소수의 경우 라이브러리의 최상위
++ 수준에서(`import bitumen.tarPathOpenable`) 가져옵니다. given이 *어디에 있는지*는
++ `.claude/CLAUDE.md`의 배치 규칙이 정하고, 이 문서는 그 given을 *무엇이라 부를지*를 정합니다. 애초에
++ 이름이 왜 중요한지는 [선언적 컨텍스트](../philosophy/declarative-context.md)와
++ [명명](../philosophy/naming.md)을 참고하십시오.
+
+@ 0 2 0 15645943122e4b9a1b1327518ee67571
++ 동반 객체 안의 given(`Tui.Block.Anchoring.default`, `Buffering.standard`)은 이 표준의 대상이
++ 아닙니다. 이들은 타입으로 해석되며 import 지점에 결코 쓰이지 않습니다.
+
+@ 0 1 0 0fbdab94d49e82a80a6eb1224785e7ff
++ ## 시험
+
+@ 0 5 0 1e60420e02642bd11e88f7fcc8cef509
++ Soundness가 할 수 있는 모든 일은 알지만 무엇을 어떻게 부르는지는 전혀 모르는 독자가, 패키지를 떼어
++ 낸 이름만 보고 given이 무엇을 하는지 말할 수 있어야 합니다. `throwUnsafely`는 통과합니다. 전략이며,
++ 예외를 던집니다. `enabled`와 `native`는 실패합니다. *무엇이* 활성화되었고, *무엇에* 네이티브라는
++ 것입니까? 이름은 import 줄에서 보이는 유일한 것이고, 흔히 어디서든 보이는 유일한 것이므로, 의미
++ 전체를 짊어집니다.
+
+@ 0 1 0 0de87de1a87905fa110cb8b248d3e561
++ ## 규칙
+
+@ 0 1 0 0f4b042a6d42ee7c16ab1e4978c5d7eb
++ ### 1. 계열은 역할이며, 패키지로 표현함
+
+@ 0 6 0 1bee6eff7d22e55e07145a3d0832c899
++ 선택 패키지는 그 멤버가 채우는 역할을 따라 이름을 짓습니다. 복수형 가산 명사(`strategies`,
++ `stdios`, `filesystemBackends`, `probates`)나 불가산 명사(`formatting`, `threading`, `logging`)입니다.
++ 단수형 가산 명사는 결코 쓰지 않습니다. `blockCipherMode`가 아니라 `blockCipherModes`입니다. 계열
++ 이름은 전역적입니다. 서로 다른 라이브러리의 같은 이름 블록이 `soundness` 우산 패키지에서 합쳐지므로,
++ 한 계열은 어디서나 하나의 역할을 뜻해야 합니다.
+
+@ 0 5 0 0a8137c7a4bd2d811f4682875640e690
++ 계열은 결코 중첩되지 않습니다. 라이브러리는 각 계열을 최상위 `package <family>:` 블록 하나로
++ 선언하고, 우산 패키지는 이를 같은 이름으로 반영하므로, `import aviation.monthFormats.englishMonths`와
++ `import soundness.monthFormats.englishMonths`는 같은 경로입니다. 자연스럽게 다른 계열 안에 들어갈
++ 계열은 그 대신 부모의 단어를 접두사로 붙입니다(`dateSeparators`, `timeSeparators`, `randomSizes`,
++ `pathInterfaces`).
+
+@ 0 1 0 1c37b1ac4b8889eb075a6efc3ba53810
++ ### 2. 이름은 선택, 그다음 역할
+
+@ 0 2 0 19cc64c0ba168d90067e1d0c96c34ee8
++ 선택을 나타내는 단어가 먼저 오고, 선택이 이미 역할을 함축하지 않는 한 역할의 단수형을 뒤에 붙입니다:
+
+% 2 1 0 1506cd82fa98740a12deb7c4bd6dbbb6
+
+% 0 1 0 1bf570676b9440b3071af989a2ca102c
+
+% 0 1 0 0764277469c043000d5aa018959677d6
+
+% 0 1 0 1856c23de59d15e217bdb8ad6263667c
+
+% 0 1 0 0e63de87faf4ee840460673274f85e76
+
+% 0 1 0 051c46980e4aa3a91dd122afe5b378a5
+
+% 1 1 0 1939f1afc1b4857b1001bcba900d726f
+
+@ 0 2 0 193bf0ff34c9b1311db3300eb079efb5
++ 접미사는 동의어가 아니라 역할 자체의 단어(`…Probate`, `…Stdio`, `…Formatting`)이므로, 한 계열의
++ 모든 멤버는 같은 방식으로 끝납니다.
+
+@ 0 1 0 063ee01d01bee40f1e950864a7ce7ce7
++ ### 3. 패키지를 제거해도 유일할 것
+
+@ 0 3 0 1abed31c3438c84400e2dda97ceb76a3
++ 모든 고아 given은 패키지가 없는 것처럼 판단했을 때 Soundness 전체에서 유일합니다. 이들은 모두
++ `soundness`로 export되며, 어느 두 개든 한 스코프에 공존해야 할 수 있으므로, `import x.enabled`와
++ `import y.enabled`가 함께 존재할 수는 없습니다.
+
+@ 0 2 0 112593cb81ec4fcc08b0487fd4fd2a53
++ 그 결과로 토글 멤버는 없습니다. 스위치는 양쪽 모두 자신이 선택하는 동작을 따라 이름을 짓습니다:
+
+% 2 1 0 066a624f25953eee0518f70d156f1bdc
+
+% 0 1 0 1d973ea894f06ea405a4df0983f6e8e7
+
+% 0 1 0 0f49116ac9427e4b02d11d8883b1fd89
+
+% 0 1 0 06ebb99e9fd46a2014724d2a241d7890
+
+% 0 1 0 08313dddbc1df0070d67bb38330b71b0
+
+% 1 1 0 112b34bc27b8b8d919ffb350879d5a10
+
+@ 0 1 0 07b3925c8c4876211456174832465e14
++ ### 4. 기존 어휘만 사용할 것
+
+@ 0 4 0 148463d6936ddb4809333963efda160a
++ 이름은 자신이 선택하는 타입이나 용어를 재사용하므로, import와 그 import가 가능하게 하는 선언이 같은
++ 단어로 읽힙니다. `cancelProbate`는 `Probate`를 선택하고, `taiChronometry`는 `Tai` 시간 축을 선택하며,
++ `offHeapCloak`은 `OffHeapCloak`입니다. 이름은 Soundness의 다른 어디에도 나오지 않는 용어를 결코 새로
++ 만들지 않습니다.
+
+@ 0 6 0 1d01aa31e48507ce03a8405d7839ef3b
++ `default`, `standard`, `basic`, `simple`은 선택을 나타내는 단어가 아닙니다. 이 단어들은 선택이 무엇인지가
++ 아니라 흔하다는 것을 말할 뿐입니다. `indentedCssFormatting`, `thickTableStyle`,
++ `timestampedLogFormat`은 각각 자신이 하는 일을 말하지만, `standardCssFormatting`은 누군가 그것을
++ 선호했다는 것만 말했습니다. 예외는 그런 단어가 타입 자체의 이름*인* 경우입니다(`standardKeyboard`는
++ `Keyboard.Standard`를 선택하고, RFC 4648 알파벳은 명세에서 "standard"라고 불립니다).
+
+@ 0 3 0 185ee7b38a735328155971d2bb2e0865
++ 숫자는 선택의 일부일 때만 이름에 들어갑니다(`sha256Signature`, `xterm256Termcap`,
++ `iso8601DateFormat`). 두 given을 구별하려고 숫자를 넣지는 않습니다(`populatedEquality2`).
+
+@ 0 1 0 1222d32e4eafb4390a22acdc9405b0f5
++ ### 5. 백엔드를 위한 출처 단어
+
+@ 0 2 0 01cf2ca4b294bd9f0bb9fafbcc4d9b6b
++ 선택이 *어떤 구현인가*일 때, 선택 단어는 그 구현이 어디서 오는지를 지정합니다. 출처마다 한 단어를
++ 쓰며, 어디서나 같은 방식으로 씁니다:
+
+% 2 1 0 0e78d680688a73f21d8eb2294144d910
+
+@ 0 6 0 09aaa2d07b69dbc00e1f44fcc9a6c2fc
++ column  출처
++ column  단어
++ column  예
++ row  Java 모듈  모듈의 이름  `javaBaseFilesystem`, `javaBaseSockets`, `javaNetHttp`, `jdkHttpserver`
++ row  WASI 인터페이스  `wasi` + 인터페이스  `wasiFilesystem` (`wasi:filesystem`), `wasiHttp`, `wasiSockets`
++ row  libc/POSIX 위의 Scala Native  `scalaNative`  `scalaNativeFilesystem`, `scalaNativeSockets`
+
+% 0 1 0 11ff93a2626c5475196a1ec38fb9a402
+
+@ 0 2 0 147eb58ae6b3d21f16ec165eb76e051d
++ row  Soundness 자체의 순수 Scala 코드  `soundness`  `soundnessHttp`, `soundnessHttpd`, `soundnessProvider`
++ row  제3자  그 자신의 이름  `opensslProvider`, `re2`, `resendCourier`
+
+% 1 1 0 18e70806ffec447e0648d309f51e03fa
+
+@ 0 7 0 012bc4a5855a31ed1bdfdf174c45ec9e
++ Java 모듈 이름을 쓰는 것은 `requires` 절이 지정하는 것이 모듈이기 때문입니다. Soundness는 모듈마다
++ 어떤 Java 모듈에 의존하는지 선언하려 하며, Java 기반 구현을 선택하는 given은 자신이 어느 모듈을
++ 사용하는지 밝혀야 합니다. 대부분은 `java.base`가 제공하므로 `javaBase…`가 흔한 경우입니다. 두
++ `java.base` 선택이 다를 때는 이름이 어떻게 다른지를 말합니다(`fileDescriptorStdio`는 프로세스 파일
++ 기술자를 감싸고, `javaLangSystemStdio`는 `java.lang.System`의 재지정 가능한 스트림을 감쌉니다).
+
+@ 0 6 0 0da981de98dd37100aea8eb67ae8735e
++ 출처처럼 보이지만 출처가 아닌 것이 두 가지 있습니다. 대표로 채택된 Java *타입*은 Soundness의 다른
++ 곳에서 이미 갖고 있는 타입 경로 이름을 유지합니다(`javaNioPath`, `javaUtilDate`, `javaNetUrl`). 그
++ 경우 선택은 모듈이 아니라 타입입니다. 그리고 Java 자체의 개념 단어는 출처가 아니라 개념을 지정할 때
++ Java의 것으로 남습니다. `platformThreads`와 `virtualThreads`는 플랫폼 스레드와 가상 스레드이고,
++ `systemClassloader`와 `platformClassloader`는 그 로더들에 대한 JDK의 이름입니다.
+
+@ 0 2 0 0284a2480e82b21705b86d0184c54b07
++ `native`는 결코 단독으로 나타나지 않습니다. 이 단어는 시기에 따라 Scala Native, JDK의
++ `WatchService`, Soundness 자체의 HTTP 스택을 뜻했으며, 이는 세 개나 많은 의미입니다.
+
+@ 0 1 0 16ed697ccf8f543712f5321b4b87ea0d
++ ### 6. 최상위 고아는 라이브러리를 따라 이름을 지음
+
+@ 0 5 0 1ec5581f3b49bc84166c7364961f1863
++ 동반 객체에 있을 수 없는 given(대상이 다른 곳에 소유되어 있거나, 유니언 또는 별칭이거나,
++ 라이브러리가 플랫폼 중립적인 타입의 플랫폼 컴포넌트인 경우)은 라이브러리의 최상위 수준에 남으며,
++ 용도로 한정한 이름을 갖습니다: `tarPathOpenable`, `terminalStdio`, `collationComparable`. 이름 없는
++ given은 선택적으로 import하거나 모호성을 해소할 수 없으므로 결코 익명이 아니며, 맨 일반 단어도 결코
++ 아닙니다.
+
+@ 0 1 0 0e16d20ec40e4f520f7723d987bab54f
++ ## 접미사 없이 승인된 것
+
+@ 0 2 0 0531d653b29a96ff00cf534943d010d5
++ 다음은 선택이 이미 역할을 지정하므로 규칙 2를 통과하며, 아무도 다시 논쟁하지 않도록 나열해 둡니다:
+
+% 2 1 0 07774e4b6ccf388e0403c5af7d9bbb95
+
+@ 0 4 0 093e8fede7284d1311fe26aa6dc5546a
++ column  계열
++ column  승인된 멤버
++ row  `sortingAlgorithms`  전부
++ row  `alphabets`  전부
+
+% 0 1 0 0df41455002774cb0dbef724a949e8fe
+
+% 0 1 0 0befcb494045d6a505622c4e02a4fb09
+
+% 0 1 0 13b7dac1ada084b515f4a2ac1ca9933c
+
+% 0 1 0 089be0668036df01187f0f05e02fa8b9
+
+@ 0 1 0 09fcc98a30b78b9314ea16d43c6a0119
++ row  `endianness`  전부
+
+% 0 1 0 155393a15a33208a15d5762e6b004d05
+
+@ 0 6 0 1b664aad9e5215701279428942ad0070
++ row  `currencies`  `Usd`… (ISO 코드, 용어로 사용)
++ row  `strategies`  전부
++ row  `calendars`  전부
++ row  `highlighting`  전부
++ row  `caseSensitivity`  전부
++ row  `dysasymptotics`  전부
+
+% 0 1 0 0eb34f125b24256b1b953c1f063028a8
+
+% 1 1 0 09221ec3b58b232b106041b1a37e86ee
+
+@ 0 1 0 1c16794117f821210e2672db11bd501e
++ ## 검사
+
+@ 0 4 0 057e2082369756c409f09ad69e2ce33a
++ `make build`는 `etc/check-given-uniqueness.py`를 실행합니다. 이 스크립트는 라이브러리의 모든 선택
++ 패키지와 그 `soundness_*` export 반영본을 읽고, 이름이 중복되거나 반영되지 않은 계열이 있으면
++ 실패합니다. 새 고아 given은 사용자가 충돌을 만날 때가 아니라 추가될 때 네임스페이스 전체에 대해
++ 검사됩니다.

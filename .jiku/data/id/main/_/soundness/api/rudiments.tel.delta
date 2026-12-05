@@ -1,0 +1,81 @@
+jiku 2 language
+
+@ 0 8 0 19803c99919dc73e18ceee5bf7734b15
++ entry .to   mengonversi koleksi ke bentuk yang diminta: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
++     `xs.to[Form]` melewati instans `Convertible` dari receiver ke bentuk itu, yang dapat berupa
++     tipe sebenarnya atau konstruktor yang belum diaplikasikan; setiap `Traversable` memiliki
++     instans untuk koleksi-koleksi, dan `Text` dikonversi menjadi koleksi `Char`. Overload kedua
++     mengonversi tuple menjadi case class: `(t"Hamlet", 30).to[Person]`, melalui
++     `Mirror.ProductOf`. Bersifat transparent, sehingga hasilnya diaplikasikan sepenuhnya di
++     lokasi pemanggilan; bila tidak ada tipe yang diharapkan yang menetapkannya, konstruktor
++     telanjang dapat dibiarkan belum diaplikasikan, dan bentuk factory berkurung `xs.to(List)`
++     menjadi cadangannya di sana.
+
+@ 0 3 0 0a257113605d4d23186effe38b07891e
++ entry .establish   nilai pada sebuah kunci map mutabel, dihitung dan disimpan jika belum ada
++     `map.establish(key)(compute)` pada `scala.collection.mutable.Map` adalah
++     `getOrElseUpdate`: idiom memoisasi, dengan nama yang menyatakan bahwa entri itu ditetapkan
++     sekali.
+
+@ 0 6 0 1e6647e57e505709140ffb119d125c0a
++       Setiap sel dibaca dengan `apply()`, ditulis dengan `update` (jadi `cell() = v`),
++       dipublikasikan dengan release store, ditukar dengan `swap`, dan di-compare-and-set dengan
++       `replace`. Sel skalar dan `Ref` juga bertransisi dengan `ere` dan `since`: transisi yang
++       sama, yang mengembalikan nilai yang tergeser atau nilai yang dipasang. Sel referensi tidak
++       pernah memerlukan `nn`: `Ref[Optional[x]]` yang memuat `Unset` terbaca sebagai `Unset`,
++       sedangkan memanggil `nn` pada `AtomicReference` mentah akan melempar eksepsi.
+
+@ 0 5 0 15eb73b0270f0f5a15498f2d61ada392
++   entry .apply   `Atomic(initial)`: sel untuk tipe argumennya
++       Di-overload pada `Int`, `Long`, `Boolean` dan tipe lain apa pun, mencerminkan cabang-cabang
++       match type: `Atomic(0)` adalah `Atomic.Int`, `Atomic(t"x")` adalah `Atomic.Ref[Text]`.
++       Argumennya yang menentukan pilihan; jangan berikan argumen tipe.
++   entry .Int   bilangan bulat 32-bit atomik, di atas `AtomicInteger`
+
+@ 0 6 0 047d032087df0f8713a48b82d95c172e
++         `Atomic.Int(initial)` (atau `Atomic.Int()`, dimulai dari nol) membuatnya. Pembacaan
++         berupa `count()`, penulisan `count() = n`. Transisi `ere` dan `since` mengenali bentuk
++         lambda pada waktu kompilasi: `_ + 1` menjadi `getAndIncrement`/`incrementAndGet`,
++         `_ + n` menjadi `getAndAdd`/`addAndGet`, `_ - 1` dan `_ - n` menjadi kembaran
++         pengurangnya, sebuah konstanta menjadi `getAndSet`, dan bentuk lain apa pun menjadi loop
++         percobaan ulang compare-and-set dengan badan transisi di-inline ke dalamnya. Tidak ada
++         alokasi dalam kasus mana pun.
+
+@ 0 7 0 0f208376b254f4851b5997aab5dafd84
++       Tidak untuk dipakai langsung. Masing-masing dari `int`, `long`, `bool` dan `ref` memeriksa
++       pohon lambda transisi dan menghasilkan intrinsik JDK untuk bentuk yang dikenali (`_ + 1`,
++       `_ + n`, `_ - n`, sebuah konstanta) atau loop compare-and-set jika tidak.
++   entry .int   makro transisi untuk `Atomic.Int`
++   entry .long   makro transisi untuk `Atomic.Long`
++   entry .bool   makro transisi untuk `Atomic.Bool`
++   entry .ref   makro transisi untuk `Atomic.Ref`
+
+@ 0 6 0 1b52d572e6ffbc6f151cb9242dc91199
++ entry .confine   `xs.confine(index)`: memeriksa indeks terhadap sebuah nilai dan mengembalikannya dalam keadaan ber-brand ke nilai itu
++     Menghasilkan `Optional[Operand in xs.type]`: `Unset` jika indeks itu tidak terdefinisi, dan
++     jika tidak, indeks itu sendiri beserta bukti bahwa ia berada dalam jangkauan untuk `xs`,
++     sehingga `xs(i)` berikutnya langsung dan tidak melakukan pemeriksaan kedua. Ini
++     menggeneralisasi `within` milik denominative (untuk ordinal) ke tipe indeks apa pun,
++     termasuk kunci map. Bersifat sound untuk receiver imutabel pada path yang stabil. Tersedia dalam
++     pustaka `concordance`.
+
+@ 0 9 0 089e6915eef6704e0d30a95499514d7c
++ entry .collect   `Array.collect[element](hint)(scribe => …)`: larik berisi tepat apa yang ditambahkan sebuah blok
++     Ekstensi pada objek pendamping `Array`, tersedia dalam pustaka `concordance`: pemberi
++     pinjaman yang dapat tumbuh, untuk hasil yang panjangnya tidak diketahui sebelumnya — yang
++     dulu di mana-mana dipenuhi dengan `java.io.ByteArrayOutputStream`, tanpa sinkronisasinya,
++     `IOException`-nya yang mustahil, ataupun salinan yang dibuat `toByteArray` pada setiap
++     panggilan. Scribe dimulai dengan `hint` elemen (minimal 16), berlipat dua sesuai kebutuhan
++     `append`, dan hasilnya dibekukan tanpa salinan bila buffer terisi tepat penuh. Lambda tidak
++     menerima bentangan ber-brand, karena tidak ada bentangan tetap untuk di-brand: scribe tanpa
++     ukuran ditulisi melalui `append` dan `place`. Tidak diekspor ke payung:
++     `import rudiments.collect`.
+
+@ 0 7 0 14f499e40b66f7cd0418a31f9fdd6d33
++       Tidak untuk dipakai langsung. `read` diekspansi oleh `apply` pada
++       `Array[element] & Sized[n]`: makro ini mengenali ordinal literal — literal `Int` melalui
++       `z`, atau salah satu ordinal bernama `Prim` sampai `Sept` — dalam pohon yang di-inline,
++       membandingkannya dengan `n`, dan menghasilkan pembacaan langsung atau galat kompilasi
++       _the ordinal i is beyond the array's proven length of n_; ordinal variabel dihasilkan
++       sebagai pembacaan `Optional` yang diperiksa. Tersedia dalam pustaka `concordance`.
++   entry .read   makronya: ordinal literal yang diperiksa terhadap panjang yang terbukti saat kode dikompilasi

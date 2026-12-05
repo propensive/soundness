@@ -1,0 +1,90 @@
+jiku 2 language
+
+@ 0 11 0 072a024119b770ae1336e2dc3698d53a
++   entry #fullClass   nama lengkap kelas galat, sebagai segmen-segmennya
++   entry #className   nama sederhana kelas galat
++   entry #component   segmen pertama nama kelas: pustaka yang mendefinisikannya
++       Segmen pertama nama lengkap kelas, yang bagi galat Soundness adalah paket tingkat atas.
++       Stack trace menyebutkannya bersama kelas galat, untuk menyatakan dari mana galat itu
++       berasal; tidak ada pesan yang diberi awalan dengannya.
++   entry #errorCode   kode sebagai teks, `↯/s.25.1` atau `↯/s.25.1.2`; kosong untuk galat tanpa nomor
++   entry #colourCode   kode sebagai `↯/s.25.1.2`, dengan warna ANSI; kosong untuk galat tanpa nomor
++   entry #labelled   pesan dengan awalan kodenya: `↯/s.25.1.2 message`
++       Hanya pesannya ketika galat tidak memiliki nomor. Inilah yang dilaporkan `HaltTactic`
++       ketika sebuah galat menjadi galat kompilasi.
+
+@ 0 18 0 0d50cb3388f0a9f21040f3eb3453c797
++   entry .Soundness   huruf yang dipakai kode bolt untuk menamai Soundness, `s`
++   entry .Uncoded   kode untuk diagnostik yang tidak memiliki kode
++   entry .prefix   kode yang mengawali sebuah teks, berkurung atau tidak, dan berapa karakter yang ditempatinya
++       `Uncoded` dan nol jika teks tidak diawali dengan kode. Hitungannya mencakup spasi yang
++       mengikuti kode, sehingga membuang karakter sebanyak itu menyisakan pesannya.
++   entry .parse   kode yang membentuk sebuah teks; `Uncoded` jika teks itu bukan tepat sebuah kode
++   entry #project   huruf proyek
++   entry #subdivision   nomor bagian proyek: bagi Soundness, nomor pustaka
++   entry #error   nomor galat di dalam subdivisi
++   entry #variant   nomor varian galat, atau 0
++   entry #site   nomor situs tempat galat dilaporkan, atau 0
++   entry #cause   kode yang menjadi alasan galat ini dilaporkan, atau `null`
++   entry #coded   apakah ini memang sebuah kode: false hanya untuk `Uncoded`
++   entry #carrier   galat yang dilaporkan, tanpa penyebabnya
++   entry #carrying   kode ini yang membawa kode lain, yang ditempatkan paling dalam pada kode majemuk
++   entry #text   kode sebagaimana ditulis, `↯/s.25.1.2`; kosong untuk `Uncoded`
++   entry #label   kode sebagaimana ditulis sebelum sebuah pesan: `#text`, tanpa kurung siku
++   entry #colorLabel   kode dengan warna ANSI
+
+@ 0 25 0 0caa393d471c2358092a80d3848f8a7a
++   entry .apply   pesan berupa satu teks literal
++       `Message(text)` adalah pesan tanpa bagian tertanam. Overload `Message[tuple]
++       (messages, done)` adalah helper inline yang dipakai makro `m"…"` untuk mengonversi tuple
++       substitusi melalui instans `Communicable` masing-masing; ia bukan untuk penggunaan
++       langsung.
++   entry .communicable   sebuah `Message` diinterpolasi ke dalam pesan lain sebagai dirinya sendiri
++       Berada di objek pendamping milik `Message` sendiri agar berada dalam cakupan implisit untuk
++       `Message is Transcribable to Message`, yang memungkinkan sebuah logger mencatat pesan
++       polos.
++   entry #texts   potongan-potongan literal, satu lebih banyak daripada bagian tertanam; teks kosong di tempat bagian-bagian bersentuhan
++   entry #messages   bagian-bagian yang tertanam, secara berurutan
++   entry #+   `left + right`: penggabungan, dengan teks-teks di sambungannya dilebur menjadi satu potongan
++   entry #segments   pesan sebagai satu list datar berisi teks dan bagiannya, diselang-seling
++   entry #fold   menampilkan pesan secara depth-first, dengan fungsi yang menerima setiap teks beserta tingkat kedalamannya
++       `message.fold(initial)((accumulator, text, level) => …)`: setiap potongan literal dari
++       pesan dan dari bagian-bagiannya, dalam urutan baca, beserta kedalaman tempat ia tertanam
++       (0 untuk tingkat teratas). `#text` dan `#colorText` adalah fold.
++   entry #text   pesan yang diratakan menjadi teks polos, dengan literal multibaris dibuka bungkusnya
++       Baris-baris dari `m"""…"""` bertanda kutip tiga dipangkas dan digabungkan dengan spasi
++       tunggal, dan baris kosong menjadi baris baru, sehingga sebuah pesan boleh ditata melintasi
++       beberapa baris dalam kode sumber tanpa tata letak itu sampai ke pembaca.
++   entry #colorText   pesan sebagai teks terminal, bagian tertanam dalam huruf miring dan bagian yang lebih dalam dalam huruf miring tebal
++       Hanya gaya ANSI — tanpa warna, meskipun namanya demikian — dengan kedalaman 1 dalam huruf
++       miring dan kedalaman 2 atau lebih dalam huruf miring tebal. `halt` milik makro
++       menggunakannya ketika pengaturan warna kompiler aktif.
++   entry #unwrap   meruntuhkan string multibaris: baris dipangkas dan digabungkan dengan spasi, baris kosong menjadi baris baru
++       Normalisasi yang diterapkan `#text`; publik agar sebuah penampil dapat menerapkan aturan
++       yang sama pada sebuah literal.
+
+@ 0 5 0 0d905f6bb5b4ee8c18079002b725cb78
++ entry .halt   melaporkan galat kompilasi dari sebuah makro dan membatalkan ekspansi
++     Untuk implementasi makro, dengan `Quotes` dalam cakupan. `halt(message)` melaporkan teks
++     `Message` itu (berwarna, melalui `Message#colorText`, ketika pengaturan `-color` kompiler
++     aktif) dengan `report.errorAndAbort`; `halt(message, position)` melampirkan sebuah posisi.
++     Overload bernomor memberi awalan pada diagnostik berupa kode galat sebagai
+
+@ 0 6 0 1d404b3ebf4c095e0bf821ba1e0aabe1
++       Aturan escape yang dipakai bersama oleh `m"…"` dan interpolator lain, sebagai fungsi waktu
++       eksekusi untuk parser yang menjumpai escape dalam inputnya. `escape(text)` mendekode setiap
++       escape dalam sebuah teks; `standardEscape` adalah satu langkah dari perulangan itu. Escape
++       yang dikenali adalah `\\`, `\n`, `\r`, `\f`, `\b`, `\t`, `\e`, `\"`, `\'`, dan `\uXXXX`.
++       Fungsi-fungsi ini melempar `TextEscapes.Error` sebagai checked exception (`throws`, bukan
++       `raises`), sehingga pemanggil memerlukan `CanThrow[TextEscapes.Error]` atau
++       `unsafeExceptions.canThrowAny` dalam cakupan.
+
+@ 0 8 0 1d1e41982ca43d1b142913421323e9d3
++   entry .standardEscape   mendekode satu karakter pada sebuah posisi: karakternya (atau -1), posisi berikutnya, dan apakah sebuah escape sedang terbuka
++       `standardEscape(text, cursor, escaping)` membaca karakter pada `cursor` dalam keadaan yang
++       dinyatakan `escaping`, lalu mengembalikan karakter yang didekode (`-1` ketika karakter itu
++       membuka escape dan tidak menghasilkan apa pun), posisi untuk melanjutkan, dan keadaan baru.
++   entry .escape   mendekode setiap escape dalam sebuah teks
++       Melempar `TextEscapes.Error` untuk escape yang tidak dikenali, sequence `\u` yang tidak
++       lengkap, atau teks yang berakhir dengan backslash tunggal.
++   entry .Error   dimunculkan ketika sebuah escape sequence tidak sah

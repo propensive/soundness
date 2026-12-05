@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 6 0 09ddb6fad09838ff1f191f21007b7f55
++ entry .LaneDagStyles   `LaneDagDiagram.Style`과 `LaneDagDiagram.TextualStyle`을 담는 트레이트
++   detail
++       `object LaneDagDiagram extends LaneDagStyles`이므로, 여기에 선언된 두 타입은 컴패니언을
++       통해 `LaneDagDiagram.Style`과 `LaneDagDiagram.TextualStyle`로 닿습니다.
++
++   entry #Style   `LaneDagDiagram`이나 `LayeredDagDiagram`의 행을 렌더링하는 타입클래스
+
+@ 0 4 0 1431e71108c5911a11f879f4a8ce3024
++     entry #serialize   행의 타일, 열별 글리프, 열 너비, 선택적 레이블을 한 줄로
++     entry #width   열의 크기를 정하기 위한 글리프의 화면 너비
++
++   entry #TextualStyle   텍스트 열네 조각으로 만든, 모든 `Textual` 줄 타입에 대한 `LaneDagDiagram.Style`

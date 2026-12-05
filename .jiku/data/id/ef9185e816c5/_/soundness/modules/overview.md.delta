@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 24 0 0f562654197a36910ff59a172d566028
++ - [Alamat jaringan](network-addresses.md) — URL, nama host, alamat IP dan port
++ - [Socket](sockets.md) — melayani, klien, TLS dan percakapan
++ - [Klien HTTP](http-client.md) — permintaan, header, body dan sesi
++ - [Server HTTP](http-server.md) — server, respons, WebSocket dan HTTP/2
++ - [HTTPS otomatis](automatic-https.md) — sertifikat yang diperoleh dan diperbarui dari otoritas ACME
++ - [RPC](rpc.md) — antarmuka di atas JSON-RPC, gRPC dan server-sent events
++ - [Email](email.md) — menyusun dan mengirim
++ - [OAuth 2](oauth.md) — token dan kredensial
++ - [OpenAPI](openapi.md) — klien bertipe dari sebuah dokumen
++ - [Penemuan layanan](service-discovery.md) — mengiklankan dan menjelajahi layanan
++ - [Otomasi web](web-automation.md) — mengendalikan peramban
++ - [HTML](html.md) — membangun, memeriksa, menampilkan dan mengurai HTML
++ - [Halaman web](pages.md) — halaman utuh dari arketipe
++ - [DOM peramban](dom.md) — skrip bertipe untuk halaman
++ - [CSS](css.md) — menulis, memvalidasi dan menampilkan stylesheet
++ - [Formulir](forms.md) — menampilkan dan menangani formulir
++ - [SVG](svg.md) — bentuk, path, transformasi dan dokumen
++ - [Grafik](charts.md) — seri, jenis grafik dan penampilan
++ - [Penempatan label](label-placement.md) — keterangan yang menghindari rintangannya
++ - [Citra](images.md) — piksel, kanvas dan konversi
++ - [Audio](audio.md) — membaca, menulis, merekam dan memutar
++ - [Fon](fonts.md) — memuat, mengukur dan membuat subset
++ - [PDF](pdf.md) — membuat, membaca dan menyunting dokumen
++ - [Markup matematis](mathematical-markup.md) — pohon MathML

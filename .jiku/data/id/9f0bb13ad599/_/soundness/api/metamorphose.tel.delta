@@ -1,0 +1,80 @@
+jiku 2 language
+
+@ 0 1 0 156914880018765e15b73637402051e7
++ info   permutasi sebagai penataan ulang yang dapat dibalik, disimpan secara ringkas sebagai tabel inversi berbasis faktorial
+
+@ 0 7 0 0b0b3fa346652b010b400ba0e2dc5136
++     Secara internal, sebuah permutasi adalah
++     [tabel inversi](https://en.wikipedia.org/wiki/Inversion_(discrete_mathematics))-nya
++     yang ditulis dalam sistem bilangan faktorial, sebuah `Factoradic`: satu bilangan bulat yang
++     mengidentifikasinya secara unik, sehingga permutasi ringkas untuk disimpan dan dienumerasi,
++     dan `Permutation.bySize(n)` mencantumkan seluruh `n!` permutasi secara berurutan. Permutasi
++     atas *n* elemen membutuhkan O(*n* log *n*) bit, batas minimum menurut teori informasi.
++     `Factorial` menyediakan faktorial yang menjadi dasar pengodean ini.
+
+@ 0 1 0 1d26461196f23b53060f7a77f7f68e42
++ entry .Permutation   penataan ulang sebuah urutan yang dapat dibalik, disimpan sebagai tabel inversi faktoradiknya
+
+% 0 1 0 12f1691e82eb607a119924e35c1f9b25
+
+% 0 3 0 191ec179f21eac24041f768279364dba
+
+@ 0 7 0 15bf6ad78c4a6277137f8ef993e37197
++       Jika diterapkan pada sebuah list, ia menata ulang elemen-elemennya (`#apply`); `#inverse`
++       membatalkannya. Sebuah permutasi tidak mencatat panjang asal pembuatannya, hanya
++       posisi-posisi awal yang ditata ulangnya, yaitu `#extent`-nya: identitas berukuran berapa
++       pun adalah `Permutation(Factoradic(0))`, dan `Permutation(Sequence(0, 2, 1))` sama dengan
++       `Permutation(Sequence(0, 2, 1, 3, 4))`. Ia adalah permutasi atas bilangan asli yang
++       memindahkan sejumlah berhingga di antaranya. Jika diterapkan pada list yang lebih
++       panjang, ia menata ulang `#extent` elemen pertama dan membiarkan sisanya di tempat.
+
+@ 0 7 0 08ed4a3c660057b10b95c9bf61d76dd5
++         column  Kode
++         column  Pesan
++         column  Catatan
++         row  `BaseRange(value, base)`  1  _the value `value` is too large for its positional base `base`_  sebuah digit yang diberikan ke `Factoradic(List(…))` tidak lebih kecil dari basis posisinya
++         row  `DuplicateIndex(index, element)`  2  _the index `index` was duplicated at `element`_  `Permutation(Sequence(…))` menjumpai sebuah indeks untuk kedua kalinya; `element` adalah posisi tempat indeks itu muncul kembali
++         row  `InvalidIndex(last, max)`  3  _the index `last` appears, but every index should be in the range 0-`max`_  sebuah indeks yang diberikan ke `Permutation(Sequence(…))` bernilai negatif atau tidak lebih kecil dari panjang urutan
++         row  `TooShort(length, min)`  4  _the input, of size `length`, is too short for the permutation of size `min`_  `Permutation#apply` diberi list yang lebih pendek daripada bentangan permutasi itu
+
+@ 0 23 0 0231e4924be1658c1bc45d381f39ea72
++           Sebuah enumerasi `BaseRange`, `DuplicateIndex`, `InvalidIndex`, dan `TooShort`,
++           masing-masing dengan nilai-nilai yang disebutkan pesannya; lihat `Permutation.Error`
++           untuk kapan masing-masing dimunculkan. Setiap case memiliki `#number`, 1 hingga 4,
++           yaitu kode sekunder galat itu.
++       entry #number   kode galat sekunder dari alasan itu, 1 hingga 4
++     entry .communicable   menampilkan setiap `Permutation.Error.Reason` sebagai pesan
++     entry #reason   mengapa permutasi itu tidak dapat dibuat atau diterapkan
++   entry #factoradic   bilangan permutasi itu, dalam sistem bilangan faktorial
++   entry #extent   berapa banyak posisi awal yang ditata ulang permutasi itu: satu lebih banyak daripada posisi terakhir yang dipindahkannya
++       Nol untuk identitas. Setiap posisi mulai dari `#extent` dan seterusnya tetap.
++   entry #inversions   tabel inversi: untuk setiap posisi, berapa banyak posisi sebelumnya yang memuat indeks lebih besar
++       Satu entri untuk setiap posisi dari `#extent` posisi pertama, secara berurutan. Entri
++       untuk posisi *i* paling besar *i*, sehingga ia adalah sebuah digit dalam basis *i* + 1:
++       inilah digit-digit `#factoradic`, yang paling tidak signifikan lebih dulu. Posisi yang
++       tetap di tempat setelah setiap posisi yang dipindahkan tidak memiliki indeks yang lebih
++       besar sebelumnya, itulah sebabnya posisi tetap di bagian akhir tidak menambahkan apa pun
++       pada bilangan itu.
++   entry #expansion   indeks-indeks yang telah diurutkan ulang: permutasi itu diterapkan pada `0` hingga `extent - 1`
++       Indeks-indeks yang diberikan ke `.apply`, hingga indeks terakhir yang berpindah: untuk
++       `Permutation(Sequence(3, 1, 4, 2, 0, 5))`, `List(3, 1, 4, 2, 0)`. Panjangnya sama dengan
++       `#extent`, sehingga ia menghilangkan indeks-indeks di bagian akhir yang dibiarkan
++       permutasi itu tetap di tempat.
++   entry #apply   menata ulang sebuah list, atau memberikan indeks asal elemen untuk satu posisi
++       `permutation(list)` menata ulang list yang setidaknya sepanjang `#extent`, dan
++       memunculkan `Permutation.Error` dengan `TooShort` jika tidak; list yang lebih panjang
++       ditata ulang `#extent` elemen pertamanya dan sisanya tetap di tempat.
+
+@ 0 1 0 01cf5a1c79149f4814f8f1324782e4d9
++ entry .Factoradic   bilangan bulat non-negatif dalam sistem bilangan faktorial, sebagaimana tabel inversi ditulis
+
+@ 0 9 0 09b0fffac4d2358314803651c90f4b7a
++   entry .apply   faktoradik dari digit-digitnya, yang paling signifikan lebih dulu, masing-masing diperiksa agar di bawah basisnya
++       Digit terakhir memiliki basis 1, sehingga harus 0; digit sebelumnya basis 2, dan
++       seterusnya. Digit yang tidak lebih kecil dari basisnya memunculkan `Permutation.Error`
++       dengan `BaseRange`, sehingga ia memerlukan `Tactic[Permutation.Error]`. Konstruktor case
++       class `Factoradic(number)` menerima `BigInt` secara langsung.
++   entry #number   bilangan bulat itu, sebagai `BigInt`
++   entry #expand   digit-digit bilangan itu, yang paling signifikan lebih dulu, tanpa nol di depan
++       `Factoradic(0).expand` adalah `Nil`; selain itu, list berakhir dengan digit satuan yang
++       selalu nol. Jika dibalik, inilah `#inversions` sebuah permutasi.

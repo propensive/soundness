@@ -1,0 +1,453 @@
+jiku 2 language
+
+@ 0 16 0 13e22056b4a2d0e1198d61f81d27ab8b
++     - 형태는 타입에 있습니다. `Series[x, y]`는 이름 붙은 점들의 나열이며, 그 가로축 타입이
++       축을 결정합니다. `Text`, 열거형, `Chart.Category`는 `Categorical`이고, 수,
++       `Duration`, `Instant`, 모든 `Quantity`는 `Continuous`입니다. `Samples[y]`는 원시
++       측정값, `Chart.Estimate`는 구간을 가진 값, `Noted`는 메모를 가진 값이며, `Weighted`이고
++       `Progressive`인 노드들의 `Dag`는 의존성 그래프입니다.
++     - 종류는 값(`Bars()`, `StackedBars()`, `Lines()`, `Scatter()`, `Pie()`,
++       `Histogram()`, `Boxes()`, `Annulus()`)이며, `data.chart(kind)`는 그 종류가 데이터의
++       형태를 그릴 수 있다고 `Plottable` 인스턴스가 말하는 곳에서만 컴파일됩니다. 세 계열의
++       원 그래프나 범주 레이블을 지나는 선은 컴파일 오류입니다.
++     - 맞춤, 즉 각 축의 범위, 변환, 눈금은 축의 값 타입을 키로 삼는 `Calibration`이 고르며,
++       스코프 given, `calibrations`에서의 임포트, 또는 종류에 넘기는 인자가 이를
++       재정의합니다. 결과는 `Scale`이나 `Bands`로, 평범한 데이터이며, 그래서 차트는 새
++       데이터가 여전히 축에 맞는지를 판단할 수 있습니다.
++     - 스타일은 `Chart.Style` 값(기본값은 `Chart.Standard`)으로, 그려지는 모든 구성 요소에
++       대한 메서드, 역할로 이름 붙인 색들의 `ChartPalette`, 그리고 레이아웃을 위해 텍스트를
++       측정하는 `FontMetric`을 가집니다.
+
+@ 0 15 0 0b4d606da576c8551e93c8470c9d5c62
++         레이블의 고정점 `#point`와, 텍스트를 그 점의 올바른 쪽에 놓는 `Lettering.Anchor` 및
++         `Lettering.Baseline`입니다. `Chart.Cartesian#tickLabel`, `#pointLabel`,
++         `Pie.Style#wedgeLabel`이 이를 받습니다. 레이블은 충돌을 피하려고 점의 다른 쪽으로,
++         또는 지시선과 함께 점에서 떨어진 곳으로 옮겨졌을 수 있으므로 위치는 cartouche가
++         고릅니다. 스타일은 텍스트를 `at.point`에 `at.anchor`와 `at.baseline`으로 그리며,
++         점에는 자신만의 변환을 적용합니다.
++     entry .of   배치된 cartouche `Caption.Position`에 대한 고정 방식
++         점의 동쪽에 놓이는 텍스트는 그 점에서 시작하고 세로로는 그 점에 가운데 맞춤되며,
++         서쪽의 텍스트는 그 점에서 끝납니다. 북쪽의 텍스트는 그 점 위에 앉고(알파벳 기준선)
++         남쪽의 텍스트는 그 점에 매달립니다. 대각선 방향의 부착은 둘을 조합하며, `Center`는
++         가로세로 모두 가운데입니다.
++     entry #point   고정점, 그림의 좌표로 나타냄
++     entry #anchor   `text-anchor`: 점이 텍스트의 시작인지, 가운데인지, 끝인지
++     entry #baseline   `dominant-baseline`: 글리프의 어느 선이 점 위에 놓이는지
++   entry .Style   모든 차트 종류가 공유하는 것: 캔버스, 글꼴, 범례, 그리고 공통 구성 요소를 그리는 방식
+
+@ 0 31 0 1eb75621d0b7e1eb0853c30537c1bf8b
++     entry .standard   임포트가 없을 때의 기본 스타일: `Chart.Standard()`
++         컴패니언 given이므로, 어휘적 스코프에 있는 어떤 `Chart.Standard`(또는 다른 스타일)
++         given도 이보다 우선합니다.
++     entry #width   그림의 너비, 픽셀 단위
++     entry #height   그림의 높이, 픽셀 단위
++     entry #inset   그림의 가장자리와 그려지는 모든 것 사이의 여백, 픽셀 단위
++     entry #font   모든 텍스트 런을 조판하는 글꼴, `Font in Web`
++     entry #fontSize   글자 크기, 픽셀 단위로, 구성 요소 사이의 간격이 여기서 파생됨
++     entry #legend   범례가 놓이는 곳, `Chart.Legend`
++     entry #gap   구성 요소 사이 간격의 단위: 글꼴 크기의 10분의 4
++     entry #fontStyle   한 색으로 칠한 텍스트 런의 CSS: `font-size`와 `fill`
++         페이스 자체는 여기에 없으며, 레터링의 `font`입니다. 재정의는 자간이나 굵기 같은
++         속성을 추가할 수 있습니다.
++     entry #lettering   텍스트 한 런을 한 점에 배치함: 모든 레이블, 제목, 범례 항목이 여기를 거침
++         위치에 고정 방식, 기준선, 색의 `#fontStyle`, 스타일의 `#font`, 그리고 모든 변환을
++         적용한 savagery `Lettering`을 만듭니다. 이를 재정의하면 차트의 모든 텍스트 스타일이
++         한 번에 바뀌며, 더 구체적인 훅들(`tickLabel`, `legendLabel`, …)이 이를 호출합니다.
++     entry #backdrop   모든 것 뒤의 도형: 팔레트의 배경색으로 칠한 사각형
++         `backdrop` 부분으로서 가장 먼저 그려지므로, 어두운 팔레트의 글자가 페이지의 흰
++         바탕 위에 놓이지 않습니다. 투명한 차트를 원하면 `Nil`을 반환하도록 재정의하십시오.
++     entry #legendLineHeight   범례 항목 하나의 높이: 글꼴 크기의 1.6배
++     entry #swatchSize   범례 색상 견본의 한 변: 글꼴 크기
++     entry #swatch   범례 항목 이름 옆의 색 표본: 기본적으로 채워진 정사각형
++         색상 견본의 왼쪽 위 모서리, 계열의 색, 그리고 그 인덱스를 받으므로, 스타일은 어떤
++         계열에는 선 표본을, 다른 계열에는 상자를 그릴 수 있습니다.
++     entry #legendLabel   범례 항목의 이름, 색상 견본의 오른쪽에 배치됨
++     entry #leader   자기 점에서 떨어져 옮겨져야 했던 레이블에서 그 점으로 돌아가는 선
++         기본적으로 1픽셀로 그은 꺾은선입니다. 점의 메모나 원 그래프 쐐기의 백분율은 점의
++         모든 쪽이 차 있을 때 지시선과 함께 떨어진 곳으로 옮겨집니다. 이 선의 스타일을
++         바꾸거나 없애려면 이를 재정의하십시오.
++   entry .Cartesian   가로축과 세로축을 가진 모든 차트가 공유하는 것: 축, 격자, 제목, 마커
+
+@ 0 41 0 00ffe8847baa828707377af59d3ff735
++     entry #pitch   눈금 하나가 축을 따라 원하는 공간, 픽셀 단위: 축이 얻는 틱 표시의 수를 정함
++         길이가 `L`인 축에는 `L / pitch`개의 눈금 예산이 주어집니다. 자는 그 안에서 딱
++         떨어지는 간격을 고르며, 그래도 레이블이 겹칠 가로축에는 더 적은 수가 주어집니다.
++     entry #tickLength   틱 표시가 축선 너머로 뻗는 길이, 픽셀 단위
++     entry #grid   주 눈금에 격자선을 그릴지 여부
++     entry #abscissaTitle   가로축의 제목, 또는 그 타입이 제공하는 것을 쓰라는 `Unset`
++         물리량 축에는 타입에서 얻은 차원과 단위로 `distance / m` 같은 제목이 붙습니다.
++         여기서 준 제목은 이름을 대체하되 단위는 유지합니다: `tide height / m`.
++     entry #ordinateTitle   세로축의 제목, 또는 그 타입이 제공하는 것을 쓰라는 `Unset`
++     entry #strokeWidth   계열의 선과 상자 그림 중앙값의 너비, 픽셀 단위
++     entry #markerRadius   점 마커의 반지름, 픽셀 단위
++     entry #axisLine   축의 한쪽 끝에서 다른 쪽 끝까지의 선
++     entry #arrowhead   축의 먼 끝에 놓이는 표시: 기본적으로 아무것도 없음
++     entry #axisBreak   범위가 0을 포함하지 않는 선형 축의 원점 쪽 끝에 놓이는 표시: 기본적으로 아무것도 없음
++         0보다 위에서 시작하거나 0보다 아래에서 끝나는 선형 척도에서만 호출되며, 이는 그렇지
++         않으면 독자가 축이 0에서 시작한다고 여길 수 있는 경우입니다.
++     entry #gridLine   `#grid`가 설정되어 있을 때 주 눈금에서 플롯을 가로지르는 격자선
++     entry #tick   눈금에 놓이는 틱 표시: 가로축에서는 아래로, 세로축에서는 왼쪽으로
++         로그 축의 `2`–`9` 배수처럼 레이블이 없는 보조 눈금이면 `major`는 거짓입니다.
++     entry #tickLabel   배치가 고른 고정 위치에 놓인 눈금의 레이블
++         틱 표시 너머 `tickLength + gap`만큼 떨어져, 가로축이면 아래에, 세로축이면 옆에
++         배치됩니다. 이웃과 겹칠 레이블은 그리지 않고 숨깁니다. 레이블을 회전하거나 옮기는
++         재정의는 레이아웃이 알맞은 공간을 남겨 두도록 `#labelRoom`도 재정의해야 합니다.
++     entry #labelRoom   축의 틱 표시와 레이블이 축선 너머에서 차지하며 레이아웃이 남겨 두는 공간
++         가로축은 틱 표시, 간격, 텍스트 한 줄이고, 세로축은 틱 표시, 간격, 그리고 스코프의
++         `FontMetric`으로 잰 가장 넓은 레이블입니다.
++     entry #titleRoom   축 제목이 차지하는 공간: 글꼴 크기의 1.6배
++     entry #axisTitle   축의 제목: 가로축 가운데의 아래, 또는 세로축 옆에 세워서
++         세로축의 제목은 그림의 왼쪽 가장자리에 놓이며, 그 고정점을 중심으로 반시계 방향으로
++         90도 회전합니다.
++     entry #marker   점의 표시: 반지름이 `#markerRadius`인 채워진 원
++         계열 인덱스를 받으므로, 마커는 계열마다 다를 수 있습니다.
++     entry #errorBar   값의 아래 경계에서 위 경계까지의, 끝막이가 달린 막대
++         `Estimate`에 대해 그려집니다. `top`과 `bottom` 사이의 세로선과, 양 끝에 반폭이
++         `cap`인 가로 끝막이를 팔레트의 축 색으로 그립니다.
++     entry #pointLabel   `Noted` 값이 담은 메모로, 그 마커 옆에 배치됨
++         기본적으로 오른쪽에, 또는 배치가 다른 레이블, 마커, 선과 겹치지 않는다고 찾아낸
++         쪽에, 주어진 `Chart.Anchoring`으로 놓입니다.
++   entry .Standard   모든 차트 종류의 기본 스타일로, 이름 있는 매개변수들의 case 클래스
+
+@ 0 1 0 156ab2d2112773bd125263f27bc77854
++   entry .Category   자기 타입이 없는 범주: 보여 줄 수 있는 임의의 값을 레이블로 감싼 것
+
+@ 0 10 0 1ea757ae3d2bbe040d999cd014c371e0
++         `Series#categorical`이 수치형 가로축으로부터 만드는 것, 또는 손으로 감싼 무엇이든
++         입니다. `Category(42)`의 레이블은 `t"42"`입니다. `Category`는 그 `#label`에 의해
++         `Categorical`입니다.
++     entry .apply   `Category(value)`: 보여 줄 수 있는 임의의 값으로 레이블을 붙인 범주
++     entry #label   레이블, 텍스트로 나타냄
++   entry .Estimate   놓여 있다고 믿어지는 구간을 가진 값으로, 오차 막대나 띠로 그려짐
++       `Estimate(value, lower, upper)`: 신뢰 구간을 가진 평균, 사분위수를 가진 중앙값입니다.
++       `value`에 의해 `Continuous`이고 `bounds`는 `(lower, upper)`이므로, 산점도나 막대
++       차트는 각 값마다 오차 막대를 그리고(`Chart.Cartesian#errorBar`), 선 차트는 경계 사이를
++       반투명한 띠로 채웁니다(`Lines.Style#band`). 경계도 축의 범위에 포함되므로, 구간 전체가
++       축 위에 놓입니다.
+
+@ 0 1 0 08c53c1861536a7a0011fac29e2396e8
++ entry .Series   이름 붙은 점들의 나열 하나: 차트 종류와 호환되는 데이터의 단위
+
+@ 0 7 0 1ae1e1406221b5c706ba5aae8c827ddc
++       `Series[x, y]`는 이름과 `(x, y)` 쌍들의 `Sequence`입니다. 가로축 타입이 축을
++       결정합니다. `Text`, 열거형, `Chart.Category`는 `Categorical`이며 `Bars`, `StackedBars`,
++       `Pie`에 알맞고, 수, `Duration`, `Instant`, `Quantity`는 `Continuous`이며 `Lines`와
++       `Scatter`에 알맞습니다. 세로축은 언제나 `Continuous`이며, `Chart.Estimate`(오차 막대나
++       띠와 함께 그려짐)나 `Noted` 값(마커 옆에 레이블이 붙음)일 수 있습니다. 여러 계열은
++       그 임의의 컬렉션(`List`, `Set`, `Sequence`)이며, 종류들의 `traversable` 인스턴스가
++       계열로 순회할 수 있는 모든 것을 다루기 때문입니다.
+
+@ 0 28 0 1a4c237d3585df5f11c9cc38340c5cff
++   entry .int   값에 따른 `Int`
++   entry .long   값에 따른 `Long`
++   entry .double   그 자체로서의 `Double`
++   entry .float   값에 따른 `Float`
++   entry .f64   값에 따른 hypotenuse `F64`
++   entry .quantity   자기 단위로 잰 크기에 따른 모든 `Quantity`, 그 단위가 축의 이름과 제목을 정함
++       인라인 given입니다. 단위와 물리량의 차원은 차트가 만들어지는 곳의 타입에서 읽으므로,
++       `Quantity[Metres[1]]`의 축에는 `distance / m`, `Metre/Second` 값의 축에는
++       `velocity / m·s¯¹`라는 제목이 붙고, 단위는 Soundness의 다른 모든 곳에서와 같이
++       표기됩니다. 스타일의 `abscissaTitle`이나 `ordinateTitle`은 이름을 대체하고 단위는
++       유지합니다. 초에 대해서는 더 구체적인 `.duration`이 우선합니다.
++   entry .QuantityContinuous   `.quantity` 뒤의 클래스: 하나의 `Quantity` 타입과 그 표기법에 대한 `Continuous`
++       익명이 아니라 이름이 있는 클래스인데, 그렇지 않으면 인라인 given이 확장되는 모든 자리마다
++       클래스를 중복해서 만들기 때문입니다. 보통 사용자가 직접 작성하지 않습니다.
++   entry .duration   초에 따른 aviation `Duration`, 시계 단위로 나뉜 `time` 제목의 축 위에 놓임
++       표기법은 `Spacing.Sexagesimal`과 `Labelling.Interval`입니다. 눈금은 초, 30초, 분, 시간에
++       놓이며 `250ms`, `1m30s`처럼 자기 단위를 붙입니다.
++   entry .instant   epoch 이후의 초에 따른 aviation `Instant`, 하루 중 시각으로 레이블이 붙음
++       타임라인의 해상도와 관계없습니다. 표기법은 `Labelling.Clock`을 쓰는 60진법이므로 눈금은
++       UTC 기준으로 `01:01:01`처럼 읽힙니다.
++   entry .estimate   값에 따른 `Estimate`, 그 구간이 경계가 됨
++   entry .noted   값에 따른 `Noted` 값, 그 메모가 주석이 됨
++   entry #position   축 위에서 값이 놓이는 위치, 수로 나타냄
++   entry #bounds   값을 둘러싼 구간, 또는 `Unset`
++       오차 막대나 띠로 그려지며, 축의 범위에 포함됩니다.
++   entry #annotation   값의 마커 옆에 둘 메모, 또는 `Unset`
++   entry #notation   이 타입의 축이 간격, 레이블, 이름, 단위를 정하는 방식: `Scale.Notation`
++       재정의하지 않으면 10진 간격에 맨 수를 쓰며 이름이나 단위가 없습니다.
+
+@ 0 3 0 1cc99213be13032f1aff4e9f44578a1c
++       `Bars(ordinate = calibrations.logarithmicCalibration)`은 이 차트에 한해 세로축의 보정을
++       고정합니다. 그렇지 않으면 `y`에 대해 주어진 `Calibration`이 적용됩니다. 그림의 부분은
++       `backdrop`, `grid`, `abscissa`, `ordinate`, `series-0`, …, `legend`입니다.
+
+@ 0 4 0 1292b696c6bc0c3919ab6764bf6c5392
++   entry .Fit   막대 차트의 맞춤: `#bands`로서의 범주들과 세로축 `Scale`
++     entry #bands   가로축의 `Bands`: 범주마다 하나씩, 처음 나타난 순서대로
++     entry #ordinate   0에 고정된 세로축 `Scale`
++   entry .Style   축 외에 막대 차트를 이루는 구성 요소: 막대와 띠 안의 간격
+
+@ 0 12 0 1e91be3138666d1404694f750dd2d81f
++         `Chart.Cartesian`을 확장합니다. `StackedBars.Style`과 `Histogram.Style`이 다시 이를
++         확장하므로, `bar` 재정의는 세 종류 모두에 적용됩니다.
++     entry #barGap   범주의 띠에서 막대 묶음 주위에 비워 두는 비율
++         `Chart.Standard`에서는 `0.25`이므로 묶음이 띠의 4분의 3을 차지합니다.
++     entry #bar   막대 하나, 왼쪽 위 모서리와 너비, 높이로 정해지며 계열의 색으로 그려짐
++         기본값은 채워진 `Rectangle`입니다. 모서리는 양수 막대에서는 꼭대기, 음수 막대에서는
++         0선이므로 직사각형은 언제나 아래쪽으로 뻗습니다.
++   entry .series   범주형 계열 하나를 막대로 그릴 수 있음
++       `x is Categorical`, `y is Continuous`, `y is Calibration`이 필요합니다.
++   entry .traversable   범주형 계열로 순회할 수 있는 모든 컬렉션을 막대로 그릴 수 있음
++       `x`와 `y`를 정하는 것이 순회 증거이므로 이를 먼저 해석합니다.
++   entry #ordinate   세로축의 보정, 또는 값 타입에 대해 주어진 보정을 쓰려면 `Unset`
+
+@ 0 2 0 19734e5fbe5e14ed1fd76c0e999dd648
++       `Lines(abscissa = …, ordinate = …)`는 이 차트에 한해 어느 한 축의 보정을 고정하며, 같은
++       타입의 두 축을 서로 다르게 보정하는 방법이 바로 이것입니다.
+
+@ 0 4 0 1c1e665ac13cf0951e8f6ff6b1b40bb6
++   entry .Fit   선 차트의 맞춤: `#abscissa`와 `#ordinate` 스케일
++     entry #abscissa   위치들의 범위에 걸친 가로축 `Scale`
++     entry #ordinate   위치들과 그 구간의 범위에 걸친 세로축 `Scale`
++   entry .Style   축 외에 선 차트를 이루는 구성 요소: 선, 띠, 마커
+
+@ 0 14 0 0a28255497c249961392a9a9a764f05b
++         `Chart.Cartesian`을 확장하며 `#markers`와 `#smoothing`을 매개변수로, 훅 세 개를
++         더합니다. 각 훅에는 계열의 색과 인덱스가 전달되므로 계열마다 선이 다를 수 있습니다.
++     entry #markers   각 점에 마커를 그릴지 여부
++     entry #smoothing   선을 얼마나 매끄럽게 할지: 칼만 측정 잡음 대 과정 잡음의 비
++         0이면 선이 점들을 지나갑니다. 비가 클수록 각 측정을 덜 신뢰하여 더 매끄럽게 합니다.
++         `Kalman.smooth`를 참고하십시오.
++     entry #line   계열의 점들을 지나는 선: `strokeWidth`로 그은 폴리라인
++     entry #band   계열의 위쪽 경계와 아래쪽 경계 사이의 영역: 20% 불투명도로 채운 닫힌 폴리라인
++         점들은 위쪽 경계를 따라 갔다가 아래쪽 경계를 따라 돌아옵니다.
++     entry #lineMarker   `#markers`가 설정되었을 때 점에 놓이는 마커: 기본값은 `marker`
++   entry .series   연속형 축을 가진 계열 하나를 선으로 그릴 수 있음
++   entry .traversable   그런 계열로 순회할 수 있는 모든 컬렉션을 선으로 그릴 수 있음
++   entry #abscissa   가로축의 보정, 또는 그 타입에 대해 주어진 보정을 쓰려면 `Unset`
++   entry #ordinate   세로축의 보정, 또는 그 타입에 대해 주어진 보정을 쓰려면 `Unset`
+
+@ 0 11 0 0601f36fb61efb7c185dce7c4f2c1d0d
++     entry .of   값 시퀀스의 요약, 정렬하고 보간하여 얻음
++     entry #minimum   가장 작은 값
++     entry #lowerQuartile   정렬된 값들의 4분의 1 지점에 있는 값
++     entry #median   가운데 값
++     entry #upperQuartile   4분의 3 지점에 있는 값
++     entry #maximum   가장 큰 값
++   entry .Fit   상자 그림의 맞춤: `#bands`로서의 집합들, 세로축 `Scale`, 각 집합의 `#summaries`
++     entry #bands   가로축의 `Bands`, 표본 집합마다 하나씩, 이름으로 구분
++     entry #ordinate   모든 집합의 극값에 걸친 세로축 `Scale`
++     entry #summaries   집합마다 하나씩, 집합들의 순서대로 놓인 `Boxes.Summary`
++   entry .Style   축 외에 상자 그림을 이루는 구성 요소: 상자, 수염, 끝 막대, 중앙값
+
+@ 0 10 0 18f50cd499b27cd503dee585054eb359
++         `Chart.Cartesian`을 확장합니다. 수염, 끝 막대, 중앙값은 팔레트의 축 색으로, 상자는
++         계열의 색으로 그립니다.
++     entry #boxGap   집합의 띠에서 상자 주위에 비워 두는 비율: 기본값 `0.25`
++     entry #box   사분위수 사이의 상자: 채워진 직사각형
++     entry #whisker   사분위수에서 극값까지 이어지는 선
++     entry #whiskerCap   극값에 놓이는 짧은 가로 막대
++     entry #median   중앙값 위치에서 상자를 가로지르는 선, `strokeWidth`로 그음
++   entry .samples   표본 집합 하나를 상자 그림으로 그릴 수 있음
++   entry .traversable   표본 집합으로 순회할 수 있는 모든 컬렉션을 상자 그림으로 그릴 수 있음
++   entry #ordinate   세로축의 보정, 또는 값 타입에 대해 주어진 보정을 쓰려면 `Unset`
+
+@ 0 6 0 0ee9f8de6a802d9f102446782328a945
++       정확히 하나의 `Series[x, y]`를 위한 차트 종류이며, `x`는 `Categorical`, `y`는
++       `Continuous`입니다. 계열의 컬렉션은 원 그래프로 그릴 수 없습니다. 쐐기는 꼭대기에서부터
++       시계 방향으로 이어지며, 각각 음이 아닌 값들의 합계 중 자기 몫만큼의 각을 차지합니다. 그
++       몫이 스타일의 `labelThreshold` 이상이면 쐐기 안에 백분율이 놓입니다(이웃의 레이블이
++       방해가 되는 곳에서는 지시선과 함께 바깥쪽으로 옮겨집니다). 원 그래프에는 축이 없으며
++       `Calibration`도 필요하지 않습니다.
+
+@ 0 4 0 0120e3446ae83ed70cf1fda5829f4799
++       `Chart.Standard(hole = 0.3)`은 가운데를 반지름의 10분의 3까지 비웁니다. 그림의 부분은
++       `backdrop`, `wedges`, `legend`입니다. 원 그래프에는 고정해 둘 축이 없으므로, 개정은
++       범주가 같은 동안에는 맞춤을 유지하고 `wedges`만 교체하며, 그렇지 않으면 다시 그립니다.
+
+@ 0 4 0 0c90ad492a63d8641bf0aa866cdc1ac6
++   entry .Fit   원 그래프의 맞춤: 순서대로 놓인 범주 `#labels`와 이들이 나누는 `#total`
++     entry #labels   계열의 순서대로 놓인 범주들
++     entry #total   음이 아닌 값들의 합
++   entry .Style   원 그래프의 구성 요소: 쐐기와 그 백분율 레이블
+
+@ 0 11 0 0d5f433646e046441850d7d1e7672394
++         `Chart.Style`을 확장합니다(`Chart.Cartesian`이 아님). `hole`은 `Chart.Standard`가
++         제공합니다.
++     entry #hole   가운데에서 비워 내는 반지름의 비율: 꽉 찬 원 그래프는 `0.0`
++         `[0, 0.95]`로 잘립니다. 가운데가 빈 원 그래프의 쐐기는 짝홀 규칙으로 잘라 낸 고리입니다.
++     entry #labelThreshold   쐐기의 백분율을 표시하는 데 필요한 전체 중 최소 몫: `0.04`
++     entry #wedge   쐐기 하나, 윤곽의 경로 연산으로 정해지며 계열의 색으로 그려짐
++         `fill-rule: evenodd`로 채운 `Outline`이므로, 가운데가 빈 쐐기는 그 구멍을 유지합니다.
++         연산은 `Outline`이 담는 방식대로 마지막부터 처음 순으로 나열됩니다.
++     entry #wedgeLabel   쐐기의 백분율, 배치가 고른 기준점에 놓임
++         다른 레이블과 겹치지 않으면 쐐기 가운데에 놓이고, 겹치면 지시선과 함께 바깥쪽으로
++         옮겨집니다.
++   entry .series   범주형 계열 하나를 원 그래프로 그릴 수 있음
+
+@ 0 1 0 12f074268f4e474211e04fa1a4fdb787
++ entry .Annulus   동심 띠로 나타낸 의존성 그래프: 순위마다 띠 하나, 각 노드는 완료된 만큼 채워지는 부채꼴
+
+@ 0 10 0 1a09f38f5e1089a60e438a669e1248fd
++       노드가 `Weighted`이고 `Progressive`인 acyclicity `Dag[node]`를 위한 차트 종류이며,
++       스코프에 `Ranking`이 있어야 합니다(acyclicity의 컴패니언 기본값이 있고, `import
++       rankings.balancedRanking`을 쓰면 각 노드를 그 노드에 의존하는 노드들에 최대한 가깝게
++       그립니다). 아무것에도 의존하지 않는 노드들이 가장 안쪽 띠를 이루고, 그 바깥의 각 띠는
++       순위가 하나씩 더 바깥인 노드들로 이루어지므로, 빌드는 가운데에서 바깥쪽으로 채워집니다.
++       노드의 부채꼴은 자기 순위 안에서 가중치에 비례하는 각을 차지하며, 끌어당겨진 의존 노드들
++       위에 놓이도록 정렬됩니다. 띠의 두께는 전체 가중치 중 그 순위가 차지하는 몫과 같습니다.
++       부채꼴은 노드가 완료된 만큼 시계 방향으로 채워지고, 나머지는 옅은 색조로 남습니다. 색은
++       팔레트의 첫 번째 색을 부채꼴의 위치에 따라 음영을 준 것입니다. 고리 차트에는 레이블도,
++       축도, 범례도 없습니다.
+
+@ 0 4 0 1c3a815166634d4800e869f59b1c371d
++       그림의 부분은 `backdrop`과 `rank-0`, `rank-1`, …이며, 각각 `sector-N` 경로와
++       `sector-N-rest` 경로의 그룹입니다. 맞춤은 그래프의 형태와 가중치에만 의존하므로, 노드들이
++       진행만 했을 뿐 형태가 같은 그래프에 대해서는 유지되며, 개정은 부채꼴이 더 채워진 띠만
++       교체합니다.
+
+@ 0 1 0 11991396243f136c0ff694dda99d0195
++   entry .Sector   띠 안에서 노드의 자리: 부채꼴이 시작하고 끝나는 각과 그 가중치
+
+@ 0 6 0 10158b57351c367105065a12f44f918d
++         각은 라디안 단위이며, 북쪽에서부터 시계 방향으로 잽니다.
++     entry #node   노드
++     entry #start   부채꼴이 시작하는 각
++     entry #end   부채꼴이 끝나는 각
++     entry #size   부채꼴을 배치할 때 쓴 가중치
++   entry .Band   가운데에서 바깥쪽으로 센 순위의 띠, 그 가장자리와 부채꼴들
+
+@ 0 6 0 137c5c67efc120a4195fb947f4453ca8
++         `#inner`와 `#outer`는 구멍과 테두리 사이 거리에 대한 비율입니다.
++     entry #rank   순위, 가운데가 `0`
++     entry #inner   안쪽 가장자리, 사용 가능한 반지름에 대한 비율
++     entry #outer   바깥쪽 가장자리, 사용 가능한 반지름에 대한 비율
++     entry #sectors   순위의 부채꼴들, 그리는 순서대로
++   entry .Fit   개정을 거쳐도 고정되는 모든 것: `#bands`
+
+@ 0 3 0 0c218c9188a3bb0711c8d394d44717cf
++         완료도는 여기에 없으며, 그릴 때마다 노드에서 읽습니다.
++     entry #bands   띠들, 가장 안쪽부터
++   entry .Style   고리 차트의 구성 요소: 각 부채꼴의 완료된 부분과 나머지, 그리고 줄눈
+
+@ 0 11 0 04864213c63196c003b46ccf17757ddb
++         `Chart.Style`을 확장합니다. `hole`, `sectorGap`, `bandGap`은 `Chart.Standard`가
++         제공합니다.
++     entry #hole   가운데에서 비워 내는 반지름의 비율, `Pie.Style`과 공유함
++     entry #sectorGap   이웃한 부채꼴 사이 줄눈의 너비, 픽셀 단위
++     entry #bandGap   이웃한 띠 사이 줄눈의 너비, 픽셀 단위
++     entry #shade   위치에 따른 부채꼴의 색, 팔레트의 첫 번째 색에서 얻음
++         `x`와 `y`는 고리의 왼쪽이나 아래쪽 -1에서 오른쪽이나 위쪽 1까지입니다. 색상은 왼쪽에서
++         오른쪽으로 30도에 걸쳐 돌고, 아래에서 위로 가면서 색은 5분의 1만큼 어두운 색에서 순수한
++         색상을 거쳐 5분의 1만큼 밝은 색으로 바뀝니다.
++     entry #sector   노드 부채꼴의 완료된 부분, 경로 연산으로 정해짐: `sector-N`
++     entry #remainder   완료되지 않은 부분, 옅은 색조로 그려짐: `sector-N-rest`
++   entry .dag   `Ranking`이 주어지면, 가중치가 있고 진행되는 노드들의 `Dag`를 고리 차트로 그릴 수 있음
+
+@ 0 6 0 032f48e6c221e6cb0c7fb61537e086cd
++       `Gradation(position, label, major = true)`. 보조 눈금(로그 축의 10의 거듭제곱 사이에
++       놓이는 `2`–`9` 배수)은 레이블이 비어 있으며, 레이블 없는 눈금 표시로 그려지고 격자선이
++       없습니다.
++   entry #position   표시의 위치, 축의 시작 `0.0`에서 끝 `1.0`까지
++   entry #label   레이블 텍스트, 보조 눈금이면 비어 있음
++   entry #major   표시에 레이블과 격자선이 붙는지 여부
+
+@ 0 8 0 155be3a851481a381a5fa97a210c8d67
++   entry #categories   범주 레이블들, 처음 나타난 순서대로
++   entry #count   띠의 개수
++   entry #width   띠 하나가 축에서 차지하는 몫: `1.0/count`, 띠가 없으면 `1.0`
++   entry #centre   인덱스로 찾은 띠의 가운데 위치
++   entry #index   레이블의 띠, 또는 레이블이 범주가 아니면 `Unset`
++   entry #gradations   범주마다 하나씩, 그 가운데에 놓이고 범주 이름이 레이블로 붙는 주 눈금
++       예산은 무시되며, 모든 범주에 표시가 붙습니다. 이웃과 겹칠 레이블은 레이아웃이 숨깁니다.
+
+@ 0 1 0 01d1f94c6dadbc4e049c7daad52fd9e3
++ entry .Scale   맞춰진 수치 축: 범위, 변환, 그리고 눈금과 레이블을 붙이는 방식
+
+@ 0 6 0 08ed0b7fee80f62f1ef363829c540524
++       `Scale(lower, upper, transform, notation)`은 단순한 데이터이며, 덕분에 차트는 새 점이
++       처음 그렸던 축에 여전히 맞는지 알 수 있습니다(`#accommodates`). `Calibration`은 데이터의
++       범위로부터 스케일을 만들고, `#unit`은 값을 그 위에 놓으며, `#gradations`는 예산에 맞게
++       어림수 간격을 고릅니다. 10진 표기법에서는 각 10배 구간에 걸쳐 1, 2, 5의 배수를, 60진
++       표기법에서는 시계 간격(초, 30초, 시간, 일)을, 로그 스케일에서는 10의 거듭제곱과 그
++       배수에 놓이는 보조 표시를 고릅니다.
+
+@ 0 3 0 0b7fefeeba2774a804acbc281de29377
++       컴패니언은 레이블에 쓰이는 수 서식(`.step`, `.format`, `.interval`, `.clock`)을 담고
++       있습니다. 눈금 레이블은 알려진 간격의 배수이므로, 이 서식은 `DecimalConverter`가 아니라
++       간격에서 정한 고정 소수점 자릿수를 씁니다.
+
+@ 0 15 0 13ab0bd29ac3dc0a0b1db2a3c15959da
++   entry .Transform   값에서 위치를 얻는 방식: `Linear`, `Logarithmic`, `Exponential(curvature)`
++       선형은 값에, 로그는 값의 로그에 비례합니다. 로그에서는 0 이하의 값에 위치가 없으므로
++       축의 시작으로 잘립니다. 지수는 값의 지수 함수에 비례하며, 범위의 위쪽을 넓혀 큰 값들
++       사이의 작은 차이가 드러나게 합니다. 지수 축에서도 눈금은 선형 축에서처럼 값의 일정한
++       간격마다 놓이고, 늘어나는 것은 눈금 사이의 거리입니다. `curvature`는 축 전체에 걸친
++       지수의 범위로, 위쪽은 아래쪽보다 `e^curvature`배만큼 더 늘어납니다.
++   entry .Spacing   선형 스케일에서 눈금의 간격을 정하는 방식: `Decimal` 또는 `Sexagesimal`
++       10진 간격은 수를 읽는 방식대로 10의 거듭제곱의 1, 2, 5배입니다. 60진 간격은 1밀리초부터
++       하루까지의 시계 시간 간격이며, 그 너머는 10진 일수입니다.
++   entry .Labelling   눈금의 값을 쓰는 방식: `Number(suffix)`, `Interval`, `Clock` 시각
++       `Number(t"")`는 `250`으로 씁니다. `Interval`은 초를 `250ms`, `2m30s`, `1h05m`처럼
++       씁니다. `Clock`은 epoch 이후의 초를 UTC 기준 `HH:MM:SS`로 씁니다.
++   entry .Notation   어떤 타입의 축을 읽는 방식: 간격, 레이블 표기, 이름, 단위
+
+@ 0 44 0 106a7a4bf4a0cc6a0e331696b8c5ec87
++         `Notation(spacing = Decimal, labelling = Number(t""), name = Unset, unit = Unset)`은
++         `Continuous` 인스턴스에서 `Calibration#scale`을 거쳐 `Scale`로 전달됩니다. 이름과
++         단위는 축 제목(`distance / m`)을 이루는데, 스타일이 제목을 주면 단위는 그 제목 뒤에
++         붙습니다.
++     entry #spacing   10진 간격 또는 60진 간격
++     entry #labelling   각 눈금을 쓰는 방식
++     entry #name   물리량을 부르는 이름(`distance`, `time`), 또는 `Unset`
++     entry #unit   값의 단위(`m`, `kg·s¯²`), 또는 `Unset`
++     entry #title   축 제목: 주어진 제목이나 이름, 단위가 있으면 ` / unit`을 덧붙임
++         맨 수처럼 제목도, 이름도, 단위도 없으면 `Unset`입니다.
++   entry .step   원래 간격 이상인 10의 거듭제곱의 1, 2, 5배 중 가장 작은 것
++       `Scale.step(1.9)`는 `2.0`, `Scale.step(0.3)`은 `0.5`이며, 0 이하의 원래 간격은 `1.0`이
++       됩니다.
++   entry .sexagesimalStep   원래 간격 이상인 시계 간격 중 가장 작은 것, 초 단위
++       1밀리초부터 초, 15초와 30초, 분, 시간, 반나절을 거쳐 하루까지이며, 하루를 넘으면 하루의
++       10진 배수입니다. 1밀리초 미만이면 `.step`을 씁니다.
++   entry .decimals   간격의 배수를 정확히 쓰는 데 필요한 소수점 자릿수
++       간격이 `1.0` 이상이면 `0`, `0.5`이면 `1`, `0.05`이면 `2`입니다.
++   entry .format   수를 고정된 소수점 자릿수로 씀: `format(2.5, 1)`은 `2.5`
++       정수에는 소수점이 없고(`format(1000.0, 0)`은 `1000`), 작은 음수는 앞의 0을 유지하며
++       (`-0.05`), 0은 `0`입니다.
++   entry .interval   초를 짧은 시간 간격으로 씀: `250ms`, `1.5µs`, `41s`, `1m30s`, `1h01m`, `3d02h`
++       1초 미만에서는 수가 짧아지도록 단위를 고르고 끝의 0을 잘라 냅니다. 1분부터는 가장 큰 두
++       단위를 짝지으며, 작은 쪽은 0으로 채우고, 반올림해서 아무것도 남지 않으면 생략합니다
++       (`2m00s`가 아니라 `2m`).
++   entry .clock   epoch 이후의 초를 하루 중 시각 `HH:MM:SS`로 씀, UTC 기준
++   entry #lower   축의 시작에 놓이는 값
++   entry #upper   축의 끝에 놓이는 값
++   entry #transform   선형, 로그, 지수 위치
++   entry #notation   축의 눈금과 제목을 정하는 `Scale.Notation`
++   entry #spacing   표기법의 간격
++   entry #labelling   표기법의 레이블 표기
++   entry #unit   축 위에서 값이 놓이는 곳, 축 길이에 대한 비율
++       범위가 비어 있으면 어디서나 `0.5`이며, 로그 스케일에서는 0 이하의 값에 대해 `0.0`입니다.
++   entry #accommodates   값이 `[lower, upper]` 안에 있는지 여부
++   entry #label   주어진 간격에서 값의 레이블, 스케일의 레이블 표기를 따름
++   entry #gradations   예산에 맞춘 어림수 간격의 표시: 대략 그만큼의 개수를 주는 가장 큰 간격
++       선형 스케일이나 지수 스케일은 `lower` 이상인 첫 배수부터 간격 설정에 따라 10진 또는
++       60진으로 나뉩니다. 로그 스케일은 10의 거듭제곱에 표시를 붙이고(10배 구간이 예산보다 많으면
++       `stride`번째 구간마다), 예산이 구간마다 두 개의 표시를 허용하면 `2`–`9` 배수를 보조
++       눈금으로 붙입니다. `lower`가 양수가 아닌 로그 스케일은 선형으로 눈금을 매깁니다.
+
+@ 0 1 0 0895e88bc313d1cc139a9a01e2a0c645
++ entry .ChartPalette   차트가 그리는 데 쓰는 색들, 색상이 아니라 각자 맡은 역할로 이름 붙임
+
+@ 0 6 0 0044b5e7b996b0270c8830cdd5141da8
++       계열 램프(계열이 색보다 많으면 순환함), 축과 그 눈금, 격자, 글자, 그리고 `Palette`로서의
++       배경색과 전경색입니다. 스타일 하나가 어떤 팔레트로도 렌더링됩니다. 임포트 없이 쓰는
++       기본값은 `.slate`로, 구별하기 쉬운 색상 여덟 가지를 가진 밝은 팔레트입니다.
++       `palettes.solarizedDarkChartPalette`와 `palettes.solarizedLightChartPalette`는 임포트로
++       고르며, `.of`는 iridescence `Theme`에서 팔레트를 만듭니다.
+
+@ 0 10 0 0b618bceb5bbc9fb1c43ad1cf0790183
++   entry .slate   임포트 없이 쓰는 기본값: 여덟 색상의 범주형 램프를 가진 밝은 팔레트
++       컴패니언 given이며, 어떤 `import palettes.…`도 이보다 우선합니다.
++   entry .of   `Srgb` `Theme`에서 얻는 팔레트: 계열에는 그 색들을, 축과 텍스트에는 전경색을 씀
++       축 색은 전경색을 배경색 쪽으로 10분의 3만큼 섞은 것이고, 격자는 85%만큼 섞은 것입니다.
++   entry #series   계열에 쓰는 색들, 순서대로
++   entry #axis   축선, 눈금 표시, 수염, 오차 막대의 색
++   entry #grid   격자선의 색
++   entry #text   모든 글자의 색
++   entry #color   인덱스에 따른 계열의 색, `#series`를 순환함; 색이 없으면 전경색
+
+@ 0 3 0 1091747993d3a4cb121362a48bd7cc81
++   entry .slateChartPalette   밝은 팔레트: 흰 배경, 진회색 텍스트와 축, 서로 다른 여덟 색상
++   entry .solarizedDarkChartPalette   Solarized 어두운 테마: 짙은 청흑색 배경, Solarized 강조색 여덟 가지
++   entry .solarizedLightChartPalette   Solarized 밝은 테마: 크림색 배경, 같은 강조색 여덟 가지

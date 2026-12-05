@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 14 0 1a793e40b39c403e0a4e7cc5563fbf1d
++ column  Kode
++ column  Alasan
++ column  Makna
++ column  Pesan
++ column  Penyelesaian
++ row  `↯/s.106.3.1`  `JsonType`  Tipe nilai tidak sesuai dengan yang disyaratkan skema.  `↯/s.106.3.1 the JSON was not valid according to the schema because expected JSON type number, but found string`  Berikan nilai dengan tipe yang disyaratkan skema, atau longgarkan skema jika tipenya memang fleksibel.
++ row  `↯/s.106.3.2`  `MissingValue`  Sebuah nilai wajib tidak ada dalam JSON. Alasannya menyebutkan field yang hilang bila diketahui.  `↯/s.106.3.2 the JSON was not valid according to the schema because the value of locality was missing`  Tambahkan field yang hilang, atau tandai field itu sebagai opsional dalam skema.
++ row  `↯/s.106.3.3`  `IntOutOfRange`  Sebuah nilai integer berada di luar `minimum`/`maximum` yang diizinkan skema. Dimunculkan oleh tipe provider `"integer!"`; batas yang tidak ada bernilai `Unset`, bukan nilai sentinel.  `↯/s.106.3.3 the JSON was not valid according to the schema because the value was not between 1 and 99`  Batasi nilai pada rentang yang diizinkan skema.
++ row  `↯/s.106.3.4`  `PatternMismatch`  Sebuah nilai string tidak cocok dengan ekspresi reguler dalam `pattern` skema.  `↯/s.106.3.4 the JSON was not valid according to the schema because the value did not conform to the regular expression [a-z]+`  Sesuaikan nilai agar cocok dengan pola skema, atau longgarkan polanya.
++ row  `↯/s.106.3.5`  `NumberOutOfRange`  Sebuah angka berada di luar `minimum`/`maximum` (atau batas eksklusif) yang dideklarasikan skema. Dimunculkan oleh tipe provider `"number!"`.  `↯/s.106.3.5 the JSON was not valid according to the schema because the number was not between -90.0 and 90.0`  Batasi nilai pada rentang yang diizinkan skema.
++ row  `↯/s.106.3.6`  `LengthOutOfRange`  Panjang sebuah string berada di luar `minLength`/`maxLength` skema. Dimunculkan oleh tipe provider `"string!"`.  `↯/s.106.3.6 the JSON was not valid according to the schema because the string's length was not between 1 and 214`  Perpendek atau perpanjang nilai agar sesuai dengan skema.
++ row  `↯/s.106.3.7`  `NotPermitted`  Sebuah string bukan salah satu nilai `enum` skema (atau `const`-nya). Dimunculkan oleh tipe provider `"enum"`.  `↯/s.106.3.7 the JSON was not valid according to the schema because the value Polygon was not one of Point`  Gunakan salah satu nilai yang tercantum, atau perluas `enum` skema.
++ row  `↯/s.106.3.8`  `UnexpectedKind`  Sebuah nilai berjenis JSON yang tidak diterima oleh alternatif mana pun dari union-nya (`anyOf`, `oneOf`, atau `type` yang menyebut beberapa jenis).  `↯/s.106.3.8 the JSON was not valid according to the schema because the value was a JSON boolean, which is not one of string, number`  Berikan nilai dari salah satu jenis yang dicantumkan skema.
++ row  `↯/s.106.3.9`  `Unparsable`  Teks sebuah string tidak valid untuk `format`-nya: `json-pointer` atau `regex` yang tidak dapat diurai.  `↯/s.106.3.9 the JSON was not valid according to the schema because the value a[ is not a valid regex`  Perbaiki nilai agar dapat diurai dalam formatnya.

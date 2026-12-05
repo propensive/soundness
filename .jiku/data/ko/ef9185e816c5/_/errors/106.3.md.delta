@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 14 0 1a793e40b39c403e0a4e7cc5563fbf1d
++ column  코드
++ column  사유
++ column  의미
++ column  메시지
++ column  해결 방법
++ row  `↯/s.106.3.1`  `JsonType`  값의 타입이 스키마가 요구하는 것과 맞지 않음.  `↯/s.106.3.1 the JSON was not valid according to the schema because expected JSON type number, but found string`  스키마가 요구하는 타입의 값을 제공하거나, 타입이 정말로 유연하다면 스키마를 완화함.
++ row  `↯/s.106.3.2`  `MissingValue`  필수 값이 JSON에 없음. 알 수 있는 경우 사유에 빠진 필드의 이름이 들어감.  `↯/s.106.3.2 the JSON was not valid according to the schema because the value of locality was missing`  빠진 필드를 추가하거나, 스키마에서 선택 사항으로 표시함.
++ row  `↯/s.106.3.3`  `IntOutOfRange`  정수 값이 스키마가 허용하는 `minimum`/`maximum`을 벗어남. `"integer!"` 프로바이더 타입이 발생시키며, 없는 경계는 센티널 값이 아니라 `Unset`임.  `↯/s.106.3.3 the JSON was not valid according to the schema because the value was not between 1 and 99`  값을 스키마가 허용하는 범위로 제한함.
++ row  `↯/s.106.3.4`  `PatternMismatch`  문자열 값이 스키마의 `pattern`에 있는 정규 표현식과 일치하지 않음.  `↯/s.106.3.4 the JSON was not valid according to the schema because the value did not conform to the regular expression [a-z]+`  값을 스키마의 패턴에 맞게 고치거나, 패턴을 완화함.
++ row  `↯/s.106.3.5`  `NumberOutOfRange`  숫자가 스키마가 선언한 `minimum`/`maximum`(또는 배타적 경계)을 벗어남. `"number!"` 프로바이더 타입이 발생시킴.  `↯/s.106.3.5 the JSON was not valid according to the schema because the number was not between -90.0 and 90.0`  값을 스키마가 허용하는 범위로 제한함.
++ row  `↯/s.106.3.6`  `LengthOutOfRange`  문자열의 길이가 스키마의 `minLength`/`maxLength`를 벗어남. `"string!"` 프로바이더 타입이 발생시킴.  `↯/s.106.3.6 the JSON was not valid according to the schema because the string's length was not between 1 and 214`  값을 줄이거나 늘려 스키마에 맞춤.
++ row  `↯/s.106.3.7`  `NotPermitted`  문자열이 스키마의 `enum` 값(또는 `const`) 중 하나가 아님. `"enum"` 프로바이더 타입이 발생시킴.  `↯/s.106.3.7 the JSON was not valid according to the schema because the value Polygon was not one of Point`  나열된 값 중 하나를 쓰거나, 스키마의 `enum`을 확장함.
++ row  `↯/s.106.3.8`  `UnexpectedKind`  값이 유니언(`anyOf`, `oneOf`, 또는 여러 개를 지정한 `type`)의 어떤 대안도 받아들이지 않는 JSON 종류임.  `↯/s.106.3.8 the JSON was not valid according to the schema because the value was a JSON boolean, which is not one of string, number`  스키마가 나열한 종류 중 하나의 값을 줌.
++ row  `↯/s.106.3.9`  `Unparsable`  문자열의 텍스트가 그 `format`에 유효하지 않음. 파싱되지 않는 `json-pointer`나 `regex`.  `↯/s.106.3.9 the JSON was not valid according to the schema because the value a[ is not a valid regex`  값이 그 형식으로 파싱되도록 바로잡음.

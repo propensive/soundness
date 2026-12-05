@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 5 0 1f7007c9cfe38c851d0abf55df0d5c5b
++ entry .host   interpolator `host"…"`: sebuah hostname, diperiksa saat kode dikompilasi
++     `host"www.example.com"` adalah `Hostname`, dan teks yang bukan hostname valid adalah galat
++     kompilasi yang membawa pesan `Hostname.Error` (`↯/s.100.10.4 the hostname is not
++     valid because a DNS label cannot be empty` untuk `host"www..com"`). Interpolator ini tidak
++     menerima substitusi. Dideklarasikan di `urticose.url`.
+
+@ 0 6 0 112ad36edf313e961ceb9b8f79f7bb47
++ entry .subnet   interpolator `subnet"…"`: subnet IPv4 atau IPv6, diperiksa saat kode dikompilasi
++     `subnet"192.168.0.0/24"` adalah `Ipv4Subnet` dan `subnet"2001:db8::/32"` adalah
++     `Ipv6Subnet`: interpolator ini transparan dan mengambil keluarganya dari apakah alamat
++     memuat titik. Prefiks diperiksa terhadap rentang keluarganya (0–32 atau 0–128), sehingga
++     mask yang mustahil adalah galat kompilasi (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`),
++     dan bit host di bawah prefiks di-mask. Interpolator ini tidak menerima substitusi.
+
+@ 0 4 0 1b64784f4c1089e7087a7761c5c5ceab
++ entry .mac   interpolator `mac"…"`: alamat MAC, diperiksa saat kode dikompilasi
++     `mac"01-23-45-ab-cd-ef"` adalah sebuah `MacAddress`; teks yang bukan enam pasang digit
++     heksadesimal yang dipisahkan tanda hubung adalah galat kompilasi yang membawa pesan
++     `MacAddress.Error` (`↯/s.100.7.2 the MAC address is not valid because group 5 should be two hex digits, but
+
+@ 0 6 0 13b00aef9b3bc5611a7d312501dff0ab
++ entry .tcp   interpolator `tcp"…"`: port TCP berdasarkan nomor atau nama layanan IANA, diperiksa saat kode dikompilasi
++     `tcp"443"` adalah `Port over Tcp of 443` dan `tcp"smtp"` adalah `Port over Tcp of 25`:
++     sebuah nama dicari dalam registri nama layanan IANA yang dibundel bersama pustaka, khusus
++     untuk transport TCP, sehingga layanan yang hanya terdaftar untuk UDP, atau nama yang tidak
++     dikenal, adalah galat kompilasi (`↯/s.100.11 abcdef is not a valid TCP port`), demikian
++     pula nomor di luar 1–65535 (`↯/s.100.5`). Interpolator ini tidak menerima substitusi.
+
+@ 0 4 0 0b8410f3616b9abd08c2a0e37efc4a5e
++ entry .udp   interpolator `udp"…"`: port UDP berdasarkan nomor atau nama layanan IANA, diperiksa saat kode dikompilasi
++     Seperti `tcp"…"`, untuk transport UDP: `udp"53"` dan `udp"domain"` masing-masing adalah
++     `Port over Udp of 53`, dan nama yang hanya terdaftar untuk TCP tidak dapat dikompilasi
++     (`↯/s.100.11 docker is not a valid UDP port`).

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 132deba24d3de8281f93318b87b6a306
++       Beri nama given-given ini: dua given anonim dengan tipe kredensial berbeda dalam satu
++       cakupan disintesis dengan nama yang sama dan berbenturan. Kredensial dikunci hanya oleh nama
++       skema, sehingga dua spesifikasi yang menggunakan nama yang sama untuk skema berbeda harus
++       diberi kredensialnya dalam cakupan terpisah.

@@ -1,0 +1,274 @@
+jiku 2 language
+
+@ 0 1 0 13f63b56ad605d9d0429a1811b26d58b
++ ## Nama
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 3 0 1f8647345b89bb1505848f7e4a06d020
++ Nama berkas, id DOM, kelas CSS, branch Git: masing-masing adalah teks, tetapi bukan sembarang teks.
++ Masing-masing hidup dalam sebuah namespace, dengan aturannya sendiri tentang seperti apa nama yang
++ sah. Nama semacam itu direpresentasikan sebagai `Name`, yang aturannya menjadi bagian dari
++ tipenya.
+
+@ 0 5 0 0f1eccd7f06021950ad577b3e51de7ab
++ Sebuah `Name[DomId]` diketahui memenuhi aturan untuk id DOM. Literal yang melanggarnya tidak
++ terkompilasi. Teks yang tiba pada [waktu eksekusi][runtime] menjadi `Name` hanya dengan melewati
++ validasi yang sama, dan kegagalannya adalah galat bertipe yang menyebut aturan persis yang
++ dilanggar. Karena itu, memiliki sebuah `Name` berarti memiliki bukti bahwa nama itu sah, yang
++ merupakan [keamanan melalui konstruksi](../../philosophy/safety-by-construction.md).
+
+@ 0 3 0 1ef27a98fb78dd36186aa07b96fa6d9e
++ Aturan-aturan itu sendiri adalah tipe, seperti `MustNotContain["/"]`, `MustNotEqual[".."]` dan
++ `MustMatch[…]`, yang digabungkan dengan interseksi. Batasan sebuah namespace ditulis sekali, dapat
++ dibaca langsung dari kode, dan ditegakkan di mana pun nama dari namespace itu dibutuhkan.
+
+@ 0 1 0 1366133bda056ad80b774809b90de853
++ ### Tentang nama
+
+@ 0 5 0 1cb7f21a2ee17bf20ee213866020e40d
++ Namespace-namespace tidak sepakat tentang keabsahan. Nama berkas POSIX tidak boleh memuat garis
++ miring. Id DOM tidak boleh memuat spasi putih. Label DNS memiliki panjang terbatas dan alfabet yang
++ dibatasi. Kode yang membawa semua ini sebagai string biasa tidak menegakkan satu pun darinya. Nama
++ yang tidak sah dalam namespace-nya terus berpindah sampai sesuatu di luar menolaknya, seperti
++ sistem berkas, peramban, atau server, jauh dari tempat kesalahan itu dibuat.
+
+@ 0 5 0 052140d690cba8d5021db6240219e0d8
++ Di sini namespace dilekatkan pada nama. Setiap namespace, yang disebut *plane*, menyatakan
++ aturannya sebagai sebuah tipe. Sebuah `Name` untuk plane itu hanya ada jika teksnya memenuhi
++ aturan-aturan itu, yang diperiksa pada [waktu kompilasi][compiletime] untuk sebuah literal, dan
++ melalui validasi pada waktu eksekusi. Inilah mekanisme di balik nama-nama elemen
++ [path](paths.md), dan ia terbuka bagi namespace apa pun yang didefinisikan sebuah program.
+
+@ 0 2 0 0c17d3ff00e9ad521a168794996ea02d
++ Semuanya berasal dari paket `soundness`. Contoh-contoh melempar galat apa pun sebagai eksepsi,
++ dan impor terakhir memungkinkannya mencetak hasilnya:
+
+% 2 1 0 0a014aa077766c0e19cc2515b4eb1aa8
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 126ea9b3e0450b920c7880db223bf337
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 03e4a4be35a484b91c080541b92b1ed4
++ ### Mendefinisikan plane
+
+@ 0 1 0 0710963b89169c0a1521812c9f8e2bd2
++ Plane adalah tipe penanda, dengan given `Nominative` yang menyatakan aturannya sebagai sebuah
++ interseksi:
+
+% 2 1 0 1111d3c27f0b356b0844f2ee761b5620
+
+% 0 1 0 1aab3335eeb8e5ab129d1f5815b0ef88
+
+% 0 1 0 102c2e32ac46b16b1c424572620f4194
+
+% 0 1 0 00a41b2e13d2b2801fc8e1610b85a96e
+
+% 1 1 0 07a74e026b0b80b20ff0e50ff490f62e
+
+@ 0 2 0 11da42b27a9ad1f91c0cee24ee1390ca
++ Sebuah `Name[Tag]` kini berarti teks yang tidak diawali `0`, tidak memuat `.`, dan tidak kosong.
++ Fakta-fakta itu dibawa oleh tipe, dan tidak perlu diperiksa lagi oleh setiap pemakai.
+
+@ 0 1 0 0cf7c6c1e696f2211e360d059894f2e7
++ ### Menulis nama
+
+@ 0 3 0 1fcee695ef60a43e00fcde108dd9dea8
++ [Interpolator][interpolator] `n"…"` menulis sebuah nama, dan memeriksanya pada waktu kompilasi
++ terhadap plane-plane yang ada dalam cakupan. Nama itu memperoleh tipe setiap plane yang aturannya
++ dipenuhinya, sehingga satu literal melayani di mana pun salah satu plane itu dibutuhkan:
+
+% 2 1 0 05c6c154585e9d310ed9b5817430c338
+
+% 0 1 0 1a0019435148066f0b3f371c10fa9215
+
+% 1 1 0 1a9c023464e88d990fd1c4685f91b3cc
+
+@ 0 1 0 1838a2e0916b69420ef648d452fa9e08
++ Literal yang melanggar aturan dari plane yang dibutuhkannya tidak terkompilasi:
+
+% 2 1 0 077ad9899564c5ce12eeb2c6bc25256d
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 0e92ecaeedeffbe11f2998ef28aa46b9
+
+% 2 1 0 0e12389ea3123ad90f1b569ab59b25ed
+
+% 0 1 0 1e1a946d5e92e19d1eb4419b698d0cdb
+
+% 1 1 0 0df809a9a3c0552319c2368accec7e94
+
+@ 0 1 0 0e0a958c2e56d84102206982bcf886d7
++ ### Validasi pada waktu eksekusi
+
+@ 0 2 0 024e20dfc18f6b3c0e68e1ce7326592d
++ Teks dari luar menjadi nama melalui aturan yang sama. Kegagalan memunculkan `Name.Error`, yang
++ menyebut aturan yang dilanggar:
+
+% 2 1 0 1d38c88fd423670204f204284a9970f1
+
+% 3 1 0 157af9422dbce21f0a37218f608c07b9
+
+% 4 1 0 165233cb070f7197107b6a32be1d5ade
+
+% 0 1 0 08cb510588404d7416941860bd5f751d
+
+% 1 1 0 0f575cb5b5f19a5011134abe025be892
+
+% 3 1 0 0ec4ac5cd5bec2541208b2cc373599a4
+
+% 4 1 0 1dff919b24b7c6ef1913a74013640cfa
+
+% 1 1 0 175051f738f725751d0e1d27d9b0cfb2
+
+% 2 1 0 139c2fbdca539ada047e80c6f060b41c
+
+% 0 1 0 149257c0596e27c20f0af5420a41fd08
+
+% 1 1 0 08f12dd0a3ae244c0eeda6ac38326cf3
+
+@ 0 4 0 0f9729af290ffc690d332751f34bc48c
++ Ketelitian galat itu penting. Pengguna yang diberi tahu aturan *mana* yang dilanggar input-nya
++ dapat memperbaikinya, sedangkan "nama tidak sah" mengundang tebak-tebakan. Galat itu ditangani
++ seperti galat lainnya, sehingga [`safely`](errors.md#choosing-a-strategy) mengubah nama yang
++ tidak sah menjadi `Unset`, dan `capture` memberikan galat itu sendiri:
+
+% 2 1 0 149ce49b15e4f04b1f02b7aa398ddb1f
+
+% 3 1 0 00ecfc6fe73c05031e808b93b0e3ad3b
+
+% 4 1 0 1b9cf2b073a8b6bc0a179bc6f5859a9a
+
+% 0 1 0 08960fa7ee4060011b2f5cc1e6f20e84
+
+% 1 1 0 06c24a69334ed694137aefe26bba2279
+
+@ 0 1 0 0635f8371358481c17242c89efa2da4e
++ ### Plane bawaan
+
+@ 0 1 0 02ba9f995c8a9b4513867c66277e6d58
++ Sebagian namespace sudah didefinisikan:
+
+% 2 1 0 01780133011308ea05ae04804cb9904f
+
+% 0 1 0 1a571f43a371faf91d4d0a057fde7e3e
+
+@ 0 4 0 0d1ec6320010ec9d04434759c0412dbb
++ column  Sebuah nama harus
++ row  `DomId`  berupa id [HTML](html.md) yang sah
++ row  `CssClass`  berupa identifier [CSS](css.md) yang sah
++ row  `Required`  tidak kosong, untuk kasus umum ketika itulah satu-satunya aturan
+
+% 1 1 0 1df8ea8bab839d340bf0019a67a63286
+
+% 3 1 0 1fa9583e42957e8a0e9b41303bef5519
+
+% 4 1 0 1dda9eb6f37ca17113e5e11237bc2830
+
+% 4 1 0 1025778e8f9b9a8b0fdea80a22512f3a
+
+% 0 1 0 1fb68ef40df20f0e14f4fcd9c91dcbf8
+
+% 0 1 0 183ea03728bd1b5e1fad14a890e3d8e6
+
+% 1 1 0 168245c12051075207403c510a7b4c60
+
+@ 0 2 0 0c27c112163d82c21eb13300d7b71028
++ [Path](paths.md) sistem berkas di setiap platform mendefinisikan aturan untuk elemen-elemennya
++ dengan cara yang sama, dan begitulah elemen path yang memuat garis miring gagal di tempat ia
++ ditulis.
+
+@ 0 1 0 0bdfd48c06fea0b617ed2a4cc9d85ca0
++ ### Aturan-aturannya
+
+@ 0 2 0 14f383440fd7089e1512b408091dc779
++ Aturan-aturan ini mencakup sebagian besar namespace. Masing-masing tahu cara mendeskripsikan
++ dirinya, dan dari situlah pesan galat, serta galat kompilasi, mendapatkan kata-katanya:
+
+% 2 1 0 03a772420658c545096f6c613213044e
+
+@ 0 1 0 1e6c099402bdedec1995caf874dfe781
++ column  Aturan
+
+% 0 1 0 0e135d4b9e9b8a7407f82db8f076a4f9
+
+@ 0 11 0 1a4aaa9f83ee493809ce11ae300b19f7
++ column  Deskripsi
++ row  `MustContain`  teks  harus memuatnya
++ row  `MustNotContain`  teks  tidak boleh memuatnya
++ row  `MustStart`  teks  harus diawali dengannya
++ row  `MustNotStart`  teks  tidak boleh diawali dengannya
++ row  `MustEnd`  teks  harus diakhiri dengannya
++ row  `MustNotEnd`  teks  tidak boleh diakhiri dengannya
++ row  `MustNotEqual`  teks  tidak boleh sama dengannya; `MustNotEqual[""]` terbaca "must not be empty"
++ row  `MustMatch`  ekspresi reguler  harus cocok dengannya
++ row  `MustNotMatch`  ekspresi reguler  tidak boleh cocok dengannya
++ row  `JavaIdentifier`  sebuah deskripsi  harus berupa *deskripsi itu*; memeriksa identifier Java
+
+% 1 1 0 0f896f2c1f89ce4010e148854829f281
+
+@ 0 2 0 0c6717861135bc11027a017b9d8c5867
++ Sebuah aturan terdiri dari dua hal: pemeriksaan, dan frasa yang mendeskripsikan apa yang
++ dituntutnya. Menulis sebuah aturan berarti menyediakan keduanya:
+
+% 2 1 0 156589b5f1d9bad710f13a73bf2c1f1d
+
+% 0 1 0 0d37aa75683bd3d105125345c5b6888f
+
+% 1 1 0 0e79d8fba8a3a5160fa4fa0da7a44654
+
+@ 0 3 0 060ad20ab4a4c28b1f53f2be0ab8a2ae
++ Deskripsi adalah bagian dari aturan, dan tidak ditulis di setiap pemakaian. Karena itu, galat
++ kompilasi untuk literal yang buruk dan galat waktu eksekusi untuk input yang buruk menyatakan hal
++ yang sama, dengan kata-kata yang sama.
+
+@ 0 4 0 07cf68c35d13a9990002b0e5abe2db19
++ `JavaIdentifier` menunjukkan bentuk lain yang dapat diambil sebuah aturan. Ia tidak menerima teks
++ untuk dibandingkan. Parameternya adalah *deskripsi*, dan ia memeriksa terhadap predikatnya
++ sendiri. Namespace dengan aturan yang tidak dapat diungkapkan oleh aturan lain mana pun
++ mendefinisikan aturannya dengan cara ini, seperti yang dilakukan `DomId`.
+
+@ 0 1 0 0fb8eb58380a0ff607d3236ac1f99beb
++ ### Menggabungkan aturan
+
+@ 0 4 0 087c31b0d4c677f704a10e364e0cea1a
++ Semua aturan sebuah plane wajib: sebuah nama harus memenuhi setiap aturan itu. Aturan pertama yang
++ dilanggar adalah yang dilaporkan, sehingga sebuah galat menyebut satu kesalahan yang konkret,
++ bukan daftar semua hal yang salah. Karena itu, menulis sebuah plane berarti menyatakan
++ aturan-aturannya dalam urutan pelaporan yang diinginkan.
+
+@ 0 3 0 12fcb418ac26b41c1ca2bf256cc5c344
++ Plane adalah tipe, sehingga nama-nama satu plane bukanlah nama-nama plane lain. Sebuah `Name[Tag]`
++ tidak dapat diberikan di tempat yang mengharapkan `Name[Branch]`, meskipun keduanya kebetulan
++ memiliki aturan yang identik. Itulah intinya: aturan-aturannya dapat menyimpang di kemudian hari,
++ dan kedua namespace itu sejak awal memang bukan hal yang sama.
+
+@ 0 1 0 167bcebef2063d9f1fe590499ee5ff3b
++ ### Batas panjang
+
+@ 0 4 0 0275ee3e02672a42183b4ef20f291ac7
++ Sebuah `Nominative` membawa `Limit` di samping `Self`-nya, dan begitulah sebuah plane menyatakan
++ panjang maksimum: sistem berkas yang namanya tidak boleh melebihi 255 byte, field protokol dengan
++ lebar tetap, kolom basis data. Batas itu adalah bagian dari tipe plane, sehingga ia diperiksa di
++ tempat sebuah nama dibangun, bukan di tempat nama itu akhirnya dituliskan.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 6 0 133657859f37e712083e0704c3c1d6c7
++ - [Path](paths.md) membangun path sistem berkas dari nama-nama yang sah pada platform tertentu.
++ - [HTML](html.md) dan [CSS](css.md) memakai `Name[DomId]` dan `Name[CssClass]` untuk id dan
++   kelas.
++ - [Interpolasi](interpolation.md#returning-a-precise-type) menjelaskan bagaimana `n"…"` memberi
++   sebuah literal tipe dari plane-plane yang dipenuhinya.
++ - [Formulir](forms.md) menamai field-field-nya, dan [konkurensi](concurrency.md) menamai
++   tugas-tugasnya, dengan nama-nama yang tervalidasi.

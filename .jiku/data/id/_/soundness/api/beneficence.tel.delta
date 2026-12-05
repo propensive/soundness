@@ -1,0 +1,316 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 17ce6dd5de3773731bddabb274f25ef1
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 01a13deee3ab393f0b4a3b3fb331e59c
++ info   plugin kompiler yang mengindeks given, suite tes, dan tes saat dikompilasi, agar dapat ditemukan oleh alat di kemudian hari
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 164616ab90af759711b6212bfea12955
++     _Beneficence_ adalah plugin kompiler Scala 3 dengan sebagian kecil bagian waktu eksekusi. Saat
++     setiap modul dikompilasi, plugin ini menelusuri pohon bertipe dan menulis tiga indeks ke
++     direktori output modul tersebut, sehingga sebuah alat kelak dapat mengetahui apa yang ditawarkan
++     sebuah classpath tanpa memuat atau menjalankan satu pun isinya:
+
+@ 0 11 0 1e0d7e0fe1d394880e4a114440339458
++     - `META-INF/givens/<typeclass>` — setiap given bernama dari tipe yang `Findable`, menurut nama
++       lengkap (fully qualified) yang dipakai programmer untuk mengimpornya. Penjelasan pustaka
++       `frontier` tentang nilai kontekstual yang hilang membaca indeks ini (melalui `givens`) untuk
++       mengusulkan given yang dapat menyediakannya, misalnya `systems.javaBaseSystem` untuk `System`
++       yang hilang.
++     - `META-INF/services/probably.Suite` — setiap objek `probably.Suite`, dalam tata letak
++       `ServiceLoader` standar. Sebuah suite tidak memiliki kelas main: runner tes fume menemukan
++       suite hanya dari indeks ini, sehingga modul tes yang dikompilasi tanpa plugin ini tidak
++       memiliki tes yang dapat dijalankan.
++     - `META-INF/probably/tests/<source>-<hash>` — satu berkas per sumber, yang mendaftar setiap tes,
++       grup, dan suite, beserta tempatnya dalam hierarki, jenis, moniker, tag, dan barisnya, sehingga
++       runner dapat mendaftar dan memilih tes tanpa menjalankan suite.
+
+@ 0 1 0 13d32ba7caccf15701bca3230e2de867
++     Sebuah tipe ikut serta dalam indeks given dengan memperluas `Findable`:
+
+% 2 1 0 1ba2836ac564cfd61c93a4ec9eb07d58
+
+% 1 1 0 1ce24c5daafd9a3201fb893f381ddb2a
+
+% 0 1 0 1e02286af3c0250a00297434acd2e40d
+
+% 0 1 0 055395efa336d90506acb78519d15f05
+
+% 0 1 0 055ea710e1e1b1b7082beeed05137e76
+
+% 0 1 0 0efc6cea83328dfe012c6ecbb9f67b1f
+
+% 1 1 0 00682fd81fe6065f082577d6ccbc25f5
+
+@ 0 2 0 077d8eea7032b6331f0655fda3b73844
++     Bila dikompilasi dengan plugin ini, kode tersebut menulis `renderers.plainRenderer` ke
++     `META-INF/givens/Renderer`, di bawah baris `# source:` yang menyebutkan berkas asalnya.
+
+@ 0 7 0 19537c386c656be614b927d611f257ce
++     Plugin ini diaktifkan dengan `-Xplugin:` yang menunjuk ke jar `beneficence.plugin`, dan sama
++     sekali tidak melakukan apa pun kecuali `beneficence.Findable` ada di classpath kompilasi. Plugin
++     ini hanya menulis ke output berupa direktori; kompilasi langsung ke JAR tidak menulis indeks
++     apa pun. Kompilasinya aman secara inkremental: entri yang disumbangkan oleh sumber yang sedang
++     dikompilasi ulang diganti, entri dari setiap sumber lain dipertahankan, dan setiap berkas ditulis
++     ke berkas sementara yang unik di sebelahnya lalu dipindahkan ke tempatnya secara atomik,
++     sehingga kompilasi yang berjalan bersamaan ke direktori yang sama tidak saling merusak.
+
+@ 0 3 0 04f40904be8db8611da633857564511f
++     Karena setiap modul menulis fragmennya sendiri dari setiap indeks, build yang menggabungkan
++     modul ke dalam satu JAR (sebuah assembly, fat jar) harus menyambungkan berkas-berkas di bawah
++     `META-INF/givens/`, `META-INF/services/`, dan `META-INF/probably/` alih-alih hanya
++     mempertahankan salah satunya.
+
+@ 0 1 0 1f464efe1917bf091a914ec7f5969566
++     Pustaka ini memiliki dua komponen:
+
+@ 0 4 0 06be4655ba988f3507a889b8c1dbe3f7
++     - `beneficence.core` — `Findable` dan pencarian `givens`, dependensi dari hampir setiap pustaka
++       Soundness. Diekspor ke payung `soundness`.
++     - `beneficence.plugin` — `BeneficencePlugin` dan fasenya, dibangun terhadap kompiler dan
++       diterbitkan sebagai artefak tersendiri, karena sebuah jar `-Xplugin:` mendeklarasikan tepat satu
+
+% 0 1 0 180f07622cba43b00e610c15399be5a3
+
+% 0 1 0 0d1e1293c0f484560e6c09d2a0704e43
+
+% 0 1 0 1f163f1f18d047531b0c3e039aed5092
+
+% 0 1 0 152e77a6c4f4f6450203edc7b547674c
+
+@ 0 1 0 1b82343d5dc2225502afd3c304e54213
++ entry .Findable   menandai tipe yang given bernamanya dicatat dalam indeks `META-INF/givens`
+
+% 1 1 0 1112cd08c86005f61337c75d31119105
+
+@ 0 6 0 1941cb9fbc53472b0b1bc963acf5ac48
++       `Findable` adalah trait penanda yang kosong. Sebuah `given` yang tipenya memiliki `Findable` di
++       antara kelas dasarnya dicatat oleh plugin beneficence di bawah `META-INF/givens/<typeclass>`,
++       dengan typeclass berupa kelas dasar sejati pertama dari given tersebut: untuk `given
++       javaBaseSystem: System` berkasnya adalah `META-INF/givens/ambience.System`, dan barisnya
++       `ambience.systems.javaBaseSystem`. Given yang dideklarasikan dengan body penghalus (`given puck:
++       T: …`), yang diimplementasikan kompiler sebagai kelas tersendiri, dicatat di bawah `T`.
+
+@ 0 1 0 017b61ef16ff3b1a013538d5094f8fcb
++       Apa yang dicatat plugin, seiring perubahan deklarasinya:
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0b22bee2fda1bd370dd8e3fdbd920c93
++         label Trait biasa: tidak ada yang dicatat
+
+% 1 1 0 03e897c4528b77c30bed803fc3e66695
+
+% 0 1 0 02c215b05dd756770a79fbf36090cb53
+
+% 1 1 0 126933c6f538104d15dab1270095001d
+
+% 3 1 0 1009a52b5439023608d71b134808f736
+
+% 4 1 0 0f03d28f0eac691415b55f372bf6e2ff
+
+% 5 1 0 1ce1cad46ea882351f2d779dbe0e6b8f
+
+% 6 1 0 16f8b90f8bdd7c651acfbe6a45d5c638
+
+@ 0 1 0 0b247098c05502a20677b2f3c3e2f428
++         label Memperluas Findable: `dialects.ansiDialect` ditulis ke META-INF/givens/Dialect
+
+% 1 1 0 04214016c1349ec31a166f6ba242c1e1
+
+% 2 1 0 0057b2b1bed2e2111bf11fc3095d0c5c
+
+% 3 1 0 1377c9f8d90f979a17790504417136ab
+
+% 3 1 0 1d11306c0c1ab2f6080eae67cab3f62b
+
+% 4 1 0 1479e0b48df865631325b3c4230d474b
+
+% 5 1 0 12efd14edb82022112f034422a200221
+
+% 6 1 0 09fd5c97eafd046115ebe6192b037af7
+
+@ 0 1 0 144db3b3a1101b5617168bbbd3f5c4bb
++         label Given di dalam kelas tidak dapat diimpor, sehingga tidak dicatat
+
+% 1 1 0 0cebea128d9683d11fd899414b9521ef
+
+% 2 1 0 0c5ff96a61810b460064e1298c565d56
+
+% 3 1 0 0afc1735bdd775210ff93a3300a7544e
+
+% 0 1 0 07e4e070a805fd440f40f740f1a194fd
+
+% 1 1 0 14929716d901f05e0b99bac072363ecb
+
+% 2 1 0 037f6ef91a56357f0eec26c2bcec0c0a
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 0 1 0 18233de54dc657b118d1cd7c26747087
+
+@ 0 6 0 1edeb576be638d9a06ec8dd80275c02a
++       Hanya given yang dapat dijangkau oleh `import` biasa yang dicatat: setiap cakupan yang
++       melingkupinya harus berupa paket atau objek. Given di dalam body kelas, trait, atau metode
++       dilewati, demikian pula given anonim, yang tidak memiliki nama untuk diimpor. Banyak konteks
++       Soundness yang `Findable` (`System`, `Clock`, `Random`, `Timezone`, `Environment`,
++       `Serializable`, `Deserializable`, …), dan itulah yang memungkinkan galat kompilasi karena salah
++       satunya hilang menyarankan impor yang dapat menyediakannya.
+
+% 0 1 0 05d1090f77b738141f38f8bd85f66b62
+
+@ 0 7 0 07998e1c3a5dc1a814943ec9157d671a
++ entry .givens   given yang tercatat di classpath kompiler untuk sebuah typeclass, untuk dipakai dalam makro
++     `givens(typeRepr)` adalah pencarian pada waktu makro: diberi sebuah `TypeRepr` di dalam konteks
++     `Quotes`, fungsi ini membaca setiap sumber daya `META-INF/givens/<typeclass>` pada classpath
++     classloader milik makro itu sendiri (kelas dari tipe yang telah di-dealias menamai berkasnya),
++     melewati baris kosong dan komentar `#`, membuang duplikat, dan me-resolve setiap nama lengkap
++     menjadi `Symbol` milik given tersebut, sebagai metode atau field dari objek atau kelas
++     pemiliknya. Nama yang tidak lagi dapat di-resolve dibuang tanpa pemberitahuan, dan tipe tanpa
++     simbol kelas menghasilkan `Nil`.
+
+% 2 1 0 0a0362e75b01ff1f11cb73c82479e5c0
+
+% 0 1 0 17aa25563b6ef5f20ef33c4527c8861e
+
+% 1 1 0 03683557f751aba6066aa7200860680a
+
+% 0 1 0 0722b7ad7eeb5eb608ce2a35db51be12
+
+% 0 1 0 0d1371cb9127a4db0b4b8071b6c7c3d9
+
+% 0 1 0 1ac5afcf3b11c11b04c7a84dec0656a0
+
+% 1 1 0 0791f32dd3968cf50e2c732b3a08e7eb
+
+@ 0 3 0 0eae0ca7c9a0d605111ed4daed8924c6
++     Hasilnya adalah `List` stdlib berisi `quotes.reflect.Symbol`, karena fungsi ini hanya dipakai
++     oleh kode makro. `frontier` memakainya untuk mengusulkan given yang dapat memenuhi parameter
++     kontekstual yang hilang.
+
+@ 0 1 0 0ce38bb8dbf72cc81e5db8c379fd4d7a
++ entry .internal   pembaca classpath di balik `givens`
+
+% 1 1 0 030b78ab957466920386b1f7d058de82
+
+% 2 1 0 19bd283e6ee7d9681329c3ca1f511f52
+
+@ 0 2 0 02a176c8d67faa3006026c595a154328
++       Bukan untuk dipakai langsung: `givens` mendelegasikan kepadanya.
++   entry .givens   membaca dan me-resolve entri `META-INF/givens` untuk sebuah tipe; lihat `beneficence.givens`
+
+@ 0 1 0 1d60c13ce82abe4a06d650bf901da23c
++ entry .BeneficencePlugin   plugin kompiler yang menulis indeks given, suite, dan tes
+
+% 1 1 0 029fa8236c33160815a4727de70f40f3
+
+@ 0 5 0 08fc07d985656e8d0ec4b8b6377ba1ba
++       `StandardPlugin` bernama `beneficence`, yang memasang satu fase, `GivensPhase`. Plugin ini
++       diaktifkan dengan meneruskan jar `beneficence.plugin` ke kompiler sebagai
++       `-Xplugin:<path to the jar>`, dan tidak menerima opsi apa pun. Plugin ini hanya menulis indeks
++       ke output berupa direktori, dan hanya mencatat given bila `beneficence.Findable` ada di
++       classpath; suite dan tes hanya diindeks bila `probably.Suite` (dan `probably.Testable`) ada.
+
+% 0 1 0 1fc086a56d77b8e1066428b52cc00c5e
+
+@ 0 1 0 1898b7dc8aa31aea035e2e77082bbf0e
++   entry #name   nama plugin: `beneficence`
+
+@ 0 1 0 1d7cd6ffb4748af8030a2ad5c0dcf901
++ entry .GivensPhase   fase plugin yang mengumpulkan given, suite, dan tes serta menulis indeksnya
+
+% 1 1 0 01051d0d42cbebd31fde0d82c03a1542
+
+@ 0 2 0 1a76feb8273541580a0f82a30880b3ec
++       Berjalan setelah `typer` dan sebelum `pickler`, atas semua unit kompilasi dalam satu kali
++       jalan sekaligus. Fase ini mencatat:
+
+@ 0 4 0 11807bc52c6be9f71376e96651105dcc
++       - setiap given bernama yang dapat diakses secara stabil dari tipe yang `Findable`, di bawah
++         typeclass-nya;
++       - setiap `object` tingkat atas atau yang bersarang di dalam objek yang memperluas
++         `probably.Suite`, ke dalam `META-INF/services/probably.Suite`;
++       - tes dari setiap sumber, melalui `TestsIndex`, ke dalam `META-INF/probably/tests`.
+
+@ 0 2 0 1e0ad422b38390c9178d70fc63a26d6a
++       Kemudian fase ini menggabungkan temuannya ke dalam direktori output dengan `GivensWriter`. Fase
++       ini juga dapat melaporkan dua galat kompilasi saat mengindeks tes: _the suite id "…" must be a
+
+% 0 1 0 031dc51e9f3c5c1b179599f6892319b2
+
+@ 0 4 0 1bbb045de5f825c715571dbd78797905
++       command line_, untuk suite yang `Topic`-nya bukan identifier semacam itu, dan _this Testable
++       has no topic, so a test declared in this method would not be declared for it_, untuk metode
++       yang menerima `Testable` yang `Topic`-nya tidak tetap (tulis `Testable of "<suite>"`, atau
++       `Testable of topic` untuk parameter tipe `topic <: Label`).
+
+% 0 1 0 1a96ad76e95a860f01f60bf3f59d7a99
+
+% 0 1 0 17bed36861bb978a0cd69d58a2cf0b1f
+
+@ 0 1 0 1110d9c12a487a850beb620616068f84
++   entry #phaseName   nama fase: `beneficenceGivens`
+
+@ 0 1 0 02d5d4d6bd360b911a512a74b0b2514a
++ entry .Entry   satu nama yang dicatat beserta berkas sumber yang mendeklarasikannya
+
+% 1 1 0 0d698321c1e27c3a1ebd25b7a94d8d49
+
+% 2 1 0 123bdedc5056d7b20745fd22f68a8c2a
+
+@ 0 4 0 0321f6897eb8451e0352e3475caa850d
++       Rekaman kerja plugin, dikelompokkan menurut sumber saat sebuah indeks digabungkan. Bukan untuk
++       dipakai langsung.
++   entry #fqn          nama lengkap given atau suite
++   entry #sourceFile   path berkas sumber yang mendeklarasikannya
+
+@ 0 1 0 0fae77d68ab3274a0794f40541d5b943
++ entry .GivensWriter   menggabungkan entri yang dikumpulkan plugin ke dalam berkas indeks di direktori output
+
+% 1 1 0 113881db28822ad7136834e971719b3e
+
+% 2 1 0 172a23dffaa3d8601910037ced86fa3d
+
+@ 0 12 0 1cba37f38b95b6161a03df2888455df5
++       Bukan untuk dipakai langsung. Setiap berkas indeks adalah urutan blok, satu per berkas sumber,
++       masing-masing diawali `# source: <path>` dan diikuti satu nama lengkap per baris. Sebuah
++       penggabungan membuang blok milik sumber yang sedang dikompilasi ulang, mempertahankan yang
++       lain sesuai urutannya, dan menambahkan yang baru, lalu menulis berkas sementara yang unik di
++       sebelah berkas target dan memindahkannya ke tempatnya secara atomik. Dengan output JAR, tidak
++       ada yang ditulis.
++   entry .merge         menggabungkan given yang dikumpulkan ke dalam `META-INF/givens/<typeclass>`, satu berkas per typeclass
++   entry .mergeSuites   menggabungkan suite yang dikumpulkan ke dalam `META-INF/services/probably.Suite`
++       Dilewati sepenuhnya bila kompilasi tidak menemukan suite, sehingga berkas yang ada sebelumnya
++       dibiarkan apa adanya.
++   entry .writeTests    menulis indeks tes setiap sumber ke dalam `META-INF/probably/tests`
++       Satu berkas per sumber, dinamai dari nama berkas sumber dan enam byte pertama SHA-256 dari
++       path-nya, sehingga tidak ada dua modul dalam satu assembly yang menulis berkas yang sama.
++       Sumber yang kini tidak lagi mendeklarasikan tes berkasnya dihapus.
+
+@ 0 1 0 1d6caede2b3985a31118cf4f7e09e8c3
++ entry .TestsIndex   indeks statis tes Probably yang ditulis plugin untuk setiap berkas sumber
+
+% 1 1 0 1818a2a62282b3ca0c68779b89f5f788
+
+% 2 1 0 0317566158046d9b0b6d2eb93698dd74
+
+@ 0 10 0 0e7053813c4f56091311d23dc6c1c786
++       Bukan untuk dipakai langsung; formatnya dibaca oleh runner tes seperti fume. Setiap berkas
++       diawali `# probably tests <version>` dan `# source: <path>`, diikuti baris-baris yang dipisah
++       tab dari enam jenis — `suite`, `group`, `test`, `nest`, `call`, dan `open` — yang menempatkan
++       setiap deklarasi tes dalam hierarki suite-nya menurut `probably.Testable` yang dipilih
++       kompiler untuknya, bukan menurut letaknya di kode sumber. Tes yang dideklarasikan di dalam
++       blok `impromptu` tidak disertakan, dan baris `open` menandai bahwa tempat itu memiliki lebih
++       banyak tes daripada yang didaftar. Garis miring terbalik, tab, dan baris baru dalam sebuah
++       field di-escape dengan garis miring terbalik, dan `\*` mewakili bagian nama yang baru
++       diketahui pada waktu eksekusi.
++   entry .version   versi format indeks, ditulis di baris pertama setiap berkas
++   entry .index     baris-baris indeks untuk satu unit kompilasi

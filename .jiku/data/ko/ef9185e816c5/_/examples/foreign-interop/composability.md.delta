@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 1 0 174c50f86c3a696e0eaad60aaa560767
++ # Kotlin 메서드가 호출하는 Scala 람다
+
+@ 0 3 0 075e699ae26c262d0d1538b950ef418a
++ Kotlin의 `Regex.replace`는 `MatchResult`에서 대체 문자열로 가는 함수를 받습니다. 어댑터 없이 Scala
++ 람다를 쓸 수 있습니다. 람다의 매개변수는 Kotlin 타입에 대한 파사드이므로, 매치는 람다 밖에서와
++ 똑같이 람다 안에서 탐색되며, 결과는 `Text`입니다.
+
+% 2 1 0 18b9ad8489dd3afa13583f9cb6a7c880
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 17d5c55a47c89d780047cda9bf6b8f62
++   label Kotlin 정규 표현식
+
+% 1 1 0 1847cf623b772fc2139523b52548141c
+
+% 2 1 0 1dda8f79d18c3d5a1c84551ac5785c0d
+
+% 1 1 0 1e0f5b294977b1c71638fb6349fabbca
+
+@ 0 3 0 1fd9cf32c2fe3899124247ca1ed61d80
++   label Scala가 계산한 대체 문자열
++   highlight Facade..MatchResult  람다의 매개변수는 Kotlin 고유의 타입
++   highlight scene.value  Text로 읽은 Kotlin 프로퍼티
+
+% 1 1 0 08ca5a454c97f23f11383e914327ac45
+
+% 2 1 0 1e9cc83f2da33b2418db7cebd9d74809
+
+% 0 1 0 1432c26c71ca51730e5ce6454761feb4
+
+% 0 1 0 002afc2b0cc1f7591d8d7c2c29953a92
+
+% 0 1 0 17c7932a33d83cbc1077c02ea7203f60
+
+% 1 1 0 0d5e73a671e067c515891a5782bfcaba
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 0 1 0 08a86cbdc9b8cb0109ed8ce5b435ce67
+
+% 1 1 0 0cd6459499a6bd5203d659b3bcc1b6aa
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 0 1 0 1a77ac14a59747371074903b0ee725d5
+
+% 1 1 0 052adb628aeaef690f1535299e299687
+
+@ 0 3 0 1b0621438b488e31086e1bddbdc81d8f
++ [Kotlin과 Java 파사드](../../soundness/modules/foreign-interop.md#kotlin-and-java-facades)에서
++ 함수 타입 매개변수를 설명하고, [조합성](../../philosophy/composability.md)에서 두 라이브러리가 접착
++ 코드 없이 만나려면 무엇이 필요한지 설명합니다.

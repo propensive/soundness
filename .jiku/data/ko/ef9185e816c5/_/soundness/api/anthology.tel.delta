@@ -1,0 +1,92 @@
+jiku 2 language
+
+% 0 1 0 182e5a146de471671ed109e2dac10ae1
+
+% 13 1 0 07bc1b324fd18511056103022cf0e2fe
+
+% 13 1 0 0f53d955aee656510a540ded6f997cea
+
+% 13 1 0 113f626d2f749ca00b56f8ad5568d7d9
+
+% 0 1 0 065f0116a5331c401b37f14168443ac7
+
+% 3 1 0 0d6b18f4ec3c3869029cd2e2f223fa9f
+
+% 14 2 0 0380bb90ef40167f158502e1499f20a3
+
+% 13 1 0 0ea5c37bd6dd51db05fb92d548307de1
+
+% 0 1 0 03b614ed5742b7ed0a62df489739acad
+
+@ 0 11 0 199c91bd5b6d34641e8f4c8a78917a6b
++       entry #save   방출된 아티팩트를 디렉터리 아래에 `pkg/Name.class` 형태로 씀
++           `Abstractable across Paths to Text`인 아무 경로 타입이나 받으며, 필요하면 패키지
++           디렉터리를 만듭니다. 세션 안에서 컴파일한 매크로를 이후의 컴파일에서 확장할 수 있게
++           하려면, 세션의 클래스패스에 있는 디렉터리에 저장하면 됩니다.
++     entry #frontend   현재 상태 그대로의 세션 컴파일러와 컨텍스트, 컴파일하지 않고 타입 검사하기 위한 것
++     entry #compile   세션 안에서 이름 붙은 소스를 동기적으로 컴파일함
++         `session.compile(sources)`, 또는 세션이 컨텍스트에 있으면 `sources.compile()`은
++         호출자의 스레드에서 보존된 심볼 테이블을 대상으로 컴파일러를 실행하고, 결과가 이미
++         완료된 `Scalac.Session.Process`를 반환합니다. 이 프로세스는 세션을 빌려 쓰므로,
++         다음 컴파일은 이 프로세스가 소비될 때까지 기다립니다.
++   entry .Sessional   `Setup`에 대해 `Scalac.Session`을 여는 `aperture.Sessional` 인스턴스 클래스
+
+@ 0 18 0 0df6be18c88976000a40f9a8bc8896ec
++         `Scalac.Setup.sessional` 뒤에 있는 이름 붙은 클래스이며, 사용자는
++         `setup.session: …`을 통해서만 이것에 닿습니다. `#Self`는
++         `Scalac.Setup[version, universe]`이고 `#Result`는 각 `session` 호출이 자신의 블록에
++         가두는 새 `Scalac.Session^` 핸들입니다.
++     entry #Self   대상: `Scalac.Setup[version, universe]`
++     entry #Result   세션 블록이 받는 핸들: 새 `Scalac.Session^`
++     entry #session   새 세션을 컨텍스트 핸들로 삼아 블록을 실행함
++         블록이 끝날 때 OS 수준에서 해체되는 것은 없습니다. 준비된 컨텍스트는 메모리일 뿐이며,
++         핸들과 함께 회수됩니다.
++   entry #options   컴파일러의 옵션, 순서대로
++   entry #commandLineArguments   모든 옵션의 플래그를 순서대로 이어 붙인 것
++       옵션들이 기여하는 부분입니다. 유니버스의 방출 플래그, `-d`, `-classpath`, 소스는 호출할 때
++       추가됩니다.
++   entry #version   내장된 컴파일러의 버전, `Scalac.version`
++   entry #targeting   다른 유니버스로 다시 겨냥한 같은 컴파일러: `scalac.targeting[Toolchain.Universe.Sjsir]`
++       옵션은 유지되며 유니버스만 바뀝니다. 그와 함께 컴파일이 추가하는 방출 플래그(`-scalajs`,
++       또는 Native의 경우 `-Xplugin:`이며, 이때는 호출 시점에 `NirPlugin` given이 필요함)도
++       바뀝니다.
++   entry #on   컴파일러를 클래스패스에 묶어 세션을 열 준비가 된 `Scalac.Setup`으로 만듦
+
+@ 0 10 0 04f10e1b449122b311def997cc25d958
++   entry #apply   이름 붙은 소스를 클래스패스를 대상으로 디렉터리에 컴파일하며, 자체 작업 안에서 실행함
++       `scalac(classpath)(sources, out)`: 컴파일러의 인자는 유니버스의 방출 플래그, `-d out`,
++       `-classpath`, 그리고 `#commandLineArguments`입니다. 이 인자들을
++       `Compiler.Event.Running`으로 로깅하고, 공유 컴파일러에서 컴파일을 실행하는 `scalac`라는
++       이름의 작업을 시작한 뒤, `Compiler.Process`를 즉시 반환합니다. `System`, `Monitor`,
++       `Probate`, 컴파일러 유니버스의 `Toolchain.Universe.Emission`,
++       `Tactic[Compiler.Error]`, `Compiler.Event is Loggable`이 필요합니다. 출력 디렉터리는
++       미리 존재해야 합니다. 컴파일러는 찾을 수 없는 `-d`를 거부하며, 직접 호출은 디렉터리를
++       만들지 않습니다(`scalacEdges` 도구는 만듭니다). 크래시는 `Compiler.Result.Crash`가
++       되고 공유 컴파일러를 교체합니다.
+
+% 1 1 0 083f71636537b2e10b640ad8dfdc3ae9
+
+% 13 1 0 0f4c34e3fad178a909678af63d45e937
+
+% 13 1 0 0a82ae30f51d8df602e549be608e3a47
+
+% 14 2 0 0a9042c27abc5261175fc10d57f34266
+
+% 0 1 0 02ae12fccf72d1330b8f00a7da5f4519
+
+% 14 2 0 07d742d5c5698de71051d6ffb6191fa8
+
+% 14 2 0 149e71f205d03356097732723850de66
+
+% 14 2 0 05e1c4a73a92b2b4039518643c3fa3c3
+
+% 14 2 0 04d4b8a66cd382fa062af972dfcd342e
+
+% 14 2 0 09453a1b8c70d1ec066a3cb6caaf5ea9
+
+% 14 2 0 1527526b8ce54a9419953ad811183603
+
+% 0 1 0 0828b4ed4954fd851bd161c78478fffa
+
+@ 0 1 0 13d9850eef3bbae705f04e6fdaf2619b
++   entry .apply   `Wasi.World`가 주어졌을 때의 감싸기 엣지

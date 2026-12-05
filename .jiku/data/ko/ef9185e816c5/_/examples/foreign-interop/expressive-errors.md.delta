@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 1 0 0475934dbb8e2af8111f76136adacf3e
++ # 외부 언어의 용어로 보고되는 잘못된 인자
+
+@ 0 3 0 01425bcf28cf6a081a01a804de80f5c5
++ 외부 메서드 호출은 외부 선언에 맞춰 검사됩니다. `greet`는 TypeScript에서 `string`을 받는다고
++ 선언되어 있으므로, 숫자에 대한 오류는 Scala 타입이 아니라 그 메서드와 메서드가 기대하는 TypeScript
++ 타입을 지칭합니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 00aa00a6c861e21c1c784a2dc7ca244d
++   label TypeScript가 문자열을 선언한 곳의 숫자
+
+% 0 1 0 1477c34ff41c7c99183443e1d3238ae1
+
+% 1 1 0 0960c596329e4eb20a0b442aaa85c43a
+
+% 2 1 0 0ed69d8e40b5826e1c0a8ab49f62153e
+
+% 3 1 0 11800f1f532862c7066a251fed74adde
+
+% 5 1 0 0bc0497883d2a909128fe7035527bed9
+
+% 0 1 0 17af9efb938dad4a0ba0b95cdc822940
+
+% 1 1 0 12fc5bfb0335674e06f5c7433c35a697
+
+@ 0 2 0 06b9c7a4feb329c416e77b645d6c2110
++   label 텍스트는 문자열임
++   highlight t"Viola"  TypeScript 문자열로 전달된 Scala Text
+
+% 1 1 0 0a874fc5f9ff2aab12612577131b2983
+
+% 2 1 0 04173720cccb9e7f1d9b120183eaac91
+
+% 3 1 0 1e27dc009e3089301023dfeccc72798f
+
+% 5 1 0 04d36859945aa8a917c3da5af7d49a04
+
+% 0 1 0 068a5b4db65e1a1b007b306313d0ea7d
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 3 0 0df863e7065d33d214f125fe76a96a41
++ [외부 타입 탐색하기](../../soundness/modules/foreign-interop.md#navigating-foreign-types)에서
++ Scala 값이 외부 타입에 어떻게 대응하는지 설명하고, [표현력 있는 오류](../../philosophy/expressive-errors.md)에서
++ 메시지가 그렇게 쓰인 이유를 설명합니다.

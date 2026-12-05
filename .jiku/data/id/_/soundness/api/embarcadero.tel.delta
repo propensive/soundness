@@ -1,0 +1,1743 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 043e9aa0ea1971851bf1f7bcafcc6cb5
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 085c9b7e29e3409f18a6b51c5002fc6d
++ info   image kontainer OCI dan artefak Wasm sebagai nilai, serta klien gRPC bertipe untuk containerd
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 170186acba47c0d9069269da3b3d2c75
++     _Embarcadero_ mencakup dua bagian dari menjalankan perangkat lunak di dalam kontainer. Yang
++     pertama adalah **image**: tumpukan lapisan sistem berkas dan sebuah konfigurasi, dengan
++     setiap bagiannya dialamatkan oleh digest byte-nya, dalam format yang distandardisasi oleh
++     Open Container Initiative (OCI) dan dipahami oleh Docker, containerd, podman, dan setiap
++     registri. Yang kedua adalah **daemon**: containerd, runtime di bawah Docker dan Kubernetes,
++     yang dikendalikan melalui gRPC pada socket lokal untuk mendaftarkan kontainer, menjalankan
++     tugas di dalamnya, serta mengelola image dan namespace.
+
+@ 0 13 0 09fd60e5ff9b7361025533ef44712f2a
++     Sebuah `Oci.Image` dirakit di memori dari `Oci.Layer` (masing-masing berupa `Tarfile`, yang
++     dikompresi gzip dan di-hash dua kali, sekali dalam keadaan tak terkompresi untuk `diffId`-nya
++     dan sekali dalam bentuk tersimpan untuk `digest`-nya) dan sebuah `Oci.Image.Config` yang
++     `Oci.ContainerConfig`-nya menyatakan apa yang dijalankan. Pustaka ini menghitung blob
++     konfigurasi, `Oci.Manifest` yang mengikat konfigurasi dan lapisan-lapisan menurut digest, dan
++     `Oci.Index` berentri tunggal; `Oci.Image#archive` merender keseluruhannya sebagai tar
++     image-layout OCI (sebuah "oci-archive") yang akan diterima oleh `docker load`,
++     `ctr images import`, `podman load`, atau `skopeo`. `Oci.Image.wasm` membangun tata letak yang
++     sama sebagai Wasm OCI Artifact, yang satu-satunya lapisannya adalah komponen
++     `application/wasm` dan yang konfigurasinya adalah `Oci.WasmConfig` yang menamai generasi WASI
++     serta antarmuka Component Model yang diimpor dan diekspor komponen itu. Arsip yang sudah ada
++     dibaca dengan membukanya, `data.open[Oci.Image]()` atau `path.open[Oci.Image]()`, yang
++     memberikan `Oci.Image.Handle` untuk cakupan sebuah blok: `index`, `manifest`, `config`, dan
++     setiap `layer`-nya, diverifikasi terhadap digest yang dideklarasikan manifes, dengan
++     `Oci.Error` untuk apa pun yang hilang, rusak, atau tidak didukung.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 1 1 0 1ce24c5daafd9a3201fb893f381ddb2a
+
+% 0 1 0 1ce543c070756ca7033d2356903af397
+
+% 1 1 0 16cc6d8804722b8a0f7317e8512d864e
+
+% 0 1 0 14588f17e082136b0f9cdeee8cf947c0
+
+% 0 1 0 1cc238c51b278d900931eba201d3f83d
+
+% 0 1 0 13a41fc02ca648a80f8fd38063f8679f
+
+% 0 1 0 02d960bebaba9df10cf233804e381968
+
+% 0 1 0 1230139693e0b3d00f0e2bad9e77aacc
+
+% 0 1 0 17f5f33cc1decdd0055061a90d905530
+
+% 0 1 0 0986221147163c6f112d0432d13030fe
+
+% 0 1 0 1182c1110991ab5e020ba8135303bbea
+
+% 0 1 0 1bd781d71c6e902a1b991c615c434737
+
+% 0 1 0 1fbaafac42a2acec1c4a422381b74e69
+
+% 0 1 0 139c014edaeb99471781785470ff863e
+
+% 0 1 0 1829919f1742aead08ef086c932d8121
+
+% 0 1 0 0dc0c456024a1a2d0a790c7ca242245e
+
+% 0 1 0 025a03fb0a35e26c05906a70d50154be
+
+% 1 1 0 166fd05b5cfa8dfa0bb4f5f4d9369c0d
+
+@ 0 12 0 1308f48e4fa9cb0e125de86f2ac1a300
++     Klien `Containerd` terhubung ke daemon melalui `Http2.Endpoint` (biasanya socket Unix yang
++     membawa HTTP/2 cleartext) di dalam cakupan `supervise`, terikat pada satu namespace
++     containerd, dan setiap metodenya adalah satu panggilan gRPC yang mempertukarkan rekaman
++     bertipe: sebuah `Containerd.Container` didaftarkan dengan `createContainer`, diberi sistem
++     berkas root berupa `Containerd.Mount` dan sebuah tugas dengan `createTask`, dijalankan,
++     diberi sinyal, ditunggu, dan dihapus dengan metode-metode `…Task`, serta diperiksa sebagai
++     `Workload` yang `state`-nya adalah `Containerd.ProcessStatus`. Openable `Workload` mengikat
++     seluruh siklus hidup itu pada sebuah cakupan,
++     `container.open[Workload](Read & Launch & Signalling)`, sehingga sebuah tugas dibuat,
++     secara opsional dijalankan, dan selalu dimatikan, dituai, dan dihapus ketika blok berakhir.
++     Pesan-pesan pada transmisi — setiap `…Request` dan `…Response`, `Containerd.AnyMessage`,
++     `Containerd.Timestamp`, `Containerd.Empty` — adalah case class biasa dengan nomor field
++     protobuf, sehingga melewati round trip dengan daemon dan dapat dikodekan serta didekode
++     langsung melalui `Protobuf` milik locomotion.
+
+% 2 1 0 0ffab6790af95b8918f4e9455cb9ce2f
+
+% 3 1 0 0a19010e24e2e41c16e7f854dd0cd5d2
+
+% 4 1 0 0bf276fb6e2e30de05f847d2bfcc6f5e
+
+% 5 1 0 13a16cd2dad51a94019490109bd30275
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 0 1 0 0a521d99b45fc7d610917706d09c2d5c
+
+% 1 1 0 062360b94dd462cb18e2d0c3dddc770e
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 0 1 0 1cafa3eb26255ce818f922681a0eba16
+
+% 0 1 0 02ad3b79beeee9251139290757a93b36
+
+% 0 1 0 052e0e03775ac6510a5dd8f18896626c
+
+% 0 1 0 0006ec91f9ffa945004b84531182b7f4
+
+% 1 1 0 0b39c08175e88e6c0587a6aa23242f26
+
+@ 0 1 0 1c948d45ba03373419b271c209842386
++     Pustaka ini memiliki tiga set sumber:
+
+@ 0 12 0 1c6887135cbb405012c3bcdd2ce8493c
++     - `embarcadero.oci` — `Oci.Image`, `Oci.Layer`, `Oci`, `Oci.Descriptor`, `Oci.Index`,
++       `Oci.RootFs`, `Oci.History`, `Oci.ContainerConfig`, `Oci.WasmConfig` dan
++       `Oci.WasmComponent`, serta `Oci.Image.dataOpenable` untuk membuka `Data` di memori sebagai
++       image. Set ini dikompilasi untuk JVM, Scala.js, dan Scala Native, sehingga image dapat
++       dirakit di peramban atau di guest Wasm; set ini memanfaatkan bitumen untuk lapisan tar,
++       pneumatic untuk gzip, gastronomy untuk SHA-256, dan jacinta untuk dokumen JSON.
++     - `embarcadero.oci` pada JVM juga memiliki `ImageOpenable` dan given `imagePathOpenable`,
++       yang membuka sebuah *path* sistem berkas sebagai image melalui pembaca tar berbasis disk
++       milik bitumen.
++     - `embarcadero.containerd` — khusus JVM: `Containerd`, `Workload`, mode `Launch` dan
++       `Signalling`, `Containerd.ProcessStatus`, `Containerd.Event`, dan tipe-tipe pesan
++       protobuf, di atas gRPC milik obligatory dan HTTP/2 milik telekinesis.
+
+@ 0 12 0 19892a76141cc3a01296aabab0d80257
++     Rekaman protobuf containerd — `Containerd.Container`, `Containerd.Mount`,
++     `Containerd.Timestamp`, serta permintaan dan balasan layanan — bersarang di dalam
++     `Containerd`, sehingga tidak bersaing dengan nama milik pustaka lain di payung `soundness`.
++     Given yang dibutuhkan pustaka ini sendiri (`providers.javaBaseProvider`,
++     `alphabets.hexLowerCase`, `formatting.compactJsonFormatting`, `codepages.utf8Codepage`)
++     diimpor di dalamnya, sehingga sebuah program hanya mengimpor apa yang digunakan kodenya
++     sendiri; openable-openable-nya (`Oci.Image.dataOpenable`, `Workload.openable`) berada di
++     objek pendampingnya dan ter-resolve tanpa impor, sedangkan `imagePathOpenable` adalah given
++     tingkat atas yang dijangkau melalui `import soundness.*`. Panggilan containerd memerlukan
++     `Monitor` (dari `supervise`) dan taktik untuk `Grpc.Error`, `Http2.Error`, `Async.Error`, dan
++     `Protobuf.Error`, serta mencatat sebuah `Containerd.Event` untuk setiap perubahan yang
++     dibuatnya, sehingga sebuah `Containerd.Event is Loggable` seperti `logging.silentLogging`
++     harus berada dalam cakupan.
+
+% 0 1 0 0490cf8d2727c7050094a7ba6c30936b
+
+% 0 1 0 09639245015c51c50a41c965d903265d
+
+% 0 1 0 00d8eac03c61b681139a65d99dd3477f
+
+% 0 1 0 0a4da9bc24c8f3fc0f176dbac56f7945
+
+% 0 1 0 0192febf0ce3d3af1fac730802ea7421
+
+@ 0 1 0 0176759bc7b54e431673be2bbd679610
++ entry .Oci   namespace untuk tipe dokumen OCI yang bernama generik: `Oci.Manifest`, `Oci.Config`, `Oci.Error`
+
+% 1 1 0 04a3a8e1a40485cd1bdfb39deddff402
+
+@ 0 4 0 11b64da70bae70e103fb5450af913579
++       Sebuah objek yang menampung tipe-tipe OCI yang nama alaminya terlalu generik untuk payung
++       `soundness`: `Manifest` akan berbenturan dengan `Manifest` JAR milik revolution, sedangkan
++       `Config` dan `Error` adalah milik semua orang. `.Manifest` adalah dokumen manifes image,
++       `.Config` adalah union dari dua bentuk blob konfigurasi, dan `.Error` adalah apa yang
++       dimunculkan saat membaca arsip.
+
+% 0 1 0 088dc7f93685e8660823a2b2f48e0184
+
+@ 0 7 0 1f54745335149b531693c3a623c10525
++   entry .Config   dua bentuk yang dapat diambil blob konfigurasi sebuah image: `Image.Config | WasmConfig`
++       Sebuah alias tipe. Keduanya dibedakan pada transmisi oleh tipe media deskriptor
++       konfigurasi (`application/vnd.oci.image.config.v1+json` atau
++       `application/vnd.wasm.config.v0+json`); semua yang berada di atas blob konfigurasi —
++       manifes, indeks, image layout — digunakan bersama. `Image#config` dan `Image.Handle#config`
++       bertipe ini, dan sebuah `match` pada `Image.Config` dan `WasmConfig` memisahkan keduanya.
++   entry .Manifest   manifes image OCI: deskriptor untuk blob konfigurasi dan deskriptor-deskriptor lapisan yang terurut
+
+% 1 1 0 12d904391ab1f60a04f2748cb820af99
+
+@ 0 12 0 192112be67f1afcc0a0e35682e06897b
++         Dokumen (tipe media `application/vnd.oci.image.manifest.v1+json`) yang mengikat sebuah
++         image menjadi satu: `#config` adalah `Descriptor` blob konfigurasi dan `#layers` adalah
++         `Descriptor` setiap lapisan, dimulai dari yang paling bawah, sehingga pembaca dapat
++         mengambil dan memverifikasi setiap blob menurut digest. `#schemaVersion` selalu `2`.
++         `Image.apply` dan `Image.wasm` membangunnya; `Image.Handle#manifest` membacanya kembali,
++         dengan digest terverifikasi. Dokumen ini dikodekan dan didekode sebagai JSON melalui
++         jacinta.
++     entry #schemaVersion   versi skema manifes: selalu `2`
++     entry #mediaType   tipe media manifes itu sendiri, `application/vnd.oci.image.manifest.v1+json`
++     entry #config   deskriptor blob konfigurasi, yang tipe medianya menyatakan bentuk `Oci.Config` mana yang dimilikinya
++     entry #layers   deskriptor-deskriptor lapisan, secara berurutan
++     entry #annotations   anotasi `Map[Text, Text]` bentuk bebas, atau `Unset`
++   entry .Error   dimunculkan ketika arsip OCI tidak dapat dibaca: dokumen yang hilang, digest yang salah, bentuk yang tidak didukung
+
+% 1 1 0 0e3071b59db0943a1acdedaf46e2a3a4
+
+@ 0 9 0 1ac3b0f750d6705109ad297740ac2eaf
++         Galat `↯/s.113.1`: _the OCI image archive could not be read because `reason`_.
++         Dimunculkan oleh metode-metode `Image.Handle` dan oleh openable-openable, dengan
++         `.Reason` yang menyatakan apa yang salah. Alasan-alasannya: `MissingLayout` (tidak ada
++         penanda `oci-layout`), `UnsupportedLayout (version)` (versi layout yang tidak diawali
++         `1.`), `MissingIndex` (tidak ada `index.json`), `MissingBlob(digest)`,
++         `DigestMismatch(expected, actual)` (blob yang byte-nya tidak menghasilkan hash yang sama
++         dengan digest yang mengalamatkannya), `InvalidBlob(digest, detail)` (dokumen yang tidak
++         dapat diurai, atau blob yang ukurannya tidak sesuai dengan deskriptornya),
++         `UnsupportedDigest(algorithm)` (digest yang tidak berawalan `sha256:`), `NoManifest`
++         (indeks yang tidak mencantumkan manifes apa pun), dan `WriteUnsupported` (arsip yang
++         dibuka dengan `Write`).
+
+% 2 1 0 0866dd9c3d2ccb04111558883c0090f9
+
+% 3 1 0 190060cdedad3e111fd169c5b05b49ba
+
+% 4 1 0 1f6d828dbc18198e00ada24e2cb6a09f
+
+% 0 1 0 1dd298955d4e2ceb027bdd5a9b966933
+
+% 0 1 0 061b55ca23689ab11295341426055949
+
+% 1 1 0 06a4eaf4a90b3b940a3d77225c65675a
+
+@ 0 4 0 15044d01e9cc6457099bf68a76f43269
++         Di bawah `safely`, setiap kegagalan menjadi `Unset`; `capture[Oci.Error]` mempertahankan
++         galat itu sehingga `#reason`-nya dapat dicocokkan.
++     entry .Reason   mengapa sebuah arsip tidak dapat dibaca, sebagai enum dengan satu nomor per case
++         Nomor itu adalah subkode galat:
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+% 0 1 0 0c1c263a0de533d10a1161cb385ec376
+
+@ 0 3 0 0eb3d7445acc8af719d14fda8bb910a7
++         column  Kode
++         column  Pesan
++         column  Catatan
+
+% 0 1 0 1951932a4ad9c01611caa66f10a277ba
+
+% 0 1 0 0f4326aad06ccdc80288d30c44d140ce
+
+% 0 1 0 1226833b2e74aded18f1c49d4c3b5b73
+
+% 0 1 0 10e79b0e7e81b082010b1750443abfcc
+
+% 0 1 0 1479512aeb01fa560c2db1d0563e851f
+
+% 0 1 0 17b46c472367a40c12d3e184fe89bcac
+
+% 0 1 0 073d37805d92cd180e1a7125d0883703
+
+% 0 1 0 01c311ecd944a61a09932cdc2d70b8a1
+
+% 0 1 0 184271708448b9a816c5e66845d3a5bb
+
+% 1 1 0 0e138df173eee27b1d2f4dfca51b642e
+
+@ 0 2 0 07c121e1acbb5a2c1fdd1539f1a20b4f
++     entry .communicable   menampilkan setiap alasan sebagai pesan, seperti _the blob `digest` is not present in the archive_
++     entry #reason   `Oci.Error.Reason` yang menyebabkan kegagalan
+
+@ 0 1 0 05cfe3e86c3eba9d066e11e9edecab94
++   entry .Image   image OCI atau artefak Wasm yang dirakit di memori: lapisan, konfigurasi, manifes, dan indeks
+
+% 1 1 0 1657bc3d03d15cf504208ed3eaa50b4a
+
+@ 0 10 0 1dd6a66d2c80b07a12585e11be102820
++         Sebuah `Image` adalah konten lengkap sebuah image OCI yang digest-nya konsisten:
++         `#layers`-nya, dokumen `#config` dan `#configBytes` hasil rendernya, `#manifest` yang
++         menamai konfigurasi dan setiap lapisan menurut `Descriptor`, dan `#index` berentri
++         tunggal yang menamai manifes itu. Semuanya dihitung saat image dibangun, sehingga digest
++         dan ukurannya benar melalui konstruksi, dan `#archive` merendernya sebagai tar
++         image-layout OCI yang diimpor oleh runtime. Objek pendampingnya membangun image dengan
++         dua cara: `.apply` dari lapisan sistem berkas dan sebuah `ContainerConfig`, dan `.wasm`
++         dari komponen Wasm yang sudah dikompilasi. Membaca kembali sebuah image adalah *pembukaan*
++         bercakupan: `.Handle` adalah apa yang disediakan `data.open[Image]()` (melalui
++         `.dataOpenable`) atau `path.open[Image]()` (melalui `imagePathOpenable`, khusus JVM)
++         selama durasi sebuah blok.
+
+@ 0 2 0 04c8603c07611a4a123c9ea5751e4611
++         Bagian-bagiannya disatukan dalam urutan tetap, masing-masing dialamatkan oleh digest
++         bagian sebelumnya:
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+% 1 1 0 158e85274d8cd94c0c04d4c98d8066a7
+
+@ 0 1 0 16cede69352400150dd4304837c21f23
++           label Sebuah lapisan: tar, dikompresi dan di-hash dua kali
+
+% 1 1 0 06d91dfff17af1f4194c069feadc91c4
+
+% 2 1 0 01acacccda5361690f7ec0bbd8134f44
+
+% 3 1 0 031765814b1749130b6623f4f0377f0e
+
+% 4 1 0 05de4216a57643ea0b4223fa8d1f0cc1
+
+% 6 1 0 0549678df5e4f3e61b729b02222dbc61
+
+% 7 1 0 1d1f898118f930da0d4191a1e570415e
+
+% 8 1 0 0dae90998ee66bf109ccb2fba7f64a22
+
+% 9 1 0 1ab7ce1050f59a32115e6446ae9e4518
+
+% 10 1 0 0852fb6a3c9aa7e311afa485f0b096ef
+
+% 11 1 0 066677b32b2b24d8051bcce807186efc
+
+% 12 1 0 11c245eb141af90701d1ebdea00301b8
+
+% 13 1 0 1ab7d2428d8db61f16849144097da383
+
+% 15 1 0 1bbf075266a96f1418ebb6a5618bc783
+
+% 0 1 0 1572256d505c08381a328428965906bd
+
+% 0 1 0 1e2d51b2d7cccea41fe2d63579dd5a2e
+
+% 1 1 0 00cef885ff728260132fc627d5e49096
+
+@ 0 1 0 1bedba59b3d35799012225d2c8eda2b4
++           label Konfigurasi: platform, diff_id rootfs, dan apa yang dijalankan
+
+% 1 1 0 09657241527f6dc818c7cdb1b7296bf9
+
+% 2 1 0 056bb7bb90b7d2d308986525196d8f63
+
+% 3 1 0 1c3a8caa5e2b598617cf44cd1cf6db92
+
+% 4 1 0 02f7fa5c1fda190d095a4d08fc520699
+
+% 6 1 0 0ad57ffb4051234f1bc7991f696087d4
+
+% 7 1 0 188e3a77280491e9081744f4a1d01b7d
+
+% 8 1 0 1a6b4d3f017987d812d9f3ff40a56398
+
+% 9 1 0 1ca6f7f18462415b0d1698b0f614c7ba
+
+% 10 1 0 137313d3bc0703ef019716a5e3147ed2
+
+% 11 1 0 126f0f09a12ca3ba1fbee6701a2dd9b2
+
+% 12 1 0 14b925767fa9aca10d5e862466372e39
+
+% 13 1 0 08f00c8cf68ac1e016658ede75befe38
+
+% 15 1 0 1fcd8e897d9c253e1225e4caa45890f9
+
+% 16 1 0 0013b5d1010e74c711aa0d54d3ee1227
+
+% 0 1 0 0bbdd87d1a959aa50b62d925631570a6
+
+% 0 1 0 0b5265514ea735e40df67e467c18cfd2
+
+% 1 1 0 069bf483d40a3d140cebfe0de85a0514
+
+@ 0 1 0 0733bd22e94e351f11c8a5506e3449e0
++           label Manifes: konfigurasi dan setiap lapisan, menurut deskriptor
+
+% 1 1 0 0738a13daa8821731baed3077bae9c78
+
+% 2 1 0 1b064df4be23a9f90dc7edcd24be2df3
+
+% 3 1 0 00d177739d91e6120b7254d8d5fa1e11
+
+% 4 1 0 0681528403206202190c54a88d870cd6
+
+% 6 1 0 014035661c18efd51e8cdd8ed8477d56
+
+% 7 1 0 1353a3e159a5fc6e03acb7a3b0a2c61e
+
+% 8 1 0 17a75d887f1d6f1e0cba51ee8d0257ab
+
+% 9 1 0 02cf4aeac0658033167d5aa2620dd4ae
+
+% 10 1 0 00042ef735e2207b1344aeeb7de90da0
+
+% 11 1 0 03e4a18dfc387321010731c808738d88
+
+% 12 1 0 09ce8c8906f295cd04e58902afbd5fc4
+
+% 13 1 0 0b172ab9cfc7d9201f3c7461a2e092ac
+
+% 15 1 0 026c207416de29f805a345794aa0c06a
+
+% 16 1 0 08bb9a8661e1d7a31f592e33441fe61f
+
+% 0 1 0 00f92eb709314ebd11e508cabc02fd95
+
+% 0 1 0 1d2695ba78cc68a1108b8d917aad2c9e
+
+% 0 1 0 0cd06872569d72f80867158f6afc9de6
+
+% 1 1 0 1956deb3b0cfb7b31c206441d58538d6
+
+@ 0 1 0 1e0ecb2a8fb804830f2b30205a8124e8
++           label Indeks dan arsip: satu manifes, ditulis sebagai tar oci-layout
+
+% 1 1 0 141c2efa9a4977b7177855f45cda31c9
+
+% 2 1 0 0959fe9c7aa9470610c7a9ffcc782d11
+
+% 3 1 0 1a54aa4e3b1641a3157d1889e936fcbb
+
+% 4 1 0 15c5256de301023013c16453c051bbe8
+
+% 6 1 0 03ffdbb5df882404054c62fbc07efabf
+
+% 7 1 0 09e630466e4ac3cd158ac8aafd7a0f20
+
+% 8 1 0 0554dbbb5e4eef7706dd70be2b20fbef
+
+% 9 1 0 19bd0a85720507541ea2f7de38b064a1
+
+% 10 1 0 0e2fd4cc0a4f1bc008ac782f96918053
+
+% 11 1 0 0ff580184f243f880d70bb82ccb77b9f
+
+% 12 1 0 16795e6443f6542b1577e3f2a210b2d0
+
+% 13 1 0 1307fb544726a96c1564f0fd23acc529
+
+% 15 1 0 11d7a44a20d54dc21a50887fca1715ee
+
+% 16 1 0 1c8e4829cf7163bb129c11758945c6ae
+
+% 0 1 0 1b8130be71fce41508cec7f6d6c087cb
+
+% 0 1 0 13a3f82e06b9a23e1f9e6cd5c5bf73f6
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 3 0 1c7fb4e15e2668a51adbb2f4fbab2f23
++         Sebuah `Image` adalah case class polos tanpa kapabilitas sendiri, sehingga dapat dibangun
++         di mana saja — di JVM, di Scala.js, atau di Scala Native — dan diserahkan kepada kode
++         yang menulis arsip ke berkas, mendorongnya ke registri, atau mengimpornya ke daemon.
+
+% 1 1 0 0ce7db8819895a5017db61f8fcc6f803
+
+% 0 1 0 0dc81157b419b908183107a22621fe19
+
+% 0 1 0 1be3d6d953a591401f0057c746d80200
+
+% 1 1 0 05b7e3b8dac598f80b3de452e76d7515
+
+@ 0 9 0 173caf5f5bf3d6ab0da0239b6fc184b9
++     entry .apply   merakit image dari lapisan sistem berkas dan konfigurasi runtime opsional
++         `Image(layers, config, architecture, os, annotations)` membangun `Image.Config`
++         (`architecture` bawaannya `amd64` dan `os` bawaannya `linux`; `rootfs` adalah `diffId`
++         lapisan-lapisan secara berurutan; `config` adalah `ContainerConfig`, jika ada),
++         merendernya sebagai JSON ringkas untuk blob konfigurasinya, membuatkan deskriptornya
++         dengan tipe media `application/vnd.oci.image.config.v1+json`, membungkusnya bersama
++         deskriptor lapisan-lapisan dalam sebuah `Oci.Manifest` (yang membawa `annotations`, jika
++         ada), dan menamai manifes itu dari sebuah `Index` berentri tunggal. Tidak ada yang
++         dimunculkan: setiap digest dihitung dari byte yang sudah ada di memori.
+
+% 2 1 0 192ac50c6545a40f0f738925e946637c
+
+% 3 1 0 1ed552b2abc4a97c04ab2f2524962c16
+
+% 4 1 0 105d9e1c0663684804530e712ded28e7
+
+% 5 1 0 0cdb42351a1a8ba8121f834efa712552
+
+% 7 1 0 1be820c8aab9f77d15286dfd2cff1bab
+
+% 0 1 0 19309df07c9a48760ecc65633f4a7810
+
+% 0 1 0 0a5d541a119db55113eab837060e8d70
+
+% 0 1 0 12c1d3db893d9cb4066508ccc67eb6b4
+
+% 0 1 0 0fa6f6f6412d42a40be2fe473479b004
+
+% 0 1 0 12c95f5fd6602a42160189f4887568d6
+
+% 0 1 0 1d157ecce996767204ad3ee210c98f62
+
+% 0 1 0 132cbf8741492b0f180bbbd053f62f85
+
+% 1 1 0 14a23a7370fb9eb80602f5d36cba0e7b
+
+@ 0 12 0 15936c70d28ecde9134f54f7e8172f5d
++     entry .wasm   merakit Wasm OCI Artifact: satu lapisan `application/wasm` tak terkompresi di bawah konfigurasi Wasm
++         `Image.wasm(component, exports, imports, target, architecture, os, annotations)` adalah
++         bentuk yang ditetapkan tata letak Wasm OCI Artifact untuk beban kerja WebAssembly.
++         Satu-satunya lapisan adalah `Layer.blob(component, media"application/wasm")`: disimpan
++         apa adanya, sehingga `diffId` dan `digest`-nya sama. Blob konfigurasinya adalah
++         `WasmConfig` (tipe media `application/vnd.wasm.config.v0+json`) yang `architecture`-nya
++         `wasm` dan yang `os`-nya menamai generasi WASI (bawaannya `wasip2`), dengan `layerDigests`
++         yang menamai blob komponen dan `component` yang mencatat `exports`, `imports`, serta world
++         `target` opsional sebagai `WasmComponent`. Manifes, indeks, dan arsipnya adalah yang OCI
++         biasa, sehingga registri dan alat yang sama dapat membawanya; runtime memilih berdasarkan
++         kedua tipe media itu untuk menyerahkan komponen kepada mesin Wasm (melalui shim seperti
++         `io.containerd.wasmtime.v1`) alih-alih menyerahkan rootfs kepada `runc`.
+
+% 2 1 0 041d187d468ff0b61b01e5fbac042d44
+
+% 3 1 0 04bc7cca778c7f0a184f04a49b042306
+
+% 0 1 0 1103fc419464cd6b076dbb435b43b567
+
+% 0 1 0 0ac92672543b8caf09d740404614594a
+
+% 0 1 0 0b87afa74cd6ae9b1313c54e402189fa
+
+% 0 1 0 0fb9fd561c633b97132d583ab89bec1e
+
+% 0 1 0 1adfe4776f2a19801f1623c5e6004c0b
+
+% 0 1 0 10f9b70d8a2bb66c1bedff40bfa8dade
+
+% 0 1 0 12202a87c27879ce1e2ee4b0210de2d0
+
+% 0 1 0 1c7c6f307fb801ff07f1ca4aec16dd1f
+
+% 0 1 0 07ac5aa7e88381de1d22ca5ec33770f0
+
+% 1 1 0 1da22cb94abf57671a9c775a0e3de176
+
+@ 0 12 0 1d65146496d753901c0b46d9c8421c9d
++         Antarmuka-antarmukanya biasanya tidak diketik secara manual, melainkan dibaca dari world
++         WIT yang ditautkan ke komponen itu: `WitDialect.worlds(wit)(name)` milik xenophile
++         memberikan world yang `exports` dan `imports`-nya diteruskan langsung, dan dengan cara
++         inilah sisi OCI milik anthology dan pengemas end-to-end Wasm milik repositori ini sendiri
++         (`tests/wasm/packager`) membangun artefak yang mereka jalankan di bawah wasmtime dan
++         `wasmtime serve`. Byte-nya tidak pernah diurai: payload sembarang dikemas sama seperti
++         komponen sungguhan.
++     entry .dataOpenable   given di balik `data.open[Image]()`: membuka byte di memori sebagai arsip OCI
++         Sebuah given di objek pendamping, sehingga ter-resolve tanpa impor. Given ini menyediakan
++         `Image.DataOpenable` dan memerlukan `Tactic[Oci.Error]`, `Tactic[Tar.Error]`, dan
++         `Tactic[Truncation.Error]` dalam cakupan, yang di-capture-nya. Membuka *path* sistem
++         berkas dilakukan oleh `imagePathOpenable`, di set sumber JVM.
++     entry .Config   dokumen konfigurasi image OCI: platform, rantai diff_id rootfs, konfigurasi eksekusi, dan riwayat
+
+% 1 1 0 07101a94b1a4b36e0ce140fccc67529c
+
+@ 0 18 0 00365b2cb4f65f7a12bc06c0e4583e43
++           Blob konfigurasi image sistem berkas (tipe media
++           `application/vnd.oci.image.config.v1+json`), sebagaimana `Image.apply` menulisnya dan
++           `Image.Handle#imageConfig` membacanya kembali. Blob ini mencatat `#architecture` dan
++           `#os` sasaran, `#rootfs` yang `diff_ids`-nya adalah digest lapisan-lapisan tak
++           terkompresi secara berurutan, `#config` opsional (sebuah `ContainerConfig` tentang apa
++           yang dijalankan), `#history` build, serta waktu `#created` dan `#author`. Pengodean dan
++           dekode JSON-nya diturunkan melalui jacinta, dan nama anggotanya adalah nama transmisi,
++           sehingga `created` dirender sebagai `created`. Bersama `WasmConfig`, ia membentuk
++           `Oci.Config`, union yang diperoleh pembaca dari `Image.Handle#config` ketika pembaca
++           tidak tahu jenis artefak apa yang dibukanya.
++       entry #architecture   arsitektur CPU yang menjadi sasaran image, seperti `amd64` atau `arm64`
++       entry #os   sistem operasi yang menjadi sasaran image, seperti `linux`
++       entry #rootfs   `RootFs`: `diff_id` terurut dari lapisan-lapisan tak terkompresi
++       entry #config   `ContainerConfig` yang menyatakan cara menjalankan image, atau `Unset`
++       entry #history   bagaimana setiap lapisan terbentuk, satu `History` per lapisan atau perubahan kosong, atau `Unset`
++       entry #created   kapan image dibangun, sebagai teks RFC 3339, atau `Unset`
++       entry #author   siapa yang membangun image, atau `Unset`
++     entry .Handle   tampilan bercakupan atas arsip OCI yang dibuka: indeks, manifes, konfigurasi, dan blob-nya
+
+% 1 1 0 1d18e09e8c3f098a19a6bf9653bc9cb2
+
+@ 0 7 0 19b162c34785ab2314b477fdf5bbbc86
++           Kapabilitas yang disediakan `data.open[Image]()` atau `path.open[Image]()` selama
++           durasi bloknya, dan hanya selama itu: ia adalah kapabilitas eksklusif, sehingga tidak
++           dapat disimpan atau dikembalikan. Entri-entri arsip dibaca sekali dan dipegang selama
++           masa hidup handle, diindeks menurut nama, sehingga setiap pencarian setelah yang pertama
++           adalah akses map; arsip yang ditulis `Image#archive` menempatkan `index.json` sebelum
++           blob-blob, sehingga jalur metadata murah. Setiap metode menerima `Tactic[Oci.Error]` dan
++           memunculkan `Oci.Error` untuk dokumen atau blob yang hilang atau tidak dapat dibaca.
+
+% 2 1 0 1b5dd8e537de2c9203e097b2f27a4be5
+
+% 3 1 0 17ac8efbbde007c4037ee80a9597482f
+
+% 0 1 0 03214a9eeeaf913115b5b1a17c3cf419
+
+% 1 1 0 0811e1d0a2536a3f09623ed6f34491d1
+
+% 0 1 0 114bf96af995acef184dba6d57783a0c
+
+% 0 1 0 0600cc5e1978ad7110528ed2bfec5b8e
+
+% 2 1 0 09ded996cfb39ee4099c258583d78fef
+
+% 0 1 0 0bfa1edbae4e14310220ed2d7793cc6e
+
+% 0 1 0 1ef464b856c54c240fb7beeaa56fb57d
+
+% 0 1 0 0fca7052a4b9f10301093f21ed9727d2
+
+% 0 1 0 0ae155623cb882270df1c96d7f8b00eb
+
+% 1 1 0 0d07a17d353e001a07ecb7397885ae55
+
+@ 0 5 0 149cc10445d965c70a81b5b3bd68ab49
++           Sebuah lapisan dijangkau dengan tiga cara, yang membuat biayanya eksplisit:
++           `#compressed` mengalirkan byte tersimpan tanpa diubah, `#layer` mendekompresinya
++           sebagai stream, dan `#verified` mengumpulkannya lalu memeriksa digest dan ukurannya
++           terhadap deskriptor. Pembaca yang tidak tahu apakah ia memegang image sistem berkas atau
++           artefak Wasm meminta `#config`, yang memilih berdasarkan tipe media deskriptor
++           konfigurasi.
+
+@ 0 2 0 0943256377c91763054b4eaed3ca010e
++           Pembukaan untuk penulisan ditolak: `archive.open[Image](Write)` memunculkan `Oci.Error`
++           dengan `WriteUnsupported`.
+
+% 0 1 0 0fea82ef3e30f4991ff0ea1d0166a253
+
+@ 0 30 0 1a623f36bd6bc8dd0bd4153caee3e0e2
++       entry #blob   sebuah blob menurut digest `sha256:…`-nya, sebagai stream chunk-chunk tersimpannya, tanpa verifikasi
++           Byte mentah yang tersimpan (untuk lapisan, tar yang dikompresi gzip) di bawah
++           `blobs/sha256/<hex>`, sebagai `Stream[Data] over Credit`. Memunculkan `Oci.Error` dengan
++           `UnsupportedDigest` untuk digest yang algoritmanya bukan `sha256`, dan `MissingBlob`
++           ketika arsip tidak memiliki blob tersebut. Tidak ada yang diperiksa: `#verified` adalah
++           pembacaan yang diperiksa.
++       entry #index   `index.json` tingkat atas yang sudah didekode, setelah memeriksa penanda `oci-layout`
++           Membaca dokumen `oci-layout` dan mensyaratkan `imageLayoutVersion`-nya diawali `1.`,
++           lalu mendekode `index.json` sebagai `Index`. Memunculkan `Oci.Error` dengan
++           `MissingLayout`, `UnsupportedLayout`, `MissingIndex`, atau, untuk dokumen yang tidak
++           dapat diurai, `InvalidBlob`.
++       entry #manifest   manifes pertama dalam indeks, atau yang dipilih sebuah deskriptor, dengan digest terverifikasi
++           `handle.manifest` mengambil deskriptor pertama dari `#index` (memunculkan `Oci.Error`
++           dengan `NoManifest` jika tidak ada); `handle.manifest(descriptor)` mengambil yang
++           dipilih. Blob manifes dibaca melalui `#verified`, sehingga manifes yang rusak dilaporkan
++           sebagai `DigestMismatch` alih-alih didekode, lalu didekode sebagai `Oci.Manifest`.
++       entry #imageConfig   `Image.Config` yang sudah didekode dari sebuah manifes, bawaannya manifes pertama
++           `handle.imageConfig` atau `handle.imageConfig(manifest)`: blob konfigurasi manifes itu,
++           diverifikasi dan didekode sebagai `Image.Config`. Untuk artefak Wasm, blob-nya adalah
++           `WasmConfig`, dan mendekodenya di sini gagal dengan `InvalidBlob`; gunakan `#config`
++           ketika jenisnya tidak diketahui.
++       entry #wasmConfig   `WasmConfig` yang sudah didekode dari sebuah manifes, bawaannya manifes pertama
++           `handle.wasmConfig` atau `handle.wasmConfig(manifest)`: blob konfigurasi manifes itu,
++           diverifikasi dan didekode sebagai `WasmConfig`.
++       entry #config   blob konfigurasi dalam bentuk apa pun yang dinyatakan tipe medianya: `Image.Config` atau `WasmConfig`
++           `handle.config` atau `handle.config(manifest)` mengembalikan `Oci.Config`, mendekode
++           blob sebagai `WasmConfig` ketika tipe media deskriptor konfigurasi adalah
++           `application/vnd.wasm.config.v0+json` dan sebagai `Image.Config` jika tidak. Inilah
++           titik masuk bagi runtime yang memutuskan apakah akan membongkar rootfs atau
++           menginstansiasi komponen:
+
+% 2 1 0 1700ce0c8b0208ac1c342f93cb505f9a
+
+% 3 1 0 1403afa5683a14c601ce8859aa4d9123
+
+% 1 1 0 1a5597492304bdb01fa6efdb17963222
+
+% 0 1 0 093f435666a93d4c0f09869f5c3fc014
+
+% 2 1 0 15e9901cce3340611b3d687d26c1bec1
+
+% 0 1 0 13c5224ee9a2385e05655f06f0de8f21
+
+% 0 1 0 181909ec6ed6069219ccba7040b3d62e
+
+% 0 1 0 14096428eb9b445f11ccb6f74207614b
+
+% 1 1 0 118a4af32b82530715c33c0595c904ed
+
+@ 0 15 0 0e73c0f25951cdd90d7547c0072cf2bc
++       entry #compressed   blob tersimpan sebuah lapisan, apa adanya: untuk lapisan OCI, tar yang dikompresi gzip
++           `#blob` menurut digest deskriptor, sebagai `Stream[Data] over Credit`; cara termurah
++           untuk menyalin sebuah lapisan dari satu arsip ke arsip lain.
++       entry #layer   konten sebuah lapisan sebagai stream byte tar tak terkompresi
++           Mengalirkan `#compressed` melalui decoder gzip ketika tipe media deskriptor membawa
++           sufiks `+gzip`, dan apa adanya jika tidak — sehingga lapisan `application/wasm` milik
++           artefak Wasm kembali sebagai byte komponen itu sendiri. Stream ini tidak diperiksa
++           terhadap digest, karena pemeriksaan berarti harus menguras stream itu terlebih dahulu.
++       entry #verified   sebuah blob yang dikumpulkan secara eager dan diperiksa terhadap digest dan ukuran deskriptornya
++           Membaca seluruh blob ke dalam `Data`, menghitung SHA-256-nya dan membandingkannya
++           dengan `digest` deskriptor, memunculkan `Oci.Error` dengan
++           `DigestMismatch(expected, actual)` jika berbeda, serta membandingkan panjangnya dengan
++           `size` deskriptor, memunculkan `InvalidBlob` jika berbeda. Inilah jalur terperiksa yang
++           harus dipilih secara eksplisit, yang digunakan oleh `#manifest`, `#imageConfig`, dan
++           `#wasmConfig` untuk dokumen-dokumen yang didekodenya.
++     entry .DataOpenable   `Openable` yang membuka `Data` di memori sebagai arsip OCI, hanya-baca
+
+% 1 1 0 1c7148b96974b49708ac5cbfadd287d1
+
+@ 0 34 0 18aef5794671efc617c5be4411bd1cdd
++           Kelas yang disediakan `Image.dataOpenable`, diberi nama alih-alih anonim agar tipe
++           hasilnya dinyatakan secara persis. Kelas ini membuka `Data` (`Self`) sebagai `Image`
++           (`Form`) tanpa flag (`Operand = Nothing`), memberikan `Image.Handle` (`Result`) untuk
++           blok itu. Kelas ini memerlukan `Tactic[Oci.Error]`, `Tactic[Tar.Error]`, dan
++           `Tactic[Truncation.Error]`. Mode yang mencakup `Write` ditolak dengan `Oci.Error`
++           (`WriteUnsupported`): arsip dibaca, dan hanya ditulis oleh `Image#archive`.
++       entry #Self   `Data`: apa yang dibuka
++       entry #Form   `Image`: bentuk yang digunakan untuk membukanya
++       entry #Operand   `Nothing`: tidak ada flag pembukaan
++       entry #Result   `Image.Handle`: apa yang diterima blok
++       entry #open   membaca byte sebagai tar, membangun `Image.Handle` atas entri-entrinya, dan menjalankan blok
++     entry #layers   lapisan-lapisan image, secara berurutan, dimulai dari yang paling bawah
++     entry #config   dokumen konfigurasi: `Image.Config` untuk image sistem berkas, `WasmConfig` untuk artefak Wasm
++         Union `Oci.Config`; `#imageConfig` dan `#wasmConfig` mempersempitnya tanpa pencocokan pola.
++     entry #configBytes   blob konfigurasi hasil render: JSON ringkas, byte yang menjadi dasar perhitungan digest konfigurasi
++     entry #configDescriptor   deskriptor blob konfigurasi, sebagaimana dirujuk manifes
++     entry #manifest   `Oci.Manifest` yang menamai konfigurasi dan setiap lapisan menurut deskriptor
++     entry #manifestBytes   blob manifes hasil render: JSON ringkas
++     entry #manifestDescriptor   deskriptor blob manifes, sebagaimana dirujuk indeks
++     entry #index   `Index` berentri tunggal yang menamai manifes
++     entry #indexBytes   dokumen `index.json` hasil render: JSON ringkas
++     entry #imageConfig   konfigurasi sebagai `Image.Config`, atau `Unset` untuk artefak Wasm
++     entry #wasmConfig   konfigurasi sebagai `WasmConfig`, atau `Unset` untuk image sistem berkas
++     entry #blobs   setiap blob sebagai pasangan `(digest, bytes)`: konfigurasi, setiap lapisan, lalu manifes
++         Konten yang ditulis `#archive` di bawah `blobs/sha256/`, dengan kunci berupa digest
++         kanonis `sha256:<hex>` masing-masing.
++     entry #archive   image sebagai tar image-layout OCI: `oci-layout`, `index.json`, dan `blobs/sha256/…`
++         Sebuah `Tarfile` yang memuat penanda `oci-layout` (`{"imageLayoutVersion":"1.0.0"}`),
++         `index.json`, dan satu berkas per entri `#blobs` yang dinamai menurut digest hex-nya,
++         masing-masing dengan mode `UnixMode()`, pemilik dan grup `0`, serta mtime `0`, sehingga
++         arsipnya reproducible. Bacalah sebagai byte dengan `image.archive.source[Data]` dan
++         tuliskan ke sebuah berkas: hasilnya adalah apa yang diterima `docker load`,
++         `ctr images import`, `podman load`, dan `skopeo copy oci-archive:…`, serta apa yang
++         dibaca kembali oleh `data.open[Image]()`.
++   entry .Index   indeks image OCI: `index.json` tingkat atas yang mencantumkan satu atau lebih deskriptor manifes
+
+% 1 1 0 1775d19ddef7465b009711761b65f5ee
+
+@ 0 10 0 0f59134fa7a5feab142120be38cde198
++         Dokumen (tipe media `application/vnd.oci.image.index.v1+json`) di akar sebuah image
++         layout, yang `#manifests`-nya adalah `Descriptor` dari manifes-manifes yang dimuat arsip.
++         `Image.apply` dan `Image.wasm` menulis indeks berentri tunggal; `Image.Handle#index`
++         membacanya kembali, dan `Image.Handle#manifest` secara bawaan mengambil entri pertamanya.
++         Dokumen ini dikodekan dan didekode sebagai JSON melalui jacinta.
++     entry #schemaVersion   versi skema indeks: selalu `2`
++     entry #mediaType   tipe media indeks itu sendiri, `application/vnd.oci.image.index.v1+json`
++     entry #manifests   deskriptor-deskriptor manifes, secara berurutan
++     entry #annotations   anotasi `Map[Text, Text]` bentuk bebas, atau `Unset`
++   entry .Layer   satu lapisan image, dengan dua digest-nya: `diffId` dari konten mentah dan `digest` dari blob tersimpan
+
+% 1 1 0 1e1deea0dcf1e3d707631408e5b60ec0
+
+@ 0 6 0 015a48a75dd0eeec075fb67e11973245
++         Sebuah lapisan membawa dua digest yang berbeda, dan format OCI bergantung pada kebenaran
++         keduanya. `#diffId` adalah SHA-256 dari konten *tak terkompresi*, yang dicatat di
++         `rootfs.diff_ids` konfigurasi image; `#digest` adalah SHA-256 dari blob *sebagaimana
++         tersimpan*, yang dicatat di deskriptor lapisan dalam manifes bersama `size`-nya. Untuk
++         lapisan sistem berkas, keduanya berbeda, karena penyimpanan mengompresi tar dengan gzip;
++         untuk lapisan blob, keduanya sama. Keduanya dihitung secara lazy dari konten, sekali saja.
+
+% 2 1 0 1630598e3efd3a7908a0ab6914efeaf7
+
+% 3 1 0 11f277f9b03cb4620e504519be165e34
+
+% 4 1 0 05cb30c4d8d5ac1409e26e80deb5b5df
+
+% 5 1 0 125c052e8ebc35900adb2e41781f5e03
+
+% 7 1 0 17677bb426e838ed17dd4dc5aa4aa23e
+
+% 0 1 0 0bad94727ac0f0de0cbe0a1e2391a3dd
+
+% 0 1 0 15aa8e0b5107e26b1bf6200a3afce4a5
+
+% 0 1 0 047328e2ab763d5c1e849e57d3ba753e
+
+% 0 1 0 1b3587c8824887d803bc3cba97070693
+
+% 1 1 0 045465aa5fc4de400e6468149ace1fba
+
+@ 0 3 0 00408627fe85cfc30eb9567cd85904df
++         Sebuah `Layer` tidak memiliki konstruktor publik: `.apply` membuat lapisan sistem berkas
++         dari sebuah `Tarfile`, dan `.blob` membuat lapisan blob tunggal dengan tipe media apa pun.
++         Kontennya dipegang by-name hingga penggunaan pertama, lalu dimemoisasi.
+
+% 1 1 0 03af95f5f003c25804451759318b8d9b
+
+% 1 1 0 07db32f81c7a6d5b1fbd9cd20d3ecfd4
+
+@ 0 14 0 11357ca5acbcbdd31fbc11954da18803
++     entry .apply   lapisan sistem berkas dari sebuah `Tarfile`, disimpan dalam kompresi gzip
++         `Layer(tar)` membaca byte tar sebagai konten mentah, mengompresinya dengan gzip untuk
++         blob tersimpan, dan memberi deskriptor tipe `application/vnd.oci.image.layer.v1.tar+gzip`.
++         Tidak ada yang dibaca sampai sebuah digest atau blob-nya pertama kali diminta.
++     entry .blob   lapisan yang kontennya berupa satu blob opaque, disimpan apa adanya di bawah tipe medianya sendiri
++         `Layer.blob(data, mediaType)` adalah bentuk yang digunakan Wasm OCI Artifact untuk
++         komponen `application/wasm`-nya: tanpa kompresi, sehingga `#diffId` dan `#digest`
++         bernilai sama dan `size` deskriptor adalah panjang data itu.
++     entry #raw   konten tak terkompresi: byte tar, atau blob itu sendiri
++     entry #blob   konten sebagaimana tersimpan: tar yang di-gzip, atau blob itu sendiri
++     entry #diffId   `sha256:<hex>` dari `#raw`, sebagaimana dicatat `rootfs.diff_ids` konfigurasi image
++     entry #digest   `sha256:<hex>` dari `#blob`, sebagaimana dicatat deskriptor lapisan dalam manifes
++     entry #descriptor   `Descriptor` lapisan itu: tipe media, `#digest`, dan ukuran blob tersimpan
++   entry .Descriptor   deskriptor konten OCI: tipe media, digest `sha256:…`, dan ukuran, yang menunjuk ke sebuah blob
+
+% 1 1 0 08b9638e0ce9988f0efba4b99d10ddf0
+
+@ 0 8 0 0e1ea9734ca4edfa0a744143696afee2
++         Penunjuk bertipe yang dialamatkan menurut digest, yang digunakan setiap dokumen OCI untuk
++         menamai sebuah blob: `config` dan `layers` sebuah manifes, `manifests` sebuah indeks.
++         `#digest` adalah `sha256:<lowercase hex>` dari blob sebagaimana tersimpan (untuk
++         lapisan, yang terkompresi) dan `#size` adalah panjangnya dalam byte, sehingga pembaca
++         dapat mengambil blob itu dan memeriksa keduanya. `Layer#descriptor` membuatnya untuk
++         sebuah lapisan, sedangkan `Image#configDescriptor` dan `Image#manifestDescriptor` untuk
++         dokumen-dokumennya. Anggota `platform` dari spesifikasi untuk indeks multi-arsitektur
++         belum dimodelkan. Ini adalah deskriptor JSON OCI; deskriptor protobuf milik containerd
++         adalah `Containerd.ContentDescriptor`.
+
+% 1 1 0 01b180c71cddf2ac19ddbb5d8e1159e3
+
+% 0 1 0 0c119ea8191f5d1b09cd8daba1917dea
+
+@ 0 6 0 04a4f03bb55aad95116e7fdd7a649c9c
++     entry #mediaType   tipe media blob, seperti `application/vnd.oci.image.layer.v1.tar+gzip`
++     entry #digest   digest `sha256:<hex>` dari blob tersimpan
++     entry #size   panjang blob tersimpan dalam byte
++     entry #annotations   anotasi `Map[Text, Text]` bentuk bebas, atau `Unset`
++     entry #urls   URL tempat blob dapat diambil, atau `Unset`
++   entry .History   satu entri `history` konfigurasi image: bagaimana sebuah lapisan, atau perubahan kosong, dihasilkan
+
+% 1 1 0 0fa84a2f3b8403481321ed7d649c07fc
+
+@ 0 9 0 0c4b46e711c0425b017fb5e27814d109
++         Sebuah rekaman di `Image.Config#history`, satu per lapisan atau per perubahan kosong,
++         secara berurutan. Setiap field bersifat opsional dan dihilangkan dari JSON ketika tidak
++         diisi; nama anggotanya adalah nama transmisi, sehingga `created_by` dan `empty_layer`
++         mempertahankan garis bawahnya.
++     entry #created   kapan perubahan dibuat, sebagai teks RFC 3339, atau `Unset`
++     entry #created_by   perintah yang menghasilkan lapisan itu, atau `Unset`
++     entry #author   siapa yang membuat perubahan, atau `Unset`
++     entry #comment   catatan bentuk bebas, atau `Unset`
++     entry #empty_layer   `true` ketika entri itu tidak menghasilkan lapisan sistem berkas, atau `Unset`
++   entry .RootFs   `rootfs` sebuah konfigurasi image: `diff_id` terurut dari lapisan-lapisan tak terkompresi
+
+% 1 1 0 1b5f8ea2c44a5d670ceef8132a393b5a
+
+@ 0 7 0 10ee05788d83164a1f923dedf2160745
++         `RootFs(type, diff_ids)`, dengan `type` selalu `layers` dan `diff_ids` mencantumkan
++         `Layer#diffId` setiap lapisan dimulai dari yang paling bawah. `Image.apply` membangunnya
++         dari lapisan-lapisan; pembaca memeriksa tar tak terkompresi dari lapisan yang sudah
++         dibongkar terhadap entri yang bersesuaian. Nama anggotanya adalah nama transmisi.
++     entry #type   tipe rootfs: selalu `layers`
++     entry #diff_ids   `diffId` lapisan-lapisan, secara berurutan
++   entry .ContainerConfig   parameter eksekusi sebuah image: pengguna, lingkungan, entrypoint, perintah, direktori kerja, label
+
+% 1 1 0 15eefe80451dec5216c9f49e3cd7e2fa
+
+@ 0 4 0 0834c8a5dad85cda00a3439dbb971dbb
++         Anggota `config` dari sebuah `Image.Config`: apa yang dilakukan runtime terhadap sistem
++         berkas image. Nama anggotanya diawali huruf kapital agar sesuai dengan format transmisi
++         yang diwarisi dari spesifikasi image Docker (`Cmd`, `Env`, `WorkingDir`), dan setiap
++         field bersifat opsional dan dihilangkan dari JSON ketika tidak diisi.
+
+% 2 1 0 1716216ef57683b21c17f2abf72d5923
+
+% 3 1 0 04efd04b264e14430d19f776e899df1d
+
+% 0 1 0 0b0d179b32f442f415e4ec4742325adb
+
+% 0 1 0 0829d7b3d875e5821ce60cfe09db7ed4
+
+% 0 1 0 0d844c8e50e015c51944074f5c8891b6
+
+% 0 1 0 1e9d5134b21dda901276bdb20262ceaa
+
+% 0 1 0 0b94fd899ee332a00c1d1e0305d3615b
+
+% 0 1 0 0f94875a6fd9a1711bc1aeecf39b9749
+
+% 0 1 0 0e1c4cce7a92d59b1dfc80fcf3d15b5a
+
+% 1 1 0 0018ca18e1ccc9d71abd01b926786783
+
+% 1 1 0 005d891d433d49b01b712f034ae1b94f
+
+@ 0 8 0 16a89684e151248a0244c24d8a078eb1
++     entry #User   pengguna (dan secara opsional grup) yang digunakan untuk menjalankan, atau `Unset`
++     entry #Env   variabel lingkungan sebagai entri `NAME=value`, atau `Unset`
++     entry #Entrypoint   program yang dapat dieksekusi beserta argumen tetapnya, atau `Unset`
++     entry #Cmd   argumen bawaan, ditambahkan ke `Entrypoint` atau dijalankan sendiri, atau `Unset`
++     entry #WorkingDir   direktori kerja tempat proses dimulai, atau `Unset`
++     entry #Labels   label `Map[Text, Text]` bentuk bebas, atau `Unset`
++     entry #StopSignal   sinyal yang menghentikan kontainer, seperti `SIGTERM`, atau `Unset`
++   entry .WasmConfig   dokumen konfigurasi artefak Wasm: generasi WASI, digest blob komponen, dan antarmukanya
+
+% 1 1 0 1ec35df3b9b6930b0b5cb936b422e366
+
+@ 0 10 0 03a9f2ac488cf7ad1d65e24810eb04ea
++         Blob konfigurasi sebuah Wasm OCI Artifact (tipe media
++         `application/vnd.wasm.config.v0+json`). Ia berdiri di tempat `Image.Config` seharusnya
++         berada, tetapi mendeskripsikan komponen alih-alih sistem berkas: tidak ada `rootfs`,
++         karena tidak ada lapisan untuk ditumpuk; `#layerDigests` menamai blob `application/wasm`
++         tunggal secara langsung, dan `#component` menyatakan antarmuka yang dibutuhkannya.
++         `#architecture` bernilai `wasm` dan `#os` menamai generasi WASI (`wasip1`, `wasip2`, atau
++         `wasip3`): runtime memilih berdasarkan kedua field itu untuk mengenali beban kerja Wasm
++         sama sekali. `Image.wasm` membangunnya, `Image#wasmConfig` dan
++         `Image.Handle#wasmConfig` mengembalikannya, dan ia adalah salah satu cabang `Oci.Config`.
++         JSON-nya menggunakan kunci camelCase `layerDigests` dari spesifikasi, dan menghilangkan
++         `created` serta `author` ketika tidak diisi.
+
+% 1 1 0 1647ad586a77d11000e2affe75c5f112
+
+% 0 1 0 03b40c42b2e7d85504ceae990c01c960
+
+@ 0 7 0 11160a31d384e4f7037844025d57ec14
++     entry #created   kapan artefak dibangun, sebagai teks RFC 3339, atau `Unset`
++     entry #author   siapa yang membangun artefak, atau `Unset`
++     entry #architecture   selalu `wasm`
++     entry #os   generasi WASI: `wasip1`, `wasip2` (bawaan), atau `wasip3`
++     entry #layerDigests   digest lapisan-lapisan artefak: satu blob `application/wasm`
++     entry #component   `WasmComponent` yang menamai ekspor, impor, dan world sasaran, atau `Unset`
++   entry .WasmComponent   anggota `component` dari konfigurasi artefak Wasm: antarmuka yang diekspor dan diimpornya, serta world sasarannya
+
+% 1 1 0 1a15447eb7c326de0274dbe120f61b64
+
+@ 0 8 0 1ac6245b156068481d4d2bc976e38fa8
++         Apa yang dinyatakan sebuah Wasm OCI Artifact tentang kontrak Component Model yang menjadi
++         acuan pembangunan komponennya: `#exports`, antarmuka yang ditawarkannya
++         (`wasi:http/incoming-handler@0.2.0`), `#imports`, kapabilitas yang dibutuhkannya
++         (`wasi:io/streams@0.2.0`), dan `#target`, world standar yang dipenuhinya
++         (`wasi:http/proxy@0.2.0`), jika ada. Tata letak Wasm OCI Artifact mewajibkan anggota ini
++         untuk artefak `wasip2`, dan anggota inilah yang memungkinkan host memutuskan, sebelum
++         mengambil komponen, apakah ia dapat memenuhi beban kerja itu. `Image.wasm` membangunnya
++         dari parameter `exports`, `imports`, dan `target`-nya, yang biasanya dibaca dari world
++         WIT yang ditautkan ke komponen itu.
+
+% 1 1 0 1d845ace6791ff4710a7ca81e1a9975a
+
+@ 0 3 0 0fdfff5744ba63e8034ace70d7047ade
++     entry #exports   antarmuka yang diekspor komponen, sebagai nama `namespace:package/interface@version`
++     entry #imports   antarmuka yang diimpor komponen
++     entry #target   world standar yang menjadi sasaran komponen, atau `Unset`
+
+@ 0 1 0 080d19a92cacc1f90e73c2d681343003
++ entry .ImageOpenable   `Openable` yang membuka path sistem berkas sebagai arsip OCI, hanya-baca
+
+% 1 1 0 1254c3ea865d3b9a1dd37cb1434043cc
+
+@ 0 7 0 012c3d83e779c8921906f6297218ae7d
++       Berada di set sumber JVM, karena ia membaca tar dari disk melalui `TarOpenable` milik
++       bitumen. `ImageOpenable[path]` membuka `path` apa pun yang `Abstractable across Paths to
++       Text` (`Self`) sebagai `Image` (`Form`), tanpa flag (`Operand = Nothing`), memberikan
++       `Oci.Image.Handle` (`Result`) untuk blok itu. Ia memerlukan `Tactic[Oci.Error]`,
++       `Tactic[Tar.Error]`, dan `Tactic[Truncation.Error]`, dan menolak mode yang mencakup `Write`
++       dengan `Oci.Error` (`WriteUnsupported`). Given `imagePathOpenable` menyediakannya, sehingga
++       program menulis `path.open[Oci.Image]()` alih-alih menamai kelasnya.
+
+% 0 1 0 02a89a74042fd71e1543c2c219686117
+
+@ 0 5 0 11f51cb6a693524303820b44b8795636
++   entry #Self   tipe path yang dibuka
++   entry #Form   `Image`: bentuk yang digunakan untuk membukanya
++   entry #Operand   `Nothing`: tidak ada flag pembukaan
++   entry #Result   `Image.Handle`: apa yang diterima blok
++   entry #open   membuka path sebagai tar, membangun `Image.Handle` atas entri-entrinya, dan menjalankan blok
+
+@ 0 6 0 1e2b55fd8ef4b85214ebc066ed7828e1
++ entry .imagePathOpenable   given di balik `path.open[Image]()` pada JVM: membuka berkas arsip sebagai image
++     Sebuah given tingkat atas di set sumber JVM, diekspor melalui `soundness.*` sehingga berada
++     dalam cakupan dengan impor payung. Given ini menyediakan `ImageOpenable[path]` untuk tipe
++     path apa pun yang `Abstractable across Paths to Text`, dengan meng-capture
++     `Tactic[Oci.Error]`, `Tactic[Tar.Error]`, dan `Tactic[Truncation.Error]` yang
++     dibutuhkannya. Handle-nya hidup hanya selama blok itu.
+
+% 2 1 0 0d4461fea2846f7c1e2bff67488f91ac
+
+% 3 1 0 091090db2b0e8ae314179d1aa1ced2a6
+
+% 4 1 0 1516b2c974f19c0615149a5e6d29b93d
+
+% 5 1 0 1f84181074cd251000676290e2fd624e
+
+% 1 1 0 0e3bcc542e4df8490371466e2b036867
+
+% 0 1 0 0808cee7fdc1c9c400d9b60d971a1c63
+
+% 0 1 0 1e70cc9ee6135a6816289077923f9521
+
+% 0 1 0 1f646a2facc3ea2a13b24279e9f9f73a
+
+% 1 1 0 1f12e59163ac2f7d0d41c82a8bcb891c
+
+@ 0 1 0 1e9fdf3c14c23f601758a7f04cd4b728
++ entry .Containerd   klien containerd yang terhubung: satu panggilan gRPC per metode, terikat pada sebuah namespace
+
+% 1 1 0 0c910962783027cc04c3a8d4c536b23a
+
+@ 0 7 0 040ae7ce9a0efe131c2da53f0c6a4ebf
++       `Containerd(endpoint, namespace)` terhubung ke daemon containerd melalui `Http2.Endpoint`
++       — biasanya socket Unix seperti `/run/containerd/containerd.sock` yang membawa HTTP/2
++       cleartext — dan mengikat setiap panggilan pada satu namespace containerd, yang dikirim
++       sebagai header wajib `containerd-namespace`. Koneksi itu menjalankan daemon-daemon latar
++       belakang, sehingga klien harus dibuat di dalam cakupan `supervise`, dan klien itu
++       menyimpan `#channel`-nya, yang memegang `Monitor` ambien: sebuah `Containerd` sendiri
++       adalah kapabilitas, ditulis `Containerd^` di tempat tipenya dinyatakan.
+
+@ 0 10 0 05d63d8e2dd535f20ac65abb5c12b26b
++       Setiap metode adalah satu panggilan gRPC unary pada channel bersama, yang mempertukarkan
++       rekaman pesan bertipe dari komponen `containerd`: `#version`; `#containers`, `#container`,
++       `#createContainer`, dan `#deleteContainer` pada layanan kontainer; `#namespaces`,
++       `#createNamespace`, dan `#deleteNamespace`; `#images`, `#image`, dan `#deleteImage`; serta,
++       untuk tugas-tugas yang berjalan di dalam kontainer, `#createTask`, `#startTask`,
++       `#killTask`, `#waitTask`, `#deleteTask`, `#task`, dan `#tasks`. Setiap panggilan
++       memerlukan `Monitor` dan taktik untuk `Grpc.Error` (status gRPC bukan nol dari daemon),
++       `Http2.Error`, `Async.Error`, dan `Protobuf.Error`, dan setiap panggilan yang mengubah
++       daemon mencatat sebuah `Containerd.Event` pada tingkat `info`, sehingga sebuah
++       `Containerd.Event is Loggable` harus berada dalam cakupan.
+
+% 2 1 0 0339880d2191775f1f455a4392dbb8cd
+
+% 3 1 0 026f94dddac7d13e03297270ac26b25d
+
+% 4 1 0 10fa98f8afb6144600d3236cf8a12914
+
+% 5 1 0 1896beaee7a7a2d305fa8a719a2ee636
+
+% 6 1 0 0a375629e4fc79110b4e113fff948eba
+
+% 7 1 0 1a7fd89b78fcb69a1da3b2204de01f41
+
+% 8 1 0 052e2943fd5964fe189623fefecda702
+
+% 9 1 0 1c678c10074b838a0a10cc1e725047c4
+
+% 10 1 0 024ef867edddbd0902ce70fa52c95498
+
+% 12 1 0 03f656f1810b9acb14d934ca7278d9f7
+
+% 13 1 0 079bb36d3d0652171e453c26df587910
+
+% 0 1 0 0a9baafc5ea05ff2050c3fa85f509ff1
+
+% 0 1 0 0655208f0e1d1a7b1c9f451366394332
+
+% 0 1 0 1332df82a8308784196ea35b0ef6aadf
+
+% 0 1 0 1da1aef7ce6e7d540cd0a4f15c97a93a
+
+% 0 1 0 1029b8c568f79cf60166729a8529298a
+
+% 0 1 0 0e5fedcbb84bf2fd1f8eb895030b3377
+
+% 0 1 0 0d35e0450e9cccc805e5a7055fdfa48e
+
+% 0 1 0 1564062b72cfc73d033567d138137b71
+
+% 0 1 0 1bbdde5f787cdc950bb27133df043e15
+
+% 0 1 0 10969cabe1c296441f5ee39dc66fb5d3
+
+% 0 1 0 05ae4a686152df6b0dc98799c27c3c62
+
+% 1 1 0 15c3e61530a3604508e234181662267b
+
+@ 0 4 0 186e57c458f297f812e64422e7549380
++       Kontainer adalah sebuah definisi; *tugas* adalah instans yang sedang berjalan darinya, yang
++       dibuat dari kontainer itu dengan `Mount` sistem berkas root-nya, lalu dijalankan, diberi
++       sinyal, ditunggu, dan dihapus dalam urutan itu (containerd menolak menghapus tugas yang
++       belum dituainya). Openable `Workload` melakukan urutan itu untuk sebuah cakupan, dengan
++       pembongkaran pada setiap jalur keluar.
+
+% 0 1 0 0db791d9a166ff000ada6c6325d4cb9e
+
+% 0 1 0 1c03c192532fd14002374cd82b8e7bb9
+
+% 0 1 0 0a8e15508c22531c14beaf52327a4588
+
+@ 0 20 0 18cd46d119c569a31e3c0ba7de1c6e4f
++   entry .apply   terhubung ke endpoint containerd, mengikat setiap panggilan pada sebuah namespace
++       `Containerd(endpoint, namespace)` menerima `Http2.Endpoint` atas tipe endpoint apa pun yang
++       `Connectable` dan `Showable` serta nama namespace, membuka `Grpc.Channel` yang metadata
++       bawaannya membawa `containerd-namespace: <namespace>`, dan mengembalikan klien itu. Ia
++       memerlukan `Monitor` dan `Probate` (dari `supervise`, dengan given `probates`) serta
++       taktik untuk `Async.Error` dan `Socket.Error`, yang terakhir dimunculkan jika socket tidak
++       dapat dihubungkan. Hasilnya meng-capture monitor itu.
++   entry #channel   `Grpc.Channel` tempat setiap panggilan dilakukan, yang membawa namespace dalam metadata bawaannya
++   entry #version   versi dan revisi build daemon, sebagai `VersionResponse`
++       Panggilan `containerd.services.version.v1.Version`, dengan permintaan `Empty`.
++   entry #containers   kontainer-kontainer dalam namespace yang terikat, secara opsional dipersempit oleh filter containerd
++       `client.containers()` atau `client.containers(filters)`, panggilan `List` dari layanan
++       kontainer. Filter-filternya adalah ekspresi filter containerd, seperti
++       `labels."tier"==db`; list kosong mengembalikan semuanya.
++   entry #createContainer   mendaftarkan sebuah kontainer, mengembalikannya sebagaimana disimpan daemon
++       Panggilan `Create` dari layanan kontainer. `spec` milik `Container` membawa spesifikasi
++       runtime OCI sebagai `AnyMessage`, diteruskan apa adanya, dan `runtime`-nya menamai plugin
++       runtime (`io.containerd.runc.v2`). Mencatat `Containerd.Event.ContainerCreated`.
++   entry #container   satu kontainer menurut id, sebagai `Container`
++       Panggilan `Get` dari layanan kontainer; kontainer yang tidak dimiliki daemon menghasilkan
+
+% 0 1 0 1d41cb433c7129f80c72a98c87f73adf
+
+@ 0 17 0 1fdc06c4f0e723190e82db4a9be88192
++   entry #deleteContainer   menghapus sebuah kontainer menurut id
++       Panggilan `Delete` dari layanan kontainer. Mencatat `Containerd.Event.ContainerDeleted`.
++       Kontainer dengan tugas yang masih hidup tidak dapat dihapus: hapus tugasnya terlebih
++       dahulu.
++   entry #namespaces   namespace-namespace pada daemon, secara opsional difilter
++       `client.namespaces()` atau `client.namespaces(filter)`, panggilan `List` dari layanan
++       namespace, yang tidak dibatasi oleh namespace yang terikat.
++   entry #createNamespace   membuat sebuah namespace, mengembalikannya sebagaimana disimpan
++       Panggilan `Create` dari layanan namespace, dengan sebuah `Namespace` berisi nama dan label.
++   entry #deleteNamespace   menghapus sebuah namespace menurut nama
++       Panggilan `Delete` dari layanan namespace.
++   entry #images   image-image dalam namespace yang terikat, secara opsional difilter, sebagai `ImageRecord`
++       `client.images()` atau `client.images(filters)`, panggilan `List` dari layanan image.
++       Sebuah `ImageRecord` adalah metadata daemon — nama, label, dan `ContentDescriptor` dari
++       manifes — bukan konten image; sebuah image dimuat dari `Oci.Image#archive` dengan
++       `ctr images import`, karena content store bukan bagian dari klien ini.
++   entry #image   satu image menurut referensi, sebagai `ImageRecord`
++       Panggilan `Get` dari layanan image, menurut referensi seperti
+
+% 0 1 0 1b08e17fa04e566112d5d2790adaf765
+
+@ 0 24 0 1fc9e4e0612ca5751d7265391a20f83d
++   entry #deleteImage   menghapus sebuah image menurut referensi, secara opsional menunggu kontennya dibersihkan
++       `client.deleteImage(name)` atau `client.deleteImage(name, sync = true)`, panggilan
++       `Delete` dari layanan image; `sync` membuat panggilan baru kembali setelah garbage
++       collection. Mencatat `Containerd.Event.ImageDeleted`.
++   entry #createTask   membuat tugas untuk sebuah kontainer, dengan mount sistem berkas root-nya, mengembalikan pid tugas itu
++       `client.createTask(containerId, rootfs, options)`, panggilan `Create` dari layanan tugas.
++       `rootfs` adalah `Mount` sistem berkas root (biasanya overlay dari snapshot yang sudah
++       dibongkar) dan `options` adalah `AnyMessage` berisi opsi runtime, kosong secara bawaan.
++       Hasilnya adalah `CreateTaskResponse` berisi id kontainer dan pid host dari tugas baru yang
++       belum dijalankan. Mencatat `Containerd.Event.TaskCreated`.
++   entry #startTask   menjalankan tugas yang sudah dibuat, mengembalikan pid host-nya
++       `client.startTask(containerId)` atau `client.startTask(containerId, execId)` untuk proses
++       exec, panggilan `Start` dari layanan tugas. Mencatat `Containerd.Event.TaskStarted`.
++   entry #killTask   mengirim sinyal ke sebuah tugas, atau ke setiap proses dalam kontainernya
++       `client.killTask(containerId, signal, execId, all)`, panggilan `Kill` dari layanan tugas,
++       dengan sinyal sebagai angka (`15` untuk `SIGTERM`, `9` untuk `SIGKILL`); `all` menyasar
++       setiap proses dalam kontainer. Mencatat `Containerd.Event.TaskKilled`.
++   entry #waitTask   menunggu sebuah tugas keluar, mengembalikan status keluar dan waktunya
++       `client.waitTask(containerId)` atau `client.waitTask(containerId, execId)`, panggilan
++       `Wait` dari layanan tugas, yang memblokir hingga proses keluar dan mengembalikan
++       `WaitResponse`. Tugas yang sudah dijalankan harus ditunggu sebelum dapat dihapus.
++   entry #deleteTask   menghapus sebuah tugas, mengembalikan status keluar terakhirnya
++       `client.deleteTask(containerId)` atau `client.deleteTask(containerId, execId)`, panggilan
++       `Delete` dari layanan tugas, yang mengembalikan `DeleteTaskResponse`. Mencatat
+
+% 0 1 0 1be835e702866df703e0b75098149a60
+
+@ 0 5 0 00532012cac2ea871d2fa0d00883a7db
++   entry #task   keadaan satu tugas, sebagai `Workload`
++       `client.task(containerId)` atau `client.task(containerId, execId)`, panggilan `Get` dari
++       layanan tugas; `Workload#state` adalah `ProcessStatus`.
++   entry #tasks   setiap tugas yang diketahui daemon, secara opsional difilter
++       `client.tasks()` atau `client.tasks(filter)`, panggilan `List` dari layanan tugas.
+
+@ 0 1 0 1c4ff770151d60da038c87513fafe988
++   entry .ProcessStatus   status proses sebuah tugas: `Unknown`, `Created`, `Running`, `Stopped`, `Paused`, atau `Pausing`
+
+% 1 1 0 0e5d06ba76369f020f5853a9a430e6e0
+
+@ 0 5 0 1627534bbc370a6a18a496adfcb309ab
++         Status proses containerd, sebuah enum protobuf yang dibawa dalam `Workload` sebagai
++         `#code` numeriknya: `Unknown` (0), `Created` (1), `Running` (2), `Stopped` (3), `Paused`
++         (4), dan `Pausing` (5). `Workload#state` dan `state()` milik `Workload.Handle` mendekode
++         sebuah kode menjadi salah satunya, dan `Workload(…, status = ProcessStatus.Running.code)`
++         melakukan arah sebaliknya.
+
+% 1 1 0 0c8ad4471fe4e6980a3177b6e5e19594
+
+@ 0 2 0 066a735af92df5890cf56eb52a629ea5
++     entry .of   status untuk sebuah kode, atau `Unset` untuk angka yang tidak dikenal enum
++     entry #code   nilai numerik yang dikirim containerd pada transmisi
+
+@ 0 1 0 01a50289fecf2542143e396308227ed3
++   entry .Event   apa yang dicatat klien containerd saat mengubah daemon
+
+% 1 1 0 06f967b7b96f7dd31557a58153856788
+
+@ 0 8 0 11a610394f1a6b330d690d5176c75d4c
++         Setiap perubahan yang dibuat `Containerd` pada daemon dicatat pada tingkat `info`:
++         `ContainerCreated(id)`, `ContainerDeleted(id)`, `ImageDeleted(name)`,
++         `TaskCreated(container)`, `TaskStarted(container, pid)`, `TaskKilled(container, signal)`,
++         dan `TaskDeleted(container)`. Semuanya kecuali `ImageDeleted` diberi tag `Log.Process`;
++         `ImageDeleted` diberi tag `Log.Resource`. Pembacaan (`containers`, `version`, `task`, …)
++         tidak mencatat apa pun. Sebuah `Containerd.Event is Loggable` harus berada dalam cakupan
++         untuk setiap metode klien; `logging.silentLogging` membuangnya.
++     entry .communicable   menampilkan setiap peristiwa sebagai pesan, seperti _started the task for container `web` as PID `4321`_
+
+@ 0 1 0 0c1b1b2d4ed36eef1bd8ff82aa1f1796
++   entry .AnyMessage   `google.protobuf.Any` protobuf: pesan terserialisasi beserta URL tipenya, diteruskan apa adanya
+
+% 1 1 0 13fa78cf349ad5fe01de39ea1cb3bd2e
+
+@ 0 5 0 14fd5f7cf6612cc90f06e4fe25702a1c
++         containerd membawa payload opaque — spesifikasi runtime OCI sebuah kontainer, opsi
++         sebuah runtime, opsi sebuah tugas — sebagai pesan `Any`, yang tidak dibangun maupun
++         ditafsirkan oleh klien ini: `#typeUrl` menamai tipe pesan dan `#value` memuat byte
++         terserialisasinya sebagai `AnyMessage.Payload`. Dinamai `AnyMessage` agar tidak
++         tertukar dengan `scala.Any`. `AnyMessage()` yang kosong adalah nilai bawaan di mana pun
++         sebuah pesan menerimanya.
+
+% 2 1 0 1a11343bec7a0a2411aa9b832ccd6725
+
+% 3 1 0 16a85729c0c63afb053aa180b33eb046
+
+% 4 1 0 02777697cae4dddf1aa8be82c6b5223b
+
+% 0 1 0 11511f39fac0521310279696b1356e4b
+
+% 0 1 0 1ac43f34df33d78312e1dc9d867319d6
+
+% 0 1 0 18a0dac7e1966489196c2f09cf40502c
+
+% 1 1 0 1fce13a474dd5a401aab61adae00d45b
+
+@ 0 1 0 08b4eff539a493a509b785fec508f90d
++     entry .Payload   byte terserialisasi dari sebuah `AnyMessage`, sebagai array byte yang opaque dan imutabel
+
+% 1 1 0 0194eaf5758a760e163cc93b54f18be3
+
+@ 0 11 0 0adb4bd0885e98a2071e5a2e25fc9855
++           Sebuah tipe opaque di atas array byte beku alih-alih field `Data` polos, sehingga
++           derivasi protobuf dapat melihatnya sebagai nilai polos yang bebas capture.
++           `Payload(data)` membungkus sebuah `Data`, `.empty` adalah payload berpanjang nol, dan
++           ekstensi `data` pada `AnyMessage` membacanya kembali. Pada transmisi, ia dikodekan
++           sebagai field yang dibatasi panjang.
++       entry .empty   payload berpanjang nol, `value` bawaan sebuah `AnyMessage`
++       entry .apply   membungkus sebuah `Data` sebagai payload
++       entry .encodable   mengodekan payload sebagai field protobuf yang dibatasi panjang
++       entry .decodable   mendekode field protobuf yang dibatasi panjang sebagai payload
++     entry .data   `payload.data`: byte payload sebagai `Data`
++     entry #typeUrl   URL tipe yang menamai tipe pesan terserialisasi
++     entry #value   pesan terserialisasi, sebagai `AnyMessage.Payload`
+
+@ 0 1 0 1d6cf7d3f508bdf11d1aa3ea490e3599
++   entry .Timestamp   `google.protobuf.Timestamp` protobuf: detik dan nanodetik sejak epoch Unix
+
+% 1 1 0 1b77920a7b92f2d61b96ca06066bf6a3
+
+@ 0 8 0 134d41614d8ec27f058e6ab54037eb2f
++         Stempel waktu yang dibawa rekaman-rekaman containerd (`Container#createdAt`,
++         `Workload#exitedAt`, …): `#seconds` utuh dan pecahan `#nanos`. Ia **tidak** diekspor ke
++         payung `soundness`, karena `Timestamp` milik aviation memegang nama itu: tulislah
++         `embarcadero.Timestamp`. Ia dikonversi ke dan dari tipe instan apa pun melalui abstraksi
++         waktu generik milik anticipation, sehingga `Instant` milik aviation dapat digunakan tanpa
++         dependensi antara kedua pustaka, dengan presisi milidetik: representasi generiknya
++         adalah milidetik epoch, sehingga nanodetik sub-milidetik milik protobuf tidak terbawa.
+
+% 2 1 0 1dd1374dc63b6afb10bc718d3dcf4e03
+
+% 3 1 0 041d717b6477a7080b0e5326b30e6913
+
+% 0 1 0 19940f9abf69810d1d45cc6b4014a99b
+
+% 0 1 0 1d3a81f1652a644b15f644acf7c4aa98
+
+% 0 1 0 0715040fc65625100180849da4cd6710
+
+% 0 1 0 0a34c47ac2bb4fee164d9ee14787ec59
+
+% 0 1 0 0d2ececd57f471aa01e3d03ff7930bf5
+
+% 0 1 0 0b6b79c1106a89db125b6a1205c3b53a
+
+% 1 1 0 08af6a62c48cefd013c448e61e029a69
+
+@ 0 4 0 0bf491ec3a894f180eed9e6ef0c1ac96
++     entry .of   stempel waktu dari tipe instan apa pun yang `Abstractable across Instants to Long`, dengan presisi milidetik
++     entry #seconds   detik utuh sejak epoch Unix
++     entry #nanos   pecahan nanodetik, `0` hingga `999999999`; kelipatan satu juta bila dibuat oleh `.of`
++     entry #instant   stempel waktu sebagai tipe instan apa pun yang `Instantiable across Instants from Long`, dengan presisi milidetik
+
+@ 0 1 0 0807f16dbee0f1e01153d2bcb1e098de
++   entry .Container   rekaman kontainer containerd: id, label, image, runtime, spesifikasi OCI, snapshot, dan stempel waktu
+
+% 1 1 0 11c82f3a2fbd247b17eed51d1b0890ee
+
+@ 0 6 0 1b457b93a69856981dffc29ee8d9739a
++         Rekaman metadata dari layanan kontainer, dengan nomor field protobuf-nya dipertahankan
++         sehingga melewati round trip dengan daemon; field yang tidak dimodelkan klien (map
++         `extensions`) dilewati saat dekode. Hanya `#id` yang wajib: `Container(t"web",
++         image = t"docker.io/library/alpine:latest")` adalah definisi lengkap untuk didaftarkan
++         dengan `Containerd#createContainer` atau dibuka sebagai `Workload`. Kontainer adalah
++         definisi, bukan proses; tugas yang dibuat untuknyalah yang berjalan.
+
+% 0 1 0 0cbcf9ff8e4650ec127d1a2666135e93
+
+% 1 1 0 18d9242921d8190a06c6f3d0f1ab28aa
+
+@ 0 10 0 160ad81f9ff72c8a0952993e76712b96
++     entry #id   id kontainer, unik dalam namespace-nya
++     entry #labels   label `Map[Text, Text]` bentuk bebas; filter containerd dapat memilih berdasarkan label ini
++     entry #image   referensi image yang menjadi asal kontainer
++     entry #runtime   ikatan `Runtime`: nama dan opsi plugin runtime
++     entry #spec   spesifikasi runtime OCI, sebagai `AnyMessage` yang opaque
++     entry #snapshotter   snapshotter yang memegang sistem berkas root kontainer
++     entry #snapshotKey   kunci snapshot kontainer
++     entry #createdAt   kapan daemon menyimpan rekaman, sebagai `Timestamp`
++     entry #updatedAt   kapan rekaman terakhir berubah, sebagai `Timestamp`
++     entry #sandbox   sandbox tempat kontainer berada, jika ada
+
+@ 0 1 0 0af3390bd59d641f1daa045ff7e1f5d0
++   entry .ContentDescriptor   deskriptor protobuf containerd untuk sebuah blob: tipe media, digest, ukuran, dan anotasi
+
+% 1 1 0 051623fa8943b30f1f8009bc133ba41e
+
+@ 0 4 0 066f3a1ec3531a70153213510d4730ce
++         Pesan `containerd.types.Descriptor`, sebagaimana `ImageRecord#target` menunjuk ke
++         manifesnya. Dinamai `ContentDescriptor` agar tidak tertukar dengan `Oci.Descriptor`
++         JSON OCI, yang memiliki makna yang sama di sisi lain pustaka ini. Anggota `platform`
++         tidak dimodelkan.
+
+% 1 1 0 00f5e17205f5403611c0b5609f83c3dd
+
+@ 0 4 0 110129439c3b3a110bde1a424f27d493
++     entry #mediaType   tipe media blob, sebagai teks
++     entry #digest   digest `sha256:<hex>` dari blob
++     entry #size   panjang blob dalam byte
++     entry #annotations   anotasi `Map[Text, Text]` bentuk bebas
+
+@ 0 1 0 1d9df66d310f2f14031693558edade22
++   entry .ImageRecord   rekaman image containerd: nama referensi yang menunjuk ke konten, dengan label dan stempel waktu
+
+% 1 1 0 17a6efbe10a7a8070783c139447b06b5
+
+@ 0 5 0 15bda0f95b910cc210bcb0c9e6669d0c
++         Rekaman metadata dari layanan image, yang dikembalikan `Containerd#images` dan
++         `Containerd#image`: `#name` adalah referensinya (`docker.io/library/alpine:latest`) dan
++         `#target` adalah `ContentDescriptor` dari manifes di content store. Dinamai
++         `ImageRecord` agar tidak tertukar dengan `Oci.Image` OCI yang dibangun pustaka ini;
++         rekaman ini adalah entri indeks milik daemon, bukan kontennya.
+
+% 1 1 0 1abd2390c85b7bb104e5034141dea95d
+
+@ 0 5 0 0c46a9b72e2df0431d8af7a68b5c389c
++     entry #name   referensi image
++     entry #labels   label `Map[Text, Text]` bentuk bebas
++     entry #target   `ContentDescriptor` dari manifes image
++     entry #createdAt   kapan daemon menyimpan rekaman, sebagai `Timestamp`
++     entry #updatedAt   kapan rekaman terakhir berubah, sebagai `Timestamp`
+
+@ 0 1 0 18ed60be08dc821c13bb2711875ec7d7
++   entry .Mount   sebuah mount dalam sistem berkas root sebuah tugas: sumber yang di-mount pada target dengan tipe dan opsi
+
+% 1 1 0 146c10048862ddb7159e8a9da1f87a27
+
+@ 0 3 0 1c97f62ee0c6ffac0b51e4fd9c535ed0
++         Pesan `containerd.types.Mount`, yang diberikan kepada `Containerd#createTask` sebagai
++         `rootfs` tugas dan kepada `container.open[Workload](…)` sebagai flag-nya; `#mountType`
++         adalah `type` milik proto. Overlay dari snapshot yang sudah dibongkar adalah kasus yang
++         umum:
+
+% 2 1 0 15e8e983a98bbde804ec0d34c37cd78a
+
+% 3 1 0 117f247dce220a5e0d0e0ed7eb41ca2d
+
+% 0 1 0 1b58183dfed5ab2e0fda5096d8b274f0
+
+% 0 1 0 05b5616e5cd8c35d02014891ea63d7c2
+
+% 1 1 0 00059d7b8fae86ac10305f2c721e636d
+
+@ 0 4 0 12bb7e8d12ea09f603ff666adc1ab27f
++     entry #mountType   tipe sistem berkas, seperti `overlay` atau `bind`
++     entry #source   apa yang di-mount
++     entry #target   tempat ia di-mount, di dalam root tugas
++     entry #options   opsi mount, sebagai entri `key=value`
+
+@ 0 1 0 073cba3c365693020cf279967c17c58a
++   entry .Namespace   namespace containerd: cakupan isolasi untuk kontainer, image, dan tugas, dengan label
+
+% 1 1 0 1b7019c818bc3a13032c34909a35dc27
+
+@ 0 5 0 1f7790085e287a40019e7b2880a558c0
++         Rekaman layanan namespace: sebuah `#name` (`default`, `k8s.io`, `moby`) dan `#labels`
++         bentuk bebas. Klien `Containerd` terikat pada satu namespace saat koneksi;
++         `Containerd#namespaces`, `#createNamespace`, dan `#deleteNamespace` mengelolanya.
++     entry #name   nama namespace
++     entry #labels   label `Map[Text, Text]` bentuk bebas
+
+@ 0 1 0 09262ca65113399a1b124a8c15169443
++   entry .Runtime   ikatan runtime sebuah kontainer: nama plugin runtime dan opsinya yang opaque
+
+% 1 1 0 13474c75c23da47e1040412e595eb785
+
+@ 0 6 0 1648d678adb9f01505712d649b469885
++         Pesan `Container.Runtime`: `#name` adalah plugin-nya (`io.containerd.runc.v2` untuk
++         image sistem berkas, `io.containerd.wasmtime.v1` untuk artefak Wasm di bawah shim
++         wasmtime) dan `#options` adalah `AnyMessage` berisi opsinya. Nama ini diekspor ke payung
++         `soundness` sebagai `Runtime`, sehingga tidak ada pustaka lain yang boleh mengekspornya.
++     entry #name   nama plugin runtime
++     entry #options   opsi plugin, sebagai `AnyMessage` yang opaque
+
+@ 0 3 0 0894b19fd6f540e510b144fceeef2209
++   entry .Empty   `google.protobuf.Empty` protobuf: pesan tanpa field
++       Permintaan untuk panggilan tanpa parameter seperti `Containerd#version`, dan balasan untuk
++       panggilan-panggilan hapus. `Empty()` adalah satu-satunya nilainya.
+
+@ 0 1 0 0093fed7e167eae619086c20469649be
++   entry .VersionResponse   balasan panggilan `Version` containerd: versi daemon dan revisi git-nya
+
+% 1 1 0 1b433492e08c8f1b168df7dbe08f4a99
+
+@ 0 4 0 10866b64b8c595210a413e87d4659e64
++         Apa yang dikembalikan `Containerd#version`: `#version` adalah versi semantik (`1.7.0`)
++         dan `#revision` adalah revisi git yang menjadi sumber build daemon.
++     entry #version   versi semantik daemon
++     entry #revision   revisi git yang menjadi sumber build-nya
+
+@ 0 1 0 11508425372bf5301839741cba432d40
++   entry .CreateContainerRequest   permintaan `Create` dari layanan kontainer: kontainer yang akan didaftarkan
+
+% 1 1 0 04b7ec1a43957b7916b37a81aacf3b1a
+
+@ 0 9 0 025de93870c9d07a172a55f94b304ea7
++         Tipe-tipe `…Request` dan `…Response` adalah protokol gRPC containerd yang dicerminkan
++         field demi field, masing-masing berupa case class dengan nomor field protobuf yang
++         dibangun dan didekode oleh metode-metode `Containerd`, dan diekspor sehingga program dapat
++         berbicara langsung dengan daemon melalui `Grpc.Channel` atau mengodekannya dengan
++         `in[Protobuf]`. Untuk layanan kontainer: `CreateContainerRequest(container)` dan
++         `CreateContainerResponse(container)`, `GetContainerRequest(id)` dan
++         `GetContainerResponse(container)`, `ListContainersRequest(filters)` dan
++         `ListContainersResponse(containers)`, serta `DeleteContainerRequest(id)`, yang balasannya
++         adalah `Empty`.
++     entry #container   `Container` yang akan didaftarkan
+
+@ 0 2 0 017e30fe19b80b5f0467a72326d88a75
++   entry .CreateContainerResponse   balasan `Create` dari layanan kontainer: kontainer sebagaimana disimpan
++     entry #container   `Container` yang disimpan
+
+@ 0 2 0 075cb87f57529efd1301abdf6b484852
++   entry .GetContainerRequest   permintaan `Get` dari layanan kontainer: sebuah id kontainer
++     entry #id   id kontainer yang akan diambil
+
+@ 0 2 0 1e56163af049569b139b90442fe452cb
++   entry .GetContainerResponse   balasan `Get` dari layanan kontainer: kontainer itu
++     entry #container   `Container` yang diminta
+
+@ 0 2 0 130b17fe944856a709246819403aa22e
++   entry .ListContainersRequest   permintaan `List` dari layanan kontainer: ekspresi filter opsional
++     entry #filters   ekspresi filter containerd, seperti `labels."tier"==db`; kosong untuk semuanya
+
+@ 0 2 0 1d84963f7e45e54b055c08c96468a1f0
++   entry .ListContainersResponse   balasan `List` dari layanan kontainer: kontainer-kontainer yang cocok
++     entry #containers   `Container` yang cocok, dalam urutan containerd
+
+@ 0 2 0 1925a0e05a09fe6909165dfc491988c4
++   entry .DeleteContainerRequest   permintaan `Delete` dari layanan kontainer: sebuah id kontainer; balasannya adalah `Empty`
++     entry #id   id kontainer yang akan dihapus
+
+@ 0 1 0 076276cf4ba4a4c2173d9839d5ca4ddd
++   entry .CreateNamespaceRequest   permintaan `Create` dari layanan namespace: namespace yang akan dibuat
+
+% 1 1 0 08fa52a3be22fd281770516deafc57f0
+
+@ 0 5 0 033a7c47926342e41148f7d0339e2a15
++         Pesan-pesan layanan namespace: `CreateNamespaceRequest(namespace)` dan
++         `CreateNamespaceResponse(namespace)`, `ListNamespacesRequest(filter)` dan
++         `ListNamespacesResponse(namespaces)`, serta `DeleteNamespaceRequest(name)`, yang
++         balasannya adalah `Empty`.
++     entry #namespace   `Namespace` yang akan dibuat
+
+@ 0 2 0 136b74838a0f0dfe1f4fd797c14a61ab
++   entry .CreateNamespaceResponse   balasan `Create` dari layanan namespace: namespace sebagaimana disimpan
++     entry #namespace   `Namespace` yang disimpan
+
+@ 0 2 0 08c3e64323d8a383106d765796467feb
++   entry .ListNamespacesRequest   permintaan `List` dari layanan namespace: ekspresi filter opsional
++     entry #filter   ekspresi filter containerd; kosong untuk semuanya
+
+@ 0 2 0 087194d7ffd96a440f0870c10f2a3f73
++   entry .ListNamespacesResponse   balasan `List` dari layanan namespace: namespace-namespace yang cocok
++     entry #namespaces   `Namespace` yang cocok
+
+@ 0 2 0 10a492efe99ae70c09cf06119f289f20
++   entry .DeleteNamespaceRequest   permintaan `Delete` dari layanan namespace: sebuah nama namespace; balasannya adalah `Empty`
++     entry #name   nama namespace yang akan dihapus
+
+@ 0 1 0 18645feaa6e72ad01572b4685ed74072
++   entry .GetImageRequest   permintaan `Get` dari layanan image: sebuah referensi image
+
+% 1 1 0 1e8d4c7d9bbb2d67092be98c7f03fbe7
+
+@ 0 4 0 15bdb89286498e0c11cad98a3c83406c
++         Pesan-pesan layanan image: `GetImageRequest(name)` dan `GetImageResponse(image)`,
++         `ListImagesRequest(filters)` dan `ListImagesResponse(images)`, serta
++         `DeleteImageRequest(name, sync)`, yang balasannya adalah `Empty`.
++     entry #name   referensi image yang akan diambil
+
+@ 0 2 0 004e81fcb89222cd15eb3d52f72c5b15
++   entry .GetImageResponse   balasan `Get` dari layanan image: rekaman image itu
++     entry #image   `ImageRecord` yang diminta
+
+@ 0 2 0 17bc01d1545030d213e8112022641238
++   entry .ListImagesRequest   permintaan `List` dari layanan image: ekspresi filter opsional
++     entry #filters   ekspresi filter containerd; kosong untuk semuanya
+
+@ 0 2 0 023fac4fe484c4ce113eac3a0e66bf11
++   entry .ListImagesResponse   balasan `List` dari layanan image: rekaman-rekaman image yang cocok
++     entry #images   `ImageRecord` yang cocok
+
+@ 0 3 0 0b472528df06f4ea05ac323c0eec08ce
++   entry .DeleteImageRequest   permintaan `Delete` dari layanan image: sebuah referensi image dan apakah perlu menunggu; balasannya adalah `Empty`
++     entry #name   referensi image yang akan dihapus
++     entry #sync   apakah baru kembali setelah konten dibersihkan oleh garbage collection
+
+@ 0 1 0 01c1511e6c7032aa1d6db77f0efea639
++   entry .CreateTaskRequest   permintaan `Create` dari layanan tugas: kontainer, mount rootfs-nya, stdio, dan opsi
+
+% 1 1 0 1fc0a543eaa2505a03b15d1721b12b23
+
+@ 0 15 0 10691c2959807a86050cfbc04f35e96e
++         Pesan-pesan layanan tugas: `CreateTaskRequest` dan `CreateTaskResponse(containerId,
++         pid)`, `StartRequest(containerId, execId)` dan `StartResponse(pid)`,
++         `KillRequest(containerId, execId, signal, all)` dengan balasan `Empty`,
++         `WaitRequest(containerId, execId)` dan `WaitResponse(exitStatus, exitedAt)`,
++         `DeleteTaskRequest(containerId, execId)` dan `DeleteTaskResponse(id, pid, exitStatus,
++         exitedAt)`, `GetTaskRequest(containerId, execId)` dan `GetTaskResponse(process)`, serta
++         `ListTasksRequest(filter)` dan `ListTasksResponse(tasks)`. `execId` yang kosong berarti
++         tugas utama kontainer; yang tidak kosong menamai sebuah proses exec di dalamnya.
++     entry #containerId   kontainer yang akan dibuatkan tugas
++     entry #rootfs   `Mount` sistem berkas root tugas
++     entry #stdin   path tempat input standar tugas dibaca; kosong jika tidak ada
++     entry #stdout   path tempat output standar tugas ditulis; kosong jika tidak ada
++     entry #stderr   path tempat galat standar tugas ditulis; kosong jika tidak ada
++     entry #terminal   apakah tugas mendapatkan pseudo-terminal
++     entry #options   opsi runtime, sebagai `AnyMessage` yang opaque
+
+@ 0 3 0 0141ed1342d8aa95130055b5a7a8dad5
++   entry .CreateTaskResponse   balasan `Create` dari layanan tugas: id kontainer dan pid host tugas baru
++     entry #containerId   kontainer yang dibuatkan tugas
++     entry #pid   pid host tugas yang dibuat
+
+@ 0 3 0 1e7b31a0bea5e3380c799f64de6ca6c0
++   entry .StartRequest   permintaan `Start` dari layanan tugas: tugas, atau proses exec, yang akan dijalankan
++     entry #containerId   kontainer yang tugasnya akan dijalankan
++     entry #execId   proses exec yang akan dijalankan; kosong untuk tugas utama
+
+@ 0 2 0 1f356f55e4f769930b9291cec52d7f02
++   entry .StartResponse   balasan `Start` dari layanan tugas: pid host proses yang dijalankan
++     entry #pid   pid host proses yang dijalankan
+
+@ 0 5 0 0c72f52eb0aa0c6c065ad2900760b9b0
++   entry .KillRequest   permintaan `Kill` dari layanan tugas: sinyal untuk sebuah tugas, proses exec, atau setiap proses; balasannya adalah `Empty`
++     entry #containerId   kontainer yang tugasnya akan diberi sinyal
++     entry #execId   proses exec yang akan diberi sinyal; kosong untuk tugas utama
++     entry #signal   nomor sinyal, seperti `15` untuk `SIGTERM`
++     entry #all   apakah setiap proses dalam kontainer diberi sinyal
+
+@ 0 3 0 131b223b66c6180809fd44f1fcd0ff0c
++   entry .WaitRequest   permintaan `Wait` dari layanan tugas: tugas, atau proses exec, yang akan ditunggu
++     entry #containerId   kontainer yang tugasnya akan ditunggu
++     entry #execId   proses exec yang akan ditunggu; kosong untuk tugas utama
+
+@ 0 3 0 07b567ecbf81699e1851431d8a7ec004
++   entry .WaitResponse   balasan `Wait` dari layanan tugas: status keluar dan waktu keluarnya
++     entry #exitStatus   status keluar proses
++     entry #exitedAt   kapan proses keluar, sebagai `Timestamp`
+
+@ 0 3 0 1da37a4ab1487efc133e67852483bfe0
++   entry .DeleteTaskRequest   permintaan `Delete` dari layanan tugas: tugas, atau proses exec, yang akan dihapus
++     entry #containerId   kontainer yang tugasnya akan dihapus
++     entry #execId   proses exec yang akan dihapus; kosong untuk tugas utama
+
+@ 0 5 0 14a7f09453cffb691e5b90b8e2c275df
++   entry .DeleteTaskResponse   balasan `Delete` dari layanan tugas: id, pid, status keluar, dan waktu keluar proses yang dihapus
++     entry #id   id exec proses yang dihapus
++     entry #pid   pid host-nya
++     entry #exitStatus   status keluar saat proses berhenti
++     entry #exitedAt   kapan proses keluar, sebagai `Timestamp`
+
+@ 0 3 0 04f216e5b44a5a100f345bfd8a4c2eb7
++   entry .GetTaskRequest   permintaan `Get` dari layanan tugas: tugas, atau proses exec, yang akan dicari
++     entry #containerId   kontainer yang tugasnya akan diambil
++     entry #execId   proses exec yang akan diambil; kosong untuk tugas utama
+
+@ 0 2 0 043c0c67decebb891c5fc9485d3a9000
++   entry .GetTaskResponse   balasan `Get` dari layanan tugas: keadaan proses
++     entry #process   `Workload` yang diminta
+
+@ 0 2 0 1388df52469d139300f2243957576be5
++   entry .ListTasksRequest   permintaan `List` dari layanan tugas: ekspresi filter opsional
++     entry #filter   ekspresi filter containerd; kosong untuk semuanya
+
+@ 0 2 0 0b6a4029496377600764d5ac1067beaa
++   entry .ListTasksResponse   balasan `List` dari layanan tugas: proses-proses tugas yang cocok
++     entry #tasks   `Workload` yang cocok
+
+@ 0 1 0 1c34d5192115518403a5a712d1a34918
++ entry .Workload   keadaan proses sebuah tugas, dan openable yang membatasi seluruh siklus hidup kontainer pada sebuah blok
+
+% 1 1 0 15e247034b9c86810dcf02817cc7bd18
+
+@ 0 5 0 02080cf4d0d844c90f4b9526778fc687
++       `Workload` adalah dua hal. Sebagai **rekaman**, ia adalah keadaan proses sebuah tugas
++       sebagaimana dilaporkan containerd (`containerd.v1.types.Process`, sebagian): `#containerId`
++       dan `#id` exec tempat ia berada, `#pid` host-nya, kode `#status` mentah (yang didekode oleh
++       `#state` menjadi `Containerd.ProcessStatus`), serta `#exitStatus` dan `#exitedAt` setelah
++       ia berhenti. Inilah yang dikembalikan `Containerd#task` dan `Containerd#tasks`.
+
+@ 0 7 0 19944ae26a4b148c07e9fab00a44e695
++       Sebagai **bentuk**, ia adalah apa yang digunakan untuk membuka sebuah
++       `Containerd.Container`: `container.open[Workload]()` mendaftarkan kontainer, membuat tugas
++       untuknya dengan `Containerd.Mount` yang diberikan sebagai flag, menjalankan blok dengan
++       sebuah `Workload.Handle`, dan pada setiap jalur keluar — normal, eksepsi, atau galat —
++       mematikan tugas jika sudah dijalankan, menuainya, menghapusnya, dan menghapus kontainer.
++       Masa hidup beban kerja itu *adalah* cakupannya. Mode menyatakan apa yang boleh dilakukan
++       blok: `Read` bawaan membuat kontainer dan tugas tanpa menjalankannya, sebuah cakupan
++       inspeksi; `Launch` menjalankan tugas dan memberikan `await`; `Signalling` memberikan
+
+% 0 1 0 008b92c05e764c7712fa2383e1ac40a0
+
+% 2 1 0 0cf1eb0392ade8810ffcdfcb90255ecd
+
+% 3 1 0 045147549ad9a2e50e925a0d8b7bc0c8
+
+% 4 1 0 0b5e9b212102997e0a15c163a932aeb0
+
+% 5 1 0 1716b116016252b1187d05db739eff45
+
+% 6 1 0 089b621caf9fe07b1e5bae29d4dfb7ae
+
+% 7 1 0 132c0499ac1d341b195590c7ff6ca038
+
+% 8 1 0 00f0d111fc2a3ba1082098a24eb02e17
+
+% 9 1 0 01514d39850cf8f00bc07287ce03931b
+
+% 10 1 0 16a944110d6dc9f104be411713491cbc
+
+% 12 1 0 00e2ff7fbb81c8b40c47133e9ea83c16
+
+% 13 1 0 0a65e01c3e4757e01b60dab13217f4a5
+
+% 0 1 0 128476e8b8f5ac5b05da569eff45fb83
+
+% 0 1 0 0dc6bb230f7d907f17fcb2d271135c50
+
+% 0 1 0 0a3c8c550e2a4f4f1f30f24c281565e9
+
+% 0 1 0 1a1b798d0eda559916a5d0f15467c0ed
+
+% 0 1 0 0b519b821511ccb91328b58eeaf93879
+
+% 0 1 0 06819374b9a6c79f0e3b2d77894acc7b
+
+% 0 1 0 12db663a6abd5e14028dc32d3c447230
+
+% 1 1 0 1d27d5b10b60104c15cba950eb05ca7f
+
+@ 0 5 0 150cc336fc5aba1e0e7a6e103fa6f48b
++       `Containerd^` harus berupa given dalam cakupan, karena `.openable` ter-resolve melaluinya,
++       dan `Monitor` berasal dari `supervise`. Pembongkaran dilakukan sebisanya dan tidak pernah
++       menutupi hasil atau galat blok itu sendiri: blok yang melempar eksepsi tetap melihat
++       tugasnya dimatikan dan dihapus, dan eksepsinya lolos keluar. `createContainer` yang gagal
++       tidak melakukan panggilan lebih lanjut.
+
+% 0 1 0 0b95e773f783fcc2003bae0488707dcd
+
+% 0 1 0 136f42661dc67873161721b463b1d499
+
+% 0 1 0 0065a64dfe8edbf4179d94af4b8ea03e
+
+% 0 1 0 0ba604e63918950e18d5b8c3fb10cd72
+
+@ 0 5 0 0e0b7bfe39f043051bfea4689d5a98f9
++   entry .openable   given di balik `container.open[Workload](…)`: sebuah `Workload.Openable` atas `Containerd^` dalam cakupan
++       Sebuah given di objek pendamping, sehingga ter-resolve tanpa impor. Given ini memerlukan
++       given `Containerd^` dan `Monitor^`, serta taktik untuk `Grpc.Error`, `Http2.Error`,
++       `Async.Error`, dan `Protobuf.Error`, yang semuanya di-capture-nya.
++   entry .Grant   hak akses khusus beban kerja: `Launch` (tugas dijalankan) dan `Signal` (tugas boleh diberi sinyal)
+
+% 1 1 0 11f16643ef8fd1ae0078d93ed8d59d1e
+
+@ 0 8 0 1725744552a31bf719f5df556b7342c4
++         Dua trait dalam hierarki `Grant` terbuka milik aperture, yang dipilih oleh mode `Launch`
++         dan `Signalling` dan memperhalus `Workload.Handle` yang diterima blok, sehingga `await`
++         hanya tersedia pada tugas yang sudah dijalankan dan `kill` hanya ketika pemberian sinyal
++         diminta.
++     entry .Launch   hak akses bahwa tugas dijalankan saat dibuka, yang memberikan `await`
++     entry .Signal   hak akses yang memberikan `kill`
++         Hak akses ini mempertahankan nama `Signal`; mode-nya adalah `Signalling`, karena interupsi
++         milik profanity memegang `Signal` di payung `soundness`.
++   entry .Handle   handle bercakupan ke tugas yang berjalan atau sudah dibuat: pid, keadaan, keluar, dan sinyalnya
+
+% 1 1 0 1c099bb0ebb8b076050378e2ad4513a9
+
+@ 0 9 0 0b82b168061206641b774ee4d0452650
++         Apa yang diterima blok `container.open[Workload](…)`: kapabilitas eksklusif yang memegang
++         `#containerId` dan `#pid` dari tugas yang dibuat untuk cakupan itu. Operasinya adalah
++         ekstensi di objek pendamping, digerbangi oleh hak akses yang diberikan mode, alih-alih
++         metode: `.state` pada handle apa pun, `.await` pada handle yang di-`Launch`, `.kill` pada
++         handle `Signalling`. Masing-masing adalah panggilan ke daemon dan memerlukan `Monitor`
++         dan taktik yang sama dengan metode-metode `Containerd`. Handle ini tidak dapat lolos dari
++         bloknya.
++     entry .state   `ProcessStatus` tugas saat ini, dengan bertanya kepada daemon
++         `workload.state()`, tersedia pada setiap handle: `Containerd#task` untuk kontainer handle
++         itu, didekode menjadi `Created`, `Running`, `Stopped`, `Paused`, `Pausing`, atau
+
+% 0 1 0 1748d5301c489a8d09156f9b469dd1d1
+
+@ 0 9 0 08746a30dff33b970d236105cdd9713f
++     entry .await   menunggu tugas yang dijalankan hingga keluar, mengembalikan `WaitResponse`-nya
++         `workload.await()`, tersedia ketika mode mencakup `Launch`. Dinamai `await` alih-alih
++         `wait`, yang dipegang oleh `Object#wait`.
++     entry .kill   mengirim sinyal ke tugas, atau ke setiap proses dalam kontainernya
++         `workload.kill(signal)` atau `workload.kill(signal, all = true)`, tersedia ketika mode
++         mencakup `Signalling`.
++     entry #containerId   id kontainer yang didaftarkan cakupan itu
++     entry #pid   pid host tugas: milik proses yang dijalankan di bawah `Launch`, jika tidak milik tugas yang dibuat
++   entry .Openable   `Openable` yang membuka sebuah `Container` sebagai `Workload`, dengan `Mount` sebagai flag-nya
+
+% 1 1 0 0ef3fbab04c977de1b2dcf5561e21daf
+
+@ 0 22 0 01eac96ca233969309545dc42cadb26d
++         Kelas yang disediakan `Workload.openable`, diberi nama agar tipe hasilnya dinyatakan
++         secara persis. Kelas ini membuka `Containerd.Container` (`Self`) sebagai `Workload`
++         (`Form`), menerima `Containerd.Mount` sistem berkas root sebagai flag (`Operand`), dan
++         memberikan `Workload.Handle` (`Result`). Kelas ini dibangun di atas `Containerd^` dan
++         `Monitor^` serta empat taktik yang dibutuhkan panggilan containerd.
++     entry #Self   `Container`: apa yang dibuka
++     entry #Form   `Workload`: bentuk yang digunakan untuk membukanya
++     entry #Operand   `Mount`: flag-flagnya adalah mount sistem berkas root
++     entry #Result   `Workload.Handle`: apa yang diterima blok
++     entry #open   membuat kontainer dan tugasnya, menjalankannya di bawah `Launch`, menjalankan blok, dan membongkar semuanya
++         Urutannya adalah `createContainer`, `createTask` dengan flag sebagai `rootfs`,
++         `startTask` jika mode mencakup `Launch`, blok itu, lalu — dalam sebuah `finally` —
++         `killTask(9, all = true)` dan `waitTask` jika tugas sudah dijalankan, `deleteTask`, dan
++         `deleteContainer`. Setiap langkah pembongkaran dibungkus dalam `safely`, sehingga
++         kegagalan di sana tidak dapat menutupi hasil blok.
++   entry #containerId   kontainer tempat tugas berada
++   entry #id   id exec di dalam kontainer; kosong untuk tugas utama kontainer
++   entry #pid   pid host tugas
++   entry #status   kode status containerd mentah; `#state` mendekodenya
++   entry #exitStatus   status keluar, setelah tugas berhenti
++   entry #exitedAt   kapan tugas keluar, sebagai `Timestamp`
++   entry #state   kode `#status` sebagai `ProcessStatus`, `Unknown` untuk kode yang tidak dikenal enum
+
+@ 0 6 0 05c7e0b586c427521edb94a0acd5d61f
++ entry .Launch   mode pembukaan yang menjalankan tugas: `container.open[Workload](Read & Launch)`
++     Sebuah `Mode granting Workload.Grant.Launch`, yang digabungkan dengan `Read` milik aperture
++     dan dengan `Signalling` melalui `&`. Dengannya, `Workload.Openable` memanggil `startTask`
++     setelah membuat tugas, `pid` handle adalah milik proses yang dijalankan, `await` menjadi
++     tersedia, dan pembongkaran mematikan serta menuai tugas sebelum menghapusnya. Tanpanya,
++     tugas dibuat tetapi tidak pernah dijalankan.
+
+@ 0 5 0 04e47693da6cbe8f14a83830881fe8aa
++ entry .Signalling   mode pembukaan yang memungkinkan blok memberi sinyal pada tugas: `container.open[Workload](Read & Launch & Signalling)`
++     Sebuah `Mode granting Workload.Grant.Signal`, yang digabungkan dengan `Read` dan `Launch`
++     melalui `&`. Dengannya, `kill` tersedia pada `Workload.Handle`. Namanya `Signalling`, bukan
++     `Signal`, karena interupsi milik profanity memegang `Signal` di payung `soundness`; hak
++     aksesnya sendiri tetap `Workload.Grant.Signal`.

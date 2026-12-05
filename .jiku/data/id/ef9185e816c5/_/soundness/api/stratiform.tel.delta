@@ -1,0 +1,166 @@
+jiku 2 language
+
+@ 0 4 0 06bfb3df7c62ba2607ff2e46b4a75db1
++ entry .TelRevision   trait yang memuat `Tel.Revision`, log suntingan
++   detail
++       `object Tel extends TelRevision`, sehingga `Revision` dicapai melalui objek pendamping,
++       sebagai `Tel.Revision`.
+
+@ 0 1 0 1509c0b4edc0521e140773335e9e6a24
++   entry #Revision   log suntingan yang dapat disusun, diterapkan pada sebuah dokumen satu operasi demi satu operasi
+
+@ 0 9 0 0f5f6058789e15c31fc20fd869be037c
++         Sebuah `Revision` adalah urutan terurut dari `Mutation.Op`. Revisi-revisi disusun dengan
++         `#++`, dan diterapkan pada sebuah `Tel` dengan `revision(tel)` atau ekstensi `Tel#edited`;
++         setiap operasi dalam urutan itu mengalamati dokumen yang dihasilkan operasi-operasi
++         sebelumnya, karena pointer di-resolve pada saat penerapan. DSL suntingan dimulai pada
++         sebuah `Tel.Pointer` dengan `.at`, yang `.Cursor`-nya memiliki satu metode per operasi,
++         dan membangun compound yang dibutuhkan sebuah penyisipan atau penggantian dengan
++         `.compound` atau `.construct`. Setiap operasi mempertahankan presentasi yang tidak
++         dinamainya — komentar, baris kosong, tata letak, dan anak-anak yang tidak terkait —
++         sehingga berkas konfigurasi yang disunting oleh sebuah program kembali seperti yang
++         ditulis pengarangnya, dengan satu nilai yang berubah.
+
+@ 0 1 0 05dff70ef02c8bae02867bc8383dc2aa
++ entry .TelMutation   trait yang memuat `Tel.Mutation`, operasi suntingan §22.2
+
+% 1 1 0 0ebc21e4c5ef6314061c5c48731570de
+
+@ 0 2 0 1cec67b5515628bf1c92261ab21dd98a
++       `object Tel extends TelMutation`, sehingga `Mutation` dicapai melalui objek pendamping,
++       sebagai `Tel.Mutation`.
+
+@ 0 1 0 011854171f69420718747641930de1a5
++   entry #Mutation   operasi suntingan primitif §22.2 yang mempertahankan presentasi, beserta interpreternya
+
+% 1 1 0 09c5c7c6edcea57318feece1ac127ec6
+
+@ 0 5 0 03a6563a211c058e091aac26e9fa266a
++         Setiap `.Op` adalah penulisan ulang lokal yang dialamati oleh sebuah `Tel.Pointer`: atom,
++         komentar, baris kosong, dan anak-anak tak terkait di sekitarnya tidak tersentuh secara
++         konstruksi, dan itulah yang memungkinkan sebuah program mengubah satu nilai dalam berkas
++         yang ditulis seseorang lalu menuliskannya kembali dengan utuh. `Mutation(tel, op)`
++         menerapkan satu operasi dan `Mutation(tel, ops)` sebuah list secara berurutan, dengan
++         mengembalikan `Tel` yang baru; `Revision` adalah DSL yang dapat disusun atas
++         operasi-operasi yang sama.
+
+% 2 1 0 15dcab498a62d6ab04dca2c09c057ef6
+
+% 3 1 0 0f61f475068ada7a1a25f8e43bbf6e54
+
+% 4 1 0 09103a44a98e09230e84023593f633f4
+
+% 0 1 0 1df2f2e4ad8c45b2111ad7d8764c6b8b
+
+% 0 1 0 1c3a1ca3db3719c41146c2249bb38397
+
+% 0 1 0 0d8d982018413b051c2ae1c03813af7d
+
+% 1 1 0 0583218765dddcea142c2c301cb59feb
+
+@ 0 7 0 0bdbe28195ed1d45177a037d87ad30fd
++         Langkah pointer adalah kata kunci ditambah indeks kemunculan, yang di-resolve terhadap
++         dokumen tempat operasi diterapkan, sehingga pointer tetap bermakna melintasi suntingan
++         yang tidak terkait; tetapi pointer berindeks kemunculan tidak boleh dipakai ulang
++         melintasi operasi yang memindahkan, menambahkan, atau menghapus compound dengan kata kunci
++         yang sama. Prasyarat yang bergantung pada skema — bahwa member yang dihapus tidak wajib,
++         bahwa flag yang dipasang telah dideklarasikan, bahwa pengganti bertipe benar — berada di
++         luar cakupan, seperti pada implementasi rujukan: lapisan yang sadar skema memeriksanya
++         sebelum mendelegasikan ke primitif-primitif ini.
+
+% 0 1 0 1ec63c4308d070021fc5ac25fe4d2369
+
+% 1 1 0 03bf26a2225a06050b9ca458f4d19132
+
+@ 0 20 0 0dcd6706d124251810739b23466f1845
++     entry .Placement   sisi mana dari kelompok lain tempat `ReorderGroups` menempatkan sebuah kelompok: `Before` atau `After`
++     entry .Member   deskripsi bebas skema untuk satu member struct, untuk `.construct`
++         `Value(keyword, occurrences)` adalah member skalar beserta kemunculannya yang ada (satu
++         untuk member tunggal, beberapa untuk member yang dapat berulang, nol untuk member absen
++         yang mengakhiri deretan inline); `Flag(keyword)` adalah member flag; `Child(compound)`
++         adalah anak yang sudah jadi; dan `Break` adalah member absen yang tidak menyumbang apa
++         pun tetapi mengakhiri deretan inline, sebagaimana member skalar yang absen, karena fase
++         atom tidak pernah melewati posisi skalar.
++     entry .Op   satu operasi primitif, dialamatkan oleh `Tel.Pointer`
++         Operasi yang dialamatkan ke target, yang pointer-nya menamai compound yang diubahnya:
++         `UpdateAtom(pointer, atomIndex, text)` menulis ulang satu atom, mempertahankan bentuknya
++         selama nilai baru aman untuk bentuk itu, dan selain itu meningkatkannya inline → source →
++         literal, tidak pernah mundur; `Delete(pointer)` menghapus compound, serta blok yang
++         menjadi kosong beserta komentarnya; `Replace(pointer, compound)` mengganti sebuah
++         compound, dengan mempertahankan remark aslinya; `AttachRemark(pointer, text)` dan
++         `RemoveRemark(pointer)` memasang dan menghapus remark; `SetFlag(pointer, keyword)`
++         menambahkan flag secara inline bila compound tidak memiliki anak dan tidak memiliki atom
++         source atau literal, selain itu sebagai anak, dan gagal dengan `FlagAlreadySet` bila
++         flag sudah ada; `UnsetFlag(pointer, keyword)` menghapus flag inline atau flag anak
++         polos, dan tidak berefek bila flag tidak ada; `InsertBefore(pointer, compound)` dan
++         `InsertAfter(pointer, compound)` menempatkan saudara di sebelah target, dalam blok baru
++         bila blok target bertabulasi agar compound baru tidak terbaca sebagai baris tabel.
+
+@ 0 23 0 14ccf0ecaffdade716db7a4078f0c302
++         Operasi yang dialamatkan ke induk, yang pointer-nya menamai wadahnya (`Tel.Pointer.Empty`
++         untuk akar): `Insert(pointer, compound)` menambahkan di posisi alami member — setelah
++         compound terakhir dengan kata kunci yang sama, atau dalam blok baru di akhir;
++         `InsertIntoBlock(parentPointer, blockIndex, compound)` menambahkan baris ke sebuah blok,
++         dengan padding ulang sesuai tabulasinya, dan gagal dengan `TabulationOverflow` bila suatu
++         nilai kolom tidak muat; `ReorderWithinGroup(parentPointer, keyword, oldIndex, newIndex)`
++         memindahkan satu kemunculan di dalam kelompok kata kuncinya; `ReorderGroups(parentPointer,
++         keyword, otherKeyword, placement)` memindahkan seluruh kelompok member ke sebelum atau
++         sesudah kelompok lain, dengan blok-blok utuh berpindah bila blok kedua kelompok itu
++         terpisah; dan `ResizeTabulation(parentPointer, blockIndex, plannedRows)` menghitung ulang
++         offset penanda tabulasi agar memuat baris-barisnya dan baris yang direncanakan, dengan
++         padding ulang pada setiap baris. Geometri kolom diukur dalam code point.
++     entry .apply   menerapkan satu operasi, atau sebuah list secara berurutan, ke sebuah dokumen
++         `Mutation(tel, op)` dan `Mutation(tel, ops)`, masing-masing memunculkan `Mutation.Error`.
++         Sigil dokumen itu sendiri (dari pragma-nya, `#` secara default) masuk ke uji keamanan
++         inline, sehingga nilai yang diperbarui yang akan terurai ulang sebagai remark di bawah
++         sigil khusus akan ditingkatkan bentuknya.
++     entry .construct   compound baru dengan bentuk setiap atom dipilih menurut aturan keamanan §22.3
++         `construct(keyword, atoms*)` membuat satu atom per nilai yang tidak kosong — inline bila
++         nilainya tidak memuat jeda baris, tidak memiliki spasi di awal, di akhir, atau ganda, dan
++         tidak diawali sigil dan spasi; selain itu atom source bila tidak memuat baris kosong,
++         tidak ada baris yang berakhir dengan spasi putih, dan tidak ada spasi di awal; selain
++         itu atom literal di bawah pemisah `---` terpendek yang tidak bertabrakan dengan baris mana
++         pun. Nilai kosong tidak menghasilkan atom, karena spasi di awal akan menjadi spasi di
++         akhir baris kata kunci.
+
+@ 0 7 0 080b2f8885154bc50ebe4864d826f18c
++         `construct(keyword, members)` dan `construct(keyword, members, sigil)` menjalankan
++         algoritma presentasi kanonis atas list `Member`: skalar dan flag di awal yang
++         berkemunculan tunggal dan aman-inline menjadi atom inline; skalar yang dapat berulang
++         seluruhnya menjadi inline bila setiap kemunculannya aman-inline, dan selain itu setiap
++         kemunculannya menjadi anak; dan setiap member yang tersisa menjadi anak dalam satu blok
++         tanpa komentar, tabulasi, atau baris kosong. Atom inline didahului spasi lunak hingga
++         nilai pertama yang memuat spasi, dan didahului spasi keras sejak itu, sehingga hasil
++         konstruksi terurai ulang menjadi atom-atom yang sama.
+
+% 2 1 0 03db84943a74235b1e0e4183fcf90275
+
+% 3 1 0 1c9d477f6c39100f1fd9e17e1d68d6fa
+
+% 0 1 0 1df6506c2fab041115325346029233e4
+
+% 0 1 0 010838ec3ff3ed2019cdfe509c15f417
+
+% 0 1 0 193c4595813db4071570bfef9726343a
+
+% 0 1 0 0083b990801a573b090d8544a95ceb78
+
+% 1 1 0 0c99a7cdc3e0320d0380e97abc3fcd34
+
+@ 0 1 0 1210220dfccc22b104fd4553a4bc7331
++     entry .Error   dimunculkan ketika sebuah pointer tidak ter-resolve atau invarian sebuah operasi gagal
+
+% 1 1 0 100c9fd4209bc4850e77c5c1bb963d8c
+
+@ 0 11 0 01151dd09e78d6ca18e924e372da3734
++           Galat `↯/s.118.2`: _the mutation failed because …_. `PointerNotFound` adalah pointer,
++           indeks blok, atau kelompok yang tidak ter-resolve menjadi sebuah compound, termasuk
++           pengurutan ulang yang kelompok-kelompoknya saling menyela atau yang indeksnya di luar
++           rentang, dan `ResizeTabulation` pada blok tanpa tabulasi; `AtomIndexOutOfRange` adalah
++           `UpdateAtom` di luar atom-atom target; `FlagAlreadySet` adalah `SetFlag` atas flag yang
++           sudah dimiliki target; `TabulationOverflow` adalah `InsertIntoBlock` yang nilai kolomnya
++           melampaui kapasitas kolomnya; dan `WriteUnsupported`, yang dimunculkan oleh `open[Tel]`
++           dengan `Write` ketika sumber dokumen tidak dapat ditulis kembali.
++       entry .Reason   kelima alasan, masing-masing dengan sebuah nomor
++         entry .communicable   menampilkan setiap alasan sebagai pesan
++       entry #reason   mengapa mutasi gagal

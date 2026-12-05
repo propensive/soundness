@@ -1,0 +1,99 @@
+jiku 2 language
+
+@ 0 5 0 1d95043b21f001b20e9b252716e016de
++       `throwUnsafely`, `uncheckedErrors`, `fatalErrors`는 추적되는 케이퍼빌리티가 아니라
++       순수한 값입니다. 스코프 없는 던지기(또는 그 자리에서의 종료)는 반환 지점을 보존하지
++       않으며, 추적되는 주변 전술은 파생 코덱이 합성한 썽크 안에서 레벨 검사에 실패하거나,
++       그것을 통해 오류를 발생시키는 모든 람다에 캡처될 것입니다. `throwSafely`는 스코프가
++       있는 것으로, 그 아래에서 던지는 `CanThrow` 증거를 캡처합니다.
+
+@ 0 17 0 02bd2831b640d77703caafe02bbc9854
++   entry .throwUnsafely   모든 오류를 케이퍼빌리티 없이 보통의 예외로 던짐
++       순수한 `ThrowTactic[Hazard]^{}`이므로, 반변성에 의해 모든 `Tactic[error]`를 한꺼번에
++       만족합니다. 오류는 `Diagnostics.capture`로 만들어지므로 스택 트레이스를 담습니다.
++       스크립트, 프로토타입, 프로그램의 가장 바깥 계층에 알맞습니다. 라이브러리는 대신
++       자신이 하는 일을 밝혀야 하며, 의무가 발동할 수 없는 곳에는 `unsafely`와 그 곁에
++       이유를 둡니다.
++   entry .throwSafely   예외를 던지지만, `CanThrow[error]` 케이퍼빌리티가 스코프에 있을 때만 던짐
++       `throwSafely[error]`는 `ThrowTactic[error]^{canThrow}`입니다. `throwUnsafely`와
++       똑같이 던지지만 (지워지는) `CanThrow[error]` given이 필요하므로,
++       `saferExceptions` 아래에서 던질 가능성이 타입에 계속 보입니다. 캡처 집합은
++       `caps.Control` 케이퍼빌리티인 `CanThrow` 증거이며, 이 때문에 다른 스레드에서
++       실행되는 본문에는 들어갈 수 없습니다.
++   entry .mitigation   이미 처리되는 오류로 `Mitigable to`인 모든 오류를 위한 전술
++       스코프에 `Tactic[error]^`와 `error2 is Mitigable to error`가 있으면,
++       `Tactic[error2]^`를 제공하며, 이것은 각 `error2`를 `mitigate`로 번역해 바깥 전술에
++       보고합니다. 그래서 저수준 실패는 API 경계에 이를 때 이미 그 경계의 어휘로 번역되어
++       있으며, 호출 지점마다 번역을 다시 적을 필요가 없습니다.
+
+@ 0 9 0 1c6ee2b8e473f43f036ff0afbadcc4cb
++   entry .fatalErrors   `Fatal`로 표시된 오류에 대해, 오류의 `Exit` 상태로 프로세스를 종료함
++       `is Fatal` given이 있는 모든 오류 타입을 위한 순수한 `FatalTactic[exception]^{}`이며,
++       given이 어떤 상태로 종료할지 알려 줍니다. 의미 있게 계속할 방법이 없는 초기화 중의
++       실패에 알맞습니다.
++   entry .uncheckedErrors   `Unchecked`로 표시된 모든 오류를 처리하지 않고 던짐
++       지워지는 `error is Unchecked` given이 있는 모든 오류를 위한 순수한
++       `UncheckedTactic[error]^{}`입니다. 오류는 스택 트레이스와 함께
++       던져집니다(`Diagnostics.capture`). 오류가 처리할 가치가 없는 타입, 즉 실제로는 일어날
++       수 없는 실패를 지점마다 핸들러 없이 발생시키면서도 여전히 선언되게 합니다.
+
+@ 0 4 0 069f0fc6110d3f1d0c0d877f6e696a36
++     `raises` 호출로 초기화된 `val`은 컨텍스트 함수 타입이 아니라 결과 타입을 얻습니다.
++     전술은 호출 시점에 해석됩니다. 메서드 결과가 `S raises E`인 타입클래스 인스턴스는
++     캡처 검사 아래에서 작성할 수 없으므로(각 `?=>`가 새로운 루트를 만듦), 그런
++     인스턴스는 대신 `Tactic[E]`를 `using` 매개변수로 받습니다.
+
+@ 0 7 0 0c03935dd53fe4d9077587189f3bb4db
++ entry .raise   오류를 보고하고 계속함: 값을 보존하는 보고
++     `raise(error)`는 스코프 안의 `Emit[error]^`에 대해 `record`를 호출하고 `Unit`을
++     반환합니다. 빠른 실패 전술(`throwUnsafely`, `safely`, `attempt`…) 아래에서는 제어가
++     결코 돌아오지 않습니다. 누적형 전술(`accrue`, `track`, `validate`, `handle`)
++     아래에서는 돌아오므로 코드가 계속 진행하며, 바깥 스코프의 결과는 결국 누적된 오류에
++     밀려 버려집니다. 오류는 전술 자신의 `Diagnostics`로 만들어지는
++     `Diagnostics ?=> error` 썽크이므로, 오류를 발생시키는 메서드에는 자체
++     `Diagnostics`가 필요 없습니다.
+
+@ 0 8 0 1694ccd32b417576123f86115a9e245f
++ entry .capture   실패할 것으로 기대되는 블록을 실행하고, 그 블록이 발생시킨 오류를 반환함
++     `capture[error](block)`는 `EitherTactic`으로 블록을 평가하고, 블록이 기록하거나
++     중단할 때 쓴 `error`를 반환합니다. 성공하는 블록은 그 자체가 실패이며(테스트가
++     엉뚱한 것을 검사하고 있었음), 만들어진 값을 담은 `Expectation.Error`로 중단합니다.
++     스코프에 `Tactic[Expectation.Error[success]]`가 있으면 그것을 통해, 없으면 던져서
++     중단합니다. `capture` 자체를 위해 임포트할 것은 없습니다. 스코프에 `Diagnostics`가
++     없으면 그 오류에는 스택 트레이스가 없습니다. 캡처하는 타입의 예외가 발생된 것이
++     아니라 던져진 경우에도 캡처되며, 그 밖의 예외는 전파됩니다.
+
+@ 0 2 0 19dcaf80b8f927b00f69a99035e74e04
++ entry .captured   `capture`가 자기 전술을 찾은 뒤 전개되는 결과
++     직접 사용하기 위한 것이 아닙니다. `capture`는 인라인이며, 이것을 호출하기 전에 자기
++     전술을 소환합니다.
+
+@ 0 5 0 15579c0008a68d830187c5dc23516413
++ entry .Venturer   `venture` 블록이 받는 하나뿐인 케이퍼빌리티: 전술이면서 `Guard`이기도 함
++     `Venturer[error]`는 `Tactic[error] & Guard`입니다. 벤처를 구획하는 전술과 벤처 자신의
++     건너뛰기 스코프 증인은 같은 객체이며 한 번만 전달됩니다. 분리 검사 아래에서는 같은
++     케이퍼빌리티를 두 번 전달할 수 없기 때문입니다. 괄호로 감싼 캡처하는 교차 타입은
++     컨텍스트 함수 위치에서 파싱될 수 없으므로 이름 있는 별칭으로 둡니다.
+
+@ 0 8 0 046102469eaa90c203b35626f8884a88
++   entry .ambient   `strategies.throwUnsafely` 뒤의 순수 `ThrowTactic[Hazard]^{}`
++       `unsafeExceptions.canThrowAny`처럼 순수한 값입니다. 스코프 없는 던지기는 반환 지점을
++       보존하지 않으며, 추적되는 주변 전술은 파생이 합성한 썽크도, 그것을 통해 오류를
++       발생시키는 람다도 만족시킬 수 없습니다.
++   entry #diagnostics   `Diagnostics.capture`: 던져진 오류는 스택 트레이스를 담음
++   entry #record   오류를 던짐
++   entry #abort   오류를 던짐
++   entry #certify   아무 일도 하지 않음: 던져진 오류는 이미 탈출했음
+
+@ 0 3 0 0679a88a64b25b290c047f041bf9746d
++       `boundary.Label[Optional[success]]` 위의 `Tactic[error]`입니다. `record`와 `abort`는
++       모두 `Unset`으로 블록을 빠져나가며, 오류는 결코 구체화되지 않으므로
++       `Diagnostics.omit`으로 만들어집니다.
+
+@ 0 1 0 167665fcafa3cc1501b8b9786ffd0964
++ entry .HaltTactic   매크로를 위한 전술: 오류가 레이블 붙은 메시지와 함께 컴파일을 중단시킴
+
+@ 0 3 0 0c2a11c5619839640e62ed9763b9c96e
++       `error is Fatal`은 오류를 프로세스가 끝날 때의 `Exit` 상태로 대응시킵니다.
++       `strategies.fatalErrors` 아래에서 그런 오류를 발생시키면 프로세스가 종료됩니다.
++       의미 있게 계속할 방법이 없는 초기화 중의 실패에 알맞습니다.

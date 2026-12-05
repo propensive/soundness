@@ -1,0 +1,230 @@
+jiku 2 language
+
+@ 0 1 0 07a548547464ca600d35aef5aeaaa6a0
++ # Standar penamaan nilai kontekstual
+
+@ 0 8 0 1ef4fa18394e7f2716140265dc3a2349
++ Standar ini mendefinisikan bagaimana nilai `given` yang dapat diimpor dinamai dan dikelompokkan.
++ Standar ini mencakup nilai-nilai kontekstual *yatim*: nilai yang dibawa pengguna ke dalam cakupan
++ berdasarkan nama, baik dari paket pilihan (`import strategies.throwUnsafely`) maupun, untuk
++ segelintir nilai yang tidak dapat ditambatkan ke objek pendamping, dari tingkat teratas sebuah
++ pustaka (`import bitumen.tarPathOpenable`). Di mana sebuah given *berada* ditentukan oleh aturan
++ penempatan dalam `.claude/CLAUDE.md`; dokumen ini menentukan apa *nama*-nya. Untuk alasan mengapa
++ nama itu penting sama sekali, lihat [konteks deklaratif](../philosophy/declarative-context.md) dan
++ [penamaan](../philosophy/naming.md).
+
+@ 0 2 0 15645943122e4b9a1b1327518ee67571
++ Given di dalam objek pendamping (`Tui.Block.Anchoring.default`, `Buffering.standard`) berada di
++ luar standar ini: given tersebut di-resolve berdasarkan tipe dan tidak pernah dituliskan di lokasi
++ impor.
+
+@ 0 1 0 0fbdab94d49e82a80a6eb1224785e7ff
++ ## Ujiannya
+
+@ 0 5 0 1e60420e02642bd11e88f7fcc8cef509
++ Pembaca yang mengetahui segala hal yang dapat dilakukan Soundness, tetapi tidak tahu apa pun
++ tentang nama-nama yang digunakannya, seharusnya dapat menyebutkan apa yang dilakukan sebuah given
++ dari namanya saja, dengan paketnya dilepas. `throwUnsafely` lolos: ia adalah sebuah strategi, dan
++ ia melempar. `enabled` dan `native` gagal: *apa* yang diaktifkan, dan native *terhadap apa*? Nama
++ adalah satu-satunya hal yang terlihat di baris impor, dan sering kali satu-satunya hal yang
++ terlihat di mana pun, sehingga nama itu membawa seluruh maknanya.
+
+@ 0 1 0 0de87de1a87905fa110cb8b248d3e561
++ ## Aturan
+
+@ 0 1 0 0f4b042a6d42ee7c16ab1e4978c5d7eb
++ ### 1. Keluarga adalah peran, sebagai paket
+
+@ 0 6 0 1bee6eff7d22e55e07145a3d0832c899
++ Paket pilihan dinamai menurut peran yang diisi oleh anggota-anggotanya: kata benda terbilang
++ dalam bentuk jamak (`strategies`, `stdios`, `filesystemBackends`, `probates`) atau kata benda tak
++ terbilang (`formatting`, `threading`, `logging`). Tidak pernah kata benda terbilang dalam bentuk
++ tunggal: `blockCipherModes`, bukan `blockCipherMode`. Nama keluarga bersifat global — blok-blok
++ bernama sama dari pustaka berbeda bergabung di payung `soundness` — sehingga sebuah keluarga harus
++ berarti satu peran di mana pun.
+
+@ 0 5 0 0a8137c7a4bd2d811f4682875640e690
++ Keluarga tidak pernah bersarang. Sebuah pustaka mendeklarasikan setiap keluarga sebagai satu blok
++ `package <family>:` tingkat teratas, dan payung mencerminkannya dengan nama yang sama, sehingga
++ `import aviation.monthFormats.englishMonths` dan `import soundness.monthFormats.englishMonths`
++ adalah path yang sama. Keluarga yang secara alami akan berada di dalam keluarga lain mengambil kata
++ induknya sebagai prefiks (`dateSeparators`, `timeSeparators`, `randomSizes`, `pathInterfaces`).
+
+@ 0 1 0 1c37b1ac4b8889eb075a6efc3ba53810
++ ### 2. Nama adalah pilihan, lalu peran
+
+@ 0 2 0 19cc64c0ba168d90067e1d0c96c34ee8
++ Kata pilihan diletakkan di depan, dan bentuk tunggal dari peran ditambahkan di belakang kecuali
++ pilihan itu sudah menyiratkannya:
+
+% 2 1 0 1506cd82fa98740a12deb7c4bd6dbbb6
+
+% 0 1 0 1bf570676b9440b3071af989a2ca102c
+
+% 0 1 0 0764277469c043000d5aa018959677d6
+
+% 0 1 0 1856c23de59d15e217bdb8ad6263667c
+
+% 0 1 0 0e63de87faf4ee840460673274f85e76
+
+% 0 1 0 051c46980e4aa3a91dd122afe5b378a5
+
+% 1 1 0 1939f1afc1b4857b1001bcba900d726f
+
+@ 0 2 0 193bf0ff34c9b1311db3300eb079efb5
++ Sufiksnya adalah kata milik peran itu sendiri (`…Probate`, `…Stdio`, `…Formatting`), bukan
++ sinonimnya, sehingga setiap anggota sebuah keluarga berakhiran sama.
+
+@ 0 1 0 063ee01d01bee40f1e950864a7ce7ce7
++ ### 3. Unik tanpa paketnya
+
+@ 0 3 0 1abed31c3438c84400e2dda97ceb76a3
++ Setiap given yatim unik di seluruh Soundness, dinilai seolah-olah paketnya tidak ada. Semuanya
++ diekspor ke `soundness`, dan dua di antaranya mungkin harus hidup berdampingan dalam satu cakupan,
++ sehingga `import x.enabled` dan `import y.enabled` tidak dapat sama-sama ada.
+
+@ 0 2 0 112593cb81ec4fcc08b0487fd4fd2a53
++ Konsekuensinya, tidak ada anggota sakelar. Sebuah sakelar dinamai menurut perilaku yang dipilihnya,
++ di kedua sisi:
+
+% 2 1 0 066a624f25953eee0518f70d156f1bdc
+
+% 0 1 0 1d973ea894f06ea405a4df0983f6e8e7
+
+% 0 1 0 0f49116ac9427e4b02d11d8883b1fd89
+
+% 0 1 0 06ebb99e9fd46a2014724d2a241d7890
+
+% 0 1 0 08313dddbc1df0070d67bb38330b71b0
+
+% 1 1 0 112b34bc27b8b8d919ffb350879d5a10
+
+@ 0 1 0 07b3925c8c4876211456174832465e14
++ ### 4. Hanya kosakata yang sudah ada
+
+@ 0 4 0 148463d6936ddb4809333963efda160a
++ Sebuah nama menggunakan kembali tipe atau istilah yang dipilihnya, sehingga impor dan deklarasi
++ yang dimungkinkannya terbaca dengan kata-kata yang sama: `cancelProbate` memilih sebuah `Probate`;
++ `taiChronometry` memilih lini waktu `Tai`; `offHeapCloak` adalah `OffHeapCloak`. Sebuah nama tidak
++ pernah menciptakan istilah yang tidak muncul di bagian lain mana pun di Soundness.
+
+@ 0 6 0 1d01aa31e48507ce03a8405d7839ef3b
++ `default`, `standard`, `basic`, dan `simple` bukan kata pilihan: kata-kata itu menyatakan bahwa
++ sebuah pilihan lazim, bukan apa pilihan itu. `indentedCssFormatting`, `thickTableStyle`, dan
++ `timestampedLogFormat` masing-masing menyatakan apa yang dilakukannya; `standardCssFormatting`
++ hanya menyatakan bahwa seseorang menyukainya. Pengecualiannya adalah ketika kata seperti itu
++ *memang* nama tipe itu sendiri (`standardKeyboard` memilih `Keyboard.Standard`; alfabet RFC 4648
++ disebut "standard" oleh spesifikasinya).
+
+@ 0 2 0 17d57bd88271cf7113e589021c0b09e0
++ Angka hanya boleh ada dalam nama jika angka itu bagian dari pilihan (`sha256Signature`,
++ `xterm256Termcap`, `iso8601DateFormat`), tidak pernah untuk membedakan dua given
+
+% 0 1 0 1b5fc591e555a98f0fae4e5fc13752aa
+
+@ 0 1 0 1222d32e4eafb4390a22acdc9405b0f5
++ ### 5. Kata asal-usul untuk backend
+
+@ 0 2 0 01cf2ca4b294bd9f0bb9fafbcc4d9b6b
++ Ketika pilihannya adalah *implementasi yang mana*, kata pilihan menyebutkan dari mana implementasi
++ itu berasal. Satu kata untuk setiap sumber, digunakan dengan cara yang sama di mana pun:
+
+% 2 1 0 0e78d680688a73f21d8eb2294144d910
+
+@ 0 6 0 09aaa2d07b69dbc00e1f44fcc9a6c2fc
++ column  Sumber
++ column  Kata
++ column  Contoh
++ row  Sebuah modul Java  nama modul tersebut  `javaBaseFilesystem`, `javaBaseSockets`, `javaNetHttp`, `jdkHttpserver`
++ row  Sebuah antarmuka WASI  `wasi` + antarmukanya  `wasiFilesystem` (`wasi:filesystem`), `wasiHttp`, `wasiSockets`
++ row  Scala Native, di atas libc/POSIX  `scalaNative`  `scalaNativeFilesystem`, `scalaNativeSockets`
+
+% 0 1 0 11ff93a2626c5475196a1ec38fb9a402
+
+@ 0 2 0 147eb58ae6b3d21f16ec165eb76e051d
++ row  Kode Scala murni milik Soundness sendiri  `soundness`  `soundnessHttp`, `soundnessHttpd`, `soundnessProvider`
++ row  Pihak ketiga  namanya sendiri  `opensslProvider`, `re2`, `resendCourier`
+
+% 1 1 0 18e70806ffec447e0648d309f51e03fa
+
+@ 0 7 0 012bc4a5855a31ed1bdfdf174c45ec9e
++ Modul Java disebutkan namanya karena itulah yang disebutkan oleh klausa `requires`: Soundness
++ bermaksud mendeklarasikan, per modul, modul Java mana yang menjadi dependensinya, dan given yang
++ memilih implementasi berbasis Java harus menyatakan modul mana yang digunakannya. `java.base`
++ menyediakan sebagian besar di antaranya, sehingga `javaBase…` adalah kasus yang umum; jika dua
++ pilihan `java.base` berbeda, namanya menyatakan bagaimana bedanya (`fileDescriptorStdio`
++ membungkus deskriptor berkas proses; `javaLangSystemStdio` membungkus stream milik
++ `java.lang.System` yang dapat dialihkan).
+
+@ 0 6 0 0da981de98dd37100aea8eb67ae8735e
++ Ada dua hal yang terlihat seperti asal-usul padahal bukan. Sebuah *tipe* Java yang diadopsi
++ sebagai representatif mempertahankan nama path-tipe yang sudah dimilikinya di bagian lain
++ Soundness (`javaNioPath`, `javaUtilDate`, `javaNetUrl`): pilihannya di sana adalah tipenya, bukan
++ modulnya. Dan kata-kata konsep milik Java tetap milik Java jika kata-kata itu menamai konsepnya,
++ bukan sumbernya: `platformThreads` dan `virtualThreads` adalah platform thread dan virtual thread;
++ `systemClassloader` dan `platformClassloader` adalah nama-nama JDK untuk loader tersebut.
+
+@ 0 2 0 0284a2480e82b21705b86d0184c54b07
++ `native` tidak pernah muncul sendirian. Kata itu pernah berarti Scala Native, `WatchService` milik
++ JDK, dan tumpukan HTTP milik Soundness sendiri pada waktu yang berbeda-beda, yang berarti tiga
++ makna terlalu banyak.
+
+@ 0 1 0 16ed697ccf8f543712f5321b4b87ea0d
++ ### 6. Yatim tingkat teratas dinamai menurut pustakanya
+
+@ 0 5 0 1ec5581f3b49bc84166c7364961f1863
++ Given yang tidak dapat berada di objek pendamping (subjeknya dimiliki di tempat lain, atau berupa
++ union atau alias, atau pustakanya adalah komponen platform dari tipe yang netral-platform) tetap
++ berada di tingkat teratas pustaka dengan nama yang dikualifikasi oleh kegunaannya:
++ `tarPathOpenable`, `terminalStdio`, `collationComparable`. Given itu tidak pernah anonim, karena
++ given yang tidak dapat dinamai tidak dapat diimpor secara selektif atau didisambiguasi, dan tidak
++ pernah berupa kata generik polos.
+
+@ 0 1 0 0e16d20ec40e4f520f7723d987bab54f
++ ## Disahkan tanpa sufiks
+
+@ 0 2 0 0531d653b29a96ff00cf534943d010d5
++ Nama-nama berikut lolos aturan 2 karena pilihannya sudah menyebutkan perannya, dan dicantumkan
++ agar tidak ada yang memperdebatkannya lagi:
+
+% 2 1 0 07774e4b6ccf388e0403c5af7d9bbb95
+
+@ 0 4 0 093e8fede7284d1311fe26aa6dc5546a
++ column  Keluarga
++ column  Anggota yang disahkan
++ row  `sortingAlgorithms`  semua
++ row  `alphabets`  semua
+
+% 0 1 0 0df41455002774cb0dbef724a949e8fe
+
+% 0 1 0 0befcb494045d6a505622c4e02a4fb09
+
+% 0 1 0 13b7dac1ada084b515f4a2ac1ca9933c
+
+% 0 1 0 089be0668036df01187f0f05e02fa8b9
+
+@ 0 1 0 09fcc98a30b78b9314ea16d43c6a0119
++ row  `endianness`  semua
+
+% 0 1 0 155393a15a33208a15d5762e6b004d05
+
+@ 0 6 0 1b664aad9e5215701279428942ad0070
++ row  `currencies`  `Usd`… (kode ISO, digunakan sebagai term)
++ row  `strategies`  semua
++ row  `calendars`  semua
++ row  `highlighting`  semua
++ row  `caseSensitivity`  semua
++ row  `dysasymptotics`  semua
+
+% 0 1 0 0eb34f125b24256b1b953c1f063028a8
+
+% 1 1 0 09221ec3b58b232b106041b1a37e86ee
+
+@ 0 1 0 1c16794117f821210e2672db11bd501e
++ ## Pemeriksaan
+
+@ 0 4 0 057e2082369756c409f09ad69e2ce33a
++ `make build` menjalankan `etc/check-given-uniqueness.py`, yang membaca setiap paket pilihan di
++ pustaka-pustaka beserta cerminan ekspor `soundness_*`-nya dan gagal jika ada nama duplikat atau
++ keluarga yang tidak dicerminkan. Given yatim yang baru diperiksa terhadap seluruh namespace saat
++ ditambahkan, bukan saat seorang pengguna menjumpai bentrokannya.

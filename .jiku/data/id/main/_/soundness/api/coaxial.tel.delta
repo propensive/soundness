@@ -1,0 +1,206 @@
+jiku 2 language
+
+@ 0 81 0 18c7950ddb826fda1861b4ad34d7e1f2
++     entry #ServerSocket   handle socket stream yang telah di-bind dan sedang mendengarkan (TCP atau domain Unix)
++     entry #DatagramSocket   handle socket datagram yang telah di-bind
++     entry #MulticastSocket   handle socket yang bergabung dengan grup multicast pada setiap antarmukanya
++     entry #Exchange   handle koneksi klien permintaan/respons
++     entry #Courier   handle tujuan datagram fire-and-forget
++     entry #listenTcp   mem-bind port TCP, pada satu antarmuka atau semuanya, dengan opsi yang diberikan
++         `listenTcp(port, interface, options)` memunculkan `Bind.Error` — `PortInUse`,
++         `PermissionDenied` atau `AddressUnavailable`, diklasifikasikan dari kegagalan platform —
++         dan mengembalikan `#ServerSocket` yang diterima oleh `#accept`. Backend JVM dan Native
++         mem-bind sebuah `java.net.ServerSocket` (yang mematuhi opsi `Timeout`); WASI mem-bind
++         socket TCP `wasi:sockets` pada alamat wildcard IPv4.
++     entry #listenDomain   mem-bind socket domain Unix pada sebuah path, dengan opsi yang diberikan
++         Memunculkan `Bind.Error(Unsupported)` pada Scala Native dan WASI, yang tidak memiliki
++         socket domain Unix. Di JVM, berkas socket dibuat pada path milik `Uds` dan belum
++         boleh ada sebelumnya.
++     entry #accept   memblokir hingga koneksi masuk berikutnya, sebagai `Duplex`
++         Handler membaca permintaan dari `source` milik duplex, dan loop penerimaan menulis
++         respons dengan `send`. Memunculkan `Socket.Error(Accept)` ketika penerimaan gagal, yang
++         merupakan laporan dari penerimaan yang terinterupsi saat server dihentikan.
++     entry #shutdown   menutup socket stream yang sedang mendengarkan, membebaskan `#accept` yang tertunda
++     entry #listenUdp   mem-bind port UDP, dengan opsi yang diberikan, untuk menerima datagram
++         Opsi diterapkan sebelum bind, sehingga `ReuseAddress` dan `ReusePort` berlaku.
++         Antarmuka, jika diberikan, menjadi antarmuka multicast keluar milik socket. Opsi
++         `DatagramSize` menetapkan buffer tempat setiap datagram diterima (1472 byte kecuali
++         diatur). Mengembalikan handle unit pada WASI, tempat setiap operasi datagram memunculkan
++         galat.
++     entry #receive   memblokir hingga datagram berikutnya pada socket UDP yang telah di-bind, sebagai `Packet`
++         Memunculkan `Socket.Error(Timeout)` ketika opsi `Timeout` habis dan `Accept` untuk
++         kegagalan lain. Datagram yang lebih panjang daripada `DatagramSize` dipotong sesuai
++         ukuran itu.
++     entry #reply   mengirim datagram kembali ke pengirim dan port dari paket yang diterima
++         Memunculkan `Socket.Error(Transmit)` jika pengiriman gagal.
++     entry #unbind   menutup socket UDP yang telah di-bind, membebaskan `#receive` yang tertunda
++     entry #exchangeUdp   mengirim satu datagram dari port efemeral dan memblokir hingga satu balasan
++         `exchangeUdp(endpoint, interface, options, data)` adalah bentuk kueri DNS, NTP atau
++         STUN: socket baru, satu datagram keluar, satu `Packet` masuk, socket ditutup. Sebuah
++         `Socket.Option.Timeout` dalam `options` membatasi waktu tunggu, yang muncul sebagai
++         `Socket.Error(Timeout)`; balasan membawa pengirimnya, sehingga pemanggil dapat memeriksa
++         bahwa balasan itu datang dari tempat yang benar. `ask` dalam `coaxial.dns` dibangun di
++         atasnya. Memunculkan `Transmit` pada WASI, yang tidak memiliki UDP.
++     entry #joinMulticast   mem-bind port grup dengan penggunaan ulang alamat dan port, lalu bergabung dengan grup pada setiap antarmuka
++         `joinMulticast(multicast, interfaces, options)` mem-bind port dengan `SO_REUSEADDR` dan
++         `SO_REUSEPORT` (sesuai rancangan, bukan opsi: beberapa pelanggan pada satu host berbagi
++         port), lalu bergabung dengan grup pada setiap antarmuka yang memiliki alamat dari
++         keluarga grup itu — antarmuka yang ditolak sistem operasi ditinggalkan — dan
++         mempertahankan keanggotaan itu hingga `#leaveMulticast`. Penggabungan wildcard dihindari
++         karena memilih satu antarmuka secara sembarang, dan tidak andal di macOS.
++     entry #receiveMulticast   memblokir hingga datagram berikutnya yang dikirimkan grup, sebagai `Packet`
++     entry #sendGroup   mengirim datagram ke grup itu sendiri
++         Di JVM, sekali melalui setiap antarmuka yang digabungi (grup link-local IPv6 membutuhkan
++         antarmuka sebagai cakupannya); di Scala Native, sekali melalui rute multicast bawaan
++         kernel. Memunculkan `Socket.Error(Transmit)` jika gagal.
++     entry #sendTo   mengirim datagram dari socket grup ke satu tujuan unicast dan port
++         Respons kepada pengirim yang memintanya. Memunculkan `Socket.Error(Transmit)` jika gagal.
++     entry #leaveMulticast   menutup socket grup, melepaskan keanggotaannya dan membebaskan penerimaan yang tertunda
++     entry #dialTcp   terhubung ke endpoint TCP remote untuk satu pertukaran permintaan/respons
++         Memunculkan `Socket.Error` dengan `Dns` untuk host yang tidak dapat di-resolve,
++         `Refused`, `Timeout` atau `Connect`. Pada WASI host harus berupa literal IPv4 (tidak ada
++         resolver), jika tidak `Dns`.
++     entry #dialTcpPort   terhubung ke port TCP pada host lokal untuk satu pertukaran permintaan/respons
++     entry #dialDomain   terhubung ke socket domain Unix untuk satu pertukaran permintaan/respons
++         Memunculkan `Socket.Error(Unsupported)` pada Scala Native dan WASI.
++     entry #request   mengalirkan permintaan keluar dan menutup setengah sisi output
++         Menerima stream permintaan sebagai parameter `consume`: stream itu dikuras dan ditutup
++         di sini, dan tidak boleh digunakan setelahnya.
++     entry #response   respons, sebagai stream tarik sekali pakai yang baru yang berakhir ketika pihak lawan menutup setengah koneksi
++         `response(exchange)` membutuhkan `Buffering` (jendela pengisian ulang) dan
++         `Tactic[Truncation.Error]`, yang dimunculkan dengan jumlah byte yang telah dibaca ketika
++         pembacaan gagal di tengah jalan. Stream menangkap taktik itu, sehingga dibaca di tempat
++         ia dibuat.
++     entry #hangUp   menutup koneksi permintaan/respons
++     entry #duplexTcp   terhubung ke endpoint TCP remote sebagai `Duplex` persisten
++         Kanalnya memblokir, sehingga loop baca memarkir di `read` alih-alih melakukan polling
++         sibuk, dan opsi (serta, ketika antarmuka diberikan, bind lokal) diterapkan sebelum
++         terhubung. Memunculkan `Socket.Error` seperti `#dialTcp`.
++     entry #duplexDomain   terhubung ke socket domain Unix sebagai `Duplex` persisten
++         Memunculkan `Socket.Error(Unsupported)` pada Scala Native dan WASI.
++     entry #routeUdp   kurir ke endpoint UDP remote, dari port efemeral
++         Me-resolve host endpoint saat kurir dibuat; antarmuka, jika diberikan, menjadi antarmuka
++         multicast keluar milik socket.
++     entry #routeUdpPort   kurir ke port UDP pada host lokal
++     entry #dispatch   mengirim seluruh stream sebagai satu datagram ke tujuan kurir
++         Stream di-memoize menjadi satu datagram, sehingga harus muat dalam satu datagram.
++   entry .Event   apa yang dicatat socket ke log: mendengarkan, terhubung dan ditutup, masing-masing diberi tag `Log.Network`
+
+@ 0 3 0 1f4c1b05e7e3894e16ded4da6c0483a2
++           Dibuat dengan `socketOptions.linger(seconds)`.
++       entry #seconds   interval linger, atau `Unset` untuk perilaku bawaan
++     entry .TrafficClass   `IP_TOS`: kelas lalu lintas atau nilai DSCP paket keluar; TCP dan UDP
+
+@ 0 5 0 0370833e50603d8818749dc1ed9cbe07
++       Instans-instans ini menerima `Socket.Backend` dalam cakupan dan opsi socket yang
++       dikumpulkan untuk transportnya (`Every[Socket.Option.Tcp]`, `.Udp` atau `.Domain`),
++       sehingga instans itu di-resolve tanpa impor setelah backend dipilih. Pengguna jarang
++       memanggil metode-metodenya: `listen` menyusunnya menjadi loop penerimaan. Protokol di atas
++       jenis socket baru menyediakan instansnya sendiri dan memperoleh `listen` secara cuma-cuma.
+
+@ 0 21 0 1820b727c89c1a9d1cf9022063d0e65b
++   entry .uds   melayani socket domain Unix: `Uds is Bindable`, handler `Duplex => Data`
++       Mem-bind melalui `Socket.Backend#listenDomain`, sehingga berkas socket dibuat pada path
++       tersebut dan belum boleh ada sebelumnya. Socket domain tidak memiliki antarmuka jaringan,
++       sehingga antarmuka pada `listenOn` diabaikan. Tidak tersedia pada Scala Native atau WASI
++       (`Bind.Error(Unsupported)`).
++   entry .tcpPort   melayani port TCP: `Tcp.Port is Bindable`, handler `Duplex => Data`
++       Setiap koneksi yang diterima adalah sebuah `Duplex`; handler membaca permintaan dari
++       `source`-nya dan respons yang dikembalikannya ditulis kembali secara utuh, lalu koneksi
++       ditutup. Handler yang membutuhkan percakapan alih-alih balasan membaca dan menulis
++       `Duplex` itu sendiri dan mengembalikan `Data` kosong. Literal port, `tcp"8080"`, juga
++       dapat dilayani.
++   entry .udpPort   melayani port UDP: `Udp.Port is Bindable`, handler `Packet => UdpResponse`
++       Setiap datagram adalah sebuah `Packet` dengan alamat dan port pengirimnya;
++       `UdpResponse.Reply(data)` mengirim datagram kembali ke pengirim itu dan
++       `UdpResponse.Ignore` tidak mengirim apa pun. `Socket.Backend#listenUdp` tidak
++       mendeklarasikan `Bind.Error`, sehingga kegagalan bind UDP dilempar.
++   entry #Binding   handle milik backend pada socket yang telah di-bind
++   entry #Input   apa yang diterima handler untuk setiap kedatangan: sebuah `Duplex` atau sebuah `Packet`
++   entry #Output   jawaban handler: `Data`, `UdpResponse` atau `Multicast.Reply`
++   entry #bind   mem-bind socket, pada satu antarmuka atau semuanya, memunculkan `Bind.Error`
++   entry #connect   memblokir hingga kedatangan berikutnya pada sebuah binding, memunculkan `Socket.Error`
++   entry #transmit   melaksanakan jawaban handler terhadap sebuah kedatangan
++   entry #close   menutup koneksi satu kedatangan, setelah jawabannya dikirim
++   entry #stop   menutup binding, membebaskan `#connect` yang tertunda
+
+@ 0 2 0 1369add881efa76b09d8f8994f8c9070
++       `connect` milik trait ini memunculkan `Socket.Error`, sehingga lambda tidak dapat
++       dikonversi menjadi instansnya; `.apply` membuat instans dari fungsi biasa untuk koneksi
++       yang tidak mungkin gagal dibuka.
+
+@ 0 16 0 1550f31f52374f9a0b9afe7fdc583af9
++   entry .apply   instans dari fungsi `(endpoint, interface) -> Duplex` yang tidak dapat gagal
++       Untuk endpoint yang duplex-nya sudah tersedia — misalnya `Duplex.pair()` dalam proses
++       pada sebuah tes. `connect` milik trait ini mendeklarasikan `raises Socket.Error`, itulah
++       sebabnya lambda tidak dapat menjadi instans secara langsung.
++   entry .uds   terhubung ke socket domain Unix sebagai `Duplex`: `Uds is Connectable`
++       Melalui `Socket.Backend#duplexDomain`, dengan `Every[Socket.Option.Domain]` dalam cakupan;
++       socket domain tidak memiliki antarmuka, sehingga argumen antarmuka diabaikan. Memunculkan
++       `Socket.Error(Unsupported)` pada Scala Native dan WASI.
++   entry .tcpEndpoint   terhubung ke endpoint TCP remote sebagai `Duplex`: `Endpoint[Tcp.Port] is Connectable`
++       Melalui `Socket.Backend#duplexTcp`, dengan `Every[Socket.Option.Tcp]` dalam cakupan.
++       Instans ini hanya di-resolve dengan izin `Online` (`import internetAccess.online`) dan
++       merupakan kapabilitas yang membawa bukti tersebut, sehingga pilihan untuk menjangkau
++       jaringan terlihat di situs penggunaan. Kegagalan terhubung memunculkan `Socket.Error`
++       dengan `Dns`, `Refused`, `Timeout` atau `Connect`. Instans ini juga diberikan untuk
++       setiap penghalusan port, sehingga endpoint pada literal port,
++       `ip"10.0.16.4" on tcp"8080"`, dapat dihubungi.
++   entry #connect   membuka koneksi, mem-bind sisi lokal ke sebuah antarmuka jika diberikan
+
+@ 0 3 0 031badd39edf222419b370b5c08e13d2
++       Ketiga backend mengimplementasikan operasi yang sama dan berbeda dalam apa yang ditawarkan
++       platform: JVM memiliki segalanya; Scala Native tidak memiliki socket domain Unix; WASI
++       hanya memiliki TCP ke literal IPv4. Backend pihak keempat adalah given `Socket.Backend`
++       apa pun.
+
+@ 0 16 0 1c2501c557c4314315991895cd023cdf
++   entry .javaBaseSockets   backend JVM, di atas `java.net` dan `java.nio.channels`; dalam `coaxial.jvm`
++       Socket TCP, UDP, multicast dan domain Unix. Setiap handle mempertahankan representasi
++       Java yang dibutuhkan perannya — server TCP adalah `ServerSocket` (yang mematuhi
++       `Timeout`), server domain Unix adalah `ServerSocketChannel`, pertukaran
++       permintaan/respons adalah `Socket` yang memblokir untuk TCP dan `SocketChannel` untuk
++       socket domain — sehingga tidak ada perilaku per peran yang hilang. Pengiriman multicast
++       dilakukan sekali melalui setiap antarmuka yang digabungi. Kegagalan bind dan connect
++       diklasifikasikan menjadi alasan `Bind.Error` dan `Socket.Error` dari eksepsi dan pesan
++       JDK.
++   entry .wasiSockets   backend WASI, di atas `wasi:sockets`; dalam `coaxial.wasi`
++       Hanya TCP, dan hanya ke literal IPv4 (WASI tidak menyediakan resolver di sini, sehingga
++       nama host memunculkan `Socket.Error(Dns)`). Listener mem-bind wildcard IPv4;
++       `start-connect`/`accept` dijalankan hingga selesai dengan memblokir pada pollable milik
++       socket; jaringan harus diberikan oleh host (`wasmtime run -S inherit-network`). Socket
++       domain Unix memunculkan `Unsupported`; UDP, multicast dan TLS memunculkan `Socket.Error`.
++       Given-nya bersifat `inline`, sehingga panggilan WIT diekspansi di tempat ia di-summon,
++       yang membutuhkan antarmuka `wasiApis.wasiSocketsApi` dan fasad WASI di classpath.
+
+@ 0 6 0 1102122a36c66433110b113cbd18eb73
++       Sebuah `Trust` menyatakan rantai sertifikat mana yang diterima selain rantai yang utuh dan
++       masih berlaku menuju jangkar platform: apakah rantai yang `#expired` diterima, apakah
++       rantai `#selfSigned` diterima, apakah `#hostname` diperiksa, `#anchors` mana yang
++       menggantikan milik platform, dan satu sertifikat mana yang `#pinned`. Metode `permit…`,
++       `trusting` dan `pinning` milik `TlsAcceptance` membangunnya; `.Strict` adalah bawaannya.
++       Objek pendampingnya juga memuat kosakata `Version` dan `Revocation` serta `.unlock`.
++       Hanya JVM.
+
+@ 0 19 0 0c67417b2d8a763b19a5397f175443e3
++         `TlsAcceptance#versions` mencantumkan versi yang diizinkan. Mengizinkan `Tls10` atau
++         `Tls11` saja tidak cukup: JSSE menonaktifkannya untuk seluruh proses, sehingga `.unlock`
++         harus dijalankan terlebih dahulu.
++     entry #id   nama JSSE: `TLSv1`, `TLSv1.1`, `TLSv1.2` atau `TLSv1.3`
++   entry .Revocation   cara pencabutan diperiksa: `Required`, `SoftFail` atau `Unchecked`
++       `Required` menggagalkan koneksi yang statusnya tidak dapat ditentukan; `SoftFail`,
++       bawaannya, menoleransi status yang tidak dapat ditentukan tetapi menolak sertifikat yang
++       dicabut; `Unchecked` bahkan menerima sertifikat yang dicabut, dan membutuhkan
++       `Permit[Concession.UncheckedRevocation]`.
++   entry .Strict   kriteria bawaan: tidak kedaluwarsa, tidak self-signed, nama host diperiksa, jangkar platform, tidak ada yang di-pin
++   entry .unlock   mengaktifkan kembali versi TLS usang untuk seluruh proses; membutuhkan izin `Tls10` dan `Tls11`
++       `Trust.unlock(versions)` menghapus versi-versi itu dari properti keamanan
++       `jdk.tls.disabledAlgorithms`. Ia harus dijalankan sebelum mesin JSSE apa pun
++       diinisialisasi — panggilan setelahnya tidak berpengaruh pada konteks yang sudah dibuat —
++       dan memengaruhi seluruh proses, itulah sebabnya ia berupa panggilan eksplisit di bawah
++       `import cryptoPermits.permitLegacyTls` alih-alih pengaturan per koneksi.
++   entry #expired   apakah rantai yang kedaluwarsa diterima
++   entry #selfSigned   apakah rantai tanpa jalur ke jangkar diterima
++   entry #hostname   apakah sertifikat diperiksa terhadap nama host
++   entry #anchors   sertifikat X.509 yang dipercaya sebagai jangkar, atau `Nil` untuk milik platform
++   entry #pinned   sidik jari SHA-256 dari satu-satunya sertifikat yang diterima, atau `Unset`

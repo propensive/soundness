@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 17865cfa67e63e6002b670cbecdd36e5
++ 프레이밍 파서가 인식하지 못하는 헤더를 만났습니다(`Content-Type`과 `Content-Length`만
++ 허용됩니다).

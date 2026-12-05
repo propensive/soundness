@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 4 0 10eb560020e368651da600907a82f2e9
++ Sebuah elemen diperbarui melalui [lensa](optics.md). Lensa menjangkau melalui beberapa tingkat, dan
++ dapat membawa optik seperti `Each`, untuk mengubah setiap elemen yang cocok sekaligus. Pembaruan
++ memberikan dokumen baru, karena nilai `Xml` bersifat imutabel. Lensa dan optiknya ditemukan tanpa
++ impor, meskipun path yang menamai elemen anak membutuhkan izin di atas:
+
+@ 0 2 0 1e60e75cf02ffca40f12d3a86483ab8c
++ Nilai di sebelah kanan `=` tidak harus sudah berupa XML. Apa pun yang dapat dikodekan dalam XML,
++ seperti case class, `Int`, atau `Text`, dikodekan saat diberikan, tanpa impor.

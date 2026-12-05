@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 09a15ec7ae736c960d303df30ec48a90
++ `mitigate` mensyaratkan argumennya berupa fungsi parsial yang ditulis sebagai klausa
++ `case … => …`, sehingga makro dapat menganalisis setiap cabang untuk menentukan galat mana yang
++ dipulihkan.

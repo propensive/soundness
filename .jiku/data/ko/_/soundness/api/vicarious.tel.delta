@@ -1,0 +1,412 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 14c573472161d1591a0ab821784a0dbd
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1c512d48a8f747e81db84ebb3f7b85c8
++ info   타입의 필드 경로로 인덱싱되고, 컴파일 타임에 검사되는 프록시를 통해 지칭되는 값
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 155d14c6d575c2930cb9a653992f2865
++     _Vicarious_는 case 클래스의 구조, 즉 그것에서 어떤 깊이로든 도달할 수 있는 모든 필드와 값
++     전체 자체를 고정된 **경로**의 집합으로 다룹니다(`name`이 아니라 `opponent.name`). 그리고
++     코드가 **프록시**를 통해 그 경로를 지칭하게 합니다. 프록시는 자신의 필드가 없는, 그
++     타입의 대역 값으로, 그것에 대한 각 선택은 코드가 컴파일될 때 그것이 지칭하는 경로의
++     인덱스로 해석됩니다. 타입에 없는 경로는 컴파일 오류이므로, 경로를 텍스트로 쓸 일은 결코
++     없습니다.
+
+@ 0 6 0 0d0f3feabc53640b06c3f7f07eb53459
++     프록시 위에 두 구조가 세워집니다. `Catalog[Key, Value]`는 `Key`의 모든 경로마다 `Value`
++     하나를 담으며, 그 값은 `Key`의 값으로부터 함수 하나로 계산되고, 경로로 읽히며, `map`으로
++     변환되고, `braid`로 항목별로 결합됩니다. `Specific`은 타입의 일부 경로를 타입클래스
++     인스턴스에 대응시켜, 파생(`wisteria`의 파생, 따라서 `jacinta`, `stratiform` 및 다른
++     코덱의 파생)이 바로 그 경로에서 필드 타입의 인스턴스 대신 쓰게 합니다.
+
+% 2 1 0 1630ecd701d1902615b8979173abf571
+
+% 3 1 0 0c533d0ca0adb7e81427ebb98cb3c6db
+
+% 5 1 0 047ba6561d06fc3210c636a9856fb595
+
+% 6 1 0 0a449e935ff23efa0cb0634c4c83f0c4
+
+% 8 1 0 10b102ee5e4686091d0fa183f8334a41
+
+% 9 1 0 02ec097a1894293103015980210e56e7
+
+% 0 1 0 1f98fc376d93d26407b211694cd470ef
+
+% 0 1 0 1cde67ede7001b021ed1a5446cab1794
+
+% 1 1 0 1a308ac5173f5d601eb177d3087611bf
+
+@ 0 4 0 1f597724a09d4f661173e2eee129a9cb
++     경로는 루트를 먼저 두고 깊이 우선으로 평탄화됩니다. `Duel`이라면 `Duel` 전체,
++     `challenger`, `challenger.name`, `challenger.age`, `opponent`, `opponent.name`,
++     `opponent.age`이므로, `Duel`에 대한 카탈로그에는 항목이 일곱 개 있고, 같은 키에 대한 두
++     카탈로그는 위치별로 정렬됩니다.
+
+@ 0 3 0 0a68eb7b1e05921207e39ce3a09baf88
++     라이브러리는 소스 집합 하나, `vicarious.core`로 이루어집니다. `Catalog`, `catalog`, `Proxy`,
++     `Specific`, `root`, `specifically`는 `soundness` 우산 패키지로 내보내집니다. `Proxy`
++     given은 그 컴패니언, 즉 암시적 스코프에 있으므로, 이름으로 임포트하는 것은 없습니다.
+
+% 0 1 0 16736c53b26096c207f0082614094673
+
+% 0 1 0 15cd18d3b7919aa80115166de491bebc
+
+% 0 1 0 16ef5f905f86975c0f40c8ed9c1f6402
+
+% 0 1 0 1ed6710e6599bce30402f78dacf05b60
+
+% 0 1 0 0f8b59d3fb7a104900a03684ad28f8bf
+
+@ 0 7 0 155cd0e998cd35dd142a8e70fd93f635
++ entry .catalog   다형 함수 하나를 값과 그 안의 모든 필드에 적용하여 `Catalog`를 만듦
++     `catalog(value)(lambda)`는 코드가 컴파일될 때 `value` 타입의 case 클래스 구조를 훑고,
++     `lambda`(순수한 다형 함수 `[field] => (field: field) -> result`)를 값 전체에, 그다음
++     각 필드에 깊이 우선으로 선언 순서대로 적용하는 매크로입니다. 함수는 어떤 타입의 필드든
++     받아야 하므로, 필드로는 모든 값이 지원하는 일만 할 수 있습니다. 항목은 배열에 담기므로
++     결과 타입에 대한 `ClassTag`가 필요합니다.
+
+% 2 1 0 1d6f55d230d8ef4d0009f57724ac1919
+
+% 3 1 0 00bf0f847813c1a10603df9f8863a003
+
+% 5 1 0 1b28e8913075260f04967776bf2ec2ac
+
+% 6 1 0 16f08b8f114259901d79c58d31358e24
+
+% 8 1 0 11459718a47ea6f618f5b7020f8ca339
+
+% 9 1 0 0e911233e342b37205980a5266957913
+
+% 0 1 0 045154aee157ecd10e8e88020155681d
+
+% 0 1 0 0bda1787e6dfd4d40d817764375dee42
+
+% 1 1 0 08859f5cc6e75c9f1aa6e1c0a30529b7
+
+@ 0 1 0 01331c7d4920278d0e058a0e42ff0e24
++ entry .Catalog   키 타입의 모든 필드 경로마다 값 하나, 코드가 컴파일될 때 검사되는 경로로 읽음
+
+% 1 1 0 08f07553092055fd1bb89d74ced64c91
+
+@ 0 6 0 0c24dfecd599c58f18625d55183256df
++       `Catalog[Key, Value]`는 `Key`의 평탄화된 구조의 각 위치(먼저 값 전체, 그다음 모든 필드를
++       깊이 우선으로)마다 `Value`를 `#values`에 담습니다. `catalog`로 만들고, `#apply`와
++       프록시를 통해 쓴 경로로 읽으며, `#map`으로 변환하고, `.brush`로 이름 붙은 경로에서
++       재정의하고, `#braid`로 같은 키에 대한 다른 카탈로그와 결합합니다. 키 타입은 두 카탈로그를
++       결합할 수 있게 하고, 카탈로그를 읽는 데 쓰는 모든 경로를 검사하는 것입니다.
+
+% 2 1 0 02514956fb2369b305f17caf77c73c29
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 01f65e0e42f642a612e72164231a5895
++         label 모든 필드의 레이블로 된 카탈로그
+
+% 1 1 0 19749c2033ff89da1a0e3513dfc0fade
+
+% 2 1 0 0af6169059bf084006f7be94d1b94a84
+
+% 4 1 0 1d9c2f63627e4ed6023b2aa8c8463ba4
+
+% 5 1 0 149a8328f5268ee102d4a7f0c2c1f621
+
+% 7 1 0 19364089144447960bf7a51143444db7
+
+% 8 1 0 13d82c5ae2ef7a8f0d9fe21623024396
+
+% 0 1 0 16087901fc7780a11caff7f97772c4dc
+
+% 1 1 0 05d27781c35ce76e04a550841a2a475d
+
+@ 0 1 0 1d2255833216fb750fb13b636f50456c
++         label 같은 경로로 지칭되는 너비 카탈로그로 매핑하기
+
+% 1 1 0 0cf1f647db68b9df1a5727278b75182d
+
+% 2 1 0 18944a177445cae10c3f27f59a925efe
+
+% 4 1 0 1dde0ab126d2c8db0e4d5c942a74a121
+
+% 5 1 0 1af3a7fc27c031c41c0ff56878f590a6
+
+% 7 1 0 14eb899416168e8e1e399b40eedb113f
+
+% 8 1 0 06e08923ff95329f1f103645e783a646
+
+% 9 1 0 13ae7673a36f262017eff493aafa53ab
+
+% 0 1 0 042c74f71a7d57df151dadb04e7d860d
+
+% 1 1 0 101f2f084c6fbf2517e300659acc48ba
+
+@ 0 1 0 1b080daada2ad15d1f06a552a3772b6a
++         label 레이블과 항목별로 엮기
+
+% 1 1 0 18b50400be569d0d1df5fa33c0257fa5
+
+% 2 1 0 0240e032b4884c3111d79186ebde3f29
+
+% 4 1 0 12b37d55f6738bbd070ee18cbda3c900
+
+% 5 1 0 1b74d67c513c71801c4c7ec166a46725
+
+% 7 1 0 1b50283bd7682527055d079cae4a5092
+
+% 8 1 0 191d93e739f1476f1b9dcd00bb0459fd
+
+% 9 1 0 0a55b7e6a509d2ab091f478dae893b65
+
+% 0 1 0 1edf6d73f92a6077057be7b0d93a3c6f
+
+% 0 1 0 1a4eeee82407baca06928eeea9720351
+
+% 1 1 0 0750e4fddf46d29d1e7ac716d5ec8b60
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 3 0 09b6a9da700cbea610e83d01e07a0ea2
++       필드별 설정 표는 이렇게 조립합니다. 레이블, 너비, 그 밖에 중요한 무엇이든의 카탈로그를
++       따로 만들어 함께 엮으며, 각각은 같은 경로로 지칭됩니다. `Catalog`는 `Findable`입니다.
+
+% 0 1 0 16cebf059ababff11de6f4787d27b308
+
+% 0 1 0 02dcdff5f415749b17058cab8bd8264f
+
+@ 0 5 0 059a52a2593b13420fff1cdd3e18a343
++   entry .brush   경로에 대한 부분 함수로, 일부 경로의 항목을 교체한 카탈로그의 복사본
++       모든 `Catalog`에 대한 확장 메서드로, 키 타입에 대해 파생된 `Proxy`가 필요합니다. 인자는
++       프록시에서 프록시들에 대한 부분 함수로 가는 컨텍스트 함수입니다. 각 `case`는 프록시에
++       대한 패턴으로 경로를 지칭하고 그 새 값을 줍니다. 매칭되지 않은 모든 경로는 자기 항목을
++       유지합니다.
+
+% 2 1 0 1816e5301ac89296087e83d67698707c
+
+% 3 1 0 16889a812e3598660ad60b7a765bb229
+
+% 5 1 0 0198c7b370a12e201da6faa80e5c7f45
+
+% 6 1 0 0886091d12e30edc09bdb937e0f6a3f1
+
+% 8 1 0 1cc36380dc457f95125461057d939016
+
+% 9 1 0 1d65bcffa7b00c400a72088e4b7f3c22
+
+% 0 1 0 194a622562029f0c1f041e159addef5f
+
+% 1 1 0 1506c446973f9402169a4369348fcadf
+
+@ 0 17 0 12561df964cea0530ea160f92272e480
++   entry #values   항목들, 경로마다 하나씩, 먼저 값 전체, 그다음 각 필드를 깊이 우선으로
++   entry #size   항목의 수: 값 전체에 하나, 그리고 어떤 깊이에 있든 각 필드에 하나씩
++   entry #apply   키 타입 프록시에 대한 선택으로 쓴 경로의 항목
++       `catalog(proxy ?=> proxy.opponent.name)`은 코드가 컴파일될 때 경로를 그 항목의 인덱스로
++       해석합니다. `proxy ?=> proxy`는 값 전체의 항목이며, 타입에 없는 필드는 컴파일
++       오류입니다. 경로는 이름이 아니라 위치이므로, `challenger.name`과 `opponent.name`은 서로
++       다른 항목입니다.
++   entry #map   모든 항목에 함수를 적용한, 같은 키에 대한 카탈로그
++       경로는 바뀌지 않으므로, 이 카탈로그에서 유효한 경로는 결과에서도 유효합니다. 새 값
++       타입에 대한 `ClassTag`가 필요합니다.
++   entry #braid   같은 키에 대한 두 카탈로그를 두 값의 함수로 항목별로 결합
++       `left.braid(right)(lambda)`에는 이름 맞추기가 필요 없습니다. 같은 키에 대한 카탈로그는
++       위치별로 정렬됩니다. 결과 타입에 대한 `ClassTag`가 필요합니다.
++   entry #tie   이 카탈로그와 그 키의 프록시를 컨텍스트에 두고 블록을 평가하여, 경로가 자기 항목을 읽게 함
++       블록 안에서 카탈로그는 컨텍스트 값이므로, `proxy.opponent.name()`(경로 뒤에 `()`가 붙은
++       것으로, `Proxy#apply`임)은 그 경로의 항목을 직접 읽습니다. 표현식 하나에서 여러 경로를
++       읽을 수 있습니다.
+
+% 2 1 0 1f8a808e7079e1371b9a995e6d45c567
+
+% 3 1 0 13ddc6a91efaeb301fbcdd56c863a75e
+
+% 5 1 0 13b0a936b9b1eadb1ee3282321dec80a
+
+% 6 1 0 13b29fdec15dcd3613c07b9c407db629
+
+% 8 1 0 0cf513a96ce8d84f018942a901d89466
+
+% 9 1 0 067ec14707ea069d0bf6f24860b9c952
+
+% 0 1 0 1f78210f9cdbb88b01dd795ff6dadf70
+
+% 1 1 0 034bb435c26063d3111d607891a707a6
+
+@ 0 1 0 1b3dcb699e0f413815fca62bb9aa6c8b
++ entry .Proxy   키 타입 값의 대역, 그 필드 선택이 코드가 컴파일될 때 경로 인덱스로 해석됨
+
+% 1 1 0 0727847a5ff05fdc19af564fb8046362
+
+@ 0 5 0 02a3fbfaf35c7e571598a607e928bf5c
++       `Proxy[Key, Value, Ordinal]`은 `Key`의 한 경로에 서 있습니다. `Ordinal`은 그 경로의
++       인덱스를 리터럴 타입으로 나타낸 것이고(루트는 `0`), `#id`는 같은 인덱스의 런타임
++       값입니다. 프록시에서 필드를 선택하는 것(`proxy.opponent.name`)은 확장된 경로를 `Key`의
++       평탄화된 구조에서 찾아 그에 대한 프록시를 주는 `selectDynamic` 매크로이므로, 타입에 없는
++       필드는 컴파일 오류 _vicarious: `opponent.title` is not a valid field path_입니다.
+
+@ 0 5 0 084a9c54e63322d30d71a65562252595
++       키 타입의 루트 프록시는 암시적 스코프에 있는 `.derived`입니다. `Catalog#apply`와
++       `Catalog#tie`가 그것을 제공하고, `specifically`는 하나를 `root`로 제공합니다. 프록시는
++       세 가지로 쓰입니다. 주소로(`Catalog#apply`), 컨텍스트에 있는 카탈로그에서 항목을 읽는
++       데(`#apply`), 그리고 패턴 안의 추출자로(`#unapply`) 쓰이며, 마지막 방식이 `specifically`와
++       `.brush`가 자기 `case`에서 경로를 지칭하는 방법입니다. `Proxy`는 `Findable`입니다.
+
+% 0 1 0 177512859589bc0b04c1e630ac9f3ac0
+
+% 1 1 0 172eeb380c8468d01a3e69e3884cb7d5
+
+@ 0 13 0 1bdffb2b6ba9c1ed15403900ced1efac
++   entry .derived   키 타입의 루트 프록시, 선택이 타입 검사를 통과하도록 필드의 프록시들로 세분화됨
++       암시적 스코프에 있는 `transparent inline given` 매크로입니다. 그 타입은 `Proxy[Key, Value, 0]`에
++       각 필드마다 재귀적으로 멤버를 하나씩 더해 세분화한 것이며, 각 멤버는 `Ordinal`이 그
++       필드의 경로 인덱스인 프록시입니다.
++   entry #selectDynamic   이 프록시 경로의 필드에 대한 프록시, 없으면 컴파일 오류
++       `proxy.opponent` 같은 선택이 호출하며, 직접 쓰지 않습니다.
++   entry #id   키 타입의 평탄화된 구조에서 이 프록시 경로의 인덱스, 루트는 `0`
++   entry #apply   컨텍스트에 있는 `Catalog`에서 이 프록시 경로의 항목
++       `proxy.opponent.name()`에는 `Catalog#tie`가 제공하는 것과 같은 `Catalog[Key, Value]`가
++       컨텍스트 값으로 필요합니다.
++   entry #unapply   같은 경로의 프록시와 매칭하여, 경로가 `case` 패턴이 될 수 있게 함
++       `case root.opponent.name() =>`은 정확히 `#id`가 `opponent.name`의 것과 같은 프록시와
++       매칭됩니다.
+
+@ 0 1 0 175d0a7a3cc3ba8e0f595aababa4588e
++ entry .Specific   타입의 이름 붙은 필드 경로에 대한 타입클래스 인스턴스, 파생이 그곳에서 쓰도록 함
+
+% 1 1 0 1a66212c5b3e7312163686c65125a813
+
+@ 0 6 0 047f1e13fb4c1a1f0fb5aa212d71697a
++       `Key is Specific over Typeclass`는 제네릭 파생에 대한 예외를 기록합니다. `Key`의 일부
++       필드 경로에 대해, 필드의 타입이 해석될 인스턴스 대신 바로 그 경로에서 쓸 인스턴스를
++       기록합니다. 스코프에 있는 given은 타입의 모든 필드를 한꺼번에 바꾸지만, `Specific`은 경로
++       하나만 바꾸고 다른 곳은 건드리지 않습니다. 코드가 컴파일될 때 각 경로와 각 인스턴스의
++       타입을 검사하는 `specifically`로 만들며, `wisteria`의 파생이, 따라서 그것을 통해 파생된
++       코덱이 이것을 참조합니다.
+
+% 2 1 0 16dcfe704a624d5d1539c37572924830
+
+% 3 1 0 18ed564fa589e9ea0b349e7d4aed2b1b
+
+% 0 1 0 1ae279738df7173f06e307f4ba453ed1
+
+% 2 1 0 1b57ab72b70c598c0e3d02af8b5ce210
+
+% 3 1 0 1911432e92d095001c2d66a70d44489c
+
+% 0 1 0 0fe48aac32b3e04c02475eea17911527
+
+% 0 1 0 1043da8253ec428f0d7a20fdf4e6c4ad
+
+% 0 1 0 180753d80529814408db5e20955928be
+
+% 0 1 0 094437e7d319e44611be777f4c838517
+
+% 0 1 0 0e9de0781ffa769b0ba933873ba65e95
+
+% 0 1 0 17cff6e98f731a190567f40115fa37b6
+
+% 1 1 0 0f48e23c19780e950c09f1c4395a96a7
+
+@ 0 1 0 167532bb7f68b6950969d96373770082
++       `#Transport`가 다른 타입클래스를 위한 것인 `Specific`은 파생에서 무시됩니다.
+
+% 1 1 0 1e89910a68f3cbdd1cca2de0b92519ac
+
+% 0 1 0 1bdfa24802e8a5be0630be87c36ed944
+
+@ 0 7 0 122be1d5a0ac3ff402b643bce7cebcf4
++   entry .Cases   `specifically`가 읽는 필드 경로 케이스의 부분 함수: 프록시 패턴에서 인스턴스로
++       `Specific.Cases[Key]`는 `PartialFunction[Proxy[Key, Any, Nat], Any]`입니다.
++       `specifically`는 코드가 컴파일될 때 트리에서 그 `case`들을 읽으며, 함수 자체는 결코
++       실행되지 않습니다.
++   entry #Self   필드 경로가 재정의되는 키 타입
++   entry #Transport   재정의하는 인스턴스가 속한 타입클래스, 예를 들어 `Json.Encodable`
++   entry #instances   재정의된 각 점 경로(`"opponent.name"`)와 그 인스턴스, 타입이 소거됨
++       파생은 이 맵에서 인스턴스를 읽어 방문하는 필드에서 타입을 다시 붙입니다.
+
+% 2 1 0 001562dbab8c3b4a05f31745c3ba28c1
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 0 1 0 0d3e1e96a9a341711c002cb5d6088f65
+
+% 1 1 0 0fd96e306876e4020cea7891021a7aba
+
+@ 0 6 0 15d733745934215c1ae396fd8826623d
++ entry .specifically   `root`를 통해 필드 경로를 지칭하는 `case` 패턴으로 `Specific`을 만듦
++     `specifically { case root.opponent.name() => instance; … }`는 `Key`와 `Typeclass`를 기대
++     타입(`Duel is Specific over Json.Encodable`)에서 얻는 매크로입니다. 각 `case`에서 프록시
++     패턴이 경로를 주며, 인스턴스는 그 경로에 있는 타입에 대한 `Typeclass`여야 합니다. 그렇지
++     않으면 정의가 컴파일되지 않습니다(_vicarious: the instance for this path is not a …_). 알 수
++     없는 경로도 마찬가지로 컴파일 오류입니다.
+
+% 2 1 0 189fd1d56a5e0e070306a294b77561b5
+
+% 3 1 0 0612b0405f94b9170c4cded9eb39c851
+
+% 4 1 0 07789afcd770f35a076f31477f8e0362
+
+% 0 1 0 04f32810549cd2d3141ed7609699624c
+
+% 1 1 0 120ab930fd90d071122b8e8a23a38e0d
+
+% 0 1 0 1ef1291d32a376d00522b4014c5dbb9b
+
+% 0 1 0 13e889e5f84f0847194bec61163fc3d4
+
+% 1 1 0 11734e336822b41409c5941a4864298c
+
+@ 0 2 0 1a1c2044b410b8350e56c81d5cef7488
++     컬렉션에서 끝나는 경로는 컬렉션에 대한 인스턴스를 받으므로, 그곳에서 지역 given 아래로
++     다시 파생하면 그 한 곳에서만 요소들을 다시 인코딩합니다:
+
+% 2 1 0 0ed6d9df7cec1804016fef740e2e904f
+
+% 3 1 0 0c4326b9bd003c8713ce6bed06a6532e
+
+% 4 1 0 079d2279ce330baf1211d8a891d35512
+
+% 0 1 0 010b4076bdea45d907086e626f0712a1
+
+% 1 1 0 00ed6eda6f6c4d7a063819533c09ab94
+
+% 0 1 0 1e170b060d00f03d18ba58a1bc7f05f4
+
+% 0 1 0 0f93724d09df2c631d72c766449826e4
+
+% 0 1 0 0e6ce2e262378341143b95407ab52c0b
+
+% 1 1 0 099fea93b547e29212041b9bc67e602f
+
+@ 0 4 0 0ee7642deadbc6cd01a26b21b6a99f1c
++ entry .root   `specifically`의 케이스 안에서 모든 경로를 선택하는 출발점인 루트 프록시
++     `specifically`가 `"root"` 태그를 붙여 컨텍스트 값으로 제공하는 프록시로 해석되므로,
++     `case root.opponent.name() =>`에는 바인더가 필요 없습니다. `specifically` 블록 밖에는 그런
++     값이 없으므로 `root`는 컴파일되지 않습니다.
+
+@ 0 1 0 1b76f4823a87212019fe7505839e6ab9
++ entry .internal   `catalog`, `Proxy`, `specifically` 뒤의 매크로
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 10 0 1056004685957b511296ec90e8619e33
++       직접 쓰기 위한 것이 아닙니다. `catalog`, `Proxy.derived`, `Proxy#selectDynamic`,
++       `specifically`가 이것들을 스플라이스합니다. 경로 헬퍼는 case 클래스의 필드를 깊이 우선으로
++       평탄화하며, 루트 `""`가 인덱스 0에 놓입니다.
++   entry .catalog   값과 다형 함수로 `Catalog`를 만듦
++   entry .fieldNames   접두사 아래 곱 타입 필드들의 점 경로, 깊이 우선
++   entry .paths   곱 타입의 평탄화된 모든 경로, 루트 경로 `""`가 먼저
++   entry .fieldReprs   곱 타입의 평탄화된 각 경로에 있는 타입, `.paths`와 정렬됨
++   entry .dereference   프록시에 대한 필드 선택을 확장된 경로의 프록시로 해석
++   entry .specific   경로에 대한 부분 함수의 `case`들로 `Specific`을 만듦
++   entry .proxy   키 타입에 대한 세분화된 루트 프록시를 만듦

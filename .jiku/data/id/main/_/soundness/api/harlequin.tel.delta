@@ -1,0 +1,100 @@
+jiku 2 language
+
+@ 0 4 0 0a4345ceaf750a4f0cc28ef65d5490d2
++     Hasil `Scala.highlight` adalah `SourceCode`: kisi baris, masing-masing berupa `List` berisi
++     `SourceCode.Token`, dengan setiap token memiliki teksnya, sebuah `Accent` (kategori warna
++     yang dipetakan palet ke sebuah warna), `Token.Role` opsional (binding atau penggunaan),
++     posisinya sebagai `Span`, dan, pada tingkat yang lebih dalam, `SourceCode.Token.Meta` yang
++     memuat tipenya.
+
+@ 0 21 0 0da44a7091892e450485065e950858ba
++       entry #elaboration   apa yang ditambahkan typer pada lokasi pemanggilan ini, bila ada
++           Ada pada token callee yang pemanggilannya dielaborasi typer melampaui teks sumbernya:
++           sebuah `prophesy.Elaboration` yang mendaftar argumen tipe hasil inferensi dan argumen
++           `using` yang disintesis, masing-masing menyebut given yang di-resolve. Argumen yang
++           ditulis secara eksplisit tidak pernah dicatat.
++     entry #text   teks token, yang tidak pernah memuat baris baru
++     entry #accent   kategori warna: kata kunci, term, tipe, angka, string, simbol, …
++     entry #meta   pengetahuan typer tentang token, atau `Unset` pada kedalaman tokenisasi
++     entry #span   letak token: `Span` mode baris berisi baris, kolom, dan panjang berbasis 0
++         `Span.empty` untuk token yang dibuat secara manual; token di dalam `SourceCode` memiliki
++         baris dan kolomnya, yang dibaca sebagai `span.startLine`, `span.startColumn`, dan
++         `span.endColumn`, masing-masing berupa `Ordinal`.
++     entry #role   `Role.Binding` atau `Role.Usage` untuk identifier term atau tipe, selain itu `Unset`
++         Ditentukan dari pohon parse, sehingga ada pada setiap kedalaman: nama definisi `val`,
++         `def`, parameter, pola, atau tipe adalah binding, dan identifier yang merujuk ke
++         salah satunya adalah penggunaan. Kata kunci, literal, dan tanda baca tidak memiliki
++         peran.
++     entry #length   panjang teks token
++     entry #snip   token yang dipecah menjadi dua pada sebuah offset karakter
++         `token.snip(point)` adalah pasangan token dengan teks sebelum dan sejak `point`,
++         masing-masing mempertahankan aksen, meta, rentang, dan peran token aslinya.
++     entry .Role   apakah token term atau tipe mengikat sebuah nama atau merujuk kepadanya
+
+@ 0 1 0 1e07227cc76e22c0013d1afb4f972d77
++ entry .Accent   kategori warna sebuah token, yang dipetakan palet ke satu warna
+
+@ 0 8 0 1f976325e0a195670902fab96bd4c231
++       Aksen adalah kategori warna, tidak lebih. `Error` adalah token yang tidak dapat dibaca
++       scanner (misalnya literal yang tidak tertutup); `Number` literal numerik; `String`
++       literal string, karakter, atau string terinterpolasi; `Term` identifier term, termasuk
++       operator simbolik seperti `+` dan `::`, yang diperlakukan Scala sebagai identifier;
++       `Typal` identifier tipe; `Keyword` hard keyword; `Modifier` kata kunci modifier
++       (`private`, `lazy`, `override`, dan soft modifier seperti `inline` di tempat ia berperan
++       sebagai modifier); `Symbol` token tanda baca seperti `=`, `=>`, `:`, atau `,`; `Parens`
++       tanda kurung; dan `Unparsed` spasi putih, komentar, dan apa pun yang dilewati scanner.
+
+@ 0 5 0 09e9562aa95ac24f078ddae49bb735a3
++       Apakah token `Term` atau `Typal` mendefinisikan nama atau memakainya adalah anotasi
++       terpisah, `Token.Role`, sehingga nama sebuah `val` dan pemakaiannya berbagi satu aksen dan
++       kebijakan penggayaan dapat menambahkan miring atau tebal pada binding di atas warnanya. Di
++       terminal, `ScalaSyntaxPalette` memberi setiap aksen warnanya; di HTML, `CommonFormattable`
++       menjadikan setiap aksen sebuah kelas CSS dengan nama yang sama dalam huruf kecil.
+
+@ 0 8 0 0e653dc14cca7f2d0651a512decb389d
++ entry .ScalaSyntaxPalette   palet dengan satu warna per aksen, untuk menampilkan kode sumber di terminal
++     Tipe yang diterima penampil `syntaxHighlighting` sebagai given: `Palette` iridescence
++     dengan `Form = Srgb`, yang di-refine dengan satu warna untuk setiap `Accent` —
++     `scalaError`, `scalaNumber`, `scalaString`, `scalaTerm`, `scalaType`, `scalaKeyword`,
++     `scalaSymbol`, `scalaParenthesis`, `scalaModifier`, dan `scalaComment` (untuk token
++     `Unparsed`, yang ditampilkan miring) — dan tiga untuk margin penampil bernomor: `margin`
++     sebagai latar belakangnya, `accented` untuk nomor baris, dan `subdued` untuk pembatas dan
++     penanda galat. `Palette` sendiri mensyaratkan `background` dan `foreground`.
+
+@ 0 2 0 15c933d27d25d34805075cf2318bbcd0
++     Tidak ada pustaka yang menyertakan palet bawaan, karena palet adalah pilihan warna;
++     program mendefinisikannya sebagai given, dengan mengisi field-field-nya dengan warna
++     iridescence:
+
+@ 0 4 0 0ff083fb6325d5ab070d4a6fca61cc9f
++     Palet memetakan setiap aksen ke sebuah warna, tidak lebih: apakah sebuah token adalah
++     binding atau penggunaan merupakan `Token.Role`-nya, dan penggayaan binding lebih lanjut apa
++     pun adalah kebijakan yang diterapkan di atasnya. Palet yang sama melayani
++     `scalaTeletypeFormattable` milik punctuation dan tampilan `teletype` pesan kompiler milik
++     delicious. Berada di `harlequin.ansi`.
+
+@ 0 15 0 059d62ed1d2d2fdc0706d4e87653d35e
++   entry .tokenTeletypeable   menampilkan satu `Token` dalam warna palet milik aksennya
++       Setiap aksen ditampilkan dalam warna palet yang bernama sama (`Error` dalam
++       `scalaError`, `Parens` dalam `scalaParenthesis`, dan seterusnya), dan token `Unparsed` —
++       spasi putih dan komentar — dalam `scalaComment` dan miring. Peran token tidak diberi gaya.
++       Membutuhkan `ScalaSyntaxPalette`.
++   entry .numberedTeletypeable   menampilkan `SourceCode` dengan margin nomor baris, sambil menandai fokusnya
++       Setiap baris diawali nomornya (dari `SourceCode#offset`), rata kanan selebar nomor baris
++       terakhir, dalam warna `accented` palet di atas latar belakang `margin`-nya, diikuti
++       pembatas `┋` dalam `subdued`. `SourceCode#focus` ditandai: fokus satu baris selebar nol
++       mendapat caret `╱╲` di bawah kolomnya, fokus yang memiliki lebar mendapat garis bawah
++       `‾`, keduanya dalam `scalaError`; fokus yang membentang beberapa baris menandai
++       baris-baris yang dicakupnya dengan `║` di margin. Membutuhkan `ScalaSyntaxPalette`.
++   entry .unnumberedTeletypeable   menampilkan `SourceCode` sebagai baris-barisnya saja, diwarnai menurut aksen
++       Baris-baris digabungkan dengan baris baru, setiap token dalam warna aksennya, tanpa margin
++       dan tanpa penandaan fokus. Membutuhkan `ScalaSyntaxPalette`.
+
+@ 0 7 0 1fb32f82c93530c61775d75efb80e583
++       `Formattable` punctuation di balik `formattables.scalaFormattable` dan
++       `formattables.javaFormattable`, di `harlequin.md`: blok berpagar bertanda `scala` atau
++       `java` dalam dokumen Markdown disorot dengan `Scala.highlight` atau `Java.highlight` dan
++       ditampilkan sebagai `<div class="amok"><pre>…</pre></div>`, dengan setiap baris berupa
++       `<span class="line">` dan setiap token berupa `<code>` yang kelas-kelasnya adalah aksen
++       dan perannya. Stylesheet adalah kebijakan penggayaan untuk front-end ini: `.keyword`
++       mewarnai kata kunci, dan `.binding` dapat memiringkan binding di atas warna aksennya.

@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 10 0 15ea6a3fb14fd00918e56d19d8947a49
++ column  모델
++ column  좌표
++ column  적합한 용도
++ row  `Srgb`  `red`, `green`, `blue`  화면
++ row  `Hsl`  `hue`, `saturation`, `lightness`  직관적인 조정
++ row  `Hsv`  `hue`, `saturation`, `value`  직관적인 조정, 그리고 틴트와 셰이드
++ row  `Cielab`  `lightness`, `greenRed`, `blueYellow`  지각적 거리와 혼합
++ row  `Xyz`  `x`, `y`, `z`  장치에 독립적인 기준
++ row  `Cmy`  `cyan`, `magenta`, `yellow`  인쇄
++ row  `Cmyk`  `cyan`, `magenta`, `yellow`, `key`  검정 잉크를 쓰는 인쇄

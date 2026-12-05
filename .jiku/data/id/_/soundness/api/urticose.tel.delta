@@ -1,0 +1,2357 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1f418631adc3fa321304fa486e32890a
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 116504c699c7cdf81e6527e42ac1203d
++ info   pengenal-pengenal jaringan — hostname, alamat IP, URL, alamat email, port, alamat MAC, dan nama DNS — sebagai nilai bertipe
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 1220c0dd2e9cc1c317dafffe3f62e8d8
++     _Urticose_ memberi setiap pengenal jaringan tipenya sendiri, dan memvalidasinya pada saat
++     sedini mungkin: literal saat kode dikompilasi, melalui sebuah interpolator, dan teks pada
++     saat didekode, melalui `as[T]`. Sebuah `Hostname`, alamat `Ipv4` atau `Ipv6`, `HttpUrl`,
++     `EmailAddress`, `Port`, atau `MacAddress` dengan demikian diketahui well-formed di mana pun
++     ia dipegang, dan bagian-bagiannya juga bertipe: host sebuah URL adalah
++     `Hostname | Ipv4 | Ipv6` (alias `Host`), port-nya sebuah bilangan, dan tipe sebuah port
++     mencatat transport-nya (`Port over Tcp`) dan, untuk sebuah literal, nomornya (`Port over
++     Tcp of 25`).
+
+% 2 1 0 0ab03ee58399ecda171abc34e33b39c2
+
+% 3 1 0 1e0aabc3413b847b0276c60d0f55c33c
+
+% 4 1 0 11676a519ac5a7bd04dd4c371fc179ca
+
+% 0 1 0 15125322f5497eff1079082c899bfe0e
+
+% 0 1 0 0d48e01a9943a6bd1d2913f4fed30813
+
+% 0 1 0 194a8b6ffbcef9a9011608c6e2271504
+
+% 0 1 0 15b1ba49a06ae8691fe04326f4460332
+
+% 0 1 0 1c42675ee2c8b45d0afc163bd3b0c79b
+
+% 0 1 0 01b56145648e15dd09dd2f08894ab3b0
+
+% 0 1 0 093679b08e5e3e5e1950e01078724eb9
+
+% 1 1 0 0fd76cd241661c7d17fddbfd81ed2707
+
+@ 0 5 0 161a3f75db2fea9e07e55d082918e719
++     Nilai yang tidak valid adalah galat kompilasi di tempat ia ditulis (`ip"192.168.0.0.0.1"`
++     tidak dapat dikompilasi), dan teks yang tidak sesuai memunculkan galat bertipe yang
++     menyebutkan apa yang salah: `Hostname.Error`, `IpAddress.Error`, `EmailAddress.Error`,
++     `Url.Error`, `MacAddress.Error`, `Port.Error`, atau `Dns.Error`, masing-masing dengan
++     `Reason` yang dapat dilaporkan sebuah program alih-alih sekadar ditolak.
+
+@ 0 5 0 1cc8483c15b6610200fce1dd83f9ef96
++     **Akses** jaringan adalah sebuah kapabilitas. Metode yang menjangkau jaringan menerima
++     `Online` (atau supertipenya, `Internet`) sebagai parameter kontekstual, dan sebuah program
++     memberikannya dengan mengimpor `internetAccess.online` berdasarkan nama, atau membatasi
++     cakupannya dengan `internet(true)` dan mengujinya dengan `online`;
++     `internetAccess.offline` menolaknya, dengan memunculkan `Internet.Error` begitu
++     kapabilitas itu diminta.
+
+@ 0 1 0 02e881c0e2bfbd4a1c37c9b9fc5586eb
++     Pustaka ini terbagi menjadi empat set sumber:
+
+% 0 1 0 0d083d63cac4d0f505b64e25c195a899
+
+@ 0 11 0 0977569d28eb8e1b14d422a54af86ca3
++       `MacAddress`, `EmailAddress`, `Port` dengan `Tcp`, `Udp`, dan `Quic`, `Endpoint` dan
++       ekstensi `on`, `NetworkInterface`, `Internet`/`Online` dan paket `internetAccess`, serta
++       interpolator `ip"…"`, `subnet"…"`, `mac"…"`, `tcp"…"`, dan `udp"…"`.
++     - `urticose.url` — `Url` dengan `HttpUrl`, `Scheme`, `Authority`, `Origin`, plane `Www`
++       tempat path sebuah URL berada, serta interpolator `url"…"`, `host"…"`, dan `email"…"`.
++     - `urticose.ansi` — given `teletypeables.urlTeletype`, yang menampilkan URL bergaris bawah
++       dan berwarna di terminal, dengan `UrlPalette` untuk warnanya; dipisahkan agar penguraian
++       URL tidak menarik masuk tumpukan ANSI.
++     - `urticose.dns` — `Dns`: kosakata RFC 1035 untuk nama, pertanyaan, rekaman, dan pesan,
++       codec transmisinya, `Dns.resolve` melalui resolver platform, interpolator `dns"…"`, serta
++       ekstensi `dnsName` dan `reverseName`.
+
+@ 0 6 0 1a7f1a9c1fc6dd44011d5efe92e00a63
++     Semuanya diekspor ke payung `soundness`, dan paket-paket pilihan (`internetAccess`,
++     `teletypeables`, serta paket `emailAddressInterfaces`, `hostnameInterfaces`,
++     `ipAddressInterfaces`, dan `urlInterfaces` yang menamai tipe-tipe urticose sebagai
++     perwakilan domain jaringan anticipation) bergabung dengan paket milik payung itu sendiri,
++     sehingga pengguna menulis `import soundness.*` lalu mengimpor satu given berdasarkan nama:
++     `import soundness.*` saja tidak membawa masuk given apa pun dari sebuah paket.
+
+% 0 1 0 148c71fca26a9b4f1c2d31d1a31f0e8e
+
+% 0 1 0 05c41d843477be191ff24189315fde53
+
+% 0 1 0 05c41d843477be1b1ff24189315fde55
+
+% 0 1 0 05f9d66e3e297b6611e47ad40641c494
+
+% 0 1 0 1c48f55aef7b5f5f1085e369ad7b19bd
+
+% 0 1 0 0293a070f9126adc157138b1dc4d75b4
+
+% 0 1 0 0f976edc08f6f4d016bdd678c4cd7f62
+
+% 0 1 0 1e22744ad5c3fc1e140c9c740e18b39c
+
+% 0 1 0 12f2b0e624e2ec9a0f85c901ef8e9d80
+
+@ 0 1 0 0b554cec81cf219a1f43cfec0a50e9ae
++ entry .Hostname   hostname DNS: label-label yang dipisahkan titik, masing-masing tunduk pada aturan untuk sebuah label
+
+% 1 1 0 02d1937024dd1f19090bc283e7e80626
+
+@ 0 5 0 0d845d903bf1ce1303054ea9fa765d76
++       Sebuah `Hostname` adalah urutan `DnsLabel`, yang ditulis `host"www.example.com"`
++       (diperiksa saat kode dikompilasi) atau didekode dari teks dengan `as[Hostname]`, yang
++       memunculkan `Hostname.Error` ketika teks melanggar suatu aturan: setiap label hanya boleh
++       memuat huruf, angka, dan `-`, tidak boleh diawali `-`, tidak boleh kosong (jadi tidak ada
++       titik di awal, di akhir, atau ganda) dan tidak boleh melebihi 63 karakter, dan seluruh
++       nama tidak boleh melebihi 253 karakter.
+
+% 2 1 0 0b2f069e38b1d890057658383f76cb0d
+
+% 3 1 0 1b2c0f524079cfdd09c7057d748ebdea
+
+% 4 1 0 01a3211c26f711621a5b58d6a6b839ca
+
+% 0 1 0 023a8a9a1fba855e1775e4c576b77950
+
+% 0 1 0 1191d8fb5c0eca371c092caa7f2f1a32
+
+% 0 1 0 0e97cc324587fc56137908d7f20ca80a
+
+% 0 1 0 044332cb4c5c46511acf3ffdbe639bcc
+
+% 1 1 0 17fa50bf8012087d025ad3914657f793
+
+@ 0 4 0 0ae0767731571fbf0d74165e574ecd50
++       Sebuah hostname adalah `Host` (bersama `Ipv4` dan `Ipv6`), dan karenanya dapat menjadi host
++       sebuah `Authority` atau domain sebuah `EmailAddress`; ia `Remotable`, sehingga
++       `host"example.com" on tcp"80"` membuat sebuah `Endpoint`; dan di `urticose.dns`, `dnsName`
++       mengonversinya menjadi `Dns.Name` dan `Dns.resolve` mencarinya. `Localhost` adalah
++       hostname `localhost`.
+
+% 0 1 0 0c17a5a73d00793100852bdb0e70c4aa
+
+% 1 1 0 1daabedd519a17d319b503088f3d0b86
+
+% 0 1 0 191c558889d69bd7038679cecdb1be9b
+
+@ 0 8 0 04e204b0af177f3b07530e0c590f10b9
++   entry .showable   menampilkan hostname sebagai label-labelnya yang digabung dengan titik
++   entry .inspectable   tampilan debug, sama dengan bentuk yang ditampilkan
++       Label-label bertitik langsung menandai sebuah hostname, sehingga inspeksi tidak memerlukan
++       hiasan.
++   entry .decodable   membaca hostname dari teks, dengan memunculkan `Hostname.Error` jika tidak valid
++       Membutuhkan `Tactic[Hostname.Error]`; given itu meng-capture-nya.
++   entry .encodable   mengodekan hostname sebagai teks, sama dengan bentuk yang ditampilkan
++   entry .toExpr   mengangkat hostname ke dalam ekspresi ber-quote, untuk makro yang membangunnya
++   entry .Error   dimunculkan ketika teks bukan hostname yang valid
+
+% 1 1 0 0714ae2414d6e0581c160c423936e759
+
+@ 0 4 0 1b09a6c498889db21215a63b9766c42c
++         Galat `↯/s.100.10`: _the hostname is not valid because `reason`_. Dimunculkan oleh
++         `as[Hostname]` (melalui `Hostname.decodable`) dan, sebagai galat kompilasi, oleh
++         `host"…"`. `#text` adalah seluruh teks yang didekode dan `#reason` menyatakan apa yang
++         salah dengannya.
++     entry .Reason   alasan sebuah hostname ditolak
+
+% 1 1 0 07267db68bb492a017b09078300a0c7a
+
+@ 0 1 0 1c0d28225d048060046c1435a26e98fe
++           Sebuah enum dengan lima case bernomor, masing-masing dengan pesan melalui
++           `Reason.communicable`:
+
+% 2 1 0 1eccaa884bfbf7d200090d1a13eb3345
+
+% 3 1 0 0b84e8d5da6bd1ce02c95b785bda385b
+
+@ 4 3 0 099eadb46c13e2d51a1cff0e35ebf512
++           column  Kode
++           column  Pesan
++           column  Catatan
+
+% 0 1 0 08ddecea11973dc40fb172d4908a2751
+
+% 0 1 0 1cf036355abbd8ef19dc240bbd959fe5
+
+@ 0 2 0 08c7a5ec3bf894940c8e52efb00d725c
++           row  `InvalidChar(char)`  3  _the character `char` is not allowed in a hostname_  apa pun selain huruf, angka, `-`, atau `.`
++           row  `EmptyDnsLabel(n)`  4  _a DNS label cannot be empty_  titik di awal, di akhir, atau ganda; `n` adalah jumlah label yang mendahuluinya
+
+% 0 1 0 004525f14560fbfb0bf739b9e4e853bf
+
+% 1 1 0 1269cc32fea910be1cd19fef52b7022e
+
+@ 0 4 0 0788f480703849790154763f1dd390dd
++       entry .communicable   menampilkan setiap alasan sebagai pesan
++     entry #text   teks yang didekode
++     entry #reason   alasan teks itu ditolak
++   entry #dnsLabels   label-label hostname, berurutan mulai dari yang paling kiri
+
+@ 0 1 0 0260d9a662588b861dd23b95649936c1
++ entry .DnsLabel   satu label hostname, di antara titik-titik
+
+% 1 1 0 08228439ee9abcec0cc0c8ef95dc6a88
+
+@ 0 5 0 0234e7a8a68a52841d4b4d42cf6e5d86
++       Tipe opaque atas `Text`, dibuat dengan `DnsLabel(text)` dan dibaca kembali dengan ekstensi
++       `text`-nya; tipe ini tidak divalidasi saat dibangun, karena `Hostname.parse` sudah
++       menundukkannya pada aturan untuk sebuah label. Sebuah `Hostname` adalah urutan label ini,
++       dan `Hostname#dnsLabels` mengembalikannya. Tipe ini `Showable` sebagai teksnya. Ekstensi
++       `text` dideklarasikan di `urticose.internal.Opaques`, rumah tipe opaque itu.
+
+@ 0 2 0 149d93af236bea6208dcc1b534afe441
++       Anggota-anggota objek pendampingnya dideklarasikan di `internal.Opaques.DnsLabel`, tempat
++       tipe itu diekspor, dan didokumentasikan di sana.
+
+@ 0 5 0 0cb62a217487edf5027bba8f04992424
++ entry .Host   hostname atau alamat IP: `Hostname | Ipv4 | Ipv6`
++     Tipe bagian host dari sebuah `Authority` dan dari `Url#host`: tiga hal yang dapat menjadi
++     host. Sebuah `Host` `Showable` melalui `Ipv6.hostShowable`, yang mengurung alamat IPv6
++     dengan kurung siku seperti dalam URL (`[::1]`), dan didekode dari teks melalui
++     `Ipv6.hostDecodable`, yang mencoba IPv6, lalu IPv4, lalu hostname, dengan memunculkan
++     `Hostname.Error` ketika tidak ada yang cocok.
+
+% 2 1 0 1fd1199b13629da41b2c64faeec537b6
+
+% 3 1 0 1e7c6e3be7c2aa0900e9d3614bb5cd14
+
+% 4 1 0 07dffd1e2c7bce89186f2aedba7ac82e
+
+% 0 1 0 0f1f3bc8f1fe1b271a4df534379803b9
+
+% 0 1 0 1a82bb9746851ac60d44959b8dc174b7
+
+% 1 1 0 0f6b44ce2883492410adfdbb2ceace6a
+
+@ 0 1 0 0a500c320ba9a7e90eda1deb99f96892
++ entry .Localhost   hostname `localhost`, sebagai nilai
+
+@ 0 5 0 032ffd7daf5eb7990ddbe50253108ab7
++ entry .host   interpolator `host"…"`: sebuah hostname, diperiksa saat kode dikompilasi
++     `host"www.example.com"` adalah `Hostname`, dan teks yang bukan hostname valid adalah galat
++     kompilasi yang membawa pesan `Hostname.Error` (`[↯/s.100.10.4] the hostname is not
++     valid because a DNS label cannot be empty` untuk `host"www..com"`). Interpolator ini tidak
++     menerima substitusi. Dideklarasikan di `urticose.url`.
+
+@ 0 1 0 184a7af67c3bcdaf13d768d39009cff5
++ entry .Ipv4   alamat IPv4: empat oktet, sebagai tipe opaque atas `Int`
+
+% 1 1 0 1397a9c3c02cf37902dba68c482d42a3
+
+@ 0 5 0 100e7f6df11f0a78065e0f9b16476af4
++       Sebuah `Ipv4` ditulis `ip"192.168.0.1"` (diperiksa saat kode dikompilasi), dibangun dari
++       oktet-oktetnya dengan `Ipv4(192, 168, 0, 1)` atau dari `Int` ter-pack, atau didekode dari
++       teks dengan `as[Ipv4]`, yang memunculkan `IpAddress.Error` untuk apa pun selain tepat
++       empat bilangan yang dipisahkan titik dalam rentang 0–255. Tipe ini adalah tipe opaque atas
++       integer 32-bit ter-pack, sehingga memegangnya tidak lebih mahal daripada sebuah `Int`.
+
+% 2 1 0 1cbbef0122b687890dd9f44ecc28bd37
+
+% 3 1 0 0aeb47f2e3b6e6320b57ff38a0de8f6c
+
+% 4 1 0 12b1d6074061752515ecee729acb6331
+
+% 0 1 0 154720bbb34704e61b5f3e5ff7a2b6f2
+
+% 0 1 0 10103c3424d94c5406da9bf9b2aa16cb
+
+% 0 1 0 0c6189011fa79806024869bf4b889583
+
+% 0 1 0 14603657d197814f0ecdbfa9740b2e14
+
+% 0 1 0 07ec4e73dfdaeefd05d66ba0a726ec53
+
+% 0 1 0 0b310b990232361c13536d58a891d327
+
+% 1 1 0 077e0614f49729b81bbf33e5a64e5838
+
+@ 0 6 0 055c9356051e0ea2093100e7fafed29f
++       Ekstensi `byte0`, `byte1`, `byte2`, dan `byte3` membaca oktet-oktetnya, `int` integer
++       ter-pack, `subnet(size)` membuat `Ipv4Subnet` dari sebuah panjang prefiks (dengan
++       me-mask bit host), dan `bytes` keempat oktet dalam urutan jaringan sebagai `Data`;
++       ekstensi-ekstensi itu dideklarasikan di `urticose.internal`, rumah tipe opaque itu. Sebuah
++       alamat juga dikodekan ke dan dari `Data` (`in[Data]`, `data.as[Ipv4]`), sebagaimana
++       sebuah resolver atau rekaman DNS `A` membawanya. Interpolator `ip"…"` melayani kedua
++       keluarga dan mengambil tipe hasilnya dari literal.
+
+@ 0 2 0 16786b3223395cb409e5b835a15f5c23
++       Anggota-anggota objek pendampingnya dideklarasikan di `internal.Opaques.Ipv4`, tempat tipe
++       itu diekspor, dan didokumentasikan di sana.
+
+% 1 1 0 08bc73b8c9888ccc071b986148dd75cb
+
+% 0 1 0 036fbcdd1fc3de900fe78555ee143dcf
+
+% 1 1 0 19269d2e30d83ace1ec71c28f51214ff
+
+% 0 1 0 0c935015a86a4548113d4ae9639bc016
+
+@ 0 1 0 1eb9cca84af2b23d1f2cc39eaf1d24f9
++ entry .Ipv6   alamat IPv6: delapan grup 16-bit, disimpan sebagai dua `Long`
+
+% 1 1 0 0c4ef0aa4a2d6f551e7e9525f2d05e84
+
+@ 0 6 0 0cef7cad97c4ae9a15ec98297fc9f2b7
++       Sebuah `Ipv6` ditulis `ip"2001:db8::1"` (diperiksa saat kode dikompilasi), dibangun dari
++       delapan grupnya dengan `Ipv6(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1)` atau didekode dari teks
++       dengan `as[Ipv6]`, yang menerima notasi yang lazim — hingga delapan grup yang dipisahkan
++       titik dua, masing-masing berisi satu sampai empat digit heksadesimal, dalam huruf besar
++       maupun kecil, dengan paling banyak satu `::` yang mewakili rangkaian grup nol — dan
++       memunculkan `IpAddress.Error` jika tidak. Tipe ini adalah case class dari `#highBits` dan
++       `#lowBits`, yaitu empat grup pertama dan empat grup terakhir yang masing-masing di-pack ke
++       dalam sebuah `Long`.
+
+% 2 1 0 0159cffc295d34af0477aec65246a794
+
+% 3 1 0 1fe8e13347dcc3b20bdf3e65d05e088e
+
+@ 0 1 0 1b01a1fb080d1d5f12672135473c66b1
++         label Alamat yang ditulis lengkap
+
+% 1 1 0 1ac6549c56f97d651369bb4a51029cff
+
+% 2 1 0 06e5d82ff5751e820a182ba6c519beda
+
+% 3 1 0 087d573bd6cc2ce01abc8447d1bcd9b7
+
+% 5 1 0 05bbbec1433e4e7f198a793a06edc44b
+
+% 1 1 0 0bbad1a2ee38dc87187a4bab5f1a4ab0
+
+@ 0 1 0 18fdb32cf0d7c1f80175d1907aa392b6
++         label Nol di depan setiap grup dihilangkan saat ditampilkan
+
+% 1 1 0 0f3226c50b94dc0b16a92d4a79b5f8be
+
+% 2 1 0 11a678d15537153313f39ead5a5e61fa
+
+% 3 1 0 179cf04842a809c60da40b7a68a1c75f
+
+% 5 1 0 0d6de5a7d967f63410fd9176989d4833
+
+% 6 1 0 0af45de1b267ee061f6c372cba6f78f9
+
+% 1 1 0 042974ad9aed2fc80259bda4ec618a39
+
+@ 0 1 0 1895a8728a3ebfc115613315f3516a54
++         label Rangkaian grup nol terpanjang menjadi `::`
+
+% 1 1 0 039d14ac6394a01d0df41cea68ecad6b
+
+% 2 1 0 1de0acc509ad90280d2ed19241009f45
+
+% 3 1 0 01e693f727627c1208152e8e9fb05ad7
+
+% 5 1 0 17e085410a30485d15d0658dd0fa9c9a
+
+% 6 1 0 16edf6390d36c95d0c5736a4c4daf86d
+
+% 0 1 0 0cb352ab3933ff110a9d4706de0a1e09
+
+% 0 1 0 0a9042217fd85dc2113952c5b94d31a6
+
+% 1 1 0 0bbe74f26e32c77d0ddf0bee4d9231e1
+
+% 2 1 0 04bf44d6831aa65b05d39919865b7d3e
+
+@ 0 5 0 1c32e1ed09aeb8e016c32c358296787d
++       Ekstensi `subnet(size)` membuat `Ipv6Subnet` dari sebuah panjang prefiks, dan `bytes`
++       keenam belas oktet dalam urutan jaringan; keduanya dideklarasikan di `urticose.internal`.
++       Sebuah alamat dikodekan ke dan dari `Data` (`in[Data]`, `data.as[Ipv6]`), sebagaimana
++       rekaman DNS `AAAA` membawanya. Objek pendamping juga memuat given untuk union `Host`,
++       `hostShowable` dan `hostDecodable`, karena sebuah union tidak memiliki objek pendamping
++       sendiri.
+
+@ 0 2 0 0b65fa92247218be117e7da36a7f6a03
++       Field-fieldnya dan anggota-anggota objek pendampingnya dideklarasikan di `internal.Ipv6`,
++       tempat tipe itu diekspor, dan didokumentasikan di sana.
+
+% 1 1 0 08bc73b8c9888cca071b986148dd75c9
+
+% 0 1 0 0f6557a52016eece0179d63a6b1cc554
+
+% 1 1 0 1fe006927a9e66eb18b47f3eea779bbf
+
+% 1 1 0 1bf5804795a83837040d6cc714c0e886
+
+@ 0 7 0 03c83972d509ae36168461f54b6acbde
++ entry .ip   interpolator `ip"…"`: alamat IPv4 atau IPv6, diperiksa saat kode dikompilasi
++     `ip"192.168.0.1"` adalah `Ipv4` dan `ip"2001:db8::1"` adalah `Ipv6`: interpolator ini
++     transparan, sehingga hasilnya memiliki tipe yang diberikan oleh keluarga literalnya, yang
++     dipilih berdasarkan apakah teks memuat titik. Alamat yang tidak valid adalah galat kompilasi
++     yang membawa pesan `IpAddress.Error`, dengan pemeriksaan yang sama seperti dekode pada waktu
++     eksekusi: untuk IPv4, empat grup 0–255; untuk IPv6, paling banyak delapan grup, paling
++     banyak satu `::`, dan satu sampai empat digit heksadesimal di setiap grup.
+
+% 2 1 0 1074895ce5ffe09101ab2ec92ec70360
+
+% 3 1 0 0bb410e2eda1360f1bbb2ff963626f26
+
+% 0 1 0 1780718de55be95913cb49126f135a90
+
+% 0 1 0 0bd465d539c8977d1fb78837f7a7a8d0
+
+% 0 1 0 086248c459b71086199f493ce7309e51
+
+% 1 1 0 0200e2b6e7797ad50011d281c79a60e7
+
+@ 0 1 0 17f0615dcfc7f31e0ec657bc1463e6d1
++     Interpolator ini tidak menerima substitusi.
+
+@ 0 1 0 03b214476e1d3d530db6f08b5a66a89d
++ entry .IpAddress   rumah bagi `IpAddress.Error`, yang dimunculkan untuk alamat IP atau subnet yang tidak valid
+
+% 1 1 0 06a7c7ae95291683109da851ba103b21
+
+@ 0 3 0 00225afe6805eb931322755f1f4f274e
++       `IpAddress` tidak memiliki instans sendiri: ia memuat galat yang dimunculkan oleh kedua
++       keluarga alamat dan kedua tipe subnet, sehingga program yang mendekode salah satunya dapat
++       menangani satu tipe saja.
++   entry .Error   dimunculkan ketika teks atau byte bukan alamat atau subnet IPv4 atau IPv6 yang valid
+
+% 1 1 0 04ff2270d76ef0140863c6e880a504aa
+
+@ 0 5 0 16d60a8b80600ff81911f75fe768d189
++         Galat `↯/s.100.2`: _the IP address is not valid because `reason`_. Dimunculkan oleh
++         `as[Ipv4]`, `as[Ipv6]`, `as[Ipv4Subnet]`, dan `as[Ipv6Subnet]`, oleh decoder `Data`,
++         dan sebagai galat kompilasi oleh `ip"…"` dan `subnet"…"`; galat ini juga dibungkus
++         sebagai alasan dari `EmailAddress.Error` atau `Url.Error` yang bagian alamatnya salah.
++     entry .Reason   alasan sebuah alamat atau subnet ditolak
+
+% 1 1 0 06c750aa8773125504d05b57176f0443
+
+@ 0 1 0 165ffb493d7b991b1fc492d79ba9344c
++           Sebuah enum dengan empat belas case bernomor, masing-masing dengan pesan melalui
++           `Reason.communicable`:
+
+% 2 1 0 04d9bef35f394dad0f67439b33491f7c
+
+% 3 1 0 11fe3c28f01b50eb05b7383e8dcb8dfb
+
+@ 4 3 0 0ea022ecbb6cd26f08a398528328d9d6
++           column  Kode
++           column  Pesan
++           column  Catatan
+
+% 0 1 0 0b772e268b44790809be8c4cd65641fe
+
+% 0 1 0 0d3cdacdbfe4ee960d2283bd8b96a587
+
+% 0 1 0 1d4f7f12e1d7ee0319c13b68452c171f
+
+% 0 1 0 0990801b41e8752204630a76d50a3f90
+
+% 0 1 0 0553692c4541364d1a0c407d0cac27f4
+
+% 0 1 0 038386ecf19ac7af1e6af30bdd3c581a
+
+% 0 1 0 060427d7dafab695030d131f65e26e69
+
+% 0 1 0 1191a54a761b991c0f41dd364b245bc8
+
+% 0 1 0 1665e188fd142ca702eff30df0e9dfdb
+
+% 0 1 0 06576b746527411b1a909a896eabdf24
+
+% 0 1 0 0ba88aae8531088813260240f44dd740
+
+@ 0 1 0 05553ac2dfa5f71c05b4f14bcd11d222
++           row  `SubnetWrongFormat(count)`  12  _the subnet contains `count` slash-separated parts instead of 2_  teks yang tidak memuat tepat satu `/`
+
+% 0 1 0 18758d597096186d0a53f12a27a1b146
+
+% 0 1 0 0b5b8ce500bc24c90d42098bad46e022
+
+% 1 1 0 14618a3977d7842c1384305b4ed88b6e
+
+@ 2 2 0 03ffa28bc5e0eacc0b67c37547f7e292
++       entry .communicable   menampilkan setiap alasan sebagai pesan
++     entry #reason   alasan alamat itu ditolak
+
+@ 0 1 0 1ce37710aa8b80360b213b5c42918401
++ entry .Ipv4Subnet   jaringan IPv4: sebuah alamat dan panjang prefiks, seperti `192.168.0.0/24`
+
+% 1 1 0 16c9b986f1ce640f06bec600eaab504e
+
+@ 0 4 0 13157cc95acb9c211cfc4b610810d6ed
++       Dibuat dengan `address.subnet(size)` pada sebuah `Ipv4`, ditulis `subnet"192.168.0.0/24"`,
++       atau didekode dari teks dengan `as[Ipv4Subnet]`. Bit host di bawah prefiks di-mask saat
++       konstruksi, sehingga subnet yang ditulis secara ceroboh dikoreksi alih-alih disalahartikan:
++       `subnet"255.123.143.0/12"` ditampilkan sebagai `255.112.0.0/12`.
+
+% 2 1 0 0d348b526c2d5287133cf50fd08bc2c9
+
+% 3 1 0 153da04db06593ad1c57ff0c9530128b
+
+% 4 1 0 0f7651e6c290fbfd1d06ed273f21f4a5
+
+% 0 1 0 08e9363568b4fff01e339b455343990e
+
+% 0 1 0 15d3598f31c7d146183d7cce30e71385
+
+% 0 1 0 19124db33bbd3803041795a95eff3145
+
+% 1 1 0 096bb1b0620245db1ad716b58f875768
+
+@ 0 2 0 0ad9a8236ecf23760bcb8bdfdb412c22
++       Field-fieldnya dan anggota-anggota objek pendampingnya dideklarasikan di
++       `internal.Ipv4Subnet`, tempat tipe itu diekspor, dan didokumentasikan di sana.
+
+% 1 1 0 0f2887955e81b4f50536d6c276f47571
+
+% 1 1 0 0ef3b0a8bc435780160c5d427f96ecdf
+
+@ 0 1 0 0788d685e0f454f413b0b7d6bf2e87a4
++ entry .Ipv6Subnet   jaringan IPv6: sebuah alamat dan panjang prefiks, seperti `2001:db8::/32`
+
+% 1 1 0 0c62a393e276370710808e84ac62cd51
+
+@ 0 3 0 0d3058eed093b5021bd7e4b8d96ac1d0
++       Dibuat dengan `address.subnet(size)` pada sebuah `Ipv6`, ditulis `subnet"2001:db8::/32"`,
++       atau didekode dari teks dengan `as[Ipv6Subnet]`. Bit host di bawah prefiks di-mask saat
++       konstruksi.
+
+% 2 1 0 153c7db77f48228d0af531e6800a9bd5
+
+% 3 1 0 0e385378cb9f077a0c1e070c1f0ff311
+
+% 4 1 0 1addcb2ea40b3bec1e75436d609ae7ea
+
+% 0 1 0 155f1dba7a98c2a11ecb3b94e38b0af8
+
+% 0 1 0 0ddbd45a445a93761989f3efca47f9af
+
+% 1 1 0 1496e28c2b067aee18a39f739485b64e
+
+@ 0 2 0 03d2c12185a65a090cd4e68dd959b9e2
++       Field-fieldnya dan anggota-anggota objek pendampingnya dideklarasikan di
++       `internal.Ipv6Subnet`, tempat tipe itu diekspor, dan didokumentasikan di sana.
+
+% 1 1 0 0f2887955e81b4f70536d6c276f47573
+
+% 1 1 0 170620ed0f81bb20066a52745833c5f2
+
+@ 0 6 0 14e0a00df4c4eea811beda726cb0cad4
++ entry .subnet   interpolator `subnet"…"`: subnet IPv4 atau IPv6, diperiksa saat kode dikompilasi
++     `subnet"192.168.0.0/24"` adalah `Ipv4Subnet` dan `subnet"2001:db8::/32"` adalah
++     `Ipv6Subnet`: interpolator ini transparan dan mengambil keluarganya dari apakah alamat
++     memuat titik. Prefiks diperiksa terhadap rentang keluarganya (0–32 atau 0–128), sehingga
++     mask yang mustahil adalah galat kompilasi (`[↯/s.100.2.9] … the prefix length 40 is not in the range 0-32`),
++     dan bit host di bawah prefiks di-mask. Interpolator ini tidak menerima substitusi.
+
+% 2 1 0 0fc8ae0210ebd80b18c8209b21f802f5
+
+% 3 1 0 1e38c8c3b2f8a71403c4de011fd0e5c9
+
+% 0 1 0 1e2d1b5eee8e0cd103a85c4f54113ba7
+
+% 0 1 0 0ff5aeae7a24d70f022522b13d7908ab
+
+% 1 1 0 1da92bce7a79671901735aa10ebacacb
+
+@ 0 1 0 119b5ba6f3f98f1b15083fa19256eb48
++ entry .MacAddress   alamat perangkat keras 48-bit, sebagai tipe opaque atas `Long`
+
+% 1 1 0 168f4259717f1927093088f669e95b84
+
+@ 0 5 0 0ebddc65e64af0ed17cfb21507671e13
++       Sebuah `MacAddress` ditulis `mac"01-23-45-ab-cd-ef"` (diperiksa saat kode dikompilasi),
++       dibangun dari enam byte dengan `MacAddress(1, 2, 3, 4, 5, 6)` atau dari `Long` ter-pack-nya,
++       atau didekode dari teks dengan `as[MacAddress]`, yang mensyaratkan enam grup yang dipisahkan
++       tanda hubung, masing-masing tepat dua digit heksadesimal, dan memunculkan
++       `MacAddress.Error` jika tidak. Sebuah `NetworkInterface` melaporkan alamat perangkat
++       kerasnya sebagai nilai bertipe ini.
+
+% 2 1 0 0090bb2d89ac93db097bced85eb4ee58
+
+% 3 1 0 01ab155fb90978020c33535cbcf249ae
+
+% 4 1 0 0d9f77f16a17825d175e118d2074a05e
+
+% 0 1 0 18267b3475e997fa199eeb1058d81073
+
+% 0 1 0 10ef8df92103248818efedcac938ff70
+
+% 0 1 0 0c5139d98eab37820b16eedc88132e9f
+
+% 0 1 0 1c694421a6b60b2d1bb1944f53d16e9a
+
+% 1 1 0 1b1868f0aa1b2be907f95bbabcc82dda
+
+@ 0 3 0 0106ab0056a67cda06336eb73288c063
++       Ekstensi `byte0` sampai `byte5` membaca keenam byte, `text` menampilkan bentuk huruf kecil
++       bertanda hubung, dan `long` memberikan nilai ter-pack; ekstensi-ekstensi itu dideklarasikan
++       di `urticose.internal.Opaques`, rumah tipe opaque itu.
+
+@ 0 2 0 1caa8b66dd34a12b0b1c791b3971581b
++       Anggota-anggota objek pendampingnya dideklarasikan di `internal.Opaques.MacAddress`,
++       tempat tipe itu diekspor, dan didokumentasikan di sana.
+
+% 0 1 0 0a2aaa7288ade74a03365721109c5dc9
+
+% 0 1 0 1fcc8aa11639e287101407a09d8cf774
+
+@ 0 3 0 0410c9327b32c54810e31533e333479a
++ entry .mac   interpolator `mac"…"`: alamat MAC, diperiksa saat kode dikompilasi
++     `mac"01-23-45-ab-cd-ef"` adalah `MacAddress`; teks yang bukan enam pasang digit
++     heksadesimal bertanda hubung adalah galat kompilasi yang membawa pesan `MacAddress.Error`
+
+% 0 1 0 147802a7127b7e8818b68be28b477362
+
+@ 0 1 0 14bcf9ebc9adb0c105589c877872bde7
++     its length is 1`). Interpolator ini tidak menerima substitusi.
+
+@ 0 1 0 1a03cba8cc77c8431a508bfa55d1ea8c
++ entry .Port   nomor port yang tipenya mencatat transport-nya dan, untuk sebuah literal, nomornya
+
+% 1 1 0 06681d45e254bca50239967d647ea98d
+
+@ 0 5 0 0a53d98f558f645215f9e73ac562b41b
++       Sebuah `Port` adalah tipe opaque atas `Int`, yang diperhalus oleh dua anggota tipe dari
++       `Port.Type`: `Transport` menamai protokolnya, sehingga `Port over Tcp` dan `Port over Udp`
++       adalah tipe yang berbeda (`Tcp.Port` dan `Udp.Port` adalah alias untuk keduanya), dan
++       `Topic` membawa nomor literalnya, sehingga `tcp"smtp"` adalah `Port over Tcp of 25`.
++       Dengan demikian, given `Protocolic` milik sebuah server dapat diikat ke port tertentu pada
++       tingkat tipe.
+
+% 2 1 0 0c6f064e458e5fd80fba6ed2478293e2
+
+% 3 1 0 1415e32cb777aa660e1ec27047b9a108
+
+% 4 1 0 1a5bd1109e6ccaff01703d7f2276fc87
+
+% 0 1 0 01c66542172fc6a903d0a7f978e70cb3
+
+% 0 1 0 1d39205f2fcdcf7404bf1b845e7f5407
+
+% 0 1 0 13241ef96c92aff009a17337b3d6d058
+
+% 0 1 0 05f68ed9adbf24a70598dd04ff54768c
+
+% 0 1 0 0455913a8673c8661e755876f3787aa7
+
+% 0 1 0 12e3ad5acf245bee052634dedc90587d
+
+% 1 1 0 089220147d032e8e03b41c0a172e4f4e
+
+@ 0 7 0 1cfbe6f0f4ad54d9143d922faac80e2f
++       `Port[Tcp]()` tanpa nomor meminta port efemeral dari sistem operasi dengan melakukan bind
++       lalu melepaskan sebuah socket penguji, yang dibutuhkan server tes atau layanan yang di-bind
++       secara dinamis; tidak ada yang mencadangkannya di antara kedua langkah itu, sehingga jika
++       pemanggil sendiri yang melakukan bind pada port, melakukan bind pada port 0 lalu membaca
++       port yang didapat (`Service#port`) adalah alternatif yang bebas race. Ekstensi `number` dan
++       `privileged` dideklarasikan di `urticose.internal.Opaques`, rumah tipe opaque itu. Sebuah
++       port `Showable` dan dikodekan sebagai nomornya; inspeksinya menghasilkan `⌗25`, agar tidak
++       dikira `Int` yang menjadi hasil erasure-nya.
+
+@ 0 2 0 05a7e86426c48203163faabc8337082d
++       Anggota-anggota objek pendampingnya dideklarasikan di `internal.Opaques.Port`, tempat tipe
++       itu diekspor, dan didokumentasikan di sana.
+
+% 0 1 0 1af5e829cc2d1ea118291a56ce1a568e
+
+% 0 1 0 15ea9630ca71b54f0aab9d865998fc4c
+
+% 0 1 0 119e57f8e05ed9f805483a87cfe0a5ae
+
+% 0 1 0 0c9305ffdea370a617cabdb75b5f4b6b
+
+% 1 1 0 0610235b3b522896030a38c064f2391c
+
+@ 0 6 0 009354d3e340eefe068c2790d7e0e297
++ entry .tcp   interpolator `tcp"…"`: port TCP menurut nomor atau nama layanan IANA, diperiksa saat kode dikompilasi
++     `tcp"443"` adalah `Port over Tcp of 443` dan `tcp"smtp"` adalah `Port over Tcp of 25`:
++     sebuah nama dicari di registri nama layanan IANA yang dibundel bersama pustaka, khusus
++     untuk transport TCP, sehingga layanan yang hanya terdaftar atas UDP, atau nama yang tidak
++     dikenal, adalah galat kompilasi (`[↯/s.100.11] abcdef is not a valid TCP port`), demikian
++     pula nomor di luar 1–65535 (`[↯/s.100.5]`). Interpolator ini tidak menerima substitusi.
+
+% 2 1 0 028851b87af923fe1836b2a8ec62c491
+
+% 3 1 0 01cc181691ad257f0cb50b6ccea58bc2
+
+% 0 1 0 013d485072e3e3a101340c938db94623
+
+% 0 1 0 1e6c34de28060bec14bee712bd2c7a9c
+
+% 1 1 0 152cbbffa58c87ea01e5ab49db510231
+
+@ 0 4 0 03537b73ecd7e63d006dbac965d92f0c
++ entry .udp   interpolator `udp"…"`: port UDP menurut nomor atau nama layanan IANA, diperiksa saat kode dikompilasi
++     Seperti `tcp"…"`, untuk transport UDP: `udp"53"` dan `udp"domain"` masing-masing adalah
++     `Port over Udp of 53`, dan nama yang hanya terdaftar atas TCP tidak dapat dikompilasi
++     (`[↯/s.100.11] docker is not a valid UDP port`).
+
+% 2 1 0 17fa3294bff1a7801a5d793b89b65874
+
+% 3 1 0 1a43e8b0a17951810c527d11e770652c
+
+% 0 1 0 1fee05ff882ff2ef0296fb7b6b03bf37
+
+% 1 1 0 1f347a3d89f385150351a30c5d5faaba
+
+@ 0 1 0 0f57bf0c0c235a861e53cb5acbe43396
++ entry .Tcp   transport TCP, sebagai tipe phantom untuk port dan endpoint
+
+% 1 1 0 07d5634c687581da09f1ddb38882b200
+
+@ 0 3 0 0b79efe5fbf620531d3af277dda91990
++       `Tcp` menandai sebuah `Port over Tcp`, yang disingkat `Tcp.Port`, dan yang dibuat oleh
++       interpolator `tcp"…"`. Given `allocatable` di objek pendampingnya memungkinkan
++       `Port[Tcp]()` menemukan port yang tidak terpakai dengan melakukan bind sebuah
++       `ServerSocket` pada port 0.
+
+% 1 1 0 05afc13a1179b1e007b9496ecb5084c1
+
+@ 0 4 0 0ba2d94070e316de093d907664f6d77a
++   entry .Port   alias `urticose.Port over Tcp`
++   entry .allocatable   menemukan port TCP yang tidak terpakai, untuk `Port[Tcp]()`
++       Melakukan bind sebuah `java.net.ServerSocket` pada port 0, membaca port yang dipilih
++       sistem, lalu menutupnya; port itu bebas pada saat itu tetapi tidak dicadangkan.
+
+@ 0 1 0 16ce0b3defd9c4601e5098d8476ed3fd
++ entry .Udp   transport UDP, sebagai tipe phantom untuk port dan endpoint
+
+% 1 1 0 13fa2c81a6900a0c1e8137eaae21095c
+
+@ 0 3 0 12e5fa111afa27350e0f9bb16f9e1ab7
++       `Udp` menandai sebuah `Port over Udp`, yang disingkat `Udp.Port`, dan yang dibuat oleh
++       interpolator `udp"…"`. Given `allocatable` di objek pendampingnya memungkinkan
++       `Port[Udp]()` menemukan port yang tidak terpakai dengan melakukan bind sebuah
++       `DatagramSocket` pada port 0.
+
+% 1 1 0 0ed0ecd883422ceb087153687ee1d62d
+
+@ 0 4 0 086460762631ae071ca3c5287be8d818
++   entry .Port   alias `urticose.Port over Udp`
++   entry .allocatable   menemukan port UDP yang tidak terpakai, untuk `Port[Udp]()`
++       Melakukan bind sebuah `java.net.DatagramSocket` pada port 0, membaca port yang dipilih
++       sistem, lalu menutupnya; port itu bebas pada saat itu tetapi tidak dicadangkan.
+
+@ 0 4 0 0e85a9c4fd9b13e20c9c23ca709d8660
++ entry .Quic   transport QUIC, sebagai tipe phantom untuk port
++     QUIC berjalan di atas UDP, tetapi `Port over Quic` adalah tipe yang berbeda dari
++     `Port over Udp`. Tidak ada instans `Allocatable` yang disediakan, sehingga port QUIC
++     membutuhkan nomor eksplisit, `Port[Quic](443)`, dan `Port[Quic]()` tidak dapat dikompilasi.
+
+@ 0 1 0 169bbd3a8660632f09f02f59b7784567
++ entry .Allocatable   transport yang memungkinkan sistem operasi menemukan port yang tidak terpakai
+
+% 1 1 0 0c0836d6e588908803530c4802cc04ff
+
+@ 0 5 0 178040430ee1d8510e282da67c7e31a0
++       Typeclass di balik `Port[transport]()`: `Tcp.allocatable` dan `Udp.allocatable` adalah
++       instansnya, masing-masing melakukan bind sebuah socket penguji dari jenis yang tepat pada
++       port 0 lalu melepaskannya. Typeclass ini berkunci tipe phantom transport, karena transport
++       di-erase pada waktu eksekusi sementara socket penguji tetap harus berjenis tepat.
++   entry #unused   nomor port yang baru saja dilaporkan sistem sebagai bebas
+
+@ 0 1 0 084c41206e56edcb1b6946ea6c9655bb
++ entry .Service   server yang sedang berjalan: cara menghentikannya, dan port tempat ia di-bind
+
+% 1 1 0 1d626b1c16ae8bef017c42039dfc67cf
+
+@ 0 6 0 131bb804325085800af80c33b989bb58
++       Apa yang dikembalikan server `Protocolic` (dan `serve`) pada platform yang servernya
++       dihentikan melalui callback. `#port` adalah port yang benar-benar di-bind, yaitu port yang
++       dipilih sistem ketika server diminta memakai port 0, sehingga meminta port 0 lalu membaca
++       `port` adalah cara bebas race untuk menjalankan server pada port yang bebas.
++   entry #cancel   menghentikan server
++   entry #port   port tempat server di-bind
+
+@ 0 1 0 1bb9148da28b1a350729785b40ee7f69
++ entry .Protocolic   protokol yang dapat melayani sebuah port: typeclass di balik `serve`
+
+% 1 1 0 1b482b895989f187097747a392af8660
+
+@ 0 7 0 1cd6f4d229f39e0f0cc1587c29782bf3
++       Sebuah `protocol is Protocolic over port` menyatakan cara server untuk `protocol`
++       dijalankan pada `port` dengan transport yang sesuai: `scintillate` menyediakan `Http is
++       Protocolic over (Tcp.Port of 8080)` dan saudara-saudaranya, sehingga
++       `tcp"8080".serve[Http](handler)` menjalankan server web. Typeclass ini menetapkan tipe
++       `Request` (sebuah kapabilitas, karena permintaan adalah koneksi yang hidup), tipe
++       `Response`, dan tipe `Server`, dan metode `server`-nya menerima handler yang menerima
++       setiap permintaan secara kontekstual dan boleh mengembalikan respons yang meng-capture
++       permintaan itu — body yang di-stream memang sah mempertahankan koneksi yang dijawabnya.
+
+% 1 1 0 077da9ed90d992bf01ecb634d987ee68
+
+% 1 1 0 07ae7f2521a14d6c022cf28b8b6013a5
+
+@ 0 4 0 06934dcbc9d485ef16b16740b515571c
++   entry #Request   tipe permintaan yang diterima handler, sebuah kapabilitas
++   entry #Response   tipe respons yang dikembalikan handler
++   entry #Server   tipe server yang sedang berjalan, seperti `Service`
++   entry #server   menjalankan server pada sebuah port, dengan handler untuk setiap permintaan
+
+@ 0 6 0 062fee4ab9eaf4001ceee38b04a19002
++ entry .serve   `port.serve[Protocol](handler)`: menjalankan server untuk sebuah protokol pada sebuah port
++     Ekstensi pada tipe port apa pun yang memiliki `Protocolic over` atasnya:
++     `tcp"8080".serve[Http]: request ?=> …` menjalankan server yang dideskripsikan given
++     `Http is Protocolic` dalam cakupan, dengan handler dipanggil untuk setiap permintaan, dan
++     mengembalikan `Server` milik protokol itu (sebuah `Service`, untuk milik scintillate). Given
++     itu membawa kebutuhannya sendiri — sebuah `Tactic`, sebuah `Monitor`, logging — sehingga
++     itulah yang harus berada dalam cakupan di lokasi pemanggilan.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 149c77db45ac644f1a74f205bbafc35a
+
+% 0 1 0 1fd1ddf7dfb5ad7a0e39279b9f8cd6df
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 0 1 0 0a521d99b45fc7d610917706d09c2d5c
+
+% 1 1 0 062360b94dd462cb18e2d0c3dddc770e
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 0 1 0 1d5e1a4fa6f0818802d7be243df390a3
+
+% 0 1 0 144465424113a2fd0327fada211973c4
+
+% 0 1 0 1f0f52b4cf1ae7a8171c92112fe8b384
+
+% 0 1 0 126848a6f7ec053615c06d5aaf144740
+
+% 0 1 0 0d32a4a3749b6c3f11e46c42e6bd1fa5
+
+% 1 1 0 1c4297c18e007a6e08183e0ab165aabb
+
+@ 0 1 0 0c434a525ac6c3df1d2a21e8cb4b291f
++ entry .Endpoint   sebuah remote dan sebuah port: tempat koneksi dibuat
+
+% 1 1 0 089f08ea23442a9f151c4726a3a3285e
+
+@ 0 4 0 0f9ef9813a77187917df1f75b574650e
++       Sebuah `Endpoint[port]` memasangkan teks sebuah remote — hostname atau alamat IP yang
++       ditampilkan — dengan port bertipe apa pun, dan dibuat dengan ekstensi `on`:
++       `host"example.com" on tcp"80"`. Pustaka socket menerimanya untuk membuat koneksi, dan
++       `Endpoint[Udp.Port]` adalah tujuan `coaxial.dns` mengirim kueri DNS.
+
+% 2 1 0 1a40c6b3c6ba567e187bffa3f7a5dda3
+
+% 3 1 0 00702d827ab936980af76f537f7ca022
+
+% 0 1 0 156ea0aff08afd7b169c6dc68d5bf1ba
+
+% 0 1 0 04f8ec880abadb2114fe51a46bdcc333
+
+% 0 1 0 1b2c549b922dd12810eeb2efa35d9c0d
+
+% 1 1 0 0d0eca40fc69e74d0c4e9d367b76b28d
+
+% 0 1 0 09143826c29ebac712ec771083d3f67c
+
+% 0 1 0 0234c678526576581205a595d961d3fd
+
+@ 0 6 0 1887c2be9d2f549a0752ab1be03563a8
++   entry .showable   menampilkan endpoint sebagai `remote:port`, untuk tipe port yang `Showable`
++   entry .inspectable   tampilan debug dengan kedua bagiannya diinspeksi: `Endpoint(t"example.com":⌗80)`
++       Port diinspeksi alih-alih ditampilkan sehingga tidak dibutuhkan `Showable` untuk tipe port
++       dan port mempertahankan tanda milik tipenya sendiri.
++   entry #remote   remote, sebagai teks
++   entry #port   port, bertipe apa pun yang diberikan kepadanya
+
+@ 0 4 0 092ff32594a58cdf04d129fea5b42581
++ entry .on   `remote on port`: membuat `Endpoint` dari apa pun yang `Remotable` dan sebuah port
++     Ekstensi infiks pada nilai apa pun yang memiliki instans `Remotable` — sebuah `Hostname`,
++     `Ipv4`, atau `Ipv6` — yang memasangkan teks tampilannya dengan port bertipe apa pun:
++     `ip"127.0.0.1" on udp"53"` adalah `Endpoint[Port over Udp of 53]`.
+
+@ 0 1 0 1e97a6156b9229560f989ac83b8e269c
++ entry .Remotable   sesuatu yang dapat menjadi remote sebuah `Endpoint`
+
+% 1 1 0 1746445a2ddfaa1a011b772a48a2e901
+
+@ 0 7 0 1e1fd7256a3b69aa0264990a15fe3139
++       Typeclass yang menampilkan sebuah nilai sebagai teks remote; `Hostname`, `Ipv4`, dan
++       `Ipv6` memiliki instans di objek pendamping ini, dan tipe lain apa pun dapat menambahkan
++       instans agar dapat dipakai dengan `on`.
++   entry .ipv4   alamat IPv4 sebagai remote, dalam bentuk dotted-quad
++   entry .ipv6   alamat IPv6 sebagai remote, dalam bentuk terpendeknya (tanpa kurung siku)
++   entry .hostname   hostname sebagai remote, sebagai label-labelnya yang bertitik
++   entry #remote   teks remote
+
+@ 0 1 0 116d8e116eedfd11192de623d331ba29
++ entry .EmailAddress   alamat email: bagian lokal, domain, dan secara opsional nama tampilan
+
+% 1 1 0 0cf6c199f793fe8f187f213bc49b4767
+
+@ 0 7 0 04bd653b76d9004a0a771b0ccb9fe418
++       Sebuah `EmailAddress` ditulis `email"test@example.com"` (diperiksa saat kode dikompilasi)
++       atau didekode dari teks dengan `as[EmailAddress]`, yang memunculkan `EmailAddress.Error`
++       ketika teks melanggar aturan: bagian lokal paling banyak 64 karakter, entah tanpa tanda
++       kutip (huruf, angka, simbol `` !#$%&'*+-/=?^_`{|}~ ``, dan titik, tetapi tanpa titik di
++       awal, di akhir, atau ganda) atau bertanda kutip (`"john..doe"@example.org`, dengan escape
++       `\"` dan `\\`), dan domainnya adalah `Hostname` atau alamat IP dalam kurung siku,
++       `[192.168.0.1]` atau `[IPv6:2001:db8::1]`.
+
+% 2 1 0 0c1db1e28ad4a2911121888f017ba883
+
+% 3 1 0 1f6c06d0a5068bd0076cbf05f2b9ada5
+
+% 4 1 0 1578bd3752ef68b300d22d6a06db98d4
+
+% 0 1 0 14043b2db7dc47f21fbe03070b6da809
+
+% 0 1 0 0af4bb79f9bca6b50bff19852cd8cff9
+
+% 0 1 0 0d4bdc60bc3bda1806d911344ef53f71
+
+% 0 1 0 09a25f4cb59380131319902e4d502ee4
+
+% 1 1 0 0984fe1a7c0802c61ef5e647a662d5e6
+
+@ 0 4 0 07c935ab6196571c1f0d0e52948f622f
++       Alamat yang didekode tidak memiliki nama tampilan; `EmailAddress(t"Hamlet", localPart,
++       domain)` memberinya satu, yang ditampilkan `#text` sebagai `Hamlet <local@domain>`. Paket
++       `emailAddressInterfaces` menamai tipe ini sebagai perwakilan domain `EmailAddresses`
++       milik anticipation, untuk pustaka yang menerima tipe alamat email apa pun.
+
+% 0 1 0 0f43a595939e59e5186e8350e4357b3d
+
+% 0 1 0 08bd667e652766281c933b266c160223
+
+% 1 1 0 1cda35cb832606441ed75aafb5c6cab6
+
+@ 0 8 0 1797a605ead6e53109b1b5ff485e92f3
++   entry .decodable   membaca alamat dari teks, dengan memunculkan `EmailAddress.Error` jika tidak valid
++       Membutuhkan `Tactic[EmailAddress.Error]`; given itu meng-capture-nya. Domain yang salah
++       dilaporkan sebagai `InvalidDomain`, yang membungkus `Hostname.Error` atau
++       `IpAddress.Error` yang ditemukan.
++   entry .encodable   mengodekan alamat sebagai teksnya, dengan nama tampilan jika ada
++   entry .showable   menampilkan alamat sebagai teksnya
++   entry .inspectable   tampilan debug, sama dengan bentuk yang ditampilkan
++   entry .parse   membaca alamat dari teks, seperti yang dilakukan `.decodable`
++   entry .Error   dimunculkan ketika teks bukan alamat email yang valid
+
+% 1 1 0 0b4c25ad2beafb51043ec3d470b7326d
+
+@ 0 3 0 077eb270b71c4f73042e745fe9a9be9f
++         Galat `↯/s.100.4`: _the email address is not valid because `reason`_. Dimunculkan oleh
++         `as[EmailAddress]` dan, sebagai galat kompilasi, oleh `email"…"`.
++     entry .Reason   alasan sebuah alamat email ditolak
+
+% 1 1 0 09536a0e61702a540c8b929d451de7d7
+
+@ 0 1 0 0d8936029d9651de1d0a5be10bf7c86b
++           Sebuah enum dengan dua belas case bernomor, masing-masing dengan pesan melalui
++           `Reason.communicable`:
+
+% 2 1 0 038377ec8d2f124b1dbaa6ab825f0d68
+
+% 3 1 0 0275a20b80ae5c6719720a4c95d6aa0b
+
+@ 4 3 0 1c295d85b20a9e3712d71b43e945d530
++           column  Kode
++           column  Pesan
++           column  Catatan
+
+% 0 1 0 0a98a41c4ce6096f01c0199df0c9da1e
+
+@ 0 1 0 01e433bf56568ccf19c703a5fb61be7a
++           row  `InvalidDomain(error)`  2  _the domain is not a valid IP address: …_ atau _the domain is not a valid hostname: …_  membungkus `IpAddress.Error` atau `Hostname.Error` milik domain, yang pesannya mengikuti titik dua
+
+% 0 1 0 05d3ce4d27df5e2b1aa711e066d5ee60
+
+@ 0 4 0 0d3252e2831d2e091ce66416f17d9070
++           row  `TerminalPeriod`  4  _the local part ends in a period, which is not allowed_  dalam bagian lokal tanpa tanda kutip
++           row  `SuccessivePeriods`  5  _the local part contains two adjacent periods_  dalam bagian lokal tanpa tanda kutip
++           row  `InitialPeriod`  6  _the local part starts with a period, which is not allowed_  dalam bagian lokal tanpa tanda kutip
++           row  `UnescapedQuote`  7  _the local part contains a quote character which is not escaped_  dalam bagian lokal bertanda kutip
+
+% 0 1 0 06e327c02d44a6d00a6f2ffba7c52fdc
+
+% 0 1 0 18fd5bbf9b63ca85041f065cee01768d
+
+% 0 1 0 19ce1c88197a7fbe184b09c303997042
+
+% 0 1 0 0dc4832fe1e68a1b0bcf564ea78d2096
+
+% 0 1 0 145744f16c0c68190ea088d7545fb7b0
+
+% 1 1 0 0a5c74ac0ec139ae190055517f562e9a
+
+@ 0 8 0 0e700fed420d6c7607c849978c6099c5
++       entry .communicable   menampilkan setiap alasan sebagai pesan
++     entry #reason   alasan alamat itu ditolak
++   entry #displayName   nama tampilan, atau `Unset`
++   entry #localPart   bagian sebelum `@`, bertanda kutip atau tidak
++   entry #domain   bagian setelah `@`: hostname atau alamat IP
++   entry #text   alamat sebagai teks: `local@domain`, atau `name <local@domain>` jika ada nama tampilan
++       Bagian lokal bertanda kutip ditampilkan dengan tanda kutipnya, dan domain IPv6 dalam kurung
++       siku, sebagaimana alamat itu ditulis.
+
+@ 0 5 0 104611e78039b6ca000ccd0a4dd3f64a
++ entry .email   interpolator `email"…"`: alamat email, diperiksa saat kode dikompilasi
++     `email"test@example.com"` adalah `EmailAddress`, dengan pemeriksaan yang sama seperti
++     `as[EmailAddress]` dan galat kompilasi yang membawa pesan `EmailAddress.Error` di tempat
++     pemeriksaan gagal. Bagian lokal bertanda kutip membutuhkan literal bertanda kutip tiga:
++     `email""""test user"@example.com"""`. Interpolator ini tidak menerima substitusi.
++     Dideklarasikan di `urticose.url`.
+
+@ 0 5 0 01a46fec6134342703f4549bc6ac9d5e
++ entry .LocalPart   bagian alamat email sebelum `@`: bertanda kutip atau tidak
++     Sebuah enum dengan dua case, masing-masing memuat `text`-nya: `Unquoted(text)`, bentuk
++     biasa, dan `Quoted(text)`, teks di antara tanda kutip dari bagian lokal bertanda kutip
++     (`"john..doe"`), yang dapat memuat karakter yang tidak boleh dimuat bagian tanpa tanda
++     kutip. `EmailAddress#text` memulihkan tanda kutipnya saat menampilkan.
+
+@ 0 1 0 1b1fc49461c9188e0a81f052909bc9f0
++ entry .NetworkInterface   salah satu antarmuka jaringan mesin, beserta alamat-alamatnya
+
+% 1 1 0 1a271a843e0b98be1802f5a0e897d54d
+
+@ 0 5 0 1be03920e986964811b1e30b8fc6d2e1
++       Snapshot dari sebuah `java.net.NetworkInterface` sebagai nilai: nama dan nama tampilannya,
++       indeks, alamat perangkat keras (MAC), `InterfaceAddress` yang di-bind padanya, MTU, dan
++       apakah antarmuka itu aktif, loopback, point-to-point, mendukung multicast, atau virtual.
++       Objek pendamping mendaftar dan mencari antarmuka; setiap pemanggilan memunculkan
++       `NetworkInterface.Error` jika platform tidak dapat mendaftar atau memeriksanya.
+
+% 2 1 0 196f87d8f0f8c04e001d97d20d4b3215
+
+% 3 1 0 0ee39dfcb239c64b0b866a87ef82497c
+
+% 4 1 0 0ae24295884c456e1688aef3cda2c7e1
+
+% 0 1 0 1c52e7b4fd2f352b1de45685987d99b5
+
+% 0 1 0 1df1a2ab201475c21b70a8537b9c4dc7
+
+% 0 1 0 05cb229c54c0b2501c2c21d87c00e052
+
+% 1 1 0 059f079f8ea7e64a0e837eed02d41f91
+
+% 0 1 0 1a41a5c76ff61d320df3c39074588601
+
+% 0 1 0 104a7d0b4aecc50f12135065d904fb11
+
+@ 0 6 0 0446edfa5ab6e29a046700f6a566cb5b
++   entry .showable   menampilkan antarmuka sebagai namanya
++   entry .all   setiap antarmuka yang dilaporkan platform, dalam urutan platform
++   entry .byName   antarmuka dengan nama seperti `eth0`, atau `Unset`
++   entry .byIndex   antarmuka dengan sebuah indeks platform, atau `Unset`
++   entry .byAddress   antarmuka tempat sebuah alamat IP di-bind, atau `Unset`
++   entry .Error   dimunculkan ketika platform tidak dapat mendaftar atau memeriksa antarmukanya
+
+% 1 1 0 138f1db285df4b881402f3d54f982167
+
+@ 0 3 0 1db7a6e96562155001b1a67cb94c4708
++         Galat `↯/s.100.6`: _the network interface could not be read because `reason`_, yang
++         membungkus pesan galat socket.
++     entry .Reason   alasan antarmuka-antarmuka itu tidak dapat dibaca
+
+% 1 1 0 1c1d1cdd003c4cb4188b4b4107710206
+
+@ 0 17 0 03e1f73dc9a004790d496cbe9341303f
++           `Enumeration(message)` ketika daftar antarmuka tidak dapat diperoleh, dan
++           `Inspection(name, message)` ketika detail satu antarmuka tidak dapat dibaca.
++       entry .communicable   menampilkan setiap alasan sebagai pesan
++     entry #reason   alasan antarmuka-antarmuka itu tidak dapat dibaca
++   entry #name   nama antarmuka, seperti `eth0` atau `lo0`
++   entry #displayName   nama deskriptif yang diberikan platform untuk antarmuka itu
++   entry #index   indeks yang diberikan platform untuk antarmuka itu
++   entry #hardware   alamat MAC, atau `Unset` untuk antarmuka yang tidak memilikinya
++   entry #addresses   alamat-alamat yang di-bind pada antarmuka, masing-masing dengan prefiks dan alamat broadcast-nya
++   entry #mtu   maximum transmission unit, dalam byte
++   entry #up   apakah antarmuka aktif dan berjalan
++   entry #loopback   apakah antarmuka adalah antarmuka loopback
++   entry #pointToPoint   apakah antarmuka adalah tautan point-to-point
++   entry #multicast   apakah antarmuka mendukung multicast
++   entry #virtual   apakah antarmuka adalah (sub-)antarmuka virtual
++   entry #ipv4   alamat-alamat IPv4 yang di-bind pada antarmuka
++   entry #ipv6   alamat-alamat IPv6 yang di-bind pada antarmuka
+
+@ 0 1 0 0333ec08429ddc4c08308a7e84321881
++ entry .InterfaceAddress   alamat yang di-bind pada antarmuka jaringan, beserta panjang prefiks dan alamat broadcast-nya
+
+% 1 1 0 13cc3e11f56d5b7410df499ce6247b26
+
+@ 0 5 0 119f80642c4278ae1f98fe538cb1112a
++       Salah satu `addresses` milik sebuah `NetworkInterface`: alamat itu sendiri (IPv4 atau
++       IPv6), panjang prefiks subnetnya, dan untuk IPv4, alamat broadcast-nya.
++   entry #address   alamatnya, IPv4 atau IPv6
++   entry #prefix   panjang prefiks subnet, dalam bit
++   entry #broadcast   alamat broadcast, atau `Unset` untuk alamat IPv6
+
+@ 0 1 0 1e01da636ae603af18be90a80767c9b0
++ entry .Internet   bukti akses jaringan, sebagai kapabilitas, yang dapat menyatakan bahwa jaringan tidak tersedia
+
+% 1 1 0 1dde47d93e8aa1cb06ac7c21fe6dc0d2
+
+@ 0 7 0 0a8e8bd478e543e51e429438cf128883
++       Sebuah `Internet` memuat satu fakta, `#online`, dan merupakan kapabilitas: metode yang
++       bergantung pada konektivitas menerimanya secara kontekstual, sehingga jangkauannya tampak
++       dalam signature-nya dan dalam capture set dari apa yang dikembalikannya. `Online` adalah
++       subtipe yang menegaskan bahwa jaringan *memang* tersedia, dan itulah yang biasanya diminta
++       metode-metode yang menjangkau jaringan; `Internet` yang mungkin offline diubah menjadi
++       subtipe itu dengan `#require` (yang memunculkan `Internet.Error` jika tidak) atau
++       `#appropriate` (yang menghasilkan `Unset` jika tidak). `internet(online)` menjalankan blok
++       dengan sebuah `Internet` dalam cakupan, dan `online` membaca fakta itu dari kapabilitas
++       yang berada dalam cakupan.
+
+% 2 1 0 075a23e51a76ec4808d735454e7f3522
+
+% 3 1 0 11765b3094df837016efd59ba5c0bf0e
+
+% 4 1 0 00dc87b40c6e220b1e2fe72a1096ecf5
+
+% 0 1 0 1b74f09a239842df0bd2cf23d3bac185
+
+% 0 1 0 07d3876f0b8de93805e1c70cf8f22a42
+
+% 0 1 0 0b155bd7fbc494b109968f9e7e4d68de
+
+% 0 1 0 1cc1e4249ecf7efc0c0e5ce5491250a3
+
+% 1 1 0 0857ff39090053f906e9bdff7fcdff3b
+
+@ 0 2 0 0b5f1235380ecc6908f21984f013e50a
++       Kapabilitas ini tidak bercakupan dan tahan lama: ia tidak membawa state, sehingga dapat
++       disimpan dan dipakai dari setiap tugas sekaligus, itulah juga sebabnya
++       `internetAccess.online` dapat berupa given.
+
+% 0 1 0 0a0ff4b06a52d95d1bd16031fdd175e9
+
+% 0 1 0 1ef0edcfd58a8b460026ca18d21ae078
+
+% 0 1 0 0e8327949d4c137c0db90f4036f585e9
+
+@ 0 1 0 01f4b56189bec38d1884b2c3663b0e80
++   entry .Error   dimunculkan ketika akses jaringan dibutuhkan tetapi tidak tersedia
+
+% 1 1 0 1d361ee4d90d5eb80170b78ee29e50a5
+
+@ 0 7 0 042e0df7cc1ef1491af5dd15d13f9008
++         Galat `↯/s.100.9`: _an Internet connection is not available_. Dimunculkan oleh
++         `Internet#require` pada `Internet` yang offline, dan oleh `internetAccess.offline` begitu
++         sebuah `Online` di-summon.
++   entry #online   apakah jaringan tersedia
++   entry #require   menjalankan blok yang membutuhkan `Online`, dengan memunculkan `Internet.Error` jika offline
++       Membutuhkan `Tactic[Internet.Error]`.
++   entry #appropriate   menjalankan blok yang membutuhkan `Online`, atau menghasilkan `Unset` jika offline
+
+@ 0 6 0 123842f8f9c02a3815a63402f456cf96
++ entry .Online   kapabilitas yang menegaskan bahwa jaringan tersedia
++     `Online` adalah `Internet` yang `online`-nya `true`: parameter kontekstual yang diterima
++     metode yang menjangkau jaringan (`(using Online)`), sehingga tidak ada yang dapat
++     menjangkau jaringan tanpa diberi kapabilitas itu. Kapabilitas ini diberikan oleh
++     `import internetAccess.online`, oleh `Internet#require` atau `Internet#appropriate`, atau
++     oleh objek pendampingnya, `Online`, yang juga merupakan instans untuk diberikan secara
++     eksplisit.
+
+% 2 1 0 031520116ddc41fa0299078fb6bdf140
+
+% 3 1 0 1e7edf8a85457e4c01b3d47b2ab48553
+
+% 0 1 0 11638efeb008c55609d015e26792ca37
+
+% 0 1 0 1ea562b633bdf8221e198d2771dc7029
+
+% 0 1 0 1709d120de5eb56803b08094b7b0c1d3
+
+% 1 1 0 1e0f20b11ee9509d121b4840474e204e
+
+@ 0 5 0 1d0c6ac2712f14ab0c75b64ca5a2ff14
++ entry .internet   `internet(online)(block)`: menjalankan blok dengan sebuah `Internet` dalam cakupan
++     `internet(true)` memberikan `Internet` yang online, dan `internet(false)` yang tidak,
++     kepada blok itu, yang kodenya kemudian dapat memanggil `online`, atau `Internet#require`
++     dan `Internet#appropriate` untuk memperoleh `Online`. Tes yang tidak boleh menjangkau
++     jaringan menjalankan kodenya di bawah `internet(false)`.
+
+@ 0 3 0 0cf2d7b91751f3b310d7808585d8efd0
++ entry .online   apakah `Internet` yang berada dalam cakupan menyatakan bahwa jaringan tersedia
++     Membaca `Internet#online` dari `Internet` kontekstual; membutuhkan satu dalam cakupan,
++     seperti yang disediakan `internet(…)`.
+
+@ 0 1 0 1dcebfeae8e82c4513e6100daa511c23
++ entry .internetAccess   dua kebijakan untuk akses jaringan, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 090712c91e348bae182f4a4fb5107f49
+
+@ 0 3 0 09828200ded475701452373cb9776ab8
++       Boleh tidaknya kode menjangkau jaringan ditentukan oleh ada tidaknya `Online` dalam
++       cakupan, dan pilihan itu sengaja tidak pernah implisit: `import soundness.*` tidak membawa
++       masuk satu pun dari keduanya, dan sebuah program mengimpor salah satunya berdasarkan nama.
+
+% 2 1 0 04d004e0902f279c118f6d67493b8605
+
+% 3 1 0 086a29f014306e1f1086c56e41516453
+
+% 0 1 0 1884f26bf28188a80dd0c391c47df8c6
+
+% 1 1 0 0d89d1606c94ba231e737fda57594f4d
+
+@ 0 9 0 17a844fc723fe88f1bdba285c4dcc140
++       `online` memberikan kapabilitas itu di mana pun ia diimpor; `offline` membuat setiap
++       upaya memakainya memunculkan `Internet.Error`, yang merupakan cara sebuah program (atau
++       sebuah tes) membuktikan bahwa suatu jalur kode tidak menjangkau jaringan.
++   entry .online   memberikan `Online`: jaringan tersedia
++       Given inline, sehingga setiap summon menghasilkan `Online` baru alih-alih berbagi field
++       statis.
++   entry .offline   menolak `Online`: men-summon-nya memunculkan `Internet.Error`
++       Membutuhkan `Tactic[Internet.Error]`, yang dimunculkan saat sebuah `Online` diminta,
++       sebelum pemanggilan jaringan apa pun dicoba.
+
+@ 0 1 0 09ccb02845e4b14607a8718d7fe2a786
++ entry .Url   URL: skema, authority opsional, lokasi, serta kueri dan fragmen opsional
+
+% 1 1 0 117c12110a8afb7b0b5eb5625ab4a265
+
+@ 0 8 0 16609b3782b78b1f1bb3afbc0138d7b0
++       Sebuah `Url[scheme]` ditulis `url"https://example.com/path"` (diperiksa saat kode
++       dikompilasi) atau didekode dari teks dengan `as[HttpUrl]` atau `as[Url[Label]]`, yang
++       memunculkan `Url.Error` ketika teks bukan URL. Parameter tipenya adalah skema sebagai
++       tipe literal: `HttpUrl` adalah `Url["https" | "http"]`, dan `url"ftp://…"` adalah
++       `Url["ftp"]`, sehingga fungsi yang menerima `HttpUrl` tidak dapat diberi URL `mailto:`.
++       Bagian-bagiannya bertipe: `#scheme` adalah `Scheme`, `#authority` sebuah `Authority`
++       (info pengguna, `Host`, dan port), `#location` teks path, dan `#query` serta `#fragment`
++       adalah `Optional[Text]`, yang tidak ada ketika URL tidak memiliki `?` atau `#`.
+
+% 2 1 0 17303a0b1a31acd7069e74629b67c163
+
+% 3 1 0 1eef51d2e476878d11a00ca7edde6b3a
+
+@ 0 1 0 13c8c92566d4517e064a9b659758dbc0
++         label URL yang dibangun dari bagian-bagiannya
+
+% 1 1 0 119d8c9aee91537c0d146321b359aa17
+
+% 2 1 0 0f89452b45634c4e16ada5ed55d400c8
+
+% 3 1 0 09ef67d2c50da3561431efeeaf967cff
+
+% 5 1 0 0d3a54cfcc1a4b6e15a86c2bb418bc16
+
+% 0 1 0 12da7bcf8728b2820b8487a93054e40c
+
+% 0 1 0 0c029ee5dbf78e001e778351c8c8b258
+
+% 1 1 0 0ea7213b960c7e6908c8bd726204f4a7
+
+@ 0 1 0 1f08e1449b02a63315c9f734dc41c799
++         label Dengan kueri dan fragmen
+
+% 1 1 0 15830c1aa81696860d3838c0977359fd
+
+% 2 1 0 1aa7c79b5bd9ee66090f64bf4b7323cf
+
+% 3 1 0 045d966a34da3ae517e1406abe6440d9
+
+% 5 1 0 0089faf840b71ae517ae8443025717ec
+
+% 0 1 0 18e88f9523806e6a1ff26f34208df35d
+
+% 0 1 0 10c79dd5eabe82530ac5806664e053db
+
+% 1 1 0 0c5cdc78420805271bb9a057fb8ffd3c
+
+@ 0 1 0 13aeff8ba3a6152900acd10907c05291
++         label URL yang sama ditulis sebagai literal, lalu dibaca kembali
+
+% 1 1 0 19f9d40441af89590544a0c5c3a40cc9
+
+% 2 1 0 1c875af11968887b040a6884c67319e9
+
+% 3 1 0 1073d2fafde1f1ba070febc25c7663d7
+
+% 0 1 0 10da65b51b91f7f91d49b17760fffe1b
+
+% 0 1 0 0e6e3a6f809eddf215b93d0d95af34df
+
+% 0 1 0 1d4a1fccee04771e0054c720c6bbde1a
+
+% 0 1 0 154a24af8eb393ee04045dcb084943af
+
+% 0 1 0 0b8e1682c3fcaccb142a506f119eeef0
+
+% 1 1 0 158240196cf0715b0a4db908b76385d5
+
+% 2 1 0 1e1dcc5beca90adf1ae3275c074ce330
+
+@ 0 8 0 1c21b33aef05060e06aab4e94f82bc05
++       Sebuah URL adalah `Root` dari plane `Www`, yang darinya sebuah `Path on Www` diturunkan
++       dengan pemisah `/` milik web dan percent-encoding. Authority dibaca secara ketat: hostname
++       atau alamat IPv6 yang salah adalah `Url.Error` dengan alasan `BadHostname` atau `BadIpv6`,
++       dan port harus berupa bilangan dalam 0–65535. URL tanpa `//` setelah skemanya (`mailto:`,
++       `urn:`, `tel:`) tidak memiliki authority dan seluruh sisanya adalah lokasi. Hanya
++       `HttpUrl` yang `Abstractable across Urls`, yaitu cara pustaka lain menerimanya sebagai
++       "tipe URL apa pun"; `urlInterfaces.soundnessUrl` menamainya sebagai perwakilan domain itu.
+
+% 0 1 0 03414de803b00cec02b8b2fcad1282bf
+
+% 0 1 0 080ad9772d8dec2e03304c3b8b859928
+
+% 0 1 0 08295236594eecbb0cd92a795fa831be
+
+% 0 1 0 079feb990919859b13864ebd78739663
+
+% 0 1 0 0c2d7d437e3526d30ca06500440ee999
+
+% 0 1 0 140a054fa6ce78b71462d0f3ab0def5c
+
+@ 0 17 0 179f882e8b91f9820ec3df3a164ad561
++   entry .abstractable   sebuah `HttpUrl` sebagai teks dari domain `Urls` milik anticipation
++   entry .showable   menampilkan URL sebagai `scheme:` lalu `//authority`, lokasi, `?query`, dan `#fragment`
++   entry .encodable   mengodekan URL sebagai teksnya
++   entry .inspectable   tampilan debug, teks URL kanonis
++       `Url` adalah kelas biasa, bukan case class, sehingga tanpa ini inspeksinya akan berupa
++       `toString`-nya; teks URL memperlihatkan setiap bagian yang dibawa tipe itu.
++   entry .decodable   membaca `Url[scheme]` dari teks, dengan memunculkan `Url.Error` jika teks itu bukan URL
++       Membutuhkan `Tactic[Url.Error]`; given itu meng-capture-nya. Skema adalah segala sesuatu
++       sebelum `:` pertama (jika tidak ada, `Expected(Colon)` dimunculkan); jika diikuti `//`,
++       authority berlanjut sampai `/`, `?`, atau `#` berikutnya dan didekode sebagai
++       `Authority`; kemudian lokasi, kueri, dan fragmen dipisahkan pada `?` pertama dan `#`
++       pertama sesudahnya. Parameter tipe skema tidak diperiksa terhadap teks:
++       `t"ftp://x".as[HttpUrl]` berhasil, jadi gunakan `Url[Label]` untuk teks dengan skema apa
++       pun dan periksa `scheme` di tempat yang penting.
++   entry .instantiable   membuat `HttpUrl` dari teks, untuk domain `Urls` milik anticipation
++       Given `Instantiable across Urls from Text`, yang membutuhkan `Tactic[Url.Error]`;
++       `urlInterfaces.soundnessUrl` adalah instans yang sama dengan nama.
++   entry .Error   dimunculkan ketika teks bukan URL yang valid
+
+% 1 1 0 02587b38bdecea1508cc9a85b8b1f3b8
+
+@ 0 10 0 0f9bc4e9c6a697ba151bb29f370c2ea3
++         Galat `↯/s.100.8`: _the URL `text` is not valid: `reason` at `offset`_. Dimunculkan
++         oleh `as[HttpUrl]`, oleh `as[Authority]`, dan sebagai galat kompilasi oleh `url"…"`.
++         `#offset` adalah posisi dalam teks tempat kesalahan ditemukan.
++     entry .communicable   menampilkan setiap alasan sebagai pesan
++     entry .Reason   alasan sebuah URL ditolak
++         `Expected(expectation)` untuk karakter atau bagian yang tidak berada di tempat
++         semestinya; `BadHostname(hostname, reason)` yang membungkus `Hostname.Error.Reason` dari
++         host yang salah; dan `BadIpv6(reason)` yang membungkus `IpAddress.Error.Reason` dari
++         alamat dalam kurung siku yang salah.
++     entry .Expectation   apa yang diharapkan parser ketika gagal
+
+% 1 1 0 0bec5dc8784e92591fba536ed4c6c162
+
+@ 0 8 0 04e2a6310779c2ee10b1adfb85292849
++           `Colon` (tidak ada pemisah skema), `More` (teks berakhir terlalu dini, seperti setelah
++           `[` tanpa `]`), `LowerCaseLetter`, `PortRange` (nomor port di luar 0–65535), dan
++           `Number` (port yang bukan bilangan).
++       entry .communicable   menampilkan setiap ekspektasi sebagai frasa
++     entry #text   teks yang didekode
++     entry #offset   lokasi dalam teks tempat kesalahan ditemukan
++     entry #reason   alasan teks itu ditolak
++   entry .Fragment   nilai yang disubstitusikan ke dalam interpolator `url"…"`, dan cara ia di-splice
+
+% 1 1 0 1ae91f23a8fa2d581b7fc6f0e2fd5269
+
+@ 0 6 0 0d9a232844e62d221775fa2f876e6485
++         Tipe `Insertion` dari interpolator `url"…"`: setiap `$value` dalam literal dikonversi
++         menjadi `Fragment` oleh given `Substitution`, yang tiga di antaranya disediakan.
++         `Integral(value)` adalah `Int`, yang hanya boleh mengikuti `:` dan menjadi port;
++         `Textual(value)` adalah teks, yang di-URL-encode di tempat ia di-splice; dan
++         `RawTextual(value)` adalah teks yang di-splice apa adanya, tanpa pengodean (tidak ada
++         substitusi bawaan yang menghasilkannya).
+
+% 2 1 0 072331ab06928f81106761776aee2a3c
+
+% 3 1 0 104781e6d07f5f751d3c5fdeca95d4bd
+
+% 0 1 0 0f5489f225ee6a910d9c30162836aa89
+
+% 0 1 0 1b1a9b566a4bdfdc0279869ffb5508c8
+
+% 0 1 0 00547552ceb7a5340f87d6c41e888621
+
+% 1 1 0 121648d63cdb08cd0525274357630cfa
+
+@ 0 16 0 0a7efbb3a9ca97c6089bf6b8e39552f5
++     entry .apply   membungkus teks sebagai fragmen `Textual`, atau `Int` sebagai fragmen `Integral`
++     entry .text   menyubstitusikan `Text` ke dalam URL, dalam bentuk terkode
++     entry .int   menyubstitusikan `Int` ke dalam URL sebagai nomor port, setelah `:`
++     entry .encodable   menyubstitusikan nilai `Encodable in Text` apa pun ke dalam URL, dalam bentuk terkode
++   entry #origin   skema dan authority bersama-sama, sebagai `Origin`
++   entry #location   bagian path, sebagai teks, diawali `/` jika ada authority
++   entry #query   teks setelah `?`, atau `Unset`
++   entry #fragment   teks setelah `#`, atau `Unset`
++   entry #Plane   plane tempat path URL berada: `Www`
++   entry #Topic   topik root path, `Zero`
++   entry #scheme   skema, bertipe sesuai parameter skema URL
++   entry #authority   authority — info pengguna, host, dan port — atau `Unset` untuk URL tanpa `//`
++   entry #requestTarget   lokasi dan kueri bersama-sama, sebagaimana dibawa baris permintaan HTTP
++   entry #host   host dari authority, atau `Unset`
++   entry #path   lokasi sebagai `Path on Www`, dengan setiap segmen di-percent-decode
++       Dekode tidak dapat gagal: root sebuah path web adalah `/` di awal, ada ataupun tidak.
+
+@ 0 5 0 1ca3646c6c98070e0642bcf9f7a8f627
++ entry .HttpUrl   `Url["https" | "http"]`: URL yang skemanya salah satu dari dua skema web
++     Tipe yang diterima klien web dan dihasilkan oleh `url"https://…"` dan `url"http://…"`. Hanya
++     tipe ini yang memiliki `Url.abstractable` dan `Url.instantiable`, sehingga inilah tipe URL
++     yang dimaksud pustaka lain dengan "sebuah URL" melalui domain `Urls` milik anticipation.
++     Mendekode teks dengan `as[HttpUrl]` tidak memeriksa skema terhadap tipe.
+
+@ 0 8 0 0f3141028b8ed1ab1699e9bbb4afc0bb
++ entry .url   interpolator `url"…"`: URL yang diperiksa saat kode dikompilasi, dengan substitusi bertipe
++     `url"https://example.com/path"` adalah `Url["https"]` (jadi sebuah `HttpUrl`), dan literal
++     itu diurai saat kode dikompilasi, sehingga literal yang cacat adalah galat kompilasi. Setiap
++     `$value` di-splice oleh given `Substitution[Url.Fragment, …]`: `Int` setelah `:` menjadi
++     port, dan `Text` atau nilai `Encodable in Text` apa pun di-URL-encode (`t"Hello world!"`
++     menjadi `Hello+world%21`). Literal diperiksa dengan nilai placeholder saat kompilasi dan
++     diurai lagi dengan nilai sebenarnya pada waktu eksekusi; nilai waktu eksekusi yang membuat
++     URL tidak valid melempar eksepsi, karena literal yang sudah diperiksa tidak dapat
++     dilaporkan sebagai galat bertipe.
+
+% 2 1 0 0b26e67463f3996b154405b32ac424b4
+
+% 3 1 0 070177833b4f2f7a15bbd820c4924967
+
+% 0 1 0 0c801c29ebe176f519a87c4f9bdd66a1
+
+% 0 1 0 1c629801f2d8b1a3137e55bf36cafced
+
+% 0 1 0 19498f80b2ca21bb178b5c5d9b470243
+
+% 1 1 0 0cfe71f951ca3881054f017f38f6be4f
+
+@ 0 2 0 18f1d52460a9f5b6033e83807427d1bf
++     Tipe hasilnya membawa skema sebagai tipe literal, yang dibaca dari teks sebelum `:`
++     pertama. Dideklarasikan di `urticose.url`.
+
+@ 0 1 0 02b415cbef46ef18028df36db8b109e0
++ entry .Scheme   skema URL, sebagai `Scheme[scheme](name)` dengan nama yang juga berupa tipe literal
+
+% 1 1 0 1ec8f19be953e6b50b1f8bc025b73ea0
+
+@ 0 8 0 1b677b99c6e8acb00e30c5bc1c96fe16
++       `Scheme.Http` dan `Scheme.Https` adalah dua skema web; `Scheme(t"ftp")` membuat skema
++       lain apa pun. Parameter tipenya adalah nama skema sebagai tipe literal, yang merupakan cara
++       `Url` dan `HttpUrl` membawanya.
++   entry .showable   menampilkan skema sebagai namanya
++   entry .inspectable   tampilan debug dengan titik dua di akhir, `https:`, sebagaimana muncul dalam URL
++   entry .Http   skema `http`, sebuah `Scheme["http"]`
++   entry .Https   skema `https`, sebuah `Scheme["https"]`
++   entry #name   nama skema, sebagai teks
+
+@ 0 1 0 09703afc2389d97c00192f22f55f6423
++ entry .Authority   authority sebuah URL: info pengguna opsional, host, dan port opsional
+
+% 1 1 0 0e9b0689b480fbbb1810674b9ae6fc05
+
+@ 0 5 0 16549925efa9996d0cfdd11cf0472b47
++       Bagian URL di antara `//` dan path, yang dibuat dengan `Authority(host, userInfo, port)`
++       atau didekode dari teks dengan `as[Authority]`, yang memunculkan `Hostname.Error`,
++       `IpAddress.Error`, atau `Url.Error`: segala sesuatu sebelum `@` adalah info pengguna,
++       host-nya adalah hostname, alamat IPv4, atau alamat IPv6 dalam kurung siku, dan port
++       setelah `:` harus berupa bilangan dalam 0–65535.
+
+% 2 1 0 003c6a88ef67ba141f081fe8f862d48e
+
+% 3 1 0 15f71fa9e91909180c80fc1225d00c8b
+
+% 4 1 0 1d49ce85fc3f3a4907cda77cf0d36fa6
+
+% 0 1 0 15c896d8fd1510980585a6c6bbf97f2a
+
+% 0 1 0 151c9b6174530d72170f6b0d8e5d3f30
+
+% 0 1 0 09ad1119ee2d02dc1a90dafa75da9da8
+
+% 0 1 0 0f153e2d516387c31d44ca0551bf4376
+
+% 1 1 0 13279cf576a8ed5e04f8d7f1f17adb40
+
+% 1 1 0 0b886395949a442011f11c6717f0f2f6
+
+% 1 1 0 1b9d49fa497d66da171cb72ed3d0199e
+
+@ 0 9 0 0a8d47934d119bf61b2887492c9138e8
++   entry .showable   menampilkan authority sebagai `userInfo@host:port`, setiap bagian hanya jika ada
++   entry .inspectable   tampilan debug yang diawali `//`: `//user@example.com:8080`
++       Prefiks itu menyatakan bagian URL mana nilai tersebut, dan mencegahnya dikira hostname
++       polos.
++   entry .decodable   membaca authority dari teks, dengan memunculkan `Hostname.Error`, `IpAddress.Error`, atau `Url.Error`
++       Membutuhkan `Tactic` untuk masing-masing dari ketiganya; given itu meng-capture-nya.
++   entry #host   host: `Hostname`, `Ipv4`, atau `Ipv6`
++   entry #userInfo   teks sebelum `@`, atau `Unset`
++   entry #port   nomor port, atau `Unset`
+
+@ 0 1 0 04414d1796787ac006ef5931296d0694
++ entry .Origin   skema dan authority sebuah URL bersama-sama, dalam arti kata itu bagi peramban web
+
+% 1 1 0 131a86e1ada98a801583b5c4b6e9c435
+
+@ 0 4 0 00232d9a616a2f4b01676efd6586eb02
++       `Origin(scheme, authority)` adalah yang diterima `Url` sebagai parameter pertamanya:
++       skema, yang bertipe sesuai nama literalnya, dan authority, yang `Unset` untuk URL tanpa
++       `//`.
++   entry #scheme   skema
++   entry #authority   authority, atau `Unset`
+
+@ 0 1 0 04d4bc3d1c3a6f3f0f8bafd6f5885d67
++ entry .Www   plane path URL: dipisahkan `/`, ber-percent-encoding, berakar di `/`
+
+% 1 1 0 13ad00d4401ae39c1b8cc015fef3738f
+
+@ 0 6 0 1f2e738dc38c74ef0dcaee5daf5368bd
++       Trait sealed yang dipakai sebagai tipe plane dari `Path on Www`, yang dikembalikan
++       `Url#path` dan diperpanjang oleh `url / "segment"`. Objek pendampingnya memuat
++       `Filesystem` untuk web — bernama `World Wide Web`, dengan pemisah `/`, dengan `.` dan `..`
++       sebagai segmen diri dan induk, dan percent-encoding sebagai mekanisme escape-nya —
++       beserta given-given root: root-nya adalah `%`, dikodekan sebagai `/`, dan dekodenya tidak
++       dapat gagal, karena `/` di awal path web dibaca sebagai root, ada ataupun tidak.
+
+% 1 1 0 0ba392ed80a52b5305354064a24d5ff0
+
+@ 0 8 0 079679c7cf1981751fd43596b3bdb01a
++   entry .submissible   memungkinkan `%` menjadi root tempat path web diturunkan
++   entry .admissible   memungkinkan segmen `Text` ditambahkan ke path web
++   entry .admissible2   memungkinkan segmen literal `String` ditambahkan ke path web
++   entry .radical   mengodekan root web `%` sebagai `/`
++   entry .eradicable   membaca root web dari teks: `/` di awal jika ada, jika tidak, tidak ada apa-apa
++       Murni, sehingga sebuah `Path on Www` didekode tanpa taktik.
++   entry .filesystem   web sebagai `Filesystem`: dipisahkan `/`, dengan `.` dan `..`, ber-percent-encoding
++       Bukan filesystem ber-root tunggal: sebuah path di web dapat bersifat relatif.
+
+@ 0 4 0 193c2b783ae58e7b107494b589a0f380
++ entry .UrlPalette   warna-warna yang dibutuhkan URL bergaya: sebuah `Palette` dalam sRGB dengan warna `link`
++     Penghalusan dari `Palette` milik `escapade`, `Palette { type Form = Srgb; def link: Color in
++     Srgb }`, yang diterima `teletypeables.urlTeletype` secara kontekstual untuk mewarnai URL.
++     Dideklarasikan di `urticose.ansi`.
+
+% 2 1 0 1c6f0b993d6338091bc8082baefaeb42
+
+% 3 1 0 12b34008d72bc5b31ba1ebda2dad033e
+
+% 0 1 0 069597896e96e4de1bdf0bcebdaf9ca8
+
+% 0 1 0 045552636ab390d117494ddfc8a2cba6
+
+% 0 1 0 0a6456c0b2fcca4b02f1660cd5dd6ab5
+
+% 0 1 0 00d17034d10f3ded0d511e6670714786
+
+% 0 1 0 196cdaa3180a0126098eddeda309ccea
+
+% 1 1 0 09c3b8860d669de918dfcc140f25bdc3
+
+@ 0 1 0 19c0e2cd0921b7930aa6a8d25676e979
++ entry .teletypeables   tampilan terminal untuk URL, given yang diimpor berdasarkan nama
+
+% 1 1 0 13649770d0bcc4cd1461cab0ddec77d6
+
+@ 0 4 0 05b9d6529c44c948021910373a5149a2
++       Sebuah `Teletypeable` menyatakan cara sebuah nilai ditampilkan dalam string teletype
++       `e"…"`; paket ini memuat satu-satunya instans urticose, untuk URL. Paket ini diimpor
++       berdasarkan nama, karena `import soundness.*` tidak membawa masuk given apa pun dari sebuah
++       paket, dan paket ini bergabung dengan paket `teletypeables` dari setiap pustaka lain di dalam payung.
+
+% 2 1 0 14a2688a3fe66f7705dce678aecc95f5
+
+% 3 1 0 1eb86a40f2182d131bd29c02a7a81e70
+
+% 0 1 0 155c937194faaeb1036d7e780e4d5d55
+
+% 1 1 0 1a681ad1a890b4640ec3a3b4dabbbaca
+
+@ 0 6 0 0ca3e48eb852307716b41b40bc7b0d26
++       Tanpa impor itu, URL tetap ditampilkan dalam string `e"…"`, melalui fallback escapade
++       untuk tipe `Showable` apa pun, tetapi tanpa gaya: impor yang hilang menurun secara diam-diam
++       alih-alih gagal dikompilasi. Dideklarasikan di `urticose.ansi`.
++   entry .urlTeletype   menampilkan `Url` bergaris bawah, dalam warna `link` dari palet
++       Membutuhkan given `UrlPalette` dalam cakupan untuk warnanya. Teks polos dari tampilan itu
++       adalah bentuk tampilan URL.
+
+@ 0 1 0 0225ac91f200eb19108d75a4bc071413
++ entry .Dns   kosakata DNS dari RFC 1035: nama, tipe rekaman, pertanyaan, rekaman, pesan, dan bentuk transmisinya
+
+% 1 1 0 10258dd6bf255832096c0ff758db8424
+
+@ 0 8 0 1e5cb244f3a5cffe029facab4f8d6d41
++       `Dns` adalah rumah DNS bertipe, di dalam set sumber `urticose.dns`. Sebuah `Dns.Name`
++       adalah list label yang dapat memuat UTF-8 apa pun — termasuk titik dan spasi, yang
++       diandalkan instans layanan DNS-SD (`Hamlet's Printer._ipp._tcp.local`) — yang ditulis
++       `dns"…"` atau diurai dari bentuk presentasi, dan dibandingkan dengan huruf ASCII yang
++       disamakan besar-kecilnya, sebagaimana DNS membandingkan nama. Sebuah `Dns.Question`
++       menanyakan `Dns.Type` rekaman pada sebuah nama; sebuah `Dns.Record` memuat nama, TTL,
++       dan data bertipe, salah satu case `Dns.Rdata` atas alamat-alamat milik urticose sendiri
++       (`A(ipv4)`, `Aaaa(ipv6)`, `Ptr`, `Srv`, `Txt`, …) atau `Unknown` yang membawa byte-nya;
++       dan sebuah `Dns.Message` membawa pertanyaan dan rekaman beserta `Dns.Flags`-nya.
+
+% 2 1 0 1163b6cc620f99c20242fa0432ee9d92
+
+% 3 1 0 0140b848f5350fa205f1a1710377ac03
+
+% 4 1 0 00698d4ad6919c47153ca3ff9fbc45ea
+
+% 0 1 0 0ee01d5e348d9e761ac3e68e46edeb58
+
+% 0 1 0 044549e1d0ba61d308ef591b7ef07610
+
+% 0 1 0 10e6eab39c1b889f01a9667be7cd2664
+
+% 0 1 0 04e2447db936cd2a1575d0bf1e4c40fe
+
+% 0 1 0 0e158407a53e3b020358dd298c791d5b
+
+% 1 1 0 0e1f995d38e9377d1e9f9138cee07180
+
+@ 0 8 0 16a034e06cc098250a53fc14df669ec9
++       Pesan dikodekan ke dan didekode dari `Data` dengan `in[Data]` dan `as[Dns.Message]`:
++       penulisan memadatkan nama pemilik dan nama-nama di dalam tipe-tipe yang terkenal, dan
++       bersifat total, karena batas panjang dijaga oleh `Name` dan `Rdata.Txt` sejak konstruksi;
++       pembacaan bersifat ketat, mengikuti pointer kompresi hanya ke belakang, dan memunculkan
++       `Dns.Error` untuk apa pun yang cacat. mDNS (RFC 6762) menambahkan dua bit yang muncul
++       sebagai field biasa dengan default `false`: `unicast` milik pertanyaan dan `flush` milik
++       rekaman. Bertukar pesan dengan nameserver adalah tugas `coaxial.dns`; `Dns.resolve`
++       menjangkau resolver platform.
+
+% 0 1 0 1503b3ef14475d6200d19a6974d27214
+
+% 1 1 0 0abe6f01c23add201a4ba70f7f5a34a8
+
+% 1 1 0 02da05ddeb63d75a1d78adccdd5aa014
+
+% 1 1 0 0fe78053b4ec69370ce8d476d6c96c69
+
+@ 0 1 0 0e77b55cd593ac6802f62f65911086ed
++   entry .Name   nama DNS: label-label yang dapat memuat UTF-8 apa pun, dibandingkan dengan huruf ASCII yang disamakan besar-kecilnya
+
+% 1 1 0 195c36fded3742b61e1358ac5845c38f
+
+@ 0 7 0 0d3728297d4c400d03f40d0e8d9d91a1
++         Sebuah `Name` dibuat dengan `Dns.Name(t"_fury", t"_tcp", t"local")` (label diambil apa
++         adanya, sehingga sebuah label dapat memuat titik), dengan `dns"_fury._tcp.local"`
++         (bentuk presentasi, diperiksa saat kode dikompilasi), dari sebuah `Hostname`, atau
++         dengan mengurai bentuk presentasi melalui `as[Dns.Name]`, dengan `\.` dan `\\` sebagai
++         escape untuk titik atau backslash, `\DDD` sebagai kode karakter desimal, dan titik di
++         akhir ditoleransi. Batas-batasnya — 63 oktet untuk satu label, 255 untuk nama — diperiksa
++         saat konstruksi dan komposisi, dengan memunculkan `Dns.Error`, sehingga mengodekan sebuah
++         nama tidak dapat gagal.
+
+% 2 1 0 1315a02dd72375f3163dff7e5eb511dd
+
+% 3 1 0 0c3a5f1bd68598651b547fe7a8dfeba5
+
+% 4 1 0 0bf0eaa370fbfd980f8bc87d9ea08c4e
+
+% 0 1 0 1247459a81d4098917fa3a05c47b9cd3
+
+% 0 1 0 08888966fbc035f9122e62ea8ab27fb4
+
+% 0 1 0 1aeb5037e2a6703117492d7fd04856fa
+
+% 0 1 0 0cc81b9d096683821eda5ac36d4576b5
+
+% 0 1 0 032f29185a69de5d1e4a8d2bc8be852d
+
+% 0 1 0 0de6ff0c4de199900b2793e26c0ba8ca
+
+% 1 1 0 1f0f328af24a6b38170fc810fb8c815c
+
+@ 0 1 0 0b121afab5fa45661d076a30ea3a8012
++         `hashCode` menyamakan besar-kecil huruf sebagaimana `equals`, sehingga nama dapat menjadi
++         kunci sebuah `Map`.
+
+% 0 1 0 0ab9f646506f67be18bb88453eb41dd5
+
+% 0 1 0 1bca87e08283c64609955c0e6e40068e
+
+% 0 1 0 06ebfae6847df8880d99d69b40aa0931
+
+@ 0 26 0 1fa39a45eca7ef9617cea4550f641ed6
++     entry .Root   nama root, tanpa label, ditampilkan sebagai `.`
++     entry .local   nama `local`, domain mDNS
++     entry .apply   nama dari label-label yang diambil apa adanya, atau dari sebuah `Hostname`
++         `Dns.Name(labels*)` memunculkan `Dns.Error` untuk label kosong (`EmptyLabel`), label
++         lebih dari 63 oktet (`LongLabel`), atau nama lebih dari 255 (`LongName`);
++         `Dns.Name(hostname)` tidak dapat gagal, karena label-label hostname sudah memenuhi batas.
++     entry .toExpr   mengangkat nama ke dalam ekspresi ber-quote, untuk makro yang membangunnya
++     entry .fold   mengubah huruf ASCII sebuah label menjadi huruf kecil, sebagaimana DNS membandingkannya
++         Hanya huruf ASCII yang diubah (RFC 4343); setiap karakter lain dibandingkan persis. Ini
++         juga perbandingan yang diterapkan DNS-SD pada kunci TXT.
++     entry .parse   membaca nama dari bentuk presentasi, dengan memunculkan `Dns.Error`
++         `.` atau teks kosong adalah root; selain itu, label-label yang dipisahkan titik, dengan
++         escape `\.`, `\\`, dan `\DDD`; escape yang cacat adalah `BadEscape`, dan batas-batasnya
++         berlaku.
++     entry .showable   menampilkan nama dalam bentuk presentasi, dengan meng-escape ulang titik dan backslash di dalam label
++         Root ditampilkan sebagai `.`; nama lain apa pun tanpa titik di akhir.
++     entry .inspectable   tampilan debug, sama dengan bentuk yang ditampilkan
++     entry .encodable   mengodekan nama sebagai bentuk presentasinya
++     entry .decodable   membaca nama dari bentuk presentasi, dengan memunculkan `Dns.Error`
++         Membutuhkan `Tactic[Dns.Error]`; given itu meng-capture-nya.
++     entry #labels   label-label, yang paling kiri lebih dulu, dengan huruf besar-kecil seperti saat ditulis
++     entry #+   `name + suffix`: label-label dari keduanya, dengan memunculkan `Dns.Error` jika hasilnya melebihi 255 oktet
++     entry #prefix   nama dengan satu label tambahan di depan, dengan memunculkan `Dns.Error` jika terlalu panjang
++     entry #parent   nama dengan label pertamanya dibuang, atau `Unset` untuk root
++     entry #endsWith   apakah sebuah nama diakhiri label-label nama lain, dengan besar-kecil huruf disamakan
++     entry #octets   panjang dalam transmisi, tanpa kompresi: setiap label beserta byte panjangnya, ditambah terminator
++   entry .Type   tipe rekaman menurut nomor, dengan tipe-tipe yang terkenal sebagai nilai
+
+% 1 1 0 1b81465c1213d55a17d3f5b3930c2632
+
+@ 0 19 0 01e10a52a5b59c4215b641377d16a80e
++         `Dns.Type(number)` membungkus nomor apa pun; `A`, `Ns`, `Cname`, `Soa`, `Ptr`, `Mx`,
++         `Txt`, `Aaaa`, `Srv`, `Opt`, `Nsec`, dan `Any` adalah tipe yang dikenali. Sebuah tipe
++         ditampilkan sebagai mnemoniknya, atau sebagai `TYPE99` (RFC 3597) untuk nomor yang tidak
++         dikenal.
++     entry .A   tipe 1: alamat IPv4
++     entry .Ns   tipe 2: nameserver
++     entry .Cname   tipe 5: nama kanonis
++     entry .Soa   tipe 6: awal otoritas (start of authority)
++     entry .Ptr   tipe 12: pointer
++     entry .Mx   tipe 15: pertukaran surat (mail exchange)
++     entry .Txt   tipe 16: string teks
++     entry .Aaaa   tipe 28: alamat IPv6
++     entry .Srv   tipe 33: lokasi layanan
++     entry .Opt   tipe 41: pseudo-rekaman EDNS(0)
++     entry .Nsec   tipe 47: next secure, sebagaimana dipakai mDNS
++     entry .Any   tipe 255: tipe apa pun, dalam pertanyaan
++     entry .showable   menampilkan tipe sebagai mnemoniknya, atau `TYPE1234` untuk nomor yang tidak dikenal
++     entry .inspectable   tampilan debug, sama dengan bentuk yang ditampilkan
++     entry #number   nomor tipe dalam transmisi
++   entry .NetClass   kelas sebuah rekaman: `Internet`, `Any`, atau nomor apa pun
+
+% 1 1 0 15dad3d2aea1ef651495dfb74c7fab7d
+
+@ 0 9 0 18fe1647efc80236139469a49126ecb5
++         Field kelas tanpa bit teratasnya, yang dalam transmisi merupakan flag mDNS alih-alih
++         bagian dari kelas — kecuali dalam rekaman `OPT`, yang field kelasnya adalah ukuran
++         payload UDP pengirim (`Record#udpPayload`). Ditampilkan sebagai `IN`, `ANY`, atau
++         `CLASS123`.
++     entry .Internet   kelas 1, `IN`
++     entry .Any   kelas 255, dalam pertanyaan
++     entry .showable   menampilkan kelas sebagai `IN`, `ANY`, atau `CLASS123`
++     entry .inspectable   tampilan debug, sama dengan bentuk yang ditampilkan
++     entry #number   nomor kelas dalam transmisi
++   entry .Opcode   operasi sebuah pesan: `Query`, `Notify`, `Update`, atau nomor apa pun
+
+% 1 1 0 0a4fcddccc43c8e006d7a8775e92c75b
+
+@ 0 3 0 1961654777ab88490a917093d5792d12
++         Bagian dari `Flags`; opcode sebuah kueri adalah `Query` kecuali diatur lain, dan respons
++         mengulang opcode kuerinya.
++     entry .Query   opcode 0, kueri standar
+
+% 0 1 0 06ab54fb3bb4d55a0a790e0d1b490809
+
+% 0 1 0 053cd322af3b345c11cb11301ee07809
+
+@ 0 2 0 13276ae771a05c210f8ee8be09ffb3f7
++     entry #number   nomor opcode dalam transmisi
++   entry .Rcode   kode respons: `NoError`, `NxDomain`, `ServFail`, …, atau nomor apa pun
+
+% 1 1 0 1f1f7445940a3d3a1f7181e2c562149c
+
+@ 0 12 0 16e09c044f7d588b19dd98bb4101ed4c
++         Empat bit terendah dari flag sebuah respons; `extendedRcode` milik rekaman `OPT` membawa
++         bit-bit tingginya. Ditampilkan sebagai `NOERROR`, `NXDOMAIN`, dan seterusnya, atau
++         `RCODE12` untuk nomor yang tidak dikenal.
++     entry .NoError   kode 0
++     entry .FormErr   kode 1: kueri tidak dapat ditafsirkan
++     entry .ServFail   kode 2: server gagal
++     entry .NxDomain   kode 3: nama tidak ada
++     entry .NotImp   kode 4: operasi tidak didukung
++     entry .Refused   kode 5: server menolak
++     entry .showable   menampilkan kode sebagai mnemoniknya, atau `RCODE12` untuk nomor yang tidak dikenal
++     entry #number   nomor kode dalam transmisi
++   entry .Question   pertanyaan dalam sebuah pesan: nama, tipe, dan kelas
+
+% 1 1 0 0809af055f76188f13824e998743f432
+
+@ 0 10 0 1ac93573bb6aba790e82746a27b1d110
++         `Dns.Question(name, rtype, netClass = NetClass.Internet, unicast = false)`. Field
++         `unicast` adalah bit "QU" milik mDNS (RFC 6762 §5.4), yang diatur ketika penanya menerima
++         respons unicast; bit ini ditulis sebagai bit teratas kelas dalam transmisi dan mati untuk
++         DNS biasa.
++     entry .showable   menampilkan pertanyaan sebagai `name class type`
++     entry #name   nama yang ditanyakan
++     entry #rtype   tipe rekaman yang diminta
++     entry #netClass   kelas, `Internet` kecuali diatur lain
++     entry #unicast   apakah respons unicast diterima (mDNS)
++   entry .Rdata   data bertipe sebuah rekaman: satu case per tipe yang dikenali, atau `Unknown`
+
+% 1 1 0 18a8b64c189d8a320154f3f429b5089e
+
+@ 0 4 0 13132bb7d0bbfbd019a2fdb161d7b098
++         Keluarga sealed atas alamat dan nama milik urticose sendiri. Port milik `Srv` adalah
++         bilangan polos, karena transport merupakan konvensi dari nama pemilik (`_tcp`/`_udp`)
++         yang tidak terlihat oleh data. Case-case yang membawa oktet (`Txt`, `Opt`, `Unknown`)
++         membandingkan byte-nya secara struktural, karena `Data` sendiri dibandingkan
++         berdasarkan referensi.
+
+% 2 1 0 1683b694af8a47ba0e6a84c53a9a354c
+
+% 3 1 0 027845c1fa6bbd3d0a490802d901e7b2
+
+% 4 1 0 1b4f5826af1cb5ac14c88bd6e5362a53
+
+% 0 1 0 01d11738ed462d02196bd179c98df2e1
+
+% 0 1 0 026c265fe11d155f05c32ee8a3bb39b9
+
+% 0 1 0 0b8de30e56c56c9f07fde01a39c47cf6
+
+% 0 1 0 0c9210cce20af8d903ae8eeb0b065de7
+
+% 0 1 0 1b3d27965032281f14266c6d29605931
+
+% 0 1 0 1db3cadd532048d01d29b7f6f715f77e
+
+% 0 1 0 0b1412d8531b251b0e032cdd362539fc
+
+% 1 1 0 08b98e0f13fcd7a61087bb2a2019b183
+
+@ 0 27 0 1bb97968d82574bb123d8e7b7ff4fec8
++     entry .A   alamat IPv4
++       entry #address   alamatnya
++     entry .Aaaa   alamat IPv6
++       entry #address   alamatnya
++     entry .Ptr   pointer ke nama lain, sebagai pencarian balik atau instans layanan DNS-SD
++       entry #target   nama yang ditunjuk
++     entry .Cname   nama kanonis dari sebuah alias
++       entry #target   nama kanonisnya
++     entry .Ns   nameserver untuk zona itu
++       entry #target   nama nameserver
++     entry .Mx   pertukaran surat, beserta preferensinya
++       entry #preference   preferensi; yang lebih rendah dicoba lebih dulu
++       entry #exchange   nama server surat
++     entry .Srv   lokasi layanan: prioritas, bobot, port, dan host target
++       entry #priority   prioritas; yang lebih rendah dicoba lebih dulu
++       entry #weight   bobot untuk memilih di antara prioritas yang sama
++       entry #port   port, sebagai bilangan polos
++       entry #target   host yang menyediakan layanan
++     entry .Soa   awal otoritas: server utama, kotak surat penanggung jawab, dan pengaturan waktu zona
++       entry #mname   nama nameserver utama
++       entry #rname   kotak surat orang yang bertanggung jawab, sebagai nama
++       entry #serial   nomor seri zona
++       entry #refresh   interval penyegaran, dalam detik
++       entry #retry   interval percobaan ulang, dalam detik
++       entry #expire   interval kedaluwarsa, dalam detik
++       entry #minimum   TTL minimum, dalam detik
++     entry .Txt   string karakter yang masing-masing paling banyak 255 oktet, yang dibaca DNS-SD sebagai pasangan `key=value`
+
+% 1 1 0 111bc0e97cf95e2f0a1a8c401006c212
+
+@ 0 8 0 09ad3907e95d53b81668fc8bfefbdb27
++           Dibuat dengan `Dns.Rdata.Txt(t"a=1", t"b")` dari teks (dikodekan sebagai UTF-8) atau
++           dari list `Data`, keduanya memunculkan `Dns.Error` (`LongString`) untuk string lebih
++           dari 255 oktet, sehingga pengodean tidak dapat gagal. List kosong dikodekan sebagai satu
++           string kosong. Membandingkan byte-nya secara struktural.
++       entry .apply   sebuah `Txt` dari teks, atau dari list `Data`, dengan memunculkan `Dns.Error` untuk string lebih dari 255 oktet
++       entry #strings   string-string itu, sebagai oktet
++       entry #texts   string-string itu yang didekode sebagai UTF-8
++     entry .Opt   opsi EDNS(0) dari rekaman `OPT`, sebagai pasangan `(code, data)`
+
+% 1 1 0 083f526457090c58083a7b86ca24f2c9
+
+@ 0 4 0 0c6f2786ac427bea06bca5524b4ad224
++           Field-field lain dari rekaman ditafsirkan ulang untuk rekaman `OPT`: lihat
++           `Record.opt`. Membandingkan byte-nya secara struktural.
++       entry #options   opsi-opsinya, masing-masing berupa kode dan datanya
++     entry .Unknown   tipe rekaman yang tidak ditafsirkan kosakata ini, dibawa sebagai oktet transmisinya
+
+% 1 1 0 1732576784631f94196161a30f74c17d
+
+@ 0 6 0 0d6af85e4c8343350f816c792bd963a6
++           Dapat me-round-trip tipe apa pun (RFC 3597). Membandingkan byte-nya secara struktural.
++       entry #rtype   tipe rekaman
++       entry #data   datanya, sebagaimana dalam transmisi
++     entry .showable   menampilkan data seperti dalam berkas zona: sebuah alamat, sebuah nama, `pref name`, string bertanda kutip, …
++     entry #rtype   tipe rekaman yang memiliki data ini
++   entry .Record   rekaman sumber daya: nama, TTL, data bertipe, kelas, dan bit flush mDNS
+
+% 1 1 0 0f76351054c8fcb413e85ba8dae877f4
+
+@ 0 6 0 1730da4d62e88b7b1cb054b1690f4afe
++         `Dns.Record(name, ttl, rdata, netClass = NetClass.Internet, flush = false)`. Tipe
++         rekaman adalah tipe datanya. Field `flush` adalah bit cache-flush milik mDNS (RFC 6762
++         §10.2): set rekaman pengirim untuk nama dan tipe ini menggantikan apa pun yang telah
++         di-cache penerima. Bit ini ditulis sebagai bit teratas kelas dalam transmisi dan mati
++         untuk DNS biasa. TTL yang dibaca dari transmisi dengan bit teratasnya menyala dianggap
++         nol (RFC 2181 §8).
+
+% 2 1 0 1562a83d2fdd042c1a92e2c6b4a3f432
+
+% 3 1 0 042654dd5a42c5e80f26068a6f6987e0
+
+% 4 1 0 0ca79f2e8ceea4ce0fdbbbccdaea735a
+
+% 0 1 0 0fa30e7d552fe83d09ffc4a24376f4e9
+
+% 0 1 0 005b1be5cb97606218328466ecf28a49
+
+% 0 1 0 1f2b7855a59d27381cad18768348c175
+
+% 1 1 0 007e681f8f31a42517905a4ccbcfde7e
+
+@ 0 20 0 1bc086567bc67a11050e62dd2419025a
++     entry .opt   pseudo-rekaman EDNS(0) `OPT`, dengan ukuran payload UDP pengirim dan bit DO
++         `Dns.Record.opt(udpPayload = 1232, dnssecOk = false, options = Nil)`: nama rekaman
++         adalah root, field kelasnya membawa ukuran payload, dan field TTL-nya membawa RCODE
++         yang diperluas, versi, dan bit DO, yang dibaca kembali oleh `#udpPayload`,
++         `#extendedRcode`, dan `#dnssecOk`.
++     entry .showable   menampilkan rekaman sebagai `name ttl class type data`, dengan ` (flush)` jika bit itu menyala
++     entry #name   nama pemilik
++     entry #ttl   time to live, dalam detik
++     entry #rdata   data bertipe
++     entry #netClass   kelas, `Internet` kecuali diatur lain
++     entry #flush   apakah penerima harus mengosongkan cache-nya untuk nama dan tipe ini (mDNS)
++     entry #rtype   tipe rekaman, diambil dari data
++     entry #key   identitas rekaman dalam cache: nama, tipe, dan datanya, tanpa TTL atau bit flush
++     entry #rdataBytes   data dalam bentuk transmisinya yang tidak dikompresi
++         Yang dibandingkan secara leksikografis oleh RFC 6762 §8.2.1 untuk memutus seri antara dua
++         host yang menguji nama yang sama secara bersamaan.
++     entry #udpPayload   untuk rekaman `OPT`, ukuran payload UDP pengirim; selain itu `Unset`
++     entry #extendedRcode   untuk rekaman `OPT`, bit-bit tinggi kode respons; selain itu `Unset`
++     entry #dnssecOk   untuk rekaman `OPT`, bit DO; selain itu `Unset`
++   entry .Flags   bit-bit header sebuah pesan: respons atau kueri, opcode, empat flag, dan kode respons
+
+% 1 1 0 1a5c2ebcdcbf8d5a1e2c49d9863161f4
+
+@ 0 13 0 10e9af292827652c16550f55b5f06849
++         `Dns.Flags()` adalah kueri biasa: setiap flag mati, opcode `Query`, rcode `NoError`.
++         `Message.query` mengatur `recursionDesired` dan `Message.response` mengatur `response`,
++         dengan mengulang opcode dan permintaan rekursi milik kueri.
++     entry #response   apakah pesan itu respons (QR)
++     entry #opcode   operasinya
++     entry #authoritative   apakah responden berotoritas atas nama itu (AA)
++     entry #truncated   apakah pesan dipotong agar muat di transport-nya (TC)
++     entry #recursionDesired   apakah penanya meminta rekursi (RD)
++     entry #recursionAvailable   apakah responden menawarkan rekursi (RA)
++     entry #authentic   apakah data telah diautentikasi (AD)
++     entry #checkingDisabled   apakah penanya menonaktifkan pemeriksaan DNSSEC (CD)
++     entry #rcode   kode respons
++   entry .Message   pesan DNS: ID, flag, serta bagian pertanyaan, jawaban, otoritas, dan tambahan
+
+% 1 1 0 08c1d103351a4061050007f82e7f2773
+
+@ 0 5 0 0c2dbd9364ea32c51ac7618dfd9cdea4
++         Dibangun secara langsung, atau dengan `Message.query` dan `Message.response`; dikodekan
++         ke `Data` dengan `in[Data]` dan didekode dengan `as[Dns.Message]`, yang memunculkan
++         `Dns.Error` untuk pesan yang cacat. Pengodean bersifat total, karena batas-batas yang
++         dapat dilanggar sebuah pesan dijaga oleh `Name` dan `Rdata.Txt` sejak konstruksi; bagian
++         yang memuat lebih dari 65535 entri ditulis modulo 65536, karena memang tidak ada
++         transport DNS yang dapat membawanya.
+
+% 2 1 0 103b00ca96f95f4500bb2888e3975a45
+
+% 3 1 0 1f240de2d30d35aa179541c2d0d7999a
+
+% 4 1 0 028536fa7968604b1d9bb924d3aac002
+
+% 0 1 0 175fb005e7c61ed1092c6e946eeabdfc
+
+% 0 1 0 149eff091198fd5a05edc32a3915a98f
+
+% 0 1 0 1f6699c0da421d761b440630afa2e197
+
+% 1 1 0 02eeeba54d3508b600e0a8425a690572
+
+@ 0 2 0 0df5adaec3fe800603e532281016fb19
++     entry .query   pesan kueri: ID, pertanyaan, dan permintaan rekursi kecuali dinyatakan lain
++     entry .response   balasan untuk sebuah kueri: ID dan pertanyaan yang sama, dengan jawaban dan kode respons
+
+% 0 1 0 04d634b2428fcf0d04d89fc91efcf8b8
+
+@ 0 22 0 12faec2002aebcc00b9f77ac7239ad09
++         authority = Nil, additional = Nil)` mengulang opcode dan permintaan rekursi milik kueri.
++     entry .encodable   menulis pesan dalam bentuk transmisi RFC 1035-nya, dengan mengompresi nama
++         Nama pemilik dan nama-nama di dalam tipe-tipe terkenal dari RFC 1035 §4.1.4 dikompresi
++         dengan pointer ke belakang; nama di dalam `SRV`, `TXT`, `OPT`, dan tipe yang tidak dikenal
++         tidak dikompresi (RFC 2782, RFC 3597).
++     entry .decodable   membaca pesan dari bentuk transmisinya, dengan memunculkan `Dns.Error` jika cacat
++         Membutuhkan `Tactic[Dns.Error]`. Pointer kompresi hanya diikuti ke belakang (jika tidak,
++         `BadPointer`); pesan yang terpotong adalah `Truncated`, data rekaman dengan panjang yang
++         salah `BadRdata`, dan byte setelah rekaman terakhir `Trailing`. Target `SRV` yang
++         dikompresi diterima, karena pengirim mDNS menghasilkannya.
++     entry .showable   menampilkan pesan sebagai `query|response id rcode [questions] [answers]`
++     entry #id   ID pesan, yang diulang oleh respons
++     entry #flags   flag header
++     entry #questions   bagian pertanyaan
++     entry #answers   bagian jawaban
++     entry #authority   bagian otoritas
++     entry #additional   bagian tambahan
++   entry .resolve   alamat-alamat sebuah nama atau hostname, melalui resolver platform
++       `Dns.resolve(name)` atau `Dns.resolve(hostname)` meminta platform (melalui
++       `InetAddress.getAllByName`) memberikan setiap alamat dari nama itu dan mengembalikannya
++       sebagai list `Ipv4 | Ipv6`, dengan memunculkan `Dns.Error` beralasan `Unresolved` ketika
++       nama itu tidak dapat di-resolve. Metode ini menjangkau jaringan melalui resolver platform
++       dan tidak menerima `Online`.
+
+% 2 1 0 03fdfea5d8d63ea80a6f5e408d3ea527
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 2 1 0 04ea60e84068f7921bdf4ecb54884444
+
+% 0 1 0 17e094dfdcf82f56180a6688d3e9a10a
+
+% 0 1 0 00c236fccb5e1a101c1bfeb3ea4b2fe6
+
+% 1 1 0 08e624ca0d3ef78b05ff0649089879b3
+
+@ 0 1 0 1b260b80088280d9197ff76402d364bd
++   entry .Error   dimunculkan ketika nama atau pesan DNS tidak valid, atau sebuah nama tidak dapat di-resolve
+
+% 1 1 0 084733c051d8401f080961bffe0fa80f
+
+@ 0 4 0 0b934ae56683247b05f710a97d39f78b
++         Galat `↯/s.100.1`: _the DNS message is not valid because `reason`_. Dimunculkan oleh
++         konstruksi dan penguraian nama, oleh `Rdata.Txt`, oleh dekode pesan dari `Data`, oleh
++         `Dns.resolve`, dan sebagai galat kompilasi oleh `dns"…"`.
++     entry .Reason   alasan sebuah nama, pesan, atau pencarian gagal
+
+% 1 1 0 14b3fd27112093170f29e9a915e9eeda
+
+@ 0 1 0 0bb17f1e2932d49b0c8edd51e062bee8
++           Masing-masing memiliki pesan melalui `Reason.communicable`:
+
+% 2 1 0 101ae17950042db20f5b075753c7534a
+
+% 3 1 0 04d232ffcdf4e4220f8b611f7537929a
+
+@ 0 16 0 130a1290413fd2c81ac0982035eb7fa1
++           column  Kode
++           column  Pesan
++           column  Catatan
++           row  `Truncated(offset)`  1  _the message ends at offset `offset`, inside a field_  pesan yang cacat
++           row  `BadPointer(offset)`  2  _the name pointer at offset `offset` points forward_  pesan yang cacat
++           row  `BadLabel(offset, kind)`  3  _the label at offset `offset` has unsupported type `kind`_  pesan yang cacat
++           row  `LongLabel(label)`  4  _the label `label` is longer than 63 octets_  nama yang salah
++           row  `LongName(name)`  5  _the name `name` is longer than 255 octets_  nama yang salah
++           row  `EmptyLabel(text)`  6  _the name `text` contains an empty label_  nama yang salah
++           row  `BadEscape(text)`  7  _the name `text` contains a malformed escape sequence_  nama yang salah
++           row  `BadRdata(rtype, offset)`  8  _the `rtype` record data at offset `offset` is malformed_  pesan yang cacat
++           row  `LongString(length)`  9  _a character-string of `length` octets exceeds 255_  string TXT
++           row  `Trailing(offset)`  10  _the message has trailing bytes from offset `offset`_  pesan yang cacat
++           row  `Unresolved(name)`  11  _the name `name` could not be resolved_  dari `Dns.resolve`
++           row  `Timeout`  12  _no response arrived before the timeout_  dimunculkan oleh transport seperti `coaxial.dns`
++           row  `Mismatch(id)`  13  _the response with ID `id` does not answer the query_  dimunculkan oleh transport, untuk respons dengan ID yang salah
+
+% 1 1 0 147569e0f8cabdc20ecd7927e142f958
+
+@ 0 2 0 1a805f6e5b6c5b610dd07c0621633141
++       entry .communicable   menampilkan setiap alasan sebagai pesan
++     entry #reason   alasan kegagalannya
+
+@ 0 5 0 076c22b4c81e63e70f23d3fe7932e896
++ entry .dns   interpolator `dns"…"`: nama DNS dalam bentuk presentasi, diperiksa saat kode dikompilasi
++     `dns"_fury._tcp.local"` adalah `Dns.Name`, yang diurai sebagaimana `Dns.Name.parse`
++     mengurainya — dengan escape `\.`, `\\`, dan `\DDD` serta titik di akhir yang opsional — dan
++     nama yang melanggar batas-batasnya adalah galat kompilasi yang membawa pesan `Dns.Error`.
++     Interpolator ini tidak menerima substitusi. Dideklarasikan di `urticose.dns`.
+
+% 2 1 0 11cc73c3be6303b90bb6a25a9680e2c7
+
+% 3 1 0 0ef745c407160a090c252c4d47e203a5
+
+% 0 1 0 0683171193bbc92618098c8d54c8cb76
+
+% 0 1 0 0dd7c140342040f8007a90f8b1807fc7
+
+% 1 1 0 19ad9d0e9ce9a97515c8b9d94246070f
+
+@ 0 4 0 07cfcd2972ac5e781add22ffbd93db82
++ entry .dnsName   sebuah `Hostname` sebagai `Dns.Name`, label demi label
++     Ekstensi pada `Hostname`, di `urticose.dns`: `host"example.com".dnsName` adalah
++     `dns"example.com"`. Ekstensi ini tidak dapat gagal, karena label-label hostname sudah
++     memenuhi batas-batas DNS.
+
+@ 0 3 0 02024d3f8b0501e4196005177cb44c5a
++ entry .reverseName   nama pemilik dari rekaman `PTR` pemetaan balik sebuah alamat
++     Ekstensi pada `Ipv4 | Ipv6`, di `urticose.dns`: oktet-oktet alamat IPv4 dibalik di bawah
++     `in-addr.arpa` (RFC 1035 §3.5), atau 32 nibble alamat IPv6 dibalik di bawah `ip6.arpa`
+
+% 0 1 0 023121b02cf2266d1d798234a0e89bbf
+
+% 2 1 0 18702b8e52df3618168eae4fac78e5eb
+
+% 3 1 0 087557458d6605d5054d400af56bea95
+
+% 0 1 0 079ae74708c275ba0de43c5a051c56e1
+
+% 0 1 0 12ccbfcef5310ee614ecdc0fa71e0b49
+
+% 1 1 0 0450d5722f50c807006b0bbdd2fa0ea2
+
+@ 0 1 0 1cc76623e463e30516bee9143eff3c64
++ entry .internal   rumah tipe-tipe opaque dan implementasi makro di balik interpolator inti
+
+% 1 1 0 1a42ac50b5b377ae16b4ea3116aaba65
+
+% 2 1 0 0e3ad6ea5e83208115ecdb3d7165823d
+
+@ 0 7 0 1e38ba6f372a1dcd0abe20c18540f2d7
++       Tidak untuk dipakai langsung: objek ini ada agar tipe opaque `Ipv4`, `MacAddress`,
++       `DnsLabel`, dan `Port` (di `Opaques`), case class `Ipv6`, `Ipv4Subnet`, dan `Ipv6Subnet`,
++       serta metode ekstensinya memiliki rumah yang stabil tempat representasi tipe-tipe opaque
++       itu terlihat, dan agar makro-makro memiliki rumah. Tipe-tipe itu diekspor ke paket
++       `urticose`, tempat halaman-halamannya berada; metode ekstensi yang dideklarasikan di sini
++       di-resolve pada tipe-tipe itu melalui cakupan implisit prefiksnya.
++   entry .Opaques   tipe opaque `Ipv4`, `MacAddress`, `DnsLabel`, dan `Port`, beserta ekstensinya
+
+% 1 1 0 19980b02783fadc7149cdcd1a2cd9048
+
+% 2 1 0 11d74cb157dd73d406f56c6d28d17862
+
+@ 0 3 0 0a9e1026120f072419ae97e20ff07742
++         Halaman setiap tipe di bawah paket `urticose` memuat penjelasan lengkapnya. Metode
++         ekstensi pada tipe-tipe itu dideklarasikan di sini, di samping definisi opaque-nya.
++     entry .Ipv4   alamat IPv4 atas `Int`; lihat `urticose.Ipv4`
+
+% 1 1 0 07fd6f90997ca3f5127001531b2761a1
+
+@ 0 20 0 0d8d35e5e21bab640ffdd3cda64d4789
++           Objek pendamping tipe opaque `Ipv4`, yang diekspor bersamanya ke paket `urticose`.
++       entry .underlying   mendeklarasikan representasi tipe opaque itu, `Int`, untuk mesin generik
++       entry .showable   menampilkan alamat dalam bentuk dotted-quad, `192.168.0.1`
++       entry .inspectable   tampilan debug, bentuk dotted-quad
++           Notasi dotted-quad langsung menandai sebuah alamat IPv4; tanpa instans ini, inspeksi
++           sebuah alamat akan menghasilkan `Int` yang menjadi hasil erasure-nya.
++       entry .encodable   mengodekan alamat sebagai teks dotted-quad-nya
++       entry .decodable   membaca alamat dari teks dotted-quad, dengan memunculkan `IpAddress.Error`
++           Membutuhkan `Tactic[IpAddress.Error]`; given itu meng-capture-nya. Dibutuhkan empat
++           grup yang dipisahkan titik (`Ipv4WrongNumberOfGroups`), masing-masing berupa bilangan
++           (`Ipv4ByteNotNumeric`) dalam rentang 0–255 (`Ipv4ByteOutOfRange`).
++       entry .dataEncodable   mengodekan alamat sebagai empat oktetnya dalam urutan jaringan
++       entry .dataDecodable   membaca alamat dari empat oktet, dan jika tidak, memunculkan `IpAddress.Error`
++           `Ipv4WrongNumberOfBytes` untuk `Data` apa pun yang panjangnya bukan 4.
++       entry .Localhost   alamat loopback `127.0.0.1`
++       entry .apply   alamat dari empat oktet, atau dari `Int` ter-pack-nya
++           `Ipv4(192, 168, 0, 1)` mem-pack empat oktet (masing-masing di-mask ke delapan bit
++           rendahnya); `Ipv4(int)` menafsirkan ulang integer ter-pack, seperti yang dihasilkan
++           `Ipv4#int`.
++       entry .parse   membaca alamat dari teks dotted-quad, seperti yang dilakukan `.decodable`
++     entry .MacAddress   alamat MAC atas `Long`; lihat `urticose.MacAddress`
+
+% 1 1 0 146bce51f4d2deec17eb14bed8c1e623
+
+@ 0 14 0 0efef39a8272da84186cc791767c2df9
++           Objek pendamping tipe opaque `MacAddress`, yang diekspor bersamanya ke paket
++           `urticose`.
++       entry .underlying   mendeklarasikan representasi tipe opaque itu, `Long`, untuk mesin generik
++       entry .showable   menampilkan alamat sebagai enam pasang heksadesimal huruf kecil yang digabung dengan `-`
++       entry .inspectable   tampilan debug, bentuk bertanda hubung yang sama
++       entry .encodable   mengodekan alamat sebagai teks bertanda hubungnya
++       entry .decoder   membaca alamat dari teks bertanda hubung, dengan memunculkan `MacAddress.Error`
++           Membutuhkan `Tactic[MacAddress.Error]`; given itu meng-capture-nya. Given ini bernama
++           `decoder`, sedangkan decoder teks lain dalam pustaka ini bernama `decodable`.
++       entry .apply   alamat dari enam byte, atau dari `Long` ter-pack-nya
++           `MacAddress(b0, b1, b2, b3, b4, b5)` mem-pack enam byte, masing-masing di-mask agar byte
++           bernilai 0x80 atau lebih tidak mengalami sign-extension; `MacAddress(long)` menafsirkan
++           ulang nilai ter-pack.
++       entry .parse   membaca alamat dari teks bertanda hubung, seperti yang dilakukan `.decoder`
++       entry .Error   dimunculkan ketika teks bukan alamat MAC yang valid
+
+% 1 1 0 08961d9dd75ad0c91d5ddd50c457d629
+
+@ 0 3 0 008c610f881cbd0f14e1bc5ec88d67bd
++             Galat `↯/s.100.7`: _the MAC address is not valid because `reason`_. Dimunculkan oleh
++             `as[MacAddress]` dan, sebagai galat kompilasi, oleh `mac"…"`.
++         entry .Reason   alasan sebuah alamat MAC ditolak
+
+% 0 1 0 1ade9f18ff80d576106ab46722e690f6
+
+@ 0 6 0 0d63fcb1884c998f0c12907a09898b36
++               `WrongGroupCount(count)` untuk jumlah grup bertanda hubung selain enam,
++               `WrongGroupLength(group, length)` untuk grup yang panjangnya bukan dua karakter
++               (grup dinomori mulai dari 0), dan `NotHex(group, content)` untuk grup yang bukan
++               heksadesimal.
++           entry .communicable   menampilkan setiap alasan sebagai pesan
++         entry #reason   alasan alamat itu ditolak
++     entry .DnsLabel   label hostname atas `Text`; lihat `urticose.DnsLabel`
+
+% 1 1 0 01ef36afdd4bd58c09cd5359be9d9a82
+
+@ 0 5 0 1db5a5b8b7dae74c1caf762d55b7261d
++           Objek pendamping tipe opaque `DnsLabel`, yang diekspor bersamanya ke paket
++           `urticose`.
++       entry .showable   menampilkan label sebagai teksnya
++       entry .apply   membungkus teks sebagai label, tanpa pemeriksaan
++     entry .Port   port atas `Int & Port.Type`; lihat `urticose.Port`
+
+% 1 1 0 179ba6623bdf7fb704cac98ab4e30757
+
+@ 0 25 0 0141228795f8b68b131cda412bdd7c7d
++           Objek pendamping tipe opaque `Port`, yang diekspor bersamanya ke paket `urticose`.
++       entry .underlying   mendeklarasikan representasi tipe opaque itu, `Int`, untuk mesin generik
++       entry .showable   menampilkan port sebagai nomornya
++       entry .encodable   mengodekan port sebagai teks nomornya
++       entry .inspectable   tampilan debug, `⌗8080`, untuk port dengan penghalusan apa pun
++           Diparameterisasi atas setiap subtipe `Port`, karena sebuah port lazimnya diperhalus lebih
++           dari sekali (`Port over Tcp of 25`) dan `Self` sebuah typeclass bersifat invarian.
++       entry .showableOver   menampilkan `Port over transport` yang diperhalus transport-nya sebagai nomornya
++           Dibutuhkan di samping `.showable` karena `Self` bersifat invarian: instans polos tidak
++           mencakup `Port over Tcp`. Port yang diperhalus lebih jauh lagi, `Port over Tcp of 25`,
++           tidak dicakup oleh keduanya dan beralih ke `toString`-nya saat ditampilkan;
++           `number.show` adalah bentuk yang pasti.
++       entry .decodable   membaca port dari teks nomornya, dengan memunculkan `Number.Error` atau `Port.Error`
++           Membutuhkan `Tactic[Number.Error]` untuk teks yang bukan bilangan dan
++           `Tactic[Port.Error]` untuk bilangan di luar 1–65535. Hasilnya adalah `Port` yang tidak
++           diperhalus.
++       entry .unsafe   mengonversi sebuah bilangan menjadi `Port over transport` tanpa pemeriksaan rentang
++           Untuk makro-makro interpolator, yang sudah memeriksa bilangannya; `.apply` adalah bentuk
++           yang diperiksa.
++       entry .apply   `Port[Tcp](8080)`, nomor port yang diperiksa; `Port[Tcp]()`, port yang dilaporkan sistem tidak terpakai
++           `Port[transport](number)` memunculkan `Port.Error` kecuali nomornya berada dalam
++           1–65535; transport diberikan secara eksplisit atau diinferensi dari tipe yang diharapkan
++           (`val p: Udp.Port = Port(53)`). `Port[transport]()` membutuhkan `transport is Allocatable` —
++           `Tcp.allocatable` atau `Udp.allocatable`; belum ada untuk `Quic` — dan melakukan bind
++           lalu melepaskan socket penguji dari jenis itu untuk menemukan port efemeral, sehingga
++           hasilnya bebas sesaat sebelumnya tetapi tidak dicadangkan.
++       entry .Error   dimunculkan ketika nomor port berada di luar 1–65535
+
+% 1 1 0 02fb0a4a6a813b001142a88a542fdf95
+
+@ 0 4 0 1eda7a6bea0b07611c9c98a82a2fe4a4
++             Galat `↯/s.100.3`: _the port is not in the valid range_. Dimunculkan oleh
++             `Port[transport](number)` dan oleh dekode port dari teks; interpolator `tcp"…"` dan
++             `udp"…"` justru melaporkan nomor di luar rentang sebagai galat kompilasi.
++       entry .Type   batas struktural `Port`: anggota-anggota tipe yang memperhalusnya
+
+% 1 1 0 13e805f1c0b3f4ed1df0098068306395
+
+@ 0 18 0 12e02c1d4f569de014cf6634d752d97b
++             Trait sealed dengan dua anggota tipe, yang diatur oleh `Port over Tcp of 25` melalui
++             penghalusan `over` dan `of` dari `prepositional`.
++         entry #Transport   protokolnya: `Tcp`, `Udp`, `Quic`, …
++         entry #Topic   nomor port literal, untuk port yang nomornya diketahui saat kompilasi
++     entry .number   nomor sebuah `Port`
++     entry .privileged   apakah sebuah `Port` di bawah 1024
++     entry .byte0   byte pertama `MacAddress`, atau oktet pertama `Ipv4`
++     entry .byte1   byte kedua `MacAddress`, atau oktet kedua `Ipv4`
++     entry .byte2   byte ketiga `MacAddress`, atau oktet ketiga `Ipv4`
++     entry .byte3   byte keempat `MacAddress`, atau oktet keempat `Ipv4`
++     entry .byte4   byte kelima `MacAddress`
++     entry .byte5   byte keenam `MacAddress`
++     entry .text   teks sebuah `DnsLabel`, atau `MacAddress` sebagai enam pasang heksadesimal bertanda hubung
++     entry .long   `MacAddress` sebagai `Long` ter-pack-nya
++     entry .subnet   `ipv4.subnet(size)`: `Ipv4Subnet` dari sebuah panjang prefiks, dengan bit host di-mask
++     entry .int   `Ipv4` sebagai `Int` ter-pack-nya
++   entry .subnetPrefix   membaca prefiks subnet dari teks dan memeriksa rentangnya, untuk parser subnet
++   entry .Ipv4Subnet   subnet IPv4; lihat `urticose.Ipv4Subnet`
+
+% 1 1 0 0925a2e3c4b469be0fbc72f2da5345ae
+
+@ 0 12 0 16b46de20ed5e2e40834c82aa1ae8bd9
++         Case class `Ipv4Subnet` dan objek pendampingnya, yang diekspor ke paket `urticose`.
++     entry .showable   menampilkan subnet sebagai `address/prefix`
++     entry .inspectable   tampilan debug, sama dengan bentuk yang ditampilkan
++     entry .encodable   mengodekan subnet sebagai teks `address/prefix`
++     entry .decodable   membaca subnet dari teks `address/prefix`, dengan memunculkan `IpAddress.Error`
++         Membutuhkan `Tactic[IpAddress.Error]`: `SubnetWrongFormat` jika tidak ada tepat satu
++         `/`, `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` jika melebihi 32, dan
++         alasan-alasan milik alamat itu sendiri.
++     entry .parse   membaca subnet dari teks, seperti yang dilakukan `.decodable`
++     entry #ipv4   alamat jaringan, dengan bit host-nya di-mask menjadi nol
++     entry #size   panjang prefiks, 0–32
++   entry .Ipv6   alamat IPv6; lihat `urticose.Ipv6`
+
+% 1 1 0 02c90a0d635026a0193e8e5fda8d0d43
+
+@ 0 33 0 0f09d5513814adad191e1b5d8a0e9f42
++         Case class `Ipv6` dan objek pendampingnya, yang diekspor ke paket `urticose`.
++     entry .Localhost   alamat loopback `::1`
++     entry .dataEncodable   mengodekan alamat sebagai enam belas oktetnya dalam urutan jaringan
++         Delapan oktet tinggi adalah `#highBits`, sebagaimana `Ipv6.apply` mem-pack empat grup
++         pertama.
++     entry .dataDecodable   membaca alamat dari enam belas oktet, dan jika tidak, memunculkan `IpAddress.Error`
++         `Ipv6WrongNumberOfBytes` untuk `Data` apa pun yang panjangnya bukan 16.
++     entry .hostShowable   menampilkan `Host`: hostname atau alamat IPv4 apa adanya, alamat IPv6 dalam kurung siku
++         `Showable` untuk union `Hostname | Ipv4 | Ipv6`, yang ditempatkan di sini karena sebuah
++         union tidak memiliki objek pendamping. Alamat IPv6 ditampilkan sebagai `[2001:db8::1]`,
++         bentuk yang dipakai authority sebuah URL.
++     entry .hostDecodable   membaca `Host` dari teks: alamat IPv6, jika bukan, IPv4, jika bukan, hostname
++         Mencoba masing-masing secara bergiliran dan memunculkan `Hostname.Error` ketika teks
++         bukan salah satunya; membutuhkan `Tactic[Hostname.Error]`.
++     entry .decodable   membaca alamat dari teks heksadesimal yang dipisahkan titik dua, dengan memunculkan `IpAddress.Error`
++         Membutuhkan `Tactic[IpAddress.Error]`. Alasan-alasannya: `Ipv6WrongNumberOfGroups`
++         untuk alamat lengkap yang tidak memiliki delapan grup, `Ipv6TooManyNonzeroGroups` untuk
++         alamat dengan `::` yang memiliki lebih dari tujuh grup, `Ipv6MultipleDoubleColons`,
++         `Ipv6GroupWrongLength` untuk grup yang lebih dari empat digit, dan `Ipv6GroupNotHex`.
++     entry .toExpr   mengangkat alamat ke dalam ekspresi ber-quote, untuk makro yang membangunnya
++     entry .showable   menampilkan alamat dalam bentuk terpendeknya, dengan `::` untuk rangkaian nol terpanjang
++         Setiap grup berupa heksadesimal huruf kecil tanpa nol di depan; rangkaian terpanjang dari
++         dua grup nol atau lebih diringkas menjadi `::`, sehingga `::1`, `8::`, dan `::` adalah
++         loopback, alamat yang hanya grup pertamanya terisi, dan alamat yang tidak ditentukan.
++     entry .inspectable   tampilan debug, bentuk terpendek yang sama
++     entry .apply   alamat dari delapan grup 16-bit
++         `Ipv6(g0, g1, g2, g3, g4, g5, g6, g7)`, dengan setiap grup di-mask ke 16 bit; konstruktor
++         case class `Ipv6(highBits, lowBits)` menerima dua paruh ter-pack.
++     entry .parseGroup   membaca satu grup berisi satu sampai empat digit heksadesimal, dengan memunculkan `IpAddress.Error`
++     entry .pack   mem-pack list grup 16-bit ke dalam sebuah `Long`, grup tertinggi lebih dulu
++     entry .parse   membaca alamat dari teks, seperti yang dilakukan `.decodable`
++     entry #highBits   empat grup pertama, di-pack ke dalam sebuah `Long`
++     entry #lowBits   empat grup terakhir, di-pack ke dalam sebuah `Long`
++   entry .Ipv6Subnet   subnet IPv6; lihat `urticose.Ipv6Subnet`
+
+% 1 1 0 1553303141c2fd4419c9ad37c94d6ba3
+
+@ 0 21 0 0dfd271d67f43d8c1f9eb21e00789c0f
++         Case class `Ipv6Subnet` dan objek pendampingnya, yang diekspor ke paket `urticose`.
++     entry .showable   menampilkan subnet sebagai `address/prefix`, dengan alamat dalam bentuk terpendeknya
++     entry .inspectable   tampilan debug, sama dengan bentuk yang ditampilkan
++     entry .encodable   mengodekan subnet sebagai teks `address/prefix`
++     entry .decodable   membaca subnet dari teks `address/prefix`, dengan memunculkan `IpAddress.Error`
++         Membutuhkan `Tactic[IpAddress.Error]`: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
++         `Ipv6SubnetPrefixOutOfRange` jika melebihi 128, dan alasan-alasan milik alamat itu
++         sendiri.
++     entry .parse   membaca subnet dari teks, seperti yang dilakukan `.decodable`
++     entry #ipv6   alamat jaringan, dengan bit host-nya di-mask menjadi nol
++     entry #size   panjang prefiks, 0–128
++   entry .bytes   oktet-oktet `Ipv4 | Ipv6` dalam urutan jaringan, empat atau enam belas, sebagai `Data`
++       Satu ekstensi atas union, karena given tidak dapat menargetkan union, sehingga ekstensi ini
++       di-resolve untuk masing-masing alamat saja maupun untuk union yang serupa `Host`.
++   entry .subnet   `ipv6.subnet(size)`: `Ipv6Subnet` dari sebuah panjang prefiks; serta makro di balik `subnet"…"`
++   entry .emailAddress   makro di balik `email"…"`
++   entry .hostname   makro di balik `host"…"`
++   entry .portService   makro di balik `tcp"…"` dan `udp"…"`: dari nomor atau nama layanan IANA ke port
++       Mencari sebuah nama di tabel nama layanan yang dibundel sebagai sumber daya classpath (atau
++       diambil dari IANA jika sumber daya itu tidak ada), untuk transport yang diminta.
++   entry .ip   makro di balik `ip"…"`
++   entry .mac   makro di balik `mac"…"`
+
+@ 0 1 0 148ef2de2d89e65103136147b2e4677e
++ entry .protointernal   makro dan runtime di balik interpolator `url"…"`
+
+% 1 1 0 1026d432f08f517f06f0bf0d76655702
+
+% 2 1 0 1818919b01b074c303100fc505a3328a
+
+@ 0 8 0 053688a3bd60810519607f8c6327ebd2
++       Tidak untuk dipakai langsung. `refined` adalah makronya: ia memeriksa literal saat
++       kompilasi dengan substitusi placeholder, dan men-splice penguraian waktu eksekusi dengan
++       nilai sebenarnya, bertipe sesuai skema yang disebut literal itu. `Runtime` adalah mesin
++       keadaan interpolator yang dipanggil kode yang di-splice, dan `UrlInterpolatorError` adalah
++       yang dilemparnya ketika nilai yang disubstitusikan membuat URL tidak valid.
++   entry .UrlInterpolatorError   dilempar ketika substitusi pada waktu eksekusi membuat URL tidak valid
++     entry #detail   pesannya
++   entry .Runtime   mesin keadaan interpolator: mengurai, menyubstitusi, menyisipkan, dan menyelesaikan
+
+% 1 1 0 1f942c3d1a78851902b56b31d7ee9cbf
+
+% 2 1 0 0dbe27a02fc88e34030e533a09571be6
+
+@ 0 8 0 1dbb1349f01f1c3400214bc21ba1c3b2
++         Tidak untuk dipakai langsung: metode-metode yang dipanggil kode `url"…"` yang di-splice.
++     entry .initial   keadaan kosong
++     entry .parse   menambahkan bagian literal
++     entry .skip   menggantikan substitusi yang tidak memiliki placeholder yang diketahui
++     entry .substitute   menggantikan substitusi dengan placeholder-nya, saat kompilasi
++     entry .insert   men-splice sebuah `Url.Fragment`: port setelah titik dua, atau teks yang dikodekan atau mentah
++     entry .complete   mengurai teks yang terkumpul sebagai `Url[Label]`
++   entry .refined   makro di balik `url"…"`

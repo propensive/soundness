@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 18741361fd21b034136a3992fe059d8d
++ column  Kode
++ column  Alasan
++ column  Makna
++ column  Pesan
++ column  Penyelesaian
++ row  `↯/s.123.2.1`  `LeadingOrTrailingDot`  Sebuah segmen path dari referensi diawali atau diakhiri dengan `.`.  `↯/s.123.2.1 .verona is not a valid Git reference because a path segment starts or ends with .`  Buang titik di awal atau di akhir segmen itu.
++ row  `↯/s.123.2.2`  `ReservedSuffix`  Sebuah segmen path cocok dengan `*.lock`, pola yang dicadangkan Git untuk berkas kunci.  `↯/s.123.2.2 feature.lock is not a valid Git reference because a path segment ends with the reserved suffix .lock`  Pilih nama yang tidak cocok dengan `*.lock`.
++ row  `↯/s.123.2.3`  `ReservedSequence`  Nama itu mengandung `@{`, yang dicadangkan Git untuk selektor reflog (misalnya `HEAD@{1}`).  `↯/s.123.2.3 verona@{capulet} is not a valid Git reference because the name contains the reserved sequence @{`  Hapus atau ganti urutan `@{` itu.
++ row  `↯/s.123.2.4`  `DoubleDot`  Nama itu mengandung `..`, yang dicadangkan Git untuk selektor rentang.  `↯/s.123.2.4 verona..capulet is not a valid Git reference because the name contains ..`  Ganti `..` dengan satu `.` atau pemisah lain.
++ row  `↯/s.123.2.5`  `EmptySegment`  Nama itu mengandung segmen path yang kosong — biasanya `/` di awal, di akhir, atau yang ganda.  `↯/s.123.2.5 verona//capulet is not a valid Git reference because the name contains an empty path segment`  Hapus segmen yang kosong itu.
++ row  `↯/s.123.2.6`  `InvalidCharacter`  Nama itu mengandung karakter yang dilarang Git dalam referensi: salah satu dari `*`, `[`, `\`, ` `, `^`, `~`, `:`, atau `?`.  `↯/s.123.2.6 verona capulet is not a valid Git reference because the name contains a character forbidden by Git`  Ganti karakter terlarang itu dengan `-` atau `_`.
++ row  `↯/s.123.2.7`  `BadHash`  Nilai yang diteruskan ke `Git.Hash` bukan string heksadesimal huruf kecil sepanjang 40 karakter.  `↯/s.123.2.7 abc is not a valid Git reference because the value is not a 40-character hexadecimal hash`  Berikan hash commit SHA-1 lengkap sepanjang 40 karakter.
++ row  `↯/s.123.2.8`  `BadRefspec`  Nilai yang diteruskan ke `Git.Refspec.parse` bukan refspec: nilai itu memiliki lebih dari satu `:` yang memisahkan sumber dan tujuan.  `↯/s.123.2.8 a:b:c is not a valid Git reference because the value is not a valid refspec`  Tulis refspec sebagai `source`, `source:destination` atau `:destination`, dengan `+` opsional di depannya.

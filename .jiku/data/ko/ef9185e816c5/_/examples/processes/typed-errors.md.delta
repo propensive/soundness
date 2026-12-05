@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 1 0 1e210e0be1a92f55170a88c692e9bb57
++ # 없을 수도 있는 명령
+
+@ 0 2 0 0fef631d90e18a5c000de77d3c7c04b2
++ 바이너리가 없거나 실행할 수 없는 명령은 아예 실행될 수 없으며, `exec`는 그렇다고 타입에
++ 밝힙니다. 명령을 실행하는 메서드는 `Exec.Error`를 처리하거나 선언합니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 14ffaff23569f56d0ce8cd2757cb24ef
++   label 아무것도 오류를 처리하지 않음
+
+% 0 1 0 1477c34ff41c7c99183443e1d3238ae1
+
+% 1 1 0 0960c596329e4eb20a0b442aaa85c43a
+
+% 2 1 0 0ef06f8307c5e5ad0d8d7894d391398c
+
+% 3 1 0 0deb67851fa357d7002fd03713d705a7
+
+% 0 1 0 1d83e8a5d6f840fb1d624adbcb721b00
+
+% 1 1 0 11894ab7fe5ec9b30f77b0a4fa905668
+
+@ 0 2 0 0e6ffde56faba927002185617bd647e5
++   label 선언한 오류
++   highlight raises..Error  호출자가 처리해야 함
+
+% 1 1 0 0e14c3adeeafa69a1201ccfea17133d9
+
+% 2 1 0 0ff64b1758fd4f9819d3442faa5674ea
+
+% 3 1 0 11c1050dc7939a5a09b6dea9482b1c09
+
+% 0 1 0 1c09e308ad233e6814f4cd5f789a246d
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 3 0 06845373b42f7c541a0b14d5e41b45e7
++ [실패](../../soundness/modules/processes.md#failure)에서 실행될 수 없는 명령과 실행되었다가
++ 실패하는 명령을 구별하며, [오류 처리](../../philosophy/error-handling.md)에 오류를 명시하는
++ 이유가 있습니다.

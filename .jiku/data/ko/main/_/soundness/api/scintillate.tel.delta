@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 4 0 09ee26e28c4b1a660ffc6ecac11f3665
++       리스닝 소켓의 백로그는 1024입니다(커널이 이를 제한하며, 기본 macOS에서는 128, Linux에서는
++       4096입니다). 한 연결 안의 실패는 `Httpd.Event.ConnectionFailed`로 기록되고 그 연결에
++       국한되며, 서버는 계속 연결을 수락합니다.
+
+@ 0 20 0 0c61c84743e813b21de449739184d56b
++   entry #port   생성 시 주어진 포트: 바인딩할 포트, 또는 아무 빈 포트를 뜻하는 `0`
++       `#handle`이 반환하는 `Service`는 실제로 바인딩된 포트를 알려 주며, 서비스되는 모든
++       `Http.Connection`도 마찬가지이므로, `0`으로 만든 서버도 여전히 주소를 지정할 수
++       있습니다.
++   entry #local   `localhost`에만 바인딩하는지(`true`, 기본값) 아니면 모든 인터페이스에 바인딩하는지
++   entry #ssl   TLS로 서비스할 때 쓸 `SSLContext`, 또는 평문을 뜻하는 `Unset`
++       TLS 서버는 ALPN으로 `h2`와 `http/1.1`을 제시하며, `h2`를 협상한 연결은 같은 핸들러와
++       함께 HTTP/2 엔진이 구동합니다. `SSLSocket`은 셀렉터에 올라탈 수 없으므로, TLS 경로는
++       스코프에 어떤 `Frontend`가 있든 항상 연결마다 가상 스레드 하나를 씁니다.
++   entry #handle   선택한 `Frontend` 위에서 모든 요청을 핸들러로 서비스함
++       포트를 바인딩하고, 취소되면 서버를 멈추는 `Service^`를 반환합니다. 핸들러는
++       `Http.Connection`에서 `Http.Response^{connection}`으로 가는 컨텍스트 함수입니다.
++       핸들러는 스트리밍 본문 안에 연결을 보유할 수 있지만, 그 밖의 것은 보유할 수 없습니다.
++       `Monitor`와 `Probate`(서버의 수락 루프와 각 연결이 그 아래에서 데몬으로 실행됨),
++       `Httpd.Event is Loggable`, `Tactic[Httpd.Error]`(포트를 바인딩할 수 없으면 발생),
++       그리고 `Frontend`가 필요합니다. 프런트엔드는 컴패니언에서
++       `Frontend.ThreadPerConnection`이 기본값이며, 평문 서버에서는
++       `import frontends.reactiveFrontend`가 이를 재정의합니다. 그러면 셀렉터 루프
++       `Reactor`가 서버를 서비스하고, 핸들러는 루프 위에서 인라인으로 실행됩니다. TLS 서버는
++       프런트엔드를 무시하고 연결당 데몬 경로를 따릅니다.

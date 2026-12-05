@@ -1,0 +1,1927 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 00df1c40f11f7767053c950b05d23d19
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1b5511e5022573b81aeeced09d8818b1
++ info   stream byte dan teks: satu `read`, `writeTo`, dan `source` atas setiap sumber dan sink, dengan baris, stdio, dan pompa asinkron
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 1bc061c7b55ca1d4186a87f13dc74740
++     _Turbulence_ adalah kosakata untuk memindahkan byte dan teks di antara hal-hal yang
++     menghasilkannya dan hal-hal yang mengonsumsinya. Tiga kata kerja mencakup setiap sumber dan
++     setiap sink: `read[T]` menarik sebuah sumber secara utuh sebagai tipe yang dinamai,
++     `writeTo` menguras sebuah nilai ke dalam tujuan, dan `source[element]` membuka sebuah nilai
++     sebagai endpoint pull — `Stream[Data]` atau `Stream[Text]` milik zephyrine atas `Credit` —
++     yang dilekati tahap-tahap berikutnya dengan `via` dan dikuras oleh operasi terminal. Tipe
++     mana yang ikut serta ditentukan oleh typeclass, sehingga tipe berkas, socket, atau proses
++     yang baru bergabung dengan tiga kata kerja yang sama seperti semua yang lain:
+
+@ 0 6 0 014c3a6131106f780283302c8003ff46
++     - `Streamable` menyatakan bagaimana sebuah nilai dibuka sebagai stream chunk `Data` atau
++       `Text`;
++     - `Aggregable` menyatakan bagaimana stream `Data` atau `Text` diringkas menjadi satu nilai;
++     - `Readable` menyusun keduanya menjadi `read`, dengan menjembatani byte dan teks melalui
++       `Charset` atau `Codepage` dalam cakupan ketika sumber dan hasilnya tidak sepadan;
++     - `Writable` menyatakan bagaimana sebuah tujuan menguras seluruh stream, dan `Sink`
++       bagaimana tujuan itu dibuka sebagai endpoint push (sebuah `Intake`) untuk pemanggil yang
++       menulis secara bertahap.
+
+% 2 1 0 03ba8fd6ca84fc76197b172465c2cb61
+
+% 3 1 0 0c5ecb66186137e417948b1ac85cdb9e
+
+% 0 1 0 0b1e22680a708fa418dc46e682b2353f
+
+% 1 1 0 12cb91423b8613730b3d23af41198fea
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 14a256c2392a99fb1bf831bf369fe3cf
+
+% 0 1 0 1fc0bb8b20c423741a83bcb04e50ed69
+
+% 0 1 0 1a1dce279057ee041bac7231cf4f52aa
+
+% 0 1 0 1038fff6cba041550bc921099f5b77f8
+
+% 0 1 0 13183034c05be0ae0186f12f7474b3b0
+
+% 1 1 0 0887cf9472bcafcc023ad60eeb821544
+
+@ 0 6 0 0d9595b28a9640f10a2905e414a86a4c
++     Sebuah `Stream` adalah endpoint pull atas sebuah buffer, bukan list chunk yang malas:
++     konsumen memanggil `refill` dengan `Credit` yang siap diterimanya, membaca jendela yang
++     diberikan kepadanya, lalu melewatinya. Tidak ada yang disalin atau disimpan, backpressure
++     adalah ketiadaan pemanggilan, dan setiap stream adalah kapabilitas eksklusif yang tidak
++     akan dibiarkan pemeriksa capture untuk dibaca dua kali atau dipakai bersama. `Buffering`
++     (milik zephyrine) adalah satu-satunya kebijakan yang dirujuk setiap buffer, dan
++     `Truncation.Error` yang dilaporkan stream yang terpotong juga milik zephyrine, diekspor
++     ulang di sini.
+
+@ 0 8 0 17c5e7684f7457101c5f386926318adc
++     Baris adalah kebijakan, bukan konstanta: `delineate` memecah stream teks atau byte menjadi
++     stream rekaman berisi baris-barisnya di bawah `LineSeparation` yang diberikan dalam cakupan,
++     yang dipilih berdasarkan nama dari paket `lineSeparation`. Stream standar adalah
++     kapabilitas: `Out`, `Err`, dan `In` menulis dan membaca melalui `Stdio` dalam cakupan,
++     yang dipilih dari paket `stdios`, dan `Stdio.divert` serta `Stdio.capture` mengalihkan
++     `System.out` dan `System.err` milik sebuah thread. Ketika elemen dihasilkan seiring waktu
++     oleh thread lain, sebuah `Relay` menyatukan produsen berapa pun banyaknya ke satu pembaca;
++     `Confluence` menggabungkan stream, `Divergence` mereplikasi satu stream, dan `convey`
++     memompa stream ke dalam intake pada tugasnya sendiri.
+
+@ 0 1 0 023bbc681e3a961c01643d67e0d3bd59
++     Pustaka ini memiliki empat set sumber:
+
+@ 0 9 0 0d25357f8ab3dcb21aa8b28cf0941ae9
++     - `turbulence.core` — typeclass-typeclass, kata kerja `read`/`writeTo`/`source`/`load`,
++       pemisahan baris, `Relay`, `StreamOutputStream`, dan adapter JDK (`inputStream`, given
++       `InputStream`/`OutputStream`/channel/`Reader`).
++     - `turbulence.stdio` — `Stdio`, `Out`, `Err`, `In`, serta `muteStdio`,
++       `javaLangSystemStdio`, dan `fileDescriptorStdio` dari paket `stdios`.
++     - `turbulence.async` — `Confluence`, `Divergence`, dan `convey`, yang membutuhkan
++       `Monitor` dan `Probate` parasite, sehingga berjalan di dalam `supervise`.
++     - `turbulence.wasi` — `stdios.wasiStdio`, sebuah `Stdio` atas sumber daya stream CLI WASI,
++       dan `wasiApis.wasiCliApi`, antarmuka WIT yang menjadi acuan pemeriksaan tipenya.
+
+@ 0 5 0 1d06222f75da0b631195aa8729d34e4c
++     Semuanya diekspor ke payung `soundness`, dan paket pilihan `lineSeparation`, `stdios`, dan
++     `wasiApis` bergabung dengan paket milik payung sendiri. Given-given di dalamnya diimpor
++     berdasarkan nama, karena `import soundness.*` tidak mengimpor given; given di objek
++     pendamping (`Streamable.bytes`, `Readable.dataText`, `Writable.outputStreamData`, …)
++     ter-resolve melalui cakupan implisit tanpa impor.
+
+% 0 1 0 03be5b2b53c6228511bc2d1eb0104765
+
+% 0 1 0 0c30b6b2b23dc22c02a241ea5e3aa48e
+
+% 0 1 0 1599721b2b14c19e190b19b869b27ffb
+
+% 0 1 0 15cf6f707699c5721e94f26493b42060
+
+% 0 1 0 009f8d583a1dbeb6018b9bd77799a6f1
+
+% 0 1 0 02c1359e1ae0cba21b735f9c8dd967f1
+
+% 0 1 0 065c5aa89fa2a3eb03f0694caa0489d1
+
+% 0 1 0 128f30054c43860a030e200f0b2ba945
+
+% 0 1 0 1726f3cf462785a00f14ad44bc115d1e
+
+% 0 1 0 091e05a08d5d57fa1d1abf41a15c5c71
+
+% 0 1 0 0e990d0524ffdc28094c1941de31db3f
+
+@ 0 1 0 104c8eb82289fe391a05b933dcbbb22b
++ entry .Streamable   nilai yang dibuka sebagai endpoint pull: sebuah `Stream` dari `Data` atau `Text` atas `Credit`
+
+% 1 1 0 10d12fa2f45821a3176858500e6fa906
+
+@ 0 7 0 10e147bae51a8c731b41a54e31a16bf4
++       `value is Streamable by medium over Credit` adalah bukti bahwa `value` dapat dibuka
++       sebagai `(Stream[medium] over Credit)^`, dengan `medium` berupa `Data` atau `Text`. Ini
++       adalah separuh sumber dari `read`, separuh sumber dari `writeTo`, dan keseluruhan
++       `source`. Trait ini memiliki satu metode abstrak, `#stream`; instans yang membutuhkan
++       kebijakan buffer atau konteks galat menerimanya sebagai parameter kontekstual dari given
++       dan meng-capture-nya, itulah sebabnya sebagian besar given di sini ditulis
++       `(tactic: Tactic[Truncation.Error], buffering: Buffering) => (… is Streamable …)^{tactic}`.
+
+% 2 1 0 1429138d2f15d545159e2eab3b79ae91
+
+% 3 1 0 00bf59f1347f89b40eac69bc00838510
+
+% 0 1 0 16849b239edfd49818aefdf16ec2dcb3
+
+% 0 1 0 1dc82cd5786193a013fac0a411011d88
+
+% 0 1 0 0ee69b8fd1fd869c0d736f614f58db8e
+
+% 0 1 0 0ca5dabd752a3e4a1c9001c3ac3fe8fa
+
+% 0 1 0 02c58d6949cb2e36161bb345b8a7a844
+
+% 0 1 0 10624b2bade9c25701b877ba153c6b18
+
+% 1 1 0 160dfb521841c863188836fdc360a642
+
+@ 0 7 0 0c16d24f83b0c5cc15ba08d0830bce18
++       Nilai yang dapat di-stream tanpa instans miliknya sendiri: `Data` dan `Text` (`.bytes`,
++       `.text`, dan `.textData` untuk men-stream teks sebagai byte melalui `Codepage` dalam
++       cakupan), `Chain[Data]` atau `Chain[Text]` berisi chunk, sebuah `HttpStreams.Body`,
++       `Spring[Data]` milik zephyrine, serta `InputStream`, `ReadableByteChannel`, dan `Reader`
++       milik JDK. Stream yang dibuka dari sumber JDK memunculkan `Truncation.Error` melalui
++       `Tactic` yang di-capture given jika sumbernya gagal di tengah pembacaan, dan menutup
++       sumber itu ketika berakhir.
+
+@ 0 4 0 0ba9241593186871111637fc1d577277
++       Setiap tipe yang di-stream sebagai `Data` juga dapat dibaca sebagai `Text` dan sebaliknya:
++       `Readable` menjembatani melalui `Charset` atau `Codepage` dalam cakupan, sehingga satu
++       instans `Streamable` sudah cukup untuk sebuah sumber. `#contramap` menurunkan instans
++       untuk tipe yang dapat diubah menjadi tipe yang sudah memiliki instans.
+
+% 1 1 0 16fdb3e3b2817c540e7952021f07d6a2
+
+% 0 1 0 155f6c7dbac6988f19723911ea703a20
+
+% 0 1 0 1e1f4c5c5a5c332c01477cd7bba8c620
+
+@ 0 43 0 001ac26514e119b01274cfddae9e24d1
++   entry #Transport   tipe permintaan yang dipakai untuk menarik stream: `Credit` untuk setiap instans di sini
++   entry #stream   membuka nilai sebagai endpoint pull yang baru
++       Setiap pemanggilan mencetak `(Stream[Operand] over Transport)^` yang baru; stream itu
++       adalah kapabilitas eksklusif, yang dikuras oleh satu konsumen. `value.source[element]`
++       adalah bentuk fluennya.
++   entry #contramap   instans untuk `self2`, dengan terlebih dahulu mengubahnya menjadi `Self`
++       `streamable.contramap(lambda)` adalah `self2 is Streamable by Operand over Transport`,
++       yang men-stream `lambda(value)`. Hasilnya meng-capture instans asli maupun lambda-nya.
++   entry .bytes   sebuah `Data` di-stream sebagai dirinya sendiri, dalam satu jendela
++       `Data is Streamable by Data over Credit`: `Stream(data)`, stream yang stabil wilayahnya
++       dengan jendela tunggal berupa array itu sendiri, dipakai bersama melalui referensi dan
++       tidak pernah disalin.
++   entry .sizedBytes   sebuah `Data & Sized[length]` di-stream sebagai byte-nya
++       Blok berukuran adalah penghalusan `Data` yang tidak dicocoki oleh instans `.bytes`
++       dengan `Self` persis, sehingga ia memiliki instans sendiri dengan perilaku yang sama.
++   entry .transported   byte yang ditandai sebuah format, `Data over transport`, di-stream sebagai byte polos
++       Apa yang ditulis `value.in[Data over Protobuf]` dapat dibaca kembali melalui pipeline
++       byte biasa: tandanya adalah phantom dan stream-nya adalah `Stream(data)`.
++   entry .text   sebuah `Text` (atau subtipe apa pun) di-stream sebagai dirinya sendiri, dalam satu jendela
++       `textual is Streamable by Text over Credit` untuk setiap `textual <: Text`, sehingga teks
++       yang diperhalus atau ber-brand tidak membutuhkan instans sendiri.
++   entry .textData   sebuah `Text` di-stream sebagai byte, dikodekan melalui `Codepage` dalam cakupan
++       Membutuhkan `Codepage` dan `Buffering`. Teks dikodekan secara bertahap melalui duct
++       encoder, sehingga `text.source[Data]` dan `text.read[Data]` tidak pernah menampung seluruh
++       hasil pengodean sekaligus. Dengan `Codepage` dalam cakupan, `load` mengutamakan rute byte
++       ini untuk sumber `Text`, sebagaimana `read`.
++   entry .chainData   sebuah `Chain[Data]` malas berisi chunk adalah sumber byte
++       Setiap chunk menjadi satu jendela. Produksi chain berada di luar kendali permintaan
++       stream — sebuah `Chain` diproduksi oleh siapa pun yang membangunnya — sehingga kredit
++       hanya membatasi seberapa banyak dari setiap chunk yang diperlihatkan pada satu waktu.
++   entry .chainText   sebuah `Chain[Text]` malas berisi chunk adalah sumber teks
++   entry .httpBody   sebuah `HttpStreams.Body` (protokol pertukaran body HTTP) adalah sumber byte
++       Membutuhkan `Buffering`. Setiap refill meminta satu chunk seukuran blok dari body,
++       sehingga body permintaan atau respons di-`read` secara langsung, tanpa dimaterialisasikan
++       lebih dahulu.
++   entry .spring   sebuah `Spring[Data]` milik zephyrine adalah sumber byte, yang mencetak endpoint baru per tarikan
++       Membutuhkan `Tactic[Truncation.Error]`, yang di-capture instans: `apply()` milik sebuah
++       spring memunculkannya ketika sumbernya terpotong, sehingga body permintaan atau bagian
++       multipart dapat di-`read` atau diserahkan ke parser apa adanya.
++   entry .inputStream   `java.io.InputStream` apa pun adalah sumber byte
++       Membutuhkan `Tactic[Truncation.Error]` dan `Buffering`. Pembacaan dilakukan melalui
++       channel atas stream itu, langsung ke penyimpanan milik stream sendiri, paling banyak satu
++       blok yang diberikan (`buffering.capacity(Substrate.Bytes)`) setiap kali. Akhir input
++       menutup `InputStream`; `IOException` di tengah pembacaan menutupnya dan membatalkan
++       dengan `Truncation.Error` yang membawa byte yang telah dikirim sejauh itu.
+
+% 2 1 0 130157bc659c545c12949246fafc1f5b
+
+% 3 1 0 1be5ce012e15c2d219ab65d5a05299b9
+
+% 4 1 0 03516260853d01b713a314892cdbc1e7
+
+% 0 1 0 009d59b1bfc1c0f90d3f666efa5821c8
+
+% 0 1 0 00c62422e38fc66e1adef233d884b0b0
+
+% 1 1 0 0ca00d16acebc3a109898dda63eb4043
+
+@ 0 8 0 18dd5d327f5e27ff1bd3ad8bfd67ffc7
++   entry .channel   `java.nio.channels.ReadableByteChannel` apa pun adalah sumber byte
++       Seperti `.inputStream`, dengan membaca setiap blok memakai `channel.read(buffer)`;
++       membutuhkan `Tactic[Truncation.Error]` dan `Buffering`.
++   entry .reader   `java.io.Reader` apa pun adalah sumber teks
++       Membutuhkan `Tactic[Truncation.Error]` dan `Buffering`. Karakter dibaca dalam blok
++       sebesar `buffering.capacity(Substrate.Chars)` ke dalam jendela char; reader ditutup pada
++       akhir input, dan `IOException` membatalkan dengan `Truncation.Error` yang membawa
++       karakter yang telah dikirim sejauh itu.
+
+@ 0 1 0 0beedebfcca78d0d0b745aaf76104af1
++ entry .Readable   sumber yang dapat dibaca utuh sebagai tipe hasil: komposisi di balik `read[T]`
+
+% 1 1 0 091771cf589efc220405f3a398ff5ef7
+
+@ 0 7 0 1822120b24ee3b46189d4149508e7d96
++       `source is Readable to result` adalah apa yang dibutuhkan `value.read[result]`. Instans ini
++       hampir tidak pernah ditulis secara manual: objek pendamping `Readable` menyusunnya dari
++       instans `Streamable` untuk sumber dan instans `Aggregable` untuk hasil, dengan menjembatani
++       byte dan teks melalui `Charset` atau `Codepage` dalam cakupan ketika keduanya tidak
++       sepadan. Keempat pipeline adalah given berprioritas biasa: `dataToData` di `Readable`
++       sendiri yang tertinggi, lalu `textToText` di `Readable1`, `dataToText` di `Readable2`, dan
++       `textToData` di `Readable3`. Menurut sumber dan hasil:
+
+% 0 1 0 16a4f2fae7bcd8cc1df54f58ca7e7d4d
+
+@ 0 5 0 1afbbab2ef77a44b00bb37c3e46c9743
++       column  Sumber
++       column  Ke hasil yang diagregasi sebagai byte
++       column  Ke hasil yang diagregasi sebagai teks
++       row  byte  `dataToData`  `dataToText`, didekode melalui `Charset`; membutuhkan `Buffering`
++       row  teks  `textToData`, dikodekan melalui `Codepage`; membutuhkan `Buffering`  `textToText`
+
+% 1 1 0 112ac3ce50b375d600ab7bc846ee1761
+
+@ 0 7 0 00c8a36bd2e037651cbdde2f7fb67a02
++       Jadi tipe yang hanya memiliki instans `Streamable by Data` dapat dibaca sebagai `Text`, dan
++       tipe yang hanya memiliki `Streamable by Text` dapat dibaca sebagai `Data`, asalkan ada
++       pengodean; tipe yang memiliki keduanya mengutamakan rute langsung. Karena semuanya berupa
++       given dan bukan makro, instans yang hilang adalah pencarian implisit gagal yang biasa:
++       pesannya adalah _turbulence: the source cannot be read as the target type; this needs a
++       `Source` instance for the source and an `Aggregable` instance for the target, plus a
++       `Charset` or `Codepage` if their operands (Data/Text) differ_.
+
+% 2 1 0 0d7061d1f66d719d0650fb07e2f9f813
+
+% 3 1 0 1363f12b5b83df6e189f004eacba4639
+
+% 4 1 0 0b550754eb4442cf1f0895d61c5e1038
+
+% 5 1 0 0d140709d4c5d76e1ad866f9287046f0
+
+% 0 1 0 189643c591d307520ab919de4aab99a8
+
+% 0 1 0 03d9c2f9eae2957c160044594b21bc4e
+
+% 0 1 0 0d00337aba2def7c15a376b5cce71f4a
+
+% 0 1 0 198733f6b13c8f1f1c14f36f234ff3e4
+
+% 0 1 0 18e078f8c3925a520179d2eff34f300a
+
+% 1 1 0 14b83698f3dff4661f84f64ea2698df4
+
+@ 0 4 0 0cb1a5d7637ade6a10453ac56f51c6f1
++       `Data` utuh yang sudah di tangan memiliki instans langsung (`.dataData`, `.dataText`) yang
++       mendekode dalam satu langkah alih-alih melalui stream satu jendela, dan itulah yang
++       membuat `path.read[Text]` atas sebuah berkas menjadi pembacaan yang benar-benar langsung.
++       Pipeline yang dijembatani mentranskode secara bertahap, dalam buffer terbatas, pada thread
++       pembaca.
+
+% 1 1 0 0deef6a9f528fd3b1b0b6ca66b9029be
+
+% 1 1 0 1437bceff0622b65091374f9161de3e3
+
+% 0 1 0 19cc67dc85f7e6d30623ed5d1c118e7a
+
+@ 0 10 0 0ae6254ab1a906ac1168990cd8fa917c
++   entry #read   membaca nilai secara utuh sebagai tipe hasil
++   entry .dataData   sebuah `Data` dibaca sebagai dirinya sendiri, tanpa salinan
++   entry .dataText   sebuah `Data` dibaca sebagai `Text`, didekode utuh melalui `Charset` dalam cakupan
++   entry .sizedDataData   sebuah `Data & Sized[length]` dibaca sebagai `Data`
++       Blok berukuran adalah penghalusan yang tidak dicocoki oleh `.dataData` dengan `Self`
++       persis, sehingga ia memiliki instans sendiri.
++   entry .sizedDataText   sebuah `Data & Sized[length]` dibaca sebagai `Text` melalui `Charset` dalam cakupan
++   entry .dataToData   sumber yang dapat di-stream sebagai byte dibaca sebagai hasil apa pun yang dapat diagregasi dari byte
++       Pipeline komposisi berprioritas tertinggi: `source is Streamable by Data over Credit`
++       dengan `result is Aggregable by Data`, tanpa perlu pengodean. Hasilnya meng-capture kedua
++       instans.
+
+@ 0 1 0 1d7b67fbf7db4299109435017269dde5
++ entry .Readable1   pipeline `read` berprioritas kedua: sumber teks ke hasil teks
+
+% 1 1 0 003e82ccbb8312f80830b91812cbe170
+
+% 2 1 0 1cb98070e5923800135af9dd7159a1ef
+
+@ 0 5 0 07ee04efb867cff41db6bf84903cf665
++       Lapisan prioritas dari objek pendamping `Readable`, bukan untuk digunakan langsung:
++       memuat pipeline yang diungguli `Readable.dataToData` dan yang mengungguli dua pipeline
++       yang dijembatani.
++   entry #textToText   sumber yang dapat di-stream sebagai teks dibaca sebagai hasil apa pun yang dapat diagregasi dari teks
++       `source is Streamable by Text over Credit` dengan `result is Aggregable by Text`; tidak
++       perlu pengodean.
+
+@ 0 1 0 135065ce7e51719f05079376c8092fce
++ entry .Readable2   pipeline `read` berprioritas ketiga: sumber byte yang didekode ke hasil teks
+
+% 1 1 0 1315bb1d5a8c6fa201f6cb6b1b59d190
+
+% 2 1 0 18c7ca3d59c8592c0433781257e1ad31
+
+@ 0 4 0 17b135105edb87fc13e04b8aaf5cf2b5
++       Lapisan prioritas dari objek pendamping `Readable`, bukan untuk digunakan langsung.
++   entry #dataToText   sumber yang dapat di-stream sebagai byte dibaca sebagai hasil yang dapat diagregasi dari teks melalui `Charset`
++       Membutuhkan `Charset` dan `Buffering`: byte didekode secara bertahap melalui duct
++       charset, sehingga `bytes.read[Text]` pada sebuah stream tidak pernah menampung seluruh
++       hasil dekode sekaligus.
+
+@ 0 1 0 02b40bcde80142b80e6613857dc3c372
++ entry .Readable3   pipeline `read` berprioritas terendah: sumber teks yang dikodekan ke hasil byte
+
+% 1 1 0 0342338303c332d11c6619840f8afd9d
+
+% 2 1 0 19d3248991ee70e206be024b93b4a110
+
+@ 0 4 0 0a591d684b35fa4b07461f1fdc29d325
++       Lapisan prioritas dari objek pendamping `Readable`, bukan untuk digunakan langsung.
++   entry #textToData   sumber yang dapat di-stream sebagai teks dibaca sebagai hasil yang dapat diagregasi dari byte melalui `Codepage`
++       Membutuhkan `Codepage` dan `Buffering`: teks dikodekan secara bertahap melalui duct
++       codepage.
+
+@ 0 1 0 0b0642af029c44f018184c1d48cf9813
++ entry .Aggregable   tipe hasil yang dapat dibangun dari stream chunk `Data` atau `Text`
+
+% 1 1 0 1d07df909037dad0019b98eaa7119b96
+
+@ 0 5 0 16ed545fe4c0afe20ff816d7daa57586
++       `result is Aggregable by medium` adalah separuh hasil dari `read[result]`: bagaimana
++       seluruh stream `Data` atau `Text` diringkas menjadi satu nilai. `Data` dan `Text` dapat
++       diagregasi dari medium masing-masing (`.bytesData`, `.textText`), `Text` juga dari `Data`
++       melalui `Charset` dalam cakupan (`.bytesText`), dan `Chain[element]` dari apa pun yang
++       dapat diagregasi juga dapat diagregasi (`.stream`), dan dengan cara itulah
++       `read[Chain[Text]]` bekerja.
+
+@ 0 7 0 02af313e565e866106cfd5297731c08b
++       Trait ini memiliki dua metode. `#aggregate` menerima bentuk lama, sebuah `Chain` chunk
++       yang malas; `#accept` menerima endpoint pull dan, secara default, mematerialisasikan satu
++       chunk per refill lalu mendelegasikan ke `aggregate`. Instans `Data` dan `Text`
++       meng-override `accept` untuk menyalin setiap jendela langsung ke dalam builder, tanpa
++       chunk perantara, dan format yang `accept`-nya melakukan streaming sebaiknya melakukan hal
++       yang sama. `#map` menurunkan instans untuk tipe yang dapat dicapai dari tipe yang
++       diagregasi, dengan meneruskan `accept` maupun `aggregate` agar `accept` yang melakukan
++       streaming tidak hilang di bawah pemetaan.
+
+% 2 1 0 11dd69550e2dc69f1f2ae341ed49e7f4
+
+% 3 1 0 136852ee9ce226e10ee6b6b7ec1ddce1
+
+% 0 1 0 137980bde2334d471e6f3d56bea56ebe
+
+% 0 1 0 1ff1aff2cca2aa470b8dade0f86c4143
+
+% 0 1 0 03585b233cf30f520b60f322c7e6035b
+
+% 0 1 0 0076e3406352a5180a739d1b5b87e052
+
+% 0 1 0 1fad60b83664edae017ad1e4040e48be
+
+% 0 1 0 07dfcee996343e3000ae679055069fd2
+
+% 1 1 0 11f1bad71e8b619d021eb3917bafde70
+
+% 1 1 0 08792237b7931106064214c1c7b0f1b6
+
+% 1 1 0 0eaefc807136d6fe0872af8dac4a6c9c
+
+@ 0 17 0 110139d4f1e4835e04b43f188984ae56
++   entry #aggregate   membangun hasil dari `Chain` chunk yang malas
++   entry #accept   membangun hasil dengan menguras sebuah endpoint pull
++       Implementasi default melakukan refill dengan kredit tak terbatas, mematerialisasikan
++       setiap jendela sebagai chunk, dan menyerahkan chain malas berisi chunk-chunk itu kepada
++       `#aggregate`. Override untuk membaca jendela-jendela secara langsung.
++   entry #map   instans untuk `self2`, dengan mentransformasikan `Self` yang diagregasi
++       Instans hasil pemetaan meneruskan `accept` maupun `aggregate`, dan meng-capture instans
++       asli serta lambda-nya.
++   entry .bytesData   stream `Data` diagregasi menjadi satu `Data`
++       Menyalin setiap jendela ke dalam builder byte yang terus tumbuh, satu salinan per wilayah,
++       dan membangun hasilnya sekali. Bentuk `aggregate` menjumlahkan panjang chunk dan
++       menempatkan setiap chunk.
++   entry .bytesText   stream `Data` diagregasi menjadi `Text`, didekode melalui `Charset` dalam cakupan
++       `.bytesData` yang dipetakan melalui `Charset#decoded`: byte dikumpulkan utuh dan
++       didekode dalam satu langkah.
++   entry .textText   stream `Text` diagregasi menjadi satu `Text`
++   entry .stream   `Chain[element2]` dapat diagregasi dari `element` di mana pun `element2` dapat
++       Setiap chunk diagregasi tersendiri, sehingga `read[Chain[Text]]` menghasilkan satu elemen
++       per chunk sumber alih-alih satu nilai gabungan.
+
+@ 0 1 0 0d000cfcd54deafc19d4a19a586c2173
++ entry .Writable   tujuan yang menguras seluruh stream chunk `Data` atau `Text`
+
+% 1 1 0 035feca7ad058a1c0cc01e76360186c2
+
+@ 0 6 0 1327d6c702b5471601729ccb448db013
++       `target is Writable by medium` adalah apa yang dibutuhkan `value.writeTo(target)` di sisi
++       tujuan: satu metode, `#write`, yang menerima tujuan dan sebuah endpoint pull lalu
++       mengurasnya hingga tuntas. `OutputStream` dan `WritableByteChannel` milik JDK dapat
++       ditulisi `Data` (dan `OutputStream` dapat ditulisi `Text`, melalui `Codepage` dalam
++       cakupan), dan sepasang adapter membuat setiap `Writable by Text` juga `Writable by Data`
++       dan sebaliknya, sehingga sebuah tujuan membutuhkan satu instans untuk medium mana pun yang
++       alami baginya.
+
+% 2 1 0 12b70b89c01979c61250f2d8bfc5da3b
+
+% 3 1 0 147a3b0ac72a501e0880ea782d659496
+
+% 4 1 0 14c49b5d97dabc5e07e194b70590810f
+
+% 2 1 0 1aeacafaf05785d61de339f7097bcbe5
+
+% 0 1 0 1d9745f20fa72d4005d1d1447b83ea2d
+
+% 0 1 0 1fe8ea15615b2bef0b50119dc4bd3156
+
+% 0 1 0 0a24d4b09302cb6701f773f3c7cc75e2
+
+% 0 1 0 05d256c108328b260a81bf13b1ad4a29
+
+% 0 1 0 1cc333525dcc0be30afd2e62258b6802
+
+% 0 1 0 0792512e9b3f77261c9dab67f3b53351
+
+% 0 1 0 12d1a8cbe45f1ee403a6c9981fc1b722
+
+% 0 1 0 148335e78386f41b01c26539798e1289
+
+% 0 1 0 10f70eb2f6dbd9a319c5cc2250f02cc2
+
+% 1 1 0 0b0d4db033c70721069fe8d1bf324728
+
+@ 0 4 0 0890b7f003254dea163bae6bde94282d
++       Kegagalan penulisan dilaporkan, bukan dilempar: given-given JDK menerima
++       `Emit[Truncation.Error]` dan memanggil `raise` atas galat itu dengan jumlah byte yang
++       ditulis sebelum terpotong, lalu berhenti menulis. Tujuan ditutup baik penulisan gagal
++       maupun tidak. Penulis tidak pernah membatalkan, sehingga given `Writable` di-summon di
++       bawah `Emit`, tidak pernah di bawah `Tactic`.
+
+@ 0 4 0 1ed2b9ea8631ee290327d1e172e3ad67
++       `Sink` adalah padanan di sisi push, untuk pemanggil yang menulis secara bertahap melalui
++       `Intake` alih-alih menyerahkan seluruh stream. Parameter stream dari metode `write` tidak
++       dideklarasikan `consume`, sehingga instans yang menyerahkannya kepada operasi yang
++       mengonsumsi meneruskannya sebagai referensi netral, sebagaimana dilakukan contohnya.
+
+% 0 1 0 1ce097c348bcbb8008de4b440a8cef39
+
+% 1 1 0 163e705ff232ea98044aca9432e11dc6
+
+% 1 1 0 1e2a76e5759d131e02d0827877669efd
+
+@ 0 6 0 078af9a8d3e657d90b5fa9654dce26a5
++   entry #write   menguras stream ke dalam tujuan, hingga tuntas
++   entry #contramap   instans untuk `self2`, dengan terlebih dahulu mengubahnya menjadi `Self`
++   entry .outputStreamData   `java.io.OutputStream` apa pun dapat ditulisi `Data`
++       Membutuhkan `Emit[Truncation.Error]` dan `Buffering`. Setiap jendela ditulis langsung
++       dari penyimpanan milik stream sendiri; stream di-flush dan ditutup di akhir, dan
++       `IOException` di titik mana pun memunculkan `Truncation.Error` dengan byte yang telah
++       ditulis sejauh itu.
+
+% 2 1 0 0047e9bb4363a164046bd18d10eaea13
+
+% 3 1 0 063c47f8134092781951b8d5ed1ec7ad
+
+% 4 1 0 112f634dd718fc2e1f69e2a479631c3e
+
+% 6 1 0 04d24492f6dd902f06584f5066bc5670
+
+% 0 1 0 125da97b319f5a5c03c2694811aa9d00
+
+% 1 1 0 0a9d5f9d46d3694f174f8e882620bb6c
+
+% 2 1 0 028fe0bca932a38900fd2bdae4c1d7f9
+
+@ 0 18 0 175fa5953f8d016101ebcffe5fb9d6b8
++   entry .outputStreamText   sebuah `java.io.OutputStream` dapat ditulisi `Text`, yang dikodekan melalui `Codepage` dalam cakupan
++       Seperti `.outputStreamData`, dengan teks dikodekan secara bertahap melalui duct codepage;
++       juga membutuhkan `Codepage`.
++   entry .decodingAdapter   tujuan yang dapat ditulisi `Text` dapat ditulisi `Data`, melalui `Charset` dalam cakupan
++       Byte didekode secara bertahap melalui duct charset sebelum mencapai penulis teks;
++       membutuhkan `Charset` dan `Buffering`.
++   entry .encodingAdapter   tujuan yang dapat ditulisi `Data` dapat ditulisi `Text`, melalui `Codepage` dalam cakupan
++       Teks dikodekan secara bertahap melalui duct codepage sebelum mencapai penulis byte;
++       membutuhkan `Codepage` dan `Buffering`.
++   entry .chunked   tujuan yang dapat ditulisi sebuah medium dapat ditulisi stream rekaman berisi chunk medium itu
++       `writable is Writable by (Array[medium]^{})`: setiap rekaman stream adalah satu chunk,
++       ditulis secara berurutan. Inilah bentuk sebuah log peristiwa, dengan setiap peristiwa yang
++       telah diformat berupa satu chunk `Text` atau `Data`, dan inilah yang dibutuhkan tujuan
++       sebuah `Logger`. Membutuhkan `Addressable` milik medium dan `Buffering`.
++   entry .channel   sebuah `java.nio.channels.WritableByteChannel` dapat ditulisi `Data`
++       Membutuhkan `Emit[Truncation.Error]` dan `Buffering`. Setiap jendela dibungkus sebagai
++       `ByteBuffer` dan ditulis sampai terkuras; `-1` dari channel atau sebuah eksepsi
++       memunculkan `Truncation.Error` dengan byte yang telah ditulis sejauh itu. Channel tidak
++       ditutup.
+
+@ 0 1 0 05c084f5ef9c509b152a1cb69d49d413
++ entry .Sink   tujuan yang dibuka sebagai endpoint push: sebuah `Intake` dari `Data` atau `Text` atas `Credit`
+
+% 1 1 0 11f73995994bae840b291dfa13fca67f
+
+@ 0 5 0 180b3fd173e8f96916aa858db3e9a046
++       `target is Sink by medium over Credit` adalah padanan sisi push dari `Writable`: alih-alih
++       menguras seluruh stream, `#intake` membuka tujuan sebagai
++       `(Intake[medium] over Credit)^` milik zephyrine, yang ditulisi pemanggil secara bertahap
++       dengan `put`, dan yang menjadi sasaran pemompaan stream dengan `pump` atau, pada tugasnya
++       sendiri, `convey`. `finish` menutup sumber daya yang mendasarinya, sebagaimana `Writable`
++       melakukannya di akhir sebuah stream.
+
+% 2 1 0 11397aea3ce5c9720fc3c585f377e7b6
+
+% 3 1 0 181c81d15e8a80af0e97b46c7739ee47
+
+% 4 1 0 07936e4ad62c6d2317ef334256ca0504
+
+% 6 1 0 085a5f52b9e4201907626bdf4f352e5f
+
+% 0 1 0 10ac6a5dc143a2f5121dbf6e36dff6ef
+
+% 0 1 0 0c9c6c0762ede4fd1b4578ab8aba0f8c
+
+% 1 1 0 07814c332f6b5fed0d0de5a3ac04662a
+
+% 2 1 0 14af82250863f09309d986b8e37529f0
+
+@ 0 4 0 088d9094d78d14791ca9df9420369da9
++       Kegagalan penulisan dilaporkan melalui `Emit[Truncation.Error]` yang di-capture given —
++       sebuah sink hanya melaporkan potongan, tidak pernah membatalkan — dan permintaan intake
++       turun ke nol sehingga pompa berhenti. `.buffered` mengadaptasi fungsi penulisan
++       seluruh-chain ke protokol intake untuk tujuan yang hanya memiliki fungsi itu.
+
+% 1 1 0 08ad05b7d7704234000cea0fa67943dc
+
+% 1 1 0 04760a2ba0d193e71834f0725ff12e71
+
+% 0 1 0 117621d7b00cd2670cd53e0fc10faadf
+
+@ 0 18 0 131fa58b78cdbba50c6c38cb4f14b7f9
++   entry #Transport   tipe permintaan intake: `Credit` untuk setiap instans di sini
++   entry #intake   membuka tujuan sebagai endpoint push yang baru
++   entry #contramap   instans untuk `self2`, dengan terlebih dahulu mengubahnya menjadi `Self`
++   entry .outputStream   `java.io.OutputStream` apa pun dibuka sebagai intake byte
++       Membutuhkan `Emit[Truncation.Error]` dan `Buffering`. Penulisan ditampung dalam blok
++       sebesar `buffering.capacity(Substrate.Bytes)` byte lalu diteruskan (dan di-flush) ketika
++       blok penuh, pada `flush`, dan pada `finish`, yang kemudian menutup stream. `IOException`
++       menandai intake rusak — permintaannya menjadi nol — dan memunculkan `Truncation.Error`
++       dengan byte yang telah ditulis sejauh itu.
++   entry .channel   sebuah `java.nio.channels.WritableByteChannel` dibuka sebagai intake byte
++       Seperti `.outputStream`, dengan menulis setiap blok tampungan melalui `ByteBuffer`;
++       `finish` menutup channel.
++   entry .buffered   intake yang mengakumulasi chunk dan menyerahkan semuanya kepada penulis seluruh-chain pada `finish`
++       `Sink.buffered(target, write)` menerima `(target, Chain[medium]) => Unit` dan mengembalikan
++       `(Intake[medium] over Credit)^`: penulisan ditampung menurut ukuran blok `Buffering`,
++       setiap blok penuh menjadi satu chunk, dan `finish` memanggil `write` sekali dengan semua
++       chunk secara berurutan. Permintaannya memang tak terbatas, karena ia menyimpan segalanya
++       sampai `finish`. Ia membutuhkan `Addressable` milik medium dan `Buffering`.
+
+% 2 1 0 0b6b2ffc39e3634303f8558f20f0c630
+
+% 3 1 0 1aca81306fa901d614230014ac5aa829
+
+% 0 1 0 16fb33a176e2d8800f95be0b9e7cff2e
+
+% 0 1 0 1c00859deeb9481713098a7321cdbce5
+
+% 0 1 0 170a2af1c2c5e9ef18127a8c756b0871
+
+% 0 1 0 091d50e094c50cd61e5f31788890a5e3
+
+% 1 1 0 1966b50cfe8c0f0819b1a570275c97c1
+
+@ 0 1 0 1e55a6220adc31c20836772b42411d7b
++ entry .Loadable   tipe dokumen yang diurai dari stream `Data` atau `Text`, dengan mempertahankan metadatanya
+
+% 1 1 0 0272eec31dcd879f08702fb4bb9e1521
+
+@ 0 7 0 128993a1699d23ef1e8c6d05f40972d5
++       `result is Loadable by medium` adalah apa yang dibutuhkan `value.load[result]` di sisi
++       hasil: `#load` menerima endpoint pull dan mengembalikan `Document[result]`, root hasil
++       penguraian di samping metadata yang ditemukan saat penguraian (pengodean pada prolog XML,
++       posisi sumber dokumen HTML). `Self` harus berupa `Documentary`, yang mendeklarasikan apa
++       metadatanya. Format seperti `Xml`, `Html`, `Tel`, dan `Math` menyediakan instans,
++       biasanya satu dari `Text` dan satu dari `Data`, masing-masing meng-capture `Tactic` untuk
++       galat penguraiannya sendiri.
+
+% 2 1 0 11e18fd96bce6c7e1befc521ba39be65
+
+% 3 1 0 05d22b5ed46dfb781bf7b3fca249489d
+
+% 4 1 0 0533a2a45dceb8c903f45139fbac630a
+
+% 5 1 0 1c79722f095221d302779c85de94f06e
+
+% 0 1 0 1da9f8897316952c0e0a6d6aadec2862
+
+% 0 1 0 15a484c4bb518d620ee00c2c5b5c4bd8
+
+% 0 1 0 0f72973644b2dac91cd85a8eecdda77c
+
+% 1 1 0 06859a2fc5208eb3018a0affc85c58dd
+
+@ 0 3 0 00befd72c78f760a16e60da66ecbf886
++       Ketika sumber dan loader tidak sepadan dalam medium, `load` menjembatani melalui `Charset`
++       atau `Codepage` dalam cakupan; `.fromData` dan `.fromText` adalah dua separuh dari
++       dispatch itu, untuk kode yang sudah memegang sebuah stream.
+
+% 1 1 0 0e151b6018e1805908727b20877b4610
+
+% 1 1 0 0b8fe6d8949be28606cabe76279377f3
+
+% 0 1 0 06c53c982a07e9820935ed58e92e63ec
+
+@ 0 15 0 09ec2aff6fa0ca0513e70e542b49eda4
++   entry #Self   tipe dokumen, sebuah `Documentary`
++   entry #Operand   medium yang dibaca loader: `Data` atau `Text`
++   entry #load   mengurai stream menjadi `Document[Self]`
++   entry .fromData   memuat dokumen dari stream byte, dengan mendekode melalui `Charset` jika loader menginginkan teks
++       `Loadable.fromData[result](stream)` mengonsumsi stream. Ia mengutamakan `result is
++       Loadable by Data`; jika tidak ada, ia memakai `Loadable by Text` melalui `Charset` dan
++       `Buffering` dalam cakupan; dan jika keduanya tidak ada, kompilasinya gagal dengan
++       _turbulence: the result type has no `Loadable` instance_.
++   entry .fromText   memuat dokumen dari stream teks, dengan mengodekan melalui `Codepage` jika loader menginginkan byte
++       Kembaran teks dari `.fromData`: `Loadable by Text` lebih dahulu, jika tidak ada maka
++       `Loadable by Data` melalui `Codepage` dan `Buffering` dalam cakupan.
++   entry .whole   byte dari sumber bernilai utuh sebagai stream satu jendela
++       `Loadable.whole(source)` membaca sumber dengan instans `Readable to Data`-nya dan
++       membungkus hasilnya sebagai `Stream[Data]`: rute yang diambil `load` untuk sumber yang
++       tidak dapat di-stream tetapi dapat dibaca utuh, seperti path sistem berkas.
+
+@ 0 1 0 16990a25deea2f5f027b31280e4d4fa0
++ entry .Document   dokumen hasil penguraian: nilai root-nya di samping metadata yang ditemukan saat penguraian
+
+% 1 1 0 11911881085fd9ee063474648e221fa5
+
+@ 0 3 0 0cd47ce73902ee1f11bfdf6d32a42ba7
++       `Document[content]` adalah apa yang dikembalikan `load[content]`. `#root` (juga `#apply`)
++       adalah nilai hasil penguraian, dan `#metadata` diberi tipe oleh deklarasi `Documentary`
++       milik konten itu sendiri: `root.Metadata`, sehingga metadata dokumen `Xml` adalah apa pun
++       yang dinyatakan `Xml`.
+
+% 1 1 0 06b95a630bfb5c250750de6042353f5f
+
+% 1 1 0 0f2e6a8921d9c8a60aa3a8db99d8f132
+
+@ 0 3 0 1297a6d712b70dda0c0e1ac0a6b2b504
++   entry #root   dokumen hasil penguraian
++   entry #metadata   apa yang ditemukan penguraian di samping konten, bertipe `root.Metadata`
++   entry #apply   dokumen hasil penguraian, sebagai `document()`
+
+@ 0 1 0 1c0425ba3c7b16951981e7e098366e16
++ entry .Documentary   tipe yang dapat menjadi konten sebuah `Document`, yang mendeklarasikan tipe metadatanya
+
+% 1 1 0 1668b13c91709acd127fd2280de14f88
+
+@ 0 4 0 0f5aa03ff515c28f193a8d9419042792
++       Trait penanda untuk tipe root sebuah format: `type Metadata` adalah apa yang ditemukan
++       penguraiannya di samping konten, dan `Document[content]` memperlihatkannya sebagai
++       `root.Metadata`. `Xml`, `Html`, `Tel`, `Email`, dan `Math` adalah documentary; format baru
++       memperluasnya dan memberikan instans `Loadable`.
+
+% 1 1 0 1255a625551646291e1bacd7c06b0997
+
+% 1 1 0 1f2024894421cf6f09f6cf411f735e2a
+
+@ 0 2 0 1a3524239c17ff7f184b5372b3a8daac
++   entry #Self   tipe documentary itu sendiri
++   entry #Metadata   apa yang ditemukan penguraian tipe ini di samping kontennya
+
+@ 0 1 0 1e569a20751df13b1417a837c7d311c4
++ entry .Eof   berkas yang dinamai untuk ditambahi: `Eof(file)` adalah akhir berkas itu
+
+% 1 1 0 19d46b286ede12fb08f809c73bffd101
+
+@ 0 5 0 06fd7c59552a3ebc16a9a0cb54609f24
++       `Eof(path)` membungkus sebuah path sehingga membukanya berarti membuka berkas itu untuk
++       ditambahi. Pustaka sistem berkas membuat `Eof[file]` dapat dibuka di mana pun `file` dapat
++       dibuka, dengan mendahulukan flag `Append`, sehingga `Eof(path).open(...)` menambahi di
++       tempat `path.open(...)` akan menimpa. Pembungkus itu sendiri hanyalah case class dengan
++       satu field-nya.
++   entry #file   berkas yang dibungkus
+
+@ 0 1 0 0bc1d07df254631e01922db0c11aacf2
++ entry .Line   satu baris teks, yang ditampilkan dengan baris baru yang dipakai `LineSeparation` dalam cakupan
+
+% 1 1 0 183ecda470b85fdd1e18f75154fad0a8
+
+@ 0 3 0 15e7dae4bae80979198fa6e665e7a960
++       `Line(content)` memuat sebuah baris tanpa terminatornya; `line()` menambahkan urutan baris
++       baru dari `LineSeparation` yang diberikan dalam cakupan, sehingga satu nilai ditampilkan
++       sebagai `\n`, `\r\n`, atau `\r` sesuai kebijakan yang dipilih.
+
+% 1 1 0 19c934b05ec613f91d495c0811023da8
+
+@ 0 2 0 1b617db275a7f888009d93c4cd45d384
++   entry #content   teks baris itu, tanpa terminator
++   entry #apply   baris itu dengan baris baru dari `LineSeparation` ditambahkan
+
+@ 0 1 0 17c4413eaad43d64165cc4674cf5bb65
++ entry .LineSeparation   kebijakan akhir baris: mana di antara CR, LF, CRLF, dan LFCR yang mengakhiri baris, dan bagaimana sebuah baris ditulis
+
+% 1 1 0 15c2700d7da6ece816cd3e1360fef243
+
+@ 0 6 0 0e56bcbbce54bdb500d3f060cc5663cc
++       Sebuah `LineSeparation` menyatakan bagaimana `delineate` memecah teks menjadi baris, dan
++       urutan mana yang ditulis `Line#apply` dan `#newlineData`. Ia adalah nilai dengan lima
++       field: `#newline`, `NewlineSeq` yang dituliskan, dan empat `Action` yang menyatakan apa
++       yang dilakukan CR tunggal, LF tunggal, pasangan CRLF, dan pasangan LFCR masing-masing
++       ketika dibaca — mengakhiri baris (`Nl`), tetap berada di teks sebagai karakter (`Cr`,
++       `Lf`), dibuang (`Skip`), atau mengakhiri baris dan mempertahankan sebagian dirinya
++       (`NlCr`, `NlLf`, `CrNl`, `LfNl`) atau mengakhiri dua baris (`NlNl`).
+
+@ 0 2 0 0bc7acc151a7422a1a479d3d3aa79905
++       Kebijakan ini tidak pernah implisit: paket `lineSeparation` memuat kebijakan-kebijakan
++       standar, yang diimpor berdasarkan nama, dan teks yang sama terpecah secara berbeda di bawah
++       masing-masing.
+
+% 2 1 0 1951aaaf803b4ef215194fde7a6ddbc9
+
+@ 0 1 0 089ad75bba0a38320e34393be575bf0a
++       alternative Adaptif
+
+% 1 1 0 1a9ddc3f6c830d971f6def4a920c5392
+
+% 2 1 0 002e3be157a8adc8023670821e472a75
+
+% 0 1 0 155d8d482885fa000645126f6055555a
+
+% 0 1 0 0dc863e331bfcd741e3cb939f6ab004a
+
+% 0 1 0 0b827e445a4acafd15d9659895538edd
+
+% 1 1 0 181e919e2f9d030a166dcfeffe878c3b
+
+% 2 1 0 1271316a2019425308e3886c88890368
+
+% 0 1 0 08e5b1e758b66ebb035c7de38741c2f7
+
+% 0 1 0 044aeb9de90f97650f079eed562d0129
+
+% 0 1 0 0d962c243a6cc752066c89dfbfdd32b0
+
+% 1 1 0 0c4b8223ad30a818010d900006f67738
+
+% 2 1 0 12bb00de86debc8119660d76aab8ae62
+
+% 0 1 0 0df34cf5c7267e8b0b5a40b707ca2d35
+
+% 0 1 0 10c620b11916209e1167402dc85ad792
+
+% 0 1 0 02012f42830346f2094f808f15d0da33
+
+% 1 1 0 135803f8ebf5014305c6b9130317571d
+
+% 2 1 0 15399532f5a9d4b1148df6cdb826515e
+
+% 0 1 0 11e343f7b8db45db090c77bae0353616
+
+% 0 1 0 097f16b87f51425f19039e32ef0c91ed
+
+% 1 1 0 1aa25ff4c17f5b8c0e2ccbeef95c457c
+
+% 2 1 0 16a9628959d7ae95101127c09e7c3e6f
+
+@ 0 8 0 081294dbdad0599a09edbe91e4a84e0d
++       Pemecahan itu sendiri adalah sebuah `Duct` milik zephyrine, yang diterapkan sebagai
++       tahap: `.lines` adalah instans `Ductile` yang memungkinkan nilai kebijakan dilekatkan pada
++       stream teks dengan `via`, yang menghasilkan stream rekaman dengan satu `Text` per baris,
++       tanpa terminatornya. Baris terakhir tanpa terminator tetap dikirim; input kosong tidak
++       menghasilkan baris; dan urutan dua karakter yang terbelah di antara dua jendela
++       di-resolve melintasi batasnya. Stream byte di bawah pengodean yang transparan terhadap
++       ASCII (UTF-8, ASCII, Latin-1) dipecah pada byte mentah oleh `.byteLines`, dengan setiap
++       baris didekode utuh dalam satu langkah, yang dipilih `delineate` dengan memeriksa
++       `Charset`; pengodean lain didekode lebih dahulu.
+
+@ 0 2 0 0d74bd64906f9d741c0aa670a5c4118b
++       Baris yang sama sekali tidak memiliki pemisah memperbesar baris parsial yang dibawa tanpa
++       batas, sebagaimana harus terjadi pada pembaca baris mana pun; batasi input di hulu jika
++       input itu bersifat adversarial.
+
+% 1 1 0 05666cc1653f3e7b03f1dfee4f2efae4
+
+% 1 1 0 0d904b9694e7f3721d9a50a25f5bdf5e
+
+% 0 1 0 1b06cec56affb44f06b5a8ec3e14c8de
+
+@ 0 1 0 02b626bab2ef17840f79898b39fe0e45
++   entry .NewlineSeq   urutan yang ditulis sebuah kebijakan sebagai akhir baris: `Cr`, `Lf`, `CrLf`, atau `LfCr`
+
+% 1 1 0 099e2f63a0e690e201d26cd54e445705
+
+@ 0 32 0 1ff6071d41ba4d3804726a700e2fedba
++         Enum dari keempat urutan baris baru; `#text` adalah urutan itu sebagai `Text`
++         (`"\r"`, `"\n"`, `"\r\n"`, `"\n\r"`), dan `LineSeparation#newlineData` memberi hal yang
++         sama sebagai byte.
++     entry #text   urutan itu sebagai teks
++   entry .Action   apa yang dilakukan sebuah kebijakan terhadap CR, LF, CRLF, atau LFCR yang dibacanya
++       Enum sembilan aksi: `Nl` mengakhiri baris; `Cr` dan `Lf` mempertahankan karakter itu di
++       teks baris; `Skip` membuangnya; `NlCr` dan `NlLf` mengakhiri baris dan memulai baris
++       berikutnya dengan karakter itu; `CrNl` dan `LfNl` menambahkan karakter itu lalu
++       mengakhiri baris; dan `NlNl` mengakhiri dua baris. Sebuah `LineSeparation` menamai satu
++       aksi untuk masing-masing field `cr`, `lf`, `crlf`, dan `lfcr`-nya.
++   entry .lines   instans `Ductile` yang menerapkan sebuah kebijakan pada stream teks sebagai tahap
++       `stream.via(lineSeparation)` melekatkan duct pemecah baris, yang menghasilkan
++       `Stream[Array[Text]^{}]` — stream rekaman dengan satu `Text` per baris — dan
++       menerjemahkan kredit baris menjadi kredit karakter satu banding satu. `delineate` sama
++       dengannya, dengan kebijakan diambil dari cakupan. Membutuhkan `Buffering`.
++   entry .asciiTransparent   apakah byte `0x0A` atau `0x0D` dalam sebuah charset hanya mungkin berupa terminator baris
++       True untuk UTF-8, US-ASCII, dan ISO-8859-1, yang tidak memiliki urutan multibyte yang
++       memuat byte-byte itu, sehingga baris dapat ditemukan sebelum dekode. False untuk UTF-16
++       dan selebihnya.
++   entry .byteLines   duct baris tingkat byte untuk pengodean yang transparan terhadap ASCII
++       `LineSeparation.byteLines(policy, charset)` membangun `Duct[Data, Array[Text]^{}]` yang
++       menemukan terminator pada byte mentah dan mendekode setiap baris yang lengkap dalam satu
++       pemanggilan terpadu, tanpa tahap dekode terpisah; karakter multibyte yang terpotong oleh
++       batas jendela cukup terakumulasi bersama barisnya. Ini adalah metode, bukan given, yang
++       diterapkan oleh `delineate` setelah memeriksa pengodean dengan `.asciiTransparent`, dan
++       tidak boleh dipakai dengan pengodean yang gagal dalam pemeriksaan itu. Membutuhkan
++       `Buffering`.
++   entry #newline   urutan yang ditulis sebagai akhir baris
++   entry #cr   apa yang dilakukan carriage return tunggal ketika dibaca
++   entry #lf   apa yang dilakukan linefeed tunggal ketika dibaca
++   entry #crlf   apa yang dilakukan carriage return yang diikuti linefeed ketika dibaca
++   entry #lfcr   apa yang dilakukan linefeed yang diikuti carriage return ketika dibaca
++   entry #newlineData   urutan baris baru sebagai byte
++       `Data(13)`, `Data(10)`, `Data(13, 10)`, atau `Data(10, 13)` untuk `Cr`, `Lf`, `CrLf`, dan
+
+% 0 1 0 0e811bceb18a83260f827c36d344f884
+
+@ 0 1 0 02245e919d06a71f17db4ae75b35a1e3
++ entry .lineSeparation   kebijakan-kebijakan akhir baris standar, masing-masing berupa given untuk diimpor berdasarkan nama
+
+% 1 1 0 1b715fa645e8ecb1047638975347022d
+
+@ 0 4 0 0bfd45481656c1c3023f6ef0bbbac2ea
++       Karakter mana yang mengakhiri baris ditentukan oleh `LineSeparation` yang diberikan dalam
++       cakupan, dan pilihannya tidak pernah implisit: `import soundness.*` tidak membawa satu pun
++       darinya, dan salah satunya diimpor berdasarkan nama. Masing-masing adalah nilai
++       `LineSeparation` yang tabel aksinya dijalankan suite tes melalui setiap fragmentasi
++       inputnya.
+
+% 2 1 0 199bc33596f5607e158904bc3237a743
+
+% 3 1 0 0f9e7d21f5de1d6317ea843048a7f2b3
+
+% 0 1 0 0115ab0fde5209ee17abe67e42a01341
+
+% 0 1 0 1aa3ad1e7b7e854a086165608bc088e1
+
+% 1 1 0 07e4b975de91df1c128582881d0a47d1
+
+@ 0 3 0 13a95c81abb5a16e0da00fd22f804ef4
++       `adaptiveLinefeedLineSeparation` cocok untuk input yang asal-usulnya tidak diketahui;
++       kebijakan-kebijakan ketat ditujukan untuk format yang karakter tunggal dari jenis lain
++       merupakan data, dan `javaBaseLineSeparation` mengikuti platform yang sedang berjalan.
+
+% 1 1 0 109dcdac9ad73fcf1b1409c3a5844341
+
+% 1 1 0 1492ec42b7a894cc060f51d464d662ec
+
+@ 0 19 0 1a7b5d45e9fe115b0a83e4f53aa26bb9
++   entry .adaptiveLinefeedLineSeparation   CR, LF, CRLF, atau LFCR mana pun mengakhiri baris; menulis LF
++       Setiap urutan adalah satu pemecah baris, sehingga `a\n\nb` adalah tiga baris (`a`, baris
++       kosong, `b`) dan `a\r\nb` dua baris.
++   entry .linefeedLineSeparation   LF mengakhiri baris; CR tunggal dibuang; CRLF dan LFCR adalah satu pemecah; menulis LF
++       `a\rb` adalah satu baris `ab`.
++   entry .strictLinefeedsLineSeparation   LF tunggal mengakhiri baris dan CR tetap berada di teks; menulis LF
++       Tabel aksinya saat ini adalah `cr = Nl, lf = Lf, crlf = NlLf, lfcr = LfNl` — sama dengan
++       `strictCarriageReturnLineSeparation` — sehingga `a\nb` adalah satu baris `a\nb` dan
++       `a\rb` dua baris; hanya baris baru yang ditulis (LF) yang berbeda.
++   entry .carriageReturnLineSeparation   CR mengakhiri baris; LF tunggal dibuang; CRLF dan LFCR adalah satu pemecah; menulis CR
++       `a\nb` adalah satu baris `ab`.
++   entry .strictCarriageReturnLineSeparation   hanya CR yang mengakhiri baris; LF tetap berada di teks; menulis CR
++       `a\r\nb` adalah dua baris `a` dan `\nb`.
++   entry .carriageReturnLinefeedLineSeparation   hanya CRLF yang mengakhiri baris; CR tunggal dibuang dan LF tunggal dipertahankan; menulis CRLF
++       `a\nb` adalah satu baris `a\nb`, `a\rb` adalah `ab`, dan `a\n\rb` adalah `a\n` dan `b`.
++   entry .javaBaseLineSeparation   kebijakan yang sesuai dengan `System.lineSeparator` milik JVM
++       `carriageReturnLinefeedLineSeparation` di Windows, `linefeedLineSeparation` jika
++       pemisahnya LF, `carriageReturnLineSeparation` untuk CR, dan selain itu kebijakan adaptif.
+
+@ 0 1 0 016f58e5878d8f8a02d3fcb398ca8f7f
++ entry .source   membuka sebuah nilai sebagai endpoint pull, dengan menamai tipe elemennya: `value.source[Data]`
+
+% 1 1 0 0d638a157d33716310ae513065cc7d86
+
+@ 0 6 0 1ee522ab1e44b1d5096840dff78a57f4
++       Ekstensi pada nilai apa pun yang memiliki instans `Streamable by element over Credit`:
++       `value.source[Text]` atau `value.source[Data]` adalah `streamable.stream(value)`, sebuah
++       `(Stream[element] over Credit)^` yang baru. Ini adalah bentuk fluen dari
++       `Streamable#stream`, dinamai `source` karena konstruktor `.stream` milik zephyrine
++       memiliki nama itu di bawah payung. Tipe elemen diberikan secara eksplisit ketika sebuah
++       nilai dapat di-stream dengan kedua cara, seperti `Text` ketika ada `Codepage` dalam
++       cakupan.
+
+% 2 1 0 0d3beb0dc1874fc315336376023e2d4e
+
+% 3 1 0 1709605b6e023523031b6d7261fe4208
+
+% 4 1 0 0b4cb4ad55789b7f11af057faf565d90
+
+% 0 1 0 16bbc8a866f2b26e058e7a632e9cf3b6
+
+% 0 1 0 1489a0585171fc660d681e342cdb4693
+
+% 1 1 0 161338c94d9d85c90e7cf5b1a21c5656
+
+% 1 1 0 01e14d84de62572f152b1873c69f5e6c
+
+@ 0 1 0 136dc4e72937b7431c77736d0b3a5fbc
++ entry .read   membaca sebuah nilai secara utuh sebagai tipe yang dinamai: `value.read[Text]`, `value.read[Data]`
+
+% 1 1 0 13beff96bd5cf8b81e82c0681a943edd
+
+@ 0 5 0 12d643d434175bdb128ffde2b4555b6f
++       Ekstensi inline pada nilai apa pun yang memiliki instans `Readable to result`. Sumber
++       dengan instans `Streamable` dari medium mana pun dapat dibaca sebagai `Data`, sebagai
++       `Text`, sebagai `Chain[Data]` atau `Chain[Text]`, atau sebagai tipe apa pun yang memiliki
++       instans `Aggregable`, dengan `Charset` atau `Codepage` dalam cakupan yang menjembatani
++       byte dan teks. Berkas, URL, output sebuah proses, dan sumber daya classpath semuanya
++       dibaca dengan satu kata kerja ini.
+
+% 2 1 0 1b66d2cf22db666918deccfc62530237
+
+% 3 1 0 11b25fe5d1e8607600f843623cdc0753
+
+% 4 1 0 0faa8492abbd83f41f2c67b6ef58caee
+
+% 5 1 0 11e44002fccf5f2a1b7fbeeeed9ed144
+
+% 2 1 0 0c552ab18bc65a091d1810521f71ee2a
+
+% 0 1 0 0d146845a9deb0380f8987a1b4a28be5
+
+% 1 1 0 05e470b31337c48000ae60f83978263d
+
+@ 0 2 0 169a65da577b20dd1d7649029d680cdf
++       Sumber JDK memunculkan `Truncation.Error` melalui `Tactic` yang di-capture given
++       `Streamable`-nya jika terpotong di tengah pembacaan; `Data` atau `Text` yang sudah di
++       tangan dibaca tanpa stream sama sekali.
+
+% 1 1 0 05df9417ccbd4f231291aaa40b5ee894
+
+@ 0 1 0 0c7d2f209c107d5f0db6e189430c5bf7
++ entry .writeTo   menguras sebuah nilai ke dalam tujuan: `value.writeTo(target)`
+
+% 1 1 0 02e9b6c5b28f511d07cabfc63172fa1f
+
+@ 0 6 0 0a3612a0b03d792c17a7a162f89d5d43
++       Ekstensi pada nilai apa pun yang memiliki instans `Streamable by element over Credit`,
++       untuk tujuan apa pun yang memiliki instans `Writable by element`: `value.writeTo(target)`
++       men-stream nilai itu dan menyerahkan stream-nya kepada penulis milik tujuan, yang
++       mengurasnya hingga tuntas lalu menutup tujuan. Tipe elemen diinferensi dari kedua instans,
++       dan adapter `Writable` memungkinkan teks dikirim ke sink byte dan byte ke sink teks melalui
++       pengodean dalam cakupan. Tujuan JDK melaporkan potongan dengan `Truncation.Error` melalui
++       `Emit`-nya.
+
+% 2 1 0 0aa5bb5979c2915e1b5aa8acd961ecd3
+
+% 3 1 0 05c2204c7de2ee6a1e178eeaf8c5f7ca
+
+% 4 1 0 1ef949db8927fdbc03715c9f0ba4b067
+
+% 6 1 0 145b19bea1070c570366b51c537e8feb
+
+% 0 1 0 0ea2967142f2e75f1c0e48b7c123c19a
+
+% 1 1 0 1629b07abbb4e2030a522688b0c1afc0
+
+% 1 1 0 11e1dda0306a10781caaec8fd328cd23
+
+% 1 1 0 06db56854f6ae64b0186be6b2bb53e7a
+
+@ 0 1 0 0596c8a232bd4d6d026e5052cff4c89f
++ entry .load   mengurai sebuah nilai sebagai tipe dokumen, dengan mempertahankan metadatanya: `value.load[Xml]`
+
+% 1 1 0 1ecc68b377a15f9a176b22d56d52ad69
+
+@ 0 8 0 17c2629dd83408eb05b7e20066c5f671
++       Ekstensi inline pada nilai apa pun: `value.load[result]` mengembalikan `Document[result]`
++       untuk setiap `result <: Documentary` yang memiliki instans `Loadable`. Ia me-resolve
++       instans-instansnya di lokasi pemanggilan, secara berurutan: sumber yang dapat di-stream
++       sebagai byte dengan loader byte, jika tidak ada maka loader teks melalui `Charset` dalam
++       cakupan; sumber yang dapat di-stream sebagai teks dengan loader teks, jika tidak ada maka
++       loader byte melalui `Codepage` dalam cakupan; dan akhirnya sumber yang tidak dapat
++       di-stream tetapi `Readable to Data` (path sistem berkas), yang dibaca utuh. Karena itu
++       `Text` dengan `Codepage` dalam cakupan mengambil rute byte, sebagaimana `read`. Setiap
++       loader meng-capture `Tactic` untuk galat penguraiannya sendiri, yang harus ada dalam
++       cakupan.
+
+% 2 1 0 0fe48239e68d53660858df2008df36c1
+
+% 3 1 0 03f59740ef02a1ee18793a6e728549a1
+
+% 4 1 0 1f63b2474ea90b5a1713ce04aae36b87
+
+% 5 1 0 12c02229d9fe9e95009013f01d942a20
+
+% 0 1 0 15bf2bbd2e012b230315aacd05019a46
+
+% 1 1 0 02444c13049fd62301879b96d6c580c0
+
+% 1 1 0 0dd47fad890c320b1154a6e13cbf28ce
+
+% 1 1 0 0da73409eb34ad931dcec0b1542107af
+
+@ 0 1 0 131d0619e69a8fdc0bd1a02221012e4b
++ entry .delineate   memecah teks atau byte menjadi baris-baris di bawah `LineSeparation` dalam cakupan
+
+% 1 1 0 0450315a9affe816151360d5dd1b7227
+
+@ 0 10 0 05f775766d53aba60059a504bc6d6ef9
++       Empat overload, satu implementasi. Pada `(Stream[Text] over Credit)^`, ia melekatkan duct
++       `LineSeparation.lines` dan menghasilkan `(Stream[Array[Text]^{}] over Credit)^` — stream
++       rekaman dengan satu `Text` per baris, tanpa terminatornya — untuk dikuras dengan
++       `records`, `memoize`, atau disusun lebih lanjut. Pada `(Stream[Data] over Credit)^`, ia
++       juga membutuhkan `Charset`: di bawah pengodean yang transparan terhadap ASCII (UTF-8,
++       ASCII, Latin-1), pemisah ditemukan pada byte mentah dan setiap baris didekode utuh, dalam
++       satu pemanggilan terpadu; di bawah pengodean lain, stream didekode lebih dahulu lalu
++       karakternya dipecah. Pada `Text` atau `Data` utuh, ia menjalankan duct yang sama atas
++       nilai itu sebagai satu jendela dan langsung mengembalikan `Array[Text]^{}`. Setiap bentuk
++       membutuhkan `LineSeparation` (diimpor berdasarkan nama dari `lineSeparation`) dan
++       `Buffering`.
+
+% 2 1 0 13ae4b7096adfa7b0ab6c3483d8d402c
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 01a925c47bab7fd317cfdb0af0c0b165
++         label Sebuah stream byte
+
+% 1 1 0 14323b17a94f1a9c03752f8f1de8d790
+
+% 2 1 0 0854116bbcad763c16fee7baa44182e8
+
+% 3 1 0 06bf829c808872ef1c22256083470d9a
+
+% 4 1 0 0d80484eaf9754c91e42775a41d4ca8b
+
+% 5 1 0 0567286a7108c01e1606a4674bdc327d
+
+% 7 1 0 05cb60ecce8190ce02cfa579b1966d0b
+
+% 0 1 0 03c8922c8ba2817d0595fbe7890507c3
+
+% 1 1 0 0a69dcb72c61e87817e8f0724f57af5a
+
+@ 0 1 0 0e015571a9285d94192a7a38c87f9919
++         label Dipecah menjadi baris-baris, sebagai stream rekaman
+
+% 1 1 0 02409d9fb8a8bd5805476f6b618a89f0
+
+% 2 1 0 1db06c7f48fb25bf04d4924e0adf5193
+
+% 3 1 0 1cd77fefd7f0df4b028dcf381ff4d4ac
+
+% 4 1 0 1dd5f459f63a462007f065e698cf2338
+
+% 5 1 0 1acf91c3030148ef044e1bd02271ceca
+
+% 7 1 0 0088f2583d2e07b700978057db7ca2f0
+
+% 0 1 0 04cee58403cfc7aa1ea8863ffbd1e7b7
+
+% 1 1 0 0427761dd012d2970694d58cffb10af7
+
+@ 0 1 0 08430b1305324e5413369756d344b05c
++         label Dikuras sebagai rekaman
+
+% 1 1 0 0e605dafcc27350305623264b42ec4d8
+
+% 2 1 0 0bdeaceb936b981f064f0eb88e7c27fa
+
+% 3 1 0 1703a6e1d549bd2900c2b11877778028
+
+% 4 1 0 01715ebc6afed5e9056e8bd878d6e13e
+
+% 5 1 0 10582b1de5bb33c917a6650e496b189a
+
+% 7 1 0 07e8eee45004bed0182dd9124484733c
+
+% 0 1 0 1cbdb777bb20c14601336e7d40cc7df2
+
+% 1 1 0 03f88b9b4548cbf615b74a5e651e2fae
+
+@ 0 1 0 0e6279914b40a86005e6e3511d40864e
++         label Atau dituliskan, satu baris per rekaman
+
+% 1 1 0 12826603b77f461802c90a6050eb82a2
+
+% 2 1 0 1b9f163c6c6a904e13a8646388ab2e40
+
+% 3 1 0 0344235de13c8e3a1a7b43303f210650
+
+% 0 1 0 193e2b393d0b80a41e2fa33788906d28
+
+% 1 1 0 0c52ed82d9763e021fe09156ec74e577
+
+% 2 1 0 01c18303777ba4741f0d14c3569ed35b
+
+% 4 1 0 0963ee2cd78b6a8c05afcd45cab9786f
+
+% 0 1 0 185b37a264d914b40715d910a7aa385e
+
+% 0 1 0 15c2d82ce68199d81e83b686225a25e5
+
+% 1 1 0 15e4c2242ecbbb44172a34b0a965f401
+
+% 2 1 0 1b4e3fd258b0bf74018c8b576cbded3a
+
+@ 0 4 0 07d956a13800b8610179354a7147d08a
++       Baris yang membentang di banyak jendela dirakit kembali, baris terakhir tanpa terminator
++       tetap dikirim, dan input kosong tidak menghasilkan baris. Namanya `delineate` dan bukan
++       `lines` karena `lines` milik gossamer pada tingkat nilai akan membayangi ekstensi dengan
++       nama yang sama di bawah payung.
+
+% 1 1 0 0af66ff5383915b40ea989366ac62c1d
+
+% 1 1 0 03c7eed74cd21ceb09a926f3fad71be4
+
+@ 0 6 0 01baa2d654e329900b79a050f282e4d5
++ entry .inputStream   stream byte sebagai `java.io.InputStream`, untuk diserahkan ke API JDK
++     Dua bentuk. Pada `(Stream[Data] over Credit)^` (yang membutuhkan `Buffering`), hasilnya
++     menarik melalui jendela satu blok kredit setiap kali dan tidak pernah mematerialisasikan
++     chunk; `close` menutup endpoint, dan demikian pula mencapai akhirnya. Pada `Chain[Data]`,
++     hasilnya menelusuri chunk-chunk chain itu; `close`-nya tidak melakukan apa pun. Keduanya
++     adalah jembatan ke pustaka Java yang bersikeras meminta `InputStream`.
+
+% 2 1 0 1d74074c0d1714190d87fd43585a5a8c
+
+% 3 1 0 1cf76ece37b65718031b103202f3ed98
+
+% 1 1 0 07fd1d94da2b06e9020a2c4b7347edbd
+
+% 0 1 0 149c7436bdaf7d790162cce5475d9e59
+
+% 0 1 0 0f12841e3679d5ee14eee2a666ac139a
+
+% 1 1 0 0c458a1949c89ab40dd006e27beb865d
+
+@ 0 5 0 126be63890c39dde04fa3a3d4b0957f8
++ entry .httpBody   stream byte sebagai `HttpStreams.Body`, protokol pertukaran body HTTP
++     Ekstensi pada `(Stream[Data] over Credit)^` (yang dikonsumsi): setiap `next(limit)` milik
++     body melakukan refill pada stream dengan kredit `limit` dan mematerialisasikan wilayah yang
++     dikirim, lalu mengembalikan `null` setelah stream berakhir. Kebalikan dari ekstensi
++     `stream` pada sebuah body. Tidak diekspor ke payung: jangkau sebagai `turbulence.httpBody`.
+
+@ 0 6 0 11c108bca79ca00210ef00ed29c25c11
++ entry .stream   sebuah `HttpStreams.Body` sebagai endpoint pull, satu chunk per permintaan seukuran blok
++     Ekstensi pada `HttpStreams.Body`, yang membutuhkan `Buffering`: setiap refill meminta body
++     paling banyak `buffering.capacity(Substrate.Bytes)` byte (atau kredit yang diberikan, jika
++     lebih kecil) dan memperlihatkan chunk itu sebagai jendela; `null` dari body mengakhiri
++     stream. Inilah yang dipakai `Streamable.httpBody`, dan ia tidak diekspor ke payung, tempat
++     konstruktor `stream` milik zephyrine memiliki nama itu: jangkau sebagai
++     `turbulence.stream`.
+
+@ 0 1 0 15b509295b13337a0ee2d911b28be366
++ entry .more   sisa sebuah chain di dalam blok `flow`
+
+% 1 1 0 0d5b5701d69de45b1354d6b44900418d
+
+@ 0 3 0 13ee02761216d6ce1a3175cb5a00f1d0
++       `more` adalah `Chain` kontekstual berlabel `"more"` yang diikat `flow` di samping `next`:
++       ekor yang masih harus dikonsumsi. Ini adalah accessor inline yang me-resolve nilai
++       berlabel itu, sehingga di dalam `stream.flow(end)(... more ...)` ia terbaca sebagai nama
++       biasa.
+
+% 0 1 0 0da1c91accc079ed13ffa000e094b980
+
+@ 0 1 0 097509716ff4f8a40ce97a295afcc899
++ entry .flow   pemisahan case satu langkah atas sebuah chain: nilai terminasi, atau blok atas `next` dan `more`
+
+% 1 1 0 0f92567f3752b90d1ed913bdbf36db45
+
+@ 0 5 0 167be176ac33908515d124d2830df624
++       `chain.flow(termination)(proceed)` mengevaluasi `proceed` dengan `next` (kepala) dan
++       `more` (ekor) diikat sebagai nilai kontekstual jika chain tidak kosong, dan
++       `termination` jika sebaliknya. Ini adalah pola `case next #:: more => … case _ => …`
++       sebagai kombinator, yang dipakai untuk menulis `condense`, `drop`, dan `take`. Di bawah
++       pemeriksaan capture, binding berlabel itu mungkin membutuhkan `next.asInstanceOf[element]`
++       pada beberapa posisi.
+
+% 2 1 0 0d5476b036e370550f50e50a04cd4dce
+
+% 3 1 0 06e8ee2baab3bac11d3bf907b3bb1f0a
+
+% 0 1 0 1222b5a0381fe28001c12d711da42b0b
+
+% 1 1 0 172c172c65ecb2d30818628cb66650ff
+
+% 0 1 0 100612282b3b25830e21e038ac4e4b01
+
+@ 0 4 0 173bd630a5d567191f62459e40c1bfa1
++ entry .condense   meringkas setiap deret elemen setara yang berurutan dalam sebuah chain menjadi satu, secara malas
++     `Chain(1, 1, 2, 2, 2, 1).condense` adalah `Chain(1, 2, 1)`: hanya duplikat yang
++     bersebelahan yang digabungkan, dan ini berbeda dari `deduplicate`, distinct-menurut-kunci
++     atas seluruh koleksi. Chain tetap malas.
+
+@ 0 3 0 06f2bcec624883bd066ef4fe2362d434
++ entry .strict   memaksa sebuah chain malas hingga akhirnya lalu mengembalikannya
++     Mengevaluasi setiap elemen chain (dengan mengambil ukurannya) dan mengembalikan chain yang
++     sama, yang kini telah dimemoisasi sepenuhnya, sehingga efek samping apa pun dari
++     produksinya telah terjadi.
+
+@ 0 4 0 0cb416346b5921d71b3895462083dcf2
++ entry .drop   membuang sejumlah byte dari depan sebuah `Chain[Data]`
++     `chain.drop(bytes)` menerima hitungan `Bytes` dan bukan hitungan chunk: chunk utuh yang
++     berada dalam hitungan itu dilewati dan chunk yang melintasi batasnya dipotong, sehingga
++     hasilnya adalah byte yang sama yang di-chunk ulang pada batas itu. Malas.
+
+@ 0 4 0 19b867a95644ec44162f9323a54223a0
++ entry .take   mempertahankan sejumlah byte dari depan sebuah `Chain[Data]`
++     `chain.take(bytes)` menerima hitungan `Bytes`: chunk yang berada dalam hitungan itu
++     dipertahankan utuh dan chunk yang melintasi batasnya dipotong, sehingga hasilnya memuat
++     tepat `bytes` byte (atau lebih sedikit jika chain lebih pendek). Malas.
+
+@ 0 4 0 1bf5695790f5ca7e0053ced705cbae11
++ entry .shred   men-chunk ulang sebuah `Chain[Data]` menjadi buffer-buffer yang ukurannya diambil baru untuk masing-masing
++     `chain.shred(chunkSize)` mengevaluasi `chunkSize` yang by-name sekali per chunk keluaran
++     (minimal 1), sehingga pemanggil dapat memberikan konstanta untuk memblok ulang stream
++     secara seragam, atau mengambil sampel dari sebuah distribusi untuk menghasilkan setiap
++     fragmentasi yang harus dapat dihadapi sebuah parser:
+
+% 2 1 0 0cf15bcd2e74703c0bce5844047de82d
+
+% 3 1 0 1c384959a300293305f3a58b19312415
+
+% 0 1 0 19246b7300d6d8c11978752363ffb329
+
+% 0 1 0 0f89d94dc37ab05d02c8a66d28202c08
+
+% 0 1 0 004a255013a30eb807f699c49ea4150e
+
+% 0 1 0 0c1f066db95845c3104de8e162cc44d4
+
+% 0 1 0 1ea88ec678a6dba91d40d5828a22b6e8
+
+% 0 1 0 03edf4f21db6af5318fd95b386b278cf
+
+% 1 1 0 1f9752d45c2da56d0fee84cde9af10db
+
+@ 0 1 0 0b9d8d40e053a1f917ac5d7c1160b2c3
++     Byte disalin ke buffer-buffer baru, sehingga keluarannya tidak pernah menjadi alias dari
++     chunk-chunk input.
+
+@ 0 1 0 1320e3dac50de1661c8cc750c1a01511
++ entry .Relay   bus dari thread produsen berapa pun banyaknya ke satu pembaca rekaman
+
+% 1 1 0 0e526b7b6c42b667019c2d1fc5a6be76
+
+@ 0 8 0 14bcdca291c0d15217cfbf3cd5f92477
++       Sebuah `Relay[record]` adalah jembatan sisi push untuk lalu lintas berbutir rekaman —
++       peristiwa, notifikasi, pesan: produsen melakukan `#put` atas rekaman saat muncul, salah
++       satunya pada akhirnya memanggil `#stop`, dan satu pembaca menguras rekaman-rekaman itu
++       melalui `#stream`, `#chain`, atau `#batches`. Produsen tidak pernah memblokir, karena
++       kontrak dan bukan karena kelalaian: relay adalah bus yang menyatukan banyak penulis ke
++       satu pengurasan (multiplekser frame keluar HTTP/2 bergantung padanya, demikian pula spool
++       logging), sehingga `put` yang memblokir akan berisiko menimbulkan deadlock antar-stream,
++       jadi antreannya tak terbatas dan disiplinnya adalah konsumen tunggalnya. Serah terima
++       terbatas untuk lalu lintas byte atau karakter antara dua thread adalah `Conduit` milik
++       zephyrine.
+
+% 2 1 0 0ce5e340ca3b8b0414c3f2c13b8da2fe
+
+% 3 1 0 1be050ca7c1ae4850b4bd04dc42e2198
+
+% 2 1 0 10634800aff5b616088021456ce6c52a
+
+% 0 1 0 18f65bb446c682f80545bc84f054b310
+
+% 0 1 0 09f2b1afe9ea76ba1313c4beb37fe271
+
+% 1 1 0 117082b30ba6af300c109784409e351f
+
+% 0 1 0 019a90d34fb9db980eec4a9a6345efec
+
+% 1 1 0 1db8d706bc60330111597bc8a02d5407
+
+@ 0 4 0 19f51489636f86d80ff4381770237f06
++       Pembaca memblokir untuk rekaman pertama lalu mengambil apa pun yang sudah tiba ke dalam
++       jendela yang sama, sehingga rekaman di-batch melintasi batas thread alih-alih memakan satu
++       serah terima per rekaman. Rekaman yang di-put setelah `stop` tidak pernah dikirim. Urutan
++       dipertahankan per produsen.
+
+% 0 1 0 12a76d6a7907e4380e82d2e86203790c
+
+% 1 1 0 0799e61422fbee891b2e096c7cb52431
+
+@ 0 21 0 15f596ac2746ebfb13f219e3a5b6549d
++   entry #put   menambahkan sebuah rekaman; tidak pernah memblokir
++   entry #stop   mengakhiri relay: pembaca melihat akhirnya setelah setiap rekaman yang di-put sebelumnya terkuras
++   entry #stream   endpoint pull atas rekaman-rekaman, sebagai stream rekaman: berpemilik tunggal, dibuat sekali
++       `(Stream[Array[record]^{}] over Credit)^`, yang membutuhkan `Addressable` milik array
++       rekaman (instans generik ter-boxing melayani tipe referensi apa pun) dan `Buffering`.
++       Sebuah refill memblokir untuk rekaman pertama lalu menguras setiap rekaman yang sudah
++       mengantre ke dalam jendela yang sama, hingga kapasitasnya; stop yang dijumpai di tengah
++       pengurasan tetap mengirim batch itu dan refill berikutnya mengakhiri stream. Kuras dengan
++       `records`.
++   entry #chain   rekaman-rekaman sebagai `Chain` malas, satu sel cons per rekaman
++       Tidak membutuhkan `Addressable`, sehingga berfungsi untuk tipe rekaman apa pun termasuk
++       yang abstrak, dengan biaya satu sel per rekaman: bentuk untuk pengiriman berlaju rendah
++       seperti logging atau bus pesan. Malas dan berpemilik tunggal, sebagaimana `#stream`.
++   entry #batches   rekaman-rekaman yang dihimpun menjadi batch menurut periode senyap
++       `relay.batches(quiet)` menerima durasi apa pun yang dapat diabstraksikan menjadi milidetik
++       (sebuah `Long` dengan `abstractables.millisecondsAbstractable`, atau durasi aviation) dan
++       mengembalikan `Chain[List[record]]` yang malas. Pembaca memblokir untuk rekaman pertama;
++       setiap kedatangan berikutnya memulai ulang pewaktu sebesar `quiet`; ketika pewaktu itu
++       habis tanpa ada yang baru, rekaman-rekaman yang terkumpul sejauh itu menjadi satu batch,
++       yang tertua lebih dahulu, dan pembaca memblokir lagi. Inilah bentuk "berubah, lalu tidak
++       ada apa-apa untuk sementara" yang diinginkan sebuah rebuild atau rehash. Stop yang
++       dijumpai di tengah ledakan tetap mengirim batch parsial, dan `quiet` bernilai nol turun
++       derajat menjadi menguras apa pun yang sudah tiba.
+
+% 2 1 0 0ec771c94c6284191dde6802c2536c3c
+
+% 3 1 0 18b0be0ea4af73c51d8f9e75f2aa7eb1
+
+% 0 1 0 0b78a915063968591f7338f44c86803a
+
+% 2 1 0 0a5fb6c0d3d5ee171231f5eb0c5ce94f
+
+% 0 1 0 137f24922aa5a4e20e7b91eaf8c8934b
+
+% 0 1 0 0a346810a34732bd0de48aec80d6c5c4
+
+% 1 1 0 0e15199a4f8941f109d33f082e25f4eb
+
+% 0 1 0 089d83e071c3458f1c722eceb72d74dc
+
+% 1 1 0 1b3ef958364235151f705032bb2c95cd
+
+@ 0 1 0 12b6cfe0206592ee1292847790f6e97d
++ entry .StreamOutputStream   sebuah `java.io.OutputStream` yang penulisannya menjadi `Chain[Data]` malas
+
+% 1 1 0 0b79f03870accffb0f4c602c68974981
+
+@ 0 6 0 071825eee268b4ee1a7fdd38fb430c00
++       Untuk API Java yang hanya dapat menulis ke `OutputStream`: serahkan sebuah
++       `StreamOutputStream` kepadanya, dan baca apa yang ditulisnya dari `#stream`, sebuah
++       `Chain[Data]` yang diisi melalui `Relay`. Penulisan satu byte di-buffer dan dilepas
++       sebagai chunk pada `flush`; penulisan array disalin — JDK membolehkan pemanggil memakai
++       ulang array-nya setelah `write` kembali, sedangkan chunk dibaca belakangan — dan
++       diteruskan sebagai satu chunk; `close` melakukan flush dan mengakhiri chain. Pembaca
++       `stream` di thread lain memblokir sampai chunk berikutnya atau penutupan.
+
+% 2 1 0 0ff49bcf92b9f8971243d12678f0b092
+
+% 3 1 0 1744cd58f6ea49271c0372c802440f6b
+
+% 4 1 0 0c14667582fa1509093fdd7db692393d
+
+% 0 1 0 1f1d03ae718edf9b056933833c0a6566
+
+% 0 1 0 18d75c13aa955f80139d6f32f695f4a8
+
+% 0 1 0 099d0abc78de373d1e4cd3deba9e63a2
+
+% 0 1 0 07fe9d06e56e27ab08fa7facbdb03af3
+
+% 1 1 0 186c1727f56a812506675f98a20aa9bf
+
+% 1 1 0 13ad827fdbb646df1120dffe98f4bb34
+
+@ 0 2 0 05e64894dea5e3710754aa4508c20ab2
++   entry #stream   byte yang telah ditulis sejauh ini dan yang masih akan datang, sebagai `Chain[Data]` malas
++   entry #write   menulis satu byte (di-buffer sampai `flush`), atau sebuah array, yang disalin dan diteruskan sebagai chunk
+
+@ 0 1 0 023cb40c604f05f60d726080cff7a553
++ entry .Truncation   `zephyrine.Truncation`, diekspor ulang: galat yang dimunculkan stream ketika terpotong sebelum waktunya
+
+% 1 1 0 0e06e62933e7695901d5dad0f7fca636
+
+@ 0 6 0 0fa46341a1f099c7120013fe4bd0f9f1
++       `Truncation.Error(total)` adalah galat `↯/s.60.1`, _the stream was cut prematurely after `total`_,
++       dengan `total` berupa `Bytes` yang dikirim sebelum potongan. Tarikan sebuah `Spring` dan
++       given `Streamable` untuk sumber JDK membatalkan dengannya melalui `Tactic`; given
++       `Writable` dan `Sink` untuk tujuan JDK memanggil `raise` atasnya melalui `Emit`, karena
++       penulis hanya melaporkan potongan dan tidak pernah membatalkan. Tipe ini berada di
++       zephyrine, di samping `Stream` dan `Spring`; ekspor ini menjaga agar `import turbulence.*`
++       cukup bagi modul yang menamainya.
+
+% 1 1 0 104339e33f9ed72b07b56eba6c0c0e20
+
+@ 0 1 0 0f8e96e9eeba7cba01aeff690736ed93
++ entry .Stdio   stream standar sebagai nilai: `out`, `err`, `in`, dan kapabilitas terminal
+
+% 1 1 0 1b3905fcaa24dc95199f51081cffcbf0
+
+@ 0 10 0 0a7b23ee3790852a1a86395e47b610b3
++       Sebuah `Stdio` memuat ketiga stream standar sebagai `PrintStream` JDK dan sebuah
++       `InputStream`, bersama `Termcap` yang mendeskripsikan apa yang dapat ditampilkan terminal
++       di ujung lain. Ia adalah nilai kontekstual, bukan global: `Out`, `Err`, dan `In` menulis
++       dan membaca melalui `Stdio` dalam cakupan, sehingga daemon yang melayani beberapa klien,
++       tes yang menangkap output, atau proses yang diluncurkan dengan pipe masing-masing
++       mendapat stream miliknya sendiri. Salah satunya dipilih berdasarkan nama dari paket
++       `stdios` (`javaLangSystemStdio` untuk stream milik JVM sendiri, `fileDescriptorStdio`
++       untuk deskriptor proses, `muteStdio` untuk tanpa stream, `wasiStdio` di WASI), dibangun
++       dengan `.apply`, atau disediakan oleh `Stdio.Provider` seperti invokasi CLI, yang diubah
++       `.provided` menjadi `Stdio` di mana pun invokasi itu bersifat ambien.
+
+% 2 1 0 0b6160f77ab3ddf119d4a0764e4aeecf
+
+% 3 1 0 06537125b0a4adf41b70e66d1ea5c899
+
+% 4 1 0 1ba64169cc090ee910a00e840aa760f9
+
+% 5 1 0 02039c62e1adc00810ee8ddd2737cbf1
+
+% 6 1 0 1087308b5126d95703b117f3ed919191
+
+% 7 1 0 07551fa382ab772408ce36a3cf8fb83a
+
+% 0 1 0 0f844e860392ee0a10480eddf6aa511e
+
+% 1 1 0 03d8f653d9ecbf5315f1c4010a7dea1b
+
+% 0 1 0 0ad076b58d606fe5103900c84edb2aff
+
+% 1 1 0 1a56d3233dcfa4e809786af30de8f410
+
+@ 0 4 0 1f421a3f7d75a6c20c1a77e1fc9bb070
++       Sebuah `Stdio` adalah nilai biasa, bukan trait kapabilitas: ia dicampurkan ke dalam
++       tipe-tipe eksklusif seperti `Invocation` sebagai antarmuka, dan yang dibangun dari stream
++       JVM yang thread-safe tidak meng-capture apa pun. Yang menyimpan terminal atau sebuah flow
++       menyatakannya sebagai `Stdio^{…}`.
+
+@ 0 4 0 0c5007b4686e08d4112cbe510ce0e732
++       Kode yang tidak dapat diubah — pustaka Java yang mencetak ke `System.out` — dialihkan
++       dengan `.divert`, yang merupakan pengalihan *thread* pemanggil beserta tugas-tugas yang
++       diluncurkan di bawahnya, bukan pengalihan JVM, sehingga sebuah host dapat mengalihkan
++       output beberapa tamu sekaligus tanpa output mereka bersilangan; `.capture` sama saja,
++       dengan output dikumpulkan sebagai teks.
+
+% 1 1 0 19dae7eeb3ad01071b9870ee26e4c656
+
+% 1 1 0 11e6ca5da7c27cce1287a78021f6a97e
+
+% 0 1 0 13837adc062361b41942533592a686b8
+
+% 0 1 0 1fa4f92b3b585be01bb2be74b6ee2beb
+
+@ 0 1 0 1d864244f77693bd18df7cf434be1497
++   entry .Provider   sesuatu yang membawa `Stdio` kanonis: sebuah invokasi CLI
+
+% 1 1 0 0a61fe785dccdfb91a8a83d393960baf
+
+@ 0 15 0 0c62d9a9b2b8a7e207c3d597436336e6
++         Sebuah trait dengan satu anggota, `#stdio`. Given `Stdio.provided` membuat `Stdio`
++         murni dapat di-summon di mana pun sebuah `Provider^` berada dalam cakupan; dengan cara
++         inilah `Out.println` di dalam blok `execute` sebuah CLI menemukan stream invokasi tanpa
++         menyebutkannya.
++     entry #stdio   stream standar milik penyedia
++   entry .provided   `Stdio` dari `Stdio.Provider` apa pun yang ada dalam cakupan
++       Given kondisional di objek pendamping tipe yang dicari, sehingga tidak memerlukan impor:
++       sebuah `Provider^` (kapabilitas terlacak seperti sebuah invokasi) dalam cakupan
++       menghasilkan `stdio`-nya, sebuah nilai murni.
++   entry .apply   membangun `Stdio` dari stream JDK dan sebuah `Termcap`, membisukan yang bernilai `null`
++       `Stdio(out, err, in, termcap)`: output `null` diarahkan ke `.MutePrintStream` dan input
++       `null` ke `.MuteInputStream`, yang melaporkan akhir input.
++   entry .MuteOutputStream   sebuah `OutputStream` yang membuang setiap penulisan
++   entry .MutePrintStream   sebuah `PrintStream` di atas `.MuteOutputStream`: wujud `out` atau `err` yang bernilai `null`
++   entry .MuteInputStream   sebuah `InputStream` di akhir input: `read()` bernilai `-1` dan tidak ada yang tersedia
++   entry .Capture   apa yang dicetak sebuah blok melalui stream JVM selama stream itu ditangkap, di samping hasilnya
+
+% 1 1 0 149a8efc6aa771a31a602ee4d47cecb1
+
+@ 0 21 0 182a566f6cfa914c093c52ccf2a5a993
++         `Stdio.capture` mengembalikan `Capture(result, out, err)`: nilai blok, dan apa yang
++         sampai ke `System.out` dan `System.err` selama itu, didekode sebagai UTF-8, pengodean
++         yang ditulis oleh stream penangkap.
++     entry #result   nilai blok
++     entry #out   apa yang ditulis ke output standar, sebagai teks
++     entry #err   apa yang ditulis ke error standar, sebagai teks
++   entry .diverted   `Stdio` tujuan pengalihan penulisan `System` thread ini, atau `Unset`
++       Apa yang dibawa sebuah tugas ke thread tempat ia berjalan. `Unset` pada thread yang tidak
++       sedang dialihkan.
++   entry .divert   menjalankan sebuah blok dengan `System.out` dan `System.err` thread ini dialihkan ke sebuah `Stdio`
++       `Stdio.divert(stdio)(block)` adalah pengalihan thread pemanggil, bukan pengalihan JVM.
++       Panggilan pertama memasang satu dispatcher pada `System.out` dan satu pada `System.err`,
++       yang dipertahankan selama JVM hidup (sehingga `System.out` menjadi objek lain sesudahnya);
++       melaluinya setiap penulisan sampai ke stream tujuan pengalihan thread penulis, atau ke
++       stream asli bila thread itu tidak dialihkan. Thread yang dimulai di bawah sebuah
++       pengalihan mewarisinya, dan tugas parasite berjalan di bawah pengalihan thread yang
++       meluncurkannya, sehingga pengalihan mengikuti struktur konkurensi, bukan kebetulan thread
++       mana yang ditempati sebuah tugas. Saat keluar, stream milik tamu di-flush dan pengalihan
++       sebelumnya dipulihkan, di dalam sebuah `finally`. `println` milik Scala sendiri sudah
++       bersifat thread-local; ini mencakup cetakan Java dan apa pun yang menulis ke stream
++       `System`. Tidak ada yang sampai ke sebuah pengalihan melalui `stdios.fileDescriptorStdio`,
++       yang langsung merujuk deskriptor proses.
+
+% 2 1 0 0b7ee0344941104e0684322b90782374
+
+% 3 1 0 067cd4bc31d0afef0cdb5097a54a3266
+
+% 1 1 0 0f4558e8a1d63db71d43843129bec38d
+
+% 0 1 0 1e2caf2c684e159c0794e7390d09691d
+
+% 0 1 0 0700570219e9d54f0544e1cd21b28685
+
+% 0 1 0 01c4b3b9a8b04e5a02d5df112bff14ad
+
+% 0 1 0 0d771ad32e50793502581e19fc866dae
+
+% 0 1 0 16c0c3970bd4cf2d080d2cbcf4709b2d
+
+% 1 1 0 04f082cb0cef88031033f0fc302d9cdd
+
+@ 0 5 0 1cb2649e214a0f990b49ede59a6484be
++   entry .capture   menjalankan sebuah blok dengan output `System.out` dan `System.err`-nya dikumpulkan sebagai teks
++       `Stdio.capture(block)` adalah `.divert` ke sepasang stream UTF-8 dalam memori, yang
++       mengembalikan sebuah `Capture` berisi hasil blok dan kedua teks itu. Output melalui `Out`
++       di bawah `stdios.javaLangSystemStdio` juga ditangkap, karena `Stdio` itu membungkus stream
++       JVM; dua penangkapan serentak pada tugas yang berbeda menjaga output mereka tetap terpisah.
+
+% 2 1 0 1e56a48c1525b1351bcde2673725c936
+
+% 3 1 0 029fb7d37463021f00c0346e1eb78355
+
+% 0 1 0 190a4aa30004480810838d01403216c8
+
+% 0 1 0 0c6036ab66d92fdd1fc498951d79872b
+
+% 0 1 0 1af7bc25bca0ac121831019946cb00f9
+
+% 0 1 0 143a335e0bda2536119a3ffee6832fc0
+
+% 1 1 0 1721227818a6deb9070f03b751fe461c
+
+@ 0 16 0 17c6f8780359369d1c0e34f8a32f229e
++   entry #termcap   apa yang dapat ditampilkan terminal di ujung lain
++   entry #out   output standar, sebagai `PrintStream`
++   entry #err   error standar, sebagai `PrintStream`
++   entry #in   input standar, sebagai `InputStream`
++   entry #ready   apakah sebuah karakter dapat dibaca dari `in` tanpa memblokir
++       Memeriksa pembaca karakter bersama di atas `in`, sehingga karakter yang sudah berada di
++       buffer dekodernya ikut dihitung, yang akan terlewat oleh pemeriksaan `available()` pada
++       stream mentah.
++   entry #readChar   membaca satu karakter dari pembaca bersama, atau `-1` di akhir input
++       Pasangan `#ready`, untuk konsumen yang membaca karakter demi karakter seperti terminal.
++       Pembaca ini dipakai bersama dengan overload `read(array: Array[Char])`.
++   entry #write   menulis byte ke output standar
++   entry #print   menulis teks ke output standar, seperti `out.print`
++   entry #writeErr   menulis byte ke error standar
++   entry #printErr   menulis teks ke error standar
++   entry #read   mengisi array byte dari `in`, atau array char dari pembaca bersama, dan mengembalikan jumlahnya
++   entry #platform   apakah ini adalah `System.out`, `System.in` dan `System.err` milik JVM sendiri
+
+@ 0 1 0 08129e01c5db59c00555e11e3d7c3a9e
++ entry .Out   output standar, melalui `Stdio` dalam cakupan
+
+% 1 1 0 04183e08046e63961fb08b7dfaff8a35
+
+@ 0 6 0 0add9d535514cfcb197ba28a07fe23d2
++       `Out.print` dan `Out.println` menampilkan nilai `Printable` apa pun — `Text`, `Teletype`
++       bergaya, apa pun yang memiliki instans `Printable` — di bawah `Termcap` milik `Stdio`,
++       sehingga warna dan gaya hanya dipancarkan di tempat terminal dapat menampilkannya, lalu
++       menuliskannya ke `out` milik `Stdio`. Argumennya adalah `Termcap ?=> textual`, sehingga
++       ekspresi yang memerlukan termcap untuk ditampilkan dapat diteruskan secara langsung.
++       `println` menerima sejumlah baris berapa pun dan menuliskannya di bawah sebuah lock,
++       sehingga baris dari para penulis serentak tidak saling menyela.
+
+% 2 1 0 11b50006d7de61ad15964470fe56ca0a
+
+% 3 1 0 0b0c306f3390b7a10e91f2b87360201b
+
+% 4 1 0 1423727b675871b01db94afeb05a8a9d
+
+% 5 1 0 1c2229248e2aaf1d0eefbbbaa474edbe
+
+% 6 1 0 0f2174996040d0db043e395c00e48177
+
+% 7 1 0 03e846b1fe27f18700f07c0586199b16
+
+% 0 1 0 0852d096f53163cc1bc6f23db5e8520c
+
+% 0 1 0 0e198154127edf730c5c0b4afd14f8ac
+
+% 0 1 0 1eb36fb45b7495fb0d48cb3c250e4009
+
+% 0 1 0 04b1d4d9f6725a501ed0921217ca53a1
+
+% 1 1 0 1a8f5c21a94f6ea2101da3315b76cf6c
+
+@ 0 2 0 1d8dd288a308fd1b0504001b90865460
++       Dalam sebuah daemon atau CLI, `Stdio`-nya adalah milik klien, sehingga inilah satu-satunya
++       output yang sampai ke pengguna; `println` milik Scala menulis ke `System.out` milik proses
++       daemon itu sendiri.
+
+% 1 1 0 07821f32f1a572bb1535f7ac10ea7803
+
+% 1 1 0 1e19837f4b631b5712debcedb513f2cf
+
+@ 0 5 0 0a1695936c3577f115bddcf7ae71f4a5
++   entry .write   menulis byte ke output standar
++   entry .print   menampilkan nilai `Printable` di bawah `Termcap` terminal dan menuliskannya, tanpa baris baru
++   entry .println   menulis setiap baris, ditampilkan, dengan baris baru sesudah masing-masing; tanpa argumen, hanya baris baru
++       Bentuk multibaris memerlukan `Stdio` biasa (bukan yang menangkap) dan memegang mutex
++       selama seluruh panggilan.
+
+@ 0 1 0 141246c7e80897650dd6e3556214b3c1
++ entry .Err   error standar, melalui `Stdio` dalam cakupan
+
+% 1 1 0 1176767d9b10a2a11b7e8bf38dad76e0
+
+@ 0 3 0 1955f9926cdd8bbf1a041a6affb3ab60
++       Kembaran `Out` di atas stream `err` milik `Stdio`: `Err.print` dan `Err.println`
++       menampilkan nilai `Printable` di bawah `Termcap` terminal dan menuliskannya, dan
++       `Err.write` menulis byte. `println` dengan beberapa baris menuliskannya di bawah sebuah
++       lock.
+
+% 2 1 0 11ae5313305a17511db21a953609dde2
+
+% 3 1 0 1048f4910b7233890cc877c21576feeb
+
+% 4 1 0 0e83c9cc6778f4390f79730ac3772492
+
+% 5 1 0 0a6e9f6b2c4e0cfd0aac3d036ae21786
+
+% 6 1 0 1cf4e13bd0e904370a3a3173b60b333e
+
+% 7 1 0 15f7e672f74a5af8178aca0f14135ea8
+
+% 1 1 0 17a72aef9a1495200a5f9a771ce51292
+
+% 1 1 0 162792f6f5ed1ba3088b85364b83cd63
+
+% 2 1 0 0472c0a44845073b17f6fbd96d6cf8fa
+
+% 1 1 0 0dec6609929bc05e064515870ff34559
+
+@ 0 3 0 027d6bb5feb67ec311f2ba5ecfcda0d6
++   entry .write   menulis byte ke error standar
++   entry .print   menampilkan nilai `Printable` di bawah `Termcap` terminal dan menuliskannya ke error standar
++   entry .println   menulis setiap baris ke error standar dengan baris baru sesudah masing-masing; tanpa argumen, hanya baris baru
+
+@ 0 1 0 1c5582740d50c8ff1c4a9fd71b0f2a62
++ entry .In   input standar, melalui `Stdio` dalam cakupan
+
+% 1 1 0 0e4bac97f78cd3ca1a32395a70b73b6c
+
+@ 0 3 0 1e5cb0d710a2e0b30497a0f6d7a4c077
++       `In.read(array)` mengisi array byte dari `in` milik `Stdio` dan mengembalikan jumlah yang
++       dibaca (atau `-1` di akhir input), dan `In.close()` menutupnya. Pembacaan tingkat karakter
++       melalui `Stdio#readChar` dan `Stdio#ready`; satu baris utuh melalui pembaca di atas
+
+% 0 1 0 1aecc54a6a2ac4311be5d52d50199397
+
+% 2 1 0 124aa533bb9a225005c9bd6a8478a28c
+
+% 3 1 0 137b9d5e7e21a64519ae34723b9a09ab
+
+% 4 1 0 0e5e35f2c3420c9e11f3ea67f69ed456
+
+% 5 1 0 08b3a510dc8050aa092fa144464da9fb
+
+% 6 1 0 1096a0b293bebc42106a1c48b87e83fd
+
+% 7 1 0 1278f0a3cb957ae916a3e81b76c8a76f
+
+% 0 1 0 01c30195cea143130e31760c48084200
+
+% 0 1 0 1df71477105dd183011ccba58ef7909b
+
+% 1 1 0 030dd99aaf4fb9661dba792f76e376b1
+
+% 2 1 0 12804fa7ec5e9776147d9a688b557392
+
+@ 0 2 0 1b72b2f2117ec2b71370169ad2e5354c
++   entry .read   mengisi array byte dari input standar, mengembalikan jumlahnya atau `-1` di akhir
++   entry .close   menutup input standar
+
+@ 0 1 0 1bd10323dae338501bc2495e4a566b45
++ entry .stdios   konfigurasi stream standar, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 1ef7ce3ae108f1f81bda692da56f172e
+
+@ 0 3 0 170ab0c6c4edb7d9014847f89c86918c
++       Stream mana yang dipakai `Out`, `Err` dan `In` ditentukan oleh given `Stdio` dalam
++       cakupan, dan pilihannya tidak pernah implisit: `import soundness.*` tidak membawa
++       satu pun dari given ini, dan masing-masing diimpor berdasarkan nama. Semuanya kecuali
++       `muteStdio` juga memerlukan `Termcap` dalam cakupan, yang dipilih dari
+
+% 0 1 0 079dc29d85fad0190143d053f9ccf471
+
+% 2 1 0 1c763eb1b190d2e2075afc950f5e3816
+
+% 3 1 0 04a8321907599f5218684bd4a7a74cae
+
+% 2 1 0 1bfe715d1b5db6d210f42806eab46148
+
+% 3 1 0 19d2db6ff55e87680d69529f1d3875f2
+
+% 2 1 0 0afc704d8ec3a6d815cbaa56930cb4b8
+
+@ 0 2 0 187b9d7ead8a880003dafb71c65c68dc
++       Invokasi CLI atau daemon menyediakan `Stdio`-nya sendiri melalui `Stdio.Provider`,
++       sehingga blok `execute` tidak mengimpor satu pun dari given ini.
+
+% 1 1 0 0653f6e308da80fb116d08bb07ddb64d
+
+@ 0 19 0 1347f1b159f629641c0e688d74b5666e
++   entry .muteStdio   `Stdio` yang membuang semua output dan berada di akhir input, dengan `Termcap` dasar
++       Untuk tes, atau program yang tidak boleh mencetak: `out` dan `err` adalah
++       `Stdio.MutePrintStream` dan `in` adalah `Stdio.MuteInputStream`. Tidak memerlukan
++       `Termcap`.
++   entry .javaLangSystemStdio   `System.out`, `System.err` dan `System.in` milik JVM, dengan `Termcap` dalam cakupan
++       Output yang ditulis melaluinya tunduk pada `Stdio.divert` dan `Stdio.capture`, karena
++       keduanya mengalihkan stream JVM.
++   entry .fileDescriptorStdio   deskriptor berkas 0, 1 dan 2 milik proses sendiri, dengan `Termcap` dalam cakupan
++       `PrintStream` baru dan sebuah `FileInputStream` di atas `FileDescriptor.out`, `err` dan
++       `in`: stream sebagaimana sistem operasi menyerahkannya kepada proses, melewati apa pun
++       yang dipasang JVM atau host di `System.out`. Tidak ada yang ditulis melaluinya yang sampai
++       ke `Stdio.divert`.
++   entry .wasiStdio   `Stdio` di atas sumber daya stream WASI CLI, untuk komponen Wasm
++       Di `turbulence.wasi`, dengan `Termcap` dalam cakupan. Setiap penulisan memperoleh handle
++       stream `stdout` atau `stderr`, memanggil `blocking-write-and-flush`-nya, lalu membuang
++       handle itu; pembacaan memperoleh `stdin` dan memanggil `blocking-read`, memblokir hingga
++       sebuah byte tersedia, dengan stream yang tertutup dibaca sebagai akhir input. `print` dan
++       `printErr` mengirim byte UTF-8 teks secara langsung alih-alih melalui `PrintStream`.
++       Given ini `inline`, sehingga impor WASI terwujud di lokasi yang men-summon-nya, yang juga
++       harus melihat `wasiApis.wasiCliApi`; summon sekali saja, di titik masuk komponen.
+
+@ 0 1 0 1e6d71d137b7670a0a6ed39fc1cf941e
++ entry .Confluence   menggabungkan beberapa endpoint pull menjadi satu, sesuai urutan kedatangan
+
+% 1 1 0 1c10c03d118d8a6716fdfaf07857b97a
+
+@ 0 9 0 0de74ea3b0b258c30290e1eefce2d493
++       `Confluence(sources*)` adalah fan-in. Arsitektur pull tidak memiliki `select` atas
++       pengisian ulang yang terblokir, sehingga penggabungan adalah harga jujur dari
++       multiplexing: satu tugas pompa per input, masing-masing menarik kredit seukuran transfer
++       ke dalam antrean bersama yang terbatas — antrean yang penuh memarkir pompa-pompa itu,
++       sehingga konsumsi yang lambat memberi backpressure kepada setiap input secara merata —
++       dan sebuah endpoint pembaca yang parkir selama antrean kosong. Stream gabungan berakhir
++       ketika setiap input telah berakhir; kegagalan sebuah input dilempar ulang dari pengisian
++       ulang berikutnya milik pembaca. Di `turbulence.async`: ia memerlukan `Addressable` milik
++       medium, sebuah `Buffering`, serta `Monitor` dan `Probate` parasite, sehingga berjalan di
++       dalam `supervise`. Pompa-pompa itu adalah anak dari cakupan yang melingkupinya, dan
++       membatalkan cakupan itu melepaskan pompa yang terparkir pada penggabungan yang tidak
++       dibaca siapa pun.
+
+% 2 1 0 0e2d7cd099ac047701306d542a2254cb
+
+% 3 1 0 1bb211803d02ea1815854fcc34681657
+
+% 4 1 0 0524f6cf757689001b5425975333ea44
+
+% 5 1 0 0dc06248ebe7108813a95ebd0aa1f4c1
+
+% 7 1 0 0da924f9252e04e81eabb8e31d9b0937
+
+% 0 1 0 038ead6baeaa1a870f0b385c7e30bb99
+
+% 1 1 0 13b365b197bc544617970ce22382e59a
+
+@ 0 3 0 0c0c5f74a33440071a2efb8a0038aa3d
++       Sumber yang stabil-region (buffer dalam memori yang tetap) dibagikan melalui referensi;
++       sumber yang sementara di-snapshot blok demi blok sebelum jendelanya dipakai ulang, dalam
++       blok-blok sebesar `buffering.transfer(substrate)`.
+
+% 0 1 0 1b550c17d8e0025819e49af419d8fc09
+
+% 1 1 0 1d1a0fb2bc8c35ca1216c3965fde3672
+
+% 1 1 0 0d946af77a44e70714c1c41c82a4e3b3
+
+@ 0 1 0 0c53ef06dc1633850aa75c857515c97e
++   entry .apply   stream gabungan dari sumber `(Stream[medium] over Credit)^` sejumlah berapa pun
+
+@ 0 1 0 16b8f925ff78d9ec1c964f94bcb61254
++ entry .Divergence   mengirimkan satu endpoint pull ke beberapa pelanggan, setiap chunk dibagikan
+
+% 1 1 0 19c7e6908df5192104cfcb72e04cbb14
+
+@ 0 10 0 009dad804b229d7917c64e20639fd9f3
++       `Divergence(source, count)` adalah fan-out: satu tugas pompa menarik sumber dan
++       mengirimkan setiap chunk ke masing-masing dari `count` endpoint pelanggan melalui sebuah
++       ring terbatas per pelanggan. Chunk diwujudkan sekali dan dibagikan secara hanya-baca di
++       antara para pelanggan; ring yang penuh memarkir pompa, sehingga pelanggan paling lambat
++       menjadi gerbang bagi sumber, dan itulah backpressure yang tepat untuk replikasi.
++       Pelanggan yang menutup stream-nya menutup ring-nya, melepaskan pompa dan membuang
++       pengiriman berikutnya, sehingga pelanggan lambat yang ditinggalkan tidak dapat mengganjal
++       yang lain. Kegagalan sumber dilempar ulang dari pengisian ulang berikutnya milik setiap
++       pelanggan. Di `turbulence.async`: memerlukan `Addressable` milik medium, sebuah
++       `Buffering`, serta `Monitor` dan `Probate` parasite, sehingga berjalan di dalam
++       `supervise`; sumbernya dikonsumsi.
+
+% 2 1 0 1c30c0f75c5284ed0785b39124539a0a
+
+% 3 1 0 0bc5bdeda25d920a05d487f8bdf120cf
+
+% 4 1 0 0e969597d3f2c99b08ec69265c35ac4f
+
+% 5 1 0 1c50bda50b883d6c0a573bab58cb086d
+
+% 7 1 0 1b63d485e6bd91c017ee94ac4ec58f42
+
+% 0 1 0 1ceb4fae5463ee310f076a7a28c95a96
+
+% 0 1 0 1ef7e0e7081eef6418b60e40d7379629
+
+% 1 1 0 1a46c52681100f4219c097796ca7dbfc
+
+@ 0 2 0 1f3b8452fa04081810fa4d1e21bc65d7
++       Hasilnya adalah `IndexedSeq` berisi `count` stream, masing-masing endpoint eksklusif yang
++       dikuras oleh satu konsumen; bacalah pada tugas-tugas terpisah atau satu demi satu.
+
+% 1 1 0 08475d179b343d1207632c05219e36e7
+
+@ 0 1 0 1195bf27b92fc7701616def58a788545
++   entry .apply   `count` stream pelanggan di atas satu sumber yang dikonsumsi
+
+@ 0 1 0 03803e4d64bb128500642ebd6c7efbff
++ entry .convey   memompa sebuah stream ke dalam intake pada tugasnya sendiri
+
+% 1 1 0 10bd7b70bc1a3c020993f7772309e960
+
+@ 0 6 0 077804cf2c63006b155bdf92682a0e3c
++       Sebuah ekstensi di `turbulence.async` pada `(Stream[medium] over transport)^` yang
++       dikonsumsi: `stream.convey(intake)` adalah `stream.pump(intake)` yang dijalankan pada
++       tugas parasite, mengembalikan `Task[Unit]`, untuk transfer fire-and-forget dan untuk
++       pipeline dengan batas asinkron, tempat inilah satu-satunya thread yang memompa. Kedua
++       endpoint berpindah ke tugas itu; pemanggil tidak memegang satu pun. Memerlukan `Monitor`
++       dan `Probate`, sehingga berjalan di dalam `supervise`, dan membatalkan cakupan itu
++       melepaskan pompa yang terblokir pada saluran yang kosong.
+
+% 2 1 0 1d832bdb2a3d35ca0d2c6eedd057c370
+
+% 3 1 0 007530bc495239a31c964fe74c68182a
+
+% 4 1 0 114fb26afb6fe9a9015bb6fbc0f94709
+
+% 5 1 0 102c62ea9604946717612a440c443a55
+
+% 1 1 0 1edb3d85dcd743a4093f72f55998078e
+
+% 2 1 0 1a85a57fbeeb07860ed416a422b9f47d
+
+% 0 1 0 095efa93c0f40189093dce1638e64b8a
+
+% 0 1 0 1d0c89b844b43d7f03646645ad7c7288
+
+% 0 1 0 0f55794fa149e31d1361d214eba44fe1
+
+% 1 1 0 0a8aaaaf37e710490f5b644f67aa2df6
+
+% 1 1 0 06b307ab49eaaf3d05304ff1f584122c
+
+% 1 1 0 1f3e28cc5080e7de1d3ae75f679344ad
+
+@ 0 1 0 097138d3fa44932a067cc5ee5422c2af
++ entry .WasiCliApi   antarmuka WIT dari world WASI CLI, sebagai tipe: `Interface in Wit at "/turbulence/cli.wit"`
+
+% 1 1 0 16fab4d837a89a1b016c02cfca57f04c
+
+@ 0 3 0 0f95b7c870b43518066a6f2804793dfe
++       Di `turbulence.wasi`. Tipe yang menjadi acuan pemeriksaan tipe navigasi
++       `stdios.wasiStdio`, dan yang dirujuk materialiser `call` untuk impor `get-stdout`,
++       `get-stderr` dan `get-stdin` serta metode-metode sumber daya stream. Nilainya adalah
+
+% 0 1 0 08675cd811c08513167712999a1d2bbe
+
+% 0 1 0 06b7871e4947037d0a8b3296e33387b8
+
+@ 0 1 0 05a561f3d9f59bbe0e9c47c15922a713
++ entry .wasiApis   definisi antarmuka WASI yang ditautkan turbulence, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 0ef772b1a9705c8004fa00198a9809f6
+
+@ 0 2 0 0fec977afc2428a112fc77a9c5ef59af
++       Di `turbulence.wasi`. Komponen Wasm yang men-summon `stdios.wasiStdio` harus dapat melihat
++       `wasiCliApi` di lokasi itu, karena panggilan stream diekspansi di sana.
+
+% 2 1 0 10a7a6b4c68d78f2005fa205735a1ac7
+
+% 3 1 0 1cf01f71a2ff9082110f4757849406e6
+
+% 0 1 0 0f0a2f3291a173dc0a6e362ba05a360c
+
+% 0 1 0 1bfc2bbbcd130cac0993a73354bdbf1a
+
+% 1 1 0 0573a05c8f1a6f5a1abbe374b8d44d48
+
+% 2 1 0 10e7ddd30bf6396a0e9437ea557e711d
+
+@ 0 4 0 101bcd7176c249290019f085b8866881
++   entry .wasiCliApi   antarmuka `WasiCliApi`, dimuat dari sumber daya classpath `/turbulence/cli.wit`
++       `Interface[Wit](cp"/turbulence/cli.wit")`: sumber daya itu diperiksa pada waktu
++       kompilasi, dan WIT yang dimuatnya mendefinisikan impor `stdout`, `stderr` dan `stdin`
++       beserta sumber daya `output-stream` dan `input-stream`-nya.

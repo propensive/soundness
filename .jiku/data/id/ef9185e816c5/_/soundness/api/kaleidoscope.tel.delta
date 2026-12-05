@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 8 0 1cfc71e8e36d20c312913e2240343b45
++     Di dalam `r"…"`, garis miring terbalik adalah garis miring terbalik — hanya escape milik
++     ekspresi reguler itu sendiri yang berlaku, sehingga tanda kurung literal adalah `r"\("` —
++     dan `$` ditulis `$$` untuk menyatakan dirinya sendiri. Pola yang tidak dapat diurai
++     merupakan galat kompilasi yang menyebut alasannya dan menunjuk karakter yang bermasalah,
++     _↯/s.34.1.1 the regular expression could not be parsed because a
++     capturing group was not closed_; `$name` tanpa grup sesudahnya menghasilkan
++     _↯/s.34.1.2 … a capturing group was expected immediately following an extractor_. Di
++     bawah `regexBackends.re2`, pola juga diperiksa terhadap subset RE2, sehingga backreference
++     atau lookaround ditolak pada waktu kompilasi alih-alih pada pemakaian pertamanya.

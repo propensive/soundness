@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 1 0 19aacab18b0e208b07eb9a1e4f34138c
++ # `↯/s.24.7` — 인식할 수 없는 패턴 타입
+
+@ 0 2 0 0a5ea25db9189b88131a63b85eb0e1b0
++ Contingency의 패턴 분석 매크로에서 추출자 패턴의 구조가 인식기와 맞지
++ 않을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 3 0 11acb35c786bb71112ad14397b31c07a
++ 매크로는 패턴을 자신이 기대하는 case 클래스 필드로 분해합니다. 일부
++ 추출자 형태(사용자 정의 `unapply`, 복잡한 프로젝션)는 인식되지
++ 않습니다.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## 메시지 예시
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0c3e0e4ef23339051376ced36661af9d
+
+% 1 1 0 07b0427ab600ac4f1ec4b12276918184
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 해결 방법
+
+@ 0 2 0 03410e78d79b73c511c51a8d24429d7a
++ 더 단순한 패턴을 사용하거나, Contingency의 패턴 인식 연산을 호출하기
++ 전에 직접 분해하십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 0a577f73475efca20b96d2f17614deed
++ - 소스: `lib/contingency/src/core/contingency.internal.scala`

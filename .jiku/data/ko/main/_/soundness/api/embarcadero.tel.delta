@@ -1,0 +1,216 @@
+jiku 2 language
+
+@ 0 6 0 12df1e7adb91d4d51cf36e0ab15a5757
++     _Embarcadero_는 컨테이너에서 소프트웨어를 실행하는 일의 두 절반을 다룹니다. 첫째는
++     **이미지**입니다. 이미지는 파일 시스템 계층의 스택과 구성으로 이루어지며, 각 조각은 그
++     바이트의 다이제스트로 주소가 매겨지고, Open Container Initiative(OCI)가 표준화하고
++     Docker, containerd, podman 및 모든 레지스트리가 이해하는 형식을 따릅니다. 둘째는
++     **데몬**입니다. 즉 Docker와 Kubernetes 아래의 런타임인 containerd를 로컬 소켓 위의
++     gRPC로 구동하여 컨테이너를 등록하고, 그 안에서 작업을 실행하며, 이미지와 네임스페이스를
++     관리합니다.
+
+@ 0 12 0 128525bae6cf3c511489cbdaa82a060c
++     `Containerd` 클라이언트는 `supervise` 스코프 안에서 `Http2.Endpoint`(보통 평문 HTTP/2를
++     전달하는 Unix 소켓)를 통해 데몬에 연결되고, 하나의 containerd 네임스페이스에 묶이며,
++     각 메서드는 타입 있는 레코드를 주고받는 하나의 gRPC 호출입니다.
++     `Containerd.Container`는 `createContainer`로 등록되고, `Containerd.Mount`들로 이루어진
++     루트 파일 시스템과 `createTask`로 작업을 받으며, `…Task` 메서드로 시작, 시그널 전송,
++     대기, 삭제되고, `state`가 `Containerd.ProcessStatus`인 `Workload`로 조사됩니다.
++     `Workload` openable은 그 전체 생명 주기를 스코프에 묶으므로
++     (`container.open[Workload](Read & Launch & Signalling)`), 작업이 생성되고, 선택적으로
++     시작되며, 블록이 끝날 때 항상 종료되고 회수되고 삭제됩니다. 전송되는 메시지, 즉 모든
++     `…Request`와 `…Response`, `Containerd.AnyMessage`, `Containerd.Timestamp`,
++     `Containerd.Empty`는 protobuf 필드 번호를 지닌 평범한 case 클래스이므로, 데몬과
++     왕복하며 locomotion의 `Protobuf`를 통해 직접 인코딩하고 디코딩할 수 있습니다.
+
+@ 0 8 0 19d6ee71e3f7db131950f62177b15f22
++         모든 OCI 문서가 블롭을 명명할 때 쓰는, 타입이 있고 다이제스트로 주소가 매겨지는
++         포인터입니다. 매니페스트의 `config`와 `layers`, 인덱스의 `manifests`가 그 예입니다.
++         `#digest`는 저장된 형태(계층의 경우 압축된 형태)의 블롭에 대한
++         `sha256:<lowercase hex>`이고 `#size`는 그 바이트 길이이므로, 읽는 쪽은 블롭을
++         가져와 둘 다 검사할 수 있습니다. `Layer#descriptor`는 계층의 디스크립터를,
++         `Image#configDescriptor`와 `Image#manifestDescriptor`는 문서의 디스크립터를
++         만듭니다. 다중 아키텍처 인덱스를 위한 명세의 `platform` 멤버는 아직 모델링되지
++         않았습니다. 이것은 OCI JSON 디스크립터이며, containerd의 protobuf 디스크립터는
++         `Containerd.ContentDescriptor`입니다.
+
+@ 0 4 0 0967634de00c919b01c4c068738e144d
++         `Image.Config`의 `config` 멤버로, 런타임이 이미지의 파일 시스템으로 무엇을 하는지를
++         나타냅니다. 멤버 이름은 Docker 이미지 명세에서 물려받은 전송 형식(`Cmd`, `Env`,
++         `WorkingDir`)에 맞추어 대문자로 시작하며, 모든 필드는 선택적이고 설정되지 않으면
++         JSON에서 생략됩니다.
+
+@ 0 10 0 196bc80af71dcf961c42227431706c55
++         Wasm OCI Artifact의 구성 블롭(미디어 타입 `application/vnd.wasm.config.v0+json`)
++         입니다. `Image.Config`가 있을 자리에 있지만 파일 시스템이 아니라 컴포넌트를
++         기술합니다. 쌓을 계층이 없으므로 `rootfs`가 없으며, `#layerDigests`는 단일
++         `application/wasm` 블롭을 직접 명명하고 `#component`는 그것이 필요로 하는
++         인터페이스를 명시합니다. `#architecture`는 `wasm`이고 `#os`는 WASI 세대(`wasip1`,
++         `wasip2`, `wasip3`)를 명명합니다. 런타임은 애초에 Wasm 워크로드를 알아보기 위해 이
++         두 필드에 따라 분기합니다. `Image.wasm`이 이를 만들고, `Image#wasmConfig`와
++         `Image.Handle#wasmConfig`가 이를 돌려주며, 이는 `Oci.Config`의 한 갈래입니다. JSON은
++         명세의 camelCase 키 `layerDigests`를 사용하며, 설정되지 않은 `created`와 `author`는
++         생략합니다.
+
+@ 0 4 0 1dcc5ae8720bc15812e7f40dc395b88e
++       컨테이너는 정의이고, *작업*은 그 정의를 실행하는 인스턴스입니다. 작업은 루트 파일
++       시스템의 `Mount`들과 함께 컨테이너로부터 생성되고, 시작되고, 시그널을 받고, 대기된 뒤
++       삭제되며, 이 순서를 지켜야 합니다(containerd는 회수하지 않은 작업의 삭제를 거부합니다).
++       `Workload` 오프너블은 하나의 스코프에 대해 이 순서를 수행하며, 모든 종료 경로에서 정리를
++       합니다.
+
+@ 0 69 0 1b211585e002d60f1a510bb17c646f07
++   entry .apply   containerd 엔드포인트에 연결하며, 모든 호출을 하나의 네임스페이스에 묶음
++       `Containerd(endpoint, namespace)`는 `Connectable`이면서 `Showable`인 임의의 엔드포인트
++       타입에 대한 `Http2.Endpoint`와 네임스페이스 이름을 받아, 기본 메타데이터에
++       `containerd-namespace: <namespace>`를 담은 `Grpc.Channel`을 열고 클라이언트를
++       반환합니다. `Monitor`와 `Probate`(`probates` given과 함께 `supervise`에서 얻음), 그리고
++       `Async.Error`와 `Socket.Error`에 대한 전술이 필요하며, 후자는 소켓에 연결할 수 없을 때
++       발생합니다. 결과는 모니터를 캡처합니다.
++   entry #channel   모든 호출이 이루어지는 `Grpc.Channel`로, 기본 메타데이터에 네임스페이스를 담음
++   entry #version   데몬의 버전과 빌드 리비전을 `VersionResponse`로 제공함
++       `Empty` 요청을 보내는 `containerd.services.version.v1.Version` 호출입니다.
++   entry #containers   바인딩된 네임스페이스의 컨테이너들로, containerd 필터로 좁힐 수 있음
++       `client.containers()` 또는 `client.containers(filters)`이며, 컨테이너 서비스의 `List`
++       호출입니다. 필터는 `labels."tier"==db`와 같은 containerd 필터 표현식이며, 빈 리스트는
++       모든 것을 반환합니다.
++   entry #createContainer   컨테이너를 등록하고, 데몬이 저장한 형태 그대로 반환함
++       컨테이너 서비스의 `Create` 호출입니다. `Container`의 `spec`은 OCI 런타임 명세를
++       `AnyMessage`로 담아 그대로 전달하고, `runtime`은 런타임 플러그인
++       (`io.containerd.runc.v2`)을 지정합니다. `Containerd.Event.ContainerCreated`를
++       기록합니다.
++   entry #container   id로 지정한 컨테이너 하나를 `Container`로 제공함
++       컨테이너 서비스의 `Get` 호출입니다. 데몬에 없는 컨테이너는 `Grpc.Error`가 됩니다.
++   entry #deleteContainer   id로 지정한 컨테이너를 제거함
++       컨테이너 서비스의 `Delete` 호출입니다. `Containerd.Event.ContainerDeleted`를
++       기록합니다. 살아 있는 작업이 있는 컨테이너는 삭제할 수 없으므로, 먼저 작업을
++       삭제해야 합니다.
++   entry #namespaces   데몬의 네임스페이스들로, 필터링할 수 있음
++       `client.namespaces()` 또는 `client.namespaces(filter)`이며, 네임스페이스 서비스의
++       `List` 호출입니다. 이 호출 자체는 바인딩된 네임스페이스로 한정되지 않습니다.
++   entry #createNamespace   네임스페이스를 생성하고, 저장된 형태 그대로 반환함
++       이름과 레이블로 이루어진 `Namespace`를 보내는 네임스페이스 서비스의 `Create`
++       호출입니다.
++   entry #deleteNamespace   이름으로 지정한 네임스페이스를 제거함
++       네임스페이스 서비스의 `Delete` 호출입니다.
++   entry #images   바인딩된 네임스페이스의 이미지들을 `ImageRecord`로 제공하며, 필터링할 수 있음
++       `client.images()` 또는 `client.images(filters)`이며, 이미지 서비스의 `List`
++       호출입니다. `ImageRecord`는 이미지 내용이 아니라 데몬의 메타데이터, 즉 이름, 레이블,
++       매니페스트의 `ContentDescriptor`입니다. 콘텐츠 저장소는 이 클라이언트에 포함되지
++       않으므로, 이미지는 `ctr images import`로 `Oci.Image#archive`에서 불러옵니다.
++   entry #image   참조로 지정한 이미지 하나를 `ImageRecord`로 제공함
++       `docker.io/library/alpine:latest`와 같은 참조로 하는 이미지 서비스의 `Get`
++       호출입니다.
++   entry #deleteImage   참조로 지정한 이미지를 제거하며, 그 내용이 수거될 때까지 기다릴 수 있음
++       `client.deleteImage(name)` 또는 `client.deleteImage(name, sync = true)`이며, 이미지
++       서비스의 `Delete` 호출입니다. `sync`를 지정하면 가비지 컬렉션이 끝난 뒤에야 호출이
++       반환됩니다. `Containerd.Event.ImageDeleted`를 기록합니다.
++   entry #createTask   루트 파일 시스템 마운트와 함께 컨테이너의 작업을 생성하고, 작업의 pid를 반환함
++       `client.createTask(containerId, rootfs, options)`이며, 작업 서비스의 `Create`
++       호출입니다. `rootfs`는 루트 파일 시스템의 `Mount`들(보통 압축을 푼 스냅숏의
++       오버레이)이고, `options`는 런타임 옵션의 `AnyMessage`로 기본값은 비어 있습니다.
++       결과는 컨테이너 id와, 새로 만들어졌지만 아직 시작되지 않은 작업의 호스트 pid로
++       이루어진 `CreateTaskResponse`입니다. `Containerd.Event.TaskCreated`를 기록합니다.
++   entry #startTask   생성된 작업을 시작하고, 그 호스트 pid를 반환함
++       `client.startTask(containerId)`이며, exec 프로세스라면
++       `client.startTask(containerId, execId)`입니다. 작업 서비스의 `Start` 호출입니다.
++       `Containerd.Event.TaskStarted`를 기록합니다.
++   entry #killTask   작업에, 또는 그 컨테이너의 모든 프로세스에 시그널을 보냄
++       `client.killTask(containerId, signal, execId, all)`이며, 작업 서비스의 `Kill`
++       호출입니다. 시그널은 숫자(`SIGTERM`은 `15`, `SIGKILL`은 `9`)로 지정하며, `all`은
++       컨테이너의 모든 프로세스를 대상으로 합니다. `Containerd.Event.TaskKilled`를
++       기록합니다.
++   entry #waitTask   작업이 종료되기를 기다리고, 종료 상태와 종료 시각을 반환함
++       `client.waitTask(containerId)` 또는 `client.waitTask(containerId, execId)`이며, 작업
++       서비스의 `Wait` 호출입니다. 프로세스가 종료될 때까지 블록한 뒤 `WaitResponse`를
++       반환합니다. 시작된 작업은 삭제하기 전에 반드시 대기해야 합니다.
++   entry #deleteTask   작업을 삭제하고, 최종 종료 상태를 반환함
++       `client.deleteTask(containerId)` 또는 `client.deleteTask(containerId, execId)`이며,
++       작업 서비스의 `Delete` 호출로 `DeleteTaskResponse`를 반환합니다.
++       `Containerd.Event.TaskDeleted`를 기록합니다.
++   entry #task   작업 하나의 상태를 `Workload`로 제공함
++       `client.task(containerId)` 또는 `client.task(containerId, execId)`이며, 작업 서비스의
++       `Get` 호출입니다. `Workload#state`가 `ProcessStatus`입니다.
++   entry #tasks   데몬이 아는 모든 작업으로, 필터링할 수 있음
++       `client.tasks()` 또는 `client.tasks(filter)`이며, 작업 서비스의 `List` 호출입니다.
+
+@ 0 4 0 11c5909806559372023ffca823af598a
++         `ImageRecord#target`이 매니페스트를 가리킬 때 쓰는 `containerd.types.Descriptor`
++         메시지입니다. 라이브러리의 다른 쪽에서 같은 의미를 갖는 OCI JSON `Oci.Descriptor`와
++         구별하기 위해 `ContentDescriptor`라는 이름을 붙였습니다. `platform` 멤버는
++         모델링하지 않습니다.
+
+@ 0 4 0 110129439c3b3a110bde1a424f27d493
++     entry #mediaType   블롭의 미디어 타입을 텍스트로 제공함
++     entry #digest   블롭의 `sha256:<hex>` 다이제스트
++     entry #size   블롭의 바이트 단위 길이
++     entry #annotations   자유 형식의 `Map[Text, Text]` 애너테이션
+
+@ 0 5 0 150cc336fc5aba1e0e7a6e103fa6f48b
++       `.openable`이 이것을 통해 해석되므로 `Containerd^`는 스코프 안의 given이어야
++       하며, `Monitor`는 `supervise`에서 얻습니다. 정리는 최선을 다하는 방식이며, 블록 자체의
++       결과나 오류를 결코 가리지 않습니다. 예외를 던지는 블록이라도 그 작업은 종료되고
++       삭제되며, 예외는 그대로 빠져나갑니다. `createContainer`가 실패하면 더 이상의 호출은
++       하지 않습니다.
+
+@ 0 5 0 129f734cb4a4932d158a72e07e03c236
++   entry .openable   `container.open[Workload](…)` 뒤에 있는 given: 스코프 안의 `Containerd^`에 대한 `Workload.Openable`
++       컴패니언에 있는 given이므로 임포트 없이 해석됩니다. `Containerd^` given과 `Monitor^`,
++       그리고 `Grpc.Error`, `Http2.Error`, `Async.Error`, `Protobuf.Error`에 대한 전술이
++       필요하며, 이들을 모두 캡처합니다.
++   entry .Grant   워크로드에 고유한 접근 권한: `Launch`(작업이 시작됨)와 `Signal`(시그널을 보낼 수 있음)
+
+@ 0 8 0 1cf98d992da8920711689c76b2413d58
++         aperture의 열린 `Grant` 계층에 속한 두 트레이트로, `Launch`와 `Signalling` 모드로
++         선택되며 블록이 받는 `Workload.Handle`을 세분화합니다. 그래서 `await`는 시작된
++         작업에서만, `kill`은 시그널 전송을 요청했을 때만 쓸 수 있습니다.
++     entry .Launch   열 때 작업이 시작된다는 접근 권한으로, `await`를 부여함
++     entry .Signal   `kill`을 부여하는 접근 권한
++         접근 권한의 이름은 `Signal`로 유지됩니다. `soundness` 우산 패키지에서 profanity의
++         인터럽트가 `Signal`이라는 이름을 차지하므로, 모드의 이름은 `Signalling`입니다.
++   entry .Handle   실행 중이거나 생성된 작업에 대한 스코프 한정 핸들: pid, 상태, 종료, 시그널
+
+@ 0 19 0 00111398ac8c6c810f1227905a119da6
++         `container.open[Workload](…)`의 블록이 받는 것으로, 그 스코프를 위해 만든 작업의
++         `#containerId`와 `#pid`를 담은 배타적 케이퍼빌리티입니다. 그 연산들은 메서드가
++         아니라 컴패니언의 확장이며, 모드가 부여한 접근 권한으로 게이트됩니다. `.state`는
++         모든 핸들에서, `.await`는 `Launch`된 핸들에서, `.kill`은 `Signalling` 핸들에서 쓸 수
++         있습니다. 각 연산은 데몬에 대한 호출이며, `Containerd`의 메서드와 같은 `Monitor`와
++         전술이 필요합니다. 핸들은 블록을 벗어날 수 없습니다.
++     entry .state   데몬에 물어 얻은 작업의 현재 `ProcessStatus`
++         모든 핸들에서 쓸 수 있는 `workload.state()`입니다. 핸들의 컨테이너에 대한
++         `Containerd#task`를 호출하고, 그 결과를 `Created`, `Running`, `Stopped`, `Paused`,
++         `Pausing`, `Unknown` 중 하나로 디코딩합니다.
++     entry .await   시작된 작업이 종료되기를 기다리고, 그 `WaitResponse`를 반환함
++         모드에 `Launch`가 포함되었을 때 쓸 수 있는 `workload.await()`입니다. `Object#wait`가
++         `wait`라는 이름을 차지하므로 `await`라는 이름을 붙였습니다.
++     entry .kill   작업에, 또는 그 컨테이너의 모든 프로세스에 시그널을 보냄
++         모드에 `Signalling`이 포함되었을 때 쓸 수 있는 `workload.kill(signal)` 또는
++         `workload.kill(signal, all = true)`입니다.
++     entry #containerId   스코프가 등록한 컨테이너의 id
++     entry #pid   작업의 호스트 pid: `Launch`에서는 시작된 프로세스의 것, 그렇지 않으면 생성된 작업의 것
++   entry .Openable   `Container`를 `Workload`로 여는 `Openable`로, `Mount`들을 플래그로 받음
+
+@ 0 22 0 01eac96ca233969309545dc42cadb26d
++         `Workload.openable`이 제공하는 클래스로, 결과 타입을 정확히 명시하기 위해 이름을
++         붙였습니다. `Containerd.Container`(`Self`)를 `Workload`(`Form`)로 열며, 루트 파일
++         시스템의 `Containerd.Mount`들을 플래그(`Operand`)로 받고, `Workload.Handle`
++         (`Result`)을 제공합니다. `Containerd^`와 `Monitor^`, 그리고 containerd 호출에
++         필요한 네 가지 전술을 바탕으로 만들어집니다.
++     entry #Self   `Container`: 열리는 대상
++     entry #Form   `Workload`: 열리는 형태
++     entry #Operand   `Mount`: 플래그는 루트 파일 시스템의 마운트들임
++     entry #Result   `Workload.Handle`: 블록이 받는 것
++     entry #open   컨테이너와 그 작업을 생성하고, `Launch`에서는 작업을 시작하고, 블록을 실행한 뒤, 모든 것을 정리함
++         순서는 `createContainer`, 플래그를 `rootfs`로 하는 `createTask`, 모드에 `Launch`가
++         포함되면 `startTask`, 블록이며, 그다음 `finally` 안에서 시작된 경우
++         `killTask(9, all = true)`와 `waitTask`, 그리고 `deleteTask`와 `deleteContainer`가
++         이어집니다. 각 정리 단계는 `safely`로 감싸여 있으므로, 거기서의 실패가 블록의
++         결과를 가릴 수 없습니다.
++   entry #containerId   작업이 속한 컨테이너
++   entry #id   컨테이너 안의 exec id로, 컨테이너의 주 작업에서는 비어 있음
++   entry #pid   작업의 호스트 pid
++   entry #status   containerd의 원시 상태 코드로, `#state`가 이를 디코딩함
++   entry #exitStatus   작업이 멈춘 뒤의 종료 상태
++   entry #exitedAt   작업이 종료된 시각을 `Timestamp`로 제공함
++   entry #state   `#status` 코드를 `ProcessStatus`로 나타낸 것으로, 열거형이 모르는 코드는 `Unknown`임

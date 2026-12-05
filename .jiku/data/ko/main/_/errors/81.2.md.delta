@@ -1,0 +1,14 @@
+jiku 2 language
+
+% 0 1 0 14644cf113124db400a8e5689769adfa
+
+@ 0 2 0 1bf672c70eba3d0109e91e4446f51d17
++ `Content-Type` 헤더에서, 또는 `Multipart.parse`의 두 번째 인자로 선언된 경계를 본문에서
++ 찾을 수 없었습니다.
+
+@ 0 1 0 033a9dfca39444e317458f5a3e07efd2
++ **예시.** `↯/s.81.2.7 multipart data could not be read because the boundary xyz which was declared does not delimit the body`
+
+@ 0 2 0 12e11e51640df4e50c3697a776351137
++ **해결 방법.** 본문을 작성할 때 쓴 경계를 보내거나, 경계 없이 본문을 파싱하여 본문의 첫
++ 줄에서 경계를 가져오게 하십시오.

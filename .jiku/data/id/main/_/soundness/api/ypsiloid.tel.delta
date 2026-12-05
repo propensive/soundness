@@ -1,0 +1,65 @@
+jiku 2 language
+
+@ 0 27 0 0cbcdb6f03000e1e0789fb6e4b47d642
++   entry .streamable   dokumen sebagai `Stream[Text] over Credit`, ditampilkan seiring ditarik
++       Dibangun di atas `.emit`, sehingga chunk-chunk stream adalah blok-blok emitter;
++       membutuhkan `Yaml.Formatting` dan `Buffering`. Inilah yang memungkinkan `Yaml` ditulis ke
++       sink teks apa pun yang menerima stream.
++   entry .Formatting   opsi-opsi tampilan sebuah dokumen: saat ini hanya gaya blok
++       `Yaml.Formatting` (sebuah `zephyrine.Formatting`) harus ada dalam cakupan untuk `show`,
++       `in[Text over Yaml]`, `.emit`, `.streamable`, `.abstractable` dan given-given HTTP. Gaya
++       blok YAML bersifat tetap dan dibatasi oleh round trip, sehingga trait ini belum membawa
++       opsi apa pun; `formatting.blockYamlFormatting` adalah satu-satunya instans, diimpor
++       berdasarkan nama.
++   entry .decodable   `Yaml is Decodable in Text`: `text.as[Yaml]` mengurai seluruh teks sebagai dokumen
++       Sebagai `Yaml is Decodable in Text`, ini adalah `text.as[Yaml]`: ia mengurai seluruh teks
++       dengan `Yaml.Parser`, di bawah `PositionTracking` dalam cakupan (posisi hanya dicatat bila
++       `parsing.trackPositions` diimpor), dan memunculkan `Parse.Error` untuk masukan yang cacat.
++   entry .aggregable   mengurai stream teks sebagai satu dokumen, seiring kedatangannya
++       `Yaml is Aggregable by Text` di balik `text.read[Yaml]` dan `stream.read[Yaml]`: sebuah
++       `Chain[Text]` digabungkan lalu diurai secara utuh, tetapi `Stream[Text] over Credit`
++       ditranskode ke UTF-8 dan diumpankan ke kursor parser seiring ditarik, sehingga dokumen
++       yang besar tidak pernah dipegang secara utuh dan penanda `---` yang terbelah di antara
++       dua chunk tetap menjadi batas. Membutuhkan `Tactic[Parse.Error]` dan mematuhi
++       `PositionTracking` dalam cakupan.
++   entry .aggregableData   mengurai stream byte sebagai satu dokumen, tanpa transkode
++       `Yaml is Aggregable by Data` di balik `data.read[Yaml]` dan pembacaan berkas atau body
++       HTTP: parser ini berbasis byte UTF-8, sehingga byte dibaca sebagaimana dikirimkan, dan
++       byte-order mark di awal diserap. Membutuhkan `Tactic[Parse.Error]`.
++   entry .aggregableAll   membaca stream yang dipisahkan `---` sebagai `List[Yaml]`, satu per dokumen
++       `text.read[List[Yaml]]`: setiap dokumen dari sebuah stream YAML, secara berurutan.
++       Direktif (`%YAML`, `%TAG`) hanya berlaku untuk dokumen yang mengikutinya, sebagaimana
++       dinyatakan spesifikasi, dan teks kosong menghasilkan list kosong. Mematuhi
++       `PositionTracking` seperti `.aggregable`.
+
+@ 0 7 0 1fb10af00148cf3c16a152a7e7432c56
++         `case class Config(…) derives Yaml.Direct` menurunkan `Yaml.Parsable` dan
++         `Yaml.Printable` milik `Config` satu kali, ke dalam objek pendampingnya, tempat keduanya
++         melayani setiap `read[Config in Yaml]` dan `in[Text over Yaml]` — dengan atau tanpa
++         `import codecs.direct`, yang jika tidak akan menurunkannya ulang di setiap pemakaian,
++         dan mendahuluinya, karena instans di objek pendamping mengungguli impor. Typeclass
++         bertipe `Self` tidak dapat muncul sendiri di klausa `derives`, itulah sebabnya pembawa
++         berparameter ini ada; `.declared` di `Parsable` dan `Printable` membongkarnya.
+
+@ 0 10 0 133feb59f548887202a66d992b465427
++         Permukaan opt-in dari pembacaan langsung: tipe yang memiliki `Yaml.Parsable` dibaca oleh
++         `read[T in Yaml]` melalui `.aggregableParsed` alih-alih melalui `Decodable in Yaml`.
++         Instansnya berasal dari `derives Yaml.Direct`, dari `Parsable.derived[T]` yang diikat
++         sebagai given, dari `import codecs.direct` (setiap produk, diturunkan di lokasi
++         pemakaian), atau dari jembatan `fromField` dan `fromDecodable`. Sebuah `Parsable`
++         adalah `Yaml.Field`, sehingga parser sebuah rekaman juga berfungsi sebagai parser field
++         di dalam rekaman lain. Parser langsung memberikan hasil yang sama dan galat berfokus
++         yang sama dengan jalur pohon, serta mematuhi `@name`, nilai bawaan dan kebijakan
++         `optionalityOptions`.
++         Given `generated` diwarisi dari lapisan prioritas `Parsable2`, dan didokumentasikan di
++         sana.
+
+@ 0 7 0 1119325f46ff118a120c946cf785d45f
++       Bukan untuk penggunaan langsung: objek ini ada agar makro-makronya memiliki rumah yang
++       stabil. `y"…"` menggabungkan bagian-bagian literal dengan sebuah penanda sentinel,
++       mengurai hasilnya dengan parser yang sesungguhnya, dan mengenali sentinel di dalam pohon
++       sebagai lubang; offset galat penguraian dipetakan kembali melalui bagian-bagian itu ke
++       rentang sumber templat.
++   entry .interpolator   makro di balik `y"…"` sebagai ekspresi
++   entry .extractor   makro di balik `y"…"` sebagai pola
++   entry .yamlPath   makro di balik `yp"…"`: mendekode literal saat kompilasi dan melaporkan karakter kesalahannya

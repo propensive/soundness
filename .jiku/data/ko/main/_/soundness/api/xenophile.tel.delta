@@ -1,0 +1,319 @@
+jiku 2 language
+
+@ 0 26 0 0a2821c4afddfb980332c08133babd42
++     - `xenophile.core`: `Foreign`, `Interface`, `Ecosystem`, `Dialect`, `Prototype`,
++       `Interoperable`, `Materializer`, `call`. 플랫폼 중립적입니다. JVM, Scala.js, Scala
++       Native용으로 컴파일되며, 어떤 생태계에도 어떤 백엔드에도 의존하지 않습니다(둘 다
++       컴파일 타임에 `Ecosystem`이 기록한 이름으로 리플렉션을 통해 도달함).
++     - `xenophile.cffi`: C 프런트엔드입니다. `Interoperable` 마커를 가진 `Native` 생태계,
++       `CHeader` 파서와 방언, 그리고 불투명한 원시 포인터인 `Address`. 플랫폼 중립적입니다.
++     - `xenophile.native`: C를 위한 JVM 백엔드입니다. `PanamaInvoke`, 그리고 Panama 기반의
++       `ForeignLibrary`(라이브러리 불러오기와 심볼 해석)와 `ForeignBuffer`(수동으로 관리하는
++       외부 메모리).
++     - `xenophile.scalanative`: C를 위한 Scala Native 백엔드인 `NativeInvoke`, 그리고
++       `dlopen`/`dlsym`과 `malloc` 위에서 같은 표면을 제공하는 `ForeignLibrary`와
++       `ForeignBuffer`의 Scala Native 쌍둥이. 빌드는 `xenophile.native` *또는*
++       `xenophile.scalanative`에 의존하며, 결코 둘 다에 의존하지 않습니다. C 생태계는 둘 다
++       이름으로 지정하며 `call`은 찾은 쪽을 씁니다.
++     - `xenophile.wit`와 `xenophile.wasm`: `Wit` 생태계와 `WitDialect`, 그리고 Wasm 백엔드인
++       `WasmInvoke`, 코덱을 가진 `Wasm` 마셜링 형태, WIT 리소스, 변형, 결과를 위한
++       `Wasm.Handle`, `Wasm.Case`, `Wasm.Variant`, `Wasm.Error`.
++     - `xenophile.typescript`, `xenophile.webidl`, `xenophile.js`: 방언을 가진 `Typescript`와
++       `WebIdl` 생태계, 그리고 둘이 공유하는 Scala.js 백엔드인 `Js` 형태를 가진 `JsInvoke`.
++     - `xenophile.kotlin`: 파일이 아니라 컴파일 클래스패스의 클래스 파일에서 선언을 읽는
++       `KotlinDialect`를 가진 `Kotlin` 생태계, `KotlinInvoke`, 그리고 살아 있는 Kotlin 또는
++       Java 값을 감싸 `make[kotlin.text.Regex](t"[0-9]+")`가 정적으로 타입이 정해진 직접 JVM
++       호출로 탐색되게 하는 `Facade`. `companion`, `singleton`, `enumEntry`는 다른 종류의
++       Kotlin 선언에 도달합니다.
+
+@ 0 1 0 05dd048050dcaeba0153b5b3ecaaf7b4
++ entry .Interoperable   어떤 Scala 타입이 생태계의 외부 타입을 나타낸다는 기록
+
+@ 0 6 0 18ec9f22656f5d5700ebaed98cd686dd
++       `Int is Interoperable in Native of "int"`는 C 선언이 `int`를 기대하는 곳에 `Int`를 넘길
++       수 있다고 말합니다. 순수한 타입 수준 마커입니다. 탐색 매크로는 이를 써서 인자를 타입
++       검사하고, `Foreign.converter`는 이를 써서 변환된 Scala 값에 `Foreign of Topic from
++       Form` 타입을 줍니다. 런타임 표현은 없습니다. 값을 경계 너머로 마셜링하는 것은 백엔드의
++       일로, JVM의 `ForeignLibrary`, Scala Native 호출, 또는 `Encodable in Wasm`/`Decodable in
++       Js` 코덱을 통해 이루어집니다.
+
+@ 0 5 0 0baf205adf4a9639112fc0a95ec757c1
++       프로그램이 인자로 표현할 수 있는 C 타입은 스칼라 `int`, `long`, `short`, `char`(`Byte`),
++       `double`, `float`, `bool`, C 문자열, 그리고 포인터입니다. 값으로 전달되는 구조체는
++       마셜링 어휘 밖에 있습니다. 구조체의 *필드*는 탐색되고 타입이 정해지지만, 구조체를
++       값으로 받거나 반환하는 함수는 `call`할 수 없으며, Scala Native에서는 _xenophile:
++       library.f uses a struct type, unsupported on native_입니다.
+
+@ 0 18 0 146e3c42ff66818916333869890d16d4
++   entry .int   `Int`는 C `int`를 나타냄
++       `unsigned int`, `int32_t`, `uint32_t`와 모든 `enum`도 이것으로 정규화됩니다.
++   entry .long   `Long`은 C `long`을 나타냄
++       `long long`, 부호 없는 long들, `int64_t`, `uint64_t`, `intptr_t`, `uintptr_t`,
++       `size_t`, `ssize_t`도 그러하며, `CHeader.Dialect`는 레이아웃이 8바이트 너비를
++       유지하도록 이들을 `long`으로 축약합니다.
++   entry .short   `Short`는 부호 있든 없든 C `short`를 나타냄
++   entry .char   `Byte`는 스칼라로서의 C `char`를 나타냄: `char*`가 아니며, 그것은 `string`
++   entry .double   `Double`은 C `double`을 나타냄
++   entry .float   `Float`는 C `float`를 나타냄
++   entry .boolean   `Boolean`은 C `bool`을 나타냄
++   entry .string   `Text`는 C 문자열을 나타냄: 평범한 `char*` 또는 `const char*`
++       *평범한* `char*`만이 문자열 타입입니다. `unsigned char*`와 `signed char*`는 관례상
++       바이트 버퍼를 뜻하므로 포인터로 남습니다. `Text` 인자는 호출마다 할당되는 네이티브
++       메모리로 복사되며, `char*` 결과는 NUL로 끝나는 텍스트로 다시 읽힙니다.
++   entry .pointer   `Address`는 그 밖의 모든 C 포인터를 나타냄: `T*`, `void*`, 불투명 핸들, 출력 매개변수
++       탐색 매크로는 모든 `ptr<T>` 매개변수에 대해 `pointer` 토픽을 받아들이므로, `Address`
++       타입 하나가 모든 대상 타입에 쓰입니다.
+
+@ 0 4 0 11f8adbc1a56e94e1e583ec8642a3eb8
++   entry #Emission   `"xenophile.PanamaInvoke" | "xenophile.NativeInvoke"`: JVM 백엔드와 Scala Native 백엔드
++       언어가 아니라 대상 플랫폼으로 구별되는 두 백엔드입니다. 빌드는 `xenophile.native`나
++       `xenophile.scalanative`에 의존하며 결코 둘 다에 의존하지 않고, `call`은 불러올 수 있는
++       첫 번째 것을 택합니다.
+
+@ 0 5 0 0673d2ac4334f9e5180d5ab35fd37614
++         타입은 철자를 유지합니다. `unsigned long long`은 `Named("unsigned-long-long")`이고,
++         `const char*`는 `ptr<const<char>>`, 필드의 `int values[4]`는 `array<int, 4>`이며,
++         배열 매개변수는 호출자가 넘기는 것인 포인터로 격하됩니다.
++     entry #named   어느 케이스든 선언된 이름
++   entry .Parser   헤더를 그 `Declaration`들로 충실하게 파싱함
+
+@ 0 8 0 13b73ec815a03add07680e30df5c0551
++         `CHeader.Parser.parse(source)`는 헤더를 토큰화하고(주석과 전처리기 줄은 건너뜀) 각
++         선언을 읽습니다. `extern`과 `static`은 버리고, 매개변수의 이름은 무시하며(C 호출은
++         위치 기반임), `(void)`는 빈 매개변수 목록이고, 값 타입의 `const`는 떨어져 나가지만
++         포인터를 거친 `const`는 유지되며, `volatile`은 무시됩니다. 구문 오류나 지원하지 않는
++         구문에 대해서는 `CHeader.Error`를 일으킵니다.
++     entry .parse   헤더의 선언들, 순서대로; `CHeader.Error`를 일으킴
++   entry .Dialect   C를 위한 `Dialect`: 다운콜이 마셜링할 수 있는 것에 투영된 헤더
+
+@ 0 9 0 1b55ea343ecc1af510c3e0a1a55f25b5
++         `Native`가 지정하는 문법입니다. `.Parser`로 파싱한 다음 다운콜이 쓸 수 없는 것을
++         지웁니다. 모든 최상위 프로토타입은 합성 타입 `.library`의 멤버가 되고, 각 `struct`와
++         `union`은 배열이 아닌 필드를 멤버로 가진 외부 타입이 되며, 각 `enum`은 `int`이고, 각
++         `typedef` 별칭은 추이적으로 해석됩니다. 너비를 정확히 명시한 철자와 부호를 한정한
++         철자는 같은 크기의 기본 타입으로 축약되고(`int32_t`, `unsigned int`는 `int`로;
++         `size_t`, `long long`, `int64_t`는 `long`으로; `unsigned char`는 `char`로), 평범한
++         `char*`는 `string`이 되며, 그 밖의 모든 포인터는 깊이 1의 `ptr<T>`가 됩니다. 배열
++         필드, 함수 포인터 typedef, 불투명 태그는 탐색할 수 없습니다.
+
+@ 0 2 0 1e7005ea38be598f118dca30403d7486
++       두 플랫폼 모두에서 수명은 명시적입니다. 버퍼는 `#free`까지 살아 있으며, 그 뒤에 읽는
++       것은 정의되지 않은 동작입니다. 보통의 형태는 `try … finally buffer.free()`입니다.
+
+@ 0 9 0 184c8925dd71cdc81b043abe0c2464be
++   entry .apply   `ForeignBuffer(size)`: 초기화되지 않은 블록; `ForeignBuffer(data)`: 바이트의 복사본을 담은 블록
++       JVM에서는 블록이 새로운 공유 `Arena`에서 오고, Scala Native에서는 `malloc`에서 옵니다.
++   entry #size   블록의 바이트 길이
++   entry #pointer   C 매개변수가 포인터인 곳에 넘길 블록의 주소
++   entry #data   블록의 처음 `length`바이트, `Data`로 복사해 꺼냄
++       출력 버퍼의 경우, 버퍼에 쓴 호출 뒤에 `output.data(outputLength.int)`입니다.
++   entry #int   `int*` 출력 매개변수를 위한, 블록 시작의 32비트 정수
++       `ForeignBuffer(4)`를 할당하고 그 `#pointer`를 넘긴 다음, 피호출자가 쓴 값을 읽습니다.
++   entry #free   메모리를 해제함: 아레나를 닫거나 할당을 `free`함
+
+@ 0 37 0 056c6c8e5b345872180183cc698f82c3
++   entry .register   여러 후보 라이브러리 경로 중 첫 번째 것을 프로세스 수명 동안 불러옴
++       각 경로를 순서대로 시도하며(JVM에서는 전역 아레나에 묶인 `SymbolLookup.libraryLookup`,
++       Scala Native에서는 `RTLD_NOW`를 쓰는 `dlopen`), 처음으로 불러와지는 것을 유지하고
++       `call`이 심볼을 해석하는 검색 경로에 추가합니다. 아무것도 불러와지지 않으면 경로들을
++       명시하며 `IllegalArgumentException`을 던지거나(JVM) 패닉을 일으킵니다(Scala Native).
++       등록된 라이브러리는 결코 언로드되지 않습니다. 동시 호출이 등록과 경쟁하지 않도록 첫
++       호출 전에, 프로바이더의 객체 초기화 코드에서 등록하십시오.
++   entry .downcall   어디에 있든 찾아낸 심볼에 대한, 캐시된 Panama `MethodHandle`
++       JVM 전용입니다. `PanamaInvoke`가 내보낸 호출이 바인딩하는 것입니다. 심볼은 기본 조회와
++       등록된 모든 라이브러리에서 찾아, 주어진 `FunctionDescriptor`에 바인딩하고 이름별로
++       캐시합니다. 어디에도 없는 심볼은 _no such foreign symbol: name (is its library
++       `ForeignLibrary.register`ed?)_와 함께 패닉을 일으킵니다.
++   entry .apply   `paths` 중 첫 번째 것을 `header`에서 파싱한 프로토타입 위의 `ForeignLibrary`로 불러옴
++       JVM 전용입니다. 조회는 스코프의 `Arena`에 묶이며, 헤더의 최상위 함수들은 `#handle`이
++       디스크립터를 만드는 시그니처가 됩니다. 불러와지는 경로가 없으면
++       `IllegalArgumentException`을 던집니다.
++   entry .system   libc 심볼을 위한, 프로세스 전체 기본 조회 위의 `ForeignLibrary`
++       JVM 전용입니다. `Linker.nativeLinker.defaultLookup`을 헤더의 프로토타입과 짝지은
++       것으로, 라이브러리 파일 이름을 대지 않고 C 표준 라이브러리를 호출하기 위한 것입니다.
++   entry .layout   `CHeader.Dialect`가 정규화한 대로의 C 타입의 Panama `MemoryLayout`
++       JVM 전용입니다. `int`, `long`, `short`, `char`, `double`, `float`, `bool`은 같은
++       너비의 `ValueLayout`에 대응되고, 그 밖의 모든 것(`string`, 모든 포인터, 모든 불투명
++       이름)은 `ADDRESS`입니다.
++   entry .descriptor   프로토타입의 `FunctionDescriptor`: 결과와 매개변수의 레이아웃
++       JVM 전용입니다. `void` 결과는 `FunctionDescriptor.ofVoid`입니다.
++   entry .segment   스코프의 `Arena`에 새로 할당한 네이티브 메모리로 바이트를 복사함
++       JVM 전용입니다.
++   entry .bytes   `MemorySegment`에서 `length`바이트를 다시 `Data`로 읽어 냄
++       JVM 전용입니다.
++   entry .text   다운콜의 `ADDRESS` 결과에서 NUL로 끝나는 C 문자열을 `Text`로 읽음
++       JVM 전용입니다. 다운콜의 주소 결과는 길이가 0인 세그먼트이므로, 문자열을 읽기 전에
++       경계 없는 세그먼트로 재해석합니다.
++   entry #handle   이 라이브러리의 이름 있는 함수에 대해, 파싱된 프로토타입으로 바인딩한 `MethodHandle`
++       JVM 전용입니다. `invokeWithArguments`로 호출하며, 포인터와 문자열 매개변수에는
++       `MemorySegment`를, 나머지에는 박싱된 기본 타입 값을 넘깁니다. 헤더가 선언하지 않은
++       함수는 _no such foreign function: name_과 함께 패닉을 일으키고, 라이브러리가 내보내지
++       않는 함수는 심볼 조회에서 예외를 던집니다.
+
+@ 0 1 0 094c3e8233c9b33f06428bfc24ca31fd
++ entry .Js   JavaScript 경계를 넘는 값이 취하는 균일한 형태와, 넘을 수 있는 타입들의 코덱
+
+@ 0 7 0 01bd7e5431f8deed0ccc032987cc7771
++       `Js`는 JavaScript 호출을 넘을 때 쓰는 캐리어 타입으로 마셜링된 값을 감쌉니다. `Text`에는
++       `String`, `Boolean`, 크기가 정해진 정수에는 `Byte`/`Short`/`Int`이며, Scala.js는 이
++       모두를 JavaScript 값으로 표현합니다. 형태가 하나이므로 `JsInvoke`는 JavaScript
++       캐리어를 미리 알지 못해도 어떤 Scala 타입에 대해서든 코덱을 소환할 수 있습니다.
++       컴패니언은 `Carrier` 타입 멤버가 캐리어를 지정하는 `Encodable in Js`와 `Decodable in
++       Js` given들을 담으며, 코덱이 없는 값은 넘을 수 없고 이는 코드가 컴파일될 때 보고됩니다:
++       _xenophile: no way to read a T from a JavaScript boundary_.
+
+@ 0 4 0 1c1aacf4f65de2ce1b085137635c3dfc
++       코덱은 `Text`, `Boolean`, 그리고 32비트까지의 `hypotenuse` 정수(`S8`, `S16`, `S32`,
++       `U8`, `U16`, `U32`)를 다루며, 이들은 `Byte`, `Short`, `Int`로 정규화됩니다.
++       JavaScript의 유일한 숫자 타입은 IEEE-754 double이므로 `S64`와 `U64`는 `BigInt` 없이는
++       충실한 캐리어가 없어 제공되지 않으며, 부동소수점 타입도 아직 제공되지 않습니다.
+
+@ 0 3 0 1f29b6bcf5df5cad06c1747520370f4e
++       이 백엔드는 인자 없는 호출 `receiver.method()`를 구체화합니다. `Encodable in Js`를 통한
++       인자 마셜링은 아직 제공되지 않습니다. 직접 사용하기 위한 것이 아니며, `call`이 이름으로
++       도달합니다.
+
+@ 0 1 0 04de03231401fbf1058ed8d194e299c0
++   entry .materialize   탐색한 JavaScript 메서드에 대한 `js.Dynamic` 호출을 내보냄
+
+@ 0 1 0 0e5497d4b3a6ac14030b59fd3c6816f3
++ entry .Wasm   WIT 경계를 넘는 값이 취하는 균일한 형태와, 코덱 및 핸들, 케이스, 변형, 오류 타입
+
+@ 0 8 0 00d5a4ed1bd63fc41c312aafd51aa04b
++       `Wasm`은 WIT 함수를 넘을 때 쓰는 캐리어 타입으로 마셜링된 값을 감쌉니다. `Text`에는
++       `String`, `U64`에는 `Long`, `Data`에는 `Array[Byte]` 등입니다. 형태가 하나이므로
++       `WasmInvoke`는 캐리어를 미리 알지 못해도 어떤 Scala 타입에 대해서든 코덱을 소환할 수
++       있습니다. 컴패니언은 `Carrier` 타입 멤버가 scala-wasm 컴파일러가 WIT 시그니처에서
++       받아들이는 타입을 지정하는 `Encodable in Wasm`과 `Decodable in Wasm` given들을 담으며,
++       코덱이 없는 값은 넘을 수 없고 이는 코드가 컴파일될 때 보고됩니다: _xenophile: no way to
++       pass a T across a WIT boundary_, 또는 _no way to read a T from a WIT boundary_.
+
+@ 0 5 0 1ed785f0ff8750330813e159bf902de8
++       `toString`, `equals`, `hashCode`는 파사드 래퍼 자체의 실제 멤버이므로 `Dynamic`이
++       가로챌 수 없습니다. 바탕 값의 것에는 `#k`로 도달하십시오(`pair.k.toString`). 파사드
++       타입은 `Facade over T`이며, `T`는 그 `Transport`, 즉 prepositional의
++       `Transportive`에서 상속하는 타입 멤버로, 타입 인자를 포함한 바탕 값의 Scala
++       타입입니다.
+
+@ 0 57 0 1a64e559fc63bef5079ed8d90a8bd15f
++   entry .apply   JVM 값을 `Facade over T`로 감쌈
++       `Facade[T](value)`는 유일한 생성자입니다. `T`를 파사드의 `Transport`로 기록하고 값은
++       그대로 둡니다. `make`, `companion`, `singleton`, `enumEntry`가 파사드를 만들고 탐색된
++       결과는 모두 감싸진 채 도착하므로 사용자 코드에는 거의 필요 없습니다. 람다의 파사드
++       매개변수가 만들어지는 방식이며, 평범한 Java 상호 운용으로 얻은 값을 파사드 탐색으로
++       가져오는 방식입니다.
++   entry .completions   Kotlin 문법으로 렌더링한, 탭 자동 완성 후보로서의 파사드 멤버
++       자동 완성 엔진이 리플렉션으로 호출하는 `Completable` 훅입니다. 바탕 클래스의 멤버를
++       각각 Kotlin 고유의 철자로 `fun name(Type): Result`나 `val name: Type`으로, 널 가능성은
++       `?`로 나타냅니다. 직접 사용하기 위한 것이 아닙니다.
++   entry #raw   소거된 런타임 타입 `Any`로 나타낸 바탕 값
++       내보낸 코드가 읽는 접근자입니다. 사용자 코드는 정확한 정적 타입을 되찾는 `#k`를
++       선호합니다.
++   entry #k   기록된 전체 Scala 타입으로 나타낸 바탕 값
++       평범한 Java 수준 상호 운용으로 돌아가는 탈출구입니다(Kotlin의 `k`). `pair.k`는 캐스트
++       없이 `kotlin.Pair[Text, Text]`이며, 그것을 받는 Java API나, 파사드 래퍼가 가로챌 수
++       없는 `toString`, `equals`, `hashCode`를 위한 것입니다.
++   entry #selectDynamic   프로퍼티, `const`/`@JvmField` 필드, 또는 Java 빈 게터를 읽음
++       `facade.name`은 Kotlin 프로퍼티를 그 게터를 통해, `const`나 `@JvmField` 프로퍼티는
++       필드로, 또는 (Kotlin 메타데이터가 없는 클래스라면) 빈 게터 `getName()`이나
++       `isName()`으로 읽습니다. `String` 결과는 `Text`로, 널 가능한 결과는 `Optional`로,
++       Kotlin 타입의 결과는 또 다른 파사드로 읽힙니다. 알 수 없는 멤버는 비슷한 이름들을 Kotlin
++       문법으로 제시하는 컴파일 오류입니다.
++   entry #applyDynamic   함수나 메서드를 호출하며, 인자를 선언된 매개변수에 맞게 조정함
++       `facade.name(arguments)`는 멤버를 Kotlin 메타데이터와 클래스의 Scala 관점에 비추어
++       해석하고, 모든 인자가 충족하는 오버로드를 고르며(정확한 순응이 조정보다 우선하므로
++       `Text`가 두 `String` 계열 오버로드를 모호하게 만들지 않음), 인자를 조정하고(`String`에는
++       `Text`, 파사드는 벗기고, 람다는 함수 타입과 함수형 인터페이스로, 컬렉션과 배열은
++       브리지로 잇고, 숫자는 확대 변환함) 직접 호출을 내보냅니다. Kotlin 기본값을 가진 뒤쪽
++       매개변수는 생략할 수 있으며, 인자 목록이 뒤따르는 프로퍼티는 프로퍼티 값의 Kotlin
++       `operator fun get`에 도달합니다. 없는 멤버, 충족할 수 없는 인자 목록, 모호한
++       오버로드는 Kotlin이 선언한 대로 멤버를 인용하는 컴파일 오류입니다.
++   entry #applyDynamicNamed   이름 있는(또는 섞인) 인자로 함수를 호출함
++       `regex.find(startIndex = 2, input = t"1a2b")`: 이름 있는 값은 각각 선언된 매개변수의
++       위치에 배정되고, 위치 인자 값은 아직 배정되지 않은 가장 앞 위치를 채웁니다. 채워지지 않은
++       위치는 Kotlin 기본값을 선언해야 합니다. 알 수 없는 매개변수 이름은 선언된 이름들을
++       나열하는 컴파일 오류이며, 기본값 없이 빠진 매개변수는 그 이름을 대는 컴파일 오류입니다.
++   entry #updateDynamic   `var` 프로퍼티나 Java 빈 세터에 대입함
++       `facade.name = value`는 Kotlin 세터를, 메타데이터가 없는 클래스에서는 `setName(value)`를
++       내보냅니다. 세터가 오버로드된 경우(`setColor(int)`와 `setColor(long)`), 값이 정확히
++       맞는 오버로드가 변환을 거쳐 도달하는 오버로드보다 우선합니다. `val`이나 세터가 없는
++       이름에 대입하는 것은 컴파일 오류입니다.
++   entry #tuple   Scala 튜플로 나타낸 데이터 클래스의 구성 요소
++       `make[kotlin.Pair[Text, Text]](t"a", t"b").tuple`은 `(t"a", t"b")`입니다. `componentN`
++       함수들이 순서대로 오며, 각각 파사드로 세분화된 타입을 가집니다. 구성 요소를 선언하지
++       않은 클래스는 컴파일 오류입니다.
++   entry #scala   Kotlin 또는 Java 컬렉션을 Soundness의 대응물로 명시적으로 복사함
++       `java.util.List`는 `List`로, `java.util.Set`은 `Set`으로, `java.util.Map`은 `Map`으로
++       복사되며, `String` 요소는 `Text`로 읽힙니다(`regex.split(t"a1b2").scala`는
++       `List[Text]`). 파사드는 그 밖에는 제로 코스트 뷰이므로 복사는 명시적입니다. 다른 타입에
++       대한 파사드에서는 컴파일 오류입니다.
++   entry #apply   `facade(key)`: Kotlin의 `operator fun get`
++       Kotlin의 인덱스 문법처럼 주어진 인자로 클래스의 `get` 메서드에 도달하므로,
++       `MatchResult` 파사드에서 `groups(0)`은 `groups.get(0)`입니다.
++   entry #update   `facade(key) = value`: Kotlin의 `operator fun set`
++       클래스의 `set` 메서드에 도달하며, 그 결과는 버립니다.
+
+@ 0 1 0 1c155f11830b4e0f06582e166f6c0368
++ entry .KotlinDialect   Kotlin 문법: 컴파일 클래스패스의 `@Metadata`에서 필요할 때 읽는 타입의 멤버
+
+@ 0 11 0 023fdd0598c3d1bf1bfd93b51acfbb8e
++       `KotlinDialect`는 `Kotlin` 생태계에 정의를 주는 `Dialect`입니다. 스스로 해석하므로
++       (`#resolves`가 참) 텍스트 리소스를 파싱하는 대신, `#resolve`가 이름 지정된 클래스를 매크로
++       클래스로더로 (정적 초기화 코드를 실행하지 않고) 불러와 그 `kotlin.Metadata` 애너테이션을
++       kotlin-metadata-jvm으로 읽고, 멤버를 생태계 중립적인 `Prototype`으로 반환합니다: 함수,
++       `val`과 `var` 프로퍼티(게터를 통해, 또는 `const`와 `@JvmField`에서는 맨 필드로), 그리고
++       생성자(이름 `<init>` 아래)입니다. 다중 파일 파사드의 멤버는 그 부분 클래스들에서 모으며,
++       중첩 클래스는 점으로 이름을 지정할 수 있고(`Regex.Companion`) `$`로 구분된 바이너리
++       이름은 파생됩니다. 일시 중단 함수는 JVM 형태가 숨은 continuation 매개변수를 받으므로
++       생략되며, 그래서 그에 대한 진단은 `no member`입니다. 해석 결과는 컴파일이 진행되는 동안
++       타입 이름별로 캐시됩니다.
+
+@ 0 17 0 0760e6a470911e2d16414782a8fb2179
++         구체화기가 호출을 내보낼 때 쓰는 보조 테이블 항목입니다. 선언한 클래스(`#owner`로,
++         다중 파일 파사드에서는 부분 클래스), JVM `#jvmName`과 `#descriptor`, 멤버가
++         `#static`인지, `#property`인지, `#field`로 직접 접근하는지, 그 `#arity`, 어느 매개변수가
++         `#defaults`를 선언하는지, 매개변수 이름(`#parameters`, 이름 있는 인자를 위해), 그리고
++         `#vararg`인지를 기록합니다. 값 클래스의 멤버는 `-`가 들어간 맹글링된 이름을 가지며,
++         파사드는 이것으로 그 멤버를 알아보고 거부합니다.
++     entry #owner   선언한 클래스의 이름
++     entry #jvmName   클래스 파일에서의 멤버 이름
++     entry #descriptor   멤버의 JVM 디스크립터, `(Ljava/lang/String;)Z`
++     entry #static   멤버가 정적인지 여부(최상위 함수 또는 `@JvmStatic` 함수)
++     entry #property   멤버가 함수가 아니라 프로퍼티인지 여부
++     entry #field   프로퍼티를 필드로 직접 읽는지 여부(`const`, `@JvmField`)
++     entry #arity   선언된 매개변수의 수
++     entry #defaults   각 매개변수가 기본값을 선언하는지 여부
++     entry #parameters   선언된 매개변수 이름, 순서대로
++     entry #vararg   마지막 매개변수가 `vararg`인지 여부
+
+@ 0 9 0 0d4ea33f8f0661301345720c244f0f63
++         `#name`, `#typed` 외부 타입, 그리고 `#optional`인지, `#variadic`(`T... args`)인지,
++         `#default` 값을 가지는지입니다. 값 자체는 계약이 아니라 동작이므로 그 존재 여부만
++         유지됩니다.
++     entry #name   인자의 이름
++     entry #typed   방언이 정규화하는 대로 정규화한 인자의 타입
++     entry #optional   인자가 `optional`인지 여부
++     entry #variadic   인자가 가변 인자인지 여부
++     entry #default   인자가 기본값을 선언하는지 여부
++   entry .Member   인터페이스, 믹스인 또는 네임스페이스의 멤버 하나: 속성, 연산, 상수 또는 생성자
+
+@ 0 11 0 05bf470daadf4039169dbe40805fdc9f
++         명세와 webref가 공개하는 대로의 조각을 `WebIdl.Definition`들로 읽습니다: 인터페이스,
++         믹스인, partial, 콜백 인터페이스, 딕셔너리, 네임스페이스, 열거형, typedef, 콜백 함수,
++         `includes` 문과 그 속성, 상수, 연산(특수 `getter`/`setter`/`deleter` 연산과
++         `static` 멤버 포함), 생성자, 내장 선언, `[Exposed]` 스코프입니다. 그 밖의 확장 속성은
++         구조로 인식된 뒤 버려집니다. 타입은 `WebIdlDialect`가 정규화하는 것과 정확히 같게
++         정규화되므로(숫자는 너비를 명시한 이름으로, 문자열 타입은 `string`으로, `T?`는
++         `null`과의 유니언으로, `void`는 `undefined`로), 한 파일을 읽는 두 주체가 타입의 이름에
++         대해 의견이 일치합니다. 어휘를 벗어난 구문은 건너뛰지 않고 `WebIdl.Error`를
++         일으키며, 정의는 `};`로 끝나야 합니다.
+
+@ 0 5 0 16ace14a2fa38353000449cf0a0995be
++         파서에는 스코프에 `Tactic[Wit.Error]`가 필요합니다: `strategies.throwUnsafely`, 또는
++         읽을 수 없는 소스를 `Unset`으로 읽으려면 `safely`입니다.
++     entry .parse   WIT 소스의 문서들, `package` 섹션마다 하나, 읽을 수 없으면 `Wit.Error`를 일으킴
++   entry #Grammar   선언을 마셜링 어휘에 투영하는 문법인 `WitDialect`
++   entry #Emission   구체화기의 이름, `xenophile.WasmInvoke`
+
+@ 0 1 0 1e05ff122415dfad1e675c7a84eee591
++ entry .WitDialect   외부 탐색을 위한 WIT 문법: 마셜링 어휘에 투영된 선언, 그리고 월드

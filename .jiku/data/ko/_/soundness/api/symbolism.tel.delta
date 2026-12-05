@@ -1,0 +1,999 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1861fb3ffe250f090b0aa3a7d3bbee3c
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0adc043bef3ff3a40219512bf50337e4
++ info   타입클래스로서의 산술 연산자(각각 피연산자 타입과 결과 타입을 지정함)와 전순서 비교
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 001b83d42d668e8e09180a441f4c462d
++     _Symbolism_은 산술 연산자 `+`, `-`, `*`, `/`와 전위 `-`, 근 `sqrt`와 `cbrt`, 항등원
++     `zero`와 `one`을 어떤 타입의 메서드가 아니라 타입클래스를 통해 결정되는 확장으로
++     정의합니다. 각 이항 타입클래스는 왼쪽 피연산자(`Self`), 오른쪽 피연산자(`Operand`),
++     결과(`Result`)를 지정하므로, 피연산자와 결과가 서로 다른 타입에서도 산술이 의미를 가질 수
++     있습니다. 길이 곱하기 길이는 넓이이고, 순간 더하기 지속 시간은 순간이며, 한 물리량을 다른
++     물리량으로 나누면 어느 피연산자도 미리 알 수 없었던 타입이 나옵니다.
+
+% 2 1 0 06d3b9172c5afd120a63ddb63ad54368
+
+% 3 1 0 14cbead5e68dfd381a5c6b8cf87d35e8
+
+% 0 1 0 0e16b1647b03e4900f19da2be178677f
+
+% 0 1 0 0a86a05adaba2a0313a09db73cbe289c
+
+% 0 1 0 0dc7c045468bfc75153f12ccdd1b7994
+
+% 0 1 0 1c4e6d6936b9abec1c7c632a2cbdb611
+
+% 0 1 0 05962f2826310a920cadc29354dfb6fa
+
+% 0 1 0 1a789eba38bc0b530a3409d0b8e528f1
+
+% 0 1 0 16730851737b8e3c04c5026f48616e9c
+
+% 0 1 0 0b32d95916ee02200f4603770be1d06b
+
+% 1 1 0 02bccdb920c57ab406902be6bead479f
+
+@ 0 7 0 1304fdc7a498e4171a98ade7c2dcc31d
++     인스턴스의 타입을 소리 내어 읽으면 그 전부가 드러납니다: `Money is Addable by Money to Money`,
++     곧 `Money`는 `Money`_로 더해져_ `Money`_가 됩니다_. 타입클래스는 연산을 위한 `Addable`,
++     `Subtractable`, `Multiplicable`, `Divisible`, `Negatable`, `Rootable`, 덧셈과 곱셈의
++     항등원을 위한 `Zeroic`과 `Unital`, 연결할 수 있는 모든 타입을 `Addable`로 만들어
++     컬렉션과 텍스트를 `+`로 잇게 하는 `Concatenable`, `/:` 추출자로 분수를 분해하는
++     `Quotient`, 그리고 `Comparison`을 반환하는 전순서 삼원 비교로서 컬렉션이 정렬하고 극값을
++     찾는 데 쓰는 `Comparable`입니다.
+
+@ 0 4 0 06fd0409a45e2f3604643f5268089531
++     원시 수치 타입의 인스턴스는 `inline` 메서드를 가진 싱글턴 객체이므로, 두 `Double`에 대한
++     `a + b`는 인스턴스 할당도 박싱도 없이 기계 명령어 하나로 컴파일됩니다. `AddOp`, `SubOp`,
++     `MulOp`, `DivOp` 타입클래스는 같은 인라인화에 이르는 예전의 선택적 경로이며, 연산자는
++     여전히 이것을 먼저 참조합니다.
+
+@ 0 5 0 03b235cda1773ea80d28345f2d419e4d
++     Symbolism은 quantitative의 차원 산술, mosquito의 벡터와 행렬, hypotenuse의 고정 폭 수,
++     aviation의 순간과 지속 시간 밑에 있는 장치입니다. 모든 플랫폼에서 컴파일되는 소스 세트
++     `symbolism.core` 하나가 있으며, 모든 것이 `soundness` 우산 패키지로 익스포트됩니다. 모든
++     인스턴스는 대상 타입이나 타입클래스의 컴패니언에 있으므로 임포트가 필요하지 않습니다.
+
+% 0 1 0 18badcd7039d9c39129c5998a01d86df
+
+% 0 1 0 0137e19ffb39a5f91f53e450d96038d1
+
+% 0 1 0 1bc12d1c772357b51e8e7bd3fe28c449
+
+% 0 1 0 0ae57ce3c3193ca21a5f2acac50cd4d6
+
+@ 0 6 0 143c6a2488f000331af1baa532d3ae7e
++ entry .+   두 값을 그 타입에 대한 `Addable` 인스턴스로 더함
++     `left + right`는 어떤 타입에든 쓸 수 있는 확장으로, 스코프에 `left is Addable by right`가
++     필요하며, 그 타입은 인스턴스의 `Result`입니다. 호출이 인라인되는 동안 먼저 두 타입에 대한
++     `AddOp`를 찾고, 없으면 `Addable` 인스턴스의 `add`를 호출합니다. 오른쪽 피연산자가 타입
++     매개변수이므로 오른쪽의 맨 리터럴은 왼쪽 피연산자의 타입을 취하지 않습니다. `U64`에 정수
++     리터럴을 더하려면 `count + (1: U64)`로 씁니다.
+
+% 2 1 0 0fcdf602c22056460e96f0fa54f8627c
+
+% 3 1 0 1ac4396c2d6a7dee1489b85f7f0e2a60
+
+% 0 1 0 01ff953220b689400919171295187cf4
+
+% 0 1 0 15bb3993525ac8331e45585e8d406dd2
+
+% 0 1 0 034b888e64fa8c1f0b08d55c456b666b
+
+% 1 1 0 1cc1c3b5310fadb810591d611661e3b4
+
+@ 0 2 0 02c902eeb94ebc091975fe87598fc650
++     인스턴스가 없는 값을 더하면 `toString` 연결로 대체되는 것이 아니라 컴파일 오류가 납니다.
+
+@ 0 4 0 1340769e512b6d0b0e80ffa1b4ae4cac
++ entry .-   한 값에서 다른 값을 그 타입에 대한 `Subtractable` 인스턴스로 뺌
++     `left - right`는 어떤 타입에든 쓸 수 있는 확장으로, 스코프에
++     `left is Subtractable by right`가 필요하며 인스턴스의 `Result`를 반환합니다. `+`와
++     마찬가지로 `SubOp`가 있으면 그것을 우선합니다.
+
+% 3 1 0 003634b81f983696178c4bb0becf942c
+
+% 4 1 0 05eaf87b495956ff1d78b80bf4c3621c
+
+% 0 1 0 0eea05f8d99cca701679a5039fb41c2f
+
+% 1 1 0 06d39eab07a051721c5db5cb7f77a10d
+
+@ 0 6 0 1cfe96953583e1f915decbdab16ef0e2
++ entry .*   두 값을 그 타입에 대한 `Multiplicable` 인스턴스로 곱함
++     `left*right`는 어떤 타입에든 쓸 수 있는 확장으로, 스코프에
++     `left is Multiplicable by right`가 필요하며 인스턴스의 `Result`를 반환합니다. 그래서 길이
++     곱하기 길이는 넓이가 되고, 길이 곱하기 수는 길이가 될 수 있습니다. `MulOp`가 있으면 그것을
++     우선합니다. 자기 자신과 `Concatenable`하고 `Zeroic`인 타입은 `Int`를 곱하면 반복이 되므로,
++     `t"ab"*3`은 `t"ababab"`입니다.
+
+% 2 1 0 18e2dfe922aa50e403548eed9fb784f9
+
+% 3 1 0 11ec7ff3dcd869e5166e493e53eb6721
+
+% 0 1 0 0ab5e0fbf2b703cf1d5806cbc8ab6948
+
+% 0 1 0 1a13fd007aff231610d27a05474e455d
+
+% 1 1 0 117d53596954edfd0158dd4fc6f4881a
+
+@ 0 5 0 176e927d44fc8d4512a96934bdc56353
++ entry ./   한 값을 다른 값으로 그 타입에 대한 `Divisible` 인스턴스로 나눔
++     `left/right`는 어떤 타입에든 쓸 수 있는 확장으로, 스코프에 `left is Divisible by right`가
++     필요하며 인스턴스의 `Result`를 반환합니다. 정수 나눗셈은 원시 연산자처럼 버림하고, `Int`를
++     `Double`로 나누면 `Double`입니다. `DivOp`가 있으면 그것을 우선합니다.
+
+% 3 1 0 013d822fa0c63d6a191036d4bc758a37
+
+% 4 1 0 09c7e1aeda257739023f0d84afb78384
+
+% 0 1 0 1dc0d4719231858e1785fa7735a6eaed
+
+% 0 1 0 0356a2c08ce5f03a03811a3253f0561a
+
+% 1 1 0 0f73be644b09e1520cdf748d60bfe8db
+
+@ 0 4 0 1e37432a85b56c9013c20c0f4a920e5b
++ entry .unary_-   값의 부호를 그 타입에 대한 `Negatable` 인스턴스로 바꿈, 전위 `-`로
++     `-value`는 어떤 타입에든 쓸 수 있는 확장으로, 스코프에 `value is Negatable`이 필요하며
++     인스턴스의 `Result`를 반환합니다. `Byte`나 `Short`는 원시 타입처럼 넘치면 감싸면서 자기
++     타입으로 부호가 바뀝니다.
+
+% 2 1 0 138eb749007778e60a23214f7e725145
+
+% 3 1 0 063b274c1aad97b915b322cee6b1be88
+
+% 0 1 0 0cb6847491cd419705c3648504b5d29d
+
+% 0 1 0 19cb0afc4e7140ce1a37694ee62dd5a3
+
+% 0 1 0 0ef44c411610aee61fc45ddfc3026e45
+
+% 0 1 0 12c7e154ec8e9dd71211f7dce1fa0cf8
+
+% 1 1 0 14c36c7016710afa1cc93dd484dc7e73
+
+@ 0 4 0 1816d7c931c911190f0efc44f3f2e2ca
++ entry .sqrt   값의 제곱근, 그 `Rootable[2]` 인스턴스를 통함
++     `Rootable[2]`가 있는 어떤 타입에든 쓸 수 있는 확장으로, 인스턴스의 `Result`를 반환합니다.
++     `Double`이나 `Float`에서는 아무것도 할당하지 않고 `Math.sqrt`로 인라인됩니다. `Int`의
++     제곱근은 일반적으로 `Int`가 아니므로 그에 대한 인스턴스는 없습니다: `16.sqrt`는 컴파일
++     오류입니다.
+
+% 2 1 0 1cbf542b31721eb1034450ee9de4fd4c
+
+% 3 1 0 0cf0a10ba408c9c7039b3bb8a54fe472
+
+% 0 1 0 10807e93ab26a6fc178aa57c71b388c6
+
+% 0 1 0 1eec60b42573e24b1f640aff321f90a3
+
+% 0 1 0 1bdb3c427c1522451a2c0fad5fbeae0e
+
+% 1 1 0 0c46250625a72b1e005913d910b82dc3
+
+@ 0 3 0 0821ba72a6b25615063bf290f601d680
++ entry .cbrt   값의 세제곱근, 그 `Rootable[3]` 인스턴스를 통함
++     `Rootable[3]`이 있는 어떤 타입에든 쓸 수 있는 확장으로, 인스턴스의 `Result`를 반환합니다.
++     `Double`이나 `Float`에서는 `Math.cbrt`로 인라인됩니다.
+
+% 2 1 0 123026e4f53d01e115434a79ca7e472c
+
+% 3 1 0 10ad3bc700cf006503dd2baab18e8892
+
+% 0 1 0 135a5c580c71aa5b047c66084c45d1f2
+
+% 1 1 0 03fa26364ed08519023c832ca5983cea
+
+@ 0 3 0 073fd6d05b41cafc01bcb207305ce1ff
++ entry .zero   타입의 덧셈 항등원, `zero[Int]`처럼 씀
++     `zero[T]`에는 스코프에 `T is Zeroic`이 필요합니다. 합이나 반복 연결이 시작되는 값이며,
++     제네릭 알고리즘에 시작 값이 필요할 때 쓰입니다.
+
+% 2 1 0 05b66885e2b190651168f573ea957abd
+
+% 3 1 0 03067fcf1afcb8870726567b37b6d5eb
+
+% 0 1 0 0fef75edd79509a61cff098683676fa9
+
+% 0 1 0 0de6bf3677170b700bad10bed8e48653
+
+% 0 1 0 0a12d213abde7c6b072e4a640c3bf087
+
+% 1 1 0 103ef2d82a064e3d0427e6d2bf6cfe80
+
+@ 0 1 0 115a1f8a152c69c019a24b6b863e0270
++ entry ./:   분수를 분해하는 추출자, `numerator /: denominator`, `Quotient`를 통함
+
+% 1 1 0 1bc98f746d55c7b8092b78de459f20b5
+
+@ 0 2 0 0cacfb56cb964c4814f127df9f5ee7a4
++       `Quotient` 인스턴스가 있는 어떤 값에든 일치하며 그 분자와 분모를 바인딩하는 패턴입니다.
++       인스턴스가 분해할 수 없는 값은 일치하지 않습니다.
+
+% 2 1 0 000d31cd86646f331c4090433f3d43fa
+
+% 3 1 0 14c549ad32d0847e1b21cf1f736c164b
+
+% 0 1 0 0e5826d3da3d30c103535e26ed9850a5
+
+% 0 1 0 0b791519c46f44a7041f2214a0a8a295
+
+% 0 1 0 1315cf185bf45b84146a9f6a0601e2f0
+
+% 0 1 0 0404d4411a8179ee049adc364679bd72
+
+% 0 1 0 191d4a3c4e30e0c21ed3853ba93fbfc2
+
+% 0 1 0 0d389405fb62a66a0f7e2b5c09cf42de
+
+% 0 1 0 0b72e296f6608ae114abd9958390779c
+
+% 0 1 0 07ef0ac74f1876850a87a43e50b1025c
+
+% 0 1 0 1750964329dda9ef0e9d8028c88fe459
+
+% 0 1 0 183240fcffa65318024e7901a38190f0
+
+% 0 1 0 1692623ea65e7d5914447e02156122a7
+
+% 1 1 0 14617045670db1510baeb6feb0b9121f
+
+@ 0 1 0 0a8687ab07008c001d753338d8ebc1e8
++   entry .unapply   값의 `Quotient`가 할 수 있다면 값을 분자와 분모로 분해함
+
+@ 0 1 0 0daba5718467923004af18eddd6d6271
++ entry .Addable   `+`를 위한 타입클래스: `Self`는 `Operand`로 더해져 `Result`가 됨
+
+% 1 1 0 1663371680dc2bde0a8319a6ff96a160
+
+@ 0 5 0 05ae9b11b2472e3d061f630e43ec6109
++       `+` 확장 뒤에 있는 타입클래스입니다. 세 타입 멤버가 모든 것을 말해 줍니다. 인스턴스
++       `Money is Addable by Money to Money`는 두 `Money`를 더해 `Money`를 만들고,
++       `Instant is Addable by Duration to Instant`는 순간에 지속 시간을 더합니다. 결과는 연산자의
++       매개변수가 아니라 인스턴스의 멤버이므로, `+` 하나가 모든 조합을 처리합니다.
+
+% 2 1 0 1f8529da4736245b17948c2d39a39790
+
+% 3 1 0 15617c77d2e4f07f0b9f3563ca981bef
+
+% 5 1 0 106f1d97b0f46b7710d0cd17d48eb298
+
+% 7 1 0 0a529f9e895b110115aecbb2520d748d
+
+% 0 1 0 0d578706d94c3e8e0173ca9459b0a3f8
+
+% 0 1 0 1b834b1787c2b18f08fb727e99586bd7
+
+% 0 1 0 0578de8800a3155b0e78a738fb1818d9
+
+% 1 1 0 1abb05b9d33034fd1a0a2092b2070248
+
+@ 0 2 0 1d0e5489653c0d0f0f77781bf274db46
++       타입은 인스턴스 하나씩 산술을 얻으며, 각 연산자는 그 인스턴스가 생기자마자 쓸 수
++       있습니다:
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 17f1e21452daca120e8f42702861ec61
++         label 평범한 case 클래스에는 산술이 없음
+
+% 1 1 0 01efe4ddc63cc62711e12fdb40e2d008
+
+% 2 1 0 0fd006c6720bb9b41c2057c5d9479bf1
+
+% 0 1 0 0300295f4abdaf0805ddb097916ce520
+
+% 1 1 0 0e01a652835172d10e85cd93181778e6
+
+@ 0 1 0 0f27b586f383b2f51761a60ecc6f45c9
++         label `Addable` 인스턴스가 `+`를 줌
+
+% 1 1 0 1f51414240273dd50a3fe9a07b4482df
+
+% 2 1 0 17ad311edf5fc5f714717219ef90862a
+
+% 4 1 0 0ab73e52aa4cb7e50fc2606737274190
+
+% 5 1 0 109a883e4e2e62de06652a996b99d25a
+
+% 6 1 0 1b9f8e6646f96bff1368023df484205d
+
+% 0 1 0 024485cfd206f65503280ddb76e45145
+
+% 1 1 0 0fbeb44cfd56692e115d52c366b8ea86
+
+@ 0 1 0 15d4fc05e6d4641a1cdbb361f7d0e015
++         label 피연산자 타입이 다른 `Multiplicable` 인스턴스가 `*`를 줌
+
+% 1 1 0 1b0614a364e110191f35b636997184bd
+
+% 2 1 0 09cc44f2383419df01a6130a641386ff
+
+% 4 1 0 09b0091e23f138fd1a3a3b2cda8366b2
+
+% 5 1 0 1239586768c8d8410567ecbda8a6b36a
+
+% 6 1 0 102b614c8e712e1c092a290c581d80f5
+
+% 0 1 0 1d3bf118b9b8910a12cf3e6a1ff450c9
+
+% 0 1 0 031e923452f92003085533f39c728578
+
+% 0 1 0 0742d9df8973350f097d3efea7165e13
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 6 0 1233005096be334b0bd1b09e7fc72743
++       인스턴스는 대상 타입의 컴패니언에 두며, 그곳에서 임포트 없이 찾아집니다. 원시 인스턴스
++       (`Int`, `Long`, `Double`, `Float`, `Short`, `Byte`, 그리고 어느 순서로든 `Int`와
++       `Double`)는 컴패니언에 있는 싱글턴 객체이며, 그 `inline def add`가 `a + b`를 명령어 하나로
++       만듭니다. `Short`나 `Byte`는 오버플로 시 감싸면서 자기 타입으로 더해집니다. 모든
++       `Concatenable` 타입은 `.concatenable`을 통해 `Addable`입니다.
+
+% 0 1 0 09201a2e5addfb43047d502b0377ccfb
+
+% 0 1 0 16710fc88531dae71c6010f7250374cd
+
+% 0 1 0 189486f3e13c4f7114ad6f7dc2f965e9
+
+@ 0 28 0 1cf15fc9ae00424f1028a473cfc83104
++   entry .apply   두 피연산자의 함수로 만든 `Addable` 인스턴스
++       `Addable((left, right) => …)`는 `augend is Addable by addend to result`를 만들며, 세
++       타입은 given의 선언된 타입이 제공하는 것처럼 기대 타입에서 추론됩니다.
++   entry .DoubleAddition   `Double + Double` 인스턴스, 명령어 하나로 인라인됨
++   entry .FloatAddition   `Float + Float` 인스턴스, 명령어 하나로 인라인됨
++   entry .LongAddition   `Long + Long` 인스턴스, 명령어 하나로 인라인됨
++   entry .IntAddition   `Int + Int` 인스턴스, 명령어 하나로 인라인됨
++   entry .IntDoubleAddition   `Int + Double` 인스턴스, 결과는 `Double` 타입
++   entry .DoubleIntAddition   `Double + Int` 인스턴스, 결과는 `Double` 타입
++   entry .ShortAddition   `Short + Short` 인스턴스, 넘치면 감싸서 다시 `Short` 타입이 됨
++   entry .ByteAddition   `Byte + Byte` 인스턴스, 넘치면 감싸서 다시 `Byte` 타입이 됨
++   entry .double   `Double + Double`에 대한 given, 인라인되도록 `DoubleAddition` 타입으로 선언됨
++       객체의 싱글턴 타입으로 선언되며, 그래서 인라이너가 `add`를 객체의 `inline def`로 결정할 수
++       있습니다. 트레이트 타입으로 선언된 given이라면 대신 트레이트를 통해 디스패치할 것입니다.
++   entry .float   `Float + Float`에 대한 given, 인라인되도록 `FloatAddition` 타입으로 선언됨
++   entry .long   `Long + Long`에 대한 given, 인라인되도록 `LongAddition` 타입으로 선언됨
++   entry .int   `Int + Int`에 대한 given, 인라인되도록 `IntAddition` 타입으로 선언됨
++   entry .int2   `Int + Double`에 대한 given, 인라인되도록 `IntDoubleAddition` 타입으로 선언됨
++   entry .int3   `Double + Int`에 대한 given, 인라인되도록 `DoubleIntAddition` 타입으로 선언됨
++   entry .short   `Short + Short`에 대한 given, 인라인되도록 `ShortAddition` 타입으로 선언됨
++   entry .byte   `Byte + Byte`에 대한 given, 인라인되도록 `ByteAddition` 타입으로 선언됨
++   entry .concatenable   모든 `Concatenable` 타입을 `Addable`로 만듦, 그래서 `+`가 리스트, 집합, 맵, 텍스트를 이음
++       어떤 `left is Concatenable by right`에 대해서든, 피연산자와 결과가 같고 `concat`을
++       호출하는 `Addable`입니다. `List(1) + List(2)`, `set + other`, `text + more`가 하나의
++       `+`로 동작하는 방식이 이것입니다.
++   entry #Augend   왼쪽 피연산자의 타입: `Self`의 별칭
++   entry #Addend   오른쪽 피연산자의 타입: `Operand`의 별칭
++   entry #add   피가수에 가수를 더해 인스턴스의 `Result`를 줌
+
+@ 0 1 0 1f26df8d88a1089e0d649f1656cab2c2
++ entry .Subtractable   `-`를 위한 타입클래스: `Self`에서 `Operand`를 빼면 `Result`가 됨
+
+% 1 1 0 1a51d983434d71510116edc334461cc6
+
+@ 0 3 0 1313ca3715fe360a1ea5a173b317e707
++       이항 `-` 확장 뒤에 있는 타입클래스로, 결과 타입은 인스턴스의 멤버입니다. 예를 들어
++       `Instant is Subtractable by Instant to Duration`이고, 순간 빼기 지속 시간은
++       순간입니다.
+
+% 2 1 0 0b2af35dae3694cd182ed5848389ca9b
+
+% 3 1 0 1bdc247c31bc5f6e188284d8a3e97f75
+
+% 5 1 0 1388f6b1c0ad7add1ad6a023b1109b91
+
+% 7 1 0 1106f41356606a7803dfaf35561c877b
+
+% 0 1 0 04b0755bae945ab216f3d64f18e41ad2
+
+% 0 1 0 0a9a6b1a8305d66d179e8d5a12475211
+
+% 0 1 0 0b435b44129212280b0a47723999db16
+
+% 1 1 0 09c92dd01c2ca9840d71f4eb3e0bd93c
+
+@ 0 2 0 0f1a9e92ab4e9263059cdaa828ade88f
++       원시 인스턴스는 `inline def subtract`를 가진 싱글턴 객체입니다. `Short`나 `Byte`는 빼도
++       자기 타입으로 돌아옵니다.
+
+% 0 1 0 09201a2e5addfb45047d502b0377ccfd
+
+@ 0 16 0 156256010cb56ae217cab906cf35668f
++   entry .apply   두 피연산자의 함수로 만든 `Subtractable` 인스턴스
++   entry .DoubleSubtraction   `Double - Double` 인스턴스, 명령어 하나로 인라인됨
++   entry .FloatSubtraction   `Float - Float` 인스턴스, 명령어 하나로 인라인됨
++   entry .LongSubtraction   `Long - Long` 인스턴스, 명령어 하나로 인라인됨
++   entry .IntSubtraction   `Int - Int` 인스턴스, 명령어 하나로 인라인됨
++   entry .ShortSubtraction   `Short - Short` 인스턴스, 넘치면 감싸서 다시 `Short` 타입이 됨
++   entry .ByteSubtraction   `Byte - Byte` 인스턴스, 넘치면 감싸서 다시 `Byte` 타입이 됨
++   entry .double   `Double - Double`에 대한 given, 인라인되도록 `DoubleSubtraction` 타입으로 선언됨
++   entry .float   `Float - Float`에 대한 given, 인라인되도록 `FloatSubtraction` 타입으로 선언됨
++   entry .long   `Long - Long`에 대한 given, 인라인되도록 `LongSubtraction` 타입으로 선언됨
++   entry .int   `Int - Int`에 대한 given, 인라인되도록 `IntSubtraction` 타입으로 선언됨
++   entry .short   `Short - Short`에 대한 given, 인라인되도록 `ShortSubtraction` 타입으로 선언됨
++   entry .byte   `Byte - Byte`에 대한 given, 인라인되도록 `ByteSubtraction` 타입으로 선언됨
++   entry #Minuend   왼쪽 피연산자의 타입: `Self`의 별칭
++   entry #Subtrahend   오른쪽 피연산자의 타입: `Operand`의 별칭
++   entry #subtract   피감수에서 감수를 빼 인스턴스의 `Result`를 줌
+
+@ 0 1 0 0b73b35ca0ada8700761792216a2515d
++ entry .Multiplicable   `*`를 위한 타입클래스: `Self`에 `Operand`를 곱하면 `Result`가 됨
+
+% 1 1 0 1e4ba23bfd80ba0b090db9d419c89ded
+
+@ 0 3 0 03b6dfdc3cbee4851724b8c3fd35754f
++       `*` 확장 뒤에 있는 타입클래스입니다. 피연산자와 결과는 왼쪽 피연산자와 다를 수 있습니다.
++       벡터에 `Int`를 곱하면 벡터이고, quantitative에서 길이에 길이를 곱하면 넓이입니다.
+
+% 2 1 0 12f7157a6370663505cd6ef459a795aa
+
+% 3 1 0 023a7f1cf6d870260e90659c3cb9e7ed
+
+% 5 1 0 0a706183bcca45b00ed57ddf375b56a9
+
+% 7 1 0 0df878b4427bf50e09c3cff6aa18b8f2
+
+% 0 1 0 1ddd3201b781212b1e2766b5cbae2aed
+
+% 0 1 0 0bf7e8a092a4ec5b16ca621c39f96257
+
+% 0 1 0 0e19eb81436eb88f017033629fd7769b
+
+% 1 1 0 043e0a9c9fad44ec00ec311d94c7876c
+
+@ 0 3 0 0117d6b72670ed6b0c3327f7a8c0dd1d
++       원시 인스턴스는 `inline def multiply`를 가진 싱글턴 객체입니다. 자기 자신과
++       `Concatenable`하고 `Zeroic`인 타입은 `.concatenable`을 통해 `Int`를 곱하면 반복이 됩니다.
+
+% 0 1 0 09201a2e5addfb42047d502b0377ccfa
+
+@ 0 17 0 1c11295dc351e8ea0793745c0ba9ad9c
++   entry .apply   두 피연산자의 함수로 만든 `Multiplicable` 인스턴스
++   entry .DoubleMultiplication   `Double*Double` 인스턴스, 명령어 하나로 인라인됨
++   entry .LongMultiplication   `Long*Long` 인스턴스, 명령어 하나로 인라인됨
++   entry .IntMultiplication   `Int*Int` 인스턴스, 명령어 하나로 인라인됨
++   entry .FloatMultiplication   `Float*Float` 인스턴스, 명령어 하나로 인라인됨
++   entry .ShortMultiplication   `Short*Short` 인스턴스, 넘치면 감싸서 다시 `Short` 타입이 됨
++   entry .ByteMultiplication   `Byte*Byte` 인스턴스, 넘치면 감싸서 다시 `Byte` 타입이 됨
++   entry .double   `Double*Double`에 대한 given, 인라인되도록 `DoubleMultiplication` 타입으로 선언됨
++   entry .long   `Long*Long`에 대한 given, 인라인되도록 `LongMultiplication` 타입으로 선언됨
++   entry .int   `Int*Int`에 대한 given, 인라인되도록 `IntMultiplication` 타입으로 선언됨
++   entry .float   `Float*Float`에 대한 given, 인라인되도록 `FloatMultiplication` 타입으로 선언됨
++   entry .short   `Short*Short`에 대한 given, 인라인되도록 `ShortMultiplication` 타입으로 선언됨
++   entry .byte   `Byte*Byte`에 대한 given, 인라인되도록 `ByteMultiplication` 타입으로 선언됨
++   entry .concatenable   반복: 자기 자신과 연결할 수 있는 `Zeroic` 값 곱하기 `Int`
++       자기 자신과 연결되어 자기 자신이 되는 `Concatenable`이고 `Zeroic`인 타입이라면,
++       `value*n`은 `zero`에서 시작해 값의 복사본 `n`개를 연결한 것이므로, 개수가 0(또는 그
++       이하)이면 0 값이 나옵니다.
+
+% 2 1 0 10f33ed5263e6cce085b76de71d3e570
+
+% 3 1 0 0b86be096314745915f796d86e522690
+
+% 0 1 0 19487392ae3367d602eb46bf1ad4d6ca
+
+% 0 1 0 076d56d11172fa6807996f14801df631
+
+% 1 1 0 1ce0dd107e7622931e1b18875b8582a5
+
+@ 0 3 0 0ee8f21b41ff258503cb71af958b63c9
++   entry #Multiplicand   왼쪽 피연산자의 타입: `Self`의 별칭
++   entry #Multiplier   오른쪽 피연산자의 타입: `Operand`의 별칭
++   entry #multiply   피승수에 승수를 곱해 인스턴스의 `Result`를 줌
+
+@ 0 1 0 19abfe59cc307ebe1349e8ec18fd0c67
++ entry .Divisible   `/`를 위한 타입클래스: `Self`를 `Operand`로 나누면 `Result`가 됨
+
+% 1 1 0 1a63a85b6973f61010b18b43dca198cc
+
+@ 0 2 0 1fc3eceb96f7f09c1daf72af952a8f02
++       `/` 확장 뒤에 있는 타입클래스로, 결과 타입은 인스턴스의 멤버입니다. quantitative에서
++       거리를 시간으로 나누면 속도입니다.
+
+% 2 1 0 071d1763dd89f99919b9525d972b5eff
+
+% 3 1 0 08b375183530399c1dbe7f0ebffac65e
+
+% 5 1 0 0d5723e1f0146a451e4d3a7356bb1378
+
+% 7 1 0 07165ef010d0b525014430159b84ddeb
+
+% 0 1 0 12598c4154016f090eea6b98aa9f1cc5
+
+% 0 1 0 1fe2e345b33a893213fb4eeb2dc905b4
+
+% 0 1 0 1f7e5d1aa4b851c90ea4a72200ac7df0
+
+% 1 1 0 10f783c4ae44c2d208b29f43fc06e7cc
+
+@ 0 3 0 075bc8ab29271555186a902da2d60196
++       원시 인스턴스는 `inline def divide`를 가진 싱글턴 객체입니다. 각 정수 타입은 자기 자신으로
++       나누면 버림하여 자기 타입이 되고, `Double`로 나누면 `Double`이 됩니다. `Double`이나
++       `Float`는 `Int`로 나눌 수 있고, `Float`를 `Double`로 나누면 `Double`이 됩니다.
+
+% 0 1 0 09201a2e5addfb47047d502b0377ccff
+
+@ 0 30 0 1ece6c43fbece21f13c2e0391f7f3368
++   entry .apply   두 피연산자의 함수로 만든 `Divisible` 인스턴스
++   entry .DoubleDivision   `Double/Double` 인스턴스, 명령어 하나로 인라인됨
++   entry .DoubleIntDivision   `Double/Int` 인스턴스, 결과는 `Double` 타입
++   entry .FloatDivision   `Float/Float` 인스턴스, 명령어 하나로 인라인됨
++   entry .FloatIntDivision   `Float/Int` 인스턴스, 결과는 `Float` 타입
++   entry .FloatDoubleDivision   `Float/Double` 인스턴스, 결과는 `Double` 타입
++   entry .LongDivision   `Long/Long` 인스턴스, 버림함
++   entry .LongDoubleDivision   `Long/Double` 인스턴스, 결과는 `Double` 타입
++   entry .IntDivision   `Int/Int` 인스턴스, 버림함
++   entry .IntDoubleDivision   `Int/Double` 인스턴스, 결과는 `Double` 타입
++   entry .ShortDivision   `Short/Short` 인스턴스, 버림하여 다시 `Short` 타입이 됨
++   entry .ShortDoubleDivision   `Short/Double` 인스턴스, 결과는 `Double` 타입
++   entry .ByteDivision   `Byte/Byte` 인스턴스, 버림하여 다시 `Byte` 타입이 됨
++   entry .ByteDoubleDivision   `Byte/Double` 인스턴스, 결과는 `Double` 타입
++   entry .double   `Double/Double`에 대한 given, 인라인되도록 `DoubleDivision` 타입으로 선언됨
++   entry .double2   `Double/Int`에 대한 given, 인라인되도록 `DoubleIntDivision` 타입으로 선언됨
++   entry .float   `Float/Float`에 대한 given, 인라인되도록 `FloatDivision` 타입으로 선언됨
++   entry .float2   `Float/Int`에 대한 given, 인라인되도록 `FloatIntDivision` 타입으로 선언됨
++   entry .float3   `Float/Double`에 대한 given, 인라인되도록 `FloatDoubleDivision` 타입으로 선언됨
++   entry .long   `Long/Long`에 대한 given, 인라인되도록 `LongDivision` 타입으로 선언됨
++   entry .long2   `Long/Double`에 대한 given, 인라인되도록 `LongDoubleDivision` 타입으로 선언됨
++   entry .int   `Int/Int`에 대한 given, 인라인되도록 `IntDivision` 타입으로 선언됨
++   entry .int2   `Int/Double`에 대한 given, 인라인되도록 `IntDoubleDivision` 타입으로 선언됨
++   entry .short   `Short/Short`에 대한 given, 인라인되도록 `ShortDivision` 타입으로 선언됨
++   entry .short2   `Short/Double`에 대한 given, 인라인되도록 `ShortDoubleDivision` 타입으로 선언됨
++   entry .byte   `Byte/Byte`에 대한 given, 인라인되도록 `ByteDivision` 타입으로 선언됨
++   entry .byte2   `Byte/Double`에 대한 given, 인라인되도록 `ByteDoubleDivision` 타입으로 선언됨
++   entry #Dividend   왼쪽 피연산자의 타입: `Self`의 별칭
++   entry #Divisor   오른쪽 피연산자의 타입: `Operand`의 별칭
++   entry #divide   피제수를 제수로 나눠 인스턴스의 `Result`를 줌
+
+@ 0 1 0 1d2b09d9a4d03fa412b423306cd2fc24
++ entry .Negatable   전위 `-`를 위한 타입클래스: `Self`의 부호를 바꾸면 `Result`가 됨
+
+% 1 1 0 18da6ba8eab7ba571e2eee4c357f3298
+
+@ 0 2 0 12796fdf465eebcf1c921451ef3c8a5d
++       `unary_-` 확장 뒤에 있는 타입클래스입니다. 결과는 인스턴스의 멤버이므로, 부호 없는 수가
++       부호 있는 수가 되듯 부호를 바꾸면 다른 타입이 될 수 있습니다.
+
+% 2 1 0 1aa453b2d4e42cbd10eb34a1a5dfd6d8
+
+% 3 1 0 17add86c51613302081ec3513a5f7d7a
+
+% 5 1 0 1a9317f56cf13d261f94c35fcae7483d
+
+% 7 1 0 1d946a085293b4af0a98db75cbd33566
+
+% 0 1 0 123e380402734dc815c93c0dc8b6a151
+
+% 0 1 0 1ba358446f44fe8f14d32ffc8e731064
+
+% 0 1 0 0746cebb1a0ddeb4038608a27106ffad
+
+% 1 1 0 106c539c7cd2ce1914b54713f9adb30d
+
+@ 0 5 0 02fa7ff1abffca811600fe76648a5633
++       원시 인스턴스는 `inline def negate`를 가진 싱글턴 객체이므로, `Double`에 대한 `-a`는
++       명령어 하나입니다. `Short`나 `Byte`는 부호를 바꿔도 자기 타입으로 돌아옵니다. 인스턴스를
++       통해 부호를 바꾸는 제네릭 코드는 `summonInline[…].negate`를 호출하지 말고 `summonFrom`
++       패턴에서 인스턴스를 바인딩해야 합니다. 그런 호출은 인스턴스를 트레이트
++       타입으로 지정하므로, 원시 타입이라도 소거된 메서드를 거치며 박싱합니다.
+
+% 0 1 0 1e3b0d154788a55e033a7e149e34da8c
+
+@ 0 14 0 017a4300b34f61ab0d10fe633b78ea06
++   entry .apply   피연산자의 함수로 만든 `Negatable` 인스턴스
++   entry .DoubleNegation   `-Double` 인스턴스, 명령어 하나로 인라인됨
++   entry .FloatNegation   `-Float` 인스턴스, 명령어 하나로 인라인됨
++   entry .LongNegation   `-Long` 인스턴스, 명령어 하나로 인라인됨
++   entry .IntNegation   `-Int` 인스턴스, 명령어 하나로 인라인됨
++   entry .ShortNegation   `-Short` 인스턴스, 넘치면 감싸서 다시 `Short` 타입이 됨
++   entry .ByteNegation   `-Byte` 인스턴스, 넘치면 감싸서 다시 `Byte` 타입이 됨
++   entry .double   `-Double`에 대한 given, 인라인되도록 `DoubleNegation` 타입으로 선언됨
++   entry .float   `-Float`에 대한 given, 인라인되도록 `FloatNegation` 타입으로 선언됨
++   entry .long   `-Long`에 대한 given, 인라인되도록 `LongNegation` 타입으로 선언됨
++   entry .int   `-Int`에 대한 given, 인라인되도록 `IntNegation` 타입으로 선언됨
++   entry .short   `-Short`에 대한 given, 인라인되도록 `ShortNegation` 타입으로 선언됨
++   entry .byte   `-Byte`에 대한 given, 인라인되도록 `ByteNegation` 타입으로 선언됨
++   entry #negate   값의 부호를 바꿔 인스턴스의 `Result`를 줌
+
+@ 0 1 0 1b19e9b82d0d083a081097fc4ad62ee7
++ entry .Rootable   리터럴 차수의 근을 위한 타입클래스: `Rootable[2]`는 `sqrt` 뒤에, `Rootable[3]`은 `cbrt` 뒤에 있음
+
+% 1 1 0 1bc8f9e2742a65c31a821966efacdbbb
+
+@ 0 3 0 07f9a90ecd878b40031d47996e1f8a68
++       `Rootable[degree]`는 타입 매개변수가 지정하는 리터럴 `Int` 차수의 근을 구합니다.
++       `Rootable[2]`는 `sqrt` 뒤에, `Rootable[3]`은 `cbrt` 뒤에 있습니다. 다른 차수의 근도
++       given으로 줄 수 있으며, 소환하거나 직접 쓸 수 있습니다.
+
+% 2 1 0 162e31646f9a6fb01c943a3b08a7ae1f
+
+% 3 1 0 0f0c3e32762434a6085c53430ba9a4b4
+
+% 0 1 0 0a02ba1e7f5f923011b87672119d7146
+
+% 0 1 0 0dc1d4cfbb04899f0628afb9ba0c0cb1
+
+% 1 1 0 1a5d0bb2c69e2f881dc1977b2b47337a
+
+@ 0 2 0 17c1db7a6636e8880599dfc2fd9fad2f
++       `Double`과 `Float`의 인스턴스는 `inline def root`가 `Math.sqrt`나 `Math.cbrt`를 직접
++       호출하는 싱글턴 객체입니다. 정수 타입에 대한 인스턴스는 없습니다.
+
+% 0 1 0 09e8d0ca78c15b2a1dcbf6ebebd2a93a
+
+% 0 1 0 166027e08375b0ca12fa99c00270d7e8
+
+@ 0 10 0 0e25929c19cc48c103f494259a253a07
++   entry .apply   피연산자의 함수로 만든, 리터럴 차수의 `Rootable` 인스턴스
++   entry .DoubleSquareRoot   `Double`의 제곱근, `Math.sqrt`로 인라인됨
++   entry .DoubleCubeRoot   `Double`의 세제곱근, `Math.cbrt`로 인라인됨
++   entry .FloatSquareRoot   `Float`의 제곱근, `Math.sqrt`를 통함
++   entry .FloatCubeRoot   `Float`의 세제곱근, `Math.cbrt`를 통함
++   entry .sqrt   `Double`의 제곱근에 대한 given, 인라인되도록 `DoubleSquareRoot` 타입으로 선언됨
++   entry .cbrt   `Double`의 세제곱근에 대한 given, 인라인되도록 `DoubleCubeRoot` 타입으로 선언됨
++   entry .sqrtFloat   `Float`의 제곱근에 대한 given, 인라인되도록 `FloatSquareRoot` 타입으로 선언됨
++   entry .cbrtFloat   `Float`의 세제곱근에 대한 given, 인라인되도록 `FloatCubeRoot` 타입으로 선언됨
++   entry #root   값의 근, 인스턴스의 `Result`를 줌
+
+@ 0 1 0 1ef889ed7c9385a11ecffb6a4caf45d4
++ entry .Zeroic   타입의 덧셈 항등원을 위한 타입클래스, `zero[T]`처럼 씀
+
+% 1 1 0 08956924a4492f3a1fc9b62b5734004a
+
+@ 0 4 0 11cc372b9a5221b7016c77536ab47ff6
++       `Zeroic` 인스턴스는 더해도 아무것도 바뀌지 않는 값을 제공합니다. 수치 타입에는 `0`, 빈
++       `String`, 그리고 사용자 정의 타입이 0이라 부르는 무엇이든입니다. 제네릭 합과 반복은
++       여기에서 시작하며, `Multiplicable.concatenable`은 연결할 수 있는 값을 반복하는 데 이것이
++       필요합니다.
+
+% 2 1 0 1c485740d5d4da5904cf1c6fdc8b5740
+
+% 3 1 0 159a33707cba0dba0eec92d94037ca67
+
+% 5 1 0 018feac95a950e4b1d45c88fae5bc532
+
+% 7 1 0 0a21db7cf1d1134610088bd3f904e0fb
+
+% 0 1 0 10fd872dcaa286890b079990fc4ab073
+
+% 0 1 0 0da75b470227f574017f087edbfa667c
+
+% 0 1 0 0893566d65d7d2a3194384a16d23e70a
+
+% 1 1 0 0833bdfd452204ca0ae725d78bf82a19
+
+% 0 1 0 0aefe5d534db9c83077b0182b465ebe4
+
+% 0 1 0 1a2b45b14481f50813b158b985ac0dd4
+
+@ 0 8 0 0a507541a53ae8a90e14bb63e1681739
++   entry .long   `Long` 타입의 0, 인라인됨
++   entry .int   `Int` 타입의 0, 인라인됨
++   entry .short   `Short` 타입의 0, 인라인됨
++   entry .byte   `Byte` 타입의 0, 인라인됨
++   entry .double   `Double` 타입의 0, 인라인됨
++   entry .float   `Float` 타입의 0, 인라인됨
++   entry .string   빈 `String`, 인라인됨
++   entry #zero   타입의 덧셈 항등원
+
+@ 0 1 0 17d0c4d86fd2df641f3afc6aca8b129e
++ entry .Unital   타입의 곱셈 항등원, 곧 그 `one`을 위한 타입클래스
+
+% 1 1 0 116f05d91714fbc31c8ca791912076c9
+
+@ 0 2 0 0869082e7574486d09f05af4abbbd861
++       `Unital` 인스턴스는 곱해도 아무것도 바뀌지 않는 값을 제공하며, 수치 타입에는 `1`입니다.
++       인스턴스는 protected인 `makeOne`을 구현하고, 호출자는 `#one`을 읽습니다.
+
+% 2 1 0 09b01ab20abea3a30ca4567e3249e68d
+
+% 3 1 0 1f7181cff3b514af06dd92f27b635cce
+
+% 0 1 0 04a30710583a6ea717f57244166c0575
+
+% 0 1 0 104a570d866063b50a84280ffe8c7e83
+
+% 0 1 0 1c6e571a4db1518c00e290dce3eaea0a
+
+% 0 1 0 1c898526aed9e6861f1530c835d8e0d8
+
+% 0 1 0 1f46cc18732e8f5c1036f2bfd26be020
+
+% 0 1 0 0bb891b03dedfb9204feb8f85de41781
+
+% 1 1 0 129db91e5194dc510e3d654a95233992
+
+% 0 1 0 060b4f04a018a0a70f7e9f6c7281912b
+
+@ 0 7 0 1fc214a66a2095c4191ff58c07e7a464
++   entry .long   `Long` 타입의 1
++   entry .int   `Int` 타입의 1
++   entry .short   `Short` 타입의 1
++   entry .byte   `Byte` 타입의 1
++   entry .double   `Double` 타입의 1
++   entry .float   `Float` 타입의 1
++   entry #one   타입의 곱셈 항등원
+
+@ 0 1 0 1d13a1705a4d6924007107235ba627de
++ entry .Concatenable   두 값을 잇는 타입클래스, 그 값들에 `+`도 줌
+
+% 1 1 0 05b5c2700537fe3d1d74dca6bdc526fa
+
+@ 0 5 0 12dcf17ae263a6f105c737172d06c5b4
++       `Self is Concatenable by Operand to Result`는 두 값을 끝과 끝으로 잇습니다. 연결할 수
++       있는 모든 타입은 `Addable.concatenable`을 통해 `Addable`이므로, 이 인스턴스들이 `+`로
++       컬렉션을 잇게 하고 표준 라이브러리의 `++`와 `:::` 표기를 물러나게 합니다. 자기 자신과
++       연결할 수 있으면서 `Zeroic`이기도 한 타입은 `Int`를 곱하면 반복이 됩니다.
+
+% 2 1 0 1ebb40dbb5b4bbce172452e1d5ec4bd6
+
+% 3 1 0 0d3428a3c7153b5d022e14cd81ab1844
+
+% 0 1 0 1b88aed01bcba1211f58dd7e7d4b7d85
+
+% 0 1 0 05b4ad2ce8d8ef8c02b5e3fdd0641590
+
+% 0 1 0 1650a2559e1d02a41cd5c5b90f7d027e
+
+% 1 1 0 153c1c0f85569c7a1ff8f3cb7ac1a766
+
+@ 0 2 0 1d257d5a659b920b159b0b6f0e31f6af
++       컬렉션의 인스턴스는 이 컴패니언에 있습니다. 컬렉션은 symbolism 아래 계층에서 정의되므로
++       그 자신의 컴패니언이 이 인스턴스를 담을 수 없기 때문입니다.
+
+% 1 1 0 18a1aee744ffd67816f30c39d585ce01
+
+@ 0 14 0 017c4e554e679054148786ad1b0ae4ca
++   entry .list   비어 있지 않음 브랜드가 붙었든 아니든 두 `List`를 이어 평범한 `List`를 만듦
++       두 피연산자 모두 `List[element]`의 어떤 하위 타입이든 될 수 있으므로, 비어 있지 않음
++       브랜드가 붙은 리스트가 어느 쪽에든 올 수 있습니다. 결과는 평범한 `List[element]`이므로
++       브랜드가 새어 들어가지 않습니다.
++   entry .sequence   두 `Sequence`를 이어 평범한 `Sequence`를 만듦
++   entry .chain   두 `Chain`을 지연 방식으로 이음, 어느 쪽도 강제 평가하지 않음
++   entry .set   두 `Set`의 합집합
++   entry .map   두 `Map`을 이음, 공유된 키에는 오른쪽 피연산자의 값이 이김
++       표준 라이브러리의 `concat`처럼, 그리고 합집합이 곧 연결인 `Set`처럼 오른쪽에
++       치우칩니다.
++   entry .ledger   두 `Ledger`를 이음, 공유된 키에는 오른쪽 피연산자가 이김
++   entry .frozenArray   동결된 두 배열을 이어 새 동결된 배열을 만듦
++       요소 타입에 대한 `ClassTag`가 필요합니다. 결과는 합친 길이로 새로 할당한 배열이며, 두
++       피연산자를 모두 복사해 넣은 뒤 동결됩니다.
++   entry #concat   피연산자를 값의 끝에 이어 인스턴스의 `Result`를 줌
+
+@ 0 1 0 071b144af96ad28e0806f00dd6ac1e07
++ entry .Quotient   분수인 값을 위한 타입클래스: 분모 위의 분자
+
+% 1 1 0 1cef3fa996d638830f093840bfddecd2
+
+@ 0 4 0 1f2858d7841b1dda02fe2ac7359b5d5d
++       `Quotient` 인스턴스는 값을 `Topic`(분자)과 `Transport`(분모)로 분해하며, `/:` 추출자가
++       일치시키는 대상이 이것입니다. 분해는 선택적이므로, 분모가 0인 것처럼 제대로 된 분수가
++       아닌 값은 일치하지 않아도 됩니다.
+
+% 2 1 0 0c9319faaf3d0cc306932dfc5ff9f005
+
+% 3 1 0 0d7a68bc6c173fe500eff20efb30b096
+
+% 0 1 0 025e53d24c25f59c04d37c83a19074c7
+
+% 0 1 0 1a3b19770ee82ae2141ccfb95a2deb7d
+
+% 0 1 0 10b17c320ba0e0570b8c366edeb8c035
+
+% 0 1 0 0cfb2ebc50d7b72906e8778cb66aa65d
+
+% 0 1 0 0b5b9542b67e71a90ab06d3b251395fe
+
+% 0 1 0 0255cbf8babb22de0bb87d7f1ea3d1f3
+
+% 0 1 0 0a04ed26fd30e5a51acd601cccee7ceb
+
+% 0 1 0 04d89369db732d480601d57067d94693
+
+% 1 1 0 0e8f41192e5581491db520085c671360
+
+% 0 1 0 0668c7f8cc45ac3905ac4853700aa815
+
+@ 0 3 0 074393dd6286feef0c4ccecfe204d43d
++   entry #Numerator   분자의 타입: `Topic`의 별칭
++   entry #Denominator   분모의 타입: `Transport`의 별칭
++   entry #decompose   값의 분자와 분모, 있다면
+
+@ 0 1 0 1f3cf5b3bef1224404049a2d139d15e4
++ entry .Comparable   한 타입의 두 값에 대한 전순서 삼원 비교, `Comparison`을 줌
+
+% 1 1 0 020839fdfd4579d50111ab983b3eba4b
+
+@ 0 4 0 0e7402f1e611ed0b064980954fbcd91f
++       `Comparable` 인스턴스는 자기 타입의 두 값을 비교해 `Comparison.Less`, `Same`, `More`를
++       반환합니다. 컬렉션은 자신에게 추상적인 요소 타입을 통해 이것으로 정렬하고(`sorted`,
++       `order`), 극값을 찾고, 범위의 경계를 정합니다. 각 `<`나 `>`에서 정적으로 결정되는
++       hypotenuse의 `Commensurable`과 달리, 이것은 런타임에 디스패치합니다.
+
+% 2 1 0 19a2851ddd763d410e62b8d318a8a270
+
+% 3 1 0 1f0bc0d3ada10ae50870ee5687913aa6
+
+% 0 1 0 03acb1aa915ee0e0132e7efa19323fb7
+
+% 0 1 0 1884c74ce07dff421c2be55f5bf0e339
+
+% 0 1 0 02c9e5d767e069ae0cd20ead366d378e
+
+% 0 1 0 04ea0984f63a6c7415403cb34c4fde50
+
+% 0 1 0 06f1b593f518bac11cfa11665e7183ac
+
+% 0 1 0 12f2c81b1e1080670071b4e43fe6ba01
+
+% 1 1 0 12a5b9b5e6e74cb30d5e911cd4640d64
+
+@ 0 5 0 015520fb72aa094d0a5abd5e0eccecff
++       원시 인스턴스는 `java.lang`의 박스 메서드로 비교하므로, `Double`과 `Float`는 `<`
++       연산자의 부분 순서가 아니라 JDK의 *전*순서를 따릅니다. `NaN`은 다른 모든 값 뒤에 오고,
++       `-0.0`은 `0.0` 앞에 옵니다. 리스트는 사전식으로 비교하며 진접두사가 먼저 오고, 쌍은 첫
++       번째 요소로, 그다음 두 번째 요소로 비교합니다.
+
+@ 0 4 0 02b1dc3316857d0f047bc9f13a2fcb3e
++       스코프에 표준 라이브러리 `Ordering`이 있는 타입은 우선순위가 낮은 다리
++       (`Comparable2#ordering`)를 통해 `Comparable`이므로, 서드파티 타입도 번거로운 절차 없이
++       정렬됩니다. 고유 인스턴스는 언제나 그보다 우선합니다. 반대 방향으로는, `#ordering`이
++       그것을 고집하는 몇몇 표준 라이브러리 API를 위해 `Ordering`을 만듭니다.
+
+% 0 1 0 06b588a7651e523f0a28d8501581a2fd
+
+@ 0 1 0 03d75f42a07d7281045b676780220785
++   entry .apply   `Comparison`을 반환하는 함수로 만든 `Comparable` 인스턴스
+
+% 1 1 0 133ab6d6f58f357f1680b91c98a289c7
+
+% 2 1 0 0e08421cc566621c14ff337e18bfe8fe
+
+% 4 1 0 1a67193cadaa56ef1aba53c34b3bfebd
+
+% 0 1 0 0704441b557c34331925c202616af78a
+
+% 0 1 0 1e754cc6e3f47fba06fad0aa215a7a2a
+
+% 1 1 0 00f88528ae70d8691e0351197237443c
+
+@ 0 4 0 12cd97be94d98c410d99525d31f22c6b
++   entry .less   엄격한 미만 술어로 만든 `Comparable` 인스턴스, `Ordering.fromLessThan`처럼
++       `<`로 쓰는 것이 자연스러운 비교를 위한 것입니다. 첫 순서에서 작지 않은 값에는 피연산자를
++       바꿔 술어를 한 번 더 적용합니다. `Boolean` 결과에서 삼원 결과를 되살리는 대가입니다.
+
+% 2 1 0 058041f3fb07de2116dcaf5fc1434e24
+
+% 3 1 0 15f12311caa86d921409d65f300e58ed
+
+% 4 1 0 0ad0d2a902f585ce02452c840de80f69
+
+% 0 1 0 17d08e1995267ffc0309b96de28634ce
+
+% 1 1 0 0589734d4425c2dc1c9a8cdd8133361d
+
+@ 0 26 0 0aea00e846f3f09b1d95aa9249a3eb52
++   entry .int   `Int` 값을 수로 비교함
++   entry .long   `Long` 값을 수로 비교함
++   entry .double   `Double`을 JDK의 전순서로 비교함: `NaN`은 마지막, `-0.0`은 `0.0` 앞
++   entry .float   `Float`를 JDK의 전순서로 비교함: `NaN`은 마지막, `-0.0`은 `0.0` 앞
++   entry .char   `Char`를 UTF-16 코드 단위로 비교함
++   entry .byte   `Byte`를 부호 있는 값으로서 수로 비교함
++   entry .short   `Short` 값을 수로 비교함
++   entry .boolean   `Boolean`을 비교함, `false`가 `true` 앞
++   entry .list   `List`를 사전식으로 비교함, 진접두사가 먼저
++       요소 타입에 대한 `Comparable`이 필요합니다. 요소가 처음으로 다른 위치에서 결정되며, 한
++       리스트가 먼저 끝나면 그 리스트가 앞섭니다.
++   entry .pair   쌍을 첫 번째 요소로, 그다음 두 번째 요소로 비교함
++       각 요소 타입에 대한 `Comparable`이 필요합니다.
++   entry #compare   두 값을 비교해 `Comparison.Less`, `Same`, `More`를 줌
++   entry #less   왼쪽 값이 오른쪽 값보다 앞서는지 여부
++   entry #atMost   왼쪽 값이 오른쪽 값보다 앞서거나 같은지 여부
++   entry #greater   왼쪽 값이 오른쪽 값보다 뒤에 오는지 여부
++   entry #atLeast   왼쪽 값이 오른쪽 값보다 뒤에 오거나 같은지 여부
++   entry #same   두 값이 같다고 비교되는지 여부
++   entry #min   두 값 중 작은 값, 같다고 비교되면 왼쪽 값
++   entry #max   두 값 중 큰 값, 같다고 비교되면 왼쪽 값
++   entry #ordering   이 비교와 일치하는 표준 라이브러리 `Ordering`
++       `TreeMap`의 키 순서처럼 표준 라이브러리 API가 `Ordering`을 고집하는 이음매를 위한
++       것입니다. given이라면 `Ordering` 다리인 `Comparable2#ordering`과 순환을 이룰 것이므로,
++       given이 아니라 메서드입니다.
++   entry #on   다른 타입을 이 타입으로 사영해 비교함, `Ordering.by`처럼
+
+% 1 1 0 033b9bf11a75d739011a7e322559c4d7
+
+% 2 1 0 0549ef18534e55c11e9845e634db7825
+
+% 0 1 0 0a4d74c49ca30e9a09fa549eddb9e89f
+
+% 0 1 0 1bc4ba25a78ffc4c0a2345b5806020e4
+
+% 1 1 0 07518cccdbb0e1ef1b824c483540e07b
+
+@ 0 1 0 156784d6740a70f2115f611f63fe1605
++ entry .Comparable2   `Comparable` 컴패니언의 우선순위가 낮은 절반: `Ordering`에서 오는 다리
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 3 0 178d6817ddb5310b114a32c0a6defdb5
++       직접 사용하는 것이 아닙니다. `object Comparable`이 이것을 확장하므로, 그 given은
++       `Comparable`의 암시적 스코프에서 찾아지지만 언제나 고유 인스턴스에 밀립니다.
++   entry #ordering   스코프에 표준 라이브러리 `Ordering`이 있는 모든 타입을 `Comparable`로 만듦
+
+% 1 1 0 03bfe56a351ca355090409451552ecd0
+
+% 2 1 0 0e2bfee5047bf07c1bfb65547d6a7b11
+
+% 4 1 0 0fba172fa1da0f3f1e08fbff3b96d3a1
+
+% 0 1 0 087236d2e5250e32196e9c1f811de45d
+
+% 0 1 0 111c8b81fb8db947044276b1eebc79c5
+
+% 1 1 0 180f0b43f83654f016126ea5d8a38677
+
+@ 0 1 0 13921c48f4d70c4d1279c1f6958e5d90
++ entry .AddOp   인라인에 적합한 `Addable`의 대응물, `+`가 먼저 참조함
+
+% 1 1 0 007bc452a5fb6b491998088ae6407a77
+
+@ 0 4 0 04bbb32e888879dd1b8e2cd53f822e3d
++       `op`가 `inline def`인 타입클래스로, (`transparent inline given`으로) 구체 타입에서
++       given으로 준 인스턴스는 그 본체가 디스패치 없이 `+`로 인라인됩니다. `+` 확장은 인라인되는
++       동안 `Addable` 인스턴스로 물러나기 전에 이것을 찾습니다. quantitative가 이 경로를
++       씁니다.
+
+@ 0 3 0 0d2b8ced41d99b6815d223957bfa7cb3
++       `inline def add`를 가진 싱글턴 객체이면서 그 객체 자신의 싱글턴 타입으로 given이 된
++       `Addable` 인스턴스도 똑같이 인라인됩니다. 원시 인스턴스가 동작하는 방식이 이것이며, 새
++       인스턴스에는 이쪽이 더 간단한 패턴입니다.
+
+% 1 1 0 0057f41bb086e7981de6e7457978e07f
+
+@ 0 1 0 1810333234913f6c12cbecb657eb331e
++   entry #op   왼쪽에 오른쪽 피연산자를 더함, 호출 지점에서 인라인됨
+
+@ 0 1 0 058f2daa93bc5b331fdd53976440a096
++ entry .SubOp   인라인에 적합한 `Subtractable`의 대응물, `-`가 먼저 참조함
+
+% 1 1 0 1c8a606d7ba4be3110a852da1421be74
+
+@ 0 3 0 12dd69bb751b0542115d165037586082
++       뺄셈에 대한 `AddOp`와 같습니다. 구체 타입에서 given으로 준 인스턴스는 그 `inline def
++       op`가 `Subtractable` 인스턴스보다 먼저 `-`로 인라인됩니다.
++   entry #op   왼쪽에서 오른쪽 피연산자를 뺌, 호출 지점에서 인라인됨
+
+@ 0 1 0 137bead5265fd8cc031cc3ba8454ea47
++ entry .MulOp   인라인에 적합한 `Multiplicable`의 대응물, `*`가 먼저 참조함
+
+% 1 1 0 19593cb81d89d76117a6e2749d997f59
+
+@ 0 3 0 1964cd9ca27fe75708a3f18008d8c0a8
++       곱셈에 대한 `AddOp`와 같습니다. 구체 타입에서 given으로 준 인스턴스는 그 `inline def
++       op`가 `Multiplicable` 인스턴스보다 먼저 `*`로 인라인됩니다.
++   entry #op   왼쪽에 오른쪽 피연산자를 곱함, 호출 지점에서 인라인됨
+
+@ 0 1 0 0b8c341ded567cac0c8181bb10b2bce2
++ entry .DivOp   인라인에 적합한 `Divisible`의 대응물, `/`가 먼저 참조함
+
+% 1 1 0 13274cef5ffe43350deb729d940c9db9
+
+@ 0 3 0 16e7b8f7f29883370635ac4baf33a243
++       나눗셈에 대한 `AddOp`와 같습니다. 구체 타입에서 given으로 준 인스턴스는 그
++       `inline def op`가 `Divisible` 인스턴스보다 먼저 `/`로 인라인됩니다.
++   entry #op   왼쪽을 오른쪽 피연산자로 나눔, 호출 지점에서 인라인됨

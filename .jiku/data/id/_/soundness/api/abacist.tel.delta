@@ -1,0 +1,534 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1909987006a8a2591f638ca4e1537639
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 09cad6f900faa2e70f5a57cba0852b26
++ info   kuantitas radiks campuran: bilangan bulat untuk setiap satuan dalam sebuah kaskade, seperti jam, menit, dan detik
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 0be74d58ea8e05060e8af37d01b4064b
++     _Abacist_ merepresentasikan nilai yang dihitung dalam sebuah *kaskade* satuan dengan
++     kelipatan yang eksak tetapi bukan desimal — jam, menit, dan detik; stone, pon, dan ons; kaki
++     dan inci — sebagai sebuah `Quanta`: bilangan bulat untuk setiap satuan, dengan penyimpanan
++     lebih di antara satuan-satuan itu dilakukan oleh aritmetika. Tipe menyatakan kaskadenya,
++     satuan terkecil sebagai parameter tipenya dan satuan-satuan yang lebih besar setelah `in`,
++     dan satuan-satuan itu adalah satuan nyata dari quantitative, sehingga rasio di antaranya
++     diketahui dan sebuah `Quanta` dapat dikonversi ke dan dari `Quantity` biasa.
+
+% 1 1 0 0ba0fee1a16234d00c1a6816a5a94599
+
+% 2 1 0 18dd3941b525cf58188c7256b9e49b4c
+
+% 0 1 0 1059d9a7456919e10ce0f3320013e0d8
+
+% 0 1 0 0a3bc52ac0771df40ed6a91bd6c97a09
+
+% 0 1 0 0d96d4be8e92564b1ea487b4b81979ac
+
+% 0 1 0 0fe43f528118fca403b5a0ca993ea478
+
+% 0 1 0 0df82270baebe27805e37cf8220ce52b
+
+% 0 1 0 01df819941f809d403f00daa8f475f8e
+
+% 1 1 0 1f246bb32a606f2d0a2a0eca97a7159c
+
+@ 0 7 0 1ac03345c2cb1a381b78997f324d9d6b
++     Sebuah nilai ditulis dengan satuan terbesar lebih dulu, sebagaimana diucapkan, dan
++     komponen-komponennya dibaca kembali dengan menyebut sebuah satuan. Saat waktu eksekusi, sebuah
++     `Quanta` adalah satu `Long`, yaitu seluruh nilai yang dihitung dalam satuan terkecilnya,
++     sehingga aritmetika padanya adalah aritmetika integer; kaskade hanya hidup di dalam tipe, dan
++     makro yang membaca dan membangun nilai melakukan pembagian dan perkalian dengan konstanta yang
++     dihitung saat kode dikompilasi. Sebuah kaskade diperiksa ketika dipakai: setiap satuan harus
++     memiliki dimensi yang sama, dan komponen literal harus tidak negatif dan kurang dari jumlah
++     satuannya yang membentuk satuan berikutnya.
+
+@ 0 2 0 06d32b37eeec5c651b9f5830036aae1a
++     `TimeSeconds` dan `TimeMinutes` menamai dua kaskade waktu yang dibutuhkan semua orang. Given
++     `UnitsNames` mengubah cara sebuah kaskade ditampilkan, sehingga sebuah tinggi dapat terbaca
++     `5' 9"`.
+
+@ 0 5 0 198c0b88876de52606322ab084813f8f
++     Pustaka ini memiliki satu source set, `abacist.core`, untuk setiap platform, dan bergantung
++     pada quantitative untuk satuan-satuannya. Semuanya diekspor ke payung `soundness`. Tipe
++     `Quanta` dideklarasikan di `abacist.protointernal`, yang metode-metode ekstensinya berlaku
++     pada setiap `Quanta` tanpa impor, dan makro-makronya di `abacist.internal`; keduanya tidak
++     untuk dipakai secara langsung.
+
+% 0 1 0 0aa62984af7aa65a06581db16bf55d5c
+
+% 0 1 0 0e543c29d030b7821bc25f0a633aa6fe
+
+% 0 1 0 02a4231196def5ab1962803fb6fdf1c5
+
+% 0 1 0 0e5ec0329a63b48c0314a6b56e4072d7
+
+@ 0 1 0 087498908f0a5d2f0ecb32cf3d447d78
++ entry .Quanta   nilai dalam sebuah kaskade satuan, sebagai bilangan bulat untuk masing-masing: kaki dan inci, jam dan menit
+
+% 1 1 0 0d82ba97939c6aa9037248581f804907
+
+@ 0 5 0 083864935414631e00fbb99d569b9ffd
++       `Quanta[Base] in (Unit1, Unit2, …)` adalah nilai yang dihitung dalam sebuah kaskade satuan
++       berdimensi satu: `Base` yang terkecil, setiap satuan berikutnya lebih besar daripada yang
++       sebelumnya. Kaskade setelah `in` adalah `Form`-nya, sebuah tuple satuan atau satu satuan,
++       dan `Quanta[Base]` tanpa `in` adalah hitungan satuan dasar saja. Setiap satuan adalah
++       satuan quantitative berpangkat 1, seperti `Inches[1]` atau `Hours[1]`.
+
+% 2 1 0 114a10184386708b0edc79bc6b0af210
+
+% 3 1 0 02901fc5171f9e340105ff49f77a9984
+
+% 5 1 0 1cd644b56823a6d01f3098fc48e5df54
+
+% 0 1 0 1e60b11df2246a1d0677338c90f11dc7
+
+% 0 1 0 0130f961094702eb09d37b0c21a0b51d
+
+% 0 1 0 1c4a121a6eee4ec2046f569b5a006543
+
+% 0 1 0 0a9cfd30c71533f81d351943a3a4da09
+
+% 0 1 0 19d2e4bf5de621df1b429846352a80d2
+
+% 0 1 0 05b427a949acf75a15ef1ba5ed6d355c
+
+% 1 1 0 0f03082bfd9d7a0613f81eef6e0e3944
+
+@ 0 6 0 1632aca0ec2e40191d8a7098d07ce03d
++       `Quanta(…)` menerima komponen-komponennya dari yang terbesar, dan mengambil kaskadenya dari
++       tipe yang diharapkan, sehingga sebuah nilai memerlukan tipe yang dideklarasikan atau
++       askripsi seperti `(Quanta(5, 6): Weight)`; komponen yang lebih sedikit daripada satuan
++       mengisi satuan-satuan yang lebih besar dengan nol. Komponen literal yang negatif, atau
++       sebesar jumlah satuannya dalam satuan berikutnya di atasnya (`Quanta(5, 12)` sebagai
++       `Height`), adalah galat kompilasi; satuan terbesar tidak dibatasi. Satuan berdimensi lain
++       di dalam kaskade adalah galat kompilasi, demikian pula basis yang bukan satuan.
+
+@ 0 2 0 0d551c5fcab06c271363ee2a2218f71d
++       Saat waktu eksekusi, sebuah `Quanta` adalah satu `Long`: seluruh nilai dalam satuan
++       dasarnya, yang diungkapkan oleh `long`. Karena itu, aritmetika menyimpan lebih secara
++       otomatis:
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0f3893c0d7b6d3831eadc5b059c6ee36
++         label Dua belas pon sembilan ons
+
+% 1 1 0 0df95470bcd4cf2914d50fe3599a6482
+
+% 2 1 0 1bd32b77f4bf4ed713a0d9ad1fc38866
+
+% 4 1 0 0fd99e3dddc154390e33c8a4bf45ae75
+
+% 0 1 0 1fb2f66c2535336d18e4e2ba5e4901bc
+
+% 0 1 0 012ed6338855b9310b1c16e16281c904
+
+% 1 1 0 0852ee9a6a54b0fb0691e97278830142
+
+@ 0 1 0 1780c7dd58ad499c1e3439bdb626b89f
++         label Ditambah tujuh ons, kelebihannya masuk ke pon
+
+% 1 1 0 1f7642f1770896f10542e4b4fa5ace25
+
+% 2 1 0 1192790bbd9f811014f7099dc1da77ad
+
+% 4 1 0 102bdd0ef36e7223181df96604683155
+
+% 0 1 0 0dcfcfde8eda7ea30071e5c1b8984a2a
+
+% 0 1 0 1679f8ed9bd6a4f90cc83f26e0535a3a
+
+% 1 1 0 0d211dbea87fe0050638c2237971b410
+
+@ 0 1 0 0c441e3ab8cde2290f7972bc613ff7d9
++         label Ditambah dua pon lagi, kelebihannya masuk ke stone
+
+% 1 1 0 0f5583a2f1a32dec021119ffef611dc6
+
+% 2 1 0 1f9021d4c5b4288c102505c1502280f3
+
+% 4 1 0 1fa028b11a65eebc1069cdacbe4744bc
+
+% 6 1 0 1cb72c33e41f97400863887642be8053
+
+% 0 1 0 0833e37bbd83d290065236b38eeffce8
+
+% 1 1 0 0b3bc3288458142310ceb4b6fc68f177
+
+@ 0 1 0 1069bfeb2f4e73ab18529e217d55ab02
++         label Dileburkan, sehingga stone menjadi pon
+
+% 1 1 0 146f842fd878235e04c43d66155a71c8
+
+% 2 1 0 0ee7478b8139cd421a340f8b1a582a2e
+
+% 4 1 0 1df155aa87d8dc191ad8ace220e83eab
+
+% 6 1 0 198855a4b7ef69ec043f11d1ecb45746
+
+% 0 1 0 1562e761b3ff6a7505b24d3b55538399
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 6 0 0a074b8bbcc9f4191bcd73aa2d4261e1
++       Nilai-nilai dengan satuan dasar yang sama dapat dijumlahkan dan dikurangkan (`+`, `-`),
++       dinegasikan, dikalikan dan dibagi dengan sebuah `Double` (dibulatkan ke satuan dasar
++       terdekat), dibandingkan (`<`, `>=`, …) — termasuk dua nilai dengan basis sama tetapi
++       kaskade berbeda, melalui supertipe bersama `Quanta[Base]` — dan diagregasi dengan `total`
++       dan `mean`. Nilai-nilai itu dikonversi ke `Quantity` dengan `quantity` dan dari kuantitas
++       dengan `Quantity#quanta`. Hasil pengurangan boleh negatif, dan dalam hal itu setiap
++       komponen bernilai negatif atau nol.
+
+@ 0 5 0 088dcadf40a4effd17628c187b677d5a
++       Given milik objek pendamping ada dalam cakupan implisit: `show` menyajikan
++       komponen-komponen yang bukan nol dengan simbol satuannya (`1st 3lb 2oz`, atau nama-nama
++       dari given `UnitsNames`), dan `inspect` menyajikan setiap komponen, termasuk yang nol
++       (`Quanta(0st 3lb 2oz)`). Daftar lengkap anggota objek pendamping ada di bawah
++       `abacist.protointernal.Quanta`, tempat tipe opaque itu dideklarasikan dan dari mana ia
++       diekspor ke sini.
+
+% 0 1 0 10033ed11151338c0bfc944bd7e7e43d
+
+% 0 1 0 040a7e810c58c1de13ac4ce62d1c52c0
+
+% 0 1 0 095eed01f5c5e66b1d8f3af9a2070c95
+
+% 0 1 0 108131ca247af01d0ad4893049851711
+
+@ 0 3 0 05076c96e7608fe4027b87ed90d0803b
++ entry .AnyUnit   batas bagi satuan dasar sebuah `Quanta`: satu satuan quantitative, berpangkat berapa pun
++     `Units[?, ?]`. Sebuah `Quanta[String]` ditolak oleh batas ini. Sebuah kaskade dibangun dari
++     satuan berpangkat 1, seperti `Inches[1]`.
+
+@ 0 3 0 0825403284f4926b0d215ae310f8aa4b
++ entry .Divisions   batas bagi `Form` sebuah `Quanta`: sebuah tuple satuan, atau satu satuan
++     `Tuple | AnyUnit`, sehingga `Quanta[Inches[1]] in (Feet[1])` dan `Quanta[Inches[1]] in Feet[1]`
++     keduanya berbentuk sah, demikian pula kaskade beberapa satuan dalam sebuah tuple.
+
+@ 0 1 0 046b8401f80b044614c6004142014b70
++ entry .TimeMinutes   durasi dalam jam dan menit: `Quanta[Minutes[1]] in (Hours[1])`
+
+% 1 1 0 1a94d324389077e80e989011aa34e153
+
+% 2 1 0 1ab9af4d9915125212a120fdb4f2581e
+
+% 0 1 0 15c508f02878a88809bdd12c14ff5725
+
+% 0 1 0 0fa68d9b8bbb928d1cfe94a603faa12a
+
+% 0 1 0 0636d85d8e14f6910b8a8260cab088ef
+
+% 1 1 0 08a459c444963120059383e92260a8cf
+
+@ 0 1 0 1d8a4fed417148c00b56d9366df4ddb4
++     Jamnya tidak dibatasi, sehingga durasi lebih dari sehari tetap dinyatakan dalam jam.
+
+@ 0 1 0 1e22c989bf7bb587039f810c71455e12
++ entry .TimeSeconds   durasi dalam jam, menit, dan detik: `Quanta[Seconds[1]] in (Minutes[1], Hours[1])`
+
+% 1 1 0 08574dff0b65589b0025d366eb715cc6
+
+% 2 1 0 1d597b7ca508b7821b2f786770a41cfd
+
+% 0 1 0 08855aadcb13e2e306904a1ee92c3cc1
+
+% 0 1 0 18a0fe0373b9f12619f0e6752d59c65d
+
+% 1 1 0 003231c3ac1e73600dae62ed28ea2371
+
+@ 0 2 0 001534500e1cd9321b74cecced2e3773
++     Jamnya tidak dibatasi, sehingga `Quanta(27, 18, 9)` adalah dua puluh tujuh jam, bukan sehari
++     dan tiga jam.
+
+@ 0 1 0 07b0f5a417a354f102b9e55728a1153a
++ entry .quanta   mengonversi sebuah `Quantity` menjadi `Quanta` dengan kaskade pilihan, dibulatkan ke satuan terkecilnya
+
+% 1 1 0 049e19553b68021310d7c0eefee188d4
+
+@ 0 4 0 07041389961c1f400af9ccd87c440720
++       Ekstensi pada `Quantity`: `quantity.quanta[Result]` mengonversi kuantitas itu menjadi
++       tipe `Quanta` `Result`, dalam satuan dasarnya, dan membulatkannya ke bilangan bulat
++       terdekat. Dimensi kuantitas harus sama dengan dimensi kaskade; rasio konversinya dihitung
++       saat kode dikompilasi.
+
+% 2 1 0 02f759c5068a6fd91a9b93fae71a7ba2
+
+% 3 1 0 0e4f5204a511b6930394ce91e4aa069b
+
+% 5 1 0 107a0abf88e34d5c140eeaed3ed1d619
+
+% 1 1 0 0e0f3ecb5fbdc4ba1f2b4816c5604516
+
+% 0 1 0 16435fc2501dda1d15935531e668bac5
+
+% 0 1 0 07b974de3d09dcf41f201fe0b3cb3e40
+
+% 0 1 0 1d0b16cfae8953dc16b341ba7f98c52e
+
+% 0 1 0 11f17f78fa6b15d00bae712e1b0073ce
+
+% 1 1 0 07916814e07a87820939284adb6d30da
+
+@ 0 1 0 12844feb44574b8905e32e3a0dfcfb2d
++       `Quanta#quantity` adalah konversi baliknya.
+
+% 1 1 0 0a7fb04a3658b13b1e02461b6294ce56
+
+@ 0 1 0 160a5e94a2cfca650fabc5bc163aa3cf
++ entry .UnitsNames   cara komponen-komponen sebuah tipe `Quanta` diberi label saat ditampilkan, menggantikan simbol satuan
+
+% 1 1 0 06863fadb769bbb0053d030d0dad92ff
+
+@ 0 3 0 1833baecbe030d6f13f11531ae51fc81
++       Given `UnitsNames[Q]` untuk tipe `Quanta` `Q` menggantikan simbol satuan yang dipakai
++       `show`. Ini adalah trait dengan satu metode abstrak, sehingga sebuah lambda yang
++       mengembalikan nama-nama itu, dari satuan terbesar, sudah cukup:
+
+% 2 1 0 06c853029a7b2f6b0e476e192fdce1c8
+
+% 3 1 0 063da896de0152cc1db95073ca65c3e7
+
+% 5 1 0 1ff2974df63b37ad10248aa710f48eb7
+
+% 0 1 0 0e4aec8990b8730100d4f2111adc0f0b
+
+% 0 1 0 064730a742a743741c54646d236fbc02
+
+% 1 1 0 14b103c3d2f4d99c19d1a9aab99142e9
+
+@ 0 5 0 1b059634380db56c04a91406f24d4d62
++       Setiap komponen yang ditampilkan adalah angkanya diikuti namanya, dan komponen-komponen itu
++       digabungkan dengan `#separator`. Komponen nol dihilangkan, seperti pada penyajian default,
++       dan nama-nama dicocokkan dengan komponen yang tersisa mulai dari satuan terkecil ke atas.
++       Karena itu, nilai yang memiliki komponen nol *di bawah* komponen bukan nol diberi label yang
++       salah: `Quanta(5, 0)` sebagai `Height` ditampilkan sebagai `5"`, bukan `5'`.
+
+% 1 1 0 1b4272a4af41df170c6e8fa534c9489a
+
+@ 0 3 0 1cc2bd8f7b99fbd1056d7bd781abfcd7
++   entry #prefix   teks yang dimaksudkan untuk mendahului penyajian; kosong secara default, dan saat ini tidak dipakai oleh `show`
++   entry #separator   teks di antara komponen-komponen yang ditampilkan: sebuah spasi secara default
++   entry #units   nama-nama satuan dalam kaskade, dari yang terbesar
+
+@ 0 1 0 1fe0ee0047157c510d4ca38b504352ff
++ entry .protointernal   rumah bagi tipe opaque `Quanta`, dan bagi metode-metode ekstensi yang dimiliki setiap `Quanta`
+
+% 1 1 0 18e10dd205c7af2b0b5a512fc08e13f0
+
+% 2 1 0 1ac2e6aa10b122f4009b5a255d34ebfa
+
+@ 0 5 0 106d9783b347d70608beed506521d1e0
++       Tidak untuk dipakai secara langsung: objek ini ada agar `Quanta` dapat menjadi alias opaque
++       dari `Long`, dan merupakan prefiks tipe itu, sehingga metode-metode ekstensinya berlaku
++       pada setiap `Quanta` tanpa impor. `Quanta` diekspor dari sini ke paket `abacist`, tempat
++       penjelasan lengkapnya berada.
++   entry .Quanta   nilai dalam sebuah kaskade satuan, disimpan sebagai satu `Long`; lihat `abacist.Quanta`
+
+% 1 1 0 19598743794380d103eb2e9dd2aee97e
+
+@ 0 8 0 0462c09a23aaf57f12ee8d476c3f433c
++         Tipe opaque `Quanta[Base <: AnyUnit] = Long`, beserta objek pendampingnya yang berisi
++         konstruktor dan given. Halamannya di bawah paket `abacist` memuat penjelasan lengkapnya.
++         Objek pendamping itu mewarisi given `commensurable`-nya dari
++         `anteprotointernal.Quanta2`.
++     entry .apply   membangun nilai dari komponen-komponennya, dari satuan terbesar, dalam kaskade tipe yang diharapkan
++         `Quanta(…)` adalah makro yang mengambil satuan dasar dan `Form` dari tipe yang diharapkan
++         lalu mengodekan komponen-komponen itu menjadi hitungan satuan dasar. Komponen literal
++         yang negatif atau terlalu besar untuk satuannya, atau komponen yang lebih banyak
++         daripada satuan, adalah galat kompilasi; komponen non-literal tidak diperiksa.
+
+% 2 1 0 1a26fd45c4839f07019df9b9291c4540
+
+% 3 1 0 166275dceee4c63503bbed5c19901eca
+
+% 0 1 0 11295024e8edd8860281374ad8ebbeac
+
+% 0 1 0 03f18b5f8b2aecc8092624a6fa2a07a1
+
+% 1 1 0 02a8b4402178e424050a71f966c59717
+
+@ 0 15 0 0f1d4fdcbb4123c5147f9fef20571e63
++     entry .fromLong   menafsirkan ulang hitungan satuan dasar sebagai tipe `Quanta`, tanpa pemeriksaan
++         `Quanta.fromLong[Q](long)` adalah kebalikan dari `long`: `Long` itu diambil sebagai nilai
++         dalam satuan dasar `Q`. Argumen tipenya harus tipe `Quanta`; tidak ada yang
++         memeriksanya.
++     entry .underlying   saksi `Underlying` bahwa `Quanta` dengan `Form` adalah `Long` saat waktu eksekusi
++     entry .underlyingBare   saksi `Underlying` bahwa `Quanta[Base]` polos adalah `Long` saat waktu eksekusi
++     entry .zeroic   nol dari `Quanta[Base]` polos, untuk `total` dan agregat lainnya
++     entry .zeroic2   nol dari `Quanta` dengan `Form`, untuk `total` dan agregat lainnya
++         Given yang terpisah dari `.zeroic`, agar pencarian nol untuk subtipe yang tidak
++         diketahui tidak dapat berakhir pada `Nothing`.
++     entry .typeable   memungkinkan tipe `Quanta` dicocokkan dalam pola terhadap `Any`
++         `Long` apa pun cocok, karena kaskade tidak ada saat waktu eksekusi: pola
++         `case q: Weight` juga cocok dengan sebuah `Long`, atau `Quanta` dengan kaskade lain.
++     entry .integral   instans `Integral` dari `Long`, untuk tipe `Quanta` apa pun
++         Memungkinkan operasi numerik standar, dan agregat Soundness seperti `mean`, memperlakukan
++         sebuah `Quanta` sebagai integer, sebagaimana adanya saat waktu eksekusi.
+
+% 2 1 0 044d998471cd583c1051c61d2767323f
+
+% 3 1 0 06c19082617bd2070a95518fd410e758
+
+% 4 1 0 1cbf98d17d6f52fb1d463c0e116ecd20
+
+% 0 1 0 1129b879a8802a391ac14e2afba79fe7
+
+% 0 1 0 13093353d874a1b61f5f3c9728470b40
+
+% 1 1 0 17c72206cfddc5e91066b3a2b360c9fe
+
+@ 0 3 0 106f02cf6acbcfb70f52d3431ce9767e
++     entry .addable   `+` di antara dua nilai bertipe `Quanta` yang sama, dengan penyimpanan lebih antarsatuan
++     entry .subtractable   `-` di antara dua nilai bertipe `Quanta` yang sama; hasilnya boleh negatif
++     entry .multiplicable   `*` dengan sebuah `Double`, dibulatkan setengah ke atas ke satuan dasar terdekat
+
+% 1 1 0 1707f6aa4d5443c80f32035528a8aff9
+
+% 2 1 0 1a680c50599cc60e0d6f2a3467c12b8d
+
+% 4 1 0 0b8de7c27896fefb18406397c8b9dbd2
+
+% 0 1 0 1763786c1b1f314208dcc4a111d5a589
+
+% 0 1 0 039daf2288d5c06701a43c72546368ba
+
+% 1 1 0 1da14da729221e8c1d27ec1dca546465
+
+@ 0 26 0 0201af4e33e9cca60fb024fa4a534c9d
++     entry .divisible   `/` dengan sebuah `Double`, dibulatkan setengah ke atas ke satuan dasar terdekat
++     entry .negatable   `-` uner pada sebuah `Quanta`, menegasikan setiap komponen
++     entry .showQuanta   membangun `Showable` untuk tipe `Quanta`: nama-nama dari given `UnitsNames`, atau simbol satuan
++         Implementasi di balik `.showable` dan `.showableBare`. Tanpa `UnitsNames`, setiap
++         komponen bukan nol adalah angkanya dan simbol satuannya, digabungkan dengan spasi
++         (`1st 3lb 2oz`); nilai yang semua komponennya nol ditampilkan sebagai teks kosong.
++     entry .inspectQuanta   membangun `Inspectable` untuk tipe `Quanta`: setiap komponen, termasuk yang nol
++         Implementasi di balik `.inspectable` dan `.inspectableBare`, yang menyajikan
++         `Quanta(0st 3lb 2oz)`, sehingga `Long` yang dikemas tidak pernah diperiksa sebagai angka
++         polos.
++     entry .inspectable   memeriksa `Quanta` dengan `Form` sebagai `Quanta(0st 3lb 2oz)`
++     entry .inspectableBare   memeriksa `Quanta[Base]` polos sebagai `Quanta(9s)`
++     entry .showable   menampilkan `Quanta` dengan `Form` melalui komponen-komponen bukan nolnya, sebagai `3lb 2oz`
++     entry .showableBare   menampilkan `Quanta[Base]` polos melalui hitungan dan satuannya, sebagai `9s`
++     entry .distributiveQuanta   membangun `Distributive` untuk tipe `Quanta`, melalui komponen-komponennya
++         Implementasi di balik `.distributive2` dan `.distributive2Bare`: bagian-bagian sebuah
++         nilai adalah komponen-komponennya sebagai `Long`, dari satuan terbesar, dan
++         bagian-bagian yang telah diformat ditempatkan sebagai `2 st, 3 lb, 4 oz`.
++     entry .distributive2   memformat `Quanta` dengan `Form` komponen demi komponen, sebagai `Distributive by Long`
++     entry .distributive2Bare   memformat `Quanta[Base]` polos sebagai satu-satunya komponennya, sebagai `Distributive by Long`
++     entry .distributive   membuat `Distributive by Long` dari fungsi bagian dan fungsi penempatan
++   entry .long   nilai sebagai satu `Long`: seluruhnya dihitung dalam satuan terkecilnya
++       Ekstensi pada setiap `Quanta`. `TimeSeconds` bernilai `Quanta(1, 30, 0)` adalah `5400`.
++   entry .apply   komponen sebuah `Quanta` dalam salah satu satuannya, sebagai `value[Minutes]`
++       Ekstensi pada setiap `Quanta`, yang menerima konstruktor tipe satuan itu (`Feet`, bukan
++       `Feet[1]`). Satuan yang tidak ada di dalam kaskade adalah galat kompilasi, _the Quanta
++       does not include this unit_ (557).
+
+% 2 1 0 0dffc867a6f206d414cf17420e5d8292
+
+% 3 1 0 1808bf43c0bd53d71e9eb0fcc72855e8
+
+% 0 1 0 1a25864463cfa0ba14bf3b29d162b4b1
+
+% 0 1 0 04fde87f8d79804009761b2abb3d635c
+
+% 1 1 0 15e419586a7e2c44048c43eefd9b07f7
+
+@ 0 4 0 1a45d5e98f8056a21e07c94a4f089281
++   entry .quantity   nilai sebagai `Quantity` dalam satuan utama dimensinya
++       Ekstensi pada setiap `Quanta`: panjang menjadi `Quantity[Metres[1]]`, massa
++       `Quantity[Kilograms[1]]`, durasi `Quantity[Seconds[1]]`, melalui rasio yang dihitung saat
++       kode dikompilasi. `convert` kemudian menghasilkan satuan lain mana pun.
+
+% 2 1 0 1626fa81101f8e8c11a5037d7d0a0877
+
+% 3 1 0 1c547515403591ce186deb3e492d2acb
+
+% 5 1 0 1be00b0ff90edeb21f66357a32d7b84c
+
+% 0 1 0 02244f7ab1d7850b14838d9dd530bf52
+
+% 0 1 0 0ca5192fb15f089c1e8fe0e241643cb3
+
+% 0 1 0 1b67d45c1fec68a11d5fc342da5724be
+
+% 1 1 0 0be118a6765feb79065eca1e086eed1a
+
+@ 0 13 0 067c78c2110de78d02059c17b9a4ac11
++   entry .components   komponen-komponen sebagai `Ledger` dari simbol setiap satuan ke hitungannya, dari yang terbesar
++       Ekstensi pada setiap `Quanta`, termasuk komponen nol: `Quanta(3, 2)` sebagai berat adalah
++       `st → 0`, `lb → 3`, `oz → 2`. Satuan berpangkat selain 1 diberi pangkatnya dalam bentuk
++       superskrip.
++   entry .multiply   mengalikan dengan sebuah `Double`, dibulatkan setengah ke atas ke satuan dasar terdekat
++       Ekstensi pada setiap `Quanta`, yang mempertahankan tipe receiver; sama dengan `*`.
++   entry .divide   membagi dengan sebuah `Double`, dibulatkan setengah ke atas ke satuan dasar terdekat
++       Ekstensi pada setiap `Quanta`, yang mempertahankan tipe receiver; sama dengan `/`.
++   entry .collapse   meleburkan satuan-satuan terbesar sebuah kaskade ke satuan berikutnya, sebagai `Quanta` dengan satuan yang lebih sedikit
++       Ekstensi pada setiap `Quanta`: `value.collapse(n)` membuang `n` satuan terbesar dari
++       tipe, sehingga hitungannya dibawa ke satuan terbesar yang tersisa. Nilainya tidak
++       berubah; hanya kaskadenya yang berubah. `n` harus berupa literal yang tidak lebih besar
++       daripada jumlah satuan di atas basis, atau terjadi galat kompilasi.
+
+% 2 1 0 1a0a9356e7836d961618c7b2e4d4f0e3
+
+% 3 1 0 15b6b812a9aa54c9011c1427ea16f341
+
+% 5 1 0 08bb4d245d5804c31661aa9b1bf56fe8
+
+% 0 1 0 163d71421a0864611bea522d492b420c
+
+% 0 1 0 0550bb623ba191bf0fc5bbfb4065ffa5
+
+% 0 1 0 132689c6d0d885e8187fb22cbea3a372
+
+% 1 1 0 035f7fcd3f695060113a3c0a1d27a6ed
+
+@ 0 1 0 10ac3e0d8e115571051b905ba6ecd4f7
++ entry .anteprotointernal   trait yang memberi objek pendamping `Quanta` given perbandingannya
+
+% 1 1 0 0628ee279ec7ce940266ac75d352b792
+
+% 2 1 0 06fc55f851d2eb5a16c00ffe0beb299f
+
+@ 0 3 0 1aa0f3fd312aeec11872470c45cfa7d0
++       Dicampurkan ke dalam `protointernal`; tidak untuk dipakai secara langsung. Trait ini ada
++       agar given perbandingan memiliki prioritas lebih rendah daripada given milik objek
++       pendamping itu sendiri.
++   entry #Quanta2   induk dari objek pendamping `Quanta`, yang memuat `commensurable`
+
+% 1 1 0 100d2f81b35ffe631953fa8cec3de5cf
+
+@ 0 4 0 0b61880cda31ae7d181f9495e23daa0a
++         Tidak untuk dipakai secara langsung.
++     entry #commensurable   membandingkan dua nilai dengan satuan dasar yang sama, sebagai `<`, `<=`, `>`, dan `>=` atas hitungan satuan dasarnya
++         Nilai-nilai dengan satuan dasar sama tetapi kaskade berbeda dibandingkan melalui
++         supertipe bersama `Quanta[Base]`.
+
+@ 0 1 0 068c27cd59fbb0d21dfe72905759e20e
++ entry .internal   makro di balik konstruksi, komponen, konversi, dan `collapse` milik `Quanta`
+
+% 1 1 0 1fdc2c873429c8a801f9bb9f3cc3ab38
+
+% 2 1 0 07832e13934d3fef1363d11568767609
+
+@ 0 10 0 181bdaf12980173313cbf4049a4f44b4
++       Tidak untuk dipakai secara langsung: objek ini ada agar makro-makro itu memiliki rumah
++       yang stabil. Galat kompilasinya adalah galat yang dilihat pengguna `Quanta`: komponen di
++       luar rentang, kaskade yang mencampur dimensi, satuan yang tidak ada, peleburan yang
++       terlalu dalam.
++   entry .assembleParts   makro di balik `Quanta(…)`: mengodekan komponen-komponen terhadap kaskade tipe yang diharapkan
++   entry .describeQuanta   makro di balik `components`: hitungan setiap satuan, menurut simbol
++   entry .multiplyQuanta   makro di balik `multiply` dan `divide`
++   entry .toQuantity   makro di balik `quantity`: nilai dalam satuan utama dimensinya
++   entry .fromQuantity   makro di balik `Quantity#quanta`: kuantitas yang dibulatkan ke satuan dasar sebuah kaskade
++   entry .get   makro di balik `value[Unit]`: satu komponen, atau galat `↯/s.54.1` jika satuannya tidak ada
++   entry .collapse   makro di balik `collapse`: nilai yang sama dalam kaskade dengan satuan yang lebih sedikit

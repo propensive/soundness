@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 58 0 00328958a118cc0119fcf574450d9e15
++   entry #Meter   `<meter>`: pengukuran skalar dalam rentang yang diketahui, atas konten frasa
++       Menerima `value`, `min`, `max`, `low`, `high` dan `optimum`, masing-masing sebuah `Decimal`.
++   entry #Nav   `<nav>`: tautan navigasi, atas konten alir
++   entry #Noscript   `<noscript>`: cadangan ketika scripting mati; transparan, ditambah anak `<link>`, `<style>` dan `<meta>`
++       Di dalam `<body>` ia menerima apa yang diterima induknya. Spesifikasi hanya mengizinkan
++       `<link>`, `<style>` dan `<meta>` di dalam `<head>`, yang memang tidak menerima hal lain;
++       ketiganya diterima di mana pun elemen itu berada.
++   entry #Object   `<object>`: sumber daya eksternal; transparan, dengan `data`, `type`, `name`, `form`, `width` dan `height`
++       Tag batas bagi elemen pemformatan.
++   entry #Ol   `<ol>`: list terurut, atas elemen-elemen `<li>`; hanya spasi putih di antaranya
++       Menerima `reversed`, `start` dan `type`.
++   entry #Optgroup   `<optgroup>`: grup `<option>` dengan `<legend>`; tertutup otomatis, spasi putih di antaranya
++       Menerima `disabled` dan `label`.
++   entry #Option   `<option>`: pilihan dalam `<select>` atau `<datalist>`, atas teks; tertutup otomatis
++       Menerima `disabled`, `label`, `selected` dan `value`. Membayangi `scala.Option` di dalam
++       `import htmlDoms.whatwg.*`, satu alasan lagi untuk memilih `Optional`.
++   entry #Output   `<output>`: hasil perhitungan, atas konten frasa; `for` menamai input-input-nya
++   entry #P   `<p>`: paragraf, atas konten frasa; tertutup otomatis
++       Penutupan otomatis itulah yang membuat `<p>one<p>two` terurai sebagai dua paragraf;
++       `P(Div(…))` tidak terkompilasi, karena `<div>` bukan konten frasa.
++   entry #Picture   `<picture>`: gambar dengan `<source>` alternatif, atas `<source>` dan `<img>`; spasi putih di antaranya
++   entry #Pre   `<pre>`: teks praformat, atas konten frasa
++       Spasi putih di dalamnya dipertahankan oleh serializer, sedangkan di tempat lain pemformatan
++       berindentasi dapat mengalirkannya ulang.
++   entry #Progress   `<progress>`: penyelesaian tugas, atas konten frasa; `value` dan `max`
++   entry #Q   `<q>`: kutipan inline, atas konten frasa; `cite` memberikan sumbernya
++   entry #Rp   `<rp>`: tanda kurung cadangan untuk anotasi ruby, atas teks; tertutup otomatis
++   entry #Rt   `<rt>`: anotasi ruby, atas konten frasa; tertutup otomatis
++   entry #Ruby   `<ruby>`: teks beranotasi ruby, atas konten frasa dengan `<rt>` dan `<rp>`
++   entry #S   `<s>`: teks yang tidak lagi akurat, atas konten frasa
++   entry #Samp   `<samp>`: contoh output, atas konten frasa
++   entry #Script   `<script>`: skrip, atas teks mentah
++       `Html.Mode.Raw`: kontennya dibaca hingga `</script>` pertama tanpa mendekode entitas atau
++       mengenali tag, dan ditulis apa adanya. Menerima `src`, `type`, `async`, `defer`,
++       `nomodule`, `crossorigin`, `integrity`, `referrerpolicy`, `blocking` dan `fetchpriority`.
++   entry #Search   `<search>`: formulir pencarian atau grup kontrol, atas konten alir
++   entry #Section   `<section>`: section generik, atas konten alir
++   entry #Select   `<select>`: kontrol drop-down, atas `<option>`, `<optgroup>`, `<hr>`, `<button>` dan `<noscript>`
++       Hanya spasi putih di antara anak-anak. Menerima `name`, `multiple`, `size`, `disabled`,
++       `required`, `form` dan `autocomplete`.
++   entry #Selectedcontent   `<selectedcontent>`: konten cerminan dari opsi terpilih sebuah `<select>` yang dapat dikustomisasi; void
++   entry #Slot   `<slot>`: titik penyisipan shadow tree; transparan, dengan `name`
++   entry #Small   `<small>`: komentar sampingan dan cetakan kecil, atas konten frasa
++   entry #Source   `<source>`: sumber media atau gambar; void
++       Menerima `src`, `type`, `srcset`, `sizes`, `media`, `width` dan `height`.
++   entry #Span   `<span>`: container frasa generik
++   entry #Strong   `<strong>`: arti penting yang kuat, atas konten frasa
++   entry #Style   `<style>`: CSS tersemat, atas teks mentah
++       `Html.Mode.Raw`: `Style(".a { color: red }")` menulis teksnya apa adanya, tanpa pengodean
++       entitas, dan parser tidak mendekode apa pun. Menerima `media` dan `blocking`.
++   entry #Sub   `<sub>`: subskrip, atas konten frasa
++   entry #Summary   `<summary>`: keterangan sebuah `<details>`, atas konten frasa atau satu heading
++   entry #Sup   `<sup>`: superskrip, atas konten frasa
++   entry #Svg   `<svg>`: konten SVG, asing bagi HTML
++       Tag asing: anak-anaknya adalah node `Html.Element.foreign`, yang dibangun parser untuk tag
++       apa pun di dalamnya dengan huruf besar-kecil atribut dipertahankan dan `<![CDATA[…]]>`
++       diterima. Menerima `width` dan `height`.

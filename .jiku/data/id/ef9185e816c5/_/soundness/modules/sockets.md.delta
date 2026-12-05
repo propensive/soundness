@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0068f4b38849f8e11858f8f37c6d0547
++ Sebuah listener mempresentasikan sebuah *identitas*: kunci privat beserta rantai sertifikat yang
++ menyertifikasinya. `Tls.keyed(identity)` mempresentasikan satu identitas apa pun nama yang diminta
++ klien. `Tls.keyed(identities)` mempresentasikan salah satu dari beberapa identitas, yang disimpan
++ dalam `Tls.Identities` dan dipilih untuk setiap handshake berdasarkan nama yang diminta kliennya.
++ Penyimpanan itu dapat diubah selagi listener berjalan.
++ [Server HTTP](http-server.md#certificates-by-name) menjelaskan bagaimana pilihan itu dibuat.

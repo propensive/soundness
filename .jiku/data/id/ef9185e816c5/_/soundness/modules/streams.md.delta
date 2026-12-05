@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 8 0 0e1d7bd5116b163c0167d6a37913e98f
++ Rancangan ini memiliki satu syarat. Sebuah jendela milik satu konsumen, sehingga stream tidak boleh
++ dibaca dua kali, atau dibagi. Hal ini diperiksa, bukan sekadar didokumentasikan. Stream adalah
++ [kapabilitas][capability] eksklusif, dan pustaka-pustaka streaming dikompilasi dengan
++ [pemeriksaan capture dan separasi](../../philosophy/capture-checking.md) diaktifkan. Memakai
++ stream lagi setelah dikonsumsi, atau membiarkannya lolos dari cakupan yang memiliki sumbernya,
++ adalah galat kompilasi dalam kode yang mengaktifkan kedua pemeriksaan itu. Ketika pemutaran ulang
++ memang diinginkan, `memoize` menguras stream sekali menjadi nilai [imutabel][immutable], yang
++ kemudian dapat dibagi dengan bebas. Itulah pengganti yang eksplisit dan terbatas untuk caching
++ implisit pada list malas.
+
+% 0 1 0 1b7dba00ff2a64b704cf6d2b462d8cc4
+
+@ 0 5 0 12ca85145116b4c61780eb29f34a75ef
++ Sebuah `mark` mencatat titik untuk kembali, atau untuk disalin. `grab` memberikan semua yang ada di
++ antara dua mark sebagai satu nilai, bahkan ketika ia melintasi blok-blok tempat sumber dipasok.
++ Mark hanya boleh diambil, dijadikan sumber pengambilan, dan dijadikan titik kembali di dalam `hold`, yang
++ mempertahankan wilayah yang ditandai di buffer sampai blok berakhir. Di luar `hold`, kursor bebas
++ membuang apa yang sudah dilewatinya:

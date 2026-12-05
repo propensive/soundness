@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 2 0 066aaeb51b24ab230523fd39492a5681
++ Permukaannya sudah diukur: `etc/api-reduction-candidates.md` menginventarisasi setiap identifier
++ yang diekspor paket `soundness`, dan mengklasifikasikan kandidat-kandidat pengurangannya:
+
+@ 0 3 0 17e26bb135f0896e0d3cd0368f332847
++ Selesai bila: tabel penggantian nama dalam `etc/api-nesting-proposal.md` (yang menggantikan bagian
++ C1) telah diterapkan sepenuhnya, dan bagian "Remaining names by prefix family" dalam inventaris
++ tidak mencantumkan nama apa pun di luar "Reviewed items which should not be moved".
+
+@ 0 2 0 13bb210f1e21a6561a82bf562dce0f6a
++ Selesai bila: bagian C2 dalam inventaris kosong. (C3 dan C3b digantikan oleh
++ `etc/api-nesting-proposal.md` dan ditutup bersamanya.)
+
+@ 0 4 0 07f55ed7fa1d73e7092eee115a72ffa6
++ Standar penamaan dalam `doc/work/standards/naming.md` dan `doc/work/standards/given-naming.md` memperoleh
++ penyisiran kepatuhan, sehingga penyimpangan kembali ke ketidakkoherenan ditangkap secara mekanis,
++ bukan dalam peninjauan. `etc/check-given-uniqueness.py`, yang dijalankan oleh `make build`, mencakup
++ separuh bagian penamaan given; tidak ada yang memeriksa `naming.md`, meskipun aturan `S1.1` milik
++ flare menegakkan satu-satunya klausa `unsafe…` di dalamnya.
+
+% 0 1 0 1d3fa0088fed0fe510c1edd92a8d31f0
+
+@ 0 5 0 132121a5579d6de90996f0565b4058f9
++ api-1 menyarangkan nama yang prefiksnya mengulang konteksnya. Butir ini mencakup kasus tanpa prefiks
++ untuk dibuang: sebuah kata tunggal yang ejaan polosnya mengklaim sebuah konsep umum, padahal ia
++ menamai pengertian milik satu pustaka. Pohon tata letak milik ultimatum bukanlah *satu-satunya*
++ `Frame`. Setiap kandidat dinilai kasus demi kasus terhadap aturan R8 dalam
++ `etc/api-nesting-proposal.md`. Kepraktisan mempertahankan sebuah nama di tingkat atas hanya bila
++ nama itu adalah tipe utama pustakanya, atau konsep yang memang benar-benar umum.
+
+@ 0 4 0 153039203ba264620a4145959946ed5e
++ Selesai bila: tidak ada nama yang diekspor ke dalam `package soundness` oleh lebih dari satu pustaka,
++ tidak ada `@unexported` yang ada semata-mata untuk menghindari tabrakan, dan setiap baris tabel R8
++ dalam `etc/api-nesting-proposal.md` telah diterapkan atau dipindahkan ke daftar "Reviewed and kept
++ top-level"-nya.

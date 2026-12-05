@@ -1,0 +1,170 @@
+jiku 2 language
+
+@ 0 1 0 168196334f18aeaf07cb0c1a1f564eb7
++ ## Formulir
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 5 0 08588ae0d9ef15990daa04173dee371d
++ Formulir HTML adalah antarmuka pengguna untuk sebuah tipe data, dan di sini formulir dihasilkan
++ dari tipe itu sendiri. Sebuah case class menghasilkan formulir, dengan input berlabel untuk
++ setiap field, dan widget yang dipilih berdasarkan tipe field. Kiriman formulir didekode kembali
++ menjadi case class tersebut, dan setiap kegagalan validasi dilekatkan pada field yang
++ menyebabkannya. Case class bersarang menjadi fieldset bersarang, sehingga formulir mencerminkan
++ struktur datanya.
+
+@ 0 1 0 15f16e187bbdbbea0f18b2a2bd3d617f
++ ### Tentang formulir
+
+@ 0 4 0 082e8dfc91e0c5ff13f596c998cd5fcd
++ Formulir ditulis dua kali di sebagian besar aplikasi web: sekali sebagai input HTML, dan sekali
++ lagi sebagai penguraian dan validasi dari apa yang dikirim kembali. Kedua bagian itu dijaga
++ tetap konsisten secara manual. Setiap perubahan pada data, seperti field baru, field yang
++ diganti namanya, atau tipe yang lebih ketat, harus dilakukan di keduanya, atau formulir akan
++ menyimpang dari data yang diklaim dikumpulkannya.
+
+@ 0 5 0 0db0c9b7b69fe4100dfd3821c7be49b0
++ [Menurunkan][derivation] kedua bagian itu dari satu tipe menghilangkan duplikasi. Tipe menyatakan
++ field apa saja yang ada, dan apa yang diterima masing-masing. Widget mengikuti tipe field.
++ Mendekode kiriman menerapkan tipe-tipe tervalidasi yang sama yang mengatur bagian program
++ lainnya, sehingga alamat email yang cacat gagal di formulir, dengan pesan yang menunjuk ke field
++ email. Itulah [kebenaran](../../philosophy/correctness.md) melalui satu sumber kebenaran.
+
+@ 0 2 0 08f142c6dc6fdbb31f394564d8004d95
++ Semuanya berasal dari paket `soundness`. Impor terakhir memungkinkan contoh-contoh mencetak
++ hasilnya:
+
+% 2 1 0 0f745224983699021dac04bbe844e68e
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 1e6efd6ba2ee26271b8f1afe03e46881
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 11705d700f7701241eee627da978f20c
++ ### Merender formulir
+
+@ 0 2 0 0e4939c0d018e7e81b9d6e44ecfff070
++ `elicit` merender formulir untuk sebuah tipe sebagai [HTML](html.md), siap disajikan. `edit`
++ merendernya dalam keadaan terisi dari nilai yang sudah ada:
+
+% 2 1 0 06d9a77898a98e6a0a35b6a4b819f492
+
+% 0 1 0 12c5781411ce8df600e42adec8d9409a
+
+% 0 1 0 031ae47311cf570d05242c937cd26044
+
+% 0 1 0 056f45d0b43bf51c18c4106f79ba8dce
+
+% 1 1 0 13394f7d3bb5ce75081757cd69aedbb6
+
+% 3 1 0 196e46597aed5264050269039a58f407
+
+% 4 1 0 0a3fff44615041250391fc1c43867b53
+
+% 5 1 0 06557776e30687911c0bd6de7d03a269
+
+% 0 1 0 0f763904aac3ceb60224537300dba089
+
+% 1 1 0 128014851ed987600c44f207ebd5a698
+
+@ 0 3 0 172b600f6b9547b70c1dfd1f238f3525
++ Setiap field muncul dengan label yang diturunkan dari namanya, sehingga `leader` menjadi
++ "Leader". Case class bersarang menjadi `<fieldset>` dengan legend, sehingga struktur formulir
++ menjelaskan dirinya sendiri.
+
+@ 0 1 0 10e8abd500d5355b0925b24afd5fd462
++ Widget untuk setiap field dipilih berdasarkan tipenya:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 1 0 0ecc7117ed09dd040d364770f02a7295
++ column  Tipe field
+
+% 0 1 0 07e5c7d8a05f0c7c150fe24a94d90cbb
+
+@ 0 6 0 001aa5d9a509581a152fc862ff42560c
++ column  Dirender sebagai
++ row  `Boolean`  `Checkbox`  sebuah kotak centang
++ row  sebuah enumerasi  `Combobox`  input teks dengan `<datalist>` berisi case-case
++ row  `Reference[entity]`  `Dropdown`  `<select>` berisi entitas-entitas yang terdaftar
++ row  tipe lain apa pun yang dapat dikodekan sebagai `Text`  `Field`  input teks
++ row  sebuah case class  tidak ada  `<fieldset>` berisi field-field-nya
+
+% 1 1 0 17ea37663dc0fb811160659a806c506f
+
+@ 0 1 0 0c0fdb72612479f50276d42f14943021
++ ### Kiriman
+
+@ 0 2 0 093fc17af4a0d9df0ee2617e63fb5666
++ Sebuah kiriman tiba sebagai `Query`: pasangan-pasangan kunci dan nilai dari sebuah form post,
++ dengan field bersarang ditulis bertitik, seperti `leader.name`. `as` mendekodenya ke tipe
++ tersebut:
+
+% 2 1 0 1e70a100b748aa0b17f03d2c62926625
+
+% 0 1 0 05b3aa41a0ab130d187cb0a15f3e4431
+
+% 1 1 0 00d57f922281f0f0184c31a573d1c23b
+
+% 3 1 0 0ddf4497666b8bd61acc490efcc640d0
+
+% 4 1 0 08c642ac7577858b00e6c5feecc7908b
+
+% 5 1 0 12c5b75ff2dca513076da2ab2543b5b5
+
+% 0 1 0 0389b82f3f45bad10a681078ab116323
+
+% 1 1 0 0742dd1918a8d4be16a5ea6fc9d7d0cb
+
+@ 0 5 0 01d7a5377e924a8617f2480d829c29b2
++ Field-field didekode melalui tipe-tipe yang sama yang dipakai di mana-mana. Sebuah
++ [`EmailAddress`](network-addresses.md#email-addresses) harus dapat diurai, dan sebuah
++ [`Name`](names.md) harus memenuhi aturannya. Dengan demikian, validasi formulir bukanlah
++ seperangkat aturan tersendiri. Itu adalah sistem tipe yang melakukan pekerjaan biasanya di
++ perbatasan, dan kegagalan membawa penunjuk ke field yang bermasalah:
+
+% 2 1 0 0e48b76268981a0b1241289de9854127
+
+% 3 1 0 19cca74033a2c71419bec283d8e506dd
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 013f911a420f94a7158aa0945de503f7
+
+% 1 1 0 1da2f77fbd8f251c13e3d03b864f6422
+
+@ 0 2 0 12d7d5af045f553e0a7032812eedc801
++ [Dekode](decoding.md#requiring-a-value) menjelaskan bagaimana tipe sebuah field menentukan
++ apakah field itu wajib.
+
+@ 0 1 0 06721b11e346cde9170c88e0b8a8fb07
++ ### Siklus formulir
+
+@ 0 3 0 14628e26c9c075c11e295da695ca7bb7
++ Formulir adalah sebuah loop: render, kirim, dan render lagi dengan galat, hingga nilainya
++ lengkap. `elicit` menerima `Query` yang dikirim dan status validasi, sehingga formulir yang
++ dirender ulang menampilkan apa yang telah dimasukkan, dengan kesalahan dilekatkan pada
++ field-nya.
+
+@ 0 3 0 167ec85cb404b0960fafe02742978202
++ Handler [server](http-server.md#responses) menjalankan loop itu, dengan mendekode saat berhasil
++ dan merender lagi saat gagal. Karena itu ia berurusan dengan nilai, bukan dengan permintaan.
++ [Klien HTTP](http-client.md#posting-a-body) mengirim `Query` sebagai kiriman formulir.
+
+@ 0 1 0 10469fddfe7d0c78174a62c9cf8fb5f3
++ ### Menyesuaikan tampilan
+
+@ 0 4 0 1b560c673a3b18ad1deeafbfb47931d7
++ Cara formulir dan baris-barisnya dirender adalah sebuah `Formulation`: bingkai di sekitar widget,
++ serta penempatan label dan pesan galat. `postFormulation` memberikan rendering polos tanpa gaya.
++ Sebuah aplikasi menyediakan miliknya sendiri, agar sesuai dengan desainnya, tanpa menyentuh cara
++ field diturunkan. [CSS](css.md) memberi gaya pada hasilnya.

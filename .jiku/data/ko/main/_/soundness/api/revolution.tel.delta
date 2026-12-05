@@ -1,0 +1,150 @@
+jiku 2 language
+
+% 0 1 0 19a575c9f8908fd503d714602457633c
+
+@ 0 7 0 09f30b8412ef933211be5af8afe5151e
++       `Semver`는 [SemVer 2.0](https://semver.org/)이 말하는 버전입니다. 세 개의 수, 선택적인
++       프리릴리스(`-rc.1`), 선택적인 빌드 메타데이터(`+build.5`)로 이루어지며, 뒤의 둘은 각각
++       식별자의 목록이고 식별자는 수로 파싱되면 수, 아니면 텍스트입니다. `v"…"`로 검사된
++       리터럴로 쓰고, `as[Semver]`로 텍스트에서 디코딩하며, 쓴 그대로 다시 인코딩됩니다.
+
+@ 1 0 0 1cd3f231e59a66c3166fe92426b83920
++       `Semver(1, 4, 2)`는 부분들로 버전을 만들며 `Tactic[Semver.Error]`가 필요합니다. 음수나
++       문법이 허용하지 않는 식별자는 같은 오류로 발생합니다.
+
+@ 0 1 0 0ab3e639bfa84fa1102355ca1f3df7c2
++   entry .apply   부분들로 버전을 만듦, 수가 음수이거나 식별자가 유효하지 않으면 `Semver.Error`를 발생시킴
+
+@ 0 9 0 0d11367a456e5a6704b152ef7fe0d8ed
++         오류 `↯/s.97.1`: _`version` is not a valid semantic version because …_이며, 사유는
++         다섯 가지 중 하나입니다: `BadFormat`(_the string did not match the SemVer 2.0 grammar_,
++         `1.2`나 `1.2.3.4` 같은 경우), `EmptyIdentifier`(_a prerelease or build identifier was
++         empty_, `1.2.3-`의 경우), `LeadingZero`(_a numeric identifier had a leading zero_,
++         `01.1.1`이나 `1.2.3-0123`의 경우), `InvalidCharacter`(_an identifier contained a
++         character outside `[0-9A-Za-z-]`_), `Negative`(_a version number or a numeric
++         identifier was negative_, `Semver(-1, 0, 0)`의 경우). `Semver.decodable`과
++         `Semver(…)`가 발생시키며, `v"…"` 리터럴은 같은 문제를 대신 컴파일 오류로 보고합니다.
++     entry .Reason   텍스트가 시맨틱 버전이 아닌 이유: 잘못된 형식, 빈 식별자, 앞자리 0, 잘못된 문자, 음수
+
+% 0 1 0 1a90dce8b2e40cc31d979260e43072cf
+
+% 7 1 0 108bdc10970ddc240cebcd7bbc674a64
+
+@ 0 9 0 1defdf24a0570b1e0ea05963d4a1de63
++   entry .apply   주어진 항목으로 이루어진 매니페스트
++       `Manifest(entries*)`는 `Manifest.Entry` 값을 받으며, 이 값은 보통 속성을 그 값에
++       적용해서 만듭니다: `Manifest(ManifestVersion(), MainClass(fqcn"com.example.Main"))`.
++       같은 속성에 대한 나중 항목이 앞 항목을 대체합니다.
++   entry .streamable   매니페스트를 `MANIFEST.MF`의 바이트로 스트리밍함
++   entry .aggregable   바이트 스트림에서 매니페스트를 읽음, `source.read[Manifest]`
++       `java.util.jar.Manifest`를 통해 주 섹션을 파싱하며, 모든 속성의 이름과 텍스트를
++       보관합니다. 항목별 섹션은 보관하지 않습니다.
++   entry .addable   `manifest + entry`: 속성 하나를 추가하거나 대체함
+
+% 0 1 0 187506249a38d24f0e52a6316c430243
+
+@ 0 4 0 16cefb69817b8a2a1fcfab1b3f2c3de4
++   entry .subtractable   `manifest - attribute`: 속성을 그 객체로 지정해 제거함
++       `manifest - MainClass`는 `Main-Class` 속성이 없는 매니페스트입니다. 없는 속성을 제거하면
++       매니페스트는 그대로입니다.
++   entry .Attribute   매니페스트 속성, 키의 리터럴 타입과 값의 타입으로 이름이 붙음
+
+@ 0 5 0 0d1192c485e20dd5096461377d369184
++         `manifestAttributes`의 객체는 `Manifest.Attribute["Main-Class", Fqcn]` 같은 것을
++         확장합니다. 속성의 키는 첫 번째 타입 매개변수인 리터럴 타입이고, 두 번째는 값의
++         타입입니다. `MainClass`는 `Fqcn`, `ImplementationVersion`은 `Semver`,
++         `CreatedBy`는 `Text`입니다. 다른 타입의 값은 그 타입과 맞지 않는 것으로 거부됩니다.
+
+@ 0 3 0 13c2fdc2c9169fb519e8ccfe77a41419
++         새 속성은 같은 모양의 객체입니다. 값이 `Text`, `Fqcn`, `Semver`, `Boolean`,
++         `List[Text]`라면 더 필요한 것이 없고, 다른 타입이라면 그 키에 대한 인스턴스를 줍니다:
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 03116ecba09df5bb1ac5d05622168521
+
+% 0 1 0 1c65da18fae4b2ad166780207ec5a777
+
+@ 0 1 0 1381419466d095d90646d9087c0c441a
++     entry #Topic   속성 값의 타입
+
+@ 0 10 0 092836e118e6f69e032add8df8411713
++     entry #key   매니페스트에 나타나는 그대로의 속성 이름
++     entry #parse   텍스트를 이 속성의 값으로 디코딩함, 그 `DecodableManifest`를 통함
++         `MainClass.parse(t"com.example.Main")`는 `Fqcn`입니다. 값의 타입에 대한
++         `DecodableManifest` 인스턴스와, 그것이 필요로 하는 것(`Fqcn`이라면
++         `Tactic[Fqcn.Error]`)이 필요합니다.
++     entry #apply   이 속성 타입의 값에 대한 매니페스트 항목을 만듦
++         `MainClass(fqcn"com.example.Main")`는 `Manifest.Entry`입니다. 값의 타입은 속성의
++         두 번째 타입 매개변수입니다. `ManifestVersion`처럼 값이 `Unit`인 속성은 아무것도 없이
++         적용합니다: `ManifestVersion()`.
++   entry .Entry   매니페스트의 속성 하나, 키와 인코딩된 텍스트로
+
+@ 0 9 0 114a4d37888fcec2079795dd5caaf0db
++         `MainClass(fqcn"com.example.Main")`처럼 `Manifest.Attribute#apply`로 만들며,
++         `Manifest(entries*)`로 모으거나 `+`로 추가합니다.
++     entry #key     속성의 이름
++     entry #value   텍스트로 인코딩된 속성의 값
++   entry #entries   모든 속성의 이름과 텍스트, 맵으로
++   entry #apply   속성의 값을 그 타입으로 디코딩한 것, 매니페스트에 없으면 `Unset`
++       `manifest(MainClass)`는 `Optional[Fqcn]`입니다. 값의 타입에 대한 `DecodableManifest`
++       인스턴스가 필요합니다.
++   entry #serialize   `MANIFEST.MF` 파일의 바이트로 나타낸 매니페스트, 형식이 요구하는 대로 줄 바꿈됨
+
+@ 0 2 0 081b2751b2c1333411f04893a7dfeebd
++       인스턴스는 `"Main-Class" is EncodableManifest of Fqcn`처럼 씁니다. `Self`는 리터럴
++       타입으로 나타낸 속성 이름이고, `Topic`은 그 값의 타입입니다.
+
+@ 0 3 0 18e3feeed43be6cd05242b9026864958
++       컴패니언에는 모든 속성 이름에 대해 `Text`, `Fqcn`, `Semver`, `Boolean`, `List[Text]`
++       각 타입의 인스턴스가 있고, `Manifest-Version` 하나만을 위한 인스턴스(`Unit`, 언제나
++       `1.0`으로 씀)가 있습니다. 이들이 `manifestAttributes`의 모든 속성을 다룹니다.
+
+@ 0 7 0 1740b7ddd633014813ac5c089e4e37e2
++   entry .manifestVersion   `Manifest-Version`을 씀, 언제나 `1.0`으로
++   entry .text   값이 텍스트인 속성을 씀
++   entry .fqcn   값이 `Fqcn`인 속성을 씀
++   entry .texts   값이 텍스트 목록인 속성을 씀, 요소 사이에 공백을 둠
++   entry .semver   값이 `Semver`인 속성을 SemVer 텍스트로 씀
++   entry .boolean   값이 `Boolean`인 속성을 `true`나 `false`로 씀
++   entry #encode   값을 속성의 텍스트로 씀
+
+@ 0 2 0 1604711f969721580146be368bd1793b
++       인스턴스는 `"Main-Class" is DecodableManifest of Fqcn`처럼 씁니다. `Self`는 리터럴
++       타입으로 나타낸 속성 이름이고, `Topic`은 그 텍스트가 디코딩되는 타입입니다.
+
+@ 0 4 0 035264f3fc052e200a5adc6c6bffbb01
++       컴패니언에는 모든 속성 이름에 대해 `Text`, `Fqcn`(`Tactic[Fqcn.Error]`가 필요함),
++       `Semver`(`Tactic[Semver.Error]`가 필요함), `Boolean`, `List[Text]` 각 타입의 인스턴스가
++       있습니다. `Manifest-Version`에는 인스턴스가 없으므로 `Manifest#apply`로 읽는 코드는
++       컴파일되지 않습니다. 그래도 `Manifest#entries`는 그 텍스트를 담고 있습니다.
+
+@ 0 6 0 0d275c8ac6965fb31d2d7269ec6253d3
++   entry .text   값이 텍스트인 속성을 읽음
++   entry .fqcn   속성을 `Fqcn`으로 읽음, 유효한 클래스 이름이 아니면 `Fqcn.Error`를 발생시킴
++   entry .semver   속성을 `Semver`로 읽음, 시맨틱 버전이 아니면 `Semver.Error`를 발생시킴
++   entry .boolean   속성을 `Boolean`으로 읽음: 대소문자와 관계없이 `true`이면 참, 그 밖에는 `false`
++   entry .texts   속성을 공백에서 나눈 텍스트 목록으로 읽음
++   entry #decoded   속성의 텍스트를 그 값으로 디코딩함
+
+% 7 1 0 193aea56c9dc73220ad225d0eef690fb
+
+@ 0 18 0 03bc71c210ada3da0c75de708599ec4c
++       각 헤더는 그 값의 타입을 가집니다. `MainClass`는 `Fqcn`, `ImplementationVersion`은
++       `Semver`, `Sealed`는 `Boolean`, `ClassPath`와 `ExtensionList`는 `List[Text]`이고,
++       `ManifestVersion`은 값이 없으며, 나머지는 `Text`입니다.
++   entry .ManifestVersion   `Manifest-Version`: 매니페스트 형식의 버전으로, `ManifestVersion()`이 `1.0`으로 씀
++   entry .MainClass   `Main-Class`: `java -jar`가 `main` 메서드를 실행하는 클래스, `Fqcn`으로 나타냄
++   entry .CreatedBy   `Created-By`: 아카이브를 만든 도구, 텍스트로 나타냄
++   entry .ClassPath   `Class-Path`: 클래스패스에 추가로 넣을 JAR들, 이 JAR에 대한 상대 경로
++   entry .ContentType   `Content-Type`: 함께 묶인 리소스의 MIME 타입
++   entry .ExtensionList   `Extension-List`: 아카이브에 필요한 선택적 패키지들
++   entry .ExtensionName   `Extension-Name`: 아카이브가 제공하는 선택적 패키지의 이름
++   entry .ImplementationTitle   `Implementation-Title`: 구현의 제목
++   entry .ImplementationVendor   `Implementation-Vendor`: 구현을 만든 조직
++   entry .ImplementationVersion   `Implementation-Version`: 구현의 버전, `Semver`로 나타냄
++   entry .Sealed   `Sealed`: 아카이브의 패키지들이 다른 곳의 클래스에 대해 봉인되어 있는지 여부
++   entry .SignatureVersion   `Signature-Version`: 서명 파일 형식의 버전
++   entry .SpecificationTitle   `Specification-Title`: 구현하는 명세의 제목
++   entry .SpecificationVendor   `Specification-Vendor`: 명세를 소유한 조직
++   entry .SpecificationVersion   `Specification-Version`: 구현하는 명세의 버전

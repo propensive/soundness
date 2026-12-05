@@ -1,0 +1,430 @@
+jiku 2 language
+
+@ 0 1 0 196871f51407b50a0fd9ef561730abb3
++ ## Fon
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 4 0 1c7d09a75befebc9117f416470e2a31b
++ Berkas fon [TrueType atau OpenType](https://en.wikipedia.org/wiki/TrueType) adalah data biner
++ dengan struktur internal yang terdefinisi dengan baik: tabel-tabel glif, pemetaan, dan metrik.
++ Berkas itu dibaca secara langsung di sini. Sebuah `Sfnt` dimuat dari sumber byte apa pun,
++ me-resolve karakter menjadi glif, dan menjawab pertanyaan yang paling sering diajukan kode
++ tipografi: seberapa lebar teks ini dalam fon ini?
+
+@ 0 3 0 0bf1ab2597d2fa86020b9adf8d700a42
++ Di atas berkas, sebuah `Typeface` menamai sebuah keluarga fon. Sebuah `Face` memilih ketebalan,
++ kemiringan, dan fitur darinya. Sebuah penyediaan `Typesettable` menjamin bahwa dokumen yang
++ menamai typeface membawa apa yang dibutuhkan mediumnya untuk menampilkannya.
+
+@ 0 1 0 01ad52292ddeaf761bbf349bc0bb68d0
++ ### Tentang metrik fon
+
+@ 0 4 0 0acdceb5d8d6cbbf0a1515514cfbc2a7
++ Teks tidak memiliki lebar. Teks *dalam sebuah fon* memilikinya. Menata letak judul, menentukan
++ ukuran tombol, dan memenggal baris agar muat dalam sebuah ukuran masing-masing membutuhkan lebar
++ maju yang tersimpan di dalam berkas fon, dalam tabel-tabel yang diindeks melalui pemetaan dari
++ karakter ke glif. Menjangkaunya biasanya berarti memakai toolkit rendering, yang didatangkan
++ untuk sesuatu yang pada dasarnya adalah pencarian tabel dalam format biner yang terdokumentasi.
+
+@ 0 4 0 1db3d07d92174573130a0aa6990e5f43
++ Di sini formatnya diurai secara langsung. Fon adalah sebuah nilai, tabel-tabelnya dibaca secara
++ malas, dan metriknya adalah pemanggilan metode biasa. Fon yang diurai dari tabel-tabelnya, dengan
++ setiap nilai bertipe, mengikuti
++ [keamanan melalui konstruksi](../../philosophy/safety-by-construction.md): fon yang tidak valid
++ ditolak saat dimuat, bukan pada penggunaan pertama.
+
+@ 0 1 0 19c6640c8bea873815109d890d75ca79
++ Semuanya berasal dari paket `soundness`:
+
+% 2 1 0 128d8a54c105d7d2054418bec79c5bc7
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 1c12ab31bcd37e111a8d347c926cdc5c
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 1 1 0 136db627b754cbf6014cc8648b37c4d8
+
+@ 0 2 0 1f7a557352339ef9106bd192f0db9b81
++ Contoh-contoh di halaman ini membaca berkas fon yang tidak disertakan bersama dokumentasi,
++ sehingga contoh-contoh itu dikompilasi tetapi tidak dijalankan.
+
+@ 0 1 0 184bebeda3a1278a1e94e2cdf9cd45cc
++ ### Memuat fon
+
+@ 0 4 0 1d447e8afa7172e415e6293805f248b5
++ `Sfnt` membaca fon dari sumber byte apa pun yang dapat dialirkan: berkas, resource classpath,
++ URL. Namanya berasal dari format itu sendiri. Sebuah *sfnt* adalah container tabel yang dipakai
++ bersama oleh TrueType dan OpenType. Kedua spesialisasi itu dibedakan oleh tabel-tabelnya. Tabel
++ `CFF ` berarti outline PostScript, sehingga fon itu adalah `Opentype`. Jika tidak, ia adalah
++ `Truetype`:
+
+% 2 1 0 14fcdf6e41a644610c80dcff1bb4eb69
+
+% 3 1 0 06dded3e3f2ce79d1b962f4f0ed2cb94
+
+% 4 1 0 096fe8d1ec905e071e4a658fbba52dc8
+
+% 0 1 0 1c6ebcc10acd18391d9e394993a97f61
+
+% 0 1 0 064ac20a457139d007dfe72d72eb75b1
+
+% 0 1 0 0d79efca8497f91c00657e452fec8cf6
+
+% 0 1 0 0a2bdff8d0b9d9c20cb179eff936cf2a
+
+% 0 1 0 0d55aa34b09aefd21380c9b578ecaced
+
+% 1 1 0 0a01288dae5353f4163630af4585cde3
+
+@ 0 3 0 0e1202442ae777d5142aa3cbc72466bc
++ Membangun fon dari byte tidak dapat gagal. Tabel-tabel diurai secara malas, sehingga berkas yang
++ bukan fon, atau yang tidak memiliki tabel yang dibutuhkan sebuah operasi, memunculkan
++ `Font.Error` yang menyebutkan masalahnya ketika tabel itu pertama kali dibaca.
+
+@ 0 1 0 170b6f5a2f39a0b3107a054817024305
++ ### Mengukur teks
+
+@ 0 2 0 1921db5e070a2da11a71b12fb828d022
++ `width` mengukur sebuah teks dalam fon. Ia mengembalikan sebuah [kuantitas](quantities.md) dalam
++ satuan `em`, satuan relatif-fon yang dikalikan dengan ukuran poin untuk memberikan lebar fisik:
+
+% 2 1 0 1b0107e7d9d7dac30bbb0727e69e66b4
+
+% 0 1 0 033d21904ea611cc1a5f7d5c7562497a
+
+% 1 1 0 178ed71cac591daf109a88465cb99225
+
+@ 0 2 0 16bfd56ca35cc33209f0e38dcd108c76
++ Karena hasilnya adalah kuantitas bertipe, lebar dalam em tidak dapat tertukar dengan ukuran dalam
++ piksel atau poin. Menskalakannya dengan ukuran fon adalah aritmetika yang eksplisit.
+
+@ 0 1 0 13b9ea5cb448bc6b094a8fee3bd30e77
++ ### Glif
+
+@ 0 2 0 06945081ca7edf3601d9938f306b1613
++ Pertanyaan tentang karakter melewati mesin glif. Sebuah karakter di-resolve menjadi glifnya, dan
++ setiap glif membawa lebar maju dan left side bearing-nya, dalam satuan desain fon tersebut:
+
+% 2 1 0 04ce6a901eb6a984115dedf6a05b2244
+
+% 0 1 0 083fe5ee2fb372721b2bef84e86fbef0
+
+% 1 1 0 00213769db73c92310ab69977237f8f3
+
+@ 0 1 0 0b8ed80a318b5c51083c75179d2eef82
++ Setiap tabel yang dibaca fon adalah metode dengan nama yang sama, diurai pada penggunaan pertama:
+
+% 2 1 0 09da1ee7c45ed4d30aeb03d5f58fa2d9
+
+@ 0 12 0 083eb089b91ffa6712e178056dfbc2dd
++ column  Tabel
++ column  Metode
++ column  Memberikan
++ row  `head`  `head`  satuan per em, yang menghubungkan satuan desain dengan em; kotak pembatas glif
++ row  `hhea`  `hhea`  tinggi ascender dan descender yang dibutuhkan tata letak vertikal
++ row  `hmtx`  `hmtx`  lebar maju dan left side bearing setiap glif
++ row  `cmap`  `cmap`  pemetaan dari karakter ke glif
++ row  `maxp`  `maxp`  jumlah glif
++ row  `name`  `name`  nama dan deskripsi, sebagai `fontName` dan `familyName`
++ row  `post`  `post`  sudut italic, posisi dan ketebalan garis bawah, monospacing
++ row  `OS/2`  `os2`  kelas ketebalan dan lebar, metrik tipografis, hak embedding
++ row  `fvar`  `fvar`  sumbu-sumbu fon variabel, atau `Unset`
+
+% 1 1 0 097657c6cda2ce4c1ea79a59b9c4e404
+
+@ 0 4 0 0858defb23198510128d5191edf0d918
++ Pemetaan dari karakter ke glif mencakup format subtabel `cmap` yang benar-benar dipakai fon, dan
++ subtabel terbaik dipilih berdasarkan preferensi Unicode, bukan dengan mengambil subtabel pertama
++ yang ada. Karakter yang tidak dipetakan fon memberikan glif yang hilang (missing glyph), bukan
++ galat atau glif yang salah.
+
+@ 0 1 0 0ea57ce7cfe5057409beccf90225baf5
++ ### Nama dan metadata
+
+@ 0 3 0 19b307d0db07a28510cb2d6681911a33
++ Sebuah fon mendeskripsikan dirinya dalam tabel `name`, `post`, dan `OS/2`, dan deskripsi itu
++ dibaca secara langsung alih-alih ditebak. Nama-namanya adalah nilai [opsional][optional], karena
++ sebuah fon tidak harus mencatatnya:
+
+% 2 1 0 1cdf499e775738301064073102c77ad8
+
+% 0 1 0 1d600548f39d108e047f0fc30f5df4ff
+
+% 0 1 0 0aaccda59c7502cc149f9f4041d7fbca
+
+% 1 1 0 011050679ccddfbe1e0928d1bcd29ede
+
+@ 0 3 0 0100e449390a55851597acc60b99ca1e
++ Rekaman didekode dari encoding UTF-16BE maupun Macintosh, dengan Windows-English diutamakan bila
++ ada beberapa. Ketebalan, metrik tipografis, x-height, dan hak embedding berasal dari `OS/2`, yang
++ persis dibutuhkan untuk membangun deskriptor fon [PDF](pdf.md).
+
+@ 0 1 0 13be68ab1d9be39206559812d056a8e2
++ ### Typeface dan face
+
+@ 0 5 0 170cdb13a80c86df0c6ab5f9c6a40c0e
++ Berkas fon adalah satu hal. Typeface yang *dinamai* sebuah dokumen adalah hal lain.
++ `Typeface["Inter"]` adalah sebuah typeface menurut nama keluarganya, yang juga merupakan tipenya,
++ `Typeface of "Inter"`, sehingga satu typeface dapat dibedakan dari typeface lain saat kode
++ dikompilasi. Sebuah `Face` menyatakan bagaimana typeface itu akan dipasang: ketebalan,
++ kemiringan, dan lebarnya, posisinya pada sumbu-sumbu lain dari fon variabel, dan fitur tata letak
++ yang dinyalakan atau dimatikan. Ia tidak menyatakan apa pun tentang asal fon:
+
+% 2 1 0 16eee1665012387a16fdd5c898b973f5
+
+% 0 1 0 0781f4d0e601de1e1bcc03a6fa7309ba
+
+% 0 1 0 00754da6a1d62e9c1a444c8588884403
+
+% 0 1 0 19c490d72ab4977a11f16daead909587
+
+% 0 1 0 07d2ba9e5b268bf8072b62ba4889754c
+
+% 1 1 0 030b195fd7b810331a9a2fa42b711b88
+
+@ 0 1 0 04b627a91f0bea4506d575bd83e435ff
++ Sebuah face memiliki atribut-atribut berikut:
+
+% 2 1 0 15c7829aae99e3c8100f40990e5a13a1
+
+@ 0 8 0 15df2ecb1aa949a4036d08063704a643
++ column  Atribut
++ column  Nilai
++ column  Disetel dengan
++ row  ketebalan  1–1000, skala yang dipakai bersama oleh CSS dan OpenType, `Weight.Thin` hingga `Weight.Black`  `thin` … `black`, `weighing(weight)`
++ row  kemiringan  `Upright`, `Italic`, atau `Oblique` pada suatu sudut  `upright`, `italic`, `oblique(angle)`, `slanted(slant)`
++ row  lebar  persentase dari lebar normal  `condensed`, `expanded`, `stretched(stretch)`
++ row  variasi  posisi pada sumbu fon variabel  `varying(axis, value)`
++ row  fitur  fitur tata letak OpenType, nyala atau mati  `enabling`, `disabling`, `featuring`
+
+% 1 1 0 1ca8eef12fe1d5ad12f6975c4432414b
+
+@ 0 5 0 14ba444919346e500cc07e5139d36236
++ Sumbu ketebalan, lebar, dan italic terdaftar dari fon variabel disetel melalui tiga atribut
++ pertama, sehingga fon statis dan fon variabel diminta dengan cara yang sama. Sebuah `Variation`
++ diperuntukkan bagi ukuran optik dan sumbu-sumbu milik fon itu sendiri. Fitur dinamai menurut tag
++ OpenType-nya. Stylistic set, `Face.Feature.stylisticSet(n)`, dan character variant,
++ `Face.Feature.characterVariant(n)`, diberi nomor:
+
+% 2 1 0 1a09f17bbfb130e3091ebf5039cf72ca
+
+@ 0 1 0 16303dc7adffe3361d5d64667659ae52
++ column  Fitur
+
+% 0 1 0 149748a466abfd5a142dc31eb38f88c8
+
+% 0 1 0 039a272f51f0dfa001944e1897169e20
+
+% 0 1 0 18e036ef8aad25d00531e97fb1614936
+
+% 0 1 0 1be5850371188bda1eaf1f5b7e9d625c
+
+% 0 1 0 04d520a3c3d3ab0105061ca63593ff2d
+
+% 0 1 0 07a4ae450499a23f1c9d147a42ad0b5c
+
+% 0 1 0 1660490d5db095930aff49f112a82405
+
+% 0 1 0 11f034b65c64ebd208f417d214151506
+
+% 0 1 0 1c6e3a4bd217da4707bd6585e6e9f85d
+
+% 0 1 0 1df64e3e08cdab8a081697aa958779de
+
+% 0 1 0 03c0e4af295ce0100b8ade4c8c0648e9
+
+% 0 1 0 17b19dff9877af3e1da091f9685139a6
+
+% 0 1 0 0436f68d8837ca2e08f68491f9b76396
+
+% 0 1 0 1fe9b32ee11eca6618fe3efa53cfb469
+
+% 0 1 0 00e4b269adf1f8d11d99ec9a5ad3c648
+
+% 0 1 0 034a8631cc285c810a0f2a6bac4a0b7b
+
+% 0 1 0 1c87e76bb51c86711dee45dde264b620
+
+% 0 1 0 0dd5bf0910e1baf70cd222ac57cc4d8c
+
+% 1 1 0 07961875a2a9c6530f742e499a16f22a
+
+@ 0 1 0 063aadf845bfda501f9d231bed212a13
++ ### Menyediakan typeface
+
+@ 0 4 0 05f751115e67bd770666cd634a3399cb
++ Menamai sebuah typeface tidak membuatnya tersedia di tempat dokumen ditampilkan. Peramban yang
++ tidak memiliki fon itu beralih ke fon lain, dan penampil PDF menggantinya. Sebuah penyediaan
++ menutup celah itu. Penyediaan adalah instans `Typesettable` untuk typeface *dalam sebuah medium*.
++ Ia menyatakan bagaimana medium itu memperoleh fon, dan face mana yang kemudian dapat dipasangnya.
++ Ia dideklarasikan sekali, sebagai sebuah [given][given]:
+
+% 2 1 0 13cf1c35ba1d64dd1844d273e72af06e
+
+% 3 1 0 04a3c4b0a590f556090abb6510b1fa46
+
+% 4 1 0 1662daf228b3bf87148c6e31fd322d04
+
+% 0 1 0 0d22a197a63cd0b7167652635f1b106b
+
+% 0 1 0 0e1275326cb60c280165229d583bf6ea
+
+% 0 1 0 1312d3f61315f1391b512e957a956203
+
+% 0 1 0 0ea4f736d80a946402c79fff150d45cc
+
+% 1 1 0 0ef4992aca79be9500513da5ab5aa803
+
+@ 0 6 0 1136259f8a78123301b64c6e9fa590dd
++ Berkas fon dapat dibawa dalam dokumen apa pun, sehingga penyediaan tersemat adalah `in Medium`,
++ medium dari semua medium. Jangkauannya, yaitu ketebalan, kemiringan, dan lebar yang
++ ditawarkannya, sumbu-sumbu fon variabel, dan fitur-fitur yang diimplementasikan tabel `GSUB` dan
++ `GPOS`-nya, dibaca dari berkas. Beberapa berkas, seperti regular, bold, dan italic, membentuk
++ satu penyediaan yang jangkauannya adalah gabungan dari semuanya. Jenis penyediaan lain menjadi
++ milik satu medium, dan dideklarasikan melaluinya, masing-masing dengan jangkauan yang
++ dideklarasikan untuknya, karena tidak ada berkas yang dapat dibaca:
+
+% 2 1 0 1e722494e29bd55d0e9850e80d704b19
+
+@ 0 1 0 1fdb15b8a883954b0e34d2b01f62f23c
++ column  Penyediaan
+
+% 0 1 0 0e1d2d21faa90afb0f12aa2985abcfe8
+
+@ 0 8 0 0afb133a660a5cfb03bba8582e9e2900
++ column  Fon berasal dari
++ column  Jangkauan
++ row  `Typesettable.embedded(files)`  `Medium`  berkas-berkas, dibawa dalam dokumen  dibaca dari berkas
++ row  `Web.linked(url, coverage)`  `Web`  berkas fon pada sebuah URL  dideklarasikan
++ row  `Web.imported(url, coverage)`  `Web`  stylesheet yang mendeklarasikan typeface  dideklarasikan
++ row  `Web.local(coverage)`  `Web`  fon yang terpasang di komputer pembaca  dideklarasikan, atau tidak diketahui
++ row  keluarga generik CSS  `Web`  peramban, tanpa deklarasi  setiap face
++ row  empat belas fon standar PDF  `Print`  penampil, tanpa deklarasi  face-face yang didefinisikan standar
+
+% 1 1 0 14b02fabf539539c0729e5ac52de9a60
+
+@ 0 1 0 0d9b04873cd1112d0637e18bb170fbdd
++ ### Fon
+
+@ 0 6 0 166c7375d39c73b100cbc41eb494fc8a
++ Sebuah `Font` adalah face yang dipasangkan dengan penyediaan dalam cakupan untuk typeface-nya,
++ dalam sebuah medium: `Font in Web` untuk peramban, atau `Font in Print` untuk PDF. Itulah
++ satu-satunya bentuk fon yang diterima renderer. Ia hanya dapat dibuat di tempat sebuah
++ penyediaan berada dalam cakupan, sehingga dokumen tidak dapat menamai typeface yang tidak
++ dibawanya. Dan ia hanya dapat dibuat untuk face yang dijangkau penyediaan tersebut. Meminta
++ italic dari berkas yang hanya tegak, atau oldstyle numeral dari fon tanpa `onum`, adalah
++ `Font.Error` pada saat pemasangan, bukan rendering yang disintesis atau diam-diam diabaikan:
+
+% 2 1 0 07c0ae2491c31f3e12eae3a0619e37a3
+
+% 3 1 0 0e663ab9a6a3e2b811bbf7336a98fa5c
+
+% 4 1 0 07dc43d2d5ebec4001cb70df98f215f7
+
+% 0 1 0 11420e2d9610430e0b974703e2a09910
+
+% 0 1 0 19fc43e3d8184df012a078602dd4b0b0
+
+% 1 1 0 09c8b09b327284f514e2fca5f7e8f650
+
+@ 0 2 0 1ab724ce3b4f53c00fe14904bc055d65
++ Bila tipe yang diharapkan sudah menamai medium, seperti yang dilakukan field `font` dari sebuah
++ figure, `Font(face)` sudah cukup. Dokumen kemudian mengerjakan sisanya:
+
+% 2 1 0 00caa8a6a785628a01ad2c3671f97544
+
+@ 0 5 0 1e44f105d9a4d1e51b75f995afba61a7
++ column  Dokumen
++ column  Apa yang dilakukannya dengan fon-fonnya
++ row  SVG  menulis aturan `@font-face` untuk hurufnya ke dalam definisinya
++ row  stylesheet  memperoleh aturan-aturan itu melalui `Css.fontFace`
++ row  PDF  menyematkan berkas, atau menamai salah satu dari empat belas fon standarnya
+
+% 1 1 0 18be5e42853a462506d6e74fdd620acc
+
+@ 0 1 0 1c0755760617a13b1cba487a8c502042
++ ### Pemeriksaan saat kode dikompilasi
+
+@ 0 2 0 02dfa0ef019f355207489b72704f01aa
++ Berkas fon di classpath dapat diperiksa sebelum apa pun dijalankan. Penyediaan yang dibuat dari
++ resource classpath menyimpan path resource tersebut sebagai `Locus`-nya:
+
+% 2 1 0 1b5dcc4eea9aed971bbc9f224523dfa9
+
+% 0 1 0 1460ddc5c9f921c51716cc9f0e2f9d0b
+
+% 1 1 0 163bee94799195f6042bd621847d7db1
+
+% 0 1 0 050fdae1e4ca202e108898a80eabc864
+
+% 0 1 0 0d6947ede1c4862615f0a5bb3a0870d0
+
+% 1 1 0 1365c3dc533fc1291ddd53f18bfceed5
+
+@ 0 8 0 03212bdebf43229711e5c8e302b63721
++ Sementara itu, sebuah face mencatat apa yang diminta kode dalam tipenya. `inter.bold.italic`
++ memiliki ketebalan `700` dan kemiringan `"italic"` sebagai anggota tipe, dan
++ `.enabling(Face.Feature.OldstyleNumerals)` menambahkan `"onum"` ke fitur-fitur yang
++ dibutuhkannya. Ketika sebuah `Font` dibuat dari face dan penyediaan seperti itu, kompiler membaca
++ berkas, menurunkan jangkauannya persis seperti yang akan dilakukan pada waktu eksekusi, dan
++ menolak pemasangan dengan pesan yang sama bila berkas tidak dapat memasang face tersebut:
++ ketebalan yang tidak dimilikinya, italic yang tidak ada, fitur yang tidak diimplementasikan
++ tabel-tabelnya. Kesalahan itu kemudian menjadi galat kompilasi, dengan berkas dan permintaan yang
++ disebutkan, bukan fallback di peramban.
+
+@ 0 2 0 03676d3a8be6b6180eeabb22aed45d58
++ Hanya apa yang diketahui secara statis yang diperiksa secara statis. Selebihnya menyerahkan
++ pemeriksaan kepada pemasangan pada waktu eksekusi, yang selalu dijalankan:
+
+% 2 1 0 119aa96ccd8073031312939b3f997fc3
+
+@ 0 6 0 16a25886faf29ad607e9bbf50ccffc09
++ column  Diperiksa saat kode dikompilasi
++ column  Diperiksa hanya pada waktu eksekusi
++ row  ketebalan bernama, `inter.bold`  ketebalan yang dihitung, `inter.weighing(weight)`
++ row  fitur bernama, `Face.Feature.OldstyleNumerals`  fitur dari sebuah tag, `Face.Feature(t"ss03")`
++ row  face yang tipenya mencatat permintaannya  face yang dianotasi sebagai `Face of "Inter"` polos
++ row  penyediaan dari berkas classpath  penyediaan lainnya
+
+% 1 1 0 05d7bda3cc4501c2089cf797e1801ec4
+
+% 0 1 0 06542912d221f15b07ee5d9b67b05042
+
+@ 0 2 0 18cba5cb55b35ae51cac789842ec6517
++ Menyematkan seluruh fon untuk merender satu halaman teks itu boros, dan sering kali tidak
++ diizinkan. `subset` membangun fon TrueType baru yang hanya memuat glif-glif yang dibutuhkan oleh
++ sekumpulan karakter tertentu:
+
+% 2 1 0 151a6cab32dd27fc16aa9ea93470bd62
+
+% 0 1 0 0c030e5fd7e8f69e0e6cf05bf6dd27f5
+
+% 1 1 0 1e0288c008943af31acb9fb8d48da7cc
+
+@ 0 4 0 0cf204982328682a0d64ba4d7cb47438
++ Subsetting bukan sekadar mempertahankan glif-glif yang dipetakan dari sebuah teks. Glif komposit
++ dirakit dari glif lain, sehingga himpunan yang dipertahankan adalah closure transitif terhadap
++ komposisi. Himpunan itu dihitung dari outline glif itu sendiri, sehingga karakter beraksen
++ mempertahankan komponen-komponen pembentuknya.
+
+@ 0 5 0 1efba5096bc0255c0e04f220aaad98d4
++ Glif-glif juga tidak dinomori ulang. Glif yang dibuang mempertahankan nomornya, dan dibiarkan
++ dengan outline kosong alih-alih dihapus, sehingga pemetaan karakter, metrik, dan setiap rujukan
++ dari satu glif ke glif lain tetap valid tanpa penulisan ulang. Setiap tabel lain dibawa tanpa
++ perubahan. Hasilnya adalah berkas fon yang lengkap dan valid, termasuk checksum-nya, siap
++ disematkan dalam [PDF](pdf.md).
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 6 0 1314f48040956fac1182a96b96409f90
++ - [PDF](pdf.md) menyematkan fon dan subset-nya dalam dokumen.
++ - [SVG](svg.md) dan [CSS](css.md) membawa aturan `@font-face` untuk sebuah penyediaan.
++ - [Kuantitas](quantities.md) menjelaskan `em` yang menjadi satuan pengukuran teks.
++ - [Classpath](classpath.md) menjelaskan resource tempat fon dimuat.
++ - [Teks](text.md) menjelaskan teks yang lebarnya diukur.
++ - [Grafik](charts.md) mengukur labelnya dengan metrik sebuah fon.

@@ -1,0 +1,318 @@
+jiku 2 language
+
+@ 0 1 0 112e00a0bd848b011c4e0e445a493659
++ info   grafik SVG dari data bertipe: batang, garis, sebar, lingkaran, histogram, box plot, dan anulus
+
+@ 0 3 0 14ed8dab4fb7b56a1fd148363610777d
++     _Tasseomancy_ menggambar grafik sebagai nilai `Svg` savagery dari data bertipe, dengan
++     memisahkan empat keputusan yang biasanya dijalin pustaka grafik menjadi satu pemanggilan:
++     **bentuk** data, **jenis** grafik, **pencocokan** yang satu terhadap yang lain, dan **gaya**.
+
+@ 0 16 0 067dd5b85b1b7504178320a4b398acdc
++     - Bentuknya ada dalam tipe. `Series[x, y]` adalah serangkaian titik yang bernama; tipe
++       absisnya menentukan sumbu: `Text`, enum, atau `Chart.Category` bersifat `Categorical`,
++       sedangkan angka, `Duration`, `Instant`, atau `Quantity` apa pun bersifat `Continuous`.
++       `Samples[y]` adalah pengukuran mentah, `Chart.Estimate` adalah nilai beserta intervalnya,
++       `Noted` adalah nilai beserta catatannya, dan `Dag` dari node `Weighted` dan `Progressive`
++       adalah graf dependensi.
++     - Jenis adalah sebuah nilai — `Bars()`, `StackedBars()`, `Lines()`, `Scatter()`, `Pie()`,
++       `Histogram()`, `Boxes()`, atau `Annulus()` — dan `data.chart(kind)` hanya dapat
++       dikompilasi jika sebuah instans `Plottable` menyatakan bahwa jenis itu dapat menggambar
++       bentuk data: grafik lingkaran dari tiga seri atau garis melalui label kategori adalah galat
++       kompilasi.
++     - Pencocokan — rentang, transformasi, dan gradasi setiap sumbu — dipilih oleh sebuah
++       `Calibration` yang ditentukan menurut tipe nilai sumbu, dan dapat ditimpa oleh given dalam
++       cakupan, impor dari `calibrations`, atau argumen untuk jenis grafik. Hasilnya adalah
++       `Scale` atau `Bands`: data polos, dan itulah yang memungkinkan sebuah grafik mengetahui
++       apakah data baru masih muat pada sumbunya.
++     - Gaya adalah nilai `Chart.Style` — secara bawaan `Chart.Standard` — dengan satu metode
++       untuk setiap komponen yang digambar, sebuah `ChartPalette` berisi warna yang dinamai
++       menurut peran, dan sebuah `FontMetric` yang mengukur teks untuk tata letak.
+
+@ 0 3 0 0a7750f3b1455772047955d94e1ba081
++     Pasangan yang tidak cocok tidak dapat dikompilasi: seri kategoris tidak dapat menjadi
++     `Lines()`, koleksi seri tidak dapat menjadi `Pie()`, `Samples` tidak dapat menjadi `Bars()`,
++     dan `Dag` yang node-nodenya tidak memiliki `Weighted` atau `Progressive` tidak dapat menjadi
++     `Annulus()`.
+
+@ 0 1 0 1847d0c5bfa9bc0c15947b18505511cb
++ entry .Chart   data, sebuah jenis grafik, dan pencocokan yang satu terhadap yang lain, dapat direvisi saat data tiba
+
+@ 0 6 0 1917a3de2b6d1ec40d240e530bbf9c42
++       `Chart[data, form, fit, style]` menyimpan `#data`-nya, jenisnya (`#form`), `#fit` yang
++       dihitung jenis itu dari data, dan instans `Plottable` yang memasangkan keduanya. Grafik
++       dibuat melalui ekstensi `chart`, bukan secara langsung. Tipe pencocokannya adalah milik
++       jenis itu sendiri — `Bars.Fit` dengan `bands` dan `ordinate`, `Lines.Fit` dengan dua skala,
++       `Annulus.Fit[node]` dengan pita-pitanya — dan tipe gayanya adalah trait gaya milik jenis
++       itu, sehingga grafik batang ditampilkan terhadap `Bars.Style` dan grafik lingkaran
++       terhadap `Pie.Style`; `Chart.Standard` mengimplementasikan semuanya.
+
+@ 0 1 0 1e4303f19433f68b115e6be66e67bab5
++         label Titik di luar sumbu menggambar ulang grafik
+
+@ 0 9 0 072fce925d770d9e02e5a9a1c5d675b3
++   entry .Legend   letak legenda: `Hidden`, `Right`, atau `Bottom`
++       `Chart.Style#legend` memilih salah satunya. `Right` menumpuk contoh warna dan nama per seri
++       di samping plot, `Bottom` mengalirkannya di sepanjang bagian bawah dalam satu baris, dan
++       `Hidden` tidak menggambar legenda dan tidak menyediakan ruang untuknya. Anulus tidak
++       memiliki legenda apa pun pengaturannya.
++   entry .Axis   sumbu mana yang sedang digambar hook gaya kartesius: `Abscissa` atau `Ordinate`
++       Diteruskan ke `axisLine`, `tick`, `tickLabel`, `gridLine`, `axisTitle`, `arrowhead`,
++       `axisBreak`, dan `labelRoom` milik `Chart.Cartesian`, sehingga satu penimpaan dapat
++       memperlakukan sumbu horizontal secara berbeda dari sumbu vertikal.
++   entry .Anchoring   tempat sebuah deret teks ditempatkan, sebagaimana diputuskan penataan: titik dan perataan
+
+@ 0 15 0 0e114d9ac2ce61770c34d1142af355ed
++         `#point` jangkar sebuah label, beserta `Lettering.Anchor` dan `Lettering.Baseline` yang
++         meletakkan teks di sisi yang tepat dari titik itu. `Chart.Cartesian#tickLabel`,
++         `#pointLabel`, dan `Pie.Style#wedgeLabel` menerimanya: posisinya dipilih oleh cartouche,
++         karena sebuah label mungkin telah dipindahkan ke sisi lain titiknya, atau menjauh dari
++         titik itu dengan garis penunjuk, untuk menghindari tabrakan; sebuah gaya menggambar teks
++         di `at.point` dengan `at.anchor` dan `at.baseline`, sambil menerapkan transformasinya
++         sendiri pada titik itu.
++     entry .of   penambatan untuk `Caption.Position` cartouche yang telah ditempatkan
++         Teks di sebelah timur titiknya dimulai di sana dan dipusatkan secara vertikal padanya;
++         teks di sebelah barat berakhir di sana; teks di sebelah utara duduk di atasnya (garis
++         dasar alfabetis) dan teks di sebelah selatan menggantung darinya; tambatan diagonal
++         menggabungkan keduanya, dan `Center` berada di tengah dan di tengah.
++     entry #point   titik jangkar, dalam koordinat gambar
++     entry #anchor   `text-anchor`: apakah titik itu adalah awal, tengah, atau akhir teks
++     entry #baseline   `dominant-baseline`: garis glif mana yang terletak pada titik itu
++   entry .Style   yang dimiliki bersama setiap jenis grafik: kanvas, fon, legenda, dan cara komponen umum digambar
+
+@ 0 6 0 08009728091e87cd1d44b27ca0a1c242
++         Akar hierarki gaya. Sebuah jenis grafik menghitung geometri — letak sebuah label,
++         tinggi sebuah batang — dan memanggil metode gaya untuk setiap komponen, yang
++         mengembalikan `Figure` yang akan digambar; sebuah gaya menimpa metode yang ingin
++         digambarnya secara berbeda dan mewarisi sisanya. `Chart.Cartesian` menambahkan sumbu,
++         dan setiap jenis menambahkan trait-nya sendiri (`Bars.Style`, `Lines.Style`, `Pie.Style`,
++         …); `Chart.Standard` mengimplementasikan semuanya, dan merupakan bawaan objek pendamping,
++         sehingga grafik dapat ditampilkan tanpa gaya dalam cakupan.
+
+@ 0 31 0 1045ddff635d5cb31757e03525ed6e66
++     entry .standard   gaya bawaan tanpa impor: `Chart.Standard()`
++         Sebuah given objek pendamping, sehingga `Chart.Standard` apa pun (atau gaya lain) yang
++         diberikan dalam cakupan leksikal mengalahkannya.
++     entry #width   lebar gambar, dalam piksel
++     entry #height   tinggi gambar, dalam piksel
++     entry #inset   margin antara tepi gambar dan apa pun yang digambar, dalam piksel
++     entry #font   fon yang dipakai untuk setiap deret teks, sebuah `Font in Web`
++     entry #fontSize   ukuran huruf, dalam piksel, yang menjadi dasar jarak antarkomponen
++     entry #legend   letak legenda, sebuah `Chart.Legend`
++     entry #gap   satuan jarak antarkomponen: empat persepuluh ukuran fon
++     entry #fontStyle   CSS untuk deret teks dalam sebuah warna: `font-size` dan `fill`
++         Face itu sendiri tidak ada di sini; face adalah `font` milik teks. Sebuah penimpaan dapat
++         menambahkan properti, seperti letter-spacing atau ketebalan.
++     entry #lettering   menempatkan deret teks pada sebuah titik: setiap label, judul, dan entri legenda melewati ini
++         Membuat `Lettering` savagery pada posisi itu dengan jangkar, garis dasar, `#fontStyle`
++         dari warna, `#font` milik gaya, dan transformasi apa pun. Menimpanya mengubah gaya semua
++         teks grafik sekaligus; hook yang lebih spesifik (`tickLabel`, `legendLabel`, …)
++         memanggilnya.
++     entry #backdrop   figur di belakang segalanya: persegi panjang dalam warna latar belakang palet
++         Digambar pertama, sebagai bagian `backdrop`, sehingga teks palet gelap tidak ditempatkan
++         di atas putihnya halaman. Timpa untuk mengembalikan `Nil` bagi grafik transparan.
++     entry #legendLineHeight   tinggi satu entri legenda: 1,6 kali ukuran fon
++     entry #swatchSize   sisi contoh warna legenda: ukuran fon
++     entry #swatch   sampel warna di samping nama entri legenda: secara bawaan persegi yang terisi
++         Menerima sudut kiri atas contoh warna, warna seri, dan indeksnya, sehingga sebuah gaya
++         dapat menggambar sampel garis untuk satu seri dan kotak untuk seri lain.
++     entry #legendLabel   nama entri legenda, ditempatkan di sebelah kanan contoh warnanya
++     entry #leader   garis dari label yang harus menjauh dari titiknya kembali ke titik itu
++         Secara bawaan polyline bergores satu piksel. Catatan sebuah titik, atau persentase irisan
++         grafik lingkaran, dipindahkan menjauh dengan garis penunjuk bila setiap sisi titiknya
++         sudah terisi; timpa ini untuk mengubah gaya atau meniadakan garis itu.
++   entry .Cartesian   yang dimiliki bersama setiap grafik dengan absis dan ordinat: sumbu, grid, judul, penanda
+
+@ 0 5 0 1831b6ac69f488340d399a735a559cbd
++         Memperluas `Chart.Style` dengan komponen sumbu dan parameter tata letaknya. Posisi
++         diberikan dalam koordinat gambar; gaya menentukan bentuk, goresan, dan letak label
++         relatif terhadap tick-nya. `Bars.Style`, `Lines.Style`, `Scatter.Style`, `Boxes.Style`,
++         dan (melalui `Bars.Style`) `StackedBars.Style` dan `Histogram.Style` memperluasnya;
++         `Pie.Style` dan `Annulus.Style` tidak, karena tidak memiliki sumbu.
+
+@ 0 41 0 1e369dca35c1070506662ba30fa16bdc
++     entry #pitch   ruang yang dibutuhkan satu gradasi di sepanjang sumbu, dalam piksel: berapa banyak tick yang didapat sumbu
++         Sumbu sepanjang `L` diberi anggaran `L / pitch` gradasi; penggaris memilih langkah bulat
++         di dalamnya, dan absis yang labelnya masih akan bertumpang tindih diberi lebih sedikit.
++     entry #tickLength   seberapa jauh tick memanjang melewati garis sumbu, dalam piksel
++     entry #grid   apakah garis grid digambar pada gradasi mayor
++     entry #abscissaTitle   judul untuk absis, atau `Unset` untuk judul yang disediakan tipenya
++         Sumbu kuantitas diberi judul menurut dimensi dan satuannya, `distance / m`, dari tipenya;
++         judul yang diberikan di sini menggantikan nama tetapi mempertahankan satuan:
++         `tide height / m`.
++     entry #ordinateTitle   judul untuk ordinat, atau `Unset` untuk judul yang disediakan tipenya
++     entry #strokeWidth   lebar garis seri dan median box plot, dalam piksel
++     entry #markerRadius   jari-jari penanda sebuah titik, dalam piksel
++     entry #axisLine   garis sebuah sumbu, dari satu ujung ke ujung lainnya
++     entry #arrowhead   tanda di ujung jauh sebuah sumbu; secara bawaan tidak ada
++     entry #axisBreak   tanda di ujung asal sumbu linear yang rentangnya tidak mencakup nol; secara bawaan tidak ada
++         Hanya dipanggil untuk skala linear yang dimulai di atas nol atau berakhir di bawahnya,
++         yaitu kasus ketika pembaca mungkin mengira sumbu dimulai dari nol.
++     entry #gridLine   garis grid yang melintasi plot pada gradasi mayor, jika `#grid` diaktifkan
++     entry #tick   tanda tick pada sebuah gradasi: ke bawah dari absis, ke kiri dari ordinat
++         `major` bernilai false untuk gradasi minor tanpa label, seperti kelipatan `2`–`9` pada
++         sumbu logaritmik.
++     entry #tickLabel   label sebuah gradasi, pada penambatan yang dipilih penataan
++         Ditempatkan melewati tick-nya sejauh `tickLength + gap`: di bawah tick absis, di samping
++         tick ordinat. Label yang akan bertumpang tindih dengan tetangganya disembunyikan alih-alih
++         digambar. Penimpaan yang memutar atau memindahkan label juga harus menimpa `#labelRoom`,
++         agar tata letak menyediakan ruang yang tepat.
++     entry #labelRoom   ruang yang diambil tick dan label sebuah sumbu di luar garisnya, yang disediakan tata letak
++         Untuk absis, tick, celah, dan satu baris teks; untuk ordinat, tick, celah, dan label
++         terlebar sebagaimana diukur oleh `FontMetric` dalam cakupan.
++     entry #titleRoom   ruang yang diambil judul sumbu: 1,6 kali ukuran fon
++     entry #axisTitle   judul sebuah sumbu: di bawah bagian tengah absis, atau tegak di samping ordinat
++         Judul ordinat ditempatkan di tepi kiri gambar, diputar sembilan puluh derajat berlawanan
++         arah jarum jam terhadap jangkarnya.
++     entry #marker   tanda pada sebuah titik: lingkaran terisi berjari-jari `#markerRadius`
++         Menerima indeks seri, sehingga penanda dapat berbeda per seri.
++     entry #errorBar   batang dari batas bawah sebuah nilai hingga batas atasnya, dengan tutup
++         Digambar untuk sebuah `Estimate`: garis vertikal di antara `top` dan `bottom` serta tutup
++         horizontal dengan setengah lebar `cap` di setiap ujung, dalam warna sumbu palet.
++     entry #pointLabel   catatan yang dibawa nilai `Noted`, ditempatkan di samping penandanya
++         Secara bawaan di sebelah kanan, atau di sisi mana pun yang ditemukan penataan bebas dari
++         label, penanda, dan garis lain, pada `Chart.Anchoring` yang diberikan.
++   entry .Standard   gaya bawaan setiap jenis grafik, sebagai case class berisi parameter bernama
+
+@ 0 8 0 0891e807181f12b60920a4f6d3afeed6
++         Mengimplementasikan `Bars.Style`, `StackedBars.Style`, `Histogram.Style`, `Lines.Style`,
++         `Scatter.Style`, `Boxes.Style`, `Pie.Style`, dan `Annulus.Style` sekaligus, sehingga satu
++         nilai dalam cakupan memberi gaya pada grafik apa pun. Setiap parameter memiliki nilai
++         bawaan: `width = 640.0`, `height = 400.0`, `inset = 12.0`, `font = Web.sansSerifFont`,
++         `fontSize = 12.0`, `legend = Legend.Right`, `pitch = 60.0`, `tickLength = 5.0`,
++         `grid = true`, `abscissaTitle` dan `ordinateTitle` tidak ditetapkan, `strokeWidth = 2.0`,
++         `markerRadius = 3.5`, `markers = false`, `smoothing = 0.0`, `barGap = 0.25`,
++         `boxGap = 0.25`, `hole = 0.0`, `sectorGap = 2.0`, dan `bandGap = 2.0`. Tampilan komponen
++         apa pun adalah penimpaan pada subkelas anonim:
+
+@ 0 3 0 10c3baa4b9a2e622191ad31a5fe24c40
++         Helper yang menampilkan grafik harus menerima gaya sebagai parameter `using`; helper yang
++         tidak melakukannya diam-diam menampilkan grafik dengan bawaan objek pendamping.
++   entry .Drawing   grafik yang telah ditampilkan sebagai bagian-bagiannya, masing-masing di bawah identifier yang stabil, dalam urutan penggambaran
+
+@ 0 15 0 1a99d3afece48c15170f5b17c966e665
++         Hasil `Chart#drawing`: ukuran kanvas, definisi SVG apa pun, dan sebuah `Ledger` dari
++         `Svg.Id` ke `Figure` yang menyimpan `backdrop`, lalu (untuk grafik kartesius) `grid`,
++         `abscissa`, `ordinate`, `series-0`, `series-1`, … dan `legend`; grafik lingkaran memiliki
++         `wedges` dan `legend`; anulus memiliki `rank-0`, `rank-1`, …. Identifier itulah yang
++         dinamai `Chart.Revision.Replace`, dan masing-masing menjadi `id` dari sebuah `<g>` dalam
++         SVG.
++     entry .encodable   seluruh gambar sebagai satu `Svg`, sebagai `drawing.in[Svg]`
++     entry #width   lebar kanvas, dari gaya
++     entry #height   tinggi kanvas, dari gaya
++     entry #defs   definisi SVG yang dibutuhkan gambar; tidak ada untuk jenis-jenis standar
++     entry #parts   bagian-bagian menurut identifier, dalam urutan penggambaran
++   entry .encodable   grafik sebagai `Svg`, sebagai `chart.in[Svg]`, dengan komponen yang dimintanya
++       Memerlukan tipe gaya milik grafik itu sendiri (`Bars.Style` untuk grafik batang;
++       `Chart.Standard` memenuhi setiap jenis), sebuah `ChartPalette`, sebuah `FontMetric`, dan
++       sebuah `Arranger` dalam cakupan, yang semuanya memiliki bawaan objek pendamping.
++       `chart.in[Svg].in[Xml].show` adalah teks SVG-nya.
++   entry .Revision   apa yang berubah antara satu gambar grafik dan gambar berikutnya
+
+@ 0 22 0 10822a6e2ca5092f00d50d3d6b7bbd70
++         Dikembalikan oleh `Chart#revise`. `Redraw(svg)` membawa seluruh gambar baru, karena
++         sumbunya bergeser agar muat dengan data baru; `Replace(id, figure)` menamai satu bagian —
++         `series-0`, `legend`, `rank-1` — yang tampilannya berbeda, beserta figur yang
++         menggantikannya. Halaman yang memuat SVG itu hanya perlu mengganti sebuah elemen menurut
++         identifier-nya, atau seluruh elemen, sehingga sebuah grafik dapat terus diperbarui melalui
++         WebSocket dengan mengirim setiap revisi. Data yang tidak berubah menghasilkan list kosong.
++   entry #data   data yang menjadi asal grafik
++   entry #form   jenis grafik: nilai `Bars()`, `Lines()`, …, dengan kalibrasi eksplisit apa pun
++   entry #fit   pencocokan data terhadap jenis: tipe pencocokan milik jenis itu sendiri, dengan sumbunya terlihat
++       `chart.fit.ordinate.transform` pada grafik garis, `chart.fit.bands.categories` pada grafik
++       batang, `chart.fit.edges` pada histogram, `chart.fit.total` pada grafik lingkaran.
++   entry #plottable   instans `Plottable` yang memasangkan data dengan jenis
++   entry #drawing   menampilkan grafik sebagai `Chart.Drawing`: bagian-bagiannya di bawah identifier-nya
++       Memerlukan gaya jenis itu, sebuah `ChartPalette`, sebuah `FontMetric`, dan sebuah
++       `Arranger`, seperti `.encodable`. Gambar dihitung ulang pada setiap pemanggilan.
++   entry #revise   grafik berikutnya untuk data baru, dengan list apa yang berubah pada halaman
++       Jika `accommodates` milik `Plottable` menyatakan bahwa pencocokan saat ini masih memuat
++       data baru, pencocokan dipertahankan — sumbunya tetap diam — dan setiap bagian yang
++       tampilannya berbeda menjadi `Chart.Revision.Replace`; jika tidak, data disesuaikan ulang
++       dan satu-satunya revisi adalah `Chart.Revision.Redraw` dari SVG baru. Data baru harus
++       bertipe sama: grafik `Series[Double, Double]` direvisi dengan seri lain semacam itu,
++       biasanya `chart.data.add(point)`.
+
+@ 0 1 0 1844bc0d0f85efd5082ba8eb1b1342c4
++ entry .Plottable   kecocokan sebuah bentuk data dengan sebuah jenis grafik, dan apa yang dibutuhkan untuk menggambarnya
+
+@ 0 9 0 1c28ec2691d0d19507526a5acda9efaa
++       `data is Plottable in form to fit by style` hanya ada jika jenis itu dapat menggambar
++       datanya: grafik lingkaran memerlukan satu seri kategoris, garis memerlukan sumbu numerik,
++       anulus memerlukan `Dag` dari node berbobot dan progresif. Jenisnya adalah `Form`,
++       pencocokannya adalah `Result` (sehingga pencocokan grafik adalah milik jenis itu sendiri,
++       dengan sumbunya terlihat), dan gayanya adalah `Operand`, yang dibatasi oleh `Chart.Style`.
++       Instans-instans standar berada di objek pendamping setiap jenis — `Bars.series`,
++       `Bars.traversable`, `Lines.series`, `Histogram.samples`, `Annulus.dag`, … — sehingga
++       instans itu ditemukan tanpa impor; instans `traversable` mencakup koleksi apa pun dari seri
++       atau sampel (sebuah `List`, `Set`, atau `Sequence`), dengan bukti penelusurannya di-resolve
++       sebelum typeclass tipe elemennya.
+
+@ 0 3 0 169e240487b4d1361b0f5b63a714220f
++       Jenis grafik baru adalah nilai baru dengan instans-instans untuk bentuk yang dapat
++       digambarnya; tidak ada yang lain yang berubah. `#draw` sebuah instans menerima gaya jenis
++       itu, sebuah `ChartPalette`, sebuah `FontMetric`, dan sebuah `Arranger`.
+
+@ 0 8 0 10d090d5a3debda7022c250b95d296cc
++   entry #fit   memilih sumbu dari data: `Result`, misalnya `Lines.Fit`
++   entry #accommodates   apakah sebuah pencocokan masih memuat data baru, sehingga revisi dapat mengganti satu bagian
++       Untuk jenis kartesius, setiap posisi dan interval berada di dalam skala dan setiap kategori
++       adalah pita yang dikenal; untuk grafik lingkaran, kategorinya tidak berubah; untuk anulus,
++       bentuk dan bobot grafnya tidak berubah.
++   entry #draw   menampilkan data terhadap sebuah pencocokan sebagai `Chart.Drawing`
++       Menerima gaya (`Operand`), sebuah `ChartPalette`, sebuah `FontMetric`, dan sebuah
++       `Arranger` sebagai nilai kontekstual.
+
+@ 0 4 0 1bdbb9d5ce2db9910b3f17d117999156
++ entry .Weighted   bentangan sebuah node anulus: bagiannya atas sudut peringkatnya dan atas ketebalan pita
++     `node is Weighted` memberikan `weight(node): Double`. Dalam `Annulus`, sektor sebuah node
++     menyapu bagian dari putaran pitanya yang sebanding dengan bobotnya terhadap total
++     peringkat, dan sebuah pita setebal bagian peringkatnya atas bobot seluruh graf. Bobot
++     negatif dihitung sebagai nol.
+
+@ 0 5 0 124bcb22acae8dcd16f6400eea87d86d
++ entry .Progressive   sejauh mana sebuah node anulus telah maju, dari 0 (belum dimulai) hingga 1 (selesai)
++     `node is Progressive` memberikan `completion(node): Double`, dipangkas ke `[0, 1]` saat
++     digambar. Sebuah node membawa kemajuannya sendiri, sehingga anulus direvisi seperti grafik
++     lain, dengan `Dag` baru berbentuk sama yang node-nodenya telah maju lebih jauh, dan hanya
++     pita yang sektornya terisi lebih jauh yang diganti.
+
+% 0 1 0 054d3f904bd128ce022edacb2a896287
+
+@ 0 1 0 12f074268f4e474211e04fa1a4fdb787
++ entry .Annulus   graf dependensi sebagai pita-pita konsentris: satu per peringkat, setiap node sebuah sektor yang terisi sejauh kelengkapannya
+
+@ 0 10 0 1d16274da5ae74870b75e0bde129fae8
++       Jenis grafik untuk `Dag[node]` dari acyclicity yang node-nodenya bersifat `Weighted` dan
++       `Progressive`, dengan sebuah `Ranking` dalam cakupan (bawaan objek pendamping acyclicity;
++       `import rankings.balancedRanking` menggambar setiap node sedekat mungkin dengan
++       dependennya). Node-node yang tidak bergantung pada apa pun membentuk pita terdalam, dan
++       setiap pita berikutnya berisi node-node satu peringkat lebih ke luar, sehingga sebuah build
++       terisi dari pusat ke luar. Sektor sebuah node menyapu sudut yang sebanding dengan bobotnya
++       dalam peringkatnya, diurutkan sehingga sektor itu berada di atas dependensi yang
++       menariknya, dan sebuah pita setebal bagian peringkatnya atas total bobot. Sektor terisi
++       searah jarum jam sejauh kelengkapan node, dengan sisanya dalam rona redup; warnanya adalah
++       warna pertama palet yang diberi bayangan menurut letak sektor. Anulus tidak memiliki label,
++       sumbu, ataupun legenda.
+
+% 0 2 0 14e9c2ce8abadbba09354805377d870d
+
+% 0 1 0 192dfaa53893ba201815a4fa9a1268c7
+
+@ 0 3 0 0c218c9188a3bb0711c8d394d44717cf
++         Kelengkapan tidak ada di sini; kelengkapan dibaca dari node pada setiap penggambaran.
++     entry #bands   pita-pitanya, yang terdalam lebih dulu
++   entry .Style   komponen anulus: bagian selesai dan sisa setiap sektor, serta nat
+
+@ 0 11 0 0c3ca24d87538fed06175a0f6738d39a
++         Memperluas `Chart.Style`. `Chart.Standard` menyediakan `hole`, `sectorGap`, dan `bandGap`.
++     entry #hole   pecahan jari-jari yang dilubangi dari pusat, dipakai bersama `Pie.Style`
++     entry #sectorGap   lebar nat dalam piksel di antara sektor-sektor yang bertetangga
++     entry #bandGap   lebar nat dalam piksel di antara pita-pita yang bertetangga
++     entry #shade   warna sebuah sektor menurut posisinya, dari warna pertama palet
++         `x` dan `y` berjalan dari -1 di kiri atau bawah anulus hingga 1 di kanan atau atas: rona
++         berputar tiga puluh derajat dari kiri ke kanan, dan dari bawah ke atas warna berubah dari
++         seperlima lebih gelap, melalui rona murni, hingga seperlima lebih terang.
++     entry #sector   bagian selesai dari sektor sebuah node, dari operasi path-nya: `sector-N`
++     entry #remainder   bagian yang belum selesai, dalam rona redup: `sector-N-rest`
++   entry .dag   sebuah `Dag` dari node berbobot dan progresif dapat digambar sebagai anulus, jika diberi sebuah `Ranking`

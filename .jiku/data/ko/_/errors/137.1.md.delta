@@ -1,0 +1,57 @@
+jiku 2 language
+
+% 0 1 0 0896b3e432e43868016b187b992b8560
+
+@ 0 1 0 003ee888ec08263f08929c2470e8ff54
++ 컴파일 결과를 아티팩트로 링크하는 데 실패했을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 3 0 1f96c98d564e7a4c163d65495a1188d5
++ 링크는 컴파일 결과물을 실행 가능한 JAR, JavaScript 번들, 네이티브 바이너리, Android
++ 패키지로 바꿉니다. 이 오류는 링커가 비정상적으로 종료된 경우와, 각 아티팩트가 부과하는
++ 진입점 요건을 다룹니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 1b34c4acdb932e331c202c33129a73fb
+
+@ 0 1 0 0e2b75042b553d2f099706bbd4809ed6
++ **예.** `[↯/s.137.1.1] the linker terminated abnormally`
+
+% 0 1 0 06e3b1f5269154f61e4b29827109e8b8
+
+@ 0 1 0 1135ea839ca27da10de3d744ab79ef89
++ **예.** `[↯/s.137.1.3] the artifact requires exactly one entry point`
+
+% 0 1 0 107cf66714a8f8d90dfda3013d2df95b
+
+@ 0 1 0 1bfdee007947a48104a27e138920b644
++ **예.** `[↯/s.137.1.4] an executable JAR permits at most one entry point`
+
+% 0 1 0 19e635ab50142bad138c841c394f83d8
+
+@ 0 1 0 1e5203bfb7b4d220088ee8a20462d306
++ **예.** `[↯/s.137.1.11] compilation failed with 2 errors`
+
+@ 0 1 0 1cd2aaa8f18f78d71024b8d645de18f1
++ 사유는 컴파일러가 보고한 모든 진단을 `notices`로 담고 있습니다.
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 해결 방법
+
+@ 0 3 0 135d53f731e3c25f1c1d8964dabd377c
++ 실행 가능한 JAR는 진입점을 최대 하나만 허용하고, 네이티브 실행 파일은 정확히 하나를
++ 요구합니다. 사유는 어느 규칙을 어겼는지 알려 줍니다. 비정상적으로 종료된 링커는 그 스택
++ 트레이스를 담고 있습니다.
+
+@ 0 1 0 0b71e6280b1370aa1e108b1a528a55e4
++ > 이 오류는 이전에 `↯/s.137.3` 코드를 썼는데, 이는 `CompilerError`와 충돌했습니다.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 08f656e7909104d21223f6c6075ad419
++ - 소스: `lib/anthology/src/core/anthology.Link.scala`

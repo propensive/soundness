@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 6 0 0c2cdbbf08fea4c314498efd3a0a5b4e
++     _Superlunary_는 Scala의 스테이징을 일반화하여, 인용된 코드(`'{…}`)가 같은 프로그램의
++     다음 단계가 아니라 다른 *환경*에서 실행되게 합니다. `Rig`는 컴파일된 코드를 어떻게 배포하고
++     호출할지를 말합니다. 그 `dispatch` 메서드는 인용된 블록을 받아, 둘러싼 스코프의 값들을
++     스플라이스해 넣고, 런타임에 블록을 컴파일하며(호출 지점과 트리마다 한 번), 그것을 보내고,
++     실행하고, 그 답을 다시 가져옵니다. 경계를 넘는 값들은 `Stageable`이 인코딩합니다. `Jvm`
++     리그에서는 JSON으로, `Isolation`에서는 `Pojo` 트리로 인코딩합니다.
+
+@ 0 5 0 009a1749fa0073ef03eecee88aa41960
++     `${…}`로 스플라이스된 값은 `embeddings.automaticEmbedding`에 의해 `Expr`로 변환되며, 이는
++     이름으로 임포트합니다. `import soundness.*`는 given을 임포트하지 않기 때문입니다.
++     디스패치에는 스코프에 `System`과 `TemporaryDirectory`도 필요하며, `Compiler.Error`(스테이징된
++     코드가 컴파일되지 않음)와 `Rig.Error`(마셜링, 스테이징, 호출 중 어느 것을 할 수 없었음)를
++     제기합니다.
+
+@ 0 7 0 192c0d8f77e100760e59378b1963d2e4
++         오류 `↯/s.121.1`: _failed to perform a remote operation because `reason`_. 이것은
++         스테이징된 코드 자체가 아니라 그 주변의 마셜링과 배포의 실패입니다. 컴파일되지 않는
++         스테이징된 블록은 대신 `Compiler.Error`를 제기합니다. 사유는 `Rig.Error.Reason`의
++         케이스 중 하나입니다.
++     entry #reason   원격 연산이 실패한 이유
++     entry .Reason   원격 연산이 실패한 이유: 직렬화, 역직렬화, 스테이징, 호출
++         열거형이며, 각 케이스에는 오류 코드를 완성하는 번호가 있습니다.

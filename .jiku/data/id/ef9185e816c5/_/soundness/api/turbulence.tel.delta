@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 4 0 0337e43960347e361518e70d51a96f82
++ entry .drop   membuang sejumlah byte dari depan sebuah `Chain[Data]`
++     `chain.drop(bytes)` menerima hitungan `Memory`, bukan hitungan chunk: chunk-chunk utuh di
++     dalam hitungan itu dilewati dan chunk yang melintasi batas dipotong, sehingga hasilnya
++     adalah byte yang sama yang di-chunk ulang pada batas itu. Malas.
+
+@ 0 4 0 14db9adb7100739f11e814f080bd5536
++ entry .take   mempertahankan sejumlah byte dari depan sebuah `Chain[Data]`
++     `chain.take(bytes)` menerima hitungan `Memory`: chunk-chunk di dalam hitungan itu
++     dipertahankan utuh dan chunk yang melintasi batas dipotong, sehingga hasilnya memuat tepat
++     `bytes` byte (atau kurang, bila chain-nya lebih pendek). Malas.
+
+@ 0 1 0 023cb40c604f05f60d726080cff7a553
++ entry .Truncation   `zephyrine.Truncation`, diekspor ulang: galat yang dimunculkan sebuah stream ketika terpotong sebelum waktunya
+
+@ 0 6 0 1f830319e961b31b164c552f3e9b1c1d
++       `Truncation.Error(total)` adalah galat `↯/s.60.1`, _the stream was cut prematurely after `total`_,
++       dengan `total` adalah `Memory` yang telah dikirimkan sebelum pemotongan. Pull sebuah
++       `Spring` dan given `Streamable` untuk sumber JDK dibatalkan dengannya melalui sebuah
++       `Tactic`; given `Writable` dan `Sink` untuk target JDK memunculkannya (`raise`) melalui
++       sebuah `Emit`, karena penulis hanya melaporkan pemotongan dan tidak pernah membatalkan.
++       Tipe ini berada di zephyrine, di samping `Stream` dan `Spring`; ekspor ini membuat
++       `import turbulence.*` tetap memadai bagi modul yang menyebut namanya.

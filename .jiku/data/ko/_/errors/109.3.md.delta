@@ -1,0 +1,49 @@
+jiku 2 language
+
+% 0 1 0 0bce2f7b5838d1170aee00a2af4f94e3
+
+@ 0 1 0 0bfb679f9dbfa11712bb259b8a1897be
++ Exoskeleton이 명령줄 애플리케이션을 설치할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 5 0 0f60ddc061c87920185f899450e67b9a
++ Exoskeleton의 설치 프로그램은 셸 자동 완성 파일과 런처 파일을 사용자 환경에 씁니다. 이 오류는
++ 탐색 단계(어디에 쓸지 알아내는 단계)나 I/O 단계(실제로 쓰는 단계)에서 생긴 실패를
++ 보고합니다. 메시지는 `the installation failed because
++ $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 168e1f1fb6dbf43300a9ddd1d7e5e513
+
+@ 0 3 0 05d1e0598770261e00122cc642a56416
++ 설치 프로그램이 환경에 대한 충분한 정보를 모을 수 없었습니다. 예를 들어 필요한 환경 변수나
++ 셸 설정 파일이 없습니다.
+
+@ 0 1 0 0945954da965167410505a272eccfb45
++ **예시.** `[↯/s.109.3.1] the installation failed because it was not possible to get enough information about the install environment`
+
+@ 0 3 0 132610e500e85f91083a325d098b41ad
++ **해결 방법.** 예상하는 변수와 설정 파일이 갖춰진 환경에서 설치 프로그램을 실행하십시오.
++ 지원되는 환경은 문서를 참고하십시오.
+
+% 0 1 0 1000f20a954ee16415a6d1cbf885bacf
+
+@ 0 1 0 0ff515532e84277511eda9a1651e17eb
++ 설치 파일 중 하나를 쓰는 동안 I/O 오류가 발생했습니다.
+
+@ 0 1 0 04aef35cde3027aa059f92bebe85661d
++ **예시.** `[↯/s.109.3.2] the installation failed because an I/O error occurred when trying to write an installation file`
+
+@ 0 2 0 1de6b9de53e9ccae0643961730c75902
++ **해결 방법.** 대상 위치의 파일 시스템 권한과 여유 공간을 확인하십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 2 0 0ba58c02050968b61af7168a4d7259d1
++ - 소스: `lib/exoskeleton/src/core/exoskeleton.Install.scala`
++ - `↯/s.109.1` — tmux 런처를 실행할 수 없음

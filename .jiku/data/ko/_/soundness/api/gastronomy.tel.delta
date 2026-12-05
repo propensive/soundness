@@ -1,0 +1,1415 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0f3d23bc3a26a1d40d64c83ab97e4fea
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1100799f5b35796d062bdee50e0e4861
++ info   해싱: 임의의 값이나 스트림의 다이제스트, 알고리즘은 타입으로, 약한 선택은 허가 뒤에
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 1de776c63c6e09a90d801d9fec09fb6b
++     _Gastronomy_는 다이제스트를 계산합니다. 알고리즘은 **타입**(`Sha2[256]`, `Sha1`, `Md5`,
++     `Blake3`, `Murmur3`, 또는 corpuscular의 체크섬 `Crc32`, `Crc64`, `Adler32`)이므로
++     `Digest in Sha2[256]`이 `Digest in Md5`로 오인될 수 없으며, 알고리즘 이름의 오타는
++     `NoSuchAlgorithmException`이 아니라 컴파일 오류가 됩니다. `Digestible` 인스턴스가 있는
++     모든 값은 `digest`로 직접 해싱됩니다. 기본형, `Text`, `Data`, 컬렉션, 그리고 필드로부터
++     인스턴스가 파생되는 모든 case 클래스와 열거형이 그렇습니다. 스트림, 파일, 디렉터리는
++     `Checksummable`을 통해 `checksum`으로 흐르는 대로 제한된 메모리 안에서 해싱됩니다.
+
+% 2 1 0 048bb6badde73d1a0dafa7ecd7a4c3b0
+
+% 3 1 0 1491a9b2665b5b6e18b0027a156eba86
+
+% 0 1 0 09583daf6313cc2613f1f3df627c02f3
+
+% 0 1 0 1a94ea18d9ba3afe12b51cc7d574e969
+
+% 0 1 0 14be6cbd3a3feeb513077878dd31b0ce
+
+% 0 1 0 1d9905fd838e79f3131fb9996f7bc636
+
+% 0 1 0 18ee8e1ba585b2ee198a70721d374a1a
+
+% 0 1 0 10e19cb57185554a1aac0c32c267213a
+
+% 1 1 0 0c7a6d8677fbdbf3117ceb8035b6fb99
+
+@ 0 2 0 01febbd81f600f7009d3789851599500
++     세 가지 결정은 항상 명시적이며, 각각 이름으로 하는 임포트입니다(와일드카드 임포트는
++     given을 임포트하지 않으므로 `import soundness.*`는 이 중 어느 것도 가져오지 않습니다):
+
+@ 0 18 0 07e8e28c850081740a5a8b004eb4d49e
++     - **프로바이더.** `Hashing` 프로바이더가 각 알고리즘의 구현을 제공하며, `providers`
++       패키지에서 선택합니다. `providers.javaBaseProvider`는 JDK의 `MessageDigest`와
++       `java.util.zip`이고(JVM 밖에서는 Soundness 프로바이더가 쓰는 것과 같은 순수 Scala
++       코드이므로, 임포트가 모든 플랫폼에서 똑같이 읽힙니다), `providers.soundnessProvider`는
++       순수 Scala `SoundnessHashing`으로, `Blake3`, `Murmur3`, `Crc64`의 유일한 출처입니다.
++       각 알고리즘의 `Hash` given은 그 알고리즘의 메서드를 가진 프로바이더를 구조적으로
++       요구하므로, JDK 프로바이더만 있을 때 `digest[Blake3]`는 런타임 실패가 아니라 빠진
++       `Hash in Blake3`를 지목하는 컴파일 오류입니다. 두 프로바이더를 모두 임포트해도
++       괜찮으며, 그러면 어휘적으로 임포트된 `SoundnessHashing`이 모든 알고리즘을 담당합니다.
++     - **허가.** MD5와 SHA-1은 깨졌고, 체크섬과 `Murmur3`는 애초에 암호학적이지 않으므로
++       `digest[Md5]`에는 `cryptoPermits.permitDisallowedCrypto`(SHA-1만이라면
++       `permitDeprecatedCrypto`)가, `digest[Crc32]`에는
++       `cryptoPermits.permitNonCryptographicHashes`가 필요합니다. 허가는 소거된 `Permit`
++       증거로, `HashWeakness`로 해석됩니다. SHA-2와 BLAKE3는 `Concession.Acceptable`이므로
++       허가가 필요 없습니다.
++     - **알파벳.** `Digest`는 바이트이며, `alphabets` 임포트 아래에서 monotonous의
++       `serialize[Hex]`나 `serialize[Base64]`로 렌더링합니다. `show`는 스코프에 있는
++       `Alphabet[Base64]` 아래에서 Base64로 렌더링하며, `inspect`는 항상 `ᴰ` 접미사가 붙은
++       소문자 16진수입니다.
+
+@ 0 2 0 07f41b4fc1b47f7013918948f97a57d6
++     알고리즘을 말하는 데는 `Digest in algorithm` 타입으로 충분한 경우가 많습니다.
++     `Digest in Sha2[256]`으로 선언한 필드는 타입 인자 없이도 `payload.digest`가 무엇을
++     계산할지 정합니다.
+
+@ 0 8 0 03c3abadeb68629b1cb0552fc78a985a
++     다이제스트 외에도 이 라이브러리는 공유되는 **암호 허가 어휘**(`Concession`,
++     `Permit`, `ProcessingPermit`, `cryptoPermits` 패키지)를 담고 있습니다. enigmatic(암호,
++     HMAC, 서명)과 telekinesis(TLS)도 이것으로 제한하므로, `cryptoPermits.permitDisallowedCrypto`
++     같은 임포트 하나가 약한 해시와 약한 암호를 똑같이 다룹니다. 또한 enigmatic의 서명
++     암호가 구현하는 `Signing` 인터페이스, enigmatic의 `hmac[Sha2[256]](key)`가 쓰는 JCE
++     이름인 `Hash#hmacName`, 64비트 값에 대한 Feistel 네트워크인 `Feistel`, 그리고
++     `multihash` 컴포넌트에는 multiformats 명세의 자기 기술적 `Multihash` 봉투와 각
++     알고리즘을 등록된 코드에 대응시키는 `Multicodec`이 있습니다.
+
+@ 0 1 0 1f1beb75a79fadfc050c016179f3bca2
++     컴포넌트:
+
+@ 0 6 0 060ee34620ff8345071a0d3bba6cde53
++     - `gastronomy.core`: multihash를 제외한 위의 모든 것. JVM, Scala.js, Scala Native용으로
++       컴파일됩니다. BLAKE3, MurmurHash3, MD5, SHA-1, SHA-2는 순수 Scala이고, 체크섬은
++       corpuscular의 누산기입니다. JVM에서 `JavaBaseHashing`은 `MessageDigest`와
++       `java.util.zip`을 기반으로 하며, 다른 플랫폼에서는 같은 객체가 `SoundnessHashing`으로
++       전달하므로 프로바이더 선택은 어디서나 같은 소스입니다.
++     - `gastronomy.multihash`: 내용 주소 지정을 하는 호출자를 위한 `Multihash`와 `Multicodec`.
+
+@ 0 3 0 1bed0f6db3886bfa051336d655320582
++     모든 것이 `soundness` 우산 패키지로 내보내지며, `providers`와 `cryptoPermits` 선택
++     패키지는 우산 패키지의 같은 이름 패키지와 병합되므로, 사용자는 `import soundness.*`를
++     쓰고 나서 프로바이더와 필요한 허가를 이름으로 임포트합니다.
+
+% 0 1 0 1c6c9050beb10c0e049a8d11818fd40d
+
+% 0 1 0 18be7dab9dfafae60f304bb88a4a8a6a
+
+% 0 1 0 1800103d6e0e645e0678f732d821d7eb
+
+% 0 1 0 0e3c4b276c2978580f1782149071fdb6
+
+% 0 1 0 09fc521befbfb88712b00211704e1b65
+
+% 0 1 0 0a862621e96b74fa088e671ee11b9c8c
+
+% 0 1 0 1565a220b779649719d0d91fe2f6a950
+
+% 0 1 0 066a5dfac6ef62110cc5cc654f53465f
+
+@ 0 1 0 1222386a5372efba1d67e1132bbaa122
++ entry .digest   임의의 `Digestible` 값의 다이제스트, 타입으로 지정한 알고리즘으로
+
+% 1 1 0 18f062cace8eeffd189994558c6b3813
+
+@ 0 7 0 1f7e4ae32540d25806f7731d50229cb5
++       `value.digest[Sha2[256]]`는 값의 `Digestible` 인스턴스가 정의하는 대로 값의 바이트를
++       그 알고리즘의 새 `Digestion`에 공급하고, 결과를 `Digest in
++       Sha2[256]`으로 반환합니다. `Hash in algorithm`(각 알고리즘의 컴패니언이 스코프에 있는
++       `Hashing` 프로바이더로부터 파생하므로, `import providers.javaBaseProvider`나
++       `providers.soundnessProvider`가 필요함)과 소거된 `Permit[HashWeakness[algorithm]]`이
++       필요하며, 후자는 SHA-2와 BLAKE3에서는 항상 사용할 수 있고 MD5, SHA-1, 체크섬,
++       MurmurHash3에서는 `cryptoPermits`에서 임포트해야 합니다.
+
+@ 0 2 0 0662c9694dc664601274f0666afe173c
++       기대 타입이 알고리즘을 지정하면 타입 인자는 추론에 맡길 수 있으며, 이는 데이터
++       모델에서 흔한 형태입니다:
+
+% 2 1 0 039422bc6c1611580e6ffb2873b30c30
+
+% 3 1 0 127f6535fea7a640076c7522644e2234
+
+% 4 1 0 1c9a9637db29b90d17ae4684dca1f6f8
+
+% 0 1 0 017595c65d7b1f3e03d6a341debdaf7d
+
+% 0 1 0 12e51cd9c719d4760cf522efab9a099a
+
+% 0 1 0 1e8d12137ea7e09d0631d0794c4c3ecd
+
+% 1 1 0 0d69d29901408d9219be1bab0cb7b9b5
+
+@ 0 3 0 02d33e4ee126d64402cdcdcda889942f
++       같은 바이트를 각 알고리즘으로 다이제스트한 것과 각각에 필요한 임포트입니다. SHA-256은
++       프로바이더만 필요하고, SHA-1은 사용 중단되었으므로 허가가 필요하며, MD5는 금지되었으므로
++       더 넓은 허가가 필요하고, BLAKE3는 JDK에 없으므로 Soundness 프로바이더가 필요합니다:
+
+% 2 1 0 0fb561c485b8ed9a00ae42d62f383bb3
+
+% 0 1 0 0682180745758ffa02c5398259339c13
+
+% 1 1 0 02fcbc0ce2931023149697c071545525
+
+% 2 1 0 19f5ec89c68cd4ea1a99069bc5d935f9
+
+% 3 1 0 102aef6f796634970f68e7305ff82488
+
+% 0 1 0 15f3586e9477dd86192c9dd458a3bb19
+
+% 0 1 0 06bbd88dad10c484171770afc19467b0
+
+% 0 1 0 1d4ef2d9dd260e4716deab642b0ac558
+
+% 1 1 0 0b0f1c3a656b14110017d925b1fa08c8
+
+% 2 1 0 1174d950811fe9f71caa419775342927
+
+% 3 1 0 1a72d870d9605298002192c449cd192a
+
+% 0 1 0 1a71d33236587ff616d14ca261ea120b
+
+% 0 1 0 10993d5d46bc51bf0b168bd30494e798
+
+% 0 1 0 14abc023303b2a6a176ffa83b7cd9263
+
+% 0 1 0 0508b479775ade1c01e9dad42d2b544d
+
+% 1 1 0 19c6a2a98f32f3ab18c851fd6ae29f21
+
+% 2 1 0 1fc3e145d5da878615813c97b5317119
+
+% 3 1 0 1235fd71a813180f046f45ca980423b7
+
+% 0 1 0 116b9db17840920a1715d3d9ff31a35a
+
+% 0 1 0 1ae4a173b47a330c1e3b500b3efb78c6
+
+% 0 1 0 0a18327f5a6b1bb70c4acea9af41ead0
+
+% 0 1 0 1bc537a9038cb2b00f8f6cbba22f68bd
+
+% 1 1 0 113a1a14bfa2e4831a55662891e5dd8e
+
+% 0 1 0 19a2adf273afd6130d5ecbf89a9a9be9
+
+% 1 1 0 1698e130973478c71f0cb912ebdbfd50
+
+% 0 1 0 046d7243f9cd88f71fbe36d37e66f54f
+
+% 1 1 0 1cb863ff25cb531c158c74c3ed957597
+
+% 2 1 0 1068d97d65062845192f2603809ef5f5
+
+@ 0 3 0 060877febbe2aa3b15795d62a7e79065
++       값은 통째로 다이제스트됩니다. `checksum`은 값 *뒤에* 있는 것(스트림의 청크, 파일의
++       내용)을 붙잡아 두지 않고 다이제스트하며, `Digester`는 여러 값을 하나의 누산기로
++       다이제스트합니다. 허가가 없으면 컴파일 오류는 _this operation uses a
+
+% 0 1 0 05d6e0539c68a4451f34f0d123ccd128
+
+@ 0 1 0 18e87b4e4d15b1e11237da60b5244a26
++       matching permit …_이고, 프로바이더가 없으면 빠진 `Hash in algorithm`을 지목합니다.
+
+% 0 1 0 1bfd08a97d6c85bf0e07f22b607f4604
+
+% 1 1 0 0545231e274d711e1cd9db3a95875c32
+
+% 1 1 0 1c2351c4df4557091c3ca56d49f847b5
+
+% 1 1 0 1b6428ef5f8c76d608658343eef23aa5
+
+% 1 1 0 0ab1c74377b2f3060c372ed3fc894dbe
+
+@ 0 1 0 1d489b9219ac2ddd0c17e6570a5c6876
++ entry .checksum   값 뒤에 있는 내용의 다이제스트: 스트림의 바이트, 파일, 디렉터리
+
+% 1 1 0 0b63c3f3f579a3951c50f9451349c545
+
+@ 0 8 0 120477d95399690f1a042a13d2bda078
++       `source.checksum[Sha2[256]]`는 소스의 `Checksummable` 인스턴스가 공급하는 것을
++       다이제스트하고 `Digest in
++       Sha2[256]`을 반환합니다. 임의의 `Streamable by Data over Credit` 소스라면 그
++       스트림의 모든 청크를 순서대로, 윈도 단위로 소진하여 제한된 메모리 안에서 계산하고,
++       galilei의 `Path`라면 파일의 바이트나 디렉터리의 일반 파일들입니다. `digest`와
++       똑같이, 스코프의 프로바이더가 제공하는 `Hash in algorithm`과 소거된
++       `Permit[HashWeakness[algorithm]]`이 필요합니다. `Digestion`이 윈도 경계를 넘어 부분
++       블록을 전달하므로, 결과는 청크가 어떤 크기로 도착하든(한 바이트씩이라도) 같습니다.
+
+% 2 1 0 1766a9175c911e6f041392b409103364
+
+% 3 1 0 0bc6d47b7ca5f2b10a6a9327cc077bed
+
+% 4 1 0 1fe724334ac59c4f0748f46f8c70bed5
+
+% 5 1 0 0744cecd42c543c00e7d53e4f7304bb6
+
+% 0 1 0 0f556ea5641fbdef00cfebd6e16b99ad
+
+% 0 1 0 0c4b4fa434f617691edb7732565c0853
+
+% 1 1 0 05065f892194121211b244b133178ceb
+
+% 1 1 0 19e446626bc2190d065aa4e6f06245c7
+
+@ 0 4 0 05e0be2bb0ae4e960bd366a44586b7a5
++       단일 `Data` 값의 체크섬은 그 `digest`와 같습니다. 그 스트림이 바로 자기 자신이기
++       때문입니다. galilei의 경로 인스턴스처럼(`Io.Error`, 그리고 스코프의
++       `DereferenceSymlinks` 정책을 받음) 오류를 발생시키는 `Checksummable`은 캡처 집합에
++       `Tactic`을 담으므로, `path.checksum[Blake3]`는 `safely`, `unsafely`, 또는 핸들러
++       안에 있어야 합니다.
+
+% 0 1 0 148fade1d3be9eb10765d90293800289
+
+% 1 1 0 0978700d97b7b6cc023b34fdbed726b1
+
+@ 0 1 0 18719ebd538b6a730f6f9c4637b6a043
++ entry .Checksummable   `checksum`을 위해 값의 바탕 내용을 다이제스트에 공급하는 방법
+
+% 1 1 0 17ffe6de42d53d530b7163caee65aeec
+
+@ 0 6 0 06abfe55e7fd3bf51600360a9bfa9aac
++       메서드 `#checksum` 하나를 가진 타입클래스로, 값 *뒤에* 있는 바이트(값 자체의 인코딩이
++       아님, 그것은 `Digestible`의 일)를 배타적 `Digestion`에 덧붙입니다. 컴패니언의
++       `.streamable` 인스턴스가 모든 바이트 소스를 다루고 galilei가 경로용 인스턴스를
++       추가하므로, `checksum[algorithm]`은 `Chain[Data]`, 스트림, 파일, 디렉터리에 대해
++       동작합니다. `Checksummable`은 `Tactic`을 캡처할 수 있으며(galilei의 것이 그러함),
++       이 때문에 타입클래스가 `Pure`가 아니고 `checksum`은 이를 캡처하는 매개변수로 받습니다.
+
+% 1 1 0 155e484bd36691cb0c9274f85cf80a69
+
+@ 0 5 0 06ef329f50badfdd090d50a64b82dfff
++   entry .streamable   임의의 `Streamable by Data over Credit` 소스, 스트림을 소진하여 체크섬을 계산함
++       소스의 스트림을 영역 단위로 소진하고 윈도 방식의 `append`로 각 윈도를 `Digestion`에
++       덧붙이므로, 재사용되는 버퍼는 제자리에서 해싱되고 결코 복사되지 않습니다. 이
++       인스턴스는 자신을 만든 `Streamable`을 캡처합니다.
++   entry #checksum   값 뒤에 있는 내용을 배타적 `Digestion`에 덧붙임
+
+@ 0 2 0 1002da69257e74f3190e3df684d8cc7c
++ entry .HashWeakness   알고리즘이 지니는 `Concession`: `digest[algorithm]`에 필요한 허가
++     `Algorithm`에서 호출자가 `Permit`을 가져야 하는 양보 항목으로 가는 매치 타입입니다:
+
+% 0 1 0 1b6bea430224b167173b77cbfa415e01
+
+@ 0 2 0 03d451dee53b5e140fd2a094b7849e12
++     column  알고리즘
++     column  양보 항목
+
+% 0 1 0 0f1f8ee1f3c41b211ce8849f1051ec9a
+
+% 0 1 0 0a272c67f0e948ef0c1b70b4842e6972
+
+% 0 1 0 0c86a8101c51be0f070a8bb2d8b81ceb
+
+@ 0 1 0 1de4410911a76e481432bb7bfc71a256
++     row  그 밖의 것: SHA-2 계열, BLAKE3  `Concession.Acceptable`, 그 허가 `Permit.acceptable`은 항상 스코프에 있음
+
+% 1 1 0 093ad4247d11220c000727c16b7a134e
+
+@ 0 3 0 08f5bc9e9177e2d314b14427ace003f8
++     `digest`, `checksum`, 그리고 enigmatic의 `hmac`은 모두 소거된
++     `Permit[HashWeakness[algorithm]]`을 요구하며, 이 때문에 `cryptoPermits` given을
++     이름으로 임포트하기 전까지는 약한 해시가 컴파일되지 않습니다.
+
+@ 0 1 0 05695b8f2f575a0a1ab9671ff8c20bed
++ entry .Digest   해시가 만든 바이트, `Digest in Sha2[256]`처럼 알고리즘으로 타입이 매겨짐
+
+% 1 1 0 025fff6e6e92b92f152d1ea010a700e7
+
+@ 0 5 0 09b543c1588436721644b7eca8537e51
++       `Digest`는 해시의 원시 `#data`를 담으며, 그 `#Form` 타입 멤버는 이를 만든
++       `Algorithm`으로, prepositional의 `in`으로 씁니다: `Digest in Sha2[256]`. 두
++       다이제스트는 바이트가 같으면 같으므로 다이제스트를 `Map` 키로 쓸 수 있으며,
++       알고리즘은 팬텀입니다. 값에 저장되지 않으며, 그래서 경계를 넘어 스스로를 기술해야
++       하는 다이제스트를 위해 `Multihash`가 존재합니다.
+
+@ 0 2 0 105fdbd9d5d61f621dfc5538e786304d
++       다이제스트는 `Encodable in Data`이므로 `alphabets` 임포트 아래에서 기수 인코딩을 통해
++       렌더링되며, `show`가 렌더링하는 것도 Base64입니다:
+
+% 2 1 0 1396ae8329b95e3c16c4b1847bc7177e
+
+@ 0 1 0 10cfa796fc7efdee094df760d8310a0a
++       alternative 소문자 16진수
+
+% 1 1 0 173db88ed92b6d261aa4abd89b50e6d8
+
+% 2 1 0 0c8c7da128ab206a0aa3537c0dd3181c
+
+% 3 1 0 16e0c6d7908b8d8602ab2bde79857fc5
+
+% 0 1 0 07eb822edccd5bc3093e2ea644ac1ea3
+
+% 1 1 0 0f54cdf18860d3c51fd1c2219fcffc0a
+
+% 0 1 0 0413ff6776b9aed617917ee26675038e
+
+@ 0 1 0 16b17a459d0e0fb317f7cc0cc21c2115
++       alternative 대문자 16진수
+
+% 1 1 0 1dc75635d3a2a85719166a10b3479ba9
+
+% 2 1 0 0eb0de291d3081d6092822715e50f84d
+
+% 3 1 0 099b30f3a9cf93181c19fa4873ebba15
+
+% 0 1 0 16d9fa7fc338aca40621bb2274f86ac8
+
+% 1 1 0 17016a91c5b40f5c04bd0c3cd20eebf5
+
+% 0 1 0 04d6332429842d3211314e042b89c515
+
+% 0 1 0 0ba2f7b7ffcf3be11cadea537f3caf16
+
+% 1 1 0 1a675c6b3add2558069dd5645b45293e
+
+% 2 1 0 045277a6d7aee6f0091f1a2c9fb849ae
+
+% 3 1 0 02c05e65f48085d3055d75da73de012c
+
+% 0 1 0 046758c796f39f601916211f28146558
+
+% 0 1 0 03946dcb2e454e510b2edfb3ad032fda
+
+% 0 1 0 0929d256b172ebe9032512491254918b
+
+% 1 1 0 03ea925c4d121c58197eb5e905d8ecbc
+
+% 2 1 0 0e9b0f41789f37ec110c7ae4c0729d9c
+
+@ 0 5 0 18eabc26d86102030d0edf4f5028d00a
++       다이제스트는 `Hex` 알파벳과 `Tactic[Serialization.Error]` 아래에서
++       `.as[Digest in Sha2[256]]`로 16진수 텍스트에서 다시 읽습니다. 알고리즘이 팬텀이므로
++       텍스트의 길이는 알고리즘과 대조하여 검사하지 않습니다. `Digest(data)`는 이미 손에
++       있는 바이트로 다이제스트를 만들며, 다이제스트 자체가 `Digestible`이므로 더 큰 값에
++       포함시켜 다시 해싱할 수 있습니다.
+
+% 1 1 0 0dffc2e74cf11f9609305afda5e22205
+
+% 1 1 0 11238b9d27f43beb1f73ca3f35a23b37
+
+@ 0 17 0 121366e66a42346a0c5ba7c510961924
++   entry .apply   `Digest[Sha2[256]](data)`: 이미 계산된 바이트로 만든 다이제스트
++       알고리즘이 팬텀 타입이므로, 길이가 알고리즘에 맞는지 검사하지 않고 `data`를
++       `Digest in algorithm`으로 감쌉니다. `digest`와 `checksum`이 이것으로 결과를 만들며,
++       호출자는 저장소에서 읽었거나 다른 곳에서 받은 다이제스트에 이를 씁니다.
++   entry .showable   스코프의 `Alphabet[Base64]` 아래에서 다이제스트를 Base64 텍스트로 렌더링함
++       `digest.show`는 `digest.data.serialize[Base64]`이므로 이름으로 임포트한 Base64
++       알파벳(`alphabets.base64Standard` 또는 `alphabets.base64Url`)이 필요하며, 없으면
++       컴파일되지 않습니다. 디버그 표현 `.inspectable`은 아무것도 필요 없습니다.
++   entry .encodable   바이트로서의 다이제스트, `Encodable in Data`
++       `digest.serialize[Hex]`, `serialize[Base64]`, 그리고 `Data`를 소비하는 다른 모든
++       것을 뒷받침하는 인스턴스로, `#data`를 내놓습니다. 다이제스트가
++       `Digestible.encodable`을 통해 `Digestible`인 이유이기도 합니다.
++   entry .decodable   `text.as[Digest in Sha2[256]]`처럼 16진수 텍스트에서 다이제스트를 읽음
++       스코프의 16진수 알파벳(어느 대소문자를 받을지 결정함) 아래에서 텍스트를 `Hex`로
++       역직렬화하고, 그 바이트를 `.apply`로 감쌉니다. `Deserializable in
++       Hex`와, 16진수가 아닌 텍스트에 대해 발생하는 `Tactic[Serialization.Error]`가
++       필요합니다. 길이는 알고리즘과 대조하여 검사하지 않습니다.
+
+% 2 1 0 0a20f0506b708d8c0b1f0260cb49f2a6
+
+% 3 1 0 1ee8341ef9ac0ecc130fd92bf36e0e6f
+
+% 4 1 0 003617befc34311f0067b19297776293
+
+% 5 1 0 1fc457759ea0706108cd29ada0ad99f1
+
+% 0 1 0 144b15b3f77f8c2102cfba0e88521a34
+
+% 0 1 0 1f18d64d76616e931bb3a4d4677d4fcd
+
+% 1 1 0 1ba0398ff9da933715ded4a99773d636
+
+@ 0 11 0 1906daa2c5f828d9150c8346ca48db05
++   entry .inspectable   디버그 표현: 모든 바이트를 소문자 16진수로, `ᴰ` 접미사와 함께
++       스코프에 알파벳이 없어도 항상 사용할 수 있으므로, `show`를 쓸 수 없는 곳에서도
++       다이제스트를 살펴볼 수 있습니다: `64ec88ca…7f3cᴰ`. 알고리즘은 런타임에 보여 줄 수
++       없으므로 접미사가 그 숫자들이 다이제스트임을 표시합니다.
++   entry #data   다이제스트의 바이트
++       알고리즘이 정의하는 순서대로의 해시 원시 출력입니다. `Sha2[256]`은 32바이트,
++       `Sha1`은 20바이트, `Md5`와 `Murmur3`는 16바이트, `Crc32`와 `Adler32`는 4바이트,
++       `Crc64`는 8바이트입니다.
++   entry #Form   다이제스트를 만든 알고리즘, `Algorithm`의 하위 타입
++       prepositional의 `in`이 가리키는 타입 멤버입니다: `Digest in Sha2[256]`은 `Digest { type Form
++       = Sha2[256] }`입니다. 팬텀이며, 타입만으로 전달됩니다.
+
+@ 0 1 0 04c5c0357ac96efd0ecbdbbd41437469
++ entry .Digestible   값의 바이트를 해시에 공급하는 방법, case 클래스와 열거형에 대해 파생됨
+
+% 1 1 0 144609ea98dfe415131d8108be9e6183
+
+@ 0 7 0 0308f083a805b39711b1b5b6917a3a13
++       `Digestible` 값은 `Digestion`에 덧붙일 수 있는 값입니다. `#digest`는 값의 바이트를
++       누산기에 쓰고, 그런 값에 대한 `digest[algorithm]`은 `Digest`를 만듭니다. 컴패니언은
++       기본형(`Int`와 `Long`은 빅 엔디언, `Double`과 `Float`은 원시 비트로, `Boolean`은
++       한 바이트, `Char`와 `Short`는 두 바이트), `Text`(UTF-8로), `Data`, `Digest`,
++       `Encodable in Data`인 모든 것, `Optional`, `List`, `Set`, `Sequence`, 동결된 배열,
++       `Map`, `Chain`에 대한 인스턴스를 제공하며, 모든 곱 타입과 합 타입에 대해 인스턴스를
++       파생하므로 case 클래스는 직렬화 단계 없이 필드를 순서대로 해싱합니다:
+
+% 2 1 0 128c69c10d0461901787e2a92462f5d1
+
+% 3 1 0 10855b0a2d62bb461ed4e98fee89a8bb
+
+% 4 1 0 062d33dba265cbe70377fa570f020955
+
+% 0 1 0 0a4d74c49ca30e9a09fa549eddb9e89f
+
+% 0 1 0 038481e8483316b510f11c01e67fb2d5
+
+% 0 1 0 16cb76c7068fad5a1a36161f492a167e
+
+% 0 1 0 0e7aa43b738bc6240282a300c2dd591a
+
+% 0 1 0 0240835e68a2b0f60b1bf05f82e9bfbf
+
+% 0 1 0 114592ed98428fc8057ca7b57c7aa09a
+
+% 1 1 0 193ed83f4df68e9e1e0e0f10f19e353b
+
+@ 0 6 0 0a5062ca15e18d950cbbf6becd4bdf10
++       파생된 인코딩은 이어 붙이기입니다. 필드는 구분자나 길이 없이 선언 순서대로 바이트를
++       내놓고, 합 타입은 케이스의 필드 앞에 케이스의 인덱스를 `Int`로 내놓습니다.
++       결정적이고 플랫폼 간에 이식 가능하지만 단사적이지 않으므로(`(t"ab", t"c")`와
++       `(t"a", t"bc")`의 다이제스트가 같음), 값의 직렬화가 아니라 핑거프린트입니다.
++       프레이밍이 있는 인코딩이 필요하면 대신 값의 `serialize`된 형태를 다이제스트하십시오.
+
+@ 0 3 0 0a609264d1e56f8b0bae25b2890b6cb5
++       이 타입클래스는 `Pure`입니다. 인스턴스에는 임의의 배타적 `Digestion^`을 건넬 수
++       있으며, 인스턴스는 자기 케이퍼빌리티를 갖지 않습니다. `#contramap`은 이 타입으로 가는
++       함수로 다른 타입의 인스턴스를 만들며, `Digestible.double`이 `Digestible.long` 위에
++       만들어지는 것이 그 예입니다.
+
+% 1 1 0 0ca96b8649bc9d260f48451d29e299c4
+
+% 0 1 0 007afa5b20c3121f0a64ebd95acdee51
+
+@ 0 40 0 0c6c54d5df8193040f9049f1ba50f42a
++   entry .conjunction   곱 타입의 인스턴스를 파생함: 각 필드를 순서대로, 그 필드 자신의 인스턴스를 통해
++       `ProductReflection`이 있는 모든 case 클래스나 튜플의 파생에 쓰입니다. 모든 필드
++       타입에 자기 `Digestible`이 필요하며, 재귀 타입도 파생되도록 지연 해석됩니다.
++   entry .disjunction   합 타입의 인스턴스를 파생함: 케이스의 인덱스를 `Int`로, 그다음 케이스
++       `SumReflection`이 있는 열거형과 봉인된 트레이트의 파생에 쓰입니다. 서수는 필드가
++       우연히 똑같이 인코딩되는 케이스들을 구별합니다.
++   entry .optional   `Optional[value]`: 설정되어 있으면 값의 바이트, `Unset`이면 아무것도 없음
++       `Unset`은 바이트를 전혀 내놓지 않으므로, `Unset`인 `Optional[Text]`와 `t""`인
++       것은 다이제스트가 같습니다. 타입이 이미 `Unset.type`을 포함하는 곳에는 적용되지
++       않습니다.
++   entry .list   `List[value]`: 모든 요소를 순서대로
++   entry .set   `Set[value]`: 모든 요소를 집합의 순회 순서대로
++       같은 요소로 다르게 만든 `Set`은 다르게 순회할 수 있으므로, 이는 주어진 집합 값에
++       대해서만 안정적입니다.
++   entry .sequence   임의의 `Sequence[value]`: 모든 요소를 순서대로
++   entry .frozenArray   동결된 `Array[value]^{}`: 모든 요소를 순서대로
++   entry .map   `Map[key, value]`: 각 키와 그 뒤의 값을 순회 순서대로
++   entry .stream   `Chain[value]`: 모든 요소를 순서대로, 다이제스트하면서 강제 평가함
++   entry .int   `Int`, 빅 엔디언 4바이트로
++   entry .long   `Long`, 빅 엔디언 8바이트로
++   entry .double   `Double`, IEEE 754 원시 비트 패턴의 8바이트로
++   entry .float   `Float`, IEEE 754 원시 비트 패턴의 4바이트로
++   entry .boolean   `Boolean`, 1 또는 0인 단일 바이트로
++   entry .byte   `Byte`, 그 자체로
++   entry .short   `Short`, 빅 엔디언 2바이트로
++   entry .char   `Char`, UTF-16 코드 단위의 빅 엔디언 2바이트로
++   entry .text   임의의 `Text`, UTF-8 바이트로
++       스코프에 어떤 `codepages` 임포트가 있든 항상 UTF-8이므로, 텍스트의 다이제스트는
++       어디서나 같습니다.
++   entry .bytes   `Data`, 있는 그대로 덧붙임
++   entry .digest   `Digest`, 그 바이트로, 그래서 해시를 다시 해싱할 수 있음
++   entry .encodable   `Encodable in Data`인 임의의 값, 그 인코딩으로
++       `Encodable` 타입클래스에 대한 포괄 인스턴스입니다. `Encodable in Data` 인스턴스가 있는
++       타입(`Hmac`, 키, 사용자가 직접 만든 `Multihash` 모양의 값)은 더 선언할 것 없이
++       다이제스트할 수 있습니다.
++   entry #digest   값의 바이트를 배타적 `Digestion`에 씀
++       `digest(digestion, value)`는 `Digestion#append`로 값의 바이트를 덧붙입니다. 누산기는
++       호출자에게 배타적인 `Digestion^`이며, 인스턴스 자체는 순수합니다.
++   entry #contramap   이 타입으로 가는 순수 함수를 통한 다른 타입의 `Digestible`
++       `textDigestible.contramap[Person](_.name)`은 사람을 이름만으로 다이제스트합니다.
++       함수는 순수해야(`->`) 하므로, 만들어진 인스턴스도 순수하게 남아 파생에 쓸 수
++       있습니다.
+
+@ 0 1 0 1acc44d631eabfc8127a51a8ba1b1910
++ entry .Digester   하나의 누산기에 대한 다이제스트 단계들의 시퀀스, 알고리즘을 고를 때 실행됨
+
+% 1 1 0 181def30c54127540c276ec67430fc00
+
+@ 0 5 0 064ca7e0eb4489530ff05e465be42ad3
++       `Digester`는 새 `Digestion^`에서 `Unit`으로 가는 순수 함수로, `#digest`로 값을
++       하나씩 쌓아 만들고 `#apply[algorithm]`으로 실행합니다. 실행하면 스코프에 있는
++       알고리즘의 `Hash`로 누산기를 만들고, 모든 단계를 적용한 뒤 `Digest`를 반환합니다.
++       여러 값의 바이트를 먼저 이어 붙이지 않고 하나의 해시로 다이제스트하는 방법이며,
++       알고리즘을 마지막에 고르므로 하나의 다이제스터로 여러 다이제스트를 얻을 수 있습니다:
+
+% 2 1 0 100ebde95cfb78520525fe769fc3b4ac
+
+% 3 1 0 16aab8c7c5d649871cfefc4e87421ebb
+
+% 4 1 0 0b50109839a62c0f18a738d17dec6bf4
+
+% 5 1 0 0322cd7819a0de521fc0f67cf248db30
+
+% 0 1 0 1f850b82824a22cb1948ddf5b3c33e46
+
+% 0 1 0 10a3058cf1d5eb5f0f1b5e7e72f6e1c5
+
+% 1 1 0 10330e72dd0c06d90fc7ea28ad3bd10d
+
+% 0 1 0 114c51c8f0dfcd431436cfb8d40f79b9
+
+% 1 1 0 14580b1236da0bb00a1022a76b9dc1fb
+
+@ 0 2 0 0c495c0b1a99c4d71a229d41f4443e1d
++       값에 대한 `digest[algorithm]`은 한 단계짜리 다이제스터입니다. 빈 다이제스터는
++       `Digester(_ => ())`입니다.
+
+% 1 1 0 181a14914a4aa0e808489c518a437267
+
+@ 0 8 0 11696fbf4dc8afa3187ec036e61caf39
++   entry #run   단계들, 새 `Digestion^`에서 `Unit`으로 가는 순수 함수로
++   entry #apply   `algorithm`의 새 누산기에서 단계들을 실행하고 `Digest`를 반환함
++       `digester.apply[Sha2[256]]`에는 스코프의 프로바이더에서 얻은
++       `Hash in Sha2[256]`이 필요합니다. 값에 대한 `digest`와 달리 허가는 받지 않습니다.
++       제한은 여기가 아니라 값의 `digest`와 `checksum`에 있습니다.
++   entry #digest   이 단계들을 실행한 뒤 다른 값을 다이제스트하는 새 다이제스터
++       `digester.digest(value)`는 임의의 `Digestible` 값에 대한 단계를 덧붙이며, 원래
++       다이제스터는 바뀌지 않습니다.
+
+@ 0 1 0 0d3330efef98c99d07bde1645b9c1965
++ entry .Hash   값으로서의 알고리즘 구현, 스코프의 `Hashing` 프로바이더로부터 파생됨
+
+% 1 1 0 105638f9a2a123970572f960cee8fc4e
+
+@ 0 10 0 03ce92257f1ae773068b25972af92cef
++       `Hash in algorithm`은 `digest`, `checksum`, `Digester#apply`가 해석하는 것입니다.
++       알고리즘의 JCE 방식 `#name`(`SHA-256`), HMAC `#hmacName`(`HmacSHA256`, enigmatic의
++       `hmac`이 씀), 그리고 프로바이더의 `Hashing.Function`에서 얻는 새 배타적
++       `Digestion`인 `#initialize`를 압니다. 각 알고리즘의 컴패니언은 스코프에 있는
++       `Hashing`으로부터 *구조적으로* 인스턴스를 파생합니다. `Sha2.hash`에는 `Hashing { def
++       sha2(bits: Int): Hashing.Function }`이, `Blake3.hash`에는 `Hashing { def blake3:
++       Hashing.Function }`이 필요하므로, 선택한 프로바이더가 구현하지 않는 알고리즘에는
++       `Hash`가 없어 호출 지점에서 컴파일에 실패합니다. corpuscular 체크섬의 인스턴스는
++       corpuscular가 `Hashing`을 볼 수 없으므로 여기 `Hash` 자신의 컴패니언(`.crc32`,
++       `.crc64`, `.adler32`)에 있으며, 해석 방식은 같습니다.
+
+% 2 1 0 064c372c82e337f31324f01f47316ecf
+
+% 3 1 0 18ba4cee6442fdc602e89c8194c39c01
+
+% 4 1 0 0ce43c3eec1ed79115c97da83846e969
+
+% 0 1 0 0350a3ed80b9fa5b0af9839b9577504c
+
+% 0 1 0 01f697d2bcb1a7bb1e5a67a5c26bbddf
+
+% 0 1 0 12c36d9f0c3a67531759a9c624a9bbb2
+
+% 1 1 0 044a69e3a0b3768e05a0dc9e53650726
+
+@ 0 1 0 04d807024f88896c1b4e6843705236f6
++       `Hash(name, hmacName, function)`은 직접 만든 프로바이더를 위한 인스턴스를 만듭니다.
+
+% 0 1 0 1e233913a41da643039e4c7ba320f1ad
+
+% 1 1 0 1a285c74d40179fb115ade062ffe894c
+
+% 1 1 0 10974b89d1cb35fc1d270319b1612ed3
+
+@ 0 22 0 0878581814fafb250d4efa9f2bc9100c
++   entry .crc32   `crc32`가 있는 프로바이더에서 얻는 `Hash in Crc32`: 두 프로바이더 모두 있음
++       이름은 `CRC32`이고 HMAC 이름은 `HMAC-CRC32`입니다. 이것으로 다이제스트하려면
++       `cryptoPermits.permitNonCryptographicHashes`가 필요합니다.
++   entry .crc64   `crc64`가 있는 프로바이더에서 얻는 `Hash in Crc64`: Soundness 프로바이더만
++       이름은 `CRC64`(CRC-64/ECMA)입니다. JDK에는 CRC-64가 없으므로 `JavaBaseHashing`은
++       이를 제공하지 않고, `digest[Crc64]`는 `providers.soundnessProvider` 아래에서만
++       해석됩니다. `cryptoPermits.permitNonCryptographicHashes`가 필요합니다.
++   entry .adler32   `adler32`가 있는 프로바이더에서 얻는 `Hash in Adler32`: 두 프로바이더 모두 있음
++       이름은 `ADLER32`입니다. `cryptoPermits.permitNonCryptographicHashes`가 필요합니다.
++   entry .apply   `Hash[algorithm](name, hmacName, function)`: 프로바이더의 함수 위에 만든 인스턴스
++       `initialize`가 `function.digestion()`을 호출하는 `Hash in algorithm`을 만듭니다.
++       컴패니언들이 이를 쓰며, 사용자는 알고리즘이나 프로바이더를 추가할 때만 필요합니다.
++   entry #Form   이 해시가 계산하는 알고리즘
++   entry #name   알고리즘의 JCE 방식 이름: `SHA-256`, `SHA1`, `MD5`, `BLAKE3`, `CRC32`
++   entry #hmacName   알고리즘의 JCE HMAC 이름: `HmacSHA256`, `HmacSHA1`, `HmacMD5`
++       enigmatic의 `hmac[algorithm](key)`가 암호 프로바이더에 넘기는 것이므로, 암호
++       프로바이더의 MAC이 지원하는 모든 알고리즘에 대해 gastronomy 해시 위의 HMAC을 쓸 수
++       있습니다. BLAKE3, MurmurHash3, 체크섬의 이름은 `HMAC-…`이며, 이를 구현하는 JCE
++       프로바이더는 없습니다.
++   entry #initialize   한 번의 계산을 위한 새 배타적 `Digestion`
++       호출할 때마다 새 누산기가 시작됩니다. 바이트를 `append`하고 한 번 `digest()`하십시오.
++       `Digestion^`이므로 공유하거나 저장할 수 없습니다.
+
+@ 0 1 0 1d7df5f7d120808c1723846fb5033a4c
++ entry .Hashing   해싱 프로바이더: 구현하는 각 알고리즘에 대한 `Hashing.Function`
+
+% 1 1 0 10503f1d6432e62f184f7684f849c72e
+
+@ 0 6 0 1c009dd631f900c30aefffb7ff4bec2b
++       `Hashing` 프로바이더는 각 해시의 구현을 새 `Digestion`의 팩토리인 `Hashing.Function`으로
++       제공합니다. 트레이트 자체에는 멤버가 없습니다. 각 알고리즘의 `Hash` given이 이를
++       구조적으로 세분화하므로(`Hashing { def sha2(bits: Int): Hashing.Function }`),
++       프로바이더들은 순위가 매겨지는 것이 아니라 *서로소*입니다. `JavaBaseHashing`에는
++       `md5`, `sha1`, `sha2`, `crc32`, `adler32`가 있고, `SoundnessHashing`에는 그 전부에 더해
++       `blake3`, `murmur3`, `crc64`가 있으며, 빠진 알고리즘은 다이제스트 지점에서 컴파일
++       오류가 됩니다.
+
+@ 0 5 0 1e9c32ef99a340060477717a1dcec9f0
++       프로바이더는 `providers` 패키지에서 이름으로 선택합니다. `providers.soundnessProvider`는
++       `SoundnessHashing` 객체 자체이고, `providers.javaBaseProvider`는 마커
++       `Provider.JavaBase`로, `.javaBaseHashing`이 여기서 `JavaBaseHashing`을 파생하므로(그리고
++       enigmatic은 JDK 암호를 파생하므로) 임포트 하나로 둘 다 활성화됩니다. 직접 만든
++       프로바이더는 위에서 이름 붙인 메서드를 가진, `Hashing`을 확장하는 객체를 given으로
++       바인딩한 것입니다.
+
+% 1 1 0 1ed1f85e514a225f004419c4cc4fa0ed
+
+% 0 1 0 042a58813b84eb3316475d0a6b66608b
+
+% 1 1 0 0020829eb9a34f2818e89d1b2bfd72dd
+
+@ 0 1 0 171dc8176b82898d078b39e18aaaded7
++   entry .Function   한 알고리즘의 구현: 새 `Digestion`의 팩토리
+
+% 1 1 0 13453d33324c47dd18d94c14e28faeb0
+
+@ 0 8 0 1a6ea9e0fc8bb9c31efafb454b61a7cb
++         `function.digestion()`은 새 배타적 누산기를 반환합니다. 알고리즘별 프로바이더
++         메서드(`sha2(bits)`, `blake3`, `crc32`)는 이것을 하나 반환하며, `Hash`가 이를
++         감쌉니다.
++     entry #digestion   한 번의 계산을 위한 새 배타적 `Digestion`
++   entry .javaBaseHashing   `providers.javaBaseProvider`가 임포트될 때마다 쓰이는 `JavaBaseHashing`
++       `Provider.JavaBase.type` 마커에서 파생되는, `Hashing`의 암묵적 스코프에 있는 given이므로,
++       JDK 프로바이더를 이름으로 임포트하면 두 번째 임포트 없이 해싱이 활성화됩니다. JVM에서는
++       `MessageDigest`와 `java.util.zip`이고, 다른 곳에서는 같은 이름이 순수 Scala
++       `SoundnessHashing`으로 전달합니다.
+
+@ 0 1 0 0c768c991e1a61331992483c7ab5dd8f
++ entry .Provider   여러 케이퍼빌리티를 가진 프로바이더의 마커, `Provider.JavaBase`는 JDK의 것
+
+% 1 1 0 14afdf226a8362fb12ff2e7345bef317
+
+@ 0 6 0 0fe1a86b6ebd2e7311649965465510e7
++       둘 이상의 케이퍼빌리티를 제공하는 프로바이더(JDK는 해싱과 암호를 모두 제공함)는
++       마커를 통해 선택합니다. `providers.javaBaseProvider`는 `Provider.JavaBase`이며,
++       `Hashing.javaBaseHashing`(여기)과 enigmatic의 암호 given이 각각 여기서 구현을
++       파생합니다. `SoundnessHashing`처럼 케이퍼빌리티가 하나인 프로바이더에는 마커가 없으며,
++       그 `providers` given은 케이퍼빌리티 객체 자체입니다.
+
+% 1 1 0 09e60e34a0ab5b661ad1489f178775c2
+
+@ 0 2 0 08084299190a4ef21493f9278f061cc1
++   entry .JavaBase   JDK 프로바이더: `MessageDigest`와 `java.util.zip` 해싱, JCE 암호
++       `providers.javaBaseProvider`가 제공하는 마커입니다. 자기 멤버는 없습니다.
+
+@ 0 1 0 01ffbd64fd51721108131bc6ffabeeff
++ entry .JavaBaseHashing   JDK 기반 해싱 프로바이더: MD5, SHA-1, SHA-2, CRC-32, Adler-32
+
+% 1 1 0 0b5aef387827961712be6e465ca8659f
+
+@ 0 8 0 063fd395549142c911754fdd28f135b1
++       `import providers.javaBaseProvider`로 접근하는 기본 프로바이더입니다. 두 컴포넌트가
++       선언하는 유일한 객체입니다. JVM(`core-jvm` 소스가 있는 `gastronomy.core`)에서는
++       `.md5`, `.sha1`, `.sha2`에 `java.security.MessageDigest`를, `.crc32`와 `.adler32`에
++       `java.util.zip.CRC32`와 `Adler32`를 기반으로 하며, 모두 윈도를 제자리에서
++       덧붙입니다. 이 라이브러리에서 `java.security`가 있는 유일한 곳입니다. Scala.js와
++       Scala Native(`core-native`)에서는 같은 다섯 메서드가 JDK의 것과 바이트 단위로 대조
++       검증된 `SoundnessHashing`의 순수 Scala 구현으로 전달하므로, JDK 프로바이더를
++       선택하는 코드는 소스 변경 없이 모든 플랫폼에서 똑같이 해싱합니다.
+
+@ 0 2 0 1d41bc05304e7dcf1df8773a2d846676
++       어느 플랫폼도 `blake3`, `murmur3`, `crc64`를 제공하지 않습니다. JDK에 그 어느 것의
++       구현도 없으므로, 이 알고리즘들의 `Hash`는 `providers.soundnessProvider` 아래에서만
++       해석됩니다.
+
+% 1 1 0 132e29b1bc030a5906a234d0acbe776d
+
+% 1 1 0 1eb8cdfa43cef0d203454e2c32264f69
+
+@ 0 9 0 1199221c75ee2d4e01b6487942e9e68e
++   entry .md5   MD5, JVM에서는 `MessageDigest("MD5")`, 다른 곳에서는 순수 이식판
++   entry .sha1   SHA-1, JVM에서는 `MessageDigest("SHA1")`, 다른 곳에서는 순수 이식판
++   entry .sha2   비트 수에 따라 SHA-224, SHA-256, SHA-384, SHA-512, `MessageDigest("SHA-<bits>")`로
++       `sha2(bits)`는 224, 256, 384, 512를 받으며, `Sha2.hash`가 타입 `Sha2[bits]`에서 그
++       수를 제공합니다.
++   entry .crc32   CRC-32, JVM에서는 `java.util.zip.CRC32`, 다른 곳에서는 corpuscular의 누산기
++       32비트 값은 빅 엔디언 4바이트로 쓰입니다.
++   entry .adler32   Adler-32, JVM에서는 `java.util.zip.Adler32`, 다른 곳에서는 corpuscular의 것
++       32비트 값은 빅 엔디언 4바이트로 쓰입니다.
+
+@ 0 1 0 080e1265f04ce29d1034e7f03a2916cb
++ entry .SoundnessHashing   순수 Scala 프로바이더: BLAKE3, MurmurHash3, CRC-64를 포함한 모든 알고리즘
+
+% 1 1 0 13797990ea721067015a844458112c16
+
+@ 0 9 0 0f2e8f37a7cd55a310eed2f928d2a720
++       `import providers.soundnessProvider`로 선택합니다. MD5, SHA-1, SHA-2 계열을 Scala로
++       구현하고(RFC 1321과 FIPS 180-4를 따르며, 모든 블록 패딩 경계에서 JDK와 교차 검증함),
++       BLAKE3(모든 입력 길이에서 공식 벡터와 대조함), MurmurHash3(Guava의 `murmur3_128()`과
++       바이트 단위로 동일)를 구현하며, corpuscular의 CRC-32, CRC-64, Adler-32 누산기에 직접
++       닿습니다. `.blake3`, `.murmur3`, `.crc64`를 가진 유일한 프로바이더이므로, 이것들로
++       다이제스트하는 프로그램은 이를 단독으로 또는 JDK 프로바이더와 함께 임포트합니다. 둘 다
++       임포트하면 어휘적으로 스코프에 있는 이쪽이 모든 알고리즘을 담당합니다. JVM에서 SHA-2는
++       JDK의 네이티브 `MessageDigest`가 더 빠르므로, 거기서는 그것을 쓰면서 BLAKE3도 원하는
++       프로그램은 임포트의 스코프를 나누어야 합니다.
+
+% 1 1 0 15d8bd2ea6140bcb0a6f00f6d12b5b57
+
+% 0 1 0 1637ebd09fbc883e0124b55d202e9b9f
+
+% 0 1 0 0efb0b0cc8f40dfd17780c194d96f619
+
+@ 0 9 0 1552a16471ee58780ce7fd04be6ce4b0
++   entry .blake3   BLAKE3, 256비트 출력, `Blake3.digestion()`에서
++   entry .murmur3   MurmurHash3 x64 128비트, 시드 0, `Murmur3.digestion()`에서
++   entry .md5   순수 Scala MD5
++   entry .sha1   순수 Scala SHA-1
++   entry .sha2   비트 수에 따른 순수 Scala SHA-224, SHA-256, SHA-384, SHA-512
++       `sha2(bits)`는 224, 256, 384, 512를 받으며, 그 밖의 수는 512로 취급합니다.
++   entry .crc32   CRC-32(RFC 1952), corpuscular의 누산기
++   entry .crc64   CRC-64/ECMA, corpuscular의 누산기, 다른 프로바이더에는 없음
++   entry .adler32   Adler-32, corpuscular의 누산기
+
+@ 0 1 0 1f5edc203cc99c601bb06d9b9e4e0117
++ entry .Sha2   하나의 타입으로서의 SHA-2 계열: `Sha2[224]`, `Sha2[256]`, `Sha2[384]`, `Sha2[512]`
+
+% 1 1 0 04aea986d599481c1cb4f880d90cd8b9
+
+@ 0 3 0 1463ee031494be721b18a6bcb7798b2c
++       `Sha2[bits]`는 비트 수 224, 256, 384, 512의 SHA-2에 대한 알고리즘 타입으로, 각각
++       별개의 타입이므로 `Digest in Sha2[256]`과 `Digest in Sha2[512]`는 섞이지 않습니다.
++       `Concession.Acceptable`이므로 허가가 필요 없으며, 두 프로바이더 모두 구현합니다.
+
+% 2 1 0 0a0eee345558fa8d0f4d8772b9fb94e9
+
+% 3 1 0 10a10a91ae6cd6d016a4a6d806453325
+
+% 4 1 0 1b53db967d90c8bb10d06b6eb7af26a5
+
+% 0 1 0 1e16732a0b3e88fb034a49fc31ebb932
+
+% 0 1 0 1023e3b4c0d51d3a085379c804a32213
+
+% 0 1 0 07bcac96915192cd09957fe2db454c69
+
+% 1 1 0 1063c3a8cc8c057b081efe391fb2fa22
+
+@ 0 3 0 1aaeb40374c882b91b7f5668fa19343d
++       보통은 SHA-256을 고릅니다. SHA-512는 긴 입력에 대해 64비트 하드웨어에서 더 빠르며,
++       SHA-224와 SHA-384는 서로 다른 초기 상태를 가진 그 절단판입니다. multihash 코드는
++       `0x12`(256), `0x13`(512), `0x20`(384), `0x1013`(224)입니다.
+
+% 1 1 0 15aebbfadfa3bb62074492dcf6b3be47
+
+% 1 1 0 18be6614cd3a041f1e5c4a51438f5d5f
+
+@ 0 4 0 0f1f86d201c1c7d318fbef6f83a71c8b
++   entry .hash   `sha2(bits: Int)`가 있는 임의의 프로바이더에서 얻는 `Hash in Sha2[bits]`
++       스코프의 `Hashing`으로부터 암묵적 스코프에서 파생되며, 비트 수는 타입에서 가져옵니다.
++       이름은 `SHA-<bits>`이고 HMAC 이름은 `HmacSHA<bits>`입니다.
++   entry #Bits   비트 단위의 출력 길이: 타입 자신의 매개변수
+
+@ 0 1 0 1514509b2395288405615906b909751a
++ entry .Sha1   SHA-1, 160비트: 사용 중단되었으며, 허가 아래에서만 다이제스트함
+
+% 1 1 0 145cf9bfcdd4856c0068626a1cb3962d
+
+@ 0 5 0 0eeccd45d3253439184c75a9d1de261a
++       SHA-1은 충돌 공격에 대해 깨졌으며, Git 객체 이름처럼 아직 이를 필요로 하는 형식을
++       위해 남아 있습니다. `HashWeakness[Sha1]`이 `Concession.Sha1`이므로 `digest[Sha1]`에는
++       스코프에 `cryptoPermits.permitDeprecatedCrypto`(또는 이를 포함하는 허가:
++       `permitDisallowedCrypto`, `permitCryptoThrough2030`)가 필요합니다. 두 프로바이더
++       모두 구현하며, multihash 코드는 `0x11`입니다.
+
+% 2 1 0 097388d5131ca7ba1b63f1e8a0ae33c6
+
+% 3 1 0 0891e34c132374fb0425d0db60d5770a
+
+% 4 1 0 0bbe9f7787a0a1f00b8cfd48c7f15df6
+
+% 0 1 0 0f8044e61a9fbc7b028f71aad35cd1af
+
+% 0 1 0 08f8b8dc07cf8439133657af70f81bd2
+
+% 0 1 0 1ff29bca3d16468a162c3ca751b81775
+
+% 1 1 0 06bd201de18f417b0b4d4114222fb830
+
+% 2 1 0 0491bdf34b121201153d241eb0cc4bbb
+
+@ 0 2 0 129418beba5b0bed0807e7df13fc7e60
++   entry .hash   `sha1`이 있는 임의의 프로바이더에서 얻는 `Hash in Sha1`
++       이름은 `SHA1`이고 HMAC 이름은 `HmacSHA1`입니다.
+
+% 0 1 0 021c8cea78d2f2a70d279b6d4ef9767f
+
+@ 0 1 0 093af52c627d9356041f903f0e0cc39e
++ entry .Md5   MD5, 128비트: 금지되었으며, 허가 아래에서만 다이제스트함
+
+% 1 1 0 0cab52cecbe5d9980511e29620b17993
+
+@ 0 4 0 1481b9c094c96cff1d55a6beb859ee96
++       MD5는 철저히 깨졌으며, 레거시 체크섬과 호환성을 위해 남아 있습니다. `HashWeakness[Md5]`가
++       `Concession.Md5`이므로 `digest[Md5]`에는 스코프에 `cryptoPermits.permitDisallowedCrypto`
++       (또는 `permitCryptoThrough2014` 이후의 것)가 필요합니다. 두 프로바이더 모두 구현하며,
++       multihash 코드는 `0xd5`입니다.
+
+% 2 1 0 1db98123ecefad47134629c081826019
+
+% 3 1 0 1f8ffc0442e2eaec00e8e29d03c6b528
+
+% 4 1 0 1c930cf5035c7c9a151b6ab9c6dea28b
+
+% 5 1 0 07b53c10f696213818c263cc615fcdae
+
+% 1 1 0 0e6d5529b0d8e0b10a58091c94f47209
+
+% 0 1 0 04539d2ab2a93ab10e15983fa7b613da
+
+% 1 1 0 055f648d244aad0618e0d6eb8525e6bd
+
+% 2 1 0 1a6eaf021b4ac6e907ba75b5cf6ca9ce
+
+@ 0 2 0 08cc5338f8c1095b04794d112e36dd7b
++   entry .hash   `md5`가 있는 임의의 프로바이더에서 얻는 `Hash in Md5`
++       이름은 `MD5`이고 HMAC 이름은 `HmacMD5`입니다.
+
+% 1 1 0 1181f5f48364377a0062130c1a595540
+
+@ 0 1 0 146e6495cb16ce1f1906392d84a9fb10
++ entry .Blake3   BLAKE3, 256비트: 키 지정 모드와 키 파생 모드가 있는 순수 Scala 해시
+
+% 1 1 0 12b1f5cb4b661f25131a906e4927cfcf
+
+@ 0 7 0 04e389eacfe2198d1ab34e557742038b
++       BLAKE3는 현대적인 트리 해시로, 소프트웨어에서 SHA-2보다 빠르고 임의의 출력 길이로
++       확장할 수 있습니다. JDK에는 구현이 없으므로 `digest[Blake3]`에는
++       `providers.soundnessProvider`가 필요하며, 허가는 필요 없습니다. 알고리즘의 세 모드가
++       모두 여기 있습니다. 일반 해시(`digest`를 통해, 또는 출력 길이를 고르려면 `.hashOf`),
++       32바이트 키로 메시지를 인증하는 키 지정 해시 `.keyedHash`, 그리고 컨텍스트 문자열과
++       키 자료로부터 키를 파생하는 `.deriveKey`입니다. 세 가지 모두 다루는 모든 입력
++       길이에서 공식 테스트 벡터와 대조하여 검사됩니다.
+
+% 2 1 0 062a3fb8686b84711b3032f0869aef71
+
+% 3 1 0 08a9d973f8a2925710c36e0a5766375c
+
+% 4 1 0 1b8cddab5f923f331f270475be061280
+
+% 5 1 0 139c25f98f30913305e2826b230986ff
+
+% 0 1 0 0a347b577b1d4e3e0ac26503c18995b3
+
+% 0 1 0 0dacce37480955b2145bade393e7c0f6
+
+% 1 1 0 1fda78214523c095186231ec0a46fd04
+
+@ 0 1 0 01ac846678ba79900880d6531a5ffaed
++       multihash 코드는 `0x1e`입니다.
+
+% 1 1 0 0baf73bc2a2be2691d561c71319662c9
+
+% 1 1 0 07f99e679131c6c7005ac9a0ac8ba31f
+
+@ 0 18 0 03c6f6e6894c9f260893808fc577f2ce
++   entry .hash   `blake3`가 있는 프로바이더에서 얻는 `Hash in Blake3`: Soundness 프로바이더
++       이름은 `BLAKE3`이고 HMAC 이름은 `HMAC-BLAKE3`인데, 이를 구현하는 JCE 프로바이더는
++       없습니다. 키 지정 BLAKE3는 HMAC이 아니라 `.keyedHash`입니다.
++   entry .digestion   새 배타적 BLAKE3 `Digestion`, 32바이트 출력
++       `SoundnessHashing.blake3`가 제공하는 것입니다. 어떤 윈도로든 바이트를 덧붙이고
++       `digest()`를 한 번 호출하십시오.
++   entry .hashOf   동결된 바이트 배열의 BLAKE3 해시, 임의의 출력 길이로
++       `Blake3.hashOf(input, length)`: 일반 해시로, `length`가 달리 말하지 않으면
++       32바이트입니다. BLAKE3의 출력은 확장 가능한 스트림이므로, 더 긴 길이는 다른 해시가
++       아니라 같은 스트림의 더 긴 접두사입니다.
++   entry .keyedHash   32바이트 키 아래에서 입력의 키 지정 BLAKE3 해시, 임의의 출력 길이로
++       `Blake3.keyedHash(key, input, length)`: 키가 알고리즘의 초기 상태를 대신하는 메시지
++       인증입니다. 키는 정확히 32바이트여야 하며, 그 밖의 길이는 패닉
++       _BLAKE3 key must be 32 bytes_입니다.
++   entry .deriveKey   컨텍스트 문자열과 입력으로부터 키 자료를 파생함, 임의의 출력 길이로
++       `Blake3.deriveKey(context, material, length)`: 컨텍스트(`t"myapp 2026-01-01 session key"`
++       같은, 고유하고 애플리케이션에 특화된 텍스트)는 derive-key-context 모드로 해싱되어
++       키가 되고, 그 키 아래에서 자료가 해싱되므로, 같은 자료에서 서로 다른 목적으로 파생한
++       키들은 서로 관련이 없습니다.
+
+% 0 1 0 149265e06bd177b419770a40d39735b9
+
+@ 0 1 0 1a31fed46c5699ac1f99edf7b421a1f2
++ entry .Murmur3   MurmurHash3, x64 128비트: 허가 아래에서 쓰는 빠른 비암호학적 해시
+
+% 1 1 0 028da0e631ca99531816c02d2c8d635c
+
+@ 0 7 0 1ec4ce6e9bbb09aa114165f60a99135b
++       MurmurHash3는 Guava의 블룸 필터와 해시 키 구조를 뒷받침하는 해시입니다. 16바이트
++       블록마다 연산 몇 번이면 되므로, 적대적이지 않은 입력에 대해서는 암호학적 다이제스트의
++       라운드가 아무 이득 없이 몇 배의 일을 하게 됩니다. 공격자에 대한 충돌 저항성을 제공하지
++       않으므로 `digest[Murmur3]`에는 `cryptoPermits.permitNonCryptographicHashes`(체크섬과
++       같은 허가)가 필요하며, Soundness 프로바이더만 구현합니다. 출력은 두 64비트 워드
++       `h₁`과 `h₂`를 각각 리틀 엔디언으로 이은 것으로, Guava의 `murmur3_128()`이 만드는
++       것과 바이트 단위로 같습니다.
+
+% 2 1 0 12c9e05f6d44330900e6dc18dd978b85
+
+% 3 1 0 0f8716ef0d42452e04a3a1101f53bb06
+
+% 4 1 0 00942df461dfcbc514c713ad2dcb4ddf
+
+% 1 1 0 0f8eebae756eaee41510bb0673591edf
+
+% 1 1 0 16e7898532c269b1062b0d6d681be60b
+
+% 0 1 0 1b7b6bd17c23add61671457c7667ea91
+
+% 1 1 0 12cd00af12f2ed530a6482fdae592112
+
+@ 0 2 0 18d71c6c4ba956c608b8b3bc82607281
++       시드를 준 다이제스트 계산은 `.digestion(seed)`이며, 프로바이더의 것은 시드 0입니다.
++       ulysses의 `BloomFilter`는 이 타입을 통해 다이제스트를 계산합니다.
+
+% 1 1 0 18050e552c2fa30302bcf334c6871f41
+
+% 1 1 0 15fd7ef364df6796015c7b792603bfbc
+
+@ 0 6 0 022536edf163fa6b1306d5b2cf141075
++   entry .hash   `murmur3`이 있는 프로바이더에서 얻는 `Hash in Murmur3`: Soundness 프로바이더
++       이름은 `Murmur3-128`이고 HMAC 이름은 `HMAC-Murmur3-128`이지만, 후자를 구현하는 것은
++       없습니다.
++   entry .digestion   선택적 시드를 받는, 새롭고 배타적인 MurmurHash3 `Digestion`
++       `Murmur3.digestion(seed)`는 인스턴스마다 솔트를 원하는 해시 테이블을 위해 두 상태 워드를
++       모두 `seed`(기본값 0)로 시작하며, 결과는 16바이트입니다. `digest()`를 호출할 때까지는
++       아무것도 할당하지 않습니다.
+
+% 1 1 0 188efd7ab4a9dfbd06a9695b36b72a09
+
+@ 0 5 0 1f294d772fa258e513dce9578a93e675
++ entry .Sha384   자체 알고리즘 타입으로서의 SHA-384. 멀티해시 코드는 있지만 자체 `Hash`는 없음
++     `Multicodec` 인스턴스가 `Sha2[384]`의 코드 `0x20`을 공유하는 384비트 `Algorithm`이며, 둘은
++     같은 함수이기 때문입니다. 다이제스트 계산은 `Sha2[384]`를 통해 합니다. `Hash in
++     Sha384`는 파생되지 않으므로 `digest[Sha384]`는 컴파일되지 않습니다. 이 타입은 비트 수
++     매개변수 없이 알고리즘을 가리키는 값을 위해 존재합니다.
+
+@ 0 4 0 0cb26e53643b2e030eb33768e87fc5bd
++ entry .Sha512   자체 알고리즘 타입으로서의 SHA-512. 멀티해시 코드는 있지만 자체 `Hash`는 없음
++     `Multicodec` 인스턴스가 `Sha2[512]`의 코드 `0x13`을 공유하는 512비트 `Algorithm`입니다.
++     다이제스트 계산은 `Sha2[512]`를 통해 합니다. `Hash in Sha512`는 파생되지 않으므로
++     `digest[Sha512]`는 컴파일되지 않습니다.
+
+@ 0 9 0 109a581e2a68f91904e6e1df78571d21
++ entry .Feistel   하위 키 목록과 라운드 함수로 만드는, 64비트 값에 대한 Feistel 네트워크
++     `Feistel(subkeys, round)(input)`은 하위 키마다 한 라운드를 실행합니다. 각 라운드는 값의 하위
++     32비트 워드를 상위 워드로 옮기고, 하위 워드를 이전 상위 워드와 `round(low, subkey)`의
++     XOR로 설정합니다. 라운드 함수는 음수를 포함한 어떤 `Int`든 반환할 수 있으며, XOR은 부호
++     확장되지 않고 32비트로 마스킹됩니다. 하위 키가 없으면 입력을 그대로 반환합니다. 라운드는
++     하위 키를 역순으로 하여 거꾸로 실행하면 되돌릴 수 있으며, 이 때문에 Feistel 네트워크는
++     64비트 값에 대한 전단사 함수, 즉 식별자를 난독화하거나 키를 샤딩하기 위한 형식 보존
++     순열이 됩니다. 라운드 함수가 암호학적 함수가 아니면 암호화가 아닙니다.
+
+% 2 1 0 064488eb45e1e24816091cafbe99a322
+
+% 3 1 0 11f10771423f59a80a5673ab82291c04
+
+% 0 1 0 024fa29e51e505d11f75e9022f953a89
+
+% 0 1 0 09f4d5568eff5b9010dd690620f0acb3
+
+% 0 1 0 089944efa9e3de6b0c34e53715a6b48f
+
+% 1 1 0 07c168d4f7b7ff310c8a5149de78ac3c
+
+@ 0 1 0 0f28feb0e24575c20f2519ffe8f77440
++ entry .Permit   약한 알고리즘, 키 길이 또는 모드를 *적용*해도 된다는 소거된 증거
+
+% 1 1 0 0846f436f03de26f1f7daa63a00492f4
+
+@ 0 6 0 1182f76beb3e1c3500b28f1b3b98c92f
++       `Permit[concession]`은 `digest`, `checksum`, enigmatic의 `hmac`, `encrypt`, `sign`, 그리고
++       telekinesis의 TLS 설정이 NIST SP 800-131A가 사용 중단 또는 사용 불가로 분류한 것을
++       쓰기 전에 요구하는 케이퍼빌리티입니다. `digest[Md5]`에는 `Permit[Concession.Md5]`가,
++       `digest[Crc32]`에는 `Permit[Concession.NonCryptographic]`이 필요합니다. 소거되므로
++       런타임에 비용이 없으며, 컴파일 타임의 관문입니다. `Permit`은 `ProcessingPermit`이기도
++       하므로 검증과 복호화도 허용합니다.
+
+@ 0 3 0 161d8c1ab71e87371b71658ab8650136
++       `Concession.Acceptable`에 대한 `Permit.acceptable`은 항상 스코프에 있으므로 SHA-2와
++       BLAKE3에는 임포트가 필요 없습니다. 그 밖의 모든 허가는 `cryptoPermits` 패키지에서 이름으로
++       임포트하며, 각각 자신이 부여하는 세분화된 허가들의 교차입니다:
+
+% 2 1 0 0e7653b187a0b5cf1a36b77b91e45cf6
+
+% 3 1 0 013daeb6fa3b09ac1a234263e4600f31
+
+% 4 1 0 06a07f69e51d20ca147241666787d1de
+
+% 5 1 0 16b65526d37a7d7902eae9bdb03b8fee
+
+% 0 1 0 04311b9196855fe3113adf9c913e7571
+
+% 1 1 0 0d0b17f3681e8c9401bf73670e151ea4
+
+@ 0 1 0 069f7fc0b4a502dd07ea60d795017ac5
++       허가가 없으면 컴파일 오류는 _this operation uses a sub-optimal algorithm, key
+
+% 0 1 0 08d17c5e2bda3b231a504c26dd0df3c9
+
+% 0 1 0 0f33b2455ab7fe3d1fc9a523f7cf8bd4
+
+% 0 1 0 194e66d31ad154e605b764771d08c432
+
+@ 0 1 0 0d5a62aeacb138c30cbee8f0cab9c58f
++       `cryptoPermits.permitDisallowedCrypto`) to allow it_입니다.
+
+% 1 1 0 01844ce40b03a74300f2edc2148b4e1f
+
+% 1 1 0 019d3d38df5c082502a37d581713c439
+
+% 0 1 0 0ed11a9a5dc880a204dde93e8e746cba
+
+@ 0 1 0 061cfbb0ed6673ad0ef1e56e67312dd8
++   entry .acceptable   항상 스코프에 있는 `Permit[Concession.Acceptable]`: 강한 알고리즘에는 임포트가 필요 없음
+
+@ 0 1 0 1d0aa24f0246f65107539e455e6caf5c
++ entry .ProcessingPermit   이미 보호된 데이터를 약한 알고리즘으로 *처리*해도 된다는 소거된 증거
+
+% 1 1 0 095cd698737c9e851bfe34a85106022c
+
+@ 0 6 0 1b8f9539970fed861ba847879280067a
++       NIST SP 800-131A는 보호를 *적용*하는 것(암호화, 서명, 해시)과 이미 보호된 데이터를
++       *처리*하는 것(복호화, 검증)을 구별하며, 후자를 더 오래 허용합니다("legacy use").
++       `ProcessingPermit[concession]`은 처리만 허용하고, `Permit`은 이것을 확장하여 둘 다
++       허용합니다. `cryptoPermits.permitLegacyCrypto`는 순수하게 처리만 허용하는 유일한 허가로,
++       Triple-DES와 DSA를 위한 것이며 enigmatic의 `decrypt`와 `verify`가 사용합니다.
++       gastronomy 자체의 연산은 모두 보호를 적용하므로 완전한 `Permit`이 필요합니다.
+
+@ 0 1 0 18896c7eaf67286901303b3a5bc9ef36
++       허가가 없으면 컴파일 오류는 _this operation uses an algorithm whose status is
+
+% 0 1 0 0975fe007d79f51d070827c290a1fc63
+
+@ 0 1 0 12c464a03a3328f310c50ecd5e9d81f3
++       process existing data, or `cryptoPermits.permitDisallowedCrypto`) to allow it_입니다.
+
+% 1 1 0 1fe2f6d4bb9f90731201244a7184d0d4
+
+% 1 1 0 1eadcc304db81ccd08161016bcb38a0f
+
+@ 0 1 0 1bf2b87e0d7b7e9f1c9c3965a4d8207b
++   entry .acceptable   항상 스코프에 있는 `ProcessingPermit[Concession.Acceptable]`
+
+@ 0 1 0 0ecfd2ed30e17f9d18e0ff6823ed3c52
++ entry .Concession   호출자가 감수할 수 있는 약점: 알고리즘, 모드, 키 크기, TLS 완화마다 마커 하나
+
+% 1 1 0 0007b8adadee7a7302f995bcb4a40287
+
+@ 0 6 0 1398c9635b307f5818ad4421540740cf
++       양보는 프로그램이 허가를 임포트하여 받아들이는 특정한 한 가지를 가리킵니다. 깨진 해시,
++       약한 암호, 짧은 키, 인증되지 않은 모드, 또는 관대한 TLS 설정입니다. 마커는 멤버가 없는
++       봉인된 트레이트로, `Permit`과 `ProcessingPermit`의 타입 인자로만 쓰입니다. 모두 가장
++       낮은 계층의 암호 라이브러리인 여기에 있으므로, gastronomy의 해시, enigmatic의 암호,
++       telekinesis의 TLS가 하나의 어휘와 하나의 `cryptoPermits` 임포트 집합을 공유합니다.
++       `HashWeakness`는 각 해시 알고리즘을 그 양보에 대응시킵니다.
+
+@ 0 8 0 1813d1f82cd9bae416b0b8ffd8a558e4
++       해시에 대한 양보는 `Md5`, `Sha1`, `NonCryptographic`(체크섬과 MurmurHash3로, 결함은 없지만
++       적대적인 충돌에 대한 저항성을 제공하지 않음)이며, `Acceptable`은 아무런 약점도 없음을
++       뜻합니다. enigmatic이 쓰는 암호에 대한 양보는 `Des`, `TripleDes`, `Rc2`, `Blowfish`,
++       `SmallRsa`(2048비트 미만의 RSA 키), `Dsa`, `Ecb`, `Unauthenticated`(AEAD가 아닌 모든 블록
++       암호 모드)입니다. telekinesis가 쓰는 TLS에 대한 양보는 `Tls10`, `Tls11`,
++       `SmallDh`(2048비트 미만의 임시 DH), `CbcCipher`, `ExpiredCertificate`,
++       `SelfSignedCertificate`, `UnverifiedHostname`, `UncheckedRevocation`입니다.
+
+% 1 1 0 037dfa2cf4f30d1702a36b0d2f90f582
+
+% 1 1 0 1ffc6b2a90c931da05f2f96505160c9f
+
+% 0 1 0 0dd16d54dadc80a0145782e2b6b5bb10
+
+@ 0 23 0 0152d5972fa66e7e1b8a754defd8af9a
++   entry .Acceptable   약점이 전혀 없음: SHA-2, BLAKE3, AES-GCM. 이 허가는 항상 스코프에 있음
++   entry .Md5   MD5로 다이제스트 계산. `permitDisallowedCrypto`와 `permitCryptoThrough2014` 이후가 허용함
++   entry .Sha1   SHA-1로 다이제스트 계산. `permitDeprecatedCrypto`, `permitDisallowedCrypto`, `permitCryptoThrough2030`이 허용함
++   entry .NonCryptographic   CRC-32, CRC-64, Adler-32 또는 MurmurHash3로 다이제스트 계산. `permitNonCryptographicHashes`가 허용함
++       알고리즘의 결함이 아닙니다. 체크섬은 주장하는 일을 정확히 합니다. 다만 이 중 어느 것도
++       의도적인 충돌에 저항하지 못하므로, 위협 모델에 공격자가 없다는 양보입니다.
++   entry .Tls10   TLS 1.0 수용. `permitLegacyTls`가 허용함
++   entry .Tls11   TLS 1.1 수용. `permitLegacyTls`가 허용함
++   entry .SmallDh   2048비트보다 짧은 임시 Diffie-Hellman 수용. `permitLegacyTls`가 허용함
++   entry .CbcCipher   CBC 모드 TLS 암호 스위트 수용. `permitLegacyTls`가 허용함
++   entry .ExpiredCertificate   만료된 상대방 인증서 수용. `permitUntrustedCertificates`가 허용함
++   entry .SelfSignedCertificate   자체 서명된 상대방 인증서 수용. `permitUntrustedCertificates`가 허용함
++   entry .UnverifiedHostname   이름이 호스트와 일치하지 않는 인증서 수용. `permitUntrustedCertificates`가 허용함
++   entry .UncheckedRevocation   인증서 폐기를 확인하지 않고 연결함. `permitUncheckedRevocation`이 허용함
++   entry .Des   DES. `permitDisallowedCrypto`와 `permitCryptoThrough2014` 이후가 허용함
++   entry .TripleDes   Triple-DES. `permitDeprecatedCrypto`로 적용하고 `permitLegacyCrypto`로 처리함
++   entry .Rc2   RC2. `permitDisallowedCrypto`와 `permitCryptoThrough2014` 이후가 허용함
++   entry .Blowfish   Blowfish. `permitDisallowedCrypto`와 `permitCryptoThrough2014` 이후가 허용함
++   entry .SmallRsa   2048비트보다 짧은 키의 RSA. `permitDisallowedCrypto`, `permitCryptoThrough2014` 이후가 허용함
++   entry .Dsa   DSA 서명. `permitDisallowedCrypto`로 적용하고 `permitLegacyCrypto`로 처리함
++   entry .Ecb   ECB 모드. `permitDisallowedCrypto`만 허용함
++   entry .Unauthenticated   인증되지 않은(AEAD가 아닌) 모든 암호 모드. `permitUnauthenticatedCrypto`가 허용함
+
+@ 0 1 0 1f619cfcb94cc097005e21dc9bdbb829
++ entry .Signing   서명 알고리즘이 하는 일: 비공개 키로 바이트에 서명하고 공개 키로 검증함
+
+% 1 1 0 01fe16f60943fe2c1a6d57b08efd608a
+
+@ 0 6 0 006755e94d0e9e8f0b2f06e7fefef66b
++       enigmatic의 비대칭 암호(`Rsa`, `Ecdsa`)와 HMAC 어댑터가 구현하는 인터페이스로, enigmatic보다
++       아래 계층의 라이브러리가 "서명하는 무언가"를 값으로 받을 수 있도록 여기에 선언되어
++       있습니다. 키와 서명은 원시 `Data`이며, enigmatic의 `PrivateKey#sign`과
++       `PublicKey#verify`가 타입이 있고 허가로 관문이 걸린 앞단입니다.
++   entry #sign   `privateKey`로 만든 `data`의 서명. 바이트로 제공됨
++   entry #verify   `signature`가 `publicKey`에 대한 `data`의 서명인지 여부
+
+@ 0 1 0 0bd4628af07e4889072e009a04e3c7d1
++ entry .providers   해시 프로바이더. 각각 이름으로 임포트하는 given
+
+% 1 1 0 0895be6ddef80c5e1a2e35d8e47925b3
+
+@ 0 5 0 19d2cc4fc914d2ed1a299584b47803fb
++       다이제스트를 어떤 구현이 계산할지는 스코프의 `Hashing` given이 결정하며, 이 선택은 결코
++       암묵적이지 않습니다. `import soundness.*`는 이 중 어느 것도 들여오지 않으므로, 하나 또는
++       둘 다를 이름으로 임포트합니다. 우산 패키지에서 병합된 같은 패키지에는 enigmatic의
++       `opensslProvider`도 있으며, `javaBaseProvider`는 여기의 해시뿐 아니라 enigmatic의 JDK
++       암호 기능도 활성화합니다.
+
+% 2 1 0 0af86422ea0451561ca76fea1ae1b7ce
+
+% 3 1 0 1dcd3ee2e264885a02d087c7ef8df630
+
+% 0 1 0 017022d7152b48d30afc99c6aa88cf83
+
+% 1 1 0 132c0eb0450e81080ad8691bc9b47938
+
+@ 0 13 0 0b3b0c108c2b0b57106620622abdf3ad
++       각 알고리즘의 `Hash`는 그 알고리즘의 메서드를 가진 프로바이더에서 파생되므로, 두
++       프로바이더는 순위가 아니라 상호 보완 관계입니다. JDK 프로바이더에는 `Blake3`, `Murmur3`,
++       `Crc64`가 없으며, 둘 다 임포트해도 잃는 것이 없습니다. 둘 다 스코프에 있으면, JDK
++       프로바이더는 암묵적 스코프에서 파생되는 반면 Soundness 프로바이더는 어휘적으로
++       임포트되므로 Soundness 프로바이더가 모든 알고리즘을 담당합니다. JDK 고유의 SHA-2와
++       BLAKE3을 나란히 쓰려면 `locally`로 임포트의 스코프를 한정하십시오.
++   entry .javaBaseProvider   JDK: JVM에서는 `MessageDigest`와 `java.util.zip`, 그 밖에서는 순수 포팅
++       마커 `Provider.JavaBase`를 제공하며, `Hashing.javaBaseHashing`이 이것에서
++       `JavaBaseHashing`을 파생합니다(enigmatic은 `JavaBaseCrypto`를 파생). MD5, SHA-1, SHA-2,
++       CRC-32, Adler-32를 지원하고, BLAKE3, MurmurHash3, CRC-64는 지원하지 않습니다.
++   entry .soundnessProvider   순수 Scala `SoundnessHashing`: 모든 플랫폼에서 모든 알고리즘
++       `SoundnessHashing`을 직접 제공합니다. `Blake3`, `Murmur3`, `Crc64`의 유일한
++       프로바이더입니다.
+
+@ 0 1 0 1c6824325243d89719ecf06656b8a667
++ entry .cryptoPermits   암호 허가. 각각 이름으로 임포트하는 given: 프로그램이 받아들이는 약점
+
+% 1 1 0 1ca7ee9e7f806c5806b9cf0da7f7c8f3
+
+@ 0 7 0 0e3cd5452367464d07fbf88db6a30d68
++       각 given은 세분화된 `Permit`(또는 `ProcessingPermit`)의 소거된 교차이며, NIST SP
++       800-131A의 알고리즘 상태(*deprecated*, *legacy use*, *disallowed*)나 연도를 따라 이름이
++       붙어 있고, 여기의 해시와 enigmatic 및 telekinesis의 암호와 TLS 설정을 똑같이 다룹니다.
++       수준은 포함 관계로 중첩됩니다. `permitDisallowedCrypto`는 모든 알고리즘 허가를 포함하고,
++       각 `permitCryptoThrough<year>`는 이전 연도의 것을 포함합니다. 양보가 계속 눈에 보이도록,
++       프로그램에 필요한 것을 허용하는 가장 좁은 것을 임포트하십시오:
+
+% 2 1 0 17a598f895fa69e81d99e2e7411df47e
+
+% 3 1 0 0dafcb23904c9d450459f4decb750589
+
+% 4 1 0 02d451b7ea25164518bf3f07983c2784
+
+% 1 1 0 034856616298a3c50819c15f1c22cb62
+
+% 0 1 0 11f0efd23d05601c10b5896f7bfaf0f1
+
+% 1 1 0 0423460e9cb44e7d0a14d24a7d7b955e
+
+@ 0 2 0 09f5d9f325f51e7c1c9f456a85f24ebb
++       기본적으로 스코프에 있는 것은 없습니다. `import soundness.*`는 given을 임포트하지 않으며,
++       `locally`로 블록 안에 임포트한 허가는 그 블록으로 스코프가 한정됩니다.
+
+% 1 1 0 14057fabd98a7f5d106fecc003c5c510
+
+% 1 1 0 1f508ebc8dd6f0c804d582e28814ed64
+
+@ 0 24 0 07b457b809395c0608468b6692c5196d
++   entry .permitNonCryptographicHashes   CRC-32, CRC-64, Adler-32 또는 MurmurHash3로 다이제스트 계산
++       `Permit[Concession.NonCryptographic]`: 위협 모델에 공격자가 없음(손상 감지, 해시 테이블,
++       블룸 필터)을 진술합니다. 이것은 깨진 해시와는 다른 양보이므로
++       `permitDisallowedCrypto`에 포함되지 않습니다.
++   entry .permitDeprecatedCrypto   SHA-1과 Triple-DES: 사용할 수 있지만 과도기적임
++       `Permit[Concession.TripleDes] & Permit[Concession.Sha1]`: NIST의 "deprecated" 상태입니다.
++       Git 객체 이름처럼 여전히 SHA-1을 계산해야 하는 프로그램을 위한 임포트입니다.
++   entry .permitDisallowedCrypto   MD5와 SHA-1을 포함한, 깨졌거나 승인되지 않은 모든 알고리즘, 키 길이, 모드
++       `Des`, `Rc2`, `Blowfish`, `TripleDes`, `Dsa`, `SmallRsa`, `Ecb`, `Unauthenticated`,
++       `Md5`, `Sha1`에 대한 `Permit`: NIST의 "disallowed" 상태로, 더 약한 모든 알고리즘 허가를
++       포괄합니다. `NonCryptographic`이나 TLS 허가는 포함하지 않습니다.
++   entry .permitLegacyCrypto   Triple-DES나 DSA로 이미 보호된 데이터의 처리: 복호화와 검증만
++       `ProcessingPermit[Concession.TripleDes] & ProcessingPermit[Concession.Dsa]`: NIST의
++       "legacy use"입니다. `Permit`이 아니므로 새로운 암호화나 서명, gastronomy의 다이제스트는
++       허용하지 않습니다.
++   entry .permitUnauthenticatedCrypto   인증되지 않은(AEAD가 아닌) 모든 블록 암호 모드. enigmatic용
++       `Permit[Concession.Unauthenticated]`: enigmatic이 관문을 거는, AEAD 모드를 제외한 모든
++       블록 암호 모드입니다.
++   entry .permitLegacyTls   TLS 1.0과 1.1, 작은 임시 DH와 CBC 스위트. telekinesis용
++       `Tls10`, `Tls11`, `SmallDh`, `CbcCipher`에 대한 `Permit`입니다. JDK에서 이것들을 다시
++       활성화하면 프로세스 전체에 적용됩니다.
++   entry .permitUntrustedCertificates   만료되었거나 자체 서명된 상대방 인증서와 호스트 이름 불일치. telekinesis용
++       `ExpiredCertificate`, `SelfSignedCertificate`, `UnverifiedHostname`에 대한 `Permit`입니다.
++   entry .permitUncheckedRevocation   인증서 폐기를 확인하지 않고 연결함. telekinesis용
+
+% 0 1 0 1a98e7492ac0b3bc03320a51c89599ae
+
+@ 0 9 0 1296305cd1cc210e033d3ec68c13638a
++   entry .permitCryptoThrough2014   NIST가 2014년까지 사용 불가로 정한 모든 알고리즘: DES, MD5, RC2, Blowfish, 작은 RSA
++       `Des`, `Md5`, `Rc2`, `Blowfish`, `SmallRsa`에 대한 `Permit`: 이름 붙은 수준 대신 연도를
++       기준으로 하는 대안입니다. MD5는 허용하지만 SHA-1이나 Triple-DES는 허용하지 않습니다.
++   entry .permitCryptoThrough2024   2014에 더해 Triple-DES와 DSA
++       2023년 이후 사용 불가가 되고 FIPS 186-5에서 제거된 `Permit[Concession.TripleDes]`와
++       `Permit[Concession.Dsa]`를 더합니다.
++   entry .permitCryptoThrough2030   2024에 더해 SHA-1: NIST가 계획한 단계적 폐지
++       `Permit[Concession.Sha1]`을 더하므로, 비암호학적 해시를 제외한 모든 해시 알고리즘을
++       허용합니다.
+
+@ 0 1 0 0e01d3874a366e8115817d6d708af554
++ entry .Multicodec   해시 알고리즘의 multiformats 코드. 다이제스트를 `Multihash`로 감싸는 데 씀
+
+% 1 1 0 1ffda9c07bea55790416fa7daa71ca79
+
+@ 0 2 0 034368327f6bd5f31b72b39059208714
++       `Algorithm`에서 multiformats 테이블에 등록된 코드와 이름으로 가는 대응 *그 자체*인
++       타입클래스입니다:
+
+% 0 1 0 16a4f2fae7bcd8cc1df54f58ca7e7d4d
+
+@ 0 3 0 00dd020b122f811c0483ca706e3f9454
++       column  알고리즘
++       column  코드
++       column  이름
+
+% 0 1 0 16e466bc2176019d1ac647512494d89d
+
+% 0 1 0 13c872a4a115562d079d3f93f06712f2
+
+% 0 1 0 167220d316d8779617523ae896c3aeb5
+
+% 0 1 0 040e094eecb2873c1ecd90f1e16907e8
+
+% 0 1 0 067c23cb8a99b6ad08b232d983bb2fa7
+
+% 0 1 0 06f980d42373e3d912538e240aabe414
+
+% 0 1 0 187e3ee681da449d0cb96bf28aac4d05
+
+% 1 1 0 03525ec6ede4c46118ffa26e5a0e75d5
+
+@ 0 7 0 0a979249c6401c97109548c2c2a07ec1
++       `Blake3`과 `Md5`는 테이블의 초안 항목이지만 모호하지 않고 널리 구현되어 있습니다. 이
++       타입클래스는 의도적으로 부분적입니다. 인스턴스가 없는 알고리즘은 감쌀 수 없으며, 그
++       알고리즘에 대해서는 `Multihash(digest)`가 컴파일되지 않습니다. 체크섬에는 인스턴스가
++       없습니다. Adler-32는 등록되지 않았고, CRC-32와 CRC-64는 `multihash`가 아니라 `hash`로
++       등록되어 있는데, 명세가 multihash를 콘텐츠 주소 지정에 적합한 암호학적 함수를 위해
++       남겨 두기 때문입니다. 그래도 체크섬을 감싸고 싶은 호출자는 코드로부터
++       `Multihash(code, bytes)`를 직접 만들 수 있습니다.
+
+@ 0 3 0 1143e71dac8a149c145a26e6b1d06a26
++       `gastronomy.multihash`에 있습니다. `.name(code)`는 이 라이브러리가 아는 코드의 등록된
++       이름을 주며, 알고리즘을 타입으로 복원할 수 없는 디코딩된 봉투를 기술할 때 씁니다.
+
+% 1 1 0 08eb6dd55029eb4e19857a673a9c403d
+
+% 0 1 0 179767fd8f1186730b3e0123f37985c4
+
+% 0 1 0 0e53f80d4c6938960e143a8c1f8fb188
+
+% 0 1 0 1866f9c4c58e2cad0cdaf7f20ae9c106
+
+% 0 1 0 05995b6b8a73964418b67ad077a7687c
+
+@ 0 11 0 02f74a7da16236671034e397ad767346
++   entry .sha2_224   `0x1013`, `sha2-224`: 봉투 안에서 2바이트 varint가 됨
++   entry .sha384   `0x20`, `sha2-384`. `Sha384` 타입용
++   entry .sha512   `0x13`, `sha2-512`. `Sha512` 타입용
++   entry .blake3   `0x1e`, `blake3`: 테이블의 초안 항목이지만 모호하지 않고 널리 구현됨
++   entry .md5   `0xd5`, `md5`: 테이블의 초안 항목
++   entry .name   이 라이브러리가 아는 코드의 등록된 이름. 모르면 `Unset`
++       `Multicodec.name(0x12)`는 `t"sha2-256"`이고, `0x00`은 `identity`입니다. 위 집합 밖의
++       코드도 합법적이며 `Multihash`로 표현할 수 있지만, 여기서는 이름이 없습니다.
++   entry .apply   `Multicodec[algorithm](code, name)`: 직접 만든 알고리즘에 대한 인스턴스
++   entry #code   multiformats 테이블에 등록된 알고리즘의 multicodec 코드
++   entry #name   `sha2-256` 같은, 알고리즘의 등록된 multicodec 이름
+
+@ 0 1 0 0e430fec18785ba81edbff3a018af75c
++ entry .Multihash   자기 기술적인 다이제스트 봉투: varint 코드, varint 길이, 그다음 다이제스트의 바이트
+
+% 1 1 0 1c3bf2963f902a52101a4e90c617d361
+
+@ 0 6 0 13e75a94a52afb791a27912caad5d0f2
++       `Multihash`는 multiformats 봉투 `<varint code><varint length><digest bytes>`로,
++       다이제스트가 당사자들이 별도 경로로 알고리즘을 합의하지 않고도 경계를 넘을 수 있게
++       합니다. 콘텐츠 주소 저장소, IPFS, IPLD, libp2p, `did:key`가 주고받는 것이 이것입니다.
++       타입이 있는 다이제스트로부터 `.apply`로 만들며, 그 `Multicodec`이 코드를 제공하므로
++       봉투는 결코 다이제스트를 계산한 알고리즘 이외의 알고리즘을 주장할 수 없습니다. 바이트에서
++       다시 읽을 때는 `.parse`를 씁니다.
+
+% 2 1 0 1068647e293210c907edba6e35557941
+
+% 3 1 0 1c58b78c9ce43287048338e421a7943c
+
+% 4 1 0 078b35135240dde50631db12d1de1b37
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 0922a227fdd14a120160048e7d9057eb
+
+% 0 1 0 0012f465320673dd11788c6d28d9afc3
+
+% 0 1 0 0b697319f6a2b04e13ed46ad2d3958c9
+
+% 0 1 0 149505c7475cfc6a1ac922fe7ab88942
+
+% 1 1 0 1469907721a99e0a0035f509a64fa72c
+
+@ 0 6 0 1482f0e94bc275f01acd31f062e99a5e
++       `#code`는 gastronomy의 `Algorithm`이 아니라 평범한 `Int`입니다. 받은 봉투는 이
++       라이브러리가 계산할 수 없는 함수를 가리킬 수 있으며, 그런 값은 오류가 아니라 표현
++       가능한(비교하고 전달할 수 있는) 값입니다. 코드를 알면 `#algorithm`이 그 이름을 줍니다.
++       다이제스트의 길이가 명시적이므로 잘린 다이제스트도 합법적인 봉투입니다. 두 멀티해시는
++       코드와 바이트가 같을 때 같습니다. varint는 명세의 부호 없는 LEB128이며, 아홉 그룹으로
++       제한됩니다. `gastronomy.multihash`에 있습니다.
+
+% 0 1 0 125b14230ef75a221afc63a7bfa8e086
+
+% 1 1 0 1fdb34207719c1011f6d3a71d58a5126
+
+@ 0 17 0 17def87615291044062cfd1901e74f18
++   entry .apply   `Multihash(digest)`: 타입이 있는 다이제스트를 알고리즘의 코드로 감쌈. `Multihash(code, bytes)`는 원시 형식
++       `Multihash(digest)`는 `Digest in algorithm` 타입으로부터 해석되는, 다이제스트의
++       알고리즘이 `Multicodec`이어야 하므로, 등록된 코드가 없는 알고리즘(체크섬)은 컴파일되지
++       않습니다. case 클래스 생성자 `Multihash(code, digest)`는 이 라이브러리가 모르는
++       알고리즘이나 잘린 다이제스트를 위해 어떤 코드와 어떤 바이트든 받습니다.
++   entry .parse   바이트에서 봉투를 읽음. 형식이 잘못되었으면 `Multihash.Error`를 발생시킴
++       코드와 길이의 varint를 디코딩하고 그 뒤의 정확히 `length`바이트를 취합니다. 선언된
++       길이는 뒤따르는 바이트와 일치해야 합니다. 더 적으면 `Reason.Truncated`, 더 많으면
++       `Reason.Trailing`이며, 어느 쪽이든 형식이 올바른 것처럼 보이면서 어떤 것과도 같다고
++       비교되지 않을 것이기 때문입니다. 아홉 그룹을 넘는 varint는 `Reason.Oversize`입니다.
++       `Tactic[Multihash.Error]`가 필요합니다.
++   entry .Reason   봉투를 읽을 수 없었던 사유: `Truncated`, `Trailing` 또는 `Oversize`
++       `Truncated`: _the data end before the declared digest length_(또는 varint가 완성되기
++       전), `Trailing`: _bytes remain after the declared digest length_, `Oversize`: _the
++       varint exceeds the nine groups the specification permits_. 이 열거형은 이 메시지들로
++       `Communicable`하며, `Multihash.Error`가 이 메시지를 포함합니다.
++   entry .Error   읽을 수 없는 봉투에 대해 `Multihash.parse`가 발생시킴
+
+% 1 1 0 026740c0cb3130af14992bcb1eec7ed2
+
+@ 0 12 0 1bc52eb5281e95c211f0945c716c3d60
++         오류 `↯/s.66.1`이며, `Reason`의 서수를 세부 번호로 씁니다: _the multihash could not be
++         read because `reason`_. 여기서 사유는 `Multihash.Reason`의 메시지 중 하나입니다.
++     entry #reason   `Multihash.Reason` 중 어느 것이 해당하는지
++   entry #code   `Int`로 나타낸 알고리즘의 multicodec 코드
++       이 라이브러리가 알든 모르든 varint가 담을 수 있는 모든 코드이며, 아는 코드는
++       `#algorithm`이 이름을 줍니다.
++   entry #digest   봉투가 선언한 길이만큼의 다이제스트 바이트
++   entry #algorithm   `sha2-256` 같은 코드의 등록된 이름. 모르면 `Unset`
++       `Multicodec.name(code)`입니다. 이 라이브러리가 모르는 함수를 가리키는 디코딩된 봉투는
++       코드와 바이트를 유지하며 단지 이름이 없을 뿐입니다.
++   entry #serialize   바이트로 나타낸 봉투: varint 코드, varint 길이, 다이제스트
++       저장하거나 보내는 형태이며, `Multihash.parse`가 이것을 다시 읽고 둘은 왕복합니다.

@@ -1,0 +1,243 @@
+jiku 2 language
+
+@ 0 9 0 0fa37f7b7c5a379c054ede2eba4ef3c7
++   entry .javaBaseCrypto   `providers.javaBaseProvider`를 임포트할 때마다 쓰이는 JDK 프로바이더
++       gastronomy의 `Provider.JavaBase` 표시자에서 유도한 given `JavaBaseCrypto.type`이므로,
++       `import providers.javaBaseProvider` 하나로 해싱과 암호화가 모두 활성화됩니다. Scala.js와
++       Scala Native에서 이것이 제공하는 `JavaBaseCrypto`는 이식 가능한 알고리즘을
++       `SoundnessCrypto`로 전달하는 쌍둥이입니다.
++   entry .soundnessCrypto   `providers.soundnessProvider`를 임포트할 때마다 쓰이는 순수 Scala 프로바이더
++       gastronomy의 `SoundnessHashing` 표시자에서 유도한 given `SoundnessCrypto.type`이므로,
++       임포트 하나로 해시와 암호 모두의 Scala 구현을 얻습니다.
++   entry .SymmetricCipher   프로바이더가 보는 블록 암호: 원시 키 위의 JCE 방식 변환
+
+@ 0 11 0 1b786c4d6028adc4105515eee91921f5
++         `#aes`와 레거시 블록 암호들이 이행하는 계약입니다. `transformation`은
++         `AES/CBC/PKCS5Padding`처럼 `BlockCipher`가 구성하는 전체 JCE 명세입니다. `encrypt`와
++         `decrypt`는 IV가 주어지면 그것을 암호문의 선두 블록으로 프레이밍하고, `stream`과
++         `decryptStream`은 청크 단위 처리를 위해 `Cipher.Session`을 엽니다.
++     entry #encrypt   `key` 아래에서 `data`를 암호화하며, `iv`가 주어지면 암호문 앞에 붙임
++     entry #decrypt   `data`를 복호화하며, 크기가 주어지면 앞의 `ivSize` 바이트를 IV로 읽음
++     entry #blockSize   변환의 바이트 단위 블록 크기: AES는 16, DES, Triple-DES, Blowfish, RC2는 8
++     entry #generateKey   `bits` 비트의 새 무작위 키 자료
++     entry #stream   `iv`가 이미 적용된, `key` 아래에서 암호화하는 `Cipher.Session`
++     entry #decryptStream   IV가 이미 암호문에서 분리된, `key` 아래에서 복호화하는 `Cipher.Session`
++   entry .PublicKeyCipher   비대칭 암호: 공개 키를 향해 암호화하고 비공개 키로 복호화함
+
+@ 0 8 0 098951aeac8c96a1102ad539c359d488
++         `#rsa`가 이행하는 계약입니다. 키는 PKCS#8(비공개)과 `SubjectPublicKeyInfo`(공개)이며,
++         `generateKeyPair`는 비공개 키를 반환하고 `privateToPublic`이 그것에서 공개 키를
++         복원합니다.
++     entry #encrypt   `SubjectPublicKeyInfo` 공개 키 아래에서 `input`을 암호화함
++     entry #decrypt   PKCS#8 비공개 키로 `input`을 복호화함
++     entry #generateKeyPair   `bits` 비트의 새 PKCS#8 비공개 키
++     entry #privateToPublic   PKCS#8 비공개 키의 `SubjectPublicKeyInfo`
++   entry .SignatureScheme   서명 방식: 비공개 키로 서명하고 공개 키로 검증함
+
+@ 0 11 0 00db0693acd7b72502f8ec318417a5e5
++         `#rsaSignature`와, 구조적 멤버 `dsa`, `ecdsa`, `ed25519`, `mlDsa`가 이행하는
++         계약입니다. `verify`는 서명을 디코딩할 수 없으면 예외를 던지는 대신 `false`로
++         답합니다(JDK의 ML-DSA는 마지막 바이트가 손상되면 예외를 던지므로 프로바이더가 이를
++         잡아야 합니다).
++     entry #sign   PKCS#8 비공개 키로 만든 `data`에 대한 서명
++     entry #verify   `signature`가 `SubjectPublicKeyInfo` 키 아래에서 `data`에 대한 유효한 서명인지 여부
++     entry #generateKeyPair   새 PKCS#8 비공개 키. 방식이 공개 쪽 절반을 유도할 수 없으면 그것을 담음
++     entry #privateToPublic   PKCS#8 비공개 키의 `SubjectPublicKeyInfo`
++   entry .Mac   키가 있는 메시지 인증 코드
++     entry #mac   `key` 아래에서 `data`에 대해 만든 인증 코드
++   entry .KeyAgreement   Diffie–Hellman 방식의 합의: 두 키 쌍, 하나의 공유 비밀
+
+@ 0 8 0 0d107aa0cff750be16255f094cd48ea9
++         구조적 멤버 `x25519`와 `ecdh`가 이행하는 계약입니다. `generateKeyPair`는 공개 쪽 절반을
++         담은 PKCS#8 비공개 키를 반환하고, `privateToPublic`은 그 절반을
++         `SubjectPublicKeyInfo`로 복원하며, `agree`는 원시 공유 비밀로, 프로토콜은 이를 직접
++         쓰지 않고 키 유도 함수에 넣습니다.
++     entry #generateKeyPair   공개 쪽 절반을 담은 새 PKCS#8 비공개 키
++     entry #privateToPublic   PKCS#8 비공개 키의 `SubjectPublicKeyInfo`
++     entry #agree   비공개 키와 상대방 공개 키의 원시 공유 비밀
++   entry .StreamCipher   `xor`로 적용하는 키스트림으로서의 스트림 암호
+
+@ 0 6 0 0368f83c126f75081a945c5e3e0f4b66
++         구조적 멤버 `chaCha20`이 이행하는 계약입니다. `xor`는 키, 논스, 시작 블록 카운터에 대한
++         키스트림을 데이터에 적용하며, 이것으로 암호화와 복호화를 모두 합니다.
++     entry #generateKey   `bits` 비트의 새 무작위 키 자료
++     entry #xor   `key`, `nonce`, 블록 `counter`의 키스트림과 결합한 `data`
++   entry .Aead   연관 데이터가 있는 인증 암호화: 논스 아래에서 봉인하고, 봉인을 풀거나 거부함
+
+@ 0 9 0 05ddc42fec6ff8ff0ecc55bcf3c0e010
++         구조적 멤버 `aesGcm`과 `chaCha20Poly1305`가 이행하는 계약입니다. `seal`은 태그를 붙인
++         암호문을 반환하고, `unseal`은 태그가 검증되지 않으면 `Unset`입니다.
++     entry #generateKey   `bits` 비트의 새 무작위 키 자료
++     entry #seal   `key`와 `nonce` 아래에서 만든 `plaintext`의 암호문. `associated`도 인증하며, 태그를 붙임
++     entry #unseal   `ciphertext`의 평문, 또는 태그가 검증되지 않으면 `Unset`
++   entry .Random   암호학적으로 강력한 무작위 바이트의 소스
++     entry #bytes   `size`개의 무작위 바이트
++   entry .Error   복호화나 봉인 해제가 실패할 때 발생함: 잘못된 키, 손상된 데이터, 잘못된 태그
+
+@ 0 6 0 19808348a394b0f41ef2dc9d0d9193e9
++         오류 `↯/s.105.2`: _could not decrypt the data because `reason`_. 암호화는 전체
++         함수이므로(타입이 유효한 변환을 보장함) 처리하는 쪽만 실패할 수 있습니다.
++         `Data#decrypt`, 스트리밍 `decrypt`(마지막 윈도를 가져올 때), `unseal`, 그리고 정렬되지
++         않은 입력에 대한 `BlockCipher.NoPadding` 암호화입니다. 프로바이더 자체의 실패
++         (`javax.crypto.BadPaddingException` 등)는 `#reason`에 대응되며, 그 메시지는 `#detail`로
++         보존됩니다.
+
+@ 0 1 0 0230dfb66ee664001eab337641163884
++ entry .Secret   `Cloak`을 통해 저장된 비밀 하나에 대한 핸들. `soundness`로 익스포트되지 않음
+
+@ 0 7 0 1c49c373c07266c11d024d526f236c7a
++       직접 사용하기 위한 것이 아닙니다. 사용자 코드는 `Password`, `PrivateKey`,
++       `SymmetricKey`와 그 `uncloak` 메서드를 통해서만 비밀에 접근합니다. `Secret` 자체는
++       케이퍼빌리티가 아니며, 추적 여부는 그것을 만든 `Cloak`에서 옵니다. 오프힙 클로크나
++       암호화하는 클로크로 만든 비밀은 그 클로크를 캡처하고, 힙 클로크로 만든 비밀은 순수합니다.
++   entry #uncloak   비밀을 가변 바이트 배열로 블록에 빌려주며, 블록이 끝나면 0으로 지움
++       배열은 클로크가 저장한 곳에서 구체화되고, 블록이 정상적으로 끝나든 갑자기 끝나든
++       `finally`에서 0으로 지워지므로, 블록 밖으로 빠져나가서는 안 됩니다.
+
+@ 0 1 0 0932fefeb7813ae9037d8b5500c10c02
++ entry .PrivateKey   `Cloak`이 보관하는 비공개 키: 서명하고, 복호화하고, 합의하며, 공개 쪽 절반을 내놓음
+
+@ 0 5 0 1ba99dce0b1a1b7e07c4c2440c1c94ef
++       `PrivateKey[cipher]`는 만들어질 때 스코프에 있던 `Cloak`이 무엇이든 그 클로크가 불투명하게
++       보관하며(`.generate`로 생성하거나, `.pemDecodable`과 `.derDecodable`로 키 문서에서 읽음),
++       그 클로크를 캡처합니다. 자료가 필요한 연산(`#public`, `#sign`, `uncloak`, `agree`)은
++       클로크를 통해 자료를 일시적으로 구체화하고 끝나는 즉시 사본을 0으로 지웁니다.
++       `Divulgence`로 제한되는 `#pem`만이 자료를 밖으로 내보낼 수 있습니다.
+
+@ 0 1 0 19c8d736e51f348e1609bfe1f41bc50e
++ entry .KeyAlgorithm   키 문서에서 암호의 키를 식별하는 방법: 키 읽기를 뒷받침하는 타입클래스
+
+@ 0 9 0 0d793704c71d4d4e1f3a664f61c4a7f0
++       PKCS#8 `PrivateKeyInfo`와 X.509 `SubjectPublicKeyInfo`는 둘 다
++       `AlgorithmIdentifier`(EC 키의 곡선 같은 선택적 매개변수를 갖는 객체 식별자)와
++       키 자료를 담으며, RSA와 DSA에서는 키 자료의 크기가 키 강도에 대한 유일한
++       기록입니다. 파일을 `PrivateKey[Rsa[2048]]`로 읽으려면 둘 다 검사해야 합니다. 그
++       타입으로 4096비트 키를 넘기면 JDK는 아무 문제 없이 서명할 것이고, 그러면 타입이
++       거짓말을 하게 되기 때문입니다. `cipher is KeyAlgorithm`이 바로 그 검사이며, 키
++       문서가 있는 모든 암호의 컴패니언에 given이 있습니다: `Rsa`, `Dsa`, `Ecdsa`, `Ecdh`,
++       `Ed25519`, `X25519`, `MlDsa`. 컴패니언은 라이브러리가 아는 객체 식별자 아크를
++       담고 있으며, 이는 식별자를 인식하고 찾은 것의 이름을 붙이는 데 쓰입니다.
+
+@ 0 27 0 04d32871e9ece7140b3241b2e8fbb0e7
++   entry .Material   알고리즘이 검사하는 키 문서의 절반: 개인 옥텟 또는 공개 비트
++       `Private(octets)`는 `PrivateKeyInfo`의 `privateKey` OCTET STRING 내용이고,
++       `Public(bits)`는 `SubjectPublicKeyInfo`의 `subjectPublicKey` BIT STRING 내용입니다.
++   entry .Rsa   `rsaEncryption`의 아크, 1.2.840.113549.1.1.1
++   entry .Ec   `id-ecPublicKey`의 아크, 1.2.840.10045.2.1
++   entry .Ed25519   `id-Ed25519`의 아크, 1.3.101.112
++   entry .X25519   `id-X25519`의 아크, 1.3.101.110
++   entry .Dsa   `id-dsa`의 아크, 1.2.840.10040.4.1
++   entry .MlDsa   수준별 ML-DSA-44, -65, -87의 아크 (RFC 9881)
++   entry .P256   P-256 곡선 `secp256r1`의 아크
++   entry .P384   P-384 곡선 `secp384r1`의 아크
++   entry .P521   P-521 곡선 `secp521r1`의 아크
++   entry .curve   키 크기에 맞는 곡선 아크: 256은 P-256, 384는 P-384, 그 밖의 값은 P-521
++   entry .identifier   `AlgorithmIdentifier`의 아크와 선택적 매개변수, 값이 그것이 아니면 `Unset`
++   entry .rsaModulus   RSA 키 자료의 모듈러스, 키 크기를 여기서 읽음
++       `RSAPrivateKey`의 두 번째 정수(버전 다음) 또는 `RSAPublicKey`의 첫 번째
++       정수이며, 자료가 둘 다 아니면 `Unset`입니다.
++   entry .describe   `Mismatch` 오류에 쓸, 문서가 담은 것의 읽기 쉬운 이름
++       `RSA-2048`, `Ed25519`, `X25519`, `ECDSA P-256`, `DSA-1024`, `ML-DSA-65`이고, 그 밖의
++       것은 _the object identifier 1.2.3.4_입니다.
++   entry #name   크기를 포함한 알고리즘 이름, 예: `RSA-2048` 또는 `ECDSA P-256`
++   entry #sshName   OpenSSH 형식에서의 알고리즘 이름, OpenSSH에 해당 이름이 없으면 `Unset`
++       `ssh-rsa`, `ssh-ed25519`, `ecdsa-sha2-nistp256`이며, DSA, ECDH, X25519, ML-DSA는
++       `Unset`이므로 이들 키에 대해서는 `OpenSsh.line`도 `Unset`입니다.
++   entry #algorithm   이 타입 키의 `AlgorithmIdentifier`, 키만 매개변수를 아는 경우에는 `Unset`
++       `PublicKey.raw`가 원시 자료를 감싸는 문서를 만들 때 사용하며, DSA에서는 `Unset`입니다.
++   entry #conforms   `AlgorithmIdentifier`가 매개변수까지 포함해 이 알고리즘을 가리키고 자료가 이 크기인지 여부
+
+@ 0 1 0 1bf0e408efce275b10884cc50e392e77
++ entry .MlDsa   ML-DSA(FIPS 204), 수준 44, 65, 87의 양자 내성 격자 서명
+
+@ 0 6 0 0b1959930d1eadec17c210912cdd8f6a
++       CRYSTALS-Dilithium에서 표준화된 모듈 격자 서명 방식으로, `MlDsa[44]`,
++       `MlDsa[65]`, `MlDsa[87]`로 쓰며(숫자는 행렬의 차원으로, ML-DSA-65는 6×5),
++       메시지에 직접 서명하는 `Cipher & Signing`이므로 `Signature.Digest`는 관여하지
++       않습니다. 프로바이더의 구조적 멤버 `mlDsa(level)`을 통해 접근하는데, 이 멤버는
++       JDK의 프로바이더에만 있고 JDK 24 이상에서만 동작합니다(그 이전 JDK는 처음 쓸 때
++       패닉을 일으킵니다). 허가는 필요하지 않습니다.
+
+@ 0 1 0 1c6145f96ad0c4be09d9517d2e3e15f9
++ entry .Hmac   해시 알고리즘에 대한 HMAC, 값으로서
+
+@ 0 4 0 03a52b0cc9d307e311a17ac95beb04c1
++       `Hmac in algorithm`은 `hmac` 확장의 결과로, 인증 코드의 바이트이며 해시 알고리즘을
++       팬텀 타입 멤버 `#Form`으로 갖습니다. base64로 `Showable`이고(스코프에
++       `Alphabet[Base64]`가 있을 때), 16진수로 `Inspectable`이며, `Encodable in Data`이므로
++       어떤 기수 인코딩으로든 직렬화됩니다.
+
+@ 0 1 0 0863739d2abc473707ee797806ee4323
++ entry .uncloak   키를 블록에 빌려주되, 그 블록에 한정된 `Encryptor`와 `Decryptor` 케이퍼빌리티로 빌려줌
+
+@ 0 10 0 0fb8949244e9d0ce07a6f7c4bb88f403
++       확장은 세 가지입니다. `publicKey.uncloak(block)`은 `Encryptor[cipher]`를,
++       `privateKey.uncloak(block)`은 `Decryptor[cipher]`를, `symmetricKey.uncloak(block)`은
++       둘 다를 한꺼번에 빌려줍니다. 각각은 구획된 스코프입니다. 블록은 케이퍼빌리티에 대한
++       컨텍스트 함수이고, `encrypt`와 `decrypt` 확장이 그 케이퍼빌리티를 집어 쓰며, 캡처
++       검사가 이를 가둡니다. 케이퍼빌리티를 반환하거나, 나중에 암호화나 복호화를 할
++       클로저를 반환하거나, 바깥 변수에 하나를 숨겨 두는 것은 컴파일 오류입니다(_leaks
++       into outer capture set_, _outlives its scope_). 키 자료는 블록이 실행되는 동안 키의
++       클로크를 통해 구체화되고 블록이 끝날 때 0으로 지워집니다. 빌려준 케이퍼빌리티는 그
++       일시적인 배열을 보는 뷰이므로 배열과 함께 뷰도 사라지며, 지연 암호화되는 스트림을
++       블록 안에서 모두 소진해야 하는 이유가 여기에 있습니다.
+
+@ 0 11 0 11a718be6cf08abd1572609af48f0722
++       디코딩은 **전체 함수**입니다. 여기서 모델링하지 않는 태그(`T61String`, `BMPString`,
++       `ENUMERATED`, 애플리케이션 태그나 프라이빗 태그)는 `Unknown`으로 디코딩되고, 구조화된
++       컨텍스트 태그는 그 내용이 정확히 하나의 올바른 값일 때만 `Tagged(_, true, _)`로,
++       그렇지 않으면 `Unknown`으로 디코딩됩니다. 따라서 *암묵적* 태그는 쓰기 전용입니다.
++       `[0] IMPLICIT INTEGER`와 `[0] IMPLICIT OCTET STRING`은 바이트 단위로 동일하며, 둘을
++       구별하려면 모듈의 스키마가 필요하므로, 디코더는 기본형 암묵적 태그에 대해
++       `Unknown(Asn1.Context, 0, false, bytes)`를 내놓습니다. `Certificate.issued`가 쓴
++       기관 키 식별자를 다시 읽으면 `Unknown`이 되는 이유가 이것입니다. 아무것도 버리지
++       않으므로 디코딩 후 다시 인코딩하면 원래 바이트가 정확히 재현되며, 인증서의
++       `TBSCertificate`에 대한 서명 검증은 바로 이 성질에 의존합니다.
+
+@ 0 5 0 0f105ebbb05c084f165d3eb89a04b956
++       바이트를 담는 케이스는 `Data`를 갖는데, 그 동등성은 식별성에 의한 것이므로
++       `OctetString`의 내용만 다른 두 값도 같지 않다고 비교될 수 있습니다. 대신 그
++       인코딩(`value.in[Der]`, `Der`는 바이트로 비교함)을 비교하십시오. 이 컴포넌트는 암호
++       프로바이더 없이 순수하게 바이트를 다루므로 JVM, Scala.js, Scala Native에서 똑같이
++       컴파일됩니다.
+
+@ 0 27 0 137ed2a87a54c39914ba02cd434ffa16
++   entry .Universal   유니버설 태그 클래스, `0`
++       식별자 옥텟의 상위 두 비트가 태그 클래스를 나타냅니다. `Universal`은 모델링된 모든
++       타입의 클래스이며, 모델링되지 않은 유니버설 타입을 담은 `Asn1.Unknown`의
++       `tagClass`입니다.
++   entry .Application   애플리케이션 태그 클래스, `1`
++       애플리케이션 클래스 태그는 모델링되지 않으므로, 이 태그가 붙은 값은 이것을
++       `tagClass`로 갖는 `Asn1.Unknown`으로 디코딩됩니다.
++   entry .Context   컨텍스트 특정 태그 클래스, `2`
++       모든 `Asn1.Tagged` 값의 클래스이며, 암묵적 컨텍스트 태그에서 읽은 `Asn1.Unknown`의
++       `tagClass`입니다. 예: `Asn1.Unknown(Asn1.Context, 1, false, bytes)`.
++   entry .Private   프라이빗 태그 클래스, `3`
++       프라이빗 클래스 태그는 모델링되지 않으므로, 이 태그가 붙은 값은 이것을 `tagClass`로
++       갖는 `Asn1.Unknown`으로 디코딩됩니다.
++   entry .encodable   값을 DER로 인코딩함, `value.in[Der]`로
++       암묵적 스코프에 있는 `Asn1 is Encodable in Der` given입니다. 각 노드는 자기 내용을
++       먼저 렌더링합니다. 확정 길이는 그것이 재는 내용보다 앞에 와야 하고 `SET`은 멤버의
++       인코딩 순으로 정렬되기 때문이며, 그 대가로 중첩 수준마다 한 번씩 복사가 일어납니다.
++       이것이 다루는 킬로바이트 규모의 구조에서는 무시할 만한 비용입니다. 인코딩은 결코
++       실패하지 않으며, 아크가 두 개보다 적은 `ObjectId`는 아크를 있는 그대로 씁니다.
++   entry .decodable   DER 문서를 디코딩함, `der.as[Asn1]`로
++       암묵적 스코프에 있는 `Asn1 is Decodable in Der` given으로, `Tactic[Asn1.Error]`가
++       필요하며 이를 캡처합니다. 문서 전체를 파싱하고, 값 뒤에 오는 바이트를 포함해
++       엄격한 DER이 아닌 모든 것에 대해 `Asn1.Error`를 발생시킵니다(`Reason.Trailing`).
++   entry .aggregable   바이트 소스에서 값을 읽음, `bytes.read[Asn1 in Der]`로
++       `Tactic[Asn1.Error]`가 필요한 `(Asn1 in Der) is Aggregable by Data` given입니다.
++       파싱 전에 소스 전체를 읽으며, 결과는 `Asn1` 값입니다.
+
+@ 0 1 0 0c935f1632de3b1a1fe930de7486f9a7
++ entry .SignatureAlgorithm   인증서에서 암호와 다이제스트 쌍이 갖는 `AlgorithmIdentifier`
+
+@ 0 9 0 1b23a2fabf9ebf691f5c3c919123e79e
++       `cipher is SignatureAlgorithm`은 `Signature.Digest`에 대해, 인증서 서명에 쓰인 서명
++       방식을 가리키는 ASN.1 `AlgorithmIdentifier`를 내놓거나, 그 쌍에 식별자가 없으면
++       `Unset`을 내놓습니다. 이는 암호 단독이 아니라 *쌍*의 속성입니다.
++       `sha256WithRSAEncryption`과 `sha384WithRSAEncryption`은 같은 키 타입에 대한 서로
++       다른 객체 식별자입니다. 다만 Ed25519나 ML-DSA처럼 다이제스트를 쓰지 않는 방식은
++       예외로, 그 식별자는 암호만을 가리킵니다. `Certificate`는 서명 키의 암호에 대해 이를
++       소환하며, 어떤 검증자도 인식하지 못할 식별자를 쓰는 대신 `Unset`을
++       `Certificate.Error(UnknownAlgorithm)`으로 바꿉니다.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 5 0 1e064743c3944e6b1c9111dbfccf2fb2
++       이 모델은 공개된 명세들의 코퍼스(OpenAPI Initiative의 예제, Swagger의 Petstore,
++       Redocly의 Museum, Twilio, Kubernetes, Discord, Box, Stripe(1,538개 스키마))에 대해
++       검증되며, GitHub, OpenAI, Cloudflare의 명세도 로드합니다. `callbacks`, `links`,
++       `webhooks`, 다른 문서를 가리키는 참조는 모델링하지 않습니다.

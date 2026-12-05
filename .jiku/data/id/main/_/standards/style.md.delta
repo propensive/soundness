@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 21 0 02f54796904508411e0034bcee60583b
++ - **Tunjukkan, jangan umumkan.** Sajikan gagasannya sendiri, bukan niat Anda untuk menyajikannya.
++   Hindari basa-basi pembuka ("Pada bagian ini…", "Penting untuk dicatat bahwa…") dan
++   penunjuk arah ("Pertama…", "Sebagai kesimpulan…").
++ - **Tetap tak terlihat.** Hindari kata ganti orang pertama dan pembahasan meta tentang tulisan,
++   dokumen, atau strukturnya. Jangan menyebut dokumen menurut genrenya: jangan pernah
++   membenarkan suatu pilihan sebagai pilihan yang "cocok untuk tutorial" atau dibuat "untuk panduan
++   ini". Nyatakan pilihan itu secara langsung — tulis "strategi `throwUnsafely` memunculkan eksepsi
++   saat gagal", bukan "memunculkan eksepsi cocok untuk tutorial".
++ - **Bersikaplah lugas dan langsung.** Utamakan ungkapan yang lugas daripada kata-kata yang berbunga,
++   berlebihan, atau teknis tanpa perlu. Buang kekacauan, keraguan, dan penjelas yang tidak perlu.
++ - **Tampilkan keyakinan.** Nyatakan sesuatu dengan lugas alih-alih ragu-ragu atau meminta maaf;
++   hindari kualifikasi berlebihan ala akademis.
++ - **Bumikan yang abstrak.** Gunakan citra dan contoh yang konkret untuk menambatkan gagasan
++   abstrak.
++ - **Arahkan pandangan pembaca.** Susun setiap kalimat agar perhatian jatuh secara alami pada
++   hal yang paling penting.
++ - **Terdengarlah seperti orang yang menguasai pokok bahasannya.** Suaranya tenang, berpengetahuan,
++   dan tidak dipaksakan; prosanya terasa mudah meski telah direvisi berkali-kali.
++ - **Hindari perangkat yang bergantung pada konteks bersama.** Nyatakan maksudnya secara langsung,
++   bukan melalui pertanyaan retoris atau kiasan. Hindari prosa birokratis, kalimat pasif yang
++   berlebihan, dan diksi yang sok.
+
+@ 0 2 0 0f3b4f38f90820fc0fabf6d5dd5782f5
++ Utamakan detail dasar dan fitur yang paling sering digunakan; kesampingkan detail implementasi
++ dan fitur yang esoteris.

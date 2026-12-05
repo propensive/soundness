@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 5 0 1f976b80739766120062ab1af0489299
++ entry .LogPalette   warna-warna yang dipakai `ansiTimestampedLogFormat` untuk mewarnai level dan tanggal
++     Sebuah `Palette` dalam `Srgb` dengan empat warna tambahan: `error` untuk `Fail`, `warning`
++     untuk `Warn`, `informative` untuk `Info`, dan `subdued` untuk `Fine` serta untuk tanggal.
++     Tidak ada palet yang disediakan, sehingga logger terminal mendefinisikannya sebagai given.
++
+
+@ 0 18 0 0b0e760def1af0d906cd4c851275b034
++       `timestampedLogFormat` dan `untimestampedLogFormat` memformat nilai `Communicable` apa
++       pun, `ansiTimestampedLogFormat` dan `googleCloudPlatformLogFormat` hanya `Message`, yang
++       menjadi tujuan transkripsi setiap peristiwa oleh `Logger[…, Message]`.
++       `textLevelLogFormat` dan `teletypeableLogFormat`, yang menampilkan `Log.Level`, dipakai
++       oleh yang lain.
++   entry .timestampedLogFormat   satu baris teks: tanggal dan waktu, level dalam kurung siku, dan pesannya
++       `2026-11-04 09:30:00.250 [INFO] server listening on 8080`, diakhiri baris baru, untuk
++       peristiwa `Communicable` apa pun, dengan tanggal dan waktu dalam zona waktu sistem.
++   entry .untimestampedLogFormat   satu baris teks: level dalam kurung siku, dan pesannya
++       `[INFO] server listening on 8080`, diakhiri baris baru, untuk peristiwa `Communicable`
++       apa pun. Cocok untuk tujuan yang menambahkan timestamp sendiri, seperti `Syslog`.
++   entry .textLevelLogFormat   menampilkan `Log.Level` sebagai `FINE`, `INFO`, `WARN` atau `FAIL`
++       `Showable` untuk `Log.Level` yang disisipkan oleh format-format teks.
++   entry .ansiTimestampedLogFormat   teletype: tanggal dan waktu yang diredupkan, level dengan latar berwarna, `>` dan pesannya
++       Sebuah `Message is Inscribable in Teletype`, untuk terminal, di `eucalyptus.ansi`. Ia
++       memerlukan `LogPalette` dalam cakupan untuk warnanya. Pesan dipotong menjadi baris-baris
++       paling panjang 76 karakter, dan setiap baris lanjutan diindentasi agar sejajar di bawah
++       pesan pada baris pertama. Dengan `Out` sebagai tujuan, ia juga memerlukan
++       `writables.outTeletypeWritable` dan sebuah `Stdio`.
+
+@ 0 11 0 1e9f9f2de04fb60a1c2a55920d67a001
++       Setiap rekaman diakhiri baris baru.
++   entry .teletypeableLogFormat   menampilkan `Log.Level` sebagai label tebal dengan warna `LogPalette` untuk level-nya
++       `Teletypeable` untuk `Log.Level` yang dipakai `ansiTimestampedLogFormat`, di
++       `eucalyptus.ansi`. Ia memerlukan `LogPalette`.
++   entry .googleCloudPlatformLogFormat   satu objek JSON ringkas per peristiwa, dengan `severity` dan `message`
++       Sebuah `Message is Inscribable in Text`, di `eucalyptus.gcp`, yang menulis
++       `{"severity":"WARNING","message":"…"}`, bentuk terstruktur yang dibaca agen logging Google
++       Cloud dari output standar sebuah kontainer. Level-level dipetakan ke `DEBUG`, `INFO`,
++       `WARNING` dan `ERROR`; pesannya berupa teks polos, tanpa gaya. Tidak ada timestamp yang
++       ditulis, karena agen mencatat timestamp sendiri. Setiap rekaman diakhiri baris baru: satu
++       objek per baris.

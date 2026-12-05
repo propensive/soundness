@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 3 0 115e45ef0afa2f070676e43b7c7d4a56
++       Instansiasi dilakukan dengan `Paths.get`, yang menormalkan pemisah yang berlebihan, sehingga
++       `/tmp//example` diabstraksikan kembali sebagai `/tmp/example`. Abstraksi selalu memberikan
++       path absolut. `java.nio.file.Path` juga merupakan `Representative of Paths` melalui
+
+@ 0 4 0 1c8d33b50ed29cd908197e4ab48b7b87
++   entry .apply        sebuah `java.nio.file.Path` untuk teks path, melalui `Paths.get`
++   entry .genericize   bentuk absolut path itu, sebagai teks
++       `toAbsolutePath`: path relatif di-resolve terhadap direktori kerja; path tidak dinormalkan
++       lebih jauh daripada yang sudah dilakukan `Paths.get`, dan tautan simbolik tidak diikuti.

@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 3 0 00586349754752910e81389c6ed8870d
++ Semuanya berasal dari paket `soundness`. Sebuah kurir dan seorang pengirim ada dalam cakupan.
++ Tidak ada kurir yang disediakan, sehingga contoh-contoh di halaman ini menggunakan kurir yang
++ tidak mengirimkan apa pun, dan melaporkan apa yang diberikan kepadanya:
+
+% 0 1 0 02d06dba79e994aa188b6d222a9ccf55
+
+% 0 1 0 168ae4276c93b04801f592add4aa1a02
+
+% 0 1 0 07575c6b4544f8961ad3ad112f8306a9
+
+% 0 1 0 0960a5ced8d273d10cfc75bf2bfc74c6
+
+% 0 1 0 13336c5e94651d110bd2c326e5c023db
+
+@ 0 2 0 0e22be3dd5c6ae680f6b938a523941ac
++ Kurir adalah sebuah [kapabilitas][capability], sehingga given tersebut membuat kurir baru setiap
++ kali diminta, dengan `() =>`, alih-alih menyimpannya dalam sebuah field.
+
+% 0 1 0 189f03b5b047634e06828813ef8e6aa6
+
+@ 0 3 0 0ff0844b97ea97820d380edb27481a7e
++ Hasil dari `send` adalah apa pun yang dikembalikan kurir, yang di sini berupa `Text`. Dokumen HTML
++ dikirim sebagai pesan HTML dengan cara yang sama. Kurir yang gagal mengirim dapat memunculkan
++ `Courier.Error`, yang menyebutkan pengirim, penerima, dan subjek yang bermasalah.
+
+% 0 1 0 0a6d2e36c394ce7a1b95587822524ca8
+
+@ 0 6 0 010ce1dd1397cb720a0f6f3406a7a0a9
++ Kurir adalah mekanisme pengiriman, dan disediakan sebagai [given]. Tidak ada yang disediakan:
++ layanan pengiriman dipasang dengan mengimplementasikan trait `Courier`, seperti yang dilakukan
++ `Herald` di atas, tanpa menyentuh kode apa pun yang menyusun pesan. Trait tersebut memiliki satu
++ metode, `send`, yang menerima email sebagai dokumen yang metadatanya adalah `Envelope`-nya, dan
++ satu anggota tipe, `Result`, yaitu apa yang dikembalikan `send`: mungkin tanda terima berisi
++ pengenal pesan dari layanan, atau `Unit`.

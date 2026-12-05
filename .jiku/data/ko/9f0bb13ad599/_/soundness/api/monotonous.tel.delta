@@ -1,0 +1,45 @@
+jiku 2 language
+
+@ 0 1 0 163676075f1e9927052753894fd4a055
++   entry .Bits   인코딩의 각 문자가 담는 비트 수, 타입으로: `Serialization.Bits[Hex]`는 `4`
+
+% 0 1 0 0d2aab38ee569ecc0f5bcc34eb049c93
+
+@ 0 6 0 0a795d45706928b61794a1ff1025f7ee
++       `Alphabet(chars, padding)`이 알파벳을 만드는 유일한 방법이며, `chars`는 호출이 컴파일될
++       때 검사되므로 문자열 리터럴이어야 합니다. 인코딩에 맞게 정확히 `2^bits`개의 문자를 가져야
++       하고, `padding`이 `true`이면 패딩용으로 하나를 더 가져야 하며, 어떤 문자도 두 번 나타날
++       수 없고, 모든 문자는 ASCII여야 합니다. 이 중 하나라도 어기는 알파벳은 컴파일되지
++       않으므로, 잘못된 알파벳은 런타임에 존재할 수 없습니다. 알파벳은 순수하므로
++       (`caps.Pure`) 케이퍼빌리티를 캡처할 수 없습니다.
+
+@ 0 30 0 015632a6793362c212292f7dcfd8400f
++   entry .serialization     알파벳을 단계로 삼아 바이트를 스트리밍하여 텍스트를 냄
++       `via(alphabet)`이 `Stream[Data] over Credit`을 `Stream[Text] over Credit`으로
++       직렬화하게 하는 `Ductile` given입니다. 수요는 기수의 정확한 산술로 변환되므로, 하류에서
++       16진 문자 1024개를 요청하면 상류에 512바이트를 요청합니다. 알파벳에 패딩이 있으면
++       스트림이 끝날 때 패딩을 씁니다.
++   entry .deserialization   알파벳을 단계로 삼아 텍스트를 스트리밍하여 바이트를 냄
++       `via(alphabet)`이 `Stream[Text] over Credit`을 `Stream[Data] over Credit`으로
++       역직렬화하게 하는 `Ductile` given입니다. 알파벳에 없는 문자에 대해 오류를 발생시키는
++       `Tactic[Serialization.Error]`가 필요하며, 인스턴스는 그 전술을 캡처합니다. 청크 사이에서
++       나뉜 그룹과 패딩은 넘겨집니다.
++   entry .apply        `Alphabet("…", padding)`: 문자열 리터럴로 만든 알파벳, 그 크기와 문자는 컴파일 타임에 검사됨
++       세 번째 인자는 `#tolerance`를 제공합니다. 인코딩은 기대 타입에서 가져오거나,
++       `Alphabet[Hex]("…", false)`처럼 씁니다.
++   entry #chars        값의 순서대로 나열한 인코딩의 문자들, 있으면 그 뒤에 패딩 문자
++   entry #bits         인코딩에서 정해지는, 각 문자가 담는 비트 수: `Hex`는 4, `Base64`는 6
++   entry #padding      출력을 `#chars`의 마지막 문자로 완전한 그룹까지 채우는지 여부
++   entry #tolerance    역직렬화할 때 받아들이는 추가 문자들, 그것이 나타내는 값에 매핑됨
++       엄격한 알파벳에서는 비어 있습니다. 관대한 알파벳에서는 보통 다른 대소문자의 엄격한
++       알파벳의 역이며, `hexUpperCase`의 것이 `hexStrictLowerCase.inverse`인 것과 같습니다.
++   entry #apply        값에 해당하는 문자, 0부터
++   entry #invert       문자의 값, 또는 주어진 위치에서의 `Serialization.Error`
++       `alphabet.invert(position, char)`는 `#inversions`에서 문자를 찾습니다. 값이 없는 문자는
++       `Serialization.Error(position, char)`를 발생시키므로,
++       `Tactic[Serialization.Error]`가 필요합니다.
++   entry #inverse      알파벳이 받아들이는 모든 문자, 그 값에 매핑됨
++       알파벳 자체의 문자(패딩 문자가 있으면 마지막 값 다음 값으로)와 `#tolerance`를 하나의
++       `Map`으로 합친 것입니다.
++   entry #inversions   문자 코드로 인덱싱하는 조밀한 테이블로서의 `#inverse`, 값이 없으면 `-1`
++       한 번, 지연 계산되므로, 역직렬화는 문자마다 `Map` 대신 배열을 읽습니다.

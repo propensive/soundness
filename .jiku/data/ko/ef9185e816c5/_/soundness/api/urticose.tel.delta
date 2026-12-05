@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 5 0 1f7007c9cfe38c851d0abf55df0d5c5b
++ entry .host   `host"…"` 보간자: 코드가 컴파일될 때 검사되는 호스트 이름
++     `host"www.example.com"`은 `Hostname`이며, 유효한 호스트 이름이 아닌 텍스트는
++     `Hostname.Error` 메시지를 담은 컴파일 오류입니다(`host"www..com"`이면 `↯/s.100.10.4 the hostname is not
++     valid because a DNS label cannot be empty`). 보간자는 치환을 받지 않습니다.
++     `urticose.url`에 선언되어 있습니다.
+
+@ 0 6 0 112ad36edf313e961ceb9b8f79f7bb47
++ entry .subnet   `subnet"…"` 보간자: 코드가 컴파일될 때 검사되는 IPv4 또는 IPv6 서브넷
++     `subnet"192.168.0.0/24"`는 `Ipv4Subnet`이고 `subnet"2001:db8::/32"`는 `Ipv6Subnet`입니다.
++     보간자는 transparent이며, 주소에 점이 있는지로 주소 체계를 정합니다. 접두사는 주소
++     체계의 범위(0–32 또는 0–128)에 대해 검사되므로 불가능한 마스크는 컴파일 오류이며
++     (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`), 접두사 아래의 호스트
++     비트는 마스킹되어 지워집니다. 치환을 받지 않습니다.
+
+@ 0 3 0 0410c9327b32c54810e31533e333479a
++ entry .mac   `mac"…"` 보간자: 코드가 컴파일될 때 검사되는 MAC 주소
++     `mac"01-23-45-ab-cd-ef"`는 `MacAddress`입니다. 대시로 구분된 16진수 숫자 쌍 여섯 개가
++     아닌 텍스트는 `MacAddress.Error` 메시지를 담은 컴파일 오류입니다
+
+% 0 1 0 03377704ce849fb71a6343b787d1e502
+
+@ 0 6 0 13b00aef9b3bc5611a7d312501dff0ab
++ entry .tcp   `tcp"…"` 보간자: 번호나 IANA 서비스 이름으로 지정한 TCP 포트, 코드가 컴파일될 때 검사됨
++     `tcp"443"`은 `Port over Tcp of 443`이고 `tcp"smtp"`는 `Port over Tcp of 25`입니다. 이름은
++     라이브러리에 포함된 IANA 서비스 이름 레지스트리에서 TCP 전송 계층에 한정해 조회하므로,
++     UDP로만 등록된 서비스나 알 수 없는 이름은 컴파일 오류(`↯/s.100.11 abcdef is not a valid TCP port`)이며,
++     1–65535 밖의 번호도 마찬가지입니다(`↯/s.100.5`). 치환을 받지 않습니다.
+
+@ 0 3 0 073ad090b319d65916d515f6f03841f9
++ entry .udp   `udp"…"` 보간자: 번호나 IANA 서비스 이름으로 지정한 UDP 포트, 코드가 컴파일될 때 검사됨
++     UDP 전송 계층에 대한 `tcp"…"`입니다. `udp"53"`과 `udp"domain"`은 각각 `Port over Udp
++     of 53`이며, TCP로만 등록된 이름은 컴파일되지 않습니다(`↯/s.100.11 docker is not a

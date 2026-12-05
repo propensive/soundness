@@ -1,0 +1,471 @@
+jiku 2 language
+
+% 0 1 0 1372f8cc74a816e50233e487d3e9f85f
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Tentang
+
+@ 0 3 0 1b409aa52819b3c91262d1e2ee2a5fca
++ Logging bertipe. Metode yang melakukan logging menyatakannya dalam tipe kembaliannya, dengan
++ tipe infiks `logs`, dan memancarkan nilai dari sebuah tipe peristiwa bertipe, bukan string.
++ Alih-alih mengembalikan `Long`, ia mengembalikan `Long logs Backup.Event`.
+
+@ 0 6 0 19b5c9b42ed3d6510d5fd323fb13bbec
++ Logger yang ditempatkan dalam cakupan pemanggil menerima peristiwa-peristiwa itu, dan
++ menuliskannya ke suatu tempat: terminal, berkas, atau log sistem. Tanpa logger dalam cakupan,
++ logging senyap dan tidak memakan biaya apa pun, sehingga menyatakan bahwa sebuah metode melakukan
++ logging tidak membebankan kewajiban apa pun pada kode yang memanggilnya. Klausa `logs` adalah
++ [signature jujur](../../philosophy/honest-signatures.md): ia menyatakan apa yang benar-benar
++ dipancarkan metode itu, sehingga pemanggil mengetahui apa saja yang dapat dirutekan.
+
+@ 0 5 0 0f5c21b0d398c9d60400332a0fb74001
++ Logger adalah [nilai kontekstual][contextual value] biasa. Beberapa logger dapat berada dalam
++ cakupan sekaligus, dan setiap peristiwa pergi ke masing-masing. Setiap logger memiliki ambang
++ keparahannya sendiri, formatnya sendiri, dan tujuannya sendiri. Keputusan ke mana log pergi, dan
++ dengan detail seperti apa, adalah milik aplikasi, bukan milik pustaka-pustaka yang dipakainya.
++ Memilihnya melalui apa yang ada dalam cakupan adalah
++ [konteks deklaratif](../../philosophy/declarative-context.md).
+
+@ 0 1 0 1eac257104da567a0812d15467206183
++ ### Tentang logging
+
+@ 0 5 0 0cb90615c111cac10a847555416e3ebf
++ Sebagian besar logging bertipe string, dan selalu aktif. Pernyataan log memformat pesannya
++ secara segera, entah ada yang akan membacanya atau tidak. Biaya membangun string itu tetap
++ dibayar bahkan ketika levelnya dinonaktifkan, sehingga kode yang cermat menjaga setiap pernyataan
++ dengan pemeriksaan level. Pesan itu sendiri adalah string yang opaque, sehingga apa pun yang
++ menerimanya tidak dapat memformat ulang, menyaring menurut isinya, atau menyamarkan field yang
++ tidak diketahuinya ada di sana.
+
+@ 0 1 0 0b27eba2d85b6a731aa5a024a73959bd
++ Di sini ketiga urusan itu terpisah:
+
+@ 0 3 0 1a30e1e7fa8f8d361bcec72c89913f42
++ - Sebuah metode menyatakan *bahwa* ia melakukan logging, dan *apa* yang di-log-nya, dalam
++   tipenya.
++ - Peristiwa yang dipancarkannya memiliki field-field bertipe, bukan teks yang sudah diformat.
++ - *Ke mana* peristiwa pergi, dan *bagaimana* ia ditulis, diputuskan oleh logger-logger dalam
++   cakupan.
+
+@ 0 3 0 04c5a5d4ec7ea9d511f3ade49205a499
++ Argumen sebuah pemanggilan log dilewatkan by-name, dan hanya dievaluasi bila ada logger yang
++ akan mencatatnya. Pernyataan yang dinonaktifkan tidak mengevaluasi apa pun, sehingga pemanggilan
++ log dapat ditulis dengan bebas, tanpa penjaga. Ketika sama sekali tidak ada logger dalam cakupan,
++ mekanismenya terkompilasi menjadi tidak ada apa-apa.
+
+@ 0 3 0 1cf7dba9595c88e505a986ec516d2dff
++ Semuanya berasal dari paket `soundness`. Program yang melakukan logging juga membutuhkan sebuah
++ format, tempat untuk menulis, dan konteks [konkurensi](concurrency.md) tempat logger menulis:
+
+% 2 1 0 1f151699ed390c2d15bdd18f114736d3
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 08347f60cff45ea01d6839192e37736f
+
+% 0 1 0 07e2cd564ae26ae60d2bca9b2ff8480e
+
+% 0 1 0 033fe44ed6e01bfd0c3efead550afbdf
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 13384f30cdd00a6f0d56c6f7fd9277a5
+
+% 0 1 0 0cac328595c4173e1ea47b6f00edbe51
+
+% 0 1 0 15855dca1aeb270f1cf30da311ccebe4
+
+% 0 1 0 01c93e6097c6710d10912de7ba18e5c3
+
+% 0 1 0 03367cd25358d1041b32aecd7b439a70
+
+% 0 1 0 0927f96e561a641f0d43349d32e36f6f
+
+% 0 1 0 16045fd084739fdc12ba511474bebeed
+
+% 0 1 0 0573ee4bb2ec9c80157d6296b9e909bb
+
+% 0 1 0 105b875be77538bf01a3d000c979fb06
+
+% 0 1 0 18c7a687010107340f80aa20e40c04f8
+
+% 0 1 0 187deca283ea14a40bca998ac1ee8616
+
+% 1 1 0 1dd7255fcbf2a0701e3e7365f7d2afc7
+
+% 2 1 0 0d319a2b6604f7aa00c8337e177f9257
+
+@ 0 8 0 0bb1e041675c0ff106ac6679c585476f
++ column  Impor atau given
++ column  Menentukan
++ row  `logFormats.ansiTimestampedLogFormat`  cara sebuah peristiwa ditulis: di sini, berwarna, untuk terminal
++ row  `LogPalette`  warna-warna yang dipakai format itu
++ row  `writables.outTeletypeWritable`  bahwa output standar dapat ditulisi teks bergaya
++ row  `stdios`, `termcapDefinitions`  ke mana output standar pergi, dan apa yang dapat ditampilkan terminal
++ row  `threads`, `probates`  cara tugas latar belakang logger berjalan
++ row  `strategies.throwUnsafely`  bahwa galat dilempar sebagai eksepsi
+
+% 1 1 0 00d220a17931d83c1076bb5625270c62
+
+@ 0 1 0 1ab675c3eff99c62179f5d57631ecb16
++ ### Menyiapkan logger
+
+@ 0 4 0 0738dd0dc61264d806ad94ae21ff2383
++ Sebuah `Logger` menulis peristiwa ke sebuah tujuan. Menempatkannya dalam cakupan, sebagai
++ [given], menjadikannya tujuan bagi semua yang di-log di dalam cakupan itu. Kedua parameter
++ tipenya menyatakan peristiwa mana yang diterimanya, dengan `Any` untuk semuanya, dan bentuk
++ penulisannya. Logger yang menulis ke output standar sudah cukup untuk melihat keluaran log:
+
+% 2 1 0 1403fdfe069595e31571b55e83c251be
+
+% 3 1 0 0265cad37eccab250c33637a26ac9f23
+
+% 4 1 0 155607f0648297d90d3d8b86129c9a18
+
+% 5 1 0 158a360222e841ad11e9fb1016e8963b
+
+% 6 1 0 196b3e7baf50f42016ab031e35f0b385
+
+% 0 1 0 125948e0e8bb2cd108373bd0312a7abc
+
+% 1 1 0 137dd8880512112019f7069399ab3036
+
+@ 0 1 0 02d148d680bf898819767fe5f1a5971b
++ Pesan itu ditulis ke output standar, dengan sebuah stempel waktu.
+
+@ 0 3 0 18f4096922703f3c089a6f0f9910e547
++ Mempersempit parameter pertama menyaring menurut jenis. `Logger[Http.Event, Message]` menerima
++ peristiwa HTTP, dan tidak ada yang lain, sehingga peristiwa-peristiwa dari satu pustaka dapat
++ dirutekan, atau dibungkam, secara independen dari yang lainnya.
+
+@ 0 3 0 188f8e509038d77e11d3ceceb6a7ace6
++ `Logger` menjalankan penulisannya pada thread latar belakang, sehingga ia membutuhkan konteks
++ konkurensi yang disediakan `supervise`. Format dalam cakupan menentukan cara sebuah peristiwa
++ ditulis. Setiap format diimpor dari paket `logFormats`:
+
+% 2 1 0 19872a894059a9b70b411343a18721d3
+
+% 0 1 0 1f44cd52edfe79f606866f1b941ba69c
+
+@ 0 5 0 10b9c9e6cdd92f7109ebb5ffbb0dd4e7
++ column  Menampilkan
++ column  Untuk
++ row  `ansiTimestampedLogFormat`  stempel waktu yang diredupkan dan level di atas latar berwarna  terminal
++ row  `timestampedLogFormat`  stempel waktu dan level sebagai teks  tujuan teks polos, seperti berkas
++ row  `untimestampedLogFormat`  level sebagai teks, tanpa stempel waktu  tujuan teks polos
+
+% 1 1 0 0f947188f394712f1401534512b10584
+
+@ 0 1 0 10d2536870591f6502e885e165a0930d
++ Sebuah ambang membuang semua yang berada di bawah level yang dipilih:
+
+% 2 1 0 0381bea05c1e19d406a12e045e382d1e
+
+% 3 1 0 0d5992829440def4031a41ee17399f8b
+
+% 4 1 0 093b82ffc00a41f11432f2603c158708
+
+% 5 1 0 1f49c06328cb3026136ccc0d9642504f
+
+% 0 1 0 075c1f4c8709440e1fefecbf331a4dbf
+
+% 0 1 0 106e949233b2c8e913ccdc9eedaef1e4
+
+% 0 1 0 087bd940c43f122709ba0a3f2d75f17c
+
+% 1 1 0 1b5db5f7607e7220041db05946844fc7
+
+@ 0 1 0 141078bb5e8c8f5605fc27197568a8fe
++ ### Me-log sebuah pesan
+
+@ 0 5 0 0270c0f7df0f44af1543504ad4492bc9
++ Hal paling sederhana untuk di-log adalah pesan, yang ditulis dengan
++ [interpolator `m"…"`](errors.md#defining-an-error). Itu cocok untuk kode sebuah aplikasi, tempat
++ penulisnya mengendalikan baik logging maupun pembacaannya. Sebuah pustaka sebaiknya
++ mendefinisikan [tipe peristiwa](#event-types) khusus, agar peristiwa-peristiwanya tetap
++ terstruktur dan dapat disaring. Empat metode me-log sebuah pesan, masing-masing pada satu level:
+
+% 2 1 0 1485f8b4a576b0b601cc520907a02f6a
+
+% 0 1 0 0a850cbdc92484101ffac0f649edbd66
+
+% 0 1 0 0a9ce577da3512c30fb60e5a2dc9cc2b
+
+% 0 1 0 0586dd642abeebfe02b7d34e35386661
+
+% 0 1 0 0b94a92b70c1796711e2125f44c634a6
+
+% 0 1 0 0b0c62fe6a99d919123a2a4fc781a0cb
+
+% 1 1 0 0201f3a65cb8ba6c0bc94f10bb0c95a2
+
+@ 0 2 0 03e542b82bfe150e0c01906dbfa0c5d6
++ Tanpa logger dalam cakupan, `report` tetap terkompilasi, dan tidak me-log apa pun. Pesan secara
++ bawaan bersifat `Loggable`, sehingga metode yang hanya me-log pesan tidak membutuhkan deklarasi.
+
+@ 0 1 0 0c2f1f6aa623103d13570f9c7aad8844
++ ### Level
+
+@ 0 2 0 078d85f00a0fc22e11f115f473be028c
++ Sebuah level mencerminkan frekuensi dan keparahan sekaligus. `Fine` biasanya dimatikan, sehingga
++ ia boleh bertele-tele. `Fail` dipakai seperlunya saja.
+
+% 2 1 0 08b31790b00ea1de0149047ec3258f12
+
+% 0 1 0 057146761b59a1e206b24c45d7cbc56a
+
+@ 0 7 0 13367c05e86317241c5b5345919099da
++ column  Metode
++ column  Untuk
++ column  Misalnya
++ row  `Fine`  `Log.fine`  detail berfrekuensi tinggi per unit yang berguna hanya saat debugging  setiap frame, setiap paket, setiap berkas yang dibuka
++ row  `Info`  `Log.info`  satu baris per operasi penting atau tonggak siklus hidup  koneksi tersambung, server mulai mendengarkan, unduhan selesai
++ row  `Warn`  `Log.warn`  kondisi yang dapat dipulihkan atau tidak terduga tetapi tertangani  kill paksa, koneksi direset, jalur cadangan diambil
++ row  `Fail`  `Log.fail`  operasi yang gagal tanpa dapat dipulihkan, dipancarkan bersamaan dengan galat yang dimunculkan
+
+% 1 1 0 1987ca97a4897b6716e51c6905c55ef5
+
+@ 0 1 0 063e41823071d13304a6095432aeae49
++ ### Tipe peristiwa
+
+@ 0 4 0 0c0cf2dc2dc738cc0269d59447c59d4c
++ Sebuah peristiwa adalah [enumerasi][enumeration] yang case-case-nya memuat nilai-nilai yang
++ relevan sebagai field bertipe. Ia dipasangkan dengan instans `Communicable` di objek
++ pendampingnya, yang memetakan setiap case ke sebuah pesan. Mempertahankan nilai-nilai itu tetap
++ bertipe, alih-alih memformatnya terlebih dahulu, memungkinkan setiap logger menuliskannya dengan
++ caranya sendiri:
+
+% 2 1 0 0ec5fb3b6c5dc30810d960e4147352ac
+
+% 0 1 0 1fc4230ca3712a7c0ec6708d98b639ba
+
+% 0 1 0 1394eac630bcee8004b6e550f6929f1e
+
+% 0 1 0 098c890c9d81a1f91fd391d3f9cd7f77
+
+% 0 1 0 1c1e12b4cf38624a11513ff88b905464
+
+% 0 1 0 0d771213c81e91cc060e54c36800d811
+
+% 0 1 0 12db4c6f0e04c7e10b5ef43a651e18aa
+
+% 0 1 0 14395079c6428aef106fccbd39c5bd09
+
+% 0 1 0 01304a46aca78a821167f524742e2f74
+
+% 0 1 0 12f3a8319ff983900d8276b5f5ec70b6
+
+% 0 1 0 13e64294aac9ab940e30917623fddd90
+
+% 1 1 0 05428b837cd1ffe510978ad45beb353e
+
+@ 0 1 0 1172464a432e2ef50b9c7c2c6d290d46
++ ### Menyatakan bahwa sebuah metode melakukan logging
+
+@ 0 2 0 068beb96fbb494370adf8718e662aafe
++ Sebuah metode ikut serta dalam logging dengan menamai tipe peristiwanya dalam tipe kembaliannya,
++ dengan `logs`. Ia kemudian me-log peristiwa itu sebagai nilai, pada titik terjadinya efek
++ samping:
+
+% 2 1 0 18ad1e3ba1d087200cd4d8297f2f8393
+
+% 0 1 0 110f00ac55641c0a127f0fb75e4e25a0
+
+% 0 1 0 0d24a22aef23e34a00fd5e4054723fec
+
+% 0 1 0 1e909a6b13347dbd15785360e3f5272e
+
+% 0 1 0 18beaf0c7787ec090bf0f1697bc3a3d6
+
+% 0 1 0 0ac63dbde0dbe5f911080d45455e0a0e
+
+% 1 1 0 1e2b38d15e87d24b15f084da4f6ea6a2
+
+@ 0 3 0 09a6ed12f1692538139948515a7d1c3a
++ Persyaratan itu merambat. Metode yang memanggil `backup` harus juga mengakui `Backup.Event`, baik
++ dengan mendeklarasikannya, maupun dengan memiliki logger untuknya dalam cakupan. Metode yang
++ me-log lebih dari satu jenis peristiwa merangkai deklarasi-deklarasinya, seperti dalam
++ `Unit logs Http.Event logs Exec.Event`.
+
+@ 0 3 0 01a64a0cda53738515f00a5057830b81
++ Pustaka yang dibangun di atas karya pustaka lain memakai ulang peristiwa-peristiwanya, dan tidak
++ menduplikasinya. *Mentranskripsi* satu peristiwa menjadi case dari peristiwa lain meneruskan
++ peristiwa yang dibungkus tanpa perubahan. Jadi pustaka yang menjadwalkan pencadangan memakai
++ ulang peristiwa-peristiwa pencadangan:
+
+% 2 1 0 1457d54cfc03b9ef10843ed369291e19
+
+% 0 1 0 015937e89b55d3e61428d7bb2841e0c5
+
+% 0 1 0 0bc89c22cea8c47f0b37268782ed5249
+
+% 0 1 0 04976d220bdd4f050e542e2dd0da0aef
+
+% 0 1 0 0de15b6220b5326c1b9d09a03c102bea
+
+% 0 1 0 03fdbfa90a5198bd1f40e55b7cdd477e
+
+% 0 1 0 0474e90c07f64abd1cafa1a7a33ec5af
+
+% 0 1 0 0e1607a53400d59a1ad58cdc95431770
+
+% 0 1 0 174476a0137d7c240c0294a9e971deb4
+
+% 0 1 0 01d852ad1169fd0e1f83ea2fbd27fe5e
+
+% 0 1 0 08ee67fe5e982f0c0eefa9d585cc65fb
+
+% 0 1 0 0b2a482bf1ee54a014bde1d15f441ede
+
+% 1 1 0 1d1e29fd6b8d9dde01bcc11e2b34850a
+
+@ 0 2 0 149dc3576995bcd5174c96f335827c78
++ Dengan transkripsi itu dalam cakupan, peristiwa-peristiwa `backup` diterima oleh deklarasi
++ `nightly`, dibungkus sebagai `Schedule.Ran`, dan logger untuk `Schedule` melihat keduanya.
+
+@ 0 1 0 09410b4e0efe26e619d572de2c32b527
++ ### Biaya saat dinonaktifkan
+
+@ 0 4 0 1057aa8378d4d2771868ec0d65a7c1f7
++ Argumen setiap metode `Log` diterima by-name, dan levelnya diperiksa sebelum argumen itu
++ dievaluasi. Ketika tidak ada logger yang menerima sebuah peristiwa pada levelnya, termasuk kasus
++ ketika sama sekali tidak ada logger dalam cakupan, peristiwa itu tidak pernah dikonstruksi, dan
++ field-field-nya tidak pernah dievaluasi. Karena itu, pernyataan log yang dinonaktifkan tidak
++ memakan biaya apa pun, dan pemanggilan log tidak membutuhkan penjaga.
+
+@ 0 5 0 03e7a7a4d79e758805982f158681f5db
++ Itulah sebabnya sebuah peristiwa sebaiknya memuat nilai-nilai bertipe aslinya, dan menyerahkan
++ pemformatan kepada `Communicable`-nya: pemformatan hanya terjadi bila peristiwa itu benar-benar
++ dicatat. Pengecualiannya adalah nilai yang pemformatannya bergantung pada konteks yang hanya
++ tersedia di tempat ia di-log. Nilai semacam itu sebaiknya diformat di sana, ke dalam peristiwa.
++ Pemformatan itu tetap hanya berjalan ketika peristiwa di-log, karena argumennya dilewatkan
++ by-name.
+
+@ 0 1 0 1c458f90e398133318b265ad6e24e280
++ ### Merutekan ke beberapa tempat
+
+@ 0 4 0 100dc95629abd106014f9f01f83a3f08
++ Logger hanyalah sebuah nilai kontekstual, sehingga lebih dari satu dapat berada dalam cakupan,
++ dan sebuah peristiwa mencapai setiap logger. Dua logger, satu ke berkas dan satu ke terminal,
++ keduanya menerima setiap peristiwa, dan masing-masing menerapkan ambangnya sendiri. Berkas dapat
++ menyimpan detail `Fine`, sementara terminal hanya menampilkan `Warn` dan `Fail`.
+
+@ 0 2 0 0dc7496be7ca193a105c634bc98836b4
++ Berkas ditulis sebagai teks, sehingga logger-nya mengimpor format teks. Impor itu lebih dekat,
++ sehingga ia didahulukan daripada format terminal yang diimpor di atas:
+
+% 2 1 0 1559099ac877902c136c6b6cb91be11b
+
+% 3 1 0 0fa11124886407ab1b0f48582e7277b0
+
+% 4 1 0 118bb1e9d8a954f5185e82ef192b79bf
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 1d8ee663c59c4fa2062bbef5eaf41704
+
+% 0 1 0 192f76a6c5156586131e417dd782493b
+
+% 0 1 0 0739bdcf01f910dc0d486b3e5f3b91e1
+
+% 0 1 0 1483be96032e38e11ed484e72bb2c7e3
+
+% 0 1 0 0e54bce6affba4421b29ae79a3921947
+
+% 1 1 0 15df16b7f55a744e0220efffbb8ffe20
+
+% 0 1 0 0f48a4f33de245f916e58750c1903c88
+
+% 0 1 0 0b178855fe8e97de19453fe2261f42bc
+
+% 0 1 0 174b67231714cc0c0aa9e2823079b473
+
+% 0 1 0 0786a4728e5703d306787d237ea183e9
+
+% 0 1 0 1749a9240e7c94ac18ab343a39fe8b8c
+
+% 0 1 0 12ce69a6c5b0fa5d0aae56d78d2044e5
+
+% 1 1 0 10cca59c18bf2b4b0d7bab2fe2aba36e
+
+@ 0 2 0 077909a7d067cad50d1e80ec77e16184
++ Pesan pertama hanya mencapai berkas, dan pesan kedua mencapai keduanya.
++ [Sistem berkas](filesystem.md) menjelaskan path yang ditulisi logger berkas.
+
+@ 0 1 0 10d3eae300ec599d08b82a7c8d0d7d12
++ ### Membungkam
+
+@ 0 2 0 1f910c97226b4bb6145560837f248436
++ Satu blok dapat dijalankan dengan satu jenis peristiwa dibungkam, logger apa pun yang ada dalam
++ cakupan, dengan `mute`:
+
+% 2 1 0 0bdbff0a6df921eb03030e0bd9c97363
+
+% 3 1 0 0a782c95f3987f2c0a8a2472ccb4d84c
+
+% 4 1 0 102e2e52b3736886118b1c1efdf62258
+
+% 5 1 0 0d45e781869a56cd08cc3a6af3564e59
+
+% 6 1 0 03562bc880826bd3035f5a63ff8234d1
+
+% 0 1 0 0cbdbdad636d5d0e1a6501cad563bb66
+
+% 0 1 0 0ca5c6f2466b96ec1c0bd51c98ae0c17
+
+% 1 1 0 196ef5fe898ed412199b8f7bd7c3a70c
+
+@ 0 3 0 161fda9edcefea390aa5af2c00df5fd3
++ Mengimpor `logging.silentLogging` membungkam semua logging untuk satu berkas utuh, yang berguna
++ ketika sebuah dependensi melakukan logging dan keluarannya tidak diinginkan. Tutorial untuk
++ [klien HTTP](http-client.md) dan [proses](processes.md) mengimpornya karena alasan itu.
+
+@ 0 1 0 15e83eda5eb1031213d1d23f0353dc1b
++ ### Menulis log yang baik
+
+@ 0 3 0 0a1fb0aec166f6290a9b83e8d5f0c71f
++ Log-lah hanya efek samping yang dapat diamati, dan yang memakan waktu atau dapat gagal: operasi
++ pada jaringan, sistem berkas, proses, dan layanan eksternal. Pekerjaan murni di memori, seperti
++ hashing, penguraian, atau aritmetika, tidak menghasilkan keluaran log, semahal apa pun.
+
+@ 0 1 0 0e14fe02c89ea0cd1f64e694a35cf373
++ Sebuah pesan sebaiknya spesifik:
+
+@ 0 4 0 0ff37e3dd4e365ae0e46b805d578d82e
++ - Namai sumber daya yang bersangkutan: alamat dan port, path, id proses, URL.
++ - Berikan kuantitas bila itu murah: jumlah byte, milidetik yang berlalu, kode status.
++ - Jangan pernah me-log rahasia: kredensial, token, cookie, materi kunci, atau seluruh body sebuah
++   permintaan atau respons. Log-lah versi yang disamarkan, ukuran, atau pratinjau singkat sebagai
++   gantinya.
+
+@ 0 2 0 0094cf853a2ea04504498f3f19f1ba35
++ Pesan ditulis dalam huruf kecil, ringkas, dalam bentuk kini, dan tanpa titik di akhir. Pesan
++ menyisipkan konteks yang relevan:
+
+% 2 1 0 07f1c07fd3d03a381cddd9a43e7df6d2
+
+% 0 1 0 1652452a4abd65451cf90c64ca7806b5
+
+% 0 1 0 143b8402cfb8211e192e79fec7d33b57
+
+% 0 1 0 1eeca28cd87464f40f8078bb9c735946
+
+% 0 1 0 00f59f3a2f56ccdf104ae295b3f07373
+
+% 1 1 0 0ec7b8fe4c61e11000f41ae5d2cde9fd
+
+@ 0 2 0 024f49ec4d91e7631f6d9ff9dde28a0e
++ Pesan yang hanya menyatakan bahwa sesuatu terjadi, seperti `m"a failure occurred"`, tidak cukup.
++ Namai apa yang gagal, dan sertakan identifier-nya.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Terkait
+
+@ 0 6 0 01262583370def8d13ecf887e2199a2e
++ - [Galat](errors.md#defining-an-error) menjelaskan pesan-pesan yang menjadi bentuk penulisan
++   peristiwa.
++ - [Terminal](terminal.md#styled-text) menjelaskan teks bergaya yang ditulis logger terminal.
++ - [Konkurensi](concurrency.md) menjelaskan `supervise`, tempat logger berjalan.
++ - [Stack trace](stack-traces.md) menyajikan trace dari galat yang di-log.
++ - [Server HTTP](http-server.md), [penemuan layanan](service-discovery.md) dan
++   [metaprogramming](metaprogramming.md) me-log peristiwa-peristiwanya melalui sink dalam cakupan.

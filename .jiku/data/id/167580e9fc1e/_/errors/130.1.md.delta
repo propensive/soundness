@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0e4ca06698293693048feb52cbda8aab
++ Periksa bahwa elemen dan atributnya termasuk yang dimodelkan Savagery. SVG yang dihasilkan
++ program menggambar dapat berisi konstruksi di luar subset tersebut; membacanya sebagai
++ [XML](/doc/soundness/modules/xml.md) biasa adalah jalan alternatifnya.

@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 4 0 1677c4ffdacbc78416a4b4e6ad854330
++ Ini adalah kegagalan *marshaling*, bukan kegagalan kode staging itu sendiri: nilai itu tidak dapat
++ ditulis ke dalam `Transport` milik rig (`Json` atau `Pojo`), atau tidak dapat dibaca kembali
++ darinya. Kegagalan mengompilasi pohon staging adalah `Compiler.Error`, yang dideklarasikan oleh
++ `Rig.dispatch` bersama galat ini.
+
+@ 0 3 0 024ebf3890a41b710be8bc8181b79574
++ Superlunary melakukan marshal atas sebuah pemanggilan ke proses remote dan membaca kembali hasilnya.
++ Setiap kegagalan dalam menserialisasi pemanggilan, mendeserialisasi hasil, atau dalam
++ mentransportasikannya menghasilkan galat ini. Pesannya adalah
+
+@ 0 2 0 1686a628a7a95d78171d5f77ec88fe55
++ Output (pemanggilan atau argumennya) tidak dapat diserialisasi untuk ditransmisikan.
+
+@ 0 1 0 1a252f8ef1fe326617c3b977abde9da5
++ Respons dari remote tidak dapat dideserialisasi.

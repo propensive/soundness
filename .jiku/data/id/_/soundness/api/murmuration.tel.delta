@@ -1,0 +1,1280 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0891d2e1337ca82f081ff30029930b5d
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1707d965dc0205e5096e83fedd21dd99
++ info   typeclass-typeclass koleksi, operasi-operasi yang dibangun di atasnya, dan `Iterator` sekali jalan
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 10 0 07471364d7c8990d0d23b9d5ec4f334f
++     _Murmuration_ adalah kosakata koleksi Soundness: typeclass-typeclass yang menyatakan apa yang
++     *dapat dilakukan* sebuah koleksi — ditelusuri, dibangun ulang dalam bentuknya sendiri,
++     dipetakan, dibalik, dikonversi ke bentuk lain, diuji keanggotaannya — dan operasi-operasi
++     yang ditulis sekali atas typeclass-typeclass itu, sehingga `map`, `filter`, `bind`, `fold`,
++     `group`, `sweep` dan lainnya terbaca sama, entah receiver-nya sebuah `List`, `Set`, `Map`,
++     `Chain`, `Array` beku, `Text` (yang ditelusuri sebagai karakter-karakternya) atau koleksi
++     Java. *Tipe-tipe* koleksinya sendiri — `List`, `Sequence`, `Set`, `Map`, `Ledger`, `Chain`
++     yang malas, dan `Array[element]^{}` yang beku (dengan `Data` sebagai `Array[Byte]^{}`) —
++     adalah pembungkus opaque milik proscenium atas struktur-struktur pustaka standar;
++     murmuration menyediakan instans-instans yang memberi masing-masing kosakata itu, dan
++     kosakata itu sendiri.
+
+@ 0 11 0 1b02f0491494335e1c0b0f1d09ff017c
++     Desainnya memiliki tiga lapisan. `Traversable` menghasilkan `Iterator` sekali jalan yang
++     baru atas elemen-elemen sebuah nilai, dan merupakan satu-satunya hal yang diperlukan sebuah
++     operasi untuk *membaca* koleksi. `Reshapable` adalah relasi pembangunan ulang: dari sebuah
++     bentuk sumber dan tipe elemen baru ia memilih bentuk hasil yang alami dan membangunnya,
++     sehingga `filter` pada `Set` menghasilkan `Set`, `remap` pada `Map` menghasilkan `Map` bila
++     hasilnya berupa pasangan dan `List` bila bukan, dan `filter` pada `Text` menghasilkan `Text`.
++     Sub-trait-nya `Reshapable.Stable` menandai bentuk-bentuk yang mempertahankan urutan, dan
++     operasi-operasi yang peka urutan (`sort`, `order`, `distinct`, `zip`, `excerpt`, `span`,
++     `batched`, `trace`) menuntutnya, sehingga operasi itu secara jujur *tidak ada* pada `Set`
++     dan `Map` alih-alih didefinisikan untuk melakukan sesuatu yang sembarang. `Mappable` adalah
++     yang ketiga: `map` digerakkan olehnya alih-alih oleh `Traversable` agar sebuah `Map`
++     memetakan *nilai-nilainya* dan mempertahankan kunci-kuncinya, sedangkan `remap` adalah
++     bentuk berpasangannya.
+
+% 2 1 0 192638d7db14765119e6de67f849760e
+
+% 3 1 0 1f9e4c20b5acab5700d15337dcb7c9de
+
+% 0 1 0 1be519899da4252c095f41fc1efce63f
+
+% 0 1 0 0088be0e17ed730304eb277b1216f6bc
+
+% 0 1 0 1f41e4b7f38ec3c80be56d3090332f6f
+
+% 0 1 0 087b331951ae1551061929a4aa74a6ab
+
+% 0 1 0 034e345c2e53cf401f223cdae09b4462
+
+% 0 1 0 0472e440aa8b064207deeb48f847df61
+
+% 0 1 0 0b1e8e6199587cee1740bc485c411bb8
+
+% 0 1 0 014cbb0209f74ae40d58f53608f54d0d
+
+% 0 1 0 1388e03c75def0b7100390a5efc42703
+
+% 0 1 0 0b098e941c0f51b002f089ca74b1ebad
+
+% 0 1 0 10b9d2d10750ef77168f00c92fab9aea
+
+% 0 1 0 1ef85ef4642802ff1f98923cf82fa517
+
+% 1 1 0 14d99f67fe4c02dd181aab9a1a251c86
+
+@ 0 1 0 1c213780242f712a10fda9b18eac3e34
++     Beberapa aturan kosakata ini perlu diketahui sebelum kejutan pertama:
+
+@ 0 37 0 04e8b566d9caae5301013189c8c49419
++     - **Nama.** `bind` adalah bind monadik; `flatMap` adalah operasi yang sama dan ada hanya
++       karena `for`-comprehension di-desugar menjadi itu. `each` (di rudiments) adalah loop,
++       `foreach` ada karena alasan desugaring yang sama. `fold` adalah `foldLeft` stdlib, `trace`
++       adalah `scanLeft`-nya, `sweep` adalah `collect`-nya, `group` adalah `groupBy`-nya,
++       `batched` adalah `grouped`-nya, `excerpt` adalah `slice`-nya, `deduplicate` adalah
++       `distinctBy`-nya, `has` adalah `contains`-nya, `flat` adalah `flatten`-nya, `keep`/`skip`
++       (rudiments) adalah `take`/`drop`-nya, `order` adalah `sortBy`-nya, dan `except` adalah
++       `diff`-nya. Tidak ada `filterNot`: ia ditulis `filter(!predicate(_))`.
++     - **Overload menurut nilai dan menurut predikat.** Bila sebuah metode dapat menerima nilai
++       untuk dibandingkan atau predikat untuk diterapkan, keduanya ditawarkan dengan satu nama di
++       mana pun tipe elemen memungkinkannya. `count` dan `where` adalah pengecualian: dengan tipe
++       elemen yang bergantung pada path, overload nilai menjadi ambigu dengan setiap lambda,
++       sehingga `count(_ == value)` adalah idiom untuk menghitung satu elemen.
++     - **Biaya diakui, bukan disembunyikan.** Operasi yang biayanya lebih buruk daripada yang
++       disiratkan namanya — `size` dan `last` pada `List`, `size` pada `Chain`, `at` posisional
++       pada `List` — digerbangi oleh given bernama dari paket `dysasymptotics` milik denominative
++       (`import dysasymptotics.linearSize`, `linearAccess`, `unboundedSize`), yang diimpor
++       *menurut nama* di berkas atau blok yang menerima biaya itu. `nil` (kekosongan) bernilai
++       O(1) di mana-mana dan tidak pernah digerbangi. Jangan menghindari gerbang dengan
++       `.stdlib`: bukalah gerbang itu di tempat biayanya tepat.
++     - **Konversi** adalah `xs.to[List]`, `xs.to[Set]`, `pairs.to[Map]`, `chars.to[Text]`,
++       `xs.to[Array]` (`to` milik rudiments, atas `Convertible`): bentuk *kurung siku*, yang
++       menamai bentuk koleksi sebagai tipe. `xs.to(List)` berkurung biasa dari pustaka standar
++       hanya bertahan pada receiver stdlib, yang memiliki anggota `to` sendiri. (`transmute[T]`
++       yang lebih awal adalah operasi ini dengan nama sementara; kini ia adalah `to[T]`.)
++     - **Pengurutan menyebutkan algoritmanya.** `sort` dan `order` (rudiments) memerlukan given
++       `SortAlgorithm` dalam cakupan, yang dipilih dengan mengimpor salah satu dari
++       `sortingAlgorithms` menurut nama — tidak ada bawaan, dan dua impor menimbulkan ambiguitas
++       — serta sebuah `Comparable` untuk elemen atau kuncinya.
++     - **Pustaka standar adalah batas.** `xs.stdlib` pada koleksi opaque apa pun mengekspos
++       struktur dasarnya tanpa menyalin, dan `List.from(…)`, `Set.from(…)`, … membawanya
++       kembali. Setiap penyeberangan semacam itu dapat di-grep, yang memungkinkan bagian lain
++       program tetap berada di dalam kosakata yang total. Instans `Traversable` juga ada untuk
++       `java.lang.Iterable`, `java.util.Iterator`, `java.util.Map` dan `java.util.Enumeration`,
++       sehingga `javaList.to[List]` sama sekali tidak memerlukan konversi.
++     - **Array bukan koleksi.** `Array[e]^{}` yang beku adalah `Traversable`, `Reshapable` dan
++       `Convertible`, sehingga ia dapat dibaca, dipetakan, dan dikonversi, tetapi ia disunting
++       dengan menyalin (`define`, `omit`, `Array.concat`, `Array.thaw`/`Array.freeze`, di
++       proscenium dan denominative), bukan melalui permukaan yang menyerupai `List`;
++       `Array[e]^` yang mutabel diurutkan di tempat dengan `sort()`.
+
+@ 0 6 0 0be15dda3f703cf3017485c41a3440ac
++     Satu-satunya tipe konkret pustaka ini adalah `Iterator[element]`: tarikan sekali jalan atas
++     sebuah sumber yang diperiksa separasinya dan tidak mengalokasi, yang menggantikan
++     `scala.Iterator` di seluruh Soundness. `Traversable.traverse` menghasilkannya dan setiap
++     operasi mengonsumsinya, sehingga ia sebagian besar merupakan alat tukar internal, tetapi ia
++     juga tipe yang jujur untuk apa pun yang dibaca dari dunia luar tepat satu kali — frame
++     sebuah socket, baris-baris sebuah proses, tekanan tombol sebuah terminal — dan nama
++     Soundness `Iterator` kini berarti tipe ini.
+
+@ 0 8 0 0b6681cd297da5f41f9b9b1164dafc04
++     `murmuration.core` adalah satu set sumber, dikompilasi untuk JVM, Scala.js dan Scala
++     Native. Ia berada *di bawah* denominative dan vacuous, sehingga tidak ada apa pun di sini yang
++     mengetahui `Ordinal` atau `Optional`: operasi-operasi yang mengembalikan `Optional` (`head`,
++     `last`, `find`, `where`, `reap`) atau menerima `Ordinal` (`each`, `at`, `indexed`)
++     didefinisikan di rudiments atas typeclass-typeclass yang sama ini. Semuanya diekspor ke
++     payung `soundness`, dan rudiments juga mengekspornya ulang, sehingga `import soundness.*`
++     (atau `import rudiments.*`, jangan keduanya — ekspor ulang itu akan membuat setiap operasi
++     ambigu) adalah satu-satunya yang ditulis pengguna; paket pilihan `sortingAlgorithms`
++     bergabung dengan paket milik payung.
+
+% 0 1 0 1a285f1b9a4e3b5202fb08c6f0de9c2d
+
+% 0 1 0 04635bc9908a882d0a77f6aee5a58e98
+
+% 0 1 0 035c1ee2fff408c606c92bda1485d739
+
+% 0 1 0 1f3e71f7021938cd19b3669605c54189
+
+% 0 1 0 1a5a16a134e12dd803ff7dd0e5e0e554
+
+% 0 1 0 1937552efbee812107700684c6af4a56
+
+@ 0 1 0 09547eaeb1fd9a5b19819a7873df94df
++ entry .Traversable   tipe yang elemen-elemennya dapat dikunjungi secara berurutan, sebagai `Self is Traversable by Operand`
+
+% 1 1 0 0f221ec0d0dc3c5916e090ef680863c2
+
+@ 0 8 0 112b1e229349039a1850ba03f991dcee
++       `Traversable` adalah satu-satunya hal yang diperlukan sebuah operasi untuk *membaca*
++       koleksi. Sebuah instans menyatakan apa elemen-elemennya (`Operand`-nya, diikat dengan
++       `by`: `List[Int] is Traversable by Int`, `Map[k, v] is Traversable by (k, v)`,
++       `Text is Traversable by Char`) dan cara menghasilkan `Iterator` sekali jalan yang baru atas
++       elemen-elemen itu (`#traverse`). Setiap operasi di murmuration dan rudiments yang hanya
++       membaca — `exists`, `fold`, `count`, `has` melalui `Inclusive`, `head`, `find`, `each`,
++       dan sisi input dari `map`, `filter`, `bind`, `group` dan `sort` — menerimanya sebagai
++       bukti, dan sebuah bentuk baru memperoleh seluruh kosakata dengan menyediakan satu instans.
+
+% 2 1 0 1d0f6b9051d8f0f000221592202f2d82
+
+% 3 1 0 0f5cbcdd1d17514705678c49458307bf
+
+% 5 1 0 1ffe28fe05f5cb77110c0f94b24d7c88
+
+% 7 1 0 14d69e59fc5738631d20b4bbb8cd483b
+
+% 0 1 0 091947093952925610fe32c2b041640b
+
+% 0 1 0 156fa35b54dd806e1a8d9e46fcfbf0c4
+
+% 0 1 0 19fae3e75e893c3f1078993a867c5a3e
+
+% 1 1 0 055905dab405d65503209117054a2594
+
+@ 0 7 0 00d963c90e27957701c8c40fa0e9c1dd
++       Instans-instans tersedia untuk `List`, `Chain`, `Sequence`, `Set`, `Map` (sebagai
++       pasangan) dan `Ledger` (sebagai pasangan) yang opaque, untuk array beku
++       `Array[e]^{refs}` dan bentuk `Sized`-nya, untuk `scala.Iterable` apa pun (`.iterable`,
++       dengan prioritas lebih rendah), dan untuk `Iterable`, `Iterator`, `Map` dan `Enumeration`
++       Java. Semuanya berada di objek pendamping ini, sehingga ter-resolve tanpa impor.
++       Instans-instans koleksinya *parametrik subtipe* (`list <: List[element]`), sehingga
++       receiver bertipe `List[e] & Populated` — sebuah literal `List(a, b)`, hasil `occupied` —
++       cocok dengannya sebagaimana receiver biasa.
+
+@ 0 4 0 1cc36b2cd399c0cb0f054deb96a1e6bd
++       Karena `Text` adalah `Traversable`, setiap operasi generik berlaku pada teks, dan ekstensi
++       khusus teks dengan nama yang sama akan ambigu di payung: inilah sebabnya gossamer
++       menyumbangkan *instans* (melalui `traversableTextual`, `reversibleTextual`) alih-alih
++       ekstensi yang bersaing.
+
+@ 0 4 0 13958ceb5766f45b07271b49247453ad
++       Iterator yang dikembalikan `traverse` bersifat eksklusif (`Iterator[Operand]^`): sebuah
++       penelusuran meminjam, dan iterator itu dikonsumsi oleh tepat satu operasi. Karena itu
++       sebuah `Iterator` dengan sengaja *tidak* `Traversable` — ia tidak dapat ditelusuri dua
++       kali — dan dikuras dengan anggotanya sendiri `to[List]`.
+
+% 1 1 0 10ab2975acb3b6441182c41eb7887ac7
+
+% 0 1 0 0b630511969c641f04e15ff128af9906
+
+% 0 1 0 00ca6c0b3b952d2f12aa01b08c98bdfd
+
+@ 0 31 0 1a18e2aa2c9cda001eb99f239771db71
++   entry #traverse   `Iterator` sekali jalan yang baru atas elemen-elemen nilai itu, secara berurutan
++       Iteratornya eksklusif (`Iterator[Operand]^`) dan dikonsumsi oleh operasi yang memintanya;
++       ia adalah alat tukar internal, yang diekspos oleh `xs.iterator` milik rudiments ketika
++       pemanggil ingin menarik secara manual.
++   entry .list   `List` yang opaque, elemen demi elemen; juga cocok dengan `List[e] & Populated`
++   entry .chain   `Chain` yang malas, menarik elemen sesuai kebutuhan saat iterator maju
++   entry .sequence   `Sequence` yang berindeks, elemen demi elemen
++   entry .set   `Set` yang opaque, dalam urutan iterasinya sendiri (tak terurut)
++   entry .map   `Map` yang opaque, ditelusuri sebagai pasangan-pasangan `(key, value)`-nya
++       Pasangan itulah `Operand`-nya, sehingga `map.fold`, `map.filter`, `map.remap` dan
++       `map.count` melihat entri; `map.map` melihat nilai, melalui `Mappable`.
++   entry .ledger   `Ledger` yang terurut menurut penyisipan, sebagai pasangan `(key, value)` dalam urutan penyisipan
++   entry .frozenArray   array beku, dibaca melalui referensi hanya-baca apa pun
++       `(Array[element]^{refs}) is Traversable by element`, polimorfik capture dalam `refs`
++       sehingga `Array[e]^{}` yang beku secara statis, variabel capture yang di-box, dan referensi
++       `any.rd` semuanya cocok. Membaca melalui referensi bersama aman di bawah pemeriksaan
++       separasi, yang mengecualikan penulis yang hidup di mana pun seorang pembaca menjadi
++       aliasnya.
++   entry .sizedFrozenArray   array beku `Sized[length]`, melalui instansnya sendiri
++       `(Array[element]^{refs} & Sized[length]) is Traversable by element`. Instans terpisah
++       alih-alih perluasan `.frozenArray`, karena variabel tipe yang dibatasi oleh tipe yang
++       meng-capture dielaborasi sebagai `array^{any.rd}` dan akan gagal memenuhi bukti yang
++       dideklarasikan untuk array murni; menuliskan brand di `Self` menjaga bentuknya tepat.
++   entry .javaIterable   `java.lang.Iterable` apa pun — `java.util.List`, `Set`, `Collection`, …
++       Parametrik subtipe, sehingga sebuah `java.util.ArrayList[Int]` atau `jar.Attributes`
++       ter-resolve. `javaList.to[List]` dan `javaList.each(…)` tidak memerlukan `asScala`.
++   entry .javaIterator   sebuah `java.util.Iterator`, diambil alih untuk elemen-elemennya yang tersisa
++   entry .javaMap   sebuah `java.util.Map`, ditelusuri sebagai pasangan `(key, value)`
++       Invarian pada kedua parameternya (berbeda dengan `.javaIterable`): instans parametrik
++       subtipe berparameter dua membuat kompiler secara spekulatif memperlakukan tipe-tipe opaque
++       yang tidak berkaitan sebagai map Java. Subtipe seperti `jar.Attributes` lebih dulu
++       di-ascribe ke `java.util.Map[Object, Object]`.
++   entry .javaEnumeration   sebuah `java.util.Enumeration`, diambil alih untuk elemen-elemennya yang tersisa
+
+@ 0 1 0 13126ddf3ba59c621c0bc91b6011db22
++ entry .Traversable2   trait induk yang memuat instans `Iterable` berprioritas lebih rendah
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 0f5ae8cb78bfbb0916f71cbdc8505649
++       Bukan untuk dipakai langsung: `object Traversable` memperluasnya agar instans menyeluruh
++       `scala.Iterable` berperingkat di bawah instans-instans per alias di objek pendamping, yang
++       bila tidak demikian akan dilaporkan kompiler sebagai ambigu untuk receiver alias.
++   entry #iterable   `scala.Iterable[element]` apa pun adalah `Traversable by element`
++       Cadangan untuk koleksi pustaka standar mentah (`Vector`, `Range`, `IndexedSeq`, …),
++       melalui `iterator` milik mereka sendiri. Prioritasnya lebih rendah daripada setiap instans
++       di objek pendamping `Traversable`.
+
+@ 0 1 0 1aa2138d9e41b40e18c66dc3209f53d7
++ entry .Reshapable   cara sebuah bentuk sumber membangun dirinya ulang dari elemen-elemen baru, sebagai `Self is Reshapable by Operand to Result`
+
+% 1 1 0 1e19a6116bfa1ca116924088298b4db8
+
+@ 0 9 0 0c8ceba3f91aaa4a19562ad0eb8e894c
++       `Reshapable` adalah relasi pembangunan ulang di balik setiap operasi yang mentransformasi:
++       `remap`, `bind`, `filter`, `sweep`, `group`, `partition`, `flat` dan lainnya membaca
++       sumbernya melalui `Traversable` dan menyerahkan iterator hasilnya kepada `#reshape`, yang
++       membangun hasilnya. Instansnya dipilih per *(bentuk sumber, tipe elemen baru)*, yang
++       memungkinkan hasil lebih presisi daripada yang dimungkinkan hierarki kelas: `List` berisi
++       apa pun adalah `List`; `Set` berisi apa pun adalah `Set`; `Map` yang dibangun ulang dari
++       pasangan adalah `Map` (`.map`), dari hal lain adalah `List` (`.mapToList`), dan — ketika
++       operasi yang peka urutan meminta hasil `Stable` — sebuah `Ledger` (`.mapToLedger`); `Text`
++       dibangun ulang dari karakter-karakternya sendiri, dan tidak dari hal lain.
+
+% 2 1 0 0c91ccd0d51be41b102f93e6501bc4db
+
+% 3 1 0 0484998a788fa574062018b3aaac3d9f
+
+% 0 1 0 121e215f69f8c9c004d253050505088a
+
+% 0 1 0 03d3762e3d8e731c0c524998940e9e26
+
+% 0 1 0 15b4a0f15a22e5b1086071cc6bb0abb9
+
+% 0 1 0 0e1dc7b3cc72b16511d1c52a8ddf8fbd
+
+% 1 1 0 0857b5468d40dbd21ea41c567851a659
+
+@ 0 6 0 197b89ee19f47fcd185935affa20e1a3
++       `.Stable` menandai instans-instans yang bentuknya mempertahankan urutan. Operasi yang
++       maknanya bergantung pada urutan — `sort` dan `order`, `distinct`, `deduplicate`, `zip`,
++       `excerpt`, `span`, `trace`, `batched`, `indexed` milik rudiments — menuntut
++       `Reshapable.Stable`, sehingga operasi itu tidak ada pada `Set` atau `Map`: set yang
++       diurutkan akan kehilangan urutannya lagi saat keluar, dan kompiler menyatakannya alih-alih
++       membiarkannya. `partition` dan `sweep` dengan sengaja *tidak* `Stable`, karena mengumpulkan
++       dari bentuk yang tak terurut tetap bermakna.
+
+@ 0 4 0 095260220e2cc21a1beccb2a04f0afb2
++       `reshape` menerima iterator yang *meng-capture* (`Iterator[Operand]^`), karena
++       iterator-iterator yang dihasilkan operasi meng-capture lambda milik pemanggil. Setiap
++       instans kecuali `.chain` menguras iterator itu secara eager, sehingga tidak ada yang lolos;
++       chain adalah pengecualian yang disengaja dan mempertahankan kemalasan sumbernya. Instans
++       strict milik Anda sendiri cukup satu baris melalui `.build`:
+
+% 2 1 0 1421f6a0872817ec095c6543113b3e77
+
+% 3 1 0 056caa0c350d94171376dc74d5188940
+
+% 5 1 0 060c521468933d9a120802f99a90349c
+
+% 7 1 0 18ae2c7776f6e70609b262c4f23f3b64
+
+% 0 1 0 15a3bdb578956ba217983677ad54c0c1
+
+% 0 1 0 1534c12fe50da5591ab15e5c407956f6
+
+% 1 1 0 1331f49d409a03e61f171ed914913705
+
+% 1 1 0 1731862c531cfb4309f54d9951093716
+
+% 0 1 0 0f80b1fd9477341711f7253537702eb5
+
+@ 0 30 0 0cf25efa5730535f1476509f60e2f163
++   entry #reshape   membangun `Result` dari iterator berisi elemen-elemen baru
++       Iteratornya eksklusif dan boleh meng-capture lambda yang menghasilkan elemen-elemennya;
++       instans strict mengonsumsinya sepenuhnya di dalam pemanggilan.
++   entry .Stable   sub-trait untuk instans-instans yang bentuknya mempertahankan urutan elemen
++       Diperluas oleh instans `List`, `Sequence`, `IndexedSeq`, `Chain`, array beku, `Ledger`
++       dan `Map` (menjadi `Ledger` atau `List`), dan tidak oleh `.set` atau `.map`. Operasi yang
++       menuntut `self is Reshapable.Stable by e to r` dengan demikian tidak tersedia pada receiver
++       yang tak terurut, dan begitulah `Set(3, 1, 2).sort` gagal dikompilasi alih-alih
++       mengembalikan set tanpa urutan tertentu. Namanya menyangkut *bentuk* yang mempertahankan
++       urutan, bukan algoritma pengurutan yang stabil; lihat `SortAlgorithm` untuk yang terakhir.
++   entry .list   `List` dibangun ulang sebagai `List` dengan tipe elemen baru (stabil)
++       Parametrik subtipe pada sumbernya (`list <: List[element]`), sehingga receiver
++       `List[e] & Populated` juga dapat dibentuk ulang; hasilnya adalah `List[element2]` biasa,
++       karena sebuah transformasi dapat mengosongkannya.
++   entry .set   `Set` dibangun ulang sebagai `Set` (tak terurut, tidak stabil)
++   entry .sequence   `Sequence` dibangun ulang sebagai `Sequence` (stabil)
++   entry .indexedSeq   `IndexedSeq` stdlib dibangun ulang sebagai `IndexedSeq` (stabil)
++   entry .chain   `Chain` dibangun ulang secara malas sebagai `Chain`, menarik dari iterator saat dipaksa
++       Satu-satunya instans yang tidak strict: iteratornya lolos ke dalam chain, yang
++       memoisasi apa yang sudah ditariknya. `naturals.filter(_%2 == 0)` pada chain tak hingga
++       karena itu tidak bermasalah.
++   entry .frozenArray   `Array[e]^{}` beku dibangun ulang sebagai `Array[e2]^{}` beku yang baru
++       Memerlukan sebuah `ClassTag` untuk tipe elemen baru. Array yang dibangun ulang masih baru,
++       sehingga pembekuannya terpenuhi melalui konstruksi.
++   entry .map   `Map` yang dibangun ulang dari pasangan `(key2, value2)` adalah `Map[key2, value2]`
++       Instans `Map` berprioritas tertinggi: `remap` dan `bind` berpasangan dengan hasil berupa
++       pasangan tetap menjadi `Map`. Tidak `Stable`; pembangunan ulang pasangan yang stabil jatuh
++       ke `mapToLedger` milik `.Fallback`.
++   entry .ledger   `Ledger` yang dibangun ulang dari pasangan adalah `Ledger`, dan memang stabil
++       Urutan penyisipan adalah identitas sebuah `Ledger`, sehingga ia membawa seluruh permukaan
++       yang peka urutan: `ledger.order(…)`, `distinct`, `trace`, `zip`.
++   entry .Fallback   anak tangga tengah dalam tangga prioritas `Map`/`Ledger`
+
+% 1 1 0 1c74e22dd7ad454019852514d7a026a4
+
+@ 0 11 0 1ab86cf37532b49f1468ffb423299696
++         Trait induk objek pendamping `Reshapable`, sehingga instans-instansnya berperingkat di
++         bawah instans yang dideklarasikan di objek pendamping itu sendiri dan di atas instans
++         `.Fallback2`. Tangga ini menentukan menjadi apa sebuah `Map` atau `Ledger` dibentuk
++         ulang ketika hasil lambda bukan pasangan, atau ketika hasil yang stabil dituntut, tanpa
++         ambiguitas.
++     entry #mapToLedger   pembangunan ulang pasangan yang stabil dari sebuah `Map` menghasilkan `Ledger`
++         `Map[k, v] is Reshapable.Stable by (k2, v2) to Ledger[k2, v2]`: `Map` yang tak terurut
++         tidak dapat secara jujur menerima hasil yang peka urutan, tetapi `Ledger` yang terurut
++         menurut penyisipan dapat, sehingga `ages.order(_(1))` adalah `Ledger` yang beriterasi
++         dalam urutan terurut. Prioritasnya lebih rendah daripada `.map`, sehingga `filter` atau
++         `remap` biasa tetap membangun ulang `Map` yang lebih murah.
++     entry #ledgerToList   `Ledger` yang dibangun ulang dari elemen bukan pasangan adalah `List`, dengan urutan dipertahankan
++   entry .Fallback2   anak tangga terbawah: `Map` yang dibangun ulang dari bukan pasangan adalah `List`
+
+% 1 1 0 1fe4966112bc98f71131490e53edef12
+
+@ 0 9 0 15a6b9f428f5a69e1b5957f552becc55
++         Induk `.Fallback`, yang memuat instans yang harus kalah dari setiap instans `Map`
++         lainnya.
++     entry #mapToList   `Map` yang dibangun ulang dari elemen bukan pasangan adalah `List` (stabil)
++         `ages.remap { (name, age) => name }` adalah `List[Text]` — hasil yang lebih presisi
++         daripada `Iterable` milik pustaka standar.
++   entry .build   menguras iterator ke dalam `Builder` stdlib dan mengembalikan apa yang dibangunnya
++       Pembangunan ulang yang strict, untuk menulis instans Anda sendiri atas builder pustaka
++       standar: `Reshapable.build(elements, sci.Vector.newBuilder[e])`. Publik hanya karena
++       instans-instans di objek pendamping berupa lambda; inilah satu-satunya tempat lapisan ini
++       bertemu builder.
+
+@ 0 1 0 1e5b029f0227e9d018db5f1fe8b3bb4c
++ entry .Mappable   `map` yang mempertahankan bentuk: sebuah wadah, apa yang dilihat lambdanya, dan wadah hasil pemetaan
+
+% 1 1 0 1b8ae71a21e2b40302835fbd62e0b9bd
+
+@ 0 7 0 13f414dfa45acd96177bbee953db9922
++       `map` digerakkan oleh `Mappable` alih-alih oleh `Traversable` ditambah `Reshapable`, karena
++       satu alasan: sebuah `Map` seharusnya memetakan *nilai-nilainya* dan mempertahankan
++       kunci-kuncinya, sedangkan penelusuran akan memberikan pasangan `(key, value)` kepada
++       lambda. Sebuah instans menetapkan, dari wadahnya saja, apa yang diterima lambda
++       (`Operand`: elemennya, atau nilainya untuk `Map`) dan konstruktor wadah hasil pemetaan
++       (`Result[_]`, berkind `* -> *`, itulah sebabnya ini bukan typeclass `Resultant`).
++       Keduanya ditentukan sebelum lambda dielaborasi, sehingga `xs.map(_.field)` menyimpulkan
++       tipe elemennya.
+
+% 2 1 0 0a4318a35f6d8b260dd4db208e6df901
+
+% 3 1 0 0a7b944d7147457d18c87dcd8db2d4e2
+
+% 0 1 0 0c7f051a6bc3a71919dd5fbade694774
+
+% 0 1 0 19d74ea84c7637c003d6e1ba8c56e7f1
+
+% 0 1 0 1ced897bb1fc7daa157579b3b2585dd0
+
+% 0 1 0 0a03ceedc35f551c1532fea910e1d203
+
+% 1 1 0 0c544889e9675e0f0ec03a4240605288
+
+@ 0 7 0 0cc3b2e03aed85d00ca3e4edfddc0c52
++       Instans-instansnya parametrik subtipe (`container <: List[element]`), yang membuatnya cocok
++       dengan receiver `List[e] & Populated` dan alias-alias ekspor ulang milik payung; koleksi
++       stdlib mentah jatuh ke `iterable` milik `.Fallback` dan dipetakan menjadi `List`. Satu
++       jebakan muncul dari situ: `scala.collection.immutable.Map` stdlib yang dicapai melalui
++       cadangan itu memetakan *entri-entrinya*, bukan nilai-nilainya, sehingga berkas yang
++       memaksudkan `Map` milik Soundness harus memastikan nama itu ter-resolve ke
++       `proscenium.Map` (dan memang demikian di bawah `import soundness.*` kecuali impor `Map`
++       stdlib membayanginya).
+
+@ 0 2 0 177abcd663b6598f050d21d1e700be44
++       Ekstensi `map` adalah `def` biasa alih-alih `inline`: ekstensi inline menyimpulkan ulang
++       hasilnya per lokasi pemanggilan di bawah pemeriksaan capture dan membocorkan kapabilitas
++       baru.
+
+% 0 1 0 08f0c9a68a026667118de2d07994ea57
+
+% 0 1 0 11614d68039f3171099550c133e4dcb7
+
+% 1 1 0 11d99a0a366baf45040de3fea49d6063
+
+@ 0 9 0 0c5845e0054824960c12ad9f7dff0d70
++   entry #Result   konstruktor wadah hasil pemetaan, diterapkan pada tipe elemen baru
++   entry #map   memetakan setiap `Operand` melalui lambda menjadi `Result[element2]`
++   entry .list   `List` dipetakan menjadi `List` berisi hasil-hasil lambda
++   entry .set   `Set` dipetakan menjadi `Set` (melalui primitif `Set.map`, yang hasilnya murni)
++   entry .sequence   `Sequence` dipetakan menjadi `Sequence`
++   entry .chain   `Chain` dipetakan secara malas menjadi `Chain`
++   entry .map   `Map` memetakan nilai-nilainya, dengan kunci dipertahankan: `Operand` adalah nilainya, `Result[v2] = Map[key, v2]`
++   entry .ledger   `Ledger` memetakan nilai-nilainya dalam urutan penyisipan, dengan kunci dipertahankan
++   entry .Fallback   instans berprioritas lebih rendah untuk koleksi pustaka standar mentah
+
+% 1 1 0 168900d215f9820e19113f5751af2ee9
+
+@ 0 5 0 192e86ab2ef5f3431668a27399b238ca
++         Trait induk objek pendamping `Mappable`, sehingga satu-satunya instansnya kalah dari
++         setiap instans alias yang dideklarasikan di objek pendamping.
++     entry #iterable   `scala.Iterable[element]` apa pun dipetakan menjadi `List[element2]`
++         Menjaga `.map` tetap bekerja pada range, vector, dan koleksi mentah lainnya, sebagaimana
++         `map` generik yang lama. `Map` stdlib yang dicapai dengan cara ini memiliki
++         `(key, value)` sebagai operand-nya.
+
+@ 0 1 0 06341c7aa52f30c119e718810af67172
++ entry .Convertible   konversi ke bentuk yang diminta, `Self is Convertible in Form to Result`
+
+% 1 1 0 0452b19383b814a913c2395ec0e299da
+
+@ 0 5 0 01ee5a4a8134c22b1e960fe3593173c4
++       `Convertible` adalah apa yang di-resolve oleh `xs.to[Form]` milik rudiments: `Form` menamai
++       targetnya — konstruktor yang tidak diterapkan seperti `List`, `Set`, `Map`, `Sequence`,
++       `Chain`, `Array`, `java.util.List`, atau tipe proper seperti `Text` — dan `Result` adalah
++       hasil yang diterapkan penuh yang diturunkan pencarian implisit untuknya. `Form`
++       dideklarasikan `<: AnyKind`, sehingga satu `to` melayani kedua kind, berbeda dengan
++       `to(List)` milik pustaka standar yang menerima `Factory`.
+
+% 2 1 0 1a96fbf38667cca71958484d212bc9d4
+
+% 3 1 0 015602978ad9ecba0e8638922ca54992
+
+% 0 1 0 171fd8391c198d24091110fc3e6d0e4e
+
+% 0 1 0 0ab17e324dc05b401056b402f6407e02
+
+% 0 1 0 134bc0cbfd154e37148e046e3143e85c
+
+% 0 1 0 12bdc99007053e6c1f3500ae40fffcfb
+
+% 0 1 0 084b7d0def00ae42027152b359671d3b
+
+% 0 1 0 197af6e21c1f81cc0d3759234f8648a8
+
+% 1 1 0 063433958fde02f3075dddebe6afefc6
+
+@ 0 4 0 040f220342af675c1539185a70c7612e
++       Setiap instans di sini diturunkan dari `Traversable`, sehingga apa pun yang dapat
++       ditelusuri — koleksi Soundness, `Text`, koleksi Java, nilai dengan instans `Traversable`
++       sendiri — dapat dikonversi ke bentuk mana pun ini tanpa instans tambahan. Konversi *ke*
++       tipe seperti `Text` disediakan oleh tipe itu (gossamer), di objek pendampingnya sendiri.
+
+@ 0 7 0 17fa132c64feccef006cf17289b05f2a
++       Penulisan: `xs.to[List]` (kurung siku) adalah bentuk normalnya. `xs.to(List)` berkurung
++       biasa hanya bertahan bila anggota `to` milik receiver stdlib itu sendiri yang menang; pada
++       receiver `Set`, `Array` atau `Data` bentuk berkurung biasa bahkan bisa ambigu, dan bentuk
++       kurung siku adalah perbaikannya. Sebuah `Iterator` bukan `Traversable` dan karena itu bukan
++       `Convertible`: ia dikuras dengan anggotanya sendiri `iterator.to[List]`. Ekstensi `to`
++       adalah `transparent inline`, sehingga bila tidak ada yang menetapkan tipe yang diharapkan
++       (`xs.to[List] == List(1, 2)` dalam sebuah asersi) perbandingannya mungkin memerlukan
++       receiver diikat lebih dulu ke sebuah `val` bertipe.
+
+% 1 1 0 130acd2536eab34609632c133810a017
+
+@ 0 16 0 19999a8c3c682cfe10e45f8c8c1e6e26
++   entry #Form   bentuk yang diminta: konstruktor tipe (`List`, `Map`) atau tipe proper (`Text`)
++   entry #convert   membangun `Result` dari nilai itu
++   entry .list   `Traversable` apa pun menjadi `List` berisi elemen-elemennya
++   entry .set   `Traversable` apa pun menjadi `Set` berisi elemen-elemennya
++   entry .sequence   `Traversable` apa pun menjadi `Sequence`
++   entry .indexedSeq   `Traversable` apa pun menjadi `IndexedSeq` stdlib
++   entry .chain   `Traversable` apa pun menjadi `Chain`, yang ditarik secara malas dari penelusuran
++   entry .map   `Traversable` apa pun berisi pasangan `(key, value)` menjadi `Map`
++   entry .ledger   `Traversable` apa pun berisi pasangan `(key, value)` menjadi `Ledger` yang terurut menurut penyisipan
++   entry .javaList   `Traversable` apa pun menjadi `java.util.ArrayList` baru yang mutabel
++       Batas Java: `xs.to[java.util.List]` membangun koleksi platform langsung dari
++       penelusurannya, tanpa jembatan stdlib di lokasi pemanggilan, dan API penerimanya memiliki
++       hasil itu sepenuhnya.
++   entry .frozenArray   `Traversable` apa pun menjadi `Array[element]^{}` beku
++       Memerlukan sebuah `ClassTag` untuk elemennya. Array yang dibangun masih baru, sehingga
++       tidak ada penulis yang bertahan melewati konstruksinya dan hasilnya murni.
+
+@ 0 1 0 0a055b3eec914279176bde8cb0a2215a
++ entry .Inclusive   tipe yang nilai-nilainya dapat diuji apakah memuat suatu nilai, sebagai `Self is Inclusive by Operand`
+
+% 1 1 0 058a294b33544b791a6a6ea95a678537
+
+@ 0 7 0 1f816abbd046a4e41234ae7e763ca89d
++       Mendasari `collection.has(value)`. Tipe yang ditanyakan adalah `Operand` instansnya,
++       ditetapkan pada tipe elemen koleksi yang *persis*, sehingga `list.has(wrongType)` adalah
++       galat kompilasi, demikian pula `map.has(key)`: elemen sebuah `Map` adalah pasangan
++       `(key, value)`, dan ada tidaknya sebuah *kunci* adalah `defines` milik `Applicable`
++       (rudiments), bukan keanggotaan. Instans tersedia untuk `List` (satu lintasan linear,
++       sehingga tidak digerbangi), `Set`, `Sequence`, array beku, array JVM polos,
++       `scala.Iterable` apa pun (`.Fallback`), dan — di gossamer — `Text` by `Char`; pemuatan
++       substring adalah `subsumes`.
+
+% 2 1 0 0e0bfab39f2a6ca7116bd49c8d287ae0
+
+% 3 1 0 0db292a94c898f1718fdc316fae734f6
+
+% 0 1 0 0ccfc7ec384f76081a6699fed8829efc
+
+% 0 1 0 018739793ebe523f012aef02aac16261
+
+% 0 1 0 14c8dd3af96b41f8132d056fa206c14b
+
+% 1 1 0 12467a4778f2fc9910bdd19bd55f1aa8
+
+% 0 1 0 1766782e2edaa124148105c8d14dedfd
+
+@ 0 6 0 06c592deac17c2ef198334d0ff226bc3
++   entry #has   apakah `value` terdapat di antara elemen-elemennya
++   entry .Element   tipe elemen persis dari sebuah `scala.Iterable`, sebagai match type
++       `Element[collection]` mereduksi `Iterable[element]` menjadi `element`, dan begitulah
++       instans `.Fallback` menetapkan tipe yang ditanyakan secara persis alih-alih
++       memperlebarnya menjadi `Matchable` melalui kovariansi.
++   entry .Fallback   induk berprioritas lebih rendah yang memuat instans `scala.Iterable`
+
+% 1 1 0 1a9189a503caa34002de5658b054849f
+
+@ 0 8 0 0830e21a54a359350630239c69f2121f
++         Induk objek pendamping `Inclusive`, sehingga kueri `X is Inclusive` tanpa refinement
++         pada koleksi opaque tidak dilaporkan ambigu terhadap instans-instans per alias.
++     entry #iterable   `scala.Iterable` apa pun adalah `Inclusive by` elemen persisnya, melalui `exists`
++   entry .frozenArray   `Array[element]^{}` beku adalah `Inclusive by element`, melalui pemindaian linear
++   entry .sequence   `Sequence` adalah `Inclusive by` elemennya
++   entry .set   `Set` adalah `Inclusive by` elemennya, melalui hashing
++   entry .list   `List` adalah `Inclusive by` elemennya, melalui satu lintasan linear (tidak digerbangi)
++   entry .array   `scala.Array[element]` polos adalah `Inclusive by element`
+
+@ 0 1 0 1120171a024521df1797a5f0330e800a
++ entry .Intersectable   aljabar set atas receiver abstrak: `intersect` dan `except`
+
+% 1 1 0 1b0162f5f04f82330eff0cdd4e8ed23e
+
+@ 0 4 0 07acda36a63cee5406c8e6927480205d
++       `left.intersect(right)` mempertahankan elemen-elemen yang ada di keduanya dan
++       `left.except(right)` menghapus elemen-elemen `right` (`diff` milik pustaka standar).
++       Gabungan tidak ada di sini: untuk bentuk unik yang tak terurut, gabungan hanyalah
++       konkatenasi, yang sudah disediakan `Concatenable` milik symbolism sebagai `left + right`,
++       dan satu elemen ditambahkan dengan `:+`.
+
+% 2 1 0 0fc2ec50ff2731dc098084332023c15f
+
+% 3 1 0 097e412e404593530e591b4004912bce
+
+% 0 1 0 0edade6d66df18b11d9120d6f4b4e61b
+
+% 0 1 0 1fbcc088a2d8aa16170e5d7ff49b261d
+
+% 0 1 0 13453fe2f09839171c05094c9333420a
+
+% 0 1 0 1d2751bfaeb84df60f0114d1d3aee03c
+
+% 1 1 0 069fde203ebdaa1001b034f6610ead9b
+
+@ 0 2 0 03d534063c4d8f050eb29e0b7bc96d16
++       Satu-satunya instans, `.set`, dengan sengaja tidak parametrik subtipe: irisan dapat
++       mengosongkan receiver yang tidak kosong, sehingga brand `& Populated` tidak boleh bertahan
++       melewatinya.
+
+% 0 1 0 1ddbbfbe492ef9250cf8d12186d3cde4
+
+% 0 1 0 1637b10357a1f34114f405893b9f7c89
+
+@ 0 3 0 1e37ad30dafffcd21844dbca1d71a12f
++   entry #intersect   elemen-elemen yang ada di `left` dan `right`
++   entry #except   `left` tanpa elemen-elemen `right`
++   entry .set   `Set[element] is Intersectable` dengan `Set[element]` lain sebagai `Operand`-nya
+
+@ 0 3 0 1d5dae510fbcce350f35d6360b0c151d
++ entry .intersect   `left.intersect(right)`: elemen-elemen yang ada di keduanya, untuk `Intersectable` apa pun
++     Sebuah ekstensi atas `self is Intersectable by operand`; pada `Set`, `right` adalah `Set`
++     lain dengan tipe elemen yang sama dan hasilnya adalah `Set`.
+
+@ 0 3 0 005d4144f37ded2c17b7d055ec9f361d
++ entry .except   `left.except(right)`: `left` tanpa elemen-elemen `right`, untuk `Intersectable` apa pun
++     `diff` milik pustaka standar, dengan nama yang terbaca sebagai kalimat. Pada `Set`, `right`
++     adalah `Set` lain dengan tipe elemen yang sama.
+
+@ 0 1 0 16e2dc045f5c11970a1d85dfdda3b3d8
++ entry .Keyed   permukaan wadah berkunci: `keys` dan `values`, bertipe sesuai wadahnya
+
+% 1 1 0 1718d2c5feb31d0f182422818c135a25
+
+@ 0 5 0 1363e2b5aedf6d1419fd241e3d7a3f51
++       Bertipe lebih baik daripada hasil `Iterable` pustaka standar: kunci-kunci sebuah `Map`
++       adalah `Set` (unik dan tak terurut), kunci-kunci sebuah `Ledger` adalah `List` (urutan
++       penyisipan adalah identitasnya), dan nilai-nilai kedua wadah itu adalah `List`. Tipe-tipe
++       hasilnya dideklarasikan sebagai refinement pada instans (`type Keys = Set[key]`), sehingga
++       ekstensi-ekstensinya dapat mengikatnya sebagai parameter tipe dan penerus ekspor milik
++       payung dapat mereproduksinya.
+
+% 2 1 0 1f5c4f85fba4421e049b1d3c165c32d1
+
+% 3 1 0 0ce91d829c5453d80d63fc89e1931e56
+
+% 0 1 0 0e8a216ad2d662781cbead46d96c033b
+
+% 0 1 0 10b3eee46c536de2157744e5399d00a8
+
+% 0 1 0 160a2a226c66382714a95d11688ca684
+
+% 1 1 0 1b365f0f893b5f380187eb2ce38075bf
+
+% 0 1 0 10a990ba0ead939b1c3ef58b749999a6
+
+% 0 1 0 1496c32569592f0b18813a5d8d596cc9
+
+@ 0 6 0 05306075db6ea60e0a74fecb36324d4a
++   entry #Keys   tipe yang dikembalikan `keys`: `Set[key]` untuk `Map`, `List[key]` untuk `Ledger`
++   entry #Values   tipe yang dikembalikan `values`: `List[value]` untuk keduanya
++   entry #keys   kunci-kunci wadah, sebagai `Keys`
++   entry #values   nilai-nilai wadah, sebagai `Values`
++   entry .map   `Map[key, value] is Keyed` dengan `Keys = Set[key]` dan `Values = List[value]`
++   entry .ledger   `Ledger[key, value] is Keyed` dengan `Keys = List[key]` dan `Values = List[value]`, keduanya dalam urutan penyisipan
+
+@ 0 2 0 18655f1f5f24fa1b0d0f7238bc127c77
++ entry .keys   `container.keys`: kunci-kunci wadah `Keyed` apa pun, sebagai tipe `Keys`-nya
++     Sebuah `Set[key]` untuk `Map`, sebuah `List[key]` dalam urutan penyisipan untuk `Ledger`.
+
+@ 0 1 0 0de325d3bad9cd02026bdb873ea74545
++ entry .values   `container.values`: nilai-nilai wadah `Keyed` apa pun, sebagai `List`
+
+@ 0 1 0 01a2a7a033269f681a52df5a141c8a23
++ entry .Reversible   pembalikan urutan, `Self is Reversible to Result`, disatukan untuk koleksi dan teks
+
+% 1 1 0 0132785018fc478c0a882ec789712a8b
+
+@ 0 5 0 10cba66ac6dde6b01391fa390db4a537
++       Satu ekstensi `reverse` melayani `List`, `Sequence` dan setiap tipe tekstual, karena
++       gossamer menyumbangkan *instans* `Reversible` (`reversibleTextual`, dipublikasikan di
++       objek pendamping setiap tipe tekstual) alih-alih ekstensi khusus teks yang bersaing, yang
++       akan berbenturan dengan ekstensi ini di payung. `Set` dan `Map` tidak memiliki instans:
++       membalik bentuk yang tak terurut tidak bermakna, sehingga `set.reverse` tidak dapat
++       dikompilasi.
+
+% 2 1 0 0c0a9750ac15119f149c09a514ba36c4
+
+% 3 1 0 0cdfe47ffe9183511d8a585caba22588
+
+% 0 1 0 1a24080da4443ef31548595df69afc57
+
+% 0 1 0 035b86af272009890495558b55e7517e
+
+% 1 1 0 19ea45c89e2ee9560d3647a81348fd41
+
+@ 0 3 0 14fa3f8e9c91a1af1c186f762350ad28
++       Instans-instansnya parametrik subtipe, sehingga `List[e] & Populated` juga dapat dibalik,
++       dan `Result` diikat sebagai parameter tipe biasa pada ekstensinya agar penerus payung
++       dapat mereproduksinya.
+
+% 0 1 0 13d3f41e9879d785037a12fac7db19b2
+
+@ 0 3 0 190e13673dd7da821b2a022b0b53b069
++   entry #reverse   nilai dengan elemen-elemennya dalam urutan terbalik
++   entry .list   `List` dibalik menjadi `List`
++   entry .sequence   `Sequence` dibalik menjadi `Sequence`
+
+@ 0 3 0 1f0f11ba36921b81151a50ea74f9aadf
++ entry .reverse   `value.reverse`: elemen-elemen dalam urutan terbalik, untuk nilai `Reversible` apa pun
++     List dan sequence dibalik menjadi bentuknya sendiri; `Text` (atau tipe tekstual apa pun,
++     melalui instans gossamer) dibalik sebagai karakter-karakternya. Tidak ada pada `Set` dan
++     `Map`.
+
+@ 0 1 0 1312eaacd86ca11d1b12050625f804ff
++ entry .SortAlgorithm   algoritma pengurutan: mengurutkan array sementara menurut sebuah comparator
+
+% 1 1 0 1dcd1b8f581f810713a06232025a0b9f
+
+@ 0 7 0 1278890f9f48db220e7c9c0d66ea29ea
++       Sebuah algoritma tidak lain adalah cara mengurutkan array berisi elemen-elemen menurut
++       sebuah `java.util.Comparator`, dan hanya itulah trait ini. Setiap operasi yang
++       mengurutkan — `sort` dan `order` milik rudiments atas koleksi, dan `sort()` atas array
++       mutabel — adalah hal itu ditambah pengaturan untuk memasukkan elemen ke dalam array dan
++       mengeluarkannya kembali, sehingga algoritmanya tidak diparameterisasi oleh koleksi yang
++       dilayaninya. (Dulu demikian; setiap implementasi tetap saja menguras receiver-nya ke dalam
++       array, dan satu-satunya yang tidak melakukannya lima hingga tujuh kali lebih lambat.)
+
+@ 0 3 0 0552cdbdaa5af2791a7718b93955fad7
++       Algoritma mana yang mengurutkan ditentukan oleh given `SortAlgorithm` dalam cakupan, yang
++       dipilih dengan mengimpor salah satu dari `sortingAlgorithms` menurut nama. Dengan sengaja
++       tidak ada bawaan: tanpa satu pun dalam cakupan, `sort` tidak dapat dikompilasi, dan dengan
++       dua menjadi ambigu. Keenamnya adalah:
+
+% 0 1 0 16a4f2fae7bcd8cc1df54f58ca7e7d4d
+
+@ 0 11 0 0f62a81cc6f4f6e30e6af1432f65d2f8
++       column  Algoritma
++       column  Stabil
++       column  Di tempat
++       column  Adaptif
++       column  Catatan
++       row  `timsort`  ya  tidak  ya  `Arrays.sort` milik JDK sendiri untuk objek, di balik `sorted` milik pustaka standar
++       row  `powersort`  ya  tidak  ya  kebijakan merge Timsort diganti dengan pohon merge biner yang hampir optimal (Munro dan Wild, 2018), dengan merge galloping; pilihan untuk data yang sebagian terurut
++       row  `quicksort`  tidak  ya  tidak  pivot median-dari-tiga dengan partisi Hoare, insertion sort di bawah dua belas elemen, rekursi dibatasi pada log₂(n) frame
++       row  `heapsort`  tidak  ya  tidak  tanpa kasus terburuk kuadratik
++       row  `insertionSort`  ya  ya  ya  hanya layak untuk input yang sangat kecil
++       row  `bubbleSort`  ya  ya  ya  hanya layak untuk input yang sangat kecil; berhenti setelah satu lintasan tanpa pertukaran
+
+% 1 1 0 10d385cc7010deb509ec03d48cf72f47
+
+@ 0 4 0 1dbe0b33841e7c880ba3f39e852a9a0a
++       Stabilitas — apakah elemen-elemen yang sama mempertahankan urutan sumbernya — adalah sifat
++       algoritma, bukan sifat tipe: `pairs.order(_(0))` di bawah `timsort` membiarkan pasangan
++       yang setara dalam urutan aslinya, di bawah `quicksort` mungkin tidak. Ini tidak boleh
++       dikacaukan dengan `Reshapable.Stable`, yang menyangkut *bentuk* yang mempertahankan urutan.
+
+@ 0 4 0 18a37f322bd3d39e10643a1b868f451a
++       Algoritma-algoritmanya adalah metode biasa, dengan sengaja tidak `inline`: satu loop
++       bersama yang ringkas di-inline oleh JIT lebih baik daripada salinan per lokasi
++       pemanggilan, yang terukur lebih lambat (6.68 ms dibandingkan 5.59 ms untuk seratus ribu
++       elemen). Algoritma kustom adalah nilai apa pun bertipe ini, yang diikat sebagai given lokal.
+
+% 0 1 0 09dc3cccb0117b5107733e5440e728af
+
+@ 0 1 0 050b7b719b4472fc1712417adb2202e3
++   entry #sort   mengurutkan `array` di tempat, sebagaimana ditentukan `comparator`
+
+@ 0 1 0 0c328a13d444c85d0c56efaf523131c6
++ entry .sortingAlgorithms   keenam algoritma pengurutan, masing-masing given yang diimpor menurut nama
+
+% 1 1 0 0ffa8e3bac106388107c0a9d86934936
+
+@ 0 5 0 055efd024c4acd9105126835a1dfbaa7
++       Setiap pengurutan di Soundness — `sort`, `order` dan `sort()` di tempat — menerima sebuah
++       `SortAlgorithm`, dan pilihannya tidak pernah implisit: `import soundness.*` tidak membawa
++       satu pun darinya, dan tepat satu diimpor menurut nama di berkas atau blok yang mengurutkan.
++       Dua dalam cakupan membuat setiap pengurutan ambigu, yang merupakan cara yang dimaksudkan
++       untuk menyatakan bahwa sebuah program mengurutkan dengan satu algoritma kecuali ia
++       menyatakan lain di lokasi pemanggilan.
+
+% 2 1 0 1d950552daf21c31020acfaf20a48fd7
+
+% 3 1 0 000fac4c4473ff8006aa1349c353f8a5
+
+@ 0 1 0 1ab60bd163dc97ce197400bb39afd0ec
++         label Tidak ada algoritma yang dipilih
+
+% 1 1 0 14a99d0470363c3d189863fb94372535
+
+% 2 1 0 1cabd36d423cd2cc1ac7edeb81237746
+
+% 1 1 0 1df7488ae340999510cac7bf3d905c73
+
+% 1 1 0 1c6df09a68dadf9b16cc1ab4f0fd1555
+
+@ 0 1 0 1876dc4be7e5cbaf0219ab712b0b4acf
++         label Timsort, milik JDK sendiri
+
+% 1 1 0 07aa7f16b61b8406175e8e224ac7d316
+
+% 2 1 0 07c901f53fa4981d0a88876d374d2c0b
+
+% 0 1 0 0e0a6fe1e0aaead2044fcde6d6bcaf4f
+
+% 0 1 0 162a0f8b732c42e818a567b8066baa94
+
+% 1 1 0 11555639494f8500182507c5aafe4cd5
+
+@ 0 1 0 0e03382901a7ab6f1da5149c93d3c3b1
++         label Powersort, untuk pengurutan stabil atas data yang sebagian terurut
+
+% 1 1 0 0fddc1096968e95a01e6a7adedc2f41c
+
+% 2 1 0 14f167f8794d5e6417e240574a70d165
+
+% 0 1 0 19a17354efe9b465082a15b7c81a8a73
+
+% 0 1 0 17ccf2e82fa2503a032e6d50dc3d22db
+
+% 1 1 0 1ea95117c06d8009169d3fe6b9b1e4e6
+
+@ 0 1 0 0390263352d8d68616664b60602e880f
++         label Dua impor menimbulkan ambiguitas
+
+% 1 1 0 13cacc83f2a8dc4505258fdd9a7b26d2
+
+% 2 1 0 14371aa04e6331b20cad638c524e4ecd
+
+% 0 1 0 1022ce49e5cc631c007407ba48b3dcf6
+
+% 1 1 0 1f53216e80140db00a287ce4c6af1ae5
+
+% 1 1 0 13f71e1f478ff30e17f947e07fd6584f
+
+% 2 1 0 19df307d5af04ff109a1a03c3ed2e522
+
+@ 0 5 0 078ed96dc810f7e8056278ef099b0d92
++       Impor berlingkup blok adalah idiomnya ketika satu bagian program memerlukan algoritma yang
++       berbeda dari bagian lainnya. Pengurutan itu sendiri juga memerlukan sebuah `Comparable`
++       untuk elemen (atau untuk kunci, di bawah `order`): bilangan dan karakter memilikinya,
++       sebuah `Text` memerlukan kolasi yang dipilih, dan tipe yang urutannya masih berupa
++       `Ordering` stdlib diurutkan melalui jembatan di objek pendamping `Comparable`.
+
+% 0 1 0 00bf30526ba7bede10e5660e4f742dd8
+
+@ 0 10 0 08e60d913d5b6c0a1e0b275046668e0c
++   entry .timsort   `Arrays.sort` milik JDK untuk objek: adaptif, stabil, `sorted` milik stdlib
++   entry .powersort   Powersort: run-run Timsort digabung dalam urutan yang hampir optimal, dengan galloping; stabil
++       Algoritma Munro dan Wild tahun 2018. Input yang sudah terurut adalah satu run dan
++       diurutkan oleh pemindaian yang menemukannya, tanpa mengalokasikan buffer merge sama sekali.
++   entry .quicksort   quicksort median-dari-tiga, di tempat; tidak stabil
++       Partisi Hoare, insertion sort di bawah dua belas elemen, rekursi ke sisi yang lebih kecil
++       sehingga kedalamannya dibatasi pada log₂(n).
++   entry .heapsort   heapsort, di tempat, tanpa kasus terburuk kuadratik; tidak stabil
++   entry .bubbleSort   bubble sort, stabil; satu lintasan pada input yang sudah terurut
++   entry .insertionSort   insertion sort, stabil; pilihan yang tepat hanya untuk input yang sangat kecil
+
+@ 0 4 0 1f9b1bc6f99d9bd11404bf121d496c78
++ entry .has   `collection.has(value)`: apakah sebuah nilai terdapat di antara elemen-elemennya
++     Sebuah ekstensi atas receiver `Inclusive` apa pun. Tipe yang ditanyakan adalah tipe elemen
++     yang persis, sehingga sebuah `Map` tidak dapat ditanyai `has(key)` — kunci bukan elemen;
++     itu adalah `defines` (rudiments). `List(1, 2, 3).has(2)`, `Set(t"a").has(t"b")`,
++     `t"hello".has('e')`.
+
+@ 0 6 0 151ff11e90e930b504a34ed5becc75e5
++ entry .map   `xs.map(lambda)`: map yang mempertahankan bentuk, yang pada `Map` memetakan nilai-nilainya
++     Digerakkan oleh `Mappable`, yang di-summon pada ekstensinya sehingga parameter lambda
++     adalah tipe elemen konkret sebelum lambda dielaborasi (`xs.map(_.field)` dapat
++     disimpulkan). `List` dipetakan menjadi `List`, `Set` menjadi `Set`, `Chain` secara malas
++     menjadi `Chain`, `Map` menjadi `Map` dengan kunci yang sama dan nilai yang dipetakan,
++     `Ledger` demikian pula secara berurutan, dan `scala.Iterable` mentah apa pun menjadi `List`.
++     Untuk entri-entri sebuah `Map` sebagai pasangan, gunakan `remap`.
+
+% 2 1 0 154e7abbaae8d8c4032db567cca25a4f
+
+% 3 1 0 0f04b0c624a3d00a1db04f71559980de
+
+% 0 1 0 0d22450aed04275c06e9b84a3f2c47b0
+
+% 0 1 0 1aee958ce2b24ae91577dbffe3481763
+
+% 1 1 0 1f2442ff6559596007089423eaa97f5d
+
+@ 0 5 0 1bace0d32c10ca370fff3e41e12d18b3
++ entry .remap   `xs.remap(lambda)`: map berpasangan, dibangun ulang melalui `Reshapable`
++     Lambda menerima setiap elemen yang ditelusuri — pasangan `(key, value)` sebuah `Map` — dan
++     hasilnya mengambil bentuk apa pun yang diturunkan `Reshapable` untuk sumber dan elemen
++     barunya: `Map` yang hasilnya berupa pasangan tetap menjadi `Map`, yang hasilnya bukan
++     pasangan menjadi `List`, dan pada `List` `remap` hanyalah `map`.
+
+% 2 1 0 0c823e7191e848651f6e35a69ba114ca
+
+% 3 1 0 1f67e248d0a10d6d16f3c6f6c30737d4
+
+% 0 1 0 1ee540adf156cfc415b80041f2bd6fb9
+
+% 0 1 0 0176b61a84618b2c179b4226cc6391e7
+
+% 1 1 0 1d502dbcd82cec031c0ca82a9e7b3b04
+
+@ 0 6 0 0a793260a1620577061fd9fb6b30f855
++ entry .subsumes   `xs.subsumes(ys)`: apakah `ys` muncul sebagai deret bersambung di dalam `xs`
++     Uji substring untuk `Text` (di mana overload milik gossamer mengambil jalan pintas melalui
++     `indexOf`), dan pertanyaan yang sama untuk `Traversable` apa pun:
++     `List(1, 2, 3, 4).subsumes(List(2, 3))` bernilai true, `List(1, 2, 3, 4).subsumes(List(2,
++     4))` false, dan subbarisan kosong selalu ada. Kedua sisi harus bertipe sama; receiver
++     literal yang bertipe `& Populated` tidak dapat ditanyai tentang `List.empty` tanpa lebih
++     dulu diikat ke `List` biasa.
+
+@ 0 5 0 0a7444b2852be8aa1069a3e56b6d658b
++ entry .bind   `xs.bind(lambda)`: bind monadik, meratakan lambda yang bernilai koleksi
++     Nama yang lebih disukai untuk apa yang disebut `flatMap` oleh pustaka standar. Lambda boleh
++     mengembalikan `Traversable` apa pun — bentuk yang berbeda tidak masalah,
++     `List(1, 2).bind(n => Set(n))` adalah `List` — dan hasilnya dibangun ulang dalam bentuk
++     receiver. `flatMap` adalah operasi yang sama dengan nama yang menjadi tujuan desugaring
++     `for`-comprehension.
+
+% 2 1 0 07b7f4ff665362ca038cb46a9adc5dfd
+
+% 3 1 0 010b5fdd6e2f1dab007aae8ae90c8f4b
+
+% 0 1 0 0d54c5109887e7df03910ab398cab456
+
+% 1 1 0 17d3bd1f0a8c0c8b12349b563dcd3d28
+
+@ 0 3 0 0fe9078b2bda8bc51467ac475455a398
++ entry .flatMap   operasi yang sama dengan `bind`, dengan nama yang dituntut `for`-comprehension
++     Dipertahankan semata-mata agar `for a <- xs; b <- f(a) yield …` dapat di-desugar; di lokasi
++     pemanggilan eksplisit tulislah `bind`.
+
+@ 0 3 0 13cc18a23e4206ed106182a13ca05ebe
++ entry .filter   `xs.filter(predicate)`: elemen-elemen yang memenuhi predikat, dalam bentuk sumbernya
++     Tidak ada `filterNot`: tulislah `filter(!predicate(_))`. `Set` disaring menjadi `Set`,
++     `Chain` secara malas menjadi `Chain`, `Map` (menurut pasangannya) menjadi `Map`, dan `Text`
++     menjadi `Text`.
+
+@ 0 4 0 0750aeaa53ccf32d070e06f8d31513d5
++ entry .withFilter   `filter` yang menjadi tujuan desugaring guard `for`-comprehension; strict
++     Dengan sengaja strict, berbeda dengan pembawa `WithFilter` pustaka standar yang malas:
++     predikat yang di-capture jika tidak demikian harus dialirkan melalui setiap tahap hasil
++     desugaring di bawah pemeriksaan capture. `for n <- xs if n > 1 yield n` bekerja seperti yang
++     diharapkan; tidak ada hal lain yang seharusnya memanggilnya.
+
+@ 0 3 0 1f5c3a47db33b2270da2ae39c121b998
++ entry .foreach   `xs.foreach(lambda)`: mengunjungi setiap elemen; ada untuk loop `for`
++     Nama yang menjadi tujuan desugaring loop `for (x <- xs) do …`. Di lokasi pemanggilan
++     eksplisit, loop-nya adalah `each` milik rudiments, yang juga menawarkan ordinal elemen
++     sebagai nilai kontekstual.
+
+@ 0 1 0 069d824f1191c36001a6ebf9bec47c9f
++ entry .exists   `xs.exists(predicate)`: apakah ada elemen yang memenuhi predikat, berhenti pada yang pertama
+
+@ 0 5 0 0ffccb966480d24a136ebda55306047e
++ entry .fold   `xs.fold(initial)(lambda)`: mengakumulasi sebuah state atas elemen-elemennya, dari kiri ke kanan
++     `foldLeft` milik pustaka standar, dengan tipe state ditetapkan oleh `initial` (pelebaran ke
++     supertipe pada `fold` stdlib tidak ditawarkan). `List(1, 2, 3).fold(0)(_ + _)` adalah `6`;
++     pada receiver kosong hasilnya `initial`. Sebuah `Map` di-fold atas pasangan-pasangan
++     `(key, value)`-nya, sehingga lambdanya ditulis `{ case (acc, (k, v)) => … }` atau dengan
++     pola dua parameter.
+
+@ 0 4 0 19247e50fc8041701428f062626c71d9
++ entry .count   `xs.count(predicate)`: berapa banyak elemen yang memenuhi predikat
++     Hanya bentuk predikat: overload yang menerima nilai akan ambigu dengannya untuk setiap
++     argumen lambda, karena tipe elemennya bergantung pada path, sehingga menghitung satu
++     elemen ditulis `xs.count(_ == value)`.
+
+@ 0 4 0 015c148456ebde1611cc3c1f6f39e596
++ entry .flat   `xss.flat`: satu tingkat penyarangan dihapus, dalam bentuk sumber luarnya
++     Nilai-nilai dalamnya boleh berupa `Traversable` apa pun, sehingga `List[Set[e]]` diratakan
++     menjadi `List[e]` dan `List(List(1, 2), List(3)).flat` adalah `List(1, 2, 3)`. `flatten`
++     milik pustaka standar.
+
+@ 0 4 0 0fc4350d79b17a2211986029eb136f06
++ entry .trace   `xs.trace(initial)(lambda)`: setiap state antara dari sebuah fold, dimulai dengan state awal
++     `scanLeft` milik pustaka standar, dalam bentuk sumbernya sendiri: `List(1, 2, 3).trace(0)(_ +
++     _)` adalah `List(0, 1, 3, 6)`. Peka urutan, sehingga ia menuntut `Reshapable.Stable` dan
++     tidak ada pada `Set` dan `Map`.
+
+@ 0 6 0 03620b53d3f663a60b1eff930cbb47bb
++ entry .excerpt   `xs.excerpt(from, until)`: deret elemen menurut posisi, eksklusif di ujung dan total
++     `slice` milik pustaka standar, menurut posisi `Int`: `List(1, 2, 3, 4, 5).excerpt(1, 3)`
++     adalah `List(2, 3)`. Batas di luar sumber dijepit alih-alih gagal — `List(1, 2).excerpt(5,
++     9)` kosong, `List(1, 2, 3).excerpt(2, 99)` adalah `List(3)`. Menuntut `Reshapable.Stable`.
++     Segmen posisional menurut ordinal (`before`, `upto`, `from`, `after`, `keep`, `skip`)
++     adalah kosakata `Segmentable` milik rudiments.
+
+@ 0 4 0 1f391054285c37bf1dda9a285fd474ba
++ entry .zip   `xs.zip(ys)`: elemen-elemen dipasangkan menurut posisi, berhenti pada sisi yang lebih pendek
++     `ys` boleh berupa `Traversable` apa pun; pasangan-pasangannya dibangun ulang dalam bentuk
++     `xs`, yang harus `Reshapable.Stable`. `List(1, 2, 3).zip(List(t"a"))` adalah
++     `List((1, t"a"))`. Memasangkan dengan posisi adalah `indexed` milik rudiments.
+
+@ 0 4 0 12bde49ab2a95789106826ced557cc2e
++ entry .group   `xs.group(lambda)`: elemen-elemen dikunci oleh sebuah fungsi, menjadi `Map` berisi grup-grup dalam bentuk sumbernya
++     `groupBy` milik pustaka standar: `List(1, 2, 3, 4).group(_%2)` adalah `Map(1 -> List(1, 3),
++     0 -> List(2, 4))`. Setiap grup dibangun ulang dalam bentuk receiver itu sendiri, sehingga
++     mengelompokkan sebuah `Set` menghasilkan `Map` berisi `Set`.
+
+@ 0 3 0 0ed3bb634b9f3bf40e81f7c5c9717165
++ entry .distinct   `xs.distinct`: elemen-elemen berulang dibuang, dengan kemunculan pertama masing-masing dipertahankan
++     Kemunculan mana yang bertahan bersifat posisional, sehingga ini menuntut
++     `Reshapable.Stable` dan secara jujur tidak tersedia pada `Set` (yang tidak memiliki
++     pengulangan) atau `Map`.
+
+@ 0 3 0 0021219d71f2fb221037d25f4b3bd0d4
++ entry .deduplicate   `xs.deduplicate(key)`: elemen pertama untuk setiap nilai `key`, dalam urutan kemunculan pertama
++     `distinctBy` milik pustaka standar: `List(10, 43, 22, 71, 52).deduplicate(_%10)` adalah
++     `List(10, 43, 22, 71)`. Seperti `distinct`, posisional dan karena itu digerbangi `Stable`.
+
+@ 0 4 0 0d350fc7bf36acf0193c7ecdaaaf3949
++ entry .span   `xs.span(predicate)`: deret awal terpanjang yang memenuhi predikat, dan sisanya
++     `List(1, 2, 3, 1).span(_ < 3)` adalah `(List(1, 2), List(3, 1))`. Kedua sisi ditelusuri
++     secara terpisah, karena satu iterator tidak dapat dikonsumsi dua kali. Peka urutan,
++     sehingga digerbangi `Stable`. Untuk pemisahan yang mengabaikan posisi, lihat `partition`.
+
+@ 0 4 0 191bbcbfe81d4a0f0d7451ee979276cb
++ entry .partition   `xs.partition(predicate)`: elemen-elemen yang memenuhi predikat, dan yang tidak
++     Berbeda dengan `span`, keanggotaannya mengabaikan posisi, sehingga `Set` atau `Map` dapat
++     dipartisi secara bermakna: `Set(1, 2, 3, 4).partition(_%2 == 0)` adalah
++     `(Set(2, 4), Set(1, 3))`; pada `List` kedua sisi mempertahankan urutannya.
+
+@ 0 6 0 17ef383ec07742c51df9b1b999f39db2
++ entry .sweep   `xs.sweep { case … }`: menyaring dan memetakan dalam satu lintasan, melalui fungsi parsial
++     `collect` milik pustaka standar: `List(1, 2, 3, 4).sweep { case n if n%2 == 0 => n*10 }`
++     adalah `List(20, 40)`. Tidak digerbangi `Stable` — mengumpulkan dari `Set` itu bermakna.
++     Fungsi parsialnya beranotasi kapabilitas, sehingga badan case yang memunculkan galat
++     melalui sebuah `Tactic` diterima; ia diterapkan secara eager dan tidak menyimpan apa pun.
++     Saudaranya yang menghasilkan satu hasil saja adalah `reap` milik rudiments.
+
+@ 0 5 0 1e09b53c89f65eaa02c9f46b3e9b870d
++ entry .batched   `xs.batched(size)`: kelompok-kelompok berurutan berisi paling banyak `size` elemen, sebagai `List` berbentuk sumbernya
++     `grouped` milik pustaka standar: `List(1, 2, 3, 4, 5).batched(2)` adalah
++     `List(List(1, 2), List(3, 4), List(5))`, dan kelompok terakhir boleh lebih pendek. Batas
++     kelompok bergantung pada urutan, sehingga ia digerbangi `Stable`. Dinamai `batched` alih-alih
++     `chunked`, yang merupakan operasi aliran byte milik turbulence.
+
+@ 0 1 0 01b62bd34b0b38541597fa76ac81d9c8
++ entry .Iterator   tarikan sekali jalan yang diperiksa separasinya atas sumber elemen; `Iterator` milik Soundness
+
+% 1 1 0 1609825cd81c41460b8656b59ddf0a29
+
+@ 0 6 0 1ae0c4ffe7ccc5e61429ef456d43ff40
++       `Iterator[element]` adalah alat tukar internal lapisan koleksi — `Traversable.traverse`
++       menghasilkannya dan setiap operasi mengonsumsinya — dan tipe yang jujur untuk apa pun yang
++       dibaca dari dunia luar tepat satu kali: frame sebuah socket, baris-baris output sebuah
++       proses, tekanan tombol sebuah terminal, entri-entri sebuah arsip saat setiap payload
++       dibuka. Ia menggantikan `scala.Iterator` di seluruh Soundness: di bawah
++       `import soundness.*` (atau `import rudiments.*`) nama polos `Iterator` adalah tipe ini, dan
++       iterator stdlib ditulis `scala.collection.Iterator`.
+
+@ 0 5 0 141e9e0beadae4dc023fb3a350d7e3d7
++       Berbeda dengan milik pustaka standar, ia diperiksa capture dan separasinya, dan ia tidak
++       memiliki cara untuk meminta elemen yang tidak ada. Ia memperluas `caps.Stateful`, sehingga
++       nilai bertipe `Iterator[e]^` bersifat eksklusif: metode yang memajukannya adalah
++       `update def`, kombinator yang mengambil alihnya adalah `consume def`, dan penggunaan kedua
++       atas iterator yang sudah dikonsumsi tidak dapat dikompilasi. Tidak ada pasangan
++       `hasNext`/`next()`. Tiga cara yang jujur untuk membacanya adalah:
+
+@ 0 10 0 1fddbad34ca44d2f1b2fb58c7df94d49
++       - **operasi terminal** — `#each`, `#fold`, `#exists`, `#all`, `#count`, `#size`,
++         `#seek`, `#chain`, `#to` — yang menguras iterator di tempatnya; `each` adalah loop-nya;
++       - **`#next`**, untuk konsumen stateful yang menyimpan iterator di sebuah field (sumber
++         `Stream`, pompa peristiwa): satu pemanggilan memajukan dan menghasilkan
++         `element | Iterator.Exhausted`, dan pemanggil mencocokkan `.Exhausted` sebelum ia
++         memiliki elemen;
++       - **gaya bergerak**, `#pull`, untuk loop tulisan tangan yang memerlukan elemennya dan hak
++         untuk berhenti di antara elemen: ia mengonsumsi iterator dan menghasilkan `.Exhausted`
++         atau sebuah `.Cursor` yang memilikinya; `cursor.value` membaca elemennya dan
++         `cursor.pull` mengonsumsi kursor untuk maju. Tidak ada yang dialokasikan: kursornya
++         adalah referensi iterator itu dan sentinelnya adalah `null`.
+
+% 2 1 0 0ae402df9f893ccf0f78ec63e65e1583
+
+% 3 1 0 114f8a43ec6912a40aa39794b5ed826f
+
+% 0 1 0 1709ea217859561f070ccd0be4079829
+
+% 0 1 0 1195191c56d033171f3b44b002c51a41
+
+% 0 1 0 05becf99cdad422a0419ddec6a8a892c
+
+% 0 1 0 1edbd9ab68dcb67906cabdf96b309f02
+
+% 0 1 0 194c9226093233d100c57e17576fc8f5
+
+% 0 1 0 055b6cd883364d4f1969058438b5bab8
+
+% 1 1 0 1c51d53e5da44d8c0ab875429461eedf
+
+@ 0 3 0 1ea8d12f765ad03d12446f9ccd1230a2
++       Bacalah `value` sebelum `pull` dalam ekspresi yang sama, bercabanglah dengan pola bertipe,
++       dan ikat ulang handle-nya di setiap langkah; menggunakan ulang kursor yang sudah ditarik,
++       atau membaca `value` tanpa kursor, ditolak oleh kompiler.
+
+@ 0 6 0 09f52fbf69a805371b3e692274e736ac
++       Kombinator-kombinator malas — `#map`, `#filter`, `#sweep`, `#keep`, `#skip`, `#zip`,
++       `#indexed`, `#trace`, `#excerpt`, `#batched`, `#deduplicate`, `#distinct`, `#concat` dan
++       `#flatMap` — mengonsumsi iterator yang ditransformasinya dan *berbagi* lambda yang
++       diberikan kepadanya, sehingga set capture hasilnya menamai lambda itu
++       (`Iterator[e2]^{lambda, caps.any}`): lambda tetap dapat dipakai sesudahnya, dan lambda
++       yang meng-capture nilai eksklusif membuat hasilnya eksklusif pula. Sebuah pipeline
++       ditumbuhkan satu tahap pengonsumsian demi satu tahap:
+
+% 2 1 0 085c42ac5caea65a1e0425dbcc4cdbf2
+
+% 3 1 0 0b1589019964adca1190721d6004a77b
+
+@ 0 1 0 145cbc791c6eb15c062a16c20e621fd3
++         label Sebuah sumber
+
+% 1 1 0 1ed3bf238f3e8bcc04fde1cb5cdac1df
+
+% 0 1 0 15046cef68c11b6e0eed6d5865ec295d
+
+% 1 1 0 13bec071edaeffa613b48f17523156c6
+
+@ 0 1 0 02bc193ff75532be02b6165d881ce0fd
++         label Ditransformasi secara malas
+
+% 1 1 0 16c587019b34de0c1d86275f68705641
+
+% 0 1 0 1f895b7ddf66a69c1dcb9bc590d4787f
+
+% 1 1 0 03463ec896b16083102240f59dc635d9
+
+@ 0 1 0 0bfd837f81d1117c14ed6ed72cede13b
++         label Disaring, masih secara malas
+
+% 1 1 0 16ecdae5ca2696880599fb0d0bf83691
+
+% 0 1 0 068180f8b38ca72d196d34b9a3c6b418
+
+% 1 1 0 0271a8b53c7d31e20c5ff17ba508e050
+
+@ 0 1 0 0b15aa5f981c206400a5cb329ace2fc8
++         label Disapu oleh fungsi parsial
+
+% 1 1 0 0a02b01ded68a784096ae41a6b80b487
+
+% 0 1 0 0db20e410275b9d30dddb1d5c4f8ca53
+
+% 1 1 0 11428f488bea1303119f04c6274d3611
+
+@ 0 1 0 1e778057112990f318d41083e66994d4
++         label Dikuras ke dalam sebuah bentuk
+
+% 1 1 0 026d48fcaf0665c6032d5b564d9b4371
+
+% 0 1 0 180b8df27f2cf2fb08f8b8b363f19fb6
+
+% 1 1 0 17b6c66f7ecca8e213e7252a13b284a6
+
+% 2 1 0 0a3de3bd82442bad12a0e3fa543321e8
+
+@ 0 7 0 1324e48e7a667955067d173b915fa632
++       Sebuah implementasi menulis `new Iterator[e]:` dengan dua anggota dan mewarisi sisanya:
++       `update def advance(): Boolean`, yang berpindah ke elemen berikutnya dan
++       mematerialisasikannya ke dalam sebuah `var`, dan `def current: e`, pembacaan biasa tanpa
++       boxing. Keduanya dibatasi untuk paket ini dan untuk para pengimplementasi, sehingga
++       pemanggil tidak dapat membaca `current` tanpa lebih dulu memajukan. Sebuah kelas tidak
++       dapat menyimpan iterator baru di dalam `val` ("hides enclosing instance"): buatlah di
++       sebuah factory dan capture variabel lokalnya, buat ulang per akses atas state bersama,
++       atau terima sebagai parameter konstruktor.
+
+@ 0 5 0 1ff87c8384d484c0101e8965b1179685
++       Sebuah `Iterator` dengan sengaja *tidak* `Traversable`: penelusuran meminjam, dan
++       meminjam iterator eksklusif ke dalam hasil yang hidup lebih lama daripada pemanggilannya
++       adalah hal yang dilarang pemeriksaan separasi. Maka ia dikuras dengan anggota `#to`-nya
++       sendiri alih-alih `to` generik, dan lambda `#flatMap` mengembalikan sebuah *koleksi* (apa
++       pun yang `Traversable`), tidak pernah iterator — lambda tidak dapat mengembalikan
++       kapabilitas yang baru dibuat melalui tipe fungsi.
+
+@ 0 3 0 0b418698304f9d0407f78d17fab67638
++       Pustaka standar dan Java hanya dicapai di sebuah batas: `.from` membungkus sebuah
++       `scala.collection.Iterator`, `java.util.Iterator` atau `java.util.Enumeration` saat masuk,
++       dan `#stdlib` menyerahkannya keluar kepada API yang bersikeras memerlukannya.
+
+% 1 1 0 1ae3f8f6254437bd0ee01f0f14ae70fe
+
+% 1 1 0 024da96a1531c097141c4f797c1e2637
+
+@ 0 10 0 171095cc2b11484e16a4d327a0c3cf17
++   entry .Exhausted   sentinel untuk "tidak ada elemen lagi", sebagai tipe sekaligus nilainya
++       Tipe opaque `<: Matchable & caps.Pure`, didukung oleh `null` sehingga tidak memakan biaya,
++       dan nilai bertipe itu. Ditulis sebagaimana vacuous menulis `Unset` (yang tidak dapat
++       dinamai modul ini, yang berada di bawah vacuous): union `element | Iterator.Exhausted`
++       murni bila `element` murni, dan `.nn` tidak menghilangkannya. Dicocokkan lebih dulu —
++       `case Iterator.Exhausted =>` — dalam loop `#next` atau pencocokan `#pull`; instans
++       `CanEqual` memungkinkannya dibandingkan dengan `==` terhadap nilai apa pun.
++   entry .exhaustedEquality   `CanEqual[value, Exhausted]`, sehingga `next() == Iterator.Exhausted` lolos pemeriksaan tipe
++   entry .equalityExhausted   `CanEqual[Exhausted, value]`, perbandingan yang sama dari arah sebaliknya
++   entry .Cursor   token linear atas elemen yang ada, yang memiliki iterator asalnya
+
+% 1 1 0 1ef25d731ffdd798187651677835e89d
+
+@ 0 84 0 13c587ce9936193f083c75c9c24ae996
++         `Cursor[element]^` adalah referensi iterator itu sendiri, opaque sehingga tidak dapat
++         dipalsukan dan dibatasi oleh `Stateful` sehingga sebuah `match` dapat mengujinya terhadap
++         `.Exhausted` (`case cursor: Iterator.Cursor[Int]`; beri backtick pada parameter tipe
++         kelas di dalam pola). `.value` membaca elemennya dan `.pull` mengonsumsi kursor untuk
++         maju, menghasilkan `.Pull` berikutnya. Pemeriksaan separasi menolak kursor yang dipakai
++         setelah ditarik.
++     entry .apply   membungkus iterator yang dikonsumsi sebagai kursor; apa yang dikembalikan `Iterator#pull` bila berhasil
++     entry .value   elemen di bawah kursor, dibaca tanpa maju
++     entry .pull   mengonsumsi kursor dan maju: kursor berikutnya, atau `Exhausted`
++   entry .Pull   `Exhausted | Cursor[element]^`: apa yang dihasilkan `pull`
++   entry .array   iterator atas array JVM yang tidak dijangkau penulis mana pun selama ia berjalan
++       `Iterator.array(array)` atas sebuah `scala.Array[e]^{caps.any.rd}`, yang dipakai oleh
++       instans-instans `Traversable` array beku. Elemen primitif di-box sebagaimana iterator array
++       pustaka standar mem-box-nya.
++   entry .empty   iterator tanpa elemen
++   entry .apply   `Iterator(a, b, c)`: iterator atas elemen-elemen yang diberikan
++   entry .range   `Iterator.range(start, end)` atau `(start, end, step)`: bilangan bulat dari `start` hingga `end`, eksklusif
++       Dengan `step` negatif, rentangnya menghitung mundur: `Iterator.range(10, 0, -3)`
++       menghasilkan `10, 7, 4, 1`.
++   entry .fill   `Iterator.fill(n)(element)`: `element` dievaluasi ulang `n` kali
++   entry .tabulate   `Iterator.tabulate(n)(lambda)`: `lambda(0)` hingga `lambda(n - 1)`
++   entry .continually   `Iterator.continually(element)`: `element` dievaluasi ulang tanpa akhir
++   entry .iterate   `Iterator.iterate(initial)(lambda)`: `initial`, lalu `lambda` diterapkan berulang-ulang
++   entry .from   membungkus `Iterator` stdlib, `java.util.Iterator` atau `java.util.Enumeration`
++       Batas masuk dari pustaka standar dan Java: elemen-elemen tersisa dari sumber sekali jalan
++       itu diambil alih oleh iterator ini. Overload stdlib mengonsumsi argumennya.
++   entry #pull   mengonsumsi iterator: sebuah `Cursor` atas elemen pertamanya, atau `Exhausted`
++       Gaya bergerak. Sebuah `consume def`, sehingga iterator hilang setelah pemanggilan dan
++       hanya kursornya (bila ada) yang tersisa; `cursor.value` membaca, `cursor.pull` maju.
++   entry #next   maju dan menghasilkan elemen berikutnya, atau `Exhausted` begitu sumbernya habis
++       Untuk konsumen stateful yang menyimpan iterator di sebuah field, tempat token linear tidak
++       dapat hidup. Tidak ada `next` tanpa `hasNext` karena keduanya adalah pemanggilan yang
++       sama: cocokkan `case Iterator.Exhausted => … case value: Int => …`. Setelah habis, setiap
++       pemanggilan menghasilkan `Exhausted` lagi. Tipe elemen opaque seperti `Text` tidak dapat
++       diuji tipenya di dalam pencocokan; gunakan `#option` atau `#seek` di sana.
++   entry #each   mengunjungi setiap elemen yang tersisa, menguras iterator
++   entry #fold   mengakumulasi sebuah state atas elemen-elemen yang tersisa, menguras iterator
++   entry #exists   apakah ada elemen tersisa yang memenuhi predikat, berhenti di sana
++       Berhenti pada kecocokan pertama, sehingga elemen-elemen sesudahnya tetap tersisa.
++   entry #all   apakah setiap elemen tersisa memenuhi predikat, berhenti pada yang pertama tidak memenuhi
++   entry #count   berapa banyak elemen tersisa yang memenuhi predikat, menguras iterator
++   entry #seek   elemen pertama yang memenuhi predikat, diserahkan ke sebuah continuation; sisanya dibiarkan tidak dikonsumsi
++       `iterator.seek(predicate)(absent)(present)`: dua continuation alih-alih hasil `Optional`,
++       sehingga elemennya mencapai pemanggil pada tipenya sendiri tanpa uji dan tanpa cast (modul
++       ini tidak dapat menamai `Optional`; `find` milik rudiments adalah
++       `seek(p)(Unset)(identity(_))`). Elemen-elemen sesudah kecocokan tetap tersisa:
++       `Iterator(1, 2, 3, 4).seek(_ > 1)(-1)(identity(_))` adalah `2`, menyisakan `3, 4`.
++   entry #option   elemen berikutnya sebagai `Option` stdlib, untuk bentuk stdlib malas yang menarik melalui sebuah closure
++   entry #chain   elemen-elemen yang tersisa sebagai `Chain` malas, ditarik satu sel demi satu sel saat dipaksa
++       Satu-satunya bentuk yang memungkinkan iterator hidup lebih lama daripada pemiliknya:
++       chain memoisasi apa yang sudah ditariknya, dan tidak ada yang mencatat iterator yang
++       ditariknya, karena `Chain` itu murni.
++   entry #to   `iterator.to[List]`, `to[Set]`, …: menguras ke dalam koleksi berbentuk yang diberikan
++       Melalui `Reshapable`, dengan bentuknya dinamai sebagai konstruktor tipe. Sebuah anggota
++       alih-alih `to` generik karena iterator tidak `Traversable` (penelusuran meminjam, yang
++       tidak dapat diizinkan iterator eksklusif), dan sebuah anggota alih-alih ekstensi objek
++       pendamping karena `to` generik milik rudiments yang berlingkup leksikal akan mengungguli
++       sebuah ekstensi.
++   entry #size   berapa banyak elemen yang tersisa, dengan mengurasnya
++   entry #map   setiap elemen tersisa melalui lambda, secara malas; mengonsumsi receiver
++   entry #filter   elemen-elemen tersisa yang memenuhi predikat, secara malas; mengonsumsi receiver
++   entry #sweep   menyaring dan memetakan dalam satu lintasan melalui fungsi parsial, secara malas
++   entry #flatMap   setiap elemen menjadi sebuah *koleksi*, yang elemen-elemennya dihasilkan bergiliran
++       Lambda mengembalikan apa pun yang `Traversable` — `List`, `Set`, `Text` — tidak pernah
++       iterator, karena lambda tidak dapat mengembalikan kapabilitas yang baru dibuat melalui
++       tipe fungsi; penelusuran bagian dalamnya dibuka di sini saat hasilnya maju.
++       `Iterator(1, 2, 3).flatMap(n => List.fill(n)(n)).to[List]` adalah
++       `List(1, 2, 2, 3, 3, 3)`.
++   entry #zip   elemen-elemen iterator ini dipasangkan dengan milik iterator lain, berhenti pada yang lebih pendek; mengonsumsi keduanya
++   entry #indexed   setiap elemen dipasangkan dengan posisinya dari nol, sebagai `Int`
++       Sebuah `Int`, bukan `Ordinal`, karena denominative berada di atas modul ini; `indexed`
++       milik rudiments pada koleksi mengonversi ke ordinal.
++   entry #keep   `n` elemen pertama, atau deret awal terpanjang yang memenuhi predikat; secara malas
++       `keep(3)` adalah `take` milik pustaka standar, `keep(_ < 7)` adalah `takeWhile`-nya.
++   entry #skip   semua setelah `n` elemen pertama, atau setelah deret awal yang memenuhi predikat
++       `skip(2)` adalah `drop` milik pustaka standar, `skip(_ < 2)` adalah `dropWhile`-nya.
++   entry #trace   setiap state antara dari sebuah fold, dimulai dengan yang awal; `scanLeft` milik stdlib
++   entry #excerpt   elemen-elemen dari posisi `from` (inklusif) hingga `until` (eksklusif)
++   entry #deduplicate   kemunculan pertama setiap kunci, dalam urutan kemunculan pertama
++   entry #distinct   kemunculan pertama setiap elemen, dalam urutan kemunculan pertama
++   entry #batched   kelompok-kelompok berurutan berisi paling banyak `n` elemen, masing-masing sebuah `List`; yang terakhir boleh lebih pendek
++   entry #concat   elemen-elemen iterator ini, lalu milik iterator lain; mengonsumsi keduanya
++       `++` milik pustaka standar.
++   entry #stdlib   `scala.collection.Iterator` yang menguras iterator ini; batas ke stdlib dan Java
++       Mengonsumsi iterator ini: tampilan stdlib memilikinya sejak saat itu. Tampilan itu
++       bertipe murni, sebagaimana setiap iterator stdlib, sehingga dapat diserahkan ke factory
++       `IterableOnce` dan API JDK. Jembatan bertanda, seperti setiap `.stdlib`; utamakan bentuk
++       native (`#to`, `#each`, `#chain`) di mana pun tersedia.

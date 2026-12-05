@@ -1,0 +1,159 @@
+jiku 2 language
+
+@ 0 1 0 0141ab70aa7784f41e44f694bd889c1c
++ ## Ikhtisar
+
+@ 0 2 0 1b72ed9ebf92ddcb073c3a303abd44fb
++ Soundness adalah satu pustaka dengan banyak bagian, dan setiap tutorial ini membahas satu topik.
++ Tutorial-tutorial itu dikelompokkan di sini menurut apa yang kemungkinan sedang dikerjakan
++ pembaca.
+
+@ 0 8 0 10a91004d6525a330a00b7c359e5c96b
++ Setiap tutorial membangun contoh-contohnya secara berurutan, dan output sebuah contoh
++ ditampilkan di bawahnya, sebagaimana dihasilkan contoh itu. Jika sebuah contoh dimaksudkan untuk
++ gagal, galat dari kompiler atau galat yang dilempar ditampilkan sebagai gantinya. Kata yang
++ bermakna tepat, seperti [typeclass][typeclass] atau [strategi][strategy], didefinisikan dalam
++ glosarium, yang muncul di tempat kata itu dipakai. Setiap tutorial diakhiri dengan daftar
++ tutorial terkait, dan sebagian besar menautkan ke filosofi di balik desainnya:
++ [keamanan melalui konstruksi](../../philosophy/safety-by-construction.md),
++ [gaya langsung](../../philosophy/direct-style.md),
++ [signature jujur](../../philosophy/honest-signatures.md) dan lainnya.
+
+@ 0 1 0 02a54c7d1934e7ef12fa63a30dec9230
++ ### Fondasi
+
+@ 0 27 0 072ede9fee7a74810f6bc5556b401006
++ - [Teks](text.md) — menulis, memotong, mencari dan menampilkan teks, beserta tipe-tipe yang bersifat tekstual
++ - [Karakter](characters.md) — pengodean, properti Unicode, lebar dan kluster grafem
++ - [Bilangan](numbers.md) — aritmetika terperiksa, manipulasi bit, presisi, ordinal dan bilangan terbatas
++ - [Matematika](mathematics.md) — bilangan kompleks, vektor, matriks dan permutasi
++ - [Nilai opsional](optional-values.md) — ketiadaan tanpa `Option`, dan berapa biayanya
++ - [Galat](errors.md) — menyatakan bahwa kode dapat gagal, memilih strategi, dan memulihkan diri
++ - [Koleksi](collections.md) — tipe-tipe koleksi, dan bagaimana mereka menyeberang ke pustaka standar
++ - [Pola](patterns.md) — ekspresi reguler dan glob, diperiksa saat kode dikompilasi
++ - [Interpolasi](interpolation.md) — menulis interpolator Anda sendiri
++ - [Nama](names.md) — identifier yang divalidasi terhadap sebuah plane aturan
++ - [Dekode](decoding.md) — mengubah teks menjadi nilai bertipe, dan mengekstraknya dalam pola
++ - [Tampilan](display.md) — menampilkan dan menginspeksi nilai
++ - [Derivasi](derivation.md) — menderivasi instans typeclass untuk tipe produk dan tipe sum
++ - [Anotasi](annotations.md) — membaca anotasi pada waktu kompilasi
++ - [Data generik](generic-data.md) — representasi yang dapat menjadi perantara konversi bagi setiap format
++ - [Rekaman](records.md) — rekaman bertipe dari sebuah spesifikasi
++ - [Katalog](catalogs.md) — satu nilai untuk setiap field sebuah tipe, dialamatkan menurut path
++ - [Optik](optics.md) — memperbarui nilai imutabel yang bersarang
++ - [Flag bit](flags.md) — himpunan flag sebagai bit
++ - [Bloom filter](bloom-filters.md) — keanggotaan probabilistik
++ - [Caching](caching.md) — cache LRU dan nilai yang kedaluwarsa
++ - [UUID](uuid.md) — membangkitkan, mengurai dan menggabungkan UUID
++ - [Keacakan](randomness.md) — nilai acak, distribusi dan eksekusi yang reproducible
++ - [Pengelolaan versi](versioning.md) — versi dan manifes
++ - [Diff](diffing.md) — diff, patch dan evolusi
++ - [Pohon](trees.md) — pohon dan graf yang digambar sebagai diagram
++ - [Graf](graphs.md) — membangun, mengurutkan, melipat dan menggambar graf
+
+@ 0 1 0 0c3fdb91ee4355d602451db1fcde1d8e
++ ### Format data
+
+@ 0 15 0 1b98f74fbd9340c61d016cf949bfc213
++ - [JSON](json.md) — penguraian, akses bertipe, pembangunan, skema dan validasi
++ - [YAML](yaml.md) — penguraian, tag, anchor dan pengodean
++ - [XML](xml.md) — node, namespace, XPath dan skema
++ - [CBOR](cbor.md) — pengodean biner mirip JSON, dengan tag dan notasi diagnostik
++ - [CSV](csv.md) — baris, header dan format, didekode menjadi case class
++ - [TEL](tel.md) — bahasa data berbasis indentasi, skema-skemanya dan penyuntingannya
++ - [Protocol Buffers](protobuf.md) — pesan, field dan kompatibilitas
++ - [Markdown](markdown.md) — penguraian, penampilan dan penulisan kembali
++ - [Pengodean basis](base-encoding.md) — Base64, heksadesimal dan alfabet lainnya
++ - [Data biner](binary-data.md) — mendeskripsikan dan membaca tata letak biner
++ - [Kompresi](compression.md) — mengompresi nilai dan stream
++ - [Arsip](archives.md) — ZIP, tar dan ar
++ - [Hashing](hashing.md) — digest, checksum dan hashing cepat
++ - [Kriptografi](cryptography.md) — enkripsi, penandatanganan, kunci dan sertifikat
++ - [Tipe media](media-types.md) — tipe media, dan tipe-tipe yang mengetahui tipe medianya sendiri
+
+@ 0 1 0 1689e237f50aa752011f26db5b7c1b53
++ ### Waktu, kuantitas dan lokal
+
+@ 0 8 0 070db1ad81efa60c180a73390ca39a2b
++ - [Waktu](time.md) — tanggal, waktu, instan, zona, kalender, recurrence dan pemformatan
++ - [Kuantitas](quantities.md) — satuan, dimensi dan konversi, diperiksa pada waktu kompilasi
++ - [Uang](money.md) — jumlah uang, pembagian, harga dan pajak
++ - [Geografi](geography.md) — sudut, titik kompas dan lokasi
++ - [Kimia](chemistry.md) — unsur, molekul, rumus dan persamaan
++ - [Warna](colors.md) — ruang warna, pencampuran, jarak dan palet
++ - [Internasionalisasi](internationalization.md) — terjemahan dan lokal
++ - [Pemenggalan kata](hyphenation.md) — memenggal kata dan memisahkan suku kata
+
+@ 0 1 0 0b85f5f5e2adb8710707c5fdcb1e276d
++ ### Sistem berkas, proses dan lingkungan
+
+@ 0 14 0 1ae832d3e305efd104c4cb1a1210c24b
++ - [Path](paths.md) — membangun, menghubungkan dan mengurai path
++ - [Sistem berkas](filesystem.md) — berkas, direktori, akses dan pemantauan
++ - [Lingkungan](environment.md) — variabel, properti, direktori dan mesin
++ - [Stream](streams.md) — membaca, menulis dan mengomposisikan stream data
++ - [Proses](processes.md) — mendefinisikan, menjalankan dan menyalurkan perintah lewat pipe
++ - [Konkurensi](concurrency.md) — tugas tersupervisi, pembatalan dan promise
++ - [Logging](logging.md) — logger, level dan perutean
++ - [Classpath](classpath.md) — sumber daya, classloader dan layanan
++ - [Pengemasan](packaging.md) — JAR ramping yang dependensinya diambil menurut hash
++ - [Daemon](daemons.md) — aplikasi yang berjalan lama dengan klien yang cepat
++ - [Kontainer](docker.md) — membangun dan membaca image, dan berkomunikasi dengan daemon
++ - [Git](git.md) — repositori, commit, branch dan remote
++ - [SSH](ssh.md) — kunci host, transport dan perintah remote
++ - [Basis data](database.md) — mendeklarasikan, menyimpan dan mengkueri
+
+@ 0 1 0 166b6a2affdcaab40edc80374b4322dc
++ ### Jaringan dan web
+
+@ 0 23 0 19a004f0d9fab2d7120c1e0efe071fcd
++ - [Alamat jaringan](network-addresses.md) — URL, nama host, alamat IP dan port
++ - [Socket](sockets.md) — melayani, klien, TLS dan percakapan
++ - [Klien HTTP](http-client.md) — permintaan, header, body dan sesi
++ - [Server HTTP](http-server.md) — server, respons, WebSocket dan HTTP/2
++ - [RPC](rpc.md) — antarmuka di atas JSON-RPC, gRPC dan server-sent events
++ - [Email](email.md) — menyusun dan mengirim
++ - [OAuth 2](oauth.md) — token dan kredensial
++ - [OpenAPI](openapi.md) — klien bertipe dari sebuah dokumen
++ - [Penemuan layanan](service-discovery.md) — mengiklankan dan menjelajahi layanan
++ - [Otomasi web](web-automation.md) — mengendalikan peramban
++ - [HTML](html.md) — membangun, memeriksa, menampilkan dan mengurai HTML
++ - [Halaman web](pages.md) — halaman utuh dari arketipe
++ - [DOM peramban](dom.md) — skrip bertipe untuk halaman
++ - [CSS](css.md) — menulis, memvalidasi dan menampilkan stylesheet
++ - [Formulir](forms.md) — menampilkan dan menangani formulir
++ - [SVG](svg.md) — bentuk, path, transformasi dan dokumen
++ - [Grafik](charts.md) — seri, jenis grafik dan penampilan
++ - [Penempatan label](label-placement.md) — keterangan yang menghindari rintangannya
++ - [Citra](images.md) — piksel, kanvas dan konversi
++ - [Audio](audio.md) — membaca, menulis, merekam dan memutar
++ - [Fon](fonts.md) — memuat, mengukur dan membuat subset
++ - [PDF](pdf.md) — membuat, membaca dan menyunting dokumen
++ - [Markup matematis](mathematical-markup.md) — pohon MathML
+
+@ 0 1 0 047910004af6227e0f33566e3eb383cd
++ ### Baris perintah dan terminal
+
+@ 0 6 0 1df12b0b26a04bce02517e0107e6933f
++ - [Aplikasi baris perintah](cli.md) — titik masuk, argumen, flag, pelengkapan dan bantuan
++ - [Terminal](terminal.md) — teks bergaya, input, menu dan tata letak
++ - [Emulasi terminal](terminal-emulator.md) — memberi masukan ke terminal dan menginspeksinya
++ - [Tabel](tables.md) — menabulasi nilai pada lebar berapa pun
++ - [Indikator](gauges.md) — status sebagai indikator
++ - [Penyorotan sintaks](syntax-highlighting.md) — penyorotan, tipe dan pelengkapan
+
+@ 0 1 0 04e11eaca150d9d30c18fcb6b9b52374
++ ### Kompiler, tooling dan agen
+
+@ 0 11 0 1e99dd85d04d07b1187175207dc4aa24
++ - [Kompilasi](compiler.md) — mengonfigurasi dan menjalankan kompiler, serta menghasilkan artefak
++ - [Metaprogramming](metaprogramming.md) — given, nilai tingkat tipe dan ekspansi
++ - [Staging](staging.md) — quote, splice dan rig
++ - [Pengujian](testing.md) — suite, tes, kontras dan benchmark
++ - [Debugging](debugging.md) — sesi, breakpoint dan melangkah
++ - [Stack trace](stack-traces.md) — menangkap, men-demangle dan me-resolve trace
++ - [Interoperabilitas asing](foreign-interop.md) — memuat dan menavigasi antarmuka asing
++ - [Language Server Protocol](lsp.md) — mendefinisikan dan menjalankan server
++ - [ACP](acp.md) — agent client protocol
++ - [MCP](mcp.md) — model context protocol
++ - [Model bahasa](llm.md) — percakapan, tool dan jawaban terstruktur

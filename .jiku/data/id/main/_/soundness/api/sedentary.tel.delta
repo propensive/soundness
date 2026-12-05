@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 9 0 160ce960bbab9e6a1fb9337f8a8a8b0a
++     - sebuah `Bench` mengukur **kecepatan**: berapa lama satu operasi berlangsung bila diulang
++       secara serial, beserta sebarannya, interval kepercayaannya, alokasinya per operasi, dan,
++       bila diberi `OperationSize`, throughput-nya dalam byte atau karakter per detik;
++     - sebuah `Stress` mengukur **perilaku di bawah beban**: operasi dijalankan secara konkuren
++       pada banyak worker selama satu jendela waktu jam dinding, melaporkan alokasi, puncak heap,
++       live set yang dipertahankan, garbage collection, dan persentil latensi sebagai `Strain`,
++       dan secara opsional menyapu atau mencari jumlah worker untuk throughput berkelanjutan
++       terbaik (`StressSearch`);
++     - sebuah `Profile` mengukur **ke mana waktunya pergi**: operasi dijalankan di bawah rekaman
++       JFR di dalam proses, dan metode-metode terpanasnya dilaporkan sebagai `Hotspots`.
+
+@ 0 7 0 199bc89f55dfc73708b0bb62d64249e9
++       Jika `Bench` mengukur seberapa cepat sebuah operasi berjalan dan `Stress` bagaimana ia
++       berskala, `Profile` mengukur ke mana waktunya pergi. Body dijalankan berulang kali pada
++       satu thread selama durasi target sementara rekaman JFR di dalam proses mengambil sampel
++       eksekusi setiap milidetik, sekaligus merekam sampel metode native, sehingga pipeline yang
++       terikat oleh kode native (misalnya zlib) tidak tersembunyi. Frame teratas setiap sampel —
++       metode yang benar-benar sedang dieksekusi, **self time**-nya — dihitung, dan metode-metode
++       terpanas dilaporkan sebagai `Hotspots` probably, ditampilkan sebagai histogram dengan
++       metode-metode diwarnai menurut paketnya.

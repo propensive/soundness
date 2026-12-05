@@ -1,0 +1,85 @@
+jiku 2 language
+
+% 0 1 0 1d0a9528526c2b20066cd05bebc9d6d7
+
+@ 0 2 0 016d2d016323f94e05f1d4488fa02ab7
++ Dimunculkan ketika objek JOSE — JWS, JWE, JWK, atau JWT — tidak dapat dibaca, diverifikasi,
++ didekripsi, atau diterima.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 4 0 1b680a487aa755c519ccca0f9991fc75
++ Sigillate membaca token yang ditandatangani dan dienkripsi, kunci yang mengamankannya, dan klaim
++ yang dibawanya. Galat ini mencakup objek yang tidak well-formed, objek yang menyebutkan algoritme
++ selain algoritme yang diwakili kuncinya, objek yang tanda tangan atau ciphertext-nya tidak lolos
++ pemeriksaan, kunci yang tidak dapat digunakan sebagai cipher yang diminta, dan token yang klaimnya
++ wajib ditolak penerima.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varian
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 3 0 17c5dabcf166ec4616e8785a29a4a26d
++ column  Kode
++ column  Alasan
++ column  Pesan
+
+% 0 1 0 0989fb080c0d082b05cf8a1c42b94096
+
+% 0 1 0 1665e077b5d5627506be08301ff60b80
+
+% 0 1 0 10addf83aa71dc620db733bed3a3f8d7
+
+% 0 1 0 01f62113264dd7c4108069499a033082
+
+% 0 1 0 09083b92013025890eba099a3c109173
+
+% 0 1 0 09126374564227a01c3f4375cba66b61
+
+% 0 1 0 1c09c43b917b98d80e98c2c4ead75bd3
+
+% 0 1 0 032ce4889c068c1918fb79971841b3ac
+
+% 0 1 0 0c1a57e40933c7140719da0389a17cf8
+
+% 0 1 0 0cce20d0d638dd27047913b54a335b62
+
+% 0 1 0 0955a0365af8e5f900298fe8a809edc0
+
+% 0 1 0 101bdbb6b9d95be00e47685f507ef08b
+
+% 0 1 0 02f60c74643d350b181fa02bde6b1e1b
+
+% 0 1 0 1605ea2eeed1515c033377dcdf22ff76
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Penyelesaian
+
+@ 0 2 0 0567332aa50ce99403c6b0a6849b0deb
++ `BadSignature` dan `Undecryptable` berarti objek tersebut tidak boleh dipercaya: objek itu telah
++ diubah, atau dibuat dengan kunci lain. `Undecryptable` sengaja tidak menyebutkan langkah mana yang
++ gagal.
+
+@ 0 5 0 1525b03297efeb9f0e110ec037641336
++ `Mismatch` berarti tipe kunci dan objek tersebut tidak sesuai. Tipe kunci menentukan algoritmenya,
++ dan header hanya pernah diperiksa terhadapnya, sehingga token yang ditandatangani dengan `RS256`
++ membutuhkan `PublicKey[Rsa[2048]]`, bukan kunci dari cipher lain; token yang menyebutkan `none`
++ hanya dibaca dengan `payload(Jose.Unsecured)`. Jika tokennya benar dan tipe kuncinya tidak, baca
++ kunci tersebut sebagai cipher yang digunakan untuk membuat token itu.
+
+@ 0 2 0 097a8443566f382c01ffc1d7bbdc976c
++ `Expired` dan `Premature` membandingkan klaim `exp` dan `nbf` token dengan `Clock` yang ada dalam
++ cakupan; berikan `leeway` kepada `validate` untuk memberi kelonggaran atas selisih antara jam dua
++ mesin.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 3 0 0517b5e7c432eaf918bd72e6ee222768
++ - Sumber: `lib/sigillate/src/core/sigillate.Jose.scala`
++ - `↯/s.105.2` — `Crypto.Error`, untuk cipher di bawahnya
++ - `↯/s.105.7` — `PrivateKey.Error`, untuk kunci yang dibaca dari berkas alih-alih dari JWK

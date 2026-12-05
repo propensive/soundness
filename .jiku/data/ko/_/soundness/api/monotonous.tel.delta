@@ -1,0 +1,568 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0327746607af0d4d017246e3ef92dff4
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1fef54c88e7aa6b413c770f1985fe026
++ info   바이트를 텍스트로 나타내는 기수 인코딩: Base64, Base32, 16진수, 8진수, 4진수, 2진수
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 041f8eaa2e3bc6cd05abf95fddc86001
++     _Monotonous_는 바이너리-텍스트 인코딩인 Base64, Base32, 16진수(`Hex`), `Octal`,
++     `Quaternary`, `Binary`로 바이트를 텍스트로 직렬화하고, 텍스트를 다시 바이트로
++     역직렬화합니다. 인코딩은 타입으로 지정하고, 정확한 문자 집합인 `Alphabet`은
++     `alphabets` 패키지에서 이름으로 임포트하여 선택하는 given이므로, Base64의 표준 형태와 URL
++     안전 형태는 한 줄 차이입니다.
+
+% 2 1 0 17718bfddd19c98f0ac55cc76d761666
+
+% 3 1 0 168bc7db22b549b019549e55d2f8290d
+
+% 4 1 0 194b794db4544dfa07cdf12b1f14f48c
+
+% 0 1 0 1ce543c070756ca7033d2356903af397
+
+% 1 1 0 16cc6d8804722b8a0f7317e8512d864e
+
+% 0 1 0 1abfbad6ff4729681f28e58b312328fc
+
+% 0 1 0 15772585f9bff79911c339727e6616b6
+
+% 0 1 0 109138fe5c33b8090eecec60aedf49d6
+
+% 1 1 0 0c62cf8e7fb88c0212cc83d314a1cb22
+
+@ 0 5 0 1014dcc6be9089cd095705eaf1a3313c
++     이것은 JSON이나 XML에서 말하는 의미의 인코딩이 아니라 *직렬화*입니다. 바이트는 그것이
++     무엇을 뜻하는지와 상관없이 텍스트가 되며, 그래서 연산의 이름이 `serialize`와
++     `deserialize`입니다. `serialize`는 `Encodable in Data`인 모든 값을 받습니다.
++     `deserialize`는 모든 문자를 알파벳에 대해 검증하고 알파벳에 없는 문자에 대해
++     `Serialization.Error`를 발생시키므로, `Tactic[Serialization.Error]`가 필요합니다.
+
+@ 0 6 0 08d5886aed073b641cf91f837339086a
++     기본적으로 스코프에 있는 알파벳은 없습니다. `import alphabets.*`는 given을 임포트하지
++     않고, `import alphabets.given`은 각 인코딩의 모든 알파벳을 한꺼번에 가져와 모호해지므로,
++     `alphabets` 패키지의 given은 이름으로 임포트해야 합니다. *엄격한* 알파벳은 자기 문자만
++     다시 읽고, *관대한* 알파벳은 인정된 동등 문자(예를 들어 16진수의 다른 대소문자)도
++     받아들이므로, 디코딩의 엄격성은 임포트로 선택됩니다.
+
+@ 0 3 0 0ca39e65ab7d04d0023fe1b4deaf6fd7
++     `Alphabet`은 스트림 단계이기도 합니다. `Stream[Data]`는 흐르면서 직렬화되고,
++     `Stream[Text]`는 역직렬화되며, 청크가 어떻게 나뉘든 값 전체 형태와 같은 결과를 냅니다.
+
+@ 0 3 0 034dd2fdf48f4a0c02e5fab505ae6fb0
++     이 라이브러리는 단일 소스 세트 `monotonous.core`이며, JVM, Scala.js, Scala Native용으로
++     컴파일됩니다. 모든 것이 `soundness` 우산 패키지로 내보내지며, 그 `alphabets` 패키지는 우산
++     패키지 자체의 것과 병합됩니다.
+
+% 0 1 0 15791d729f3279830a38588c4d50a8db
+
+% 0 1 0 0be7dd9e12e1dcab08304bca93c0ce3c
+
+% 0 1 0 0ad2782591f60d140d6d818658f06074
+
+% 0 1 0 11d744a95c39c8a71bd90d006bb0c8c6
+
+@ 0 5 0 199e9f7e5dff08d506c7f5d4d885bd02
++ entry .serialize   바이트나 바이트 스트림을 기수 인코딩의 텍스트로 렌더링함
++     `value.serialize[Base64]`는 `Encodable in Data`인 모든 값(`Data` 자체, 또는 인스턴스를
++     가진 모든 타입)을 받아, 스코프의 `Alphabet[Base64]`에서 문자를 가져오는
++     `Serializable in Base64` given으로 그 바이트를 렌더링합니다. 인코딩은 타입 인자로,
++     `Base64`, `Base32`, `Hex`, `Octal`, `Quaternary` 또는 `Binary`입니다.
+
+% 2 1 0 11d153101cf128d611722288423c16a5
+
+% 0 1 0 04aa9f2aeb9a8e550a7b1ac07fa54615
+
+% 1 1 0 0fb7adc0dbd193ce010934a82736d35c
+
+% 2 1 0 0d6a4f06c551a2f213f950866ed189fa
+
+% 0 1 0 1308721e9fd643b408a63cf26791c6d4
+
+% 0 1 0 1552e7416596c4b31f5d5e5ec233ce93
+
+@ 0 1 0 13cacd78d4d5211416f0bf275f449ec2
++     alternative URL 안전 Base64
+
+% 1 1 0 0ff91a5187174e831853eada38985058
+
+% 2 1 0 062265059c0f7bf81c46488cac19c2a2
+
+% 0 1 0 043d811fd97799f61ec772c9b3e4492b
+
+% 0 1 0 0f1a72561a705c280373dca8a88f2e54
+
+% 0 1 0 08c43137b0b925f30ef8ddb259c2b270
+
+% 1 1 0 174031c42525f4d3002161adde210dc2
+
+% 2 1 0 02f178740b82fede0d787a6ea7b5e5ee
+
+% 3 1 0 166c78db06ac943801db709e06e4fc74
+
+% 0 1 0 076b4168cf38fc170c341c1818673f36
+
+% 0 1 0 07104998c1f996680a1b6ccdb4b1d9c1
+
+% 1 1 0 00da2af86b746d140ddda03e5fb0313a
+
+% 2 1 0 0ba92c2d73b7d5d711c5d3ca2b54a135
+
+% 0 1 0 0ca887bff9f67d880734233f28a8f71d
+
+% 0 1 0 1fad99c5e061e4db00bd63b42af35fcd
+
+% 1 1 0 01862e42227681ce06651135b63c02c7
+
+% 2 1 0 013e12b24eb884021a1c7de1b8369896
+
+@ 0 4 0 14e1016bd024e0da03241a1478e85939
++     URL 안전 Base64 알파벳은 `+`와 `/` 대신 `-`와 `_`를 씁니다. 패딩이 있는 알파벳은 표준
++     Base64 알파벳이 `=`로 하듯이 출력을 완전한 그룹(Base64는 네 문자, Base32는 여덟 문자)으로
++     채우고, URL 안전 알파벳처럼 패딩이 없는 알파벳은 데이터를 담은 마지막 문자에서 멈춥니다.
+
+@ 0 4 0 0cfbbd85fab95d681d3f04cf978fa5b4
++     같은 이름이 `Stream[Data] over Credit`에 대한 확장이기도 하며, 이는 스코프의 `Alphabet`을
++     스트림 단계로 쓰고 `Buffering`(그 컴패니언에 표준 버퍼링이 있음)을 사용하여, 흐르는
++     스트림을 `Stream[Text] over Credit`으로 직렬화합니다. 두 청크에 걸친 그룹은 넘겨지므로,
++     스트리밍한 텍스트는 값 전체 형태와 같습니다.
+
+@ 0 7 0 16b3763b2df564ca1497728a49537b04
++ entry .deserialize   텍스트나 텍스트 스트림을 기수 인코딩에서 바이트로 다시 읽음
++     `text.deserialize[Base64]`는 스코프의 `Alphabet[Base64]`를 사용하는
++     `Deserializable in Base64` given으로 `Text`를 `Data`로 다시 읽습니다. 각 문자는 허용된
++     대안 문자를 포함한 알파벳에 대해 검사되며, 알파벳에 없는 첫 문자는 그 위치와 함께
++     `Serialization.Error`로 발생합니다. 끝의 패딩은 무시됩니다.
++     `Tactic[Serialization.Error]`가 필요합니다. 관대한 알파벳은 두 대소문자를 모두 받고,
++     엄격한 알파벳은 자기 문자만 받습니다.
+
+% 2 1 0 1181737baa083907044290edd4c1cef0
+
+@ 0 1 0 08ee26f810439b7b0c705e123fe53216
++     alternative 관대한 알파벳
+
+% 1 1 0 0f10db0bd285002a08ef84e08442f200
+
+% 2 1 0 1d4be4c411116d3117a112405887374a
+
+% 3 1 0 1a81c24a752a8c57096333b1e6d27668
+
+% 0 1 0 0798179fd46066390d73f0f2d8a2bf3e
+
+% 0 1 0 0981ac514ae6fb101412636bdc705e7c
+
+@ 0 1 0 063b62b393e46e681d656407b9eb73f9
++     alternative 엄격한 알파벳
+
+% 1 1 0 0f498632080902fe1b0b2aa80395a3fb
+
+% 2 1 0 15088b5fd7fc4660112a4506b4265bbd
+
+% 0 1 0 04a436886cee81b01f4f775d062a4d25
+
+% 0 1 0 0fb73bd7d860aebb126dfbc40ec5c7e4
+
+% 0 1 0 09ebe81a86b7351f1fb089bc001636ca
+
+% 1 1 0 16e40de5c5f5242e1d71b9c056d3cc74
+
+% 2 1 0 138c62310dad30220d53b98a9bbabfec
+
+@ 0 4 0 1e9d8f42bb6b1a161526e49992fecab7
++     같은 이름이 `Stream[Text] over Credit`에 대한 확장이기도 하며, 이는 텍스트가 흐르는 대로
++     `Stream[Data] over Credit`으로 역직렬화합니다. 스코프의 `Alphabet`, `Buffering`,
++     `Tactic[Serialization.Error]`가 필요합니다. 청크에 걸쳐 나뉜 불완전한 그룹과 패딩은
++     넘겨지므로, 청크를 어떻게 나누든 값 전체 형태와 같은 바이트를 얻습니다.
+
+% 2 1 0 12d111da7033c970106ad7aad13f164e
+
+% 3 1 0 101719b909b67b8606632dd829cb219b
+
+% 4 1 0 10c01e0d87ef9389138ec0bd559e54fe
+
+% 1 1 0 19e747950bc9ebb10b491f80514456ba
+
+% 0 1 0 0c5749270dcb646c1f8444e2f8bd7b15
+
+% 0 1 0 138db56aaaf6a6be189bb24ac75d42c1
+
+% 1 1 0 00137dc69f68c0401d4ffa5c872d7dfa
+
+@ 0 1 0 036a95cdb6ba0fc308fd8651f6f41a8f
++ entry .Serialization   인코딩들의 상위 타입이자 `Serialization.Error`의 거처
+
+% 1 1 0 0a275e42099b27f408f26364d0b8c88c
+
+@ 0 3 0 03166c5eb9c94e47114540f706bd0b78
++       각 인코딩은 `Serialization`의 봉인된 하위 트레이트(`Base64`, `Base32`, `Hex`,
++       `Octal`, `Quaternary`, `Binary`)로, `serialize[Base64]`나 `Alphabet[Hex]`의 타입
++       인자로만 쓰이며 인스턴스화되지 않습니다.
+
+% 0 1 0 17b38e8389e4ec64114faef8f9440c91
+
+@ 0 1 0 1faa862aa2236e1c0adc23a99d6494d5
++   entry .Error   역직렬화할 텍스트에 알파벳에 없는 문자가 있을 때 발생함
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 4 0 0b62d62cd04332730f4aaddf4e06fff9
++         오류 `↯/s.61.1`: _the character `char` at `position` was not valid_. 문자가 알파벳
++         자체의 문자도 아니고 허용된 대안 문자도 아닐 때 `deserialize`와 스트리밍 역직렬화기가
++         발생시킵니다. 엄격한 알파벳은 글자의 다른 대소문자에 대해 이 오류를 발생시키며,
++         관대한 알파벳이라면 이를 받아들입니다.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 08f78e8db000949909e262ba3b2976b0
+
+% 0 1 0 1ba67de784c51935003aea00479115f5
+
+% 0 1 0 0d77071b9678a6ed168e164da2650df9
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 2 0 153ab41a97aeae51051fd13ae1085dfd
++     entry #position   텍스트에서 잘못된 문자의 인덱스, 0부터
++     entry #char       잘못된 문자
+
+@ 0 3 0 0b9920a08d812c98080c12480dc6b4cb
++ entry .Base64   Base64 인코딩: 문자당 6비트, 3바이트마다 네 문자 그룹
++     `serialize`, `deserialize`, `Alphabet`의 타입 인자이며 인스턴스화되지 않습니다.
++     `alphabets` 패키지에 있는 그 알파벳은 `base64Standard`(RFC 4648, 패딩 있음),
+
+% 0 1 0 05a39bfa5c16112d0a2be0d1bc8dcc48
+
+@ 0 1 0 11a3fdcc086342151fda49b13a7adf75
++     `base64Bcrypt`, `base64Sasl`, `base64Uuencoding`입니다.
+
+% 2 1 0 145603d0a090d740189a249c9f718ddc
+
+% 3 1 0 17f525f123198f951c403777d7e5890b
+
+% 4 1 0 057a63036a1610550e77cde88124c251
+
+% 0 1 0 0dfc58b0a79bc7e30b1d17e92fe642fd
+
+% 1 1 0 0feea18a5b3478a51cf79b8dc199ef47
+
+@ 0 5 0 1b1ae427b73e00aa05e3be50345b563b
++ entry .Base32   Base32 인코딩: 문자당 5비트, 5바이트마다 여덟 문자 그룹
++     `serialize`, `deserialize`, `Alphabet`의 타입 인자이며 인스턴스화되지 않습니다.
++     `alphabets` 패키지에 있는 그 알파벳에는 엄격한 형태와 관대한 형태의 대문자 및 소문자 RFC
++     4648 알파벳(`base32UpperCase`, `base32StrictUpperCase`, …), 확장 16진 형태,
++     z-base-32, Geohash, 단어 안전 알파벳, Crockford 알파벳이 포함됩니다.
+
+% 2 1 0 123d237920f0624a1d8a57d9f0290e17
+
+% 3 1 0 053618a3e13bb3571d8c51421037f26f
+
+% 0 1 0 0a1109bb809e3ac7025a75bbcfde00e2
+
+% 0 1 0 1a436d8d95f843441588e8b8254e064a
+
+% 1 1 0 1b4dc0e3e024d4ca02e180035d3c07dd
+
+@ 0 1 0 0787e7a1d915d8871251f8de897a6c2d
++ entry .Hex   16진수: 문자당 4비트, 바이트마다 두 문자
+
+% 1 1 0 0e69e313d70124900d9b07828ed15251
+
+@ 0 4 0 05df174d7c4df130128f019c01850a26
++       `serialize`, `deserialize`, `Alphabet`의 타입 인자이며 인스턴스화되지 않습니다.
++       `alphabets` 패키지에 있는 그 알파벳은 두 대소문자를 모두 읽는 `hexUpperCase`와
++       `hexLowerCase`, 엄격한 `hexStrictUpperCase`와 `hexStrictLowerCase`, 그리고
++       `hexBioctal`입니다. 16진수에는 패딩이 없습니다.
+
+% 2 1 0 1892b96c669b36f10bbd9bbea182b3a6
+
+% 3 1 0 018cc473346149d6190c412847c4405d
+
+% 0 1 0 1265d55fb370a4731d5207a8e44c19ca
+
+% 1 1 0 19827d1ebbb69ca915d2d2bb97c56130
+
+% 2 1 0 17f10dd6c2fd6a7c16ed3ec8ad3c1214
+
+@ 0 5 0 1b25d84def5ac98d1db8541f967bbec8
++       `Hex` 객체는 텍스트로 쓴 16진수에 대한 추출자이기도 합니다(`.unapply`).
++   entry .unapply   16진수인 텍스트와 매칭하여 그 값을 `Int`로 냄
++       `case Hex(n)`은 `Integer.parseInt(text, 16)`이 읽어 내는 텍스트(두 대소문자 중 어느
++       쪽이든의 숫자, 선택적 부호 포함)와 매칭하여 그 값을 바인딩합니다. 그 밖의 텍스트나
++       `Int`에 담기에 너무 큰 수는 매칭되지 않습니다.
+
+% 2 1 0 1463ca1b1373b7980ba60d786b106556
+
+% 3 1 0 08055441a840eb390216e1f0c48d75c9
+
+% 0 1 0 18bd61c638979ed10682f82c2807b7fe
+
+% 0 1 0 18523af9c96dc7e90754040e8f6e4dcd
+
+% 0 1 0 16022c53941c7173173820287c178e17
+
+% 1 1 0 1f6ea3052e8d602806f88fe0c88752b8
+
+@ 0 4 0 18752538c045316c1d3040150caf9f57
++ entry .Octal   8진수: 문자당 3비트
++     `serialize`, `deserialize`, `Alphabet`의 타입 인자이며 인스턴스화되지 않습니다. 알파벳은
++     `alphabets.octalStandard` 하나로, 숫자 `0`부터 `7`까지이며 패딩이 없습니다. 3비트는
++     바이트를 나누어떨어지게 하지 않으므로, 마지막 문자는 더 적은 비트의 데이터를 담을 수
++     있습니다.
+
+@ 0 4 0 0c382bd0d53ae46b1e6df829201a0707
++ entry .Quaternary   4진수: 문자당 2비트, 바이트마다 네 문자
++     `serialize`, `deserialize`, `Alphabet`의 타입 인자이며 인스턴스화되지 않습니다. 그
++     알파벳은 `alphabets.quaternaryStandard`(`0123`)와
++     `alphabets.quaternaryDnaNucleotide`(`ATCG`)입니다.
+
+% 2 1 0 1a032d918d150a770ed5e6123483d709
+
+% 3 1 0 0cc22f752ebcd47a19009fcfc6acd922
+
+% 0 1 0 1155e234de655baa10f06e4cecaf2b29
+
+% 0 1 0 19b2d4a47d4d39ab1007687308c4f633
+
+% 1 1 0 1f8f33ead6b4f8131a772d6575b5a6f7
+
+@ 0 3 0 04b5ff42a663571009654eebf7dd5f3a
++ entry .Binary   2진수: 문자당 1비트, 바이트마다 여덟 문자
++     `serialize`, `deserialize`, `Alphabet`의 타입 인자이며 인스턴스화되지 않습니다. 알파벳은
++     `alphabets.binaryStandard` 하나로, 숫자 `0`과 `1`입니다.
+
+@ 0 1 0 0fc9e53ce4b513820cc98ebc59456ce4
++ entry .Alphabet   기수 인코딩이 쓰는 문자, 그 패딩, 그리고 허용하는 대안 문자
+
+% 1 1 0 1da5b4b39949b26806ab2c1607528339
+
+@ 0 5 0 01b87c074faf0cd218fec5c311a019f7
++       `Alphabet[encoding]`은 인코딩의 `#chars`를 값의 순서대로(`Binary`는 둘, `Hex`는 열여섯,
++       `Base64`는 예순넷) 담고, `#padding`이 설정되어 있으면 그 뒤에 패딩 문자를 담습니다.
++       `#tolerance`는 추가 문자들을 값에 매핑하며, 역직렬화는 이것들도 받아들입니다. 이 덕분에
++       `hexLowerCase`는 대문자 숫자를 읽고, `base32Crockford`는 `O`를 `0`으로, `I`와 `L`을
++       `1`로 읽습니다.
+
+@ 0 2 0 09eb0465db99013f1db3400cf28525e8
++       표준 알파벳은 `alphabets` 패키지의 given이며, 이름으로 임포트합니다. 사용자 정의
++       알파벳은 지역 given입니다.
+
+% 2 1 0 03ccbd77d06786d108c041dfed090fbc
+
+% 3 1 0 1d5b8bcbabee9daa163683a8435c6a04
+
+% 0 1 0 09a7dc3eb0345cf408250cda173d0613
+
+% 1 1 0 1541872469f891af186c72619753f842
+
+% 2 1 0 1d8c96556b9218f808c086f0d2700f2b
+
+@ 0 3 0 10e4c4dfb1aa481a175e2a26d9473d47
++       텍스트는 인코딩에 맞게 정확히 `2^bits`개의 문자를 가져야 하며, `padding`이 `true`이면
++       패딩용으로 하나를 더 가져야 합니다. 이를 검사하는 것은 없으며, 길이가 틀리면 잘못된
++       출력이 나옵니다. 알파벳은 순수하므로(`caps.Pure`) 케이퍼빌리티를 캡처할 수 없습니다.
+
+@ 0 4 0 01069ccf6ab6da8c0b76a675c9b3fbaf
++       알파벳은 컴패니언의 `.serialization`과 `.deserialization` given을 통해 스트림 단계이기도
++       합니다. `stream.via(alphabet)`은 스트림의 요소 타입에 따라 `Stream[Data]`를
++       직렬화하거나 `Stream[Text]`를 역직렬화합니다. 스트림에 대한 `serialize`와
++       `deserialize` 확장은 알파벳을 소환하여 이 일을 하는 것입니다.
+
+% 2 1 0 0545c851535ce90e07804710f490ee5c
+
+% 3 1 0 084293d0770d336e1d8e213dd987a26e
+
+% 0 1 0 03775d0ecd055392006e7b2cb3ffcda6
+
+% 0 1 0 06b1bea58736d4870146a033f3901b5d
+
+% 1 1 0 02df7ddaca8004b912e31bf580814adf
+
+% 0 1 0 1dfbd7c3f0bcf3f80707065b8e9b2043
+
+% 1 1 0 1cc10e992055a5ea15a676924977d41b
+
+@ 0 26 0 1b305ec1c81bbbec0e12e01a86ba610d
++   entry .serialization     알파벳을 단계로 삼아 바이트를 스트리밍하여 텍스트를 냄
++       `via(alphabet)`이 `Stream[Data] over Credit`을 `Stream[Text] over Credit`으로
++       직렬화하게 하는 `Ductile` given입니다. 수요는 기수의 정확한 산술로 변환되므로, 하류에서
++       16진 문자 1024개를 요청하면 상류에 512바이트를 요청합니다. 알파벳에 패딩이 있으면
++       스트림이 끝날 때 패딩을 씁니다.
++   entry .deserialization   알파벳을 단계로 삼아 텍스트를 스트리밍하여 바이트를 냄
++       `via(alphabet)`이 `Stream[Text] over Credit`을 `Stream[Data] over Credit`으로
++       역직렬화하게 하는 `Ductile` given입니다. 알파벳에 없는 문자에 대해 오류를 발생시키는
++       `Tactic[Serialization.Error]`가 필요하며, 인스턴스는 그 전술을 캡처합니다. 청크 사이에서
++       나뉜 그룹과 패딩은 넘겨집니다.
++   entry #chars        값의 순서대로 나열한 인코딩의 문자들, 있으면 그 뒤에 패딩 문자
++   entry #padding      출력을 `#chars`의 마지막 문자로 완전한 그룹까지 채우는지 여부
++   entry #tolerance    역직렬화할 때 받아들이는 추가 문자들, 그것이 나타내는 값에 매핑됨
++       엄격한 알파벳에서는 비어 있습니다. 관대한 알파벳에서는 보통 다른 대소문자의 엄격한
++       알파벳의 역이며, `hexUpperCase`의 것이 `hexStrictLowerCase.inverse`인 것과 같습니다.
++   entry #apply        값에 해당하는 문자, 0부터
++   entry #invert       문자의 값, 또는 주어진 위치에서의 `Serialization.Error`
++       `alphabet.invert(position, char)`는 `#inversions`에서 문자를 찾습니다. 값이 없는 문자는
++       `Serialization.Error(position, char)`를 발생시키므로,
++       `Tactic[Serialization.Error]`가 필요합니다.
++   entry #inverse      알파벳이 받아들이는 모든 문자, 그 값에 매핑됨
++       알파벳 자체의 문자(패딩 문자가 있으면 마지막 값 다음 값으로)와 `#tolerance`를 하나의
++       `Map`으로 합친 것입니다.
++   entry #inversions   문자 코드로 인덱싱하는 조밀한 테이블로서의 `#inverse`, 값이 없으면 `-1`
++       한 번, 지연 계산되므로, 역직렬화는 문자마다 `Map` 대신 배열을 읽습니다.
+
+@ 0 1 0 039e84b9529349600064e0347883def2
++ entry .Serializable   바이트를 한 인코딩의 텍스트로 렌더링함: `serialize` 뒤의 타입클래스
+
+% 1 1 0 175fb857eaf0b85b0e5d8f9e1754830e
+
+@ 0 6 0 0be48b9664f7613a16b3cc2de96e6935
++       `Serializable in Base64`는 `#encode`로 `Data`를 `Text`로 바꿉니다. `Self` 타입이 없으며,
++       `#Form`만으로 선택됩니다. 컴패니언에는 인코딩마다 given이 하나씩 있고, 각각 스코프에
++       있는 그 인코딩의 `Alphabet`으로 만들어지므로, 인스턴스는 정확히 알파벳이 임포트되었을
++       때 존재합니다. Base64, Base32, 16진수의 커널은 특수화되어 있고, 모두 ASCII 바이트를 직접
++       쓰므로, 직렬화된 `Text`는 문자 단위 복사 없이 만들어집니다.
+
+% 2 1 0 0d8dd2ca86b84793195dadd7fc82cb51
+
+% 3 1 0 0dd4dac4b2230ceb0a5783d2e473de2c
+
+% 4 1 0 0f16d09986bbae9206e92c36f14613f7
+
+% 0 1 0 144c3be9f265b7b118f2826e71300cd6
+
+% 1 1 0 0925090354dc13fd1584d6751dfc55e0
+
+@ 0 2 0 0a290453a96855540d70811009dab581
++       `Serializable`은 `Findable`이므로, 그것이 없을 때의 컴파일 오류는 그것을 제공할 알파벳
++       임포트를 제안할 수 있습니다.
+
+% 1 1 0 0da6319d255de44c1cd01816d63573d2
+
+% 0 1 0 0770be41efdaba9e09c6633478ee6eca
+
+@ 0 11 0 0b7a275505c2d866121ebd2dea4d7b4d
++   entry .base         문자당 주어진 비트 수의 인코딩에 대한 `Serializable`, 스코프의 `Alphabet` 위에서
++       `Serializable.base[Base64](6)`로, 컴패니언의 given들 뒤에 있는 생성자이며, 새로운
++       `Serialization` 하위 타입이 자기 알파벳과 함께 쓸 수 있습니다.
++   entry .binary       스코프의 `Alphabet[Binary]`로 `Binary`를 직렬화함
++   entry .quaternary   스코프의 `Alphabet[Quaternary]`로 `Quaternary`를 직렬화함
++   entry .octal        스코프의 `Alphabet[Octal]`로 `Octal`을 직렬화함
++   entry .hex          스코프의 `Alphabet[Hex]`로 `Hex`를 직렬화함
++   entry .base32       스코프의 `Alphabet[Base32]`로 `Base32`를 직렬화함
++   entry .base64       스코프의 `Alphabet[Base64]`로 `Base64`를 직렬화함
++   entry #Form         이 인스턴스가 직렬화하는 대상 인코딩
++   entry #encode       인코딩의 텍스트로 렌더링한 바이트
+
+@ 0 1 0 12115f674619b01117dba8730efe075d
++ entry .Deserializable   한 인코딩의 텍스트를 바이트로 다시 읽음: `deserialize` 뒤의 타입클래스
+
+% 1 1 0 1ef358b44d9c2027146e392ab9d7c8d6
+
+@ 0 5 0 0cd59c6d2e276c150d85931d712d507e
++       `Deserializable in Base64`는 `#deserialize`로 `Text`를 `Data`로 바꾸며, 알파벳에 없는
++       문자에 대해 `Serialization.Error`를 발생시킵니다. `Self` 타입이 없으며, `#Form`만으로
++       선택됩니다. 컴패니언에는 인코딩마다 given이 하나씩 있고, 각각 스코프에 있는 그 인코딩의
++       `Alphabet`으로 만들어집니다. 오류 처리는 호출마다 이루어지므로, 인스턴스는 아무것도
++       캡처하지 않습니다.
+
+% 2 1 0 17751e84719e7a1e0b0ead6c247c9bc0
+
+% 3 1 0 101c9d3524fbfe381c0aab6c5da6eca3
+
+% 4 1 0 116fea0c52788f000955ae11f9efc34c
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 049f461ce6fe415a10fb13700bdf76ce
+
+% 1 1 0 03b98998a6b48ddd0687822383d3d9a0
+
+@ 0 2 0 0cd2d46b2af42db30b13930f116f589c
++       `Deserializable`은 `Findable`이므로, 그것이 없을 때의 컴파일 오류는 그것을 제공할 알파벳
++       임포트를 제안할 수 있습니다.
+
+% 0 1 0 0d301b55e59ce57119548c1456c1d2c3
+
+% 0 1 0 1d5de3750da5170d0bba304e4585fe85
+
+@ 0 14 0 0cb429baaa8a6699163db0ba9c6ab23b
++   entry .base         문자당 주어진 비트 수의 인코딩에 대한 `Deserializable`, 스코프의 `Alphabet` 위에서
++   entry .base64       스코프의 `Alphabet[Base64]`로 `Base64`를 역직렬화함
++   entry .base32       스코프의 `Alphabet[Base32]`로 `Base32`를 역직렬화함
++   entry .hex          스코프의 `Alphabet[Hex]`로 `Hex`를 역직렬화함
++   entry .octal        스코프의 `Alphabet[Octal]`로 `Octal`을 역직렬화함
++   entry .quaternary   스코프의 `Alphabet[Quaternary]`로 `Quaternary`를 역직렬화함
++   entry .binary       스코프의 `Alphabet[Binary]`로 `Binary`를 역직렬화함
++   entry #Form         이 인스턴스가 역직렬화하는 원본 인코딩
++   entry #deserialize   인코딩의 텍스트를 바이트로 다시 읽음, `Serialization.Error`를 발생시킴
++       `deserialize(text)`는 텍스트 전체를 읽으며, `Tactic[Serialization.Error]`가 필요합니다.
++       네 매개변수 형태인 `deserialize(previous, current, index, last)`는 더 긴 텍스트의 청크
++       하나를 디코딩하며, 두 청크에 걸친 그룹을 위해 이전 청크의 끝을 사용할 수 있고, 마지막
++       청크에는 `last`가 설정되어 끝의 패딩이 버려집니다. 이것이 점진적 디코딩의 구성 요소입니다.
+
+@ 0 1 0 004c2d505b04c58c11eae37f67be5542
++ entry .alphabets   모든 인코딩의 표준 알파벳, 각각 이름으로 임포트하는 given
+
+% 1 1 0 0742e4fa5200007f16f352b8c31e70c5
+
+@ 0 3 0 186ed42b95fae9ca1225c810f7eb4497
++       스코프에 있는 알파벳이 `serialize`와 `deserialize`의 정확한 문자를 결정하며, 기본적으로
++       스코프에 있는 알파벳은 없습니다. `import alphabets.*`는 given을 임포트하지 않으므로,
++       알파벳은 이름으로 임포트합니다. 같은 인코딩의 알파벳 두 개를 임포트하면 모호해집니다.
+
+% 2 1 0 0497db849f9891ff152ea7d509bfdc9d
+
+% 3 1 0 15f51e7f116c716703aef9a5546fd83b
+
+% 0 1 0 08f8b8dc07cf8439133657af70f81bd2
+
+% 1 1 0 05235898f5649801149f46749e6f57be
+
+@ 0 4 0 12b0633e6411262b15014e9a1d567bfe
++       대부분의 인코딩에는 자기 문자만 역직렬화하는 *엄격한* 알파벳과, 다른 대소문자도
++       받아들이는 *관대한* 알파벳이 있습니다. `hexLowerCase`는 소문자로 쓰고 두 대소문자를 모두
++       읽는 반면, `hexStrictLowerCase`는 소문자만 읽습니다. 관대한 알파벳이 보통의 선택이므로
++       이름에 `Strict`가 붙지 않습니다.
+
+% 0 1 0 0cf4e9bd1c0d48a5152d6401343504ae
+
+@ 0 34 0 10e8c4bbda9449280164271eb4b18041
++   entry .binaryStandard               2진수: `0`과 `1`
++   entry .quaternaryStandard           4진수: `0123`
++   entry .quaternaryDnaNucleotide      DNA 뉴클레오타이드로 나타낸 4진수: `ATCG`
++   entry .octalStandard                8진수: 숫자 `0`부터 `7`까지, 패딩 없음
++   entry .hexStrictUpperCase           대문자 16진수, 대문자만 읽음
++   entry .hexStrictLowerCase           소문자 16진수, 소문자만 읽음
++   entry .hexUpperCase                 대문자 16진수, 두 대소문자를 모두 읽음
++   entry .hexLowerCase                 소문자 16진수, 두 대소문자를 모두 읽음
++   entry .hexBioctal                   "bioctal" 16진수, 숫자 `01234567`과 글자 `cjzwfsbv` 사용
++   entry .base32StrictUpperCase        대문자 RFC 4648 Base32, 패딩 있음, 대문자만 읽음
++   entry .base32StrictLowerCase        소문자 RFC 4648 Base32, 패딩 있음, 소문자만 읽음
++   entry .base32UpperCase              대문자 RFC 4648 Base32, 패딩 있음, 두 대소문자를 모두 읽음
++   entry .base32LowerCase              소문자 RFC 4648 Base32, 패딩 있음, 두 대소문자를 모두 읽음
++   entry .base32ExtendedHexUpperCase   대문자 RFC 4648 "base32hex"(`0`–`9`, `A`–`V`), 패딩 있음
++       대문자로 씁니다. 그 허용 문자는 소문자 확장 16진 알파벳의 것이 아니라 소문자 표준
++       Base32 알파벳의 것입니다.
++   entry .base32ExtendedHexLowerCase   소문자 RFC 4648 "base32hex"(`0`–`9`, `a`–`v`), 패딩 있음
++       소문자로 씁니다. 그 허용 문자는 대문자 확장 16진 알파벳의 것이 아니라 대문자 표준
++       Base32 알파벳의 것입니다.
++   entry .base32ZBase32                사람이 읽기 좋게 순서를 정한 z-base-32, 패딩 있음
++   entry .base32ZBase32Unpadded        z-base-32, 패딩 없음
++   entry .base32Geohash                Geohash 알파벳, 패딩 없음
++   entry .base32WordSafe               단어가 만들어지지 않도록 한 단어 안전 알파벳, 패딩 없음
++   entry .base32Crockford              Crockford의 Base32, 패딩 없음, `O`를 `0`으로, `I`와 `L`을 `1`로 읽고 두 대소문자를 모두 읽음
++   entry .base64Standard               `+`와 `/`를 쓰는 RFC 4648 Base64, `=`로 패딩
++   entry .base64Unpadded               `+`와 `/`를 쓰는 RFC 4648 Base64, 패딩 없음
++   entry .base64Url                    `-`와 `_`를 쓰는 URL 및 파일 이름 안전 Base64, 패딩 없음
++   entry .base64Xml                    `+`와 `-`를 쓰는 XML 이름용 Base64, `.`로 패딩
++   entry .base64Imap                   `+`와 `,`를 쓰는 IMAP 메일함 이름용 변형 Base64, 패딩 없음
++   entry .base64Yui                    `.`와 `_`를 쓰는 YUI 라이브러리의 Base64, 패딩 없음
++   entry .base64Radix64                OpenPGP의 Radix-64, 표준 알파벳, `=`로 패딩
++   entry .base64Bcrypt                 `.`와 `/`가 앞에 오는 bcrypt의 Base64, 패딩 없음
++   entry .base64Sasl                   `+`와 `,`를 쓰는 SASL의 Base64, 패딩 없음
++   entry .base64Uuencoding             `!`부터 `_`까지의 uuencoding 문자, 패딩 없음

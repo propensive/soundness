@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 10 0 1b05c2c20b8cc8d10c46a37a3628e3a6
++   entry .Composition   basis skema beserta sebagian lapisannya, dan signature yang dibawa dokumen-dokumen yang ditulis di bawahnya
++       Peluncur memilih komposisinya, dari `.acceptance` yang dipublikasikan daemon, dan daemon
++       menjawab di bawah komposisi yang dipakai untuk menulis kepadanya. `interrupts` menyatakan
++       apakah komposisi itu memiliki lapisan `interrupts`.
++   entry .base   komposisi basis skema saja, yang dapat dipakai menulis oleh setiap peluncur
++   entry .layered   komposisi basis dengan lapisan `interrupts`
++   entry .acceptance   apa yang dibaca daemon, untuk dirujuk peluncur sebelum terhubung: basisnya, dan setiap lapisan yang dimilikinya
++   entry .recognize   pesan dari dokumen pertama sebuah sesi, beserta komposisi yang dipakai untuk menulisnya
++       Komposisi terkaya dicoba lebih dulu, dan sisa sesi dibaca dan ditulis di bawah komposisi
++       yang ditemukan.
+
+@ 0 13 0 1b941d28e5fa9e3c11cf3d8ac7dde519
++           `canonical` meminta mode cooked, dengan echo jika `echo` juga ditetapkan; mode kanonis
++           tanpa echo adalah cara membaca kata sandi; tanpa kedua flag berarti mode raw. Peluncur
++           tidak menjawab apa pun, dan membiarkan terminal yang bukan miliknya apa adanya.
++           `Resident#cooked` dan `Resident#concealed` mengirimnya.
++
++           `interrupts` hanya dibawa di bawah lapisan `interrupts` milik skema. Dalam mode raw,
++           ia membiarkan Ctrl-C, Ctrl-\ dan Ctrl-Z tetap menghasilkan sinyal, sehingga invokasi
++           yang tidak sedang membaca keyboard-nya tetap dapat diinterupsi dari sana; tombol-tombol
++           itu menjadi byte pada stdin ketika invokasi pertama kali membaca stdin dalam mode raw,
++           dan tidak dikembalikan.
++       entry #canonical   mode cooked, atau raw jika false
++       entry #echo   apakah terminal menampilkan echo dari apa yang diketik
++       entry #interrupts   apakah, dalam mode raw, tombol-tombol yang menghasilkan sinyal dibiarkan pada terminal
++     entry .Closed   stream yang disebut telah kehilangan pembacanya

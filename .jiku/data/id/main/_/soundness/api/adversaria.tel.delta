@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 5 0 0d606f679e64564304757007715b3883
++     Pustaka ini juga mendefinisikan `@name`, anotasi yang dihormati setiap format serialisasi
++     Soundness untuk mengganti nama sebuah field atau varian dalam bentuk transmisi, beserta
++     `relabelling` dan `variantRelabelling`, yang dibaca oleh derivasi format; dan
++     `Dereferenceable`, yang menjangkau field-field sebuah rekaman berdasarkan nama pada waktu
++     eksekusi melalui tabel accessor yang dibangkitkan saat kode dikompilasi, masing-masing berupa
++     `Lens` panopticon.
+
+@ 0 3 0 0540b947a560e2ba1cc65c9edf533c31
++       Anotasi dibangun ulang dalam kode yang dihasilkan dari pohonnya, sehingga argumen sebuah
++       anotasi sebaiknya berupa literal, referensi ke nilai stabil, atau panggilan konstruktor
++       bersarang; anotasi yang argumennya tidak dapat dibangun ulang dihilangkan tanpa pemberitahuan.
+
+@ 0 7 0 0fa1ed63dc818ae41b1247b0752359af
++   entry .annotations   menghasilkan instans `Annotated` untuk permintaan apa pun, saat kode dikompilasi
++       Sebuah given transparent inline di objek pendamping, sehingga berada dalam cakupan implisit:
++       `summon[T is Annotated by A on "field"]` mengekspansinya dengan tipe anotasi
++       (`StaticAnnotation` bila tidak ada `by`), subjek, field (`Plane`), dan akar varian
++       (`Limit`). Tipe hasilnya adalah yang paling presisi di antara `Annotated.Fields`,
++       `Annotated.Field`, dan `Annotated.Subtypes` yang sesuai dengan jawabannya.
++   entry .Fields   instans untuk kueri atas sebuah tipe dan field-nya: anotasi-anotasinya, menurut nama field
+
+@ 0 4 0 0d46e359b484592e07ad2f97b3c3efdf
++         Hasil dari `summon[T is Annotated]` atau `summon[T is Annotated by A]` bila jawabannya
++         bukan satu field. `#fields` memetakan setiap field yang membawa anotasi bertipe yang
++         diminta ke anotasi-anotasi tersebut, sehingga field yang hanya memiliki anotasi lain
++         tidak termasuk di dalamnya.
+
+@ 0 6 0 02ef8f7e50fff0d500bb505770e49ba9
++       Pembacaan mencakup setiap anggota field bertipe yang tepat, termasuk `val` milik sebuah
++       objek. Penulisan memerlukan lensa, dan lensa hanya ada untuk parameter konstruktor primer
++       yang tipenya menerima setiap nilai dari tipe `Result` instans itu: `val` yang dihitung di
++       dalam body tidak memiliki apa pun untuk ditulis, dan field `Long` dari sebuah rekaman yang
++       didereferensi `to Any` tidak dapat menerima sembarang `Any`, sehingga keduanya dapat dibaca
++       tetapi `#lens`, `#update`, dan `#modify` menghasilkan `Unset` untuk keduanya.
+
+@ 0 17 0 00f0a4bd3e98f90b1fbd155422af6dcb
++   entry #names   nama-nama field yang tipenya sesuai dengan `Result` milik instans, dalam urutan deklarasi
++   entry #select   nilai dari field yang disebut namanya
++       `select(entity, name)` membaca field melalui aksesor yang dihasilkan untuknya. Nama itu harus
++       salah satu dari `#names`; nama lain gagal pada waktu eksekusi dengan kunci yang hilang,
++       sehingga periksa `#names` (atau gunakan `#members`) untuk nama yang berasal dari luar program.
++   entry #values   nilai dari setiap field semacam itu, dalam urutan deklarasi
++   entry #lens   `Lens` panopticon ke field yang disebut namanya, atau `Unset` jika field itu tidak dapat ditulis
++       `Unset` bila nama itu bukan field, bukan parameter konstruktor primer, atau memiliki tipe
++       yang lebih sempit daripada `Result`. Lensa itu membangun ulang rekaman dengan konstruktor
++       primer, mengganti satu field. Karena berupa optik, lensa ini dapat dikomposisikan dengan
++       optik lain mana pun.
++   entry #update   salinan rekaman dengan field yang disebut namanya diganti, atau `Unset` jika field itu tidak dapat ditulis
++       `update(entity, name, value)` adalah `lens(name)` yang diterapkan, sehingga bernilai `Unset`
++       dalam kasus yang sama dengan `#lens`.
++   entry #modify   salinan rekaman dengan sebuah fungsi diterapkan pada field yang disebut namanya, atau `Unset`
++       `modify(entity, name)(lambda)`: `numbers.modify(letters, t"gamma")(_*10)`. `Unset` dalam
++       kasus yang sama dengan `#lens`.
++   entry #members   setiap field semacam itu, sebagai map dari namanya ke nilainya

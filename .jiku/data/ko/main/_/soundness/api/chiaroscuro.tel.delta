@@ -1,0 +1,66 @@
+jiku 2 language
+
+@ 0 12 0 0ece5d4de682cacc0c62ef9f263b2c8f
++     세 타입클래스가 일을 합니다. `Decomposable`은 값을 `Decomposition`으로 바꾸는데,
++     이것은 `Primitive` 잎, 이름 붙은 필드들의 `Product`, 요소들의 `Sequence`,
++     또는 변형을 감싸는 `Sum`입니다. 이 타입클래스는 모든 case 클래스, 열거형, 컬렉션, 선택적
++     값에 대해 파생되며, 나머지 모든 잎은 `Inspectable`을 통해 렌더링되므로 실패는 `.inspect`가
++     보여 주는 것을 정확히 보여 줍니다. `Contrastable`은 두 값을 `Juxtaposition`으로 바꾸는데,
++     이것은 `Same`, (`+2` 같은 선택적 차이를 가진) `Different`, 또는 레이블 붙은
++     자식들의 `Collation`입니다. 이것도 마찬가지로 파생되며, 숫자(부호 있는 차이를 보고함),
++     집합(각 쪽에만 있는 것을 보고함), 예외, 텍스트에는 직접 작성한 기초 인스턴스가 있습니다.
++     시퀀스는 dissonance의 diff로 정렬되므로, 삽입은 이후의 모든 요소가 다른 것이 아니라
++     삽입으로 보이고, 바뀐 요소는 바뀐 필드까지 분해된 치환 하나로 보입니다. `Similarity`는
++     그 정제를 위한 "짝지을 만큼 비슷함"이라는 교체 가능한 개념입니다.
+
+@ 0 8 0 1226e545a26d62cd1203f2ebcd43de44
++       `contrast` 뒤에 있는 타입클래스입니다. `.derived` given은 다음 순서로 해석됩니다. 그
++       타입에 대한 `Contrastable.Foundation`(숫자, 집합, 예외, 텍스트, `Decomposition` 자체에
++       대해 직접 작성한 인스턴스), 필드 이름으로 레이블을 붙인 `Collation`으로 필드별로
++       병치하는 case 클래스 파생, 두 변형의 분해를 병치하는 열거형 파생, 그리고 그 밖에는 두
++       값의 `Decomposition`들의 병치이며, 컬렉션, 선택적 값, 중첩 구조가 이것을 씁니다.
++       `Showable`만 있는 타입은 `Foundation.showable`로 내려갑니다. 같으면 `Same`, 그렇지 않으면
++       보여 준 두 텍스트의 `Different`입니다.
+
+@ 0 20 0 1fbf602b4451c7c607d84d16fd3645e6
++         `Contrastable.Foundation`은 여기서 `showable`을 상속하므로, 모든 기초 인스턴스가 이보다
++         우선합니다.
++     entry #showable   모든 `Showable` 타입: 같으면 `Same`, 그렇지 않으면 보여 준 두 텍스트의 `Different`
++   entry .nothing   모든 쌍을 `Same`으로 보고하며 왼쪽 값의 분해를 보여 주는 `Contrastable`
++       인라인이며, 그 타입에 대한 `Decomposable`이 필요합니다. `Contrastable`을 요구하지만
++       비교할 것이 없는 위치를 위한 것입니다.
++   entry .juxtaposition   어떤 모양이든 두 `Decomposition`을 병치하며, 결과에 타입 이름을 붙임
++       같은 참조는 `Same`입니다. 두 `Primitive`는 텍스트로 `Different`입니다. 두 `Sequence`는
++       `.comparison`으로 정렬됩니다. 두 `Product`는 필드 이름들의 합집합에 대한 `Collation`이며,
++       한쪽에 없는 필드는 빈칸과 비교됩니다. 두 `Sum`은 변형을 비교하며(다르면 두 타입을
++       `Circle/Square`처럼 모두 지칭함), 모양이 다른 두 분해는 종류에 따라
++       `<product>`/`<sequence>`로 `Different`입니다.
++   entry .comparison   분해들의 두 배열을 diff로 정렬하여 레이블 붙은 행들의 `Collation`으로 만듦
++       각 행은 인덱스로 레이블이 붙습니다. 두 쪽에서 같은 인덱스에 있는 요소는 `3`, 인덱스가
++       다르면 `³╱₂`(왼쪽은 위 첨자, 오른쪽은 아래 첨자), 삽입은 ` ╱₂`, 삭제는 `³╱ `입니다.
++       치환된 요소는 재귀적으로 병치되므로, 필드 하나가 바뀐 레코드는 그 필드의 차이로
++       보입니다. diff는 윈도 10의 dissonance `rdiff`입니다.
++   entry #juxtaposition   그 타입의 두 값의 병치
++   entry #contramap   다른 타입을 이 타입으로 매핑하여 얻는, 그 타입의 `Contrastable`
+
+@ 0 1 0 1090e05e1c783e2310ca8dd21a28db27
++ entry .Juxtaposition   두 값을 비교한 결과: 같음, 다름, 또는 레이블 붙은 차이들의 대조표
+
+@ 0 7 0 029bfbf7e442e8d0040664b58579ed9d
++       `Same(value)`는 두 쪽에 대한 하나의 텍스트입니다. `Different(left, right, difference)`는
++       기대한 텍스트, 관찰된 텍스트, 그리고 차이의 선택적 요약(`+2`, `-{1}╱+{4}`)을 가집니다.
++       `Collation(typeName, comparison, left, right)`는 자식 병치들의 레이블 붙은 목록(곱이면
++       필드 이름, 시퀀스면 인덱스 레이블, 텍스트면 문자마다 하나)과 두 쪽의 전체 텍스트를
++       가집니다. 자식이 모두 단일 문자인 대조표는 텍스트 비교이며, 터미널 렌더러는 이를 표가
++       아니라 띠가 둘린 두 줄로 보여 줍니다.
+
+@ 0 1 0 094c77b5d5128ad218b084528229c514
++ entry .JuxtapositionPalette   렌더링된 병치가 쓰는 색들, sRGB로
+
+@ 0 6 0 1e751faa6216a8131348f57022f8c3fe
++   entry #Form   색상 형식: `Srgb`
++   entry #unaccented   표의 괘선, 여백, 테두리
++   entry #informative   양쪽에서 같은 값
++   entry #subdued   덜 강조된 텍스트
++   entry #positive   기대한 쪽
++   entry #negative   관찰된 쪽

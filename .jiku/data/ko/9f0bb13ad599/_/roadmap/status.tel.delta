@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 3 0 1d978083cec1800a1c94c46973a8700a
++   status done
++   done  #2530 (2026-11-20)
++   baseline  lib/sigillate: Jws, Jwe, Jwk, Jwt와 `http`, `server` 컴포넌트; RFC 7515 §A.1–A.7, RFC 7516 §A.1–A.5, RFC 7517, RFC 7638, RFC 8037에서 벡터를 가져온 테스트 95개; `↯/s.147.1`; doc/en/modules/jose.md (2026-11-20)
+
+% 1 2 0 09bdf54590857d591a8545cb3ee491cd
+
+@ 0 1 0 049ddac88d5f34260c7a028bfdb08cf5
++   baseline  lib/chatelaine: WebAuthn.registration/register와 authentication/authenticate, `none`과 `packed` 증명, `server` 컴포넌트; W3C 명세의 테스트 벡터(§16.2–16.11)의 등록 및 인증 세리머니가 통과하며, 테스트 소스의 소프트웨어 인증기에 대한 스크립트화된 세리머니도 통과함; 브라우저의 가상 인증기는 아직 구동해 보지 않음; `↯/s.148.1`; doc/en/modules/webauthn.md (2026-11-20)

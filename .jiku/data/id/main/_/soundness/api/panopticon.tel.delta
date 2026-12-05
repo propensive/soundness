@@ -1,0 +1,125 @@
+jiku 2 language
+
+@ 0 6 0 11faae0c94ef238506b02ca179a0ef7f
++     Sintaksis yang sama memperbarui format data dinamis. Setiap format menyediakan lensa dan
++     optical atas tipe nilainya sendiri: JSON, XML, YAML, CBOR, dan Protobuf di objek pendamping
++     tipe tersebut, tempat semuanya ditemukan tanpa impor, serta TEL, CSV, dan DSV dalam paket
++     `optics` (`telLens`, `dsvCellLens`, `dsvRowOptical`), tempat semuanya diimpor berdasarkan
++     nama. Nilai yang dapat dikodekan berdiri sendiri di sisi kanan `=` melalui `Coercible`: JSON
++     dan XML memiliki instans di objek pendamping, dan format lainnya memiliki paket `conversions`
++     (`encodableToTel`, …).
+
+@ 0 6 0 1571866fc720f0371ef8708a31f57fdb
++     Path yang salah dilaporkan dengan kata-katanya sendiri, melalui tiga given yang tidak pernah
++     menjadi given yang ditemukan: `Optic.absent` menyebutkan field mana yang tidak dimiliki case
++     class, atau impor mana yang memberikan akses dinamis yang dibutuhkan dokumen; `Coercible.mismatch`
++     menyebutkan tipe mana yang ditugaskan di tempat yang menginginkan tipe mana; dan
++     `Optical.absent` menyebutkan apa yang tidak dapat dijangkau ke dalamnya dengan apa. Masing-masing
++     ditandai `@scala.annotation.internal.diagnostic`, sehingga pesan-pesan ini membutuhkan opsi
++     kompiler `-Zdiagnostic-givens`, sebagaimana pesan [Frontier](frontier.tel).
+
+% 0 1 0 10aa01f5d732dc4908a5dab3eb85441b
+
+@ 0 5 0 1cbacce208414d0b0baf0a2b329d5bb9
++     Pembaruan yang berbagi prefiks digabungkan oleh makro `lens`, sehingga struktur bersama
++     dibangun ulang sekali saja; path yang tidak dapat dianalisis makro (penelusuran `Filter`, yang
++     operandnya bukan singleton) beralih ke penerapan pembaruan satu per satu, dengan hasil yang
++     sama. Pembaruan yang lebih belakang dalam satu pemanggilan melihat hasil pembaruan sebelumnya:
++     dari dua penulisan ke satu field, yang terakhir menang, dan penulisan di dalam sebuah field
++     setelah penulisan seluruh field tersebut memperhalusnya.
+
+@ 0 32 0 1142c249d0fde22813f91b5d6e0fc20c
++   entry .deref   lensa ke field case class, dibangkitkan berdasarkan nama: `"name" is Lens from Type`
++       Given transparent inline, sehingga `summon["name" is Lens from Person]` adalah lensa yang
++       `Target`-nya adalah tipe presisi field tersebut. Lensa ini membaca field dan menulisnya
++       melalui `apply` milik objek pendamping dengan field lainnya tidak berubah. Ia berlaku untuk
++       tipe `Product` apa pun; nama yang tidak memiliki field pada tipe tersebut merupakan galat
++       kompilasi, _`Person` has no field `nmae`; its fields are `name`, `age`_, yang dilaporkan
++       oleh `absent`. Given ini tidak dapat diekspansi di dalam ekspresi ber-quote: simpan summon
++       semacam itu di dalam metode biasa.
++   entry .identity   optik yang berfokus pada seluruh nilai: awal dari setiap path `lens`
++   entry .apply   optik dari fungsi modifikasinya: cara origin dibangun ulang dari transformasi target
++       `Optic[Self, Origin, Target]((origin, transform) => …)` membangun optik yang `modify`-nya
++       memanggil fungsi tersebut. Hasilnya meng-capture apa pun yang di-capture fungsi tersebut,
++       sehingga optik atas transformasi yang membutuhkan `Tactic` membawa kebutuhan itu ke tempat
++       penggunaannya. Beginilah given `Optical` membuat optiknya.
++   entry .prim   optik ke elemen pertama list, untuk penelusuran `Prim`
++       Memodifikasi kepala list dan membiarkan sisanya; list kosong tidak berubah.
++   entry #Self     tipe yang menjadi kunci optik: tipe literal nama field, atau tipe penelusuran
++   entry #Origin   tipe nilai yang dimodifikasi optik
++   entry #Target   tipe bagian atau bagian-bagian yang menjadi fokus optik
++   entry #modify   membangun ulang nilai dengan mentransformasi target atau target-target yang menjadi fokus optik
++       `optic.modify(origin)(transform)` menerapkan transformasi pada setiap target yang difokuskan
++       dan mengembalikan origin yang telah dibangun ulang; target yang tidak ada (kunci yang tidak
++       ada, ordinal yang melewati akhir) membiarkan origin tidak berubah.
++   entry #selectDynamic   `optic.name`: optik yang dilanjutkan melalui lensa untuk field `name`
++   entry #updateDynamic   `optic.name = value`: fungsi yang mengisi field `name` pada fokus optik
++       Nilai tersebut boleh merujuk ke `prior`, nilai yang digantikannya, dan dikonversi ke tipe
++       field oleh given `Coercible`. Inilah bentuk setiap penugasan dalam pemanggilan `lens`.
++   entry #update   `optic(traversal) = value`: fungsi yang mengisi setiap target yang dijangkau penelusuran
++       Membutuhkan `Optical` untuk penelusuran atas `Target` optik, dan nilai yang `Coercible` ke
++       tipe target penelusuran.
++   entry #applyDynamic   `optic.name(traversal)`: optik yang dilanjutkan melalui sebuah field, lalu penelusurannya
++   entry #apply   `optic(traversal)`: optik yang dilanjutkan melalui penelusuran, seperti `Each` atau ordinal
++       Membutuhkan `Optical` untuk tipe penelusuran atas `Target` optik.
+
+@ 0 4 0 1015a294913b5f5503e6b4314b97abce
++       `_.players(Each)` dalam path `lens` berfokus pada setiap elemen `players`, sehingga satu
++       penugasan memperbarui semuanya: `play.lens(_.troupe.players(Each).age = 0)`. Given di objek
++       pendamping mencakup `List`; format menyediakan given sendiri untuk array-nya
++       (`Json.eachOptical`, `Xml.eachOptical`, `telEachOptical`, `dsvRowEachOptical`).
+
+@ 0 9 0 1f8d0f8728ea4ca207a9ae68395181ed
++       `Source is Coercible to Target` mengonversi sisi kanan penugasan dalam path `lens` ke tipe
++       dari apa yang digantikannya. Nilai bertipe target, atau subtipenya, tidak membutuhkan
++       koersi (`identity`, di `Coercible2`, dengan prioritas lebih rendah); nilai yang memiliki
++       `Conversion` ke target dalam cakupan dikonversi (`conversion`). Yang terakhir inilah cara
++       paket `conversions` milik format — `encodableToYaml`, `encodableToTel`, … — memungkinkan
++       `Text` atau case class biasa ditugaskan ke dalam dokumen, dan cara konversi gossamer
++       memungkinkan literal string ditugaskan ke field `Text`. Penugasan tanpa `Coercible`
++       merupakan galat kompilasi, _a value of type `Source` was assigned where a value of type
++       `Target` is wanted_, yang dilaporkan oleh `mismatch`.
+
+@ 0 1 0 0ee39be7a8e50f661f7933441aec5fa3
++ entry .Coercible3   given `Coercible` diagnostik, yang melaporkan penugasan yang tidak cocok
+
+% 1 1 0 145ca0e9e87791d0073e6671178462c8
+
+@ 0 5 0 065df74ba736b786056373fc63c4a24b
++       Dicampurkan ke objek pendamping `Coercible`, di bawah `Coercible2`.
++   entry #mismatch   tidak pernah ditemukan: membatalkan kompilasi, menyebutkan tipe mana yang ditugaskan di tempat yang menginginkan tipe mana
++       Sebuah `transparent inline given` yang ditandai `@scala.annotation.internal.diagnostic`.
++       Given ini menjadi kandidat untuk setiap koersi, dan makronya selalu membatalkan; jika tidak
++       ada kandidat lain yang ditemukan, kompiler melaporkan pesannya sebagai pengganti pesannya
++       sendiri.
+
+@ 0 1 0 0b727ac3838c31290fbf252247ef8005
++ entry .Optic2   given `Optic` diagnostik, yang melaporkan mengapa sebuah path tidak memiliki lensa
+
+% 1 1 0 16ac5c8243542cc806f87e2d3a0977bc
+
+@ 0 7 0 0716e0856085b2da00297a19c6de59bf
++       Dicampurkan ke objek pendamping `Optic`.
++   entry #absent   tidak pernah ditemukan: membatalkan kompilasi, menyebutkan mengapa tidak ada lensa ke sebuah field
++       Sebuah `transparent inline given` yang ditandai `@scala.annotation.internal.diagnostic`,
++       kandidat untuk setiap lensa yang dicari. Makronya selalu membatalkan: untuk case class,
++       dengan field yang tidak ada dan field-field yang dimiliki kelas tersebut; untuk tipe lain,
++       dengan impor yang akan mengizinkan akses dinamis kepadanya, atau dengan saran agar nilai
++       bertipe literal yang lebih sempit diberi tipe yang memiliki lensa.
+
+@ 0 1 0 05459eb02808133d02bc01592737a62b
++ entry .Optical2   given `Optical` diagnostik, yang melaporkan penelusuran yang tidak berlaku
+
+% 1 1 0 0640dc1cd2f788ef1b57e8175f7094a5
+
+@ 0 2 0 13bf2a743748da781b4fdb6f4ec0b53d
++       Dicampurkan ke objek pendamping `Optical`.
++   entry #absent   tidak pernah ditemukan: membatalkan kompilasi, menyebutkan apa yang tidak dapat dijangkau ke dalamnya dengan apa
+
+@ 0 6 0 189df4373377c7941a69c004076ca673
++       Tidak untuk digunakan secara langsung: objek ini ada agar makro memiliki tempat yang stabil.
++   entry .lens   makro di balik `Optic.deref`: lensa ke field case class, berdasarkan nama
++   entry .absent   makro di balik `Optic.absent`: alasan tidak adanya lensa ke sebuah field
++   entry .mismatch   makro di balik `Coercible.mismatch`: kedua tipe dari penugasan yang tidak cocok
++   entry .untraversable   makro di balik `Optical.absent`: apa yang tidak dapat dijangkau ke dalamnya dengan apa
++   entry .fuse   makro di balik `lens`: mengelompokkan pembaruan berdasarkan prefiks bersama dan membangun ulang setiap prefiks sekali

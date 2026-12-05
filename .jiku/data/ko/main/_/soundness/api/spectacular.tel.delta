@@ -1,0 +1,117 @@
+jiku 2 language
+
+@ 0 17 0 1a39cd4ef439e2830fb62f0669d804b8
++   entry .option   Scala `Option`을 보여 줌: 그 값, 또는 `none`
++   entry .memory   `Memory` 크기를 그 자체의 `text` 렌더링으로 보여 줌
++   entry .enumeration   임의의 Scala `enum`의 케이스를 그 이름으로 보여 줌
++       모든 `reflect.Enum`은 그 `toString`, 즉 케이스의 이름으로 보여지므로, 다른 형태가
++       필요하지 않은 한 열거형은 자신의 인스턴스가 필요 없습니다. 매개변수화된 케이스는
++       인자와 함께, 그러나 레이블 없이 보여집니다.
++   entry .set   `Set`을 `{a, b}`로 보여 줌, 각 요소도 show됨
++   entry .list   `List`를 `[a, b]`로 보여 줌, 각 요소도 show됨
++       `List[element]`의 하위 타입들에 대해 쓰였으므로, 브랜드가 붙은 리스트(비어 있지
++       않다고 알려진 `List`)도 보여집니다.
++   entry .sequence   `Sequence`를 `[ a b ]`로 보여 줌, 각 요소도 show됨
++   entry .none   `None`을 `none`으로 보여 줌
++   entry .specializable   `Specializable` 마커를 소문자 이름으로 보여 줌
++   entry .zerary   `Ordinal`을 0부터 세는 형태 `3.₀`로 보여 줌
++   entry .typeRepr   매크로 안에서 매크로의 `TypeRepr`을 소스 이름으로 보여 줌
++       `Quotes`가 필요합니다. 이름은 stenography가 타입을 렌더링하는 방식으로 렌더링됩니다.
++   entry .meta   매크로 안에서 매크로의 `Type[T]`를 소스 이름으로 보여 줌
+
+@ 0 10 0 1908da06c6e79e960e0b6fb70a13a708
++       인스턴스가 없다고 컴파일 오류가 나는 일은 결코 없으므로, 포괄 범위는 조용히 퇴보할
++       수 있습니다. 타입에 세분화가 붙으면 그 렌더링이 `toString`으로 떨어집니다. 이를
++       막으려고 라이브러리의 테스트가 단언하는 대상이 `.fallbacks`입니다. 인스턴스는 그
++       주체의 하위 타입들에 대해 써야 합니다(`[self <: Port] => self is Inspectable`).
++       `Self`는 불변이므로 `Port`에 대한 인스턴스는 `Port over Tcp`를 포괄하지 않기
++       때문입니다. 매개변수화된 주체라면 두 번째 타입 매개변수가 아니라
++       와일드카드(`[self <: Cookie[?]]`)로 매개변수를 바인딩하십시오. 두 번째 타입
++       매개변수는 해석에 조용히 실패할 수 있습니다. 불투명 컬렉션 `List`, `Set`, `Map`,
++       `Chain`은 예외이며 정확한 `Self`를 유지합니다. 인스턴스는 최상위가 아니라 주체의
++       컴패니언에 두어, 찾는 데 임포트가 필요 없게 합니다.
+
+@ 0 82 0 0f86f1f712e01ea80e8d09eefc7d0b33
++         wisteria `Derivable[Inspectable]`입니다. 곱 타입은 각 필드를 그 정적 타입의
++         인스턴스로 렌더링하여 `Name(field:value ╱ …)`로 렌더링되고, 필드가 없는 case 객체는
++         맨 이름으로 렌더링되며, 튜플은 이름과 레이블을 생략합니다. 합 타입은 값이 속한
++         변형을 렌더링합니다. `derived`는 `Reflection`이 있는 모든 타입에 대해, 그리고
++         `Inspectable.enumeration`은 모든 Scala `enum`에 대해 이것에 닿습니다.
++     entry .conjunction   곱 타입의 렌더링: 그 이름과 레이블이 붙은 필드
++     entry .disjunction   합 타입의 렌더링: 그 변형의 렌더링
++   entry .char   `Char`를 따옴표로 감싸고 이스케이프한 리터럴 `'x'`로 렌더링함
++   entry .int   `Int`를 10진수로 렌더링함
++   entry .long   `Long`을 `L` 접미사와 함께 `3L`로 렌더링함
++   entry .byte   `Byte`를 `3.toByte`로 렌더링함
++   entry .short   `Short`를 `3.toShort`로 렌더링함
++   entry .string   `String`을 이스케이프한 문자열 리터럴 `"…"`로 렌더링함
++   entry .text   `Text`를 이스케이프한 `t"…"` 리터럴로 렌더링함
++       모든 제어 문자와 따옴표는 Scala가 이스케이프하는 방식대로, 이스케이프 문자는 `\e`로
++       이스케이프하므로, 줄 바꿈을 담은 텍스트를 `\`와 `n`을 담은 텍스트와 구별할 수 있고
++       렌더링을 코드에 다시 붙여 넣을 수 있습니다.
++   entry .float   `Float`를 `F` 접미사와 함께, 무한대와 NaN은 이름으로 렌더링함
++   entry .double   `Double`을 렌더링하고, 무한대와 NaN은 이름으로 렌더링함(`Double.NaN`)
++   entry .boolean   `Boolean`을 `true` 또는 `false`로 렌더링함, `Affirmation`이 필요 없음
++   entry .unit   `()`를 렌더링함
++   entry .bigInt   `BigInt`를 `BigInt(42)`로 렌더링함
++   entry .bigDecimal   `BigDecimal`을 `BigDecimal(1.5)`로 렌더링함
++   entry .unset   `Unset`을 `○`로 렌더링함
++   entry .reflectEnum   정적 타입이 `reflect.Enum`인 값을 그 `toString`으로 렌더링함
++       리플렉션을 쓸 수 없는, `reflect.Enum` 자체로 타입이 지정된 값에만 해당합니다. 알려진
++       열거형 타입의 값은 `.enumeration`이 구조적으로 렌더링합니다.
++   entry .enumeration   임의의 Scala `enum`의 렌더링을 필드 레이블과 함께 파생함: `Circle(radius:5)`
++       모든 열거형이 가지는 빌려 온 `Showable` 렌더링(레이블을 잃게 될 것)보다 우선하되,
++       자신의 인스턴스를 정의한 열거형에는 양보합니다.
++   entry .tuple   튜플을 `(a ╱ b)`로 렌더링함, 각 요소는 그 정적 타입의 인스턴스로
++       소환 지점에서 알려진 요소 타입들을 훑으므로 인라인입니다. 요소를 알 수 없는 맨
++       `Tuple` 타입의 값은 `“…”` 표시가 붙은 `toString`으로 렌더링됩니다.
++   entry .namedTuple   이름 있는 튜플을 `(name:a ╱ age:b)`로 렌더링함
++       이름 있는 튜플은 `Derivation`이 들여다볼 수 없는 불투명 별칭이므로 이 자체
++       인스턴스를 가집니다. 고유 인스턴스가 없는 요소는 그 요소만 격하됩니다.
++   entry .u8   `U8`을 접미사 `ᵘ⁸`와 함께 렌더링함: `200ᵘ⁸`
++   entry .u16   `U16`을 접미사 `ᵘ¹⁶`와 함께 렌더링함
++   entry .u32   `U32`를 접미사 `ᵘ³²`와 함께 렌더링함
++   entry .u64   `U64`를 접미사 `ᵘ⁶⁴`와 함께 렌더링함
++   entry .s8   `S8`을 접미사 `ˢ⁸`와 함께 렌더링함
++   entry .s16   `S16`을 접미사 `ˢ¹⁶`와 함께 렌더링함
++   entry .s32   `S32`를 접미사 `ˢ³²`와 함께 렌더링함: `-7ˢ³²`
++   entry .s64   `S64`를 접미사 `ˢ⁶⁴`와 함께 렌더링함
++   entry .b8   `B8`을 대문자 16진수 두 자리와 접미사 `ᵇ⁸`로 렌더링함: `2Fᵇ⁸`
++   entry .b16   `B16`을 0으로 채운 16진수 네 자리와 접미사 `ᵇ¹⁶`로 렌더링함
++   entry .b32   `B32`를 0으로 채운 16진수 여덟 자리와 접미사 `ᵇ³²`로 렌더링함
++   entry .b64   `B64`를 16진수 열여섯 자리와 접미사 `ᵇ⁶⁴`로 렌더링함
++   entry .f32   `F32`를 접미사 `ᶠ³²`와 함께, 무한대는 `∞`와 `-∞`로 렌더링함
++   entry .f64   `F64`를 접미사 `ᶠ⁶⁴`와 함께 렌더링함: `3.5ᶠ⁶⁴`
++   entry .q32   유리수 `Q32`를 분수와 접미사 `ʳ³²`로 렌더링함: `3/4ʳ³²`
++   entry .q64   유리수 `Q64`를 분수와 접미사 `ʳ⁶⁴`로 렌더링함
++   entry .bcd   십진수 `Bcd`를 접미사 `ᵇᶜᵈ`와 함께 렌더링함
++   entry .decimal   `Decimal`을 접미사 `ᵈ`와 함께 렌더링함: `3.14ᵈ`
++   entry .ordinal   `Ordinal`을 1부터 세어 영어 접미사와 함께 렌더링함: `1ˢᵗ`, `3ʳᵈ`, `11ᵗʰ`
++       1부터 세는 수가 프로그래머가 세는 수입니다. 0부터 세는 형태는 구현 세부 사항이며,
++       그것을 보여 주면 모든 렌더링이 하나씩 어긋나게 됩니다.
++   entry .interval   `Interval`을 `1ˢᵗ‥5ᵗʰ`로, 비어 있으면 `∅`로 렌더링함
++   entry .span   `Span`을 그 모양에 따라 렌더링함: `⟪∅⟫`, `⟪@4+5⟫`, `⟪4:8+5⟫`, `⟪4‥8⟫` 또는 `⟪4:8‥6:2⟫`
++       `Span`은 다섯 가지 범위 중 하나를 `Long`에 담습니다: 빈 범위, 오프셋과 길이, 줄과
++       열과 길이, 줄 전체의 범위, 또는 영역. 수는 1부터 셉니다.
++   entry .memory   `Memory` 크기를 반올림 없이 정확하게 `4194304B`로 렌더링함
++   entry .digit   `Digit`을 접미사 `ᵈᵍ`와 함께 렌더링함
++   entry .message   `Message`를 `m"…"`로 렌더링함
++   entry .set   `Set`을 `{a, b}`로 렌더링함
++   entry .map   `Map`을 `{k → v, …}`로 렌더링함, 항목에는 의미 있는 순서가 없음
++   entry .ledger   `Ledger`를 삽입 순서대로 `⟦k → v, …⟧`로 렌더링함
++       `Ledger`의 순서는 의미가 있고 `Map`의 순서는 그렇지 않으며, 렌더링은 값이 어느
++       쪽인지 말해야 하므로 `Map`과 다른 괄호를 씁니다.
++   entry .sequence   `Sequence`를 `⟨ 1 2 3 ⟩`로 렌더링함
++   entry .list   `List`를 `[a, b]`로 렌더링함
++   entry .populatedList   비어 있지 않다고 알려진 `List`를, 리터럴이 그렇듯, `.list`처럼 렌더링함
++   entry .populatedSet   비어 있지 않다고 알려진 `Set`을 `.set`처럼 렌더링함
++   entry .array   Scala 배열을 요소 종류와 아래첨자 인덱스와 함께 `⦋…⦌`로 렌더링함
++       접두사는 JVM 요소 타입(`Int`는 `🅸`, 객체는 `🅻`, …)과 차원을 나타내며, 각 요소
++       앞에는 아래첨자 숫자로 된 인덱스가 붙습니다.
++   entry .arraySeq   가변 `ArraySeq`를 배열처럼 렌더링하고 `⦌ₛ`로 닫음
++   entry .stream   `Chain`을 지연 방식으로 렌더링함: `1 ⋰ 2 ⋰ 3 ⋰ ..?`, 결코 강제 평가하지 않음
++       강제 평가된 요소는 많아야 세 개까지 보여 줍니다. 강제 평가되지 않은 꼬리는 `∿∿∿`이고
++       끝은 `⯁`입니다.
++   entry .frozenArray   동결된 `Array[element]^{}`를 아래첨자 인덱스와 함께 `⁅…⁆`로 렌더링함
++   entry .option   Scala `Option`을 `Some(3)` 또는 `None`으로 렌더링함
++   entry .none   `None`을 렌더링함

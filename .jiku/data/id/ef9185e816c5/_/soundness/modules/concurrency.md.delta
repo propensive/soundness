@@ -1,0 +1,111 @@
+jiku 2 language
+
+@ 0 7 0 08b85844ec49eb971a95fc2e72295205
++ Tidak ada yang menghalangi antara induk dan hasilnya. Seandainya `await` langsung kembali,
++ `written` akan dibaca selagi anak masih menghitung. Sebaliknya, `parent.await()` tidak kembali
++ sebelum anak tuntas. Di bawah `awaitProbate`, itu berarti kesebelas penambahan sudah dilakukan.
++ Di bawah `cancelProbate`, anak justru dibatalkan, dan induk tetap tidak selesai sebelum hal itu
++ terjadi. Anak berhenti lebih awal hanya karena ia berhenti sejenak di dalam `snooze`, tempat
++ pembatalan disadari. Bila `sleep` berada di tempatnya, anak akan melakukan kesebelas penambahan
++ sebelum berhenti, karena alasan yang diberikan [Pembatalan](#cancellation).
+
+@ 0 3 0 1b8b984d52ccb14d1115527605f6eeb5
++ Sebuah tugas dibatalkan dengan `cancel`, tetapi pembatalan bersifat kooperatif. `cancel`
++ menandai tugas sebagai dibatalkan, dan menunggunya berhenti. Tidak ada yang menghentikan tugas
++ dari luar: badannya terus berjalan hingga mencapai sebuah *titik pembatalan*, dan berhenti di
++ sana. Ada tiga titik pembatalan:
+
+@ 0 3 0 12335951abd9bbcf1dfdb6510bd3dcb8
++ - `snooze`, yang menghentikan tugas sejenak
++ - `await`, pada tugas lain atau pada promise
++ - `relent()`, yang tidak melakukan hal lain
+
+@ 0 2 0 16b095167858550a12d41cce658c6a29
++ `snooze` adalah yang paling sederhana, sehingga tugas yang sedang berhenti sejenak di dalamnya
++ terbangun oleh pembatalannya, dan tidak terus berjalan:
+
+% 0 1 0 18900d2484748aaa1168b869251be9a3
+
+@ 0 3 0 041c16ed959958ca035f0e2bd29a6b78
++ Pekerjaan yang tidak berhenti sejenak maupun menunggu harus menyediakan sendiri titik-titik
++ pembatalannya, dengan `relent()`. Selama tugas berjalan normal, ia tidak melakukan apa pun. Jika
++ tugas sudah dibatalkan, tugas berhenti di sana, tanpa menghasilkan nilai.
+
+@ 0 7 0 0f705f32a68446a81b7bdf9ff97b9423
++ Tidak setiap tugas memiliki `cancel` untuk dipanggil. Metode itu adalah anggota `Cancellable`, dan
++ sebuah tugas hanya `Cancellable` jika badannya `Relenting`, tipe yang hanya dapat dibuat oleh
++ titik pembatalan. `snooze` dan `relent()` masing-masing memberikan `Relenting[Unit]`.
++ `relent(value)` memeriksa pembatalan, lalu memberikan argumennya sebagai `Relenting`. Badan yang
++ diakhiri salah satu dari ketiganya menghasilkan `Task[result] & Cancellable`. Itulah sebabnya
++ badan di atas diakhiri dengan `relent(expensiveComputation())`. Badan lainnya menghasilkan
++ `Task[result]` biasa, yang tidak dapat dibatalkan melalui handle-nya:
+
+% 3 1 0 1b1ce01db075414c13f5939bfaf86873
+
+% 4 1 0 1a66e68e2dc47e0911a77ac1acd46016
+
+% 5 1 0 1b9a97f93024c41b18be9912cf410e80
+
+% 0 1 0 099ede20180347bc092236babd282fe2
+
+% 1 1 0 09094823eb351bf604b18db745d14db4
+
+@ 0 2 0 0d777fbe139165d60219e4a7e92c0683
++ `await` juga merupakan titik pembatalan, tetapi yang diberikannya adalah nilai yang ditunggu.
++ Badan yang diakhiri dengannya menyatakannya dengan `relent(task.await())`.
+
+@ 0 3 0 14beefd08638984b026b6f76b6638269
++ Tipe ini hanya menjanjikan sedikit. Ia menunjukkan bahwa badan mencapai titik pembatalan satu
++ kali, dan ia membuat siapa pun yang ingin membatalkan sebuah tugas memilih di mana badannya akan
++ berhenti. Ia tidak dapat menunjukkan bahwa badan cukup sering mencapai titik pembatalan.
+
+@ 0 6 0 0981fbc3606584b81984822660d2c269
++ Badan yang satu-satunya titik pembatalannya adalah baris terakhirnya berjalan sepenuhnya sampai
++ ke sana, berapa pun lamanya. `cancel` yang dipanggil padanya tidak kembali sebelum itu, dan nilai
++ yang dihasilkan badan dibuang: menunggu tugas itu memunculkan `Async.Error`, sebagaimana untuk
++ setiap tugas yang dibatalkan. Karena itu, satu `relent()` tidak cukup untuk komputasi yang
++ panjang. Sebuah tugas hanya dapat berhenti pada saat-saat pemanggilan itu terjadi, sehingga
++ pemanggilan itu harus ditempatkan di dalam loop, tempat setiap iterasi mencapainya:
+
+% 2 1 0 04a3e90a3fbd70cf1142337cd7faa0c1
+
+% 0 1 0 07018cd2d64ffe4316c4303bf7e84655
+
+@ 0 4 0 0887fc66c36ea3a01748cb79f45036c5
++ Tugas yang dibatalkan pada `relent()` di dalam loop tidak pernah mencapai penambahan di baris
++ berikutnya. Tugas itu tetap menunggu jeda selesai lebih dulu, karena `sleep` tidak dapat
++ diinterupsi, dan itulah perbedaan yang menjadi pokok bagian berikutnya. `relent()` terakhir
++ adalah yang membuat tugas `Cancellable`. Yang di dalam loop adalah yang memungkinkannya
++ berhenti tepat waktu.
+
+@ 0 3 0 1877036e23f83ea8102797737ebc01c2
++ Sebuah `await` dapat diberi durasi, yang setelah lewat membuatnya memunculkan `Async.Error`
++ alih-alih terus menunggu. Dengan demikian, penantian yang memakan waktu terlalu lama
++ ditinggalkan, pada titik yang dipilih kode:
+
+@ 0 3 0 1f1d9bedbac0f706032cdade1ff162b2
++ `safely` mengubah galat itu menjadi `Unset`, sehingga pemanggil melihat hasil yang absen ketika
++ tenggat terlewati sebelum tugas selesai. Hanya penantiannya yang ditinggalkan. Tugas itu tidak
++ dibatalkan, dan terus berjalan. Tugas itu dapat ditunggu lagi nanti.
+
+@ 0 4 0 128a5b7febb6e41c0d73f35e016c3e89
++ column  Anak yang belum selesai
++ row  `cancelProbate`  dibatalkan
++ row  `awaitProbate`  ditunggu
++ row  `panicProbate`  membuat `await` milik induk panik
+
+@ 0 7 0 0964afe71b72869119c589739aee7dc8
++ - Pekerjaan yang mengubah keadaan membutuhkan `awaitProbate`, agar setiap anak berjalan sampai
++   akhir. Menulis ke disk adalah contohnya, karena penulisan yang setengah jadi meninggalkan
++   keadaan yang tidak konsisten.
++ - Pekerjaan murni, tanpa efek samping, dapat memakai `cancelProbate`, dan berhenti di mana pun
++   ia kebetulan berada, karena tidak ada yang mengamati perbedaannya.
++ - Kode yang dirancang untuk menunggu setiap tugas yang diluncurkannya menginginkan `await` yang
++   terlupa menjadi galat, bukan penantian diam-diam. Untuk itulah `panicProbate` ada.
+
+@ 0 5 0 045bfd9fb85253b105aa957175cb0d6f
++ Kegagalan naik ke atas, tetapi hanya sejauh ia ditunggu. Tugas yang gagal mengantarkan galatnya
++ kepada siapa pun yang menunggunya, dan saudara-saudaranya terus berjalan sementara itu. Jika
++ galat itu mengakhiri badan cakupan, probate menuntaskan tugas-tugas yang tersisa: di bawah
++ `cancelProbate` tugas-tugas itu dibatalkan, sehingga pekerjaan yang sudah tidak berguna
++ berhenti, dan di bawah `awaitProbate` tugas-tugas itu dibiarkan selesai.

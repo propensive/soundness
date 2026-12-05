@@ -1,0 +1,39 @@
+jiku 2 language
+
+% 0 1 0 0dd7530bae5a4d51179199a430b37390
+
+@ 0 1 0 13b950dddbc742550f4b32c8fa8e2710
++ Dimunculkan oleh `pacify` sebagai pengganti `Throwable` yang dilempar oleh kode asing.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 6 0 03b1ef4e3a9a77d410b5e581773c5a96
++ `pacify` menjalankan blok kode yang tidak ditulis dengan Soundness, seperti kompiler atau
++ classloader, dan yang melaporkan kegagalannya dengan melempar. Apa pun yang dilempar blok tersebut
++ yang tidak fatal bagi program — throwable apa pun yang diterima `NonFatal`, serta `AssertionError`,
++ `StackOverflowError` atau `LinkageError` — dimunculkan sebagai `Disturbance`, yang `throwable`-nya
++ adalah apa yang dilempar.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Contoh pesan
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0a182627163b8b7311fa22b65e74234a
+
+% 1 1 0 0d335e857cd033e406e93557f46e2a71
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Penyelesaian
+
+@ 0 4 0 16d318c38510311e15facc9e5921c8af
++ Tangani `Disturbance` seperti galat lainnya, dengan `safely`, `recover` atau `mitigate`, dan baca
++ `throwable`-nya untuk mengetahui penyebabnya. Jika throwable tersebut menunjukkan cacat pada input
++ kode asing tersebut, seperti kelas yang tidak ada di classpath, perbaiki inputnya.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 1d004b6495f5a14f1379a9e5d34dad65
++ - Sumber: `lib/contingency/src/core/contingency.Disturbance.scala`

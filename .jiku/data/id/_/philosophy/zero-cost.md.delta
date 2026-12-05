@@ -1,0 +1,165 @@
+jiku 2 language
+
+@ 0 1 0 1aa94afa9fe43dba1fa81c13c4a66c91
++ # Tanpa biaya
+
+@ 0 6 0 12893373d05452180d6a62cc944063cb
++ Soundness membayar keamanannya pada waktu kompilasi, bukan pada waktu eksekusi. Tipe opaque,
++ inlining, dan komputasi tingkat tipe berarti bahwa jaminan yang dibawa sebuah tipe — satuan pada
++ sebuah kuantitas, nama yang telah divalidasi, path yang telah diperiksa — biasanya terkompilasi
++ menjadi nilai polos yang dibungkusnya, tanpa objek pembungkus yang dialokasikan dan tanpa pemeriksaan
++ yang tersisa untuk dijalankan. Karena itu, keamanan bukanlah pajak atas kinerja: kode yang terbukti
++ benar itu juga secepat versi tanpa pemeriksaan yang akan ditulis tangan oleh pemrogram yang ceroboh.
+
+@ 0 1 0 194920cf413d32d4001e2196365ee4ca
++ ## Berapa harga tipe pada waktu eksekusi
+
+@ 0 2 0 0ff9c1638664d9511d91931db00f1917
++ Tidak ada, dalam kasus yang umum, karena tipe-tipe itu tidak ada di sana. Tipe opaque adalah
++ representasi dasarnya dengan nama yang berbeda, semata-mata untuk keperluan kompiler:
+
+% 2 1 0 0e8a9d57a4981e4000bba9188a14e854
+
+% 3 1 0 04d19b78fbdfc2781233f534cea3d073
+
+% 4 1 0 0f8c669b140c78161993b1ce4cec5ceb
+
+% 0 1 0 1f29fe33329d0fdb1a6090b6cee52a0c
+
+% 0 1 0 0cbf92c0ff406f531cc93de9b5ec3e77
+
+% 0 1 0 08936ef72555ceae0c5ed79641b70f5d
+
+% 0 1 0 0871db3e46b29de50e4201cc59a2dd4e
+
+% 0 1 0 0e41f304801724c80e46ac8bad49f6fa
+
+% 1 1 0 141180964439b00b020d5e0dd52e0f92
+
+@ 0 2 0 0fb25d821c8101f205e033d7206d3c1d
++ Maka `Optional[value]` hanyalah `Unset | value` — sebuah union dengan sentinel yang didukung null,
++ sehingga nilai yang tidak ada berharga satu referensi null dan nilai yang ada berharga tepat sebesar
++ nilai itu.
+
+@ 0 3 0 06bfd94728a9f3bd0731f4eb7c31b642
++ Sebuah `Quantity[Metres[1]]` adalah sebuah `Double`. Sejuta di antaranya dalam sebuah array adalah
++ sejuta double, bukan sejuta objek. Satuannya ada selama kode diperiksa tipenya, dan sudah hilang
++ saat kode dijalankan.
+
+@ 0 3 0 04c82918342d0ae200bb9ca8e67134ca
++ Penalaran yang sama mencakup operasi-operasinya. Operasi-operasi itu `inline`, sehingga perhitungan
++ dimensional menjadi instruksi aritmetika yang akan dihasilkan oleh kode setara yang memakai `Double`
++ polos — tanpa pembungkus untuk dialokasikan, tanpa metode typeclass untuk di-dispatch:
+
+% 2 1 0 08fbda1cc4cab6e51ab710dc243d7d68
+
+% 3 1 0 0741bc480694b87e13266e659dc2976b
+
+% 4 1 0 0a9c06621d301e4c1ba8f4a0a3626f9d
+
+% 0 1 0 08587b413de912fb1740e01b0fa905db
+
+% 0 1 0 0bd72fd524f01ded0f3e6a25a450609c
+
+% 0 1 0 12dcaa370104ae7e14b6f895080175d7
+
+% 0 1 0 192c7b6a32bb589010fb608001ab5eb5
+
+% 0 1 0 0cdae38f35fcf74316d1a9e7c74d8b1f
+
+% 0 1 0 0315ed95e1726869115c6f6ac3045972
+
+% 1 1 0 04507a954e90e7bd1c16d5945eb9c06b
+
+@ 0 2 0 1082be9e8a8180ad04aab144fe31bdf8
++ Setiap dimensi dalam signature itu diperiksa saat kode dikompilasi. Tidak satu pun yang bertahan
++ hingga ke bytecode.
+
+@ 0 1 0 198723e6d9bc0c7402a7e7b58b70d50f
++ ## Klaim ini diuji, bukan sekadar dinyatakan
+
+@ 0 3 0 018213ed332a73db0124328834cc119f
++ Klaim kinerja yang hanya dinyatakan cenderung berhenti menjadi benar — sebuah anotasi inline dihapus,
++ sebuah metode typeclass tidak lagi terspesialisasi, dan jaminannya diam-diam hilang sementara
++ dokumentasi masih menjanjikannya.
+
+@ 0 4 0 095c36707e40b5c6179fd00ed88024bf
++ Karena itu, suite tes membaca bytecode hasil kompilasi dan gagal jika jaminan itu telah luntur. Suite
++ itu mengurai classfile, menelusuri instruksi dari perhitungan-perhitungan yang representatif, dan
++ menegaskan bahwa tidak ada dispatch virtual atau antarmuka ke operasi typeclass yang tersisa dan
++ bahwa tidak muncul boxing:
+
+% 2 1 0 1f07b2bbe1b2a97a014c1cb3cea23749
+
+% 3 1 0 0daff0e084b9ec7b17f59080400b2c21
+
+% 4 1 0 002721501da8d99508deac8e171bb198
+
+% 0 1 0 06d451209c19eed41a0f9d0083ad909e
+
+% 0 1 0 1b200465c57fdf6e12fbf8f61cd071bb
+
+% 0 1 0 13ffe0cd979a979a1d56260556b68786
+
+% 0 1 0 01c6ccda5a9ba44e13a992cc72333823
+
+% 0 1 0 0a563bb6f7acae8019de746f7e6b7887
+
+% 0 1 0 0b2b94bd5874194c152b360f8eebf1fd
+
+% 0 1 0 11f9afa54a68157d02f7e84f4514dee2
+
+% 1 1 0 0af6c2974a25a2430f6222499baa4dbd
+
+@ 0 3 0 191e8dd69be4f3670579c1cd3249123a
++ Modul [metaprogramming](../en/modules/metaprogramming.md) ada sebagian untuk memungkinkan hal ini:
++ jika sebuah klaim tentang apa yang dihasilkan kompiler layak dibuat, klaim itu layak diperiksa pada
++ setiap build.
+
+@ 0 1 0 079f5d730989cb5508161ade7244a6e5
++ ## Ketika biayanya tidak nol
+
+@ 0 1 0 0ef41bf0dda30b821c768df6a2862db6
++ Bersikap jujur tentang hal ini lebih penting daripada klaim itu sendiri.
+
+@ 0 3 0 046b02c97c26023504fc6408c9a22f9c
++ **Aritmetika yang diperiksa berharga sebesar apa yang diperiksanya.** Mengimpor
++ `arithmeticOptions.checkedOverflow` menambahkan pengujian sungguhan pada setiap penjumlahan. Pilihan
++ bawaannya adalah tanpa pemeriksaan, sehingga biayanya hanya dibayar di tempat yang memintanya —
++ tetapi di tempat yang memintanya, biaya itu dibayar.
+
+@ 0 2 0 1b20f45cafddcab80affdf4f4f229c09
++ **Validasi berbiaya sekali, saat konstruksi.** Mengubah teks menjadi `Port` berarti mengurainya dan
++ memeriksa rentangnya. Penghematannya adalah bahwa tidak ada kode hilir yang memeriksanya lagi, bukan
++ bahwa pemeriksaan pertama itu gratis.
+
+@ 0 4 0 0079351502704df71e7ad9cef55dbae5
++ **Sebagian keamanan memang bersifat struktural.** Disiplin kepemilikan tunggal pada `Stream`
++ ditegakkan oleh sistem tipe tanpa biaya waktu eksekusi, tetapi buffering dan windowing yang
++ membuatnya zero-copy adalah mesin yang nyata. Pemeriksaan capture membuktikan bahwa mesin itu aman;
++ pemeriksaan itu tidak membuatnya lenyap.
+
+@ 0 4 0 1f53d1108d1028361bdfc556a306293b
++ **Waktu kompilasi adalah tagihannya.** Komputasi tingkat tipe, inlining, dan ekspansi makro adalah
++ pekerjaan yang dilakukan pada setiap build untuk menghindari pekerjaan pada setiap eksekusi. Proyek
++ Soundness terkompilasi lebih lambat daripada padanannya yang bertipe longgar, dan `-Xmax-inlines`
++ adalah pengaturan yang sesekali harus dinaikkan. Itulah pertukarannya, dinyatakan ke arah yang
++ sebenarnya.
+
+@ 0 1 0 12784414e4b65cbc1a6691e34e408af0
++ ## Mengapa prinsip ini menopang semuanya
+
+@ 0 3 0 14545fee662b7ba60dcb16e547e28029
++ Tanpanya, setiap prinsip lain dalam kumpulan ini menjadi tawar-menawar. Tim yang meyakini bahwa
++ keamanan mengorbankan kinerja akan meraih tipe tanpa pemeriksaan di dalam loop terdalam — dan loop
++ terdalam justru tempat kesalahan paling mahal.
+
+@ 0 4 0 04b4898a50cc61171253e9d20b7a15a5
++ Jika versi yang aman juga merupakan versi yang cepat, pertanyaan itu tidak pernah muncul. Itulah
++ sebabnya "tanpa biaya" diperlakukan sebagai batasan desain bagi abstraksi baru, bukan sebagai
++ pengamatan yang menggembirakan tentang abstraksi yang sudah ada: abstraksi yang tidak dapat dibuat
++ lenyap dipertimbangkan ulang sebelum ditambahkan.
+
+@ 0 2 0 0c493f1cfe6d1dcb0d639adeb54a223d
++ Lihat [kebenaran](correctness.md) untuk apa yang dibeli oleh tagihan waktu kompilasi, dan
++ [opsionalitas](optionality.md) untuk contoh paling luas dari pembungkus yang dihapus.

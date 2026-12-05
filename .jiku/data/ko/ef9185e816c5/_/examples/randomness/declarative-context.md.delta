@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 1 0 0ef2c117b36682db0bb9a760e5da841c
++ # 생성기는 임포트다
+
+@ 0 3 0 0d6675e2c5e1381b0a1bffaae3c32aae
++ `stochastic` 블록은 무작위성이 어디에서 오는지 말하지 않습니다. 임포트가 말하며, 다시 재생할
++ 수 있는 시뮬레이션과 예측할 수 없는 비밀의 차이는 스코프 맨 위의 단어 하나입니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+@ 0 2 0 03c2ca8f305f19b81a3ea1eb2d550400
++ alternative 재현 가능
++   highlight seededRandomization  같은 시드에는 같은 시퀀스
+
+% 1 1 0 0bb8093a6b740a1c0aba5ffeba20c718
+
+% 0 1 0 147a33188140db7f06261e1919884d24
+
+% 0 1 0 130d51fe88795b3d01d0c9989e6472fd
+
+% 2 1 0 1ff14821629b3a3e0a32f9254b5049fe
+
+@ 0 2 0 188989cffe609ab91cea97cf7786fb5d
++ alternative 실행할 때마다 다름
++   highlight unseededRandomization  평범한 생성기
+
+% 1 1 0 1e980b8adfe0b0c519131855f79c616d
+
+% 0 1 0 019a6cc3a2ae932c1201d5e03b873746
+
+% 2 1 0 1ecd82330374fb270cbf7cf75b3aace8
+
+@ 0 2 0 1d9c49097ceb69481ef048269027c5c4
++ alternative 예측 불가능
++   highlight secureUnseededRandomization  JDK의 보안 난수원
+
+% 1 1 0 05dce43df384e93010ea4960c63d694f
+
+% 0 1 0 07861209f13219931337b28576b18311
+
+% 2 1 0 04ef436938a843ff0ad1df516c1ca3e1
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 4 0 17f9336ab5d4636f12e4c0dc5a39cbe0
++ 이 가운데 첫 번째만 같은 숫자를 두 번 주므로, 이 예제는 컴파일되지만 실행되지는 않습니다.
++ [원천](../../soundness/modules/randomness.md#sources)에 생성기들이 나열되어 있고,
++ [선언적 컨텍스트](../../philosophy/declarative-context.md)에서 그 선택이 인자가 아닌 이유를
++ 설명합니다.

@@ -1,0 +1,245 @@
+jiku 2 language
+
+@ 0 1 0 10cf67f4d230c4bc1339dab9ab441180
++ # Peta jalan
+
+@ 0 4 0 009bd357b87e6b8c032ad38534e6c8ae
++ Soundness sedang dibangun menuju satu tujuan: titik ketika sebuah tim yang serius dapat
++ mengadopsinya untuk aplikasi sungguhan. Bukan nomor versi, dan bukan seremoni — melainkan
++ serangkaian kondisi yang dapat diukur, yang didaftarkan di bagian bawah halaman ini sebagai
++ [gerbang](#the-gate). Peta jalan ini menjelaskan rutenya: sembilan jalur paralel, masing-masing
++ dengan keadaan akhirnya sendiri, yang dibagi dalam tiga horizon.
+
+@ 0 1 0 1ef0a8d2eac0b4c91cab2edec5e3a52e
++ ## Visi
+
+@ 0 2 0 0c1e202dadd18c50090facdfb2d6e91a
++ Segala hal dalam peta jalan ini melayani satu filosofi, yang diuraikan di halaman-halaman
++ [filosofi](../philosophy/composability.md):
+
+@ 0 34 0 03001ca590145a7e170561687101ee49
++ - **Keamanan.** Sulit atau mustahil untuk menulis kode Soundness yang gagal secara mengejutkan pada
++   waktu eksekusi. Setiap API bersifat total, atau
++   [mendeklarasikan galat yang dimunculkannya](../philosophy/error-handling.md). Mutabilitas hanya
++   diizinkan di tempat pemeriksaan separasi membuktikannya aman; pemeriksaan capture menegakkan apa
++   yang dijanjikan signature. Ketidaktotalan di mana pun — termasuk di pustaka standar Java dan Scala
++   di bawah kita — melemahkan segalanya, sehingga API parsial diganti, bukan ditoleransi.
++ - **Koherensi.** API dapat diprediksi, jelas, dan digeneralisasi. Hal-hal yang serupa berbagi satu
++   API; variasi adalah parameter, bukan nama. Jika dua hal berbagi nama, keduanya adalah hal yang
++   sama; jika namanya berbeda, keduanya bukan hal yang sama.
++ - **Baterai sudah termasuk.** Satu platform untuk aplikasi CLI, aplikasi web (server dan
++   front-end), pengetesan, pekerjaan ilmiah, dan perkakas pengembangan — dibangun di atas
++   [standar terbuka](../tags.md), bukan temuan proprietary, dan cukup modular sehingga baterai yang
++   tidak dipakai tidak menimbulkan biaya.
++ - **Kesetaraan target.** JVM, Android, JavaScript, dan WASM/WASI semuanya merupakan target yang
++   layak, dan membangun untuk masing-masing tidak lebih sulit daripada untuk JVM.
++ - **Dunia yang terasa native.** Mengembangkan, men-debug, dan menjalankan kode Soundness tidak
++   pernah terasa seperti mengoperasikan sistem canggih di dalam lingkungan yang tidak dirancang
++   untuknya. Pengodean Java untuk nilai tidak pernah terlihat.
++ - **Mudah dipelajari, terdokumentasi, terspesifikasi.** Setiap API terdokumentasi; setiap pesan
++   galat informatif dan memiliki halaman dokumentasi; setiap gagasan baru memiliki spesifikasi.
++   Dokumentasi ditulis agar manusia maupun agen AI dapat bertindak berdasarkan dokumentasi itu
++   secara andal.
++ - **Stabilitas yang mengutamakan migrasi.** API berubah setiap kali ada desain yang lebih baik atau
++   lebih aman. Stabilitas tidak datang dari membekukan API, tetapi dari membuat migrasi murah:
++   setiap perubahan yang merusak dikirim bersama instruksi yang cukup presisi untuk dijalankan
++   sebuah agen.
++ - **Toolchain yang tepercaya.** Membangun, mengetes, men-debug, menjelajahi, dan mendistribusikan
++   kode Soundness dilakukan melalui perkakasnya sendiri — `fury`, `fume`, `flame`, `fluence`,
++   server LSP `exegesis`, debugger `vivisection`, dan server MCP `synesthesia` — dengan rilis yang
++   beratestasi, dapat diprediksi, dan dapat diverifikasi, serta pustaka yang didistribusikan sebagai
++   berkas LIRA yang dijamin dapat dikomposisikan dengan aman. TEL adalah bahasa konfigurasi di mana
++   pun konfigurasi dibutuhkan. Perkakas yang bukan modul repositori ini — fury, fume, flame,
++   fluence — dikembangkan di repositorinya masing-masing; peta jalan ini hanya melacak apa yang
++   harus disediakan Soundness bagi perkakas-perkakas itu. Soundness dibangun dengan kompiler
++   Proscala, yang dapat dimodifikasi kapan pun keamanan menuntutnya, dengan satu batasan: artefak
++   yang dipublikasikan tetap dapat dibaca oleh kompiler Scala arus utama.
+
+@ 0 1 0 1881c67de85d7e7d0c3140dca8e253ee
++ ## Cara membaca peta jalan ini
+
+@ 0 2 0 06805fc179d63314039ec462bd9c82e0
++ Setiap jalur berada di berkasnya sendiri dan mengikuti bentuk yang sama: pembuka singkat yang
++ menjelaskan mengapa keadaan akhirnya penting, lalu serangkaian butir bernomor. Setiap butir
++ memakai satu format:
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 1df8de5c62c23f7213e387103ebb7ef0
+
+% 0 1 0 1ab880ee5d02c1ea1d60c0cf49f6c644
+
+% 0 1 0 156fbf0f21034042150f6f936d20baa3
+
+% 0 1 0 06c01cf28255b8ef160fc4067e81be1a
+
+% 0 1 0 1ca5b665a6fbadab11eb95e1745e62dc
+
+% 0 1 0 157f55259fa9405e02329e0c993f9b8e
+
+% 0 1 0 0ee067afb466e7061f9713b96c868fdd
+
+% 1 1 0 1c32acd1c7bdba5a1c57fd5d3bb2995d
+
+@ 0 1 0 1298b6497c85551e1663b4fbfeebac51
++ Aturan yang menjaga agar dokumen ini tetap tepercaya:
+
+@ 0 17 0 0d620841368a409d019723a11f78435f
++ - **Identifier butir bersifat permanen.** Identifier itu berprefiks jalur dan berurutan, dan tidak
++   pernah dipakai ulang — disiplin yang sama dengan kode bolt. Butir yang sudah selesai
++   mempertahankan judulnya, dan mendapat baris `Done:` yang menyebutkan commit atau pull request
++   penutupnya. Satu-satunya pengecualian adalah butir yang kriterianya *adalah* penghapusan sebuah
++   artefak.
++ - **Setiap kriteria adalah perintah atau fakta yang dapat diamati.** Blok `Done when:` memuat
++   perintah yang dapat dijalankan beserta output yang diharapkan sebagai komentar di akhirnya, atau
++   menyatakan fakta tentang keberadaan berkas, kekosongannya, atau status pemeriksaan CI. Selain itu
++   tidak dapat diterima. "Hampir selesai" dan "sebagian besar selesai" bukanlah kriteria; jika
++   sesuatu tidak dapat dihitung, di-grep, atau diamati, ia tidak berada di sini.
++ - **Garis dasar diberi tanggal.** Angka bergeser seiring pekerjaan berjalan; agen yang mengukur
++   ulang garis dasar harus memperkirakan pergeseran dan melaporkannya, bukan diam-diam memercayai
++   angka yang usang.
++ - **Horizon bukanlah tanggal.** *Dekat* adalah himpunan kerja saat ini; *menengah* adalah apa
++   yang dibuka oleh horizon dekat; *jauh* mendekati keadaan akhir jalur itu. Kemajuan diukur
++   dengan kriteria, tidak pernah dengan kalender.
++ - **Status berada di [`status.tel`](status.tel).** Berkas prosa menyebutkan apa dan mengapa;
++   `status.tel` — satu rekaman per butir, dapat dibaca mesin, ditulis dalam TEL — menyebutkan posisi
++   setiap butir. Prosa tidak pernah mengklaim penyelesaian; prosa menautkan.
+
+@ 0 1 0 15393f6971aeb2b90ab344879e1306b9
++ ## Jalur-jalur
+
+@ 0 1 0 02cbe41f07ebec010cc47ef522c99fdc
++ Setiap jalur memiliki sebuah berkas, prefiks butir, dan keadaan akhir:
+
+% 2 1 0 097b7a03d28727ea0b448e0404aab8e2
+
+@ 0 12 0 1490b1c9838515651ef448faef92bf68
++ column  Jalur
++ column  Prefiks
++ column  Keadaan akhir
++ row  [Pengurasan pustaka standar](core.md)  `core`  tidak ada modul yang menjangkau pustaka standar Java atau Scala kecuali melalui batas opaque proscenium; tidak ada yang berbentuk Java yang terlihat pada saat pengembangan atau debug
++ row  [Kapabilitas dan efek](safety.md)  `safety`  jalan keluar `caps.unsafe` mencapai nol; pemeriksaan capture, pemeriksaan separasi, dan galat yang dideklarasikan berlaku tanpa pengecualian; fork kompiler dapat dipertahankan
++ row  [Paritas platform](platforms.md)  `plat`  membangun untuk JavaScript, Native, WASI, dan Android tidak lebih sulit daripada untuk JVM, hanya dengan pengecualian yang inheren, dan diverifikasi di CI; peramban adalah target aplikasi kelas satu
++ row  [Koherensi API](api.md)  `api`  satu nama berarti satu hal; variasi adalah parameter; permukaan yang diekspor disengaja
++ row  [Dokumentasi dan kemudahan dipelajari](documentation.md)  `doc`  satu sistem dokumentasi, cakupan lengkap, dokumentasi API yang dipublikasikan, dan jalur dari nol menuju aplikasi yang berfungsi yang dapat diikuti sebuah agen
++ row  [Toolchain](tooling.md)  `tool`  flame, fury, fume, fluence, server LSP, debugger, dan server MCP menggantikan setiap perkakas era Maven, dengan cakupan dan benchmark yang dilacak per commit dalam git notes
++ row  [Distribusi dan rilis](distribution.md)  `dist`  rilis yang beratestasi dan memiliki changelog; konvensi instruksi migrasi; LIRA sebagai satu-satunya saluran, yang memensiunkan Maven Central
++ row  [Keluasan standar](breadth.md)  `brd`  standar-standar tersisa yang diharapkan tim produksi: JOSE, TOML, WebAuthn, QUIC, IMAP
++ row  [Batas modul](modularity.md)  `mod`  setiap modul hanya melayani tujuan yang dinyatakannya; setiap algoritme memiliki satu implementasi; dependensi keras menjadi antarmuka typeclass; build menjadi lebih dangkal dan lebih lebar
+
+% 1 1 0 044dd158d718b6690bc4c67707af3ec3
+
+@ 0 2 0 0334c3e968d6ae5c1cb51c5dbc436627
++ Target peramban dicapai melalui API web di balik facade bertipe. Perkakas yang dibangun di tempat
++ lain muncul dalam jalur toolchain hanya sebagai apa yang menjadi kewajiban Soundness kepadanya.
+
+@ 0 1 0 13ef4faaea9e0e7a10925f7b92c79af0
++ ## Dependensi
+
+@ 0 5 0 0fc1d0ff26bb7f7b00f125cefe222858
++ Sisi `a ← b` berarti *a tidak dapat diselesaikan sebelum b* (a boleh dimulai). Baris `Needs:`
++ sebuah butir mencatat dependensi kerasnya, termasuk yang berada di dalam jalurnya sendiri; daftar
++ di bawah hanya menduplikasi sisi lintas jalur, karena sisi-sisi itulah yang membutuhkan koordinasi.
++ Jika daftar ini pernah tumbuh jauh melampaui selusin sisi, jalur-jalurnya salah difaktorkan, dan
++ memfaktorkan ulang jalur-jalur itulah perbaikannya.
+
+% 2 1 0 01669367fdc058371091ce3dd449ae7e
+
+@ 0 8 0 1f133a7d27877b200a089baf2e8c76eb
++ column  Butir
++ column  Membutuhkan
++ column  Karena
++ row  `api-6`  `dist-2`  perubahan permukaan mengalir melalui konvensi migrasi begitu konvensi itu ada
++ row  `doc-8`  `tool-2`, `tool-4`  panduan langkah demi langkah memakai fume dan fury
++ row  `tool-7`  `doc-5`  fluence mengonsumsi pipeline ekstraksi API
++ row  `dist-4`  `doc-5`  pemversian yang diturunkan dari API membutuhkan ekstraksi yang sama
++ row  `dist-5`  `tool-4`  fury harus dapat membangun sebelum dapat memublikasikan
+
+% 1 1 0 1e233e36204b98890dffe3d7d3e9f70a
+
+@ 0 3 0 1c767239d2ff283e1cebbaaaf34b9c72
++ **Gerbang eksternal** — kondisi yang menjadi gerbang bagi butir-butir tetapi tidak berada di bawah
++ kendali proyek ini. Kondisi-kondisi itu didaftarkan di sini dan tidak pernah muncul sebagai butir,
++ karena tidak ada perintah `Done when:` milik kami yang dapat menutupnya.
+
+% 2 1 0 11a5d62c4605358e0cb772bf29be0652
+
+@ 0 5 0 0bba8f2d802a85da138ce71ad6ba2332
++ column  Kondisi
++ column  Menjadi gerbang bagi
++ row  Antarmuka standar WASI cukup matang untuk mengekspresikan HTTP dan UDP secara penuh  `plat-4`
++ row  fury, yang dikembangkan di repositorinya sendiri, menjadi mampu membangun repositori ini  `tool-4`, dan melaluinya `dist-5` dan `doc-8`
++ row  Implementasi LIRA, kini di repositori `lira` (`dist-10`), melakukan round-trip dan memublikasikan rilis Soundness  `dist-3`, `dist-6`, `dist-7`
+
+% 1 1 0 12b5056f38d42aee1c11694fa17a7f88
+
+@ 0 2 0 1f6a71dd30101e8619a72f7c662e0d73
++ Kemajuan fury dan LIRA tidak dilacak di sini; yang dilacak hanyalah apa yang menjadi kewajiban
++ Soundness kepada keduanya, termasuk sisi Soundness dari bootstrap fury.
+
+@ 0 4 0 161ffaede27d8bce162ac93e3c170d3a
++ Kompiler sengaja *tidak* ada dalam daftar ini: Soundness dibangun dengan Proscala, dan kebebasan
++ untuk memodifikasinya — untuk perbaikan pemeriksaan capture, untuk backend Wasm, untuk apa pun
++ yang dituntut keamanan — diasumsikan di sepanjang peta jalan ini, hanya dibatasi oleh persyaratan
++ bahwa artefak yang dipublikasikan tetap dapat dibaca oleh Scala arus utama (`safety-5`).
+
+@ 0 1 0 140a257abe9eca6d11e99659274b1e60
++ ## Gerbang
+
+@ 0 2 0 199b61880e87df0106fffadd30eb6344
++ Kesiapan produksi adalah konjungsi dari kriteria-kriteria berikut. Gerbang ini tidak
++ mendefinisikan hal baru: setiap entri mengutip sebuah butir jalur, dan perintah `Done when:` milik
++ butir itulah yang menjadi otoritasnya.
+
+% 2 1 0 02750984dfd1129604391de72904b3fc
+
+@ 0 17 0 0bfcf8d9a31200231ef62bc9f222d03e
++ column  Kriteria
++ column  Butir
++ row  `proscenium.compat` kosong  `core-2`
++ row  Tidak ada berkas di luar proscenium yang mengimpor `scala.collection`  `core-3`
++ row  Tidak ada lagi jalan keluar `caps.unsafe` di `lib/`  `safety-4`
++ row  Manifes platform ditegakkan di CI, pengecualiannya membawa alasan, dan sebuah APK Android dibangun dan ditandatangani di CI  `plat-1`, `plat-2`, `plat-3`
++ row  `doc/api-reduction-candidates.md` tidak ada lagi  `api-5`
++ row  Setiap tipe galat memiliki kode bolt dan halaman dokumentasi, yang diperiksa di CI  `doc-1`
++ row  Setiap modul yang dipublikasikan dicakup oleh sebuah topik `doc/en/modules/`  `doc-4`
++ row  Dokumentasi API dihasilkan dan dipublikasikan untuk setiap komponen  `doc-5`
++ row  `fury build` membangun Soundness itu sendiri, dengan atestasi yang sama dengan build Mill  `tool-4`
++ row  fume menjalankan seluruh suite tes, dan tidak ada suite yang dinonaktifkan  `tool-2`
++ row  Sesi editor LSP yang terskrip lolos di CI  `tool-3`
++ row  Setiap perubahan yang merusak dalam sepuluh rilis berturut-turut terakhir dikirim bersama instruksi migrasi yang dapat dijalankan agen  `dist-2`
++ row  Setiap rilis dipublikasikan sebagai berkas LIRA beratestasi  `dist-7`
++ row  JOSE, TOML, dan WebAuthn sudah dikirim  `brd-1`, `brd-2`, `brd-3`
++ row  Sebuah agen, hanya dengan mengikuti dokumentasi di `doc/`, membawa proyek baru dari nol menjadi aplikasi web JVM-dan-JavaScript yang sudah dites dan di-deploy hanya dengan perkakas ekosistem, dan panduan langkah demi langkah ini dijalankan dan dicatat di CI  `doc-8`
+
+% 1 1 0 12df550ae6d44d6c1452b7aeb87c09ea
+
+@ 0 1 0 0e2b5a0cfd50a00418c73af3b5ff0461
++ Kriteria terakhir adalah kriteria yang integratif, dan merupakan inti dari seluruh upaya ini.
+
+@ 0 1 0 11646f90cb61475b0519efacf5607b03
++ ### Di luar gerbang
+
+@ 0 4 0 0f2943ebd8240c3b183cb4784284134c
++ Gerbang bukanlah horizonnya. Di baliknya terdapat: publikasi Maven Central dipensiunkan,
++ menyisakan LIRA sebagai satu-satunya saluran (`dist-8`); QUIC/HTTP-3 dan IMAP (`brd-4`, `brd-5`);
++ WASI dengan kesetaraan penuh begitu gerbang eksternalnya terangkat (`plat-4`, `plat-5`); dan
++ jaminan keterbacaan arus utama milik fork yang ditegakkan di CI (`safety-5`).
+
+@ 0 1 0 1345d18b9264e6c5076e60af88fbb1f0
++ ## Untuk agen AI
+
+@ 0 1 0 102b30156d6ae529074bfb8d8e481036
++ Dokumen ini ditulis untuk ditindaklanjuti oleh agen sebanyak untuk dibaca oleh manusia:
+
+@ 0 10 0 160a63964a7c56b712a93f806fccb15e
++ - Identifier butir adalah jangkar yang stabil; kutiplah identifier itu (`core-3`, `dist-2`)
++   alih-alih menggambarkan pekerjaan dalam prosa.
++ - Verifikasi setiap klaim kemajuan dengan menjalankan perintah `Done when:` milik butir itu; jangan
++   pernah memercayai prosa atau ingatan di atas output perintah itu. Ukur ulang garis dasar sebelum
++   mengandalkannya dan laporkan pergeserannya.
++ - Baca [`status.tel`](status.tel) untuk status terkini; perbarui berkas itu dalam commit yang sama
++   dengan pekerjaan yang dijelaskannya.
++ - Ketika sebuah butir peta jalan mengubah API publik, ikuti konvensi instruksi migrasi yang
++   didefinisikan oleh `dist-2` di `doc/standards/migration.md` — konvensi itulah yang membuat "API berubah dengan
++   bebas" dan "kode tetap berfungsi" dapat berjalan bersama.

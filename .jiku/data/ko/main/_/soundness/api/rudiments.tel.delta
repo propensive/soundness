@@ -1,0 +1,74 @@
+jiku 2 language
+
+@ 0 8 0 19803c99919dc73e18ceee5bf7734b15
++ entry .to   컬렉션을 요청한 형태로 변환함: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
++     `xs.to[Form]`은 수신자에서 그 형태로 가는 `Convertible` 인스턴스를 거치며, 형태는 온전한
++     타입일 수도 있고 적용되지 않은 생성자일 수도 있습니다. 모든 `Traversable`에는 컬렉션들에
++     대한 인스턴스가 있고, `Text`는 `Char`의 컬렉션으로 변환됩니다. 두 번째 오버로드는 튜플을
++     case 클래스로 변환합니다: `Mirror.ProductOf`를 거치는 `(t"Hamlet", 30).to[Person]`.
++     투명(transparent)하므로 결과는 호출 지점에서 완전히 적용됩니다. 기대 타입이 그것을
++     고정하지 않는 곳에서는 맨 생성자가 적용되지 않은 채 남을 수 있으며, 그곳에서는 괄호로
++     감싼 팩토리 형태 `xs.to(List)`가 대체 수단입니다.
+
+@ 0 3 0 0a257113605d4d23186effe38b07891e
++ entry .establish   가변 맵에서 키에 있는 값. 없으면 계산해 저장함
++     `scala.collection.mutable.Map`에서 `map.establish(key)(compute)`는 `getOrElseUpdate`입니다.
++     항목이 한 번 확립된다는 것을 말해 주는 이름 아래의 메모이즈 관용구입니다.
+
+@ 0 6 0 1e6647e57e505709140ffb119d125c0a
++       모든 셀은 `apply()`로 읽고, `update`로 쓰며(따라서 `cell() = v`), 릴리스 저장으로
++       공개하고, `swap`으로 맞바꾸며, `replace`로 비교 후 설정합니다. 스칼라 셀과 `Ref`는
++       `ere`와 `since`로도 전이합니다. 같은 전이이되, 밀려난 값 또는 설치된 값을 반환합니다.
++       참조 셀에는 `nn`이 결코 필요하지 않습니다. `Unset`을 담은 `Ref[Optional[x]]`는
++       `Unset`으로 읽히지만, 날것의 `AtomicReference`에 `nn`을 호출하면 예외가 발생합니다.
+
+@ 0 5 0 15eb73b0270f0f5a15498f2d61ada392
++   entry .apply   `Atomic(initial)`: 인자의 타입에 맞는 셀
++       `Int`, `Long`, `Boolean`, 그리고 그 밖의 모든 타입에 대해 오버로드되어 매치 타입의
++       갈래를 그대로 따릅니다: `Atomic(0)`은 `Atomic.Int`, `Atomic(t"x")`는
++       `Atomic.Ref[Text]`입니다. 인자가 선택을 결정하므로 타입 인자를 넘기지 마십시오.
++   entry .Int   `AtomicInteger` 위의 원자적 32비트 정수
+
+@ 0 6 0 047d032087df0f8713a48b82d95c172e
++         `Atomic.Int(initial)`(또는 0에서 시작하는 `Atomic.Int()`)로 만듭니다. 읽기는
++         `count()`, 쓰기는 `count() = n`입니다. 전이 `ere`와 `since`는 컴파일 타임에 람다의
++         형태를 알아봅니다. `_ + 1`은 `getAndIncrement`/`incrementAndGet`이 되고, `_ + n`은
++         `getAndAdd`/`addAndGet`이 되며, `_ - 1`과 `_ - n`은 그 감소 쌍둥이가 되고, 상수는
++         `getAndSet`이 되며, 그 밖의 형태는 전이의 본문이 인라인된 비교 후 설정 재시도 루프가
++         됩니다. 어느 경우에도 할당은 일어나지 않습니다.
+
+@ 0 7 0 0f208376b254f4851b5997aab5dafd84
++       직접 사용하기 위한 것이 아닙니다. `int`, `long`, `bool`, `ref`는 각각 전이 람다의
++       트리를 살펴, 알아본 형태(`_ + 1`, `_ + n`, `_ - n`, 상수)에는 JDK 인트린식을, 그
++       밖에는 비교 후 설정 루프를 내보냅니다.
++   entry .int   `Atomic.Int`의 전이 매크로
++   entry .long   `Atomic.Long`의 전이 매크로
++   entry .bool   `Atomic.Bool`의 전이 매크로
++   entry .ref   `Atomic.Ref`의 전이 매크로
+
+@ 0 6 0 1b52d572e6ffbc6f151cb9242dc91199
++ entry .confine   `xs.confine(index)`: 인덱스를 값에 대해 검사하고, 그 값에 브랜드를 붙여 반환함
++     `Optional[Operand in xs.type]`을 내줍니다. 인덱스가 정의되지 않았으면 `Unset`이고,
++     그렇지 않으면 인덱스 자체를 그것이 `xs`의 범위 안이라는 증명과 함께 내주므로, 이어지는
++     `xs(i)`는 검사 없이 값을 내며 두 번째 검사를 하지 않습니다. denominative의 (서수를 위한)
++     `within`을 맵 키를 포함한 모든 인덱스 타입으로 일반화합니다. 안정 경로 위의 불변 수신자에
++     대해 건전합니다. `concordance` 라이브러리에 들어 있습니다.
+
+@ 0 9 0 089e6915eef6704e0d30a95499514d7c
++ entry .collect   `Array.collect[element](hint)(scribe => …)`: 블록이 덧붙인 것만으로 정확히 이루어진 배열
++     `Array` 컴패니언에 대한 확장으로, `concordance` 라이브러리에 들어 있습니다. 길이를 미리 알
++     수 없는 결과를 위한, 늘어날 수 있는 대여 함수입니다. 어디서나 `java.io.ByteArrayOutputStream`을
++     꺼내 쓰던 자리를 대신하되, 그 동기화도, 일어날 수 없는 `IOException`도, 호출할 때마다
++     `toByteArray`가 만드는 복사도 없습니다. 스크라이브는 `hint`개(최소 16개)의 요소로 시작해
++     `append`가 요구하는 대로 두 배씩 늘어나며, 버퍼가 정확히 채워졌다면 결과는 복사 없이
++     동결됩니다. 브랜드를 붙일 고정된 범위가 없으므로 람다는 브랜드가 붙은 범위를 받지 않습니다.
++     크기가 정해지지 않은 스크라이브에는 `append`와 `place`로 씁니다. 우산 패키지로 내보내지지
++     않습니다: `import rudiments.collect`.
+
+@ 0 7 0 14f499e40b66f7cd0418a31f9fdd6d33
++       직접 사용하기 위한 것이 아닙니다. `read`는 `Array[element] & Sized[n]`의 `apply`가
++       전개합니다. 인라인된 트리에서 리터럴 서수(`z`를 거친 `Int` 리터럴, 또는 이름 붙은 서수
++       `Prim`부터 `Sept`까지 중 하나)를 알아보고, 그것을 `n`과 비교해, 검사 없는 읽기나 컴파일
++       오류 _the ordinal i is beyond the array's proven length of n_을 내보냅니다. 변수 서수는
++       검사되는 `Optional` 읽기로 내보내집니다. `concordance` 라이브러리에 들어 있습니다.
++   entry .read   매크로: 코드가 컴파일될 때 리터럴 서수를 증명된 길이와 대조해 검사함

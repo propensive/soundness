@@ -1,0 +1,53 @@
+jiku 2 language
+
+@ 0 7 0 0365dd4a7d2b692d0e0bc7d5a5221d4e
++ entry .harmlessly   menjalankan blok best-effort: nilainya, atau `Unset` pada kegagalan apa pun yang dapat dilewatinya
++     `harmlessly(block)` adalah `safely` yang diperluas ke throwable yang dapat dilewati sebuah
++     proses: galat yang dimunculkan blok, `Exception` yang dilemparnya, dan setiap throwable lain
++     yang dicocokkan `Survivable` — `LinkageError` dari kelas yang tidak ada saat waktu eksekusi,
++     `AssertionError`, `StackOverflowError` — menjadi `Unset`. `boundary.Break` diteruskan ke
++     boundary-nya, sedangkan interupsi atau heap yang habis tetap merambat. Ini untuk pekerjaan
++     yang kegagalannya tidak boleh mengganggu pemanggilnya: diagnostik, baris log, pencarian
++     reflektif yang mungkin gagal di-link.
+
+% 2 1 0 16e4f6d541d57f60036737d4e8da5d85
+
+% 3 1 0 0faa9475ace46aad0ae6b8dcf51133a8
+
+% 0 1 0 04de48d65c1391981c2d3af460ba5616
+
+% 0 1 0 0147e15fa81575d0138d18d3a7a73ad2
+
+% 1 1 0 1c2bb0c4f3c38b990e28f09867c9a54c
+
+@ 0 6 0 1500429999b276a813bba92c26dfcb49
++ entry .rescind   menjalankan blok, dan menjalankan aksi pembatalan hanya jika blok gagal
++     `rescind(undo)(block)` mengembalikan nilai blok; jika blok malah melempar atau dibatalkan,
++     `undo` berjalan sebelum kegagalan itu merambat, sehingga perubahan yang baru setengah jadi
++     ditarik kembali: berkas sementara dihapus, kunci dilepas, kanal ditutup. Kegagalan `undo`
++     sendiri diredam, sehingga kegagalan aslilah yang merambat. Tidak ada `catch` di dalamnya:
++     kegagalan tidak pernah ditangani, hanya didampingi.
+
+% 2 1 0 158f011794a3fd3f186ddc38d32abaa4
+
+% 3 1 0 17df7afcb126a8011edc6b39de20fd1b
+
+% 0 1 0 15cb8e1e0fc88c0306087bbacffee3d9
+
+% 1 1 0 0d1c0d7e2899687b1e73b03d3f7483cc
+
+@ 0 4 0 191f04421436bd58157b06df8a9ae3a5
++ entry .insulate   menjalankan blok, dan meneruskan kegagalan apa pun yang dapat dilewatinya ke sebuah handler
++     `insulate(block)(handler)` mengembalikan nilai blok, atau nilai `handler` untuk throwable
++     yang dicocokkan `Survivable`: batas sebuah supervisor, yang harus melaporkan kegagalan dan
++     terus berjalan, tetapi tidak boleh menelan interupsi atau heap yang habis. Keduanya tetap
++     merambat.
+
+@ 0 6 0 01e317797f49a5eb16cf51043f840de7
++ entry .Survivable   extractor yang mencocokkan throwable yang dapat dilewati sebuah proses
++     `case Survivable(error) =>` mencocokkan setiap throwable `NonFatal`, dan juga
++     `LinkageError`, `AssertionError` dan `StackOverflowError`, yang dilaporkan oleh supervisor
++     alih-alih membuatnya mati. Extractor ini tidak mencocokkan `InterruptedException`,
++     `VirtualMachineError` seperti `OutOfMemoryError`, `ThreadDeath`, maupun throwable kontrol
++     seperti `boundary.Break`. Inilah aturan yang diterapkan `pacify`, `harmlessly` dan
++     `insulate`.

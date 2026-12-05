@@ -1,0 +1,216 @@
+jiku 2 language
+
+@ 0 10 0 0b8da8d11482a64100fd984e0e980450
++     - `Classfile` adalah pandangan **bytecode**: metode-metode sebuah kelas, masing-masing dengan
++       `Bytecode`-nya, sebuah list `Bytecode.Instruction` yang didekode menjadi
++       `Bytecode.Opcode` bertipe, membawa baris sumber asalnya dan simulasi stack operand setelah
++       instruksi itu dijalankan. Ia ditampilkan sebagai tabel berwarna di terminal, dan
++       `disassemble` mengompilasi blok ber-quote lalu langsung membaca kembali bytecode-nya.
++     - `ClassSurface` adalah pandangan **deklarasi**: nama, deskriptor, flag akses, supertipe,
++       dan signature generik yang menjadi acuan penautan konsumen yang telah dikompilasi, dan
++       tidak ada apa pun yang secara sah dapat berbeda antara dua build dari sumber yang sama.
++     - `ClasspathIndex` me-resolve nama kelas internal JVM ke `ClassSurface`-nya atas sekumpulan
++       kelas yang disimpan di memori ditambah sebuah classpath, dan menelusuri closure supertipe
++       sebuah kelas.
+
+@ 0 3 0 0ee08a845154d0ae0844b790cdac80c4
++     Menampilkan `Bytecode` ke terminal memerlukan `BytecodePalette` dalam cakupan, sebuah
++     `Palette` yang menamai warna untuk rujukan sumber, baris sumber, dan garis tepi stack; tidak
++     ada palet default yang disediakan, sehingga sebuah program mendefinisikan paletnya sendiri.
+
+@ 0 5 0 07ddced7231d40600949fa9125ffe28a
++       Penampilan memerlukan `BytecodePalette` dalam cakupan: `bytecode.teletype` adalah tabel
++       empat kolom berisi posisi sumber, offset, opcode (diwarnai menurut `Opcode#cost`), dan
++       stack, dan `bytecode.printable` mencetaknya. `#linearize` mengikuti panggilan statis dan
++       efektif-statis yang dibuat sebuah metode ke dalam bytecode pihak yang dipanggil, hingga
++       kedalaman terbatas, yang merupakan cara melihat seluruh urutan instruksi sebuah jalur
++       panas dalam satu listing.
+
+@ 0 8 0 1c266c1fe96aa2910b09b52277cca809
++   entry .teletypeable   menampilkan bytecode sebagai tabel berwarna: baris sumber, offset, opcode, dan stack
++       Given `Teletypeable`, yang memerlukan `BytecodePalette`. Satu baris per instruksi: berkas
++       dan baris sumber (dalam warna `bytecode` dan `sourceCode` palet) di tempat instruksi itu
++       memulai sebuah baris, offset byte sebagai subskrip, opcode yang diwarnai menurut
++       `Opcode#cost`-nya, dan stack hasil simulasi, diberi garis tepi dalam warna `outline`
++       palet. Tabel itu ditata untuk 160 kolom.
++   entry .printable   mencetak listing bytecode, sebagai `Printable`
++       Menampilkan tabel `.teletypeable` untuk terminal tempat ia dicetak; memerlukan
+
+@ 0 4 0 0b7cbc5f2bf21aab0358bada66ed39c8
++   entry .stack   menampilkan stack operand hasil simulasi, sebuah `List[Bytecode.Frame]`, dalam satu baris
++       Given `Teletypeable` untuk sebuah stack, yang memerlukan `BytecodePalette`: frame
++       ditampilkan dari bawah lebih dulu, dipisahkan oleh `┊` dan diberi garis tepi `┃` dalam
++       warna `outline` palet.
++   entry .Frame   satu slot stack operand atau satu tipe verifikasi: primitif, referensi, atau array
+
+@ 0 6 0 03c2507620580139018f4d827faeb127
++         Case-nya adalah huruf deskriptor JVM untuk primitif — `Z` (boolean), `B` (byte), `C`
++         (char), `S` (short), `I` (int), `J` (long), `F` (float), `D` (double) — dengan
++         `L(name)` untuk referensi ke sebuah kelas, menurut nama binernya (`java.lang.String`),
++         dan `Array(frame)` untuk array dari frame lain. Referensi yang kelasnya tidak diketahui
++         adalah `L(t"?")`; tipe-tipe khusus verifier muncul sebagai `L(t"null")`, `L(t"this")`,
++         `L(t"top")`, dan `L(t"uninit")`.
+
+@ 0 5 0 13f83908bb87a2a3102c826c95072873
++     entry #opcode   instruksi itu, sebagai `Bytecode.Opcode`
++     entry #line   baris sumber yang dimulai instruksi ini, atau `Unset` jika ia melanjutkan sebuah baris
++     entry #stack   stack operand hasil simulasi setelah instruksi, puncak lebih dulu, jika diketahui
++     entry #offset   offset byte instruksi di dalam kode metode
++   entry .Linearized   satu instruksi dari listing yang dilinearisasi, dengan kedalaman inlining-nya dan metode asalnya
+
+@ 0 13 0 1cc34da723a254610d5bb2b33448ad80
++         Elemen list yang dikembalikan `Bytecode#linearize`. `#depth` bernilai `0` untuk
++         instruksi milik metode itu sendiri dan bertambah satu untuk setiap panggilan yang
++         diikuti ke dalam pihak yang dipanggil; `#source` menamai pihak yang dipanggil sebagai
++         `owner.method`, dan kosong pada kedalaman `0`; `#instruction` adalah instruksi itu
++         sendiri. Sebuah `List[Linearized]` ditampilkan, dengan `BytecodePalette`, sebagai
++         listing berindentasi.
++     entry .teletypeable   menampilkan listing yang dilinearisasi, berindentasi dua spasi per tingkat kedalaman
++         Given `Teletypeable` untuk `List[Bytecode.Linearized]`, yang memerlukan
++         `BytecodePalette`: setiap baris diindentasi menurut kedalamannya, diawali metode
++         sumbernya dalam warna `bytecode` palet, dan diikuti oleh opcode.
++     entry #depth   seberapa dalam instruksi itu dalam rantai panggilan: `0` di metode yang di-listing itu sendiri
++     entry #source   `owner.method` asal instruksi itu di-inline, atau kosong pada kedalaman `0`
++     entry #instruction   instruksi itu
++   entry .Opcode   setiap instruksi JVM sebagai case enum, dengan operannya didekode
+
+@ 0 11 0 1af2a1fedc5e1cb5019c4f0a34d3c62b
++         Satu case per opcode dari set instruksi JVM, dalam urutan opcode, sehingga `ordinal`
++         sebuah case adalah nomor opcode-nya: `Nop` (0) hingga `Jsr`, `GotoW` (200), dan `JsrW`
++         (201), dengan `Breakpoint`, `Impdep1`, `Impdep2` yang dicadangkan dan `OpCb` … `OpFd`
++         yang belum ditetapkan mengisi celahnya. Operand didekode menjadi field: instruksi load
++         atau store membawa `slot`-nya; `Bipush`, `Sipush`, `Ldc`, `LdcW`, dan `Ldc2W` membawa
++         `value`-nya; setiap percabangan membawa `target`-nya sebagai offset byte; `Tableswitch`
++         dan `Lookupswitch` membawa tabelnya; instruksi field membawa `owner`, `field`, dan
++         `descriptor`-nya; invokasi membawa `owner`, `method`, dan `descriptor`-nya
++         (`Invokeinterface` juga membawa `count`-nya, dan `Invokedynamic` hanya `method` dan
++         `descriptor`); `New`, `Checkcast`, `Instanceof`, dan `Anewarray` membawa kelasnya;
++         `Newarray` membawa `Frame` elemennya; `Multianewarray` membawa kelas dan
++         `dimensions`-nya; `Iinc` membawa `slot` dan `const`-nya.
+
+@ 0 29 0 18f2f9ecf9c755680d3f13141754a3ad
++         Sebuah opcode bersifat `Showable` sebagai mnemoniknya, ditulis dengan `·` di antara
++         bagian-bagian nama majemuk dan subskrip untuk konstanta dan slot (`a·load₀`,
++         `i·const₋₁`, `dup²∕₁`), diikuti oleh operannya; dan `Teletypeable`, yang mewarnai
++         mnemonik menurut `#cost` dan memiringkan operannya. Kedua given itu anonim, di objek
++         pendamping, sehingga selalu berada dalam cakupan. Sebuah `Opcode` dibaca dari model
++         instruksi JDK dengan `.apply`.
++     entry .apply   mendekode `java.lang.classfile.Instruction` menjadi `Opcode`
++         `Opcode(instruction, labels)` memetakan objek instruksi JDK ke case enum untuk
++         opcode-nya, sambil mendekode operannya. `labels` memetakan `Label` kode ke offset byte,
++         sehingga `target` sebuah percabangan adalah offset; instruksi yang labelnya tidak ada di
++         map mendapat `0`. Opcode yang tidak dikenali dekoder adalah sebuah panic.
++     entry #cost   perkiraan biaya relatif instruksi itu, dari `0` hingga `3`
++         Peringkat kasar yang dipakai untuk mewarnai listing: `0` untuk konstanta, load, store,
++         pengocokan stack, dan konversi pelebaran; `1` untuk aritmetika, perbandingan,
++         percabangan bersyarat, serta panggilan statis atau special; `2` untuk akses array,
++         akses field, cast, lompatan tanpa syarat, return, dan panggilan virtual; `3` untuk
++         switch, alokasi, monitor, `athrow`, serta panggilan antarmuka dan dinamis.
++     entry #describe   deskripsi satu baris tentang apa yang dilakukan instruksi itu, untuk opcode yang dikenalnya
++         Mendeskripsikan instruksi konstanta dan push serta opcode yang dicadangkan dengan
++         kata-kata — `push the int constant 1` — dan memberikan `unrecognized` untuk sisanya.
++     entry #highlight   warna untuk `#cost` instruksi itu, dari teal (`0`) hingga crimson (`3`)
++     entry #transform   stack operand setelah instruksi ini, jika diberi stack sebelumnya
++         Simulasi stack: mengambil apa yang dikonsumsi instruksi dan mendorong apa yang
++         dihasilkannya, dengan `Frame.I` untuk hasil `int`, `Frame.L(name)` untuk objek `new`
++         atau field bertipe kelas yang dimuat, `Frame.L(t"?")` untuk referensi yang tidak dapat
++         dinamai instruksi itu, dan frame kembalian metode untuk sebuah invokasi (diurai dari
++         deskriptornya). Stack dimulai dari puncaknya. `Dup` pada stack kosong gagal; pengocokan
++         pada stack yang lebih pendek dari yang dibutuhkannya membiarkan stack seperti semula.
++   entry .Error   dimunculkan oleh `disassemble` ketika berkas kelas hasil kompilasi tidak dapat dibuka atau dibaca
+
+@ 0 27 0 03babe12e28e7cb018b6eb51597f592d
++         Galat `↯/s.88.3`, _the bytecode could not be extracted because …_, dengan `#reason`:
++         `ClassfileMissing` (295.1, _the generated classfile could not be opened_) ketika
++         kompiler staging tidak meninggalkan berkas kelas untuk dibaca, dan
++         `ClassfileUnreadable` (295.2, _the generated classfile could not be read_) ketika
++         berkas itu terpotong atau metode yang dihasilkan tidak ditemukan di dalamnya.
++         `disassemble` memerlukan `Tactic[Bytecode.Error]` dalam cakupan.
++     entry .Reason   mengapa ekstraksi gagal: `ClassfileMissing` atau `ClassfileUnreadable`
++         Sebuah `Clarification` yang `number`-nya adalah sub-nomor galat: `ClassfileMissing`
++         adalah `1` dan `ClassfileUnreadable` adalah `2`.
++     entry .communicable   menampilkan `Reason` sebagai pesan yang disematkan galat
++     entry #reason   alasannya
++   entry #sourceFile   nama berkas sumber tempat kelas metode itu dikompilasi, jika dicatat
++   entry #instructions   instruksi-instruksi metode, dalam urutan kode
++   entry #maxStack   kedalaman maksimum stack operand yang dideklarasikan metode
++   entry #maxLocals   jumlah slot variabel lokal yang dideklarasikan metode
++   entry #embed   menggeser nomor baris listing ke sebuah `Codepoint`, seolah-olah kodenya ditulis di sana
++       `bytecode.embed(codepoint)` menambahkan baris codepoint (dikurangi satu) ke `line` setiap
++       instruksi, dan mengganti `sourceFile` dengan segmen terakhir path sumber codepoint itu.
++       `disassemble` memakainya agar bytecode blok yang dikompilasi di berkas sementara
++       dilaporkan terhadap berkas dan baris tempat blok itu ditulis.
++   entry #linearize   mengikuti panggilan ke dalam bytecode pihak yang dipanggil, hingga kedalaman dan panjang terbatas
++       `bytecode.linearize(resolver, maxDepth, maxInstructions)` menelusuri instruksi-instruksi
++       dan, pada setiap `Invokestatic` serta pada setiap `Invokevirtual` atau `Invokeinterface`
++       yang telah ditunjukkan `#effectivelyStaticCalls` mendispatch ke kelas yang diketahui,
++       meminta `resolver(owner, method, descriptor)` untuk `Bytecode` pihak yang dipanggil dan
++       mencantumkan instruksi-instruksinya di tempat, satu tingkat lebih dalam, setelah
++       instruksi panggilan. Resolver mengembalikan `Unset` untuk metode yang tidak dapat
++       ditemukannya, dan panggilan itu lalu dicantumkan sendirian. `maxDepth` (default `3`)
++       membatasi kedalaman sarang dan `maxInstructions` (default `1000`) panjang total listing.
+
+@ 0 52 0 0b0368f959f131e6119b2e76bb61a65d
++     entry #kind   `Kind.Method` atau `Kind.Field`
++     entry #name   nama anggota, sebagaimana dikompilasi
++     entry #descriptor   deskriptor JVM: `(params)result` milik sebuah metode atau tipe sebuah field
++     entry #flags   bitmask `access_flags`
++     entry #signature   atribut `Signature` generik, dipertahankan karena erasure menghilangkan apa yang dibutuhkan konsumen yang mengompilasi ulang
++     entry #exceptions   nama internal dari atribut `Exceptions`, terurut; `Nil` untuk sebuah field
++     entry #constant   `ConstantValue` milik field `static final`, sebagai `class:value`, misalnya `java.lang.Integer:1`
++         Kelas konstanta digabungkan dengan nilainya, karena `1` sebagai `Integer` dan `"1"`
++         sebagai `String` adalah kontrak berbeda yang `toString`-nya kebetulan sama.
++     entry #selector   kunci anggota di dalam kelasnya: nama dan deskriptornya, diawali `#` untuk metode atau `.` untuk field
++         Sigil memisahkan metode dan field yang bernama sama, dan deskriptor memisahkan
++         overload, sehingga sebuah selector mengidentifikasi satu anggota sebuah kelas.
++     entry #public   apakah `ACC_PUBLIC` diset
++     entry #protect   apakah `ACC_PROTECTED` diset
++     entry #priv   apakah `ACC_PRIVATE` diset
++     entry #static   apakah `ACC_STATIC` diset
++     entry #finl   apakah `ACC_FINAL` diset
++     entry #abstrakt   apakah `ACC_ABSTRACT` diset
++     entry #bridge   apakah `ACC_BRIDGE` diset: metode bridge yang dihasilkan kompiler
++     entry #synthetic   apakah `ACC_SYNTHETIC` diset
++     entry #visible   apakah anggota itu `public` atau `protected`: dapat ditautkan dari luar paketnya
++     entry #inlinable   apakah kompiler milik konsumen mungkin telah menyalin nilai field ini ke dalam constant pool-nya sendiri
++         Benar untuk field `static final` bertipe primitif atau `String` yang memiliki
++         `#constant`: menurut aturan JLS, kompiler meng-inline konstanta semacam itu di setiap
++         penggunaan, sehingga mengubah nilainya tidak merusak penautan, tetapi mengubah perilaku
++         konsumen hingga mereka dikompilasi ulang. `ConstantValue` pada field lain tidak
++         di-inline, sehingga atribut itu saja bukanlah ujiannya.
++   entry .apply   mengurai byte sebuah berkas kelas menjadi `ClassSurface`-nya
++       `ClassSurface(data)` membaca berkas kelas melalui `java.lang.classfile` dan hanya
++       mempertahankan permukaan penautannya. Field dibaca beserta signature dan konstantanya,
++       metode beserta signature dan eksepsinya; anggota diurutkan berdasarkan `Member#selector`
++       dan antarmuka berdasarkan nama. Byte-nya tidak disimpan.
++   entry #name   nama internal kelas, `scala/Option`
++   entry #flags   bitmask `access_flags` kelas, sebagaimana dicatat oleh berkas kelas
++   entry #superclass   nama internal superkelas, atau `Unset` untuk `java/lang/Object` itu sendiri
++   entry #interfaces   nama internal antarmuka yang diimplementasikan secara langsung, terurut
++   entry #signature   atribut `Signature` generik milik kelas, jika ada
++   entry #members   field dan metode, diurutkan berdasarkan `Member#selector`
++   entry #innerFlags   flag yang dicatat atribut `InnerClasses` untuk kelas ini, jika kelas itu bersarang
++       `access_flags` milik kelas bersarang itu sendiri menunjukkan pandangan luar, di mana kelas
++       anggota yang `protected` bukan public maupun protected; aksesibilitas sebenarnya ada di
++       entri `InnerClasses` milik kelas yang melingkupinya, yang dibaca kembali oleh properti
++       ini. `Unset` untuk kelas tingkat atas.
++   entry #interface   apakah kelas itu sebuah antarmuka (`ACC_INTERFACE`)
++   entry #isFinal   apakah kelas itu final (`ACC_FINAL`)
++   entry #synthetic   apakah kelas itu dihasilkan kompiler (`ACC_SYNTHETIC`)
++   entry #access   flag yang menentukan aksesibilitas: `#innerFlags` jika ada, jika tidak `#flags`
++   entry #visible   apakah kelas itu `public` atau `protected` menurut flag `#access`-nya
++   entry #supertypes   supertipe yang dinamai secara langsung, superkelas lebih dulu, lalu antarmuka
++       Urutan yang ditelusuri oleh resolusi JVM sendiri, dan urutan anggota warisan dikunci
++       oleh `ClasspathIndex#closure`.
++   entry #member   anggota dengan `Member#selector` tertentu, atau `Unset`
+
+@ 0 7 0 0f223e2abf2e13d417d5e733343937c7
++ entry .BytecodePalette   warna-warna yang dipakai untuk menampilkan listing bytecode
++     Sebuah `Palette` dalam sRGB yang, selain `background` dan `foreground` yang dimiliki setiap
++     palet, memiliki tiga warna: `bytecode`, untuk rujukan berkas sumber dan metode asal sebuah
++     instruksi yang dilinearisasi; `sourceCode`, untuk nomor baris; dan `outline`, untuk
++     bingkai kolom stack. Sebuah `BytecodePalette` harus berada dalam cakupan untuk menampilkan
++     `Bytecode`, `List[Bytecode.Frame]`, atau `List[Bytecode.Linearized]` sebagai `Teletype`;
++     pustaka ini tidak menyediakan default, sehingga sebuah program mendefinisikannya sendiri.
++     Warna opcode tidak ada di palet: warna itu berasal dari `Bytecode.Opcode#highlight`,
++     menurut biaya.

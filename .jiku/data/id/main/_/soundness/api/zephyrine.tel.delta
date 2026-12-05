@@ -1,0 +1,74 @@
+jiku 2 language
+
+@ 0 5 0 15dd5c2b8ac8ba3f0cd8232201ae0f36
++     entry .apply   pemisah atas sebuah urutan byte, sambil membangun tabel lompatannya
++     entry #bytes   byte-byte pemisah
++     entry #length   panjang pemisah dalam byte
++     entry #find   indeks tempat pemisah pertama kali dimulai sepenuhnya di dalam rentang `from` hingga `end`, atau `-1`
++   entry .Snapshot   salinan lokal parser atas buffer, posisi, dan ujung tulis sebuah kursor, sebagai inline trait
+
+@ 0 10 0 07cd36ae4090a1d30c537433a8be01c4
++         Parser yang cepat tidak membaca setiap elemen melalui kursor: ia menyimpan salinannya
++         sendiri atas referensi buffer (`cells`, sebuah `byte[]` atau `char[]` sungguhan), posisi
++         baca (`pos`) dan ujung tulis (`bufEnd`) dalam field biasa yang dipertahankan JIT di
++         register, dan menyinkronkan diri dengan kursor hanya pada titik pengisian ulang, mark,
++         slice, dan galat. `Snapshot[medium, operand]` adalah protokol itu dalam bentuk inline
++         trait: body-nya disalin ke setiap parser dengan `operand` disubstitusi, sehingga
++         `Snapshot[Data, Byte]` memberikan field `byte[]` dan `Snapshot[Text, Char]` field
++         `char[]` — spesialisasi yang tidak dapat diungkapkan oleh trait biasa. Parser adalah
++         receiver-nya (`this` adalah parser), ia tidak membutuhkan flag bahasa, dan kursor
++         dipegang sebagai `AnyRef` netral (`cursor0`) dengan accessor ber-view eksklusif, sehingga
++         parser dalam pool dapat mengarahkannya ulang pada setiap reset.
+
+@ 0 3 0 1a8021e5b5ee267a089d6ff7450b62d9
++   entry #rebuild   seperti `hold`, ditambah meminjamkan dua holding kosong, untuk apa yang disimpan sebuah blok sementara ia membuat ulang byte-byte nilai itu
++       Di samping sebuah berkas, keduanya berupa berkas, yang dihapus ketika blok berakhir; untuk
++       hal lain keduanya berada di heap.
+
+@ 0 8 0 0aafc09aa709a8fd06f10d8f0f114e23
++       Sebuah duct adalah state mutabel dengan satu pemilik (kompresor, atom parsial), sehingga ia
++       adalah kapabilitas yang ber-state: `step`, `flush` dan `close` adalah metode `update` yang
++       membutuhkan referensi eksklusif, sedangkan `translate`, `quantum` dan `regulation` adalah
++       kueri murni. Dua instans `Addressable`-nya adalah member biasa, `#input` dan `#output`,
++       bukan given, agar duct dengan medium yang sama tidak melihat dua instans yang ambigu.
++       Kernel yang membungkus API JDK berbasis offset (coder charset, cipher, kompresor)
++       memperlebar interval ber-brand kembali menjadi offset di batasnya melalui
++       `Region.borrow`/`Slate.borrow`, atau `unsafeRaw` di balik `Unsafe`.
+
+@ 0 1 0 09fae5abf46a14551d413a0c1e4fb1f9
++   entry .Progress   pasangan (dikonsumsi, dihasilkan) tanpa boxing yang dikembalikan `step`
+
+@ 0 30 0 0d78aef42f772c3d1cec4aaf08457fa2
++         `Long` opaque yang mengemas dua `Int`, sehingga sebuah langkah tidak mengalokasikan apa
++         pun: `Duct.Progress(consumed, produced)` membangunnya, dan `consumed` serta `produced`
++         membacanya kembali.
++     entry .apply   kemajuan sebanyak `consumed` elemen input dan `produced` elemen output
++     entry .consumed   berapa elemen input yang dikonsumsi langkah itu
++     entry .produced   berapa elemen output yang dihasilkan langkah itu
++   entry .feed   menjalankan duct atas sebuah nilai utuh, seolah-olah nilai itu satu-satunya region sebuah stream
++       `Duct.feed(value, duct)` menjalankan `step` atas penyimpanan nilai itu (backing-nya
++       langsung bila medium menyediakannya, atau satu salinan masuk bila tidak) sampai input
++       habis dikonsumsi, mengakumulasikan output ke dalam builder milik medium, lalu memanggil
++       `flush` dan `close` — padanan nilai utuh dari `stream.viaDuct(duct)`, tanpa endpoint, tanpa
++       perhitungan kredit, dan tanpa siklus pengisian ulang. Membutuhkan `Buffering`, untuk
++       jendela output. Begitulah `compress[Gzip]` dan `encode[Base64]` menjalankan kernel
++       streaming atas nilai yang sudah di tangan.
++   entry #input   instans `Addressable` milik medium operand
++   entry #output   instans `Addressable` milik medium hasil
++   entry #Transport   tipe permintaan di hilir
++   entry #Upstream   tipe permintaan yang disajikan ke hulu
++   entry #regulation   `Regulation` milik tipe permintaan di hilir
++   entry #translate   mengonversi permintaan dari hilir menjadi permintaan yang disajikan duct ini ke hulu
++   entry #quantum   ruang output minimum yang dibutuhkan `step` untuk menjamin kemajuan; `1` secara default
++       `2` untuk duct yang atom output terkecilnya dua elemen (enkoder hex, dekoder UTF-8 yang
++       mengeluarkan pasangan surrogate).
++   entry #sizing   jendela output yang dialokasikan driver streaming untuk duct ini; blok staging secara default
++       Duct yang kernelnya menanggung biaya tetap yang besar per panggilan (penyeberangan JNI)
++       dan yang memperbesar input-nya (dekompresi) menimpa ini dengan blok transfer, sehingga
++       biaya tetap itu teramortisasi atas output enam belas kali lebih banyak.
++   entry #step   mentransformasi rentang yang dapat dibaca dari region sumber ke dalam ruang yang dapat ditulisi pada slate target
++   entry #flush   mengeluarkan state terminal setelah hulu berakhir; dipanggil berulang kali sampai mengembalikan `0`
++       Default-nya mengembalikan `0`. Duct yang dapat menahan output yang belum terkirim melampaui
++       satu langkah (dekompresor) harus menimpanya: `0` yang pertama dianggap sebagai akhir
++       stream.
++   entry #close   melepaskan sumber daya duct, setelah pipeline selesai menggunakannya

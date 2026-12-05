@@ -1,0 +1,1745 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 104f03e30b3d2d45037e3b4668192a05
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0b581bc36db2c77001f3bd5d84c383ee
++ info   typeclass antarmuka yang disepakati pustaka-pustaka, sehingga masing-masing dapat menerima tipe milik yang lain tanpa bergantung padanya
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 05c7e78f6d38efd81b7e0f36f2194e11
++     _Anticipation_ memuat typeclass-typeclass kecil yang digunakan pustaka-pustaka Soundness,
++     dan pustaka di luarnya, untuk bertukar nilai tanpa saling bergantung. Pustaka yang membuka
++     berkas memerlukan *suatu* path, pustaka yang tidur memerlukan *suatu* durasi, dan pustaka
++     yang mengambil data memerlukan *suatu* URL; tidak satu pun dari mereka semestinya harus
++     memilih antara `Path` milik galilei, `java.nio.file.Path`, dan `java.io.File`, atau antara
++     `Instant` milik aviation, `java.time.Instant`, dan `Long`. Sebagai gantinya, masing-masing
++     meminta tipe yang `Abstractable across Paths to Text`, atau `Instantiable across Instants
++     from Long`, dan pustaka yang memiliki tipe konkret itulah yang menyediakan instansnya.
+
+@ 0 5 0 04bbb62b4daa1e1a062abc2eb7b22929
++     Typeclass-typeclass itu berada di sini, terpisah dari setiap implementasi, karena
++     dependensinya harus mengarah *ke dalam* sebuah modul bersama yang hampir kosong dari kedua
++     sisi. Jika `galilei` mendefinisikan typeclass path, pustaka yang menerima path akan
++     bergantung pada seluruh pustaka sistem berkas; jika pustaka itu yang mendefinisikannya,
++     `galilei` akan bergantung padanya. Di sini tidak ada yang bergantung pada yang lain:
++     keduanya bergantung pada `anticipation`, yang hampir tidak bergantung pada apa pun.
+
+@ 0 3 0 07ebb4e65a5a7f740aa2ce0d8383f781
++     Dua typeclass memikul sebagian besar lalu lintas, masing-masing diparameterisasi oleh sebuah
++     **domain**, yaitu tipe penanda sealed yang menamai konsep yang dipertukarkan (`Paths`,
++     `Urls`, `Instants`, `Durations`, `Uuids`, `Hostnames`, `EmailAddresses`, `IpAddresses`,
++     `HttpStreams`, …):
+
+@ 0 5 0 0957fa9e85b147741298f4a4955924d7
++     - `Abstractable across Domain to Result`: sebuah nilai menjadi representasi **generik**-nya,
++       `value.generic`: teks untuk path atau URL, nanodetik untuk durasi, milidetik epoch untuk
++       instan.
++     - `Instantiable across Domain from Origin`: representasi generik menjadi nilai bertipe
++       pilihan pemanggil, `target(origin)` di dalam metode dengan batasan
+
+% 0 1 0 17cb841d5cd6394610d1584bf8fb4009
+
+@ 0 4 0 10c34431858405da13ea6e5a5159fcee
++     Jadi, nilai bertipe milik satu pustaka dikonversi ke tipe milik pustaka lain dengan
++     mengabstraksikannya lalu menginstansiasi hasilnya, tanpa kedua pustaka saling mengetahui.
++     Bentuk generik path galilei adalah teksnya, `t"/home/work"`, dan teks itu menjadi
++     `java.nio.file.Path` atau `java.io.File` menurut antarmuka path yang diimpor:
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 168cb8cc01f481151bdc0b37a94d265a
+
+% 1 1 0 06034752de0ee1d41799e86e0ed57dcc
+
+% 2 1 0 0cb053cdb6feb551104f421e408050ad
+
+% 3 1 0 0fecd0800b17909f0b1510bbda3ee089
+
+% 0 1 0 04de6bb38568b12d1bf2c620e8f1d2a1
+
+% 2 1 0 09c53fb3c6d9ce7e0022f297a919d409
+
+% 3 1 0 0c84bd04aa7085b911fde78ba3899843
+
+% 4 1 0 1d4ae9b82077320311a485b46aa114fa
+
+% 6 1 0 0408596233c34168082c49c9140192d5
+
+% 0 1 0 1c1dca966ad30baf0cfeabbf3d92cf21
+
+% 0 1 0 03a60220cf0bf7ef0b9bebf0905fcef8
+
+% 1 1 0 14816b2a065e7998096d4e8d45b878c9
+
+% 2 1 0 1b9d637c8b98244f0b582f2682d64888
+
+% 3 1 0 1ba4dfddd23df10e13b2d60fd58bd8c9
+
+% 0 1 0 009347961a491aaa046c7a72f54131ab
+
+% 2 1 0 1a15157d635938cc10debb2f195d7131
+
+% 3 1 0 06907f182e312c4b09d4904f3ca1b164
+
+% 4 1 0 179ed5a321e56ac218230beb1c7565e2
+
+% 6 1 0 09d293e573825b2b16577b2f01399dbb
+
+% 0 1 0 07b5027d1eb81e0200cb1718da6f41ff
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 15 0 1a6cc48960a755ad1d3ff1364b4501e8
++     Instans milik tipe Soundness berada di objek pendampingnya (`Path.generic`,
++     `Url.abstractable`, `Instant.generic`), sehingga tidak memerlukan impor. Namun metode dengan
++     batasan `[target: Instantiable across Paths from Text]` tidak menyebut tipe konkret yang
++     objek pendampingnya dapat ditelusuri, dan tipe Java tidak memiliki objek pendamping yang
++     dapat ditulisi Soundness, sehingga instans yang *memilih* sebuah representasi ditawarkan
++     dalam **paket pilihan**, satu per domain, dan diimpor berdasarkan nama: `pathInterfaces`,
++     `urlInterfaces`, `instantInterfaces`, `durationInterfaces`, `uuidInterfaces`,
++     `hostnameInterfaces`, `emailAddressInterfaces`, dan `ipAddressInterfaces`. Setiap paket
++     dideklarasikan di `anticipation` oleh pustaka yang memiliki tipe yang ditawarkannya:
++     diuretic menyumbangkan tipe-tipe Java (`javaNioPath`, `javaTimeInstant`, …), aviation
++     menyumbangkan `Instant` dan `Quantity`-nya, galilei dan serpentine menyumbangkan
++     representatif path, inimitable menyumbangkan `Uuid`, dan urticose menyumbangkan tipe URL dan
++     jaringannya. Nama-namanya mengikuti kata-kata provenans yang berlaku: tipe Java mempertahankan
++     nama path tipenya (`javaNioPath`, `javaUtilDate`), dan tipe milik Soundness sendiri adalah
++     `soundness…` (`soundnessUrl`, `soundnessUuid`). Given-given itu diimpor berdasarkan nama,
++     karena `import pkg.*` tidak mengimpor given: `import pathInterfaces.javaNioPath`.
+
+@ 0 3 0 14a846823285f9e00fc54aea80d67e98
++     `Long` polos tidak dapat menyatakan apakah ia menghitung nanodetik atau milidetik, sehingga
++     tidak memiliki instans yang bebas satuan: `abstractables` dan `instantiables` memuat satu
++     given per satuan, dinamai menurut satuannya, dan sebuah berkas mengimpor tepat satu
++     pembacaan durasi.
+
+@ 0 7 0 06949f528373a45311b36fb61a8b4a55
++     Bagian lain modul ini adalah gagasan yang sama yang diterapkan pada konsep lain: `Text`
++     itu sendiri (string opaque yang dibagi oleh setiap pustaka), `Data` untuk byte, `Encodable`
++     untuk pengodean ke format bernama, `Loggable`/`LogSink`/`Transcribable` untuk logging tanpa
++     runtime logging, `Printable` dan `Termcap` untuk rendering terminal, `Chromatic`, `Chroma`,
++     dan `Channel` piksel untuk warna, `Graphical` untuk gambar, `Focusable` untuk locator
++     browser, `Nominable` untuk nama, `Textualizable` untuk konversi teks, dan `Durable` untuk
++     kapabilitas yang aman dibagi antar-thread.
+
+@ 0 7 0 1b88ae07a86f64f61eb089a34984e131
++     Pustaka ini dipecah menjadi banyak komponen kecil yang netral platform, sehingga sebuah
++     pustaka hanya bergantung pada konsep yang dipertukarkannya: `anticipation.generic`
++     (`Abstractable`, `Instantiable`, `Representative`), `text`, `opaque`, `codec`, `color`,
++     `gfx`, `focus`, `http`, `log`, `net`, `path`, `print`, `time`, `url`, dan `uuid`. Semuanya
++     diekspor ke payung `soundness` kecuali `Channel`, yang bentrok dengan milik pustaka lain dan
++     dijangkau sebagai `anticipation.Channel`; paket-paket pilihan bergabung dengan blok-blok
++     payung yang bernama sama.
+
+% 0 1 0 0ea153813f892a56128abb4510f5b068
+
+% 0 1 0 019b2165bca4bb8e1a80a35be8bdab0f
+
+% 0 1 0 0eae5ae19c2bddf00eeb65a4a54b248e
+
+% 0 1 0 1cb99be0c6364ae90bcaca8d0f0393d0
+
+% 0 1 0 0096fefc9cb1ad13188f4a7db63833ac
+
+% 0 1 0 17ab5b84ea3244ad108c0b15ead1e019
+
+@ 0 1 0 0d0587df130cc7b70d41a238281b7f49
++ entry .Abstractable   typeclass yang mengubah sebuah nilai menjadi representasi generik suatu domain
+
+% 1 1 0 04f6e6f6dfbc837614e275e80a245190
+
+@ 0 6 0 1beaac013a01fc2b1466bca2698bc342
++       `value is Abstractable across Domain to Result` menyatakan bahwa `value` dapat direduksi
++       menjadi `Result`, representasi yang disepakati setiap pustaka untuk `Domain`: `Text`
++       untuk `Paths` dan `Urls`, `Long` berisi nanodetik untuk `Durations`, `Long` berisi
++       milidetik sejak epoch untuk `Instants`, `HttpStreams.Content` untuk `HttpStreams`.
++       Pustaka yang *mengonsumsi* path, durasi, atau URL membatasi parameternya dengannya dan
++       memanggil `#generic`, sehingga menerima tipe apa pun yang memiliki instans tanpa
++       bergantung pada satu pun dari tipe-tipe itu.
+
+% 2 1 0 0aaac7607d66e650032d0620ef2518d3
+
+% 3 1 0 0c04ad7688d57438113251aba7e398c0
+
+% 0 1 0 18e8a255184a4eb50c81631eab224793
+
+% 0 1 0 17137a92cbb1b471104a7b9b8499ef59
+
+% 1 1 0 022dabb688d7f73b01bf6f9857698759
+
+@ 0 5 0 07d40850f52f914017df9eb69f1a807f
++       Instans berada di objek pendamping tipe yang diabstraksikan (`Path.generic`,
++       `Url.abstractable`, `Moment.generic`), sehingga ditemukan tanpa impor; instans untuk tipe
++       Java ditawarkan dalam paket pilihan seperti `pathInterfaces` atau `instantInterfaces`.
++       Durasi atau instan berupa `Long` polos hanya memiliki instans di `abstractables`, satu
++       per satuan, yang diimpor berdasarkan nama.
+
+@ 0 1 0 0276ffc7e957b6350a4988f042564497
++       `Abstractable` adalah typeclass murni: sebuah instans tidak meng-capture apa pun.
+
+% 0 1 0 0e2b0002c825fc571c88fc8893fbf3b9
+
+% 1 1 0 15d71a9310f7067e1f241b59d86eed9a
+
+@ 0 8 0 110deabe5b1001f705a2544f97e0c3fe
++   entry #genericize   mereduksi sebuah nilai menjadi representasi generiknya
++       Metode yang diimplementasikan oleh instans; `#generic` adalah ekstensi yang ditulis
++       pemanggil.
++   entry #generic   representasi generik sebuah nilai: `value.generic`
++       Ekstensi pada tipe yang diabstraksikan. `path.generic` adalah path sebagai teks,
++       `duration.generic` adalah nanodetiknya, `instant.generic` adalah milidetik epoch-nya.
++   entry #contramap   instans untuk tipe lain, dengan terlebih dahulu memetakannya ke tipe ini
++       `abstractable.contramap[Wrapper](_.inner)` mengabstraksikan `Wrapper` melintasi domain
++       yang sama ke hasil yang sama. Fungsinya harus murni.
+
+@ 0 1 0 1f325206493606650c4d04bc2e7ba9b0
++ entry .Instantiable   typeclass yang membangun nilai dari representasi generik suatu domain
+
+% 1 1 0 17ad1fb41d1c58900269ae4ee4eeaf84
+
+@ 0 4 0 0e6e7bcd6c3ab9ff1139c5c05df6a3a3
++       `target is Instantiable across Domain from Origin` menyatakan bahwa `target` dapat dibuat
++       dari `Origin`, representasi yang disepakati setiap pustaka untuk `Domain`. Pustaka yang
++       *menghasilkan* path, instan, atau URL membatasi tipe hasilnya dengannya, sehingga
++       pemanggil memilih tipe yang diterimanya:
+
+% 2 1 0 174e3ef59f501d1c1f8d9ea0753a844a
+
+% 3 1 0 0681c5ef441611531dfe27f1418efebb
+
+% 2 1 0 0496f50e3fbf8fe30e289447299b8435
+
+% 1 1 0 1fc71762b371549e1d298e6a1bf8d4da
+
+@ 0 7 0 129c34de89d92b5805478ef7c0ba1db0
++       Nama context bound itu sendiri adalah instansnya, sehingga `path(text)` menerapkannya.
++       Instans untuk tipe Soundness berada di objek pendampingnya; tetapi di mana batasan sebuah
++       metode tidak menyebut tipe konkret, pilihan representasi dibuat dengan mengimpor instans
++       berdasarkan nama dari paket pilihan, seperti yang dilakukan `import
++       pathInterfaces.javaNioPath` atau `import urlInterfaces.soundnessUrl`. Instans yang
++       mengurai (`Uuid`, `Hostname`, `HttpUrl`) memerlukan `Tactic` untuk galatnya dan
++       meng-capture-nya, itulah sebabnya `Instantiable` adalah typeclass terlacak, bukan
++       typeclass murni.
+
+% 0 1 0 1b31321e4b0a6b1f14931471bc33f912
+
+% 1 1 0 1e65862d9cfccc4e05662bcfb8f148ab
+
+% 1 1 0 03d1d36cc8cd558f15416b01112d29b6
+
+@ 0 6 0 042c94b414c870d91ac99fcc4ecf11ca
++   entry #apply   membangun nilai dari representasi generiknya
++   entry #instantiate   membangun nilai dari representasi generiknya: `origin.instantiate`
++       Ekstensi pada tipe asal, tersedia di mana tepat satu instans yang berlaku berada dalam
++       cakupan; jika ada beberapa, terapkan instansnya (`#apply`) sebagai gantinya.
++   entry #map   instans untuk tipe lain, dengan memetakan setiap nilai yang dibangun instans ini
++       Hasilnya meng-capture instans ini dan fungsinya.
+
+@ 0 1 0 182a48c624b34143036274b03cbff48f
++ entry .Representative   bukti bahwa sebuah tipe boleh mewakili suatu domain, seperti tipe path untuk `Paths`
+
+% 1 1 0 071e0f8a5888b2bf15155b268c072022
+
+@ 0 6 0 06e65c316a5f1be003c5d2aafbe6c6e1
++       `path is Representative of Paths` menandai sebuah tipe sebagai representasi yang dapat
++       diterima untuk suatu domain di mana API harus menyebut tipe yang diinginkan pemanggil
++       tanpa mengonversi apa pun terlebih dahulu: `workingDirectory[path: Representative of
++       Paths]` dan `temporaryDirectory[path: Representative of Paths]` di ambience hanya
++       menerima tipe yang memiliki bukti ini, lalu menginstansiasinya melalui `Paths.Resolver`.
++       Ini adalah penanda sealed tanpa anggota, yang instans-instansnya di-erase (`inline given
++       … = !!`) dan tidak memakan biaya apa pun.
+
+% 2 1 0 1f0528eeddbc98a4056ee41375c49f5e
+
+% 3 1 0 08e4f8d78d14187b01bde6453028ece7
+
+% 4 1 0 1f42b8a6c0c685701ef2178a08957b35
+
+% 0 1 0 1cf4664307464f100bbb951c649b1048
+
+% 0 1 0 10ae369a1d08d6a100b85ddc17d77337
+
+% 0 1 0 104da591fb4564b705450a16d2e3b343
+
+% 1 1 0 0090b244b50385a40c08dc1e378e0812
+
+@ 0 4 0 0998b73a421528ac1df97a8d3e094aff
++       Path platform milik galilei (`Path on Linux`, `Path on Windows`, `Path on MacOs`, `Path
++       on Local`, `Path on Posix`) membawa buktinya di objek pendamping platformnya dan di
++       `pathInterfaces`; serpentine menjadikan `Text` sebuah representatif
++       (`pathInterfaces.textPath`), dan diuretic menjadikan `java.nio.file.Path` dan
++       `java.io.File` representatif.
+
+% 1 1 0 0757e7d0115a8392054028265d7bd129
+
+% 1 1 0 175820392533a57705f20165e57045b4
+
+@ 0 1 0 0098f007f68ad7b605ae460dd6ec3636
++ entry .Paths   domain path sistem berkas, yang representasi generiknya adalah teks
+
+% 1 1 0 16239823b8475733079e0dc25825f04a
+
+@ 0 6 0 09d1963f95d8190608a6e77b257688f1
++       Penanda sealed yang menamai konsep path, digunakan sebagai `Domain` dari `Abstractable`,
++       `Instantiable`, dan `Representative`. Bentuk generik sebuah path adalah teksnya, seperti
++       yang ditulis sistem berkas: `path is Abstractable across Paths to Text` membaca path
++       bertipe apa pun, dan `path is Instantiable across Paths from Text` membuatnya. Asal
++       kedua, `Paths.Trusted`, menandai teks yang berasal dari sistem operasi sehingga tidak
++       memerlukan validasi.
+
+% 2 1 0 14f9b1103f8a921202e2a4bc55f9b228
+
+% 3 1 0 1a8c9057a51675631f9e1b44d102ac24
+
+% 0 1 0 0a734de4ff3ca96607c69565bb660cdf
+
+% 1 1 0 0edad6a9509119c40e18530ec664554a
+
+@ 0 2 0 1ef2533a937df4811de5f67f79e7b7ce
++       Instans: `Path` milik galilei dan serpentine di objek pendampingnya; `java.nio.file.Path`
++       dan `java.io.File` di `pathInterfaces`, dari diuretic.
+
+% 1 1 0 1615285336b60fcf05f769a6da69e922
+
+% 1 1 0 1e9a333349c2b50f059d09c29d2c6152
+
+@ 0 1 0 0f5b7e8ef5f7804f1765a1454da6c0cc
++   entry .Trusted   teks path yang diketahui valid, seperti direktori yang dilaporkan sistem operasi
+
+% 1 1 0 1c1cca5062c700e216c99f32cdb44b2e
+
+@ 0 6 0 18ff8253952e088b038eba12f30c48a8
++         Asal `Instantiable` yang berbeda dari `Text` biasa: tipe path yang `Instantiable
++         across Paths from Paths.Trusted` dapat dibuat darinya tanpa validasi (dan tanpa
++         `Tactic`) yang diperlukan untuk menginstansiasi dari teks yang tidak tepercaya.
++         `Path` milik serpentine memiliki instans semacam itu; `Paths.Resolver` mengutamakannya.
++     entry #text   teks path tepercaya
++   entry .Resolver   me-resolve teks sebuah direktori menjadi tipe path yang diminta, dengan mengutamakan instansiasi tepercaya
+
+% 1 1 0 136b5546990a182005da1feefdde9367
+
+@ 0 10 0 115f0a0432ec1d650ab891e30701f99c
++         Nilai kontekstual di balik `workingDirectory` dan `temporaryDirectory` milik ambience:
++         diberi teks direktori yang dilaporkan sistem operasi, `resolver(text)` membangun tipe
++         path pilihan pemanggil. Instans `.trusted` di objek pendampingnya, melalui
++         `Instantiable across Paths from Trusted`, mengungguli instans cadangan `fromText` yang
++         diwarisi dari `Resolver2`, yang menginstansiasi dari `Text` biasa. Pilihan itu dibuat
++         oleh pencarian implisit biasa, bukan oleh `summonFrom` inline, sehingga tetap berfungsi
++         ketika kode pemanggil diekspansi di dalam quote ber-staging.
++     entry .trusted   me-resolve melalui instans `Instantiable across Paths from Trusted` milik tipe path
++     entry #apply   path untuk teks sebuah direktori
++   entry .Resolver2   induk berprioritas lebih rendah dari objek pendamping `Paths.Resolver`
+
+% 0 1 0 1d67946842fbefea114a1c07674d3027
+
+% 1 1 0 02a2f799681a6c9808fd96975d2255e2
+
+@ 0 3 0 01e97701d2d9b094055942b6c8d3eb8b
++         Memuat resolver cadangan, sehingga resolver tepercaya di objek pendamping
++         `Paths.Resolver` diutamakan di mana keduanya berlaku.
++     entry #fromText   me-resolve melalui instans `Instantiable across Paths from Text` milik tipe path
+
+@ 0 1 0 0a093c6867ce545e060d9ff7c79b10f6
++ entry .Nominable   typeclass yang memberikan nama sebuah nilai sebagai teks, seperti segmen terakhir sebuah path
+
+% 1 1 0 135e540f20d9d57a1bc628e40316936d
+
+@ 0 4 0 03d57b517eba0d430663fe1c70fc104c
++       `value is Nominable` menyediakan `#name`: untuk `Path` serpentine, segmen terakhir dari
++       turunannya, atau akarnya jika tidak ada. Pustaka yang menampilkan atau mengurutkan
++       berdasarkan nama meminta `Nominable`, bukan tipe path tertentu. Ini adalah typeclass
++       murni.
++   entry #name   nama nilai itu
+
+@ 0 1 0 045b44fbf8aa985d0dfec6b8a8e58f5a
++ entry .Urls   domain URL, yang representasi generiknya adalah teks
+
+% 1 1 0 0ae4386d699a5e29124b3c489435ca71
+
+@ 0 5 0 0935cf876189a63311cee628e9a4bc39
++       Penanda sealed yang menamai konsep URL. `url is Abstractable across Urls to Text` membaca
++       URL bertipe apa pun sebagai teks, dan `url is Instantiable across Urls from Text`
++       membuatnya. `HttpUrl` milik urticose memiliki keduanya di objek pendampingnya, dan
++       instansiasinya juga ditawarkan berdasarkan nama sebagai `urlInterfaces.soundnessUrl`;
++       `java.net.URL` adalah `urlInterfaces.javaNetUrl`, dari diuretic.
+
+% 0 1 0 1239d8c416dc753117c18d4544a7b78a
+
+@ 0 1 0 06bdd0f2310987701d510803b8daafd1
++ entry .Instants   domain titik waktu, yang representasi generiknya adalah milidetik epoch
+
+% 1 1 0 099432710f55b2221cfd3a01963155d3
+
+@ 0 4 0 1c66f8bf0c748fe01d97e864a3360c44
++       Penanda sealed yang menamai konsep instan. Bentuk generiknya adalah `Long` berisi
++       **milidetik** sejak epoch Unix: `instant is Abstractable across Instants to Long` dan
++       `instant is Instantiable across Instants from Long`. Pustaka yang menjadwalkan atau
++       membubuhkan cap waktu meminta salah satunya, bukan `Instant` milik aviation atau
++       `java.time`.
+
+% 2 1 0 10b01e1f14ce62740e73598b1888c854
+
+% 3 1 0 0982032437df38980e2a91f20185406d
+
+% 4 1 0 1147547e7b1009bd08446ea2629d498f
+
+% 0 1 0 1f985c8b19433f7c1c3a0405811ad5d0
+
+% 0 1 0 05e31293d65641a30879e316b7614dc3
+
+% 0 1 0 065fa0d1a5cfb31616ace25295cc2f05
+
+% 1 1 0 02b8abc11f7da46a19ecf214650ae97d
+
+@ 0 5 0 0b5efbcaab79f49618b7fe3201f37df0
++       Instans: `Instant` dan `Moment` milik aviation di objek pendampingnya, dan berdasarkan nama
++       di `instantInterfaces`; `java.time.Instant`, `java.util.Date`, dan `Long` mentah di
++       `instantInterfaces`, dari diuretic; `Long` polos di `abstractables` dan `instantiables`
++       sebagai `epochMillisecondsAbstractable` dan `epochMillisecondsInstantiable`. Perhatikan
++       asimetrinya dengan `Durations`, yang `Long`-nya menghitung nanodetik.
+
+% 0 1 0 1a258d977e2ca21610b0b963fb32ab23
+
+% 1 1 0 032b996083cdef5307ee12aacede193a
+
+@ 0 1 0 197662021fd5a708199c044862c7b907
++ entry .Durations   domain rentang waktu, yang representasi generiknya adalah nanodetik
+
+% 1 1 0 162c0700e347c1e2039aff0b05383726
+
+@ 0 5 0 13133c295dba1194028cc56deea87e80
++       Penanda sealed yang menamai konsep durasi. Bentuk generiknya adalah `Long` berisi
++       **nanodetik**: `duration is Abstractable across Durations to Long` dan `duration is
++       Instantiable across Durations from Long`. `sleep` dan `snooze` milik parasite, dan setiap
++       timeout di Soundness, menerima tipe apa pun yang memiliki instans, sehingga `Timespan`
++       aviation, `Quantity[Seconds[1]]` quantitative, dan `Long` polos dalam satuan yang dipilih
++       semuanya dapat dipakai.
+
+% 2 1 0 066990e45a8b309b181d8934fb439135
+
+% 3 1 0 1a17b4b6ceae0e4b131ac17285ccbcf8
+
+% 4 1 0 0322828e2c965ce5022bb1f583ed807c
+
+% 0 1 0 0a63c2b8c7a8226f1ad4e7c7dd037945
+
+% 0 1 0 077382325cdd0b590fdd6daa0a96745d
+
+% 0 1 0 029b06ac264e5e27022d134ff61fe296
+
+% 1 1 0 00221f099fadd1070e10bd6ff057f3a1
+
+@ 0 5 0 035c22f359ba8b9e017b66d57ba3d5b5
++       `Long` polos tidak memiliki satuan, sehingga ia hanya memiliki instans melalui impor, satu
++       per satuan, dan ketiganya berbagi tipe, sehingga tepat satu yang boleh diimpor ke sebuah
++       berkas. Instans: `Timespan` dan `Quantity` milik aviation di objek pendampingnya, dan
++       berdasarkan nama sebagai `durationInterfaces.aviationDuration`; `Long` nanodetik mentah
++       sebagai `durationInterfaces.javaLongDuration`, dari diuretic.
+
+% 1 1 0 1b3f9dfe2de9fd5011f051b80a5e9175
+
+% 0 1 0 131f1b58cc929b820db0620c4a068f03
+
+@ 0 6 0 1ba35022842cc5410b34f366c78d1b52
++   entry .ms   mengonversi antara nanodetik dan milidetik, secara inline
++       Dua overload: `ms(long: Long): Double` menskalakan `Long` naik sejuta kali, dan
++       `ms(double: Double): Long` menskalakan `Double` turun sejuta kali, dengan pemotongan.
++       Perhatikan bahwa arahnya ditentukan oleh tipe argumen, bukan oleh namanya.
++   entry .ns   mengonversi antara jumlah nanodetik berupa `Long` dan berupa `Double`, secara inline
++       `ns(long: Long): Double` melebarkan; `ns(double: Double): Long` memotong.
+
+@ 0 3 0 02c8d91084128666082356872fa45f65
++ entry .Dates   domain tanggal kalender, sebagai penanda untuk `Abstractable` dan `Instantiable`
++     Penanda sealed yang menamai konsep tanggal, tanpa representasi generik tetap miliknya
++     sendiri: sebuah instans menyatakan tipe `Result` atau `Origin`-nya.
+
+@ 0 3 0 07c2498af6fb5f101a2f834bc69dc659
++ entry .Times   domain waktu dalam sehari, sebagai penanda untuk `Abstractable` dan `Instantiable`
++     Penanda sealed yang menamai konsep waktu dalam sehari, tanpa representasi generik tetap
++     miliknya sendiri: sebuah instans menyatakan tipe `Result` atau `Origin`-nya.
+
+@ 0 5 0 1d14c56fbba9ae5d105fdd2308f335c5
++ entry .Uuids   domain UUID, yang representasi generiknya adalah teks
++     Penanda sealed yang menamai konsep UUID. `uuid is Instantiable across Uuids from Text`
++     mengurainya; `Uuid` milik inimitable ditawarkan berdasarkan nama sebagai
++     `uuidInterfaces.soundnessUuid`, sehingga sebuah pustaka dapat menerima UUID tanpa
++     bergantung pada inimitable.
+
+@ 0 4 0 0900cf469f86047f024dd268bbfd35b8
++ entry .EmailAddresses   domain alamat email, yang representasi generiknya adalah teks
++     Penanda sealed yang menamai konsep alamat email. `EmailAddress` milik urticose adalah
++     `Instantiable across EmailAddresses from Text` melalui given
++     `emailAddressInterfaces.soundnessEmailAddress`, yang diimpor berdasarkan nama.
+
+@ 0 4 0 16f61d8353bfdb2c0fe95073762dd642
++ entry .Hostnames   domain nama host, yang representasi generiknya adalah teks
++     Penanda sealed yang menamai konsep nama host. `Hostname` milik urticose adalah
++     `Instantiable across Hostnames from Text` melalui given
++     `hostnameInterfaces.soundnessHostname`, yang diimpor berdasarkan nama.
+
+@ 0 5 0 03f6946566005a23186db21ac7b6dd74
++ entry .IpAddresses   domain alamat IP, yang representasi generiknya adalah teks
++     Penanda sealed yang menamai konsep alamat IP. `Ipv4` dan `Ipv6` milik urticose adalah
++     `Instantiable across IpAddresses from Text` melalui given
++     `ipAddressInterfaces.soundnessIpv4` dan `ipAddressInterfaces.soundnessIpv6`, yang diimpor
++     berdasarkan nama.
+
+@ 0 5 0 01fc6dfea91fd67b084dcfd4232b0ca2
++ entry .HttpRequests   domain body permintaan HTTP, sebagai penanda untuk `Instantiable`
++     Penanda sealed yang menamai apa yang diterima server HTTP. telekinesis dapat mendekode
++     body permintaan sebagai `content` apa pun yang `Instantiable across HttpRequests from
++     Text`, dan pustaka codec (jacinta, xylophone, ypsiloid) menyediakan instans semacam itu
++     untuk tipe-tipe mereka sendiri, sehingga tidak ada sisi yang bergantung pada sisi lain.
+
+@ 0 1 0 04b7d305966a83491a75afe01f15f268
++ entry .HttpStreams   domain body pesan HTTP, dengan protokol pull minimal untuk byte-bytenya
+
+% 1 1 0 10bcae0587e0e5f6006fc977e8d1fdaf
+
+@ 0 5 0 0bec0eff11ce18aa1acd1ec3d033397c
++       Penanda sealed yang menamai apa yang dikirim sebagai body HTTP. Tipe yang `Abstractable
++       across HttpStreams to HttpStreams.Content` dapat di-post oleh klien telekinesis atau
++       disajikan oleh server-nya: `Content` adalah tipe media yang dipasangkan dengan `Body`.
++       `Json` milik jacinta, `Xml` milik xylophone, dan codec-codec biner menyediakan instans di
++       objek pendampingnya masing-masing.
+
+% 2 1 0 04755881df680a5f13ff8f932273f94e
+
+% 3 1 0 0698a40b08bf9a001c67222f84581748
+
+% 0 1 0 0bedc855f17376461c07fc5de8e037f4
+
+% 0 1 0 17b8e6705c33e0fa17e9c86d655a64b5
+
+% 1 1 0 0cea11b6acf7cb2b0ae888133cf46d11
+
+@ 0 2 0 1910e573e995e5031b5e390c71fc7917
++       Protokol `Body` sengaja dibuat bebas dependensi, sehingga pustaka-pustaka di bawah
++       turbulence dapat menghasilkannya; stream turbulence beradaptasi ke dan darinya.
+
+% 0 1 0 0fd32faa29fea94c1c22bc9290168da7
+
+@ 0 1 0 19ccce952aff16e31a8074c8e7f7ea23
++   entry .Body   sumber byte body yang digerakkan oleh permintaan, ditarik satu chunk terbatas setiap kali
+
+% 1 1 0 0b4fb22ee1148f4c1eb8f1facba6884b
+
+@ 0 10 0 1f6072508a0343951611f585ecf47ccc
++         Sebuah `Body` dimintai byte-bytenya dengan `#next(limit)`, yang mengembalikan paling
++         banyak `limit` byte sebagai satu chunk, atau `null` di akhir stream, dan dapat
++         memblokir sampai input tersedia.
++     entry .empty   body tanpa byte
++     entry .apply   body dari nilai `Data` utuh, iterator chunk, atau `Chain` chunk
++         Dari nilai `Data`, byte dikirimkan dalam irisan berukuran paling banyak `limit` byte.
++         Dari iterator stdlib atau `Chain` chunk yang lazy, setiap panggilan mengirimkan chunk
++         berikutnya secara utuh, sehingga `limit` tidak membatasi ukurannya; body dari iterator
++         meng-capture iterator itu.
++     entry #next   chunk berikutnya berukuran paling banyak `limit` byte, atau `null` di akhir body
++   entry .Content   body beserta tipe medianya: `(Text, HttpStreams.Body)`
+
+@ 0 1 0 1c5f7d9fe5adea3b0d14bbfb507b8ffc
++ entry .abstractables   pembacaan `Long` polos sebagai durasi atau instan, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 1c1e3d09786d63930fdfadd97c784e04
+
+@ 0 4 0 0ea3f084817b8999134692ec43669c6b
++       `Long` tidak dapat menyatakan apakah ia menghitung nanodetik, mikrodetik, milidetik, atau
++       milidetik sejak epoch, sehingga `import soundness.*` sama sekali tidak memberinya
++       pembacaan, dan metode yang menerima `Abstractable across Durations` atau `across
++       Instants` apa pun menolak `Long` polos sampai sebuah satuan dipilih dengan mengimpor
++       salah satu dari berikut ini berdasarkan nama:
+
+% 2 1 0 127e790fce70e4cb08d07448f50cdaec
+
+% 3 1 0 0f33f532c18c91911cdb6698dff47bf0
+
+% 4 1 0 1bab402d48e6fd8517e26b83fa4f9b38
+
+% 0 1 0 1dfe7bdbf2cbdaea1da06ac1ccaab8bd
+
+% 0 1 0 147c7520afeb9607084d381f41b71a23
+
+% 1 1 0 161792fc554a8857089408a53b0b0b27
+
+@ 0 4 0 0f8fcb77e804a0c90f37a2b202856687
++       Ketiga given durasi berbagi tipe, sehingga tepat satu yang boleh diimpor ke sebuah berkas;
++       mengimpor pembacaan durasi bersama `epochMillisecondsAbstractable` membuat `Long` yang
++       diteruskan di tempat yang menerima keduanya menjadi ambigu. `instantiables` mencerminkan
++       keempatnya dalam arah sebaliknya.
+
+% 1 1 0 01e847f219e484980e91b0e518fa1a72
+
+% 1 1 0 190e7ffe181d97341df39c133ba728c5
+
+@ 0 4 0 05d7fae2f712b5cd1829098bdddcef34
++   entry .nanosecondsAbstractable   membaca durasi `Long` sebagai nanodetik, yaitu representasi generik itu sendiri
++   entry .microsecondsAbstractable   membaca durasi `Long` sebagai mikrodetik, dengan mengalikan seribu
++   entry .millisecondsAbstractable   membaca durasi `Long` sebagai milidetik, dengan mengalikan sejuta
++   entry .epochMillisecondsAbstractable   membaca instan `Long` sebagai milidetik sejak epoch, yaitu representasi generiknya
+
+@ 0 1 0 0436d2b0a4948edb1c9ab92c1a57729c
++ entry .instantiables   cara-cara menerima durasi atau instan sebagai `Long` polos, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 0b8de2dda783b03516f01081f53b41ae
+
+@ 0 3 0 00e3e87fa7dd93aa01c5ae61253fc0b6
++       Padanan `Instantiable` dari `abstractables`: bila salah satunya diimpor, metode yang
++       mengembalikan `Instantiable across Durations from Long` apa pun (atau `across Instants`)
++       dapat mengembalikan `Long` dalam satuan yang dipilih. Konversi ke satuan yang lebih kasar
++       memotong nilainya.
+
+% 2 1 0 1103feede49ba1a615b8caf0e04fd94f
+
+% 3 1 0 1b4d1974d0e31d8c0b16d0263069ef9c
+
+% 0 1 0 081d6c21fcfcb9e314a7906e99ef4149
+
+% 0 1 0 07a7617a416581690ea8cbd99e8a9e90
+
+% 0 1 0 1de7a76c5e450163079bf6076073c04c
+
+% 0 1 0 0d64e3bfe31e78f7083e47cae8e87827
+
+% 1 1 0 0c2386b841a2465c1774321d50ede244
+
+@ 0 2 0 1308c1b1bf67c41102c2a9184f263913
++       Seperti pada `abstractables`, ketiga given durasi berbagi tipe dan hanya satu yang boleh
++       berada dalam cakupan.
+
+% 1 1 0 0c22496b3df8d36f1b43c7d60aac1321
+
+@ 0 4 0 050617bd74d6b1450565d140464a1d24
++   entry .nanosecondsInstantiable   memberikan durasi sebagai `Long` berisi nanodetik, tanpa perubahan
++   entry .microsecondsInstantiable   memberikan durasi sebagai `Long` berisi mikrodetik, dengan membagi seribu
++   entry .millisecondsInstantiable   memberikan durasi sebagai `Long` berisi milidetik, dengan membagi sejuta
++   entry .epochMillisecondsInstantiable   memberikan instan sebagai `Long` berisi milidetik sejak epoch, tanpa perubahan
+
+@ 0 1 0 091e19211128e6ff1acc94068f4802ce
++ entry .pathInterfaces   tipe-tipe path yang dapat dikembalikan API penghasil path, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 1607bc7a9bd792b10e7c00e822934300
+
+@ 0 4 0 1737971510f7b93d12a330502fab61d0
++       Metode yang mengembalikan `[path: Instantiable across Paths from Text]`, atau yang
++       meminta `[path: Representative of Paths]`, membiarkan pemanggilnya memilih tipe path;
++       untuk tipe tanpa objek pendamping yang dapat ditelusuri, pilihan dibuat dengan mengimpor
++       salah satu given ini berdasarkan nama, karena `import pathInterfaces.*` tidak mengimpor
++       given.
+
+% 2 1 0 002317ab85dc6a1c1cd63335569ac61e
+
+% 3 1 0 0d617ca3b30e0a50127c28cad449376f
+
+% 0 1 0 1dc3da7c008fb4f117e2428d65bc9dea
+
+% 2 1 0 1a7191ec1956d476027634f2bfee8794
+
+% 0 1 0 1d273d6594c2847c05407937bf266aea
+
+% 1 1 0 1c8a24414e6a2efd1945ac46ee626cd0
+
+@ 0 2 0 0f932e129d4095410e3dd5eeca23385e
++       Paket ini dirakit dari tiga pustaka: diuretic mendeklarasikan `javaNioPath` dan
++       `javaIoFile`, galilei mendeklarasikan representatif path platform, dan serpentine
++       mendeklarasikan `textPath`.
+
+% 1 1 0 1064634d2eac59d508931eec7bd96363
+
+% 1 1 0 056f7c1e24add6551c4e1c8cd4833695
+
+@ 0 21 0 0240066c0919be980a3711d5e798a92c
++   entry .javaNioPath   `java.nio.file.Path` sebagai path, diabstraksikan ke dan diinstansiasi dari teksnya (diuretic)
++       Sekaligus `Abstractable across Paths to Text` dan `Instantiable across Paths from Text`,
++       sebagai objek `diuretic.JavaNioPath`. Abstraksi memberikan bentuk absolut path itu;
++       `java.nio.file.Path` relatif di-resolve terhadap direktori kerja JVM. Hanya JVM.
++   entry .javaIoFile   `java.io.File` sebagai path, diabstraksikan ke dan diinstansiasi dari teksnya (diuretic)
++       Sekaligus `Abstractable across Paths to Text` dan `Instantiable across Paths from Text`,
++       sebagai objek `diuretic.JavaIoFile`; abstraksi memberikan path absolut berkas itu.
++   entry .pathOnLinux   `Path on Linux` sebagai `Representative of Paths` (galilei)
++       Bukti yang di-erase; given yang sama berada di objek pendamping `Linux`, tempat ia
++       ditemukan tanpa impor.
++   entry .pathOnWindows   `Path on Windows` sebagai `Representative of Paths` (galilei)
++       Bukti yang di-erase; given yang sama berada di objek pendamping `Windows`.
++   entry .pathOnMacOs   `Path on MacOs` sebagai `Representative of Paths` (galilei)
++       Bukti yang di-erase; given yang sama berada di objek pendamping `MacOs`.
++   entry .pathOnLocal   `Path on Local`, path platform host, sebagai `Representative of Paths` (galilei)
++       Bukti yang di-erase; given yang sama berada di objek pendamping `Local`.
++   entry .pathOnPosix   `Path on Posix` sebagai `Representative of Paths` (galilei)
++       Bukti yang di-erase, untuk path pada sistem berkas POSIX apa pun.
++   entry .textPath   `Text` sebagai `Representative of Paths`, sehingga direktori dapat diminta sebagai teks biasa (serpentine)
++       Bila diimpor, `workingDirectory[Text]` memberikan teks direktori kerja tanpa memilih tipe
++       path.
+
+@ 0 1 0 04a93a94153a4a791bca866fb79152bd
++ entry .urlInterfaces   tipe-tipe URL yang dapat dikembalikan API penghasil URL, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 095c3f231234f9b11e9ec187c2fe63a5
+
+@ 0 2 0 155ede94d5da01cb1830a182a5c72f51
++       Metode dengan batasan `[url: Instantiable across Urls from Text]` tidak menyebut tipe URL
++       konkret, sehingga instansnya dipilih dengan mengimpor salah satu dari berikut ini
++       berdasarkan nama.
+
+% 2 1 0 1fcf4767e29f7c6f1306ae02e0d50a86
+
+% 3 1 0 02186b8230dcd2640dde513ae1438ebc
+
+% 4 1 0 13e28de9631ddf5608c57fd11b9f8494
+
+% 0 1 0 1ee8b92874a278991a9d3010d3c8cd51
+
+% 0 1 0 071773aef5c8017f1229706341233e7d
+
+% 0 1 0 14e5b809de59029802c7f453d5780425
+
+% 1 1 0 081e58a143e44de405e7450f01b61e90
+
+% 0 1 0 0fe54c60942c801012f97fe4b6157ecd
+
+@ 0 8 0 1a43e2c940d2581500cbb1272a3adf9e
++   entry .javaNetUrl   `java.net.URL` sebagai URL, diabstraksikan ke dan diinstansiasi dari teksnya (diuretic)
++       Sekaligus `Abstractable across Urls to Text` dan `Instantiable across Urls from Text`,
++       sebagai objek `diuretic.JavaNetUrl`; instansiasi melewati `java.net.URI`, sehingga teks
++       yang cacat melempar eksepsi seperti yang dilakukan API Java.
++   entry .soundnessUrl   `HttpUrl` milik urticose, diinstansiasi dari teks dengan penguraian (urticose)
++       `HttpUrl is Instantiable across Urls from Text`, instans `Url.instantiable` dari objek
++       pendamping `HttpUrl` yang ditawarkan berdasarkan nama. Instans ini memerlukan
++       `Tactic[Url.Error]`, yang dimunculkan untuk teks yang bukan URL valid, dan
++       meng-capture-nya.
+
+@ 0 1 0 160b0713db0689111955bae86128e3c4
++ entry .instantInterfaces   tipe-tipe instan yang dapat dikembalikan API penghasil waktu, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 035b37704998bf601d9c47ac7f4a2a91
+
+@ 0 2 0 049af7219cecf2f81fb118998f7f2059
++       Metode dengan batasan `[instant: Instantiable across Instants from Long]` membiarkan
++       pemanggil memilih tipe instan yang diterimanya, dari `Long` berisi milidetik sejak epoch.
+
+% 2 1 0 0998e227d8d018ae0bef01e8ce224724
+
+% 3 1 0 1438ec4345484dfd120bae04d5caf089
+
+% 4 1 0 067cbac6eeeb59b21a633377201d0d77
+
+% 0 1 0 1f334b5b2b9a4e3803ab717d1b9f8c47
+
+% 0 1 0 1bf74095c505f83d1fcf41b6612b5f84
+
+% 1 1 0 08bbfc87e8e181b4147ca2308064378b
+
+@ 0 1 0 141f9fcd623f541a18047efcf00412d7
++       diuretic mendeklarasikan tipe-tipe Java, aviation mendeklarasikan `Instant` miliknya
++       sendiri.
+
+% 0 1 0 1325dc7d93eb17630096bac18e675441
+
+@ 0 1 0 16760b875cde94a2001ad2e4344911b6
++   entry .aviationInstant   `Instant` milik aviation, sebagai milidetik epoch dalam kedua arah (aviation)
+
+% 0 1 0 01c4612d3e10a70a09ace4cff28d5399
+
+@ 0 6 0 047595ce53a26b301d43107c84840477
++       Long`, untuk `transport` apa pun, dari `Instant.generic`.
++   entry .javaTimeInstant   `java.time.Instant`, sebagai milidetik epoch dalam kedua arah (diuretic)
++       Abstraksinya adalah `toEpochMilli`, sehingga presisi di bawah milidetik dibuang.
++   entry .javaLongInstant   `Long` mentah berisi milidetik epoch, tanpa perubahan dalam kedua arah (diuretic)
++       Identitas: `Long` itu sudah merupakan representasi generiknya.
++   entry .javaUtilDate   `java.util.Date`, sebagai milidetik epoch dalam kedua arah (diuretic)
+
+@ 0 1 0 0d707945d74000b30f3e5d671bcc5c65
++ entry .durationInterfaces   tipe-tipe durasi yang dapat dikembalikan API pengukur waktu, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 0c7df4692dd40f99198a76d90589ad2c
+
+@ 0 2 0 191344b6905738791eda634ef5a437c7
++       Metode dengan batasan `[duration: Instantiable across Durations from Long]` membiarkan
++       pemanggil memilih tipe durasi yang diterimanya, dari `Long` berisi nanodetik.
+
+% 2 1 0 04658ffd5792415f0d63851c97b4bf80
+
+% 3 1 0 10f40fc74290daca11c2c1a9be052fbc
+
+% 0 1 0 08510d896ff9d98b1b5ddae155f38275
+
+% 0 1 0 0b5292b740b900e1005de84e3ffa5488
+
+% 0 1 0 0062b16dbb204cec1bc507e9deb68527
+
+% 0 1 0 0628e7fab893ac540de23eb798447093
+
+% 1 1 0 1b1927b7c4f11a7b0a33a5854483847d
+
+% 1 1 0 06f374565a054b720136e5783c81b0c8
+
+% 1 1 0 1b05c5112a716e0610e757875d14a635
+
+@ 0 8 0 06604edfbd6e214c05429326841568a0
++   entry .aviationDuration   `Quantity` waktu dari quantitative, sebagai nanodetik dalam kedua arah (aviation)
++       `Quantity[units] is Abstractable & Instantiable across Durations to Long from Long`,
++       untuk satuan apa pun yang dapat dinormalisasi ke detik: abstraksi menormalisasi ke detik
++       lalu menskalakan ke nanodetik, dengan pemotongan; instansiasi menskalakan kembali ke
++       `units`.
++   entry .javaLongDuration   `Long` mentah berisi nanodetik, tanpa perubahan dalam kedua arah (diuretic)
++       `Long` itu menghitung **nanodetik**, representasi generiknya, berbeda dengan
++       `javaLongInstant`, yang `Long`-nya menghitung milidetik epoch. Untuk `Long` dalam satuan
++       lain, impor pembacaan dari `abstractables` atau `instantiables` sebagai gantinya.
+
+@ 0 1 0 154774a90d96b4d40393c56ce7739d7a
++ entry .uuidInterfaces   tipe-tipe UUID yang dapat dikembalikan API penghasil UUID, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 00ac1b24c77d054e044b30b539599875
+
+@ 0 2 0 000ca289fc283bfc1fc5d437f93aff00
++       Metode dengan batasan `[uuid: Instantiable across Uuids from Text]` tidak menyebut tipe
++       konkret, sehingga instansnya diimpor berdasarkan nama.
+
+% 2 1 0 051177afb882b0b912b808e61e5fd8a0
+
+% 3 1 0 07d454dfa168ceb014602fcbb7b04374
+
+% 4 1 0 1d77a4e5c73351d717b9440c41a3bbb6
+
+% 0 1 0 014898f361a7960013f0547ad25d6b20
+
+% 0 1 0 1602bc44a01e7d601a6519d0ea094a21
+
+% 0 1 0 0a86def87391224d0c7dbc8b07089086
+
+% 1 1 0 00084603a59976cb05fcd5f5e3ee375e
+
+% 0 1 0 0f46a053941076950957ab4ffb4ba32d
+
+@ 0 2 0 02eb41ea38e1cd070efadfb9ec9a9138
++   entry .soundnessUuid   `Uuid` milik inimitable, diurai dari teks (inimitable)
++       Memerlukan `Tactic[Uuid.Error]`, yang dimunculkan untuk teks yang bukan UUID, dan
++       meng-capture-nya.
+
+@ 0 1 0 01f528ac6176746409db273983f57dc0
++ entry .emailAddressInterfaces   tipe-tipe alamat email yang dapat dikembalikan sebuah API, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 1302052331424f250ab0d95a0d8a7fdc
+
+@ 0 2 0 15212e1940a002c90f76306002d32391
++       Untuk metode dengan batasan `[email: Instantiable across EmailAddresses from Text]`, yang
++       tidak menyebut tipe konkret yang objek pendampingnya dapat memuat instans itu.
+
+% 0 1 0 0c9af34597e3bbc7160ce61b61ec1cba
+
+@ 0 3 0 14ed6a7efde0a1e50df8308437edae44
++   entry .soundnessEmailAddress   `EmailAddress` milik urticose, diurai dari teks (urticose)
++       Memerlukan `Tactic[EmailAddress.Error]`, yang dimunculkan untuk teks yang bukan alamat
++       valid, dan meng-capture-nya.
+
+@ 0 1 0 0e926f2192ff34a61e74b9afddadf95a
++ entry .hostnameInterfaces   tipe-tipe nama host yang dapat dikembalikan sebuah API, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 1f21a17fc22063d60e9dfad3e0b818d6
+
+@ 0 2 0 1e23d9eee4423a06104d2726c4dd92ae
++       Untuk metode dengan batasan `[hostname: Instantiable across Hostnames from Text]`, yang
++       tidak menyebut tipe konkret yang objek pendampingnya dapat memuat instans itu.
+
+% 0 1 0 03fb9b2bb4a5f4920bf98cb226e162be
+
+@ 0 3 0 1721dcf396d033c204201c460a70fee8
++   entry .soundnessHostname   `Hostname` milik urticose, diurai dari teks (urticose)
++       Memerlukan `Tactic[Hostname.Error]`, yang dimunculkan untuk teks yang bukan nama host
++       valid, dan meng-capture-nya.
+
+@ 0 1 0 0687c2155109ea5b062e28669a6bf012
++ entry .ipAddressInterfaces   tipe-tipe alamat IP yang dapat dikembalikan sebuah API, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 05ad81f797b275e51fd0d8f356e328c6
+
+@ 0 3 0 1dfa358df028f79e0624f5ae6d56a7c6
++       Untuk metode dengan batasan `[ip: Instantiable across IpAddresses from Text]`, yang tidak
++       menyebut tipe konkret yang objek pendampingnya dapat memuat instans itu. Kedua given
++       menginstansiasi tipe yang berbeda, sehingga keduanya boleh diimpor.
+
+% 0 1 0 1bdefa9b3a5a12411b8535234966565d
+
+@ 0 4 0 14ed8e1a851a802e0150dd886c0d05df
++   entry .soundnessIpv4   `Ipv4` milik urticose, diurai dari teks desimal bertitik (urticose)
++       Memerlukan `Tactic[IpAddress.Error]`, yang dimunculkan untuk teks yang bukan alamat IPv4.
++   entry .soundnessIpv6   `Ipv6` milik urticose, diurai dari teks (urticose)
++       Memerlukan `Tactic[IpAddress.Error]`, yang dimunculkan untuk teks yang bukan alamat IPv6.
+
+@ 0 6 0 04fdfe7503fdba361235695841b82881
++ entry .Text   tipe string opaque yang murni, yang digunakan setiap pustaka Soundness untuk bertukar teks
++     `Text` adalah tipe opaque `anticipation.internal.Text`, yang diekspor di sini: sebuah
++     `String` pada waktu eksekusi, tanpa metode `String` di tingkat tipe, dan murni, sehingga
++     pemeriksa capture memperlakukan nilainya sebagai tidak meng-capture apa pun. Setiap API
++     Soundness menerima dan mengembalikan `Text`, bukan `String`, dan operasinya berasal dari
++     gossamer dan typeclass-typeclass koleksi, bukan dari `java.lang.String`.
+
+% 2 1 0 0f0a3a67717d48231212856e506cbbd0
+
+% 3 1 0 135ea5c48974869f15c00c3b4fb32932
+
+% 0 1 0 0398c0c7b1eba5f10a3a72dae5de3020
+
+% 0 1 0 12f5c13b2b2abe310b6106d008b265f6
+
+% 0 1 0 1c447dedb946920b031793f23df0d284
+
+% 0 1 0 0256d2fefef324030fc1ab3418efd032
+
+% 1 1 0 1ee96d7a7aa9f6f3111d6744c61e3d49
+
+@ 0 6 0 0db7b24efa06d5ee0c3a23b0f023bd2f
++     `String` dikonversi secara implisit di tempat yang mengharapkan `Text`
++     (`Text.conversion`), dan `tt` serta `s` mengonversi secara eksplisit. Objek pendampingnya
++     menyediakan `+` dengan `Text` dan dengan `String`, `*` dengan `Int`, teks kosong sebagai
++     `Zeroic`, typeclass-typeclass koleksi (`Traversable by Char`, `Reshapable`, `Inclusive`,
++     `Reversible`), kesetaraan dengan dirinya sendiri dan dengan `String`, `Typeable` sehingga
++     `case text: Text` cocok dengan `String`, serta `ToExpr` dan `FromExpr` untuk makro.
++     Semuanya berada dalam cakupan implisit; tidak ada yang memerlukan impor.
+
+@ 0 4 0 0664ee9a8b56f2e9034ea1e8eceb60ae
++     Penulis makro perlu tahu bahwa `Expr(text)` mengangkat melalui quote yang diketik di dalam
++     cakupan `Text` sendiri, tempat alias itu transparan, sehingga pohon yang di-splice bertipe
++     `String & caps.Pure`; di lokasi ekspansi yang dikompilasi dengan pemeriksaan separasi, hal
++     itu gagal sebagai `Text`. Sebagai gantinya, angkat `String`-nya lalu konversikan:
++     `'{${Expr(text.s)}.tt}`.
+
+@ 0 2 0 0eed214d96c22eaf1c03c2026fb97e5c
++ entry .tt   mengonversi `String` menjadi `Text`: `"…".tt`
++     Konversi eksplisit, tanpa operasi apa pun pada waktu eksekusi. Utamakan literal `t"…"`
++     untuk teks konstan.
+
+@ 0 2 0 1adc06d800326cea08b4392dc481efd8
++ entry .ss   mengonversi koleksi `Text` menjadi koleksi `String`, untuk API Java dan stdlib
++     `texts.ss` memetakan setiap elemen dengan `Text.s`, sebagai `Iterable[String]`.
+
+@ 0 4 0 124a4624fce80ef0132f3263667e695f
++ entry .subsumes   apakah sebuah `Text` memuat teks lain sebagai substring
++     `text.subsumes(t"lo")` adalah pemeriksaan substring melalui `String.indexOf`, tanpa
++     penelusuran dan tanpa koleksi perantara, itulah sebabnya ia menjadi ekstensi tersendiri,
++     terpisah dari `subsumes` koleksi generik (yang masih dapat diimpor sebagai
++     `murmuration.subsumes`).
+
+% 2 1 0 141ceabb148df9b40c039096271d90ca
+
+% 3 1 0 0129f931e5ff653b04dc379f5caa8233
+
+% 0 1 0 18a43e30661feb3017aa8e23ac1273b3
+
+% 1 1 0 0373a15968c383c9088f92e134aadf9b
+
+@ 0 1 0 0032befe19c2e37e1900238a06d0d050
++ entry .Textualizable   typeclass yang mengonversi nilai menjadi `Text`, untuk API yang menerima apa pun yang bersifat tekstual
+
+% 1 1 0 043d238e2000d2e013b106ecaacabdec
+
+@ 0 7 0 1e8306642fb4871a1c41d357f9abc36f
++       `value is Textualizable` menyediakan ekstensi `#textual`, sehingga sebuah API dapat
++       menerima nilai apa pun yang memiliki bentuk tekstual kanonis tanpa bergantung pada
++       pustaka yang mendefinisikannya. Berbeda dengan `Showable`, yang merender untuk manusia,
++       nilai `Textualizable` *adalah* teks dalam rupa lain.
++   entry #convert   nilai itu sebagai `Text`
++   entry #textual   nilai itu sebagai `Text`: `value.textual`
++   entry #contramap   instans untuk tipe lain, dengan terlebih dahulu memetakannya ke tipe ini
+
+@ 0 7 0 0323b7bbfb58ea7b005798a9aa0731cb
++ entry .Durable   classifier kapabilitas bersama yang boleh dipertahankan melintasi batas thread
++     Classifier pemeriksaan capture (sebuah `caps.SharedCapability`) untuk monitor, proses yang
++     sedang berjalan, koneksi, channel, logger, dan log sink. Body sebuah tugas berjalan di
++     thread lain dan dipertahankan oleh worker, sehingga bertipe `->{caps.any.only[Durable]}`:
++     ia boleh meng-capture kapabilitas `Durable` tetapi tidak, misalnya, `Tactic`, yang
++     merupakan kapabilitas `caps.Control` yang memegang titik kembali di stack pemasangnya.
++     Sebuah tugas hanya memunculkan galat melalui taktiknya sendiri.
+
+@ 0 3 0 03156880bbf2ac3b15ed78ace3c3ebad
++     Sebuah pustaka mendeklarasikan kapabilitas berumur panjangnya sendiri dengan memperluas
++     `Durable`; kapabilitas yang dimaksudkan untuk bersifat ambien disediakan oleh given yang
++     berupa *nilai* (atau objek), bukan metode polimorfik, karena nilai adalah kapabilitas
++     statis yang terlihat dari setiap tingkat.
+
+@ 0 4 0 11789a2a231ea63f0786c61fa7a772ab
++ entry .Bidi   arah pembacaan operasi posisional: dari awal atau dari akhir
++     Enum dengan case `Ltr`, yang berjangkar di awal, dan `Rtl`, yang berjangkar di akhir. Ini
++     adalah kosakata operasi posisional generik (`keep`, `skip`, `snip`) pada koleksi dan
++     teks, sehingga keduanya berbagi satu tipe.
+
+% 2 1 0 06fc493f0bdc76ea1eddd3190479c487
+
+% 3 1 0 0f5ec7563bf6145c09b6ff104b735d46
+
+% 0 1 0 1779fb2cede8b54610df664515ca31de
+
+% 1 1 0 14610b35b88dfdaa0f7512fb4d266ca6
+
+@ 0 2 0 1db8bdebdb5a0fcb0c0e6fabb81c0914
++     `Ltr` adalah default di mana pun arah bersifat opsional. Payung mengekspor `Bidi` melalui
++     gossamer.
+
+@ 0 1 0 16dad94a9a5fc5b30aa28a047be96d33
++ entry .internal   rumah tipe opaque `Text` dan instans-instans objek pendampingnya
+
+% 1 1 0 0fb3e7ee60ed28cb1d961a52115cafbd
+
+% 2 1 0 1716059f8af3c52c10b9f8ea257baddf
+
+@ 0 3 0 09f2aae9999f4800064b07aa37c02ea0
++       Tidak untuk digunakan langsung: `Text` diekspor dari sini ke paket `anticipation`, dan
++       halamannya di sana memuat penjelasan lengkapnya.
++   entry .Text   tipe string opaque; lihat `anticipation.Text`
+
+% 1 1 0 142732ea1b2c2d0819a16267ab8078b0
+
+@ 0 24 0 083c4b5105c76bac1a73af1ac1c41914
++         Tipe opaque `Text <: Matchable & caps.Pure`, sebuah `String` pada waktu eksekusi.
++         Objek pendampingnya memuat instans-instans yang menjadikannya tipe teks kelas satu.
++     entry .apply   membuat `Text` dari `String`, array karakter, atau array byte ASCII
++         Byte didekode sebagai US-ASCII; untuk charset lain gunakan decoder.
++     entry .s   `Text` itu sebagai `String`: `text.s`
++     entry .zeroic   teks kosong sebagai nol bagi `Text`
++     entry .concatenable   `text+text`, menggabungkan dua `Text`
++     entry .addableString   `text+string`, menambahkan `String` ke `Text`
++     entry .multiplicable   `text*n`, mengulang `Text` sebanyak `n` kali; hitungan negatif memberikan teks kosong
++     entry .fromString   memungkinkan metode `@main` menerima parameter `Text` dari baris perintah
++     entry .traversable   menelusuri `Text` sebagai `Char`-nya
++     entry .reshapable   membangun ulang `Text` dari penelusuran `Char`
++     entry .inclusive   apakah sebuah `Text` memuat sebuah `Char`
++     entry .convertible   mengumpulkan penelusuran `Char` apa pun menjadi `Text`
++     entry .reversible   membalik `Text`, dengan tetap menjaga pasangan surrogate utuh
++     entry .fromExpr   membaca `Text` konstan dari `Expr` sebuah makro
++     entry .toExpr   mengangkat `Text` ke dalam `Expr` sebuah makro
++         Pohon yang diangkat bertipe `String & caps.Pure`; di bawah pemeriksaan separasi di
++         lokasi ekspansi, angkat `String`-nya lalu konversikan dengan `.tt` sebagai gantinya.
++     entry .conversion   mengonversi `String` menjadi `Text` di mana pun `Text` diharapkan
++     entry .canEqual   mengizinkan `==` antara dua `Text` di bawah kesetaraan ketat
++     entry .canEqual2   mengizinkan `==` antara `String` dan `Text` di bawah kesetaraan ketat
++     entry .canEqual3   mengizinkan `==` antara `Text` dan `String` di bawah kesetaraan ketat
++     entry .typeable   memungkinkan pola `case text: Text` cocok dengan `String` apa pun
+
+@ 0 1 0 19db0f33f2e09cf1018d2afb4ee12161
++ entry .Data   byte imutabel: sebuah `Array[Byte]` yang tidak meng-capture apa pun
+
+% 1 1 0 105b71ac0cef0b09052a5db43ca1f3f1
+
+@ 0 3 0 177f3ce278bc171106dc5aa01019b550
++       `Data` adalah alias tipe `Array[Byte]^{}`, urutan byte yang dibaca, ditulis, di-hash, dan
++       dikodekan oleh setiap pustaka Soundness. Ia dibangun dengan `apply`, `.build`, atau
++       `.fill`, dan blok yang panjangnya berupa literal diberi brand `Sized[n]`.
+
+% 2 1 0 0614d411c79f78d50b54646fdde7d411
+
+% 3 1 0 1b46925a6483b5d20fe8e36b9f22cf0e
+
+% 0 1 0 184579c1345eb1d21562dd93e24c7468
+
+% 0 1 0 0d8a6283a3ddb5ea12d8b2b79894eb4b
+
+% 1 1 0 0c9c501f229f7272194776b2490c26d9
+
+% 0 1 0 0938c754f8aebe5607a202ce9f4b4013
+
+% 0 1 0 069830e97d8178940251f4d7b9343765
+
+@ 0 7 0 15be6c84800e5e530b8a67b5c1f9c0b4
++   entry .apply   `Data` dari byte-byte yang diberikan
++   entry .build   `Data` dengan panjang tertentu, diisi oleh sebuah fungsi yang menulis ke array baru
++       `Data.build(n)(array => …)` mengalokasikan array `n` byte, meneruskannya ke fungsi untuk
++       diisi, lalu mengembalikannya dalam keadaan beku. Dengan panjang literal, hasilnya diberi
++       brand `Data & Sized[n]`; dengan panjang non-literal, hasilnya `Data` biasa.
++   entry .fill   `Data` dengan panjang tertentu, setiap byte dihitung dari indeksnya
++       Dengan panjang literal, hasilnya diberi brand `Data & Sized[n]`.
+
+@ 0 1 0 03846a35eb724d790f8addc5b31e3f5e
++ entry .Encodable   typeclass yang mengodekan nilai ke dalam format bernama, `value.in[Format]`
+
+% 1 1 0 1f57697eb056a0fb1a0c27be8642dc96
+
+@ 0 5 0 04f8b1fdff6d5e1215d7d0a2669eb31f
++       `value is Encodable in Form` menyatakan bahwa `value` dapat dikodekan sebagai `Form`:
++       `Text`, `Data`, `Json`, `Xml`, sebuah protokol biner, atau tipe pembawa apa pun yang
++       didefinisikan oleh pustaka codec. Pengodean adalah operasi tingkat nilai,
++       `value.in[Json]` (`in`), dan `#encode` bila instansnya sudah di tangan. Pustaka codec
++       menyediakan instans, sering kali hasil derivasi, di objek pendamping format mereka.
+
+% 2 1 0 123b66935d0ca1b8090c7b1367505606
+
+% 3 1 0 13071c3652515a880fe14c726b6a9821
+
+% 0 1 0 1b69ba22b3ef24d8002e5c0b8b4ee701
+
+% 1 1 0 09e96ebdba44754e1f111b188b8236dd
+
+@ 0 3 0 08aa08f0992f6bf711d9e535ef26c9cd
++       Objek pendampingnya memberikan tipe-tipe primitif sebagai `Text` (`toString`-nya), `Data`
++       sebagai dirinya sendiri, dan `Long` sebagai delapan byte big-endian-nya. `Encodable`
++       adalah typeclass terlacak: instans yang diderivasi dari codec yang memunculkan galat
++       mempertahankan `Tactic`-nya.
+
+% 0 1 0 1a41471517edeba8076e51f27970b0b7
+
+% 0 1 0 05e218128c0911e81bad02c341a39cf2
+
+@ 0 16 0 10bdf086c4016a0a13c347f16f147df2
++   entry .bytes   `Data` dikodekan dalam `Data` sebagai dirinya sendiri
++   entry .sizedBytes   `Data & Sized[n]` dikodekan dalam `Data` sebagai dirinya sendiri
++   entry .longData   `Long` dikodekan dalam `Data` sebagai delapan byte-nya, big-endian
++   entry .int   `Int` dikodekan dalam `Text` sebagai bentuk desimalnya
++   entry .double   `Double` dikodekan dalam `Text` dengan `toString`
++   entry .byte   `Byte` dikodekan dalam `Text` sebagai bentuk desimalnya
++   entry .short   `Short` dikodekan dalam `Text` sebagai bentuk desimalnya
++   entry .long   `Long` dikodekan dalam `Text` sebagai bentuk desimalnya
++   entry .float   `Float` dikodekan dalam `Text` dengan `toString`
++   entry .text   `Text` dikodekan dalam `Text` sebagai dirinya sendiri
++   entry .char   `Char` dikodekan dalam `Text` sebagai teks satu karakter
++   entry .string   `String` dikodekan dalam `Text` sebagai teks yang sama
++   entry #encoded   mengodekan sebuah nilai ke dalam format itu
++   entry #encode   mengodekan sebuah nilai ke dalam format itu: `value.encode`
++   entry #contramap   instans untuk tipe lain, dengan terlebih dahulu memetakannya ke tipe ini
++       Hasilnya meng-capture instans ini dan fungsinya.
+
+@ 0 4 0 01d94a76d71e28b400bf76c793d82c7f
++ entry .in   mengodekan sebuah nilai ke dalam format bernama: `value.in[Json]`
++     Padanan tingkat nilai dari `value is Encodable in Format`. Ia menggantikan `.encode`, yang
++     formatnya tersirat dalam instans yang ditemukan, sekaligus singkatan per format seperti
++     `.json`, dengan menyebut format target saat pemanggilan.
+
+% 2 1 0 095bee4cf0f17b9c001b214e51b2634e
+
+% 3 1 0 015e649de1970f8c0482d6bc09581937
+
+% 0 1 0 12590d28fb92f6310072091476973cfe
+
+% 0 1 0 08a23d9daefef1c217d895077fbb6665
+
+% 1 1 0 1d6f0256accd9bfe01fd504a18e6dbc9
+
+@ 0 2 0 0f3bb6a6417e24f819c26b679948136d
++ entry .bytestream   sebuah nilai sebagai byte, melalui instans `Encodable in Data`-nya
++     `value.bytestream` adalah `value.in[Data]`.
+
+@ 0 1 0 0aea6762b6b0451b0309326b98ba8cc9
++ entry .Schematic   typeclass yang memberikan skema pengodean sebuah nilai, dalam representasi skema yang dipilih
+
+% 1 1 0 1d110dc39dbf9ce905052cbceb13c286
+
+@ 0 6 0 16a92286ee08477e0f81d21b2a416a61
++       `value is Schematic over JsonSchema` menyediakan `#schema`, skema pengodean nilai itu
++       dalam representasi `Transport` (`JsonSchema` di jacinta, `Tels.Type` di stratiform).
++       Ia adalah saudara `Encodable`, dan keduanya lazim dituntut bersama, sebagai `Encodable &
++       Schematic in Json over JsonSchema`, sehingga pengodean sebuah nilai dan skemanya berasal
++       dari derivasi yang sama. Instans khusus format berada bersama formatnya.
+
+% 0 1 0 15e855c377376efa1f2c34650fb647cd
+
+@ 0 1 0 0dbebe862e5b54a4078910a48734356c
++   entry #schema   skemanya, dalam representasi `Transport`
+
+@ 0 1 0 02f358f8d45a33c11361f74884a87e37
++ entry .Schema   typeclass untuk tipe skema yang mengurai teks menjadi bentuk bertipe
+
+% 1 1 0 092a8bf6e97218650561edb65fb2c90d
+
+@ 0 4 0 075f0cf93fd8acca00479bce9c939135
++       Skema yang `Form`-nya memiliki anggota tipe `Topic`: `#parse` membaca dokumen berupa teks
++       menjadi `Form of Topic`, yang bertipe menurut skema itu.
++   entry #Form   bentuk hasil penguraian, diperhalus dengan anggota tipe `Topic`
++   entry #parse   mengurai rantai teks lazy menjadi bentuk bertipe milik skema
+
+@ 0 1 0 02789e3955d962ce133191f7eeea1e16
++ entry .Morphology   bentuk pengodean yang netral format, dibawa oleh codec di samping skemanya
+
+% 1 1 0 001692b7075bf6f01740e7d16e225f3d
+
+@ 0 5 0 09568a19c5afe47f0aac176a0eb4619a
++       Sebuah codec (`Json.Encodable` milik jacinta, codec-codec TEL milik stratiform) membawa
++       morfologi nilai-nilai yang dikodekannya, sehingga codec dan skema yang diderivasi darinya
++       koheren melalui konstruksi; morfologi itu kemudian diwujudkan menjadi skema khusus
++       format, `JsonSchema` atau `Tels.Type`, di hilir. Ia hanya mencatat struktur; deskripsi,
++       format, dan batas menjadi milik skema masing-masing format.
+
+@ 0 3 0 0a3ef6c778b3a204018667bc157e29e2
++       Case daunnya adalah `Str` (string), `Whole` (bilangan bulat), `Real` (bilangan pecahan),
++       `Bool`, `Empty` (null atau unit), dan `Any` (tanpa batasan); case majemuknya menyusul.
+
+% 2 1 0 0664accb4f857d8f06e4f06c8bef6ccf
+
+% 3 1 0 06cacd86c582ee15036c4b0c21c1ef5f
+
+% 0 1 0 09c917c1033e97f0103d7f304e9f3f49
+
+% 0 1 0 10709d087d209f771ff49d5a73859b87
+
+% 1 1 0 007a6b7d2a95bad21ccec916bfd383fd
+
+@ 0 14 0 0b864f1b3c3e366e177d711aee270e81
++   entry #optional   apakah nilai berbentuk ini boleh tidak ada: true hanya untuk `Opt`
++       Digunakan untuk menghitung field mana dari sebuah rekaman yang wajib.
++   entry .Opt   nilai opsional dari sebuah bentuk
++     entry #shape   bentuknya bila ada
++   entry .Arr   urutan yang homogen
++     entry #items   bentuk setiap elemen
++   entry .Dict   map dari kunci sembarang ke nilai
++     entry #key     bentuk kunci-kuncinya
++     entry #value   bentuk nilai-nilainya
++   entry .Obj   rekaman berisi field bernama, beserta field yang wajib
++     entry #fields     nama dan bentuk field-field, secara berurutan
++     entry #required   nama field yang harus ada
++   entry .OneOf   disjungsi bentuk yang bertag
++     entry #variants   bentuk setiap varian
+
+@ 0 4 0 101073d9b3da272516cb95de45eacaf9
++ entry .Underlying   bukti yang di-erase bahwa sebuah tipe opaque direpresentasikan oleh tipe primitif
++     `Underlying[Alias, Primitive]` dideklarasikan, dalam keadaan di-erase, di objek pendamping
++     tipe opaque (seperti `Chroma` mendeklarasikan `Underlying[Chroma, Int]`) untuk mengizinkan
++     `underlying`, yang memandang nilai alias itu sebagai representasinya tanpa biaya. Ia
++     bersifat sealed dan tidak memiliki nilai pada waktu eksekusi.
+
+@ 0 3 0 1ce1797c145a7b350e268f84d4419ac0
++ entry .underlying   memandang nilai opaque sebagai representasi primitifnya, di mana alias mengizinkannya
++     `value.underlying[Int]` hanya terkompilasi di mana `Underlying[Alias, Int]` yang di-erase
++     berada dalam cakupan, dan merupakan cast tanpa biaya pada waktu eksekusi.
+
+@ 0 1 0 1459d6499791256018a8bfeed25da37d
++ entry .Log   mencatat log sebuah peristiwa di salah satu dari empat tingkat, dan menamai kategori yang dapat dimiliki sebuah peristiwa
+
+% 1 1 0 1dc990e6d908fa90151a11d87df18c7b
+
+@ 0 5 0 109415e072b8533103a19808fe62fa87
++       `Log.fine`, `Log.info`, `Log.warn`, dan `Log.fail` mencatat sebuah nilai melalui instans
++       `Loggable` dalam cakupan, yang diderivasi oleh `Loggable.fanOut` dalam cakupan implisit
++       dari setiap `LogSink` yang ada. Argumennya diambil by-name dan tingkatnya diperiksa lebih
++       dahulu, sehingga ketika tidak ada sink yang menerima tingkat itu, termasuk ketika tidak ada
++       sink sama sekali, nilainya tidak pernah dibangun: pernyataan log yang dinonaktifkan tidak
++       memakan biaya dan tidak memerlukan penjaga.
+
+% 2 1 0 07ee760d116811d712d1b6f83ab62279
+
+% 3 1 0 1569bab5e40924e317907ddfb0e79933
+
+% 0 1 0 0bd60a5b900f06e80b4328c7ae6f8e61
+
+% 0 1 0 1930c8d5d8359b041e49b420f15808f5
+
+% 0 1 0 18fd51e70409e7670ff0f4ca4f02fbb6
+
+% 1 1 0 16793a94998ca12200e1ce8347f3a91e
+
+@ 0 2 0 04e61fef80951a98036db93dce1fd816
++       Sebuah pustaka menyatakan bahwa sebuah metode mencatat log tipe peristiwanya sendiri dengan
++       `logs`, seperti dalam `Long logs Backup.Event`.
+
+@ 0 7 0 07e53f4b99ffb7ed1c98c7a36140a503
++       Objek ini juga memuat kosakata **kategori** yang dapat bertambah, yang menggambarkan sifat
++       sebuah peristiwa: tipe peristiwa, atau salah satu case enum-nya, mencampurkan satu atau
++       lebih trait penanda (`Log.Network`, `Log.Filesystem`, …), dan sink yang dikonfigurasi
++       dengan sekumpulan nilai `Log.Category` (seperti `Logger(…, categories =
++       Set(Log.Network))` milik eucalyptus) hanya mencatat peristiwa yang tipe waktu eksekusinya
++       mencampurkan salah satunya. Setiap trait dipasangkan dengan objek bernama sama, yaitu
++       nilai `Category` yang membawa kelas waktu eksekusinya. Penyaringan ini melintasi
++       pustaka-pustaka, sehingga peristiwa jaringan milik setiap pustaka dapat dipilih sekaligus.
+
+% 2 1 0 1dfe74bcd13224b80923e8a9ad75b66b
+
+% 3 1 0 04b0ddaa4d602a650b9a0778c6858772
+
+% 0 1 0 04c2978d70f59de113c7c3b25a8338d7
+
+% 0 1 0 1c14f15b2fb0ea75096f0df32d491f7b
+
+% 0 1 0 0936ffe62a4c4b001d8f150cdb1035d2
+
+% 1 1 0 1b3c3204af62b497149d6172c670e36e
+
+% 1 1 0 16182c854be8173e1fd30ec842df2be4
+
+% 1 1 0 06dab534789db9061e3e3b25e9afeab9
+
+% 1 1 0 03a5293239afdebe0370c796c2883d2e
+
+@ 0 5 0 023d88c2f9d8312407712c050ec88b99
++   entry .fine   mencatat sebuah nilai di `Log.Level.Fine`: detail berfrekuensi tinggi, berguna saat debugging
++   entry .info   mencatat sebuah nilai di `Log.Level.Info`: satu baris per operasi yang signifikan
++   entry .warn   mencatat sebuah nilai di `Log.Level.Warn`: kondisi yang dapat dipulihkan, atau tak terduga tetapi tertangani
++   entry .fail   mencatat sebuah nilai di `Log.Level.Fail`: operasi yang gagal tanpa dapat dipulihkan
++   entry .Category   kategori peristiwa log, yang membawa kelas waktu eksekusi trait penandanya
+
+% 1 1 0 197fa6e21cc0807f16e4238827146702
+
+@ 0 27 0 0afaa1eac3ac1fc518c2566a8f018818
++         Setiap kategori adalah objek yang dipasangkan dengan trait penanda bernama sama; sink
++         menguji sebuah peristiwa terhadap kategori dengan `#reference`, pada waktu eksekusi,
++         karena lokasi pemanggilan hanya mengetahui tipe umum peristiwa itu.
++     entry #reference   kelas waktu eksekusi trait penanda kategori itu
++   entry .Memory   peristiwa tentang penggunaan dan alokasi memori, sebagai trait penanda beserta `Category`-nya
++   entry .Cpu   peristiwa tentang penggunaan prosesor, sebagai trait penanda beserta `Category`-nya
++   entry .Threading   peristiwa tentang thread, tugas, dan penjadwalannya, sebagai trait penanda beserta `Category`-nya
++   entry .Process   peristiwa tentang proses sistem operasi, sebagai trait penanda beserta `Category`-nya
++   entry .Filesystem   peristiwa tentang berkas dan direktori, sebagai trait penanda beserta `Category`-nya
++   entry .Disk   peristiwa tentang perangkat penyimpanan dan volume, sebagai trait penanda beserta `Category`-nya
++   entry .Network   peristiwa tentang koneksi dan lalu lintas jaringan, sebagai trait penanda beserta `Category`-nya
++   entry .Database   peristiwa tentang akses basis data, sebagai trait penanda beserta `Category`-nya
++   entry .Cache   peristiwa tentang caching, hit, dan eviction, sebagai trait penanda beserta `Category`-nya
++   entry .Serialization   peristiwa tentang pengodean dan dekode, sebagai trait penanda beserta `Category`-nya
++   entry .Crypto   peristiwa tentang operasi kriptografis, sebagai trait penanda beserta `Category`-nya
++   entry .Auth   peristiwa tentang autentikasi dan otorisasi, sebagai trait penanda beserta `Category`-nya
++   entry .Configuration   peristiwa tentang pembacaan konfigurasi, sebagai trait penanda beserta `Category`-nya
++   entry .Dependency   peristiwa tentang resolusi dependensi, sebagai trait penanda beserta `Category`-nya
++   entry .Scheduler   peristiwa tentang pekerjaan terjadwal dan berkala, sebagai trait penanda beserta `Category`-nya
++   entry .Time   peristiwa tentang jam dan pewaktuan, sebagai trait penanda beserta `Category`-nya
++   entry .Ui   peristiwa tentang antarmuka pengguna, sebagai trait penanda beserta `Category`-nya
++   entry .Protocol   peristiwa tentang pesan protokol dan handshake, sebagai trait penanda beserta `Category`-nya
++   entry .Compiler   peristiwa tentang kompilasi, sebagai trait penanda beserta `Category`-nya
++   entry .Runtime   peristiwa tentang lingkungan waktu eksekusi, seperti pemuatan kode, sebagai trait penanda beserta `Category`-nya
++   entry .Gc   peristiwa tentang garbage collection, sebagai trait penanda beserta `Category`-nya
++   entry .Resource   peristiwa tentang pembacaan sumber daya yang dibundel, sebagai trait penanda beserta `Category`-nya
++   entry .Security   peristiwa tentang kondisi yang relevan bagi keamanan, sebagai trait penanda beserta `Category`-nya
+
+@ 0 1 0 07e9bef55299903e12ebb24f09ad3352
++   entry .Level   tingkat keparahan peristiwa log: `Fine`, `Info`, `Warn`, atau `Fail`
+
+% 1 1 0 19e73b29be78ca3f1d9fe1c2802ac33c
+
+@ 0 6 0 072c91625ca0830a0fe15b0edb4ee71c
++         Enum yang diurutkan dari yang paling ringan hingga paling parah. `Fine` adalah detail
++         berfrekuensi tinggi, yang biasanya dimatikan; `Info` satu baris per operasi yang
++         signifikan; `Warn` kondisi yang dapat dipulihkan, atau tak terduga tetapi tertangani;
++         `Fail` operasi yang gagal tanpa dapat dipulihkan, dicatat di samping galat yang sedang
++         dimunculkan. Ambang sebuah sink (`LogSink#accepts`) membuang semua yang berada di bawah
++         tingkat yang dipilih, seperti yang dilakukan `Logger(Out, level = Log.Level.Warn)` milik
++         eucalyptus.
++     entry .comparable   mengurutkan tingkat menurut keparahan, dari `Fine` hingga `Fail`
+
+@ 0 1 0 092124a07ee3d223034d34473a0114a7
++ entry .Loggable   typeclass yang mencatat log peristiwa satu tipe, diderivasi dari sink-sink dalam cakupan
+
+% 1 1 0 04f40bdddb01eb35004fd82c30547b43
+
+@ 0 7 0 080a740602fa58e9168eee03e41a62c6
++       `event is Loggable` adalah apa yang dibutuhkan `Log.info` dan saudara-saudaranya. Ia
++       jarang ditulis secara manual: `.fanOut`, dalam cakupan implisit, menderivasinya dengan
++       mentranskripsikan peristiwa sekali ke tipe pembawa setiap sink (`Transcribable`) lalu
++       menyebarkannya ke setiap `LogSink` dalam cakupan, sehingga beberapa sink dalam cakupan
++       masing-masing menerima setiap peristiwa, dan masing-masing menerapkan ambangnya sendiri.
++       Tanpa sink dalam cakupan, instans hasil derivasi itu diam. Instans yang diimpor secara
++       eksplisit mengungguli instans hasil derivasi: `import logging.silentLogging`, dari
++       eucalyptus, meniadakan semua logging dalam sebuah berkas.
+
+@ 0 3 0 002bc3abe93a0cc30fc1d8341f9c7c47
++       `Loggable` adalah kapabilitas bersama (`Durable`): ia ditulisi dari setiap tugas
++       sekaligus, dan meng-capture sink-sink tujuan penyebarannya, itulah sebabnya `logs`
++       menjadikan buktinya bukti yang meng-capture.
+
+% 1 1 0 04ef2a40688e2dbd1effb63cf18051d5
+
+% 0 1 0 0b8e7e103d78896a03550ddcb4561410
+
+% 1 1 0 1d0ef9b85bf7a41a03cde3f5592ceb06
+
+@ 0 8 0 00be14807644cadb1d08341868b632ab
++   entry .silent   logger untuk sebuah tipe peristiwa yang tidak mencatat apa pun, sebagai nilai murni
++   entry .fanOut   menderivasi logger dari setiap `LogSink` dalam cakupan, melalui `Transcribable` milik peristiwa
++       Untuk setiap peristiwa yang dicatat, jika ada sink yang menerima tingkatnya, peristiwa
++       by-name itu dievaluasi sekali dan, kecuali `Transcribable#skip` menolaknya,
++       ditranskripsikan secara lazy ke pembawa lalu diserahkan ke setiap sink yang ambang dan
++       kategorinya (`LogSink#admits`) menerimanya.
++   entry #log   mencatat sebuah peristiwa pada tingkat dan cap waktu tertentu
++   entry #contramap   logger untuk tipe lain, dengan terlebih dahulu memetakan setiap peristiwa ke tipe ini
++       Fungsinya hanya boleh meng-capture kapabilitas `Durable`, karena logger mempertahankannya.
+
+@ 0 1 0 189d3aeaff46ed0106ac680e83735d5a
++ entry .LogSink   tujuan peristiwa log bertipe pembawa tertentu, seperti `Logger` milik eucalyptus
+
+% 1 1 0 07ac2229a58cd1df16691522022a4f48
+
+@ 0 4 0 08ce0375be15ea840659c26ee416f6d4
++       `LogSink[Event, Carrier]` mencatat peristiwa yang ditranskripsikan ke `Carrier` (misalnya
++       `Message`). Ia adalah abstraksi yang dikumpulkan `Loggable.fanOut` dari cakupan, sehingga
++       modul ini tidak memerlukan runtime logging; `Logger` milik eucalyptus
++       mengimplementasikannya. Ia kontravarian dalam tipe peristiwanya, sehingga `LogSink[Any,
++       Message]` mengumpulkan setiap peristiwa.
+
+@ 0 2 0 0b65d4e0fb97f58a06c35afdad44a6d8
++       Sink adalah kapabilitas `Durable`: ia dibagi dan disinkronkan, karena setiap tugas
++       menulis ke sana, dan bersifat ambien, biasanya berupa given paket yang diimpor.
+
+% 1 1 0 05bbb80b43c4bfc90e6d1ee7f891567b
+
+@ 0 6 0 0163b268cc10e4ca1c0094d6bd8eea02
++   entry #accepts   apakah sink mencatat peristiwa pada suatu tingkat
++       Dikonsultasikan sebelum peristiwa dievaluasi, sehingga peristiwa yang ditolak tidak pernah
++       dibangun.
++   entry #admits   apakah sink mencatat peristiwa tertentu ini; true kecuali di-override
++       Menerima peristiwa aslinya, bukan transkripsinya, sehingga sink yang disaring ke
++       `Log.Category` dapat menguji tipe waktu eksekusi peristiwa itu.
++   entry #submit   mencatat peristiwa yang sudah ditranskripsikan, pada tingkat dan cap waktu tertentu
+
+@ 0 1 0 15f82ef9b5ceeae5141dd50b7cad93bc
++ entry .Transcribable   typeclass yang mentranskripsikan peristiwa ke tipe pembawa sebuah sink
+
+% 1 1 0 14f098e9038084ac19a4d14926971593
+
+@ 0 3 0 0b89d80f946054aa0c87f665ad1c8eb3
++       `event is Transcribable to Carrier` mengonversi peristiwa ke tipe yang dicatat oleh
++       `LogSink`, dan merupakan cara peristiwa milik satu pustaka dibawa di dalam peristiwa
++       pustaka lain. `transcribes` lebih alami dibaca dalam sebuah given:
+
+% 2 1 0 1ecc3d7259b286dd074af1ba473f958a
+
+% 3 1 0 08d71d08c981067d19ffa3c01e08a911
+
+% 0 1 0 1bef97d983d63cc60c95deb13e56f493
+
+% 0 1 0 1a48be2a7f6a35cb0380e19fab8a207e
+
+% 0 1 0 0dbdcebf678d5abc18796044b6bc5740
+
+% 0 1 0 0093ad08a81d70551415bba751617868
+
+% 0 1 0 0acb785fc8cde11811db63080c640ff1
+
+% 1 1 0 09efc278eff6f47009bb1843b0767d0a
+
+@ 0 2 0 0506b43a13be23d9061800b29ef4c72f
++       Tipe pesan dapat ditranskripsikan dari peristiwa `Communicable` apa pun, itulah sebabnya
++       mencatat pesan `m"…"` tidak memerlukan deklarasi.
+
+% 0 1 0 1665f21d4c6abddd1a38f8effef039f9
+
+@ 0 3 0 01a5414344989aff031dde4fa0a017a8
++   entry #record   mentranskripsikan peristiwa ke tipe pembawa
++   entry #skip   apakah peristiwa dibuang alih-alih ditranskripsikan; false kecuali di-override
++   entry #contramap   instans untuk tipe lain, dengan terlebih dahulu memetakan setiap peristiwa ke tipe ini
+
+@ 0 4 0 043e6bc252313ff413dfdf1fa59f701c
++ entry .logs   tipe hasil yang dihitung oleh kode yang mencatat log peristiwa bertipe tertentu: `Result logs Event`
++     `Long logs Backup.Event` adalah fungsi konteks yang memerlukan `Backup.Event is Loggable`
++     yang meng-capture, sehingga pemanggil harus mendeklarasikan peristiwa itu sendiri atau
++     memiliki sink untuknya dalam cakupan. Deklarasi dapat dirangkai: `Unit logs Http.Event
++     logs Exec.Event`.
+
+% 2 1 0 12f0f0846b4622961e9e4c359dbb69de
+
+% 3 1 0 1ead999fc729988406d1f91e57dddb34
+
+% 0 1 0 01b734d1942766d5033ce57ed0addc24
+
+% 0 1 0 0ab39b983443f6231214fdf5d770603e
+
+% 0 1 0 1cc6b98563e321e80d31a8bd7c53586b
+
+% 0 1 0 1d5e5abf2490d5890354b1ee431b3423
+
+% 1 1 0 1346bd782d75bfc600b898dbbe421832
+
+@ 0 3 0 112b2d5952ea7a28090691b91664d765
++ entry .transcribes   tipe instans `Transcribable` yang dibaca menurut arah pembungkusan
++     `Outer transcribes Inner` adalah `Inner is Transcribable to Outer`: given bertipe ini
++     memungkinkan peristiwa `Inner` dicatat di tempat yang menerima peristiwa `Outer`,
++     dibungkus sebagai `Outer`.
+
+@ 0 1 0 0dcc56428af0e4f71f367ef347caa380
++ entry .Printable   typeclass yang merender nilai sebagai teks untuk terminal dengan kapabilitas yang diketahui
+
+% 1 1 0 0c0596ab95cfb43b18196e9c7ff979d5
+
+@ 0 4 0 1286e32e7d6023ac1099ba259f867e8d
++       `value is Printable` merender sebuah nilai ke `Text` bila diberi `Termcap`, sehingga nilai
++       yang mungkin membawa warna atau gaya (`Teletype` milik escapade, `Message`) menurun
++       menjadi teks biasa pada terminal tanpa dukungan ANSI. `Out.println` dan `Err.println`
++       milik turbulence menerima nilai `Printable` apa pun, dengan `Termcap` dalam cakupan.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 2 1 0 0c181d92ecae05bd19ca7f9254fcbf23
+
+% 0 1 0 097beb2d551a40861eb78cf8410cfc61
+
+% 0 1 0 11130178611d4045061ce2bf7fde3d82
+
+% 1 1 0 10b46765b9ab41c4011b7198a102b9f3
+
+@ 0 2 0 09deafb0029cbbc6119e379b857e6f3b
++       Objek pendampingnya menjadikan `Text`, `String`, dan `Char` dapat dicetak sebagai dirinya
++       sendiri; escapade menyediakan instans untuk teks bergayanya.
+
+% 1 1 0 10d6a477e28b05f7060ad4fbca7ff1e3
+
+@ 0 7 0 1ce67ee82aa6016615f997056228f62c
++   entry .text   `Text` dicetak sebagai dirinya sendiri, pada terminal apa pun
++   entry .string   `String` dicetak sebagai teks yang sama
++   entry .char   `Char` dicetak sebagai teks satu karakter
++   entry #print   merender sebuah nilai untuk terminal dengan kapabilitas yang diberikan
++   entry #contramap   instans untuk tipe lain, dengan terlebih dahulu memetakan setiap nilai, dengan `Termcap` dalam konteks
++       Fungsinya adalah fungsi konteks atas `Termcap`, sehingga pemetaan itu sendiri dapat
++       bergantung pada apa yang didukung terminal.
+
+@ 0 1 0 0134cdaf89d3d21505b4dd901dc9adab
++ entry .Termcap   kapabilitas sebuah terminal: dukungan ANSI, kedalaman warna, dan ukuran
+
+% 1 1 0 1bc09f23c755fe680f44b8fff0dd981b
+
+@ 0 6 0 1468d884ec9894fe1326dd69240196ff
++       `Termcap` dalam cakupan memberi tahu `Printable` cara merender: apakah escape ANSI
++       dipahami, berapa banyak warna yang tersedia, serta lebar dan tinggi terminal, yang secara
++       default tidak terbatas (`Int.MaxValue`), sehingga tidak ada yang terbungkus. Termcap yang
++       tetap diimpor berdasarkan nama dari `termcapDefinitions`; `termcaps.environmentTermcap`
++       milik ambience membaca kapabilitas terminal dari lingkungan, dan invokasi sebuah daemon
++       membawa kapabilitas milik kliennya.
+
+% 0 1 0 17200be02b9e761f13aaea5e1b969e5d
+
+% 0 1 0 1a6e6b9ab8284f7404fee3fb995d1df5
+
+@ 0 4 0 0196afec4c1c3e1516e3e0b5ca355ea9
++   entry #ansi    apakah terminal memahami urutan escape ANSI
++   entry #color   berapa banyak warna yang dapat ditampilkan terminal
++   entry #width   lebar terminal dalam kolom; tidak terbatas kecuali diketahui
++   entry #height   tinggi terminal dalam baris; tidak terbatas kecuali diketahui
+
+@ 0 1 0 0d1b3ff7a42178d10836232c75eb5f32
++ entry .ColorDepth   berapa banyak warna yang dapat ditampilkan terminal, dari tanpa warna hingga true color 24-bit
+
+% 1 1 0 12c18da1d1fe9e7500f815c6ec13464f
+
+@ 0 3 0 01547346f1faf82c109dc2c24eb682da
++       Enum, dari yang paling tidak mampu hingga paling mampu: `NoColor`; `Indexed8` dan
++       `Indexed16`, palet ANSI dasar; `Cube4` dan `Cube6`, palet 88 dan 256 warna dengan kubus
++       warna; dan `TrueColor`, warna 24-bit.
+
+% 2 1 0 12df9d23e571fa3d1cf046844aca01b3
+
+% 3 1 0 0a169dab4ab5424404c74bf4a418e1fe
+
+% 0 1 0 168e706517284d621638c1daf770ccd4
+
+% 1 1 0 1672c4952fe5911f0294c33305a3ebf6
+
+@ 0 3 0 0f1d489d63281a4d01bbc9b4094c2311
++   entry .apply   kedalaman warna untuk jumlah warna sebuah terminal, seperti yang dilaporkan `tput colors`
++       8 adalah `Indexed8`; 15 atau 16 adalah `Indexed16`; 52, 64, atau 88 adalah `Cube4`; 256
++       adalah `Cube6`; 65536 atau 16777216 adalah `TrueColor`; selain itu `NoColor`.
+
+@ 0 1 0 044b7607d41ffd85142539108aa62fac
++ entry .termcapDefinitions   kapabilitas terminal yang tetap, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 1610a311f8e9e92b173dc5be31072e4a
+
+@ 0 3 0 1317d5032be7645b125abf3bc0ec20dc
++       Untuk program yang tahu di mana output-nya dirender, atau tes maupun dokumen yang
++       output-nya tidak boleh bergantung pada terminal yang menjalankannya. Masing-masing adalah
++       given yang diimpor berdasarkan nama, karena `import termcapDefinitions.*` tidak mengimpor
++       given:
+
+% 2 1 0 15bd2b27e8edd80612079a5564441ef9
+
+% 3 1 0 1ebab7d5fedc6ec403b3426b1e244195
+
+% 2 1 0 0c565b85b2512ff8183fc9d24d189161
+
+% 1 1 0 13f6d1697358f72c0acea5010937235f
+
+@ 0 1 0 0315b74d7c3d057412827aa0c018288a
++       Tidak satu pun melaporkan lebar atau tinggi, sehingga teks tidak pernah terbungkus.
+
+% 1 1 0 0e98ccdf19ba68950ab5ae37a7f00e0a
+
+@ 0 3 0 026d0d2563eb26450b8d65ab5695c8f5
++   entry .basicTermcap   terminal tanpa dukungan ANSI dan tanpa warna: teks biasa
++   entry .xterm256Termcap   terminal ANSI dengan palet 256 warna
++   entry .xtermTrueColorTermcap   terminal ANSI dengan true color 24-bit
+
+@ 0 1 0 03885e3c5e3ab5740b4842249fda9a9a
++ entry .Chromatic   typeclass yang mereduksi warna dengan representasi apa pun menjadi `Chroma` RGB 24-bit yang dipadatkan
+
+% 1 1 0 05d684ce7664315414888b8511c51516
+
+@ 0 3 0 0739f70e09184205067d4513814161b9
++       `color is Chromatic` memungkinkan API yang menggambar atau memberi gaya menerima warna
++       dari pustaka mana pun: CSS milik cataclysm, SVG milik savagery, dan pemberian gaya
++       terminal milik escapade masing-masing menerima nilai `Chromatic`, dan ruang warna serta
++       piksel milik iridescence menyediakan instans.
+
+% 2 1 0 0b651ce05e605f761b7cda53ef30df71
+
+% 3 1 0 114c36314cf59c811a9523ad73f94282
+
+% 0 1 0 0c3d9837ec3236620afd381b46d54a98
+
+% 0 1 0 06f3c2b2603e1ebf00c9d9202b396ca4
+
+% 1 1 0 153aa33622b7a49b1ff2f592a9ee7c79
+
+% 1 1 0 08e1dc0d3329074f105710aac8249d75
+
+@ 0 6 0 1b7e97080f5a6051063703d1eb0ce738
++   entry #convert   warna itu sebagai `Chroma`
++   entry #chroma   warna itu sebagai `Chroma`: `color.chroma`
++   entry #red     komponen merah warna itu, 0 hingga 255
++   entry #green   komponen hijau warna itu, 0 hingga 255
++   entry #blue    komponen biru warna itu, 0 hingga 255
++   entry #contramap   instans untuk tipe lain, dengan terlebih dahulu memetakannya ke warna bertipe ini
+
+@ 0 4 0 1390d81e50f0302e0183bb14e3e3565e
++ entry .Chroma   warna sebagai RGB 24-bit yang dipadatkan ke dalam `Int`, mata uang bersama `Chromatic`
++     `Chroma` adalah tipe opaque `anticipation.internal2.Chroma`, yang diekspor di sini: sebuah
++     `Int` yang 24 bit terendahnya memuat merah, hijau, dan biru, masing-masing delapan bit,
++     dengan yang paling signifikan lebih dahulu. Ia adalah tipe tujuan konversi setiap instans
++     `Chromatic`, dan ia sendiri `Chromatic`.
+
+% 2 1 0 13e67704a7afa5c215f1fc3947643769
+
+% 3 1 0 1f9bdc50207072160c17fe7c6a87342b
+
+% 0 1 0 1b23ab95bcf0d2b91d7e3e9a02e375bd
+
+% 0 1 0 0b4328b7a03ab8540b9d72320dc9acdd
+
+% 0 1 0 10f6e01c1d0e507202af9fc68989096b
+
+% 1 1 0 11721bf18c2ae3c803d0914466c4be06
+
+@ 0 2 0 0cb305b353392bdb0313cde4af195ead
++     Ekstensi `red`, `green`, dan `blue` menyamarkan (mask) komponennya, sehingga delapan bit
++     teratas `Int` tidak pernah menjadi bagian dari warna; `underlying` memberikan `Int` yang
++     dipadatkan.
+
+@ 0 1 0 0bf17c1bf9f3b2191592bb995a8aae59
++ entry .internal2   rumah tipe opaque `Chroma`
+
+% 1 1 0 032cb83370563ea416a1d3ff656db7d4
+
+% 2 1 0 0341b94ec22f22c11d02c3419a235720
+
+@ 0 3 0 02f355686443aec50f3bb766d34ffd08
++       Tidak untuk digunakan langsung: `Chroma` diekspor dari sini ke paket `anticipation`, dan
++       halamannya di sana memuat penjelasan lengkapnya.
++   entry .Chroma   warna RGB 24-bit yang dipadatkan; lihat `anticipation.Chroma`
+
+% 1 1 0 0062faec9b64f0f80955eef41109d7dd
+
+@ 0 9 0 03dd23278ac88a33011cf6100385aad2
++         Tipe opaque `Chroma <: Matchable`, sebuah `Int` pada waktu eksekusi.
++     entry .apply   `Chroma` dari `Int` yang dipadatkan, atau dari komponen merah, hijau, dan biru
++         Setiap komponen di-mask menjadi delapan bit.
++     entry .chromatic   `Chroma` adalah `Chromatic` sebagai dirinya sendiri
++     entry .underlying   bukti yang di-erase bahwa `Chroma` direpresentasikan oleh `Int`
++   entry .underlying   `Int` yang dipadatkan dari sebuah `Chroma`
++   entry .red     komponen merah sebuah `Chroma`, 0 hingga 255
++   entry .green   komponen hijau sebuah `Chroma`, 0 hingga 255
++   entry .blue    komponen biru sebuah `Chroma`, 0 hingga 255
+
+@ 0 1 0 044a562b054a60f5047ef5b7687bd9e3
++ entry .Channel   channel fantom dari tata letak piksel yang dipadatkan, seperti `Red[10]`, dengan match type atas tata letak
+
+% 1 1 0 031a5fe5320889890b2aece8cccbfa15
+
+@ 0 6 0 014fb8fbdc93c7521967739b4c339cfd
++       Channel adalah komponen warna dengan kedalaman bit, yang tidak pernah diinstansiasi:
++       `Red[10]` adalah sepuluh bit merah. **Tata letak** piksel adalah tuple channel, dengan yang
++       paling signifikan lebih dahulu, seperti `(Red[10], Green[12], Blue[10])`, dan tipe-tipe
++       piksel iridescence diparameterisasi olehnya. Setiap keluarga channel membawa label
++       literal (`"red"`, `"cyan"`, …) yang digunakan match type di objek pendamping untuk
++       menemukannya di dalam tata letak; hierarkinya terbuka, sehingga sebuah pustaka dapat
++       menambahkan channel dengan labelnya sendiri.
+
+% 2 1 0 11abc28b5fa05d62052a403071098ff6
+
+% 3 1 0 00f38fb75f8776ef0f7845184bf55150
+
+% 0 1 0 1abc5330569aef8e0a216ea9f43813b0
+
+% 0 1 0 0314f65fa035323b1b4c8c1ca4aff796
+
+% 0 1 0 0b0716dd0b6dcf4b094d1b022e3b2c16
+
+% 1 1 0 0459d03d9bbd20f912476751c60e569a
+
+@ 0 3 0 0b89adb1ed3b07de146c032892c34eac
++       `Channel` tidak diekspor ke payung `soundness`, tempat nama itu menjadi milik channel
++       WebSocket; jangkau sebagai `anticipation.Channel`. Keluarga channel `Red`, `Green`,
++       `Blue`, dan selebihnya diekspor.
+
+% 0 1 0 0417d93f766121a303341663266a570b
+
+@ 0 10 0 0fb0be04b4f8c9ec15405b2efd63fe65
++   entry .Label   label literal sebuah channel: `Label[Red[8]]` adalah `"red"`
++   entry .Bits   kedalaman bit sebuah channel: `Bits[Red[8]]` adalah `8`
++   entry .TotalBits   lebar bit total sebuah tata letak
++   entry .Has   apakah sebuah tata letak memiliki channel dengan label tertentu, sebagai `Boolean` literal
++   entry .Shift   offset bit sebuah channel berlabel di dalam tata letak
++       Lebar total channel-channel yang dipadatkan di bawahnya. Tipe ini tidak tereduksi untuk
++       tata letak tanpa channel itu, yang secara statis membatasi accessor seperti `.red` atau
++       `.cyan` hanya untuk tata letak yang memilikinya.
++   entry .Depth   kedalaman bit sebuah channel berlabel di dalam tata letak
++   entry .Storage   tipe primitif tersempit yang memuat satu piksel sebuah tata letak: `Byte`, `Short`, `Int`, atau `Long`
+
+@ 0 9 0 0480a9c6e7f256971eb06068bb8ef028
++   entry .Red   channel piksel merah, dengan kedalaman bit tertentu, berlabel `"red"`
++   entry .Green   channel piksel hijau, dengan kedalaman bit tertentu, berlabel `"green"`
++   entry .Blue   channel piksel biru, dengan kedalaman bit tertentu, berlabel `"blue"`
++   entry .Alpha   channel piksel opasitas, dengan kedalaman bit tertentu, berlabel `"alpha"`
++   entry .Cyan   channel piksel cyan, untuk tata letak CMYK, berlabel `"cyan"`
++   entry .Magenta   channel piksel magenta, untuk tata letak CMYK, berlabel `"magenta"`
++   entry .Yellow   channel piksel kuning, untuk tata letak CMYK, berlabel `"yellow"`
++   entry .Key   channel piksel hitam (K pada CMYK), berlabel `"key"`
++   entry .Grey   channel piksel intensitas abu-abu, untuk tata letak monokrom, berlabel `"grey"`
+
+@ 0 1 0 0bd1d187bcc33f2d1b663e1d72cce8ac
++ entry .Graphical   typeclass yang membaca gambar apa pun sebagai kisi piksel `Chroma`
+
+% 1 1 0 0758882cce30e3591ea019784041b487
+
+@ 0 3 0 143f7fbad767d09902cd40985c6156c6
++       `image is Graphical` mengekspos dimensi sebuah gambar dan piksel-pikselnya sebagai RGB
++       yang dipadatkan, sehingga konsumen dapat menggambar gambar bertipe milik pustaka mana
++       pun: escapade merender nilai `Graphical` apa pun di terminal, dan `Raster` milik
++       hallucination menyediakan instans.
+
+% 1 1 0 05fcfc458ae1a80508065449e3c31da9
+
+@ 0 3 0 15e2ff80ded87a871347fe9ce7058c3a
++   entry #width    lebar gambar dalam piksel
++   entry #height   tinggi gambar dalam piksel
++   entry #pixel    warna piksel pada kolom dan baris tertentu
+
+@ 0 1 0 0c45f6ca5b7023310f770e9b4fa26aa9
++ entry .Focusable   typeclass yang menemukan elemen dalam sebuah dokumen, dalam istilah driver browser
+
+% 1 1 0 09ac9b39a09065bc01a1d1edd9283996
+
+@ 0 6 0 0f08f2c73bf2ad4f1800e6d583bee8ba
++       `value is Focusable` menamai strategi pencarian WebDriver (`#strategy`: `css selector`,
++       `xpath`, `link text`, `tag name`) dan merender sebuah nilai di dalamnya (`#focus`),
++       sehingga `element` dan `\` milik tarantula menerima selector, XPath, tag HTML, atau teks
++       tautan biasa tanpa bergantung pada pustaka yang mendefinisikannya. Pustaka-pustaka itu
++       (cataclysm, xylophone, honeycomb, nomenclature) menyediakan instans di objek
++       pendampingnya masing-masing; objek pendamping di sini menjadikan `Text` berfokus sebagai
++       teks tautan.
+
+% 2 1 0 068232841995a874102eef8d24ee9559
+
+% 3 1 0 011a6ce3dad953341ce463fc9bd395b5
+
+% 0 1 0 1ddab138e2cb3140073e1b1c059f36af
+
+% 0 1 0 1853c678d7166431185ef35eaf226c7b
+
+% 1 1 0 08604fc0ed6e208b195120c09f5275e6
+
+@ 0 5 0 17370b5d74bd4e4f0ee225ce2d38dd23
++       Ini adalah typeclass murni: fungsi rendering tidak boleh meng-capture apa pun.
++   entry .apply   `Focusable` dari nama strategi dan fungsi rendering murni
++   entry .text   `Text` berfokus sebagai teks tautan: elemen yang tautannya memiliki teks persis itu
++   entry #strategy   strategi pencarian WebDriver, seperti `css selector` atau `xpath`
++   entry #focus   nilai yang dirender dalam sintaksis strategi pencarian

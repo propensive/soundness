@@ -1,0 +1,1167 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 020e9af13aaabefd037e0c106d73c906
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0122281df872933d11bbbe64e55428e0
++ info   CSV, TSV 및 기타 구분자 텍스트: 선택한 형식으로 파싱한 행, case 클래스로의 디코딩과 case 클래스에서의 인코딩
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 0b90bbdc36bec69907e2da5a854f3769
++     _Caesura_는 구분자로 나뉜 값(CSV, 탭으로 구분하는 사촌 TSV, 공백으로 구분한 데이터)을
++     읽고 쓰며, 인용, 이스케이프, 헤더 관례는 추측하지 않고 스코프에서 선택한 `Dsv.Format`이
++     정합니다. 텍스트는 행들의 실체화된 배열인 `Sheet`로 파싱됩니다. 각 행은 데이터에 헤더가
++     있었을 때 자기 열 이름을 아는 셀들의 배열인 `Dsv`이며, 행은 타입에서의 파생을 통해 case
++     클래스로 디코딩되고 case 클래스는 행으로 인코딩되므로, 열에서 필드로의 대응을 손으로 쓸
++     일이 없습니다.
+
+% 2 1 0 157faad6c82e52c50bf58b529fdeb7b4
+
+% 3 1 0 1db1e66a5d0b97031899cd30ccbcd243
+
+% 4 1 0 160216c1a1e0dcb80dd50ad18540fbfb
+
+% 5 1 0 05c6384ba52fc12e16323a3799a2523f
+
+% 2 1 0 14c39385ba74b21405046ae62c5ce01d
+
+% 0 1 0 17a61f7822ba883218d25c74b7a0ca86
+
+% 0 1 0 055b5394d0d16f731c844c2e2be3a093
+
+% 0 1 0 16a7d9be2959183a011edd33c632f9a9
+
+% 0 1 0 1fe12e8ad6210e681ccc4e41bf354214
+
+% 0 1 0 1eb272f55d9b8c7c1d3977de6d265cbb
+
+% 1 1 0 1f3448ae4af0427603cab0510db1523a
+
+@ 0 4 0 06ae211399ab16a404d1e52b5520b32b
++     중첩된 case 클래스는 자기 필드 수만큼의 열에 걸쳐 펼쳐지고(그 _스팬_, 즉 `Spannable`
++     타입클래스), `Optional` 필드는 짧은 행을 `Unset`으로 읽으며, 헤더가 있는 형식에서는 각
++     필드가 자기 이름의 열에 대응되므로 열의 순서가 필드의 순서와 같을 필요가 없습니다.
+
+@ 0 8 0 16146c939335515d1e5bc9526aeefb1c
++     텍스트에서 값으로 가는 길은 두 가지입니다. **행 디코더**는 각 행에 대해 `Dsv`를 만들고
++     모든 곱 타입이 파생하는 `Decodable in Dsv`로 이를 디코딩합니다. 누적형 전략 아래에서는
++     잘못된 셀을 모두 보고하며, 각각은 `CellRef`에 포커스됩니다. **직접 파서**는
++     `Dsv.Parsable`을 가진 타입을 파서의 재사용 가능한 행 버퍼에서 곧바로 읽으며 `Dsv`를 전혀
++     만들지 않으므로, 큰 파일을 위한 빠른 경로입니다. `codecs` 모드(`codecs.direct`,
++     `codecs.derived`, `codecs.strict`)는 다른 모든 형식에서와 마찬가지로 이 둘 중에서
++     고릅니다. 메모리에 담기에 너무 큰 파일은 문자 스트림에 대해 `rows`나 `rowsOf`로 읽으며,
++     이는 한 번에 한 행씩 내놓습니다.
+
+@ 0 2 0 1d0fdc96dcc78fe1102834540490ffed
++     `import soundness.*`는 given을 임포트하지 않으므로, 선택지들은 패키지 안의 given이며
++     각각 이름으로 임포트합니다.
+
+@ 0 6 0 1c045e8fb8c3afbe0f2a2b425a93d2a8
++     - `dsvFormats`: 형식. `csvFormat`, `tsvFormat`, `ssvFormat`이 있고, 각각
++       `…WithHeaderFormat` 변형이 있습니다. 형식 없이는 아무것도 파싱하거나 렌더링하지 않습니다.
++     - `dsvRedesignations`: 동적 접근을 위해 카멜 케이스 멤버 이름을 헤더 이름에 대응시키는
++       방식. 예를 들어 `capitalizedWordsRedesignation`(`targetPerson`을
++       `Target Person`으로).
++     - `dynamicAccess`: 행의 셀을 멤버로 읽게 해 주는 `dynamicDsv`,
+
+% 0 1 0 16fb8752cd65d06d1b3ba5f519f34b37
+
+@ 0 5 0 04bf62eb15247148092a6b478536dda3
++     - `optionalityOptions`: `Optional` 필드가 빠진 셀이나 형식이 잘못된 셀을 `Unset`으로
++       다룰지 오류로 다룰지.
++     - `optics`: `panopticon`의 `lens`를 위한, 행의 셀과 시트의 행에 대한 렌즈.
++     - `construables`: HTTP 클라이언트를 위해 미디어 타입 `text/csv`와
++       `text/tab-separated-values`를 `Sheet`로 해석하는 것.
+
+@ 0 4 0 14a735e060de17a30a39c17ba8fdea89
++     이 라이브러리에는 컴포넌트가 두 개 있습니다. `caesura.core`는 미디어 타입 대응을 뺀
++     모든 것을 가지며 플랫폼 중립적입니다. `caesura.http`는 `construables` 패키지를 더하며
++     `gesticulate`에 의존합니다. 모든 것이 `soundness` 엄브렐라로 내보내지며, 선택 패키지들은
++     엄브렐라에 있는 같은 이름의 패키지와 병합됩니다.
+
+% 0 1 0 014d286e745d74f914bcc9be0dd95fda
+
+% 0 1 0 16642a3698bb01fb0dd8211931d94a1e
+
+% 0 1 0 1e5fc3d62f56cee60ce69937f7479516
+
+% 0 1 0 0228b5520494dbe50e2865c7ca8a49e8
+
+% 0 1 0 0b9ac194a85040510cf6b6af99485961
+
+% 0 1 0 0fcfd56bf7af14880b149c12eda5f072
+
+@ 0 1 0 04580a743ebd61310a91feab0ee86cac
++ entry .Dsv   구분자 데이터의 한 행: 셀들의 배열, 데이터에 헤더가 있었으면 열 이름도 함께
+
+% 1 1 0 1cdddb4d89b044290c456c6c352102f7
+
+@ 0 6 0 027398ee00ef8d81132cac0fc0082d5b
++       `Dsv`는 하나의 행입니다. `#data`는 행의 셀들을 순서대로 `Text`로 담고, `#columns`는
++       헤더가 있는 형식으로 행을 파싱했을 때 각 열 이름을 그 인덱스에 대응시킵니다(그렇지
++       않으면 `Unset`). `Sheet`의 행을 이루는 값이고, `rows`가 스트림에서 내놓는 것이며, 모든
++       행 코덱의 `Form`입니다. 행에서 읽을 수 있는 타입은 `Decodable in Dsv`이고, 행으로 쓸 수
++       있는 타입은 `Encodable in Dsv`입니다.
+
+% 2 1 0 1765863041372b2b1aaa5d6c51c6346d
+
+% 3 1 0 15b383ec5e0e57f20c49028b9883f244
+
+% 4 1 0 187337b17e9510bf09b8495083d4cc79
+
+% 5 1 0 03b2440034291db808f7723a839a129e
+
+% 7 1 0 127aca9201509d670a0233f460bcc869
+
+% 0 1 0 09203616bb9e165d142ffbb5ba4ecb9e
+
+% 0 1 0 0682035aa3b4758b0c1c5be2cf71ceea
+
+% 0 1 0 0811167fe2934f4509162a573d8cd081
+
+% 0 1 0 10f3898c3d36d10a1353813c16f528f7
+
+% 1 1 0 01bdead578251831156519239552625a
+
+@ 0 8 0 1f7a0704a63c1f2b0fc881a719ed4d17
++       컴패니언이 모든 코덱을 담으므로 어느 것도 임포트가 필요 없습니다. `Int`, `Long`,
++       `Double`, `Float`, `Boolean`, `Text`, `String`의 셀 디코더, 행의 첫 셀을
++       `Decodable in Text`인 어떤 타입으로든 읽는 대체 디코더(`Dsv2` 안), `Optional` 필드,
++       `Encodable in Text`인 어떤 타입이든 셀 하나짜리 행으로 인코딩하는 것, 모든 곱 타입에
++       대한 행 디코더와 인코더의 파생, 그리고 `read[Play in Dsv]`와 `read[List[Play] in Dsv]`
++       뒤에 있는 `Aggregable` given들(일부는 부모인 `Dsv1`과 `Dsv2`에 있음)입니다. 또한
++       `Format`, `Error`, `Redesignation`, 그리고 직접 파싱 타입클래스 `Parsable`과 `Field`를
++       가집니다.
+
+@ 0 4 0 1337022ad5e3f6de18db43ece8981125
++       원시 셀 디코더는 잘못된 셀에서 중단하지 않습니다. `Dsv.Error`를 일으키고 자리 표시자로
++       계속하므로, 누적형 전략(`Validate[…, CellRef]`) 아래에서 행을 곱 타입으로 디코딩하면
++       첫 번째뿐 아니라 형식이 잘못되었거나 빠진 모든 셀이 각자 열의 `CellRef`에 포커스되어
++       보고됩니다.
+
+@ 0 2 0 18f53452490d48f5003f1fee965f9ad2
++       `dynamicAccess.dynamicDsv`를 임포트하고 `Dsv.Redesignation`이 스코프에 있으면, 셀은
++       행의 멤버입니다: `row.age[Int]`(`#selectDynamic` 참고).
+
+% 0 1 0 0d4b17993e3918591a071121ce79cbb8
+
+% 1 1 0 067dc4c3cfd1cbd207b592932154fce8
+
+% 1 1 0 0d33899b04fc59110e9cf1c241ac3412
+
+% 0 1 0 0fd4d7af4eca3bd91377666fbf8322e0
+
+@ 0 34 0 0f4d889be2c6b2e2026d1ae6900e3e0e
++   entry .apply   인자로 주거나 `Iterable[Text]`로 준 셀들로 행을 만듦
++       `Dsv(t"a", t"b")`와 `Dsv(cells)`는 열 이름이 없는 행을 만듭니다. 열 이름이 있는 행은
++       헤더가 있는 형식으로 파싱하거나 case 클래스 생성자 `Dsv(data, columns)`로 얻습니다.
++   entry .optionalDecodable   `Optional` 필드를 디코딩함: 빠진 셀은 `Unset`, 있는 셀은 내부 타입으로 디코딩
++       셀이 없는 행(위치 기반의 짧은 행, 또는 행에 없는 헤더 열)은 `Unset`으로 디코딩됩니다.
++       있는 셀은 비어 있더라도 내부 타입의 `Decodable in Dsv`로 디코딩됩니다. 두 답 모두
++       `optionalityOptions`에서 고르는 정책입니다. 엄격한 `Decodable.Absence in Dsv`는 빠진
++       셀에 대해 `Dsv.Error.Reason.Absent`를 일으키고, 관대한 `Decodable.Fault in Dsv`는 내부
++       디코더가 거부한 셀을 `Unset`으로 읽습니다. 기본값은 관대한 부재 처리와 엄격한 결함
++       처리입니다. `Dsv.Format`과 `Tactic[Dsv.Error]`가 필요합니다.
++   entry .encoder   `Encodable in Text`인 어떤 타입이든 셀 하나짜리 행으로 씀
++   entry .int   행의 첫 셀을 `Int`로 디코딩하며, 할 수 없으면 `Dsv.Error`를 일으키고 계속함
++       모든 원시 셀 디코더와 같습니다. 빠진 셀은 `Dsv.Error.Reason.Absent`를, 파싱할 수 없는
++       셀은 `Dsv.Error.Reason.Unparseable(cell, t"Int")`를 각각 `raise`로 일으키므로, 누적형
++       전략은 오류를 모으고 디코딩은 `0`으로 계속됩니다. `Dsv.Format`과 `Tactic[Dsv.Error]`가
++       필요합니다.
++   entry .long   행의 첫 셀을 `Long`으로 디코딩하며, 할 수 없으면 `Dsv.Error`를 일으키고 계속함
++   entry .double   행의 첫 셀을 `Double`로 디코딩하며, 할 수 없으면 `Dsv.Error`를 일으키고 계속함
++   entry .float   행의 첫 셀을 `Float`로 디코딩하며, 할 수 없으면 `Dsv.Error`를 일으키고 계속함
++   entry .boolean   행의 첫 셀을 `Boolean`으로 디코딩함: `true`와 `false`만 받아들임
++       `TRUE`나 `1`을 포함한 그 밖의 텍스트는 `Dsv.Error.Reason.Unparseable`을 일으키며
++       디코딩은 `false`로 계속됩니다.
++   entry .text   행의 첫 셀을 `Text`로 디코딩함, 셀이 빠졌을 때만 `Dsv.Error`를 일으킴
++   entry .string   행의 첫 셀을 `String`으로 디코딩함, 셀이 빠졌을 때만 `Dsv.Error`를 일으킴
++   entry .decodableDerivation   모든 곱 타입에 대해 행 디코더를 파생하며, 필드의 셀을 차례로 가져감
++       각 필드는 자기 스팬(`Spannable`)만큼의 셀을 가져갑니다. `Decodable in Text`인 필드는
++       하나, 중첩된 case 클래스는 자기 필드들의 스팬의 합입니다. 헤더가 있는 형식에서는 각
++       필드를 대신 필드 이름과 철자가 정확히 같은 열로 찾으며, 열이 없는 필드는 빈 행을 받으므로
++       `Optional` 필드는 `Unset`입니다. 누적형 전략 아래에서는 각 필드가 `focus(CellRef(…))`
++       안에서 디코딩되며, 레코드는 모든 필드가 문제없이 디코딩되었을 때만 생성됩니다.
+
+% 2 1 0 00488595a3a51ca40884ff78214c1662
+
+% 3 1 0 1b846d63d0a3c37a0918cdac167cf329
+
+% 4 1 0 01c029e0a41c687d052761c964781278
+
+% 5 1 0 06d957eef4eebc2f179d276d874c953a
+
+% 7 1 0 01802095551cf21700b11848593c8d8a
+
+% 3 1 0 191e8d1fe301741a04bb0961fc6afae6
+
+% 0 1 0 15e110ebd34f929f014bf88d99401893
+
+% 1 1 0 198bcec437302afb148e60e19f0841ff
+
+@ 0 20 0 12c656c981dfcb9908152ea15da00c1f
++   entry .encodableDerivation   모든 곱 타입에 대해 행 인코더를 파생하며, 필드의 셀을 이어 붙임
++       중첩된 case 클래스는 자기 셀을 그 자리에 기여하므로, 인코딩은
++       `.decodableDerivation`의 위치 기반 읽기를 거울처럼 뒤집은 것입니다.
++   entry .showable   행을 스코프의 `Dsv.Format`으로 구분자 텍스트 한 줄로 렌더링함
++       셀은 형식의 구분자로 이어집니다. 셀은 인용 문자, 구분자, 줄 바꿈 문자, 캐리지 리턴을
++       포함할 때만 인용되며, 인용된 셀 안의 인용 문자는 두 번 씁니다.
++   entry .aggregableDerived   `codecs.derived` 아래에서, `Play`에 `Dsv.Parsable`이 있더라도 `Play in Dsv`를 행 디코더로 읽음
++       `import codecs.derived`로 선택되며, 스코프에 `Dsv.Parsable`이 있는 타입에 대해 직접
++       경로보다 우선하므로, 프로그램은 두 경로를 비교하거나 한 번의 읽기에 누적형 행 디코더를
++       유지할 수 있습니다.
++   entry .aggregableStrict   `codecs.strict` 아래에서, 스코프의 `Dsv.Parsable`로 `Play in Dsv`를 직접 읽음
++       `Dsv1#aggregableStrictFailure`와 짝을 이룹니다. `import codecs.strict` 아래에서
++       `Dsv.Parsable`이 있는 타입은 직접 파싱되고, 없는 타입은 행 디코더로 대체하는 대신 그
++       타입을 지정하는 컴파일 오류가 됩니다.
++   entry .aggregableParsedList   `read[List[Play] in Dsv]`: `Play`의 `Dsv.Parsable`로 모든 행을 직접 파싱함
++       시트 전체에 대한 행 디코더 대응물이 없으므로 이 읽기는 모든 `codecs` 모드에서 직접
++       경로이며, 요소 타입에 대한 `Dsv.Parsable`(`codecs.direct`가 모든 곱 타입에 대해
++       파생함)이 필요합니다. `Dsv.Format`, `Tactic[Dsv.Error]`, `Buffering`이 필요합니다.
+
+% 2 1 0 02dd1ffe816e148e0c6e67d925d3e0d2
+
+% 3 1 0 02f0534548654ae30438d2403850b721
+
+% 4 1 0 148cd4ca52d52fae17f73ec1a0495ac5
+
+% 5 1 0 152f39525e327d1a145dff0260a517e9
+
+% 0 1 0 14e82097fcd5855d1bde4f5045b26a28
+
+% 0 1 0 125b6790ea8071fb0fda2447dc3e0ac7
+
+% 0 1 0 000aa57660abbcc30ef7a39a20048446
+
+% 1 1 0 1b6cf42032db80f0071a1371f08424bc
+
+@ 0 1 0 026f971a1005b2e60487db67fe405655
++   entry .Parsing   `Dsv.Parsable`과 `Dsv.Field`의 공통 부모: `DsvReader`에서 값을 읽음
+
+% 1 1 0 0d565a598aa815771904323f722eb84f
+
+@ 0 5 0 00121d9ed0eaa4c007ae4cfd9f449540
++         `#Transport`가 `Dsv`이고 `#Reader`가 `DsvReader`인 `distillate.Parsable`입니다.
++         인스턴스는 현재 행의 셀 `#width`개를 차지하며, 주어진 오프셋부터 `#parse`로 이를
++         읽습니다. `Parsable`과 `Field`는 어느 쪽도 다른 쪽의 하위 타입이 아닙니다.
++         `Parsable`은 읽기를 직접 경로로 전환하는 선택적 표면이고, `Field`는 모든 필드 타입이
++         해석되는 실제 동작용 타입클래스입니다.
+
+% 1 1 0 1b6fea3da392583c1acea222db5f1bfe
+
+@ 0 5 0 030c9a6b98f83632090390b353c6dd43
++     entry #Transport   전송 형식: `Dsv`
++     entry #Reader   인스턴스가 파싱의 원천으로 삼는 토큰 리더: `DsvReader`
++     entry #width   위치 기반 행에서 값이 차지하는 셀 수, 재정의하지 않으면 `1`
++     entry #parse   `DsvReader`의 현재 행에서 셀 오프셋(기본값 `0`)부터 값을 읽음
++   entry .Parsable2   `codecs.direct` 파생인 `Dsv.Parsable.generated`의 낮은 우선순위 거처
+
+% 1 1 0 043f73f10d7c484c13cc078f3c222dc7
+
+% 2 1 0 1add02e9fbc850f11d02230e690d0442
+
+@ 0 7 0 0f7bbcac27d705591ba5576f66831a22
++         `Dsv.Parsable` 컴패니언의 부모로, `codecs.direct`가 활성화하는 given을 담습니다.
++         직접 쓰기 위한 것이 아닙니다.
++     entry #generated   `codecs.direct` 아래에서 모든 곱 타입에 대해 파생되는 `Dsv.Parsable`
++         자신만의 `Dsv.Parsable`을 가진 타입은 그것을 대신 씁니다. 파생은 각 필드를
++         `Dsv.Field`로 읽으므로, `Decodable in Text`가 아닌 필드를 가진 곱 타입(또는 그런 필드로
++         이루어진 곱 타입)은 대체 경로로 넘어가지 않고 파생에 실패합니다.
++   entry .Parsable   행마다 `Dsv`를 만들지 않고 소스에서 타입을 곧바로 파싱하기 위한 선택적 타입클래스
+
+% 1 1 0 130c991831fbd6f00042c6667a7cd691
+
+@ 0 4 0 1f4db59a85ed474f1c5cfd3c1e4ad41a
++         `Dsv.Parsable`인 타입은 `read[Play in Dsv]`, `read[List[Play] in Dsv]`, `rowsOf[Play]`가
++         파서의 재사용 가능한 행 버퍼에서 셀을 제자리에서 지정하여 직접 읽으므로, 레코드마다
++         `Dsv` 행 값을 만들지 않습니다. 인스턴스를 선언하면 경로가 전환되며, 인스턴스가 없는
++         타입은 `codecs.direct`를 임포트하지 않는 한 행 디코더를 유지합니다.
+
+% 2 1 0 19bae06f36a5d40712d700157cd6ef7a
+
+% 3 1 0 0820bb5d8dde7b6f032620c50756ffba
+
+% 4 1 0 052eae230db21f7f0cf8cd9a01d0da29
+
+% 1 1 0 0f4120b9c78c1c640477f4b6e8c52dba
+
+% 0 1 0 0ee076335a2ce1b50dbecfd94e91347a
+
+% 0 1 0 1a420fa516684915025cd96bcf71b983
+
+% 0 1 0 0a6296f1de4ba6b11f6a21b4a8789f79
+
+% 0 1 0 1363b44f2d71f53c10ffde66e7f57b3b
+
+% 0 1 0 0875568724b97aa30ec5c29c342a5a3f
+
+% 1 1 0 0a0c128ae8398bdf1afce9baa8b501cd
+
+@ 0 3 0 10f04dfa4cb680cf037499a0a7060920
++         헤더가 있는 형식에서는 필드를 헤딩으로, 그렇지 않으면 위치로 대응시키며, 행이 닿지
++         않는 `Optional` 필드는 `Unset`입니다. 직접 파싱은 빠르게 실패합니다. 행 디코더처럼
++         잘못된 셀을 모두 누적하지 않습니다.
+
+@ 0 2 0 11a99a903b67a58f0d251489c0c8df3a
++         컴패니언은 `codecs.direct` 파생인 `generated`를 부모 `Dsv.Parsable2`에게서
++         물려받습니다.
+
+% 0 1 0 0b6b4643cf11d3fd0ffddf9f1ceec9d3
+
+% 1 1 0 153a1942a39a5aa60126f8fb8702b960
+
+@ 0 6 0 04d8754eabd7b8ca01fe8e282d015ab3
++     entry .derived   곱 타입에 대해 `Dsv.Parsable`을 파생하며, 각 필드는 그 `Dsv.Field`로 읽음
++         `given Play is Dsv.Parsable = Dsv.Parsable.derived` 또는 `derives Dsv.Parsable`. 모든
++         필드에 `Dsv.Field`가 있어야 하며, `Decodable in Text`인 모든 타입, 그런 타입의 모든
++         `Optional`, 그런 필드로 이루어진 모든 곱 타입이 이를 가집니다.
++     entry .fromField   `Dsv.Field`로 `Dsv.Parsable`을 만들며, 그 너비를 유지함
++   entry .Field   직접 파싱되는 곱 타입의 한 필드가 `DsvReader`에서 자기 셀을 읽는 방식
+
+% 1 1 0 197c710d8baca0681b6130ac05f958fd
+
+@ 0 17 0 1e493acbd351f5bb1da3a92a7e1a6b09
++         `Dsv.Parsable` 파생이 각 필드에 대해 소환하는 타입클래스입니다. 셀 하나를 읽는
++         `Decodable in Text` 타입에 대해서는 언제나 해석됩니다. 중첩된 곱 타입은
++         (`Dsv.ParsableDerivation`을 통해) 자기 필드 너비의 합만큼의 `Field`이고, `Optional`
++         필드도 마찬가지입니다. 빠진 셀은 `.optional`이 가로채는 경우를 빼고 리더의 전술을 통해
++         `Dsv.Error.Reason.Absent`로 중단합니다.
++     entry .decodable   셀 하나에서 읽는, `Decodable in Text`인 모든 타입
++     entry .optional   `Optional` 필드: `optionalityOptions` 정책에 따라 빠진 셀은 `Unset`
++         행 디코더의 `Dsv.optionalDecodable`과 같습니다. 빠진 셀은 부재 처리가 엄격하지 않으면
++         `Unset`이고, 내부 필드가 거부한 셀은 결함 처리가 관대하지 않으면 오류를 일으키며,
++         관대하면 `Unset`입니다.
++     entry .parseField   중립 참조로 보관한 리더에 대해 필드의 `#parse`를 호출함, 생성된 코드용
++         직접 쓰기 위한 것이 아닙니다. 파생된 파싱 람다는 리더 케이퍼빌리티를 매개변수로
++         받을 수 없으므로, 이를 `AnyRef`로 가지고 다니며 이 메서드를 통해 호출합니다.
++     entry .fieldColumn   중립 참조로 보관한 리더에서 헤딩의 열 인덱스, 생성된 코드용
++         직접 쓰기 위한 것이 아닙니다. 위치 기반 모드에서는 `Unset`입니다.
++   entry .ParsableDerivation   `Dsv.Parsable.derived` 뒤에 있는, `Dsv.Field`의 곱 타입 파생
+
+% 1 1 0 0317bd52bdd4192d10b6aa4591875375
+
+% 2 1 0 06ad95e4f518f6db0cd3d358817bdfe6
+
+@ 0 8 0 0482e9c34516771b116b8528099f4028
++         직접 쓰기 위한 것이 아니며, `Dsv.Parsable.derived`가 이를 호출합니다. 헤더가 있는
++         형식에서는 필드를 열 이름으로 찾고, 그렇지 않으면 각 필드가 누적되는 오프셋부터 자기
++         스팬을 읽습니다.
++     entry .DsvProductParser   파생이 만들어 내는 `Dsv.Field`: 너비와 파싱 함수
++       entry #width   곱 타입 필드들의 전체 스팬
++       entry #parse   현재 행에서 셀 오프셋부터 곱 타입 값을 읽음
++     entry .conjunction   곱 타입에 대해 `Dsv.Field`를 파생하는 매크로
++   entry .DecodableDerivation   `Dsv.decodableDerivation` 뒤에 있는, `Decodable in Dsv`의 곱 타입 파생
+
+% 1 1 0 1a6fa2c1341de2d410c68e7a3db604b7
+
+% 2 1 0 114973f0417b16e71f167160dcec98fc
+
+@ 0 10 0 16efdf4e1997a3e10b120fc094d4086e
++         직접 쓰기 위한 것이 아니며, given `Dsv.decodableDerivation`이 이를 호출합니다. 필드를
++         한 번 훑으며 각 필드를 자기 스팬(헤더가 있으면 이름 붙은 열)에서 디코딩하고, 누적형
++         전략 아래에서는 각 필드를 `CellRef`에 포커스하며 모든 필드가 성공했을 때만 레코드를
++         만듭니다.
++     entry .DsvProductDecoder   파생이 만들어 내는 `Decodable in Dsv`, 디코딩 함수를 감쌈
++       entry #Self   디코딩되는 곱 타입
++       entry #Form   디코딩의 원천이 되는 형태: `Dsv`
++       entry #decoded   행을 곱 타입 값으로 디코딩함
++     entry .conjunction   곱 타입에 대해 행 디코더를 파생하는 매크로
++   entry .EncodableDerivation   `Dsv.encodableDerivation` 뒤에 있는, `Encodable in Dsv`의 곱 타입 파생
+
+% 1 1 0 021f318b6341b87f044301015fadfcc2
+
+% 2 1 0 00d3e8ff363eac591fba724d3ad4aa23
+
+@ 0 3 0 07ca8c2f086a7852097d9798f2f303c9
++         직접 쓰기 위한 것이 아니며, given `Dsv.encodableDerivation`이 이를 호출합니다.
++     entry .conjunction   곱 타입에 대해 행 인코더를 파생하는 매크로, 필드의 셀을 이어 붙임
++   entry .Error   구분자 텍스트를 파싱할 수 없거나 행을 디코딩할 수 없을 때 일어남
+
+% 1 1 0 0eaef628a277e2dc16d98a64493b878b
+
+@ 0 8 0 093cfd6ca3fea84d0f92e17ed6fb5545
++         오류 `↯/s.83.1`이며, `#reason`에서 온 하위 코드를 가집니다. **파싱** 실패, 즉 인용되지
++         않은 셀이 시작된 뒤에 인용 문자가 발견된 경우는 _could not parse row data at row
++         `row`, column `column` because a quote was found after the start of a cell_로 읽히며,
++         1부터 세는 행과 열, 입력 안의 문자 오프셋을 가집니다. **디코딩** 실패는 _could not
++         decode the cell because the cell was absent_ 또는 _because the value `value` could
++         not be parsed as `expected`_로 읽힙니다. 그 위치는 오류 자체에 있지 않고(`#row`와
++         `#column`은 `Prim`, `#offset`은 `0`), 누적형 전략이 오류와 함께 기록하는 `CellRef`
++         포커스에 있습니다.
+
+% 2 1 0 033d2bae05b5636f121c39a5c0865243
+
+% 3 1 0 0cd2971282f7001f1a5e4790c8900af1
+
+% 4 1 0 0673b0a7296cf7b4033d7ac8f3503688
+
+% 0 1 0 1beda05b355ecc71182945a9c5f0608f
+
+% 0 1 0 0deca616a9f105d20ed9bf8e6a0e8f16
+
+% 1 1 0 10db13c5b24fcaf801a0b490c4f1e01c
+
+@ 0 7 0 1a101b7e8479d11e19383548a7c0bf14
++         `read[Sheet]`, `read[Play in Dsv]`, `rows`, `rowsOf`, `Dsv#as`가 스코프의
++         `Tactic[Dsv.Error]`를 통해 일으킵니다. `Reason`은 열거형이며, `MisplacedQuote`(하위
++         코드 1, 파싱 실패), `Absent`(2, 짧은 행에 없는 셀 또는 행에 없는 헤더 열),
++         `Unparseable(value, expected)`(3, 디코더가 거부한 셀로, 셀의 텍스트와 기대한 타입의
++         이름을 가짐)입니다.
++     entry .communicable   `Dsv.Error.Reason`을 오류 메시지 끝에 오는 절로 표현함
++     entry .Reason   구분자 데이터가 실패한 사유: `MisplacedQuote`, `Absent`, 또는 `Unparseable(value, expected)`
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 16 0 049a46177a45dd0d1080474b8da42a2c
++           `MisplacedQuote`(하위 코드 1)는 파싱 실패로, 인용되지 않은 셀이 시작된 뒤에 인용
++           문자가 발견된 경우입니다. `Absent`(2)는 행에 없는 셀에 대한 디코딩 실패입니다.
++           `Unparseable(value, expected)`(3)는 텍스트 `value`를 `expected`가 지정하는 타입으로
++           읽을 수 없는 셀에 대한 디코딩 실패입니다.
++       entry #number   사유의 하위 코드, 오류 번호 364 뒤에 붙음
++     entry .apply   형식과 사유로 위치 없는 디코딩 단계 오류를 만듦
++         디코더의 위치는 그것이 포커스된 `CellRef`가 가지므로, 위치는 자리 표시자(`Prim`,
++         `Prim`, `0`)로 채워집니다.
++     entry #format   데이터를 읽을 때 쓴 `Dsv.Format`
++     entry #reason   실패의 `Dsv.Error.Reason`
++     entry #row   파싱 실패의 1부터 세는 행, 디코딩 실패이면 `Prim`
++     entry #column   파싱 실패의 1부터 세는 열, 디코딩 실패이면 `Prim`
++     entry #offset   디코딩된 텍스트 안에서 파싱 실패의 문자(UTF-16 코드 단위) 오프셋, 디코딩 실패이면 `0`
++         바이트 오프셋은 얻을 수 없습니다. 파서는 바이트에서 이미 디코딩된 텍스트를 읽기
++         때문입니다.
++   entry .Format   구분자 형식의 관례: 헤더 행, 구분자, 인용 문자, 이스케이프 문자
+
+% 1 1 0 09c8b8fa0679f57902b05ae786bd84d1
+
+@ 0 5 0 0a0b9daa9ce0269b1957edb54c6531dc
++         `Dsv.Format`은 데이터의 첫 행이 헤더인지(`#header`), 어떤 문자가 셀을 나누는지
++         (`#delimiter`), 어떤 문자가 셀을 인용하는지(`#quote`), 어떤 문자가 인용 문자를
++         이스케이프하는지(`#escape`)를 말합니다. 스코프에 형식이 없으면 아무것도 파싱하거나
++         렌더링하지 않습니다. 표준 형식은 `dsvFormats`에 있으며 이름으로 임포트하고, 그 밖의
++         형식은 지역 given으로 묶은 값입니다.
+
+% 2 1 0 1386790ec791d4a71506647e55ff3cff
+
+% 3 1 0 1366d5230773448c0f19618bb7d7c73d
+
+% 1 1 0 10c75085845bdbdf08b47c1db265ea53
+
+% 0 1 0 142599fd82657df1155bea3a07d75a89
+
+% 0 1 0 1ebbf2d116d2f8d31903e7360e28fefd
+
+% 1 1 0 1e8529da1a7749d2125c82fe9dcb94be
+
+@ 0 4 0 06030242dba683e41a95a656300a0ee7
++         헤더가 있는 형식에서 `read[Sheet]`는 첫 행을 열 이름으로 받으므로, 각 행의 셀을 이름으로
++         지정할 수 있고 파생된 디코더는 필드를 이름으로 열에 대응시킵니다. 파서와 렌더러 모두
++         인용된 셀 안의 인용 문자를 두 번 써서 이스케이프하며, 이는 모든 표준 형식이 쓰는
++         관례입니다.
+
+% 0 1 0 1508125cf7fef7f61d8319dcd87dbc34
+
+@ 0 9 0 05f96a31b55a3bf90e96bf37f82813d4
++     entry #header   첫 행이 열 이름을 지정하는지 여부
++     entry #delimiter   셀 사이의 문자: 표준 형식에서는 `,`, 탭, 또는 공백
++     entry #quote   구분자, 인용 문자, 줄 바꿈을 포함하는 셀을 감싸는 문자
++     entry #escape   인용된 셀 안의 인용 문자를 이스케이프하는 문자, 모든 표준 형식에서 `#quote`와 같음
++     entry #Delimiter   패턴에 쓰기 위한 안정 식별자로서의 구분자
++     entry #Quote   패턴에 쓰기 위한 안정 식별자로서의 인용 문자
++     entry #Escape   패턴에 쓰기 위한 안정 식별자로서의 이스케이프 문자
++     entry #doublingEscapes   인용 문자를 두 번 써서 이스케이프하는지 여부: `#escape`가 `#quote`인지 여부
++   entry .Redesignation   행의 셀에 동적으로 접근하기 위해 카멜 케이스 멤버 이름을 헤더 이름에 대응시키는 방식
+
+% 1 1 0 11cd38295d1d015c117110509dcb50ec
+
+@ 0 5 0 192670bbe17c5d8d0878b9f66b75c786
++         메서드 하나짜리 트레이트입니다. `#transform`은 `targetPerson` 같은 Scala 이름을
++         그것이 맞춰야 할 `Target Person` 같은 헤더 텍스트에 대응시킵니다. `Dsv#selectDynamic`은
++         스코프에 이것이 있어야 하므로, `row.targetPerson[Text]`는 열 `Target Person`을
++         읽습니다. 표준 재명명은 `dsvRedesignations`에 있으며 이름으로 임포트합니다. 기본값은
++         없으며, `Text`에서 `Text`로 가는 람다도 재명명입니다.
+
+% 2 1 0 12019cebb5fdea621250e3893b73b001
+
+% 3 1 0 1036662d75223c0419881d80edb0792a
+
+% 0 1 0 08a16e738ce0b07f01f65c41faa924b3
+
+% 0 1 0 0ec4837b87acc86700c2d1b88ea599ba
+
+% 1 1 0 0ba0b79a0ca1c2eb0d87a700aeea01fb
+
+@ 0 2 0 0d730f68a43a319c165c12d34afa24d6
++         재명명은 동적 멤버 접근에만 적용됩니다. 파생된 디코더는 각 필드를 필드 이름과 정확히
++         같은 열에 대응시킵니다.
+
+% 0 1 0 16788863de4161b602ada6917fe546f9
+
+@ 0 6 0 19631abb3598dca9189703a34a565806
++     entry #transform   멤버 이름을 그것이 맞춰야 할 헤더 텍스트에 대응시킴
++   entry #data   행의 셀, 순서대로
++   entry #columns   데이터에 헤더가 있었을 때 이름별 각 열의 인덱스, 그렇지 않으면 `Unset`
++   entry #as   행을 case 클래스 같은 `Decodable in Dsv`인 타입으로 디코딩함
++       `Tactic[Dsv.Error]`가 필요하며, 스코프의 `Foci[CellRef]`를 통해 누적합니다. 이는
++       `Validate[…, CellRef]` 같은 누적형 전략이 제공하지 않는 한 기본값입니다.
+
+% 2 1 0 05970c840df65a1211fdaa027e91b053
+
+% 3 1 0 16044d9e5b8964131425d98c26c7a592
+
+% 4 1 0 1e7ccc08fd641dd715b50b689a382515
+
+% 5 1 0 1f7e6312b5e3ef060bb5a0e23562ec96
+
+% 7 1 0 0d8adab957b7c5331fe023d56149815d
+
+% 0 1 0 13e8407d633ef8f1026090b05ae905df
+
+% 1 1 0 17c2ea0fb67613db15d90aa25470a3c0
+
+@ 0 9 0 0785dcaf6d37236a0141d5cb9fe76379
++   entry #header   행이 열 이름을 가질 때 그 이름들을 순서대로, 그렇지 않으면 `Unset`
++   entry #apply   이름 붙은 열의 셀을 읽어 `Decodable in Text`인 어떤 타입으로든 디코딩함
++       `row[Int](t"age")`는 행에 열 이름이 없거나 그런 열이 없으면 `Unset`이고, 그렇지 않으면
++       타입의 `Decodable in Text`로 디코딩한 셀이며, 이 디코딩은 자체 전술을 통해 오류를
++       일으킬 수 있습니다.
++   entry #selectDynamic   동적 접근이 활성화되었을 때 열의 셀을 멤버로 읽음, `row.age[Int]`
++       `Dsv is Dynamical`(`import dynamicAccess.dynamicDsv` 또는 `dynamically[Dsv]:` 블록)과,
++       멤버 이름을 열 이름에 대응시키는 `Dsv.Redesignation`이 필요합니다. 결과는
++       `Optional`이며, 행에 그런 열이 없으면 `Unset`입니다.
+
+% 2 1 0 17e458d5e1d65e921c0c121aa9947411
+
+% 3 1 0 11bafae62ee783b7044b8a376b273ae7
+
+% 4 1 0 0fbce4b5001b9e9f19f94b9b161eedfd
+
+% 5 1 0 0ac6fe0c9d69b88800e44575fe6eb673
+
+% 6 1 0 0fa50f3806b9226b18681f9ab43bce81
+
+% 7 1 0 156620f48034ad181908abb65e9722d3
+
+% 0 1 0 0df91fec60d1f5f70c49b13e37b33673
+
+% 0 1 0 14235b01f51171170bb5112bf0b6f865
+
+% 1 1 0 0526d609e51556ff059d1e8427f4a8b3
+
+@ 0 1 0 08f02878ccbc0ad90ad7cda2def8abbe
++ entry .Dsv1   `Dsv` 컴패니언의 중간 우선순위 given: `Play in Dsv`의 직접 읽기, `codecs.strict` 실패
+
+% 1 1 0 0ce44a0378205b25195ad7cea083ed24
+
+% 2 1 0 119bf8f3c54ff5b20d8fbbbb4f3e5a75
+
+@ 0 10 0 1ccf62aefd16c89e0a3590c8b85ec4e1
++       `Dsv` 컴패니언의 부모이므로, 그 given들은 컴패니언 자신의 given보다 낮은 우선순위로
++       `Dsv`의 암시적 스코프에 있습니다. 직접 참조하지 않습니다.
++   entry #aggregableParsed   `Play`의 `Dsv.Parsable`을 통한 `read[Play in Dsv]`: 첫 행을 직접 파싱함
++       `Dsv2`의 행 디코더보다 우선하므로, `Dsv.Parsable`을 선언하면 경로가 전환됩니다. 데이터
++       행이 없는 입력은 `Dsv.Error.Reason.Absent`를 일으킵니다. `Dsv.Format`,
++       `Tactic[Dsv.Error]`, `Buffering`이 필요합니다.
++   entry #aggregableStrictFailure   `codecs.strict` 아래에서, 직접 코덱이 없는 `Play in Dsv` 읽기에 대한 컴파일 오류
++       오류에 타입을 지정하는 인라인 given으로, 선택 뒤에 사용 지점에서 일어나므로
++       `codecs.strict`는 행 디코더가 넘겨받게 두는 대신 직접 경로로 읽을 수 없는 타입을
++       보고합니다.
+
+@ 0 1 0 18510e87faae352a102428eab697a273
++ entry .Dsv2   `Dsv` 컴패니언의 가장 낮은 우선순위 given: 텍스트 대체, 단일 레코드 쓰기, 행 디코더 읽기
+
+% 1 1 0 1fa65211ffde180e119459a123f0f944
+
+% 2 1 0 1aa5b644b00ed99618c1007834e9e150
+
+@ 0 6 0 0118444651c330ed14fc3fe8298bf5c0
++       `Dsv1` 아래에 있는 `Dsv` 컴패니언의 부모로, 더 구체적인 것이 적용되지 않을 때만 어떤
++       타입이 취하는 인스턴스들을 담습니다. 직접 참조하지 않습니다.
++   entry #decoder   행의 첫 셀에서 디코딩하는, `Decodable in Text`인 모든 타입
++       오류를 누적하는 원시 셀 디코더보다 아래에 있으므로 `Int` 등은 그쪽을 씁니다. 이것은
++       잘못된 셀에서 텍스트 디코더를 통해 중단합니다.
++   entry #encodableOver   `play.in[Text over Dsv]`: 스코프의 `Dsv.Format`으로 값을 텍스트 레코드 하나로
+
+% 1 1 0 07ae3233eddc7483030a25f8778bf48f
+
+% 2 1 0 0eb63a6b29751e2718c8cfd9d8f1d9ef
+
+% 3 1 0 015a458bf73e25b60ed648a53a043704
+
+% 2 1 0 140bb1e6d6131e840715f8716d009e9f
+
+% 0 1 0 0b4f7e87ead7069f16ba6279e3e1aa44
+
+% 1 1 0 0dff37059cb07f470f9edb7ba5778ed8
+
+@ 0 5 0 122d108e3a2814bd1cbe35b183bb6b88
++   entry #encodableOverData   `play.in[Data over Dsv]`: 값을 스코프의 `Codepage`로 바이트 인코딩한 레코드 하나로
++   entry #aggregableIn   행 디코더를 통한 `read[Play in Dsv]`: 첫 행을 `Play`의 `Decodable in Dsv`로 디코딩함
++       `Dsv.Parsable`이 없는 타입, 그리고 `codecs.derived` 아래의 모든 타입을 위한 경로입니다.
++       스트림에서 읽을 때는 첫 레코드가 뻗는 데까지만 파싱합니다. `Dsv.Format`,
++       `Tactic[Dsv.Error]`, `Buffering`이 필요합니다.
+
+@ 0 1 0 13536bc052ff43501e350a2c50457b3c
++ entry .Sheet   메모리에 담긴 구분자 데이터: 모든 행과, 읽을 때 쓴 형식 및 열 이름
+
+% 1 1 0 0f6d2863cc87fc751363ac7b1d72d0ed
+
+@ 0 5 0 1e0f4dff69edede91c5631f7aae92667
++       `Sheet`는 구분자 데이터의 실체화된 형태입니다. `#rows`는 다시 재생할 수 있고, 인덱스로
++       접근할 수 있으며, 비교 비용이 싼 `Dsv` 행의 배열이며, 파싱할 때 쓴 `#format`과 헤더 행이
++       있었다면 그것이 지정한 `#columns`를 함께 가집니다. 텍스트는 `Dsv.Format` 아래에서
++       `read[Sheet]`로 시트로 읽히고, 시트는 형식 아래에서 `show`로 다시 텍스트로 렌더링되며,
++       인코딩 가능한 값의 목록은 `dsv`로 시트가 됩니다.
+
+% 2 1 0 1158a1154d8f0d801308bcfbfed42de3
+
+% 3 1 0 1c043fa19308c0f31f941d86007a2c3b
+
+% 4 1 0 0f107fca50d42ed5128cc217bc40a733
+
+% 5 1 0 1fee0d22ec33a8aa0da8565ae0c7638e
+
+% 7 1 0 00dee516bc40d1231ca03d8c87fdd3df
+
+% 2 1 0 15c1a2751ab5a203004df30e4a8d19bf
+
+% 0 1 0 08080e3360115f3b1b0bd7f74c746ad0
+
+% 0 1 0 19ee054e69d3539a1cc2d6d5c96a352d
+
+% 0 1 0 08b0e42f537763cf00bac963357c57c3
+
+% 1 1 0 045cd0790bc49a1b0808a947ca62a4ab
+
+@ 0 3 0 1f1ab31e0637677e141ec848e6de6a46
++       같은 행을 어떻게 쓸지는 형식이 정하며, 구분자를 담은 셀은 인용합니다. CSV에서는 쉼표를
++       인용해야 하고, TSV에서는 아무것도 인용할 필요가 없으며, 공백 구분 값은 공백을
++       인용합니다.
+
+% 2 1 0 0defa960a51dce610569b7ccb3872c5d
+
+% 0 1 0 01ab4f889598d811064f397710341cb9
+
+% 1 1 0 07e75f02f257fec61b5a384ef8447304
+
+% 2 1 0 15243dae0c5a169f058356bfbae2df1b
+
+% 3 1 0 1862135d2616f7991ffb5e227672322b
+
+% 0 1 0 034a5b5220d489590ed65b54edfcfd7f
+
+% 0 1 0 03b4caee985343971c47c291192576c1
+
+% 1 1 0 1f4512e25051fd1111a773e6a7679fbb
+
+% 2 1 0 08e62befa4060add1c9c57603df77a65
+
+% 0 1 0 0d167756f2131c341a39913ce51e1b4b
+
+% 0 1 0 1a784c8c157e8cd10d6b9fc0ef00df2b
+
+@ 0 1 0 177be68b0bac4162093bae7f116dafad
++       alternative 공백 구분
+
+% 1 1 0 05f10c1a154d3d54131e9e0f274ca813
+
+% 2 1 0 021a4f48664b9d5913bbee0bae4642b6
+
+% 0 1 0 0731817d8d62d9a518b6f52d2f0e1911
+
+% 0 1 0 1ce4df4d66962429177cc169f899ade3
+
+% 1 1 0 095601b44a52bd211e55bc3b635febd1
+
+% 2 1 0 16ec5372c633881a165f61c385fb5ac1
+
+@ 0 5 0 18de68e0232c49f70a6c45c8f2265d52
++       메모리에 담기에 너무 큰 파일에는 시트가 필요 없습니다. 문자 스트림에 대한 `rows`는 같은
++       파서를 통해 행을 한 번에 하나씩 내놓고, `rowsOf`는 각 행을 곧바로 타입으로 파싱합니다.
++       시트는 `Tabular`이기도 하므로 `escritoire`가 헤더마다(또는 위치마다) 열 하나를 둔 표로
++       렌더링하며, HTTP 응답의 본문이 되어 `text/csv`로, 형식의 구분자가 탭이면
++       `text/tab-separated-values`로 전송됩니다.
+
+% 0 1 0 1f87c5b90c2233991edaef1e4c4457fe
+
+% 1 1 0 0153037c83c75fea08b2a437adec6ca0
+
+% 0 1 0 1fa04fb8bf3302ff028eba98d45a2b21
+
+@ 0 31 0 054fcf3c4ce0817016dee5292d8bc574
++   entry .aggregable   스코프의 `Dsv.Format`으로 텍스트를 `Sheet`로 읽음
++       `read[Sheet]` 뒤에 있는 given입니다. 인용된 셀은 구분자, 줄 바꿈, 두 번 쓴 인용 문자를
++       담을 수 있으며 스트림의 청크에 걸칠 수 있습니다. 헤더가 있는 형식에서는 첫 행을 열
++       이름으로 받습니다. 그 행은 `#rows`에 들지 않고, 각 행의 `Dsv#columns`는 이름을 인덱스에
++       대응시키며, 시트의 `#columns`는 이름들을 나열합니다. `Tactic[Dsv.Error]`가 필요하며,
++       인용되지 않은 셀이 시작된 뒤에 발견된 인용 문자는 이를 통해
++       `Dsv.Error.Reason.MisplacedQuote`로 일어납니다.
++   entry .showable   스코프의 `Dsv.Format`으로 시트를 구분자 텍스트로 렌더링함, 행마다 한 줄
++       행은 줄 바꿈 문자로 이어지며 끝에는 줄 바꿈이 없습니다. 각 행은 `Dsv.showable`이
++       렌더링하는 대로, 필요한 셀만 인용하여 렌더링됩니다. 헤더는 쓰이지 않습니다. 시트의
++       `#columns`는 렌더링되지 않습니다.
++   entry .streamable   시트를 텍스트 스트림으로 렌더링함, 청크마다 한 행과 줄 바꿈
++       `Dsv.Format`이 필요합니다. 이 덕분에 시트를 `Text` 스트림을 받는 어떤 싱크에든 쓸 수
++       있습니다.
++   entry .inspectable   형식 없이 시트의 형식, 열 이름, 셀을 보여 주는 디버그 표현
++       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: 각 셀은 `Text`로
++       디버그 표현되므로, 구분자를 담은 셀을 `show` 렌더링에서처럼 두 셀로 오인할 수 없습니다.
++   entry .tabular   시트를 헤더 이름마다 또는 위치마다 열 하나를 둔 `escritoire` 표로 렌더링함
++       열은 시트에 `#columns`가 있으면 그것이고, 없으면 첫 행의 너비까지의 숫자 `1`, `2`, …
++       입니다. 각 열은 접을 수 있으며, 행에 없는 셀은 비어 있습니다.
++   entry .abstractable   시트를 HTTP 본문으로 보냄, `text/csv` 또는 탭 구분자이면 `text/tab-separated-values`
++       텍스트를 인코딩할 `Codepage`와 `Dsv.Format`이 필요합니다. 미디어 타입은 시트 자신의
++       `#format`의 구분자에 따라 고릅니다.
++   entry #rows   행들, 순서대로, 각각 `Dsv`이며 헤더 행은 포함되지 않음
++   entry #format   시트를 파싱할 때 쓴 `Dsv.Format`, 손으로 만든 시트이면 `Unset`
++   entry #columns   헤더 행에서 온 열 이름, 순서대로, 데이터에 헤더가 없었으면 `Unset`
++   entry #as   모든 행을 `Decodable in Dsv`인 타입으로 디코딩하여 `List`로
++       `Tactic[Dsv.Error]`와 `Foci[CellRef]`가 필요하며, 후자는 누적형 전략이 제공하지 않는 한
++       기본값입니다.
+
+@ 0 1 0 139cb53e270976ed1b38478d4e90cb89
++ entry .DsvReader   `Dsv.Parsable`이 읽는 토큰 리더: 한 번에 한 행씩, 셀을 제자리에서 지정함
+
+% 1 1 0 0759b9f730f47ddb1434a5f7f0f1884c
+
+@ 0 6 0 00585776e8727ac31cbf49b3d3a07757
++       `DsvReader`는 직접 파서가 입력을 보는 관점입니다. `#nextRow`로 한 번에 데이터 행 하나씩
++       전진하고, 파서의 재사용 가능한 버퍼에 담긴 현재 행의 셀을 `#cell`로 인덱스에 따라,
++       `#column`으로 헤딩에 따라 노출하므로, `Dsv.Parsable`은 `Dsv` 행 값을 만들지 않고
++       레코드를 읽습니다. 형식과 오류 전술을 가지고 있으므로 인스턴스에는 둘 다 필요 없습니다.
++       읽기가 진행되는 동안 그 읽기가 소유하는 배타적이고 상태를 가진 케이퍼빌리티이며,
++       파싱된 값에 그 어떤 부분도 남겨 둘 수 없습니다.
+
+@ 0 4 0 0b024023b80c3de90f5d3dc9c62d63aa
++       리더는 caesura 자신만이 `read[Play in Dsv]`, `read[List[Play] in Dsv]`, `rowsOf`를 위해
++       만듭니다. 프로그램이 리더를 만나는 것은 `Dsv.Parsable`이나 `Dsv.Field`를 파생하지 않고
++       손으로 작성할 때뿐입니다. 이 클래스는 `soundness` 엄브렐라로 내보내지지 않으며, 이름은
++       `caesura.DsvReader`입니다.
+
+% 1 1 0 1c136326d7284fa1122de92f5454350a
+
+% 0 1 0 0948d4ac44fa986c083dfd2441aa2599
+
+@ 0 5 0 1f6bb735002ebcde14a097017848dce4
++   entry #absent   행에 없는 셀에 대해 `Dsv.Error.Reason.Absent`로 읽기를 중단함
++   entry #nextRow   다음 데이터 행으로 전진하며, 헤더 형식에서는 헤더 행을 먼저 소비함, 끝이면 `false`
++   entry #cells   현재 행의 셀 수
++   entry #cell   현재 행의 한 인덱스에 있는 셀, 행이 더 짧으면 `Unset`
++   entry #column   헤딩의 인덱스, 위치 기반 모드이거나 알 수 없는 헤딩이면 `Unset`
+
+@ 0 1 0 1931793dec8d672b03b2b55089f6fd6b
++ entry .CellRef   디코딩 중인 셀의 위치: 누적된 각 `Dsv.Error`가 함께 기록되는 포커스
+
+% 1 1 0 1f30695f7697d1c40242750c0b64652b
+
+@ 0 4 0 165da680e10f171013cc9d643576cef2
++       누적형 전략 아래에서 행이 곱 타입으로 디코딩될 때 각 필드는 `focus(CellRef(…))` 안에서
++       디코딩되므로, 전략이 모으는 각 오류에는 그것이 발견된 열의 `CellRef`가 따라옵니다.
++       `Validate[…, CellRef]`는 이것을 포커스 타입으로 지정하며, 그 핸들러는 이것을 `prior`로
++       읽습니다.
+
+% 2 1 0 0ff9dbbc069ecef503621642b15b52ab
+
+% 3 1 0 03c85318deb830c0034635b363d0a068
+
+% 4 1 0 0539795e4efb96620e18b4d97423bcaf
+
+% 0 1 0 0bf87a32fe9bce971e59d6ea8c2a0221
+
+% 0 1 0 0116a331765d22681fde66f1f935428d
+
+% 0 1 0 0ca2412ef5c2001f05dc584802c06612
+
+% 0 1 0 1298b5d778c7614201a05ffed7767653
+
+% 0 1 0 0da089cb780e8f1f06dba8037296c453
+
+% 0 1 0 116dc653125986ba021eae5756b2fd3b
+
+% 0 1 0 1004a4a8589cfa250475be3357ffdd9b
+
+% 0 1 0 10efafb5be8d28cd0cc24230709a1448
+
+% 0 1 0 08dca152ea5077170041192da16dc639
+
+% 0 1 0 15b235bf75e7d4bc04bb90ea6c30447e
+
+% 0 1 0 1c506d8dfe4cc7340ee3e690c0821d1d
+
+% 0 1 0 031ae2d0e8306390179a6a855f2a6122
+
+% 1 1 0 04fe748f63e5a01315ed451888f4c3f6
+
+% 0 1 0 041e1e20608328be0401aa07d9c07fba
+
+@ 0 2 0 165c1de9e975f6fa19b1e889c329d3cf
++   entry #ordinal   셀의 행, 한 행만 보는 파생된 디코더는 언제나 `Prim`을 기록함
++   entry #column   디코딩 중인 필드의 이름, 헤더가 있으면 열의 이름이기도 함
+
+@ 0 1 0 01de81d3f7d339cf1219c8854b4f889a
++ entry .Spannable   위치 기반 행에서 타입이 차지하는 셀 수, 필드별로
+
+% 1 1 0 01980d2628a59e971275facd80ffa23d
+
+@ 0 5 0 09c3b8a250168932144faee5d824c41b
++       `Spannable`은 타입 필드들의 스팬을 줍니다. `Decodable in Text`인 필드는 셀 하나,
++       `Optional` 필드는 내부 타입의 스팬, 중첩된 case 클래스는 자기 필드들의 스팬의
++       합입니다. 행 디코더와 직접 파서는 이것으로 위치 기반 행에서 각 필드가 어디서
++       시작하는지를 파싱하면서 알아내지 않고도 압니다. `Spannable.derived`가 모든 곱 타입에
++       대한 인스턴스를 줍니다.
+
+% 2 1 0 004667344b776ea1164d9f9bc26ce8b7
+
+% 3 1 0 1e28fe5f7086e83c001b2b75f9079b45
+
+% 2 1 0 093da510b04cedbd0acf2b1b15087cc2
+
+% 3 1 0 1369de36ee640c7d01b6fb9559bca1af
+
+% 0 1 0 07703d6ec2f03d1c07a217e99199b859
+
+% 1 1 0 0c4d52369903207507494f4bbbe3db85
+
+@ 0 8 0 1bbb74d9a0f844e9006ad0a2d72f1acc
++       위치 기반 디코딩은 본질적으로 깨지기 쉽습니다. 중첩된 case 클래스에 필드를 추가하면 그
++       뒤의 모든 열이 밀리는데, 파일에는 이를 알려 주는 것이 아무것도 없습니다. 필드를 이름으로
++       열에 대응시키는, 헤더가 있는 형식은 이를 피합니다.
++   entry .conjunction   곱 타입의 스팬을 필드마다 하나씩 파생하는 매크로
++   entry .decoder   `Decodable in Text`인 모든 타입에 대한 셀 하나의 스팬
++   entry .optional   `Optional` 필드는 내부 타입과 정확히 같은 수의 셀에 걸침
++       있는 값은 내부 스팬을 차지하고, 없는 값은 그 셀들을 비워 둡니다.
++   entry #spans   각 필드의 스팬, 순서대로, 셀 하나짜리 타입이면 `Array(1)`
+
+@ 0 3 0 0454ceb3db1bb50004c96a3612a8d82f
++ entry .dsv   값을 `Dsv` 행으로, 또는 값의 목록을 `Sheet`로 인코딩함
++     모든 곱 타입이 파생하는 `Encodable in Dsv`인 모든 값과 그런 값의 `List`에 대한 확장
++     메서드입니다. 결과는 `Dsv.Format` 아래에서 `show`로 텍스트로 렌더링됩니다.
+
+% 2 1 0 030990b77ed369061a54f53af83d0976
+
+% 3 1 0 0f4ea8d1f2a1736618fa534c11a82f83
+
+% 4 1 0 0ba827392f31c7450050d7659975a26f
+
+% 2 1 0 1fda446533af28140dcbbfb059d4c789
+
+% 0 1 0 113f786de134340f1f84189fdc8eb036
+
+% 0 1 0 12970b3f06b32ada1429f4b631d9e1bf
+
+% 0 1 0 1805ed7ee2b7154a0697753c63d176a4
+
+% 1 1 0 0932fe5a4a36552216fb013cc6ab22b1
+
+@ 0 7 0 0e4b93953df60d311fce91ff9c13a478
++ entry .rows   문자 스트림의 행들, 한 번에 하나씩 파싱되는 일회용 `Iterator[Dsv]`로
++     모든 행을 담는 `read[Sheet]`의 스트리밍 대응물입니다. `Stream[Text] over Credit`에 대한
++     확장 메서드로, 스트림을 소비하며 각 행을 파싱하는 대로 내놓습니다. 파서는 다시 채울
++     때마다 상태를 이어 가므로 인용된 셀이 청크와 줄의 경계에 걸칠 수 있습니다. 헤더가 있는
++     형식에서는 헤더 행을 내놓지 않지만 각 행은 자기 열 이름을 압니다. `Dsv.Format`,
++     `Tactic[Dsv.Error]`, `Buffering`이 필요합니다.
+
+% 2 1 0 12fe13ba470fe7591478f8a403b1d4e5
+
+% 3 1 0 1671c95e1823939f08b7371d4d1ba631
+
+% 0 1 0 1b1812d8c43d37cd028fd0909b36432e
+
+% 1 1 0 10548205dea2c975137bb30dde7bcd8b
+
+% 0 1 0 1ef2adb272067c72102c8e0d39e42945
+
+% 0 1 0 0c583d633053fb8b1dd5e78a78d870fd
+
+% 1 1 0 189da9506320136b055b400612e91a28
+
+@ 0 5 0 1ab7c2d6c93b15ed19757138e2c5084b
++ entry .rowsOf   문자 스트림의 행들, 각각 `Dsv.Parsable`을 통해 곧바로 타입으로 파싱됨
++     `stream.rowsOf[Play]`는 스트림을 소비하며 데이터 행마다 `Play` 하나를 내놓는데, `Dsv`를
++     만들지 않고 파서의 버퍼에서 직접 읽으므로 큰 파일을 통과하는 가장 빠른 방법입니다.
++     `Play`에는 선언되었거나 (`codecs.direct` 아래에서) 파생된 `Dsv.Parsable`이 필요합니다.
++     `Dsv.Format`, `Tactic[Dsv.Error]`, `Buffering`이 필요합니다.
+
+% 2 1 0 0040e41791771ff3135cf06324929aa7
+
+% 3 1 0 1a9cd7004e47e5f50aeee5336f134f52
+
+% 4 1 0 071ba7be3b426a7608a34e8d7815eb83
+
+% 5 1 0 18838c979750591d03bd0773b788be94
+
+% 0 1 0 038939ef05b829b20b6e6b23852fcba4
+
+% 0 1 0 15e612278eac352704bd92db529db0d7
+
+% 0 1 0 06c8a7c6b17ef6060b319816997e447e
+
+% 1 1 0 03ede130fbe75fbe0a1dc6d6ecebf869
+
+@ 0 1 0 121c3cc575e8f6e7036bd0b7bbdaebf6
++ entry .dsvFormats   표준 구분자 형식(헤더가 있거나 없는 CSV, TSV, 공백 구분), 이름으로 임포트함
+
+% 1 1 0 15dbb7b02ef428991a823afabd794124
+
+@ 0 3 0 1b1d9cb682dc5b6002a451691d5e073c
++       모든 파싱과 모든 렌더링에는 스코프의 `Dsv.Format`이 필요하며, 그 선택은 결코 암묵적이지
++       않습니다. `import soundness.*`는 이 중 아무것도 가져오지 않으므로 하나를 이름으로
++       임포트합니다. 각 형식은 `"`로 인용하고 인용 문자를 두 번 써서 이스케이프합니다.
+
+% 2 1 0 0828e7fe4ad6c8a5080b73f1579913a8
+
+@ 0 1 0 15baee82b66ca01c0cc2759e1bfb8499
++       alternative 위치 기반
+
+% 1 1 0 05706e03e4e3cb0604e400e3e010c263
+
+% 2 1 0 01fe32038b0aed550012d85c634ce7a9
+
+% 3 1 0 181106b8d20b34cd0de2869f7771dbd2
+
+% 1 1 0 16720c4f54ccae8f09079eaafc42d606
+
+% 0 1 0 112deb5090e0cbbf016672c40d132477
+
+@ 0 1 0 16c0380d96e7de8906fe122a62155355
++       alternative 헤더 있음
+
+% 1 1 0 1401044f7d6ff1890fb7e344d723ec06
+
+% 2 1 0 0c1a033f829067ef0c619d7665eeef70
+
+% 0 1 0 18999b3f2807e2c81a66eac3e863e836
+
+% 1 1 0 0ce980cd582d348d087a1ff84eabd63e
+
+% 0 1 0 171b428a80a049ad0abf184e98a68f0f
+
+% 1 1 0 191b1eb9611956ca14e3df0b19352edc
+
+% 2 1 0 1d5c641360f2b3e111b1dc01a426c551
+
+@ 0 1 0 0b75032617ebd57813b43350fc0dcbda
++       다른 구분자를 쓰는 형식은 지역 given으로 묶은 `Dsv.Format` 값입니다.
+
+% 1 1 0 0ef38f4e95b04bc604ac605ba9ea3cbc
+
+@ 0 6 0 0016deded6241ef60f63adf921af07ac
++   entry .csvFormat   쉼표로 구분한 값, 헤더 행 없음
++   entry .csvWithHeaderFormat   첫 행이 열 이름을 지정하는, 쉼표로 구분한 값
++   entry .tsvFormat   탭으로 구분한 값, 헤더 행 없음
++   entry .tsvWithHeaderFormat   첫 행이 열 이름을 지정하는, 탭으로 구분한 값
++   entry .ssvFormat   공백으로 구분한 값, 헤더 행 없음
++   entry .ssvWithHeaderFormat   첫 행이 열 이름을 지정하는, 공백으로 구분한 값
+
+@ 0 1 0 0f191be03215c3741655db7feb5c2359
++ entry .dsvRedesignations   동적 접근을 위해 카멜 케이스 멤버 이름을 헤더 이름에 대응시키는 방식들, 이름으로 임포트함
+
+% 1 1 0 1308e876ad4fb5a90087e49d3467d4e1
+
+@ 0 4 0 05d2c465af20c50903387e56f6af70cc
++       멤버 형태 `row.targetPerson[Text]`인 `Dsv#selectDynamic`은 멤버가 지정하는 열을 찾기 위해
++       스코프에 `Dsv.Redesignation`이 있어야 하며, 기본값은 없습니다. 하나를 이름으로
++       임포트하거나, `Text`에서 `Text`로 가는 람다를 지역 given으로 묶습니다.
+
+% 2 1 0 1cf437d0a4c61d5c0386e7cb196d2e67
+
+@ 0 1 0 0b1c5ecccbde06fc1cb978cdeada645b
++       alternative 변경 없음
+
+% 1 1 0 0aa61bc8d0956d81147cdf053d62ec89
+
+% 2 1 0 07099bc4a59de9b3138d3976559d95ec
+
+% 0 1 0 1583d89760b8025c1c4f252613bee528
+
+% 0 1 0 0cbfd9e66366fec91f5a14e20ca42e72
+
+@ 0 1 0 1a8a19951c50e59c018b467b17a72234
++       alternative 대문자로 시작하는 단어
+
+% 1 1 0 11614d7621d245cf049a93fea2003c18
+
+% 2 1 0 1d4979988c6275c90544f51c4a439f5d
+
+% 0 1 0 02b9369023a65146045439d57c443ae7
+
+% 0 1 0 1f2ab3609fef787117fdd28e3f4b940f
+
+@ 0 1 0 0fe7cd51128e28e8140ecc3140075280
++       alternative 소문자 단어
+
+% 1 1 0 00484666919677250ec9e9f15705d14c
+
+% 2 1 0 028ce89b580e1a0c00a8cdc7a0b67c67
+
+% 0 1 0 05f99a0f9517a7651dae4a7614ad62c4
+
+% 0 1 0 08ea52c8ab28d7221247da3d29981442
+
+% 1 1 0 0f47adc1389072fe07c54198ffb1be59
+
+% 2 1 0 18e5dd43c86cf5ea04cadf84c2af8c8f
+
+% 0 1 0 1acfed3c19209eeb1822be049e9c0a78
+
+@ 0 9 0 0d6bba026558f2d300226bde8ffe5672
++   entry .unchangedRedesignation   멤버 이름 그대로: `targetPerson`은 헤더 `targetPerson`에 맞음
++   entry .capitalizedWordsRedesignation   공백으로 나뉜 대문자로 시작하는 단어: `targetPerson`은 `Target Person`에 맞음
++   entry .lowerWordsRedesignation   공백으로 나뉜 소문자 단어: `targetPerson`은 `target person`에 맞음
++   entry .lowerDottedRedesignation   `target.person` 같은 점으로 나뉜 헤더를 위한 소문자 단어
++       구현상 단어들이 공백으로 이어지므로, 이것은 `lowerWordsRedesignation`과 마찬가지로
++       `target person`을 줍니다.
++   entry .lowerSlashedRedesignation   `target/person` 같은 빗금으로 나뉜 헤더를 위한 소문자 단어
++       구현상 단어들이 공백으로 이어지므로, 이것은 `lowerWordsRedesignation`과 마찬가지로
++       `target person`을 줍니다.
+
+@ 0 1 0 06bfc2b1399100e51531ea791d69a42e
++ entry .dynamicAccess   행의 셀을 멤버로 읽게 해 주는 given, 이름으로 임포트함
+
+% 1 1 0 061f2533603fccca1a7e9395e1731027
+
+@ 0 3 0 01cc9f508d542ea8029f1784b5969702
++       동적 멤버 접근은 `Dsv is Dynamical`이 스코프에 없으면 꺼져 있으므로, 철자가 틀린 멤버가
++       조용히 열 조회가 되지 않습니다. `import dynamicAccess.dynamicDsv`는 스코프의 나머지
++       부분에서 이를 허용하고, `dynamically[Dsv]:`는 블록 하나에서 허용합니다.
+
+% 2 1 0 075bbb1cdd305a8c182b36c1542925d1
+
+% 3 1 0 17a840fcf43a624c11d6a619b8121639
+
+% 4 1 0 165d8cc6691fa74e08dd9797ea79b7d0
+
+% 5 1 0 19892d40cd812a211a75d78c32b5a025
+
+% 6 1 0 0dc61b4e065ae0710abe7c48e79277f3
+
+% 7 1 0 0630f9f820b0b4b808acc33750d3fbfe
+
+% 0 1 0 06a8869839236aca104fdf7742a6a841
+
+% 1 1 0 1c87405818aab70808bbf15552359a39
+
+@ 0 3 0 1356470e9648df5b09892d075ffd9094
++   entry .dynamicDsv   `Dsv is Dynamical`: 스코프의 모든 행에 대해 `row.column[T]`를 활성화함
++       소거되는 증인이므로 런타임 비용이 없습니다. `optics.dsvCellLens` given도 이것이
++       필요합니다.
+
+@ 0 1 0 07d1c11eda3de78f19012ce9a92eb8b2
++ entry .optionalityOptions   `Optional` 필드의 빠진 셀이나 형식이 잘못된 셀에 대한 정책, 이름으로 임포트함
+
+% 1 1 0 18cbb7ad67251d181753607ed331a5e1
+
+@ 0 5 0 0fc1bd85d2a6fe8f1ae99667ab600722
++       디코딩되는 행의 `Optional` 필드는 두 가지 상황을 만납니다. 셀이 **없는** 경우(위치 기반의
++       짧은 행, 또는 행에 없는 헤더 열)와, 셀은 있지만 내부 디코더가 그것을 **거부하는**
++       경우입니다. 기본적으로 없는 셀은 `Unset`이고 거부된 셀은 오류이며, 각각은 이 given 중
++       하나를 이름으로 임포트하여 바꿉니다. 빈 셀은 없는 값이 아니라 있는 값입니다.
+
+% 2 1 0 04550645d7799cc11264aa4e6591b383
+
+@ 0 1 0 184d48e7399fe047179e0899a9dba6bf
++       alternative 기본값
+
+% 1 1 0 0dc5c595e538b6cd19dfdb1c478872c5
+
+% 2 1 0 08bb033480a2a44c0fc67c6001ac56f3
+
+% 3 1 0 13f812eb2dad90891bf95d2ec369d2a4
+
+% 1 1 0 1a716b0e2fb67de1163741fa20a636f0
+
+% 0 1 0 1b2b260396b5378b194f065a2b7011b5
+
+@ 0 1 0 17f5b2fbd0fdd4d6187da5973c1ea22e
++       alternative 관대한 결함 처리
+
+% 1 1 0 0ee7add46e08edf207590826f772d947
+
+% 2 1 0 10a4fbd25ff64e7b09f4b2c7aef93aea
+
+% 3 1 0 0c77cf296db4ae7e0e2d7a7974ed51dd
+
+% 0 1 0 0ffeae2d400649fe004291da41f91b6d
+
+% 1 1 0 1d8e25ffeb603a3b0fe51a2986770be7
+
+% 0 1 0 02e8ec173f7dc04d06962da03a17219d
+
+% 1 1 0 1b157a04c68531240619097d0ebac7b1
+
+% 2 1 0 10d2d0f3cb7ee63d0b2df1d57e1f8575
+
+@ 0 7 0 1b57f79601c43b941f990820858b3e5e
++       이 정책들은 행 디코더(`Dsv.optionalDecodable`)와 직접 파서(`Dsv.Field.optional`)를 모두
++       다스립니다.
++   entry .strictDsvAbsence   `Optional` 필드의 셀이 없으면 `Dsv.Error.Reason.Absent`를 일으킴
++   entry .lenientDsvAbsence   `Optional` 필드의 셀이 없으면 `Unset`, 기본값
++   entry .strictDsvFaults   내부 디코더가 거부한 셀은 `Optional` 필드라도 `Dsv.Error`를 일으킴, 기본값
++   entry .lenientDsvFaults   내부 디코더가 거부한 셀은 `Optional` 필드에서 `Unset`
++       내부 디코딩은 `tolerate` 아래에서 실행되므로, 그 오류는 일어나지 않고 버려집니다.
+
+@ 0 1 0 024b6476007288d51368465d6af936dd
++ entry .optics   열 이름에 따른 행의 셀과 시트의 행에 대한 렌즈, 이름으로 임포트함
+
+% 1 1 0 052b9d8cb2704b7500e5037948f86563
+
+@ 0 4 0 1b6d6a125bffe2be062532233b2e8fca
++       표 형식 데이터를 위한 `panopticon` 옵틱으로, 행과 셀의 구조를 그대로 따릅니다. 헤더가
++       있는 행의 셀은 열 이름으로, 시트의 행은 위치로, 한꺼번에, 또는 술어로 지정합니다. 이것을
++       임포트하면 `lens`가 손으로 쓴 복사 대신 시트를 갱신합니다.
+
+% 2 1 0 19a6aaebd8a4135a19a16a448d9608c7
+
+% 3 1 0 139dab432b4b2f5a099e24429bba4a11
+
+% 4 1 0 119b09b7cbd3a7490b634ebe755fb6c3
+
+% 1 1 0 13c625ff44364bc10ad00fb737250f51
+
+% 0 1 0 1c9505469b96240e06c6eb5f3418f13d
+
+% 1 1 0 096f4a69a56b769b1bf777fc5e54165d
+
+% 2 1 0 0db35588c2151ea91d53e7698935c8c3
+
+% 0 1 0 1123cfa9b6b7a2aa1af514c6cdce3fd7
+
+% 0 1 0 12eefb93f02dbbd41badfc1d137b99df
+
+% 0 1 0 1de68d6c5614ea650ccf818e98af4a10
+
+% 1 1 0 0bfa5b4fb5eff0fd1548b1655ff4507f
+
+@ 0 7 0 005fa9bdf9d9564a1a92779016e2a1ac
++   entry .dsvCellLens   행에서 이름 붙은 열의 셀로 가는 렌즈, `_.name`
++       `Dsv is Dynamical`(`dynamicAccess.dynamicDsv`)이 필요합니다. 행에 없는 열을 읽으면 빈
++       텍스트를 주고, 쓰면 행이 바뀌지 않습니다. 열 이름은 쓰인 그대로의 멤버 이름이며,
++       `Dsv.Redesignation`은 적용되지 않습니다.
++   entry .dsvRowOptical   시트에서 `Ordinal` 위치의 행을 지정함: `_(Sec)`는 두 번째 행
++   entry .dsvRowEachOptical   시트의 모든 행을 지정함: `_(Each)`
++   entry .dsvRowFilterOptical   시트에서 술어에 맞는 행들을 지정함: `_(Filter[Dsv](…))`
+
+@ 0 1 0 1e55c4c3ef201ba70dac2b2a3c4bda1e
++ entry .construables   `Sheet`로 해석되는 미디어 타입 `text/csv`와 `text/tab-separated-values`, 이름으로 임포트함
+
+% 1 1 0 15c0a1e896c81a5613d5c98cf346586f
+
+@ 0 4 0 1896b27d0878d4aa09e2442211897b4f
++       `caesura.http` 컴포넌트에 있습니다. `Construable`은 HTTP 클라이언트에게 주어진 미디어
++       타입의 응답 본문을 어떤 타입으로 읽을지 알려 줍니다. 의도적인 선택 없이는 아무것도
++       해석되지 않으므로 각 대응은 이름으로 임포트합니다. 하나가 스코프에 있으면 `apoplexy`
++       클라이언트는 CSV 응답을 `Sheet`로 읽습니다.
+
+% 2 1 0 12089d89c4e416cb138af6737850a06e
+
+% 3 1 0 00d33b9fdcd5cd8112c4114dd825dfba
+
+% 0 1 0 10e05a85a698ba8512baa178efd7990c
+
+% 1 1 0 0e5513c9d853c595032fcf9d0f2b31a6
+
+@ 0 2 0 0607b29e4e0b75420cc59b27f5eb5602
++   entry .csvConstruable   `text/csv` 본문은 `Sheet`임
++   entry .tsvConstruable   `text/tab-separated-values` 본문은 `Sheet`임

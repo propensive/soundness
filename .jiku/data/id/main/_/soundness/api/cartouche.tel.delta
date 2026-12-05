@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 9 0 026dc3d82427fbe0118fd2828c45070b
++       Case class berisi geometri satu label. `width` dan `height` adalah ukurannya yang
++       terukur; `x` dan `y` adalah target yang digambarkannya. `attachments` mendaftar sisi-sisi
++       target tempat label boleh berada, yang terbaik lebih dahulu (secara default
++       `Caption.Attachment.compass`); caption tanpa sisi diperlakukan sebagai caption yang boleh
++       berada di timur. `standoff` adalah jarak antara target dan tepi dekat label, untuk label
++       di samping sebuah penanda alih-alih di tengahnya. `reach` adalah seberapa jauh
++       jangkar label boleh dipindahkan dari targetnya ketika setiap sisi terhalang; defaultnya, nol,
++       mematoknya. `padding` adalah ruang bebas yang dituntut di sekeliling label. Caption
++       dengan `priority` lebih tinggi ditempatkan lebih dahulu, sehingga tetap berada pada
++       targetnya. `fallback` menyatakan apa yang terjadi pada label yang bertabrakan di mana pun
++       ia diletakkan.
+
+@ 0 6 0 0e867ab94a02246b03be5c20f0eededd
++         Enum, dalam frame dengan sumbu y ke bawah, sehingga `North` berada di atas target.
++         Case-nya adalah `North`, `Northeast`, `East`, `Southeast`, `South`, `Southwest`, `West`,
++         `Northwest`, dan `Center`. Jangkar sebuah label adalah tepinya yang paling dekat dengan
++         target: untuk `East` titik tengah tepi kirinya, untuk `North` titik tengah tepi
++         bawahnya, untuk `Center` pusatnya, sehingga renderer menurunkan perataannya sendiri dari
++         attachment itu (`text-anchor` dan `dominant-baseline` milik elemen `text` SVG).
+
+@ 0 17 0 1428e296755ec95a1d2367ae37bec332
++     entry .around   footprint label yang dijangkarkan pada sebuah titik di satu sisi targetnya
++         `Obstacle.Box.around(x, y, width, height, attachment)`: untuk `East` jangkarnya adalah
++         tengah-kiri kotak, untuk `North` tengah-bawahnya, untuk `Center` pusatnya.
++     entry #left   tepi kiri kotak
++     entry #top   tepi atas kotak
++     entry #width   lebar kotak
++     entry #height   tinggi kotak
++     entry #right   tepi kanan kotak
++     entry #bottom   tepi bawah kotak
++     entry #area   luas kotak
++     entry #centerX   koordinat horizontal pusat kotak
++     entry #centerY   koordinat vertikal pusat kotak
++     entry #pad   kotak yang diperbesar sebesar suatu jumlah di setiap sisi
++     entry #excess   seberapa banyak luas kotak ini yang berada di luar kotak lain, seperti kanvas
++     entry #contains   apakah sebuah titik berada di dalam kotak, termasuk tepi-tepinya
++     entry #nearest   titik pada keliling kotak yang paling dekat dengan titik tertentu, tempat garis penunjuk bertemu dengannya
++   entry .Line   segmen bergaris tepi: satu sisi dari polyline yang diplot, atau garis penunjuk
+
+@ 0 6 0 00db31453c2d182a1e5c2a3907413741
++         Berpusat di (`#x`, `#y`). Sebuah kotak bebas darinya tepat ketika titik terdekat kotak
++         itu berjarak paling sedikit `#radius` dari pusat; selain itu, tumpang-tindihnya
++         diperkirakan sebagai tumpang-tindih kotak dengan persegi pembatas cakram, diskalakan
++         dengan π/4.
++     entry #x   koordinat horizontal pusat
++     entry #y   koordinat vertikal pusat
++     entry #radius   jari-jari cakram

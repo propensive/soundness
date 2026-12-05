@@ -1,0 +1,67 @@
+jiku 2 language
+
+@ 0 1 0 17d1cc9e26adb0e61fde8324a4921f48
++ # 루트일 수도 있는 경로의 부모
+
+@ 0 3 0 04bf8ce7324107170ce56b3fb073713a
++ 루트를 제외한 모든 경로에는 부모가 있으며, 런타임에 도착하는 경로는 루트일 수 있습니다.
++ 그래서 `parent`는 `Optional` 경로이며, 이를 호출하는 코드는 부재하는 경우가 무엇을 뜻하는지
++ 밝힙니다.
+
+% 2 1 0 0461602d8599057914c181c3d3e6c096
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 0f0ec49b2dd14d610e57eccbd51eb00f
++   label 있다고 당연시한 부모
+
+% 0 1 0 1477c34ff41c7c99183443e1d3238ae1
+
+% 1 1 0 0960c596329e4eb20a0b442aaa85c43a
+
+% 0 1 0 0261ae00ff33c943007e0649ee3890de
+
+% 1 1 0 0a635e4b48ec6dca1b704ea96fd31fb1
+
+@ 0 2 0 1fddd0dc12a8a69a08586aa6caf85847
++   label 없을 수도 있는 부모
++   highlight Optional  루트에는 부모가 없음
+
+% 1 1 0 18755609798a7b4c02ec427e37210355
+
+% 0 1 0 0e495d53a37ecba3027acb9572ed9353
+
+% 1 1 0 01306590c7314ada13b2e1312fd10287
+
+@ 0 2 0 19be6b57bfa2d7320806a3f06acee759
++   label 부모가 없는 곳에서는 루트
++   highlight or(path)  여기서 부재가 뜻하는 것
+
+% 1 1 0 14a1bfe7e10f3fda166800bae9c73c4e
+
+% 0 1 0 12ea906e2a0fbe8f02f7aa11c9458e1f
+
+% 1 1 0 0f7e6c414fd51fea0943534a664fa4d3
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 0 1 0 08a86cbdc9b8cb0109ed8ce5b435ce67
+
+% 1 1 0 0cd6459499a6bd5203d659b3bcc1b6aa
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 0 1 0 197237fefc17ba86059dda07e3d31718
+
+% 0 1 0 1ed0dc613c91ebaf0f06dee8aee2424c
+
+% 1 1 0 0da92b366fee955c18de63c7407a74e6
+
+@ 0 4 0 1df2d83dd6f760241c132ee95401b3ab
++ 마지막 프레임은 셸이 하는 일과 같습니다. 루트의 부모는 루트입니다.
++ [두 경로 사이](../../soundness/modules/paths.md#between-two-paths)에 경로에 대한 산술이 더
++ 있고, [전체 전이](../../philosophy/total-transitions.md)에서 그 원칙을 설명합니다.

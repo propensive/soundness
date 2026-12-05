@@ -1,0 +1,260 @@
+jiku 2 language
+
+@ 0 1 0 08ce036e0b6bdbaf0d7a0bb393a97a6d
++ # 강제 변환 헬퍼
+
+@ 0 8 0 115ab87544bc155f082b776ee699ca2f
++ Soundness는 손이 아니라 추상화로 변환합니다. 값은 타입클래스(`Showable`, `Encodable`, `Decodable`,
++ `Convertible`), 넘는 경계를 밝히는 브리지(`.tt`, `.s`, `List.stdlib`, `Array.unsafeFrozen`), 또는 타입
++ 자체의 메서드를 통해 타입이나 모양을 바꿉니다. *강제 변환 헬퍼*는 비공개이거나 메서드에 지역적인 작은
++ `def`로, 하는 일이라고는 값 하나를 다음 줄이 원하는 타입으로 바꾸는 것뿐입니다. 이것은 해결책이
++ 아닙니다. 추상화가 빠져 있거나, 부족하거나, 있는데도 쓰이지 않는다는 증거이며, 지나치게 단순하거나
++ 잘못된 변환(`show`를 뜻했는데 쓴 `toString`, 인코딩을 잃어버리는 `String` 왕복)이 검토 없이 스며드는
++ 곳입니다. 불일치를 덮으려고 작성한 `given Conversion`도 마찬가지입니다.
+
+@ 0 8 0 0458be4a46395a3e1a4afd399d7e25de
++ `flare assess plumbing`이 이들을 찾아냅니다. `.pyrocosm/flare/config.tel`의 `plumbing` 규칙은 모델,
++ 아래의 기준과 그 가중치, 그리고 평가 기준표로 쓸 이 파일을 지정합니다. flare는 구문 트리에서 후보
++ 정의를 모으고, 모델이 기준에 일괄로 답하게 한 뒤, 각 판정을 `refs/notes/flare-assess/plumbing` 아래의
++ git 노트에 BinTEL로 기록합니다. 정의는 *위치*(경로, 바깥쪽 정의, 시그니처. 줄 번호는 결코 아님)로
++ 식별되며, 판정은 정규화된 텍스트의 다이제스트를 키로 하므로, 정의는 그 텍스트, 이 평가 기준표, 기준,
++ 모델이 유지되는 한 한 번만 판정됩니다. `make plumbing`이 이를 실행하며,
++ `flare assess plumbing --show HEAD`는 커밋에 대해 기록된 순위를 출력합니다.
+
+@ 0 1 0 144361c702019e661cb8fffac7cade8d
++ ## 무엇이 무엇을 대체하는가
+
+% 2 1 0 07781d3a6a565c640701402a0a79c361
+
+@ 0 9 0 0c3b3c764691220b0b06491e4665a25c
++ column  손으로 작성한 것
++ column  대신 쓸 것
++ row  `x.toString.tt`, `render(x): Text`나 `name(x): Text` 헬퍼  `x.show` (`Showable`), 또는 `x.in[Text]`
++ row  `private inline def kebab(s: String): Text = Text(s)`  호출 지점의 `.tt`
++ row  `text.s.replace(…).nn.tt`, 모든 `.s … .tt` 왕복  gossamer의 `Text` 연산, 없으면 추가
++ row  `Integer.parseInt(hex.s, 16)`  `hex.deserialize[Hex]`, 또는 `text.as[Int]` (`Decodable`)
++ row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  스코프에 `CharEncoder`를 두고 `text.in[Data]`
++ row  컨테이너에 손으로 작성한 `toList`/`toMap`  `Convertible` 인스턴스, 그다음 `.to[List]`/`.to[Map]`
++ row  한 enum의 각 생성자를 다른 enum의 생성자에 대응시키는 `match`  `Enumerable`/`Extractable`, 또는 원천 타입의 메서드
+
+% 0 1 0 083fb7c2b8bb492706d54f549de3a982
+
+@ 0 6 0 1f030cfc1bc849810f18e4b77c1a4d2f
++ row  손으로 하는 `Option`에서 `Optional`로의 변환  `.optional`
++ row  `try … catch`에서 `Optional`로  `safely`
++ row  stdlib 컬렉션에 접근하려는 `asInstanceOf`  컬렉션의 `stdlib`, 예: `List.stdlib`
++ row  0 기반과 1 기반 인덱스 사이의 변환  `.z`, `.u`, `.n0`, `.n1`
++ row  여섯 개의 원자화기에 복사된 같은 `tag(out, char) = out.append(char.toByte)`  `Scribe[Byte]`에 대한 확장 하나
++ row  `given Conversion[Int, Expression] = int => Number(int.toDouble)`  `Expression.apply(Int)` 또는 `Decodable`
+
+% 1 1 0 0dc2eef590fc25c9087e7f5ce6e69dd0
+
+@ 0 3 0 1b79b445c8bb88b21f7a24589a71e0a3
++ 해결책은 결코 헬퍼를 남겨 두고 이름만 바꾸는 것이 아닙니다. 추상화가 있으면 호출 지점이 그것을 쓰고,
++ 없으면 대상 타입을 소유한 라이브러리가 그것을 갖추게 합니다. 동반 객체에 두어 import 없이 해석되게
++ 합니다(`.claude/CLAUDE.md`의 given 배치 규칙 참고).
+
+@ 0 1 0 1291dd24bf9b520315f13d5e2d6421b8
++ ## 남아도 되는 것
+
+@ 0 2 0 039c4cca884be7b016581a797a5f48b3
++ 작은 함수가 결과의 타입이 인자의 타입과 다르다는 이유만으로 강제 변환 헬퍼가 되지는 않습니다. 네 가지
++ 모양은 정당합니다.
+
+@ 0 10 0 1fc701b7097dc81c03b2d97d55214297
++ 1. **실패할 수 있는 파싱과 디코딩.** 예외를 발생시키거나, 완화하거나, `Optional`을 반환하거나,
++    `Decodable`/`Parsable` 인스턴스인 본문은 추상화가 존재하는 이유인 바로 그 일을 하고 있습니다.
++ 2. **계산.** `toJulianDay`, `convertBitDepthsToSymbols`, CRC, 비트 필드 추출: 값을 다시 감싸는 것이
++    아니라 값에 대한 산술입니다.
++ 3. **한 번 넘는 경계.** Soundness가 JDK, WASI, Scala.js와 만나는 곳에서, 그것이 필요한 호출에 인라인으로
++    쓴 단 하나의 `.tt`, `.s`, `.nn`, `List.stdlib`, `Array.unsafeJvm`. 그 경계 넘기에 *이름을 붙이려고만*
++    존재하는 헬퍼가 문제의 징후이며, 경계 넘기 자체는 그렇지 않습니다.
++ 4. **증명이 있는 끌어올리기.** 컴파일러 충돌(`wildApprox`, `FunProto` 캐시)을 피하려고 람다에서 꺼낸
++    지역 `def`는 `stratiform.internal.scala`의 `liftText`처럼 바로 위 줄에 그 충돌을 밝히는 주석을
++    답니다. 그 주석이 면제의 근거입니다.
+
+% 0 1 0 08a45d97b92961c310443f284f6ec89a
+
+@ 0 1 0 0a100cbaa8664b4b1484226b39753f0e
++ ## 평가 기준표
+
+@ 0 6 0 0abfd4652d11e64c14933fc2c5d8f635
++ 여러분은 Soundness 코드베이스의 Scala 3 메서드 정의에 점수를 매기고 있습니다. 각 후보는
++ *강제 변환 헬퍼*일 수 있는 작은 메서드(또는 `given Conversion`)입니다. 강제 변환 헬퍼란 하는 일이라고는
++ 값 하나의 타입이나 모양을 바꾸는 것뿐이며, 대신 쓰였어야 할 추상화를 대신하는 함수입니다. 여러분은 위로
++ 두 줄의 컨텍스트가 붙은 정의와, 드라이버가 계산한 사실(종류, 호출 지점 수, 중복)을 담은 헤더 줄을 보게
++ 됩니다. 보이는 텍스트만으로 판단하십시오. 참조를 따라가거나, 볼 수 없는 코드를 추측하거나, API를 지어내지
++ 마십시오.
+
+@ 0 4 0 0f7a7982b74296201b5afe436ac4d3cf
++ 각 후보에 대해 아래의 모든 기준에 `true` 또는 `false`로 답하십시오. 코드만 보고 답하십시오. 점수는 참고용이며
++ 합계는 드라이버가 내므로, 총점을 계산하지 마십시오. S2와 S3가 말하는 **어댑터 목록**은 정확히 다음과
++ 같으며, 모든 맨 생성자 호출 `Name(…)` / `new Name(…)`도 포함합니다:
+
+% 2 1 0 1e23bd8637f098d905186c48eff87b4c
+
+% 0 1 0 069071ae9eb66d8705c4fc2b57073247
+
+% 0 1 0 10abbb31fac470a40f5272f950efa316
+
+% 0 1 0 04214ae8929ab5470786a3eccae258b2
+
+% 1 1 0 033f1c32d80e569b17c30235b8a99879
+
+% 2 1 0 0d319a2b6604f7aa00c8337e177f9257
+
+% 0 1 0 1903fd676b8450580bf447e6c5c885a9
+
+@ 0 17 0 0e05fb0bfd343dd401071a56232def83
++ column  기준
++ column  `true`로 답하는 경우
++ column  점수
++ row  S1  단일 표현식  본문이 하나의 표현식임: `val`, `if`, `match`, `{…}` 블록, 루프, 두 번째 문장이 없음  +2
++ row  S2  어댑터만 사용  본문의 모든 호출이 어댑터 목록에 있거나 필드 접근이며, 산술이 없고, 문자 집합이나 알고리즘 이름(`"UTF-8"`, `"SHA-256"`) 외의 리터럴이 없음  +3
++ row  S3  왕복  하나의 연쇄가 한 표현을 떠났다가 다시 들어옴: `.s … .tt`, `.toString … .tt`, `.stdlib … .to[…]`, `Array.unsafeJvm … Array.unsafeFrozen`, Java 호출을 감싼 `.s … .nn.tt`  +3
++ row  S4  강제 변환 동사  이름이 `to`, `from`, `as`, `make`, `mk`, `convert`, `lift`, `wrap`, `unwrap` 뒤에 대문자가 오는 형태로 시작하거나, 정확히 `text`, `string`, `bytes`, `number`, `decimal`, `hex`, `key`, `node`임  +1
++ row  S5  기존 연산의 동의어  이름이 `toList`, `toMap`, `toSeq`, `toArray`, `text`, `show`, `render`, `str`, `string`, `bytes`, `optional`, `orNull`이거나 반환 타입의 이름을 소문자로 쓴 것임  +2
++ row  S6  순수 전달자  본문이 메서드나 생성자 하나에 대한 단일 호출이며, 매개변수를 순서대로 변경 없이 넘김. 그중 하나에 어댑터 하나를 적용할 수는 있음  +3
++ row  S7  일대일 사다리  본문이 `match`이고, 모든 케이스가 `pattern => Constant` 또는 `pattern => Wrap(binding)`이며, 가드나 다른 논리가 없음  +2
++ row  S8  모양만 나타내는 반환 타입  선언된 반환 타입이 `Text`, `String`, `Data`, `Array[Byte]`, `List[…]`, `Map[…]`, `Seq[…]`, `Unit` 중 하나임  +1
++ row  S9  매개변수 하나  메서드가 정확히 하나의 값 매개변수를 받음  +1
++ row  S10  변환 given  선언이 `given … Conversion[A, B]`임 (이것이 `true`이면 S4, S5, S6은 `false`로 답함)  +3
++ row  X1  실패를 처리함  본문에 `raise`, `abort`, `mitigate`, `safely`, `lest`, `Optional`, `Unset`, `.or(`, `try`, `panic`, 또는 가드가 있는 케이스가 있음  −3
++ row  X2  계산함  본문이 값에 대한 산술을 하거나, `0`, `1`, 기수 외의 숫자 리터럴을 쓰거나, 세 부분 이상을 이어 붙이거나, 루프를 돌거나, 재귀함  −3
++ row  X3  주석으로 정당화됨  정의나 그 위 줄의 주석이 `compiler`, `crash`, `macro`, `boundary`, `workaround`, `JVM`, `Java`를 언급함  −2
++ row  X4  코덱 계열 이름  이름이 `read`, `write`, `parse`, `decode`, `encode`, `serialize`, `deserialize`로 시작함  −2
+
+% 1 1 0 0688c462558e17231c1640ef5af93097
+
+@ 0 3 0 0085533bd01fa70d1cb393ea58d6f6d3
++ 그런 다음 호출 지점이 대신 써야 할 추상화인 `replacement`를 오직 이 어휘에서 하나 고르거나, 판단할 수
++ 없으면 `none`을 고르십시오. 항목은 공백으로 구분되며, 다만 `inline at call site`는 하나의 항목입니다:
+
+% 2 1 0 05ed5d9ac9283fd60fb817a0b5db77e4
+
+% 0 1 0 02959b3bf631169e1ab4b50ef030415b
+
+% 0 1 0 1802b44b90f7d04a1e448e7a498bb2e4
+
+% 0 1 0 0f3c3112183c0a771a01186b4f0cc4a8
+
+% 0 1 0 01420cc4e4f017e2187098d048c947f0
+
+% 1 1 0 03fddfc979282cbc05e034c916f3e252
+
+@ 0 1 0 0d2c4b10ee77f65e19eff6a317fccdfd
++ 마지막으로 판정을 결정한 본문의 조각을 인용해 한 문장으로 된 `reason`을 주십시오.
+
+@ 0 1 0 10bc71774229126d01269e0b4f876055
++ ### 출력
+
+@ 0 1 0 08152ab1013a22aa07df4134192ec7e7
++ 후보마다 객체 하나씩, 주어진 순서대로 담은 JSON 배열을 반환하고, 그 밖에는 아무것도 반환하지 마십시오:
+
+% 0 1 0 169dd671eb57630c0371b3518946361b
+
+% 0 1 0 07cc27e2d218795d08cccc85a87f9f76
+
+% 0 1 0 1311a3b6e7e1f68f038c056ba24c8f2c
+
+% 0 1 0 121be430bc8ba18d15e748661d1d066c
+
+% 0 1 0 05671ff61c5741180a2a54dc75048785
+
+% 0 1 0 1c94d4a8994875f10ffcd259c20bcde2
+
+% 0 1 0 17caab2e3d549d9c1773010d5d06dcbd
+
+% 1 1 0 14e2c39b3d50aa541fde636e687d2145
+
+% 0 1 0 04bce149f69e92cb19b2d1170c717336
+
+@ 0 3 0 09c0fda9877124eb16bc1367c1102955
++ flare는 불리언 값으로 점수를 다시 계산하고(작은 모델의 산술은 신뢰하지 않습니다), 자체 신호를 더하며,
++ `replacement`를 어휘에 대해 검증하므로, 환각으로 만들어진 API는 집계에 들어올 수 없습니다. flare는 규칙의
++ `signal` 줄을 더합니다:
+
+% 2 1 0 09d78df2d57aa5b5170752fec1106faa
+
+@ 0 10 0 0a4c3f45f35134ba1af4a3d9ab07e970
++ column  신호
++ column  조건
++ column  점수
++ row  `local`  지역 `def`  +2
++ row  `private`  `private` 정의  +1
++ row  `calls 1`  스코프 안의 호출 지점 하나  +2
++ row  `calls 2`  스코프 안의 호출 지점 둘  +1
++ row  `calls 4+`  스코프 안의 호출 지점 넷 이상  −1
++ row  `duplicate`  다른 정의에 그대로(매개변수 이름만 바꿔) 중복된 본문  +3
++ row  `one-liner`  정의 전체가 한 줄  +1
+
+% 1 1 0 0f2d255e1200720118f88e484804fbdd
+
+@ 0 1 0 07c68ab8a7761a9a13572b6f277fe514
++ 집계는 총점의 위에서부터 구간별로 처리합니다:
+
+% 2 1 0 113ac38ff5fd24b5045d4220ee58f271
+
+@ 0 6 0 0f58fea31582dfc61b286e3ea4f45bc1
++ column  구간
++ column  총점
++ row  **확정**  10 이상
++ row  **유력**  5에서 9
++ row  **약함**  0에서 4
++ row  **정당함**  0 미만
+
+% 1 1 0 0388a6626839f4b41dfd4643f44c2474
+
+@ 0 1 0 0deb34ee4e7a892a05669a9350343b70
++ ## 풀이 예
+
+% 2 1 0 008b11b121951aaf08f8790be0bb5fc2
+
+@ 0 10 0 0f0c18a52ae3e2600b6226bab9e113d8
++ column  후보
++ column  표시
++ column  모델
++ column  드라이버
++ column  총점
++ row  지역 `def bytes(text: Text): Data = Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  S1 S2 S3 S5 S8 S9  12  지역, 호출 하나, 한 줄  17
++ row  여섯 파일에 있는 `private def tag(out: Scribe[Byte], char: Char): Unit = out.append(char.toByte)`  S1 S2 S6 S8  9  비공개, 중복, 한 줄  14
++ row  `private inline def kebab(s: String): Text = Text(s)`  S1 S2 S6 S8 S9  10  비공개, 호출 둘, 한 줄  13
++ row  `private def normalise(text: Text): Text = text.s.replace("proscenium.", "").nn.tt`  S1 S3 S8 S9  7  비공개, 호출 하나, 한 줄  11
++ row  `def monthName(month: Mensual): Text = month.toString.tt`  S1 S2 S3 S8 S9  10  공개, 호출 하나  12
+
+% 0 1 0 1e2f8e0769b00a9e052361f4af6a6dc1
+
+@ 0 3 0 02f203b99ca8a34f1c050c4dc0af6e7b
++ row  `private def typeKindToFrame(kind: jlc.TypeKind): Frame = kind match …`  S4 S7 S9  4  비공개, 호출 하나  7
++ row  `def toJulianDay(date: Date): Int = … arithmetic …`  S4 S9 X2  −1  호출 셋  −1
++ row  `def parseHeader(text: Text): Header raises ParseError = …`  점수 매기기 전에 이름으로 제외됨  —  —  —
+
+% 1 1 0 1fa8cbfc7c33bd220f2fd53bed3dafca
+
+@ 0 3 0 00ce6f23f0023c3f1b998086ffbe0aac
++ 처음 다섯은 집계의 확정 구간입니다. 순수하게 다시 감싸기만 하며, 각각에 대해 이미 존재하는 대체가
++ 있습니다. 사다리는 유력이며, enum에 메서드를 추가할지 `Extractable`을 추가할지는 사람이 결정합니다.
++ 마지막 둘은 제외 규칙과 X 기준이 걸러 내려고 존재하는 대상입니다.
+
+@ 0 1 0 160e0bac3849e02e11ce3cc3ed77dc58
++ ## 함정
+
+@ 0 2 0 0537697278df75fa0bd68ab547a71a1e
++ `Convertible` 인스턴스가 없는 타입에 손으로 작성한 `toList`는 높은 점수를 받으며, 그래야 마땅합니다.
++ 해결책은 다른 수단이 없다고 헬퍼를 남기는 것이 아니라 인스턴스를 추가하는 것입니다.
+
+@ 0 3 0 140b790b80d018251dd14081cb2e8efb
++ 공개 함수에 내부 이름을 붙이려고 존재하는 비공개 전달자(`private def
++ number = Css.number`)는 순수 전달자로 점수가 매겨집니다. 대개 실제로 그렇습니다. 예외는 주석을 달 가치가
++ 있으며, 그러면 X3에 걸립니다.
+
+@ 0 3 0 09f7d16f7f9ea7d7044f3ce6b26b824b
++ 추출기는 공개 정의를 `given Conversion`, 왕복, 또는 논리가 없는 한 줄짜리 어댑터 연쇄일 때만 받아들입니다.
++ 비공개 정의나 지역 정의는 강제 변환 동사나 짧은 본문 안의 어댑터 호출로도 받아들입니다. 규칙의 `gate`
++ 줄로 범위를 넓히거나 좁힙니다.
+
+@ 0 4 0 08073831ad758c7d0052682ceb59fff6
++ 모델은 비결정적입니다. 집계는 지켜야 할 개수가 아니라 작업의 출발점이 되는 순위입니다. 불리언 값은
++ 기록되므로 뜻밖의 점수를 코드와 대조해 감사할 수 있고, 판정은 정의의 다이제스트로 보관되므로, 다시
++ 실행할 때 모델에게는 바뀐 정의에 대해서만 묻습니다. 평가 기준표가 바뀐 뒤에는 모든 정의에 대해 한 번
++ 묻습니다.

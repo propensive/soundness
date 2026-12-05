@@ -1,0 +1,95 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0b32e05725835bca1f985912aa004d7f
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 191066454a39ac3c195efbed2f3029ba
++ info   패키지를 셰이딩하는 컴파일러 플러그인, 컴파일하면서 선언들을 새 접두어 아래로 옮김
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 0551362ea18d00150c8814c990d689f8
++     _Umbrageous_는 컴파일 타임에 패키지를 재배치("셰이딩")합니다. 패키지에서 새 접두어로의
++     매핑이 주어지면, 그 패키지와 하위 패키지의 모든 선언이 마치 접두어 아래에 작성된 것처럼
++     컴파일됩니다. 따라서 한 라이브러리의 두 버전, 또는 한 라이브러리와 다른 라이브러리에
++     벤더링된 그 사본이 클래스끼리 충돌하지 않고 하나의 클래스패스에 함께 있을 수 있습니다.
++     바이트코드 셰이딩 도구와 달리 소스를 파싱하는 시점에 동작하므로, 타입 검사기, TASTy,
++     그 이후의 모든 단계가 보는 것은 셰이딩된 이름입니다.
+
+@ 0 3 0 0b306703bd5128f8051ee7e7f374d665
++     플러그인은 그 jar를 `-Xplugin:<path to the umbrageous plugin jar>`로 컴파일러에 넘겨
++     활성화하고(jar의 `plugin.properties`가 `umbrageous.ShaderPlugin`을 지정함), 각 매핑은
++     `<package>:<new-prefix>` 형태의 플러그인 옵션으로 넘깁니다.
+
+% 0 1 0 121f5d49fa83450310393c10f05ce4fa
+
+% 0 1 0 158741edf7b88012099d8f5dd584058f
+
+% 0 1 0 0e36e04daf9f65340e86dc80875c0fe3
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 2 0 16b13ae65161bc370eb5dc8c384580fb
++     그 매핑이 있으면 `package testing.globe`를 선언하는 소스는 `shaded.v1.testing.globe`로
++     컴파일됩니다. 각 소스에 대해 세 가지를 다시 씁니다.
+
+@ 0 7 0 0cba03d85b0c4b7410c3d88ae5c5f149
++     - 이름이 매핑된 패키지이거나 그 안에 있는 `package` 절은 접두어 아래로 옮겨집니다. 여러
++       매핑이 일치하면 가장 긴 패키지가 이깁니다.
++     - 모든 `package` 절에는 각 매핑 접두어의 와일드카드 임포트가 추가되므로(그 절을 옮긴
++       매핑은 제외), 다른 패키지의 `import testing.globe.*`가 여전히 해석되며, 이제는 셰이딩된
++       패키지를 가리킵니다.
++     - 매핑된 패키지에 대한 완전한 이름의 참조 `_root_.testing.…`는
++       `_root_.shaded.v1.testing.…`로 바뀝니다.
+
+@ 0 2 0 0303cc69276c0e611760105d3a526cdb
++     `<package>:<new-prefix>` 형태가 아닌 옵션은 경고로 보고하고 무시합니다. 접두어에는 점이
++     들어갈 수 있습니다.
+
+@ 0 4 0 141a643a31119ef60b78c9cf4d1e5624
++     이 라이브러리는 JVM 전용 소스 세트 `umbrageous.plugin` 하나로 되어 있으며, Scala
++     컴파일러에만 의존하고 Soundness의 어떤 것에도 의존하지 않습니다. `-Xplugin` jar는 정확히
++     하나의 플러그인을 선언해야 하므로, Soundness 번들이 아니라 독립된 아티팩트로 배포됩니다. 두
++     클래스는 `soundness` 우산 패키지로 내보내지지만, 런타임에 이를 필요로 하는 프로그램은
++     없습니다.
+
+% 0 1 0 0d68011425c7c64e1e7684730e0547a5
+
+% 0 1 0 1aa1b4d5641af56c029971e938ffc7d8
+
+@ 0 1 0 197de56ff3c2265f0de899e612533e27
++ entry .ShaderPlugin   컴파일러 플러그인 클래스, umbrageous의 `plugin.properties`에 지정됨
+
+% 1 1 0 1bea3a3b3d3ea755072ff495c799e9f9
+
+@ 0 4 0 1edce66b60f01cb30e3c3d7f47817878
++       umbrageous의 jar를 `-Xplugin:`으로 넘기면 컴파일러가 인스턴스화하는 `StandardPlugin`입니다.
++       단계 `Shader` 하나를 설치하고 플러그인의 옵션들을 넘겨주는데, 각 옵션은
++       `-P:umbrageous:<package>:<new-prefix>`로 주어지는 매핑 `<package>:<new-prefix>`입니다.
++       직접 쓰이지는 않습니다.
+
+% 0 1 0 1ba35b0747441ab51f6b4ff3d195bc24
+
+@ 0 1 0 0ccd8843369b212b0582c852b8b72235
++   entry #name   플러그인의 이름 `umbrageous`, 옵션을 지정할 때 이 이름을 씀
+
+@ 0 1 0 026291eff2343af81039b0f18b3f7cd2
++ entry .Shader   파싱 뒤에, 대응된 패키지들을 각자의 접두사 아래로 옮기는 플러그인 단계
+
+% 1 1 0 181951bf227ecdd91010a27e799d496d
+
+@ 0 7 0 11dacdf90c70d8b3044ecf394092b093
++       `parser` 뒤, `typer` 앞에서 각 컴파일 단위의 타입 없는 트리를 대상으로 실행되는
++       `shade`라는 이름의 단계입니다. `ShaderPlugin`이 플러그인의 옵션들로 이를 생성하며,
++       각 옵션을 `<package>:<new-prefix>` 대응으로 파싱하고, 그 밖의 것은 경고한 뒤
++       건너뜁니다. 그런 다음 대응된 패키지의 각 `package` 절을 그 접두사 아래로 다시 쓰고,
++       다른 모든 대응의 접두사에 대한 와일드카드 임포트를 각 `package` 절에 추가하며,
++       `_root_`로 한정된 각 참조를 대응된 패키지 안으로 돌려놓습니다. 직접 사용하지 않습니다.
+
+% 0 1 0 104b2e37635872f60990d8e8dffe39a1
+
+@ 0 1 0 128c6c0a5c8bedc50f53676df1495c4e
++   entry #phaseName   단계의 이름, `shade`

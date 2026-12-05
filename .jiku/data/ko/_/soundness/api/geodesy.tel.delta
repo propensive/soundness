@@ -1,0 +1,814 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 13682742deb4a48416b253e3be12b424
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 083f92d1a261a4760f587b7a57c5070f
++ info   타입이 있는 값으로 나타낸 각도, 지구 위의 위치, 나침반 방위, 지오해시, `geo:` URI
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 10 0 0f0dab6d6cbd93f61d5b85c16cd21f44
++     _Geodesy_는 지리 관련 코드가 흔히 맨 double로 다루는 것들에 타입을 줍니다. `Angle`은
++     진짜 각도 물리량으로, 도, 라디안, 회전수로 만들고, 모듈러 방식으로 더하고 배율을 조정하며,
++     주값이나 정규값으로 정규화합니다. 따라서 단위를 기억에 의존해야 하는 각도를 `Double`이
++     나타내는 일은 결코 없습니다. `Location`은 하나의 머신 워드에 패킹한 위도와 경도이며, 이로부터
++     다른 위치로의 초기 방위, 둘 사이의 대권 거리, 위치의 지오해시를 계산합니다. 방위는 타입
++     인자로 고른 4점, 8점 또는 16점 나침반 방위도의 한 방위점으로 해석되거나, 북쪽 또는
++     동쪽에서 잰 `Angle`로 남습니다. `Geolocation`은 고도, 불확실성, 매개변수를 가진 위치로,
++     RFC 5870 `geo:` URI에서 읽고 그 형식으로 씁니다.
+
+% 2 1 0 07a2f3a97693cb2218b47021b797dc4e
+
+% 3 1 0 1d69b555e63e3b3f1edc150aad3e98ff
+
+% 4 1 0 0b5650d138970e9a10acc960a9a819f7
+
+% 0 1 0 0ec0cbc75df83b33073d505d275d0234
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 0de1f5a1ddf7d741136f8635834234dc
+
+% 0 1 0 13a11911d49a7ed51ffeec7a0152d060
+
+% 0 1 0 09441b34ed9451330fc6714567f287ab
+
+% 0 1 0 0db450ec1a2f4eca03479621396433aa
+
+% 0 1 0 1817b20c714129c70e98899035b79c62
+
+% 0 1 0 0a310acf281f74c41e6190ab2e87f2c6
+
+% 0 1 0 0049fa0a5d85a506062f1c9458935e5c
+
+% 0 1 0 1b526a560ec8e9990e86a166662501da
+
+% 1 1 0 0ef1d41668752ec018d5eb89e738f6cf
+
+@ 0 8 0 02b15288b8cf50020c8a5a597fdcdd28
++     `import soundness.*`는 given을 들여오지 않으므로 두 given은 이름으로 임포트합니다. 각도의
++     텍스트 형식(`°`를 붙인 소수점 한 자리의 도)은 `angleShowable`이며, `Angle`이 텍스트
++     스택보다 아래의 컴포넌트에 있어 그 컴패니언이 이것을 담을 수 없으므로 최상위 given입니다.
++     방위를 어떤 나침반으로 해석할지는 `compassBearings` 선택 패키지의 given이 정합니다.
++     `fourPointCompassBearing`, `eightPointCompassBearing`, `sixteenPointCompassBearing`, 또는
++     방위를 각도로 나타내는 `fromNorthBearing`과 `fromEastBearing`입니다. 그 밖의 모든 것(각도의
++     산술, 각도의 디버그 표현, `Location`과 `Geolocation`의 코덱)은 컴패니언에 있으며 임포트가 필요
++     없습니다.
+
+@ 0 1 0 1a27b2eabeb00d7d136b91b85df2e1f0
++     이 라이브러리는 두 소스 세트로 이루어집니다:
+
+@ 0 6 0 1f9a8f93cc542e041bad768744ce8823
++     - `geodesy.angle`: `Angle`, 그 산술, `Degree`, `ArcMinute`, `ArcSecond`, 그리고 `deg`와
++       `rad` 확장 메서드입니다. hypotenuse와 symbolism에만 의존하므로, 텍스트 스택보다 아래의
++       라이브러리(색의 색상, 회전)도 나머지 없이 각도를 쓸 수 있습니다.
++     - `geodesy.core`: `Location`, `Compass`와 바람(방위점), `Directional`, `Locatable`, `Geolocation`,
++       `angleShowable`, 그리고 `compassBearings` 패키지입니다.
+
+@ 0 2 0 112870a50a8d28720fc11ba8376218a0
++     둘 다 JVM, Scala.js, Scala Native용으로 컴파일되며, 모든 것이 `soundness` 우산 패키지로
++     익스포트되고 거기서 `compassBearings` 패키지는 우산 패키지 자체의 같은 패키지와 병합됩니다.
+
+% 0 1 0 12485a04c3b429d81f432f10e0012dab
+
+% 0 1 0 1278ebb6db3985e0029a1a82ab68a179
+
+% 0 1 0 1e42c142ba85aeb41c7059085d10131a
+
+% 0 1 0 11217f2b5e7cd8d614801e20b5d6bd2d
+
+% 0 1 0 0fc7cb957f0daaa30ad9e38d436fa050
+
+@ 0 1 0 0f18e5675870b2f1149717be76280673
++ entry .Angle   물리량으로서의 각도: 도, 라디안, 회전수로 만들며 한 바퀴를 돌아 감기는 산술을 가짐
+
+% 1 1 0 1461072e35ecbb9a1cedbeba357d6e78
+
+@ 0 5 0 11ff8b8058652544087139bf1b0d53b5
++       `Angle`은 라디안 단위 `Double`에 대한 불투명 타입이므로 각도를 맨 숫자나 길이와 혼동할
++       수 없으며, 단위가 관례에 맡겨지는 일도 없습니다. 각도는 단위를 통해 만들고
++       (`Angle.degrees(45)`, `45.deg`, `Angle.turns(0.25)`, `Angle(math.Pi/4)` 또는 `0.785.rad`),
++       어느 단위로든 다시 읽습니다(`degrees`, `radians`, `turns`).
+
+% 2 1 0 0427135d5d00dba616299d00d8500175
+
+% 3 1 0 14bd69165ff07edc07d17916b63bad45
+
+% 0 1 0 13066e3833ea86f51e3015dee6381087
+
+% 0 1 0 05856861695a6d22063175267d6531e8
+
+% 0 1 0 09dd4ef1122203b60fcbc298b2c3fb19
+
+% 0 1 0 15cb204a5874b0a8068eeea7d30e91cb
+
+% 0 1 0 0f33fe87519cb37310110fc4b8539138
+
+% 0 1 0 1eca6605ab206ee61bd80871393eda73
+
+% 0 1 0 1621b4b1dc6f2b541c9e816b05e1ad05
+
+% 0 1 0 0b27620cf65e1f7d07fdd8ecc75ca2c6
+
+% 0 1 0 143d60889c21e643040e5ac542dcbc9a
+
+% 1 1 0 0d1df770a36a5dfc0c7d60e8d0a1b4ef
+
+@ 0 5 0 1c4dcd3fa87a100c00297055f413c34a
++       산술은 각도답게 돌아 감깁니다. 각도 사이의 `+`와 `-`, 그리고 어느 쪽에서든 `Double`을
++       곱하고 나누는 `*`와 `/`는 모두 한 바퀴를 법으로 하여 줄이므로, 370°와 10°는 어떤 연산
++       뒤에도 같은 각도입니다. 두 가지 정규형이 있습니다. `[0°, 360°)`의 `principal`과
++       `[−180°, 180°)`의 `canonical`입니다. 리터럴 `45.deg`는 정수 리터럴이 확장 메서드가 받는
++       `Double`로 넓혀지므로 동작합니다.
+
+@ 0 5 0 03c1037bdde2f06219c8675424098f69
++       렌더링은 두 곳에 있습니다. `inspect`는 컴패니언에 있으며 전체 정밀도(`7.25°`)로
++       렌더링하므로, 디버그 표현이 임포트를 기억하는 데 의존하지 않습니다. 표시를 위해 소수점
++       한 자리로 반올림하는 `show`는 최상위 given `angleShowable`이며, `geodesy.angle`
++       컴포넌트가 텍스트 스택보다 아래에 있어 여기에 둘 수 없으므로 이름으로 임포트해야 합니다.
+
+@ 0 2 0 1e6c93b15fb800e80f03a201a191ea83
++       `Compass[n](angle)`은 각도를 나침반 방위점으로 해석하고, `Location#bearing`은 북쪽에서
++       시계 방향으로 잰 방위를 만듭니다.
+
+% 0 1 0 02737bb414ca7d2f14498738c280c888
+
+% 0 1 0 02514f35f86603d70c1de3112f486994
+
+% 1 1 0 00f4ef6b447dbff4089c84cddc18c7b0
+
+@ 0 3 0 17e1f300d5e4ab3605e16a463a3e2d7f
++ entry .Degree   `Angle`로 나타낸 1도: π/180 라디안
++     곱하는 데 쓰는 상수입니다. `45.0*Degree`는 45°이고, `Degree/60.0`은 `ArcMinute`입니다.
++     `deg` 확장 메서드는 같은 각도에 수신자를 곱한 것입니다.
+
+@ 0 1 0 1f02357804745b31179c4a65aff6c459
++ entry .ArcMinute   `Angle`로 나타낸 1분: 1도의 60분의 1
+
+@ 0 1 0 0ed471e0fcabed1e1d3d9b12a5614e75
++ entry .ArcSecond   `Angle`로 나타낸 1초: 1분의 60분의 1
+
+@ 0 4 0 0cef1f88fcabdbe113208f0a585ab6c1
++ entry .deg   `45.0.deg`처럼 이만큼의 도로 된 각도
++     `Double`에 대한 확장 메서드입니다: `51.5074.deg`. 정수 리터럴은 넓혀지므로 `45.deg`도
++     동작합니다. 음수 값은 `(-0.1278).deg`처럼 괄호로 감싸거나 `Angle.degrees(-0.1278)`로 쓰는
++     것이 가장 명확합니다. `Angle`에는 자체 단항 부정 연산이 없습니다.
+
+@ 0 2 0 106c73f815fb7e210bd0dbcd269e7e3a
++ entry .rad   `math.Pi.rad`처럼 이만큼의 라디안으로 된 각도
++     `Double`에 대한 확장 메서드로, `Angle(value)`와 같습니다.
+
+@ 0 6 0 035dbe758c45dc610cc4495811e3d19a
++ entry .angleShowable   각도를 `°`를 붙인 소수점 한 자리의 도로 렌더링함: `45.0°`
++     `Angle`에 대한 `Showable` given입니다. `Angle`은 텍스트 스택보다 아래인 `geodesy.angle`
++     컴포넌트에 선언되어 그 컴패니언이 `Showable`을 담을 수 없으므로, 이것은 최상위 given이며
++     이름으로 임포트해야 합니다(`import soundness.angleShowable`). 반올림은 표시를 위한 것입니다.
++     `Angle.degrees(7.25).show`는 `7.3°`이고, `inspect`는 `7.25°`를 줍니다.
+
+% 2 1 0 18488e9b62ee4c0a058deda3ebf804eb
+
+% 3 1 0 0c3590f3e0e42744163979d2fa2257dc
+
+% 4 1 0 1df13546ebff6dd715336b6519c31f17
+
+% 0 1 0 057894a7d67fce681b07becfa79a7fac
+
+% 0 1 0 0fe4c0739d04c007046a236f54d75674
+
+% 1 1 0 1bbdeb5106d9cdb906ce0f26ddad753c
+
+@ 0 1 0 0bb21496fce29eb719a5fa33ec6f3ae8
++ entry .angleInternal   불투명 타입 `Angle`과 그 확장 메서드를 선언하는 객체
+
+% 1 1 0 05bb3bc6dc003d9000a2959d00defc77
+
+% 2 1 0 15fff976769a0fe7025c79f943924085
+
+@ 0 37 0 19b426233c36e31302dd8c3cd689c9cd
++       직접 쓰기 위한 것이 아닙니다. `Angle`은 여기서 `geodesy` 패키지로 익스포트되며, 아래의
++       확장 메서드는 불투명 타입의 암묵적 스코프를 통해 찾습니다. `geodesy` 패키지 아래의 해당
++       페이지에 전체 설명이 있습니다.
++   entry .Angle   불투명 각도 타입. `geodesy.Angle` 참조
++     entry .apply   주어진 라디안의 각도
++         `Angle(math.Pi)`는 반 바퀴이며, `Double`에 대한 `.rad`도 같습니다.
++     entry .degrees   `Angle.degrees(45)`처럼 주어진 도의 각도
++         컴패니언의 생성자이며, 각도에 대한 확장 메서드 `degrees`가 이것을 다시 읽습니다.
++         `45.deg`와 `45.0*Degree`는 같은 각도입니다.
++     entry .turns   `Angle.turns(0.5)`처럼 한 바퀴에 대한 주어진 비율의 각도
++     entry .addable   한 바퀴를 법으로 하여 줄인 `angle + angle`
++         `350.deg + 20.deg`는 10°입니다. 컴패니언에 있는 `Addable` given입니다.
++     entry .subtractable   한 바퀴를 법으로 하여 음이 아닌 결과로 줄인 `angle - angle`
++         `10.deg - 20.deg`는 350°입니다. 결과는 주값입니다.
++     entry .multiplicable   한 바퀴를 법으로 하여 줄인 `angle * double`
++         `Angle.degrees(100)*4.0`은 40°입니다. `ArcMinute*60.0`은 1도입니다.
++     entry .divisible   한 바퀴를 법으로 하여 줄인 `angle / double`
++         `Angle.degrees(90)/2.0`은 45°이고, `Degree/60.0`은 `ArcMinute`입니다.
++     entry .multiplicable2   `double * angle`: 왼쪽에서 각도에 곱하는 스칼라
++         `Angle.degrees(90)*2.0`과 마찬가지로 `2.0*Angle.degrees(90)`은 180°입니다.
++     entry .inspectable   전체 정밀도의 도로 나타낸 디버그 표현: `7.25°`
++         표시를 위해 소수점 한 자리로 반올림하는 `angleShowable`과 달리, 디버그 표현은 도에 대한
++         `Double` 자체의 렌더링을 씁니다. 반올림하는 렌더링은 보여 주려고 존재하는 상태를
++         숨길 것이기 때문입니다. 컴패니언에 있으므로 임포트가 필요 없습니다.
++   entry .degrees   `Double`로 나타낸 도 단위의 각도
++       `45.deg.degrees`는 `45.0`입니다. 줄이지 않습니다. `Angle.degrees(375)`로 만든 각도는
++       `principal`이나 `canonical`을 취하기 전까지 375로 읽힙니다.
++   entry .radians   `Double`로 나타낸 라디안 단위의 각도
++       표현 그 자체입니다. `90.deg.radians`는 π/2입니다. `Location#surfaceDistance`가 주는 대권
++       거리는 각도이며, 그 라디안에 구의 반지름을 곱하면 구 표면을 따른 길이가 됩니다.
++   entry .turns   한 바퀴에 대한 비율로 나타낸 각도
++       `Angle.degrees(90).turns`는 `0.25`입니다.
++   entry .principal   `[0, 2π)`에 있는 동치인 각도: 375°는 15°, −30°는 330°가 됨
++       나침반 방위가 `Directional`에 닿기 전에 정규화되는 형식입니다.
++   entry .canonical   `[−π, π)`에 있는 동치인 각도: 355°는 −5°, 190°는 −170°가 됨
++       경도를 저장하는 형식으로, 서경이 부호를 유지합니다.
+
+@ 0 1 0 0351aa31d826c471050505e4551570b8
++ entry .Location   하나의 머신 워드에 패킹한 위도와 경도. 방위, 거리, 지오해시를 가짐
+
+% 1 1 0 0e6b2ff1a000bb8514700ff0e249de3d
+
+@ 0 4 0 1102c1d5262946e713e62e173f177852
++       `Location`은 `Long`에 대한 불투명 타입입니다. 위도와 경도는 각각 반 바퀴에 대한 32비트
++       고정소수점 비율로 저장되므로, 위치 하나는 머신 워드 하나를 차지하고, 위치의 컬렉션은
++       박싱되지 않으며, 같은 두 위치는 같은 값입니다. 두 각도(위도가 먼저)로 만들고 각도로 다시
++       읽습니다:
+
+% 2 1 0 0d9e8a77d5202fb700481e00aa5e73b4
+
+% 3 1 0 029f6adbe22dc84302069c7c3ebba609
+
+% 0 1 0 12e094f9142410a215282952a9c2cc90
+
+% 0 1 0 01281b6e728d279d1e5dd81c7f858acc
+
+% 0 1 0 17141e7c44aec6cf14761148aa4835b5
+
+% 0 1 0 0223d0f368a3763619022b912d147ebf
+
+% 0 1 0 08b6c9895d9d274d1e3948e9b32bde68
+
+% 0 1 0 151ffbc0724683a205c0bbb7c335c686
+
+% 0 1 0 02e0a8d4b86a8bab0140e08209c47ba3
+
+% 1 1 0 1eb89a9ef80f8ade08e391064930683d
+
+@ 0 4 0 103dc7d46f13308705e69a39e1f6e541
++       고정소수점 형식은 지구 표면에서 약 1센티미터까지의 정밀도로 좌표를 담으므로, 좌표는
++       정확히가 아니라 주어진 값의 약 천만분의 1도 이내로 다시 읽힙니다. 다시 읽은 각도는
++       허용 오차를 두고 비교하십시오. 경도는 정규 범위 `[−180°, 180°)`로 저장되므로 서경은
++       음수로 다시 읽힙니다.
+
+@ 0 2 0 1d6aae481159c46715645414e3fd8198
++       지리적 질문들은 `Location`에 대한 확장 메서드이며, 불투명 타입의 암묵적 스코프를 통해
++       찾습니다:
+
+@ 0 9 0 1d399035f6a6d18f1470439257b65045
++       - `latitude`와 `longitude`: 각각 `Angle`이며, `pair`는 둘을 튜플로 줍니다.
++       - `surfaceDistance(other)`: `Angle`로 나타낸 (하버사인 공식으로 구한) 대권 간격으로, 그
++         라디안에 구의 반지름을 곱하면 표면을 따른 거리가 되므로 같은 코드를 지구와 화성에
++         모두 쓸 수 있습니다.
++       - `bearing[Compass[8]](other)`: 다른 위치를 향한 초기 방위로, `compassBearings`의
++         `Directional` given이 제공하는 방위도나 각도 규약에 따라 해석됩니다.
++       - `geohash(n)`: `n`개 문자로 된 위치의 32진 지오해시로, 짧은 해시는 항상 긴 해시의
++         접두사입니다.
+
+@ 0 4 0 1fb88470eec54fc31547d80a557c9cd3
++       `Location`은 `geo:` URI가 쓰는 형식인, 소수점 여섯 자리의 도로 나타낸
++       `latitude,longitude`로 인코딩되며(`.encodable`), 전체 정밀도로
++       `⌖51.4999999718275°,0.12599995365645733°`처럼 디버그 표현됩니다. 고도, 불확실성 또는 좌표
++       참조계가 있으면 `Geolocation`이 됩니다.
+
+% 0 1 0 092f4767693240360b721f197ca1af46
+
+% 0 1 0 1343f0c2e89414671c40009b911b6167
+
+% 1 1 0 19705984c247585312bd8528b4d01705
+
+% 0 1 0 10862db0219cfb7a1296fddf61871ba7
+
+@ 0 1 0 1e179cecab394a1a07b123a233d67ae7
++ entry .Compass   타입으로 나타낸 4점, 8점 또는 16점 나침반 방위도와, 각도를 그 방위점 중 하나로 해석하는 일
+
+% 1 1 0 109167795c7303db0bfcce6a9c7b2786
+
+@ 0 5 0 0692685ef60291ca1d08700e06e8aa5c
++       `Compass[4]`, `Compass[8]`, `Compass[16]`은 각 방위도의 바람을 가리키는 매치 타입입니다.
++       네 방위점에는 `CardinalWind`, 여덟 방위점에는 `CardinalWind | IntercardinalWind`, 열여섯
++       방위점에는 거기에 `HalfWind`를 더한 것입니다. 방위점의 수가 타입 인자이므로 해석된
++       방위의 타입이 어느 방위도에서 왔는지를 말해 주며, 네 방위점 방위에 대한 매칭은 열여섯이
++       아니라 네 케이스에 대해 완전합니다.
+
+@ 0 4 0 02736dd7dd54cdab1f37db82a0ed8681
++       `Compass[n](angle)`은 북쪽에서 시계 방향으로 잰 각도를 방위도에서 가장 가까운 방위점으로
++       해석합니다. 각 방위점은 자신을 중심으로 하는 부채꼴을 담당하므로, 여덟 방위점 방위도에서
++       `Northeast`는 22.5°부터 67.5°까지를 담당합니다. 각도는 먼저 정규화되므로 음의 각도는
++       반시계 방향으로 재고, 한 바퀴를 넘는 각도는 돌아 감깁니다.
+
+% 2 1 0 0b1287b1ce0417620cc049caaa8960de
+
+% 3 1 0 0dd648c5bb63ad36065711a74bf8357a
+
+% 0 1 0 080442b0a8f3536a09be2dd0946a08e4
+
+% 0 1 0 005057d857e86fd50815ccb2d2176092
+
+% 0 1 0 17fda4ee9cb9b6c4169f768fa2415baa
+
+% 0 1 0 0d6711fe356bffc6161228b184b3efa5
+
+% 0 1 0 1933dad4c8b3028b0e7999a9ebed06d2
+
+% 1 1 0 13da946545cd88dd16d1e4b79f65c668
+
+@ 0 3 0 026776674c15d8f602fbc2d63dbc590c
++       `Location#bearing`은 `compassBearings`에서 이름으로 임포트하는 `Directional` given을
++       통해 방위도 위에서 해석됩니다. 그곳의 4점, 8점, 16점 given은 `Compass[n]`을 호출합니다.
+
+@ 0 2 0 0a7fa3d9447712d514f88f9c864d516a
++       `CardinalWind`와 `IntercardinalWind`는 화살표(`↑`, `↗`)로 표시됩니다. `HalfWind`에는
++       `Showable`이 없으므로 열여섯 방위점 방위는 매칭하여 표시합니다.
+
+% 0 1 0 079219ecd1abb199056f60e033d9ecfa
+
+% 0 1 0 03bf164ac3d2a0f51431a588941e46cf
+
+% 0 1 0 180a7439330635040c871787fbc5c132
+
+% 1 1 0 06b32f7abf86e34315fbe63a4d6e90d6
+
+@ 0 12 0 04c18b14c12465be1dd271aaea1594ca
++   entry .apply   북쪽에서 시계 방향으로 잰 각도에 가장 가까운 4점, 8점 또는 16점 방위도의 방위점
++       `Compass[8](Angle.degrees(315))`는 `Northwest`입니다. 인라인 메서드입니다. 방위점의 수는
++       리터럴 타입 인자 `4`, `8` 또는 `16`이며, 결과의 타입은 `Compass[n]`입니다.
++   entry .points4   북쪽부터 시계 방향으로 나열한 네 기본 방위
++       `North`, `East`, `South`, `West`의 불변 배열입니다. 방위점 *i*의 중심은 *i* × 90°입니다.
++   entry .points8   북쪽부터 시계 방향으로 나열한 여덟 바람
++       각 쌍 사이에 간방위를 넣은 기본 방위입니다: `North`, `Northeast`, `East`, …
++       `Northwest`. 방위점 *i*의 중심은 *i* × 45°입니다.
++   entry .points16   북쪽부터 시계 방향으로 나열한 열여섯 바람
++       각 쌍 사이에 반방위를 넣은 여덟 바람입니다: `North`, `NorthNortheast`, `Northeast`, …
++       `NorthNorthwest`. 네 번째 방위점마다 기본 방위이며, 방위점 *i*의 중심은 *i* × 22.5°입니다.
+
+@ 0 1 0 14ebefe68ed313ec00435ca37f63853a
++ entry .CardinalWind   네 기본 방위: `North`, `East`, `South`, `West`
+
+% 1 1 0 0d6b48ce0e114fcb1b2bbc065667a34b
+
+@ 0 3 0 055ee7293df0a623129bdb3926d488b4
++       `Compass[4]` 방위도의 방위점이자, 그보다 큰 모든 방위도의 기본 방위입니다. 케이스는
++       `geodesy` 패키지(와 우산 패키지)로 익스포트되므로, `CardinalWind.North`가 아니라 그냥
++       `North`로 씁니다.
+
+% 2 1 0 18cc731ea34d91f51b0aacccbdd0a935
+
+% 3 1 0 152f449c9882ab510c94018e36504908
+
+% 0 1 0 0c5cae2bbc6c87e000189f877d9eebc4
+
+% 0 1 0 03f47f7ccc777070140615ffb8e03ab7
+
+% 0 1 0 142546fd7ad7a1011aebb32ebe986178
+
+% 0 1 0 091cea1d04d9a5d01dcb6cfcd8fb6f72
+
+% 0 1 0 0b54b17b702062251bce7e795077b8f6
+
+% 1 1 0 060be14724e7395d1bda0d9e1c475dcd
+
+% 1 1 0 04563b95ca529f3c00150d22dafa7e56
+
+@ 0 2 0 0402ba764199db2f1aafdad11f33ba0c
++   entry .showable   기본 방위를 화살표로 렌더링함: `↑`, `→`, `↓` 또는 `←`
++       컴패니언에 있으므로 임포트가 필요 없습니다: `North.show`는 `t"↑"`입니다.
+
+@ 0 1 0 1a4b24ee998af6af030e992a29a359e0
++ entry .IntercardinalWind   네 간방위: `Northeast`, `Southeast`, `Southwest`, `Northwest`
+
+% 1 1 0 09323da54c8b01f71f8def2001dc7206
+
+@ 0 3 0 1820d278e5f47aec1abea7ae6336c78c
++       기본 방위 사이의 방위점으로, `Compass[8]` 방위도가 `CardinalWind`에 더하는 것입니다.
++       케이스는 `geodesy` 패키지와 우산 패키지로 익스포트되므로 그냥 `Northeast`로 씁니다.
+
+% 1 1 0 17f6c4cebb7b9c66192475b520e8f6f2
+
+@ 0 2 0 03565992e2c70cf01312882c487827a1
++   entry .showable   간방위를 대각선 화살표로 렌더링함: `↗`, `↘`, `↙` 또는 `↖`
++       컴패니언에 있으므로 임포트가 필요 없습니다: `Northeast.show`는 `t"↗"`입니다.
+
+@ 0 6 0 0e431b44259dad5d047a6e3b9d58a8fc
++ entry .HalfWind   16점 방위도의 여덟 반방위: `NorthNortheast`부터 `NorthNorthwest`까지
++     각 기본 방위와 간방위 사이의 방위점으로, `Compass[16]` 방위도가 여덟 바람에 더하는
++     것입니다: `NorthNortheast`, `EastNortheast`, `EastSoutheast`, `SouthSoutheast`,
++     `SouthSouthwest`, `WestSouthwest`, `WestNorthwest`, `NorthNorthwest`. 케이스는 `geodesy`
++     패키지와 우산 패키지로 익스포트되므로 그냥 이름으로 씁니다. `CardinalWind`나
++     `IntercardinalWind`와 달리 반방위에는 `Showable` 화살표가 없습니다.
+
+@ 0 16 0 1f5a2d5cec590a791cef72fa76b66d93
++ entry .North   기본 방위 북, 0°: 익스포트된 `CardinalWind.North`
++ entry .East   기본 방위 동, 90°: 익스포트된 `CardinalWind.East`
++ entry .South   기본 방위 남, 180°: 익스포트된 `CardinalWind.South`
++ entry .West   기본 방위 서, 270°: 익스포트된 `CardinalWind.West`
++ entry .Northeast   간방위 북동, 45°: 익스포트된 `IntercardinalWind.Northeast`
++ entry .Southeast   간방위 남동, 135°: 익스포트된 `IntercardinalWind.Southeast`
++ entry .Southwest   간방위 남서, 225°: 익스포트된 `IntercardinalWind.Southwest`
++ entry .Northwest   간방위 북서, 315°: 익스포트된 `IntercardinalWind.Northwest`
++ entry .NorthNortheast   반방위 북북동, 22.5°: 익스포트된 `HalfWind.NorthNortheast`
++ entry .EastNortheast   반방위 동북동, 67.5°: 익스포트된 `HalfWind.EastNortheast`
++ entry .EastSoutheast   반방위 동남동, 112.5°: 익스포트된 `HalfWind.EastSoutheast`
++ entry .SouthSoutheast   반방위 남남동, 157.5°: 익스포트된 `HalfWind.SouthSoutheast`
++ entry .SouthSouthwest   반방위 남남서, 202.5°: 익스포트된 `HalfWind.SouthSouthwest`
++ entry .WestSouthwest   반방위 서남서, 247.5°: 익스포트된 `HalfWind.WestSouthwest`
++ entry .WestNorthwest   반방위 서북서, 292.5°: 익스포트된 `HalfWind.WestNorthwest`
++ entry .NorthNorthwest   반방위 북북서, 337.5°: 익스포트된 `HalfWind.NorthNorthwest`
+
+@ 0 1 0 044df08b9d5e95f70fd28069a2843d20
++ entry .Directional   방위(북쪽에서 시계 방향으로 잰 각도)를 방향 값으로 바꾸는 타입클래스
+
+% 1 1 0 1447eb20af0609f50ef0c27e98796b7c
+
+@ 0 5 0 0a6a64baa3ff97380ade11f7839524ce
++       `Directional`은 `Location#bearing[T]`가 결과 타입 `T`에 요구하는 것으로, 방위의 주값
++       각도(`[0°, 360°)`, 북쪽에서 시계 방향)에서 `T`로 가는 단일 메서드 `direction`입니다.
++       `compassBearings` 패키지가 표준 인스턴스를 제공하며, 각각 이름으로 임포트합니다. 4점,
++       8점, 16점 방위도, 그리고 북쪽 또는 동쪽에서 잰 `Angle`로서의 방위입니다.
+
+@ 0 1 0 1727e9dcac7da0f3007b260d98c5bb8e
++       자체 부채꼴을 가진 도메인은 인스턴스를 직접 구현합니다:
+
+% 2 1 0 14728406025973571701ae0d148a3083
+
+% 3 1 0 100d19786b7dc0a5151e9cee59de030f
+
+% 0 1 0 11056cb5d7c0a33a016c9940724da134
+
+% 0 1 0 1ea293228a2aa5730fdfdf91285c4d2e
+
+% 0 1 0 01838468c44aa1321285b6c33eb0a176
+
+% 0 1 0 14af5ae2c0fd98e8086519edb55233c1
+
+% 1 1 0 18a5e7d8a259ed3b0d9ecb1939e935bc
+
+% 1 1 0 0cd0f2a637dc6a9411d4285fa39a3b39
+
+% 1 1 0 0fc5f61145c226f21040b3b4bfdabf2c
+
+@ 0 1 0 16c8c17edd4661191bb0f2fea2384c9e
++   entry #direction   `[0°, 360°)`의 북쪽에서 시계 방향으로 잰 각도로 주어진 방위에 대한 방향
+
+@ 0 1 0 011fbfbc04fef1870fe7e46977834c80
++ entry .Locatable   지구 위에 위치를 가진 값을 위한 타입클래스
+
+% 1 1 0 060e8a0199360748009b958d972ebd82
+
+@ 0 3 0 1d8eb277a897b5180732a466498b7e47
++       `Locatable` 타입은 도시, 역, 사진처럼 자신의 모든 값에 대해 `Location`을 줄 수 있습니다.
++       유일한 메서드 `location`이 위치를 추출하므로, 위치를 가진 것들에 대해 제네릭인 코드는
++       `T is Locatable`을 요구하고 각 값에서 위치를 읽을 수 있습니다.
+
+% 2 1 0 136f77199cf068ba0ef000fd7a3e672e
+
+% 3 1 0 1f1d1df294440f481ab4b975c5e296f7
+
+% 0 1 0 1c2e7dd40d2d210e0b0b510ef759846e
+
+% 0 1 0 09087ddea37d4f2e0cfc5a4e3e4cfca9
+
+% 0 1 0 1c641e02684d52400f2c0f48a50e6c7a
+
+% 0 1 0 00b4744854e1cf901a0b9a24125a7d8f
+
+% 1 1 0 1b14470dc3827e4218aadbefef8857a9
+
+@ 0 3 0 1c63bf4cb97117a0186089d184f396d9
++       Geodesy 자체는 인스턴스도, 이것을 받는 연산도 정의하지 않으므로 `Location` 확장 메서드에는
++       여전히 `Location`이 필요합니다. `Locatable`은 그 위에 만드는 라이브러리를 위한
++       이음매입니다.
+
+% 1 1 0 0c5574e8fb256001063bbed1a016dcf9
+
+@ 0 1 0 015bf80004b3eeef0430f7fd82d786b9
++   entry #location   `Location`으로 나타낸 값의 위치
+
+@ 0 1 0 1dae529f02d5c8a71fe241384cad3dd6
++ entry .Geolocation   선택적 고도, 불확실성, 참조계, 매개변수를 가진 위치: RFC 5870 `geo:` URI
+
+% 1 1 0 02f804b761123b0f186572b79b8861dd
+
+@ 0 4 0 0639c702a790a8800fc0e4fb936c3c39
++       `Geolocation`은 RFC 5870 `geo:` URI의 내용을 case 클래스로 나타낸 것입니다. `Location`,
++       미터 단위의 선택적 고도, 선택적 좌표 참조계(`crs`), 미터 단위의 선택적 불확실성(`u`),
++       그리고 그 밖의 매개변수로 이루어집니다. `geo:` 텍스트에서 디코딩하고 다시 그 형식으로
++       인코딩합니다:
+
+% 2 1 0 142a37add1e69850033e357673a0d900
+
+% 3 1 0 15b6f6d39840fc4d0fcd9ef9ccdfa735
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 0e589a84e1d8e7cd1c0162f025842027
+
+% 0 1 0 0b21de40911578a6191209f637f1b72f
+
+% 0 1 0 11a0b7fd77cc583801e5cb943a8d5405
+
+% 0 1 0 0bfc5330b8f204f70e538a048b25c948
+
+% 0 1 0 08e4032c600a6769009f4c97a4b7c97e
+
+% 0 1 0 0f70e667ce1835e50d31bbb9bbc97b69
+
+% 0 1 0 007b314eb43698e009377a4efa3332ac
+
+% 1 1 0 0c0ae222cefd4b310cf8763eacd54b2f
+
+@ 0 6 0 0954fd126766d8371d19f0da2a27045c
++       디코딩에는 `Tactic[Geolocation.Error]`가 필요하며, 결함을 `Reason`으로 지목하는 오류를
++       발생시킵니다. 복구하는 전술 아래에서는 파싱에 성공한 부분만 담은 부분적인
++       `Geolocation`이 반환됩니다. 좌표와 고도는 `-?[0-9]+(.[0-9]+)?` 형식의 숫자입니다(지수
++       없음, 앞에 `+` 없음). RFC가 정한 순서대로 `crs`는 첫 번째 매개변수일 때만, `u`는 그 다음
++       첫 번째 매개변수일 때만 인식됩니다. 그 밖의 매개변수는 제자리에 있지 않은 `crs`나 `u`를
++       포함하여 모두 `#parameters`에 보관됩니다.
+
+@ 0 2 0 121a369ea88c14090c6cb74fed0af043
++       인코딩은 모든 숫자를 소수점 여섯 자리로 쓰므로, 디코딩했다가 다시 인코딩한 URI는 값은
++       같지만 텍스트가 항상 같지는 않습니다.
+
+% 1 1 0 15051c11848586951c6dbb4aa5d97431
+
+% 0 1 0 1dbaec3479e296710564c3cec93236f2
+
+@ 0 10 0 1290252e185d2c4f0bd7452e2b07a0f7
++   entry .decoder   `geo:` URI를 `Geolocation`으로 읽음. 형식이 잘못되었으면 `Geolocation.Error`를 발생시킴
++       컴패니언에 있는 `Decodable in Text` given이므로, `text.as[Geolocation]`에는 스코프에
++       `Tactic[Geolocation.Error]`만 있으면 됩니다. 다른 스킴의 텍스트는 `BadScheme`을, 두
++       좌표가 없는 `geo:` 텍스트는 `ExpectedCoordinates`를 발생시키며, 두 경우 모두 복구된
++       값은 0°, 0°의 `Geolocation`입니다.
++   entry .encodable   `Geolocation`을 `geo:` URI로 씀. 숫자는 소수점 여섯 자리
++       `geo:`, 위치의 `latitude,longitude`, 그다음 `,altitude`, `;crs=…`, `;u=…`와 나머지
++       매개변수를 각각 있을 때만 씁니다. 컴패니언에 있으므로 임포트가 필요 없습니다.
++   entry .Error   텍스트가 올바른 형식의 `geo:` URI가 아닐 때 발생함
+
+% 1 1 0 13b47fb03cff9de0014429237a0235fd
+
+@ 0 3 0 109e6346b986c56314351e64b3af813c
++         오류 `↯/s.46.1`: _the geo URI is not in the correct format because …_ 뒤에 `Reason`의
++         메시지가 옵니다. 스코프의 `Tactic[Geolocation.Error]`를 통해
++         `Geolocation.decoder`가 발생시킵니다.
+
+% 2 1 0 1259794ee1a19daf1837d5df396d0624
+
+% 3 1 0 09148195721b613c0aa70b9de0105caa
+
+% 0 1 0 1931ca3a183060d60c58d942d49fbc0e
+
+% 0 1 0 1df9d3f652c477490e9a7fb7793c6420
+
+% 1 1 0 196840b5ede78ea31457d26c8934d965
+
+@ 0 3 0 1165979f66f1bc94047fde52acc38546
++         각 `Reason`은 420의 하위 코드로 번호가 매겨집니다. 케이스와 메시지는
++         `Geolocation.Error.Reason` 아래에 표로 정리되어 있습니다.
++     entry .Reason   `geo:` URI가 디코딩에 실패한 사유. 오류 `↯/s.46.1`의 하위 코드로 번호가 매겨짐
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 1 0 1d64f31da311da7e0540cb63ee4d1c88
++           오류 `↯/s.46.1`의 하위 코드로 번호가 매겨진 `Clarification`의 열거형입니다:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 4 0 04af6999f7a3c8f2148ac6a8f2bbcb05
++           column  케이스
++           column  코드
++           column  메시지
++           column  비고
+
+% 0 1 0 08a9034792677fa00fa9a68effdfd579
+
+% 0 1 0 0e0fdd7a4a93756007b841bca5fa9ccc
+
+% 0 1 0 02a7b878e680a6a71b1524366b8be929
+
+% 0 1 0 0980095373267c3700589c6e1b91de3c
+
+@ 0 1 0 18ac533af8d5981b1c75ec9c665ff21d
++           row  `UnexpectedSuffix`  5  _a `,` or `;` was expected_  경도 뒤의 잡다한 문자, 또는 숫자가 아닌 고도
+
+% 0 1 0 11a7c0f84bee2742178bb541c9b2f556
+
+% 0 1 0 1760b2decbc04b851b26402063ed52c7
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 8 0 19d607e0b0e98feb1abaac2184bc5194
++       entry #number   사유의 하위 코드. 1부터 7까지
++     entry .communicable   각 `Geolocation.Error.Reason`을 그 메시지로 렌더링함
++     entry #reason   URI가 디코딩에 실패한 사유. `Geolocation.Error.Reason`
++   entry #location   `Location`으로 나타낸 위도와 경도
++   entry #altitude   미터 단위의 고도. 없으면 `Unset`
++   entry #crs   `crs` 매개변수가 가리키는 좌표 참조계. 없으면 `Unset`(WGS-84를 뜻함)
++   entry #uncertainty   `u` 매개변수에서 얻은 미터 단위의 불확실성. 없으면 `Unset`
++   entry #parameters   `crs`와 `u` 뒤의 모든 매개변수. 이름을 키로 하는 `Map[Text, Text]`
+
+@ 0 1 0 0cc85fc40bc87cc612f4b8b99ffc7b0f
++ entry .compassBearings   방위를 해석할 수 있는 규약. 각각 이름으로 임포트하는 `Directional` given
+
+% 1 1 0 13ae4e8dd13c750217ac0bae6ec0463f
+
+@ 0 5 0 13ad300584b81d890bfff10ddf2f17d3
++       `Location#bearing[T]`에는 `T is Directional`이 필요하며, 어느 것을 쓸지(방위도의 방위점
++       수, 또는 각도와 그 기준점)는 선택이므로 암묵적 스코프에는 아무것도 없고
++       `import soundness.*`도 아무것도 들여오지 않습니다. 와일드카드 임포트는 given을 임포트하지
++       않으므로 하나를 이름으로 임포트합니다. 이 패키지는 우산 패키지 자체의 `compassBearings`와
++       병합됩니다.
+
+@ 0 1 0 1f5b81396a2670b91f45166d4fc40aa9
++       런던에서 파리로의 같은 방위를 각 규약으로 나타내면 다음과 같습니다:
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+@ 0 1 0 07ed05f754f4f3f30b6948203e2fb068
++       alternative 네 방위점
+
+% 1 1 0 10b68e92662b345400c3f6065c335605
+
+% 2 1 0 0b3024186dfee8cc03b2285676eb61d8
+
+% 0 1 0 128cd2382e1dd91e1fdffd39725218ec
+
+% 2 1 0 1b7f9cdc72a177f40a2ef287b6e71a0d
+
+% 3 1 0 0150909cda548287059c71aeb7edc6c4
+
+% 0 1 0 17afe9c7ab3e56ef187f15fd8007f6a7
+
+@ 0 1 0 0857b52f3f2fc0cf04f14f587482671f
++       alternative 여덟 방위점
+
+% 1 1 0 17954f05d953c5c505960d02f075e4d0
+
+% 2 1 0 15337c31e63e43761c222c0115e2e3db
+
+% 0 1 0 0ff5b778b8302a040d6275b8a2cf0c7f
+
+% 2 1 0 05d5ac6473f7d721064173a66ab79fce
+
+% 3 1 0 0a09e161a388a0ea15364486ac7b6aeb
+
+% 0 1 0 0175adad82ad62bb195a849cd0302fa7
+
+@ 0 1 0 1798df88921672e00cbc96626b53143f
++       alternative 열여섯 방위점
+
+% 1 1 0 138128e815158d811a9f26a845108f99
+
+% 2 1 0 0123ed2ca65ddd54134ddb4fc3af7f69
+
+% 0 1 0 120021db0fec257f02c18ec8ff178b75
+
+% 2 1 0 10509dc09c30c5171dc982efdca49754
+
+% 3 1 0 0364873b26b5dd480f64fc875116ef42
+
+% 0 1 0 0289e6b538b7d7e51e9f8e114396fa51
+
+@ 0 1 0 1dccb270d38b864801b8ffaeeb517069
++       alternative 북쪽 기준
+
+% 1 1 0 16f2f9990c3d100f0f2feee8b2198c8f
+
+% 2 1 0 1349d0b685eff4f2170f8c6e32c7e80f
+
+% 3 1 0 14fda9975ad9ffb21ff517e1755622c1
+
+% 0 1 0 0ff801a7e673185a106f20254b8d5612
+
+% 2 1 0 08058eb2eb7b3af41fb9e67899377aaa
+
+% 3 1 0 071e13384636289617b4b74751495596
+
+% 0 1 0 0a600f2e392e2dca0853f09e4a098da4
+
+@ 0 1 0 111a39a3a038f3860b91f90d97b4b445
++       alternative 동쪽 기준
+
+% 1 1 0 04a88cecd0e4a5b41e8732169f9ec2ce
+
+% 2 1 0 1f06edc7e352297d055f1e96372c52cc
+
+% 3 1 0 0fdabcdbbfa8cede03bcf8c2257ec531
+
+% 0 1 0 1ba0ed0ce37ed6d600d7d0a0b31c1f7f
+
+% 2 1 0 1f2f6702a1c1ad2d04189d1ffc18bc7d
+
+% 3 1 0 027d1eeeb00d1eca0e7b1e9b28112393
+
+% 0 1 0 1e6bcdbd9f9632a40db753409584d74b
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 3 0 1ff178f7eb83fda51f9ec83c94ab0750
++       각 방위도는 서로 다른 타입으로 더 거칠거나 더 세밀한 답을 주며, 각도 given은 방위를
++       정확하게 유지합니다. `fromNorthBearing`과 `fromEastBearing`은 같은 타입을 주므로, 한
++       번에 하나의 `Angle is Directional`만 스코프에 있어야 합니다.
+
+% 0 1 0 1e4eac66239a8ab60c33a936798e45b7
+
+% 1 1 0 0d568bac681ee86e1c74c69a1741e5f2
+
+@ 0 4 0 16e6933c9961eda916d93874cf40fd64
++   entry .fourPointCompassBearing   방위를 가장 가까운 기본 방위로 해석함. `Compass[4]`로 제공됨
++       `Compass[4](angle)`에 의한 `Compass[4] is Directional`: `North`, `East`, `South` 또는 `West`.
++   entry .eightPointCompassBearing   방위를 여덟 바람 중 가장 가까운 것으로 해석함. `Compass[8]`로 제공됨
++       `Compass[8](angle)`에 의한 `Compass[8] is Directional`: `CardinalWind` 또는
+
+% 0 1 0 0848dbfeb69061ea1e77dad6c5f249d7
+
+@ 0 10 0 0c79792e5e2ae0ba183be98e55f63b81
++   entry .sixteenPointCompassBearing   방위를 열여섯 바람 중 가장 가까운 것으로 해석함. `Compass[16]`으로 제공됨
++       `Compass[16](angle)`에 의한 `Compass[16] is Directional`: `CardinalWind`,
++       `IntercardinalWind` 또는 `HalfWind`.
++   entry .fromNorthBearing   방위를 `[0°, 360°)`에서 북쪽부터 시계 방향으로 잰 `Angle`로 줌
++       항등 함수로서의 `Angle is Directional`: 90°가 동쪽인 항해사의 규약입니다.
++   entry .fromEastBearing   방위를 동쪽에서 잰 `Angle`로 줌: 나침반 방위에서 90°를 뺀 것
++       방위에서 4분의 1 바퀴를 빼는 `Angle is Directional`이므로, 정동은 0°이고 정북은
++       270°입니다. 각도 뺄셈은 음이 아닌 결과로 돌아 감기므로 각도는 `[0°, 360°)`에 있고 여전히
++       시계 방향으로 증가합니다. 수학 관례의 반시계 방향 각도가 아닙니다.
+
+@ 0 1 0 0cf146d3c7aa92100141eb3afe88ecba
++ entry .internal   불투명 타입 `Location`과 그 확장 메서드를 선언하는 객체
+
+% 1 1 0 1000b434f071f54d060497e447f29931
+
+% 2 1 0 0a60319565fe31a019829a9c4f2e5b3e
+
+@ 0 4 0 0ec54826b3bd7bcb106e208c067b91d4
++       직접 쓰기 위한 것이 아닙니다. `Location`은 여기서 `geodesy` 패키지로 익스포트되며,
++       아래의 확장 메서드는 불투명 타입의 암묵적 스코프를 통해 찾습니다. `geodesy` 패키지
++       아래의 해당 페이지에 전체 설명이 있습니다.
++   entry .Location   불투명 위치 타입. `geodesy.Location` 참조
+
+% 1 1 0 10757121382a052715d98a6bf5d8d019
+
+@ 0 6 0 100a6760281724430df6f98e6acc27d1
++         생성자와 코덱을 가진 불투명 타입 `Location = Long`입니다. `geodesy` 패키지 아래의 해당
++         페이지에 전체 설명이 있습니다.
++     entry .apply   두 각도 또는 두 마이크로도 정수로 나타낸 위도와 경도로 만든 위치
++         `Location(51.5.deg, Angle.degrees(-0.13))`은 위도를 먼저 받습니다. 어떤 각도든
++         받습니다. 경도는 `[−180°, 180°)`로 줄이고, 위도는 범위를 검사하지 않으므로 ±90°를
++         넘는 위도는 오류가 아니라 무의미한 위치를 줍니다.
+
+@ 0 2 0 0d0a2afabb2fd7c204bb94e443b04082
++         두 `Int`를 받는 `Location(north, east)`는 100만분의 1도 단위를 받으며, 좌표 표를 위한
++         간결한 형식입니다: `Location(51500000, -130000)`은 북위 51.5°, 서경 0.13°입니다.
+
+% 2 1 0 18023eebbf200361054701c01fdf36ca
+
+% 3 1 0 18f012f5da220afd018aded88a2d2aca
+
+% 0 1 0 0af49f4aa37c49171f16f90f7aa1722f
+
+% 0 1 0 07235120a241ad290b315560710970d7
+
+% 1 1 0 147e3bb38853c99d014cf0c5b46653a5
+
+@ 0 30 0 024e10d87555848e1452ab2fc685e238
++     entry .encodable   위치를 소수점 여섯 자리의 도로 나타낸 `latitude,longitude`로 씀
++         `Location(51.5.deg, 0.25.deg).encode`는 `t"51.500000,0.250000"`입니다. `geo:` URI의
++         좌표 쌍으로, `Geolocation`의 인코더가 이것을 재사용합니다. 컴패니언에 있으므로
++         임포트가 필요 없습니다.
++     entry .inspectable   위치로 표시한 전체 정밀도의 디버그 표현: `⌖51.5°,0.126°`
++         각 좌표는 저장된 값의 전체 정밀도로 `Angle` 자체의 디버그 표현으로 렌더링되며, 그 앞에 쌍이
++         따로 노는 두 각도가 아니라 위치임을 나타내는 `⌖`가 붙습니다. 컴패니언에 있으므로
++         임포트가 필요 없습니다.
++   entry .latitude   `[−90°, 90°]`의 `Angle`로 나타낸 위도
++       고정소수점 형식에서 다시 읽으므로, 위치를 만든 각도의 약 천만분의 1도 이내입니다.
++   entry .longitude   `[−180°, 180°)`의 `Angle`로 나타낸 경도
++       서경은 음수입니다:
++       `Location(0.deg, Angle.degrees(-74.006)).longitude.degrees`는 약 `-74.006`입니다.
++   entry .pair   각도의 튜플로 나타낸 위도와 경도
++   entry .geohash   주어진 문자 수로 된 위치의 32진 지오해시
++       `Location(57.64911.deg, 10.40744.deg).geohash(11)`은 정석적인 예인 `t"u4pruydqqvj"`입니다.
++       짧은 해시는 긴 해시의 접두사이며, 가까운 위치는 보통 접두사를 공유하지만 셀 경계의
++       양쪽에 있는 두 위치는 전혀 공유하지 않을 수도 있으므로, 접두사 일치는 근접성에 대한
++       답이 아니라 첫 번째 필터입니다.
++   entry .surfaceDistance   `Angle`로 나타낸 두 위치 사이의 대권 간격
++       하버사인 공식으로 구합니다. 각도의 라디안에 구의 반지름을 곱하면 표면을 따른 거리가
++       됩니다: 지구에서 `london.surfaceDistance(paris).radians*6371`은 약 344 km입니다. 대칭이며,
++       위치에서 자기 자신까지는 0입니다. 두 극은 반 바퀴 떨어져 있습니다.
++   entry .bearing   `Directional` given으로 해석한, 다른 위치를 향한 초기 방위
++       `here.bearing[Compass[8]](there)`는 `here`에서의 대권 방위를 북쪽에서 시계 방향으로 재어
++       `[0°, 360°)`로 정규화한 뒤, 스코프의 `T is Directional`(`compassBearings`에서 이름으로
++       임포트한 나침반 방위도나 각도 규약)에 넘깁니다. 대권을 따라가면 이동하면서 방위가
++       바뀌므로, 이것은 출발 시점의 방위입니다.

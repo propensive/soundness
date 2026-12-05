@@ -1,0 +1,84 @@
+jiku 2 language
+
+@ 0 8 0 176fa41a55701d131b561e4999826db4
++   entry .militaryTimeFormat   `1430`: 24시간제, 두 자리, 구분자 없음
++   entry .civilianTimeFormat   `02:30 PM`: 12시간제, 두 자리, 콜론과 대문자 오전/오후 표시
++   entry .associatedPressTimeFormat   `2:30 p.m.`: 12시간제, 패딩 없음, 콜론과 마침표 찍은 오전/오후 표시
++   entry .frenchTimeFormat   `14h30`: 24시간제, 사이에 `h`
++   entry .iso8601TimeFormat   `14:30:59`: 24시간제, 콜론, 초
++   entry .iso8601MillisecondsTimeFormat   `14:30:59.250`: 24시간제, 콜론, 초, 밀리초
++   entry .ledgerTimeFormat   `14.30`: 24시간제, 사이에 점
++   entry .railwayTimeFormat   `14:30`: 24시간제, 사이에 콜론
+
+@ 0 1 0 09abf494e533b97304e03285f189aef8
++ entry .timeSpecificities   표시되는 시각이 분까지인지 초까지인지, 이름으로 임포트하는 given
+
+@ 0 4 0 1096acac0a1e721d05590d3bdf4652ea
++       `Clockface.Specificity`로, `Clockface.showable`이 요구하는 네 부분 중 하나입니다.
++       초를 실제로 쓸지는 `Clockface.Format`의 `seconds`가 결정합니다.
++   entry .minutesSpecificity   분까지
++   entry .secondsSpecificity   초까지
+
+@ 0 1 0 06f1e1ec1a8315261790ec3871bc09d1
++   entry .millisecondsSpecificity   초를 쓰는 경우 밀리초까지
+
+@ 0 5 0 08cda5ce7c17fec113e56bcbeeec558a
++       `time.show`는 스코프의 `Clockface.Format`, `Numerics`, `Separation`, `Specificity`로
++       렌더링합니다. 이 네 given은 `timeFormats` given 각각에 묶여 있거나(`1430`에는
++       `militaryTimeFormat`, `02:30 PM`에는 `civilianTimeFormat`), `hourFormats`,
++       `timeNumerics`, `timeSeparators`, `timeSpecificities`에서 하나씩 임포트합니다.
++       `Horology`는 클록페이스에 시, 분, 초를 더하며 자정에서 되돌아갑니다.
+
+@ 0 8 0 1aa28fb067d779510d17f6cac7024116
++   entry .showable   스코프의 `Format`, `Numerics`, `Separation`, `Specificity`로 클록페이스를 렌더링함
++       `Format`이 `halfDay`이면 시는 1부터 12로 줄어들고, `Numerics.FixedWidth`에서는 두
++       자리로 패딩되며, 그 뒤에 `Separation`의 구분자와 두 자리 분이 옵니다. `Format`이
++       `seconds`라고 하면 두 번째 구분자와 두 자리 초가 오고, 마지막으로 오전/오후를 위한
++       `Format`의 후치 텍스트(` PM` 또는 없음)가 옵니다. `Specificity.Milliseconds`에서는 쓰인
++       초 뒤에 점과 세 자리 밀리초가 옵니다.
++   entry .Format   12시간제인지, 초를 보이는지, 시각 뒤에 무엇이 오는지
+
+@ 0 13 0 1f595ec0312383ff086af90d951d9df8
++         `Format`은 `#halfDay`(12시간제로 1부터 12까지인지, 24시간제로 0부터 23까지인지),
++         `#seconds`(초를 보이는지), `#postfix(meridiem)`(시각 뒤에 오는 것: 12시간제이면
++         공백과 오전/오후 표시, 24시간제이면 없음)에 답합니다. `hourFormats` 패키지에 네 가지
++         표준 형식이 있습니다.
++     entry #halfDay   시가 0부터 23이 아니라 오전/오후 표시와 함께 1부터 12까지인지
++     entry #seconds   초를 보이는지
++     entry #postfix   오전/오후 표시가 주어졌을 때 시각 뒤의 텍스트: ` PM` 또는 없음
++   entry .Numerics   시를 두 자리로 패딩하는지: `FixedWidth` 또는 `VariableWidth`
++       `timeNumerics.fixedWidthTimeNumerics`는 `02:30`을, `variableWidthTimeNumerics`는
++       `2:30`을 내놓습니다. 분과 초는 항상 두 자리입니다.
++   entry .Specificity   시각을 분, 초, 밀리초 중 어디까지 나타내는지
++       `Clockface.showable`이 필요로 하는 네 given 중 하나이며, `timeSpecificities`에 있습니다.
++   entry .Separation   시와 분 사이, 그리고 분과 초 사이의 텍스트
+
+@ 0 12 0 1d22868ee3a0d20d1dfd60ba08a4cf69
++         `#separatorChar()`는 구분자(`:`, `.`, `h` 또는 없음, `timeSeparators` 패키지에 각각
++         있음)이고, `#separator`는 같은 것을 값으로 나타낸 것이며, `#secondSeparator`는
++         재정의하지 않으면 같은 것으로, 초 앞에 오는 것입니다.
++     entry #separatorChar   구분자, 텍스트로
++     entry #separator   구분자, 텍스트로: `#separatorChar()`
++     entry #secondSeparator   초 앞에 오는 것; 재정의하지 않으면 구분자
++   entry #hour   시, 0부터 23까지
++   entry #minute   분, 0부터 59까지
++   entry #second   초, 0부터 59까지
++   entry #nanos   초 안의 나노초
++   entry #on   날짜 위의 이 시각, `Timestamp`로: `5.25.pm on 2018-Aug-11`
++       스코프에 `Calendar`가 필요합니다. 결과는 `Timestamp(date, this)`입니다.
+
+@ 0 14 0 0420fec1e61595d1120875cc1c8f1537
++   entry .apply   `Timezone(name)`: 이름으로 찾은 시간대, 없으면 `Timezone.Error`
++       `Tactic[Timezone.Error]`가 필요합니다. `name.as[Timezone]`과 같습니다.
++   entry .system   플랫폼에 설정된 시간대
++       프로그램이 플랫폼의 시간대를 바꿀 수 있으므로 호출될 때마다 읽습니다. 그 이름은
++       `Europe/London`처럼 플랫폼 자체의 것입니다.
++   entry .unsafeFrom   이름을 검사하지 않고 감쌈; `tz"…"`와 `ts"…"` 매크로용
++       `Unsafe` 케이퍼빌리티를 받습니다. 매크로가 확장 시점에 이미 이름을 검증했으므로 생성된
++       코드는 아무것도 다시 검사하지 않습니다. 일반 코드는 `.apply`를 씁니다.
++   entry .decodable   `text.as[Timezone]`, 알 수 없는 이름이면 `Timezone.Error`를 발생시킴
++       `ZoneId.of`로 이름을 검사합니다. `Tactic[Timezone.Error]`가 필요합니다.
++   entry .interpolable   `tz"Europe/London"` 리터럴, 컴파일 중에 시간대 데이터베이스와 대조해 검사됨
++       `StringContext`의 `tz` 확장으로 사용합니다. 이름은 치환이 없는 리터럴이어야 하며,
++       알 수 없는 이름은 컴파일 오류입니다.
++   entry .Error   데이터베이스에 있는 시간대가 아닌 이름에 대해 발생

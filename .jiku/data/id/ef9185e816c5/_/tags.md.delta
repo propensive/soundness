@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 57 0 115e98ea1bb2f1a712870591f34aa7ce
++ abacist: satuan-komposit radiks-campuran dekomposisi-waktu kuantitas
++ acyclicity: graf dag graf-berarah poset graphviz dot subgraf
++ adversaria: anotasi metadata refleksi refleksi-waktu-kompilasi
++ ambience: variabel-lingkungan properti-sistem konfigurasi xdg direktori lingkungan
++ anamnesis: basis-data entitas persistensi penyimpanan akses-data
++ anthology: kompiler-scala kompilasi kompiler-terprogram diagnostik
++ anticipation: integrasi jembatan-typeclass typeclass-abstrak lintas-modul
++ aperture: membuka membuat sumber-daya-bercakupan handle kapabilitas hak-akses mode
++ apoplexy: openapi swagger spesifikasi-api rest skema
++ archimedes: mathml persamaan notasi-matematika perenderan
++ austronesian: pojo interop-java serialisasi isolasi-classloader
++ aviation: waktu tanggal kalender zona-waktu iso8601 rfc1123 hari-libur detik-kabisat tzdb
++ baroque: bilangan-kompleks matematika imajiner aljabar
++ beneficence: plugin-build publikasi artefak distribusi
++ bitumen: tar arsip pax tarball izin-unix
++ breviloquence: cbor json-biner biner-ringkas serialisasi
++ burdock: bootstrap penginstal penginstal-mandiri
++ cacophony: audio suara aiff wav pemutaran perekaman stereo bentuk-gelombang
++ caduceus: email smtp mime pengirim lampiran amplop
++ caesura: csv tsv dsv spreadsheet lembar nilai-berpembatas
++ camouflage: cache cache-lru memoisasi
++ capricious: acak rng probabilitas gaussian gamma distribusi pengambilan-sampel seed
++ cardinality: tipe-penghalusan rentang-numerik bilangan-terbatas rentang
++ cartouche: penempatan-label keterangan rintangan penata penghindaran-tabrakan label-grafik
++ cataclysm: css stylesheet selektor keyframe media-query fon css-aman-tipe
++ charisma: kimia tabel-periodik persamaan-kimia molekul rumus-kimia
++ chaparral: acme https tls sertifikat letsencrypt pembaruan sni rfc8555 otomatis
++ chatelaine: webauthn passkey fido2 autentikasi tanpa-kata-sandi kunci-keamanan atestasi
++ chiaroscuro: diff perbandingan kontras kemiripan asersi-tes dekomposisi
++ clavichord: papan-ketik tekanan-tombol tombol pengubah input
++ coaxial: socket tcp udp multicast dns jaringan socket-domain dapat-diikat koneksi
++ concordance: koleksi konkatenasi dapat-ditambahkan dapat-didahului penggabungan
++ contextual: interpolasi-string interpolator interpolasi-aman-tipe interpolator-kustom
++ contingency: penanganan-galat eksepsi taktik pemulihan validasi efek
++ corpuscular: checksum crc32 crc64 adler32 hash-nonkriptografis integritas
++ cosmopolite: i18n internasionalisasi lokal bahasa poliglot l10n
++ degustation: tasty permukaan-api atom-api inspeksi identitas-pustaka
++ delicious: diagnostik-semantik galat-kompiler penjelasan diagnostik
++ dendrology: diagram-pohon diagram-dag pohon-ascii visualisasi perenderan-pohon
++ denominative: ordinal pengindeksan berbasis-nol berbasis-satu interval
++ digression: stacktrace codepoint fqcn introspeksi debugging
++ dissonance: diff myers-diff diff-teks jarak-edit deteksi-perubahan
++ distillate: dekoder enkoder typeclass konversi ekstraksi
++ diuretic: interop-java adaptor java-lama kompatibilitas tipe-java
++ embarcadero: docker kontainer runtime-kontainer
++ enigmatic: kriptografi aes rsa hmac enkripsi penandatanganan pem kunci-publik
++ escapade: escape-ansi gaya-terminal warna gaya-teks hyperlink ribbon teletype
++ escritoire: tabel tabulasi kisi gambar-kotak tabel-terminal perataan-kolom
++ espionage: acp protokol-klien-agen agen-pemrograman integrasi-ide json-rpc
++ ethereal: daemon ipc proses-latar-belakang penginstal-layanan klien-server
++ eucalyptus: logging log realm logger logging-terstruktur
++ exegesis: lsp language-server-protocol integrasi-ide
++ exoskeleton: cli baris-perintah kerangka-aplikasi titik-masuk pelengkapan-shell
++ facsimile: pdf cos dokumen pohon-halaman ekstraksi-teks anotasi penanda-buku
++ frontier: implisit pencarian-given refleksi-waktu-kompilasi enumerasi
++ fulminate: pesan-galat diagnostik gagal-cepat pesan-terstruktur pesan-internasionalisasi
++ galilei: sistem-berkas io berkas direktori symlink volume posix

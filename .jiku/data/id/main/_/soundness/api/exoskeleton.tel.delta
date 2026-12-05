@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 5 0 06ee8fd4299209511d33a6ff78b8e95e
++       Dua yang disediakan adalah `executives.directExecutive` dan
++       `executives.completionsExecutive`. Executive yang didefinisikan pengguna harus
++       mendeklarasikan ketiga anggota tipe; `process`-nya melihat body sebagai `Cli ?=> Return`,
++       bukan `Interface ?=> Return`, karena mengadaptasi fungsi konteks `Cli ?=>` ke tipe
++       antarmuka abstrak menggagalkan unifikasi capture-root.
+
+@ 0 14 0 173489d60195193b12abcdeb1fa85faa
++   entry #Return   tipe yang dikembalikan body titik masuk: `Exit` atau `Execution`
++   entry #Interface   jenis `Cli` yang diserahkan executive ini kepada body
++   entry #Permit   kapabilitas erased yang diterima body: `Effectful` atau `Speculative`
++       Dengan `Effectful`, `Flag#apply` di-resolve menjadi nilainya dan metode yang menuntut
++       `Effectful` dapat dipanggil di mana saja dalam body; dengan `Speculative`, metode-metode
++       itu hanya tersedia di dalam `execute`.
++   entry #invocation   membangun `Cli` untuk sebuah eksekusi dari argumen, lingkungan, direktori, stream, titik masuk, dan login
++       Memerlukan `Interpreter`. Executive completions memeriksa argumen di sini untuk mengenali
++       permintaan `{completions}` atau `{admin}`.
++   entry #process   menjalankan body terhadap sebuah `Cli` dan mengubah hasilnya menjadi `Exit`
++       Tempat eksepsi yang lolos dari body bertemu dengan `Backstop`.
++   entry #help   membangun pohon `Help` dari body dengan menjalankan ulang preludenya, atau `Unset` jika executive ini tidak bisa
++       Hanya executive completions yang bisa, karena `Interface`-nya adalah `Cli` dan sebuah
++       `Completion` adalah antarmuka yang valid; default-nya mengembalikan `Unset`.
+
+@ 0 4 0 0abd408cfe4b1563114a1f004a8aa680
++       Given ini adalah instans `CompletionsExecutive`, bertipe
++       `CompletionsExecutive^{parasite.threads}` karena `{admin} await` melakukan supervisi di
++       bawah thread-thread global; mengimpornya sama seperti mengimpor given lain.
++   entry .CompletionsExecutive   kelas di balik `completionsExecutive`, untuk executive yang dibangun secara manual
+
+@ 0 3 0 1126e30487af5a5e16e1e666d152233a
++         `CompletionsExecutive()(using Backstop)` adalah executive yang dikembalikan
++         `completionsExecutive`, sebagai kelas bernama agar dapat mendeklarasikan
++         `uses parasite.threads`. `help`-nya mendelegasikan ke `helpTree`.
+
+@ 0 3 0 12bb08bed67057fa0685adad3309be4e
++     entry #invocation   mengenali permintaan `{completions}` dan `{admin}`, dan selain itu membangun sebuah `Invocation`
++     entry #process   mencetak saran-saran sebuah `Completion`, atau menjalankan sebuah `Invocation` dan mengambil status keluarnya
++     entry #help   pohon `Help` dari sebuah body, dibangun dengan `helpTree`

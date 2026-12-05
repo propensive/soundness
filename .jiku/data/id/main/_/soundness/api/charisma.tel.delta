@@ -1,0 +1,139 @@
+jiku 2 language
+
+@ 0 3 0 090c5b85e5af6fa50f2324cb0809ce49
++       `-->` diawali `-`, sehingga ia mengikat sama eratnya dengan `+` dan berasosiasi ke kiri:
++       jumlahan di sebelah kanannya harus diberi tanda kurung, atau `+` akan berlaku pada
++       persamaan dan baris itu tidak terkompilasi. Panah-panah lainnya mengikat lebih longgar
++       daripada `+`.
+
+@ 0 129 0 0aaf725290a798f418dd2394c65c5f24
++   entry .apply   unsur dengan nomor atom atau simbol tertentu, atau `Unset` jika tidak ada
++       `PeriodicTable(26)` dan `PeriodicTable(t"Fe")` keduanya adalah besi; nomor di luar 1
++       hingga 118 atau simbol yang tidak dikenal menghasilkan `Unset`. Pencarian simbol peka
++       huruf besar-kecil.
++   entry .elements   setiap unsur, dalam urutan nomor atom
++   entry .symbols   setiap unsur, berkunci simbolnya
++   entry .element   unsur dengan nomor atom tertentu, beserta nama dan simbol sistematis IUPAC-nya
++       Membangun nama sementara dari digit-digit nomor — `nil`, `un`, `bi`, `tri`, `quad`,
++       `pent`, `hex`, `sept`, `oct`, `enn` — dan `ium`, dengan `i` ganda dilesapkan: 119 adalah
++       `Ununennium` (`Uue`), 120 `Unbinilium` (`Ubn`), dan 122 `Unbibium` (`Ubb`). Fungsi ini
++       memberikan unsur sistematis untuk setiap nomor, termasuk yang memiliki nama sebenarnya
++       dalam tabel.
++   entry .H   hidrogen, unsur 1
++   entry .He   helium, unsur 2
++   entry .Li   litium, unsur 3
++   entry .Be   berilium, unsur 4
++   entry .B   boron, unsur 5
++   entry .C   karbon, unsur 6
++   entry .N   nitrogen, unsur 7
++   entry .O   oksigen, unsur 8
++   entry .F   fluorin, unsur 9
++   entry .Ne   neon, unsur 10
++   entry .Na   natrium, unsur 11
++   entry .Mg   magnesium, unsur 12
++   entry .Al   aluminium, unsur 13
++   entry .Si   silikon, unsur 14
++   entry .P   fosfor, unsur 15
++   entry .S   belerang, unsur 16
++   entry .Cl   klorin, unsur 17
++   entry .Ar   argon, unsur 18
++   entry .K   kalium, unsur 19
++   entry .Ca   kalsium, unsur 20
++   entry .Sc   skandium, unsur 21
++   entry .Ti   titanium, unsur 22
++   entry .V   vanadium, unsur 23
++   entry .Cr   kromium, unsur 24
++   entry .Mn   mangan, unsur 25
++   entry .Fe   besi, unsur 26
++   entry .Co   kobalt, unsur 27
++   entry .Ni   nikel, unsur 28
++   entry .Cu   tembaga, unsur 29
++   entry .Zn   seng, unsur 30
++   entry .Ga   galium, unsur 31
++   entry .Ge   germanium, unsur 32
++   entry .As   arsen, unsur 33
++   entry .Se   selenium, unsur 34
++   entry .Br   bromin, unsur 35
++   entry .Kr   kripton, unsur 36
++   entry .Rb   rubidium, unsur 37
++   entry .Sr   stronsium, unsur 38
++   entry .Y   itrium, unsur 39
++   entry .Zr   zirkonium, unsur 40
++   entry .Nb   niobium, unsur 41
++   entry .Mo   molibdenum, unsur 42
++   entry .Tc   teknesium, unsur 43
++   entry .Ru   rutenium, unsur 44
++   entry .Rh   rodium, unsur 45
++   entry .Pd   paladium, unsur 46
++   entry .Ag   perak, unsur 47
++   entry .Cd   kadmium, unsur 48
++   entry .In   indium, unsur 49
++   entry .Sn   timah, unsur 50
++   entry .Sb   antimon, unsur 51
++   entry .Te   telurium, unsur 52
++   entry .I   iodin, unsur 53
++   entry .Xe   xenon, unsur 54
++   entry .Cs   sesium, unsur 55
++   entry .Ba   barium, unsur 56
++   entry .La   lantanum, unsur 57
++   entry .Ce   serium, unsur 58
++   entry .Pr   praseodimium, unsur 59
++   entry .Nd   neodimium, unsur 60
++   entry .Pm   prometium, unsur 61
++   entry .Sm   samarium, unsur 62
++   entry .Eu   europium, unsur 63
++   entry .Gd   gadolinium, unsur 64
++   entry .Tb   terbium, unsur 65
++   entry .Dy   disprosium, unsur 66
++   entry .Ho   holmium, unsur 67
++   entry .Er   erbium, unsur 68
++   entry .Tm   tulium, unsur 69
++   entry .Yb   iterbium, unsur 70
++   entry .Lu   lutesium, unsur 71
++   entry .Hf   hafnium, unsur 72
++   entry .Ta   tantalum, unsur 73
++   entry .W   tungsten, unsur 74
++   entry .Re   renium, unsur 75
++   entry .Os   osmium, unsur 76
++   entry .Ir   iridium, unsur 77
++   entry .Pt   platina, unsur 78
++   entry .Au   emas, unsur 79
++   entry .Hg   raksa, unsur 80
++   entry .Tl   talium, unsur 81
++   entry .Pb   timbal, unsur 82
++   entry .Bi   bismut, unsur 83
++   entry .Po   polonium, unsur 84
++   entry .At   astatin, unsur 85
++   entry .Rn   radon, unsur 86
++   entry .Fr   fransium, unsur 87
++   entry .Ra   radium, unsur 88
++   entry .Ac   aktinium, unsur 89
++   entry .Th   torium, unsur 90
++   entry .Pa   protaktinium, unsur 91
++   entry .U   uranium, unsur 92
++   entry .Np   neptunium, unsur 93
++   entry .Pu   plutonium, unsur 94
++   entry .Am   amerisium, unsur 95
++   entry .Cm   kurium, unsur 96
++   entry .Bk   berkelium, unsur 97
++   entry .Cf   kalifornium, unsur 98
++   entry .Es   einsteinium, unsur 99
++   entry .Fm   fermium, unsur 100
++   entry .Md   mendelevium, unsur 101
++   entry .No   nobelium, unsur 102
++   entry .Lr   lawrensium, unsur 103
++   entry .Rf   rutherfordium, unsur 104
++   entry .Db   dubnium, unsur 105
++   entry .Sg   seaborgium, unsur 106
++   entry .Bh   bohrium, unsur 107
++   entry .Hs   hassium, unsur 108
++   entry .Mt   meitnerium, unsur 109
++   entry .Ds   darmstadtium, unsur 110
++   entry .Rg   roentgenium, unsur 111
++   entry .Cn   kopernisium, unsur 112
++   entry .Nh   nihonium, unsur 113
++   entry .Fl   flerovium, unsur 114
++   entry .Mc   moskovium, unsur 115
++   entry .Lv   livermorium, unsur 116
++   entry .Ts   tenesin, unsur 117
++   entry .Og   oganeson, unsur 118

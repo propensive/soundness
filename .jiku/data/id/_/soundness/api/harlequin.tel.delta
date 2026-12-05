@@ -1,0 +1,1226 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 077abfe3620ebdd316b20af5894b01d7
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 12b8f2eb07f1c73311f74a9b8c2bff2e
++ info   kode sumber Scala dan Java yang disorot oleh kompiler Scala itu sendiri, lengkap dengan tipe, diagnostik, dan pelengkapan
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 06f91b45cd1400ac1f7ab86cfdd853ab
++     _Harlequin_ menyorot kode sumber Scala (dan Java) dengan menjalankan kompiler yang
++     sesungguhnya atasnya, alih-alih meniru bahasa itu dengan ekspresi reguler. Tokenizer dan
++     parser mengklasifikasikan setiap token persis seperti kompiler membacanya — soft keyword
++     menjadi kata kunci hanya pada posisinya, string terinterpolasi adalah string, nama sebuah
++     `val` adalah binding dan pemakaiannya kemudian adalah penggunaan — dan, bila kompiler dan
++     classpath ada dalam cakupan, seluruh frontend juga dijalankan, sehingga setiap identifier
++     membawa *tipe* yang diberikan kompiler kepadanya, diagnostik kompiler kembali dengan lokasi
++     di kode sumber, dan posisi caret mengubah penyorotan menjadi pelengkapan.
+
+@ 0 4 0 16fca05f2d9be75a120f708765029e1d
++     Hasil `Scala.highlight` adalah `SourceCode`: kisi baris, masing-masing berupa `List` berisi
++     `SourceCode.Token`, dengan setiap token memiliki teksnya, sebuah `Accent` (kategori warna
++     yang dipetakan palet ke sebuah warna), `Token.Role` opsional (binding atau penggunaan),
++     posisinya sebagai `Span`, dan, pada tingkat yang lebih dalam, `SourceCode.Token.Meta` yang
++     memuat tipenya.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 1c7e83a7f58ea1b318fdee3f9de39764
+
+% 0 1 0 0d0258a7ca2f9f2218ca173ce8f16f98
+
+% 0 1 0 1b4ce3cce227e09e1ec14998b96575e7
+
+% 1 1 0 102df4e3de81f9b0115a09652b4acf5a
+
+@ 0 7 0 06fc183c3a88d73118e7e44fb9c231b2
++     Seberapa dalam penyorotan berjalan ditentukan oleh given `Highlight` dalam cakupan, salah
++     satu dari tiga di paket `highlighting`: `tokenizedScala`, bawaannya (ia juga
++     `Highlight.default`, sehingga `Scala.highlight` berfungsi tanpa impor sama sekali), tidak
++     membutuhkan apa pun selain teks; `typecheckedScala` dan `compiledScala` membutuhkan
++     `Scalac` milik anthology dan `LocalClasspath` milik hellenism sebagai given, dan
++     `sessionScala` membutuhkan `Scalac.Session.Frontend` dari sesi kompiler yang sudah hangat.
++     Given-given ini diimpor berdasarkan nama, karena `import highlighting.*` tidak akan
++     mengimpor given.
+
+% 2 1 0 03daed8d7f5bb21d00f570ce496547a4
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 1 1 0 0c5ceab6fcbd3b691fba3cf9ed81c8a0
+
+% 0 1 0 0da7686689dbeb930de62b97601ee87d
+
+% 0 1 0 19a7dbcfbf9b3c810df80cb2a6798b8a
+
+% 0 1 0 121a5301b989bd911288c1f35ffa54d6
+
+% 0 1 0 17d80058e21e961415e559b18473cda4
+
+% 0 1 0 05aa7805e95aca161a5d2b6ce6dd5bed
+
+% 0 1 0 1d8f6f12bd0272d80f7ffdc3ff3d3ef7
+
+% 1 1 0 00ae7f80667b7c62146f34555fe56e69
+
+@ 0 1 0 0817a1e27c20e18418d14aff8e72a5fa
++     Pustaka ini dibagi menjadi set sumber menurut kebutuhan masing-masing:
+
+@ 0 13 0 1e2c82ced88233ca1dd49fc67ff835ac
++     - `harlequin.core` — `SourceCode`, `SourceCode.Token`, `Accent`, `Token.Role`,
++       `ProgrammingLanguage` dengan `Scala` dan `Java`, `Highlight` dan `Depth`, `Diagnostic`,
++       `Fragment`, `Lexis`, `Completion`/`Completions` (diekspor ulang dari prophesy), dan
++       `highlighting.tokenizedScala`. Modul ini menyematkan kompiler Scala, sehingga hanya untuk
++       JVM.
++     - `harlequin.typed` — `highlighting.typecheckedScala`, `highlighting.compiledScala`, dan
++       `highlighting.sessionScala`, yang menjalankan `Scalac` milik anthology terhadap
++       `LocalClasspath` milik hellenism.
++     - `harlequin.ansi` — `ScalaSyntaxPalette` dan given-given `syntaxHighlighting` yang
++       menampilkan `SourceCode` sebagai `Teletype` escapade, dengan atau tanpa nomor baris.
++     - `harlequin.md` — `CommonFormattable`, tampilan HTML untuk blok kode berpagar, di balik
++       `formattables.scalaFormattable` dan `formattables.javaFormattable` milik punctuation.
++     - `harlequin.compiler` — `Shim` di atas API internal kompiler yang berbeda antara jalur
++       Scala 3.9 dan 3.10; bukan untuk dipakai langsung.
+
+@ 0 6 0 1524393ba277b22d05dde8a18f9154c6
++     Semuanya diekspor ke payung `soundness` kecuali nama-nama yang bentrok di sana: di dalam
++     payung, `Fragment` milik honeycomb dan `Completion`/`Completions` milik exoskeleton,
++     sehingga milik harlequin dijangkau sebagai `harlequin.Fragment`, `harlequin.Completion`, dan
++     `harlequin.Completions`; demikian pula `syntaxHighlighting.tokenTeletypeable` hanya tersedia
++     sebagai `harlequin.syntaxHighlighting.tokenTeletypeable`. Paket pilihan `highlighting`,
++     `syntaxHighlighting`, dan `formattables` bergabung dengan paket payung yang sama namanya.
+
+% 0 1 0 10013c8522abd368023745223d075b55
+
+% 0 1 0 09ebe97501406f4e0f02e4adcdc15d54
+
+% 0 1 0 1dd4000558e0cf540daa5d4190bce7f1
+
+% 0 1 0 102fe4b88ed6fbf404ef8121feaaf51c
+
+% 0 1 0 0c85dc324096592e0f01e4c83be988d0
+
+% 0 1 0 04d35f5dcee8ff2100174f449779c83f
+
+@ 0 1 0 12ad258386c503c01fce6d7e3571ebce
++ entry .SourceCode   kode sumber yang disorot: kisi token beraksen beserta diagnostik dan pelengkapan
+
+% 1 1 0 1ea15dbc258bc3f4098f47d7a18fee4c
+
+@ 0 6 0 1a302b835d27370205c0121d966e83da
++       `SourceCode` adalah hasil `Scala.highlight` dan `Java.highlight` (dan `SourceCode.apply`
++       secara langsung): `#lines`, array baris yang masing-masing berupa `List[Token]`, bernomor
++       mulai dari `#offset` (yang bernilai `1` untuk teks yang baru disorot, dan nomor baris
++       pertama untuk sebuah `#fragment`); `#diagnostics` yang dikumpulkan oleh proses
++       pemeriksaan tipe atau kompilasi; dan, bila caret diberikan, `#completions` pada posisi
++       itu. Rentang `#focus`, yang ditetapkan oleh `#extract`, adalah yang digarisbawahi oleh
++       penampil terminal bernomor.
+
+@ 0 3 0 07dfe876f69bf5bc0d986484d412d280
++       Token-token setiap baris menutupi teks baris itu dengan tepat, secara berurutan, dengan
++       spasi putih dan komentar sebagai token `Accent.Unparsed`, sehingga menggabungkan teks
++       token sebuah baris menghasilkan kembali baris itu. Karakter baris baru di akhir baris
++       bukan token. Tab ditampilkan sebagai dua spasi.
+
+% 2 1 0 0125b783449378111defa1bda8f1db7e
+
+% 3 1 0 05c17d6531f891ff03479a858e28960b
+
+% 0 1 0 16477e7438b9b0800668d72058ada090
+
+% 0 1 0 1a095682c45ce5570153d00dd623fa31
+
+% 0 1 0 00dc0ad1f6e5f61e17604f8d7133350b
+
+% 0 1 0 01329dbfb6ffda6b1076413e9f50ee9a
+
+% 0 1 0 1d1bdf8fbf9a9cf91998462502903605
+
+% 1 1 0 05d75a73a62f6066045d47f278194522
+
+@ 0 5 0 1f6d910fb164294703619a7202090bfe
++       Kedalaman penyorotan yang menghasilkannya ditentukan oleh given `Highlight` pada
++       pemanggilan: pada `Depth.Tokenized` tidak ada token yang memiliki `Token.Meta` dan
++       `#diagnostics` kosong; pada `Depth.Typechecked` dan `Depth.Compiled` setiap identifier
++       yang di-resolve typer membawa tipenya, dan diagnostiknya adalah milik kompiler. Galat
++       kompilasi tidak pernah membuat penyorotan gagal: kode sumber disorot *beserta* galatnya.
+
+% 0 1 0 110d4ce243b932a01303925d2aac8be3
+
+% 1 1 0 191a4cdddaef270c16875fcc7a6ace4b
+
+% 1 1 0 008a92bfa4c4553f1a1653ff32f4e461
+
+% 0 1 0 0a9179d13ca2f44a0e35cdb8b2a26984
+
+@ 0 8 0 055d0c87e096e3b50ee0fed8dcd97cfb
++   entry .apply   menyorot teks dalam suatu bahasa, pada kedalaman `Highlight` dalam cakupan
++       `SourceCode(language, text, caret)(using Highlight)` adalah mesin di balik
++       `ProgrammingLanguage#highlight`, yang merupakan cara biasa untuk memanggilnya. Ia
++       menokenisasi teks dengan scanner kompiler (scanner Java untuk `Java`), melapiskan pohon
++       parse untuk menentukan identifier mana yang term dan mana yang tipe, serta mana dari
++       masing-masing yang merupakan binding; pada `Depth.Typechecked` atau `Depth.Compiled` ia
++       juga menjalankan frontend dari `Highlight.Compilation` untuk mengumpulkan tipe,
++       elaborasi, dan diagnostik, dan, bila `caret` diberikan, pelengkapan.
+
+@ 0 6 0 1acb14edc01cd34d018d7a2253a98ef6
++       Soft modifier (`inline`, `opaque`, `open`, `transparent`, `infix`, `erased`,
++       `tracked`, `using`, …) diberi aksen `Modifier` hanya di tempat mereka berperan sebagai
++       modifier — sebelum hard keyword — dan `Term` di tempat lain, sebagaimana parser
++       memperlakukannya. Literal string atau karakter yang tidak tertutup di akhir input, yang
++       dipecah scanner menjadi token galat dan satu karakter terakhir yang tumpah, dilipat kembali
++       menjadi satu token `Error`, sehingga literal yang sedang diketik disorot sebagai satu
++       kesatuan.
+
+@ 0 38 0 09d8e092a7c0dd5115630694262c13c7
++       Alur tokenisasi berjalan dengan `-source future` milik kompiler dan tanpa classpath,
++       sehingga tidak membutuhkan apa pun selain teks; `Highlight` adalah parameter kontekstual,
++       dan `Highlight.default` (tokenisasi) dipakai bila tidak ada yang diimpor.
++   entry #language   bahasa yang dipakai untuk menyorot kode sumber: `Scala` atau `Java`
++   entry #offset   nomor baris pertama: `1` untuk teks utuh, atau baris pertama sebuah fragmen
++       Nomor baris adalah yang dicetak oleh penampil terminal bernomor dan yang diterima oleh
++       `#apply`, `#extract`, dan `#fragment`.
++   entry #lines   baris-baris, masing-masing berupa `List[Token]` yang menutupi teks baris itu dengan tepat
++       Sebuah `Array[List[Token]]`, berindeks mulai dari nol; `#apply` mengindeksnya berdasarkan
++       nomor baris. Baris baru bukan token, sehingga teks token sebuah baris yang digabungkan
++       adalah baris itu.
++   entry #focus   rentang yang menjadi perhatian, bila ada, yang ditandai oleh penampil bernomor
++       `Unset` kecuali ditetapkan oleh `#extract` atau `#fragment`.
++       `syntaxHighlighting.numberedTeletypeable` menggambar caret (`╱╲`) atau garis bawah
++       (`‾‾‾`) di bawah fokus satu baris dan `║` di margin baris-baris yang dicakup fokus
++       multibaris.
++   entry #diagnostics   diagnostik kompiler, kosong pada `Depth.Tokenized`
++       Setiap `Diagnostic` memiliki `Span` mode offset ke dalam teks, pesannya, dan
++       `Diagnostic.Importance`-nya. Pada `Depth.Typechecked` diagnostiknya adalah milik
++       frontend; pada `Depth.Compiled` juga milik fase-fase sesudahnya.
++   entry #completions   pelengkapan pada caret, atau `Unset` bila tidak ada caret yang diberikan
++       `Completions` adalah rentang teks yang digantikan oleh pelengkapan yang dipilih beserta
++       butir-butir `Completion`-nya. Dengan caret, pelengkapan kata kunci selalu ditawarkan,
++       pada kedalaman berapa pun, dari pohon pola prophesy atas token-token sebelum caret;
++       dengan kompiler dalam cakupan, pelengkapan milik kompiler sendiri — anggota, nama dalam
++       cakupan, tipe pada posisi tipe, dan anggota receiver `Dynamic` dari objek pendamping
++       `Completable`-nya — ikut digabungkan. Lihat `Scala` untuk contoh.
++   entry #lastLine   nomor baris terakhir: `offset + lines.length - 1`
++   entry #apply   token-token sebuah baris, berdasarkan nomornya
++       `code(n)` adalah baris bernomor `n` dihitung dari `#offset`, sehingga `code(code.offset)`
++       adalah baris pertama dan `code(code.lastLine)` baris terakhir. Nomor di luar rentang itu
++       merupakan galat.
++   entry #extract   baris-baris di sekitar sebuah rentang, sebagai fragmen yang berfokus padanya
++       Menerima `Span` dalam mode baris (seperti `Token#span`) dan menghasilkan `#fragment` dari
++       baris pertamanya hingga satu baris setelah baris terakhirnya (dua baris, untuk rentang
++       multibaris), dengan rentang itu sebagai `#focus`, sehingga diagnostik atau token dapat
++       ditampilkan beserta konteksnya.
++   entry #fragment   baris-baris dari satu nomor hingga nomor lain, sebagai `SourceCode` tersendiri
++       `code.fragment(startLine, endLine, focus)` mempertahankan baris bernomor `startLine`
++       hingga `endLine` inklusif, dengan `#offset` ditetapkan ke `startLine` agar nomor-nomornya
++       terjaga, dan `focus` sebagai `#focus` yang baru. Diagnostik dan pelengkapan tidak
++       dibawa serta.
+
+@ 0 1 0 06e2b0d58dec6dde17f4af343ca5092f
++   entry .Token   satu token dari kode sumber yang disorot: teks, aksen, posisi, peran, dan tipenya
+
+% 1 1 0 1a380c5db186c69113f25b6158312b35
+
+@ 0 5 0 07597212c0af97a61de898e2095afda1
++         Token adalah satuan penyusun `SourceCode`: sepotong `#text` yang tidak pernah memuat
++         baris baru, `#accent` yang mengklasifikasikannya, `#span` yang menunjukkan letaknya,
++         dan, untuk identifier term atau tipe, `#role`-nya sebagai binding atau penggunaan. Pada
++         kedalaman pemeriksaan tipe atau kompilasi, identifier yang di-resolve typer juga
++         memiliki `#meta` yang memuat tipenya sebagai `Syntax` stenography dan, pada callee, apa
++         yang dielaborasi typer pada pemanggilan itu.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 1c49e0a70aeae8f718fcee017a719300
+
+% 0 1 0 09e2e4440c22ed3f0ff06645ed10edc9
+
+% 0 1 0 07eeec7b907cc0eb1440342ec6595d9f
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 3 0 005f3eebe477eae710c3c04f7036ed80
++         Dua token sama bila kelima field-nya sama, dan begitulah `Token.Newline` ditemukan
++         dalam sebuah stream. Token bersifat `Showable` sebagai teksnya saja, yang dibutuhkan
++         oleh daftar kode yang ditampilkan, dan `Inspectable` dengan setiap field-nya.
+
+% 0 1 0 12bbafd9c9f0c569014e32ffaafe1549
+
+% 0 1 0 05f2b164e2c172fe0cf96d55ebf609db
+
+% 0 1 0 1d6e0d5789ea077f1e897ec722f2b758
+
+@ 0 9 0 14c378b6b357a4e41ed232771164609a
++     entry .Newline   token yang memisahkan baris selama kode sumber sedang disusun
++         `Token("\n", Accent.Unparsed)`. Token ini tidak pernah muncul di baris-baris
++         `SourceCode` yang sudah jadi, yang dipecah berdasarkan token ini.
++     entry .showable   token ditampilkan sebagai teksnya
++     entry .inspectable   token diinspeksi dengan setiap field-nya, dalam bentuk produk
++         `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○)`. `#meta` yang ada
++         ditampilkan sebagai `｢Meta｣` tanpa tipenya, karena menampilkan `Syntax` membutuhkan
++         konteks `Imports` yang tidak dapat disediakan inspeksi; peran yang ada ditampilkan
++         sebagai `｢Binding｣` atau `｢Usage｣`.
++     entry .Meta   apa yang diketahui typer tentang sebuah token: tipenya, dan elaborasi apa pun atas pemanggilannya
+
+% 1 1 0 1a6cf28f029677e3029a26de3caaab37
+
+@ 0 5 0 1ce1eb27e1ba455107a8f9ceb90b18d2
++           Dilekatkan pada token hanya pada `Depth.Typechecked` atau `Depth.Compiled`, dan hanya
++           pada identifier yang diberi tipe oleh typer: nama `val`/`def` membawa tipe yang
++           dideklarasikan atau diinferensinya, selection atau identifier membawa tipenya, pohon
++           tipe membawa tipenya. Token yang tidak dapat diberi tipe oleh kompiler (karena ada
++           galat di dekatnya, atau tipe yang tidak dapat ditampilkan stenography) cukup tidak
++           memiliki `Meta`; penyorotan tidak pernah gagal karenanya.
+
+% 0 1 0 16e5dd92da138cdb1a8049c3ab21a689
+
+% 0 1 0 1c2fd15b30390e3506e0f272e8cd0f7d
+
+% 0 1 0 06d7630252786fc7146a6e450199213b
+
+% 0 1 0 049d98ed308ed6091e647657d39fb749
+
+% 0 1 0 109e0c56664e26f71e76577319fa5a56
+
+% 0 1 0 166aac36e6c2d883090dd4637c225bf3
+
+% 0 1 0 1b695ea2965638710ea8fa0d5201a360
+
+% 0 1 0 060753e95147af6e12a6bea9b3041b07
+
+% 0 1 0 0880fd5ed8bb365403c1d8bb8dca7f54
+
+% 0 1 0 1d7b83c6765623720d5a423e86f3fbbb
+
+% 0 1 0 123a0907bc5281d81252c9897a10e235
+
+% 1 1 0 193f11c6cceb75ad09460a0fc68d45ea
+
+@ 0 2 0 0a41bbfe463470340bc287aea5ae48ad
++       entry #tpe   tipe token tersebut, sebagai `Syntax` stenography
++           Ditampilkan dengan `Syntax#text` (disingkat terhadap `Imports` dalam cakupan) atau
+
+% 0 1 0 0b5e95e86a0dea6c1c0dc2fe4c3a28cc
+
+@ 0 21 0 0379917a991f1b290b339c1f39ea2dcb
++       entry #elaboration   apa yang ditambahkan typer pada lokasi pemanggilan ini, bila ada
++           Ada pada token callee yang pemanggilannya dielaborasi typer melampaui teks sumbernya:
++           sebuah `prophesy.Elaboration` yang mendaftar argumen tipe hasil inferensi dan argumen
++           `using` yang disintesis, masing-masing menyebut given yang di-resolve. Argumen yang
++           ditulis secara eksplisit tidak pernah dicatat.
++     entry #text   teks token, yang tidak pernah memuat baris baru
++     entry #accent   kategori warna: kata kunci, term, tipe, angka, string, simbol, …
++     entry #meta   pengetahuan typer tentang token, atau `Unset` pada kedalaman tokenisasi
++     entry #span   letak token: `Span` mode baris berisi baris, kolom, dan panjang berbasis 0
++         `Span.empty` untuk token yang dibuat secara manual; token di dalam `SourceCode` memiliki
++         baris dan kolomnya, yang dibaca sebagai `span.startLine`, `span.startColumn`, dan
++         `span.endColumn`, masing-masing berupa `Ordinal`.
++     entry #role   `Role.Binding` atau `Role.Usage` untuk identifier term atau tipe, selain itu `Unset`
++         Ditentukan dari pohon parse, sehingga ada pada setiap kedalaman: nama definisi `val`,
++         `def`, parameter, pola, atau tipe adalah binding, dan identifier yang merujuk ke
++         salah satunya adalah penggunaan. Kata kunci, literal, dan tanda baca tidak memiliki
++         peran.
++     entry #length   panjang teks token
++     entry #snip   token yang dipecah menjadi dua pada sebuah offset karakter
++         `token.snip(point)` adalah pasangan token dengan teks sebelum dan sejak `point`,
++         masing-masing mempertahankan aksen, meta, rentang, dan peran token aslinya.
++     entry .Role   apakah token term atau tipe mengikat sebuah nama atau merujuk kepadanya
+
+% 1 1 0 0d654f0686d897aa060a9be8ced2e118
+
+@ 0 6 0 15b91e785f54d0e907a7eccc0d90ba72
++           `Binding` adalah nama yang sedang didefinisikan — nama `val`, `var`, `def`, atau
++           parameter, variabel pola (termasuk setiap nama dalam pola tuple, binder `case`, atau
++           generator `for`-comprehension), atau nama kelas, trait, objek, tipe, atau parameter
++           tipe — dan `Usage` adalah identifier yang merujuk ke nama yang diikat di tempat lain.
++           Peran ditentukan dari pohon parse saja, sehingga ada pada kedalaman tokenisasi, dan
++           bernilai `Unset` pada token yang bukan term maupun tipe.
+
+% 0 1 0 1347c58a42787fa91b2b19aa23e9089b
+
+% 0 1 0 16c0b404a7d26af80d6112a507e67420
+
+% 0 1 0 0ce2808ea372ea2203d5e7fe777b4476
+
+% 0 1 0 1ea4c5d636767740058ac591d3499d05
+
+% 0 1 0 1849258b284566cb1e3dc74a4fd3f760
+
+% 1 1 0 1d8b89767a4f80a41a2cf77e5d49ea46
+
+@ 0 2 0 18c2ba8efcd0127818a0b6f50f988fad
++           Peran ditampilkan sebagai namanya dalam huruf kecil.
++       entry .showable   peran ditampilkan sebagai namanya dalam huruf kecil
+
+@ 0 1 0 0b2fc68361e8427919fdff2bc941b8af
++ entry .Accent   kategori warna sebuah token, yang dipetakan palet ke satu warna
+
+% 1 1 0 0a8cdecb653e180b0e06cd23e65a8a84
+
+@ 0 8 0 0a5b71b0f3f368f519813e1732c83511
++       Aksen adalah kategori warna, tidak lebih. `Error` adalah token yang tidak dapat dibaca
++       scanner (misalnya literal yang tidak tertutup); `Number` literal numerik; `String`
++       literal string, karakter, atau string terinterpolasi; `Term` identifier term, termasuk
++       operator simbolik seperti `+` dan `::`, yang diperlakukan Scala sebagai identifier;
++       `Typal` identifier tipe; `Keyword` hard keyword; `Modifier` kata kunci modifier
++       (`private`, `lazy`, `override`, dan soft modifier seperti `inline` di tempat ia berperan
++       sebagai modifier); `Symbol` token tanda baca seperti `=`, `=>`, `:`, atau `,`; `Parens`
++       tanda kurung; dan `Unparsed` spasi putih, komentar, dan apa pun yang dilewati scanner.
+
+@ 0 5 0 00fbd49ab0924cc919b206d329531af7
++       Apakah token `Term` atau `Typal` mendefinisikan nama atau memakainya adalah anotasi
++       terpisah, `Token.Role`, sehingga nama sebuah `val` dan pemakaiannya berbagi satu aksen dan
++       kebijakan penggayaan dapat menambahkan miring atau tebal pada binding di atas warnanya. Di
++       terminal, `ScalaSyntaxPalette` memberi setiap aksen warnanya; di HTML, `CommonFormattable`
++       menjadikan setiap aksen sebuah kelas CSS dengan nama yang sama dalam huruf kecil.
+
+@ 0 2 0 0b365f27704de7ae0683a3b57803985d
++       Aksen ditampilkan sebagai namanya dalam huruf kecil: `Accent.Keyword.show == t"keyword"`.
++   entry .showable   aksen ditampilkan sebagai namanya dalam huruf kecil
+
+@ 0 1 0 080a95a4174730cf0e06c67ac21aec2f
++ entry .ProgrammingLanguage   bahasa yang dapat disorot harlequin: `Scala` atau `Java`
+
+% 1 1 0 13b62f8da22518411d7909c80b7c3913
+
+@ 0 4 0 13bdd63ba7169cdc1a6e7fa3e8acfd97
++       Trait sealed dengan dua instans, objek `Scala` dan `Java`. Metode `#highlight`-nya adalah
++       titik masuk ke pustaka, dan tipe `#Context`-nya memungkinkan sebuah bahasa menyatakan apa
++       yang mengelilingi sebuah fragmen — term atau tipe Scala, bukan berkas utuh — sehingga
++       fragmen yang bukan unit kompilasi lengkap tetap dapat diurai.
+
+% 1 1 0 0ca680b18fb975f90969d3a3fe576bd4
+
+% 0 1 0 1e1214df94810b4705822d446986141e
+
+% 1 1 0 1f606b890395d9f20d55f569b3b75fd6
+
+@ 0 9 0 185285ec74494a72112f084b2978ab31
++   entry #Context   apa yang dapat menyisipi fragmen dalam bahasa ini
++       `Scala.Context` adalah `Top`, `Term`, atau `Type`; `Java.Context` hanya `Top`.
++   entry #highlight   menyorot teks dalam bahasa ini, pada kedalaman `Highlight` dalam cakupan
++       `language.highlight(text, context, caret)(using Highlight)`: membungkus teks sesuai yang
++       dibutuhkan `context`-nya (`#preprocess`), menyorotnya dengan `SourceCode.apply`, dan
++       melepas pembungkus itu dari hasilnya (`#postprocess`). `context` bawaannya `Unset`,
++       yaitu unit kompilasi lengkap, dan `caret`, offset `Ordinal` ke dalam teks, bawaannya
++       `Unset`, yang berarti tidak ada pelengkapan yang dihitung. Given `Highlight` menentukan
++       kedalamannya; `Highlight.default` adalah tokenisasi, sehingga tidak perlu impor untuk
++       penyorotan biasa.
+
+% 2 1 0 04ea994001a1e4b00a8e31b50bbeeef7
+
+% 3 1 0 052ca99b2414608d06e516066018caf1
+
+% 0 1 0 05345434cb59ff010d71fc826bfbc860
+
+% 0 1 0 0ef41b787639101b16ec807e5bbbc221
+
+% 0 1 0 06f6d881cfd4c9491e0fcd468d107556
+
+% 1 1 0 01c9b9f2233d096610ea4f73736adc1d
+
+@ 0 5 0 17c41aad3170cc3e04f8a9501b15fb28
++   entry #preprocess   teks yang dibungkuskan sebuah bahasa di sekeliling fragmen sebelum menyorotnya
++       Identitas untuk unit kompilasi utuh (`Unset` atau `Top`); `Scala` membungkus `Term`
++       dalam sebuah `val` dan `Type` dalam alias `type`.
++   entry #postprocess   pelepasan pembungkus dari hasil penyorotan
++       Membuang baris-baris yang ditambahkan `#preprocess`, sehingga baris-baris hasilnya
++       adalah milik fragmen itu sendiri.
+
+@ 0 1 0 0f0ec912dbdf36f11f52c1fafc7c9eaa
++ entry .Scala   bahasa Scala: `Scala.highlight`, dan konteks tempat fragmen Scala dapat berada
+
+% 1 1 0 01dd6d04df47a8d404f50eec22f625d8
+
+@ 0 6 0 0ccab36ab0f3226704ecd9b551ca4794
++       `ProgrammingLanguage` untuk Scala 3. `Scala.highlight(text)` menokenisasi teks dengan
++       scanner dan parser milik kompiler sendiri; dengan kompiler dalam cakupan (`highlighting.
++       typecheckedScala` atau `compiledScala`, yang membutuhkan `Scalac` dan `LocalClasspath`,
++       atau `sessionScala`, yang membutuhkan `Scalac.Session.Frontend`) ia juga menjalankan
++       frontend, sehingga setiap identifier mengetahui tipenya, dan `compiledScala` juga
++       menjalankan fase-fase berikutnya, demi diagnostik yang hanya dihasilkan oleh fase-fase
++       itu.
+
+% 2 1 0 1b424960b98c5d68110b3d9a389b5923
+
+% 0 1 0 0ec8f40a121e51bc0100e2649c5e26af
+
+% 1 1 0 16d9950ef3b5e76d0cd212af5ce30add
+
+% 2 1 0 19145a8ee7d353f300a36f03b7b6a183
+
+% 0 1 0 1c5b9c2a56f89c19161f534704c48407
+
+% 1 1 0 18d5eadf9bea9b4a0eb1a138408959af
+
+% 0 1 0 037dda275c2f6fb900eac78d00b3dbde
+
+% 0 1 0 036da6185fde40810850cef65b465413
+
+% 0 1 0 0cb8a951767ed38119ae7b3efd6df2e0
+
+% 1 1 0 0699089f532fbf78101fdba9d6965c93
+
+% 2 1 0 077e0ba7fc0fefaf1a60985c2f1b29ac
+
+% 3 1 0 0c3f24745b7615ae1c5221a60290ea07
+
+% 4 1 0 038ace529601bcff049cec75b90445ae
+
+% 0 1 0 19d5ebd6a20fc7cb054ff3a505023881
+
+% 1 1 0 05134832ff9b864118bdd79775c3b966
+
+% 0 1 0 080210cfb3a0a21d19dc4954ea1cdc61
+
+% 0 1 0 1df856f3f7d749a10df12c9436635be2
+
+% 0 1 0 05e6dfc8503dd2a6027c7a8ae8e4e148
+
+% 1 1 0 0fe1a81cf6606443187574b20334333d
+
+% 2 1 0 1002df2f504a389e1c65260d5c88d420
+
+% 3 1 0 0f5e95e5793133d311543bd3a70e8dca
+
+% 4 1 0 09f5fd619c505f1c12142ecc5ad28960
+
+% 0 1 0 129c6596fff31bd90949582a5912e5da
+
+% 0 1 0 1270e020ba556e470bd9c4c46f7ec4e3
+
+% 1 1 0 1c44ac3e48123e161c33f03929858c70
+
+% 2 1 0 037894ec05d42aab136e63d3e890b95d
+
+@ 0 3 0 18a1100bdea0fdca1a29984460942f5e
++       Fragmen yang bukan unit kompilasi lengkap — ekspresi tunggal, atau sebuah tipe — disorot
++       dalam sebuah `Scala.Context`, yang membungkusnya agar dapat diurai dan melepas pembungkus
++       dari hasilnya:
+
+% 2 1 0 033229daf82e02421aa5c0dd3dbec9d6
+
+% 3 1 0 0ab9b30a78862a921c13ff7021bc0c20
+
+% 0 1 0 13285a0364320aad0ce902959ddee97d
+
+% 0 1 0 056658ae190fd80d1ce43e1b3a86091e
+
+% 1 1 0 00ea9ba88b214a1e1eae1baebfa76f75
+
+@ 0 6 0 1225f2ea584145a706b58dddbe43af40
++       Offset `caret` mengubah penyorotan menjadi pelengkapan. Pelengkapan kata kunci berasal
++       dari token-token sebelum caret dan tidak membutuhkan kompiler: `va` di awal pernyataan
++       menawarkan `val` dan `var`, `xs match ` menawarkan `case`, dan posisi yang harus berupa
++       nama baru (setelah `val `) atau tipe tidak menawarkan kata kunci sama sekali. Dengan
++       kompiler dalam cakupan, mesin interaktif kompiler menambahkan anggota setelah `.`, nama
++       dalam cakupan untuk identifier tunggal, dan hanya tipe, modul, dan paket pada posisi tipe.
+
+% 2 1 0 0c2e19744f5afca81367e6fe0901b0bc
+
+% 3 1 0 00f3b877cd09afa80e1f7474b496f8bb
+
+% 0 1 0 09f4411141aaec02158c7b6c10b84f23
+
+% 0 1 0 1a6aafe99b7c17330736b9c3f3955978
+
+% 0 1 0 0459a0677f9309f518b3a566e69ab91c
+
+% 1 1 0 063e89c110f79d330aaa0e4a11627d17
+
+% 2 1 0 02534176a96c8b0c186dfffa6f1daf35
+
+% 3 1 0 1f7f4ea47e4aacba07532d821e374bcf
+
+% 4 1 0 054ab02e63fb37dd1dcca5710d0252c5
+
+% 5 1 0 07ba3af21457813e14064b97bed59250
+
+% 6 1 0 03bacf0da4f7117918b8dfc2fe2f0418
+
+% 7 1 0 16c64429410d3fd01aa4e4864c95bdf3
+
+% 0 1 0 1660bd84cced823d1fa728679741c8b8
+
+% 0 1 0 17976cfac8aef4c010e72249fe27c752
+
+% 0 1 0 092b493386f27a5f1b64548f30275861
+
+% 1 1 0 0d6750d125983d6b0d4ee75bf3b01886
+
+@ 0 4 0 035af921fde245470d3052b63192bdd7
++       Anggota receiver `scala.Dynamic` tidak memiliki simbol untuk dilengkapi, sehingga bila
++       caret berada pada selection dari tipe `Dynamic`, objek pendamping tipe itu dimuat di JVM
++       ini dan, bila mengimplementasikan `prophesy.Completable`, ditanya anggota mana yang
++       diizinkan oleh tipe refinement receiver tersebut.
+
+% 1 1 0 0c1ec9494bfe76ca0d99e1ee5a352e78
+
+% 1 1 0 0d9870b369bec2fb10ca5f847f8c03fc
+
+% 1 1 0 09d1cd43521aba4d0d74c7499e9f9582
+
+@ 0 5 0 07f32a27de1db2b90dbfe234ee46f99c
++   entry .Context   jenis fragmen Scala: unit utuh, term, atau tipe
++       `Top` adalah unit kompilasi lengkap, sama dengan tidak memberikan konteks. `Term`
++       membungkus fragmen sebagai body sebuah `val` agar ekspresi tunggal dapat diurai, dan
++       `Type` sebagai sisi kanan alias `type`, sehingga `Map[Text, Int]` disorot sebagai tipe;
++       dalam kedua kasus, baris-baris pembungkus dibuang dari hasilnya.
+
+@ 0 1 0 0280be9cba5760741d4cfde4f0c4e785
++ entry .Java   bahasa Java: `Java.highlight`, ditokenisasi dengan scanner Java milik kompiler
+
+% 1 1 0 08c68804b53fc25800879a405a3da1db
+
+@ 0 4 0 0101f9fd5d8338970be27218c87dcd07
++       `ProgrammingLanguage` untuk Java. `Java.highlight(text)` menokenisasi dengan scanner Java
++       milik kompiler Scala, sehingga kata kunci, literal, dan identifier Java mendapat aksennya;
++       hanya kedalaman tokenisasi yang berlaku, karena frontend Scala tidak memeriksa tipe Java.
++       Satu-satunya `Java.Context`-nya, `Top`, adalah unit kompilasi utuh.
+
+% 2 1 0 1161f9eb5f444d1218d5e28076b7fc26
+
+% 3 1 0 0785fce4a90227420349510a5b9b6767
+
+% 0 1 0 163d7da5c8570e6f1e2c7d99303063ba
+
+% 1 1 0 0da0ba13e606970c01f9358fd4bd16c2
+
+% 1 1 0 0619a925ed1fc51706d74dd574c2cf92
+
+@ 0 1 0 1ce581e6dcb54dbf1505934fa4b8dfa6
++   entry .Context   satu-satunya konteks tempat fragmen Java dapat berada: `Top`, unit utuh
+
+@ 0 1 0 0cecea8adc326d6804637dbbbb2ac7d5
++ entry .Highlight   seberapa dalam penyorotan berjalan, dan kompiler yang dijalankannya: given pada setiap pemanggilan `highlight`
+
+% 1 1 0 113788b5d0d3be121114941feec701d7
+
+@ 0 4 0 16a9c70af95e9e3e04f02c87dad633d9
++       `Highlight` adalah nilai kontekstual yang diterima `Scala.highlight` dan
++       `SourceCode.apply`: `#depth`-nya menyatakan apakah hanya menokenisasi, menjalankan typer,
++       atau juga menjalankan fase-fase berikutnya, dan `#compilation`-nya mendeskripsikan
++       kompiler yang dijalankan bila kedalamannya membutuhkannya. Instans-instansnya adalah
++       given-given di paket `highlighting`, yang diimpor berdasarkan nama:
+
+% 2 1 0 0330409942b35f3712d7c2e8e4bfcd4e
+
+% 3 1 0 104ef177596fe7fd08c41e29dbb0483f
+
+% 0 1 0 1ad604366fe28bbe0a03fa3ada5e4852
+
+% 1 1 0 024876a7f6907d750da7b5e5c55f78b0
+
+@ 0 4 0 0590a9fca0dcfca91a3abaa4b5fc1914
++       `Highlight.default` adalah yang tokenisasi dan berada di objek pendamping, sehingga
++       ditemukan tanpa impor; impor berdasarkan nama atas `typecheckedScala`, `compiledScala`,
++       atau `sessionScala` mengunggulinya. `Highlight` kustom adalah nilai dengan sebuah `Depth`
++       dan `Highlight.Compilation`, yang diikat sebagai given lokal.
+
+% 1 1 0 025d0ffff01518300197bc3d5c29c9eb
+
+% 1 1 0 1c1f4b132967ba2a09999782426c1933
+
+@ 0 4 0 1cd389fad219f95d04353c84803e76c8
++   entry .default   penyorotan bawaan, `highlighting.tokenizedScala`, dalam cakupan implisit
++       Ditemukan melalui objek pendamping setiap kali tidak ada `Highlight` lain dalam cakupan
++       leksikal, sehingga `Scala.highlight(text)` tidak memerlukan impor untuk penyorotan
++       tokenisasi.
++   entry .Compilation   apa yang dibutuhkan penyorotan pemeriksaan tipe atau kompilasi dari sebuah kompiler
+
+% 1 1 0 13f258f463c0513405b7273aa35a04aa
+
+@ 0 15 0 106bd6a1045e45361150ee24cb99c63e
++         Argumen, classpath, dan instans kompiler yang dibutuhkan proses frontend, diabstraksikan
++         agar `harlequin.core` tidak mengetahui apa pun tentang anthology atau hellenism:
++         `harlequin.typed` membangunnya dari `Scalac` dan `LocalClasspath`, atau dari
++         `Scalac.Session.Frontend` milik sesi yang sudah hangat. Tool yang memiliki kompilernya
++         sendiri dapat mengimplementasikannya secara langsung.
++     entry #arguments   argumen baris perintah kompiler
++     entry #classpath   classpath, sebagai satu teks dalam bentuk `-classpath` platform
++     entry #compiler   `dotty.tools.dotc.Compiler` baru untuk dijalankan
++     entry #context   konteks tempat pemeriksaan tipe, untuk kompilasi yang menjaga kompiler tetap hangat
++         Bawaannya `Unset`, dan dalam hal itu konteks dibuat baru dari `#classpath` dan
++         `#arguments` untuk setiap proses, dengan memuat tabel simbol classpath setiap kali.
++         Sesi yang sudah hangat memberikan konteks dasarnya sebagai gantinya: setiap proses diberi
++         turunan baru darinya, sehingga apa yang telah dimuat dan dikompilasi sesi itu ada dalam
++         cakupan.
++   entry #depth   `Tokenized`, `Typechecked`, atau `Compiled`
++   entry #compilation   kompiler yang dijalankan, atau `Unset` pada kedalaman `Tokenized`
+
+@ 0 8 0 00a6382ba1d8d3241ac0769d7a1913de
++ entry .Depth   tiga kedalaman penyorotan: tokenisasi, pemeriksaan tipe, kompilasi
++     `Tokenized` mengklasifikasikan token dengan scanner dan parser saja dan tidak membutuhkan
++     classpath. `Typechecked` menjalankan frontend kompiler hingga typer, sehingga identifier
++     membawa tipenya (`SourceCode.Token.Meta`), diagnostik dikumpulkan, dan caret menghasilkan
++     pelengkapan milik kompiler. `Compiled` juga menjalankan fase-fase setelah typer (berhenti
++     sebelum pembangkitan bytecode, sehingga tidak ada yang ditulis) semata-mata untuk
++     memunculkan diagnostik yang hanya dapat dihasilkan fase-fase itu; tipe tetap dibaca dari
++     proses yang berhenti di typer, sehingga tetap berada pada tingkat kode sumber. Given
++     `Highlight` dalam cakupan membawa kedalamannya.
+
+@ 0 1 0 14b52b1983a4a0600b78f06d6a6f8d91
++ entry .highlighting   given-given `Highlight`, satu per kedalaman, masing-masing diimpor berdasarkan nama
+
+% 1 1 0 0db6dfbcd651847e0b2f7b0002c1c735
+
+@ 0 4 0 0a0ac40d844e9eda0c903636ab1a3f0b
++       Kedalaman tempat `Scala.highlight` bekerja ditentukan oleh given `Highlight` dalam
++       cakupan, dan `import highlighting.*` tidak akan mengimpor given, sehingga given diimpor
++       berdasarkan nama. `tokenizedScala` juga merupakan `Highlight.default`, sehingga berlaku
++       tanpa impor sama sekali; tiga lainnya berada di `harlequin.typed` dan membutuhkan
++       kompiler.
+
+% 2 1 0 15660f78add619cf073924280361999e
+
+% 3 1 0 1ead2ef2a4ead2a30d93cbe58c8814aa
+
+% 4 1 0 19e0090e8d1748a51a41e67382bc0347
+
+% 5 1 0 03eaf3d8a7bef3d41c8e0b1fe4ef9b97
+
+% 6 1 0 171f51446cc6b4c51e3cba294f0ab394
+
+% 7 1 0 00cd5eb0007d18ad018f710e0488cb7b
+
+% 0 1 0 1ade2f57974836c009e7c7cc5666afb9
+
+% 1 1 0 160fc8ad9197131e0068681e36457bc3
+
+@ 0 3 0 0635e4587d0820150a7bbc40a4d6ebbd
++       `LocalClasspath` sebaiknya adalah classpath yang menjadi acuan penulisan kode yang akan
++       disorot: `LocalClasspath.of(Classloader[SomeClass])` untuk classpath asal kelas-kelas
++       program yang sedang berjalan.
+
+% 1 1 0 15765921bb99994d0599825392448e0f
+
+% 1 1 0 059a6993953ccb780933e8b828078f57
+
+@ 0 9 0 05e780a00acad23214a49b7a9446e588
++   entry .tokenizedScala   penyorotan tokenisasi: aksen dan peran, tanpa classpath, tanpa menjalankan kompiler
++       `Depth.Tokenized` tanpa `Highlight.Compilation`. Berada di `harlequin.core`, dan juga
++       merupakan `Highlight.default` milik objek pendamping.
++   entry .typecheckedScala   penyorotan pemeriksaan tipe melalui `Scalac` dan `LocalClasspath`
++       `Depth.Typechecked`: menjalankan frontend dari `Scalac` anthology yang diberikan dengan
++       argumen baris perintahnya atas `LocalClasspath` yang diberikan (entri direktori dan
++       JAR-nya, digabungkan dengan pemisah platform). Membutuhkan keduanya sebagai given dalam
++       cakupan. Setiap pemanggilan membuat konteks kompiler baru dan memuat tabel simbol
++       classpath, sehingga menyorot banyak potongan kode terhadap satu classpath lebih cepat
++       melalui sesi dan `sessionScala`. Berada di `harlequin.typed`.
++   entry .compiledScala   penyorotan kompilasi melalui `Scalac` dan `LocalClasspath`
++       Seperti `typecheckedScala`, pada `Depth.Compiled`: fase-fase setelah typer juga
++       dijalankan, demi diagnostik yang hanya dihasilkan fase-fase itu. Berada di
+
+% 0 1 0 0731a8ba86c1b1571e772b32f4f188e9
+
+@ 0 9 0 04a291805648d3a81666a7d2bf62b490
++   entry .sessionScala   penyorotan pemeriksaan tipe di dalam sesi kompiler yang sudah hangat
++       `Depth.Typechecked`, dijalankan pada kompiler milik sesi itu sendiri dan di dalam turunan
++       konteks dasarnya, dari `Scalac.Session.Frontend` given dalam cakupan — nilai yang
++       diberikan `compilation.frontend` di dalam `scalac.on(classpath).session:`. Potongan kode
++       diperiksa tipenya terhadap segala yang telah dikompilasi sesi itu, tanpa memuat ulang
++       tabel simbol classpath, sehingga sebuah REPL dapat menyorot setiap baris terhadap
++       definisi-definisi sebelumnya.
+
+% 2 1 0 1bd3527b67c2dd9f1fc9b738849ce9af
+
+% 3 1 0 0f26902b36ae8dba0fe5dd303555a361
+
+% 4 1 0 045b508f9641bb7704baf3f08446fb39
+
+% 0 1 0 0f690ce8861de30a192d0bdc055b7ccb
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 0b9a872872b0d33c160f9349282eead7
+
+% 0 1 0 1a594ea3c86bc7cd1405f34514ac5ebf
+
+% 0 1 0 03f5dd233c5c27da01f1bdd626442203
+
+% 0 1 0 0aa392d8591e65a216df27dd163f4cbe
+
+% 0 1 0 106b4623b584404a1dc6e5e47605a25a
+
+% 1 1 0 1645d9a8544e7716115617efe5fe0be2
+
+@ 0 5 0 13856199a3b3435809d015a21cb51313
++       Dua peringatan: ia harus berjalan di thread sesi itu, sebagaimana kompilasi milik sesi itu
++       sendiri (kompiler menambatkan basis konteksnya ke thread proses pertamanya); dan karena
++       potongan kode diperiksa tipenya sebagai kode sumber sesi itu, nama-nama tingkat atas yang
++       didefinisikannya tetap dalam cakupan di sana hingga potongan berikutnya menggantikannya.
++       Frontend diambil baru untuk setiap pemakaian, karena sesi mengganti kompilernya ketika
++       kompiler itu crash. Berada di `harlequin.typed`.
+
+@ 0 1 0 149ee827f9f9b5ac0cfc9bf25ee20c85
++ entry .Diagnostic   diagnostik kompiler yang ditangkap saat penyorotan: rentang, pesan, dan tingkat kepentingannya
+
+% 1 1 0 195e04b498ab82c31f0f311674c6e06d
+
+@ 0 6 0 08f9d723056121df05fce9c8d57dbabe
++       Isi `SourceCode#diagnostics`, pada `Depth.Typechecked` atau `Depth.Compiled`. `#span`
++       adalah `Span` mode offset (offset karakter ke dalam teks dan sebuah panjang), yang dijaga
++       terpisah dari stream token karena diagnostik dapat menutupi sebagian token atau beberapa
++       token; penampil menerapkannya kembali pada token-token yang ditumpanginya. Diagnostik
++       tanpa posisi dibuang, dan deduplikasi milik kompiler sendiri atas pesan berulang pada
++       satu posisi tetap berlaku.
+
+% 2 1 0 0ea2bfe2d0959ca40594d2b8a6742112
+
+% 3 1 0 1dedb247c675e58c026438105bc5d898
+
+% 4 1 0 1a61793f29f6853e17705e989dc591a8
+
+% 5 1 0 1b39705cab8d215a04c3c8e9c1515c18
+
+% 6 1 0 175205ec7873040b02dc80668374f3d4
+
+% 7 1 0 1c8866a9ad24b49d1bfeac602699215a
+
+% 0 1 0 0df5fdcad8106f33165e3d110d83b46e
+
+% 0 1 0 1c5d1f8a1bef0ae21aaff8cd8cf9a9e0
+
+% 1 1 0 19bda19216cfcccd1bc090c9896acade
+
+% 1 1 0 164bc98d326d120209452ed9ee235bbf
+
+@ 0 6 0 1986cf347978e52a1b6ab96be89be6a4
++   entry .Importance   tingkat keparahan diagnostik: `Info`, `Warning`, atau `Error`
++       Enum milik Harlequin sendiri, yang dinamai seperti `Importance` milik anthology dan
++       larceny, agar `harlequin.core` tidak bergantung pada anthology.
++   entry #span   letak diagnostik: `Span` mode offset ke dalam teks yang disorot
++   entry #message   pesan kompiler, sebagai teks
++   entry #importance   `Info`, `Warning`, atau `Error`
+
+@ 0 8 0 1e428518294770f20d50b94bf13f78cf
++ entry .Completion   kandidat pelengkapan: sebuah nama, jenisnya, dan signature-nya
++     Diekspor ulang dari prophesy (`prophesy.Completion`), karena pelengkapan harlequin
++     dinyatakan dalam tipe-tipe prophesy. `Completion` memiliki `name` yang akan disisipkan,
++     `kind`-nya (`Term`, `Method`, `Given`, `Extension`, `Type`, `Module`, `Package`, atau
++     `Keyword`), `signature`-nya sebagai `Syntax` stenography (signature lengkap parameter dan
++     hasil sebuah metode, tipe sebuah nilai, atau kata kunci itu sendiri), dan `documentation`
++     opsional. Di payung `soundness`, nama `Completion` milik exoskeleton, sehingga yang ini
++     dijangkau sebagai `harlequin.Completion`.
+
+@ 0 6 0 0c9078b0ea686d2d108c51374510a695
++ entry .Completions   hasil permintaan pelengkapan: rentang yang akan diganti dan kandidat-kandidatnya
++     Diekspor ulang dari prophesy (`prophesy.Completions`): `replace` adalah `Span` mode offset
++     dari nama parsial yang digantikan oleh pelengkapan yang dipilih (kosong pada caret bila
++     belum ada yang diketik), dan `items` adalah butir-butir `Completion`-nya, kata kunci lebih
++     dulu dan terurut. Inilah isi `SourceCode#completions` bila caret diberikan. Di payung
++     `soundness`, nama ini milik exoskeleton, sehingga yang ini dijangkau sebagai
++     `harlequin.Completions`.
+
+@ 0 1 0 1a314707e5385d210cd51ffd3b0b259d
++ entry .Fragment   analisis fragmen kode di sekitar kursor, sebelum kompiler apa pun berjalan
+
+% 1 1 0 18f8d7bd3d79e07b1d15a4bab436a842
+
+@ 0 7 0 1c4f003446c87da80a32d374d43149be
++       Pemisahan berbasis teks murni dan tokenisasi yang dilakukan host pelengkapan — REPL,
++       konsol debugger — sebelum memutuskan apakah kompiler perlu dipanggil sama sekali: di mana
++       identifier parsial pada kursor dimulai, apakah ia memilih sebuah anggota, apakah token
++       sebelumnya adalah nilai yang menunggu metode infiks, tanda kurung mana yang dibiarkan
++       terbuka, dan di mana letak `:` atau `=` berkedalaman nol pada sebuah baris. Tidak satu pun
++       membutuhkan classpath; `infixBase` menokenisasi dengan scanner, dan sisanya hanya teks.
++       Offset adalah offset karakter ke dalam teks, dengan kursor tepat setelah karakter pada
++       `offset - 1`.
+
+% 2 1 0 04aa4225d2d299b81e97b6b4927c0520
+
+% 3 1 0 02c9494183f0ddf60a916bd8fe5d42a8
+
+% 0 1 0 007968fca71aa9ce09f368212b302b1a
+
+% 0 1 0 1ae93907747142ea02a04f67d5828454
+
+% 0 1 0 16ccf6396543468c196badf60f2f1fd4
+
+% 0 1 0 13d20117e359dd8d1cd2c37052de4e0c
+
+% 0 1 0 00fa7280df3018cf14cbe9d5603b19bf
+
+% 1 1 0 1a8b6e210d10d7a70c3114dd70e97093
+
+@ 0 2 0 174f67c55f1201c806ade274d2a01159
++       Di payung `soundness`, nama `Fragment` milik honeycomb, sehingga yang ini diimpor
++       berdasarkan nama sebagai `harlequin.Fragment`.
+
+% 0 1 0 15a39807b75f835b0c86af505da8e2a0
+
+% 1 1 0 0448ba3478cf9f3a01d7f36d9d07e679
+
+@ 0 13 0 00f14dc760acf3cc06526cb4dd560179
++   entry .identifierChar   apakah sebuah karakter dapat menjadi bagian identifier alfanumerik
++       Huruf, angka, atau `_`.
++   entry .identifierStart   offset tempat identifier parsial yang berakhir pada suatu offset dimulai
++       Memindai mundur melewati `identifierChar` dari `offset`; sama dengan `offset` bila kursor
++       tidak mengikuti karakter identifier.
++   entry .memberBase   basis pemilihan anggota dan nama parsial pada kursor
++       `memberBase(code, offset)` memecah teks pada kursor menjadi basis — segala sesuatu hingga
++       dan termasuk `.` tepat sebelum nama anggota parsial — dan bagian parsialnya. Basis bernilai
++       `Unset` bila kursor tidak sedang memilih anggota (identifier token pertama, segmen pertama
++       sebuah impor), sehingga tidak ada tipe tetap untuk dijadikan acuan pendaftaran anggota.
++       `memberBase(t"text.length", 7)` adalah `(t"text.", t"le")`: bagian parsial berakhir pada
++       kursor, bukan di akhir input.
++   entry .introducers   kata kunci yang membuat identifier sesudahnya berupa nama, bukan nilai
+
+% 0 1 0 176fe969df7071c415e6e53995202934
+
+@ 0 37 0 00ca332baba4b5ba0af9991865daf94d
++       `import`, `export`, `case`, `extension`, dan `new`: nama yang mengikuti salah satunya
++       sedang didefinisikan, diimpor, atau dikonstruksi, sehingga bukan receiver infiks.
++   entry .infixBase   receiver nilai sebelum spasi dan nama parsial, dengan `.` sintetis
++       Bila kursor berada pada `<value> <space> <partial>` — sebuah nilai diikuti spasi putih,
++       yaitu metode infiks yang sedang diketik — `infixBase(code, offset)` adalah ekspresi nilai
++       itu dengan tambahan `.` di belakangnya, agar dilayani jalur pelengkapan anggota, beserta
++       nama parsialnya: `infixBase(t"xs ma", 5)` adalah `(t"xs.", t"ma")`. Basis bernilai `Unset`
++       bila tidak ada receiver nilai: token sebelum spasi adalah kata kunci (hard atau soft:
++       setiap kata kunci Scala 3 ditolak, sehingga `erased ab` dan `inline de` tidak menghasilkan
++       receiver), operator, koma, atau tanda kurung buka, atau nama pada posisi definisi atau
++       impor (`val xs ma`). Receiver bertanda kurung dipindai sebagai grup seimbang, sehingga
++       `hal(nym, sly) ma` menghasilkan `hal(nym, sly).`.
++   entry .expressionStart   tempat ekspresi nilai yang berakhir di ujung sebuah teks dimulai
++       Memindai mundur melewati karakter identifier, `.`, dan grup tanda kurung seimbang, dan
++       berhenti pada operator, spasi, atau tanda kurung buka berkedalaman nol:
++       `expressionStart(t"a + hal.nym")` adalah `4`, dan untuk `hal(nym).sly` adalah `0`.
++   entry .unclosed   tanda kurung penutup untuk yang dibiarkan terbuka, yang terdalam lebih dulu
++       `unclosed(t"hal(nym, List[Int")` adalah `List(']', ')')`, sehingga menambahkannya secara
++       berurutan melengkapi fragmen itu. Tanda kurung di dalam literal string dan karakter
++       (biasa, di-escape, dan bertanda kutip tiga) serta di dalam komentar baris dan blok tidak
++       dihitung; penutup tanpa pembuka diabaikan, sehingga fragmen yang dipotong dari dalam
++       sebuah grup tetap dapat dipindai. Pemindai tidak melihat ke dalam `${…}` milik interpolasi,
++       yang dianggap string.
++   entry .outermost   offset karakter berkedalaman nol pertama yang memenuhi suatu uji
++       `outermost(code, ':')` adalah offset `:` pertama di luar setiap grup tanda kurung,
++       string, dan komentar — titik dua tipe kembalian dalam `def f(a: Int): String`, bukan milik
++       parameter — atau `Unset` bila tidak ada; `outermost(code)(predicate)` justru menguji offset
++       setiap karakter berkedalaman nol, untuk uji seperti “sebuah `=` yang tidak diikuti `>`”.
++   entry .split   bagian-bagian teks di antara kemunculan pemisah berkedalaman nol
++       `split(t"a.*, b.{c, d}, e.given", ',')` adalah `a.*`, ` b.{c, d}`, dan ` e.given`: pemisah
++       di dalam tanda kurung tidak memecah. Bagian-bagian tidak dipangkas dan tidak dibuang bila
++       kosong, sehingga posisi pemisah dapat dipulihkan; teks tanpa pemisah tingkat atas
++       menjadi satu-satunya bagiannya sendiri.
++   entry .groups   isi setiap grup tanda kurung yang dibuka pada kedalaman nol, secara berurutan
++       `groups(code)` menghasilkan klausa parameter sebuah header definisi tanpa tanda kurungnya —
++       `def f[T](a: T, b: (Int, Int))(using c: C): T` menghasilkan `a: T, b: (Int, Int)` dan
++       `using c: C` — dan `groups(code, '[')` klausa parameter tipenya. Grup yang dibuka dan tidak
++       pernah ditutup dihilangkan, karena belum selesai.
+
+@ 0 1 0 0e0a7b88532e54920462e406ea276c07
++ entry .Lexis   token harlequin yang dipetakan ke alfabet `Lexeme` milik prophesy, untuk pelengkapan kata kunci
+
+% 1 1 0 181d00e0669699e119796ce7ec9b81f8
+
+@ 0 9 0 11fec2e5334320270bb772b2d4f1d93c
++       Pelengkapan kata kunci bersifat gramatikal: apa yang dapat mengikuti caret bergantung pada
++       token-token sebelumnya, bukan pada tabel simbol mana pun. `Lexis` memetakan stream token
++       ke `Lexeme` milik prophesy — abstraksi yang mengabaikan teks identifier (identifier term
++       cukup berupa `Term`) tetapi menganggap setiap kata kunci dan simbol bermakna, dengan
++       `Break` di setiap batas pernyataan — dan mengekstrak konteks terbalik pada sebuah caret,
++       yang dicari oleh `ScalaKeywords.pattern` milik prophesy. Pemetaan yang sama melayani
++       pelengkapan pada waktu eksekusi dan analisis korpus yang menurunkan pohon pola, sehingga
++       keduanya selalu sepakat tentang rupa sebuah konteks. `Scala.highlight` dengan caret
++       memakainya; host yang menginginkan konteks itu sendiri memanggil `context`.
+
+% 2 1 0 0548a510b62e6e1408a53be6f65c9f45
+
+% 3 1 0 12abd6e178049b360259435116055e59
+
+% 0 1 0 154f59fe455a909d04684671b33268f7
+
+% 0 1 0 130ab1d339c5351b0801b2ee68a894db
+
+% 0 1 0 0cab33ce56e500ba1126ae7a393f6144
+
+% 1 1 0 13f04f1478701d600f5d9def60a14462
+
+% 0 1 0 1c47372dcad07f410677dec019254fe9
+
+@ 0 18 0 1d233569dd3b0e531b18591ca6cd7cd1
++   entry .lexeme   lexeme dari satu token, atau `Unset` untuk spasi putih
++       Tanda baca diklasifikasikan berdasarkan teksnya saja, tidak pernah berdasarkan aksennya
++       (`(` adalah `Open(Round)`, `=` adalah `Symbol`); kata kunci atau modifier berdasarkan
++       teksnya; identifier term adalah `Term`, kecuali bila ia soft modifier seperti `inline`
++       atau `using`, yang menjadi `Keyword` di mana pun ia muncul, karena sebelum caret ia tidak
++       dapat dibedakan dari identifier; tipe adalah `Typal`; angka dan string adalah `Literal`;
++       token `Unparsed` tidak menyumbangkan apa pun.
++   entry .lexemes   seluruh urutan lexeme sebuah `SourceCode`, dengan `Start` di depan
++       Dengan `Break` disisipkan di setiap batas baris yang memulai pernyataan baru: baris tidak
++       kosong yang indentasinya sama dengan atau kurang dari baris tidak kosong sebelumnya.
++       Baris yang indentasinya lebih dalam melanjutkan ekspresi yang melingkupinya, sehingga
++       tidak menyumbangkan batas.
++   entry .context   identifier parsial pada caret dan konteks lexeme terbalik sebelumnya
++       `context(text, caret, limit)` adalah fragmen identifier yang menyentuh caret (`Unset`
++       bila caret tidak mengikuti karakter identifier) dan lexeme-lexeme yang mendahuluinya,
++       yang terdekat lebih dulu, paling banyak `limit` (bawaannya 8). Teks sebelum fragmen
++       ditokenisasi ulang pada kedalaman tokenisasi, sehingga tidak ada kompiler yang berjalan.
++       Caret pada baris kosong yang indentasinya sama dengan atau kurang dari baris bermakna
++       terakhir memancarkan `Break` yang akan dimiliki pernyataan itu setelah diketik.
+
+@ 0 8 0 06cb0264545ea99b199f6626867e956b
++ entry .ScalaSyntaxPalette   palet dengan satu warna per aksen, untuk menampilkan kode sumber di terminal
++     Tipe yang diterima penampil `syntaxHighlighting` sebagai given: `Palette` iridescence
++     dengan `Form = Srgb`, yang di-refine dengan satu warna untuk setiap `Accent` —
++     `scalaError`, `scalaNumber`, `scalaString`, `scalaTerm`, `scalaType`, `scalaKeyword`,
++     `scalaSymbol`, `scalaParenthesis`, `scalaModifier`, dan `scalaComment` (untuk token
++     `Unparsed`, yang ditampilkan miring) — dan tiga untuk margin penampil bernomor: `margin`
++     sebagai latar belakangnya, `accented` untuk nomor baris, dan `subdued` untuk pembatas dan
++     penanda galat. `Palette` sendiri mensyaratkan `background` dan `foreground`.
+
+@ 0 2 0 1ae7f8f519dfe3c91b7c90888155a6b0
++     Tidak ada pustaka yang menyertakan palet bawaan, karena palet adalah pilihan warna;
++     program mendefinisikannya sebagai given, dengan mengisi field-field-nya dengan warna
++     iridescence:
+
+% 2 1 0 15b054493bc6e83310f7245c80120b93
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 048e6dcaed9f474e0dc661747b5de4d6
++       label Palet iridescence, dengan dua warna yang dimiliki setiap palet
+
+% 1 1 0 1ae4ad7ad37691970d37420c82b4674f
+
+% 2 1 0 105b58b0bff9912b1e1aff0a63e89455
+
+% 3 1 0 085ef1c599d5ad6f0c1290a4f9162696
+
+% 0 1 0 1c5105bf2ded1a6c183d4b520816a133
+
+% 0 1 0 12be1f334bff8e0e029d03aba2aa7e05
+
+% 1 1 0 121369581c344c8e03fe5814df6ad70c
+
+@ 0 1 0 108e2b37694051d31a749ceb23d54205
++       label Satu warna per aksen
+
+% 1 1 0 0dfed74f1fb6f0f60a8fe86dacb49e5b
+
+% 2 1 0 1cd0a39ccb000de7066cb0f12668379f
+
+% 3 1 0 07b5d3d98573dbe008f1ed0360338ff4
+
+% 4 1 0 046af0df7b880bb01916ca87eef751c7
+
+% 5 1 0 0de06815052ab2240844ea0542eeb852
+
+% 6 1 0 159304fdddb5bf221db5fbbe59cbecdf
+
+% 7 1 0 0732ec1bf5b875d41565a71e2c928712
+
+% 8 1 0 14a97170fadc8375145f5ba74698f8f7
+
+% 9 1 0 1e02b96f93d5e00d1df50155789619c0
+
+% 10 1 0 060af502a1be25b809427c4bfa8a159f
+
+% 11 1 0 0baec0da803afef61a6f84d5420c810b
+
+% 12 1 0 09df46bbb18ed18e0799749a79fa438d
+
+% 13 1 0 056a2353b08972581e304d1e076f97f4
+
+% 14 1 0 1c4d202dadc05db307e0031b358d4f13
+
+% 15 1 0 0d6410dc0858ebaa138e92f3f5ab5088
+
+% 1 1 0 154ae048216c3eba1e3041795da1bdcd
+
+@ 0 1 0 0ef6ac7810bc7c37097ad21efd52f3b7
++       label Serta tiga warna yang dipakai margin penampil bernomor
+
+% 1 1 0 1ab440d7ef199a9c116e5c0324d9d714
+
+% 2 1 0 0f405c77f41a88691906908e39e3cce1
+
+% 3 1 0 03be81da507ec1e71f33937f0052e8dd
+
+% 4 1 0 134c592785ef68411cbc246336d38b42
+
+% 5 1 0 1d576a6ba7d4351c0ca65c83bf0a132e
+
+% 6 1 0 0d68a79acce413c90abc3b85405b05d0
+
+% 7 1 0 06312efffb43c6931d91b9d73e7a2f3a
+
+% 8 1 0 075130b416dd866511ca63a2412e599c
+
+% 9 1 0 159c89f9473d65ca1f23b29234adb1c3
+
+% 10 1 0 16c7aba49e7038c21d389cf211b99a0d
+
+% 11 1 0 1d53be140ecd49991b50d1aa2ffec3d1
+
+% 12 1 0 10b04b41fa58fdd20dabdbd6ef9e599d
+
+% 13 1 0 05f3f35d073db10301dc67bffd8998fb
+
+% 14 1 0 1381c5c45c0e8ff60ae46ed99cc0c148
+
+% 15 1 0 06fd9c3eb88fb6921be688bbfd104fb1
+
+% 0 1 0 0d90f83bc3f6cf2f0af1fd58929d39cd
+
+% 0 1 0 05524847f758719e001046b28d2e84ef
+
+% 0 1 0 1d8ed67aeda2162c07754abb715e4439
+
+% 1 1 0 059d7ba465bd36050d11b3cf6ad4baea
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 4 0 05a28952c44505c608823da5b9844dc7
++     Palet memetakan setiap aksen ke sebuah warna, tidak lebih: apakah sebuah token adalah
++     binding atau penggunaan merupakan `Token.Role`-nya, dan penggayaan binding lebih lanjut apa
++     pun adalah kebijakan yang diterapkan di atasnya. Palet yang sama melayani
++     `scalaTeletypeFormattable` milik punctuation dan tampilan `teletype` pesan kompiler milik
++     delicious. Berada di `harlequin.ansi`.
+
+@ 0 1 0 1ee590af26df71fe13cdbbebeac545a7
++ entry .syntaxHighlighting   penampil terminal untuk kode sumber yang disorot, masing-masing given yang diimpor berdasarkan nama
+
+% 1 1 0 0b113dd5104cd4be140416bba505276f
+
+@ 0 4 0 0c08b3267c5445bb123f56ac3f41810c
++       Tiga given `Teletypeable` escapade, di `harlequin.ansi`, masing-masing membutuhkan given
++       `ScalaSyntaxPalette` dalam cakupan. `numberedTeletypeable` dan `unnumberedTeletypeable`
++       sama-sama menampilkan `SourceCode`, sehingga tepat satu di antaranya diimpor berdasarkan
++       nama; `tokenTeletypeable` menampilkan satu `SourceCode.Token`, dan dipakai oleh kedua
++       given lainnya untuk setiap token.
+
+% 2 1 0 07463a9a7e93f2ad0fa3198d1ca3fb4c
+
+@ 0 1 0 098cedece490c6d1187f4b64f2ba4f23
++       alternative Tanpa nomor
+
+% 1 1 0 0e62336eeefa0b5f128f127e98f40e04
+
+% 2 1 0 0c9aba39c514347e1cdf601477946b00
+
+% 0 1 0 163face8aa7685061f9dcb3af3a9c903
+
+% 1 1 0 063b17405d48ecfb0f74c8544acac5d7
+
+% 2 1 0 198efb978632431d01ad5794fdc20441
+
+% 0 1 0 1d9b6b00bfb2c2810612825c51089ae9
+
+% 0 1 0 0415394804b2e16d1d89fda257973ac7
+
+@ 0 1 0 0864d805beb13bff02855545ed68159e
++       alternative Bernomor
+
+% 1 1 0 1a681e5f152d919c0d170fa686d03561
+
+% 2 1 0 1a85ef6219e86978125c4953898ba1fa
+
+% 0 1 0 1b1e3515306f437106327e63297d5c2a
+
+% 1 1 0 1b47376bb9a3d6310e526250fa84bfae
+
+% 2 1 0 06eeb4d69d88b9a210f860c02f9d9b32
+
+% 0 1 0 002f8514c84cc1c016073d8c9b3e9e1b
+
+% 0 1 0 04482772b3ea7f800b9389a811248f97
+
+% 1 1 0 1b80c9285a4498591ab89a9c41cfbfd4
+
+% 2 1 0 1ed52e6502364ca202ba582a21502ccf
+
+@ 0 2 0 0af2adb286359d230d3cfe62a3107916
++       Hanya `numberedTeletypeable` dan `unnumberedTeletypeable` yang dicerminkan di paket
++       `syntaxHighlighting` milik payung `soundness`; `tokenTeletypeable` diimpor sebagai
+
+% 0 1 0 0984d6474c4d2dd018b63b374b3c456d
+
+% 0 1 0 173eead191544d4b16bbfa86edb81f5f
+
+% 1 1 0 1752b63d1c2e0eb112c92d4c7f128236
+
+@ 0 15 0 1ae756e66c0ef71e0034b4c1c194c879
++   entry .tokenTeletypeable   menampilkan satu `Token` dalam warna palet milik aksennya
++       Setiap aksen ditampilkan dalam warna palet yang bernama sama (`Error` dalam
++       `scalaError`, `Parens` dalam `scalaParenthesis`, dan seterusnya), dan token `Unparsed` —
++       spasi putih dan komentar — dalam `scalaComment` dan miring. Peran token tidak diberi gaya.
++       Membutuhkan `ScalaSyntaxPalette`.
++   entry .numberedTeletypeable   menampilkan `SourceCode` dengan margin nomor baris, sambil menandai fokusnya
++       Setiap baris diawali nomornya (dari `SourceCode#offset`), rata kanan selebar nomor baris
++       terakhir, dalam warna `accented` palet di atas latar belakang `margin`-nya, diikuti
++       pembatas `┋` dalam `subdued`. `SourceCode#focus` ditandai: fokus satu baris selebar nol
++       mendapat caret `╱╲` di bawah kolomnya, fokus yang memiliki lebar mendapat garis bawah
++       `‾`, keduanya dalam `scalaError`; fokus yang membentang beberapa baris menandai
++       baris-baris yang dicakupnya dengan `║` di margin. Membutuhkan `ScalaSyntaxPalette`.
++   entry .unnumberedTeletypeable   menampilkan `SourceCode` sebagai baris-barisnya saja, diwarnai menurut aksen
++       Baris-baris digabungkan dengan baris baru, setiap token dalam warna aksennya, tanpa margin
++       dan tanpa penandaan fokus. Membutuhkan `ScalaSyntaxPalette`.
+
+@ 0 1 0 01fcb0d30ecd6d6b194a80a2439b9f26
++ entry .CommonFormattable   menampilkan blok kode berpagar sebagai HTML, satu elemen `<code>` per token
+
+% 1 1 0 153f30c2cec9bfc6111f5e854c808094
+
+@ 0 7 0 05e2f5552b155fa6112606c2ed446908
++       `Formattable` punctuation di balik `formattables.scalaFormattable` dan
++       `formattables.javaFormattable`, di `harlequin.md`: blok berpagar bertanda `scala` atau
++       `java` dalam dokumen Markdown disorot dengan `Scala.highlight` atau `Java.highlight` dan
++       ditampilkan sebagai `<div class="amok"><pre>…</pre></div>`, dengan setiap baris berupa
++       `<span class="line">` dan setiap token berupa `<code>` yang kelas-kelasnya adalah aksen
++       dan perannya. Stylesheet adalah kebijakan penggayaan untuk front-end ini: `.keyword`
++       mewarnai kata kunci, dan `.binding` dapat memiringkan binding di atas warna aksennya.
+
+% 2 1 0 1b3ec30ec96a63b61397e4c61196e09a
+
+% 3 1 0 116d8a966cc82f8714fe4b6c1ff77f6c
+
+% 0 1 0 1e0628804613fc050acf27853468e6a3
+
+% 0 1 0 06ef0ad5c547523e0be5c0168cb74eb2
+
+% 1 1 0 1d5146cbbfb7cf311b1e6e766770e870
+
+@ 0 3 0 150ae4d805c3433500d9e8ed51b0ac34
++       Front-end kustom untuk bahasa lain memperluas trait ini dengan tipe `Self` (tag pagar)
++       dan `format` yang menyorot isi lalu meneruskan `SourceCode` ke `postprocess` milik trait.
+
+% 0 1 0 0c00e5e96b09d4a91d217845bff4fa78
+
+% 0 1 0 0fd5d0ca9465838a047f7bbfdfa290cc
+
+@ 0 7 0 13c0fb89c04599ad15f25527982cf14d
++   entry #lineClass   given yang mengizinkan `class="line"` dan `class="amok"` pada elemen-elemen
++   entry #classes   kelas CSS sebuah token: aksennya, dan perannya bila ada
++       `classes(accent, role)` adalah `ClassList` berisi nama aksen dalam huruf kecil
++       (`keyword`, `term`, `typal`, …) dan, untuk identifier term atau tipe, `binding` atau
++       `usage`.
++   entry #element   token sebagai `<code class="…">text</code>`
++       `element(accent, role, text)` adalah elemen `code` dengan `#classes` sebagai atribut
++       class-nya dan teks token sebagai isinya.
+
+@ 0 1 0 0a76c069f46b9f3c1ef25d40f27c97ac
++ entry .Shim   ejaan API internal kompiler yang dibungkus harlequin, per jalur kompiler
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 19318569f70d92601f59180d6417fdc4
++       Bukan untuk dipakai langsung. `harlequin.compiler` memuat satu `Shim` untuk jalur Scala
++       3.9 dan satu untuk 3.10, yang mendefinisikan nama-nama yang sama terhadap bentuk-bentuk
++       milik setiap jalur, sehingga tidak ada bagian lain harlequin yang mengetahui jalur mana
++       yang sedang berlaku.
++   entry .interactiveDriver   `InteractiveDriver` di atas pengaturan kompiler, untuk pelengkapan
++       3.10 mengganti parameter `Option[LogicalPackage]` milik driver dengan
++       `CachedLogicalPackage` tanpa nilai bawaan; shim 3.9 menghilangkannya dan shim 3.10
++       meneruskan `CachedLogicalPackage.none`, yang merupakan kasus kosong yang sama.

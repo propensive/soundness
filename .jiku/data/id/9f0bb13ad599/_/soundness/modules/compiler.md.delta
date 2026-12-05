@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 6 0 025b9928ee316f7715befe3316e3475b
++ `complete()` memberikan `Compiler.Result`, yang berupa `Success`, `Failure`, atau `Crash`.
++ Setiap `Compiler.Notice` membawa tingkat kepentingannya, yaitu info, peringatan, atau galat,
++ berkasnya, rentangnya, dan, di bawah `scalacOptions.boltCodes`, kode bolt yang diberikan
++ Proscala untuk sebuah galat atau peringatan, seperti `↯/p.1.7`. Sebuah perkakas dapat
++ menggarisbawahi kode yang bermasalah, dan tidak perlu menggemakan keluaran kompiler. Crash juga
++ tiba sebagai nilai, dengan [stack trace](stack-traces.md)-nya, dan proses dapat dibatalkan
++ sebelum kompilasi berakhir.
+
+% 0 1 0 16306aa925bb4da218140cd722aa707e
+
+% 0 2 0 1203b193629fc6cd15575e9f69b9a2c0
+
+% 0 1 0 07e806d7417eb8bf078601c4014d7c6a
+
+% 0 1 0 1e24f2f5fc80452819e39d425ab86a6d
