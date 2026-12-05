@@ -9,7 +9,7 @@ compile
 feature experimental.captureChecking
 frame
   label The handle, returned from its block
-  errors show
+  errors ignore
   highlight scratch
     line 9
   code

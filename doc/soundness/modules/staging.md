@@ -41,6 +41,7 @@ The syntax is Scala's own, and it is worth restating what it means. In a macro:
 typecheck
 ##
 import scala.quoted.*
+import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
 def say(user: String)(using Quotes): Expr[Unit] =
   val name: Expr[String] = Expr(user)

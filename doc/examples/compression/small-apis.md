@@ -29,6 +29,7 @@ frame
   highlight decompress[Deflate]  and its inverse
   code
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
+      import strategies.throwUnsafely
 
       val line = t"Double, double toil and trouble; "
       val spell = (line + line + line + line).in[Data]

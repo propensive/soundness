@@ -1,5 +1,7 @@
 jiku 2 language
 
+% 0 1 0 1cf288542cf3debe0b0697b408b85040
+
 @ 0 4 0 10eb560020e368651da600907a82f2e9
 + Um elemento é atualizado por meio de uma [lente](optics.md). Uma lente alcança vários níveis, e
 + pode levar óticas como `Each`, para alterar todos os elementos correspondentes de uma só vez. Uma
