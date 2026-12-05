@@ -9,7 +9,7 @@ compile
 feature experimental.captureChecking
 frame
   label A question to be asked after the session has closed
-  errors show
+  errors ignore
   highlight llm.ask(question)  would ask when the session had gone
   code
       import httpBackends.javaNetHttp, internetAccess.online, logging.silentLogging

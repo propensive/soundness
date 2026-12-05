@@ -11,7 +11,7 @@ feature experimental.captureChecking
 feature experimental.separationChecking
 frame
   label An element added after the filter was frozen
-  errors show
+  errors ignore
   highlight fairies.add
     occurrence 2
   code

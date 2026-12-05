@@ -10,21 +10,21 @@ frame
   label Two hundred of what?
   errors show
   code
-      import threads.virtualThreads, strategies.throwUnsafely
+      import threads.virtualThreads, strategies.throwUnsafely, probates.awaitProbate
 
       def interval(): Unit = supervise(snooze(200L))
 frame
   label A quantity of time
   highlight 0.2*Second
   code
-      import threads.virtualThreads, strategies.throwUnsafely
+      import threads.virtualThreads, strategies.throwUnsafely, probates.awaitProbate
 
       def interval(): Unit = supervise(snooze(0.2*Second))
 frame
   label Or a reading of a bare number, chosen by name
   highlight millisecondsAbstractable
   code
-      import threads.virtualThreads, strategies.throwUnsafely
+      import threads.virtualThreads, strategies.throwUnsafely, probates.awaitProbate
       import abstractables.millisecondsAbstractable
 
       def interval(): Unit = supervise(snooze(200L))

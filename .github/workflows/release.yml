@@ -25,6 +25,10 @@ jobs:
     permissions:
       contents: write
     uses: propensive/.github/.github/workflows/scala-release.yml@main
+    # The documentation is compiled within the release, from nothing, which takes far longer than
+    # the build: the job is given GitHub's longest, where the shared workflow gives 90 minutes.
+    with:
+      timeout: 360
     # PROPAGATE_TOKEN, a token with write access to the repositories in etc/downstream, to which
     # the published release is proposed as draft pull requests; the job's own token reaches no
     # other repository. Without the secret, the release is published and nothing is proposed.

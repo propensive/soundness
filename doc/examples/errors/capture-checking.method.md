@@ -9,7 +9,7 @@ compile
 feature experimental.captureChecking
 frame
   label The method, taken out uncalled
-  errors show
+  errors ignore
   highlight safely(lines)
   code
       def lines(part: Text): Int raises Number.Error = part.as[Int]

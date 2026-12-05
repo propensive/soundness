@@ -25,6 +25,7 @@ frame
   highlight decompress[Gzip]  the whole-value form
   code
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
+      import strategies.throwUnsafely
 
       val chunks = Chain(t"When shall we ".in[Data], t"three meet again?".in[Data])
       val wire = chunks.compress[Gzip]

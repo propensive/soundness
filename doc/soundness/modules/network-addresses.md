@@ -125,8 +125,8 @@ routing decision needs. It is a value, not a pair of strings to compare by hand:
 ```scala fuel
 run
 ##
-Out.println(subnet"10.0.16.0/20".has(ip"10.0.31.255"))
-Out.println(subnet"10.0.16.0/20".has(ip"10.0.32.0"))
+Out.println(subnet"10.0.16.0/20".has(ip"10.0.31.255").inspect)
+Out.println(subnet"10.0.16.0/20".has(ip"10.0.32.0").inspect)
 ```
 
 ### Email addresses

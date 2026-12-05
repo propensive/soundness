@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 4 1 0 15e5ed03f7e1b5371281ba9c487b4744
++       def burn(library: Text)(using erased effectful: Effectful): Unit = ()
+
+@ 4 1 0 0cbac134dc3a3a7d0dc4965c3390b366
++       def burn(library: Text)(using erased effectful: Effectful): Unit = ()
