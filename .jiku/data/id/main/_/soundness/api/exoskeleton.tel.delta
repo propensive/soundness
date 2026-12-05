@@ -38,3 +38,17 @@ jiku 2 language
 +     entry #invocation   mengenali permintaan `{completions}` dan `{admin}`, dan selain itu membangun sebuah `Invocation`
 +     entry #process   mencetak saran-saran sebuah `Completion`, atau menjalankan sebuah `Invocation` dan mengambil status keluarnya
 +     entry #help   pohon `Help` dari sebuah body, dibangun dengan `helpTree`
+
+@ 0 11 0 137742b11bb9eda10a2b242f3aaeb05c
++         Dilempar oleh `Flag#require` dan `Flag#validate` hanya ketika `Effectful` berada dalam
++         cakupan — di dalam blok `execute`, atau di mana saja di bawah
++         `executives.directExecutive` — tempat penjaga persyaratan sudah berjalan; galat ini
++         merambat ke `Backstop` milik eksekutif. Di bagian pembuka, tidak satu pun dari kedua
++         panggilan itu gagal: masing-masing mencatat kesalahannya pada `Cli`, dan `execute`
++         melaporkan setiap flag yang hilang atau tidak valid sekaligus dengan status keluar 2.
++     entry #flag   flag yang hilang atau tidak valid
++     entry #reason   `Missing`, atau `Invalid(detail)` beserta apa yang dilaporkan decoder
++     entry .Reason   mengapa flag itu gagal
++       detail
++           `Missing`: flag itu wajib tetapi tidak ada: _the required flag `--name` was not specified_
++       entry .Invalid   operand flag itu tidak dapat didekode: _the value of `--name` is not valid: `detail`_

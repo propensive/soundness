@@ -374,6 +374,16 @@ jiku 2 language
 +     entry #move   将一个位置上的记录移动到另一个位置
 +   entry .Cell   `Ratel.Provider` 的记录建立在其上、其成员从中读取的东西
 
+@ 0 9 0 1a4b10f4138cdcb80e95f36dc6a6ca34
++         结构体的行、标量的文本、标志出现的次数，或什么都没有。
++         它是该提供器的 `Origin`，也是其某个标量的 `Intensional` 实例所读取的东西。
++
++         `Absent`：一个不存在的成员
++     entry .Struct   一个结构体，作为其行
++     entry .Value   一个标量，作为其编解码器给出的文本
++     entry .Flag   一个标志，作为其出现的次数
++   entry .Table   可重复结构体的记录，按 `Ratel.Provider` 为其赋予的类型
+
 @ 0 19 0 12ca2faa71ef1d261ad3c5143634046d
 +         错误 `↯/s.118.11`：_the RaTEL image cannot be used because `reason`_。
 +         `Ratel.Error.Reason` 按 RaTEL 规范的 `↯/t.5` 代码（错误的 bolt 代码携带该代码）将其分支编号为 1 到 30——`BadMagic`、`UnsupportedVersion`、`ReservedSet`、`BadLength`、`BadDirectory`、`ExtentsOverlap`、`DigestMismatch`、`BadSignature`、`SchemaUndecodable`、`SignatureMismatch`、`SchemaUnlayoutable`、`BadTableDirectory`、`BadRootTable`、`BadRef`、`BadRecordIndex`、`RowRevisited`、`BadTag`、`BadUtf8`、`CodecUnresolved`、`CodecDecodeFailed`、`CodecNoncanonical`、`WidthMismatch`、`BadIndex`、`BadTree`、`IndexDisagrees`、`NonzeroPadding`、`ValueHashMismatch`、`InvalidState`、`Dirty`、`BadRowHeader`——并以该分类之外的原因继续编号：`NestingLimitExceeded`（31）、`Unencodable`（32）、`Oversized`（33）、没有索引能回答的查找为 `Unindexed`（34），行中没有、以另一种形式拥有、或没有值的成员分别为 `Unknown`（35）、`Inapplicable`（36）和 `Absent`（37），无法修改的镜像或通过未为写入而打开的读取器进行的修改为 `Unwritable`（38），用不同于读取所用 schema 的另一个 schema 写出的镜像为 `Mismatched`（39）。

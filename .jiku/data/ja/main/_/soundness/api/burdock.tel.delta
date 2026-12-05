@@ -9,5 +9,16 @@ jiku 2 language
 +     以前のリリースは `~/.cache/burdock` を使っていた。
 +     それを移行するものはないので、アップグレード後の最初の起動ではすべての要件が再びダウンロードされ、古いディレクトリは削除してよい。
 
+@ 0 10 0 017d15d877dafc3a18c4c9f8ed5464e9
++         `Repackager.repackage` と `Repackager.partition` が発生させる。
++         マニフェストがない、`Main-Class` がない、META-INF/burdock.deps リソースがない、依存関係が公開もキャッシュもされていない、あるいはファイルシステム、ストリーム、アーカイブ、並行性の失敗である。
++     entry #detail   何がうまくいかなかったか
++   entry .BurdockMain   `Burdock-Main` マニフェスト属性：アプリケーション自身のエントリーポイント
++   entry .BurdockRequire   `Burdock-Require` マニフェスト属性：外部化された依存関係
++   entry .BurdockVerbosity   `Burdock-Verbosity` マニフェスト属性：ブートストラップがどれだけ表示するか
++       `silent`、`error`（デフォルト）、`info`、`debug` のいずれかであり、再パッケージ器は `silent` を書く。
++       それ以外の値はステータス 2 で起動を止める。
++   entry .burdockRequire   `Burdock-Require` を空白区切りの `<sha256>:<url>` の項目として書く
+
 @ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
 + entry .ProgressBar   再パッケージ器の進捗バー：残り火の色の四十セルのゲージ

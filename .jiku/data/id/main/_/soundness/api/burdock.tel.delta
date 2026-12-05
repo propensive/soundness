@@ -9,5 +9,18 @@ jiku 2 language
 +     pertama setelah peningkatan versi mengunduh ulang setiap persyaratan, dan direktori lama itu
 +     boleh dihapus.
 
+@ 0 10 0 017d15d877dafc3a18c4c9f8ed5464e9
++         Dimunculkan oleh `Repackager.repackage` dan `Repackager.partition`: tidak ada manifest,
++         tidak ada `Main-Class`, tidak ada sumber daya META-INF/burdock.deps, dependensi yang tidak
++         dipublikasikan maupun di-cache, atau kegagalan sistem berkas, stream, arsip, atau
++         konkurensi.
++     entry #detail   apa yang salah
++   entry .BurdockMain   atribut manifest `Burdock-Main`: entry point milik aplikasi sendiri
++   entry .BurdockRequire   atribut manifest `Burdock-Require`: dependensi yang dieksternalisasi
++   entry .BurdockVerbosity   atribut manifest `Burdock-Verbosity`: seberapa banyak yang dicetak bootstrap
++       Salah satu dari `silent`, `error` (bawaan), `info`, atau `debug`; pengemas ulang menulis
++       `silent`. Nilai lain apa pun menghentikan peluncuran dengan status 2.
++   entry .burdockRequire   menulis `Burdock-Require` sebagai item `<sha256>:<url>` yang dipisahkan spasi
+
 @ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
 + entry .ProgressBar   bilah kemajuan pengemas ulang: indikator empat puluh sel dalam warna bara

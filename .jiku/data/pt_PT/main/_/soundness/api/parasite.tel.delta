@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 5 0 025149d232d9d626028a4cab51861ee7
++   detail
++       Uma `Task` só é um se o seu corpo era um `Relenting`, então `async(relent(6*7))` é uma
++       `Task[Int] & Cancellable` e `async(6*7)` é uma `Task[Int]` sobre a qual `cancel` não
++       compila. `map`, `bind`, `sequence`, `Promise#task` e `Task.sleep` dão tarefas canceláveis,
++       já que cada um espera num ponto de cancelamento.
+
+@ 0 9 0 02b5389cf95e07b90adecd1655e7c623
++   entry #ready   se o âmbito terminou, falhou ou foi cancelado
++   entry #delegate   aplica uma política a cada filho vivo que não é daemon, cancelando os filhos daemon
++       `monitor.delegate(child => …)` é como um `Probate#cleanup` alcança os filhos que um pai
++       terminado deixou em execução: cada filho daemon é cancelado, e a lambda decide o destino
++       de cada um dos outros (`probates.awaitProbate` espera por ele, `probates.cancelProbate`
++       cancela-o).
++   entry #cancel   cancela o âmbito e tudo abaixo dele
++       Para um `Worker`, isso interrompe o seu fio onde ele pausa, marca-o como cancelado para que
++       o seu próximo `relent()` o detenha e espera que o fio termine; para um `Root`, não faz

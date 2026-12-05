@@ -11,10 +11,6 @@ jiku 2 language
 @ 0 5 0 087378f65f71dcf60bc643f07343da8b
 +     除单个路径之外：`Cas` 是位于某个目录下的内容寻址数据块存储；`Searchpaths.Stems` 用 `discover`、`locations`、`listing` 和 `destination` 把 XDG 搜索路径平面（`Xdg.Data`、`Xdg.Config`）解析到真实目录上；`Umask` 和 `Fdtable` 是守护进程代表客户端提供的上下文值（它创建内容时遵循的掩码，以及它的 `/dev/fd/N` 路径据以打开的描述符表）。
 
-% 0 1 0 113f6629ea75225a0c3f59d5485dc6ac
-
-% 0 1 0 06621efca3ab375417b6e0a65ed85e3f
-
 @ 0 10 0 1591af53f53dac4708c28ab6cc507829
 +       - `copyTo`、`moveTo`、`hardLinkTo`、`symlinkTo`：`OverwritePreexisting` 和 `CreateParents`（复制和移动还需要 `DereferenceSymlinks`，移动还需要 `MoveAtomically`）。
 +       - `copyInto`、`moveInto`、`symlinkInto`：`OverwritePreexisting` 和 `DereferenceSymlinks`（以及 `MoveAtomically`）；父目录会被创建，因为目标目录已被指明。
@@ -65,6 +61,25 @@ jiku 2 language
 +       `copyTo`、`moveTo`、`hardLinkTo`、`symlinkTo` 和 `Device.create` 需要它。
 +       `create[…]` 系列操作不需要它，但会遵从调用处作用域中的它：在 `createParents` 之下，它们无需 `CreateFlag.Parents` 就会创建缺失的祖先目录。
 +   entry #apply   在 `path` 处执行操作，之前创建或不创建其缺失的祖先目录
+
+@ 0 20 0 0aae37d98c52a8db097535c2b0018c1a
++   entry .whole   只作用于整块端点的句柄，用于并非本进程文件的来源
++       `Handle.whole(reader, writer)` 由一个产出完整内容的函数和一个接收完整内容的函数构建句柄，流式形式由它们派生。
++       `Fdtable.Descriptor` 为传递给守护进程的客户端描述符提供的就是它。
++   entry .streamable   授予 `Read` 的句柄是 `Streamable by Data`，因此 `read[T]` 和 `stream` 可以作用于它
++       保留召唤它时所在的 `Tactic[Truncation.Error]`。
++   entry .writable   授予 `Write` 的句柄是 `Writable by Data`，因此可以向其写入流
++       保留召唤它时所在的 `Emit[Truncation.Error]`。
++   entry .sink   授予 `Write` 的句柄是一个 `Sink by Data over Credit`
++   entry .stream   `handle.stream`：在授予 `Read` 的句柄上，以 `Chain[Data]` 表示的完整内容
++   entry #read   `handle.read[T]`：在授予 `Read` 的句柄上，解码为 `T` 的内容
++       通过任何 `Chain[Data] is Readable to T`——`Data`、`Text` 或某种格式的读取器——在 `Tactic[Truncation.Error]` 下进行。
++   entry .write   `handle.write(source)`：在授予 `Write` 的句柄上，写入任何 `Streamable by Data` 的内容
++       `Chain[Data]`、`Text`、`Data` 或流；在 `Emit[Truncation.Error]` 下泵入句柄的入口。
++   entry #reader   以 `Chain[Data]` 表示的完整内容
++   entry #writer   将一个 `Chain[Data]` 作为内容写入
++   entry #source   以 `Stream[Data] over Credit` 表示的内容，由后端的缓冲区提供
++   entry #intake   写入文件的 `Intake[Data] over Credit`
 
 @ 0 8 0 13276af35555abb513735c287fb8d8c8
 +         `create[Directory]` 的实例。

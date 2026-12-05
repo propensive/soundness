@@ -20,3 +20,16 @@ jiku 2 language
 +     entry #invocation   `{completions}` ve `{admin}` isteklerini tanır, aksi hâlde bir `Invocation` kurar
 +     entry #process   bir `Completion`'ın önerilerini yazdırır ya da bir `Invocation`'ı çalıştırıp çıkış durumunu alır
 +     entry #help   bir gövdenin `helpTree` ile kurulan `Help` ağacı
+
+@ 0 11 0 137742b11bb9eda10a2b242f3aaeb05c
++         `Flag#require` ve `Flag#validate` tarafından yalnızca kapsamda `Effectful` varken — bir
++         `execute` bloğu içinde ya da `executives.directExecutive` altında her yerde —, gereklilik
++         koruması zaten çalışmışken fırlatılır; executive'in `Backstop`'una yayılır. Başlangıç bölümünde
++         iki çağrı da başarısız olmaz: her biri hatayı `Cli` üzerine kaydeder ve `execute` eksik ya da
++         geçersiz tüm bayrakları topluca bildirip 2 çıkış durumuyla çıkar.
++     entry #flag   eksik ya da geçersiz olan bayrak
++     entry #reason   `Missing` ya da çözücünün bildirdikleriyle birlikte `Invalid(detail)`
++     entry .Reason   bayrağın neden başarısız olduğu
++       detail
++           `Missing`: bayrak zorunluydu ama yoktu: _the required flag `--name` was not specified_
++       entry .Invalid   bayrağın işleneni çözülemedi: _the value of `--name` is not valid: `detail`_

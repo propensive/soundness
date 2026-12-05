@@ -192,3 +192,6 @@ jiku 2 language
 +         row  `GoAway(lastStreamId, errorCode, debug)`  karşı tarafın bağlantıyı kapatması
 +         row  `WindowUpdate(streamId, increment)`  akış denetimi kredisi; `0` akışında bağlantı için
 +         row  `Ignored(typeId, streamId)`  motorun modellemediği türde (`PRIORITY`, `PUSH_PROMISE`, bir uzantı) gelen bir çerçeve; protokolün gerektirdiği gibi yalnızca atılmak için çözülür; asla serileştirilemez
+
+@ 0 1 0 0eb656afaa6563550a3ac566f6e16164
++ entry .FlowWindow   tek bir HTTP/2 akış denetimi gönderme penceresi: karşı tarafın verdiği, öbeklerle alınan ve `WINDOW_UPDATE` ile yeniden dolan bayt bütçesi

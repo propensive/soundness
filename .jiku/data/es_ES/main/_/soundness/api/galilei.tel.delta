@@ -20,10 +20,6 @@ jiku 2 language
 +     nombre de un cliente (la máscara que respetan sus creaciones, y la tabla de descriptores a
 +     través de la cual se abren sus rutas `/dev/fd/N`).
 
-% 0 1 0 113f6629ea75225a0c3f59d5485dc6ac
-
-% 0 1 0 06621efca3ab375417b6e0a65ed85e3f
-
 @ 0 3 0 05bf334d50fa8d1a0dc7ddc29448f356
 +       - `create[…]`: no se requiere ninguna. `CreateFlag.Parents` y `CreateFlag.Replace`
 +         expresan la intención en el punto de llamada; una política `CreateParents`, si hay una
@@ -89,6 +85,28 @@ jiku 2 language
 +       `create[…]` no la necesitan, pero respetan la que haya en el ámbito donde se las llama:
 +       con `createParents` crean los ancestros que faltan sin `CreateFlag.Parents`.
 +   entry #apply   ejecuta una operación en `path`, tras crear o no los ancestros que le faltan
+
+@ 0 20 0 0aae37d98c52a8db097535c2b0018c1a
++   entry .whole   un descriptor solo sobre extremos de fragmentos completos, para un origen que no es un fichero de este proceso
++       `Handle.whole(reader, writer)` construye un descriptor a partir de una función que
++       produce todo el contenido y otra que lo acepta, derivando las formas de flujo. Es lo que
++       proporciona un `Fdtable.Descriptor` para el descriptor de un cliente llevado a un demonio.
++   entry .streamable   un descriptor que concede `Read` es `Streamable by Data`, así que `read[T]` y `stream` funcionan sobre él
++       Conserva la `Tactic[Truncation.Error]` bajo la que se convoca.
++   entry .writable   un descriptor que concede `Write` es `Writable by Data`, así que se le puede escribir un flujo
++       Conserva el `Emit[Truncation.Error]` bajo el que se convoca.
++   entry .sink   un descriptor que concede `Write` es un `Sink by Data over Credit`
++   entry .stream   `handle.stream`: todo el contenido como `Chain[Data]`, sobre un descriptor que concede `Read`
++   entry #read   `handle.read[T]`: el contenido decodificado como `T`, sobre un descriptor que concede `Read`
++       Mediante cualquier `Chain[Data] is Readable to T` —`Data`, `Text` o el lector de un
++       formato—, bajo una `Tactic[Truncation.Error]`.
++   entry .write   `handle.write(source)`: escribe cualquier cosa `Streamable by Data`, sobre un descriptor que concede `Write`
++       Una `Chain[Data]`, un `Text`, un `Data` o un flujo; se bombea a la entrada del
++       descriptor bajo un `Emit[Truncation.Error]`.
++   entry #reader   todo el contenido como `Chain[Data]`
++   entry #writer   escribe una `Chain[Data]` como el contenido
++   entry #source   el contenido como `Stream[Data] over Credit`, servido desde los búferes del backend
++   entry #intake   un `Intake[Data] over Credit` que escribe en el fichero
 
 @ 0 8 0 13276af35555abb513735c287fb8d8c8
 +         La instancia para `create[Directory]`. Sus concesiones son `Read & Write`, y su

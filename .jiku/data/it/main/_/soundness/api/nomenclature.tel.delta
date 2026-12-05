@@ -23,7 +23,7 @@ jiku 2 language
 +     istanziato: è soltanto una descrizione a livello di tipo.
 
 @ 0 5 0 09cc3cf5ec22f98f1c7040507bab69b9
-+ entry .MustNotBeReserved   la regola per cui un nome non è un nome riservato, in qualunque combinazione di maiuscole e con o senza un'estensione: `MustNotBeReserved["AUX"]`
++ entry .MustNotBeReserved   la regola per cui un nome non è riservato, con qualunque combinazione di maiuscole e con o senza estensione: `MustNotBeReserved["AUX"]`
 +     _must not be AUX, with or without an extension, since that name is reserved_. Rifiuta `AUX`,
 +     `aux` e `Aux.txt`, e accetta `AUX.tar.gz` e `AUXILIARY`. Il piano `Windows` di galilei la usa
 +     per ciascuno dei nomi di dispositivo, così un errore nomina il dispositivo invece di mostrare

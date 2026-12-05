@@ -1,11 +1,20 @@
 jiku 2 language
 
-@ 0 20 0 0c61c84743e813b21de449739184d56b
+@ 0 7 0 10411a257ce36e320b17ffdf7e4bde1e
++       `SocketServer(port, local, tls)` è un server HTTP su un `java.net.ServerSocket`,
++       indipendente dall'`httpserver` del JDK. `port` è la porta da legare, o `0` per una porta
++       libera scelta dal sistema; `local` (predefinito `true`) lega solo `localhost`, e `false`
++       lega ogni interfaccia; `tls` è un `Optional[Tls]` che, quando
++       presente, serve TLS e offre `h2` e poi `http/1.1` tramite ALPN, così un client che parla
++       HTTP/2 lo negozia durante l'handshake. Ha bisogno di un given `WebserverErrorPage`, che
++       trasforma un handler che lancia un'eccezione in una risposta.
+
+@ 0 20 0 1fc1f85943bb51061febae927e41cf54
 +   entry #port   la porta data alla costruzione: quella da legare, o `0` per una qualsiasi porta libera
 +       Il `Service` restituito da `#handle` riporta la porta effettivamente legata, come fa ogni
 +       `Http.Connection` servita, così un server costruito con `0` resta indirizzabile.
 +   entry #local   se viene legato solo `localhost` (`true`, il predefinito) o ogni interfaccia
-+   entry #ssl   lo `SSLContext` con cui servire TLS, o `Unset` per il traffico in chiaro
++   entry #tls   lo `Tls` con cui servire TLS, o `Unset` per il traffico in chiaro
 +       Un server TLS offre `h2` e `http/1.1` tramite ALPN; una connessione che negozia `h2` è
 +       pilotata dal motore HTTP/2, con lo stesso handler. Il percorso TLS usa sempre un virtual
 +       thread per connessione, qualunque `Frontend` sia nell'ambito, poiché un `SSLSocket` non
@@ -22,5 +31,3 @@ jiku 2 language
 +       un server in chiaro: lo serve allora il `Reactor` a ciclo di selector, con l'handler
 +       eseguito in linea sul ciclo. Un server TLS ignora il frontend e prende il percorso del
 +       demone per connessione.
-
-% 0 2 0 12a057ec165d82cc1ae32769efa4a20a

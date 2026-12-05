@@ -17,3 +17,13 @@ jiku 2 language
 +     entry #invocation   识别 `{completions}` 和 `{admin}` 请求，否则构建一个 `Invocation`
 +     entry #process   打印 `Completion` 的建议，或运行 `Invocation` 并取其退出状态
 +     entry #help   主体的 `Help` 树，用 `helpTree` 构建
+
+@ 0 11 0 137742b11bb9eda10a2b242f3aaeb05c
++         只有在作用域中有 `Effectful` 时——在 `execute` 代码块内部，或在 `executives.directExecutive` 下的任何位置——才由 `Flag#require` 和 `Flag#validate` 抛出，此时必需项守卫已经运行过；它会传播到执行器的 `Backstop`。
++         在前导部分中，这两个调用都不会失败：它们各自在 `Cli` 上记录错误，`execute` 一并报告所有缺失或无效的标志，退出状态为 2。
++     entry #flag   缺失或无效的标志
++     entry #reason   `Missing`，或附带解码器所报告内容的 `Invalid(detail)`
++     entry .Reason   标志失败的原因
++       detail
++           `Missing`：标志是必需的但缺失：_the required flag `--name` was not specified_
++       entry .Invalid   标志的操作数无法解码：_the value of `--name` is not valid: `detail`_

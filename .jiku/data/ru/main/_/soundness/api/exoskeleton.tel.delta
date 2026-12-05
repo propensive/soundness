@@ -19,3 +19,17 @@ jiku 2 language
 +     entry #invocation   распознаёт запросы `{completions}` и `{admin}`, а в остальных случаях строит `Invocation`
 +     entry #process   печатает предложения `Completion` или выполняет `Invocation` и берёт его код завершения
 +     entry #help   дерево `Help` тела, построенное с помощью `helpTree`
+
+@ 0 11 0 137742b11bb9eda10a2b242f3aaeb05c
++         Выбрасывается `Flag#require` и `Flag#validate` только тогда, когда `Effectful` находится в
++         области видимости — внутри блока `execute` или где угодно при `executives.directExecutive`,
++         — где проверка обязательных флагов уже выполнена; ошибка распространяется до `Backstop`
++         исполнителя. В прелюдии ни один из вызовов не завершается неудачей: каждый записывает сбой в
++         `Cli`, а `execute` сообщает обо всех отсутствующих или некорректных флагах вместе с кодом
++         завершения 2.
++     entry #flag   флаг, который отсутствовал или был некорректен
++     entry #reason   `Missing` или `Invalid(detail)` с тем, о чём сообщил декодер
++     entry .Reason   почему флаг не прошёл
++       detail
++           `Missing`: флаг был обязателен, но отсутствовал: _the required flag `--name` was not specified_
++       entry .Invalid   операнд флага не удалось декодировать: _the value of `--name` is not valid: `detail`_

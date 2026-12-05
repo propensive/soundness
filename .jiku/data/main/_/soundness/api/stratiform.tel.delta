@@ -144,6 +144,12 @@ jiku 2 release
 +       Applied to a row of the old image, within a block which has the new image open, it gives
 +       the row which the same record has there, or `Unset` for one the document did not reach.
 
+@ 1 0 0 1a620aedaddc771115110ba86c162b41
++
++         `Absent`: a member which is not there
+
+@ 0 1 0 03625e4c12b21f1e16ed923236185a49
+
 @ 0 2 0 18de96f44f732f01138e433259ec1164
 +         others by the access which meets them, or by `verify`. `CodecNoncanonical` is raised
 +         only by a reader which was opened with `Ratel.Flag.Canonical`, and `NonzeroPadding`

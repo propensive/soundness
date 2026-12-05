@@ -397,6 +397,16 @@ jiku 2 language
 +     entry #move   ある位置のレコードを別の位置に移す
 +   entry .Cell   `Ratel.Provider` のレコードが何の上に作られ、そのメンバーが何から読まれるか
 
+@ 0 9 0 1a4b10f4138cdcb80e95f36dc6a6ca34
++         構造体の行、スカラーのテキスト、フラグが現れる回数、または何もないことを表す。
++         これはプロバイダーの `Origin` であり、スカラーの一つに対する `Intensional` インスタンスが読むものである。
++
++         `Absent`：存在しないメンバー
++     entry .Struct   行としての構造体
++     entry .Value   コーデックが与えるテキストとしてのスカラー
++     entry .Flag   現れる回数としてのフラグ
++   entry .Table   `Ratel.Provider` が型付けする、繰り返し可能な構造体のレコード
+
 @ 0 19 0 12ca2faa71ef1d261ad3c5143634046d
 +         エラー `↯/s.118.11`：_the RaTEL image cannot be used because `reason`_。
 +         `Ratel.Error.Reason` は、その場合に RaTEL 仕様の `↯/t.5` コードに従って 1 から 30 までの番号を付け、エラーの bolt コードがそれを持つ。

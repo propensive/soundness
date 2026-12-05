@@ -92,6 +92,28 @@ jiku 2 language
 +       `CreateFlag.Parents` olmadan da oluştururlar.
 +   entry #apply   `path` konumunda, eksik atalarını oluşturarak ya da oluşturmadan bir işlem çalıştırır
 
+@ 0 20 0 0aae37d98c52a8db097535c2b0018c1a
++   entry .whole   yalnızca bütün-öbek uç noktaları üzerinde bir tanıtıcı; bu sürecin dosyası olmayan bir kaynak için
++       `Handle.whole(reader, writer)`, tüm içeriği veren bir fonksiyondan ve onu kabul eden bir fonksiyondan
++       bir tanıtıcı kurar; akış biçimleri bunlardan türetilir. Bir istemcinin bir daemon'a taşınan
++       tanımlayıcısı için bir `Fdtable.Descriptor`'ın sağladığı şey budur.
++   entry .streamable   `Read` yetkisi veren bir tanıtıcı `Streamable by Data`'dır, bu yüzden `read[T]` ve `stream` onun üzerinde çalışır
++       Celbedildiği `Tactic[Truncation.Error]`'ı saklar.
++   entry .writable   `Write` yetkisi veren bir tanıtıcı `Writable by Data`'dır, bu yüzden ona bir akış yazılabilir
++       Celbedildiği `Emit[Truncation.Error]`'ı saklar.
++   entry .sink   `Write` yetkisi veren bir tanıtıcı bir `Sink by Data over Credit`'tir
++   entry .stream   `handle.stream`: `Read` yetkisi veren bir tanıtıcıda, tüm içerik bir `Chain[Data]` olarak
++   entry #read   `handle.read[T]`: `Read` yetkisi veren bir tanıtıcıda, `T` olarak çözülmüş içerik
++       Herhangi bir `Chain[Data] is Readable to T` aracılığıyla — `Data`, `Text` ya da bir biçimin okuyucusu —
++       bir `Tactic[Truncation.Error]` altında.
++   entry .write   `handle.write(source)`: `Write` yetkisi veren bir tanıtıcıda, `Streamable by Data` olan herhangi bir şeyi yazar
++       Bir `Chain[Data]`, bir `Text`, bir `Data` ya da bir akış; bir `Emit[Truncation.Error]` altında
++       tanıtıcının girişine pompalanır.
++   entry #reader   tüm içerik, bir `Chain[Data]` olarak
++   entry #writer   bir `Chain[Data]`'yı içerik olarak yazar
++   entry #source   arka ucun arabelleklerinden sunulan, bir `Stream[Data] over Credit` olarak içerik
++   entry #intake   dosyaya yazan bir `Intake[Data] over Credit`
+
 @ 0 8 0 13276af35555abb513735c287fb8d8c8
 +         `create[Directory]` için örnek. Yetkileri `Read & Write`, sonucu ise bir
 +         `Directory.Handle { type Under = filesystem }`'dir. Yeni dizinin çağıranın seçtiği, görünür

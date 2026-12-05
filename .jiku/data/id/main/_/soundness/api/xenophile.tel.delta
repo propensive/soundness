@@ -1,5 +1,8 @@
 jiku 2 language
 
+@ 0 1 0 1782437c7239863a0216a55b5ba6a864
++ info   sistem tipe asing yang dibaca saat kode dikompilasi: navigasi bertipe atas C, WIT, TypeScript, WebIDL dan Kotlin, serta pemanggilannya
+
 @ 0 25 0 1707195530a0ec0b07fd85f77f79f280
 +       `Interoperable`, `Materializer`, dan `call`. Netral platform: dikompilasi untuk JVM,
 +       Scala.js, dan Scala Native, dan tidak bergantung pada ekosistem maupun backend apa pun

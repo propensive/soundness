@@ -6,5 +6,15 @@ jiku 2 language
 +     `externalize` 宏和重新打包器使用用户主目录下的这个目录；引导程序遵循 `XDG_CACHE_HOME`，当它已设置且非空时使用 `$XDG_CACHE_HOME/soundness/jars`。
 +     早期版本使用 `~/.cache/burdock`；没有任何迁移，因此升级后的首次启动会重新下载每个依赖需求，旧目录可以删除。
 
+@ 0 10 0 017d15d877dafc3a18c4c9f8ed5464e9
++         由 `Repackager.repackage` 和 `Repackager.partition` 抛出：没有清单，没有 `Main-Class`，没有 META-INF/burdock.deps 资源，某个依赖既未发布也未缓存，或文件系统、流、归档或并发失败。
++     entry #detail   出了什么问题
++   entry .BurdockMain   `Burdock-Main` 清单属性：应用程序自身的入口点
++   entry .BurdockRequire   `Burdock-Require` 清单属性：外部化的依赖
++   entry .BurdockVerbosity   `Burdock-Verbosity` 清单属性：引导程序打印多少信息
++       取 `silent`、`error`（默认）、`info` 或 `debug` 之一；重新打包器写入 `silent`。
++       其他任何值都会以状态 2 终止启动。
++   entry .burdockRequire   将 `Burdock-Require` 写为以空格分隔的 `<sha256>:<url>` 项
+
 @ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
 + entry .ProgressBar   重新打包器的进度条：四十格、余烬配色的仪表

@@ -21,10 +21,6 @@ jiku 2 language
 +     которую соблюдают его создания, и таблица дескрипторов, через которую открываются его
 +     пути `/dev/fd/N`).
 
-% 0 1 0 113f6629ea75225a0c3f59d5485dc6ac
-
-% 0 1 0 06621efca3ab375417b6e0a65ed85e3f
-
 @ 0 3 0 05bf334d50fa8d1a0dc7ddc29448f356
 +       - `create[…]`: никакая не требуется. `CreateFlag.Parents` и `CreateFlag.Replace`
 +         указывают намерение в месте вызова; политика `CreateParents`, если она есть в области
@@ -93,6 +89,28 @@ jiku 2 language
 +       в области видимости в месте вызова: при `createParents` они создают недостающих предков без
 +       `CreateFlag.Parents`.
 +   entry #apply   выполняет операцию над `path`, предварительно создав недостающих предков или нет
+
+@ 0 20 0 0aae37d98c52a8db097535c2b0018c1a
++   entry .whole   дескриптор только над конечными точками целых чанков, для источника, не являющегося файлом этого процесса
++       `Handle.whole(reader, writer)` строит дескриптор из функции, дающей всё содержимое, и
++       функции, принимающей его, а потоковые формы выводятся. Это то, что предоставляет
++       `Fdtable.Descriptor` для дескриптора клиента, переданного демону.
++   entry .streamable   дескриптор, предоставляющий `Read`, — это `Streamable by Data`, так что на нём работают `read[T]` и `stream`
++       Удерживает `Tactic[Truncation.Error]`, при которой он призван.
++   entry .writable   дескриптор, предоставляющий `Write`, — это `Writable by Data`, так что в него можно записать поток данных
++       Удерживает `Emit[Truncation.Error]`, при котором он призван.
++   entry .sink   дескриптор, предоставляющий `Write`, — это `Sink by Data over Credit`
++   entry .stream   `handle.stream`: всё содержимое в виде `Chain[Data]` на дескрипторе, предоставляющем `Read`
++   entry #read   `handle.read[T]`: содержимое, декодированное как `T`, на дескрипторе, предоставляющем `Read`
++       Через любой `Chain[Data] is Readable to T` — `Data`, `Text` или читающий формата — при
++       `Tactic[Truncation.Error]`.
++   entry .write   `handle.write(source)`: записывает всё, что `Streamable by Data`, на дескрипторе, предоставляющем `Write`
++       `Chain[Data]`, `Text`, `Data` или поток данных; перекачивается в приёмный конец
++       дескриптора при `Emit[Truncation.Error]`.
++   entry #reader   всё содержимое в виде `Chain[Data]`
++   entry #writer   записывает `Chain[Data]` как содержимое
++   entry #source   содержимое в виде `Stream[Data] over Credit`, обслуживаемое из буферов бэкенда
++   entry #intake   `Intake[Data] over Credit`, который пишет в файл
 
 @ 0 8 0 13276af35555abb513735c287fb8d8c8
 +         Экземпляр для `create[Directory]`. Его права доступа — `Read & Write`, а результат —

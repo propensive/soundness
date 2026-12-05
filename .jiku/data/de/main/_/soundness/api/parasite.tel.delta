@@ -9,20 +9,6 @@ jiku 2 language
 +     ab. Die Struktur eines nebenläufigen Programms ist daher an seiner Verschachtelung
 +     abzulesen.
 
-@ 0 11 0 0531e22a1a8f62b40ecb8fbbcabd992b
-+     Zwei Entscheidungen werden durch den namentlichen Import eines Givens getroffen, und
-+     `import soundness.*` trifft keine davon für Sie, da `import pkg.*` nie Givens importiert.
-+     Das **Threading-Modell** ist ein `Threading` aus dem Objekt `threads`: `virtualThreads`
-+     führt jede Aufgabe auf einem virtuellen JVM-Thread aus, `platformThreads` auf einem
-+     Plattform-Thread, `adaptiveThreads` auf dem, den die JVM hat, `pooledThreads` auf
-+     wiederverwendbaren Trägerthreads für feingranulare Auffächerung, und `javascriptThreads`
-+     eager auf einem einzigen Strang für die Event-Loop. Die **Nachlassregelung**, aus dem
-+     Paket `probates`, entscheidet über das Schicksal eines Kindes, das noch läuft, wenn der
-+     Rumpf seiner Elternaufgabe endet: `awaitProbate` wartet darauf, `cancelProbate` bricht es
-+     ab, und `panicProbate` löst eine Panic aus. Jedes Anhalten braucht außerdem eine
-+     `Tactic[Async.Error]` im Geltungsbereich, die `strategies.throwUnsafely` oder ein
-+     `safely`-Block liefert.
-
 @ 0 8 0 0d3e0010cfb10ff4010b474fc68553aa
 +     **Abbruch** ist kooperativ. `task.cancel()` unterbricht eine Aufgabe dort, wo sie
 +     *pausiert* — bei einem `snooze`, einem `await`, einem `attend` — und hält sie dort an,
@@ -39,18 +25,6 @@ jiku 2 language
 +       im Geltungsbereich über jede direkt darunter gestartete Aufgabe, die noch läuft, und
 +       jeder solche Daemon wird abgebrochen: Keine Aufgabe überdauert den Block.
 
-@ 0 4 0 13a304f11e77a44317e11dcdbd933d05
-+       Es braucht ein `Threading` (namentlich aus `threads` importiert), eine `Probate` (aus
-+       `probates`) und einen `Codepoint`, und sein Ergebnis ist ein `Tactic[Async.Error] ?=> result`,
-+       daher muss dort, wo es aufgerufen wird, eine `Tactic[Async.Error]` im Geltungsbereich sein,
-+       die `strategies.throwUnsafely` oder ein `safely`-Block liefert.
-
-@ 2 4 0 0b49344b271fdfcd0b3c97c6e5b533ee
-+       Der Typ des Handles folgt dem des Rumpfs. Ein Rumpf, der ein `Relenting[result]` ist —
-+       sein letzter Ausdruck ist `relent(value)`, `relent()` oder ein `snooze` —, liefert ein
-+       `Task[result] & Cancellable`. Jeder andere Rumpf liefert einen `Task` mit dem eigenen Typ
-+       des Rumpfs, ohne `cancel`. Die Wahl trifft die `Spawnable`-Instanz für den Typ des Rumpfs.
-
 @ 0 8 0 1c7ea6d7088fc59d1f489a6dfcb6cf95
 + entry .relent   ein Abbruchpunkt in einem Rumpf, der sonst nicht pausiert
 +     `relent()` tut nichts, solange die Aufgabe normal läuft; wurde die Aufgabe abgebrochen,
@@ -61,17 +35,6 @@ jiku 2 language
 +     pausiert, kann nicht abgebrochen werden und läuft bis zum Ende. Es braucht einen
 +     `Worker` im Geltungsbereich, ist also nur in einem Aufgabenrumpf aufrufbar, und es zählt
 +     auch für `Worker#relentlessness`.
-
-@ 2 3 0 1085ec1abcd2c7f71f70dc14491de5bf
-+     Sein Ergebnis ist ein `Relenting[Unit]`, das auch ein `Unit` ist. `relent(value)` tut
-+     dasselbe und liefert dann `value` als `Relenting`. Eine Aufgabe, deren Rumpf mit einem von
-+     beiden endet, ist `Cancellable`.
-
-% 1 1 0 155e4c7382e7219c139d8c3b431876fc
-
-% 0 1 0 10a6454bce7daecd0360304f519f5116
-
-% 0 3 0 0ae91147ad5b55b41971697b3c4733fd
 
 @ 0 10 0 080ad268f9f729a71c4c06dff3a456ba
 + entry .snooze   pausiert für eine Dauer oder bis zu einem Zeitpunkt und wacht bei einem Abbruch sofort auf
@@ -94,10 +57,6 @@ jiku 2 language
 +     Zustand der Aufgabe bleibt bestehen, sodass sie dennoch bei ihrem nächsten `snooze` oder
 +     `relent()` anhält. Das Argument ist ein beliebiges `Schedulable`, wie bei `snooze`, und
 +     es braucht einen `Monitor` im Geltungsbereich.
-
-% 1 1 0 039c9989a016fb8415faf7cac209c85f
-
-% 2 1 0 12d843992f6abd4b1afd843863a49eee
 
 @ 0 6 0 0b9a7f58ec5be3b50c2b13193b06cc16
 + entry .concurrent   erzwingt jede Zelle einer `Chain` in einer eigenen Aufgabe, damit eine blockierende Quelle den Verbraucher nicht blockiert
@@ -128,40 +87,19 @@ jiku 2 language
 +     `Vm.intercept[GarbageCollection]` (in `parasite.jvm`) und `value.intercept[Destruction]`
 +     für jede Referenz.
 
-@ 0 9 0 162d1d79380239811239be9ebf9752e8
+@ 0 10 0 0aefede55c82723f10714028a60cb96e
 + entry .Cancellable   ein Handle, über das Arbeit abgebrochen werden kann: `task.cancel()`
-+     Ein `Task` ist nur dann eines, wenn sein Rumpf ein `Relenting` war, sodass
-+     `async(relent(6*7))` ein `Task[Int] & Cancellable` ist und `async(6*7)` ein `Task[Int]`,
-+     auf dem `cancel` nicht kompiliert. `map`, `bind`, `sequence`, `Promise#task` und
-+     `Task.sleep` liefern abbrechbare Aufgaben, da jedes an einem Abbruchpunkt wartet.
++   detail
++       Ein `Task` ist nur dann eines, wenn sein Rumpf ein `Relenting` war, sodass
++       `async(relent(6*7))` ein `Task[Int] & Cancellable` ist und `async(6*7)` ein `Task[Int]`,
++       auf dem `cancel` nicht kompiliert. `map`, `bind`, `sequence`, `Promise#task` und
++       `Task.sleep` liefern abbrechbare Aufgaben, da jedes an einem Abbruchpunkt wartet.
 +   entry #cancel   bricht die Aufgabe ab: unterbricht sie, wo sie pausiert, hält sie an, wo sie nachgibt
 +       Eine beendete Aufgabe bleibt unberührt. Der Aufruf wartet, bis der Strang der Aufgabe endet,
 +       sodass bei der Rückkehr nichts vom Rumpf mehr läuft; ihr `await` löst dann
 +       `Async.Error(Cancelled)` aus.
 
-@ 0 6 0 1acd458adefabc931fa52b0759f4eadd
-+ entry .Relenting   ein Wert, der einen Abbruchpunkt passiert hat
-+     Ein opaker Typ, `Relenting[+result] <: result`. Nichts außerhalb von `parasite` kann
-+     einen aus einem schlichten Wert erzeugen: Seine Quellen sind `relent()` und `snooze`, die
-+     ein `Relenting[Unit]` liefern, und `relent(value)`, das ein `Relenting` seines Arguments
-+     liefert. Ein Aufgabenrumpf dieses Typs erzeugt eine `Cancellable`-Aufgabe, sodass der, der
-+     eine Aufgabe abbrechen will, entscheiden muss, wo ihr Rumpf anhalten würde.
-
-@ 0 4 0 168c0e02ade969250f3d0c52ebd4223f
-+     Er beweist wenig: Ein Rumpf, der eine Stunde lang eine Schleife durchläuft und dann einmal
-+     nachgibt, ist ein `Relenting`. Ein lang laufender Rumpf braucht weiterhin ein `relent()`
-+     in seiner Schleife. Ein `Relenting[result]` ist ein `result`, sodass `snooze` und
-+     `relent()` überall verwendbar bleiben, wo ein `Unit` verlangt wird.
-
-@ 0 4 0 1001253e12c478ba1bb6a5be3ca9e584
-+ entry .Spawnable   bestimmt den Typ eines Aufgaben-Handles aus dem seines Rumpfs: `body is Spawnable`
-+     `async`, `task` und `transfer` nehmen eines für den Typ ihres Rumpfs. Für ein
-+     `Relenting[result]` hat es `Result = result` und `Mark = Cancellable`; für jeden anderen
-+     Typ hat es `Result` als diesen Typ und `Mark = Any`. Das Handle ist ein
-
-% 0 1 0 1d627bc247e069ea059891663c606ba6
-
-@ 0 27 0 146d5afb3931c90d01c0f2b18b314378
+@ 0 31 0 0142e3b278ac1644073e033ba03889ca
 +   entry #promise   das Promise, das mit dem Ergebnis des Geltungsbereichs erfüllt wird, wenn er endet
 +   entry #name   der Name des Geltungsbereichs, falls er einen hat: der Name eines `task` oder der des Supervisors für eine Wurzel
 +   entry #chain   die Codepoints, an denen dieser Geltungsbereich und jeder seiner Vorfahren gestartet wurden, der innerste zuerst
@@ -183,6 +121,11 @@ jiku 2 language
 +       Es wirft `InterruptedException`, wenn die aufrufende Aufgabe währenddessen abgebrochen
 +       wird.
 +   entry #ready   ob der Geltungsbereich geendet hat, gescheitert ist oder abgebrochen wurde
++   entry #delegate   wendet eine Richtlinie auf jedes lebende Nicht-Daemon-Kind an und bricht die Daemon-Kinder ab
++       `monitor.delegate(child => …)` ist der Weg, auf dem ein `Probate#cleanup` die Kinder
++       erreicht, die eine beendete Elternaufgabe laufend zurückgelassen hat: Jedes Daemon-Kind
++       wird abgebrochen, und das Lambda entscheidet über das Schicksal jedes anderen
++       (`probates.awaitProbate` wartet darauf, `probates.cancelProbate` bricht es ab).
 +   entry #cancel   bricht den Geltungsbereich und alles darunter ab
 +       Für einen `Worker` unterbricht dies seinen Strang dort, wo er pausiert, markiert ihn als
 +       abgebrochen, sodass sein nächstes `relent()` ihn anhält, und wartet, bis der Strang
@@ -196,7 +139,7 @@ jiku 2 language
 +       `InterruptedException` zu werfen, wenn die Aufgabe abgebrochen ist, vor oder nach der
 +       Pause.
 
-@ 0 33 0 0264e6504e9064ec0cb98547d3aabfd1
+@ 0 29 0 0a6243a22c19abda09151169592accc3
 +   entry #promise   das Promise, das mit dem Ergebnis des Rumpfs erfüllt wird, wenn der Worker endet
 +   entry #chain   die Startstelle dieses Workers, gefolgt von den Codepoints seiner Vorfahren
 +   entry #evaluate   der Rumpf, einmal auf dem Strang des Workers mit dem Worker als Argument ausgeführt
@@ -206,11 +149,6 @@ jiku 2 language
 +   entry #relentlessness   seit dem Start des Workers vergangene Millisekunden, geteilt durch die Anzahl der `relent()`-Aufrufe
 +       Ein grobes Maß dafür, wie oft ein Rumpf einen Abbruchpunkt anbietet: Ein lang laufender
 +       Rumpf mit hoher Unnachgiebigkeit ist einer, der sich nicht zügig abbrechen lässt.
-+   entry #delegate   wendet eine Richtlinie auf jedes lebende Nicht-Daemon-Kind an und bricht die Daemon-Kinder ab
-+       `worker.delegate(child => …)` ist der Weg, auf dem ein `Probate#cleanup` die Kinder
-+       erreicht, die eine beendete Elternaufgabe laufend zurückgelassen hat: Jedes Daemon-Kind
-+       wird abgebrochen, und das Lambda entscheidet über das Schicksal jedes anderen
-+       (`probates.awaitProbate` wartet darauf, `probates.cancelProbate` bricht es ab).
 +   entry #stack   der Pfad des Workers durch seine Eltern, als `supervisor://name@site//name@site`
 +   entry #relent   ein Abbruchpunkt: kehrt sofort zurück oder wirft `InterruptedException`, wenn der Worker abgebrochen ist
 +       Zählt für `#relentlessness`; löst eine Panic aus, wenn es aufgerufen wird, nachdem der
@@ -258,19 +196,6 @@ jiku 2 language
 +   entry #fork   übergibt den Block an einen untätigen Träger oder startet einen neuen
 +   entry #strand   der Strang des aufrufenden Trägers, wenn der Aufrufer ein Träger ist, sonst der des aktuellen Threads
 +   entry #park   wartet kurz aktiv und parkt dann den aufrufenden Träger, unter Beachtung einer Erlaubnis, die ein früheres Unpark hinterlassen hat
-
-@ 0 1 0 1afea9cf6587ce0e1b569a83035afb87
-+ entry .Task   das Handle auf eine gestartete Berechnung, auf deren Ergebnis gewartet wird
-
-@ 0 7 0 1007a0aa9615455b161b23c0a1b8e161
-+       Ein `Task[result]` ist das, was `async` und `task` zurückgeben: ein `Worker` unter dem
-+       Monitor im Geltungsbereich, der seinen Rumpf auf einem Strang des Supervisors ausführt. Sein
-+       Typ-Member `Error` trägt die Union der Fehler, die der Rumpf auslösen kann, verfeinert durch
-+       den Alias `emits`; so ist `async(abort(CueError(1)))` ein
-+       `Task[Nothing] emits (CueError | Async.Error)`, und `await` liefert einen ausgelösten Fehler
-+       über die `Tactic[Error | Async.Error]` des Aufrufers, noch immer typisiert. `Async.Error`
-+       ist immer möglich (ein Abbruch, ein Timeout), daher wird es an der Stelle des `await`
-+       hinzugefügt.
 
 @ 0 5 0 048bb74cc9f034ba014b6f0b492fc1d1
 +       Aufgaben lassen sich zusammensetzen: `map` und `bind` leiten eine Aufgabe aus einer anderen
@@ -375,13 +300,6 @@ jiku 2 language
 +         beim zweimaligen Erfüllen eines Promise; und `Timeout` bei `await(duration)`, wenn die
 +         Frist abgelaufen ist.
 
-@ 0 4 0 078af0652588943d0a082e1ab7ed9c9d
-+       Welche zu wählen ist, ergibt sich aus dem, was die Kinder tun: Arbeit, die Zustand
-+       verändert, will `awaitProbate`, damit jedes Kind bis zu seinem Ende läuft; reine Arbeit
-+       kann `cancelProbate` nehmen; und Code, dessen Design vorsieht, auf jede gestartete Aufgabe
-+       zu warten, will `panicProbate`, damit ein vergessenes `await` ein Fehler ist und kein
-+       stilles Warten.
-
 @ 0 9 0 102e2ee3ea51184f117b676c012b4e95
 +   entry #cleanup   das Schicksal eines unbeendeten Kindes, wenn seine Elternaufgabe abschließt
 +       Aufgerufen auf dem eigenen Strang des abschließenden Workers, bevor sein Promise erledigt
@@ -393,14 +311,6 @@ jiku 2 language
 +       `Reject` lässt das Original nach außen weiterlaufen, und `Escalate(other)` lässt einen
 +       Ersatz weiterlaufen; am Ende der Kette wird ein nicht angenommener Fehler auf dem Strang des
 +       Workers erneut geworfen und erreicht den Handler für nicht abgefangene Ausnahmen.
-
-@ 0 5 0 0b0f0a32465ca74502bedab20c42dbbb
-+   entry .Shared   eine `Probate`, die nur `Durable`-Capabilities einfängt
-+       `Probate^{caps.any.only[anticipation.Durable]}`: Was ein `Worker` behält, muss geteilt
-+       sein, da ein Worker ein geteilter `Monitor` ist, daher nimmt jede Signatur
-+       `(using Monitor^, Shared)` eine Nachlassregelung dieses Typs. Die reinen
-+       Nachlassregelungen von `probates` sind trivial konform; eine Nachlassregelung, die eine
-+       exklusive Ressource oder eine `Tactic` umschließt, kann keiner Aufgabe übergeben werden.
 
 @ 0 6 0 17d61049fa55a2cd0222452f14fc2f32
 + entry .Fulfillment   der Lebenszyklus eines Workers: initialisierend, aktiv, abgeschlossen, geliefert, gescheitert oder abgebrochen
@@ -420,18 +330,3 @@ jiku 2 language
 +       `daemon` muss eine im Geltungsbereich sein; `import soundness.*` bringt keine mit. Ein
 +       Daemon-Kind wird unter jeder Richtlinie abgebrochen; die Richtlinien unterscheiden sich bei
 +       gewöhnlichen Kindern.
-
-@ 0 4 0 1e2e48f44c22ce630f74713d287fe8c9
-+       Arbeit, die Zustand verändert, will `awaitProbate`, damit jedes Kind bis zu seinem Ende
-+       läuft; reine Arbeit kann `cancelProbate` nehmen und anhalten, wo immer sie gerade ist; und
-+       Code, dessen Design vorsieht, auf jede gestartete Aufgabe zu warten, will `panicProbate`,
-+       damit ein vergessenes `await` ein Fehler ist und kein stilles Warten.
-
-@ 0 7 0 0737c0aa15cd427a062a997935b06cfc
-+   entry .awaitProbate   die Elternaufgabe wartet vor dem Abschluss auf jedes unbeendete Kind
-+       Auf das Kind wird auf dem eigenen Strang des abschließenden Workers gewartet; das `await`
-+       der Elternaufgabe kehrt erst zurück, wenn jedes Kind zur Ruhe gekommen ist.
-+   entry .cancelProbate   die Elternaufgabe bricht jedes unbeendete Kind ab
-+       Das Kind wird unterbrochen, wo es pausiert, und hält an, wo es nachgibt; das Ergebnis der
-+       Elternaufgabe bleibt unberührt.
-+   entry .panicProbate   ein unbeendetes Kind ist eine Panic: _asynchronous child task did not complete_

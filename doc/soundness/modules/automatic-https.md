@@ -49,6 +49,7 @@ import internetAccess.online
 import logging.silentLogging
 import probates.awaitProbate
 import providers.javaBaseProvider
+import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 import strategies.throwUnsafely
 import textSanitizers.skipSanitizer
 import threads.virtualThreads
@@ -173,8 +174,10 @@ for a wildcard:
 
 ```scala fuel
 typecheck
+feature experimental.captureChecking
+substitute Acme.Account  Acme.Account^
 ##
-def wildcard(account: Acme.Account^): Unit =
+def wildcard(account: Acme.Account): Unit =
   val order = account.order(Nil, wildcards = List(host"verona.example"))
 
   account.authorizations(order).each: authorization =>

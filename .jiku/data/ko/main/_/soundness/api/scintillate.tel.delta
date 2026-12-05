@@ -1,17 +1,26 @@
 jiku 2 language
 
+@ 0 7 0 10411a257ce36e320b17ffdf7e4bde1e
++       `SocketServer(port, local, tls)`은 JDK의 `httpserver`와 독립적으로
++       `java.net.ServerSocket` 위에서 동작하는 HTTP 서버입니다. `port`는 묶을 포트이거나,
++       시스템이 고르는 빈 포트를 위한 `0`입니다. `local`(기본값 `true`)은 `localhost`만 묶고,
++       `false`는 모든 인터페이스를 묶습니다. `tls`은 `Optional[Tls]`이며,
++       있으면 TLS로 제공하면서 ALPN으로 `h2`와 그다음 `http/1.1`을 제안하므로, HTTP/2를 말하는
++       클라이언트는 핸드셰이크 중에 그것을 협상합니다. 예외를 던지는 핸들러를 응답으로 바꾸는
++       `WebserverErrorPage` given이 필요합니다.
+
 @ 0 4 0 09ee26e28c4b1a660ffc6ecac11f3665
 +       리스닝 소켓의 백로그는 1024입니다(커널이 이를 제한하며, 기본 macOS에서는 128, Linux에서는
 +       4096입니다). 한 연결 안의 실패는 `Httpd.Event.ConnectionFailed`로 기록되고 그 연결에
 +       국한되며, 서버는 계속 연결을 수락합니다.
 
-@ 0 20 0 0c61c84743e813b21de449739184d56b
+@ 0 20 0 1fc1f85943bb51061febae927e41cf54
 +   entry #port   생성 시 주어진 포트: 바인딩할 포트, 또는 아무 빈 포트를 뜻하는 `0`
 +       `#handle`이 반환하는 `Service`는 실제로 바인딩된 포트를 알려 주며, 서비스되는 모든
 +       `Http.Connection`도 마찬가지이므로, `0`으로 만든 서버도 여전히 주소를 지정할 수
 +       있습니다.
 +   entry #local   `localhost`에만 바인딩하는지(`true`, 기본값) 아니면 모든 인터페이스에 바인딩하는지
-+   entry #ssl   TLS로 서비스할 때 쓸 `SSLContext`, 또는 평문을 뜻하는 `Unset`
++   entry #tls   TLS로 서비스할 때 쓸 `Tls`, 또는 평문을 뜻하는 `Unset`
 +       TLS 서버는 ALPN으로 `h2`와 `http/1.1`을 제시하며, `h2`를 협상한 연결은 같은 핸들러와
 +       함께 HTTP/2 엔진이 구동합니다. `SSLSocket`은 셀렉터에 올라탈 수 없으므로, TLS 경로는
 +       스코프에 어떤 `Frontend`가 있든 항상 연결마다 가상 스레드 하나를 씁니다.

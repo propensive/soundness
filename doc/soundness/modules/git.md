@@ -212,11 +212,12 @@ are imported beside it, and speaks Git's wire protocol over them: here, over whi
 ```scala fuel
 typecheck
 ##
-import gitBackends.soundnessGit
-import gitTransports.{smartHttp, sshCommand}
-import httpBackends.javaNetHttp
+locally:
+  import gitBackends.soundnessGit
+  import gitTransports.{smartHttp, sshCommand}
+  import httpBackends.javaNetHttp
 
-val backend: Git.Backend = summon[Git.Backend]
+  val backend: Git.Backend = summon[Git.Backend]
 ```
 
 Signing is independent of the backend. A `Git.Signer` makes the signature which a commit or tag

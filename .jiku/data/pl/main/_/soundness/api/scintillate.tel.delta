@@ -1,11 +1,20 @@
 jiku 2 language
 
-@ 0 20 0 0c61c84743e813b21de449739184d56b
+@ 0 7 0 10411a257ce36e320b17ffdf7e4bde1e
++       `SocketServer(port, local, tls)` to serwer HTTP nad `java.net.ServerSocket`, niezależny od
++       `httpserver` z JDK. `port` to port do związania albo `0` dla wolnego portu wybranego przez
++       system; `local` (domyślnie `true`) wiąże tylko `localhost`, a `false` wiąże każdy
++       interfejs; `tls` to `Optional[Tls]`, który, gdy jest obecny, obsługuje
++       TLS i oferuje przez ALPN najpierw `h2`, potem `http/1.1`, więc klient mówiący HTTP/2
++       negocjuje go podczas uzgadniania. Wymaga givena `WebserverErrorPage`, który zamienia
++       handler rzucający wyjątek w odpowiedź.
+
+@ 0 20 0 1fc1f85943bb51061febae927e41cf54
 +   entry #port   port podany przy konstrukcji: ten do związania albo `0` dla dowolnego wolnego portu
 +       `Service` zwracany przez `#handle` podaje faktycznie związany port, podobnie jak każde
 +       obsługiwane `Http.Connection`, więc serwer zbudowany z `0` nadal jest adresowalny.
 +   entry #local   czy związany jest tylko `localhost` (`true`, domyślnie), czy każdy interfejs
-+   entry #ssl   `SSLContext` do obsługi TLS albo `Unset` dla tekstu jawnego
++   entry #tls   `Tls` do obsługi TLS albo `Unset` dla tekstu jawnego
 +       Serwer TLS oferuje przez ALPN `h2` i `http/1.1`; połączenie, które wynegocjuje `h2`, jest
 +       obsługiwane przez silnik HTTP/2, z tym samym handlerem. Ścieżka TLS zawsze używa jednego
 +       wątku wirtualnego na połączenie, niezależnie od `Frontend` w zasięgu, ponieważ
@@ -20,5 +29,3 @@ jiku 2 language
 +       `import frontends.reactiveFrontend` nadpisuje dla serwera w tekście jawnym: obsługuje go
 +       wtedy `Reactor` z pętlą selektora, a handler działa w wierszu na tej pętli. Serwer TLS
 +       ignoruje frontend i wybiera ścieżkę demona na połączenie.
-
-% 0 2 0 12a057ec165d82cc1ae32769efa4a20a

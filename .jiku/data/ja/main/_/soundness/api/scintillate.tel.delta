@@ -1,11 +1,19 @@
 jiku 2 language
 
-@ 0 20 0 0c61c84743e813b21de449739184d56b
+@ 0 7 0 10411a257ce36e320b17ffdf7e4bde1e
++       `SocketServer(port, local, tls)` は `java.net.ServerSocket` 上の HTTP サーバーであり、JDK の `httpserver` には依存しない。
++       `port` はバインドするポートで、`0` ならシステムが空いているポートを選ぶ。
++       `local`（デフォルトは `true`）は `localhost` だけをバインドし、`false` ならすべてのインターフェースをバインドする。
++       `tls` は `Optional[Tls]` であり、存在すれば TLS で提供し、ALPN で `h2`、次に `http/1.1` を提示する。
++       そのため HTTP/2 を話すクライアントは、ハンドシェイクの間にそれをネゴシエートする。
++       例外を投げたハンドラをレスポンスに変える `WebserverErrorPage` の given を必要とする。
+
+@ 0 20 0 1fc1f85943bb51061febae927e41cf54
 +   entry #port   構築時に与えたポート：バインドするポート、または任意の空きポートを表す `0`
 +       `#handle` が返す `Service` は、提供されるすべての `Http.Connection` と同様に、実際にバインドされたポートを報告する。
 +       そのため `0` で作ったサーバーにも接続できる。
 +   entry #local   `localhost` だけをバインドする（`true`、デフォルト）か、すべてのインターフェースをバインドするか
-+   entry #ssl   TLS の提供に使う `SSLContext`、または平文を表す `Unset`
++   entry #tls   TLS の提供に使う `Tls`、または平文を表す `Unset`
 +       TLS のサーバーは ALPN で `h2` と `http/1.1` を提示し、`h2` をネゴシエートした接続は、同じハンドラのまま HTTP/2 のエンジンが駆動する。
 +       `SSLSocket` はセレクターに乗れないので、TLS の経路は、スコープにどの `Frontend` があっても、常に接続ごとに一つの仮想スレッドを使う。
 +   entry #handle   選んだ `Frontend` の上で、すべてのリクエストをハンドラで提供する
@@ -16,5 +24,3 @@ jiku 2 language
 +       `Frontend` はコンパニオンがデフォルトで `Frontend.ThreadPerConnection` とし、平文のサーバーでは `import frontends.reactiveFrontend` がそれを上書きする。
 +       その場合はセレクターループの `Reactor` が提供し、ハンドラはループ上でインラインに実行される。
 +       TLS のサーバーはフロントエンドを無視し、接続ごとのデーモンの経路をとる。
-
-% 0 2 0 12a057ec165d82cc1ae32769efa4a20a

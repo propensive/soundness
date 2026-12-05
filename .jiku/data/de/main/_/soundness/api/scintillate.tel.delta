@@ -1,12 +1,22 @@
 jiku 2 language
 
-@ 0 20 0 0c61c84743e813b21de449739184d56b
+@ 0 7 0 10411a257ce36e320b17ffdf7e4bde1e
++       `SocketServer(port, local, tls)` ist ein HTTP-Server über einem `java.net.ServerSocket`,
++       unabhängig vom `httpserver` des JDK. `port` ist der zu bindende Port, oder `0` für einen
++       freien Port, den das System wählt; `local` (Vorgabe `true`) bindet nur `localhost`, und
++       `false` bindet jede Schnittstelle; `tls` ist ein `Optional[Tls]`,
++       das, wenn vorhanden, TLS bereitstellt und per ALPN `h2` und dann `http/1.1` anbietet,
++       sodass ein Client, der HTTP/2 spricht, es während des Handshakes aushandelt. Er benötigt
++       ein `WebserverErrorPage`-Given, das einen Handler, der eine Ausnahme wirft, in eine
++       Response verwandelt.
+
+@ 0 20 0 1fc1f85943bb51061febae927e41cf54
 +   entry #port   der bei der Konstruktion angegebene Port: der zu bindende, oder `0` für einen beliebigen freien Port
 +       Der von `#handle` zurückgegebene `Service` meldet den tatsächlich gebundenen Port, ebenso
 +       wie jede bediente `Http.Connection`, sodass ein mit `0` gebauter Server trotzdem
 +       adressierbar ist.
 +   entry #local   ob nur `localhost` gebunden wird (`true`, die Vorgabe) oder jede Schnittstelle
-+   entry #ssl   der `SSLContext`, mit dem TLS bereitgestellt wird, oder `Unset` für Klartext
++   entry #tls   der `Tls`, mit dem TLS bereitgestellt wird, oder `Unset` für Klartext
 +       Ein TLS-Server bietet per ALPN `h2` und `http/1.1` an; eine Verbindung, die `h2`
 +       aushandelt, wird von der HTTP/2-Engine mit demselben Handler betrieben. Der TLS-Pfad
 +       verwendet immer einen virtuellen Thread pro Verbindung, egal welches `Frontend` im
@@ -23,5 +33,3 @@ jiku 2 language
 +       `import frontends.reactiveFrontend` für einen Klartext-Server überschreibt: Dann bedient
 +       ihn der Selektor-Schleifen-`Reactor`, wobei der Handler inline auf der Schleife läuft. Ein
 +       TLS-Server ignoriert das Frontend und nimmt den Pfad mit einem Daemon pro Verbindung.
-
-% 0 2 0 12a057ec165d82cc1ae32769efa4a20a

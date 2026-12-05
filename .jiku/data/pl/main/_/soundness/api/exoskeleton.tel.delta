@@ -14,3 +14,17 @@ jiku 2 language
 +     entry #invocation   rozpoznaje żądania `{completions}` i `{admin}`, a w przeciwnym razie buduje `Invocation`
 +     entry #process   wypisuje sugestie `Completion` albo uruchamia `Invocation` i przejmuje jego status wyjścia
 +     entry #help   drzewo `Help` ciała, zbudowane przez `helpTree`
+
+@ 0 11 0 137742b11bb9eda10a2b242f3aaeb05c
++         Rzucany przez `Flag#require` i `Flag#validate` tylko wtedy, gdy w zasięgu jest
++         `Effectful` – wewnątrz bloku `execute` albo gdziekolwiek pod
++         `executives.directExecutive` – gdzie strażnik wymagań już zadziałał; propaguje się do
++         `Backstop` wykonawcy. W prologu żadne z wywołań nie zawodzi: każde zapisuje usterkę na
++         `Cli`, a `execute` zgłasza razem wszystkie brakujące lub niepoprawne flagi ze statusem
++         wyjścia 2.
++     entry #flag   flaga, której brakowało lub która była niepoprawna
++     entry #reason   `Missing` albo `Invalid(detail)` z tym, co zgłosił dekoder
++     entry .Reason   dlaczego flaga zawiodła
++       detail
++           `Missing`: flaga była wymagana, ale jej nie było: _the required flag `--name` was not specified_
++       entry .Invalid   operandu flagi nie udało się zdekodować: _the value of `--name` is not valid: `detail`_

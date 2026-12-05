@@ -1,5 +1,20 @@
 jiku 2 language
 
+@ 0 8 0 14c16b82a01a029a1b96d427163b5207
++   detail
++       `SocketServer(port, local, tls)` est un serveur HTTP sur un `java.net.ServerSocket`,
++       indépendant du `httpserver` du JDK. `port` est le port à attacher, ou `0` pour un port libre
++       choisi par le système ; `local` (par défaut `true`) n'attache que `localhost`, et `false`
++       attache toutes les interfaces ; `tls` est un `Optional[Tls]` qui, s'il
++       est présent, sert du TLS et propose `h2` puis `http/1.1` par ALPN, de sorte qu'un client qui
++       parle HTTP/2 le négocie pendant la poignée de main. Il nécessite un given
++       `WebserverErrorPage`, qui transforme un gestionnaire qui lève une exception en réponse.
+
+@ 0 1 0 06b42ffe5a9022290ee074d7b44f6c51
++   entry #tls
++     info
++         le `Tls` avec lequel servir du TLS, ou `Unset` pour du clair
+
 @ 0 10 0 0da31243d6650de7190f16d18cc14783
 +     detail
 +         Attache le port et renvoie un `Service^` qui arrête le serveur lorsqu'il est annulé. Le
@@ -12,7 +27,3 @@ jiku 2 language
 +         `import frontends.reactiveFrontend` remplace pour un serveur en clair : le `Reactor` à
 +         boucle de sélecteur le sert alors, le gestionnaire s'exécutant directement sur la boucle.
 +         Un serveur TLS ignore le frontend et prend la voie du démon par connexion.
-
-@ 0 2 0 12a057ec165d82cc1ae32769efa4a20a
-+         def main(tls: Tls): Unit = supervise:
-+           SocketServer(8443, tls = tls).handleSession: session ?=>

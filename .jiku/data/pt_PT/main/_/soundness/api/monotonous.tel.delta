@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 0a1f743489b43dfe06d77854d2a3a221
++   entry .apply        `Alphabet("…", padding)`: um alfabeto a partir de um literal de string, com tamanho e caracteres verificados em tempo de compilação

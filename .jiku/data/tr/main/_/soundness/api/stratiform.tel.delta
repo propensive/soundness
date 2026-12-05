@@ -502,6 +502,17 @@ jiku 2 language
 +     entry #move   bir konumdaki kaydı başka bir konuma taşır
 +   entry .Cell   bir `Ratel.Provider` kaydının üzerine kurulduğu ve üyelerinin okunduğu şey
 
+@ 0 9 0 1a4b10f4138cdcb80e95f36dc6a6ca34
++         Bir yapının satırı, bir skalerin metni, bir bayrağın kaç kez geçtiği ya da hiçbir şey.
++         Sağlayıcının `Origin` değeridir ve skalerlerinden biri için bir `Intensional` örneğinin
++         okuduğu şeydir.
++
++         `Absent`: bulunmayan bir üye
++     entry .Struct   bir yapı, satırı olarak
++     entry .Value   bir skaler, kodeğinin verdiği metin olarak
++     entry .Flag   bir bayrak, kaç kez geçtiği olarak
++   entry .Table   yinelenebilir bir yapının kayıtları, bir `Ratel.Provider` onları türlendirdiği biçimde
+
 @ 0 19 0 12ca2faa71ef1d261ad3c5143634046d
 +         `↯/s.118.11` hatası: _the RaTEL image cannot be used because `reason`_. `Ratel.Error.Reason`,
 +         durumlarını, hatanın bolt kodunun taşıdığı RaTEL belirtiminin `↯/t.5` koduna göre 1'den 30'a kadar

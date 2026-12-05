@@ -286,12 +286,13 @@ jiku 2 language
 +         intégrés.
 
 @ 0 10 0 06f4b71cdf7e78bc19814d005a2337aa
-+         `seal(to)` et `repack(to, slack)` écrivent la nouvelle image dans `to`, n'importe quelle valeur
-+         `Viewable` qui peut être tenue — un chemin, ou un `Holding` —, à partir des lignes de cette image,
-+         sans constituer ni le document ni la nouvelle image sur le tas. Les octets sont ceux que
-+         donnent `seal()` et `repack(slack)`. Ce qui doit être conservé entre-temps l'est, à côté d'un fichier,
-+         dans des fichiers qui sont supprimés ensuite. Une cible qui ne peut pas être modifiée est refusée
-+         avec `Unwritable`.
++       detail
++           `seal(to)` et `repack(to, slack)` écrivent la nouvelle image dans `to`, n'importe quelle valeur
++           `Viewable` qui peut être tenue — un chemin, ou un `Holding` —, à partir des lignes de cette image,
++           sans constituer ni le document ni la nouvelle image sur le tas. Les octets sont ceux que
++           donnent `seal()` et `repack(slack)`. Ce qui doit être conservé entre-temps l'est, à côté d'un fichier,
++           dans des fichiers qui sont supprimés ensuite. Une cible qui ne peut pas être modifiée est refusée
++           avec `Unwritable`.
 +     entry #renumber   comme `repack(to, slack)`, en donnant à un bloc la correspondance entre les lignes de cette image et celles de la nouvelle
 +     entry #committed   la fin de l'espace que l'image a alloué, qui est la longueur d'une image scellée
 +     entry #garbage   le nombre d'octets en deçà de la longueur allouée que rien n'utilise, et qu'un réempaquetage récupère
@@ -312,6 +313,9 @@ jiku 2 language
 +   entry .Renumbering   où se trouvent les lignes d'une image dans l'image dans laquelle elle a été réempaquetée
 +       Appliqué à une ligne de l'ancienne image, dans un bloc où la nouvelle image est ouverte, il donne
 +       la ligne qu'y a le même enregistrement, ou `Unset` pour un enregistrement que le document n'a pas atteint.
+
+@ 0 1 0 0a37972d169bd24212a9471afe1004fe
++         `Absent` : un membre qui n'est pas présent
 
 @ 0 20 0 079ca794b58522ea0526702f22f9541b
 +     detail

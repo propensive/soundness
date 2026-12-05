@@ -1,5 +1,8 @@
 jiku 2 language
 
+@ 0 1 0 0d12f61c13f3f4761e8e23d0695090a5
++ info   anotasi statis yang dibaca kembali sebagai instans typeclass, dan field yang dijangkau lewat nama, semuanya di-resolve saat kompilasi
+
 @ 0 5 0 0d606f679e64564304757007715b3883
 +     Pustaka ini juga mendefinisikan `@name`, anotasi yang dihormati setiap format serialisasi
 +     Soundness untuk mengganti nama sebuah field atau varian dalam bentuk transmisi, beserta

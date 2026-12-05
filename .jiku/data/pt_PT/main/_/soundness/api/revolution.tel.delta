@@ -6,12 +6,12 @@ jiku 2 language
 @ 0 1 0 0a7afd9210acad7e09a64035a8376a2e
 +   entry .apply   cria uma versão a partir das suas partes, lançando `Semver.Error` se um número for negativo ou um identificador não for válido
 
-@ 0 5 0 085d33493661fe9213fde4f6c61be7cd
+@ 0 5 0 0df5e29298e716770fa77cc27d477db7
 +         `1.2.3-0123`), `InvalidCharacter` (_an identifier contained a character outside
 +         `[0-9A-Za-z-]`_) e `Negative` (_a version number or a numeric identifier was negative_,
 +         como em `Semver(-1, 0, 0)`). Lançado por `Semver.decodable` e por `Semver(…)`; um literal
 +         `v"…"` relata os mesmos problemas como um erro de compilação.
-+     entry .Reason   por que o texto não é uma versão semântica: formato inválido, um identificador vazio, um zero à esquerda, um carácter inválido ou um número negativo
++     entry .Reason   por que o texto não é uma versão semântica: formato inválido, identificador vazio, zero à esquerda, carácter inválido ou número negativo
 
 @ 0 1 0 1cb47d9a03aa3ad11343dc14853d320a
 +   entry .Attribute   um atributo de manifesto, nomeado pelo tipo literal da sua chave e pelo tipo do seu valor

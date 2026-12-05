@@ -909,14 +909,15 @@ jiku 2 language
 +     entry #move   한 위치의 레코드를 다른 위치로 옮김
 +   entry .Cell   `Ratel.Provider`의 레코드가 그 위에 만들어지는 것이자, 그 멤버들이 읽히는 출처
 
-@ 0 8 0 1325417c47a9adaf0580e79678dd6827
+@ 0 9 0 1a4b10f4138cdcb80e95f36dc6a6ca34
 +         구조체의 행, 스칼라의 텍스트, 플래그가 나타나는 횟수, 또는 아무것도 아닌 것입니다.
 +         프로바이더의 `Origin`이며, 그 스칼라 중 하나에 대한 `Intensional` 인스턴스가 읽는
 +         것입니다.
++
++         `Absent`: 거기에 없는 멤버
 +     entry .Struct   구조체, 그 행으로
 +     entry .Value   스칼라, 그 코덱이 내주는 텍스트로
 +     entry .Flag   플래그, 나타나는 횟수로
-+     entry .Absent   거기에 없는 멤버
 +   entry .Table   `Ratel.Provider`가 타입을 부여하는, 반복 가능한 구조체의 레코드들
 
 @ 0 11 0 0b87bf522e1cd2681da6b5d19f5fca0c

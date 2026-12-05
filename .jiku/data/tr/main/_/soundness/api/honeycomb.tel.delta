@@ -436,6 +436,14 @@ jiku 2 language
 +   entry .nowrap   `<td>` ve `<th>` üzerinde `nowrap`: bir `Presence`
 +   entry #doctype   genel tanımlayıcısı ve gevşek DTD'nin URL'siyle HTML 4.01 Transitional doctype'ı
 
+@ 0 6 0 0f8b06ef3c8cd818076377182a4e07e0
++       "http://www.w3.org/TR/html4/loose.dtd">`; bu lehçe altında yüklenen ya da oluşturulan bir `Document[Html]` bunu
++       taşır.
++   entry #Heading   `<h1>` ile `<h6>` arası
++   entry #Phrase   HTML 4 ifade öğeleri: `<em>`, `<strong>`, `<dfn>`, `<code>`, `<samp>`, `<kbd>`, `<var>`, `<cite>`, `<abbr>` ve `<acronym>`
++   entry #FontStyle   HTML 4 yazı stili öğeleri: `<tt>`, `<i>`, `<b>`, `<u>`, `<s>`, `<strike>`, `<big>` ve `<small>`
++   entry #Special   HTML 4 özel satır içi öğeleri: bağlantılar, görüntüler, nesneler, yazı tipleri, satır sonları, betikler, haritalar, alıntılar ve diğerleri
+
 @ 0 71 0 168b5f3e8e5e7fb9120c94ea5c5da44a
 +   entry #Flow   akış içeriği kategorisi: `#Block` ya da `#Inline`
 +       Gövde içeriğinin bir parçası için tür: `Html of Flow`.

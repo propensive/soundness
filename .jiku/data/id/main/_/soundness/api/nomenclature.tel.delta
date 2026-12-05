@@ -25,7 +25,7 @@ jiku 2 language
 +     diinstansiasi: ia hanyalah deskripsi pada tingkat tipe.
 
 @ 0 5 0 09cc3cf5ec22f98f1c7040507bab69b9
-+ entry .MustNotBeReserved   aturan bahwa sebuah nama bukan nama yang dicadangkan, dalam huruf besar atau kecil apa pun dan dengan satu ekstensi apa pun: `MustNotBeReserved["AUX"]`
++ entry .MustNotBeReserved   aturan bahwa nama bukan nama yang dicadangkan, apa pun besar-kecil hurufnya dan apa pun ekstensinya: `MustNotBeReserved["AUX"]`
 +     _must not be AUX, with or without an extension, since that name is reserved_. Aturan ini
 +     menolak `AUX`, `aux`, dan `Aux.txt`, serta menerima `AUX.tar.gz` dan `AUXILIARY`. Plane
 +     `Windows` milik galilei memakainya untuk setiap nama perangkat, sehingga sebuah galat menamai

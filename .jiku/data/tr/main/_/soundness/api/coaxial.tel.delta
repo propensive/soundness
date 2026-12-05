@@ -83,6 +83,17 @@ jiku 2 language
 +         Akış tek bir datagram olarak memoize edilir; bu yüzden tek bir datagrama sığmalıdır.
 +   entry .Event   bir soketin günlüğe yazdıkları: dinleme, bağlanma ve kapanma; her biri `Log.Network` etiketli
 
+@ 0 9 0 0f17e4e2a408c88900cff9e340b1fc0c
++           Süresi dolan bir datagram soketi alımı `Socket.Error(Timeout)` bildirir; `ask`
++           `coaxial.dns` içinde, kapsamda hiçbiri yoksa beş saniyelik bir tane ekler. Seçilebilir bir kanal için
++           anlamlı değildir, orada atlanır. `socketOptions.timeout(ms)` ile oluşturulur.
++       entry #milliseconds   bekleme süresi
++     entry .NoDelay   `TCP_NODELAY`: küçük yazmaları Nagle algoritmasını beklemeden hemen gönderir; TCP
++         Given'ı `socketOptions.noDelaySocketOption`'dır.
++     entry .KeepAlive   `SO_KEEPALIVE`: ölü bir karşı tarafın fark edilmesi için boştaki bir bağlantıyı yoklar; TCP
++         Given'ı `socketOptions.keepAliveSocketOption`'dır.
++     entry .Linger   `SO_LINGER`: `close`'un gönderilmemiş veriyi boşaltmak için kaç saniye engellediği, ya da kapatmak için `Unset`; TCP ve domain
+
 @ 0 3 0 1f4c1b05e7e3894e16ded4da6c0483a2
 +           `socketOptions.linger(seconds)` ile oluşturulur.
 +       entry #seconds   bekleme aralığı ya da varsayılan davranış için `Unset`
@@ -129,6 +140,24 @@ jiku 2 language
 +       bağlanılabilir.
 +   entry #connect   bağlantıyı açar; bir arayüz verildiğinde yerel tarafı ona bağlar
 
+@ 0 16 0 16e15c85ccf14a4e00013adc48012292
++         `subscribe`'ın bloğuna bir bağlam değeri olarak ödünç verdiği ve bir işleyicinin istek/yanıt
++         biçiminin dışında göndermek için ulaşabildiği şey: katılırken bir duyuru, ayrılırken
++         bir veda, alınan değil görülen bir şeye bir yanıt.
++     entry #send   tüm gruba `send(data)`; tek bir üyeye `send(data, destination, port)`
++         Her ikisi de başarısızlıkta `Socket.Error(Transmit)` bildirir.
++   entry .subscribable   her `Multicast` (ya da literal portuyla inceltilmiş türü), kapsamdaki `Socket.Backend` ve `Every[Socket.Option.Udp]` ile `is Subscribable` olur
++       `.interfaces`'ın seçtiği arayüzlerde `Socket.Backend#joinMulticast` aracılığıyla katılır.
++   entry .bindable   `Subscribable`'dan türetilen `Multicast is Bindable`: bir grup üzerinde `listen`
++       Yalnızca yanıt veren bir üye için: işleyici `Packet => Multicast.Reply`'dır ve
++       `listen`'in ödüncü gönderim içermeyen bir `Socket.Service`'tir. Gönderimli ödünç `subscribe`'dır.
++   entry .interfaces   bir aboneliğin katıldığı arayüzler: bir MAC adresine sahip olan ya da uygun olanların hepsi
++       `Unset` ile, açık ve çok noktaya yayın yetenekli, geri döngü dışındaki her arayüz;
++       geri döngü Linux'ta çok noktaya yayın taşıyamaz (bir programın kendi datagramları bunun yerine
++       `Socket.Option.MulticastLoop` aracılığıyla geri gelir); bir `MacAddress` ile, ona sahip olan arayüz.
++   entry #group   grubun IPv4 ya da IPv6 adresi
++   entry #port   grubun UDP portu
+
 @ 0 16 0 1c2501c557c4314315991895cd023cdf
 +   entry .javaBaseSockets   `java.net` ve `java.nio.channels` üzerinde JVM arka ucu; `coaxial.jvm` içinde
 +       TCP, UDP, çok noktaya yayın ve Unix-domain soketleri. Her tanıtıcı, rolünün ihtiyaç duyduğu Java
@@ -155,6 +184,24 @@ jiku 2 language
 +       `Dns.Error(Mismatch(id))` bildirilir. `endpoint.ask(name, rtype = Dns.Type.A)`
 +       yaygın soruyu sorar — `name` için `rtype` kayıtlarını, özyineleme istenerek,
 +       yeni rastgele bir kimlikle — ve yanıtlayan `Dns.Record`'ları döndürür.
+
+@ 0 16 0 122792cb0af5bc26024ee2f888192cfc
++   entry .strict   varsayılan given: `TlsAcceptance()` — platform sürümleri, katı güven, yumuşak başarısızlıklı iptal denetimi
++   entry .materialize   bir kabul politikasının karşılık geldiği JSSE `SSLContext` ve `SSLParameters`
++       Bir `acceptance.materialize()` genişletmesi: bağlam (anahtarsız katı bir kabul için platformunki,
++       aksi hâlde sarmalayan güven yöneticisini içeren bir bağlam) ve sürümlerin ve uç nokta tanımlama
++       algoritmasının ayarlandığı parametreler. Bunları alan JDK API'leri
++       için.
++   entry .tls   bir kabul politikasını `SecureEndpoint` için bir `Tls` olarak sunar; isteğe bağlı olarak ALPN protokolleri önerir
++       Bir `acceptance.tls(protocols = Nil)` genişletmesi: somutlaştırılmış bağlam, kabul politikasının
++       ana makine adı ayarından `verify`, sürümler ve verilen ALPN protokolleri. Anahtar
++       malzemesi yoktur: karşı tarafa kimlik doğrulaması yapılmaz.
++   entry .keyed   bir anahtar deposunun anahtar malzemesini bir kabul politikasının güveniyle sunar; bir sunucu ya da kimliğini doğrulatan bir istemci için
++       Bir `acceptance.keyed(keystore, password, protocols = Nil, mutual = false)` genişletmesi.
++       Karşılıklı kimlik doğrulamalı bir bağlantının her ucunun ihtiyaç duyduğu şey; çünkü tek başına `Tls.keyed`
++       platformun çapalarına güvenir, tek başına `.tls` ise hiçbir sertifika sunmaz. `mutual` ile,
++       sonuçla bağlanan bir `SecurePort` her istemciden bir sertifika ister ve bu kabul politikası onu
++       değerlendirir — sabitlenmiş bir politika tam olarak sabitlenen istemciyi kabul eder.
 
 @ 0 19 0 0c67417b2d8a763b19a5397f175443e3
 +         `TlsAcceptance#versions` izin verilecek sürümleri listeler. `Tls10` ya da `Tls11`'e izin vermek tek başına

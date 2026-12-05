@@ -991,6 +991,17 @@ jiku 2 language
 +     entry #move   memindahkan rekaman pada satu posisi ke posisi lain
 +   entry .Cell   bahan pembentuk rekaman `Ratel.Provider`, dan sumber pembacaan anggota-anggotanya
 
+@ 0 9 0 1a4b10f4138cdcb80e95f36dc6a6ca34
++         Baris sebuah struct, teks sebuah skalar, berapa kali sebuah flag muncul, atau tidak ada
++         apa-apa. Ini adalah `Origin` dari penyedia, dan apa yang dibaca oleh instans
++         `Intensional` untuk salah satu skalarnya.
++
++         `Absent`: anggota yang tidak ada
++     entry .Struct   sebuah struct, sebagai barisnya
++     entry .Value   sebuah skalar, sebagai teks yang diberikan codec-nya
++     entry .Flag   sebuah flag, sebagai jumlah kemunculannya
++   entry .Table   rekaman-rekaman dari struct yang dapat berulang, sebagaimana `Ratel.Provider` memberinya tipe
+
 @ 0 19 0 12ca2faa71ef1d261ad3c5143634046d
 +         Galat `↯/s.118.11`: _the RaTEL image cannot be used because `reason`_. `Ratel.Error.Reason`
 +         menomori case-nya dari 1 sampai 30 menurut kode `↯/t.5` spesifikasi RaTEL, yang dibawa
@@ -1011,6 +1022,11 @@ jiku 2 language
 +         `↯/t.5.29` dimunculkan saat image dibuka; sisanya oleh akses yang menjumpainya, atau
 +         oleh `verify`. `CodecNoncanonical` hanya dimunculkan oleh pembaca yang dibuka dengan
 +         `Ratel.Flag.Canonical`, dan `NonzeroPadding` hanya oleh `verify`.
+
+@ 0 3 0 11934fe7d1436cd111b3ee05fe22b1da
++ entry .width   `@width(bytes)`: menjanjikan bahwa tiap nilai field skalar yang dikodekan berukuran sekian byte, sehingga RaTEL menyimpannya di rekamannya
++     Nilai dengan panjang lain ditolak saat ditulis. Lebar tanpa pengodean, atau dengan
++     `@intern`, tidak dapat dikompilasi.
 
 @ 0 13 0 0c3250c93bbc8a280a78ad83df6b128b
 +   entry #count   hitungan anak yang membuka sebuah body struct

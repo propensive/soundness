@@ -72,3 +72,16 @@ jiku 2 language
 +       satu langkah (dekompresor) harus menimpanya: `0` yang pertama dianggap sebagai akhir
 +       stream.
 +   entry #close   melepaskan sumber daya duct, setelah pipeline selesai menggunakannya
+
+@ 0 11 0 0dd3de458555885d0a28649aefc16776
++   entry #width   jumlah slot cincin: semburan terbesar yang dapat dipindahkan oleh `drain`
++   entry #size   perkiraan keterisian, untuk perhitungan permintaan yang bersifat anjuran; tidak pernah untuk sinkronisasi
++   entry #free   perkiraan jumlah slot yang kosong
++   entry #offer   sisi produsen: berputar lalu parkir sampai sebuah slot kosong, kecuali konsumen sudah menutup, dan dalam hal itu item dibuang
++   entry #finish   sisi produsen: tidak akan ada lagi item yang ditawarkan; idempoten
++   entry #drain   sisi konsumen: mengambil alih tiap item yang di-buffer ke array milik pemanggil dalam satu langkah, memblokir sampai ada satu item
++       Mengembalikan jumlah yang dipindahkan: nol hanya setelah produsen selesai dan cincin sudah
++       terkuras. Satu publikasi `head` dan satu unpark produsen per semburan, sedangkan loop
++       `take` membayar masing-masing satu per item.
++   entry #take   sisi konsumen: item berikutnya, atau `null` setelah produsen selesai dan cincin terkuras
++   entry #close   sisi konsumen: berhenti menerima, menguras item yang di-buffer (melepaskan produsen yang sedang parkir) dan membuang tawaran berikutnya

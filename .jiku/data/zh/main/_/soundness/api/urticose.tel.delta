@@ -98,3 +98,19 @@ jiku 2 language
 +       在作为类路径资源捆绑的服务名称表中查找名称（若缺少该资源，则从 IANA 获取），针对所请求的传输协议。
 +   entry .ip   `ip"…"` 背后的宏
 +   entry .mac   `mac"…"` 背后的宏
+
+@ 0 8 0 18259b673d1e8d1f1f970e4988c459cb
++       不供直接使用。
++       `refined` 是宏：它在编译时用占位替换检查字面量，并拼接一段使用真实值的运行时解析，其类型为字面量所指明的方案。
++       `Runtime` 包含被拼接代码调用的方法，`UrlInterpolatorError` 是替换值使 URL 无效时它们抛出的异常。
++   entry .UrlInterpolatorError   在运行时替换使 URL 无效时抛出
++     entry #detail   消息
++   entry .Runtime   `url"…"` 字面量的代码为每个替换值调用的内容
+
+@ 0 6 0 05047707952014c6013c109e306404ff
++         不供直接使用：`url"…"` 的拼接代码调用的方法。
++     entry .text   被替换的 `Url.Fragment` 的文本
++     entry .host   将替换的文本读取为 `Host`
++     entry .ipv6   将替换的文本读取为 IPv6 `Host`
++     entry .port   将被替换的 `Url.Fragment` 或其文本读取为端口
++   entry .refined   `url"…"` 背后的宏

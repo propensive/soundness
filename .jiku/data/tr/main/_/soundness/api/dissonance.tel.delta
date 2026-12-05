@@ -1,5 +1,8 @@
 jiku 2 language
 
+@ 0 1 0 05772917a1ce118015eec2e617a18b5c
++ info   diziler arasındaki en küçük düzenleme betikleri: uygulanan, ters çevrilen, hizalanan, serileştirilen ve yeniden taslaklanan değerler
+
 @ 0 19 0 0a7a5b8043edd4f4133e031f0cd3abf8
 +         Hata `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_. Bildirildiği yer:
 +         `Diff.aggregable` (`read[Diff[Text]]`); aralıkları sayı olmayan ya da hiç komut olmayan

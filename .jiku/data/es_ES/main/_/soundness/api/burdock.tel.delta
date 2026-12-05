@@ -9,5 +9,17 @@ jiku 2 language
 +     actualización vuelve a descargar todos los requisitos, y el directorio antiguo puede
 +     borrarse.
 
+@ 0 10 0 017d15d877dafc3a18c4c9f8ed5464e9
++         Lo lanzan `Repackager.repackage` y `Repackager.partition`: sin manifiesto, sin
++         `Main-Class`, sin recurso META-INF/burdock.deps, una dependencia ni publicada ni en
++         caché, o un fallo del sistema de ficheros, de un flujo, de un archivo o de concurrencia.
++     entry #detail   qué salió mal
++   entry .BurdockMain   el atributo de manifiesto `Burdock-Main`: el punto de entrada propio de la aplicación
++   entry .BurdockRequire   el atributo de manifiesto `Burdock-Require`: las dependencias externalizadas
++   entry .BurdockVerbosity   el atributo de manifiesto `Burdock-Verbosity`: cuánto imprime el arranque
++       Uno de `silent`, `error` (el predeterminado), `info` o `debug`; el reempaquetador escribe
++       `silent`. Cualquier otro valor detiene el arranque con el estado de salida 2.
++   entry .burdockRequire   escribe `Burdock-Require` como elementos `<sha256>:<url>` separados por espacios
+
 @ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
 + entry .ProgressBar   la barra de progreso del reempaquetador: un medidor de cuarenta celdas en colores de brasa

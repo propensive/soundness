@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 1 0 0 05379442125b483c0fa7601737add2cc
++ substitute Array[Byte]  Array[Byte]^
+
+@ 0 1 0 134581353469331104821b098241354a
++     def store(value: Rgb, target: Array[Byte], offset: Int): Unit =

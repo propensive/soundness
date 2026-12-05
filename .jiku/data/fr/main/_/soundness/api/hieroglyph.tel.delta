@@ -93,6 +93,13 @@ jiku 2 language
 +       `Charset.Error` par sa tactique sous `strictSanitizer` ou `accrueSanitizer`. La surcharge
 +       à deux paramètres `decoded(bytes, omit)` est identique à `decoded(bytes)`.
 
+@ 0 4 0 102f7824b0dc79da0d80d6bc22e16421
++   entry .smallCaps   un texte dont les lettres ASCII minuscules sont remplacées par des petites capitales
++       `a`–`z` deviennent `ᴀ`–`ᴢ` (avec `ꜰ` pour `f`, `ǫ` pour `q`, et `s` et `x`, qui n'ont pas
++       de forme en petite capitale, laissés tels quels) ; tout autre caractère est inchangé.
++       Utilisé par `communication.unicodeCharNamesCommunicable` pour composer le nom d'un
++       caractère.
+
 @ 0 1 0 1142cc94e0514b4408fe48d04f83aa02
 +   entry .Category
 +     info

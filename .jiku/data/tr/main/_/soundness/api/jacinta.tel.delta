@@ -1,5 +1,8 @@
 jiku 2 language
 
+@ 0 1 0 0bea5823ded45c690e110e06b4e7fcef
++ info   türlü, değişmez bir değer olarak JSON: ayrıştırılır, kurulur, gezilir, Scala türlerine ve geri dönüştürülür, akış olarak yazılır
+
 @ 0 1 0 16e78ae7910b1ec00f62327c0d355aa1
 +     Kütüphane beş kaynak kümesine ayrılır:
 

@@ -26,7 +26,7 @@ jiku 2 language
 +         `[0-9A-Za-z-]`_) e `Negative` (_a version number or a numeric identifier was negative_,
 +         como em `Semver(-1, 0, 0)`). Lançado por `Semver.decodable` e por `Semver(…)`; um literal
 +         `v"…"` relata os mesmos problemas como um erro de compilação.
-+     entry .Reason   por que o texto não é uma versão semântica: formato inválido, um identificador vazio, um zero à esquerda, um caractere inválido ou um número negativo
++     entry .Reason   por que o texto não é uma versão semântica: formato inválido, identificador vazio, zero à esquerda, caractere inválido ou número negativo
 
 % 0 1 0 1a90dce8b2e40cc31d979260e43072cf
 

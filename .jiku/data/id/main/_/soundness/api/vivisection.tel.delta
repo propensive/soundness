@@ -1,5 +1,8 @@
 jiku 2 language
 
+@ 0 1 0 16a25bf9650735761297d2899bee08bd
++ info   debugger JVM lewat jaringan: meluncurkan atau melampirkan, berhenti, melangkah, memeriksa, mengevaluasi; protokolnya sebagai nilai bertipe
+
 @ 0 7 0 19d8dab19c1fc0bd16439680aeaacc9a
 +     Protokol di bawahnya dimodelkan sebagai nilai. Setiap identifier yang diberikan VM adalah
 +     sebuah `Jdwp.Ref` yang ditandai menurut jenisnya — `ThreadId`, `FrameId`, `MethodId`,
@@ -432,7 +435,7 @@ jiku 2 language
 +     entry #slotValues   `StackFrame.GetValues` (16, 1): nilai-nilai slot sebuah frame, masing-masing diminta dengan tag tipenya
 +     entry #setSlotValues   `StackFrame.SetValues` (16, 2): menulis slot-slot sebuah frame
 +     entry #thisObject   `StackFrame.ThisObject` (16, 3): `this` milik sebuah frame, objek null dalam frame statis atau native
-+     entry #popFrames   `StackFrame.PopFrames` (16, 4): membuang frame-frame sampai dengan satu frame tertentu, sehingga melanjutkan akan mengeksekusi ulang pemanggilannya
++     entry #popFrames   `StackFrame.PopFrames` (16, 4): membuang frame sampai dengan satu frame tertentu, sehingga melanjutkan akan mengeksekusi ulang pemanggilannya
 +         Membutuhkan `canPopFrames` dan thread yang ditangguhkan oleh sebuah peristiwa.
 +     entry .Reply   hasil sebuah perintah: `Ok(data)` dengan payload-nya, atau `Failed(code)` dengan kode galat dari VM
 +         Tipe tersendiri alih-alih `Either`, sehingga kanal balasan tidak membawa payload bertipe

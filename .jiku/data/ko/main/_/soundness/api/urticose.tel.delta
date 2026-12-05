@@ -324,3 +324,21 @@ jiku 2 language
 +       IANA에서 가져와) 이름을 조회합니다.
 +   entry .ip   `ip"…"` 뒤의 매크로
 +   entry .mac   `mac"…"` 뒤의 매크로
+
+@ 0 8 0 18259b673d1e8d1f1f970e4988c459cb
++       직접 사용하기 위한 것이 아닙니다. `refined`가 매크로입니다. 이는 컴파일 타임에 자리표시자
++       치환으로 리터럴을 검사하고, 실제 값으로 하는 런타임 파싱을 리터럴이 지정하는 스킴으로
++       타입을 정해 스플라이스합니다. `Runtime`은 스플라이스된 코드가 호출하는 메서드들을
++       담고 있고, `UrlInterpolatorError`는 치환된 값이 URL을 유효하지 않게 만들 때 그것들이
++       던지는 것입니다.
++   entry .UrlInterpolatorError   런타임 치환이 URL을 유효하지 않게 만들 때 던져짐
++     entry #detail   메시지
++   entry .Runtime   `url"…"` 리터럴의 코드가 치환된 값마다 호출하는 것
+
+@ 0 6 0 05047707952014c6013c109e306404ff
++         직접 사용하기 위한 것이 아닙니다. `url"…"`의 스플라이스된 코드가 호출하는 메서드들입니다.
++     entry .text   치환된 `Url.Fragment`의 텍스트
++     entry .host   치환된 텍스트를 `Host`로 읽음
++     entry .ipv6   치환된 텍스트를 IPv6 `Host`로 읽음
++     entry .port   치환된 `Url.Fragment` 또는 그 텍스트를 포트로 읽음
++   entry .refined   `url"…"` 뒤의 매크로

@@ -3703,10 +3703,11 @@ entry .Ratel   a RaTEL image: a TEL document and its schema laid out for random 
         A struct's row, the text of a scalar, the number of times a flag occurs, or nothing. It
         is the `Origin` of the provider, and what an `Intensional` instance for one of its
         scalars reads.
+
+        `Absent`: a member which is not there
     entry .Struct   a struct, as its row
     entry .Value   a scalar, as the text its codec gives
     entry .Flag   a flag, as the number of times it occurs
-    entry .Absent   a member which is not there
   entry .Table   the records of a repeatable struct, as a `Ratel.Provider` types them
     detail
         `size`, `each` and `sorted`, as `Ratel.Rows` has them, giving records; applied

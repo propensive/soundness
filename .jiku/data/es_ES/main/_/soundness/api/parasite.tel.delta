@@ -7,19 +7,6 @@ jiku 2 language
 +     una tarea llega al código que se une a ella, y cancelar un ámbito cancela todo lo que hay
 +     debajo. La estructura de un programa concurrente es, por tanto, visible en su anidamiento.
 
-@ 0 11 0 0531e22a1a8f62b40ecb8fbbcabd992b
-+     Dos elecciones se hacen importando un given por nombre, e `import soundness.*` no hace
-+     ninguna de ellas por ti, puesto que `import pkg.*` nunca importa givens. El **modelo de
-+     hilos** es un `Threading` del objeto `threads`: `virtualThreads` ejecuta cada tarea en un
-+     hilo virtual de la JVM, `platformThreads` en un hilo de plataforma, `adaptiveThreads` en el
-+     que tenga la JVM, `pooledThreads` en hilos portadores reutilizables para un fan-out de
-+     grano fino, y `javascriptThreads` de forma impaciente en una única hebra para el bucle de
-+     eventos. La **testamentaría**, del paquete `probates`, decide la suerte de una hija que
-+     sigue en ejecución cuando termina el cuerpo de su madre: `awaitProbate` la espera,
-+     `cancelProbate` la cancela, y `panicProbate` entra en pánico. Toda suspensión necesita
-+     además una `Tactic[Async.Error]` en el ámbito, que suministra `strategies.throwUnsafely` o
-+     un bloque `safely`.
-
 @ 0 8 0 0d3e0010cfb10ff4010b474fc68553aa
 +     La **cancelación** es cooperativa. `task.cancel()` interrumpe una tarea donde se *pausa*
 +     —un `snooze`, un `await`, un `attend`— y la detiene donde *cede*: una llamada a `relent()`
@@ -36,18 +23,6 @@ jiku 2 language
 +       ejecución, y todo demonio en ese caso se cancela: ninguna tarea sobrevive al
 +       bloque.
 
-@ 0 4 0 13a304f11e77a44317e11dcdbd933d05
-+       Necesita un `Threading` (importado por nombre de `threads`), una `Probate` (de `probates`) y
-+       un `Codepoint`, y su resultado es un `Tactic[Async.Error] ?=> result`, así que debe haber una
-+       `Tactic[Async.Error]` en el ámbito donde se llama, que suministra `strategies.throwUnsafely` o
-+       un bloque `safely`.
-
-@ 2 4 0 0b49344b271fdfcd0b3c97c6e5b533ee
-+       El tipo del descriptor sigue al del cuerpo. Un cuerpo que es un `Relenting[result]` —su
-+       última expresión es `relent(value)`, `relent()` o un `snooze`— da una
-+       `Task[result] & Cancellable`. Cualquier otro cuerpo da una `Task` del tipo del propio
-+       cuerpo, sin `cancel`. La elección la hace la instancia de `Spawnable` del tipo del cuerpo.
-
 @ 0 7 0 1d2214b194270752117212c575e14db6
 + entry .relent   un punto de cancelación en un cuerpo que no se pausa de otro modo
 +     `relent()` no hace nada mientras la tarea se ejecuta con normalidad; si la tarea ha sido
@@ -57,17 +32,6 @@ jiku 2 language
 +     llamándolo, normalmente una vez por iteración; un cuerpo que ni cede ni se pausa no puede
 +     cancelarse y se ejecuta hasta terminar. Necesita un `Worker` en el ámbito, así que solo
 +     puede llamarse dentro del cuerpo de una tarea, y además cuenta para
-
-@ 2 3 0 1085ec1abcd2c7f71f70dc14491de5bf
-+     Su resultado es un `Relenting[Unit]`, que también es un `Unit`. `relent(value)` hace lo
-+     mismo y después entrega `value` como un `Relenting`. Una tarea cuyo cuerpo termina en
-+     cualquiera de los dos es `Cancellable`.
-
-% 1 1 0 155e4c7382e7219c139d8c3b431876fc
-
-% 0 1 0 10a6454bce7daecd0360304f519f5116
-
-% 0 3 0 0ae91147ad5b55b41971697b3c4733fd
 
 @ 0 10 0 080ad268f9f729a71c4c06dff3a456ba
 + entry .snooze   se pausa durante una duración o hasta un instante, y despierta al instante si se cancela
@@ -88,10 +52,6 @@ jiku 2 language
 +     interrupción para que no acorte el siguiente aparcamiento. El estado cancelado de la tarea
 +     persiste, así que sigue deteniéndose en su siguiente `snooze` o `relent()`. El argumento es
 +     cualquier `Schedulable`, como en `snooze`, y necesita un `Monitor` en el ámbito.
-
-% 1 1 0 039c9989a016fb8415faf7cac209c85f
-
-% 2 1 0 12d843992f6abd4b1afd843863a49eee
 
 @ 0 6 0 0b9a7f58ec5be3b50c2b13193b06cc16
 + entry .concurrent   fuerza cada celda de una `Chain` en su propia tarea, de modo que una fuente que bloquea no bloquee al consumidor
@@ -118,40 +78,19 @@ jiku 2 language
 +     `Vm.intercept[Shutdown]`, `Vm.intercept[Fault]`, `Vm.intercept[GarbageCollection]` (en
 +     `parasite.jvm`) y `value.intercept[Destruction]` para cualquier referencia.
 
-@ 0 9 0 162d1d79380239811239be9ebf9752e8
+@ 0 10 0 0aefede55c82723f10714028a60cb96e
 + entry .Cancellable   un descriptor a través del cual puede cancelarse un trabajo: `task.cancel()`
-+     Una `Task` solo lo es si su cuerpo era un `Relenting`, así que `async(relent(6*7))` es una
-+     `Task[Int] & Cancellable` y `async(6*7)` es una `Task[Int]` sobre la que `cancel` no
-+     compila. `map`, `bind`, `sequence`, `Promise#task` y `Task.sleep` dan tareas cancelables,
-+     puesto que cada uno espera en un punto de cancelación.
++   detail
++       Una `Task` solo lo es si su cuerpo era un `Relenting`, así que `async(relent(6*7))` es una
++       `Task[Int] & Cancellable` y `async(6*7)` es una `Task[Int]` sobre la que `cancel` no
++       compila. `map`, `bind`, `sequence`, `Promise#task` y `Task.sleep` dan tareas cancelables,
++       puesto que cada uno espera en un punto de cancelación.
 +   entry #cancel   cancela la tarea: la interrumpe donde se pausa y la detiene donde cede
 +       Una tarea que ya ha terminado no se ve afectada. La llamada espera a que termine la hebra
 +       de la tarea, de modo que al volver no queda nada del cuerpo en ejecución; su `await` lanza
 +       entonces `Async.Error(Cancelled)`.
 
-@ 0 6 0 1acd458adefabc931fa52b0759f4eadd
-+ entry .Relenting   un valor que ha pasado por un punto de cancelación
-+     Un tipo opaco, `Relenting[+result] <: result`. Nada fuera de `parasite` puede crear uno a
-+     partir de un valor corriente: sus fuentes son `relent()` y `snooze`, que dan un
-+     `Relenting[Unit]`, y `relent(value)`, que da un `Relenting` de su argumento. Un cuerpo de
-+     tarea de este tipo produce una tarea `Cancellable`, así que quien quiera cancelar una tarea
-+     tiene que decidir dónde se detendría su cuerpo.
-
-@ 0 4 0 168c0e02ade969250f3d0c52ebd4223f
-+     Demuestra poco: un cuerpo que itera durante una hora y después cede una vez es un
-+     `Relenting`. Un cuerpo de larga duración sigue necesitando un `relent()` dentro de su
-+     bucle. Un `Relenting[result]` es un `result`, así que `snooze` y `relent()` siguen pudiendo
-+     usarse allí donde se quiera un `Unit`.
-
-@ 0 4 0 1001253e12c478ba1bb6a5be3ca9e584
-+ entry .Spawnable   decide el tipo del descriptor de una tarea a partir del de su cuerpo: `body is Spawnable`
-+     `async`, `task` y `transfer` toman una para el tipo de su cuerpo. Para un
-+     `Relenting[result]` tiene `Result = result` y `Mark = Cancellable`; para cualquier otro
-+     tipo tiene `Result` como ese tipo y `Mark = Any`. El descriptor es una
-
-% 0 1 0 1d627bc247e069ea059891663c606ba6
-
-@ 0 27 0 146d5afb3931c90d01c0f2b18b314378
+@ 0 31 0 0142e3b278ac1644073e033ba03889ca
 +   entry #promise   la promesa que se resuelve con el resultado del ámbito cuando termina
 +   entry #name   el nombre del ámbito, si lo tiene: el nombre de una `task`, o el del supervisor para una raíz
 +   entry #chain   los puntos de código en los que se generaron este ámbito y cada uno de sus antepasados, empezando por el más interno
@@ -171,6 +110,11 @@ jiku 2 language
 +       devuelve tanto si el ámbito terminó como si falló o fue cancelado. Lanza
 +       `InterruptedException` si mientras tanto se cancela la tarea que llama.
 +   entry #ready   si el ámbito ha terminado, ha fallado o ha sido cancelado
++   entry #delegate   aplica una política a cada hija viva que no es un daemon, y cancela las hijas daemon
++       `monitor.delegate(child => …)` es como una `Probate#cleanup` llega a las hijas que una madre
++       terminada dejó en ejecución: toda hija daemon se cancela, y la lambda decide la suerte de
++       cada una de las demás (`probates.awaitProbate` la atiende, `probates.cancelProbate` la
++       cancela).
 +   entry #cancel   cancela el ámbito y todo lo que hay debajo de él
 +       Para un `Worker`, esto interrumpe su hebra donde se pausa, la marca como cancelada para
 +       que su siguiente `relent()` la detenga, y espera a que termine la hebra; para un `Root` no
@@ -184,7 +128,7 @@ jiku 2 language
 +       lanzar `InterruptedException` al instante si la tarea se cancela, antes o después de la
 +       pausa.
 
-@ 0 33 0 0264e6504e9064ec0cb98547d3aabfd1
+@ 0 29 0 0a6243a22c19abda09151169592accc3
 +   entry #promise   la promesa que se resuelve con el resultado del cuerpo cuando termina el worker
 +   entry #chain   el punto de generación de este worker seguido de los puntos de código de sus antepasados
 +   entry #evaluate   el cuerpo, ejecutado una vez en la hebra del worker con el worker como argumento
@@ -195,11 +139,6 @@ jiku 2 language
 +       Un indicador aproximado de con qué frecuencia ofrece un cuerpo un punto de cancelación:
 +       un cuerpo de larga ejecución con un valor alto es uno que no puede cancelarse con
 +       prontitud.
-+   entry #delegate   aplica una política a cada hija viva que no es un daemon, y cancela las hijas daemon
-+       `worker.delegate(child => …)` es como una `Probate#cleanup` llega a las hijas que una madre
-+       terminada dejó en ejecución: toda hija daemon se cancela, y la lambda decide la suerte de
-+       cada una de las demás (`probates.awaitProbate` la atiende, `probates.cancelProbate` la
-+       cancela).
 +   entry #stack   la ruta del worker a través de sus madres, como `supervisor://name@site//name@site`
 +   entry #relent   un punto de cancelación: devuelve al instante, o lanza `InterruptedException` si el worker está cancelado
 +       Cuenta para `#relentlessness`; entra en pánico si se llama después de que el worker haya
@@ -240,18 +179,6 @@ jiku 2 language
 +   entry #fork   entrega el bloque a un portador ocioso, o inicia uno nuevo
 +   entry #strand   la hebra del portador que llama si quien llama es un portador; si no, la del hilo actual
 +   entry #park   gira brevemente y después aparca el portador que llama, respetando un permiso dejado por un desaparcamiento anterior
-
-@ 0 1 0 1afea9cf6587ce0e1b569a83035afb87
-+ entry .Task   el descriptor de un cómputo generado, cuyo resultado se espera
-
-@ 0 7 0 1007a0aa9615455b161b23c0a1b8e161
-+       Una `Task[result]` es lo que devuelven `async` y `task`: un `Worker` bajo el monitor del
-+       ámbito, que ejecuta su cuerpo en una hebra del supervisor. Su miembro de tipo `Error` lleva
-+       la unión de los errores que el cuerpo puede lanzar, refinada por el alias `emits`, de modo
-+       que `async(abort(CueError(1)))` es una `Task[Nothing] emits (CueError | Async.Error)`, y
-+       `await` entrega un error lanzado a través de la `Tactic[Error | Async.Error]` de quien
-+       llama, todavía tipado. `Async.Error` siempre es posible —una cancelación, un tiempo de
-+       espera agotado—, así que se añade en el punto del `await`.
 
 @ 0 5 0 048bb74cc9f034ba014b6f0b492fc1d1
 +       Las tareas se componen: `map` y `bind` derivan una tarea de otra, el `sequence` de una
@@ -352,12 +279,6 @@ jiku 2 language
 +         el cuerpo; `AlreadyComplete` al cumplir una promesa dos veces; y `Timeout` en
 +         `await(duration)` cuando venció el plazo.
 
-@ 0 4 0 078af0652588943d0a082e1ab7ed9c9d
-+       Cuál elegir se deduce de lo que hacen las hijas: el trabajo que muta estado pide
-+       `awaitProbate`, para que cada hija se ejecute hasta el final; el trabajo puro admite
-+       `cancelProbate`; y el código diseñado para esperar cada tarea que genera pide
-+       `panicProbate`, para que un `await` olvidado sea un error y no una espera silenciosa.
-
 @ 0 9 0 102e2ee3ea51184f117b676c012b4e95
 +   entry #cleanup   la suerte de una hija sin terminar cuando su madre termina
 +       Se llama en la propia hebra del trabajador que termina, antes de que se resuelva su
@@ -369,14 +290,6 @@ jiku 2 language
 +       `Reject` deja que el original se propague hacia fuera, y `Escalate(other)` propaga un
 +       sustituto; al final de la cadena, un error no aceptado se vuelve a lanzar en la hebra del
 +       trabajador y llega al manejador de excepciones no capturadas.
-
-@ 0 5 0 0b0f0a32465ca74502bedab20c42dbbb
-+   entry .Shared   una `Probate` que solo captura capacidades `Durable`
-+       `Probate^{caps.any.only[anticipation.Durable]}`: lo que retiene un `Worker` debe ser
-+       compartido, puesto que un trabajador es un `Monitor` compartido, así que toda signatura
-+       `(using Monitor^, Shared)` toma una testamentaría de este tipo. Las testamentarías puras
-+       de `probates` son conformes trivialmente; una testamentaría que encierra un recurso
-+       exclusivo, o una `Tactic`, no se puede entregar a una tarea.
 
 @ 0 6 0 17d61049fa55a2cd0222452f14fc2f32
 + entry .Fulfillment   el ciclo de vida de un trabajador: inicializándose, activo, completado, entregado, fallido o cancelado
@@ -396,18 +309,3 @@ jiku 2 language
 +       `daemon`; `import
 +       soundness.*` no trae ninguna. Una hija demonio se cancela bajo todas las políticas; las
 +       políticas difieren en cuanto a las hijas corrientes.
-
-@ 0 4 0 1e2e48f44c22ce630f74713d287fe8c9
-+       El trabajo que muta estado pide `awaitProbate`, para que cada hija se ejecute hasta el
-+       final; el trabajo puro admite `cancelProbate` y se detiene dondequiera que esté; y el
-+       código diseñado para esperar cada tarea que genera pide `panicProbate`, para que un
-+       `await` olvidado sea un error y no una espera silenciosa.
-
-@ 0 7 0 0737c0aa15cd427a062a997935b06cfc
-+   entry .awaitProbate   la madre espera a cada hija sin terminar antes de terminar
-+       Se atiende a la hija en la propia hebra del trabajador que termina; el `await` de la madre
-+       solo vuelve cuando todas las hijas han concluido.
-+   entry .cancelProbate   la madre cancela cada hija sin terminar
-+       La hija se interrumpe donde se pausa y se detiene donde cede; el resultado de la madre no
-+       se ve afectado.
-+   entry .panicProbate   una hija sin terminar es un pánico: _asynchronous child task did not complete_

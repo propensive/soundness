@@ -20,3 +20,16 @@ jiku 2 language
 +     entry #invocation   `{completions}` と `{admin}` のリクエストを認識し、それ以外では `Invocation` を構築する
 +     entry #process   `Completion` の候補を出力するか、`Invocation` を実行してその終了ステータスを取る
 +     entry #help   `helpTree` で構築した、本体の `Help` の木
+
+@ 0 11 0 137742b11bb9eda10a2b242f3aaeb05c
++         `Flag#require` と `Flag#validate` がこれを投げるのは、`Effectful` がスコープ内にあるとき、つまり `execute` ブロックの中か、`executives.directExecutive` のもとのどこかだけである。
++         そこでは必須条件の確認がすでに実行されている。
++         このエラーはエグゼクティブの `Backstop` まで伝播する。
++         前段ではどちらの呼び出しも失敗しない。
++         それぞれは誤りを `Cli` に記録し、`execute` は欠けているか不正なフラグをすべてまとめて報告して、ステータス 2 で終了する。
++     entry #flag   欠けていたか不正だったフラグ
++     entry #reason   `Missing`、またはデコーダーが報告したものを伴う `Invalid(detail)`
++     entry .Reason   フラグが失敗した理由
++       detail
++           `Missing`：フラグは必須だったが存在しなかった：_the required flag `--name` was not specified_
++       entry .Invalid   フラグのオペランドをデコードできなかった：_the value of `--name` is not valid: `detail`_

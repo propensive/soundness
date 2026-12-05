@@ -3,5 +3,9 @@ jiku 2 release
 @ 0 1 0 155daa44a04b1cf1085a52466040e101
 +     bootstrap honors `XDG_CACHE_HOME`, using `$XDG_CACHE_HOME/soundness/jars` when it is set
 
+@ 0 1 0 0552d638233180cc1cf929c1ae4815f2
+
+@ 0 1 0 0155b7ad7079f1240f3adf66c91fd431
+
 @ 0 1 0 09753f9634f20c980accdb31157b1222
 + entry .ProgressBar   the repackager's progress bar: a forty-cell gauge in ember colors

@@ -19,6 +19,6 @@ jiku 2 language
 + 무엇이든 받아 그 위에서 Git의 와이어 프로토콜을 사용합니다. 여기서는 스코프에 있는 `Http.Backend`와
 + 생성된 `ssh` 프로세스 위에서입니다.
 
-% 0 1 0 0cd9132ba64d3d380592875927fec596
+% 0 4 0 0c9f30d1b80594ae03a856d553cdaee3
 
-% 0 1 0 1f476a035d62a352130e150fb51ebe16
+% 0 1 0 1c7ca8c2173f98bb08a45babc35cf2af

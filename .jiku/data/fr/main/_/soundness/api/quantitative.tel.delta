@@ -396,3 +396,13 @@ jiku 2 language
 +       detail
 +           `(2*Metre/Second).invert` vaut une demi-seconde par mètre, une `Quantity[Seconds[1] &
 +           Metres[-1]]`. Inline transparent.
+
+@ 0 2 0 11621829530a7bef0191b6af5796467c
++           ```scala
++           import soundness.*
+
+@ 0 4 0 04e9b8898b62bef10a4449f0d9a0d3a9
++           Metre.dimension                                         // t"distance"
++           (Metre/Second).dimension                                // t"velocity"
++           (Foot*Foot*Kilo(Gram)/(Second*Second*Mole)).dimension   // t"chemical potential"
++           ```

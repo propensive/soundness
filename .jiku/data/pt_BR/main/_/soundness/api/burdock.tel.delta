@@ -8,5 +8,18 @@ jiku 2 language
 +     usavam `~/.cache/burdock`; nada o migra, então a primeira inicialização depois da atualização
 +     baixa de novo todos os requisitos, e o diretório antigo pode ser apagado.
 
+@ 0 10 0 017d15d877dafc3a18c4c9f8ed5464e9
++         Lançado por `Repackager.repackage` e `Repackager.partition`: sem manifesto, sem
++         `Main-Class`, sem recurso META-INF/burdock.deps, uma dependência nem publicada nem em
++         cache, ou uma falha de sistema de arquivos, de stream, de arquivo ZIP ou de
++         concorrência.
++     entry #detail   o que deu errado
++   entry .BurdockMain   o atributo de manifesto `Burdock-Main`: o ponto de entrada da própria aplicação
++   entry .BurdockRequire   o atributo de manifesto `Burdock-Require`: as dependências externalizadas
++   entry .BurdockVerbosity   o atributo de manifesto `Burdock-Verbosity`: quanto o bootstrap imprime
++       Um de `silent`, `error` (o padrão), `info` ou `debug`; o reempacotador escreve `silent`.
++       Qualquer outro valor interrompe a inicialização com status 2.
++   entry .burdockRequire   escreve `Burdock-Require` como itens `<sha256>:<url>` separados por espaços
+
 @ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
 + entry .ProgressBar   a barra de progresso do reempacotador: um indicador de quarenta células em cores de brasa

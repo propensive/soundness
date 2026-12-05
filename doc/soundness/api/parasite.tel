@@ -546,10 +546,11 @@ entry .emits   `Task[result] emits error`: a task whose body may raise `error`
     `soundness` umbrella: write `parasite.emits`, or let `async`'s result type be inferred.
 
 entry .Cancellable   a handle through which work may be canceled: `task.cancel()`
-    A `Task` is one only if its body was a `Relenting`, so `async(relent(6*7))` is a
-    `Task[Int] & Cancellable` and `async(6*7)` is a `Task[Int]` on which `cancel` does not
-    compile. `map`, `bind`, `sequence`, `Promise#task` and `Task.sleep` give cancellable tasks,
-    since each waits at a cancellation point.
+  detail
+      A `Task` is one only if its body was a `Relenting`, so `async(relent(6*7))` is a
+      `Task[Int] & Cancellable` and `async(6*7)` is a `Task[Int]` on which `cancel` does not
+      compile. `map`, `bind`, `sequence`, `Promise#task` and `Task.sleep` give cancellable tasks,
+      since each waits at a cancellation point.
   entry #cancel   cancels the task: interrupts it where it pauses, stops it where it relents
       A task which has finished is unaffected. The call waits for the task's strand to end, so
       on return nothing of the body is still running; its `await` then raises
@@ -624,6 +625,10 @@ entry .Monitor   a node of the supervision tree: the capability every suspension
       whether the scope completed, failed or was canceled. It throws `InterruptedException` if
       the calling task is canceled meanwhile.
   entry #ready   whether the scope has completed, failed or been canceled
+  entry #delegate   applies a policy to each live non-daemon child, canceling the daemon children
+      `monitor.delegate(child => …)` is how a `Probate#cleanup` reaches the children a completed
+      parent left running: every daemon child is canceled, and the lambda decides the fate of
+      each other one (`probates.awaitProbate` attends it, `probates.cancelProbate` cancels it).
   entry #cancel   cancels the scope and everything beneath it
       For a `Worker` this interrupts its strand where it pauses, marks it canceled so that its
       next `relent()` stops it, and waits for the strand to end; for a `Root` it does nothing.
@@ -668,10 +673,6 @@ entry .Worker   a task as a monitor: the node of the tree a spawned body runs un
   entry #relentlessness   milliseconds elapsed since the worker started, divided by the number of `relent()` calls
       A rough gauge of how often a body volunteers a cancellation point: a long-running body
       with a high relentlessness is one which cannot be canceled promptly.
-  entry #delegate   applies a policy to each live non-daemon child, canceling the daemon children
-      `worker.delegate(child => …)` is how a `Probate#cleanup` reaches the children a completed
-      parent left running: every daemon child is canceled, and the lambda decides the fate of
-      each other one (`probates.awaitProbate` attends it, `probates.cancelProbate` cancels it).
   entry #stack   the worker's path through its parents, as `supervisor://name@site//name@site`
   entry #relent   a cancellation point: returns at once, or throws `InterruptedException` if the worker is canceled
       Counts towards `#relentlessness`; panics if called after the worker has completed or
@@ -714,7 +715,6 @@ entry .Root   the root of a supervision tree: the monitor `supervise` introduces
       `soundness` umbrella: write `parasite.Root` to construct one directly.
   refer parasite.supervise
   refer parasite.Monitor
-  entry #shutdown   cancels every live child of the root
 
 entry .Supervisor   the execution strategy: how strands are forked, parked, slept and interrupted
   detail

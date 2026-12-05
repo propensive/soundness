@@ -123,3 +123,21 @@ jiku 2 language
 +       descargada de IANA si falta el recurso), para el transporte solicitado.
 +   entry .ip   la macro detrás de `ip"…"`
 +   entry .mac   la macro detrás de `mac"…"`
+
+@ 0 8 0 18259b673d1e8d1f1f970e4988c459cb
++       No es para uso directo. `refined` es la macro: comprueba el literal en tiempo de
++       compilación con sustituciones de relleno, e inserta un análisis en tiempo de ejecución con
++       las reales, tipado con el esquema que nombra el literal. `Runtime` contiene los métodos
++       a los que llama el código insertado, y `UrlInterpolatorError` es lo que
++       lanzan cuando un valor sustituido invalida la URL.
++   entry .UrlInterpolatorError   se lanza cuando una sustitución en tiempo de ejecución invalida la URL
++     entry #detail   el mensaje
++   entry .Runtime   lo que el código de un literal `url"…"` llama para cada valor sustituido
+
+@ 0 6 0 05047707952014c6013c109e306404ff
++         No es para uso directo: los métodos a los que llama el código insertado de `url"…"`.
++     entry .text   el texto de un `Url.Fragment` sustituido
++     entry .host   lee un texto sustituido como un `Host`
++     entry .ipv6   lee un texto sustituido como un `Host` IPv6
++     entry .port   lee un `Url.Fragment` sustituido, o su texto, como un puerto
++   entry .refined   la macro detrás de `url"…"`
