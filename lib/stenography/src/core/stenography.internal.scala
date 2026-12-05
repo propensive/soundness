@@ -35,21 +35,24 @@ package stenography
 import scala.collection.immutable as sci
 import scala.collection.immutable.{List, Nil}
 import scala.collection.mutable as scm
-import scala.quoted.{Type, *}
+import scala.quoted.{Quotes, quotes, runtime}
 
 import anticipation.*
 import gigantism.*
+import prepositional.*
 import rudiments.*
 import vacuous.*
 
 object internal:
   import dotty.tools.dotc.*
 
-  def designator[designator <: AnyKind: Type]: Macro[Text] = Expr(name[designator])
+  def designator[designator <: AnyKind: Lucid](using Quotes): Term of Text =
+    Term(name[designator])
 
-  def name[designator <: AnyKind: Type](using Quotes): Text =
-    import quotes.reflect.*
-    name(TypeRepr.of[designator])
+  def name[designator <: AnyKind: Lucid](using Quotes): Text = name(Type[designator])
+
+  // The name of a type which a macro holds as a value.
+  def name(tpe: Type)(using Quotes): Text = name(tpe.repr)
 
   // What stays the same between calls to `name` in one compilation run: the trees of the
   // types already rendered, which depend on nothing but the type (`Bindings`); each scope's
@@ -92,6 +95,11 @@ object internal:
       runCaches.put(context.base, java.lang.ref.SoftReference(fresh))
       fresh
 
+  // The name of a type as the stock API has it: the entry point for tooling which is not a
+  // macro, and makes its own `Quotes` over a compiler it drives, and for a macro which is still
+  // written against the stock API. The renderer itself, `Syntax`, is a view of every kind of
+  // type the stock API has, and of some only the compiler has, so it stays written against
+  // them.
   def name(using Quotes)(typeRepr: quotes.reflect.TypeRepr): Text =
     // Deliberate stdlib opt-out: this file's import-graph bookkeeping is stdlib throughout
     // (`sci.Set`/`sci.Map`).

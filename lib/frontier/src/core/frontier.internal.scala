@@ -187,7 +187,7 @@ object internal:
 
                   case paramType =>
                     val nextAvailable = availableFor(paramType, m.symbol :: exclusions, gas - 1)
-                    Missing(stenography.internal.name(paramType.repr), nextAvailable, Nil)
+                    Missing(stenography.internal.name(paramType), nextAvailable, Nil)
 
               Available(formatProposal(m), requirements)
 
@@ -254,7 +254,7 @@ object internal:
 
       val pairs = matched.typeParams.collect:
         case tp if matched.bindings.contains(tp) =>
-          s"${tp.name.s} = ${stenography.internal.name(matched.bindings(tp).repr).s}"
+          s"${tp.name.s} = ${stenography.internal.name(matched.bindings(tp)).s}"
 
       if pairs.isEmpty then baseName.tt
       else s"$baseName [${pairs.mkString(", ")}]".tt
@@ -264,7 +264,7 @@ object internal:
     // TermRef, and the synthetic `<filename>$package` segments Scala 3 inserts
     // for top-level definitions.
     def renderSymbol(symbol: Symbol): Text =
-      val raw = symbol.singleton.lay(symbol.name.s)(tpe => stenography.internal.name(tpe.repr).s)
+      val raw = symbol.singleton.lay(symbol.name.s)(tpe => stenography.internal.name(tpe).s)
       raw.stripSuffix(".type").split('.').iterator
       . filterNot(_.stripSuffix("$").endsWith("$package"))
       . mkString(".").tt
@@ -481,7 +481,7 @@ object internal:
         candidates.flatMap(_.symbol.lay[List[Symbol]](Nil)(List(_)))
 
       Missing
-        ( stenography.internal.name(repr.repr),
+        ( stenography.internal.name(repr),
           availableFor(repr, candidateSymbols, initialGas),
           candidates )
 
@@ -489,7 +489,7 @@ object internal:
     // is a candidate for it, and dotty would invert the result); `X` is
     // searched instead, and the requirement holds when that search fails.
     def prohibited(inner: Type, exclusions: List[Symbol]): Prohibited =
-      val name = stenography.internal.name(inner.repr)
+      val name = stenography.internal.name(inner)
 
       Term.search(inner, (self ::: exclusions)*) match
         case _: Term.Failure => Prohibited(name, Unset)
@@ -598,7 +598,7 @@ object internal:
               missing(repr, Nil)
 
         case found =>
-          Found(t"${stenography.internal.name(repr.repr)}", found)
+          Found(t"${stenography.internal.name(repr)}", found)
 
     // Convert the compiler-typed search `Result` into the format-neutral,
     // pre-rendered `Diagnostic` model the shared renderer consumes.
