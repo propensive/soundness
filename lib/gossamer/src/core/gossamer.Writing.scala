@@ -94,7 +94,7 @@ object Writing:
     def show[value](value: value)(using show: Show[value]): Writing = Writing(show.text(value))
     def apply(text: Text): Writing = Writing(text)
     def single(operand: Grapheme): Writing = Writing(operand.text)
-    def fromChar(char: Char): Grapheme = Grapheme(String.valueOf(char).nn)
+    def fromChar(char: Char): Grapheme = Grapheme(char.tt.s)
     def length(writing: Writing): Int = writing.boundaries.length - 1
     def size(writing: Writing): Int = writing.boundaries.length - 1
     def text(writing: Writing): Text = writing.text
@@ -157,7 +157,7 @@ object Writing:
 
 case class Writing(text: Text, boundaries: Array[Int]^{})
 
-class WritingBuilder(size: Optional[Int] = Unset) extends Builder[Writing](size):
+class WritingBuilder(size: Optional[Int] = Unset) extends Builder[Writing]:
   private val builder: jl.StringBuilder = size.lay(jl.StringBuilder())(jl.StringBuilder(_))
 
   protected def put(writing: Writing): Unit = builder.append(writing.text.s)

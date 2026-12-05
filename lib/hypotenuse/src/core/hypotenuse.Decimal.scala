@@ -115,7 +115,7 @@ object decimalInternal:
         if input.charAt(index) == '-' then signum = -1
         index += 1
 
-      val digits = StringBuilder()
+      val digits = TextBuilder()
       var fraction = 0
       var point = false
       var bad = false
@@ -129,7 +129,7 @@ object decimalInternal:
 
         index += 1
 
-      if bad || digits.isEmpty then Unset else
+      if bad || digits.nil then Unset else
         var exponent = 0L
 
         if index < length && (input.charAt(index) == 'e' || input.charAt(index) == 'E') then
@@ -151,9 +151,9 @@ object decimalInternal:
         if bad || index != length || math.abs(exponent) >= 2000000000L then Unset else
           // Skip leading zeros, then chunk the digits into base-10⁹ limbs from the right.
           var start = 0
-          while start < digits.length - 1 && digits.charAt(start) == '0' do start += 1
+          while start < digits.length - 1 && digits.at(start) == '0' do start += 1
 
-          if digits.length - start == 1 && digits.charAt(start) == '0' then Zero else
+          if digits.length - start == 1 && digits.at(start) == '0' then Zero else
             val significant = digits.length - start
             val count = (significant + BaseDigits - 1)/BaseDigits
             val magnitude = Array.allocate[Int](count)
@@ -166,7 +166,7 @@ object decimalInternal:
               var i = from
 
               while i < position do
-                value = value*10 + (digits.charAt(i) - '0')
+                value = value*10 + (digits.at(i) - '0')
                 i += 1
 
               magnitude(limb) = value
@@ -689,22 +689,22 @@ object decimalInternal:
       // `stripTrailingZeros.toPlainString` semantics built into the canonical form.
       def text: Text =
         if left.readUnchecked(0) == 0 then "0".tt else
-          val digits = StringBuilder()
+          val digits = TextBuilder()
           if left.readUnchecked(0) < 0 then digits.append('-')
           val start = digits.length
           var i = left.length - 1
-          digits.append(String.valueOf(left.readUnchecked(i)).nn)
+          digits.append(left.readUnchecked(i).tt)
           i -= 1
 
           while i >= 2 do
-            val group = String.valueOf(left.readUnchecked(i)).nn
+            val group = left.readUnchecked(i).tt.s
             var pad = 9 - group.length
 
             while pad > 0 do
               digits.append('0')
               pad -= 1
 
-            digits.append(group)
+            digits.append(group.tt)
             i -= 1
 
           val scale = left.readUnchecked(1)
@@ -719,16 +719,16 @@ object decimalInternal:
           else if count > scale then
             digits.insert(digits.length - scale, '.')
           else
-            val prefix = StringBuilder("0.")
+            val prefix = TextBuilder().append("0.".tt)
             var zeros = scale - count
 
             while zeros > 0 do
               prefix.append('0')
               zeros -= 1
 
-            digits.insert(start, prefix)
+            digits.insert(start, prefix())
 
-          digits.toString.tt
+          digits()
 
       // The nearest `Double`, by way of the decimal text — correctly rounded, since parsing
       // decimal text is itself correctly rounded.

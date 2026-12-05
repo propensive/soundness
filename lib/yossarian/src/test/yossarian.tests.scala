@@ -40,8 +40,8 @@ object Tests extends Suite("pty", m"Yossarian Tests"):
   def run(): Unit =
     // ESC and BEL bytes assembled at run time so the source file stays free of stray
     // control characters that would otherwise terminate OSC sequences silently.
-    val Esc: Text = Text(String.valueOf(0x1b.toChar).nn)
-    val Bel: Text = Text(String.valueOf(0x07.toChar).nn)
+    val Esc: Text = Text(0x1b.toChar.tt.s)
+    val Bel: Text = Text(0x07.toChar.tt.s)
 
     def fresh: Pty = Pty(10, 4)
 

@@ -262,11 +262,11 @@ object Pem extends Pem2:
   // PemLabel → Pem.Label
   object Label:
     lazy val index: Map[Text, Pem.Label] =
-      (0 to 18).map(fromOrdinal(_)).indexBy(_.toString.tt.uncamel.map(_.upper).join(t" "))
+      (0 to 18).map(fromOrdinal(_)).indexBy(_.identifier.uncamel.map(_.upper).join(t" "))
 
     given showable: Pem.Label is Showable =
       case Proprietary(label) => label
-      case other              => other.toString.tt.uncamel.map(_.upper).join(t" ")
+      case other              => other.identifier.uncamel.map(_.upper).join(t" ")
 
     def unapply(text: Text): Some[Pem.Label] = Some(index.at(text).or(Proprietary(text)))
 

@@ -32,11 +32,12 @@
                                                                                                   */
 package honeycomb
 
+import anticipation.*
 import gossamer.*
 import spectacular.*
 
 object Crossorigin:
-  given showable: Crossorigin is Showable = _.toString.show.uncamel.kebab
+  given showable: Crossorigin is Showable = _.identifier.uncamel.kebab
 
 enum Crossorigin:
   case UseCredentials, Anonymous

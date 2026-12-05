@@ -363,9 +363,9 @@ object OpenApi:
 
       def key(index: Int): String = (entries.readUnchecked(index*2): Matchable) match
         case string: String   => string
-        case long: Long       => String.valueOf(long).nn
+        case long: Long       => long.tt.s
         case double: Double   => String.valueOf(double).nn
-        case boolean: Boolean => String.valueOf(boolean).nn
+        case boolean: Boolean => boolean.tt.s
         case _                => "null"
 
       Json.Ast.obj

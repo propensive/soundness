@@ -33,7 +33,6 @@
 package telekinesis
 
 import java.lang as jl
-import java.net as jn
 
 import scala.caps
 import scala.language.dynamics
@@ -1385,11 +1384,11 @@ object Http:
           // The spring crosses the recursion as a neutral reference: a
           // capability-typed binding of a parameter would hide it from the
           // recursive call under the statement rule.
-          def loop(uri: jn.URI, method: Http.Method, bodyRef: AnyRef, remaining: Int)
+          def loop(current: Url[Label], method: Http.Method, bodyRef: AnyRef, remaining: Int)
           :   Http.Response =
 
             val bodyFn = bodyRef.asInstanceOf[Spring[Data]^]
-            val response = backend.request(uri.toString.tt, method, httpRequest.textHeaders, bodyFn)
+            val response = backend.request(current.show, method, httpRequest.textHeaders, bodyFn)
             val code = response.status.code
 
             if !isRedirect(code) || remaining <= 0 then response else
@@ -1398,26 +1397,29 @@ object Http:
                   response
 
                 case header: Http.Header =>
-                  // Drain the discarded intermediate body to free its connection.
-                  safely(response.body.stream.drain { _ => _ => () })
+                  // A `Location` which resolves to no valid URL ends the chain: the response
+                  // is returned as it is, with its body unread.
+                  safely(current.resolve(header.value)).lay(response): nextUrl =>
+                    // Drain the discarded intermediate body to free its connection.
+                    safely(response.body.stream.drain { _ => _ => () })
 
-                  val nextUri = uri.resolve(jn.URI.create(header.value.s).nn).nn
-                  Log.fine(Http.Event.Redirect(uri.toString.tt, nextUri.toString.tt))
-                  val nextMethod = redirectMethod(code, method)
+                    Log.fine(Http.Event.Redirect(current.show, nextUrl.show))
+                    val nextMethod = redirectMethod(code, method)
 
-                  val nextBody: AnyRef =
-                    if nextMethod == method then bodyRef else
-                      val empty: Spring[Data] = new Spring[Data]:
-                        def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-                          Http.emptyBody()
+                    val nextBody: AnyRef =
+                      if nextMethod == method then bodyRef else
+                        val empty: Spring[Data] = new Spring[Data]:
+                          def apply()(using Tactic[Truncation.Error])
+                          :   (Stream[Data] over Credit)^ =
 
-                      empty.asInstanceOf[AnyRef]
+                            Http.emptyBody()
 
-                  loop(nextUri, nextMethod, nextBody, remaining - 1)
+                        empty.asInstanceOf[AnyRef]
+
+                    loop(nextUrl, nextMethod, nextBody, remaining - 1)
 
           logResponse:
-            loop(jn.URI.create(url.show.s).nn, httpRequest.method,
-                httpRequest.body.asInstanceOf[AnyRef], redirection.value)
+            loop(url, httpRequest.method, httpRequest.body.asInstanceOf[AnyRef], redirection.value)
 
   // An `Http.Client` is a capability: its instances are constructed from other capabilities (a
   // `Tactic`, an `Online` token, a backend) which they retain — a given that takes capabilities

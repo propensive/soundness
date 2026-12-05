@@ -224,7 +224,7 @@ private[cataclysm] object SyntaxParser:
 
     private def literal(char: Char): Css.Syntax =
       cursor.advance()
-      Css.Syntax.Literal(String.valueOf(char).nn.tt)
+      Css.Syntax.Literal(char.tt)
 
     private def group(): Css.Syntax =
       cursor.advance()

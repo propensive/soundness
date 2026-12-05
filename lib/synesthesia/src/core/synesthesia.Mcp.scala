@@ -347,7 +347,7 @@ object Mcp:
 
   object LoggingLevel:
     given encodable: LoggingLevel is Json.Encodable =
-      Json.Encodable{ () => Morphology.Str }(_.toString.tt.lower.in[Json])
+      Json.Encodable{ () => Morphology.Str }(_.identifier.lower.in[Json])
 
     given decodable: Tactic[Json.Error] => LoggingLevel is Json.Decodable =
       Json.Decodable(Morphology.Str): json =>

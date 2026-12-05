@@ -3675,21 +3675,21 @@ object Tel extends Tel2, TelMutation, TelRevision:
         pragma.reference.let: reference => parts += reference.text.s
         pragma.layers.each: layer => parts += s"+$layer"
         pragma.signature.let: signature => parts += signature.s
-        pragma.sigil.let: sigil => parts += String.valueOf(sigil).nn
+        pragma.sigil.let: sigil => parts += sigil.tt.s
         line()
         out.ascii(margin)
         out.text(parts.mkString(" "))
 
         // The pragma's children (§8.4), under the sigil they were read with (§8.3).
         val body = pragma.children
-        val bodySigil = String.valueOf(document.bodySigil).nn
+        val bodySigil = document.bodySigil.tt.s
         body.iterate: index => block(body(index), 1, bodySigil)
 
         // A line apart from what follows, unless the pragma's children end in one.
         if !spaced(body) then line()
 
       val children = document.children
-      val sigil = String.valueOf(document.sigil).nn
+      val sigil = document.sigil.tt.s
       children.iterate: index => block(children(index), 0, sigil)
 
       // The final line ending which a source atom took as its own separator (§14).

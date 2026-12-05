@@ -53,14 +53,14 @@ private def joined
     right:     String = "" )
 :   String =
 
-  val builder = StringBuilder(left)
+  val builder = TextBuilder().append(left.tt)
 
   texts.each: text =>
-    if ordinal.n0 > 0 then builder.append(separator)
-    builder.append(text.s)
+    if ordinal.n0 > 0 then builder.append(separator.tt)
+    builder.append(text)
 
-  builder.append(right)
-  builder.toString
+  builder.append(right.tt)
+  builder().s
 
 object Syntax:
   inline def name[designator <: AnyKind]: Text = ${stenography.internal.designator[designator]}
@@ -106,7 +106,7 @@ object Syntax:
 
     val raw = base(rt.underlying)
 
-    if raw.isEmpty then "self".tt else (String.valueOf(raw.head.toLower).nn + raw.drop(1)).tt
+    if raw.isEmpty then "self".tt else (raw.head.toLower.tt.s + raw.drop(1)).tt
 
   // The elements of a `@retains[…]` capture set. Several capabilities are joined into a single
   // type argument with `|`, and `Nothing` stands for the empty set.
@@ -637,7 +637,7 @@ object Syntax:
           constant.absolve match
             case ByteConstant(byte)        => Primitive(s"$byte.toByte")
             case ShortConstant(short)      => Primitive(s"$short.toShort")
-            case IntConstant(int)          => Primitive(String.valueOf(int).nn.tt)
+            case IntConstant(int)          => Primitive(int.tt)
             case LongConstant(long)        => Primitive(s"${long}L")
             case BooleanConstant(true)     => Primitive("true")
             case BooleanConstant(false)    => Primitive("false")

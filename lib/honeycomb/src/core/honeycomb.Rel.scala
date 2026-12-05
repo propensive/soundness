@@ -32,11 +32,12 @@
                                                                                                   */
 package honeycomb
 
+import anticipation.*
 import gossamer.*
 import spectacular.*
 
 object Rel:
-  given showable: Rel is Showable = _.toString.show.uncamel.kebab
+  given showable: Rel is Showable = _.identifier.uncamel.kebab
 
 enum Rel:
   case Alternate, Author, Bookmark, Canonical, DnsPrefetch, External, Help, Icon, License, Manifest,

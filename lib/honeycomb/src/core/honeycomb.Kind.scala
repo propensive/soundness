@@ -32,11 +32,12 @@
                                                                                                   */
 package honeycomb
 
+import anticipation.*
 import gossamer.*
 import spectacular.*
 
 object Kind:
-  given showable: Kind is Showable = _.toString.show.lower
+  given showable: Kind is Showable = _.identifier.lower
 
 enum Kind:
   case Subtitles, Captions, Descriptions, Chapters, Metadata

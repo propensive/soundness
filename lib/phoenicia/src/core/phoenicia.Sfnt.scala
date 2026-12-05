@@ -98,7 +98,7 @@ object Sfnt:
 
       def text: Text = this match
         case Cvt   => t"cvt "
-        case table => table.toString.tt.lower
+        case table => table.identifier.lower
 
     enum Otf extends Tag:
       case

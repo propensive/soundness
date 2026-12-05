@@ -33,7 +33,6 @@
 package turbulence
 
 import java.io as ji
-import java.lang as jl
 import java.nio.charset as jnc
 
 import anticipation.*
@@ -75,7 +74,7 @@ object LineSeparation:
           type Upstream = Credit
 
           // The incomplete current line, carried across steps.
-          private val partial: jl.StringBuilder = jl.StringBuilder(64)
+          private val partial: TextBuilder = TextBuilder(64)
 
           // A separator's first char at a window boundary (10 or 13; 0 = none).
           private var pending: Int = 0
@@ -111,8 +110,8 @@ object LineSeparation:
             emitted += 1
 
           private update def newline(): Unit =
-            val line = partial.toString.tt
-            partial.setLength(0)
+            val line = partial()
+            partial.clear()
             emit(line)
 
           // Apply `action` to the current line state, staging completed lines.
@@ -295,8 +294,8 @@ object LineSeparation:
 
               // The final line, if the input didn't end with a separator.
               if partial.length > 0 then
-                lines ::= partial.toString.tt
-                partial.setLength(0)
+                lines ::= partial()
+                partial.clear()
 
               tail = lines.reverse
 
@@ -351,7 +350,7 @@ object LineSeparation:
       type Upstream = Credit
 
       // The incomplete current line's bytes, carried across steps: the
-      // counterpart of the char duct's `StringBuilder`, and free of its coder
+      // counterpart of the char duct's `TextBuilder`, and free of its coder
       // trap, since bytes carry no encoding state to inflate.
       // Not a `Scribe`: this is a long-lived field which is reset and reused across steps, and
       // decoded through `toString(charset)`. `Array.collect` lends a scribe and freezes it when

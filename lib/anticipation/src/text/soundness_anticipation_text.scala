@@ -33,4 +33,4 @@
 package soundness
 
 export anticipation.internal.Text
-export anticipation.{Durable, ss, subsumes, Textualizable, tt}
+export anticipation.{Builder, Durable, identifier, ss, subsumes, TextBuilder, Textualizable, tt}

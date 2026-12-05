@@ -425,10 +425,10 @@ object Typescript:
 
             case scala.None =>
               if singles.indexOf(char.toInt) >= 0 then
-                tokens += Token.Punct(String.valueOf(char).nn.tt)
+                tokens += Token.Punct(char.tt)
                 index += 1
               else
-                val unexpected = String.valueOf(char).nn.tt
+                val unexpected = char.tt
                 abort(Typescript.Error(Reason.Syntax(t"unexpected character", unexpected)))
 
       tokens.toList.to(List)

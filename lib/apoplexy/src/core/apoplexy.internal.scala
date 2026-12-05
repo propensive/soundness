@@ -518,7 +518,7 @@ object Apoplexy:
 
   private def statusOf(key: Text): Optional[Http.Status] =
     scala.collection.immutable.ArraySeq.unsafeWrapArray(Http.Status.values)
-    . find { status => String.valueOf(status.code).nn == key.s }
+    . find { status => status.code.tt.s == key.s }
     . optional
 
   // The declared error responses of an operation, each with the payload its body construes: a

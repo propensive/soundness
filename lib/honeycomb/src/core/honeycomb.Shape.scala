@@ -32,11 +32,12 @@
                                                                                                   */
 package honeycomb
 
+import anticipation.*
 import gossamer.*
 import spectacular.*
 
 object Shape:
-  given showable: Shape is Showable = _.toString.show.lower
+  given showable: Shape is Showable = _.identifier.lower
 
 enum Shape:
   case Circle, Default, Poly, Rect

@@ -1226,7 +1226,7 @@ object NativeTests extends Suite("git-native", m"Octogenarian native backend"):
 
           val process =
             ProcessBuilder
-              ( "/usr/sbin/sshd", "-D", "-p", String.valueOf(port).nn, "-f",
+              ( "/usr/sbin/sshd", "-D", "-p", port.tt.s, "-f",
                 sshFile(t"sshd_config").s )
             . start().nn
 

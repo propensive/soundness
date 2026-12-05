@@ -1108,10 +1108,10 @@ object Degustation:
       case Constant.NullValue          => "null"
       case Constant.TrueValue          => "true"
       case Constant.FalseValue         => "false"
-      case Constant.ByteValue(value)   => String.valueOf(value).nn
-      case Constant.ShortValue(value)  => String.valueOf(value).nn
-      case Constant.IntValue(value)    => String.valueOf(value).nn
-      case Constant.LongValue(value)   => String.valueOf(value).nn + "L"
+      case Constant.ByteValue(value)   => value.tt.s
+      case Constant.ShortValue(value)  => value.tt.s
+      case Constant.IntValue(value)    => value.tt.s
+      case Constant.LongValue(value)   => value.tt.s + "L"
       case Constant.FloatValue(value)  => String.valueOf(value).nn + "f"
       case Constant.DoubleValue(value) => String.valueOf(value).nn + "d"
       case Constant.CharValue(value)   => escapedChar(value)
@@ -1143,7 +1143,7 @@ object Degustation:
         case '\''                      => "\\'"
         case '\\'                      => "\\\\"
         case _ if requiresFormat(char) => "\\u%04x".format(char.toInt)
-        case _                         => String.valueOf(char).nn
+        case _                         => char.tt.s
 
       builder.append(replacement.tt)
 

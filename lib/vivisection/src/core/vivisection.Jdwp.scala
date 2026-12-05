@@ -252,7 +252,7 @@ object Jdwp:
       case Void               => t"()"
 
       case Reference(tag, id) =>
-        if id.empty then t"null" else (String.valueOf(tag.id).nn+"＠"+id.long).tt
+        if id.empty then t"null" else (tag.id.tt.s+"＠"+id.long).tt
 
   // A tagged value read from or written to a frame slot, field, or array. Primitives are decoded
   // eagerly; references stay as identifiers for the semantics layer to interpret.

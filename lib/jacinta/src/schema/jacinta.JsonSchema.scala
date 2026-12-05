@@ -447,7 +447,7 @@ object JsonSchema extends Derivable[Schematic over JsonSchema]:
   object Format:
     given encodable: Format is Encodable in Text =
       case Other(name) => name
-      case format      => format.toString.tt.uncamel.kebab
+      case format      => format.identifier.uncamel.kebab
 
     // A schema's `format` is an open vocabulary: JSON Schema's own names, OpenAPI's additions
     // (`int64`, `binary`, `password`), and whatever a document invents (`snowflake`,

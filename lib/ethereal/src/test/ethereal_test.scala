@@ -100,8 +100,8 @@ object Upgrades:
   def outcome: Text = Upgrade.outcome.lay(t"none"): outcome =>
     t"${outcome.result.toString.tt} ${outcome.candidate} ${outcome.previous}"
 
-  def pending: Text = String.valueOf(Upgrade.pending).nn.tt
-  def enabled: Text = String.valueOf(Upgrade.enabled).nn.tt
+  def pending: Text = Upgrade.pending.tt
+  def enabled: Text = Upgrade.enabled.tt
   def build(using resident: Resident): Text = resident.buildId.show
   def acknowledge(): Unit = Upgrade.acknowledge()
 

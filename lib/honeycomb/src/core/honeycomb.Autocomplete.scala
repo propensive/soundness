@@ -32,11 +32,12 @@
                                                                                                   */
 package honeycomb
 
+import anticipation.*
 import gossamer.*
 import spectacular.*
 
 object Autocomplete:
-  given showable: Autocomplete is Showable = _.toString.show.lower
+  given showable: Autocomplete is Showable = _.identifier.lower
 
 enum Autocomplete:
   case On, Off

@@ -93,7 +93,7 @@ object Markup:
   // other consumer sees them stripped, leaving `body`'s visible text.
   def wrap(kind: Text, attributes: List[(Text, Text)], body: Text): Text =
     val pairs = attributes.map: (key, value) => t"$key=${encode(value)}"
-    val header = pairs.join(String.valueOf(AttrSep).nn.tt)
+    val header = pairs.join(AttrSep.tt)
     t"$Start$kind$AttrsSep$header$TextSep$body$End"
 
   object Role:

@@ -627,7 +627,7 @@ object Cbor extends Cbor1, Dynamic:
               case '\r'                => "\\r"
               case '\t'                => "\\t"
               case char if char < 0x20 => f"\\u${char.toInt}%04x"
-              case char                => String.valueOf(char).nn
+              case char                => char.tt.s
 
             builder.append(escaped.tt)
             index += 1
@@ -646,7 +646,7 @@ object Cbor extends Cbor1, Dynamic:
           builder.append('\'')
 
         else if cbor.isBoolean then
-          builder.append(String.valueOf(cbor.asInstanceOf[Boolean]).nn.tt)
+          builder.append((cbor.asInstanceOf[Boolean]).tt)
         else if cbor.nullary then
           builder.append(t"null")
         else if cbor.unset then

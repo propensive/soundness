@@ -489,7 +489,7 @@ object internal:
     given fromDigits: FromDigits[S64]:
       inline def fromDigits(digits: String): S64 = ${hypotenuse.protointernal.parseS64('digits)}
 
-    given textualizable: S64 is Textualizable = _.toString.tt
+    given textualizable: S64 is Textualizable = _.tt
 
     inline def apply(inline bits: B64): S64 = bits
 
@@ -577,7 +577,7 @@ object internal:
     given fromDigits: FromDigits[S32]:
       inline def fromDigits(digits: String): S32 = ${hypotenuse.protointernal.parseS32('digits)}
 
-    given textualizable: S32 is Textualizable = _.toString.tt
+    given textualizable: S32 is Textualizable = _.tt
 
     inline def apply(inline bits: B32): S32 = bits
 
@@ -619,7 +619,7 @@ object internal:
       inline def fromDigits(digits: String): U16 = ${hypotenuse.protointernal.parseU16('digits)}
 
     given textualizable: U16 is Textualizable =
-      u16 => String.valueOf(JShort.toUnsignedInt(u16)).nn.tt
+      u16 => JShort.toUnsignedInt(u16).tt
 
     inline def apply(inline bits: B16): U16 = bits
 
@@ -667,7 +667,7 @@ object internal:
     given fromDigits: FromDigits[S16]:
       inline def fromDigits(digits: String): S16 = ${hypotenuse.protointernal.parseS16('digits)}
 
-    given textualizable: S16 is Textualizable = _.toString.tt
+    given textualizable: S16 is Textualizable = _.tt
 
     inline def apply(inline bits: B16): S16 = bits
 
@@ -711,7 +711,7 @@ object internal:
     given fromDigits: FromDigits[U8]:
       inline def fromDigits(digits: String): U8 = ${hypotenuse.protointernal.parseU8('digits)}
 
-    given textualizable: U8 is Textualizable = u8 => String.valueOf(JByte.toUnsignedInt(u8)).nn.tt
+    given textualizable: U8 is Textualizable = u8 => JByte.toUnsignedInt(u8).tt
 
     inline def apply(inline bits: B8): U8 = bits
 
@@ -758,7 +758,7 @@ object internal:
     given fromDigits: FromDigits[S8]:
       inline def fromDigits(digits: String): S8 = ${hypotenuse.protointernal.parseS8('digits)}
 
-    given textualizable: S8 is Textualizable = _.toString.tt
+    given textualizable: S8 is Textualizable = _.tt
 
     inline def apply(inline bits: B8): S8 = bits
 

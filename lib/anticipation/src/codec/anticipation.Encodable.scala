@@ -46,14 +46,14 @@ object Encodable:
   given longData: Long is Encodable in Data =
     long => Array((56 to 0 by -8).map(long >> _).map(_.toByte)*)
 
-  given int: Int is Encodable in Text = _.toString.tt
+  given int: Int is Encodable in Text = _.tt
   given double: Double is Encodable in Text = _.toString.tt
-  given byte: Byte is Encodable in Text = _.toString.tt
-  given short: Short is Encodable in Text = _.toString.tt
-  given long: Long is Encodable in Text = _.toString.tt
+  given byte: Byte is Encodable in Text = _.tt
+  given short: Short is Encodable in Text = _.tt
+  given long: Long is Encodable in Text = _.tt
   given float: Float is Encodable in Text = _.toString.tt
   given text: Text is Encodable in Text = identity(_)
-  given char: Char is Encodable in Text = _.toString.tt
+  given char: Char is Encodable in Text = _.tt
   given string: String is Encodable in Text = _.tt
 
 // A tracked typeclass, not `Typeclass.Pure`: an `Encodable` built from a `Tactic`

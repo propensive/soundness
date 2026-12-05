@@ -300,7 +300,7 @@ object Universe:
         case '?'   => "$qmark"
         case '@'   => "$at"
         case '.'   => "$u002E"
-        case other => String.valueOf(other).nn
+        case other => other.tt.s
 
       builder.append(encoded.tt)
 

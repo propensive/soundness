@@ -43,9 +43,9 @@ object Communicable:
       else text
 
   given string: String is Communicable = text.contramap(_.tt)
-  given char: Char is Communicable = char => Message(String.valueOf(char).nn.tt)
-  given int: Int is Communicable = int => Message(String.valueOf(int).nn.tt)
-  given long: Long is Communicable = long => Message(String.valueOf(long).nn.tt)
+  given char: Char is Communicable = char => Message(char.tt)
+  given int: Int is Communicable = int => Message(int.tt)
+  given long: Long is Communicable = long => Message(long.tt)
 
   given textualizable: [text: Textualizable] => text is Communicable =
     value => Message(value.textual)

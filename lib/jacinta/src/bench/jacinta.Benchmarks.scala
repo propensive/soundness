@@ -866,7 +866,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     var i = 0
     while i < 1000 do
       if i > 0 then sb.append(',')
-      sb.append(String.valueOf((i*37 + 1)).nn)
+      sb.append((i*37 + 1).tt.s)
       i += 1
     sb.append(']')
     sb.toString.nn

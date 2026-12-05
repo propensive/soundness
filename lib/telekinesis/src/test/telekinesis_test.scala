@@ -607,7 +607,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       // Answers with the client's ephemeral port: two requests over a reused
       // (kept-alive) connection see the same value.
       server.createContext("/port", { exchange =>
-        val data = String.valueOf(exchange.nn.getRemoteAddress.nn.getPort).nn.getBytes("UTF-8").nn
+        val data = exchange.nn.getRemoteAddress.nn.getPort.tt.s.getBytes("UTF-8").nn
         exchange.nn.sendResponseHeaders(200, data.length)
         exchange.nn.getResponseBody.nn.write(data)
         exchange.nn.close() })

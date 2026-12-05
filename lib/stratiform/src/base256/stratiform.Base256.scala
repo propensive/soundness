@@ -115,14 +115,14 @@ object Base256:
   // becomes one Unicode character; the result has the same length in
   // characters as the input has in bytes.
   def encode(data: Data): Text =
-    val sb = new java.lang.StringBuilder(data.length * 2)
+    val sb = TextBuilder(data.length * 2)
     var i = 0
 
     while i < data.length do
       sb.append(alphabet.readUnchecked(data.readUnchecked(i) & 0xff))
       i += 1
 
-    Text(sb.toString)
+    sb()
 
   // Permissive decode (§9). Every input character — a code point, so a
   // supplementary character is one character and yields one byte — is

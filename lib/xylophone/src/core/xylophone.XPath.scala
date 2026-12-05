@@ -413,7 +413,7 @@ object XPath extends Format:
     else if java.lang.Double.isInfinite(value)
     then (if value > 0 then t"Infinity" else t"-Infinity")
     else if value == Math.floor(value) && Math.abs(value) < 1e15
-    then String.valueOf(value.toLong).nn.tt
+    then value.toLong.tt
     else String.valueOf(value).nn.tt
 
   // XPath 1.0 literals have no escape mechanism: a literal containing one

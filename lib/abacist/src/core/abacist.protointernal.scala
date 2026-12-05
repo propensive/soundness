@@ -124,7 +124,7 @@ object protointernal extends anteprotointernal:
         val nonzero = named.filter(_(0)(1) != 0)
         val shown = if nonzero.isEmpty then named.takeRight(1) else nonzero
 
-        val text = shown.map { case ((_, value), name) => String.valueOf(value).nn+name.s }
+        val text = shown.map { case ((_, value), name) => value.tt.s+name.s }
         (names.prefix.s+text.mkString(names.separator.s)).tt
 
       case _ =>
@@ -132,7 +132,7 @@ object protointernal extends anteprotointernal:
         val components = count.components.stdlib
         val nonzero = components.filter(_(1) != 0)
         val shown = if nonzero.isEmpty then components.takeRight(1) else nonzero
-        shown.map { (unit, count) => String.valueOf(count).nn+unit }.mkString(" ").tt
+        shown.map { (unit, count) => count.tt.s+unit }.mkString(" ").tt
 
     // The components of a `Quanta` are recovered by a macro reading its type, so inspection has to
     // be inline too — and therefore comes as the same pair as `showable`, with structured `Self`
@@ -143,7 +143,7 @@ object protointernal extends anteprotointernal:
     inline def inspectQuanta[base <: AnyUnit, quanta <: Quanta[base]]: quanta is Inspectable =
       count =>
         val components = count.components.stdlib
-        components.map { pair => String.valueOf(pair(1)).nn+pair(0) }
+        components.map { pair => pair(1).tt.s+pair(0) }
         . mkString("Quanta(", " ", ")")
         . tt
 

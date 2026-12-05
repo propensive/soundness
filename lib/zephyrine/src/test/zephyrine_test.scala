@@ -168,7 +168,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       . assert(_ == List("1234", "5678", "9012", "3456", "78"))
 
       for i <- 0 to 30 do
-        val string = (0 to i).map(String.valueOf(_).nn).foldLeft("")(_ + _)
+        val string = (0 to i).map(_.tt.s).foldLeft("")(_ + _)
         test(m"String length $i, sent whole, async puts"):
           supervise:
             val producer = Producer[Text](5, 2)

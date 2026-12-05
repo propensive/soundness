@@ -40,8 +40,8 @@ import spectacular.*
 
 object Shell:
   given decoder: Shell is Decodable in Text = text => valueOf(text.lower.capitalize.s)
-  given encodable: Shell is Encodable in Text = _.toString.tt.lower
-  given showable: Shell is Showable = _.toString.tt.lower
+  given encodable: Shell is Encodable in Text = _.identifier.lower
+  given showable: Shell is Showable = _.identifier.lower
 
 enum Shell:
   case Zsh, Bash, Fish, Powershell

@@ -305,7 +305,7 @@ object Tests extends Suite("ssh", m"Susurration tests"):
 
             val process =
               ProcessBuilder
-                ( "/usr/sbin/sshd", "-D", "-p", String.valueOf(port).nn, "-E", file(t"sshd.log").s,
+                ( "/usr/sbin/sshd", "-D", "-p", port.tt.s, "-E", file(t"sshd.log").s,
                   "-f", file(t"sshd_config").s )
               . start().nn
 

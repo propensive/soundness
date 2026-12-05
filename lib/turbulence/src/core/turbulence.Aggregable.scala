@@ -103,18 +103,18 @@ object Aggregable:
     def aggregate(source0: Chain[Text]): Text =
       var source = source0
 
-      val builder = new StringBuilder()
+      val builder = TextBuilder()
 
       while !source.nil do
         source match
           case first #:: rest =>
-            builder.append(first.s)
+            builder.append(first)
             source = rest
 
           case _ =>
             ()
 
-      builder.toString.tt
+      builder()
 
   given stream: [element, element2] => (aggregable: element2 is Aggregable by element)
   =>  Chain[element2] is Aggregable by element =

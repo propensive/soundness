@@ -778,7 +778,7 @@ object SourceCode:
       import gossamer.*
       import spectacular.*
 
-      given showable: Role is Showable = _.toString.tt.lower
+      given showable: Role is Showable = _.identifier.lower
 
     // The role of a term or type token: whether it is a `Binding` (a `val`/`def`/parameter or
     // pattern name, a class/type/type-parameter definition) or a `Usage` referring to one

@@ -73,7 +73,7 @@ object Pdf:
     val xrefOffset = body.length
 
     def pad(value: Int): Text =
-      val digits = String.valueOf(value).nn
+      val digits = value.tt.s
       ("0".repeat(10 - digits.length).nn + digits).tt
 
     val table =
@@ -505,7 +505,7 @@ object Pdf:
       val ts = timing.timestamp
 
       def pad(n: Int, width: Int): Text =
-        val digits = String.valueOf(n).nn
+        val digits = n.tt.s
         ("0".repeat(width - digits.length).nn + digits).tt
 
       val year: Int = ts.year.apply()
@@ -1323,7 +1323,7 @@ extends caps.ExclusiveCapability:
   // A, B, ..., Z, AA, BB, ..., ZZ, AAA, ... — the same letter repeated, per the spec.
   private def alphabetic(number: Long): Text =
     if number <= 0 then t"" else
-      val letter = String.valueOf(('A' + ((number - 1)%26)).toChar).nn
+      val letter = (('A' + ((number - 1)%26)).toChar).tt.s
       letter.repeat((((number - 1)/26) + 1).toInt).nn.tt
 
   // The document-level XMP packet, undecoded: XML parsing belongs downstream.

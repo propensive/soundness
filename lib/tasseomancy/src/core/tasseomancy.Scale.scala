@@ -116,7 +116,7 @@ object Scale:
 
     if scaled == 0L then t"0" else
       val negative = scaled < 0L
-      var digits: Text = String.valueOf((if negative then -scaled else scaled)).nn.tt
+      var digits: Text = (if negative then -scaled else scaled).tt
       while digits.length < decimals + 1 do digits = t"0$digits"
 
       val body =

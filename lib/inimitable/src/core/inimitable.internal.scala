@@ -57,7 +57,7 @@ object internal:
 
       if hyphen && char != '-' then found = (index, m"a hyphen was expected here")
       else if !hyphen && !hex(char) then
-        found = (index, m"${String.valueOf(char).nn.tt} is not a hexadecimal digit")
+        found = (index, m"${char.tt} is not a hexadecimal digit")
 
       index += 1
 

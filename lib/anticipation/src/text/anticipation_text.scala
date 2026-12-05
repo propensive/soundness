@@ -37,4 +37,17 @@ extension (texts: Iterable[Text])
 
 extension (string: String) def tt: Text = Text(string)
 
+// The text of a primitive value, as it is written in source: decimal digits for an integer, the
+// character itself, `true` or `false`. A `Double` or a `Float` has no one text, so no `tt`.
+extension (int: Int) def tt: Text = Text(String.valueOf(int).nn)
+extension (long: Long) def tt: Text = Text(String.valueOf(long).nn)
+extension (short: Short) def tt: Text = Text(String.valueOf(short.toInt).nn)
+extension (byte: Byte) def tt: Text = Text(String.valueOf(byte.toInt).nn)
+extension (char: Char) def tt: Text = Text(String.valueOf(char).nn)
+extension (boolean: Boolean) def tt: Text = Text(String.valueOf(boolean).nn)
+
+// The identifier of an enumeration's case, as its definition gives it, or as the enumeration's own
+// `toString` renames it.
+extension (value: scala.reflect.Enum) def identifier: Text = Text(value.toString)
+
 export internal.Text

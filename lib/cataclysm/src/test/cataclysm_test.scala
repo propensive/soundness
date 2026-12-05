@@ -83,7 +83,7 @@ object Tests extends Suite("css", m"Cataclysm Tests"):
   val ws: ValueToken = ValueToken.Whitespace
   def num(n: Int): ValueToken = ValueToken.Number(n, true, n.show)
   def dim(n: Int, unit: Text): ValueToken =
-    ValueToken.Dimension(n, unit, (String.valueOf(n).nn+unit.s).tt)
+    ValueToken.Dimension(n, unit, (n.tt.s+unit.s).tt)
 
   // ── value-matcher helpers ────────────────────────────────────────────────
   def vm(property: Text, value: Text): Optional[Outcome] =

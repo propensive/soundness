@@ -340,7 +340,7 @@ object internal:
   // it never appears in legitimate TEL source (U+0001 SOH is not a valid
   // sigil and is unlikely to occur in human-authored TEL).
   private final val Marker: Char = '\u0001'
-  private final val MarkerString: String = String.valueOf(Marker).nn
+  private final val MarkerString: String = Marker.tt.s
 
   private def hasMarker(text: Text): Boolean =
     text.spot { index => text(index) == Marker }.present

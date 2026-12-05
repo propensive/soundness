@@ -722,11 +722,11 @@ trait Tel2 extends Tel3:
 
   given intEncodable: Int is Tel.Encodable =
     Tel.Encodable(() => Morphology.Whole, Tel.Nature.Scalar): i =>
-      Tel.scalar(String.valueOf(i).nn.tt)
+      Tel.scalar(i.tt)
 
   given longEncodable: Long is Tel.Encodable =
     Tel.Encodable(() => Morphology.Whole, Tel.Nature.Scalar): l =>
-      Tel.scalar(String.valueOf(l).nn.tt)
+      Tel.scalar(l.tt)
 
   given doubleEncodable: Double is Tel.Encodable =
     Tel.Encodable(() => Morphology.Real, Tel.Nature.Scalar): d =>
@@ -734,7 +734,7 @@ trait Tel2 extends Tel3:
 
   given booleanEncodable: Boolean is Tel.Encodable =
     Tel.Encodable(() => Morphology.Bool, Tel.Nature.Scalar): b =>
-      Tel.scalar(String.valueOf(b).nn.tt)
+      Tel.scalar(b.tt)
 
   given telEncodable: Tel is Tel.Encodable = Tel.Encodable{ () => Morphology.Any }(identity(_))
 

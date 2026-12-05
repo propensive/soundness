@@ -3760,7 +3760,7 @@ object Xml extends Tag.Container
         if !more then fail(Issue.ExpectedMore)
         advance()
 
-        if value <= 0xffff then String.valueOf(value.toChar).nn.tt
+        if value <= 0xffff then value.toChar.tt
         else String.valueOf(java.lang.Character.toChars(value).nn).nn.tt
       else
         val nameStart = begin()

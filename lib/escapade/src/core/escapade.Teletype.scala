@@ -224,7 +224,7 @@ object Teletype:
         (newStyles, newBoundaries)
 
   // TeletypeBuilder → Teletype.Builder
-  class Builder(size: Optional[Int] = Unset) extends gossamer.Builder[Teletype]:
+  class Builder(size: Optional[Int] = Unset) extends anticipation.Builder[Teletype]:
     private val builder: TextBuilder = TextBuilder()
     private val styles: Scroll[Long] = Scroll[Long]()
     private val hyperlinks: scm.HashMap[Int, Text] = scm.HashMap()
@@ -358,7 +358,7 @@ case class Teletype
 
   def explicit: Text = Text:
     render(termcapDefinitions.xtermTrueColorTermcap).s.flatMap: char =>
-      if char.toInt == 27 then "\\e" else String.valueOf(char).nn
+      if char.toInt == 27 then "\\e" else char.tt.s
 
   @targetName("add")
   def append(text: Text): Teletype =

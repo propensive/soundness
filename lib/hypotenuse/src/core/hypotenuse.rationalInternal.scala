@@ -699,15 +699,15 @@ object rationalInternal:
         (negative, numerator, denominator)
 
   private def render(negative: Boolean, numerator: Long, denominator: Long): Text =
-    val builder = StringBuilder()
+    val builder = TextBuilder()
     if negative then builder.append('-')
-    builder.append(String.valueOf(numerator).nn)
+    builder.append(numerator)
 
     if denominator != 1L then
       builder.append('/')
-      builder.append(String.valueOf(denominator).nn)
+      builder.append(denominator)
 
-    builder.toString.tt
+    builder()
 
   private def widen32(word: Int): Q64 =
     if word == Int.MinValue then q64(Long.MinValue)

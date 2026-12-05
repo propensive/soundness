@@ -102,7 +102,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
       Array.unsafeFrozen(out.toByteArray.nn)
 
     def pad10(value: Long): Text =
-      val digits = String.valueOf(value).nn
+      val digits = value.tt.s
       ("0".repeat(10 - digits.length).nn + digits).tt
 
     // Assembles a complete classic-xref PDF from pre-rendered object bodies, numbering them

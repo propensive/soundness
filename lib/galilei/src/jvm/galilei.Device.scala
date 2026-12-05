@@ -64,8 +64,8 @@ object Device:
         command.add("mknod")
         command.add(Path.encodable.encode(path).s)
         command.add(kind.flag.s)
-        command.add(String.valueOf(major).nn)
-        command.add(String.valueOf(minor).nn)
+        command.add(major.tt.s)
+        command.add(minor.tt.s)
         val process = new ProcessBuilder(command).start().nn
 
         if process.waitFor() != 0

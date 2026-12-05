@@ -58,7 +58,7 @@ object Pickled:
 
     def text: Text = this match
       case Erased(name)      => name
-      case TypeParams(count) => String.valueOf(count).nn.tt
+      case TypeParams(count) => count.tt
 
   // A name from the name table, structured as the compiler's `NameKinds` structure it.
   private val Dollar: Text = "$".tt

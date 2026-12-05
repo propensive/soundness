@@ -725,6 +725,128 @@ object Tests extends Suite("internet", m"Urticose tests"):
         t"http://192.168.0.1:8080/path".as[HttpUrl].show
       . assert(_ == t"http://192.168.0.1:8080/path")
 
+      // Reference resolution, with the examples of RFC 3986 §5.4.1 and §5.4.2
+      val rfc3986Base = t"http://a/b/c/d;p?q".as[HttpUrl]
+
+      test(m"Resolve the RFC 3986 reference g"):
+        rfc3986Base.resolve(t"g").show
+      . assert(_ == t"http://a/b/c/g")
+
+      test(m"Resolve the RFC 3986 reference ./g"):
+        rfc3986Base.resolve(t"./g").show
+      . assert(_ == t"http://a/b/c/g")
+
+      test(m"Resolve the RFC 3986 reference g/"):
+        rfc3986Base.resolve(t"g/").show
+      . assert(_ == t"http://a/b/c/g/")
+
+      test(m"Resolve the RFC 3986 reference /g"):
+        rfc3986Base.resolve(t"/g").show
+      . assert(_ == t"http://a/g")
+
+      test(m"Resolve the RFC 3986 reference //g"):
+        rfc3986Base.resolve(t"//g").show
+      . assert(_ == t"http://g")
+
+      test(m"Resolve the RFC 3986 reference ?y"):
+        rfc3986Base.resolve(t"?y").show
+      . assert(_ == t"http://a/b/c/d;p?y")
+
+      test(m"Resolve the RFC 3986 reference g?y"):
+        rfc3986Base.resolve(t"g?y").show
+      . assert(_ == t"http://a/b/c/g?y")
+
+      test(m"Resolve the RFC 3986 reference #s"):
+        rfc3986Base.resolve(t"#s").show
+      . assert(_ == t"http://a/b/c/d;p?q#s")
+
+      test(m"Resolve the RFC 3986 reference g#s"):
+        rfc3986Base.resolve(t"g#s").show
+      . assert(_ == t"http://a/b/c/g#s")
+
+      test(m"Resolve the RFC 3986 reference ;x"):
+        rfc3986Base.resolve(t";x").show
+      . assert(_ == t"http://a/b/c/;x")
+
+      test(m"Resolve an empty RFC 3986 reference"):
+        rfc3986Base.resolve(t"").show
+      . assert(_ == t"http://a/b/c/d;p?q")
+
+      test(m"Resolve the RFC 3986 reference ."):
+        rfc3986Base.resolve(t".").show
+      . assert(_ == t"http://a/b/c/")
+
+      test(m"Resolve the RFC 3986 reference ./"):
+        rfc3986Base.resolve(t"./").show
+      . assert(_ == t"http://a/b/c/")
+
+      test(m"Resolve the RFC 3986 reference .."):
+        rfc3986Base.resolve(t"..").show
+      . assert(_ == t"http://a/b/")
+
+      test(m"Resolve the RFC 3986 reference ../"):
+        rfc3986Base.resolve(t"../").show
+      . assert(_ == t"http://a/b/")
+
+      test(m"Resolve the RFC 3986 reference ../g"):
+        rfc3986Base.resolve(t"../g").show
+      . assert(_ == t"http://a/b/g")
+
+      test(m"Resolve the RFC 3986 reference ../.."):
+        rfc3986Base.resolve(t"../..").show
+      . assert(_ == t"http://a/")
+
+      test(m"Resolve the RFC 3986 reference ../../"):
+        rfc3986Base.resolve(t"../../").show
+      . assert(_ == t"http://a/")
+
+      test(m"Resolve the RFC 3986 reference ../../g"):
+        rfc3986Base.resolve(t"../../g").show
+      . assert(_ == t"http://a/g")
+
+      test(m"Resolve the abnormal RFC 3986 reference ../../../g"):
+        rfc3986Base.resolve(t"../../../g").show
+      . assert(_ == t"http://a/g")
+
+      test(m"Resolve the abnormal RFC 3986 reference /./g"):
+        rfc3986Base.resolve(t"/./g").show
+      . assert(_ == t"http://a/g")
+
+      test(m"Resolve the abnormal RFC 3986 reference /../g"):
+        rfc3986Base.resolve(t"/../g").show
+      . assert(_ == t"http://a/g")
+
+      test(m"Resolve the abnormal RFC 3986 reference g."):
+        rfc3986Base.resolve(t"g.").show
+      . assert(_ == t"http://a/b/c/g.")
+
+      test(m"Resolve the abnormal RFC 3986 reference .g"):
+        rfc3986Base.resolve(t".g").show
+      . assert(_ == t"http://a/b/c/.g")
+
+      test(m"Resolve the abnormal RFC 3986 reference ./../g"):
+        rfc3986Base.resolve(t"./../g").show
+      . assert(_ == t"http://a/b/g")
+
+      test(m"Resolve the abnormal RFC 3986 reference g/./h"):
+        rfc3986Base.resolve(t"g/./h").show
+      . assert(_ == t"http://a/b/c/g/h")
+
+      test(m"Resolve the abnormal RFC 3986 reference g/../h"):
+        rfc3986Base.resolve(t"g/../h").show
+      . assert(_ == t"http://a/b/c/h")
+
+      test(m"Resolve a reference with a scheme of its own"):
+        rfc3986Base.resolve(t"https://other/x").show
+      . assert(_ == t"https://other/x")
+
+      test(m"Resolve a reference against a URL whose location holds a query"):
+        Url(Origin(Scheme.Http, Authority(example.com)), t"/a/b?x=1").resolve(t"c").show
+      . assert(_ == t"http://example.com/a/c")
+
+      test(m"Resolve a query against a URL whose location holds a query"):
+        Url(Origin(Scheme.Http, Authority(example.com)), t"/a/b?x=1").resolve(t"?y=2").show
+      . assert(_ == t"http://example.com/a/b?y=2")
 
 
       // TODO: fix

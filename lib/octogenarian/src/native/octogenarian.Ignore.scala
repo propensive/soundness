@@ -126,7 +126,7 @@ private[octogenarian] object Ignore:
               return recur(close + 1)
 
           case '\\' if index + 1 < string.length =>
-            val literal = String.valueOf(string.charAt(index + 1)).nn
+            val literal = string.charAt(index + 1).tt.s
             builder.append(java.util.regex.Pattern.quote(literal).nn.tt)
             return recur(index + 2)
 

@@ -30,16 +30,15 @@
 ┃                                                                                                  ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
                                                                                                   */
-package gossamer
-
-import anticipation.*
-import vacuous.*
+package anticipation
 
 // The mutable accumulator of text: Soundness's counterpart of `StringBuilder`, which it wraps. Its
 // content is read with `apply()`, as a `Text`, so that accumulating text never needs `toString`.
-final class TextBuilder(size: Optional[Int] = Unset) extends Builder[Text](size):
-  private val builder: java.lang.StringBuilder =
-    size.lay(java.lang.StringBuilder())(java.lang.StringBuilder(_))
+// `size` is the number of characters to make room for at first.
+final class TextBuilder(size: Int) extends Builder[Text]:
+  def this() = this(16)
+
+  private val builder: java.lang.StringBuilder = java.lang.StringBuilder(size)
 
   protected def put(text: Text): Unit = builder.append(text.s)
   protected def putChar(char: Char): Unit = builder.append(char)

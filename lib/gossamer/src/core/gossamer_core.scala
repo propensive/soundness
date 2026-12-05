@@ -89,6 +89,19 @@ extension (module: Array.type)
     lambda(array.raw)
     Array.freeze(array)
 
+extension [textual](self: Builder[textual])
+  // The content of this builder once `block` has run, with the builder contextually available to
+  // it as `builder`, for `append` and `appendln`.
+  def build(block: Builder[textual] aka "builder" ?=> Unit): textual =
+    // A `Builder` accumulates mutable state, so under capture checking it is a capability. It is
+    // used only synchronously within `build` (the block cannot outlive this frame), so it is
+    // laundered to a pure `Builder[textual]` rather than threading `^` through the whole builder
+    // DSL (`append`/`appendln`/`builder`).
+    // [live-view] builder laundered to pure Builder for DSL block
+    val builder: Builder[textual] = scala.caps.unsafe.unsafeAssumePure(self)
+    block(using builder.aka["builder"])
+    self()
+
 extension (module: Text.type)
   def build(block: TextBuilder aka "builder" ?=> Unit): Text =
     val builder = TextBuilder()

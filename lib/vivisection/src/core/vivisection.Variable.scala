@@ -81,7 +81,7 @@ object Variable:
         // `indexed` numbers from `Prim`, so the subscript reads the zero-based `n0`.
         val items: List[Text] = prefix.indexed.map: (element, index) =>
           val subscript =
-            String.valueOf(index.n0).nn.map { digit => (digit + 8272).toChar }.mkString
+            index.n0.tt.s.map { digit => (digit + 8272).toChar }.mkString
           (subscript+render(element).s).tt
 
         // The prefix is bounded by `Halt.prefixLength`, so counting it is a handful of cells.

@@ -132,7 +132,7 @@ object internal:
     // names the type the number belongs to, as hypotenuse's sized numerics do.
     given inspectable: [year <: Year] => year is Inspectable = year => t"${(year: Int)}ʸ"
 
-    given showable: Year is Showable = _.toString.tt
+    given showable: Year is Showable = _.tt
     given addable: Year is Addable by Int to Year = Addable(_ + _)
     given subtractable: Year is Subtractable by Int to Year = Subtractable(_ - _)
 
@@ -161,7 +161,7 @@ object internal:
     // As `Year`'s, above: a day of the month is an `Int` underneath, and must not render as one.
     given inspectable: [day <: Day] => day is Inspectable = day => t"${(day: Int)}ᵈ"
 
-    given showable: Day is Showable = _.toString.tt
+    given showable: Day is Showable = _.tt
 
   def tzInterpolator[parts <: Tuple: Lucid](insertions: Term of Seq[Any]): Macro[Timezone] =
     val name: String = Interpolation.decodeParts[parts] match

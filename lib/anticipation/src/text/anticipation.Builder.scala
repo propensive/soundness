@@ -30,34 +30,29 @@
 ┃                                                                                                  ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
                                                                                                   */
-package gossamer
+package anticipation
 
-import scala.caps
-
-import denominative.*
-import rudiments.*
-import vacuous.*
-
-abstract class Builder[textual](size: Optional[Int] = Unset):
+// A mutable accumulator of some kind of text: pieces and characters are appended to it, and its
+// content is read with `apply()`.
+abstract class Builder[textual]:
   protected def put(text: textual): Unit
   protected def putChar(char: Char): Unit
   protected def wipe(): Unit
   protected def result(): textual
-  def append(text: textual): this.type = this.also(put(text))
-  def append(char: Char): this.type = this.also(putChar(char))
 
-  def build(block: Builder[textual] aka "builder" ?=> Unit): textual =
-    // A `Builder` accumulates mutable state, so under capture checking `this` is a capability. It
-    // is used only synchronously within `build` (the block cannot outlive this frame), so `this` is
-    // laundered to a pure `Builder[textual]` rather than threading `^` through the whole builder
-    // DSL (`append`/`appendln`/`builder`). Binding to a non-`this` val also avoids the universally
-    // captured `this.type` that defeats `aka`.
-    // [live-view] builder `this` laundered to pure Builder for DSL block
-    val builder: Builder[textual] = caps.unsafe.unsafeAssumePure(this)
-    block(using builder.aka["builder"])
-    apply()
+  def append(text: textual): this.type =
+    put(text)
+    this
+
+  def append(char: Char): this.type =
+    putChar(char)
+    this
 
   def apply(): textual = result()
-  def clear(): this.type = this.also(wipe())
+
+  def clear(): this.type =
+    wipe()
+    this
+
   def nil: Boolean = length == 0
   def length: Int

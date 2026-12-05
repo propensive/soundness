@@ -1854,7 +1854,7 @@ object Tels extends Tels2:
 
       val buffer = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
       buffer += value(0, "Identifier", schema.name)
-      schema.sigil.let: sigil => buffer += value(1, "Sigil", String.valueOf(sigil).nn.tt)
+      schema.sigil.let: sigil => buffer += value(1, "Sigil", sigil.tt)
       schema.records.each: record => buffer += node(2, "Record", recordChildren(context, record))
 
       schema.scalars.each: scalar =>
@@ -2009,7 +2009,7 @@ object Tels extends Tels2:
       scalar.patterns.each: pattern => buffer += value(2, "String", pattern)
       scalar.encoding.let: encoding => buffer += value(3, "Identifier", encoding)
       scalar.description.let: description => buffer += value(4, "String", description)
-      scalar.width.let: width => buffer += value(5, "String", String.valueOf(width).nn.tt)
+      scalar.width.let: width => buffer += value(5, "String", width.tt)
       if scalar.intern then buffer += flag(6)
       Array.from(buffer)
 

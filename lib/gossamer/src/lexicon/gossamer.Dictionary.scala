@@ -94,7 +94,7 @@ object Dictionary:
     val empty: Alphabet = new Alphabet:
       def size = 0
       def slot(char: Char): Int = -1
-      def char(slot: Int): Char = throw IndexOutOfBoundsException(String.valueOf(slot).nn)
+      def char(slot: Int): Char = throw IndexOutOfBoundsException(slot.tt.s)
 
   // A small alphabet for `Dictionary`: a fixed mapping from char to a
   // dense slot index in `[0, size)`. Chars not in the alphabet return
