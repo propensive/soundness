@@ -39,7 +39,7 @@ import scala.collection.immutable.Seq
 import scala.collection.immutable.VectorMap
 import scala.collection.immutable.{List, Nil, ::}
 import scala.language.dynamics
-import scala.quoted.{Type, *}
+import scala.quoted.{Expr, Quotes}
 import scala.{annotation, caps}
 
 import anticipation.*
@@ -60,16 +60,16 @@ object internal:
   // What a rejected substitution is, and what an attribute takes, in words a reader can act on:
   // the type of the value as it would be written, without the name of the `val` it came from,
   // and the kind of the attribute by its name, not by the form the compiler prints of its type.
-  private[xylophone] def described(using Quotes)(repr: quotes.reflect.TypeRepr): Text =
-    val name = repr.widen.dealias.typeSymbol.name
+  private[xylophone] def described(tpe: Type)(using Quotes): Text =
+    val name: String = tpe.widen.dealias.symbol.lay("")(_.name.s)
 
     val shown: String =
-      if name.isEmpty || name.startsWith("<") || name.contains("$") then repr.widen.show else name
+      if name.isEmpty || name.startsWith("<") || name.contains("$") then tpe.widen.show.s else name
 
     ((if "AEIOUaeiou".indexOf(shown.charAt(0)) >= 0 then "an " else "a ")+shown).tt
 
-  private[xylophone] def kind(using Quotes)(repr: quotes.reflect.TypeRepr): Text =
-    repr.dealias.typeSymbol.name match
+  private[xylophone] def kind(tpe: Type)(using Quotes): Text =
+    tpe.dealias.symbol.lay("")(_.name.s) match
       case "Url"                           => t"a URL"
       case "Integral"                      => t"an integer"
       case "PositiveInt"                   => t"a positive integer"
@@ -90,27 +90,11 @@ object internal:
 
         (if words.isEmpty then "another kind of value" else article+words).tt
 
-  def extractor[parts <: Tuple: Type, origins <: Tuple: Type]
-    ( scrutinee: Expr[Xml] )
-  :   Macro[Extrapolation[Xml]] =
+  def extractor[parts <: Tuple: Lucid, origins <: Tuple: Lucid](scrutinee: Term of Xml)
+    ( using Quotes )
+  :   Term of (? <: Extrapolation[Xml]) =
 
-    import quotes.reflect.*
-
-    def recur[tuple: Type](strings: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        recur[tail]
-          ( TypeRepr.of[head].literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: strings )
-
-      case _ =>
-        strings
-
-    val parts = recur[parts](Nil)
-
-    def intersect(parts: List[String], repr: TypeRepr = TypeRepr.of[Nothing]): TypeRepr =
-      parts match
-        case head :: tail => intersect(tail, OrType(repr, ConstantType(StringConstant(head))))
-        case Nil          => repr
+    val parts: List[String] = proscenium.List.iterator(Interpolation.decodeParts[parts]).toList
 
     abortive:
       var holes: scala.collection.immutable.Map[Ordinal, Xml.Hole] =
@@ -130,99 +114,104 @@ object internal:
       def nextHole() = if iterator.hasNext then iterator.next() else halt(m"too few holes")
       var index: Int = -1
 
-      var types: List[TypeRepr] = Nil
+      var types: List[Type] = Nil
+
+      // The array of extracts is mutable, so its type captures: it is held as an `Expr`.
 
       def checkText
-        ( array: Expr[scala.Array[Any]], pattern: Xml.Text, scrutinee: Expr[Xml.Text] )
-      :   Expr[Boolean] =
+        ( array: Expr[scala.Array[Any]], pattern: Xml.Text, scrutinee: Term of Xml.Text )
+      :   Term of Boolean =
 
-        '{${Expr(pattern.text)} == $scrutinee.text}
+        '{${Term(pattern.text)} == $scrutinee.text}
 
       def checkComment
-        ( array: Expr[scala.Array[Any]], pattern: Xml.Comment, scrutinee: Expr[Xml.Comment] )
-      :   Expr[Boolean] =
+        ( array: Expr[scala.Array[Any]], pattern: Xml.Comment, scrutinee: Term of Xml.Comment )
+      :   Term of Boolean =
 
-        '{${Expr(pattern.text)} == $scrutinee.text}
+        '{${Term(pattern.text)} == $scrutinee.text}
 
       def checkCdata
-        ( array: Expr[scala.Array[Any]], pattern: Xml.Cdata, scrutinee: Expr[Xml.Cdata] )
-      :   Expr[Boolean] =
+        ( array: Expr[scala.Array[Any]], pattern: Xml.Cdata, scrutinee: Term of Xml.Cdata )
+      :   Term of Boolean =
 
-        '{${Expr(pattern.text)} == $scrutinee.text}
+        '{${Term(pattern.text)} == $scrutinee.text}
 
       def checkPi
         ( array:     Expr[scala.Array[Any]],
           pattern:   Xml.ProcessingInstruction,
-          scrutinee: Expr[Xml.ProcessingInstruction] )
-      :   Expr[Boolean] =
+          scrutinee: Term of Xml.ProcessingInstruction )
+      :   Term of Boolean =
 
-        '{${Expr(pattern.target)} == $scrutinee.target && ${Expr(pattern.data)} == $scrutinee.data}
+        '{${Term(pattern.target)} == $scrutinee.target && ${Term(pattern.data)} == $scrutinee.data}
 
       def checkHeader
-        ( array: Expr[scala.Array[Any]], pattern: Xml.Header, scrutinee: Expr[Xml.Header] )
-      :   Expr[Boolean] =
+        ( array: Expr[scala.Array[Any]], pattern: Xml.Header, scrutinee: Term of Xml.Header )
+      :   Term of Boolean =
 
-        val encoding: Expr[Boolean] =
+        val encoding: Term of Boolean =
           if pattern.encoding == Unset then '{$scrutinee.encoding == Unset}
-          else '{$scrutinee.encoding == ${Expr(pattern.encoding.asInstanceOf[Text])}}
+          else '{$scrutinee.encoding == ${Term(pattern.encoding.asInstanceOf[Text])}}
 
-        val standalone: Expr[Boolean] =
+        val standalone: Term of Boolean =
           if pattern.standalone == Unset then '{$scrutinee.standalone == Unset}
-          else '{$scrutinee.standalone == ${Expr(pattern.standalone.asInstanceOf[Boolean])}}
+          else '{$scrutinee.standalone == ${Term(pattern.standalone.asInstanceOf[Boolean])}}
 
-        '{${Expr(pattern.version)} == $scrutinee.version && $encoding && $standalone}
+        '{${Term(pattern.version)} == $scrutinee.version && $encoding && $standalone}
 
       def checkFragment
-        ( array: Expr[scala.Array[Any]], pattern: Xml.Fragment, scrutinee: Expr[Xml.Fragment] )
-      :   Expr[Boolean] =
+        ( array: Expr[scala.Array[Any]], pattern: Xml.Fragment, scrutinee: Term of Xml.Fragment )
+      :   Term of Boolean =
 
         val children = '{$scrutinee.nodes}
 
-        def elements(index: Int)(expr: Expr[Boolean]): Expr[Boolean] =
+        def elements(index: Int)(expr: Term of Boolean): Term of Boolean =
           if index == pattern.nodes.length then expr else
             val expr2 =
-              descend(array, pattern.nodes(index), '{$children(${Expr(index)})}, '{true})
+              descend(array, pattern.nodes(index), '{$children(${Term(index)}): Xml}, '{true})
 
             elements(index + 1)('{$expr && $expr2})
 
         elements(0):
-          '{$scrutinee.nodes.length == ${Expr(pattern.nodes.length)}}
+          '{$scrutinee.nodes.length == ${Term(pattern.nodes.length)}}
 
       def checkElement
-        ( array: Expr[scala.Array[Any]], pattern: Xml.Element, scrutinee: Expr[Xml.Element] )
-      :   Expr[Boolean] =
+        ( array: Expr[scala.Array[Any]], pattern: Xml.Element, scrutinee: Term of Xml.Element )
+      :   Term of Boolean =
 
-        def attributes(todo: List[Text])(expr: Expr[Boolean]): Expr[Boolean] = todo match
+        def attributes(todo: List[Text])(expr: Term of Boolean): Term of Boolean = todo match
           case Nil => expr
 
           case "\u0000" :: tail =>
             index += 1
-            types ::= TypeRepr.of[Map[Text, Text]]
+            types ::= Type[Map[Text, Text]]
             nextHole()
-            val others = Expr.ofList(pattern.attributes.keys.stdlib.toList.map(Expr(_)))
+            val keys = pattern.attributes.keys.stdlib.toList.map(Term(_)).to(proscenium.List)
+            val others: Term of Iterable[Text] = '{scala.List(${Term.varargs[Text](keys)}*)}
 
             ' {
                 $expr &&
-                  { $array(${Expr(index)}) = (${scrutinee}.attributes -- $others).toMap; true }
+                  { $array(${Term(index)}) = (${scrutinee}.attributes -- $others).toMap; true }
               }
 
           case head :: tail =>
             attributes(tail):
-              val boolean: Expr[Boolean] = Attributes.pick(pattern.attributes, head).s.absolve match
+              val picked = Attributes.pick(pattern.attributes, head).s
+
+              val boolean: Term of Boolean = picked.absolve match
                 case "\u0000" =>
                   index += 1
-                  types ::= TypeRepr.of[Text]
+                  types ::= Type[Text]
                   nextHole()
 
                   // An element without the attribute does not match, so the attribute is looked
                   // for before it is read: `pick` throws for a key which is not there.
                   ' {
                       Attributes.holds
-                        ($scrutinee.attributes.asInstanceOf[Attributes], ${Expr(head)}) &&
+                        ($scrutinee.attributes.asInstanceOf[Attributes], ${Term(head)}) &&
                         {
-                          $array(${Expr(index)}) =
+                          $array(${Term(index)}) =
                             Attributes.pick
-                              ( $scrutinee.attributes.asInstanceOf[Attributes], ${Expr(head)} )
+                              ( $scrutinee.attributes.asInstanceOf[Attributes], ${Term(head)} )
 
                           true
                         }
@@ -231,11 +220,11 @@ object internal:
                 case text: Text =>
                   ' {
                       Attributes.holds
-                        ($scrutinee.attributes.asInstanceOf[Attributes], ${Expr(head)}) &&
+                        ($scrutinee.attributes.asInstanceOf[Attributes], ${Term(head)}) &&
                         Attributes.pick
                           ( $scrutinee.attributes.asInstanceOf[Attributes],
-                            ${Expr(head)} ) ==
-                        ${Expr(text)}
+                            ${Term(head)} ) ==
+                        ${Term(text)}
                     }
 
               '{$expr && $boolean}
@@ -246,28 +235,31 @@ object internal:
         // The children access is quoted in one piece: splicing a `val children` Expr gives
         // the frozen array a reach capture (`children*.rd`) that cannot subsume into the
         // read shim's `any.rd` receiver.
-        def elements(index: Int)(expr: Expr[Boolean]): Expr[Boolean] =
+        def elements(index: Int)(expr: Term of Boolean): Term of Boolean =
           if index == pattern.children.length then expr else
             val expr2 =
               descend
                 ( array,
                   pattern.children.readUnchecked(index),
-                  '{$scrutinee.children.readUnchecked(${Expr(index)})},
+                  '{$scrutinee.children.readUnchecked(${Term(index)}): Xml},
                   '{true} )
 
             elements(index + 1)('{$expr && $expr2})
 
         val elementsChecked = elements(0):
           ' {
-              ${Expr(pattern.label)} == $scrutinee.label &&
-                $scrutinee.children.length == ${Expr(pattern.children.length)}
+              ${Term(pattern.label)} == $scrutinee.label &&
+                $scrutinee.children.length == ${Term(pattern.children.length)}
             }
 
         '{$attributesChecked && $elementsChecked}
 
       def descend
-        ( array: Expr[scala.Array[Any]], pattern: Xml, scrutinee: Expr[Xml], expr: Expr[Boolean] )
-      :   Expr[Boolean] =
+        ( array:     Expr[scala.Array[Any]],
+          pattern:   Xml,
+          scrutinee: Term of Xml,
+          expr:      Term of Boolean )
+      :   Term of Boolean =
 
         pattern match
           case Xml.Comment("\u0000") =>
@@ -275,32 +267,32 @@ object internal:
             // by the parser's callback, so they have no `holes`/`iterator`
             // entry; only `index` advances to address the `extracts` slot.
             index += 1
-            types ::= TypeRepr.of[Text]
+            types ::= Type[Text]
 
             ' {
                 $expr && $scrutinee.isInstanceOf[Xml.Comment] &&
                   {
-                    $array(${Expr(index)}) = $scrutinee.asInstanceOf[Xml.Comment].text
+                    $array(${Term(index)}) = $scrutinee.asInstanceOf[Xml.Comment].text
                     true
                   }
               }
 
           case Xml.ProcessingInstruction("\u0000", t"") =>
             index += 1
-            types ::= TypeRepr.of[Xml.ProcessingInstruction]
+            types ::= Type[Xml.ProcessingInstruction]
 
             ' {
                 $expr && $scrutinee.isInstanceOf[Xml.ProcessingInstruction] &&
-                  { $array(${Expr(index)}) = $scrutinee; true }
+                  { $array(${Term(index)}) = $scrutinee; true }
               }
 
           case Xml.Cdata("\u0000") =>
             index += 1
-            types ::= TypeRepr.of[Text]
+            types ::= Type[Text]
 
             ' {
                 $expr && $scrutinee.isInstanceOf[Xml.Cdata] &&
-                  { $array(${Expr(index)}) = $scrutinee.asInstanceOf[Xml.Cdata].text; true }
+                  { $array(${Term(index)}) = $scrutinee.asInstanceOf[Xml.Cdata].text; true }
               }
 
           case Xml.Text("\u0000") =>
@@ -308,12 +300,12 @@ object internal:
 
             nextHole() match
               case Xml.Hole.Node(label) =>
-                types ::= TypeRepr.of[Xml.Node]
+                types ::= Type[Xml.Node]
 
               case _ =>
                 panic(m"unexpected hole type")
 
-            '{$expr && { $array(${Expr(index)}) = $scrutinee; true }}
+            '{$expr && { $array(${Term(index)}) = $scrutinee; true }}
 
           case textual@Xml.Text(text) =>
             val checked = checkText(array, textual, '{$scrutinee.asInstanceOf[Xml.Text]})
@@ -353,12 +345,12 @@ object internal:
 
             nextHole() match
               case Xml.Hole.Element(label) =>
-                types ::= TypeRepr.of[Xml.Element]
+                types ::= Type[Xml.Element]
 
               case _ =>
                 halt(m"unexpected hole type")
 
-            '{$expr && { $array(${Expr(index)}) = $scrutinee; true }}
+            '{$expr && { $array(${Term(index)}) = $scrutinee; true }}
 
           case element: Xml.Element =>
             def checked = checkElement(array, element, '{$scrutinee.asInstanceOf[Xml.Element]})
@@ -381,38 +373,41 @@ object internal:
       // count is the number of string parts minus one.
       val holeCount = parts.length - 1
 
-      val result: Expr[Extrapolation[Xml]] =
+      // The quote is given the type it is to have, which decides the type of the splice at
+      // its end; the cases below then say which of its alternatives it is.
+      val result: Term of Extrapolation[Xml] =
         ' {
-            val extracts = new scala.Array[Any](${Expr(holeCount)})
+            val extracts = new scala.Array[Any](${Term(holeCount)})
             val matches: Boolean = ${descend('extracts, xml, scrutinee, '{true})}
 
-            $ {
-                if holeCount == 0 then '{matches}
-                else if holeCount == 1
-                then '{if !matches then None else Some(extracts(0).asInstanceOf[Xml])}
-                else '{if !matches then None else Some(Tuple.fromArray(extracts))}
-              }
+            val extracted: Extrapolation[Xml] =
+              $ {
+                  if holeCount == 0 then '{matches}
+                  else if holeCount == 1
+                  then '{if !matches then None else Some(extracts(0).asInstanceOf[Xml])}
+                  else '{if !matches then None else Some(Tuple.fromArray(extracts))}
+                }
+
+            extracted
           }
 
-      types.length match
-        case 0 => '{$result.asInstanceOf[Boolean]}
+      types match
+        case Nil =>
+          '{$result.asInstanceOf[Boolean]}
 
-        case 1 =>
-          types.head.asType.absolve match
-            case '[type result <: Xml; result] =>
-              '{$result.asInstanceOf[Option[result]]}
+        case only :: Nil => only.absolve match
+          case '[type result <: Xml; result] =>
+            '{$result.asInstanceOf[Option[result]]}
 
-            case _ =>
-              halt:
-                m"""
-                  a single text value cannot be captured on its own; capture it together with
-                  another value (so the result is a tuple), or capture the enclosing node
-                """
+          case _ =>
+            halt:
+              m"""
+                a single text value cannot be captured on its own; capture it together with
+                another value (so the result is a tuple), or capture the enclosing node
+              """
 
         case _ =>
-          AppliedType(defn.TupleClass(types.length).info.typeSymbol.typeRef, types.reverse)
-          . asType
-          . absolve match
+          Type.tuple(types.reverse.to(proscenium.List)*).absolve match
             case '[type result <: Tuple; result] =>
               '{$result.asInstanceOf[Option[result]]}
 
@@ -431,78 +426,50 @@ object internal:
   private type SList[element] = scala.collection.immutable.List[element]
 
   private def summonBindings(prefixes: SSet[Text])(using Quotes): SList[(Text, Text)] =
-    import quotes.reflect.*
-
     prefixes.toList.sortBy(_.s).flatMap: prefix =>
       if prefix == t"xml" then Nil else
-        ConstantType(StringConstant(prefix.s)).asType.absolve match
-          case '[prefix] => Expr.summon[Namespace { type Self = prefix }] match
+        (Type.Constant(prefix.s): Type).absolve match
+          case '[prefix] => Term.summon[Namespace { type Self = prefix }].option match
             case Some('{type uri <: Label; $namespace: Namespace { type Topic = uri }}) =>
-              TypeRepr.of[uri].dealias match
-                case ConstantType(StringConstant(uri)) => List((prefix, uri.tt))
-                case _                                 => Nil
+              Type[uri].dealias match
+                case Type.Constant(uri: String) => List((prefix, uri.tt))
+                case _                          => Nil
 
             case _ =>
               Nil
 
+  // A scope is a frozen array, which is no `Term`'s topic: it is held as an `Expr`.
   private def liftScope(bindings: SList[(Text, Text)])(using Quotes): Expr[Scope] =
-    val pairs = bindings.map: (prefix, uri) => '{(${Expr(prefix.s)}.tt, ${Expr(uri.s)}.tt)}
+    val pairs = bindings.map[Term of (Text, Text)]: (prefix, uri) =>
+      '{(${Term(prefix.s)}.tt, ${Term(uri.s)}.tt)}
 
     // [quote-wall] the opaque is transparent here, so the quoted literal re-mints `any.rd`
-    '{Scope(${Expr.ofList(pairs)}*)}.asInstanceOf[Expr[Scope]]
+    '{Scope(${Term.varargs[(Text, Text)](pairs.to(proscenium.List))}*)}
+    . asInstanceOf[Expr[Scope]]
 
   // Whether `namespaceOptions.lenientNamespaces` is in scope at the expansion site
   private def lenient(using Quotes): Boolean =
-    import quotes.reflect.*
+    Term.summon[Xml.Namespacing].lay(false):
+      case '{Xml.Namespacing.Lenient} => true
+      case found                      => found.symbol.lay(false)(_.name.s == "lenientNamespaces")
 
-    Expr.summon[Xml.Namespacing] match
-      case Some('{Xml.Namespacing.Lenient}) => true
-      case Some(expr)                       => expr.asTerm.symbol.name == "lenientNamespaces"
-      case _                                => false
+  def xpath[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions0: Term of Seq[Any])
+    ( using Quotes )
+  :   Term of XPath =
 
-  def xpath[parts <: Tuple: Type, origins <: Tuple: Type](insertions0: Expr[Seq[Any]])
-  :   Macro[XPath] =
-
-    import quotes.reflect.*
     import XPath.{Axis, Expression, NodeTest, Origin, Step}
 
-    def recur[tuple: Type](strings: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        recur[tail]
-          ( TypeRepr.of[head].literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: strings )
+    val parts: List[String] = proscenium.List.iterator(Interpolation.decodeParts[parts]).toList
 
-      case _ =>
-        strings
+    val partOrigins: List[(Int, Int)] =
+      proscenium.List.iterator(Interpolation.decodeOrigins[origins]).toList
 
-    def recurOrigins[tuple: Type](acc: List[(Int, Int)]): List[(Int, Int)] =
-      Type.of[tuple] match
-        case '[head *: tail] =>
-          val pair = TypeRepr.of[head].dealias match
-            case AppliedType(_, List(ConstantType(IntConstant(s)), ConstantType(IntConstant(e)))) =>
-              (s, e)
+    val macroPos = Position.expansion
+    val sourceContent: Optional[String] = macroPos.content.let(_.s)
 
-            case _ =>
-              (0, 0)
-
-          recurOrigins[tail](pair :: acc)
-
-        // The Origins tuple is built innermost-first, so it is already reversed;
-        // prepend-accumulation restores source order (matching `recur` for the parts).
-        case _ =>
-          acc
-
-    val parts = recur[parts](Nil)
-    val partOrigins: List[(Int, Int)] = recurOrigins[origins](Nil)
-    val sourceFile = Position.ofMacroExpansion.sourceFile
-    val macroPos = Position.ofMacroExpansion
-
-    val sourceContent: Optional[String] = sourceFile.content match
-      case Some(s: String) => s
-      case _               => Unset
-
-    // Per part, the value→source offset mapping (escape sequences in the
-    // source expand to multiple characters); see `interpolator` below.
+    // Per part, the value→source offset mapping (escape sequences in the source expand to
+    // multiple characters). Unlike `Interpolation.sourcePosition`, an offset at the very end
+    // of a part is taken to be in it: the path's reader reports an unexpected end there.
     val perPart: IndexedSeq[((String, Int), Int -> Int)] =
       parts.zip(partOrigins).map: (part, origin) =>
         val (srcStart, _) = origin
@@ -531,18 +498,19 @@ object internal:
           val at =
             (srcStart + mapping(inPart)).min((sourceContent.let(_.length).or(Int.MaxValue)) - 1)
 
-          return Position(sourceFile, at, at + 1)
+          return macroPos.span(at, at + 1)
 
         acc += part.length + 1
         i += 1
 
       macroPos
 
-    val insertions: Seq[Expr[Any]] = insertions0.absolve match
-      case Varargs(exprs) => exprs
+    val insertions: Seq[Term of Any] = insertions0.absolve match
+      case Term.Varargs(insertions) => proscenium.List.iterator(insertions).toList
 
-    val substitutions: IndexedSeq[Expr[Expression]] =
-      insertions.map: insertion =>
+    // What is lifted is a case of an enumeration, so each term is known by a bound.
+    val substitutions: IndexedSeq[Term of (? <: Expression)] =
+      insertions.map[Term of (? <: Expression)]: insertion =>
         insertion.absolve match
           case '{$text: Text}     => '{Expression.Literal($text)}
           case '{$string: String} => '{Expression.Literal($string.tt)}
@@ -553,15 +521,15 @@ object internal:
           case other =>
             halt
               ( m"only Text, Int, Double and XPath values can be substituted into an XPath",
-                other.asTerm.pos )
+                other.position )
 
       . toIndexedSeq
 
-    def liftName(optional: Optional[Text]): Expr[Optional[Text]] = optional match
-      case text: Text => '{${Expr(text.s)}.tt}
+    def liftName(optional: Optional[Text]): Term of (? <: Optional[Text]) = optional match
+      case text: Text => '{${Term(text.s)}.tt}
       case _          => '{Unset}
 
-    def liftAxis(axis: Axis): Expr[Axis] = axis match
+    def liftAxis(axis: Axis): Term of (? <: Axis) = axis match
       case Axis.Ancestor         => '{Axis.Ancestor}
       case Axis.AncestorOrSelf   => '{Axis.AncestorOrSelf}
       case Axis.Attribute        => '{Axis.Attribute}
@@ -576,36 +544,36 @@ object internal:
       case Axis.PrecedingSibling => '{Axis.PrecedingSibling}
       case Axis.Self             => '{Axis.Self}
 
-    def liftTest(test: NodeTest): Expr[NodeTest] = test match
+    def liftTest(test: NodeTest): Term of (? <: NodeTest) = test match
       case NodeTest.Name(prefix, local) =>
-        '{NodeTest.Name(${liftName(prefix)}, ${Expr(local.s)}.tt)}
+        '{NodeTest.Name(${liftName(prefix)}, ${Term(local.s)}.tt)}
 
       case NodeTest.Wildcard               => '{NodeTest.Wildcard}
-      case NodeTest.PrefixWildcard(prefix) => '{NodeTest.PrefixWildcard(${Expr(prefix.s)}.tt)}
+      case NodeTest.PrefixWildcard(prefix) => '{NodeTest.PrefixWildcard(${Term(prefix.s)}.tt)}
       case NodeTest.Node                   => '{NodeTest.Node}
       case NodeTest.Textual                => '{NodeTest.Textual}
       case NodeTest.Comment                => '{NodeTest.Comment}
       case NodeTest.Instruction(target)    => '{NodeTest.Instruction(${liftName(target)})}
 
-    def liftStep(step: Step): Expr[Step] =
+    def liftStep(step: Step): Term of (? <: Step) =
       '{Step(${liftAxis(step.axis)}, ${liftTest(step.test)}, ${liftExpressions(step.predicates)})}
 
-    def liftSteps(steps: proscenium.List[Step]): Expr[proscenium.List[Step]] =
-      Lifts.list(steps.map(liftStep))
+    def liftSteps(steps: proscenium.List[Step]): Term of proscenium.List[Step] =
+      Term.list[Step](steps.map(liftStep))
 
     def liftExpressions(expressions: proscenium.List[Expression])
-    :   Expr[proscenium.List[Expression]] =
+    :   Term of proscenium.List[Expression] =
 
-      Lifts.list(expressions.map(liftExpression))
+      Term.list[Expression](expressions.map(liftExpression))
 
-    def liftOrigin(origin: Origin): Expr[Origin] = origin match
+    def liftOrigin(origin: Origin): Term of (? <: Origin) = origin match
       case Origin.Root => '{Origin.Root}
       case Origin.Here => '{Origin.Here}
 
       case Origin.Filter(expression, predicates) =>
         '{Origin.Filter(${liftExpression(expression)}, ${liftExpressions(predicates)})}
 
-    def liftExpression(expression: Expression): Expr[Expression] = expression match
+    def liftExpression(expression: Expression): Term of (? <: Expression) = expression match
       case Expression.Or(l, r) =>
         '{Expression.Or(${liftExpression(l)}, ${liftExpression(r)})}
 
@@ -650,14 +618,14 @@ object internal:
       case Expression.Union(l, r) =>
         '{Expression.Union(${liftExpression(l)}, ${liftExpression(r)})}
 
-      case Expression.Literal(text) => '{Expression.Literal(${Expr(text.s)}.tt)}
-      case Expression.Number(value) => '{Expression.Number(${Expr(value)})}
+      case Expression.Literal(text) => '{Expression.Literal(${Term(text.s)}.tt)}
+      case Expression.Number(value) => '{Expression.Number(${Term(value)})}
 
       case Expression.Variable(prefix, name) =>
-        '{Expression.Variable(${liftName(prefix)}, ${Expr(name.s)}.tt)}
+        '{Expression.Variable(${liftName(prefix)}, ${Term(name.s)}.tt)}
 
       case Expression.Call(prefix, name, arguments) =>
-        '{Expression.Call(${liftName(prefix)}, ${Expr(name.s)}.tt, ${liftExpressions(arguments)})}
+        '{Expression.Call(${liftName(prefix)}, ${Term(name.s)}.tt, ${liftExpressions(arguments)})}
 
       case Expression.Route(origin, steps) =>
         '{Expression.Route(${liftOrigin(origin)}, ${liftSteps(steps)})}
@@ -714,99 +682,21 @@ object internal:
     if bindings.isEmpty then '{XPath(${liftExpression(expression)})}
     else '{XPath(${liftExpression(expression)}, ${liftScope(bindings)})}
 
-  def interpolator[parts <: Tuple: Type, origins <: Tuple: Type]
-    ( insertions0: Expr[Seq[Any]] )
-  :   Macro[Xml] =
+  def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions0: Term of Seq[Any])
+    ( using Quotes )
+  :   Term of (? <: Xml) =
 
-    import quotes.reflect.*
     import Xml.Hole
 
-    def recur[tuple: Type](strings: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        recur[tail]
-          ( TypeRepr.of[head].literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: strings )
+    val nativeParts = Interpolation.decodeParts[parts]
+    val parts: List[String] = proscenium.List.iterator(nativeParts).toList
 
-      case _ =>
-        strings
+    // The (start, end) source offsets of each part.
+    val partOrigins = Interpolation.decodeOrigins[origins]
+    val macroPos = Position.expansion
 
-    val parts = recur[parts](Nil)
-
-    // Decode Origins into a List[(Int, Int)] of (start, end) source offsets per part.
-    def recurOrigins[tuple: Type](acc: List[(Int, Int)]): List[(Int, Int)] =
-      Type.of[tuple] match
-        case '[head *: tail] =>
-          val pair = TypeRepr.of[head].dealias match
-            case AppliedType(_, List(ConstantType(IntConstant(s)), ConstantType(IntConstant(e)))) =>
-              (s, e)
-
-            case _ =>
-              (0, 0)
-
-          recurOrigins[tail](pair :: acc)
-
-        // The Origins tuple is built innermost-first, so it is already reversed;
-        // prepend-accumulation restores source order (matching `recur` for the parts).
-        case _ =>
-          acc
-
-    val partOrigins: List[(Int, Int)] = recurOrigins[origins](Nil)
-
-    // Map a parser char-offset (within the joined input) back to a source-file
-    // Position. Uses Interpolation.buildMapping to translate value-offset to
-    // source-offset within each part, so escape sequences in the source
-    // (\n, \t, \uHHHH, etc.) correctly resolve to the longer source span.
-    val sourceFile = Position.ofMacroExpansion.sourceFile
-    val macroPos = Position.ofMacroExpansion
-
-    val sourceContent: Optional[String] = sourceFile.content match
-      case Some(s: String) => s
-      case _               => Unset
-
-    // Pre-compute, per part, the value→source mapping and the *actual* source
-    // end. The Scala compiler's lit.pos.end is unreliable for parts containing
-    // `$$` (it reports the value length, not the source length); walking the
-    // source forward with escape rules gives us the truth.
-    val perPart: IndexedSeq[((String, Int), Int -> Int)] =
-      parts.zip(partOrigins).map: (part, origin) =>
-        val (srcStart, _) = origin
-
-        val mapping: Int -> Int = sourceContent.lay[Int -> Int](identity): content =>
-          if srcStart > 0 && srcStart < content.length then
-            // Generous upper bound: each value char is at most 6 source chars
-            // (\u####), plus a small buffer.
-            val upper = (srcStart + part.length * 6 + 16).min(content.length)
-            val sourceText = content.substring(srcStart, upper).nn
-            Interpolation.buildMapping(sourceText, part)
-          else
-            (i: Int) => i
-
-        ((part, srcStart), mapping)
-
-      . toIndexedSeq
-
-    def translateOffset(parserOff: Int, len: Int): Position =
-      var acc = 0
-      var i = 0
-
-      while i < perPart.length do
-        val ((part, srcStart), mapping) = perPart(i)
-        val partLen = part.length
-
-        if parserOff < acc + partLen && srcStart > 0 then
-          val inPart = parserOff - acc
-          val endIn = (inPart + len.max(1)).min(part.length)
-          val rawStart = (srcStart + mapping(inPart)).max(srcStart)
-          val rawEnd = (srcStart + mapping(endIn)).max(rawStart + 1)
-          return Position(sourceFile, rawStart, rawEnd)
-
-        acc += partLen + 1
-        i += 1
-
-      macroPos
-
-    val insertions: Seq[Expr[Any]] = insertions0.absolve match
-      case Varargs(insertions) => insertions
+    val insertions: Seq[Term of Any] = insertions0.absolve match
+      case Term.Varargs(insertions) => proscenium.List.iterator(insertions).toList
 
     var holes: scala.collection.immutable.Map[Ordinal, Xml.Hole] =
       scala.collection.immutable.Map()
@@ -826,22 +716,26 @@ object internal:
           val pe = error
           val off = pe.position.offset.or(0)
           val length = pe.position.length.or(0)
-          halt(pe.unlocated, translateOffset(off, length))
+          halt(pe.unlocated, Interpolation.sourcePosition(nativeParts, partOrigins, 1, off, length))
 
       Xml.parse(Iterator(parts.mkString("\u0000").tt), XmlSchema.generic, capture(_, _))
 
     abortive:
 
       // The quotes API's own lists are walked through the stdlib's iterator (a reflect boundary).
-      val iterator: scala.collection.Iterator[Expr[Any]] =
-        holes.to(List).sortBy(_(0).n0).map(_(1)).zip(insertions).map: (hole, expr) =>
+      val iterator: scala.collection.Iterator[Term of (? <: Any)] =
+        val pairs = holes.to(List).sortBy(_(0).n0).map(_(1)).zip(insertions)
+
+        pairs.map[Term of (? <: Any)]: (hole, expr) =>
+          def position: Position = expr.underlying.position
+
           expr.absolve match
             case '{$expr: value} => hole match
               case Hole.Attribute(tag, attribute) =>
-                ConstantType(StringConstant(tag.s)).asType.absolve match
-                  case '[tag] => ConstantType(StringConstant(attribute.s)).asType.absolve match
+                (Type.Constant(tag.s): Type).absolve match
+                  case '[tag] => (Type.Constant(attribute.s): Type).absolve match
                     case '[attribute] =>
-                      Expr.summon[attribute is Xml.XmlAttribute] match
+                      Term.summon[attribute is Xml.XmlAttribute].option match
                         case
                           Some
                             ( ' {
@@ -849,91 +743,75 @@ object internal:
                                   $typeclass: Xml.XmlAttribute { type Topic = result }
                                 } ) =>
 
-                          Expr.summon[(? >: value) is Attributive to result] match
-                            case Some('{$attributive}) =>
-                              '{$attributive.attribute(${Expr(attribute)}, $expr).let(_(1))}
+                          val attributive = Term.summon[(? >: value) is Attributive to result].or:
+                            halt
+                              ( m"""
+                                  ${described(Type[value])} cannot be the value of the
+                                  attribute $attribute, which takes ${kind(Type[result])}
+                                """,
+                                position )
 
-                            case _ =>
-                              halt
-                                ( m"""
-                                    ${described(TypeRepr.of[value])} cannot be the value of the
-                                    attribute $attribute, which takes ${kind(TypeRepr.of[result])}
-                                  """,
-                                  expr.asTerm.underlyingArgument.pos )
+                          '{$attributive.attribute(${Term(attribute)}, $expr).let(_(1))}
 
                         case _ =>
-                          // Reflective subtype check rather than a `'{$x: Text}` quoted pattern: CC
+                          // A test of the types rather than a `'{$x: Text}` quoted pattern: CC
                           // stamps `^` on the matched `Expr` types of quoted patterns.
-                          if expr.asTerm.tpe <:< TypeRepr.of[Text]
-                          then expr.asExprOf[Text & value]
+                          if expr.term.tpe <:< Type[Text] then expr.term.narrow[Text & value]
                           else
                             halt
                               ( m"the attribute $attribute cannot be used on the element <$tag>",
-                                expr.asTerm.underlyingArgument.pos )
+                                position )
 
               case Hole.Element(tag) =>
-                ConstantType(StringConstant(tag.s)).asType.absolve match
-                  case '[tag] => Expr.summon[(? >: value) is Encodable in Xml] match
+                (Type.Constant(tag.s): Type).absolve match
+                  case '[tag] => Term.summon[(? >: value) is Encodable in Xml].option match
                     case Some('{$encodable: Encodable}) =>
                       '{$encodable.encode($expr)}
 
                     case _ =>
                       halt
                         ( m"""
-                            a value of ${TypeRepr.of[value].show} is not encodable inside a <$tag>
+                            a value of ${Type[value].show} is not encodable inside a <$tag>
                             element
                           """,
-                          expr.asTerm.underlyingArgument.pos )
+                          position )
 
               case Hole.Node(tag) =>
-                ConstantType(StringConstant(tag.s)).asType.absolve match
-                  case '[tag] => Expr.summon[(? >: value) is Renderable in (? >: tag)] match
-                    case Some(renderable) =>
-                      '{$renderable.render($expr)}.asExprOf[Any]
+                (Type.Constant(tag.s): Type).absolve match
+                  case '[tag] =>
+                    Term.summon[(? >: value) is Renderable in (? >: tag)].option match
+                      case Some(renderable) =>
+                        '{$renderable.render($expr)}
 
-                    case _ =>
-                      Expr.summon[(? >: value) is Showable] match
-                        case Some('{$showable: Showable}) =>
-                          '{Xml.Text($showable.text($expr))}
+                      case _ =>
+                        Term.summon[(? >: value) is Showable].option match
+                          case Some('{$showable: Showable}) =>
+                            '{Xml.Text($showable.text($expr))}
 
-                        case _ =>
-                          halt
-                            ( m"""
-                                a value of ${TypeRepr.of[value].show} is not renderable or showable
-                                inside a <$tag> element
-                              """,
-                              expr.asTerm.underlyingArgument.pos )
+                          case _ =>
+                            halt
+                              ( m"""
+                                  a value of ${Type[value].show} is not renderable or showable
+                                  inside a <$tag> element
+                                """,
+                                position )
 
-              case Hole.Comment => Expr.summon[(? >: value) is Showable] match
-                case Some(showable) =>
-                  '{$showable.text($expr)}
-
-                case None =>
+              case Hole.Comment | Hole.Text =>
+                val showable = Term.summon[(? >: value) is Showable].or:
                   halt
                     ( m"""
-                        ${described(TypeRepr.of[value])} cannot be shown as text, so it cannot be
+                        ${described(Type[value])} cannot be shown as text, so it cannot be
                         substituted here
                       """,
-                      expr.asTerm.underlyingArgument.pos )
+                      position )
 
-              case Hole.Text => Expr.summon[(? >: value) is Showable] match
-                case Some(showable) =>
-                  '{$showable.text($expr)}
-
-                case None =>
-                  halt
-                    ( m"""
-                        ${described(TypeRepr.of[value])} cannot be shown as text, so it cannot be
-                        substituted here
-                      """,
-                      expr.asTerm.underlyingArgument.pos )
+                '{$showable.text($expr)}
 
               case Hole.Tagbody =>
-                if TypeRepr.of[value] <:< TypeRepr.of[Map[Text, Text]] then expr.asExprOf[Any]
-                else
+                if Type[value] <:< Type[Map[Text, Text]] then expr.term else
                   halt
-                    ( m"only a ${TypeRepr.of[Map[Text, Text]].show} can be applied in a tag body",
-                      expr.asTerm.underlyingArgument.pos )
+                    ( m"only a ${Type[Map[Text, Text]].show} can be applied in a tag body",
+                      position )
 
         . iterator
 
@@ -977,108 +855,86 @@ object internal:
 
       val literalScope: Scope = Scope.xml + Scope(bindings*)
 
-      def serialize(xml: Xml, scope: Scope = literalScope): Seq[Expr[Xml.Node]] = xml match
-        case fragment: Xml.Fragment => fragment.nodes.flatMap(serialize(_, scope))
+      def serialize(xml: Xml, scope: Scope = literalScope): Seq[Term of (? <: Xml.Node)] =
+        xml match
+          case fragment: Xml.Fragment => fragment.nodes.flatMap(serialize(_, scope))
 
-        case Xml.Header(version, encoding, standalone, _) =>
-          val encoding2: Expr[Optional[Text]] =
-            if encoding == Unset then '{Unset} else Expr(encoding.asInstanceOf[Text])
+          case Xml.Header(version, encoding, standalone, _) =>
+            val encoding2: Term of (? <: Optional[Text]) =
+              if encoding == Unset then '{Unset} else Term(encoding.asInstanceOf[Text])
 
-          val standalone2: Expr[Optional[Boolean]] =
-            if standalone == Unset then '{Unset} else Expr(encoding.asInstanceOf[Boolean])
+            val standalone2: Term of (? <: Optional[Boolean]) =
+              if standalone == Unset then '{Unset} else Term(standalone.asInstanceOf[Boolean])
 
-          List('{Xml.Header(${Expr(version)}, $encoding2, $standalone2)})
+            List[Term of (? <: Xml.Node)]:
+              '{Xml.Header(${Term(version)}, $encoding2, $standalone2)}
 
-        case Xml.Element(label, attributes, children) =>
-          val exprs = Attributes.iterator(attributes).stdlib.toList.map: (key, value) =>
-            ' {
-                ( ${Expr(key)},
-                  $ {
-                      if value == "\u0000".tt then iterator.next().asExprOf[Text]
-                      else Expr[Text](value)
-                    } )
-              }
+          case Xml.Element(label, attributes, children) =>
+            val pairs =
+              Attributes.iterator(attributes).stdlib.toList.map[Term of (Text, Text)]:
+                (key, value) =>
+                  val content: Term of Text =
+                    if value == "\u0000".tt then iterator.next().narrow[Text] else Term(value)
 
-            . asExprOf[(Text, Text)]
+                  '{(${Term(key)}, $content)}
 
-          val map = '{Map(${Expr.ofList(exprs)}*)}
+            val map = '{Map(${Term.varargs[(Text, Text)](pairs.to(proscenium.List))}*)}
 
-          // The element's scope: the literal's bindings, extended by declarations on the
-          // element and its ancestors within the literal, as the parser would have recorded
-          val own =
-            if attributes.declaresNamespace then Scope.declared(scope, attributes) else scope
+            // The element's scope: the literal's bindings, extended by declarations on the
+            // element and its ancestors within the literal, as the parser would have recorded
+            val own =
+              if attributes.declaresNamespace then Scope.declared(scope, attributes) else scope
 
-          val elements =
-            val serialized = scala.collection.immutable.ArraySeq
-            . unsafeWrapArray(children.asInstanceOf[scala.Array[Xml.Node]])
-            . flatMap(serialize(_, own))
-            . toList
+            // The array is frozen, which is no `Term`'s topic: the quote stays an `Expr`.
+            val elements =
+              val serialized = scala.collection.immutable.ArraySeq
+              . unsafeWrapArray(children.asInstanceOf[scala.Array[Xml.Node]])
+              . flatMap(serialize(_, own))
+              . toList
 
-            '{Array(${Expr.ofList(serialized)}*)}
+              '{Array(${Term.varargs[Xml.Node](serialized.to(proscenium.List))}*)}
 
-          val scopeExpr: Expr[Scope] =
-            if own.bindings.isEmpty then '{Scope.empty}
-            else liftScope(own.bindings.map { (prefix, uri) => (prefix.or(t""), uri) })
+            val scopeExpr: Expr[Scope] =
+              if own.bindings.isEmpty then '{Scope.empty}
+              else liftScope(own.bindings.map { (prefix, uri) => (prefix.or(t""), uri) })
 
-          List('{Xml.Element(${Expr(label)}, Attributes.from($map), $elements, $scopeExpr)})
+            List[Term of (? <: Xml.Node)]:
+              '{Xml.Element(${Term(label)}, Attributes.from($map), $elements, $scopeExpr)}
 
-        case Xml.Comment(text) =>
-          val parts = text.cut(t"\u0000").stdlib.map(_.s)
+          case Xml.Comment(text) =>
+            List[Term of (? <: Xml.Node)]('{Xml.Comment(${substituted(text)}.tt)})
 
-          def recur(parts: List[String], expr: Expr[String]): Expr[String] = parts match
-            case Nil => expr
+          case Xml.Cdata(text) =>
+            List[Term of (? <: Xml.Node)]('{Xml.Cdata(${substituted(text)}.tt)})
 
-            case head :: tail =>
-              recur(tail, '{$expr+${iterator.next().asExprOf[Text]}+${Expr(head)}})
+          case Xml.ProcessingInstruction(target, data) =>
+            val content = substituted(data)
 
-          val content = recur(parts.tail, Expr(parts.head))
+            List[Term of (? <: Xml.Node)]:
+              '{Xml.ProcessingInstruction(${Term(target)}, $content.tt)}
 
-          List('{Xml.Comment($content.tt)})
+          case Xml.Text("\u0000") =>
+            List[Term of (? <: Xml.Node)](iterator.next().narrow[Xml.Node])
 
-        case Xml.Cdata(text) =>
-          val parts = text.cut(t"\u0000").stdlib.map(_.s)
+          case Xml.Text(text) =>
+            List[Term of (? <: Xml.Node)]('{Xml.Text(${substituted(text)}.tt)})
 
-          def recur(parts: List[String], expr: Expr[String]): Expr[String] = parts match
-            case Nil => expr
+          case Xml.Doctype(text) =>
+            List[Term of (? <: Xml.Node)]('{Xml.Doctype(${Term(text)})})
 
-            case head :: tail =>
-              recur(tail, '{$expr+${iterator.next().asExprOf[Text]}+${Expr(head)}})
+      // The text of a comment, a CDATA section, a processing instruction or a text node, with
+      // whatever is substituted into it.
+      def substituted(text: Text): Term of String =
+        // Deliberate stdlib opt-out: `recur` below walks this file's stdlib `List`.
+        val parts = text.cut(t"\u0000").stdlib.map(_.s)
 
-          val content = recur(parts.tail, Expr(parts.head))
+        def recur(parts: List[String], term: Term of String): Term of String = parts match
+          case Nil => term
 
-          List('{Xml.Cdata($content.tt)})
+          case head :: tail =>
+            recur(tail, '{$term+${iterator.next().narrow[Text]}+${Term(head)}})
 
-        case Xml.ProcessingInstruction(target, data0) =>
-          val parts = data0.cut(t"\u0000").stdlib.map(_.s)
-
-          def recur(parts: List[String], expr: Expr[String]): Expr[String] = parts match
-            case Nil => expr
-
-            case head :: tail =>
-              recur(tail, '{$expr+${iterator.next().asExprOf[Text]}+${Expr(head)}})
-
-          val data = recur(parts.tail, Expr(parts.head))
-
-          List('{Xml.ProcessingInstruction(${Expr(target)}, $data.tt)})
-
-        case Xml.Text("\u0000") =>
-          List(iterator.next().asExprOf[Xml.Node])
-
-        case Xml.Text(text) =>
-          val parts = text.cut(t"\u0000").stdlib.map(_.s)
-
-          def recur(parts: List[String], expr: Expr[String]): Expr[String] = parts match
-            case Nil => expr
-
-            case head :: tail =>
-              recur(tail, '{$expr+${iterator.next().asExprOf[Text]}+${Expr(head)}})
-
-          val content = recur(parts.tail, Expr(parts.head))
-
-          List('{Xml.Text($content.tt)})
-
-        case Xml.Doctype(text) =>
-          List('{Xml.Doctype(${Expr(text)})})
+        recur(parts.tail, Term(parts.head))
 
       def resultType(xml: Xml): scala.collection.immutable.Set[String] = xml match
         case Xml.Text(_)            => scala.collection.immutable.Set("#text")
@@ -1086,34 +942,38 @@ object internal:
         case Xml.Fragment(values*)  => values.toSet.flatMap(resultType(_))
         case _                      => scala.collection.immutable.Set()
 
-      resultType(xml)
-      . map: label => ConstantType(StringConstant(label))
-      . foldLeft(TypeRepr.of[Nothing]): (left, right) => OrType(left, right)
-      . asType
-      . absolve match
+      val topic: Type =
+        resultType(xml).toList.foldLeft(Type[Nothing]: Type): (left, right) =>
+          Type.Union(left, Type.Constant(right))
+
+      topic.absolve match
         case '[type topic <: Label; topic] =>
+          // Each alternative is an `Expr` of its own type, so that the splice has the type
+          // which is their union.
           ' {
               $ {
                   serialize(xml).absolve match
-                    case List(one: Expr[?]) => one.asExprOf[Xml]
-                    case many               => '{Xml.Fragment(${Expr.ofList(many)}*)}
+                    case Seq(one) =>
+                      one.narrow[Xml].expr
+
+                    case many =>
+                      '{Xml.Fragment(${Term.varargs[Xml.Node](many.to(proscenium.List))}*)}
                 }
 
               . of[topic]
             }
 
 
-  def attributes[result: Type, thisType <: Tag to result: Type]
-    ( tag: Expr[Tag], attributes0: Expr[Seq[(String, Any)]] )
-  :   Macro[result] =
+  def attributes[result: Lucid, thisType <: Tag to result: Lucid]
+    ( tag: Term of Tag, attributes0: Term of Seq[(String, Any)] )
+    ( using Quotes )
+  :   Term of result =
 
-    import quotes.reflect.*
+    val arguments: Seq[Term of (String, Any)] = attributes0.absolve match
+      case Term.Varargs(arguments) => proscenium.List.iterator(arguments).toList
 
-    val arguments = attributes0.absolve match
-      case Varargs(arguments) => arguments
-
-    val attributes: Seq[Expr[Optional[(Text, Text)]]] =
-      Type.of[thisType].absolve match
+    val attributes: Seq[Term of Optional[(Text, Text)]] =
+      Type[thisType].absolve match
         case
           ' [
               type topic <: Label;
@@ -1121,45 +981,49 @@ object internal:
               Tag { type Topic = topic; type Form = form }
             ] =>
 
-          arguments.map: argument =>
+          val topic: String = Type[topic] match
+            case Type.Constant(topic: String) => topic
+            case _                            => halt(m"unexpected type")
+
+          arguments.map[Term of Optional[(Text, Text)]]: argument =>
             argument.absolve match
-              case '{($key, $value: value)} =>
-                TypeRepr.of[topic].literal[String].let: topic =>
-                  key.asTerm match
-                    case Literal(StringConstant(key)) =>
-                      if key == "" then panic(m"Empty key")
-                      else ConstantType(StringConstant(key)).asType.absolve match
-                        case '[type key <: Label; key] =>
-                          Expr.summon[key is Xml.XmlAttribute in form on (? >: topic)]
-                          . orElse(Expr.summon[key is Xml.XmlAttribute in form]) match
-                            case
-                              Some
-                                ( ' {
-                                      type result
-                                      $expr: Xml.XmlAttribute { type Topic = result }
-                                    } ) =>
+              case '{($key, $value: value)} => key.term match
+                case Term.Literal(key: String) =>
+                  if key == "" then panic(m"Empty key")
+                  else (Type.Constant(key): Type).absolve match
+                    case '[type key <: Label; key] =>
+                      val found: Optional[Term] =
+                        Term.summon[key is Xml.XmlAttribute in form on (? >: topic)].or:
+                          Term.summon[key is Xml.XmlAttribute in form]
 
-                              Expr.summon[(? >: value) is Attributive to result] match
-                                case Some('{$converter: Attributive}) =>
-                                  '{$converter.attribute(${Expr(key.tt)}, $value)}
+                      found.option match
+                        case
+                          Some
+                            ( ' {
+                                  type result
+                                  $expr: Xml.XmlAttribute { type Topic = result }
+                                } ) =>
 
-                                case _ =>
-                                  halt:
-                                    m"""
-                                      ${described(TypeRepr.of[value])} cannot be the value of the attribute $key,
-                                      which takes ${kind(TypeRepr.of[result])}
-                                    """
+                          val attributive =
+                            Term.summon[(? >: value) is Attributive to result].or:
+                              halt:
+                                m"""
+                                  ${described(Type[value])} cannot be the value of the attribute
+                                  $key, which takes ${kind(Type[result])}
+                                """
 
-                            case _ =>
-                              halt(m"the attribute $key cannot be used on the element <$topic>")
+                          attributive.absolve match
+                            case '{$converter: Attributive} =>
+                              '{$converter.attribute(${Term(key.tt)}, $value)}
 
-                    case _ =>
-                      halt(m"unable to determine attribute key type")
+                        case _ =>
+                          halt(m"the attribute $key cannot be used on the element <$topic>")
 
-                . or(halt(m"unexpected type"))
+                case _ =>
+                  halt(m"unable to determine attribute key type")
 
-    '{$tag.node(Attributes.from(proscenium.List.from(${Expr.ofList(attributes)}).compact.to[Map]))}
-    . asExprOf[result]
+    val list = Term.list[Optional[(Text, Text)]](attributes.to(proscenium.List))
+    '{$tag.node(Attributes.from($list.compact.to[Map]))}.term.narrow[result]
 
   // The frozen `Array[String]^{}` itself: pure under `-Zfrozen-pure`, which classifies an
   // opaque alias over a frozen array as deriving from no capability class.
@@ -1753,9 +1617,10 @@ object internal:
             val prefix = array(index)
             ((if prefix.isEmpty then Unset else prefix.tt): Optional[Text], array(index + 1).tt)
 
-  def stagedParsable[value: Type](renames: Expr[Map[Text, Text]])(using Quotes)
+  def stagedParsable[value: Lucid](renames: Expr[Map[Text, Text]])(using Quotes)
   :   Expr[value is Xml.Parsable] =
 
+    import scala.quoted.*
     import quotes.reflect.*
     import StagedKind.*
 
