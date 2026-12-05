@@ -49,7 +49,7 @@ trait TermShapes:
   opaque type Match <: Term = Term
 
   object Match:
-    given test: TypeTest[Tree, Match] = shapeTest(_.isInstanceOf[tpd.Match])
+    given test: TypeTest[Optional[Tree], Match] = shapeTest(_.isInstanceOf[tpd.Match])
 
     def apply(scrutinee: Term, cases: List[Case])(using Quotes): Match =
       given Contexts.Context = context
@@ -69,7 +69,7 @@ trait TermShapes:
   opaque type Case <: Tree = Tree
 
   object Case:
-    given test: TypeTest[Tree, Case] = shapeTest(_.isInstanceOf[tpd.CaseDef])
+    given test: TypeTest[Optional[Tree], Case] = shapeTest(_.isInstanceOf[tpd.CaseDef])
 
     def apply(pattern: Pattern, guard: Optional[Term], body: Term)(using Quotes): Case =
       given Contexts.Context = context
@@ -97,7 +97,7 @@ trait TermShapes:
   opaque type If <: Term = Term
 
   object If:
-    given test: TypeTest[Tree, If] = shapeTest(_.isInstanceOf[tpd.If])
+    given test: TypeTest[Optional[Tree], If] = shapeTest(_.isInstanceOf[tpd.If])
 
     def apply(condition: Term, affirmative: Term, negative: Term)(using Quotes): If =
       positioned(tpd.If(condition.tree, affirmative.tree, negative.tree)(using context))
@@ -110,7 +110,7 @@ trait TermShapes:
   opaque type While <: Term = Term
 
   object While:
-    given test: TypeTest[Tree, While] = shapeTest(_.isInstanceOf[tpd.WhileDo])
+    given test: TypeTest[Optional[Tree], While] = shapeTest(_.isInstanceOf[tpd.WhileDo])
 
     def apply(condition: Term, body: Term)(using Quotes): While =
       positioned(tpd.WhileDo(condition.tree, body.tree)(using context))
@@ -123,7 +123,7 @@ trait TermShapes:
   opaque type Assign <: Term = Term
 
   object Assign:
-    given test: TypeTest[Tree, Assign] = shapeTest(_.isInstanceOf[tpd.Assign])
+    given test: TypeTest[Optional[Tree], Assign] = shapeTest(_.isInstanceOf[tpd.Assign])
 
     def apply(target: Term, value: Term)(using Quotes): Assign =
       positioned(tpd.Assign(target.tree, value.tree)(using context))
@@ -136,7 +136,7 @@ trait TermShapes:
   opaque type This <: Term = Term
 
   object This:
-    given test: TypeTest[Tree, This] = shapeTest(_.isInstanceOf[tpd.This])
+    given test: TypeTest[Optional[Tree], This] = shapeTest(_.isInstanceOf[tpd.This])
 
     def apply(symbol: Symbol.Class)(using Quotes): This =
       given Contexts.Context = context
@@ -150,7 +150,7 @@ trait TermShapes:
   opaque type New <: Term = Term
 
   object New:
-    given test: TypeTest[Tree, New] = shapeTest(_.isInstanceOf[tpd.New])
+    given test: TypeTest[Optional[Tree], New] = shapeTest(_.isInstanceOf[tpd.New])
     def unapply(term: New): Some[Type] = Some(wrapType(term.tree.asInstanceOf[tpd.New].tpt.tpe))
 
   // The shape of a term which is the elements of a repeated argument, written out. It is found
@@ -159,7 +159,7 @@ trait TermShapes:
   opaque type Repeated <: Term = Term
 
   object Repeated:
-    given test: TypeTest[Tree, Repeated] = shapeTest(_.isInstanceOf[tpd.SeqLiteral])
+    given test: TypeTest[Optional[Tree], Repeated] = shapeTest(_.isInstanceOf[tpd.SeqLiteral])
 
     def unapplySeq(term: Repeated): Some[scala.Seq[Term]] =
       Some(term.tree.asInstanceOf[tpd.SeqLiteral].elems.map(wrapTerm(_)))
@@ -169,7 +169,7 @@ trait TermShapes:
   opaque type Closure <: Term = Term
 
   object Closure:
-    given test: TypeTest[Tree, Closure] = shapeTest(_.isInstanceOf[tpd.Closure])
+    given test: TypeTest[Optional[Tree], Closure] = shapeTest(_.isInstanceOf[tpd.Closure])
     def unapply(term: Closure): Some[Term] = Some(wrapTerm(term.tree.asInstanceOf[tpd.Closure].meth))
 
   // The shape of a term which is a function literal: its parameters, and its body. A partial
@@ -187,7 +187,7 @@ trait TermShapes:
       case _ =>
         null
 
-    given test: Quotes => TypeTest[Tree, Lambda] =
+    given test: Quotes => TypeTest[Optional[Tree], Lambda] =
       val ctx = context
       shapeTest(method(_)(using ctx) != null)
 

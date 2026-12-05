@@ -63,7 +63,7 @@ import vacuous.*
 into opaque type Term <: Statement & { type Topic } = Statement & { type Topic }
 
 object Term extends scala.caps.Pure, TermShapes:
-  given test: TypeTest[Tree, Term] = shapeTest(_.isTerm)
+  given test: TypeTest[Optional[Tree], Term] = shapeTest(_.isTerm)
 
 
   // A term is an `Expr` of its static type, or, where that is known only by a bound — a
@@ -284,7 +284,7 @@ object Term extends scala.caps.Pure, TermShapes:
   opaque type Apply <: Term = Term
 
   object Apply:
-    given test: TypeTest[Tree, Apply] = shapeTest(_.isInstanceOf[tpd.Apply])
+    given test: TypeTest[Optional[Tree], Apply] = shapeTest(_.isInstanceOf[tpd.Apply])
 
     // Its arguments are written out, or are a list followed by `*`.
     def apply(function: Term, arguments: Term*)(using Quotes): Apply =
@@ -306,7 +306,7 @@ object Term extends scala.caps.Pure, TermShapes:
   opaque type TypeApply <: Term = Term
 
   object TypeApply:
-    given test: TypeTest[Tree, TypeApply] = shapeTest(_.isInstanceOf[tpd.TypeApply])
+    given test: TypeTest[Optional[Tree], TypeApply] = shapeTest(_.isInstanceOf[tpd.TypeApply])
 
     def apply(function: Term, arguments: Type*)(using Quotes): TypeApply =
       given Contexts.Context = context
@@ -321,7 +321,7 @@ object Term extends scala.caps.Pure, TermShapes:
   opaque type Select <: Term = Term
 
   object Select:
-    given test: TypeTest[Tree, Select] = shapeTest(_.isInstanceOf[tpd.Select])
+    given test: TypeTest[Optional[Tree], Select] = shapeTest(_.isInstanceOf[tpd.Select])
 
     def unapply(term: Select): (Term, Text) = (term.qualifier, term.name)
 
@@ -333,7 +333,7 @@ object Term extends scala.caps.Pure, TermShapes:
   opaque type Ident <: Term = Term
 
   object Ident:
-    given test: TypeTest[Tree, Ident] = shapeTest(_.isInstanceOf[tpd.Ident])
+    given test: TypeTest[Optional[Tree], Ident] = shapeTest(_.isInstanceOf[tpd.Ident])
 
     def unapply(term: Ident): Some[Text] = Some(term.name)
 
@@ -343,7 +343,7 @@ object Term extends scala.caps.Pure, TermShapes:
   opaque type Literal <: Term = Term
 
   object Literal:
-    given test: TypeTest[Tree, Literal] = shapeTest(_.isInstanceOf[tpd.Literal])
+    given test: TypeTest[Optional[Tree], Literal] = shapeTest(_.isInstanceOf[tpd.Literal])
 
     def unapply(term: Literal): Some[Any] = Some(term.value)
 
@@ -354,7 +354,7 @@ object Term extends scala.caps.Pure, TermShapes:
   opaque type Inlined <: Term = Term
 
   object Inlined:
-    given test: TypeTest[Tree, Inlined] = shapeTest(_.isInstanceOf[tpd.Inlined])
+    given test: TypeTest[Optional[Tree], Inlined] = shapeTest(_.isInstanceOf[tpd.Inlined])
 
     def unapply(term: Inlined): (List[Definition], Term) = (term.bindings, term.body)
 
@@ -381,7 +381,7 @@ object Term extends scala.caps.Pure, TermShapes:
   opaque type Typed <: Term = Term
 
   object Typed:
-    given test: TypeTest[Tree, Typed] = shapeTest(_.isInstanceOf[tpd.Typed])
+    given test: TypeTest[Optional[Tree], Typed] = shapeTest(_.isInstanceOf[tpd.Typed])
 
     def apply(term: Term, tpe: Type)(using Quotes): Typed =
       given Contexts.Context = context
@@ -397,7 +397,7 @@ object Term extends scala.caps.Pure, TermShapes:
   opaque type Block <: Term = Term
 
   object Block:
-    given test: TypeTest[Tree, Block] = shapeTest(_.isInstanceOf[tpd.Block])
+    given test: TypeTest[Optional[Tree], Block] = shapeTest(_.isInstanceOf[tpd.Block])
 
     def apply(statements: List[Statement], result: Term)(using Quotes): Block =
       val raw = List.iterator(statements).map(_.asInstanceOf[tpd.Tree]).toList

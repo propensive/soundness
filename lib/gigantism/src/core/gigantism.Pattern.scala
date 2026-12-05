@@ -39,6 +39,7 @@ import dotty.tools.dotc.ast.{tpd, untpd}
 import dotty.tools.dotc.core.{Contexts, Flags, Names, StdNames, Symbols}
 
 import anticipation.*
+import vacuous.*
 
 // A pattern of a `case`, as a macro sees it: what a value is matched against. It is not a
 // term — it has no value — though it is written with some of the same words, so its shapes are
@@ -69,7 +70,7 @@ object Pattern extends scala.caps.Pure:
   opaque type Wildcard <: Pattern = Pattern
 
   object Wildcard:
-    given test: TypeTest[Tree, Wildcard] = shapeTest(wildcard(_))
+    given test: TypeTest[Optional[Tree], Wildcard] = shapeTest(wildcard(_))
 
     def apply()(using Quotes): Wildcard =
       given Contexts.Context = context
@@ -81,7 +82,7 @@ object Pattern extends scala.caps.Pure:
   opaque type Sequence <: Pattern = Pattern
 
   object Sequence:
-    given test: TypeTest[Tree, Sequence] = shapeTest(sequence(_))
+    given test: TypeTest[Optional[Tree], Sequence] = shapeTest(sequence(_))
     def unapply(pattern: Sequence): Boolean = true
 
   // A pattern which gives a name to what another pattern matches, `name @ pattern`; a name on
@@ -89,7 +90,7 @@ object Pattern extends scala.caps.Pure:
   opaque type Bind <: Pattern = Pattern
 
   object Bind:
-    given test: TypeTest[Tree, Bind] = shapeTest(_.isInstanceOf[tpd.Bind])
+    given test: TypeTest[Optional[Tree], Bind] = shapeTest(_.isInstanceOf[tpd.Bind])
 
     // A new name, for a value of the given type; the body of the case refers to it as
     // `bind.symbol.ref`.
@@ -115,7 +116,7 @@ object Pattern extends scala.caps.Pure:
   opaque type Typed <: Pattern = Pattern
 
   object Typed:
-    given test: TypeTest[Tree, Typed] =
+    given test: TypeTest[Optional[Tree], Typed] =
       shapeTest(tree => tree.isInstanceOf[tpd.Typed] && !sequence(tree))
 
     def apply(pattern: Pattern, tpe: Type)(using Quotes): Typed =
@@ -132,7 +133,7 @@ object Pattern extends scala.caps.Pure:
   opaque type Alternatives <: Pattern = Pattern
 
   object Alternatives:
-    given test: TypeTest[Tree, Alternatives] = shapeTest(_.isInstanceOf[tpd.Alternative])
+    given test: TypeTest[Optional[Tree], Alternatives] = shapeTest(_.isInstanceOf[tpd.Alternative])
 
     def apply(patterns: Pattern*)(using Quotes): Alternatives =
       given Contexts.Context = context
@@ -153,7 +154,7 @@ object Pattern extends scala.caps.Pure:
   opaque type Extractor <: Pattern = Pattern
 
   object Extractor:
-    given test: TypeTest[Tree, Extractor] = shapeTest(_.isInstanceOf[tpd.UnApply])
+    given test: TypeTest[Optional[Tree], Extractor] = shapeTest(_.isInstanceOf[tpd.UnApply])
 
     def unapplySeq(pattern: Extractor): (Term, scala.Seq[Pattern]) =
       (pattern.function, pattern.rawTree.asInstanceOf[tpd.UnApply].patterns.map(wrap(_)))
@@ -173,7 +174,7 @@ object Pattern extends scala.caps.Pure:
   opaque type Value <: Pattern = Pattern
 
   object Value:
-    given test: TypeTest[Tree, Value] = shapeTest:
+    given test: TypeTest[Optional[Tree], Value] = shapeTest:
       case _: tpd.Literal   => true
       case tree: tpd.RefTree => tree.name.isTermName && !wildcard(tree) && !sequence(tree)
       case _                => false
