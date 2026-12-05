@@ -102,6 +102,10 @@ trait TypeShapes:
       def names: List[Text] =
         List.from(tpe.rawType.asInstanceOf[Types.PolyType].paramNames.map(_.toString.tt))
 
+      // The types which stand for the type parameters in the rest of the method's type.
+      def parameters: List[Type] =
+        List.from(tpe.rawType.asInstanceOf[Types.PolyType].paramRefs.map(wrapType(_)))
+
   // The shape of what is known of a type which is not known exactly: the types it lies
   // between. It stands where a type argument is a wildcard, `List[? <: Text]`, and for an
   // abstract type member.

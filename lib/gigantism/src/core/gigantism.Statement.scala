@@ -104,6 +104,13 @@ object Definition extends scala.caps.Pure:
     def apply(name: Text, tpe: Type, body: Term)(using Quotes): Val =
       value(name, tpe, body, Flags.Mutable)
 
+  // The definition of a new local `given`: a `Definition.Val` which a search for a given
+  // instance finds in the terms which follow it, and in the bodies of the others defined
+  // beside it, since its value is not made until it is first wanted.
+  object Given:
+    def apply(name: Text, tpe: Type, body: Term)(using Quotes): Val =
+      value(name, tpe, body, Flags.Given | Flags.Lazy)
+
   // The definition of a method.
   opaque type Method <: Definition = Definition
 
