@@ -459,6 +459,11 @@ object Symbol extends scala.caps.Pure:
       given Contexts.Context = context
       symbol.raw.is(Flags.Case) && !symbol.raw.isClass
 
+    // Whether it is a `lazy val`, whose body is not evaluated where it is written.
+    def lazyValue(using Quotes): Boolean =
+      given Contexts.Context = context
+      symbol.raw.is(Flags.Lazy) && !symbol.raw.is(Flags.Module)
+
     // The definition a symbol is declared in; the root package has none. A member of an object
     // is declared in the object, a `Symbol.Module`, and not in the class the compiler gives it.
     def owner(using Quotes): Optional[Symbol] =
