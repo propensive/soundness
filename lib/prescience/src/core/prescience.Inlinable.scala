@@ -32,17 +32,19 @@
                                                                                                   */
 package prescience
 
-import scala.quoted.*
+import scala.quoted.Quotes
+
+import gigantism.*
 
 import prepositional.*
 
 // Proof of concept: a typeclass whose primary method is a macro-time code
-// generator — it receives an `Expr` of the input and returns an `Expr` of the
+// generator — it receives a `Term` of the input and returns a `Term` of the
 // decoded value, which a deriving macro splices directly into its generated
 // code, so a hand-written instance contributes *inlined* code rather than a
 // runtime call.
 //
-// The deriving macro cannot call `read` on an `Expr` of an instance: it needs
+// The deriving macro cannot call `read` on a `Term` of an instance: it needs
 // the live instance at expansion time. `prescience.internal.evaluate` obtains
 // it for instances that resolve to a static path (a singleton, or a
 // parameterless member of one) compiled in an earlier run — the same
@@ -53,5 +55,5 @@ import prepositional.*
 // same-run instance), the deriving macro splices a call to the runtime
 // sibling `readRuntime` instead.
 trait Inlinable extends Typeclass:
-  def read(input: Expr[String])(using Quotes): Expr[Self]
+  def read(input: Term of String)(using Quotes): Term of Self
   def readRuntime(input: String): Self
