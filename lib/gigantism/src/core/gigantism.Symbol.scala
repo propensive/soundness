@@ -394,6 +394,13 @@ object Symbol extends scala.caps.Pure:
       given Contexts.Context = context
       if symbol.raw.isType then wrapType(symbol.raw.typeRef) else Unset
 
+    // Where the definition was written, if the compiler knows: a definition read from a class
+    // file may have no place.
+    def position(using Quotes): Optional[Position] =
+      given Contexts.Context = context
+      val found = symbol.raw.sourcePos
+      if found.exists then wrapPosition(found) else Unset
+
     // The annotations a definition was written with, each as the term which constructs it.
     def annotations(using Quotes): List[Term] =
       given Contexts.Context = context

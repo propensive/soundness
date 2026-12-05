@@ -3045,7 +3045,7 @@ object polyvinyl extends Library:
 // in-macro `staging.Compiler`. The `leaves` component exists to give instance
 // objects a compilation phase strictly before the `test` use site.
 object prescience extends Library:
-  object core extends Component(prepositional.core):
+  object core extends Component(prepositional.core, gigantism.core, vacuous.core):
     override def scalaJs = false // compile-time instance evaluation via the macro classloader
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
