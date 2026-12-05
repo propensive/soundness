@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 0297a9a74b6130d10f26ec419a8f5b9a
++     constructor may be left unapplied, and the parenthesised factory form `xs.to(List)` is the
+
+@ 0 1 0 0c8a45d236d6b97f18597f60f0c474c0
++     memoising idiom, under a name which says that the entry is established once.
+
+@ 0 1 0 12a7cd7970db4e2c09fc994af66d6a0c
++         `count()`, writes `count() = n`. The transitions `ere` and `since` recognise the lambda's
+
+@ 0 1 0 1273907658a107230bc67ae187f7ab63
++       lambda's tree and emits the JDK intrinsic for a recognised shape (`_ + 1`, `_ + n`, `_ -
+
+@ 0 1 0 19477b327b93d4d70c6f169ffc59b2d2
++     bare and does no second check. It generalises denominative's `within` (for ordinals) to any
+
+@ 0 1 0 03bcfad9e3b50760080fd7b3b58ce698
++     `java.io.ByteArrayOutputStream` was reached for everywhere, without its synchronisation,
+
+@ 0 1 0 1e819479a5a587ff1cbd1d7d47b96e87
++       it recognises a literal ordinal — an `Int` literal through `z`, or one of the named

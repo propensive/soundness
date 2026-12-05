@@ -1,0 +1,70 @@
+jiku 2 language
+
+@ 0 1 0 03ad6e9957f76bba16f0c3ca57408fba
++     _Typonym_ carrega dados estáticos em tipos e transforma-os de volta em valores. Uma macro
+
+@ 0 1 0 1e2e1a87c8df4d5b09880e43ce8e8429
++     carregá-los, como tipos singleton literais organizados num `TypeList`, `TypeSet` ou
+
+@ 0 1 0 058c078993b624951a1269112cccaae3
++     delas, um `TypeSet` uma união e um `TypeMap` uma tupla de pares, e os três aninham-se, de modo
+
+@ 0 1 0 031112808cce50270b1f0d73a38c3c5b
++     `reify` é transparente, então o seu resultado tem o tipo preciso que a macro constrói; `reifyAs`
+
+@ 0 1 0 003cd922960ab33200c36514448cc39d
++     e não tem instâncias: existe apenas para ser escrito num tipo e passado a `reify`.
+
+@ 0 3 0 01129780730e6275074ca54f0d5f3042
++     partir da tupla: `reify` dá um `List` cujo tipo de elemento estático é `Any`, e `reifyAs` num
++     tipo de elemento mais estreito, como `List[String]`, falha na sua verificação. Um `TypeSet` é
++     materializado no seu tipo de elemento, e é por isso que `Reifiable.listUnion` passa por um.
+
+@ 0 1 0 1db298b840f682a2192cd3afedf21fb7
++     `TypeSet["one" | "two" | "three"]` descreve os membros da união. Ele é materializado num
+
+@ 0 1 0 1adb8c2693f2eb720fd0a83ed6822750
++     Cada membro da união precisa de ser um tipo literal; `TypeSet["one" | Int]` é um erro de
+
+@ 0 1 0 0034a7ef026319a903c10f0154d5379f
++     disponível para bibliotecas que constroem as suas próprias codificações em nível de tipo sobre o
+
+@ 0 1 0 1ddf6ae6c286b08a187001ef2554ba8e
++ entry .reify   transforma um tipo literal, ou um `TypeList`, `TypeSet` ou `TypeMap` deles, no seu valor
+
+@ 0 2 0 0507fe54fcb4ee4a0a1d86d2069111dc
++     a macro constrói. Um tipo literal é materializado no seu valor, um `TypeList` num `List`, um
++     `TypeSet` num `List` dos membros da união e um `TypeMap` num `Map`, aninhando-se como o
+
+@ 0 2 0 15be403a8df2c224041246f45ecee261
++     A segunda sobrecarga, `reify(phantomType)`, recebe um `Type[T]` e devolve um `Macro[Any]` — um
++     `Expr` num contexto `Quotes` — para uso dentro da implementação de outra macro, onde o tipo é
+
+@ 0 1 0 0d831ad10520ee1004e80de9b923287f
++     `reifyAs[T, R]` é `reify[T]` com o seu resultado tipado como `R`: onde o resultado transparente
+
+@ 0 1 0 00a5c2660a2104c90af6c0b497beea12
++     Um `TypeList` materializa os seus elementos independentemente, em `Any`, então `reifyAs` num
+
+@ 0 1 0 0858b4605afd5df309237eb37abbcf84
++       `#reify` devolve. Ela permite que um método exija, como valor contextual, que o seu parâmetro
+
+@ 0 2 0 15fb30b00d7a7d5e18de2a55402b39ec
++   entry .listUnion   materializa uma união de tipos literais como um `List` dos seus membros
++       Um given transparent inline, no âmbito implícito, que fornece `phantom is Reifiable to
+
+@ 0 1 0 0384747148ccfc800fe10816d72f458c
++   entry .apply   cria uma instância de `Reifiable` que devolve um valor já em mãos
+
+@ 0 1 0 138c0b89700898370b0d24d6a1609904
++       `value`. É assim que uma biblioteca fornece as suas próprias materializações, para tipos que a
+
+@ 0 1 0 1bfa5962afccd7131a9e4a3f3fb7a801
++       O método abstrato que uma instância implementa; `#reify` chama-o.
+
+@ 0 1 0 0aa83b9d884c24dd1c3346f777e71638
++   entry .reify   a macro por trás de `reify`: de um tipo à expressão do seu valor
+
+@ 0 2 0 17e03603ece797ea19adb3e74b915ed2
++       Transforma um `String`, `Int`, `Double` ou `Boolean` no seu `ConstantType` singleton, e um
++       `List` deles num `TypeList` de uma tupla, para uma macro que precisa devolver um valor ao

@@ -1,0 +1,53 @@
+jiku 2 language
+
+@ 0 4 0 0691a3898fe4d15d0c49febf00fc1879
++ Um valor torna-se texto de duas formas, para dois públicos. `show` escreve-o para uma pessoa, na
++ forma que cabe numa mensagem, numa linha de log ou num ecrã. `inspect` escreve-o para um
++ programador, numa forma sem ambiguidade, para depuração. Manter as duas separadas permite que um
++ tipo seja apresentável aos utilizadores, apresentável apenas aos desenvolvedores, ou apresentável de
+
+@ 0 1 0 067d4e797e63f85d0c29173978b7e9a4
++ que nunca deveria chegar a um utilizador simplesmente não tem nenhuma. `inspect` sempre produz alguma
+
+@ 0 2 0 0bde3fdfb1c02bd006cf1de76af3a850
++ Uma única renderização não consegue atender tanto a um utilizador quanto a um programador. `toString`
++ tenta, e não consegue nenhum dos dois. Ele vaza formas internas para a saída que os utilizadores veem,
+
+@ 0 1 0 04f72cade1e973b9133d93bf4c3241f5
++ num valor que não tem nenhuma forma textual sensata.
+
+@ 0 1 0 0e31074cb1e48bb111833b70e09d85b8
++ exigente: a sua ausência é o sinal de que um valor não se destina à exibição. `Inspectable` é
+
+@ 0 1 0 1c5aa1501807066d18d0ca9009d5b2c2
++ Tudo vem do pacote `soundness`. O segundo import permite que os exemplos imprimam os seus
+
+@ 0 1 0 12f188d64d75d0440a9fb426c44ad449
++ substituído numa string `t"…"` é exibido pelo seu `Showable`.
+
+@ 0 1 0 0aa6e6e579b2b09c1d38788697e97251
++ nenhum recurso silencioso a alguma renderização predefinida:
+
+@ 0 1 0 072d558780401e6e056e1bb39ad0001f
++ coleções são escritas estruturalmente, sem nenhuma instância a escrever, cada uma numa forma
+
+@ 0 1 0 040e333432e16c390474ce904d902ee1
++ A forma de código-fonte é uma forma de código-fonte de verdade. Caracteres de controlo e aspas
+
+@ 0 1 0 0cddd1c1d17bd5c8021edebdb76dd70a
++ Enumerações e hierarquias seladas também são derivadas. Um caso sem campos é escrito como o seu nome
+
+@ 0 1 0 0e8b4d7fc4c6cc5904f8c5b4fb5b28c0
++ Um `Inspectable` personalizado é escrito exatamente como um `Showable`, onde a predefinição estrutural
+
+@ 0 1 0 1b944bddf4ffdf03010d1a4b5dffffad
++ row  2  a sua instância de `Showable`
+
+@ 0 1 0 03ea9c5032b2c1501578905b46ab304b
++ `Affirmation` no âmbito, e não há predefinição. Sem uma `Affirmation`, um booleano simplesmente não é
+
+@ 0 1 0 105e4a6ebce6071e1b4e6fb5c5ad4255
++ A última é qualquer outro par, definido numa linha. `inspect` não precisa de afirmação, e sempre
+
+@ 0 1 0 026aa96c3dd70eb1113733f2547fee36
++ - [Internacionalização](internationalization.md) exibe valores no próprio idioma do utilizador.

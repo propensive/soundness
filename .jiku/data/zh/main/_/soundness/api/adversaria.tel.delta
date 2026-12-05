@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 5 0 0d606f679e64564304757007715b3883
++     本库还定义了 `@name`，即每种 Soundness 序列化格式都遵从的注解，用于在线上重命名字段或变体，并配有供格式派生读取的 `relabelling` 和 `variantRelabelling`；以及 `Dereferenceable`，它通过代码编译时生成的访问器表在运行时按名称访问记录的字段，每个访问器都是一个 panopticon `Lens`。
+
+@ 0 4 0 0d46e359b484592e07ad2f97b3c3efdf
++         当答案不是单个字段时，`summon[T is Annotated]` 或 `summon[T is Annotated by A]` 所给出的结果。
++         `#fields` 把每个带有请求类型注解的字段映射到这些注解，因此只带其他注解的字段不在其中。
+
+@ 0 17 0 00f0a4bd3e98f90b1fbd155422af6dcb
++   entry #names   类型符合实例 `Result` 的字段的名称，按声明顺序
++   entry #select   所指名字段的值
++       `select(entity, name)` 通过生成的访问器读取该字段。
++       名称必须是 `#names` 之一；其他名称会在运行时因缺少键而失败，因此对来自程序外部的名称，应先检查 `#names`（或使用 `#members`）。
++   entry #values   每个此类字段的值，按声明顺序
++   entry #lens   指向所指名字段的 panopticon `Lens`，若无法写入则为 `Unset`
++       当名称不是字段、不是主构造器的参数，或其类型比 `Result` 更窄时，结果为 `Unset`。
++       透镜用主构造器重建记录，替换其中一个字段。
++       作为光学组件，它可以与任何其他光学组件组合。
++   entry #update   替换了所指名字段的记录副本，若无法写入则为 `Unset`
++       `update(entity, name, value)` 就是应用 `lens(name)`，因此它在与 `#lens` 相同的情形下为 `Unset`。
++   entry #modify   对所指名字段应用一个函数后的记录副本，或 `Unset`
++       `modify(entity, name)(lambda)`：`numbers.modify(letters, t"gamma")(_*10)`。
++       在与 `#lens` 相同的情形下为 `Unset`。
++   entry #members   每个此类字段，以从名称到值的映射表示

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1a59e436c4f95d9f039d544ea8e2b16a
++ Um `Bitset` guarda os seus membros em bits e um `Set` guarda-os numa tabela hash, mas nenhum dos
+
+@ 0 1 0 0a5f5d27431286ca0d05e8be482cdfa4
++ partilhados.

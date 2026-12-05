@@ -1,0 +1,22 @@
+jiku 2 release
+
+@ 0 1 0 019ba129606023751cae176fd0cb70f4
++       shape as a type. The parenthesized `xs.to(List)` of the standard library survives only
+
+@ 0 1 0 1f96890623c310c209b36b84b5e724c5
++       Spelling: `xs.to[List]` (bracket) is the normal form. A parenthesized `xs.to(List)`
+
+@ 0 1 0 0bd57fec476c912802e8b5c581ac557d
++       `Data` receiver the parenthesized form can even be ambiguous, and the bracket form is the
+
+@ 0 1 0 0e5050b120c4605011872675b3e933c3
++       algorithm is not parameterized by the collection it serves. (It once was; every
+
+@ 0 1 0 04798615f56cd9f4023e43e69c3dbcc8
++       `update def advance(): Boolean`, which moves to the next element and materializes it
+
+@ 0 4 0 0f92f1eebc57a2af0974ed877b7613b0
++       A pure `case object`, and the type of its singleton, so that a match with a case for it
++       and a case for the element type is seen to be exhaustive and needs no `@unchecked`. A
++       union `element | Iterator.Exhausted` is pure whenever `element` is, and `.nn` does not
++       strip it, as it is not `null`. Matched first — `case Iterator.Exhausted =>` —

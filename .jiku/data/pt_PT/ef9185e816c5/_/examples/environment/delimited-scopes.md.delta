@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 0e89cc8f131df74d0ae1384e18079d70
++ `variables` executa um bloco sob um ambiente que tem uma variável a mais. A variável fica definida para
+
+@ 0 2 0 07760fb587f347700149002a77cc5dff
++ [Substituir para um bloco](../../soundness/modules/environment.md#overriding-for-a-block) explica
++ o que um subprocesso herda, e [âmbitos delimitados](../../philosophy/delimited-scopes.md) a forma.

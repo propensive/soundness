@@ -1,0 +1,72 @@
+jiku 2 language
+
+@ 0 5 0 13046717bd2fac211ac0fb7f32d30cc5
++     _Legerdemain_ traktuje formularz HTML jako interfejs użytkownika do typu danych. Klasa case
++     daje formularz – po jednym widżecie z etykietą na każde pole, wybranym według typu pola, z
++     zagnieżdżonymi klasami case jako zagnieżdżonymi grupami pól – a przesłanie, `Query` par
++     klucz–wartość, dekoduje się z powrotem do klasy case, przy czym każde niepowodzenie wskazuje
++     pole, które je spowodowało. Typ jest jedynym źródłem prawdy dla obu połówek, więc formularz
++     nie może rozminąć się z danymi, które zbiera.
+
+@ 0 4 0 0a1094270caa6c26106c1ffdf4dddf80
++     Każde pole otrzymuje etykietę z nazwy, podzielonej przy wielkich literach i zaczynającej się
++     wielką literą (`firstName` staje się _First name_), a zagnieżdżona klasa case staje się
++     `<fieldset>` z etykietą pola jako legendą. Widżet pola nosi nazwę jego kropkowanej ścieżki,
++     `speaker.name`, która jest kluczem, pod jakim jest przesyłany.
+
+@ 0 7 0 0e3b57223ad3bd4c1abf9aea3d752758
++   entry .postFormulation   prosty, nieostylowany formularz, który wysyła dane z powrotem pod własny URL
++       Formularz to `<form action="." method="post">` zawierający wiersze i przycisk wysyłania z
++       etykietą będącą tekstem `submit` lub _Submit_, jeśli jest on `Unset`. Każdy wiersz to
++       `<div>` zawierający `<p class="alert">` z komunikatem walidacji pola, jeśli taki jest,
++       `<label>` obejmujący legendę i widżet oraz `<span class="required">*</span>`, aby arkusz
++       stylów mógł ostylować ostrzeżenie i znacznik. Znacznik jest obecnie pokazywany w każdym
++       wierszu, niezależnie od tego, czy pole jest wymagane.
+
+@ 0 1 0 01ac58c56ed683560e861eaa5409b21b
++ entry .Formulation   jak formularz i każdy jego wiersz z etykietą są ujęte w HTML
+
+@ 0 2 0 19006d0bc39a579111b931bd736ba879
++   entry #form      obejmuje wiersze formularza i jego przycisk wysyłania, z etykietą z tekstu lub domyślną
++   entry #element   ujmuje jeden widżet z jego legendą, komunikatem walidacji i informacją, czy jest wymagany
+
+@ 0 8 0 1560f075e78b02001747968495ac086f
++   entry .elicitable   wiersz pojedynczego pola: jego widżet `Elicitable`, przedstawiony i ujęty wraz z komunikatem
++       Tworzy widżet dla wartości z kropkowaną nazwą pola, legendą i przesłaną wartością,
++       przedstawia go i ujmuje za pomocą `element` formulacji.
++   entry .conjunction   derywuje wiersze klasy case: grupę pól z wierszami każdego pola
++       Derywacja, której `Formulaic` używa dla produktów. Legenda każdego pola to jego nazwa
++       podzielona przy wielkich literach i zaczynająca się wielką literą, a jego wskaźnik
++       rozszerza wskaźnik rodzica o nazwę pola.
++   entry #fields   wiersze formularza dla wartości, na podstawie jej wskaźnika, legendy, przesłanego zapytania, walidacji i formulacji
+
+@ 0 10 0 1c75bf19ab7b624b096cb39866c9adea
++   entry .boolean      edytuje `Boolean` za pomocą `Checkbox`, wprowadzany jako `on` dla prawdy i pusty dla fałszu
++   entry .enumerable   edytuje typ `Enumerable` za pomocą `Combobox` z nazwami jego wartości
++       Każdą wartość wprowadza się jej nazwą, tak jak nazywa ją `Enumerable`, a lista comboboksa
++       oferuje je wszystkie.
++   entry .reference    edytuje `Reference` do przechowywanej encji za pomocą `Dropdown` wszystkich takich encji
++       Wymaga, by encja była `Listable`, `Showable` i `Referenceable`, a operand jej referencji
++       `Encodable in Text`: wylicza się każdą przechowywaną encję, a każda opcja jest kluczowana jej
++       zakodowaną referencją i ma etykietę z `show` encji.
++   entry #input    tekst, jako który wartość tego typu jest wprowadzana lub przesyłana
++   entry #widget   widżet dla pola, z jego nazwy, legendy i bieżącego tekstu
+
+@ 0 1 0 0e253dcacc73e3ab123560f8b984bd37
++ entry .Dropdown   wybór z ustalonej listy opcji z etykietami, widżet dla przechowywanej referencji
+
+@ 0 7 0 1c95cd8ed0eff248019db1bb79fd24eb
++       Przedstawia się jako `<label>` dla każdej opcji, obejmujący `<input type="radio">`. Żaden
++       standardowy `Elicitable` go nie tworzy; typ, który ma być wybierany przyciskami opcji,
++       wymaga givena `Elicitable`, którego `Operand` to `RadioGroup`.
++   entry .renderable   przedstawia grupę przycisków opcji jako przycisk z etykietą dla każdej opcji
++   entry #name      nazwa, pod którą jest przesyłany każdy przycisk grupy
++   entry #options   opcje, każda z kluczem, przesyłaną wartością i etykietą
++   entry #value     wartość obecnie wybrana
+
+@ 0 5 0 0c6d5cf29da165a30864a361a479b4f3
++       `"name" is Parametric to Result` deklaruje, że parametr zapytania `name` przechowuje
++       wartości typu `Result`. Jest to dowód, którego potrzebują dynamiczne akcesory `Query` –
++       `query.name`, `query.name = value` i `Query.make(name = value)` – więc parametr odczytuje się
++       i zapisuje w ustalonym typie, sprawdzanym podczas kompilacji kodu. Nie niesie żadnego
++       zachowania, więc given zapisuje się jako wymazany symbol zastępczy:

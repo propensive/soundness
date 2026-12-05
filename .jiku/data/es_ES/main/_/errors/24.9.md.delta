@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 1 0 1828591975a8bf7c000a8c398e9a8a3d
++ # `↯/s.24.9` — Los casos solo coinciden con algunos valores
+
+@ 0 3 0 03a967b7a64caf261715ea6797a43b0f
++ Lo lanza la macro de análisis de patrones de Contingency cuando los casos que un manejador
++ tiene para un tipo de error no coinciden, entre todos, con todos los valores de ese tipo.
+
+@ 0 5 0 190ca69cdf613abe13af7aa3862e924e
++ Un manejador de `recover`, `mitigate` o `accrue` recibe todos los errores de cada tipo que
++ nombran sus casos. Un caso puede coincidir solo con algunos valores de un tipo, al nombrar un
++ literal o un identificador estable en su patrón, pero entonces otro caso debe coincidir con el
++ resto. Esta detención se produce cuando ninguno lo hace.
+
+% 0 1 0 0783921e002065b50fef1c03c2ca4389
+
+@ 0 2 0 10abaa6b174f370e1fafd2d47b673cb1
++ Añade un caso que coincida con todos los valores del tipo, después de los casos que coinciden
++ con valores concretos.

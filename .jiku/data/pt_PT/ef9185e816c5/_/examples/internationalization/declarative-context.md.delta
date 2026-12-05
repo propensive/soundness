@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 10cdd6e985a595eb0628e13bcb62f84d
++ Um `Polyglot` é lido sendo aplicado, e o idioma vem da `Locale` no âmbito. O código que lê o
++ texto não nomeia nenhum idioma, e um given decide por todo o texto lido abaixo dele.

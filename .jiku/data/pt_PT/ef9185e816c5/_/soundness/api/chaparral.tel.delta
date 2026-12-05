@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 2 0 1614bb957aef91c4180fa94fcfce07d9
++     diretório. Um `Acme.Account` é uma chave registada nela, um `Acme.Order` um pedido
++     de certificado, um `Acme.Authorization` a exigência da autoridade de que o controlo
+
+@ 0 1 0 0c82e2e36b8e324d109a671249033d6e
++     `Acme.maintain` faz tudo isso, e continua a fazer: publica os certificados
+
+@ 0 1 0 09d138e54a466634099154e34a369999
++     expire, num `Tls.Identities` a partir do qual um servidor os apresenta:
+
+@ 0 1 0 0eb972262ecc3c2702345b79059b4f17
++       `Acme.maintain`; e `Acme.Store`, a interface para o que precisa de sobreviver a um reinício.
+
+@ 0 1 0 19c83066b63e4231096fb5e2859ae9a5
++     - `chaparral.file` — `Acme.Store.directory`, um repositório mantido como ficheiros em diretório.

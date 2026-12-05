@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 6 0 1e2562fe67b772c81d127a1fe56eb1c5
++     Domyślnie w zasięgu nie ma żadnego alfabetu: giveny pakietu `alphabets` trzeba importować
++     po nazwie, ponieważ `import alphabets.*` nie importuje givenów, a `import alphabets.given`
++     wprowadza naraz wszystkie alfabety każdego kodowania, co jest niejednoznaczne. Alfabet
++     *ścisły* odczytuje wyłącznie własne znaki, natomiast *tolerancyjny* przyjmuje także
++     rozpoznawane odpowiedniki (na przykład drugą wielkość liter w zapisie szesnastkowym),
++     więc o ścisłości dekodowania decyduje import.
+
+@ 0 5 0 05f3800cbe100b1608128bf5e66aadc9
++       Obiekt `Hex` jest też ekstraktorem dla liczby szesnastkowej zapisanej jako tekst (`.unapply`).
++   entry .unapply   dopasowuje tekst będący liczbą szesnastkową, dając jej wartość jako `Int`
++       `case Hex(n)` dopasowuje tekst, który odczytuje `Numerals.int(text, 16)` – szesnastkowe
++       cyfry ASCII w dowolnej wielkości liter, z opcjonalnym znakiem – i wiąże jego wartość;
++       żaden inny tekst ani liczba zbyt duża dla `Int` nie zostaje dopasowana.
+
+@ 0 6 0 14683eb9a22e729601979b620f45b84c
++       `Serializable in Base64` zamienia `Data` w `Text` za pomocą `#encode`. Nie ma typu
++       `Self` i jest wybierana wyłącznie po swoim `#Form`. Obiekt towarzyszący ma po jednym
++       givenie dla każdego kodowania, każdy zbudowany z `Alphabet` tego kodowania w zasięgu,
++       więc instancja istnieje dokładnie wtedy, gdy zaimportowano alfabet. Jądra dla Base64,
++       Base32 i zapisu szesnastkowego są wyspecjalizowane, a wszystkie zapisują bajty ASCII
++       bezpośrednio, więc serializowany `Text` powstaje bez kopiowania znak po znaku.

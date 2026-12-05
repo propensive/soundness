@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 035bc2214c9ffcf50026263912872325
++       letting the browser synthesise it.
+
+@ 0 1 0 060d47ad9fa19178120da25b4040e54c
++       rather than synthesised or silently ignored. The refusal is a `Font.Error` when the font

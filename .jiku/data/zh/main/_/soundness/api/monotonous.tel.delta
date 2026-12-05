@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 6 0 1e2562fe67b772c81d127a1fe56eb1c5
++     默认情况下作用域中没有任何字母表：`alphabets` 包中的 given 必须按名称导入，因为 `import alphabets.*` 不会导入 given，而 `import alphabets.given` 会一次引入每种编码的所有字母表，从而产生歧义。
++     *严格*字母表只读回自己的字符，而*包容*字母表还接受公认的等价字符（例如十六进制的另一种大小写），因此解码的严格程度由导入来选择。
+
+@ 0 5 0 05f3800cbe100b1608128bf5e66aadc9
++       `Hex` 对象也是一个提取器，用于以文本形式书写的十六进制数（`.unapply`）。
++   entry .unapply   匹配表示十六进制数的文本，以 `Int` 给出其值
++       `case Hex(n)` 匹配 `Numerals.int(text, 16)` 能读取的文本——两种大小写的 ASCII 十六进制数字，可带符号——并绑定其值；其他任何文本，或大到 `Int` 容纳不下的数，都不匹配。
+
+@ 0 6 0 14683eb9a22e729601979b620f45b84c
++       `Serializable in Base64` 用 `#encode` 把 `Data` 转为 `Text`。
++       它没有 `Self` 类型，仅凭其 `#Form` 选择。
++       伴生对象为每种编码提供一个 given，各自由作用域中该编码的 `Alphabet` 构建，因此恰好在导入了字母表时才存在实例。
++       Base64、Base32 和十六进制的内核经过特化，且都直接写入 ASCII 字节，因此序列化得到的 `Text` 无需逐字符复制即可构建。

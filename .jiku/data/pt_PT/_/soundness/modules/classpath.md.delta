@@ -1,0 +1,78 @@
+jiku 2 language
+
+@ 0 1 0 056be75a3c7d63bd13e6d4e2d3900648
++ O [classpath](https://en.wikipedia.org/wiki/Classpath) da JVM e os seus
+
+@ 0 1 0 04f14854906b339b08b6e5def7446de1
++ Um classpath é uma lista [imutável] das suas entradas, que são diretórios, arquivos JAR e o
+
+@ 0 1 0 08a04a1efb14516a02decc92417f9259
++ Um programa que pede um ficheiro de dados empacotado, como um modelo, uma tabela de consulta ou
+
+@ 0 1 0 00e044d64bae75600aec6c23f60d00a6
++ programa foi iniciado. A API Java para isso devolve `null` quando um recurso está ausente,
+
+@ 0 1 0 17912c2859b12226048a48b4fec48274
++ partilhado entre threads. Nada disso é tipado. Um recurso em falta só é descoberto quando o
+
+@ 0 1 0 0a1472d11c049aab11a9b8c05f661430
++ `read` que um ficheiro. Um classpath é um valor imutável cujas entradas podem ser listadas. Um
+
+@ 0 1 0 14f07202d920fb29136d39745e5d04e6
++ permitem que os exemplos imprimam os seus resultados:
+
+@ 0 2 0 06d893d1e0dab34a0440f810db4b8b0d
++ crus, como texto ou como um valor analisado. A biblioteca Scala está em todos os classpaths, então
++ uma das suas classes forma um recurso que está sempre presente:
+
+@ 0 1 0 0f8904fd8572a43d08efb30bebe31281
++ O recurso é resolvido contra o classloader no âmbito, então a leitura não precisa de nenhum
+
+@ 0 1 0 0b35b8cc534997b207325b4cab7dc1a8
++ [tempo de execução], descodificando-o:
+
+@ 0 1 0 130858504c05413e1cc9368cb7443e91
++ `given Classloader` no âmbito, escolhido por import:
+
+@ 0 1 0 1c2efca602bb435a08fccba2d4101d8d
++ O pacote `classloaders` contém as escolhas predefinidas:
+
+@ 0 2 0 124ab1dcb8cf3a76112d4a4d21cf9a56
++ execução é o valor da propriedade `java.class.path`, que se descodifica num. Ler a propriedade
++ exige o `System` no âmbito, que foi importado acima:
+
+@ 0 1 0 0b9841cd982a5d26088602414913f350
++ As suas `entries` são tipadas, como uma de quatro categorias de `Classpath.Entry`:
+
+@ 0 1 0 1d096228e461c212096d3976ebe303f8
++ column  O seu `path`
+
+@ 0 1 0 131b5cc208b1779a0840e3cce634c7a7
++ row  `Jar(path)`  um arquivo compactado  o arquivo  um ficheiro que termina com o trailer de um arquivo ZIP
+
+@ 0 1 0 10ed573fd0b904ce11465cc1e8e43157
++ precisa de tratar esse caso:
+
+@ 0 3 0 05f3ed063001553219eb13b368bb43a2
++ vir a ser um. Faz de um ficheiro que termina com um trailer ZIP um `Jar`, que é o que o
++ executável de um launcher com um prefixo shebang é, embora o seu nome não termine em `jar`. Lança
++ um `Io.Error` para qualquer outro ficheiro.
+
+@ 0 2 0 1dc133df163f95a201272e61dcdf5b9d
++ `LocalClasspath.running` é o classpath a partir do qual o processo em execução foi de facto
++ carregado: as entradas de um `URLClassLoader`, depois as dos seus pais, depois `java.class.path`,
+
+@ 0 1 0 0f06883bb074804408fcb0b9d3826203
++ O mecanismo de [fornecedor de serviços](https://en.wikipedia.org/wiki/Service_provider_interface)
+
+@ 0 1 0 0363d3f19fa7d1d4162eb72731ddd012
++ `services` devolve-as, tipadas pelo serviço:
+
+@ 0 1 0 1bcb05371edf5e401cc45cc794ef5743
++ da JVM, que cede ao pai e, assim, partilha as classes do pai com o código a ser carregado.
+
+@ 0 1 0 1ba9eb809ac5589315cee83eb1bc5250
++ plugin é alcançado a partir de uma das suas classes.
+
+@ 0 1 0 06494645c9f875db18b65a9c7f7ede02
++ - [Caminhos](paths.md) descreve os tipos de caminho que um recurso de classpath partilha.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1c2291c3465d5f7103ac78df3fcf3d55
++ # Um só método lê qualquer tipo de saída
+
+@ 0 1 0 19b67c69a0b1079c11c46d907bdb5def
++ as suas linhas ou o seu status de saída. Não há um método para cada um.
+
+@ 0 1 0 17c50275fcb722411ffc40a86e2eeb64
++ [Executar um comando](../../soundness/modules/processes.md#running-a-command) lista os tipos

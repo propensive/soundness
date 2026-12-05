@@ -1,0 +1,74 @@
+jiku 2 release
+
+@ 0 1 0 0b20078b7e7ded3518104830a387ab30
++     The library is split into five source sets:
+
+@ 0 2 0 149c3196b1a291c60e6bc3d8bd2a44b0
+
+@ 2 0 0 0e2b14b8cb5bee891550d8db99c84800
++   entry .lens   a lens from a `Json` onto a named field, for `json.lens(_.name = …)`
++       One of the givens which make `json.lens(…)` work, in the companion, so found with no
++       import. Needs dynamic access enabled (`dynamicAccess.dynamicJson`) and a
++       `Tactic[Json.Error]`; reading a missing field yields an absent `Json`, and writing adds
++       it.
++
++       ```scala
++       import soundness.*
++       import strategies.throwUnsafely
++       import dynamicAccess.dynamicJson
++
++       case class Scene(number: Int, place: Text)
++       case class Act(number: Int, scenes: List[Scene])
++       case class Play(title: Text, opening: Act)
++
++       val play = Play(t"Macbeth", Act(1, List(Scene(1, t"A heath")))).in[Json]
++       play.lens(_.opening.number = 2).as[Play].opening.number        // 2
++       play.lens(_.opening.scenes(Prim).place = t"Forres").as[Play]   // the first scene moved
++       play.lens(_.opening.scenes(Each).place = t"x").as[Play]        // every scene moved
++       play.lens(_.opening.scenes(Filter[Json](_.place.as[Text] == t"A heath")).place = t"x").as[Play]
++       ```
++   entry .ordinalOptical   an optic onto one array element by its `Ordinal`: `scenes(Prim)`
++       Rebuilds the array immutably; an index past the end, or a non-array, leaves the
++       document unchanged.
++   entry .eachOptical   the `Each` optic: applies a transform to every element of an array
++   entry .filterOptical   the `Filter[Json](predicate)` optic: applies a transform to the elements matching it
++   entry .coercible   lets any `Encodable in Json` value be assigned through a lens: `json.lens(_.age = 30)`
+
+@ 0 1 0 04f60270730b827516a2338538116287
++         appear in a `derives` clause, which is why this parameterized carrier exists.
+
+@ 0 1 0 0f7c9cd499b505b015644ed222972b4b
++         `Json.Provider.Reader[label, result]` is a reading of a `Json` labeled by the
+
+@ 0 1 0 04d89131850c08da03cc4e28e4ce0110
++       honor the same policies, with one limit: a lenient fault is tolerated only when the
+
+@ 0 2 0 11e510fdb09f63a311eac01fd3781f20
++       wherever a `Json` is expected, as in `Json.make(a = 1)`, without writing `.in[Json]`. A
++       lens assignment, `json.lens(_.name = t"x")`, does not need it.
+
+@ 0 34 0 13ac94fcf1fae65b078342dbe6729a7c
+
+@ 0 1 0 0c4bf4cb2336095b16baa7ebb4271b85
++         `derives` clause. `case class Play(…) derives Inlinable.ForJson` synthesizes a
+
+@ 0 1 0 09a8332d9a7a637e1c8609815168aa86
++       per-expansion cache which memoizes staging summons and detects recursion, and the
+
+@ 0 1 0 0f566ff771b69fb90d6b7d9a512b53cc
++   entry .pointerEncodable   `JsonPointer` encodes as its text, so a `Ref` serializes as a string
+
+@ 0 1 0 13dcf256cf205b6e0e1c1bbf2559a49c
++       `JsonSchema.Format.Other`; and a node with no recognized `type` read as an `Object`.
+
+@ 0 1 0 0afd61da9c7ba17c18e9bec85ed842bb
++       lowercased `type` keyword (`"object"`, `"integer"`, …), read back capitalized to the
+
+@ 0 1 0 0751be822aa4843018f18e776eb4a000
++       from UTF-8, with every escape honored, and an input which is not valid JSON aborts with
+
+@ 0 1 0 161f6035095b8df508f2a8e4fec9d7a7
++       it for every key it does not recognize, so an unknown field costs only the bytes it
+
+@ 0 1 0 090fdc19f9143d581d1170dfd392e885
++       constants without materializing the key. Two values are impossible as packed keys and

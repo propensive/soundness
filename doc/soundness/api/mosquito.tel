@@ -105,9 +105,9 @@ entry .Vector   a fixed number of components, the size in the type: `Vector[Int,
       (`.scalarMultiplicable`, `.scalarDivisible`) or element-wise by another vector of the
       same size (`.vectorMultiplicable`, `.vectorDivisible`). The scalar product of two
       vectors is `dot`, not `*`; a scalar goes on the right (`v*2`, not `2*v`); and the
-      elements decide the result, so adding a vector of feet to a vector of metres gives
-      metres, and the element-wise product of two vectors of metres is a vector of square
-      metres. The operations which are not instances — `element`, `apply`, `list`, `iarray`,
+      elements decide the result, so adding a vector of feet to a vector of meters gives
+      meters, and the element-wise product of two vectors of meters is a vector of square
+      meters. The operations which are not instances — `element`, `apply`, `list`, `iarray`,
       `size`, `norm`, `map`, `unitary`, `dot` and `cross` — are extension methods declared
       in `mosquito.internal`, available with `import soundness.*`, and each has its page
       there.
@@ -364,7 +364,7 @@ entry .Affine   a 2D affine transformation: a 3×3 matrix built from SVG and PDF
       `import mosquito.Affine.transform`.
   entry .andThen   `first.andThen(next)`: the transformation applying `first` and then `next`
       The column-vector product `next*first`, which is PDF's row-vector `first*next`,
-      specialised to the six live entries. Needs the element's `Multiplicable`, `Addable`,
+      specialized to the six live entries. Needs the element's `Multiplicable`, `Addable`,
       `Zeroic`, `Unital` and a `ClassTag`. Imported by name: `import mosquito.Affine.andThen`.
 
 entry .slide   `list.slide(n)`: the sliding windows of a list as a lazy `Chain` of `Vector`s of size `n`
@@ -416,7 +416,7 @@ entry .internal   the home of the `Vector` class, its extension methods and the 
         element types and a `ClassTag[result]`; the result is a `Vector[result, size]`. The
         element addition is resolved at the expansion site, so two `Vector[Double, n]`s add in
         a loop of `dadd`s, and two vectors of quantities add through quantitative's unit-checked
-        sum: `Vector(1.0*Foot, 1.0*Foot) + Vector(3.0*Metre, 4.0*Metre)` is in metres.
+        sum: `Vector(1.0*Foot, 1.0*Foot) + Vector(3.0*Metre, 4.0*Metre)` is in meters.
         Different sizes do not compile.
     entry .subtractable   `v - w` between two vectors of one size: the elements subtracted pairwise
         As `.addable`, needing `value is Subtractable by value2 to result`.
@@ -424,7 +424,7 @@ entry .internal   the home of the `Vector` class, its extension methods and the 
         Needs `value is Negatable to result`; `-Vector(1, -2, 3)` is `Vector(-1, 2, -3)`.
     entry .scalarMultiplicable   `v*scalar`: every element multiplied by the scalar
         Needs `value is Multiplicable by scalar to result`: `Vector(1, 2, 3)*2` is `Vector(2, 4,
-        6)`, and `Vector(1.0*Metre, 2.0*Metre)*2.0` a vector of metres. The scalar is on the
+        6)`, and `Vector(1.0*Metre, 2.0*Metre)*2.0` a vector of meters. The scalar is on the
         right only; `2*v` is not defined. A `Vector` operand reaches `.vectorMultiplicable`
         instead, since no element multiplies by a vector.
     entry .scalarDivisible   `v/scalar`: every element divided by the scalar
@@ -433,8 +433,8 @@ entry .internal   the home of the `Vector` class, its extension methods and the 
         divide.
     entry .vectorMultiplicable   `v*w` between two vectors of one size: the elements multiplied pairwise
         The Hadamard product, needing `value is Multiplicable by value2 to result`:
-        `Vector(1, 2, 3)*Vector(4, 5, 6)` is `Vector(4, 10, 18)`, and two vectors of metres
-        multiply to a vector of square metres. The scalar product is `dot`. Different sizes do
+        `Vector(1, 2, 3)*Vector(4, 5, 6)` is `Vector(4, 10, 18)`, and two vectors of meters
+        multiply to a vector of square meters. The scalar product is `dot`. Different sizes do
         not compile.
     entry .vectorDivisible   `v/w` between two vectors of one size: the elements divided pairwise
         `Vector(8, 9)/Vector(2, 3)` is `Vector(4, 3)`.
@@ -457,12 +457,12 @@ entry .internal   the home of the `Vector` class, its extension methods and the 
   entry .size   the number of components, as a value, from the size in the type
   entry .norm   the Euclidean length: the square root of the sum of the squares of the components
       Inline, needing the element's `Multiplicable`, `Addable` and `Rootable[2]` back to the
-      element: `Vector(3.0, 4.0).norm` is 5.0, and a vector of metres has a norm in metres.
+      element: `Vector(3.0, 4.0).norm` is 5.0, and a vector of meters has a norm in meters.
   entry .map   `v.map(f)`: a vector of the same size with `f` applied to each component
       The function is inline, applied in the loop body rather than through a `Function1`, so
       a primitive element is not boxed on the way through; it may change the element type
       (`Vector(1, 2, 3).map(_.toString)`), given a `ClassTag` for the result.
-      `Vector(1.0*Metre, 2.0*Metre).map(_*Metre)` is a vector of square metres.
+      `Vector(1.0*Metre, 2.0*Metre).map(_*Metre)` is a vector of square meters.
   entry .unitary   the unit vector in the same direction, a `Vector[Double, size]`
       Each component divided by the `norm`: `Vector(3.0, 4.0).unitary` is `Vector(0.6, 0.8)`.
   entry .dot   `v.dot(w)`: the scalar product of two vectors of one size

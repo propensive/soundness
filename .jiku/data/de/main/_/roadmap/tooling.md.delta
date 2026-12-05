@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0bd68cccd3db70ec076ff701f9950f8a
++ fume ist ein Frontend und Runner über dem Framework probably, das die Bibliothek bleibt. TEL — die
++ Konfigurationssprache, auf die sich die ganze Toolchain einheitlich stützt — ist spezifiziert und
++ implementiert, mit stratiform als Referenzimplementierung. Der Bootstrap-Test für die ganze Spur ist,
++ dass Soundness mit fury gebaut werden kann, attestierungsgleich mit dem Mill-Build.

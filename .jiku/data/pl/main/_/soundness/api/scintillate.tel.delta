@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 20 0 0c61c84743e813b21de449739184d56b
++   entry #port   port podany przy konstrukcji: ten do związania albo `0` dla dowolnego wolnego portu
++       `Service` zwracany przez `#handle` podaje faktycznie związany port, podobnie jak każde
++       obsługiwane `Http.Connection`, więc serwer zbudowany z `0` nadal jest adresowalny.
++   entry #local   czy związany jest tylko `localhost` (`true`, domyślnie), czy każdy interfejs
++   entry #ssl   `SSLContext` do obsługi TLS albo `Unset` dla tekstu jawnego
++       Serwer TLS oferuje przez ALPN `h2` i `http/1.1`; połączenie, które wynegocjuje `h2`, jest
++       obsługiwane przez silnik HTTP/2, z tym samym handlerem. Ścieżka TLS zawsze używa jednego
++       wątku wirtualnego na połączenie, niezależnie od `Frontend` w zasięgu, ponieważ
++       `SSLSocket` nie może działać na selektorze.
++   entry #handle   obsługuje każde żądanie handlerem, na wybranym `Frontend`
++       Wiąże port i zwraca `Service^`, który zatrzymuje serwer po anulowaniu. Handler to funkcja
++       kontekstowa z `Http.Connection` do `Http.Response^{connection}`: może zatrzymać połączenie
++       w strumieniowanej treści i nic więcej. Wymaga `Monitor` i `Probate` (pętla przyjmowania
++       serwera i każde połączenie działają pod nimi jako demony), `Httpd.Event is Loggable`,
++       `Tactic[Httpd.Error]` (zgłaszanego, jeśli portu nie da się związać) oraz `Frontend`, który
++       obiekt towarzyszący domyślnie ustawia na `Frontend.ThreadPerConnection`, a który
++       `import frontends.reactiveFrontend` nadpisuje dla serwera w tekście jawnym: obsługuje go
++       wtedy `Reactor` z pętlą selektora, a handler działa w wierszu na tej pętli. Serwer TLS
++       ignoruje frontend i wybiera ścieżkę demona na połączenie.
+
+% 0 2 0 12a057ec165d82cc1ae32769efa4a20a

@@ -1,0 +1,124 @@
+jiku 2 language
+
+@ 0 6 0 11faae0c94ef238506b02ca179a0ef7f
++     Ta sama składnia aktualizuje dynamiczne formaty danych. Każdy format dostarcza soczewkę i
++     obiekty `Optical` dla własnego typu wartości: JSON, XML, YAML, CBOR i Protobuf w obiekcie
++     towarzyszącym typu, gdzie są znajdowane bez importu, a TEL, CSV i DSV w pakiecie `optics`
++     (`telLens`, `dsvCellLens`, `dsvRowOptical`), z którego importuje się je po nazwie. Goła
++     wartość kodowalna stoi po prawej stronie `=` poprzez `Coercible`: JSON i XML mają
++     instancję w obiekcie towarzyszącym, a pozostałe formaty pakiet `conversions`
++     (`encodableToTel`, …).
+
+@ 0 6 0 1571866fc720f0371ef8708a31f57fdb
++     Błędna ścieżka jest zgłaszana własnymi słowami, przez trzy giveny, które nigdy nie są tym
++     znalezionym: `Optic.absent` mówi, którego pola brakuje klasie case albo który import
++     przyznaje dostęp dynamiczny potrzebny dokumentowi; `Coercible.mismatch` mówi, jaki typ
++     przypisano tam, gdzie jaki jest oczekiwany; a `Optical.absent` mówi, do czego nie da się
++     sięgnąć czym. Każdy jest oznaczony `@scala.annotation.internal.diagnostic`, więc te
++     komunikaty wymagają opcji kompilatora `-Zdiagnostic-givens`, jak te z [Frontier](frontier.tel).
+
+% 0 1 0 10aa01f5d732dc4908a5dab3eb85441b
+
+@ 0 5 0 1cbacce208414d0b0baf0a2b329d5bb9
++     Aktualizacje o wspólnym prefiksie makro `lens` scala, więc wspólna struktura jest
++     odbudowywana raz; ścieżka, której makro nie potrafi przeanalizować (przejście `Filter`,
++     którego operand nie jest singletonem), przechodzi na stosowanie aktualizacji jedna po
++     drugiej, z tym samym wynikiem. Późniejsze aktualizacje w wywołaniu widzą wyniki
++     wcześniejszych: z dwóch zapisów do jednego pola wygrywa późniejszy, a zapis wewnątrz pola
++     po zapisie całego pola go precyzuje.
+
+@ 0 32 0 1142c249d0fde22813f91b5d6e0fc20c
++   entry .deref   soczewka na pole klasy case, generowana po nazwie: `"name" is Lens from Type`
++       Given typu transparent inline, więc `summon["name" is Lens from Person]` jest soczewką,
++       której `Target` to dokładny typ pola. Odczytuje pole i zapisuje je przez `apply` obiektu
++       towarzyszącego, pozostawiając pozostałe pola bez zmian. Dotyczy dowolnego typu
++       `Product`; nazwa, dla której typ nie ma pola, jest błędem kompilacji,
++       _`Person` has no field `nmae`; its fields are `name`, `age`_, który zgłasza `absent`.
++       Tego givena nie można rozwinąć wewnątrz wyrażenia w cytacie: takie przywołanie należy
++       trzymać w zwykłej metodzie.
++   entry .identity   optyka skupiona na całej wartości: początek każdej ścieżki `lens`
++   entry .apply   optyka z funkcji modyfikującej: jak odbudować źródło z przekształcenia celu
++       `Optic[Self, Origin, Target]((origin, transform) => …)` buduje optykę, której `modify`
++       wywołuje tę funkcję. Wynik przechwytuje wszystko, co przechwytuje funkcja, więc optyka
++       nad przekształceniem wymagającym `Tactic` przenosi to wymaganie tam, gdzie zostaje użyta.
++       W ten sposób given `Optical` tworzy swoje optyki.
++   entry .prim   optyka na pierwszy element listy, dla przejścia `Prim`
++       Modyfikuje głowę listy, a resztę pozostawia; pusta lista pozostaje bez zmian.
++   entry #Self     typ, którym optyka jest kluczowana: typ literału nazwy pola lub typ przejścia
++   entry #Origin   typ wartości, którą optyka modyfikuje
++   entry #Target   typ części, na której lub na których skupia się optyka
++   entry #modify   odbudowuje wartość, przekształcając cel lub cele, na których skupia się optyka
++       `optic.modify(origin)(transform)` stosuje przekształcenie do każdego celu w skupieniu
++       i zwraca odbudowane źródło; cel, którego nie ma (brakujący klucz, liczba porządkowa za
++       końcem), pozostawia źródło bez zmian.
++   entry #selectDynamic   `optic.name`: optyka kontynuowana przez soczewkę pola `name`
++   entry #updateDynamic   `optic.name = value`: funkcja ustawiająca pole `name` w miejscu, na którym skupia się optyka
++       Wartość może odwoływać się do `prior`, wartości, którą zastępuje, i jest dopasowywana do
++       typu pola przez given `Coercible`. Taką postać przyjmuje każde przypisanie w wywołaniu
++       `lens`.
++   entry #update   `optic(traversal) = value`: funkcja ustawiająca każdy cel, do którego sięga przejście
++       Wymaga `Optical` dla przejścia nad `Target` optyki, a wartość musi być `Coercible` do
++       typu docelowego przejścia.
++   entry #applyDynamic   `optic.name(traversal)`: optyka kontynuowana przez pole, a następnie przez jego przejście
++   entry #apply   `optic(traversal)`: optyka kontynuowana przez przejście, takie jak `Each` lub liczba porządkowa
++       Wymaga `Optical` dla typu przejścia nad `Target` optyki.
+
+@ 0 4 0 1015a294913b5f5503e6b4314b97abce
++       `_.players(Each)` w ścieżce `lens` skupia się na każdym elemencie `players`, więc jedno
++       przypisanie aktualizuje je wszystkie: `play.lens(_.troupe.players(Each).age = 0)`. Given
++       obiektu towarzyszącego obejmuje `List`; formaty zapewniają własne dla swoich tablic
++       (`Json.eachOptical`, `Xml.eachOptical`, `telEachOptical`, `dsvRowEachOptical`).
+
+@ 0 9 0 1f8d0f8728ea4ca207a9ae68395181ed
++       `Source is Coercible to Target` przekształca prawą stronę przypisania w ścieżce `lens`
++       do typu tego, co zastępuje. Wartość typu docelowego lub jego podtypu nie wymaga
++       dopasowania (`identity`, w `Coercible2`, o niższym priorytecie); wartość, dla której w
++       zasięgu jest `Conversion` do typu docelowego, jest konwertowana (`conversion`). W ten
++       sposób pakiet `conversions` formatu – `encodableToYaml`, `encodableToTel`, … – pozwala
++       przypisać do dokumentu goły `Text` lub klasę case i w ten sposób konwersja z gossamer
++       pozwala przypisać literał napisowy do pola `Text`. Przypisanie bez `Coercible` jest
++       błędem kompilacji, _a value of type `Source` was assigned where a value of type `Target`
++       is wanted_, który zgłasza `mismatch`.
+
+@ 0 1 0 0ee39be7a8e50f661f7933441aec5fa3
++ entry .Coercible3   diagnostyczny given `Coercible`, który zgłasza niedopasowane przypisanie
+
+% 1 1 0 145ca0e9e87791d0073e6671178462c8
+
+@ 0 5 0 065df74ba736b786056373fc63c4a24b
++       Wmieszany do obiektu towarzyszącego `Coercible`, poniżej `Coercible2`.
++   entry #mismatch   nigdy nieznajdowany: przerywa, mówiąc, jaki typ przypisano tam, gdzie jaki jest oczekiwany
++       `transparent inline given` oznaczony `@scala.annotation.internal.diagnostic`. Jest
++       kandydatem dla każdego dopasowania, a jego makro zawsze przerywa; gdy nie znajdzie się
++       żaden inny kandydat, kompilator zgłasza jego komunikat zamiast własnego.
+
+@ 0 1 0 0b727ac3838c31290fbf252247ef8005
++ entry .Optic2   diagnostyczny given `Optic`, który zgłasza, dlaczego ścieżka nie ma soczewki
+
+% 1 1 0 16ac5c8243542cc806f87e2d3a0977bc
+
+@ 0 7 0 0716e0856085b2da00297a19c6de59bf
++       Wmieszany do obiektu towarzyszącego `Optic`.
++   entry #absent   nigdy nieznajdowany: przerywa, mówiąc, dlaczego nie ma soczewki na pole
++       `transparent inline given` oznaczony `@scala.annotation.internal.diagnostic`, kandydat
++       dla każdej poszukiwanej soczewki. Jego makro zawsze przerywa: dla klasy case podaje
++       brakujące pole i te, które klasa ma; dla innego typu podaje import, który zezwoliłby na
++       dostęp dynamiczny do niego, albo radę, by wartości o węższym typie literału nadać typ,
++       który ma soczewkę.
+
+@ 0 1 0 05459eb02808133d02bc01592737a62b
++ entry .Optical2   diagnostyczny given `Optical`, który zgłasza przejście, które nie ma zastosowania
+
+% 1 1 0 0640dc1cd2f788ef1b57e8175f7094a5
+
+@ 0 2 0 13bf2a743748da781b4fdb6f4ec0b53d
++       Wmieszany do obiektu towarzyszącego `Optical`.
++   entry #absent   nigdy nieznajdowany: przerywa, mówiąc, do czego nie da się sięgnąć czym
+
+@ 0 6 0 189df4373377c7941a69c004076ca673
++       Nie do bezpośredniego użytku: obiekt istnieje, by makra miały stałe miejsce.
++   entry .lens   makro stojące za `Optic.deref`: soczewka na pole klasy case, po nazwie
++   entry .absent   makro stojące za `Optic.absent`: powód, dla którego nie ma soczewki na pole
++   entry .mismatch   makro stojące za `Coercible.mismatch`: dwa typy niedopasowanego przypisania
++   entry .untraversable   makro stojące za `Optical.absent`: do czego nie da się sięgnąć czym
++   entry .fuse   makro stojące za `lens`: grupuje aktualizacje według wspólnego prefiksu i odbudowuje każdy prefiks raz

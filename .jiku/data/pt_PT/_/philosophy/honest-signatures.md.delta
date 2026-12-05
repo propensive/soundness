@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 1 0 0e63ccb35e3842ca1cbd06151cdfc3bd
++ capability que abstrai, sem alargar os seus métodos para acomodar o que alguma implementação
+
+@ 0 1 0 008b6e720e1638f71fdd97cc28635f91
++ declara na sua própria assinatura as capabilities de que a sua implementação específica depende —
+
+@ 0 2 0 19d2f56d047d175d0c787f316e1f76ed
++ instâncias que ele de facto usa: o mesmo código genérico é puro com uma instância pura e usa a
++ rede com uma instância que usa a rede, e a sua própria assinatura não declara nenhuma das duas
+
+@ 0 1 0 0d61590cbd3f2c921b38c4fd7a3b9b04
++ de ser usado, então um requisito numa assinatura sempre tem significado. Uma classe de tipos
+
+@ 0 1 0 034be2c3302f766301d372e335328850
++ nada disso. Uma instância que *de facto* precisa de algo declara-o na sua própria assinatura, onde
+
+@ 0 1 0 1a5ff3f4d43628ce146430e0e0d155de
++ recebe uma instância que pode falhar, e a sua própria assinatura — honestamente — não declara
+
+@ 0 2 0 0ef572ea5c01783500cf2d2a7a3897f0
++ duas coisas, e agora cada chamador de cada codec precisa de fornecer uma capability `Online` e uma
++ estratégia de erros, quer a instância que está a usar precise delas, quer não.
+
+@ 0 2 0 1a7c731d235c4c8716e05decd7722f6f
++ Isso é pior que um incómodo. A assinatura deixou de transmitir informação: um leitor que vê
++ `Online` já não pode concluir que a operação acede à rede, porque o requisito está ali por um
+
+@ 0 1 0 05c1808c3d9055c31599feb988354720
++ ## O que as assinaturas de facto transmitem
+
+@ 0 1 0 06d1af295afbcb2308dacc2e3b7ae425
++ row  `using Online`  acede à rede
+
+@ 0 2 0 18a8e793d183f22708b9788910e4990d
++ Há uma desonestidade mais sutil que uma assinatura pode cometer: devolver um valor que depende
++ secretamente de algo com âmbito. Um stream que ainda mantém um ficheiro aberto, uma closure que
+
+@ 0 1 0 06e3fc5009ee741116f091eee97adac1
++ enquanto aquele ficheiro estiver aberto”.
+
+@ 0 2 0 0cc800230a3d604e1aedf496634ac2c5
++ de um valor regista as capabilities que ele captura, então uma operação não pode devolver
++ discretamente algo cuja validade é mais estreita do que o seu tipo sugere. É por isso que o
+
+@ 0 1 0 0e05d3fea1c67a55092e6cab0848b8f8
++ *precisa*, o outro do que os seus resultados *dependem*, e ambos são casos de uma assinatura a dizer
+
+@ 0 1 0 197a1acf97c3158c079e017c832a55bc
++ versão ingénua. O leitor que se beneficia é o que chama o código genérico, e não o que escreve a
+
+@ 0 3 0 0f706bc9158c304a00c700e6d8651f85
++ **Os requisitos propagam-se.** Um método que chama algo que precisa de `Online` precisa de fornecê-lo
++ ou declará-lo. Esse é o mecanismo a funcionar — o custo de uma assinatura significar algo é que
++ ela precisa de ser mantida —, mas significa que uma mudança no fundo de uma cadeia de chamadas pode
+
+@ 0 1 0 0cc34e8a3cdd38340baa73ba0138a032
++ `explainMissingContext` transforma isso num diagnóstico que nomeia o import que o satisfaria,

@@ -1,0 +1,6 @@
+jiku 2 release
+
+@ 1 0 0 06eefce5ebc9bdf9143d81cdaad67e8c
++           row  `CorruptEntry(path)`  12  _the compressed data of `path` could not be read_  raised as the entry's content is read
+
+@ 0 1 0 18b718c0089372c71509bcd98d0a1efb

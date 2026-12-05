@@ -1,0 +1,318 @@
+jiku 2 language
+
+@ 0 1 0 0a89c4eeb943233c19ab9431b55138e8
++     um deles um **padrão**: num `match`, `case r"hello $name(.*)"` testa o texto e vincula `name`
+
+@ 0 1 0 0a608cb8387d5b64192a35d5a916796c
++     erro de compilação no carácter culpado, e cada `$name` é tipado a partir do padrão diante do
+
+@ 0 1 0 02baf73ada84038717fc62537064d73b
++     Fora de um padrão, os mesmos interpoladores são expressões cujo valor é um `Regex`: o seu
+
+@ 0 3 0 0745bf8be355a5f50b06e3be2b4d2d95
++     `sub(from: Regex, to: Text)` do gossamer diz qual dos seus argumentos é um padrão. Um `Glob` é a
++     sintaxe de curingas dos caminhos de ficheiro — `*` dentro de um segmento, `**` através de
++     segmentos, `?` para um carácter, `[a-z]` e `[!a-z]` — traduzida para uma expressão regular.
+
+@ 0 2 0 1c854b90ad2aca1c11e33cf1d1890430
++     Uma regex é marcada com o seu **motor** como o `Form` de um `Regex in JavaBaseRegex` ou de um
++     `Regex in Re2`, e a classe de tipos `Regex.Engine` para essa forma faz o casamento. O motor por omissão é
+
+@ 0 4 0 1d7f323e139d9d510dfdfefae4195116
++     construções da sua sintaxe, mas pode levar tempo exponencial com um padrão e uma entrada
++     patológicos. `Re2` é o motor de autómatos do praxinoscope, que casa em tempo linear na entrada
++     e rejeita, em tempo de compilação para um literal, as construções que um autómato não consegue
++     exprimir (referências retroativas, lookaround, quantificadores possessivos, grupos atómicos). O
+
+@ 0 1 0 1236ab73760efc8f0c1266da01df23ee
++     estado — o `extract` do gossamer, que percorre casamentos sucessivos num texto — conduz os
+
+@ 0 1 0 07e41da9744b7c75001693d2e40e65bb
++     exportado para o guarda-chuva `soundness`, e `regexBackends` funde-se ao pacote de mesmo nome
+
+@ 0 2 0 14dce9baa83bb1a01919e6470d75bf74
++     regular enquanto o código compila. Num `case`, é um extrator: o padrão deve casar com o
++     texto inteiro (por meio do given `Scanner` no âmbito; veja `Scanner`), e cada `$name` vincula
+
+@ 0 1 0 10b583b88555a619073c696d8c851934
++     exige a primeira palavra e vincula apenas a segunda. Grupos aninham-se, como faz
+
+@ 0 1 0 0113d1dd73e7970905b6309ddb2a808a
++     expressão regular, de modo que um parêntese literal é `r"\("` — e `$` escreve-se `$$` para
+
+@ 0 1 0 07903d30235ddca102f2d49437f47673
++     o motivo e aponta para o carácter culpado, _[↯/s.34.1.1] the regular expression could not be
+
+@ 0 1 0 079b27dd347328ac052720affa5962f0
++     referência retroativa ou um lookaround é rejeitado em tempo de compilação, e não no seu
+
+@ 0 1 0 0709b6b4f793abc61a49c55e8c66df4a
++     Um valor `Regex` usado num padrão (`case ipAddress() =>`) casa como um todo e não vincula
+
+@ 0 2 0 02002a515136da851fef6b19ee47de2c
++     `g"…"` escreve um glob — a sintaxe de curingas dos caminhos de ficheiro — e, no mais, é
++     `r"…"`: um padrão num `case`, um `Regex` em posição de expressão, e compilado sob o motor
+
+@ 0 3 0 1c5e4a34000e4c4d1059a69ef61b77a0
++     e `\`, `**` casa através de segmentos, `?` casa com exatamente um carácter que não seja
++     separador, `[a-z]` é um intervalo e `[!a-z]` a sua negação, e qualquer outro carácter é ele mesmo.
++     Um `$name` vincula um segmento do caminho (tudo até ao próximo separador), por isso não precisa
+
+@ 0 1 0 06c1905189e04542177c82fa97717611
++     total: qualquer texto é um glob, de modo que `g"…"` nunca deixa de compilar.
+
+@ 0 1 0 0ac0e9ca8b90f8cb0c68f86e6bac86d2
++       given `Regex.Backend` no âmbito, e `import soundness.*` não traz nenhum dos dois: o motor predefinido,
+
+@ 0 1 0 02242c2930934d5416685c042a6e77e3
++       que cada grupo de captura vincula, para cada padrão que ambos aceitam. Diferem no que aceitam:
+
+@ 0 1 0 1d9a1f6702cf27d103bc2e6de1539083
++       grupos atómicos, e pode levar tempo exponencial com um padrão patológico; o RE2 rejeita essas
+
+@ 0 2 0 0228e2f8a96f4c11120e1d7057ceb5bd
++       `subsumes` e `intersects` sobre um `Regex in Re2`. A importação tem âmbito como qualquer
++       outra, de modo que um bloco de um ficheiro pode usar RE2 enquanto o resto mantém o predefinido.
+
+@ 0 1 0 0390fb0e4eeb051110ffb116fde0d26a
++   entry .javaBaseRegex   o motor `java.util.regex` da plataforma: o predefinido, por isso a importação raramente é necessária
+
+@ 0 2 0 158d6e69602046d9037649cdb94d8df6
++       importado. Existe para que o predefinido possa ser nomeado — num âmbito que importou `re2` e quer
++       um literal sob o motor de backtracking, por exemplo — e como motor por omissão de `Glob#matches`.
+
+@ 0 1 0 1b0cb2ceb10308800a0ee8d208769b99
++       `Regex.Backend[Re2]`. Com ele importado, todo `r"…"` e `g"…"` no âmbito é analisado para o seu
+
+@ 0 1 0 1284fd31e0047ddc1ee0bdc14fd8eabd
++       retroativa, lookaround, um quantificador possessivo ou um grupo atómico, e embutido no extrator
+
+@ 0 2 0 11134e676f87291b065a90ddbd898cd0
++       capturas é ainda compilado para um autómato finito estático (`Fsa`), um teste da entrada
++       inteira sem alocação, quando o seu número de estados fica dentro do orçamento do gerador. Um
+
+@ 0 1 0 05eb14a73850f2110b1e0e6de6e442e0
++ entry .Regex   uma expressão regular analisada: o seu padrão, os seus grupos e o casamento por meio do seu motor
+
+@ 0 3 0 01744cd0c220833506000b90c667fa44
++       Um `Regex` é o `#pattern` de origem como `Text` e a árvore dos seus `#groups`, cada um um
++       `Regex.Group` que regista os offsets de um grupo entre parênteses, de uma classe de
++       caracteres ou de um token de um só carácter, o seu quantificador e a sua gula, e se ele é
+
+@ 0 1 0 00747f83978093430430907000b2a19f
++       Uma regex é `Formal`: o seu membro de tipo `Form` nomeia o motor que a casa, e as operações
+
+@ 0 1 0 18bf13f413a9248b1e54f60ef32c8b7b
++       dessa marcação. Um `Regex in JavaBaseRegex` — o tipo de `.apply`, de `.parse` e de cada literal
+
+@ 0 1 0 0612e3bb3ba544061ce3da1b155ec309
++       pacote `soundness` também exporta. Duas regexes são iguais quando os seus padrões e as suas árvores
+
+@ 0 1 0 092e2cc2700e675609aa77b1e2cfc3d1
++       `search` do gossamer sobre `Text` recebem um, e os blueprints JSON do jacinta tipam os seus
+
+@ 0 1 0 17828bd59089b4c3191684e8f19dbdf2
++       analisado. Para um padrão conhecido quando o código é escrito, `r"…"` verifica-o em tempo de
+
+@ 0 1 0 1a510894946c2ec90c71b3477f2a1d81
++       partes são os pedaços do padrão entre as suas substituições `$name`, de modo que cada parte
+
+@ 0 2 0 020f988964f686131becd8de4215ed57
++       `Regex.unsafeFrom(parts)(using Unsafe)` é `parse` com o seu `Regex.Error` descartado, para
++       partes que uma macro já validou: os extratores `r"…"` chamam-no a cada casamento. O token
+
+@ 0 1 0 16f5814d3d5b46e71a10ed19a8270e11
++   entry .makePattern   renderiza uma árvore de grupos de volta para texto de padrão, nomeando os seus grupos ou pondo-os simplesmente entre parênteses
+
+@ 0 1 0 013cc5390b7434fb194503cd34a3fcb5
++       quantificado num segundo par interno. Devolve o próximo índice de grupo e o texto
+
+@ 0 1 0 1d341d7987e1dcdc123037352a6c91ed
++         consegue nomear `Regex`. Ambas estão no âmbito implícito, de modo que um `Regex in Re2`
+
+@ 0 1 0 0ccb6cfc33583e1d113d0b7c880779b2
++         Um motor é acedido pelos métodos de `Regex` (`regex.matches(text)`), e não chamado
+
+@ 0 1 0 08506dd9ff72f8540e1423da21826db5
++         renderizado de novo com um parêntese simples em volta de cada grupo, num cache no qual
+
+@ 0 1 0 03a570af61fd735b036cbcf62d1b4618
++         recuperadas varrendo de novo o seu trecho com o corpo do grupo. O `search` sem sobreposição
+
+@ 0 1 0 0aee3e3bd9a4ec801d03d7d5df554d68
++         modo que casamentos imediatamente adjacentes são saltados da mesma forma.
+
+@ 0 2 0 04343337fc8333d50eab7af96fbcab68
++         definido como uma posição, o próximo casamento encontrado nela ou depois dela, registando
++         o seu início mais um em `nextStart` e o seu fim em `matchEnd`, que é como o `extract` do
+
+@ 0 1 0 04dd3d86d61da68219a14d3d9271db05
++     entry #search   cada casamento a partir de `start` como uma `Chain` preguiçosa de intervalos, com sobreposição ou não
+
+@ 0 1 0 0d3808514def78fb0a729cc7dcd74ec2
++         casamentos podem partilhar texto.
+
+@ 0 2 0 126ea8891ff255300f9592d7fbc5d4c5
++         devolver nada). `Regex.Group#greed` regista-o, e `#serialize` renderiza-o. O motor RE2
++         rejeita um quantificador possessivo, que um autómato não consegue exprimir.
+
+@ 0 1 0 16eb6020005f13e40cda8ba3ce618926
++   entry .Group   um grupo de um padrão: os seus offsets, o seu quantificador e se ele é capturado
+
+@ 0 2 0 12ddad0c29b75c9605d06f00bb45d6d9
++         Um `Group` regista um grupo entre parênteses, uma classe de caracteres ou — quando
++         capturado por um `$name` — um token de um só carácter (`.`, `\d`, `\w`, …) pelos offsets do
+
+@ 0 2 0 15a8445f552bdcf9034c77068cb4582d
++     entry #start   o offset do primeiro carácter de conteúdo do grupo
++     entry #end   o offset depois do último carácter de conteúdo do grupo
+
+@ 0 2 0 056ceda6db34f6240cddf364e47175ca
++     entry #singleChar   se este grupo é um token de um só carácter: `.` ou uma abreviação no estilo de `\d`
++     entry #charMatcher   se o grupo casa um carácter de cada vez: uma classe ou um token de um só carácter
+
+@ 0 2 0 1de3b173eb9a46620652ed28d72abeda
++     entry #allGroups   cada grupo aninhado em qualquer profundidade, na ordem do padrão
++     entry #captureGroups   cada grupo capturado aninhado em qualquer profundidade, na ordem do padrão
+
+@ 0 1 0 198d2aac151d941f0056ded82f25dc3a
++         `(?<gN>…)`, devolve o índice depois deste grupo e o seu texto; um grupo entre parênteses
+
+@ 0 1 0 18516794b63f3c540a66261ab09a376b
++         carácter culpado. O índice conta caracteres das partes unidas, sem nada no lugar das
+
+@ 0 1 0 04bd4baddcbd33b00a6e230fb6f8f6a4
++       entry #number   o número do motivo, de 1 a 11, que é o subnúmero do seu `Regex.Error`
+
+@ 0 2 0 05c3436318a0942113c9ef18f790d5f1
++   entry #pattern   o padrão como escrito, com os seus `$name` removidos
++   entry #groups   os grupos de nível superior do padrão, cada um um `Regex.Group` com os seus próprios grupos aninhados
+
+@ 0 1 0 176b78a04755775d07a36d6ac7f4c3ee
++       possessivo, um grupo atómico ou qualquer outra coisa fora da sintaxe RE2), admite-o no cache
+
+@ 0 1 0 0ea0d140ebd0cac0163423d177b153bc
++       padrão verificado, e o seu primeiro casamento nunca falha por um motivo de sintaxe.
+
+@ 0 2 0 083a0b1659cfe73a16c348d3e91ba4fd
++       Precisa do `Form is Regex.Engine` para o motor desta regex (no âmbito implícito para ambas as
++       formas) e de um `Scanner^`, cujo given predefinido é um scanner novo sem posição, de modo que uma
+
+@ 0 1 0 1cf7fb0db1b62310066619671ce23201
++       encontra o próximo casamento a partir dessa posição e regista onde ele foi.
+
+@ 0 1 0 0c74d592129dfef6011fe1530c917c0c
++       `start` é um `Ordinal`, `Prim` por omissão. O `Interval` é baseado em zero sobre as unidades
+
+@ 0 2 0 1f2a6bcb8863aa490c9b473468c891dd
++   entry #search   cada casamento em `start` ou depois dele, como uma `Chain` de intervalos construída de forma preguiçosa
++       Com `overlap` falso (por omissão), a busca recomeça uma posição depois do fim de cada
+
+@ 0 1 0 11942cb419c3f0281440c99b8f3e4113
++       num texto longo custa só o que é consumido. O `text.search(regex)` do gossamer mapeia os
+
+@ 0 2 0 12c4c90fe1f787301a541b0525b0285c
++   entry #capturePattern   o padrão renderizado com cada grupo entre parênteses e cada captura nomeada `g0`, `g1`, …
++       O texto entregue a `java.util.regex`: um grupo capturado torna-se `(?<gN>…)`, numerado na
+
+@ 0 1 0 10cdc1fd3e901f571cd85d42b10b4fd4
++   entry #subsumes   se esta regex casa com todas as entradas com que a outra casa; só formas RE2
+
+@ 0 1 0 139f9419259fa98614c5dc5f222b8cc0
++       um par que esgota o seu orçamento de estados (`BudgetExceeded`).
+
+@ 0 1 0 0dd3b95b9698a44204ce806d2a817e59
++       Alcançabilidade, no produto dos dois autómatos, de um ponto em que ambos aceitam; uma questão
+
+@ 0 2 0 1e887eb3b97831af0546c3bc521d408f
++   entry #allGroups   cada grupo em qualquer profundidade, na ordem do padrão
++   entry #captureGroups   cada grupo capturado em qualquer profundidade, na ordem do padrão: os grupos que `r"…"` vincula
+
+@ 0 1 0 1663a9dd6d5a46e00797377028f78b7d
++   entry .Backend   o marcador que um given de `regexBackends` carrega, lido por `r"…"` e `g"…"` ao expandirem-se
+
+@ 0 1 0 1f273c597ca339801e752bde2e8073e0
++       mesmo given, com `regexBackends.javaBaseRegex` como predefinido. Nada mais o lê, e um programa
+
+@ 0 1 0 0218eec5a084db300dff6871eba7d388
++ entry .JavaBaseRegex   o marcador do motor `java.util.regex`: o `Form` predefinido de todo `Regex`
+
+@ 0 1 0 0894276ce44d36c204895846db405553
++       `g"…"` compilado sem `regexBackends.re2`. A sua instância de motor `.engine` fica aqui, no
+
+@ 0 1 0 1577666ab59f65ca09fe56028875c2ef
++       compilação. O seu backtracking aceita todas as construções da sintaxe Java, incluindo
+
+@ 0 1 0 13a544eaa5cc656900dab88ffed4ed73
++       `JavaBaseRegex is Regex.Engine`, no âmbito implícito. O `matches` da entrada inteira é
+
+@ 0 1 0 0ac0f265a0d67c551b3fe0f11aa2843d
++       são recuperadas casando de novo o corpo do grupo sobre o seu trecho.
+
+@ 0 1 0 0d637ea68215033905714baecd656348
++ entry .Scanner   um cursor mutável num texto, que uma sequência de casamentos faz avançar
+
+@ 0 1 0 113f0c20899e1e23149c7aedeae17d55
++       o seu início, que é como o `extract` do gossamer percorre cada casamento num texto.
+
+@ 0 1 0 14db9bf5d1e294810273954621351137
++       A classe é `caps.Mutable`, já que um casamento muda o seu estado, de modo que só uma
+
+@ 0 1 0 14ce0c49c1a1f42c15282cf318bce8bf
++       casamento precisa dele. O given predefinido `.default` cria um scanner novo sem posição a cada uso.
+
+@ 0 1 0 0971db24932073031ac1636d8d6b3d14
++       apagado), de modo que dois casamentos nunca partilham um cursor, a menos que um programa
+
+@ 0 2 0 142908b3027cd03d051792cd15f5e143
++       modo que um casamento repetido encontra a próxima ocorrência; um texto sem outro casamento
++       deixa-o inalterado.
+
+@ 0 4 0 094e016d0ad005651888d8b2f12eef91
++       caminhos de ficheiro, e `#regex` é a sua tradução para uma expressão regular: `*` torna-se
++       `[^/\\]*` (qualquer sequência que não atravesse um separador), `**` torna-se `.*`, `?`
++       torna-se `[^/\\]`, um intervalo ou conjunto é transposto com `!` como negação, e qualquer outro
++       carácter é ele mesmo, com escape se a sintaxe de expressões regulares o lesse de outra
+
+@ 0 1 0 052e717076352d8b0621f4670d16af8b
++       A análise é total: qualquer texto é um glob, já que qualquer carácter fora da sintaxe de
+
+@ 0 1 0 1658b3af908d7225021e370f1a99cb19
++       contrário, cada um `inverse` quando o seu conteúdo começa com `!`; qualquer outra coisa é
+
+@ 0 1 0 171c65ab81c114b81612fbe2f1525abd
++   entry .decodable   lê um glob com `as[Glob]`: o given `Decodable in Text`, no âmbito implícito
+
+@ 0 2 0 1f400e4baf9252c6020c2712ad05d6d9
++       ficheiro de configuração como qualquer outro valor descodificável, sem erro a tratar.
++   entry .Token   um elemento de um glob: um curinga, uma classe de caracteres ou um carácter literal
+
+@ 0 1 0 194407276a0205cd02380fa781a5cf83
++         Cada token, a sintaxe de glob de onde vem e a sua tradução para expressão regular, como
+
+@ 0 4 0 05abafd1fdaa6ae50771f8aa59cc19ce
++         row  `OneChar`  `?`  um carácter dentro de um segmento  `[^/\\]`
++         row  `Exact(char)`  qualquer outro carácter  esse carácter  ele mesmo, precedido de `\` se for um metacaractere de expressão regular
++         row  `Range(start, end, inverse)`  `[a-z]` ou `[!a-z]`  um carácter no intervalo, ou fora dele  `[a-z]` ou `[^a-z]`
++         row  `Specific(chars, inverse)`  `[aeiou]` ou `[!aeiou]`  um carácter no conjunto, ou fora dele  `[aeiou]` ou `[^aeiou]`
+
+@ 0 1 0 1e899138de25948b0f937542c494eafd
++     entry #regex   o token como texto de expressão regular, com um literal escapado onde precisa de ser
+
+@ 0 1 0 01caff91c21e4ed3025755779241dfb1
++         de um conjunto são escapados como um carácter `Exact` é.
+
+@ 0 2 0 16c048e7dcc551ad0f4b5100838f4008
++       Recebe um `Regex.Backend[form]` (com `regexBackends.javaBaseRegex` por omissão, de modo que
++       um `import regexBackends.re2` troca-o, como faz com os interpoladores) e o `Regex.Engine`
+
+@ 0 1 0 11c1075c2fb93bff136bba6e7aa20472
++       casar muitos candidatos com um glob compila-o uma vez.
+
+@ 0 3 0 18d92fc0cf2f8d2a03e3a42ee84b4263
++       despacham, conforme haja ou não um `Regex.Backend[Re2]` no âmbito; `regexJvm`, `regexRe2`,
++       `globJvm` e `globRe2` são as suas implementações de macro. Cada uma analisa as partes com
++       `Regex.parse`, relatando um `Regex.Error` como erro de compilação posicionado no carácter
+
+@ 0 1 0 1edaaf9f0dba3b2917b034130272cdb2
++   entry .RExtractor   o extrator para o qual se expande um padrão com capturas, tipado pelas suas capturas

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 14ffdfcdb8a418951e401f8d0df1b0db
++ `safely` transforma uma falha dentro do seu bloco num valor ausente. Uma função feita dentro do
+
+@ 0 1 0 0011dd23652fac1a1f100deeb3bb495c
++ não restar nada para capturar a falha. O tipo da função regista o handler de que ela depende, então
+
+@ 0 1 0 189c6873e8542e65128743812d706be7
++ O resultado é `Unset`: o texto não é um número, e a falha não foi além do bloco. [Escolher uma

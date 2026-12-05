@@ -1,0 +1,97 @@
+jiku 2 language
+
+@ 0 2 0 0e1c14ccf7565ce70fb07b24bdadc13f
++     _Spectacular_ separa os dois motivos pelos quais um valor se torna texto. `show` renderiza-o
++     para uma **pessoa** — a forma que cabe numa mensagem, numa linha de log ou num ecrã —
+
+@ 0 2 0 02c867f7044324d41ac7f4c845522a3f
++     nenhuma, então um valor que nunca deveria chegar a um utilizador simplesmente não tem instância.
++     `inspect` renderiza-o para um **programador** — uma forma inequívoca, numa linha,
+
+@ 0 2 0 1da29caca4fe8e7a04fdca59fd910a4c
++     âmbito, escolhida importando pelo nome um dos givens do pacote `affirmations`:
++     `import soundness.*` não importa givens, e não há, deliberadamente, nenhum valor predefinido.
+
+@ 0 1 0 10cb0c51c3556d020388fba1d7c65563
++     row  um carácter  `'x'`
+
+@ 0 1 0 03bedb56121cc134184d98eaa15e29a9
++     `affirmations` funde-se com o do próprio guarda-chuva.
+
+@ 0 1 0 1aa3a03d54ebe013033ff09ae9d5c3f8
++     Interpolar um valor em `t"…"` exibe-o da mesma forma. Para uma forma de depuração que sempre
+
+@ 0 1 0 10067687d38762440be6f4cbb482e437
++     compacta, numa linha, se parece com código-fonte válido quando isso é barato, e mostra
+
+@ 0 1 0 17b2f50dfb3e6f880be368f70bf9a8aa
++       valor exibível também pode ser substituído numa mensagem `m"…"`, como uma `Message` do
+
+@ 0 1 0 0cdd9e21cc9bcddc1728c7280f7475c1
++       `DecimalConverter` no âmbito e um `Boolean`, de uma `Affirmation`, já que nenhum dos dois
+
+@ 0 1 0 0ba4a6f9c3631da900fc2c777db51635
++   entry .char   exibe um `Char` como um texto de um carácter
+
+@ 0 1 0 1fb0d10defc05a571336901c4c5ffeb7
++   entry .double   exibe um `Double` por meio do `DecimalConverter` no âmbito
+
+@ 0 1 0 1bb5c387214a173a0ad7f91d0aa5b9c7
++   entry .boolean   exibe um `Boolean` por meio da `Affirmation` no âmbito
+
+@ 0 1 0 15b99dd4d95528af06828879671518f8
++ entry .Inspectable   a classe de tipos das renderizações de depuração, que todos os valores têm, como `value is Inspectable`
+
+@ 0 1 0 016cd89de168dab40b348b00ea694f7f
++       para um programador ler num depurador ou na saída de testes. Ao contrário de `Showable`,
+
+@ 0 1 0 079df469e07a6cd400475fb4912917be
++       - contentores: `[a, b]` lista, `{a, b}` conjunto, `{k → v}` mapa, `⟦k → v⟧` ledger,
+
+@ 0 1 0 06f308eebd74c4c41e84d8f15f382c77
++       - texto: `t"…"` com escapes, `'x'` um carácter
+
+@ 0 2 0 0cf6e1aa674c1dd117302fc6098b0fcc
++   entry .marker   se um carácter é um dos marcadores de fallback `“`, `⸢` ou `⸤`
++   entry .escape   escapa um carácter como ele seria escrito num literal Scala
+
+@ 0 2 0 057ff1f627a60fdc00bc385b28dbcfc3
++       carácter fora do ASCII imprimível torna-se `\uXXXX`. Com o segundo parâmetro `true`, o
++       carácter de escape é escrito `\e`, como num literal `t"…"`.
+
+@ 0 2 0 0e90591bd730822f05ab40555c777251
++       Todos os caracteres de controlo e todas as aspas são escapados como Scala os escaparia, e o carácter
++       de escape, como `\e`, então um texto que contém uma quebra de linha distingue-se de um que
+
+@ 0 1 0 1b8adb1e884d00e6058b0b39f51d7acf
++       Tem prioridade sobre a renderização `Showable` emprestada que qualquer enum tem (que perderia
+
+@ 0 2 0 0196fe69292f790111a61dd0219c5fce
++       Uma tupla nomeada é um alias opaco, dentro do qual `Derivation` não consegue ver,
++       então ela tem esta instância própria. Um elemento sem instância nativa degrada-se por
+
+@ 0 1 0 1d4e31136b7379c80b607c42fe7f2948
++   entry .b64   renderiza um `B64` como dezasseis dígitos hexadecimais com o sufixo `ᵇ⁶⁴`
+
+@ 0 3 0 105889887201757206d69bf370ada1fd
++   entry .ordinal   renderiza um `Ordinal` baseado num, com o seu sufixo em inglês: `1ˢᵗ`, `3ʳᵈ`, `11ᵗʰ`
++       O número baseado num é aquele com que um programador conta; a forma baseada em zero é um
++       detalhe de implementação, e exibi-la faria cada renderização ficar errada por um.
+
+@ 0 1 0 1bc972f06e86510913cdf55080644008
++       Um `Span` compacta um de cinco intervalos num `Long`: vazio, um deslocamento e um
+
+@ 0 1 0 013f8f3cd8a1bd1208e596e0997e64e3
++       área. Os números são baseados num.
+
+@ 0 1 0 02503420cd1c195c16a9fe9b36579ca3
++       de cada instância escrita no objeto companheiro. Não é usado diretamente; o seu `derived` é
+
+@ 0 1 0 1e3c892f2a1b6a70101deedce922d1e6
++       de uma, então um `Boolean` só é exibido depois de o contexto dizer como. O pacote
+
+@ 0 1 0 1ff81e3bc156a71104d8a3abbc07d53a
++ entry .affirmations   as formas predefinidas de exibir um `Boolean`, cada uma um given a importar pelo nome
+
+@ 0 1 0 1f81ca655b918069047cbd22d9343b3c
++       Exibir um `Boolean` exige uma `Affirmation`, e nenhuma está no âmbito por omissão:

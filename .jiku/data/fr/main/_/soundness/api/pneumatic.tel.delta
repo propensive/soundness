@@ -1,0 +1,82 @@
+jiku 2 language
+
+@ 0 3 0 1d35a1bffe7c2dd41c5cecfc7292df04
++     Une entrée qui n'est pas dans son format, qui est corrompue ou qui est tronquée est levée par
++     les décodeurs sous forme de `Compression.Error`, par la `Tactic` dans la portée là où le
++     décompresseur a été créé. Sa raison est `Corrupt`, avec un détail, `Truncated` ou `Unsupported`.
+
+@ 0 5 0 02ccfbb0d61f6bb51ba2739245ad9c4b
++     detail
++         `compression.decompress(chain)` est ce qu'appelle `chain.decompress[format]`, au moyen de
++         `#decompressor`. L'entrée peut être découpée à n'importe quelle limite d'octet : un en-tête
++         gzip ou un en-tête de morceau LZMA2 fourni un octet à la fois est réassemblé par l'étape.
++         Une entrée corrompue lève `Compression.Error` lorsque la chaîne est forcée, et non
++         lorsqu'elle est construite : la tactique doit donc être encore dans la portée à ce
++         moment-là.
+
+@ 0 6 0 0319508844b959dc06eae82662acc841
++     detail
++         La fabrique qu'utilisent `stream.decompress[format]` et `data.decompress[format]`, prenant
++         un `Buffering`. La famille DEFLATE s'arrête à la fin de son flux et consomme un trailer gzip
++         sans le vérifier ; `Xz` vérifie le contrôle CRC-32, CRC-64 ou SHA-256 de chaque bloc, et un
++         flux tronqué est une erreur. Elle prend aussi une `Tactic[Compression.Error]`, que le duct
++         conserve et par laquelle il lève ; un flux gzip, zlib ou deflate qui se termine
++         prématurément est lui aussi une erreur.
+
+@ 0 4 0 0c13393dfeec0cbe083bb184dc50217e
++   detail
++       `Deflate`, `Gzip`, `Zlib`, `Brotli`, `Xz`, `Lzma2` et `Lzw` sont chacun un
++       `sealed trait extends Compressor`, sans instances : un format n'est nommé que comme argument
++       de type, comme dans `compress[Gzip]`, et la borne `format <: Compressor` sur les verbes
++       tient tout type sans rapport à l'écart de cette position. Le comportement du format réside
++       entièrement dans son given `Compression`.
+
+@ 0 6 0 1bb955c7b37df5050d5c513d78a35350
++       Les formes interopèrent : ce que `compress` a produit d'un bloc se décompresse en flux, et
++       inversement. Une entrée qui n'est pas dans le format nommé, qui est corrompue ou tronquée lève
++       une `Compression.Error` par la `Tactic` dans la portée — au retour de la forme `Data`, ou
++       lorsque la chaîne ou le flux est forcé — dont la raison dit laquelle. `Lzma2` brut ne porte
++       aucune taille de dictionnaire ; `decompress[Lzma2]` suppose donc le dictionnaire de 8 Mio du
++       preset 6, et `Lzma2.decompress(chain, dictSize)` en prend un autre.
+
+@ 0 4 0 1169142a64854653148118af1d68d584
++       Le compresseur n'a qu'un seul niveau de compression, celui par défaut de zlib, 6 : aucun
++       paramètre ne permet d'en choisir un autre. Sur la JVM, le flux est produit par
++       `java.util.zip` ; ailleurs par le portage en Scala pur de `pneumatic.core`, avec une sortie
++       identique octet pour octet. Un flux corrompu lève `Compression.Error` au moment de sa lecture.
+
+@ 0 2 0 0d04c95d0388b34e0a8751e78ba98789
++         Un flux qui se termine avant que ses données soient complètes lève `Compression.Error` avec
++         la raison `Truncated`.
+
+@ 0 3 0 123673ccf4e449dd1504ebde24094ada
++   detail
++       Une extension sur `Data` qui décompresse une valeur `Gzip` entière et renvoie les octets
++       d'origine sous forme d'une seule `Data` ; `data.decompress[Gzip]` est la même transformation
++       par le duct. Une entrée qui n'est pas du gzip lève `Compression.Error` par la `Tactic` dans la
++       portée.
+
+@ 0 5 0 1743ed2e6b4b38750d397e18ab68a843
++       `Lzma2` est le même codec sans le tramage du conteneur, et est à `Xz` ce que `Deflate` est à
++       `Gzip`. Une entrée corrompue lève `Compression.Error` : sa raison est `Corrupt` pour quelque
++       chose qui n'est pas du tout du `.xz` ou dont la vérification ne concorde pas, et `Truncated`
++       pour un flux qui se termine prématurément. Un flux utilisant un filtre autre que LZMA2 (les
++       filtres de branchement BCJ, delta) a la raison `Unsupported`.
+
+@ 0 7 0 0f850033f242e92411d19b9e0967eebd
++       Ce que le conteneur aurait enregistré, l'appelant doit le savoir : un flux LZMA2 brut
++       n'indique pas avec quelle taille de dictionnaire il a été encodé ; `decompress[Lzma2]` suppose
++       donc le dictionnaire de `.DefaultPreset` (8 Mio), et un flux encodé à un autre preset avec
++       `.compress` ou `.compressor` se décode avec `.decompress` ou `.decompressor` en leur donnant
++       la taille de dictionnaire qu'utilisait ce preset : 256 Kio, 1 Mio, 2 Mio, 4 Mio, 4 Mio, 8 Mio,
++       8 Mio, 16 Mio, 32 Mio et 64 Mio pour les presets 0 à 9. Une taille trop petite pour les
++       références arrière du flux échoue comme corrompue, avec le détail _invalid match distance_.
+
+@ 0 3 0 171f9fd954375c1c07fbc760675cd947
++       Contrairement à `Xz`, l'encodeur brut met en tampon toute son entrée avant d'encoder,
++       puisqu'il n'y a aucun tramage de blocs selon lequel la segmenter ; le décodeur est incrémental
++       et ne retient pas plus que la charge utile compressée d'un seul morceau. Une entrée corrompue
++       lève `Compression.Error`.
+
+@ 0 1 0 1886493538fd81100d927bd3af19de3b
++       Une entrée corrompue lève `Compression.Error`.

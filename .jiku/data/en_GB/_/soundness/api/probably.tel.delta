@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0e9d40a8d39b1eef137062c5d6ca5901
++       Inline, so every summons reads the *current* runner: a memoised alias would keep the
+
+@ 0 1 0 08f0a803e8640f5908c49ce2747d9267
++       suites memoised their first runner and needed a fresh loader each time.

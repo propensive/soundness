@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 2 0 18822eec3fa8c5d90945b36c4ea03d68
++ Una versione creata dalle sue parti, come `Semver(1, 4, 2)`, viene verificata come lo è il testo:
++ un numero negativo o un identificatore che la grammatica non ammette solleva un `Semver.Error`.
+
+% 0 1 0 1e166b797cba24bd04478a077f34c1de
+
+@ 0 2 0 19aef471d4cf6d14150e05c97361aad2
++ Ogni attributo indica il tipo del suo valore: `ImplementationVersion(v"1.4.2")` accetta un
++ `Semver`, `ClassPath` una lista di testo e `Sealed` un `Boolean`.

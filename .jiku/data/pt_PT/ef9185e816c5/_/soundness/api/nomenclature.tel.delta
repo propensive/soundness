@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 7 0 130fbcc681b0a7b70dad7fc000f8be04
++     `n"main"` é um `Name` cujo plano é a interseção de todos os planos com um given `Nominative` no
++     âmbito cujas regras o literal satisfaz, então um único literal serve onde quer que qualquer um
++     desses planos seja exigido, e é um erro de compilação se nenhum plano no âmbito o aceitar: _the
++     name `.` is not a valid identifier in any namespace in scope_, seguido da regra que o nome viola
++     em cada um desses planos. Com um tipo esperado `Name[Tag]`, um literal que viole uma das regras
++     de `Tag` não é compatível, já que `Tag` não está entre os planos em que ele foi considerado
++     válido.
+
+@ 0 6 0 0a393e028353a64612815fb76efe5ca0
++         Um método `inline` que recebe o nome como um tipo literal de string e o plano como um tipo,
++         e ou se expande no literal convertido para `Name[plane]` ou faz a compilação falhar com as
++         palavras da própria regra, _the name 0day is not valid because it must not start with 0_. O
++         interpolador `n"…"` é a forma usual de escrever um literal verificado; `verify` é a forma
++         para código que já tem o plano em mãos e não quer a inferência sobre todos os planos no
++         âmbito que `n"…"` realiza.

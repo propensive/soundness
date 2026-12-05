@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 0a0431de5e8734b50ec95ded23189792
++ Um PDF não é carregado; ele é aberto, e as suas páginas são lidas do ficheiro à medida que são
+
+@ 0 1 0 097d29ac88d584ed0d9e59620b0755de
++ ficheiro.
+
+@ 0 3 0 07b894437479a0321c5b2bb120ea9449
++ O exemplo é compilado, e não é executado, já que lê um ficheiro.
++ [Abrir um documento](../../soundness/modules/pdf.md#opening-a-document) descreve o âmbito, e os
++ [âmbitos delimitados](../../philosophy/delimited-scopes.md) o padrão.

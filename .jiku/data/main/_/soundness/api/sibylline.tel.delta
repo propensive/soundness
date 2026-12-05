@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 19fdadc04c2ad9ed07963c6e5b14e065
++     detail and agree in every concept, so the concepts are modeled once — `Llm.Message`,
+
+@ 0 1 0 04e7a177c6ad5f3e09cb3e0e3edaf030
++         says whether it honors `Exchange#format` natively. The library's four dialects

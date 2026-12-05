@@ -23,7 +23,7 @@ probes     beneficence.plugin larceny.plugin rudiments.core rudiments.core.js ru
 # The migration notes accumulate in <version>.md, named after the next release from the first
 # change after the last; the release refuses to run while that file is missing, or while another
 # version's notes are unreleased. They are ordinary files in git, and not part of the
-# documentation, which is the Orthant store's: they are written for an agent to apply, and are
+# documentation, which is the Jiku store's: they are written for an agent to apply, and are
 # not translated. The notes of every release are there, and the release tells the released
 # ones by their tags.
 migration  etc/migration

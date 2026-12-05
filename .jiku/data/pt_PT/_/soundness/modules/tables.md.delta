@@ -1,0 +1,109 @@
+jiku 2 language
+
+@ 0 2 0 1fa022a9cd7a586019951b1c8002ba45
++ Os dados tabulares são desenhados num terminal por um motor de layout que leva a sério a parte
++ difícil: encaixar colunas de conteúdo desigual numa largura fixa.
+
+@ 0 1 0 142c47d4acff80b9171e1414c5f0a813
++ com o seu alinhamento e a sua *estratégia de dimensionamento*: quebrar como um parágrafo, truncar com
+
+@ 0 1 0 0b358aacb89109bf12d6f8f461ce23a8
++ desenho de caixa, num estilo escolhido no âmbito.
+
+@ 0 1 0 03e6a3d30c114b2110422f7ab8c5ef92
++ A maioria das tabelas num terminal são strings de formato: larguras fixas, adivinhadas quando o
+
+@ 0 1 0 056b14481768e1af1ce46a1efd76a992
++ uma tabela que não cabe estão no âmbito:
+
+@ 0 1 0 1cea8e88878daaf3055cb4c17c7f3391
++ `grid` faz o layout da tabela numa largura, e `render` dá as suas linhas:
+
+@ 0 1 0 05d6d5939d49729e194de04b7735fe84
++ As colunas numéricas são alinhadas à direita por omissão, e o texto à esquerda. A tabela inteira é
+
+@ 0 1 0 0ca8c45706f0e15f056ec195a096ba61
++ row  `Scaffold`  como um tipo é posto em colunas — o seu conteúdo, ordem e parâmetros —, mas nenhum dado  `Scaffold[Row](columns…)`
+
+@ 0 2 0 10a6cd4dbf42388b0047b93dae2d7ac9
++ `tabulation`, acima, derivou um scaffold para `Codebase` e aplicou-o, num único passo. As secções
++ abaixo tratam os estágios separadamente, e é isso que dá controlo tanto sobre o layout quanto sobre
+
+@ 0 1 0 1b73c4b298482f1c0a8fe8a5186c57a2
++ As colunas definidas à mão escolhem os seus títulos, conteúdo, alinhamento e dimensionamento. Os
+
+@ 0 4 0 0679e5a935ae4ada05c20e97aae805c9
++ row  `Paragraph`  quebra, com hifenização, mas nunca fica mais estreita que a sua palavra mais longa
++ row  `Collapsible(threshold)`  mantém a sua largura natural, e some quando a folga cai abaixo de `threshold`
++ row  `Fixed(width)`  tem sempre `width` de largura, truncando o seu conteúdo com reticências
++ row  `Shortened(width)`  encolhe a partir da sua largura natural, truncando o seu conteúdo com reticências
+
+@ 0 1 0 0fa43ac9a80e79df002b3c5c09c29960
++ comparados com a *folga* com que o layout está a trabalhar, que é o número que o
+
+@ 0 1 0 13f24c350ec755481c6d8da3397cb713
++ Com 80, nenhuma outra coluna precisa de ser descartada. Em vez disso, a descrição quebra:
+
+@ 0 1 0 1be86e272d1a48eb0cba7f6255f54d62
++ visível, à medida que as linhas se esticam até à largura total:
+
+@ 0 2 0 079aee42a89b46341c1b4b656b847e35
++ não será desenhada de todo. Uma coluna de prosa encolhe suavemente à medida que o seu texto se
++ reorganiza. Uma coluna de identificadores não pode encolher além do seu conteúdo, e ou mantém a sua
+
+@ 0 1 0 041f9f4efb4bc5c103651b0020f627df
++ espaço sem uso: a coluna que sumiu libertou mais espaço do que as sobreviventes precisavam. Uma
+
+@ 0 2 0 0508ae8763e10a3f16163a6e54e630ab
++ A busca apoia-se num único requisito, que qualquer `Columnar` personalizado precisa de respeitar:
++ uma coluna precisa de responder à folga de forma *monotónica*. Diminuir a folga pode deixar uma coluna
+
+@ 0 1 0 1db13e80b3a01d470fa809d65b6adfbd
++ define a tabela. `thinRoundedTableStyle` desenha linhas divisórias finas em toda a parte, com cantos
+
+@ 0 1 0 088ec065439245c1101caf637435cbfa
++ divisórias externas, para que a tabela mantenha o seu espaçamento vertical sem desenhá-las.
+
+@ 0 1 0 1138b8b9815db9dc02a6cd96a884b39d
++ Cada coluna declara como o seu conteúdo fica dentro da largura que lhe é dada, como um
+
+@ 0 1 0 1ecc0a37a09b16b0089969b968ea9a0a
++ row  `Justify`  entre as palavras, para que cada linha exceto a última alcance a largura total
+
+@ 0 1 0 13766bfe46698c1f0da7d431a49c62ad
++ O alinhamento vertical importa assim que uma célula quebra. Uma célula quebrada torna a sua linha
+
+@ 0 1 0 06d2e9267ae7c39514b049ba72db2b89
++ extra, de acordo com o seu `VerticalAlignment`: `Top`, `Middle` ou `Bottom`.
+
+@ 0 1 0 06cdc591462e5afc09e8cdd2809a3a27
++ `Table.Relabelling` substitui-o pelo nome. O campo Scala mantém o seu nome, e a tabela recebe o seu
+
+@ 0 2 0 0f99dfc80adbffd207ca85c40928adc1
++ Uma coluna definida explicitamente nomeia a si mesma. `retitle` renomeia uma depois do facto, o que
++ é útil onde a definição de uma tabela é partilhada e quem chama quer um cabeçalho diferente.
+
+@ 0 1 0 1d25bf239f5eef560f07835b2194d417
++ ### Reutilizar a definição de uma coluna
+
+@ 0 2 0 184ab9bf45797d5103ba7e6efe8a63c2
++ outro tipo uma coluna definida para um. `contramap` adapta-a. Uma coluna definida uma única vez,
++ com o seu alinhamento, dimensionamento e título, serve então a cada tipo que consiga produzir o
+
+@ 0 1 0 0e4342d4c91e896c055ef90faa7c14aa
++ ### Tabular algo que não é uma case class
+
+@ 0 2 0 1096c2f730022c16076f1e2f66a025da
++ É também nessa instância que entra um tipo cujas colunas não são os seus campos, como um
++ [registo](records.md) lido de um schema, ou um valor cujas colunas de exibição são calculadas.
+
+@ 0 2 0 0f32ed0752302bd9000bf827afeeda1b
++ Nem todas as disposições de texto em colunas são uma tabela. Uma lista de itens curtos, como nomes de
++ ficheiros ou as entradas de uma legenda, lê-se melhor quando disposta como `ls` dispõe um
+
+@ 0 1 0 0489cac385b063d20abe9ba7ae2be379
++ column  Por omissão
+
+@ 0 2 0 088963c3a2e3b297011dd45db7698f5d
++ Um relatório escrito num ficheiro, onde ninguém verá que as colunas foram mutiladas, quer a falha.
++ Uma exibição interativa, em que o utilizador pode alargar a janela, quer a tabela desenhada. E como

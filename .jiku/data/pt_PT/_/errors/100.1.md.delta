@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 1 0 0b18da6a41d9b8790cd7ca920648e960
++ Lançado quando uma mensagem ou um nome DNS não pode ser descodificado, codificado ou resolvido.
+
+@ 0 2 0 078e26320bed688000722110882eee47
++ O vocabulário `Dns` do Urticose descodifica mensagens de transmissão da RFC 1035
++ (`data.as[Dns.Message]`), analisa nomes a partir da sua forma de apresentação (`Dns.Name.parse`),
+
+@ 0 1 0 0a5e03de3fa237881d222d6ca4df2f89
++ row  `↯/s.100.1.1`  `Truncated`  A mensagem terminou dentro de um campo: um cabeçalho, um nome, uma pergunta ou os dados de um registo.  `[↯/s.100.1.1] the DNS message is not valid because the message ends at offset 12, inside a field`  Confirme que o datagrama inteiro foi recebido; uma resposta UDP maior que o buffer de receção é cortada, então aumente o tamanho do buffer (`Socket.Option.DatagramSize`) ou tente novamente por TCP.
+
+@ 0 1 0 00416d3877d4015c1919af64da4fbb5b
++ row  `↯/s.100.1.5`  `LongName`  Os rótulos de um nome, com os seus bytes de comprimento e o terminador, excedem 255 octetos.  `[↯/s.100.1.5] the DNS message is not valid because the name a.b.c… is longer than 255 octets`  Encurte o nome.
+
+@ 0 2 0 0545500aef583bbe0e64065102692bda
++ row  `↯/s.100.1.7`  `BadEscape`  Uma barra invertida num nome na forma de apresentação não é seguida por um carácter ou por três dígitos decimais no intervalo 0–255.  `[↯/s.100.1.7] the DNS message is not valid because the name a\9b contains a malformed escape sequence`  Escreva uma barra invertida literal como `\\`, um ponto literal como `\.`, e um código de carácter arbitrário como `\DDD`.
++ row  `↯/s.100.1.8`  `BadRdata`  O comprimento dos dados de um registo não concorda com o seu corpo tipado: um registo `A` que não tem quatro bytes, um `AAAA` que não tem dezasseis, um nome ou campos `SRV` que ultrapassam o comprimento declarado.  `[↯/s.100.1.8] the DNS message is not valid because the A record data at offset 40 is malformed`  O registo do remetente está malformado; a mensagem não pode ser lida.
+
+@ 0 1 0 07da3e99c95be14001b7a3bd3263ee3d
++ row  `↯/s.100.1.10`  `Trailing`  Restam bytes depois da última secção da mensagem.  `[↯/s.100.1.10] the DNS message is not valid because the message has trailing bytes from offset 60`  Descodifique exatamente os dados de um datagrama.

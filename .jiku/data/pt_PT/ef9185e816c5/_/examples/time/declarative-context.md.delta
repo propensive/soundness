@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 10b241405da56b240845af8a4bc057d5
++ # A mesma data, noutro calendário
+
+@ 0 1 0 0d3aa8f590abe3e001d773be7c94308f
++ Nada além do import mudou. Ele decide para cada data no seu âmbito, à medida que o compilador a lê.

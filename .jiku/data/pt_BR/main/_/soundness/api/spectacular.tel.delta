@@ -1,0 +1,120 @@
+jiku 2 language
+
+@ 0 17 0 1a39cd4ef439e2830fb62f0669d804b8
++   entry .option   exibe um `Option` de Scala: o seu valor, ou `none`
++   entry .memory   exibe uma contagem `Memory` por meio da sua própria renderização `text`
++   entry .enumeration   exibe um caso de qualquer `enum` de Scala pelo seu nome
++       Todo `reflect.Enum` é exibido como o seu `toString`, o nome do caso, então um enum não
++       precisa de instância própria, a menos que se queira uma forma diferente; um caso
++       parametrizado é exibido com os seus argumentos, mas sem rótulos.
++   entry .set   exibe um `Set` como `{a, b}`, com cada elemento exibido
++   entry .list   exibe uma `List` como `[a, b]`, com cada elemento exibido
++       Escrita sobre os subtipos de `List[element]`, para que uma lista com marca (uma `List` que
++       se sabe estar populada) também seja exibida.
++   entry .sequence   exibe uma `Sequence` como `[ a b ]`, com cada elemento exibido
++   entry .none   exibe `None` como `none`
++   entry .specializable   exibe um marcador `Specializable` pelo seu nome em minúsculas
++   entry .zerary   exibe um `Ordinal` na sua forma baseada em zero, `3.₀`
++   entry .typeRepr   exibe o `TypeRepr` de uma macro como o seu nome no código-fonte, dentro de uma macro
++       Precisa de um `Quotes`; o nome é renderizado como stenography renderiza um tipo.
++   entry .meta   exibe o `Type[T]` de uma macro como o seu nome no código-fonte, dentro de uma macro
+
+@ 0 10 0 1908da06c6e79e960e0b6fb70a13a708
++       Como uma instância ausente nunca é um erro de compilação, a cobertura pode regredir
++       silenciosamente: um tipo ganha um refinamento e a sua renderização cai para `toString`.
++       `.fallbacks` é aquilo sobre o que os testes de uma biblioteca fazem asserções para evitar
++       isso. Uma instância deve ser escrita sobre os subtipos do seu sujeito
++       (`[self <: Port] => self is Inspectable`), porque `Self` é invariante e uma instância para
++       `Port` não cobre `Port over Tcp`; para um sujeito parametrizado, vincule o parâmetro com um
++       curinga (`[self <: Cookie[?]]`) em vez de um segundo parâmetro de tipo, que pode
++       silenciosamente deixar de ser resolvido. As coleções opacas `List`, `Set`, `Map` e `Chain`
++       são as exceções, e mantêm um `Self` exato. Uma instância pertence ao objeto companheiro do
++       sujeito, e não ao nível superior, para que não precise de import para ser encontrada.
+
+@ 0 82 0 0f86f1f712e01ea80e8d09eefc7d0b33
++         Um `Derivable[Inspectable]` de wisteria. Um produto é renderizado como
++         `Name(field:value ╱ …)`, com cada campo renderizado pela instância do seu tipo estático,
++         e um case object sem campos, como o seu nome sozinho; uma tupla omite o nome e os
++         rótulos. Uma soma renderiza a variante que o valor é. `derived` a alcança para qualquer
++         tipo com uma `Reflection`, e `Inspectable.enumeration`, para todo `enum` de Scala.
++     entry .conjunction   a renderização de um produto: o seu nome e os seus campos rotulados
++     entry .disjunction   a renderização de uma soma: a renderização da sua variante
++   entry .char   renderiza um `Char` como um literal entre aspas e com escapes, `'x'`
++   entry .int   renderiza um `Int` em decimal
++   entry .long   renderiza um `Long` com o seu sufixo `L`, `3L`
++   entry .byte   renderiza um `Byte` como `3.toByte`
++   entry .short   renderiza um `Short` como `3.toShort`
++   entry .string   renderiza uma `String` como um literal de string com escapes, `"…"`
++   entry .text   renderiza um `Text` como um literal `t"…"` com escapes
++       Todo caractere de controle e toda aspa são escapados como Scala os escaparia, e o caractere
++       de escape, como `\e`, então um texto que contém uma quebra de linha se distingue de um que
++       contém `\` e `n`, e a renderização poderia ser colada de volta no código.
++   entry .float   renderiza um `Float` com o seu sufixo `F`, e os seus infinitos e NaN pelo nome
++   entry .double   renderiza um `Double`, e os seus infinitos e NaN pelo nome (`Double.NaN`)
++   entry .boolean   renderiza um `Boolean` como `true` ou `false`, sem precisar de `Affirmation`
++   entry .unit   renderiza `()`
++   entry .bigInt   renderiza um `BigInt` como `BigInt(42)`
++   entry .bigDecimal   renderiza um `BigDecimal` como `BigDecimal(1.5)`
++   entry .unset   renderiza `Unset` como `○`
++   entry .reflectEnum   renderiza um valor com tipo estático `reflect.Enum` pelo seu `toString`
++       Apenas para um valor tipado como o próprio `reflect.Enum`, para o qual não há reflexão
++       disponível; um valor de um tipo enum conhecido é renderizado estruturalmente por
++       `.enumeration`.
++   entry .enumeration   deriva a renderização de qualquer `enum` de Scala, com rótulos de campos: `Circle(radius:5)`
++       Tem prioridade sobre a renderização `Showable` emprestada que todo enum tem (que perderia
++       os rótulos), mas cede a um enum que define uma instância própria.
++   entry .tuple   renderiza uma tupla como `(a ╱ b)`, cada elemento pela instância do seu tipo estático
++       Inline, já que percorre os tipos dos elementos conhecidos no local da convocação. Um valor
++       tipado como um `Tuple` simples, cujos elementos são desconhecidos, é renderizado como o seu
++       `toString`, marcado com `“…”`.
++   entry .namedTuple   renderiza uma tupla nomeada como `(name:a ╱ age:b)`
++       Uma tupla nomeada é um alias opaco, dentro do qual `Derivation` não consegue enxergar,
++       então ela tem esta instância própria. Um elemento sem instância nativa se degrada por
++       conta própria.
++   entry .u8   renderiza um `U8` com o sufixo `ᵘ⁸`: `200ᵘ⁸`
++   entry .u16   renderiza um `U16` com o sufixo `ᵘ¹⁶`
++   entry .u32   renderiza um `U32` com o sufixo `ᵘ³²`
++   entry .u64   renderiza um `U64` com o sufixo `ᵘ⁶⁴`
++   entry .s8   renderiza um `S8` com o sufixo `ˢ⁸`
++   entry .s16   renderiza um `S16` com o sufixo `ˢ¹⁶`
++   entry .s32   renderiza um `S32` com o sufixo `ˢ³²`: `-7ˢ³²`
++   entry .s64   renderiza um `S64` com o sufixo `ˢ⁶⁴`
++   entry .b8   renderiza um `B8` como dois dígitos hexadecimais maiúsculos com o sufixo `ᵇ⁸`: `2Fᵇ⁸`
++   entry .b16   renderiza um `B16` como quatro dígitos hexadecimais preenchidos com zeros, com o sufixo `ᵇ¹⁶`
++   entry .b32   renderiza um `B32` como oito dígitos hexadecimais preenchidos com zeros, com o sufixo `ᵇ³²`
++   entry .b64   renderiza um `B64` como dezesseis dígitos hexadecimais com o sufixo `ᵇ⁶⁴`
++   entry .f32   renderiza um `F32` com o sufixo `ᶠ³²`, e os seus infinitos como `∞` e `-∞`
++   entry .f64   renderiza um `F64` com o sufixo `ᶠ⁶⁴`: `3.5ᶠ⁶⁴`
++   entry .q32   renderiza um racional `Q32` como uma fração com o sufixo `ʳ³²`: `3/4ʳ³²`
++   entry .q64   renderiza um racional `Q64` como uma fração com o sufixo `ʳ⁶⁴`
++   entry .bcd   renderiza um decimal `Bcd` com o sufixo `ᵇᶜᵈ`
++   entry .decimal   renderiza um `Decimal` com o sufixo `ᵈ`: `3.14ᵈ`
++   entry .ordinal   renderiza um `Ordinal` baseado em um, com o seu sufixo em inglês: `1ˢᵗ`, `3ʳᵈ`, `11ᵗʰ`
++       O número baseado em um é aquele com que um programador conta; a forma baseada em zero é um
++       detalhe de implementação, e exibi-la faria toda renderização ficar errada por um.
++   entry .interval   renderiza um `Interval` como `1ˢᵗ‥5ᵗʰ`, ou `∅` quando vazio
++   entry .span   renderiza um `Span` pela sua forma: `⟪∅⟫`, `⟪@4+5⟫`, `⟪4:8+5⟫`, `⟪4‥8⟫` ou `⟪4:8‥6:2⟫`
++       Um `Span` compacta um de cinco intervalos em um `Long`: vazio, um deslocamento e um
++       comprimento, uma linha, uma coluna e um comprimento, um intervalo de linhas inteiras, ou uma
++       área. Os números são baseados em um.
++   entry .memory   renderiza uma contagem `Memory` exatamente, como `4194304B`, nunca arredondada
++   entry .digit   renderiza um `Digit` com o sufixo `ᵈᵍ`
++   entry .message   renderiza uma `Message` como `m"…"`
++   entry .set   renderiza um `Set` como `{a, b}`
++   entry .map   renderiza um `Map` como `{k → v, …}`, cujas entradas não têm ordem significativa
++   entry .ledger   renderiza um `Ledger` como `⟦k → v, …⟧`, na ordem de inserção
++       Delimitado de forma diferente de um `Map` porque a ordem de um `Ledger` é significativa e a
++       de um `Map` não é, e a renderização deve dizer qual dos dois um valor é.
++   entry .sequence   renderiza uma `Sequence` como `⟨ 1 2 3 ⟩`
++   entry .list   renderiza uma `List` como `[a, b]`
++   entry .populatedList   renderiza uma `List` que se sabe estar povoada, como um literal está, como `.list` faz
++   entry .populatedSet   renderiza um `Set` que se sabe estar povoado como `.set` faz
++   entry .array   renderiza um array de Scala como `⦋…⦌`, com a categoria dos seus elementos e índices subscritos
++       O prefixo nomeia o tipo de elemento da JVM (`🅸` para `Int`, `🅻` para objetos, …) e a
++       dimensão, e cada elemento é precedido pelo seu índice em dígitos subscritos.
++   entry .arraySeq   renderiza um `ArraySeq` mutável como um array, fechado com `⦌ₛ`
++   entry .stream   renderiza uma `Chain` de forma preguiçosa: `1 ⋰ 2 ⋰ 3 ⋰ ..?`, sem nunca forçá-la
++       Mostra no máximo três elementos forçados; uma cauda não forçada é `∿∿∿` e o fim é `⯁`.
++   entry .frozenArray   renderiza um `Array[element]^{}` congelado como `⁅…⁆`, com índices subscritos
++   entry .option   renderiza um `Option` de Scala como `Some(3)` ou `None`
++   entry .none   renderiza `None`

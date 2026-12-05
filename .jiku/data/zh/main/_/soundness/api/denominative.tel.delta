@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 8 0 19f1f2348237caeb0668b01373d739e2
++     使值可计数、可索引的类型类都在这里：`Countable`（它的 `size`，以及由此派生的序数：`gamut`、`extent`、`limit`、`ult`、`pen`、`ant`）、`Vacuiscible`（只有是否为空，`nil`，处处 O(1)）、`Applicable`（按索引或键的 `contains` 和 `access`，位于 rudiments 的 `apply`、`at`、`defines`、`confine` 和 `pick` 背后）、`Definable` 和 `Omissible`（写时复制的 `define` 和 `omit`），以及 `Terminable` 和 `Truncable`（`last` 和 `lead`）。
++     它们的实例覆盖冻结的 `Array[e]^{}` 和 `Data`、`Sequence`、`Text`、`Set`、`Map`、`Ledger`、标准库的 `IndexedSeq` 以及少数可变缓冲区；在一次确认之后，还覆盖 `List` 和 `Chain`。
+
+@ 0 10 0 17a761c86cd1faed02a6969a3b11394e
++     这种确认就是第三个思想。
++     当一个操作的代价随其主体之外的数据增长时，它就是 *dysasymptotic* 的：`size` 在 `Sequence` 上不花代价，在 `List` 上却是一次遍历；`List` 上的 `last` 要走到末尾，`List` 上的 `at` 要从头部开始走；`Chain` 上的 `size` 会强制求值整个流，并且可能永远不返回。
++     这样的实例在 `using` 位置接受一个普通的标记类型（`Dysasymptotic.LinearSize`、`LinearAccess`、`UnboundedSize`、`LinearScan`），文件通过从 `dysasymptotics` 包*按名称*导入相应的 given 来选择启用（`import dysasymptotics.linearSize`；通配符导入不会把 given 带入作用域），最好是在接受这一代价的那个代码块中导入，并附上注释说明为何可以接受。
++     每一次确认都可以用 grep 找到，而 `nil` 从不受门控。
++     绕过门控的 `.stdlib.length` 会掩盖代价；应当打开门控。
+
+@ 0 5 0 0fa05f6b249ab66306be13e7f9813c70
++ entry .nil   `xs.nil`：值是否为空，对任何形状都是 O(1)
++     基于 `Vacuiscible`，每个 `Countable` 都扩展了它：`List`、`Chain`、`Set`、`Map`、`Text`、冻结数组、`Option`、`StringBuilder`、……
++     从不受门控：`List` 是否为空只需一次指针测试，因此 `list.size` 需要确认之处，`list.nil` 不需要；标准库的 `nonEmpty` 在这里的惯用写法是 `!xs.nil`。
+
+@ 0 6 0 1b476f2ea0a6cb8204d0b9c330a18b55
++ entry .prefix   `xs.prefix(p)`：满足谓词的最长前导索引段，作为受限区间
++     结果的 `limit` 就是停止索引，因此 `xs.prefix(p)` 取代那些调用者随后从 `i` 处切片或继续的 `while i < size && p(i) do i += 1` 循环。
++     双参数形式 `xs.prefix(after)(p)` 用下一段*延伸* `after`，是累积的，这样空段就不会丢失其锚点（每个空 `Interval` 都规范化到位置零），而上限总是继续点。
++     多阶段扫描读起来就是连续的各个阶段：
+
+@ 0 7 0 130a850a3ec6b8291a25b6a2fb1ac4c0
++ entry .Interval   连续的序数范围，从一个起始序数开始，持续若干个位置
++     `Interval` 是不透明类型 `denominative.internal.Interval`，在这里导出：一个起始 `Ordinal` 和一个大小打包在一个 `Long` 中，因此区间不需要任何分配。
++     它写作 `Ter thru Sen`（包含终点）、`Ter till Sen`（不包含终点）或 `Ter span 3`（起点和大小），或者用 `Interval.zerary(start, end)`、`Interval.sized(start, count)` 和 `Interval.initial(size)` 从整数构建。
++     无论请求的起点是什么，空区间都会规范化为位置零、大小为零。
+
+@ 0 5 0 12330ddf64c832621990640dbea2a90b
++       因此，这类操作的类型类实例以这些标记类型之一作为 `using` 参数，程序通过从 `dysasymptotics` 包按名称导入相应的 given 来选择启用。
++       它们是普通的标记，而不是能力：它们不携带任何权限，除了解析之外不约束任何东西，因此对隐藏代价的每一次确认都是一个可以用 grep 找到的导入，最好限定在代码块作用域内并附上注释。
+
+@ 0 1 0 075e5d2f370159a31381be5b20b7ff9e
++ entry .dysasymptotics   对隐藏代价的四种确认，每种都是按名称导入的 given
+
+@ 0 3 0 1724348b580e071c1aaf8e576bee20c2
++       实例：`Sequence`（均摊 O(1)）、`Text` 和标准库的 `IndexedSeq`，不受门控；`List` 和冻结数组位于 `dysasymptotics.linearSize` 之后，因为它们各自都要复制整个结构；`Chain` 位于 `dysasymptotics.unboundedSize` 之后。
+
+@ 0 8 0 1788e53e1da97d441776016e88b1c9a3
++   entry #lead   去掉最后一个元素后的值
++   entry .sequence   去掉最后一个元素的 `Sequence`，均摊 O(1)
++   entry .text   去掉最后一个 `Char` 的 `Text`
++   entry .indexedSeq   去掉最后一个元素的标准库 `IndexedSeq`
++   entry .list   去掉最后一个元素的 `List`，会复制其主干；需要 `dysasymptotics.linearSize`
++   entry .frozenArray   少一个槽位的新冻结数组；需要 `dysasymptotics.linearSize` 和一个 `ClassTag`
++       空数组截断后仍为空数组。
++   entry .chain   去掉最后一个元素的 `Chain`；需要 `dysasymptotics.unboundedSize`

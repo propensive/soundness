@@ -1,0 +1,153 @@
+jiku 2 language
+
+@ 0 81 0 18c7950ddb826fda1861b4ad34d7e1f2
++     entry #ServerSocket   le descripteur d'un socket en flux lié et en écoute (TCP ou Unix)
++     entry #DatagramSocket   le descripteur d'un socket de datagrammes lié
++     entry #MulticastSocket   le descripteur d'un socket ayant rejoint un groupe multicast sur chacune de ses interfaces
++     entry #Exchange   le descripteur d'une connexion cliente requête/réponse
++     entry #Courier   le descripteur d'une destination de datagrammes envoyés sans suivi
++     entry #listenTcp   lie un port TCP, sur une interface ou sur toutes, avec les options données
++         `listenTcp(port, interface, options)` lève une `Bind.Error` — `PortInUse`,
++         `PermissionDenied` ou `AddressUnavailable`, classée d'après l'échec de la plateforme
++         — et renvoie le `#ServerSocket` que prend `#accept`. Les backends JVM et Native
++         lient un `java.net.ServerSocket` (qui respecte une option `Timeout`) ; WASI lie un
++         socket TCP `wasi:sockets` sur l'adresse joker IPv4.
++     entry #listenDomain   lie un socket Unix à un chemin, avec les options données
++         Lève `Bind.Error(Unsupported)` sur Scala Native et WASI, qui n'ont pas de sockets
++         Unix. Sur la JVM, le fichier du socket est créé au chemin du `Uds` et ne doit pas
++         déjà exister.
++     entry #accept   bloque jusqu'à la prochaine connexion entrante, sous forme de `Duplex`
++         Le gestionnaire lit la requête depuis la `source` du duplex, et la boucle
++         d'acceptation écrit la réponse avec `send`. Lève `Socket.Error(Accept)` lorsque
++         l'acceptation échoue, ce que signale une acceptation interrompue lorsque le serveur
++         est arrêté.
++     entry #shutdown   ferme un socket en flux en écoute, en débloquant un `#accept` en attente
++     entry #listenUdp   lie un port UDP, avec les options données, pour recevoir des datagrammes
++         Les options sont appliquées avant la liaison, afin que `ReuseAddress` et `ReusePort`
++         prennent effet. L'interface, lorsqu'elle est donnée, devient l'interface multicast
++         sortante du socket. L'option `DatagramSize` fixe le tampon dans lequel chaque
++         datagramme est reçu (1472 octets sauf indication contraire). Renvoie un descripteur
++         unité sur WASI, où chaque opération sur des datagrammes lève une erreur.
++     entry #receive   bloque jusqu'au prochain datagramme sur un socket UDP lié, sous forme de `Packet`
++         Lève `Socket.Error(Timeout)` lorsqu'une option `Timeout` expire, et `Accept` pour
++         tout autre échec. Un datagramme plus long que le `DatagramSize` est tronqué à cette
++         taille.
++     entry #reply   renvoie un datagramme à l'expéditeur et au port d'un paquet reçu
++         Lève `Socket.Error(Transmit)` si l'envoi échoue.
++     entry #unbind   ferme un socket UDP lié, en débloquant un `#receive` en attente
++     entry #exchangeUdp   envoie un datagramme depuis un port éphémère et bloque jusqu'à une réponse
++         `exchangeUdp(endpoint, interface, options, data)` est la forme d'une requête DNS,
++         NTP ou STUN : un socket neuf, un datagramme sortant, un `Packet` entrant, le socket
++         fermé. Une `Socket.Option.Timeout` dans `options` borne l'attente, qui se manifeste
++         sous forme de `Socket.Error(Timeout)` ; la réponse porte son expéditeur, si bien
++         qu'un appelant peut vérifier qu'elle provient du bon endroit. `ask` dans
++         `coaxial.dns` est bâti dessus. Lève `Transmit` sur WASI, qui n'a pas d'UDP.
++     entry #joinMulticast   lie le port d'un groupe avec réutilisation de l'adresse et du port, et rejoint le groupe sur chaque interface
++         `joinMulticast(multicast, interfaces, options)` lie le port avec `SO_REUSEADDR` et
++         `SO_REUSEPORT` (par conception, et non par option : plusieurs abonnés sur un même
++         hôte partagent le port), puis rejoint le groupe sur chacune des interfaces qui
++         possède une adresse de la famille du groupe — une interface que le système
++         d'exploitation refuse est écartée — et conserve les appartenances jusqu'à
++         `#leaveMulticast`. L'adhésion joker est évitée car elle choisit une interface
++         arbitrairement, et de manière peu fiable sur macOS.
++     entry #receiveMulticast   bloque jusqu'au prochain datagramme que délivre le groupe, sous forme de `Packet`
++     entry #sendGroup   envoie un datagramme au groupe lui-même
++         Sur la JVM, une fois par interface rejointe (un groupe IPv6 lien-local a besoin de
++         l'interface comme portée) ; sur Scala Native, une fois par la route multicast par
++         défaut du noyau. Lève `Socket.Error(Transmit)` en cas d'échec.
++     entry #sendTo   envoie un datagramme depuis le socket du groupe vers une destination unicast et un port
++         La réponse à un expéditeur qui en a demandé une. Lève `Socket.Error(Transmit)` en
++         cas d'échec.
++     entry #leaveMulticast   ferme le socket du groupe, en abandonnant ses appartenances et en débloquant une réception en attente
++     entry #dialTcp   se connecte à un endpoint TCP distant pour un échange requête/réponse
++         Lève une `Socket.Error` de raison `Dns` pour un hôte impossible à résoudre,
++         `Refused`, `Timeout` ou `Connect`. Sur WASI, l'hôte doit être un littéral IPv4 (il
++         n'y a pas de résolveur), sinon `Dns`.
++     entry #dialTcpPort   se connecte à un port TCP sur l'hôte local pour un échange requête/réponse
++     entry #dialDomain   se connecte à un socket Unix pour un échange requête/réponse
++         Lève `Socket.Error(Unsupported)` sur Scala Native et WASI.
++     entry #request   envoie la requête en flux et ferme à moitié le côté sortie
++         Prend le flux de requête comme paramètre `consume` : il est vidé et fermé ici, et ne
++         peut plus être utilisé ensuite.
++     entry #response   la réponse, sous forme de flux tiré neuf à usage unique qui se termine à la fermeture à moitié du pair
++         `response(exchange)` exige un `Buffering` (la fenêtre de remplissage) et une
++         `Tactic[Truncation.Error]`, levée avec le nombre d'octets lus jusque-là lorsque la
++         lecture échoue en cours de route. Le flux capture la tactique ; il est donc lu là où
++         il a été créé.
++     entry #hangUp   ferme une connexion requête/réponse
++     entry #duplexTcp   se connecte à un endpoint TCP distant sous forme de `Duplex` persistant
++         Le canal est bloquant, si bien qu'une boucle de lecture attend dans `read` plutôt
++         que de sonder activement, et les options (et, lorsqu'une interface est donnée, une
++         liaison locale) sont appliquées avant la connexion. Lève une `Socket.Error` comme le
++         fait `#dialTcp`.
++     entry #duplexDomain   se connecte à un socket Unix sous forme de `Duplex` persistant
++         Lève `Socket.Error(Unsupported)` sur Scala Native et WASI.
++     entry #routeUdp   un coursier vers un endpoint UDP distant, depuis un port éphémère
++         Résout l'hôte de l'endpoint lorsque le coursier est créé ; l'interface, lorsqu'elle
++         est donnée, devient l'interface multicast sortante du socket.
++     entry #routeUdpPort   un coursier vers un port UDP sur l'hôte local
++     entry #dispatch   envoie un flux entier sous forme d'un unique datagramme à la destination du coursier
++         Le flux est mémoïsé en un seul datagramme ; il doit donc y tenir.
++   entry .Event   ce que journalise un socket : écoute, connexion et fermeture, chacune taguée `Log.Network`
+
+@ 0 2 0 17b2ac52a15ce60e0681dc0ad23b7a09
++       entry #seconds   l'intervalle d'attente, ou `Unset` pour le comportement par défaut
++     entry .TrafficClass   `IP_TOS` : la classe de trafic ou la valeur DSCP des paquets sortants ; TCP et UDP
+
+@ 0 4 0 025b6614c796b32313e90d11500001cc
++     detail
++         Chaque connexion acceptée est un `Duplex` ; le gestionnaire lit la requête depuis sa
++         `source`, et la réponse qu'il renvoie est réécrite en entier, puis la connexion est fermée.
++         Un gestionnaire qui a besoin d'une conversation plutôt que d'une réponse lit et écrit
++         lui-même le `Duplex` et renvoie une `Data` vide. Un littéral de port, `tcp"8080"`, est servi
++         de même.
+
+@ 0 6 0 1db4251f670894f80739e86a6a50bfe7
++     detail
++         Via `Socket.Backend#duplexTcp`, avec l'`Every[Socket.Option.Tcp]` dans la portée. L'instance
++         ne se résout qu'avec la permission `Online` (`import internetAccess.online`) et est une
++         capacité portant cette preuve, si bien que le choix d'accéder au réseau est visible au point
++         d'utilisation. Un échec de connexion lève une `Socket.Error` de raison `Dns`, `Refused`,
++         `Timeout` ou `Connect`. Elle est aussi donnée pour tout raffinement du port, si bien qu'on
++         peut se connecter à un endpoint sur un littéral de port, `ip"10.0.16.4" on tcp"8080"`.
+
+@ 0 16 0 1c2501c557c4314315991895cd023cdf
++   entry .javaBaseSockets   le backend JVM, sur `java.net` et `java.nio.channels` ; dans `coaxial.jvm`
++       Sockets TCP, UDP, multicast et Unix. Chaque descripteur conserve la représentation
++       Java dont son rôle a besoin — un serveur TCP est un `ServerSocket` (qui respecte un
++       `Timeout`), un serveur Unix un `ServerSocketChannel`, un échange requête/réponse un
++       `Socket` bloquant pour TCP et un `SocketChannel` pour un socket Unix — si bien
++       qu'aucun comportement propre à un rôle n'est perdu. Les envois multicast partent une
++       fois par interface rejointe. Les échecs de liaison et de connexion sont classés en
++       raisons de `Bind.Error` et de `Socket.Error` d'après les exceptions et les messages
++       du JDK.
++   entry .wasiSockets   le backend WASI, sur `wasi:sockets` ; dans `coaxial.wasi`
++       TCP uniquement, et uniquement vers des littéraux IPv4 (WASI n'offre pas de résolveur
++       ici ; un nom d'hôte lève donc `Socket.Error(Dns)`). Un serveur en écoute se lie à
++       l'adresse joker IPv4 ; `start-connect`/`accept` sont menés à terme en bloquant sur
++       le pollable du socket ; le réseau doit être accordé par l'hôte (`wasmtime run -S
++       inherit-network`). Les sockets Unix lèvent `Unsupported` ; UDP, le multicast et TLS
++       lèvent `Socket.Error`. Le given est `inline`, si bien que les appels WIT se
++       déploient là où il est invoqué, ce qui exige l'interface `wasiApis.wasiSocketsApi`
++       et les façades WASI dans le classpath.
+
+@ 0 17 0 1f6aa052c8b495ed11f09790b0bdb0be
++     entry #id   le nom JSSE : `TLSv1`, `TLSv1.1`, `TLSv1.2` ou `TLSv1.3`
++   entry .Revocation   la manière dont la révocation est vérifiée : `Required`, `SoftFail` ou `Unchecked`
++       `Required` fait échouer une connexion dont l'état ne peut pas être déterminé ;
++       `SoftFail`, la valeur par défaut, tolère un état indéterminé mais rejette un
++       certificat révoqué ; `Unchecked` accepte même un certificat révoqué, et exige
++       `Permit[Concession.UncheckedRevocation]`.
++   entry .Strict   les critères par défaut : non expiré, non autosigné, nom d'hôte vérifié, ancres de la plateforme, rien d'épinglé
++   entry .unlock   réactive les versions dépréciées de TLS pour tout le processus ; exige les permis `Tls10` et `Tls11`
++       `Trust.unlock(versions)` retire les versions de la propriété de sécurité
++       `jdk.tls.disabledAlgorithms`. Il doit s'exécuter avant toute initialisation de la
++       mécanique JSSE — les appels ultérieurs n'ont aucun effet sur les contextes déjà
++       créés — et il affecte tout le processus, et c'est pourquoi il s'agit d'un appel
++       explicite sous `import cryptoPermits.permitLegacyTls` plutôt que d'un réglage par
++       connexion.
++   entry #expired   si une chaîne expirée est acceptée
++   entry #selfSigned   si une chaîne sans chemin vers une ancre est acceptée
++   entry #hostname   si le certificat est vérifié par rapport au nom d'hôte
++   entry #anchors   les certificats X.509 reconnus comme ancres, ou `Nil` pour ceux de la plateforme
++   entry #pinned   l'empreinte SHA-256 de l'unique certificat accepté, ou `Unset`

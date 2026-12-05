@@ -1,0 +1,45 @@
+jiku 2 language
+
+@ 0 1 0 1a27b5bb7b60797c1186fbe6295176c0
++ Às vezes um valor precisa de deixar o mundo onde a sua classe é conhecida e chegar intacto: em outro
+
+@ 0 2 0 0a088fad4e2a7ac70dc33985fe5a0c59
++ representação `Pojo` transporta qualquer valor Scala usando apenas os tipos que todos os contextos
++ JVM partilham. Esses são primitivos em caixa, strings e arrays de objetos.
+
+@ 0 2 0 13b9341eb9e4b5891965298b3387a439
++ Uma case class ou uma enumeração converte-se num `Pojo` e de volta com codecs
++ [derivados][derivação], de modo que o valor sobrevive à travessia sem que a sua classe viaje com
+
+@ 0 1 0 086a0dea1c1b275b15478d075934dbe3
++ Um objeto Scala está soldado à sua classe, e a sua classe ao classloader que a definiu. Entregue o
+
+@ 0 2 0 0faf5d072a45e161181f644bf758299c
++ Um `Pojo` mantém a estrutura e descarta a classe. Um produto torna-se um array dos seus campos, uma
++ variante torna-se um par rotulado, e um primitivo torna-se ele mesmo em caixa. Todos esses são tipos
+
+@ 0 1 0 19b1f5039f4f622e0165d8ed44b4e02b
++ permite que eles imprimam os seus resultados:
+
+@ 0 1 0 0f857108cbd1b2371751a407360438eb
++ ### Codificação e descodificação
+
+@ 0 2 0 01b7c1c2df7255890f97ce2f17395c4e
++ `as` descodifica-o. O lado que recebe precisa de declarar o tipo que espera, e os dados podem não
++ corresponder a esse tipo, então a descodificação pode falhar, e precisa de uma [estratégia]:
+
+@ 0 4 0 03ed59c52414a6da12f970eddf4f349f
++ row  `Int`, `Long`, `Float`, `Double`, `Char`, `Boolean` ou `Byte`  a sua forma em caixa de `java.lang`
++ row  uma coleção: `List`, `Set`, `Sequence` ou outro `Iterable`  um `Array[Object]` dos seus elementos
++ row  uma case class  um `Array[Object]` dos seus campos na ordem de declaração
++ row  um caso de enumeração  um par `Array[Object]` do seu nome e do seu payload
+
+@ 0 1 0 18be48d611b2c7690ef623775656681a
++ schema na transmissão. Isso significa, sim, que os dois lados precisam de concordar com essa
+
+@ 0 2 0 13361baeb39fc0861934a44f0980d76e
++ O caso óbvio é uma fronteira entre classloaders. Código carregado num loader isolado, como um
++ plugin, um fragmento compilado ou uma extensão em sandbox, partilha as classes do JDK com o seu
+
+@ 0 1 0 03c72f9ff50f906f00b9aaa893f52048
++ lado, enviados e descodificados do outro lado contra o tipo que o código em estágios espera.

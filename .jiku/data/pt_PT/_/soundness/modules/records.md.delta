@@ -1,0 +1,178 @@
+jiku 2 language
+
+@ 0 1 0 0849a0747a6200c51792bc33263ac74f
++ ## Registos
+
+@ 0 2 0 0dc02d9747e17053096ac75e7c2ac9d6
++ A forma de alguns dados é definida fora do programa: por uma tabela de base de dados, um JSON
++ Schema ou um formato de configuração. Ainda assim, o programa deve ler os seus campos com tipos
+
+@ 0 1 0 16ab471a2acae2bb0e4baf05e6682db3
++ Os *fornecedores* de [JSON](json.md#typed-records-from-a-schema), [XML](xml.md) e [TEL](tel.md)
+
+@ 0 1 0 1078b8f0b1143b8c1fe899d0d70812bf
++ registos tipados. O mesmo faz o schema de resposta de uma operação, por meio de `record()` no
+
+@ 0 1 0 1080d411b20e78551196d33ca6b43767
++ Quando a forma oficial dos dados vive noutro lugar, uma case class escrita à mão é uma cópia,
+
+@ 0 1 0 0c82bc4a73e6f78209deaf3029f44087
++ então constroem a partir dele a interface exata do registo, com cada campo no tipo que o
+
+@ 0 1 0 062deda80fb907ce19ff7a5f358242c4
++ ### Usar registos
+
+@ 0 2 0 12ec4af67a2d0cda04c3f4c3cdded565
++ Um objeto fornecedor contém um schema. Este é um `Json.Provider`, construído a partir de um
++ documento JSON Schema. Num programa real, ele é declarado num ficheiro próprio, pelo motivo
+
+@ 0 1 0 0453aa3c5ec8feb10ef4e8937df0ae11
++ O método `record` do fornecedor transforma dados brutos num registo tipado. Cada campo tem o
+
+@ 0 1 0 15bc244af4efedb9143fd70d11f9d5df
++ Um objeto aninhado torna-se um registo aninhado, e um array torna-se uma lista. Cada acesso é
+
+@ 0 1 0 1cabd1f6b0b3b77d1b5ec9645edc1f68
++ ### Tuplas em vez de registos
+
+@ 0 1 0 17ca38a54b86c986134f4682545bbc9c
++ O mesmo fornecedor pode produzir uma
+
+@ 0 1 0 149afb97b3231e8e15e887cf42eeb09e
++ em vez de um registo, por meio de `tuple`, o gémeo de `record`.
+
+@ 0 2 0 1e1ff6c2a930bd391785c5b7a596c525
++ cada campo, nomeado como o schema o nomeia, na ordem do schema. Objetos aninhados tornam-se
++ tuplas nomeadas aninhadas, e arrays tornam-se listas delas.
+
+@ 0 2 0 015550c80b391a06130f7762f16218d8
++ Uma tupla nomeada é lida por nome, como um registo. Ela também é uma tupla comum, então é
++ desmontada por posição e converte-se na sua forma sem nomes:
+
+@ 0 1 0 12ba5a43d76d63370ec8143845f18c0d
++ Um registo é preguiçoso. Ele mantém os dados brutos, e cada acesso lê e converte o seu campo de
+
+@ 0 1 0 139e390622a3a46103ffa5959cd6671f
++ Uma tupla é ansiosa. Cada campo é lido uma vez, quando a tupla é construída, e a tupla mantém
+
+@ 0 1 0 04e76fd359dce68706224cf11ee90ab3
++ Num registo, um campo tem o tipo `Record.Field[Int, Json.Provider.Error]`. Isso é uma função
+
+@ 0 2 0 0d211ec17232c87716771a776bf36e2f
++ precisa de um handler no âmbito. Numa tupla, uma falha só pode acontecer durante a
++ construção. O tipo do elemento é simplesmente `Int`, e o handler deve estar no âmbito onde a
+
+@ 0 4 0 18e26dd1211928ee003e2f2039e990c1
++ Como cada falha passa pela tática de quem chama, quem lê escolhe como lidar com ela. Um campo
++ pode ser envolvido em `attempt` ou `recover`. Um registo inteiro pode ser lido com `validate`
++ e `track`, com uma `venture` para cada campo, que reúne todos os problemas de um documento e
++ informa-os juntos. [Erros](errors.md) descreve essas operações.
+
+@ 0 2 0 0c0d19d54423d5d1144c085190d40fb7
++ column  Aspeto
++ column  Registo
+
+@ 0 1 0 047e60789bce368e1f42432e8706774b
++ row  Um campo malformado falha  quando é acedido  a construção
+
+@ 0 1 0 111f85667d8cc4db03be2ee092ceb3ed
++ row  A `Tactic` deve estar no âmbito  onde quer que um campo seja selecionado  onde a tupla é construída
+
+@ 0 1 0 1772a332275d200f04086b5ede424e9b
++ ### Definir uma especificação
+
+@ 0 2 0 00153b24f1ddd36b0dca9fa5f2532a2f
++ Uma nova origem de schemas liga-se implementando `Specification`. Uma implementação assim é
++ um *fornecedor*. A origem pode ser as definições de tabelas de uma base de dados, um XML Schema
+
+@ 0 1 0 18a55b7f7231d9f20f6442c7c28ade15
++ Um fornecedor fornece os nomes e os tipos dos campos como uma lista ordenada de valores `Member`.
+
+@ 0 1 0 0489cac385b063d20abe9ba7ae2be379
++ column  Predefinição
+
+@ 0 1 0 125375f6cb958cf801ead14ffc22ec1a
++ row  `required`  devolve o valor tal como está  o valor de um campo lido sob `One`; sobrescrito para falhar quando está ausente
+
+@ 0 1 0 0a550f0ebc9df32915920e28364b1087
++ row  `kind`  falha  a categoria de um valor, pela qual uma união escolhe a sua alternativa
+
+@ 0 1 0 1af0f1de49405c951817dc698c9f84bc
++ Os valores de um campo repetido são os elementos de um array JSON, por exemplo. Num formato
+
+@ 0 2 0 0869fca9d65e99c60a4df09818a42d6f
++ uniões ou dicionários fornece `entries`, `kind`, `elements` e `pairs`. Um que não tem mantém as
++ predefinições.
+
+@ 0 1 0 0d1339dc6e72e3b10083503d793f5182
++ *categoria* de valor que a seleciona. Cada membro tem uma `Multiplicity`:
+
+@ 0 1 0 075d5fe98cffffde1cc3051fa7dd7232
++ row  `Series`  a coleção própria do fornecedor  `series`
+
+@ 0 1 0 097e6c1b028a87900ea5cc57cc093d87
++ O fornecedor não diz nada além disso sobre opcionalidade ou repetição. A própria macro aplica a
+
+@ 0 1 0 040bb3e1cd30621f173eba0b4b937165
++ Um fornecedor nomeia o erro com que os seus campos falham como o seu tipo `Failure`. As primitivas que
+
+@ 0 1 0 0aad455dec7487d2140dd6e6972da010
++ row  `Intensional.Reading`  uma função do valor, dos seus parâmetros e de uma `Tactic`, para uma leitura que pode falhar
+
+@ 0 4 0 003902b09de6b7c509d75cccb9e72368
++ Uma leitura pode falhar: o valor pode ser da categoria errada, ou estar fora dos seus limites,
++ ou ser uma string que não casa com o seu padrão. Uma leitura assim é um `Intensional.Fallible`,
++ cujo `transform` recebe a tática para o seu `Error`. Esse `Error` deve ser o `Failure` do
++ fornecedor, ou um subtipo dele, para que cada campo falhe de uma única forma. Uma instância que
+
+@ 0 3 0 0790889e1b2b35aa1fa1c3b9704884fb
++ As instâncias ficam no objeto companheiro do fornecedor, então são encontradas sem import. Um
++ fornecedor sobre XML, por exemplo, obteria um elemento filho pelo seu rótulo, consideraria um campo
++ ausente onde não existe tal filho e repetiria sobre cada filho com o rótulo.
+
+@ 0 3 0 00663ab37a60300d0d8b93d46ff9211b
++ Algumas origens não estão nos valores lidos a partir delas. Um registo sobre um ficheiro
++ mapeado em memória guarda apenas onde procurar, e o próprio ficheiro fica aberto por um tempo e
++ depois é fechado. Um fornecedor para uma origem assim nomeia um `Context` e cria os seus registos
+
+@ 0 4 0 182fcee04eb8c1d018d8155ac3b910da
++ membro de um registo assim só é lido onde um valor desse tipo é [given], junto com a sua tática,
++ então um registo não pode ser lido depois de a sua origem deixar de existir, e o tipo pode dizer
++ de qual de várias origens um registo veio. Os métodos `accessWith`, `repeatedWith` e
++ `entriesWith` do fornecedor recebem o contexto e fazem as vezes de `access`, `repeated` e
+
+@ 0 1 0 1deb92538d6c76ac0dace7a1cffad369
++ Uma `Series` também serve a um fornecedor assim. Ela é lida como o tipo `Series` do fornecedor, uma
+
+@ 0 1 0 1468aab38ff179711e296c4c0c2d7ad5
++ cem mil registos não custa nada até que um deles seja consultado.
+
+@ 0 2 0 13275d339338532f05da2d3590773ee3
++ Cada objeto de especificação recebe `record` e `tuple` do próprio `Specification`. Nada precisa
++ ser declarado no objeto além do seu schema. Os dois métodos são `transparent inline`. Eles são
+
+@ 0 1 0 1a938b53cf9499aa17394f794a7845eb
++ encontrar esse objeto pelo seu tipo e avaliar os seus `fields`.
+
+@ 0 1 0 075bb4539b8e61cc0d20ef580e5693c8
++ O tipo de retorno declarado de `record` é `Record`. O que uma chamada de facto tem é um
+
+@ 0 1 0 044e90e111ded3b50162a52b00c8dc4e
++ O objeto de schema deve estar num *ficheiro diferente* do código que chama o seu método
+
+@ 0 4 0 043de981778ceaa80e674bcb84b54f21
++ valor de tempo de execução, lendo o documento JSON Schema ou consultando a base de dados.
++ Portanto, esse objeto já deve estar compilado. O Scala garante essa ordem para uma macro e o seu
++ uso, desde que estejam em ficheiros separados sem ciclo entre eles. Se estiverem num único
++ ficheiro, o schema ainda não está disponível quando a macro precisa dele.
+
+@ 0 1 0 02818999a5894c241a32418db63d4c75
++ É também isso que faz do padrão um fornecedor de tipos, no sentido do F#. O compilador consulta o
+
+@ 0 2 0 0870c539d37a95df04adf881aa953291
++   um, o fornecedor da sua própria linguagem de schema.
++ - [OpenAPI](openapi.md) constrói registos a partir dos schemas de resposta de uma API.
+
+@ 0 2 0 174f1cd0464e54d80d423f6f730623e9
++ - [Metaprogramação](metaprogramming.md) descreve as macros das quais um fornecedor depende.
++ - [Catálogos](catalogs.md), [bases de dados](database.md) e [tabelas](tables.md) trabalham com os campos de um registo por nome.

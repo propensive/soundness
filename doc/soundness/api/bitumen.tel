@@ -20,7 +20,7 @@ detail
     `Tar.Ref`, a `Relative on Tar` path which cannot be absolute or climb above the archive's
     root, so a malicious entry fails to parse rather than escaping on extraction. An entry's
     body is an `Archive.Body`: chunks which pull lazily from the source and memoize, so an
-    archive of any size is read entry by entry without being materialised.
+    archive of any size is read entry by entry without being materialized.
 
     ```scala
     import soundness.*
@@ -221,7 +221,7 @@ entry .Tar   the tar format: a marker type, the plane of entry names, and the ho
         of `Data` — nothing is interpreted in the case class — and its companion holds the
         decoders the reader applies to them: `.parse` slices a block, `.verifyChecksum`
         checks it, `.decodeOctal` reads a numeric field, `.decodeNulText` a NUL-terminated
-        text one, and `.isZeroBlock` recognises the end-of-archive marker. These are the
+        text one, and `.isZeroBlock` recognizes the end-of-archive marker. These are the
         reader's own tools, public for a program which must inspect or repair an archive at
         the block level; a program reading entries uses `Tarfile.read`.
     entry .blockSize   the size of a tar block, and of a header: 512 bytes
@@ -593,7 +593,7 @@ entry .Tarfile   a tar archive as a value: a list of entries which streams as bl
   entry .read   parses a byte stream as tar entries, lazily, one entry per step
       `Tarfile.read(stream)` returns an `Iterator[Tar.Entry]^` which parses straight off the
       stream as it advances, absorbing whatever chunk boundaries the stream arrives in: the
-      archive is never materialised. It consumes the stream — the stream's ownership passes
+      archive is never materialized. It consumes the stream — the stream's ownership passes
       to the iterator — and needs a `Tactic[Tar.Error]`. A compressed archive is a
       decompressed stream read the same way: `Tarfile.read(stream.decompress[Gzip])`.
 

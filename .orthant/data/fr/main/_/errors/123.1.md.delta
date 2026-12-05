@@ -1,4 +1,0 @@
-orthant 2 language
-
-@ 0 1 0 095cb701d8cd9c641e0be95adcf88d83
-+ row  `↯/s.123.1.35`  `Busy`  Le dépôt est déjà ouvert avec `Exclusive` par une autre poignée de ce programme, et l'ouverture n'a pas demandé à attendre.  `↯/s.123.1.35 the Git operation could not be completed because the repository at /srv/globe.git is already open exclusively elsewhere in this program`  Ouvrez-le une fois l'autre poignée fermée, ou passez `Git.OpenFlag.Await` pour l'attendre.

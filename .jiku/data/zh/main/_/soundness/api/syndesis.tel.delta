@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 7 0 179c73aa4c75ee580953a5360c572b82
++         `advertise`、`browse` 和 `resolve` 背后的接缝：每个借出操作调用一个启动方法，并在 `finally` 中调用相应的停止方法。
++         每个启动方法都接收后端在其下运行后台任务的 `Monitor^`（因此取消该监视器就会结束这些任务）、一个 `Probate.Shared`、一个 `Tactic[Discovery.Error]`，以及借出操作的 `Activity` 所发往的 `Loggable`。
++         后端自身不持有任何能力，正因如此借出操作才可以嵌套——在通告中进行浏览。
++         `Mdns.Responder` 是所提供的实现；given `discoveryBackends.mdnsSockets` 基于作用域中的 `Socket.Backend` 构建一个应答器。
+
+@ 0 5 0 00ac9d045603938e06d755f343a294f7
++       `Discovery.Service` 上的扩展方法。
++       实例会被探测、认领——若另一台主机持有该名称，或本应答器已在通告它，则重命名为 `Elsinore (2)`——然后通告；它在代码块期间保持通告状态，当代码块正常结束或因异常结束，或者 `Monitor` 被取消时，会发送告别消息。
++       代码块接收一个 `Discovery.Advertisement`，从中可以读取实际认领的名称。
+
+@ 0 8 0 170c32c8b6629c5b057916e86f86611f
++       entry #join   添加一个带有主机名和地址的成员，作为 `Transport & Transport.Inlet`
++     entry #host   本主机的名称，即其地址记录所发布的名称
++     entry #addresses   本主机的地址，由其 A 和 AAAA 记录承载
++     entry #send   向组多播一条消息；抛出 `Socket.Error`
++     entry #reply   向某个地址和端口发送单播回复；抛出 `Socket.Error`
++     entry #inlets   可从中接收的入口，每个已加入组的套接字一个
++     entry #close   关闭传输层，使任何挂起的接收失败
++   entry .Cache   在链路上听到的记录，按名称、类型和数据存储，遵守其 TTL
+
+@ 0 6 0 07b84c8cf0feb98318a3f32333ea557d
++         `Mdns.Responder(open)` 接收一个打开 `Mdns.Transport` 的函数；传输层在第一次借出操作时打开，在最后一次结束时关闭，其接收循环和缓存清扫器作为任务在借出操作所提供的 `Monitor` 下运行，因此取消该监视器也会结束它们。
++         它是一个 `Discovery.Backend`，因此 `advertise`、`browse` 和 `resolve` 调用的正是它；`discoveryBackends.mdnsSockets` 是基于套接字的应答器，而基于 `Mdns.Transport.Bus` 的应答器则是测试程序的方式。
+
+@ 0 8 0 10271a009ad444f81163e15acd3ca9a4
++         它实现了 RFC 6762 中的以下内容：以 250 毫秒间隔探测三次，冲突时重命名，并在同时探测之间进行平局裁决；通告两次，间隔一秒；捍卫已建立的名称，并在之后的响应与之冲突时重新探测（若探测得到应答则重命名）；应答查询，包括已知答案抑制、对共享记录随机延迟 20–120 毫秒、将同时到期的答案聚合为一条消息，以及对不在端口 5353 上的查询方发送传统单播回复；告别消息；遵守 TTL 并以指数间隔重新查询的浏览；以及解析。
++         它通过消息 ID 识别自己的回声。

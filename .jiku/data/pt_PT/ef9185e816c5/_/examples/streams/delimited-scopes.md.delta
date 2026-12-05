@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 15e45287198a3a8f055a71c27f0c0bac
++ # A saída, recolhida durante um bloco
+
+@ 0 1 0 01ececea89ef5411005dd942adbfb9c3
++ [âmbitos delimitados](../../philosophy/delimited-scopes.md) a forma do bloco.

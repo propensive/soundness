@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 1be281aa268dd7281998f14a02c4a5d9
++ Lançado quando o Hieroglyph não consegue codificar um carácter com a codificação escolhida.
+
+@ 0 2 0 08b7ce9056f8aea51eda92c5684ddb1f
++ O Hieroglyph lança este erro ao codificar um carácter que a codificação de destino não consegue
++ representar (por exemplo, um carácter não latino com ISO-8859-1).
+
+@ 0 1 0 0af83b46d0bab6c21783c8ceb2546ed6
++ Escolha uma codificação que suporte o carácter (UTF-8 é uma predefinição segura) ou pré-processe a

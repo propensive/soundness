@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0788e8d9eedf49eb157025fd79eb31b8
++ row  2  a sua instância de `Encodable in Text`, entre `⸤` e `⸥`
++ row  3  a sua instância de `Showable`, entre `⸢` e `⸣`
++ row  4  para um `Optional`, o valor que ele contém, entre `｢` e `｣`, ou `○` se não estiver definido
++ row  5  uma renderização estrutural derivada da sua forma
++ row  6  uma renderização de último recurso, o seu `toString` entre `“` e `”`

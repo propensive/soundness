@@ -1,0 +1,89 @@
+jiku 2 language
+
+@ 0 3 0 1d35a1bffe7c2dd41c5cecfc7292df04
++     Uma entrada que não está no seu formato, está corrompida ou está truncada é lançada pelos
++     decodificadores como um `Compression.Error`, por meio da `Tactic` no escopo onde o descompressor
++     foi criado. Seu motivo é `Corrupt`, com um detalhe, `Truncated` ou `Unsupported`.
+
+@ 0 26 0 07a0284ae314e7ab0e7304a95e90048f
++   entry #Self   o formato que esta instância atende, um subtipo de `Compressor`
++   entry #compress   uma chain preguiçosa de chunks, comprimida chunk a chunk
++       `compression.compress(chain)` é o que `chain.compress[format]` chama. A implementação
++       padrão adapta a chain a um stream, passa-o por `#compressor` e produz um chunk de saída por
++       reabastecimento do duct; o resultado é uma `Chain[Data]` preguiçosa, de modo que nada é
++       comprimido até que seja consumido. As fronteiras dos chunks da saída não têm relação
++       alguma com as da entrada.
++   entry #decompress   uma chain preguiçosa de chunks comprimidos, descomprimida chunk a chunk
++       `compression.decompress(chain)` é o que `chain.decompress[format]` chama, por meio de
++       `#decompressor`. A entrada pode ser dividida em qualquer fronteira de byte: um cabeçalho gzip
++       ou um cabeçalho de chunk LZMA2 alimentado um byte por vez é remontado pelo estágio. Uma
++       entrada corrompida lança `Compression.Error` quando a chain é forçada, não quando é
++       construída, de modo que a tática ainda precisa estar no escopo nesse momento.
++   entry #compressor   um novo estágio `Duct[Data, Data]` de compressão, para uma pipeline em streaming
++       A fábrica que `stream.compress[format]` e `data.compress[format]` usam. Recebe um
++       `Buffering` e retorna um duct cujos `Transport` e `Upstream` são ambos `Credit`: a demanda
++       passa sem alteração, já que uma taxa de compressão não pode ser conhecida de antemão, e o
++       próprio buffer limitado do duct absorve a expansão. Cada chamada cria um novo duct com o
++       seu próprio estado, de modo que um duct nunca é compartilhado entre dois streams.
++   entry #decompressor   um novo estágio `Duct[Data, Data]` de descompressão, para uma pipeline em streaming
++       A fábrica que `stream.decompress[format]` e `data.decompress[format]` usam, recebendo um
++       `Buffering`. A família DEFLATE para no fim do seu stream e consome um trailer gzip sem
++       verificá-lo; `Xz` verifica o CRC-32, o CRC-64 ou o SHA-256 de cada bloco, e um stream truncado
++       é um erro. Recebe também uma `Tactic[Compression.Error]`, que o duct retém e por meio da qual
++       lança; um stream gzip, zlib ou deflate que termina antes da hora também é um erro.
+
+@ 0 5 0 1fff36ed579ffd2f10ab20c81c2c5944
++ entry .Compressor   o tipo marcador que todo formato de compressão estende
++     `Deflate`, `Gzip`, `Zlib`, `Brotli`, `Xz`, `Lzma2` e `Lzw` são cada um uma `sealed trait
++     extends Compressor`, sem instâncias: um formato só é nomeado como argumento de tipo, como em
++     `compress[Gzip]`, e o limite `format <: Compressor` nos verbos mantém um tipo não relacionado
++     fora dessa posição. O comportamento do formato vive inteiramente no seu given `Compression`.
+
+@ 0 6 0 1bb955c7b37df5050d5c513d78a35350
++       As formas interoperam: o que `compress` produziu como um todo é descomprimido por um stream, e
++       vice-versa. Uma entrada que não está no formato nomeado, está corrompida ou está truncada
++       lança um `Compression.Error` por meio da `Tactic` no escopo — quando a forma sobre `Data`
++       retorna, ou quando a chain ou o stream é forçado — cujo motivo diz qual delas. O `Lzma2` bruto
++       não registra o tamanho do dicionário, de modo que `decompress[Lzma2]` presume o dicionário de
++       8 MiB do preset 6; `Lzma2.decompress(chain, dictSize)` recebe outro.
+
+@ 0 4 0 1169142a64854653148118af1d68d584
++       O deflater tem um único nível de compressão, o padrão 6 da zlib: não há parâmetro para
++       escolher outro. Na JVM, o stream é produzido por `java.util.zip`; nas demais plataformas, pelo
++       port em Scala puro em `pneumatic.core`, com saída idêntica byte a byte. Um stream corrompido
++       lança `Compression.Error` ao ser lido.
+
+@ 0 2 0 0d04c95d0388b34e0a8751e78ba98789
++       Um stream que termina antes que os seus dados estejam completos lança `Compression.Error` com
++       o motivo `Truncated`.
+
+@ 0 4 0 1dc0a05c3bcccfdb17e6bcac3559b369
++ entry .gunzip   `data.gunzip`: um valor gzip inteiro descomprimido, em uma única chamada
++     Uma extensão sobre `Data` que descomprime um valor `Gzip` inteiro e retorna os bytes originais
++     como um único `Data`; `data.decompress[Gzip]` é a mesma transformação por meio do duct. Uma
++     entrada que não é gzip lança `Compression.Error` por meio da `Tactic` no escopo.
+
+@ 0 5 0 1743ed2e6b4b38750d397e18ab68a843
++       `Lzma2` é o mesmo codec sem o enquadramento do contêiner, e está para `Xz` como `Deflate` está
++       para `Gzip`. Uma entrada corrompida lança `Compression.Error`: seu motivo é `Corrupt` para
++       algo que não é `.xz` de forma alguma ou cuja verificação não confere, e `Truncated` para um
++       stream que termina antes da hora. Um stream que usa um filtro diferente de LZMA2 (os filtros
++       de desvio BCJ, delta) tem o motivo `Unsupported`.
+
+@ 0 7 0 0f850033f242e92411d19b9e0967eebd
++       O que o contêiner teria registrado, quem chama precisa saber: um stream LZMA2 bruto não diz
++       com qual tamanho de dicionário foi codificado, de modo que `decompress[Lzma2]` presume o
++       dicionário de `.DefaultPreset` (8 MiB), e um stream codificado em outro preset com `.compress`
++       ou `.compressor` é decodificado com `.decompress` ou `.decompressor`, dado o tamanho de
++       dicionário que esse preset usou: 256 KiB, 1 MiB, 2 MiB, 4 MiB, 4 MiB, 8 MiB, 8 MiB, 16 MiB, 32
++       MiB e 64 MiB para os presets de 0 a 9. Um tamanho pequeno demais para as referências para trás
++       do stream falha como corrompido, com o detalhe _invalid match distance_.
+
+@ 0 3 0 171f9fd954375c1c07fbc760675cd947
++       Ao contrário de `Xz`, o codificador bruto mantém em buffer toda a sua entrada antes de
++       codificar, já que não há enquadramento de blocos pelo qual segmentá-la; o decodificador é
++       incremental e não mantém mais que o payload comprimido de um chunk. Uma entrada corrompida
++       lança `Compression.Error`.
+
+@ 0 1 0 1886493538fd81100d927bd3af19de3b
++       Uma entrada corrompida lança `Compression.Error`.

@@ -1,0 +1,117 @@
+jiku 2 language
+
+@ 0 1 0 1121ea77fca4fd051e1e4b4af2519e14
++ info   os diretórios padrão de um sistema Unix e do home de um utilizador, como nomes tipados e aninhados
+
+@ 0 2 0 1b732bd9b0a0b86b0ddd7cbd3b02d92b
++     escrito de forma errada é um erro de compilação. `Home` é a árvore abaixo do diretório home do utilizador,
++     e `Base` a árvore abaixo da raiz do sistema de ficheiros. Cada objeto tem o nome do diretório
+
+@ 0 2 0 108b828afbdab9ae056f9040aadac992
++     Cada nó é um `BaseLayout`. Aplicar um deles, com um tipo de caminho como argumento de tipo,
++     resolve-o para esse tipo contra o `Environment` e o `System` no âmbito, de modo que os mesmos
+
+@ 0 1 0 03e86f62b75f28810283324334e81a7a
++     `XDG_CONFIG_HOME`; para os locais que respeitam o XDG, usam-se os valores `Xdg` do ambience.
+
+@ 0 1 0 17fac89f91c16b81164f800f62261545
++ entry .BaseLayout   um diretório num layout padrão, resolvido para qualquer tipo de caminho contra o ambiente
+
+@ 0 2 0 08ede37f26909a220cccfc987ae85c8b
++       ele está (carregado como o `BaseLayout.Dir` contextual do seu objeto envolvente) e se ele é
++       `#readOnly`. O seu membro de tipo `#Topic` é uma tupla dos nomes de diretório do nó até à sua
+
+@ 0 1 0 1dfd643d4f8540cc03482bae547dcccb
++       Aplicar um layout, `layout[Path on Linux]()`, renderiza o seu caminho absoluto e constrói a
+
+@ 0 1 0 0115440ce47726ce1f06658130332229
++       um `System` no âmbito.
+
+@ 0 2 0 13cc5a86014f42c71ad0e1f8d9449e37
++       Um novo layout aninhado num existente é um objeto que estende `BaseLayout` dentro dele, e
++       que toma o `#dir` do seu pai como a sua própria base.
+
+@ 0 1 0 18ff09bf86d7ce060e697deac7d256f1
++   entry .Dir   a posição de um layout: se está sob o diretório home, e os segmentos do seu caminho
+
+@ 0 1 0 17cb272cccbc948f0cbe7ebb4ae03484
++         O `BaseLayout.Dir` de um layout é passado aos seus layouts aninhados como valor contextual,
+
+@ 0 1 0 123e034494e2597f0ad8a1036f86a5ae
++     entry #home   se o caminho é relativo ao diretório home do utilizador
+
+@ 0 2 0 1bb1776f1782c4370276a450e71c0128
++       `/proc`; `false` para cada layout sob `Home`.
++   entry #Topic   os nomes de diretório deste nó até à sua raiz, como um tipo de tupla
+
+@ 0 1 0 1636f1a56a8843b70f18be107670ccf1
++ entry .Home   o diretório home do utilizador, `$HOME`, e os diretórios padrão abaixo dele
+
+@ 0 1 0 12a40d162af460fb03eaffe435f13c8d
++       Linux]()` é o próprio diretório home; os seus objetos aninhados nomeiam os diretórios
+
+@ 0 3 0 0d50bf9bb4b49d48128aff8f5908e06f
++   entry .Cache   o diretório de cache do utilizador, `~/.cache`
++   entry .Config   o diretório de configuração do utilizador, `~/.config`
++   entry .Local   o prefixo de instalação local do utilizador, `~/.local`
+
+@ 0 6 0 17b89d4013a49b1b0e4afbfbb506ad5d
++         A contraparte por utilizador de `/usr`, que contém os programas, bibliotecas, dados e estado
++         do próprio utilizador.
++     entry .Bin   os executáveis do próprio utilizador, `~/.local/bin`
++     entry .Lib   as bibliotecas do próprio utilizador, `~/.local/lib`
++     entry .Share   os dados de aplicação do próprio utilizador, `~/.local/share`
++     entry .State   o estado de aplicação do utilizador, `~/.local/state`
+
+@ 0 1 0 197288b2261357040919fb03ee4d83d4
++ entry .Base   a raiz do sistema de ficheiros, `/`, e os diretórios padrão do sistema abaixo dela
+
+@ 0 1 0 04adfa6be85d12fb0c0862de19c7191e
++       Filesystem Hierarchy Standard. `Base[Path on Linux]()` é `/`. Nenhum dos seus layouts lê o
+
+@ 0 1 0 0e7412f015f81aab1a433f3ff32199d5
++   entry .Boot   os ficheiros do carregador de boot, `/boot`, somente leitura
+
+@ 0 2 0 1944228f6a5c3e2f0113c638d6ccf723
++   entry .Etc   os ficheiros de configuração do sistema, `/etc`
++   entry .Home   o diretório que contém os diretórios home dos utilizadores, `/home`
+
+@ 0 2 0 0095fd1b004873f206df1edcfa7267ec
++       utilizador atual.
++   entry .Root   o diretório home do utilizador root, `/root`
+
+@ 0 1 0 037170c338a4a2fa0c63a61a801b4861
++   entry .Tmp   ficheiros temporários, `/tmp`, que podem não sobreviver a uma reinicialização
+
+@ 0 1 0 09ef4026451c3961154e48f1e6f4de61
++         Estado volátil, como sockets e ficheiros de identificador de processo, apagado no boot.
+
+@ 0 2 0 0a1b5bae17512ded1470d181078dba1e
++     entry .User   diretórios de tempo de execução por utilizador, `/run/user`
++   entry .Usr   dados do sistema partilháveis e somente leitura, `/usr`
+
+@ 0 1 0 08ac74324086f3390f40b7838e0acf86
++         Cada layout abaixo de `/usr` é `readOnly`: os programas instalados pelo gestor de
+
+@ 0 1 0 05cb7d33ab79b8361099dbb2283cb228
++     entry .Include   ficheiros de cabeçalho C, `/usr/include`, somente leitura
+
+@ 0 1 0 1478e057549f8e9507bc15762d736a8f
++           Documentação, e as predefinições de fábrica a partir das quais `/etc` e `/var` podem ser
+
+@ 0 1 0 042c751d290626ce100a43c37653304a
++             As predefinições a partir das quais `/etc` e `/var` de um sistema podem ser restaurados.
+
+@ 0 1 0 098823bb0a8a41c60474b8b77fca0e5c
++         e ficheiros temporários que precisam sobreviver a uma reinicialização.
+
+@ 0 1 0 1b2eb57c055b00c10c74e535b7aa3c15
++     entry .Log   ficheiros de log, `/var/log`
+
+@ 0 2 0 05420224d6b2c44303cbdcec7ab6be17
++     entry .Tmp   ficheiros temporários preservados entre reinicializações, `/var/tmp`
++   entry .Dev   ficheiros de dispositivo, `/dev`
+
+@ 0 2 0 0f92ccb53ebf807107988ae406887f15
++     entry .Shm   memória partilhada, `/dev/shm`
++   entry .Proc   o sistema de ficheiros de informações de processos, `/proc`

@@ -1,0 +1,511 @@
+jiku 2 language
+
+@ 0 4 0 158d2754012cfef80a2a471dacc80345
++     para cada carácter, construído com o interpolador `e"…"` e renderizado apenas no momento da
++     saída, para aquilo que o terminal de destino consegue mostrar: cor de 24 bits num terminal
++     capaz, a mais próxima de 256 cores num mais antigo, e texto puro quando a saída nem é um
++     terminal, de modo que um ficheiro de log nunca se enche de sequências de escape.
+
+@ 0 1 0 04dad34df5275e841cf3f2e7c6d7a61e
++     trechos aninham-se: cada substituição é uma *transformação* do `TextStyle` vigente (uma
+
+@ 0 1 0 18ca55c71fab2a1a02ecb2d5e4cec5f1
++     exprimir. Qualquer outro valor é substituído como texto, por meio da sua instância de
+
+@ 0 2 0 0e1cb2fc729e918f00584898d517fa7c
++     nele com o estilo preservado, e ele é `Printable`, então `Out.println` renderiza-o por meio
++     do `Termcap` do `Stdio` no âmbito.
+
+@ 0 1 0 0adc11962b123f1e0e4f7a5aeac7af80
++     A biblioteca divide-se em quatro source sets:
+
+@ 0 2 0 0c87acc210ea86551015c397790769fa
++     - `escapade.csi` — o objeto `csi`, que escreve as sequências de controlo de cursor, de
++       apagamento e SGR como `Text`, e `unstyled`, que remove cada sequência de controlo de um
+
+@ 0 1 0 0aba94fbc73013c91d597adf8e9dde93
++     - `escapade.core` — `Teletype`, o interpolador `e"…"` e a sua maquinaria `Ansi`, os
+
+@ 0 1 0 04a1c3408dd2394107c33421b049221c
++     - `escapade.io` — o pacote `writables`: streams de registos `Teletype` escritos em
+
+@ 0 2 0 162f15400be5b488115883f73c8759e1
++     `displayableTypes`, `writables` e `teletypeables` fundem-se com os do próprio guarda-chuva,
++     de modo que o utilizador escreve `import soundness.*` e importa por nome os givens desses
+
+@ 0 1 0 021f159747f8308b0f81cdd3e5179ec8
++ entry .Teletype   texto com um estilo para cada carácter, renderizado na saída conforme as capacidades do terminal
+
+@ 0 3 0 05967e395045e157176ce7527a53afad
++       Um `Teletype` é o valor que o interpolador `e"…"` produz: o seu texto `#plain` e, para cada
++       carácter, uma `StyleWord` de 64 bits que compacta cor de frente, cor de fundo e onze
++       flags de atributo, guardadas de forma densa (uma palavra por carácter) ou como sequências
+
+@ 0 1 0 166877b922311a141122eda9c8e954fa
++       puro é exatamente o que o terminal mostrará e o seu comprimento é a largura que ele ocupa.
+
+@ 0 1 0 09813e449de0c2761a40619791f13ba8
++       `Out.println`, por meio do `Termcap` que o `Stdio` no âmbito informa.
+
+@ 0 1 0 14689f26747e66a013e1f4a8b5b4628f
++       Um `Teletype` é `Textual` (`.textual`), então o vocabulário de gossamer aplica-se com o
+
+@ 0 1 0 1731bbb93d666391045bed3d1a3ca456
++       resto. Dois teletypes concatenam-se com `+` ou `#append`, uma `List[Teletype]` junta-se
+
+@ 0 1 0 14aaaa65aa90868c020ff5f651ce59f6
++       por carácter, a menos que o texto tenha pelo menos o dobro do comprimento do seu número
+
+@ 0 1 0 1b83cecefcabea7819301f94780df7df
++       próprio gossamer para valores textuais quando `.textual` está no âmbito; ambos equivalem
+
+@ 0 1 0 19b583df88ccbb4f14c6af090de7f911
++   entry .measurable   a largura de exibição de um teletype é a largura do seu texto puro
+
+@ 0 2 0 1589b48d7244ba5f0186c69fda6659e7
++       mede o mesmo que o seu `#plain`.
++   entry .reversible   `teletype.reverse`, mantendo o estilo de cada carácter
+
+@ 0 1 0 0cd5af036573bce4092b2a4a0fa4c7b8
++   entry .traversable   permite que as formas com predicado de `keep` e `skip` percorram um teletype carácter a carácter
+
+@ 0 1 0 1939c4923abacfa10a66f06d77aad0bf
++       a sua fronteira por travessia e reconstrói por `segment`, de modo que o estilo sobrevive.
+
+@ 0 4 0 1f75f81d88ae12ee0e8c686fb0bc3980
++       Cada extensão de gossamer sobre valores textuais aplica-se a um teletype por meio desta
++       instância. O seu membro de tipo `Show` é `Teletypeable`, então um valor substituído num
++       teletype por uma operação textual genérica é mostrado por meio do seu `Teletypeable`, e
++       não do seu `Showable`. `map` sobre os caracteres mantém cada palavra de estilo no lugar,
+
+@ 0 2 0 10a8cecfcaac28ee022e09b911675ec5
++   entry .empty   o teletype vazio: sem texto, com o estilo final predefinido
++   entry .joinable   `parts.join`: muitos teletypes concatenados, numa árvore balanceada em vez de um fold à esquerda
+
+@ 0 1 0 0fe7173d46211eff1effa1a58cc6b7ae
++   entry .printable   o given `Printable`: `Out.println(teletype)` renderiza-o por meio do `Termcap` do `Stdio`
+
+@ 0 2 0 1d03e523867f167a19274a2382d96e47
++       emitidas dependem do terminal que a saída padrão de facto é.
++   entry .cuttable   `teletype.cut(delimiter)`: divide num texto, cada pedaço mantendo os seus estilos
+
+@ 0 1 0 11848f4bb1a252b112ddcef21fba3f2f
++   entry .comparable   os teletypes ordenam-se pelo seu texto puro, sob a `Collation` no âmbito
+
+@ 0 2 0 005652f1ba4f5099139dfeccbbba180b
++   entry .styled   `Teletype.styled(value)(transform)`: um valor `Showable` num único estilo uniforme
++       Mostra o valor, depois aplica `transform` ao `TextStyle` predefinido e dá a cada carácter o
+
+@ 0 2 0 1969eeeb4926f24109af8b5ae95465d1
++       contrário, os estilos das sequências com as suas posições iniciais. É para código que
++       constrói um teletype a partir do seu próprio array de estilos e quer a representação que
+
+@ 0 1 0 06a2c7c7c3001222091fabcea13b5682
++   entry .Builder   acumula teletypes, textos e caracteres num único `Teletype`
+
+@ 0 1 0 1607c23181e2b0c217158af93968cd9e
++         inserções são deslocados para as suas novas posições à medida que os pedaços são
+
+@ 0 1 0 0bd554f93e63f010000aa716bff25211
++   entry #styles   as palavras de estilo: uma por carácter mais uma final, ou uma por sequência
+
+@ 0 1 0 111c61bf18da9ff91ab58968b2ab16a1
++       (o estilo vigente depois do último carácter); na forma esparsa, tem uma entrada por
+
+@ 0 1 0 1d8eb3d1fc87559d1ef14084e7fd9c0e
++   entry #hyperlinks   os hyperlinks OSC 8, pela posição do carácter em que cada um se abre
+
+@ 0 1 0 170abafe9bdcb7740c3ffa94819ffa8b
++   entry #insertions   sequências de escape cruas a emitir antes do carácter em cada posição
+
+@ 0 1 0 134e0bab4579a801194b457e7dcb6b19
++       literalmente por `#render` num terminal com suporte a ANSI.
+
+@ 0 3 0 069529dd85eb9e560402f5f13c3da4af
++       a fronteira seguinte ou até ao fim do texto. `#isDense` diz se isto está vazio.
++   entry #isDense   se os estilos são guardados um por carácter, e não como sequências
++   entry #styleAt   a palavra de estilo do carácter numa posição, ou o estilo final no comprimento
+
+@ 0 1 0 1914d7c34685a4c4136d70c1c43d6bb9
++       carácter em `p`, encontrada por busca binária nas sequências na forma esparsa, ou o
+
+@ 0 2 0 0635af46b35d03981d1bca91a585b651
++       testa se o primeiro carácter está em negrito.
++   entry #trailingStyle   o estilo vigente depois do último carácter
+
+@ 0 1 0 04313b6fbe063fec11b1847e39401dbd
++       `e"$Bold(abc)def"` é `0L`, o predefinido, já que o trecho em negrito se fechou.
+
+@ 0 2 0 0242803c6b2f10e718990353720c8e84
++       `#append` usa-o para fundir dois teletypes de formas diferentes.
++   entry #explicit   a renderização true-color com cada carácter de escape escrito como `\e`, para inspeção
+
+@ 0 1 0 1a9776f8a8707b010b65168f75a75418
++       xterm true-color, com o carácter de controlo substituído pelos dois caracteres `\` e
+
+@ 0 2 0 18a438df04e5a06a0350dfc81c2236c1
++       vazio devolve o recetor inalterado. `+` é o mesmo, por meio de `.add`.
++   entry #dropChars   o teletype sem os seus primeiros `n` caracteres, ou sem os últimos com `Rtl`
+
+@ 0 1 0 07b7c4cb60856aa304651e50e1190a07
++       estilos, hyperlinks e inserções dos caracteres mantidos movidos para as suas novas posições.
+
+@ 0 1 0 0fd7ef99eff6d33a075811ba4942096b
++       positiva dá o recetor.
+
+@ 0 1 0 17afbcc5c74578de0f462ffb45acd892
++       resultado é o predefinido. Tomar pelo menos o comprimento dá o recetor.
+
+@ 0 2 0 00647c2cdfc8f38c15f4aca946de7b84
++       como a mais próxima do cubo de 256 cores (`38;5;n`) caso contrário; hyperlinks tornam-se
++       sequências OSC 8 e inserções são emitidas literalmente nas suas posições. O estilo final
+
+@ 0 1 0 0b837d815d4f6b5c198b84c31396a309
++ entry .e   o interpolador `e"…"`: texto estilizado como um `Teletype`, com os seus delimitadores verificados durante a compilação
+
+@ 0 1 0 0112efc4a23295531743c96ddc1b78ef
++     encontrado para o seu tipo:
+
+@ 0 1 0 0a348792579bde8f065487a40574926e
++       trecho até ao delimitador de fechamento correspondente, e caso contrário aplica-se ao
+
+@ 0 1 0 059abcaeaf619b6d1fecfb16641ff93e
++     Os trechos aninham-se e restauram-se: cada substituição de marcação transforma o
+
+@ 0 1 0 060899ca263139b4045a86e8355a774d
++     Duas barras invertidas imediatamente antes de uma substituição de marcação cancelam-na: em
+
+@ 0 1 0 0b478194e35ffe5f0e09dc47fb80037d
++     `TextStyle` vigente. Num `Termcap` simples, não renderiza nada.
+
+@ 0 1 0 1402d8be23cef88511aa398fe320b0ee
++     Os caracteres continuam em `Teletype#plain` e continuam a ocupar as suas células; um
+
+@ 0 1 0 062c2b7d1b339c7b0845315ff97bbc57
++       `Fg(Chroma(255, 0, 0))` são o mesmo. A sua instância de `Stylize` (`Ansi.fg`) define a cor
+
+@ 0 1 0 09368301f478164704b2ff966dc22ace
++       `Chromatic`. A sua instância de `Stylize` (`Ansi.bg`) define a cor de fundo do estilo
+
+@ 0 1 0 0987d8750bfced291825182f33b7788e
++       se lê melhor sobre ela, que é como `Ribbon` colore os seus rótulos.
+
+@ 0 1 0 030d41c9a035ff390a998d6f2a4a04d5
++ entry .TextStyle   o estilo de um carácter: as suas cores e onze flags de atributo, como um registo
+
+@ 0 2 0 0df1cf7896f500451acddc81a8aaf6bd
++       O registo que uma transformação `Stylize` edita. Cada campo tem um valor predefinido — cores
++       `Unset` e flags `false` — então uma transformação escreve-se com `copy`:
+
+@ 0 1 0 09f53584b4a353ca1535074083f36a71
++       pilha destes enquanto analisa, um empilhado por trecho aberto, e compacta cada um numa
+
+@ 0 3 0 02cea8e56f3b341b188a449dfa14a350
++   entry .esc   o carácter de escape, `'\u001b'`
++   entry #fg   a cor de frente, ou `Unset` para a predefinição do terminal
++   entry #bg   a cor de fundo, ou `Unset` para a predefinição do terminal
+
+@ 0 1 0 1ab0454d8dde4cbb155ae45ec91e86b6
++   entry #styleWord   o estilo compactado num `Long`, tal como `Teletype#styles` o guarda
+
+@ 0 1 0 14f583d0224434cc0a5dae25032f4a64
++       `TextStyle().styleWord` é `0L`, o predefinido.
+
+@ 0 1 0 13a986cf51efbddc058aa65faa69f620
++       estilizado. Uma instância escreve-se com `Stylize(lambda)`, onde a lambda leva o
+
+@ 0 1 0 0c426bbb3261fca8079eadb03094bf57
++       de um `Fg`. As instâncias para os onze marcadores, `Fg`, `Bg`, cada cor `Chromatic` e
+
+@ 0 1 0 0a1e5a447978ca830b249f9fbcb22b81
++       abre, e o seu resultado estiliza os caracteres do trecho.
+
+@ 0 2 0 16938999d621a40211f9c306108ddc8a
++       texto após o carácter de escape que liga alguma coisa, e o texto que a desliga de novo
++       (vazio por omissão). Substituído em `e"…"` antes de um delimitador, a sequência `on` é
+
+@ 0 1 0 1d15e114d151e99109ba7b9cb108ecc9
++       literalmente por `Teletype#render` num terminal com suporte a ANSI e descartadas num
+
+@ 0 4 0 026307bf30fcba5104218148c18f712d
++   entry .apply   `Escape(code, reset)`: um par de escape a partir do texto após cada carácter de escape
++       `code` é inserido onde o trecho se abre e `reset`, cujo valor predefinido é `Unset` (nenhuma
++       sequência), onde ele se fecha; ambos escrevem-se sem o carácter de escape inicial, que
++       o parser de `e"…"` acrescenta ao registar a inserção.
+
+@ 0 1 0 07078fc896752fff00c1891c542c7900
++       Substituído antes de um delimitador, o trecho torna-se um link clicável nos terminais
+
+@ 0 1 0 07f7a737436496da1ae283948d9bde13
++ entry .Ansi   a maquinaria por trás de `e"…"`: as instâncias de `Stylize`, o estado do parser e o seu runtime
+
+@ 0 1 0 15f0b905f602dc9f0c4ef6596de93fe6
++       `Ansi` contém tudo aquilo de que o interpolador `e"…"` é feito. O seu objeto companheiro
+
+@ 0 1 0 1534c1d6a546a7af04b306e796790bd8
++       `Ansi.strip(text)` remove de um texto cada sequência de escape ANSI; `unstyled` (em
+
+@ 0 1 0 07840d3ba034ee051fa5658c942fca75
++   entry .strip   o texto com cada sequência de escape ANSI removida
+
+@ 0 1 0 01463649cf8fb29214cde6ba83f3b154
++   entry .hyperlink   a substituição para `Hyperlink`: o trecho torna-se um link OSC 8
+
+@ 0 2 0 11ee454e705dd7d31f283e6edcbbebc1
++       acrescentado com o seu estilo combinado sob o estilo vigente; `Markup(transform: Transform)`
++       é um valor `Stylize`, pendente até que o próximo carácter decida se ele abre um trecho;
+
+@ 0 2 0 1eca640d1562232b0606d3c4ec2dd845
++       `Escape(on, off)`. O próximo carácter resolve-o — um delimitador de abertura empilha um
++       frame, uma barra invertida cancela-o, e qualquer outra coisa aplica-o ao resto do trecho
+
+@ 0 1 0 0c971315aed31c400ed52722862111f4
++         `Runtime.parse` e `Runtime.insert`, e transformado num `Teletype` por
+
+@ 0 1 0 138e9978aa8ec66c16ebb15b34ce8c43
++     entry #styles   a palavra de estilo de cada carácter até agora
+
+@ 0 1 0 11f4f71fd8458ce506eb0e7d76241462
++     entry #last   a substituição que aguarda o seu delimitador, se houver
+
+@ 0 5 0 177222a8be0fe076166193396a48bca9
++     entry #currentStyle   o estilo que o próximo carácter receberá
++     entry #linkArmed   se o próximo carácter abre ou fecha um hyperlink
++     entry #appendChar   acrescenta um carácter no estilo atual
++     entry #appendChars   acrescenta texto, cada carácter no estilo atual
++     entry #appendTeletype   acrescenta um teletype, com o estilo próprio de cada carácter combinado sob o atual
+
+@ 0 2 0 066a60bd1d63fb1d192d07a23dec577e
++         deslocados para as suas novas posições.
++     entry #addInsertion   regista uma sequência de escape crua a emitir antes do carácter numa posição
+
+@ 0 1 0 136820477a7e31420211a2377b55d2fe
++     entry #pushEscapeFrame   abre um trecho de escape cru, inserindo a sua sequência `on`
+
+@ 0 1 0 12ccb8a392bd876e090d8274ae891305
++   entry .Runtime   o parser: entrega partes literais e substituições a um `State`, e completa-o
+
+@ 0 1 0 10774b82cc8bcd500f20ec54014b8674
++         Cada uma recebe o `State`, modifica-o e devolve-o, de modo que as chamadas se
+
+@ 0 1 0 141c6e01af3dd13a1a51e683fec39857
++         Resolve qualquer substituição pendente com o primeiro carácter da parte (um
+
+@ 0 1 0 03f57d90dc9c3c661793e5433eef1001
++         escapes de texto (`\n`, `\t`, `\u…`) descodificados. Um escape inválido lança
+
+@ 0 1 0 1aae249b6f890d351ad4c4e9f7953ea5
++         Um `TextInput` é acrescentado de imediato; `Markup`, `Escape` e `Hyperlink` tornam-se a
+
+@ 0 1 0 1f30b5bca18c8b3d13d85a3919712e5e
++       Não é para uso direto: `Ansi` estende-o para que `Ansi.teletype`, a substituição que
+
+@ 0 1 0 0cf707e24a6fae921311d6ed87975502
++       seu `Teletypeable`, se tiver um, e do seu `Showable` caso contrário.
+
+@ 0 1 0 17fe0e8b95c5bea61b09a3728c29e883
++     entry #embed   envolve um valor como `Ansi.Input.TextInput` da sua renderização `Teletype`
+
+@ 0 2 0 1ee0dd0d2356d1f40cd7fd6b0011205f
++       Herdado por `Ansi`, de modo que se resolve como `Ansi.teletype` a partir do âmbito
++       implícito sem import, abaixo de cada substituição de marcação.
+
+@ 0 4 0 1ec74bd69cb20f410e066f42fdd738bf
++       `Teletype`, `Text`, uma `Message` (as suas citações aninhadas em itálico amarelo), um
++       `Option`, um `Double` (em amarelo, por meio do `Decimalizer` no âmbito), um `Error` (a sua
++       mensagem) e um `Throwable` (o nome simples da sua classe, em vermelho), e cada valor
++       `Showable` recai na sua renderização simples; um tipo com uma instância de `Colorable` se
+
+@ 0 1 0 06139ad4ea67e78602e6b157413605b6
++       para mostrar um valor substituído, então dar uma instância a um tipo estiliza-o onde quer
+
+@ 0 3 0 1cb497d3d137e7fe02a281290719f1db
++   entry .teletype   um `Teletype` é a sua própria renderização
++   entry .text   um `Text` renderiza-se sem estilo
++   entry .message   uma `Message` renderiza-se com as suas partes citadas em itálico amarelo, e as citações aninhadas também em negrito
+
+@ 0 2 0 02640150dba19dc4112b2dcdf7626446
++   entry .option   um `Option` renderiza o seu valor, ou o texto `empty`
++   entry .colorable   um valor com instâncias de `Showable` e de `Colorable` renderiza-se na sua cor
+
+@ 0 3 0 0196ce2c0bf81c3318dd7d7461fb2d6a
++   entry .error   um `Error` renderiza-se como a sua `Message`
++   entry .double   um `Double` renderiza-se em amarelo, formatado pelo `Decimalizer` no âmbito
++   entry .throwable   um `Throwable` renderiza-se como o nome simples da sua classe, em vermelho
+
+@ 0 1 0 04634caa51792af31a10f19d2b63c1ef
++       Não é para uso direto: o objeto companheiro de `Teletypeable` estende-o para que
+
+@ 0 1 0 1fab357dfe5f00a91a888b6d4e7ae4e5
++   entry #showable   cada valor `Showable` renderiza-se sem estilo, como `Teletype(value.show)`
+
+@ 0 1 0 157903e6289546da0808ead489c2a87c
++ entry .teletype   `value.teletype`: um valor renderizado como `Teletype` por meio da sua instância de `Teletypeable`
+
+@ 0 1 0 06bd78914ba342fe0ea6e81053adf84f
++     valor com uma instância de `Colorable` na sua cor.
+
+@ 0 2 0 177ab4571938146b06a5e7ee4a47662f
++       Um tipo com uma instância de `Colorable` renderiza-se por meio de
++       `Teletypeable.colorable` como o seu texto `show` na cor que `#color` dá, sem um
+
+@ 0 2 0 182e2fc38dceef971b96d5d52ddc7a58
++       grafema com a palavra de estilo que o estiliza: o estilo predefinido para `Text`, `Ascii` e
++       `Writing` e, para um `Teletype`, o estilo do primeiro carácter do grafema, de modo que a
+
+@ 0 5 0 0761a41018b3d0c30cccfdaea8546208
++   entry .text   `Text` imprime uma célula por grafema, no estilo predefinido
++   entry .writing   um `Writing` do hieroglyph imprime os seus grafemas no estilo predefinido
++   entry .ascii   um texto `Ascii` imprime uma célula por carácter, no estilo predefinido
++   entry .teletype   um `Teletype` imprime cada grafema com o estilo do seu primeiro carácter
++   entry #cells   chama uma função para cada célula de grafema do conteúdo, com a sua palavra de estilo
+
+@ 0 1 0 1d12f0e91ddd9cf7164e03f556b8ffc9
++       último segmento aponta para o fundo predefinido do terminal.
+
+@ 0 1 0 006fadd9fbd80ad711accafcce270072
++ entry .escapes   as sequências SGR brutas do terminal de dezasseis cores, como pares `Escape`
+
+@ 0 1 0 0a21308f2a78791b10d6156ac7ba662e
++       (`escapes.foreground.Red` é o que quer que o tema do utilizador torne vermelho) em vez de um
+
+@ 0 1 0 0b296fcb34ee15b3021e955245d2b0b4
++   entry .foreground   as dezasseis cores de primeiro plano, SGR 30–37 e 90–97, cada uma restaurada por SGR 39
+
+@ 0 1 0 10250d77f1a403e41c217f611809154e
++         predefinido.
+
+@ 0 2 0 1fbc1211391b605e1718d17e259b6022
++     entry .BrightWhite   SGR 97, embora a sua restauração seja `[49m` (o fundo predefinido) em vez de `[39m`
++   entry .background   as dezasseis cores de fundo, SGR 40–47 e 100–107, cada uma restaurada por SGR 49
+
+@ 0 1 0 13679ec865adaba218f1bc3693bad739
++         fecha com `[49m`, o fundo predefinido.
+
+@ 0 2 0 1c1c9e6c789fdefb029daac1040ce4f0
++   entry .Reset   SGR 0: cada atributo e cada cor de volta à predefinição
++   entry .EraseLine   `[0K`: apaga do cursor até ao fim da linha
+
+@ 0 1 0 0c07577b4a0a001f0ff474239c184801
++   entry .link   texto envolto num hyperlink OSC 8, como `Text` bruto
+
+@ 0 2 0 0dfb63f020cac61e1def757084e6943b
++       e devolve o texto com as sequências de link ao redor, já renderizado. Para um link dentro
++       de um `Teletype`, use `Hyperlink`, que permanece um valor até à renderização.
+
+@ 0 1 0 09a5b636f8f54f8b090ad69a28a3e7cd
++ entry .csi   as sequências de controlo ANSI — movimento do cursor, apagamento, rolagem, SGR — escritas como `Text`
+
+@ 0 1 0 01f132e4e5b27c2708b00dcc05a23ec3
++       pelo seu mnemónico ECMA-48: `csi.cuu(3)` move o cursor três linhas para cima, `csi.el()`
+
+@ 0 2 0 1347831f5baab7f704a84cfa5ad43cf2
++       simples contendo os caracteres de controlo, para ser escrito diretamente num terminal;
++       um `Teletype` renderiza o seu próprio estilo e não precisa deles. O conjunto de fontes
+
+@ 0 1 0 1f7e9b8aa800fb760f6e08d2ecc4bed7
++       Um parâmetro de contagem é `Optional`: `Unset` (o valor predefinido) omite-o, o que o terminal lê
+
+@ 0 1 0 018a435a0075d02103daa44c45ecc671
++   entry .esc   o carácter de escape, como texto: `\e`
+
+@ 0 2 0 019e979e7a462e0a0b8af3ad18e48d09
++   entry .pattern   uma regex que casa com uma sequência de controlo: `\e[`, parâmetros e uma letra final
++       Cada sequência CSI, não apenas SGR, de modo que movimento do cursor e apagamento também
+
+@ 0 3 0 102b328d51dfa831188d61159d94a166
++   entry .cup   cursor para a linha `n`, coluna `m` (CUP, `H`); ambos têm `1` como valor predefinido
++   entry .ed   apagar no ecrã (ED, `J`): `0` até ao fim, `1` até ao início, `2` tudo, `3` também o scrollback
++   entry .el   apagar na linha (EL, `K`): `0` até ao fim da linha, `1` até ao seu início, `2` a linha inteira
+
+@ 0 2 0 0924e3a450016ffd0976d085eb52f1f9
++   entry .scp   guarda a posição do cursor (SCP, `s`)
++   entry .rcp   restaura a posição guardada do cursor (RCP, `u`)
+
+@ 0 1 0 16dc81898b0d3f730ba4a8d0ff1e4d84
++   entry .dectcem   mostra (`true`) ou oculta (`false`, o valor predefinido) o cursor: `\e[?25h` ou `\e[?25l`
+
+@ 0 1 0 121b1b0a062c0333048b54c458466336
++ entry .unstyled   `text.unstyled`: o texto com todas as sequências de controlo ANSI removidas
+
+@ 0 1 0 0c31b93648700f6101885373652e1264
++     apagamento de linha emitido num stream capturado desaparece junto com o estilo. É a
+
+@ 0 1 0 1d4b102e277d56bc1700a9b7ee2f1b07
++       `Message` com as suas citações estilizadas.
+
+@ 0 1 0 003ff8acfe542141021f6dfbadf4b5f8
++       itálico num terminal, e imprime sem estilo onde o `Termcap` não tem ANSI.
+
+@ 0 1 0 1affe4d7484c3f81041c9ba5f8c0e87e
++ entry .writables   streams de registos `Teletype` escritos na saída padrão e na saída de erro, importados por nome
+
+@ 0 1 0 1b05c34773071bf409c6c6453c3066f2
++       `Array[Teletype]`), e cada registo é impresso por `Out.print` ou `Err.print` à medida
+
+@ 0 2 0 0a154670be00a3ae0bc462a84922eeea
++   entry .outTeletypeWritable   `Out` é `Writable` por registos teletype, cada um impresso à medida que chega; precisa de um `Stdio`
++   entry .errTeletypeWritable   `Err` é `Writable` por registos teletype, cada um impresso à medida que chega; precisa de um `Stdio`
+
+@ 0 1 0 1763a158fac8ab171ac766c5e3b05c79
++ entry .StyleWord   o estilo de um carácter compactado num `Long`: duas cores de 24 bits e doze bits de flag
+
+@ 0 1 0 1ddf3c11dc1ca59e007d5234530e37ca
++     `StyleWord(raw)` embrulha um `Long`, e `TextStyle#styleWord` compacta um registo numa
+
+@ 0 1 0 068cc4fa821c97f50f8116b97b69ec38
++     extensão leem-na: `raw`, `fgRgb`, `bgRgb`, `hasFg`, `hasBg`, `isBold`, `isFaint`,
+
+@ 0 1 0 08705afa2db33c0f01d61697c42e1571
++     `isReverse`, `isConceal`, `isStrike`, `isOverline` e `hasHyperlinkChange`; e editam-na:
+
+@ 0 1 0 16e5c72e18a022060643946190d2a21d
++     Acedido como `escapade.StyleWord`: não está entre as exportações do módulo guarda-chuva.
+
+@ 0 1 0 0a78badcdcf0289c13acc9679393ab06
++ entry .CharSpan   um intervalo semiaberto de posições de caracteres compactado num `Long`
+
+@ 0 1 0 06ecadac7139dc84112bf531f3f88813
++     `CharSpan(start, end)` compacta os dois `Int`s num único `Long`, ordenado de modo que os
+
+@ 0 2 0 00e1b1adb116c1240c1088d3fe60e6a8
++     trecho vazio em `Int.MaxValue`. As extensões `start`, `end` e `nil` leem-no, e
++     `trimLeft(n)`, `takeLeft(n)` e `shift(n)` cortam-no ou deslocam-no, cada uma devolvendo
+
+@ 0 1 0 0fd05d414a02e946155b606d95596b75
++       as suas páginas lá trazem a descrição completa.
+
+@ 0 2 0 0d956032c3554ce016c7613c78f1e786
++       substituição de marcação é consumido e a marcação, saltada.
++   entry .CharSpan   um intervalo semiaberto de posições num `Long`; veja `escapade.CharSpan`
+
+@ 0 1 0 1afd410454a03db7158e6dbc3b72ffe8
++     entry .comparable   os trechos ordenam-se como os seus `Long`s compactados: pelo início, depois pelo fim mais tardio primeiro
+
+@ 0 1 0 183cbfbea566ae571f99d568cf4cf3d2
++         seguinte para o seu valor; as cores são `Interval`s de 24 bits, cada um precedido pelo
+
+@ 0 1 0 0fa2f32a4da68c5609b1ffb0c206c8a4
++     entry .Changes   cada bit que diz que um estilo define algo
+
+@ 0 1 0 0cca658963cbec401c696a521cdb6ddd
++   entry .StyleWord   o estilo de um carácter compactado num `Long`; veja `escapade.StyleWord`
+
+@ 0 1 0 1823e0e65d4c194f17d33f261be5dfbd
++         O tipo opaco, as suas constantes de máscara de bits, `Default`, o given `classTag`,
+
+@ 0 1 0 0a5b67b57ad582f9197bf918f89d6a41
++     entry .HyperlinkChange   bit 61: um hyperlink abre ou fecha neste carácter
+
+@ 0 1 0 1353ffb001b53c0e18be6e44715b0373
++         `;` num único `\e[…m`. Nada é escrito quando os dois são iguais.
+
+@ 0 1 0 182275d2a245cbaf177081a360b9f527
++ entry .Teletype2   uma representação anterior de texto estilizado: texto simples e um `AnsiStyle` por carácter
+
+@ 0 1 0 1361d6fb33e9e8bc1c2a0d9b7787aeca
++       meio de um `Ansi.Escapes` no âmbito. É um membro de nível superior do pacote `escapade`,
+
+@ 0 2 0 16c9910c84a02d1214066a8c209bd77d
++   entry #ansi   o conjunto de mudanças de estilo de cada carácter
++   entry #render   o texto com sequências de escape, escritas pelo `Ansi.Escapes` no âmbito

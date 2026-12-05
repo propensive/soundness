@@ -1,0 +1,221 @@
+jiku 2 language
+
+@ 0 1 0 05b8a50cd073f12f18cd6fc3ea1f6854
++ info   acesso com âmbito a recursos: `open`, `create`, `archive` e `session`, com os modos levados como concessões no tipo do handle
+
+@ 0 2 0 182d6f85715ab64e08870947e51f970c
++     distinto, **com âmbito**. Um ficheiro é aberto para streaming, um diretório como raiz
++     confinada, um repositório Git para ler as suas refs, uma URL para uma sessão de pedidos; em
+
+@ 0 1 0 0519123ecb3e001103222f5f85f5eccc
++       `Mode` (`Read`, `Write`, `Exclusive` e as suas combinações com `&`) cujas `Grant`s são
+
+@ 0 2 0 14745680c6b503f50ff9e20ff1c4b99c
++       compondo-o num âmbito que é efetivado quando o bloco termina;
++     - `archive[Form](flags*)`, por meio de `Archivable`: reunir o conteúdo de algo num valor
+
+@ 0 1 0 007a1ff977d914b00d92ed868cf64186
++     - `session`, por meio de `Sessional`: uma interação ativa — uma ligação, um compilador
+
+@ 0 2 0 1f6d722aabe4b02f1b552b63cb968e67
++     da própria instância, então são específicas daquilo que está a ser aberto, e uma flag
++     irrelevante não passa na verificação de tipos. Toda a instância é escrita no estilo
+
+@ 0 2 0 082c7990b17bc9ab1199b7d30d7b421c
++     Aperture depende apenas de `prepositional`, então fica abaixo de toda a biblioteca que fornece
++     instâncias: galilei (ficheiros, diretórios, espaço temporário), octogenarian (`Git.Repo`,
+
+@ 0 1 0 1ca8e1053fbb5a8c0c5b2eff52d17640
++ entry .Openable   uma classe de tipos para alvos que podem ser abertos numa forma, emprestando um handle com concessões a um bloco
+
+@ 0 1 0 044078acf31b08fd18b6513dd820fa65
++       Os utilizadores chamam-no pela extensão `open`, nunca diretamente:
+
+@ 0 2 0 04026818cc1a25a215a190856a3d71f2
++       As instâncias devem ser classes nomeadas, e não instâncias anónimas
++       `given … = new Openable:`: uma subclasse anónima renova o tipo de capability do handle no
+
+@ 0 1 0 1ed39f12abc373fd0a49bd1d33a1de4b
++   entry #open   abre um alvo num modo, com flags, e executa um bloco com o handle com concessões
+
+@ 0 3 0 0b8d4617f7c6ae8e145b1ec2c1ad2cb0
++       recebe o handle `(Result & Granting[grants])^` como parâmetro contextual, e o seu resultado
++       é devolvido depois de a instância fechar o que tiver aberto. Chamado por `Opener#apply`;
++       o código do utilizador escreve `value.open[Form](mode, flags*)` em vez disso.
+
+@ 0 1 0 02b818e3108534cc191dcde826649cf1
++       `Opener`; o seu `#apply` sobrecarregado recebe então os argumentos. As duas etapas são
+
+@ 0 1 0 0daedfe917b563eb07c0a80c4cd488e3
++   entry #apply   abre o alvo, somente para leitura por omissão ou no modo dado, e executa o bloco
+
+@ 0 1 0 1e36d9c0589b0a1e03c5e98cc95863cd
++ entry .open   abre um valor numa forma: `path.open[File](Read & Write) { handle ?=> … }`
+
+@ 0 1 0 0f71390a6df3a2210fbc58670712bc6f
++       indicada. Ela devolve um `Opener`, cujo `apply` recebe um `Mode` opcional (a predefinição é
+
+@ 0 1 0 11901d84a9188afe077d162e0e7e929c
++       O modo escolhido decide o tipo do handle e, portanto, quais das suas operações compilam:
+
+@ 0 1 0 0074cd0bd8a3983c0667a419c0765b89
++       Um `Mode` é uma escolha de concessões no nível dos termos, levada como o seu membro de tipo
+
+@ 0 1 0 0472245c4632d63e1d64a7cf8d814a58
++       do bloco. Os modos atómicos são `Read`, `Write` e `Exclusive` (e as bibliotecas
+
+@ 0 3 0 199332ee14fbd01a09a3e4151b627df5
++       atómicos a partir do qual foi construído, e é assim que uma instância de `Openable`
++       traduz um modo em flags do sistema operativo. Os modos atómicos são valores globais
++       comparados por referência, então uma biblioteca que define um novo torna-o um
+
+@ 0 2 0 15eefbebfc0ee7c60753341056357f0f
++   entry #atoms   os modos atómicos a partir dos quais este modo foi composto
++       Os átomos de um modo atómico são apenas ele mesmo; `Read & Write` tem `Set(Read, Write)`.
+
+@ 0 2 0 0369f74bc5e6908b1e14e9d8d0ea9d06
++       como abrir o seu alvo.
++   entry #&   combina dois modos: a união dos seus átomos, a interseção das suas concessões
+
+@ 0 1 0 15d8af3d4a71b7680171347698b503e9
++       e, em efeito, indiferente à ordem, já que tanto as concessões como os átomos são
+
+@ 0 1 0 0d723a6ab6099a760c508c4a5c4deead
++       é `Busy` e, para um ficheiro, também obtém um lock do sistema operativo.
+
+@ 0 1 0 0ccf993e1cb6117616ca9544d2a74bb8
++ entry .Granting   misturado a um handle para anexar as concessões que o seu modo selecionou
+
+@ 0 1 0 0124e930346b383a142da9f5aac6bd6a
++     `(Handle & Granting[Grant.Read])^` aplica-se a ele.
+
+@ 0 2 0 08ad9f62bdc81d5306dc3bfdefd5ac55
++     Ele lê-se naturalmente em assinaturas, `mode: Mode granting grants`, e é o tipo dos modos
++     atómicos: `Read` é um `Mode granting Grant.Read`.
+
+@ 0 2 0 006f52e93cc9ecc7066a70705630daee
++ entry .Read   o modo que concede leitura: a predefinição para `open`
++     Um `Mode granting Grant.Read`. `value.open[Form]()` sem modo usa-o; passe-o
+
+@ 0 1 0 0628e28b71933d7e159b088c7890e0f0
++     `Read & Write` para obter um handle que tanto lê como escreve.
+
+@ 0 3 0 1041d94f9e6275d011fc2d44fd02882b
++     abertura sobreposta enquanto dura o âmbito exclusivo falha, em qualquer ordem; galilei
++     informa-a como um `Io.Error` cujo motivo é `Busy` e, para um ficheiro, também obtém um lock
++     do sistema operativo, para que a exclusividade valha contra outros processos.
+
+@ 0 1 0 06d128a20205e0a61e9f50640a80cdce
++ entry .Creatable   uma classe de tipos para alvos que podem ser trazidos à existência, vazios ou compostos num âmbito
+
+@ 0 1 0 1956df16746a343d0c42750c3db59c61
++       A contraparte de `Openable`, para criar em vez de aceder. Uma instância é escrita
+
+@ 0 3 0 0e8eee79b63c063c14066fddac4eac66
++       - **instanciação**, `path.create[Directory]()`: o artefacto passa a existir, vazio, sem
++         âmbito, e o alvo é devolvido;
++       - **composição com âmbito**, `path.create[Tar]() { tar ?=> … }`: o artefacto é criado e
+
+@ 0 1 0 0fa202457ef1d5a300af39244875a59b
++         desde o nascimento, já que um artefacto recém-nascido pertence incondicionalmente a
+
+@ 0 2 0 122bd263920ce75f1d49f3662556a680
++       Uma exceção que escapa de um âmbito de composição não deixa nada para trás: as
++       instâncias garantem isso preparando o resultado num irmão temporário e movendo-o para
+
+@ 0 1 0 119fc5713943091c040ecc9091942b03
++       Não há `Mode`: o que um âmbito de criação pode fazer não é escolha de quem chama, e as
+
+@ 0 2 0 151d7582915ffaa71441e9153010a530
++       substituição nunca é a predefinição. Isso difere de *abrir* para escrita uma entidade
++       possivelmente ausente (`OpenFlag.Create`), que acede ao que estiver lá.
+
+@ 0 2 0 1bb68a5f9e9a053c149c367ca96e8590
++   entry #make   cria o artefacto, vazio, sem âmbito
++       A predefinição executa `#create` com um bloco que não faz nada, o que serve a formas de
+
+@ 0 1 0 0327d3e6e018e81d1353b811d2671608
++       sistema operativo sobrescreve-o para criar diretamente — notadamente um FIFO, que
+
+@ 0 1 0 1aa926cd6597d0e919acd2806a818f60
++   entry #create   cria o artefacto e executa um bloco com um handle para compô-lo, efetivando em caso de sucesso
+
+@ 0 2 0 1574000f0c41afdc1f766be8a2e14411
++       parâmetro contextual; o seu resultado é devolvido depois de o artefacto ser efetivado, e uma
++       exceção vinda dele não efetiva nada. Chamado por `Creator#apply`; o código do utilizador
+
+@ 0 1 0 1894c9483919561b15e4ef3bc362455c
++ entry .Creator   o aplicador que `create[Form]` devolve, para instanciação ou para composição com âmbito
+
+@ 0 2 0 072423b2c0b6cab90f712f29e230bfe7
++       `Creator`. O seu `#apply` sobrecarregado recebe apenas as flags, para fazer um artefacto
++       vazio e devolver o alvo, ou as flags e um bloco, para compor o conteúdo do artefacto.
+
+@ 0 1 0 1f2425cd08d974a21dc0517f606e4369
++   entry #apply   cria o alvo vazio e devolve-o, ou compõe-o dentro de um bloco
+
+@ 0 1 0 0f671255217d09ff1ba0d60e3a90a9de
++       `Grants` da instância, e devolve o resultado do bloco depois de o artefacto ser efetivado.
+
+@ 0 1 0 116c16a4cc47b2fb097c5d8f19077b68
++ entry .create   cria um valor numa forma: `path.create[Directory]()`, ou `path.create[Tar]() { … }`
+
+@ 0 2 0 11d59b5b52b2dfef106eaed9a2ab0ffa
++       que devolve um `Creator`. Sem bloco, o artefacto é feito vazio e o alvo é devolvido; com
++       um bloco, o artefacto é composto por meio de um handle e efetivado quando o bloco
+
+@ 0 1 0 0e3c02654db1ae4e0fe255d5fa2a4547
++ entry .Archivable   uma classe de tipos para valores cujo conteúdo pode ser reunido num valor de arquivo
+
+@ 0 1 0 0ae7e2472d5ec60a1b9b7701236a202b
++       arquivamento para esse par (uma convenção de nomes longos, um proprietário a registar,
+
+@ 0 1 0 033c87c59c3021ea0a06feab7998c005
++       em stream, comprimido, gravado num ficheiro comum — é o próximo passo de quem chama.
+
+@ 0 2 0 1615ad90def501b018fae62d8a435b4e
++       (`Tar`, `Zip`, `Ar`) e percorrem a árvore pelo backend de sistema de ficheiros de
++       galilei, então estão no âmbito implícito sem nenhum import.
+
+@ 0 1 0 18534928da00cf3e14460f07a4f77b72
++       `Archiver#apply`; o código do utilizador escreve `value.archive[Form](flags*)`.
+
+@ 0 1 0 1ca6e12cb1cf36241fd4774e885d5fd5
++ entry .archive   arquiva um valor numa forma: `directory.archive[Tar]()` dá o tarball de uma árvore
+
+@ 0 1 0 1538bcc4c0a4801c1551a49cd34749d4
++       Uma sessão é um âmbito de interação com estado: uma ligação de rede, um compilador
+
+@ 0 2 0 1b3a5a6cf53b03490a4c51525569549e
++       escrita `target is Sessional to Handle`; o seu `#session` estabelece a sessão com o alvo,
++       empresta o handle ao bloco durante a sua execução e descarta-o quando o bloco termina,
+
+@ 0 3 0 17e3cb4f01345cea178782d46faa6765
++       stream a partir da ligação ativa — não pode ser o seu resultado; um valor independente da
++       sessão, como um que foi lido por inteiro, pode. Instâncias numa camada de transporte
++       (a de coaxial, para qualquer endpoint `Connectable`) emprestam uma ligação crua;
+
+@ 0 1 0 0b347cf8a7d8726f03b5714af223d5b0
++   entry #session   estabelece uma sessão com um alvo, executa um bloco com ela e descarta-a
+
+@ 0 1 0 1a6444bed223614a135cd7a02707d811
++       parâmetro contextual do lambda e é descartado em todos os desfechos. O código do utilizador
+
+@ 0 2 0 0e7e1a10213cd5cd03117165636a80fb
++ entry .session   abre uma sessão sobre um valor e empresta o seu handle a um bloco: `url.session { s ?=> … }`
++     Uma extensão sobre qualquer valor com uma instância de `Sessional` no âmbito. O handle —
+
+@ 0 2 0 12178c533acdb0a311ec9a2ae58ff19d
++     A extensão é um método comum, não inline, e a instância e o bloco podem partilhar
++     capabilities (um monitor, uma tática): ambos recebem os seus conjuntos de captura como
+
+@ 0 3 0 15d3ec3ad84276850aca0b060959dcd4
++       handle não possui: uma ref num repositório no qual outros processos escrevem, o tamanho
++       de um ficheiro, as entradas de um diretório. O valor é imutável e puro, mas o que ele
++       regista pode ter mudado antes de a leitura retornar. O tipo existe para que uma
+
+@ 0 1 0 0ae0cfd289e8e9341f09a0b2e02c308e
++       valor desatualizado é devolvê-lo ao handle que o produziu, ou ler o seu `#value` sabendo
+
+@ 0 1 0 18d9802ea39bf4710f032c125756483a
++       vacuous sobre `Optional`, que é importado em toda a parte, não se apodere do recetor.

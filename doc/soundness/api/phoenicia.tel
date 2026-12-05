@@ -124,7 +124,7 @@ entry .Sfnt   a font file as a value: the sfnt table container TrueType and Open
 
       A font's tables are read through `#tables`, a `Map` from `Sfnt.Table.Tag` to the table's
       `TableOffset`; tags the library does not name are dropped from it. `Sfnt.assemble` is the
-      inverse: it serialises a set of tables as a font file, which is how `Truetype#subset`
+      inverse: it serializes a set of tables as a font file, which is how `Truetype#subset`
       writes its result.
   refer phoenicia.Truetype
   refer phoenicia.Opentype
@@ -188,7 +188,7 @@ entry .Sfnt   a font file as a value: the sfnt table container TrueType and Open
           `Stat`, `Svg`, `Vdmx`, `Vorg` and `Vvar`. The companion extracts a case from its text
           (`Sfnt.Table.Otf(t"OS/2")`), with `OS/2` and `CFF ` spelled as the file spells them.
       entry .extract   the `Otf` tag for a four-character text, or `Unset`
-  entry .assemble   serialises tagged tables as a complete sfnt file, with checksums
+  entry .assemble   serializes tagged tables as a complete sfnt file, with checksums
       `Sfnt.assemble(version, tables)` takes the four-byte version (the first four bytes of a
       font: `0x00010000` for TrueType) and a list of `(tag, bytes)` pairs, and writes the
       header, a directory sorted by tag with the search fields the format requires, and the
@@ -262,7 +262,7 @@ entry .Sfnt   a font file as a value: the sfnt table container TrueType and Open
       As a `PostTable`; raises `Font.Error` with `MissingTable` if absent.
   entry #os2   the `OS/2` table: weight and width classes, typographic metrics, embedding rights
       As an `Os2Table`; raises `Font.Error` with `MissingTable` if absent.
-  entry #name   the `name` table: the font's localised names, by `Sfnt.NameId`
+  entry #name   the `name` table: the font's localized names, by `Sfnt.NameId`
       As a `NameTable`; raises `Font.Error` with `MissingTable` if absent.
   entry #fontName   the font's PostScript name, or `Unset`
       `name(Sfnt.NameId.PostScriptName)`, with any `Font.Error` absorbed: the name by which
@@ -423,7 +423,7 @@ entry .Sfnt   a font file as a value: the sfnt table container TrueType and Open
         outright, so preview-and-print and editable fonts count as embeddable.
     entry #italic   whether the selection bits mark the face as italic or oblique
         Bit 0 of `fsSelection` marks an italic face and bit 9 an oblique one; either leans.
-  entry #NameTable   the naming table: localised, per-platform strings such as the family and PostScript names
+  entry #NameTable   the naming table: localized, per-platform strings such as the family and PostScript names
     detail
         The `name` table's records, each a string for one name id on one platform, encoding and
         language. `apply` chooses the best record for a `Sfnt.NameId`: Windows US English first,
@@ -472,7 +472,7 @@ entry .Sfnt   a font file as a value: the sfnt table container TrueType and Open
     entry #GlyphEncoding   one encoding subtable: its platform, encoding, offset and parsed format
       detail
           The subtable's `format` is parsed once, on first use, into a `Format` whose `glyph`
-          does the lookup; the parse is memoised under a mutex so concurrent reads share it.
+          does the lookup; the parse is memoized under a mutex so concurrent reads share it.
       entry #platformId   the subtable's platform
       entry #encodingId   the subtable's encoding
       entry #offset   the subtable's offset within the file
@@ -939,7 +939,7 @@ entry .Medium   a medium in which text is set: the web, print, or any a renderer
       medium)` rather than `in medium`.
 
       Each renderer declares its own medium as a trait with a companion, and the companion is
-      where the provisions that medium can always honour live, in implicit scope: cataclysm's
+      where the provisions that medium can always honor live, in implicit scope: cataclysm's
       `object Web` holds the CSS generic families, facsimile's `object Print` holds PDF's
       standard fourteen fonts. A test or a renderer of its own declares one in a line:
 
@@ -988,7 +988,7 @@ entry .Typesettable   the provision of a typeface in a medium: where the font co
 
       A provision is `Locative`: made from a classpath resource (`Typesettable.embedded
       (cp"/fonts/Inter.ttf")`) it keeps the path as its `Locus`, and a `Font` made from it is
-      checked against the file as the code compiles. The whole type is then parenthesised in
+      checked against the file as the code compiles. The whole type is then parenthesized in
       a named given, since an infix chain with a literal type is not admitted in the given's
       type otherwise:
 

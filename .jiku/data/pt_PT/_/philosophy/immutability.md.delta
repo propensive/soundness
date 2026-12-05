@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 1 0 07cecb058b9d15911408a5f4cf9d890c
++ operação que o alteraria devolve em vez disso um novo valor. Isso elimina categorias inteiras de
+
+@ 0 3 0 146e8b7644c4140604ac0746e84673ce
++ valor seguro para partilhar livremente entre threads e âmbitos sem cópias defensivas. Um
++ valor imutável também é mais fácil de entender, porque o seu significado é fixado no momento em
++ que é criado e não pode ser invalidado por código executado em outro lugar.
+
+@ 0 2 0 18dd364bc5edde9310f1411dc724e11d
++ continua a ver o que via. Várias atualizações são aplicadas juntas, e as que partilham um
++ prefixo reconstroem a estrutura partilhada uma vez, e não uma vez cada:
+
+@ 0 1 0 167abd8dd94ffe5d0bac3a0329562c5b
++ ## Partilhar sem copiar
+
+@ 0 1 0 006e1701edc30f5b108d1584639997e2
++ É isso que torna segura a partilha estrutural. Uma lente reconstrói apenas a espinha
+
+@ 0 1 0 0c134e2cf4922558173b0c4a92ee8868
++ imutabilidade é, portanto, o que torna a reconstrução barata: sem ela, partilhar uma
+
+@ 0 2 0 0c6c54deabd58cd714a8ad8f1f9bbe69
++ row  um `Canvas`  pixels, no lugar  o âmbito do bloco `open` e a concessão `Write`
++ row  uma célula atómica  uma única palavra de máquina partilhada  operações indivisíveis
+
+@ 0 1 0 064a292811950a0f0f9b29025c400f40
++ âmbito que possui a sua origem, não compila. A mutação é permitida aqui porque a
+
+@ 0 2 0 07a40e424cf09a4d03dcbb11ed15caa7
++ no lugar — porque gerar uma imagem grande uma chamada de função de pixel de cada vez é a forma
++ errada para um algoritmo de desenho. A mutação tem como âmbito o bloco `open` e é restrita pela
+
+@ 0 1 0 00501b2bdccc6cf31786b15b63d6a641
++ Uma **célula atómica** é a exceção, e vale a pena nomeá-la como tal em vez de escondê-la. Um
+
+@ 0 1 0 17f30dc3974570ad15e361fbc83acdd9
++ palavra de máquina, e cada operação sobre ele é indivisível, então não há estado intermediário
+
+@ 0 1 0 18ac0baf0856930c1c08816261d93830
++ partilhada, e a que uma `var` não consegue responder:
+
+@ 0 2 0 16e695e4c91161d317a9d6cc0f7b44bb
++ Células partilhadas são uma ferramenta de baixo nível, e a coleção de bibliotecas usa-as onde
++ a concorrência é o assunto: supervisionar tarefas, acumular erros ao longo de um âmbito e os
+
+@ 0 1 0 1a4215f36cc535410efc6994fa8d3999
++ âmbito, e não tornar o próprio valor mutável.

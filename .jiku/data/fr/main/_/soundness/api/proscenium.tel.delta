@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 2 0 12a71d763af5d0cb0cb6bcdb3ce88bca
++     detail
++         Un arbre constant ne peut pas être paresseux ; le lifting force donc toute la chaîne ; il
++         ne sert qu'à une chaîne finie qu'une macro a déjà matérialisée. Il n'y a délibérément pas
++         de `FromExpr`.
+
+@ 0 1 0 0936dd0b4d3e5f9908958a1fd1901221
++ entry .boundary
++   info
++       `scala.util.boundary`, réexporté : un bloc étiqueté dont on sort avec `break`

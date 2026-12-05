@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 11 0 1f5f227c525f1aea1c6945ade592f590
++     detail
++         Un analyseur rapide ne lit pas chaque élément via le curseur : il garde sa propre copie de
++         la référence au tampon (`cells`, un véritable `byte[]` ou `char[]`), de la position de
++         lecture (`pos`) et de la fin d'écriture (`bufEnd`) dans de simples champs que le JIT garde
++         en registres, et ne se synchronise avec le curseur qu'aux points de rechargement, de
++         marque, de découpe et d'erreur. `Snapshot[medium, operand]` est ce protocole sous forme de
++         trait inline : son corps est copié dans chaque analyseur avec `operand` substitué, si bien
++         que `Snapshot[Data, Byte]` donne un champ `byte[]` et `Snapshot[Text, Char]` un champ
++         `char[]` — une spécialisation qu'un trait ordinaire ne peut pas exprimer. L'analyseur est
++         le receveur (`this` est l'analyseur), il n'a besoin d'aucune option de langage, et le
++         curseur est tenu comme un `AnyRef` neutre (`cursor0`) avec un accesseur à vue exclusive,
++         si bien qu'un analyseur mis en pool peut le repointer à chaque réinitialisation.
+
+@ 0 3 0 1a8021e5b5ee267a089d6ff7450b62d9
++   entry #rebuild   comme `hold`, en prêtant en outre deux tenures vides, pour ce qu'un bloc conserve pendant qu'il refait à neuf les octets de la valeur
++       À côté d'un fichier, les deux sont des fichiers, supprimés à la fin du bloc ; pour tout
++       le reste, elles sont sur le tas.
+
+@ 0 28 0 1a650c8ef3be6fab0d9555661adc8373
++     entry .apply   une progression de `consumed` éléments d'entrée et `produced` éléments de sortie
++     entry .consumed   combien d'éléments d'entrée l'étape a consommés
++     entry .produced   combien d'éléments de sortie l'étape a produits
++   entry .feed   pilote un duct sur une valeur entière, comme s'il s'agissait de l'unique région d'un flux
++       `Duct.feed(value, duct)` exécute `step` sur le stockage de la valeur (son stockage
++       sous-jacent directement quand le support en expose un, sinon une copie) jusqu'à ce que
++       l'entrée soit consommée, en accumulant la sortie dans le builder du support, puis appelle
++       `flush` et `close` — le pendant pour une valeur entière de `stream.viaDuct(duct)`, sans
++       endpoint, sans comptabilité de crédit et sans cycle de rechargement. Exige un `Buffering`,
++       pour la fenêtre de sortie. C'est ainsi que `compress[Gzip]` et `encode[Base64]` exécutent
++       un noyau de streaming sur une valeur déjà disponible.
++   entry #input   l'instance `Addressable` du support opérande
++   entry #output   l'instance `Addressable` du support résultat
++   entry #Transport   le type de demande aval
++   entry #Upstream   le type de demande présenté en amont
++   entry #regulation   la `Regulation` du type de demande aval
++   entry #translate   convertit la demande aval en la demande que ce duct présente en amont
++   entry #quantum   l'espace de sortie minimal dont `step` a besoin pour garantir la progression ; `1` par défaut
++       `2` pour un duct dont le plus petit atome de sortie fait deux éléments (un encodeur
++       hexadécimal, un décodeur UTF-8 qui émet une paire de substitution).
++   entry #sizing   la fenêtre de sortie qu'alloue un pilote de streaming pour ce duct ; le bloc intermédiaire par défaut
++       Un duct dont le noyau paie un coût fixe important par appel (un passage JNI) et dilate son
++       entrée (décompression) redéfinit ceci au bloc de transfert, afin que le coût fixe soit
++       amorti sur seize fois plus de sortie.
++   entry #step   transforme la plage lisible d'une région source en l'espace inscriptible d'une slate cible
++   entry #flush   émet l'état terminal après la fin de l'amont ; appelée de façon répétée jusqu'à ce qu'elle renvoie `0`
++       L'implémentation par défaut renvoie `0`. Un duct capable de retenir une sortie non livrée
++       au-delà d'une étape (un décompresseur) doit la redéfinir : le premier `0` est interprété
++       comme la fin du flux.
++   entry #close   libère les ressources du duct, une fois que le pipeline n'en a plus besoin

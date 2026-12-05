@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 132deba24d3de8281f93318b87b6a306
++       Te giveny należy nazywać: dwa anonimowe giveny różnych typów poświadczeń w jednym
++       zasięgu są syntetyzowane pod tą samą nazwą i kolidują. Poświadczenie jest kluczowane
++       wyłącznie nazwą schematu, więc dwóm specyfikacjom, które używają tej samej nazwy dla
++       różnych schematów, trzeba podać poświadczenia w osobnych zasięgach.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0c298b78c7aac4db00c02006d724140a
++ # Any colour is a style
+
+@ 0 1 0 1723a8f5f5d5390b0641fcc29f766482
++ The interpolator for styled text does not define colours of its own. A colour from any colour

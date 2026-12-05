@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 17f0b8c698aefbc81642ba13cc4bba75
++ # O mesmo pedido, enviado de outra maneira
+
+@ 0 3 0 10caaae3bf135afa0cd3b4b5ada002ba
++ Qual implementação envia um pedido, e se ela segue um redirecionamento, não são argumentos de
++ `fetch`. Cada um é escolhido por um import, para todos os pedidos no seu âmbito, e o próprio
++ pedido é a mesma linha.
+
+@ 0 1 0 01e29d6fd5be9a2f07cac7c9d4e29009
++ [Escolher um transporte](../../soundness/modules/http-client.md#choosing-a-transport) compara

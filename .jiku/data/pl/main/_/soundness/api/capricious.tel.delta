@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 4 0 1d7594fab101ebd20c23499aee0c5825
++       `Random` opakowuje `scala.util.Random`. Jest zdolnością (`caps.Unscoped`), więc kod, który
++       z niego losuje, niesie go w swoim zbiorze przechwyceń, i jest `Findable`, więc dociera się
++       do niego jako do wartości kontekstowej. Tworzą go `stochastic` lub `Seed#stochastic` z
++       `Randomization` w zasięgu, albo dociera się do niego po nazwie jako `Random.global` lub
++       `Random.secure`.
+
+@ 0 14 0 0babfad4db5352d61a77beae373f1c1d
++   entry .global   `Random` nad jednym współdzielonym generatorem bez ziarna, do użycia bez zasięgu
++       Każde wywołanie opakowuje ten sam generator, wspólny dla całego procesu, tworzony leniwie
++       przez `randomization.unseededRandomization`, więc losowań z niego nigdy nie da się
++       odtworzyć. Wskazuje się go tam, gdzie jest używany, jak w
++       `arbitrary[Int]()(using Random.global)`: nic nie losuje z niego bez żądania.
++   entry .secure   `Random` nad jednym współdzielonym, kryptograficznie bezpiecznym generatorem
++       Jak `global`, nad `randomization.secureUnseededRandomization`: źródło wartości, która ma
++       być trudna do odgadnięcia, na przykład identyfikatora sesji, tam gdzie nie przekazano
++       żadnego `Random`.
++   entry .apply   nowy `Random` z `Randomization` w zasięgu, z ziarnem z podanego `Seed`
++       `Random(seed)` inicjuje generator z kontekstowej `Randomization`, rozwiązywanej z `seed`
++       w zasięgu: przy `seededRandomization` generator zaczyna od `seed`, tak jak w
++       `Seed#stochastic`, a randomizacja bez ziarna je ignoruje.
++   entry .Size   ile elementów ma losowa kolekcja, jako wartość kontekstowa
+
+@ 0 2 0 0b661e39adf3ac5a18fdae69b6cf4c64
++       Wariant jest wybierany według indeksu, co nie może się nie powieść, więc wyliczenie wyprowadza
++       instancję bez żadnej strategii błędów w zasięgu.

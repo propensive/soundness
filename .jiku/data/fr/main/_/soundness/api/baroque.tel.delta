@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 7 0 0e6934e5897be4871ae798a1d6a160c9
++     L'arithmétique n'est pas définie sur `Complex` lui-même mais au moyen des classes de types de
++     symbolism : le compagnon de `Complex` contient des givens `Addable`, `Subtractable`,
++     `Multiplicable`, `Divisible` et `Negatable` qui existent exactement quand les composantes ont
++     les opérations correspondantes, et dont les résultats sont des nombres complexes des types de
++     résultat des composantes. Le produit de deux longueurs complexes est une aire complexe ; une
++     somme de pouces et de pieds est une longueur complexe en mètres. Chaque given est dans la
++     portée implicite : rien n'a donc besoin d'être importé au-delà de `soundness.*`.
+
+@ 0 4 0 01bafd27cbb66e051e4f9ff62b35b234
++     detail
++         Un given inline. Il exige que les composantes soient `Multiplicable` vers un type produit,
++         et que ce produit soit `Addable` et `Subtractable` à lui-même ; le résultat est un
++         complexe des types de la somme et de la différence du produit : des mètres complexes
++         multipliés par des secondes complexes donnent donc un complexe de mètres-secondes.
+
+@ 0 4 0 11322daf67eef0cf0603ea8ed5b6e5f8
++     detail
++         Un given inline. Le quotient est `(ac + bd)/(c² + d²) + (bc − ad)/(c² + d²)ℐ` : il exige
++         donc que les deux types de composantes se multiplient, que la composante du dividende soit
++         `Negatable`, que les produits s'additionnent, et que la somme du dividende se divise par
++         celle du diviseur. Diviser des mètres complexes par des pieds complexes donne un complexe
++         sans dimension.

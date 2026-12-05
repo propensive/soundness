@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 1162995b7452c01a13b8e80e5774120e
++ # Se uma eliminação pode esvaziar um diretório
+
+@ 0 2 0 00c09d3fb8bfcb0609a4356d7ecfeef3
++ Eliminar um diretório que tem filhos ou remove a árvore inteira, ou se recusa a fazê-lo. Nenhuma
++ das duas opções é uma predefinição segura, então `delete` não tem nenhuma: ele não compila até que um
+
+@ 0 2 0 035ed7e1fa45419c05f608f82c3f7051
++ O exemplo é compilado, e não é executado, já que eliminaria um diretório.
++ [Copiar, mover e eliminar](../../soundness/modules/filesystem.md#copying-moving-and-deleting)

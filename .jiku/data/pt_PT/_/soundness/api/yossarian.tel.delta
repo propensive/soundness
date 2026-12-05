@@ -1,0 +1,238 @@
+jiku 2 language
+
+@ 0 1 0 13e2b8731f2be9ef04867f7af73873b3
++ info   um emulador de terminal headless: entra saída ANSI e xterm, sai um ecrã inspecionável de células com estilo
+
+@ 0 2 0 0d376b19fceccfb90336d91cb962fb18
++     terminal real mostraria: uma grelha de células, cada uma com um grafema, o seu `Style` e um
++     eventual hyperlink, além do cursor, do título da janela, da região de deslocamento e dos modos que
+
+@ 0 2 0 0d0d3eca4f0da3b501a5fe517d2df01b
++     intermediários, compara-os e faz asserções sobre o que o ecrã *mostra*, e não sobre o fluxo de
++     bytes que o produziu.
+
+@ 0 2 0 0e384dfc0fa8d6eb093e1fb45ac9fa27
++     deslocamento, estilo `SGR` com a paleta de dezasseis cores, o cubo de 256 cores e cores de 24 bits,
++     o ecrã alternativo, a visibilidade do cursor, os modos de foco e de bracketed paste, títulos de
+
+@ 0 2 0 175fedab952b733801cf9c2bf3e782d9
++     Unicode é tratado por cluster de grafemas: um carácter largo ocupa duas células, e uma marca
++     combinante se junta à célula à sua esquerda. Sequências que não afetam nada do que um ecrã
+
+@ 0 1 0 12c3e07419c17e97130ceaf06d0de003
++     protocolo de teclado, notificações do shell — são aceites e ignoradas; uma sequência que o
+
+@ 0 2 0 02c65a8c347b49700a66dd59c90531c1
++     escape, então um `Pty` guarda a sequência incompleta e a retoma no próximo `consume`: o ecrã é
++     o mesmo, qualquer que seja a divisão da entrada.
+
+@ 0 2 0 13356f95bce9982319d4d6b1cd2ac33b
++     Não há scrollback: uma linha que sai pelo topo do ecrã (ou da região de deslocamento) perde-se, então
++     um teste que precisa de ver toda uma saída longa deve criar o `Pty` alto o bastante para contê-la.
+
+@ 0 1 0 1645042fc69bd1c715e0bbde4d34e84b
++     `Screen`, com outro estilo de célula, sustenta as interfaces de utilizador em texto do ultimatum.
+
+@ 0 1 0 1a49f7540dbcb88d0787cda425d5b70e
++ entry .Pty   o estado de um terminal como valor imutável: o seu ecrã, cursor, modos e respostas pendentes
+
+@ 0 1 0 15d5ef39f8472c54166c4c7d4155402d
++       original permanece intacto: `#consume` copia o ecrã antes de escrever, de modo que estados
+
+@ 0 1 0 124ce8a76f02faa40df24af5841333e7
++       forma preguiçosa: o cursor espera na última coluna, e o próximo carácter imprimível vai para
+
+@ 0 2 0 04c019e92f917a4406ef662793bfdee6
++       em `#output`, lidas de volta como `#stream`, de modo que um programa que interroga o seu
++       terminal pode ser testado contra as respostas que de facto receberia.
+
+@ 0 1 0 1b67bb5479a58785111a289b56ab5258
++       Tudo o que um programa definiu além do próprio ecrã está em `#state`, um `Pty.State`.
+
+@ 0 4 0 0a833592fcb8c57a00fff517b42a62cb
++   entry .apply   um terminal em branco com a largura e a altura dadas, no estilo predefinido
++       `Pty(width, height)` cria um terminal em que cada célula é um espaço no `Style` predefinido
++       (branco sobre preto, ambas as cores marcadas como predefinições do terminal), com o cursor no canto
++       superior esquerdo e a região de deslocamento cobrindo o ecrã inteiro.
+
+@ 0 2 0 1b02fcdeebdb3e591920f0d43adb47a8
++       `Pty.stream(pty, chunks)` consome de forma preguiçosa cada `Text` da `Chain` de cada vez, dando o
++       terminal após cada um: a saída de um programa lida como stream torna-se um stream de ecrãs.
+
+@ 0 1 0 0345468e7033968005d8c4370e2bab0b
++           Cada motivo carrega o seu número, o segundo código do erro:
+
+@ 0 3 0 0a7604ff7241ef20115ddd504d61650a
++           row  `BadCsiCommand(param, char)`  6  _`char` (with parameter `param`) is not a valid CSI command_  um carácter final que o emulador não implementa
++           row  `BadCsiEscape(char)`  7  _`char` is not valid in a CSI escape sequence_  um byte que não pode aparecer dentro de uma sequência de controlo
++           row  `BadFeEscape(char)`  8  _`char` is not a valid Fe escape_  um `ESC` seguido de um carácter que não inicia nenhuma sequência conhecida
+
+@ 0 1 0 1c4940df4811ce5616f890cbc8f35a25
++   entry .State   tudo o que um terminal guarda além da seu ecrã: cursor, estado guardado, modos, título
+
+@ 0 2 0 0ade9ac80f8ac73904507bf7ba17cd44
++         Uma case class com as configurações do terminal, atualizada por `Pty#consume` junto com o
++         ecrã. As posições são índices de célula `Ordinal` no ecrã lido linha por linha, então
+
+@ 0 1 0 16a60bb22e55eaba11c2e73f1de03a4a
++         `y*w + x`; os limites da região de deslocamento são ordinais de linha.
+
+@ 0 1 0 0b542f7156cbec401c831a70c182a4ea
++         O estado de um terminal novo tem o cursor em `Prim`, o `Style` predefinido, o foco ativo e todos
+
+@ 0 5 0 17f45273467cac4011cc70ecf4a26013
++     entry #cursor               a posição do cursor, como índice de célula no ecrã lido linha por linha
++     entry #savedCursor          a posição guardada por `CSI s` ou `ESC 7`, restaurada por `CSI u` ou `ESC 8`
++     entry #savedStyle           o estilo guardado com o cursor por `ESC 7` (`DECSC`), restaurado por `ESC 8`
++     entry #savedLink            o hyperlink guardado com o cursor por `ESC 7` (`DECSC`), restaurado por `ESC 8`
++     entry #style                o estilo que o próximo carácter escrito terá, tal como as sequências `SGR` o deixaram
+
+@ 0 1 0 1c1580e3dc04df18161f2ade7336330f
++     entry #link                 o hyperlink que o próximo carácter escrito levará, conforme definido por `OSC 8`
+
+@ 0 9 0 1659d15cdea2443512a03d7903037aa0
++         fecha. Cada célula escrita enquanto ele está aberto leva a URL, lida com `Screen#link`.
++     entry #scrollTop            a primeira linha da região de deslocamento, conforme definida por `CSI r` (`DECSTBM`)
++     entry #scrollBottom         a última linha da região de deslocamento, conforme definida por `CSI r` (`DECSTBM`)
++     entry #pendingWrap          se o cursor espera na última coluna, para quebrar a linha no próximo carácter
++     entry #mainScreen           o ecrã principal, guardado à parte enquanto o ecrã alternativo é mostrado, ou `Unset`
++         Entrar no ecrã alternativo (`CSI ? 1049 h`, `? 1047 h` ou `? 47 h`) guarda aqui o ecrã
++         principal e limpa a exibição; sair dele restaura o ecrã principal como estava. O modo 1049
++         também guarda e restaura o cursor, em `#mainCursor`.
++     entry #mainCursor           o cursor do ecrã principal, guardado ao entrar no ecrã alternativo pelo modo 1049
+
+@ 0 2 0 0581fa7d9201fe5004493ec538b55226
++         que o ecrã é o mesmo, qualquer que seja a divisão da saída.
++   entry #buffer   o ecrã: um `Screen[Style]` de grafemas, estilos e hyperlinks, célula por célula
+
+@ 0 2 0 04c3ed269adcb824198f788e0c264bee
++       a linha como `Ordinal`s, ou o ecrã inteiro com `render`. O buffer é um `Screen` mutável,
++       partilhado com este `Pty`: leia-o, mas não aplique `set` nem `scroll` a ele, ou o `Pty`
+
+@ 0 2 0 01cdfca2d22579a9178cf5996cd663e0
++   entry #state    as configurações do terminal além do ecrã: um `Pty.State`
++   entry #output   o relay no qual o terminal põe as suas respostas a consultas de dispositivo
+
+@ 0 1 0 0621f9614c30b1e8072cac2910ff617b
++       (`CSI > c`) põe `ESC [ > 0 ; 0 ; 0 c`. O relay é partilhado por todos os estados derivados
+
+@ 0 1 0 1de011ba007bb77b0cdc350c4962c933
++       Para ler todas as respostas até ao momento, pare o relay antes, ou a cadeia fica à espera
+
+@ 0 1 0 091cc64891b96cd90170a44a36a3dbf3
++       Os dois terminadores são aceites — o carácter de campainha e o terminador de string
+
+@ 0 1 0 02cd4cb8db427acd134d32b5886ec904
++   entry #cursor   a posição do cursor, como índice de célula no ecrã lido linha por linha
+
+@ 0 1 0 028845694f64fa3213a70f242991d3b6
++       escape, devolvendo um novo `Pty`; o recetor não muda. Ele precisa de uma
+
+@ 0 4 0 01a3a3c16f197621005f72d1fe3d1a99
++       Os caracteres de controlo se comportam como num terminal: backspace move para a esquerda sem
++       apagar, tab avança até à próxima parada de oito colunas, carriage return vai para a primeira
++       coluna, e line feed e form feed descem uma linha, deslocando a região quando no seu fim. Os
++       demais controlos C0 são ignorados. `ESC c` (`RIS`) redefine o terminal ao seu estado
+
+@ 0 1 0 17ff77abcc697bec1575049194b5aa96
++ entry .Screen   uma grelha de células, cada uma um grafema com um estilo e um hyperlink, legível célula por célula
+
+@ 0 1 0 1ed0730cd00cb87601993746e31b8c0c
++       interfaces de utilizador em texto do ultimatum (com as palavras de estilo do escapade). `Screen`
+
+@ 0 2 0 046ba2a3ec4da13717ae29933b879b7c
++       grafemas: um carácter ASCII, uma sequência combinante, um emoji, ou a metade inicial de um
++       carácter largo, cuja célula final guarda o grafema vazio (`isWideTrailing`). As células são
+
+@ 0 1 0 1b07d6f9fcb01a1a12042415dc95c6a4
++       Ao contrário de um `Pty`, um `Screen` é mutável: `set` e `scroll` alteram-no no lugar, e
+
+@ 0 1 0 1266d1d57031f6da04084ed4128980aa
++ entry .Style   a aparência de uma célula: oito flags de atributo, duas cores e se cada cor é a predefinida
+
+@ 0 1 0 003922a7e119faca17021c8cf09d20c1
++       `defaultForeground` e `defaultBackground` dizem se cada cor é a predefinida do próprio terminal, e
+
+@ 0 2 0 151c4af9789d65971d3bd3e44af5afd0
++       `SGR 39` ou `SGR 49`, tem as cores predefinidas: o `Chroma` é apenas o que este emulador mostra para
++       elas (branco sobre preto), e um renderizador que desenha o ecrã no seu próprio tema pode usar
+
+@ 0 1 0 0384bf82ca365ff807146c1c0ee8dd47
++       chroma predefinido.
+
+@ 0 2 0 09d9152dfee7d3730b74447b43ebdc97
++       `SGR 30`–`37` e `40`–`47` escolhem da paleta de dezasseis cores, `90`–`97` e `100`–`107` da
++       sua metade brilhante, `38;5;n` e `48;5;n` da paleta de 256 cores (as dezasseis, um cubo
+
+@ 0 1 0 0633ae654c89382a1383583030343cfb
++       bits. Uma mudança de estilo afeta as células escritas depois, não as que já estão no ecrã,
+
+@ 0 2 0 1f4137a663182297012e35761caa9162
++       Um estilo é inspecionado de forma compacta como as suas flags (cada nome prefixado com `!`
++       quando desligada) e as suas duas cores, como `[Bo !F !I … DF DB … …]`.
+
+@ 0 3 0 0dd0b7abcac4fd850eb822f005f3cfae
++         O tipo opaco `Style = Long`. A sua página no pacote `yossarian` traz a descrição completa;
++         os seus membros, que codificam e descodificam os bits, estão aqui.
++     entry .apply   o estilo predefinido: branco sobre preto, com as duas cores marcadas como predefinições
+
+@ 0 2 0 0ea4f51c242dcf81070f188e5b415616
++     entry .inspectable   renderiza um estilo como as suas flags e cores: `[Bo !F … DF DB fg bg]`
++     entry .Bit   uma flag de um estilo: um atributo, ou se uma cor é a predefinida do terminal
+
+@ 0 1 0 1efcbd8ad64620f01aa00a8815fcef93
++           enquanto uma cor é a predefinida do terminal (num reset, e após `SGR 39` ou `49`) e são
+
+@ 0 1 0 1f53933abf76dd4e05574aef4a0db065
++   entry .Screen   uma grelha de células com estilo; veja `yossarian.Screen`
+
+@ 0 7 0 1b5bb9986d3bbdd103cbb3a3685845d5
++         A classe `Screen[styling]`, genérica no estilo que cada célula guarda. A sua página no pacote
++         `yossarian` traz a descrição completa; os seus membros estão aqui.
++     entry .apply   um ecrã em branco com uma largura e uma altura, num estilo de branco dado, ou no `Style` predefinido
++         `Screen(width, height, blank)` preenche cada célula com um espaço no estilo `blank`, que
++         também é o estilo que uma célula esvaziada pelo deslocamento assume; ele precisa de um
++         `ClassTag` para o tipo do estilo. `Screen(width, height)` é o ecrã do emulador de
++         terminal, um `Screen[Style]` preenchido com o `Style` predefinido.
+
+@ 0 1 0 0c896d482318f55917f94d70bb42f157
++     entry #offset    o índice de uma célula, por coluna e linha, no ecrã lido linha por linha
+
+@ 0 1 0 0b81661c948d35c116c7d5f82397b8b2
++     entry #char      o primeiro carácter da célula numa coluna e linha, ou um espaço para a metade final de um grafema largo
+
+@ 0 1 0 094ad929198f650e16a47d02ab591410
++         combinante ou um emoji dá apenas o seu primeiro `Char`, então use `#grapheme` para esses.
+
+@ 0 3 0 05feeebb50f5a38c17db543989334d7d
++     entry #line      o ecrã inteiro como uma única linha, partilhando as células deste ecrã
++     entry #render    o texto do ecrã, com as linhas unidas por quebras de linha e os grafemas largos aparecendo uma vez
++         Cada linha é renderizada por inteiro, com os espaços finais, então uma linha de dez colunas
+
+@ 0 2 0 134dd877575719a01daaaad311da15c0
++     entry #find      as células onde um texto aparece pela primeira vez no ecrã, como um ecrã de uma linha, ou `Unset`
++         Busca no ecrã lido como uma única linha, então uma correspondência pode ir do fim de uma
+
+@ 0 3 0 039bc595175e6fc01abf5ba5d950ba24
++     entry #scroll    move as linhas do ecrã, ou de uma região, para cima um certo número de linhas, ou para baixo se negativo
++         `scroll(n)` desloca o ecrã inteiro e `scroll(n, top, bottom)` as linhas de `top` a `bottom`,
++         inclusive; as linhas descobertas são preenchidas com células em branco. Ele altera o ecrã
+
+@ 0 2 0 033b98abede6f4891786ccaad80028a7
++         Endereçada por coluna e linha, ou por um índice de célula; o ecrã é alterado no lugar.
++     entry #copy      uma cópia independente do ecrã, que escritas posteriores em qualquer das duas não afetam
+
+@ 0 1 0 1fb31ed8386f776b13d5af229ae35e0f
++   entry .reverse             se um estilo troca as suas cores, definido por `SGR 7` e limpo por `SGR 27`
+
+@ 0 1 0 0461d99f680fe85a07b4f641b2f4dea6
++       predefinido do terminal (branco), e um renderizador pode substituí-la pela sua.
+
+@ 0 7 0 0101fa845d1369f419c99355153245cc
++       predefinido do terminal (preto), e um renderizador pode substituí-la pela sua.
++   entry .defaultForeground   se a cor de frente de um estilo é a predefinida do terminal, e não uma cor definida pela saída
++       Verdadeiro para uma célula nova e após `SGR 0` ou `SGR 39`; falso depois de qualquer cor de
++       frente ser definida, mesmo uma igual ao chroma predefinido.
++   entry .defaultBackground   se a cor de fundo de um estilo é a predefinida do terminal, e não uma cor definida pela saída
++       Verdadeiro para uma célula nova e após `SGR 0` ou `SGR 49`; falso depois de qualquer cor de
++       fundo ser definida, mesmo uma igual ao chroma predefinido.

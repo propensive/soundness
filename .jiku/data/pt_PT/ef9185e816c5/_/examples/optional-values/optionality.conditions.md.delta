@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 023eab20d464fba116ab52da96018344
++ Uma condição transforma um valor simples num opcional. `unless` descarta um valor que satisfaz um
+
+@ 0 1 0 0e4cb3f554be5c781bffb4c3be5954be
++ [Construir um opcional](../../soundness/modules/optional-values.md#building-an-optional) traz

@@ -1,0 +1,324 @@
+jiku 2 language
+
+@ 0 1 0 0459e3169bfd5ef306fa0f380ccc3459
++ info   benchmarks, testes de stress e perfis: código citado executado em estágios na sua própria JVM, medido e relatado ao lado dos testes de uma suíte
+
+@ 0 2 0 1c4f67237006091800c7a733013f8036
++       série, com a sua dispersão, o seu intervalo de confiança, a sua alocação por operação e, dado
++       um `OperationSize`, a sua vazão em bytes ou caracteres por segundo;
+
+@ 0 1 0 1fdb27846330173714478cac0188e709
++       de heap, o conjunto vivo retido, recolha de lixo e percentis de latência como um `Strain`,
+
+@ 0 1 0 155aadf69b5b8fec035a3dd3054b0c67
++       no próprio processo, com os seus métodos mais quentes relatados como `Hotspots`.
+
+@ 0 1 0 0e86f2e21a550784184a8c8c361df35a
++     O corpo de cada medição é uma **expressão citada**, `'{ … }`. Ela passa por execução em
+
+@ 0 1 0 079cf9b741e609e11d4e6ac71da0be1c
++     opcionalmente, um número limitado de processadores, para que nada mais na suíte — os seus
+
+@ 0 1 0 17e2bc4fb3a1d2e91b164e9040ee8844
++     Cada medição obtém os seus valores contextuais da `Suite` em que é escrita (um `Runner`, uma
+
+@ 0 1 0 05809b5c4349a5d90edab9aa94032aa9
++     que seleciona o tipo de thread em que os seus workers são executados.
+
+@ 0 2 0 15de9b1f98fcb4de148ad2abdc209d56
++     Uma medição que o executor não selecionou é saltada **antes** de passar pela execução em
++     estágios, de modo que não custa compilação nem JVM, e cada medição declara uma duração
+
+@ 0 1 0 1e53df7576735fce1a8b50c6f3d906e4
++     igualmente cada alvo declarado.
+
+@ 0 2 0 0a11768bf189a76015b416ee675e9b68
++     com `summonFrom` ou `summonInline` — um descodificador derivado, por exemplo — vê apenas os
++     imports escritos **dentro** da citação, não os do topo do ficheiro: escreva o import no
+
+@ 0 1 0 02da35172087a0d108590066f02002cc
++     macro transparente não consegue expandir-se dentro de uma citação, então mantenha uma
+
+@ 0 2 0 0bbee63ef3ce162b0db919225d264e06
++     inseridos com `$value` e viajam até à JVM de medição pelas `References` do superlunary, de
++     modo que células que diferem apenas nos dados partilham uma única compilação.
+
+@ 0 1 0 0cb75552fd1acb7e0e8955bee1667741
++       implanta no `BenchmarkDevice` em âmbito e o cronometra lá. É construído uma vez,
+
+@ 0 2 0 173896f2b24a68341c6048107f7f9172
++       ajustando o tamanho do lote em direção a essa duração, e a mediana das suas taxas fixa-o.
++       Então são executados `iterations` lotes cronometrados, com uma recolha de lixo solicitada entre cada
+
+@ 0 1 0 1c9b5eef0a7d7db61b93c66d4aa13446
++       resultado de cada operação é escrito num sink que o JIT não consegue ver, de modo
+
+@ 0 1 0 10de67448a4c89250b6fa8265bfcfa31
++       `-Xmx` (na sintaxe de `-Xmx`, `t"256m"`; o valor predefinido é um `1g` fixo); `cpus` limita-a a essa
+
+@ 0 2 0 0212645f492f3198152d4402925f8381
++       valor predefinido é `Serial`, cujas pausas determinísticas e de thread única convêm a
++       microbenchmarks). Um corpo que executa um runtime de fibras ou muitas threads virtuais deve
+
+@ 0 1 0 1898413171d3d95d104a3dcea27b368f
++         Um `Plan` é o que `Bench#apply` devolve: o nome do benchmark, as suas tags e configurações,
+
+@ 0 1 0 1646dc99a888ae8d06d72aef1ca2f7d6
++         inserido com `$` — partilham uma única compilação, e cada implementação distinta
+
+@ 0 1 0 1ed42bcbc44b1b3e1225cedf078699ab
++     entry .Uniaxial   um plano cujas células ao longo de um eixo recebem, cada uma, o seu próprio `OperationSize`
+
+@ 0 1 0 1f8acd0fcfde992b11c6c2ff3a163950
++           O que `Plan#sized` devolve para uma função de um valor. O seu `#over` mede cada valor
+
+@ 0 1 0 0bf8f82cfc43813b0d8ee4d8d09ac5dd
++     entry .Biaxial   um plano cujas células da tabela cruzada recebem, cada uma, o seu próprio `OperationSize`
+
+@ 0 1 0 19de2f81d4170f6416d2e3a91cba2150
++           O que `Plan#sized` devolve para uma função de dois valores. O seu `#over` mede cada
+
+@ 0 1 0 119d4fc8b1baafc404736f3542418734
++     entry #bench   o `Bench` que executa em estágios e executa as medições do plano
+
+@ 0 1 0 16c1e64d3fbeda8e10b418076b8bde6f
++     entry #iterations   quantos lotes cronometrados cada célula executa: cinco, se não for definido
+
+@ 0 1 0 136f512d8cb8fa9613e90f72bdcc82e9
++         `plan('{ … })` executa o corpo em estágios, executa-o no dispositivo do plano e inclui um
+
+@ 0 2 0 030fc80f3bc5aa571d982df3d314063d
++     entry #sized   dá a cada célula o seu próprio `OperationSize`, pelo seu valor ou valores de eixo
++         `plan.sized((value: A) => …)` devolve um `Bench.Plan.Uniaxial`, e `plan.sized((left:
+
+@ 0 1 0 080907c07ed5026c027bd2318239931d
++         da lambda precisam de ser escritos, para que a sobrecarga seja escolhida.
+
+@ 0 1 0 0565093b9399bf960d82c0263fc50a72
++         estágios, e uma célula que o executor não selecionou é saltada antes da execução em
+
+@ 0 2 0 1abe384d8999d987107df4f77be4e586
++         Aqui as duas células partilham uma compilação, já que diferem apenas no `limit`
++         inserido. Todas as células partilham o `operationSize` do plano; `#sized` dá a cada
+
+@ 0 1 0 0e99d787ea7abc31053038209884ee2d
++         `Bench`, `Stress` e `Profile` convertem-no no `Rig.Error` do superlunary, com o motivo
+
+@ 0 1 0 1aaa1664e967a6db124021a49139f6c6
++         megabyte ou mais) pode exceder o limite de tamanho de argumentos do sistema operativo
+
+@ 0 1 0 0eddc94a91aadd200d7362c124216248
++   entry #apply   nomeia e configura um benchmark, devolvendo um `Bench.Plan` a ser aplicado a um corpo
+
+@ 0 3 0 0f3f01b5d7281e53168ec6c192bde245
++       - `iterations`, o número de lotes cronometrados (cinco por omissão), e `warmups`, o
++         número de lotes de calibração (tantos quanto `iterations` por omissão);
++       - `confidence`, o percentil do intervalo de confiança: 80, 85, 90, 95 (o valor predefinido), 96,
+
+@ 1 1 0 0c7a709e2bdea0530815c1a4f243c751
++   entry #stage   compila o código sob medição num JAR e implanta-o no dispositivo
+
+@ 0 1 0 0da5f4e33b024de81d4b541907215d1c
++ entry .Stress   um teste de stress: uma operação citada executada simultaneamente durante uma janela, relatando memória, GC e latência
+
+@ 0 1 0 0797e099c6605ffb1e4f2fa947bf14bf
++       Enquanto um `Bench` cronometra uma operação repetida numa única thread, um `Stress` executa a
+
+@ 0 1 0 1063bc06bdd30f9911ddc11d30ba1b2a
++       retido após uma recolha de lixo, o número e a duração das recolhas, e as latências de uma
+
+@ 0 1 0 0939348427a19e02135d6f352b4f11b3
++       Uma única janela é uma medição. Três configurações de `#apply` transformam-na numa busca
+
+@ 0 1 0 168db5692a9b2cec1f4ab3a2f4084722
++       - `sweep` dobra o número de workers de `concurrency` (um, por omissão) até `sweep`,
+
+@ 0 1 0 0c77c938bd8de7c502b58cb1336c73ce
++         a recolher lixo — de modo que, num heap restrito, a última linha é a maior concorrência
+
+@ 0 2 0 1711ac87a8531b930e1bba75a7649e46
++       As threads dos workers são do tipo que o `Threading` em âmbito cria com fork: sob
++       `threads.virtualThreads`, uma medição de alta concorrência multiplexa os seus workers sobre o
+
+@ 0 1 0 117f838f6c7219ca0293fea3d31b644f
++       de stress são selecionadas com a opção `--stress` do fume, não com `--bench`.
+
+@ 0 1 0 05b02d2535a8ee33100d80510d7cfec5
++   entry #apply   executa um teste de stress de um corpo citado: uma janela, uma varredura, uma busca de capacidade ou um refinamento
+
+@ 0 1 0 0476dfe64a04ddd61c3761058b0edf55
++       - `concurrency` é o número de workers, ou o primeiro número de uma busca (um por omissão);
+
+@ 0 1 0 1fda5975c60975bd08cf66a3e75e37fb
++       - `threshold` e `compliance` (uma percentagem) juntos definem um objetivo de latência;
+
+@ 0 3 0 084191499688ee8f12f7d702c676243f
++       O corpo é uma expressão citada, como para `Bench.Plan#apply`. O teste declara o seu eixo
++       `N`, delimitado por `concurrency` e `sweep`, antes que qualquer coisa seja executada, para que um
++       host possa oferecer restrições de `N` numa listagem, e a sua duração esperada é uma janela
+
+@ 1 1 0 1267a26470e4fd7e066dec08ae5453e3
++   entry #stage   compila o código sob medição num JAR e implanta-o no dispositivo
+
+@ 0 1 0 141b63e803a8474c0efdf0b64dd013a8
++       é executada dentro da JVM de medição, chamada a partir do laço em estágios, mas é uma classe
+
+@ 0 1 0 0c575320e67bfce70fb016a7224b43a8
++       (um SLO) e se deve refinar. Cada busca começa com uma **subida**, dobrando o número e
+
+@ 0 1 0 1f731dfd56c939c30d76f32021845954
++         12% de cada vez, até três vezes, se a confirmação falhar. Se até à primeira janela não
+
+@ 0 1 0 0bbbd0f5f801442701f2312dc1f596ae
++   entry .MaxProbes   o máximo de janelas gastas a sondar em torno do pico, e de novo em torno do joelho: 12
+
+@ 0 1 0 17f84144a354c8e40034de32e6d7a3a7
++   entry .Phase   o estágio em que uma busca está, da subida até ao fim
+
+@ 0 2 0 127693489c758d0b12c60fbabfe56ab6
++   entry #done   se a busca terminou, de modo que nenhuma outra janela deve ser executada
++   entry #current   o número de workers com que a próxima janela deve ser executada
+
+@ 0 1 0 0b2130262f7435cb03283b9400780284
++   entry #winner   o ordinal da janela vencedora, contando cada janela registada a partir de zero, ou -1
+
+@ 0 1 0 08e05d16812b69581f74382ee9113ff5
++   entry #record   regista o resultado da janela que acabou de ser executada com `#current` workers
+
+@ 0 1 0 15fe6df194dd19d419aeca2d9d7317fe
++ entry .Profile   um perfil: uma operação citada executada sob JFR, relatando os seus métodos mais quentes como um histograma
+
+@ 0 2 0 13fa192acc5522d11cee0237134700bc
++       Enquanto um `Bench` mede quão rápido uma operação é executada e um `Stress`, como ela escala, um
++       `Profile` mede para onde vai o seu tempo. O corpo é executado repetidamente numa thread durante a
+
+@ 0 1 0 1b35f77c40570d331452bb99682e776d
++       milissegundo, registando também amostras de métodos nativos, de modo que um pipeline
+
+@ 0 1 0 08fb7983c42254400bf91d938fbad483
++       de cada amostra — o método realmente em execução, o seu **tempo próprio** — é contado, e os
+
+@ 0 1 0 01dd5d645a333b0b1d78b914f3bd8846
++       de CPU: o tempo gasto estacionado ou à espera não aparece. Ele amostra todas as threads,
+
+@ 0 1 0 1b3fb8a3decf8ba60e808de203d8a197
++       predefinido do dispositivo. As linhas de perfil são selecionadas com a opção `--profile` do
+
+@ 0 1 0 1130881250081cb8051903d567b5b26f
++   entry #apply   perfila um corpo citado durante uma duração alvo, relatando os seus métodos mais quentes
+
+@ 0 1 0 1a709923710594fe0d66c2c1958c47f3
++       limita quantos métodos são relatados (25 por omissão); e `inclusive` conta uma amostra
+
+@ 1 1 0 0905945f9f013d450a579ff2e79e7f87
++   entry #stage   compila o código sob medição num JAR e implanta-o no dispositivo
+
+@ 0 1 0 019746ebe20d1a3711c873b7eddfaefc
++ entry .BenchmarkDevice   onde uma JVM de medição é executada: a máquina local, ou um host acedido por SSH
+
+@ 0 1 0 10124f0a874b977c08235e8ec4f55361
++       dada entrada, devolve a sua saída e remove o JAR. `Bench`, `Stress` e `Profile` recebem,
+
+@ 0 1 0 1c22206d11ee52f50c3a0557a755d13b
++       suíte escolhe o seu dispositivo uma vez, como um given:
+
+@ 0 3 0 11e9e32161b8f0a7010dca1ebcaf4627
++       `LocalhostDevice` executa a JVM na máquina local; um `NetworkDevice` copia o JAR para um host
++       remoto com `scp` e executa-o com `ssh`, e a sua `session` multiplexa todas as operações
++       sobre uma única ligação SSH. Um dispositivo numa máquina Linux silenciosa e dedicada dá
+
+@ 0 1 0 0d98b919c043841718b6bee353f2b32e
++       Cada operação lança `Bench.Error` quando falha.
+
+@ 0 1 0 147d2d6b232c4c2a1303c329079ca670
++       dê um `heap`), o seu heap pré-tocado, duas threads do compilador JIT e o coletor Serial, a
+
+@ 0 1 0 09a09ba03c0c5e98163669a2544f4474
++   entry #invoke   executa um JAR em estágios numa JVM nova no dispositivo com uma entrada, e devolve a sua saída
+
+@ 0 1 0 1fd1715819b2c92112137437867f2e5a
++         o que dimensiona as threads do GC e do JIT e cada pool derivado da contagem de
+
+@ 0 1 0 1f07c02ac4fb9c9d0d7395d625714cd1
++         `LocalhostDevice` macOS, as threads de plataforma continuam a ser escalonadas em todos
+
+@ 0 1 0 183e5a0da29ac7691817e0c016f77f78
++ entry .LocalhostDevice   o dispositivo de benchmark que executa cada JVM de medição na máquina local
+
+@ 0 1 0 187dded1be64e0b61701e9a0a3c3892b
++       ficheiros local, e `invoke` lança diretamente o `java` do path. A saída de erro padrão da
+
+@ 0 1 0 166a10a8267ec0641d2a1c3cbc1aaeed
++       do sistema operativo e falhar com `Bench.Error`. Um limite de `cpus` é apenas consultivo
+
+@ 0 1 0 0e38069a6632f4681150529edb18e7b7
++   entry .invoke   executa o JAR em estágios com `java` na máquina local e devolve a sua saída padrão
+
+@ 0 1 0 156de99911550d5a060b60f3b99a0501
++ entry .NetworkDevice   um dispositivo de benchmark num host remoto, acedido como um utilizador por SSH
+
+@ 0 4 0 10c705d7cb6654ca029c8df76a0fb0e4
++       `NetworkDevice(user, host)` copia cada JAR em estágios para o diretório home do utilizador
++       em `host` com `scp`, executa-o lá com `ssh` e `java`, e remove-o depois. Ele depende dos
++       comandos locais `ssh` e `scp` e da configuração e das chaves SSH do utilizador: a ligação
++       precisa de se autenticar sem prompt.
+
+@ 0 1 0 1fa78cda3e6977a61e106e489bfa4e7b
++       perturbados pela própria máquina do programador, e o único em que um limite de `cpus`
+
+@ 0 1 0 165182cb0c0a8c9d14a698ff063fb72d
++       `session` paga-o uma vez:
+
+@ 0 1 0 00f48b02252ca19209f5294d66073d5c
++       de um `Tactic[Bench.Error]` em âmbito para a abertura da ligação.
+
+@ 0 5 0 0334bc3b5b5130fb0944efe2196fea68
++   entry .sessional   permite que `device.session` abra uma ligação SSH multiplexada com um `NetworkDevice`
++       A instância de `Sessional` para `NetworkDevice`, em âmbito implícito: um
++       `NetworkDeviceSessional`, construído com o `Tactic[Bench.Error]` em âmbito, que lança um
++       erro se a ligação mestre não puder ser aberta.
++   entry .Session   um dispositivo de benchmark que multiplexa todas as operações sobre uma única ligação ControlMaster do OpenSSH
+
+@ 0 3 0 0acd66f7be94c8cc1c079b1ff797e901
++         controlo de uma ligação mestre aberta uma vez, de modo que nenhuma operação paga um
++         handshake SSH próprio. Não é construído diretamente: a sessão abre a ligação, empresta
++         o dispositivo e fecha a ligação quando o bloco termina, quer ele retorne, quer lance
+
+@ 0 1 0 16b0b7335836cb7c01d0771913f802d8
++     entry #deploy   copia um JAR em estágios para o host pela ligação partilhada
+
+@ 0 1 0 0077684326a646a20a46d3db7a64d662
++     entry #invoke   executa um JAR em estágios no host pela ligação partilhada, e devolve a sua saída
+
+@ 0 1 0 044453c751dae735181366f70ed70636
++     entry #undeploy   remove um JAR em estágios do host pela ligação partilhada
+
+@ 0 1 0 15e5a0c5eada473d0502101909ecf71c
++   entry #user   o nome de utilizador com que entrar no host
+
+@ 0 1 0 0b0f493ef774568415b32f0533bf2a91
++   entry #deploy   copia um JAR em estágios para o diretório home do utilizador no host, com `scp`
+
+@ 0 2 0 04c89be132d4e8c21bed21e151a63a34
++   entry #invoke   executa um JAR em estágios no host com `ssh` e `java`, e devolve a sua saída
++       Lança `Bench.Error` se a ligação falhar ou a JVM terminar com um status diferente de zero.
+
+@ 0 1 0 0563c249608ef134034fd4a434fd87c0
++ entry .NetworkDeviceSessional   a instância de `Sessional` que abre uma sessão SSH com âmbito num `NetworkDevice`
+
+@ 0 3 0 07f7017df0ee70c91e8659446314dc34
++       fornece, e `device.session` usa-a. O seu `#session` abre uma ligação ControlMaster do
++       OpenSSH com o host (autenticada uma vez, com um socket de controlo sob `/tmp`), empresta
++       um `NetworkDevice.Session` ao bloco e fecha a ligação mestre quando o bloco termina, quer
+
+@ 0 1 0 1901ae6e1ba1f75518d4e0f873ffee8a
++       ligação não puder ser aberta; uma falha ao fechá-la é ignorada.
+
+@ 0 1 0 1d98d33505e380a21f25cb95e4df33f2
++   entry #session   abre uma ligação mestre, empresta um `NetworkDevice.Session` ao bloco e fecha-a
+
+@ 0 1 0 10d5812d6422a74f0c501f16b2137782
++       sua ligação é fechada quando o bloco termina.
+
+@ 0 1 0 027951baa6da55c61c46a88d37ddd647
++       Qualquer `Quantity` de uma medida é convertida, com o `Decimalizer` em âmbito

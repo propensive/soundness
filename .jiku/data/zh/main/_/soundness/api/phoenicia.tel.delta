@@ -1,0 +1,111 @@
+jiku 2 language
+
+@ 0 4 0 0c92507de9aed5d90ee106cb82566dec
++       字体的表通过 `#tables` 读取，它是一个从 `Sfnt.Table.Tag` 到表的 `TableOffset` 的 `Map`；库未命名的标签会被丢弃。
++       `Sfnt.assemble` 是其逆操作：它把一组表序列化为字体文件，`Truetype#subset` 就是这样写出结果的。
+
+@ 0 15 0 181369c0b9b97e9909517f5d96d85910
++           `Base`、`Cbdt`、`Cblc`、`Cff`、`Cff2`、`Colr`、`Cpal`、`Dsig`、`Ebdt`、`Eblc`、`Ebsc`、`Gdef`、`Gpos`、`Gsub`、`Hvar`、`Jstf`、`Ltsh`、`Math`、`Merg`、`Mvar`、`Os2`、`Pclt`、`Stat`、`Svg`、`Vdmx`、`Vorg` 和 `Vvar`。
++           伴生对象从文本中提取一个分支（`Sfnt.Table.Otf(t"OS/2")`），`OS/2` 和 `CFF ` 按文件中的写法拼写。
++       entry .extract   四字符文本对应的 `Otf` 标签，或 `Unset`
++   entry .assemble   把带标签的表序列化为完整的 sfnt 文件，包括校验和
++       `Sfnt.assemble(version, tables)` 接受四字节版本号（字体的前四个字节：TrueType 为 `0x00010000`）和一个 `(tag, bytes)` 对的列表，写出头部、按标签排序并带有格式所要求的搜索字段的目录，以及四字节对齐、以零填充的各个表。
++       每个目录项都带有其表的校验和；如果其中有 `head` 表，它的校验和调整值会被设定，使整个文件之和等于格式规定的常量。
++       提供的 `head` 表必须把调整值置零。
++       `Truetype#subset` 就是这样构建结果的。
++   entry #data   字体文件的字节
++   entry #TableOffset   一个目录项：表的标签、校验和、偏移量和长度
+
+@ 0 35 0 0d7121c47a1ae3971e23617ee33a90eb
++   entry #leftSideBearing   字符的左侧边距，以字体的设计单位表示
++       字符字形在 `hmtx` 中的边距；对于超出度量数量的字形，边距在单独的数组中延续。
++       如果缺少所需的表，抛出 `Font.Error`。
++   entry #head   `head` 表：每 em 单位数、边界框、创建日期以及 `loca` 格式
++       解包为 `HeadTable`；缺失时以 `MissingTable` 抛出 `Font.Error`，表的校验常量不是格式规定的 `0x5f0f3cf5` 时以 `MagicNumber` 抛出。
++   entry #cmap   `cmap` 表：字符到字形的映射
++       类型为 `CmapTable`，其 `best` 子表按 Unicode 偏好选出，其 `glyph` 解析字符。
++       缺失时以 `MissingTable` 抛出 `Font.Error`。
++   entry #hhea   `hhea` 表：上伸部、下伸部、行距以及度量数量
++       解包为 `HheaTable`；缺失时以 `MissingTable` 抛出 `Font.Error`。
++   entry #hmtx   `hmtx` 表：按字形给出的步进宽度和左侧边距
++       类型为 `HmtxTable`，大小由 `hhea.numberOfHMetrics` 决定；任一表缺失时抛出 `Font.Error`。
++   entry #maxp   `maxp` 表：字形数量
++       类型为 `MaxpTable`；缺失时以 `MissingTable` 抛出 `Font.Error`。
++   entry #post   `post` 表：斜体角度、下划线度量以及字体是否等宽
++       类型为 `PostTable`；缺失时以 `MissingTable` 抛出 `Font.Error`。
++   entry #os2   `OS/2` 表：字重和字宽等级、排版度量、嵌入权限
++       类型为 `Os2Table`；缺失时以 `MissingTable` 抛出 `Font.Error`。
++   entry #name   `name` 表：字体的本地化名称，按 `Sfnt.NameId` 索引
++       类型为 `NameTable`；缺失时以 `MissingTable` 抛出 `Font.Error`。
++   entry #fontName   字体的 PostScript 名称，或 `Unset`
++       即 `name(Sfnt.NameId.PostScriptName)`，吸收任何 `Font.Error`：PDF 和 PostScript 文档引用字体时使用的名称。
++       字体未记录该名称或没有 `name` 表时为 `Unset`。
++   entry #familyName   字体的族名，或 `Unset`
++       即 `name(Sfnt.NameId.Family)`，吸收任何 `Font.Error`。
++   entry #fvar   可变字体的 `fvar` 表；静态字体为 `Unset`
++       可变字体的轮廓沿之变化的轴，每个轴带有其范围。
++       该表存在时，`Font.Coverage.of` 从这里读取字重和字宽范围。
++   entry #features   字体实现的布局特性，按标签给出，来自 `GSUB` 和 `GPOS`
++       两个布局表的特性列表，作为 `Face.Feature` 并去重。
++       两个表都没有的字体不实现任何特性。
++       `Font.Coverage.of` 记录的就是这些，因此启用字体所缺特性的字样会被拒绝。
+
+@ 0 20 0 0e944d5ec2eec0541e55ab3a7ccba2d1
++     entry #offset   表在文件中的偏移量
++     entry #version   表的版本，决定后续哪些字段存在
++     entry #weightClass   1–1000 刻度上的字重；`Weight(weightClass)` 即为相应的 `Weight`
++     entry #widthClass   字宽等级，1 到 9；由 `Stretch.widthClass` 命名
++     entry #fsType   嵌入权限位
++     entry #familyClass   IBM 字体类别和子类别
++     entry #selection   `fsSelection` 位：斜体、下划线、反色、空心、删除线、粗体……
++     entry #typoAscender   排版上伸部
++     entry #typoDescender   排版下伸部
++     entry #typoLineGap   排版行距
++     entry #winAscent   Windows 上升值：裁剪区域的顶部
++     entry #winDescent   Windows 下降值：裁剪区域的底部
++     entry #xHeight   x 字高，自该表第 2 版起提供；此前为 `Unset`
++     entry #capHeight   大写字高，自该表第 2 版起提供；此前为 `Unset`
++     entry #embeddable   字体是否可以嵌入文档
++         可安装嵌入为 0，而在限制位中只有 `0x0002` 完全禁止嵌入，因此“预览与打印”字体和可编辑字体都算作可嵌入。
++     entry #italic   选择位是否把字样标记为斜体或伪斜体
++         `fsSelection` 的第 0 位标记斜体字样，第 9 位标记伪斜体字样；两者都是倾斜的。
++   entry #NameTable   命名表：本地化的、按平台区分的字符串，例如族名和 PostScript 名称
+
+@ 0 30 0 10bd53b315d267e21e0736dd7b8aa133
++           子表的 `format` 在首次使用时解析一次，成为一个 `Format`，由它的 `glyph` 执行查找；解析结果在互斥锁下记忆化，因此并发读取共享同一结果。
++       entry #platformId   子表的平台
++       entry #encodingId   子表的编码
++       entry #offset   子表在文件中的偏移量
++       entry #formatId   子表的格式编号，立即读取
++       entry #format   解析后的子表；对不读取的格式以 `UnknownFormat` 抛出 `Font.Error`
++       entry #Segment   一个格式 4 的分段：一个字符范围，带有其增量和范围偏移量
++         entry #start   分段的第一个字符
++         entry #end   分段的最后一个字符
++         entry #delta   范围偏移量为零时，加到字符上即得其字形的值
++         entry #rangeOffset   分段通过字形 id 数组间接查找时不为零
++       entry #Format   每个解析后的子表都能做的事：把字符映射到此字体的字形
++         entry #glyph   字符的字形；未映射时为字形 0
++       entry #Format0   按字节索引的字形 id 数组，只覆盖前 256 个字符码
++         entry #start   数组的偏移量
++         entry #glyph   256 以下字符的字形，否则为字形 0
++       entry #Format4   覆盖基本多文种平面的分段范围，通过增量或间接查找
++         entry #idRangeOffsetsStart   范围偏移量数组的偏移量，间接查找相对于它进行
++         entry #segments   各个分段，按其结束字符排序
++         entry #glyph   字符的字形：先按分段查找，再通过增量或字形 id 数组得到
++       entry #Format6   连续字符码范围的一段连续字形 id
++         entry #first   这一段的第一个字符码
++         entry #count   这一段中字符码的数量
++         entry #start   字形 id 数组的偏移量
++         entry #glyph   这一段内字符的字形，否则为字形 0
++       entry #Format12   覆盖全部 Unicode 的顺序映射分组，以二分查找检索
++         entry #groupCount   分组的数量
++         entry #start   分组数组的偏移量
++         entry #glyph   字符的字形，通过在分组上二分查找得到
+
+@ 0 4 0 02b6fede37f4de701e90c2f28720ff75
++       每个渲染器都把自己的媒介声明为一个带伴生对象的特质，而该媒介总能兑现的供给就位于这个伴生对象中，处于隐式作用域内：cataclysm 的 `object Web` 持有 CSS 通用字体族，facsimile 的 `object Print` 持有 PDF 的标准十四种字体。
++       测试或自定义的渲染器用一行代码声明一个媒介：
+
+@ 0 5 0 0a50e9ef2b02585b1fd58229342d76d9
++       供给是 `Locative` 的：由类路径资源生成时（`Typesettable.embedded (cp"/fonts/Inter.ttf")`），它把路径保留为其 `Locus`，由它生成的 `Font` 会在代码编译时对照该文件进行检查。
++       此时整个类型要在具名 given 中加上括号，因为否则 given 的类型中不允许出现带字面量类型的中缀链：

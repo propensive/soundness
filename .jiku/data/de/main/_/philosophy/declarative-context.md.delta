@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 7 0 02187b91a1b9468800b6a8c71f687e7e
++ Soundness konfiguriert Verhalten deklarativ, durch Kontextwerte im Geltungsbereich statt durch
++ Argumente, die von Hand durchgereicht werden, oder Flags, die zur Laufzeit abgefragt werden. Ein
++ Ausgabeformat, eine Fehlerstrategie, eine Zeichenkodierung oder eine bestimmte Implementierung zu
++ wählen heißt, das richtige `given` in den Geltungsbereich zu bringen; danach gilt die Wahl
++ automatisch für alles in diesem Geltungsbereich. Weil die Konfiguration deklarativ ist, ist sie
++ unabhängig vom Kontrollfluss und leicht zu durchschauen: Was im Geltungsbereich ist, bestimmt, was
++ geschieht, wo immer der betroffene Code läuft.
+
+@ 0 4 0 1bd3fad75da0c917098d8bf383270c31
++ **Refactoring kann Verhalten stillschweigend ändern.** Wird eine Funktion in eine andere Datei
++ verschoben, verlässt sie eine Menge von Importen und gelangt in eine andere. Die Typen stimmen
++ weiterhin; das Verhalten kann abweichen. Das ist die schärfste Kante des Ansatzes und der Grund,
++ warum die Konventionen eines Projekts besser in einem gemeinsamen Objekt gesammelt als pro Datei ad
++ hoc zusammengestellt werden.
+
+@ 0 5 0 029f4833fd5f32da0336e3b3edac6dca
++ **Es gibt keine Überschreibung zur Laufzeit.** Weil die Konfiguration beim Kompilieren aufgelöst
++ wird, lässt sie sich nicht durch eine Kommandozeilenoption oder eine Konfigurationsdatei ändern,
++ ohne die Entscheidung explizit durchzureichen. Wo Konfigurierbarkeit zur Laufzeit wirklich gewollt
++ ist, muss der Wert ein gewöhnlicher Parameter sein – und zu erkennen, welche der beiden Formen eine
++ Entscheidung braucht, ist eine Entwurfsentscheidung, keine automatische.

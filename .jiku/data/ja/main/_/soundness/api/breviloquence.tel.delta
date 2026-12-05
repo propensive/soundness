@@ -1,0 +1,175 @@
+jiku 2 language
+
+@ 0 13 0 05247a5bdac48f9f162570cee0d7048f
++   entry .abstractable   HTTP 本文としての `Cbor`：`application/cbor` とエンコードされたバイト列
++       telekinesis がリクエスト本文やレスポンス本文を導出する元となる `Abstractable across HttpStreams` の given である。
++       `cbor.generic` はメディアタイプとバイト列の組である。
++       `breviloquence.http` コンポーネントの `postables.cborPostable` と `servables.cborServable` は、クライアントの `post` とサーバーのレスポンスのための名前付きの形式であり、本文は `.aggregable` を通じてパースし直される。
++   entry .discriminatedUnion   シールされた階層に対する、名前付きのマップキーによる `Discriminable in Cbor`
++       `given (Status is Discriminable in Cbor) = Cbor.discriminatedUnion(t"kind")` は、`Status` がそのバリアントのマップに、バリアントの名前（ケースに付けた `@name[Cbor]` で名前を変えられる）を保持する `kind` エントリーを加えた形でエンコードされ、同じエントリーを読み戻すことでデコードされることを、一度だけ宣言する。
++       結果は `.DiscriminantKey` であり、これは直接のコーデックの生成器が認識できる唯一の形である。
++       そのため、このインスタンスを持つ直和型は、`breviloquence.staged` がコンパイル時のクラスパスにあるとき、`Inlinable.parsable` でも生成できる。
+
+@ 0 1 0 105bdfd5c5c6b97b06bff210efe3d9a6
++   entry .DiscriminantKey   マップのキーで判別する `Discriminable in Cbor` を、生成器が認識できるクラスとして表したもの
+
+@ 0 54 0 04b38332761c3bf002a5f61eca1c7d02
++     entry .KeyOpaque   `#keyWord` がパックできないキーに対して返す値：`-2L`
++         パックされたキーのバイトはすべて 7 ビットの ASCII なので、パックされたキーとしてはありえない値である。
++         これを見た呼び出し元は、代わりに `#keyName` の段階をとる。
++     entry .of   `AnyRef` のキャリアとして運ばれてきたリーダーを、生成されたパーサーのために再び表明する
++         `Cbor.Reader.of(carrier)` は中立的な参照を `Cbor.Reader^` へキャストし戻す。
++         これは `Inlinable.parsable` がユーザーのモジュールへ埋め込むパーサーの入り口であり、そこでは生成された本体がキャプチャを消去されたリーダーを受け取る。
++         手書きのコードでこれを使うことはない。
++     entry #long   整数の項目を `Long` として、または浮動小数点数を切り捨てて消費する
++     entry #int   整数の項目を `Int` として消費する
++     entry #double   浮動小数点数の項目を `Double` として、または整数を拡大して消費する
++     entry #boolean   `true` または `false` の項目を消費する
++     entry #text   テキスト文字列の項目を `Text` として消費する
++     entry #string   テキスト文字列の項目を `String` として消費する
++     entry #byteString   バイト文字列の項目を凍結済みの `Array[Byte]` として消費する
++     entry #hasUndefined   次の項目が `undefined` かどうかを、消費せずに確かめる
++         オプショナルなラッパーが、ワイヤ上の `undefined`（0xF7）を存在しない値に対応づけるために行う先読みであり、ツリーの経路の `Cbor.optional` とまったく同じように働く。
++     entry #undefined   `undefined` の項目を消費する
++     entry #openMap   マップを開く：そのエントリー数、または不定長のマップなら `-1`
++         不定長のマップはブレークの停止コードで終わり、それは `#breakEnd` が消費する。
++         それ以外の項目は丸ごと消費され、空のマップ（すべてのフィールドが存在しない）として読まれる。
++         これは、ツリーの経路のレコードのデコーダーがマップでないものに対して行うことと同じである。
++     entry #openArray   配列を開く：その要素数、または不定長の配列なら `-1`
++         配列でない項目は、ツリーのアクセサー `array` と同じく、`Cbor.Error(NotType(found, Array))` で失敗する。
++     entry #breakEnd   次がブレークの停止コードならそれを消費する：不定長の項目の終わり
++         ブレークがあって消費されたときは `true`、次の項目が別の要素やエントリーであるときは（何も消費せずに）`false` を返す。
++     entry #keyWord   次のマップのキーを、リテラルとの比較のために `Long` へパックしたもの
++         生成されたパーサーはフィールド名を即値へコンパイルする。
++         定長で、1 から 16 バイトの、7 ビットに収まるテキストのキーは二つのワードへパックされ、下位のワードが返されて上位のワードは `#keyHigh` に残され、キーは消費される。
++         パックできないキーは `.KeyOpaque` を返して何も消費しないので、呼び出し元は代わりに `#keyName` をとる。
++         チャンクの境界にまたがるキーは先に丸ごとバッファリングされるので、一度に届いたキーと同じようにパックされる。
++     entry #keyHigh   `#keyWord` が最後にパックしたキーの上位ワード
++     entry #keyName   次のマップのキーを消費する：テキストのキーの内容、またはテキストでないキーなら `null`
++         テキストでないキーのエントリーはレコードのデコーダーに無視されるので、`null` を見た呼び出し元は `#skipValue` でエントリーの値を読み飛ばして先へ進む。
++     entry #value   一つの項目を丸ごと `Cbor` ドキュメントとして消費する
++         ツリーの世界へ戻る継ぎ目である。
++         型が `Decodable in Cbor` しか持たないフィールドはこれを通じて読まれてデコードされ、そのフィールドの部分木だけが実体化される。
++     entry #skipValue   一つの項目を丸ごと消費し、何も構築しない
++         未知のキーのためのものである。
++         文字列の内容はバッファリングされずに読み飛ばされるので、読み飛ばしは項目の大きさにかかわらず限られたメモリで行われ、不正な項目はパースしたときとまったく同じように失敗する。
++     entry #discriminant   次に来るマップのキーの下にあるテキストの値。リーダーの位置は変えない
++         シールされた階層のための振り分けの基本操作である。
++         判別子のエントリーはマップのどこに現れてもよいので、マップを先まで走査し、選ばれたバリアントがパースする前にリーダーをその先頭へ巻き戻す。
++         項目がマップでないとき、そのキーがないとき、またはキーの値がテキストでないときは `Unset` になる。
++         走査の間はマップがバッファに保持される。
++         直接の読み取りが一つの項目より多くを保持するのは、ここだけである。
++   entry .Parsable   直接パースの型クラス：`Cbor.Reader` から CBOR の項目を消費する型
+
+@ 0 10 0 1fc716c5e5f29ec117b109b6cf6e5be5
++         `Cbor.Parsable` は、`Decodable in Cbor` に対する直接パースの対応物である。
++         デコーダーが実体化されたツリーをたどるのに対し、インスタンスの `parse(reader)` は `Cbor.Reader` を通じて入力からデータ項目を直接消費する。
++         そのため、`read[T in Cbor]` はツリーを作らずに値を生成し、読んでいる項目だけを保持する。
++         これは直接の経路を明示的に選ぶための面である。
++         明示的なインスタンス（`Cbor.Parsable(reader => …)`）、`Inlinable.parsable[T]` がコンパイル時に生成するもの、`derives Cbor.Direct` がコンパニオンに生成するもの、あるいはスコープ内のすべてのレコードに対する `import codecs.direct` がある。
++         これらのいずれもなければ、どの読み取りの振る舞いも変わらない。
++         インスタンスを持たないフィールドの型は `.fromDecodable` を通じて橋渡しされ、それはフィールドの部分木をパースしてデコードする。
+
+@ 0 16 0 014690c50b89fe19160b9552b63867ff
++         `Derivable[Decodable in Cbor]` である。
++         `.conjunction` はケースクラスをマップからデコードし、`.disjunction` はシールされた階層をその `Discriminable in Cbor` を通じてデコードする。
++         `Cbor.decodable` を通じて到達し、インスタンスを明示的に導出するために名指すこともできる（`given (Person is Decodable in Cbor) = Cbor.DecodableDerivation.derived`）。
++     entry .conjunction   直積型をデコードする：各フィールドを、その（名前を変えた）名前のマップのエントリーから
++         フィールド名は `@name[Cbor]`（または単独の `@name`）による付け替えを通じてキーに対応する。
++         存在しないキーは、フィールドにデフォルトがあればそれをとり、なければ `undefined` をデコードする（`Optional` は `Unset` を読み、必須の型は `Cbor.Error(Absent)` を発生させる）。
++         蓄積型の `Validate` スコープのもとでは、誤りのある各フィールドが自分のエラーを `Pointer` とともに登録し、コンストラクターはすべてのフィールドが問題なかったときにだけ実行される。
++         マップでないものは、エントリーのないマップとしてデコードされる。
++     entry .disjunction   直和型をデコードする：判別子がバリアントを選び、そのバリアントが同じマップをデコードする
++         型について `Cbor.discriminatedUnion(t"kind")` のような `Discriminable in Cbor` を必要とする。
++         判別子がなければ `Cbor.Error(Absent)` を発生させる。
++         ケースに付けた `@name[Cbor]` は、その判別子の値の名前を変える。
++   entry #EncodableDerivation   `Cbor.encodable` の背後にある wisteria の導出
+
+@ 0 8 0 0d3e5f8a5ae022c41f634ea6e3105581
++         `Derivable[Encodable in Cbor]` である。
++         `.conjunction` はケースクラスをマップとしてエンコードし、`.disjunction` はシールされた階層を、判別子のエントリーを持つバリアントのマップとしてエンコードする。
++     entry .conjunction   直積型をそのフィールドのマップとしてエンコードし、`undefined` にエンコードされるものを省く
++         キーはフィールド名で、`@name[Cbor]` によって付け替えられる。
++         エンコーディングが `undefined` になるフィールド（未設定の `Optional`、`None`）はマップから除かれる。
++     entry .disjunction   直和型を、判別子のエントリーを加えたバリアントのマップとしてエンコードする
++         型の `Discriminable in Cbor` を通じて行い、バリアント名はケースに付けた `@name[Cbor]` で付け替えられる。
+
+@ 0 48 0 03066df40f4dde320f41f76713b7a2ba
++   entry .of   `AnyRef` のキャリアとして運ばれたパーサーを再表明する。生成されたパーサーのためのもの
++       `CborParser.of(carrier)` は中立の参照を `CborParser^` にキャストし直す。
++       `Inlinable.parsable` がユーザーのモジュールにスプライスするパーサーの、再表明の地点である。
++       手書きのコードには用途がない。
++   entry #directKeyHigh   `#directKeyWord` が最後に詰め込んだキーの上位ワード
++   entry #value   一つのデータ項目全体を `Cbor.Ast` にパースする
++       ツリーの経路である。
++       ヘッド内の小さな整数、短いテキスト文字列、バイト文字列には高速な経路があり、それ以外はメジャータイプによる一般的なデコードを行う。
++       コンテナーの要素は再帰的にパースされ、タグはパースした内容を `Cbor.Tag` で包む。
++       `Tactic[Cbor.Error]` を必要とし、誤りのオフセットとともに `Truncated`、`Reserved`、`BadSimpleValue`、`InvalidUtf8`、`Overflow`、`UnexpectedBreak` を発生させる。
++   entry #directLong   整数の項目を `Long` として、または浮動小数点数を切り捨てたものとして消費する
++   entry #directDouble   浮動小数点数の項目を `Double` として、または整数を拡大したものとして消費する
++   entry #directBoolean   `true` または `false` の項目を消費する
++   entry #directString   テキスト文字列の項目を `String` として、その場で読んで消費する
++       長さの定まった文字列はバッファーから直接デコードされ、長さ不定の文字列はチャンクが連結される。
++       不正な UTF-8 は `InvalidUtf8(offset)` を発生させる。
++   entry #directBytes   バイト文字列の項目を凍結済みの `Array[Byte]` として消費する
++   entry #directIsUndefined   次の項目が `undefined`（0xF7）かどうかを、消費せずに調べる
++   entry #directUndefined   `undefined` の項目を消費する
++   entry #directOpenMap   マップを開く：エントリー数、または長さ不定なら `-1`
++       それ以外の項目は丸ごと消費され、空のマップとして読まれる。
++       ツリーの経路のレコードのデコーダーがマップでないものを扱うのと同じである。
++   entry #directOpenArray   配列を開く：要素数、または長さ不定なら `-1`
++       それ以外の項目は、ツリーのアクセサー `array` と同じく `Cbor.Error(NotType(found, Array))` で失敗する。
++   entry #directBreak   次がブレークの停止コード（0xFF）なら、それを消費する
++       消費したときは `true` であり、長さ不定のマップや配列の終わりの段階である。
++   entry #directKeyWord   `Long` に詰め込んだ次のマップのキー、または `Cbor.Reader.KeyOpaque`
++       長さが定まり、1 から 16 バイトで、7 ビットに収まるテキストのキーは二つのワードに詰め込まれ（下位のワードが返され、上位のワードは `#directKeyHigh` に残る）、消費される。
++       それ以外は `KeyOpaque` を返して何も消費しないので、呼び出し側は `#directKeyName` を使う。
++       チャンクの境界にまたがるキーは、まず丸ごとバッファーに入れられる。
++       ここで不透明になるのは途中で切れたキーだけであり、その場合は一般的な段階が切り詰めを報告する。
++   entry #directKeyName   次のマップのキーを消費する：テキストのキーの内容、またはテキストでないキーなら `null`
++       レコードのデコーダーはテキストでないキーのエントリーを無視するので、呼び出し側は `#directSkipValue` でその値を読み飛ばして続ける。
++   entry #directSkipValue   一つの項目全体を、何も作らずに消費する
++       未知のキーや、マップの形をしていないレコードのためのものである。
++       `#value` が拒否するヘッドの形をまったく同じように拒否するので、読み飛ばした不正な項目はツリーの経路と同じように失敗する。
++       文字列の内容はバッファーに入れずに読み飛ばすので、項目の大きさにかかわらず読み飛ばしは有界のメモリーで行われる。
++   entry #directDiscriminant   次に来るマップのあるキーの下にあるテキスト。パーサーは開始位置に戻る
++       シールされた階層の判別子のエントリーのための振り分けの基本操作である。
++       このエントリーはマップのどこに現れてもよい。
++       マップを走査して位置を巻き戻し、結果はそのキーのテキストの値であり、項目がマップでない、そのキーがない、または値がテキストでないときは `null` である。
++       マップは走査の間バッファーに保持され（バッファーが一つの項目を超えて大きくなる唯一の場所である）、バリアント自身のパースが始まる前に解放される。
+
+@ 0 39 0 00b65a2cbea3d3a80d1804df114e9c5d
++         `Self` 型の型クラスは `derives` 節に現れることができない。
++         そのため `case class Play(…) derives Inlinable.ForCbor` は、このパラメーター化されたサブトレイト（これは*まさに* `Play is Inlinable` である）を `Play` のコンパニオンに合成する。
++         `Play` が後のコンパイルの実行で生成される型のフィールドであるとき、ステージングの召喚はそこでそれを見つける。
++         すべての操作を、包んでいる構造的なインスタンスに委譲する。
++     entry .derived   `derives` のフック：`Inlinable.derived[T]` を包む
++     entry #parse   包んだインスタンスの生成器に委譲する
++     entry #absent   包んだインスタンスの、存在しないフィールドの生成器に委譲する
++     entry #prints   包んだインスタンスがプリンターを生成するかどうか
++     entry #write   包んだインスタンスのライターの生成器に委譲する
++   entry #parse   リーダーの式から `Self` の項目を一つパースするコードを生成する
++       `Expr[Cbor.Reader]`、`Quotes`、`Type[Self]` を受け取り、生成するマクロがスプライスする `Expr[Self]` を返す。
++       手書きのインスタンスの本体はリーダーのメソッドに対する通常のクォートされたコード（`'{$reader.int()}`）であり、展開時に参照されるのは `breviloquence.staged` がコンパイルのクラスパスにあるときだけである。
++   entry #prints   このインスタンスがプリンターも生成するかどうか：上書きされない限り `false`
++       パース専用のインスタンスは正直なままである。
++       その型のフィールドは、失敗するのではなく、その `Encodable in Cbor` の継ぎ目を通じて書かれる。
++   entry #write   `Self` の値を生産者の式に書き込むコードを生成する
++       生成されたコードはキャプチャが消去されているので、生産者は `Expr[AnyRef]` として運ばれる。
++       `Cbor.Printable` の `write…` メソッドがそれを再表明する。
++       デフォルトはコンパイルエラー _breviloquence: the Inlinable for `T` generates no printer_ を報告する。
++       これを上書きするインスタンスは `#prints` も上書きする。
++   entry #absent   キーがマップに存在しないとき、`Self` のフィールドが返すものを生成する
++       上書きされない限り `Cbor.Parsable.missing` を通じた `Cbor.Error(Absent)` による中断であり、実行時のインスタンスと同じである。
++   entry .int   `Int` のリーフの生成器：`reader.int()`
++   entry .long   `Long` のリーフの生成器：`reader.long()`
++   entry .double   `Double` のリーフの生成器：`reader.double()`
++   entry .float   `Float` のリーフの生成器：`reader.double().toFloat`
++   entry .boolean   `Boolean` のリーフの生成器：`reader.boolean()`
++   entry .text   `Text` のリーフの生成器：`reader.text()`
++   entry .string   `String` のリーフの生成器：`reader.string()`
++   entry .byteString   `Data` のリーフの生成器：`reader.byteString()`
++   entry .cbor   `Cbor` のフィールドのリーフの生成器：一つの項目全体をドキュメントとして保持する
++   entry .iterable   インライン化可能な要素の任意の `Iterable` コレクションのための生成器
++       要素のインスタンスとコレクションの `Factory` を通じて、長さの定まった配列または長さ不定の配列に対するループを組み立てる。
++       Soundness 自身の `List`、`Set`、`Sequence` はシンボルで認識され、その基底の型で作られる。

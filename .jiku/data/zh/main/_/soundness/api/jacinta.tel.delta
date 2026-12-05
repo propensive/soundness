@@ -1,0 +1,224 @@
+jiku 2 language
+
+@ 0 1 0 16e78ae7910b1ec00f62327c0d355aa1
++     这个库分为五个源码集：
+
+@ 0 14 0 1d25cdecc19bc25702080d47daa25a64
++     - `jacinta.core`：`Json` 及上述一切；`JsonPointer`、`NumberMode`、`Inlinable`、`j"…"` 和 `jp"…"` 插值器，以及选择包 `formatting`、`numberModes`、`optionalityOptions`、`discriminables`、`dynamicAccess` 和 `conversions`。可编译到 JVM、Scala.js 和 Scala Native。
++     - `jacinta.schema`：`JsonSchema`，即从 Scala 类型派生或从 JSON 读取的 JSON Schema 文档；`verify`，它根据某个类型的 schema 检查一个 `Json`，并返回有类型的结果，使其字段的导航经过编译时检查；以及 `@memo` 注解。
++     - `jacinta.http`：仅限 JVM，包括 `postables`、`servables` 和 `construables` 包，它们把 `Json` 作为 `application/json` 请求体发送、作为响应提供，以及把 API 的 JSON 主体读取为 `Json`。
++     - `jacinta.time`：`encodables`、`decodables` 和 `parsables` 包，它们把 aviation 的 `Instant` 和 `Duration` 表示为整数毫秒。
++     - `jacinta.staged`：`InlinableStager`，即编译时机制，它让用户编写的 `Inlinable` 在生成的解析器被拼接时求值；其中没有任何内容需要手动调用。
+
+@ 0 5 0 13fc2091129a95031b42fcdb1b64729e
++   entry .lens   从 `Json` 到具名字段的透镜，用于 `json.lens(_.name = …)`
++       使 `json.lens(…)` 可用的 given 之一，位于伴生对象中，因此无需导入即可找到。
++       需要启用动态访问（`dynamicAccess.dynamicJson`）
++       和一个 `Tactic[Json.Error]`；
++       读取缺失的字段会产生一个缺失的 `Json`，而写入则会添加该字段。
+
+% 2 1 0 0c6d950a4dfd282b139f2ad214056ab6
+
+% 3 1 0 01d268e79a8e5f4809e1b2b09bca9c4d
+
+% 4 1 0 18ccb02a67638d3907fe4e4399b0b2a6
+
+% 5 1 0 1c4f9162d85f6a011e6e26d79b6bc6a1
+
+% 0 1 0 071d4bb8a658af7c078621eb7705fb38
+
+% 0 1 0 0d89a0ba07f883ae12b446da80290287
+
+% 0 1 0 0d6cc5788728285306cb5e43d54bcd0f
+
+% 0 1 0 15eb5b188c739ba1002637a4c21e4eae
+
+% 0 1 0 05c83ab71a65c1771f3e898cec83f153
+
+% 0 1 0 0c02f1068e31ad750b7a17b81ee625f3
+
+% 0 1 0 1cc80aad814a28a90ff435cd310a3e9f
+
+% 0 1 0 0e111993eb52492f1eb6939073caba4f
+
+% 1 1 0 10d9dcdfdc1331c803e662eea019d711
+
+@ 0 6 0 1761d57aefee1ff2051cb051b62a041b
++   entry .ordinalOptical   按 `Ordinal` 定位单个数组元素的光学组件：`scenes(Prim)`
++       以不可变方式重建数组；超出末尾的索引，或非数组的值，
++       会使文档保持不变。
++   entry .eachOptical   `Each` 光学组件：对数组的每个元素应用变换
++   entry .filterOptical   `Filter[Json](predicate)` 光学组件：对匹配它的元素应用变换
++   entry .coercible   让任何 `Encodable in Json` 的值都能通过透镜赋值：`json.lens(_.age = 30)`
+
+@ 0 4 0 11ef373b7ab88c171ae6a7bc7058c568
++         `case class Play(…) derives Json.Direct` 把 `Play` 的 `Json.Parsable` 和 `Json.Printable` 一次性生成到其伴生对象中，`Json.Parsable.declared` 和 `Json.Printable.declared` 无需导入即可在那里找到它们。
++         以 `Self` 为类型的类型类不能出现在 `derives` 子句中，这就是这个参数化载体存在的原因。
+
+@ 0 38 0 1482b459a7937fd711d57b18e156b75c
++     entry .Reader   提供器的可失败读取器的类型：抛出 `Json.Provider.Error` 的 `Intensional.Reading`
++         `Json.Provider.Reader[label, result]` 是对一个 `Json` 的读取，以 schema 的类型名或格式名作为标注，通过读取该字段的代码的 `Tactic[Json.Provider.Error]` 进行。
++         下面的每个读取器都是这种类型。
++     entry .boolean   把 `boolean` 属性读作 `Boolean`
++     entry .string   把 `string` 属性读作 `Text`
++     entry .integer   把 `integer` 属性读作 `Int`
++     entry .long   把格式为 `int64` 的 `integer` 读作 `Long`
++     entry .number   把 `number` 属性读作 `Double`
++     entry .json   把 schema 未限定为单一类型的属性读作原始 `Json`
++     entry .dateTime   通过作用域内的 `Instantiable across Instants` 读取 `date-time` 字符串
++     entry .date   通过作用域内的 `Instantiable across Dates` 读取 `date` 字符串
++     entry .time   通过作用域内的 `Instantiable across Times` 读取 `time` 字符串
++     entry .duration   通过作用域内的 `Instantiable across Durations` 读取 `duration` 字符串
++     entry .uriReference   把 `uri-reference` 字符串读作 `Text`
++     entry .email   通过作用域内的 `Instantiable across EmailAddresses` 读取 `email` 字符串
++     entry .idnEmail   通过作用域内的 `Instantiable across EmailAddresses` 读取 `idn-email` 字符串
++     entry .hostname   通过作用域内的 `Instantiable across Hostnames` 读取 `hostname` 字符串
++     entry .ipv4   通过作用域内的 `Instantiable across IpAddresses` 读取 `ipv4` 字符串
++     entry .ipv6   通过作用域内的 `Instantiable across IpAddresses` 读取 `ipv6` 字符串
++     entry .uri   通过作用域内的 `Instantiable across Urls` 读取 `uri` 字符串
++     entry .iri   通过作用域内的 `Instantiable across Urls` 读取 `iri` 字符串
++     entry .iriReference   把 `iri-reference` 字符串读作 `Text`
++     entry .uuid   通过作用域内的 `Instantiable across Uuids` 读取 `uuid` 字符串
++     entry .uriTemplate   把 `uri-template` 字符串读作 `Text`
++     entry .jsonPointer   把 `json-pointer` 字符串读作 `JsonPointer`，无法解析时抛出 `Unparsable`
++     entry .regex   把 `regex` 字符串读作 `Regex`，无法编译时抛出 `Unparsable`
++     entry .BoundedInteger   带有 `minimum`/`maximum` 边界的 `integer` 的读取器，抛出 `IntOutOfRange`
++     entry .boundedInteger   `BoundedInteger` 的 given
++     entry .BoundedNumber   带有边界（开或闭）的 `number` 的读取器，抛出 `NumberOutOfRange`
++     entry .boundedNumber   `BoundedNumber` 的 given
++     entry .BoundedString   带有 `minLength`/`maxLength` 的 `string` 的读取器，抛出 `LengthOutOfRange`
++     entry .boundedString   `BoundedString` 的 given
++     entry .Pattern   带有 `pattern` 的 `string` 的读取器，抛出 `PatternMismatch`
++     entry .pattern   `Pattern` 的 given
++     entry .Enumeration   带有 `enum` 或 `const` 的 `string` 的读取器，抛出 `NotPermitted`
++     entry .enumeration   `Enumeration` 的 given
++     entry .Primitives   不依赖 schema 的格式读取原语：提供器在其上添加字段
+
+@ 0 11 0 1832bddf37083e121e68cebba8a40fa1
++       `Optional`（或 `Option`）字段要回答三个问题，每个都是一个带默认值的独立 given：缺失的键读作 `Unset`（`lenientJsonAbsence`，默认；`strictJsonAbsence` 抛出 `Json.Error(Absent)`）；显式的 `null` 读作 `Unset`（`lenientJsonNulls`，默认；`strictJsonNulls` 把它交给内部解码器，后者会像对待其他任何字段一样拒绝它）；内部解码器拒绝的值是一个错误（`strictJsonFaults`，默认；`lenientJsonFaults` 在环境战术的 `tolerate` 下把它读作 `Unset`，因此不累积任何错误）。
++       每一项都可以单独改变。
++       直接解析器和分阶段解析器遵循同样的方针，但有一个限制：只有当线上的值种类错误、解析器可以整体跳过它时，宽松的故障处理才会容忍它；种类正确但在其内部失败的值仍会抛出错误。
++       声明的默认值 `Unset` 与没有默认值无法区分，因此它不能满足严格的缺失方针。
+
+@ 0 4 0 151b0524a17b604911187d0b7f21b154
++       导入 `conversions.encodableToJson` 后，具有编码器的值可以用在任何需要 `Json` 的地方，例如 `Json.make(a = 1)`，而无需写 `.in[Json]`。
++       透镜赋值 `json.lens(_.name = t"x")` 则不需要它。
++   entry .encodableToJson   对任何 `Encodable in Json` 的 `T` 给出 `Conversion[T, Json]`
+
+@ 0 12 0 0204f45810cc0fb6121bfc37c441711f
++         以 `Self` 为类型的类型类没有类型参数，因此 `Inlinable` 不能出现在 `derives` 子句中。
++         `case class Play(…) derives Inlinable.ForJson` 把一个 `ForJson[Play]`——它*就是*一个 `Play is Inlinable`，把每个方法委托给 `Inlinable.derived[Play]`——合成到 `Play` 的伴生对象中，展开时的召唤会在那里找到它。
++         解析阶梯会解开这个委托，因此结构化实例保持其生成器身份。
++     entry .derived   `ForJson.derived[T]`：包装 `Inlinable.derived[T]`，供 `derives` 子句使用
++     entry #parse   委托对象生成的解析代码
++     entry #absent   委托对象为缺失键生成的代码
++     entry #prints   委托对象是否打印
++     entry #write   委托对象生成的写入代码
++   entry .Generates   类型的编解码器以记录形式结构化生成的证据
+
+@ 0 12 0 1b5a2c595941a57b0fc21ef182d8a836
++       不供直接使用：该对象持有 `Inlinable.parsable`、`Inlinable.printable` 和 `Inlinable.Generates` 所展开到的宏实现、解析阶梯（内建、分阶段召唤、结构化积类型或集合、运行时接缝）、按展开划分的缓存（它 memoize 分阶段召唤并检测递归），以及积类型和集合的生成器。
++   entry .fieldSeam   运行时接缝：通过字段名义上的 `Json.Parsable` 或 `Json.Field` 解析字段
++       一个内联方法（`summonFrom` 只能位于内联方法中），生成的解析器为没有 `Inlinable` 的字段类型拼接它：名义上的 `Json.Parsable` 被直接调用，否则使用该字段的 `Json.Field`。
++   entry .generates   `Inlinable.Generates.generates` 背后的宏
++   entry .inlinablePrintable   `Inlinable.printable[T]` 背后的宏
++   entry .inlinableParsable   `Inlinable.parsable[T]` 背后的宏
+
+@ 0 39 0 0110e114bba8838c1ec8664cd0fdea1b
++   entry .byteSchematic   `Byte` 派生为 `Integer()`
++   entry .shortSchematic   `Short` 派生为 `Integer()`
++   entry .intSchematic   `Int` 派生为 `Integer()`
++   entry .longSchematic   `Long` 派生为 `Integer()`
++   entry .floatSchematic   `Float` 派生为 `Number()`
++   entry .doubleSchematic   `Double` 派生为 `Number()`
++   entry .textSchematic   `Text` 派生为 `String()`
++   entry .emailSchematic   `EmailAddress` 派生为 `String()`
++       该 schema 不记录 `format`：`format: "email"` 由融合的 `jsonSchematics` 实例和 `Json.Provider` 解释。
++   entry .booleanSchematic   `Boolean` 派生为 `Boolean()`
++   entry .optionalSchematic   `Optional[T]`（或任何 `Mandatable` 包装器）派生为标记为可选的 `T` 的 schema
++       取内部类型的 schema，并通过 `.optional` 设置其 `optional` 标志，使派生的 `Object` 在 `required` 中省略该字段。
++   entry .listSchematic   `List[T]` 派生为 `Array(items = T's schema)`
++   entry .setSchematic   `Set[T]` 派生为 `Array(items = T's schema)`
++   entry .mapSchematic   键可编码为文本的 `Map[K, V]` 派生为 `Object(additionalProperties = true)`
++       值的 schema 不会被记录：JSON Schema 的 `additionalProperties` 关键字可以携带它，从文档读取 schema 时也确实如此（`additionalSchema`），但派生过程尚不写入它。
++   entry .schematic   为任何可反射类型派生 schema 的内联 given
++       `[value: Reflection] => value is Schematic over JsonSchema`，展开为 `derived`：case class 成为每个字段对应一个属性的 `Object`，非可选字段列入 `required`；密封层次结构成为每个变体对应一个 `oneOf` 的 `Object`。
++       每个字段和变体的 `@memo` 注解成为其 `description`，有多个时以换行符连接。
++   entry .jsonSchemaSchematic   `JsonSchema` 本身派生为宽容的 `Object()`
++       一个手写实例，优先于 `.schematic` 被找到，使得为带有 `JsonSchema` 字段的类型派生 schema 时能够终止，而不是无休止地递归求取 schema 的 schema。
++   entry .pointerEncodable   `JsonPointer` 编码为其文本，因此 `Ref` 序列化为字符串
++       显式地作为 `Json.Encodable` 提供，使通用派生把指针视为叶子，而不是派生其路径结构。
++   entry .encodable   把 `JsonSchema` 写成 JSON Schema 文档
++       `JsonSchema` 的 `Json.Encodable`：通过以 `type` 判别的派生，每个分支成为带有其 `type`（`"object"`、`"array"`、`"string"`、…）和关键字的对象；`Ref` 成为单纯的 `{"$ref": "…"}`。
++       正因为它是 `Json.Encodable` 而不是普通的编解码器，集合和映射的编解码器才能把嵌套的 `JsonSchema` 解析到这个实例，而不是派生出发散的 schema 的 schema。
+
+@ 0 6 0 1098bb3ad4b2df76164032ca624e7bf4
++       它接受的内容：布尔 schema（`true` 即 `Object(additionalProperties = true)`，`false` 不接受任何值）；`type` 中的 `"null"` 或 OpenAPI 3.0 的 `nullable: true`，记录为 `optional`；draft 4 用来修饰 `minimum` 的 `exclusiveMinimum: true`，以及后来的数值形式，两者读到同一模型；作为布尔值或 schema 的 `additionalProperties`；任意名称的 `format`，未知名称保留为 `JsonSchema.Format.Other`；没有可识别 `type` 的节点读作 `Object`。
+
+@ 0 6 0 190b142590bec6a41f138f8a5cb21dab
++   entry .discriminatedUnion   `JsonSchema` 文档如何表明自己是哪个分支：通过其 `type` 字段
++       派生编码器使用的 `Discriminable` 实例：判别字段是小写的 `type` 关键字（`"object"`、`"integer"`、…），读回时首字母大写得到分支名。
++       正是它让 `{"type": "integer"}` 的编码不带 `kind` 包装。
++   entry .reify   把格式中立的 `Morphology` 表示为 `JsonSchema`
++       从编解码器声明的形状到 schema 的桥接：
+
+@ 0 10 0 1cac90a044ec1dcf04774c4f52a711ff
++       能精确放入 `Long` 或 `Double` 的数字通过快速路径解码；更长或精度更高的数字保留为 `Bcd` 数字位，不丢失任何信息，除非导入 `numberModes.doubleNumberMode` 或 `numberModes.bcdNumberMode`，以这份精度换取吞吐量。
++       开头的 UTF-8 字节顺序标记会被跳过。
++       字符串从 UTF-8 解码，处理所有转义；不是有效 JSON 的输入会以 `Parse.Error` 中止，其 `Json.Ast.Issue` 在出错的字节位置指明故障：`EmptyInput`、值之后的 `SpuriousContent`、`ExpectedColon`、`NumberHasLeadingZero`、`IncorrectEscape`、`PrematureEnd` 等。
++       在 `parsing.trackPositions` 下，同一次解析还会构建 `Json.PositionIndex`，使 `locate` 能把节点映射回其行和列。
+
+@ 0 88 0 18c1d40a83aad7ce02fb0f1b51ff820c
++   entry #Region   输入中的一个标记位置，即 `Cursor.Mark`，作为解析器自己的别名
++       `Region` 是输入中的绝对位置，在词法单元开始时获取，用于在词法单元结束后截取其字节，或报告错误的范围。
++       它就是 zephyrine 的 `Cursor.Mark`，只在产生它的那次保持期间有意义。
++   entry #resetData   让解析器指向一个完整保存在内存中的文档
++       在 `input: Data` 上重建游标，并清除每次解析的全部状态：字符串缓冲区、暂存数组和位置索引。
++       池的入口在每次 `#parse` 之前调用它；手动持有的解析器也必须这样做。
++   entry #resetIterator   让解析器指向一个以字节块形式到达的文档
++       与 `#resetData` 相同，但基于解析器所消费的 `Iterator[Data]`（该参数是 `consume` 的，因此调用者交出该迭代器）。
++       随着解析推进，块会被重新填充，横跨两个块的词法单元（数字、字符串、关键字）由游标拼成连续的，因此结果与解析连接后的字节完全相同。
++   entry #resetStream   让解析器指向一个 `Stream[Data] over Credit`
++       与 `#resetIterator` 相同，但基于按额度计量的 `Stream[Data]`：这就是从套接字或文件执行 `read[Json]` 时如何在字节到达时以有界内存解析，而不是在连接整个输入之后再解析。
++   entry #parse   解析一个完整的 JSON 文档并返回其 `Json.Ast`
++       跳过字节顺序标记和开头的空白，恰好解析一个值，然后要求直到输入结束都只有空白：其他任何内容都以 `Json.Ast.Issue.SpuriousContent` 中止，空输入则以 `Json.Ast.Issue.EmptyInput` 中止。
++       它需要一个 `Tactic[Parse.Error]`，每个格式错误输入的故障都通过它连同字节位置一起抛出。
++       当解析器跟踪位置时，根 `Json.PositionIndex` 与树一同构建。
++   entry #directSkipValue   消费一个完整的值而不构建任何东西
++       直接边界的跳过操作：对一个值（标量、数组或对象，任意深度）进行带验证的扫描，执行与 `#parse` 相同的语法并抛出相同的 `Json.Ast.Issue`，但不分配节点、缓冲区或键字符串。
++       生成的解析器对每个不认识的键使用它，因此未知字段的代价只是它所占的字节。
++   entry #directString   消费一个 JSON 字符串词法单元并将其作为 `String` 返回
++       跳过空白，然后要求一个 `"`；其他任何内容都以 `Json.Ast.Issue.ExpectedString` 中止。
++       在当前缓冲区内结束的纯 ASCII 字符串被直接复制出来；带转义或非 ASCII 字节的字符串，或跨越块边界的字符串，由通用路径解码，结果相同。
++   entry #directBoolean   消费 `true` 或 `false`
++       跳过空白，然后读取关键字，若字节不完全是该关键字，则以 `Json.Ast.Issue.ExpectedTrue` 或 `ExpectedFalse` 中止。
++   entry #directLong   消费一个整数词法单元，作为 `Long`
++       跳过空白，然后在从不重新填充缓冲区的快速路径上读取最多十八位数字和可选的负号。
++       小数部分、指数、第十九位数字、前导零（必须作为 `NumberHasLeadingZero` 拒绝）或触及窗口末尾的数字会回退到通用数字解析器，因此无论走哪条路径，值都相同。
++       `Json.Reader#long` 和 `Json.Reader#int` 就是这个调用。
++   entry #directDouble   消费一个数字词法单元，作为 `Double`
++       跳过空白，然后读取一个最多十五位有效数字、且指数处于尾数和十的幂都精确的范围内的数字，因此快速路径与通用路径的结果逐位相同；其他任何情况（第十六位数字、数字前的前导零、较大的指数、窗口末尾）都走通用路径。
++       `Json.Reader#double` 就是这个调用。
++   entry #directOpenObject   消费 `{` 并进入对象
++       跳过空白，然后要求 `{`（否则为 `Json.Ast.Issue.ExpectedObject`），并压入一个嵌套层级，其分隔符状态由逐键步进的方法维护，使缺失或重复的逗号像 `#parse` 那样被拒绝。
++   entry #directKeyWordFirst   对象的第一个键，打包为 `Long`，或者一个哨兵值
++       供静态地知道自己正在读取对象第一个键的生成解析器使用：不期望分隔逗号。
++       由一到十六个不带转义的可打印 ASCII 字节组成的键被打包返回，前八个字节在结果中，其余在 `#directKeyWordHigh` 中，使生成的解析器能通过与字面常量比较进行分派，而无需物化该键。
++       有两个值不可能是打包后的键，用作哨兵值：消费闭合的 `}` 后为 `-1`（`Json.Reader.KeyEnd`），快速路径在此无法判定时为 `-2`（`Json.Reader.KeyOpaque`），即键带转义、长于十六字节、为空、位于窗口边缘或格式错误，此时调用者通过通用的、驻留名称的步骤（`Json.Reader.keyNameOf`）解析它。
++   entry #directKeyWordNext   对象的后续键，打包为 `Long`，或者一个哨兵值
++       与 `#directKeyWordFirst` 相同，用于第一个之后的每个键：期望键前有 `,`（或闭合的 `}`），且不查询任何逐键状态。
++       适用相同的哨兵值。
++   entry #directKeyWordHigh   最近打包的键的第九到第十六个字节
++       `#directKeyWordFirst` 或 `#directKeyWordNext` 刚扫描的键的高位字，对于八字节或更短的键为零。
++       在读取低位字之后、扫描下一个键之前立即读取它。
++   entry #directOpenArray   消费 `[` 并进入数组
++       跳过空白，然后要求 `[`（否则为 `Json.Ast.Issue.ExpectedArray`），并为逐元素步进的方法压入一个嵌套层级。
++   entry #directElement   步进到已打开数组的下一个元素，或关闭该数组
++       返回 `true` 时定位在下一个元素，任何分隔逗号均已消费；消费闭合的 `]` 后返回 `false`。
++       它跟踪当前层级是否已经产生过元素，因此元素之间缺少逗号，或第一个元素前出现逗号，都会像 `#parse` 那样被拒绝。
++   entry #directElementFirst   数组循环的第一步：一个元素或闭合的 `]`
++       与 `#directElement` 相同，用于静态地知道这是第一步的循环：期望一个值或 `]`，绝不期望逗号，并把该层级标记为已开始。
++       生成的集合解析器把它与 `#directElementNext` 配对使用。
++   entry #directElementNext   数组循环的后续一步：`,` 后跟一个元素，或闭合的 `]`
++       与 `#directElement` 相同，用于第一个元素之后：期望 `,` 或 `]`，且不查询任何逐元素状态。
++       `,` 后跟 `]` 时以 `Json.Ast.Issue.ExpectedSomeValue` 中止。

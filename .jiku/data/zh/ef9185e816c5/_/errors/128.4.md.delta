@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 131cff812cc343a11200f382fac03af9
++ column  代码
++ column  原因
++ column  含义
++ column  消息
++ column  解决方法
++ row  `↯/s.128.4.1`  `OutOfRange`  数字超出其类型的界限：`minInclusive`、`maxInclusive`、`minExclusive` 或 `maxExclusive` 约束面，或 `xs:positiveInteger` 等内置类型所隐含的界限。缺失的界限是 `Unset`。  `↯/s.128.4.1 the XML did not conform to its schema because the value 200 is outside the range 0 to 150`  提供范围内的值，或放宽该约束面。
++ row  `↯/s.128.4.2`  `LengthOutOfRange`  值的长度违反 `length`、`minLength` 或 `maxLength` 约束面。  `↯/s.128.4.2 the XML did not conform to its schema because the length of abcd is outside the range 3 to 3`  提供长度允许的值。
++ row  `↯/s.128.4.3`  `PatternMismatch`  值与 `pattern` 约束面不匹配。  `↯/s.128.4.3 the XML did not conform to its schema because the value nope does not match the pattern \d{3}-[A-Z]{2}`  提供与该模式匹配的值。
++ row  `↯/s.128.4.4`  `NotPermitted`  值不在 `enumeration` 约束面的值之中。  `↯/s.128.4.4 the XML did not conform to its schema because the value urgent is not one of low, normal, high`  提供允许的值之一。
++ row  `↯/s.128.4.5`  `TooManyDigits`  小数的位数多于 `totalDigits` 或 `fractionDigits` 约束面所允许的位数。  `↯/s.128.4.5 the XML did not conform to its schema because the value 1.234 has more digits than the 5 total or 2 fraction digits permitted`  将值舍入或截断到允许的位数。
++ row  `↯/s.128.4.6`  `Absent`  缺少必需的元素或属性（`minOccurs` 至少为一，或 `use="required"`），或者它所指的元素位于错误的命名空间中。  `↯/s.128.4.6 the XML did not conform to its schema because the element or attribute city is required`  添加该元素或属性，并置于 schema 所期望的命名空间中。
++ row  `↯/s.128.4.7`  `Malformed`  值的文本无法按其类型读取（例如不是数字的 `xs:int` 文本），或者元素没有可读取的文本。  `↯/s.128.4.7 the XML did not conform to its schema because the text none is not a valid Double`  为元素或属性提供 schema 所声明类型的文本。

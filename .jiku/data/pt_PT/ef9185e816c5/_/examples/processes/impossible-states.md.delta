@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 17632e6f19bc5ac517d6a56e45108041
++ # Um nome de ficheiro não pode dividir um comando
+
+@ 0 1 0 17b4f223bb4452061f6b421244f7748c
++ Um valor substituído num comando é um único argumento, quaisquer que sejam os caracteres que
+
+@ 0 1 0 1fe1a6e371f056460a19152e9bed0917
++ então um espaço ou um ponto e vírgula num nome de ficheiro não tem onde fazer efeito.

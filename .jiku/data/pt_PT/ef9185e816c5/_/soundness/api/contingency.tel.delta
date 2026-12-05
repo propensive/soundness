@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 1 0 07191cf4b4eb829f071297eb19c0f839
++     sobreviver: um erro que o bloco relata, uma `Exception` que ele lança e qualquer outro throwable
+
+@ 0 2 0 0bedc4bd0fcf3a2d084710d6e25e391d
++     `AssertionError`, um `StackOverflowError` — tornam-se `Unset`. Um `boundary.Break` passa
++     direto até à sua fronteira, e uma interrupção ou um heap esgotado propaga-se. Serve para
+
+@ 0 1 0 04437f7e08e552600f0ce735f80d0d21
++     `rescind(undo)(block)` devolve o valor do bloco; se, em vez disso, o bloco lançar uma
+
+@ 0 1 0 0323088c022bb6bb02e4824dbb07d203
++     mudança feita pela metade é retirada: um ficheiro temporário apagado, uma trava libertada, um
+
+@ 0 1 0 13ee488b63efe460101b97ad29ed9f6c
++     `insulate(block)(handler)` devolve o valor do bloco, ou o de `handler` para um throwable
+
+@ 0 2 0 18be57088a5b495f1d8cc713ebc7d7c5
++     frente, mas não deveria engolir uma interrupção nem um heap esgotado. Esses
++     propagam-se.
+
+@ 0 1 0 1044b9a80d365dee1584627843691f1d
++     `case Survivable(error) =>` casa cada throwable `NonFatal`, e também `LinkageError`,
+
+@ 0 1 0 1765719b50010e7c0cec1ad1039dc00d
++     `ThreadDeath`, nem um throwable de controlo como `boundary.Break`. É a regra que `pacify`,

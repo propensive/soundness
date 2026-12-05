@@ -1,0 +1,147 @@
+jiku 2 language
+
+@ 0 3 0 0654de8e208a755813e6a6c6308fdd03
++     Dos clases de tipos llevan la mayor parte del tráfico, cada una parametrizada por un
++     **dominio**, un tipo marcador sellado que nombra el concepto que se intercambia (`Paths`,
++     `Urls`, `Instants`, `Durations`, `Uuids`, `Hostnames`, `EmailAddresses`, `IpAddresses`,
++     `HttpStreams`, …):
+
+@ 0 7 0 055410c3bf6d37d91ed1863ff9c76450
++     El resto del módulo es la misma idea aplicada a otros conceptos: el propio `Text` (la cadena
++     opaca que comparten todas las bibliotecas), `Data` para bytes, `Encodable` para codificar en
++     un formato con nombre, `Loggable`/`LogSink`/`Transcribable` para registrar sin un
++     tiempo de ejecución de registro, `Printable` y `Termcap` para la representación
++     en terminal, `Chromatic`, `Chroma` y los `Channel`s de píxel para el color, `Graphical`
++     para imágenes, `Focusable` para los localizadores del navegador, `Nominable` para los
++     nombres, `Textualizable` para la conversión a texto, y `Durable` para las
++     capacidades que se pueden compartir con seguridad entre hilos.
+
+@ 0 1 0 1c4ffebfff136c17133bd68735edd5c3
++ entry .Timekeeper   lo que sea que dé la hora, en milisegundos desde la época Unix
+
+% 1 1 0 03dcbeb792070e031f77bbd83bba803e
+
+@ 0 8 0 0479b2918ec5441c09585378685336cb
++       Lo mínimo que necesita una biblioteca que sella algo con el momento presente, de modo
++       que tome la hora de su contexto y no lea ella misma el reloj del sistema: la hora de
++       modificación de una entrada tar y la caducidad de una caché las da el `Timekeeper` en el
++       ámbito. La instancia del objeto compañero, `system`, es el reloj del sistema, así que no
++       hace falta importar nada; un given en el ámbito ocupa su lugar. El `Clock` de aviation es
++       un `Timekeeper`, así que `given Clock = Clock.fixed(instant)` fija la hora para ambos.
++   entry .system   el reloj del sistema, `System.currentTimeMillis`; el valor por defecto
++   entry #milliseconds   la hora actual, en milisegundos desde la época Unix
+
+@ 0 2 0 1218b48741b1e98a060e0b9ae0eae121
++       Un sumidero es una capacidad `Durable`: es compartido y sincronizado, puesto que todas
++       las tareas escriben en él, y ambiental, normalmente un given de paquete importado.
+
+@ 0 4 0 0369b46e5118034f1f9b1374d22bd653
++       `value is Printable` representa un valor como `Text` dado un `Termcap`, de modo que un
++       valor que puede llevar color o estilo (un `Teletype` de escapade, un `Message`) se degrada
++       a texto plano en un terminal sin soporte ANSI. Los `Out.println` y `Err.println` de
++       turbulence aceptan cualquier valor `Printable`, con un `Termcap` en el ámbito.
+
+@ 0 1 0 18afe3039c6998991d4b05bd9af70e93
++ entry .Termcap   las prestaciones de un terminal: soporte ANSI, profundidad de color y tamaño
+
+@ 0 6 0 0f2578c2e84c5ea51eaa6bd50d63ccab
++       Un `Termcap` en el ámbito le dice a un `Printable` cómo representar: si se entienden los
++       escapes ANSI, cuántos colores hay disponibles, y la anchura y la altura del terminal, que
++       por defecto son ilimitadas (`Int.MaxValue`), para que nada se ajuste. Uno fijo se importa
++       por nombre de `termcapDefinitions`; el `termcaps.environmentTermcap` de ambience lee las
++       prestaciones del terminal a partir del entorno, y la invocación de un demonio lleva las
++       de su cliente.
+
+@ 0 4 0 0de926914739eb7e057055feb20dab4c
++   entry #ansi    si el terminal entiende las secuencias de escape ANSI
++   entry #color   cuántos colores puede mostrar el terminal
++   entry #width   la anchura del terminal en columnas; ilimitada salvo que se conozca
++   entry #height   la altura del terminal en filas; ilimitada salvo que se conozca
+
+@ 0 1 0 17b088f8b2667e070479cb8dd8072cdd
++ entry .ColorDepth   cuántos colores puede mostrar un terminal, desde ninguno hasta el color verdadero de 24 bits
+
+@ 0 3 0 0ad71ba617ba510b13246cd83d1cea6b
++       Una enumeración, de menor a mayor capacidad: `NoColor`; `Indexed8` e `Indexed16`, las
++       paletas ANSI básicas; `Cube4` y `Cube6`, las paletas de 88 y 256 colores con un cubo de
++       color; y `TrueColor`, color de 24 bits.
+
+@ 0 3 0 05d1a2593e294f46073154f9483fe237
++   entry .apply   la profundidad de color para el número de colores de un terminal, tal como lo comunica `tput colors`
++       8 es `Indexed8`; 15 o 16, `Indexed16`; 52, 64 u 88, `Cube4`; 256, `Cube6`; 65536 o
++       16777216, `TrueColor`; cualquier otro, `NoColor`.
+
+@ 0 3 0 101cd8d3567877b80e5c048b5d575fda
++   entry .basicTermcap   un terminal sin soporte ANSI y sin color: texto plano
++   entry .xterm256Termcap   un terminal ANSI con la paleta de 256 colores
++   entry .xtermTrueColorTermcap   un terminal ANSI con color verdadero de 24 bits
+
+@ 0 1 0 062ef39079daf62c0966ce4406752636
++ entry .Chromatic   una clase de tipos que reduce un color de cualquier representación a un `Chroma` RGB empaquetado de 24 bits
+
+@ 0 3 0 0519a64ecf2dc6b510bb5aa3a76ccaf0
++       `color is Chromatic` permite que una API que dibuja o aplica estilos acepte un color de
++       cualquier biblioteca: el CSS de cataclysm, el SVG de savagery y los estilos de terminal de
++       escapade aceptan cada uno un valor `Chromatic`, y los espacios de color y los píxeles de
++       iridescence proporcionan instancias.
+
+@ 0 6 0 1638ed9be05d09c406938298ba5eb97e
++   entry #convert   el color como `Chroma`
++   entry #chroma   el color como `Chroma`: `color.chroma`
++   entry #red     la componente roja del color, de 0 a 255
++   entry #green   la componente verde del color, de 0 a 255
++   entry #blue    la componente azul del color, de 0 a 255
++   entry #contramap   una instancia para otro tipo, que primero lo transforma en un color de este
+
+@ 0 4 0 0e47236c48b79fdb1606b652b5a0d108
++ entry .Chroma   un color RGB de 24 bits empaquetado en un `Int`, la moneda común de `Chromatic`
++     `Chroma` es el tipo opaco `anticipation.internal2.Chroma`, exportado aquí: un `Int` cuyos
++     24 bits inferiores contienen el rojo, el verde y el azul, ocho bits cada uno, empezando por
++     el más significativo. Es el tipo al que convierte toda instancia de `Chromatic`, y es él
++     mismo `Chromatic`.
+
+@ 0 2 0 1441a8eeba283e191df83ecf087ccac5
++     Las extensiones `red`, `green` y `blue` enmascaran la componente, así que los ocho bits
++     superiores del `Int` nunca forman parte del color; `underlying` da el `Int` empaquetado.
+
+@ 0 3 0 1e9e81d6c35148751bdb8dae692edcaa
++       No es para uso directo: `Chroma` se exporta desde aquí al paquete `anticipation`, y su
++       página allí tiene la descripción completa.
++   entry .Chroma   un color RGB empaquetado de 24 bits; véase `anticipation.Chroma`
+
+@ 0 6 0 107c94afd52ca8610594e05b0183038b
++       Un canal es una componente de color con una profundidad de bits, que nunca se instancia:
++       `Red[10]` son diez bits de rojo. Una **disposición** de píxel es una tupla de canales,
++       empezando por el más significativo, como `(Red[10], Green[12], Blue[10])`, y los tipos de
++       píxel de iridescence están parametrizados por una. Cada familia de canales lleva un
++       rótulo literal (`"red"`, `"cyan"`, …) por el que los tipos de coincidencia del objeto
++       compañero la encuentran dentro de una disposición; la jerarquía es abierta, así que una
++       biblioteca puede añadir canales con rótulos propios.
+
+@ 0 10 0 0ba9ffc11aaa374405949b2726227248
++   entry .Label   el rótulo literal de un canal: `Label[Red[8]]` es `"red"`
++   entry .Bits   la profundidad de bits de un canal: `Bits[Red[8]]` es `8`
++   entry .TotalBits   la anchura total en bits de una disposición
++   entry .Has   si una disposición tiene un canal con un rótulo, como `Boolean` literal
++   entry .Shift   el desplazamiento en bits de un canal con rótulo dentro de una disposición
++       La anchura total de los canales empaquetados por debajo de él. No se reduce para una
++       disposición sin el canal, lo que restringe estáticamente accesores como `.red` o `.cyan`
++       a las disposiciones que lo tienen.
++   entry .Depth   la profundidad de bits de un canal con rótulo dentro de una disposición
++   entry .Storage   el primitivo más estrecho que contiene un píxel de una disposición: `Byte`, `Short`, `Int` o `Long`
+
+@ 0 9 0 1b703914d27e1ef71c5c7ffd46b40d26
++   entry .Red   un canal de píxel de rojo, de una profundidad de bits dada, con el rótulo `"red"`
++   entry .Green   un canal de píxel de verde, de una profundidad de bits dada, con el rótulo `"green"`
++   entry .Blue   un canal de píxel de azul, de una profundidad de bits dada, con el rótulo `"blue"`
++   entry .Alpha   un canal de píxel de opacidad, de una profundidad de bits dada, con el rótulo `"alpha"`
++   entry .Cyan   un canal de píxel de cian, para disposiciones CMYK, con el rótulo `"cyan"`
++   entry .Magenta   un canal de píxel de magenta, para disposiciones CMYK, con el rótulo `"magenta"`
++   entry .Yellow   un canal de píxel de amarillo, para disposiciones CMYK, con el rótulo `"yellow"`
++   entry .Key   un canal de píxel de negro (la K de CMYK), con el rótulo `"key"`
++   entry .Grey   un canal de píxel de intensidad de gris, para disposiciones monocromas, con el rótulo `"grey"`
+
+@ 0 3 0 154f2f920f7fd8430d1a41ac334e2b73
++   entry #width    la anchura de la imagen en píxeles
++   entry #height   la altura de la imagen en píxeles
++   entry #pixel    el color del píxel en una columna y una fila

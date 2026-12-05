@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 167f279c1268ec74105c8d7a4db0929c
++       row  `Nil`  the `null` object  a dictionary entry whose value is `Nil` is equivalent to an absent key, which `apply` honors

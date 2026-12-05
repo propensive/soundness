@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 5 0 068a89ef5bc61844111f322c2b8a71b7
++ entry .Memory   uma contagem de bytes, como uma grandeza: `4.kib`, `data.bytes`
++     `Memory` é o tipo opaco `rudiments.internal.Memory`, um `Long` opaco, exportado aqui. A
++     aritmética e a comparação tratam-no como uma grandeza: dois `Memory` somam-se e
++     subtraem-se, um `Memory` multiplica-se e divide-se por um `Int`, e um `Memory` dividido por
++     outro é uma razão `Double`, tudo por meio de givens no seu objeto companheiro, de modo
+
+@ 0 1 0 171218eaf6a880841959509cd7de5c79
++   entry .Memory   a contagem de bytes opaca, um `Long` tratado como quantidade; ver `rudiments.Memory`
+
+@ 0 4 0 0e17f53537741ed015cb6cd7fa023658
++         O tipo opaco `Memory = Long`, com o seu construtor, os seus givens de aritmética e comparação e
++         os seus acessores. A sua página sob o pacote `rudiments` tem o relato completo; cada given
++         daqui está no âmbito implícito de um `Memory`.
++     entry .apply   `Memory(long)`: uma contagem de bytes a partir de um `Long`

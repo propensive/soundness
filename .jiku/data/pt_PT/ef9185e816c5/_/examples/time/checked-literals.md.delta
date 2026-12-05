@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 139a9fbe9d2bc9ab15d544c8004ea931
++ O nome de um fuso horário é verificado contra o base de dados de fusos horários enquanto o código
++ compila. Um fuso mal escrito é um erro de compilação, e nunca uma consulta que falha em produção.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1d29e61c4eb38c5f1110342aba4927d0
++ Lançado quando vários erros precisam de ser relatados juntos, indexados por nome.
+
+@ 0 1 0 195c32683745815a078271d413f91cae
++ `Errors` agrega várias instâncias de `Error` numa única
+
+@ 0 1 0 05714a7a571b9ba71000aeca0e05e48a
++ onde a validação recolhe todos os problemas antes de falhar — por

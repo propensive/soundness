@@ -1,0 +1,871 @@
+jiku 2 language
+
+@ 0 1 0 1d6c8a6ba5c925951f9b66fc0b3ada1a
++     programa é suspenso e retomado, as suas threads listadas e nomeadas, breakpoints definidos por
+
+@ 0 2 0 17aacad69acecfb500a94be43d0f9e48
++     as suas variáveis lidos, e expressões avaliadas no programa parado. As próprias notificações
++     da VM chegam como `Jdwp.Event`s tipados num stream, e não como callbacks.
+
+@ 0 2 0 0d4b89c8b4c5bc040ece2514e0438277
++     O protocolo subjacente é modelado como valores. Cada identificador que a VM entrega é uma
++     `Jdwp.Ref` etiquetada pela sua categoria — `ThreadId`, `FrameId`, `MethodId`, `ObjectId` e
+
+@ 0 2 0 0641850760a348781eea3622ba265c9f
++     própria sessão, `Debug`, fica confinada ao seu bloco pela verificação de capturas, então não
++     pode ser usada depois de o processo depurado ter terminado.
+
+@ 0 1 0 17d928e8125479050084e521e7d7da03
++     o agente escutar, anexa-se, e derruba tudo — socket fechado, processo encerrado — quando o
+
+@ 0 1 0 03c8783d2d62952707d64bc9b54d524c
++     partir do contexto, como `monitor` faz para um âmbito de supervisão.
+
+@ 0 2 0 1c6d2b55f2bb0a9f128412221ad97ec6
++     escreveu — valores capturados desachatados dos seus campos sintéticos, `var`s
++     desembrulhados das suas células de referência, lazy vals lidas mas nunca forçadas — e o
+
+@ 0 1 0 1aad19d60c7935d613e0a0befd0f62df
++       JVM: ele depura JVMs sobre TCP e inicia-as por meio de guillotine.
+
+@ 0 1 0 1220bdef19ef98f81e05cf3c8161627a
++       classfiles pela transmissão e executam-nos no processo depurado. Mantido fora de `core`
+
+@ 0 1 0 0994bfe653360b13058d58337cebca41
++     Uma sessão precisa de um `Monitor` (ela executa o seu escritor, o seu leitor e o seu dispatcher
+
+@ 0 2 0 0eaf262fa664584611b01a3ab1fa6ddb
++       escutar, anexa-se, negocia os tamanhos dos identificadores e empresta um `Debug` para o
++       bloco. Quando o bloco termina, o processo é encerrado, os seus esgotamentos e o seu observador
+
+@ 0 2 0 0827baba0f08ecb2020d006d7b51d225
++       `port` é a porta TCP na qual o agente escuta, `5005` por omissão. Uma `port` igual a `0`
++       deixa o agente vincular uma porta livre da sua própria escolha, que a sessão lê da linha
+
+@ 0 1 0 03832b5b7f4b0ac506970b200332bcb9
++       meio-tempo; é isso que o `launch` do adaptador DAP usa. `suspended` (`true` por omissão)
+
+@ 0 1 0 05737f7cabee44220291173768ce438c
++       A inicialização degrada-se num `Debugger.Error` com o motivo `Disconnected` e um
+
+@ 0 1 0 0e4e6980c148364a0620399e858a01b8
++   entry #suspended   se a VM espera na inicialização até que a sessão a retome; `true` por omissão
+
+@ 0 2 0 14260535051228c518bf26d84363038d
++         A instância por trás de `debuggee.session { … }`, com `Debuggee` como o seu `Self` e
++         `Debug^` como o seu `Result`. Ela recebe os seus valores contextuais — `Online`, `Monitor`,
+
+@ 0 3 0 19c1a1d660b214e118c3833ef2b0e64e
++         partir do âmbito. O processo é iniciado com o given `Environment`: o da própria
++         invocação numa ferramenta, ou `environments.javaBaseEnvironment` para o da JVM.
++     entry #session   faz fork do processo depurado, anexa-se e executa o bloco com um `Debug` emprestado a ele
+
+@ 0 3 0 02f645317c257db3087d817cd5a547b1
++         falha de socket num `Debugger.Error` com o motivo `Disconnected`. O processo depurado
++         é encerrado num `finally`, então nunca sobrevive ao bloco.
++   entry .sessional   o given que faz `debuggee.session { … }` ser resolvido, a partir dos givens de inicialização no âmbito
+
+@ 0 1 0 0ac3fb4b98495d7705d81412271bface
++       contextuais de `Debuggee.Sessional` estejam no âmbito na chamada.
+
+@ 0 1 0 12aff76e61c6d31903d3d7bf0733751f
++ entry .Debugger   um alvo de anexação: uma JVM que já escuta por uma ligação JDWP, pelo seu endpoint
+
+@ 0 1 0 1248b1d32465f31c1a0e630463b27ea7
++       `Endpoint[Tcp.Port]` — e `target.session { … }` liga-se a ele, troca o handshake,
+
+@ 0 2 0 131f88ecfff3542714a6a994dd4feead
++       ligação depois. A VM já precisa de estar a escutar (iniciada com
++       `-agentlib:jdwp=…,server=y`), e quem a iniciou é dono dos seus streams padrão: uma sessão
+
+@ 0 1 0 01cc0e166b1a7d081773e94631cfc190
++       O objeto companheiro também contém `Debugger.Error`, o único tipo de erro que cada
+
+@ 0 1 0 04da615667885538152be3b5024cfdd8
++         `Tactic[Async.Error]`, uma `Tactic[Socket.Error]` (lançada quando a ligação não pode
+
+@ 0 1 0 03ffc5ad52d396fd0d66d9e324098668
++   entry .Error   lançado quando um comando JDWP falha, a ligação é perdida ou uma inicialização não sobe
+
+@ 0 4 0 1f549d057788effc1ef117a90589b0a5
++         action failed because `reason`: `detail`_. Cada operação em `Debug`, `Halt` e
++         `Jdwp.Connection` recebe uma `Tactic[Debugger.Error]`; o código de erro da VM numa
++         resposta é descodificado num `Debugger.Error.Reason` e lançado com o conjunto e o
++         número do comando como detalhe, e uma ligação perdida faz falhar todos os pedidos em
+
+@ 0 1 0 0db022af4eed1bc2091d995acef59aeb
++     entry .Reason   os códigos de erro JDWP, pelos seus nomes publicados, mais `Disconnected` e `Other`
+
+@ 0 1 0 154d003cb126052e15d14b7cba41647e
++           Cada caso traz o seu código de erro JDWP como o seu `number`:
+
+@ 0 2 0 0a93f9d598db1a6e0e713b2cc671b34c
++           row  `Disconnected`  −1  _the connection to the debuggee was lost_  lançado por esta biblioteca, não pela VM: uma ligação perdida, ou uma inicialização que nunca subiu
++           row  `Other(code)`  `code`  _the VM reported error code `code`_  qualquer número enviado pela VM que não esteja nomeado aqui, de modo que a descodificação nunca o perde
+
+@ 0 1 0 148c11aecd4768741ca647ba448334be
++       nomeia, suspende e retoma threads, lê os seus quadros, define breakpoints e watchpoints,
+
+@ 0 3 0 0de8a670f9318c72165e328eab5037bd
++       Cada operação recebe uma `Tactic[Debugger.Error]`. A sessão executa o seu leitor, o seu
++       escritor e o seu dispatcher como tarefas, então vive dentro de `supervise`; o handler dado a
++       um breakpoint, passo, pedido de exceção ou watchpoint é executado na tarefa do
+
+@ 0 2 0 16d125933c756d5802e8a8ba21ab24c0
++       A VM suspende uma vez por *composto* de eventos, e o dispatcher retoma-a exatamente uma
++       vez segundo a política de suspensão do composto, quando todos os handlers dele foram
+
+@ 0 1 0 167285839c69f19112271b4f986d611c
++       reivindicado nenhum dos seus eventos, caso em que o composto é entregue a `#events` e o seu
+
+@ 0 1 0 0d6f81c74edbbe9f1d24b4cbc345bd64
++       Um `Debug.Console` só está presente numa sessão `Debuggee`: os streams de uma VM
+
+@ 0 1 0 0bdc7e47002d56d404031a7e805ba7f6
++       várias das suas flags ao anunciar o que suporta, e a própria sessão consulta
+
+@ 0 1 0 1dcfccbe65a9325506a253f39a37c5de
++       Depois de um handler chamar `remain()`, é isto que deixa o programa continuar; o
+
+@ 0 2 0 14f85b45788d6b45157013eb49999ae4
++       A thread precisa de estar suspensa: os quadros de uma thread em execução são
++       `InvalidThread` ou `ThreadNotSuspended`. Um identificador de quadro só é válido até à
+
+@ 0 2 0 0ef5561d8f20c69a0caf8ac2a54c72ca
++   entry #events   o stream de eventos compostos que nenhum handler registado reivindicou
++       A primitiva por baixo dos handlers: cada `Jdwp.Event.Composite` que a VM envia e que
+
+@ 0 1 0 0bc0269f340c1147179b6093b0411f96
++       chama esgota-o e reage, ou aguarda um evento específico, e é dono de qualquer retomada
+
+@ 0 1 0 1232cd2b0625e6c810f19be169c36483
++       chegam, e o stream termina quando a ligação é fechada.
+
+@ 0 1 0 0b61776daf1c6f7f1ad831439f41748e
++   entry #breakpoint   define um breakpoint: por localização resolvida, por ficheiro-fonte e linha, ou por classe e método
+
+@ 0 1 0 1f69ff7dc21936fe072741729fb48a1f
++         Quatro formas, cada uma devolvendo o que revoga o breakpoint — um id de pedido ou
+
+@ 0 2 0 1fe86d7bf99a8e0f1e444081e76842a1
++         - `breakpoint(location, policy)` define um breakpoint bruto numa `Jdwp.Location` com
++           uma `Jdwp.SuspendPolicy` (`All` por omissão) e devolve o id do pedido, usado com
+
+@ 0 2 0 185416f9107aa3d21f762d4efdfe01a5
++         - `breakpoint(location)(handler)` define um numa localização resolvida cujos acertos
++           executam `handler` no dispatcher, devolvendo um `Breakpoint`.
+
+@ 0 1 0 0af282c7e2d0f05511713b3e83bf4e18
++           definem um por nome de ficheiro-fonte e linha: ele vincula-se agora em cada classe
+
+@ 0 2 0 0193197c8d28ffcd1fcc1ed37aad6b73
++           de cada método com esse nome na classe *de tempo de execução* nomeada (os métodos de
++           um `object` vivem na sua classe com sufixo `$`), incluindo todas as sobrecargas,
+
+@ 0 1 0 06dc9339b2b2c0151e0c6e1729c702ad
++         Um breakpoint condicional é simplesmente um handler que testa a sua condição e, caso
+
+@ 0 2 0 0402be22498c5bf60e09ffc1b77f90f4
++       Define um pedido `ClassPrepare` para o `pattern` de correspondência de classe do
++       JDWP (um nome exato, ou um delimitado por um único `*`), devolvendo o seu id de pedido.
+
+@ 0 1 0 1725dbf33142f08e05e84ff2e073c845
++   entry #step   solicita um passo numa thread suspensa: um passo lógico com um handler, ou um bruto
+
+@ 0 1 0 18e7b245c6dfe66414550a70aca80092
++         apenas a thread avançada. A thread precisa de estar suspensa quando o passo é solicitado —
+
+@ 0 1 0 0327015630dab391155ba3205e07fa72
++         `remain()` — e o pedido esgota-se na retomada que se segue:
+
+@ 0 1 0 09acf58288ddabad00f0424a3a82ec6e
++         Um passo lógico conclui-se quando a *posição no código-fonte* muda, lida pelo SMAP da
+
+@ 0 1 0 13cab072fcb07db6050fbd70331736e2
++         encaminhadores não carregam nenhuma flag, então são reconhecidos pela forma do seu
+
+@ 0 3 0 0203fa3d86df55f505e485c0d92d3747
++         `step(thread, depth, size, excluding)` é o pedido bruto: ele define um pedido
++         de passo único com um `Jdwp.StepSize` (`Line` por omissão) e modificadores
++         `ClassExclude` para cada padrão em `excluding`, devolvendo o id do pedido. A VM
+
+@ 0 1 0 0f7412ec9cd08c9e1719d4f081c60e46
++   entry #pause   suspende uma thread por iniciativa de quem chama e devolve um `Halt` sobre o seu quadro do topo
+
+@ 0 5 0 046579d21901f1c11d01d835e07b7b36
++   entry #clear   cancela um pedido de evento pela sua categoria e o seu id de pedido
++       `clear(Jdwp.EventKind.Breakpoint, request)` remove o pedido que um
++       `Debug#breakpoint` bruto, `Debug#classPrepare` ou `Debug#step` bruto devolveu. Um
++       pedido com handler é revogado por meio do seu handle `Breakpoint` ou
++       `SourceBreakpoint`, que também desregista o handler.
+
+@ 0 1 0 13fd2c15503e3115085ece55b3971e6b
++       pedido de exceção e executa `handler` a cada lançamento com um `Halt` cujo `cause` é
+
+@ 0 4 0 0ce19f3228d9988f0faddb30c4bdcdb0
++       `within` restringe o pedido a exceções lançadas a partir de classes que correspondem
++       a um padrão de classe: um pedido de exceções capturadas sem ele para dentro do
++       próprio fluxo de controlo por exceções da plataforma, que começa muito antes de qualquer
++       classe da aplicação ser executada. Retorna um `Breakpoint` que revoga o pedido.
+
+@ 0 1 0 06dabbf4fc7e05960056e67b115813f3
++       de execução nomeada — que já precisa de estar carregada, como sempre está quando a
+
+@ 0 2 0 1520b56e211aa94b04312f1e9364bef6
++   entry #logpoint   um breakpoint que regista uma mensagem no log e retoma imediatamente
++       `logpoint(location)(message)` instala um breakpoint cujo handler regista
+
+@ 0 2 0 1f67f9ca9c2b1f981063e2b74211b8db
++       pausado além do próprio handler. `message` é avaliada com o `Halt` no âmbito, então pode
++       ler as variáveis do quadro parado. Precisa de um `Debug.Event is Loggable` no âmbito,
+
+@ 0 1 0 0a03d15ac7a8744a108de16461b88282
++       Cada método de cada classe carregada compilada a partir de `source` cuja tabela de linhas
+
+@ 0 2 0 0722f07f936a7e27106361be1b0b16a1
++       com o nome do ficheiro são tentadas primeiro, então o caso comum custa um punhado de idas
++       e voltas; uma varredura das demais classes carregadas — saltando os tipos de array e os da
+
+@ 0 1 0 11b9741231c1a4dc0f45ae04a714e51c
++       Não é seguro enquanto uma thread está suspensa num evento `ClassPrepare`: use
+
+@ 0 1 0 0a666ccff1803af41a695ad314ac75c6
++       Como `Debug#locate`, para a única classe `cls` (com o seu `Jdwp.TypeTag`): cada método
+
+@ 0 1 0 186c310f574ffc071844a75ad2f1f25e
++       inline da posição que o seu SMAP regista, sem duplicados por método e índice de bytecode.
+
+@ 0 1 0 05aaaf38cdc9c9950e2ddce87611d8b8
++         Presente em `Debug#console` apenas numa sessão `Debuggee`. Os pipes de saída e de erro
+
+@ 0 1 0 14d70c6370bf0b7e1408c511632d9a58
++         como streams, e o seu status de saída resolve uma promessa. O adaptador DAP repassa os
+
+@ 0 1 0 01a708910170501d15c8beb8004c1a4b
++   entry .Event   o que uma sessão regista no log por iniciativa própria: a mensagem de um logpoint
+
+@ 0 4 0 1aa80e224dbd8e3210397b9d84c8c374
++         Um caso, `Logpoint(message)`, etiquetado `Log.Runtime` e registado no nível `info` por
++         `Debug#logpoint`. Um `Debug.Event is Loggable` precisa de estar no âmbito para instalar um
++         logpoint; `logging.silentLogging` descarta-os.
++     entry .communicable   renderiza um evento de logpoint como a sua mensagem
+
+@ 0 1 0 09de64f74a60cc950455450b9029b25a
++     parâmetro: `target.session { debug.threads() }`, à maneira de `monitor` para um âmbito de
+
+@ 0 2 0 077d621f2489cfbe1912a455b6297bc6
++     `Halt` — o seu nome natural já é ocupado por `fulminate.halt` —, então os handlers nomeiam
++     o seu parâmetro, por convenção `stop ?=>`.
+
+@ 0 1 0 0659f14db1b3f83d00e97260bbe0c38a
++ entry .Breakpoint   um handle revogável sobre um breakpoint, um pedido de exceção ou um watchpoint instalado
+
+@ 0 1 0 1b9115073ba9349a0b629097e214981b
++       `#clear` remove o pedido da VM e desregista o seu handler, depois do que quaisquer
+
+@ 0 2 0 0bb5e44f9da36db11543b0dc0fab3b7f
++   entry #request   o id de pedido JDWP do pedido de evento instalado
++   entry #clear   remove o pedido da VM e desregista o seu handler
+
+@ 0 2 0 11fc7a4727fdaae41b152ffa3499c1a1
++       método. Um breakpoint de código-fonte vincula-se a uma localização executável em cada
++       classe correspondente à medida que ela é carregada, então as suas `#locations` crescem ao
+
+@ 0 2 0 0c8d3a8962007dcd0d951bed51b2d335
++       vinculação posterior como a sua verificação (o callback `bound` relata cada uma). `#clear`
++       remove todos os breakpoints vinculados e revoga o pedido de preparação de classe que
+
+@ 0 1 0 1a716b16da0b94830c5b3122b139a531
++   entry #clear   remove todos os breakpoints vinculados e o pedido de preparação que vincula mais
+
+@ 0 1 0 0bc93b50834bfb03109cafa100bf1d01
++       a thread que parou, a localização em que parou, o porquê (`#cause`), os seus quadros e as
+
+@ 0 1 0 0889fbfca7edd16406fee9f02356c29b
++       dispatcher retoma a thread, cada identificador que o halt entregou — quadros, objetos,
+
+@ 0 2 0 1af4c9580fdf485909bef21f41ccb8f4
++       as suas operações não recebem nenhuma: um handler é executado na tarefa do dispatcher, e o
++       canal de erros precisa de desenrolar essa pilha, não a do ponto de registo. Os handlers são
+
+@ 0 2 0 05c49116854ab8130f949ffc579f5ced
++       Quem chama passa então a ser dono da suspensão e retoma-a — ou não — por meio de
++       `Debug#resume`. Partilhado por todos os handlers executados para um composto, já que o
+
+@ 0 1 0 103607479122c3031faf9766dc9311ca
++       Uma `Halt.Position` por origem inline recuperada do SMAP da classe — o ficheiro e a linha
+
+@ 0 1 0 0d0e7e333dbc4b1611a25531c06e19b0
++       físico na sua linha real, a do ponto de chamada. Um quadro sem SMAP, um parado numa
+
+@ 0 1 0 15d084723c985fb515486dbdbb007af8
++   entry #describe   um nome legível e uma linha para uma localização: `pkg.Cls.method` e a sua linha de código-fonte
+
+@ 0 1 0 1a6153a7638e93201151fa475bca244c
++   entry #exceptionInfo   a exceção em andamento numa parada por exceção, ou `Unset` em qualquer outra
+
+@ 0 1 0 086cd45d96b41eed1bcfc5861f0c0a21
++       subindo pela hierarquia até à classe que o declara, em vez de invocar `getMessage`, de
+
+@ 0 2 0 122fc9de856dddcb13ed3320b150abe5
++   entry #thisObject   o `this` de um quadro, ou `Unset` num quadro estático ou nativo
++   entry #variables   as variáveis lógicas visíveis no quadro do topo, ou num quadro dado
+
+@ 0 3 0 16ece4d85c7a5b39112efd33f30ef0c5
++       quadro da sua pilha. O resultado são os slots locais vivos na localização — um slot só
++       está vivo dentro do seu intervalo de bytecode — seguidos do estado capturado em `this` e
++       na sua cadeia `$outer`, cada um recuperado na forma em que o programador o escreveu: um
+
+@ 0 1 0 01946eb548ef6af603f5032525becb08
++       o seu `elem` (e a variável é marcada como mutável), e o campo de apoio de uma lazy val é
+
+@ 0 3 0 05bbca01465209cf051d9a84c55d72a1
++       valor. Campos membros comuns aparecem junto ao seu dono. Um método compilado sem tabela de
++       variáveis degrada-se apenas ao estado capturado e de campos.
++   entry #children   expande um retrato num nível: os campos de instância de um objeto, ou os elementos de um array
+
+@ 0 2 0 017e9a8482ce8a7d142132e5fc317d4f
++       um `Arr`, os seus primeiros 256 elementos, nomeados pelo seu índice a partir de zero.
++       Qualquer outra coisa expande-se em nada. Este é o pedido `variables` por trás da
+
+@ 0 1 0 0b99c0f84bfeddc00233591657497fcf
++   entry #assign   escreve um valor numa variável no quadro parado, encaminhado conforme a sua proveniência
+
+@ 0 1 0 047c81f5b16d913f1c5adda0d338b9a6
++       o seu armazenamento: um slot local no quadro, um campo capturado ou membro no seu portador,
+
+@ 0 1 0 0d0c0fd0c818d1a107a3b809c204f356
++       precisa de ser do tipo apagado da variável (um `Jdwp.Value.OfInt` para um `Int`); os
+
+@ 0 1 0 00bcb78816ff8c1102f3b90c7e3110ca
++         handler já sabe qual pedido registou. `Thrown(exception, catchLocation)` traz o
+
+@ 0 1 0 1471267bd99aea1409d7c2ccbbefb430
++   entry .ExceptionInfo   um resumo de uma exceção em andamento: a sua classe, a sua mensagem e se ela é capturada
+
+@ 0 3 0 16ed693d5214a28406d3a837f0470611
++         Para código inline, o ficheiro e a linha onde o código foi escrito; para o próprio
++         quadro, o seu próprio código-fonte e a sua linha real. `name` é o nome de exibição (a classe
++         ou o método); `source`, o nome-base registado do ficheiro e `path`, o seu caminho mais
+
+@ 0 2 0 1da10a3a64ef72b519e4eec472fa65c9
++     entry #source   o nome-base do ficheiro-fonte, se conhecido
++     entry #path   o caminho mais completo do ficheiro-fonte, se o SMAP registar um
+
+@ 0 1 0 0f9cbf0ff77822a512b830099dc17b22
++     entry #cls   o nome de classe bruto que o SMAP regista para uma origem inline, se houver
+
+@ 0 1 0 0bc5d1f47856c9340cffa8fa91e82959
++ entry .Variable   uma variável lógica num quadro suspenso, na forma em que o programador a escreveu
+
+@ 0 6 0 1ba4ea9b4a4d402c1714f9032badd163
++       Uma `Variable` é o que `Halt#variables` recupera: o seu `name` como escrito (capturas
++       desachatadas dos seus campos sintéticos), o seu tipo `erased` a partir da assinatura da JVM,
++       o seu tipo `static` quando `Evaluator#variables` recuperou o declarado a partir de TASTy,
++       o seu `value` como um `Variable.Snapshot` (ausente para uma lazy val não forçada), a
++       `provenance` que diz onde está o seu armazenamento, para que uma escrita saiba para onde
++       ir, se ela é `mutable` (uma `var`, embrulhada numa célula de referência), e o seu
+
+@ 0 1 0 091cc79a08e87e4416cb6effaa854f37
++   entry #mutable   se a variável é uma `var`: o seu armazenamento é uma célula `scala.runtime.*Ref`
+
+@ 0 1 0 1a430cd8ebfc09a216e6ace9e0485257
++         `Primitive(value)` contém um `Jdwp.Value` descodificado; `Str(id, text)`, uma string,
+
+@ 0 3 0 014bf0bcd7bf5673111851268e754b31
++         o seu `Jdwp.Tag` de componente, o seu comprimento e os dez primeiros elementos, obtidos
++         antecipadamente; `Obj(id, cls)`, qualquer outro objeto como um resumo — a sua identidade e
++         a sua classe com demangle — para `Halt#children` expandir; e `Null`, a referência nula.
+
+@ 0 2 0 07730025958f49040c28020b37d1b58c
++         captura em `this` ou num `$outer` ao longo de `fieldPath`;
++         `Field(owner, target, field)`, um campo membro em `target`, com a sua classe `owner` com
+
+@ 0 1 0 1465495818e868a51fa546b041eeeaba
++       sob observação —, então o seu valor está ausente e ela é renderizada como `∿∿∿`.
+
+@ 0 1 0 182b468c4aed980502b8a8f2febfff2a
++     Cada identificador que a VM fornece é um `Jdwp.Ref` marcado por uma categoria fantasma, então os
+
+@ 0 1 0 12035cba444ec5a200356042524050d3
++     `ThreadId`, `ThreadGroupId`, `StringId` e `ClassLoaderId` alargam-se para `ObjectId`, já
+
+@ 0 3 0 14d4f9413835c3230cb6cd0dc6baad5d
++ entry .MethodId   o identificador de um método, com âmbito no seu tipo de referência: `Jdwp.Ref[Jdwp.Ref.Method]`
++ entry .FieldId   o identificador de um campo, com âmbito no seu tipo de referência: `Jdwp.Ref[Jdwp.Ref.Field]`
++ entry .FrameId   o identificador de um stack frame, válido enquanto a sua thread está suspensa: `Jdwp.Ref[Jdwp.Ref.Frame]`
+
+@ 0 1 0 0f9b5dd507af23571757b887ccb67d5c
++ entry .Jdwp   o Java Debug Wire Protocol como valores: identificadores, localizações, valores, eventos, codecs e uma ligação
+
+@ 0 2 0 0c5a39644510df0b1fba892a33dca265
++       especificação: conjuntos de comandos e comandos mantêm os seus números publicados, os tipos
++       de evento e de erro os seus nomes publicados, e os identificadores as larguras que a VM
+
+@ 0 1 0 1978c06a9e7039bb0666b5840114b06c
++       pedido de evento bruto com os seus próprios `Jdwp.Modifier`s, um método invocado no
+
+@ 0 2 0 1f3424eab412373717fed4928a2f0b83
++       As suas peças são o `Ref` opaco (com os aliases de identificador `ThreadId`, `FrameId` e os
++       demais construídos sobre ele), as enumerações que um pedido ou resposta carrega
+
+@ 0 2 0 0f4f359f3077fc3d16fcd4273c93b8e7
++       `Value` com tag, os `Modifier`s que restringem um pedido de evento, as estruturas de
++       resposta descodificadas (`Version`, `ClassInfo`, `MethodInfo`, `FieldInfo`, `LineTable`,
+
+@ 0 1 0 09817e71198c6e8413d1ecb546917a04
++       duplex. Nada além de `Connection` toca num socket.
+
+@ 0 1 0 063c381278f8c86518ee91e3c55b567b
++       Pedidos e respostas são correlacionados pelo id do pacote, então muitos comandos
+
+@ 0 1 0 16a3707debd9ffe80555003f087c8769
++   entry .Ref   um `Long` opaco marcado por uma categoria fantasma: o tipo por trás de cada identificador JDWP
+
+@ 0 2 0 1ca731e3f264f1b818742c435b46f1c1
++         extensões `long` e `empty` leem-no de volta. A largura de transmissão de cada categoria é
++         negociada por ligação (`IdSizes`), e é por isso que `Reader` e `Writer` são construídos
+
+@ 0 1 0 071db51a36734faf1d127ea65d38c23e
++     entry .Object   a categoria de qualquer referência de objeto; `Thread`, `Group`, `Str` e `Loader` estendem-na
+
+@ 0 1 0 14db9003566201071de4b17b5d216164
++     entry .showable   renderiza uma referência como o seu identificador decimal
+
+@ 0 2 0 1b144d1d10e1f48b197ac7b9e48bde13
++         e `frame`. Um `Reader` ou `Writer` é construído com os tamanhos que a ligação negociou
++         (`Connection#sizes`); `IdSizes.bootstrap` é tudo oito, usado apenas para descodificar a
+
+@ 0 1 0 0c2a92958ed3bec4110068602ebc3920
++     entry #objectId   a largura de um identificador de objeto, e de cada categoria que se alarga para ele
+
+@ 0 1 0 108df4ff6a3400e906a53c70bf5b8815
++         pedido de passo ou de preparação de classe usa `EventThread`.
+
+@ 0 1 0 06f4d5a8bdd187c8067e2686cd3935a3
++   entry .EventKind   os tipos de evento que um pedido pode solicitar e um composto pode informar, pelos seus números JDWP
+
+@ 0 1 0 09e7c77abdf5b03006dec1879576e25e
++         não nomeado aqui. `Debug#clear` recebe o tipo do pedido a cancelar.
+
+@ 0 2 0 0a4ec2b5f173a15f06a3fd8fed112d34
++         primeiro carácter de uma assinatura JVM — e a resposta carrega a tag exata.
++     entry .apply   `Tag(char)`: a tag para um carácter de assinatura ou transmitido, `ObjectTag` para um não reconhecido
+
+@ 0 2 0 12bd0f4a678677d313254b4b295aaaa5
++     entry #id   o carácter transmitido
++   entry .Location   uma localização executável: um tipo de referência, um dos seus métodos e um índice de bytecode dentro dele
+
+@ 0 1 0 117db3e1960d38f0124b86b331252bcc
++   entry .Value   um valor com tag lido de ou escrito num slot, campo ou elemento de array
+
+@ 0 1 0 1ba1c7249d797a1e01f75107454ee566
++         Os primitivos são descodificados imediatamente como `OfByte`, `OfChar`, `OfDouble`,
+
+@ 0 1 0 029c35a53b4d4f5d1a318d7808dd8c64
++         `Reference(tag, id)` permanece um identificador com a sua tag de tempo de execução, para
+
+@ 0 1 0 05dc1f3171531a5a1ed15f3439d68179
++     entry .inspectable   renderiza um primitivo na sua própria notação, uma referência como `tag＠id` e o nulo como `null`
+
+@ 0 1 0 1a4adcecabbc7cfd0b349349e388f9a4
++   entry .Modifier   as restrições sobre um pedido de evento, cada uma com o seu modkind JDWP
+
+@ 0 1 0 0715807d19990b4f1976e7cc03ea78ba
++         `Count(count)` (1) dispara o pedido esse número de vezes e então expira-o;
+
+@ 0 1 0 11768171664c48000ca5793d6e3179b3
++         restringe eventos de preparação de classe por ficheiro-fonte, onde a VM oferece suporte.
+
+@ 0 1 0 0809c7ddc980f25f1312755bdfa4f250
++   entry .ClassInfo   um tipo de referência carregado: a sua tag, identificador, assinatura JNI e status
+
+@ 0 1 0 047fc2a4fae970a31ed6d4d0aaefc11c
++   entry .MethodInfo   um método de um tipo de referência: o seu identificador, nome, assinatura JNI e modificadores
+
+@ 0 1 0 0aa3f3767e952dd7046c8dd967bcd20d
++   entry .FieldInfo   um campo de um tipo de referência: o seu identificador, nome, assinatura JNI e modificadores
+
+@ 0 1 0 1c0f3378308c4dae0fe75e90d7a232fc
++   entry .LineTable   a tabela de linhas de um método: os seus primeiro e último índices de bytecode e as suas linhas
+
+@ 0 1 0 076bab1142bbf64300787ee2900feeae
++         Um slot está vivo num índice de bytecode dentro de `[index, index + length)`;
+
+@ 0 1 0 031bd8ae24d572c2070d171389126fa4
++   entry .VariableTable   a tabela de variáveis locais de um método: o seu número de argumentos e os seus slots
+
+@ 0 2 0 0ce61467158651f90ce057427d64bbee
++   entry .ThreadStatus   o status de uma thread: o seu estado de execução e se está suspensa
++     entry #threadStatus   zumbi (0), em execução (1), a dormir (2), monitor (3) ou espera (4)
+
+@ 0 1 0 1a6d0a12ce64ccc315771126b06026be
++   entry .Invocation   o resultado de um método invocado no processo depurado: o seu valor de retorno e a exceção que lançou
+
+@ 0 1 0 0446e5f9bf79caef18c2babdd042897d
++         Descodificado por `Connection#capabilitiesNew` e memoizado por `Debug#capabilities`; uma
+
+@ 0 1 0 1fd9a6816d088ca205f8a81e167084d0
++     entry #canUseSourceNameFilters   se um pedido de preparação de classe pode ser restringido por ficheiro-fonte
+
+@ 0 1 0 1d36809e4a76052b12627867eb2afbc9
++   entry .Reader   descodifica um payload de pacote: big-endian, com leituras de identificador nas larguras negociadas
+
+@ 0 1 0 1045e9657ea41d880736ed2c7c7ca1d8
++         leitura avança a sua posição, então ele é uma classe `caps.Mutable` mantida como
+
+@ 0 1 0 041e68dda63a506106add7ce27a7036a
++         sobre o payload de uma resposta, e `Event.composite` descodifica um composto a partir de
+
+@ 0 1 0 082abcdd4e9bb2a9090f982de13a1ccf
++     entry #char   lê um carácter big-endian de 16 bits
+
+@ 0 1 0 022531581e88c4e2020373cd2b731aea
++         O carácter nulo chega como `C0 80` e um carácter fora do plano multilíngue básico
+
+@ 0 1 0 045bf0140ecdeb3b0ccc6e60e032f824
++     entry #char   escreve um carácter big-endian de 16 bits
+
+@ 0 1 0 08b966facf09a3ab1e5d6c4402d18495
++     entry #value   escreve um `Value` com o seu byte de tag
+
+@ 0 1 0 18f4644448903cf40bfe694d7e422d25
++     entry #modifier   escreve um `Modifier`: o seu byte de modkind e então o seu payload
+
+@ 0 1 0 1735a4a7f8d4be4c0f024a53d01cfa9e
++   entry .Event   os eventos que uma VM envia de volta, descodificados de um comando Composite
+
+@ 0 1 0 0cb0b60fb0519cd10da2033865bd998b
++         modelados por completo: um tipo não reconhecido é descodificado como `Unknown` e encerra
+
+@ 0 1 0 00ce9b631f52e8a016a73c9ca1d06ee1
++         pelo comprimento). `request` é o id do pedido de evento que causou o evento, `0`
+
+@ 0 1 0 08a0a8cf45c8e2181b17d442f4cfc81a
++           O JDWP suspende uma vez por composto, segundo a sua `policy`, e o despachante retoma-o
+
+@ 0 1 0 00f36991e15e8c6106e7c33eb50441fe
++     entry .composite   descodifica um composto a partir de um reader posicionado no payload de um comando Composite
+
+@ 0 2 0 1f2443283191a3ce00bf4319c345415a
++         falsa num teste), e `Packet.decode` lê um de volta.
++     entry #id   o id do pacote, que correlaciona uma resposta com o seu comando
+
+@ 0 1 0 121704ba137cc007003857be50e3a8ad
++     entry .decode   descodifica um pacote completo, exatamente o seu próprio comprimento em bytes
+
+@ 0 2 0 1af21c4dbee71b2203908c350ace6fad
++         handlers registados — nunca a de leitura, para que o próprio comando de um handler
++         não possa esperar pela tarefa que precisa de entregar a sua resposta. Um handler que emite
+
+@ 0 1 0 152ee2475e38a79203c9ec644ba42d99
++         É uma `SharedCapability`, conduzida ao mesmo tempo pelas suas três tarefas e pela thread
+
+@ 0 1 0 0e9fc33fe5f22af907defd04a9df916f
++         é acedida diretamente para os comandos que a sessão não expõe, como faz o `Evaluator`
+
+@ 0 1 0 0f7816c57e113e171930a5d0e28ba49a
++         reader vazio é devolvido para que a descodificação se degrade em vez de quebrar.
+
+@ 0 1 0 07de02131893074b1e4f911959a56f80
++         segurando um lock de carregamento de classes (num evento `ClassPrepare`): use
+
+@ 0 1 0 1271811495a93501000bcb72c30f2b23
++         Uma por loader que as define. Seguro num evento `ClassPrepare`, ao contrário de
+
+@ 0 1 0 074b6ffe04ba6b411952c792fc803c83
++     entry #dispose   `VirtualMachine.Dispose` (1, 6): encerra a sessão de depuração, limpando todos os pedidos
+
+@ 0 1 0 0773ea30cfee096c0b41bf3e473673b8
++     entry #sourceFile   `ReferenceType.SourceFile` (2, 7): o ficheiro-fonte a partir do qual um tipo foi compilado, pelo nome base
+
+@ 0 2 0 05935f2d1691f35a1150056e24f836a6
++         `Halt#exceptionInfo` percorre-a para encontrar o `detailMessage` de `Throwable`.
++     entry #invokeStatic   `ClassType.InvokeMethod` (3, 3): invoca um método estático numa thread suspensa
+
+@ 0 2 0 185c92ff06044c9c06652b9347a8db04
++         `Invocation` com o seu resultado e qualquer exceção.
++     entry #newInstance   `ClassType.NewInstance` (3, 4): constrói um objeto numa thread suspensa
+
+@ 0 1 0 0f06414332ed66c10103e45c2b5e12d3
++         responder `AbsentInformation` (101), descodificado como `Unset` em vez de lançado, já
+
+@ 0 1 0 1b784ba9dc58d6611b92d744b3ee53b5
++     entry #referenceType   `ObjectReference.ReferenceType` (9, 1): o tipo em tempo de execução de um objeto, com a sua tag
+
+@ 0 1 0 0256b3338c2e975c0c483847157b9206
++     entry #invokeMethod   `ObjectReference.InvokeMethod` (9, 6): invoca um método de instância numa thread suspensa
+
+@ 0 1 0 1e4d8263911e98511053fcb271e8f4a4
++         controlo de acesso, e é assim que o `Evaluator` chama o `defineClass` protegido de um
+
+@ 0 1 0 1e042135cfbb7a7606b1d4c35dedeb74
++     entry #frames   `ThreadReference.Frames` (11, 6): um intervalo dos frames de uma thread suspensa, com as suas localizações
+
+@ 0 1 0 1194c8201e7687700a7b10849302ed0b
++     entry #eventRequestSet   `EventRequest.Set` (15, 1): instala um pedido de evento, devolvendo o seu id
+
+@ 0 1 0 0263f44f43ad7a610f8cc4d3846a286a
++     entry #eventRequestClear   `EventRequest.Clear` (15, 2): cancela um pedido de evento por tipo e id
+
+@ 0 1 0 0e09d3cf51b31887062106b4e3ef02bc
++     entry #thisObject   `StackFrame.ThisObject` (16, 3): o `this` de um frame, o objeto nulo num frame estático ou nativo
+
+@ 0 2 0 14632c37d8cb6b4f076b4f1062222e08
++         nenhum payload de tipo `Nothing`. `Failed(-1)` é uma ligação perdida.
++     entry .Slot   guarda um handler de breakpoint, como `Halt => Unit`, no registo da ligação
+
+@ 0 2 0 188d78f4d04bc23718768f6cd56d20bd
++           Não é para uso direto: um contentor que mantém um handler que captura a sessão fora
++           do mundo rastreado por capturas, já que o handler vive e morre com a sessão. O seu
+
+@ 0 1 0 103ded716059b34a02f9864d50c0e9bf
++     entry .PrepareSlot   guarda um handler de preparação de classe, como `Event.ClassPrepared => Unit`, no registo
+
+@ 0 1 0 0965139d8173e2a2022d9bbec534a459
++           evento bruto, já que uma classe preparada não tem frame parado para inspecionar. O seu
+
+@ 0 1 0 0890917f76e1add70d18c6ce0c121c5d
++ entry .evaluator   abre uma sessão de compilador sobre o classpath do processo depurado e empresta um `Evaluator` numa parada
+
+@ 0 1 0 0e3d29d14dfe89ea11cab74eae5fc846
++     TASTy. Num host de testes, isso é `LocalClasspath.of(Classloader[Main.type])`, não a
+
+@ 0 1 0 0d16327a2b7066d3008ed786bebc634e
++ entry .Evaluator   avalia expressões Scala num frame suspenso, compilando e injetando uma classe
+
+@ 0 1 0 01c2bcad9516a950111df64f1b644745
++       do construtor de uma classe sintética com nome novo no próprio pacote do frame, compila-a
+
+@ 0 2 0 0e1b264cd919d70a028482f076736ba6
++       a sua invocação ignora o controlo de acesso), instancia a classe com os valores vivos das
++       variáveis locais e invoca o seu `run` na thread parada. Assim, `total + 1` num handler
+
+@ 0 1 0 16acd720da919c7015cc92f1b135420f
++       resolvidos dessa forma; todo o resto mantém o seu tipo apagado. Um `Evaluator` é uma
+
+@ 0 1 0 144d018e1f13edcb09427fef5f1db718
++   entry #apply   avalia uma expressão e devolve a sua forma `String.valueOf` como um instantâneo
+
+@ 0 1 0 04bd4dd0be0e3f840b2eee750c16d5f4
++       `Variable.Snapshot.Str` com o texto — um único caminho de descodificação para cada tipo
+
+@ 0 1 0 1d12a68f0eb285df0fb11d36e790fc8f
++       com o fragmento da consola como corpo de `run` em `Any`, e devolve o código-fonte com o
+
+@ 0 1 0 06350d8aa98a92fd1dbb60ad06e3ecae
++       os tipos do código-fonte num cursor após o deslocamento, com um `Highlight` de
+
+@ 0 1 0 0860bc1b9c6a8fe507eaf00701af4d5b
++       Cada `prophesy.Elaboration` regista o que o typer inseriu numa chamada — argumentos
+
+@ 0 2 0 19e992c7a884a1c20d3703939d9ea1eb
++       de modo que reflete o que de facto executa. A matéria-prima de um hover.
++   entry #variables   as variáveis visíveis do frame, cada uma com o seu tipo estático declarado quando o TASTy o fornece
+
+@ 0 1 0 1aad8b86dc0b0e47160cdce6e5fb0f56
++       mantém `Unset` ali e o seu tipo apagado em `erased`.
+
+@ 0 1 0 0c5b0eb2154ed3e204bbe83b5ef59273
++       que o próprio código do programador escolheria —, então um tipo opaco é renderizado na
+
+@ 0 1 0 0c99ef4d6177517318935aace501c721
++   entry .Injector   define classfiles num processo depurado em execução por meio do JDWP
+
+@ 0 1 0 11a16f623ba580730200b804846b86ac
++         Construído pelo evaluator para uma avaliação, sobre a ligação, a thread parada e o
+
+@ 0 1 0 0559e2367a786b551be842be96ea111c
++       nome sombreia um anterior, como numa parada). É isso que permite que um valor seja
+
+@ 0 1 0 16174da5d6708a660da84cb7599ee9b7
++       Cada método degrada-se para um resultado vazio em qualquer falha — uma classe que não
+
+@ 0 1 0 04f758b34201195b12b0f456f573c75e
++       desserializada com as suas posições no código-fonte, de modo que os argumentos escritos se
+
+@ 0 1 0 0cec740e9b0b3feb0b9a0dadff6e577f
++       posição de origem registada no SMAP de uma classe, qual definição o programador
+
+@ 0 1 0 00694ef2502203791158d3a891d1c09a
++   entry #define   a definição numa linha do código-fonte de uma classe, como `owner.name`, ou `Unset`
+
+@ 0 2 0 1385e8431ed609a30b4f184e07cf7092
++       classpath, quando o seu TASTy foi compilado a partir de um caminho diferente do que o SMAP
++       regista, ou quando nenhuma definição cobre a linha.
+
+@ 0 1 0 12fa4a9c291b564308f6c10eff37f0e6
++       `configurationDone` retoma-o; `threads`, `stackTrace`, `scopes` e `variables` inspecionam
+
+@ 0 1 0 12bd22f88d9a4fcd1694cebf445971a6
++       corpo `Json.Encodable` (eles saem), cada um com o seu given no seu objeto companheiro, e um
+
+@ 0 1 0 168b737320a661061f589c3993799e2c
++       O transporte stdio canónico que um frontend inicia. Todo o tráfego de saída passa por
+
+@ 0 1 0 1662cdae82e460b21bd8d57453221bef
++       pedido é tratado em ordem de chegada na thread que chama. `observer` vê o texto bruto
+
+@ 0 1 0 14094c6897db3ee11a858cc9574b9d02
++       capturar capabilities partilhadas). O `Stdio` é consumido: a tarefa de escrita é dona
+
+@ 0 1 0 087ecfa72b741560154534c7b0da572f
++       malformado) e `Truncation.Error`. Um cliente que derruba a ligação sem um `disconnect`
+
+@ 0 3 0 037c82493e461bf7055bdd70e0b82d3a
++         `seq`, `type`, `command` e `event`, todos opcionais, então cada mensagem é
++         descodificada; `Dap.envelope` lê um envelope de qualquer JSON, usando um envelope vazio
++         por omissão.
+
+@ 0 1 0 1b34137eb83e435307e05b925e6fb986
++     entry #command   o nome do comando de um pedido
+
+@ 0 3 0 1e67f91cfa6d3d620620414df5d4d44f
++   entry .envelope   o envelope de qualquer mensagem JSON; um vazio se ela não for descodificada
++   entry .response   constrói uma resposta bem-sucedida a um pedido, com um número de sequência e um corpo opcional
++   entry .failure   constrói uma resposta com falha a um pedido, com um número de sequência e uma mensagem
+
+@ 0 1 0 049db6e85eeff3e40b2cdcef821f5af4
++   entry .ExceptionFilter   um filtro de breakpoint de exceção que o adaptador anuncia: o seu id, rótulo e predefinição
+
+@ 0 1 0 146124c7309aaa410b23800d48c2e39a
++     entry #label   o rótulo mostrado ao utilizador
+
+@ 0 1 0 052bcf01a4e82d86047ef515b1ee346d
++   entry .exceptionFilters   os dois filtros anunciados: `uncaught` (ativado por omissão) e `caught`
+
+@ 0 1 0 1a8cc10bbd869750107afd505983b0fc
++         evaluate para hovers, todos `true` por omissão; uma flag ausente é lida como falsa.
+
+@ 0 1 0 155cfdab87a0a71a014bbef565302556
++   entry .LaunchArguments   os argumentos de um pedido `launch`: uma classe principal e um classpath, espelhando `Debuggee`
+
+@ 0 1 0 0c6f2b5cd8f2de69126e8202a8f44c6f
++         <classpath> <mainClass>` com o agente numa porta livre, suspenso na inicialização.
+
+@ 0 1 0 050e7095e03dbdc00e884bff4d2a1acc
++   entry .AttachArguments   os argumentos de um pedido `attach`: uma porta e, opcionalmente, um nome de host
+
+@ 0 1 0 1157b1bb4e68e8081fd5096c96c8ba4f
++     entry #hostName   o host, `localhost` por omissão
+
+@ 0 2 0 001ca055b13e968a0cbeeb6b17ba6e80
++     entry #name   o nome base do ficheiro
++     entry #path   o caminho do ficheiro
+
+@ 0 1 0 1d41ee4de7655e5014fff26a86b8ef46
++   entry .SourceBreakpointSpec   um breakpoint de código-fonte solicitado: a sua linha
+
+@ 0 1 0 08ebc11105db6976001276ef48110f31
++   entry .SetBreakpointsArguments   um pedido `setBreakpoints`: o código-fonte e todos os breakpoints desejados nele
+
+@ 0 1 0 08fb1b2ec96e9c130bb74308ae544f45
++         A semântica de substituição do protocolo: os breakpoints do pedido substituem todos
+
+@ 0 1 0 12fbf34edc635aa316e9418e847f58f7
++     entry #source   o ficheiro-fonte
+
+@ 0 1 0 13578e77fdd01eb91d72b0e44a2eff4a
++   entry .SetExceptionBreakpointsArguments   um pedido `setExceptionBreakpoints`: os ids dos filtros ativados
+
+@ 0 1 0 0b0767891391aaa7136962464f9b6244
++   entry .SetFunctionBreakpointsArguments   um pedido `setFunctionBreakpoints`: todos os breakpoints de função desejados
+
+@ 0 1 0 16bda90cce25bda41075e3cd0508ae18
++   entry .DataBreakpointInfoArguments   um pedido `dataBreakpointInfo`: o nome de uma variável e a referência do seu âmbito
+
+@ 1 1 0 03017845e418123b1604e6bd05d85090
++     entry #variablesReference   o âmbito em que a variável está
+
+@ 0 1 0 19d5bae8fc81321e002bed5510e18482
++   entry .SetDataBreakpointsArguments   um pedido `setDataBreakpoints`: todos os breakpoints de dados desejados
+
+@ 0 1 0 03de615f2c3d7f74032fc91e06dff8d9
++   entry .ThreadArguments   um pedido que indica uma thread: `next`, `stepIn`, `stepOut`, `pause`, `exceptionInfo`
+
+@ 0 1 0 06a5ba600e6502e50978e68a85129bed
++   entry .StackTraceArguments   um pedido `stackTrace`: a thread e, opcionalmente, um intervalo de frames
+
+@ 0 1 0 0d59aceb4e809ee618ba41408e48bedd
++   entry .FrameArguments   um pedido que indica um frame: `scopes` e `restartFrame`
+
+@ 0 1 0 12a4f3dab7d55a23000f13025478ab34
++   entry .VariablesArguments   um pedido `variables`: o âmbito ou a estrutura a expandir
+
+@ 0 1 0 17d6853ed5b42c4f1ffbf89a762287e3
++   entry .SetVariableArguments   um pedido `setVariable`: o âmbito, o nome da variável e o seu novo valor como texto
+
+@ 1 1 0 0eabb12cfe2dce0207b617ad5bbd4bdc
++     entry #variablesReference   o âmbito em que a variável está
+
+@ 0 1 0 17170c45e2af154e0cd6a48791ab498e
++   entry .EvaluateArguments   um pedido `evaluate`: a expressão, o frame e o contexto em que é feita
+
+@ 0 1 0 0c7fe5e79bd5f2830e42a6d59f7fcb62
++         local visível, ou com a elaboração de uma chamada indicada no método parado. Qualquer outro
+
+@ 0 1 0 14177de12eabf91311a98b52fbbf7579
++   entry .CompletionsArguments   um pedido `completions`: o texto da consola, a coluna do cursor e o frame
+
+@ 0 3 0 044cd5ed19255b0c14c9a5d01d70a57f
++         `column` é uma posição de carácter a partir de um dentro de `text`; `line` é aceite,
++         mas não usado, já que o adaptador completa entradas de consola de uma única linha.
++     entry #text   o texto da consola até agora
+
+@ 0 2 0 1d6ef36038e097b319cf28aaa214b155
++     entry #frameId   o frame cujas variáveis locais estão em âmbito
++     entry #line   aceite e não usado
+
+@ 0 1 0 07a09ed10c6b8d731151cc88212019a6
++   entry .SetExpressionArguments   um pedido `setExpression`: um binding, uma expressão para o seu novo valor e o frame
+
+@ 0 1 0 04130b7a26bb853e17392512f454423f
++   entry .Breakpoint   um breakpoint como informado ao cliente: verificado ou não, com o seu id, linha e mensagem
+
+@ 0 1 0 0725bdbddde530510f753849fc82e633
++     entry #line   a sua linha
+
+@ 0 1 0 15d1135f1275c74f0cc77c6f36716be3
++   entry .BreakpointsBody   o corpo de uma resposta da família `setBreakpoints`: um `Breakpoint` por pedido
+
+@ 0 1 0 127eeb5c78751a211515a6776a22e5d4
++     entry #description   uma descrição para o utilizador, ou o motivo de nenhum ser suportado
+
+@ 0 1 0 07b11d27124968b41cd1769eb7539f69
++   entry .ThreadInfo   uma thread como informada ao cliente: o seu handle e nome
+
+@ 0 1 0 04177ff5dd88f6e71238fd7021b985ee
++         Um por posição *lógica*: um frame físico dentro de código inline expande-se nas suas
+
+@ 0 1 0 1be19dff730f2f521d8b57cea007357a
++     entry #source   o ficheiro-fonte, se conhecido
+
+@ 0 3 0 1dbd8f8f2033c9c507fc12054a95074c
++   entry .Scope   um âmbito de variáveis: o seu nome, o seu handle e se expandi-lo é custoso
++     entry #name   `Locals`, o único âmbito oferecido
++     entry #variablesReference   o handle que um pedido `variables` recebe
+
+@ 0 1 0 04c07aea6e39b0690c01f033829b20ca
++     entry .encodable   escreve o âmbito em JSON
+
+@ 0 1 0 182c59f0d69ec1f90b4c55aadad29f93
++     entry #scopes   os âmbitos do frame
+
+@ 0 1 0 14fd640c966a9862150206dd606b9e32
++     entry #value   o seu valor renderizado
+
+@ 0 1 0 1e0f9746070ba3f20b503e9ac36b52b6
++     entry #type   o seu tipo estático, quando recuperado, ou então o seu tipo apagado
+
+@ 0 1 0 01b172c22bcd8fdf186045f892d42b41
++     entry #variables   as variáveis do âmbito ou da estrutura
+
+@ 0 1 0 05789a4c35c865760d793d0fbe6245fd
++   entry .CompletionItem   uma conclusão: o seu rótulo, tipo e o trecho do texto que ela substitui
+
+@ 0 2 0 14bf63581409d5311e14547b80cafb20
++         `start` e `length` delimitam a região do `text` do pedido que a conclusão
++         substitui, nas mesmas unidades a partir de um que a `column` do pedido; quando
+
+@ 0 1 0 01c8c5731e55b1e2086eb85fd76b7afe
++   entry .OutputBody   o corpo de um evento `output`: a saída do processo depurado e a sua categoria

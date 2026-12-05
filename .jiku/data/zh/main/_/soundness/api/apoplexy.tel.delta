@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 5 0 1e064743c3944e6b1c9111dbfccf2fb2
++       这个模型在一个已发布描述的语料库上经过检验（OpenAPI Initiative 的示例、Swagger 的 Petstore、Redocly 的 Museum、Twilio、Kubernetes、Discord、Box 和 Stripe（1,538 个 schema）），并且能加载 GitHub、OpenAI 和 Cloudflare 的描述。
++       `callbacks`、`links`、`webhooks` 以及指向其他文档的引用不在模型之内。

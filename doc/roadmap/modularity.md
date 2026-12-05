@@ -10,8 +10,8 @@ module states its purpose and contains only code serving it; repetition is remov
 dependencies are severed with anticipation-style typeclass interfaces or integration
 submodules wherever a lightweight interface suffices; and the build gets shallower and wider.
 
-The constraint throughout is that **semantics and behaviour do not change**. Code may be
-rewritten, moved, split and joined, but every leg must leave observable behaviour identical,
+The constraint throughout is that **semantics and behavior do not change**. Code may be
+rewritten, moved, split and joined, but every leg must leave observable behavior identical,
 independently pass `make attest`, and keep the benchmarks compiling (`make build`). This
 document was produced by a full audit of the codebase (2026-08); file and line references are
 snapshots from that audit and must be re-verified at implementation time.
@@ -101,7 +101,7 @@ row  ypsiloid  7.5k  15
   (preferred for edge inversions — no sweep needed).
 - Verification per leg: `make attest` and `make build`; legs touching staged derivation or
   format parsers also run `make bench` for the affected format — performance parity is part
-  of behaviour preservation.
+  of behavior preservation.
 
 ## Corrections established during the audit
 
@@ -159,7 +159,7 @@ noted.
   compiles and silently renders unstyled — export the given from the `soundness` toplevel,
   sweep internal `e"…"` interpolations of URLs, and add a styling-assertion test.
 - **honeycomb → anticipation.url**: the specific `HttpUrl is Attributive to Whatwg.Url`
-  given (honeycomb.Attributive.scala:67) is behaviourally identical to the generic given at
+  given (honeycomb.Attributive.scala:67) is behaviorally identical to the generic given at
   :64 (which routes through `Url`'s `abstractable = _.show`). Add a rendering test proving
   identical output, delete :67, and swap honeycomb.core's dep from urticose.url to
   anticipation.url.
@@ -171,7 +171,7 @@ noted.
   abacist, aviation and everything above them — from the test framework's closure.
 - **chiaroscuro split**: `chiaroscuro.core` keeps Contrastable/Decomposable/Similarity; a
   new `chiaroscuro.render` takes Juxtaposition.scala and with it the escapade, escritoire
-  and dendrology deps. probably.core depends on both, so its behaviour is unchanged, but
+  and dendrology deps. probably.core depends on both, so its behavior is unchanged, but
   everything needing only structural contrast escapes the rendering stack.
 - **escapade decomposition**: a new `digression.ansi` takes the StackTrace/frame/method
   Teletypeable givens, the stack-trace palette and the `graphical` given
@@ -241,7 +241,7 @@ Horizon: near–mid
   **Done.** The 351-line `Bcd` block moves to `hypotenuse.Bcd`, and ypsiloid no longer has
   jacinta on its compile classpath at all.
 
-  The earlier attempt failed because it tried to preserve the capture behaviour `Bcd`'s
+  The earlier attempt failed because it tried to preserve the capture behavior `Bcd`'s
   constructors had been *inferred* to have inside `object internal`, where every result carried
   a fresh `any.rd` capability that jacinta's parser laundered away with `unsafeAssumePure`.
   Declaring that explicitly fixed jacinta and broke ypsiloid, and vice versa. The resolution is
@@ -269,7 +269,7 @@ Horizon: near–mid
   largest care): the panopticon lens givens leave jacinta.Json.scala for `jacinta.optics`;
   JsonPointer's document-registry key changes from `HttpUrl` to Text or
   `Abstractable across Urls`, with the concrete HttpUrl conveniences in `jacinta.url` and
-  jacinta.schema keeping URL-flavoured lookup through it. The RFC 6901 pointer core (also
+  jacinta.schema keeping URL-flavored lookup through it. The RFC 6901 pointer core (also
   hand-rolled in ypsiloid.YamlPath and apoplexy.internal) is shared as part of this leg.
 - **stratiform splits** (two PRs): (a) `stratiform.base256` is a general binary-to-text
   codec and moves into **monotonous** (extending `Serializable` to non-ASCII alphabets);
@@ -307,7 +307,7 @@ Horizon: near–mid
   `resolveType`, `keywordMap` and friends — so the schema layer is woven into the core AST and
   cannot move above it. Unlike jacinta, whose core does not use its schema, stratiform's does.
 
-  `stratiform.editing` is **partly analysed and not attempted**. A useful finding: `Tel.scala`'s
+  `stratiform.editing` is **partly analyzed and not attempted**. A useful finding: `Tel.scala`'s
   `import aperture.*` is dead — the file references nothing from it — so the aperture edge rests
   entirely on `TelHandle.scala` plus two `Openable` givens. Those two are the obstacle: `Tel`'s
   `telOpenable` (Tel.scala:83) deliberately outranks `Tel2`'s `telViewOpenable` (Tel2.scala:100)
@@ -430,7 +430,7 @@ Done: #1748, #1756 (2026-08-09) — the facsimile legs recorded below as blocked
   The core-size estimate is right: the files that stay come to ~880 lines. The
   aperture component is **done**, though named `hallucination.canvas` — a component named
   `aperture` nested inside `object hallucination` shadows the `aperture` library it depends on,
-  and mill's build file resolves the inner name first. `Canvas`'s `openable` given travelled
+  and mill's build file resolves the inner name first. `Canvas`'s `openable` given traveled
   with `CanvasHandle` and `RasterOpenable`, which emptied `Canvas`'s companion, so the companion
   is gone and `Canvas` is now just the form phantom.
 
@@ -546,14 +546,14 @@ Horizon: mid — after mod-4, so nothing moves twice.
   ```
 
   Discarding the high bits is protobuf's rule for non-canonical encodings, so unifying the two
-  changes one or the other's behaviour on malformed input; a shared decoder either allocates in
+  changes one or the other's behavior on malformed input; a shared decoder either allocates in
   protobuf's hot loop or needs a cursor-style API that no donor currently has; and the positions
   are part of protobuf's diagnostics.
 
   The *encoders* are closer, and `size`/`write` may still be worth sharing. What is genuinely
   duplicated is **inside locomotion**: `ProtobufParser` has the same decode loop twice,
   differing only in whether it bounds against `data.length` or `boundary`. That is a local
-  refactor, parameterising the bound — worth doing, but it is a hot loop, so it wants
+  refactor, parameterizing the bound — worth doing, but it is a hot loop, so it wants
   `make bench` for protobuf either side of the change rather than being done on sight.
 - **Checksums into ~~gastronomy~~ `corpuscular`**: a fast non-`Digestion` CRC-32/CRC-64/Adler-32
   API. **Done** (2026-10-21): `corpuscular_core.scala` holds the only `Crc32`, `Crc64` and
@@ -643,8 +643,8 @@ Horizon: mid — after mod-4, so nothing moves twice.
   valid YAML, different bytes. ypsiloid also wraps the whole routine in `if plainSafe(string)`,
   because YAML may emit an unquoted plain scalar and JSON may not. What is genuinely shared is
   about twelve lines of sliding-window loop and an `escape` helper; the differences are precisely
-  the parts that matter. Sharing it means parameterising over the escape table, in two hot
-  serialisers, for twelve lines. (Whether ypsiloid's omission is deliberate is worth asking.)
+  the parts that matter. Sharing it means parameterizing over the escape table, in two hot
+  serializers, for twelve lines. (Whether ypsiloid's omission is deliberate is worth asking.)
 
   The CSI item is not a deduplication at all: `escapade.csi` is a *writer* -- `cuu`, `cud`, `sgr`
   and friends generate sequences -- and contains no parser, so this means writing a tokenizer,
@@ -702,7 +702,7 @@ innerClasspath, the TypeShape transport, `summonViaStaging` and the cache — ~2
 per engine, and prescience.internal.scala already holds the proto-version they all copied.
 
 A new `prescience.staged` (bundled alongside its siblings) provides that kernel
-once, parameterised by the format trait's `Class` (`TypeRepr.typeConstructorOf` instead of a
+once, parameterized by the format trait's `Class` (`TypeRepr.typeConstructorOf` instead of a
 static `TypeRepr.of`). The format-specific generators, `fieldSeam` inline methods,
 `Inlinable` traits and the six `XxxReader` classes **stay in their format packages**: the
 generators quote `private[jacinta]`-style `rawParser`/`rawTactic` members, which a quote
@@ -757,7 +757,7 @@ no-semantic-change line or carries real regression risk.
 
 Five PRs, one per phase: mod-1 and mod-2 together, then mod-3, mod-4, mod-5 and mod-6 each
 on their own. The legs within a phase remain individually verifiable — each must leave the
-tree compiling and behaviour unchanged — but they are batched into one reviewable change
+tree compiling and behavior unchanged — but they are batched into one reviewable change
 rather than one PR apiece. Within a PR the independent tracks may be done in any order: the
 escapade chain (urticose.ansi → escapade decomposition → spectacular inversions);
 anticipation.check + chiaroscuro; legerdemain.query; ethereal.dist; the ypsiloid → jacinta
@@ -1029,7 +1029,7 @@ row  turbulence.core → capricious.core  the deferred `shred` item  mod-3's ope
   the `enumeration` given itself stays in companion scope. Note wisteria remains in the
   closure via spectacular.core regardless — this cut is for distillate's own dependents.
 - **digression.core → iridescence.core** is `StackTrace.Palette`, `hex` and
-  `defaultPalette` (digression.StackTrace.scala:135–163), ~30 lines of pure colour. They
+  `defaultPalette` (digression.StackTrace.scala:135–163), ~30 lines of pure color. They
   move to **digression.ansi**, which gains iridescence.core; both existing consumers
   (digression_ansi.scala, probably.AnsiRenderer.scala:137, 355) are already downstream of
   it. This severs iridescence → geodesy.angle from the spine in one move.

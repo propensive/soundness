@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 9 0 1200b802b80928491c1c4517f501d8e4
++     スタイルは given であり、三つの選択パッケージのいずれかから名前で import して選ぶ（`import pkg.*` は given を import しないので、`import soundness.*` はどれも持ち込まない）。
++     `TreeDiagram` には `treeStyles`（`squareTreeStyle`、`roundedTreeStyle`、`asciiTreeStyle`）、`DagDiagram` には `dagStyles`（`boxDrawingDagStyle`、`asciiDagStyle`）、`LaneDagDiagram` と `LayeredDagDiagram` には `laneDagStyles`（`boxDrawingLaneDagStyle`、`asciiLaneDagStyle`）である。
++     レーンのスタイルはグリフを表示セルで測るので、`textMetrics.uniformMetric` のような `Text is Measurable` もスコープに必要である。
++     各スタイルは描画する行の型でパラメーター化されているので、図は、罫線を一つの色で、ラベルを別の色で、スタイル付きの端末テキストに直接描画できる。
+
+@ 0 3 0 0e06b9e001906fa7192b3cd538cb2f21
++       行は `nodes`、`tiles`、`map` として公開されているので、利用者は自分で行を描画できる。ある種類のノードのラベルに色を付けたり、別の種類に注釈を付けたりでき、罫線文字は引き続きスタイルの役目である。
+
+@ 0 7 0 12921d871e1f9b7b040bc553b663c15c
++         `Style[line]` は `List[Tile]` と型 `line` のノードのラベルを一つの描画された行にするもので、`TreeDiagram#render` と `#flow` がスコープから取るものである。
++         行の型でパラメーター化されているので、図は `Text` にもスタイル付きの端末出力にも同じように描画できる。
++         `TextualStyle` は、四つの短いテキストから任意の `Textual` な行の型に対してこれを実装する。新しいスタイルに必要なのはそれだけである。`treeStyles` パッケージには既製のものが三つある。
++         スタイルは `Findable` なので、図の `Printable` インスタンスはスコープからそれを見つける。
+
+@ 0 4 0 0630751ce40a2c4c08076240b496cdfb
++       描画は失敗しえない。`Digraph` は、`acyclic` で変換するまで描画を持たない。
++       `laneDagStyles` パッケージから、スコープ内の `Style` を通じて描画され、それには `Text is Measurable` も必要である。図は、スコープに `Style[Text]` があり、ノードが `Showable` なら `Printable` であり、各ノードには ` node` というラベルが付く。
+
+@ 0 19 0 125d5a4b4759da8b11257a308d64ad42
++   entry .apply   任意の `Nodal` かつ `Topological` なグラフのレーンによるレイアウト
++       グラフの `Nodal` と `Topological` のインスタンスをスコープから取る。`Dag`、凍結済みの `Topology`、`Hasse` は import なしでそれらを提供する。
++       空のグラフには行がない。
++   entry .printable   図を端末に書き出す。各ノードには ` node` というラベルが付く
++       `Style[Text]`（`laneDagStyles` のいずれかと `Text is Measurable`）と、`Showable` なノードの型を必要とする。
++   entry #lines   各行のタイルと、ノード行ならそのノード。接続行では `Unset`
++   entry #size   ノード行と接続行を合わせた行の数
++   entry #render   描画されたテキストとしての行。各ノードの後にラベルを置き、ノードごとのグリフを付けることもできる
++       `render(label)` はすべてのノードをスタイルの `node` グリフ（罫線文字のスタイルでは `● `）で描き、その行に `label(node)` を付け加える。
++       `render(glyph, label)` は代わりに各ノードを `glyph(node)` で描き、ノードの列をその中で最も幅の広いグリフに合わせて広げる。幅はスタイルの `width` によって表示セルで測られるので、接続行は揃ったままである。
++   entry #compact   純粋に通過するだけの接続行を取り除いた図
++       `Vertical` のレーン（二つ以上）と空白だけからなる接続行は、周囲の行が示さないことを何も示さないので、`compact` はそれを取り除く。
++       レーンがちょうど一つの行（次のノードへの直接のエッジ）は残り、曲がる行もすべて残る。
++   entry #nodes   描画順での各ノード行のノード
++   entry #tiles   接続行を含むすべての行のタイル
+
+@ 0 7 0 1f0a04274060272a0daf4afae9bb24c2
++       `LayeredDagDiagram(graph)` は、トポロジカル順序を持つ任意のグラフ（`Dag`、凍結済みの `Topology[node]^{}`、`Hasse`）を、グラフの `layered` による配置で並べる。
++       各ノードはいずれかの階層にあり、依存されるものが依存するものより上に来る。階層の中のノードは交差が最小になるように順序付けられ、複数の階層にまたがるエッジは間の階層をまっすぐ通過する。
++       各階層はそれぞれの列にある `Node` タイルの行であり、階層の間では接続行が各エッジを上の列から下の列へ曲げる。
++       ノードは一つ上の階層にある隣接ノードの列の中央値をとるので、まっすぐなエッジはまっすぐなままである。
+
+@ 0 8 0 1c4cddb2f134529f17a6ced55937d9f3
++       スコープ内の `Ranking` が階層を決める。デフォルトでは、ノードは最も深い依存先の一つ下の階層に置かれるので、何にも依存しないノードはすべて最初の行を共有する。
++       `import rankings.balancedRanking` は、依存元を持つ各ノードを、最も浅い依存元の一つ上の階層まで引き下げる。これにより、深いところにあるものだけに供給する元からの長いエッジが短くなる。
++       したがって、あるグラフの描画された行はランキングと交差の最小化に依存するので、保存された期待値は、そのどちらかが変わったときに再生成しなければならない。
++       `LaneDagDiagram` と同じく、スコープ内の `LaneDagDiagram.Style` を通じて描画され、`LaneDagDiagram.Style[Text]` と `Showable` なノードがあれば `Printable` である。各ノードは `● node` と表示される。

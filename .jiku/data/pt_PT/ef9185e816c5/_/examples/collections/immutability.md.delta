@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 05de2a68070436c71a56d7e3092cedc2
++ Cada coleção é imutável. `define` não altera um mapa: ele dá um novo, e o mapa sobre o qual foi

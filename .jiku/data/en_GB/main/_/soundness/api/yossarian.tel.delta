@@ -1,0 +1,74 @@
+jiku 2 language
+
+@ 0 1 0 171b63021adcb85406be0c6bbbeb2ac8
++     styling with the sixteen-colour palette, the 256-colour cube and 24-bit colour, the
+
+@ 0 1 0 11974ebf44b8d0851971879bcf2eaf2d
++         escape sequence it does not recognise or whose parameters are invalid, so a test
+
+@ 0 1 0 136999250825cf5e10cf637e2f2da71f
++         non-numeric parameter or a colour number out of range aborts.
+
+@ 0 2 0 00873f11852c907f000f5f6c4ec8d4a6
++           row  `BadColor(n)`  4  _`n` is not a valid colour number_  a 256-colour index outside 0 to 255
++           row  `BadOscParameter(parameter)`  5  _`parameter` is not a recognised OSC parameter_  not a title, a hyperlink or one of the ignored shell notifications
+
+@ 0 1 0 06265d32a5d867800a8839c85962c0d2
++ entry .Style   a cell's appearance: eight attribute flags, two colours, and whether each colour is the default
+
+@ 0 2 0 1a6311b4a2de46aa110930ee736df89f
++       colours as `Chroma`s, and `defaultForeground` and `defaultBackground` say whether each
++       colour is the terminal's own default rather than one the output chose.
+
+@ 0 1 0 1dda04a1404a491b16004bdddd744169
++       `SGR 39` or `SGR 49`, has the default colours: the `Chroma` is only what this emulator
+
+@ 0 1 0 1f4c87f49d5ad411125c80d297296602
++       use its own. Any colour the output sets explicitly clears the flag, even one equal to
+
+@ 0 4 0 1caaf9c6ef123e0d16533106271368a4
++       `SGR 30`–`37` and `40`–`47` choose from the sixteen-colour palette, `90`–`97` and
++       `100`–`107` its bright half, `38;5;n` and `48;5;n` the 256-colour palette (the sixteen,
++       a 6×6×6 cube and a 24-step grey ramp), and `38;2;r;g;b` and `48;2;r;g;b` any 24-bit
++       colour. A style change affects the cells written afterwards, not those already on the
+
+@ 0 1 0 0d14790dfbfa8134079ed31bba4e2fbd
++       colours, as `[Bo !F !I … DF DB … …]`.
+
+@ 0 2 0 19ae38d745b66ccc054ba40e459c5a2f
++     entry .apply   the default style: white on black, with both colours marked as the defaults
++     entry .Bits   reads and writes one 24-bit colour field of a style
+
+@ 0 1 0 0f4fbf3242f654250993cf3153453692
++           A colour occupies 24 bits of the `Long` at an offset; `Foreground` and `Background`
+
+@ 0 4 0 196d7a48037a5de011b6397c9f96cd58
++       entry #apply    the colour stored in a style's field, as a `Chroma`
++       entry #update   a copy of a style with the field set to a colour: `Style.Foreground(style) = chroma`
++     entry .Foreground   the foreground colour's field of a style
++     entry .Background   the background colour's field of a style
+
+@ 0 2 0 0c162ad2723b263f094ed61a10d26a54
++     entry .inspectable   renders a style as its flags and colours: `[Bo !F … DF DB fg bg]`
++     entry .Bit   one flag of a style: an attribute, or whether a colour is the terminal's default
+
+@ 0 2 0 1ae537322ee8e6e40aefb4cf70a489fa
++           while a colour is the terminal's default (at a reset, and after `SGR 39` or `49`) and
++           cleared by any colour the output sets. A flag reads a style with `Bit.Bold(style)` and
+
+@ 0 3 0 1fdd20cc2da6ed2e147606684fe67c9d
++   entry .reverse             whether a style swaps its colours, set by `SGR 7` and cleared by `SGR 27`
++   entry .foreground          a style's foreground colour, as a `Chroma`
++       When `defaultForeground` is true, this is only the colour this emulator shows for the
+
+@ 0 2 0 0db30f972219988914fd464546060787
++   entry .background          a style's background colour, as a `Chroma`
++       When `defaultBackground` is true, this is only the colour this emulator shows for the
+
+@ 0 2 0 1c37bdad12f714c207da1ca857d8f9a3
++   entry .defaultForeground   whether a style's foreground is the terminal's default rather than a colour the output set
++       True for a fresh cell and after `SGR 0` or `SGR 39`; false after any foreground colour is
+
+@ 0 2 0 1f1d9e24ce61cfb50b41ae32f00ef03f
++   entry .defaultBackground   whether a style's background is the terminal's default rather than a colour the output set
++       True for a fresh cell and after `SGR 0` or `SGR 49`; false after any background colour is

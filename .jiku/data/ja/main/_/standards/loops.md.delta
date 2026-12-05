@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 9 0 1fe7faedeb25135a16fd2ea3dbe97cb4
++ column  レシーバ
++ column  排出可能
++ column  不可能な理由
++ row  凍結済みの `Array[element]^{}`、`Data`  はい
++ row  `Sequence`、`Text`、`IndexedSeq`、`Map`、`Set`  はい
++ row  `List`、`Chain`  漸近外（dysasymptotic）の承認のもとで
++ row  可変の `scala.Array`  いいえ  `Countable` インスタンスも `Applicable` インスタンスもない
++ row  可変長引数の `Seq`（クラスのパラメーター。メソッドの反復パラメーターは `List` である）  いいえ  `Countable` インスタンスも `Applicable` インスタンスもない
++ row  要素がケイパビリティを運ぶ `IndexedSeq`  いいえ  `Countable` インスタンスはキャプチャを持たず、ケイパビリティはそこへ流れ込めない
+
+@ 0 7 0 032257bb471503541b42dead1e8cd2f2
++ 実装は高速な中核、すなわち移動して要素を `var` に実体化する `update def advance(): Boolean` と、素の読み取りである `def current: element` を提供し、残りのすべてを継承する。
++ 遅延評価のコンビネーター（`map`、`filter`、`sweep`、`keep`、`skip`、`zip`、`indexed`、`trace`、`excerpt`、`batched`、`distinct`、`concat`、`flatMap`）はレシーバを消費し、キャプチャ集合がラムダを名指しする新しいイテレーターを返す。そのため、排他的な値を捕捉するラムダは結果も排他的にする。`flatMap` は、イテレーターではなく*コレクション*（`Traversable`）を返すラムダを取る。

@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 6 0 114ffb1e31937d9c1b9dc25a6280d460
++     **O cache.** Os JARs de dependência são guardados, por hash, como
++     `~/.cache/soundness/jars/<sha256>.jar`. A macro `externalize` e o reempacotador usam esse
++     diretório sob o home do usuário; o bootstrap respeita `XDG_CACHE_HOME`, usando
++     `$XDG_CACHE_HOME/soundness/jars` quando ela está definida e não vazia. Versões anteriores
++     usavam `~/.cache/burdock`; nada o migra, então a primeira inicialização depois da atualização
++     baixa de novo todos os requisitos, e o diretório antigo pode ser apagado.
+
+@ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
++ entry .ProgressBar   a barra de progresso do reempacotador: um indicador de quarenta células em cores de brasa

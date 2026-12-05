@@ -1,0 +1,100 @@
+jiku 2 language
+
+@ 0 1 0 1a865a42cfddcc7516571abef2e481f5
++ as suas variáveis de ambiente, as propriedades de sistema da JVM e o diretório de trabalho em que
+
+@ 0 1 0 139d00a6c481799900756b7c5967d830
++ de um programa em relação ao seu ambiente fica, portanto, visível nas suas assinaturas, e um teste
+
+@ 0 2 0 0b811d34c600d9d302e989a77decff15
++ alcançadas por chamadas estáticas globais. `System.getenv` devolve uma `String` ou `null`. Uma
++ propriedade que deveria ser um número chega como texto. Nada regista que um trecho de código
+
+@ 0 1 0 0f88b4652655c9aa07b618d633801c6f
++ a cargo de cada chamador, que precisa de acertá-la.
+
+@ 0 1 0 1932c2b737e8ee831dd46cf61a78fac6
++ descodificada para o tipo esperado e falha ruidosamente quando falta um valor obrigatório. E como
+
+@ 0 1 0 0d9fbd4b7a0f805916c7525667fe8604
++ imports, e o último import permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 126418ce01892de0189d8825583ad662
++ Uma variável é lida como membro de `Environment`. O seu nome é escrito em camel case e traduzido
+
+@ 0 1 0 1f21597c282ed2a601814a4bf4aef36a
++ `EDITOR`. O resultado tem o tipo que a variável sabidamente contém, descodificado do seu texto:
+
+@ 0 1 0 01d8e6d615589b260d7745cb8ce14cba
++ Uma variável não definida lança um `Environment.Error`. A [estratégia] em âmbito transforma isso
+
+@ 0 1 0 13d98680dbc4caf30f537b47ad2dda77
++ única função, do nome de uma variável para o seu valor [opcional](optional-values.md). Um ambiente
+
+@ 0 1 0 0233e7f32d558a0f122be9295d45a16e
++ um given num âmbito mais estreito tem precedência:
+
+@ 0 1 0 01b9254eefbdb20f1c970c8117b40602
++ Substituir por um ambiente inteiramente diferente troca todas as consultas dentro do seu âmbito.
+
+@ 0 1 0 09b9186144e15ee1184d0a69ee280dd2
++ sem depender da máquina em que é executado. `systems.emptySystem` faz o mesmo para as propriedades de
+
+@ 0 1 0 02a5e50b7ef37fd5174e71015e3740dc
++ shells diferentes ao longo da sua vida, cada um com o seu próprio ambiente, e o ambiente global da
+
+@ 0 1 0 02ec598421e370351d33e2e34c117a9a
++ por cima do `Environment` em âmbito, então um [subprocesso](processes.md) executado dentro do
+
+@ 0 1 0 0d61667c15b221ba07d599fe190d14a6
++ As duas origens parecem-se por levarem pares textuais de chaves e valores para dentro de uma JVM.
+
+@ 0 1 0 1aca3c3a6526e0651dae23827592822c
++ [descodificá-las](decoding.md) em tipos estruturados onde são lidas, em vez de passar strings
+
+@ 0 2 0 170302db65fe319f1066285cbfdcc1fd
++ Uma propriedade de sistema é lida por meio de `System.properties`. O seu nome com pontos é escrito
++ como um caminho de membros, que termina numa aplicação. Cada propriedade é descodificada para o seu
+
+@ 0 1 0 18aaa5bccb69ab141262da40372f0c6a
++ O diretório em que um programa foi iniciado é uma capability `WorkingDirectory`. Ela é pedida
+
+@ 0 2 0 0fdab323d00158140a277caf4daff3d5
++ `workingDirectories.javaBaseWorkingDirectory` em âmbito, um método que resolve um
++ [caminho](paths.md) relativo em relação ao diretório de trabalho declara essa necessidade na sua
+
+@ 0 1 0 05e76babb8dc403d1f323a76ab689a72
++ ambiente do utilizador onde ele está definido, e recorre às predefinições da especificação onde não está.
+
+@ 0 2 0 006de72b60499b5919a5226cf964290d
++ `~/.myapp` fixo no código, faz os ficheiros de um programa irem parar onde as ferramentas do
++ utilizador para backup, sincronização e limpeza esperam encontrá-los.
+
+@ 0 3 0 1815e8ae510102591a1da070094c2f43
++ `BaseLayout`: uma árvore de objetos aninhados que nomeiam os diretórios sob o home do utilizador e
++ sob a raiz do sistema de ficheiros. Aplicar um deles, com o tipo de caminho como argumento de tipo,
++ resolve-o em relação ao `Environment` e ao `System` em âmbito:
+
+@ 0 1 0 09c963a046d98e2c183fb87e3b50e14a
++ Os layouts estão listados por completo, com os seus valores de `readOnly`, em
+
+@ 0 1 0 1960a66974c9b7380354d49c844c0725
++ `Architecture` nomeia o processador em que um programa está a ser executado. Ela é analisada a partir do
+
+@ 0 1 0 08422d47c35a68fd132d2e4c71a3345a
++ `Ppc(64, littleEndian = true)`. O código que precisa de escolher uma biblioteca nativa, ou um
+
+@ 0 1 0 00ceabca07fcd40d089f0a47b70d66a8
++ `Os` faz o mesmo para o sistema operativo. Ele é descodificado das muitas grafias que a
+
+@ 0 3 0 13f4af4f33d799aa0977e2082735ec17
++ Ambos são lidos do `System` em âmbito, de modo que um teste pode executar o mesmo código como se
++ estivesse noutra plataforma, entregando-lhe um `System` fixo. Um programa que nomeia uma versão
++ para descarregar, digamos, casa com o par, e não com o texto bruto de uma propriedade:
+
+@ 0 1 0 1eba22c106d6b51e1a62b3a8ed695e63
++ que a VM lança são interceptados: o seu desligamento, uma exceção não capturada, uma recolha de lixo.
+
+@ 0 2 0 0bc6fc48426bf38503605cc9ae61b1f0
++ - [Processos](processes.md) inicia outros programas, que herdam o ambiente em âmbito.
++ - [Sistema de ficheiros](filesystem.md) lê e escreve os ficheiros que esses diretórios contêm.

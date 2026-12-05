@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 01706cb25bf86bb71962878ca4e60cc2
++ caracteres**, que declara a propriedade verificada e não o método
+
+@ 0 2 0 0c8fa9b3f95467cf139791ef87d20bf3
++ Para testar que uma falha *de facto* ocorre, capture-a e faça a asserção sobre o
++ seu motivo, em vez de deixá-la propagar-se.
+
+@ 0 1 0 1a07b8e1efcafd79012ab3cf810fed46
++ Teste o comportamento de que um utilizador depende: o resultado de cada operação

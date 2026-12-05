@@ -1,0 +1,195 @@
+jiku 2 language
+
+@ 0 1 0 14a085c733ce3f3608e6f05954c7a083
++ info   registos e tuplas nomeadas cujos campos são tipados a partir de um schema lido durante a compilação
+
+@ 0 1 0 0369722c649408db0c5f7966dfd62abb
++     _Polyvinyl_ é o mecanismo de fornecedores de tipos por trás dos registos guiados por schema
+
+@ 0 3 0 10620ff90220c6a90697b18d9a8e1140
++     (um JSON Schema, um XML Schema, um documento de schema TEL, as definições de tabelas de uma
++     base de dados) enquanto o código que a chama é compilado, e os seus métodos `record` e
++     `tuple` transformam dados brutos num valor cujos campos têm exatamente os tipos que o
+
+@ 0 2 0 1a577851e0f8f60c01f14e304f2b9cf7
++     - as macros `record` e `tuple` juntam tudo isso num refinamento estrutural de `Record`,
++       lido de forma preguiçosa, ou numa tupla nomeada, lida de forma ansiosa.
+
+@ 0 3 0 0f2c814d97b490cc1fda4dddd3e9ccfc
++     precisa de ser compilado antes do código que chama o seu `record` ou `tuple`: declare-o num
++     ficheiro próprio. O compilador ordena ficheiros separados de uma mesma execução para isso,
++     suspendendo a unidade que chama até que o objeto tenha sido emitido; um único ficheiro que
+
+@ 0 1 0 00a43b51f5e1469311d71ab6e9361e0a
++     objetos como `PersonRecords` e `ShapeRecords`) que os testes precisam de ter compiladas antes
+
+@ 0 1 0 115bfbada0c6094b1cd99c41968d602e
++     Um registo é um `Selectable`, então o código que lê registos não deve passar pela
+
+@ 0 1 0 10a416283bd184ac11f3987a1d364e74
++ entry .Specification   um fornecedor de tipos sobre um formato de documento: um schema como `#fields`, e primitivas de leitura
+
+@ 0 2 0 05228ad21896b2e90c258b1dc09c81a6
++       Uma `Specification` é o objeto de onde vem um tipo de registo guiado por schema. Uma
++       especificação concreta é um `object` (que normalmente estende a classe de fornecedor de um
+
+@ 0 3 0 169b59256eee061e191e06f6c337a22e
++       recetor, de modo que a macro encontra esse objeto pelo seu tipo, carrega-o e avalia os
++       seus `#fields`. Por isso, o objeto precisa de ser compilado antes do código que o chama, em
++       um ficheiro próprio.
+
+@ 0 1 0 0ea3b9f5fd158bb3086da3e345e54dd0
++       noutro ficheiro, faz de `People.record(tree).name` um campo do tipo `Text`. As
+
+@ 0 1 0 0ed16db221ed341f1f71bf4069a6fb5a
++       Não é chamada diretamente: `#record` num objeto de especificação insere esta macro, que
+
+@ 0 1 0 00f72d789177b0f414333788ebadd5e5
++       recetor não é um objeto.
+
+@ 0 1 0 1a47fca894e6323f01adea7344f6745d
++       Não é chamada diretamente: `#tuple` num objeto de especificação insere esta macro. Ela
+
+@ 0 1 0 1fb05bbe159a3b0013e0745ed179ddd7
++       É executado numa macro, sob `Quotes`.
+
+@ 0 1 0 0a1180287dd918e21cb7b47c3e8f7bae
++       o código que lê nela um valor do tipo de origem. É executado numa macro, sob `Quotes`.
+
+@ 0 3 0 18835bf45da0303d0a4d0d4c7f309e62
++       Origin to Text`. Normalmente `Form` é a própria classe do fornecedor, de modo que as
++       instâncias ficam no seu objeto companheiro e são encontradas pelo âmbito implícito.
++   entry #Failure   o erro com que cada campo pode falhar ao ser lido
+
+@ 0 1 0 01530599d68dbfff0d4f60071c1a435e
++       restrições do schema. O campo de um registo é tipado como `Record.Field[result,
+
+@ 0 4 0 1dd476fccc8b51e80706aeac26d2fef5
++       `venture` por campo). Cada instância `Intensional.Fallible` que uma especificação usa
++       precisa de lançar `Failure` ou um subtipo.
++   entry #fields   o schema: os campos do registo, em ordem, cada um com um nome e um `Member`
++       Avaliado pelas macros enquanto o local da chamada é compilado. Os membros de um registo
+
+@ 0 1 0 094a7d6b1b435cfa037b29c6b5af434d
++       A primitiva com que cada campo `Multiplicity.One` e `Multiplicity.Optional` é obtido: a
+
+@ 0 2 0 0be8ef3d1426cf5401495908511f81f2
++       A primitiva por trás de `Multiplicity.Many`: os elementos de um array JSON, ou cada irmão
++       com a palavra-chave do campo, num formato que repete um campo. Um campo ausente não tem
+
+@ 0 2 0 0e423f9de927dd5b0393522068616c16
++   entry #required   o valor de um campo que precisa de estar presente, falhando onde o formato assim determina
++       Aplicado a um campo lido sob `Multiplicity.One`. Por omissão, devolve o valor como está, e
+
+@ 0 1 0 0b83506e535febf21114b3bc7440c490
++       Um formato com dicionários sobrescreve isto; por omissão, entra em pânico com _this
+
+@ 0 1 0 05b91d72ff3dffdf020456f21632dd07
++       alternativas das suas uniões são indexadas. Por omissão, entra em pânico com _this
+
+@ 1 1 0 0634356f54d858f50272fdb3d7b6e356
++       Por omissão, entra em pânico com _this specification has no unions_.
+
+@ 1 1 0 097e276789cca6d2040d54daefe4b762
++       Por omissão, entra em pânico com _this specification has no unions_.
+
+@ 0 2 0 0cc58d0e8dc75cf509e0574f12fda402
++       Recebe a categoria do valor e as categorias oferecidas. Uma especificação sobrescreve-o
++       para lançar o seu `#Failure`; por omissão, entra em pânico com _the value's kind, `kind`,
+
+@ 0 4 0 169e2ea61f2d893c10524e5ccf991f25
++   entry #Context   aquilo em que os membros de um registo são lidos, para uma especificação cuja origem não está nos seus valores
++       Um ficheiro aberto, por exemplo, do qual um registo diz apenas onde procurar. Um
++       registo feito por `Specification.recordWith` pede um contexto onde quer que um membro
++       seja selecionado, além de uma `Tactic`, e passa-o para `#accessWith`, `#repeatedWith`,
+
+@ 0 3 0 17ebfea0bd470100116787c3c357211d
++       contexto deixa-o indefinido.
++   entry #accessWith   `#access`, num contexto
++       Aquilo com que um registo feito por `recordWith` obtém um campo. Por omissão, é
+
+@ 0 2 0 194050aec0a2b041143803aa68c073d9
++   entry #repeatedWith   `#repeated`, num contexto
++   entry #entriesWith   `#entries`, num contexto
+
+@ 0 1 0 15093c2fc14886da1bcff5a0f837df40
++       Um tipo da própria especificação, do contexto com que um registo foi feito e do tipo de
+
+@ 0 2 0 1111d48aff678f7100ea971e139b2567
++       aplicado a cada elemento de um membro `Many`. Uma coleção guarda-o e lê um elemento
++       quando um lhe é pedido, em qualquer contexto que lhe seja dado então. Por omissão, entra em
+
+@ 0 2 0 0723e315479bc64f17d3142d0e4a4fe2
++       Chamado pelo código gerado para cada registo e registo aninhado; por omissão,
++       `Record(data, transform)`. A transformação é uma função pura, já que um registo a
+
+@ 0 1 0 01f2c261b79b64200d6373ee196381b2
++   entry #record   um registo lido de forma preguiçosa sobre um valor, refinado com um membro tipado por campo
+
+@ 0 1 0 08ba17e56f2087951a99c11618a8c25e
++         Um registo guarda o valor bruto e lê um campo cada vez que ele é selecionado, então um
+
+@ 0 1 0 017c23301f2e24e91513c4a802fa1774
++         vezes. Cada acesso a um campo falha pela `Tactic[Failure]` no âmbito onde o campo é
+
+@ 0 2 0 09ac6e92b4338c8d1e3c9f0bf844558c
++         `Member.Record`s aninhados tornam-se registos aninhados, membros `Many` tornam-se
++         `List`s, membros `Optional` tornam-se `Optional`s e membros `Keyed` tornam-se
+
+@ 0 1 0 0e38ec58128ac3cc00210dad3f1eff07
++         precisa de estar no âmbito na chamada, que não compila sem ela.
+
+@ 0 2 0 0a48dc149fbb36c5045ffe2a0d5e5919
++         Um membro registo aninhado torna-se uma tupla nomeada aninhada, e a alternativa
++         registo de uma união também se torna uma tupla aninhada.
+
+@ 0 1 0 04f9b62299d5fa6206e65c07a4aa7e2d
++   entry .Member   um campo do schema de uma especificação: um escalar, um registo aninhado ou uma união
+
+@ 0 1 0 07be5979df2aa33b1247dd9b757af536
++         - `Member.Record(fields, multiplicity)`: um registo aninhado de outros membros, lido a
+
+@ 0 1 0 1a47215e58a1e967163c1e8961a1ba3d
++         Cada um carrega uma `Multiplicity`, `One` por omissão, definida com `#optional`, `#many` e
+
+@ 0 3 0 0249432dff0d2bf71663666076661e26
++     entry .Record   um registo aninhado de outros membros
++       entry #fields   os campos do registo aninhado, em ordem
++       entry #multiplicity   quantos registos aninhados o campo carrega
+
+@ 0 1 0 0ca8fc6d202ef85a0ba8dea7679b0cf7
++           `Specification#unoffered`. Numa tupla, uma alternativa registo torna-se uma tupla
+
+@ 0 1 0 0abc78b2e78ea01c10c988a1366e0318
++       que só lê um elemento quando um lhe é pedido; destina-se a uma especificação lida num
+
+@ 0 1 0 07f81e751034f5051f93cebc004b9528
++   entry .Field   o tipo do campo de um registo: o seu valor, lido sob a `Tactic` do código que o lê
+
+@ 0 1 0 1f79ae68e45fc42c0ca44366df729d04
++       seria. Por ser pura, um tipo que menciona um registo — um erro que carrega um como
+
+@ 0 4 0 0d59ec4d2bddabe619a94679530f2aea
++   entry .apply   um registo sobre um valor e uma transformação de campos
++       `Record(data, access)`: a forma pela qual o código gerado constrói um registo, que
++       `Specification#build` chama. O acessor é uma função pura, já que o registo o retém.
++   entry .data   os dados subjacentes do registo, tipados como o `Origin` da especificação
+
+@ 0 3 0 0effc69b5a51d3b31333007b719675ee
++   entry #recordData   o valor bruto do qual o registo lê os seus campos
++   entry #recordAccess   a função do nome de um campo e dos dados do registo para a leitura do campo
++   entry #selectDynamic   lê um campo pelo nome, como fazem as seleções de campos do registo refinado
+
+@ 0 1 0 1da5b534d6768f331e5b4c54dd8c906a
++       descodificado antes de ser procurado. O resultado é a leitura do campo, uma função de
+
+@ 0 1 0 0a4dc23a8753f4b10f5bd043e62c6fe7
++       no local da chamada; quando chamado pelo nome, quem chama faz o cast e aplica-o. Um nome
+
+@ 0 2 0 0ce20c765d63e9c91bd66011c32dbbdc
++         `Tactic[Error]`. Num registo, o campo é lido sob a `Tactic` do código que o
++         seleciona; numa tupla, sob a do local onde a tupla é construída.
+
+@ 0 2 0 0f17899e369253d1030d4457bc6acf25
++         O `Error` da instância precisa de ser o `Failure` da especificação ou um subtipo, para que
++         cada campo falhe de uma única forma; uma instância que lança qualquer outra coisa é um

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 107c8b194fa4f7a6094445c6a5525175
++ Um `Relay` leva registos das partes de um programa que os produzem para a única parte que os lê.
+
+@ 0 1 0 07091ac316309d701383a82c44f15647
++ do stream, e cada reabastecimento pega, numa única janela, todos os registos que chegaram desde
+
+@ 0 1 0 02eb4bef761487aa0402b1dcea713f40
++ [Produzir um stream ao longo do tempo](../../soundness/modules/streams.md#producing-a-stream-over-time)

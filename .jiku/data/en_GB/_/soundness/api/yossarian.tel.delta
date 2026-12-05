@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 19909cf90f1a626d157fd92c272108c0
++           row  `BadColor(n)`  4  _`n` is not a valid colour number_  a 256-colour index outside 0 to 255
++           row  `BadOscParameter(parameter)`  5  _`parameter` is not a recognised OSC parameter_  not a title, a hyperlink or one of the ignored shell notifications

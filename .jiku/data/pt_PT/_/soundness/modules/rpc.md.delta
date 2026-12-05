@@ -1,0 +1,74 @@
+jiku 2 language
+
+@ 0 1 0 141662d99963ffdb17a9b4a08e9365f5
++ Por baixo dos protocolos está a infraestrutura partilhada dos streams de mensagens:
+
+@ 0 1 0 08aed4cca64187ae18405a9d14389d83
++ recorta um stream de bytes ou de texto nas suas mensagens por prefixos de comprimento, cabeçalhos
+
+@ 0 2 0 1c8d2394f075bc6c0105a5fc1fa375e7
++ Aqui os dois lados são derivados do trait. O trait é a única fonte da verdade. Uma macro lê os seus
++ métodos `@rpc`, os nomes dos seus parâmetros e os seus tipos, e produz código de despacho e de stub
+
+@ 0 1 0 0c52adebd08568760e9a98c7fcaa3ffe
++ método que partilham, o que é [correção](../../philosophy/correctness.md) por construção.
+
+@ 0 1 0 02f6645cc28319e61410422e48d8eba7
++ último import permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 0b30a35504c346e41743e41c67c7bf69
++ Um método que devolve `Unit` é uma *notificação*. É fire-and-forget, sem nenhuma resposta
+
+@ 0 1 0 0c6cc3e41bcf1e381bb51ffd5fb13876
++ `JsonRpc.serve` transforma uma implementação num dispatcher, pronto para ficar atrás de
+
+@ 0 2 0 03f21063888241291035aecf1766e987
++ O dispatcher é uma função de um documento `Json` de pedido para uma resposta [opcional]. Uma
++ notificação não produz nenhuma. Um handler de rota chama-o com o corpo do pedido:
+
+@ 0 1 0 03df8f7ca754634c1ae8c7d8f7c7ccf4
++ chamada como um pedido para a URL:
+
+@ 0 3 0 16e92308638309f108c311526a714234
++ A mesma forma de trait serve ao gRPC. Um `Grpc.Channel` é aberto sobre uma ligação
++ [HTTP/2](http-server.md), e `Grpc.remote` deriva o stub. Um método que devolve um valor faz uma
++ chamada unária, e um que devolve um `Stream` faz uma chamada com streaming do servidor. Os
+
+@ 0 1 0 0a8a477504cf9a34021cdcaee9482662
++ Uma resposta que não seja OK lança um `Grpc.Error`, que carrega o código de status canónico,
+
+@ 0 1 0 1f707790a688967610b650ff98dbfa89
++ `Sse.Source` guarda eventos em buffer e reprodu-los a partir do último id que um cliente viu,
+
+@ 0 1 0 12d4249fa36348331afc3f56a58ef995
++ As fronteiras das mensagens num stream bruto são recuperadas com `frames`, que nomeia a
+
+@ 0 1 0 1bf5b297eb276afa17482f16b33a90eb
++ row  `Linefeed`  `Text` ou `Data`  uma linha terminada apenas num line feed
+
+@ 0 3 0 1ba2f5b8a3606048157a92c1ccffcea0
++ e o que ele envia. Cada `send` escreve um registo com prefixo de comprimento cujo corpo é a
++ codificação BinTEL do valor. `messages` lê de volta como valores os registos do par. Os schemas
++ são derivados dos dois tipos uma única vez, quando a ligação é enquadrada, e não para cada
+
+@ 0 2 0 162a9a1d00911dd4123bf895a47eeafe
++ Um registo truncado lança `Framing.Error`, e um corpo que não seja a mensagem esperada lança
++ `Bintel.Error`, cada um no momento em que o registo é lido.
+
+@ 0 2 0 1d79d4a22d1bb47e1a0b0a14fef42d49
++ duas mensagens num só chunk e uma mensagem final sem terminador são todas tratadas, porque o
++ enquadrador mantém a sua própria posição e não supõe nada sobre as fronteiras dos chunks:
+
+@ 0 1 0 1cf58aa8b66d32b5150fcc062b07f80f
++ ### Verificar um formato de transmissão
+
+@ 0 1 0 0a6df08e2727571f1402a97208550a77
++ de ser serializado, escritos nos testes, além de passarem pela ida e volta. O enquadramento de uma
+
+@ 0 3 0 196e9e791c7b65c7074c1ede7899aea4
++ - [Servidor HTTP](http-server.md) aloja um dispatcher JSON-RPC, e o HTTP/2 sobre o qual o gRPC
++   é executado.
++ - [Cliente HTTP](http-client.md) carrega os pedidos de um stub JSON-RPC.
+
+@ 0 1 0 00d43b5e8dbee4250137cddfb95342df
++ - [Contentores](docker.md) fala gRPC com um daemon containerd.

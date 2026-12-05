@@ -1,0 +1,259 @@
+jiku 2 language
+
+@ 0 7 0 1980c75c4472e8130401042ef2460363
++     每个历法中的每个日期，底层都是同一样东西：一个儒略日数。
++     `Calendar` 只是用年、月、日来标记它的一种方式，因此 `calendars` 包在同一个 `Date` 之上提供了格里高利历、儒略历、科普特历、埃塞俄比亚历、伊斯兰历、波斯历、印度国定历、希伯来历和法国共和历，佛历和民国纪年的年份偏移，序数（年内第几日）历，以及教皇和英国的儒略历到格里高利历的切换。
++     每个历法的月份类型都是一个不同的 `MonthRadix`，因此 `3*IslamicMonth` 只能加到以伊斯兰历读取的日期上。
+
+@ 0 9 0 044f46af0182219f034f2eda1478dce4
++   entry .pushBackwardGapPolicy   间隙中的时间被落实到间隙之前不远处
++       取 `backward` 候选：采用转换之后偏移的瞬时，它落在间隙开始之前不远处。
++   entry .rejectGapPolicy   间隙中的时间抛出 `Moment.Error`
++       在依据它落实 `Moment` 的地方需要一个 `Tactic[Moment.Error]`，它通过该 `Tactic` 抛出 `Moment.Error(_.Gap)`：_the wall-clock time does not exist in its timezone_。
++       它是一个 `inline given`，在使用处才要求该 `Tactic`，因此导入了这一方针而作用域内没有 `Tactic` 时，落实无法编译；它不会退回到 `GapPolicy.pushForward`。
+
+@ 0 11 0 18aeeaeb1010ef2e12f3fdcddd66c2a3
++       `Weekdays` 把每个 `Weekday` 映射为其名称，`weekday.show` 和 `Rrule` 的本地化描述需要它。
++       按名称导入一个；`weekdays.englishWeekdays.name(Mon)` 可直接读取名称。
++   entry .englishWeekdays   `Monday` 到 `Sunday`
++   entry .englishShortWeekdays   `Mon` 到 `Sun`
++   entry .oneLetterAmbiguousWeekdays   `M`、`T`、`W`、`T`、`F`、`S`、`S`：日历的列标题
++   entry .shortestUnambiguousWeekdays   `M`、`Tu`、`W`、`Th`、`F`、`Sa`、`Su`
++   entry .twoLetterWeekdays   `Mo` 到 `Su`
++   entry .frenchWeekdays   `lundi` 到 `dimanche`
++   entry .germanWeekdays   `Montag` 到 `Sonntag`
++   entry .spanishWeekdays   `lunes` 到 `domingo`
+
+@ 0 11 0 13c7f10a444354c9195955619a37b625
++       `Months` 把每个 `Month` 映射为其名称，`month.show`、`Anniversary.showable`、`Timestamp.monthShowable` 和 `Rrule` 的本地化描述需要它。
++       按名称导入一个；`monthFormats.englishMonths.name(Jan)` 可直接读取名称。
++   entry .englishMonths   `January` 到 `December`
++   entry .englishShortMonths   `Jan` 到 `Dec`
++   entry .numericMonths   月份的编号，`1` 到 `12`
++   entry .twoDigitMonths   补齐到两位数字的月份编号，`01` 到 `12`
++   entry .oneLetterAmbiguousMonths   `J`、`F`、`M`、`A`、`M`、`J`、`J`、`A`、`S`、`O`、`N`、`D`
++   entry .frenchMonths   `janvier` 到 `décembre`
++   entry .germanMonths   `Januar` 到 `Dezember`
++   entry .spanishMonths   `enero` 到 `diciembre`
+
+@ 0 3 0 18e1cc48d0294e66099035ea3ec034fc
++   entry #milliseconds   时钟以毫秒表示的读数，这使 `Clock` 成为 `Timekeeper`
++       因此，作用域中的时钟也会向只要求 `Timekeeper` 的库报时，
++       例如归档据此给条目打时间戳，缓存据此让值过期。
+
+@ 0 17 0 17a6674b102326b70beed5493317259d
++         `Instant(millis)` 和各瞬时解码器需要作用域内有一个 `Chronometry.Ambient`，其 `#Transport` 是该瞬时所 `over` 的标记类型，其 `#chronometry` 是该时间线的 `Chronometry`。
++         没有默认值；按名称导入 `chronometries.unixChronometry` 或 `chronometries.taiChronometry`。
++     entry .unchosen   永远不会被找到：中止，并说明如何选择时间线
++         一个标有 `@scala.annotation.internal.diagnostic` 的 `transparent inline given`。
++         作用域内没有 `Ambient` 时，编译器报告的就是它的说明（在 `-Zdiagnostic-givens` 下）：导入 `chronometries.unixChronometry` 或 `chronometries.taiChronometry`，或者指明时间线，例如 `Instant.of[Unix](…)`。
++     entry #Transport   所选时间线的标记类型：`Unix` 或 `Tai`
++     entry #chronometry   所选时间线的 `Chronometry`
++   entry .tai   TAI 的计时法：恒等转换
++   entry .unix   POSIX 时间的计时法：加上闰秒得到 TAI，去掉闰秒返回
++       `toTai` 是 `LeapSeconds.tai`，`fromTai` 是 `LeapSeconds.untai`；位于插入的闰秒之内的 TAI 值没有 Unix 原像，会映射到下一秒。
++   entry #toTai   时间线的刻度计数，以 TAI 毫秒表示
++   entry #fromTai   TAI 毫秒，以时间线的刻度计数表示
+
+@ 0 16 0 0adcaebc7169f7d00b7b0b336ec0e5d0
++   entry .addLeapSecond   记录一个新宣布的闰秒，位于某年 6 月或 12 月底
++       设置该年的位（`midYear` 表示 6 月，否则为 12 月）。
++       只能记录插入：负闰秒从未出现过，也没有编码。
++   entry .during   某年上半年或下半年生效的 TAI−UTC 偏移量，以秒计
++       `during(year, false)` 是该年年初的偏移量，`during(year, true)` 是 6 月可能的闰秒之后的偏移量。
++   entry .tai   以 TAI 毫秒表示的 POSIX 毫秒：加上截至当时的闰秒
++   entry .untai   以 POSIX 毫秒表示的 TAI 毫秒：`.tai` 的逆运算
++       位于插入的闰秒之内的 TAI 值没有对应的 POSIX 值，按惯例映射到下一秒；否则 `untai(tai(t)) == t`。
++   entry .smearTai   以涂抹式 TAI 表示的 POSIX 毫秒：每个闰秒分摊到其前后的一天中
++       Google 的“涂抹”：偏移量不是一次跳变，而是在以闰秒时刻为中心的二十四小时内线性增长，因此没有 `23:59:60`，时钟最多慢 1/86400。
++       在涂抹窗口之外，它与 `.tai` 一致。
++   entry .unsmearTai   以 POSIX 毫秒表示的涂抹式 TAI 毫秒：`.smearTai` 的逆运算
++       精确：`unsmearTai(smearTai(t)) == t`。
+
+@ 0 3 0 052a645c79acf522002ffc8592ba9c66
++   entry .unchosen   永远不会被找到：中止，并列出 `monthEnds` 中的方针
++       一个标有 `@scala.annotation.internal.diagnostic` 的 `transparent inline given`，而不是默认值：
++       作用域内没有方针时，编译器报告的就是它的说明。
+
+@ 0 1 0 01e209d68c9ba7dd0c742d70fee98c38
++ entry .diagnosis   诊断性 given 背后的宏
+
+% 1 1 0 14cf424c30e9efe91d46beb6d3bc4aa1
+
+% 2 1 0 0402f679da4f06d4006a24b9ebfb191c
+
+@ 0 5 0 1d36faad7c18b712163de400e00503be
++       不供直接使用。
++       每个宏都会中止，并说明缺少什么；
++       它们独立于 `internal`，且不提及库中的任何类型，因此可以先于那些在搜索中展开它们的源文件编译。
++   entry .refuse   以传给它的说明中止
++   entry .unsubtracted   中止，并说明为什么一个瞬时不能与另一个相减
+
+@ 0 40 0 0d670dc1422611130617e2777d7b19ed
++           一个只有一个方法 `#round(year)` 的方针，给出 `(Feb - 29)(year)` 不存在时使用的日期。
++           三个标准方针位于 `nonexistentLeapDays` 中，没有默认值。
++       entry #round   在没有 2 月 29 日的年份中代替它的日期
++     entry .apply   `Anniversary(month, day)`：由各部分构造纪念日
++     entry .inspectable   ISO 8601 的无年份日期 `--03-14`，不需要上下文
++     entry .showable   `14 March` 或 `March 14`，取决于作用域中的 `Endianness`、`Months` 和 `Date.Separation`
++   entry .day   `Anniversary` 的日
++   entry .month   `Anniversary` 的月
++   entry .apply   `year()`、`day()` 和 `days()` 读取数字；`anniversary(year)` 是该年的对应日期
++       四个同名的扩展方法：在 `Year` 和 `Day` 上（目标名称为 `yearValue` 和 `dayValue`），给出底层的 `Int`；在 `WorkingDays` 上，给出计数；在 `Anniversary` 上，通过作用域中的 `RomanCalendar` 和 `Anniversary.NonexistentLeapDay`，给出给定年份中的日期。
++   entry .tzInterpolator   `tz"…"` 背后的宏：一个名称为 `java.time` 所知的 `Timezone`
++       拒绝带替换的字面量，也拒绝 `ZoneId.of` 不接受的名称，报告 _`name` is not a valid timezone identifier_。
++   entry .tsInterpolator   `ts"…"` 背后的宏：按字面量的精度给出年份、月份、日期、时间戳或时刻
++       解析规范的 ISO 8601（四位年份，然后是可选的月、日、时间、小数部分和时区）或 RFC 1123，按公历校验日期、按时钟校验时间，并拼接出类型与精度相符的值；闰秒 `:60` 被拼接为 `:59` 处的 `Moment`，带 `leap = Leap.Inserted`。
++   entry .durInterpolator   `dur"…"` 背后的宏：把 ISO 8601 时长表示为 `Timespan`
++   entry .recInterpolator   `rec"…"` 背后的宏：把 ISO 8601 重复区间表示为 `Recurrence`
++       在 `/` 处把字面量拆分为重复次数、起点（按 `ts"…"` 解析）和周期（按 `dur"…"` 解析），在出错的片段下划线，并拼接出一个 `Recurrence`，其起点类型取决于字面量的精度。
++   entry .parseDuration   `dur"…"` 和 `Timespan` 的解码器共用的 ISO 8601 时长解析器
++       `P[nY][nM][nW][nD][T[nH][nM][nS]]`，至少有一个分量，结果为由年、月、周、日、时、分和（带小数的）秒组成的元组，或一条消息。
++   entry .monthstampMinus   `2024-Jan-15` 背后的宏：在代码编译时校验的日期
++       沿内联的操作数追溯到它们的字面量，把作用域中的 `RomanCalendar` 识别为标准日历之一（必要时经由局部别名），校验日期并拼接 `Date.julianDay(n)`。
++       非字面量的年、月或日，或者无法识别的日历，会以一条说明原因并指向该日历 `jdn` 的消息中止。
++   entry .validTime   `7.25.am` 和 `7.25.pm` 背后的宏：由字面量构造 `Clockface`
++       要求分钟恰好两位、分钟小于 60、小时至多为 12，每一项都有各自的错误；对 `pm` 加十二小时（对 `12.xx.am` 也加，对 `12.xx.pm` 不加，使正午和午夜的结果正确）。
++   entry .englishOrdinal   `1st`、`2nd`、`3rd`、`4th`、`11th`、`21st`：英语 `Vernacular` 使用的后缀
+
+@ 0 7 0 124944fc123852370138e5bcf499da0e
++     entry .unsubtracted   永远不会被找到：中止，并说明两条时间线上的瞬时不能相减
++         一个标有 `@scala.annotation.internal.diagnostic` 的 `transparent inline given`，
++         其说明会指出这两条时间线，以及使二者一致的转换 `over[Tai]`。
++     entry .transferable   `instant.over[Tai]` 所做的事，供任何值的 `over` 使用
++         `Transferable` 实例：perihelion 的 `over`，即 `import soundness.*` 之下作用域内的那个，
++         通过它把瞬时转换到另一条时间线。
++         两条时间线都需要有 `Chronometry`。
+
+@ 0 7 0 047251d122e2960317a7baffc2c8955e
++         别名 `Duration = Quantity[Seconds[1]]`，用 `Duration(millis)` 由毫秒构造，`Duration.Error` 用于无法读作时长的文本。
++     entry .apply   `Duration(1000L)`：由毫秒构造时长
++     entry .generic   任何时间量，表示为纳秒，跨越 `Durations` 领域
++         针对每个可归一化为秒的 `Quantity[units]` 的 `Abstractable` 和 `Instantiable`，让时长与其他库的时长类型相互转换。
++     entry .Error   当文本不是时长时由 `durationDecodables.compactDurationDecodable` 抛出
+
+@ 0 36 0 06567b621d0a00e401cae3a20804653f
++           `#separatorChar()` 是分隔符，`#separator` 是作为值的同一分隔符；`dateSeparators` 包提供 `/`、`-`、`.` 和空格。
++       entry #separatorChar   分隔符，作为文本
++       entry #separator   分隔符，作为文本：`#separatorChar()`
++   entry .Difference   `timestamp - timestamp` 的类型：由日、时、分、秒组成的 `Timespan`
++   entry .Monthstamp   别名 `Timestamp in Month`：月精度的时间戳；参见 `aviation.Monthstamp`
++       只有这个类型位于这里，与 `Date` 并列，使它的 given（`Timestamp.monthShowable`、`monthstampSubtractable`、`monthstampSubtraction`、`monthstampAddable` 和 `monthstampTimespanSubtractable`）处于底层 `Timestamp` 的隐式作用域中；`aviation` 包中的 `Monthstamp` 对象容纳工厂方法和编译时的 `-` 运算符。
++   entry .date   时间戳的日期，去掉一天中的时间
++   entry .time   时间戳在一天中的时间，作为 `Clockface`
++   entry .jdn   时间戳日期的儒略日数
++   entry .year   作用域中 `Calendar` 下时间戳的年份；对 `Monthstamp` 则不需要日历，按公历
++       该名称的两个扩展方法：在 `Timestamp`（因而也在 `Date`）上，为作用域中的 `Calendar` 给出 `calendar.annual(date)`；在 `Monthstamp` 上，给出公历年份，不需要日历，因为月戳带有公历 `Month` 的标记。
++   entry .month   作用域中 `Calendar` 下时间戳的月份；对 `Monthstamp` 则为公历 `Month`
++       同 `.year`：在 `Timestamp` 上为 `calendar.mensual(date)`，在 `Monthstamp` 上为公历月份，不需要日历。
++   entry .day   作用域中 `Calendar` 下时间戳在月份中的日
++   entry .weekday   时间戳日期的星期几，由其儒略日数得出
++   entry .weekend   按作用域中的 `Hebdomad`，时间戳的日期是否为周末
++   entry .anniversary   时间戳的公历月和日，作为 `Anniversary`
++   entry .monthstamp   时间戳的月份，作为 `Monthstamp`，按作用域中的 `RomanCalendar`
++   entry .yearDay   作用域中 `Calendar` 下一年中的第几天，从 1 开始
++   entry .hour   时间戳时间的小时
++   entry .minute   时间戳时间的分钟
++   entry .second   时间戳时间的秒
++   entry .in   `timestamp.in(timezone)`：把时间戳表示为某个时区中的 `Moment`
++   entry .stdlib   把时间戳表示为 `java.time.LocalDateTime`，按作用域中的 `RomanCalendar`
++   entry .instant   `timestamp.instant`：经由 `Moment`，落到作用域中的 `Timezone` 上
++       需要一个 `Timezone`、一个 `RomanCalendar` 和一个 `GapPolicy`，使裸时间戳遵循与时刻相同的间隙方针；没有重叠选择器时，它落在较早的偏移量上，即 `Occurrence.First`。
+
+@ 0 20 0 10dbd27e9234ca8c1ffda49ac8fd916f
++   entry .generic   把时刻表示为其瞬时的纪元毫秒数，跨越 `Instants`
++       `Abstractable across Instants to Long` given，使时刻可以交给任何接受通用瞬时的 API。
++       它用 `#instant` 落定时刻，因此需要作用域中有一个 `RomanCalendar`（并使用默认的 `GapPolicy`）。
++   entry .orderable   时刻按其落定的瞬时排序
++       需要作用域中有一个 `RomanCalendar` 和一个 `GapPolicy`，因为比较时要落定两侧。
++       重复小时的 `Second` 出现晚于 `First`，不同时区中的两个时刻按绝对时间比较，而不是按它们的挂钟字段。
++   entry .comparable   时刻的运行时 `Comparable`，按落定的瞬时比较
++       `.orderable` 的运行时对应物，供排序和 `Period[Moment]` 使用；需要作用域中有一个 `RomanCalendar` 和一个 `GapPolicy`。
++   entry .subtractable   `later - earlier`：两个时刻之间的物理 `Duration`
++       两个落定瞬时之差，以秒计，因此它遵循夏令时（时钟跳过的小时不计入），并在 `Unix` 时间线的计数解释下遵循闰秒。
++       需要一个 `RomanCalendar` 和一个 `GapPolicy`。
++   entry .showable   把时刻呈现为带时区的 ISO 8601 日期时间，`2024-01-01T01:00:00Z`
++       形式为 `yyyy-MM-ddTHH:mm:ss`，后跟时区在该瞬时的偏移量（`Z`、`+01:00`、…）；插入的闰秒呈现为第六十一秒，`:60`。
++       需要作用域中有一个 `RomanCalendar` 和一个 `GapPolicy` 来求出偏移量。
++   entry .Error   日期、时间或时刻无效时抛出
+
+@ 0 31 0 169764b2c9e6712717aadafc0caa0698
++   entry .all   按顺序排列的十二个月份，作为 `Array`
++   entry .apply   从 1 开始的索引处的月份，或按三字母名称取得的月份
++       `Month(3)` 是 `Mar`；`Month(t"Mar")` 按枚举的分支名称得到同一结果。
++       超出 1 到 12 的索引，或不是分支名称的名称，以原因 `Unknown` 抛出 `Moment.Error`。
++   entry .unapply   针对从 1 开始的索引和不区分大小写的名称的提取器
++       `case Month(month)` 匹配 1 到 12 的 `Int`，或 `t"mar"`、`t"MAR"` 之类的 `Text`（查找前名称会先转为小写再首字母大写）。
++   entry .multiplicable   `n*Month`：`n` 个日历月的时间跨度
++       位于隐式作用域中的 `Int is Multiplicable by Month.type` given，使 `3*Month` 成为 `Timespan of Month.type`。
++   entry .monthOfYear   `year - month`：一个 `Monthstamp`，如 `2024 - Jan`
++       为年份和月份之间的 `-` 确定类型的 `Int is Subtractable by Month to Monthstamp` given。
++       运算符本身经由 `.monthOfYearOp` 展开，因此 `2024 - Jan - 15` 仍能看到字面量年份和月份。
++   entry .MonthOfYear   `year - month` 的内联形式，让 `Monthstamp - day` 能看到字面量
++       通常不必指名：`.monthOfYearOp` 提供它。
++       内联之后，`2024 - Jan` 是字面量构造 `Monthstamp(Year(2024), Jan)`，正是这一点让 `Monthstamp - day` 运算符能在代码编译时检查 `2024-Feb-30`。
++   entry .monthOfYearOp   `.MonthOfYear` 的内联 given
++   entry .showable   按作用域中的 `Months` 呈现月份
++       需要一个 `Months`，从 `monthFormats` 按名称导入；没有默认值，因此不选定一个就无法显示 `Month`。
++   entry .subtractable   `month - day`：一个 `Anniversary`，如 `Mar - 14`
++       `Operand = Int`、`Result = Anniversary` 的 `Month is Subtractable` given，`2024-Mar-14` 的日就是这样附着到月份上的。
++       这里不检查日：要先把 `Anniversary` 应用于某个年份，日期才存在。
++   entry #numerical   月份从 1 开始的编号，`Jan` 为 1
++   entry #offset   在平年或闰年中，这个月开始之前一年中已过的天数
++       `Feb.offset(false)` 为 31；`Mar.offset(true)` 为 60。
++       各日历用它由年、月、日计算儒略日数。
+
+@ 0 11 0 1c3611d653f4084d15ae3b6df2dd73cb
++   entry .apply   `Monthstamp(year, month)`：月份的第一天，作为月精度的戳
++       计算该月第一天的公历儒略日数；`2024 - Jan` 运算符经由 `Month.monthOfYear` 到达这里。
++   entry .MonthstampSubtraction   把 `monthstamp - day` 变成 `Date` 的内联 `-`，在编译时检查
++       通常不必指名：`monthstampSubtraction` given 提供它。
++       它的 `op` 是一个宏：当年、月、日都是字面量且作用域中的 `RomanCalendar` 是已知日历时，它在代码编译时校验日期，并在遇到 `2012-Feb-30` 这样的无效日期时中止；非字面量的操作数或无法识别的日历是一个指出它的编译错误。
++       普通的 `Subtractable` 见证 `Monthstamp.monthstampSubtractable` 在其 `subtract` 被直接调用、而日在该月中不存在时，会 panic 而不是抛出错误。
+
+@ 0 6 0 0b4c1154e7328b8c0e8d70423d72d22f
++       `Recurrence` 是从一个起点开始、以固定节奏重复的事件：`start`、`start + period`、`start + 2·period`……，共 `repetitions` 次；当 `repetitions` 为 `Unset` 时则无限重复（ISO 的裸 `R/`）。
++       周期保留其类型，因此各次出现能够正确相加：`1*Month` 遵循日历月（因此生成时需要作用域中有 `Calendar` 和 `Disambiguation`），`8*Hour` 是一个固定的物理跨度；这就是重复以两者为类型的原因：`Recurrence of Date by (Timespan of Month.type)`。
+
+@ 0 7 0 1566397194345b3d157466b1634a7a8f
++       它是 `Recurrent`（`.recurrent`），因此 `occurrences`、`until`、`within` 和 `following` 都适用于它。
++       注意月末的行为：从 31 日开始的按月重复在 `monthEnds.clampMonthEnd` 之下会漂移（1 月 31 日、2 月 29 日、3 月 29 日……），因为每次出现都是加在前一次之上的，而 `Rrule` 则会重新锚定到起点的日期，并跳过没有该日期的月份。
++       文本形式：`#encode` 和 `.decodable` 是 ISO 的传输形式，`rec"…"` 插值器在代码编译时检查字面量，`show` 则用作用域中的 `Locale` 所选定的语言描述该重复。
+
+@ 0 29 0 11ad1e15bf98dc6d03ab98f0c32f1a3b
++         错误 `↯/s.73.4`：_`text` is not a recognized duration_，由 `.decodable` 抛出。
++         时长不是时刻，因此它有自己的错误，而不是 `Moment.Error` 的一个原因。
++     entry #text   未能解析的文本
++   entry .addable   `span + span`：逐分量相加，类型中的基数集合取交集
++   entry .subtractable   `span - span`：逐分量相减，类型中的基数集合取交集
++   entry .multiplicable   `span*n`：每个分量都乘以一个 `Int`
++   entry .quantityAddable   `span + quantity`：把一个以秒计的物理量并入跨度
++       接受任何可归一化为秒的 `Quantity`（`3*Second`、`500*Milli(Second)`），并把 `Seconds[1]` 加入跨度的基数集合。
++   entry .quantitySubtractable   `span - quantity`：从跨度中去掉一个以秒计的物理量
++   entry .generic   规则跨度与跨 `Durations` 的纳秒之间的双向转换
++       `Abstractable & Instantiable across Durations` given，用于没有月或年基数的跨度：一周和一天分别算作 7 天和 1 天，每天 86 400 秒。
++       由纳秒构建的跨度转换回来时只有秒。
++   entry .dateRegular   对于没有月或年的跨度的 `date + span`：固定数目的整天
++       一周算作七天；时、分、秒不会移动日期。
++       不需要日历或方针。
++   entry .dateYear   对于有年无月的跨度的 `date + span`，在任何 `Calendar` 和一个 `Disambiguation` 之下
++       前进整年，保留月份，并通过作用域中的 `Disambiguation` 处理目标年份中不存在的日期（2 月 29 日），然后加上日和周。
++   entry .dateMonths   对于带月份的跨度的 `date + span`，在 `MonthUnit` 为该基数的 `Calendar` 之下
++       需要作用域中有一个 `MonthUnit` 为跨度月份基数的 `Calendar`（因此公历月份只能加到公历日期上，波斯历月份只能加到波斯历日期上），以及一个 `Disambiguation`。
++       先加年，再逐月相加，按每一年自己的月份数回绕（因此希伯来历可变的年份也能工作），然后检查月中的日：目标月份中不存在的日期，或位于历制切换缺口中的日期，由方针处理：在 `monthEnds.clampMonthEnd` 之下截到月末，在 `overflowMonthEnd` 之下进位到下个月，在 `raiseMonthEnd` 之下作为 `Moment.Error` 抛出。
++       最后加上日和周。
+
+@ 0 6 0 1271d6dd565c75d310d1c69f21baaf39
++       ISO 8601 不按月份标识日期，而是按 `(week-year, week, weekday)` 标识：每周从星期一到星期日，第 1 周是包含 1 月 4 日的那一周（即该年的第一个星期四所在的周），靠近年份边界的日期可能属于前一个或后一个周年份——2000 年 1 月 1 日是星期六，属于 1999 年的第 52 周。
++       它不是 `Calendar`（它没有月份），而是对公历日期的一种标识方式，因此 `RomanCalendar` 是上下文提供的。
+
+@ 0 4 0 1c0e971cb3e515d61e176c6e7cfa9678
++ entry .WasiClockApi   WASI 时钟接口的类型：`Interface in Wit at "/aviation/clocks.wit"`
++     Wasm 时钟 given 据以进行类型检查的 WIT 定义，`call` 物化器也会从中查询每个函数的模块 id。
++     `wasiApis.wasiClockApi` 是它唯一的值。
++     属于 `aviation.wasi`。
+
+@ 0 8 0 1107625ceef45c1f00a80327de407592
++       位于 `aviation.wasi`。
++       在 JVM 上，默认的 `Clock.current` 和 `MonotonicClock.current` 位于隐式作用域中，无需导入任何东西；Wasm 组件没有 `System.currentTimeMillis`，因此它要连同 `wasiApis.wasiClockApi` 一起按名称导入其中一个 given，之后 `now()`、`today()` 和 `monotonic()` 就会读取 WASI 宿主的时钟。
++       两个 given 都是 `inline` 的，因此 Wasm 组件导入在导入处物化，而该处本身必须针对 Wasm 目标编译；编译器关于匿名类在每个内联处重复的提示是预料之中的，WASI 链接的应用程序对每个 given 只召唤一次。

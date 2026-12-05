@@ -1,0 +1,138 @@
+jiku 2 release
+
+@ 0 1 0 1f01fa5edb3fa21e0707ad49eff25ad3
++ finish until that has happened. The child stops early only because it pauses in a `snooze`,
++ where a cancellation is noticed. With `sleep` in its place, it would make all eleven
++ increments before it stopped, for the reason which [Cancellation](#cancellation) gives.
+
+@ 0 3 0 0e4ae093ca50aa3b06a27baf266d451e
++ A task is canceled with `cancel`, but cancellation is cooperative. `cancel` marks the task
++ as canceled, and waits for it to stop. Nothing stops the task from outside: its body runs on
++ until it reaches a *cancellation point*, and stops there. There are three:
+
+@ 2 0 0 1e8060463b11248c0b4f1dce99ed1f35
++ - `snooze`, which pauses the task
++ - `await`, on another task or on a promise
++ - `relent()`, which does nothing else
++
++ A `snooze` is the simplest, so a task which is pausing in one wakes to its cancellation, and
++ does not run on:
++
+
+@ 0 1 0 1c85da4c359d20f5019392b30386b53f
++     relent(expensiveComputation())
+
+@ 0 4 0 0ac884463421aa9513296bea9a9ed34d
++ Work which neither pauses nor waits has to volunteer its own cancellation points, with
++ `relent()`. While the task is running normally, it does nothing. If the task has been
++ canceled, it stops there, without producing a value.
+
+@ 2 0 0 167c605798686f7706516251f5d9bf43
++ Not every task has a `cancel` to call. It is a member of `Cancellable`, and a task is
++ `Cancellable` only if its body is `Relenting`, a type which only a cancellation point
++ makes. `snooze` and `relent()` each give a `Relenting[Unit]`. `relent(value)` checks for
++ cancellation, and then gives its argument as a `Relenting`. A body which ends in one of
++ the three makes a `Task[result] & Cancellable`. That is why the body above ends in
++ `relent(expensiveComputation())`. Any other body makes a plain `Task[result]`, which cannot
++ be canceled through its handle:
++
+
+@ 3 0 0 0405aa4ab4594c44085a3b4aea9e6de8
++ compile
++ errors show
++ ##
++ supervise(async(expensiveComputation()).cancel())
++ ```
++
++ An `await` is a cancellation point too, but what it gives is the value which was awaited. A
++ body which ends in one says so with `relent(task.await())`.
++
++ The type promises little. It shows that the body reaches a cancellation point once, and it
++ makes whoever wants to cancel a task choose where its body would stop. It cannot show that
++ the body reaches one often enough.
++
++ A body whose only cancellation point is its last line runs all the way there, however long
++ that takes. The `cancel` which was called on it does not return until then, and the value
++ which the body produced is discarded: to await the task raises an `Async.Error`, as it does
++ for any task which was canceled. One `relent()` is therefore not enough for a long
++ computation. A task can stop only at the moments when it is called, so it belongs inside the
++ loop, where every iteration reaches it:
++
++ ```scala fuel
+
+@ 2 0 0 127574127323047e13f66b00fa29c62b
++     relent()
++
+
+@ 0 3 0 14208b1aec1155cb17011a2e8b88b70d
++ A task which is canceled at the `relent()` in the loop never reaches the increment on the
++ next line. It does still wait out the pause first, because `sleep` cannot be interrupted,
++ which is the distinction that the next section is about. The last `relent()` is the one
++ which makes the task `Cancellable`. The loop's own are the ones which let it stop in time.
+
+@ 0 1 0 0c038dd58e16b6281a820dfbc1153155
++ waiting on. A wait which has taken too long is thereby abandoned, at a point which the code
+
+@ 0 1 0 078e8a2ee7b0d27b0e0a8321b402babe
++ passes before the task finishes. Only the wait is abandoned. The task is not canceled, and
++ runs on. It may be awaited again later.
+
+@ 0 1 0 0cc750512b58c935106a568acf85221d
+
+@ 0 2 0 14a24950c20bddb605443d638fc16576
++   an error, not a silent wait. That is what `panicProbate` is for.
+
+@ 0 4 0 0974a0f13662fc480aa5cc09483a66ac
++ A failure travels upward, but only as far as it is awaited. A task which fails delivers its
++ error to whoever awaits it, and its siblings run on in the meantime. If the error ends the
++ body of the scope, the probate settles the tasks which remain: under `cancelProbate` they are
++ canceled, so work which has become pointless stops, and under `awaitProbate` they are allowed
++ to finish.
+
+@ 2 0 0 15b6b8440eae0dab19a0f724bb608a02
++ Some work recurses deeply: compiling or evaluating a user's code is the usual case. The stack
++ of a thread is fixed when the thread is made, so such work needs a thread made with a larger
++ one. `threads.stackThreads` is a thread model which gives every task a platform thread of its
++ own with a stack of the size asked for. It takes that size, so it is bound and not imported:
++
++ ```scala fuel
++ run
++ ##
++ def depth(count: Int): Int = if count == 0 then 0 else 1 + depth(count - 1)
++
++ val deep =
++   given Threading = threads.stackThreads(512.mib)
++   supervise(async(depth(400000)).await())
++
++ Out.println(deep.show)
++ ```
++
++ #### A thread of its own
++
++ Some foreign state may be touched from one thread only: a compiler and its context are the
++ usual example. A `Lane` is one thread to which work is handed, and which does that work one
++ block at a time, in the order it was submitted. `submit` gives an ordinary `Task` of the
++ block's result, so it is awaited, cancelled and supervised like any other, whichever task
++ submitted it:
++
++ ```scala fuel
++ run
++ ##
++ val lane = Lane(t"compiler")
++
++ val names = supervise:
++   val first = lane.submit(() => Thread.currentThread.nn.getName.nn.tt)
++   val second = lane.submit(() => Thread.currentThread.nn.getName.nn.tt)
++   (first.await(), second.await())
++
++ lane.close()
++ Out.println(names(0))
++ Out.println((names(0) == names(1)).inspect)
++ ```
++
++ A lane can be given a stack size too, as `Lane(t"compiler", 512.mib)`. Its thread is a daemon,
++ so an open lane does not keep the program alive, and `close` ends it once the work already
++ submitted is done. A lane needs a real thread, so it is not for Scala.js.
++
+
+@ 0 44 0 0e1234f15302797f099d0ae5ccdfc239

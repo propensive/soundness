@@ -1,0 +1,77 @@
+jiku 2 language
+
+@ 0 1 0 0cbcf2c8ec681b8014add02dd2858f16
++ [DEFLATE](https://en.wikipedia.org/wiki/Deflate) e os seus envoltórios `gzip` e `zlib`,
+
+@ 0 1 0 17b29b7e3a916a4515a075367b3037bc
++ JVM, o DEFLATE e os seus envoltórios também são servidos pela zlib nativa da plataforma. Essa
+
+@ 0 1 0 198e5c71dc06efe91f0b1c05cdb0b326
++ Uma biblioteca de compressão costuma apresentar um codec que precisa de ser construído, alimentado e
+
+@ 0 1 0 06eed691678ccebb15b131573235136a
++ precisa de responder.
+
+@ 0 1 0 1c5d691bf092ee1e08887940cf94312b
++ as duas concordam byte a byte, e um valor comprimido de um modo é descomprimido do outro. Um
+
+@ 0 1 0 1df0fcc69d37ec4c11751d48808c6aff
++ que é [composabilidade](../../philosophy/composability.md) na sua forma mais literal.
+
+@ 0 1 0 16430b193aa4ad540fd365892b27c6c6
++ Tudo vem do pacote `soundness`. O último import permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 057d15581f82ae9a1437925c0ae15c9d
++ Os mesmos nomes aplicam-se a um stream, onde se tornam estágios de uma pipeline. Os dados são
+
+@ 0 1 0 1f0c357c298437d50db1c5fe56f1c434
++ Escrever um [ficheiro](filesystem.md) comprimido, e lê-lo de volta, é questão de colocar o
+
+@ 0 1 0 042ff1a5be6e3ba309ec5b6fa2a90fde
++ do ficheiro:
+
+@ 0 1 0 1cc04d16eaeadd261583b0ef953e5a03
++ row  `Gzip`  DEFLATE  um cabeçalho, carimbo de tempo e CRC  ficheiros `*.gz`, codificação de conteúdo HTTP
+
+@ 0 1 0 0747d1692f5c3adf1901ad55c4aa9d7a
++ row  `Xz`  LZMA2  o contentor `*.xz`, com uma verificação CRC-64  ficheiros `*.xz`
+
+@ 0 1 0 1e1089b68e572e0b0a238e8540a7ebc7
++ acrescenta o cabeçalho, o carimbo de tempo e o CRC que os ficheiros `*.gz` carregam. Esses são os
+
+@ 0 2 0 1970eaaf3c82ee2d00bb02458a3415b3
++ produzir qualquer saída. O descodificador precisa dele porque as referências para trás podem
++ alcançar toda a janela, e o codificador porque escolhe o seu enquadramento a partir do comprimento
+
+@ 0 1 0 1f44aeb1a5a12d6c1940c0c2004faba9
++ O Brotli também pode codificar um valor *em relação a* outro que o recetor já tem. Uma
+
+@ 0 2 0 0aa5249dc355bfb00c310146f3d9295f
++ carrega apenas os blocos do novo valor, e nenhum cabeçalho de stream, e as suas referências para
++ trás alcançam a base. Um sucessor que difere do seu predecessor por algumas edições custa,
+
+@ 0 1 0 05281052462224ff07251c52243977be
++ O recetor reconstrói a janela a partir da sua própria cópia da base, com `prefix`, e descodifica
+
+@ 0 2 0 1873f00c93d9e6e80a3b92be6d2628ee
++ comprimento máximo de um bloco não comprimido. Os seus valores predefinidos são `Brotli.Window` e `Brotli.Block`,
++ os maiores que o formato permite. Os dois lados precisam de usar os mesmos valores.
+
+@ 0 1 0 09a082cd02c5f8481a541bdbc03e2b44
++ `Xz` é o codec com a maior taxa de compressão. É LZMA2 dentro do contentor `*.xz`, com uma
+
+@ 0 1 0 0882736f9a188eb00f049e64d122b8ac
++ mesmo codec sem o enquadramento do contentor, e está para `Xz` assim como `Deflate` está para
+
+@ 0 1 0 0dc7ecd4267bf2dd190aa2462e618201
++ Ambos usam o preset 6 por omissão. Os presets de 0 a 3 favorecem a velocidade, e os de 4 a 9 a
+
+@ 0 2 0 0f1af6698bff3f491f6d8855a914e8ce
++ esta foi escrita a partir da especificação. O seu parâmetro `earlyChange` faz os dois lados
++ alargarem os seus códigos uma entrada de tabela mais cedo. Ele vem ativado por omissão, que é o que o
+
+@ 0 1 0 11d680b13a067d0e1954d94a54bf13f1
++ - Os [arquivos ZIP](archives.md) armazenam as suas entradas comprimidas, e os arquivos tar
+
+@ 0 1 0 11043a3e4af04e700cc4cc2763563400
++ - As camadas de imagens de [contentor](docker.md) são comprimidas, e endereçadas pelo seu

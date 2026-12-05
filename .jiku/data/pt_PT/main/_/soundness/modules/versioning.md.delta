@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 12e596afe57fb6fa03dfa9627aa08648
++ Uma versão criada a partir das suas partes, como `Semver(1, 4, 2)`, é verificada como o texto: um
+
+@ 0 1 0 09ecbd3fbdd6de960ee37f5e8e3c9f9d
++ Cada atributo nomeia o tipo do seu valor: `ImplementationVersion(v"1.4.2")` recebe uma `Semver`,

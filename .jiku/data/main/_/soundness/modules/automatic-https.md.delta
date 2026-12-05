@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 132ad6cba3aca39c1a2dec1c0d9b7144
++ A nonce which the authority does not recognize is not an error. The request is signed again

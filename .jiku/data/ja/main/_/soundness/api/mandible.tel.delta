@@ -1,0 +1,133 @@
+jiku 2 language
+
+@ 0 10 0 0b8da8d11482a64100fd984e0e980450
++     - `Classfile` は**バイトコード**のビューである。クラスのメソッドがそれぞれ `Bytecode` を持ち、それは型付きの `Bytecode.Opcode` にデコードされた `Bytecode.Instruction` のリストで、各命令は由来するソース行と、実行後のオペランドスタックのシミュレーションを持つ。端末では色付きの表として描画され、`disassemble` はクォートされたブロックをコンパイルして、そのバイトコードをそのまま読み戻す。
++     - `ClassSurface` は**宣言**のビューである。コンパイル済みの利用者がリンクする名前、記述子、アクセスフラグ、上位型、ジェネリックシグネチャを持ち、同じソースの二つのビルドの間で正当に異なりうるものは何も持たない。
++     - `ClasspathIndex` は、メモリ上に保持されたクラスの集合とクラスパスに対して、JVM の内部クラス名をその `ClassSurface` に解決し、クラスの上位型の閉包をたどる。
+
+@ 0 3 0 0ee08a845154d0ae0844b790cdac80c4
++     `Bytecode` を端末に描画するには、スコープ内に `BytecodePalette` が必要である。
++     これはソース参照、ソース行、スタックの輪郭の色を指定する `Palette` である。
++     デフォルトのパレットは提供されないので、プログラムが自分で定義する。
+
+@ 0 5 0 07ddced7231d40600949fa9125ffe28a
++       描画にはスコープ内の `BytecodePalette` が必要である。
++       `bytecode.teletype` はソース位置、オフセット、オペコード（`Opcode#cost` で色付け）、スタックの四列の表で、`bytecode.printable` がそれを出力する。
++       `#linearize` は、メソッドが行う静的呼び出しと実質的に静的な呼び出しを、上限のある深さまで呼び出し先のバイトコードへたどる。
++       ホットパスの命令列全体を一つのリストで見るにはこうする。
+
+@ 0 13 0 1b878b1ee98f0c2b124af179d5a8484e
++   entry .teletypeable   バイトコードを色付きの表として描画する：ソース行、オフセット、オペコード、スタック
++       `Teletypeable` の given で、`BytecodePalette` を必要とする。
++       命令ごとに一行で、命令が行を始める箇所ではソースファイルと行（パレットの `bytecode` と `sourceCode` の色）、下付き添字でのバイトオフセット、`Opcode#cost` で色付けされたオペコード、パレットの `outline` の色で輪郭を描いたシミュレート済みのスタックを示す。
++       表は 160 桁向けにレイアウトされる。
++   entry .printable   バイトコードのリストを `Printable` として出力する
++       `.teletypeable` の表を、出力先の端末向けに描画する。
++       `BytecodePalette` が必要である。
++   entry .stack   シミュレートされたオペランドスタック `List[Bytecode.Frame]` を一行で描画する
++       スタックのための `Teletypeable` の given で、`BytecodePalette` を必要とする。
++       フレームは底から順に示され、`┊` で区切られ、パレットの `outline` の色の `┃` で囲まれる。
++   entry .Frame   オペランドスタックの一つのスロット、または一つの検証型：プリミティブ、参照、配列
+
+@ 0 13 0 1cc34da723a254610d5bb2b33448ad80
++         `Bytecode#linearize` が返すリストの要素である。
++         `#depth` はメソッド自身の命令では `0` で、呼び出し先へたどる呼び出しごとに一つ増える。
++         `#source` は呼び出し先を `owner.method` として名指し、深さ `0` では空である。
++         `#instruction` は命令そのものである。
++         `List[Linearized]` は `BytecodePalette` があれば、インデントされたリストとして描画される。
++     entry .teletypeable   線形化されたリストを、深さ一段ごとに空白二つでインデントして描画する
++         `List[Bytecode.Linearized]` のための `Teletypeable` の given で、`BytecodePalette` を必要とする。
++         各行は深さに応じてインデントされ、パレットの `bytecode` の色で由来するメソッドが前に置かれ、その後にオペコードが続く。
++     entry #depth   命令が呼び出し何段分深いか。リストされたメソッド自身では `0`
++     entry #source   命令のインライン化元の `owner.method`。深さ `0` では空
++     entry #instruction   命令
++   entry .Opcode   すべての JVM 命令を、オペランドをデコードした列挙型のケースとして表す
+
+@ 0 29 0 18f2f9ecf9c755680d3f13141754a3ad
++         オペコードは `Showable` で、そのニーモニックとして表示される。
++         複合名の部分の間には `·` を、定数とスロットには下付き添字を使い（`a·load₀`、`i·const₋₁`、`dup²∕₁`）、その後にオペランドが続く。
++         また `Teletypeable` でもあり、ニーモニックを `#cost` で色付けし、オペランドをイタリックにする。
++         どちらの given もコンパニオンにある無名の given なので、常にスコープ内にある。
++         `Opcode` は `.apply` で JDK の命令モデルから読み込む。
++     entry .apply   `java.lang.classfile.Instruction` を `Opcode` にデコードする
++         `Opcode(instruction, labels)` は JDK の命令オブジェクトを、そのオペコードの列挙型のケースに対応付け、オペランドをデコードする。
++         `labels` はコードの `Label` をバイトオフセットに対応付けるので、分岐の `target` はオフセットになる。
++         ラベルがマップにない命令は `0` を得る。
++         デコーダーが認識しないオペコードはパニックになる。
++     entry #cost   命令の大まかな相対コスト。`0` から `3` まで
++         リストの色付けに使う粗い順位付けである。
++         `0` は定数、ロード、ストア、スタックの入れ替え、拡大変換。
++         `1` は算術、比較、条件分岐、静的呼び出しと special 呼び出し。
++         `2` は配列アクセス、フィールドアクセス、キャスト、無条件ジャンプ、リターン、仮想呼び出し。
++         `3` は switch、アロケーション、モニター、`athrow`、インターフェース呼び出しと動的呼び出しである。
++     entry #describe   命令が何をするかの一行の説明。知っているオペコードについてのみ
++         定数とプッシュの命令、予約されたオペコードを言葉で説明し（`push the int constant 1`）、残りには `unrecognized` を返す。
++     entry #highlight   命令の `#cost` の色。ティール（`0`）からクリムゾン（`3`）まで
++     entry #transform   命令前のスタックから求めた、この命令後のオペランドスタック
++         スタックのシミュレーションである。
++         命令が消費するものをポップし、生成するものをプッシュする。
++         `int` の結果には `Frame.I`、`new` のオブジェクトやクラス型のフィールドのロードには `Frame.L(name)`、命令が名指せない参照には `Frame.L(t"?")`、呼び出しにはメソッドの戻り値のフレーム（記述子からパースする）を使う。
++         スタックは先頭が上である。
++         空のスタックへの `Dup` は失敗する。
++         必要より短いスタックへの入れ替えは、スタックをそのままにする。
++   entry .Error   コンパイルされたクラスファイルを開けない、または読めないときに `disassemble` が発生させる
+
+@ 0 52 0 0b0368f959f131e6119b2e76bb61a65d
++     entry #kind   `Kind.Method` または `Kind.Field`
++     entry #name   コンパイル後のメンバー名
++     entry #descriptor   JVM の記述子：メソッドの `(params)result`、またはフィールドの型
++     entry #flags   `access_flags` のビットマスク
++     entry #signature   ジェネリックな `Signature` 属性。再コンパイルする利用者が必要とするものをイレイジャが失うので保持する
++     entry #exceptions   `Exceptions` 属性の内部名。ソート済み。フィールドでは `Nil`
++     entry #constant   `static final` フィールドの `ConstantValue`。`class:value` の形で、たとえば `java.lang.Integer:1`
++         定数のクラスは値と一緒に畳み込まれる。
++         `Integer` としての `1` と `String` としての `"1"` は、`toString` が一致しても異なる契約だからである。
++     entry #selector   クラス内でのメンバーのキー：名前と記述子に、メソッドなら `#`、フィールドなら `.` を前置したもの
++         シジルが同名のメソッドとフィールドを区別し、記述子がオーバーロードを区別するので、セレクターはクラスの一つのメンバーを識別する。
++     entry #public   `ACC_PUBLIC` が設定されているか
++     entry #protect   `ACC_PROTECTED` が設定されているか
++     entry #priv   `ACC_PRIVATE` が設定されているか
++     entry #static   `ACC_STATIC` が設定されているか
++     entry #finl   `ACC_FINAL` が設定されているか
++     entry #abstrakt   `ACC_ABSTRACT` が設定されているか
++     entry #bridge   `ACC_BRIDGE` が設定されているか：コンパイラが生成したブリッジメソッド
++     entry #synthetic   `ACC_SYNTHETIC` が設定されているか
++     entry #visible   メンバーが `public` か `protected` か：パッケージの外からリンクできるか
++     entry #inlinable   利用者のコンパイラが、このフィールドの値を自身の定数プールにすでにコピーしているかもしれないか
++         プリミティブ型または `String` 型の `static final` フィールドで、`#constant` を持つものでは真になる。
++         JLS の規則により、コンパイラはそのような定数を使用箇所ごとにインライン化する。
++         そのため値を変えてもリンケージは壊れないが、利用者が再コンパイルされるまで、その動作は変わる。
++         それ以外のフィールドの `ConstantValue` はインライン化されないので、属性の有無だけでは判定にならない。
++   entry .apply   クラスファイルのバイトをパースして `ClassSurface` にする
++       `ClassSurface(data)` はクラスファイルを `java.lang.classfile` で読み、リンケージの表面だけを保持する。
++       フィールドはシグネチャと定数とともに、メソッドはシグネチャと例外とともに読まれる。
++       メンバーは `Member#selector` で、インターフェースは名前でソートされる。
++       バイトは保持されない。
++   entry #name   クラスの内部名。`scala/Option`
++   entry #flags   クラスファイルが記録するとおりの、クラスの `access_flags` のビットマスク
++   entry #superclass   スーパークラスの内部名。`java/lang/Object` 自体なら `Unset`
++   entry #interfaces   直接実装するインターフェースの内部名。ソート済み
++   entry #signature   クラスのジェネリックな `Signature` 属性。あれば
++   entry #members   フィールドとメソッド。`Member#selector` でソート済み
++   entry #innerFlags   ネストしたクラスの場合に、`InnerClasses` 属性がこのクラスについて記録するフラグ
++       ネストしたクラス自身の `access_flags` は外側から見た姿を示し、そこでは `protected` のメンバークラスは public でも protected でもない。
++       本当のアクセス可能性は、それを囲むクラスの `InnerClasses` にあるそのクラスのエントリーにあり、これはそれを読み戻す。
++       トップレベルのクラスでは `Unset` である。
++   entry #interface   クラスがインターフェース（`ACC_INTERFACE`）か
++   entry #isFinal   クラスが final（`ACC_FINAL`）か
++   entry #synthetic   クラスがコンパイラの生成したもの（`ACC_SYNTHETIC`）か
++   entry #access   アクセス可能性を決めるフラグ：あれば `#innerFlags`、なければ `#flags`
++   entry #visible   `#access` のフラグによって、クラスが `public` か `protected` か
++   entry #supertypes   直接名指された上位型。スーパークラスが先で、次にインターフェース
++       JVM 自身の解決がたどる順序であり、`ClasspathIndex#closure` が継承したメンバーをキーにする順序でもある。
++   entry #member   与えられた `Member#selector` を持つメンバー。なければ `Unset`
+
+@ 0 7 0 0f223e2abf2e13d417d5e733343937c7
++ entry .BytecodePalette   バイトコードのリストの描画に使う色
++     sRGB の `Palette` で、すべてのパレットが持つ `background` と `foreground` に加えて三つの色を持つ。
++     `bytecode` はソースファイルの参照と、線形化された命令の由来するメソッドに使う。
++     `sourceCode` は行番号に使う。
++     `outline` はスタックの列の枠に使う。
++     `Bytecode`、`List[Bytecode.Frame]`、`List[Bytecode.Linearized]` を `Teletype` として描画するには、スコープ内に `BytecodePalette` がなければならない。
++     ライブラリはデフォルトを提供しないので、プログラムが定義する。
++     オペコードの色はパレットにはなく、コストに応じて `Bytecode.Opcode#highlight` から得られる。

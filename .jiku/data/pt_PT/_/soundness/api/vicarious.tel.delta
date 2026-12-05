@@ -1,0 +1,83 @@
+jiku 2 language
+
+@ 0 1 0 0b68fa73ecdc6fd8049443c2ab5f4b4a
++     _Vicarious_ trata a estrutura de uma case class — cada campo alcançável a partir dela, em
+
+@ 0 1 0 02423f9b7561bcfe00a14e4068b0aa0e
++     given de `Proxy` está no seu objeto companheiro, no âmbito implícito, de modo que nada é
+
+@ 0 3 0 1a661a93338938e110db8c743aa0c8f2
++     profundidade, na ordem de declaração. A função precisa de aceitar um campo de qualquer tipo,
++     de modo que só pode fazer com ele o que qualquer valor suporta. É necessária uma `ClassTag` para
++     o tipo do resultado, já que as entradas são guardadas num array.
+
+@ 0 2 0 09041928cde19aa018e8e4b943f867d7
++       `case` nomeia um caminho, como um padrão sobre o proxy, e dá o seu novo valor; cada caminho
++       que não casa mantém a sua entrada.
+
+@ 0 1 0 0a8fd4e4c3ae67e209a76659b751531f
++   entry #apply   a entrada num caminho, escrito como seleções sobre um proxy do tipo chave
+
+@ 0 1 0 052071d7e20475fc1d2df66a1b6c9b42
++       índice da sua entrada; `proxy ?=> proxy` é a entrada do valor inteiro, e um campo que o
+
+@ 0 3 0 067e77e6e56e94b11e067be7119d1a1c
++       `left.braid(right)(lambda)` não precisa casar nomes: catálogos sobre a mesma chave alinham-se
++       posição a posição. É necessária uma `ClassTag` para o tipo do resultado.
++   entry #tie   avalia um bloco com este catálogo e o proxy da sua chave no contexto, de modo que um caminho lê a sua entrada
+
+@ 0 1 0 1884ef6b97a6047a1291d85089b17a24
++       vários caminhos podem ser lidos numa só expressão.
+
+@ 0 1 0 1bac3f4423a897b00944928d5d69d3b8
++       Um `Proxy[Key, Value, Ordinal]` fica num caminho de `Key`: `Ordinal` é o índice desse
+
+@ 0 1 0 0c7b4339f6ca571a0c2d073ee6bd15de
++       execução. Selecionar um campo num proxy (`proxy.opponent.name`) é uma macro
+
+@ 0 2 0 08aa9f546c5f1908027f0c63669b74e4
++       O proxy raiz de um tipo chave é `.derived`, no âmbito implícito; `Catalog#apply` e
++       `Catalog#tie` fornecem-no, e `specifically` fornece um como `root`. Um proxy é usado de três
+
+@ 0 2 0 114e3e1e9bddf7231bdb6550e1f5a38d
++       contexto (`#apply`) e como um extrator num padrão (`#unapply`), que é como
++       `specifically` e `.brush` nomeiam caminhos nos seus `case`s. Um `Proxy` é `Findable`.
+
+@ 0 2 0 1783cae971f2f8310ac412ef36cb29d3
++   entry .derived   o proxy raiz de um tipo chave, refinado com os proxies dos seus campos para que as seleções passem na verificação de tipos
++       Uma macro `transparent inline given`, no âmbito implícito: o seu tipo é `Proxy[Key, Value, 0]`
+
+@ 0 1 0 147d25f0581cc8dc08c1d1e763d5ce6c
++   entry #id   o índice do caminho deste proxy na estrutura achatada do seu tipo chave, sendo a raiz `0`
+
+@ 0 1 0 09554fb0d0dcc01f061ce3175d5e8691
++       `Key is Specific over Typeclass` regista exceções a uma derivação genérica: para alguns
+
+@ 0 1 0 11e70f4f4682affd0a01e76b31f47a68
++       tipo do campo resolveria. Um given no âmbito muda todos os campos de um tipo de uma vez; um
+
+@ 0 1 0 176cc4155b9258cf06bed1cb09f63caa
++       os seus `case`s da árvore enquanto o código compila; a própria função nunca é executada.
+
+@ 0 2 0 1f2a56a0590905960dd2dd2d147905a1
++   entry #instances   cada caminho pontuado sobrescrito (`"opponent.name"`), com a sua instância, com o tipo apagado
++       A derivação lê uma instância deste mapa e dá-lhe de novo o tipo do campo que visita.
+
+@ 0 1 0 0929f9ba94ce0e60131b22b4290e6cb0
++     o padrão de proxy dá o caminho, e a instância precisa de ser uma `Typeclass` para o tipo nesse
+
+@ 0 2 0 1df3b07abd11bc880b3bb6268c4b165d
++     Um caminho que termina numa coleção recebe uma instância para a coleção, de modo que
++     derivá-la de novo ali, sob um given local, recodifica os seus elementos nesse único lugar:
+
+@ 0 1 0 0cccdaad89fe596e09797da29bc25225
++ entry .root   o proxy raiz dentro dos casos de `specifically`, a partir do qual cada caminho é selecionado
+
+@ 0 1 0 068fb612aad3ece30cc2f358cd86d840
++       inserem-nas. Os auxiliares de caminho achatam os campos de uma case class em profundidade,
+
+@ 0 1 0 098bd9d2105b01f30a654bf09b240aeb
++   entry .paths   cada caminho achatado de um produto, com o caminho raiz `""` primeiro
+
+@ 0 1 0 11bef264dd2c275e0fa1557b90a5abeb
++   entry .dereference   resolve uma seleção de campo num proxy no proxy do caminho estendido

@@ -1,0 +1,58 @@
+jiku 2 language
+
+@ 0 6 0 0e2d0338413ecc681a6ecde38b6f0f24
++ entry .txt   `txt"…"` 補間子：ソースで折り返した行を一つにまとめた `Text`
++     `t"…"` と同じだが、ソースの複数行にわたって書いたリテラルの空白が正規化される。空白の連続（一つの改行とその後のインデントを含む）はすべて一つの空白になり、空行、すなわち二つの改行は一つの `\n` になる。そのため、ソースの読み手のために折り返した段落は出力の読み手のために折り返しが解かれ、空行は段落を区切る。
+
+@ 0 2 0 1d4a75facd04359911baa100a2b5c9e2
++     埋め込みは `t"…"` と同じく `Showable` を通じて描画され、テキストの残りとともに正規化される。
+
+@ 0 2 0 15c577c6a5fd7c4905bcf6be36a32d14
++ entry .utf16   バイトオーダーマークに従って、`Data` を UTF-16 のテキストとしてデコードする
++     `bytes.utf16` は、マークがなければバイトをビッグエンディアンとして読む。
+
+@ 0 4 0 1c1ffdcb7ef9ea1a0c349024f2a802ab
++ entry .pascal   パスカルケースでつなげた単語：それぞれ先頭を大文字にし、区切りなし
++     要素が `Char` であるテキスト型の任意の `Traversable` に対する拡張である。`List(t"one", t"two").pascal` は `t"OneTwo"` である。
++     各単語は小文字にしてから先頭を大文字にするので、`List(t"ONE", t"two").pascal` も `t"OneTwo"` である。
+
+@ 0 2 0 1dbfa2c0f3f6c16018eda046c6c63d56
++ entry .punycode   ASCII（Punycode）形式の国際化ドメイン名
++     `t"www.äpfel.com".punycode` は、`java.net.IDN` を通じて `t"www.xn--pfel-koa.com"` となる。
+
+@ 0 6 0 1e70b99a2d1ef4cf0fa7c48cdbd51675
++ entry .proximity   スコープの `Proximity` の測度による、二つの `Text` の間の距離
++     `t"Hello world".proximity(t"Hello orld")` は、`proximities.levenshteinProximity`（と `caseSensitivity.caseSensitive`）の下で `1` である。結果の型は測度の `Operand` であり、Levenshtein と接頭辞の測度では `Int`、Jaro、Jaro–Winkler、正規化 Levenshtein では `Double` である。
++     `Proximity` と `CaseSensitivity` の両方を名前でインポートしなければならない。
+
+@ 0 5 0 1cdce734ddd4e7bf172cdec9597dee3e
++       `Proximity by operand` はメソッドを一つ、`#distance(left, right)` を持ち、その結果の型は `#Operand` である。編集や一致する文字の数なら `Int`、正規化されたスコアなら `Double` である。
++       既定はない。測度は `proximities` パッケージから名前でインポートし、どの測度も二つの文字が同じかどうかを決めるためにスコープの `CaseSensitivity` を参照するので、それもインポートする。
+
+@ 0 23 0 0f658887098539e00508808fb6b39924
++       Levenshtein と接頭辞の距離は `Int` で、ゼロは同一を意味する。Jaro、Jaro–Winkler、正規化 Levenshtein の測度は `Double` である。
++       Jaro と Jaro–Winkler は*類似度*（一が同一を意味する）であり、正規化 Levenshtein は*距離*（ゼロが同一を意味する）である。値が最小のケースを選ぶ `fuzzy` は距離を期待する。
++   entry .levenshteinProximity   Levenshtein の編集距離。一文字の挿入、削除、置換
++       `t"kitten".proximity(t"sitting")` は `3` である。
++       テキストと空のテキストの間の距離は、そのテキストの長さである。
++       真の距離関数（`Triangulable = true`）なので、`Lexicon` はこれの上に構築される。
++       二行の整数で計算するので、メモリーは短いほうのテキストに対して線形である。
++   entry .normalizedLevenshteinProximity   Levenshtein 距離を長いほうのテキストの長さで割ったもの。`0.0` から `1.0` まで
++       同一のテキストでは `0.0`、共通点のないテキストでは `1.0`、二つの空のテキストでは `0.0` である。
++       その閾値はテキストの長さに依存しないので、`fuzzy` とともに通常使われる測度である。
++   entry .jaroProximity   Jaro 類似度。ウィンドウ内で一致する文字から、転置を差し引いたもの
++       同一のテキストでは `1.0`、互いに長いほうの長さの半分以内に共通の文字を持たないテキストでは `0.0` である。
++       距離ではなく類似度である。
++   entry .jaroWinklerProximity   最大四文字までの共通の接頭辞で強化した Jaro 類似度
++       Jaro に、共通の接頭辞の長さ（最大四）の十分の一と、Jaro が `1.0` に足りない分との積を加えたものである。綴りの誤りがしばしばそうであるように、同じように始まるテキストを優遇する。
++   entry .prefixProximity   二つのテキストの共通の接頭辞の長さ
++       `t"interview".proximity(t"internal")` は `5` である。
++       数が大きいほど*より*似ていることを意味する。これは `fuzzy` のための距離ではなく、`jaroWinklerProximity` の構成要素である。
+
+@ 0 3 0 1d65287266df1ebc05c70198068bbe05
++     細分化は示したとおりに括弧で囲まなければならない。そうしないと、波括弧が given の本体としてパースされる。
++     反転は型の `Builder` を通じて結果を要素ごとに組み立てるので、スタイル付きのテキストはスタイルを保つ。
+
+@ 0 3 0 121340b2cc18548c0c13880318cdb123
++       デコードでは、大文字に戻す前に、スネークケースの given と同様に `_` を単語の境界として扱う。
++   entry .pascalCaseIdentifiable   `VeryLoud` ↔ `VeryLoud`：宣言どおりのケース名

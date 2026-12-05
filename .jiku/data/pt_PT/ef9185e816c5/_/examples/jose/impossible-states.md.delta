@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 1d68a1ad5472ca061b4e8ed4eeeffca0
++ nenhum método que dê o payload sem uma chave, então um código que se esquece de verificar a

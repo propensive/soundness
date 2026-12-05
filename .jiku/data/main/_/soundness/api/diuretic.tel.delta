@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0221d797a3cf405b0b9d1878d99c2a23
++       Instantiation is `Paths.get`, which normalizes redundant separators, so `/tmp//example`
+
+@ 0 1 0 04e8a5ba0fb0647d1211b6a9b6272d4c
++       not normalized beyond what `Paths.get` did, and no symbolic links are followed.

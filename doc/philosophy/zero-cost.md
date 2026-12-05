@@ -50,7 +50,7 @@ into the bytecode.
 ## The claim is tested, not asserted
 
 A performance claim that is only stated tends to stop being true — an inline annotation
-removed, a typeclass method that no longer specialises, and the guarantee is quietly
+removed, a typeclass method that no longer specializes, and the guarantee is quietly
 gone while the documentation still promises it.
 
 So the test suite reads the compiled bytecode and fails if the guarantee has lapsed. It

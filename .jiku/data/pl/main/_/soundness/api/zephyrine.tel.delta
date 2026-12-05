@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 10 0 07cd36ae4090a1d30c537433a8be01c4
++         Szybki parser nie czyta każdego elementu przez kursor: trzyma własną kopię referencji
++         do bufora (`cells`, prawdziwe `byte[]` albo `char[]`), pozycji odczytu (`pos`) i końca
++         zapisu (`bufEnd`) w zwykłych polach, które JIT trzyma w rejestrach, i synchronizuje się
++         z kursorem tylko w punktach napełnienia, znacznika, wycinka i błędu. `Snapshot[medium,
++         operand]` to ten protokół w postaci traitu inline: jego ciało jest kopiowane do każdego
++         parsera z podstawionym `operand`, więc `Snapshot[Data, Byte]` daje pole `byte[]`, a
++         `Snapshot[Text, Char]` pole `char[]` – specjalizacja, której zwykły trait nie potrafi
++         wyrazić. Parser jest odbiorcą (`this` to parser), nie wymaga żadnej flagi języka, a
++         kursor jest trzymany jako neutralny `AnyRef` (`cursor0`) z akcesorem widoku na
++         wyłączność, więc parser z puli może przekierować go przy każdym resecie.
+
+@ 0 3 0 1a8021e5b5ee267a089d6ff7450b62d9
++   entry #rebuild   jak `hold`, pożyczając ponadto dwa puste przytrzymania na to, co blok przechowuje, gdy tworzy bajty wartości od nowa
++       Obok pliku oba są plikami, które są usuwane, gdy blok się kończy; dla wszystkiego
++       innego znajdują się na stercie.
+
+@ 0 30 0 0d78aef42f772c3d1cec4aaf08457fa2
++         Nieprzezroczysty `Long` pakujący dwa `Int`, więc krok niczego nie alokuje:
++         `Duct.Progress(consumed, produced)` ją buduje, a `consumed` i `produced` ją odczytują.
++     entry .apply   postęp o `consumed` elementach wejściowych i `produced` elementach wyjściowych
++     entry .consumed   ile elementów wejściowych skonsumował krok
++     entry .produced   ile elementów wyjściowych wyprodukował krok
++   entry .feed   prowadzi kanał przez całą wartość, jak gdyby była jedynym regionem strumienia
++       `Duct.feed(value, duct)` wykonuje `step` na pamięci wartości (bezpośrednio na jej
++       pamięci bazowej, gdy nośnik ją udostępnia, a w przeciwnym razie na jednej kopii), aż
++       wejście zostanie skonsumowane, gromadząc wyjście w budowniczym nośnika, a następnie
++       wywołuje `flush` i `close` – to odpowiednik `stream.viaDuct(duct)` dla całej wartości,
++       bez endpointu, rozliczania kredytu i cyklu `refill`. Wymaga `Buffering`, dla okna
++       wyjściowego. W ten sposób `compress[Gzip]` i `encode[Base64]` wykonują jądro
++       strumieniowe na wartości, którą ma się w ręku.
++   entry #input   instancja `Addressable` nośnika operandu
++   entry #output   instancja `Addressable` nośnika wyniku
++   entry #Transport   typ żądania z dołu potoku
++   entry #Upstream   typ żądania przedstawianego w górę potoku
++   entry #regulation   `Regulation` typu żądania z dołu potoku
++   entry #translate   przelicza żądanie z dołu potoku na żądanie, które ten kanał przedstawia w górę
++   entry #quantum   minimalna przestrzeń wyjściowa, której `step` potrzebuje, aby zagwarantować postęp; domyślnie `1`
++       `2` dla kanału, którego najmniejszy atom wyjściowy ma dwa elementy (koder szesnastkowy,
++       dekoder UTF-8 emitujący parę surogatów).
++   entry #sizing   okno wyjściowe, które sterownik strumieniowy przydziela temu kanałowi; domyślnie blok przejściowy
++       Kanał, którego jądro płaci duży stały koszt za wywołanie (przejście przez JNI) i
++       rozszerza swoje wejście (dekompresja), nadpisuje to blokiem transferu, tak aby stały
++       koszt rozłożył się na szesnaście razy więcej wyjścia.
++   entry #step   przekształca zakres do odczytu regionu źródłowego w przestrzeń do zapisu docelowego `Slate`
++   entry #flush   emituje stan końcowy po zakończeniu strumienia źródłowego; wywoływane wielokrotnie, aż zwróci `0`
++       Domyślnie zwraca `0`. Kanał, który może zatrzymać niedostarczone wyjście przekraczające
++       jeden krok (dekompresor), musi je nadpisać: pierwsze `0` jest traktowane jako koniec
++       strumienia.
++   entry #close   zwalnia zasoby kanału, gdy potok już go nie potrzebuje

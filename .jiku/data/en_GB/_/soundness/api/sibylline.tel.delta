@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 147843728fe8b1f1176ce1f0ff97fc4b
++         provider's reason), was cancelled (`Provider("canceled")`), expired
+
+@ 0 1 0 1c2ec2483895d3e30c0db6129176feeb
++   entry .Error   raised when a model request fails: unreachable, unauthorised, rate-limited, malformed, …
+
+@ 0 1 0 13704c0f765e8ba1072ba14ebd628e02
++       entry #canceled   requests cancelled before they ran
+
+@ 0 1 0 18b46fc443bc2fd40222cdb9cd6c2088
++         for one which errored, was cancelled, expired, or whose answer did not match the

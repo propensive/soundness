@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 2 0 12c82572bbaa1aaf1334581fd0d9f64e
++ Um *catálogo* contém um valor para cada campo de um tipo. Isso significa não apenas os seus campos
++ imediatos, mas cada campo que pode ser alcançado por meio deles, e o próprio valor inteiro. Cada
+
+@ 0 1 0 1d6da9f8a9d2afce1281c3621d140eca
++ mesmo tipo combinam-se entrada a entrada.
+
+@ 0 1 0 13431f990e7227e21e40e9285ac33139
++ no seu fim, e os [registos](records.md), cujos campos vêm de um schema externo ao programa. Um
+
+@ 0 2 0 14add18f932520e601eaf91461ea1193
++ resposta habitual, e tem duas fraquezas. Dois campos com o mesmo nome, em profundidades diferentes,
++ como o `name` de um `hero` e o de um `villain`, colidem, então a chave precisa de se tornar um caminho. E
+
+@ 0 2 0 0bf88d547eda034413b6b4c0115bd6b1
++ Um catálogo toma o tipo como a autoridade sobre quais campos existem. As suas entradas são dispostas a
++ partir da estrutura do tipo em [tempo de compilação]. Uma consulta nomeia a sua entrada por meio de um
+
+@ 0 1 0 16430b193aa4ad540fd365892b27c6c6
++ Tudo vem do pacote `soundness`. O último import permite que os exemplos imprimam os seus resultados:
+
+@ 0 2 0 06f86fd06e28bd980d87650627c7ea3b
++ `catalog` recebe um valor e uma função polimórfica. Ele aplica a função ao valor, e a cada campo
++ dentro dele, em profundidade. A função precisa de aceitar um campo de qualquer tipo, então o que ela
+
+@ 0 1 0 0a0acfc7701d3e050a19393df593a6fd
++ campos, na ordem em que são declarados, cada um seguido dos seus próprios campos.
+
+@ 0 1 0 10173da64e98cc7717413d12e35bac01
++ verifica cada caminho usado para ler um deles.
+
+@ 0 1 0 1e1d0a4ff9fadc361771394593a8b1a7
++ para o tipo da chave do catálogo, e o acessor só precisa de navegar por ele.
+
+@ 0 1 0 081e90c77f147e6718225c34c0f913b5
++ valores. O compilador garante que os catálogos partilham uma chave, de modo que as suas entradas se
+
+@ 0 1 0 0aab77ef11b3eeba0ba0d23f2ef97a7b
++ instância derivada consulta-o ao visitar cada campo, de modo que o comportamento de um campo pode
+
+@ 0 1 0 068388ed10ce835915a71c1e7745f4ad
++ Cada caso nomeia um caminho por meio de `root`. O seu valor precisa de ser uma instância para o tipo
+
+@ 0 1 0 057b692dbfa186970456df213d07213c
++ para caminhos, e [JSON](json.md#overriding-one-fields-encoder) mostra-o a substituir o codificador
+
+@ 0 1 0 0371756eec81b9fd00722f56f4a086b3
++ - [Internacionalização](internationalization.md) guarda as suas traduções num catálogo.

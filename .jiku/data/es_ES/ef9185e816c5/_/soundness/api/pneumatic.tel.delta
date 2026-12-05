@@ -1,0 +1,85 @@
+jiku 2 language
+
+@ 0 3 0 1d35a1bffe7c2dd41c5cecfc7292df04
++     Una entrada que no está en su formato, que está corrupta o que está truncada la lanzan los
++     decodificadores como un `Compression.Error`, a través de la `Tactic` del ámbito en el que se
++     creó el descompresor. Su motivo es `Corrupt`, con un detalle, `Truncated` o `Unsupported`.
+
+@ 0 26 0 07a0284ae314e7ab0e7304a95e90048f
++   entry #Self   el formato al que sirve esta instancia, un subtipo de `Compressor`
++   entry #compress   una cadena perezosa de fragmentos, comprimida fragmento a fragmento
++       `compression.compress(chain)` es lo que llama `chain.compress[format]`. La implementación
++       por defecto adapta la cadena a un flujo, la hace pasar por `#compressor` y produce un
++       fragmento de salida por cada recarga del conducto; el resultado es una `Chain[Data]`
++       perezosa, así que no se comprime nada hasta que se consume. Las fronteras entre fragmentos
++       de la salida no guardan ninguna relación con las de la entrada.
++   entry #decompress   una cadena perezosa de fragmentos comprimidos, descomprimida fragmento a fragmento
++       `compression.decompress(chain)` es lo que llama `chain.decompress[format]`, mediante
++       `#decompressor`. La entrada puede dividirse en cualquier frontera de byte: la etapa recompone
++       una cabecera gzip o una cabecera de fragmento LZMA2 suministrada byte a byte. Una entrada
++       corrupta lanza `Compression.Error` cuando se fuerza la cadena, no cuando se construye, así que
++       la táctica debe seguir en el ámbito en ese momento.
++   entry #compressor   una etapa `Duct[Data, Data]` compresora nueva, para una canalización en flujo
++       La factoría que usan `stream.compress[format]` y `data.compress[format]`. Toma un
++       `Buffering` y devuelve un conducto cuyos `Transport` y `Upstream` son ambos `Credit`: la
++       demanda pasa sin cambios, ya que la tasa de compresión no puede conocerse de antemano, y el
++       búfer acotado del propio conducto absorbe la expansión. Cada llamada crea un conducto nuevo
++       con su propio estado, de modo que un conducto nunca se comparte entre dos flujos.
++   entry #decompressor   una etapa `Duct[Data, Data]` descompresora nueva, para una canalización en flujo
++       La factoría que usan `stream.decompress[format]` y `data.decompress[format]`, y que toma un
++       `Buffering`. La familia DEFLATE se detiene al final de su flujo y consume el tráiler gzip sin
++       verificarlo; `Xz` verifica la comprobación CRC-32, CRC-64 o SHA-256 de cada bloque, y un flujo
++       truncado es un error. Toma también una `Tactic[Compression.Error]`, que el conducto conserva y
++       a través de la cual lanza; un flujo gzip, zlib o deflate que termina antes de tiempo también
++       es un error.
+
+@ 0 6 0 1bb955c7b37df5050d5c513d78a35350
++       Las formas interoperan: lo que `compress` produjo entero se descomprime mediante un flujo, y
++       al revés. Una entrada que no está en el formato indicado, que está corrupta o que está
++       truncada lanza un `Compression.Error` a través de la `Tactic` del ámbito —cuando la forma
++       `Data` retorna, o cuando se fuerza la cadena o el flujo— cuyo motivo dice cuál de ellas es.
++       `Lzma2` en bruto no lleva el tamaño del diccionario, así que `decompress[Lzma2]` supone el
++       diccionario de 8 MiB del preajuste 6; `Lzma2.decompress(chain, dictSize)` acepta otro.
+
+@ 0 4 0 1169142a64854653148118af1d68d584
++       El compresor tiene un único nivel de compresión, el 6 por defecto de zlib: no hay ningún
++       parámetro para elegir otro. En la JVM el flujo lo produce `java.util.zip`; en las demás
++       plataformas, el port en Scala puro de `pneumatic.core`, con una salida idéntica byte a byte.
++       Un flujo corrupto lanza `Compression.Error` al leerse.
+
+@ 0 2 0 0d04c95d0388b34e0a8751e78ba98789
++       Un flujo que termina antes de que sus datos estén completos lanza `Compression.Error` con el
++       motivo `Truncated`.
+
+@ 0 4 0 1dc0a05c3bcccfdb17e6bcac3559b369
++ entry .gunzip   `data.gunzip`: un valor gzip completo descomprimido, en una sola llamada
++     Una extensión sobre `Data` que descomprime un valor `Gzip` entero y devuelve los bytes
++     originales como un solo `Data`; `data.decompress[Gzip]` es la misma transformación a través del
++     conducto. Una entrada que no es gzip lanza `Compression.Error` a través de la `Tactic` del
++     ámbito.
+
+@ 0 5 0 1743ed2e6b4b38750d397e18ab68a843
++       `Lzma2` es el mismo códec sin el entramado del contenedor, y es a `Xz` lo que `Deflate` es a
++       `Gzip`. Una entrada corrupta lanza `Compression.Error`: su motivo es `Corrupt` para algo que
++       no es `.xz` en absoluto o cuya comprobación no coincide, y `Truncated` para un flujo que
++       termina antes de tiempo. Un flujo que usa un filtro distinto de LZMA2 (los filtros de salto
++       BCJ, delta) tiene el motivo `Unsupported`.
+
+@ 0 7 0 0f850033f242e92411d19b9e0967eebd
++       Lo que el contenedor habría registrado, quien llama debe saberlo: un flujo LZMA2 en bruto no
++       dice con qué tamaño de diccionario se codificó, así que `decompress[Lzma2]` supone el
++       diccionario de `.DefaultPreset` (8 MiB), y un flujo codificado con otro preajuste mediante
++       `.compress` o `.compressor` se decodifica con `.decompress` o `.decompressor` indicando el
++       tamaño de diccionario que usó ese preajuste: 256 KiB, 1 MiB, 2 MiB, 4 MiB, 4 MiB, 8 MiB, 8
++       MiB, 16 MiB, 32 MiB y 64 MiB para los preajustes 0 a 9. Un tamaño demasiado pequeño para las
++       referencias hacia atrás del flujo falla como corrupto, con el detalle _invalid match
++       distance_.
+
+@ 0 3 0 171f9fd954375c1c07fbc760675cd947
++       A diferencia de `Xz`, el codificador en bruto almacena en el búfer toda su entrada antes de
++       codificar, ya que no hay ningún entramado de bloques con el que segmentarla; el decodificador
++       es incremental y no retiene más que la carga útil comprimida de un fragmento. Una entrada
++       corrupta lanza `Compression.Error`.
+
+@ 0 1 0 1886493538fd81100d927bd3af19de3b
++       Una entrada corrupta lanza `Compression.Error`.

@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 102b82c29a4c67a50e400f550ead1cac
++     Kompilator traktuje adnotację w ten sposób tylko z opcją `-Zdiagnostic-givens`, więc
++     program, który ma given catch-all w zasięgu, jak każdy program importujący `soundness.*`,
++     musi być kompilowany z tą opcją. Bez niej given catch-all jest zwykłym kandydatem. W ciele
++     metody `inline`, gdzie nie jest rozwijany, zostaje wtedy wybrany zamiast givena z obiektu
++     towarzyszącego, a wynik wyszukiwania ma typ `Nothing`: operator taki jak `*` zawodzi tam z
++     komunikatem `Nothing#Result is not defined in inferred type`.

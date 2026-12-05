@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 2 0 17101f3aaf49a8561c8f8236b6f38ee9
++ API, em nome de um utilizador ou em nome próprio. O cliente obtém um token de acesso do servidor de
++ autorização da API e apresenta-o a cada pedido.
+
+@ 0 1 0 08fb15ac034cc5e20eaac45a3505cfaa
++ Um token é mais que uma string. Ele concede âmbitos específicos, expira e pode vir acompanhado de
+
+@ 0 2 0 165d5fdef6df02801511088409a18eda
++ [pedidos HTTP](http-client.md#what-a-request-needs-in-scope), então os imports de que eles
++ precisam estão no âmbito:
+
+@ 0 1 0 00fc69ee192d395e12a6f597c2d7ce3c
++ Os exemplos desta página contactam um servidor de autorização, então são compilados, mas não
+
+@ 0 1 0 0a8843cbdad907681e5fff83b0a6004c
++ row  `clientCredentials`  credenciais do cliente (RFC 6749 §4.4)  a autorização do próprio cliente, para os âmbitos nomeados
+
+@ 0 2 0 06e7ddf2e27a58d311fad25cfe7eb3f1
++ row  `authorizationUrl`  código de autorização, primeiro passo (RFC 6749 §4.1.1)  a URL para a qual o utilizador é enviado
++ row  `exchangeCode`  código de autorização, segundo passo (RFC 6749 §4.1.3)  a autorização, para o código que o utilizador traz de volta
+
+@ 0 1 0 0f60cf97c3a172791d96f52d96d08904
++ `key` é o próprio token de acesso. `grants` diz se o token cobre os âmbitos nomeados, e
+
+@ 0 2 0 079764750ca975a513b0f083b103efb8
++ Uma aplicação que age por um utilizador usa o fluxo de código de autorização, que tem dois passos.
++ `authorizationUrl` constrói a URL para a qual o utilizador é enviado. Ela tem os âmbitos, um
+
+@ 0 1 0 096372616c7c257413910e9e9578f33d
++ código que o utilizador traz de volta:
+
+@ 0 1 0 19f9ed8b8f92dda90f468ef82142f5ce
++ O segredo aqui é `Unset`, já que um cliente que usa PKCE não precisa de ter um.
+
+@ 0 1 0 0bf9c028bdf74aa60a2347ef25d463b8
++ pelo nome, e apresenta-a como o esquema determina:
+
+@ 0 1 0 0abc242727b92a8e0c8ef66fa81d01eb
++ ### Numa aplicação web
+
+@ 0 2 0 0ebb777643f37c0e0d1f338183592c3e
++ Para uma aplicação que age pelos seus utilizadores, o módulo `orthodoxy.server` envolve um handler de
++ pedidos no fluxo de código de autorização:
+
+@ 0 1 0 13d88f46206d64031bcca6415c72db7d
++ row  `issuer.require(scope) { … }`  envia ao emissor um utilizador que ainda não autorizou a aplicação e, caso contrário, executa o handler com uma `Authorization of scope` no âmbito
+
+@ 0 1 0 1fbe719ff24c91dc0287e3c8953c42dc
++ - [Cliente HTTP](http-client.md) faz os pedidos que um token autoriza.

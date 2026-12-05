@@ -1,0 +1,116 @@
+jiku 2 language
+
+@ 0 9 0 1c1b7faf821b0ac10f5f16a25f6638f2
++ detail
++     _Savagery_ construit du SVG à partir de valeurs plutôt que de chaînes. Un document SVG est du
++     XML rempli de petits langages — l'attribut `d` d'un tracé est un programme de coordonnées,
++     `transform` un pipeline de fonctions, les couleurs et les longueurs ont leurs propres syntaxes
++     — et un programme qui les concatène doit tous les réussir à la fois. Ici, un `Point` est une
++     position et un `Delta` un déplacement, deux types distincts munis de l'arithmétique
++     vectorielle qui les relie ; un tracé est un `Svg.Outline` qui s'allonge par étapes nommées ;
++     une transformation est une valeur `Transform` enregistrée sur la figure, et non appliquée à
++     ses coordonnées ; et chaque petit langage est rendu par le type qui le comprend, sous la forme
++     `in[Xml]` ou `encode`.
+
+@ 0 7 0 1e25638d20165bda1bc4a8cd19fdb8ff
++     L'analyse va dans l'autre sens : `text.read[Svg]` et `text.load[Svg]` (ou `data.load[Svg]`)
++     relisent un texte SVG en figures typées, en levant `Svg.Error` pour une racine qui n'est pas
++     `<svg>`, des données de tracé mal formées, une couleur, une longueur ou une viewBox mal
++     formée, ou une largeur et une hauteur dans des unités différentes. Aucun `XmlSchema` n'est
++     nécessaire : le XML sous-jacent est analysé selon le schéma libre, puisque le vocabulaire de
++     SVG est validé par les types de figures. Le `svgConstruable` du package `construables` est le
++     given, importé par son nom, qui permet de construire un `Svg` à partir d'un type de média
++     `image/svg+xml`.
+
+@ 0 10 0 1c79e4c325d697dc1d656f522ffb718e
++           column  Cas
++           column  Code
++           column  Message
++           column  Remarque
++           row  `NotAnSvg(label)`  1  _the root element was `<label>` instead of `<svg>`_  aussi lorsqu'il n'y avait aucun `<svg>` parmi les nœuds d'un fragment
++           row  `MalformedPathData(data)`  2  _the path data `data` could not be parsed_  un attribut `d` avec une commande inconnue, ou un non-nombre là où un nombre était attendu
++           row  `MalformedColor(color)`  3  _the color `color` could not be parsed_  une `stop-color` qui n'est ni `#rgb`, ni `#rrggbb`, ni `rgb(r, g, b)`, ni l'une des couleurs nommées red, green, blue, black, white, yellow, cyan et magenta
++           row  `MalformedLength(length)`  4  _the length `length` is not a number with a unit_  une `width` ou une `height` de la racine ; l'unité est facultative
++           row  `MismatchedUnits(width, height)`  5  _the width `width` and height `height` have different units_
++           row  `MalformedViewBox(viewBox)`  6  _the viewBox `viewBox` is not four numbers_
+
+@ 0 10 0 01d185e608e3b54f0c68c088935bdbae
++     detail
++         Généralement pas appelé directement ; `read[Svg]` et `load[Svg]` passent par lui. Ses
++         méthodes publiques prennent une valeur `Xml` déjà analysée, ce qui est utile lorsque le
++         SVG est un élément d'un document plus grand. Les données de tracé prennent en charge les
++         commandes `M`, `L`, `H`, `V`, `C`, `Q` et `Z` dans les deux casses, avec une ligne
++         implicite après un déplacement ; `H` et `V`, dans l'une ou l'autre casse, deviennent des
++         `Stroke.Draw` relatifs, puisqu'il n'existe pas de trait absolu uniquement horizontal ou
++         uniquement vertical, ce qui entraîne une perte pour les formes absolues. Les listes de
++         transformations reconnaissent `translate`, `scale`, `rotate`, `skewX`, `skewY` et
++         `matrix`, en ignorant les fonctions inconnues ; un `style` en ligne est découpé en
++         déclarations `name: value` ; un attribut `points` prend des paires séparées par des
++         espaces ou des virgules.
+
+@ 0 2 0 11769ac69fdf0ab904fb7b08a5510035
++       detail
++           Lève `Svg.Error` pour une longueur mal formée, des unités incompatibles, une viewBox mal
++           formée, des données de tracé mal formées ou une couleur de dégradé mal formée.
+
+@ 0 3 0 15774712ab24ed5f0b30391b5d234b51
++     detail
++         `Svg.LinearGradient(id, stops*)`, où chaque `Stop` est un décalage dans `[0, 1]` et une
++         couleur de n'importe quel type `Chromatic`. Les dégradés analysés ont des arrêts
++         `Color in Srgb`.
+
+@ 0 1 0 0c60371341d4a0260d157f6b49d9f18f
++     entry #stops
++       info
++           les arrêts de couleur, dans l'ordre
+
+@ 0 6 0 0c4f04d4e4b7c64f0ca6682491edd2ee
++     detail
++         Chaque figure se rend en son élément SVG sous la forme `figure.in[Xml]` par le
++         `.encodable` du compagnon, s'inspecte avec le nom de son cas et ses champs étiquetés, et
++         peut porter un `id`, un `style` en ligne et une liste de `transforms`, qui sont écrits
++         comme les attributs `id`, `style` et `transform`, dans cet ordre, uniquement lorsqu'ils
++         sont présents. `Figure.fonts` collecte les polices dans lesquelles une liste de figures
++         compose du texte, afin qu'un `Svg` puisse porter leurs règles `@font-face`.
+
+@ 0 1 0 175fbe34d3a7f465076e9a9c46871e66
++     entry .inspectable
++       info
++           rend une figure sous la forme du nom de son cas avec chaque champ étiqueté, traits et
++           transformations lisibles
+
+@ 0 1 0 065ce1cf897ef590082d4d452a73deff
++     entry #center
++       info
++           le centre
+
+@ 0 1 0 08c261d10ccf680c00685a50ea332f77
++   entry .inspectable
++     info
++         `Delta(dx:1.0F ╱ dy:-2.0F)`, étiqueté pour le distinguer d'un `Point`
+
+@ 0 1 0 067c3f297fc288141218a9dd4d0948c8
++ entry .Stop
++   info
++       un arrêt de couleur d'un dégradé : un décalage dans `[0, 1]` et une couleur de n'importe
++       quel type `Chromatic`
+
+@ 0 5 0 178ee7122096de451388287a878bb568
++   detail
++       `Stop(offset, color)`, où le décalage est un `0.0 ~ 1.0` de cardinality — un nombre borné,
++       de sorte qu'un décalage hors de l'intervalle ne compile pas — et la couleur n'importe quel
++       type doté d'une instance `Chromatic`, comme une valeur `WebColors` ou un `Srgb`. Rendue sous
++       la forme `stop.in[Xml]`, la couleur est composée de six chiffres hexadécimaux.
+
+@ 0 1 0 175f3ef8b5927d240bd6899c7599334a
++   entry .encodable
++     info
++         un élément `<stop>` dont la couleur est écrite `#rrggbb`, sous la forme `stop.in[Xml]`
+
+@ 0 2 0 07b9144edaaeec3c1a727b334e6e761b
++   entry #color
++     info
++         la couleur
++   entry #chromatic
++     info
++         l'instance `Chromatic` du type de couleur, capturée à la construction

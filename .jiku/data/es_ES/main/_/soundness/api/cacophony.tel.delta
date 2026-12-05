@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 16 0 059b923c79e45ab91838baacad07c9c9
++     entry #audible   el formato esperado, o `Unset` si el formato debía detectarse
++   entry #channels   el número de canales: 1 para mono, 2 para estéreo
++   entry #bitsPerSample   la profundidad de bits de cada muestra: 8, 16, 24 o 32
++   entry #frames   el número de tramas, cada una con una muestra por canal
++   entry #sampleRate   la frecuencia de muestreo como frecuencia: `8000.0*Hertz`
++       Una `Quantity[Seconds[-1]]`, así que interviene en la aritmética con otras magnitudes en
++       lugar de ser un número desnudo.
++   entry #duration   la duración del audio en segundos: las tramas divididas por la frecuencia de muestreo
++       Una `Quantity[Seconds[1]]`.
++   entry #apply   la muestra de un canal y una trama, como entero con signo
++       `audio(channel, frame)` decodifica una muestra de los bytes, respetando el orden de
++       bytes y el signo del formato, y la extiende con signo, así que una muestra de 16 bits
++       está entre −32768 y 32767. Los índices no se comprueban contra `#channels` y `#frames`.
++   entry #to   el mismo audio expresado en otro formato: `audio.to[Aiff]`
++       Las muestras se comparten, no se copian, y se conserva la disposición de canales; solo
++       cambia la `Form`, y con ella los bytes que el valor produce al leerse y el tipo de medio
++       con que se sirve.
+
+@ 0 3 0 05eca15e54a9e708152af602619e27a5
++         Grabar desde un dispositivo de entrada que no está disponible o que no puede respetar
++         la configuración lanza `Feed.Error`. En macOS la JVM debe haber recibido permiso de
++         micrófono, o `Feed.list` está vacía.
+
+@ 0 4 0 0b1aa6ca1b9516d81143477a4f0f63f8
++ entry .Aiff   el formato AIFF, como `Audio in Aiff`
++     Un tipo sellado cuyo objeto compañero contiene la instancia de `Audible`, `audibility`,
++     con el nombre `AIFF` y el tipo de medio `audio/x-aiff`; `Aiff()` la devuelve. Un fichero
++     AIFF es big-endian, cosa que `Audio#apply` respeta al indexar una muestra.

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1768e3d6b7802c86041fe7e64edfc794
++ Dokumentation gehört zur Sicherheit. Eine undokumentierte API lädt zum Raten ein, und durch
++ Raten entstehen überraschende Fehlschläge – bei Menschen und, noch deutlicher, bei KI-Agenten,
++ die selbstsicher alles ergänzen, was die Dokumentation verschweigt. Der Maßstab ist vollständige
++ Abdeckung: jedes Modul dokumentiert, jeder Fehlercode erklärt, jede neuartige Idee spezifiziert
++ und jede Meldung nach einer schriftlich festgehaltenen Konvention verfasst.

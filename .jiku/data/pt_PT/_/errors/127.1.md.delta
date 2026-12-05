@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 1 0 106425554a439d511c2be4c1c95af7c3
++ `reason: Reason` (descodificado do campo `error`, um dos códigos de erro do
+
+@ 0 1 0 162038fc29efb6e509c792aac1234b74
++ objeto opcional `data` da especificação, que carrega o texto do prompt num
+
+@ 0 1 0 0fa94203162bacc30f150483b8f0f806
++ A descodificação é total: um código que a especificação tenha acrescentado desde
+
+@ 0 1 0 0190f35abb88122a12cc3226c3f85f24
++ row  `↯/s.127.1.13`  `InvalidCookieDomain`  `invalid cookie domain`  Um cookie foi definido para um domínio diferente do domínio do documento atual.  Navegue até ao domínio do cookie antes de defini-lo.
+
+@ 0 2 0 160dd625e33299790afdccfa812e9f42
++ row  `↯/s.127.1.15`  `InvalidSelector`  `invalid selector`  O localizador não era válido para o seu método.  Verifique o seletor CSS ou a expressão XPath.
++ row  `↯/s.127.1.16`  `InvalidSessionId`  `invalid session id`  A sessão já não está ativa: foi apagada, ou o navegador foi encerrado.  Abra uma sessão nova; não guarde um handle de sessão além do seu bloco.
+
+@ 0 1 0 05a9a8ffef8b152b07798be09de6f200
++ row  `↯/s.127.1.18`  `NoSuchAlert`  `no such alert`  Um comando de alerta foi emitido sem que houvesse um prompt de utilizador aberto.  Verifique se há um prompt aberto antes de aceitá-lo, dispensá-lo ou lê-lo.
+
+@ 0 2 0 19adfeafa38ab3b90bb920c9ffe3258c
++ row  `↯/s.127.1.21`  `NoSuchShadowRoot`  `no such shadow root`  O elemento não aloja uma shadow root.  Verifique se o elemento aloja uma shadow root aberta; raízes fechadas não são alcançáveis.
++ row  `↯/s.127.1.22`  `DetachedShadowRoot`  `detached shadow root`  A shadow root foi localizada, mas o seu hospedeiro saiu do DOM desde então.  Localize de novo o elemento hospedeiro e a sua shadow root após uma mutação do DOM.
+
+@ 0 2 0 021955e75ae188d81fc4e6c43e66d189
++ row  `↯/s.127.1.25`  `UnableToCaptureScreen`  `unable to capture screen`  A captura de ecrã não pôde ser feita.  Verifique se o elemento tem uma área renderizada não vazia, e se a janela não está minimizada.
++ row  `↯/s.127.1.26`  `UnexpectedAlertOpen`  `unexpected alert open`  Havia um prompt de utilizador aberto quando foi emitido um comando que não exige nenhum.  Aceite ou dispense o prompt, ou defina a capability `unhandledPromptBehavior`.

@@ -1,0 +1,199 @@
+jiku 2 language
+
+@ 0 2 0 016899fe294fd49814e52e711eac2d1d
++     O _Serpentine_ é a álgebra de caminhos que todas as hierarquias do Soundness partilham:
++     caminhos de sistema de ficheiros, o classpath, caminhos de URL, ponteiros JSON, refs do Git e
+
+@ 0 1 0 1ea9ab3ee92db3a51c35bf7a9ba8f4e7
++     Ela trata da *forma* de um caminho, não de um ficheiro em disco; ler e escrever ficheiros é
+
+@ 0 1 0 05eab3bad86f1a8d0e07e599b883535f
++     - `on` — o `Plane`, o sistema de ficheiros ou a hierarquia cujas regras o caminho obedece,
+
+@ 0 1 0 1e1358ac2e92a33e0804ea34db4e74a4
++     uma `Tactic[Name.Error]` precisa de estar no âmbito.
+
+@ 0 1 0 14cad92acf225f1810ea8b5277bacec4
++     As classes de tipos descrevem o que um plano fornece: `Filesystem` (o seu separador e os seus
+
+@ 0 1 0 066437dbe81397b60070f4c527e032ef
++     neutro quanto à plataforma até que `on` o prenda (`(% / "home").on[Linux]`). O seu tipo é
+
+@ 0 1 0 12a6add5d30f6ff005fe04ae2f5cdd26
++     galilei dão a `%.type` as suas instâncias de `Radical` e `Eradicable`, de modo que ele é lido
+
+@ 0 1 0 00d27f22d418216d01d949291204ce82
++ entry .^   um passo para cima, num caminho relativo: `? / ^ / "sibling"`
+
+@ 0 1 0 15c95a046f2fef900ea82d356768cc60
++     é codificado como o nome do próprio local no sistema de ficheiros (`.`). Um caminho
+
+@ 0 1 0 0bca5415abba6a100a99114d6f5f0133
++       modo que `% / "home" / "work"` é `Path(t"/", t"work", t"home")`. Os seus membros de tipo
+
+@ 0 1 0 13a6a63690a6ae25179656862769eb20
++       continua a ser um caminho.
+
+@ 0 2 0 0661b8613cbb364509aa023d939738d3
++       num plano (`.convert`), verificando os seus nomes, de modo que um caminho literal pode ser
++       passado onde se quer um `Path on Linux`. Um texto só é descodificado para um caminho
+
+@ 0 1 0 0f835b5b6551f7c70429e0f2fb089e0d
++       `InvalidRoot` por meio da `Tactic[Path.Error]` no âmbito. Um separador final é ignorado.
+
+@ 0 1 0 02a2c55b145f430a03e4d5ea153c8b27
++       tipo. `% / "name"` é o início de qualquer caminho POSIX; ele é exportado para `serpentine` e
+
+@ 0 1 0 1299193c60c23a1a0a03e10dcbcc0591
++       construção das operações e dos descodificadores do próprio plano.
+
+@ 0 1 0 07816e793630167112f7035ef99b4422
++       ser malformada (um arquivo zip, a web) dá um descodificador que não precisa de tática.
+
+@ 0 1 0 07340eda49c90cf803ecb76de8a1d95c
++       tipo escolhido por quem chama (`entry[Path on Linux]()`) descodifica-os por meio dele, com
+
+@ 0 1 0 0231d88c84b947e802c3ea9acf5a9423
++       próprio sistema de ficheiros não podem ser malformados, então a descodificação é executada sob o
+
+@ 0 1 0 176e0f670a6f42a40e22d814d55fce71
++   entry .showable   exibe um caminho como o seu texto codificado, para qualquer caminho num plano com um `Filesystem`
+
+@ 0 2 0 18dce8a5b9f266130879b66be5ca8e7a
++   entry .nominable   o nome de um caminho, para APIs que dão nome às coisas: a sua folha, ou o texto da sua raiz se não tiver nenhuma
++   entry .generic   qualquer caminho num plano com um `Filesystem` como `Abstractable across Paths to Text`
+
+@ 0 1 0 0bf47dbc4be3165711e458739bce2bb2
++   entry .convert   a conversão implícita de um caminho com nomes conhecidos para o mesmo caminho num plano
+
+@ 0 1 0 02b1ea8ae8bb194f0ee8101f79da1773
++       o nome do topo a cada vez. A raiz é descodificada com o `Eradicable` do plano, então um
+
+@ 0 1 0 1e6d6957d8b86ebd175b5f997d882a54
++       partilham uma raiz, os nomes do resultado estão no seu tipo:
+
+@ 0 3 0 1945ad3851cb3cd4117d36164bf78a03
++       `b` — subindo de `a` até à `conjunction` dos dois caminhos e depois descendo até `b`. O
++       caminho relativo mantém o plano do destino e, onde cada nome é conhecido, a sua subida e
++       os seus nomes estão no seu tipo. O resultado é `Optional`.
+
+@ 0 1 0 0c3326d0b9aace6b16fe7ab16889a2cf
++         Ele é lançado pelo `Eradicable` de um plano quando um texto é descodificado como
+
+@ 0 1 0 051cd81e0c093eba12ae54376c2df259
++         Precisa de um `Diagnostics` no âmbito, como a construção de qualquer erro.
+
+@ 0 2 0 19d684492c8d05e7114a980d4bfbd268
++           Um enum de quatro casos numerados, que são a segunda parte do código do erro. O seu
++           objeto companheiro tem um given `Communicable` anónimo que renderiza cada um como
+
+@ 0 2 0 16bacd2c8898aebe14581be9baac69a8
++       `(% / "home" / "work").descent` é `t"work"`, `t"home"`; `encode` inverte-os. Um caminho
++       reconstruído a partir de nomes lidos de cima para baixo precisa de invertê-los antes.
+
+@ 0 1 0 100c58efaacc576500489bffe627b877
++   entry #knownElements   se cada nome no `Topic` é um literal conhecido pelo compilador
+
+@ 0 1 0 0e5701985cf00c2e06d652c9b3997c56
++       ela é descodificada com o `Eradicable` do plano, ou que o plano tem uma raiz única. Um
+
+@ 0 1 0 0ae637513b578989075daba48ddbae97
++       instância de `Navigable` (um `Uuid`, um `Ordinal` num ponteiro JSON). Se o filho for
+
+@ 0 1 0 1fc1e9daab0e69d203dca0567bfb1bd4
++       O nome precisa de ser `Admissible` no plano do caminho. Ele lê o `Topic`, então num
+
+@ 0 1 0 054e0675b251d3b90cc39dc397c40a74
++   entry #ancestors   todos os ancestrais deste caminho, do mais próximo para o mais distante, até à raiz
+
+@ 0 1 0 14ccaf461ac4c1eb1e16a447d3615bba
++       `base.resolve(text)` descodifica o texto como um `Path on Plane` e, se isso falhar, como
+
+@ 0 1 0 02909134159ec605171fce49f81a4ef5
++       `Path.Error` com motivo `InvalidRoot`. Precisa dos descodificadores de caminho e de
+
+@ 0 1 0 1ae230c2b7d2dd6501cfdcb198edd4d4
++       raízes precisam de ser as mesmas.
+
+@ 0 1 0 19fafb08f22a2d57096e8e10fb2fd9bf
++   entry #graft   os mesmos nomes numa raiz diferente
+
+@ 0 1 0 00fcd316f438bbd8009bfce8a365510e
++   entry #sameRoot   se dois caminhos partilham uma raiz, estaticamente `true` num plano com uma raiz única
+
+@ 0 1 0 1e5aa4912391268201185eb9939f240b
++       e descodificado com os nomes do próprio local, do pai e do separador do seu plano, de modo
+
+@ 0 1 0 07e810b98fa7639d1351a80bcf5baabe
++       caminho, ele só é descodificado a partir de texto quando o seu plano é nomeado.
+
+@ 0 1 0 0e56e2af60ead11b04031422cb3c0b28
++       Exportado para o pacote como `^`. Ele não carrega valor próprio: `Ascent#/` recebe-o e
+
+@ 0 1 0 1d370511ccfda0dd1ab2c19cda5eb8b9
++   entry .showable   exibe um caminho relativo como o seu texto codificado, para um num plano com um `Filesystem`
+
+@ 0 1 0 02cd81d1ac3a6ec70dc499122779f08d
++   entry .conversion   a conversão implícita de um caminho relativo com nomes conhecidos para o mesmo caminho num plano
+
+@ 0 1 0 1642c58afa52ec4d1464116cd0685785
++       Um caminho relativo que já está num plano que é `Compliant` no destino (um caminho
+
+@ 0 1 0 1f3b5b86c51219f70207f578fd13cb8f
++       que um caminho relativo que sobe acima de uma raiz pode ser detetado onde é escrito.
+
+@ 0 1 0 07d62a93b25b7f150126ab9018ed5870
++       têm os seus próprios. Cada codificação e descodificação de um `Path` ou de um `Relative`
+
+@ 0 3 0 0a43838c89ee92d2132ef2e612d4219d
++       por unidade): num plano de raiz única, dois caminhos sempre partilham uma raiz,
++       então `Path#sameRoot` é estaticamente `true` e `on` não precisa de verificar a raiz.
++   entry #UniqueRoot   `true` se cada caminho no plano tem a mesma raiz, como um tipo literal
+
+@ 0 4 0 069e47f1cbeef0cc0c2baa818ad3710d
++   entry #self   o nome do local atual num caminho relativo: `.`
++   entry #parent   o nome de um passo para cima num caminho relativo: `..`
++   entry #escape   aplica escape a um nome para a codificação, por omissão deixando-o como está
++   entry #unescape   desfaz `#escape` num nome descodificado, por omissão deixando-o como está
+
+@ 0 1 0 13fb5f2ba5ded7fc04bcc957211e12ea
++       descodificado contra ela não precisa de tática.
+
+@ 0 1 0 14d035b8a8f129631ea89d719920090d
++     entradas válidas num arquivo tar, então `Linux is Compliant on Tar`. A classe de tipos
+
+@ 0 1 0 144afcef65e719a114d338e73c5ccde4
++ entry .Admissible   que valores podem ser um nome num plano, e a verificação que cada um precisa de passar
+
+@ 0 1 0 16c69254fec9bdde10b4e2d8422da367
++       `value is Admissible on plane` verifica um texto prestes a tornar-se um nome num
+
+@ 0 1 0 0d8a7ac256f85d7708cab599737af32f
++       `Tactic[Name.Error]` no âmbito (`.text`), a menos que já seja um `Name` do plano.
+
+@ 0 2 0 0b70aad30cdce0251b488a6c61d938ea
++       `.apply` ou, para um tipo em que qualquer valor é válido, com `.unchecked` (como o galilei faz
++       para um `Uuid` em qualquer plano de sistema operativo).
+
+@ 0 1 0 01937642ccb6fc860731e0e120c1eabc
++   entry .unchecked   uma instância que aceita qualquer valor, para um tipo de nome que não pode ser inválido
+
+@ 0 1 0 1117b8ebdb9a6f7814ef1f5db21b8b89
++ entry .Navigable   como um valor se torna um nome num caminho: o seu texto
+
+@ 0 3 0 0e46b2d8a01c620719dbdcb0ea7e7761
++       Strings literais, `Text` e `Name`s são navegáveis em qualquer plano; outras bibliotecas
++       acrescentam os seus, como um `Ordinal` num ponteiro JSON, ou um `Uuid` em qualquer plano de
++       sistema operativo.
+
+@ 0 1 0 130dfc788c16c70d1ba7df124ed56816
++ entry .Case   como um sistema de ficheiros trata a caixa dos nomes: sensível, convertida para minúsculas ou maiúsculas, ou preservada
+
+@ 0 4 0 130e2994f309c3dc10b84afa5324d75a
++       Um enum de quatro casos. `Sensitive` compara os nomes exatamente e mantém-nos como foram
++       escritos; `Preserving` mantém-nos como foram escritos, mas compara-os sem ter em conta
++       a caixa, como fazem o macOS e o Windows; `Lower` e `Upper` convertem cada nome para uma
++       única caixa e comparam sem ter em conta a caixa.
+
+@ 0 1 0 0eb3a663a0919f73011760615cb1725e
++   entry #apply   um nome tal como o sistema de ficheiros o armazena: convertido para `Lower` e `Upper`, inalterado nos outros casos

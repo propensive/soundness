@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 3 0 0a902901cb247cb60642526612ca894e
++ que fazer quando ele falha. Uma operação declara no seu tipo os erros que pode lançar, e quem
++ chama escolhe uma estratégia — lançar como exceção, recuperar com um valor predefinido, acumular várias
++ falhas ou tratar a falha como um resultado verificado — sem que a operação precise de saber qual.
+
+@ 0 1 0 01fdddff6f593e6f1fbac58c62101a69
++ Uma operação diz com o que pode falhar, no seu tipo de retorno, e não diz nada sobre o que deve
+
+@ 0 1 0 1a6752734749ddb10e253bbd5e7170d1
++ **`Either` e os seus parentes** são visíveis e honestos, mas mudam a *forma* do código: uma chamada
+
+@ 0 1 0 09f7870e3a80a429059b7f7b13c7e30b
++ `abort` interrompe a computação: não há valor com que continuar. `raise` regista o erro e
+
+@ 0 1 0 00a03714221ae008169447347ef523ec
++ Sob uma estratégia acumulativa, os erros registados são recolhidos; sob uma que lança exceções, o
+
+@ 0 2 0 1fa961103cf4dec21eedcf97e18a08ef
++ Uma `venture` é avaliada imediatamente — os seus erros acumulam-se como quaisquer outros —, mas
++ lembra se algo correu mal. Forçar uma empreitada que falhou com `name()` salta a `venture` ou o
+
+@ 0 3 0 00e73f58510ab824117e2899caa23faa
++ acima nunca executa sobre lixo; e, como `age` foi avaliado de forma ansiosa na sua declaração,
++ os seus erros foram recolhidos mesmo que `name` tenha falhado primeiro. `guard` executa o seu bloco
++ apenas quando nenhum erro foi registado até ali. Sob uma estratégia de falha rápida, as duas
+
+@ 0 1 0 1ff987f853bd60071bd5f4e8b32d0f2d
++ cumpre a obrigação sem tratá-la — legítimo na fronteira de um programa, ou num teste que já
+
+@ 0 1 0 1e90d7b8739ab5c81472eb63342db872
++ A progressão pretendida é que um protótipo use `throwUnsafely` em toda a parte, e que os lugares que
+
+@ 0 1 0 17d0df260990f04f03fc31badad98a00
++ alguma no próprio código falível, porque ele nunca dependeu de qual estava no âmbito.
+
+@ 0 2 0 1d324660f8f26f9d0b022b0adf95fe0c
++ **Uma capability precisa de estar no âmbito.** Um método que chama código falível precisa de tratar a
++ falha ou declarar que também pode falhar. Essa propagação é o mecanismo a funcionar corretamente,
+
+@ 0 1 0 06e23fea3b33d4e80fa6d8f1715ef79b
++ **A inferência tem mais trabalho.** As cláusulas `raises` compõem-se por meio de mecanismos em
+
+@ 0 1 0 000d5f00e4ecf03c1d40faa19442fe42
++ isso num diagnóstico que nomeia os imports de estratégia que a satisfariam.
+
+@ 0 1 0 05851213b7ce59511f1b573cbcf0920b
++ Cada uma merece o seu lugar, mas a curva de aprendizagem é real e concentrada no início.
+
+@ 0 1 0 1aca4bb1ef4a9cbb19e433f3f566e565
++ declara os seus verdadeiros requisitos.

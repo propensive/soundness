@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 0f37d2c25351d49e1ec6cb88b0a9028d
++       no âmbito. A instância do objeto companheiro, `system`, é o relógio do sistema, então
++       nada precisa de ser importado; um given no âmbito toma o seu lugar. O `Clock` de aviation é
+
+@ 0 1 0 1ecbc31dfd57890e13f0e49cfc5cf0cc
++   entry .system   o relógio do sistema, `System.currentTimeMillis`; o predefinido

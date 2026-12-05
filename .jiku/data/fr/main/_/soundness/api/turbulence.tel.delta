@@ -1,0 +1,137 @@
+jiku 2 language
+
+@ 0 2 0 189c60763e6e232605ecbc8d5d36f0d6
++     detail
++         Un bloc dimensionné est un raffinement de `Data` auquel l'instance `.bytes`, de `Self`
++         exact, ne correspond pas ; il a donc une instance propre, au comportement identique.
+
+@ 0 2 0 165cc1f6541459eb100ad8a89d4a18fc
++     detail
++         Nécessite un `Buffering`. Chaque recharge demande au corps un morceau de la taille d'un
++         bloc ; le corps d'une requête ou d'une réponse se lit donc directement avec `read`, sans
++         être matérialisé au préalable.
+
+@ 0 8 0 030318183ca538c50befdfe025c4e031
++   detail
++       `source is Readable to result` est ce dont `value.read[result]` a besoin. On ne l'écrit
++       presque jamais à la main : le compagnon de `Readable` la compose à partir d'une instance
++       de `Streamable` pour la source et d'une instance d'`Aggregable` pour le résultat, en
++       faisant le pont entre octets et texte via le `Charset` ou le `Codepage` dans la portée
++       lorsque les deux diffèrent. Les quatre pipelines sont des givens ordinaires à priorités :
++       `dataToData`, dans `Readable` lui-même, a la plus haute, puis viennent `textToText` dans
++       `Readable1`, `dataToText` dans `Readable2` et `textToData` dans `Readable3`. Selon la
++       source et le résultat :
+
+@ 0 7 0 1c25a60a0e1881f3021a922d9960e724
++       Le trait a deux méthodes. `#aggregate` prend la forme historique, une `Chain` paresseuse
++       de morceaux ; `#accept` prend un endpoint de lecture et, par défaut, matérialise un
++       morceau par recharge puis délègue à `aggregate`. Les instances pour `Data` et `Text`
++       redéfinissent `accept` pour copier chaque fenêtre directement dans un constructeur, sans
++       morceaux intermédiaires, et un format dont `accept` travaille en flux devrait faire de
++       même. `#map` dérive une instance pour un type atteignable depuis un type agrégé, en
++       transmettant `accept` aussi bien qu'`aggregate`, afin qu'un `accept` en flux ne soit pas
++       perdu par la transformation.
+
+@ 0 2 0 0cded09790f395d01f2dd7a534de7aa6
++     detail
++         Par défaut, recharge avec un crédit illimité, matérialise chaque fenêtre en un morceau
++         et transmet leur chaîne paresseuse à `#aggregate`. Redéfinissez-la pour lire les
++         fenêtres directement.
+
+@ 0 5 0 0d2ffef64baf71c918bd982dac93a91d
++   detail
++       Deux formes. Sur un `(Stream[Data] over Credit)^` (qui nécessite un `Buffering`), le
++       résultat tire la fenêtre un bloc de crédit à la fois et ne matérialise jamais de
++       morceau ; `close` ferme l'endpoint, tout comme le fait d'atteindre sa fin. Sur une
++       `Chain[Data]`, le résultat parcourt les morceaux de la chaîne ; son `close` ne fait
++       rien. Les deux servent de pont vers une bibliothèque Java qui exige un `InputStream`.
+
+@ 0 4 0 0ccdda165578db0614d19fbea05e8b79
++   detail
++       Une extension sur un `(Stream[Data] over Credit)^` (consommé) : chaque `next(limit)` du
++       corps recharge le flux avec un crédit de `limit` et matérialise la région livrée, et
++       renvoie `null` une fois le flux terminé. C'est l'inverse de l'extension `stream` sur un
++       corps. Elle n'est pas exportée vers le package parapluie : on y accède par
++       `turbulence.httpBody`.
+
+@ 0 4 0 1bd3bcaf5843d4ce15fb17fbac190c05
++   detail
++       `more` est la `Chain` contextuelle étiquetée `"more"` que `flow` lie à côté de `next` :
++       la queue qui reste à consommer. C'est un accesseur inline qui résout la valeur
++       étiquetée ; à l'intérieur de `stream.flow(end)(... more ...)`, il se lit donc comme un
++       simple nom.
+
+@ 0 6 0 056fa6498267199d076a978322ea602e
++   detail
++       `chain.flow(termination)(proceed)` évalue `proceed` avec `next` (la tête) et `more` (la
++       queue) liés comme valeurs contextuelles si la chaîne n'est pas vide, et `termination`
++       sinon. C'est le motif `case next #:: more => … case _ => …` sous forme de combinateur,
++       avec lequel sont écrits `condense`, `drop` et `take`. Avec le contrôle des captures, les
++       liaisons étiquetées peuvent nécessiter `next.asInstanceOf[element]` à certains endroits.
+
+@ 0 7 0 14e112f74be260701dccca2a09c383e9
++   detail
++       `Out.print` et `Out.println` rendent toute valeur `Printable` — `Text`, un `Teletype`
++       stylé, tout ce qui dispose d'une instance de `Printable` — sous le `Termcap` du `Stdio`,
++       si bien que couleurs et styles ne sont émis que là où le terminal peut les afficher, et
++       l'écrivent sur le `out` du `Stdio`. L'argument est un `Termcap ?=> textual` ; une
++       expression qui a besoin du termcap pour être rendue peut donc être passée directement.
++       `println` prend un nombre quelconque de lignes et les écrit sous un verrou, si bien que
++       les lignes d'écrivains concurrents ne s'entremêlent pas.
+
+@ 0 7 0 1a47fbb1af302f29048b3cc4613c523a
++     detail
++         Dans `turbulence.wasi`, avec le `Termcap` dans la portée. Chaque écriture obtient la
++         poignée du flux `stdout` ou `stderr`, appelle son `blocking-write-and-flush`, puis libère
++         la poignée ; une lecture obtient `stdin` et appelle `blocking-read`, en bloquant jusqu'à
++         ce qu'un octet soit disponible, un flux fermé étant lu comme la fin de l'entrée. `print`
++         et `printErr` envoient directement les octets UTF-8 du texte plutôt que de passer par
++         les `PrintStream`. Le given est `inline`, si bien que les imports WASI se matérialisent
++         au site qui l'invoque, lequel doit aussi voir `wasiApis.wasiCliApi` ; invoquez-le une
++         seule fois, dans le point d'entrée du composant.
+
+@ 0 10 0 0f6dc7acbdc6f0301973c4378ce3bb7d
++   detail
++       `Confluence(sources*)` réalise la convergence (fan-in). Une architecture en lecture
++       n'a pas de `select` sur des recharges bloquées ; la fusion est donc le coût honnête du
++       multiplexage : une tâche de pompe par entrée, chacune tirant des crédits de la taille
++       d'un transfert vers une file bornée partagée — une file pleine met les pompes en
++       attente, si bien qu'une consommation lente exerce une contre-pression uniforme sur
++       toutes les entrées — et un endpoint de lecture qui se met en attente tant que la file
++       est vide. Le flux fusionné se termine lorsque toutes les entrées se sont terminées ;
++       l'échec d'une entrée est relevé lors de la recharge suivante du lecteur. Dans
++       `turbulence.async` : nécessite l'`Addressable` du medium, un `Buffering`, ainsi qu'un
++       `Monitor` et un `Probate` parasites ; s'exécute donc à l'intérieur de `supervise`. Les
++       pompes sont des enfants de la portée englobante, et l'annuler libère les pompes en
++       attente sur une fusion que personne ne lit.
+
+@ 0 11 0 0c8633ad9581297012f5b502f291e260
++   detail
++       `Divergence(source, count)` réalise la diffusion : une tâche de pompe tire
++       la source et livre chaque morceau à chacun des `count` endpoints abonnés via un anneau
++       borné par abonné. Les morceaux sont matérialisés une seule fois et partagés en lecture
++       seule entre les abonnés ; un anneau plein met la pompe en attente, si bien que l'abonné
++       le plus lent règle le débit de la source, ce qui est la bonne contre-pression pour une
++       réplication. Un abonné qui ferme son flux ferme son anneau, ce qui libère la pompe et
++       écarte les livraisons ultérieures ; un abonné lent abandonné ne peut donc pas bloquer les
++       autres. Un échec de la source est relevé lors de la recharge suivante de chaque abonné.
++       Dans `turbulence.async` : nécessite l'`Addressable` du medium, un `Buffering`, ainsi
++       qu'un `Monitor` et un `Probate` parasites ; s'exécute donc à l'intérieur de
++       `supervise` ; la source est consommée.
+
+@ 0 7 0 098a400e852c831006965de781ec504d
++   detail
++       Une extension de `turbulence.async` sur un `(Stream[medium] over transport)^` consommé :
++       `stream.convey(intake)` est `stream.pump(intake)` exécuté sur une tâche parasite, qui
++       renvoie la `Task[Unit]`, pour les transferts sans suivi et pour les pipelines
++       comportant une frontière asynchrone, où c'est l'unique thread de pompage. Les deux
++       endpoints passent à la tâche ; l'appelant n'en conserve aucun. Nécessite un `Monitor` et
++       un `Probate` ; s'exécute donc à l'intérieur de `supervise`, et l'annulation de la portée
++       libère une pompe bloquée sur un conduit vide.
+
+@ 0 5 0 08e637c3836eef9014fef5561861ca42
++   detail
++       Dans `turbulence.wasi`. Le type par rapport auquel la navigation de `stdios.wasiStdio`
++       est vérifiée, et que le matérialiseur `call` consulte pour les imports `get-stdout`,
++       `get-stderr` et `get-stdin` et pour les méthodes des ressources de flux. Sa valeur est
++       `wasiApis.wasiCliApi`.

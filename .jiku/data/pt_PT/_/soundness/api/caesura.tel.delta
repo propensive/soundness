@@ -1,0 +1,449 @@
+jiku 2 language
+
+@ 0 1 0 12443f21e07655f5147aee528a5b6f06
++ info   CSV, TSV e outros textos delimitados: linhas analisadas sob um formato escolhido, e descodificadas de e para case classes
+
+@ 0 1 0 095a222d900daed70b4d0c6309a7c23a
++     _Caesura_ lê e escreve valores separados por delimitadores — CSV, o seu primo separado por
+
+@ 0 4 0 03fe9043915a2b5d1cf3887e8ad26d31
++     cabeçalho decididas por um `Dsv.Format` escolhido no âmbito em vez de adivinhadas. O texto é
++     analisado num `Sheet`, um array materializado de linhas; cada linha é um `Dsv`, um array de
++     células que conhece os nomes das suas colunas quando os dados tinham um cabeçalho; e uma linha
++     é descodificada numa case class, ou uma case class é codificada numa linha, por meio de
+
+@ 0 1 0 1614e25e4f6960d91cdb35c975c8ff29
++     Uma case class aninhada achata-se sobre tantas colunas quantos campos ela tem (o seu _trecho_,
+
+@ 0 3 0 186196c0d888e4f21b66f8eb8e45d6c4
++     Há dois caminhos do texto até um valor. O **descodificador de linhas** constrói um `Dsv` para
++     cada linha e descodifica-o com um `Decodable in Dsv`, que cada tipo produto deriva; sob uma
++     estratégia acumulativa, ele relata cada célula ruim, cada uma com o foco num `CellRef`. O
+
+@ 0 1 0 0331cf369b72a0e51677250a63236ce1
++     reutilizável do parser, sem construir `Dsv` nenhum, que é o caminho rápido para ficheiros
+
+@ 0 1 0 06f5bff878a388d00e88ec5586aaa150
++     entre os dois como fazem para todos os outros formatos. Um ficheiro grande demais para ser
+
+@ 0 1 0 026ed4f3664c77d607daa13f76313ed7
++     de cada vez.
+
+@ 0 1 0 1f1d7ce9989423bc174c20f1e347aa86
++     - `dsvRedesignations` — como um nome de membro em camel case é mapeado num nome de
+
+@ 0 1 0 0abf9f1fb8dcd92b006a39a4a9ae7856
++     - `optics` — lentes sobre as células de uma linha e as linhas de uma folha de cálculo, para o
+
+@ 0 1 0 00b0c1cfc0690c1712181ada9a12c5a6
++     - `construables` — os tipos de média `text/csv` e `text/tab-separated-values` interpretados
+
+@ 0 1 0 129ba59f072e8d391c34008ac55bca75
++     de média, e é independente de plataforma. `caesura.http` acrescenta o pacote `construables`,
+
+@ 0 1 0 09382b1f5aea15270cd16d6f6bca6cf6
++     escolhas fundem-se com os pacotes de mesmo nome do próprio guarda-chuva.
+
+@ 0 2 0 00b37a592f6ffd170c3c32a3069ae76f
++       Um `Dsv` é uma única linha: o seu `#data` são as células da linha como `Text`, em ordem, e
++       o seu `#columns` mapeia cada nome de coluna no seu índice quando a linha foi analisada sob um
+
+@ 0 1 0 1e387b1c21fbb55416c6221fc81347a2
++       de um `Sheet`, o que `rows` produz a partir de um stream, e a `Form` de cada codec de
+
+@ 0 1 0 1df42c4c2bd1840807fcfae6bbb7be10
++       O objeto companheiro contém todos os codecs, então nenhum exige import: descodificadores de
+
+@ 0 1 0 03e153675aa93ff214eabc4fb7c733b1
++       célula; as derivações de descodificadores e codificadores de linha para cada tipo produto; e
+
+@ 0 1 0 1393def4f12e00f016c8f8236e6f25f7
++       nos seus pais, `Dsv1` e `Dsv2`). Ele também tem `Format`, `Error`, `Redesignation` e as
+
+@ 0 1 0 020fc3fd963b0fda161a3ab56c3a56ef
++       Os descodificadores de célula primitivos não abortam diante de uma célula ruim: eles lançam
+
+@ 0 2 0 1bd5b3f56df4db9b06363db8532d424b
++       descodificada num produto sob uma estratégia acumulativa (`Validate[…, CellRef]`), toda
++       célula malformada ou ausente é relatada, cada uma com o foco no `CellRef` da sua coluna, e
+
+@ 0 1 0 110dbed2273fb67717e60ff8aa330f58
++       Com `dynamicAccess.dynamicDsv` importado e uma `Dsv.Redesignation` no âmbito, uma célula é
+
+@ 0 1 0 084bd9ae952d23f10219ab8687c9faa7
++   entry .apply   cria uma linha a partir das suas células, dadas como argumentos ou como um `Iterable[Text]`
+
+@ 0 1 0 1e8e313350228590096f5be842b45259
++   entry .optionalDecodable   descodifica um campo `Optional`: uma célula ausente é `Unset`, uma presente é descodificada pelo tipo interno
+
+@ 0 1 0 01c25fda49ebe2fd194efd5a10c49066
++       na linha — é descodificada como `Unset`; uma célula presente, mesmo vazia, é descodificada
+
+@ 0 1 0 16d67c2a66e2ca4004fdd05e4e92755b
++       tolerante lê como `Unset` uma célula que o descodificador interno rejeita. As predefinições são
+
+@ 0 2 0 0949eb7ae33d4b83111a354d1487e4b4
++   entry .int   descodifica a primeira célula de uma linha como um `Int`, lançando `Dsv.Error` e continuando se não conseguir
++       Como qualquer descodificador de célula primitivo: uma célula ausente lança
+
+@ 0 1 0 1e402aa7150a0c1600372292c6d23d37
++       uma estratégia acumulativa coleta o erro e a descodificação prossegue com `0`. Exige um
+
+@ 0 4 0 1a73d0e8f41680541a40c5b72eab29d3
++   entry .long   descodifica a primeira célula de uma linha como um `Long`, lançando `Dsv.Error` e continuando se não conseguir
++   entry .double   descodifica a primeira célula de uma linha como um `Double`, lançando `Dsv.Error` e continuando se não conseguir
++   entry .float   descodifica a primeira célula de uma linha como um `Float`, lançando `Dsv.Error` e continuando se não conseguir
++   entry .boolean   descodifica a primeira célula de uma linha como um `Boolean`: só `true` e `false` são aceites
+
+@ 0 6 0 00e433f7175a5c411875e315a82609bd
++       a descodificação continua com `false`.
++   entry .text   descodifica a primeira célula de uma linha como `Text`; lança `Dsv.Error` apenas se a célula estiver ausente
++   entry .string   descodifica a primeira célula de uma linha como uma `String`; lança `Dsv.Error` apenas se a célula estiver ausente
++   entry .decodableDerivation   deriva um descodificador de linha para qualquer tipo produto, tomando de cada vez as células dos seus campos
++       Cada campo toma tantas células quanto o seu trecho (`Spannable`): uma para um campo que é
++       `Decodable in Text`, e a soma dos trechos dos seus próprios campos para uma case class
+
+@ 0 2 0 1ce7ac5d199a73320880218b2988ec1b
++       acumulativa, cada campo é descodificado dentro de um `focus(CellRef(…))`, e o registo só é
++       construído quando todos os campos foram descodificados sem erro.
+
+@ 0 2 0 1f1b7f168ece64d303e146ff8b90f3cf
++   entry .encodableDerivation   deriva um codificador de linha para qualquer tipo produto, concatenando as células dos seus campos
++       Uma case class aninhada contribui com as suas próprias células no lugar, de modo que a
+
+@ 0 1 0 051b78a2e33922c40d34f1d8383002f5
++   entry .showable   renderiza uma linha como uma linha de texto delimitado no `Dsv.Format` no âmbito
+
+@ 0 1 0 1a3b6bf4b86a68cb171957b89763a95b
++       contiver o carácter de aspas, o delimitador, um line feed ou um carriage return, e uma
+
+@ 0 1 0 0f3c46feb7cb17f11ac97c9f50b38da6
++   entry .aggregableDerived   sob `codecs.derived`, lê `Play in Dsv` pelo descodificador de linhas mesmo quando `Play` tem um `Dsv.Parsable`
+
+@ 0 3 0 0d693227ae24eb4411d2bf5d9c2bb91c
++       um tipo que tem um `Dsv.Parsable` no âmbito, de modo que um programa pode comparar os
++       dois, ou manter o descodificador de linhas acumulativo para uma leitura.
++   entry .aggregableStrict   sob `codecs.strict`, lê `Play in Dsv` diretamente, pelo `Dsv.Parsable` no âmbito
+
+@ 0 1 0 04c32a185064e6040fac051c92af7056
++       tipo, em vez de recair no descodificador de linhas.
+
+@ 0 1 0 01de77ee7be3d4a216a835d4476b28a5
++       Não há contraparte com descodificador de linhas para uma folha de cálculo inteira, então esta
+
+@ 0 1 0 1a86068e381654b71790da5c933ec496
++         operacional, que cada tipo de campo resolve.
+
+@ 0 2 0 0512410fec7a388c0ed2349d5528c7f2
++     entry #width   o número de células que o valor ocupa numa linha posicional; `1`, salvo sobrescrita
++     entry #parse   lê o valor da linha atual de um `DsvReader`, a partir de um deslocamento de célula (`0` por omissão)
+
+@ 0 1 0 167728a3234878680a16dfac6c59ad3c
++     entry #generated   sob `codecs.direct`, um `Dsv.Parsable` derivado para cada tipo produto
+
+@ 0 1 0 1ea88ec7e4aedd300539715ea89da72b
++         e `rowsOf[Play]` diretamente do buffer de linha reutilizável do parser, com as suas células
+
+@ 0 1 0 097baf17dadbd4661dbe2d020763bb01
++         registo. Declarar um muda o caminho; um tipo sem ele mantém o descodificador de linhas, a
+
+@ 0 2 0 162a4ad8095f21c1060f040738c09c7c
++         Uma análise direta falha rápido: ela não acumula todas as células más como faz o
++         descodificador de linhas.
+
+@ 0 1 0 0270cf70676f4a4319ba7ac19aa17479
++         O objeto companheiro herda a derivação de `codecs.direct`, `generated`, do seu pai
+
+@ 0 1 0 127f9207829b823d04ef47cb99ca831f
++     entry .derived   deriva um `Dsv.Parsable` para um tipo produto, cada campo lido pelo seu `Dsv.Field`
+
+@ 0 1 0 057e0741206a138019afa6070ab236f2
++         campo precisa de ter um `Dsv.Field`, que qualquer tipo `Decodable in Text`, qualquer
+
+@ 0 2 0 00cc82f055c3313819387d10ce69f844
++     entry .fromField   cria um `Dsv.Parsable` a partir de um `Dsv.Field`, mantendo a sua largura
++   entry .Field   como um campo de um produto analisado diretamente lê as suas células de um `DsvReader`
+
+@ 0 1 0 19dd501e387698221fdc6b3de0f360cb
++         aninhado é um `Field` com a largura somada dos seus próprios campos (por meio de
+
+@ 0 1 0 0b5e350dd7bc450d147dae0f968dc2c7
++         Como `Dsv.optionalDecodable` para o descodificador de linhas: uma célula ausente é
+
+@ 0 1 0 036d5735f7bbd9901a0bb5bfb3845485
++         campo é encontrado pelo nome da sua coluna; caso contrário, cada campo lê o seu trecho a
+
+@ 0 8 0 1b7ad7edc4c30a9a141aebdc22be9308
++         uma vez, descodificando cada um a partir do seu trecho (ou, sob um cabeçalho, da sua
++         coluna nomeada), e sob uma estratégia acumulativa põe o foco de cada um num `CellRef` e
++         só constrói o registo quando todos os campos tiveram sucesso.
++     entry .DsvProductDecoder   o `Decodable in Dsv` que uma derivação produz, envolvendo a sua função de descodificação
++       entry #Self   o tipo produto descodificado
++       entry #Form   a forma da qual se descodifica: `Dsv`
++       entry #decoded   descodifica uma linha no produto
++     entry .conjunction   a macro que deriva um descodificador de linha para um produto
+
+@ 0 2 0 1946b7b90e79599315e845d6e69d0e02
++     entry .conjunction   a macro que deriva um codificador de linha para um produto, concatenando as células dos seus campos
++   entry .Error   lançado quando um texto delimitado não pode ser analisado, ou uma linha não pode ser descodificada
+
+@ 0 1 0 08f213c7fa0453891a5683a85cc6f323
++         Erro `↯/s.83.1`, com um subcódigo vindo do seu `#reason`. Uma falha de **análise**, uma
+
+@ 0 2 0 02a5584036f9250817c291a6e0945a91
++         entrada. Uma falha de **descodificação** diz _could not decode the cell because the cell
++         was absent_, ou _because the value `value` could not be parsed as `expected`_; a sua
+
+@ 0 1 0 18b424c504fc29cc07a5058bf1f9aed1
++         no foco `CellRef` que uma estratégia acumulativa regista com ele.
+
+@ 0 1 0 0b1e0087861e97b416af95e5502ce906
++         Lançado pela `Tactic[Dsv.Error]` no âmbito por `read[Sheet]`, `read[Play in Dsv]`,
+
+@ 0 3 0 1704cec62aaed6190624a135c19b7e40
++         de análise), `Absent` (2, uma célula que falta numa linha curta ou uma coluna de
++         cabeçalho que falta na linha) e `Unparseable(value, expected)` (3, uma célula que o seu
++         descodificador rejeitou, com o texto da célula e o nome do tipo esperado).
+
+@ 0 1 0 042a8696f25ed0c20ea7ea2e3c479bc3
++           `MisplacedQuote` (subcódigo 1) é uma falha de análise: um carácter de aspas
+
+@ 0 2 0 10e58b17f2ea6bcb054d91fadef81ab0
++           descodificação para uma célula que a linha não tem. `Unparseable(value, expected)` (3)
++           é uma falha de descodificação para uma célula cujo texto, `value`, não pôde ser lido
+
+@ 0 1 0 05af457d0b6c75c71a78d667286bbdb0
++     entry .apply   cria um erro da fase de descodificação a partir de um formato e de um motivo, sem posição
+
+@ 0 1 0 04940729d99f13ce1f5ae38da80532f2
++         de um descodificador é carregada pelo `CellRef` em que ele tem o foco.
+
+@ 0 4 0 140b7221e229b1241ff7e2e933b2aa95
++     entry #row   a linha, contada a partir de 1, de uma falha de análise; `Prim` para uma falha de descodificação
++     entry #column   a coluna, contada a partir de 1, de uma falha de análise; `Prim` para uma falha de descodificação
++     entry #offset   o deslocamento em caracteres (unidades de código UTF-16) de uma falha de análise no texto descodificado; `0` para uma falha de descodificação
++         Um deslocamento em bytes não está disponível: o parser lê texto que já foi descodificado
+
+@ 0 1 0 130c3c823f6433140e2f3b4b7789d92d
++         carácter separa as células (`#delimiter`), qual põe uma célula entre aspas (`#quote`) e
+
+@ 0 1 0 0ed4b7fe6df7b56611766a1eb46ec9cc
++         âmbito; os padrões estão em `dsvFormats`, importados pelo nome, e qualquer outro é um
+
+@ 0 1 0 0dd01953928f5da1175b926746719ce0
++         descodificador derivado casa campos com colunas pelo nome. Tanto o parser quanto o
+
+@ 0 3 0 0586917d891d5f801ef0a71a03bc70d3
++     entry #delimiter   o carácter entre as células: `,`, uma tabulação ou um espaço, nos formatos padrão
++     entry #quote   o carácter que envolve uma célula que contém o delimitador, uma aspa ou uma quebra de linha
++     entry #escape   o carácter que faz o escape de uma aspa dentro de uma célula entre aspas; o mesmo que `#quote` em todos os formatos padrão
+
+@ 0 2 0 1c0bfa37591742ab1f9a4fdc170b3b39
++     entry #Quote   o carácter de aspas como identificador estável, para uso em padrões
++     entry #Escape   o carácter de escape como identificador estável, para uso em padrões
+
+@ 0 1 0 04a540391f3085b7162af86b1b01d627
++   entry .Redesignation   como um nome de membro em camel case é mapeado num nome de cabeçalho, para o acesso dinâmico às células de uma linha
+
+@ 0 1 0 1abd2bfded1ca01716584baea3655638
++         exige um no âmbito, de modo que `row.targetPerson[Text]` lê a coluna `Target Person`.
+
+@ 0 1 0 0f8e902ec7bc4794100de5e6692aa992
++         por omissão, e uma lambda de `Text` para `Text` é uma.
+
+@ 0 1 0 057fdc0f83ee75d9092f034dab88f3bd
++         Uma redesignação aplica-se apenas ao acesso dinâmico a membros: um descodificador
+
+@ 0 3 0 06135d747874825715ea6facee035c75
++   entry #as   descodifica a linha como um tipo que é `Decodable in Dsv`, como qualquer case class
++       Exige uma `Tactic[Dsv.Error]`, e acumula por meio do `Foci[CellRef]` no âmbito, que é o
++       predefinido a menos que uma estratégia acumulativa como `Validate[…, CellRef]` forneça um.
+
+@ 0 1 0 1218d86d67fa955c0f5a080ee4ed4bb6
++   entry #apply   lê a célula de uma coluna nomeada, descodificada para qualquer tipo `Decodable in Text`
+
+@ 0 2 0 0f161a2aaa3e7ce11e29217bf55d8085
++       caso contrário é a célula descodificada pelo `Decodable in Text` do tipo, que pode lançar
++       um erro pela sua própria tática.
+
+@ 0 1 0 1832c873f892161f1889e469c8aabfe0
++       Um pai do objeto companheiro `Dsv`, de modo que os seus givens estão no âmbito implícito de
+
+@ 0 1 0 07fec57a24f0759f011ecafa43c16b98
++       Tem precedência sobre o descodificador de linhas em `Dsv2`, de modo que declarar um
+
+@ 0 1 0 0b645ab2370095e51a8ca591d565e0d8
++       deixar o descodificador de linhas assumi-lo.
+
+@ 0 1 0 1df473e6abec80ac1914c6ea1a2e5f43
++ entry .Dsv2   os givens de menor prioridade do objeto companheiro `Dsv`: o fallback de texto, as escritas de um único registo e a leitura pelo descodificador de linhas
+
+@ 0 4 0 128584074bb268b21b6ddc0c7550371b
++   entry #decoder   qualquer tipo `Decodable in Text`, descodificado a partir da primeira célula de uma linha
++       Fica abaixo dos descodificadores de célula primitivos, que acumulam erros, então `Int` e
++       os demais usam esses; este aborta diante de uma célula ruim pelo descodificador de texto.
++   entry #encodableOver   `play.in[Text over Dsv]`: um valor como um registo de texto no `Dsv.Format` no âmbito
+
+@ 0 2 0 188210430296e0f01769accc7a6d66cf
++   entry #encodableOverData   `play.in[Data over Dsv]`: um valor como um registo, codificado em bytes no `Codepage` no âmbito
++   entry #aggregableIn   `read[Play in Dsv]` pelo descodificador de linhas: a primeira linha, descodificada com o `Decodable in Dsv` de `Play`
+
+@ 0 1 0 05d3600b717d048f075a46f145aba98f
++       leitura a partir de um stream analisa apenas até onde se estende o primeiro registo.
+
+@ 0 1 0 1a4c465c0f8a2a6310fc83da5fefc2c1
++       Um `Sheet` é a forma materializada dos dados delimitados: as suas `#rows` são um array de
+
+@ 0 3 0 0628a28358eb24fc04a28d46b481cb76
++       quando havia uma. O texto é lido como uma folha de cálculo com `read[Sheet]` sob um `Dsv.Format`,
++       e uma folha de cálculo é renderizada de volta em texto com `show` sob um; uma lista de valores
++       codificáveis torna-se uma folha de cálculo com `dsv`.
+
+@ 0 1 0 0ab2b831021fb5c1106b73e3e7874d37
++       contém o seu delimitador: em CSV a vírgula exige aspas, em TSV nada exige, e os valores
+
+@ 0 3 0 180e978bf71d017007b5a1da281d8e4c
++       Um ficheiro grande demais para ser mantido não precisa de folha de cálculo: `rows` sobre um stream
++       de caracteres produz as linhas uma de cada vez, pelo mesmo parser, e `rowsOf` analisa cada uma
++       diretamente num tipo. Uma folha de cálculo também é `Tabular`, então a `escritoire` renderiza-a
+
+@ 0 1 0 183a9623b9b42c041db58590a1f4c093
++       delimitador do seu formato é uma tabulação.
+
+@ 0 1 0 19069751f95ca493013ad389a3710c9c
++   entry .aggregable   lê texto como um `Sheet`, no `Dsv.Format` no âmbito
+
+@ 0 1 0 10fe9a708de15ee800d9ae15752ee38d
++       `#columns` da folha de cálculo listam-nos. Exige uma `Tactic[Dsv.Error]`, pela qual uma aspa
+
+@ 0 1 0 1742f15256195b8813dde42205b46233
++   entry .showable   renderiza uma folha de cálculo como texto delimitado no `Dsv.Format` no âmbito, uma linha de texto por linha da folha de cálculo
+
+@ 0 3 0 1f61cd2967e0356b0292e6cd268abffc
++       cabeçalho é escrito: as `#columns` da folha de cálculo não são renderizadas.
++   entry .streamable   renderiza uma folha de cálculo como um stream de texto, uma linha e um line feed por chunk
++       Exige um `Dsv.Format`. É o que permite escrever uma folha de cálculo em qualquer sink que receba
+
+@ 0 1 0 0d35e1d95bbb300104a1c683f9950766
++   entry .inspectable   uma renderização de depuração do formato, dos nomes de coluna e das células de uma folha de cálculo, sem exigir formato
+
+@ 0 3 0 008af9ff7b8d13d81f2c39b78c543a55
++   entry .tabular   renderiza uma folha de cálculo como uma tabela da `escritoire`, com uma coluna por nome de cabeçalho ou por posição
++       As colunas são as `#columns` da folha de cálculo, quando ela as tem, e caso contrário os números
++       `1`, `2`, … até à largura da primeira linha; cada coluna pode ser recolhida, e uma célula
+
+@ 0 3 0 1149e9926ef82a291d6f103a65b63680
++   entry .abstractable   envia uma folha de cálculo como corpo HTTP, como `text/csv`, ou `text/tab-separated-values` para um delimitador de tabulação
++       Exige um `Codepage` para codificar o texto e um `Dsv.Format`; o tipo de média é escolhido
++       a partir do delimitador do próprio `#format` da folha de cálculo.
+
+@ 0 1 0 1478e9a98b64e17b1e04b23a52beb43f
++   entry #format   o `Dsv.Format` sob o qual a folha de cálculo foi analisada, ou `Unset` para uma construída à mão
+
+@ 0 2 0 02861d339f2cc2d71867de1409aad635
++   entry #as   descodifica todas as linhas como um tipo que é `Decodable in Dsv`, numa `List`
++       Exige uma `Tactic[Dsv.Error]` e um `Foci[CellRef]`, que é o predefinido a menos que uma
+
+@ 0 1 0 07e22cbf6d5a155c148444ec85166140
++ entry .DsvReader   o leitor de tokens do qual um `Dsv.Parsable` lê: uma linha de cada vez, com as suas células endereçadas no lugar
+
+@ 0 1 0 0fe59a374e1393bf101b5515a35e817c
++       de cada vez com `#nextRow` e expõe as células da linha atual, mantidas no buffer reutilizável
+
+@ 0 1 0 03de80cf6839650c0ed9442aa1908842
++       `Dsv.Parsable` lê um registo sem que nenhum valor de linha `Dsv` seja construído. Ele
+
+@ 0 1 0 13de44c610896fa409b1063936d80011
++   entry #cell   a célula num índice da linha atual, ou `Unset` se a linha for mais curta
+
+@ 0 1 0 0e9225227645caa9091a7b314b29ab58
++ entry .CellRef   a posição de uma célula a ser descodificada: o foco com que cada `Dsv.Error` acumulado é registado
+
+@ 0 2 0 152a23fc96300d4c16811574db566ee0
++       Quando uma linha é descodificada num produto sob uma estratégia acumulativa, cada campo é
++       descodificado dentro de um `focus(CellRef(…))`, de modo que cada erro que a estratégia
+
+@ 0 1 0 1c58d1b4da9fec4a0afb06ca3094f1ce
++       nomeia como o tipo do foco, e o seu handler lê-o como `prior`.
+
+@ 0 2 0 1078cbb1b68c509c1c94b3c0e4d37c63
++   entry #ordinal   a linha da célula; o descodificador derivado, que vê uma só linha, sempre regista `Prim`
++   entry #column   o nome do campo a ser descodificado, que é o nome da coluna sob um cabeçalho
+
+@ 0 1 0 1224bdb1ab8e985810067a4d4bac0c13
++ entry .Spannable   quantas células um tipo ocupa numa linha posicional, campo por campo
+
+@ 0 1 0 1d92ed82ea250dca007c78a45772a341
++       trechos dos seus próprios campos para uma case class aninhada. O descodificador de linhas e
+
+@ 0 2 0 006012c2e6b751010bcfec2ea7bfff26
++       A descodificação posicional é frágil por natureza: um campo acrescentado a uma case class
++       aninhada desloca todas as colunas depois dele, sem nada no ficheiro que o indique. Um
+
+@ 0 1 0 089f05d8c104d53d09014b51f05e7d9a
++   entry .optional   um campo `Optional` ocupa exatamente tantas células quanto o seu tipo interno
+
+@ 0 1 0 06fdd3bb3bb9eeb91ddd0415df32777f
++     Uma extensão sobre qualquer valor que seja `Encodable in Dsv`, que cada tipo produto
+
+@ 0 1 0 1bd85b75d56c333506f556325ce92961
++ entry .rows   as linhas de um stream de caracteres, analisadas uma de cada vez, como um `Iterator[Dsv]` de uso único
+
+@ 0 2 0 1bfc436728c314be16d60f3ad13b375e
++     parser carrega o seu estado entre os reabastecimentos. Sob um formato com cabeçalho, a linha
++     de cabeçalho não é produzida, mas cada linha conhece os nomes das suas colunas. Exige um
+
+@ 0 1 0 116c078e8be1c0b51471ff3b7806d8e4
++ entry .rowsOf   as linhas de um stream de caracteres, cada uma analisada diretamente num tipo pelo seu `Dsv.Parsable`
+
+@ 0 1 0 0feeb882f8f243011f6cf66586189dcd
++     atravessar um ficheiro grande. `Play` precisa de um `Dsv.Parsable`, declarado ou (sob
+
+@ 0 1 0 158aee666efba7c41fde4c89c0e96809
++       Cada análise e cada renderização exigem um `Dsv.Format` no âmbito, e a escolha nunca é
+
+@ 0 2 0 1359a266690bb38d14608fba87bd23d3
++       `Dsv.Redesignation` no âmbito para encontrar a coluna que um membro nomeia, e não há
++       predefinição: uma delas é importada pelo nome, ou uma lambda de `Text` para `Text` é vinculada
+
+@ 0 2 0 1352cb4c09e145f71af96829779ffff0
++       âmbito, de modo que um membro escrito errado não vira silenciosamente uma consulta de
++       coluna. `import dynamicAccess.dynamicDsv` o concede pelo resto do âmbito;
+
+@ 0 1 0 0d50777a31158f5518fcf24241755ad6
++   entry .dynamicDsv   `Dsv is Dynamical`: habilita `row.column[T]` para cada linha no âmbito
+
+@ 0 1 0 0f958d74a7a6322511ed0bb8225f33c8
++       Um campo `Optional` de uma linha descodificada enfrenta duas situações: a sua célula está
+
+@ 0 1 0 0c40a4e5d7189cae03e0b0cc01f02fc2
++       ou a sua célula está presente mas o seu descodificador interno a **rejeita**. Por omissão, uma
+
+@ 0 1 0 14461e24a2c090181248647f19ccd00a
++       Elas governam tanto o descodificador de linhas (`Dsv.optionalDecodable`) quanto o parser
+
+@ 0 4 0 114ef283d3291a1a1290ce8cd892eda0
++   entry .lenientDsvAbsence   uma célula ausente de um campo `Optional` é `Unset`; a predefinição
++   entry .strictDsvFaults   uma célula que o descodificador interno rejeita lança `Dsv.Error`, mesmo para um campo `Optional`; a predefinição
++   entry .lenientDsvFaults   uma célula que o descodificador interno rejeita é `Unset` para um campo `Optional`
++       A descodificação interna é executada sob `tolerate`, então o seu erro é descartado em vez de
+
+@ 0 1 0 1efc766cb0517db31fa6605085eadcab
++ entry .optics   lentes sobre as células de uma linha pelo nome da coluna e sobre as linhas de uma folha de cálculo, a importar pelo nome
+
+@ 0 3 0 19693c3a80651df4151670f9373801fe
++       células: uma célula de uma linha com cabeçalho é endereçada pelo nome da sua coluna, e as
++       linhas de uma folha de cálculo por posição, todas de uma vez, ou por um predicado. Com elas
++       importadas, `lens` atualiza uma folha de cálculo em lugar de uma cópia escrita à mão.
+
+@ 0 3 0 01c3befbcbc087be0e2d8dc0515a9d24
++   entry .dsvRowOptical   endereça a linha de uma folha de cálculo num `Ordinal`: `_(Sec)` é a segunda linha
++   entry .dsvRowEachOptical   endereça todas as linhas de uma folha de cálculo: `_(Each)`
++   entry .dsvRowFilterOptical   endereça as linhas de uma folha de cálculo que satisfazem um predicado: `_(Filter[Dsv](…))`
+
+@ 0 1 0 054858621a83945605208d077331fa16
++ entry .construables   os tipos de média `text/csv` e `text/tab-separated-values` interpretados como um `Sheet`, a importar pelo nome
+
+@ 0 2 0 152b2f007c86e32917d15bd6a4dcd240
++       corpo de uma resposta de um dado tipo de média; nada é interpretado sem uma escolha
++       deliberada, então cada mapeamento é importado pelo nome. Com um no âmbito, um cliente da

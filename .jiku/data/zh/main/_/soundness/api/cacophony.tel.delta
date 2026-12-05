@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 16 0 059b923c79e45ab91838baacad07c9c9
++     entry #audible   预期的格式，若需要检测格式则为 `Unset`
++   entry #channels   声道数：单声道为 1，立体声为 2
++   entry #bitsPerSample   每个样本的位深：8、16、24 或 32
++   entry #frames   帧数，每帧为每个声道各持有一个样本
++   entry #sampleRate   作为频率的采样率：`8000.0*Hertz`
++       一个 `Quantity[Seconds[-1]]`，因此它能与其他量一起参与算术运算，而不是一个裸数字。
++   entry #duration   以秒计的音频长度：帧数除以采样率
++       一个 `Quantity[Seconds[1]]`。
++   entry #apply   某个声道和帧上的样本，作为有符号整数
++       `audio(channel, frame)` 从字节中解码一个样本，遵循格式的字节序和符号性，并进行符号扩展，因此 16 位样本的范围是 −32768 到 32767。
++       下标不会对照 `#channels` 和 `#frames` 进行检查。
++   entry #to   以另一种格式重新表达的同一音频：`audio.to[Aiff]`
++       样本是共享的，而不是复制的，声道布局保持不变；只有 `Form` 改变，随之改变的是该值读作的字节以及提供它时所用的媒体类型。
+
+@ 0 3 0 05eca15e54a9e708152af602619e27a5
++         从不可用或无法满足配置的输入设备录音会抛出 `Feed.Error`。
++         在 macOS 上，JVM 必须已获得麦克风权限，否则 `Feed.list` 为空。
+
+@ 0 4 0 0b1aa6ca1b9516d81143477a4f0f63f8
++ entry .Aiff   AIFF 格式，作为 `Audio in Aiff`
++     一个密封类型，其伴生对象持有 `Audible` 实例 `audibility`，名称为 `AIFF`，媒体类型为 `audio/x-aiff`；`Aiff()` 返回它。
++     AIFF 文件是大端序的，`Audio#apply` 在索引样本时会遵循这一点。

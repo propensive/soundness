@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 051e5764d03e97530b1a686351665b98
++ construtor regista o `value` problemático e um `reason: Reason` que indica qual etapa da análise
+
+@ 0 1 0 0311e7e8a3c64e0f1d99b0b49b11f6b3
++ A entrada correspondeu ao padrão de carimbo de tempo, mas um dos seus componentes numéricos não pôde
+
+@ 0 1 0 02e378bcf4a8c31b13f209780b8453c4
++ Um componente de data ou de horário estava fora do seu intervalo válido — por exemplo, mês 13, dia

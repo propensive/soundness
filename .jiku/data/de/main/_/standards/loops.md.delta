@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 9 0 1fe7faedeb25135a16fd2ea3dbe97cb4
++ column  Empfänger
++ column  Abbaubar
++ column  Warum nicht
++ row  eingefrorenes `Array[element]^{}`, `Data`  ja
++ row  `Sequence`, `Text`, `IndexedSeq`, `Map`, `Set`  ja
++ row  `List`, `Chain`  hinter einer dysasymptotischen Bestätigung
++ row  veränderliches `scala.Array`  nein  keine `Countable`- oder `Applicable`-Instanz
++ row  Varargs-`Seq` (ein Klassenparameter; der wiederholte Parameter einer Methode ist eine `List`)  nein  keine `Countable`- oder `Applicable`-Instanz
++ row  `IndexedSeq`, deren Elemente Capabilities tragen  nein  die `Countable`-Instanz ist capture-frei, und eine Capability kann nicht in sie fließen
+
+@ 0 7 0 032257bb471503541b42dead1e8cd2f2
++ Implementierungen liefern den schnellen Kern — `update def advance(): Boolean`, das vorrückt und
++ das Element in ein `var` materialisiert, und `def current: element`, ein schlichtes Lesen — und
++ erben alles andere. Lazy Kombinatoren (`map`, `filter`, `sweep`, `keep`, `skip`, `zip`, `indexed`,
++ `trace`, `excerpt`, `batched`, `distinct`, `concat`, `flatMap`) verbrauchen ihren Empfänger und
++ geben einen frischen Iterator zurück, dessen Capture-Menge das Lambda benennt, sodass ein Lambda,
++ das einen exklusiven Wert captured, auch das Ergebnis exklusiv macht; `flatMap` nimmt ein Lambda,
++ das eine *Collection* (`Traversable`) zurückgibt, niemals einen Iterator.

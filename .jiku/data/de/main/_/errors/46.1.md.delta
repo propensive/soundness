@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 11 0 05d96b5de454f9b20477a85ad912316f
++ column  Grund
++ column  Bedeutung
++ column  Meldung
++ column  Behebung
++ row  `↯/s.46.1.1`  `MissingEquals`  Eine Parameterkomponente hatte kein `=`, das Name und Wert trennt.  `` ↯/s.46.1.1 the geo URI is not in the correct format because the parameter does not contain an `=` ``  Schreiben Sie Parameter als `name=value`.
++ row  `↯/s.46.1.2`  `MultipleEquals`  Ein einzelner Parameter enthielt mehr als ein `=`.  `` ↯/s.46.1.2 the geo URI is not in the correct format because the parameter contains more than one `=` ``  Kodieren Sie `=`-Zeichen, die im Wert stehen sollen, per Prozentkodierung.
++ row  `↯/s.46.1.3`  `BadScheme`  Die URI begann nicht mit `geo:`.  `` ↯/s.46.1.3 the geo URI is not in the correct format because the value does not begin with the `geo:` URI scheme ``  Stellen Sie der URI `geo:` voran.
++ row  `↯/s.46.1.4`  `ExpectedSemicolon`  Nach dem Höhenwert wurde ein `;` erwartet, aber nicht gefunden.  `` ↯/s.46.1.4 the geo URI is not in the correct format because a `;` was expected after the altitude value ``  Trennen Sie die Höhe mit `;` von nachfolgenden Parametern.
++ row  `↯/s.46.1.5`  `UnexpectedSuffix`  Auf die Koordinaten folgte Inhalt, der weder mit `,` noch mit `;` begann.  `` ↯/s.46.1.5 the geo URI is not in the correct format because a `,` or `;` was expected ``  Leiten Sie die Höhe mit `,` und Parameter mit `;` ein.
++ row  `↯/s.46.1.6`  `ExpectedCoordinates`  Breiten- und Längengrad fehlten oder ließen sich nicht als Zahlen parsen.  `↯/s.46.1.6 the geo URI is not in the correct format because latitude and longitude coordinates were expected`  Geben Sie unmittelbar nach `geo:` zwei durch Komma getrennte Dezimalzahlen an.
++ row  `↯/s.46.1.7`  `BadUncertainty`  Der Wert eines Parameters `u=` (Unsicherheit) war keine gültige Zahl.  `` ↯/s.46.1.7 the geo URI is not in the correct format because the `uncertainty` parameter vas not a valid number ``  Geben Sie für `u=` einen nichtnegativen Dezimalwert an.

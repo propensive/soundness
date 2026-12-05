@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 15670c3ac4d365f60626c019b5861e52
++ says where a program's data, configuration, cache and state belong. It honours the user's
+
+@ 0 1 0 0a0fab754db124bf147ebe5b0f630851
++ synchronisation and cleaning expect them.
+
+@ 0 1 0 1a8353433d41ee0211313cb73e143054
++ depth of colour from `COLORTERM` where that is set, and from `tput` otherwise, which is how
+
+@ 0 1 0 0ee3a6df94d1b0c616f69735e27b3dd7
++ - [Classpath](classpath.md) reads the classpath from a system property, and [internationalisation](internationalization.md) the locale from the environment.

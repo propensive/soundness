@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 16ee9338148ad33a19785fba3305f7c7
++ Um JAR não precisa de nomear uma classe principal, então ler `MainClass` de um manifesto dá um nome de

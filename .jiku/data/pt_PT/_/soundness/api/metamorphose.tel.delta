@@ -1,0 +1,66 @@
+jiku 2 language
+
+@ 0 1 0 0cf9113650c90a38049d61263e67566e
++     Internamente, uma permutação é o seu [código de Lehmer](https://en.wikipedia.org/wiki/Lehmer_code)
+
+@ 0 1 0 0b4b4f097e425d430f5090a51bd95978
++ entry .Permutation   um rearranjo reversível de uma sequência, armazenado como o seu código de Lehmer fatorádico
+
+@ 0 1 0 1c6318e6e0e99e6a130a9d71538b649a
++       do seu número com `Permutation(Factoradic(n))`; como o número *é* a permutação, os dois
+
+@ 0 2 0 09b058bf5baf9f871cd7fa61c73d336a
++       Aplicada a uma lista, ela rearranja os elementos (`#apply`); `#inverse` desfaz-a. Uma
++       permutação não regista o comprimento a partir do qual foi construída, apenas o sufixo mais
+
+@ 0 1 0 11cf71933cd70f9b0b7390c71ce43d29
++       permutação que deixa os seus elementos iniciais no lugar tem um `#lehmer` mais curto que a sua
+
+@ 0 1 0 0c8d7f02e612599502c2c3b786d2eb9c
++       de dois do seu número fatorádico: `permutation.in[Data]`.
+
+@ 0 1 0 074eefe2d2252dbd1b99f0553fa06f82
++   entry .apply   uma permutação a partir dos seus índices reordenados, verificados como sendo cada um de `0` a `n - 1` uma vez
+
+@ 0 3 0 198123141d70df56164dad7e9d0108d4
++       O construtor da case class, `Permutation(factoradic)`, cria uma a partir do seu número, sem
++       verificação, já que qualquer fatorádico não negativo é uma permutação.
++   entry .bySize   cada permutação de `n` elementos, na ordem dos seus números fatorádicos
+
+@ 0 1 0 1298d674c9c10301190cbd076b20afaa
++   entry .encodable   codifica uma permutação como `Data`: os bytes do seu número fatorádico
+
+@ 0 2 0 051b8f094b3de7ce1cea9364ee3db639
++       `BigInt#toByteArray` os fornece. Não há given de descodificação; leia os bytes como um
++       `BigInt` e envolva-o num `Factoradic` para recuperar a permutação.
+
+@ 0 1 0 03ece91e2b73c5f10000f5fc72b1c2e2
++         row  `BaseRange(value, base)`  1  _the value `value` is too large for its positional base `base`_  um dígito passado a `Factoradic(List(…))` não é menor que a base da sua posição
+
+@ 0 1 0 059779810465b69d0e46e42e8371b28d
++       `#factoradic` expandido nos seus dígitos, do mais significativo para o menos, sem zeros à
+
+@ 0 1 0 0f9321c4e995598119f2ba7ede29316b
++   entry #apply   rearranja uma lista, ou fornece o índice do qual uma posição toma o seu elemento
+
+@ 0 1 0 1228d56f34366dea0e2f73308f5dc631
++       `Permutation.Error` com `TooShort` caso contrário; uma lista mais longa mantém os seus
+
+@ 0 1 0 030eb25adca6616e086c75a0e52b6112
++       dele, já que uma permutação fixa cada ponto fora do seu domínio. Ela lê uma `List` por
+
+@ 0 1 0 12eaf6105b4dc4a01ce873c593d49cbb
++       Para qualquer lista `xs` longa o suficiente, `p.inverse(p(xs)) == xs`. A identidade é a sua
+
+@ 0 1 0 1ff84705fb8b99e809f26ce49365f5e2
++       *i* + 1 e valor posicional *i*!, de modo que cada inteiro não negativo tem uma única
+
+@ 0 2 0 0d70895b91417f661b97cbb5f7ddcf44
++       constrói um a partir dos seus dígitos, do mais significativo para o menos, e `#expand`
++       devolve-os.
+
+@ 0 1 0 016657e8a3fb901813f52272c02dec17
++   entry .apply   um fatorádico a partir dos seus dígitos, do mais significativo para o menos, cada um verificado como menor que a sua base
+
+@ 0 1 0 0f4e644b663268b41e62fb3e67d14706
++       Um dígito que não é menor que a sua base lança `Permutation.Error` com `BaseRange`, então ele

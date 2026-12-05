@@ -1,0 +1,100 @@
+jiku 2 language
+
+@ 0 5 0 03fa95c8a63e5996177a64a91c4ae1f2
++     detail
++         La forme sur octets de `.loadable` : le XML est analysé directement depuis les `Data`, si
++         bien que l'encodage déclaré est respecté. Il exige un `Buffering` dans la portée ainsi
++         qu'un `XmlSchema` et les tactiques pour `Parse.Error`, `Xml.Error` et `Mathml.Error`.
++         C'est l'instance par laquelle passe la lecture d'un fichier : `path.load[Math]` donne le
++         `Document[Math]`, dont la `root` est le `Math`.
+
+@ 0 3 0 03854075358e36301c0d54f1e6707fd5
++     detail
++         Décide si le navigateur compose la formule comme une équation affichée ou dans le texte
++         courant. Relu depuis l'attribut `display` par `Mathml.Parser.decodeMath`, où une valeur
++         non reconnue devient `Inline`.
+
+@ 0 4 0 1b39f1cb355020d218c6dc18a5f48431
++     detail
++         `Mi(t"x")`. En Ergo, une suite de lettres forme un seul identifiant, si bien que `sin`
++         vaut `<mi>sin</mi>` et que `x y` en fait deux. Un identifiant d'une seule lettre est mis
++         en italique selon les règles propres à MathML ; l'attribut `mathvariant="normal"` (la
++         directive `⦱` d'Ergo) le rend droit.
+
+@ 0 3 0 141193924bbbc5b018b2f6fbbeba5797
++     detail
++         Un trait scellé. Les scripts d'angle et les limites centrées sont positionnels ;
++         `Mmultiscripts` est un conteneur dont les enfants entrelacent la base, ses post-scripts,
++         un marqueur `Mprescripts` et ses préscripts, avec `Mnone` comme marque de place vide.
+
+@ 0 1 0 165b5e3ba8f81b620c6063800f46dad1
++     entry #underscript
++       info
++           le script, centré en dessous
+
+@ 0 1 0 151668f57fd9551300a096cc11427db4
++     entry #overscript
++       info
++           le script, centré au-dessus
+
+@ 0 3 0 1600414ce0f360b10162513928575414
++     detail
++         Le `∑↓(i = 1)↑n` d'Ergo : la forme naturelle des limites d'un grand opérateur. `Cell`
++         dessine les limites centrées au-dessus et en dessous de la base.
+
+@ 0 5 0 0c5dc05dfba38936158af204a4fadfc3
++       detail
++           `NotMathml(label)` (raison 1, _the root element was `<label>` instead of `<math>`_) :
++           la racine du document, ou la page HTML, n'avait pas d'élément `<math>` ; le label vaut
++           `<missing>` lorsqu'un fragment ou une page n'en contenait aucun. `UnknownElement(label)`
++           (raison 2, _the element `<label>` is not a known MathML element_) : un élément à
++           l'intérieur de `<math>` dont `Mathml.Parser.decodeNode` ne reconnaît pas la balise.
+
+@ 0 12 0 13b124ebee391baa193fc83874895a99
++         Les règles de mise en page : un exposant ou un indice qui peut s'écrire avec les glyphes
++         d'exposant et d'indice d'Unicode (chiffres, signes, crochets et une grande partie de
++         l'alphabet latin, mais pas de `q` en exposant) est composé sur la ligne même de la base,
++         comme `x²` ou `xᵢ` ; tout le reste — une lettre grecque, une fraction, un script imbriqué
++         — s'empile en diagonale. Une fraction centre ses parties autour d'un filet `─` ; une
++         racine carrée dessine un vinculum `┌─`, avec une tige `│` et un pied `╲` lorsque le
++         radicande dépasse une ligne de hauteur ; une racine n-ième place l'indice une ligne
++         au-dessus du signe. Dans une ligne, les opérateurs binaires sont espacés, et les crochets,
++         les intégrales et les grands opérateurs `∑` et `∏` s'étirent à la hauteur du contenu : un
++         crochet devient des pièces de dessin de boîte, une intégrale un tracé `╭`–`│`–`╯` (doublé
++         ou triplé, avec un `○` pour une intégrale de contour), et `∑` et `∏` un dessin au trait
++         dimensionné selon le terme sommé. Les constructeurs du compagnon (`beside`, `fraction`,
++         `radical`, `bracket`, …) sont les primitives que compose `of`, utilisables directement
++         pour une mise en page personnelle.
+
+@ 0 2 0 00b6c8fffb2aebc5063ef6ab0ef9fd09
++       detail
++           Les deux parties sont centrées dans la largeur de la plus large, plus une colonne de
++           marge de chaque côté ; la ligne de base est le filet.
+
+@ 0 3 0 01ec648608296759047f7f76597a566e
++     entry .overscript
++       info
++           centre une cellule au-dessus d'une cellule de base
++     entry .underscript
++       info
++           centre une cellule en dessous d'une cellule de base
++     entry .underover
++       info
++           centre une cellule au-dessus et une autre en dessous d'une cellule de base
+
+@ 0 1 0 047b5346b2e3dd6504a13e1f1d0c688a
++     entry #hcenter
++       info
++           centre le bloc dans un nombre de colonnes plus grand ; ne le rétrécit jamais
+
+@ 0 5 0 1a0ebabc7fd0acf6074176a91d5d798a
++       Un glyphe d'opérateur auquel il manque un opérande se dégrade en opérateur littéral, si
++       bien que `(↗)` vaut `<mo>↗</mo>` plutôt qu'une erreur. Chaque attribut de présentation de
++       MathML Core possède un glyphe de **directive postfixe** qui se lie à l'atome ou au groupe
++       situé à sa gauche. Un attribut booléen ou énuméré a un glyphe nu pour chaque valeur, et
++       un attribut à valeur libre (une longueur, une couleur ou un entier) prend sa valeur entre
++       les crochets de regroupement, lue telle quelle :
+
+@ 0 2 0 0d4558b1a6b1677005e238a45b5c5a93
++       Le regroupement décide de la portée : `(x↗2)●(red)` colore toute la puissance,
++       `x↗2●(red)` seulement le `2`.

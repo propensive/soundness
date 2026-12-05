@@ -1,0 +1,97 @@
+jiku 2 language
+
+% 0 1 0 04ca74f1b6c0c7661e69d6bb2fe49e3d
+
+% 0 1 0 06c9b06b07d2a2cf005e60ebef404cc1
+
+@ 0 11 0 08192d9d5c0c28d8071c75301139abd5
++       错误由三个数字标识，它们构成其 bolt 代码。
++       `module` 是错误所在库的编号，记录在 `bolt` 注册表的 `s.tel` 中；`number` 是该错误在库内自己的编号，即编写该错误类型时下一个空闲的编号，且从不复用（已退役的编号留在注册表中，并加以标记）；`variant` 是错误原因的编号——即其 `Reason` 分支（一个扩展 `Clarification` 的枚举）的 `number`——若该错误没有原因则为 0。
++       错误在 `doc/work/errors/<module>.<number>.md` 中有文档，说明其起因和常见的补救办法，因此用户报告中的 `↯/s.25.1` 可以被查到，而不必猜测。
++       以 `Error(message)` 编写的错误的 `module = 0`：没有代码，`getMessage` 只是其消息本身。
++       该代码就是 `#labelled`、`getMessage` 以及编译时 `halt` 的消息开头的 `↯/s.25.1.2`。
+
+@ 0 26 0 13e4e5c917863fe01be8bfb508bfd298
++   entry .apply   将任意 `Throwable` 作为 `Error`：若它本身就是则原样返回，否则包装为 `Error.Unchecked`
++       `Error(throwable)` 将 `Error` 原样传递，并将其他任何 `Throwable` 包装在 `Error.Unchecked` 中，保留其消息和堆栈跟踪。
++       JDK 异常正是以这种方式成为可以被抛出的 `Hazard`。
++   entry #module   错误所在库的编号：`↯/s.25.1.2` 中的 `25`，无编号的错误为 0
++   entry #number   错误在其库内的编号：`↯/s.25.1.2` 中的 `1`
++   entry #variant   原因在错误内的编号：`↯/s.25.1.2` 中的 `2`，或 0
++   entry #bolt   错误的 bolt 代码；无编号的错误为 `Bolt.Uncoded`
++       因另一个项目的错误而报告的错误会覆盖它，以携带那个错误的代码：Stratiform 的 `Tel.Error` 对于 TEL 规范所编号的原因为 `↯/s.118.1/t.1.7`。
++   entry #message   错误的消息，作为结构化的 `Message`
++   entry #diagnostics   构建错误时所用的 `Diagnostics`
++       提供它是为了让转译后的错误可以沿用原错误的选择来构建：`InputError(text)(using error.diagnostics)`。
++   entry #fullClass   错误类的全限定名称，以其各段表示
++   entry #className   错误类的简单名称
++   entry #component   类名的第一段：定义它的库
++       类的全限定名称的第一段，对于 Soundness 错误而言就是顶层包。
++       堆栈跟踪会将它与错误的类一并列出，以说明错误来自何处；任何消息都不以它为前缀。
++   entry #errorCode   以文本表示的代码，`↯/s.25.1` 或 `↯/s.25.1.2`；无编号的错误为空
++   entry #colourCode   以 `↯/s.25.1.2` 表示的代码，带 ANSI 颜色；无编号的错误为空
++   entry #labelled   带有代码前缀的消息：`↯/s.25.1.2 message`
++       错误没有编号时只有消息本身。
++       当错误变为编译错误时，`HaltTactic` 报告的就是它。
+
+@ 0 18 0 0d50cb3388f0a9f21040f3eb3453c797
++   entry .Soundness   bolt 代码用来指称 Soundness 的字母，`s`
++   entry .Uncoded   没有代码的诊断信息的代码
++   entry .prefix   文本开头的代码（无论是否带括号），以及它占用了多少个字符
++       若文本不以代码开头，则为 `Uncoded` 和零。
++       计数包括代码之后的一个空格，因此丢弃这么多字符后剩下的就是消息。
++   entry .parse   某个文本所构成的代码；若它不恰好是一个代码，则为 `Uncoded`
++   entry #project   项目的字母
++   entry #subdivision   项目中某个部分的编号：对 Soundness 而言是库的编号
++   entry #error   错误在该细分部分内的编号
++   entry #variant   错误变体的编号，或 0
++   entry #site   报告该错误的位置的编号，或 0
++   entry #cause   导致报告此错误的代码，或 `null`
++   entry #coded   这是否确实是一个代码：只有 `Uncoded` 为 false
++   entry #carrier   被报告的错误，不含其原因
++   entry #carrying   携带另一个代码的此代码，被携带者位于复合代码的最内层
++   entry #text   代码的书写形式，`↯/s.25.1.2`；`Uncoded` 为空
++   entry #label   写在消息之前的代码形式：即 `#text`，不带括号
++   entry #colorLabel   带 ANSI 颜色的代码
+
+@ 0 25 0 0caa393d471c2358092a80d3848f8a7a
++   entry .apply   由一段字面文本组成的消息
++       `Message(text)` 是没有嵌入部分的消息。
++       重载 `Message[tuple] (messages, done)` 是 `m"…"` 宏用来通过 `Communicable` 实例转换替换值元组的内联辅助方法；它不供直接使用。
++   entry .communicable   `Message` 以其自身插入另一条消息
++       位于 `Message` 自己的伴生对象中，使其处于 `Message is Transcribable to Message` 的隐式作用域内，日志记录器正是借此记录裸消息。
++   entry #texts   字面片段，比嵌入部分多一个；部分相邻处为空文本
++   entry #messages   嵌入的部分，按顺序排列
++   entry #+   `left + right`：连接，连接处的文本合并为一个片段
++   entry #segments   将消息表示为其文本与部分交错组成的单个扁平列表
++   entry #fold   以深度优先方式呈现消息，函数接收每段文本及其嵌套层级
++       `message.fold(initial)((accumulator, text, level) => …)`：按阅读顺序给出消息及其各部分的每个字面片段，以及它所嵌入的深度（顶层为 0）。
++       `#text` 和 `#colorText` 都是折叠。
++   entry #text   展平为纯文本的消息，多行字面量会被解包
++       三引号 `m"""…"""` 中的各行会被修剪并以单个空格连接，空行变为换行符，因此消息可以在源代码中跨行排版，而这种排版不会传到读者那里。
++   entry #colorText   作为终端文本的消息，嵌入部分为斜体，更深的部分为粗斜体
++       只有 ANSI 样式——尽管名称如此，但没有颜色——深度 1 为斜体，深度 2 及以上为粗斜体。
++       当编译器的颜色设置开启时，宏的 `halt` 会使用它。
++   entry #unwrap   折叠多行字符串：各行被修剪并以空格连接，空行变为换行符
++       即 `#text` 所应用的规范化；它是公开的，使呈现器可以对字面量应用同样的规则。
+
+@ 0 12 0 1f2e026154fad1261b754d7baeb497bb
++ entry .halt   从宏中报告编译错误并中止展开
++     用于宏实现，作用域中需有 `Quotes`。
++     `halt(message)` 通过 `report.errorAndAbort` 报告该 `Message` 的文本（当编译器的 `-color` 设置开启时，通过 `Message#colorText` 着色）；`halt(message, position)` 附加一个位置。
++     带编号的重载以错误的代码 `↯/s.25.1 ` 作为诊断信息的前缀——`halt(module, number, message)`、`halt(module, number, message, position)`——或者以其原因的编号 `↯/s.25.1.2 ` 作为前缀：`halt(module, number, reason, message)` 和 `halt(module, number, reason, message, position)`，其中 `reason` 是一个 `Clarification`。
++     带编号形式的位置参数是 `Matchable`，不是 `quotes.reflect.Position` 的值（或 `null`）会不带位置地报告。
++     每个由宏抛出的代码都与运行时错误一样，在 `doc/work/errors` 中有一个页面。
+
+@ 0 6 0 1d404b3ebf4c095e0bf821ba1e0aabe1
++       `m"…"` 和其他插值器共用的转义规则，以运行时函数的形式提供给在输入中遇到转义的解析器。
++       `escape(text)` 解码文本中的每个转义；`standardEscape` 是该循环的一步。
++       可识别的转义为 `\\`、`\n`、`\r`、`\f`、`\b`、`\t`、`\e`、`\"`、`\'` 和 `\uXXXX`。
++       这些函数将 `TextEscapes.Error` 作为受检异常抛出（`throws`，而不是 `raises`），因此调用者需要作用域中有 `CanThrow[TextEscapes.Error]` 或 `unsafeExceptions.canThrowAny`。
+
+@ 0 8 0 1d1e41982ca43d1b142913421323e9d3
++   entry .standardEscape   解码某个位置上的一个字符：该字符（或 -1）、下一个位置，以及是否有转义处于开启状态
++       `standardEscape(text, cursor, escaping)` 在 `escaping` 所表示的状态下读取 `cursor` 处的字符，并返回解码后的字符（当该字符开启一个转义而未产生任何字符时为 `-1`）、继续读取的位置以及新的状态。
++   entry .escape   解码文本中的每个转义
++       对于无法识别的转义、不完整的 `\u` 序列，或以单独的反斜杠结尾的文本，抛出 `TextEscapes.Error`。
++   entry .Error   在转义序列无效时抛出

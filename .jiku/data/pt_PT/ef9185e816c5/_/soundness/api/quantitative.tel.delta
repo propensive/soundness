@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 1a94f7a6c0fd69810fbda68453d3228f
++       âmbito: `suffix` é escrito depois da leitura (`°C`), `reading(temperature)` é a leitura de
++       uma temperatura *nesta escala* (`Celsius.reading(Celsius(30))` é 30.0), e
+
+@ 0 2 0 14f136b084f1e3b91caae109a2dfe81e
++       Símbolo `ton`; vinte hundredweights, 1016 quilogramas. O seu valor de unidade é `Ton`.
++   entry .designation   o símbolo `ton`

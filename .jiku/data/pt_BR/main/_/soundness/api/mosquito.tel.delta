@@ -1,0 +1,104 @@
+jiku 2 language
+
+@ 0 12 0 10414adda7f6030c1052878bb4b577d8
++       A aritmética é feita por instâncias de classes de tipos, cada uma `inline` e indexada pelo
++       tamanho, então uma incompatibilidade não compila: `+` e `-` entre dois vetores de um mesmo
++       tamanho (`.addable`, `.subtractable`), `-` unário (`.negatable`), `*` e `/` por um escalar
++       (`.scalarMultiplicable`, `.scalarDivisible`) ou, elemento a elemento, por outro vetor do
++       mesmo tamanho (`.vectorMultiplicable`, `.vectorDivisible`). O produto escalar de dois
++       vetores é `dot`, e não `*`; o escalar fica à direita (`v*2`, e não `2*v`); e os elementos
++       decidem o resultado, então somar um vetor de pés a um vetor de metros dá metros, e o
++       produto elemento a elemento de dois vetores de metros é um vetor de metros quadrados. As
++       operações que não são instâncias — `element`, `apply`, `list`, `iarray`, `size`, `norm`,
++       `map`, `unitary`, `dot` e `cross` — são métodos de extensão declarados em
++       `mosquito.internal`, disponíveis com `import soundness.*`, e cada um tem a sua página lá.
+
+@ 0 19 0 051f4a986e9269f30432c9e429db3606
++   entry .apply   `Affine[Double](a, b, c, d, e, f)`: uma transformação a partir das suas seis entradas
++       Precisa de `Zeroic` e `Unital` do elemento para a linha inferior fixa e de uma
++       `ClassTag`. Não é inline, ao contrário dos construtores de `Matrix`, para que o seu
++       resultado seja visto como um `Affine` no local da chamada.
++   entry .identity   `Affine.identity[Double]`: a transformação identidade
++   entry .a   a primeira entrada: a escala em x
++   entry .b   a segunda entrada: o cisalhamento em y
++   entry .c   a terceira entrada: o cisalhamento em x
++   entry .d   a quarta entrada: a escala em y
++   entry .e   a quinta entrada: a translação em x
++   entry .f   a sexta entrada: a translação em y
++   entry .transform   `affine.transform(x, y)`: o ponto `(a·x + c·y + e, b·x + d·y + f)`
++       Inline, e precisa de `Multiplicable` e `Addable` do elemento no seu próprio tipo; um
++       `Affine[Double]` transforma um ponto em seis `dmul`s e quatro `dadd`s. Importado pelo
++       nome: `import mosquito.Affine.transform`.
++   entry .andThen   `first.andThen(next)`: a transformação que aplica `first` e depois `next`
++       O produto para vetores coluna `next*first`, que é o `first*next` para vetores linha do
++       PDF, especializado para as seis entradas livres. Precisa de `Multiplicable`, `Addable`,
++       `Zeroic` e `Unital` do elemento e de uma `ClassTag`. Importado pelo nome:
++       `import mosquito.Affine.andThen`.
+
+@ 0 65 0 1b809a1fa94c090107ca8fa22b1778b5
++     entry .addable   `v + w` entre dois vetores de um mesmo tamanho: os elementos somados par a par
++         Uma instância inline que precisa de `value is Addable by value2 to result` para os dois
++         tipos de elemento e de uma `ClassTag[result]`; o resultado é um `Vector[result, size]`.
++         A adição dos elementos é resolvida no local da expansão, então dois
++         `Vector[Double, n]`s são somados em um laço de `dadd`s, e dois vetores de grandezas são
++         somados pela soma com verificação de unidades de quantitative:
++         `Vector(1.0*Foot, 1.0*Foot) + Vector(3.0*Metre, 4.0*Metre)` está em metros. Tamanhos
++         diferentes não compilam.
++     entry .subtractable   `v - w` entre dois vetores de um mesmo tamanho: os elementos subtraídos par a par
++         Como `.addable`, e precisa de `value is Subtractable by value2 to result`.
++     entry .negatable   `-v`: todos os elementos negados
++         Precisa de `value is Negatable to result`; `-Vector(1, -2, 3)` é `Vector(-1, 2, -3)`.
++     entry .scalarMultiplicable   `v*scalar`: todos os elementos multiplicados pelo escalar
++         Precisa de `value is Multiplicable by scalar to result`: `Vector(1, 2, 3)*2` é
++         `Vector(2, 4, 6)`, e `Vector(1.0*Metre, 2.0*Metre)*2.0` é um vetor de metros. O escalar
++         fica apenas à direita; `2*v` não é definido. Um operando `Vector` chega a
++         `.vectorMultiplicable`, já que nenhum elemento se multiplica por um vetor.
++     entry .scalarDivisible   `v/scalar`: todos os elementos divididos pelo escalar
++         Precisa de `value is Divisible by scalar to result`: `Vector(2.0, 4.0)/2.0` é
++         `Vector(1.0, 2.0)`, e `Vector(7, 8, 9)/2` é `Vector(3, 4, 4)`, divisão inteira, como os
++         elementos dividem.
++     entry .vectorMultiplicable   `v*w` entre dois vetores de um mesmo tamanho: os elementos multiplicados par a par
++         O produto de Hadamard, que precisa de `value is Multiplicable by value2 to result`:
++         `Vector(1, 2, 3)*Vector(4, 5, 6)` é `Vector(4, 10, 18)`, e dois vetores de metros se
++         multiplicam em um vetor de metros quadrados. O produto escalar é `dot`. Tamanhos
++         diferentes não compilam.
++     entry .vectorDivisible   `v/w` entre dois vetores de um mesmo tamanho: os elementos divididos par a par
++         `Vector(8, 9)/Vector(2, 3)` é `Vector(4, 3)`.
++     entry .inspectable   a renderização de depuração, em uma linha: `⟨1 ∣ 2 ∣ 3⟩`
++         Disponível para qualquer vetor cujo elemento seja `Inspectable`; o separador `∣` é o
++         mesmo que `Matrix` usa entre os elementos de uma linha.
++     entry .showable   renderiza um vetor como uma coluna entre colchetes altos
++         `Vector(1, 3, 6).show` são três linhas, `⎛ 1 ⎞`, `⎜ 3 ⎟`, `⎝ 6 ⎠`, com os elementos
++         alinhados à direita pelo mais largo; um vetor de dois elementos não tem linha do meio, e
++         um de um elemento é `( 42 )`. Precisa que o elemento seja `Showable`, do tamanho como um
++         `ValueOf` e de um `Text is Measurable` no escopo (`import textMetrics.uniformMetric`)
++         para medir as larguras dos elementos.
++     entry #data   os componentes, como um `Array[element]^{}` congelado da própria classe do elemento
++   entry .element   `v.element(i)`: um componente, com índice a partir de zero
++       Inline, de modo que uma leitura de um `Vector[Double, n]` é um `daload`; nenhuma prova de
++       limites é exigida, e um índice fora do intervalo lança uma exceção.
++   entry .apply   `v(i)`: um componente, com índice a partir de zero; o mesmo que `element`
++   entry .list   os componentes como uma `List[element]`
++   entry .iarray   os componentes como o `Array[element]^{}` congelado em que estão armazenados
++   entry .size   o número de componentes, como valor, a partir do tamanho no tipo
++   entry .norm   o comprimento euclidiano: a raiz quadrada da soma dos quadrados dos componentes
++       Inline, e precisa de `Multiplicable`, `Addable` e `Rootable[2]` do elemento, de volta ao
++       elemento: `Vector(3.0, 4.0).norm` é 5.0, e um vetor de metros tem uma norma em metros.
++   entry .map   `v.map(f)`: um vetor do mesmo tamanho com `f` aplicada a cada componente
++       A função é inline, aplicada no corpo do laço em vez de por meio de uma `Function1`, então
++       um elemento primitivo não sofre boxing no caminho; ela pode mudar o tipo do elemento
++       (`Vector(1, 2, 3).map(_.toString)`), dada uma `ClassTag` para o resultado.
++       `Vector(1.0*Metre, 2.0*Metre).map(_*Metre)` é um vetor de metros quadrados.
++   entry .unitary   o vetor unitário na mesma direção, um `Vector[Double, size]`
++       Cada componente dividido pela `norm`: `Vector(3.0, 4.0).unitary` é `Vector(0.6, 0.8)`.
++   entry .dot   `v.dot(w)`: o produto escalar de dois vetores de um mesmo tamanho
++       A soma dos produtos par a par, no tipo que o `Multiplicable` do elemento dá:
++       `Vector(1, 2, 3).dot(Vector(4, 3, 7))` é 31, e `Vector(5*Inch, 2*Inch,
++       Inch).dot(Vector(2*Inch, 3*Inch, 6*Inch))` é 22 polegadas quadradas. Inline, com a
++       aritmética dos elementos resolvida no local da chamada. Tamanhos diferentes não compilam.
++   entry .cross   `v.cross(w)`: o produto vetorial, em três ou sete dimensões
++       Duas sobrecargas, em `Vector[left, 3]` e `Vector[left, 7]` — as únicas dimensões em que
++       existe um produto vetorial —, cada uma precisando de `Multiplicable`, `Addable` e
++       `Subtractable` do elemento: `Vector(1, 2, 3).cross(Vector(4, 3, 7))` é
++       `Vector(5, 5, -5)`, anticomutativo e ortogonal a ambos os operandos. O produto em sete
++       dimensões segue as triplas de índices do plano de Fano. Qualquer outro tamanho não compila.

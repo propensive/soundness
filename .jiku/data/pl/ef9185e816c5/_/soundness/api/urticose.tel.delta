@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 5 0 1f7007c9cfe38c851d0abf55df0d5c5b
++ entry .host   interpolator `host"…"`: nazwa hosta sprawdzana podczas kompilacji kodu
++     `host"www.example.com"` jest `Hostname`, a tekst niebędący poprawną nazwą hosta jest błędem
++     kompilacji niosącym komunikat `Hostname.Error` (`↯/s.100.10.4 the hostname is not valid
++     because a DNS label cannot be empty` dla `host"www..com"`). Interpolator nie przyjmuje
++     podstawień. Zadeklarowany w `urticose.url`.
+
+@ 0 6 0 112ad36edf313e961ceb9b8f79f7bb47
++ entry .subnet   interpolator `subnet"…"`: podsieć IPv4 lub IPv6 sprawdzana podczas kompilacji kodu
++     `subnet"192.168.0.0/24"` jest `Ipv4Subnet`, a `subnet"2001:db8::/32"` – `Ipv6Subnet`:
++     interpolator jest przezroczysty i bierze rodzinę z tego, czy adres zawiera kropkę. Prefiks
++     jest sprawdzany względem zakresu rodziny (0–32 lub 0–128), więc niemożliwa maska jest błędem
++     kompilacji (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`), a bity hosta
++     poniżej prefiksu są maskowane. Nie przyjmuje podstawień.
+
+@ 0 5 0 0ec5184b37b702b211871fe5b5951ca8
++ entry .mac   interpolator `mac"…"`: adres MAC sprawdzany podczas kompilacji kodu
++     `mac"01-23-45-ab-cd-ef"` jest `MacAddress`; tekst, który nie jest sześcioma parami cyfr
++     szesnastkowych rozdzielonymi myślnikami, jest błędem kompilacji niosącym komunikat
++     `MacAddress.Error` (`↯/s.100.7.2 the MAC address is not valid because group 5 should be
++     two hex digits, but its length is 1`). Nie przyjmuje podstawień.
+
+@ 0 6 0 13b00aef9b3bc5611a7d312501dff0ab
++ entry .tcp   interpolator `tcp"…"`: port TCP według numeru lub nazwy usługi IANA, sprawdzany podczas kompilacji kodu
++     `tcp"443"` jest `Port over Tcp of 443`, a `tcp"smtp"` – `Port over Tcp of 25`: nazwa jest
++     wyszukiwana w dołączonym do biblioteki rejestrze nazw usług IANA, konkretnie dla transportu
++     TCP, więc usługa zarejestrowana tylko dla UDP lub nieznana nazwa jest błędem kompilacji
++     (`↯/s.100.11 abcdef is not a valid TCP port`), podobnie jak numer spoza zakresu 1–65535
++     (`↯/s.100.5`). Nie przyjmuje podstawień.
+
+@ 0 3 0 073ad090b319d65916d515f6f03841f9
++ entry .udp   interpolator `udp"…"`: port UDP według numeru lub nazwy usługi IANA, sprawdzany podczas kompilacji kodu
++     Jak `tcp"…"`, dla transportu UDP: `udp"53"` i `udp"domain"` są każdy `Port over Udp of 53`,
++     a nazwa zarejestrowana tylko dla TCP się nie kompiluje (`↯/s.100.11 docker is not a

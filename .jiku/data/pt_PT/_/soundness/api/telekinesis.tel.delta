@@ -1,0 +1,1271 @@
+jiku 2 language
+
+@ 0 1 0 10f57b1d3b2d459519cd37005c432a78
++ info   HTTP como valores tipados: pedidos, respostas, cabeçalhos, corpos, cookies e um cliente cujo transporte é escolhido por import
+
+@ 0 1 0 12ff0186528d6c4f167e38235fdf7361
++     _Telekinesis_ é o modelo de HTTP do Soundness, e o seu cliente. Um pedido é enviado
+
+@ 0 3 0 17b80ee470f603c2092acf0ee576ebf0
++     `MediaType`, `authorization` um `Auth`); o corpo de um pedido é um valor tipado que
++     conhece o seu próprio tipo de média (`Postable`); e o corpo da resposta é lido como o
++     tipo que for pedido (`Receivable`). Um status de falha é um `Http.Error`, e uma ligação
+
+@ 0 2 0 11f2bfc7dea6778d1d985ec04c3e94a4
++     meio de uma `Tactic`, e não uma exceção a ser adivinhada. Que um trecho de código acede
++     à rede é algo visível por si só: cada pedido exige uma capability `Online`,
+
+@ 0 1 0 0a79fab29686baa51d57f15926e6e251
++     partir de uma ligação (`Http.Request.parse`), `Http.Response` é o que um handler devolve
+
+@ 0 1 0 06e88689d2d9bb871c0bcc4eb877076f
++     e `Submission` leem os cookies e os campos de formulário de um pedido, e
+
+@ 0 1 0 194a5384d47bb6a819f8246494ce4cf0
++     `servables.xmlServable`, …) encaixam-se nos dois lados.
+
+@ 0 1 0 199f38c08a4be0820b9a6fb312f67201
++     tipo de média é um `MediaType` do gesticulate (`media"…"`).
+
+@ 0 1 0 14b069c5c524cd151d374ab5f3ca11a3
++       com ligações keep-alive em pool; na JVM, o seu caminho `https` negocia HTTP/2 por ALPN.
+
+@ 0 1 0 109e1dc9a4b58efd0496e270b337bff0
++     (`doNotFollowRedirects`; sem ele, os redirecionamentos são seguidos até ao limite de dez de
+
+@ 0 2 0 1d1427fc3309ca5c16d28fd26a5ca66a
++     `queryParameters.arbitraryQueryParameter`. Um pedido também precisa de um
++     `Http.Event is Loggable` em âmbito (`logging.silentLogging` descarta os eventos), e de um
+
+@ 0 1 0 19812cdc8518a4ee09c254eaad662d42
++ entry .Http   o modelo de HTTP: métodos, status, cabeçalhos, corpos, pedidos, respostas, clientes
+
+@ 0 1 0 0549e8fe7eaeb068152b76aa30274538
++       `url.submit` devolvem e cujo `apply` constrói e envia o pedido; `Http.Client`
+
+@ 0 1 0 0fa8c4afc29f53910af65967cbc412d8
++       `Http.Session` é uma ligação com uma origem sobre a qual vários pedidos são
+
+@ 0 1 0 0555659078c94837137f46cf673eebfe
++         companheiro renderiza-a e analisa-a: `1.1` aparece como `HTTP/1.1`, `2.0` como
+
+@ 0 1 0 10f2afc1dfa206bd14501781d780dca3
++         `Directive`. As chaves não diferenciam maiúsculas de minúsculas, e o cliente envia-as
+
+@ 0 1 0 12526eaa150f986110984919e1796de7
++     entry .repeatable   se um campo pode aparecer mais de uma vez numa mensagem
+
+@ 0 2 0 10907a3ee48cc2c801e97c48a3468ccf
++         `Set-Cookie` (que precisa de ser repetido, já que o valor de um cookie pode conter uma
++         vírgula) são repetíveis; qualquer outro campo, incluindo qualquer um que a biblioteca não
+
+@ 0 1 0 08aa36ed24814d3c10362b72cbfad5b5
++   entry .Method   o método do pedido, como um trait selado com um case object por método
+
+@ 0 1 0 0bfb739e4b0ba73f0be034702c5785f6
++         corpo de pedido: `Http.Post.Payload` é `true`, `Http.Get.Payload` é `false`, e
+
+@ 0 1 0 1c39375a4e44c9d514979aa020433ef9
++         apagado. Um método aparece como o seu nome em maiúsculas e é descodificado a partir de
+
+@ 0 2 0 0084070c100583ac1cf8dd15a6bb4598
++         Um método também é um extrator sobre um pedido: `case Http.Post() =>` casa com
++         um pedido cujo método é `Post`.
+
+@ 0 2 0 1d32fa7f946e351e19754039e1264f1a
++     entry #Payload   se o método carrega um corpo de pedido, como um tipo `Boolean` literal
++     entry #payload   se o método carrega um corpo de pedido, como um valor em tempo de execução
+
+@ 0 1 0 127cbf6ec8632d88173cc7852b44522b
++     entry #unapply   `case Http.Post() =>`: casa com um pedido cujo método é este
+
+@ 0 1 0 00a681368c31482515f825c8734772fa
++   entry .Post   o método `POST`; a predefinição de `submit`, e o que tem corpo
+
+@ 0 1 0 0ed6b2d68bc1748e0947c69f5f2538dc
++         `Http.Client` regista uma resposta no log.
+
+@ 0 1 0 1fbe318b220b75ea1dcf6030d8693957
++   entry .emptyBody   um stream de corpo de pedido novo e já vazio
+
+@ 0 1 0 059d9d6ffab45c0f07193307b9fb012e
++       cada chamada para que um `Spring` de corpo de pedido que o devolve possa ser
+
+@ 0 2 0 1ffaf03126daf10c01fdc902e5ef12b7
++         corpo de um pedido pode ser enviado mais de uma vez, depois de um
++         redirecionamento) ou, para uma resposta lida de uma ligação ativa, emprestar de novo
+
+@ 0 1 0 0ef04d60b0ed554e08c30e66ef8bc693
++         resposta do cliente é um único stream de dono único sobre a ligação; então leia-o uma
+
+@ 0 1 0 0628bcf92c8d0c2e004124e10555fac3
++   entry .Request   um pedido HTTP: método, versão, host, alvo, cabeçalhos e corpo
+
+@ 0 2 0 0ded0fa919153b141ce0879ee704d0ba
++         Um pedido tal como o cliente o envia e tal como o servidor o recebe. Ele é
++         construído diretamente (`Http.Request(method, version, host, target, headers, body)`,
+
+@ 0 2 0 03e7c451b7252a5e0b1bf6b040540d26
++         analisado a partir de uma ligação com `.parse`. As macros `fetch` e `submit` constroem
++         um a partir de uma URL e dos seus argumentos nomeados de cabeçalho.
+
+@ 0 4 0 10cc0f43f5266a8e1252601a54150bd2
++         O parser é tolerante quanto à versão, estrito quanto ao cabeçalho `Host` (um
++         pedido sem ele, ou com um inválido, lança `Http.Request.Error`), e limitado: a
++         linha de pedido não pode exceder 8 KiB nem o bloco de cabeçalhos 64 KiB, de modo
++         que um cliente hostil não consegue fazer um servidor ler sem fim. Um pedido é
+
+@ 0 2 0 05cb7ad11e3a02c919e2c3f51a004eaa
++     entry .showable   um resumo de uma linha do pedido para os logs: tipo de conteúdo, método, consulta, host, caminho, amostra do corpo, cabeçalhos
++     entry .serialize   o pedido como bytes de transmissão HTTP/1.1: linha de pedido, `Host`, enquadramento, cabeçalhos, corpo
+
+@ 0 1 0 017499fa2e7ac9c813132098c1b25413
++         direto num socket (o cliente de sockets de domínio envolve-o como
+
+@ 0 1 0 04fed1422d06ea9d0b9b631e0102c14c
++     entry .Head   a linha de pedido e o bloco de cabeçalhos analisados, antes do corpo
+
+@ 0 1 0 1caef6f4e14bc221146df72231ae9e43
++       entry #method   o método do pedido
+
+@ 0 1 0 0b515907d11a159f03ceb2d3fc23ca10
++       entry #target   o alvo do pedido, caminho e consulta tal como escritos
+
+@ 0 1 0 0c517f80d7c7206b137d9ed46fb57169
++     entry .parseHead   analisa a linha de pedido e os cabeçalhos a partir de um cursor, deixando-o no corpo
+
+@ 0 2 0 0491436690916d4c0627f88c19c8a141
++         esperando bytes que só virão depois de o servidor ter respondido. Um servidor que
++         conduz um cursor ao longo de uma ligação keep-alive usa-o com `.fixedBody` ou
+
+@ 0 1 0 1f5d042d82c5d2aa1b44a622f9644cb5
++     entry .parse   um pedido analisado a partir de um stream de bytes
+
+@ 0 1 0 0c6aecccf572ab2610266b183da92fc6
++         Cada uma devolve o pedido com o seu corpo como um corpo `Flowing` cujo spring
+
+@ 0 5 0 175fb25922a535ee015aaa3e73d86721
++         Para um pedido enquadrado por `Content-Length`: o stream termina depois de
++         `length` bytes e nunca lê além, deixando o cursor no início do próximo pedido em
++         pipeline numa ligação keep-alive.
++     entry .chunkedBody   um corpo `Transfer-Encoding: chunked` descodificado a partir de um cursor
++         Produz os dados de cada chunk, saltando as extensões de chunk e os trailers, e deixa o
+
+@ 0 1 0 1ad4d4851309ba0e1d469110544abe5a
++     entry .Error   lançado quando um pedido não pode ser analisado
+
+@ 0 1 0 0aad2bffc1dc76a90634660843481e94
++       entry .Reason   por que o pedido não pôde ser analisado
+
+@ 0 2 0 1b8509d57ed7c3661a2735493c0379f1
++           row  `UriTooLong`  4  _the request line exceeded the maximum length_  `maxRequestLine`; um servidor responde-o com `414`
++           row  `HeadersTooLarge`  5  _the request headers exceeded the maximum size_  `maxHeaders`; um servidor responde-o com `431`
+
+@ 0 2 0 15d4f89769c69e7f19433569eb843878
++     entry #host   o host a que o pedido se destina, a partir do seu cabeçalho `Host`
++     entry #target   o alvo do pedido tal como escrito: caminho e, se houver, consulta
+
+@ 0 1 0 0d8ad0db54694526128101fb3915c197
++         um pedido analisado, ele empresta o restante da entrada, então leia-o uma vez ou
+
+@ 0 1 0 1cf0ea151531dd471417afb385743f75
++     entry #request   o próprio pedido, para o recetor da função de contexto de um handler
+
+@ 0 1 0 1025d1a819a8ca04024e6dc77b2aeec5
++         `location` descodificado como um `Path on Www under %.type`, o tipo de caminho de URL,
+
+@ 0 1 0 01e91fc96260b74b04d1e67799ec1e9a
++     entry #on   a URL completa do pedido, dada uma origem: `request.on(origin)`
+
+@ 0 1 0 0945d46cb5c5f39a1f4515be3442a998
++         cliente regista em `Http.Event.Send`.
+
+@ 0 1 0 0b6586410bee94d81fd6c896393203ee
++         Um `Query` da parte `?…` do alvo, mais o corpo descodificado como
+
+@ 0 1 0 0fd5a89bbeeb966912878ac6c5fe4201
++         descodificados para o tipo que o `Directive` daquele nome declara (um `MediaType`, uma
+
+@ 0 2 0 1fbe377df20e96ea0557e015f2797b5f
++     entry #textCookies   os cookies do pedido como um `Map` de nome para valor
++         Analisados a partir do cabeçalho `Cookie`; `Cookie#apply()` lê um deles descodificado
+
+@ 0 1 0 124b6d1cd97ce3d9139ce20a05d7439c
++   entry .Backend   o transporte que envia um pedido e devolve a sua resposta
+
+@ 0 1 0 0a6afb46eb9ae24318414e43f22daf38
++     entry #request   envia um pedido e devolve a sua resposta, lançando `Connect.Error` se nenhuma vier
+
+@ 0 1 0 00b20536c0e18b8b0c4efc523449d5a7
++         analisada a partir de uma ligação. O seu construtor é privado: uma resposta é criada
+
+@ 0 1 0 08e69837fde1f8bc1b4ec0504dbef04f
++         âmbito, por meio de `.conversion`).
+
+@ 0 2 0 00348e69e596e55013946a98359a375a
++         `Flowing` sobre a ligação, lido uma vez: `#successBody` ou `#body.stream` empresta o
++         stream de dono único. Uma resposta do lado do servidor pode reter a ligação ativa que
+
+@ 0 1 0 0a66b747d0ff339102cc53af3fb39843
++         identifica um cabeçalho, como um `MediaType` para `accept`) — num `Protoresponse`,
+
+@ 0 1 0 1920508ab31d14a30503693ee4644ccc
++     entry .conversion   qualquer valor `Servable` converte-se num `Response`
+
+@ 0 1 0 03c2d71ef4c28a8e1d0f39b9cf74094b
++         com um `Servable` em âmbito onde se espera um `Http.Response`.
+
+@ 0 1 0 12bf787e0cb0d49a018f08b3f421e6e4
++       entry #apply   completa a resposta com um `Http.Body` (por omissão `Empty`), ou com um valor `Servable`
+
+@ 0 1 0 074b6a3a7192dccb05a12ee05959eb3a
++         a resposta a um pedido `HEAD`: os cabeçalhos de enquadramento são escritos, o
+
+@ 0 1 0 1a29eabb4d48693218a4e10da95b5331
++         em stream é escrito bruto, para ser delimitado pelo fecho da ligação. Precisa de
+
+@ 0 1 0 058cd776080b99a20d36077598ddc260
++         endpoint de leitura. `bodiless` marca a resposta a um pedido `HEAD`, que repete
+
+@ 0 1 0 0e7f5d20edf09da21da6d86a4d1a3277
++         cabeçalhos: descodificação chunked para `Transfer-Encoding: chunked`, uma sequência
+
+@ 0 2 0 1fb5277d48cf9b060e4418d7b95b8974
++         todo o restante para `101`, e, nos demais casos, tudo até que a ligação se feche. O
++         cursor é deixado no primeiro byte depois do corpo, para que uma ligação keep-alive
+
+@ 0 2 0 04fa1b40c2150ff109e6d0db2e5c0f41
++         byte do corpo sem ler além, de modo que uma resposta sem corpo numa ligação
++         keep-alive não fica bloqueada num reabastecimento que o servidor nunca enviará. Lança
+
+@ 0 1 0 1f8d70247ee38d9e1c88d2d88cc383bd
++           status code `value` was invalid_). Os clientes baseados em sockets traduzem-no em
+
+@ 0 1 0 0acce1c4d8dab1491de7905d28762b7c
++     entry #version   a versão do protocolo, `1.1` para cada resposta que um cliente constrói
+
+@ 0 1 0 041277def744ef520ba2cfcd22233dad
++         recetor é imutável) com o cabeçalho nomeado pelo `Directive` daquele nome, codificado
+
+@ 0 1 0 0ea29156b21306631c465092ac5d941e
++         Convoca o `Receivable` para o tipo e aplica-o. As predefinições leem `Text`, `Http.Status`,
+
+@ 0 1 0 164d88c7c0a4de7407c397121ab1e248
++         dos valores daquele campo descodificados para o tipo que o seu `Directive` declara.
+
+@ 0 1 0 0ccc5e47ae7c7ef206ed70e9ab81a8b7
++   entry .Submit   um pedido com corpo, pronto para receber os seus cabeçalhos e o seu payload
+
+@ 0 1 0 0c2c47e9455d027f0e43a0963abb65d2
++         O que `url.submit` devolve: o alvo do pedido, o host e o alvo `Fetchable` (um
+
+@ 0 3 0 19ef8ae6bb498595014b5c79797d681d
++         macro que recebe o método e os cabeçalhos numa primeira lista de argumentos e o
++         payload numa segunda, constrói o `Http.Request` com um `Content-Type` vindo do
++         `Postable` do payload, e envia-o por meio do `Http.Client onto target` em âmbito. Veja
+
+@ 1 2 0 0004fa5412d718b8079783b5e5c777a8
++     entry #originForm   o alvo do pedido: o caminho e a consulta da URL
++     entry #target   para onde o pedido vai: o `Origin` da URL, ou um `Uds`
+
+@ 0 1 0 08705ada23012d140a4fd677e2e8c0c4
++         O método, se dado, aparece uma vez na primeira lista de argumentos, e a predefinição é
+
+@ 0 1 0 0af0da8d583cbcc1161873aaaeb09252
++         qualquer valor com um `Postable`; o `Content-Type` é o tipo de média do `Postable`.
+
+@ 0 1 0 18b29af9c8bc792304c8018d4988695e
++   entry .Fetch   um pedido sem corpo, pronto para receber os seus cabeçalhos
+
+@ 0 5 0 1000e4850f1e8fdd09f5796a582ef4e6
++         O que `url.fetch` devolve; o seu `apply` é uma macro que recebe o método (por omissão
++         `Http.Get`) e os cabeçalhos, e envia o pedido por meio do
++         `Http.Client onto target` em âmbito. Veja `fetch`.
++     entry #originForm   o alvo do pedido: o caminho e a consulta da URL
++     entry #target   para onde o pedido vai: o `Origin` da URL, ou um `Uds`
+
+@ 0 1 0 15bdd4da49d5cd0004df35f54381baab
++   entry .Client   envia um pedido a um alvo: redirecionamentos, logging e o `Http.Backend` por baixo
+
+@ 0 1 0 0911f88045f5dcea163721ea648ebd82
++         Um `Http.Client onto Target` transforma um `Http.Request` e um alvo numa resposta.
+
+@ 0 1 0 05978cdde12d238803e5547f8c440e13
++         selecionados conforme haja ou não um `Redirects.Disabled` em âmbito: `.http` segue
+
+@ 0 1 0 15c3b17b45eabae312a1edd1975eb43c
++         de um `Online` e de um `Http.Backend`; o próprio pedido precisa de um
+
+@ 0 1 0 05d3c4aacf595991109e4e47a7c3f39b
++         `submit` convocam-no para o alvo que a sua URL dá.
+
+@ 0 1 0 0d66672f174a91271618fef74882625c
++         Escolhido quando não há `Redirects.Disabled` em âmbito. Regista `Http.Event.Send`
+
+@ 0 2 0 0d61b7ab757d7ef809e808f16c45507f
++         `307` e `308` pelo seu `Location` (resolvido em relação à URL atual), até ao limite de
++         `Http.Redirection` em âmbito (dez por omissão). Um `301`/`302`/`303` rebaixa o método
+
+@ 0 3 0 097482a0cd958ba60b9a41ead3d985c2
++         partir do seu spring. O corpo intermediário descartado é esgotado para libertar a sua
++         ligação, e cada salto regista `Http.Event.Redirect` em `fine`. A resposta final é
++         registada num nível conforme a sua categoria: `fail` para um 5xx, `warn` para um
+
+@ 0 3 0 0e24912eabf822cc118df3ac56d3f7eb
++         está em âmbito. O redirecionamento é então uma resposta comum: `receive` lança
++         `Http.Error` com o status 3xx, e `status` inspeciona-o.
++     entry #request   envia um pedido a um alvo e devolve a resposta
+
+@ 0 1 0 0c404394a7faab3b157a9736a54229c6
++   entry .Event   o que o cliente regista no log enquanto envia pedidos e recebe respostas
+
+@ 0 2 0 06b7e5beba6a587a08c59a7b1c156c37
++         Cada `Event` tem a tag `Log.Network`, e `Send` e `Redirect` também `Log.Protocol`.
++         `Http.Client` regista `Send(method, url, headers)` em `info` quando um pedido
+
+@ 0 3 0 13749bac1f1bd21e13fa0ecf17482f57
++         amostra do corpo de um pedido para um transporte que o regista. Um
++         `Http.Event is Loggable` precisa de estar em âmbito para cada `fetch` e `submit`;
++         `logging.silentLogging` descarta-os.
+
+@ 0 1 0 0a7f9e27d578fae41c20416931b02fe5
++         `given Http.Redirection = Http.Redirection(1)` local reduz-o. Quando o limite é
+
+@ 0 1 0 0042181ff1ee48eb051b1a007c1c0024
++     entry .default   o limite de dez redirecionamentos, no âmbito implícito
+
+@ 0 1 0 195d21fb084557311272ecaa3266f37f
++   entry .Session   uma ligação de cliente com uma origem, sobre a qual vários pedidos são trocados
+
+@ 0 1 0 0482582215a6eb2f0400084202519c8f
++         `httpUrlSessional`, em `telekinesis.http2`), que se liga uma vez, empresta a sessão
+
+@ 0 2 0 053d9ba8b12e632c096c68a05c7f3352
++         fetches se intercalam sobre uma única ligação, ou uma sessão HTTP/1.1 sequencial; o
++         `http` em texto puro é sempre sequencial, com o keep-alive fixando uma ligação ao longo
+
+@ 0 1 0 0147963ccf20f5b7049044fed39a91b0
++         está em stream a partir da ligação ativa não pode escapar do bloco; um memoizado pode.
+
+@ 0 1 0 0c97336d2022303f0f755974d4517da3
++     entry #fetch   envia um pedido pela ligação da sessão e devolve a sua resposta
+
+@ 0 1 0 04f28975a13030980a1b966f61c4413c
++   entry .Connection   uma troca ativa de pedido/resposta, tal como um handler do servidor a vê
+
+@ 0 1 0 0fad9e753aec2e7a1655e3d3cdd0b9f2
++         cliente e encerra a troca, e os factos do transporte, `#tls` e `#port`. É uma
+
+@ 0 2 0 1c2ab4bf13b92a330ffb1e5e706ee1cb
++         transmitido em stream a partir do pedido. Um servidor (o do scintillate) a
++         constrói a partir do seu transporte; o tipo em si precisa só do pedido e do sink.
+
+@ 0 1 0 0aa7e5e7e1c5e16a0e39507fb0518ae9
++     entry .Respond   o sink que escreve uma resposta para o cliente e fecha a ligação
+
+@ 0 3 0 0fedb76015a1fa331f749fae8aeb7742
++           possa capturar a ligação ativa.
++     entry #tls   se o pedido chegou por TLS
++     entry #port   a porta em que o servidor aceitou a ligação
+
+@ 0 1 0 18c64052493bae641181fcc01367117a
++ entry .Acceptance   o resultado da validação de um valor submetido: aceite, ou rejeitado com erros
+
+@ 0 1 0 0dd9044fc5013d8a0ef2d033be1f700f
++     formulário foi descodificada, e `Reject(errors)` os `Errors` que explicam por que não foi.
+
+@ 0 2 0 17e671a51e3695951fae06ff5ee3b650
++       do cabeçalho (`Basic` codifica `username:password` em base64) e é descodificado a partir
++       de um, de modo que é o tipo que o cabeçalho `authorization` recebe num `fetch` e o que
+
+@ 0 3 0 0b25604e6b50e20317521b90f433f331
++       As credenciais `Basic` são descodificadas do seu único texto em base64 e divididas no
++       primeiro dois-pontos, de modo que uma palavra-passe pode conter dois-pontos; um texto sem
++       dois-pontos depois da descodificação é um `Auth.Error`. Precisa de uma
+
+@ 0 1 0 10ea37fb524331b018429f9bde22bc50
++     entry #value   o texto que não pôde ser descodificado
+
+@ 0 2 0 051d878cf551654616d7d79fc649b118
++       ligação TCP, o handshake TLS —, distinto de `Http.Error`, que relata uma resposta que o
++       servidor chegou a enviar, e do `Socket.Error` de coaxial, que relata uma ligação que foi
+
+@ 0 1 0 0ed4b7d9405b1953113cf3d2808ade61
++   entry .Error   lançado quando um pedido não consegue alcançar o servidor: DNS, recusa, TLS, timeout
+
+@ 0 3 0 1309e2dc55983f23130bdc5c3d80d8db
++         Erro `↯/s.103.5`: _the TCP connection failed because `reason`_, lançado por cada
++         `Http.Backend` e cada `Http.Client`, de modo que um `fetch` ou um `submit` precisa de uma
++         `Tactic[Connect.Error]` no âmbito. Os motivos, numerados de `999.1` a `999.5`, estão
+
+@ 0 2 0 0227f3b7d4a59ef61b1910ea77cc8c6f
++         recusados no handshake, em vez de aceites com um aviso. Quando é preciso ligar-se a um
++         host cujo certificado não pode ser validado, uma `TlsAcceptance` relaxada no âmbito o
+
+@ 0 1 0 0398ffd3437d9cf91cbaee080b26084b
++     entry .Reason   por que a ligação falhou: `Dns`, `Refused`, `Ssl(reason)`, `Timeout` ou `Unknown`
+
+@ 0 1 0 1d35336773d48909153ae66ecae6edfc
++             row  `Handshake`  _the local and remote peer could not negotiate the desired level of security_  o que cada problema de certificado e cada incompatibilidade de suíte de cifras relatam
+
+@ 0 1 0 1d5e45063f5c67fd032848e2e096b8ff
++             Os clientes baseados em sockets relatam cada falha de TLS como `Handshake`;
+
+@ 0 2 0 13b7f7630525f0c915221e8c97d4cad5
++       define. É assim que o estado do lado do servidor (um login, um carrinho de compras) é mantido
++       entre pedidos, indexado pela `Session` do cookie de sessão. Apoia-se num mapa
+
+@ 0 1 0 11e55eba4ccc44180337f4cbe1d624ff
++ entry .Cookie   um modelo de cookie: um nome, os seus atributos e o tipo em que o seu valor é codificado
+
+@ 0 3 0 0097d422cdf3c90d1a108b8a096ec06b
++       escrito: `Cookie[Text](t"theme")` nomeia um cookie e os seus atributos de domínio, expiração,
++       `Secure`, `HttpOnly` e caminho, além do tipo do qual o seu valor é codificado para texto e
++       descodificado de volta. `cookie(value)` produz o `Cookie.Value` a ser enviado num cabeçalho
+
+@ 0 1 0 0cd14c2762464f501d452ac9752da2bf
++       `Cookie` da `Http.Request` no âmbito, descodificado para o seu tipo.
+
+@ 0 3 0 1af6da80da150acd17bf0634bdef922a
++       Um `Cookie[Session]` tem `Cookie.session`, que executa um bloco sob a `Session` do
++       pedido, criando uma e definindo o cookie quando o pedido não tem nenhuma. Um
++       casamento de padrões sobre um pedido com `cookie.Session` extrai o valor descodificado.
+
+@ 0 1 0 0e734ff6bf96b816068b2a9937aabdd3
++       O tipo do valor é dado explicitamente e precisa de ser `Encodable in Text` e `Decodable in
+
+@ 0 1 0 135bd6dbf266f5a71be4127161ce3528
++       predefinição, e `path` é um texto opcional.
+
+@ 0 1 0 017ad2511bc044741c9a77c8c9c7fdbe
++   entry .Value   um cookie como enviado ou recebido: nome, valor e os seus atributos
+
+@ 0 1 0 0294ae5dc58e88b110975bdbb2ea7be4
++         descodifica, e o que `response + cookieValue` acrescenta como cabeçalho `Set-Cookie`. O seu
+
+@ 0 2 0 19d696c40d425d2f1543c5b2c1e3a1e2
++     entry .decodable   lê o cabeçalho de pedido `Cookie`, `a=1; b=2`, como uma `List[Cookie.Value]`
++         Cada par `name=value` é descodificado como URL; um fragmento sem `=` é ignorado.
+
+@ 0 4 0 0dde12bb8a247ef2051481abb89d820c
++   entry .session   executa um handler sob a sessão do pedido, definindo o cookie de sessão se ela for nova
++       Uma extensão sobre `Cookie[Session]`: `cookie.session { … }` lê a sessão do pedido no
++       âmbito, ou cria uma nova a partir de um UUID, executa o bloco com ela como given e
++       acrescenta o cookie à resposta que o bloco devolve.
+
+@ 0 1 0 1f5c186b34097edf1c1d095f1b2742fb
++   entry #apply   `cookie(value)` produz um `Cookie.Value`; `cookie()` lê o valor do pedido no âmbito
+
+@ 0 4 0 0a063aa44c2d7a0a0c6a9b94a96d90f6
++       precisa de um given `Http.Request`, e é o `Optional[value]` descodificado do cookie com
++       este nome nesse pedido, `Unset` se ele estiver ausente.
++   entry #Session   um extrator sobre o pedido no âmbito: `case cookie.Session(value) =>`
++       Casa quando o pedido tem este cookie, e executa o bloco dado com o valor descodificado
+
+@ 0 1 0 154d9acbefee60c60894d9e871708cc8
++       descodificando o texto do campo para o tipo da diretiva.
+
+@ 0 1 0 1ac81e5939f4d4901dd54be3aafb905c
++   entry .contentType   `contentType`: um `MediaType`, renderizado sem os seus parâmetros
+
+@ 0 1 0 0a0c13013930ab9213e694d1db9b1293
++       Um valor `Fetchable` fornece um alvo de pedido (o seu caminho e a sua query, como texto),
+
+@ 0 1 0 0c2c02428072d61605d886f0422291fc
++       cada `HttpUrl`, inclusive os tipos refinados por esquema que os literais `url"…"` têm.
+
+@ 0 2 0 042e0f776908ad7906a6b70b1483a1a9
++   entry .httpUrl   cada `HttpUrl` pode ser buscada, tendo como alvo a sua origem
++       O alvo do pedido é o caminho e a query da URL, e o host o seu hostname; uma URL sem
+
+@ 0 1 0 0dce2d064e978bd5037ca1d6a2dc12c8
++   entry #text   o texto do alvo de pedido de um endpoint
+
+@ 0 1 0 1f801256790afd601a55cdb2d25300c0
++ entry .Parameter   um campo nomeado da query ou do corpo de formulário de um pedido, lido como um tipo
+
+@ 0 3 0 189aa9430d78006e0eebab3e8b17a3cf
++       `Parameter[Int](t"page")` nomeia um campo e o tipo para o qual ele é descodificado e do
++       qual é codificado. Com uma `Http.Request` no âmbito, `page()` é o seu valor, descodificado
++       da `query` do pedido (parâmetros de URL e um corpo codificado como formulário, sem
+
+@ 0 1 0 1a15ee6920990a6f118e6dc1fc0a7f2e
++       fragmento de `Query` `page=3`; e `case page(n) =>` casa com um pedido que o tenha.
+
+@ 0 2 0 1f4046fda4fe61fe1bc00642ea4b186b
++       O tipo do valor precisa de ser `Decodable in Query` e `Encodable in Query`, o que cada
++       primitivo e cada produto de primitivos é.
+
+@ 0 1 0 00feea4e2cb8c5c904848ecd98fd08f3
++   entry #apply   `parameter(value)` codifica um valor; `parameter()` lê-o do pedido no âmbito
+
+@ 0 1 0 12e32baebbf40c34018fe5128115f4b1
++   entry #unapply   `case parameter(value) =>` sobre uma `Http.Request`: casa quando o campo é descodificado
+
+@ 0 1 0 0a396bcc408429f705b9ec758a5b8df0
++ entry .Postable   como um valor se torna o corpo de um pedido: o seu tipo de média e os seus bytes
+
+@ 1 1 0 0a3e9be2c1b998ed1abe86e26aab32bd
++       (`text/plain`, codificado pelo `Codepage` no âmbito), `Data` e um `Data & Sized[n]`
+
+@ 0 1 0 0a55986d5951713208b6cff9ce67e0e4
++       HttpStreams` para um tipo de média e um stream; as bibliotecas de formatos de dados
+
+@ 0 1 0 110328a0b3e91eb2025bbfa3e95429df
++         novo stream com âmbito; uma lambda é convertida para ela no ponto de chamada.
+
+@ 0 2 0 1d12e4bf0c0d39890d25135b4a54e700
++   entry .apply   `Postable(mediaType, streamer)`: uma instância a partir de um tipo de média e um streamer
++   entry .text   `Text` é enviado como `text/plain`, codificado pelo `Codepage` no âmbito
+
+@ 0 4 0 06a90db2c9ef0a6b051a53edff01c28b
++   entry .dataStream   qualquer valor `Abstractable across HttpStreams` é enviado com o tipo de média e o stream para os quais é abstraído
++       Precisa de uma `Tactic[MediaType.Error]`, lançada quando o texto do tipo de média abstraído
++       não pode ser analisado; a instância retém-na.
++   entry #mediaType   o tipo de média do corpo de um valor
+
+@ 0 1 0 1a10768d8309e396023a0234e8041970
++       registá-lo; uma amostra com mais de 128 bytes termina em `...`.
+
+@ 0 1 0 0e180a27c5811fd119ade8f30e7c63ea
++       Um `Receivable` lê uma `Http.Response` como um valor. Cada instância construída com
+
+@ 0 2 0 0040bab9cb9d98250a4d8892b74ed4a5
++       Um corpo é lido uma única vez: o stream é um endpoint de dono único sobre a ligação, então
++       um segundo `receive[Text]` na mesma resposta encontra-o esgotado. `#map` deriva um leitor
+
+@ 0 1 0 0a6a66dfeb67d7f4009369b160507d00
++   entry .text   lê o corpo como `Text`, descodificado como UTF-8
+
+@ 0 1 0 0b668fcd763a97bb110f568a4ded1c37
++   entry #read   lê uma resposta, que pode ser uma cujo corpo retém a ligação ativa
+
+@ 0 2 0 12e83d18640a2daa0515facf66c32f78
++       Trazer um `Redirects.Disabled` para o âmbito seleciona `Http.Client.httpStrict`, que
++       devolve uma resposta 3xx inalterada em vez de segui-la. O given que faz isso é
+
+@ 0 1 0 017ff7dde1f6c0740cf1a686670a2762
++   entry .Disabled   a classe marcadora; uma instância no âmbito desativa o seguimento de redirecionamentos
+
+@ 0 1 0 0538af03467ee96900b0447fb85b55eb
++ entry .Servable   como um valor se torna uma resposta: `Http.Response(value)`, ou devolvê-lo de um handler
+
+@ 0 1 0 18b790e96b02de851e2a7e9c0694faee
++       Um valor `Servable` é servido como uma `Http.Response`, com o seu tipo de média num
+
+@ 0 2 0 13cf0b63b5733d2a19d0a0d82045241d
++       (`text/plain`, codificado pelo `Codepage` no âmbito), `Data` e um `Data & Sized[n]`
++       (`application/octet-stream`), o `Content` de gesticulate (um tipo de média e um stream),
+
+@ 0 1 0 09d5336d8ba466c31ed6f266a5eb59a0
++       média depende do valor, `Servable(value => mediaType)(value => body)`. Um corpo `Text` em
+
+@ 0 1 0 18b768561a43124e14f421ff239e4957
++       servidor precisa de consumir bloco a bloco (`sweep`), nunca com `memoize`, no caminho de
+
+@ 0 2 0 1753d6fb16c6583b1a1c712d94abdfdf
++   entry .apply   `Servable(mediaType)(value => body)`: uma instância a partir de um tipo de média e uma função de corpo
++       O tipo de média pode ser uma constante (o seu cabeçalho é renderizado uma única vez) ou uma
+
+@ 0 3 0 1d90e1fe444ca13715f07718fb185b6e
++   entry .content   o `Content` de gesticulate é servido com o seu próprio tipo de média e o seu próprio stream
++   entry .bytes   qualquer valor `Abstractable across HttpStreams` é servido com o tipo de média e o stream para os quais é abstraído
++       Um texto de tipo de média que não pode ser analisado é um defeito da instância
+
+@ 0 2 0 06c1d42b64d4908c1df5a68f605f4328
++   entry .text   `Text` é servido como `text/plain`, fixo, codificado pelo `Codepage` no âmbito
++   entry .media   qualquer tipo `Media` é servido com o seu tipo de média, a partir do seu `Encodable in Data` ou de um `Streamable`
+
+@ 0 1 0 050af5035e15d2771098b390dcd46f4d
++       over Credit` (em stream por meio do `Codepage` e do `Buffering` no âmbito), nessa ordem.
+
+@ 0 1 0 08f3d30768fdf2a8152b1e0d1d68c221
++ entry .Session   uma chave de sessão: a identidade que um cookie de sessão carrega entre pedidos
+
+@ 0 1 0 0bc6f8ce53ea93240983f1775198aa10
++   entry .decodable   uma sessão é descodificada a partir da sua chave
+
+@ 0 1 0 1e43a74a1f8d9f330f95b067591332d9
++ entry .Submission   o estado de um formulário: ainda não enviado, ou enviado com uma query a descodificar
+
+@ 0 3 0 07cf319d43f8e6bf1e956366a48e2426
++       quando o formulário está a ser mostrado pela primeira vez. `#value` descodifica-a para o
++       tipo do formulário, `#valid` diz se ela pode ser descodificada, e `#fresh`/`#submitted`
++       dizem em que estado ela está. Com `telekinesis.forms`, `submission.form(…)` renderiza-a
+
+@ 0 3 0 08eaffa32b4436950f371a1740cff5c7
++   entry #optional   o valor descodificado, ou `Unset` se ausente ou inválido
++   entry #valid   se a query enviada pode ser descodificada para o tipo do formulário
++   entry #value   o valor descodificado, ou `Unset` se não enviado; uma query malformada lança um erro
+
+@ 0 2 0 16c574c06f6753941898f7acfacfb8e8
++   entry .submit   a macro por trás de `Http.Submit#apply`: constrói o pedido com o seu `Content-Type` e envia-o
++   entry .fetch   a macro por trás de `Http.Fetch#apply`: constrói o pedido sem corpo e envia-o
+
+@ 0 1 0 0623c7d4f1acb4bc1504f27657c62816
++ entry .fetch   `url.fetch(…)`: um pedido `GET` (ou outro sem corpo) para uma URL, com cabeçalhos tipados
+
+@ 0 2 0 19cc2114ebd9e71f0ec6f49514ac84d5
++       JVM — que devolve um `Http.Fetch`; o seu `apply` é uma macro que recebe um `Http.Method`
++       opcional (por omissão `Http.Get`) e quaisquer cabeçalhos, constrói o pedido e envia-o
+
+@ 0 2 0 104988c7fac6424c1f7f60f3b99ca21f
++       sucesso é devolvida como está, e só lança `Http.Error` quando o seu corpo é lido com
++       `receive`. Um pedido que não consegue alcançar o servidor lança `Connect.Error`.
+
+@ 0 1 0 1b46a4fd3e57f4900ef1ec92489ded99
++ entry .submit   `url.submit(…)(payload)`: um pedido com corpo, sendo o corpo um valor `Postable` tipado
+
+@ 0 3 0 1aaa2f278468757f1ecdf5d46a27bb83
++       Uma extensão sobre qualquer endpoint `Fetchable` que devolve um `Http.Submit`; o seu
++       `apply` recebe o método (por omissão `Http.Post`) e os cabeçalhos numa primeira lista de
++       argumentos, e o payload numa segunda. O payload é qualquer valor com um `Postable` —
+
+@ 0 2 0 1b4f44e0a9ae6ce90fdb40352999d377
++       `postables.jsonPostable` — e o seu tipo de média se torna o cabeçalho `Content-Type`, de
++       modo que nada precisa de ser definido à mão para corresponder.
+
+@ 0 1 0 1836fa6d7777d36418420ffc3992f3ac
++     Duas extensões partilham o nome. `value.query` codifica qualquer valor `Encodable in
+
+@ 0 1 0 017c157bae0234ce034c10f320eb9b72
++     tem, para construir a URL de um pedido a partir de parâmetros tipados:
+
+@ 0 3 0 06d5bc3c3ee3e8ab1d724baf74e5dcdb
++       ao limite de `Http.Redirection`, dez por omissão. Importar `doNotFollowRedirects` traz um
++       `Redirects.Disabled` para o âmbito, o que seleciona `Http.Client.httpStrict` no seu lugar:
++       uma resposta de redirecionamento é então devolvida como está, e ler o seu corpo lança
+
+@ 0 1 0 19626a88075ad61716bf9f16024f46f2
++   entry .doNotFollowRedirects   um `Redirects.Disabled`: respostas 3xx são devolvidas, não seguidas
+
+@ 0 2 0 06dcb4a4d0ee1f67131adc4c0fe15fd5
++       Um `Construable` mapeia um tipo de média para o tipo Scala como o qual uma resposta desse
++       tipo é lida, o que os clientes de API gerados por apoplexy usam para descodificar o corpo de
+
+@ 0 1 0 14ea6af532d7d1ca164d10b36ae513f8
++       Qual meio de transmissão leva um pedido é decidido pelo `Http.Backend` no âmbito, e a
+
+@ 0 2 0 0570dffdd1fc7b7b170c57f502f6e3ab
++       Em `telekinesis.jvm`. Precisa de uma `TlsAcceptance` no âmbito (a de coaxial: a predefinição
++       estrita verifica hostnames e cadeias; `TlsAcceptance().permitSelfSigned` e as suas irmãs a
+
+@ 0 1 0 119cfff85047f2101443e98e82ec9c5f
++       modo que o limite de `Http.Redirection` é respeitado exatamente. Um pedido para uma
+
+@ 0 1 0 0181070dc62f8c150a20404d6893aff3
++       `Connect.Error`: `UnknownHostException` é `Dns`, uma ligação recusada ou que expirou é
+
+@ 0 1 0 08a22e033f15920706600baa5c4e46f6
++       Em `telekinesis.sockets`, em todas as plataformas com um `Socket.Backend`. Precisa de um
+
+@ 0 3 0 15d7ed45f8bab8d9044fb50997e1bc40
++       sua ligação volta a um pool por origem (no máximo oito ociosas por origem) para o próximo
++       pedido; um socket do pool que o servidor já fechou é descoberto no uso e substituído
++       por uma única nova tentativa numa ligação nova. Para `https` na JVM, o ALPN oferece `h2`
+
+@ 0 3 0 0ea826ddf656641503fb40769f051d53
++       HTTP/1.1 que o par selecionou, sobre o mesmo socket, uma ligação por pedido; em Scala
++       Native é uma única troca HTTP/1.1 sobre a ligação OpenSSL de coaxial, sem ALPN e sem
++       HTTP/2. Os corpos enquadrados são esgotados antecipadamente antes que uma ligação seja
+
+@ 0 3 0 00f1b01f6974f5e4041d3da492f99df8
++       Em `telekinesis.wasi`. Um given `inline`: as chamadas a `wasi:http/types` expandem-se no
++       ponto que o convoca, que precisa de ter `wasiApis.wasiHttpApi` no âmbito, e só se
++       materializam em código compilado para um alvo Wasm. O pedido é montado a partir de um
+
+@ 0 1 0 08d14c63b8e2df8e04240de5db5d0b50
++ entry .Orchestrate   o ciclo completo de um formulário: renderizá-lo ou, num `POST`, descodificar, validar e agir
+
+@ 0 2 0 18e40ca99d571b510934a5c2b7d80794
++       formulário: em qualquer pedido que não seja um `POST`, renderiza o formulário,
++       preenchido com `initial` se este for dado; num `POST`, descodifica a query do pedido
+
+@ 0 1 0 0fda37a44465311e07a2aa8f6f25f851
++       `Unset` quando o formulário deve ser mostrado de novo, o valor quando ele foi descodificado —
+
+@ 0 1 0 0e62e9a6569d941009c115bc7138d638
++   entry #otherwise   executa o ciclo completo com uma validação a aplicar quando um `POST` não é descodificado
+
+@ 0 1 0 194d54b53bf4284a1e75f8edc95453cf
++       `Decodable in Query`, da `Http.Request` no âmbito, e de táticas para `Query.Error` e
+
+@ 0 2 0 0a4a125ed440a9960d7a2f07aac194a8
++     `Optional[value]` — o envio descodificado, ou `Unset` quando o formulário deve ser mostrado —
++     e produz o resultado; `.otherwise(validation)` sobre o resultado executa-o em seguida. O
+
+@ 0 1 0 1692aee45daa1cb116bbe90f66310d1e
++     por meio do `Formulaic` do valor e da `Formulation` no âmbito, preenchidos a partir da
+
+@ 0 1 0 16fb97f370fabc6a07aee849b7c5fbb9
++     `socket.transmit(request)`. É um given de nível superior, então precisa de ser importado por
+
+@ 0 2 0 0560bcfa86b9c9cc12f1d48acff1b16d
++     Em `telekinesis.jvm`, para uma API servida num socket local, como a do daemon do Docker.
++     O alvo do pedido é o caminho do endpoint, o `Host` é `localhost`, e o alvo para o qual
+
+@ 0 2 0 0eb83d01964a246d1ee704d85c1b2f67
++ entry .udsHttpClient   o `Http.Client onto Uds`: um pedido, uma resposta, sobre o socket
++     Em `telekinesis.jvm`. Serializa o pedido com `requestTransmissible`, analisa a resposta
+
+@ 0 1 0 01d64c453300dc8a0c039045d50c6d90
++       `wasiHttpApi` precisa de estar no âmbito onde quer que `httpBackends.wasiHttp` seja convocado
+
+@ 0 1 0 19e45e106f3d0b6603278c32f0b2ff7c
++       chamadas WIT nesse ponto. Ele funde-se com o pacote `wasiApis` do guarda-chuva, ao lado
+
+@ 0 3 0 1eb76f82f89e276607be6bf99cdf7e0f
++       peça que precisa de existir, anotada, na aplicação compilada para Wasm, e repassa as duas
++       instâncias de fachada sem tipo; `WasiHttpServer.handle` faz o resto: desempacota o
++       pedido (o seu método, o seu caminho, os seus cabeçalhos e o seu corpo inteiro; o host
+
+@ 0 1 0 0cb0219306d5de9a0c839b0ccb6c1381
++       âmbito.
+
+@ 0 1 0 119a08b8b0359c71107498d350eef428
++   entry .handle   `WasiHttpServer.handle(request, responseOut)(handler)`: responde a um pedido recebido
+
+@ 0 1 0 0e6aa6dbcd1dd2c20d9dae986f4c6240
++ entry .Http2   o motor HTTP/2: quadros, cabeçalhos codificados em HPACK, e os papéis de cliente e de servidor de uma ligação multiplexada
+
+@ 0 1 0 1ebfa173a124d24f0c54dcb13147679f
++       `SettingId` e `Setting`; os dois papéis de uma ligação, `Connection` (o cliente, que abre
+
+@ 0 2 0 1413c975f32909a505ce03c92c6fa7be
++       partilham; o `Endpoint` ao qual um cliente h2c em texto puro se liga, com o seu given
++       `Client` e a sua sessão `sessional`; e o `Error` e o `Event` que o motor lança e regista.
+
+@ 0 7 0 17c1257a12eeb9d106714e62a0b2ee0d
++       Uma ligação multiplexa muitos streams de pedido sobre um único `Duplex` persistente. Um
++       daemon escritor esgota uma fila de saída de quadros para o socket, de modo que cada escrita
++       é serializada sem lock, e um daemon leitor descodifica os quadros recebidos e despacha-os
++       pelo id do stream; ambos são executados sob o `Monitor` de um `supervise` envolvente, e é por isso
++       que uma ligação só pode ser criada dentro de um. O handshake é `start()`: o `SETTINGS` de
++       cada lado e um `WINDOW_UPDATE` que eleva a janela da ligação ao seu orçamento de receção.
++       O controlo de fluxo é respeitado nas duas direções — um corpo maior que a janela do par
+
+@ 0 2 0 136f3ab9a2c108a317b73915765625df
++       os quais a pilha não age (`PRIORITY`, `PUSH_PROMISE`, extensões) são descodificados apenas
++       para serem ignorados, como a RFC exige, em vez de fazerem a ligação falhar.
+
+@ 0 2 0 164bce36333519410096779010377d36
++       usa `Connection` em cada ligação TLS cuja negociação ALPN seleciona `h2`, e um
++       `SocketServer` TLS entrega a `ServerConnection` uma ligação que negociou `h2`. A forma em
+
+@ 0 1 0 0e1ea19bfcb947e406b19d0d7bd41d8d
++       `Http2.Endpoint`, que é o transporte sobre o qual o gRPC é executado.
+
+@ 0 1 0 1d501b7a2216e90710c0c89e3cece94e
++       O pipeline de um pedido até aos bytes na transmissão é uma cadeia destes valores, cada
+
+@ 0 1 0 193b70b9324189c70ec37acd9f096ec5
++       `SETTINGS` do cliente desativa-o), e um `PUSH_PROMISE` de um par é ignorado.
+
+@ 0 1 0 020fe256895a1f5305f675b140a624c7
++   entry .Connection   o papel de cliente: uma ligação HTTP/2 multiplexada sobre um `Duplex`, que abre um stream por pedido
+
+@ 0 6 0 0a88f48ca9398bcc0dd2d2a65aa0869e
++         `Duplex.pair()` em memória — como a ponta cliente de uma ligação HTTP/2, falando h2c em
++         texto puro com conhecimento prévio: envia o prefácio de ligação do cliente e depois
++         quadros, sem upgrade e sem TLS próprio (o backend `https` entrega-lhe um `Duplex` cujo
++         handshake TLS já negociou `h2`). Precisa de um `Monitor` e de um `Probate` no âmbito,
++         pois os seus daemons leitor e escritor são executados sob eles, então é criada dentro de um bloco
++         `supervise`, e `#start` precisa de ser chamado antes do primeiro pedido.
+
+@ 0 2 0 1c72ebac47d43da803325a9f6f7fd367
++         O segundo parâmetro do construtor, `window`, é o orçamento de receção que a ligação
++         anuncia por stream e para a ligação como um todo (1 MiB por omissão): o par pode ter no
+
+@ 0 2 0 0220e788a96783dd160728f2bda3a4e6
++         saída dele. Um orçamento abaixo da predefinição da RFC, 65535, deixa a janela da ligação na
++         predefinição, e é a janela do stream que controla.
+
+@ 0 4 0 1705b672d40322840436bf88e551ce49
++         Os streams são numerados 1, 3, 5, …, como os de um cliente precisam de ser. Chamadas
++         concorrentes a `#fetch` são multiplexadas na única ligação. Uma falha de escrita, de
++         análise ou de HPACK em qualquer um dos daemons derruba a ligação — um handshake pendente
++         é desbloqueado, cada stream aberto é encerrado para que nada que aguarde os seus
+
+@ 0 1 0 175e52dda85465e9171a7e51880b1713
++         de escapar do daemon ou de ser engolida; um `GOAWAY` do par encerra o leitor e regista
+
+@ 0 2 0 0cc13df217e5fc341d7b23ca6f213a9a
++         Envia um `SETTINGS` que desativa o server push e anuncia a janela de receção, eleva a
++         janela da ligação acima da predefinição da RFC com um `WINDOW_UPDATE` se o orçamento for
+
+@ 0 1 0 133a2cc7342bc7b617b1592ff395a6dd
++         leitor confirma). Precisa de uma `Tactic[Async.Error]`, lançada se a ligação for
+
+@ 0 4 0 0ca164999cade020067413fa9c7e08bf
++     entry #request   abre um stream, envia um bloco de cabeçalhos e um corpo opcional, e devolve o handle do stream
++         A forma de um pedido no nível dos quadros: aloca o próximo id ímpar de stream,
++         codifica `headerBlock` (cujos pseudocabeçalhos já precisam de vir primeiro, como
++         `PseudoHeaders.request` organiza) com um novo codificador HPACK, e envia-o como um quadro
+
+@ 0 1 0 1bd6e676c005b50916443d7ac3cb9ad4
++         quadros `DATA` sob as janelas de ligação e de stream do par e o seu tamanho máximo de
+
+@ 0 1 0 06f7ef96771a78760f97d15393a40edb
++         que os `WINDOW_UPDATE`s do par concedam mais. O `Http2.Stream` devolvido é preenchido pelo
+
+@ 0 1 0 18a6557c7bfab86e1a0621361cbc5da9
++     entry #fetch   emite uma `Http.Request` e devolve o seu stream e a sua `Http.Response`, bloqueando apenas pelos cabeçalhos da resposta
+
+@ 0 2 0 1ce7b817663ead2914fdf1b2e6c7b66d
++         aqui —, memoiza o corpo do pedido, abre o stream com `#request` e aguarda o `HEADERS`
++         da resposta. A `Http.Response` que ele devolve transmite o seu corpo de forma preguiçosa a
+
+@ 0 1 0 102327a08203bf21080443606b7e6b37
++         medida que chega, e o stream é devolvido ao lado dela para que os trailers (o
+
+@ 0 1 0 191e3e77b2a42a160770c1ebe0823176
++         Regista `Http2.Event.RequestSent` no nível `fine`, então um `Http2.Event is Loggable`
+
+@ 0 2 0 093ef4d84fafd1d80c01a71629e656a5
++         `Tactic[Async.Error]` (a ligação derrubada durante a espera) e uma
++         `Tactic[Truncation.Error]` (um corpo de pedido cortado antes do fim durante a
+
+@ 0 2 0 0c1083fcabdafbb918f9b0209f00fff9
++         e o escritor são cancelados e o duplex é fechado. Uma ligação criada dentro de um bloco
++         `supervise` deve ser fechada antes que o bloco termine, ou o bloco fica à espera dos
+
+@ 0 1 0 02647a726b2243f50f8a3ea731759489
++         memória, que precisa de ser fechada por conta própria.
+
+@ 0 7 0 087379bce74d3cc6008dec89874672da
++         `Http2.ServerConnection(duplex)` é a ponta servidora de uma ligação HTTP/2 cujo cliente
++         já foi negociado ou está a falar h2c com conhecimento prévio. O seu daemon leitor primeiro
++         consome e valida o prefácio de ligação do cliente, de 24 bytes (uma divergência é um
++         `Http2.Error` com motivo `Protocol`), e depois descodifica quadros; cada quadro `HEADERS`
++         num id de stream que ele ainda não viu cria um `Stream`, cuja promessa `headers` é o
++         bloco de cabeçalhos do pedido, e o entrega a `#eachStream`; um segundo bloco
++         `HEADERS` num stream ativo são os trailers do pedido. O daemon escritor esgota a
+
+@ 0 1 0 1bcff90953daffc21cb36e89db25a973
++         chamados concorrentemente para streams diferentes — os quadros intercalam-se por
+
+@ 0 1 0 17de91a7cb371f241bb6b21a94115811
++         que nenhum estado de codificador é partilhado entre handlers. Precisa de um `Monitor`
+
+@ 0 2 0 0e76a87eaebe2a090bb3934415c757df
++         `PseudoHeaders.requestOf` transforma o bloco de cabeçalhos e o corpo de um stream aceite
++         numa `Http.Request`, e `PseudoHeaders.entries` transforma uma `Http.Response` no bloco
+
+@ 0 1 0 14984e02b6e2ba52140ddb07f02d59f0
++         de resposta em fluxo precisa de ser esgotado para o stream bloco a bloco, nunca memoizado,
+
+@ 0 1 0 12f637c4f532113313c2fcb0f1ddc17e
++         `memoize`; e a ligação precisa de ser fechada com `#close` antes que o bloco `supervise`
+
+@ 0 4 0 10dd8dfa6f98fc3e0171ece8b27d7e3b
++         O orçamento de receção (`window`, 1 MiB por omissão) e a sua reposição em lotes são como
++         os de `Http2.Connection`: um corpo de pedido que o handler não esgotou segura o
++         cliente na janela anunciada. O `SETTINGS_INITIAL_WINDOW_SIZE` do par aplica-se aos
++         streams abertos depois de ele chegar; os streams existentes não são ajustados. O server
+
+@ 0 2 0 103e77d10fe59bf01d1f9c51eb861ef7
++         Envia um `SETTINGS` que anuncia a janela de receção (um servidor não envia
++         `ENABLE_PUSH`), eleva a janela da ligação acima da predefinição da RFC se o orçamento for
+
+@ 0 1 0 1edff8ba93ae769c0a53c715e1f0c28c
++         Precisa de uma `Tactic[Async.Error]`, lançada se a ligação for derrubada antes — por um
+
+@ 0 11 0 0f0258ca95ce54921645b66002f550f9
++         um par em memória pode ser executado concorrentemente.
++     entry #eachStream   executa um handler para cada stream que o cliente abre, em ordem de chegada, até à ligação terminar
++         Retira cada `Http2.Stream` aceite da fila que o leitor preenche e chama `handler` no laço
++         de serviço guiado pelo leitor, retornando quando a ligação termina (um `GOAWAY`, o
++         fecho do socket ou `#close`). O handler recebe o stream assim que o bloco de
++         cabeçalhos do pedido chegou — o corpo ainda pode estar a chegar em stream — e deve
++         criar uma fibra própria para o stream, para que os pedidos multiplexados na única
++         ligação sejam servidos concorrentemente, e não um após o outro no laço.
++     entry #sendHeaders   envia um bloco de cabeçalhos de resposta num stream, encerrando o stream se a resposta não tiver corpo
++         Codifica `entries` com um novo codificador HPACK e envia-as como um único quadro
++         `HEADERS` com `END_HEADERS` definido. `:status` precisa de vir primeiro, como
+
+@ 0 2 0 0bb0d1d87fb243541084aab9fb635cb7
++     entry #sendData   envia um corpo como quadros `DATA` num stream, sob as janelas de controlo de fluxo do par
++         Divide `payload` em chunks limitados pela janela da ligação, pela janela do stream e pelo
+
+@ 0 1 0 1eb6b46822f99f06102137fc5be4b73d
++         `GOAWAY` com `NoError`, depois a fila de saída e a fila de streams aceites são paradas
+
+@ 0 1 0 1d5615f18927cd721e762f479cb80887
++   entry .Stream   o lado de receção de um stream HTTP/2: promessas para os seus blocos de cabeçalhos e um corpo com controlo de fluxo
+
+@ 0 3 0 0a7cce3a3a8b4036170922d788f3e016
++         Um `Stream` é a forma que um pedido tem no lado que recebe de uma ligação, em
++         qualquer um dos papéis: para `Http2.Connection`, é a resposta a um pedido que o
++         cliente abriu, e para `Http2.ServerConnection`, é um pedido que o cliente enviou.
+
+@ 0 1 0 04ad7d5eb22be2cd0725f3e0e2b462f3
++         cabeçalhos da resposta, ou os do pedido), uma promessa para um segundo bloco, de fim
+
+@ 0 1 0 0032bc7fd652c8661f580da91884e938
++         ligação preenche-os à medida que os quadros chegam, e resolve o que ainda estiver
+
+@ 0 1 0 019cca216a8adf7e13eed9913331e550
++         par ou quando a ligação é derrubada, de modo que nada que aguarde um stream fica
+
+@ 0 1 0 0724b884a60bb2e90ddc844b7aa308b4
++         par pode ter em trânsito no máximo a janela anunciada pela ligação além do que o
+
+@ 0 1 0 1cec5ece667262e6045e1aabb6b99cbe
++         ligação, nunca à mão; `#acceptHeaders`, `#acceptData` e `#end` são os pontos de entrada
+
+@ 0 1 0 1ae8e84b45fcbbab08fb92df4ad3d625
++     entry .Body   o corpo recebido de um stream: um relay de payloads `DATA`, medido pelo controlo de fluxo
+
+@ 0 1 0 02aa90714b3811fa11ab6f0131ef3bee
++           Um `Body` reúne o payload de cada quadro `DATA` do seu stream e serve-os como um stream
+
+@ 0 1 0 1a0458b07f17002b1490c7a4e46b257a
++           os registos, de modo que um corpo não lido segura o par na janela, em vez de se
+
+@ 0 1 0 05e1cdd82d99297d0fa146315f8125a9
++           ligação.
+
+@ 0 3 0 16a9881c4fd1a8bc04fa3c828e07dfd5
++           Um `zephyrine.Stream` de registos `Data` sobre `Credit`, que precisa de um
++           `Buffering` no âmbito. Cada registo sobre o qual o consumidor avança é contado e
++           relatado à ligação, que agrupa as contagens em `WINDOW_UPDATE`s no limiar de meia
+
+@ 0 1 0 165fcc973b57f8670d0c81f443cfca10
++     entry #headers   uma promessa para o primeiro bloco de cabeçalhos: os cabeçalhos da resposta, ou os do pedido
+
+@ 0 1 0 0ff75e7ceeea08f11c7dc76a613b83c7
++         `Hpack.Entry` descodificada, com os seus pseudocabeçalhos (`:status`, ou `:method`,
+
+@ 0 2 0 0c5799cf6d2fb0a11440a7c3e46bb70a
++     entry #acceptHeaders   regista um bloco de cabeçalhos recebido: o primeiro como os cabeçalhos, qualquer outro posterior como os trailers
++         Chamado pelo daemon leitor da ligação com um bloco descodificado. Não é para uso pela
+
+@ 0 2 0 1d8d375b85f27ba51adfabec957f99ce
++         Chamado pelo daemon leitor da ligação. Não é para uso pela aplicação.
++     entry #end   fecha o lado de receção, resolvendo o que ainda estiver pendente para que ninguém que aguarda fique travado
+
+@ 0 1 0 1d1df90b59a8dae00999a9c2a0d9c1e3
++         Chamado pela ligação em `END_STREAM`, `RST_STREAM`, `GOAWAY` e na derrubada.
+
+@ 0 1 0 1ffd1181fd6ef13813b02cae6955eb4c
++         um teste — e `authority` é o pseudocabeçalho `:authority` que cada pedido carrega, o
+
+@ 0 1 0 1fd0b37aceeb6921179b0c1178fe06e7
++         sujeito de `.sessional`, que empresta uma ligação ativa a um âmbito.
+
+@ 0 7 0 036f2254eac71b2c193f667d22dfff17
++     entry #authority   o pseudocabeçalho `:authority` enviado em cada pedido, como `localhost:50051`
++     entry #connect   abre uma ligação multiplexada que vive até ao fim do âmbito `supervise` que a envolve
++         Liga-se ao endereço, cria uma `Http2.Connection` sobre o `Duplex`, completa o seu
++         handshake e devolve-a. A ligação é executada num daemon que mantém o duplex aberto,
++         estacionado até que o âmbito seja derrubado, de modo que os corpos de resposta que ela
++         transmite de forma preguiçosa continuam legíveis durante toda a vida do âmbito, em vez de
++         serem fechados a cada pedido; nada a fecha antes disso. Precisa de um `Monitor` e de
+
+@ 0 4 0 18bdda8bc55a42b31fb7c5ba59829d65
++         para um endereço ao qual não se consegue ligar, e de uma `Tactic[Async.Error]` para
++         uma ligação cancelada antes de estar pronta. O resultado retém o monitor. `.sessional` é
++         a alternativa com âmbito, que fecha a ligação quando o seu bloco termina.
++   entry .EndpointSessional   a instância de `Sessional` que empresta uma `Http2.Connection` a um âmbito sobre um `Http2.Endpoint`
+
+@ 0 1 0 10d687d4765e37a50c84f8e3144732ce
++         A classe por trás do given `.sessional`, nomeada em vez de anónima para que o seu tipo
+
+@ 0 3 0 01db65843a9921b61084b732ee622048
++         `endpoint.session: connection ?=> …` liga o endpoint, completa o handshake, empresta
++         a ligação ativa ao bloco e derruba-a (leitor, escritor e transporte) quando o bloco
++         termina; o empréstimo e o âmbito coincidem, de modo que nenhum daemon mantém a ligação
+
+@ 0 1 0 15d8ac6a397f29ab0a4ad030cca4b8c5
++         valor que ainda toma emprestada a ligação — um corpo de resposta transmitido de forma
+
+@ 0 1 0 08bf418507d72bc80f13a269878851b2
++         pode. As buscas dentro do bloco multiplexam-se sobre a única ligação e podem ser executadas
+
+@ 0 2 0 14dbfbbdca5c6b4016fa6ff34890fa16
++     entry #Result   `Http2.Connection^`: a ligação ativa que o bloco recebe
++     entry #session   liga, empresta a ligação ao bloco e fecha-a depois
+
+@ 0 1 0 16ceb64d92823a4208a767023ce238eb
++       `Showable`. Está no âmbito do objeto companheiro de `Http2`, então nenhum import é
+
+@ 0 1 0 018295686feb85b9094ced7d25248e1a
++       âmbito: dentro de um bloco `supervise` com, por exemplo, `strategies.throwUnsafely` e
+
+@ 0 4 0 096eb558b4b5a9c30032c9c7c2ef6e3a
++         `Http.Request` enviada a um `Http2.Endpoint` é transportada sobre uma ligação h2c com
++         conhecimento prévio, com a `authority` do endpoint como o seu `:authority` e `http` como
++         o seu esquema.
++     entry .http2   um `Http.Client` que fala HTTP/2 com um `Http2.Endpoint`; uma ligação por pedido, fechada com o âmbito
+
+@ 0 4 0 1cd22fa9e0dc640513ad9484d31c4237
++         ligação e o seu encerramento atrelado ao âmbito precisam deles — de modo que só se resolve
++         dentro de um bloco `supervise`. Cada pedido abre uma ligação nova com
++         `Endpoint#connect`, que vive até ao fim do âmbito; não há pooling, então um programa que
++         faz muitos pedidos a um endpoint deve usar `endpoint.session` em vez disso. Também
+
+@ 0 2 0 0030ad27040a5c69133893a34a66feb6
++         `Tactic[Socket.Error]` e de uma `Tactic[Truncation.Error]`, e o pedido regista logs
++         por meio do `Http.Event is Loggable` no âmbito.
+
+@ 0 1 0 05d18558d1190f8613660d32b0c3be03
++   entry .Frame   um quadro HTTP/2: um cabeçalho de nove bytes e um payload específico do tipo, descodificado de bytes e serializado em bytes
+
+@ 0 2 0 01ccaa5d12cf8b501f5cca4e99fb8315
++         decide. `Frame` é um enum dos tipos que o motor modela, e cada caso guarda os seus campos
++         descodificados em vez de flags cruas:
+
+@ 0 3 0 038d73fae2f1765305abf64b2dc032a5
++         row  `GoAway(lastStreamId, errorCode, debug)`  o par fechando a ligação
++         row  `WindowUpdate(streamId, increment)`  crédito de controlo de fluxo, para a ligação no stream `0`
++         row  `Ignored(typeId, streamId)`  um quadro recebido de um tipo que o motor não modela (`PRIORITY`, `PUSH_PROMISE`, uma extensão), descodificado apenas para ser descartado, como o protocolo exige; nunca pode ser serializado
+
+@ 0 1 0 02d0cd7f3dbe7d6b03f517f9c9e217cd
++     entry .decode   descodifica um quadro a partir de bytes num deslocamento, devolvendo-o e o deslocamento logo depois dele
+
+@ 0 1 0 1f1611c9ad467783039a0b5897e7270e
++         declara, que já precisa de estar inteiramente presente: um cabeçalho ou payload que passe
+
+@ 0 1 0 0bb55d98fd1102e3164157ea94875fe6
++         motivo `Protocol`. Um id de tipo que o motor não conhece torna-se `Frame.Ignored`. O
+
+@ 0 2 0 1531814512e3fcda1c6ae77337e56a6f
++         quadros é descodificado por iteração.
++     entry #stream   o stream a que o quadro pertence; `0` para `SETTINGS`, `PING` e `GOAWAY`, que são da ligação
+
+@ 0 1 0 0c12fa4ee8d5b4630df36dd7bf919a0a
++   entry .FrameType   os tipos de quadro que o motor modela, cada um com o seu id de transmissão
+
+@ 0 1 0 1b8ddbd46c10376600829de86634171c
++         Um enum dos oito tipos que o motor descodifica e envia: `Data` (`0x0`), `Headers`
+
+@ 0 1 0 17939b0adafc6e95165e0d0ba6b7bb05
++         aparece, de modo que um quadro recebido de qualquer dos dois tipos é descodificado como
+
+@ 0 1 0 058913fe2cc6e3781049431ab34434d4
++     entry #id   o id de transmissão do tipo, o byte depois do comprimento num cabeçalho de quadro
+
+@ 0 1 0 1808f1336e5d45c81e2361140f17f734
++         (`0x8`, em `DATA` e `HEADERS`) e `Priority` (`0x20`, em `HEADERS`). `Frame.decode` lê-os
+
+@ 0 1 0 0ec582c7f27ff88d024b7ed823b5f595
++     entry .EndStream   `0x1`: o quadro encerra a metade de envio do seu stream (`DATA`, `HEADERS`)
+
+@ 0 2 0 030cc0c4c5340c7902a028ef4055eb4e
++     entry .set   se um bit de flag está ligado num byte de flags: `Flags.set(flags, Flags.EndStream)`
++   entry .ErrorCode   os códigos de erro do HTTP/2 levados por `RST_STREAM` e `GOAWAY`, com os seus códigos numéricos
+
+@ 0 1 0 1e4be3fc355842f009b777be9a5de2a4
++         Um enum dos catorze códigos da RFC 7540 §7, cada um com o seu `#code`: `NoError` (`0x0`),
+
+@ 0 1 0 1da19774175f4f500dc799e1457cb2cd
++   entry .SettingId   os identificadores dos parâmetros de `SETTINGS`, com os seus ids numéricos
+
+@ 0 1 0 127b2af44ec88a070309b94fea61bfdb
++         Um enum dos seis parâmetros da RFC 7540 §6.5.2, cada um com o seu `#id`:
+
+@ 0 1 0 1b25ae1b4a241dfd0ac1a3a92a376c8b
++     entry #value   o valor do parâmetro, como um número sem sinal de 32 bits num `Long`
+
+@ 0 2 0 0929b759fe57434c0f985fa9b6bae44d
++         daemon leitor de uma ligação, o erro derruba essa única ligação em vez de escapar; uma
++         sessão `https` relata-o como um `Connect.Error`.
+
+@ 0 1 0 0ad0091be435ece40b8564b4a13907fb
++           Cada caso renderiza-se como a sua mensagem:
+
+@ 0 1 0 01e74015de289c931cc6c36ccee04f7c
++           row  `Protocol(message)`  _a protocol error occurred: `message`_  um prefácio de ligação inválido, um preenchimento inválido, um comprimento de `SETTINGS` inválido, ou um bloco de cabeçalhos sem `:status`, `:method`, `:path` ou `:authority`
+
+@ 0 1 0 012928c83c93c3500bebb9c1cc8687b0
++       entry .communicable   renderiza cada motivo como a sua mensagem
+
+@ 0 1 0 152f6ffb9d1821190bd370a1522cff7b
++   entry .Event   o que uma ligação regista em log: um pedido enviado e um `GOAWAY` recebido
+
+@ 0 1 0 00f9acce7c6d01b90d8e526a25297421
++         Cada `Event` tem as tags `Log.Network` e `Log.Protocol`. `Connection#fetch` regista
+
+@ 0 1 0 0050c003d390ab90110e872d73c0fad7
++         e o leitor de uma ligação regista `GoAway(lastStream)` como aviso — _received GOAWAY;
+
+@ 0 2 0 0ef61e56f8d1390e0c9e027376d01a85
++         `Http2.Event is Loggable` precisa de estar no âmbito para uma busca;
++         `logging.silentLogging` descarta-os.
+
+@ 0 1 0 130f87c4d7172c12134dbfd87f3fd742
++       O HPACK (RFC 7541) é como o HTTP/2 transporta cabeçalhos: cada campo é um índice numa
+
+@ 0 2 0 0a82ebab747696de1d0d9c366a6c8619
++       de um sentido, que muda a cada bloco que ela codifica ou descodifica, de modo que uma
++       ligação mantém um codec para descodificar os blocos recebidos e outro para codificar os
+
+@ 0 1 0 064c6ee484d2f59a1c91b332013e84e7
++       e `#decode` são métodos de atualização. Guarde-o numa variável local ou passe-o como
+
+@ 0 2 0 0d8a24e26917d7b61f8994fdf0144261
++       Alimentada com blocos sucessivos, a tabela dinâmica de um descodificador cresce, e cada
++       bloco pode referir-se ao que o anterior acrescentou (o exemplo do Apêndice C.3 da
+
+@ 0 3 0 0e75a0b0d9d52f081269937d0b8981f3
++       O codificador é simples de propósito: cada campo sai como um literal com indexação
++       incremental, com o seu nome e o seu valor codificados com Huffman ou crus, o que for mais
++       curto. Isso é correto e interoperável com qualquer descodificador, e mantém as duas tabelas
+
+@ 0 1 0 0d5e8089ca1fc330019069306c4e0213
++       O limite de bytes da tabela é 4096 por omissão, o `SETTINGS_HEADER_TABLE_SIZE` inicial do
+
+@ 0 1 0 1ad868fe5de7136e097f09bad17db503
++       bloco redimensiona-a. O resultado é `Hpack^`: uma capability nova e exclusiva.
+
+@ 0 1 0 0063cc4097b435e40e172a1cdebe8430
++         que descarta as suas entradas mais antigas para caber. Uma `Table` pertence ao seu codec
+
+@ 0 1 0 02480edc99ab432304c855b5a9ec2c05
++     entry #size   o tamanho atual em bytes da tabela dinâmica, a soma dos tamanhos das suas entradas
+
+@ 0 1 0 054a355f7b66a63204c6a1d4b87ea67d
++         Um campo maior do que a tabela inteira esvazia-a e não é ele próprio guardado, como a
+
+@ 0 3 0 134e7d8c780852431889a8908cf745a9
++     entry #lookup   o campo num índice a partir de 1: estático de 1 a 61, depois dinâmico; `Unset` se fora do intervalo
++   entry #decode   descodifica um bloco de cabeçalhos nos seus campos, atualizando a tabela dinâmica conforme o bloco indica
++       Lê um bloco completo — o payload de um quadro `HEADERS`, ou de um junto com os seus
+
+@ 0 1 0 085d8ae566178d8200f76388b7f97b0d
++       da tabela dinâmica redimensiona-a. Precisa de uma `Tactic[Http2.Error]`: `BadIndex` para
+
+@ 0 1 0 1554af96414f8c8e0091b84ada8bd36d
++       antes do fim. Um método de atualização: o codec precisa de ser mantido de forma exclusiva.
+
+@ 0 3 0 121be246e54b6dcb1a061adf2e70406f
++       O inverso de `#decode`: cada campo é escrito como um literal com indexação incremental,
++       com o seu nome e o seu valor codificados com Huffman onde isso for mais curto e crus caso
++       contrário, e acrescentado à tabela dinâmica para que a tabela do descodificador fique em
+
+@ 0 1 0 0e920735267aeee7052bd46bd898a2c1
++       primeiro. Um método de atualização: o codec precisa de ser mantido de forma exclusiva.
+
+@ 0 2 0 03d514d82ac599e10028a07b6745fc4f
++       O código canónico do Apêndice B da RFC 7541, sobre os 256 valores de byte e um símbolo de
++       fim de string. `Hpack` usa-o para cada nome e valor em que ele for mais curto do que os
+
+@ 0 1 0 1b29adb6230fbe380605cfea1e325f73
++   entry .decode   descodifica uma string codificada com Huffman de volta nos seus bytes
+
+@ 0 1 0 181f9369ae3cdc3705c06383bcb9a04d
++       descodificador faz uma varredura linear da tabela a cada bit, então é correto, e não
+
+@ 0 1 0 0c1c50deeac7eabd0873ea3da09c07b2
++       Um socket entrega bytes nos chunks que a rede produzir, e um quadro pode estender-se por
+
+@ 0 2 0 1cedebe86dd5afef1c39971ba15bb498
++       estejam ambos presentes, de modo que `#next` devolve um `Frame` descodificado de cada vez e
++       `Unset` num fim de stream limpo. É o único leitor da ligação: uma capability exclusiva e
+
+@ 0 2 0 0ad2544affbe13e712de45a5c158a931
++       Um servidor lê o prefácio de ligação de 24 bytes do cliente com `#expectPreface` antes do
++       seu primeiro `#next`. Um `Buffering` precisa de estar no âmbito, e ele determina o tamanho
+
+@ 0 1 0 1f35d6f3920c484b1bf4fadea47aa8da
++       leitor passa a ser o seu único leitor. Precisa de um `Buffering` no âmbito. O resultado é
+
+@ 0 2 0 15f3927ef5a7383b0958ffb2ad498159
++   entry #expectPreface   consome e verifica um prefácio de ligação antes do primeiro quadro
++       `reader.expectPreface(preface)` lê exatamente `preface.length` bytes e compara-os: uma
+
+@ 0 2 0 07d7a7ae32c246ec17ea01e0965d82fb
++       `Protocol` _bad connection preface_. É a primeira leitura do papel de servidor numa
++       ligação nova, com o prefácio do cliente `PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n`. Um método de
+
+@ 0 1 0 1dc2aa42c1cba21c01c8d7c4274e2f37
++   entry #next   o próximo quadro inteiro, ou `Unset` num fim de stream limpo
+
+@ 0 2 0 111186e3f151484e04392b1dc8318da4
++       que ele declara estejam no buffer, e então descodifica-os com `Http2.Frame.decode`. Um
++       stream que termina depois de um cabeçalho mas antes de o seu payload estar completo lança
+
+@ 0 2 0 066640d79e4dc3e11bad9c86e24dd97f
++       O HTTP/2 transporta a linha de pedido e a linha de status como pseudocabeçalhos —
++       `:method`, `:scheme`, `:authority` e `:path` num pedido, `:status` numa resposta
+
+@ 0 2 0 045ec533d86b7b4502f685361a90a5f0
++   entry .request   o bloco de cabeçalhos de um pedido: os seus quatro pseudocabeçalhos, depois os seus cabeçalhos em minúsculas
++       `PseudoHeaders.request(request, scheme, authority)`. Uma `Http.Request` não leva nem o seu
+
+@ 0 5 0 014aa7767e37d1740610e8d7503c965e
++       do método do pedido, `:scheme` conforme dado, `:authority` conforme dado (um
++       navegador omite uma porta predefinida, como `localhost` em vez de `localhost:443`), `:path` a
++       partir do alvo do pedido, e depois cada cabeçalho com o nome em minúsculas.
++       `Http2.Connection#fetch` chama-o.
++   entry .response   uma `Http.Response` a partir de um bloco de resposta descodificado e de um stream de corpo
+
+@ 0 1 0 1663dd376f213cd80767e2b353d29829
++       outros pseudocabeçalhos são descartados, e os campos restantes tornam-se os cabeçalhos da
+
+@ 0 6 0 11e2867b63df2cdf0dd31725abe5cf68
++   entry .requestOf   uma `Http.Request` a partir de um bloco de pedido descodificado e de um spring de corpo
++       `PseudoHeaders.requestOf(headerBlock, body)`: `:method` e `:path` tornam-se o método e o
++       alvo, `:authority` torna-se o host (sem qualquer porta, como para um cabeçalho `Host` do
++       HTTP/1.1), os outros pseudocabeçalhos são descartados, e os campos restantes tornam-se os
++       cabeçalhos do pedido; a versão é 2.0. O corpo é um `Spring[Data]` cuja posse o
++       pedido assume, tipicamente um sobre os quadros `DATA` recebidos do stream. Precisa de
+
+@ 0 1 0 13809070b95c6f311a417ae190410d04
++   entry .entries   o bloco de cabeçalhos de uma resposta: `:status` primeiro, depois os seus cabeçalhos em minúsculas, menos os específicos da ligação
+
+@ 0 1 0 1c36e35242af213e1d11a7be8b541a4c
++       `upgrade` e `proxy-connection` removidos, já que o HTTP/2 proíbe-os. É o inverso de
+
+@ 0 1 0 02f7129091d82f20005231cb41fcd441
++ entry .FlowWindow   uma janela de envio do controlo de fluxo do HTTP/2: um orçamento de bytes que o par concede, adquirido em chunks e reabastecido por `WINDOW_UPDATE`
+
+@ 0 1 0 1f6dcd693de1943b0be90ffc2212fe04
++       O crédito do lado do envio de uma ligação ou de um stream (RFC 7540 §6.9), como um
+
+@ 0 1 0 1741c397117d5f081632d1beebe6d896
++       `#acquire` bloqueia até que pelo menos um byte esteja disponível e toma até à quantidade
+
+@ 0 4 0 094d553bf0911d0a0d53de318d60c0de
++       acrescenta crédito e acorda todos os que esperam. A espera é feita numa condição de lock,
++       e não num monitor, de modo que uma virtual thread bloqueada liberta a sua portadora.
++       `Http2.Connection` e `Http2.ServerConnection` mantêm uma por ligação e uma por stream; um
++       programa só precisa da classe para modelar ele mesmo o controlo de fluxo.
+
+@ 0 1 0 02bcf5b869831f8c0fac82886f58419d
++   entry #release   acrescenta crédito à janela e acorda cada fibra que espera por ela
+
+@ 0 1 0 11256f249057cd1e045374a277ef73f8
++       toma então o que puder, de modo que dois remetentes estacionados numa janela vazia
+
+@ 0 1 0 0026d9deffae8cd90b7565f4879699e3
++ entry .UrlSessional   a instância de `Sessional` que abre uma ligação com a origem de uma URL HTTP ou HTTPS e empresta-a a um âmbito
+
+@ 0 5 0 0268e052e5574b15168e2795c1279eea
++       A classe por trás do given `httpUrlSessional`, nomeada em vez de anónima para que o seu tipo
++       `Result` — uma `Http.Session` que captura a ligação — seja declarado exatamente.
++       `url.session: session ?=> …` liga-se uma vez ao host e à porta da URL, empresta a
++       ligação ao bloco como uma `Http.Session` sobre a qual `session.fetch(request)` faz uma
++       troca, e fecha-a quando o bloco termina. O esquema decide a forma da sessão, e a forma é
+
+@ 0 2 0 13f31da219f3793012d55232b8782bde
++       - `http` é uma sessão HTTP/1.1 sequencial sobre uma única ligação keep-alive: uma troca
++         de cada vez, com o corpo de cada resposta terminando exatamente onde a próxima resposta
+
+@ 0 1 0 05a04ab6c0c8af771e56810208b2f2fa
++         `101 Switching Protocols` é recusada, já que o seu corpo seria o stream sem fim do
+
+@ 0 1 0 11291ccfef4b51a41786cab3178f7d10
++       - `https` liga-se com TLS oferecendo `h2` e depois `http/1.1` por ALPN. Se o servidor
+
+@ 0 1 0 052ac9c11be359201ab4b20d3c42f8d2
++       emprestada a ligação — um corpo de resposta transmitido a partir dela — não pode escapar;
+
+@ 0 1 0 0c6a2f563e6ce74307f8296d5aa12fc3
++       `Ssl(Handshake)` — quando a ligação não pode ser feita.
+
+@ 0 1 0 06e7e1aa21e5fbe21a37f8884b39f25c
++   entry #session   liga-se à origem da URL, empresta a sessão ao bloco e fecha a ligação depois
+
+@ 0 1 0 166ffc1e05ef3c6a1de4ec65ee3b4345
++     precisa no âmbito de um `Online`, de um `Socket.Backend` (como

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1786fe84f2d554a306ffdc9b0cffaca2
++ quando o código é compilado, de modo que um erro nele é um erro de compilação no carácter errado, e
++ o seu valor é o mesmo `Math` que `Ergo.parse` fornece:

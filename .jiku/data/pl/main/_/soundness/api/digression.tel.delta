@@ -1,0 +1,69 @@
+jiku 2 language
+
+@ 0 7 0 1868107d5845e6b80bea06c2683bb5cb
++     - `digression.core` – `StackTrace`, `Codepoint`, `Fqcn`, `Smap`, `stackTrace`,
++       `fqcn"…"` i `idempotent`, z przedstawieniami w postaci zwykłego tekstu (`Showable` i
++       `Communicable`). Nie odczytuje żadnych plików, więc kompiluje się na każdą platformę;
++       domyślny `StackTrace.Resolver` nic nie robi, a resolver, który odczytuje TASTy, by
++       znaleźć źródło każdej ramki, to `stackResolutions.tastyStackResolution` z hyperbole.
++     - `digression.ansi` – `StackTracePalette` i pakiet `teletypeables`: kolorowe,
++       tabelaryczne przedstawienia terminalowe śladu, ramki, metody i wyjątku.
+
+@ 0 7 0 17bb354860528c7a13282722937470c8
++       `Codepoint` jest klasą case, więc dwa są równe, gdy wskazują ten sam plik i wiersz;
++       w ten sposób `idempotent` rozpoznaje miejsce. Jest `Findable`, więc można go przywołać
++       jako wartość kontekstową.
++   entry .default   pozycja miejsca wywołania, taka, jaką makro znajduje tam, gdzie given jest przywoływany
++   entry #source   pełna ścieżka pliku źródłowego, taka, jaką widział kompilator
++   entry #line   numer wiersza, liczony od 1
++   entry #text   ostatni segment ścieżki pliku i wiersz, jako `app.scala:42`
+
+@ 0 4 0 04f239cd0bf587fd00f56ad197c666d2
++           row  `InvalidChar(char)`  1  _a segment of the name may not contain the character `char`_
++           row  `InvalidStart(char)`  2  _a segment of the name may not start with the character `char`_  cyfra
++           row  `EmptyName`  3  _a segment of the name cannot be empty_
++           row  `JavaKeyword(keyword)`  4  _a segment of the name cannot be the Java keyword, `keyword`_
+
+@ 0 4 0 0f6af87b7cfdba3b1156a75278f7662b
++       Ślad przedstawia się jako wyrównany zwykły tekst przez `show` (`.showable`), jako
++       komunikat (`.communicable`), a z komponentem `digression.ansi` – w kolorze przez
++       `teletype` za pomocą `teletypeables.stackTraceTeletype`. To, czy własne błędy Soundness
++       w ogóle przechwytują ślad, określa given `Diagnostics` w zasięgu.
+
+@ 0 1 0 060523d106d04e131b398e0925537a6f
++ entry .StackTracePalette   kolory, którymi rysowany jest ślad stosu w terminalu: komunikat, plik, metoda, wiersz i akcenty
+
+@ 0 5 0 02eb11d695cfee6a1448acba2857cc29
++       `iridescence.Palette` kolorów sRGB dla przedstawień `teletypeables` w komponencie
++       `digression.ansi`: kolory `#message`, `#file`, `#method` i `#line`, `#separator` oraz
++       pięć akcentów, które kolejno kolorują pakiety ramek, tak by ramki z jednego pakietu
++       miały wspólny kolor. `.default` obiektu towarzyszącego jest w zasięgu niejawnym; własny
++       given go nadpisuje.
+
+@ 0 12 0 14d9fa997288a2c40e26b736180f0cb9
++   entry .default   biały tekst na czarnym tle, z morskimi plikami i wierszami oraz ciepłymi akcentami
++   entry #Form   przestrzeń kolorów palety, `Srgb`
++   entry #message   kolor wiersza wyjątku i `caused by:`
++   entry #file   kolor nazw plików
++   entry #method   kolor nazw metod
++   entry #line   kolor numerów wierszy
++   entry #separator   kolor separatorów: `at`, `.`, `:`
++   entry #accent1   pierwszy akcent pakietu
++   entry #accent2   drugi akcent pakietu
++   entry #accent3   trzeci akcent pakietu
++   entry #accent4   czwarty akcent pakietu
++   entry #accent5   piąty akcent pakietu; szósty pakiet znów otrzymuje pierwszy
+
+@ 0 1 0 1c09cb40807264a11d3f2c07f51fda4c
++ entry .teletypeables   kolorowe przedstawienia terminalowe śladów, ramek, metod i wyjątków, importowane po nazwie
+
+@ 0 8 0 1dd0aa36af7c43e10e49ef2441e337f1
++   entry .stackTraceTeletype   ślad jako tabela bez obramowania: jeden wiersz na ramkę, wyrównany, pokolorowany według pakietu
++       Wiersz wyjątku, a następnie wiersz na ramkę – `at`, klasa i metoda jako jedna
++       wyrównana kolumna, plik i wiersz jako druga oraz cytowane źródło rozwiązanej ramki,
++       które jako pierwsza kolumna znika, gdy terminal jest wąski – z wierszem `↳` pod spodem
++       dla każdego poziomu rozwinięcia. Ramka tej samej klasy co ramka powyżej jest
++       przyciemniona, podobnie jak wewnętrzna instalacja kompilatora; przyczyny następują po
++       `caused by:`.
++   entry .exceptionTeletype   `Exception` przedstawiony jako jego ślad stosu, przechwycony z resolverem w zasięgu
++       Wymaga `Text is Measurable` i `StackTrace.Resolver` i przedstawia przez

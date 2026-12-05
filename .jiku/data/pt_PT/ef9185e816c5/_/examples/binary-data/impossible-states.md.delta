@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 05960271001df5821089c46d0ef752ee
++ # Só um campo de largura fixa tem lugar num layout
+
+@ 0 2 0 159b8ede118a19dc179767e32b4e3e8e
++ Cada campo de um registo binário precisa de ocupar um número conhecido de bytes. Um campo de texto
++ não tem largura fixa, então um registo que contém um não tem layout, e o compilador diz isso.

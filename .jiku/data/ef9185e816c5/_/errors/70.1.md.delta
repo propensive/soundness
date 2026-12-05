@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 1e1eee2fb2b89e96193a1ab1b4b59dd1
++ **Example.** `↯/s.70.1.1 the path /  was invalid because the root has no parent`
+
+@ 0 1 0 0c139622aed11a4a1f2c22acef1fb0d9
++ **Example.** `↯/s.70.1.2 the path was invalid because the root is not valid`
+
+@ 0 1 0 027cd48cb009de2506d078f9eaf18895
++ **Example.** `↯/s.70.1.3 the path was invalid because it does not have the same root as the source`
+
+@ 0 1 0 1e945241a69c08bb0140b59f29da68af
++ **Example.** `↯/s.70.1.4 the path was invalid because the name is not valid`

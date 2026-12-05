@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 8 0 1cfc71e8e36d20c312913e2240343b45
++     在 `r"…"` 内部，反斜杠就是反斜杠——只适用正则表达式自身的转义，因此字面括号写作 `r"\("`——而 `$` 要写成 `$$` 才表示其本身。
++     无法解析的模式是编译错误，它指明原因并指向出错的字符，_↯/s.34.1.1 the regular expression could not be parsed because a capturing group was not closed_；后面没有组的 `$name` 则是 _↯/s.34.1.2 … a capturing group was expected immediately following an extractor_。
++     在 `regexBackends.re2` 下，模式还会对照 RE2 子集进行检查，因此反向引用或环视会在编译时被拒绝，而不是在首次使用时。
+
+@ 0 6 0 1c71dbdec7779c8b09d6c7bd02304547
++       `Regex` 包含作为 `Text` 的源 `#pattern` 及其 `#groups` 树，每个组都是一个 `Regex.Group`，记录带括号的组、字符类或单字符词法单元的偏移量、其量词和贪婪性，以及它是否被 `$name` 捕获。
++       它是表达式位置上 `r"…"` 或 `g"…"` 的值，也可以在运行时用 `.apply` 或 `.parse` 从文本构建，模式无法解析时，这两者会在相应位置以相应原因抛出 `Regex.Error`。
+
+@ 0 17 0 19762513bee02130028938ccd9f38f3f
++       解析器拒绝未闭合的组、多余的 `)`、空字符类 `[]`、格式错误的 `{n,m}` 重复、小于最小值或等于零的最大值，以及重复组内的捕获组（`Uncapturable`），后者无法绑定一组固定的变量。
++       之后它用 `java.util.regex.Pattern` 检查整体，将任何进一步的拒绝报告为 `InvalidPattern`。
++   entry .unsafeFrom   从已知可解析的各部分构建正则表达式，没有错误通道
++       `Regex.unsafeFrom(parts)(using Unsafe)` 是丢弃了 `Regex.Error` 的 `parse`，用于宏已经验证过的部分：`r"…"` 提取器在每次匹配时调用它。
++       已擦除的 `Unsafe` 令牌表明，是调用者而非类型系统断言这些部分有效；无法解析的部分会抛出异常。
++   entry .makePattern   将组树渲染回模式文本，为其组命名或只加上普通括号
++       `#capturePattern` 背后的渲染器：遍历 `todo`（`pattern` 中从偏移量 `last` 到 `end` 的组），用括号包裹每个组——`named` 为真时是带名称的 `(?<gN>…)`，`index` 递增计数，为假时是普通的 `(…)`——带量词的组还会再加一对内层括号。
++       返回下一个组索引和渲染后的文本。
++       它是公开的，供引擎使用；程序应改为读取 `#capturePattern`。
++   entry .Engine   匹配给定 `Form` 的 `Regex` 的类型类：`java.util.regex` 或 RE2
+
+@ 0 6 0 06d9e5a42e4280fc1a6f5fd1e7192cc8
++         `Group` 通过其内容在模式中的偏移量来记录带括号的组、字符类，或者——在被 `$name` 捕获时——单字符词法单元（`.`、`\d`、`\w`……）：`#start` 和 `#end` 界定内容，`#outerEnd` 是闭合括号及任何量词之后的偏移量，`#outerStart` 是开括号的偏移量。
++         嵌套的组是 `#groups`。
++         `r"…"` 宏读取这棵树来确定每个捕获的类型，引擎读取它来重建模式并提取组。
+
+@ 0 21 0 1a0e67552e1fff02188e0e6a67fa2181
++     entry #start   组的第一个内容字符的偏移量
++     entry #end   组的最后一个内容字符之后的偏移量
++     entry #outerEnd   组的闭合括号及量词之后的偏移量
++     entry #outerStart   组的开括号的偏移量，对于裸简写则是该词法单元本身的偏移量
++     entry #groups   直接嵌套在此组内的组
++     entry #quantifier   组重复的频度，未加量词时为 `Exactly(1)`
++     entry #greed   重复是贪婪、勉强还是占有
++     entry #capture   是否有 `$name` 捕获此组
++     entry #charClass   此组是否是 `[…]` 字符类而不是带括号的组
++     entry #singleChar   此组是否是单字符词法单元：`.` 或 `\d` 式简写
++     entry #charMatcher   组是否一次匹配一个字符：字符类或单字符词法单元
++         匹配字符的组绑定 `Char`（或 `List[Char]`、`Optional[Char]`），而带括号的组绑定 `Text`。
++     entry #allGroups   任意深度嵌套的每个组，按模式顺序排列
++     entry #captureGroups   任意深度嵌套的每个被捕获的组，按模式顺序排列
++     entry #serialize   将此组渲染为模式文本，带有命名的或普通的捕获括号
++         给定整个模式、下一个捕获索引以及是否将组命名为 `(?<gN>…)`，返回此组之后的索引及其文本；带量词的带括号组会多出一层内层 `(…)`，使名称包住整个重复。
++         由 `Regex.makePattern` 使用。
++   entry .Error   模式无法解析时抛出：位置和原因
+
+@ 0 10 0 1832b0ca5bb335f5193697c8506091f0
++   entry #capturePattern   每个组都加上括号、每个捕获都命名为 `g0`、`g1`……之后渲染的模式
++       交给 `java.util.regex` 的文本：被捕获的组变为 `(?<gN>…)`，按模式顺序编号，带量词的被捕获组会被包裹起来，使名称覆盖整个重复，例如 `a$xs(bc)*` 对应 `a(?<g0>(bc)*)`。
++   entry #subsumes   此正则表达式是否匹配另一个所匹配的每个输入；仅限 RE2 形式
++       `L(that) ⊆ L(this)`，由 praxinoscope 的 `Subsumption` 在两个编译后的程序上判定。
++       两个正则表达式都必须是 `Regex in Re2`——这个问题只有在没有反向引用和环视时才可判定——对于无法验证的模式（含有单词或行边界的模式，`Unverifiable`）或耗尽其状态预算的一对模式（`BudgetExceeded`），分析会抛出 `Motif.Error`。

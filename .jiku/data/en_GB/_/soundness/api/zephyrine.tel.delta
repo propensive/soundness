@@ -1,0 +1,107 @@
+jiku 2 language
+
+@ 0 1 0 0b16a917ecda3e9705f02a4d146427fe
++     _Zephyrine_ is the layer every Soundness parser and serialiser stands on. It supplies
+
+@ 0 1 0 165a54da91b3c166168a11b150566c96
++     **`Producer`**, the sink a serialiser writes into, which the same writing code drives
+
+@ 0 1 0 12ebd8e37d7ee443111e334a62919c27
++       drop what it has passed. `#grab` materialises the elements between two marks as one
+
+@ 0 1 0 18c87a9327ed693b042fdafaaebf8a86
++         the cursor in a single copy rather than materialised as a chunk and copied again.
+
+@ 0 1 0 14874d1e3a0b9bd51f2d1628c6b84f38
++   entry #grab   the elements between two marks, materialised as one value of the medium
+
+@ 0 1 0 00c799e4e9bba7b7027dc84bbcf33b3c
++       erase to a reference type, and the `ClassTag` makes the materialised chunks genuine
+
+@ 0 1 0 151892b9836cbaf909483761d67d3972
++       asynchronous boundary (sixteen staging blocks, since each costs a synchronised
+
+@ 0 1 0 142024a6a515df530c09c70e633fb5b8
++ entry .Formatting   the marker trait of a serialiser's output-formatting configuration
+
+@ 0 1 0 1c77d82579912cf11ff143118ab1e7b4
++ entry .Spring   a re-materialisable source of streams: each pull mints a fresh, exclusive endpoint over the same content
+
+@ 0 1 0 1d28845c685873dc169e24b1d7a252ff
++       where a method's result is re-levelled at each call site; and since `apply` takes a
+
+@ 0 1 0 1893a4e2bc2c0d0e159e68e8f649c19b
++   entry #skip   consumes `count` elements of the region without materialising them
+
+@ 0 1 0 006ff0d355e640ac1ddd8451d289bf57
++       that protocol, and since `Intake` extends `Producer`, serialising code written against
+
+@ 0 1 0 1faf0c81f54670551cdf6d87fc14b2ac
++       capacity is the credit the intake reports as `demand`. It is the only synchronised
+
+@ 0 1 0 00c532ce5b5718bc1ac2271ce60b8e34
++       should run on virtual threads, so every park suspends fibre-style on the carrier pool.
+
+@ 0 1 0 019e83fd6031fe4d002425172c754950
++     iterates the records of such a stream, and `memoize` materialises them into one frozen
+
+@ 0 1 0 12bc4e7a3082f0bc096321b5a55c3176
++       The forwarder in the `soundness` umbrella is hand-written, since a synthesised export
+
+@ 0 1 0 12071739cf85d5f704e6037253e34f35
++ entry .chunks   `stream.chunks`: a single-consumer iterator of materialised chunks, one per refill
+
+@ 0 1 0 1a80a99f546f755b0ab796dbcb2c2f07
++     between headers, parts between boundaries) without materialising the whole stream. The
+
+@ 0 1 0 1eda62aac6209b4a096bc37f587a5b2b
++ entry .chain   `stream.chain`: a lazy `Chain` of one materialised chunk per refill, strictly demand-driven
+
+@ 0 1 0 09cfd3a4f74fa71212c296fec8fcf7c7
++ entry .Producer   the sink a serialiser writes into, in pieces: driven synchronously, as a channel of blocks, or as a push sink
+
+@ 0 1 0 10bbbcc749c7f5eb1aa4c937d5aaa9e5
++       `Channel#iterator` by another fibre (a streamed HTTP body); and `.sink` hands each
+
+@ 0 1 0 0225812d663c1fa90af0181db52d2a9f
++       fibre from the consumer; `finish()` flushes the partial last block and ends the
+
+@ 0 1 0 1ba924835dfffcc0190a40d4592e38cb
++       before it is complete, with no fibre and no queue; the partial last block is flushed
+
+@ 0 1 0 04dbfab3d262aeee100266759d2a620a
++         and each full block (and, at `finish`, the partial last one) is materialised and
+
+@ 0 1 0 1860ff4454adee330f91f8fe8653e37f
++   entry .Channel   the streaming producer `Producer.apply` builds: blocks queued for an iterator on another fibre
+
+@ 0 1 0 00450fb7dd2c800a0320a78c430d912b
++         transfer to its fibre. `#finish` queues the end marker.
+
+@ 0 1 0 03213c8d5cadba23022cda6bae349686
++       consumer which must keep the bytes materialises them itself with `region.materialize(range)`.
+
+@ 0 2 0 03169c785e67156c1c10f3eb61fd0372
++       is lent to `lending` inline, so a text serialiser writes bytes to a socket without
++       materialising a `Text` per block and encoding it again, and without copying the block.
+
+@ 0 1 0 15bd0e19e6607f4d0c62c749c6ef754d
++       The owning form of `.lendUtf8`: each block is materialised and passed to `deliver`.
+
+@ 0 1 0 0102705cd1ddfab40269823af9f658cd
++         vectorised: characters are inflated into a reused scratch and encoded into the byte
+
+@ 0 1 0 022437601ec26f830356ed07b92de69b
++         each filled block to `lending` as `lendUtf8` does. A serialiser writing through it
+
+@ 0 1 0 13eb891d29bc1a640fae54ebb694b5b9
++   entry .Emission   the media a text serialiser's push form can be delivered as: `Text` blocks or UTF-8 `Data` blocks
+
+@ 0 1 0 0d96d438aae63e9e0455fbdd86544fda
++         serialiser is written once against `Producer[Text]`: `.text` runs it through `.sink`,
+
+@ 0 1 0 138bd8aa65b773dc0bf5313bcef0d759
++ entry .Utf8   strict UTF-8 over a byte buffer, for parsers which scan bytes and materialise text only for the slices they keep
+
+@ 0 1 0 179fbc07d53cef670824c9b2da187838
++   entry #size   approximate occupancy, for advisory demand calculations; never for synchronisation

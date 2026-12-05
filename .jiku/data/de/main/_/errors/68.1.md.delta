@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 066a45536ca421a713061ec17293049a
++ Nomenclature definiert `Name`-artige Typen, die durch ein `Nominative`-System parametrisiert sind,
++ dessen Regeln die gültigen Werte einschränken. Verletzt ein Kandidat eine Regel, wird dieser Fehler
++ geworfen und trägt den `name`, die verletzte `Rule` und einen `parameter`, der die konkrete
++ Beanstandung der Regel beschreibt.
+
+% 0 1 0 1ec1279b769169380d1aa8dd7ec58f8b

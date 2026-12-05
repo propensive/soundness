@@ -1,0 +1,611 @@
+jiku 2 language
+
+@ 0 1 0 00726929d4a6e12a09fc0b33c88fdcc1
++ info   tratamento de erros como uma escolha no local da chamada: `raises` no tipo, uma `Tactic` no âmbito
+
+@ 0 1 0 1ff46fd15611259b03aea9cb29c83057
++     método que pode falhar diz isso no seu tipo de retorno com `raises`; dentro dele, `abort`
+
+@ 0 1 0 180a049833e66dd31cf724f24a4b507a
++     o erro colocando uma **tática** — uma `Tactic[error]` — no âmbito: lançá-lo como exceção,
+
+@ 0 1 0 039f55a4039bf6af0bca099a8d13fc4f
++     `Tactic[PortError] ?=> Connection`, então um método `raises` é um método que recebe a sua
+
+@ 0 2 0 10704f7c6de4722c1642f4b1bf721c74
++     exigência propaga-se: quem chama `connect` ou declara ele mesmo `raises PortError`, ou
++     cumpre a obrigação com um dos handlers abaixo. A mesma chamada que falha — descodificar um
+
+@ 0 1 0 0bcae76f12d008790c2892b6d31cf2ef
++     - **Reunir todas as falhas**: `raise` regista e continua, então uma tática acumulativa —
+
+@ 0 1 0 1b9d03aeeec4112f0b6a5f1fd66a4e61
++       que uma falha registada se propague em falhas espúrias; `Tactic#tolerate` descarta a
+
+@ 0 1 0 1d96558787140b87030ebe2cbd0e93ee
++       o processo, com um status `Exit`) e `Mitigable` (traduz-se em outro erro).
+
+@ 0 5 0 1b5a6a77800283910a3eee2c09c5a2b7
++     captura um ponto de retorno na pilha do código que a instalou, então um corpo que é executado em
++     outra thread (o de uma tarefa) não pode retê-la, e uma tática nunca é usada quando o seu
++     âmbito se fechou. As estratégias do ambiente são a exceção, e deliberadamente puras: um
++     lançamento sem âmbito não retém ponto de retorno algum. Cada erro é um `Hazard` — uma
++     `Exception` pura — então nenhum erro pode contrabandear uma capability para fora do âmbito
+
+@ 0 1 0 0a8123bc9437eb9004abcd9d46f6d394
++     captura um stack trace, e as táticas que descartam os seus erros fornecem elas mesmas
+
+@ 0 1 0 07c7dc8d36f676b215c77c114374393b
++     para o guarda-chuva `soundness`, e `strategies` funde-se com o pacote de mesmo nome do
+
+@ 0 2 0 045edda13c0b9eb009b661f0947b4799
++       método falível recebe uma tática como parâmetro contextual, `raise` chama o seu `record` e
++       `abort` chama o seu `abort`. O que cada um faz é escolha da tática: uma `ThrowTactic` lança
+
+@ 0 1 0 086e3ce5e14029fa1e61a7756d89b1a3
++       `summon[Tactic[PortError]]` alcança a que estiver no âmbito, como faz o corpo de um
+
+@ 0 2 0 0ad2187563923df710ffa521cc036742
++       Uma tática é uma capability `caps.Control`, partilhada em vez de exclusiva: uma tática
++       é legitimamente partilhada por tudo o que relata para o seu âmbito (um codec convocado
+
+@ 0 3 0 0b39c59baa022609047436830fe204f4
++       que consome. As táticas baseadas em boundary fecham-se sobre um rótulo de pilha, então
++       uma tática não pode ser retida por um corpo que é executado em outra thread, e não deve ser
++       usada depois de o bloco que a instalou ter retornado.
+
+@ 0 1 0 13c06c1a3c56d7040da484889c18229c
++       imediato; sob uma tática acumulativa, ele é incorporado e o âmbito de agregação que o
+
+@ 0 8 0 0b052a65a921c33d14e461f77c12f0cd
++   entry #certify   o ponto de descarga de um âmbito de agregação: entrega-o se algo foi registado
++       Se a tática estiver `#tainted`, `certify` não retorna — o âmbito escapa com os seus erros
++       acumulados; caso contrário, não faz nada. Em qualquer tática de falha rápida, nunca faz nada,
++       já que um erro registado já teria escapado. `guard` chama-o para saltar um bloco sob uma
++       tática contaminada, e o `certify[error]()` de nível de pacote chama-o na tática que
++       estiver no âmbito.
++   entry #tainted   se algum erro foi registado no âmbito de agregação desta tática
++       Verdadeiramente `false` em qualquer tática de falha rápida, onde `record` nunca retorna, e
+
+@ 0 1 0 011de637d260d53b1c1f308cd53daf96
++       tratada com `mitigate`: um `guard` dentro de uma biblioteca é saltado quando o âmbito de
+
+@ 0 2 0 044bbaad5eadf5271f38928ae91f2f8d
++   entry #tolerate   executa um bloco e descarta o que quer que ele lance: o seu valor, ou `Unset`
++       O resultado do bloco, ou `Unset` assim que um erro tiver sido registado ou o bloco
+
+@ 0 1 0 102668909488353a013963eecece9cef
++       (`AccrueTactic`, `TrackTactic`, `VentureTactic`) também reverte a sua acumulação ao que era
+
+@ 0 1 0 1abcf4dd1f0562220b726bd633868693
++       codec que descodifica um campo opcional de forma tolerante: o descodificador do campo foi
+
+@ 0 1 0 15f151a1e2f4520509cb6bcdfec11597
++       a sua falha pode ser interceptada.
+
+@ 0 2 0 1e300ca99d45513818e908d6d1cf9022
++       antes por `lambda`. A lambda é uma função pura `->`: uma capability partilhada só pode
++       reter capabilities partilhadas e valores puros, e um transformador de erros não tem
+
+@ 0 1 0 0bdfd844553edcc6144c2a617ec265d5
++       Um `Emit[error]` pode `record` um erro, mas não pode, por si só, parar: se o controlo
+
+@ 0 2 0 0994cad16f7ea51c02080b1bc7600270
++       `raises error`, e uma `Tactic` no âmbito cumpre qualquer uma das duas. `handle` é a
++       construção que fornece emissores avulsos: cada caso do seu handler torna-se um `Emit`
+
+@ 0 1 0 0152f30aeebd18b401df488ccf030719
++       `Emit(handler)` (com um `Diagnostics` no âmbito) é um `Emit[error]^` cujo `record` chama
+
+@ 0 1 0 178393b9dd2f598a1cd809ec2fdeedad
++       Todo `record` e `abort` recebe o seu erro como um thunk `Diagnostics ?=> error` e avalia-o
+
+@ 0 1 0 08f3fa7ea73be5af0984dbab775cd77c
++       capturado. `ThrowTactic` captura um; `OptionalTactic` omite-o, já que o erro é
+
+@ 0 1 0 06d5fa2e64c2d3c8157785deb0bda27e
++   entry #record   relata um erro; se o controlo continua é escolha da implementação
+
+@ 0 1 0 19a0f14d9c313e050017aeb59a1fe839
++       `emit.contramap(lambda)` é um `Emit[error2]^{emit}` que encaminha cada registo pela
+
+@ 0 1 0 09c71ad7163734431002cddb0221ce45
++       rastreadas: um lançamento sem âmbito (ou um encerramento no lugar) não retém ponto de
+
+@ 0 2 0 0b93ea7115194fe40ceffe646e4eb82f
++       dentro do thunk sintetizado de um codec derivado, ou seria capturada por cada lambda que
++       lançasse por meio dela. `throwSafely` é a que tem âmbito, capturando a evidência
+
+@ 0 1 0 030202274794389b0d7ecfdae2423a3e
++   entry .throwUnsafely   lança cada erro como uma exceção comum, sem exigir capability alguma
+
+@ 0 1 0 0ac2655bd6ac7bd800e6ef7d39cc6b55
++   entry .throwSafely   lança, mas apenas onde uma capability `CanThrow[error]` estiver no âmbito
+
+@ 0 1 0 10261c67acbe07e50523cd9a1ad94d67
++       possibilidade do lançamento continua visível nos tipos sob `saferExceptions`. O seu
+
+@ 0 1 0 0d552f2c3a9f877a126a746b9f6f02fc
++       mantém fora de um corpo que é executado em outra thread.
+
+@ 0 2 0 0c2543ae05e8056e086b868f962cfcd1
++       Dados uma `Tactic[error]^` no âmbito e um `error2 is Mitigable to error`, fornece uma
++       `Tactic[error2]^` que traduz cada `error2` com `mitigate` e relata-o à tática externa.
+
+@ 0 1 0 08f6fcec1437f3f61a1cb6ef290aa614
++     `Tactic` no âmbito para cada erro — um given de `strategies`, ou um bloco `safely`,
+
+@ 0 1 0 1e22ae9fd0064a60019a03aaf857e6c1
++     capturas (cada `?=>` cria uma nova raiz); uma instância assim recebe a sua `Tactic[E]` como
+
+@ 0 1 0 1f844c34e8ab3df604fd1f356147c9ce
++     `result raising (Io.Error, Number.Error)` reduz-se a
+
+@ 0 1 0 0860db79c3744a8c0e1a97bd62878357
++     retorno de um método derruba o compilador num local de uso de outro módulo, então
+
+@ 0 1 0 02853c1135ae92f308b88ca10b2e989a
++ entry .tracks   `result tracks focus`: um resultado calculado com um `Foci[focus]` no âmbito
+
+@ 0 1 0 0270a7324b7a90fd1898a4f19b7d904f
++     `Unit raises Json.Error tracks JsonPointer` é uma validação que regista cada erro com a
+
+@ 0 2 0 075b0a975326b26d163949cb36182391
++     `raise(error)` chama `record` no `Emit[error]^` que estiver no âmbito e devolve `Unit`.
++     Sob uma tática de falha rápida (`throwUnsafely`, `safely`, `attempt`…), o controlo nunca
+
+@ 0 1 0 1122b32eebd120a506413df0a5d3e91a
++     o código segue adiante, e o resultado do âmbito envolvente acaba por ser descartado em favor
+
+@ 0 1 0 0ef47dbcf74f0a7705f0ea79f8165be1
++     Como `raise` devolve `Unit`, um método que precisa de continuar com um valor escreve um
+
+@ 0 1 0 00fdf882aa939fea1c07ebe3633971f0
++     `abort(error)` chama `abort` na `Tactic[error]^` que estiver no âmbito e tem tipo
+
+@ 0 2 0 1accae3bd495018d05f800fbd24b51ac
++     tática de falha rápida, o erro escapa do âmbito da tática; sob uma acumulativa, o erro é
++     incorporado e o âmbito é entregue; dentro de um `venture`, apenas a empreitada é
+
+@ 0 4 0 07bfae536887403e0a6b000590103ad0
++ entry .certify   entrega o âmbito de agregação envolvente se algum erro tiver sido registado
++     `certify[error]()` chama `Tactic#certify` na tática que estiver no âmbito: não faz nada
++     sob uma tática de falha rápida, e, sob uma acumulativa, é o ponto em que um âmbito
++     contaminado escapa com os seus erros acumulados em vez de continuar. `guard` é a forma usual
+
+@ 0 3 0 153ce025918f86d503011e5701f2906d
++ entry .safely   executa um bloco e torna a sua falha ausente: o valor, ou `Unset`
++     `safely(block)` avalia o bloco com uma `OptionalTactic` no âmbito e devolve
++     `Optional[success]`: o valor do bloco, ou `Unset` no primeiro erro registado ou abortado.
+
+@ 0 4 0 1daaaa99763462f11ffd0c87c9d5ad7c
++     O tipo de erro é inferido a partir da exigência do bloco; `safely[Number.Error](…)`
++     nomeia-o quando a inferência precisa de ajuda, ou quando a única obrigação do bloco é a que
++     está a ser cumprida. `safely` instala uma tática *nova*: dentro de um âmbito acumulativo,
++     um erro registado no bloco não é incorporado à acumulação externa. `Tactic#tolerate` é a
+
+@ 0 1 0 175d0be024d69bc502019829f000c87b
++     `unsafely(block)` avalia o bloco sob uma `ThrowTactic`, então um erro que de facto ocorra
+
+@ 0 1 0 1e453951570953af04c27db3956fd00c
++     sem tratá-la — legítimo na fronteira de um programa, num teste que já estabeleceu que o
+
+@ 0 2 0 04ccabf9e04697cd18591097d7d2de3c
++     Prefira uma API total que carregue a sua prova no tipo, depois `mitigate` para um erro com
++     nome, depois `unsafely` com o motivo num comentário. Um tipo `success` que seja um tipo
+
+@ 0 1 0 0ff65e737a395e3c182af5a8400452b3
++     com âmbito dentro da API, e não em volta da chamada.
+
+@ 0 1 0 1eb3a6b49472a5870e2447e3256bdcbc
++     no âmbito, então o lançamento continua verificado sob `saferExceptions`. É a forma em
+
+@ 0 5 0 1f04da5d3b217049010140857a31681d
++ entry .capture   executa um bloco que se espera que falhe e devolve o erro que ele lançou
++     `capture[error](block)` avalia o bloco com uma `EitherTactic` e devolve o `error` que ele
++     registou ou com que abortou. Um bloco que tem sucesso é ele próprio uma falha — o teste
++     estava a verificar a coisa errada — e aborta com `Expectation.Error` carregando o valor
++     produzido, então `capture` precisa de uma `Tactic[Expectation.Error[success]]^` no âmbito
+
+@ 0 1 0 1956c64f52f5a17d13290ee57088f7df
++     qualquer outra exceção propaga-se.
+
+@ 0 2 0 17301f7457a65e3c14adf318be6066e3
++     O tipo de erro precisa de ser dado explicitamente (é preciso um `ClassTag` para capturá-lo),
++     o que também faz um `capture` num teste ler-se como a sua asserção: o bloco precisa de falhar
+
+@ 0 3 0 0c6af2c5743c95110a8e8f2a524955e9
++ entry .attempt   executa um bloco e devolve um `Attempt`: o seu valor, ou o erro com que falhou
++     `attempt[error](block)` avalia o bloco com uma `AttemptTactic` e devolve
++     `Attempt.Success(value)`, ou `Attempt.Failure(error)` no primeiro erro registado ou
+
+@ 0 1 0 092240fda508c6fe0ac97072b0b148b3
++     `Diagnostics` no âmbito, já que o erro é mantido.
+
+@ 0 3 0 049b1f2ecac6824111c7a552f402cd55
++ entry .amalgamate   executa um bloco e devolve o seu valor ou o seu erro, como uma união
++     `amalgamate[error](block)` avalia o bloco com uma `AmalgamateTactic` e devolve
++     `success | error`: o valor, ou o primeiro erro registado ou abortado. Um match no
+
+@ 0 5 0 15fa2453269b4c171a42af8ec1d53a0c
++ entry .abortive   executa o bloco de uma macro sob uma `HaltTactic`: um erro torna-se um erro de compilação
++     Para implementações de macros, com `Quotes` no âmbito. `abortive[error](block)` fornece
++     uma `HaltTactic[error, success]` e `Diagnostics.omit`, então um erro registado ou
++     abortado no bloco interrompe a compilação com a mensagem `labelled` do erro (o seu código
++     bolt e o seu texto) como diagnóstico. Uma macro que analisa um literal em tempo de expansão
+
+@ 0 2 0 188b79f44e445845123a570ef34bcf75
++       `error <: Hazard`. `attempt[error](block)` é a forma de produzir um, e os seus métodos
++       permitem inspecionar o desfecho, transformá-lo ou convertê-lo de volta num lançamento.
+
+@ 0 3 0 07cab8f762803051198ae806000b347b
++   entry #acknowledge   executa um efeito colateral sobre o erro de um `Failure` e devolve esta tentativa
++       Para registar uma falha em log sem consumi-la: a função parcial é aplicada se estiver
++       definida no erro, e a tentativa é devolvida inalterada em qualquer caso.
+
+@ 0 2 0 0ab42ed682664f3b0798bafed240fed1
++       `attempt()` é `result raises error`: converte um `Attempt` de volta num lançamento
++       contra a tática que estiver no âmbito, de modo que um valor capturado para inspeção pode
+
+@ 0 1 0 08ac21a7cbbb35da022eaf4711075959
++       parcial aplicada ao erro; ela precisa de cobrir qualquer erro que possa encontrar.
+
+@ 0 2 0 14a70b24b4c6c089150053a655a5077a
++     caso correspondente é devolvido no seu lugar. O handler é escrito como casos de match, e
++     precisa de ser escrito inline — a macro lê os casos em tempo de compilação para descobrir
+
+@ 0 1 0 0dd8d5be020a392a0a132b705a4e04f8
++     erro que os casos não cobrem não é tratado: a sua obrigação `raises` propaga-se para fora,
+
+@ 0 2 0 0956a266610674ee129537b5bd28323f
++     ou com um alias de uma união, regista um handler para cada membro. Um padrão precisa de ser
++     exaustivo para o seu tipo de erro (um padrão de case class com cada campo um curinga ou uma
+
+@ 0 1 0 16a12a5fdc246aa108380c16bcb511f7
++     `inline def` não resolve as suas táticas; delegue o corpo a um método auxiliar não inline.
+
+@ 0 1 0 19b130bda450fa7a01bfdabd303784d5
++       `recover { cases }` é um `Recovery[lambda]` cujo parâmetro de tipo regista, como uma
+
+@ 0 1 0 027c64e1ab44fd800fadb6235d657dcf
++         lançada por código de utilizador.
+
+@ 0 2 0 0dbff8ff54f891cb102a26753b0d75d5
++     entry #value   o valor recuperado, no seu tipo original
++     entry #fillInStackTrace   devolve this: um escape nunca regista um stack trace
+
+@ 0 1 0 06cb4209451f689105a1a22647592755
++       `Diagnostics.omit`: os seus `record` e `abort` desembrulham o valor do escape e saem.
+
+@ 0 5 0 0f81291da137688601e3446cea1067f5
++     que os casos cobrem; um erro coberto passa pelo seu caso, e o erro que o caso devolve é
++     lançado contra a tática *no âmbito para esse tipo* — então a falha de baixo nível do
++     bloco torna-se o erro que o método envolvente declara. O tipo de erro de cada corpo de
++     caso precisa de ter uma `Tactic` no âmbito no `mitigate`, ou a macro para com _There is no
++     available handler for E_. Os casos precisam de ser escritos inline, como em `recover`.
+
+@ 0 1 0 0ae09e72e882c29011d0e8840ae6b5a3
++     As mitigações encadeiam-se: um `mitigate` dentro de outro transforma A em B e depois B em
+
+@ 0 1 0 05a28f5a1d9bd6c012000b6e260f8c82
++     corpo de caso constrói o seu erro fora de qualquer `Diagnostics` do bloco, então importe um
+
+@ 0 2 0 066f690ada131b08129b1ece534d138d
++       `mitigate { cases }` é uma `Mitigation[lambda]` que regista os tipos de erro cobertos em
++       a sua type lambda; `.protect(block)` injeta, para cada um, a tática no âmbito para o tipo
+
+@ 0 1 0 0f1f2016f0086b7710d72e398548a3e7
++ entry .accrue   reúne todos os erros escolhidos num único erro acumulado, com `protect`
+
+@ 0 2 0 008a4c1918168e711bb1c36cc028b187
++     acumulado, o valor do bloco é devolvido. Os `cases` apenas *nomeiam* os tipos cobertos
++     (os seus corpos não são executados); `combine` faz a incorporação, e é uma função pura `->`,
+
+@ 0 2 0 07681d8a493f9833122350c17fb14979
++     O tipo de acumulação precisa de ser um `Hazard`, porque é lançado; `validate` é o gémeo cuja
++     acumulação é devolvida como valor simples. `track` acrescenta um foco a cada erro.
+
+@ 0 2 0 099071f303605dcf17f5a2edfb40167f
++       sob uma única `AccrueTactic` partilhada por todos os tipos de erro cobertos, e
++       precisa de uma `Tactic[accrual]^` e de um `Diagnostics` no âmbito.
+
+@ 0 2 0 11c433b74a6f94ae1e9cafa72e81894a
++       terminado, abortado ou lançado uma exceção — regista o erro acumulado contra a
++       `Tactic[accrual]` envolvente e lança-o como exceção, então o resultado do bloco nunca
+
+@ 0 1 0 1b07f13e6f46bf0d0b183bf89eee887f
++         erros. `record` incorpora o erro e retorna; `abort` incorpora-o e lança a acumulação;
+
+@ 0 3 0 0884846301717410124a6e68e36ce484
++         retrato tirado antes do seu bloco. A acumulação é mantida numa célula atómica, então a
++         tática pode ser partilhada com segurança entre as threads de um âmbito, mas
++         `combine` pode ser executada de novo sob contenção e precisa de ser pura.
+
+@ 0 3 0 0f04fd848389dea01c3f7d613714bd79
++     executa o seu corpo de caso no lugar, e o controlo volta ao bloco, que continua. Os corpos
++     de caso devolvem `Unit`. Um erro não coberto, ou um que um corpo de caso relance,
++     continua a ser uma obrigação do âmbito envolvente. Como apenas um `Emit` é injetado, um
+
+@ 0 2 0 0b09749948e8c9901510fbd83fe67db3
++     Um corpo de caso torna-se o handler de uma capability `caps.Control`, então pode lançar
++     para uma tática externa, mas não pode capturar uma capability que não seja de controlo,
+
+@ 0 1 0 18cb99a9dbfb76e20931d5c70a890656
++       `handle { cases }` é um `Handler[lambda]` que regista os tipos de erro cobertos como uma
+
+@ 0 1 0 074cc5694005d15d112f7fc0cfb41b43
++       pelo corpo do caso, e precisa de um `Diagnostics` no âmbito. Usado apenas como
+
+@ 0 1 0 1f66c137c09ac1bc1974072624026d35
++   entry .protect   executa um bloco com um `Emit` por erro coberto, cada um executando o seu corpo de caso no lugar
+
+@ 0 1 0 0c66a66e328c5f5a1d4237477f4d3b26
++ entry .track   reúne erros escolhidos, cada um com o foco em que foi lançado, num único erro acumulado
+
+@ 0 2 0 1f3a040f937fbb6a0e7ba1eda0729941
++     cobrem; cada erro coberto é registado nos foci, junto com o foco corrente no momento
++     (definido por `focus`), e o bloco continua. Quando ele termina, se algo foi registado,
+
+@ 0 1 0 0e27632059cbeb031b46b5ca5c548e15
++     e o resultado é abortado contra a `Tactic[accrual]` envolvente. Cada caso devolve a nova
+
+@ 0 2 0 0f29522ced946a4f16c252294fa26198
++     caminho para XML, uma referência de célula para uma folha de cálculo — então uma posição é
++     relatada no próprio vocabulário dos dados. `validate` é a mesma construção, devolvendo a
+
+@ 0 1 0 193982cfbb6f4a7716bc72e4ab0d7451
++       `Tactic[accrual]^` e de um `Diagnostics` no âmbito. Usado apenas como
+
+@ 0 1 0 00e96e198eca708f168dd3d470063788
++   entry .protect   executa um bloco, registando os erros cobertos com os seus foci; aborta com a incorporação, se houver
+
+@ 2 1 0 15e4e50cf48ffd770e185e163fe98efb
++   entry #lambda   a incorporação: cada erro, com o seu foco `prior` e a `accrual` até agora, para uma nova acumulação
+
+@ 0 1 0 0dcb108a2ae1042213a2eb6c51932718
++ entry .validate   reúne erros escolhidos com os seus foci num valor que é devolvido, e não lançado
+
+@ 0 4 0 1c9ab53cc17fa80509074a81ec5e9612
++     de erro coberto, e o que quer que o bloco devolva é descartado; a incorporação dos erros
++     registados (cada caso com `prior` e `accrual` no âmbito) é o valor da expressão inteira.
++     A acumulação não precisa de ser um erro — um `validate` que reúne um `Count`, ou uma lista
++     de mensagens, é só devolvido. Precisa de um `Diagnostics`.
+
+@ 0 1 0 092fa9912bb8be9c0c9bafa2004ea276
++     Validações aninhadas são totalmente delimitadas: um `validate` interno guarda os seus
+
+@ 0 1 0 0ea2a5e0d5b9cd7b19efbb25bbec0fe8
++       coberto, e então devolve a incorporação. Pode ser construído diretamente —
+
+@ 0 1 0 06f20c0025cd1564140895e81fbc0971
++       precisa de nomear ele mesmo os tipos cobertos.
+
+@ 0 1 0 029e75043b8ac62410119a521267d9db
++   entry .protect   executa um bloco, registando os erros cobertos com os seus foci; devolve a incorporação
+
+@ 2 1 0 0519b19437e2d5341a161989b87b962e
++   entry #lambda   a incorporação: cada erro, com o seu foco `prior` e a `accrual` até agora, para uma nova acumulação
+
+@ 0 1 0 1c9096e13eacfd9e105a9d29941c5397
++     um caso assim, não há esse valor no âmbito.
+
+@ 0 1 0 0e1a571ddf72feab01697b2735d0ca7d
++ entry .focus   executa um bloco e marca com um foco cada erro registado dentro dele
+
+@ 0 1 0 07d727b84418f95507eb4a4a1faa23f3
++     complementa cada erro que o `Foci[focus]` no âmbito registou durante ele com o foco que
+
+@ 0 1 0 157a9da945a31da802b9f8de3d589768
++     regista nada, e `Foci#active` permite que um laço crítico salte o envolvimento por inteiro.
+
+@ 0 1 0 1a84631d3bce3414071901ae0377daff
++ entry .Foci   o registo de onde os erros foram registados: as posições que um `track` ou `validate` coleta
+
+@ 0 1 0 1c5e23feccbf2dd40bd70e81457b1809
++       Um `Foci[focus]` é o registo mutável no qual uma `TrackTactic` relata: cada erro, com
+
+@ 0 1 0 1c4a73aecaf6f90801ed9bd9e9c7d5ef
++       instalada por `track` e `validate`; `Foci.default` é a inerte, no âmbito implícito em
+
+@ 0 3 0 01662d3fbf8215d7115aaf581cc798bb
++   entry .default   o `Foci` inerte, no âmbito implícito: não regista nada, não relata sucesso
++       O seu `active` é `false`, o seu `length` é 0, `register` e `supplement` descartam tudo,
++       `fold` devolve o valor inicial e `success` é `false` (nenhum erro foi registado, mas
+
+@ 0 2 0 0d2431e55014beb1155e83b0fa99a322
++   entry #active   se os erros registados são guardados; `false` apenas para `Foci.default`
++       Um laço de descodificação crítico verifica isto para saltar o envolvimento em `focus` de
+
+@ 0 4 0 037c99d4247c3a8005ff8969662c0bdb
++   entry #length   quantos erros foram registados
++   entry #success   se o rastreamento foi executado e nenhum erro foi registado
++   entry #register   regista um erro, ainda sem foco
++   entry #fold   dobra os erros registados, cada um com o seu foco, numa acumulação
+
+@ 0 2 0 16d5de042a0152d00473c52d64db85ca
++       e a acumulação e devolve uma função parcial sobre o erro.
++   entry #supplement   aplica uma transformação ao foco dos últimos `count` erros registados
+
+@ 0 4 0 055a69eaef125ff20f42b6272d636435
++       presente e devolve o novo.
++   entry #truncate   descarta cada erro registado depois dos primeiros `length`
++       É assim que um `TrackTactic#tolerate` desfaz o que o seu bloco registou.
++   entry #tainted   se algum erro foi registado
+
+@ 0 1 0 0e884a448001df0a104e1c579f35459c
++ entry .TrackFoci   o `Foci` que grava: guarda cada erro registado com o seu foco
+
+@ 0 1 0 03499636731e31690ad98cc9e3eb2bb1
++     dos seus `Optional[focus]`. Pode ser vinculado como given local para observar focos sem um
+
+@ 0 2 0 05b6abded28bdfd8086e21d5cbf3b2e2
++       um tipo de ponteiro próprio. É `Encodable in Text` e `Communicable`, então interpola-se
++       numa mensagem como o seu texto pontuado.
+
+@ 0 2 0 03c90a57b9a8a7d1072c4e157184abf3
++   entry .encodable   renderiza um ponteiro como o seu texto pontuado
++   entry .communicable   renderiza um ponteiro como uma mensagem com o seu texto pontuado
+
+@ 0 1 0 1d1fbfdcb38ddecf0604b83bf2209f80
++ entry .TrackTactic   a tática que `track` e `validate` injetam: regista cada erro nos focos e continua
+
+@ 0 2 0 1537b2310aea4e74185c10710f1e067d
++       que registar, com o `Diagnostics` com que constrói os erros. `record` regista o erro e
++       retorna; `abort` regista-o e sai do bloco; `certify` sai se os focos estiverem
+
+@ 0 1 0 0ee6a261104d7c940621bcdb248f5ef2
++   entry #record   regista o erro nos focos e retorna
+
+@ 0 1 0 1f017955d220ad0e03400cf5691844bb
++   entry #certify   sai do bloco rastreado se algum erro tiver sido registado
+
+@ 0 2 0 1f78a7e5e64212c11db830d13e47e59d
++   entry #tolerate   o valor de um bloco, ou `Unset` com os erros que ele registou removidos dos focos
++   entry #abort   regista o erro e sai do bloco rastreado
+
+@ 0 1 0 0d75a4f02618ccf30e103ed14c578a9e
++   entry #apply   o erro registado num foco, ou `Unset`
+
+@ 0 1 0 04306f4b46dc24e018aba7c8a733486a
++ entry .Validation   várias mensagens relatadas juntas, cada uma num `Pointer`
+
+@ 0 1 0 197a9ba60238d8ad0e00e5c7aef35b43
++   entry .text   a mensagem para uma lista de pares `(Pointer, Message)`: uma contagem, depois cada mensagem no seu ponteiro
+
+@ 0 1 0 05c1df1d70ed68721fd882cf3de971df
++   entry #apply   a mensagem registada num ponteiro, ou `Unset`
+
+@ 0 2 0 1f21fc1c1519249f1ec44a5b39889258
++       `capture` espera que o seu bloco falhe e devolve o erro que ele lançou; `Expectation`
++       dá nome a essa expectativa para que a sua frustração tenha onde morar.
+
+@ 0 2 0 101a395fc383139401b894d08138bfe3
++         valor que o bloco produziu no seu lugar, para que um teste veja o que foi devolvido.
++         `capture` precisa de uma `Tactic[Expectation.Error[success]]` no âmbito para ele, que
+
+@ 0 1 0 13939c259c7fd208126ce319275171cc
++ entry .venture   avalia um bloco imediatamente, lembrando se ele registou algum erro
+
+@ 0 1 0 1c5932de3af78bf219c9bd0fe63a65a0
++     `Tactic[error]` do ambiente: cada erro que ele lança é registado no âmbito do ambiente
+
+@ 0 4 0 14d509a311ff6ab71e6efdc78ef76684
++     bloco não registou nada, ou o marcador `Failed`, se registou. Um `abort` dentro de uma
++     empreitada é *delimitado*: regista o seu erro e abandona apenas a empreitada, de modo que
++     empreitadas irmãs contribuem cada uma com o seu conjunto completo de erros, e o código que
++     depois força uma empreitada falhada com `venture()` é saltado, em vez de receber um valor
+
+@ 0 2 0 19056750a305df4e010fe1898b1128ce
++     transparente: o mesmo corpo serve a qualquer estratégia. O bloco recebe uma única capability,
++     que é ao mesmo tempo a sua tática e o seu `Guard` (um `Venturer[error]`), de modo que uma
+
+@ 0 1 0 16a7060478d760d51f6c5f279e7d76ef
++ entry .guard   executa um bloco apenas se nada foi registado até agora; caso contrário, entrega o âmbito
+
+@ 0 3 0 1cb1c808658e7ccf1f2f651fba9fa841
++     bloco é executado com uma capability `Guard` no âmbito (para que empreitadas possam ser
++     forçadas dentro dele); se estiver contaminada, o bloco é saltado certificando a tática, o
++     que entrega todo o âmbito de agregação aos erros acumulados. Forçar uma `Venture` falhada
+
+@ 0 1 0 0de82ba611645aef035f9e28c2b28983
++ entry .Guard   a testemunha de um âmbito de salto envolvente, para o qual uma `Venture` falhada pode escapar
+
+@ 0 1 0 11bd1569ea49ba10195391cd81f0ba10
++       própria empreitada falhar; para um `guard`, certificando a tática do ambiente. Sem âmbito
+
+@ 0 1 0 1f71a2e4c8d71f3a159c7271eee16d6d
++   entry #escape   abandona o âmbito de salto envolvente; não retorna
+
+@ 0 3 0 06617a137fceec5e08a177b48f7d4631
++ entry .Venturer   a única capability que um bloco `venture` recebe: a sua tática, que também é o seu `Guard`
++     `Venturer[error]` é `Tactic[error] & Guard`: a tática delimitadora da empreitada e a sua
++     própria testemunha de âmbito de salto são o mesmo objeto, passado uma vez, já que a mesma
+
+@ 0 1 0 08cd31c8964cb47e11af933cd42aaf45
++ entry .Venture   o desfecho de uma `venture`: o valor, ou o marcador de que erros foram registados
+
+@ 0 1 0 12b7ae8f8708820605b7634c1b650b5f
++       resolva sobre empreitadas. Os próprios erros não ficam aqui: foram registados na tática do
+
+@ 0 1 0 0ada4e644e592add188960c6f6571d58
++   entry .Failed   o marcador de uma empreitada que registou erros
+
+@ 0 2 0 01938b84749c6f931ff9d8dbd292ea8c
++       sobre uma instância é o valor, ou escapa para o âmbito de salto envolvente se a empreitada
++       falhou: ela precisa de um `Guard^` no âmbito — um bloco `venture` ou `guard`
+
+@ 0 2 0 0f43f38b49bd45201634815f199df50b
++       descodificador que verifica um lote inteiro antes de usar qualquer elemento. Chegar aqui a
++       uma empreitada falhada é um erro de lógica, então entra em pânico em vez de saltar.
+
+@ 0 1 0 03c4b09a21fb38f716e321aec23b234a
++ entry .VentureTactic   a tática que `venture` interpõe: regista no âmbito do ambiente, aborta apenas a empreitada
+
+@ 0 2 0 1752278b6ea407b9123ca1810f0ee020
++       empreitada. `record` conta o erro e encaminha-o à tática do ambiente; `abort` faz o mesmo e
++       sai da empreitada com `Venture.failed`; `certify` faz a empreitada falhar se ela registou
+
+@ 0 2 0 01b20a4203357d470baed09aa6b02cab
++   entry #failed   se um erro foi registado durante a avaliação desta empreitada
++       Diferente de `tainted`, que também reflete o âmbito do ambiente: a falha de uma empreitada
+
+@ 0 2 0 0d90945739d8fead10cb9bae3a3a3e87
++   entry #tainted   se esta empreitada, ou o âmbito do ambiente, registou um erro
++   entry #record   conta o erro e encaminha-o à tática do ambiente
+
+@ 0 1 0 0f1647345fb2a3be1b0a8c9683d0d8ba
++   entry #certify   abandona a empreitada se ela registou algo
+
+@ 0 1 0 1cc910c3b86a2d600663e082f33085ed
++   entry #escape   abandona a empreitada, sem registar mais nada
+
+@ 0 1 0 0e97d613e34177350c9cee18f3d2d65d
++       formas com âmbito criam as suas. Contravariante em `error`, de modo que uma
+
+@ 0 1 0 0faf4ef121cad43d04f1aa6e36a87235
++       Um valor puro, como `unsafeExceptions.canThrowAny`: um lançamento sem âmbito não retém
+
+@ 0 1 0 03946bb80efe5bbd0f5d6c614c9a58a2
++   entry #diagnostics   `Diagnostics.capture`: um erro lançado carrega o seu stack trace
+
+@ 0 1 0 10d5d64834b6718c0f6b53e3c66fde46
++       `Diagnostics` no âmbito do `attempt`: `record` e `abort` saem com o erro embrulhado como
+
+@ 0 2 0 053c5421f5b12897139303a51da0acea
++       `Diagnostics` no âmbito: `record` e `abort` saem com `Left(error)`. `capture`
++       desembrulha o `Either` para devolver o erro, ou aborta com `Expectation.Error` diante de
+
+@ 0 1 0 1c71fff0833d0552181d376366500f7a
++       âmbito: `record` e `abort` saem com o erro puro, que quem chama distingue de um valor por
+
+@ 0 1 0 1488642bac611b441e3513a6c7197a4f
++ entry .HaltTactic   uma tática para macros: um erro interrompe a compilação com a sua mensagem rotulada
+
+@ 0 1 0 1f531cac34d0146515a82d2931464b4f
++       ambos `halt` com a mensagem `labelled` do erro (o seu código bolt e o seu texto), de modo que
+
+@ 0 1 0 045b7a243d1b6df40084831c0d4a615b
++       `abortive` instala uma; uma macro que queira o erro posicionado numa árvore específica
+
+@ 0 1 0 143510c8fd8d9f9007633ccb7cd52659
++     um erro unchecked pode ser chamado sem tática alguma para ele no âmbito, e o erro é
+
+@ 0 2 0 186ed0a27da30cb41178521e880b27fc
++       método, `mitigate`, que traduz um `error2` num `error`. Com `strategies.mitigation`
++       importado, qualquer `Tactic[error]` no âmbito produz automaticamente uma
+
+@ 0 1 0 0129e777fa9b80d00958cea4dd656b25
++       é a forma explícita, com âmbito de bloco.
+
+@ 0 2 0 1f777b8dfc8a605400a35b29f3be5b7c
++     `abort(error)` contra a `Tactic[error]^` no âmbito quando ausente. Transforma uma ausência
++     numa falha declarada no ponto em que o valor é exigido.
+
+@ 0 1 0 17c4a7e28f802f4e08ba134309f1bf91
++     Uma extensão sobre qualquer recetor que seja `Traversable by element`:
+
+@ 0 1 0 06ea4376360114f40d4c4521636424ca
++     mantém apenas os resultados que não lançaram e devolve-os como uma `List[result]`.
+
+@ 0 1 0 155c6999b9ba035a1c2a2be70563e488
++       insere as táticas num bloco `protect`. Os padrões que aceita: um padrão tipado (uma

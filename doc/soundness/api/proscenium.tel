@@ -685,7 +685,7 @@ entry .Chain   a lazy, possibly infinite sequence, as an opaque alias of the std
   entry .populatedEqualityReversed   `CanEqual[Chain[a], Chain[b] & Populated]`
   entry .toExpr   lifts a finite `Chain` into an `Expr` in a macro, forcing it entirely
       A constant tree cannot be lazy, so lifting forces the whole chain; it serves only a
-      finite chain a macro has already materialised. There is deliberately no `FromExpr`.
+      finite chain a macro has already materialized. There is deliberately no `FromExpr`.
   entry .chainIsSpreadable   lets a chain be spliced into varargs: `f(chain*)`, forcing it
   entry .size   the length, forcing the whole chain: a primitive for the `unboundedSize`-gated `size`
       The companion's primitive operations are plain methods for the typeclass instances
@@ -974,7 +974,7 @@ entry .TrieMap   `scala.collection.concurrent.TrieMap`, re-exported: a concurren
 
 entry .NonFatal   `scala.util.control.NonFatal`, re-exported: the extractor for recoverable throwables
 
-entry .boundary   `scala.util.boundary`, re-exported: a labelled block to `break` out of
+entry .boundary   `scala.util.boundary`, re-exported: a labeled block to `break` out of
 entry .break   `scala.util.boundary.break`, re-exported: leaves the enclosing `boundary` with a value
 
 entry .IteratorHasAsScala   `.asScala` on a `java.util.Iterator`, from `CollectionConverters`

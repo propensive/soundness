@@ -1,0 +1,100 @@
+jiku 2 language
+
+@ 0 5 0 093bfb1e2ac70bd703936f8547e0d34f
++       Qui si raccolgono le esecuzioni ripetute della stessa cella, il che generalizza
++       l'accumulo di verdetti ripetuti a ogni tipo di test. Protetto da mutex, poiché i
++       worker di un runner con coda registrano in modo concorrente.
++   entry #record   aggiunge un'esecuzione
++   entry #runs   le esecuzioni fin qui
+
+@ 0 1 0 12e790fccb8f1c331e0d06ee8943bb64
++ entry .Axis   una variabile di input di un test: un dominio di valori con etichetta, ciascuno una coordinata delle celle del test
+
+@ 0 25 0 17a59dba5ad25316040947b7e2f24c18
++         La spec, i valori distinti delle celle ammesse dalla selezione in ordine di prima
++         comparsa (nessuno per un asse emergente) e, per un asse emergente il cui produttore
++         li ha dichiarati, i limiti entro cui staranno i suoi valori. Un host completa i
++         vincoli d'asse a partire da questi.
++     entry #spec   l'asse
++     entry #values   i valori delle celle ammesse; vuoto per un asse emergente
++     entry #least   il valore minimo che un asse emergente produrrà, se dichiarato
++     entry #most   il valore massimo che un asse emergente produrrà, se dichiarato
++   entry .apply   un asse da un'etichetta e dei valori, da un'etichetta e un `Range`, o dall'oggetto compagno di un enum
++       `Axis(label)(values*)` richiede un `Axable` per il tipo dei valori; `Axis(label)(range)`
++       è un `Axis[Int]`; `Axis(companion)` prende l'oggetto compagno di un enum (qualsiasi
++       cosa con `valueOf`) con un `Enumerable`, etichettato con il nome semplice dell'enum in
++       minuscolo.
++   entry .emergent   un asse senza valori dichiarati, che l'esecuzione popola
++       `Axis.emergent[Int](t"N")`: la spec è contrassegnata come emergente, e `Entry#cell`
++       estende i valori dell'asse man mano che arrivano le coordinate.
++   entry .companion   la `Conversion` che permette all'oggetto compagno di un enum di valere come asse
++       Le posizioni generiche come `over` non possono attivare questa conversione, quindi
++       prendono invece overload espliciti per l'oggetto compagno.
++   entry #label   l'etichetta dell'asse
++   entry #values   i valori dichiarati, in ordine di dichiarazione
++   entry #emergent   se i valori provengono dall'esecuzione
++   entry #axable   l'`Axable` per il tipo dei valori
++   entry #spec   l'`Axis.Spec` cancellata
++   entry #point   un valore come `Value`
++   entry #coordinate   un valore come la coppia `(Axis.Spec, Value)` con cui si indirizza una cella
+
+@ 0 4 0 10588e1a89b327c4155f39fa4e26285a
++       La typeclass dietro `Axis`. L'oggetto compagno copre `Int` e `Long` (interi), `Double`
++       (decimale, etichettato con il `Decimalizer` nell'ambito), `Text` (discreto) e ogni
++       `reflect.Enum` con un `Enumerable` (discreto, etichettato con il nome del caso). Un tipo
++       del chiamante fornisce `label`, e `domain`/`numeric` quando è numerico.
+
+@ 0 8 0 0ec4022b280cb34f017993aa31a867f4
++   entry .int   `Int` su un asse intero
++   entry .long   `Long` su un asse intero
++   entry .double   `Double` su un asse decimale
++   entry .text   `Text` su un asse discreto, etichettato con sé stesso
++   entry .enumerable   qualsiasi enum con un `Enumerable`, su un asse discreto etichettato con il nome del caso
++   entry #domain   il dominio d'asse del tipo; `Discrete` per impostazione predefinita
++   entry #label   il testo stabile di un valore, usato nei report e confrontato dalle selezioni `axis=value`
++   entry #numeric   il valore come numero, per i domini numerici; `Unset` per impostazione predefinita
+
+@ 0 9 0 046a80707beb756b1c913607368a5c90
++       `Baseline(compare, metric, mode)` ha come valori predefiniti la `Mean` della metrica
++       `Cadential` sotto la modalità `Geometric`. I casi dei tre enum sono esportati a livello
++       di package, quindi `Baseline(Min, Temporal, Arithmetic)` si legge senza
++       qualificazione.
++   entry .Compare   quale statistica di una cella si confronta: `Min`, `Mean` o `Max`
++   entry .Metric   quale cifra si confronta: `Cadential` (throughput) o `Temporal` (tempo)
++   entry .Mode   quale media riassume un confronto: `Geometric` o `Arithmetic`
++   entry #compare   la statistica
++   entry #metric   la cifra
++   entry #mode   la media
+
+@ 0 4 0 1012886bfa00bea71252d5f5db4492fb
++       Prodotto dal `Profile` di sedentary a partire dai campioni di esecuzione JFR: sono stati
++       presi `#total` campioni nella finestra di profilazione, e `#frames` sono i metodi più
++       caldi in ordine decrescente di numero di campioni, per tempo proprio. Un host li rende
++       come istogramma, colorato per package.
+
+@ 0 9 0 19acf2a016fc86dd1e97f77ddb8c893d
++       `Selection.parse(terms)` legge i termini che un host passa a `Suite#invoke`. I termini
++       d'identità — hash di sei cifre esadecimali, moniker e glob di nomi — si uniscono tra
++       loro; i termini `kind:test|bench|stress|profile`, i termini `tag:a,b` (uno qualsiasi
++       dei tag elencati; un secondo termine `tag:` interseca) e i vincoli d'asse
++       (`parser=jacinta`, `N<32`, `N>=4`, `N=4..64`, `N=4..`, `N=..64`) si intersecano con
++       quell'unione; e i termini `not:<term>` vengono sottratti per ultimi, ciascuno togliendo
++       ciò che il suo termine ammetterebbe. Un termine non riconosciuto è un glob di nome. I
++       glob seguono le regole di kaleidoscope: `*` corrisponde all'interno di un solo
++       collegamento di un percorso unito da `/`, quindi attraversare una suite richiede `**`,
++       come in `jacinta/**` o `**/parseJson`; corrisponde anche l'id di una suite (che può
++       contenere un `-`). Una selezione vuota ammette tutto.
+
+@ 0 11 0 03128c0b999cc3a01f93c5300069f470
++       La controparte a basso livello dell'accumulatore `Report`: ogni dato che un'esecuzione
++       registra esce anche, tramite il sink che `Suite#invoke` installa, come uno di questi
++       eventi, e un host (fume, o `Suite.run`) li rende come visualizzazione da terminale,
++       HTML o qualsiasi altra cosa. Gli eventi sono ricchi ma **sicuri per la trasmissione**:
++       ogni payload è una case class piatta di scalari, `Optional`, `List` e
++       `Map[Text, Text]`, così l'intero enum deriva uno schema e un codec BinTEL senza istanze
++       scritte a mano, e `Streamer` lo trasporta attraverso il confine di un classloader. Le
++       strutture ricorsive vengono appiattite strutturalmente: uno stack trace diventa la sua
++       catena di cause in ordine (`Trace`), una `Juxtaposition` diventa righe indicizzate per
++       profondità (`CompareRow`) da cui chi rende ricostruisce l'albero, e un registro di
++       metriche una lista di valori etichettati (`MetricValue`). Un `Message` viene reso in
++       `Text` a questo confine.

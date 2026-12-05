@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 00702318fd6c371b0820fcd81ce56556
++ [Canvases](../../soundness/modules/images.md#canvases) descreve o handle, e [âmbitos
++ delimitados](../../philosophy/delimited-scopes.md) o padrão que ele partilha com os ficheiros.

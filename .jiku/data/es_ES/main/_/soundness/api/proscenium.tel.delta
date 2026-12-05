@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 18 0 112afb339f0d0d21093e123a7194ba65
++   entry .toExpr   eleva una `Chain` finita a una `Expr` en una macro, forzándola por completo
++       Un árbol constante no puede ser perezoso, así que la elevación fuerza la cadena
++       entera; solo sirve para una cadena finita que una macro ya ha materializado. Deliberadamente,
++       no hay ningún `FromExpr`.
++   entry .chainIsSpreadable   permite insertar una cadena en varargs: `f(chain*)`, forzándola
++   entry .size   la longitud, forzando la cadena entera: una primitiva para el `size` protegido por `unboundedSize`
++       Las operaciones primitivas del objeto compañero son métodos simples para las
++       instancias de clases de tipos superiores; `size`, `last` y `lead` fuerzan la cadena
++       entera y divergen sobre una infinita, y por eso sus extensiones están tras una
++       compuerta.
++   entry .nil   si la cadena está vacía, forzando solo el primer nodo: una primitiva
++   entry .head   el primer elemento, parcial: una primitiva para el `head` protegido por `Populated`
++   entry .tail   la cadena tras su primer elemento, sin forzar el contenido de la cola: una primitiva
++   entry .last   el último elemento, forzando la cadena entera: una primitiva
++   entry .lead   todo lo que hay antes del último elemento, forzando la cadena entera: una primitiva
++   entry .append   la cadena con un elemento añadido al final de forma perezosa: una primitiva
++   entry .prepend   la cadena con un elemento antepuesto, de forma perezosa: una primitiva
++   entry .concat   dos cadenas unidas de forma perezosa: una primitiva
++   entry .map   la cadena con una función aplicada de forma perezosa a cada elemento: una primitiva
++   entry .iterator   un iterador de la stdlib sobre la cadena: una primitiva para `Traversable`
+
+@ 0 2 0 1f7c0513e18d2382184276509a25d6b4
++ entry .boundary   `scala.util.boundary`, reexportado: un bloque etiquetado del que salir con `break`
++ entry .break   `scala.util.boundary.break`, reexportado: sale del `boundary` que lo contiene con un valor

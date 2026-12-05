@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 0e395ff1ee30011402710254f30341ac
++ # O texto só se torna bytes por meio de uma codificação
+
+@ 0 2 0 0aef61fb52f4753d07dc23cbdebcd9d4
++ Converter texto em `Data` exige uma no âmbito, então código que não recebeu uma codificação não pode
++ usar silenciosamente a predefinição da plataforma.

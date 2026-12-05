@@ -1,0 +1,68 @@
+jiku 2 language
+
+@ 0 1 0 02914bcb6461aa711b0a4ed652390cd0
++ de `eucalyptus` e os diagnósticos que uma macro relata. Os três partilham um único estilo,
+
+@ 0 1 0 0a9f02f7c01848051dd789221253247e
++ (quando e o que registar em log) e `naming.md` (como os tipos de erro são nomeados). Os
+
+@ 0 1 0 11c9d70ea7171b7b06b224744b0c53d7
++ ## 1. Registo
+
+@ 0 1 0 0fbe69a9b780d0710711356b0ed40c8d
++ Uma mensagem declara um facto sobre o mundo no momento em que foi escrita, como um colega bem
+
+@ 0 1 0 03bf3ce54096f6ef128c0ef301f2ca39
++ - **Minúsculas.** Uma mensagem começa com minúscula, a menos que a sua primeira palavra seja um
+
+@ 0 1 0 190b28fb804f01ce0a9e93b2c37702eb
++   embutida num stack trace, prefixada com um código ou listada como um item, e um ponto final
+
+@ 0 1 0 156d7da4ee640e681405c1e1d28ccd1c
++   porque a falha é o facto: `could not list the releases of $repository (HTTP
+
+@ 0 1 0 14fcf8b9e3570ffe1e34d2276b17e751
++   biblioteca que a lançou. `unknown variables reference` dirige-se a um cliente DAP; `null
+
+@ 0 1 0 12820fe2b092a07404c4f96ec6307d93
++ o leitor a encontrar o ficheiro; `${path} could not be read` não. Nomeie o recurso específico em
+
+@ 0 1 0 0194dd71e837bd1c0b727ca4e1d064f2
++ row  *could not* + verbo  uma operação que falhou no ambiente (rede, sistema de ficheiros, processo)  `could not list the releases of $repository`
+
+@ 0 1 0 1949e88e01690618143209c32e06468e
++ row  *must*  apenas uma regra que o leitor pode satisfazer mudando a sua entrada  `a port number must be specified after a colon`
+
+@ 0 2 0 16b6221b56392cb20975b008749e186b
++ - Nunca *invalid*, *illegal*, *bad* ou *error* como predicado inteiro: eles nomeiam o facto de
++   que uma mensagem existe, e não o seu conteúdo.
+
+@ 0 2 0 074f77356f98231519bdb84bd5246cdf
++ row  um segredo: token, palavra-passe, material de chave, cookie ou valor de `Authorization`, nem mesmo em parte  a *origem* da credencial, se ajudar (`the GITHUB_TOKEN environment variable`)
++ row  um payload: corpo de pedido ou de resposta, conteúdo de ficheiro, documento serializado  o *fragmento* culpado (uma linha, um token, um campo) e a sua posição
+
+@ 0 1 0 06cded68224aaeb015830a9bdc3cd7d6
++ row  formatação: escapes ANSI, Markdown, espaços de alinhamento  nada; uma `Message` é estruturada, e o renderizador decide a sua aparência
+
+@ 0 1 0 153d71c094dedaae077249e6bbc17ede
++ fica num único lugar por tipo, e não em cada mensagem. Consequências:
+
+@ 0 1 0 02949b72e964057b164cf8c5dcd873dd
++ - Interpole o valor tipado, não a sua renderização: `m"…$path…"`, e não `m"…${path.show}…"`.
+
+@ 0 2 0 1609fa855fd2ce39098b316b57ed0277
++ - Dê a um tipo que aparece em mensagens uma instância de `Communicable` no seu objeto
++   companheiro, geralmente derivada da sua instância de `Textualizable` ou de `Showable`; não
+
+@ 0 2 0 0769834700b2d1bc0081737ced6fb24b
++ - Os diagnósticos de tempo de compilação lançados por uma macro trazem o seu código bolt no
++   prefixo predefinido (`m"${bolt.label} $message"`); o corpo da mensagem segue este padrão sem
+
+@ 0 4 0 12e1d5b4adf536f11dccd1c59a050626
++ Um evento de log é um valor do tipo `Event` de um módulo, e a sua instância de `Communicable`
++ renderiza a mensagem. Vale o mesmo registo, com um acréscimo: um evento nomeia a operação e
++ o seu sujeito (`resolved $hash to $url`, `listening on $port`), no passado quando ela foi
++ concluída e no gerúndio quando está a começar. Os níveis são escolhidos conforme `logging.md`;
+
+@ 0 1 0 17bc089390abce000b28ede3e08b3ef9
++ Antes de acrescentar uma mensagem, leia-a como ela vai aparecer — depois de `[↯/s.…]`, numa

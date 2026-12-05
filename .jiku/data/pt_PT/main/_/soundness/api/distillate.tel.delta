@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 1 0 1b57ca2e9f870853096e52a751eddd2a
++   entry .memory   descodifica uma `Memory` a partir de um simples número decimal de bytes, como um `Content-Length` HTTP é escrito
+
+@ 0 8 0 1e61b8ec487ce8e015f0bdedaa36b893
++       Precisa de uma `Tactic[Number.Error]`; analisa com `Numerals.float`.
++   entry .char   descodifica um `Char` a partir de texto de exatamente um carácter, lançando `Character.Error`
++       Precisa de uma `Tactic[Character.Error]`. Texto vazio, e texto de mais de um carácter,
++       lançam `Character.Error`; um carácter além do Basic Multilingual Plane são dois `Char`s,
++       então também é recusado.
++   entry .boolean   descodifica um `Boolean` a partir de qualquer grafia de `Truth` em âmbito, sem distinção de maiúsculas, lançando `Truth.Error`
++       Precisa de uma `Tactic[Truth.Error]` e reúne toda `Truth` em âmbito (`Every[Truth]`). O
++       texto é aparado e convertido para minúsculas, e então oferecido a cada grafia de cada vez;
+
+@ 0 1 0 1e5ce1b9e50576bf14932676788d130a
++ entry .Character   o lar de `Character.Error`, lançado quando o texto não é um único carácter
+
+@ 0 1 0 009fc54563e86b980b458640cffab80d
++   entry .Error   texto que não pôde ser descodificado como um `Char`
+
+@ 0 2 0 039a9d52d66bf9370364f786bc2368f0
++         Erro `↯/s.25.4`: _`text` is not a single character_. Lançado pelo descodificador de
++         `Char` para texto vazio e para texto de mais de um carácter.

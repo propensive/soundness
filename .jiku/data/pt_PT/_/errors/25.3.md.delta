@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 0551ab907140ebac14376e40c03ac52a
++ Lançado quando um texto é descodificado como um valor de uma enumeração Scala, mas não é o nome de
++ nenhum dos seus valores.
+
+@ 0 1 0 0df452ed58c4c9740b4b0ddd5acd77bf
++ `distillate.Decodable.enumeration` descodifica um `reflect.Enum` pelo seu nome (possivelmente

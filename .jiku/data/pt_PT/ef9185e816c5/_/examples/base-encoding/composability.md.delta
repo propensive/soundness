@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 19b814bd280dcdcf1e49d2dd324d46fb
++ # Bytes num documento JSON
+
+@ 0 2 0 1226aaa74b10e07104ad0ebbb32c80fb
++ O JSON não tem um tipo para bytes, então eles trafegam numa string. `serialize` dá o texto, e
++ um literal `j"…"` codifica-o onde ele é substituído. As duas bibliotecas encontram-se em `Text`,

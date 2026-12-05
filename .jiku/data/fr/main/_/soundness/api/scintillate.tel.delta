@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 10 0 0da31243d6650de7190f16d18cc14783
++     detail
++         Attache le port et renvoie un `Service^` qui arrête le serveur lorsqu'il est annulé. Le
++         gestionnaire est une fonction contextuelle de la `Http.Connection` vers une
++         `Http.Response^{connection}` : il peut retenir la connexion dans un corps en flux, et rien
++         d'autre. Il nécessite un `Monitor` et un `Probate` (la boucle d'acceptation du serveur et
++         chaque connexion s'exécutent comme démons sous eux), un `Httpd.Event is Loggable`, une
++         `Tactic[Httpd.Error]` (levée si le port ne peut être attaché) et un `Frontend`, que
++         l'objet compagnon fixe par défaut à `Frontend.ThreadPerConnection` et que
++         `import frontends.reactiveFrontend` remplace pour un serveur en clair : le `Reactor` à
++         boucle de sélecteur le sert alors, le gestionnaire s'exécutant directement sur la boucle.
++         Un serveur TLS ignore le frontend et prend la voie du démon par connexion.
+
+@ 0 2 0 12a057ec165d82cc1ae32769efa4a20a
++         def main(tls: Tls): Unit = supervise:
++           SocketServer(8443, tls = tls).handleSession: session ?=>

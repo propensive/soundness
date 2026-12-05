@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0fa01eaeb06239e8191c14f7d1228bc8
++ The two specialisations are told apart by their tables. A `CFF ` table means PostScript
+
+@ 0 1 0 1f6c6a56dac6d6aa0b7e026bc1543165
++ is a `Font.Error` at the pairing, and not a synthesised or silently ignored rendering:

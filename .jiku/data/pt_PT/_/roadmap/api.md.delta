@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 1 0 03f2a15bc3a32a3d025dbf36c08738d6
++ A previsibilidade é uma propriedade de segurança. Um programador — ou um agente — que aprendeu
+
+@ 0 2 0 19ce325798532dbd1317d136584577f3
++ semelhantes partilham uma única API, a variação é expressa em parâmetros, e não em nomes, e os
++ nomes são honestos. Se duas declarações partilham um nome, são a mesma coisa; se diferem no
+
+@ 0 1 0 0a2e9c211e8976141bb6af0997680e49
++ cada utilizador a cada consulta, e cobra mais caro dos agentes, porque os agentes generalizam
+
+@ 0 2 0 182789059a82e7220aa20b1c4dee1fbe
++ row  C3  entidades de suporte a classes de tipos que nem precisam de ser exportadas  api-3
++ row  C4  as tabelas de homónimos e sinónimos, em que um nome significa duas coisas ou dois nomes significam uma  api-2
+
+@ 0 1 0 14a92a879544f13005f223489e22f170
++ termina eliminando-o. A ausência do ficheiro é o sinal de conclusão.
+
+@ 0 1 0 0007000249ab57fc0b5c1bfcb959b33e
++ Os itens da trilha, com os seus horizontes e dependências rígidas; [`status.tel`](status.tel) regista a situação de cada um:
+
+@ 0 1 0 077500d0a425b9371f63ac3096334a7f
++ row  api-2  os homónimos e sinónimos resolvem-se  próximo
+
+@ 0 1 0 0a35b5915236a06008a464883eb74ce9
++ row  api-5  o inventário é eliminado  longo  api-1, api-2, api-3, api-7
+
+@ 0 1 0 06f25a5ba007e3ae1197194054930822
++ secção C1) estiver totalmente aplicada, e a secção “Remaining names by prefix family” do inventário
+
+@ 0 1 0 099af9fc64936984037acedc2410993e
++ ## api-2: os homónimos e sinónimos resolvem-se
+
+@ 0 1 0 00a61fdfc5c242901fffa0b6c498790a
++ Linha de base: 12 pares de homónimos e 1 família de sinónimos (`*Parser`) listados;
+
+@ 0 2 0 12c273cdc39bbc5f12aff11e1b0ae41b
++ Cada par de homónimos C4 ou se unifica numa única declaração ou tem um dos lados renomeado;
++ cada família de sinónimos C4 reduz-se a um único termo para o papel. Mesmo nome, mesma coisa;
+
+@ 0 2 0 1a14d4cfc8518b650d2d47a83c8d46e7
++ Concluído quando: as secções de homónimos C4 e de sinónimos C4 do inventário estiverem vazias, e
++ uma verificação de mesmo nome, mesma coisa for executada no build comum (estendendo
+
+@ 0 1 0 1377ed46f54598e7012d17806382290c
++ Concluído quando: a secção C2 do inventário estiver vazia. (C3 e C3b foram substituídas por
+
+@ 0 1 0 113a28322ae30b15002cd155ce7c4538
++ relativa aos givens; nada verifica `naming.md`, embora a regra `S1.1` do flare imponha a sua única
+
+@ 0 1 0 05eb41a88aef61d30c7ea52554f0124d
++ aos padrões de nomenclatura e for executado no build comum.
+
+@ 0 1 0 11f224da2f6df34618e12d1c945c9b11
++ ## api-5: o inventário é eliminado
+
+@ 0 1 0 0027e512c198b3b00d308a63d5156aee
++ Concluído quando: a verificação de CI de `dist-2` tiver sido aplicada a cada pull request que
+
+@ 0 1 0 15af3fbb292b1b621e8856241f0a1065
++ `Commandline`, `Pane`, `Arithmetic`, `Native`, `Bytes`); 2 homónimos escondidos por
+
+@ 0 1 0 17d01aded1105c400a5ef6b8a172c95d
++ O api-1 aninha um nome cujo prefixo repete o seu contexto. Este item cobre o caso em que não há
+
+@ 0 1 0 0884419e0dc471b11cec2d5c0caf6b11
++ confiança, dezanove linhas estão concluídas, três adiadas à espera de uma decisão (os gauges do
+
+@ 0 1 0 1b7dedb3add78a931f86e556af5ea6f5
++ `doc/api-nesting-proposal.md` tiver sido aplicada ou movida para a sua lista “Reviewed and kept

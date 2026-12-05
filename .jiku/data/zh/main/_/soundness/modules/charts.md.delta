@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 20 0 166b67a09d71893c108ed632c11ff9cd
++ column  钩子
++ column  绘制
++ column  定义于
++ row  `fontStyle`, `lettering`  文本的大小和颜色；每一段文本  `Chart.Style`
++ row  `backdrop`  图表背后的画布  `Chart.Style`
++ row  `swatch`, `legendLabel`  一个图例条目  `Chart.Style`
++ row  `leader`  从被移开的标注回到其点的线  `Chart.Style`
++ row  `axisLine`  每条坐标轴的笔画  `Chart.Cartesian`
++ row  `axisBreak`  线性坐标轴不从零开始处的断开标记  `Chart.Cartesian`
++ row  `arrowhead`  坐标轴的末端  `Chart.Cartesian`
++ row  `tick`, `gridLine`  一个分度及其网格线  `Chart.Cartesian`
++ row  `tickLabel`  刻度的标注，它的位置以及是否旋转  `Chart.Cartesian`
++ row  `axisTitle`  坐标轴的标题  `Chart.Cartesian`
++ row  `marker`, `errorBar`  一个点及其区间  `Chart.Cartesian`
++ row  `pointLabel`  `Noted` 点的注释  `Chart.Cartesian`
++ row  `bar`  一个条形  `Bars.Style`
++ row  `line`, `band`  系列的折线和估计值的条带  `Lines.Style`
++ row  `box`, `whisker`, `median`  箱线图的各部分  `Boxes.Style`
++ row  `wedge`, `wedgeLabel`  一个扇形及其百分比  `Pie.Style`
++ row  `shade`, `sector`, `remainder`  扇区的颜色及其两个部分  `Annulus.Style`
+
+@ 0 10 0 13e49b3a0aaf297e11f89f753ab77166
++ column  标识符
++ column  内容
++ column  出现于
++ row  `backdrop`  画布，使用调色板的背景色  每种图表
++ row  `grid`  网格线  笛卡尔图表
++ row  `abscissa`, `ordinate`  每条坐标轴、其分度及其标题  笛卡尔图表
++ row  `legend`  图例  带图例的图表
++ row  `series-0`, `series-1`, …  每个系列  笛卡尔图表
++ row  `wedges`  每个扇形及其标注  `Pie`
++ row  `rank-0`, `rank-1`, …  每个环带  `Annulus`

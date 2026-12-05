@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 3 0 0e984adb3e9ef6d901bd4d4c2f5a5a74
++ **型クラスが意味を与える。**
++ `read` は、その動作が `Readable` インスタンスから来る一つのメソッドである。
++ `as` は `Decodable` から、`show` は `Showable` から来る。
++ メソッドは実装の名前ではなく、*関係*の名前である。

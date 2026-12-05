@@ -1,0 +1,58 @@
+jiku 2 language
+
+@ 0 1 0 0a20fb8cf1e24d5316d0fd22848ef1f0
++ # Âmbitos delimitados
+
+@ 0 1 0 161dd26c7b9b02561872667a93cacb95
++ um contexto adicional está disponível. Entrar num bloco desses — para tratar erros, para
+
+@ 0 1 0 0a596c202e2987bb1ad1daafeea771a6
++ pertinentes disponíveis dentro dele e retira-os na sua fronteira. O alcance de uma capability é,
+
+@ 0 1 0 1d13ab2d0ee268d0001880a826a4f231
++ ## Uma só forma, em todo o lado
+
+@ 0 3 0 02ee4a9a3b95f29d1a768373bdbfb085
++ onde um retorno antecipado o salta. O handle existe como valor *antes* de ser válido e *depois* de
++ deixar de ser, então o seu tipo não diz nada sobre quando ele pode ser usado. E aninhar dois deles
++ duplica a cerimónia, com a ordem de liberação declarada à mão.
+
+@ 0 1 0 16118509b648ab6a17de7641b604fbfe
++ A forma de bloco corrige cada um: não há liberação a escrever, a capability só está no âmbito
+
+@ 0 1 0 07a68a46905378900e1e082ab3d34e2f
++ ## O âmbito é um instrumento preciso
+
+@ 0 2 0 072e89e09de5a4151fd419e16577be22
++ Como o mecanismo é o âmbito léxico comum, a granularidade é a que o código precisar. Um given
++ importado no topo de um ficheiro configura o ficheiro; um declarado num método configura o
+
+@ 0 1 0 19e886c4b8e11c5300b1a4ff3fa1a017
++ Nada precisa de dar suporte especial a essa granularidade. Ela decorre de usar o próprio âmbito da
+
+@ 0 3 0 0379481003a7d5c913c5a2da4a0f3016
++ Estruturalmente, a capability sai do âmbito quando o bloco termina. Só isso não impediria que um
++ valor a *levasse* para fora — um stream preguiçoso que ainda mantém um ficheiro aberto, uma
++ closure que ainda mantém um handler de erros, uma tarefa que ainda mantém o seu supervisor. Essas
+
+@ 0 1 0 00b5ec9ae1c339281147762ee85b319e
++ a concorrência desvinculam o momento em que o código é executado do lugar onde ele foi escrito.
+
+@ 0 1 0 0cb98401b3b95007099792f9e16927ad
++ A [verificação de capturas](capture-checking.md) fecha essa lacuna: o âmbito da capability viaja
+
+@ 0 1 0 0508347117e53d21112269d1b1d54fc5
++ execução. Os âmbitos delimitados declaram a intenção; a verificação de capturas torna-a uma
+
+@ 0 1 0 1fadaa134787a0d60b2d224baca43f1a
++ precisa, e não alargar os âmbitos.
+
+@ 0 4 0 15468ff7e879eba404ca09bfd0b85101
++ ficheiro em algum momento posterior e não relacionado não pode guardar um; ele precisa de fazer o seu
++ trabalho dentro do âmbito ou guardar uma cópia memoizada daquilo de que precisava. É uma
++ restrição genuína, e é a restrição a fazer o trabalho: “guardar este recurso indefinidamente e
++ torcer” é precisamente o padrão que está a ser proibido.
+
+@ 0 2 0 0b0c59dfb6a3b25607442de28722c08b
++ Veja [contexto declarativo](declarative-context.md) para saber o que é colocado nesses âmbitos, e
++ [concorrência estruturada](structured-concurrency.md) para o caso em que a coisa com âmbito é um

@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 8 0 118e71a9cb717e591a17b7ae9c830681
++ `contingency.Emit`——因而也包括 `raises` 背后的能力 `Tactic`——是一个 `caps.ExclusiveCapability`，这是 7 月间作为“保守分类”选定的。
++ 它是剩余部分中最大的单一根本原因。
++ 为 `Json#as` 召唤的编解码器会捕获环境战术，而 `as` 又以 using 参数的形式接受同一个战术：在一次调用中两次使用同一个*独占*能力，分离检查会拒绝这种做法（`rep/sepcheck-probes/p15`）。
++ 每个 `unsafeAssumeSeparate(json.as[…])` 都是这个错误，而 JSON-RPC 绑定中的派生锚点也出于同样的原因，在派生内部放弃了诚实的、以战术为参数的形式。
+
+@ 0 7 0 1d5f311e436650250b99fd539ab58488
++ 所有 `unsafeAssumeSeparate` 位置中一半以上位于测试套件中，几乎都没有注释，形状只有少数几种：tmux 补全驱动（`Bash.tmux()(Tmux.completions(…))`）、`async(…).await()`、`recur()` 和 `gather.data`。
++ 测试和库一样经过捕获检查，所以这是真正的剩余问题，而且是最机械的一批：每个执行框架一个借出形式的辅助方法（coaxial 接缝——一个启动/停止特质和一个 `transparent inline` 借出——已在 syndesis 中得到验证），以及一个不会把 `Monitor` 与句柄互为别名的 `Task#await`，前提是先针对每种形状做一次探测，弄清检查器反对的是什么。
+
+@ 0 8 0 063a22bcc101f3791b48b2520cbd4910
++ 传名参数（`inner: => (X is Codec)^`）不是稳定引用，因此一个其实例保留了该参数的 given 无法声明 `^{inner}`，只能被密封为纯的 `() -> …` thunk——即 Phase-6 形式，注释如实，但终究是一个密封。
++ 这种形状是承重的：given 解析会合成该 thunk，而递归派生依赖于它的延迟，因此没有任何源码层面的形式能同时保留两者。
++ 这是编译器的缺口（`rep/DECISIONS.md` 中的“upstream candidate #5”）：传名参数应当可以作为其合成 thunk 的捕获集来命名。
++ 先做一个自包含的 `rep/byname-capture` 案例；其次是分支的修改；再附上案例向上游报告。
+
+@ 0 2 0 17fd9edc7ee62ebb1393e2935ab867db
++ 完成条件：`doc/standards/capabilities.md` 存在，定义了普查所识别的每个标签，且 `rep/DECISIONS.md` 的方法章节链接到它，而不是重复其内容。

@@ -1,0 +1,67 @@
+jiku 2 language
+
+@ 0 6 0 044c43f7ee63de971e4fb5c5d23eb87a
++     detail
++         `given (Status is Discriminable in Cbor) = Cbor.discriminatedUnion(t"kind")` déclare, une
++         fois pour toutes, qu'un `Status` s'encode comme la map de sa variante avec une entrée
++         `kind` supplémentaire contenant le nom de la variante (renommé par `@name[Cbor]` sur le
++         cas), et se décode en relisant cette même entrée. Le résultat est un `.DiscriminantKey`,
++         la seule forme que le générateur de codecs directs sache reconnaître, si bien qu'une somme
++         dotée de cette instance peut aussi être générée par `Inlinable.parsable` lorsque
++         `breviloquence.staged` est dans le classpath de compilation.
+
+@ 0 1 0 105bdfd5c5c6b97b06bff210efe3d9a6
++   entry .DiscriminantKey
++     info
++         le `Discriminable in Cbor` discriminé par clé de map, sous forme de classe que le
++         générateur sait reconnaître
+
+@ 0 1 0 0134d01034a522931cb8903da56d04eb
++     entry .of
++       info
++           réaffirme un lecteur qui a voyagé comme support `AnyRef`, pour les analyseurs générés
+
+@ 0 11 0 17590293f7c117d907c6db310c434fb2
++     detail
++         `Cbor.Parsable` est la contrepartie d'analyse directe de `Decodable in Cbor` : là où un
++         décodeur parcourt un arbre matérialisé, le `parse(reader)` d'une instance consomme les
++         éléments de données directement depuis l'entrée par un `Cbor.Reader`, si bien que
++         `read[T in Cbor]` instancie la valeur sans construire d'arbre et ne conserve que l'élément
++         en cours de lecture. C'est l'interface optionnelle du chemin direct : une instance
++         explicite (`Cbor.Parsable(reader => …)`), une instance générée à la compilation par
++         `Inlinable.parsable[T]`, une instance générée dans l'objet compagnon par
++         `derives Cbor.Direct`, ou `import codecs.direct` pour chaque enregistrement dans la
++         portée. Sans l'un de ces moyens, aucune lecture ne change de comportement. Un type de
++         champ sans instance passe par le pont `.fromDecodable`, qui analyse le sous-arbre du champ
++         et le décode.
+
+@ 0 6 0 072d8bfdb4803f9e0d90a435355d4fdc
++       detail
++           Les noms de champs correspondent aux clés par le réétiquetage `@name[Cbor]` (ou un
++           simple `@name`) ; une clé absente prend la valeur par défaut du champ s'il en a une, et
++           décode sinon `undefined` (un `Optional` donne `Unset`, un type requis lève
++           `Cbor.Error(Absent)`). Dans une portée `Validate` accumulatrice, chaque champ défectueux
++           enregistre sa propre erreur avec un `Pointer`, et le constructeur ne s'exécute que
++           lorsque tous les champs sont sans défaut. Autre chose qu'une map se décode comme une map
++           sans entrées.
+
+@ 0 2 0 1a486c389051cd02182dff8f3e329390
++       detail
++           Les clés sont les noms des champs, réétiquetés par `@name[Cbor]` ; un champ dont
++           l'encodage est `undefined` — un `Optional` non défini, un `None` — est omis de la map.
+
+@ 0 2 0 1d92081056a60ee10c9ed5f0fad0f7b7
++       detail
++           Par le `Discriminable in Cbor` du type, avec le nom de la variante réétiqueté par
++           `@name[Cbor]` sur le cas.
+
+@ 0 1 0 01cc80737767a4ba000a248211e63175
++   entry .of
++     info
++         réaffirme un analyseur qui a voyagé comme support `AnyRef`, pour les analyseurs générés
+
+@ 0 3 0 0b17d588bcfe928f109981077ba59309
++     detail
++         Compose une boucle sur un tableau de longueur définie ou indéfinie par l'instance de
++         l'élément et la `Factory` de la collection ; les `List`, `Set` et `Sequence` propres à
++         Soundness sont reconnus par leur symbole et construits avec leur type sous-jacent.

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0001cdb1dab0324c1ef140b616a6a535
++ Uma biblioteca que precisa do "campo marcado como identificador" não precisa do seu nome. A
++ instância que encontra a anotação oferece uma lente para o campo, e a lente lê-o e substitui-o.

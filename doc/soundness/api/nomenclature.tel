@@ -35,7 +35,7 @@ detail
     every plane in scope whose rules it satisfies. The rules are `Rule` objects paired with
     `Check` types — `MustStart`, `MustNotStart`, `MustEnd`, `MustNotEnd`, `MustContain`,
     `MustNotContain`, `MustNotEqual`, `MustNotBeReserved`, `MustMatch` and `MustNotMatch`, each
-    parameterised by a literal — and three predicate rules parameterised by their own description instead:
+    parameterized by a literal — and three predicate rules parameterized by their own description instead:
     `JavaIdentifier`, `CssIdentifier` and `DomIdentifier`. A rule knows how to describe itself,
     so the compile error for a bad literal and the runtime error for bad input say the same
     thing, in the same words. The planes `DomId`, `CssClass` and `Required` are built in; the
@@ -232,7 +232,7 @@ entry .Rule   what a constraint object is: a predicate on a name, and a phrase d
       runtime by `Name[plane](text)` and at compile time, by the macro, for an `n"…"` literal.
 
 entry .Check   the type of a rule applied to its parameter: `MustStart["x-"]` is a `Check["x-"]`
-    The trait a rule's sealed trait extends, parameterised by the rule's literal parameter. A
+    The trait a rule's sealed trait extends, parameterized by the rule's literal parameter. A
     plane's rules are an intersection of `Check`s, and the macros take the intersection apart
     into its `Check` members, read each one's parameter as a string constant, and find the
     `Rule` object which shares its name. A `Check` is never instantiated: it is a type-level
@@ -302,7 +302,7 @@ entry .MustNotMatch   the rule that a name does not match a regular expression i
     whole name. The `Classpath` plane uses `MustNotMatch["[0-9].*"]` to forbid a leading
     digit.
 
-entry .JavaIdentifier   the rule that a name is a Java identifier, parameterised by its description
+entry .JavaIdentifier   the rule that a name is a Java identifier, parameterized by its description
     _must be a valid Java identifier_, for `JavaIdentifier["a valid Java identifier"]`. The
     check is `java.lang.Character`'s definition: nonempty, an identifier-start character
     followed by identifier-part characters; keywords are not excluded. Unlike the `Must…`
@@ -311,7 +311,7 @@ entry .JavaIdentifier   the rule that a name is a Java identifier, parameterised
     rather than a comparison with a literal. It is the rule of probably's `Probing` plane,
     the plane of test ids.
 
-entry .CssIdentifier   the rule that a name is a CSS identifier, parameterised by its description
+entry .CssIdentifier   the rule that a name is a CSS identifier, parameterized by its description
     _must be a valid CSS identifier_, for `CssIdentifier["a valid CSS identifier"]`. The
     check is the CSS Syntax Module Level 3 `<ident-token>` grammar without escapes: an
     optional leading `-` or `--`, an identifier-start character (a letter, `_` or any
@@ -319,7 +319,7 @@ entry .CssIdentifier   the rule that a name is a CSS identifier, parameterised b
     `-`, a leading digit and an escape sequence are all rejected. It is the rule of the
     `CssClass` plane.
 
-entry .DomIdentifier   the rule that a name is an HTML element id, parameterised by its description
+entry .DomIdentifier   the rule that a name is an HTML element id, parameterized by its description
     _must be a valid DOM id_, for `DomIdentifier["a valid DOM id"]`. The check is the HTML
     Living Standard's: at least one character and no ASCII whitespace (tab, newline, form
     feed, carriage return or space). It is the rule of the `DomId` plane.
@@ -430,7 +430,7 @@ entry .internal   the opaque `Name` type and its companion, which the `nomenclat
         code which has the plane in hand and does not want the inference over every plane in
         scope which `n"…"` performs.
     entry .encodable   a name encodes as the text it is
-        The `Encodable in Text` given for any `Name[plane]`: the identity, so a name serialises
+        The `Encodable in Text` given for any `Name[plane]`: the identity, so a name serializes
         exactly as its text does.
     entry .inspectable   a name inspects as `n"…"`, distinguishable from the text it is
         The `Inspectable` given for any subtype of `Name[Any]`. A `Name` is a `Text`, so without
@@ -473,7 +473,7 @@ entry .internal   the opaque `Name` type and its companion, which the `nomenclat
       entry #name   the text which was rejected
       entry #rule   the `Rule` which rejected it, as `MustNotStart` or `CssIdentifier`
       entry #parameter   the rule's parameter: the literal its `Check` type was applied to
-          For `MustNotStart["0"]` this is `0`; for a description-parameterised rule such as
+          For `MustNotStart["0"]` this is `0`; for a description-parameterized rule such as
           `CssIdentifier["a valid CSS identifier"]` it is the description.
     entry .Extractor   the object an `n"…"` literal expands to: a name by inference, or a pattern
       detail

@@ -1,0 +1,1013 @@
+jiku 2 language
+
+@ 0 1 0 0d236707aeb7f3450d2701bec6ba7831
++ info   Git como operações tipadas sobre um repositório aberto para um âmbito, com um backend que executa o `git` ou um que dispensa o `git` por completo
+
+@ 0 1 0 0626d0db34c014c4170e7fdd8fbf95e0
++     biblioteca de Git precisa de ser honesta: o repositório está no disco, e outros processos o
+
+@ 0 4 0 17c74b7943396e65028aef7054b16afe
++     Essa honestidade tem duas metades. Cada leitura que resolve uma ref, o HEAD, o índice, os
++     ficheiros de trabalho, o reflog, o stash, a configuração, os remotos ou os worktrees
++     vinculados devolve um valor `Stale`: o que ele contém era verdade no momento da leitura, e
++     pode ter mudado desde então. E cada escrita que move uma ref recebe a leitura `Stale` da
+
+@ 0 3 0 066a20a7b978f1b611d86f283b5f3ae7
++     Um repositório é criado com `Git.init` e aberto, pela duração de um bloco, numa de duas
++     formas. `Git.Repo` é a base de objetos e as suas refs, que é o que um repositório bare tem;
++     `Git.Worktree` é uma árvore com checkout feito, com um índice e ficheiros de trabalho, sobre
+
+@ 0 1 0 0f9571d7b4022182132254314d55672e
++     Um `Git.Worktree.Handle` também é um `Git.Repo.Handle`, de modo que cada operação de
+
+@ 0 1 0 1e787d501ebdeb3e13c085d9d7e4e583
++     podem expressar `..`, e podem ser lidos e escritos com as operações de sistema de ficheiros
+
+@ 0 2 0 1d940128a39cf8f71e58adedb23583f3
++       `gitCommands.searchpathGitCommand`, no `WorkingDirectory` e no `Environment` em âmbito,
++       registando cada invocação como um `Commandline.Event`. É a escolha quando se quer o
+
+@ 0 1 0 00db2fa82d0de1260d12d0cf78b222d8
++     - `gitBackends.soundnessGit` é `Native()`, o backend que lê e escreve ele mesmo os ficheiros
+
+@ 0 3 0 08a0635987eb2cc20bb7c069c4e9e7ec
++       próprio `git` entende, e uma operação que um lado interrompe num conflito pode ser
++       continuada pelo outro. Ele não precisa de nenhum binário `git`, então pode ser executado onde quer que a
++       JVM ou o Scala Native sejam executados. Objetos (soltos e empacotados), refs, o índice, a
+
+@ 0 1 0 08d59a6f5f08683e03ea60b09817d8c4
++     O backend em âmbito não muda nada no código que o usa:
+
+@ 0 1 0 0fc1bde489fe3c53032aa83685d2cdf5
++     O backend nativo alcança um repositório no mesmo sistema de ficheiros pelo seu caminho. Um
+
+@ 0 1 0 1f6a106ca8e6841e0e77374a71f19c4c
++     sobre qualquer `Http.Backend` que esteja em âmbito), `sshCommand` (um `ssh` lançado como
+
+@ 0 1 0 03f091e5f2c825ee195641a1be444712
++     ambos. O backend de linha de comando não precisa de nada disso: o `git` traz os seus próprios
+
+@ 0 1 0 0a64d6a7d4e65cc91f0bea6287a9c3da
++     A **assinatura** não depende do backend. Um commit ou uma tag é montado pelo Soundness e
+
+@ 0 1 0 19fe109a60000ccc0f97927c14695aa8
++     qualquer um deles é aceite por `git tag -v`.
+
+@ 0 1 0 030d53d194adf6f0153613959c3b6139
++     - `octogenarian.native` — `Native`, o backend que lê e escreve ele mesmo os ficheiros do
+
+@ 0 1 0 14d92947911480d40880a9d643dc1dc0
++     Nada disso compila para Scala.js, que não tem sistema de ficheiros. Tudo é exportado para o
+
+@ 0 1 0 114ee97d13ac544712835c7a1d33cc7f
++     `gitTransports` fundem-se com os do próprio módulo guarda-chuva; os seus givens são importados pelo nome,
+
+@ 0 1 0 1244755dcdc470f212548e0d3e9550b8
++     Nunca se espera por outro processo, e é por isso que cada operação que move uma ref é um
+
+@ 0 1 0 138b7d1a49992e890cb54df266e9a1c5
++       `Git.Tag`, `Git.Hash`, `Git.Revision`, `Git.Refspec`), objetos (`Git.Object` e os seus
+
+@ 0 1 0 097c3b152a2507b51e524ce3ce24df17
++       (`Git.Head`), os ficheiros de trabalho (`Git.Status`, `Git.PathStatus`), a configuração
+
+@ 0 1 0 1b0d8a5283f01a221f866c7d61f678c3
++       assinatura (`Git.Signer`, `Git.Verifier`, `Git.Verification`), os seus erros (`Git.Error`,
+
+@ 0 1 0 0802de0fb0c398a91ebc7369187085ae
++       `Git.Refs.tags`, `Git.Refs.notes` e `Git.Refs.remotes`, cada um dos quais verifica os seus
+
+@ 0 1 0 151b92d2d22671410f5ba7485b9532cc
++       (`branch.ref`, `tag.ref`). Uma `Git.Ref` converte-se numa `Git.Revision` onde se espera
+
+@ 0 3 0 0728002fc4abd8461c910848218fb443
++         erro que cada operação de repositório lança, por meio de uma `Tactic[Git.Error]` em
++         âmbito; o seu `#reason` é um `Git.Error.Reason`, numerado de modo que o código completo
++         seja `685.<n>`, e o seu `#detail` é o que o próprio git disse, quando um backend tem essa
+
+@ 0 1 0 1f179c9eb824eef9108e5a6fc1ffc064
++         ou a própria mensagem de uma falha de sistema de ficheiros ou de rede sob `Native`.
+
+@ 0 1 0 1aeee544b1447b881e461cc1155dc4a1
++         Um enum `Clarification`, de modo que cada caso carrega o seu número (`685.<n>`) e é
+
+@ 0 1 0 0d721df8e5ca51dc0d2fd509326c75fe
++     entry #detail   o que o próprio git disse, se o backend tiver essa informação: o seu erro padrão, sem espaços nas pontas
+
+@ 0 1 0 1fe9d5d85b9bd647097c37585d27f4b9
++         `Git.Refs.heads` e os seus irmãos, `Git.Hash.apply` e `Git.Refspec.parse`, e os givens
+
+@ 0 1 0 15da7643a58aa6ee036e692178fcb087
++         com `@` como o segmento de si mesmo e `..` como o pai, nenhum dos quais aparece numa
+
+@ 0 1 0 1ec92dc409362727033f235fa102251d
++         Uma `Git.Ref` é aceite onde quer que uma `Git.Revision` seja, por meio de
+
+@ 0 1 0 06d210922e7ab46f19f83463d3a6eaa4
++         A `ref` predefinida de cada operação de notas sobre um `Git.Repo.Handle`.
+
+@ 0 1 0 1623f48a1cc73b381af3c2c130dbafa2
++         O texto deve começar com `refs/`, e cada segmento depois disso deve satisfazer as regras
+
+@ 0 1 0 0dfbdf28012d27a510ffdd73dc10e1ca
++         Uma `Conversion`, em âmbito implícito: um caminho de ref validado satisfaz todas as
+
+@ 0 1 0 1a1a2a3e1c2c144f16a58f218f68a636
++     entry .parse   verifica um *nome* de referência contra as regras do git e devolve-o
+
+@ 0 2 0 011b1813ecc20278186bec52e45242a5
++         uma lista deles, e `addRemote` regista um como o refspec de fetch do remoto, com o
++         valor predefinido `+refs/heads/*:refs/remotes/<name>/*`.
+
+@ 0 1 0 1cdecc4fc28ac81a056060bd5d17619f
++         uma `Tactic[Git.RefError]` em âmbito.
+
+@ 0 1 0 1257a95874ccb45b0c9b63cc108d4e7e
++           resolvidas até aos seus commits.
+
+@ 0 1 0 1cd3fd08dabf973a11ac5de8ac63d033
++           quem a criou e quando (ausente numa tag escrita sem linha de tagger), a mensagem, e o
+
+@ 0 1 0 054d0427242c221609d06506a08e2f37
++       entry #tagger   quem criou a tag e quando, se registado
+
+@ 0 2 0 1d6c42924a78fec1174926db99ca31de
++         `switch(branch, head, create = true)` num worktree, ou com `makeBranch(branch, at)` em
++         um repositório, listados com `branches()`, e apagados ou renomeados com base numa
+
+@ 0 1 0 01cb4dab1255d5190f94013cf97a9335
++         houver uma `Tactic[Git.RefError]` em âmbito.
+
+@ 0 1 0 090660688f1865211bd140b3ad7e5058
++   entry .Object   um objeto git tal como lido da base: um blob, uma tree, um commit ou uma tag
+
+@ 0 1 0 162e39e9cf3c53d907f555d440712fed
++         `show(hash)` num `Git.Repo.Handle` lê qualquer objeto como um `Git.Object`:
+
+@ 0 1 0 194d6d74465499321385ad5905775bb6
++             `040000` como diretório; `#octal` é a grafia canónica.
+
+@ 0 1 0 0b33180d05fa3b74000357a82da12de0
++         entry #octal   o modo tal como o git o escreve numa tree
+
+@ 0 1 0 17664c75b67746c210da0d94ea1cf087
++   entry .Head   onde está o HEAD: anexado a um branch, ou destacado num commit
+
+@ 0 1 0 0735ba7179e612171537aba8c87e3cdf
++         `Attached(branch, tip)` é o HEAD num branch, cuja `tip` é `Unset` num branch ainda
+
+@ 0 2 0 08cee9476cb3e39902e3c1572d2605b5
++         `Detached(at)` é o HEAD num commit. `head()` o lê como um `Stale[Git.Head]`, que é a
++         leitura da qual cada escrita que move o HEAD (`commit`, `switch`, `checkout`, `reset`,
+
+@ 0 1 0 1340e6b569b88d361cc2dc8cfbec5605
++     entry #commit   o commit em que o HEAD está, `Unset` num branch ainda não nascido
+
+@ 0 1 0 1a0eeed9e0762302167f9729ea892d6e
++         `Git.PathStatus` carrega um para o índice e um para o ficheiro de trabalho.
+
+@ 0 1 0 134c7059901703ce091a8f00907342fe
++   entry .PathStatus   uma linha de `status`: o estado do índice e o do ficheiro de trabalho, e o caminho
+
+@ 0 2 0 0f3a9b60338881361e536f5689c2cc27
++         O que `status()` num `Git.Worktree.Handle` lista, um por caminho: o estado do índice
++         em relação ao HEAD, o estado do ficheiro de trabalho em relação ao índice (cada um
+
+@ 0 1 0 1fe03a056982e1e41e295bcdff371d55
++     entry #worktree   o estado do ficheiro de trabalho em relação ao índice, se mudou
+
+@ 0 1 0 0e3946867932f3b6106c6761aea11f75
++   entry .Activity   o progresso de um clone, fetch, push ou pull, partilhado entre quem trabalha e quem observa
+
+@ 0 2 0 17f7f81a060f02810a39ce8cbad8a24e
++         uma `Activity`: um punhado de células atómicas — a fase, se é o remoto que a está
++         a relatar, quanto já foi feito de quanto, e os bytes transferidos —, cada uma atualizada
+
+@ 0 1 0 00106bda3b2aaf2e0485966dab142cc3
++         linha de sideband ou que um objeto é processado. Uma interface de utilizador consulta
+
+@ 0 2 0 1764cb4cb47711410efcbd447b7c90a6
++         `Activity` é `Durable`: pode sobreviver ao âmbito que a criou, já que a thread
++         observadora a mantém depois de a operação retornar.
+
+@ 0 1 0 02ae65b378d8c0860f7f68d0b09c65a8
++           A fase, se é a outra ponta que a está a relatar (linhas `remote:`), quantos itens
+
+@ 0 2 0 18ed056218f7a39c1bf58bcf412d5d2d
++       entry #remote   se é a outra ponta da transferência que está a relatar
++       entry #done   quantos objetos ou ficheiros foram feitos nesta fase
+
+@ 0 1 0 1c0c35d31ad010561495896a17d9ce4a
++   entry .Config   configuração do git: chaves, âmbitos, origens, e o handle que as lê e escreve
+
+@ 0 2 0 03ca89ef81058dd71819f9b22de98dd1
++         ficheiro do repositório, `repo.configure { … }` escreve-o, `repo.effectiveConfig { … }` lê
++         através de todos os âmbitos que o git consultaria, e qualquer ficheiro abre-se pelo seu
+
+@ 0 1 0 106cd085fc4e08331b7a2182fb6e7bb0
++         Uma leitura é `Stale`, já que o ficheiro pode ser reescrito por outro processo; `get` de
+
+@ 0 1 0 0c0e7238acb804a6111e67e47e5091e2
++     entry .Key   uma chave de configuração: a sua secção, a subsecção opcional e o nome
+
+@ 0 1 0 0dfcd32022c2cae41951f4d31261bfcf
++           forma com pontos, convertendo a secção e o nome para minúsculas (a subsecção diferencia
+
+@ 0 1 0 0b1772816e7f2e8a10267889b7625ecc
++           texto sem secção ou sem nome.
+
+@ 0 2 0 1a4a71c911fee4d508f09ae218533f2d
++       entry #section   a secção, em minúsculas
++       entry #subsection   a subsecção, se houver
+
+@ 0 1 0 1c3ad662f77e32541c2935a1eeb514d4
++     entry .Source   o ficheiro de configuração que um handle lê e escreve
+
+@ 0 3 0 085a7b53c20d721a04fc3819a2c79419
++           `Repository(gitDir, scope)` é o próprio ficheiro de um repositório num âmbito;
++           `File(path)` é um ficheiro nomeado, como `~/.gitconfig`; `Effective(gitDir)` lê através
++           de todos os âmbitos que o git consultaria para o repositório, e não pode ser escrito.
+
+@ 0 2 0 164adca344212eab1591bb5c178c6daa
++           Emprestado a um bloco por `config`, `configure` ou `effectiveConfig` num handle de
++           repositório, ou ao abrir um ficheiro como `Git.Config`. É uma capability exclusiva, de
+
+@ 0 3 0 0583e8ebcc92c8100f06116401b43c0c
++       entry .get   o valor em vigor para uma chave, descodificado, como `Stale[Optional[value]]`
++           Precisa de um `value is Decodable in Text`. O git lista os âmbitos do sistema ao local e
++           a última configuração vence, que é o que isto devolve; uma chave não definida é
+
+@ 0 1 0 1fc497a440298393017d6aba5b08ee83
++       entry .all   todos os valores definidos para uma chave multivalorada, descodificados, como `Stale[List[value]]`
+
+@ 0 2 0 1b073d5f5c7080711d513d4648ba8303
++       entry #source   o ficheiro ou âmbito que este handle lê e escreve
++     entry .Openable   como um caminho se abre como um `Git.Config`: um handle emprestado sobre esse ficheiro
+
+@ 1 1 0 198a059f7a15748808ac5013e86259d1
++           âmbito.
+
+@ 0 1 0 0be06bc44e77d1cb00d863200bee3cea
++         Em âmbito implícito; precisa de um `Git.Backend^` (de `gitBackends`) e de uma
+
+@ 0 1 0 1e00a373a57dbeb8042c87a45cce67d9
++         O que o `.git` regista sobre um merge, rebase, cherry-pick ou revert que parou, ou
+
+@ 0 3 0 1b65266b12a8a54d017f3df16ac282a8
++         `operation()` num handle de repositório lê a que estiver em andamento. `#conflicts`
++         nomeia os caminhos que precisam de ser resolvidos e adicionados antes de `continue()`.
++     entry #conflicts   os caminhos que ficaram em conflito, que precisam de ser resolvidos antes que a operação continue
+
+@ 0 2 0 1f371736e86907110023f6598032f3ee
++         `.Outcome` é o que cada um deles devolve: `Completed(head)` com o novo HEAD, ou
++         `Stopped(operation)` num conflito, o que não é um erro. Uma vez resolvidos e
+
+@ 0 1 0 0c577d337a369464050924f1c201966e
++     entry .Outcome   `Completed(head)`, ou `Stopped(operation)` num conflito
+
+@ 0 1 0 1146fc40ffbea31206adf30b1f461ad4
++         `Stopped(operation)` num conflito, o que não é um erro: resolva os caminhos,
+
+@ 0 1 0 15b3fbed88035b200f1c77a3837feeb2
++         `stashes()` num handle de worktree as lista como `Stale[List[Git.Stash.Entry]]`, da
+
+@ 0 2 0 086579569dfa0b6a1e4882f5c03225b9
++         Um `Git.Verifier` em âmbito é o que `verifyCommit` e `verifyTag` usam.
++         `SshKeygen.Verifier(allowedSigners)` confere com base num ficheiro de signatários
+
+@ 0 1 0 094483b16e9558bf08e1426c50f8e766
++       utilizador pelo qual a assinatura foi feita; `Bad` significa que a assinatura não confere;
+
+@ 0 1 0 05d9dedfeb464db01b006fec8100138d
++         Cada operação num `Git.Repo.Handle` ou num `Git.Worktree.Handle` é escrita uma única
+
+@ 0 1 0 1c8d0753e6b02dd70223a67894d0b9b1
++         escolhido importando pelo nome um dos givens de `gitBackends`, e cada handle mantém
+
+@ 0 1 0 187fe8a34c0179ad19c45d0e3f630750
++     entry .Location   onde um repositório foi encontrado: o seu diretório git, o partilhado, e a sua árvore de trabalho
+
+@ 0 2 0 1871d3e572b1bac01c264aa264351772
++           O que `#locate` devolve. `#commonDir` é igual a `#gitDir`, a menos que o caminho seja
++           um worktree vinculado, cujo próprio diretório git nomeia o partilhado; `#worktree`
+
+@ 0 1 0 15c54c49e7dfa59e11aa9cacf42f29c3
++       entry #commonDir   o diretório git partilhado por todos os worktrees, onde ficam os objetos e as refs
+
+@ 0 1 0 0716b47b127b9ebc16eb9dfe6897e591
++           `Stale` — a `Absent` ou `Exactly`, que é como qualquer compare-and-swap é escrito. É um
+
+@ 0 1 0 12c19705fa6b44381431b575381389cc
++       entry #worktree   o estado do ficheiro de trabalho em relação ao índice, se mudou
+
+@ 0 1 0 1991298647e9d80d17124dfdce9cb8e3
++     entry .NoteEdit   uma edição numa árvore de notas: `Add`, `Append`, `Remove` ou `Copy`
+
+@ 0 1 0 1b605188795e5ec11cfb9815b59f2dc6
++     entry #init   cria um repositório num caminho, com um branch inicial, bare ou não
+
+@ 0 1 0 1716b431d393361917731339ed79a146
++     entry #head   onde está o HEAD num diretório git
+
+@ 0 1 0 0bdd5bbc908ee42b11f56ad8e0cc1f1f
++         O compare-and-swap no qual cada operação que move uma ref se apoia: lança `Moved` quando
+
+@ 0 3 0 072636e43a4a2e02196525094316735b
++     entry #writeObject   armazena conteúdo bruto como um objeto de um tipo, devolvendo o seu hash
++     entry #diffTree   as diferenças de ficheiros entre duas trees
++     entry #status   o estado do índice e dos ficheiros de trabalho, como linhas de status
+
+@ 0 4 0 0d3dc8b04525d28d1dff3e82b1fd732c
++     entry #clean   apaga ficheiros não rastreados, devolvendo os caminhos removidos
++     entry #writeTree   escreve o índice como um objeto tree, devolvendo o seu hash
++     entry #readTree   alinha o índice (e, para `Hard`, os ficheiros de trabalho) com o HEAD, conforme diz um `ResetMode`
++     entry #diffWorktree   os ficheiros de trabalho ou o índice comparados com o HEAD ou com uma revisão
+
+@ 0 1 0 00934b75e8b747370993c562851d5092
++     entry #sequence   continua, salta, aborta ou abandona a operação em andamento
+
+@ 0 1 0 17a65b339413b97007c28d8334222c12
++     entry #stash   guarda o estado não comitado como uma entrada do stash, devolvendo o seu commit, ou `Unset` se não havia nada
+
+@ 0 2 0 1c4c53724185ffb809e7e95240b25841
++     entry #readNote   a nota sobre um alvo numa ref de notas, se houver
++     entry #listNotes   todas as notas numa ref de notas, como pares de blob de nota e alvo
+
+@ 0 2 0 109e409941a9e5a3180122098a0c1958
++     entry #fetch   busca refspecs de um remoto, devolvendo as refs atualizadas
++     entry #push   envia refspecs a um remoto sob uma política de força, devolvendo o resultado de cada ref
+
+@ 0 1 0 0ffd6e2d10d65f7d00319099cd2ae621
++     entry #addWorktree   adiciona um worktree vinculado num caminho, com checkout feito numa revisão
+
+@ 0 1 0 00297033cf69fb1f05028aba2c6cac31
++     entry #pruneWorktrees   remove os registos de worktrees cujos diretórios sumiram, devolvendo os seus caminhos
+
+@ 0 1 0 11c01287c601a48c1d931beeb5b2a977
++       A exclusividade é arbitrada apenas entre handles desta JVM, por meio do mesmo registo que
+
+@ 0 1 0 19a705eaec77ca25062020788036d6b2
++   entry .Repo   a forma em que um caminho se abre como repositório: a sua base de objetos e as suas refs, emprestando um `Handle`
+
+@ 0 1 0 0b513a77dfccc6d119dabd7e6eef316f
++         `.git`, uma árvore de trabalho que contenha um, ou o ficheiro `.git` de um worktree
+
+@ 0 1 0 014e0b55359d85870a88f97a8af9a6f3
++         (o predefinido, com `open[Git.Repo]()`), `Read & Write`, ou `Exclusive & Write` para recusar
+
+@ 0 1 0 087f136d14f904ee070e4585a8582d32
++         que cada leitura que resolve uma ref é `Stale`.
+
+@ 0 1 0 18362d152b627918073531ace502a64c
++         coisa derivada dele. Cada operação é uma extensão sobre o handle condicionada a uma
+
+@ 0 1 0 18e6876150fed3c311c91f333266eff1
++         sobre `… & Granting[Grant.Write]` —, de modo que uma escrita num handle aberto sem
+
+@ 0 1 0 18d4ce2ee8616fab0f63e9c7bb1b6827
++         `Git.Repo.Handle`, então tudo isso também está disponível num worktree.
+
+@ 0 1 0 1f2cdae18b99159f0c92546cd5d368a2
++     entry .Handle   um handle de repositório emprestado: cada operação de repositório é uma extensão sobre ele, condicionada a uma concessão
+
+@ 0 1 0 0f3fc5e224cdafe509266ade54cc4d0c
++           a configuração, os remotos ou os worktrees vinculados devolvem um valor `Stale`:
+
+@ 0 1 0 15a7ce8fc8394b34175b1aed27683b5d
++           Cada escrita que move uma ref recebe a leitura `Stale` da qual depende e lança
+
+@ 0 1 0 04bfd0cec3bc9b750550af062af7a0b2
++           A leitura à qual cada escrita que move o HEAD num worktree está condicionada.
+
+@ 0 1 0 0e713d35c8c28e6608133f01e9c4f9cd
++       entry .refs   cada ref sob um prefixo (ou todas elas) com o seu hash, como um mapa `Stale`
+
+@ 0 3 0 1ddf7e8c61faeb4700895be762c86434
++       entry .branches   cada branch com a sua ponta, como um mapa `Stale`
++       entry .tags   cada tag com o commit que ela nomeia, desreferenciada, como um mapa `Stale`
++           Uma tag anotada é desreferenciada até ao commit para o qual o seu objeto de tag aponta;
+
+@ 0 1 0 124c62e59e360be0115ae129877032a1
++           Do `HEAD`, a menos que `ref` seja dado: o registo que torna recuperável um reset feito
+
+@ 0 1 0 19699e1c8d52fc17198b55a7030ca9c4
++       entry .exists   se um objeto com um hash está na base de dados
+
+@ 0 1 0 1f7cedd38fc2e30910d4b51c48dbe5fe
++       entry .verifyCommit   verifica a assinatura de um commit com o `Git.Verifier` no âmbito
+
+@ 0 1 0 13dce217f15045a506f7e5d4a26d48e3
++       entry .verifyTag   verifica a assinatura de uma tag com o `Git.Verifier` no âmbito, como um `Stale[Git.Verification]`
+
+@ 0 3 0 09252c3aff359dbb088ec7825265a5b9
++           sistema são abertas a partir dos seus ficheiros: com `gitconfig: Path on Linux`, o
++           próprio ficheiro do utilizador, `gitconfig.open[Git.Config](Read) { config ?=> … }`.
++       entry .effectiveConfig   empresta todos os âmbitos que o git consultaria para este repositório, somente para leitura
+
+@ 0 1 0 068c538c73c627a31136983676bfc167
++       entry .note   a nota anexada a um commit numa ref de notas, como `Stale[Optional[Text]]`
+
+@ 0 2 0 122eaccee91c24410be10dc545914306
++       entry .notes   cada nota numa ref de notas, como um mapa `Stale` do commit anotado para o blob da nota
++       entry .remotes   cada remoto, lido da configuração do repositório, como um `Stale[List[Remote]]`
+
+@ 0 1 0 1916c3a92faf793315b3b7d1f1e710f6
++       entry .remoteRefs   cada ref que um remoto anuncia, com o seu hash, como um mapa `Stale`
+
+@ 0 1 0 05eb7211cadbdf5218531e4aadc0b636
++       entry .worktrees   cada worktree vinculado, como um `Stale[List[Git.Worktree.Entry]]`
+
+@ 0 2 0 1f7fbe53dbb2050b1083a84db30112d3
++       entry .writeObject   armazena conteúdo bruto como um objeto de uma categoria, devolvendo o seu hash
++       entry .makeBranch   cria um branch num commit, sem fazer checkout dele; lança `Moved` se ele já existir
+
+@ 0 1 0 1dbd5c6ad8c749321ff3b0b6d2187ebe
++           criar e fazer checkout num único passo, use `switch(branch, head, create = true)` em
+
+@ 0 2 0 067cc0564a35c3eb013c5b81713aff2c
++       entry .makeTag   cria uma tag leve num commit; lança `Moved` se ela já existir
++       entry .annotatedTag   escreve um objeto de tag anotada com uma mensagem, opcionalmente assinado, e devolve o seu hash
+
+@ 0 1 0 06d5faf6a2acc358139310ee5b901fd6
++       entry .addNote   anexa uma nota a um commit, condicionado a uma leitura da ref de notas; devolve o commit de notas
+
+@ 0 1 0 16fb936ec142772a1d9e555687dc0878
++           já houver uma nota anexada e `force` for falso, e `Moved` se a ref de notas se tiver
+
+@ 0 1 0 029a3ee5975896fb1e0844739e6022c1
++           O refspec predefinido é `+refs/heads/*:refs/remotes/<name>/*`. A URL pode ser um caminho
+
+@ 0 1 0 0fe614d0be480e3a0d80e8318039ae80
++       entry .fetch   faz fetch de um remoto, devolvendo as refs atualizadas como um mapa `Stale`
+
+@ 0 1 0 01574a7fa67899f01e8b7c5de3c513d4
++       entry .push   faz push para um remoto sob uma política de força, devolvendo o resultado de cada ref como um mapa `Stale`
+
+@ 0 2 0 0f3408eabe3f7d7a1ecb7551982418dc
++       entry .addWorktree   adiciona um worktree vinculado num caminho, com checkout de uma revisão, devolvendo o caminho
++           `addWorktree(target, revision, detach, newBranch)`: abra depois o caminho devolvido
+
+@ 0 2 0 07b112dac734e5bc06f928428f918576
++       entry .moveWorktree   move um worktree vinculado para outro caminho, devolvendo o novo caminho
++       entry .pruneWorktrees   remove os registos dos worktrees cujos diretórios desapareceram, devolvendo os seus caminhos
+
+@ 0 2 0 1dc08821d9b9f5c40237b28059b98888
++       entry #commonDir   o diretório git partilhado por todos os worktrees, onde estão os objetos e as refs
++           O mesmo que `#gitDir`, a menos que o handle tenha sido aberto num worktree vinculado.
+
+@ 0 1 0 0026e4e9b660824506f87cfb5b16a3f5
++           Ele pede ao backend que localize o repositório (lançando `NoRepository`), regista a
+
+@ 1 1 0 05e7ac1cfe1474fd1b33a627e8010970
++           âmbito.
+
+@ 1 1 0 00610b58c44275b716757992f786967e
++         No âmbito implícito; precisa de um `Git.Backend^` (importe um de `gitBackends`) e de uma
+
+@ 0 1 0 15d48b123165edda1af0b1228cc0ea31
++   entry .Worktree   a forma em que um caminho se abre como uma árvore com checkout: o índice e os ficheiros de trabalho sobre um repositório
+
+@ 0 1 0 1615e8abdb885e991f2acd1827777c28
++         `Git.Repo.Handle` — cada operação de repositório se aplica sem intermediário — e um
+
+@ 0 1 0 0c93e6f841cfcaab11466c4fb2813dad
++         que as escritas de worktree num handle de repositório recebem.
+
+@ 0 1 0 1e556c8f95a41546084a6ba3d8e1dfca
++           O que `worktrees()` num handle de repositório lista, envolvido em `Stale`; a leitura
+
+@ 0 1 0 09131be79afa62d20782ba4b0e5186e9
++     entry .Handle   um handle de worktree emprestado: as operações de índice e de ficheiros de trabalho, sobre todas as operações de repositório
+
+@ 0 1 0 00b641050cc1918e0838f11faa269e4e
++           de ficheiros de trabalho: preparar para commit (`.add`, `.addAll`, `.rm`, `.mv`,
+
+@ 0 1 0 16e99765719104090d2b0a4521fade9a
++           leituras que olham os ficheiros de trabalho (`.status`, `.diff`, `.diffStaged`,
+
+@ 0 1 0 18180cc9cbfc5b0b03c71dce478fb09d
++           Cada operação que move o HEAD recebe um `Stale[Git.Head]`, a leitura de `head()`, e
+
+@ 0 4 0 0e7783c69d1b25120769a3febaf089c9
++           stash devolvem um resultado `Stopped(operation)` que nomeia os caminhos em conflito;
++           depois de eles serem resolvidos e adicionados, `continue()` conclui a operação.
++       entry .status   o estado de cada caminho alterado, como um `Stale[List[Git.PathStatus[worktree.Plane]]]`
++           Os ficheiros não rastreados são incluídos, a menos que `untracked = false`; os ignorados,
+
+@ 0 1 0 17b4971058f5ae040a04d4ab590eaf94
++       entry .diff   os ficheiros de trabalho em relação ao índice, como um `Stale[List[Delta]]`
+
+@ 0 1 0 14c04eb7d81a3bc5116450de8a58d27b
++       entry .diffAgainst   os ficheiros de trabalho em relação a uma revisão, como um `Stale[List[Delta]]`
+
+@ 0 2 0 1fd5df30ac8a9a47145e32581de31631
++       entry .tracked   cada caminho que o índice rastreia, no plano do handle, como uma lista `Stale`
++       entry .conflicts   cada caminho em conflito, no plano do handle, como uma lista `Stale`
+
+@ 0 1 0 034a71e4a569f4b80e6bf868a773243e
++       entry .unstage   remove caminhos do índice, deixando os ficheiros de trabalho como estão
+
+@ 0 2 0 1ea5001c611308e4122ab13db6c4070c
++       entry .clean   apaga ficheiros não rastreados, e diretórios ou ficheiros ignorados se pedido, devolvendo os caminhos removidos
++       entry .commit   faz commit do índice, condicionado a uma leitura do HEAD, devolvendo o hash do novo commit
+
+@ 0 1 0 12154e82f9c9e3ab0f3a82f966b9fed4
++           `NoSuchRef(HEAD)` num branch ainda não nascido.
+
+@ 0 1 0 15898415eef4f9351d91b5ee311c50b3
++           ficheiros de trabalho; `Merge` e `Keep` são as variantes mais seguras do git. Retorna o
+
+@ 0 1 0 1ed26a5be069dac80b8d17c315912a53
++       entry .checkout   faz checkout de uma revisão, destacando o HEAD, condicionado a uma leitura do HEAD; devolve a nova leitura
+
+@ 0 1 0 1493207296f844c9002651c306d2ad3b
++       entry .continue   conclui a operação em andamento depois de os seus conflitos serem resolvidos e adicionados
+
+@ 0 2 0 15ddbf49f2601e5a03a4868c4ef60be7
++       entry .skip   salta o commit atual da operação em andamento
++       entry .abandon   abandona a operação em andamento, restaurando o HEAD, o índice e os ficheiros de trabalho ao ponto em que ela começou
+
+@ 0 1 0 1e229200ab41b9a200ff873b93a7742e
++       entry .stash   guarda o estado sem commit como uma entrada do stash, devolvendo o seu commit, ou `Unset` se não havia nada
+
+@ 0 1 0 0afb9308c5a8e4510b3a0465f1faa6eb
++       entry .popStash   aplica uma entrada do stash e descarta-a, condicionado a que a entrada ainda esteja como listada
+
+@ 0 1 0 03e8b140aa8b1e3b1fb017c33360d008
++           (lançando `NoWorktree`), regista tanto o diretório comum quanto a árvore quando o modo
+
+@ 0 1 0 133c55d6e61cd8d613c3d0053aa61790
++       o predefinido do git (que depende da sua configuração), a menos que seja dado, de modo que um
+
+@ 0 1 0 1bb245828bbfb3af149ab2d4859a9d90
++       precisa de permitir fetch por hash (`uploadpack.allowReachableSHA1InWant`, ou a versão 2 do
+
+@ 0 1 0 1358ac8185b7ad93039b26170c45a7a4
++         O que `remotes()` lista e `addRemote` devolve, lido da própria configuração do
+
+@ 0 1 0 00692f1d1af72ff70193ddf078d0822b
++   entry .Patch   lê texto de patch como `Delta`s e achata os hunks de um ficheiro num único `Diff`
+
+@ 0 2 0 1a3772b36e85af1e05f3788921bf52c2
++         `Patch.parse` lê a saída de `git diff -p --no-color` — de um ficheiro, de um e-mail ou de
++         qualquer outro lugar — como um `Delta` por cabeçalho `diff --git`, tratando ficheiros
+
+@ 0 1 0 167e4c916fd7fcbe0b05805cf161203e
++     entry .asDiff   os hunks de um ficheiro achatados num único `Diff[Text] & Retained` do dissonance
+
+@ 0 2 0 11f0ead29efc1d45088d983f3d348743
++     entry #files   os ficheiros do patch, em ordem
++   entry .Hunk   um hunk do diff de um ficheiro: os seus intervalos, o seu cabeçalho de secção e as suas edições
+
+@ 0 1 0 001067a7c06cd2c106203464155e1c7e
++   entry .Delta   a parte de um ficheiro num diff: os seus caminhos nos dois lados, a categoria da alteração e os seus hunks
+
+@ 0 2 0 1cf88504cd091871136c66bd09d14274
++         informam, um por ficheiro, e o que `Patch.parse` lê de texto de patch. Um diff binário ou
++         uma alteração apenas de modo não tem hunks. `Patch.asDiff` achata os hunks num único
+
+@ 0 3 0 080f3a447f5f288b0290ee5bfaefd487
++     entry #oldPath   o caminho antes da alteração, `Unset` para um ficheiro adicionado
++     entry #newPath   o caminho depois da alteração, `Unset` para um ficheiro apagado
++     entry #status   como o ficheiro mudou
+
+@ 0 1 0 0497fbeb5bafb5e214bea792b486c7d9
++     entry .Status   como um ficheiro mudou: `Added`, `Modified`, `Deleted`, `Renamed`, `Copied` ou `TypeChanged`
+
+@ 0 1 0 19f7b701f39720ec00135a0450fd14a5
++         `/dev/null` num dos lados, `rename from`, `copy from`, `new file mode`,
+
+@ 0 1 0 1197189eeff1b3c81cad34f75b3e729a
++ entry .Notes   o plano das notas do git: um caminho com raiz num hash de commit, descendo por um namespace
+
+@ 0 1 0 1f27e19b2a5eb94014a141be27ade632
++       Uma nota do git é um texto anexado a um commit sem alterá-lo, num namespace sob
+
+@ 0 1 0 0430c7ba7f5724e913bfc2453754f861
++       Descodifica quarenta dígitos hexadecimais seguidos de `/`, lançando
+
+@ 0 1 0 13c0a868967d5a2513f7bafaf79252a2
++     por meio do handle de repositório no âmbito.
+
+@ 0 1 0 0b2ca1b5a028b9470bd3ea181b2fd60f
++ entry .content   a nota que uma `NoteRef` endereça, descodificada, lida por meio do handle de repositório no âmbito
+
+@ 0 2 0 0f3cd9c53f6e9e5012d535f9c0deff80
++     `Stale[Text]`, ou descodificado como qualquer `value is Decodable in Text`. Precisa de um
++     `Git.Repo.Handle & Granting[Grant.Read]` no âmbito — o handle que um bloco `open` empresta —
+
+@ 0 1 0 0ae751b015ada21e1bdaed22d2e6d762
++       mensagem que a operação registou (`commit: Add notes`, `branch: Created from …`,
+
+@ 0 1 0 1e73db2dc05291e411fa3c0a1ff6becf
++   entry #message   por que ela se moveu, tal como a operação o registou
+
+@ 0 2 0 081f615abf251f2414b2ea90d8181b6b
++       `Soft` move apenas o HEAD, deixando o índice e os ficheiros de trabalho como estão; `Mixed`
++       também redefine o índice; `Hard` redefine também os ficheiros de trabalho, descartando as
+
+@ 0 1 0 11b0a25333e16d41150919ad5c734169
++ entry .SshUrl   o endereço de um repositório por SSH: um utilizador opcional, um hostname verificado e um caminho
+
+@ 0 1 0 0968077a6b133d9e1a4a2bed7d7b672e
++   entry #user   o utilizador com o qual se ligar, se houver
+
+@ 0 2 0 12951a4c22e65e791842f9b00a16cc15
++       resultado. Cada processo filho é executado no `WorkingDirectory` e no `Environment` do
++       âmbito, sob `LC_ALL=C`, para que as suas mensagens sejam as inglesas que a tabela de
+
+@ 0 2 0 111955e810f8ad7c1140c2fb8cdc392d
++       vez de travar. Cada invocação é registada como um `Commandline.Event`, de modo que um
++       `Commandline.Event is Loggable` precisa de estar no âmbito (`logging.silentLogging` os
+
+@ 0 1 0 1f031d9652e0e92317b04afedbf864e5
++   entry .Event   o que o backend regista no log: cada invocação do `git`, como um `Exec.Event` do guillotine
+
+@ 0 1 0 09e2f5f4e2c45f6304461d9a8efc88d0
++         `Commandline.Event is Loggable` no âmbito é tudo de que o backend precisa.
+
+@ 0 2 0 1d92b915d62180fe19882721a30a3dbf
++       commit ou de uma tag com a chave predefinida, ou com `key` (um id de chave, uma impressão digital
++       ou um id de utilizador); `Gpg.Verifier()` verifica uma delas contra o chaveiro, lendo
+
+@ 0 1 0 0605f3e431724e181c6e47b9db8df9b5
++       executam o `gpg` no `WorkingDirectory` e no `Environment` do âmbito, registando no log
+
+@ 0 1 0 1bbe92ee48e8853701554f10a31680d2
++   entry .Signer   assina com a chave OpenPGP predefinida, ou com `key`, por meio de `gpg -bsa`
+
+@ 0 2 0 00fb9367236b27d3148e8e79db04dfcb
++       (`https://user:token@host/…`) são enviadas como autenticação Basic. Ele comunica-se por
++       meio de qualquer `Http.Backend` que esteja no âmbito, de modo que `SmartHttp()` precisa de
+
+@ 0 2 0 065863d7d43411ce13741b230c44b83a
++       As respostas do servidor tornam-se `Git.Error`s: `401` e `403` são `Unauthorized`, `404` é
++       `NoRepository`, uma falha de ligação é `Unreachable`, e qualquer outra falha é
+
+@ 0 3 0 05442300d68d3e8d11e7675ffdffb82b
++         O `Channel` que o protocolo conduz: `#advertise` busca `info/refs` e salta a linha
++         `# service=…` que a forma HTTP acrescenta no início, e `#exchange` envia um pedido
++         ao serviço e devolve a sua resposta em packet-lines. Nada é mantido entre as trocas.
+
+@ 0 2 0 0cd213591aa6cb6a1432c573efe9e8c4
++     entry #exchange   envia um pedido a um serviço e devolve a sua resposta, como um leitor de packet-lines
++     entry #close   nada a fechar: cada troca é o seu próprio pedido
+
+@ 0 1 0 0e76d81bbd19c9731f15efb68e0068d2
++       utilizador, as suas chaves e o seu agente se aplicam, como se aplicariam num shell.
+
+@ 0 2 0 0be683a882df78fe173e15ed51bfae6f
++       `SshCommand()` é executado no `WorkingDirectory` e no `Environment` do âmbito, registando
++       no log cada processo como um `Exec.Event`. Um fetch custa duas ligações — uma para
+
+@ 0 2 0 196ed06dd98de8e804a00ea02c5350b9
++         O `Channel` que o protocolo conduz. O servidor começa cada ligação fazendo o anúncio,
++         que `#advertise` devolve e `#exchange` salta antes de devolver a resposta ao pedido
+
+@ 0 2 0 1f3d31512bb01c241c0deb60beffcdfb
++     entry #advertise   inicia um serviço e devolve o seu anúncio, como um leitor de packet-lines
++     entry #exchange   inicia um serviço, escreve um pedido para ele e devolve a sua resposta, depois do anúncio
+
+@ 0 1 0 0c4bd9fb28f7532f1cc401af13955425
++       a chave privada num caminho; `SshKeygen.Verifier(allowedSigners)` encontra, num ficheiro
+
+@ 0 1 0 0009d691ca4fb90803c62684d4728781
++       `WorkingDirectory` e no `Environment` em âmbito, registando o log como `Exec.Event`s, e
+
+@ 0 1 0 0063e4fea86f5043185bc96b204f1940
++       assinados dessa forma são aceites por `git log --show-signature` e `git tag -v`.
+
+@ 0 1 0 042a68a8971518521193fb42dba702d9
++   entry .Signer   assina com a chave privada num caminho, por meio de `ssh-keygen -Y sign -n git`
+
+@ 0 1 0 1314371772859132132637496a624f04
++   entry .Verifier   verifica com base nos principais e nas chaves de um ficheiro de signatários permitidos
+
+@ 0 2 0 03c571b9b3833d200d10bc4b7fa592d0
++       Um `Transport` para o backend nativo que se liga por meio do susurration, o cliente SSH
++       escrito em Scala: uma ligação SSH por par, com um canal por troca, cada um executando
+
+@ 0 2 0 132ff45c595ad83703f182338bdfdd4f
++       verificada segundo a política `Ssh.HostKeys` em âmbito, as identidades do utilizador vêm de
++       `Ssh.Credentials` (o utilizador do endereço; senão, o utilizador das credenciais para o host;
+
+@ 0 1 0 199c995e09ef1954048130b7c769cf69
++       `Diagnostics`. As duas formas de endereço que `SshCommand` aceita também são aceites aqui.
+
+@ 0 1 0 0b2b327fabc7a74b0da0d14ed281d6aa
++       Uma falha de ligação, de autenticação ou de SSH é `Git.Error(Unreachable(host))`, com a
+
+@ 0 1 0 138e3ee596e6b05a1d3a1535e0a9fec3
++   entry .Channel   uma ligação SSH com um repositório, com um canal por troca
+
+@ 0 3 0 14e88014a2eb694e09d080430bf53778
++         própria ligação permanece aberta até `#close`.
++     entry #advertise   abre um canal para um serviço e devolve o seu anúncio, como um leitor de pkt-lines
++     entry #exchange   abre um canal para um serviço, escreve um pedido e devolve a sua resposta, após o anúncio
+
+@ 0 1 0 0b3faac5f280fade07a3d744e10d97be
++   entry #connect   liga-se, autentica e devolve um `Peer`; lança `Git.Error(Unreachable)` em caso de falha
+
+@ 0 1 0 076e8d555126137017214a566de4632b
++       `Environment` em âmbito, e registado no log como um `Commandline.Event`. Precisa de um
+
+@ 0 1 0 0220c73e5476d07417990a59f3839ece
++       âmbito — que `strategies.throwUnsafely` cobre — e de um `Path on Linux` instanciável a
+
+@ 0 1 0 0b0efa55cd1f8f6e1781e3b2cf5a79c9
++       O backend que executa as operações é decidido pelo given `Git.Backend^` em âmbito, e a
+
+@ 0 1 0 023d98c7c35aaaae0f21e65c21c1c87c
++       importado por nome. Ambos são permanentes; o mesmo código é executado sob qualquer um deles.
+
+@ 0 1 0 1664a05471272bea124f2207ec17a344
++       `commandlineGit` executa o comando `git` e, portanto, tem todo o comportamento, transporte e
+
+@ 0 1 0 0a6a91d7e92bb6811abe396b50620aa4
++       ficheiros do repositório e não precisa do `git`; um repositório remoto então precisa de um
+
+@ 0 1 0 0a39c78c748ae71d18257068e5c6eab6
++       com os givens de `gitTransports` em âmbito, em vez de importar `soundnessGit`.
+
+@ 0 1 0 05e17792e8e47154185db4d9b0dcbd7e
++       Loggable` em âmbito: portanto, importe `gitCommands.searchpathGitCommand` (ou vincule um
+
+@ 0 2 0 12db6d32c66bdc2d06a3664bc7d33c08
++   entry .soundnessGit   o backend nativo: lê e escreve ele mesmo os ficheiros do repositório, sem binário `git`
++       `Native()` sem transportes, de modo que alcança repositórios no mesmo sistema de ficheiros
+
+@ 0 1 0 152d9b509b948ae704f947908a176176
++   entry .smartHttp   `SmartHttp()` sobre o `Http.Backend` em âmbito
+
+@ 0 1 0 00aab821eaa4602e1d50505df84227b0
++   entry .sshCommand   `SshCommand()` no `WorkingDirectory` e no `Environment` em âmbito
+
+@ 0 2 0 06e8a9638dd304fe1967b123f0c53236
++       qual foi construído, de modo que uma política de logging precisa de estar em âmbito.
++   entry .soundnessSsh   `SshNative()` a partir do contexto do susurration em âmbito
+
+@ 0 1 0 0e15090648cd25af00c6ccd34fa772ec
++ entry .Native   o `Git.Backend` que lê e escreve ele mesmo os ficheiros de um repositório, sem binário `git`
+
+@ 0 2 0 0ce52ea45c6d3bac0b070d2fd0058367
++       `Native` é a implementação em Scala puro de `Git.Backend`: cada operação que um handle
++       `Git.Repo` ou `Git.Worktree` realiza é executada lendo e escrevendo os próprios ficheiros
+
+@ 0 1 0 1528a5f66ed447331772bbd8c543cc44
++         índices `.idx` (com deltas por offset e por referência resolvidos), e as bases nomeadas
+
+@ 0 2 0 05afd80441ed2eb4003e2f930c0ab95c
++       - **Refs**: refs soltas, `packed-refs`, refs simbólicas e reflogs. Cada escrita que move
++         uma ref é um compare-and-swap sob um ficheiro `<ref>.lock` obtido com uma criação
+
+@ 0 1 0 11a326a2636d353d0739d7685c228367
++       - **Configuração**: `/etc/gitconfig`, os ficheiros XDG e `~/.gitconfig`, o `config` do
+
+@ 0 1 0 0d895818638a4ded0ae8f7301f4a83c4
++         ordem do git, com os ficheiros de `include.path` inseridos. A identidade de quem faz o
+
+@ 0 2 0 1fe92f5dc8602d4e1e825e67001478c6
++       - **O índice e a árvore de trabalho**: o ficheiro de índice (versão 2, com as extensões
++         desconhecidas preservadas), os ficheiros `.gitignore` e `info/exclude`, status, add,
+
+@ 0 1 0 1d74c564e4018406192ab75429e83b87
++         cherry-pick, revert, rebase e o stash, com os mesmos ficheiros de estado que o git usa
+
+@ 0 1 0 10bb6f8705c600fe13341e7ab30129f2
++       - **Notas** sob qualquer ref de notas, **worktrees vinculados** (o registo `worktrees/`)
+
+@ 0 1 0 0b40fdbbe2254fd41f24a46773921a5b
++         sistema de ficheiros pelo caminho, ou pelo protocolo de transmissão por meio de um
+
+@ 0 1 0 041f05d951bbedf50fed6b03f4272add
++       Um repositório no mesmo sistema de ficheiros é alcançado pelo seu caminho, ou por uma URL
+
+@ 0 1 0 15064ca0e78b307915bc0acf141496fb
++       recursivamente, assinar um commit de merge (assinar commits e tags não depende do backend,
+
+@ 0 2 0 0bda94a43c5a495d052e7129b47c9085
++       saltar um merge, e `reset` em qualquer modo que não seja soft, mixed e hard. Hooks, filtros
++       e credential helpers nunca são executados. Uma falha do sistema de ficheiros por trás de
+
+@ 0 1 0 0daeeb06867a042f1186f00eafaf3857
++       galilei) e no Scala Native (`native-native`, sobre o sistema de ficheiros da javalib). Ele é
+
+@ 0 2 0 007381a5bb6f64501847665fff7cb112
++       Um diretório com um diretório `.git` é um worktree; um cujo `.git` é um ficheiro que nomeia
++       um `gitdir:` é um worktree vinculado, cujo próprio diretório git nomeia o partilhado em
+
+@ 0 2 0 0be8003bca9e760b06fdc3245c8b3e1e
++       não é bare, `core.logallrefupdates`, e o ficheiro `description`. Um repositório bare é
++       criado no próprio destino; caso contrário, no seu `.git`. Os ficheiros já presentes são
+
+@ 0 2 0 17ca0f74392347940436299a59407789
++   entry #clone   faz fetch de um repositório para um novo e faz checkout do seu branch predefinido
++       Liga-se à origem (um caminho local, ou uma URL que algum transporte aceite), pede o seu
+
+@ 0 1 0 14bc78910731d38811cd9de3ce0b0754
++       ficheiro `shallow` o git respeita. Precisa de evidência `Internet`, e clonar submódulos
+
+@ 0 1 0 13bcc7888e5f999a084b1094fd11adf7
++   entry #head   o que o `HEAD` é: vinculado a um branch, talvez ainda não nascido, ou destacado num hash
+
+@ 0 2 0 14b6830ade2af48e18f55cde507bc47a
++   entry #readRef   o conteúdo de uma ref, direta ou simbólica, a partir do ficheiro solto ou de `packed-refs`
++   entry #listRefs   cada ref sob um prefixo, com o seu hash, em ordem de nome
+
+@ 0 1 0 0e4b59a6ada8bbf808615eececda1da5
++   entry #peel   segue as tags anotadas até ao objeto que elas nomeiam por fim
+
+@ 0 1 0 0765a86198c148a41f8772465892c9ea
++       escrita solta. Esta é a primitiva sobre a qual repousa cada verbo de um handle que move
+
+@ 0 1 0 026aa6d9ef50438c137ca58500de581b
++   entry #reflog   o reflog de uma ref (`HEAD` por omissão), do mais novo ao mais antigo
+
+@ 0 2 0 030d3bb37755a9601b7e20fe0ceab18e
++   entry #readObject   a categoria e os bytes de um objeto, da base solta, de um pack ou de um alternate
++       `Unset` quando nenhuma base o tem. Os packs são listados de novo quando um hash não é
+
+@ 0 2 0 1ec69c04d59b53d804252c94ffc6f16d
++   entry #readObjects   vários objetos de uma vez, saltando os que estiverem faltando
++   entry #writeObject   armazena um objeto solto e devolve o seu hash
+
+@ 0 1 0 0a68fbcddaa90922041c9e2288747deb
++   entry #diffTree   as diferenças de ficheiros entre duas árvores, como `Delta`s com hunks
+
+@ 0 3 0 0dc4ad4fbca09b01176bbaaf516af939
++       Compara a árvore do `HEAD`, o índice e os ficheiros de trabalho, respeitando `.gitignore` e
++       `info/exclude`; `ignored` e `untracked` dizem se esses ficheiros são listados. As entradas
++       do índice cujos dados de stat ainda correspondem ao ficheiro são consideradas confiáveis sem
+
+@ 0 3 0 0d7d376ef7ad2f59075224c2a1fcc013
++   entry #add   prepara caminhos para commit, ou, com `all`, todas as alterações sob o worktree
++       Escreve blobs para os ficheiros e atualiza o índice, respeitando `.gitignore` para os
++       ficheiros ainda não preparados; um caminho que não corresponde a nenhum ficheiro e não está
+
+@ 0 1 0 06e906dfdf5728ef0d6b82dc83b705c1
++       Um caminho que o índice não rastreia é `Git.Error(Untracked(path))`, e um ficheiro cujo
+
+@ 0 4 0 0292144211e2ed08066464d17f03a4e9
++   entry #restore   restaura caminhos a partir do índice ou de uma revisão de origem, para o índice, os ficheiros de trabalho ou ambos
++   entry #clean   apaga ficheiros não rastreados e, com `directories`, diretórios não rastreados, devolvendo o que foi removido
++       Os ficheiros ignorados só são removidos quando `ignored` está definido.
++   entry #writeTree   escreve o índice como um objeto de árvore e devolve o seu hash
+
+@ 0 1 0 0666a42bbd11a4fc08d5ec4d8d130699
++   entry #readTree   redefine o índice, e, para `ResetMode.Hard`, os ficheiros de trabalho, para o `HEAD`
+
+@ 0 3 0 0e6ce7b6a6201e9a1e696d5c40a5fb12
++       deixados sem verificação, de modo que o próximo status calcula o hash de cada ficheiro;
++       `Hard` também reescreve os ficheiros de trabalho, comparando com o que está no disco em vez
++       de com o índice, para que um ficheiro modificado seja substituído. Qualquer outro modo é
+
+@ 0 2 0 0938e6521b6e396d1ef6d9bbcf88cfc0
++   entry #diffWorktree   as diferenças entre os ficheiros de trabalho (ou o índice, com `staged`) e o `HEAD` ou uma revisão
++   entry #tracked   cada caminho no índice
+
+@ 0 1 0 1ff1ddf1dbd0fedd0d78648c5dac1121
++   entry #checkout   move o `HEAD` para uma revisão, destacando-o, e atualiza o índice e os ficheiros
+
+@ 0 2 0 1f02bfe81df07bc408974f338a6b7cb0
++       Caminhos modificados no índice ou na árvore de trabalho que o checkout sobrescreveria
++       tornam-no `Git.Error(Dirty)`.
+
+@ 0 1 0 0ac780590bf3cdf2031669f1e9950b07
++       `HEAD` passa a apontar para ele sem mexer nos ficheiros.
+
+@ 0 1 0 06ed45091e7989d5042bc0681a8767d3
++   entry #rebase   reaplica os commits desde `upstream` sobre `onto`, parando num conflito
+
+@ 0 2 0 0b56362de562cfa817df00e770ca69d9
++   entry #sequence   continua, salta ou aborta o merge, cherry-pick, revert ou rebase em andamento
++       Lê os ficheiros de estado que estiverem presentes para saber qual operação é;
+
+@ 0 1 0 1d78646214d6cdc01b6050871777010e
++       `am` e saltar um merge são `Git.Error(Unsupported)`.
+
+@ 0 2 0 1b72bc13a1994746087167efc6cd0860
++   entry #stash   guarda o índice e as alterações de trabalho como uma entrada do stash e redefine a árvore
++       Escreve os três commits que o git escreve (o índice, os ficheiros não rastreados se
+
+@ 0 2 0 1a7d559f7fbe02480df973624006d0ad
++   entry #applyStash   aplica uma entrada do stash à árvore, restaurando também o índice com `index`, e descarta-a com `drop`
++       Uma entrada ausente é `Git.Error(NoSuchStash)`; os conflitos interrompem-no como interrompem
+
+@ 0 1 0 13164f8a363d95600f140fe7afde9feb
++   entry #listNotes   todas as notas sob uma ref de notas, cada uma como o objeto anotado e o blob da nota
+
+@ 0 1 0 0377fda2f871c35006379f5063b55329
++       devolve o novo commit; quem chama move a ref. Uma nota já presente é
+
+@ 0 8 0 05d4c56302a2c5f9130ef208a0655ba3
++   entry #configRead   as entradas de um ficheiro de configuração, ou todas as entradas em vigor
++       `Git.Config.Source.Effective` dá os ficheiros de sistema, XDG, global, local e de worktree
++       na ordem do git, com os ficheiros de `include.path` inseridos (até uma profundidade de dez);
++       qualquer outra origem é lida como um único ficheiro.
++   entry #configWrite   define uma chave num ficheiro de configuração, ou acrescenta mais um valor com `add`
++       Escrito sob um `config.lock`, preservando os comentários e o restante do ficheiro; uma
++       chave numa secção nova recebe o cabeçalho da secção.
++   entry #configUnset   remove uma chave, ou, com `all`, todos os valores dela, de um ficheiro de configuração
+
+@ 0 1 0 08b1a91546080c541242e5cc56a7e108
++       par, armazena solto o que chega, corta o histórico em `depth` e regista a fronteira em
+
+@ 0 1 0 04b4ac567f84633e1bb016eed2eafa53
++       Cada refspec torna-se um `RefUpdate` cuja expectativa é definida pela política
+
+@ 0 1 0 11dd77212c46baef0f3cc2bdfd2cba56
++   entry #addWorktree   faz checkout de uma revisão num novo worktree vinculado, num novo branch se pedido
+
+@ 0 1 0 1ee0062c0b969e8a0de4afd28ce04322
++       escreve o ficheiro `.git` na nova árvore, faz checkout dos ficheiros e escreve o índice. Uma
+
+@ 0 1 0 01acf31ed1a6e05007451fb47e606ae2
++   entry #removeWorktree   apaga um worktree vinculado e a sua entrada no registo
+
+@ 0 1 0 03e5ae609c436bde0ed590ad2058a98e
++   entry #lockWorktree   escreve um ficheiro `locked`, com um motivo opcional, para que o worktree nunca seja podado
+
+@ 0 1 0 1b8b9734eee147ee1cd2ef6d30aff684
++   entry #unlockWorktree   remove o ficheiro `locked` de um worktree
+
+@ 0 1 0 0b6aae393a0561281a2c10729e9ff2f3
++   entry #moveWorktree   move o diretório de um worktree vinculado e reescreve a sua entrada no registo
+
+@ 0 1 0 0273edfc7ca9baf700d2a0936ab59a3f
++   entry #pruneWorktrees   remove as entradas do registo cujos worktrees desapareceram, devolvendo os seus caminhos
+
+@ 0 1 0 1836315b5efeac2f1d4f80c8272ad0ee
++       O `Native` alcança um repositório no mesmo sistema de ficheiros pelo seu caminho, sem ajuda;
+
+@ 0 1 0 051876d066bb88791f2f08f7a541fd8d
++       meio de qualquer `Http.Backend` que esteja em âmbito; `SshCommand()` (o componente `ssh`)
+
+@ 0 1 0 151f9a6f61fbc9791fa3d1ba5797ea72
++       Os transportes são consultados na ordem da lista, e o primeiro a aceitar a URL liga-se
+
+@ 0 2 0 037fc3d0c3ba3cf2164e8bb544b341a5
++       transporte que se liga pelo protocolo de transmissão constrói o seu `Peer` a partir de
++       um `Channel`, que carrega o anúncio do serviço e cada pedido e resposta.
+
+@ 0 3 0 1020552c351e9bb60302a465851d8d58
++   entry #connect   abre uma ligação com o repositório na URL, como um `Peer`
++       Lança `Git.Error` quando a ligação não pode ser feita; a URL já foi aceite. O par é uma
++       capability (`Peer^`), já que detém a ligação.
+
+@ 0 1 0 0bcc8cb6bfb9b51e12b196c9c0421acf
++       repositório neste sistema de ficheiros, e o par de um transporte fala o protocolo de
+
+@ 0 1 0 0ae4a50bcc02bb0e02b736ef69c9e7ea
++   entry .Local   um repositório neste sistema de ficheiros, alcançado lendo e escrevendo diretamente os seus ficheiros
+
+@ 0 1 0 0e409b3344e0c7db15fb30232135c044
++       `Native#locate` a encontra) e a identidade a registar nos seus reflogs. É o par que o
+
+@ 0 1 0 16b2be2cf33bcc5b1080ac8e4145081a
++       o `HEAD` primeiro e depois cada ref, com uma tag anotada seguida do seu alvo
+
+@ 0 1 0 0fe2e31afe9025f31039799e928914f9
++       currently checked out` para o branch em checkout num repositório que não é bare, que
+
+@ 0 1 0 08c4aee048cd7dae0a485af6185a76d1
++   entry #refs   cada ref com o seu hash, `HEAD` incluído, como `ls-remote` as listaria
+
+@ 0 1 0 10e133138e9e24221d9ec6121a6b4a94
++   entry #download   envia a `store` cada objeto alcançável a partir de `wants` que `has` não conhece
+
+@ 0 2 0 1b03cd299eb69406104f45250af27cdd
++       com essa quantidade de commits de profundidade e os commits na fronteira são devolvidos,
++       para o ficheiro `shallow` de quem pede; caso contrário, o resultado é vazio. A
+
+@ 0 1 0 0156d14edcf2d9151dfd9e8b3c2c05a8
++ entry .RefUpdate   uma ref a alterar num par: o que se espera que ela contenha agora, e o que deve passar a conter
+
+@ 0 1 0 024d27042061afaf1b8e38fb7e081621
++   entry #expected   o que a ref precisa de conter para que a atualização seja aplicada
+
+@ 0 1 0 19f491d9855938681d74167134811c06
++ entry .Channel   uma ligação com o `git-upload-pack` ou o `git-receive-pack` de um remoto, seja qual for o meio que a transporta
+
+@ 0 1 0 016550dfc408e39017b48796dd34a096
++       abertura do servidor para um serviço e uma forma de enviar um pedido e ler o que
+
+@ 0 3 0 16198e3f0416cdd712446b51eb9a08a7
++       pedidos HTTP com o cabeçalho `Git-Protocol: version=2`, `SshCommand.Channel` sobre um
++       processo `ssh` por troca, e `SshNative.Channel` sobre uma ligação SSH com um canal por
++       troca — e um transporte próprio também definiria. Os leitores que ele devolve são os
+
+@ 0 2 0 1f2f90f86c999b0b1ce7592fa66c65af
++   entry #exchange   envia um pedido a um serviço e devolve um leitor sobre a resposta
++   entry #close   libera o que quer que o canal detenha: um processo, uma ligação
+
+@ 0 1 0 12d07d549c8176ea1b99075932d45c29
++       dos dois-pontos, relativo à home do utilizador no servidor, a menos que comece com `/`.
+
+@ 0 1 0 1b83af04d6826914143b42227f456804
++       Um texto que começa com `ssh://` precisa de ter uma `/` depois da autoridade, e uma porta que
+
+@ 0 1 0 09808ee96f1a3ffe103ed85c37893a75
++   entry #user   o utilizador com o qual fazer login, ou `Unset` para o valor predefinido do cliente SSH
+
+@ 0 1 0 0bfc2c6d5eaecaf401a71254c9c7b96a
++   entry #port   a porta, ou `Unset` para o valor predefinido do cliente SSH (22)

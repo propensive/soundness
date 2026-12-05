@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 6 0 1d51c3f649bec1031e24162cf43cae8d
++ Współbieżność w Soundness jest strukturalna: zadania uruchamia się w zasięgu, który jest ich
++ właścicielem, a ten zasięg nie kończy się, dopóki nie zakończą się jego zadania. Niepowodzenie
++ jednego zadania dociera do kodu, który na nie czeka, zamiast zniknąć niezauważone, a
++ anulowanie zasięgu anuluje wszystko, co się pod nim znajduje. Współbieżne czasy życia
++ zagnieżdżają się jak bloki zwykłego kodu, więc praca równoległa ma tak samo wyraźny początek i
++ koniec jak praca sekwencyjna, i żadne zadanie nie przeżywa zasięgu, który je uruchomił.
+
+@ 0 5 0 07e0656a60d750cd13e2f053a5af4af4
++ **Niepowodzenie ma dokąd trafić.** Wątek, który rzuca wyjątek, nie ma komu go zgłosić, więc
++ jego wyjątek zostaje wypisany, połknięty albo dostarczony do handlera, który nie ma pojęcia,
++ czego próbowano. Niepowodzenie zadania jest dostarczane, wraz ze swoim typem, do kodu, który
++ na nie czeka. Jeśli kończy to ciało zasięgu, zasięg rozstrzyga los wciąż działających zadań,
++ zanim wróci, więc nic nie pracuje dalej na rzecz obliczenia, które już zawiodło.
+
+@ 0 4 0 1168c050af2901431705f1e342f7ebd7
++ column  Dziecko wciąż działające, gdy ciało się kończy
++ row  `probates.awaitProbate`  jest oczekiwane
++ row  `probates.cancelProbate`  jest anulowane
++ row  `probates.panicProbate`  jest paniką

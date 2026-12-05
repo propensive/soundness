@@ -1,0 +1,48 @@
+jiku 2 language
+
+@ 0 3 0 1cf38a33cc45dd4712c1a52d4df742d0
++ Uma tarefa é cancelada com `cancel`, mas o cancelamento é cooperativo. `cancel` marca a tarefa
++ como cancelada e espera que ela pare. Nada para a tarefa de fora: o seu corpo continua a executar até
++ chegar a um *ponto de cancelamento*, e para ali. Há três:
+
+@ 0 1 0 0871cd7e5470834a1d892dc154c6ed61
++ Um `snooze` é o mais simples, de modo que uma tarefa que está a pausar num deles acorda com o seu
+
+@ 0 3 0 014fedc011665ac60665f991ed68045f
++ Um trabalho que nem pausa nem espera precisa de oferecer os seus próprios pontos de cancelamento, com
++ `relent()`. Enquanto a tarefa é executada normalmente, ele não faz nada. Se a tarefa tiver sido
++ cancelada, ela para ali, sem produzir valor.
+
+@ 0 2 0 1c44ad090b0fdc911fba35b8c15427ef
++ Nem todas as tarefas têm um `cancel` para chamar. Ele é um membro de `Cancellable`, e uma tarefa só é
++ `Cancellable` se o seu corpo for `Relenting`, um tipo que só um ponto de cancelamento produz.
+
+@ 0 1 0 1e417e9131a8cb1b0db395a5c7982e65
++ cancelamento, e então dá o seu argumento como um `Relenting`. Um corpo que termina num dos três
+
+@ 0 1 0 05635bf32d487ed60c2f3310b96c20d5
++ que quem queira cancelar uma tarefa escolha onde o seu corpo pararia. Não pode mostrar que o corpo
+
+@ 0 1 0 1c502d9137ebe00a057d4a22aaed0867
++ Um corpo cujo único ponto de cancelamento é a sua última linha é executado até lá, por mais que isso
+
+@ 0 1 0 017b21085bf8cfd3133454a1baaf64b1
++ parar nos momentos em que ele é chamado, de modo que o lugar dele é dentro do laço, onde cada
+
+@ 0 4 0 013f9f7b9a4c4a2b0326633e4233638c
++ Uma tarefa cancelada no `relent()` do laço nunca chega ao incremento da linha seguinte. Ela ainda
++ espera a pausa terminar antes, porque `sleep` não pode ser interrompido, e é dessa distinção que
++ trata a próxima secção. O último `relent()` é o que torna a tarefa `Cancellable`. Os do próprio
++ laço são os que a deixam parar a tempo.
+
+@ 0 1 0 1c1ebdb317628bb508b81d5ec956ec2d
++ a esperar. Uma espera que demorou demais é assim abandonada, num ponto que o código escolhe:
+
+@ 0 1 0 071e5951c7a488331173d9ef40deb59e
++ continua a ser executada. Ela pode ser aguardada de novo mais tarde.
+
+@ 0 4 0 1132e39e9ecfb81e1b6b5dc449cdb80f
++ Uma falha sobe, mas só até onde é aguardada. Uma tarefa que falha entrega o seu erro a quem a
++ aguarda, e as suas irmãs continuam a executar enquanto isso. Se o erro encerra o corpo do âmbito, a
++ sucessão decide o destino das tarefas que restam: sob `cancelProbate` elas são canceladas, de modo
++ que um trabalho que perdeu o sentido para, e sob `awaitProbate` elas podem terminar.

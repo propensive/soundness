@@ -1,0 +1,813 @@
+jiku 2 language
+
+@ 0 1 0 09641e9bc08f4cc308f20bd718a6e3c3
++     O tipo central é `Html`: um nó ou uma sequência de nós. O seu objeto companheiro contém as
+
+@ 0 1 0 1a7386b7ac1f60bf12214c77ae131a86
++     valor pode dizer muito mais do que `Html`: `Html of "br"` regista a tag, `Html of Flow`
+
+@ 0 2 0 0e43ac6a6bdc902e13b0ef49d8814472
++     `Html4Transitional` é o dialeto HTML 4.01 Transitional, com as suas tags e atributos de
++     apresentação obsoletos. A classe `Tag` é o que cada objeto de tag é; `Attribute`,
+
+@ 0 1 0 01d8cbc65fa2481a042c035ead7f7972
++     A leitura requer um `Dom` e, a menos que `recoveries.permissiveRecovery` esteja no âmbito,
+
+@ 0 1 0 156fa7606ef2afaa10e4bea5178c7413
++     lança-o.
+
+@ 0 1 0 04fb79675ae3c6f905b18ab34bbefd39
++     - `formatting` — `indentedHtmlFormatting` (o predefinido) e `compactHtmlFormatting`, como um
+
+@ 0 2 0 12115d26774a6abe11638efd3a024d01
++     - `attributives` — `textAttributive`, que torna um `Text` aceitável para cada atributo,
++       qualquer que seja o seu tipo declarado.
+
+@ 0 1 0 00be03c16a80fd3414421a314a05cea1
++     Tudo é exportado para o guarda-chuva `soundness`, e cada pacote de escolhas mescla-se com
+
+@ 0 1 0 048497e287b380831dc252a770a0b3c2
++       `Html` é o trait selado ao qual cada valor HTML se conforma. Um valor é ou um `Html.Node` —
+
+@ 0 3 0 00882c0b94abd3d407e5313a4e35285c
++       cabeçalho `<!DOCTYPE html>`. O seu objeto companheiro também contém todos os givens que
++       analisam, renderizam e convertem HTML: textos e strings convertem-se em filhos
++       `Html.Text`, um valor `Renderable` converte-se no HTML que renderiza, e as instâncias de
+
+@ 0 3 0 178ada7d921ba68c1e92f4b90dfa5180
++       Cada nó é imutável: `image` não muda com a atribuição, e `described` é um elemento novo. A
++       igualdade é estrutural: dois elementos são iguais quando os seus rótulos, os seus atributos (em
++       qualquer ordem), os seus filhos e a sua condição de estrangeiro o são, e um comentário, um
+
+@ 0 1 0 0ce95cfe0fbe1d8e1e1a13f21ee3358d
++       Ler HTML requer um `Dom` no âmbito (`htmlDoms.whatwg`) e uma `Tactic[Parse.Error]`, a
+
+@ 0 2 0 0b5e3a42955da6b7054f34f97a27d8c0
++       aceita apenas as tags que o seu tipo nomeia, o que também orienta a inferência de tags
++       omitidas pelo parser; e `load[Html]` lê um documento inteiro com o seu doctype como um
+
+@ 0 1 0 1f297c0d5804b4f8003bb87c8abf3eaa
++       seu próprio DOM, disposto pelo `Html.Formatting` no âmbito.
+
+@ 0 2 0 18bdf829be77fabd1b8903eeaad41070
++         No âmbito implícito, então um `Document[Html]` é transmitido indentado, a menos que
++         `formatting.compactHtmlFormatting` seja importado, o que, tendo âmbito léxico, tem
+
+@ 0 1 0 0c6557123bf066bb029c5d91915f9297
++       que `Whatwg` declara para os seus tipos de valor de atributo; os atributos WHATWG usam
+
+@ 0 1 0 0f932da0c6484a4a05bf0edb6efd307e
++   entry .media   um `Document[Html]` tem o tipo de média `text/html; charset=UTF-8`
+
+@ 0 1 0 080823731a7cc16307767b9b8a06b84f
++       enviá-lo como corpo de um pedido, com o `Content-Type` correto. Está no âmbito
+
+@ 0 1 0 1430d9d9d7d4a37d07cb30c0a3f21bea
++       Uma extensão sobre `List[Html]`: cada `Html.Fragment` contribui com os seus nós, e cada nó
+
+@ 0 1 0 193548feecf1a32f0e51d7312d35b266
++       contém. O `apply` das tags e `Html.Fragment.apply` usam-na, e é por isso que um fragmento
+
+@ 0 1 0 104b61ec92b8de410fb6ca268d3d1b26
++       A instância de `Interpolable` que o interpolador `h` resolve. O seu `interpolate` é uma
+
+@ 0 1 0 1ab3e91a892393560e7311c7186a82d0
++       A instância de `Extrapolable` que faz de `case h"<li>$value</li>"` um padrão. O seu
+
+@ 0 1 0 0a8a989761ed113f1899dad77099528d
++       Whatwg`, que contém os nós dos dois lados, achatados. Os dois lados precisam de estar no
+
+@ 0 1 0 03e8e8ce4c19789c1260c5e87c4f3032
++       nomeadas no nível superior, o que também orienta a sua inferência de tags omitidas, então
+
+@ 0 2 0 1582bdfcc8e95f160cb1a89d97161039
++       Requer um `Dom` e uma `Tactic[Parse.Error]` no âmbito, e só é resolvido quando não há
++       `Html.Recovery.Permissive` no âmbito: `recoveries.permissiveRecovery` muda para
+
+@ 0 2 0 0a20071a8ab9c6b20b80275b20be2de4
++       e nenhum doctype aceite. Requer um `Dom` e uma `Tactic[Parse.Error]`, e cede lugar a
++       `Html.permissiveAggregable2` quando `Html.Recovery.Permissive` está no âmbito.
+
+@ 0 1 0 0c550ed282f470191edd7aa12e6acac4
++       O given `Loadable`: a origem é analisada como um documento — um doctype é aceite, a raiz
+
+@ 0 2 0 0d08de9e02950fe71f9a7f978f9ae185
++       Requer um `Dom`, uma `Tactic[Parse.Error]` e um `PositionTracking` (a predefinição é `Off`;
++       `import parsing.trackPositions` ativa-o, e o documento então regista a posição na origem
+
+@ 0 1 0 0e4b854545de9bcf1a2807fe89d2d8be
++       resolvido quando não há `Html.Recovery.Permissive` no âmbito.
+
+@ 0 1 0 1abd12d230f0712a0ec2d2d8db133b4e
++       `Html.Recovery.Permissive` para o âmbito (`import recoveries.permissiveRecovery`), o que
+
+@ 0 1 0 0a616446ede58f0b169590305c84855e
++       um `Dom`. O parser recupera-se de um conjunto definido de entradas malformadas —
+
+@ 0 1 0 0d4d48d7a9bdb0371ae9b2e912374088
++       errado —, os seus avisos são descartados, e uma condição da qual ele não consegue se
+
+@ 0 2 0 1ccab5c468e66e8e10b28e14c129c45f
++       `Dom` do documento (`metadata.dom`), dispostos pelo `Html.Formatting` no âmbito —
++       indentado por omissão, numa linha com `formatting.compactHtmlFormatting` — e produzidos
+
+@ 0 1 0 065d70abb6c7547a06817bfc3f7c99d8
++       O given `Showable` para cada valor `Html`, por mais refinado que seja o seu tipo. A
+
+@ 0 1 0 1b9783270258f1e303d08ce3c38ed59f
++       void sem fechamento, texto escapado — fora de qualquer `Document`. O `toString` de cada nó
+
+@ 0 2 0 1109c3d14c6a17750702d66161afc898
++       O given `Inspectable` para cada valor `Html`: a mesma marcação que `show` produz, com
++       as suas aspas e barras invertidas escapadas, dentro de `html"…"`, então um
+
+@ 0 1 0 1fc728cb1f0c2214178623cb98862f6a
++   entry .Vacuiscible   o mixin num elemento feito a partir de uma tag contentor: `apply(children*)` acrescenta os seus filhos
+
+@ 0 1 0 09dd81dc7844887314b0dc203b7b42a2
++         argumentos: `Div(style = t"color: red")("hello")`. Cada filho precisa de ser `Html` do
+
+@ 0 1 0 0f9c90a15a8cd1720b063d500c18f8dd
++   entry .Transparent   o mixin num elemento feito a partir de uma tag transparente: os seus filhos decidem o seu tópico
+
+@ 0 2 0 170055dff13f447c08e5ad90f9b4ad4f
++         o seu modelo de conteúdo do pai, então `A(Li("x"))` não pode ser colocado num `<div>` onde
++         `<li>` não poderia. `Html.Transparent#apply` regista os rótulos dos filhos como o
+
+@ 0 1 0 10f883b4590b785d04feee13e9282a7d
++       `Html of "li" | "#text"` ou um `Html of Flow`: o rótulo precisa de ser membro da união mais
+
+@ 0 2 0 11a29b42b1eb59680a4b36caa34a9d29
++       Um comentário pode aparecer em qualquer lugar, então converte-se em `Html of content` para
++       qualquer tipo de conteúdo.
+
+@ 0 1 0 1ff6cf2152891ae30a9923b20349f570
++       Com um `List[Text] is Renderable in "li"` no âmbito, uma `List[Text]` converte-se num
+
+@ 0 1 0 098d36f24e5be17a12ae851da4974bfd
++         `OnlyWhitespace(char)` (um carácter onde um elemento em modo de espaço em branco só
+
+@ 0 1 0 12ec5d89ca69618e19af46f245a61528
++         `&name` is not defined_); `ForbiddenUnquoted(char)` (um carácter proibido num valor de
+
+@ 0 1 0 19695b930e7bf70510927d00d3760d84
++         `UnknownAttributeStart` quando nenhum atributo começa daquela forma; um casamento deve
+
+@ 0 2 0 1364e6864297506319b3d104c2583eec
++         com extensão conhecida e em cada posição que `document.locate` devolve — contam chars a
++         partir do início da origem. Linhas e colunas contam code points, então um carácter não
+
+@ 0 1 0 0c81580629b8ca771646567a29005257
++         próximo carácter a ser lido.
+
+@ 0 1 0 18f730bbb2a9c9970564972d50fd030d
++   entry .PositionIndex   o registo das posições na origem que um `load[Html]` com rastreamento guarda no documento
+
+@ 0 1 0 1b2eefc6a859c40f0798ec0abe59f901
++   entry .Provenance   os metadados de um `Document[Html]`: o DOM segundo o qual foi analisado, e o seu índice de posições
+
+@ 0 1 0 1a83f2055b3475cb1d3e20ae4bcb700d
++         O tipo `Metadata` de cada valor `Html`, então `Document(root, Html.Provenance(dom))` cria
+
+@ 0 1 0 016cf8c11f7ae1d31ff1f5e2a6cb5fee
++         Uma posição abrange o elemento inteiro, da tag de abertura até ao fim da tag de
+
+@ 0 2 0 076fa422becb3ff60503c621536f1682
++   entry .positionable   `document.locate(path)`: resolve um `Html.Path` para o `Html.Position` que um carregamento com rastreamento registou
++       O given `Positionable` para `Document[Html]`, no âmbito implícito. `locate` percorre o
+
+@ 0 1 0 09939be8f451a3d80ea5f238d97cbeae
++       entre os seus filhos — qualquer outra coisa é `Html.Issue.OnlyWhitespace` — e é disposto com
+
+@ 0 1 0 0b7bd08510e534d605d1a626eca8eea4
++   entry .Recovery   o marcador cuja presença no âmbito seleciona o parser com recuperação
+
+@ 0 1 0 09d426538e8c6e8f1162d60318cd726d
++         `Html.Recovery.Permissive` é uma classe sem membros: um given dela no âmbito muda
+
+@ 0 1 0 0d3d71e4c1d3a53e062af393b78a275a
++         vence mesmo quando também há uma tática no âmbito, já que os givens estritos exigem que
+
+@ 0 1 0 0950a37db9139db00a1bb1f71aff1a40
++         comentário na origem com o seu texto como escrito, incluindo os espaços ao redor. Um
+
+@ 0 2 0 0adb6a285207debd1723c964f8a1d285
++         de caracteres, com as entidades descodificadas:
++         `t"to &amp; fro".read[Html of Flow] == Html.Text("to & fro")`. O seu tópico é `"#text"`,
+
+@ 0 1 0 0ab9bac9e66c62d4183e0fd5bfc2f844
++         Dentro de um âmbito que importa `Html.*`, o nome simples `Text` significa este nó, e não
+
+@ 0 1 0 1a2f9a4b8bd8b95e1f0a6337a2c3c094
++   entry .Element   um elemento: o nome da sua tag, os seus atributos, os seus filhos e se é estrangeiro
+
+@ 0 1 0 196f22cef1746696089ff08f31f9d168
++         `Html.Element(label, attributes, children, foreign)` é o que cada aplicação de tag
+
+@ 0 1 0 014f0cc49d6093b60def36e0fa168fb6
++         children, _)` desmonta. O seu tipo estático costuma dizer mais: `Html.Element of "img"
+
+@ 0 1 0 1688c5df211517b5158885a8e8319e81
++         circunflexo marca a extremidade, e o filho precisa de ser do `Transport` do elemento — e um
+
+@ 0 1 0 09fd26631c4a4c9816138540de6c5270
++     entry .foreign   um elemento de um namespace estrangeiro — SVG, MathML — com os seus atributos e filhos
+
+@ 0 1 0 1cf80e2319e08eec15931dd6862f2d13
++         `Attributes` ou de um `Map[Text, Optional[Text]]`. Os seus filhos são `Html of
+
+@ 0 1 0 1fd638bdc624d05a0886572a8b125dc3
++         parser constrói-os para o conteúdo de `<svg>` e `<math>`:
+
+@ 0 1 0 1b75380ee44302f014bfe9048d90ef08
++     entry #selectDynamic   `element.attribute`: lê um atributo, descodificado pelo seu `Unattributive`
+
+@ 0 2 0 1527f7758aa7c7df0f99b0ee8beacfbc
++         atributo global) e descodifica o seu texto com o `Unattributive` do tipo do atributo; um
++         nome que não é atributo daquele elemento, ou cujo tipo não tem descodificador, é um erro
+
+@ 0 2 0 0820cde0c948a1e7193c257760cf727c
++         original não muda. Um `Text` satisfaz qualquer tipo de atributo com
++         `attributives.textAttributive` no âmbito.
+
+@ 0 1 0 1e39d2140ca656c715117af1b9a473b6
++         aceite por `load[Html]`, sem diferenciar maiúsculas de minúsculas, e reportado como
+
+@ 0 1 0 1ae8979f655a28cd1def5f945d83300d
++     Uma extensão sobre cada tipo com uma instância de `Renderable`: `message.html` é um `Html of
+
+@ 0 1 0 107ae0928ab2893c0cf2d54776bb5168
++     `h"<ol><li>Alpha</li><li>Beta</li></ol>"` analisa a sua marcação segundo o DOM WHATWG durante
+
+@ 0 1 0 1ef5f59df2ca4c150169042178914029
++     parsing padrão aplicam-se, então tags de fechamento opcionais podem ser omitidas:
+
+@ 0 1 0 1eedb4b0df8472db0f85d12f05c1a04f
++     na sua posição: o conteúdo de corpo precisa de ser HTML admitido pelo elemento que o envolve
+
+@ 0 2 0 0cb9a417921310eb03e83471ea4e13a1
++     conversões), um valor de atributo precisa de satisfazer o tipo do atributo por meio de um
++     `Attributive`, e o conteúdo de um comentário precisa de ser `Showable`.
+
+@ 0 2 0 05c7b694805372270f18c9b40f2569a0
++       abertura, cada aplicação de tag constrói um a partir dos seus valores predefinidos e
++       argumentos, e cada atualização (`updated`, `removed`, `++`) devolve um valor novo. Ele é
+
+@ 0 1 0 1359397a1d9619521740b5c942d5b08b
++       Quais tags existem, quais filhos e atributos cada uma admite, como o seu conteúdo é
+
+@ 0 1 0 0c4b98668a455c2206fb643d90a55717
++       uso; `Html4Transitional` é o HTML 4.01 Transitional, para um programa que precisa de emitir
+
+@ 0 2 0 07dd9cdc944c2fd8113cbfd8da36cf34
++       `load[Html]`) requer um `Dom` no âmbito; a renderização com `show` sempre usa o WHATWG, e
++       um `Document[Html]` transmitido usa o DOM registado no seu `Html.Provenance`.
+
+@ 0 1 0 1125eb667843511c16254a881250bdcd
++       `import htmlDoms.whatwg` traz o `Dom` para o âmbito, e `import htmlDoms.whatwg.*` — ou
+
+@ 0 1 0 078e7e2deba235890fcd48ef404ab952
++       O `Html.Formatting` no âmbito decide se `document.stream[Text]` escreve os elementos cujo
+
+@ 0 3 0 15adf68a176b1d1f04a8985493953ca4
++       `Html.Formatting.default` é indentado, de modo que nada precisa de ser importado para isso; o
++       layout compacto é escolhido importando `compactHtmlFormatting`, que, como given com âmbito
++       léxico, tem precedência sobre o predefinido do objeto companheiro. Nenhum dos dois afeta
+
+@ 0 1 0 15999538e477ac931ece1322c6dc41e9
++       navegador mostra. O pacote mescla-se ao `formatting` do guarda-chuva, ao lado dos layouts
+
+@ 0 1 0 1f83fc66ef3ec42f07787075e92a3576
++   entry .indentedHtmlFormatting   elementos em modo de espaço em branco um por linha indentada; o mesmo que o predefinido
+
+@ 0 1 0 0d552d069b4f83c30469ba716f49c6ba
++       `textAttributive` torna um `Text` aceitável para cada atributo, de modo que
+
+@ 0 2 0 0acb95daf0c99a3401541495b55e39d4
++       `[target] => Text is Attributive to target`: o texto torna-se o valor do atributo sem
++       alteração, qualquer que seja o tipo declarado do atributo. Com ele no âmbito,
+
+@ 0 1 0 071bc3d6420e7ed304fde761295b2071
++       Uma `Attribution of name` para cada rótulo exceto `apply` (que é a chamada simples
+
+@ 0 1 0 14da920b64af022d0c3c245c66ab75eb
++       `Tactic[Parse.Error]` e lançam todo `Html.Issue`. Trazer `permissiveRecovery` ao âmbito
+
+@ 0 1 0 0c4394b802a0af5417ae2d1176b7b33c
++       O given permissivo vence mesmo quando também há uma tática no âmbito, já que os givens
+
+@ 0 3 0 0d5e628933f635670cf02b981def8a60
++       Um `Construable` vincula um tipo de média ao tipo como o qual o seu conteúdo é lido, de modo
++       que um corpo recebido com esse `Content-Type` — uma resposta HTTP, um vínculo de média do
++       OpenAPI — é descodificado deliberadamente, e não por omissão. `htmlConstruable` vincula
+
+@ 0 1 0 07ccb13b693e444d05eb1e72492341cc
++       por meio do `Dom` e do given `Html.Loadable` no âmbito.
+
+@ 0 1 0 13a2be7df6b650751b29f84dc70eed70
++       Resolve cada argumento `name = value` como um `Attribute` do tópico da tag no seu DOM,
+
+@ 0 1 0 0b0139a416fe160f19c55e9b2779d5e4
++         os seus construtores, givens e extensões. A sua página sob o pacote `honeycomb` tem a
+
+@ 0 1 0 090cb7f5c301a7721f86d0fdb92a96f9
++         As chaves da esquerda mantêm as suas posições, com os valores da direita onde ambos têm uma
+
+@ 0 1 0 013036b0dab29c770edfe624512dd20b
++ entry .Whatwg   o HTML Living Standard do WHATWG: as suas tags como um valor `Dom`, e os seus atributos como givens
+
+@ 0 1 0 07a62792ee7169c008f786756c767538
++       duas coisas que partilham um nome. O **objeto** é o vocabulário de atributos: um tipo
+
+@ 0 2 0 0575c07436f083e60d81a88768df6344
++       especificação, cada um tipado pelo seu nome, pelos elementos em que é válido e pelo
++       marcador do seu valor (`"src" is Attribute on "img" | "video" | … of Url in Whatwg`). A
+
+@ 0 1 0 0246de75fd419b071b08cae31a4aef74
++       dela as suas tags:
+
+@ 0 1 0 04b60c551f7b48e70711cbc7b15786ba
++       Cada tag é uma `Tag` cujo tipo regista o seu nome, o que ela pode conter e que ela pertence
+
+@ 0 2 0 1efb05c4d68ef7ba1209f1ca0faa65cd
++       givens de atributos ficam no objeto companheiro, de modo que estão no âmbito implícito sem
++       import: `Img(src = …)` encontra `"src" is Attribute on (? >: "img") in Whatwg`, lê o seu
+
+@ 0 2 0 1a66d11ac1bea1c315b0845f806a73e1
++       Nem todas as regras da especificação são um tipo: onde uma regra depende de mais do que o
++       aninhamento (um `<audio>` cujos filhos dependem do seu `src`, um `<button>` que não pode
+
+@ 0 1 0 080a1fc1835f0718118c9ab6bd132035
++       O alias com que cada given do objeto companheiro é tipado, de modo que um given de
+
+@ 0 1 0 138aaf6a32257a3c1b594e0d5750da01
++   entry .globalAttribute   cria o given de um atributo válido em qualquer elemento
+
+@ 0 1 0 16b7219cb9d1971e1783662ad2ac3bd7
++       qualquer elemento. Os atributos globais da especificação (`id`, `class`, `style`, `title`,
+
+@ 0 1 0 0b00967d99920325002563f85ce0a5c0
++       `attributives.textAttributive` no âmbito.
+
+@ 0 1 0 04ccd1e1565bf3581657b76d8db47fa6
++       `HDir` é o enum dos seus valores, e carrega o seu próprio `Attributive`, de modo que
+
+@ 0 1 0 1dad0bc2c784b09607a80c06312cb892
++   entry .Name   o marcador de valor de `name`: o nome de um controlo de formulário, formulário, mapa, meta ou slot
+
+@ 0 1 0 0a9ca901a04128f603cea9096b9ae97f
++       `controls`, `open`, e qualquer outro atributo cuja presença é o seu significado.
+
+@ 0 1 0 178979f85620c39f166d609ea7e40df0
++       (`<input disabled>`) e `false` omite-o.
+
+@ 0 1 0 10d6cca2444429c910d9724476642726
++   entry .SrcSet   o marcador de valor de `srcset`: origens de imagem candidatas com os seus descritores
+
+@ 0 1 0 197191d06c7240a104f9c9f1923efb3a
++       `attributives.textAttributive` está no âmbito.
+
+@ 0 3 0 0c86e6f38e68972d1650775248b1d491
++   entry .accept   `accept` em `<input>`: os tipos de ficheiro aceites, como `MimeList`
++   entry .acceptCharset   a codificação aceite pelo formulário, em `<form>`, como `Utf8`
++       O given é registado sob o nome `acceptCharset`, e não sob o `accept-charset` da
+
+@ 0 1 0 0068c3acab6deab81e4c4d093d9a5f39
++       `accept-charset` é o que o parser precisaria de ver; o dialeto HTML 4 grafa-o
+
+@ 0 1 0 0dfd95324df4f649093fc0572370143e
++   entry .accesskey   `accesskey` em qualquer elemento: rótulos de atalhos de teclado, como `AccessKeys`
+
+@ 0 1 0 1e2acdddbbc014370e940f9a15dec426
++   entry .autocapitalize   `autocapitalize` em qualquer elemento, como `Autocapitalization`
+
+@ 0 2 0 0b3d47347ea8dd591bc8cb1414ad8555
++   entry .autocorrect   `autocorrect` em qualquer elemento, como `Textual`
++   entry .autofocus   `autofocus` em qualquer elemento: um `Presence`
+
+@ 0 1 0 05477341c3ae18501301c67650e5bc74
++   entry .class   `class` em qualquer elemento: nomes de classes CSS, como `CssClassList`
+
+@ 0 1 0 06d53fe3548586050974a8949a3bfb39
++       forma `Tag.name(children)` (`Div.panel(…)`), que uma `Attribution` no âmbito permite.
+
+@ 0 1 0 07bedbdb56d527e80d70bd92e3b8ba3b
++   entry .contenteditable   `contenteditable` em qualquer elemento, como `ContentEditable`
+
+@ 0 1 0 03e3f0bc928069f5118a6549eaa77422
++   entry .dir   `dir` em qualquer elemento: a direção do texto, como `Dir`
+
+@ 0 2 0 129c8c566a8a30980315797559b3280e
++   entry .download4   `download` em `<a>` e `<area>`: o nome de ficheiro sugerido, como `Textual`
++   entry .draggable   `draggable` em qualquer elemento: `true` ou `false`, como `Truth`
+
+@ 0 1 0 11cac054552d58601bef052dc1e7dedc
++   entry .enterkeyhint   `enterkeyhint` em qualquer elemento, como `EnterKeyHint`
+
+@ 1 1 0 008f6d091b65d226018d6492ef013932
++   entry .for   `for` em `<label>`: o id do controlo rotulado, como `Id`
+
+@ 0 2 0 06d7df4403203888043e1af7ba92269a
++   entry .for2   `for` em `<output>`: os ids dos controlos que contribuem, como `Ids`
++   entry .form   `form` num controlo de formulário: o id do formulário ao qual ele pertence, como `Id`
+
+@ 0 3 0 1b1a0306f0f8f87e116e50e376b93709
++   entry .headingoffset   `headingoffset` em qualquer elemento: de 0 a 8, como `Upto8`
++   entry .headingreset   `headingreset` em qualquer elemento, como `Presence`
++       O given é registado sob o nome de atributo `headingoffset`, e não `headingreset`, de
+
+@ 0 2 0 19a6f33ec42e66731e0e495a46103a9d
++   entry .hidden   `hidden` em qualquer elemento: presente, ou `until-found`, como `Hidden`
++       O seu marcador é `Hidden`, e não `Presence`, de modo que `hidden = true` precisa de um
+
+@ 0 1 0 180928193e7b790012e4e2b8656e6833
++       `attributives.textAttributive` no âmbito, `hidden = t""` escreve o atributo sozinho.
+
+@ 1 1 0 0239450babfa3eb2003da91e4a845b96
++   entry .id   `id` em qualquer elemento, como `Id`
+
+@ 0 2 0 0bf549d0f89234940bab957d9b4c67f9
++   entry .inert   `inert` em qualquer elemento: um `Presence`
++   entry .inputmode   `inputmode` em qualquer elemento, como `InputMode`
+
+@ 0 1 0 00289d3382f5debd1341c4e83c557b4e
++   entry .is   `is` em qualquer elemento: o nome do elemento personalizado, como `CustomElementName`
+
+@ 0 5 0 050a7579a268e2fc109ce42092af4b11
++   entry .itemid   `itemid` em qualquer elemento: o identificador global de um item de microdados, como `Url`
++   entry .itemprop   `itemprop` em qualquer elemento, como `ItemProp`
++   entry .itemref   `itemref` em qualquer elemento, como `Ids`
++   entry .itemscope   `itemscope` em qualquer elemento: um `Presence`
++   entry .itemtype   `itemtype` em qualquer elemento, como `Urls`
+
+@ 0 1 0 0c514dbcb72b1c0c0e9bb034f615aa63
++   entry .label   `label` em `<optgroup>`, `<option>` e `<track>`: um rótulo visível ao utilizador, como `Textual`
+
+@ 1 1 0 0212bbddd51e3b5210b1c95edd39c887
++   entry .lang   `lang` em qualquer elemento, como `Language`
+
+@ 0 1 0 1fc48e1d9d15f9b9021c059fccfa1e6c
++   entry .nonce   `nonce` em qualquer elemento: um nonce criptográfico, como `Textual`
+
+@ 0 1 0 19d3a27093b03e0d01d1975a7999bf3a
++   entry .popover   `popover` em qualquer elemento, como `Popover`
+
+@ 0 1 0 1754b48d38200c4b1c7047d39d6dbb85
++   entry .slot   `slot` em qualquer elemento: o nome do slot na árvore shadow, como `Textual`
+
+@ 0 1 0 19723f45f2a74b4d1ff31ed24976ed7c
++   entry .spellcheck   `spellcheck` em qualquer elemento: `true` ou `false`, como `Truth`
+
+@ 0 2 0 015f926de6e15c11142051027a10e124
++   entry .style   `style` em qualquer elemento: CSS inline, como `Css`
++   entry .tabindex   `tabindex` em qualquer elemento, como `Integral`
+
+@ 0 1 0 16016fa00b1e282b008e7d2e1e3bfa25
++   entry .target2   `target` em `<base>`: o contexto de navegação predefinido, como `Target`
+
+@ 0 2 0 12956e22f8cab959111d138a7208de87
++   entry .title   `title` em qualquer elemento: texto informativo, como `Textual`
++   entry .translate   `translate` em qualquer elemento: `yes` ou `no`, como `Affirmation`
+
+@ 0 1 0 1a9c96dfbed2e8ef11dd96ee6691d3fd
++       O given é registado sob o nome de atributo `usemaptype`, e não sob o `usemap` da
+
+@ 0 1 0 06ce71277be8ba3608a0d33026fa7523
++   entry .writingsuggestions   `writingsuggestions` em qualquer elemento: `true` ou `false`, como `Truth`
+
+@ 0 1 0 118326b2b46a4f870bbd3dd29169893c
++       Cada título, cada elemento fraseado, os elementos de seccionamento e os elementos em
+
+@ 0 1 0 195eb3f4e81a0332145ea4bf9cdb5abc
++       e cada elemento incorporado e fraseado interativo, além dos elementos inline (`<abbr>`,
+
+@ 0 2 0 03e9f3841d9aa4030c983e1d2611a239
++       `<table><tbody><tr>` e que `<p>Hello`, lido como documento, ganha o seu `<html>` e o seu
++       `<body>`. É o contrato de `Dom`; o parser chama-o.
+
+@ 0 1 0 10d1aac3434388291867f5368a68d297
++       procura aqui uma tag de abertura, e `Dom#generic` lista as suas chaves.
+
+@ 0 1 0 152bd510d7bec4ad07241a6e22029de4
++       num único `Attribute` cujo conjunto de elementos é a união. O parser consulta-o para
+
+@ 0 1 0 0baf18da435b373c08d5f421a53ba767
++       Um alias preguiçoso para que `import htmlDoms.whatwg.*` traga `Html` ao âmbito como tag,
+
+@ 0 1 0 177ab69d9a21d9dd16cf4c64226d18c4
++   entry #A   `<a>`: um hiperlink; transparente, de modo que contém o que quer que o seu pai possa conter
+
+@ 0 1 0 1ff617d9565e5c621eccc590a52db197
++   entry #Address   `<address>`: informações de contacto, sobre conteúdo de fluxo, exceto títulos, seccionamento e endereços aninhados
+
+@ 0 1 0 0c9846386cd32c0f1e4ec2532b412857
++         `target`, `download`, `ping`, `rel` e `referrerpolicy`. Os seus quatro membros predefinem
+
+@ 0 1 0 1b5ffecc85fe427910c5e2ad0a6afc55
++       regra da especificação de que os seus filhos dependem de `src` estar presente não é um
+
+@ 0 1 0 110b596b590a7c8d16d79aa29787bc24
++   entry #Base   `<base>`: a URL base do documento e o destino predefinido dos links; void, em `<head>`
+
+@ 0 1 0 18c6b0d37d66baea12cc61b01d1a0aa8
++   entry #Blockquote   `<blockquote>`: uma secção citada, sobre conteúdo de fluxo; `cite` dá a sua fonte
+
+@ 0 2 0 16751f489b0f02b902732cdbef1657b0
++       Com fechamento automático e inserível: o parser fornece-o em torno do conteúdo lido como
++       documento inteiro, e fecha-o no fim da entrada.
+
+@ 0 1 0 00b72b96556029171efe54671758d9fa
++       Só espaço em branco pode aparecer entre os seus filhos (`Html.Mode.Whitespace`), e ele é
+
+@ 0 1 0 1f6189d30fe1df0b00cabd12fee75d18
++   entry #Div   `<div>`: um contentor genérico, sobre conteúdo de fluxo
+
+@ 0 1 0 0d936720295acea60892ea895c65e1c7
++       Só espaço em branco pode aparecer entre os seus filhos, e ele tem fechamento automático.
+
+@ 0 1 0 0f274c426ca7df19134f5fb54f05fd4a
++   entry #Fieldset   `<fieldset>`: um grupo de controlos de formulário: um `<legend>` opcional seguido de conteúdo de fluxo
+
+@ 0 1 0 1efe77c5da5ada941933769feb02e39f
++   entry #Footer   `<footer>`: um rodapé para a sua secção ancestral mais próxima, sobre conteúdo de fluxo
+
+@ 0 1 0 1fd378f926c3308e1c849e9d5de0c2ad
++       Só espaço em branco pode aparecer entre os seus filhos; ele tem fechamento automático e é
+
+@ 0 2 0 152d5108508edeb2151f4b42889207e7
++   entry #Header   `<header>`: conteúdo introdutório para a sua secção ancestral mais próxima, sobre conteúdo de fluxo; com fechamento automático
++   entry #Hgroup   `<hgroup>`: um título com os seus subtítulos, sobre `<p>` e de `<h1>` a `<h6>`
+
+@ 0 1 0 09faec8f3faec54607a40a5786bacdc0
++   entry #Input   `<input>`: um controlo de formulário; uma tag void com uma predefinição para cada `type`
+
+@ 0 1 0 0ccc354c0eca01c10b761818a8b312ee
++         `width`, `height`, `form`, `formaction` e os seus irmãos, `dirname`, `popovertarget` e
+
+@ 0 2 0 0b4372dc5bca2a9e0860568592c0ae28
++   entry #Kbd   `<kbd>`: entrada do utilizador, sobre conteúdo fraseado
++   entry #Label   `<label>`: a legenda de um controlo de formulário, sobre conteúdo fraseado; `for` nomeia o controlo
+
+@ 0 1 0 179bb35eb0ef650212af14876f3eb3c4
++   entry #Li   `<li>`: um item de lista, sobre conteúdo de fluxo; com fechamento automático; `value` define o seu ordinal num `<ol>`
+
+@ 0 1 0 1f10c10a704ef4aa0fd7d3987c1fd010
++       Uma tag estrangeira: os seus filhos não são elementos HTML, mas nós
+
+@ 0 1 0 15b76c58c977be2b0dae2b0667ebfe35
++         `#Input`, `#Link` e `#Track`, este objeto não fixa os seus membros de tipo `Topic`,
+
+@ 0 1 0 114bf03f5189bee30b7e6d36102dc5f1
++       O vocabulário dá-lhe a forma de `<head>`; a forma de conteúdo de fluxo da especificação,
+
+@ 0 1 0 0bfa10a812ee02f60e0285a2984eba42
++   entry #Output   `<output>`: o resultado de um cálculo, sobre conteúdo fraseado; `for` nomeia os seus inputs
+
+@ 0 1 0 1ba82876cbc2a03d083c110b672f5e53
++   entry #Q   `<q>`: uma citação inline, sobre conteúdo fraseado; `cite` dá a sua fonte
+
+@ 0 1 0 0bf3fcac175dd2e3100fba9373fa6c4a
++       `Html.Mode.Raw`: o conteúdo é lido até ao primeiro `</script>` sem descodificar entidades
+
+@ 0 3 0 0a2e243e9454d9ca07566fbd93da1e38
++   entry #Search   `<search>`: um formulário de busca ou grupo de controlos, sobre conteúdo de fluxo
++   entry #Section   `<section>`: uma secção genérica, sobre conteúdo de fluxo
++   entry #Select   `<select>`: um controlo suspenso, sobre `<option>`, `<optgroup>`, `<hr>`, `<button>` e `<noscript>`
+
+@ 0 1 0 1aabdee1bcb5ff00014c329411a0d0d8
++   entry #Source   `<source>`: uma origem de média ou de imagem; void
+
+@ 0 1 0 160768e538ed64b612be78b54cbc5110
++   entry #Span   `<span>`: um contentor fraseado genérico
+
+@ 0 2 0 16187e04f23df3030b2fa92d720ae0e0
++       `Html.Mode.Raw`: `Style(".a { color: red }")` escreve o seu texto tal como está, sem
++       codificar entidades, e o parser não descodifica nenhuma. Recebe `media` e `blocking`.
+
+@ 0 1 0 1dcf6919754b2b4d14101d0b72d87b0f
++       Uma tag estrangeira: os seus filhos são nós `Html.Element.foreign`, construídos pelo parser
+
+@ 0 1 0 1e5ae6d326cd55161e5018ec1a210e21
++       aceite. Recebe `width` e `height`.
+
+@ 0 2 0 0ba09a1f7e84db6915166fdb4db425cc
++   entry #Template   `<template>`: um fragmento inerte, sobre conteúdo de fluxo e de metadados e cada filho in situ
++       Como o seu conteúdo nunca é renderizado no lugar, ele admite o que de outro modo só é
+
+@ 0 3 0 1199066f9edd01761e8600d395063ccd
++       os seus irmãos `shadowroot…`.
++   entry #Textarea   `<textarea>`: um controlo de texto de várias linhas, sobre texto
++       `Html.Mode.Rcdata`: as entidades no seu conteúdo são descodificadas, mas nenhuma tag é
+
+@ 0 1 0 1d6753a1b46489770230c09c459519f7
++ entry .Html4Transitional   o dialeto HTML 4.01 Transitional: as suas tags como um `Dom` e os seus atributos como givens
+
+@ 0 1 0 0f03c82bd744457501f9d86bb5de00da
++       A segunda descrição de HTML que o honeycomb traz, para documentos que precisam de ser
+
+@ 0 1 0 0a3337da0c96cf2b1555f52f5597bcd4
++   entry .globalAttribute   cria o given para um atributo válido em qualquer elemento deste dialeto
+
+@ 0 6 0 0ca1e66736d264110a6d880678dc3e9c
++   entry .Align   o marcador de valor de `align`: `left`, `center`, `right` ou `justify`; qualquer texto é aceite
++   entry .Charset   o marcador de valor de `charset` e `accept-charset`: o nome de uma codificação de caracteres; qualquer texto é aceite
++   entry .Clear   o marcador de valor do `clear` de um `<br>`: `left`, `right`, `all` ou `none`; qualquer texto é aceite
++   entry .Frame   o marcador de valor do `frame` de uma `<table>`: quais lados da borda desenhar; qualquer texto é aceite
++   entry .Rules   o marcador de valor do `rules` de uma `<table>`: quais bordas internas desenhar; qualquer texto é aceite
++   entry .Scope   o marcador de valor do `scope` de uma célula: `row`, `col`, `rowgroup` ou `colgroup`; qualquer texto é aceite
+
+@ 0 20 0 1c99da2d65ff875d1a1e2d127d6e5b4c
++   entry .Size   o marcador de valor do `size` de um `<font>`, `<basefont>` ou `<hr>`; qualquer texto é aceite
++   entry .Valign   o marcador de valor de `valign`: `top`, `middle`, `bottom` ou `baseline`; qualquer texto é aceite
++   entry .Valuetype   o marcador de valor do `valuetype` de um `<param>`: `data`, `ref` ou `object`; qualquer texto é aceite
++   entry .Wrap   o marcador de valor do `wrap` de uma `<textarea>`; qualquer texto é aceite
++   entry .id   `id` em qualquer elemento, como `Id`
++   entry .class   `class` em qualquer elemento, como `CssClassList`
++   entry .style   `style` em qualquer elemento, como `Css`
++   entry .title   `title` em qualquer elemento, como `Textual`
++   entry .lang   `lang` em qualquer elemento, como `Language`
++   entry .dir   `dir` em qualquer elemento, como `Dir`
++   entry .onclick   `onclick` em qualquer elemento, como `Script`
++   entry .ondblclick   `ondblclick` em qualquer elemento, como `Script`
++   entry .onmousedown   `onmousedown` em qualquer elemento, como `Script`
++   entry .onmouseup   `onmouseup` em qualquer elemento, como `Script`
++   entry .onmouseover   `onmouseover` em qualquer elemento, como `Script`
++   entry .onmousemove   `onmousemove` em qualquer elemento, como `Script`
++   entry .onmouseout   `onmouseout` em qualquer elemento, como `Script`
++   entry .onkeypress   `onkeypress` em qualquer elemento, como `Script`
++   entry .onkeydown   `onkeydown` em qualquer elemento, como `Script`
++   entry .onkeyup   `onkeyup` em qualquer elemento, como `Script`
+
+@ 1 1 0 0397fefe5157bd4512bab6d20a74baea
++   entry .for   `for` em `<label>`: o id do controlo rotulado, como `Id`
+
+@ 0 1 0 0a2f8187e49d71181a1be3a18e23ddfe
++   entry .code   `code` em `<applet>`: o ficheiro de classe do applet, como `Textual`
+
+@ 0 2 0 0f48738e13858fb31df41a72408989b7
++   entry .char   `char` em `<col>`, `<colgroup>`, `<tbody>`, `<td>`, `<tfoot>`, `<th>`, `<thead>` e `<tr>`: o carácter de alinhamento, como `Textual`
++   entry .charoff   `charoff` nos mesmos elementos que `char`: o deslocamento até ao carácter de alinhamento, como `Textual`
+
+@ 0 1 0 15df128656d3d9f80cd3e2382d1f63e1
++   entry .align   `align` em legendas, colunas, títulos, `<div>`, `<p>`, `<hr>`, `<img>`, `<table>` e as suas partes, e outros, como `Align`
+
+@ 0 2 0 01f9799c9ab2139a11ff01210ec092d3
++   entry #FormCtrl   os controlos de formulário do HTML 4: `<input>`, `<select>`, `<textarea>`, `<label>` e `<button>`
++   entry #Inline   a categoria de conteúdo inline: elementos de frase, de estilo de fonte, especiais e de controlo de formulário, e texto
+
+@ 0 1 0 04f7f84a98ec465610b59792cfb6e20b
++       âmbito como tag: `Html(Head(Title("x")), Body(P("y")))`.
+
+@ 0 2 0 14e5bcff080f93c1134466132a464cc8
++   entry #Acronym   `<acronym>`: um acrónimo, sobre conteúdo inline; não está no Living Standard
++   entry #Address   `<address>`: informações de contacto, sobre conteúdo inline e `<p>`
+
+@ 0 1 0 072803c19736f9720ca7ed8d8d07915f
++   entry #Center   `<center>`: conteúdo de fluxo centrado; obsoleto no HTML 4, ausente do Living Standard
+
+@ 0 1 0 0a6e6e90175456981da8b208eaa90082
++   entry #Dd   `<dd>`: uma definição num `<dl>`, sobre conteúdo de fluxo; com fechamento automático
+
+@ 0 1 0 060db294089fdfdf1d3248463e827f13
++   entry #Div   `<div>`: um contentor de bloco genérico, sobre conteúdo de fluxo; `align` é permitido
+
+@ 0 1 0 19b942a07fbb48a61fdc3236ebf4623d
++   entry #Dt   `<dt>`: um termo num `<dl>`, sobre conteúdo inline; com fechamento automático
+
+@ 0 1 0 118befd92557f08f0ef43f2179cf3996
++   entry #Fieldset   `<fieldset>`: um grupo de controlos: um `<legend>` opcional seguido de conteúdo de fluxo
+
+@ 0 1 0 1d7c58b328e924841542333d5f92ea4a
++       Um contentor neste dialeto, ao contrário de `Whatwg#Iframe`. Recebe `src`, `name`,
+
+@ 0 1 0 13f2d4469b46930a1d6f0a7cd41183c7
++   entry #Input   `<input>`: um controlo de formulário; uma tag void com uma predefinição para cada `type` do HTML 4
+
+@ 0 1 0 09e39abe8482e065032b45dce5c91a99
++   entry #Label   `<label>`: a legenda de um controlo, sobre conteúdo inline
+
+@ 0 1 0 02ce5ffc95614120065abcf2e8380987
++   entry #Option   `<option>`: uma escolha num `<select>`, sobre texto; com fechamento automático
+
+@ 0 1 0 1c1e5dabd61e94fc128550cb24ad1969
++       `Html.Mode.Raw`: lido até `</script>` sem descodificação de entidades. Recebe `src`,
+
+@ 0 1 0 085acd39f5258d580e7f0890c6288672
++   entry #Select   `<select>`: um controlo de menu, sobre `<option>` e `<optgroup>`; espaço em branco entre eles
+
+@ 0 1 0 02417aa3c1b6939f0afdcd4d99437fd9
++   entry #Span   `<span>`: um contentor inline genérico
+
+@ 0 1 0 196b796b226c051e146fa193973ae554
++   entry #Textarea   `<textarea>`: um controlo de texto de várias linhas, sobre texto (`Html.Mode.Rcdata`)
+
+@ 0 1 0 0991e0e81348e6e90c2533e37abb5258
++       `class` (ou `id`) é `name`, desde que haja um `Attribution of "panel"` no âmbito:
+
+@ 0 1 0 177021f6e44112e912e292ddcc89c9cc
++   entry .focusable   como uma tag é nomeada num diagnóstico: pelo nome da tag
+
+@ 0 1 0 0acd4f6a249f78a316ee14994ab82eb5
++       panopticon) endereça cada filho direto cujo rótulo é o da tag, de modo que uma
+
+@ 0 1 0 00902297e9ed4d7009fddf5d214498b6
++       devolve-se a si mesma.
+
+@ 0 2 0 0b841d1f74ff538012fddede83db3d1d
++       que cada elemento criado a partir da tag carrega, e é assim que `Input.Email` é um
++       `<input>` com `type="email"` fixo; `boundary` marca-a como fronteira para elementos de
+
+@ 0 1 0 1510a440e8b6edea0a87e109570db58c
++   entry .container   uma tag contentor de um rótulo dado sobre uma união de rótulos de filhos
+
+@ 0 2 0 01f6f9c50178f8e113848ce55fd6c578
++       *envolvente*, e não contra o seu próprio, que é o que torna `A` utilizável tanto num
++       `<p>` quanto num `<div>`. O tipo dos filhos nomeia extras que a própria tag admite
+
+@ 0 1 0 1be64df9a160f2ac00a7d0737363fa15
++         A classe de cada tag comum: um `Container of label over children in dom`, cujo
+
+@ 0 1 0 0ddc94c9973542c7170b5dfaef34a7e2
++         fornecidos filhos numa segunda lista de argumentos, `Div(id = t"x")(P("y"))`.
+
+@ 0 1 0 02247ae4d18fcd820526cf3396d25479
++         é verificado pelo `Attribution of (? >: name)` no âmbito: `Attribution.empty` cobre a
+
+@ 0 2 0 18059f4cc3718be0078585d9f049c76a
++         qualquer união de rótulos e regista essa união como o `Topic` do elemento, de modo que
++         o elemento envolvente então verifica-os como se fossem seus.
+
+@ 0 1 0 08ccf070e79a461905452b643abdec53
++         `Whatwg.Area` e `Whatwg.Track` estendem-na diretamente para carregar as suas variantes
+
+@ 0 1 0 0ac54b5b4b3eeddc150c8e0d3ff28b72
++       `<li>`, `<p>`, `<dt>`, `<dd>`, `<option>`, `<tr>`, `<td>`, `<th>`, as secções de
+
+@ 0 2 0 073e458a957406ef1081fc891e4449a6
++       `Raw` (`<script>`, `<style>`) lê até à tag de fechamento sem descodificar; `Rcdata`
++       (`<textarea>`, `<title>`) descodifica entidades, mas não tags; `Whitespace` (listas,
+
+@ 0 1 0 1ea47e7cf241ac6209eecf1150ac0fa6
++   entry #presets   os atributos que cada elemento criado a partir desta tag carrega
+
+@ 0 1 0 1796e42307bad76e0636654fcaeef923
++       O ponto de entrada `Dynamic` por trás de cada aplicação com argumentos nomeados. Para o
+
+@ 0 1 0 03e24d85bb90e7001fa3811cf9c7a7f8
++       `Attribution` no âmbito atribui. Cada par é entregue a `#element`, cuja macro resolve o
+
+@ 0 1 0 0dcf0739473ccd0b0a68ace557f93085
++       `Attribute(label, elements, global)` é aquilo de que cada given de atributo de
+
+@ 0 2 0 06da109008716e840471873be76f2641
++   entry #global   se o atributo é válido em qualquer elemento
++   entry #targets   se o atributo é válido num elemento nomeado
+
+@ 0 1 0 0e67612f7333682501e16e41152e68b8
++ entry .Attribution   evidência de que um nome usado como método numa tag é uma classe ou um id válido
+
+@ 0 1 0 018103547bf19c750375246dd4616df4
++       `Div.panel(…)` só é permitido se houver no âmbito um `Attribution of "panel"` (ou de uma
+
+@ 0 1 0 04ecde8c3fff3b5502812feebee1ea1c
++       com um `attribute` vazio, é o que faz essa forma não acrescentar nada. No âmbito
+
+@ 0 1 0 0d8263df326141300ed536b44ea49a25
++       O companheiro contém os givens para os pares padrão, todos no âmbito implícito:
+
+@ 0 1 0 1d0b7d42031af99611975b9b5744be47
++       conjunto está a ser preenchido.
+
+@ 0 1 0 1b67ed8d403ef12e17c25135ccf2af8f
++   entry .classList   uma `ClassList` como atributo `Whatwg.CssClassList`, unida por espaços; vazia, omite-o
+
+@ 0 1 0 1df9e03cfa6f8b9d1f612ba6ad876452
++       simples não é uma; `attributives.textAttributive` ou o `urlText` do graffiti admitem-no.
+
+@ 0 2 0 1014b031977226181604f06d24d5e115
++   entry .cssClassList   uma `List[Name[CssClass]]` como atributo `Whatwg.CssClassList`, unida por espaços; vazia, omite-o
++   entry .domIds   uma `List[Name[DomId]]` como atributo `Whatwg.Ids`, unida por espaços; vazia, omite-o
+
+@ 0 1 0 089615e6ad83d01c13959f55ae7f385a
++       código compila: cada literal do argumento de tipo precisa de ser um identificador CSS, de
+
+@ 0 1 0 155e73bedf4eb99f0ec368b8d136dbc6
++       Uma macro: o argumento de tipo precisa de ser um literal de string ou uma união deles, ou a
+
+@ 0 1 0 11ceb9af6c20d009156b411726125cf9
++       Dado para cada tipo refinado `ClassList of …`, de modo que um driver de navegador possa
+
+@ 0 1 0 1223986399ae3a6508f6225426828125
++       cada uma admite, quais entidades nomeadas são descodificadas, que doctype um documento
+
+@ 0 1 0 0dc9e0759dfc99ef18abe5ae4a3421e4
++       `Document[Html]` regista o dom sob o qual foi lido na sua `Html.Provenance`.
+
+@ 0 1 0 00502d39281946f717c7ecba8f2de28f
++   entry #entities   as referências de carácter nomeadas, do nome ao texto de substituição
+
+@ 0 1 0 0cb0219306d5de9a0c839b0ccb6c1381
++       âmbito.
+
+@ 0 1 0 0d7d29bb9fb940c71047fe56d3f986de
++       passado como `.show` com `attributives.textAttributive` no âmbito.

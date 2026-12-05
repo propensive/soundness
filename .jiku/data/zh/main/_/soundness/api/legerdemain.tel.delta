@@ -1,0 +1,56 @@
+jiku 2 language
+
+@ 0 5 0 13046717bd2fac211ac0fb7f32d30cc5
++     _Legerdemain_ 将 HTML 表单视为数据类型的用户界面。
++     case class 给出一个表单——每个字段一个带标注的部件，由字段的类型选择，嵌套的 case class 成为嵌套的字段组——而一次提交，即由键值对组成的 `Query`，会解码回该 case class，任何失败都会指向导致它的字段。
++     类型是这两半的唯一事实来源，因此表单不会与它所收集的数据脱节。
+
+@ 0 4 0 0a1094270caa6c26106c1ffdf4dddf80
++     每个字段的标注取自其名称，在大写字母处拆分并首字母大写（`firstName` 变为 _First name_），嵌套的 case class 成为一个 `<fieldset>`，以该字段的标注作为标题。
++     字段的部件以其点分路径 `speaker.name` 命名，这就是它被提交时所用的键。
+
+@ 0 7 0 0e3b57223ad3bd4c1abf9aea3d752758
++   entry .postFormulation   一个朴素、无样式的表单，提交回它自己的 URL
++       表单是一个 `<form action="." method="post">`，包含各行以及一个标注为 `submit` 文本的提交按钮；若为 `Unset`，则标注为 _Submit_。
++       每一行是一个 `<div>`，包含一个带有字段验证消息（如果有）的 `<p class="alert">`、一个包裹标题和部件的 `<label>`，以及一个 `<span class="required">*</span>`，因此样式表可以为提示和标记设置样式。
++       目前每一行都会显示该标记，无论字段是否必填。
+
+@ 0 1 0 01ac58c56ed683560e861eaa5409b21b
++ entry .Formulation   表单及其每个带标注的行在 HTML 中如何框定
+
+@ 0 2 0 19006d0bc39a579111b931bd736ba879
++   entry #form      包裹表单的各行及其提交按钮，按钮标注为给定文本或默认值
++   entry #element   用标题、验证消息以及是否必填来框定一个部件
+
+@ 0 8 0 1560f075e78b02001747968495ac086f
++   entry .elicitable   单个字段的行：它的 `Elicitable` 部件，经渲染并与其消息一同框定
++       用字段的点分名称、标题和已提交的值为该值构造部件，渲染它，并用该表述方式的 `element` 框定它。
++   entry .conjunction   派生 case class 的各行：由每个字段的行组成的字段组
++       `Formulaic` 用于积类型的派生。
++       每个字段的标题是其名称在大写字母处拆分并首字母大写的结果，其指针在父级指针的基础上加上字段名。
++   entry #fields   某个值的表单行，给定其指针、标题、已提交的查询、验证和表述方式
+
+@ 0 10 0 1c75bf19ab7b624b096cb39866c9adea
++   entry .boolean      用 `Checkbox` 编辑 `Boolean`，为真时输入为 `on`，为假时为空
++   entry .enumerable   用由其值名称组成的 `Combobox` 编辑 `Enumerable` 类型
++       每个值按 `Enumerable` 所给的名称输入，组合框的列表提供所有名称。
++   entry .reference    用由所有此类实体组成的 `Dropdown` 编辑指向已存储实体的 `Reference`
++       要求实体是 `Listable`、`Showable` 和 `Referenceable` 的，且其引用的操作数是 `Encodable in Text` 的：每个已存储实体都会被枚举，每个选项以其编码后的引用为键，以实体的 `show` 为标注。
++   entry #input    该类型的值被输入或提交时的文本
++   entry #widget   字段的部件，由其名称、标题和当前文本构造
+
+@ 0 1 0 0e253dcacc73e3ab123560f8b984bd37
++ entry .Dropdown   从固定的带标注选项列表中进行选择，已存储引用的部件
+
+@ 0 7 0 1c95cd8ed0eff248019db1bb79fd24eb
++       渲染为每个选项一个 `<label>`，包裹一个 `<input type="radio">`。
++       没有标准的 `Elicitable` 会产生它；应通过单选按钮选择的类型，需要一个 `Operand` 为 `RadioGroup` 的 `Elicitable` given。
++   entry .renderable   将单选按钮组渲染为每个选项一个带标注的单选按钮
++   entry #name      组中每个按钮被提交时所用的名称
++   entry #options   各个选项，每个都有一个键、一个提交的值和一个标注
++   entry #value     当前选中的值
+
+@ 0 5 0 0c6d5cf29da165a30864a361a479b4f3
++       `"name" is Parametric to Result` 声明查询参数 `name` 持有 `Result` 类型的值。
++       它是 `Query` 的动态访问器——`query.name`、`query.name = value` 和 `Query.make(name = value)`——所需的证据，因此参数以固定的类型读写，并在代码编译时检查。
++       它不携带任何行为，因此 given 写作一个擦除的占位符：

@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 19 0 0a7a5b8043edd4f4133e031f0cd3abf8
++         错误 `↯/s.78.1`：_could not read the diff at line `lineNo`: `line`_。
++         由 `Diff.aggregable`（`read[Diff[Text]]`）在命令行的范围不是数字，或该行根本不是命令时抛出。
++         格式错误的范围会中止读取；无法识别的命令行会被抛出然后跳过，因此在能够恢复的战术下，差异的其余部分仍会被读取。
++     entry #lineNo   无法读取的行的行号，从 1 开始计数
++     entry #line     无法读取的行的文本
++   entry #edits     各编辑，按应用顺序排列
++   entry #size      插入和删除的数量，不计未变元素
++       当且仅当两个序列相等时为零。
++   entry #flip      反转的差异，将右序列变回左序列
++       每个 `Ins` 变为 `Del`，每个 `Del` 变为 `Ins`，每个 `Par` 的两个位置互换。
++       元素类型变为 `Optional[element]`，因为反转后的插入是一个值存在但类型为可选的删除。
++   entry #map       对每个编辑的元素应用一个函数
++       位置保持不变；不带值的编辑仍不带值。
++       结果是普通的 `Diff`，而不是 `Retained` 的：如果每个编辑仍携带其值，用 `retained` 重新标记它。
++   entry #patch     将差异应用于原始序列，得到目标序列

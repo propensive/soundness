@@ -1,0 +1,614 @@
+jiku 2 language
+
+@ 0 20 0 18d30592fa1fa25f13ca6483be77cd75
++     - `ultimatum.core`: el modelo de disposición (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`,
++       `Tui.Arrangement`, `Tui.Frame`, `Tui.Placement`, `Tui.Region`), el DSL (`panel`, `editor`,
++       `menu`, `scrolling`, `stack`, `strip`, `grid`, `border`), los controladores (`conduct`,
++       `layout`, `paint`, `Form`), las superficies (`Extent`, `FlowExtent`, `Tui.Block`,
++       `Tui.Screen`), los fixtures (`Fixture`, `Focus`, `EditorField`, `MenuField`,
++       `ScrollFixture`), el reloj de animación `Tui.Tick`, y las políticas de representación en
++       línea `Tui.Block.Anchoring`, `Tui.Block.Growth` y `Tui.Block.Shrink` con sus paquetes de
++       elección.
++     - y, también en `ultimatum.core`, los medidores (spinners, barras de progreso, niveles,
++       sparklines, contadores, temporizadores e indicadores de pasos), elegidos por el _tipo_ del
++       estado que muestran (`Tui.Fraction`, `Tui.Reckoning`, `Tui.Standing`, `Duration`,
++       `Tui.Countdown`, `Tui.Transfer`, `Tui.Meter`, `Sequence[Double]`, `Sequence[Tui.Step]`,
++       cualquiera de ellos `Tui.Captioned` u `Optional`), guardados en una celda `Tui.Reading` y
++       mostrados con `gauge` en una disposición, con `whilst` en el cursor durante un bloque, o con
++       `gaugeLine`/`gaugeRows` como una trama de texto. El diseño lo selecciona el given
++       `Gaugeable` que esté en el ámbito, los colores un `GaugePalette` y el repertorio de
++       caracteres `Gauging`, cada uno una importación independiente; depende de `aviation` y de
++       `quantitative` para las duraciones y las cantidades de bytes, y por eso es un componente
++       aparte.
++     - `ultimatum.tables`: `TableFixture` y `tabular`, una `Tabulation` de escritoire como panel en
++       vivo que vuelve a disponer sus columnas a cada anchura; aparte para que `escritoire` no se
++       imponga a todo usuario del núcleo.
+
+@ 0 9 0 15a4614b951e441b1813200a6fc317e4
++     Los paquetes de elección se importan por nombre, porque `import ultimatum.*` (o
++     `import soundness.*`) no importa givens: `inlineAnchoring`, `inlineGrowth` e `inlineShrink`
++     seleccionan cómo se comporta un bloque en línea al cambiar de tamaño (cada uno tiene un valor
++     por defecto en el objeto compañero de su enumeración, así que no hace falta importar nada);
++     `spinners`, `bars`, `meters`, `sparklines`, `counters`, `standings`, `processions`, `timers`,
++     `captions`, `gaugeGlyphs`, `informationPrefixes` y `palettes` seleccionan el diseño de un
++     medidor, la colocación de su leyenda, los glifos, los prefijos de bytes y los colores. Un
++     medidor necesita además un `Text is Measurable` (`textMetrics.uniformMetric` o
++     `textMetrics.eastAsianScriptsMetric`) en el ámbito, porque un diseño se dispone según la
++     anchura de lo que dibuja.
+
+@ 0 7 0 193ef380e37ec51d119de22661558552
++ entry .panel   un panel hoja cuyo contenido se dibuja en su rectángulo resuelto
++     `panel(fraction, minWidth, maxWidth, minHeight, maxHeight)(content)` es la pieza básica: un
++     `Tui.Pane.Leaf` cuyo `content` se ejecuta una vez resuelta la disposición y conocido el
++     rectángulo del panel, con el `Extent` de ese rectángulo en el contexto. El `Extent` es un
++     `Board` (`move`, `put`, `clear`) y un `Stdio`, así que `Out.print` dentro del cuerpo escribe
++     en el panel; el texto se ajusta a la anchura del panel y se desplaza cuando desborda el alto,
++     como un pequeño terminal, y nunca invade a un vecino.
+
+@ 0 35 0 127b979e88d46dc719ba895ce1672c06
++     entry .apply   una raíz sobre un terminal, leído en vivo, o una raíz de tamaño fijo sobre un `Stdio`
++         `Block(terminal)` toma del contexto las tres políticas en línea y el `Stdio`,
++         `knownColumns` y `knownRows` del terminal, que vuelve a leer en cada trama; su resultado
++         captura el terminal. `Block(width, height)` toma del contexto un `Stdio` y las políticas y
++         es una raíz nueva de tamaño fijo.
++     entry #anchor   guarda la respuesta del terminal a la consulta del cursor tras el cambio de tamaño, para la siguiente presentación redimensionada
++         `anchor(row, column)` registra dónde dejó el terminal el cursor aparcado tras volver a
++         ajustar la pantalla en un cambio de tamaño (coordenadas de pantalla empezando por uno). La
++         siguiente presentación después de `invalidate` lo usa para calcular dónde empieza ahora el
++         residuo del bloque antiguo (modelando tanto un terminal que reajusta, que vuelve a partir
++         cada línea, como uno que trunca, que recorta en el sitio, y fiándose del modelo que prediga
++         la columna de la respuesta), borra a partir de ahí y vuelve a acoplarse, de modo que el
++         historial de desplazamiento que hay encima del bloque sobrevive. Una respuesta que no
++         coincide con ningún modelo, o la falta de respuesta, recurre al borrado completo de la
++         política. Esa presentación consume el ancla, se use o no. `Form` se encarga de esta
++         fontanería por sí mismo.
++     entry #width   la anchura en vivo, del terminal, que se vuelve a leer en cada trama
++     entry #reframe   redimensiona la cuadrícula al alto medido del bloque, limitado a las filas del terminal
++         `reframe(width, height)` vuelve a reservar la cuadrícula y la deja en blanco antes de
++         componer cada trama; el controlador lo llama con el alto que mide el contenido.
++     entry #cursor   registra si el cursor del hardware debe estar visible, lo que aplica `flush`
++     entry #reset   olvida todo lo registrado sobre lo que hay en pantalla, de modo que la siguiente trama es una primera trama
++         Después de que quien llama haya borrado la pantalla por sí mismo, esto hace que la
++         siguiente presentación se represente en la posición actual del cursor como si no se
++         hubiera dibujado nada, en lugar de hacerlo respecto a un bloque anterior o acoplada a él.
++     entry #showCaret   registra la celda del caret dentro del bloque; `flush` coloca allí el cursor del hardware
++     entry #flush   presenta la cuadrícula en una sola escritura: una diferencia donde la geometría no ha cambiado, y si no un redibujado completo
++         Con `Anchoring.Flow` el bloque se dibuja respecto al cursor; con cualquier otro anclaje se
++         direcciona de forma absoluta. El redibujado completo se acopla, crece, encoge y borra según
++         digan las políticas, recorta cada fila a su contenido (el borrado del terminal ha limpiado
++         el resto) para que el reajuste de un cambio de tamaño sea predecible, restablece el estilo
++         tras cualquier fila que haya emitido color para que nada se desborde, y aparca el cursor en
++         la celda del caret, oculto o no, para que un cambio de tamaño posterior pueda preguntar
++         adónde fue el bloque.
++     entry #finish   deja el cursor en una línea nueva debajo del bloque y lo vuelve a mostrar
++         Se llama cuando termina el formulario, para que la salida siguiente continúe tras el bloque
++         representado, como un prompt ya enviado. Con `Anchoring.Fullscreen` también sale del búfer
++         de pantalla alternativa, y restaura lo que había antes.
+
+@ 0 1 0 0fba1b198742c70b09c24fca545ae3e6
++   entry .Bar   cómo se dibuja una proporción: una barra que se llena, un marcador que se desplaza, una serie de puntos, o una cifra a secas
+
+@ 0 7 0 1c2b29d24ba0120b1643590f6fd7ac11
++         `Bar` es el motor que hay detrás de cada diseño de `bars`, indexado por `Fraction`. Sus
++         cuatro casos cubren el catálogo: `Filled(glyphs, columns, gradient)` es una barra que se
++         llena desde la izquierda con un juego `Bar.Glyphs`, `Marker(track, marker, columns)` una
++         cabeza que se desplaza por un riel sin nada lleno detrás, `Segmented(pip, hollow, gap, pips)`
++         una serie de puntos discretos, y `Numeric` solo el porcentaje. Cada uno se convierte en un
++         `Fraction is Gaugeable` mediante `#gaugeable`, que es como se declaran los givens de
++         `bars`, así que una barra propia es una sola expresión:
+
+@ 0 33 0 060e9058bfd1ae2c04559ea5d04783cf
++           `Bar.Glyphs(full, partials, empty, leftCap, rightCap, tip)`. `partials` son las anchuras
++           intermedias de la celda de frontera, en orden ascendente y sin incluir `full`:
++           proporcionarlas es lo que hace que una barra avance una fracción de celda en lugar de una
++           celda entera (`bars.smoothBar` usa los siete bloques de anchura en octavos `▏▎▍▌▋▊▉`), y
++           un `partials` vacío da una barra que avanza celda a celda. Un `empty` de espacio muestra
++           la pista como color de fondo; cualquier otro glifo se dibuja en el color de la pista. Una
++           `tip` es una idea distinta de un parcial: sustituye la última celda llena en cada valor
++           intermedio, el clásico `[===>    ]`, y se dibuja en el `leadingEdge` de la paleta,
++           mientras que un parcial toma el color del relleno.
++       entry #full   el glifo de una celda llena
++       entry #partials   las anchuras intermedias de la celda de frontera, en orden ascendente; vacío para una barra que avanza celda a celda
++       entry #empty   el glifo de una celda sin llenar; un espacio muestra la pista como fondo
++       entry #leftCap   el glifo anterior a la barra, si lo hay; se omite por debajo de ocho celdas
++       entry #rightCap   el glifo posterior a la barra, si lo hay; se omite por debajo de ocho celdas
++       entry #tip   un glifo que marca hasta dónde ha llegado el relleno, presente en cada valor intermedio
++     entry .defaultColumns   la anchura que prefiere toda barra: 40 celdas
++         Lo que una barra `Filled` o `Marker` declara como sus `columns`; la disposición puede dar
++         más a una barra elástica.
++     entry #columnCount   la anchura que prefiere esta barra
++         Las `columns` de una `Filled` o una `Marker`; `pips` más los huecos entre ellos para una
++         `Segmented`; cuatro celdas para `Numeric`.
++     entry #gaugeable   esta barra como un `Fraction is Gaugeable`, con el `Gauging` que esté en el ámbito
++         El diseño es elástico, de una fila, con una anchura mínima de una celda y una anchura
++         preferida de `columnCount`; su representación en ausencia es `#sweep`. Cada given de
++         `bars` es uno de estos.
++     entry #sweep   la representación indeterminada: una ventana iluminada que recorre la pista de un lado a otro
++         La ventana mide una quinta parte de la anchura, y su posición es una onda triangular sobre
++         el índice del tic, de modo que regresa en lugar de saltar de vuelta al principio.
++         `Gaugeable.optional` la dibuja para un `Optional[Fraction]` que es `Unset`.
++     entry #draw   una fila de esta barra para una fracción, exactamente a una anchura
++         La representación pura, con la degradación a porcentaje y a sombra aplicada:
++         `bars.smoothBar` en `Fraction(0.42)` dibuja `42%` en tres celdas y `█` en una.
++   entry .CaptionLayout   dónde se sitúa una leyenda respecto al medidor que rotula, y qué cede cuando no caben ambos
+
+@ 0 7 0 1a4e94d97176abe91774904e9d79f8c2
++     entry .gaugeable   deriva `Captioned[T] is Gaugeable` del `T is Gaugeable` y del `CaptionLayout` que estén en el ámbito
++         En el ámbito implícito: el medidor se dibuja a la anchura que le deja
++         `CaptionLayout#gaugeWidth`, de modo que una barra estrecha con leyenda elide su rótulo y
++         degrada su barra a la vez (`Captioned(Fraction(0.5), t"copying")` a ocho celdas es
++         `50% cop…`).
++     entry #status   el estado que se rotula
++     entry #caption   el rótulo
++   entry .Checklist   cómo se dibuja una serie de pasos: `Rows`, `Breadcrumb`, `Beads`, `Numbered` o `Ribbon`
+
+@ 0 9 0 016c490ee862b85c1e6e910e3380ff7c
++         El motor que hay detrás de los givens de `processions`, indexado por `Sequence[Step]`.
++         `Rows` es una fila por paso, cada una marcada por su situación, con el marcador del paso
++         en curso animado (`✓ resolve` / `⠋ compile` / `· publish`); el resto caben en una fila:
++         `Breadcrumb` une los nombres de los pasos con `›`, `Beads` es una cadena de una cuenta por
++         paso unidas por una línea (`●━◐━○`, fija en `2n - 1` celdas), `Numbered` es el nombre del
++         paso en curso con una posición `[2/3]`, y `Ribbon` es un powerline de segmentos de color,
++         que necesita una fuente parcheada y por eso nunca es el valor por defecto. Como los diseños
++         difieren en alto, `Sequence[Step]` no tiene diseño por defecto: la elección decide cuánto
++         de la disposición ocupa el medidor.
+
+@ 0 2 0 1320ffb17c7799a01fc7d9995699ff68
++         Toda representación tiene una forma ASCII (`+`, `x`, `!`, `-`, `.` y `-\|/` para el
++         marcador) con `gaugeGlyphs.asciiGlyphs`, y el color de cada paso viene de
+
+@ 0 9 0 08d2159103dcc57a152d7c4bb049048b
++         El motor que hay detrás de los givens de `meters`, indexado por `Meter`. Un nivel no es un
++         progreso (puede bajar además de subir), así que estos diseños marcan la escala y colorean
++         la lectura según dónde se sitúa en ella, mediante `GaugePalette#severity`. `Battery` son
++         celdas con remates y un borne final, que se enrojecen a medida que se *vacía*;
++         `Thermometer` una columna de cinco filas que se lee desde abajo con un bulbo debajo;
++         `Needle` una marca que se desplaza por una escala marcada, sin nada lleno detrás; `Bullet`
++         una medida sobre una pista cualitativa cuyas bandas sombreadas indican qué cuenta como
++         bajo, aceptable y alto; `Column` una sola celda cuya altura de bloque es la lectura; y
++         `Ascii` la forma `[####----]`. Difieren en alto además de en anchura, y por eso `Meter` no
++         tiene diseño por defecto.
+
+@ 0 20 0 116e46bc90176c4d13c1468926397bca
++         Es la idea de negociación de columnas de una tabla (un mínimo declarado, una parte
++         descartable, un resto flexible) sin búsqueda: las partes de un medidor tienen anchuras
++         exactas y nunca se reajustan, así que una sola pasada voraz es exacta, y por debajo de
++         todos los mínimos el resultado son espacios.
++     entry .fixed   una parte cuya anchura la fija su propio contenido, con una prioridad de descarte
++         `Facet.fixed(shed, content)` mide el contenido con el `Gauging` que esté en el ámbito. El
++         `shed` más alto se descarta primero.
++     entry .flexible   la única parte que absorbe la anchura que quede, y que nunca se descarta
++         `Facet.flexible(minWidth)(render)`: a `render` se le entrega el mínimo más el sobrante.
++         Como mucho una faceta de una fila debería ser flexible; nunca se descarta, porque no vale
++         la pena dibujar una fila que ha descartado su medidor.
++     entry .solve   dispone las facetas exactamente en una anchura, descartando partes en orden de descarte hasta que el resto quepa
++         `Facet.solve(facets, width, gap = 1)` une las partes conservadas con `gap` espacios. Los
++         empates en `shed` conservan el orden del código fuente, de modo que una fila se degrada
++         siempre de la misma forma en lugar de parpadear entre dos disposiciones en un límite. Es
++         total por construcción: por debajo de todos los mínimos el resultado son `width`
++         espacios.
++     entry #shed   con qué facilidad se renuncia a esta parte; el valor más alto va primero
++     entry #minWidth   las celdas que necesita la parte
++     entry #flexible   si esta parte toma el sobrante y nunca se descarta
++     entry #render   el contenido de la parte, como función pura de la anchura que recibió realmente
++   entry .Gradient   una rampa de color de N paradas sobre sRGB, muestreada en una posición de `[0, 1]`
+
+@ 0 5 0 195a5482f2e7c22f0be679f8ab4ed191
++         `Gradient(stop1, stop2, …)` construye una rampa a partir de paradas equiespaciadas, y
++         `gradient(0.3)` interpola entre las dos paradas a cada lado de esa posición, canal a canal
++         en sRGB. Una parada repetida aplana esa parte de la rampa, y así es como
++         `GaugePalette#severity` mantiene un mismo color en toda la mitad inferior antes de empezar
++         a subir. Un degradado de una sola parada devuelve esa parada en todas partes, y uno vacío,
++         negro.
+
+@ 0 4 0 0f1e40f46c24b3b2164338d400c83927
++     entry .apply   un degradado a partir de sus paradas, como lista de argumentos variádica
++     entry #stops   las paradas, en orden de la posición 0 a la posición 1
++     entry #apply   el color en una posición, limitada a `[0, 1]`
++   entry .Inlay   un medidor dibujado en vivo en el cursor, sin formulario y sin disposición
+
+@ 0 3 0 089661e8747eb59503a74c1f7767f24d
++         Las tramas se serializan con un mutex, ya que pintan tanto la tarea de animación como
++         la tarea que actualice la lectura; `#finish` en un hilo detiene la tarea de forma fiable
++         y suprime cualquier trama que aún esté en curso, de modo que no se escribe nada después
++         del borrado.
+
+@ 0 5 0 166c6a032204395100b06e256a085a9f
++         Las muestras se escalan a su propio rango salvo que `#scaled` fije el suelo y el techo,
++         y un sparkline más estrecho que su serie se *diezma* con `.decimate` —cada celda muestra
++         el máximo de las muestras que cubre—, nunca se trunca, ya que un sparkline truncado
++         mostraría solo las muestras más antiguas aparentando ser la serie entera. Cada celda se
++         colorea según su altura mediante `GaugePalette#lengthwise`.
+
+@ 0 7 0 19ef5d055e68f89b195adf58b99e09ac
++         Un mismo vocabulario sirve para un marcador de estado de una celda, para un `Step` en una
++         lista de comprobación y para buscar un color en una paleta (`GaugePalette#colorOf`). Como
++         estado por derecho propio, un `Standing` se dibuja como un único glifo mediante un diseño
++         `Standing.Marks`: el valor por defecto del objeto compañero es `standings.tickStanding`
++         (`✓ ✗ ! ‑ ⠋ ·`), y el paquete `standings` tiene formas más gruesas, cuadradas, ASCII y
++         con palabras, que se importan por nombre. Cada diseño expresa la situación en su *glifo*
++         y no solo en su color, de modo que sobrevive a un terminal monocromo, a un flujo
++         redirigido y a un lector que no distingue el rojo del verde.
+
+@ 0 22 0 18375e4fa888933e1d552f8e7da45540
++       entry #succeeded   el glifo de `Standing.Succeeded`
++       entry #failed   el glifo de `Standing.Failed`
++       entry #warned   el glifo de `Standing.Warned`
++       entry #skipped   el glifo de `Standing.Skipped`
++       entry #running   el glifo de `Standing.Running`
++       entry #pending   el glifo de `Standing.Pending`
++       entry #columns   la anchura de cada glifo de este conjunto
++       entry #repertoire   los `Gaugeable.Glyphs` menos ambiciosos que pueden dibujar estas marcas
++       entry #narrower   las marcas a las que recurrir cuando estas no caben o no están permitidas
++       entry #apply   el glifo de una situación
++       entry #fit   las primeras marcas de la cadena de alternativas que caben en una anchura y están permitidas, si las hay
++       entry #leastColumns   la anchura más estrecha de la cadena
++       entry #draw   una situación como glifo coloreado, rellenado hasta una anchura
++           El color es `GaugePalette#colorOf` para la situación; una anchura en la que no cabe
++           ninguna marca de la cadena da una fila en blanco.
++       entry #gaugeable   estas marcas como `Standing is Gaugeable`, no elástico y de una fila
++     entry .gaugeable   el diseño por defecto, `standings.tickStanding`: la marca de verificación y el aspa casi universales
++   entry .Step   una etapa con nombre de un proceso de varias etapas, con su situación y una nota opcional
++       `Step(name, standing, detail = Unset)`. Una serie de pasos es un simple `Sequence[Step]`,
++       que los givens de `processions` dibujan como lista de comprobación, como ruta de
++       navegación, como cadena de cuentas, como posición numerada o como cinta. El `detail` (un
++       error, un artefacto, una duración) se conserva para un diseño con espacio para mostrarlo
++       junto al paso.
+
+@ 0 9 0 0d5f86cc4bfed0ca02e1a3b05b3196ca
++     entry #write   una duración en segundos como texto, en este estilo
++     entry #columns   las celdas que ocupa la duración escrita
++     entry #elapsed   este estilo como `Duration is Gaugeable`, dibujado con el papel `muted` de la paleta
++         El tiempo transcurrido es información de referencia, no un aviso. No elástico y de una
++         fila.
++     entry #countdown   este estilo como `Countdown is Gaugeable`, que opcionalmente enrojece a medida que se agota el tiempo
++         `countdown(urgent)`: con `urgent`, la cifra se colorea con `GaugePalette#severity` leído
++         hacia atrás durante el último minuto, de modo que pasa por el color de aviso y enrojece al
++         acercarse a cero; sin él, se dibuja con el papel `caption`.
++   entry .Transfer   bytes transferidos frente a bytes por transferir, con el tiempo que ha llevado
+
+@ 0 5 0 12893ac17458ffb704044baae08f9708
++       Los miembros respaldados por la cuadrícula que comparte con las raíces —`width`,
++       `height`, `move`, `put` (para `Text` o `Teletype`, de modo que el color se conserva),
++       `clear`, `clearLine`, `invalidate` y `render`, que vuelve a leer la cuadrícula como texto
++       simple con las filas unidas por saltos de línea— se heredan de la superficie común. Un
++       `FlowExtent` sobre un `TerminalBoard` es la raíz en la que pintan las pruebas y que leen
++       de nuevo con `render`.
+
+@ 0 9 0 0db9d8bd2b61b63d032516ee3ba8580b
++   entry #region   el rectángulo que cubre esta extensión dentro de su superficie madre
++   entry #cursor   muestra u oculta el cursor físico, a través de la superficie madre
++   entry #showCaret   deja el cursor de inserción en una celda local de la extensión, traducida a las coordenadas de la superficie madre
++   entry #flush   compone la cuadrícula sobre la superficie madre, fila a fila, en el desplazamiento del rectángulo
++   entry #termcap   el `Termcap` que la extensión comunica como `Stdio`: ANSI, color verdadero, la anchura del rectángulo
++   entry #out   el flujo de salida estándar de la extensión como `Stdio`: silenciado, ya que la representación pasa por `flush`
++   entry #err   el flujo de error estándar de la extensión como `Stdio`: silenciado
++   entry #in   el flujo de entrada estándar de la extensión como `Stdio`: silenciado
++   entry #print   la escritura de `Stdio`: dispone el texto con el mismo modelo de cursor que `put`
+
+@ 0 9 0 179bc385f9b8ff730d2b4072599754a5
++   entry #refresh   despierta el formulario en ejecución para que vuelva a representar, después de que el contenido haya cambiado
++   entry #atBottom   si el viewport está acoplado abajo, siguiendo el crecimiento
++   entry #toBottom   vuelve a acoplar el viewport abajo y despierta el formulario
++   entry #scroll   mueve el viewport un número de líneas, negativo hacia arriba; al llegar al final vuelve a acoplarse
++       Desplazarse hacia arriba desde el estado acoplado materializa primero el desplazamiento
++       inferior actual; la petición se limita a la longitud del contenido y a la altura del
++       viewport representadas por última vez.
++   entry #handle   `Keypress.Up` desplaza una línea hacia arriba y `Keypress.Down` una hacia abajo; los demás eventos se ignoran
++   entry #measure   `(0, 1)`: sin tamaño intrínseco; el rectángulo que dé el dimensionado se convierte en el viewport
++   entry #render   dibuja la ventana visible de líneas y, cuando desbordan, la barra de desplazamiento en la última columna
+
+@ 0 8 0 1982330117bafd020635ea5d59340461
++         Un repertorio, que se mantiene en el ámbito como un given `Gaugeable.Glyphs` y se
++         consulta mediante `Gauging#permits`. Los repertorios se anidan: `Unicode` permite los
++         glifos de dibujo de cajas y de bloques del BMP, `Braille` además los patrones braille, y
++         `Emoji` además los emoji de dos celdas; `Ascii` solo permite salida de siete bits. El
++         `.default` del objeto compañero es `Unicode`, que tiene todo terminal moderno; un
++         repertorio distinto se importa por nombre de `gaugeGlyphs`, y degrada o promueve el
++         catálogo entero de una vez, ya que todo diseño lleva una representación ASCII y todo
++         diseño exótico nombra una alternativa más estrecha.
+
+@ 0 5 0 088d25b3bcf5eae6185bb571faadd7b0
++       Todo given de diseño toma un `Gauging`, que `.assembled` ensambla a partir de tres givens
++       importables por separado — una `GaugePalette`, un `Gaugeable.Glyphs` y un
++       `Text is Measurable` —, de modo que quien llama sustituye cualquiera de los ejes (los
++       colores, los caracteres, la métrica de anchura) sin nombrar los otros dos. El diseño lo
++       captura donde se convoca su given, así que las importaciones del usuario en la línea que
++       construye el medidor deciden su apariencia.
+
+@ 0 3 0 13cbc9c8d60b97770b338c0cde8a9495
++       Un diseño nunca escribe directamente una secuencia de escape: todo color pasa por
++       `#tint` o `#wash`, y toda anchura por `#cells`, y eso es lo que hace que un mismo diseño
++       sea correcto con cualquier paleta, repertorio y métrica.
+
+@ 0 19 0 04b07d9fc2cb7fc11980532dc9f54177
++   entry .assembled   el given que construye un `Gauging` a partir de la paleta, los glifos y la métrica en el ámbito
++       En el ámbito implícito sin ninguna importación. Necesita una `GaugePalette` (el given
++       `adaptive` del objeto compañero, a partir del `Termcap` en el ámbito, salvo que se
++       importe una de `palettes`), un `Gaugeable.Glyphs` (`Unicode` de forma predeterminada) y
++       un `Text is Measurable` (importado por nombre, como `textMetrics.uniformMetric` o
++       `textMetrics.eastAsianScripts`).
++   entry #palette   los colores con los que dibujar
++   entry #glyphs   el repertorio que pueden usar los diseños
++   entry #metric   cómo se mide la anchura en celdas de un texto
++   entry #tint   colorea el primer plano de un fragmento a partir de la paleta
++       `tint(color)(text)` envuelve el `Teletype` en `Fg(color)`. Hacer pasar todo color por
++       aquí significa que un diseño no escribe él mismo ningún escape.
++   entry #wash   colorea el fondo de un fragmento
++       `wash(color)(text)` envuelve el `Teletype` en `Bg(color)`; una barra cuyo carril se
++       dibuja con espacios muestra así el carril como fondo.
++   entry #permits   si un repertorio requerido está disponible bajo el que hay en el ámbito
++       Los repertorios se anidan: `Ascii` siempre está permitido, `Unicode` siempre que el
++       ámbito no sea `Ascii`, `Braille` bajo `Braille` o `Emoji`, y `Emoji` solo bajo `Emoji`.
++       Un diseño lo pregunta para elegir su mejor representación disponible, o para seguir su
++       cadena de alternativas.
++   entry #cells   la anchura de visualización de un texto en celdas, según la métrica en el ámbito
+
+@ 0 1 0 042dd9e01699b1831f3084341df5b7b8
++ entry .GaugePalette   los colores con los que dibuja un medidor, nombrados por papel y no por tono
+
+@ 0 5 0 12fd97aeb838ec9402baf88b66b4e9a1
++       Una `GaugePalette` nombra sus colores por el papel que desempeña cada uno — `#track`,
++       `#fill`, `#leadingEdge`, `#caption`, `#muted`, `#success`, `#warning` y `#danger`, con
++       `background` y `foreground` de `Palette` —, de modo que un mismo diseño se representa con
++       cualquier paleta y una misma paleta sirve a todos los diseños. El paquete `palettes`
++       incluye diez, que se importan por nombre; sin ninguna importación, `.adaptive` elige una
++       según lo que notifica el terminal.
+
+@ 0 4 0 00d997a7e67d9bf7069745ff97cffb44
++       De los papeles se derivan dos rampas: `#lengthwise`, el relleno interpolado a lo largo de
++       una barra, y `#severity`, el relleno en función del valor de una lectura, que es lo que
++       usa una batería o un indicador de carga. Una paleta propia implementa los ocho colores de
++       papel (y los dos de `Palette`) y puede sustituir cualquiera de las dos rampas.
+
+@ 0 30 0 0e9ba81f0a41b15e05b13d0364a03980
++   entry .adaptive   la paleta sin importación, elegida según la profundidad de color del terminal
++       Un given del objeto compañero que necesita un `Termcap` en el ámbito: un terminal que no
++       notifica ningún color o que notifica ocho colores indexados recibe
++       `palettes.monochromeGaugePalette`; dieciséis colores o el cubo de 4 niveles,
++       `palettes.ansiSixteenGaugePalette`; y el cubo de 6 niveles o el color verdadero,
++       `palettes.slateGaugePalette`. Cualquier `import palettes.…` tiene prioridad sobre él,
++       porque un given con ámbito léxico vence a uno del objeto compañero; quien nombra una
++       paleta ha afirmado que sabe lo que hace su terminal.
++   entry #Form   la forma de color en la que se da cada papel: `Srgb`
++   entry #track   la parte sin rellenar de una barra, los puntos huecos, el carril por el que se desplaza una aguja
++   entry #fill   la parte rellena de una barra, y el glifo de un spinner
++   entry #leadingEdge   la punta de una barra con punta de flecha, la cabeza de un marcador y el paso en curso
++       Más brillante que `#fill`, de modo que una barra parece en movimiento incluso en una
++       captura de pantalla fija. La celda de frontera parcial de una barra suave se dibuja en
++       `#fill` (o en `#lengthwise` en su posición, en un diseño con degradado), de modo que
++       coincide con las celdas llenas a su izquierda; solo un `Tui.Bar.Glyphs#tip` toma este
++       color.
++   entry #caption   rótulos, leyendas y cifras
++   entry #muted   presente pero sin competir: pasos completados, tiempos transcurridos, unidades, una tasa
++   entry #success   un paso que ha tenido éxito, y el extremo tranquilo de la rampa de gravedad
++   entry #warning   un paso con advertencia, y el centro de la rampa de gravedad
++   entry #danger   un paso fallido, y el extremo opuesto de la rampa de gravedad
++   entry #lengthwise   el relleno interpolado a lo largo de una barra, como un `Gradient`
++       La posición 0 es el borde izquierdo y la 1 el derecho. Solo la consulta un diseño con
++       degradado (`bars.gradientBar`, las celdas de una sparkline, un sombreado de una celda);
++       el valor predeterminado es la rampa de dos paradas de `#fill` a `#leadingEdge`.
++   entry #severity   el relleno en función del valor de una lectura, de `success` a `danger` pasando por `warning`
++       Se mantiene en `#success` en la mitad inferior y luego asciende por `#warning` hasta
++       `#danger`: `Tui.Gradient(success, success, warning, danger)`. Una batería la lee al revés,
++       ya que una batería enrojece a medida que se vacía, y una cuenta atrás urgente la lee
++       durante su último minuto.
++   entry #steps   un fondo por cada paso de una cinta, repartidos a lo largo de la rampa longitudinal
++       `steps(count)` toma muestras de `#lengthwise` en `count` posiciones equiespaciadas, para
+
+@ 0 3 0 0ed268c0319943aa1056e0418cc41fed
++   entry #colorOf   el color en el que se dibuja un `Standing`
++       `Succeeded` es `#success`, `Failed` `#danger`, `Warned` `#warning`, `Skipped` `#muted`,
++       `Pending` `#track` y `Running` `#leadingEdge`.
+
+@ 0 36 0 18c921554235abba1dd8dcf3e60733f5
++   entry .smoothBar   la predeterminada: bloques llenos con una celda de frontera de un octavo de anchura, `█████▌    `
++       La celda de frontera es una de `▏▎▍▌▋▊▉`, de modo que el borde de la barra avanza un
++       octavo de celda cada vez; el carril es un espacio, mostrado como fondo en el `track` de
++       la paleta.
++   entry .blockBar   bloques llenos sobre un carril `░`, avanzando celda a celda: `████░░░░`
++   entry .shadedBar   bloques llenos con una celda de frontera `░▒▓` sobre un carril de espacios
++   entry .risingBar   la celda de frontera sube en lugar de ensancharse: `▁▂▃▄▅▆▇` y luego `█`
++       Una lectura distinta de la misma fracción, y la que conviene usar cuando la barra es
++       corta.
++   entry .fineBar   un filete grueso `━` con una frontera `╸`, sobre un filete del mismo grosor en el color del carril
++   entry .dotBar   `●` sobre un carril `·`, avanzando celda a celda
++   entry .railBar   un filete grueso `━` con una frontera `╸`, sobre un filete fino `─`
++   entry .squareBar   `■` sobre un carril `□`, avanzando celda a celda
++   entry .brailleBar   celdas braille que se llenan punto a punto, `⣿` sobre un carril `⣀`
++       Su celda de frontera tiene siete pasos (`⡀⡄⡆⡇⣇⣧⣷`), como la de la barra suave, en el
++       repertorio braille.
++   entry .capsuleBar   la barra suave entre remates `▕` y `▏`, sobre un carril `░`
++       Los remates marcan la extensión, de modo que una barra parcialmente llena en una columna
++       ancha sigue leyéndose como una proporción de algo; son las primeras celdas que se
++       sacrifican cuando la columna se estrecha.
++   entry .asciiBar   `[####----]`: de siete bits, con remates
++       Por debajo de ocho celdas desaparecen los remates y sigue llenándose: `###---` con seis.
++   entry .equalsBar   `[====    ]`: de siete bits, con remates y un carril de espacios
++   entry .arrowheadBar   la clásica `[===>    ]`, con la punta en la cabeza del relleno
++       La punta de flecha es un `Tui.Bar.Glyphs#tip` y no un parcial: marca hasta dónde ha
++       llegado el relleno en cada valor intermedio, se dibuja en el `leadingEdge` de la paleta y
++       solo falta cuando la barra está vacía o llena.
++   entry .gradientBar   la barra suave con cada celda coloreada según su posición a lo largo de la barra
++       El color de relleno se toma celda a celda de `GaugePalette#lengthwise`, de modo que la
++       barra lleva un degradado a lo largo en lugar de un único color plano.
++   entry .segmentedBar   veinte puntos, `▰` encendidos y `▱` huecos, sin separación entre ellos
++       Más tosca que una barra suave, pero legible de un vistazo y contable. En una columna más
++       estrecha se dibujan menos puntos en lugar de recortarlos.
++   entry .pipBar   diez puntos, `●` encendidos y `○` huecos, separados por espacios
++   entry .markerBar   una cabeza `◆` que se desplaza por un carril `─`, sin nada relleno detrás
++       Una posición y no una cantidad, para algo que se desplaza adelante y atrás.
++   entry .percentageBar   la cifra sola, alineada a la derecha: `  7%`, `100%`
++       Para una columna sin espacio para nada más, y el diseño en el que se degrada cualquier
++       otra barra por debajo de cuatro celdas. Cuatro celdas es su anchura preferida.
+
+@ 0 6 0 061d21321fcdf9c81c9da841d6e53629
++       Cada diseño nombra el `Gaugeable.Glyphs` menos atrevido que puede dibujarlo y, cuando es
++       ancho o exótico, a qué recurrir como alternativa, de modo que el catálogo se degrada en
++       su conjunto bajo `gaugeGlyphs.asciiGlyphs` y en una columna estrecha sin que quien llama
++       elija otro diseño: un diseño de emoji se convierte en su hermano del BMP cuando el
++       terminal no ha dicho que representa emoji, una marquesina de varias celdas se convierte en
++       una única celda giratoria con una columna, y bajo ASCII todo spinner emite salida de
++       siete bits.
+
+@ 0 56 0 0788c4b2969bc28a0fd857b604a748f9
++   entry .lineSpinner   la línea ASCII `-\|/`, a 130 ms: el final de la mayoría de las cadenas de alternativas
++   entry .crossStarSpinner   `+x*`, ASCII, a 120 ms
++   entry .dqpbSpinner   `dqpb`, una letra que gira, ASCII, a 100 ms
++   entry .bounceSpinner   `.oO°Oo.`, una pelota que se hincha y se encoge, ASCII, a 120 ms
++   entry .balloonSpinner   ` .oO@* `, un globo que se infla y revienta, ASCII, a 140 ms
++   entry .brailleDotsSpinner   `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`, los puntos braille estándar, a 80 ms
++       La animación de una sola celda más densa que existe, y la que mejor muestran la mayoría
++       de los terminales. Bajo ASCII recurre a `lineSpinner`.
++   entry .brailleSnakeSpinner   `⣾⣽⣻⢿⡿⣟⣯⣷`, un hueco que da vueltas por una celda braille llena, a 80 ms
++   entry .brailleWaveSpinner   `⠁⠂⠄⡀⢀⠠⠐⠈`, un único punto que rodea la celda, a 90 ms
++   entry .brailleGrowSpinner   `⠋⠙⠚⠞⠖⠦⠴⠲⠳⠓`, puntos braille que crecen y menguan, a 80 ms
++   entry .brailleRingSpinner   `⣸⢹⠻⠟⡏⣇⣦⣴`, un anillo de seis puntos con un hueco de dos puntos que da vueltas, a 80 ms
++   entry .arcSpinner   `◜◠◝◞◡◟`, un arco que gira, a 100 ms
++   entry .circleQuadrantSpinner   `◴◷◶◵`, un cuadrante que gira, a 120 ms
++       También la alternativa de `clockSpinner` donde no se permiten emoji.
++   entry .circleHalfSpinner   `◐◓◑◒`, un semicírculo que gira, a 120 ms
++       También la alternativa de `earthSpinner`.
++   entry .circlePulseSpinner   `◌○◎◉●◉◎○`, un círculo que se llena y se vacía, a 120 ms
++       También la alternativa de `moonPhaseSpinner`.
++   entry .squareCornerSpinner   `◰◳◲◱`, un cuadrante de un cuadrado que gira, a 120 ms
++   entry .triangleSpinner   `◢◣◤◥`, un triángulo que gira, a 120 ms
++   entry .pipeSpinner   `┤┘┴└├┌┬┐`, una esquina de dibujo de cajas que gira, a 100 ms
++   entry .boxSpinner   `▖▘▝▗`, un bloque de cuadrante que gira, a 120 ms
++   entry .arrowSpinner   `←↖↑↗→↘↓↙`, una flecha que recorre la rosa de los vientos, a 100 ms
++   entry .arrowDoubleSpinner   `⇐⇖⇑⇗⇒⇘⇓⇙`, una flecha doble que gira, a 100 ms
++   entry .starSpinner   `✶✸✹✺✹✷`, una estrella que centellea, a 70 ms
++   entry .hamburgerSpinner   `☱☲☴`, líneas de trigramas que se desplazan, a 100 ms
++   entry .noiseSpinner   `▓▒░`, sombreados en ciclo, a 100 ms
++       Una cantidad de tinta y no una forma, así que se lee como esfuerzo.
++   entry .pulseSpinner   `█▓▒░▒▓`, una celda que late entre lleno y claro, a 100 ms
++   entry .growingBarSpinner   `▏▎▍▌▋▊▉█▉▊▋▌▍▎`, una celda que se ensancha y se estrecha, a 90 ms
++   entry .growingBlockSpinner   `▁▃▄▅▆▇█▇▆▅▄▃`, una celda que sube y baja, a 90 ms
++   entry .layerSpinner   `-=≡`, líneas que se apilan, ASCII, a 150 ms
++   entry .toggleSpinner   `⊶⊷`, dos estados, a 250 ms
++       Un conmutador es lento y tiene dos estados, para algo que está vivo más que trabajando.
++   entry .toggleSquareSpinner   `▫▪`, un cuadrado que conmuta, a 250 ms
++   entry .toggleRoundSpinner   `⦾⦿`, un círculo que conmuta, a 250 ms
++   entry .hourglassThinSpinner   `⧖⧗`, un reloj de arena del BMP que se gira, a 500 ms
++       Uno de los dos diseños de una sola celda que dicen «esperando» en lugar de «trabajando»;
++       también la alternativa de `hourglassSpinner`.
++   entry .pointsSpinner   `∙∙∙` con un `●` que se desplaza por ellos, tres celdas, a 125 ms
++       Recurre a `lineSpinner` en una columna de menos de tres celdas.
++   entry .dotsScrollSpinner   `.  `, `.. `, `...`: puntos que se acumulan, tres celdas, ASCII, a 200 ms
++   entry .binarySpinner   seis celdas de dígitos binarios cambiantes, ASCII, a 80 ms
++   entry .bouncingBarSpinner   de `[=   ]` a `[====]` y vuelta, seis celdas, ASCII, a 80 ms
++   entry .bouncingBallSpinner   `( ●    )`, una pelota que rebota entre corchetes, ocho celdas, a 80 ms
++   entry .aestheticSpinner   `▰▰▰▱▱▱▱`, siete puntos que se llenan y luego se vacían, a 120 ms
++   entry .shuttleSpinner   `▸▹▹▹▹`, una punta de flecha rellena que recorre cinco huecas, a 120 ms
++   entry .clockSpinner   esferas de reloj emoji `🕛🕐🕑…`, dos celdas, a 100 ms
++       Solo bajo `gaugeGlyphs.emojiGlyphs`; si no, `circleQuadrantSpinner`.
++   entry .moonPhaseSpinner   fases lunares emoji `🌑🌒🌓🌔🌕🌖🌗🌘`, dos celdas, a 80 ms
++       Solo bajo `gaugeGlyphs.emojiGlyphs`; si no, `circlePulseSpinner`.
++   entry .earthSpinner   el globo terráqueo emoji `🌍🌎🌏` girando, dos celdas, a 180 ms
++       Solo bajo `gaugeGlyphs.emojiGlyphs`; si no, `circleHalfSpinner`.
++   entry .hourglassSpinner   el reloj de arena emoji `⏳⌛`, dos celdas, a 500 ms
++       Solo bajo `gaugeGlyphs.emojiGlyphs`; si no, `hourglassThinSpinner`.
+
+@ 0 5 0 13323acf130dee4613bb62a7236180f8
++       Un nivel es una lectura en una escala acotada que puede bajar además de subir, así que
++       estos diseños marcan la escala y colorean la lectura según su posición en ella, mediante
++       `GaugePalette#severity`. `Tui.Meter` no tiene diseño predeterminado: una batería, un
++       termómetro y un gráfico de bala no son intercambiables, y dos de ellos ni siquiera tienen
++       la misma altura, así que siempre se importa uno por nombre.
+
+@ 0 14 0 02212ed0e9fa8a460dcfacf38f0a3be6
++   entry .batteryMeter   celdas con remates y un borne, `▐███░░░░▌╸`, que enrojece a medida que se vacía
++       Ocho celdas preferidas; `[####----]` bajo ASCII. La rampa de gravedad se lee al revés,
++       ya que una batería está en peligro cuando está baja.
++   entry .thermometerMeter   una columna de cinco filas que se lee de abajo arriba, con un bulbo `◍` debajo
++       De una celda de ancho e inelástico; la celda llena superior es un bloque parcial, de modo
++       que la lectura se mueve con suavidad y no de quinto en quinto.
++   entry .needleMeter   una marca `┃` que se desplaza por una escala `─` con los extremos marcados
++       Doce celdas preferidas. Una posición en un intervalo, sin sugerir que el espacio detrás
++       de ella se haya llenado.
++   entry .bulletMeter   una medida sobre un carril cualitativo cuyas bandas `░▒▓` marcan bajo, aceptable y alto
++       Veinte celdas preferidas; las bandas hacen que la lectura sea interpretable sin leyenda.
++   entry .columnMeter   una única celda cuya altura de bloque `▁`…`█` es la lectura
++       De una celda de ancho e inelástico: `Tui.Meter(0.5)` es `▅`.
++   entry .asciiMeter   `[####----]`, de siete bits, con el relleno coloreado según la gravedad
+
+@ 0 4 0 17408aae1d98132b18b276272d704bdc
++       Sin ninguna importación, el objeto compañero de `Tui.Standing` suministra
++       `tickStanding`. Cada diseño expresa la situación en su *glifo*, no solo en su color, de
++       modo que sobrevive a un terminal monocromo, a un flujo redirigido y a un lector que no
++       distingue el rojo del verde; y todo diseño Unicode recurre a `asciiStanding` bajo
++       `gaugeGlyphs.asciiGlyphs`.
+
+@ 0 5 0 06bbd9defdbdba99186b19f29b3f01b4
++       Una serie de pasos no tiene diseño predeterminado, porque estos difieren en altura —una
++       lista de comprobación ocupa una fila por paso, mientras que los demás ocupan una sola
++       fila— y elegir uno decide cuánto de la disposición ocupa el medidor, que no es una decisión
++       que una biblioteca deba tomar en silencio. El marcador y el color de cada paso proceden del
++       mismo vocabulario `Tui.Standing` que usa un glifo de estado de una sola celda.
+
+@ 0 12 0 1b3b7bd6e91318cb03a8e16d071b136d
++   entry .checklistProcession   una fila por paso, marcada `✓ ✗ ! ‑ ·` según su situación, con el marcador del paso en marcha girando
++       Tres celdas como mínimo, tan alto como la secuencia; su periodo de 80 ms anima el marcador
++       braille del paso en marcha (`-\|/` en ASCII). Los pasos terminados con éxito y los omitidos
++       se atenúan al `muted` de la paleta.
++   entry .breadcrumbProcession   los nombres de los pasos en una sola fila, unidos por `›`, con los pasos pendientes atenuados al color del carril
++   entry .beadProcession   una cadena de una cuenta por paso (`○` pendiente, `◐` en marcha, `●` hecho) unidas por `━`
++       Fija en `2n - 1` celdas para `n` pasos; se anima a 80 ms.
++   entry .numberedProcession   `[2/3] compile`: cuántos pasos han empezado, y el nombre del paso en marcha
++   entry .ribbonProcession   una cinta powerline de segmentos de colores, uno por paso
++       Los fondos proceden de `GaugePalette#steps`. Se representa como tofu sin una fuente
++       parcheada, y ningún `Termcap` puede decir si hay una instalada, así que es de adhesión
++       voluntaria y nunca un valor predeterminado.
+
+@ 0 1 0 05d5ab7c6141cdde0a8d9d07c25269f1
++ entry .palettes   diez paletas de colores para medidores, cada una un given que se importa por nombre
+
+@ 0 7 0 1c6252165d1569d91dfc967bebb5433b
++       Con qué colores dibuja un medidor es un eje totalmente independiente de qué diseño usa,
++       así que cambiar cualquiera de los dos es una importación y ninguno perturba al otro. Sin
++       ninguna importación, `GaugePalette.adaptive` elige `monochromeGaugePalette`,
++       `ansiSixteenGaugePalette` o `slateGaugePalette` según la profundidad de color que declara
++       el terminal; nombrar una afirma que sabes lo que hace tu terminal. Los miembros llevan el
++       sufijo `GaugePalette` porque este bloque se fusiona con el bloque `palettes` del paraguas
++       procedente de `iridescence`, así que cada nombre debe ser distinto en todo `soundness`.
+
+@ 0 18 0 117cdad52955fad50ce466e7614e9f8d
++   entry .monochromeGaugePalette   sin tono: los dos colores del terminal y medios tonos entre ellos
++       La única paleta honestamente correcta en un terminal monocromo, y a la que recurrir cuando
++       la salida de un medidor pueda leerse como texto; la predeterminada adaptativa para un
++       terminal que declara no tener color u ocho colores.
++   entry .ansiSixteenGaugePalette   solo los colores que de verdad tiene un terminal de dieciséis colores
++       Cada uno es el valor canónico de ese terminal, así que incluso la aproximación del cubo de
++       256 cae en un tono que puede mostrar en lugar de entre dos; la predeterminada adaptativa
++       para dieciséis colores.
++   entry .solarizedDarkGaugePalette   Solarized oscuro, con su relleno azul y su borde de avance cian
++   entry .solarizedLightGaugePalette   Solarized claro, sobre su fondo crema
++   entry .emberGaugePalette   la paleta de la casa: relleno naranja sobre marrón oscuro, el aspecto que siempre ha tenido una barra de progreso de Soundness
++   entry .oceanicGaugePalette   verde azulado frío y bajo contraste, para un medidor que estará en pantalla durante horas
++   entry .verdantGaugePalette   verdes sobre un fondo verde oscuro
++   entry .plumGaugePalette   violetas sobre un fondo ciruela oscuro
++   entry .slateGaugePalette   grises fríos con un acento azul: el relleno es el único color saturado de la pantalla
++       La vista va al progreso y a nada más; la predeterminada adaptativa para un terminal de
++       color verdadero o de 256 colores.
++   entry .signalGaugePalette   máxima separación entre los colores de éxito, aviso y peligro, para registros de CI que se leen de un vistazo
+
+@ 0 8 0 03ba6841c89ed72910be8562473be4dd
++   entry .compactElapsed   el tiempo transcurrido en sus dos unidades útiles más grandes: `41s`, `2m41s`, `1h04m`
++   entry .digitalElapsed   el tiempo transcurrido como una esfera de reloj: `00:41`, `02:41`, `1:01:01`
++       Más ancho que la forma compacta, pero no cambia de forma al cruzar un minuto.
++   entry .compactCountdown   el tiempo restante como `2m41s`, en el color de la leyenda: el predeterminado
++   entry .digitalCountdown   el tiempo restante como una esfera de reloj, `02:41`
++   entry .urgentCountdown   el tiempo restante como `2m41s`, enrojeciendo a lo largo de la rampa de gravedad durante el último minuto
++       Por debajo de un minuto es donde una cuenta atrás empieza a importar; cualquier cosa más
++       larga se queda en el extremo tranquilo de la rampa.
+
+@ 0 3 0 1ae771932299e248179fae3374b20725
++       Una `Tui.CaptionLayout` para los estados `Tui.Captioned`, ortogonal a qué diseño se usa y a
++       qué paleta lo colorea. Sin ninguna importación, el objeto compañero de `Tui.CaptionLayout`
++       proporciona la disposición posterior.
+
+@ 0 4 0 1b07c42d6b40bbcd1bd0289bc791eaa8
++       Un repertorio `Gaugeable.Glyphs`. Importar uno degrada o promociona todo el catálogo a la
++       vez, en lugar de obligar a elegir un diseño distinto para cada medidor: cada diseño tiene
++       una representación ASCII, y cada diseño que prefiere glifos exóticos declara a qué recurrir
++       como alternativa. Sin ninguna importación, el predeterminado del objeto compañero es

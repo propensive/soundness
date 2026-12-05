@@ -1,0 +1,415 @@
+jiku 2 language
+
+@ 0 1 0 070882e98da8d7e01b9087643d9e4796
++ info   tabelas para o terminal: colunas que quebram, truncam ou se recolhem para caber numa largura, desenhadas num estilo escolhido
+
+@ 0 1 0 00e11629143696221fbd644fb82ac7d3
++     desigual numa largura fixa. Cada coluna declara uma **estratégia de dimensionamento** —
+
+@ 0 1 0 138ecf71e5475a6005d600639eaaf8b7
++     de caixa num `Table.Style` escolhido no âmbito.
+
+@ 0 1 0 11691f45566442d505748f47f4930efd
++     tirados dos nomes dos campos — e aplica-o de uma só vez:
+
+@ 0 2 0 12c6fad0802e630315addfda68c8c476
++     - um `Text is Measurable`, do `textMetrics` do hieroglyph — a largura de um carácter, de
++       modo que `wideCharacterWidthMetric` dimensiona texto CJK pelos seus glifos de duas células;
+
+@ 0 3 0 0f042824100a42de0e025f2da49dcd97
++     `Teletype` do escapade para cor e estilo, caso em que a largura de uma célula é a sua largura
++     visível, não o comprimento dos seus códigos de escape. Uma tabela é `Printable`, então
++     `Out.println(table)` monta o seu layout na própria largura do terminal.
+
+@ 0 1 0 00e7e0a6c9be9d901669648197ac9204
++     `columnAttenuation` e `columnar` fundem-se aos pacotes de mesmo nome do guarda-chuva (o
+
+@ 0 2 0 1360d13b4992e3f612c08fb7b47ac1c0
++       aplica-o a uma `List[row]` para produzir uma `Tabulation`, e `#layout` resolve as larguras
++       das colunas apenas a partir dos títulos, para uma tabela que admite as suas linhas uma de
+
+@ 0 2 0 09c6a9f0ee53a5c204181dab6d4330c8
++       Uma instância de `Tabulable` para um tipo é uma função que devolve o seu scaffold; assim,
++       um tipo cujas colunas não são os seus campos — um registo lido de um schema, ou colunas de
+
+@ 0 1 0 03d5043de97993930defdb20b32f8157
++       partir das colunas, que o partilham. Um título escrito como `t"…"` produz um
+
+@ 0 1 0 028ecb5542e6d2791a9092f2bb3752d0
++       método recebe um parâmetro `Void` apagado entre as suas duas listas de parâmetros de tipo
+
+@ 0 1 0 1d94aaed204e557404c23f6f3b81a1d5
++   entry #titles   as células de título, uma linha delas, cada título cortado nas suas linhas
+
+@ 0 1 0 116fd198e1f7aab9044bd32afaf37cc0
++       linhas e mede as suas larguras, produzindo um `Cells[text]`. As células independem de
+
+@ 0 1 0 0263c49f357ac67213e4f4119153a471
++   entry #layout   o layout apenas dos títulos, numa largura
+
+@ 0 1 0 01de04e4f59943a21252b4acc19bc94f
++       `Table.Style`, um `Text is Measurable` e uma `Attenuation` no âmbito.
+
+@ 0 1 0 1fb20e1127b58f061169bf6675612600
++       `scaffold.tabulate(rows)` lê de uma vez cada coluna de cada linha como texto e regista
+
+@ 0 1 0 1e5c004c0f3ae64a001b7d1e0b1f8fc8
++       linha apenas como o seu membro de tipo `Row`. A contagem de linhas é feita uma vez, quando
+
+@ 0 1 0 13a40baaceea09d91a61299ae7bf6d66
++ entry .Column   uma coluna de uma tabela: o seu título, como lê uma célula de uma linha e como é dimensionada
+
+@ 0 1 0 0cfdae8ccf64a274163bed43204edcbf
++       O resultado da lambda não precisa de ser texto: o título fixa o tipo de texto, e o valor é
+
+@ 0 1 0 0a592284f5825336029a8e868c9f65f1
++       exibidos como texto. O alinhamento predefinido vem de `Column.Alignment[cell]` — números à
+
+@ 0 1 0 00f7f87e1b2b3a39138d32c147bc7e7e
++       `Textual` do título. `textAlign` e `verticalAlign` têm como predefinição o `Column.Alignment`
+
+@ 0 1 0 1a537738402f6f5f18fe8bc4db15fffd
++       predefinição `columnar.Paragraph`; `decorate` tem como predefinição nenhuma decoração.
+
+@ 0 1 0 0b502b117df8a7b3003c942ab901dbac
++   entry .Alignment   o alinhamento predefinido, de texto e vertical, para um tipo de célula
+
+@ 0 2 0 1edc3cfa8f5d7d740a8249190bd9f437
++         import; `topLeft` é o predefinido para qualquer outro tipo. É contravariante no tipo da
++         célula, então um alinhamento para `Any` serve a qualquer tipo.
+
+@ 0 6 0 12ec62beacfc17d614f34a69080b115b
++     entry .topLeft   alinhado à esquerda, no topo: o predefinido para um tipo sem alinhamento próprio
++     entry .byte   células `Byte` alinham-se à direita
++     entry .short   células `Short` alinham-se à direita
++     entry .int   células `Int` alinham-se à direita
++     entry .long   células `Long` alinham-se à direita
++     entry .text   células `Text` alinham-se à esquerda
+
+@ 0 1 0 1e0b118caf749bab15572576a1ef03eb
++       A função da linha para a célula, já exibida como texto. Numa coluna criada com
+
+@ 0 1 0 02b5201c3f635790168b60b33521e9b1
++   entry #verticalAlign   onde uma célula curta fica numa linha que outras células tornaram mais alta
+
+@ 0 1 0 0a8ac34e630cd7240ed7669dab3ccccc
++       incluindo a sua margem interna, de modo que um fundo pintado aqui cobre a célula de ponta a
+
+@ 0 1 0 09a6ce464bf717a0185f8cd6896e5a46
++       serve a qualquer tipo capaz de fornecer o seu valor:
+
+@ 0 2 0 170d3ffc7d4af815054516eb1b8c21f9
++       Para uma definição de tabela partilhada em que um chamador quer um cabeçalho
++       diferente. O `Tabulable` derivado para uma case class usa-o para dar título à coluna de
+
+@ 0 1 0 0dbfc5704d5b7ad60601c05d89e4c207
++       largura da tabela — as suas larguras mínima e natural, o seu apetite por espaço sobrando e se
+
+@ 0 1 0 025c0b00fff65d7608ca1cf30584882a
++       as suas células e saber — por meio de `#accommodates` — quando uma linha não tem como alterar
+
+@ 0 1 0 1a45bab6f8aa35a616c7e6383577b875
++       sobreviventes então dividem a largura na proporção do seu peso, dentro dos seus limites.
+
+@ 0 2 0 1e0e642eec0ee5401e83efd8d66b263c
++       demanda de cada estratégia deriva dela. Exige um `Text is Measurable`.
++   entry #flex   a demanda da coluna sobre a largura, a partir das métricas do seu conteúdo
+
+@ 0 1 0 1f718b1d7d5b3da416c00453c706ec8a
++       larguras mínima e natural da coluna, o seu peso quando o espaço que sobra é dividido, um
+
+@ 0 1 0 04d71167878145761e6e3e703573ba3c
++       sobrecarga que recebe um array de linhas mede-as primeiro com `Columnar.metrics`.
+
+@ 0 2 0 1f65ca82afcb0a8700b725bd544d687d
++       omissão, quando as suas larguras mínima e natural estão ambas dentro das do agregado. Uma
++       estratégia cuja demanda ignora o seu conteúdo sobrescreve-o para `true`, como faz
+
+@ 0 1 0 14ec04c00c0bdc7f1567a7d447cbf602
++       predefinição.
+
+@ 0 1 0 086c2cb30aca69cb09e7dd31d9398796
++       comprimida, a de limiar mais alto primeiro; uma coluna `Paragraph` encolhe até à sua
+
+@ 0 1 0 056fe5a48bd3adc800324d3581471b0d
++       cabem, a `Attenuation` no âmbito decide o que acontece.
+
+@ 0 2 0 1682cfa141ce7ec61192b4451524f084
++   entry .Paragraph   quebra nos limites de palavras; pode encolher até à sua palavra mais longa, nunca cresce além da sua linha mais longa
++       A predefinição. A sua demanda é `Flex.content`: um mínimo igual à palavra inquebrável mais larga,
+
+@ 0 1 0 0e388aa7d3ac3f351968dbdda6e3c5d9
++       `Flow.wrap`, que quebra em espaços e nas quebras suaves da `Hyphenation` no âmbito, e
+
+@ 0 2 0 091c04791a649d4713c7ea5a5897509a
++       Elástica entre uma única célula e a sua largura natural, ela não tem o piso da palavra mais
++       longa: sob pressão suficiente, uma célula mais estreita que a sua palavra mais larga é
+
+@ 0 1 0 1a3f29f277eb101e1f0f56e43b751855
++   entry .Fixed   uma coluna com exatamente `fixedWidth` de largura, qualquer que seja o seu conteúdo, encurtada com reticências
+
+@ 0 2 0 0d5f42c37386b3ad12c7d974652139fe
++         A demanda da coluna é rígida em `fixedWidth` e ela acomoda cada célula, já que a sua
++         largura nada deve ao seu conteúdo; uma célula mais longa que a largura é encurtada com
+
+@ 0 2 0 1216e31e28c8f65f1281e84ae8928eae
++     entry #ellipsis   o texto que termina uma célula encurtada: `…` por omissão
++   entry .Shortened   elástica entre uma célula e a sua largura natural; o que excede a largura fixada é cortado com reticências
+
+@ 0 1 0 070894fc7b4827be1d1af30d3f8e745e
++         negociada em vez de fixa: a coluna reivindica a sua largura natural, pode encolher até uma
+
+@ 0 2 0 07205220d9a0268a06c046de7dd7f00b
++     entry #ellipsis   o texto que termina uma célula encurtada: `…` por omissão
++   entry .Collapsible   rígida na sua largura natural, mas descartada da tabela por completo quando falta espaço
+
+@ 0 1 0 10c3cdbd3b0f3d68094921ef8b5d8c9b
++         A coluna reivindica exatamente a sua largura natural e nunca quebra; quando os mínimos das
+
+@ 0 1 0 1e7fa6357fe0753315e37e74bd4a0915
++ entry .Tabulation   dados organizados por um scaffold: o texto das células, pronto para ter o seu layout montado em qualquer largura
+
+@ 0 1 0 1c93e48e93d9943d1cf8de140a640ac2
++       apenas como o membro de tipo `#Row`. Independe de qualquer largura: `#grid` ajusta-a a
+
+@ 0 2 0 0a9a2fe556eead921b32ca4038a462d2
++       monta o seu layout na largura do terminal com o estilo, a métrica, a atenuação e a
++       hifenização no âmbito.
+
+@ 0 1 0 1a7da5422e36562406416aef8f4663d2
++       Measurable`, uma `Attenuation` e uma `Hyphenation` no âmbito, além do `Printable` do
+
+@ 0 1 0 082fc0db13432a7d02408d76031bc175
++   entry #layout   as larguras de coluna resolvidas numa largura, a partir das demandas dos títulos e de todas as linhas
+
+@ 0 1 0 0a480bcf6fc2c1af095b6d17ec8d11f8
++       colunas e resolve as larguras uma vez, produzindo um `Layout`. As suas `widths` são as
+
+@ 0 3 0 0534daf8cac3f33202595fb843c38287
++       largura da sua coluna e constrói um `Grid` de duas secções — os títulos e as linhas — que
++       partilham as mesmas larguras. Se os mínimos das colunas excedem `width` mesmo depois
++       que todas as colunas recolhíveis se foram, a `Attenuation` no âmbito é avisada:
+
+@ 0 1 0 06af65bae56a25f2036431c512a6cda0
++ entry .Grid   uma tabela ajustada a uma largura: secções de linhas em larguras de coluna fixadas, num estilo
+
+@ 0 4 0 08e19ba52ea84a8d093d9eed458c5a10
++       uma sequência de `Table.Row`s com as larguras de coluna que partilham — e o
++       `Table.Style` em que desenhá-las. `Tabulation#grid` cria um com duas secções, os títulos e
++       os dados; `#render` desenha-o como uma `Chain` de linhas, com uma linha divisória entre as
++       secções e as linhas superior e inferior do estilo em volta delas.
+
+@ 0 1 0 0363df873547929513354eff96ff4b18
++   entry .rowLines   as linhas visuais de uma linha da tabela, contra as larguras das suas colunas
+
+@ 0 1 0 04fb2227374099540ad067452479acc7
++       largura da sua coluna e alinhada verticalmente, envolta no preenchimento do estilo,
+
+@ 0 1 0 1673d067fb432c200ebdb21419d43769
++       colunas e dos seus ornamentos, com um glifo de junção onde quer que uma borda de coluna a
+
+@ 0 1 0 1369cd2bc1ab85ff0867e7bbc6b45a31
++   entry #sections   as secções, em ordem, cada uma com as suas linhas e as larguras que partilham
+
+@ 0 2 0 1c6075a85a52a7d00bcaddfa7cccc1df
++       Uma `Chain[text]`: a linha superior do estilo (se houver), as linhas de cada secção com
++       uma linha divisória entre as secções, e a linha inferior (se houver). Exige um `Text is
+
+@ 0 1 0 1d4fc5b3da4a7ee01a44b31ad53cef4c
++       sobreviveram (`#survivors`, com as suas larguras), as demandas agregadas a partir das quais
+
+@ 0 1 0 0c0a1102487bc0e7161370211eb7753c
++       uma linha é conhecida por `#height` sem renderizá-la quando nenhuma das suas células
+
+@ 0 1 0 0a48d1675fe1b0df006a8bc768a0824f
++       exibida linha a linha — um log que cresce, um ecrã que se redesenha — em que montar de
+
+@ 0 1 0 17327b410df498e0072a59e1a8219124
++       de ser escrito.
+
+@ 0 1 0 0885a178a4f945030e2a5af771403fcf
++   entry .solve   resolve as larguras das colunas numa largura, a partir das demandas agregadas
+
+@ 0 1 0 149e651563a1cc8c19b5d72a65636cbf
++       coluna o seu `Flex` a partir do seu agregado, descarta qualquer coluna que não possa ocupar
+
+@ 0 1 0 015c6818c04e4edd04fbf1f5eda7d11e
++       `Attenuation` no âmbito é chamada com o mínimo de que a tabela precisava e a largura que
+
+@ 0 1 0 086e21f16fe3efc41bf22b914abadc94
++       uma coluna já fixada pela largura não muda nada — o que `#stable` deteta. Exige um `Text
+
+@ 0 1 0 00e24b4742ea33e804ca50701b8bf726
++       Compara os `#survivors`: um redesenho pode saltar as linhas já desenhadas quando um layout
+
+@ 0 1 0 04ab130186a9c73d11e6d653664d5058
++       o seu `Columnar#fit`, emparelha cada uma com a sua decoração (lida de `decorations` pela
+
+@ 0 1 0 0805fdf675b849ec06d859bea11a1a2c
++   entry #lines   uma linha renderizada contra o layout: as suas linhas de texto
+
+@ 0 1 0 02902b205f12c951013487a667a179f8
++       Uma célula cuja largura natural cabe na sua coluna não é quebrada, então ocupa tantas
+
+@ 0 2 0 1e4e1cf5f2950e060210539e19f7cb9c
++       `Cells[text]` é uma linha expressa uma vez a partir do seu valor — o conteúdo de cada
++       coluna cortado em linhas, e as `Metrics` de cada célula (a sua palavra mais longa e a sua
+
+@ 0 1 0 0eb214be4557205808a1af9fa5173bf1
++   entry .of   células a partir de linhas já cortadas, ou de uma linha da tabela por meio das suas colunas
+
+@ 0 3 0 1f4f0f2eb257bcbf000ae897e76de8d7
++       Nem todas as disposições de texto em colunas são uma tabela. Uma lista de itens curtos — nomes
++       de ficheiros, as entradas de uma legenda — fica mais legível da maneira como `ls` dispõe um
++       diretório: tantas colunas quantas a largura admite, cada item numa célula, sem linhas
+
+@ 0 1 0 0000b5d9dceb2486040ca9262d1b1232
++   entry .layout   os itens em tantas colunas quantas cabem numa largura, uma linha por fileira
+
+@ 0 1 0 047926b67620702e067ee2b12bed9965
++       (duas, por omissão) entre vizinhas. Colunas de mesma largura — cada uma tão larga quanto o
+
+@ 0 2 0 0643958bac4504fa11359be9207aa98a
++       célula dentro da sua coluna, e uma fileira alinhada à esquerda não leva preenchimento
++       depois do seu último item. Um item mais largo que a largura ainda ocupa uma única
+
+@ 0 2 0 02ccd470f85c22a807fd8d73610810fb
++     chama `Columnation.layout` com os mesmos parâmetros: `gap` (por omissão, 2), `uniform`,
++     `downward` e `align` (por omissão, `TextAlignment.Left`). Exige um `Text is Measurable`.
+
+@ 0 1 0 02372f7941e9cb5813cf543792cc73c5
++ entry .tabulation   `rows.tabulation`: uma lista tabulada pelo `Tabulable` do seu tipo de elemento, ou um valor pelo seu `Tabular`
+
+@ 0 1 0 1841ce3a7aac5f5716f67eab6d958f00
++       tipo; `#tabulate` aplica-o a uma lista. O seu objeto companheiro deriva uma instância para
+
+@ 0 2 0 1c5d2556d79642440a26f0bcc1fd14ad
++       separado nas maiúsculas e capitalizado (`linesOfCode` torna-se `Lines Of Code`), a menos que
++       um `Table.Relabelling` para o tipo no âmbito diga outra coisa — e fornece instâncias para
+
+@ 0 2 0 1d1386fad14a73fc1cfbc2f5c19bfefe
++       scaffold `Tabulable` do próprio tipo do campo, adaptado ao registo com
++       `Column#contramap`, de modo que um campo de um tipo case class contribui, pela sua vez,
+
+@ 0 1 0 005daf9de64dcf710adb2e74062d8b51
++       Uma instância própria é a costura para um tipo cujas colunas não são os seus campos:
+
+@ 0 1 0 0220e9778fcabe2d09d9d73c41cfe39f
++   entry .JoinTabulable   a instância derivada para um tipo produto, sobre as colunas dos seus campos
+
+@ 0 1 0 04a4a8a9ba609e5a0aaf087eab6c6fee
++         dadas. Normalmente não é nomeada pelo utilizador; `conjunction` cria uma.
+
+@ 0 1 0 0dcadddf0d0897960b32a6ff8dd796c6
++       O `Tabulable` de cada campo dá as suas colunas, que são adaptadas ao registo e recebem
+
+@ 0 1 0 1eb146274b4518111f5cbe1f1e85782f
++       `Table.Relabelling[derivation]`, se houver um no âmbito, e caso contrário separado nas
+
+@ 0 2 0 1288dffa76f27bad195bd5b33ab46961
++       A coluna recolhe-se com limiar `0.3`, então um número solitário é a primeira coisa a sair
++       quando um registo de vários campos é comprimido.
+
+@ 0 1 0 00f5ce1172a9130410742359c8dd508f
++       Exige um `Decimalizer` no âmbito, que decide quantas casas decimais são exibidas.
+
+@ 0 1 0 01eebfcf8a4c4828062ddb4cee007695
++       O scaffold é construído uma vez, de forma preguiçosa, e reutilizado em cada chamada.
+
+@ 0 1 0 1258d94c3c822f080d8aae4c05868aaa
++ entry .Tabular   uma classe de tipos: um valor que é ele próprio uma tabela, fornecendo tanto as suas colunas quanto as suas linhas
+
+@ 0 1 0 04cac44dd453929b1d232bd0e6c7f657
++       único valor que contém as suas linhas: `#table` dá o scaffold do seu tipo `#Element`,
+
+@ 0 1 0 13cc8a088cefc57212a94687a155311f
++ entry .Table   o namespace de uma tabela renderizada: as suas células, linhas, secções e estilo, e `Table.Error`
+
+@ 0 1 0 178636cfaebd1d1b1615528dd1cbdbef
++         a sua palavra mais longa, então uma tabela cuja coluna de descrição contém
+
+@ 0 1 0 1ed6118c8aa3ccd213b559afec8ee00c
++   entry .Cell   uma célula tal como renderizada: as suas linhas ajustadas, largura, alinhamento e decoração
+
+@ 0 3 0 0dee17c43c36b1e107c1a0d6b5247698
++         O registo que o renderizador faz de uma célula quando `Layout#tableRow` a
++         ajustou: as linhas que ela exibe na largura da sua coluna, quantas são, como se
++         alinham e a sua decoração. Quem usa `Grid` ou `Layout` vê-as dentro de uma `Row`; nada
+
+@ 0 1 0 0cef3aa3b992e5901d280837cb04b654
++     entry #textAlign   como cada linha é preenchida até à largura
+
+@ 0 2 0 10d616d69d3bfab21aa611e219a094fe
++     entry #apply   a linha num índice, que quem chama já verificou contra `minHeight`
++   entry .Row   uma linha de células ajustadas, com a sua altura em linhas de texto
+
+@ 0 2 0 1409503e15d200c800ff7cf9c638c5a2
++         número de linhas de texto da sua célula mais alta, e uma célula mais curta é posicionada
++         dentro dela pelo seu alinhamento vertical.
+
+@ 0 2 0 14260cca0f300a9e0d559175d9707ea1
++     entry #apply   a célula num índice de coluna
++   entry .Section   uma sequência de linhas que partilham larguras de coluna
+
+@ 0 1 0 13acf48db5f5619415be0edc873ba4a0
++         Um `Grid` é uma lista de secções, desenhadas com uma linha divisória entre cada par.
+
+@ 0 1 0 1a089aea4452714707bc53e79477c932
++         de cada secção são renderizadas contra as próprias `widths` da secção.
+
+@ 0 1 0 1b29540f7f28629819260bd2af2269b0
++     entry #widths   as larguras de coluna às quais as linhas da secção foram ajustadas
+
+@ 0 1 0 112e3f1c33a8fb051bd84009167da923
++         Conteúdo `Teletype` estilizado tem o seu layout montado pela sua largura visível em todos
+
+@ 0 3 0 153270016a75d1e81b3c25c47a725a21
++     entry #columnCost   os ornamentos que uma coluna acrescenta: o seu preenchimento dos dois lados e uma borda
++     entry #cost   os ornamentos de um dado número de colunas: os seus custos e a borda de fechamento
++   entry .Relabelling   substitui os títulos de coluna que uma tabela derivada tira dos nomes dos seus campos
+
+@ 0 4 0 04d6e9b0e19a6fe21c5639736255ae57
++         títulos desejados no seu lugar, consultada pelo `Tabulable` derivado para `target`: um
++         campo nomeado no mapa recebe o título mapeado, e qualquer outro o seu nome separado nas
++         maiúsculas e capitalizado. Basta um given no âmbito no ponto da derivação; o trait é
++         covariante no seu alvo, então um relabelling para um supertipo aplica-se aos seus
+
+@ 0 1 0 19e347101c3f9f8d14f132d7afdd7ece
++         Chamado uma vez e guardado em cache; um campo ausente do mapa mantém o seu título derivado.
+
+@ 0 2 0 1259346e29324b3c070584a70ee7992b
++       biblioteca fixa: um relatório escrito num ficheiro, onde ninguém verá que as colunas
++       foram estropiadas, quer uma falha; uma exibição interativa, em que o utilizador pode
+
+@ 0 1 0 092779dbfd694ca9065540a72bab6a8c
++       precisa de uma no âmbito.
+
+@ 0 1 0 1814106f5a6f5f8e14da8cf54a68eff9
++       âmbito. Nenhuma das duas está no âmbito sem um import, já que `import soundness.*` não
+
+@ 0 1 0 17504375a7b7665517361eab109079ff
++       as suas larguras mínimas e as linhas passam da largura pedida.
+
+@ 0 1 0 17de22b7432392f11dc8fa007b60850b
++       O desenho das caixas é escolhido pelo given `Table.Style` no âmbito, e a escolha nunca é
+
+@ 0 1 0 0c9732c253bd3fca04b52417c5d58bac
++   entry .thinRoundedTableStyle   linhas divisórias finas em toda a parte, com cantos arredondados
+
+@ 0 1 0 17942804427d4b4e1589cbbabebec922
++       As células mantêm o seu preenchimento, então as colunas ficam separadas por dois espaços
+
+@ 0 2 0 1874731991e2a5e10b4cb804fd374fda
++       As linhas superior e inferior são `Unset`, então a tabela é a sua linha de títulos, uma
++       linha divisória e as suas linhas.
+
+@ 0 1 0 0b3160ad2d8677301abfa591bba56d62
++     célula ímpar à direita; `Justify` espalha os espaços entre as palavras para que cada linha,
+
+@ 0 1 0 0120acebe833346e16998d04e442f5da
++ entry .VerticalAlignment   onde uma célula fica numa linha que outra célula tornou mais alta: o `Alignment.Vertical` do tessellate
+
+@ 0 3 0 06be095a2ef5404e12c11aed47d4a75d
++     célula quebrada torna mais alta a sua linha inteira, e as outras células dessa linha ficam
++     no topo, no meio ou na base da altura extra conforme o `verticalAlign` da sua coluna;
++     `Top` é o predefinido para qualquer tipo.

@@ -1,0 +1,106 @@
+jiku 2 language
+
+% 0 1 0 182e5a146de471671ed109e2dac10ae1
+
+% 13 1 0 07bc1b324fd18511056103022cf0e2fe
+
+% 13 1 0 0f53d955aee656510a540ded6f997cea
+
+% 13 1 0 113f626d2f749ca00b56f8ad5568d7d9
+
+% 0 1 0 065f0116a5331c401b37f14168443ac7
+
+% 3 1 0 0d6b18f4ec3c3869029cd2e2f223fa9f
+
+@ 0 8 0 0c88efe0f13986081d0719d89fd20481
++         Fehler `↯/s.137.2`: _the native tool `tool` is not available on the PATH_. Ausgelöst
++         von den suchenden Konstruktoren — `WasiToolchain()` für `wasm-tools` und
++         `wit-bindgen`, `nativeEdges()` für `clang` und `clang++` —, sodass eine Kante, deren
++         Werkzeuge fehlen, nicht gebaut werden kann und ein fehlendes Werkzeug beim
++         Zusammensetzen der Toolchain gefunden wird, nicht erst, wenn ein Linkvorgang scheitert.
++         `nativeEdges()` meldet auch einen nicht erkannten Build-Host, der sein eigenes Triple
++         nicht nennen kann, als Fehlen von `clang`.
++     entry #tool   der Name des fehlenden Werkzeugs
++   entry .Setting   eine Werkzeugeinstellung, gerichtet an die Formate, deren Erzeugung sie konfiguriert
+
+% 14 2 0 0380bb90ef40167f158502e1499f20a3
+
+@ 0 5 0 092a9d05ed0837600c72d815acc62b03
++     entry .host   das eigene Triple des Build-Hosts, aus `os.name` und `os.arch`, oder `Unset`, wenn nicht erkannt
++         macOS, Linux und Windows auf ARM64 oder x86-64 werden erkannt; jede andere Plattform ist
++         `Unset`, und `nativeEdges()` ohne explizite Triples meldet dies als Fehlen von `clang`,
++         da ein solcher Host auch keine Laufzeit von Scala Native hat.
++     entry #text   das LLVM-Ziel-Triple
+
+@ 0 9 0 00368ec22347176001fcdd20e798c845
++       `EntryPoint(Fqcn(t"com.example.Main"))`. Einstiegspunkte werden an `Toolchain#produce`
++       übergeben und gelten entlang des ganzen Pfads; jedes Werkzeug wendet sie an oder
++       ignoriert sie, je nachdem, was sein Format verlangt: Ein ausführbares `Artifact.Jar`
++       nimmt höchstens einen, als seine `Main-Class` (keiner bedeutet ein JAR ohne
++       Hauptklasse; zwei lösen `Link.Error` mit dem Grund `ManyEntryPoints` aus); ein natives
++       `Artifact.Binary` verlangt genau einen (sonst `NoEntryPoint`); eine `Apk` verlangt genau
++       einen, nämlich ihre Launcher-Activity; JavaScript- und Wasm-Links initialisieren jeden
++       als Modulinitialisierer; und eine `Library` oder ein `Dex` ignoriert sie vollständig, da
++       keines von beiden einen Einstiegspunkt speichert.
++   entry #mainClass   der vollqualifizierte Klassenname
+
+% 13 1 0 0ea5c37bd6dd51db05fb92d548307de1
+
+@ 0 7 0 0dce1e6269a1721d0d1e72f917fc0ac3
++           Ein `Compiler.Process`, dessen Ergebnis bereits abgeschlossen ist, wenn er
++           zurückgegeben wird, da Sitzungskompilierungen synchron laufen; `complete()`
++           funktioniert trotzdem und gibt es zurück. `#classfiles` enthält, was die
++           Kompilierung erzeugt hat, und `#save` materialisiert es.
++       entry #classfiles   jedes von der Kompilierung erzeugte Artefakt, nach seinem Pfad im Klassenpfad geschlüsselt
++           Classfiles, TASTy, `.sjsir` oder `.nir`, als `Map[Path on Classpath, Data]`,
++           geschlüsselt nach dem Ort, den jedes auf einem an der Ausgabe verwurzelten
++           Klassenpfad hätte (`/Alpha.class`, `/pkg/Name.tasty`). Leer, wenn die Kompilierung
++           scheiterte, bevor das Backend lief.
+
+% 0 1 0 03b614ed5742b7ed0a62df489739acad
+
+% 1 1 0 083f71636537b2e10b640ad8dfdc3ae9
+
+% 13 1 0 0f4c34e3fad178a909678af63d45e937
+
+% 13 1 0 0a82ae30f51d8df602e549be608e3a47
+
+@ 0 6 0 19afd6943b79cf17043ff1338fdfdbdb
++       `kotlincEdges(kotlinc)` ist eine Liste mit einer Kante, die den `Kotlinc` trägt, den sie
++       steuert. Nur das JVM-Backend ist modelliert: Kotlins andere Backends erzeugen klib
++       statt eines Universums, das anthology kennt. Das Werkzeug namens `kotlinc` bildet ein
++       Scheitern auf `Link.Error` mit dem Grund `CompilationFailed(notices)` ab, einen Absturz
++       auf `CompilerCrash` und einen nicht konfigurierbaren Compiler auf
++       `CompilerUnusable(t"kotlinc")`, wie es `scalacEdges` tut.
++   entry .apply   die Kantenliste für einen `Kotlinc`
+
+% 14 2 0 0a9042c27abc5261175fc10d57f34266
+
+% 0 1 0 02ae12fccf72d1330b8f00a7da5f4519
+
+% 14 2 0 07d742d5c5698de71051d6ffb6191fa8
+
+% 14 2 0 149e71f205d03356097732723850de66
+
+% 14 2 0 05e1c4a73a92b2b4039518643c3fa3c3
+
+@ 0 6 0 0a36664d3541e5fc13cdf7cafdf31c13
++         `debug` ist die Vorgabe und am schnellsten gelinkt; die Release-Modi optimieren,
++         `releaseFull` am aggressivsten.
++     entry .debug   ein Debug-Build (die Vorgabe)
++     entry .releaseFast   ein optimierter Build, der die Link-Zeit bevorzugt
++     entry .releaseFull   ein vollständig optimierter Build
++   entry .lto   Link-Zeit-Optimierung: `none`, `thin` oder `full`
+
+% 14 2 0 04d4b8a66cd382fa062af972dfcd342e
+
+@ 0 3 0 066598e5ae5ede6a14c574e05c848780
++   entry .apply   sucht nach `clang` und `clang++`, dann eine Kante je Triple (oder für das des Hosts)
++       Löst `Toolchain.Error(t"clang")` für einen fehlenden Compiler aus, und dasselbe für einen
++       Build-Host, dessen Triple nicht erkannt wird, wenn keine Triples genannt sind.
+
+% 14 2 0 09453a1b8c70d1ec066a3cb6caaf5ea9
+
+% 14 2 0 1527526b8ce54a9419953ad811183603
+
+% 0 1 0 0828b4ed4954fd851bd161c78478fffa

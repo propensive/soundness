@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 4 0 0c6116eacc3d79580791d7aa9f90e04a
++ `Dag` хранит только прямое направление. Поиск предшественников узла означает просмотр всех
++ рёбер — стоимость, несоразмерная вопросу. Операции, которым это нужно, — `predecessors`,
++ `ancestors`, `lineage`, `bypass` и `-`. Без подтверждения стоимости они не компилируются:
+
+@ 0 1 0 1fccbd4ca65e749c06d18d427ee6fa15
++ Подтверждение даёт импорт:
+
+@ 0 1 0 0525d872b386b967004632b9e2c3686e
++ `predecessors` здесь не требует подтверждения. `frozen.snapshot` возвращает `Dag`.
+
+@ 0 12 0 0e39f88be623f93716bcfae4ef7e4cc8
++ column  Правка
++ column  Возвращает
++ column  Подтверждение
++ row  `add(a, b)`  `Dag` или порождает `Dag.Error`
++ row  `remove(a, b)`  `Dag`
++ row  `- n`  `Dag`  `linearScan`
++ row  `bypass(n)`  `Dag`  `linearScan`
++ row  `bypassAll(nodes)`  `Dag`  `linearScan`
++ row  `subgraph(nodes)`  `Dag`  `linearSize`
++ row  `+ (a -> b)`  `Digraph`
++ row  `++ other`  `Digraph`
++ row  `map(f)`  `Digraph`
+
+@ 0 7 0 01f82b72ee0ab78c14f169b00c6f3ca8
++ - [Деревья](trees.md) рисуют деревья и графы как текст.
++ - [Коллекции](collections.md) описывают словарь, который разделяет граф, и подтверждения
++   стоимости в `dysasymptotics`.
++ - [Конкурентность](concurrency.md) выполняет задачи, которые упорядочивает граф зависимостей.
++ - [Невозможные состояния](../../philosophy/impossible-states.md) объясняют, почему `Dag` не может
++   содержать цикл.
++ - [Диаграммы](charts.md) рисуют граф в виде кольцевой диаграммы, а [компилятор](compiler.md)
++   строит тулчейн в виде графа.

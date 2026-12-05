@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 1 0 168f0fbd774e297e051ecd22ef60eb3b
++ A prosa aprende-se por analogia, e uma API bem projetada também. Um leitor que viu
+
+@ 0 1 0 1104c541273e9b171da1e1b734997fc3
++ `bytes.read[Audio in Wave]` lê um ficheiro WAV e que `stream.read[Csv]` leria CSV — um único
+
+@ 0 3 0 03faa73f650eddc40ab81cb34a18f703
++ vocabulário: tudo o que pode ser descodificado é `text.as[T]`, tudo o que pode ser exibido é
++ `value.show`, tudo o que é transmitido em stream é `source.stream[Data]`, cada literal
++ verificado é um interpolador (`url"…"`, `p"…"`, `json"…"`, `v"…"`), e cada forma serializada faz
+
+@ 0 2 0 05ee4158a10c20cc0becffbef37470ec
++ A analogia é uma restrição de design, e não um acidente: um novo módulo *deve* grafar a sua análise
++ como `read`, a sua renderização como `show`, os seus literais como um interpolador — porque, no
+
+@ 0 1 0 164375b68d6b2f541c8cbf2be987e7c8
++ pedido: para barra, uma resposta HTTP, OK, a página inicial…”. Um leitor que conhece HTTP
+
+@ 0 1 0 092a4f21e348b859124c8fb43e2b8842
++ Cada um lê-se como uma afirmação sobre o domínio, e não como uma instrução para uma máquina.
+
+@ 0 1 0 0ed0dc070384b7b51e9092913d883f66
++ Prosa que se lê bem não é prosa sem nada por trás. Cada linha acima apoia-se em vários dos outros
+
+@ 0 3 0 197e89333fb502e60b1ea946d3d99c53
++ row  `path.open[Directory](Read & Exclusive)`  uma [capability com âmbito](delimited-scopes.md), um conjunto de concessões em nível de tipo e a [verificação de capturas](capture-checking.md) provando que o handle não escapa  um diretório a ser aberto para leitura exclusiva
++ row  `t"2011-12-13".as[Date]`  uma classe de tipos resolvida pelo tipo de destino, uma estratégia de erro contextual e um calendário  texto a tornar-se uma data
++ row  `5.25.pm on 2018-Aug-11`  um literal verificado em tempo de compilação, um construtor [infixo](infix-types.md) e uma validação que rejeita `13.00.am`  uma hora numa data
+
+@ 0 1 0 1ac30a9e877fa1860b4c1fc35bdf06dc
++ capability precisa de ser nomeada, ou um tipo atribuído —, é porque o leitor genuinamente precisa
+
+@ 0 1 0 18a3e0d353d25a040a74ea71b6aae688
++ **Atribuições de tipo intrometem-se.** Onde a inferência não alcança, um tipo precisa de ser
+
+@ 0 1 0 0bbd5b6dbbc0b5ce143da8b129799799
++ **Alguns domínios não têm um bom vocabulário quotidiano.** Uma pipeline de stream lê-se bem; o
+
+@ 0 1 0 0dba0969c24af7fb06a8d00447af951d
++ uma frase continue a ser uma frase.

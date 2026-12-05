@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 0850783242aa97c90dd9369bd8cd62fe
++ começar num e terminar em outro. `delineate` transforma um stream de bytes num stream de
++ linhas, levando uma linha inacabada de cada bloco para o seguinte, e `records` entrega-as uma de
+
+@ 0 2 0 0cdf6cb30905d803135950212deae11e
++ [Registos](../../soundness/modules/streams.md#records) descreve streams cujos elementos são
++ registos, e não bytes.

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1fe142b3e5a4ac0c053bddbf76b40ad0
++ La voce chiave di volta: `etc/migration.md` definisce il formato delle istruzioni di migrazione
++ eseguibili da un agente, cioè che cosa è cambiato, come individuare il codice interessato, la
++ riscrittura esatta e come verificarla, e la CI impone che le pull request etichettate come
++ incompatibili portino istruzioni in quel formato. Diversi filoni terminano qui: è ciò attraverso
++ cui passa `api-6` e ciò che `tool-5` serve agli agenti.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 01bfed4ca80675321bb674dc452b664d
++ # De texto para um valor, e de volta, num passo cada
+
+@ 0 1 0 03d4d01ee3052c2910865d50dc342b21
++ mantida em XML, e `Text over Xml` é um texto que carrega XML, então analisar e descodificar, e

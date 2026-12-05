@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 7 0 0679431a120a39331ecf6274ce202c38
++     **直積**とは、ケースクラス、タプル、列挙型のケース、またはシングルトン（ケースオブジェクト、またはパラメーターのない列挙型のケースで、フィールドのない直積である）である。その値は**フィールド**であり、固定された型、正準な順序、ラベルを持つ。
++     **直和**とは列挙型またはシールされたトレイトであり、その選択肢は**バリアント**である。
++     エンジンはそれぞれを `scala.deriving.Mirror`（ここでは `Reflection`、`ProductReflection`、`SumReflection` という別名を持つ）を通じて認識するので、ミラーを持たない型（普通のトレイトや、ケースクラスではないクラス）は導出の時点で失敗する。
+
+@ 0 30 0 146f6bcf7e0484880d4113c0e1a86816
++         規則が `inline` なので、その中の関門付きのコレクション操作（`.all`、`.to[List]`、序数による `List` の添字付け）は、導出が展開される所で、そこで import されているすべてのものに対して解決される。
++         そうした操作が、同じ行が普通の `def` ではコンパイルできるのに展開の中では解決に失敗するなら、規則が呼ぶ普通のヘルパーメソッドに移す。
++     entry #conjunction   直積の規則：フィールドのインスタンスから直積のインスタンスを作る
++         抽象的で、導出するオブジェクトが実装する。
++         `conjunction[derivation <: Product: ProductReflection]: typeclass[derivation]^` は、導出されたグラフの直積型ごとに、ミラーをスコープに置いて一度呼ばれ、インスタンスを返す。通常は `fields`、`contexts`、`build`、`construct` の上のラムダとしてである。
++         `<: Product` の境界とコンテキスト境界はどちらも必須である。
++         キャプチャ検査のもとでは結果は新しい（`^`）ので、インスタンスは組み立てに必要だったものをキャプチャしてよい。`Derivation#derivedOne` がそのキャプチャを消去する。
++     entry #typeName   導出の対象となる型の名前（`Text` として）
++         `typeName[derivation]` はミラーのラベルである。`case class Person` なら `Person`、対なら `Tuple2` である。
++         どちらの規則でも、またラムダの中でも使え、型やバリアントを名指しする描画のためのものである。
++     entry #tuple   直積がタプルかどうか。コードのコンパイル時に決まる
++         `inline if tuple[derivation] then … else …` によって、描画はタプルの型名を落とせる。タプルのフィールドのラベルは `_1`、`_2`、… である。
++     entry #singleton   直積がシングルトン（ケースオブジェクトまたはパラメーターのないケース）かどうか
++         `inline if singleton[derivation] then typeName[derivation] else …`：シングルトンにはフィールドがないので、描画は名前だけを示し、パーサーにはパースするものがない。
++   entry #derivedOne   一つの直積型に対する、一段の深さのインスタンス
++       ミラーを召喚して型に `conjunction` を適用し、新しい結果を `typeclass[derivation]` に絞り込んだもの。
++       ここでは直和型はコンパイルエラーになる。
++   entry #derived   任意の直積型に対してインスタンスを導出する given
++       `Derivation#derived` と同じく、到達できる型のグラフを組み立ててルートのインスタンスを返す。各型は `derivedOne` で導出される。
++       この導出には `disjunction` がないので、到達できる型の中に直和があるとコンパイルエラーになる。
+
+@ 0 4 0 1f2f5df220c354761948cbc73e9abcc0
++       一つのフィールドパスに対する上書きは vicarious を通じて来る。`specifically { case root.opponent.name() => shout }` として組み立てた `Duel is Specific over Display` がスコープにあると、導出されたインスタンスはまさにそのパスで `shout` を使い、他の所では既定のものを使う。その given がローカルであっても、オブジェクトやパッケージのメンバーであっても同じである。
+
+@ 0 7 0 0b4052e540668f6710a661d178c5dd74
++ entry .index   コンビネーターのラムダの中での、現在のフィールドまたはバリアントの位置
++     フィールドなら `Int & FieldIndex[field]`、バリアントなら `Int & Variant.Index[variant]` である。
++     ブランドは数を要素の型に結びつけるので、`complement(product)` は別の値から同じフィールドを読み出し、正しく型付けできる。
++     `Int` として比較や算術ができるが、それでネイティブの `List` を添字付けするには `columns(Ordinal.zerary(index))` と書き、`dysasymptotics.linearAccess` のような計算量の関門を import したうえで `Optional` を得る。

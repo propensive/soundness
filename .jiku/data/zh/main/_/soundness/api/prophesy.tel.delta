@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 11 0 0a1534eb6244a3580c54a640f26c9114
++         `#name` 是该 given 头部符号的限定名——对于派生的实例，则是派生方法的限定名——`#tpe` 是该参数拓宽后的类型，作为 stenography 的 `Syntax`。
++     entry #name   所提供的 given 的限定名，或派生它的方法的限定名
++     entry #tpe   合成参数拓宽后的类型，作为 `Syntax`
++   entry .scan   带类型的树中每个经过精化的调用点，按位置排序
++       接收一个 `Quotes` 和一个带类型的 `Tree`，返回按 `#start` 排序的 `List[Elaboration]`，并合并同一调用中多个参数子句的类型参数和 given 参数。
++       扫描对活动的类型检查运行和从 TASTy 反序列化的树同样有效：推断的类型参数通过跨越其所包裹的整个函数树来识别，合成的 `using` 参数则通过在其子句末尾长度为零来识别。
+
+@ 0 22 0 148b12f20bffac88145bc12f6cefaeb4
++         `KeywordPattern` 的分支用来与反转上下文中单个词素匹配的元素。
++         `Exact(lexeme)` 匹配一个词素；类别元素是通配机制，让精心整理的树无需枚举每个字面上下文即可泛化：`AnyKeyword` 匹配任何 `Lexeme.Keyword`；`AnySymbol` 匹配任何 `Lexeme.Symbol`，即 `+`、`::` 和 `++` 之类运算符组成的开放类别；`ValueEnd` 匹配任何结束一个表达式的词法单元（右括号、项标识符或字面量）；`TypeEnd` 匹配任何结束一个类型的词法单元（类型标识符或右 `]`）；`AnyOf(lexemes)` 匹配一个集合中的任一个；`Any` 匹配每个词素。
++     entry #matches   该元素是否接受某个词素
++   entry .Expectation   语法在插入点处期望何种非关键字内容
++       一个枚举：`TermBinding`，正在书写一个全新的项名称（在 `val`、`def` 之后，或在参数的开头），因此应抑制成员补全；`TypeBinding`，正在书写一个全新的类型名称（在 `class`、`trait`、`type` 之后）；`TypeIdentifier`，其后只能是类型（在 `new`、`extends`、类型标注的 `:` 之后），因此提供的内容收窄为类型；以及 `Nothing`，不可能出现关键字但成员补全仍然有效，例如在 `.` 之后。
++   entry #result   由目前已匹配的上下文确定的关键字，或为 `Unset` 以继承外层节点的结果
++   entry #branches   该节点的细化，每个由一个 `Element` 及其匹配时要下降进入的子树组成
++   entry #apply   为从插入点向外读取的反转词素上下文查找关键字
++       返回沿第一条匹配路径找到的最深的 `Keywords`；如果该路径上没有节点带有结果，则返回 `Keywords.empty`。
++       上下文只按树的深度被消耗，因此传入一整行长代码的代价并不比只传入其最后几个词法单元更高。

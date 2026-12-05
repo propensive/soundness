@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 5 0 19c2106276534c8911e2e03ac0f35067
++ `Reply` to czyste dane: jej wiadomość, przyczyna zatrzymania, zużycie oraz model i identyfikator
++ zgłoszone przez dostawcę. Może więc opuścić blok, podobnie jak migawka `llm.history` czy zagregowane
++ `llm.usage`. Sama sesja jest [zdolnością][zdolność], ograniczoną przez sprawdzanie przechwytywania
++ do bloku, który ją posiada. Połączenie zamyka się wraz z końcem bloku, więc zwrócenie sesji, albo
++ czegokolwiek, co ją przechwytuje, jest błędem kompilacji.
+
+@ 0 2 0 08b7a68791aea9571bb189e63612ef1c
++ Odpowiedź, tak jak sesja, jest ograniczona do bloku: czyta z połączenia, więc również nie może być
++ wynikiem bloku.

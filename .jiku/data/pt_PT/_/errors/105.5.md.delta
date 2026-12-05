@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 02ee510583f9323102a9880ef4fafb1c
++ **Resolução.** Escolha um dos digests que têm identificador; o predefinido, SHA-256, é o que cada perfil
+
+@ 0 1 0 0ee65c1f91e2fcc91c9a924f34a10921
++ num certificado.
+
+@ 0 2 0 00085eac31de79d9098639bf8f4c96bd
++ **Resolução.** Isso indica um fornecedor que não segue as codificações de chave do contrato `Crypto`;
++ verifique qual fornecedor está em âmbito.

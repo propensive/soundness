@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 066ee78a100990801004573fa96aa96c
++ `store` não pode falhar, já que acrescenta o que falta. `reference` apenas procura, e um valor que a
++ base de dados não contém não tem referência, então levanta um `Database.Error`, que algo precisa
+
+@ 0 1 0 0aab889a5e3ffb7802db2e1000a40a8e
++ [Relacionar](../../soundness/modules/database.md#relating) descreve a pesquisa, e

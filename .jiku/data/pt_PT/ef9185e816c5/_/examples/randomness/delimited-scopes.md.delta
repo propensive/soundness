@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 1 0 08d1a07213648db3025cd5827758b456
++ # Um âmbito que pode ser repetido
+
+@ 0 3 0 05929ff39705f7590fae2fd60f0f4925
++ Cada chamada abre um âmbito próprio, e cada âmbito começa na semente.
++ [Reproduzir uma execução](../../soundness/modules/randomness.md#reproducing-a-run) diz até onde
++ vai a garantia, e os [âmbitos delimitados](../../philosophy/delimited-scopes.md) por que um bloco

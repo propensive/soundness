@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 195cd03b1e0d951b09ece0a86ef91235
++ Um dispositivo de saída é aberto como uma linha durante um bloco, e libertado quando o bloco
+
+@ 0 2 0 02412cdce4ebc16f112bad485e897393
++ [Linhas com âmbito](../../soundness/modules/audio.md#scoped-lines) descreve as flags de uma
++ linha, e os [âmbitos delimitados](../../philosophy/delimited-scopes.md) o padrão.

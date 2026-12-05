@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 07bac943adbf7c1415e6e2bebe28b43e
++ # Teclas desmontadas num padrão
+
+@ 0 1 0 17278e1957357caa017afe8d01075c03
++ torno da tecla. Por isso, um `match` sobre pressionamentos de tecla lê-se como as teclas, e nunca

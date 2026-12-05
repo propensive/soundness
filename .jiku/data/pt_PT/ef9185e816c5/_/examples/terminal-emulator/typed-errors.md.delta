@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 18f1cd59037267121e9cf668501b0b1e
++ `Pty.Error`, e `consume` di-lo no seu tipo, então um método que alimenta um terminal também precisa
++ de tratar o erro ou declará-lo.
+
+@ 0 1 0 0a8b0837ad869efd0d1256e829a80f7c
++ [Alimentar um terminal](../../soundness/modules/terminal-emulator.md#feeding-a-terminal) descreve

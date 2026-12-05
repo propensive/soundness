@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 8 0 1226a203efdc8cc01b4d6e7ac38ba60a
++     L'API di ogni fornitore è un dialetto JSON: una richiesta con il modello, i messaggi fin qui e
++     qualche manopola di regolazione; una risposta con blocchi di contenuto, un motivo di arresto e
++     conteggi di token; una variante in streaming di server-sent event; e un protocollo di chiamata
++     degli strumenti. I dialetti differiscono in ogni dettaglio e concordano in ogni concetto, quindi i
++     concetti sono modellati una volta sola — `Llm.Message`, `Llm.Content`, `Llm.Reply`, `Llm.Usage`,
++     `Llm.Tool`, `Llm.Stop`, `Llm.Event` — e tradotti su ogni protocollo da un `Llm.Dialect` privato
++     che il `Sessional` del fornitore costruisce. Un blocco che il protocollo non modella viene
++     conservato alla lettera come `Llm.Content.Opaque`, così una trascrizione non mente mai.
+
+@ 0 8 0 12a4d456b7e54b93184aa205b3e43a58
++         Un dialetto parla tramite due metodi: `#exchange` per una risposta completa, `#stream` per lo
++         stream di eventi, entrambi a partire da un `Exchange` puro; `#name` nomina il protocollo, e
++         `#structured` dice se rispetta `Exchange#format` in modo nativo. I quattro dialetti della
++         libreria (la Messages API di Anthropic, le Chat Completions e le Responses di OpenAI, Gemini)
++         sono privati e vengono costruiti dal `Sessional` di ciascun fornitore, catturando le
++         capability HTTP e la tattica di chi chiama, così la sessione non tocca mai HTTP. Il trait è
++         pubblico perché un test possa simularne uno; il costruttore di `Session`, che prende un
++         dialetto, non lo è, quindi un dialetto personalizzato non può essere pilotato tramite una
++         `Session` dall'esterno della libreria.

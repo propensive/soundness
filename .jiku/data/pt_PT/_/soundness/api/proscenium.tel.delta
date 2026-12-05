@@ -1,0 +1,300 @@
+jiku 2 language
+
+@ 0 1 0 17bb5ab5dbe78949136227c5f9168ee3
++ info   o prelúdio contra o qual cada módulo do Soundness é compilado: as suas coleções, marcadores e nomes abençoados
+
+@ 0 1 0 0c1f66a6e9bfd08e0fd7341a11715d60
++     _Proscenium_ é o namespace predefinido do Soundness. Cada módulo do build é compilado com
+
+@ 0 1 0 1461387c9871b24a09584e56bdb383da
++     pacote `scala` são importados implicitamente; o que um ficheiro-fonte enxerga sem um
+
+@ 0 1 0 1fb4eec661b5007005a55295ce97fd7f
++     guarda-chuva (os objetos companheiros das coleções como `val`s estáveis, para que os seus
+
+@ 0 1 0 0d9b5b7d117574e805b771620f8ef429
++     stdlib. Os seus objetos companheiros contêm a construção (`apply`, `empty`, `from`,
+
+@ 0 1 0 08235a143d65c7a0071ba64c7c428e7b
++     parcial: `head` devolve um `Optional`, a menos que o recetor seja comprovadamente
+
+@ 0 1 0 0f953efe8ff12f8c06bac4fdaf6f4381
++     Não existe, deliberadamente, nenhuma conversão implícita entre uma coleção opaca e a sua
+
+@ 0 1 0 19cdb6ecfafda0041a14db9cecc4dab8
++     **Os marcadores.** `Populated` é um refinamento estrutural que regista uma prova de
+
+@ 0 1 0 0a24fc8fedf8d7b0098658bd2b856afa
++     aridade fixa e pelo `occupied` de rudiments; `Sized[n]` regista uma prova de
+
+@ 0 1 0 1335b59776af29d601ae128ee786a240
++     (`Less`, `Same`, `More`) é o resultado de toda a comparação de três vias no Soundness, a
+
+@ 0 1 0 0f6258916aae1aff1cc0fc447bc7d3ac
++     coleção da stdlib numa costura de interoperabilidade precisa de se anunciar com
+
+@ 0 1 0 1987eea4d3efd53b0846fb56fc2b315e
++     importados ficheiro a ficheiro.
+
+@ 0 1 0 0147ab421580e98816332ecd8a2b841a
++     (o seu objeto companheiro não pode ser exportado), então é um *símbolo distinto* de
+
+@ 0 1 0 08971a6da84916170e6abf7cd36fc38d
++       usá-lo, mas os seus direitos de acesso estão no seu conjunto de capturas: qualquer
+
+@ 0 1 0 08de84ea2c426bcf023d91b29db73e81
++       uma referência partilhada ou congelada lê com `readUnchecked(index)`, que é parcial
+
+@ 0 1 0 19736929246599671ff2adb5bed301dc
++       que devolve `Optional`, e o `apply` indexado por ordinais de rudiments. Num ponto de
+
+@ 0 1 0 0b67bc616c6f1da408f53d7e1289589c
++       comentário que nomeia a sua prova.
+
+@ 0 1 0 01a9a94dbddc863c093e2c462cede147
++       A igualdade num array é a identidade de referência — o alias opaco não pode
+
+@ 0 1 0 0fafa8c6734a2f3216f0c683d4b478f5
++       consumido e substituído (`grow`), então um builder acumulativo passa o seu buffer
+
+@ 0 1 0 124c8ba11ee722830a472dc555d94806
++       ficheiro que importa rudiments por inteiro lê um buffer por meio de ordinais ou de
+
+@ 0 1 0 1ce11a41443c241b1e286b872eeaccf9
++       em qualquer referência. Um array congelado transforma-se com `map` num array congelado
+
+@ 0 1 0 0b92d993f8302c761458ec65aec57b6e
++       Dois membros partilham o nome. No objeto companheiro, `Array(elements*)` constrói
+
+@ 0 1 0 0dc3b7a545119a170b3a6378c4e930f0
++       mais pode ter alterado o conteúdo. Numa referência partilhada ou congelada não há
+
+@ 0 2 0 004cdf5a62d144bc1391a2efd8e233a5
++       partilhada não tem `update` —, compilada para o próprio armazenamento em arrays da
++       JVM. O recetor é inline, então é avaliado depois do índice e do valor, onde é usado.
+
+@ 0 1 0 03e3635333efc15e1d76ef0a349c90c3
++       `Array[Byte]^{} & Sized[512]` e um ordinal literal abaixo de 512 lê-o de forma total.
+
+@ 0 1 0 1ee51ea06b90c702160d92bce1919f04
++       `Array.concat(left, right)` copia ambos para um array novo e congela-o; com dois
+
+@ 0 1 0 1ff44f7185495f2f15181111fdf8e6c1
++   entry .freeze   consome um array exclusivo e devolve-o congelado, sem copiar
+
+@ 0 1 0 15be542ec33450321baff708b5224ca8
++       pode abrir mão da sua capability de escrita e tornar-se `Array[element]^{}` sem cópia.
+
+@ 0 1 0 01ca51aeeca4c86006a2ca2d31955b2f
++       depois da chamada, `buffer` já não pode ser usado.
+
+@ 0 1 0 0af09f00c8a5c73e166871e97699271e
++       partilhada, então os outros leitores continuam a vê-la inalterada. Para editar uma
+
+@ 0 1 0 05794a7bede15c9d055ad02c095a57ce
++       menor trunca) e devolve-o, exclusivo. Como o buffer antigo é consumido, o idioma é a
+
+@ 0 2 0 15f77dd5b7b35c8f0c2c48bfecdd2cee
++       origens congeladas quanto partilhadas. Por baixo é `System.arraycopy`, e é o que
++       cada construtor congelado usa para preencher o seu resultado.
+
+@ 0 1 0 0e00b5db5cf0f87e00609d5f892fdc3f
++   entry .readUnchecked   lê uma posição de um array partilhado ou congelado, sem verificação de limites
+
+@ 0 1 0 11690881ff5d625a021d4d5030b80a31
++       referência legível. Ler através de uma referência partilhada é correto porque a
+
+@ 0 1 0 04b8a908eaea9bb200cc726c9ba86123
++       sob o `at` total de concordance; num ponto de chamada comum, prefira-o ou um ordinal
+
+@ 0 1 0 1686a83b426e70fa0a6a441bd7fdea07
++       partilha a sua exclusividade, em vez de escapar dela.
+
+@ 0 1 0 0a31e65d97e694eb06e284d3b4ece4bb
++       `Seq`, assim como `List.stdlib` é para listas. Não serve para acesso a elementos: o seu
+
+@ 0 1 0 15cc905df908bd1e0870c3ed7e6580f0
++       abaixo do alcance de `Array` partilhem este vocabulário sem escrever `new`. Não é
+
+@ 0 1 0 13b99f5cb34b934416450b2347a70f57
++       mas nunca escreve o seu argumento. Nada é afirmado deste lado; toda a afirmação é sobre
+
+@ 0 1 0 1ad9a948320c4a6f18746e6875f3c686
++       Um padrão lê, mas nunca escreve, então recetores congelados, partilhados e
+
+@ 0 1 0 18d0c4903f1b3f3f069fbab3fbbe25be
++       stdlib é visível nela; a sua API é o vocabulário guiado por classes de tipos das
+
+@ 0 1 0 05f454fdf1e169671b4ef20a0dce39df
++       lista com marca compara-se com uma simples (`.populatedEquality`).
+
+@ 0 1 0 15e93719a7de72450b01ad6c0a2f2855
++       Uma sobrecarga de aridade fixa para cada aridade de um a doze devolve
+
+@ 0 1 0 1fbfb147d367833d11a5d1860fbb792d
++       elementos alcançam, devolve uma `List[element]` simples. As aridades fixas existem
+
+@ 0 1 0 141d54a04ae9cfb800d34ff0cf9b5d42
++   entry .populatedEquality   `CanEqual[List[a] & Populated, List[b]]`: uma lista com marca compara-se com uma simples
+
+@ 0 1 0 01afca5cc601de2a1b2974b5f8ad1980
++   entry .drop   a lista sem os seus primeiros `n` elementos: uma primitiva
+
+@ 0 1 0 1913050caf67d44d03868f02676ac408
++     sintaxe existente compila sem mudanças. Ele conforma-se a toda a `List[element]` por
+
+@ 0 1 0 1be5ab71d1342e860a4be0018848c125
++     objeto companheiro, o que é equivalente para a resolução: o âmbito implícito de um tipo
+
+@ 0 1 0 053373b79d97015d0046b34fe10f605c
++     módulo compilado com `-Zgatherable-varargs` recebe os seus parâmetros repetidos: o corpo de
+
+@ 0 1 0 1958e6f09e8b9a4506f175ac30cc8ede
++     entrada, onde a linguagem lhe entregaria um `Seq` da stdlib. Cada módulo do Soundness é
+
+@ 0 1 0 16c3c5a282f6195e1b6e4070f141c449
++     companheiro pudesse contê-lo; `-Yimports` põe-no no âmbito. Um projeto que usa
+
+@ 0 1 0 0fd7e6b81268fbd803ef889e0385e7f2
++     afetados pela flag e continuam a ser um `Seq`.
+
+@ 0 1 0 11e91c993dd25cf11a293d3ceb708afc
++     `::` é associativo à direita, então o recetor da extensão é a cabeça — o operando da
+
+@ 0 1 0 0b126132e999c9c60e9871434b3efb0e
++     toda a parte através de `-Yimports`, então `1 :: List(2, 3)` simplesmente funciona. O
+
+@ 0 1 0 02b1c4eaa16039351a065868059f736f
++   entry .drop   a sequência sem os seus primeiros `n` elementos: uma primitiva
+
+@ 0 1 0 0d95bb81257cffb70bbf35dd95000d28
++   entry .apply   `Set(a, b, c)`: um conjunto dos seus argumentos, com duplicados descartados
+
+@ 0 1 0 16f1ef2310b0fb4507b85f594d343360
++   entry .from   um conjunto construído a partir de qualquer `IterableOnce`, com duplicados descartados
+
+@ 0 1 0 120ac0e23821f3eb1c0a03ef18dd70ec
++   entry .populatedEquality   `CanEqual[Set[a] & Populated, Set[b]]`: um conjunto comprovadamente não vazio compara-se com um simples
+
+@ 0 1 0 046f978c9cd7caa21b6c143098d93718
++       extensões. `.read` espelha o `get` da stdlib, que devolve `Option`; o `at`, que devolve
+
+@ 0 1 0 0cf2368a5c060a791c74d26345119dd4
++       Um `Ledger[key, value]` é exatamente um `Map` que promete iterar as suas entradas na ordem
+
+@ 0 2 0 054ba6b2e8fcf5e20e57d27bc33abd16
++       registos guardados em ledgers (tabelas de membros de dialetos, listas de atributos,
++       relatórios de testes) crescem até às centenas. O vocabulário é o do `Map`: `at`,
+
+@ 0 1 0 0aec4fd03cc263910aabe4ed697b9f3e
++       ordem. Um `Ledger` não é um `Map` e não se converte num.
+
+@ 0 1 0 1cc01669b7b8bdb40cd0dc66ca587662
++   entry .define   um ledger com uma chave associada a um valor, mantendo a sua posição se já presente: uma primitiva
+
+@ 0 1 0 19183ad64e6eee9a1c032aab6f772144
++       Uma `Chain[element]` calcula os seus elementos à medida que são exigidos e lembra-se
+
+@ 0 1 0 06bc228bd69ebf560931d8d027f92495
++       `Chain.unfold(init)(state => …)` continua enquanto a função devolve `Some` do próximo
+
+@ 0 1 0 1f6ef24a6663c0cd08d49f90892e3420
++       numa cadeia infinita, e é por isso que as suas extensões são restritas.
+
+@ 0 3 0 0d9f8058af2d1837076fbe7429ab646a
++     `::`, o recetor da extensão é a cabeça (a associatividade à direita troca os operandos), e
++     ela apoia-se num given porque o nome pertence ao objeto extrator `#::`; o given é
++     visível em toda a parte por meio de `-Yimports`.
+
+@ 0 1 0 04a509865034dd8f13b83e22372111c6
++ entry .#::   o extrator que não força avaliação para `case head #:: tail =>` numa `Chain`
+
+@ 0 1 0 18fec638edd28efe164df51106429e0e
++ entry .chainSegments   o given que fornece os `keep` e `skip` preguiçosos numa `Chain`
+
+@ 0 1 0 1e53593bcbfb3fcd03a6e158209545f5
++     seguras numa chain ilimitada, onde os `keep`/`skip` das coleções estritas, guiados por
+
+@ 0 2 0 098ea17caf239a04199ae69f63e4475a
++     ela não teria um significado sem forçar avaliação. Elas apoiam-se num given para que
++     sejam consultadas apenas depois de os candidatos genéricos terem falhado num recetor
+
+@ 0 1 0 18e22a5e9c7751b10340c4e4fd3c4867
++       A moeda do `Comparable` de symbolism, cujo `compare(left, right)` devolve uma. Uma
+
+@ 0 1 0 13b9a103a35049d7185849673dc5b7ed
++       As magnitudes são reduzidas aos três casos, então cada `Comparison` é canónica.
+
+@ 0 1 0 0505915b7f03c3c60e74b51382a62f32
++     tipo de coleção para registar que ela tem pelo menos um elemento. A prova é emitida de
+
+@ 0 2 0 04b9938e358eda6518658ec41db561e3
++     vez e produz `Optional[self & Populated]`. As operações que só são totais num recetor
++     não vazio — `head`, `last`, `tail`, `reduce` — então exigem um recetor `Populated`, ou se
+
+@ 0 2 0 06a6fa5be4b7b0dc1cc026daad921c1c
++     continua a ser uma `String` em tempo de execução, enquanto um marcador nominal inseriria
++     casts que falham. A marca perde-se em qualquer transformação e numa atribuição de tipo ao
+
+@ 0 3 0 1e8b835e0032582901a06795bdebde7c
++     o comprimento de um valor uma vez e regista-o, como `occupied` regista o não vazio. Um
++     ordinal literal abaixo do comprimento é então confinado por construção: um `apply` num
++     recetor `Sized[n]` com um ordinal literal decide o limite em tempo de compilação, então a
+
+@ 0 1 0 192c93d666fc53571de9a17045ad1b2c
++     com o símbolo do tipo de retorno de um método encontra-os diferentes; compare com `=:=` ou
+
+@ 0 1 0 173a7e88ebd9fb400f76563a5f50e25a
++     classe concreto, então, através de um encaminhador de export, cada chamada produzia
+
+@ 0 1 0 1201359e1e9dccc50cf391808ff18147
++     `value.absolve match …` diz ao compilador que o match não precisa de ser exaustivo, no lugar
+
+@ 0 1 0 09895227b113eeb90d900c99f350e336
++     …` lê-se como a guarda que é. A seta é pura para que um objeto comum possa guardar o given
+
+@ 0 1 0 19d4c0bfad320e0f02839c2cc8998f17
++     ferramentas que geram os exports leem-na e saltam a definição anotada.
+
+@ 0 1 0 19f074716811d6f5098460faffbad71e
++     `provide[Context](block)` convoca um `Context` onde é expandido e passa-o para o `block`,
+
+@ 0 1 0 1d8bf344824fdcc304929d98da97d8e1
++     resultado depois de o de contexto ter sido fornecido.
+
+@ 0 1 0 12f1501b4ffabb1f0b74631a91c63681
++     `Showable { type Self = Text }`, a frase com a qual cada classe de tipos do Soundness é
+
+@ 0 1 0 1440972e2ae46f1f1a3fc06c65a1d6ec
++     Principalmente para um bloco que começa com um import de `given` cujo âmbito deve terminar
+
+@ 0 1 0 066f2baa26b09d0e00bcbb0bf9966416
++ entry .$conforms   o `$conforms` de Predef: o given por trás de toda a evidência `A <:< A`
+
+@ 0 1 0 0c02917ff94848a118c2cc0a02ebc453
++     As conversões de operações de array aplicam-se ao `scala.Array` bruto numa costura com o
+
+@ 0 1 0 16992bbcdda847351ffc74caf2e779b2
++     Cada construtor de `Array` recebe um context bound `ClassTag[element]`, então um método
+
+@ 0 1 0 136b62996eeea93603a34231d67952cc
++ entry .IteratorHasAsScala   `.asScala` num `java.util.Iterator`, de `CollectionConverters`
+
+@ 0 5 0 01210587afec66fe0c662af11febad14
++ entry .ListHasAsScala   `.asScala` numa `java.util.List`, de `CollectionConverters`
++ entry .MapHasAsScala   `.asScala` num `java.util.Map`, de `CollectionConverters`
++ entry .EnumerationHasAsScala   `.asScala` numa `java.util.Enumeration`, de `CollectionConverters`
++ entry .SeqHasAsJava   `.asJava` numa `Seq` da stdlib, de `CollectionConverters`
++ entry .MapHasAsJava   `.asJava` num `Map` da stdlib, de `CollectionConverters`
+
+@ 0 1 0 0cf00b783fc33dc11f0d1504a35d7b67
++ entry .StaticAnnotation   `scala.annotation.StaticAnnotation`, reexportado: a base de uma anotação de utilizador
+
+@ 0 1 0 0d1c1cc8af6461bf060650acb6b9cdd2
++     `@missingContext("…")` numa classe de tipos ou no tipo de um given define o erro
+
+@ 0 1 0 01d161b106eedeb016b78f4dc343f93e
++     devolvem-no — então ele é compatível com todos os tipos.
+
+@ 0 1 0 03f9303521156268171d8d2a71cd7415
++     `entire` e os recetores `Iterable` em rudiments recebem uma); as coleções concretas da

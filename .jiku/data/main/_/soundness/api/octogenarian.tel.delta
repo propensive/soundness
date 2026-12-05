@@ -1,0 +1,154 @@
+jiku 2 release
+
+@ 0 1 0 01dad18e5871fc340bd19a8973f87743
++     val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
+
+@ 0 1 0 1b333f39725c10e81201629bd9fa7cdf
++       behavior is wanted in full: hooks, filters, credential helpers, submodules.
+
+@ 0 1 0 18a07bbd71e6379b0b7ea58dfcb9b19f
++     - `gitBackends.soundnessGit` is `Native`, the backend which reads and writes the
+
+@ 0 2 0 11dc286dd64f27911850013717d663c7
++     `ssh` binary). `gitBackends.soundnessGit` takes whichever of them are imported beside it, and
++     speaks the wire protocol, version 2, over each; a `Native(List(SmartHttp(), SshCommand()))`
++     names them itself. The command-line backend needs none of this: `git` brings its own
++     transports.
+
+@ 0 1 0 0360cd247e4533951814f12f097d0cdd
++       `refs/tags/v1` or `refs/notes/commits`, modeled as a path on the `Git.Refs` plane, so it
+
+@ 0 1 0 168a5e7bbb94c1f41bd9c8816ff0aa5c
++         row  `Unsupported(operation)`  29  _`operation` is not supported by this backend_
+
+@ 1 0 0 0f3566af75830478033f0718f2537211
++         row  `Busy(path)`  35  _the repository at `path` is already open exclusively elsewhere in this program_  a second `Exclusive` open in this JVM, without `Git.OpenFlag.Await`
+
+@ 0 1 0 1c5b68a1a71719d91c4425ea6382c6a2
++           the ASCII-armored signature block if the tag was signed.
+
+@ 0 1 0 0760c9cbc0c42af014cbab032752b644
++       entry #signature   the armored signature block, if the tag is signed
+
+@ 0 1 0 1fc38298c8e2573c1db05cb710d86d92
++         A `Git.Signer` produces an ASCII-armored signature over a commit's or tag's payload,
+
+@ 0 1 0 0c34ed40d927ef7606e83a9fb3d3f623
++     entry #sign   the armored signature over a payload, raising `Git.Error(SigningFailed)` if it cannot be made
+
+@ 0 1 0 0c0d068603ddbdad1243068be0206770
++       failing at once with `Busy`. Passed as `path.open[Git.Repo](Exclusive & Write, Git.OpenFlag.Await)`.
+
+@ 0 1 0 02820eaa7342c0ae0f91976dcd92936b
++           compare-and-swap, the only defense against another process writing the same
+
+@ 0 1 0 0170324476607159030196b9994600d9
++           identity unless given, stamped now; a `Git.Signer` appends an armored signature,
+
+@ 0 1 0 0ba0af117dadebe405e52d1d66e87629
++       `Git.cloneCommit(source, target, commit, activity)` initializes a repository at `target`,
+
+@ 0 1 0 1db62dddbd02312a0004922690cad5eb
++       committed it (each a `Git.Signature`, with a timestamp), the armored signature block if
+
+@ 0 1 0 1a48f50ae675655b1cc6bc2d1b65bd93
++   entry #signature   the armored signature from its `gpgsig` header, if it is signed
+
+@ 0 1 0 19cd60476f57f2011803441bc688d8e7
++       It is the choice when git's own behavior is wanted in full — hooks (though not on
+
+@ 0 1 0 075d3eacd053f044108fccc330c396f1
++       anything unrecognized is `Unexpected`, with the message kept as the error's `detail`,
+
+@ 0 1 0 1a7184bc03cb76080406255e54ec7f14
++       `Gpg.Signer()` makes a detached, armored signature over a commit's or tag's payload
+
+@ 0 1 0 11971a443c73fa0b00533cc2ff2cd366
++     entry #sign   the armored signature over a payload; raises `Git.Error(SigningFailed)` if gpg fails
+
+@ 0 1 0 0d302ad4db9ec31f1ef51868effd5db9
++       which the server honors where its `AcceptEnv` allows). Both `ssh://[user@]host[:port]/path`
+
+@ 0 1 0 0d4054e92f32adb00f542ea8c1e6a7a8
++     entry #sign   the armored signature over a payload; raises `Git.Error(SigningFailed)` if ssh-keygen fails
+
+@ 0 1 0 12bd0d1b47f9019e110275861146ac78
++       `commandlineGit` runs the `git` command and so has git's every behavior, transport and
+
+@ 0 5 0 06d799d7efab535e1fac89ade309dbd8
++       credential helper. `soundnessGit` is `Native`, which reads and writes the repository's
++       files itself and needs no `git`; a remote repository then needs a `Transport`, and
++       `soundnessGit` takes every one given where it is summoned. So a program which clones,
++       fetches or pushes over the network under the native backend imports the transports it
++       wants from `gitTransports` beside it.
+
+@ 0 4 0 05b60c90fc37f59b12b1e260610417b6
++       `Native` with every `Transport` given in scope where it is summoned. With none it
++       reaches repositories on the same filesystem by path, and raises
++       `Git.Error(Unsupported(the transport for <url>))` for any other URL; a program which
++       fetches from or pushes to a remote over HTTP or SSH imports `gitTransports.smartHttp`,
++       `sshCommand` or `soundnessSsh` beside it. Imported by name,
+
+@ 10 1 0 036bf9066d570f29022a415c70c5e6d5
++       val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
+
+@ 0 3 0 01a40c1f7824cd1e1ca452ba78ec87f6
++       make each from the context it needs, and `gitBackends.soundnessGit` takes those which
++       are imported beside it. The command-line backend needs none of them.
+
+@ 6 0 0 05ee239d1e284a9f02163d33cd642498
++       import gitBackends.soundnessGit
+
+@ 0 1 0 0a0f4f5eca29fea90e3a32f5adec57e4
++       val backend: Git.Backend = summon[Git.Backend]
+
+@ 0 1 0 1c3b0b09b2e34a1b12f9df0d3a3da538
++       `gitBackends.soundnessGit` is the given built from `Native`, chosen by importing it by
+
+@ 10 1 0 0190b5c8d08cdd9d1d46bc8bde34a48f
++       val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
+
+@ 0 4 0 1080048b3c6d62991b92ccf6b91540f0
++       - **Configuration**: the system file (`/etc/gitconfig`, or on Windows
++         `%PROGRAMDATA%\Git\config` and the `etc\gitconfig` of the git installation on the
++         `PATH`), the XDG and `~/.gitconfig` files, the repository's `config` and, when
++         `extensions.worktreeconfig` is set, `config.worktree`, in git's order, with
++         `include.path` files spliced in. The committer identity comes from `user.name` and
++         `user.email`, and `core.logallrefupdates` decides whether reflogs are written. Where
++         `core.fileMode` is false, a working file's executable bit is ignored, and where
++         `core.symlinks` is false, a link is checked out as a file holding its target, as git
++         does on Windows. A path git wrote as `C:/…` is the drive-rooted path it names.
+
+@ 0 2 0 1e2799d9758368fc047aed06d702913c
++       `host:path` addresses. `gitBackends.soundnessGit` is `Native` with the transports given
++       in scope, and with none reaches local repositories only; a URL no transport accepts is
+
+@ 0 1 0 102be8254aa396620da953b64bc48c1f
++       repository, `core.logallrefupdates`, and the `description` file. As git does, it tries
++       the filesystem: `core.filemode` is false where an executable bit does not stay as it was
++       set, and `core.symlinks = false` is added where a symbolic link cannot be made. A bare repository is
+
+@ 0 1 0 060383bf11416198022b8ca0e909826c
++       re-initializing is harmless. `Git.init` is the front door.
+
+@ 0 1 0 162b7164228468c6054039c48faca09c
++       symbolic `HEAD` to choose the branch when none is named, initializes the target, writes
+
+@ 0 1 0 1d2a387e8ecd2df61f1ef1b545dd5673
++       the index. A `depth` makes a shallow clone whose `shallow` file git honors. It needs
+
+@ 0 1 0 0dda28493a4335d60f3673cde8a5dfbc
++       Compares `HEAD`'s tree, the index and the working files, honoring `.gitignore` and
+
+@ 0 1 0 19e8cec28a4578390340930bb5083bd1
++       Writes blobs for the files and updates the index, honoring `.gitignore` for files not
+
+@ 0 1 0 0e9bba4364551f1b0071fbbd92f86944
++       Honors the `FastForward` policy, writes conflict markers from a diff3 merge of the two
+
+@ 0 1 0 1b6b33e1f5dde23e154e01c8cce710e4
++       arranges it. `Git.Rebase.Option`s for sign-off and the like are honored;
+
+@ 0 2 0 0d85e9e5bf13f66d113bed2139275489
++       advertisement and each request and response. `gitBackends.soundnessGit` takes every
++       `Transport` given where it is summoned.

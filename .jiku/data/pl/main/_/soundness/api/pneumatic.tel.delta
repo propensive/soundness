@@ -1,0 +1,91 @@
+jiku 2 language
+
+@ 0 3 0 1d35a1bffe7c2dd41c5cecfc7292df04
++     Dane wejściowe, które nie są w swoim formacie, są uszkodzone lub ucięte, są zgłaszane przez
++     dekodery jako `Compression.Error`, przez `Tactic` w zasięgu tam, gdzie utworzono dekompresor.
++     Przyczyną jest `Corrupt`, ze szczegółem, `Truncated` albo `Unsupported`.
+
+@ 0 26 0 07a0284ae314e7ab0e7304a95e90048f
++   entry #Self   format obsługiwany przez tę instancję, podtyp `Compressor`
++   entry #compress   leniwy łańcuch porcji, kompresowany porcja po porcji
++       `compression.compress(chain)` to to, co wywołuje `chain.compress[format]`. Domyślna
++       implementacja dostosowuje łańcuch do strumienia, przepuszcza go przez `#compressor` i
++       daje jedną porcję wyjściową na każde napełnienie kanału; wynikiem jest leniwy
++       `Chain[Data]`, więc nic nie jest kompresowane, dopóki nie zostanie skonsumowane.
++       Granice porcji wyjścia nie mają związku z granicami porcji wejścia.
++   entry #decompress   leniwy łańcuch skompresowanych porcji, dekompresowany porcja po porcji
++       `compression.decompress(chain)` to to, co wywołuje `chain.decompress[format]`, przez
++       `#decompressor`. Dane wejściowe mogą być podzielone na dowolnej granicy bajtu: nagłówek gzip
++       lub nagłówek porcji LZMA2 podawany po jednym bajcie jest składany przez etap. Uszkodzone dane
++       wejściowe zgłaszają `Compression.Error` w chwili wymuszenia łańcucha, a nie jego budowy, więc
++       taktyka musi wtedy nadal być w zasięgu.
++   entry #compressor   nowy kompresujący etap `Duct[Data, Data]` dla potoku strumieniowego
++       Fabryka, której używają `stream.compress[format]` i `data.compress[format]`. Przyjmuje
++       `Buffering` i zwraca kanał, którego `Transport` i `Upstream` są oba `Credit`:
++       zapotrzebowanie przechodzi bez zmian, ponieważ współczynnika kompresji nie da się znać z
++       góry, a własny ograniczony bufor kanału pochłania rozrost. Każde wywołanie tworzy nowy
++       kanał z własnym stanem, więc kanał nigdy nie jest współdzielony przez dwa strumienie.
++   entry #decompressor   nowy dekompresujący etap `Duct[Data, Data]` dla potoku strumieniowego
++       Fabryka, której używają `stream.decompress[format]` i `data.decompress[format]`, przyjmująca
++       `Buffering`. Rodzina DEFLATE zatrzymuje się na końcu swojego strumienia i konsumuje stopkę
++       gzip bez jej weryfikacji; `Xz` weryfikuje sumę kontrolną CRC-32, CRC-64 lub SHA-256 każdego
++       bloku, a ucięty strumień jest błędem. Przyjmuje też `Tactic[Compression.Error]`, którą kanał
++       zachowuje i przez którą zgłasza; strumień gzip, zlib lub deflate, który kończy się
++       przedwcześnie, również jest błędem.
+
+@ 0 5 0 1fff36ed579ffd2f10ab20c81c2c5944
++ entry .Compressor   typ znacznikowy, który rozszerza każdy format kompresji
++     `Deflate`, `Gzip`, `Zlib`, `Brotli`, `Xz`, `Lzma2` i `Lzw` to każdy `sealed trait
++     extends Compressor`, bez instancji: format nazywa się wyłącznie jako argument typowy, jak
++     w `compress[Gzip]`, a ograniczenie `format <: Compressor` w czasownikach nie dopuszcza w
++     tym miejscu niezwiązanego typu. Zachowanie formatu mieści się w całości w jego givenie
++     `Compression`.
+
+@ 0 6 0 1bb955c7b37df5050d5c513d78a35350
++       Postacie współpracują ze sobą: to, co `compress` wytworzył w całości, dekompresuje się przez
++       strumień, i na odwrót. Dane wejściowe, które nie są w nazwanym formacie, są uszkodzone lub
++       ucięte, zgłaszają `Compression.Error` przez `Tactic` w zasięgu – gdy postać `Data` zwraca
++       wynik albo gdy łańcuch lub strumień jest wymuszany – a przyczyna mówi, który to przypadek.
++       Surowy `Lzma2` nie niesie rozmiaru słownika, więc `decompress[Lzma2]` zakłada słownik presetu
++       6 o rozmiarze 8 MiB; `Lzma2.decompress(chain, dictSize)` przyjmuje inny.
+
+@ 0 4 0 1169142a64854653148118af1d68d584
++       Deflater ma jeden poziom kompresji, domyślny dla zlib poziom 6: nie ma parametru, który
++       pozwalałby wybrać inny. Na JVM strumień wytwarza `java.util.zip`; gdzie indziej – port w
++       czystej Scali z `pneumatic.core`, z identycznym co do bajtu wyjściem. Uszkodzony strumień
++       zgłasza `Compression.Error` w trakcie odczytu.
+
+@ 0 2 0 0d04c95d0388b34e0a8751e78ba98789
++       Strumień, który kończy się, zanim jego dane są kompletne, zgłasza `Compression.Error` z
++       przyczyną `Truncated`.
+
+@ 0 4 0 1dc0a05c3bcccfdb17e6bcac3559b369
++ entry .gunzip   `data.gunzip`: cała wartość gzip zdekompresowana, jednym wywołaniem
++     Rozszerzenie na `Data`, które dekompresuje całą wartość `Gzip` i zwraca pierwotne bajty jako
++     jedno `Data`; `data.decompress[Gzip]` to ta sama transformacja przez kanał. Dane wejściowe,
++     które nie są gzipem, zgłaszają `Compression.Error` przez `Tactic` w zasięgu.
+
+@ 0 5 0 1743ed2e6b4b38750d397e18ab68a843
++       `Lzma2` to ten sam kodek bez ramkowania kontenera, mający się do `Xz` tak, jak `Deflate` do
++       `Gzip`. Uszkodzone dane wejściowe zgłaszają `Compression.Error`: przyczyną jest `Corrupt` dla
++       czegoś, co w ogóle nie jest `.xz` albo czego suma kontrolna się nie zgadza, i `Truncated` dla
++       strumienia, który kończy się przedwcześnie. Strumień używający filtra innego niż LZMA2 (filtry
++       skoków BCJ, delta) ma przyczynę `Unsupported`.
+
+@ 0 7 0 0f850033f242e92411d19b9e0967eebd
++       To, co zapisałby kontener, musi znać wywołujący: surowy strumień LZMA2 nie mówi, z jakim
++       rozmiarem słownika został zakodowany, więc `decompress[Lzma2]` zakłada słownik
++       `.DefaultPreset` (8 MiB), a strumień zakodowany z innym presetem przez `.compress` lub
++       `.compressor` dekoduje się przez `.decompress` lub `.decompressor` z rozmiarem słownika użytym
++       przez ten preset: 256 KiB, 1 MiB, 2 MiB, 4 MiB, 4 MiB, 8 MiB, 8 MiB, 16 MiB, 32 MiB i 64 MiB
++       dla presetów od 0 do 9. Rozmiar zbyt mały dla odwołań wstecznych strumienia kończy się błędem
++       uszkodzenia, ze szczegółem _invalid match distance_.
+
+@ 0 3 0 171f9fd954375c1c07fbc760675cd947
++       W odróżnieniu od `Xz` surowy koder buforuje całe dane wejściowe przed kodowaniem, ponieważ nie
++       ma ramkowania bloków, według którego mógłby je podzielić; dekoder jest przyrostowy i
++       przechowuje nie więcej niż skompresowany ładunek jednej porcji. Uszkodzone dane wejściowe
++       zgłaszają `Compression.Error`.
+
+@ 0 1 0 1886493538fd81100d927bd3af19de3b
++       Uszkodzone dane wejściowe zgłaszają `Compression.Error`.

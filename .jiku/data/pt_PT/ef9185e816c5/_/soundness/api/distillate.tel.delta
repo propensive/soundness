@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 4 0 1e4b1ed5fc83ae120b04fe5819481742
++       Precisa de uma `Tactic[Number.Error]`. Analisa com `Numerals.int`, então o texto precisa
++       de ser um inteiro de dígitos decimais ASCII opcionalmente com sinal, sem espaço ao redor.
++       Texto que não é um inteiro lança `Number.Error` com `Reason.Unparseable`; um inteiro fora
++       do intervalo de um `Int` lança-o com `Reason.OutOfRange`.
+
+@ 0 4 0 190cd9dca998b6db1aee16769e2eaa2e
++   entry .long   descodifica um `Long` a partir de texto decimal, distinguindo o que não pode ser analisado do que está fora do intervalo
++       Precisa de uma `Tactic[Number.Error]`; analisa com `Numerals.long`. Texto que não é um
++       inteiro lança `Number.Error` com `Reason.Unparseable`; um inteiro fora do intervalo de um
++       `Long` lança-o com `Reason.OutOfRange`.
+
+@ 0 3 0 1b8946fbd06074e00a8315a44fb9488f
++       Precisa de uma `Tactic[Number.Error]`; analisa com `Numerals.double`, então expoentes,
++       `NaN` e `Infinity` são aceites como o Java os aceita.
++   entry .float   descodifica um `Float` a partir de texto, lançando `Number.Error` se não puder ser analisado
+
+@ 0 1 0 12237e6ae918d2471254ebf51e90f8c8
++   entry .int   lê um `Int` numa base de 2 a 36, ou produz o valor alternativo
+
+@ 0 1 0 1d1f79085f7f251e112792229d0ddada
++   entry .long   lê um `Long` numa base de 2 a 36, ou produz o valor alternativo
+
+@ 0 1 0 1aeaba875a8058e51c70241a61ae2cd3
++   entry .short   lê um `Short` numa base de 2 a 36, ou produz o valor alternativo
+
+@ 0 1 0 04ccd610b14df5cd1be0ef28cf9f4832
++   entry .byte   lê um `Byte` numa base de 2 a 36, ou produz o valor alternativo

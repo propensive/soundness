@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 9 0 054c470753a832781edc651fc0521bc2
++     Une archive est une donnée. Un `Tarfile` est une `List` de `Tar.Entry` — un fichier, un
++     répertoire, un lien physique ou symbolique, un périphérique, une FIFO ou un fichier
++     creux, chacun avec son mode Unix, son propriétaire et son horodatage sous forme de
++     valeurs typées — et un `Arfile` une `List` de membres `Ar.Entry`. Chacun se transmet en
++     flux d'octets au moyen d'un given `Streamable` ; ainsi en écrire un sur le disque revient
++     à écrire n'importe quelle autre valeur, et un `Tarfile` se compresse avec `gzip`, `zlib`
++     ou `deflate`. Le nom d'une entrée est un `Tar.Ref`, un chemin `Relative on Tar` qui ne
++     peut être ni absolu ni remonter au-dessus de la racine de l'archive ; ainsi une entrée
++     malveillante échoue à l'analyse plutôt que de s'échapper à l'extraction. Le corps d'une
++     entrée est un `Archive.Body` : des morceaux qui sont tirés paresseusement de la source
++     et mémoïsés ; ainsi une archive de n'importe quelle taille se lit entrée par entrée sans
++     être matérialisée.
+
+@ 0 8 0 1c2147b34cd0ad9c06647f1cf3552a43
++     detail
++         Un `Tar.Header` contient les seize champs d'un bloc d'en-tête USTAR sous forme de
++         tranches non décodées de `Data` — rien n'est interprété dans la case class — et son
++         compagnon contient les décodeurs que le lecteur leur applique : `.parse` découpe un bloc,
++         `.verifyChecksum` le vérifie, `.decodeOctal` lit un champ numérique, `.decodeNulText` un
++         champ texte terminé par NUL, et `.isZeroBlock` reconnaît le marqueur de fin d'archive.
++         Ce sont les outils propres du lecteur, publics pour un programme qui doit inspecter ou
++         réparer une archive au niveau des blocs ; un programme qui lit des entrées utilise
++         `Tarfile.read`.
+
+@ 0 1 0 01650613b139c4f706d097f7d860bd05
++     entry .apply
++       info
++           une entrée de fichier, horodatée à l'instant présent, tel que le donne le `Timekeeper`
++           dans la portée
+
+@ 0 5 0 0c72a7b24d7a2b04119cdb5b937d04a0
++     detail
++         `Tarfile.read(stream)` renvoie un `Iterator[Tar.Entry]^` qui analyse directement le
++         flux à mesure qu'il avance, en absorbant les limites de morceaux, quelles qu'elles
++         soient, dans lesquelles arrive le flux : l'archive n'est jamais matérialisée. Il
++         consomme le flux — la propriété du flux passe à l'itérateur — et nécessite une
++         `Tactic[Tar.Error]`. Une archive compressée est un flux décompressé lu de la même façon :
++         `Tarfile.read(stream.decompress[Gzip])`.

@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 1630423d84d3e953088efea0ee90cc55
++       instance of its own unless a different form is wanted; a parameterized case shows with
+
+@ 0 1 0 12d65a39c6d38ea01d5bcbc559c758c9
++       parameterized subject, bind the parameter with a wildcard (`[self <: Cookie[?]]`)
+
+@ 0 1 0 1f2e6a500d7bb178054f5ede0b9d4564
++     entry .conjunction   the rendering of a product: its name and labeled fields
+
+@ 1 0 0 04dae03e1bd5554917e7f8391a75479c
++   entry .populatedList   renders a `List` which is known to be populated, as a literal is, as `.list` does
++   entry .populatedSet   renders a `Set` which is known to be populated as `.set` does
+
+@ 0 2 0 017315cdfdb2ace80ec3d633e7075cdd

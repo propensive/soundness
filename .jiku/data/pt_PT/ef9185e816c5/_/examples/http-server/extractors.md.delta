@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 056021df837c908b0577b5084be8df8c
++ Um handler é um bloco que dá uma resposta, e o pedido que ele responde está no âmbito como
++ `request`. Escolher uma resposta pelo método e pelo alvo do pedido não precisa de tabela de

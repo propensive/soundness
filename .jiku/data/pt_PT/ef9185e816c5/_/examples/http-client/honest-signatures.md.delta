@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 138a573f3f008c431a60a5cbabc2faf3
++ # Um pedido precisa da rede
+
+@ 0 1 0 08e2fb090ed360ba10304363b10b6706
++ O código que nunca recebeu uma não pode fazer um pedido.
+
+@ 0 2 0 1db7591cfbbfa7090372ccda5de78da9
++ [O que um pedido precisa no âmbito](../../soundness/modules/http-client.md#what-a-request-needs-in-scope)
++ lista as outras decisões das quais um pedido depende.

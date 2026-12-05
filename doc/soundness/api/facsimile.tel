@@ -792,7 +792,7 @@ entry .Cos   the COS object model: the values a PDF file is made of
       column  Case
       column  PDF object
       column  Notes
-      row  `Nil`  the `null` object  a dictionary entry whose value is `Nil` is equivalent to an absent key, which `apply` honours
+      row  `Nil`  the `null` object  a dictionary entry whose value is `Nil` is equivalent to an absent key, which `apply` honors
       row  `Truth(value)`  a boolean
       row  `Integral(value)`  an integer  as `Long`
       row  `Real(value)`  a real number  as `Double`; `double` reads either numeric type, and the distinction is kept for writing

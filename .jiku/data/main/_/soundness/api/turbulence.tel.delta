@@ -1,0 +1,47 @@
+jiku 2 release
+
+@ 0 1 0 17df7903672f34141fc763733e8df4fe
++       not match, so it has an instance of its own with the same behavior.
+
+@ 0 1 0 1083b9b002373d8c1bafd0df9947849f
++       or response body is `read` directly, without first being materialized.
+
+@ 0 1 0 0768bc79703f14171928886981dac679
++       ordinary prioritized givens: `dataToData` in `Readable` itself is highest, then
+
+@ 0 1 0 1558ba82fdad0aa016152855f4d4ea06
++       chunks; `#accept` takes a pull endpoint and, by default, materializes one chunk per
+
+@ 0 1 0 12c4fd4cfe9028ad132592f4f8aa48fd
++       The default refills with unbounded credit, materializes each window as a chunk and
+
+@ 0 1 0 0b34682d8ee2175d15ed4892fcbf4d6a
++     through the window one block of credit at a time and never materializes a chunk;
+
+@ 0 1 0 128ca42da52db2730b3c15ff95eccc62
++     body refills the stream with `limit` credit and materializes the region delivered, and
+
+@ 0 2 0 1ac3f8a4fe8c8866108afcc962f0ef96
++       `more` is the contextual `Chain` labeled `"more"` which `flow` binds beside `next`: the
++       tail still to be consumed. It is an inline accessor which resolves the labeled value,
+
+@ 0 1 0 1fb174054e4893100fcaabdcf74804f7
++       labeled bindings may need `next.asInstanceOf[element]` in some positions.
+
+@ 0 1 0 18ad143614d2774e0549f123fd4f4158
++       color and styling are emitted only where the terminal can show them, and write it to
+
+@ 0 1 0 0c68b9bafa232dc81b8af615d931f6a6
++       `inline`, so the WASI imports materialize at the site which summons it, which must
+
+@ 0 1 0 1e06b76776ac74820c67a46ec5df7562
++       enclosing scope, and canceling it releases pumps parked on a merge nobody is reading.
+
+@ 0 1 0 1a47dbf067a8b9671617e49f272d0cd1
++       subscriber. Chunks are materialized once and shared read-only between subscribers; a
+
+@ 0 1 0 184fa0946fdbf4d01d7babc445273541
++       and canceling the scope releases a pump blocked on an empty conduit.
+
+@ 0 1 0 10f3066be93a5031001cede5e1f73f71
++       against, and which the `call` materializer consults for the `get-stdout`, `get-stderr`

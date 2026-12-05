@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 3 0 05f7b05525c914fb0da47875864f7762
++     detail
++         `audio(channel, frame)` décode un échantillon à partir des octets, en respectant l'ordre
++         des octets et le caractère signé du format, et étend son signe, si bien qu'un échantillon
++         de 16 bits est compris entre −32768 et 32767. Les indices ne sont pas vérifiés par rapport
++         à `#channels` et `#frames`.
+
+@ 0 3 0 05eca15e54a9e708152af602619e27a5
++         Enregistrer depuis une entrée indisponible ou incapable d'honorer la configuration lève
++         une `Feed.Error`. Sur macOS, la JVM doit avoir reçu l'autorisation d'accès au microphone,
++         sans quoi `Feed.list` est vide.
+
+@ 0 3 0 1a30d11b2f748a031a7ca4e1d008846d
++   detail
++       Un type scellé dont le compagnon contient l'instance `Audible`, `audibility`, avec le nom
++       `AIFF` et le type de média `audio/x-aiff` ; `Aiff()` la renvoie. Un fichier AIFF est
++       gros-boutiste, ce que `Audio#apply` respecte lorsqu'il indexe un échantillon.

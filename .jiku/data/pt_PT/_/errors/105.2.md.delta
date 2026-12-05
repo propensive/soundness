@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 104cb65e7c69281c10386afd5b6028a5
++ Lançado quando o Enigmatic não consegue descodificar dados cifrados.
+
+@ 0 1 0 11184cf66fc7e576086a8d3f4e195907
++ pelo mesmo modo que agora estão a ser usados para decifrá-lo.
+
+@ 0 1 0 1abff30db776d96e11cda4faec8464ec
++ O algoritmo ou modo pedido não está disponível nos fornecedores configurados da JVM.
+
+@ 0 1 0 0632d6b95c60b84619bd8399839fc442
++ **Resolução.** Instale ou habilite um fornecedor JCA que suporte o algoritmo; verifique a política

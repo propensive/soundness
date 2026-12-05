@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 1e252bb5a12fd94d12e964ec51cac612
++     from text, raising `Duration.Error` (error `↯/s.73.5`, _`text` is not a recognised duration_) for
+
+@ 0 1 0 07a2fbfe883398121cfbd01d09860143
++           Error `↯/s.73.5`: _`text` is not a recognised duration_. A negative, a word, an unknown
+
+@ 0 1 0 063612248b92e9ca0f4a7c9704742dc0
++         in the calendar `name`_. `Unknown(text, kind)`, number 3: _`text` is not a recognised
+
+@ 0 1 0 0c31ce0ca2dcce9602f64402abc21b1f
++         Error `↯/s.73.4`: _`text` is not a recognised duration_, raised by `.decodable`. A duration

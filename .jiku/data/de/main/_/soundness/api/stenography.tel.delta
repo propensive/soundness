@@ -1,0 +1,128 @@
+jiku 2 language
+
+@ 0 26 0 1ca24b6647d9a0a312197780ebc78b60
++       - `Simple(designator)`, ein benannter Typ, geschrieben als `designator.text`, und
++         `Value(designator)`, ein Singleton-Typ eines stabilen Pfads, geschrieben mit `.type`.
++       - `Symbolic(text)` und `Primitive(text)`, wörtlich geschriebener Text: ein Typparameter,
++         eine Capture-Wurzel, `?`, ein Konstantentyp wie `42L` oder `"hello"`.
++       - `Application(left, elements, infix)`, ein angewandter Typ, `List[Int]`; wo `infix`
++         gesetzt ist (der Typkonstruktor ist `infix` deklariert) und sein Name unqualifiziert
++         erreichbar ist, wird er stattdessen `A op B` geschrieben.
++       - `Infix(left, middle, right)`, ein binärer Operatortyp: `|`, `&`, `is`, `<:`, `>:`,
++         `=>` und `=>>` zwischen Typparametern und einem Rumpf, und jeder Infix-Alias.
++       - `Prefix(middle, right)` und `Suffix(left, suffix)`: `into T`, die By-Name-Typen
++         `=> T` und `-> T`, `case P => R`, ein wiederholtes `T *`, ein flexibles `T?`, eine
++         Reach-Capability `c*` und ein nur lesbares `c.rd`.
++       - `Projection(base, text)`, eine Typprojektion `A#B`, die eine verfeinerte oder
++         Infix-Basis einklammert; und `Selection(left, right)`, eine Pfadselektion `a.B`.
++       - `Structural(syntax, types, terms)`, eine Verfeinerung `Play { type A = X; def f: Y }`,
++         deren Alias-Member stattdessen mit einem Infix-Alias geschrieben werden können:
++         `Play { type Form = Json }` als `Play in Json`. Ein Member, das seinen Typ nur
++         beschränkt, `type A <: X`, bleibt eine `Declaration` und wird nie mit einem Alias
++         geschrieben.
++       - `Named(isUsing, name, syntax)`, ein benannter Parameter oder ein benanntes
++         Tupelelement, `x: Int`, oder `using x: Int`.
++       - `Sequence(style, syntaxes)`, eine kommagetrennte Liste in `(`-, `[`- oder
++         `{`-Klammern: ein Tupel, Typparameter, ein Capture-Set.
++       - `Declaration(method, syntaxes, result)`, die Signatur eines Members,
++         `(x: Int): String`, wie `Syntax.signature` sie erstellt.
++       - `Compound(syntaxes)`, mehrere nacheinander geschriebene Bäume.
++       - `Match(scrutinee, cases)`, ein Match-Typ, auf einer Zeile geschrieben als
+
+@ 0 12 0 1b055fc187d2896e096a422ad5d456be
++       Das Ergebnis ist ein literaler `Text`, berechnet, während der Code kompiliert. Innerhalb
++       eines Kompilierungslaufs werden die Bäume bereits dargestellter Typen und die
++       Zusammenfassungen der durchsuchten Geltungsbereiche zwischengespeichert, sodass die Kosten,
++       viele Typen gegenüber einem großen Geltungsbereich darzustellen, einmal anfallen.
++   entry .apply   `Syntax(repr)`: ein Compiler-Typ, innerhalb eines Makros in einen `Syntax`-Baum umgewandelt
++       Nimmt eine `quotes.reflect.TypeRepr`, mit einem `Quotes` und einem `Bindings` im
++       Geltungsbereich (ein frisches `Bindings()` ist die Vorgabe), und gibt ihren Baum zurück.
++       Der Baum hängt nur vom Typ ab, nicht davon, wo er geschrieben wird: Kein Name wird
++       abgekürzt, kein Infix-Alias eingesetzt und kein Pfeil gewählt, bis `#text` kommt.
++       Ergebnisse werden im `Bindings` zwischengespeichert, nach dem Typ indiziert, sodass ein
++       zweimal mit einem `Bindings` umgewandelter Baum einmal aufgebaut wird. Ein Typ einer
++       Gestalt, die die Methode nicht erkennt, wird erneut als Referenz seines Typsymbols
++       versucht und wird andernfalls zu `Primitive("<unknown>")`, sodass die Umwandlung nie
++       scheitert.
+
+@ 0 53 0 14fb1cb9c0c60a6f12f97711788837e4
++       Ein Skolem, das `?1` des Compilers für das instabile Argument einer abhängigen Methode,
++       wird als der Typ geschrieben, für den es steht, und ein daraus selektiertes Typ-Member als
++       Alias des Members, wo dieser Typ es als Alias definiert, oder als Projektion auf den Typ,
++       wo er es nur beschränkt.
++   entry .term   der `Designator` einer Termreferenz, innerhalb eines Makros
++       Wandelt eine `quotes.reflect.TermRef` mit `Syntax(…)` um und gibt den Designator des
++       `Value` zurück, zu dem sie wird, etwa den Designator eines in einem Import genannten
++       Pakets oder Objekts. Löst eine Panic aus, wenn sich die Referenz nicht in einen `Value`
++       umwandeln lässt.
++   entry .signature   der deklarierte Typ eines Members als `Syntax.Declaration`, zum Schreiben der Signatur eines Members
++       Nimmt den Namen eines Members und seine Info als `TypeRepr`, mit einem `Quotes` und
++       `Bindings` im Geltungsbereich. Ein Methodentyp wird zu seiner Parameterliste und seinem
++       Ergebnis, `(x: Int): String`; ein parameterloses oder By-Name-Member nur zu seinem
++       Ergebnis, `: Int`; ein beschränktes Typ-Member zu seinen Schranken, `? <: Int`; und ein
++       Typ-Lambda zu seinen Typparametern und seinem Rumpf. Das Flag `method` des Ergebnisses
++       gibt an, ob es ein Term-Member (`def`) oder ein Typ-Member (`type`) ist.
++   entry .clause   eine Parameterklausel als Quelltext: `(x: Int, y: Text)`, `(using Play)` oder `[T <: U: Bound]`
++       Stellt eine `quotes.reflect.ParamClause` dar. Bei einer Termklausel wird jeder Parameter
++       mit Name und Typ geschrieben, mit `inline`, wo er so deklariert ist, und mit `using` vor
++       einem kontextuellen Parameter, wenn `showUsing` gesetzt ist; ein anonymer kontextueller
++       Parameter wird allein als sein Typ geschrieben, und ein einzelner unbenannter ohne
++       Klammern. Parameter namens `evidence$…`, die Entzuckerung von Context-Bounds, werden
++       weggelassen, da sie stattdessen als Schranken der Typparameter geschrieben werden. Bei
++       einer Typklausel wird jeder Parameter mit seinen Schranken geschrieben und mit der
++       Context-Bound, die für seinen Namen in `context` angegeben ist, der Map, die
++       `.contextBounds` erstellt.
++   entry .contextBounds   die Context-Bounds einer Methode, aus ihren `evidence$`-Parametern zurückgewonnen
++       Nimmt die Parameterklauseln einer Methode und gibt eine Map vom Namen jedes Typparameters
++       auf die Schranke zurück, mit der er deklariert wurde: `T is Showable` oder `Showable[T]`
++       wird zur Schranke `Showable` auf `T`, und mehrere Schranken auf einem Parameter werden zu
++       einer `{A, B}`-Sequenz. Es ist das, was `.clause` braucht, um `[T: Showable]` statt eines
++       `evidence$1`-Parameters zu schreiben.
++   entry .typeBounds   ein Typ mit seinen Schranken, `T <: U`, `T >: L` oder beiden, ohne die trivialen
++       Nimmt den `Syntax` des beschränkten Namens sowie seine untere und obere Schranke. Eine
++       untere Schranke `Nothing` und eine obere Schranke `Any` werden weggelassen, gleiche
++       Schranken werden als der Typ geschrieben, den sie festlegen, und ein Capture-Set-Parameter,
++       den der Compiler als die Schranken `>: CapSet <: CapSet^` kodiert, wird so geschrieben,
++       wie er deklariert wurde, `cap^`, nur mit seinen nichttrivialen Schranken:
++       `cap^ >: {alpha}`.
++   entry .symbolic   ein Name als `Syntax.Symbolic`, ohne das Präfix `_$` eines vom Compiler synthetisierten Namens
++       Für einen Typparameter oder einen anderen bloßen Namen, der vom Compiler gelesen wird und
++       dessen synthetisierte Form wie `_$1` den Verwender nicht so erreichen soll.
++   entry .Space   das `Syntax.Symbolic` für ein einzelnes Leerzeichen, zum Zusammensetzen von Tokenfolgen
++   entry .Colon   das `Syntax.Symbolic` für `: `, zwischen einem Namen und seinem Typ
++   entry .Comma   das `Syntax.Symbolic` für `, `, zwischen den Elementen einer Liste
++   entry .Open   das `Syntax.Symbolic` für `(`, das eine Parameterliste oder ein Tupel öffnet
++   entry .Close   das `Syntax.Symbolic` für `)`, das eine Parameterliste oder ein Tupel schließt
++   entry .OpenType   das `Syntax.Symbolic` für `[`, das eine Typparameter- oder Argumentliste öffnet
++   entry .CloseType   das `Syntax.Symbolic` für `]`, das eine Typparameter- oder Argumentliste schließt
++   entry .Plus   das `Syntax.Symbolic` für `+`, ein Kovarianzmarker
++   entry .Minus   das `Syntax.Symbolic` für `-`, ein Kontravarianzmarker
++   entry #text   der Baum als Quelltext, qualifiziert und abgekürzt, wie es ein `Imports` vorgibt
++       Braucht ein `Imports` im Geltungsbereich. Jeder `Designator` wird so geschrieben, wie
++       `Designator#text` ihn schreibt, unqualifiziert, wo er oder sein Besitzer importiert ist;
++       ein Infix-Typkonstruktor wird `A op B` geschrieben, wo sein Name unqualifiziert
++       erreichbar ist; ein Verfeinerungs-Member, das ein Infix-Alias in `Imports#aliases`
++       verfeinert, wird mit diesem Alias geschrieben; und ein Funktionstyp ohne Capture-Set wird
++       `->` geschrieben, wo `Imports#pureFuns` gesetzt ist, und `=>`, wo nicht, ebenso wie ein
++       reiner By-Name-Typ.
+
+@ 0 6 0 0ccf4916aea2eb6a0890e5dab1966308
++       Klammern werden nur gesetzt, wo der Vorrang sie verlangt, nach `#precedence`: `|` bindet
++       am schwächsten, dann `&`, dann die Pfeile, und ein Funktionstyp links eines Pfeils wird
++       eingeklammert, einer rechts davon nicht, da Funktionstypen rechtsassoziativ sind.
++       Alphabetische Infix-Operatoren wie `is` und `by` haben den niedrigsten Wert von allen,
++       daher wird ein Funktionstyp, dessen Parameter einer ist, `(Addable by Int) => String`
++       geschrieben, mit Klammern, die Scala streng genommen nicht bräuchte.
+
+@ 0 10 0 13b6286e03b09b7d05c42df6bbaa8cd1
++   entry #qualified   der Baum voll qualifiziert geschrieben: `#text` gegenüber `Imports.empty`
++       Jeder Name mit seinem vollen Pfad, keine Infix-Aliasse, und reine Funktionen
++       vorausgesetzt, sodass `->` und `=>` unterscheidbar bleiben. Die Form für ein Log, einen
++       Cache-Schlüssel oder einen Vergleich, wo die Imports des Lesers unbekannt sind.
++   entry #precedence   wie stark der Knoten bindet, von 0 (am schwächsten) bis 10; entscheidet, wo `#text` Klammern setzt
++       Benannte Typen, Anwendungen, Sequenzen und andere Atome haben 10; eine Projektion oder ein
++       Capturing-Typ 9; ein Infix-Operatortyp erhält seinen Wert nach dem ersten Zeichen seines
++       Operators, wie es die Operatoren von Scala tun (`|` 1, `^` 2, `&` 3, `=` und `!` 4,
++       `<` und `>` 5, `:` 6, `+` und `-` 7, `*`, `/` und `%` 8, ein Buchstabe 0); ein
++       Funktionstyp 4; und ein Verfeinerungs-, Präfix-, Suffix- oder benannter Knoten 0, sodass er
++       überall eingeklammert wird, wo er umschlossen ist.

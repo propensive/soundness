@@ -1,0 +1,45 @@
+jiku 2 language
+
+@ 0 8 0 19803c99919dc73e18ceee5bf7734b15
++ entry .to   将集合转换为所要求的形状：`xs.to[List]`、`text.to[Set]`、`pairs.to[Map]`
++     `xs.to[Form]` 通过一个从接收者到该形式的 `Convertible` 实例进行转换，形式可以是真正的类型，也可以是未应用的构造器；任何 `Traversable` 都有到各种集合的实例，`Text` 则转换为 `Char` 的集合。
++     第二个重载将元组转换为 case 类：`(t"Hamlet", 30).to[Person]`，通过 `Mirror.ProductOf`。
++     它是透明的，因此结果在调用处被完全应用；在没有期望类型确定它的地方，裸构造器可能保持未应用，此时以带括号的工厂形式 `xs.to(List)` 作为回退。
+
+@ 0 3 0 0a257113605d4d23186effe38b07891e
++ entry .establish   可变映射中某个键的值，若不存在则计算并存储
++     作用于 `scala.collection.mutable.Map` 的 `map.establish(key)(compute)` 即 `getOrElseUpdate`：这是记忆化的惯用法，其名称表明条目只确立一次。
+
+@ 0 6 0 047d032087df0f8713a48b82d95c172e
++         `Atomic.Int(initial)`（或从零开始的 `Atomic.Int()`）构造一个单元。
++         读取写作 `count()`，写入写作 `count() = n`。
++         转换方法 `ere` 和 `since` 在编译时识别 lambda 的形状：`_ + 1` 变成 `getAndIncrement`/`incrementAndGet`，`_ + n` 变成 `getAndAdd`/`addAndGet`，`_ - 1` 和 `_ - n` 变成对应的递减版本，常量变成 `getAndSet`，其他任何形状则变成一个比较并设置的重试循环，并把转换的主体内联进去。
++         无论哪种情况都不分配任何对象。
+
+@ 0 7 0 0f208376b254f4851b5997aab5dafd84
++       不供直接使用。
++       `int`、`long`、`bool` 和 `ref` 各自检查转换 lambda 的树，对识别出的形状（`_ + 1`、`_ + n`、`_ - n`、常量）生成 JDK 内建函数调用，否则生成比较并设置循环。
++   entry .int   `Atomic.Int` 的转换宏
++   entry .long   `Atomic.Long` 的转换宏
++   entry .bool   `Atomic.Bool` 的转换宏
++   entry .ref   `Atomic.Ref` 的转换宏
+
+@ 0 6 0 1b52d572e6ffbc6f151cb9242dc91199
++ entry .confine   `xs.confine(index)`：针对某个值检查索引，并返回带有该值品牌的索引
++     产出 `Optional[Operand in xs.type]`：索引无定义时为 `Unset`，否则就是索引本身，并附带它对 `xs` 处于范围内的证明，因此随后的 `xs(i)` 得到裸值，不再做第二次检查。
++     它把 denominative 的 `within`（针对序数）推广到任何索引类型，包括映射的键。
++     对于稳定路径上的不可变接收者，它是可靠的。
++     位于 `concordance` 库中。
+
+@ 0 9 0 089e6915eef6704e0d30a95499514d7c
++ entry .collect   `Array.collect[element](hint)(scribe => …)`：恰好由代码块所追加内容构成的数组
++     `Array` 伴生对象上的扩展方法，位于 `concordance` 库中：可扩容的借出者，用于长度无法预先知道的结果——也就是以前处处求助于 `java.io.ByteArrayOutputStream` 的场合，但没有它的同步、它不可能发生的 `IOException`，也没有 `toByteArray` 每次调用都要做的复制。
++     scribe 起始容量为 `hint` 个元素（至少 16），按 `append` 的需要倍增，如果缓冲区恰好被填满，结果无需复制即可冻结。
++     lambda 不会收到带品牌的范围，因为没有固定的范围可以打上品牌：未指定大小的 scribe 通过 `append` 和 `place` 写入。
++     不导出到总括包：`import rudiments.collect`。
+
+@ 0 7 0 14f499e40b66f7cd0418a31f9fdd6d33
++       不供直接使用。
++       `read` 由 `Array[element] & Sized[n]` 上的 `apply` 展开：它在内联后的树中识别字面量序数——经由 `z` 的 `Int` 字面量，或命名序数 `Prim` 到 `Sept` 之一——将其与 `n` 比较，并生成裸读取，或编译错误 _the ordinal i is beyond the array's proven length of n_；变量序数则生成经过检查的 `Optional` 读取。
++       位于 `concordance` 库中。
++   entry .read   宏：在代码编译时对照已证明的长度检查字面量序数

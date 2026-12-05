@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 8 0 1cfc71e8e36d20c312913e2240343b45
++       À l'intérieur de `r"…"`, une barre oblique inverse est une barre oblique inverse — seul
++       l'échappement propre à l'expression régulière s'applique, de sorte qu'une parenthèse
++       littérale s'écrit `r"\("` — et `$` s'écrit `$$` pour se désigner lui-même. Un motif qui ne
++       s'analyse pas est une erreur de compilation qui nomme la raison et désigne le caractère
++       fautif, _↯/s.34.1.1 the regular expression could not be parsed because a capturing group
++       was not closed_ ; un `$name` qu'aucun groupe ne suit donne _↯/s.34.1.2 … a capturing
++       group was expected immediately following an extractor_. Sous `regexBackends.re2`, le motif
++       est aussi vérifié par rapport au sous-ensemble RE2, de sorte qu'une référence arrière ou une
++       assertion avant ou arrière est rejetée à la compilation plutôt qu'à sa première utilisation.
+
+@ 0 7 0 0bef4c5298bd6fae1b8270f1452babe6
++   detail
++       Une `Regex` est le `#pattern` source sous forme de `Text` et l'arbre de ses `#groups`,
++       chacun une `Regex.Group` qui enregistre les décalages d'un groupe entre parenthèses, d'une
++       classe de caractères ou d'un jeton à un seul caractère, son quantificateur et son avidité,
++       et s'il est capturé par un `$name`. C'est la valeur d'un `r"…"` ou d'un `g"…"` en position
++       d'expression, et elle se construit à l'exécution à partir d'un texte avec `.apply` ou
++       `.parse`, qui lèvent `Regex.Error` à la position et pour la raison qui empêchent d'analyser
++       un motif.
+
+@ 0 1 0 01391d6a8051cda60586e02fd324d6ed
++   entry .makePattern
++     info
++         rend un arbre de groupes en texte de motif, en nommant ses groupes ou en les mettant
++         simplement entre parenthèses
+
+@ 0 7 0 108e0aa5b2e87fb91735f76f726e85eb
++     detail
++         Un `Group` enregistre un groupe entre parenthèses, une classe de caractères ou — quand il
++         est capturé par un `$name` — un jeton à un seul caractère (`.`, `\d`, `\w`, …) par les
++         décalages de son contenu dans le motif : `#start` et `#end` bornent le contenu,
++         `#outerEnd` est le décalage après le crochet fermant et tout quantificateur, et
++         `#outerStart` le décalage du crochet ouvrant. Les groupes imbriqués sont `#groups`. La
++         macro `r"…"` lit l'arbre pour typer chaque capture et les moteurs le lisent pour
++         reconstruire le motif et extraire les groupes.
+
+@ 0 1 0 0867989a58ebae6d19dcbf1711239da1
++     entry #charClass
++       info
++           si ce groupe est une classe de caractères `[…]` plutôt qu'un groupe entre parenthèses
+
+@ 0 2 0 1232f0b68c09e89d1e8393b23211f4e9
++       detail
++           Un groupe qui reconnaît des caractères lie un `Char` (ou une `List[Char]`, ou un
++           `Optional[Char]`) là où un groupe entre parenthèses lie un `Text`.
+
+@ 0 4 0 0064f1170c1971e518b1b7cda34d1280
++       detail
++           À partir du motif entier, de l'indice de capture suivant et de l'indication de nommer ou
++           non le groupe `(?<gN>…)`, renvoie l'indice après ce groupe et son texte ; un groupe
++           entre parenthèses quantifié reçoit un `(…)` intérieur afin que le nom englobe toute la
++           répétition. Utilisé par `Regex.makePattern`.
+
+@ 0 1 0 006cbac68f4bc40a1c14d291369b920c
++   entry #capturePattern
++     info
++         le motif rendu avec chaque groupe entre parenthèses et chaque capture nommée `g0`, `g1`, …

@@ -1,0 +1,31 @@
+jiku 2 release
+
+@ 0 1 0 0c218ff8931859bb1fc5ab86ade77b06
++     `IndexedSeq` and a few mutable buffers — and, behind an acknowledgment, `List` and `Chain`.
+
+@ 0 1 0 1a47a0ff36be078105d78a2c194c07db
++     That acknowledgment is the third idea. An operation is *dysasymptotic* when its cost grows
+
+@ 0 1 0 0ec0f833470add6f06ebfb5dcc334b74
++     comment saying why it is acceptable. Every acknowledgment is greppable, and `nil` is
+
+@ 0 1 0 0731cec8270fd4e41d4fb193b68fc78c
++     pointer test, so `list.nil` needs no acknowledgment where `list.size` does, and
+
+@ 0 1 0 1adf4a2531781a3313b60c22357907d5
++     cannot lose its anchor (every empty `Interval` normalizes to position zero) and the limit
+
+@ 0 1 0 05140606a2f1be2016888d4f27764025
++     `Interval.sized(start, count)` and `Interval.initial(size)`. An empty interval normalizes
+
+@ 0 1 0 1cd1e66fa4ccd41b06f2895c2d049710
++       no authority and constrain nothing but resolution, so every acknowledgment of a hidden
+
+@ 0 1 0 16291bbac70fd3280263d044383a63bc
++ entry .dysasymptotics   the four acknowledgments of a hidden cost, each a given to import by name
+
+@ 0 1 0 0ac60a5f2a3daedd0b89cb1029234e7a
++       Instances: `Sequence` (amortized O(1)), `Text` and the stdlib `IndexedSeq`, ungated;
+
+@ 0 1 0 0b225d105a7a9ed21a0b52a7917ea214
++   entry .sequence   a `Sequence` without its last element, in amortized O(1)

@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 06f41e46b626ad8803b48e1cb7af076f
++ O Zeppelin gere as entradas de um ZIP pelo caminho. Este erro relata caminhos duplicados ou
+
+@ 0 1 0 1a6c7c46c4eb22541165d411b8f4c19a
++ row  `↯/s.136.1.1`  `DuplicateEntry`  Uma entrada que está a ser acrescentada tem o mesmo caminho que uma que já está no arquivo.  `[↯/s.136.1.1] the ZIP operation failed because the path /hamlet/act1.txt is a duplicate entry`  Escolha outro caminho, ou remova primeiro a entrada existente.
+
+@ 0 1 0 02ffe3a900a18c971ffc439362114d81
++ row  `↯/s.136.1.5`  `MissingEocd`  Nenhum registo de fim do diretório central foi encontrado, então o índice do arquivo não pode ser localizado.  `[↯/s.136.1.5] no end-of-central-directory record could be found`  O arquivo não é um arquivo ZIP, ou falta o seu final. Verifique se o download foi concluído.
+
+@ 0 1 0 155d82414a02c5941fa934d06e2019f5
++ row  `↯/s.136.1.7`  `BadSignature`  Um registo não começa com a assinatura de quatro bytes que o formato exige naquele ponto.  `[↯/s.136.1.7] an expected record signature (67324752) was absent`  O arquivo está corrompido, ou o deslocamento foi calculado a partir de um índice danificado. Recuperar as entradas por varredura pode funcionar onde o índice não funciona.
+
+@ 0 1 0 102aa09983922b691d91f098e6dc9882
++ row  `↯/s.136.1.11`  `CannotWrite`  O arquivo não pôde ser escrito, por um motivo que o sistema de ficheiros subjacente relatou.  `[↯/s.136.1.11] the archive could not be written: permission denied`  O detalhe traz a explicação do sistema operativo; aja com base nela.

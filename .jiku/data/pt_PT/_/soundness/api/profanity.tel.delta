@@ -1,0 +1,382 @@
+jiku 2 language
+
+@ 0 1 0 152d74a9bc628724045c56009ee1ce0d
++     sua cor de fundo — como sequências de escape na entrada padrão, e só no modo raw, que precisa de
+
+@ 0 1 0 059cef458afcc0fd1a5bbb9cf5933061
++     sessão em modo raw a um bloco, descodifica a entrada em `Terminal.Event`s tipados e constrói
+
+@ 0 2 0 17199179c3762a7514ea23020993254c
++     `Terminal#eventIterator` produz os eventos, o seu `Terminal#stdio` escreve no ecrã com a
++     largura real e a profundidade de cor do terminal, e a verificação de capturas confina-o ao
+
+@ 0 1 0 18be98399bbdc2770eb34cc834d3c25d
++     carácter, uma tecla de edição nomeada, uma tecla de função, ou qualquer uma delas mantida
+
+@ 0 1 0 1975cd2b28f7193d020d45ee3b0c735d
++     descodificação, cobrindo as sequências de teclas legadas e VT, os parâmetros de
+
+@ 0 3 0 1b1d3221bb7fe2f10c954fe477a864a5
++     Os modos opcionais do terminal — bracketed paste, relato de foco, rastreamento do rato, o
++     ecrã alternativo, o protocolo de teclado do kitty — são `Terminal.Feature`s no pacote
++     `terminalFeatures`. `interactive` liga cada um dos que estão no âmbito durante a sessão e os
+
+@ 0 1 0 1f3c00f374fd1cd50ad8283c89e22750
++     contém os descodificadores entre os quais um programa pode escolher.
+
+@ 0 2 0 184cc1e1def92967132dbffdc9a5b4e5
++     redimensionamento ou uma retomada é transformado num evento, e o tamanho que o lançador
++     mediu, quando há um, é registado diretamente. Um `Signal` carrega o `Interrupt` ou o
+
+@ 0 1 0 1699e65e062ff3f0141a2c697a2dd3ef
++     `keyboards` e `terminalFeatures` fundem-se com os do próprio guarda-chuva.
+
+@ 0 1 0 0a267fec751d10a318157a01c5a709a3
++       `Terminal.Feature` no âmbito e avalia o bloco com o terminal como valor contextual; quando
+
+@ 0 1 0 042720d2631b429a1e4297f29d692676
++       shells não exportam `LINES` e `COLUMNS` por omissão; até que a resposta chegue, presume-se
+
+@ 0 2 0 136e4b2847ad1e611150e3edade47f49
++       O `Terminal` é uma capability exclusiva, e a verificação de capturas confina-o ao bloco:
++       ele não pode ser devolvido, capturado por uma closure devolvida nem guardado numa
+
+@ 0 1 0 1c26a53fc518cbeb0d6001c749cd6258
++ entry .terminalStdio   os streams padrão que um `Terminal` no âmbito fornece, como um `Stdio`
+
+@ 0 1 0 19edecfbc8ccfec4022414c34ae1c041
++     terminal. É uma instância canónica única, e não uma escolha, de modo que é um given nomeado
+
+@ 0 1 0 02d94d16939b442b060a5985641a442c
++       da sessão: o stream de `Terminal.Event`s que um daemon de bomba de entrada descodifica da
+
+@ 0 4 0 1bf0f76ec11aa5cf13c0af0e3b1deb8c
++       Guarda o cursor, move-o o mais para a direita e para baixo que o terminal permitir, pede a
++       sua posição e restaura-o: `\e7\e[4095C\e[4095B\e[6n\e8`. A resposta do terminal, um
++       relatório de posição do cursor a partir do canto inferior direito, é descodificada como um
++       `Terminal.Info.WindowSize`. `interactive` envia-a quando uma sessão começa, e
+
+@ 0 1 0 1f45b599eae891b204f26645a211d2a1
++       Um redimensionamento envia-a antes da sondagem de tamanho, para que um renderizador inline
+
+@ 0 1 0 096182869fff674d18e097100dd3d3e1
++         um pipe ou um ficheiro.
+
+@ 0 3 0 16fc638c14fe41ea0de89fd23c31f049
++         de foco, rastreamento do rato, o ecrã alternativo, o protocolo de teclado do kitty. Os
++         predefinidos são givens no pacote `terminalFeatures`, e `interactive` convoca todos os que estão
++         no âmbito como um `Every[Terminal.Feature]`, ligando cada um durante a sessão e
+
+@ 0 1 0 112926f3240547631feaad68b6aa5ce1
++         Os eventos que um terminal envia que não são pressionamentos de tecla, descodificados por
+
+@ 0 3 0 1a4cbdca970aeb0412956845cca43a86
++         row  `WindowSize(rows, columns)`  o tamanho do terminal; o `Terminal` regista-o antes de repassá-lo  em resposta a `Terminal.reportSize`: no início da sessão, depois de um redimensionamento, ou para `terminalFeatures.terminalSizeFeature`
++         row  `CursorPosition(row, column)`  onde está o cursor, em coordenadas de ecrã a partir de um  em resposta a `Terminal.anchorQuery`, ou como um relatório DECXCPR prefixado com `?`
++         row  `BgColor(red, green, blue)`  a cor de fundo, com componentes de dezasseis bits; o `Terminal` atualiza o seu `#mode` a partir dela  em resposta à consulta de `terminalFeatures.backgroundColorFeature`
+
+@ 0 2 0 1286c16964e18073062f2621e9094bcc
++         row  `Paste(text)`  um bracketed paste inteiro, em vez de um pressionamento de tecla por carácter  com `terminalFeatures.bracketedPasteFeature`
++         row  `Redraw`  um pedido para redesenhar  nunca pelo terminal: uma aplicação coloca-o no stream de eventos para despertar o seu laço de eventos depois de uma tarefa em segundo plano mudar o que é exibido
+
+@ 0 1 0 141ade243d6e0dab08a2042eb83a05b1
++   entry .Event   cada evento que uma sessão de terminal produz: um pressionamento de tecla, um relatório ou um sinal
+
+@ 0 1 0 1e346a6c54258d970bd7f4fe13636cab
++       noutro módulo não pode estender um trait selado daqui. Um match sobre ela ainda é
+
+@ 0 2 0 0bda2d42ac7b6d661b6647474c996cdb
++   entry #keyboard   o descodificador `Keyboard.Standard` que transforma a entrada em eventos
++       O seu `Keyboard.Lookahead` consulta a entrada ao vivo: um carácter de escape isolado
+
+@ 0 1 0 074f0516ab1706021bcef34efa8ccfba
++       largura acompanha a do terminal. `terminalStdio` torna-o o `Stdio` no âmbito onde quer que
+
+@ 0 2 0 19d016db1ea133040d123cd4e66d37de
++       `Terminal.Info.Redraw`, para despertar um laço de eventos —, e `interactive` interrompe-o
++       quando a sessão termina, o que encerra cada iterador sobre ele.
+
+@ 0 2 0 011b11f2f4607071132f2f1ed3cb2abd
++       Cada chamada esvazia de novo a fila de eventos partilhada, de modo que dois iteradores
++       repartem os eventos entre si, em vez de cada um ver todos eles. O iterador esgota-se quando
+
+@ 0 3 0 03c0e19663e8e6cf0ce9eee7373297d3
++   entry #pumpInput   a tarefa daemon que lê a entrada padrão e descodifica-a em eventos
++       Iniciada com a sessão, ela lê caracteres da entrada do `Console`, descodifica-os com
++       `#keyboard`, regista qualquer relatório de tamanho ou de cor de fundo e coloca cada evento
+
+@ 0 1 0 05abcaba516d6d2f0fc9bb630a85a03f
++       entrada ou uma falha de descodificação —, ela interrompe o stream de eventos, de modo que um
+
+@ 0 1 0 04df6e673d7dbb350d101e8334501b66
++       `Console(stdio)` cria um sobre qualquer `Stdio`, cujo `#trap` ignora qualquer handler, para uma
+
+@ 0 3 0 07bde73771fbf59c0b68e92de1264fb4
++   entry #trap   regista um handler para os sinais que o console recebe
++       Uma `PartialFunction[Signal, SignalResponse]`. Um `Terminal` regista um para `WINCH` e
++       `CONT`, para acompanhar redimensionamentos, e transforma qualquer outro sinal num evento. O
+
+@ 0 1 0 024b23cb6081911e03f2eb8555588b2a
++ entry .Keyboard   um descodificador dos caracteres que um terminal envia para os pressionamentos de tecla que eles significam
+
+@ 0 3 0 09272afc4afc7c0716bab22b891249ec
++       Um `Keyboard` transforma uma `Chain[Char]` preguiçosa de entrada numa `Chain` do seu tipo
++       `#Keypress`. `Keyboard.Standard` é o descodificador que um `Terminal` usa, e o pacote
++       `keyboards` contém-no, junto com dois triviais, como givens a importar pelo nome.
+
+@ 0 1 0 1eddd16babf458131a6b20fde4c9f59c
++       construído, e são públicos para descodificadores de codificações relacionadas.
+
+@ 0 1 0 1db2df48ca1a723a1023c2699410e410
++       Os modificadores aninham-se de dentro para fora nessa ordem, de modo que uma máscara de
+
+@ 0 1 0 101eb22af449ece5109dd83f8cc77d12
++   entry .csiu   descodifica os parâmetros de uma sequência CSI-u do protocolo do kitty num pressionamento de tecla
+
+@ 0 1 0 0bc6469e7b5ad4bc0590e93adcc77ffb
++       qualquer outro code point é um carácter, transformado num pressionamento de tecla
+
+@ 0 2 0 1a03230222734ca109cc2e2122862e54
++   entry .ctrlChar   o pressionamento de tecla `Ctrl` para um carácter, ou o carácter simples se ele não tiver forma de controlo
++       As letras (de qualquer caixa) e `@`, `[`, `\`, `]`, `^` e `_` têm formas de controlo.
+
+@ 0 1 0 14ab2a9e7383c06906718b3b76dd5243
++   entry .Lookahead   decide se um carácter de escape inicia uma sequência ou é a tecla `Escape`
+
+@ 0 2 0 0fb80c533f1a364d089585ebaa1e82e8
++         A tecla Escape e o início de uma sequência de escape são o mesmo carácter; eles são
++         distinguidos pelo facto de mais entrada vir logo em seguida ou não. `#sequenceFollows`
+
+@ 0 1 0 0b28aad2bcaa2c1b01d39d88a125b11c
++         Um terminal escreve uma sequência inteira de uma vez, de modo que, num terminal ao vivo,
+
+@ 0 1 0 1295959a2b6323201e625afc0fa88e56
++         tempo, pelo resto de uma sequência dividida entre pacotes (como uma ligação SSH pode
+
+@ 0 1 0 1b56e2c2c7bf2f3f054c69489a3a8671
++         `.immediate`, no objeto companheiro e, portanto, no âmbito implícito, é para uma entrada
+
+@ 0 1 0 0c144c69950638531abe0757dd5f9f4a
++         se o resto da entrada está vazio, o que, num terminal ao vivo, ficaria bloqueado até ao
+
+@ 0 4 0 16fafdc51f18210f0a87872331870281
++         consultando a cada milissegundo por até `deadline` milissegundos (dez por omissão). O
++         próprio teclado do `Terminal` usa-o.
++     entry #sequenceFollows   se a entrada depois de um carácter de escape continua uma sequência de escape
++   entry .Standard   o descodificador do que os terminais enviam: teclas, modificadores, CSI-u, colagens e relatórios
+
+@ 0 1 0 0171495f2873112a06fa25784bc81443
++         `Keyboard.Standard()` descodifica em `clavichord.Keypress | Terminal.Info`, com um
+
+@ 0 1 0 1f8d3d81b084787f16fb31383dcb447b
++         sequência (`Keyboard.Lookahead.immediate`, a menos que outro esteja no âmbito). Ele lê:
+
+@ 0 1 0 186d91aa25c810f502713c988cf56aac
++         - caracteres de controlo: backspace (`\b` ou DEL), tab, line feed ou carriage return como
+
+@ 0 1 0 0252b18a04e6a5d8042030f68f325c96
++           um `Terminal` reclassifica quando está a responder a `Terminal.anchorQuery`) ou
+
+@ 0 1 0 0911ee6aad19eb330a898342b308cd1c
++         - qualquer outra sequência CSI como uma `EscapeSeq`, e qualquer outro carácter como uma
+
+@ 0 1 0 0e41109af287d9fa05c7ad4fedb61e2b
++         Um relatório malformado é descartado, e a descodificação continua depois dele.
+
+@ 0 2 0 1809d1e4b64e7ba019844d95218a7f4a
++     entry #process   descodifica um stream preguiçoso de caracteres de entrada em pressionamentos de tecla e relatórios
++         Preguiçoso nas duas direções: cada evento é descodificado à medida que chegam os
+
+@ 0 2 0 129f1870dc24d2250d0f02de5d29abfc
++   entry #Keypress   o tipo de evento em que o teclado descodifica
++   entry #process   descodifica um stream preguiçoso de caracteres de entrada num stream preguiçoso de eventos
+
+@ 0 1 0 18621a9be522f6970916fd7887980f73
++ entry .keyboards   os descodificadores de teclado, cada um um given a importar pelo nome
+
+@ 0 1 0 0586378baed1ef7d1be56228d2b82ffb
++       Um given de `Keyboard` escolhe como os caracteres de entrada são descodificados.
+
+@ 0 1 0 04ac236cc661aa991081cee23131469c
++       Um `Terminal` sempre descodifica com o seu próprio `Keyboard.Standard`; estes givens são
+
+@ 0 5 0 0775af436d0ed2fe0b84515461152f51
++   entry .rawKeyboard   repassa cada carácter sem descodificá-lo, como um `Char`
++   entry .numericKeyboard   repassa cada carácter sem descodificá-lo, como o seu código `Int`
++   entry .standardKeyboard   o descodificador completo, `Keyboard.Standard`, como um given
++       Precisa de um `Monitor` e de um `Probate` no âmbito, e usa o
++       `Keyboard.Lookahead.immediate` do âmbito implícito, que serve para uma entrada completa; um
+
+@ 0 1 0 1127cd454bbc0e331c42abe9db5776e7
++ entry .terminalFeatures   os modos de terminal predefinidos, cada um um given a importar pelo nome
+
+@ 0 1 0 1f54e4f5e29cb3020edc3c554fbd11ff
++       seu fim. Uma sessão só tem os modos cujos givens estão no âmbito e, como `import pkg.*` não
+
+@ 0 1 0 10c40d6cdd6c087d15c56b48ac7292e0
++   entry .mouseTrackingFeature   rastreamento do rato, na forma SGR: cliques de botão como sequências de escape
+
+@ 0 4 0 186200d5fb16396b177cabf27311309f
++       descodificados em eventos de rato: eles chegam como `Keypress.EscapeSeq`s.
++   entry .alternateScreenFeature   o buffer de ecrã alternativo, que deixa o scrollback intocado
++       `\e[?1049h` liga, `\e[?1049l` desliga: uma interface de ecrã inteiro desenha num ecrã
++       separado, e o conteúdo anterior do terminal volta quando a sessão termina.
+
+@ 0 1 0 0dc080b87cb6772302bd2968d0656b76
++       `\e[>1u` empilha a flag de desambiguação do protocolo, e `\e[<u` desempilha-a. Com ele,
+
+@ 0 1 0 062a0b9fe918f0ca0edeac2744498df1
++       forma distinta, descodificados por `Keyboard.csiu`. Um terminal que não implementa o
+
+@ 0 1 0 14383dc68ae05db10d6c1587df3c4713
++       envia uma vez num terminal real, de modo que isto importa principalmente para uma sessão
+
+@ 0 1 0 1de221770dea40e51b4be4362ed5e0a3
++       Cada renderizador desenha por meio de um `Board`, posicionando-se apenas com `#move` e
+
+@ 0 1 0 0dd76eb53d9c8b521478dc827efcb2f3
++       cursor (`InlineBoard`), no terminal inteiro (`TerminalBoard`) ou numa região recortada de
+
+@ 0 1 0 0bb760c57e0da13b1609fa9dca6e2379
++       Um board é uma capability com estado e exclusiva: desenhar altera-o, de modo que toda
+
+@ 0 1 0 04f4401823d0853c1322820c9b8fd6e7
++       `InlineBoard` sobre ele; um painel fornece o seu próprio board num âmbito mais próximo,
+
+@ 0 1 0 069dd7db8a3532bb06d350a497105cb8
++       No âmbito implícito, de modo que um widget pedido num bloco `interactive` desenha no
+
+@ 0 1 0 11755a5708bace45130744583d4a160b
++   entry #showCaret   deixa o cursor visível numa célula, depois de um quadro ser desenhado
+
+@ 0 2 0 1597c97ede77e6840c6f51238d2401d4
++       widget que mostra um caret posiciona-o depois de `#flush`.
++   entry #flush   confirma um quadro; não faz nada numa superfície sem buffer
+
+@ 0 1 0 1067c637f2df29b60d59cf91d3abea8a
++       linha 0 é essa linha e a coluna 0 a sua borda esquerda, e cada `#move` torna-se um movimento
+
+@ 0 1 0 1f49101c91ec94e9140247349a5a7a1a
++       e não no topo do ecrã, e o scrollback acima dele fica intocado. Ele acompanha o seu próprio
+
+@ 0 1 0 11776059eaac37321c6d4da430ee337c
++       o board que `LineEditor` e `SelectMenu` usam num bloco `interactive`.
+
+@ 0 2 0 1c62e404192cfdfe03aa6854473c7dbf
++       Todo `#move` é uma posição absoluta do cursor, de modo que o board é o ecrã inteiro, como
++       quer uma interface de ecrã inteiro no ecrã alternativo. Ele não mantém um cursor próprio,
+
+@ 0 1 0 01ee5ba54c4846b20f43209680281b83
++   entry .apply   um board sobre um terminal, com tamanho atual, ou um de tamanho fixo sobre o `Stdio` no âmbito
+
+@ 0 1 0 009f3120cc70e3400c38772b2169eff9
++       o seu tamanho é perguntado, e escreve pelo `Stdio` do terminal. `TerminalBoard(width, height)`
+
+@ 0 1 0 141a0314157c09360e074e440f24b44f
++       (`#submits`, por omissão `Enter`) ou o descarta (`Escape`, `Ctrl`+`C`, `Ctrl`+`D` ou o fim
+
+@ 0 1 0 029f4f7b44a26d9003e32fd3e0e541f6
++       `.selectMenu` e `.lineEditor` do objeto companheiro renderizam pelo `Board` no âmbito, de
+
+@ 0 1 0 0e76c96f7902ca091c20320d6d9347c8
++   entry .selectMenu   desenha um `SelectMenu` no `Board` no âmbito, uma opção por linha, com `>` na atual
+
+@ 0 1 0 05aa9413d780548c1585621f9e7b5f27
++       contando uma opção mais larga que o board como as linhas pelas quais ela quebra — e apaga-o
+
+@ 0 1 0 1983c8bbf911e75e13332fdb46a2b822
++   entry .lineEditor   desenha um `LineEditor` no `Board` no âmbito, com o seu caret, quebrando texto largo
+
+@ 0 1 0 0a62f1d9a00243940904c37b230ac1ca
++   entry #before   chamado uma vez antes que o primeiro estado seja desenhado; não faz nada por omissão
+
+@ 0 1 0 03a7e33838a3ad2511b5b2e9c73ff6e8
++   entry #after   chamado uma vez quando o widget é respondido ou descartado; não faz nada por omissão
+
+@ 0 4 0 1169f975008b9a1a098a48ee7bfcc893
++   entry #submits   se um evento submete o widget no seu estado atual; por omissão, `Enter`
++   entry #react   altera o estado em resposta a um evento antes que o widget o veja; por omissão, nada
++       Chamado para cada evento que não submete nem descarta. Uma interação que completa uma
++       palavra com `Tab` sobrescreve-o:
+
+@ 0 1 0 077ab5cac6ffff771cf0cc97488a05c1
++       Normalmente não é chamado diretamente: `#apply` chama-o depois de `#before`.
+
+@ 0 1 0 06b2b2f63e4b650219c29462225ae6b3
++       `Interactivity[Terminal.Event]` no contexto, que num bloco `interactive` é o próprio
+
+@ 0 1 0 1b8e83a5329d6ea3164851620a7a5858
++   entry .apply   uma `Interactivity` que entrega um iterador que já está a ser lido
+
+@ 0 1 0 1099dc078586d6f61130863d5935e608
++   entry .Error   lançado quando o utilizador descarta um widget em vez de respondê-lo
+
+@ 0 1 0 0da9b03535418bad057b47b629c061c9
++         `SelectMenu#ask` quando o utilizador pressiona `Escape`, `Ctrl`+`C` ou `Ctrl`+`D`, ou quando
+
+@ 0 1 0 1fda9a4e7c2c81fe0b0dba699570a22f
++       ou do outro dele; `Left`, `Right`, `Home` e `End` movem-no; `Ctrl` com `Left` ou `Right` move
+
+@ 0 1 0 1c8bb238e9809754005180c62a2683d8
++       âmbito), e passa o texto submetido à sua continuação; descartá-lo lança `Question.Error`.
+
+@ 0 1 0 1d82acbdc151728f1ffb8ebc974c1ae5
++         `SingleLine` (o predefinido): `Enter` submete. `Multiline(submit)`: `Enter` submete se `submit`
+
+@ 0 3 0 1149809527e4a1dc1f2f6f73aa138c4c
++   entry .cursorPosition   a linha e a coluna de um deslocamento de carácter num texto disposto numa dada largura
++       `LineEditor.cursorPosition(text, position, columns)` dispõe o texto como faz uma grelha de
++       células: por cluster de grafemas, com um carácter largo como `中` ocupando duas células e
+
+@ 0 1 0 15d655f696e024bc08faceb6ec57bf12
++   entry #value   o texto que está a ser editado
+
+@ 0 1 0 1adc9acb373b5fcf064b5539d1ff9995
++       intervalo, deixa-o como estava.
+
+@ 1 1 0 0cf96e45cc187cdb11d06b4dfedfb8fd
++       Precisa de uma `Interactivity[Terminal.Event]` (o `Terminal`, num bloco `interactive`),
+
+@ 0 1 0 003a4888db932612097d9d7e97d3b388
++       que desenha no `Board` no âmbito) e de um `Tactic[Question.Error]`, lançado se o editor for
+
+@ 0 1 0 03e3bd4a2d32361f0eb1b0d767605abd
++       `#ask` desenha o menu inline no cursor (ou no `Board` no âmbito), uma opção por linha, com
+
+@ 1 1 0 0c00165f76280b88039dd2c15cfeb434
++       Precisa de uma `Interactivity[Terminal.Event]` (o `Terminal`, num bloco `interactive`),
+
+@ 0 1 0 0f9f6fbb5b3d2e540b10886e6a203d4f
++     ação predefinida do sinal (um lançador que não despacha para nenhum handler responde `Reject`);
+
+@ 0 1 0 15afe49a3bdf0abe0c513a95d633ddba
++       cada sinal que o seu console recebe. `UnixSignal` é outro nome para ele.
+
+@ 0 1 0 07c17fb01b7dccc10e52db0f9ae15787
++   entry .decoder   descodifica um sinal a partir do seu nome curto, em qualquer caixa: `WINCH` ou `winch`
+
+@ 0 1 0 17465b7454759abe1ee49792c85e6416
++       Numerados a partir de 1 na ordem da enumeração, saltando o 16. Os números são os do Linux;
+
+@ 0 1 0 1557c3a81c7a2eeb1fda59a47db6acec
++     `case _: UnixSignal` funcionam como com `Interrupt`. A enumeração chama-se `Interrupt`
+
+@ 0 1 0 1d83b95af0ca19d1043bd0550586f328
++ entry .WindowsSignal   um evento de controlo do console do Windows: `Ctrl`+`C`, `Ctrl`+`Break`, fechamento, logoff, desligamento
+
+@ 0 1 0 0a64707f14f8c4d10ef634a74fbb174a
++       `CtrlBreak`, `Close`, `Logoff` e `Shutdown`. Um lançador encaminha-os, e um `Signal` de
+
+@ 0 1 0 059d885e19d105b31592232215a7fec4
++   entry .decoder   descodifica um evento a partir do seu nome curto, como `CTRL_C` ou `CTRL_LOGOFF`
+
+@ 0 1 0 003c60d697f23fd1188a907ea047d135
++ entry .CtrlChar   casa um carácter de controlo C0 com a letra ou o símbolo a partir do qual `Ctrl` o produz
+
+@ 0 3 0 0d0a26062b50877206114bf01d18ce5f
++       Um extrator: `case CtrlChar(letter)` casa um carácter cujo código, mais 64, é `@`, uma
++       letra maiúscula ou um de `[`, `\`, `]`, `^` e `_`, e vincula esse carácter, com um tipo de
++       união de singletons. `Keyboard.Standard` usa-o para descodificar `\u0003` como
+
+@ 0 1 0 0ca33748c96d609317d53d0beb053fb1
++   entry .unapply   a letra ou o símbolo do carácter de controlo, ou `None` para qualquer outro carácter

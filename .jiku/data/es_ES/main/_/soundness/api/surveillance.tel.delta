@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 9 0 1cbc54560ba1f9da0f16355dd3401738
++     entry #stream   todos los eventos, de uno en uno, a medida que llegan
++         Una `Chain` perezosa de `Watch.Event`s que se bloquea a la espera del siguiente evento y
++         termina cuando se cancela el registro. Vacía la cola de eventos con un único
++         propietario: dos recorridos compiten por los mismos eventos.
++     entry #batches   eventos agrupados en un `Watch.Batch` cada vez que el árbol lleva un rato en calma
++         `batches(quiet)` recibe cualquier valor de duración (`0.2*Second`) y entrega un
++         `Watch.Batch` cada vez que no ha llegado ningún evento durante ese tiempo, de modo que
++         una ráfaga de guardados desde un editor se notifica una sola vez, cuando se ha calmado.
++   entry .Event   un cambio en un directorio vigilado: un fichero creado, modificado o eliminado, o un directorio creado
+
+% 0 1 0 1999729673b0e7521af8e64c8dda96e0
+
+@ 0 8 0 1c9373b54519320a00b9e961cdf089e6
++         Lo que devuelve `Watcher#watch`: cancelarlo detiene la entrega de nuevos eventos de los
++         directorios registrados en esa llamada. `Watch#unregister` lo cancela.
++     entry #cancel   deja de entregar eventos de los directorios registrados
++   entry #watch   registra directorios, cada uno con un filtro sobre los nombres de las entradas, y entrega los eventos a un relay
++       `watch(directories, spool)`: cada directorio se empareja con un predicado puro sobre los
++       nombres de sus entradas, y los eventos de los nombres que coinciden se ponen en el
++       `Relay`. Lanza `Watch.Error` si no se puede registrar un directorio. `Watch(paths)`
++       construye los filtros y lo llama; un usuario rara vez lo llama directamente.
+
+@ 0 9 0 02300b4f400a12e614ebbc808adc1276
++ entry .PollingWatcher   un `Watcher` que compara instantáneas de cada directorio a intervalos fijos
++     `PollingWatcher(interval)`, que se suele crear con `watchers.polling(interval)`, con
++     cualquier valor de duración. En cada intervalo enumera cada directorio vigilado, anota la
++     clase, la fecha de modificación y el tamaño de cada entrada, y compara con la exploración
++     anterior para notificar creaciones, modificaciones y eliminaciones. No necesita soporte
++     del sistema operativo, a costa de una latencia acotada por el intervalo y de no ver un
++     cambio que deje el tamaño y la fecha de modificación como estaban. Cada registro tiene su
++     propia tarea en segundo plano, que se interrumpe cuando se cancela; el registro lanza
++     `Watch.Error` con `Nonexistent` o `NotDirectory` cuando una ruta no existe o no es un
++     directorio.

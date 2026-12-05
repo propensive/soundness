@@ -1,0 +1,269 @@
+jiku 2 language
+
+@ 0 10 0 084889c96f4521c80ddd88ba89f3a1d4
++     核心类型是 `Protobuf`，即单个线上值：`Wire(wireType, bytes)`、`Absent`，或者某个字段编号所有出现的 `Repeated`。
++     一整条消息是一个长度前缀的 `Wire`，而 `Encodable in Protobuf` 和 `Decodable in Protobuf` 实例——标量实例位于 `Protobuf` 的伴生对象中，消息实例则通过 wisteria 由 case class 的形状派生——把值转换为线上值，再转换回来。
++     hypotenuse 的定长数值类型仅凭类型就能选择 proto3 的整数风格：`U32` 和 `U64` 是 `uint` varint，`S32` 和 `S64` 是 zig-zag 的 `sint`，`B32` 和 `B64` 是 `fixed32` 和 `fixed64`。
++     `Optional` 表示显式存在性，`List`、`Set` 或 `Sequence` 是重复字段（当元素是 `Packable` 时会打包），冻结的 `Array[Long]^{}` 是同样的字段但不装箱，而 `Map` 是标准的重复条目消息。
+
+@ 0 8 0 0c4938ea9c5e3d72128154bb11fb373f
++       伴生对象持有各个编解码器。
++       标量实例是该对象本身的 given（`intEncodable`、`textDecodable`、`u32Encodable`……），打包的集合实例和冻结数组实例、`optionalEncodable`、`mapEncodable` 以及模式选择器也是如此。
++       低优先级的层 `Protobuf2`（派生编解码器、不打包的集合实例以及物化树的 `read` 路径）和 `Protobuf1`（直接路径，只要作用域中有 `Protobuf.Parsable` 或 `Protobuf.Printable` 就会选用）是该对象扩展的特质，因此它们的 given 也是 `Protobuf` 的成员，无需导入即可从隐式作用域解析。
+
+@ 0 79 0 140b432345a9e52e0553a454754149f4
++   entry .intEncodable   把 `Int` 编码为 `int32` varint
++       负值按 proto3 的规定占满十个字节；预期为负的值最好使用 `S32` 类型，其 zig-zag 编码能让它保持简短。
++   entry .longEncodable   把 `Long` 编码为 `int64` varint
++   entry .booleanEncodable   把 `Boolean` 编码为 varint 1 或 0
++   entry .doubleEncodable   把 `Double` 编码为小端 64 位值（`I64`）
++   entry .floatEncodable   把 `Float` 编码为小端 32 位值（`I32`）
++   entry .textEncodable   把 `Text` 编码为其 UTF-8 字节，带长度前缀
++   entry .dataEncodable   把 `Data` 编码为带长度前缀的 `bytes` 字段
++   entry .sizedDataEncodable   `Data & Sized[n]` 数据块的编码与普通 `Data` 完全相同
++       因此大小在类型层面得到证明的数据块编码时不会丢失这一证明。
++   entry .intDecodable   把 `int32` varint 解码为 `Int`；不存在时为零
++       接受一个 `Tactic[Protobuf.Error]`，varint 被截断或格式错误时抛出。
++       每个标量解码器都把不存在的字段读作 proto3 的零值。
++   entry .longDecodable   把 `int64` varint 解码为 `Long`；不存在时为零
++   entry .booleanDecodable   把 varint 解码为 `Boolean`：任何非零值都是 `true`
++   entry .doubleDecodable   把 64 位定长值解码为 `Double`；不存在时为 `0.0`
++   entry .floatDecodable   把 32 位定长值解码为 `Float`；不存在时为 `0.0f`
++   entry .textDecodable   把带长度前缀的载荷解码为 `Text`，按 UTF-8 解码
++   entry .dataDecodable   把带长度前缀的载荷解码为 `Data`，字节保持原样
++   entry .u32Encodable   把 hypotenuse 的 `U32` 编码为 `uint32` varint
++       定长整数类型按类型选择 proto3 的整数风格，无需注解：`U32`/`U64` 是普通的 `uint` varint，`S32`/`S64` 是 zig-zag 的 `sint` varint，`B32`/`B64` 是小端的 `fixed32`/`fixed64`。
++   entry .u64Encodable   把 `U64` 编码为 `uint64` varint
++   entry .s32Encodable   把 `S32` 编码为 zig-zag 的 `sint32` varint
++       zig-zag 把 0、-1、1、-2……映射为 0、1、2、3……，因此较小的负数仍是简短的 varint，而 `Int` 则要占十个字节。
++   entry .s64Encodable   把 `S64` 编码为 zig-zag 的 `sint64` varint
++   entry .b32Encodable   把 `B32` 编码为 `fixed32`，四个小端字节
++   entry .b64Encodable   把 `B64` 编码为 `fixed64`，八个小端字节
++   entry .u32Decodable   把 `uint32` varint 解码为 `U32`；需要一个 `Tactic[Protobuf.Error]`
++   entry .u64Decodable   把 `uint64` varint 解码为 `U64`
++   entry .s32Decodable   把 zig-zag 的 `sint32` varint 解码为 `S32`
++   entry .s64Decodable   把 zig-zag 的 `sint64` varint 解码为 `S64`
++   entry .b32Decodable   把 `fixed32` 解码为 `B32`
++   entry .b64Decodable   把 `fixed64` 解码为 `B64`
++   entry .optionalEncodable   `Optional[T]` 字段：已设置时编码，为 `Unset` 时为 `Absent`
++       显式存在性：未设置的字段不写入任何内容，而存在且为零的标量会写入其标签和值。
++       适用于任何对其内部类型 `Mandatable` 的类型，因此 `Optional[Text]`、`Optional[Point]` 和 `Optional[List[Int]]` 都可以使用。
++   entry .optionalDecodable   不存在的字段读作 `Unset`；存在的字段通过内部解码器读取
++   entry .packedEncodable   把由 `Packable` 标量组成的集合编码为一个打包的 `Len` 字段
++       这是 proto3 对重复数值的默认方式：所有元素的编码拼接成单个带长度前缀的字段。
++       由于 `Packable` 约束了元素，它的优先级高于不打包的 `Protobuf2#listEncodable`；空集合为 `Absent`。
++   entry .packedDecodable   由打包或不打包的出现解码重复的 `Packable` 字段
++       按照 proto3 规范对读取方的要求，接受这两种线上形式：`Len` 出现按元素的线上类型用 `ProtobufParser.packed` 拆分，其他任何出现都是一个元素。
++       需要集合的 `Factory` 和一个 `Tactic[Protobuf.Error]`。
++   entry .packedListEncodable   用于由 `Packable` 元素组成的前导 `List` 的打包编码器
++       不透明的前导集合不是 `Iterable`，因此 `List`、`Set` 和 `Sequence` 各有自己的一对打包实例，在底层类型上委托给 `packedEncodable`。
++   entry .packedListDecodable   用于前导 `List` 的打包解码器
++   entry .packedSetEncodable   用于由 `Packable` 元素组成的前导 `Set` 的打包编码器
++   entry .packedSetDecodable   用于前导 `Set` 的打包解码器
++   entry .packedSeriesEncodable   用于由 `Packable` 元素组成的前导 `Sequence` 的打包编码器
++   entry .packedSeriesDecodable   用于前导 `Sequence` 的打包解码器
++   entry .intArrayEncodable   把冻结的 `Array[Int]^{}` 编码为打包字段，字节与 `List` 形式相同
++       由可打包标量组成的冻结数组是重复数值字段的不装箱表示：生成的解析器通过不装箱的构建器填充它，生成的打印器按索引遍历它，因此两条路径上都没有元素被装箱。
++       字节与 `List` 形式完全相同，因此两者在线上可以互换。
++       每种标量一对实例，每个都与该标量自己的实例一样是纯的；`Array[Byte]^{}` 是 `Data`，属于标量。
++   entry .longArrayEncodable   把冻结的 `Array[Long]^{}` 编码为打包字段
++   entry .booleanArrayEncodable   把冻结的 `Array[Boolean]^{}` 编码为打包字段
++   entry .doubleArrayEncodable   把冻结的 `Array[Double]^{}` 编码为打包字段
++   entry .floatArrayEncodable   把冻结的 `Array[Float]^{}` 编码为打包字段
++   entry .intArrayDecodable   把打包或不打包的重复字段解码为冻结的 `Array[Int]^{}`
++   entry .longArrayDecodable   把打包或不打包的重复字段解码为冻结的 `Array[Long]^{}`
++   entry .booleanArrayDecodable   把打包或不打包的重复字段解码为冻结的 `Array[Boolean]^{}`
++   entry .doubleArrayDecodable   把打包或不打包的重复字段解码为冻结的 `Array[Double]^{}`
++   entry .floatArrayDecodable   把打包或不打包的重复字段解码为冻结的 `Array[Float]^{}`
++   entry .mapEncodable   把 `Map[K, V]` 编码为重复的条目消息，`{ key = 1; value = 2 }`
++       这是 proto3 的映射线上格式：每个条目是一条带长度前缀的消息，其字段 1 是键，字段 2 是值，因此 `Map[Text, Int]` 在线上与 `map<string, int32>` 完全相同。
++       空映射为 `Absent`。
+
+@ 0 19 0 0df3191b1417a27608f81fca494b4237
++     entry #Transport   传输类型，`Protobuf`
++     entry #Reader   读取器类型，`ProtobufReader`
++     entry .apply   由作用于读取器的函数得到的 `Parsable`
++         `Protobuf.Parsable[Point](reader => …)`：实例会捕获该函数。
++         在函数内部，读取器的 `tag`、`enterField`、`varint`、`text` 和 `leaveField` 遍历窗口；参见 `ProtobufReader`。
++     entry .fromDecodable   把窗口物化为消息并对其解码的 `Parsable`
++         来自树的世界的桥接：`reader.message()` 把剩余窗口复制出来，成为一个 `Wire(Len, bytes)`，再由 `Decodable` 解码。
++         只有 `Decodable in Protobuf` 的类型被生成的解析器作为完整值遇到时，就是通过它读取的；这也是让自定义解码器胜过生成的解析器的方法。
++     entry .declared   类型用 `derives Protobuf.Direct` 生成到其伴生对象中的解析器
++         它的优先级高于 `Parsable2#generated`（`import codecs.direct`），因此派生了 `Direct` 的类型会使用它只生成一次的编解码器。
++     entry .parseField   在生成的解析器的字段位置调用一个名义上的 `Parsable`
++         `Protobuf.Parsable.parseField[T](parsable, reader)` 把两者都作为中性的 `AnyRef` 载体接收——生成的代码是擦除了捕获的——并在这里重新断言它们，这里就是经过审计的那个点。
++         生成的代码会调用它；手写的代码没有理由调用。
++     entry .Direct   生成的解析器的基类，把读取器作为中性载体接收
+
+@ 0 44 0 0c222161d319690502886dc394672dc5
++       `Protobuf` 对象所扩展的特质，因此它的每个 given 都是 `Protobuf` 的成员，并从隐式作用域解析。
++       它是三层中最低的一层——位于 `Protobuf1`（直接路径）和对象本身（标量、打包集合以及模式选择器）之下——因此只有当没有更具体的实例适用时，才会选用它的通用实例：派生的消息编解码器让位于手写的编解码器，不打包的集合实例让位于针对 `Packable` 元素的打包实例，物化树的读取让位于直接解析器。
++       由于派生会指名它，它被导出到总括包。
++   entry #encodable   为任何具有 wisteria `Reflection` 的类型派生 `Encodable in Protobuf`
++       一个内联 given，为 case class 或密封和类型展开 `Protobuf.EncodableDerivation`；既没有反射也没有其他实例的类型会搜索失败。
++   entry #decodable   为任何具有 wisteria `Reflection` 的类型派生 `Decodable in Protobuf`
++   entry #listEncodable   把任何 `Iterable` 编码为不打包的重复字段，每个元素一个标签
++       用于没有 `Packable` 实例的元素——字符串、字节数组和嵌套消息——的回退，每个元素都作为该字段的一次单独出现写入。
++       元素自身的 `Repeated` 出现会被展平进来，`Absent` 元素会被丢弃，空集合为 `Absent`。
++       捕获按名传递的元素编解码器。
++   entry #listDecodable   通过 `Factory` 由各次出现解码任何 `Iterable`
++       用元素的解码器解码每次出现。
++       作用域中没有 `Packable` 时，打包字段在这里仍能往返，因为元素解码器读取的是一个值。
++   entry #aliasListEncodable   用于前导 `List` 的不打包编码器
++       不透明的前导集合不符合 `Iterable`，因此 `List`、`Set` 和 `Sequence` 各有一对在底层标准库类型上构建的别名实例。
++   entry #aliasListDecodable   用于前导 `List` 的不打包解码器
++   entry #aliasSetEncodable   用于前导 `Set` 的不打包编码器
++   entry #aliasSetDecodable   用于前导 `Set` 的不打包解码器
++   entry #aliasSeriesEncodable   用于前导 `Sequence` 的不打包编码器
++   entry #aliasSeriesDecodable   用于前导 `Sequence` 的不打包解码器
++   entry #arrayEncodable   把由消息、文本或字节组成的冻结 `Array[T]^{}` 编码为不打包的重复字段
++       字节与 `List` 形式相同，因此重复的消息字段可以声明为 `Array[Message]^{}`，由生成的解析器收集，而无需为每个元素分配一个单元。
++       需要一个 `ClassTag`。
++       由 `Packable` 标量组成的冻结数组则会打包，通过 `Protobuf.longArrayEncodable` 及其同类实例。
++   entry #arrayDecodable   把重复字段解码为冻结的 `Array[T]^{}`，用于非标量元素
++   entry #aggregableIn   通过树进行的 `read[T in Protobuf]`：先聚合字节，再 `as[T]`
++       针对任何 `Decodable in Protobuf` 的 `(value in Protobuf) is Aggregable by Data` given，捕获其 `Tactic[Protobuf.Error]`。
++       单个内存中的数据块原地解码，由多个数据块组成的链先收集成一个数据块，流则在到达时收集——无论哪种情况都会持有整条消息，因为 `Protobuf` 值就是它的字节。
++       只要作用域中有 `Parsable`，`Protobuf1#aggregableParsed` 的优先级就高于它。
++   entry #encodableOver   `value.in[Data over Protobuf]`：消息的线上字节
++       `read[T in Protobuf]` 在写入方面的镜像：解析到的任何 `Encodable in Protobuf` 的载荷，因此作用域中有 `Printable` 时直接打印，否则通过树编码。
+
+@ 0 13 0 191fc3f053c23d21163e6fb34643464c
++         以 `Self` 为类型的类型类不能出现在 `derives` 子句中，因此 `case class Play(…) derives Inlinable.ForProtobuf` 会把这个参数化子类——它*就是*一个 `Play is Inlinable`——合成到 `Play` 的伴生对象中，另一个消息的生成器在展开时召唤就能在那里找到它。
++         它把每个方法都委托给 `Inlinable.derived` 构建的结构实例，而解析阶梯会把它解开，使该实例保留其生成器身份。
++     entry .derived   为 `derives` 子句包装 `Inlinable.derived[T]`
++     entry #parse   委托给结构实例
++     entry #absent   委托给结构实例
++     entry #prints   委托给结构实例
++     entry #measure   委托给结构实例
++     entry #write   委托给结构实例
++   entry .Generates   类型的编解码器可以按结构生成的证据：消息或 oneof
+
+@ 0 82 0 04de56da5f55384c19980abf3cb4e1df
++   entry .apply   基于完整 `Data`、`Chain[Data]` 或被消费的 `Stream[Data] over Credit` 的解析器
++       在 `Data` 上，数组就是缓冲区，以借用方式使用且从不写入，窗口就是其长度。
++       在链或流上，窗口是无界的——消息在输入结束处结束，而流只有在结束时才会表明这一点——单元在解析器需要时被拉取。
++       流的重载以 `consume` 方式接受参数：流恰好被使用一次，即被解析器使用。
++   entry .of   把以中性 `AnyRef` 载体传递的解析器重新断言为 `ProtobufParser^`
++       供生成的解析器使用：它们以载体形式接收读取器的解析器，而每次 `update` 调用都需要这个独占能力；它是内联的，因此强制转换表达式本身会落在用户模块中。
++       手写代码没有需要重新断言的载体。
++   entry .varintOf   从内存中载荷的开头读取的 varint；需要一个 `Tactic[Protobuf.Error]`
++       树路径中不分配内存的标量读取：`Protobuf.intDecodable` 及其同类在字段所记录的载荷上调用它。
++       单字节 varint 原地读取；超过十个字节是 `MalformedVarint`，读完输入是 `Truncated`，第十个字节贡献了超过第 63 位的内容则是 `Overflow`。
++   entry .fixed32Of   从载荷读取的小端 32 位值；不足四个字节时为 `Truncated`
++   entry .fixed64Of   从载荷读取的小端 64 位值；不足八个字节时为 `Truncated`
++   entry .fields   把消息载荷表示为从字段编号到其每次出现的映射，按首次出现的顺序排列
++       遍历载荷一次，并把每个字段的载荷复制到各自的 `Protobuf.Wire` 中，保留重复字段和未知字段。
++       `fieldOptical` 用它来重写一个字段并原样传递其余字段。
++       字段的各次出现按线上顺序列出。
++   entry .packed   按元素的线上类型，把打包序列拆分为每个元素一个线上值
++       `ProtobufParser.packed(payload, WireType.Varint)` 拆分由串接的 varint 组成的 `Len` 载荷；`I32` 和 `I64` 按固定宽度拆分。
++       线上类型来自元素的 `Packable` 实例。
++       被截断的最后一个元素是 `Truncated`。
++   entry #directAtLimit   窗口是否已无更多内容；在顶层，即输入是否已经结束
++       记录循环的测试条件：`while !parser.directAtLimit` 读取标签，直到窗口被消费完。
++       在无界窗口上，它会在回答之前向游标请求更多数据，因此活动流中的完整字段无需等待下一个字段即可读取。
++   entry #directMark   当前的绝对偏移，为 `Int`
++   entry #directBoundary   窗口的结束偏移，为 `Int`；无界时为 `Int.MaxValue`
++   entry #directTag   下一个字段的标签 `(number << 3) | wireCode`；只能在未到达界限时调用
++   entry #directVarint   受窗口约束的 varint
++       在窗口或输入结束处为 `Truncated`，超过十个字节为 `MalformedVarint`，第十个字节高于第 63 位为 `Overflow`；每种情况中的偏移都是 varint 开始的位置。
++   entry #directFixed32   窗口内的四个小端字节，作为 `Int`
++   entry #directFixed64   窗口内的八个小端字节，作为 `Long`
++   entry #directEnterField   按线上代码把窗口收窄到一个字段的值；返回外层边界
++       代码 0 覆盖 varint 自身的字节，1 覆盖接下来的八个字节，5 覆盖接下来的四个字节，2 消费长度前缀并覆盖相应数量的字节；代码 3、4、6 或 7 在标签的偏移处报告 `UnexpectedWireType`。
++       会越过外层窗口的字段是 `Truncated`；无界的外层窗口在进入时无法证明这些字节存在，因此由其读取在同一偏移处报告截断。
++       返回的令牌供 `#directLeaveField` 使用。
++   entry #directLeaveField   恢复外层窗口，跳过该字段剩余的部分
++       解析可以合理地少读字段的载荷——树访问器也会忽略载荷末尾的字节——因此剩余部分被跳过，而不是被缓冲。
++   entry #directSkipField   按线上代码整个跳过一个字段：先进入，再离开
++       生成的解析器以此跳过它不认识的字段编号。
++   entry #directLong   按线上代码把字段的值读作 `Long`
++       代码为 0 时，varint 原地读取；代码为其他值时，进入该字段的窗口，并像树访问器解释所记录的载荷那样解释其载荷——由一个 varint 组成的 `Len` 载荷读作该 varint。
++   entry #directDouble   把字段的值读作 `Double`：代码为 1 时原地读取，否则经由窗口
++   entry #directFloat   把字段的值读作 `Float`：代码为 5 时原地读取，否则经由窗口
++   entry #directString   带长度前缀字段的内容，作为 `String`，对代码 2 融合处理
++       对代码 2，长度前缀、边界检查和 UTF-8 解码是一步完成的；其他任何代码走窗口路径。
++   entry #directData   复制出来的带长度前缀字段的内容，作为 `Data`
++   entry #directWire   物化为 `Protobuf.Wire` 的单个字段的值
++       没有 `Inlinable` 的字段类型所走的运行时接缝：每次出现都以这种方式收集，字段通过其 `Decodable in Protobuf` 解码一次，与树路径解码 `Repeated(values)` 的方式完全相同。
++   entry #directStringWindow   整个当前窗口，作为 `String`
++       `ProtobufReader#text` 背后的窗口级读取，供已经拥有字段窗口的 `parse` 主体使用。
++   entry #directDataWindow   复制出来的整个当前窗口，作为 `Data`
++   entry #directMessage   剩余的窗口，作为带长度前缀的 `Protobuf.Wire` 消息
++       `Protobuf.Parsable.fromDecodable` 背后的整值接缝。
++   entry #directBufferWindow   在 oneof 扫描之前，把窗口剩余的内容整个缓冲起来
++       无界窗口会以输入的结束处为界，这是填充时已经找到的；此后无论扫描还是重新进入都无法再填充——从而压缩——缓冲区，因此 `#directMark` 返回的偏移在离开窗口之前对 `#directWindow` 一直有效。
++       必须先于 `#directWindow` 和 `#directRestore` 调用。
++   entry #directWindow   移动到已缓冲窗口内的一个绝对范围；返回供 `#directRestore` 使用的令牌
++       `directWindow(start, end)` 定位到 `start`，并把窗口的边界设在 `end`——即某个变体所记录的范围——同时把之前的位置和边界打包进返回的 `Long`。
++       只能在 `#directBufferWindow` 之后调用。
++   entry #directEmptyWindow   位于读取位置的空窗口，不存在的嵌套值从中解析
++       不存在的消息字段解析为空消息，因此生成的解析器进入一个空窗口，并在其上运行嵌套解析器。
++       由 `#directRestore` 恢复。
++   entry #directRestore   恢复 `#directWindow` 或 `#directEmptyWindow` 令牌所持有的位置和边界
+
+@ 0 16 0 09508c362bfa766f095c98a76321e5e8
++   entry .of   把以中性 `AnyRef` 载体传递的读取器重新断言为 `ProtobufReader^`
++       生成的解析器的 `parseCarrier(reader: AnyRef)` 的入口，被拼接进用户模块；它是内联的，因此强制转换会落在那里——在一个进行捕获检查但不进行分离检查的模块中，方法的 `^` 结果会是只读的。
++   entry #more   窗口是否还有更多内容：记录循环的测试条件
++   entry #tag   下一个字段的标签 `(number << 3) | wireCode`
++   entry #enterField   按线上代码把窗口收窄到下一个字段的值；返回离开时使用的令牌
++   entry #leaveField   恢复外层窗口，跳过该字段的剩余部分
++   entry #skipField   按线上代码整个跳过下一个字段
++   entry #varint   从窗口读取的 varint
++   entry #fixed32   四个小端字节，作为 `Int`
++   entry #fixed64   八个小端字节，作为 `Long`
++   entry #text   整个窗口，作为 UTF-8 `Text`
++   entry #data   复制出来的整个窗口，作为 `Data`
++   entry #wire   物化为 `Protobuf` 的单个字段的值，供通过 `Decodable in Protobuf` 解码
++   entry #message   剩余的窗口，作为 `Protobuf` 消息，供 `Protobuf.Parsable.fromDecodable` 使用
+
+@ 0 38 0 13b937a69f1481c71d1fd6a399f20468
++   entry .exact   恰好 `size` 个字节的打印器，其 `#data` 就是该数组，不经复制
++   entry .growing   基于可增长缓冲区的打印器，初始为 `hint` 个字节（至少 16）
++   entry .blocks   把每个已填满的 `size` 字节块交给一个消费者的打印器
++       `deliver` 以 `consume` 方式接受：它归打印器所有。
++       块至少 16 个字节。
++       `#flush` 交出最后一个不满的块；通常由 `Protobuf.Printable.emit` 调用。
++   entry .of   把以中性 `AnyRef` 载体传递的打印器重新断言为 `ProtobufPrinter^`
++       供生成的打印器使用，它们的 `writeCarrier` 以 `AnyRef` 形式接收打印器；与 `ProtobufParser.of` 一样是内联的。
++   entry .varintSize   把值读作无符号 64 位时的 LEB128 长度：1 到 10 个字节
++   entry .utf8Length   字符串 UTF-8 编码的长度，无需实际编码
++   entry .tagSize   字段标签的长度：字段 15 及以下为一个字节，此后为一个 varint
++   entry .fieldSize   `#field` 为一个编号和一个线上值写出的字节数
++       `Absent` 为 0，`Repeated` 为其各值之和，`Wire` 为其标签加上——对 `Len` 而言——长度前缀，再加上载荷。
++   entry .varintData   值的 LEB128 字节，作为长度恰好相符的 `Data`
++   entry .fixedData   值的低 `width` 个字节，小端，作为 `Data`
++   entry #data   在精确大小或可增长模式下写出的字节
++       已达到其大小的精确大小打印器无需复制即可返回其数组；否则把迄今写出的字节复制出来。
++   entry #flush   在块模式下，把迄今写出的字节作为一个块交给消费者
++   entry #byte   写出一个字节
++   entry #raw   原样写出字节
++       常见情况——字节放得下——只需一次比较和一次复制；在块模式下，比一个块更长的载荷会先清空当前块，再整体交付。
++   entry #chunk   写出带长度前缀的载荷：先以 varint 写出长度，再写出其字节
++   entry #varint   把值写作 LEB128 varint，1 到 10 个字节
++   entry #utf8   把字符串的 UTF-8 编码直接写入输出
++       其长度，即打印器预先测量的值，是 `ProtobufPrinter.utf8Length`。
++   entry #stashedText   写出测量遍暂存的字符串：先写长度前缀，再从大小表写出其字节
++       从 `ProtobufSizes` 读取下一个偏移和长度，并把字节从大小表的暂存区复制出来；是 `ProtobufSizes#stashText` 的对应操作。
++   entry #fixed32   把 `Int` 写作四个小端字节
++   entry #fixed64   把 `Long` 写作八个小端字节
++   entry #tag   把字段标签 `(number << 3) | wireType.id` 写作 varint
++   entry #field   由 `Protobuf` 值写出一个带编号的字段：标签、对 `Len` 的长度前缀、载荷
++       `Absent` 什么也不写，`Repeated` 在同一编号下写出每个值，`Wire` 写出其标签和字节。
++       恰好写出 `ProtobufPrinter.fieldSize` 个字节。
+
+@ 0 13 0 081c44951f7785e5023a765df787c03a
++   entry .of   把以中性 `AnyRef` 载体传递的大小表重新断言为 `ProtobufSizes^`
++       供生成的打印器使用；与 `ProtobufParser.of` 一样是内联的。
++   entry #reserve   为只有在测量完子项后才知道的大小预留一个槽位；返回其索引
++   entry #set   填入一个预留的槽位
++   entry #record   把一个大小记录到下一个槽位：`set(reserve(), size)`
++   entry #rewind   把读取位置移到开头，供写入遍使用
++   entry #next   下一个记录的大小，按记录的顺序
++   entry #stashText   把字符串编码进暂存区，记录其偏移和长度；返回编码后的长度
++       一次性写出字符串的测量部分；`ProtobufPrinter#stashedText` 是写入部分，它通过 `#next` 读回记录的两个值。
++   entry #stash   为写入遍按顺序保存一个引用
++       `Protobuf.Printable.fromEncodable` 暂存它在测量时编码的 `Protobuf`。
++   entry #unstash   下一个暂存的引用，按暂存的顺序

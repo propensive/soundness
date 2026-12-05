@@ -188,7 +188,7 @@ entry .quanta   converts a `Quantity` to a `Quanta` of a chosen cascade, roundin
       `Quanta#quantity` is the conversion back.
   refer abacist.Quanta
 
-entry .UnitsNames   how a `Quanta` type's components are labelled when shown, in place of the units' symbols
+entry .UnitsNames   how a `Quanta` type's components are labeled when shown, in place of the units' symbols
   detail
       A `UnitsNames[Q]` given for a `Quanta` type `Q` replaces the unit symbols `show` uses. It
       is a single-abstract-method trait, so a lambda returning the names, largest unit first,

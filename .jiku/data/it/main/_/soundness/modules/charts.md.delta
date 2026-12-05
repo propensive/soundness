@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 19 0 1893272b162883e005ff84384125cd1e
++ column  Disegna
++ column  Definito in
++ row  `fontStyle`, `lettering`  la dimensione e il colore del testo; ogni frammento di testo  `Chart.Style`
++ row  `backdrop`  la tela dietro il grafico  `Chart.Style`
++ row  `swatch`, `legendLabel`  una voce della legenda  `Chart.Style`
++ row  `leader`  la linea da un'etichetta spostata fino al suo punto  `Chart.Style`
++ row  `axisLine`  la linea di ciascun asse  `Chart.Cartesian`
++ row  `axisBreak`  un segno di interruzione dove un asse lineare non comincia da zero  `Chart.Cartesian`
++ row  `arrowhead`  l'estremità di un asse  `Chart.Cartesian`
++ row  `tick`, `gridLine`  una graduazione e la sua linea della griglia  `Chart.Cartesian`
++ row  `tickLabel`  l'etichetta di una tacca, dove sta e se è ruotata  `Chart.Cartesian`
++ row  `axisTitle`  il titolo di un asse  `Chart.Cartesian`
++ row  `marker`, `errorBar`  un punto e il suo intervallo  `Chart.Cartesian`
++ row  `pointLabel`  la nota di un punto `Noted`  `Chart.Cartesian`
++ row  `bar`  una barra  `Bars.Style`
++ row  `line`, `band`  la linea di una serie e la banda di una stima  `Lines.Style`
++ row  `box`, `whisker`, `median`  le parti di un box plot  `Boxes.Style`
++ row  `wedge`, `wedgeLabel`  uno spicchio e la sua percentuale  `Pie.Style`
++ row  `shade`, `sector`, `remainder`  il colore di un settore e le sue due parti  `Annulus.Style`
+
+@ 0 7 0 1362cab9570e671902ecd53fca95c90f
++ row  `backdrop`  la tela, nel colore di sfondo della tavolozza  ogni grafico
++ row  `grid`  le linee della griglia  grafici cartesiani
++ row  `abscissa`, `ordinate`  ciascun asse, le sue graduazioni e il suo titolo  grafici cartesiani
++ row  `legend`  la legenda  grafici con una legenda
++ row  `series-0`, `series-1`, …  ciascuna serie  grafici cartesiani
++ row  `wedges`  ogni spicchio e la sua etichetta  `Pie`
++ row  `rank-0`, `rank-1`, …  ciascuna banda  `Annulus`

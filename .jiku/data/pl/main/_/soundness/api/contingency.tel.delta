@@ -1,0 +1,82 @@
+jiku 2 language
+
+@ 0 5 0 1d95043b21f001b20e9b252716e016de
++       `throwUnsafely`, `uncheckedErrors` i `fatalErrors` są czystymi wartościami, a nie
++       śledzonymi zdolnościami: rzucenie bez zasięgu (lub zakończenie w miejscu) nie zachowuje
++       żadnego punktu powrotu, a śledzona taktyka otaczająca albo nie przeszłaby sprawdzenia
++       poziomu w syntetyzowanym odroczonym wyrażeniu derywowanego kodeka, albo byłaby
++       przechwytywana przez każdą lambdę zgłaszającą przez nią błędy. `throwSafely` jest tą
++       ograniczoną zasięgiem, przechwytującą dowód `CanThrow`, pod którym rzuca.
+
+@ 0 9 0 1c6ee2b8e473f43f036ff0afbadcc4cb
++   entry .fatalErrors   kończy proces ze statusem `Exit` błędu, dla błędów oznaczonych jako `Fatal`
++       Czysta `FatalTactic[exception]^{}` dla każdego typu błędu z givenem `is Fatal`, który
++       określa, z jakim statusem zakończyć. Nadaje się do porażek podczas inicjalizacji, gdy nie
++       ma sensownego sposobu, by kontynuować.
++   entry .uncheckedErrors   rzuca bez obsługi każdy błąd oznaczony jako `Unchecked`
++       Czysta `UncheckedTactic[error]^{}` dla każdego błędu z wymazanym givenem `error is
++       Unchecked`. Błąd jest rzucany ze śladem stosu (`Diagnostics.capture`). Pozwala zgłaszać
++       typ, którego błędów nie warto obsługiwać – porażkę w praktyce niemożliwą – bez handlera
++       w każdym miejscu, a jednocześnie wciąż go deklarować.
+
+@ 0 4 0 069f0fc6110d3f1d0c0d877f6e696a36
++     `val` zainicjalizowana wywołaniem `raises` otrzymuje typ wyniku, a nie typ funkcji
++     kontekstowej: taktyka jest rozstrzygana przy wywołaniu. Instancji klasy typów, której
++     wynik metody to `S raises E`, nie da się napisać pod sprawdzaniem przechwytywania (każde
++     `?=>` tworzy nowy korzeń); taka instancja przyjmuje zamiast tego swoją `Tactic[E]` jako
++     parametr `using`.
+
+@ 0 7 0 0c03935dd53fe4d9077587189f3bb4db
++ entry .raise   zgłasza błąd i kontynuuje: zgłoszenie zachowujące wartość
++     `raise(error)` wywołuje `record` na `Emit[error]^` w zasięgu i zwraca `Unit`. Pod
++     taktyką natychmiastowo przerywającą (`throwUnsafely`, `safely`, `attempt`…) sterowanie
++     nigdy nie wraca; pod taktyką kumulującą (`accrue`, `track`, `validate`, `handle`) wraca,
++     więc kod działa dalej, a wynik otaczającego zasięgu zostaje ostatecznie odrzucony na
++     rzecz skumulowanych błędów. Błąd jest odroczonym wyrażeniem `Diagnostics ?=> error`,
++     budowanym z własnymi `Diagnostics` taktyki, więc metoda zgłaszająca nie potrzebuje
++     własnych `Diagnostics`.
+
+@ 0 8 0 1694ccd32b417576123f86115a9e245f
++ entry .capture   uruchamia blok, który ma zawieść, i zwraca zgłoszony przez niego błąd
++     `capture[error](block)` oblicza blok z `EitherTactic` i zwraca `error`, który blok
++     zarejestrował lub z którym przerwał. Blok, który się powiedzie, sam jest porażką – test
++     sprawdzał niewłaściwą rzecz – i przerywa z `Expectation.Error` niosącym wytworzoną
++     wartość: przez `Tactic[Expectation.Error[success]]` w zasięgu, jeśli taka jest, a w
++     przeciwnym razie rzucając go. Dla samego `capture` niczego nie trzeba importować: bez
++     `Diagnostics` w zasięgu jego błędy nie mają śladu stosu. Wyjątek
++     przechwytywanego typu, który został rzucony zamiast zgłoszony, również jest
++     przechwytywany; każdy inny wyjątek się propaguje.
+
+@ 0 2 0 19dcaf80b8f927b00f69a99035e74e04
++ entry .captured   to, do czego rozwija się `capture`, gdy już znajdzie swoją taktykę
++     Nie do bezpośredniego użytku: `capture` jest inline i przywołuje swoją taktykę, zanim to wywoła.
+
+@ 0 5 0 15579c0008a68d830187c5dc23516413
++ entry .Venturer   jedyna zdolność, którą otrzymuje blok `venture`: jego taktyka, będąca zarazem jego `Guard`
++     `Venturer[error]` to `Tactic[error] & Guard`: odgraniczająca taktyka przedsięwzięcia i jego własny
++     świadek zasięgu pomijania są tym samym obiektem, przekazywanym raz, ponieważ tej samej zdolności nie można
++     przekazać dwukrotnie przy sprawdzaniu separacji. Nazwany alias, ponieważ ujętego w nawiasy przechwytującego
++     przecięcia nie da się sparsować w pozycji funkcji kontekstowej.
+
+@ 0 8 0 046102469eaa90c203b35626f8884a88
++   entry .ambient   czysta `ThrowTactic[Hazard]^{}` za `strategies.throwUnsafely`
++       Czysta wartość, tak jak `unsafeExceptions.canThrowAny`: rzucanie bez zasięgu nie zachowuje punktu
++       powrotu, a śledzona otaczająca taktyka nie mogłaby spełnić ani syntetyzowanego thunka derywacji,
++       ani lambdy, która zgłasza przez nią błędy.
++   entry #diagnostics   `Diagnostics.capture`: rzucony błąd niesie swój ślad stosu
++   entry #record   rzuca błąd
++   entry #abort   rzuca błąd
++   entry #certify   operacja pusta: rzucony błąd już uciekł
+
+@ 0 3 0 0679a88a64b25b290c047f041bf9746d
++       `Tactic[error]` nad `boundary.Label[Optional[success]]`: `record` i `abort`
++       wyskakują z bloku z `Unset`, a błąd nigdy nie jest materializowany, więc buduje się go
++       z `Diagnostics.omit`.
+
+@ 0 1 0 167665fcafa3cc1501b8b9786ffd0964
++ entry .HaltTactic   taktyka dla makr: błąd zatrzymuje kompilację ze swoim komunikatem z etykietą
+
+@ 0 3 0 0c2a11c5619839640e62ed9763b9c96e
++       `error is Fatal` odwzorowuje błąd na status `Exit`, z którym proces powinien się zakończyć; pod
++       `strategies.fatalErrors` zgłoszenie takiego błędu kończy proces. Nadaje się do
++       niepowodzeń podczas inicjalizacji, gdy nie ma sensownego sposobu kontynuowania.

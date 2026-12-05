@@ -1,0 +1,47 @@
+jiku 2 language
+
+@ 0 2 0 1afbfd487f1be4ce0022498552391775
++     tempo `Abstractable` (`.genericize`, de um valor Java para a sua forma genérica) e
++     `Instantiable` (`.apply`, da forma genérica para um valor Java). Nenhuma está no âmbito
+
+@ 0 1 0 1c96d65b106622911b42bb1af5b4aead
++     acrescentar algo: cada uma é oferecida como um given num dos pacotes de escolhas de
+
+@ 0 1 0 151c82a3f8f511621c0bc17b183f8c8a
++     As duas instâncias de `Long` são deliberadamente assimétricas, de acordo com os seus domínios:
+
+@ 0 1 0 0c1d9dd81f6c474809775ab5ea68567f
++     `java.nio.file`, `java.net` e `java.time` da JVM. Os seus sete objetos são exportados para o
+
+@ 0 1 0 018b0c561d8161e205f9bf3632a57bf5
++     nome é tudo o que um utilizador escreve. Os próprios givens são declarados no pacote
+
+@ 0 1 0 1ac431dc327819fe02d71b784326c777
++ entry .JavaIoFile   `java.io.File` como caminho: abstraído para o seu texto absoluto, instanciado a partir de texto
+
+@ 0 2 0 1998c18c4b26628601f38f277e00a83e
++   entry .genericize   o caminho absoluto do ficheiro, como texto
++       `getAbsolutePath`: um ficheiro relativo é resolvido em relação ao diretório de trabalho, e
+
+@ 0 1 0 1208b4e9194b2d701ef9a5bac217f1ab
++ entry .JavaNioPath   `java.nio.file.Path` como caminho: abstraído para o seu texto absoluto, instanciado a partir de texto
+
+@ 0 1 0 0d21e35ce6199f580a00b4f1f9e4b816
++ entry .JavaNetUrl   `java.net.URL` como URL: abstraída para o seu texto, instanciada a partir de texto
+
+@ 0 1 0 0620b6d2ab80e6471e1108a96a37a597
++       ficheiro ou de um relógio possa chegar como um `java.time.Instant`.
+
+@ 0 1 0 10567a2d4bf9b7520d43d62bcb0f5f91
++       `toEpochMilli` faz, para um instante distante demais da época para caber num `Long` de
+
+@ 0 2 0 1fd499ef0bd0ca2815f4e1d2353b2448
++     `JavaLongDuration`, cujo `Long` conta nanossegundos. Os seus membros `apply` e `genericize`
++     devolvem ambos o seu argumento inalterado.
+
+@ 0 2 0 0bc8e5ad09edc93901e0e277f15a8148
++     genérica de `Durations` — e não de milissegundos, como em `JavaLongInstant`. Os seus membros
++     `apply` e `genericize` devolvem ambos o seu argumento inalterado.
+
+@ 0 1 0 16f19199e5462761151bf44dd2724d6f
++     alternativa; apenas uma instância de duração `Long` pode estar no âmbito de cada vez.

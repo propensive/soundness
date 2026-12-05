@@ -1,0 +1,110 @@
+jiku 2 language
+
+@ 0 10 0 12d9ad953b29993c123b71946b082044
++ entry .sh   `sh"…"` 補間子：コードのコンパイル時にパースされる `Command`。代入はエスケープされる
++     `sh"ls -la $directory"` は `Command` であり、その引数はリテラルの単語である。単語は空白で分割され、一重引用符、二重引用符、バックスラッシュによるエスケープは POSIX シェルと同じように尊重される。
++     シェルは実行されない。引数はそのままプログラムに渡るので、代入された値の中のメタ文字が解釈されることはない。
++     パースはコードのコンパイル中に `Sh.Runtime` のパーサーを通して行われ、エラーはその原因となった文字の位置で報告される。開かれた引用符の位置で _this single quote is never closed_ と _this double quote is never closed_、末尾のバックスラッシュの位置で _a command cannot end with an escape character_、`$` の前に書かれたバックスラッシュの位置で _an escape character cannot appear immediately before a substitution_ である。
+
+@ 0 103 0 0f7e8696ce8c9a8f131fdaf543c13c9e
++   entry #alias   `alias`（シェルのエイリアスを一覧または定義する）は `Text` として実行される：終了した時点での出力の全体
++   entry #ar   `ar`（アーカイブライブラリを管理する）は `Text` として実行される：終了した時点での出力の全体
++   entry #at   `at`（コマンドを後で実行するようキューに入れる）は `Text` として実行される：終了した時点での出力の全体
++   entry #awk   `awk`（パターン走査言語）は `Text` として実行される：終了した時点での出力の全体
++   entry #basename   `basename`（パスを最後のセグメントだけにする）は `Text` として実行される：終了した時点での出力の全体
++   entry #batch   `batch`（負荷が許すときに実行するようコマンドをキューに入れる）は `Text` として実行される：終了した時点での出力の全体
++   entry #bc   `bc`（任意精度の電卓）は `Text` として実行される：終了した時点での出力の全体
++   entry #cat   `cat`（ファイルを連結する）は `Chain[Text]` として実行される：その行を遅延的に
++   entry #chgrp   `chgrp`（ファイルのグループを変更する）は `Exit` として実行される：その終了ステータスが結果である
++   entry #chmod   `chmod`（ファイルのモードを変更する）は `Exit` として実行される：その終了ステータスが結果である
++   entry #chown   `chown`（ファイルの所有者を変更する）は `Exit` として実行される：その終了ステータスが結果である
++   entry #cksum   `cksum`（ファイルの CRC チェックサムとサイズ）は `Text` として実行される：終了した時点での出力の全体
++   entry #cmp   `cmp`（二つのファイルをバイトごとに比較する）は `Text` として実行される：終了した時点での出力の全体
++   entry #comm   `comm`（二つのソート済みファイルが共有する行と共有しない行）は `Text` として実行される：終了した時点での出力の全体
++   entry #command   `command`（シェル関数を迂回してコマンドを実行する）は `Text` として実行される：終了した時点での出力の全体
++   entry #cp   `cp`（ファイルをコピーする）は `Exit` として実行される：その終了ステータスが結果である
++   entry #crontab   `crontab`（cron テーブルを編集する）は `Text` として実行される：終了した時点での出力の全体
++   entry #csplit   `csplit`（ファイルを文脈によって分割する）は `Text` として実行される：終了した時点での出力の全体
++   entry #cut   `cut`（各行の列を選ぶ）は `Text` として実行される：終了した時点での出力の全体
++   entry #date   `date`（日付を表示または設定する）は `Text` として実行される：終了した時点での出力の全体
++   entry #dd   `dd`（ブロックをコピーし変換する）は `Text` として実行される：終了した時点での出力の全体
++   entry #df   `df`（ディスクの空き容量）は `Text` として実行される：終了した時点での出力の全体
++   entry #diff   `diff`（二つのファイルの差分）は `Text` として実行される：終了した時点での出力の全体
++   entry #dirname   `dirname`（パスをそのディレクトリだけにする）は `Text` として実行される：終了した時点での出力の全体
++   entry #du   `du`（ディスク使用量）は `Text` として実行される：終了した時点での出力の全体
++   entry #echo   `echo`（引数を書き出す）は `Text` として実行される：終了した時点での出力の全体
++   entry #ed   `ed`（行エディター）は `Text` として実行される：終了した時点での出力の全体
++   entry #env   `env`（環境を表示または変更する）は `Text` として実行される：終了した時点での出力の全体
++   entry #expand   `expand`（タブを空白に変える）は `Text` として実行される：終了した時点での出力の全体
++   entry #expr   `expr`（式を評価する）は `Text` として実行される：終了した時点での出力の全体
++   entry #file   `file`（ファイルの種類を推測する）は `Text` として実行される：終了した時点での出力の全体
++   entry #find   `find`（ディレクトリツリーをたどる）は `Text` として実行される：終了した時点での出力の全体
++   entry #fold   `fold`（長い行を折り返す）は `Text` として実行される：終了した時点での出力の全体
++   entry #gencat   `gencat`（メッセージカタログを作る）は `Text` として実行される：終了した時点での出力の全体
++   entry #getconf   `getconf`（設定値）は `Text` として実行される：終了した時点での出力の全体
++   entry #getopts   `getopts`（オプション引数をパースする）は `Text` として実行される：終了した時点での出力の全体
++   entry #grep   `grep`（パターンに一致する行）は `Chain[Text]` として実行される：その行を遅延的に
++   entry #hash   `hash`（シェルのコマンドハッシュテーブル）は `Text` として実行される：終了した時点での出力の全体
++   entry #head   `head`（ファイルの最初の行）は `Chain[Text]` として実行される：その行を遅延的に
++   entry #iconv   `iconv`（文字エンコーディングの間で変換する）は `Text` として実行される：終了した時点での出力の全体
++   entry #id   `id`（ユーザーとグループの識別情報）は `Text` として実行される：終了した時点での出力の全体
++   entry #join   `join`（二つのファイルを共通のフィールドで結合する）は `Text` として実行される：終了した時点での出力の全体
++   entry #kill   `kill`（シグナルを送る）は `Exit` として実行される：その終了ステータスが結果である
++   entry #ln   `ln`（リンクを作る）は `Exit` として実行される：その終了ステータスが結果である
++   entry #locale   `locale`（ロケールの情報）は `Text` として実行される：終了した時点での出力の全体
++   entry #localedef   `localedef`（ロケール定義をコンパイルする）は `Text` として実行される：終了した時点での出力の全体
++   entry #logger   `logger`（システムログに書き込む）は `Text` として実行される：終了した時点での出力の全体
++   entry #logname   `logname`（ログイン名）は `Text` として実行される：終了した時点での出力の全体
++   entry #lp   `lp`（ファイルをプリンターに送る）は `Text` として実行される：終了した時点での出力の全体
++   entry #ls   `ls`（ディレクトリを一覧する）は `Chain[Text]` として実行される：その行を遅延的に
++   entry #m4   `m4`（マクロプロセッサー）は `Text` として実行される：終了した時点での出力の全体
++   entry #mailx   `mailx`（メールを送受信する）は `Text` として実行される：終了した時点での出力の全体
++   entry #man   `man`（マニュアルページ）は `Chain[Text]` として実行される：その行を遅延的に
++   entry #mesg   `mesg`（端末へのメッセージを許可または拒否する）は `Text` として実行される：終了した時点での出力の全体
++   entry #mkdir   `mkdir`（ディレクトリを作る）は `Exit` として実行される：その終了ステータスが結果である
++   entry #mkfifo   `mkfifo`（名前付きパイプを作る）は `Exit` として実行される：その終了ステータスが結果である
++   entry #mknod   `mknod`（特殊ファイルを作る）は `Exit` として実行される：その終了ステータスが結果である
++   entry #mv   `mv`（ファイルを移動する）は `Exit` として実行される：その終了ステータスが結果である
++   entry #newgrp   `newgrp`（現在のグループを変更する）は `Exit` として実行される：その終了ステータスが結果である
++   entry #od   `od`（ファイルを八進数または他の基数でダンプする）は `Text` として実行される：終了した時点での出力の全体
++   entry #paste   `paste`（ファイルを行ごとに結合する）は `Text` として実行される：終了した時点での出力の全体
++   entry #patch   `patch`（差分を適用する）は `Text` として実行される：終了した時点での出力の全体
++   entry #patchchk   `patchchk`（パッチを検査する）は `Text` として実行される：終了した時点での出力の全体
++   entry #pax   `pax`（可搬なアーカイバー）は `Text` として実行される：終了した時点での出力の全体
++   entry #pr   `pr`（印刷のためにファイルをページ分けする）は `Text` として実行される：終了した時点での出力の全体
++   entry #printf   `printf`（書式付きの出力）は `Text` として実行される：終了した時点での出力の全体
++   entry #ps   `ps`（実行中のプロセス）は `Text` として実行される：終了した時点での出力の全体
++   entry #pwd   `pwd`（作業ディレクトリ）は `Text` として実行される：終了した時点での出力の全体
++   entry #read   `read`（一行を変数に読み込む）は `Text` として実行される：終了した時点での出力の全体
++   entry #renice   `renice`（プロセスの優先度を変更する）は `Text` として実行される：終了した時点での出力の全体
++   entry #rm   `rm`（ファイルを削除する）は `Exit` として実行される：その終了ステータスが結果である
++   entry #rmdir   `rmdir`（空のディレクトリを削除する）は `Exit` として実行される：その終了ステータスが結果である
++   entry #sed   `sed`（ストリームエディター）は `Chain[Text]` として実行される：その行を遅延的に
++   entry #sleep   `sleep`（一定時間停止する）は `Exit` として実行される：その終了ステータスが結果である
++   entry #sort   `sort`（行をソートする）は `Chain[Text]` として実行される：その行を遅延的に
++   entry #split   `split`（ファイルを断片に分割する）は `Text` として実行される：終了した時点での出力の全体
++   entry #strings   `strings`（バイナリ中の表示可能な文字列）は `Chain[Text]` として実行される：その行を遅延的に
++   entry #stty   `stty`（端末の回線規約を読むまたは設定する）は `Text` として実行される：終了した時点での出力の全体
++   entry #tabs   `tabs`（端末のタブ位置を設定する）は `Text` として実行される：終了した時点での出力の全体
++   entry #tail   `tail`（ファイルの最後の行）は `Chain[Text]` として実行される：その行を遅延的に
++   entry #tee   `tee`（入力をファイルと出力にコピーする）は `Text` として実行される：終了した時点での出力の全体
++   entry #test   `test`（条件を評価する）は `Text` として実行される：終了した時点での出力の全体
++   entry #touch   `touch`（ファイルのタイムスタンプを更新し、必要なら作る）は `Exit` として実行される：その終了ステータスが結果である
++   entry #tput   `tput`（端末のケイパビリティ）は `Text` として実行される：終了した時点での出力の全体
++   entry #tr   `tr`（文字を置き換える）は `Text` として実行される：終了した時点での出力の全体
++   entry #tsort   `tsort`（トポロジカルソート）は `Text` として実行される：終了した時点での出力の全体
++   entry #tty   `tty`（端末のデバイス名）は `Text` として実行される：終了した時点での出力の全体
++   entry #umask   `umask`（ファイル作成マスク）は `Text` として実行される：終了した時点での出力の全体
++   entry #unalias   `unalias`（エイリアスを削除する）は `Text` として実行される：終了した時点での出力の全体
++   entry #uname   `uname`（システムの名前）は `Text` として実行される：終了した時点での出力の全体
++   entry #unexpand   `unexpand`（空白をタブに変える）は `Text` として実行される：終了した時点での出力の全体
++   entry #uniq   `uniq`（繰り返された行を取り除くまたは数える）は `Chain[Text]` として実行される：その行を遅延的に
++   entry #uudecode   `uudecode`（uuencode されたファイルをデコードする）は `Text` として実行される：終了した時点での出力の全体
++   entry #uuencode   `uuencode`（ファイルをメール用にエンコードする）は `Text` として実行される：終了した時点での出力の全体
++   entry #waitCommand   `wait`（バックグラウンドのジョブを待つ）は `Text` として実行される：終了した時点での出力の全体
++   entry #wc   `wc`（行、単語、バイトを数える）は `Text` として実行される：終了した時点での出力の全体
++   entry #who   `who`（ログインしている人）は `Text` として実行される：終了した時点での出力の全体
++   entry #write   `write`（他のユーザーの端末に書き込む）は `Text` として実行される：終了した時点での出力の全体
++   entry #which   `which`（`PATH` 上のプログラムを見つける）は呼び出し側が求めるパス型として実行される
++       `Instantiable across Paths from Text` である任意の型に対するインラインの given である。`val git: Path on Linux = sh"which git"()` は、パス型に対する `Computable` のインスタンスを通じて、前後の空白を除いた出力をパスとして読む。
++       コマンドだけでは型を選べないので、型は期待される型によって固定されなければならない。

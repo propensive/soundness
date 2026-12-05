@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 198d5370da372b4811fe9433e6967ad9
++ Lançado quando o Zephyrine não consegue analisar um valor de um formato registado.
+
+@ 0 1 0 1ee4b8e1bc3e12ab012e9a89edb51b6b
++ `Parse.Error` é um erro genérico de análise de formato. Ele carrega o `Format` que está a ser

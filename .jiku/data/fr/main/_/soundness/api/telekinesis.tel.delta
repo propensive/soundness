@@ -1,0 +1,135 @@
+jiku 2 language
+
+@ 0 6 0 1b4bb58e3ca79ed60d9c76cfddfae4be
++       Le côté client, ce sont `Http.Fetch` et `Http.Submit`, les valeurs que renvoient `url.fetch`
++       et `url.submit` et dont la méthode `apply` construit et envoie la requête ; `Http.Client`
++       exécute la boucle de redirection et la journalisation au-dessus d'un `Http.Backend`, le
++       transport choisi dans `httpBackends`. Le côté serveur analyse avec `Http.Request.parse`,
++       répond via une `Http.Connection`, et sérialise avec `Http.Response.serialize`.
++       `Http.Session` est une connexion unique vers une origine unique, sur laquelle plusieurs
++       requêtes sont échangées.
+
+@ 0 2 0 145461862787fb4f050df4f4d3b18f38
++       detail
++           Tolérant par conception : une version que l'analyseur ne reconnaît pas est prise pour
++           `1.0`, la version qu'un serveur doit supposer pour un client qui n'envoie rien de
++           mieux.
+
+@ 0 7 0 13b3bc97a08b46b00ae266481f47e8a2
++     detail
++         `Http.Get`, `Http.Head`, `Http.Post`, `Http.Put`, `Http.Delete`, `Http.Connect`,
++         `Http.Options`, `Http.Trace` et `Http.Patch`. Chacune indique, au niveau des types, si
++         elle a un corps de requête : `Http.Post.Payload` vaut `true`, `Http.Get.Payload` vaut
++         `false`, et `#payload` en est l'équivalent à l'exécution, lisible via le type effacé
++         `Method`. Une méthode s'affiche sous son nom en majuscules et se décode à partir du
++         texte sans tenir compte de la casse, tout nom non reconnu étant lu comme `GET`.
+
+@ 0 3 0 0d0e97b0f9d9895c00487e6aabb72fca
++     detail
++         `Http.emptyBody()` est le `Stream[Data] over Credit` qui ne contient rien, construit à
++         nouveau à chaque appel afin qu'un `Spring` de corps de requête qui le renvoie puisse
++         être rematérialisé (pour une redirection, ou pour la journalisation), comme l'exige le
++         contrat de `Spring`.
+
+@ 0 1 0 06176335a8b3d371000100ff6f1e9c80
++   entry .Error
++     info
++         levée lorsqu'une valeur d'en-tête n'est pas un schéma d'authentification reconnu
+
+@ 0 6 0 17716b5c50ad5c9c1a3f84ad7d19f66c
++   detail
++       `Connect` contient l'erreur correspondant à l'impossibilité d'atteindre un serveur — DNS,
++       connexion TCP, poignée de main TLS — par opposition à `Http.Error`, qui signale une
++       réponse que le serveur a bel et bien envoyée, et à `Socket.Error` de coaxial, qui signale
++       une connexion établie puis défaillante. Les voisins portent délibérément des noms
++       différents : `Http.Connect` est la méthode `CONNECT` et `Http.Connection` un échange
++       établi ; aucun des deux n'est celui-ci.
+
+@ 0 11 0 0f1b7561bb0fbcbe1769c7766751c533
++     detail
++         Dans `telekinesis.jvm`. Nécessite une `TlsAcceptance` dans la portée (celle de coaxial :
++         la valeur stricte par défaut vérifie les noms d'hôte et les chaînes de certificats ;
++         `TlsAcceptance().permitSelfSigned` et ses voisines l'assouplissent sous un import
++         `cryptoPermits`), et construit un client JDK par acceptation distincte, mis en cache. Le
++         suivi des redirections est laissé à `Http.Client`, si bien que la limite
++         `Http.Redirection` est respectée exactement. Une requête vers une origine `http://` en
++         clair est envoyée en HTTP/1.1, sans jamais proposer la mise à niveau `h2c` ; sur
++         `https`, ALPN peut négocier HTTP/2 au sein du JDK. Le corps est publié paresseusement à
++         partir d'un flux neuf à chaque abonnement, si bien qu'un gros corps n'est jamais
++         conservé entier en mémoire. Les exceptions du JDK sont classées en raisons de
++         `Connect.Error` : `UnknownHostException` est `Dns`, une connexion refusée ou expirée
++         `Refused` ou `Timeout`, et les exceptions SSL `Ssl(Handshake)`, `Ssl(Protocol)`,
++         `Ssl(Peer)` ou `Ssl(Key)`.
+
+@ 0 7 0 0bb9654435bb788f1fefc44aab6c8f61
++     detail
++         Dans `telekinesis.wasi`. Un given `inline` : les appels `wasi:http/types` s'expansent au
++         site qui l'invoque, lequel doit avoir `wasiApis.wasiHttpApi` dans la portée, et ne se
++         matérialisent que dans du code compilé pour une cible Wasm. La requête est assemblée à
++         partir d'une ressource `fields` et d'une `outgoing-request`, avec un `outgoing-body`
++         lorsque la méthode en porte un ; la réponse est attendue via son pollable et son corps
++         lu en entier depuis l'`input-stream`, si bien que le résultat est un corps `Fixed`. Tout
++         échec de l'appel à l'hôte donne `Connect.Error(Unknown)`.
+
+@ 0 11 0 1bc5b87a7c8dc06804b04cc76281bcb4
++       Une connexion multiplexe de nombreux flux de requêtes sur un unique `Duplex` persistant.
++       Un démon d'écriture vide une file sortante de trames vers la socket, si bien que chaque
++       écriture est sérialisée sans verrou, et un démon de lecture décode les trames entrantes et
++       les distribue selon l'identifiant de flux ; tous deux s'exécutent sous le `Monitor` d'un
++       `supervise` englobant, raison pour laquelle une connexion ne peut être établie qu'à
++       l'intérieur d'un tel bloc. La poignée de main, c'est `start()` : le `SETTINGS` de chaque
++       côté et un `WINDOW_UPDATE` qui porte la fenêtre de la connexion à son budget de réception.
++       Le contrôle de flux est respecté dans les deux sens — un corps plus grand que la fenêtre
++       du pair met la fibre émettrice en attente jusqu'à ce qu'un `WINDOW_UPDATE` en accorde
++       davantage, et un corps entrant que l'application n'a pas vidé maintient le pair à la
++       fenêtre annoncée — et les types de trames sur lesquels la pile n'agit pas (`PRIORITY`,
++       `PUSH_PROMISE`, extensions) ne sont décodés que pour être ignorés, comme l'exige la RFC,
++       plutôt que de faire échouer la connexion.
+
+@ 0 5 0 0f5a85fc213dbe7100637229fc8dba6a
++       detail
++           Un arrêt propre : `GOAWAY` avec `NoError`, puis la file sortante est arrêtée, les
++           démons de lecture et d'écriture sont annulés, et le duplex est fermé. Une connexion
++           créée à l'intérieur d'un bloc `supervise` devrait être fermée avant la fin du bloc,
++           faute de quoi le bloc attend les démons. Fermer le client n'arrête pas une
++           `ServerConnection` située de l'autre côté d'une paire en mémoire, qui doit être fermée
++           séparément.
+
+@ 0 3 0 0f23a783bc90a4c10f29e6fd795a8263
++       detail
++           `GOAWAY` avec `NoError`, puis la file sortante et la file des flux acceptés sont
++           arrêtées (si bien que `#eachStream` rend la main), les démons de lecture et d'écriture
++           sont annulés, et le duplex est fermé. Appelez-la avant la fin du bloc `supervise`
++           englobant.
+
+@ 0 9 0 1d43c52e66767d9d16d3770da4411cde
++       detail
++           Se connecte à l'adresse, crée une `Http2.Connection` sur le `Duplex`, achève sa
++           poignée de main et la renvoie. La connexion s'exécute sur un démon qui maintient le
++           duplex ouvert, en attente jusqu'à la démolition de la portée, si bien que les corps de
++           réponse qu'elle diffuse paresseusement restent lisibles pendant toute la durée de vie
++           de la portée au lieu d'être fermés à chaque requête ; rien ne la ferme avant. Elle
++           nécessite un `Monitor` et un `Probate` (elle est donc appelée à l'intérieur de
++           `supervise`), une `Tactic[Socket.Error]` pour une adresse à laquelle on ne peut se
++           connecter, et une `Tactic[Async.Error]` pour une connexion annulée avant d'être prête.
++           Le résultat conserve le moniteur. `.sessional` est l'alternative à portée limitée, qui
++           ferme la connexion à la fin de son bloc.
+
+@ 0 1 0 070602a95d4b08d40517b05ded6f74bf
++   entry .Frame
++     info
++         une trame HTTP/2 : un en-tête de neuf octets et une charge utile propre au type, décodée à
++         partir d'octets et sérialisée en octets
+
+@ 0 11 0 046bf159d0041eb103afb866e44ec260
++         column  Cas
++         column  Trame
++         row  `Headers(streamId, headerBlock, endStream, endHeaders)`  un bloc HPACK, dont le remplissage et un éventuel préfixe `PRIORITY` ont déjà été retirés
++         row  `Continuation(streamId, headerBlock, endHeaders)`  la suite d'un bloc trop grand pour une seule trame `HEADERS`
++         row  `Data(streamId, payload, endStream)`  des octets de corps, remplissage retiré
++         row  `RstStream(streamId, errorCode)`  le pair qui abandonne un flux
++         row  `Settings(settings, ack)`  une liste de `Setting`, ou un acquittement vide
++         row  `Ping(opaque, ack)`  huit octets opaques, renvoyés en écho avec `ack`
++         row  `GoAway(lastStreamId, errorCode, debug)`  le pair qui ferme la connexion
++         row  `WindowUpdate(streamId, increment)`  du crédit de contrôle de flux, pour la connexion sur le flux `0`
++         row  `Ignored(typeId, streamId)`  une trame entrante d'un type que le moteur ne modélise pas (`PRIORITY`, `PUSH_PROMISE`, une extension), décodée uniquement pour être écartée, comme l'exige le protocole ; elle ne peut jamais être sérialisée

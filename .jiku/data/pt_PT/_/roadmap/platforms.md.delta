@@ -1,0 +1,120 @@
+jiku 2 language
+
+@ 0 3 0 0cf0d066b6660475119de1d58eea1a39
++ aplicações de facto são executadas: na JVM, em navegadores, como binários nativos, dentro de runtimes WASM e
++ em dispositivos Android. A promessa não é que cada módulo seja executado em toda a parte — um navegador não tem
++ sistema de ficheiros —, mas que cada exclusão seja inerente, declarada e verificada, e que fazer o
+
+@ 0 1 0 023c73d64e30ee8a14acd978aca7ad07
++ Os itens da trilha, com os seus horizontes e dependências rígidas; [`status.tel`](status.tel) regista onde cada um está:
+
+@ 0 2 0 0706a23eefbd61d41fef8480be4e4a48
++ `doc/compatibility.tsv` regista a matriz, e `etc/check-compatibility.py` (executado por `make
++ build`) regenera as suas colunas de plataforma a partir de `build.mill` — as flags
+
+@ 0 1 0 035c0b16be3d368b001dcee55e89343d
++ trocada sem o ficheiro, faz o build falhar, e o único conteúdo escrito à mão é o motivo de cada
+
+@ 0 1 0 014a274c373a5a1e076197c7736c0e44
++ Concluído quando: `make attest` incluir o estágio Android, e o CI registar um APK assinado para
+
+@ 0 1 0 1b84218084b062241e4db8112bb66007
++ Cada módulo faz build para JavaScript e Native, a menos que o motivo da sua exclusão seja
+
+@ 0 1 0 0f0c6b4d3417b4290f22a5e0a6b3acb7
++ toda a parte, não apenas pela compilação.
+
+@ 0 1 0 13513ec735a0b5a00652ee393e417d2e
++ seja inerente, e a verificação de linkagem de Native cobrir cada módulo capaz de ser executado em Native.
+
+@ 0 1 0 1d8f8fe628057107011a27dab23b634f
++ (`posix_openpt`, `posix_spawn`, `poll`; o da JVM é Panama), de modo que `Command#pty` executa
+
+@ 0 1 0 100a250b9dca77ba09675e3abd081ab8
++ sobre a ligação OpenSSL do coaxial para `https`); e a construção de classloaders do hellenism
+
+@ 0 1 0 0e2b56c783df04f707cc9414a977d3fb
++ A criptografia já não é uma exclusão de JavaScript: o `SoundnessCrypto` em Scala puro do
+
+@ 0 2 0 1cedc682a7f7dbba18be5a7534a95ec3
++ builds de Scala.js e Scala Native, e `import providers.soundnessProvider` seleciona-o em qualquer
++ lugar. O que ele não cobre — RSA, DSA, ECDSA, ML-DSA — fica com o JDK e o OpenSSL. Um fornecedor
+
+@ 0 1 0 063838aee55303a102c9f6003be8af70
++ comprovado sob o backend Wasm (plat-6); com isso, a Web Crypto entra como fornecedor alternativo para
+
+@ 0 1 0 1632bac2e0a7517a17b14d11a8f92089
++ A verificação de linkagem volta a linkar (2026-10-22): o Proscala 1.0.4 publica a sua biblioteca
+
+@ 0 3 0 0aa960d5b5ae618d1c5f1e5a96977b89
++ `hyperbole.tasty` ler TASTy em ambos sem o compilador. `nativelink.binary` é executado a cada atestação,
++ exercitando a FFI, o sistema de ficheiros, sockets, supervisores, o pseudoterminal e o OpenSSL;
++ falta estendê-lo a cada módulo capaz de ser executado em Native (e reviver `nativelink.testSuites`).
+
+@ 0 1 0 1e2a1b84103a113806fb92e3a48090b1
++ A fatia WASI — ambiente, relógio, aleatoriedade, sockets, sistema de ficheiros, HTTP, stdio — prova
+
+@ 0 1 0 0ef2bf2f142c29510fa99a7fddc7d1b1
++ UDP e backends para cada módulo cujo domínio o WASI consiga expressar. O lado do compilador está
+
+@ 0 1 0 0076841de36bcbaf01492f4c08fed197
++ genuinamente externo é o próprio WASI: as suas interfaces precisam de amadurecer o bastante para
+
+@ 0 1 0 1b112b5f7c380bb10a895f70b2bbe0aa
++ Um componente agora pode ser implantado, além de executado: `Image.wasm` (embarcadero) empacota-o
+
+@ 0 3 0 0a9cedfb20bf37321a637696260fc7d6
++ compilação num único caminho, e `make wasm-e2e` serve o componente HTTP empacotado sob
++ `wasmtime serve`. O que ainda falta entre isto e uma carga de trabalho Wasm a ser executada num cluster é
++ a distribuição — nada na árvore fala o protocolo de registry OCI, então um artefacto só chega a um
+
+@ 0 1 0 1b4bd9c9bc42696314ce47288fce0b69
++ ao criar um contentor.
+
+@ 0 2 0 1271dc9bf4449f591e8e54af119407b3
++ O estado final, declarado como um facto sobre o manifesto: nenhum motivo de exclusão em parte alguma
++ dele significa “ainda não”. Cada motivo é inerente — a plataforma não pode suportar a capacidade —,
+
+@ 0 1 0 1d43a5f08726b37003265073837f1e68
++ Concluído quando: cada motivo de exclusão em `doc/compatibility.tsv` descrever uma limitação
+
+@ 0 1 0 0a0f56cdfcf1ca8a1b77483a630d0f77
++ casamento de padrões sobre tipos de `quotes.reflect` e pede aos símbolos o seu `fullName`,
+
+@ 0 2 0 134eb35ff931288000212327a7da8e2e
++   Os placeholders `LazyRef` do compilador, que o §7 precisa de tratar como caso especial, não existem
++   no ficheiro.
+
+@ 0 1 0 0f38abefe1be0c73140d51d108f5be56
++   de um parâmetro significa desfazer os seus aliases, apagar um tipo opaco e uma value class para os
+
+@ 0 1 0 04441d79307f04940735f77276c37368
++   referenciado *é*, no TASTy de uma dependência ou num classfile Java. (2) O proprietário
+
+@ 0 2 0 077d3f4101d3267b0e50b7305a77e5ea
++    a sua própria reimplementação dos do compilador, com o mesmo acoplamento a cada release do Scala.
++ 3. **Deixá-lo no compilador** e classificar a exclusão como inerente: a atomização é executada no momento
+
+@ 0 1 0 191a7458b2382ff201839d0f1e5d9949
++ Os componentes da primeira opção e os seus tamanhos estimados:
+
+@ 0 3 0 0e39b68c2c672ec81dd8c167f6a9d48f
++ compilador o calcula”; o §7 perdendo a cláusula `LazyRef`; a promessa do §14 tornando-se de facto
++ verificável, já que duas toolchains já não podem discordar sobre um modelo que só uma delas
++ constrói. A verificação é diferencial: executar o novo atomizador e o conduzido pelo compilador sobre
+
+@ 0 2 0 00ba0f57d903da2d0cf0d7f739837d0e
++ atravessa as três plataformas; o `degustation.core` mantém `Inspection.atomize` como a sua face para
++ o sistema de ficheiros (diretórios e jars por meio de `java.util.zip`, as classes do JDK por meio do
+
+@ 0 1 0 032261e514cf48cd1d71b50d552ecf28
++ compilador, exceto onde a saída do compilador era um artefacto da execução (`tasty.md` §16); o
+
+@ 0 1 0 0685346ff07ccd0205a7e3beb2539718
++ para JavaScript e Native (ou a sua face para o sistema de ficheiros se mostrar o único resíduo de JVM,
+
+@ 0 1 0 176374fac48530940eb6e42b5f41788d
++ DOM, fetch, armazenamento, multimédia — alcançada por meio de facades tipadas geradas a partir de WebIDL
+
+@ 0 1 0 09a6fcf9e31153c21ac55bf396be5e7f
++ Soundness, com cada acesso a APIs web por meio de facades tipadas geradas, e fizer build no build

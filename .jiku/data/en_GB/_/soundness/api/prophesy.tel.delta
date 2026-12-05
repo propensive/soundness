@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 1 0 188ecc065ec848761cee716aab7eec32
++       type arguments and synthesised `using` arguments — for hover and inlay hints.
+
+@ 0 1 0 177a98f7d202d94312eaf0d176ffb41f
++       the *inferred* type arguments as `#typeArguments` and the *synthesised* `using`
+
+@ 0 1 0 002b812ec7d9f24f0374fd46b4ecee70
++   entry .Instance   the given the compiler supplied for one synthesised `using` argument
+
+@ 0 1 0 1937f321d421fb170fb650c4152e50f2
++     entry #tpe   the synthesised argument's widened type, as a `Syntax`
+
+@ 0 1 0 104833539c3294d80d47e7c06e669631
++       and a synthesised `using` argument by being zero-extent at the end of its clause.
+
+@ 0 1 0 07fcc904516923b11002d159538e2282
++   entry #givenArguments   the `using` arguments the typer synthesised, as `Elaboration.Instance`s
+
+@ 0 1 0 0a40aaafd0072c3a1ff29bdc8e0cd192
++       significant. A tokeniser such as Harlequin's maps its tokens onto lexemes, and the
+
+@ 0 1 0 1f1aa983a89fe0ac144d81e57c8c8384
++       `Error`, a token the tokeniser could not classify.

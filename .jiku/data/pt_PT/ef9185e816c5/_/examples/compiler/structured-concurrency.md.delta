@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 17527f8b2fd9f4e81142044a7c3e2b4a
++ # Uma compilação que pertence a um âmbito
+
+@ 0 1 0 17c8e9df087c862a178467eb79dd40ae
++ [concorrência estruturada](../../philosophy/structured-concurrency.md) explica o âmbito.

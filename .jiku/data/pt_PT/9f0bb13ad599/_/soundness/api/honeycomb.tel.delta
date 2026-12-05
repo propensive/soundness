@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 3 0 0c791154875bb1ce05f75dc3f869df3f
++   entry .accept   `accept` em `<input>`: os tipos de ficheiro aceites, como `MimeList`
++   entry .acceptCharset   `accept-charset` em `<form>`: a codificação aceite pelo formulário, como `Utf8`
++       O given chama-se `acceptCharset`; o atributo que ele regista é `accept-charset`.
+
+@ 0 2 0 08e3cabd25bb3ba118dfbb91959af4d7
++   entry .headingoffset   `headingoffset` em qualquer elemento: de 0 a 8, como `Upto8`
++   entry .headingreset   `headingreset` em qualquer elemento, como `Presence`
+
+% 0 1 0 0085a9e577dad8d116fd2aae09d2e622

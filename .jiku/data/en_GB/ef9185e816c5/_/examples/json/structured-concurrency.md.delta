@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 1 0 02fa22ad2e0dc9b61c134605967baa27
++ # A serialiser which belongs to its scope
+
+@ 0 3 0 1d52b73b2805b7030ff412be0053a4a5
++ `Json.emit` serialises a document on a fibre, and hands out the text through an iterator as
++ the consumer asks for it. A fibre must have a supervisor, so the call does not compile outside
++ a `supervise` block, and the block does not end while the fibre runs.

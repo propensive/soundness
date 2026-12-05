@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 127591871529bf3d1fe262770416e87c
++ Uma lista de tarefas torna-se uma tarefa de uma lista com `sequence`. As tarefas são executadas
+
+@ 0 1 0 1537824137f226dc0af0fd70197e3f56
++ [Combinar tarefas](../../soundness/modules/concurrency.md#combining-tasks) traz `race`, `map`

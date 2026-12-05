@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 27 0 16d758b272f1afe71385893844882181
++ column  字形
++ column  属性
++ column  含义
++ row  `⧆` / `⧄`  `displaystyle`  显示样式，或行内/文本样式
++ row  `⌄[±n]`  `scriptlevel`  相对的上下标大小；`+n` 表示缩小
++ row  `◻` / `▭`  `display`  块级或行内，用于根元素
++ row  `●[colour]`  `mathcolor`  前景色
++ row  `▨[colour]`  `mathbackground`  背景色
++ row  `⟑[length]`  `mathsize`  字号
++ row  `⦱`  `mathvariant`  直立，取消自动斜体
++ row  `⊩` / `⫣`  `dir`  从左到右或从右到左
++ row  `⊰` / `⊹` / `⊱`  `form`  前缀、中缀或后缀运算符
++ row  `∥` / `∤`  `fence`  标记为定界符
++ row  `▮` / `▯`  `separator`  标记为分隔符
++ row  `⇿` / `↮`  `stretchy`  允许拉伸以适应周围内容
++ row  `⋈` / `⋊`  `symmetric`  围绕轴对称拉伸
++ row  `◆` / `◇`  `largeop`  在显示样式中视为大型运算符
++ row  `⧳` / `⧯`  `movablelimits`  显示时极限在上/下方，行内时为上下标
++ row  `⧔[length]` / `⧕[length]`  `lspace` / `rspace`  运算符两侧的间距
++ row  `⟰[length]` / `⟱[length]`  `maxsize` / `minsize`  拉伸的界限
++ row  `↔[length]`  `width`  盒子的步进宽度
++ row  `⍏[length]` / `⍖[length]`  `height` / `depth`  基线上方和下方的范围
++ row  `↕[length]`  `voffset`  填充内容的垂直偏移
++ row  `═[length]`  `linethickness`  分数线的粗细；`0` 表示无
++ row  `◠` / `⌢`  `accent`  将上置标视为紧贴的重音符号
++ row  `◡` / `⌣`  `accentunder`  将下置标视为紧贴的重音符号
++ row  `⚙[type]`  `actiontype`  遗留属性；在 Core 中未定义

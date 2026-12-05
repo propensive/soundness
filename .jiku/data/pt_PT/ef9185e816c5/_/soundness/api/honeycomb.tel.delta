@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 14c0c4b1df510464013f82f4dbee8fbe
++   entry #Noscript   `<noscript>`: alternativa para quando os scripts estão desativados; transparente, mais filhos `<link>`, `<style>` e `<meta>`
++       Num `<body>`, aceita o que o seu pai aceita. A especificação só permite `<link>`, `<style>` e
++       `<meta>` num `<head>`, que de qualquer forma não admite mais nada; os três são admitidos
++       onde quer que o elemento esteja.

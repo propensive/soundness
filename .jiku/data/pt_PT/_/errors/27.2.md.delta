@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 180df36ffd0207de077c9c3b393db106
++ # `↯/s.27.2` — Literal binário contém um carácter não binário
+
+@ 0 1 0 147cc9a5ccf7e95f068626215794870a
++ o corpo contém um carácter que não é `0` nem `1`.
+
+@ 0 1 0 0b2a37e64bc133a610d81d5f34f6317d
++ Remova ou corrija o carácter problemático.

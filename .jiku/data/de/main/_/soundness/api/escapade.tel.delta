@@ -1,0 +1,584 @@
+jiku 2 language
+
+@ 0 6 0 1a2b3635ca8b8b0b0d7b465634796fb5
++     _Escapade_ macht gestaltete Terminalausgabe zu einem **Wert** statt zu einem Stream von
++     Escape-Codes. Ein `Teletype` ist Text, der für jedes Zeichen einen Stil trägt – Farbe,
++     Schriftstärke, Unterstreichung, Hyperlink –, gebaut mit dem `e"…"`-Interpolator und erst
++     im Moment der Ausgabe dargestellt, so wie es das empfangende Terminal zeigen kann:
++     24-Bit-Farbe auf einem fähigen Terminal, die nächstgelegene von 256 Farben auf einem
++     älteren und einfacher Text, wenn die Ausgabe überhaupt kein Terminal ist, sodass sich eine
++     Logdatei nie mit Escape-Sequenzen füllt.
+
+@ 0 9 0 0f7f67f2b32bd5fd01572b9944220657
++     Innerhalb von `e"…"` gestaltet ein eingesetzter Marker `Bold`, `Italic`, `Underline`,
++     `Strike`, `Reverse`, `Conceal`, `Faint`, `DoubleUnderline`, `BlinkSlow`, `BlinkFast`
++     oder `Overline`, eine `Fg`- oder `Bg`-Farbe, jede `Chromatic`-Farbe, ein `Escape`-Paar
++     oder ein `Hyperlink`, gefolgt von einer geklammerten Spanne – `(…)`, `[…]`, `{…}`, `<…>`
++     oder `«…»` –, diese Spanne, und Spannen lassen sich verschachteln: Jede Einsetzung ist
++     eine *Transformation* des geltenden `TextStyle` (eine `Stylize`-Instanz), die auf einen
++     Stack gelegt und an der schließenden Klammer wieder entfernt wird, sodass eine innere
++     Farbe dort, wo sie endet, wieder der äußeren weicht – was rohes ANSI nicht ausdrücken
++     kann. Jeder andere Wert wird als Text eingesetzt, über seine `Teletypeable`- oder
++     `Showable`-Instanz, und behält seine eigene Gestaltung, wenn er bereits ein `Teletype`
++     ist. Eine nicht geschlossene Klammer ist ein Kompilierfehler.
+
+@ 0 4 0 13df59b2129502e908dabae606c044fb
++       Nichts wird dargestellt, bis `#render` mit einem `Termcap` aufgerufen wird: Ein Terminal
++       ohne ANSI-Unterstützung erhält den einfachen Text, eines mit 256 Farben die
++       nächstgelegene Farbe des Würfels und ein True-Color-Terminal 24-Bit-Farbe. Das
++       `Printable`-Given tut dies für `Out.println`, über das `Termcap`, das das `Stdio` im
++       Geltungsbereich meldet.
+
+@ 0 55 0 10cb3483fb1d579010c7efc8370328e7
++     entry #length   wie viele Zeichen bisher angehängt wurden
++   entry #plain   der Text ohne jede Gestaltung: genau die Zeichen, die ein Terminal zeigt
++   entry #styles   die Stilwörter: eines pro Zeichen plus ein nachgestelltes, oder eines pro Folge
++       In der dichten Form hat `styles` `plain.length + 1` Einträge, wobei der letzte der
++       nachgestellte Stil ist (der nach dem letzten Zeichen geltende Stil); in der dünnen Form
++       hat es einen Eintrag pro Folge in `#boundaries` plus den nachgestellten Stil. Lesen Sie
++       es über `#styleAt` statt per Index.
++   entry #hyperlinks   die OSC-8-Hyperlinks, nach der Zeichenposition, an der jeder sich öffnet
++       `e"hi ${Hyperlink(t"https://x.test")}[click]".hyperlinks(3)` ist `t"https://x.test"`.
++       Das Flag `HyperlinkChange` im Stilwort dieser Position markiert, wo sich der Link
++       öffnet, und das schließende, wo er endet.
++   entry #insertions   rohe Escape-Sequenzen, die vor dem Zeichen an jeder Position ausgegeben werden
++       Was eine `Escape(on, off)`-Einsetzung hinterlässt: die `on`-Sequenz am Anfang ihrer
++       Spanne und die `off`-Sequenz an ihrem Ende, jeweils nach Position geschlüsselt und von
++       `#render` auf einem Terminal mit ANSI-Unterstützung wörtlich ausgegeben.
++   entry #boundaries   die Startposition jeder Stilfolge, oder leer für die dichte Form
++       `boundaries(0)` ist, sofern vorhanden, immer `0`; Folge `i` reicht von `boundaries(i)`
++       bis zur nächsten Grenze oder zum Ende des Texts. `#isDense` gibt an, ob dies leer ist.
++   entry #isDense   ob die Stile eines pro Zeichen statt als Folgen gespeichert sind
++   entry #styleAt   das Stilwort des Zeichens an einer Position, oder der nachgestellte Stil an der Länge
++       `styleAt(p)` für `0 ≤ p ≤ plain.length`: das gepackte `StyleWord` (als `Long`) des
++       Zeichens an `p`, in der dünnen Form durch eine binäre Suche über die Folgen gefunden,
++       oder der nachgestellte Stil, wenn `p` die Länge des Texts ist.
++       `(teletype.styleAt(0) & StyleWord.Bold) != 0` prüft, ob das erste Zeichen fett ist.
++   entry #trailingStyle   der nach dem letzten Zeichen geltende Stil
++       Worin `#append` fortfährt und was ein Zusammenfügen über eine Grenze trägt. Für
++       `e"$Bold(abc)def"` ist es `0L`, der Standard, da die fette Spanne geschlossen wurde.
++   entry #asSparseArrays   die Stile als Folgen: das Paar `(styles, boundaries)` der dünnen Form
++       Konstante Zeit für einen bereits dünnen Teletype und ein Durchlauf über die Zeichen für
++       einen dichten. `#append` verwendet es, um zwei Teletypes unterschiedlicher Form
++       zusammenzuführen.
++   entry #explicit   die True-Color-Darstellung, mit jedem Escape-Zeichen als `\e` geschrieben, zur Untersuchung
++       `e"$Bold(x)".explicit` ist `t"\e[1mx\e[22m"` als sichtbarer Text: die Darstellung für ein
++       True-Color-xterm, wobei das Steuerzeichen durch die beiden Zeichen `\` und `e` ersetzt
++       ist, für Tests und Debug-Ausgaben.
++   entry #append   dieser Teletype, gefolgt von einem anderen oder von ungestaltetem Text
++       `append(that: Teletype)` verkettet beide, verschiebt die Hyperlinks und Einfügungen des
++       zweiten um die Länge des ersten und führt benachbarte Folgen gleichen Stils zusammen;
++       `append(text: Text)` fügt den Text im `#trailingStyle` hinzu. Das Anhängen eines leeren
++       Operanden gibt den Empfänger unverändert zurück. `+` ist dasselbe, über `.add`.
++   entry #dropChars   der Teletype ohne seine ersten `n` Zeichen, oder ohne seine letzten mit `Rtl`
++       `e"abcdef".dropChars(2)` ist `e"cdef"`, und `dropChars(2, Rtl)` ist `e"abcd"`, jeweils
++       mit den Stilen, Hyperlinks und Einfügungen der behaltenen Zeichen an ihre neuen
++       Positionen verschoben. Mehr als die Länge wegzulassen ergibt `Teletype.empty`; eine
++       nicht positive Anzahl wegzulassen ergibt den Empfänger.
++   entry #takeChars   die ersten `n` Zeichen des Teletype, oder seine letzten mit `Rtl`
++       `e"abcdef".takeChars(3)` ist `e"abc"`, und `takeChars(3, Rtl)` ist `e"def"`. Der
++       nachgestellte Stil des Ergebnisses ist der Standard. Mindestens die Länge zu nehmen
++       ergibt den Empfänger.
++   entry #render   der Text mit ANSI-Escape-Sequenzen für ein Terminal, wie ein `Termcap` es beschreibt
++       Ist `termcap.ansi` falsch, ist das Ergebnis `#plain`. Andernfalls werden die Stilwörter
++       Folge für Folge durchlaufen, und nur die *Unterschiede* zwischen aufeinanderfolgenden
++       Stilen werden ausgegeben, als je eine SGR-Sequenz (`\e[1;38;2;255;0;0m`), mit Farben als
++       24-Bit-`38;2;r;g;b`, wenn `termcap.color` `ColorDepth.TrueColor` ist, und andernfalls als
++       die nächstgelegene des 256-Farben-Würfels (`38;5;n`); Hyperlinks werden zu
++       OSC-8-Sequenzen, und Einfügungen werden an ihren Positionen wörtlich ausgegeben. Der
++       nachgestellte Stil wird am Ende ausgegeben, sodass ein Teletype, der innerhalb einer
++       Spanne endet, dennoch zurücksetzt.
+
+@ 0 7 0 1951af8ea0473bce169144aa1eade9bc
++     - ein **Markup**-Wert – alles mit einer `Stylize`-Instanz (`Bold`, `Italic`, `Fg(…)`,
++       `Bg(…)`, eine `Chromatic`-Farbe wie `WebColors.Red`, ein `Escape`) oder ein
++       `Hyperlink` –, der, wenn unmittelbar `(`, `[`, `{`, `<` oder `«` folgt, die Spanne bis
++       zur passenden schließenden Klammer gestaltet und andernfalls für den Rest der
++       umschließenden Spanne gilt;
++     - ein **Text**-Wert – ein `Teletype`, der seine eigene Gestaltung behält, oder jeder
++       `Teletypeable`- oder `Showable`-Wert, als Text gezeigt. Eine Klammer nach einem
++       Textwert ist gewöhnlicher Text: `e"${42}(text)"` ist `42(text)`.
+
+@ 0 1 0 18befd1dd557c4211bc33d2fdddd26ff
++ entry .Italic   der Marker, der eine Spanne kursiv setzt: `e"$Italic(text)"` (SGR 3)
+
+@ 0 3 0 06b83a4c5f50980312a73ab240531ba5
++ entry .Conceal   der Marker, der die Zeichen einer Spanne verbirgt: `e"$Conceal(text)"` (SGR 8)
++     Die Zeichen sind weiterhin in `Teletype#plain` und belegen weiterhin ihre Zellen; ein
++     Terminal, das SGR 8 beachtet, zeichnet sie unsichtbar.
+
+@ 0 1 0 09106161f78f3cc609597591487024eb
++ entry .Fg   eine Vordergrundfarbe, für `e"${Fg(color)}(text)"` und `Colorable`
+
+@ 0 6 0 09936771fb1021ee0e6cee7fa89dbf2f
++       `Fg(color)` verpackt eine `Chroma` – eine 24-Bit-Farbe – als Vordergrund. `Fg.apply`
++       nimmt jeden `Chromatic`-Wert (eine iridescence-`Color in Srgb`, einen
++       `WebColors`-Eintrag, ein `rgb"…"`-Literal, eine `Chroma`), daher sind `Fg(WebColors.Red)`
++       und `Fg(Chroma(255, 0, 0))` dasselbe. Seine `Stylize`-Instanz (`Ansi.fg`) setzt den
++       Vordergrund des geltenden Stils für eine Spanne; ein bloßer `Chromatic`-Wert, der in
++       `e"…"` eingesetzt wird, tut dasselbe über `Ansi.chromatic`, daher braucht
++       `e"${WebColors.Red}(text)"` überhaupt kein `Fg`.
+
+@ 0 7 0 0b4237cc93b5ea261bd0d59f2c97cfb8
++   entry .apply   `Fg(color)` für jede `Chromatic`-Farbe
++   entry #color   die Farbe, als `Chroma`
++   entry #bg   dieselbe Farbe als Hintergrund
++   entry #ansi   die SGR-Sequenz, die diesen Vordergrund setzt, für eine Farbtiefe
++       `\e[38;2;r;g;bm` für `ColorDepth.TrueColor` und `\e[38;5;nm` mit dem nächstgelegenen
++       Eintrag des 256-Farben-Würfels (Grautöne auf der 24-stufigen Rampe, reines Schwarz `16`
++       und Weiß `231`) für jede andere Tiefe. `Teletype#render` gibt dieselben Codes aus.
+
+@ 0 1 0 079adf49037678e719469b6e3fd3ef17
++ entry .Bg   eine Hintergrundfarbe, für `e"${Bg(color)}(text)"`
+
+@ 0 4 0 17f1f7a428a3853d17dfd4eebf40f0ba
++       `Bg(color)` verpackt eine `Chroma` als Hintergrund; `Bg.apply` nimmt jeden
++       `Chromatic`-Wert. Seine `Stylize`-Instanz (`Ansi.bg`) setzt den Hintergrund des
++       geltenden Stils für eine Spanne, und `#highContrast` wählt den Vordergrund – Schwarz
++       oder Weiß –, der darauf am besten lesbar ist; so färbt `Ribbon` seine Beschriftungen.
+
+@ 0 10 0 031fe984f76e5bb2193c237b6d5c61c5
++   entry .apply   `Bg(color)` für jede `Chromatic`-Farbe
++   entry #color   die Farbe, als `Chroma`
++   entry #fg   dieselbe Farbe als Vordergrund
++   entry #highContrast   Schwarz oder Weiß als Vordergrund, je nachdem, was stärker mit diesem Hintergrund kontrastiert
++       Weiß (`Chroma(0xffffff)`), wenn die Luma des Hintergrunds – `0.21·red + 0.72·green +
++       0.07·blue` – höchstens 128 beträgt, und andernfalls Schwarz.
++       `Bg(Chroma(0, 0, 0)).highContrast` ist Weiß; `Bg(Chroma(255, 255, 255)).highContrast`
++       ist Schwarz.
++   entry #ansi   die SGR-Sequenz, die diesen Hintergrund setzt, für eine Farbtiefe
++       `\e[48;2;r;g;bm` in True Color und andernfalls `\e[48;5;nm` mit dem nächstgelegenen
++       Eintrag des 256-Farben-Würfels.
+
+@ 0 1 0 155d7931f138682e1f44d0b077c79900
++ entry .TextStyle   der Stil eines Zeichens: seine Farben und elf Attribut-Flags, als Datensatz
+
+@ 0 5 0 131edd32261efd7c1773c26e8cd4b55d
++       Der Datensatz, den eine `Stylize`-Transformation bearbeitet. Jedes Feld hat einen
++       Standardwert – `Unset`-Farben und `false`-Flags –, daher wird eine Transformation mit
++       `copy` geschrieben: `Stylize(_.copy(bold = true, fg = Chroma(0xff0000)))`. Der
++       `e"…"`-Interpolator hält beim Parsen einen Stack davon, einen pro geöffneter Spanne,
++       und packt jeden in ein `StyleWord` (`#styleWord`) für die Zeichen, die er abdeckt.
+
+@ 0 22 0 0738a40f16152a1f087aee222abc6e82
++   entry .esc   das Escape-Zeichen, `'\u001b'`
++   entry #fg   die Vordergrundfarbe, oder `Unset` für den Standard des Terminals
++   entry #bg   die Hintergrundfarbe, oder `Unset` für den Standard des Terminals
++   entry #italic   ob der Text kursiv ist
++   entry #bold   ob der Text fett ist
++   entry #reverse   ob Vorder- und Hintergrund vertauscht sind
++   entry #underline   ob der Text unterstrichen ist
++   entry #conceal   ob der Text verborgen ist
++   entry #strike   ob der Text durchgestrichen ist
++   entry #faint   ob der Text abgeschwächt ist
++   entry #doubleUnderline   ob der Text doppelt unterstrichen ist
++   entry #blinkSlow   ob der Text langsam blinkt
++   entry #blinkFast   ob der Text schnell blinkt
++   entry #overline   ob der Text überstrichen ist
++   entry #styleWord   der in ein `Long` gepackte Stil, wie `Teletype#styles` ihn hält
++       Die 24 Bits des Vordergrunds in den niedrigen Bytes mit dem Flag `FgSet`, die 24 Bits
++       des Hintergrunds darüber mit `BgSet` und ein Bit pro Attribut: das Layout, das
++       `StyleWord` dokumentiert. `TextStyle().styleWord` ist `0L`, der Standard.
++   entry #addChanges   hängt an einen Puffer die SGR-Sequenz an, die diesen Stil in einen anderen überführt
++       `addChanges(buffer, next, colorDepth)` gibt nur die Unterschiede zwischen diesem Stil
++       und `next` aus, wie es `StyleWord.emitDiff` tut; `Teletype#render` arbeitet ebenso,
++       Folge für Folge.
+
+@ 0 5 0 0f6ea27d4a9b81b61a223ba268d0fc4f
++       Das Given wird als Funktion vom Wert auf das Markup geschrieben (`_ => Stylize(…)`), daher
++       können die Felder eines Werts den Stil beeinflussen, so wie `Ansi.fg` die Farbe aus
++       einem `Fg` ausliest. Die Instanzen für die elf Marker, `Fg`, `Bg`, jede `Chromatic`-Farbe
++       und `Escape` liegen im Begleitobjekt von `Ansi`, und ein `Hyperlink` ist eine Einsetzung
++       mit derselben Beschriftung, die statt eines Stils einen OSC-8-Link öffnet.
+
+@ 0 6 0 1e15edce1973d8500b3132829dc3315e
++       `Ansi` enthält alles, woraus der `e"…"`-Interpolator gebaut ist. Sein Begleitobjekt
++       trägt die `Stylize`-Givens für die Marker und Farben (sodass sie ohne Import aufgelöst
++       werden), den `Input`, zu dem eine Einsetzung wird, den `State`, den der Parser
++       ansammelt, und die `Runtime`, die ihn antreibt, sowie `Ansi.Error`, die Exception, die
++       eine fehlerhafte Interpolation auslöst. Ein Programm, das Text über `e"…"` gestaltet,
++       muss nichts davon anfassen; Code, der Teletypes ohne den Interpolator erzeugt, kann
++       `Runtime` direkt antreiben.
+
+@ 0 36 0 0aa5c516790a39b00c5d43e8915d3668
++   entry .Transform   eine `TextStyle -> TextStyle`-Funktion: was eine `Stylize`-Instanz erzeugt
++   entry .strip   der Text, mit jeder ANSI-Escape-Sequenz entfernt
++       Erkennt `\e[`, gefolgt von Parametern und einem abschließenden Byte in `@`–`~`, und
++       löscht jeden Treffer, sodass die Zeichen übrig bleiben, die ausgegeben worden wären.
++       Die Erweiterung `unstyled` ist meist vorzuziehen: Sie erkennt nur vollständige
++       CSI-Sequenzen (`csi.pattern`).
++   entry .escape   die `Stylize`-Instanz für `Escape`: Das rohe Paar wird um die Spanne herum eingefügt
++   entry .chromatic   die `Stylize`-Instanz für jede `Chromatic`-Farbe: der Vordergrund der Spanne
++       `e"${WebColors.Red}(text)"` färbt den Text rot ohne `Fg`-Hülle; ein `rgb"…"`-Literal
++       oder eine `Chroma` funktioniert genauso.
++   entry .bg   die `Stylize`-Instanz für `Bg`: der Hintergrund der Spanne
++   entry .fg   die `Stylize`-Instanz für `Fg`: der Vordergrund der Spanne
++   entry .bold   die `Stylize`-Instanz für `Bold`
++   entry .italic   die `Stylize`-Instanz für `Italic`
++   entry .underline   die `Stylize`-Instanz für `Underline`
++   entry .strike   die `Stylize`-Instanz für `Strike`
++   entry .conceal   die `Stylize`-Instanz für `Conceal`
++   entry .reverse   die `Stylize`-Instanz für `Reverse`
++   entry .faint   die `Stylize`-Instanz für `Faint`
++   entry .doubleUnderline   die `Stylize`-Instanz für `DoubleUnderline`
++   entry .blinkSlow   die `Stylize`-Instanz für `BlinkSlow`
++   entry .blinkFast   die `Stylize`-Instanz für `BlinkFast`
++   entry .overline   die `Stylize`-Instanz für `Overline`
++   entry .hyperlink   die Einsetzung für `Hyperlink`: Die Spanne wird zu einem OSC-8-Link
++       Wie ein `Stylize` mit `esc` beschriftet, sodass eine Klammer danach eine Spanne öffnet,
++       aber die Spanne ist ein Link-Frame statt eines Stil-Frames.
++   entry .Input   wozu eine Einsetzung in `e"…"` wird: Text, Markup, ein rohes Escape-Paar oder ein Hyperlink
++       Ein Enum mit vier Cases. `TextInput(text: Teletype)` ist ein als Text gezeigter Wert,
++       angehängt, wobei seine Gestaltung unter dem geltenden Stil kombiniert wird;
++       `Markup(transform: Transform)` ist ein `Stylize`-Wert, der aussteht, bis das nächste
++       Zeichen entscheidet, ob er eine Spanne öffnet; `Escape(on: Text, off: Text)` – der Typ,
++       den der Paketalias `Escape` benennt – ist ein rohes Paar; `Hyperlink(url: Text)` öffnet
++       einen Link. `Runtime.insert` übergibt einen davon an einen `State`.
++   entry .Pending   eine Markup-, Link- oder Escape-Einsetzung, die darauf wartet, ob ihr eine Klammer folgt
++       Das Vorausschauen des Parsers um ein Token, als Enum: `Style(transform)`, `Link(url)`
++       oder `Escape(on, off)`. Das nächste Zeichen löst es auf – eine öffnende Klammer legt
++       einen Frame an, ein Backslash hebt es auf, und alles andere wendet es auf den Rest der
++       umschließenden Spanne an.
++   entry .Frame   eine offene Spanne auf dem Stack des Parsers, mit der Klammer, die sie schließen wird
+
+@ 0 26 0 11353d9194bd6428024dd3f10bde88bc
++         Pro Interpolation wird ein `State` durch `Runtime.initial` erzeugt, durch
++         `Runtime.parse` und `Runtime.insert` gespeist und durch `Runtime.complete` in einen
++         `Teletype` verwandelt. Er ist veränderlich und nur einmal verwendbar: Ein Programm, das
++         Teletypes von Hand baut, sollte `Teletype.Builder` vorziehen, der derselbe Akkumulator
++         ohne das Parsen von Klammern ist.
++     entry #plain   die bisherigen Zeichen
++     entry #styles   das Stilwort jedes bisherigen Zeichens
++     entry #hyperlinks   die bisher geöffneten Hyperlinks, nach Position
++     entry #insertions   die bisherigen rohen Escape-Sequenzen, nach Position
++     entry #last   die Einsetzung, die auf ihre Klammer wartet, falls vorhanden
++     entry #stack   die offenen Spannen, die innerste zuerst
++     entry #styleStack   die außerhalb jeder offenen Stilspanne geltenden Stile, der innerste zuerst
++     entry #currentStyle   der Stil, den das nächste Zeichen annehmen wird
++     entry #linkArmed   ob das nächste Zeichen einen Hyperlink öffnet oder schließt
++     entry #appendChar   fügt ein Zeichen im aktuellen Stil hinzu
++     entry #appendChars   fügt Text hinzu, jedes Zeichen im aktuellen Stil
++     entry #appendTeletype   fügt einen Teletype hinzu, wobei der eigene Stil jedes Zeichens unter dem aktuellen kombiniert wird
++         Ein innerer Stil gewinnt, wo er eine Farbe setzt, und Attribut-Flags aus beiden bleiben
++         erhalten, wie `StyleWord.combine` es definiert; die Hyperlinks und Einfügungen des
++         Teletype werden an ihre neuen Positionen verschoben.
++     entry #addInsertion   zeichnet eine rohe Escape-Sequenz auf, die vor dem Zeichen an einer Position auszugeben ist
++     entry #pushStyleFrame   öffnet eine gestaltete Spanne: sichert den aktuellen Stil und wendet eine Transformation an
++     entry #pushLinkFrame   öffnet eine Hyperlink-Spanne an der aktuellen Position
++     entry #pushEscapeFrame   öffnet eine rohe Escape-Spanne und fügt ihre `on`-Sequenz ein
++     entry #popFrame   schließt die innerste Spanne, stellt den Stil wieder her oder fügt die `off`-Sequenz ein
++     entry #applyOnce   wendet eine Transformation auf den aktuellen Stil an, ohne eine Spanne, die sie schließt
++   entry .Runtime   der Parser: übergibt literale Teile und Einsetzungen an einen `State` und schließt ihn ab
+
+@ 0 18 0 040069e32ba950dc0f163fe7c95a369c
++     entry .initial   ein frischer, leerer `State`
++     entry .parse   übergibt einen literalen Teil der Interpolation an den Zustand
++         Löst eine ausstehende Einsetzung gegen das erste Zeichen des Teils auf (eine öffnende
++         Klammer legt einen Frame an; ein Backslash hebt auf; alles andere wird einmal
++         angewendet), sucht dann nach der schließenden Klammer des innersten Frames, hängt Text
++         bis dorthin an und entfernt den Frame, wiederholt, wobei die Text-Escapes (`\n`, `\t`,
++         `\u…`) dekodiert werden. Ein ungültiges Escape löst `Ansi.Error` aus.
++     entry .insert   übergibt eine Einsetzung an den Zustand
++         Ein `TextInput` wird sofort angehängt; `Markup`, `Escape` und `Hyperlink` werden zur
++         ausstehenden Einsetzung, die das nächste `parse` auflöst.
++     entry .skip   übergibt eine leere Texteingabe, die nichts auflöst und nichts anhängt
++         Was das Makro für eine Einsetzung erzeugt, deren Markup durch ein vorangehendes `\\`
++         aufgehoben wurde.
++     entry .complete   der fertige `Teletype`, oder `Ansi.Error`, wenn noch eine Spanne offen ist
++         Löst `Ansi.Error` aus: _the closing brace does not match an opening brace_, wenn der
++         Frame-Stack nicht leer ist; andernfalls hängt es den nachgestellten Stil an,
++         komprimiert die Stile zu Folgen, wo das hilft, und gibt den Teletype zurück.
++   entry .Error   die Exception für eine fehlerhafte Interpolation: eine nicht geschlossene Spanne oder ein ungültiges Text-Escape
+
+@ 0 5 0 129cbaf9dceac3b00bcac50656597358
++         Eine `Exception`, deren Meldung `#detail` ist. Das
++         `e"…"`-Makro führt den Parser zur Kompilierzeit aus und meldet dasselbe Detail als
++         Kompilierfehler, daher tritt sie zur Laufzeit nur auf, wenn `Runtime` direkt
++         angetrieben wird.
++     entry #detail   was falsch war, als `Message`
++   entry .Escapes   wie jedes Stilattribut als Escape-Sequenz geschrieben wird: der Trait und die `Standard`-SGR-Schreibweise
+
+@ 0 14 0 136d4b73e508d2c4066130d2a35311bb
++         Ein `Findable`-Trait mit einer Methode pro Attribut, die die Sequenz zurückgibt, die es
++         ein- oder ausschaltet, und je einer für einen 24-Bit-Vordergrund und -Hintergrund.
++         `Escapes.Standard` ist die gewöhnliche SGR-Schreibweise (`\e[1m` und `\e[22m` für fett,
++         `\e[38;2;r;g;bm` für einen Vordergrund). `Teletype2#render` nimmt einen als
++         Kontextwert; `Teletype#render` schreibt die Sequenzen selbst aus dem `Termcap` aus.
++     entry .Standard   die Standard-SGR-Sequenzen: `\e[1m`/`\e[22m`, `\e[3m`/`\e[23m` und so weiter
++     entry #bold   die Sequenz, die Fettschrift ein- oder ausschaltet
++     entry #italic   die Sequenz, die Kursivschrift ein- oder ausschaltet
++     entry #underline   die Sequenz, die Unterstreichung ein- oder ausschaltet
++     entry #reverse   die Sequenz, die inverse Darstellung ein- oder ausschaltet
++     entry #conceal   die Sequenz, die Verbergen ein- oder ausschaltet
++     entry #strike   die Sequenz, die Durchstreichung ein- oder ausschaltet
++     entry #foreground   die Sequenz, die eine 24-Bit-Vordergrundfarbe setzt
++     entry #background   die Sequenz, die eine 24-Bit-Hintergrundfarbe setzt
+
+@ 0 6 0 0282744434a793db0023937ac2d88a6e
++       `value.teletype` stellt einen Wert als gestalteten Text dar, wie `value.show` ihn als
++       einfachen Text darstellt. Die Instanzen im Begleitobjekt decken `Teletype` selbst ab,
++       `Text`, eine `Message` (ihre verschachtelten Zitate in gelber Kursivschrift), eine
++       `Option`, ein `Double` (in Gelb, über den `Decimalizer` im Geltungsbereich), einen
++       `Error` (seine Meldung) und ein `Throwable` (sein einfacher Klassenname in Rot), und
++       jeder `Showable`-Wert fällt auf seine einfache Darstellung zurück; ein Typ mit einer
++       `Colorable`-Instanz wird in dieser Farbe dargestellt.
+
+@ 0 20 0 141dfea5d9624adf03ff19a5654a6d0a
++   entry .teletype   ein `Teletype` ist seine eigene Darstellung
++   entry .text   ein `Text` wird ungestaltet dargestellt
++   entry .message   eine `Message` wird mit ihren zitierten Teilen in kursivem Gelb dargestellt, verschachtelte Zitate zusätzlich fett
++       Die Meldung wird Ebene für Ebene gefaltet: einfacher Text auf Ebene 0, Zitate der Ebene 1
++       (das `$path` von `m"the file $path"`) in kursivem `Chroma(0xefe68b)` und tiefere
++       Verschachtelung in fettem kursivem `Chroma(0xffd600)`.
++   entry .option   eine `Option` stellt ihren Wert dar, oder den Text `empty`
++   entry .colorable   ein Wert mit sowohl `Showable`- als auch `Colorable`-Instanz wird in seiner Farbe dargestellt
++       Ein priorisiertes Given statt zweier gleichrangiger: Als zwei passten bei einem Typ mit
++       beiden vorgelagerten Instanzen beide, mehrdeutig. Dieses bevorzugt `Colorable`, und
++       `Teletypeable2#showable` (ein niedriger priorisierter Besitzer) ist der einfache
++       Rückfall.
++   entry .error   ein `Error` wird als seine `Message` dargestellt
++   entry .double   ein `Double` wird in Gelb dargestellt, formatiert durch den `Decimalizer` im Geltungsbereich
++   entry .throwable   ein `Throwable` wird als sein einfacher Klassenname in Rot dargestellt
++       Die Zeichenfolge nach dem letzten `.` des binären Namens der Klasse, in
++       `Chroma(0xdc133b)`; `teletypeables` aus digression bietet die vollständige Darstellung
++       des Stacktraces.
++   entry #teletype   die Darstellung eines Werts
++   entry #contramap   eine Instanz für einen anderen Typ, über eine Funktion in diesen
++       `summon[Text is Teletypeable].contramap[Int](_.show)` stellt ein `Int` über die
++       Text-Instanz dar.
+
+@ 0 4 0 1d615bf9ace188300a3614bd206443d0
++ entry .teletype   `value.teletype`: ein Wert, über seine `Teletypeable`-Instanz als `Teletype` dargestellt
++     Eine Erweiterung auf jedem Wert mit einer `Teletypeable`-Instanz. `42.teletype` wird über
++     den `Showable`-Rückfall dargestellt, `m"…".teletype` im Meldungsstil und ein Wert mit
++     einer `Colorable`-Instanz in seiner Farbe.
+
+@ 0 1 0 19aa3de75f04213d00d4d89a0b63882d
++ entry .Colorable   die Typklasse, die einem Wert eine Vordergrundfarbe zuweist, sodass er darin dargestellt wird
+
+@ 0 3 0 0d4ba6ab0f170186033939c5507dea31
++       Ein Typ mit einer `Colorable`-Instanz wird über `Teletypeable.colorable` als sein
++       `show`-Text in der Farbe dargestellt, die `#color` angibt, ohne eigenes `Teletypeable`.
++       Die Farbe kann für den Typ festgelegt oder pro Wert gewählt werden:
+
+@ 0 5 0 173b08fded61cd230313b78ea5cb7cde
++   entry .apply   eine Instanz aus einer festen `Chromatic`-Farbe oder aus einer Funktion, die pro Wert eine wählt
++       `Colorable[T](color)` färbt jedes `T` gleich; `Colorable[T](chooseColor)` nimmt eine
++       `T -> color` für jeden `Chromatic`-Farbtyp. Der Typparameter wird in der zweiten Form
++       explizit angegeben, da sich der Parametertyp der Funktion nicht aus dem Ergebnis
++       inferieren lässt.
++   entry #color   die Farbe des Werts, als `Fg`
+
+@ 0 6 0 1c8ed1a40d061abc1e2bc99ec8527ed1
++       Eine Terminaloberfläche platziert Inhalte Zelle für Zelle, und eine Zelle enthält ein
++       *Graphem* — eine breite CJK-Glyphe oder ein ZWJ-Emoji ist eine Zelle, ein kombinierendes
++       Zeichen fügt keine hinzu —, kein `Char`. `cells(content)(lambda)` ruft `lambda` einmal je
++       Graphem mit dem Stilwort auf, das es gestaltet: dem Standardstil für `Text`, `Ascii` und
++       `Writing` und bei einem `Teletype` dem Stil des ersten Zeichens des Graphems, sodass Farbe
++       die Zerlegung übersteht. Die Instanzen liegen im Begleitobjekt, sodass jeder dieser Typen
++       ohne Import in Zellen zerlegt wird.
+
+@ 0 1 0 1403b3c4daad25f1022a52d64938d0a7
++ entry .Ribbon   eine Zeile farbiger Beschriftungen mit pfeilförmigen Übergängen, als Statuszeile oder Brotkrümelnavigation
+
+@ 0 5 0 05987fbba16741190cffcf6bd09f1ba0
++       `Ribbon(colors*)` nimmt Hintergrundfarben, und `#fill(parts*)` legt jeden Teil auf den
++       entsprechenden Hintergrund — in Schwarz oder Weiß nach `Bg#highContrast` —, gefolgt von
++       der Powerline-Pfeilglyphe (U+E0B0) in der Farbe dieses Hintergrunds, sodass jedes Segment
++       in das nächste zu zeigen scheint, nach Art eines Powerline-Prompts. Die Glyphe braucht eine
++       Schrift mit den Powerline-Symbolen. Ohne Farben werden die Teile mit einem Leerzeichen
++       verbunden.
+
+@ 0 5 0 05a188c4cf10bc4e102566dda6699c4a
++   entry .apply   `Ribbon(colors*)` aus beliebigen `Chromatic`-Farben, jede als `Bg` umhüllt
++   entry #colors   die Hintergründe, einer je Segment
++   entry #fill   die Teile, der Reihe nach auf die Hintergründe gelegt, mit Pfeilglyphen verbunden
++       Teile über die Farben hinaus werden verworfen (die Paare werden gezippt), und der Pfeil
++       des letzten Segments zeigt in den Standardhintergrund des Terminals.
+
+@ 0 1 0 1d5f2ba005115c260d91824c84c7f1a6
++ entry .escapes   die rohen SGR-Sequenzen des Sechzehn-Farben-Terminals, als `Escape`-Paare
+
+@ 0 5 0 194cd0d539e112100a31ebf5a55df905
++       Die Farben und Attribute des klassischen Terminals, jeweils ein Paar `Escape(on, off)` für
++       eine Spanne in `e"…"`, für ein Programm, das die *eigene* Palette des Terminals will
++       (`escapes.foreground.Red` ist das, was das Theme des Benutzers zu Rot macht) statt einer
++       selbst gewählten `Chroma`. Ein `Fg` oder `Bg` mit einer 24-Bit-Farbe ist die übliche Wahl;
++       diese hier dienen dazu, zur Palette der umgebenden Shell zu passen.
+
+@ 0 1 0 0b12faac9b11a48e077024ad693825e5
++   entry .foreground   die sechzehn Vordergrundfarben, SGR 30–37 und 90–97, jede durch SGR 39 zurückgesetzt
+
+@ 0 2 0 09e2c5e46fad5ca6004d592da48ccec9
++     entry .BrightWhite   SGR 97
++   entry .background   die sechzehn Hintergrundfarben, SGR 40–47 und 100–107, jede durch SGR 49 zurückgesetzt
+
+@ 0 22 0 1de8fc8cdd6f3c8c0a80a8383e21106e
++         `[6m`/`[25m`, `Reverse` `[7m`/`[27m`, `Conceal` `[8m`/`[28m` und `Strike` `[9m`/`[29m`.
++         Die Marker `Bold`, `Italic` und die übrigen tun dasselbe über den Stil-Stack und sind die
++         übliche Wahl.
++     entry .Bold   SGR 1, zurückgesetzt durch 22
++     entry .Light   SGR 2 (schwach), zurückgesetzt durch 22
++     entry .Italic   SGR 3, zurückgesetzt durch 23
++     entry .Underline   SGR 4, zurückgesetzt durch 24
++     entry .SlowBlink   SGR 5, zurückgesetzt durch 25
++     entry .FastBlink   SGR 6, zurückgesetzt durch 25
++     entry .Reverse   SGR 7, zurückgesetzt durch 27
++     entry .Conceal   SGR 8, zurückgesetzt durch 28
++     entry .Strike   SGR 9, zurückgesetzt durch 29
++   entry .Reset   SGR 0: jedes Attribut und jede Farbe zurück auf den Standard
++   entry .EraseLine   `[0K`: löscht vom Cursor bis zum Zeilenende
++       Die `off`-Sequenz ist `[0m`, sodass sie als Spanne verwendet dort, wo sie schließt, auch
++       die Gestaltung zurücksetzt.
++   entry .title   die OSC-0-Sequenz, die den Titel des Terminalfensters setzt
++       `escapes.title(t"build")` ist ein `Escape` ohne Zurücksetzen und wird daher ohne Klammer
++       eingesetzt: `e"${escapes.title(t"build")}"`.
++   entry .link   Text, umhüllt von einem OSC-8-Hyperlink, als roher `Text`
++       `escapes.link(url, text)` nimmt jeden URL-Typ, der `Abstractable across Urls to Text` ist,
++       und gibt den Text mit den Link-Sequenzen darum zurück, bereits dargestellt. Für einen Link
++       innerhalb eines `Teletype` verwenden Sie `Hyperlink`, das bis zur Darstellung ein Wert
++       bleibt.
+
+@ 0 8 0 00bc9d66c61033e50c87d6c87a2cf96e
++ entry .unstyled   `text.unstyled`: der Text, aus dem jede ANSI-Steuersequenz entfernt ist
++     Eine Erweiterung auf `Text`, in `escapade.csi`, die jeden Treffer von `csi.pattern` löscht
++     und die Zeichen übrig lässt, die gedruckt worden wären, hätte man die Escapes befolgt — alle
++     CSI-Sequenzen, nicht nur die SGR-Sequenzen, sodass eine Cursorbewegung oder ein
++     Zeilenlöschen, das in einen erfassten Stream ausgegeben wurde, mit der Gestaltung
++     verschwindet. Es ist die Gegenrichtung zu `Teletype`: `Teletype#plain` liest den Inhalt
++     eines strukturell gebauten Teletypes, während `unstyled` von Text ausgeht, in dem die
++     Escapes bereits Zeichen sind, etwa der Ausgabe eines Unterprozesses.
+
+@ 0 8 0 0f9e2c6b97a28a29032d0db086e3b7fd
++ entry .StyleWord   der Stil eines Zeichens, gepackt in ein `Long`: zwei 24-Bit-Farben und zwölf Flag-Bits
++     `StyleWord` ist der opake Typ `escapade.internal.StyleWord`, hier exportiert. Die unteren
++     24 Bits enthalten das RGB des Vordergrunds und die Bits 24 bis 47 das des Hintergrunds;
++     Bit 48 (`FgSet`) und Bit 49 (`BgSet`) sagen, ob jeweils einer gesetzt ist, und die Bits 50
++     bis 61 sind `Bold`, `Faint`, `Italic`, `Underline`, `DoubleUnderline`, `BlinkSlow`,
++     `BlinkFast`, `Reverse`, `Conceal`, `Strike`, `Overline` und `HyperlinkChange`, jedes eine
++     `Long`-Konstante im Begleitobjekt zum Maskieren. `StyleWord.Default` ist `0L`,
++     `StyleWord(raw)` umhüllt ein `Long`, und `TextStyle#styleWord` packt einen Datensatz in eines.
+
+@ 0 10 0 1276eed8898162b10baa684b66951ea8
++     Weil es zu `Long` gelöscht wird, ist ein `Array[StyleWord]` ein ungeboxtes `long[]`; das
++     Given `classTag` des Begleitobjekts lässt ein Zellenraster eines allozieren. Die
++     Erweiterungsmethoden lesen es: `raw`, `fgRgb`, `bgRgb`, `hasFg`, `hasBg`, `isBold`,
++     `isFaint`, `isItalic`, `isUnderline`, `isDoubleUnderline`, `isBlinkSlow`, `isBlinkFast`,
++     `isReverse`, `isConceal`, `isStrike`, `isOverline` und `hasHyperlinkChange`; und bearbeiten
++     es: `withFg(rgb)`, `withBg(rgb)`, `clearFg`, `clearBg`, `withBit(bit)`, `withoutBit(bit)`
++     und `applyTransform(mask, bits)`. `StyleWord.combine(outer, inner)` ist die Art, wie der
++     Stil eines verschachtelten Teletypes unter dem umschließenden zusammengeführt wird — die
++     innere Farbe gewinnt, wo sie gesetzt ist, und die Flags beider bleiben erhalten —, und
++     `StyleWord.emitDiff(buffer, prev, next, depth)` schreibt die SGR-Sequenz, die einen Stil in
++     einen anderen überführt; das ist es, was `Teletype#render` zwischen Folgen ausgibt.
+
+@ 0 14 0 135f9753f3c8bfc31d4d5d36c24affcf
++     entry .comparable   Spannen ordnen sich wie ihre gepackten `Long`s: nach Anfang, dann mit dem späteren Ende zuerst
++     entry .Nowhere   die leere Spanne bei `Int.MaxValue`
++   entry .start   die erste Position eines `CharSpan`
++   entry .end   die Position nach der letzten eines `CharSpan`
++   entry .nil   ob ein `CharSpan` leer ist
++   entry .trimLeft   ein `CharSpan`, bei dem `n` Positionen vorn von seinem Rahmen entfernt sind
++   entry .takeLeft   ein `CharSpan`, auf die ersten `n` Positionen seines Rahmens gekürzt
++   entry .shift   ein `CharSpan`, um `n` Positionen nach rechts verschoben
++   entry .AnsiStyle   ein Stil als 64-Bit-Menge: für jedes Attribut ein *Setz*-Bit und ein *Wert*-Bit, dazu zwei 24-Bit-Farben
++       Die Darstellung, die `Teletype2` verwendet, als Hypotenuse-`B64`. Fett, kursiv,
++       unterstrichen, durchgestrichen und verborgen haben je ein Bit, das sagt, ob dieser Stil es
++       setzt, und ein Bit, das sagt, worauf, sodass `update(changes)` nur die Attribute anwenden
++       kann, die eine Änderung erwähnt; `indexes` benennt die Bitpositionen.
++   entry .indexes   die Bitpositionen der Flags und Farbfelder eines `AnsiStyle`, als `Interval`s und Masken
+
+@ 0 39 0 04abbe9c76643d5b02b662cecef54940
++         Jedes Attribut hat eine `Set…`-Position, die sagt, ob ein Stil es erwähnt, und die
++         Position danach für seinen Wert; die Farben sind 24-Bit-`Interval`s, jeweils mit ihrem
++         `Set…`-Bit davor. Die Masken wählen Gruppen von Bits für `update` aus.
++     entry .SetBold   das Bit, das sagt, dass ein Stil Fett setzt
++     entry .Bold   das Bit mit dem Fett-Wert
++     entry .SetItalic   das Bit, das sagt, dass ein Stil Kursiv setzt
++     entry .Italic   das Bit mit dem Kursiv-Wert
++     entry .SetUnderline   das Bit, das sagt, dass ein Stil Unterstreichung setzt
++     entry .Underline   das Bit mit dem Unterstreichungswert
++     entry .SetStrike   das Bit, das sagt, dass ein Stil Durchstreichung setzt
++     entry .Strike   das Bit mit dem Durchstreichungswert
++     entry .SetConcealed   das Bit, das sagt, dass ein Stil Verbergen setzt
++     entry .Concealed   das Bit mit dem Verbergen-Wert
++     entry .SetForeground   das Bit, das sagt, dass ein Stil den Vordergrund setzt
++     entry .Foreground   die 24 Bits der Vordergrundfarbe
++     entry .SetBackground   das Bit, das sagt, dass ein Stil den Hintergrund setzt
++     entry .Background   die 24 Bits der Hintergrundfarbe
++     entry .Changes   jedes Bit, das sagt, dass ein Stil etwas setzt
++     entry .FlagChanges   die `Set…`-Bits der fünf Attribut-Flags
++     entry .Mask   die Wert-Bits der fünf Attribut-Flags
++     entry .FgMask   die Bits der Vordergrundfarbe
++     entry .BgMask   die Bits der Hintergrundfarbe
++   entry .setBold   ob ein `AnsiStyle` Fett setzt
++   entry .bold   der Fett-Wert, den ein `AnsiStyle` setzt
++   entry .setItalic   ob ein `AnsiStyle` Kursiv setzt
++   entry .italic   der Kursiv-Wert, den ein `AnsiStyle` setzt
++   entry .setUnderline   ob ein `AnsiStyle` Unterstreichung setzt
++   entry .underline   der Unterstreichungswert, den ein `AnsiStyle` setzt
++   entry .setStrike   ob ein `AnsiStyle` Durchstreichung setzt
++   entry .strike   der Durchstreichungswert, den ein `AnsiStyle` setzt
++   entry .setConcealed   ob ein `AnsiStyle` Verbergen setzt
++   entry .concealed   der Verbergen-Wert, den ein `AnsiStyle` setzt
++   entry .setForeground   ob ein `AnsiStyle` den Vordergrund setzt
++   entry .foreground   der Vordergrund, den ein `AnsiStyle` setzt, als `Chroma`
++   entry .setBackground   ob ein `AnsiStyle` den Hintergrund setzt
++   entry .background   der Hintergrund, den ein `AnsiStyle` setzt, als `Chroma`
++   entry .changed   ob ein `AnsiStyle` überhaupt etwas setzt
++   entry .update   ein `AnsiStyle`, über das die Änderungen eines anderen angewendet sind
++   entry .StyleWord   der Stil eines Zeichens, gepackt in ein `Long`; siehe `escapade.StyleWord`
+
+@ 0 51 0 08b3009f95d7006418e2c0471eeb6342
++         Der opake Typ, seine Bitmasken-Konstanten, `Default`, das Given `classTag`, `apply`,
++         `combine` und `emitDiff` sowie die Erweiterungsmethoden, die ein Wort lesen und
++         bearbeiten.
++     entry .FgMask   die unteren 24 Bits: das RGB des Vordergrunds
++     entry .BgMask   Bits 24 bis 47: das RGB des Hintergrunds
++     entry .FgSet   Bit 48: ein Vordergrund ist gesetzt
++     entry .BgSet   Bit 49: ein Hintergrund ist gesetzt
++     entry .Bold   Bit 50
++     entry .Faint   Bit 51
++     entry .Italic   Bit 52
++     entry .Underline   Bit 53
++     entry .DoubleUnderline   Bit 54
++     entry .BlinkSlow   Bit 55
++     entry .BlinkFast   Bit 56
++     entry .Reverse   Bit 57
++     entry .Conceal   Bit 58
++     entry .Strike   Bit 59
++     entry .Overline   Bit 60
++     entry .HyperlinkChange   Bit 61: An diesem Zeichen öffnet oder schließt sich ein Hyperlink
++     entry .FlagsMask   jedes Flag-Bit, von `FgSet` bis `HyperlinkChange`
++     entry .Default   `0L`: keine Farben, keine Attribute
++     entry .classTag   der `ClassTag`, mit dem sich ein `Array[StyleWord]` ungeboxt als `long[]` allozieren lässt
++     entry .apply   `StyleWord(raw)`: ein `Long` als Stilwort
++     entry .combine   ein innerer Stil, unter einem äußeren zusammengeführt: die innere Farbe, wo gesetzt, sonst die äußere; die Flags beider
++     entry .emitDiff   hängt an einen Puffer die eine SGR-Sequenz an, die einen Stil in einen anderen überführt, bei einer Farbtiefe
++         Gibt `39`/`49` für eine gelöschte Farbe aus, `38;2;r;g;b` oder `38;5;n` (und `48…`) für
++         eine geänderte und den Ein-/Aus-Code jedes umgeschalteten Flags, mit `;` verbunden in
++         einem einzigen `\e[…m`. Sind beide gleich, wird nichts geschrieben.
++     entry .raw   das Wort als `Long`
++     entry .fgRgb   das 24-Bit-RGB des Vordergrunds
++     entry .bgRgb   das 24-Bit-RGB des Hintergrunds
++     entry .hasFg   ob ein Vordergrund gesetzt ist
++     entry .hasBg   ob ein Hintergrund gesetzt ist
++     entry .isBold   ob das Fett-Flag gesetzt ist
++     entry .isFaint   ob das Schwach-Flag gesetzt ist
++     entry .isItalic   ob das Kursiv-Flag gesetzt ist
++     entry .isUnderline   ob das Unterstreichungs-Flag gesetzt ist
++     entry .isDoubleUnderline   ob das Flag für doppelte Unterstreichung gesetzt ist
++     entry .isBlinkSlow   ob das Flag für langsames Blinken gesetzt ist
++     entry .isBlinkFast   ob das Flag für schnelles Blinken gesetzt ist
++     entry .isReverse   ob das Invertier-Flag gesetzt ist
++     entry .isConceal   ob das Verbergen-Flag gesetzt ist
++     entry .isStrike   ob das Durchstreichungs-Flag gesetzt ist
++     entry .isOverline   ob das Überstreichungs-Flag gesetzt ist
++     entry .hasHyperlinkChange   ob sich hier ein Hyperlink öffnet oder schließt
++     entry .withFg   das Wort mit einem auf einen RGB-Wert gesetzten Vordergrund
++     entry .withBg   das Wort mit einem auf einen RGB-Wert gesetzten Hintergrund
++     entry .clearFg   das Wort ohne Vordergrund
++     entry .clearBg   das Wort ohne Hintergrund
++     entry .withBit   das Wort mit einem gesetzten Flag-Bit
++     entry .withoutBit   das Wort mit einem gelöschten Flag-Bit
++     entry .applyTransform   das Wort, in dem die Bits unter einer Maske ersetzt sind

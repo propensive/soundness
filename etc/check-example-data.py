@@ -22,13 +22,13 @@ column's words are the real thing.
 import re, glob, sys, os, fnmatch
 
 if not os.path.isdir('out/doc'):
-  sys.exit('out/doc is missing: run `make docs` to export the documentation from the Orthant store')
+  sys.exit('out/doc is missing: run `make docs` to export the documentation from the Jiku store')
 
 SETS = [
   'lib/*/src/**/*.scala',
   'lib/*/src/**/*.java',
   'src/**/*.scala',
-  # The documentation, as `make docs` exports it from the Orthant store.
+  # The documentation, as `make docs` exports it from the Jiku store.
   'out/doc/soundness/modules/*.md',
   'out/doc/soundness/api/*.tel',
   'out/doc/errors/*.md',

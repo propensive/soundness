@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 1e6a52f5c317f9451aba5757d26c7dcc
++ O motor que executa um padrão é escolhido por um import. `re2` é um autómato, que leva um tempo
++ linear na sua entrada e não pode expressar uma retrorreferência, e um padrão literal que precise
+
+@ 0 1 0 0ff0935197bce2511c658d6531e41eb3
++ [Escolher um motor](../../soundness/modules/patterns.md#choosing-an-engine) compara os dois.

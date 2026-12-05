@@ -73,7 +73,7 @@ detail
       `xenophile.scalanative`, never both; the C ecosystem names both and `call` uses whichever
       it finds.
     - `xenophile.wit` and `xenophile.wasm` — the `Wit` ecosystem and `WitDialect`, and the Wasm
-      backend: `WasmInvoke`, the `Wasm` marshalling form with its codecs, and `Wasm.Handle`,
+      backend: `WasmInvoke`, the `Wasm` marshaling form with its codecs, and `Wasm.Handle`,
       `Wasm.Case`, `Wasm.Variant` and `Wasm.Error` for WIT resources, variants and results.
     - `xenophile.typescript`, `xenophile.webidl` and `xenophile.js` — the `Typescript` and
       `WebIdl` ecosystems with their dialects, and `JsInvoke` with the `Js` form, the Scala.js
@@ -380,7 +380,7 @@ entry .Interoperable   records that a Scala type stands for a foreign type in an
       declarations expect an `int`. It is a pure type-level marker: the navigation macro uses
       it to type-check arguments, and `Foreign.converter` uses it to give a converted Scala
       value its `Foreign of Topic from Form` type. It carries no runtime representation —
-      marshalling the value across the boundary is the backend's work, through `ForeignLibrary`
+      marshaling the value across the boundary is the backend's work, through `ForeignLibrary`
       on the JVM, the Scala Native call, or the `Encodable in Wasm`/`Decodable in Js` codecs.
 
       The instances live in the ecosystems' companions and resolve through implicit scope:
@@ -592,7 +592,7 @@ entry .Native   the C ecosystem: a header's declarations as foreign types, calle
 
       The C types a program can express as arguments are the scalars `int`, `long`, `short`,
       `char` (a `Byte`), `double`, `float` and `bool`, the C string, and pointers. Structs by
-      value are outside the marshalling vocabulary: a struct's *fields* navigate and type, but
+      value are outside the marshaling vocabulary: a struct's *fields* navigate and type, but
       a function taking or returning one by value cannot be `call`ed, and on Scala Native is
       _xenophile: library.f uses a struct type, unsupported on native_.
   refer xenophile.CHeader
@@ -601,7 +601,7 @@ entry .Native   the C ecosystem: a header's declarations as foreign types, calle
   refer xenophile.Address
   refer xenophile.call
   entry .int   `Int` stands for a C `int`
-      Also what `unsigned int`, `int32_t`, `uint32_t` and every `enum` canonicalise to.
+      Also what `unsigned int`, `int32_t`, `uint32_t` and every `enum` canonicalize to.
   entry .long   `Long` stands for a C `long`
       Also `long long`, the unsigned longs, `int64_t`, `uint64_t`, `intptr_t`, `uintptr_t`,
       `size_t` and `ssize_t`, which `CHeader.Dialect` collapses to `long` so the layout stays
@@ -673,7 +673,7 @@ entry .CHeader   the C header front end: its declaration model, parser, the `Dia
     entry #named   the declared name, whichever case this is
   entry .Parser   parses a header into its `Declaration`s, faithfully
     detail
-        `CHeader.Parser.parse(source)` tokenises the header (skipping comments and
+        `CHeader.Parser.parse(source)` tokenizes the header (skipping comments and
         preprocessor lines) and reads each declaration: `extern` and `static` are dropped, a
         parameter's name is ignored (C calls are positional), `(void)` is an empty parameter
         list, `const` on a by-value type drops away while `const` through a pointer is kept,
@@ -744,7 +744,7 @@ entry .ForeignBuffer   a manually-managed block of foreign memory, the same on t
       afterwards is undefined. The usual shape is `try … finally buffer.free()`.
   refer xenophile.Address
   refer xenophile.Native
-  entry .apply   `ForeignBuffer(size)`: an uninitialised block; `ForeignBuffer(data)`: a block holding a copy of the bytes
+  entry .apply   `ForeignBuffer(size)`: an uninitialized block; `ForeignBuffer(data)`: a block holding a copy of the bytes
       On the JVM the block comes from a fresh shared `Arena`; on Scala Native from `malloc`.
   entry #size   the block's length in bytes
   entry #pointer   the block's address, to pass where a C parameter is a pointer
@@ -815,7 +815,7 @@ entry .ForeignLibrary   loads native libraries and resolves C symbols, on the JV
   entry .system   a `ForeignLibrary` over the process-wide default lookup, for libc symbols
       JVM only: `Linker.nativeLinker.defaultLookup` paired with a header's prototypes, for
       calling the C standard library without naming a library file.
-  entry .layout   the Panama `MemoryLayout` of a C type, as `CHeader.Dialect` canonicalises it
+  entry .layout   the Panama `MemoryLayout` of a C type, as `CHeader.Dialect` canonicalizes it
       JVM only. `int`, `long`, `short`, `char`, `double`, `float` and `bool` map to the
       same-width `ValueLayout`; everything else — `string`, every pointer, any opaque name —
       is `ADDRESS`.
@@ -883,7 +883,7 @@ entry .NativeInvoke   the C backend for Scala Native: a navigated C call becomes
 
 entry .Js   the uniform form a value takes crossing a JavaScript boundary, with the codecs for the types that can
   detail
-      A `Js` wraps a value marshalled to the carrier type it crosses a JavaScript call as — a
+      A `Js` wraps a value marshaled to the carrier type it crosses a JavaScript call as — a
       `String` for `Text`, a `Boolean`, or a `Byte`/`Short`/`Int` for the sized integers, all
       of which Scala.js represents as JavaScript values. A single form lets `JsInvoke` summon
       a codec for any Scala type without knowing its JavaScript carrier in advance: the
@@ -892,7 +892,7 @@ entry .Js   the uniform form a value takes crossing a JavaScript boundary, with 
       compiles: _xenophile: no way to read a T from a JavaScript boundary_.
 
       The codecs cover `Text`, `Boolean` and the `hypotenuse` integers up to 32 bits — `S8`,
-      `S16`, `S32`, `U8`, `U16`, `U32` — which canonicalise onto `Byte`, `Short` and `Int`.
+      `S16`, `S32`, `U8`, `U16`, `U32` — which canonicalize onto `Byte`, `Short` and `Int`.
       JavaScript's sole number type is an IEEE-754 double, so `S64` and `U64` have no faithful
       carrier without `BigInt` and are not provided; nor are floating-point types yet.
 
@@ -942,7 +942,7 @@ entry .JsInvoke   the JavaScript backend: a navigated WebIDL or TypeScript call 
       call is lowered by Scala.js at link time, so `call` on a JavaScript navigation only
       materializes in a `.js` compilation.
 
-      This backend materializes nullary calls, `receiver.method()`; marshalling arguments
+      This backend materializes nullary calls, `receiver.method()`; marshaling arguments
       through `Encodable in Js` is not yet provided. Not for direct use: `call` reaches it by
       name.
   refer xenophile.Js
@@ -951,7 +951,7 @@ entry .JsInvoke   the JavaScript backend: a navigated WebIDL or TypeScript call 
 
 entry .Wasm   the uniform form a value takes crossing a WIT boundary, with the codecs and the handle, case, variant and error types
   detail
-      A `Wasm` wraps a value marshalled to the carrier type it crosses a WIT function as: a
+      A `Wasm` wraps a value marshaled to the carrier type it crosses a WIT function as: a
       `String` for `Text`, a `Long` for `U64`, an `Array[Byte]` for `Data`, and so on. A
       single form lets `WasmInvoke` summon a codec for any Scala type without knowing its
       carrier in advance: the companion holds `Encodable in Wasm` and `Decodable in Wasm`
@@ -1296,7 +1296,7 @@ entry .Facade   a zero-cost, statically-typed view of a live Kotlin or Java valu
   entry #applyDynamic   calls a function or method, with arguments adapted to its declared parameters
       `facade.name(arguments)` resolves the member against the Kotlin metadata and the Scala
       view of the class, picks the overload every argument satisfies (exact conformance
-      outranks adaptation, so `Text` never makes two `String`-flavoured overloads ambiguous),
+      outranks adaptation, so `Text` never makes two `String`-flavored overloads ambiguous),
       adapts the arguments — `Text` for `String`, facades unwrapped, lambdas to function types
       and functional interfaces, collections and arrays bridged, numerics widened — and emits
       the direct call. Trailing parameters with Kotlin defaults may be omitted; a property
@@ -1445,7 +1445,7 @@ entry .KotlinDialect   the Kotlin grammar: a type's members, read on demand from
       `KotlinDialect` is the `Dialect` which gives the `Kotlin` ecosystem its definitions. It
       is self-resolving (`#resolves` is true): rather than parsing a text resource, `#resolve`
       loads the named class through the macro classloader — without running its static
-      initialisers — reads its `kotlin.Metadata` annotation with kotlin-metadata-jvm, and
+      initializers — reads its `kotlin.Metadata` annotation with kotlin-metadata-jvm, and
       returns the members as ecosystem-neutral `Prototype`s: functions, `val` and `var`
       properties (through their getters, or as bare fields for `const` and `@JvmField`) and
       constructors (under the name `<init>`). A multi-file facade's members are gathered from
@@ -1483,7 +1483,7 @@ entry .KotlinDialect   the Kotlin grammar: a type's members, read on demand from
         `#descriptor`, whether the member is `#static`, a `#property`, reached directly as a
         `#field`, its `#arity`, which parameters declare `#defaults`, the parameter names
         (`#parameters`, for named arguments) and whether it is `#vararg`. A value class's
-        members carry mangled names containing `-`, which is how the facade recognises and
+        members carry mangled names containing `-`, which is how the facade recognizes and
         rejects them.
     entry #owner   the declaring class's name
     entry #jvmName   the member's name in the classfile
@@ -1864,10 +1864,10 @@ entry .WebIdl   the WebIDL ecosystem: `.idl` interfaces read as the code compile
   entry .Argument   one argument of an operation, constructor or callback
     detail
         Its `#name`, its `#typed` foreign type, and whether it is `#optional`, `#variadic`
-        (`T... args`) or carries a `#default` value; the value itself is behaviour rather than
+        (`T... args`) or carries a `#default` value; the value itself is behavior rather than
         contract, so only its presence is kept.
     entry #name   the argument's name
-    entry #typed   the argument's type, canonicalised as the dialect canonicalises it
+    entry #typed   the argument's type, canonicalized as the dialect canonicalizes it
     entry #optional   whether the argument is `optional`
     entry #variadic   whether the argument is variadic
     entry #default   whether the argument declares a default value
@@ -1938,8 +1938,8 @@ entry .WebIdl   the WebIDL ecosystem: `.idl` interfaces read as the code compile
         namespaces, enums, typedefs, callback functions and `includes` statements, with their
         attributes, constants, operations (including special `getter`/`setter`/`deleter`
         operations and `static` members), constructors, intrinsic declarations and `[Exposed]`
-        scopes. Every other extended attribute is recognised structure and dropped. Types are
-        canonicalised exactly as `WebIdlDialect` canonicalises them — numerics to
+        scopes. Every other extended attribute is recognized structure and dropped. Types are
+        canonicalized exactly as `WebIdlDialect` canonicalizes them — numerics to
         width-explicit names, the string types to `string`, `T?` to a union with `null`,
         `void` to `undefined` — so the two readers of one file agree about what a type is
         called. A construct outside the vocabulary raises `WebIdl.Error` rather than being
@@ -2206,10 +2206,10 @@ entry .Wit   the WIT ecosystem: WebAssembly component interfaces read as the cod
         The parser needs a `Tactic[Wit.Error]` in scope: `strategies.throwUnsafely`, or
         `safely` to read an unreadable source as `Unset`.
     entry .parse   the documents of a WIT source, one per `package` section, raising `Wit.Error` if it cannot be read
-  entry #Grammar   `WitDialect`, the grammar which projects declarations onto the marshalling vocabulary
+  entry #Grammar   `WitDialect`, the grammar which projects declarations onto the marshaling vocabulary
   entry #Emission   the materializer's name, `xenophile.WasmInvoke`
 
-entry .WitDialect   the WIT grammar for foreign navigation: declarations projected onto the marshalling vocabulary, and worlds
+entry .WitDialect   the WIT grammar for foreign navigation: declarations projected onto the marshaling vocabulary, and worlds
   detail
       The `Dialect` over `Wit.Parser`, and the `Grammar` of the `Wit` ecosystem. `#parse`
       reads a source and projects it onto the flat form the Wasm backend marshals against: a

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 02543304b65b26ad0fbdfab017bcd51d
++ # Um valor é uma linha, e uma lista deles é uma folha de cálculo
+
+@ 0 2 0 13bf04c6b1bffe290919c5af2e939c9b
++ `dsv` codifica o que quer que receba. Uma case class torna-se uma linha, uma lista delas torna-se
++ uma folha de cálculo, e `show` escreve qualquer uma das duas como texto delimitado no formato no âmbito.

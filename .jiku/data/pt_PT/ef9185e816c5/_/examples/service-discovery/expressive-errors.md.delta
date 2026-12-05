@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 00dc04b164944ffb197df7228691e8e6
++ Um `Discovery.Error` contém o seu motivo como um valor: qual das coisas que podem correr mal correu, e
++ o nome para o qual correu mal. A sua mensagem é uma frase feita a partir desse motivo.

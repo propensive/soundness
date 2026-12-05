@@ -1,0 +1,561 @@
+jiku 2 language
+
+@ 0 3 0 004129f19ab4cdc91c751c8a14d36f79
++     acompanha o trabalho do agente a chegar em stream — chunks de mensagem, pensamentos,
++     chamadas de ferramenta, planos — enquanto responde aos pedidos que o agente lhe faz:
++     permissão para agir, leituras e escritas de ficheiros, terminais.
+
+@ 0 1 0 1f03d5c38eeca0521280aeb889486317
++     função, mas um **turno**: uma solicitação de longa duração cuja resposta só chega depois de
+
+@ 0 1 0 16ae97689fef60981fd09877219f71fb
++     recebe dois blocos: o primeiro regista handlers num `Acp.Registry` emprestado com os
+
+@ 0 2 0 0b088b8c18f4c8ca1bdc1e85387f1c3c
++     concorrentemente, ao handler registado. As capabilities que o cliente anuncia em
++     `initialize` são derivadas do que foi registado, de modo que a declaração nunca pode
+
+@ 0 1 0 09471cf648f069810d080be48ebebdb0
++     Uma ligação precisa, como valores contextuais, de um `Monitor` (ela executa uma tarefa
+
+@ 0 1 0 0f2d73baffbbb9a709a8c4383131e56e
++     de modo que uma falha lançada num handler se torna uma resposta de erro para o agente, e
+
+@ 0 1 0 1d3e12a91ae7dae40011e4c3403a7dd5
++     Cada tipo de mensagem é uma case class ou um enum aninhado em `Acp`, cada um com o seu codec
+
+@ 0 1 0 16b7543e585746b815055e1e8dea1966
++     `ToolCallUpdate`, `PermissionOption`, `StopReason`, os registos de capabilities e os blocos
+
+@ 0 1 0 1c3d20e55ad84da91c064f24334d7736
++     compacta por linha, dividida no byte de line feed bruto antes de qualquer descodificação. Uma
+
+@ 0 1 0 0649e0328d7ef7350e9f80809bde34e4
++     terminador e avança além dele sem pedir mais entrada, de modo que, num pipe ativo, ele
+
+@ 0 1 0 0ccebfc481254d101ff4dbc5f8ac157e
++     resto de um terminador `\r\n`, são saltadas.
+
+@ 0 1 0 1895599277def1001a3d4b6075bfcf35
++     não. A biblioteca não tem givens próprios de pacotes de escolhas, mas uma ligação precisa
+
+@ 0 1 0 0b30ff170e4e3abb0dc85e82f855caaf
++ entry .Acp   o Agent Client Protocol: os seus tipos de mensagem, o registo de handlers, `connect` e a ligação
+
+@ 0 1 0 16dc7a4326f811110dd4f4e250c007fc
++       `Acp` contém o cliente inteiro. Os seus membros dividem-se em quatro grupos:
+
+@ 0 1 0 02c6159fb63e508100befb100f284dd4
++         seu codec JSON no seu objeto companheiro: os registos de capabilities
+
+@ 0 1 0 0afd8fcd433158b001e6fd7b21cd038f
++         sistema de ficheiros e de terminal, junto com os blocos de conteúdo reexportados de
+
+@ 0 1 0 188c27388027f0ac1145ea6dd6505870
++         `content`), os combinadores de registo (`updated`, `permission`, `readFile`,
+
+@ 0 1 0 053a4d70693edf3f062822b0fc3358bb
++       - o **lado da ligação**: `Endpoint`, que diz onde está o agente, `connect`, que abre a
+
+@ 0 1 0 0632d150d0671e451c5e6bee9b129ac9
++       - `Error`, que a ligação lança e um handler emite.
+
+@ 0 1 0 14242b9fbd5bc59714fdc00bfc90f198
++       O registo é possível onde quer que haja um `Acp.Registry^` no âmbito — o primeiro bloco
+
+@ 0 1 0 17f14f8ed2537bce0fd0b8ffefdd4aa6
++       cliente envia-a em `initialize`, e `Connection#initialize` aborta com
+
+@ 0 1 0 089aafb978d1690f065bae53274d81a8
++       `Acp.Icon` é `synesthesia.Content.Icon`, partilhado com o MCP, cuja página tem a
+
+@ 0 1 0 029fff542f71e7551b1c189fd4dcece4
++       completa. Um prompt é uma `List[ContentBlock]`, e cada chunk de mensagem e de pensamento
+
+@ 0 1 0 1ebef26b8b1f2ed6062ce8679aa0460f
++       `Connection#prompt(sessionId, text)` envolve o seu texto num.
+
+@ 0 1 0 08d6bbc10230aad614dd64ce7138d1b2
++       aceita imagens num prompt se a sua `PromptCapabilities#image` disser que sim.
+
+@ 0 1 0 13cb0bf31e55aaa3118c5980b63c49a6
++       `Acp.AudioContent` é `synesthesia.Content.AudioContent`. Um agente só aceita áudio num
+
+@ 0 1 0 1c69aa1afc1c6a281e5f354f62177cf1
++       contexto embutido num prompt se a sua `PromptCapabilities#embeddedContext` disser que
+
+@ 0 3 0 03dd01ec5e7012251df4e0317b901ed1
++         Uma mensagem lida apenas pelo seu `method`, que falta numa resposta, e pelo seu `id`,
++         que falta numa notificação. Ambos são opcionais, então cada mensagem é descodificada:
++         sem método, é uma resposta, e sem id, uma notificação. O leitor da troca usa-o para
+
+@ 0 1 0 1e9c730bef19bcba0b00c7dfc8aa2726
++     entry .decodable   o descodificador JSON derivado; um envelope malformado lança `Json.Error`
+
+@ 0 1 0 0d838d8f87c04f32088d776b6105f1fd
++   entry .FsCapabilities   se o cliente atende às leituras e escritas de ficheiros do agente
+
+@ 0 1 0 0dadd7118799e1970c3ce59768607b7d
++         handler `readFile` foi registado e `#writeTextFile` exatamente quando um handler
+
+@ 0 2 0 032492996a6f291e011efc044d7fcab9
++         Derivado por `Acp.connect` a partir dos registos: `#fs` está presente se algum dos
++         handlers de sistema de ficheiros foi registado, e `#terminal` é `true` se um pacote
+
+@ 0 1 0 197e35a6adc1199e0d1311e921ba9b99
++         cliente que precise de declarar algo que os registos não implicam.
+
+@ 0 1 0 194f7e99710d98e8046c509d57459b52
++     entry #fs   as capabilities de sistema de ficheiros, ou `Unset` se o cliente não atende a nenhuma operação de ficheiro
+
+@ 0 1 0 14c17bda8f3e4de9110995a3a77d459e
++   entry .PromptCapabilities   quais tipos de conteúdo um agente aceita num prompt
+
+@ 0 3 0 16aedf4c2f46ed571b5bb96e8f452b5a
++     entry #image   se `ImageContent` pode aparecer num prompt
++     entry #audio   se `AudioContent` pode aparecer num prompt
++     entry #embeddedContext   se conteúdo `EmbeddedResource` pode aparecer num prompt
+
+@ 0 3 0 13a2e122dbc1c2e510586944cb73a350
++   entry .McpCapabilities   a quais transportes MCP, além de stdio, o agente consegue ligar-se
++     entry #http   se o agente se liga a servidores MCP por HTTP
++     entry #sse   se o agente se liga a servidores MCP por server-sent events
+
+@ 0 1 0 18cf74c2ad30ebd612f848f5c3bddc52
++         A metade do agente na negociação de capabilities, guardada pela ligação após o
+
+@ 0 1 0 13e39587ac756b260562155dcf2a3bf4
++         antes de chamar `Connection#loadSession`, e `#promptCapabilities` antes de colocar num
+
+@ 0 2 0 011d6f077ce072ba19345bc815dcef49
++     entry #promptCapabilities   quais tipos de conteúdo o agente aceita num prompt
++     entry #mcpCapabilities   a quais transportes MCP o agente consegue ligar-se
+
+@ 0 1 0 1cd8c6f4a02924dc03e68644a7264fc4
++         Quando um pedido falha com `Acp.Error.Reason.AuthRequired`, o cliente responde com
+
+@ 0 1 0 05f9755860b74d7e05ee803401256e57
++         O que `Connection#initialize` devolve. `Acp.connect` faz o handshake por conta própria,
+
+@ 0 2 0 0679762db1c835700cb7e62ccd89835e
++     entry .decodable   o descodificador JSON derivado; um resultado malformado lança `Json.Error`
++     entry #protocolVersion   a versão que o agente fala, que precisa de ser `Acp.version`
+
+@ 0 1 0 05a6096a9de68c2f1c7cceed5b5da64e
++   entry .McpServer   um servidor MCP ao qual o cliente quer que o agente se ligue, pelo seu comando de inicialização
+
+@ 0 1 0 0626db24bdf750f110ded259c056367d
++     entry #name   o nome do servidor, como o agente vai referir-se a ele
+
+@ 0 1 0 090dae03aaa1447e023bcae2339e3c4b
++         Retornado por `Connection#newSession`. `#sessionId` é o que cada chamada posterior
+
+@ 1 1 0 04db0a8a01d89cc31045538c9d0d94dd
++     entry .decodable   o descodificador JSON derivado; um resultado malformado lança `Json.Error`
+
+@ 0 1 0 074aff85578ee4a00b11470cef768d67
++         O que `Connection#prompt` devolve, depois de o agente terminar tudo o que fez no turno.
+
+@ 0 1 0 0456968683fcde3a1d1fe1bea693991a
++         esgotou o orçamento, em tokens ou em pedidos ao modelo; `Refusal`, que ele se recusou
+
+@ 0 1 0 1a54bcc6a5c17d640ff4c6cf56ba8179
++     entry .decodable   descodifica um motivo de parada a partir da sua string de transmissão, lançando `Json.Error` para qualquer outra
+
+@ 0 2 0 0e47ec767aa2b6600cf02be780dc351c
++         `Connection#prompt` devolve apenas o seu `#stopReason`.
++     entry .decodable   o descodificador JSON derivado; um resultado malformado lança `Json.Error`
+
+@ 0 1 0 0a7fae033f7c574d14e59a6b72cc5260
++   entry .ToolKind   a categoria de uma chamada de ferramenta: leitura, edição, eliminação, movimentação, busca, execução, pensamento, obtenção ou outro
+
+@ 0 2 0 1c173c4a03f152d809461e6b63fe9864
++     entry .decodable   descodifica uma categoria a partir da sua string de transmissão; uma categoria desconhecida é `Other`
++         Ao contrário dos descodificadores dos outros enums, este nunca falha: o protocolo
+
+@ 2 1 0 1eea843724266285132cefd59e776fe9
++     entry .decodable   descodifica um status a partir da sua string de transmissão, lançando `Json.Error` para qualquer outra
+
+@ 0 1 0 013644be18b7d3cd0fe63623de0e0f2f
++   entry .ToolCallLocation   um ficheiro e, opcionalmente, uma linha em que uma chamada de ferramenta está a trabalhar
+
+@ 0 2 0 19cba0abe0a8cd4e1470238b9ddf44e3
++         ficheiros que ele lê e edita.
++     entry #path   o caminho absoluto do ficheiro
+
+@ 0 1 0 17e802bda96ca3951d6bf1efa494ee01
++   entry .ToolCallContent   o que uma chamada de ferramenta produziu: conteúdo, um diff de ficheiro ou um terminal
+
+@ 0 1 0 05bdcb7aecebe6600504b8f47ced10a3
++         edição estruturada de um ficheiro; `ToolTerminal` (`terminal`) refere-se a um terminal que
+
+@ 0 1 0 0b6b7ac416dddb23032a7e7a8988813c
++     entry .decodable   descodifica pelo membro `type`, lançando `Json.Error` para um tipo desconhecido
+
+@ 0 1 0 016d956e0f9c428c1087d015a197d8ca
++     entry .decodable   o descodificador JSON derivado; um conteúdo malformado lança `Json.Error`
+
+@ 0 1 0 017cfc01b2a5c72c1405e627c8ea4950
++   entry .ToolDiff   a saída de uma ferramenta como uma edição estruturada de um ficheiro: o texto antigo e o novo
+
+@ 0 1 0 00b35097a6010dba1ed5898e97a5f8b9
++         ficheiro que a ferramenta criou.
+
+@ 0 4 0 077b50cbae6164350943a626bb7b9a4e
++     entry .decodable   o descodificador JSON derivado; um diff malformado lança `Json.Error`
++     entry #path   o caminho absoluto do ficheiro
++     entry #oldText   o texto do ficheiro antes da edição, ou `Unset` para um ficheiro novo
++     entry #newText   o texto do ficheiro depois da edição
+
+@ 0 1 0 156030fe953f295b156bdf30dac5d635
++         `Terminals#create` devolveu, para que o cliente possa mostrar a saída desse terminal ao
+
+@ 2 1 0 131f72a0c183885618ba12e26ecfa05e
++     entry .decodable   o descodificador JSON derivado
+
+@ 0 1 0 1db80f626b1991850fc1238b07312cca
++         um cliente que exibe chamadas de ferramenta guarda-as por id e incorpora cada
+
+@ 0 3 0 1ef532caa9276e7d089ac65d44af3a9d
++     entry .decodable   o descodificador JSON derivado; uma chamada de ferramenta malformada lança `Json.Error`
++     entry #toolCallId   o id pelo qual as atualizações posteriores e os pedidos de permissão se referem a ela
++     entry #title   uma descrição legível do que a ferramenta está a fazer
+
+@ 0 1 0 1cd592bbe0d5fc2b07a77293b9f307c1
++     entry #locations   os ficheiros em que a chamada está a trabalhar
+
+@ 0 1 0 0d4a91968c73d237113aa3fe28745b0a
++   entry .ToolCallUpdate   um informe posterior sobre uma chamada de ferramenta, ou a chamada de ferramenta de que trata um pedido de permissão
+
+@ 0 1 0 0b05c6f744d14fcc045724fdafdd48e5
++         Um caso de `SessionUpdate`, `tool_call_update` na transmissão. Cada membro, exceto
+
+@ 0 1 0 0d98b3dc6798b01f070c1e7f7bd43a99
++         transporta a chamada de ferramenta de que trata um pedido de permissão, emprestada
+
+@ 0 2 0 1aaea17bf494d2bb00adb75bbdb140af
++     entry .decodable   o descodificador JSON derivado; uma atualização malformada lança `Json.Error`
++     entry #toolCallId   o id da chamada de ferramenta a ser atualizada
+
+@ 0 1 0 084587f67a74c6d50df99cbf5a1d8e44
++     entry .decodable   descodifica uma prioridade a partir da sua string de transmissão, lançando `Json.Error` para qualquer outra
+
+@ 2 1 0 14f007f8601a830004e8c3681273ea5e
++     entry .decodable   descodifica um status a partir da sua string de transmissão, lançando `Json.Error` para qualquer outra
+
+@ 0 1 0 04c34a4618160fae0bec8bf3487bd22c
++   entry .AvailableCommand   um comando de barra que o agente oferece numa sessão, com a sua descrição
+
+@ 0 2 0 0852c62147643efe1fb591dbb834adfe
++         Listado numa `AvailableCommandsUpdate`, para que um cliente possa oferecer os comandos
++         para conclusão enquanto o utilizador digita um prompt.
+
+@ 0 1 0 1935cc84b06274ad191a69c988f91bb0
++         row  `UserMessageChunk`  `user_message_chunk`  um pedaço da própria mensagem do utilizador, numa sessão reproduzida
+
+@ 0 1 0 14b4a5ce01d232831ee27054f96e8add
++         row  `ToolCallUpdate`  `tool_call_update`  uma mudança posterior numa chamada de ferramenta
+
+@ 0 2 0 07f6eed84a36777e131487e186b438f7
++         As atualizações chegam ao handler registado com `Acp.updated` na ordem em que o agente
++         as enviou: são despachadas na própria tarefa leitora da ligação, e não em tarefas
+
+@ 0 1 0 1b598be8c5395f2a0d52104cb5d935fc
++         prontamente, e não pode bloquear num pedido da mesma ligação.
+
+@ 0 1 0 1a1c98b5c48f845c151ff5283e1abf22
++     entry .decodable   descodifica pelo membro `sessionUpdate`, lançando `Json.Error` para um tipo desconhecido
+
+@ 0 1 0 0a093a3b776bf42e1dbfd8eebafffa8c
++   entry .UserMessageChunk   um pedaço da mensagem do utilizador, quando um agente reproduz uma sessão retomada
+
+@ 2 1 0 0324b90347c342a60ab291341773b1fe
++     entry .decodable   o descodificador JSON derivado
+
+@ 2 1 0 0cbe9158f2cb58871c750c23418f946c
++     entry .decodable   o descodificador JSON derivado
+
+@ 2 1 0 10ad9a33377701ab110e611be14bed12
++     entry .decodable   o descodificador JSON derivado
+
+@ 2 1 0 0b180ed69c5928d30975a510a71ecbed
++     entry .decodable   o descodificador JSON derivado
+
+@ 2 1 0 193d83eba4a1450614e69cefb4f67c2d
++     entry .decodable   o descodificador JSON derivado
+
+@ 2 1 0 0f437b3e8432f3be00714af72cafaf58
++     entry .decodable   o descodificador JSON derivado
+
+@ 0 1 0 072f21180553617b1eef6f7130154f4c
++     entry .decodable   descodifica uma categoria a partir da sua string de transmissão, lançando `Json.Error` para qualquer outra
+
+@ 0 1 0 1d04542f7e9ed3a70d94b5d8d22353b1
++   entry .PermissionOption   uma resposta que o agente oferece a um pedido de permissão
+
+@ 2 1 0 1b74b63a5e2d6dc40ca05a54a4720a98
++     entry .decodable   o descodificador JSON derivado
+
+@ 0 1 0 0129876aa062801209c09634becd2289
++     entry #name   o rótulo da opção, a mostrar ao utilizador
+
+@ 0 1 0 12e81a48c2f7500417937ea47b5c94a8
++   entry .RequestPermissionOutcome   a resposta a um pedido de permissão: `Selected(optionId)` ou `Cancelled`
+
+@ 0 3 0 06ba7cb74fcf72fc0f70bccc16a3522e
++         `Cancelled` recusa-se a escolher. `Cancelled` também é a resposta que o protocolo exige
++         para cada pedido de permissão pendente quando o seu turno é cancelado, e a ligação
++         fornece-a por conta própria: uma solicitação que chega depois de `Connection#cancel` é
+
+@ 0 1 0 0d63561b40d75e0010132d7cca4b7ebe
++     entry .decodable   descodifica pelo membro `outcome`, lançando `Json.Error` para um resultado desconhecido
+
+@ 0 2 0 13b699c06629aa2606f67f152fc806b1
++       Um `RequestPermissionOutcome`. Um handler devolve-o para recusar, e é a resposta a um
++       pedido para o qual nenhum handler foi registado. É diferente de
+
+@ 0 1 0 15d64ce64e30f9ba0fd71eb740af69c0
++   entry .ReadTextFileResult   a resposta do cliente a `fs/read_text_file`: o conteúdo do ficheiro
+
+@ 0 1 0 00d4be21612a996118c9b86b088e5a7d
++     entry #terminalId   o id que `Terminals#create` devolveu
+
+@ 0 2 0 0b0e73f533ea769a05cab2c9bbacda01
++         são tudo ou nada: um cliente implementa este trait e regista-o com `Acp.terminals`, e
++         `ClientCapabilities#terminal` passa a ser `true`. Cada método é chamado numa tarefa
+
+@ 0 1 0 1108eaba10be5ef914f44eb2e2343e4f
++         Um pedido de operação de terminal quando nenhum pacote foi registado é respondido
+
+@ 0 2 0 06e90db44b3aeb2b1abc4c962739ad53
++         de ficar à espera.
++     entry #create   inicia um comando num novo terminal, devolvendo o id do terminal
+
+@ 0 1 0 1fb3f9f31f51617f15a287ee645e69b0
++     entry #waitForExit   bloqueia até que o comando do terminal saia, devolvendo como ele terminou
+
+@ 0 1 0 0acf51cfe7f3ce83009ca4b30f934463
++     entry #release   mata o comando se ele ainda estiver a executar, e liberta o terminal
+
+@ 0 2 0 0c74c2be37097a5b137c8067eaae8863
++   entry .UpdateHandler   o handler que `Acp.updated` recebe: vê cada `SessionUpdate` e não devolve nada
++       Recebe emprestados `Acp.sessionId` e `Acp.update`. Executa na tarefa leitora da ligação,
+
+@ 0 2 0 06ab8f8ec53493f00b8442bcb36fa4f5
++       solicitação) e `Acp.options`, e devolve um `RequestPermissionOutcome`. Executa numa
++       tarefa própria, então pode bloquear — à espera do utilizador, por minutos — sem paralisar
+
+@ 0 1 0 11f093bd020536041555491b2dac5c09
++   entry .ReadFileHandler   o handler que `Acp.readFile` recebe: devolve o texto de um ficheiro
+
+@ 0 4 0 094fe4436a1a43bd158cd36ac0dcd385
++       que começar e o `Acp.limit` opcional do número de linhas, e devolve o texto. Pode servir a
++       visão do próprio cliente sobre o ficheiro, como o buffer não guardado de um editor.
++   entry .WriteFileHandler   o handler que `Acp.writeFile` recebe: escreve o texto de um ficheiro
++       Recebe emprestados `Acp.sessionId`, `Acp.path` e `Acp.content`, e não devolve nada.
+
+@ 0 1 0 07e60b1233bffe87092bcef2ca5df686
++   entry .connection   a ligação ativa que `Acp.connect` empresta ao seu segundo bloco
+
+@ 0 2 0 0c77a7490122fe10150d8254c00b1d11
++       de modo que `Acp.connection.prompt(…)` é uma chamada sobre a própria ligação no âmbito.
++       Só está disponível dentro do segundo bloco de `connect`, ou num método que receba um
+
+@ 0 4 0 0adeeb63dce3bf8c0139cf3a1af22082
++   entry .sessionId   num handler, o id da sessão de que trata o pedido ou a atualização
++       Cada handler recebe-o emprestado.
++   entry .update   num handler de atualizações, a `SessionUpdate` a ser informada
++   entry .toolCall   num handler de permissão, a chamada de ferramenta para a qual o agente quer permissão
+
+@ 0 6 0 164f72a5d1ad2d7f18b9176117f9bc3d
++   entry .options   num handler de permissão, as respostas que o agente oferece, como `PermissionOption`s
++   entry .path   num handler de ficheiros, o caminho absoluto do ficheiro a ler ou escrever
++   entry .line   num handler de leitura, a linha (a partir de 1) em que começar a ler, ou `Unset` para o início
++   entry .limit   num handler de leitura, o número máximo de linhas a devolver, ou `Unset` para nenhum limite
++   entry .content   num handler de escrita, o texto a escrever
++       Não deve ser confundido com os membros `#content` dos registos que transportam
+
+@ 0 3 0 19d76fc6c14f66ff04277d6e13e44f5e
++   entry .updated   regista o handler de `session/update`: vê todas as atualizações de todas as sessões
++       Um `UpdateHandler`, que recebe emprestados `Acp.sessionId` e `Acp.update`. Não registar
++       nenhum descarta as atualizações. Precisa de um `Acp.Registry` no âmbito, como no primeiro
+
+@ 0 1 0 0cada9f55a9287d2089fb27bfe095777
++   entry .permission   regista o handler de `session/request_permission`
+
+@ 0 2 0 0b306af04765400d0708faab6c35acd8
++       `Acp.options`, e devolve `Acp.Selected(optionId)` ou `Acp.Cancelled`. Sem handler
++       registado, cada pedido é respondido com `Cancelled`. Uma solicitação num turno
+
+@ 0 1 0 15b517bbfc39aed705357fe478f5e7c7
++   entry .readFile   regista o handler de `fs/read_text_file` e anuncia a capability
+
+@ 0 1 0 0e088748dc9e021018d0a4943f2db01d
++       devolve o texto. Registá-lo define `FsCapabilities#readTextFile`.
+
+@ 0 2 0 1d041be5f75e14a4058bfdd9e1688693
++   entry .writeFile   regista o handler de `fs/write_text_file` e anuncia a capability
++       Um `WriteFileHandler`, que recebe emprestados `Acp.path` e `Acp.content`. Registá-lo
+
+@ 0 4 0 1769b129f72abcf903e0d729f37b67d7
++   entry .terminals   regista o pacote `Terminals` e anuncia a capability de terminal
++       As cinco operações de terminal são registadas juntas, já que o protocolo as anuncia como
++       uma única capability. Registá-las define `ClientCapabilities#terminal`.
++   entry .capabilities   ajusta as capabilities do cliente derivadas dos registos, por último, na inicialização
+
+@ 0 1 0 048aafd40c82c96d0d0920310f29e3c9
++       correta para quase todos os clientes.
+
+@ 0 1 0 180aa3425b34bc261dd1a089a3f99155
++   entry .connect   liga-se a um agente durante um bloco: regista handlers, inicializa e empresta uma ligação
+
+@ 0 4 0 066166c354cd174d1a638c42136c3f2a
++         `Acp.connect(agent, observer)(register)(lambda)`. O primeiro bloco regista os handlers do
++         cliente no `Acp.Registry` emprestado; quando ele retorna, o registo é consumido e as
++         capabilities do cliente são derivadas dele, de modo que nada pode ser registado depois
++         que a troca começa. Então a troca abre-se — uma tarefa escritora esvazia as mensagens de
+
+@ 0 1 0 0a3c93b552ccf9860e31f138623fa594
++         da ligação pode capturar o monitor livremente — um bloco que envia um prompt numa
+
+@ 0 1 0 12263610d4af1369148b4fac7858a354
++         partilhada.
+
+@ 0 1 0 11491b7a766100b20c15a720e9667b66
++         pedidos que as aguardam, de modo que várias solicitações podem estar em andamento e
+
+@ 0 4 0 0428491de4f45f281c698721618fefa9
++         tarefa leitora, em ordem. As solicitações — permissões, operações de ficheiros,
++         terminais — são despachadas, cada uma, numa tarefa criada à parte, de modo que um
++         handler de permissão que espera pelo utilizador não paralisa nem as atualizações nem as
++         respostas. Um pedido de um método que esta biblioteca não modela é respondido com
+
+@ 0 1 0 0da8775f393c80d407f818ed7328b578
++         transporte; a predefinição é `Acp.Observer.Silent`.
+
+@ 0 1 0 10d97c34ed4aadd31f2803ff37602d7b
++         descodificada também é observada, e as de saída antes do enquadramento, de modo que as
+
+@ 0 4 0 09cc59f935e2a4470abe4344a3f3a2dc
++         uma implementação precisa de ser segura para chamadas a partir de duas threads. É uma
++         capability partilhada e durável.
++     entry .Silent   o observador que não faz nada, como valor puro; a predefinição de `connect`
++     entry .silent   o given que fornece `Silent` contextualmente; no âmbito implícito
+
+@ 0 1 0 1ae44e58d4039c1203505f28ff4d5b04
++         streams `java.io` — neste processo, por trás de um socket, ou uma fixture num teste.
+
+@ 0 1 0 0c1872d2e639dffc14f9418c2d3781f4
++         padrão é a transmissão, e é morto, e não aguardado, quando a ligação termina.
+
+@ 0 2 0 004d771ab1673b610bdc07f00b422e8a
++         sua quebra de linha final, de modo que uma fixture que escreve num pipe só precisa
++         de fazer flush depois de cada linha.
+
+@ 0 1 0 0b4eeeb0416165c91075655a2835671b
++   entry .Error   uma falha numa troca ACP, ou uma que o agente informou, pelo seu motivo JSON-RPC
+
+@ 0 1 0 0a131f049790c6b41d59c3a5f87e1f47
++         Os pedidos da ligação lançam um, por meio da `Tactic[Acp.Error]` no âmbito, para uma
+
+@ 0 1 0 1938f74a63b6011c0d6ee695dc14b544
++         responde ao pedido do agente com uma resposta de erro que carrega o código do motivo e
+
+@ 0 1 0 12d62293b31206d91dd0eb822370fde9
++         Construir um precisa de `Diagnostics` no âmbito, como cada erro do fulminate.
+
+@ 0 1 0 109473cbed25a96502981088b618da5a
++     entry #response   a mensagem enviada numa resposta de erro: os detalhes, ou a descrição do motivo
+
+@ 0 1 0 029836b952d3d16f04cbb85ad5668f48
++   entry .Registry   onde os handlers de um cliente são registados, emprestado ao primeiro bloco de `connect`
+
+@ 0 3 0 11af349fc4648a5e034c9920700c3f66
++         O alvo dos combinadores de registo: `Acp.connect` cria um, empresta-o ao bloco de
++         registo como parâmetro de contexto e consome-o quando o bloco retorna, de modo que o
++         registo depois de a troca começar é impossível por construção. O seu construtor é
+
+@ 0 1 0 192e06e16768801802a0f4f945b548e4
++         regista handlers recebe-o como `using Acp.Registry^`.
+
+@ 0 2 0 1091e7b046d3cfd9057f0d2c28990ec0
++         parâmetro do combinador, onde um handler que se fecha sobre o registo é rejeitado.
++         Registe por meio dos combinadores, não dos slots.
+
+@ 0 1 0 0a633c5b334fce1600c0c0e032cb4d33
++     entry .Slot   a caixa em que um handler registado é guardado
+
+@ 0 3 0 08cc648321262cf0163bad154d63e8ab
++           Um valor de função de contexto adapta-se a qualquer tipo esperado que não seja uma
++           função de contexto a ser aplicado, então um handler não pode ocupar diretamente um
++           slot `Optional` ou `AnyRef`: `Slot[handler](value)` guarda-o intacto, e o serviço o
+
+@ 0 1 0 0fc10f5c65fcf1911bd0c995c10762cf
++         Uma solicitação bloqueia quem a chamou até que a resposta do agente chegue, mas nunca
+
+@ 0 2 0 1905261641582b591746232ee8dd0f0f
++         Cada pedido lança `Acp.Error`, por meio da `Tactic[Acp.Error]` no âmbito, para uma
++         resposta de erro. Por baixo, a ligação é o `JsonRpc` do obligatory, com `#Origin` sendo a
+
+@ 0 1 0 1619077aaee56c751fa78f262c05e4de
++     entry #Origin   a outra ponta da ligação: `Acp.Agent`
+
+@ 0 1 0 0d8e70ec2c17b22f161ecbbe20eb1519
++         próprios métodos da ligação fazem.
+
+@ 0 1 0 0dcd2ab299a020620293fd6129825984
++         Como em `#lifecycle`, prefira os próprios métodos da ligação.
+
+@ 0 1 0 06daf654d600e8180139635e8387ebe0
++         modela. Um pedido enviado assim tem a sua resposta roteada para lugar nenhum, então
+
+@ 0 1 0 044ca3e884fa44740358914d9d5946ed
++         `Acp.connect` chama-o antes de emprestar a ligação, então um cliente não o chama. Lança
+
+@ 0 1 0 1883983a6ef22b1e03e3a387004f0d97
++         protocolo diferente de `Acp.version`, e regista a resposta do agente para
+
+@ 0 1 0 15bba786d36a598a1f596d0cbb9d721d
++         Para um agente que respondeu a um pedido com `Acp.Error.Reason.AuthRequired`: o id é
+
+@ 0 2 0 17cede1b0641aae61dfafdea22b957c9
++     entry #newSession   abre uma sessão num diretório de trabalho, com servidores MCP opcionais
++         `newSession(cwd, mcpServers)` devolve um `NewSessionResult`, cujo `sessionId` cada chamada
+
+@ 0 1 0 1945c2e5ac0125cd0acacc5a6a7523f1
++         handler registado com `Acp.updated`, incluindo os `UserMessageChunk`s — antes que isto
+
+@ 0 2 0 0c993f61307fd5211c00cf0d15c72e44
++         Uma notificação, não um pedido: o resultado do turno é o `#prompt` em andamento,
++         que o agente precisa de concluir com `StopReason.Cancelled`. As solicitações de permissão
+
+@ 0 1 0 1c19a437e62f0c0a025a66c66fe19a04
++           dele para construir uma ligação própria; `Acp.Connection` envolve-o.
+
+@ 0 1 0 12c7670304d3e7890299c8516993b650
++         isso devolve `Unit`) e `session/set_mode`, cada um um método com esse nome, que recebe os
+
+@ 0 1 0 1e989c17e0fc1ac40f9972607c7bd7cb
++         `Acp.Connection` envolvem-no.
+
+@ 0 1 0 15c2a515bc15ba0f0f3b40df914f568e
++   entry .Client   a interface inteira do cliente, como o agente a chama: métodos de sessão, de sistema de ficheiros e de terminal
+
+@ 0 1 0 029be3aadf45ae620289d27f3a72b922
++         `Acp.connect` constrói implementa-a, com um despachante JSON-RPC gerado por parte, de
+
+@ 0 1 0 0ca41cd3a9bf340c123eaa724d076ce6
++         `session/request_permission`, uma solicitação na qual o agente fica bloqueado.
+
+@ 0 2 0 039c4051a6446d7115feb2c1fbc5ae42
++         registados com `Acp.updated` e `Acp.permission`.
++     entry .Fs   o trait de transmissão das solicitações de sistema de ficheiros do agente: `fs/read_text_file` e `fs/write_text_file`
+
+@ 0 3 0 0997ade496a9cba91274636e87272f00
++         registados com `Acp.readFile` e `Acp.writeFile`, e responde `MethodNotFound` para uma
++         que não foi registada.
++     entry .Terminal   o trait de transmissão das solicitações de terminal do agente: `terminal/create`, `output`, `wait_for_exit`, `kill`, `release`
+
+@ 0 2 0 1f86d5c2db6eb73f0fdd0419d4f4bf0a
++         `Acp.Terminals` registado com `Acp.terminals`, e responde `MethodNotFound` se nenhum
++         foi registado.

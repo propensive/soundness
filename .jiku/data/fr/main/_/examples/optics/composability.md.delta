@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 3 0 13a897fb3f83882d10c8f99872d7e849
++ Une lentille ne sait rien de JSON, et JSON rien des lentilles, mais un document analysé se met à
++ jour avec le chemin et l'affectation qui mettent à jour une case class. Le seul import nécessaire
++ est la permission d'atteindre l'intérieur d'un document par nom.
+
+% 0 1 0 15a3e10b6543ef710cb936675067c7f7

@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 8 0 0b9204f4827a51480c8ce4f88f0f56b5
++ entry .n   `n"…"` 插值器：名称字面量，在代码编译时对照作用域内的平面检查
++     `n"main"` 是一个 `Name`，其平面是作用域内所有带 `Nominative` given 且其规则被该字面量满足的平面的交集，因此一个字面量可以用在要求其中任何一个平面的地方；如果作用域内没有平面接受它，则是编译错误：_the name `.` is not a valid identifier in any namespace in scope_，其后是该名称在每个平面中所违反的规则。在期望类型为 `Name[Tag]` 时，违反 `Tag` 某条规则的字面量无法符合该类型，因为 `Tag` 不在它被判定为有效的那些平面之中。
+
+@ 0 23 0 1d3d4d19160870a61fc9a3bdede26579
++     entry .verify   `Name.verify[literal, plane]`：在代码编译时对照一个平面检查的字面量
++         一个 `inline` 方法，以字面量字符串类型接收名称，以类型接收平面，要么展开为转换为 `Name[plane]` 的字面量，要么以规则自己的措辞使编译失败：_the name 0day is not valid because it must not start with 0_。
++         `n"…"` 插值器是书写受检字面量的常用方式；`verify` 则用于手头已有平面、不想要 `n"…"` 对作用域内每个平面所做推断的代码。
++     entry .encodable   名称编码为它本身的文本
++         任意 `Name[plane]` 的 `Encodable in Text` given：恒等映射，因此名称的序列化结果与其文本完全相同。
++     entry .inspectable   名称检视为 `n"…"`，可与它本身的文本区分开
++         任意 `Name[Any]` 子类型的 `Inspectable` given。
++         `Name` 是 `Text`，因此若没有自己的实例，它会落到 `Text` 的实例上，渲染为 `t"…"`，经过验证的名称就会与未经检查的文本无法区分；这个实例渲染为 `n"puck"`，其中的字符像文本字面量那样转义。
++         它是为 `Name[Any]` 的每个子类型而不是为某一个平面编写的，因为类型类的 `Self` 是不变的，`Name[Linux]` 的实例不能涵盖 `Name[Linux & Posix]`。
++     entry .decodable   `text.as[Name[plane]]`：通过 `Decodable` 类型类进行的经验证解码
++         一个 `inline` given，对任何在作用域内有 `Nominative` given 的 `plane` 都可用，它通过 `Name[plane](text)` 解码文本。
++         它需要作用域内有一个 `Tactic[Name.Error]`，以文本不满足的第一条规则抛出，因此任何通过 `Decodable` 解码其字段的格式——JSON 文档、命令行参数、路径元素——都可以直接读取 `Name[plane]`，并在边界处拒绝无效的名称。

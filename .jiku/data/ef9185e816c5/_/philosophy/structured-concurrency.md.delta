@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 1 0 1fc4b70d8bccf48b087a2919f8a64ea5
++ reaches the code that awaits it rather than vanishing unnoticed, and
+
+@ 0 3 0 188cb463243081ce09486aee45da5758
++ being attempted. A task's failure is delivered, with its type, to the code that awaits
++ it. If that ends the scope's body, the scope settles the tasks still running before it
++ returns, so nothing is left working on behalf of a computation that has already failed.
+
+@ 0 1 0 1d9ded0d9be9c4751be10a60f6e1b161

@@ -1,0 +1,58 @@
+jiku 2 language
+
+@ 0 6 0 0e2d0338413ecc681a6ecde38b6f0f24
++ entry .txt   `txt"…"` 插值器：将折行的源码行合并为一行的 `Text`
++     与 `t"…"` 相同，但会规范化跨多行源码书写的字面量中的空白：每段连续空白（包括单个换行及其后的缩进）都变为一个空格，空行——两个换行——变为单个 `\n`，因此为源码读者而折行的段落会为输出的读者展开，空行则分隔段落。
+
+@ 0 2 0 1d4a75facd04359911baa100a2b5c9e2
++     代入值与 `t"…"` 中一样通过 `Showable` 渲染，并与文本的其余部分一起规范化。
+
+@ 0 2 0 15c577c6a5fd7c4905bcf6be36a32d14
++ entry .utf16   将 `Data` 解码为 UTF-16 文本，遵循字节顺序标记
++     `bytes.utf16`：没有标记时，字节按大端读取。
+
+@ 0 4 0 1c1ffdcb7ef9ea1a0c349024f2a802ab
++ entry .pascal   以 Pascal 命名法拼合的单词：每个首字母大写，无分隔符
++     元素为 `Char` 的文本类型所组成的任何 `Traversable` 上的扩展方法：`List(t"one", t"two").pascal` 是 `t"OneTwo"`。
++     每个单词先转为小写再首字母大写，因此 `List(t"ONE", t"two").pascal` 也是 `t"OneTwo"`。
+
+@ 0 2 0 1dbfa2c0f3f6c16018eda046c6c63d56
++ entry .punycode   国际化域名的 ASCII（Punycode）形式
++     `t"www.äpfel.com".punycode` 是 `t"www.xn--pfel-koa.com"`，通过 `java.net.IDN` 得到。
+
+@ 0 6 0 1e70b99a2d1ef4cf0fa7c48cdbd51675
++ entry .proximity   在作用域中的 `Proximity` 度量下两个 `Text` 之间的距离
++     在 `proximities.levenshteinProximity`（以及 `caseSensitivity.caseSensitive`）下，`t"Hello world".proximity(t"Hello orld")` 为 `1`：结果类型是该度量的 `Operand`——对 Levenshtein 和前缀度量是 `Int`，对 Jaro、Jaro–Winkler 和归一化 Levenshtein 是 `Double`。
++     `Proximity` 和 `CaseSensitivity` 都必须按名称导入。
+
+@ 0 5 0 1cdce734ddd4e7bf172cdec9597dee3e
++       `Proximity by operand` 只有一个方法 `#distance(left, right)`，其结果类型为 `#Operand`：对编辑次数或匹配字符数的计数是 `Int`，对归一化得分是 `Double`。
++       没有默认值：度量需从 `proximities` 包中按名称导入，而且每种度量都要参考作用域中的 `CaseSensitivity` 来判断两个字符是否相同，因此它也需要导入。
+
+@ 0 23 0 0f658887098539e00508808fb6b39924
++       Levenshtein 距离和前缀距离是 `Int`，零表示相同；Jaro、Jaro–Winkler 和归一化 Levenshtein 度量是 `Double`。
++       Jaro 和 Jaro–Winkler 是*相似度*（一表示相同），而归一化 Levenshtein 是*距离*（零表示相同）；`fuzzy` 选取值最小的分支，因此它期望的是距离。
++   entry .levenshteinProximity   Levenshtein 编辑距离：单字符的插入、删除和替换
++       `t"kitten".proximity(t"sitting")` 为 `3`。
++       文本与空文本之间的距离就是该文本的长度。
++       它是真正的度量空间距离（`Triangulable = true`），因此 `Lexicon` 建立在它之上。
++       它用两行整数计算，因此内存与较短文本的长度呈线性关系。
++   entry .normalizedLevenshteinProximity   Levenshtein 距离除以较长文本的长度，取值在 `0.0` 到 `1.0` 之间
++       相同文本为 `0.0`，毫无共同之处的文本为 `1.0`，两个空文本为 `0.0`。
++       `fuzzy` 通常与这一度量一起使用，因为其上的阈值不依赖于文本的长度。
++   entry .jaroProximity   Jaro 相似度：窗口内的匹配字符数，减去换位
++       相同文本为 `1.0`，在彼此较长长度一半的范围内没有共同字符的文本为 `0.0`。
++       它是相似度，而不是距离。
++   entry .jaroWinklerProximity   针对最多四个字符的公共前缀加以提升的 Jaro 相似度
++       即 Jaro 值，加上公共前缀长度（上限为四）的十分之一乘以 Jaro 值距 `1.0` 的差额；它偏向开头相同的文本，拼写错误往往如此。
++   entry .prefixProximity   两个文本公共前缀的长度
++       `t"interview".proximity(t"internal")` 为 `5`。
++       数字越大表示*越*相似；它是 `jaroWinklerProximity` 的构件，而不是供 `fuzzy` 使用的距离。
+
+@ 0 3 0 1d65287266df1ebc05c70198068bbe05
++     细化必须如图所示加上括号，否则花括号会被解析为 given 的主体。
++     反转通过该类型的 `Builder` 逐元素构建结果，因此带样式的文本仍保持样式。
+
+@ 0 3 0 121340b2cc18548c0c13880318cdb123
++       解码时在重新大写之前将 `_` 视为单词边界，与蛇形命名 given 相同。
++   entry .pascalCaseIdentifiable   `VeryLoud` ↔ `VeryLoud`：声明时的分支名称

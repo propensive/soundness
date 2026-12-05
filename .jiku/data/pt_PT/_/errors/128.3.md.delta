@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0e69b9b7f19aecb611db957181653ded
++ row  `↯/s.128.3.1`  `NotSchema`  O elemento do documento não é `schema` no espaço de nomes do XML Schema.  `[↯/s.128.3.1] the XML Schema could not be read because the document element is root, not an XML Schema`  Passe o próprio documento de schema, com o seu prefixo `xs:`, `xsd:` ou predefinido vinculado a `http://www.w3.org/2001/XMLSchema`.
+
+@ 0 1 0 036999891243b61b187ab821d5851d51
++ row  `↯/s.128.3.3`  `MissingAttribute`  Falta a uma declaração um atributo que ela precisa de ter, como o `name` de um elemento global.  `[↯/s.128.3.3] the XML Schema could not be read because the element has no name attribute`  Acrescente o atributo.

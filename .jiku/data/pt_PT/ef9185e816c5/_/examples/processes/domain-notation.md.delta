@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0cc21cf25a3a3ee21ae57767b537aac3
++ Os comandos são unidos com `|`, como num shell, e o resultado é um valor: um pipeline que é
++ executado e lido exatamente como um único comando. Cada estágio continua a ser um literal

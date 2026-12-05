@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 5 0 11f8270e670b5c6f18dd5b6660e05103
++ Ten dokument definiuje kanoniczne znaczenia nazwanych metod fabrycznych i inicjalizujących,
++ używanych spójnie w całym kodzie. *Dlaczego* nazwy dobiera się tak, a nie inaczej – metody
++ tworzące frazy, parametry typów o długości słowa i unikalność w całej przestrzeni nazw –
++ wyjaśniają [nazewnictwo](../philosophy/naming.md) i
++ [elegancka proza](../philosophy/elegant-prose.md).
+
+@ 0 4 0 0504fbde58f2047d073321fdc9f8280c
++ Używana tylko jako metoda instancji, która zawęża typ do postaci `X of Y`
++ sparametryzowanej fantomowo. Ciało jest zawsze rzutowaniem (`asInstanceOf`), a typ
++ zwracany to dosłownie `this.type of topic`. Metody te są prywatne w swoich pakietach.

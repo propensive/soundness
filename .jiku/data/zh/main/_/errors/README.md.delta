@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 4 0 16e83e05cb8b73f31f1d57ded2f05bf4
++ 渲染后的前缀以 `↯/s.m.n.v` 的形式出现在编译输出中，如果编译器的 `-color` 设置开启，则带有颜色。
++ 在源代码中，这些编号是 `fulminate.Error` 和 `halt` 的前几个实参：`Error(118, 1, reason.number)`。

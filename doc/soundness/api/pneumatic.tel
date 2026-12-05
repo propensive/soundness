@@ -199,7 +199,7 @@ entry .Compressor   the marker type every compression format extends
     `Deflate`, `Gzip`, `Zlib`, `Brotli`, `Xz`, `Lzma2` and `Lzw` are each a `sealed trait
     extends Compressor`, with no instances: a format is named only as a type argument, as in
     `compress[Gzip]`, and the bound `format <: Compressor` on the verbs keeps an unrelated type
-    out of that position. The format's behaviour lives entirely in its `Compression` given.
+    out of that position. The format's behavior lives entirely in its `Compression` given.
 
 entry .compress   `value.compress[Format]`: compresses a value, a chain of chunks or a stream
   detail

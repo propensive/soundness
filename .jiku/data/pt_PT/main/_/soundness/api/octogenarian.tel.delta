@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 1 0 10b2b7e83e99d1f21ba3d0d0668805f8
++     - `gitBackends.soundnessGit` é `Native`, o backend que lê e escreve ele mesmo os ficheiros
+
+@ 0 5 0 0df50d425fa282741706756e41641153
++     processo) e `soundnessSsh` (o cliente SSH nativo, sem nenhum binário `ssh`).
++     `gitBackends.soundnessGit` toma os que forem importados ao lado dele, e fala o protocolo de
++     transmissão, versão 2, sobre cada um; um `Native(List(SmartHttp(), SshCommand()))` os
++     nomeia ele mesmo. O backend de linha de comando não precisa de nada disso: o `git` traz
++     os seus próprios transportes.
+
+% 0 3 0 0a15f28413a4e51116901d4bae247066
+
+@ 0 6 0 08f7339b9a1c444c03ff9a5b99abb2d7
++   entry .soundnessGit   o backend nativo: lê e escreve ele mesmo os ficheiros do repositório, sem binário `git`
++       `Native` com cada `Transport` dado no âmbito onde ele é invocado. Sem nenhum, alcança
++       repositórios no mesmo sistema de ficheiros pelo caminho, e lança
++       `Git.Error(Unsupported(the transport for <url>))` para qualquer outra URL; um programa que
++       faz fetch de um remoto ou push para ele por HTTP ou SSH importa
++       `gitTransports.smartHttp`, `sshCommand` ou `soundnessSsh` ao lado dele.
+
+@ 0 9 0 06355c9ead71927a1e6a7f7347f9973a
++       - **Configuração**: o ficheiro do sistema (`/etc/gitconfig`, ou no Windows
++         `%PROGRAMDATA%\Git\config` e o `etc\gitconfig` da instalação do git no `PATH`), os ficheiros
++         XDG e `~/.gitconfig`, o `config` do repositório e, quando `extensions.worktreeconfig` está
++         definido, `config.worktree`, na ordem do git, com os ficheiros de `include.path` inseridos. A
++         identidade de quem faz o commit vem de `user.name` e `user.email`, e `core.logallrefupdates`
++         decide se os reflogs são escritos. Quando `core.fileMode` é false, o bit de execução de um
++         ficheiro de trabalho é ignorado, e quando `core.symlinks` é false, um link é extraído como um
++         ficheiro contendo o seu destino, como o git faz no Windows. Um caminho que o git escreveu
++         como `C:/…` é o caminho com raiz na unidade que ele nomeia.
+
+@ 0 1 0 02390602dd27340e1dbaea23b86a72ab
++       `Native` com os transportes dados no âmbito, e sem nenhum alcança apenas repositórios
+
+@ 0 9 0 168cccc0d7ba001402d6ed07cb35d745
++       Cria `objects/`, `refs/heads/`, `refs/tags/`, `info/` e o restante, escreve o `HEAD` como uma
++       ref simbólica para o branch (`main` se nenhum for nomeado), um `config` com
++       `core.repositoryformatversion`, `core.filemode`, `core.bare` e, para um repositório que não é
++       bare, `core.logallrefupdates`, e o ficheiro `description`. Como o git faz, ele testa o sistema
++       de ficheiros: `core.filemode` é false onde um bit de execução não permanece como foi definido,
++       e `core.symlinks = false` é adicionado onde um link simbólico não pode ser criado. Um
++       repositório bare é criado no próprio destino; caso contrário, no seu `.git`. Os ficheiros já
++       presentes são mantidos, de modo que reinicializar é inofensivo. `Git.init` é a porta de
++       entrada.
+
+@ 0 1 0 1fa2434760e90d4414561a9bd4bf967c
++       `gitBackends.soundnessGit` toma cada `Transport` dado onde ele é invocado.

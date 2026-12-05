@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 3 0 115d5f7333596e1a17fc2d4572f8ea38
++ - O Soundness é compilado com o Proscala 1.2.0, e a documentação em inglês em `main` é mantida em `doc/`, como ficheiros comuns, como a árvore viva do repositório Jiku. ([#2559](https://github.com/propensive/soundness/pull/2559))
++ - O significado de cada código bolt do Soundness é registado como `bolt.tel` ao lado das [páginas de erros](../errors/modules.md), e cada módulo, erro e variante tem um nome pelo qual um código pode ser escrito em forma longa. ([#2558](https://github.com/propensive/soundness/pull/2558))
++ - A documentação é traduzida para polaco e chinês. ([#2552](https://github.com/propensive/soundness/pull/2552))
+
+@ 0 2 0 06cc854d03b0aa590d2f184c816c5925
++ - `contingency.pacify` transforma um throwable estrangeiro num [erro](../soundness/modules/errors.md) `Disturbance`. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - `Sorting` mantém os elementos numa ordem conhecida e busca-os em tempo logarítmico, `intersect` e `except` funcionam em `List`, `Sequence` e `Chain` como operações de multiconjunto, e `Map.build` obtém a sua política de chaves das novas classes de tipos `Hashable` e `Equatable`. ([#2553](https://github.com/propensive/soundness/pull/2553))
+
+@ 0 1 0 0064f274b1b37f78086506d5926aa758
++ - Ctrl-C interrompe a invocação de um [daemon](../soundness/modules/daemons.md) mesmo quando ele não está a ler o seu teclado. ([#2559](https://github.com/propensive/soundness/pull/2559))
+
+@ 0 1 0 17f878a3d2ef1f40001e540cb83d0011
++ - Um documento [TEL](../soundness/modules/tel.md) expõe a sua árvore por meio de `document`, `blocks` e `transform`, e três falhas na reescrita de um documento após um átomo de código-fonte foram corrigidas. ([#2553](https://github.com/propensive/soundness/pull/2553))
+
+@ 0 1 0 1c925380595b190b1443b9c454628ad4
++ - Perguntas sobre ancestralidade e merge base no git são respondidas a partir apenas do histórico que dois commits não partilham. ([#2559](https://github.com/propensive/soundness/pull/2559))

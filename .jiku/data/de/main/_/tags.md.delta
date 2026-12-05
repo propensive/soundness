@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 48 0 11110e254fe9489716c26065b919b953
++ abacist: zusammengesetzte-einheiten gemischte-basis zeitzerlegung größen
++ acyclicity: graph dag gerichteter-graph poset graphviz dot teilgraph
++ adversaria: annotationen metadaten reflexion reflexion-zur-kompilierzeit
++ ambience: umgebungsvariable systemeigenschaften konfiguration xdg verzeichnisse umgebung
++ anamnesis: datenbank entität persistenz speicherung datenzugriff
++ anthology: scala-compiler kompilierung programmatischer-compiler diagnosen
++ anticipation: integration typklassen-brücken abstrakte-typklassen modulübergreifend
++ aperture: öffnen erzeugen bereichsgebundene-ressource handle capability berechtigung modus
++ apoplexy: openapi swagger api-spezifikation rest schema
++ archimedes: mathml gleichungen mathematische-notation darstellung
++ austronesian: pojo java-interop serialisierung classloader-isolation
++ aviation: zeit datum kalender zeitzone iso8601 rfc1123 feiertage schaltsekunden tzdb
++ baroque: komplexe-zahlen mathematik imaginär algebra
++ beneficence: build-plugin veröffentlichung artefakte verteilung
++ bitumen: tar archiv pax tarball unix-berechtigungen
++ breviloquence: cbor binäres-json concise-binary serialisierung
++ burdock: bootstrap installer selbstinstallation
++ cacophony: audio klang aiff wav wiedergabe aufnahme stereo wellenform
++ caduceus: e-mail smtp mime absender anhang umschlag
++ caesura: csv tsv dsv tabellenkalkulation tabelle getrennte-werte
++ camouflage: cache lru-cache memoisierung
++ capricious: zufall rng wahrscheinlichkeit gauß gamma verteilung stichprobe seed
++ cardinality: verfeinerungstypen zahlenbereich begrenzte-zahlen bereiche
++ cartouche: beschriftungsplatzierung captions hindernisse anordnung kollisionsvermeidung diagrammbeschriftungen
++ cataclysm: css stylesheet selektoren keyframes media-queries schriften typsicheres-css
++ charisma: chemie periodensystem chemische-gleichung molekül summenformel
++ chaparral: acme https tls zertifikat letsencrypt erneuerung sni rfc8555 automatisch
++ chatelaine: webauthn passkey fido2 authentifizierung passwortlos sicherheitsschlüssel attestierung
++ chiaroscuro: diff vergleich kontrast ähnlichkeit test-zusicherungen zerlegung
++ clavichord: tastatur tastendruck tasten modifikatoren eingabe
++ coaxial: socket tcp udp multicast dns netzwerk domain-socket bindbar verbindung
++ concordance: collections verkettung anhängbar voranstellbar verbinden
++ contextual: string-interpolation interpolator typsichere-interpolation eigene-interpolatoren
++ contingency: fehlerbehandlung exceptions taktiken wiederherstellung validierung effekte
++ corpuscular: prüfsumme crc32 crc64 adler32 nicht-kryptografischer-hash integrität
++ cosmopolite: i18n internationalisierung locale sprache polyglot l10n
++ degustation: tasty api-oberfläche api-atome inspektion bibliotheksidentität
++ delicious: semantische-diagnosen compilerfehler erklärungen diagnosen
++ dendrology: baumdiagramm dag-diagramm ascii-baum visualisierung baumdarstellung
++ denominative: ordinalzahl indizierung nullbasiert einsbasiert intervall
++ digression: stacktrace codepoint fqcn introspektion debugging
++ dissonance: diff myers-diff text-diff bearbeitungsabstand änderungserkennung
++ distillate: decoder encoder typklasse umwandlung extraktion
++ diuretic: java-interop adapter legacy-java kompatibilität java-typen
++ embarcadero: docker container container-laufzeit
++ enigmatic: kryptografie aes rsa hmac verschlüsselung signieren pem public-key
++ escapade: ansi-escape terminal-gestaltung farben textstil hyperlink ribbon teletype
++ escritoire: tabelle tabellierung raster rahmenzeichen terminal-tabellen spaltenausrichtung

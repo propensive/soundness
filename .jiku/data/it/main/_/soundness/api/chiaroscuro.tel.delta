@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 12 0 0ece5d4de682cacc0c62ef9f263b2c8f
++     Tre typeclass fanno il lavoro. `Decomposable` trasforma un valore in una `Decomposition`
++     (una foglia `Primitive`, un `Product` di campi con nome, una `Sequence` di elementi o una
++     `Sum` che avvolge la sua variante) ed è derivata per qualsiasi case class, enum, collezione
++     od opzionale, con ogni foglia rimanente resa tramite `Inspectable`, così un fallimento mostra
++     esattamente ciò che mostra `.inspect`. `Contrastable` trasforma due valori in una
++     `Juxtaposition` (`Same`, `Different`, con una differenza opzionale come `+2`, oppure una
++     `Collation` di figli etichettati) ed è derivata allo stesso modo, con fondamenta scritte a
++     mano per i numeri (che riportano la differenza con segno), gli insiemi (che riportano ciò che
++     ha solo ciascun lato), le eccezioni e il testo. Le sequenze vengono allineate tramite il diff
++     di dissonance, così un inserimento appare come un inserimento anziché come la differenza di
++     tutti gli elementi successivi, e un elemento modificato come una sola sostituzione scomposta
++     fino al campo che è cambiato. `Similarity` è la nozione intercambiabile di «abbastanza simili
++     da essere accoppiati» per questo affinamento.
+
+@ 0 8 0 1226e545a26d62cd1203f2ebcd43de44
++       La typeclass dietro `contrast`. Il suo given `.derived` si risolve in quest'ordine: un
++       `Contrastable.Foundation` per il tipo (le istanze scritte a mano per numeri, insiemi,
++       eccezioni, testo e `Decomposition` stessa); una derivazione di case class, che giustappone
++       campo per campo in una `Collation` etichettata dal nome del campo; una derivazione di enum,
++       che giustappone le scomposizioni delle due varianti; e altrimenti la giustapposizione delle
++       `Decomposition` dei due valori, che è ciò che usano collezioni, opzionali e strutture
++       annidate. Un tipo che ha solo uno `Showable` ricade su `Foundation.showable`: `Same` quando
++       sono uguali, altrimenti `Different` dei due testi mostrati.
+
+@ 0 8 0 0d6926fe48be78260fbe883a740b51c2
++   entry .comparison   allinea due array di scomposizioni con un diff, come una `Collation` di righe etichettate
++       Ogni riga è etichettata dai suoi indici: `3` per un elemento allo stesso indice su
++       entrambi i lati, `³╱₂` (apice a sinistra, pedice a destra) quando gli indici differiscono,
++       ` ╱₂` per un inserimento, `³╱ ` per una cancellazione. Un elemento sostituito viene
++       giustapposto ricorsivamente, così un record con un solo campo modificato appare come la
++       differenza di quel campo. Il diff è `rdiff` di dissonance con una finestra di dieci.
++   entry #juxtaposition   la giustapposizione di due valori del tipo
++   entry #contramap   un `Contrastable` per un altro tipo, ottenuto associandolo a questo
+
+@ 0 1 0 1090e05e1c783e2310ca8dd21a28db27
++ entry .Juxtaposition   il risultato del confronto di due valori: uguali, diversi, o una collazione di differenze etichettate
+
+@ 0 7 0 029bfbf7e442e8d0040664b58579ed9d
++       `Same(value)` è un unico testo per entrambi i lati; `Different(left, right, difference)` ha
++       il testo atteso, il testo osservato e un riassunto opzionale della differenza (`+2`,
++       `-{1}╱+{4}`); `Collation(typeName, comparison, left, right)` è una lista etichettata di
++       giustapposizioni figlie (nomi di campo per un prodotto, etichette di indice per una
++       sequenza, una per carattere per il testo) con i testi interi dei due lati. Una collazione i
++       cui figli sono tutti singoli caratteri è un confronto di testo, che il renderer del
++       terminale mostra come due righe a bande anziché come una tabella.
+
+@ 0 1 0 094c77b5d5128ad218b084528229c514
++ entry .JuxtapositionPalette   i colori che usa una giustapposizione resa, in sRGB
+
+@ 0 6 0 1e751faa6216a8131348f57022f8c3fe
++   entry #Form   la forma del colore: `Srgb`
++   entry #unaccented   le linee, i margini e il bordo di una tabella
++   entry #informative   i valori che sono uguali su entrambi i lati
++   entry #subdued   il testo attenuato
++   entry #positive   il lato atteso
++   entry #negative   il lato osservato

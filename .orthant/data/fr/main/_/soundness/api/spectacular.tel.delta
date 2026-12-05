@@ -1,5 +1,0 @@
-orthant 2 language
-
-@ 1 2 0 11750956771fd79c178f5917392d5dc3
-+   entry .populatedList   rend une `List` dont on sait qu'elle est peuplée, comme l'est un littéral, comme le fait `.list`
-+   entry .populatedSet   rend un `Set` dont on sait qu'il est peuplé comme le fait `.set`

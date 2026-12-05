@@ -237,13 +237,13 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
   entry #selectDynamic   `xml.child`: every child element with the name, as a `Fragment`
       Dynamic navigation, gated by an erased `Xml is Dynamical` — `import
       dynamicAccess.dynamicXml`, or a `dynamically[Xml]:` block — and the `Xml.Scope` in
-      scope. `xml.book` selects every child element labelled `book` of every element node in
+      scope. `xml.book` selects every child element labeled `book` of every element node in
       the fragment, in document order; XML tags are not unique, so the result is a `Fragment`
       of zero or more. A prefixed name (`` xml.`a:x` ``) whose prefix is bound, by the
       `Scope` given or by the parent element's own bindings, selects by resolved name,
       whatever prefix the child uses; an unbound prefix matches the raw label.
   entry #applyDynamic   `xml.child(ordinal)`: one child element with the name, defaulting to the first
-      `xml.book()` is the first child element labelled `book` and `xml.book(Sec)` the second,
+      `xml.book()` is the first child element labeled `book` and `xml.book(Sec)` the second,
       each as a one-node `Fragment`, or an empty `Fragment` when there is no such child.
       Gated as `#selectDynamic` is, so the steps chain: `data.b().c().as[Int]`.
 
@@ -342,7 +342,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
     detail
         `Xml.Text(t"hello")` is a text node; its `Topic` is `"#text"`. Entities are resolved
         on the way in (`&amp;` is the character `&` in `text`) and re-escaped on the way out;
-        a carriage return is written as `&#xD;` so line-ending normalisation cannot rewrite
+        a carriage return is written as `&#xD;` so line-ending normalization cannot rewrite
         it. Text and `String` values convert to an `Xml.Text` implicitly in a typed tag's
         children (`.text`, `.string`).
     entry #text   the characters, with entities resolved
@@ -366,7 +366,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
         be `xml` in any case, which is reserved for the declaration.
     entry #target   the instruction's target
     entry #data   the instruction's data, or empty text for `<?target?>`
-  entry .Doctype   a `<!DOCTYPE …>` declaration, which serialises back verbatim
+  entry .Doctype   a `<!DOCTYPE …>` declaration, which serializes back verbatim
     detail
         The parser keeps the declaration's text; it has no DTD internal subset support, so a
         declaration with one is not parsed.
@@ -569,7 +569,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
   entry .loadableData   `data.load[Xml]` or `path.load[Xml]`: a document from a byte source, parsed as it arrives
       As `.loadable`, from bytes: a file, a classpath resource or an HTTP body loads with no
       `Charset`, and positions count bytes.
-  entry .streamable   a `Document[Xml]` streams as `Text`, serialised on a fiber
+  entry .streamable   a `Document[Xml]` streams as `Text`, serialized on a fiber
       The `Streamable by Text over Credit` given, built on the pull form of `.emit`: needs a
       `Monitor` and a `Probate`, so it is used under `supervise`. `document.read[Text]`
       renders the whole document, header and all, under the `Xml.Formatting` in scope.
@@ -610,7 +610,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       the node's own source escaped into a literal: `xml"<message>hello</message>"`, which is
       distinguishable from the `Text` holding the same markup and from honeycomb's
       `html"…"`.
-  entry .Formatting   how a tree is serialised: the indent unit, if any, and whether a newline ends it
+  entry .Formatting   how a tree is serialized: the indent unit, if any, and whether a newline ends it
     detail
         `indent` is the whitespace emitted per nesting level when indenting element-only
         content, or `Unset` to keep everything on one line; `trailingNewline` appends a final
@@ -622,16 +622,16 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
     entry .default   compact: no indent, no trailing newline
     entry #indent   the indent unit, or `Unset` for single-line output
     entry #trailingNewline   whether a newline ends the output
-  entry .emit   serialises a `Document[Xml]` in blocks: pulled through an iterator, or pushed to a function
-      Two forms. `Xml.emit(document)` serialises on a fiber and hands out the text through
+  entry .emit   serializes a `Document[Xml]` in blocks: pulled through an iterator, or pushed to a function
+      Two forms. `Xml.emit(document)` serializes on a fiber and hands out the text through
       an `Iterator[Text]`, so a large document is written to a socket or file before it is
       fully rendered; it needs an `Xml.Formatting`, a `Monitor` and a `Probate`, so it runs
       under `supervise`. `Xml.emit[medium](document, deliver)` is the push form: it
-      serialises on the caller's thread and hands each block to `deliver` as it fills, with
+      serializes on the caller's thread and hands each block to `deliver` as it fills, with
       no fiber and no thread handoff per block — the right shape for writing to a file, a
       socket or an `OutputStream`. The medium is chosen by the type argument through an
       `Xml.Emitter`: `emit[Text]` delivers text blocks, and `emit[Data]` delivers UTF-8
-      bytes escaped and encoded straight from the serialiser, with no intermediate `Text`.
+      bytes escaped and encoded straight from the serializer, with no intermediate `Text`.
       Both take an `Xml.Formatting`, and the push form a `Buffering` for the block size.
 
       ```scala fuel
@@ -642,11 +642,11 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       supervise:
         Xml.emit(document).each(chunk => out.write(chunk))
       ```
-  entry .lend   serialises a document to UTF-8 and lends each filled block, copying nothing
+  entry .lend   serializes a document to UTF-8 and lends each filled block, copying nothing
       The borrowing form of the push `emit`: the consumer sees the writer's own buffer as a
       `Region[Data]` with a branded interval proving every index in range, valid only for
       the duration of the call — the discipline of `Stream.lend`. A consumer which must keep
-      the bytes materialises them itself; `emit[Data]` is that consumer for the common
+      the bytes materializes them itself; `emit[Data]` is that consumer for the common
       case. Needs an `Xml.Formatting` and a `Buffering`.
 
       ```scala fuel
@@ -658,15 +658,15 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
   entry .Emitter   how the push form of `emit` reaches its consumer: as text blocks or as UTF-8 bytes
     detail
         A typeclass over the medium: `Emitter[Text]` writes through a `Producer[Text]`, and
-        `Emitter[Data]` through the byte-level UTF-8 writer behind `lend`, materialising each
+        `Emitter[Data]` through the byte-level UTF-8 writer behind `lend`, materializing each
         block. Both givens are in the companion, so `emit[Text]` and `emit[Data]` need no
         import.
     entry .text   the text medium: blocks of `Text`
-    entry .data   the byte medium: blocks of UTF-8 `Data`, encoded directly from the serialiser
+    entry .data   the byte medium: blocks of UTF-8 `Data`, encoded directly from the serializer
     entry #emit   writes a document under a formatting, handing each block to a function
   entry .Out   the output an `Xml.Printable` writes into: five leaf operations, one per kind of markup
     detail
-        An exclusive, stateful capability which the serialiser and generated printers write
+        An exclusive, stateful capability which the serializer and generated printers write
         through, so one traversal serves text output (`show`, the pull `emit`) and byte
         output (`lend`, `emit[Data]`) alike. Its implementations are internal; a hand-written
         `Xml.Printable` calls these methods, or the helpers on `Xml.Printable` such as
@@ -680,7 +680,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
   entry .header   the default header, `<?xml version="1.0"?>`, for a document read without one
   entry .name   the format's name, `XML`, as a `Format`
   entry .Topic   the companion's own topic, `"xml"`, as a `Tag.Container`
-      `object Xml` is itself a `Tag.Container` labelled `xml` admitting `head` and `body`,
+      `object Xml` is itself a `Tag.Container` labeled `xml` admitting `head` and `body`,
       which is how the typed tags' machinery reaches a root; this is not the `Topic` of an
       `Xml` value, which is the instance member.
   entry .Transport   the companion's own admissible children as a container: `"head" | "body"`
@@ -908,7 +908,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       An `Optional` attribute field is simply absent when `Unset`. The annotation is reached
       as `@attribute` through the umbrella's type alias `soundness.attribute` (a term named
       `attribute` would clash with galilei's and tarantula's), as `@Xml.attribute`, or as
-      `@xylophone.attribute`. The direct and staged parsers honour it too.
+      `@xylophone.attribute`. The direct and staged parsers honor it too.
 
       ```scala
       import soundness.*
@@ -965,7 +965,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
         A mixin on a `Decodable in Xml` or `Encodable in Xml`: a repeatable field — a
         collection, a `Map`, or an `Optional` on the encoding side — is written as all the
         child elements sharing the field's name, one per item, and read from all of them in
-        document order (they need not be contiguous). The product derivation recognises the
+        document order (they need not be contiguous). The product derivation recognizes the
         mixin and hands a synthetic `Fragment` of the matching children to the decoder. A
         codec without the mixin reads the first matching child only.
     entry #repeatable   `true` unless overridden
@@ -1013,10 +1013,10 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
   entry .optionalEncodable   writes an `Optional[T]` field: no element at all when `Unset`
       `Unset` encodes to an empty `Fragment`, which the repeatable-aware product encoder
       flattens to no child element (or no attribute); a present value encodes as the single
-      relabelled child a mandatory field would produce.
+      relabeled child a mandatory field would produce.
   entry .mapEncodable   writes a `Map[K, V]` as one child per entry, each holding a `<key>` and a `<value>`
       Keys and values are any XML-encodable type, so a key need not be a valid element
-      name. Each entry element is relabelled with the field's name by the product encoder.
+      name. Each entry element is relabeled with the field's name by the product encoder.
 
       ```scala
       import soundness.*
@@ -1041,7 +1041,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
         `given Shape is Discriminable in Xml = Xml.DiscriminantAttribute[Shape](t"kind")`
         makes the derived codec write a `kind="Circle"` attribute on the element and read
         the variant from it, in place of the default label-as-variant scheme
-        (`.xmlDiscriminable`). The staged parser recognises it too, through the staging
+        (`.xmlDiscriminable`). The staged parser recognizes it too, through the staging
         compiler in `xylophone.staged`.
     entry #attribute   the attribute's name
     entry #discriminate   the attribute's value on an element, or `Unset`
@@ -1063,9 +1063,9 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
     entry .disjunction   derives a sum decoder
   entry .EncodableDerivation   the Wisteria derivation of `Encodable in Xml`: a product is an element with a child per field
     detail
-        The mirror of `.DecodableDerivation`. A product encodes to an element labelled with
-        the type's short name, each field a child element labelled with the field's wire
-        name (relabelling whatever its own encoder produced), an `@attribute` field an
+        The mirror of `.DecodableDerivation`. A product encodes to an element labeled with
+        the type's short name, each field a child element labeled with the field's wire
+        name (relabeling whatever its own encoder produced), an `@attribute` field an
         attribute, a repeatable field flattened to repeated children, and an `@xmlns` or
         `Xml.Namespaced` type's elements placed in its namespace with the declaration on the
         root. A sum encodes its variant and relabels the element to the variant's name, so
@@ -1110,10 +1110,10 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
     detail
         A nominal `Xml.Parsing`. Once a type has an `Xml.Parsable` in scope,
         `source.read[T in Xml]` (through `Xml1#aggregableParsed`) drives it over the input
-        through an `Xml.Reader` and never materialises an `Xml` tree, for the values it
+        through an `Xml.Reader` and never materializes an `Xml` tree, for the values it
         reads directly; field types with only a `Decodable in Xml` are bridged through
-        `fromDecodable`, which materialises one element. There is no blanket given, so no
-        read changes behaviour until a type opts in:
+        `fromDecodable`, which materializes one element. There is no blanket given, so no
+        read changes behavior until a type opts in:
 
         ```scala
         import soundness.*
@@ -1144,10 +1144,10 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
     entry .apply   a parser from a function over the reader
         `Xml.Parsable[T](reader => …)`: the function is called with the element opened and
         must consume it, as `Xml.Parsing#parse` must.
-    entry .fromDecodable   the bridge from the tree world: materialises one element and decodes it
+    entry .fromDecodable   the bridge from the tree world: materializes one element and decodes it
         The one-line escape hatch when a custom decoder must beat a derived direct parser.
         A repeatable decoder (a custom collection) keeps its gathering semantics: each
-        occurrence is materialised separately and decoded together as a synthetic
+        occurrence is materialized separately and decoded together as a synthetic
         `Fragment`. Absence and attribute reads delegate to the decoder over the same
         sentinel inputs the tree derivation would hand it.
     entry .derived   a Wisteria-derived direct parser for a case class or sealed type, wrapped as nominal
@@ -1201,7 +1201,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       the tree primitives exactly: a missing or wrong-shaped element and an unparseable
       value raise `Xml.Error` (not abort) and continue with a zero sentinel, so accrual
       under `validate[Xml.Focus]` behaves identically on both paths. `Int`, `Long`,
-      `Double` and `Boolean` are parsed from the bytes without materialising a `Text`.
+      `Double` and `Boolean` are parsed from the bytes without materializing a `Text`.
   entry .longParsable   the direct `Long` parser, as `.intParsable`
   entry .shortParsable   the direct `Short` parser, as `.intParsable`
   entry .byteParsable   the direct `Byte` parser, as `.intParsable`
@@ -1240,7 +1240,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
     detail
         The direct-printing counterpart of `Encodable in Xml`. `write(value, out)` writes the
         value as its own element and `write(value, label, out)` as a field's element,
-        labelled, into an `Xml.Out`. It is reached through `in[Text over Xml]` and
+        labeled, into an `Xml.Out`. It is reached through `in[Text over Xml]` and
         `in[Data over Xml]` (`Xml1#encodableOverPrinted`) wherever the formatting is compact;
         indented formatting still renders through the tree. Its surface is explicit
         instances, `Inlinable.printable[T]`, `derives Xml.Direct` and `import codecs.direct`.
@@ -1282,7 +1282,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
         Relabels the element where it is nested, as the derivation relabels it.
     entry .declared   the `Printable` of a type which `derives Xml.Direct`
     entry .Direct   the base of generated printers, receiving the writer as a neutral carrier
-      entry #write   writes through `writeCarrier`, as the value's own element or as a labelled field
+      entry #write   writes through `writeCarrier`, as the value's own element or as a labeled field
     entry .writeAscii   writes ASCII markup from a generated printer
         The helpers generated printers call (`.writeAscii`, `.writeName`, `.writeLeaf`,
         `.absent`, `.nodes`, `.some`, `.writeNodes`, `.writeField`): the writer travels as an
@@ -1291,7 +1291,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
     entry .writeName   writes a name from a generated printer
     entry .writeLeaf   writes a leaf element: the label around the escaped text
     entry .absent   whether an `Optional` value is absent, and so writes no element
-    entry .nodes   the nodes a field encoded through its `Encodable` contributes, relabelled and flattened
+    entry .nodes   the nodes a field encoded through its `Encodable` contributes, relabeled and flattened
     entry .some   whether a field contributed any nodes
     entry .writeNodes   writes a field's nodes compactly
     entry .writeField   calls a nominal `Printable` in a field position of a generated printer
@@ -1371,7 +1371,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
     entry #double   the content as a `Double`, as `#int`
     entry #boolean   the content as a `Boolean`, as `#int`
     entry #skipElement   skips the element's whole subtree, validating every close tag, building nothing
-    entry #element   materialises the element as an `Xml` tree, for a type with only a `Decodable in Xml`
+    entry #element   materializes the element as an `Xml` tree, for a type with only a `Decodable in Xml`
     entry #fault   raises an `Xml.Error` with a reason through the read-site tactic and continues
 
 entry .Xml1   the layer of `Xml`'s companion holding the direct-parsing read path and the strict-mode failures
@@ -1403,7 +1403,7 @@ entry .Xml1   the layer of `Xml`'s companion holding the direct-parsing read pat
   entry #aggregableStrictFailureText   the `Text` form of `#aggregableStrictFailure`
   entry #encodableOverStrictFailure   the compile error half of `codecs.strict` for a type with no direct printer
 
-entry .Xml2   the layer of `Xml`'s companion holding the tree-materialising read path and `in[Text over Xml]`
+entry .Xml2   the layer of `Xml`'s companion holding the tree-materializing read path and `in[Text over Xml]`
   hidden
   detail
       Not for direct use: `object Xml` extends it through `Xml1`, so `Xml` inherits these

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 06378680ac74f49c12b20605220f08dd
++ # Um ficheiro numa worktree é um ficheiro
+
+@ 0 1 0 09932c9de8a0208c0db623d6b67b683c
++ `overwrite` de qualquer outro ficheiro, sob as concessões com que a worktree foi aberta, e esse
+
+@ 0 2 0 148c1c71822803e705a911575fcab0b2
++ [Fazer um commit](../../soundness/modules/git.md#making-a-commit) descreve o commit, e
++ [Sistema de ficheiros](../../soundness/modules/filesystem.md) as operações sobre o ficheiro.

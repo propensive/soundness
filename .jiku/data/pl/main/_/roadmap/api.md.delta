@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 1271446a3be1eef513f612eeffb0b5e2
++ Przewidywalność jest właściwością bezpieczeństwa. Programista – lub agent – który poznał jeden
++ zakątek Soundness, powinien umieć trafnie odgadnąć następny: podobne operacje dzielą jedno API,
++ zmienność wyraża się w parametrach, a nie w nazwach, a nazwy są uczciwe. Jeśli dwie deklaracje
++ mają tę samą nazwę, są tym samym; jeśli różnią się nazwą, różnią się znaczeniem. Eksportowana
++ powierzchnia, która łamie te reguły, obciąża każdego użytkownika przy każdym wyszukiwaniu, a
++ najbardziej obciąża agentów, bo agenci agresywnie uogólniają na podstawie wzorców.

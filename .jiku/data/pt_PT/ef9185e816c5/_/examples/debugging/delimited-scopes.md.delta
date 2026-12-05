@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 163728eb04252d1b0eef498524e1818c
++ `session` inicia um programa sob o agente de depuração, liga-se a ele e empresta a ligação a um
+
+@ 0 1 0 0c4e99b341a196f6163cb0cd98e0710a
++ O exemplo é compilado, e não é executado, já que inicia outro processo. [Abrir uma
+
+@ 0 1 0 08f3a9676aacbfe40d65fb64b0a9598e
++ encerramento, e [âmbitos delimitados](../../philosophy/delimited-scopes.md) o padrão.

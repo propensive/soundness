@@ -1,0 +1,278 @@
+jiku 2 language
+
+@ 0 1 0 1c55fa726222937117351b5e8e07ae2b
++     impressora, um jogo — seja encontrado sem que ninguém precise de saber o seu endereço. Ela
+
+@ 0 1 0 06c14f61f8279ae00569dced1d64d9f0
++     calculam os seus nomes DNS-SD quando construídos, sob validação; um registo
+
+@ 0 1 0 1a8f1142c7c6393e0276aacf4eaa1803
++     delega ao `Discovery.Backend` em âmbito. O único backend fornecido é `Mdns.Responder`, o
+
+@ 0 1 0 0cf77c338bf6bf49043f46288cef3b4d
++     ou com o `Monitor` sob o qual se executa, cujo cancelamento desfaz o bloco. Ambos precisam de um
+
+@ 0 1 0 147299675293f6720d6ff617efc57a84
++     `Discovery.Activity is Loggable` em âmbito, além do backend. O backend é uma cláusula
+
+@ 0 1 0 1e421662ad1d7f6d0e7265ba56de637d
++     barramento ouvem uns aos outros e nada mais, de modo que o protocolo é executado de forma
+
+@ 0 1 0 15346d017f3e1ad711ec3f5098c56ec1
++     `discoveryBackends` funde-se com o do próprio guarda-chuva; `import soundness.*` não traz
+
+@ 0 1 0 1b3860b5dbc989df07f7cedd380a2661
++ entry .Discovery   o vocabulário do DNS-SD: serviços, instâncias, registos TXT e a costura do backend
+
+@ 0 1 0 0654e90ca67cf83d138e3ef2cc0f3283
++       fornecedor nomeado dele; um registo `Txt` é o que uma instância diz sobre si mesma; uma
+
+@ 0 1 0 0e031d0ee1f40f7f17639f7e9338b916
++       Cada nome é calculado quando o seu valor é construído, sob validação, de modo que um nome
+
+@ 0 1 0 012328e2fdc0b2b00b8fc51fc72d9cd2
++       transmissão, e cada uso posterior do nome é total.
+
+@ 0 2 0 0cdbeb3211d2960e072bada3880ff61d
++   entry .local   o domínio `local`, `dns"local"`, sob o qual fica cada nome mDNS
++   entry .Service   um tipo de serviço, como `_fury._tcp`: um nome registado e um transporte
+
+@ 0 1 0 1fa2156382d037280e2ed896dbb65a7d
++         Um tipo de serviço é um nome registado de até quinze caracteres (RFC 6763 §7), sem o
+
+@ 0 1 0 04ae009b5ed40eed1d7d6a7eb380fff7
++         listada sob cada subtipo do seu serviço.
+
+@ 0 1 0 1233e2cfa452c126136a6634dbd430a6
++     entry .enumeration   o nome de metaconsulta sob o qual cada tipo de serviço no enlace é listado
+
+@ 0 1 0 16b8554ebb1291a40d5bca398189debb
++         O inverso de `#dnsName`. O nome precisa de ter exatamente três rótulos, o último `local`,
+
+@ 0 2 0 125497b5810f80a90a64dbf0fe016f22
++     entry .showable   renderiza um tipo de serviço na sua forma registada, `_fury._tcp`
++     entry #name   o nome de serviço registado, sem o seu sublinhado inicial
+
+@ 0 1 0 00dbb8171af440e0177fb6e34c15706f
++   entry .Instance   um fornecedor nomeado de um serviço: um rótulo UTF-8 sob o tipo de serviço
+
+@ 0 1 0 136f617b9531bb4a0402918dff63e8bd
++         `Instance.apply` ou lida de volta a partir do alvo de um registo PTR com
+
+@ 0 1 0 12269131aaa6daf51812b51524c2b101
++         precisa de ser analisado como um `Service`; um nome sem rótulos, ou cujo pai não é um tipo
+
+@ 0 1 0 08de9730c05072d212b976f1d07403e4
++   entry .Txt   o registo TXT de uma instância: pares `key=value`, lidos sem distinção de maiúsculas, vencendo a primeira ocorrência
+
+@ 0 2 0 078b1ef8f95a117b1ba0ba82aaeaac46
++         Um registo TXT é uma lista de entradas, cada uma uma chave com um valor opcional (RFC
++         6763 §6). As chaves são ASCII imprimível sem `=`, e cada string `key=value` precisa de
+
+@ 0 1 0 0e8f89893bacaa190092e2542a196484
++         ter em conta maiúsculas e minúsculas do ASCII, como o §6.4 diz que um recetor deve
+
+@ 0 2 0 141644156ebf42fe0e5ae89b4b360376
++     entry .empty   o registo TXT sem entradas, que a transmissão carrega como uma única string vazia
++     entry .apply   um registo TXT validado a partir de pares `key -> value`, sendo o valor um `Optional[Text]`
+
+@ 0 1 0 021668bef76c41bd1618ddb71d91957c
++         carácter não imprimível, ou cuja string `key=value` exceda 255 bytes de UTF-8, lança o
+
+@ 0 1 0 131ff50a7d4720fc0c5d689a26c95193
++     entry .parse   um registo TXT a partir das strings de um registo recebido
+
+@ 0 2 0 1d0f1f8d0feb798e1e839c0ae937dcaf
++         que representa um registo vazio é ignorada. Nada é validado.
++     entry .showable   renderiza o registo como as suas strings, cada uma entre aspas duplas, separadas por espaços
+
+@ 0 1 0 1ec11f61fc906f9f0f8df4a564c8518c
++         `txt(key)` encontra a primeira entrada cuja chave corresponde sem ter em conta
+
+@ 0 1 0 151ae3a3b50d47aa043d1f25acc7db1f
++         ambas `Unset`; `#has` distingue-as.
+
+@ 0 2 0 0965106d625592a012518902e49059a2
++     entry #strings   as strings de transmissão do registo: uma por entrada, ou uma única string vazia se não houver nenhuma
++   entry .Description   o que uma instância anuncia: o seu nome, porta, registo TXT, host, prioridade e peso
+
+@ 0 3 0 0e96c10700e877951dedd0927606e66e
++         seu registo `Txt` e, opcionalmente, o nome de host sob o qual os seus registos de
++         endereço são publicados — por omissão, o próprio nome deste host — e a `priority` e o
++         `weight` do registo SRV, para um serviço com várias instâncias.
+
+@ 0 4 0 07149967007808661e6d754bfe5f16a1
++     entry #txt   o registo TXT a publicar; `Txt.empty` por omissão
++     entry #host   o nome de host sob o qual publicar os registos de endereço, ou `Unset` para o deste host
++     entry #priority   a prioridade do registo SRV, `0` por omissão
++     entry #weight   o peso do registo SRV, `0` por omissão
+
+@ 0 3 0 151c4841b66c656206fa8f391ecc83d9
++         (tipada conforme o transporte do serviço), o seu registo `Txt` e os endereços IPv4 e
++         IPv6 do host. `#endpoints` emparelha cada endereço com a porta, pronto para se ligar
++         a cada um à vez.
+
+@ 0 3 0 162b90290fdaa8111d62d58fbd036b27
++     entry #host   o nome DNS do host que serve a instância, a partir do seu registo SRV
++     entry #port   a porta, a partir do registo SRV
++     entry #txt   o registo TXT da instância
+
+@ 0 1 0 1302b37f9634ee2019e3f01a9218717a
++         `Found(instance)` é uma instância que aparece — o seu registo PTR chegando ao cache —
+
+@ 0 1 0 0b0057fcc4e8297d12e95e28bcef0343
++         registos. Uma mudança nos detalhes de uma instância (a sua porta ou o seu registo
+
+@ 0 1 0 0268eb9f8e586b88074cc2483e33c711
++   entry .Activity   o que um backend relata enquanto trabalha, registado pelo `Loggable` de cada empréstimo
+
+@ 0 1 0 029b3c2f2c7067e80bc9a108200935b0
++         `Yielded(name)` no nível `fine` e `Conflicted(name)` enquanto um nome está a ser
+
+@ 0 1 0 06934e670218d836148d6c0b81b8d04e
++     entry .silent   um `Loggable` que descarta toda a atividade, para o trabalho em segundo plano de um backend
+
+@ 0 2 0 12b03d625d46260e069dec7ab8804122
++         início e, num `finally`, a paragem correspondente. Cada início recebe o `Monitor^` sob o
++         qual o backend executa as suas tarefas em segundo plano (de modo que cancelar o monitor as
+
+@ 0 1 0 155e554e07fb43790557304fdb4d83dc
++         `Socket.Backend` em âmbito.
+
+@ 0 2 0 1f309ff4f562934c175a947f0b35bd3c
++     entry #advertise   reivindica um nome para a instância e anuncia-o, produzindo o `Advertising` em andamento
++         Sonda o nome, renomeia em caso de conflito e anuncia; o `Advertising` devolvido lê a
+
+@ 0 1 0 06df0aa394e3497a0c6c8f1e330f6bcd
++         `InvalidTxt` se o registo TXT não puder ser codificado, e `Unavailable` se o transporte
+
+@ 0 1 0 0fb85dc1f27dd3d418f728df0dc1d394
++     entry #withdraw   encerra um anúncio: envia a sua despedida e liberta o empréstimo do backend
+
+@ 0 1 0 1673c7b49e8669191b3fa42e156b1ff1
++         O trait que o `advertise` de um backend devolve e o seu `withdraw` recebe de volta,
+
+@ 0 1 0 17be3f745cd62bd302a652d9ff9c25fe
++         renomear: `Elsinore` pode tornar-se `Elsinore (2)` durante o bloco. O handle é um valor
+
+@ 0 1 0 0ab83aeb01418d190b7202281ca8804e
++         row  `InvalidTxt(key)`  4  _the TXT entry `key` is not valid_  a sua chave está vazia, contém `=` ou um carácter não imprimível, ou a entrada excede 255 bytes
+
+@ 0 1 0 185d8dca4e083dfc0a1eb2bc48a21fea
++       `Discovery.Error` para um rótulo ou registo TXT inválido, um nome que não pode ser
+
+@ 0 1 0 0dfaa6ef6ec889151d1d7db8ade9f014
++       empréstimos aninham-se: uma procura pode ser executada dentro de um anúncio.
+
+@ 0 1 0 00c511eb3f906f4215bd76ead169e861
++       de um `Discovery.Activity is Loggable`. A procura regista
+
+@ 0 1 0 12081e44122263b5010a204f73f40689
++ entry .resolve   `instance.resolve(timeout)`: o host, a porta, o registo TXT e os endereços da instância
+
+@ 0 3 0 1366c1b2540af97c00db6ab78554bdbd
++       contém os registos SRV e TXT da instância e os registos de endereço do seu host, a
++       resolução é imediata; caso contrário, esses registos são consultados e a chamada espera
++       até ao tempo limite pela sua chegada. O tempo limite é qualquer valor `Abstractable across
+
+@ 0 1 0 0d80e108f21272f00589bce368134a58
++       Lança `Discovery.Error` com o motivo `Timeout` se os registos não chegarem a tempo,
+
+@ 0 1 0 10314e6c81c7114417883774f89d1cf9
++       Loggable` — e regista `Discovery.Activity.Resolved` em caso de sucesso.
+
+@ 0 1 0 1849a4283fbdfdb90defd78e784d2798
++       O backend que anuncia, procura e resolve é o given `Discovery.Backend` em âmbito.
+
+@ 0 1 0 0f947394bc7f527713641f51ee668fa2
++   entry .mdnsSockets   o responder mDNS sobre os sockets multicast do `Socket.Backend` em âmbito
+
+@ 0 3 0 19be69015353761e05b4d90a6456e237
++       que estejam em âmbito como um `Every`. Ele entra em `224.0.0.251:5353` e
++       `[ff02::fb]:5353` em cada interface que esteja ativa, suporte multicast e tenha um
++       endereço da família do grupo, com reutilização de endereço e porta, de modo que funciona ao
+
+@ 0 1 0 12b7b9821359826303f022968920daa9
++       é executado de forma idêntica sobre a rede e sobre um barramento, e é assim que ele é testado
+
+@ 0 1 0 102131e39f7b2aec0d6540b27d7f8f8d
++   entry .port   a porta mDNS, `udp"mdns"` (5353), a origem e o destino de cada mensagem
+
+@ 0 1 0 1b161ca658ba12f81341805dd17bc291
++         `#addresses` deste host (o que dizem os seus próprios registos de endereço), envia uma
+
+@ 0 2 0 0a038e120655b40f1c8951e7f66e6491
++         `Mdns.Transport.sockets(backend, options)` entra no grupo IPv4 em cada interface
++         adequada com endereço IPv4 e no grupo IPv6 em cada uma com endereço IPv6 — o grupo IPv6
+
+@ 0 1 0 18451690b3559ee7181d53b47dcd8948
++     entry .Bus   um enlace em memória: cada membro recebe o que qualquer um envia, inclusive ele mesmo
+
+@ 0 1 0 132cca0ff3fee56c1df4e6720d37ff85
++           de host e endereços; o `send` de um membro é entregue à fila de cada membro, inclusive
+
+@ 0 2 0 1109606d02f7fe79037077f29b1ff586
++     entry #host   o nome deste host, como os seus registos de endereço o publicam
++     entry #addresses   os endereços deste host, que os seus registos A e AAAA carregam
+
+@ 0 1 0 0627ee42eae1dbd0124157902028573e
++   entry .Cache   os registos ouvidos no enlace, por nome, tipo e dados, respeitando os seus TTLs
+
+@ 0 4 0 0e16d59d5a6d25180a33d1534601227f
++         registo (nome, tipo e dados) e mantida nos nanossegundos monotónicos de
++         `System.nanoTime`. Ela aplica o §10 da RFC 6762: um registo ouvido de novo é renovado;
++         uma despedida (TTL 0) caduca um segundo depois; um registo com o bit de cache-flush
++         aposenta os outros registos do seu nome e tipo com mais de um segundo de idade. O que
+
+@ 0 2 0 12be51d0ff9462500d01c32ba71ec7c1
++     entry .Entry   o que o cache guarda para um registo: quando chegou e quando caduca
++       entry #record   o registo
+
+@ 0 1 0 10bab0cff2e2eaad14ce2651e4d7325f
++     entry .Transition   o que a absorção ou a varredura mudou: `Added`, `Refreshed` ou `Removed`, cada um com o seu registo
+
+@ 0 2 0 1f129a1d41dd3e101c8520981559046a
++           `Added(record)` é um registo que não era guardado antes, `Refreshed(record)` um
++           ouvido de novo, e `Removed(record)` um que `#sweep` encontrou caducado. Um registo PTR
+
+@ 0 5 0 195e1069a10b7ee61e1c5ac30b63c336
++       entry #record   o registo a que a transição diz respeito
++     entry #absorb   recebe registos num dado instante, relatando o que foi acrescentado ou renovado
++     entry #sweep   descarta cada registo caducado até ao instante dado, relatando cada um como `Removed`
++     entry #lookup   os registos não expirados de um nome e tipo no instante dado
++     entry #knownAnswers   os registos de um nome e tipo com mais da metade do TTL restante, com o TTL que resta
+
+@ 0 3 0 150301541154970109f9537906f07f45
++         não precisem de responder de novo.
++     entry #earliestExpiry   quando caduca o primeiro registo de um nome e tipo, ou `Unset` se não houver nenhum
++     entry #size   quantos registos o cache guarda
+
+@ 0 2 0 0d07d6099082454c0a9a2508d1baa459
++         os registos que propõe com os do outro, e aquele cujos registos são
++         lexicograficamente menores cede. Um registo é classificado por classe, depois por
+
+@ 0 1 0 0672cea39d49325900993beb93156fc5
++         classificado abaixo do que o estende. Dois conjuntos de registos são ordenados e
+
+@ 0 2 0 14573579130aca670b04c0306d8ece89
++     entry .compare   compara dois registos, ou duas listas de registos propostos, como `Comparison`
++   entry .Responder   o responder mDNS: um por programa, servindo cada empréstimo por meio de um único transporte
+
+@ 0 1 0 0ea0993afcd9e4b408db7feb9c9c7b71
++         receção e o varredor do cache são executados como tarefas sob o `Monitor` que o empréstimo
+
+@ 0 1 0 0e777b057cf3234c132fa552ed7e6943
++         120 ms para registos partilhados, respostas com vencimento simultâneo agregadas
+
+@ 0 1 0 0b3d2e54f898dfa515ada990bb3469be
++         cada subtipo), os registos SRV e TXT e os registos de endereço do host; os três
+
+@ 0 1 0 10c26d6a86cf823b0efee23f28fb8271
++     entry #withdraw   envia a despedida de um anúncio e liberta o empréstimo
+
+@ 0 2 0 0ba3dd871b6bb0bb01f3db43e2d00765
++     entry #dismiss   para o laço de nova consulta e o relay de uma procura, e liberta o empréstimo
++     entry #resolve   resolve uma instância a partir do cache, ou consulta os seus registos e espera até ao tempo limite
+
+@ 0 1 0 03494d1170b890df1623770534126746
++         `Discovery.Error` de motivo `Unavailable`, com este erro como o seu diagnóstico.

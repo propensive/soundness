@@ -1,0 +1,745 @@
+jiku 2 language
+
+@ 0 1 0 1aa73d125483b83b066bb392ea503896
++ info   imagens de contentor OCI e artefactos Wasm como valores, e um cliente gRPC tipado para o containerd
+
+@ 0 6 0 025b2a253d5fa69f0f43a051e84cd709
++     _Embarcadero_ cobre as duas metades da execução de software em contentores. A primeira é a
++     **imagem**: uma pilha de camadas de sistema de ficheiros e uma configuração, cada peça
++     endereçada pelo digest dos seus bytes, no formato que a Open Container Initiative (OCI)
++     padroniza e que Docker, containerd, podman e qualquer registry entendem. A segunda é o **daemon**:
++     o containerd, o runtime por baixo de Docker e Kubernetes, controlado por gRPC num socket
++     local para registar contentores, executar tarefas dentro deles e gerir imagens e
+
+@ 0 2 0 0c8e4c921257114b1ed322b9d05deb5c
++     comprimido com gzip e com hash calculado duas vezes, uma sem compressão para o seu `diffId` e
++     outra como armazenado para o seu `digest`) e de uma `Oci.Image.Config` cuja
+
+@ 0 1 0 1c3fec4e1532b0961e4d134f3e2b724b
++     um `Oci.Image.Handle` para o âmbito de um bloco: o seu `index`, o seu `manifest`, a sua `config` e
+
+@ 0 6 0 1371b656dd656e66112d8e1e5532fb1d
++     Um cliente `Containerd` liga-se a um daemon por meio de um `Http2.Endpoint`
++     (normalmente um socket Unix que transporta HTTP/2 em texto claro) dentro de um âmbito
++     `supervise`, vinculado a um namespace do containerd, e cada um dos seus métodos é uma chamada
++     gRPC que troca registos tipados: um `Containerd.Container` é registado com
++     `createContainer`, recebe um sistema de ficheiros raiz de `Containerd.Mount`s e uma tarefa com
++     `createTask`, é iniciado, sinalizado, aguardado e eliminado com os métodos `…Task`, e
+
+@ 0 1 0 1fe4b9ae78693a2a000053f45f10ec1b
++     `Workload` vincula todo esse ciclo de vida a um âmbito,
+
+@ 0 1 0 1d29b1c81056a6d80b2e1a42e42a6bad
++     opcionalmente iniciada, e sempre encerrada, recolhida e eliminada quando o bloco termina. As
+
+@ 0 1 0 12538e665b32c46b1331aa801fc80311
++     protobuf, de modo que fazem a ida e volta com o daemon e podem ser codificadas e descodificadas
+
+@ 0 2 0 0524517bf78f0c710a4c0450d106328e
++       Compila para a JVM, Scala.js e Scala Native, então uma imagem pode ser montada num
++       navegador ou num guest Wasm; recorre ao bitumen para as suas camadas tar, ao pneumatic para o
+
+@ 0 1 0 129a4d37b7d14dff133c5f37752c7627
++       que abrem um *caminho* do sistema de ficheiros como imagem por meio do leitor de tar em disco
+
+@ 0 2 0 1a0a43dee35d41121ced7fd91c7cd002
++     Os registos protobuf do containerd — `Containerd.Container`, `Containerd.Mount`,
++     `Containerd.Timestamp` e os pedidos e respostas dos serviços — estão aninhados em
+
+@ 0 3 0 0add3faeaf86b5ec1ceaccfbd8eaea3d
++     importados dentro dela, de modo que um programa importa apenas o que o seu próprio código usa;
++     os openables (`Oci.Image.dataOpenable`, `Workload.openable`) ficam nos seus companheiros e
++     resolvem-se sem import, enquanto `imagePathOpenable` é um given de nível superior alcançado por
+
+@ 0 1 0 0a4fd32edb6d1283064cd868b4c7c418
++     táticas para `Grpc.Error`, `Http2.Error`, `Async.Error` e `Protobuf.Error`, e regista em log
+
+@ 0 1 0 15f2f2491dac54c81468bff26b052d68
++     como `logging.silentLogging`, precisa de estar no âmbito.
+
+@ 0 1 0 1f07cfb428be67b11651c89326c508fc
++       Um alias de tipo. As duas distinguem-se na transmissão pelo tipo de média do descritor de
+
+@ 0 1 0 10f4c4ea528a8deb12b67827d10fe9a8
++       índice, image layout — é partilhado. `Image#config` e `Image.Handle#config` têm este
+
+@ 0 1 0 19d73c178aaa182904c52d30981d25e9
++         O documento (tipo de média `application/vnd.oci.image.manifest.v1+json`) que amarra uma
+
+@ 0 1 0 066e3867d33211d5150c82e391ddff3f
++         descodificado como JSON por meio do jacinta.
+
+@ 0 2 0 1e9e5efd6f9f7a4501ffef410f674756
++     entry #mediaType   o tipo de média do próprio manifesto, `application/vnd.oci.image.manifest.v1+json`
++     entry #config   o descritor do blob de configuração, cujo tipo de média diz qual forma de `Oci.Config` ele é
+
+@ 0 1 0 17311b39050ef6d61f51ac60d9069bf2
++         detail)` (um documento que não é analisável, ou um blob cujo tamanho discorda do seu
+
+@ 0 1 0 0d38db548cc7e86e1f23b6235a829033
++         Sob `safely`, qualquer falha é `Unset`; `capture[Oci.Error]` guarda o erro para que o seu
+
+@ 0 1 0 1049fb1d4dc106501c7ca8b884d019db
++   entry .Image   uma imagem OCI ou um artefacto Wasm montado em memória: camadas, configuração, manifesto e índice
+
+@ 0 2 0 13eec91cea2b69760229580ebcb5e9dd
++         Uma `Image` é o conteúdo completo, coerente quanto aos digests, de uma imagem OCI: as suas
++         `#layers`, o documento `#config` e os seus `#configBytes` renderizados, o `#manifest` que
+
+@ 0 1 0 16677ed355995fe80428706a17d05b91
++         tamanhos estão certos por construção, e `#archive` renderiza-a como o tar de image-layout
+
+@ 0 2 0 1c1c499b1555ae4809bbb50e77f53141
++         partir de camadas de sistema de ficheiros e de uma `ContainerConfig`, e `.wasm` a partir de
++         um componente Wasm compilado. Ler uma imagem de volta é uma *abertura* com âmbito:
+
+@ 0 1 0 04b84351fe1fc4d7130764e5b0a765d6
++         As peças juntam-se numa ordem fixa, cada uma endereçada pelo digest da anterior:
+
+@ 0 1 0 13c53a5d0ce821331888dfdc2acbaa90
++         escreve o arquivo em disco, o envia a um registry ou o importa num daemon.
+
+@ 0 1 0 095efbeb0e11eabc1f98dc98c81cb1b5
++     entry .apply   monta uma imagem a partir de camadas de sistema de ficheiros e de uma configuração de runtime opcional
+
+@ 0 4 0 001cdb02e52fd4d306a74711d1fb29b7
++         (`architecture` tem `amd64` por omissão e `os`, `linux`; `rootfs` são os `diffId`s das
++         camadas, em ordem; `config` é a `ContainerConfig`, se houver), renderiza-a como JSON
++         compacto para o seu blob de configuração, cria o descritor dela com o tipo de média
++         `application/vnd.oci.image.config.v1+json`, encapsula o descritor e os das camadas num
+
+@ 0 1 0 1a322d8405ba57400f1be29f1e7874bd
++         `Index` de uma só entrada. Nada é lançado: cada digest é calculado a partir de bytes que
+
+@ 0 4 0 0055836b345e5c17155a8756a56bc45c
++         que o seu `diffId` e o seu `digest` coincidem. O blob de configuração é uma `WasmConfig` (tipo
++         de média `application/vnd.wasm.config.v0+json`) cuja `architecture` é `wasm` e cujo `os`
++         nomeia a geração do WASI (`wasip2` por omissão), com `layerDigests` nomeando o blob do
++         componente e `component` registando os `exports`, os `imports` e o mundo `target`
+
+@ 0 1 0 0b83e44b73ab23a20b1e94ff4a14189e
++         tipos de média para entregar o componente a um motor Wasm (por meio de um shim como
+
+@ 0 1 0 0e923e6d4f3a2a27182510754ba59327
++         As interfaces normalmente não são escritas à mão, e sim lidas do mundo WIT contra o qual
+
+@ 0 1 0 1bb29c445d32f624010ee905972721f0
++         artefactos que executam sob o wasmtime e o `wasmtime serve`. Os bytes nunca são analisados:
+
+@ 0 1 0 0455c019d4d9f5fd0b3a581fd132a196
++         Um given no companheiro, então resolve-se sem import. Ele fornece um `Image.DataOpenable`
+
+@ 0 2 0 0221c3b33772b3b11f4d3d915a328f4c
++         `Tactic[Truncation.Error]` no âmbito, que ele captura. Abrir um *caminho* do sistema de
++         ficheiros é papel de `imagePathOpenable`, no source set da JVM.
+
+@ 0 1 0 1cf24e7c43af68e615b476dca8318158
++           O blob de configuração de uma imagem de sistema de ficheiros (tipo de média
+
+@ 0 1 0 1f7a276b2773f03117ac82cd5725dfe0
++           `Image.Handle#imageConfig` o lê de volta. Ele regista a `#architecture` e o `#os` de
+
+@ 0 1 0 17a62a4be57d4ecb0168bddd3ca5dc04
++           construção, e o momento `#created` e o `#author`. A sua codificação e descodificação JSON
+
+@ 0 1 0 169f6f00ba362adc17d22dc10cb9ce01
++           tipo de artefacto abriu.
+
+@ 0 1 0 149b84fd547f55c008986362c4492f42
++       entry #os   o sistema operativo visado pela imagem, como `linux`
+
+@ 0 1 0 02001320ada09e6f07d38425f0057d85
++     entry .Handle   a visão com âmbito de um arquivo OCI aberto: o seu índice, manifesto, configuração e blobs
+
+@ 0 1 0 0dbf6fd25753416a0f94751ce44ac164
++           A capability que `data.open[Image]()` ou `path.open[Image]()` fornece durante o seu
+
+@ 0 1 0 16620791c623deeb0fc39aca5e91184b
++           indexadas por nome, de modo que cada consulta depois da primeira é um acesso a mapa; os
+
+@ 0 1 0 0ae118c5972bdf5a1ea1803179a4ea2f
++           caminho dos metadados é barato. Cada método recebe um `Tactic[Oci.Error]` e lança
+
+@ 0 4 0 1c4d9132aa1a1165159baa16facf7a9d
++           transmite em stream os bytes armazenados intactos, `#layer` descomprime-os como stream,
++           e `#verified` reúne-os e confere digest e tamanho contra o descritor. Um leitor que não
++           sabe se tem uma imagem de sistema de ficheiros ou um artefacto Wasm pede `#config`, que
++           despacha pelo tipo de média do descritor de configuração.
+
+@ 0 1 0 16509614284beb5e18c8d867b4f0d73f
++       entry #blob   um blob pelo seu digest `sha256:…`, como um stream dos seus chunks armazenados, sem verificação
+
+@ 0 3 0 0587603782ffa98a1282d9e82ff47747
++       entry #index   o `index.json` de nível superior descodificado, após verificar o marcador `oci-layout`
++           Lê o documento `oci-layout` e exige que o seu `imageLayoutVersion` comece com `1.`; em
++           seguida, descodifica `index.json` como um `Index`. Lança `Oci.Error` com
+
+@ 0 1 0 0df5bd8c8b971e5019a981557ce8f6a3
++           reportado como `DigestMismatch` em vez de descodificado, e depois é descodificado como um
+
+@ 0 1 0 14f31b84943714351e7877f76046e79f
++       entry #imageConfig   a `Image.Config` descodificada de um manifesto, por omissão o primeiro
+
+@ 0 2 0 0a52a55b8e8b64371ebfaf4f4e9105fe
++           manifesto, verificado e descodificado como uma `Image.Config`. Para um artefacto Wasm, o
++           blob é uma `WasmConfig`, e descodificá-lo aqui falha com `InvalidBlob`; use `#config`
+
+@ 0 1 0 113f3431f60783250f62f294afeae098
++       entry #wasmConfig   a `WasmConfig` descodificada de um manifesto, por omissão o primeiro
+
+@ 0 4 0 1070082c83d9ffb40f6f539e073a4d7e
++           manifesto, verificado e descodificado como uma `WasmConfig`.
++       entry #config   o blob de configuração na forma que o seu tipo de média indicar: `Image.Config` ou `WasmConfig`
++           `handle.config` ou `handle.config(manifest)` devolve uma `Oci.Config`, descodificando o
++           blob como `WasmConfig` quando o tipo de média do descritor de configuração é
+
+@ 0 1 0 171f16a1dde6f1c41173d07bce44a082
++           Transmite `#compressed` por um descodificador gzip quando o tipo de média do descritor
+
+@ 0 1 0 173bb60dd26103721c31bb3f0ec55b1b
++           `application/wasm` de um artefacto Wasm volta como os próprios bytes do componente. O
+
+@ 0 2 0 184e67ef9519c412074022038ed6c6f7
++       entry #verified   um blob reunido de forma ansiosa e conferido contra o digest e o tamanho do seu descritor
++           Lê o blob inteiro num `Data`, calcula o seu SHA-256 e compara-o com o `digest` do
+
+@ 0 1 0 175a7ac67f6fd532100365f0738b0aa3
++           compara o seu comprimento com o `size` do descritor, lançando `InvalidBlob` se divergirem.
+
+@ 0 1 0 161839c2f355fa460d733524caebb10f
++           `#wasmConfig` para os documentos que descodificam.
+
+@ 0 1 0 168be9a64ce1c07c0bb195dfac32684a
++           A classe que `Image.dataOpenable` fornece, nomeada em vez de anónima para que o seu tipo
+
+@ 0 1 0 06c3c58128d6f8ad10f3e506d94fee54
++       entry #open   lê os bytes como tar, constrói um `Image.Handle` sobre as suas entradas e executa o bloco
+
+@ 0 2 0 134e40edcd4c7b7303079fd13d5c59ca
++     entry #config   o documento de configuração: uma `Image.Config` para uma imagem de sistema de ficheiros, uma `WasmConfig` para um artefacto Wasm
++         A união `Oci.Config`; `#imageConfig` e `#wasmConfig` estreitam-na sem `match`.
+
+@ 0 4 0 166096e50b8c31ec13a56276c52e9ee8
++     entry #imageConfig   a configuração como `Image.Config`, ou `Unset` para um artefacto Wasm
++     entry #wasmConfig   a configuração como `WasmConfig`, ou `Unset` para uma imagem de sistema de ficheiros
++     entry #blobs   cada blob como um par `(digest, bytes)`: a configuração, cada camada e depois o manifesto
++         O conteúdo que `#archive` escreve sob `blobs/sha256/`, indexado pelo digest canónico
+
+@ 0 1 0 1d6734d6bd1bcd6c15b5ceca1993afbc
++         `index.json` e um ficheiro por entrada de `#blobs`, nomeado pelo seu digest em hex, cada um
+
+@ 0 1 0 1481260a3d3cb40510f5b8babb5ef2bc
++         O documento (tipo de média `application/vnd.oci.image.index.v1+json`) na raiz de um image
+
+@ 0 2 0 09eda0925be38cad0350ff74d9b12bd8
++         um de volta, e `Image.Handle#manifest` toma a sua primeira entrada por omissão. Ele é
++         codificado e descodificado como JSON por meio do jacinta.
+
+@ 0 1 0 040fcd13bedf5f2606a6688cf69db5c5
++     entry #mediaType   o tipo de média do próprio índice, `application/vnd.oci.image.index.v1+json`
+
+@ 0 1 0 1d4343f8f208cb02199f77b9877875c5
++   entry .Layer   uma camada de imagem, com os seus dois digests: `diffId` do conteúdo bruto e `digest` do blob armazenado
+
+@ 0 4 0 113320ae96c08b160d22817d49cd855d
++         `#diffId` é o SHA-256 do conteúdo *sem compressão*, registado em `rootfs.diff_ids` da
++         configuração da imagem; o `#digest` é o SHA-256 do blob *como armazenado*, registado no
++         descritor da camada no manifesto junto com o seu `size`. Para uma camada de sistema de
++         ficheiros os dois diferem, porque o armazenamento comprime o tar com gzip; para uma camada
+
+@ 0 3 0 18c5b1c2db91f2fb153b6a7d9ab3eef1
++         Uma `Layer` não tem construtor público: `.apply` cria uma camada de sistema de ficheiros a
++         partir de um `Tarfile`, e `.blob` cria uma camada de um só blob de qualquer tipo de média.
++         O conteúdo é mantido por nome até ao primeiro uso, e memoizado então.
+
+@ 0 1 0 0cd122dd756085e115cc4612ef1a767d
++     entry .apply   uma camada de sistema de ficheiros a partir de um `Tarfile`, armazenada comprimida com gzip
+
+@ 0 2 0 1202dbfcd7eac1e30e746aeb7ad4d307
++     entry .blob   uma camada cujo conteúdo é um único blob opaco, armazenado literalmente sob o seu próprio tipo de média
++         `Layer.blob(data, mediaType)` é a forma que um Wasm OCI Artifact usa para o seu componente
+
+@ 0 4 0 155fd7303396fd9f1b8c6c23d1f2ef67
++     entry #diffId   `sha256:<hex>` de `#raw`, tal como `rootfs.diff_ids` da configuração da imagem o regista
++     entry #digest   `sha256:<hex>` de `#blob`, tal como o descritor da camada no manifesto o regista
++     entry #descriptor   o `Descriptor` da camada: tipo de média, `#digest` e o tamanho do blob armazenado
++   entry .Descriptor   um descritor de conteúdo OCI: um tipo de média, um digest `sha256:…` e um tamanho, apontando para um blob
+
+@ 0 1 0 172216bc69b2ac4118356141866ef459
++         O ponteiro tipado e endereçado por digest que cada documento OCI usa para nomear um blob:
+
+@ 0 1 0 04822e5c4ff891201400314767c8cd19
++         o seu comprimento em bytes, de modo que um leitor pode buscar o blob e conferir ambos.
+
+@ 0 1 0 02f18e6b3024ebfc03ed1a94c6273c5d
++     entry #mediaType   o tipo de média do blob, como `application/vnd.oci.image.layer.v1.tar+gzip`
+
+@ 0 1 0 177a34f88f4d34a901a2b10836c393b1
++         Um registo em `Image.Config#history`, um por camada ou por mudança vazia, em ordem. Todo
+
+@ 0 1 0 0b2f5ad8675fad591fc7d4a7c65e5255
++         de transmissão, então `created_by` e `empty_layer` mantêm os seus sublinhados.
+
+@ 0 1 0 03d43100dfba5bf31cf68006ec116924
++     entry #empty_layer   `true` quando a entrada não produziu camada de sistema de ficheiros, ou `Unset`
+
+@ 0 1 0 0da8c23ca2c4b3e51428a460a97ec911
++         `Layer#diffId` de cada camada, da mais baixa para cima. `Image.apply` constrói-o a partir
+
+@ 0 1 0 1ba225827653d7a81ec5c5765ee6303b
++   entry .ContainerConfig   os parâmetros de execução de uma imagem: utilizador, ambiente, entrypoint, comando, diretório de trabalho, rótulos
+
+@ 0 1 0 13f6411c860a8e1b0815670640b1d590
++         O membro `config` de uma `Image.Config`: o que um runtime faz com o sistema de ficheiros da
+
+@ 0 1 0 137bd206d16ff5710e9bc5e41d3fa639
++         cada campo é opcional e omitido do JSON quando não definido.
+
+@ 0 1 0 1102e1adc942f45b1959eb9cfe9c4ac7
++     entry #User   o utilizador (e opcionalmente o grupo) com que executar, ou `Unset`
+
+@ 0 2 0 15fe9832cc7cdbc70588c8e5896bcd7b
++     entry #Entrypoint   o executável e os seus argumentos fixos, ou `Unset`
++     entry #Cmd   os argumentos predefinidos, acrescentados ao `Entrypoint` ou executados sozinhos, ou `Unset`
+
+@ 0 2 0 18687dba4ec894b5000ed547ceeb8aa9
++     entry #StopSignal   o sinal que para o contentor, como `SIGTERM`, ou `Unset`
++   entry .WasmConfig   um documento de configuração de artefacto Wasm: a geração do WASI, o digest do blob do componente e as suas interfaces
+
+@ 0 1 0 126f26f298b28fe704cbbdc9c54e289d
++         O blob de configuração de um Wasm OCI Artifact (tipo de média
+
+@ 0 1 0 1db6bfa234c1f5a4161391914efd9f36
++         descreve um componente em vez de um sistema de ficheiros: não há `rootfs`, porque não há
+
+@ 0 1 0 1bff45ab7eb969e602fefc182b1555fb
++         `Image#wasmConfig` e `Image.Handle#wasmConfig` devolvem-no, e ele é um dos ramos de
+
+@ 0 2 0 17d1c2fa3faea4601f7e305bb21db5f6
++     entry #created   quando o artefacto foi construído, como texto RFC 3339, ou `Unset`
++     entry #author   quem construiu o artefacto, ou `Unset`
+
+@ 0 2 0 15022e5061a282401468b78e72b28aae
++     entry #os   a geração do WASI: `wasip1`, `wasip2` (o predefinido) ou `wasip3`
++     entry #layerDigests   os digests das camadas do artefacto: o único blob `application/wasm`
+
+@ 0 1 0 1ef1a0b2eb5decf70181f9f32a4d75f6
++   entry .WasmComponent   o membro `component` da configuração de um artefacto Wasm: as interfaces que exporta e importa, e o seu mundo de destino
+
+@ 0 1 0 1dcc6206536962c51ea0650ade461196
++         O que um Wasm OCI Artifact diz sobre o contrato do Component Model para o qual o seu
+
+@ 0 2 0 14277e17fc5f961009339a5812c361c3
++         artefactos `wasip2`, e é ele que permite a um host decidir, antes de buscar o componente,
++         se consegue atender à carga de trabalho. `Image.wasm` constrói-o a partir dos seus
+
+@ 0 1 0 1d644aa2b7afdd5b1c17e901df6be92a
++ entry .ImageOpenable   o `Openable` que abre um caminho do sistema de ficheiros como um arquivo OCI, somente leitura
+
+@ 0 1 0 02d4aebb2303cea806086629d42ea86b
++       com `Oci.Error` (`WriteUnsupported`). O given `imagePathOpenable` fornece-o, então um
+
+@ 0 1 0 03909291b51478f21dd48c3638857e33
++   entry #open   abre o caminho como tar, constrói um `Image.Handle` sobre as suas entradas e executa o bloco
+
+@ 0 1 0 0aab722d36142ff302335ef23c023bc4
++     âmbito com o import do guarda-chuva. Ele fornece um `ImageOpenable[path]` para qualquer tipo
+
+@ 0 1 0 038f1a982bbeb7390949863b00fa3c29
++ entry .Containerd   um cliente containerd ligado: uma chamada gRPC por método, vinculado a um namespace
+
+@ 0 1 0 19c67c8866c06b5808620cf809e8c117
++       `Containerd(endpoint, namespace)` liga-se a um daemon containerd por um
+
+@ 0 5 0 0f0130d98242c4cf03e0f50089883073
++       transporta HTTP/2 em texto claro — e vincula cada chamada a um namespace do containerd,
++       enviado como o cabeçalho obrigatório `containerd-namespace`. A ligação executa daemons em
++       segundo plano, então o cliente precisa de ser criado dentro de um âmbito `supervise`, e ele
++       retém o seu `#channel`, que guarda o `Monitor` ambiente: um `Containerd` é ele mesmo uma
++       capability, escrito `Containerd^` onde o seu tipo é declarado.
+
+@ 0 1 0 198fff23fb72d151013050b671e8891c
++       Cada método é uma chamada gRPC unária no canal partilhado, trocando os registos de
+
+@ 0 1 0 1f7f4a625653198911953c311beedbcf
++       `#createContainer` e `#deleteContainer` no serviço de contentores; `#namespaces`,
+
+@ 0 2 0 18bf96fa3fa3a8100c5d3ddca6a69eca
++       tarefas que executam dentro dos contentores, `#createTask`, `#startTask`, `#killTask`,
++       `#waitTask`, `#deleteTask`, `#task` e `#tasks`. Cada chamada precisa de um `Monitor` e de
+
+@ 0 2 0 0270f7b810aa1d981e3a1933bd991b82
++       regista em log um `Containerd.Event` em `info`; por isso, um
++       `Containerd.Event is Loggable` precisa de estar no âmbito.
+
+@ 0 4 0 16acf9603c81c1e11749d8600e23f063
++       Um contentor é uma definição; uma *tarefa* é uma instância em execução de um contentor,
++       criada a partir dele com os `Mount`s do seu sistema de ficheiros raiz, iniciada, sinalizada,
++       aguardada e eliminada nessa ordem (o containerd recusa-se a eliminar uma tarefa que não
++       recolheu). O openable `Workload` faz essa sequência para um âmbito, com a desmontagem em todo
+
+@ 0 1 0 11ea0e43cec8727c159f64f617708226
++   entry .apply   liga-se a um endpoint do containerd, vinculando cada chamada a um namespace
+
+@ 0 1 0 0417294a089e07aa16fbdf4db6d6ce16
++       metadados predefinidos levam `containerd-namespace: <namespace>` e devolve o cliente. Precisa de
+
+@ 0 2 0 1a3187b3a751b61b08d52f9fa53fc3e4
++       ligado. O resultado captura o monitor.
++   entry #channel   o `Grpc.Channel` em que cada chamada é feita, levando o namespace nos seus metadados predefinidos
+
+@ 0 2 0 0a24ad2def1caf60074142ff1972460e
++       A chamada `containerd.services.version.v1.Version`, com um pedido `Empty`.
++   entry #containers   os contentores do namespace vinculado, opcionalmente restringidos por filtros do containerd
+
+@ 0 1 0 037c7fdf56052d2513a2cb328023443d
++       contentores. Os filtros são expressões de filtro do containerd, como `labels."tier"==db`;
+
+@ 0 6 0 1bcdf7258e34159718f3c57817aa72be
++   entry #createContainer   regista um contentor, devolvendo-o como o daemon o armazenou
++       A chamada `Create` do serviço de contentores. O `spec` do `Container` leva a especificação
++       de runtime OCI como um `AnyMessage`, repassado literalmente, e o seu `runtime` nomeia o plugin
++       de runtime (`io.containerd.runc.v2`). Regista em log `Containerd.Event.ContainerCreated`.
++   entry #container   um único contentor pelo id, como um `Container`
++       A chamada `Get` do serviço de contentores; um contentor que o daemon não tem é um
+
+@ 0 4 0 08926853cf44d76c14500eee15e4ae7f
++   entry #deleteContainer   remove um contentor pelo id
++       A chamada `Delete` do serviço de contentores. Regista em log
++       `Containerd.Event.ContainerDeleted`. Um contentor com uma tarefa viva não pode ser
++       eliminado: elimine a tarefa primeiro.
+
+@ 0 1 0 11cee75024b98b140f17e6e2f0201ca8
++   entry #deleteImage   remove uma imagem pela referência, opcionalmente aguardando que o seu conteúdo seja recolhido
+
+@ 0 3 0 1775878c1305f2f910364223b79028d3
++       do serviço de imagens; `sync` faz a chamada retornar apenas depois da recolha de lixo.
++       Regista em log `Containerd.Event.ImageDeleted`.
++   entry #createTask   cria uma tarefa para um contentor, com as montagens do seu sistema de ficheiros raiz, devolvendo o pid da tarefa
+
+@ 0 1 0 170d565a8232972708b148a81eb91f72
++       tarefas. O `rootfs` são os `Mount`s do sistema de ficheiros raiz (tipicamente, um overlay de
+
+@ 0 3 0 10856e8b82fba98d0230ee53925460c7
++       omissão. O resultado é um `CreateTaskResponse` com o id do contentor e o pid no host da nova
++       tarefa, ainda não iniciada. Regista em log `Containerd.Event.TaskCreated`.
++   entry #startTask   inicia uma tarefa criada, devolvendo o seu pid no host
+
+@ 0 1 0 1faa1435b088b58300c7a30c39bf0c77
++       processo exec, a chamada `Start` do serviço de tarefas. Regista em log
+
+@ 0 1 0 1eaeeb8519b83fc7182c064fa049a7b1
++   entry #killTask   envia um sinal a uma tarefa, ou a todos os processos do seu contentor
+
+@ 0 2 0 18ca4f38556faf6f1e8abbcf0909236d
++       todos os processos do contentor. Regista em log `Containerd.Event.TaskKilled`.
++   entry #waitTask   aguarda uma tarefa terminar, devolvendo o seu status e momento de saída
+
+@ 0 3 0 125c25387ca5cdc705f93c43ae001893
++       do serviço de tarefas, que bloqueia até ao processo ter saído e devolve um `WaitResponse`.
++       Uma tarefa iniciada precisa de ser aguardada antes de poder ser eliminada.
++   entry #deleteTask   elimina uma tarefa, devolvendo o seu status de saída final
+
+@ 0 1 0 099e548623c1f9801b4a89c334682013
++       `Delete` do serviço de tarefas, que devolve um `DeleteTaskResponse`. Regista em log
+
+@ 0 1 0 0eb633026172759d1f1109e93987ee9c
++         O status de processo do containerd, um enum protobuf levado num `Workload` como o seu
+
+@ 0 2 0 1254caf676878b5315bd91069e873b46
++         e `Pausing` (5). `Workload#state` e o `state()` de `Workload.Handle` descodificam um código
++         num destes, e `Workload(…, status = ProcessStatus.Running.code)` faz o caminho inverso.
+
+@ 0 1 0 0ead92d7420aa8480dbe98b12dbca47a
++   entry .Event   o que o cliente containerd regista em log ao alterar o daemon
+
+@ 0 1 0 0486229fd1952fc609929f3dcce762ac
++         Cada mudança que `Containerd` faz no daemon é registada em log em `info`:
+
+@ 0 2 0 080b3c1c138ff0a20c6be72a7960f4fa
++         não registam nada. Um `Containerd.Event is Loggable` precisa de estar no âmbito para todo
++         método do cliente; `logging.silentLogging` descarta-os.
+
+@ 0 1 0 022bbd7ea2b8f3c50b79a3b529e34cf4
++   entry .AnyMessage   o `google.protobuf.Any` do protobuf: uma mensagem serializada com a sua URL de tipo, repassada literalmente
+
+@ 0 1 0 16ee6427f236c42b1fb23c246f107c2f
++         O containerd transporta payloads opacos — a especificação de runtime OCI de um contentor,
+
+@ 0 1 0 1b34490b88cf838c022a9002db476c0f
++         não constrói nem interpreta: `#typeUrl` nomeia o tipo da mensagem e `#value` guarda os seus
+
+@ 0 1 0 057aadf96368d3540c8901f1e6040a8d
++         confundir com `scala.Any`. Um `AnyMessage()` vazio é o predefinido onde quer que uma mensagem
+
+@ 0 1 0 1e0fba2e3d31916b164a229d6095850b
++           extensão `data` em `AnyMessage` lê-o de volta. Na transmissão, é codificado como um
+
+@ 0 1 0 1bc76bc5f4ec62371448b4b942259ebf
++       entry .empty   o payload de comprimento zero, o `value` predefinido de um `AnyMessage`
+
+@ 0 1 0 17e371804b33406b131d5d3a86f60eff
++       entry .decodable   descodifica um campo protobuf delimitado por comprimento como payload
+
+@ 0 1 0 07c59f96d8e5b9590b2318dcb419acac
++         O timestamp que os registos do containerd levam (`Container#createdAt`,
+
+@ 0 1 0 0fb613b16dd44ddf19e999fe634250a0
++   entry .Container   um registo de contentor do containerd: id, rótulos, imagem, runtime, especificação OCI, snapshot e timestamps
+
+@ 0 1 0 0061e944372f57a20125061d4b4ef43d
++         O registo de metadados do serviço de contentores, com os seus números de campo protobuf
+
+@ 0 1 0 00996e705d3057a902fc83c93ff7121a
++         mapa `extensions`) são saltados na descodificação. Apenas `#id` é obrigatório:
+
+@ 0 1 0 0b948a0285b185471c18eb364c2782fc
++         para registar com `Containerd#createContainer` ou abrir como `Workload`. Um contentor é
+
+@ 0 1 0 15f314f6d30c91da0b68ce1cef78913e
++     entry #id   o id do contentor, único no seu namespace
+
+@ 0 1 0 1847ccc0d0fdb9a00369f8a2a20a98f4
++     entry #image   a referência da imagem a partir da qual o contentor foi criado
+
+@ 0 5 0 08de79d3f30e152103b9c4e743096284
++     entry #snapshotter   o snapshotter que guarda o sistema de ficheiros raiz do contentor
++     entry #snapshotKey   a chave do snapshot do contentor
++     entry #createdAt   quando o daemon armazenou o registo, como um `Timestamp`
++     entry #updatedAt   quando o registo mudou pela última vez, como um `Timestamp`
++     entry #sandbox   o sandbox ao qual o contentor pertence, se houver
+
+@ 0 1 0 0e5e84f81ca6e4dd0366aa0bd82037f7
++   entry .ContentDescriptor   o descritor protobuf de um blob no containerd: tipo de média, digest, tamanho e anotações
+
+@ 0 1 0 115f51f5aa72ce7d01ffb4b2be894327
++         o seu manifesto. Chama-se `ContentDescriptor` para não se confundir com o `Oci.Descriptor`
+
+@ 0 1 0 1720395fe874e66919f4b7125fa95e9c
++     entry #mediaType   o tipo de média do blob, como texto
+
+@ 0 1 0 1372f18adcd7b2011b389b05bb9e8fda
++   entry .ImageRecord   um registo de imagem do containerd: um nome de referência que aponta para conteúdo, com rótulos e timestamps
+
+@ 0 1 0 1f06bfd0d498729d06959ec48c3887fd
++         O registo de metadados do serviço de imagens, que `Containerd#images` e
+
+@ 0 1 0 1247c45eaa610b261ced037891900e1a
++         não se confundir com a `Oci.Image` OCI que esta biblioteca constrói; o registo é a
+
+@ 1 2 0 1dada5332442b4fc0da3b259d62bb9a4
++     entry #createdAt   quando o daemon armazenou o registo, como um `Timestamp`
++     entry #updatedAt   quando o registo mudou pela última vez, como um `Timestamp`
+
+@ 0 1 0 1ce39d57b72c8ae502eada9787cc79ec
++   entry .Mount   uma montagem no sistema de ficheiros raiz de uma tarefa: uma origem montada num destino, com um tipo e opções
+
+@ 0 1 0 19814b1c4432f3c5072f1fb87fdf129b
++         tarefa e a `container.open[Workload](…)` como as suas flags; `#mountType` é o `type` do proto.
+
+@ 0 1 0 1f42e0eb8769ce7b153577552f38a193
++     entry #mountType   o tipo de sistema de ficheiros, como `overlay` ou `bind`
+
+@ 0 1 0 1c92fb1335e913431224c2ae0fef7b9b
++   entry .Namespace   um namespace do containerd: um âmbito de isolamento para contentores, imagens e tarefas, com rótulos
+
+@ 0 3 0 0434e16becb5c4741ff5bd54b2f9f5ed
++         O registo do serviço de namespaces: um `#name` (`default`, `k8s.io`, `moby`) e `#labels`
++         livres. Um cliente `Containerd` é vinculado a um namespace na ligação;
++         `Containerd#namespaces`, `#createNamespace` e `#deleteNamespace` gerem-nos.
+
+@ 0 1 0 1b31e287eabb360204a6c5fc17cf955f
++   entry .Runtime   o vínculo de runtime de um contentor: o nome do plugin de runtime e as suas opções opacas
+
+@ 0 2 0 1d26503f192aea8008396d15067248a0
++         imagem de sistema de ficheiros, `io.containerd.wasmtime.v1` para um artefacto Wasm sob um
++         shim do wasmtime) e `#options` um `AnyMessage` das suas opções. O nome é exportado para o
+
+@ 0 2 0 0d600a344555fd001901885f4d711a65
++       O pedido de chamadas sem parâmetros, como `Containerd#version`, e a resposta das
++       chamadas de eliminação. `Empty()` é o seu único valor.
+
+@ 0 1 0 08af947bcefa4a861726261124cadde1
++   entry .CreateContainerRequest   o pedido do `Create` do serviço de contentores: o contentor a registar
+
+@ 0 1 0 0f85af1bf3c1d0771815118661b5d545
++         constroem e descodificam, exportados para que um programa possa falar com o daemon
+
+@ 0 1 0 0c497f465db2b6a714241c2e40cb6f9c
++         contentores: `CreateContainerRequest(container)` e `CreateContainerResponse(container)`,
+
+@ 0 1 0 118344c36cbe87101e509fc202b03a94
++     entry #container   o `Container` a registar
+
+@ 0 1 0 1eb11238006adf03189be6b49ec34e79
++   entry .CreateContainerResponse   a resposta do `Create` do serviço de contentores: o contentor como armazenado
+
+@ 0 2 0 1caa8462a822e2bd1fe3e7cb39a94092
++   entry .GetContainerRequest   o pedido do `Get` do serviço de contentores: um id de contentor
++     entry #id   o id do contentor a buscar
+
+@ 0 1 0 1df3634516c53fb10f5c9a0c4da96822
++   entry .GetContainerResponse   a resposta do `Get` do serviço de contentores: o contentor
+
+@ 0 1 0 0bf46c16ce52c84207f75b5a86add0be
++   entry .ListContainersRequest   o pedido do `List` do serviço de contentores: expressões de filtro opcionais
+
+@ 0 1 0 1842dc2b0a9c4cc8032612016096e692
++   entry .ListContainersResponse   a resposta do `List` do serviço de contentores: os contentores correspondentes
+
+@ 0 2 0 08d0854b908f3e6e0d29eaa825ba7dc6
++   entry .DeleteContainerRequest   o pedido do `Delete` do serviço de contentores: um id de contentor; a resposta é `Empty`
++     entry #id   o id do contentor a remover
+
+@ 0 1 0 0ba394eaa76dec12034b087316943b32
++   entry .CreateNamespaceRequest   o pedido do `Create` do serviço de namespaces: o namespace a criar
+
+@ 0 1 0 017b9a2b0779391a046152abc5e038fa
++   entry .ListNamespacesRequest   o pedido do `List` do serviço de namespaces: uma expressão de filtro opcional
+
+@ 0 1 0 1e8e2de81c64928603377ebbd3ff0433
++   entry .DeleteNamespaceRequest   o pedido do `Delete` do serviço de namespaces: um nome de namespace; a resposta é `Empty`
+
+@ 0 1 0 091373fbb5591e1e1aa1b6b0300639a6
++   entry .GetImageRequest   o pedido do `Get` do serviço de imagens: uma referência de imagem
+
+@ 0 1 0 11c610a76806c7e60f64dbddce741771
++   entry .GetImageResponse   a resposta do `Get` do serviço de imagens: o registo da imagem
+
+@ 0 1 0 15e5e982680c246c13d81a86da6a24e6
++   entry .ListImagesRequest   o pedido do `List` do serviço de imagens: expressões de filtro opcionais
+
+@ 0 1 0 162fbc3b16040dfa1ff6abe3ee02c5c8
++   entry .ListImagesResponse   a resposta do `List` do serviço de imagens: os registos de imagem correspondentes
+
+@ 0 1 0 02df2d802139b9931c65f3f4e3b7ded8
++   entry .DeleteImageRequest   o pedido do `Delete` do serviço de imagens: uma referência de imagem e se deve aguardar; a resposta é `Empty`
+
+@ 0 1 0 04b17623b540aa5d114cb13cadfdc233
++     entry #sync   se deve retornar apenas depois de o conteúdo passar pela recolha de lixo
+
+@ 0 1 0 1307bd478d6f54b218e36270f696503f
++   entry .CreateTaskRequest   o pedido do `Create` do serviço de tarefas: o contentor, as montagens do rootfs, a stdio e as opções
+
+@ 0 3 0 179c6811ffb3aea90ccfa1fec03944c9
++         tarefa principal do contentor; um não vazio nomeia um processo exec dentro dele.
++     entry #containerId   o contentor para o qual criar a tarefa
++     entry #rootfs   os `Mount`s do sistema de ficheiros raiz da tarefa
+
+@ 0 2 0 1742b02f0d85e99709e24a43aeb012a1
++   entry .CreateTaskResponse   a resposta do `Create` do serviço de tarefas: o id do contentor e o pid no host da nova tarefa
++     entry #containerId   o contentor para o qual a tarefa foi criada
+
+@ 0 2 0 165acd32b774c224014a8962ac171b8b
++   entry .StartRequest   o pedido do `Start` do serviço de tarefas: a tarefa, ou processo exec, a iniciar
++     entry #containerId   o contentor cuja tarefa iniciar
+
+@ 0 2 0 0d242d05b2fc9f8618f459a4cf62fd09
++   entry .KillRequest   o pedido do `Kill` do serviço de tarefas: um sinal para uma tarefa, um processo exec ou todos os processos; a resposta é `Empty`
++     entry #containerId   o contentor cuja tarefa sinalizar
+
+@ 0 1 0 07777cfb9195ad220ef0e48c15e46f0c
++     entry #all   se deve sinalizar todos os processos do contentor
+
+@ 0 2 0 1ae6866c873d9c701f41f96c190b2272
++   entry .WaitRequest   o pedido do `Wait` do serviço de tarefas: a tarefa, ou processo exec, a aguardar
++     entry #containerId   o contentor cuja tarefa aguardar
+
+@ 0 3 0 08131ec59fd5f04813237a73de4b2602
++   entry .DeleteTaskRequest   o pedido do `Delete` do serviço de tarefas: a tarefa, ou processo exec, a remover
++     entry #containerId   o contentor cuja tarefa eliminar
++     entry #execId   o processo exec a eliminar; vazio para a tarefa principal
+
+@ 0 1 0 16068466f5a1bb330edacd5066638926
++     entry #pid   o seu pid no host
+
+@ 0 2 0 07c60cd7f5751f331bba23668317e33a
++   entry .GetTaskRequest   o pedido do `Get` do serviço de tarefas: a tarefa, ou processo exec, a consultar
++     entry #containerId   o contentor cuja tarefa buscar
+
+@ 0 1 0 19b4d9639597aa390c7cc44f3d7782c4
++   entry .ListTasksRequest   o pedido do `List` do serviço de tarefas: uma expressão de filtro opcional
+
+@ 0 1 0 0f28e4fff0c4d81117c25a3a97bb7616
++ entry .Workload   o estado de processo de uma tarefa, e o openable que restringe todo o ciclo de vida de um contentor ao âmbito de um bloco
+
+@ 0 1 0 01d534c990a76868177fbfdb4b806c19
++       `Workload` é duas coisas. Como **registo**, é o estado de processo de uma tarefa tal como o
+
+@ 0 2 0 196df6ac0e1dbbb507bba68c3a1306ff
++       de exec a que pertence, o seu `#pid` no host, o código bruto `#status` (descodificado por
++       `#state` para um `Containerd.ProcessStatus`), e o `#exitStatus` e o `#exitedAt` quando
+
+@ 0 1 0 1f47206166d3b4f5128db9756bcd75e6
++       `container.open[Workload]()` regista o contentor, cria uma tarefa para ele com os
+
+@ 0 3 0 03b644c7f12c59ba1065579fd5799866
++       caminho de saída — normal, exceção ou erro —, mata a tarefa se ela foi iniciada, recolhe-a,
++       apaga-a e apaga o contentor. O tempo de vida da carga de trabalho *é* o âmbito. O modo diz o
++       que o bloco pode fazer: o predefinido `Read` cria o contentor e a tarefa sem iniciá-la, um âmbito
+
+@ 0 1 0 0f7b8d64beb2715c0e6e214c9f2cda65
++       O `Containerd^` precisa de ser um given no âmbito, já que `.openable` é resolvido por meio
+
+@ 0 1 0 14a0d06c23c450ec11550556354311b8
++       vê a sua tarefa morta e apagada, e a exceção escapa. Um `createContainer` que falha não faz
+
+@ 0 1 0 10d0b7101541c1d7143ca1e23381059f
++   entry .openable   o given por trás de `container.open[Workload](…)`: um `Workload.Openable` sobre o `Containerd^` no âmbito
+
+@ 0 1 0 13be6f0a7dc27dd319164d6802d5a941
++         está disponível numa tarefa iniciada e `kill` só quando o envio de sinais foi pedido.
+
+@ 0 1 0 15e1ea1a93dc2d641a310d4e9f29127d
++         A concessão mantém o nome `Signal`; o seu modo é `Signalling`, já que a interrupção do
+
+@ 0 1 0 086b07dd787a97f11273e17501489497
++   entry .Handle   o handle com âmbito para uma tarefa em execução ou criada: o seu pid, estado, saída e sinais
+
+@ 0 1 0 05499e8eccb6b8b018817948629363a3
++         guarda o `#containerId` e o `#pid` da tarefa feita para o âmbito. As suas operações são
+
+@ 0 1 0 00f03f2cfe4af29a11920ddb0ac710c1
++         métodos: `.state` em qualquer handle, `.await` num iniciado com `Launch`, `.kill` num
+
+@ 0 2 0 0ed0a844faeda92e1cd2676ee80f437d
++         `workload.state()`, disponível em cada handle: `Containerd#task` para o contentor do
++         handle, descodificado para `Created`, `Running`, `Stopped`, `Paused`, `Pausing` ou
+
+@ 0 1 0 1ddc88a5e3eddb6a1bfad1693694c9dd
++     entry .await   espera que uma tarefa iniciada termine, devolvendo o seu `WaitResponse`
+
+@ 0 1 0 07b59749f7e466760f2ab68a74ab7a77
++     entry .kill   envia um sinal à tarefa, ou a todos os processos do seu contentor
+
+@ 0 1 0 0de0261f3648cc301dd318cb4ee627b0
++     entry #containerId   o id do contentor que o âmbito registou
+
+@ 0 1 0 10ce987f4330fa7e1115fa221c242635
++   entry .Openable   o `Openable` que abre um `Container` como um `Workload`, com `Mount`s como as suas flags
+
+@ 0 1 0 1ab648231964c2d213b0af16ca8bf899
++         A classe que `Workload.openable` fornece, nomeada para que o seu tipo de resultado seja
+
+@ 0 1 0 034612ef941143e01d560c97d7917398
++         (`Form`), recebendo os `Containerd.Mount`s do sistema de ficheiros raiz como flags
+
+@ 0 1 0 14fc1168e61f49780ebace92d6af6593
++     entry #Operand   `Mount`: as flags são as montagens do sistema de ficheiros raiz
+
+@ 0 1 0 14529fd26bccc404126df85a8204feb5
++     entry #open   cria o contentor e a sua tarefa, inicia-a sob `Launch`, executa o bloco e derruba tudo
+
+@ 0 1 0 114d122322fd0a431c7c686d463c49b0
++         o modo incluir `Launch`, o bloco, e então — num `finally` — `killTask(9, all = true)` e
+
+@ 0 2 0 1f89568100a186360b66ebb79447c5ed
++   entry #containerId   o contentor a que a tarefa pertence
++   entry #id   o id de exec dentro do contentor; vazio para a tarefa principal do contentor
+
+@ 0 2 0 0c9d2a4918b6e0c506f0c733a845e0ae
++   entry #status   o código de status bruto do containerd; `#state` descodifica-o
++   entry #exitStatus   o status de saída, depois de a tarefa parar
+
+@ 0 1 0 0bb4ee0108803a22041fe86c21fcf3bc
++     continua a ser `Workload.Grant.Signal`.

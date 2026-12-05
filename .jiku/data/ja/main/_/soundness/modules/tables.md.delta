@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 189961ca3c376b77069b301696c3c6c6
++ column  パラメーター
++ column  既定値
++ column  効果
++ row  `width`  なし  埋める幅
++ row  `gap`  `2`  隣り合う列の間のセル
++ row  `uniform`  `false`  `true` のとき、等しい幅のレイアウトだけを考える
++ row  `downward`  `false`  `true` のとき、項目を行ごとに横へではなく、列ごとに下へ読む
++ row  `align`  `TextAlignment.Left`  各セルを列の中でどうパディングするか

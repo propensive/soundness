@@ -1,0 +1,77 @@
+jiku 2 language
+
+@ 0 3 0 09c2c06decad8c311e79aa32bbe0faa3
++ Aqui, um servidor obtém os próprios certificados, apresenta-os e renova-os,
++ sem um cliente separado ao lado, sem um ficheiro de keystore e sem reinício. As
++ peças são uma conta numa autoridade, um pedido para alguns nomes, um desafio
+
+@ 0 1 0 00c442aef5edab1e0ca99def85982805
++ Tudo vem do pacote `soundness`. Um fornecedor de algoritmos, um lugar para guardar
+
+@ 0 1 0 1a18631fe542c07f0c1338e53e351cda
++ [concorrência](concurrency.md) sob o qual um servidor é executado estão no âmbito:
+
+@ 0 2 0 1bcfccbb409b068818dc263991c9facc
++ A autoridade verifica cada nome pedindo um ficheiro por HTTP simples, na porta
++ 80. `acmeChallenge` responde a esses pedidos e dá a todos os outros a sua
+
+@ 0 1 0 1ba961b937b1131316b7be4e44dccdef
++ de sobreviver a um reinício. Sem eles, cada início cria uma nova conta e
+
+@ 0 3 0 18237b7184636aa71a85a9fa1d61730d
++ `Acme.Store.directory` guarda-os como ficheiros num diretório, que ele cria se não
++ existir. Cada ficheiro é PEM ou texto simples, e só pode ser lido pelo seu dono.
++ `Acme.Store.memory()` guarda-os enquanto o processo viver, o que convém a um teste.
+
+@ 0 1 0 0754a8a59e06b38c0892a5a8c57638e7
++ Um certificado é renovado pelo `Clock` no âmbito. Uma autoridade que publica [informações
+
+@ 0 2 0 0125c53d99bcdcbd19fe6dcad716a698
++ Uma falha não muda nada. O certificado que estava a ser servido permanece, a falha
++ é registada em log, e a tentativa é feita de novo mais tarde. A espera dura o que
+
+@ 0 1 0 0c3ee2bd8a3fd11509a8faa7cb1b834b
++ um `Acme.Event`, que é [registado em log](logging.md) como qualquer outro evento:
+
+@ 0 1 0 16f4b7280585f0d418176c8105952c0d
++ row  `Validated`  o controlo de um nome foi demonstrado
+
+@ 0 1 0 0e186750b3690e6e071c77c663bcf2ac
++ autoridade conhece por uma URL. A chave assina cada pedido, então é ela que se deve guardar:
+
+@ 0 1 0 04891a6b5b044b8a1149003c84025d3b
++ quais qualquer um basta. A resposta precisa de estar no lugar antes que `accept` diga à
+
+@ 0 2 0 1905ef035e7285a11a7f090346b9013a
++ `conclude` envia um [pedido de assinatura](cryptography.md#certificate-signing-requests)
++ para a chave, espera que a autoridade emita e descarrega a cadeia. A chave do certificado não pode
+
+@ 0 1 0 04539ce20b5ea1dd0789d33c05cd37de
++ Pedidos, autorizações e desafios são valores simples, lidos da autoridade num
+
+@ 0 2 0 0ad87f716013f4511e4d791ce8540f33
++ Um desafio é um valor, então o controlo de um nome pode ser demonstrado de
++ um modo que a biblioteca não automatiza. O desafio DNS pede um registo
+
+@ 0 1 0 1973a82dca11ecfb020ad738ce67a889
++ O registo é publicado como o fornecedor da zona permitir. Assim que ele estiver visível,
+
+@ 0 1 0 197218e0a7bc72b50d20892b4b40eb7f
++ esse fim. `authority.bind` faz o vínculo a partir deles, e `register` envia-o:
+
+@ 0 1 0 0a9f8ed2c9762c940145af0f2dfc79ca
++ Uma autoridade que oferece certificados de vários tipos chama-lhes perfis, e
+
+@ 0 1 0 10f58f64820a78ae020a5ae149e31819
++ row  `Unauthorized`  a autoridade recusou o pedido
+
+@ 0 3 0 06547a2f66ec8a661b369d384d8c5d0b
++ row  `BadCsr`  o pedido de assinatura não foi aceite
++ row  `OrderNotReady`  o pedido foi concluído antes de o controlo de todos os nomes ser demonstrado
++ row  `UserActionRequired`  o titular da conta precisa de agir, geralmente para aceitar novos termos
+
+@ 0 1 0 1a38215577c9a1f20ab2a3794556043a
++ row  `Invalid`  o controlo de um nome não foi demonstrado, com o que a autoridade encontrou
+
+@ 0 1 0 0983de9565c00ede1f2f8ef1eac60436
++ O pedido é assinado de novo com um nonce novo.

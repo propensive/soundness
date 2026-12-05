@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 0c6771a1e391e6900169bc58d0d44ec8
++ # Um erro levantado numa tarefa chega onde ela é aguardada
+
+@ 0 2 0 12d11f9c9438913d168d844de9fdbbcb
++ O tipo de uma tarefa regista os erros que o seu corpo pode levantar, e `await` levanta-os de novo
++ na tarefa que está a esperar. Um erro que acontece noutra thread é, portanto, tratado, ou
+
+@ 0 1 0 012a48573185d55305f72c53f2023232
++ [Erros](../../soundness/modules/errors.md) descreve como uma falha numa tarefa é tratada, e

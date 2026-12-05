@@ -1,0 +1,446 @@
+jiku 2 language
+
+@ 0 1 0 00f1794f4b32a882147f463c18f7bd3d
++ info   gráficos SVG a partir de dados tipados: barras, linhas, dispersão, gráficos circulares, histograma, box plots e gráficos de anel
+
+@ 0 1 0 15aa07f63df886a217eb6bc7ffb6b002
++     mantendo separadas quatro decisões que as bibliotecas de gráficos costumam emaranhar numa
+
+@ 0 1 0 0e6f64ace4d5ab6512730147dde1a66f
++       medições brutas, `Chart.Estimate` é um valor com o seu intervalo, `Noted` é um valor com uma
+
+@ 0 1 0 139a8174fe7f575a1ce9dc122ef5f27b
++       instância de `Plottable` diz que a espécie pode desenhar a forma dos dados: um gráfico circular de
+
+@ 0 1 0 1936bb3fc7a1e5cc1bc6ebc4bb0f9ff8
++       `Calibration` indexada pelo tipo de valor do eixo, e sobrescrito por um given com âmbito,
+
+@ 0 2 0 08e5bc11e8bfab460ecaec87959a33a8
++       os seus eixos.
++     - O estilo é um valor `Chart.Style` — `Chart.Standard` por omissão — com um método para cada
+
+@ 0 2 0 07ebe18dc73d5c79150e4f017e8aa314
++     barras), de uma `ChartPalette`, de uma `FontMetric` e de um `Arranger` de cartouche em âmbito;
++     cada um tem uma predefinição no objeto companheiro, então nada precisa de ser importado. Os pacotes de
+
+@ 0 1 0 12109d6a11d9aea1127756d3aca26f74
++     traz nenhum given, e um given de âmbito léxico tem precedência sobre qualquer predefinição do objeto
+
+@ 0 2 0 15641bf7ccd8e293115d414d3f05930b
++     dos dados, e devolve um `Chart[data, form, fit, style]` já ajustado aos dados com o `fit` da
++     instância. O tipo de ajuste é o da própria espécie (`Lines.Fit`, com as suas escalas `abscissa`
+
+@ 0 1 0 1d9671b3ccaf9a0705295dff2f87eb66
++       Um `Chart[data, form, fit, style]` contém os seus `#data`, a sua espécie (`#form`), o `#fit` que a
+
+@ 0 2 0 15a66157a82350ec00091c1f555441ff
++       as suas faixas —, e o tipo de estilo é o trait de estilo da espécie, de modo que um gráfico de
++       barras é renderizado com um `Bars.Style` e um gráfico circular com um `Pie.Style`; `Chart.Standard`
+
+@ 0 2 0 1a2edd705f5e7fb914e017bbcb33fc71
++       espécie, de uma `ChartPalette`, de uma `FontMetric` e de um `Arranger` em âmbito, cada um
++       com uma predefinição no objeto companheiro: `Chart.Style.standard`, `ChartPalette.slate`,
+
+@ 0 1 0 16ff333bf036299a05f218b1de9a5440
++       âmbito léxico substitui o estilo predefinido de todas as espécies de uma vez.
+
+@ 0 1 0 1e851ad528e0e8e602c3e6a54f2f73ed
++       enquanto este ainda comporta os dados, para que os eixos fiquem parados, e devolvendo o que
+
+@ 0 1 0 03adfee74e418d5f1c317c405d36ea1a
++       lado da área do gráfico, `Bottom` distribui-os ao longo da parte de baixo numa linha, e
+
+@ 0 1 0 1b720a1932f0a08014ba1e15c68143d3
++   entry .Axis   qual eixo um hook de estilo cartesiano está a desenhar: `Abscissa` ou `Ordinate`
+
+@ 0 1 0 02a8f2a33e3cc6ed12a752a1f67b0905
++   entry .Style   o que cada espécie de gráfico partilha: tela, fonte, legenda e como os componentes comuns são desenhados
+
+@ 0 1 0 08c94ebdbdcb826b0f9802603388d09a
++         devolve as `Figure`s a desenhar; um estilo sobrescreve os métodos que quer desenhados de
+
+@ 0 3 0 1f7f5c1784eeb2c01ff8bde1afd165c5
++         acrescenta o seu próprio trait (`Bars.Style`, `Lines.Style`, `Pie.Style`, …);
++         `Chart.Standard` implementa todos eles e é a predefinição do objeto companheiro, de modo que um
++         gráfico é renderizado sem nenhum estilo em âmbito.
+
+@ 0 3 0 0cacbf88d36f65581480069740be57fc
++         A `#font` é uma `Font in Web`: uma face combinada com uma provisão para a sua família
++         tipográfica, de modo que um gráfico só pode ser composto numa família tipográfica para a
++         qual o SVG levará um `@font-face`, ou numa família genérica. Uma família nomeada é uma
+
+@ 0 1 0 004c3bba10f03add16c000aba1d87ecc
++     entry .standard   o estilo predefinido sem import: `Chart.Standard()`
+
+@ 0 1 0 01ab2aad56ca437501513491e1f075aa
++         estilo) em âmbito léxico tem precedência sobre ele.
+
+@ 0 1 0 0afd1b3cd99d8a610ad03a45b28de306
++     entry #font   a fonte em que cada trecho de texto é composto, uma `Font in Web`
+
+@ 0 1 0 05ac8300f1a8831b1776a10f433a1ff6
++     entry #fontStyle   o CSS para um trecho de texto numa cor: `font-size` e `fill`
+
+@ 0 1 0 19efd206d6934f5d142b863dc4c6cf5f
++     entry #lettering   compõe um trecho de texto num ponto: cada rótulo, título e entrada de legenda passa por aqui
+
+@ 0 1 0 16884ec416a924eb1fab446d490ad71f
++         chamam-no.
+
+@ 0 1 0 04c26685b7a037dd06654cd50f502639
++         seja composto sobre o branco da página. Sobrescreva para devolver `Nil` e ter um gráfico
+
+@ 0 2 0 0423949bec167137175cc8c41d63aaf2
++     entry #swatch   a amostra de cor ao lado do nome de uma entrada de legenda: um quadrado preenchido por omissão
++         Recebe o canto superior esquerdo da amostra, a cor da série e o seu índice, de modo que um
+
+@ 0 3 0 1ed04fa4e4deb8ec18a700afd35c5c12
++     entry #leader   a linha que vai de um rótulo que precisou de se afastar do seu ponto de volta até esse ponto
++         Uma polilinha traçada de um pixel, por omissão. A nota de um ponto, ou a percentagem de uma
++         fatia de gráfico circular, é afastada com uma linha de chamada quando todos os lados do seu ponto
+
+@ 0 1 0 1d9f1df8f941c06919521f3b5271f243
++   entry .Cartesian   o que cada gráfico com abscissa e ordenada partilha: eixos, grade, títulos, marcadores
+
+@ 0 1 0 01fa482d9a958bbc164ae5d010c1902d
++         Um eixo de grandeza recebe como título a sua dimensão e unidade, `distance / m`, a partir do
+
+@ 0 2 0 1c0d9bcd772007481538a5084df9c633
++     entry #arrowhead   uma marca na ponta mais distante de um eixo; nada por omissão
++     entry #axisBreak   uma marca na ponta de origem de um eixo linear cujo intervalo exclui o zero; nada por omissão
+
+@ 0 3 0 1a0cf5ba4f9aeeca06f782d63dce1066
++     entry #gridLine   uma linha de grade atravessando a área do gráfico numa graduação principal, se `#grid` estiver definido
++     entry #tick   uma marca de escala numa graduação: para baixo a partir de uma abscissa, para a esquerda a partir de uma ordenada
++         `major` é falso para uma graduação secundária sem rótulo, como os múltiplos `2`–`9` num
+
+@ 0 1 0 1bac28c9d09e0bee0f55ff78bea470f9
++         desenhado. Uma sobrescrita que gira ou move rótulos também precisa de sobrescrever
+
+@ 0 1 0 0211ffe4ee81fbeb036ea08394cef4da
++         âmbito.
+
+@ 0 1 0 1a4f45bc23f87d6b1b76f7fbc4259e11
++     entry #marker   a marca num ponto: um círculo preenchido de raio `#markerRadius`
+
+@ 0 1 0 06e23bced5c27d8c02d2a3275d796232
++     entry #errorBar   a barra do limite inferior de um valor até ao superior, com remates
+
+@ 0 1 0 0fab8682881ef15f00787e6a58c86758
++         À direita por omissão, ou no lado que o arranjo encontrou livre de outros rótulos,
+
+@ 0 1 0 0e80f80d9d20a4ac0d6a76ea88b53076
++   entry .Standard   o estilo predefinido de cada espécie de gráfico, como uma case class de parâmetros nomeados
+
+@ 0 1 0 079af29c142c8de50ecc2f85fab7aa30
++         único valor em âmbito estiliza qualquer gráfico. Cada parâmetro tem uma predefinição:
+
+@ 0 1 0 1f910761ea426baf16e3cdc37f409bb9
++         qualquer componente é uma sobrescrita numa subclasse anónima:
+
+@ 0 1 0 081238748c844bea00b09964097d4b97
++         o faz renderiza silenciosamente com as predefinições do objeto companheiro.
+
+@ 0 1 0 000a2aafab3bb1e11e4d84d6213b9789
++         `abscissa`, `ordinate`, `series-0`, `series-1`, … e `legend`; um gráfico circular tem `wedges` e
+
+@ 0 1 0 01b9a531bab3fdae15fd1152e9599cdc
++     entry #defs   as definições SVG de que o desenho precisa; nenhuma para as espécies predefinidas
+
+@ 0 1 0 1d99df738356716812fa3738aae47efa
++       de um `Arranger` em âmbito, todos com predefinições no objeto companheiro.
+
+@ 0 3 0 0065a8b6640c8a3e0dbaaad184d00712
++   entry #fit   o ajuste dos dados à espécie: o próprio tipo de ajuste da espécie, com os seus eixos visíveis
++       `chart.fit.ordinate.transform` num gráfico de linhas, `chart.fit.bands.categories` num
++       gráfico de barras, `chart.fit.edges` num histograma, `chart.fit.total` num gráfico circular.
+
+@ 0 1 0 1f8eb839675c35630e54b61fbf9885c6
++   entry #drawing   renderiza o gráfico como um `Chart.Drawing`: as suas partes sob os seus identificadores
+
+@ 0 1 0 1b8c1c71901eb2ea191579eddb92b630
++       ajuste é mantido — os eixos ficam parados — e cada parte cuja renderização difere torna-se
+
+@ 0 1 0 0c865c6d7ed9cb17072ca5b82ea7724c
++       um `Chart.Revision.Redraw` do novo SVG. Os novos dados precisam de ter o mesmo tipo: um gráfico
+
+@ 0 2 0 0edef5fd43bc66f805b4bbb00ba66f4e
++       `Estimate(value, lower, upper)`: uma média com o seu intervalo de confiança, uma mediana com
++       os seus quartis. É `Continuous` pelo seu `value`, com `bounds` iguais a `(lower, upper)`, de
+
+@ 0 1 0 0b966ef65c83be5710b5db0b9f6de054
++       um gráfico circular precisa de uma série categórica, uma linha precisa de eixos numéricos, um gráfico de anel de
+
+@ 0 2 0 115248be5a2cf9201376bd7b912916da
++       que o ajuste de um gráfico é o da própria espécie, com os seus eixos visíveis), e o estilo o
++       `Operand`, limitado por `Chart.Style`. As instâncias predefinidas ficam no objeto companheiro de
+
+@ 0 1 0 077f7a27537ab3100ba046acc2c5212d
++       com a sua evidência de travessia resolvida antes das classes de tipos dos tipos de elemento.
+
+@ 0 2 0 036f09c0f51c914516d1f81b90762896
++       Para uma espécie cartesiana, cada posição e cada intervalo ficam dentro das escalas e cada
++       categoria é uma faixa conhecida; para um gráfico circular, as categorias não mudaram; para um gráfico de anel,
+
+@ 0 1 0 0efbd67e08a06d78193911f3609e3dab
++       um gráfico alimentado com uma medição de cada vez precisa.
+
+@ 0 1 0 19df170d464b501b0651ec94a57548b5
++   entry .apply   `Series(name)(points*)`: uma série nomeada por qualquer valor exibível, com os seus pontos
+
+@ 0 1 0 02303e79c491051714bf2cf3627b7716
++   entry #name   o nome da série, como texto: a sua entrada na legenda
+
+@ 0 1 0 07cf4f2f36d6d88d157fffea4f3fedbf
++       Um gráfico de linhas ordena-os pela abscissa antes de desenhar; um gráfico de dispersão e um
+
+@ 0 1 0 124ca65cb6f5fa3008e0d8bf9004fbe9
++       Precisa de `x is Showable`. Uma série sobre tamanhos de entrada torna-se uma barra por tamanho,
+
+@ 0 1 0 0617aca7eca2542104eaab61184457bb
++       divide o seu intervalo em classes e conta-as; `Boxes` resume-os como quartis e extremos. Uma
+
+@ 0 1 0 0dd2fce6da8d5e561570ef11da4a8c74
++     `Noted(value, note)`: o valor é `Continuous` por `value`, e a sua `annotation` é a nota, que
+
+@ 0 1 0 149d06d3adaa6ea30dc0637ccb6cbcda
++     O nome era `Annotated` até à 0.72.0; ele colidia no guarda-chuva com a classe de tipos
+
+@ 0 1 0 013e15c194570f3c11258270f7d35c2f
++ entry .Categorical   um valor que nomeia uma categoria num eixo: rótulos distintos, sem aritmética
+
+@ 0 1 0 0f0f9cd80630c72c1584db2456111536
++       A classe de tipos da abscissa de um gráfico de barras ou de um gráfico circular. As categorias são
+
+@ 0 1 0 0baa85ad113c6a630f221dc5bb2ee5e8
++ entry .Continuous   um valor com uma posição num eixo numérico e, opcionalmente, um intervalo em torno dela
+
+@ 0 1 0 15a6b866d269acce0920f3388764b180
++       A classe de tipos de cada eixo numérico. `#position` é o número a partir do qual se
+
+@ 0 1 0 028eb4604b6db30f1baa72e47dc7d9fb
++       `F64`, qualquer `Quantity`, `Duration`, `Instant`, `Chart.Estimate` e `Noted`; um tipo seu só
+
+@ 0 6 0 0c0bae69e6021fd700024c7ea788a499
++   entry .QuantityContinuous   a classe por trás de `.quantity`: um `Continuous` para um tipo `Quantity` com a sua notação
++       Nomeada em vez de anónima, porque um given inline duplicaria, do contrário, a classe em cada
++       local de expansão. Normalmente não é escrita por um utilizador.
++   entry .duration   uma `Duration` de aviation, pelos seus segundos, num eixo com passos de relógio intitulado `time`
++       A sua notação é `Spacing.Sexagesimal` e `Labelling.Interval`: as graduações caem em segundos,
++       meios minutos, minutos, horas, e levam as suas próprias unidades, `250ms`, `1m30s`.
+
+@ 0 2 0 00d4313c5c0bf06b063ba2d145d7f6e8
++   entry .estimate   um `Estimate` pelo seu valor, com o seu intervalo como limites
++   entry .noted   um valor `Noted` pelo seu valor, com a sua nota como anotação
+
+@ 0 3 0 1ea81a29a6fbe78c1b385ceade4596a5
++ entry .Weighted   a extensão do nó de uma rosca: a sua parcela do ângulo do seu nível e da espessura da faixa
++     `node is Weighted` dá `weight(node): Double`. Num `Doughnut`, o setor de um nó varre a
++     parcela da volta da sua faixa que o seu peso representa no total do nível, e uma faixa é tão
+
+@ 0 1 0 151b27db9fe2cc4e1e6be74d7c281d8a
++     O nome era `Sized` até à 0.74.0, quando esse nome passou para a prova de comprimento de
+
+@ 0 1 0 03c528ed7c0d7f9d1e1ae03ec7c234e0
++     carrega o seu próprio progresso, de modo que uma rosca é revisada como qualquer gráfico, com um
+
+@ 0 1 0 063cb4ed063a41381a1e4730abfcfda2
++       sobe (ou desce) do zero até ao valor, com uma barra de erro onde o valor é um
+
+@ 0 2 0 10e0aaec7564d018103b8bcf5abea47d
++     entry #bar   uma barra, a partir do seu canto superior esquerdo, com a sua largura e altura, na cor da série
++         Um `Rectangle` preenchido por omissão. O canto é o topo de uma barra positiva, ou a linha do
+
+@ 0 1 0 1566d8400895c717115f6fb22ed513a9
++     entry #ordinate   a `Scale` das contagens, do zero até à classe mais contada, arredondada até um passo redondo
+
+@ 0 1 0 1c0c419b04e4fe88150ebfd253d33c41
++       translúcida é preenchida entre os seus limites; marcadores são desenhados nos pontos se o
+
+@ 0 1 0 17e3defdd450587c0af87f6496a75ae0
++     entry #lineMarker   o marcador num ponto, se `#markers` estiver definido: `marker` por omissão
+
+@ 0 1 0 1584d2c8d05c21ea0e5a89c16e88c070
++       quanto `y` são `Continuous` com uma `Calibration`. Cada ponto é um marcador
+
+@ 0 1 0 0881cbb18f7b480c19d98554f3772a59
++   entry .Style   os componentes de um gráfico de dispersão são os que cada gráfico cartesiano partilha: `Chart.Cartesian`
+
+@ 0 1 0 0feef5c0623d55dd0d5ae890b8572118
++ entry .Boxes   uma caixa por conjunto de amostras: quartis, mediana e bigodes até aos extremos
+
+@ 0 1 0 107f67de754173670fda81eeee4a9ef1
++       bigodes com remates até à sua menor e à sua maior amostra. A ordenada abrange todos os extremos
+
+@ 0 1 0 1c5f13bf760a2ec903e4435660f0f8d4
++     entry #boxGap   a fração da faixa de um conjunto deixada vazia em torno da sua caixa: `0.25` por omissão
+
+@ 0 1 0 1876aed9b40ba89e1fa4684af8a69cc4
++     entry #whiskerCap   a travessa curta num extremo
+
+@ 0 3 0 0ff5789d37612d780e0944968585f661
++       é `Continuous`; uma coleção de séries não pode ser desenhada como gráfico circular. As fatias seguem em
++       sentido horário a partir do topo, cada uma varrendo a sua parcela do total dos valores não
++       negativos, com a sua percentagem posta dentro dela (ou afastada para fora com uma linha de
+
+@ 0 1 0 0367f4337f3f3b231ed1e095cc6a0443
++       `labelThreshold` do estilo. Um gráfico circular não tem eixos e não precisa de `Calibration`.
+
+@ 0 1 0 18b1135cf798113510211353714a43dd
++       desenho são `backdrop`, `wedges` e `legend`. Um gráfico circular não tem eixos para manter parados,
+
+@ 0 1 0 0347b7369c7641cb0f0a76b708feae88
++   entry .Fit   o ajuste de um gráfico circular: os `#labels` das categorias em ordem e o `#total` que partilham
+
+@ 0 1 0 0111cfb8ffd0a74802a2d684b29c27b2
++   entry .Style   os componentes de um gráfico circular: as suas fatias e os rótulos de percentagem
+
+@ 0 3 0 1b33664c3259a6ef1bba80e06821daf0
++     entry #hole   a fração do raio esvaziada a partir do centro: `0.0` para um gráfico circular cheio
++         Limitada a `[0, 0.95]`. As fatias de um gráfico circular oco são anéis recortados pela regra par-ímpar.
++     entry #labelThreshold   a menor parcela do todo de que uma fatia precisa para que a sua percentagem seja posta: `0.04`
+
+@ 0 1 0 011a3f6d7ab49d4c0e768f9e44f331c9
++         Um `Outline` preenchido com `fill-rule: evenodd`, de modo que uma fatia oca mantém o seu
+
+@ 0 1 0 1e3c23ea4dc519df0183057485c4efb7
++     entry #wedgeLabel   a percentagem de uma fatia, na ancoragem que o arranjo escolheu
+
+@ 0 1 0 03068db0b9aad88517ffe26113de90c9
++   entry .series   uma série categórica pode ser desenhada como gráfico circular
+
+@ 0 1 0 10a9867201cb8ff10dcdbfa7f69b720c
++       `Progressive`, com um `Ranking` em âmbito (a predefinição do objeto companheiro de acyclicity;
+
+@ 0 2 0 14a4bbf8102813111bd0ffe19d1e6a3c
++       grossa quanto a parcela da sua camada no peso total. O setor preenche-se em sentido horário
++       na medida em que o nó está completo, com o restante num tom atenuado; a cor é a primeira
+
+@ 0 1 0 10e7d1231539ff9a1969638a9596c6c9
++   entry .Sector   o lugar de um nó na sua faixa: os ângulos em que o seu setor começa e termina, e o seu peso
+
+@ 0 1 0 0a21b433a7f2742b1faec2fa4f0d0da4
++   entry .Band   a faixa de uma camada, contada do centro para fora, com as suas bordas e os seus setores
+
+@ 0 1 0 0884f8902453347e1972dd9f0064a234
++     entry #hole   a fração do raio esvaziada a partir do centro, partilhada com `Pie.Style`
+
+@ 0 1 0 17d97c35098c974119eb3a01931eff96
++         `x` e `y` vão de -1 à esquerda ou em baixo da rosca até 1 à direita ou em cima: o matiz
+
+@ 0 1 0 0b35db881dd1db571877d367d1268e8a
++     entry #remainder   a parte inacabada, num tom atenuado: `sector-N-rest`
+
+@ 0 1 0 1251c36915525a5204839d162e901088
++       Uma régua diz onde caem as suas graduações, como frações do comprimento do eixo, dado quantas
+
+@ 0 1 0 05a95fc9e556dd7a1d037406634e2ac9
++       layout pede a cada uma as suas `gradations(budget)` para desenhar marcas de escala, rótulos e
+
+@ 0 1 0 0d550f404597a067184b4bb402069238
++   entry #gradations   as marcas para um orçamento de aproximadamente tantas, cada uma com a sua posição e o seu rótulo
+
+@ 0 1 0 13cc1d1a05a0129f06975bccfb6b94f7
++ entry .Gradation   uma marca num eixo: onde fica, como fração do comprimento do eixo, e o seu rótulo
+
+@ 0 1 0 0ed5050e7631f56e06d666adbef2e0a9
++       O orçamento é ignorado: cada categoria é marcada. O layout esconde um rótulo que se
+
+@ 0 1 0 01786c2afcf506af143f9e901053581e
++ entry .Scale   um eixo numérico ajustado: o seu intervalo, a sua transformação e como é graduado e rotulado
+
+@ 0 1 0 1bee89168ac9d2590964fc105465f81b
++       secundárias nos seus múltiplos numa escala logarítmica.
+
+@ 0 2 0 0c36fbc55a3eac831e73cbfa4532a947
++       grandes apareçam. Num eixo exponencial, as graduações continuam a cair a intervalos
++       regulares de valor, como num linear; é o espaçamento entre elas que cresce. A
+
+@ 0 1 0 0f771f86d92b7d9b1448a0faba74f05a
++   entry .Spacing   como as graduações são espaçadas numa escala linear: `Decimal` ou `Sexagesimal`
+
+@ 0 1 0 0b8e28c1ef75432e1ed8c9345fa9c56c
++         viaja de uma instância de `Continuous`, por `Calibration#scale`, até à `Scale`. O nome e
+
+@ 0 1 0 0b49cb4ba07c0af00e56cbd1f2af7b09
++       o seu zero à esquerda (`-0.05`) e zero é `0`.
+
+@ 0 1 0 1e18c6784e9f2630043e79ceda6142b1
++       `0.5` em toda a parte num intervalo vazio; numa escala logarítmica, `0.0` para um valor
+
+@ 0 1 0 13b605e6d172acea08a1d7264f8cd493
++       Uma escala linear ou exponencial avança em passos decimais ou sexagesimais, conforme o seu
+
+@ 0 1 0 0a03c5541b2cf843177e20e80b47c208
++       então um given com âmbito para um tipo muda todos os eixos desse tipo; os métodos nunca
+
+@ 0 1 0 1a3a8a1f6186b79f1d3360d05802468f
++       A predefinição sem import, `.linear`, é linear e estendida. Uma calibração logarítmica sobre um
+
+@ 0 2 0 0c8873ae7b780732029e800037af2860
++   entry .linear   a predefinição sem import para cada tipo de valor: linear, estendida até passos inteiros
++       Um given do objeto companheiro, sobre o qual qualquer `import calibrations.…` ou given com âmbito tem precedência.
+
+@ 0 1 0 154b862dda285f8000995e5d1ae9f125
++       posições espalhadas exponencialmente, e a sua curvatura é por omissão `Calibration.curvature`.
+
+@ 0 1 0 0a500679774fcc840d0ec671f4a82f01
++       O modelo é de velocidade constante: cada valor é o último mais a sua taxa de variação, ambos
+
+@ 0 1 0 04ba4cc270c63d5a130d79c0560302b2
++       linha suavizada acompanha uma subida sem atraso e se assenta num patamar sem ultrapassá-lo.
+
+@ 0 2 0 167e7a88687274b70fdd541b26b0f92e
++       uma legenda precisam, e se os rótulos de uma abscissa se sobreporiam. A predefinição sem import,
++       `.fromStyle`, segue a fonte do estilo: os avanços dos glifos do próprio ficheiro de fonte
+
+@ 0 2 0 047fb57d77ed660600b775dd4400dba0
++       exatamente, ou uma largura média para uma fonte sem ficheiro à mão.
++       `fontMetrics.averageFontMetric` e `fontMetrics.tabularFontMetric` substituem-no por import.
+
+@ 0 4 0 1d4a68b793f4a11812b01ab2cbb3842c
++   entry .fromStyle   a predefinição sem import: a métrica da fonte do estilo, incorporada ou média
++       Precisa de um `Chart.Style` em âmbito. Qualquer `import fontMetrics.…` tem precedência sobre ele.
++   entry .of   a métrica dos avanços dos próprios glifos de uma fonte `Sfnt`, ou do primeiro ficheiro incorporado de uma `Font`
++       `FontMetric.of(sfnt)` soma os avanços dos glifos de um texto; um carácter que falte à face
+
+@ 0 1 0 1f543a87ac86fb270b1105ccc3fb8708
++       A rampa das séries (repetida em ciclo quando há mais séries que cores), os eixos e as suas
+
+@ 0 1 0 17975c0bf409a5170dd564c2b73eb580
++       estilo é renderizado sob qualquer paleta. A predefinição sem import é `.slate`, uma paleta clara
+
+@ 0 1 0 107576b9e61ee9570e3964420a218ca0
++   entry .slate   a predefinição sem import: uma paleta clara com uma rampa categórica de oito matizes
+
+@ 0 1 0 06f2f38bb6b8bb921c639f93a665fb7e
++   entry .of   uma paleta a partir de um `Theme` `Srgb`: as suas cores para as séries, a sua cor de frente para eixos e texto
+
+@ 0 1 0 1ae1685df09fd5ea10d59f6ac2389c5f
++ entry .calibrations   as calibrações predefinidas, cada uma um given a importar pelo nome, ou a passar a uma espécie de gráfico
+
+@ 0 2 0 11bab9dcba7c7a500db71601ee1e88a0
++       âmbito muda todos os eixos de um tipo, e `Lines(ordinate = calibrations.tightCalibration)`
++       muda um eixo de um gráfico. `import tasseomancy.*` não traz nenhuma delas, e a predefinição do
+
+@ 0 1 0 031fad7a3f0875ae1c4f7793592c0ce3
++   entry .linearCalibration   posições lineares, estendidas para fora até passos inteiros de graduação: o mesmo que a predefinição
+
+@ 0 1 0 18a80929151e2cd3124725dd0dc8559b
++   entry .exponentialCalibration   posições exponenciais com a curvatura predefinida `3.0`, sobre o intervalo de uma escala linear
+
+@ 0 1 0 0a08aaffc517138b0679a0cf1dfbe691
++ entry .palettes   as paletas de gráfico predefinidas, cada uma um given a importar pelo nome
+
+@ 0 3 0 0eec1abe1530114900e8beb307d7efab
++       `import tasseomancy.*` não traz nenhuma; a predefinição do objeto companheiro é
++       `ChartPalette.slate`, que `slateChartPalette` repete. Um import com âmbito léxico tem
++       precedência sobre a predefinição:
+
+@ 0 2 0 1381cfd7f410e8cc000c45f7fbf5ff6b
++       A predefinição do objeto companheiro, `FontMetric.fromStyle`, mede com os avanços da própria
++       fonte do estilo quando ela tem um ficheiro incorporado e, caso contrário, com a média; estas
+
+@ 0 2 0 12879c3300ce46371523968aca476713
++   entry .averageFontMetric   seis décimos de em por carácter: a largura de uma face proporcional média
++   entry .tabularFontMetric   meio em por carácter: uma face monoespaçada

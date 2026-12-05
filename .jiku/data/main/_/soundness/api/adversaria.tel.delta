@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 0 1 0 072497c30ed6a4b10c178635ee398d74
++     honors to rename a field or a variant on the wire, with `relabelling` and
+
+@ 0 3 0 00b8483b2c7ee220148e5897b3cf659f
++         is not a single field. `#fields` maps each field carrying an annotation of the
++         requested type to those annotations, so a field with only other annotations is not
++         in it.
+
+@ 0 1 0 120c57a88e6f277e0bec497a137a0bd0
++   entry #names   the names of the fields whose type conforms to the instance's `Result`, in declaration order

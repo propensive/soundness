@@ -1,0 +1,110 @@
+jiku 2 language
+
+@ 0 10 0 12d9ad953b29993c123b71946b082044
++ entry .sh   `sh"…"` 插值器：在代码编译时解析的 `Command`，代入的值会被转义
++     `sh"ls -la $directory"` 是一个 `Command`，其参数是字面量中的各个单词，按空白拆分，并像 POSIX shell 那样处理单引号、双引号和反斜杠转义。
++     不会运行任何 shell：参数直接交给程序，因此代入值中的元字符永远不会被解释。
++     解析在代码编译时通过 `Sh.Runtime` 解析器进行，错误会报告在引起它的字符处：_this single quote is never closed_ 和 _this double quote is never closed_ 报告在打开的那个引号处，_a command cannot end with an escape character_ 报告在末尾的反斜杠处，而 _an escape character cannot appear immediately before a substitution_ 报告在写在 `$` 之前的反斜杠处。
+
+@ 0 103 0 0f7e8696ce8c9a8f131fdaf543c13c9e
++   entry #alias   `alias`（列出或定义 shell 别名）以 `Text` 运行：命令结束后的全部输出
++   entry #ar   `ar`（维护归档库）以 `Text` 运行：命令结束后的全部输出
++   entry #at   `at`（把命令排入队列，稍后运行）以 `Text` 运行：命令结束后的全部输出
++   entry #awk   `awk`（模式扫描语言）以 `Text` 运行：命令结束后的全部输出
++   entry #basename   `basename`（把路径剥离到其最后一个路径段）以 `Text` 运行：命令结束后的全部输出
++   entry #batch   `batch`（把命令排入队列，在负载允许时运行）以 `Text` 运行：命令结束后的全部输出
++   entry #bc   `bc`（任意精度计算器）以 `Text` 运行：命令结束后的全部输出
++   entry #cat   `cat`（拼接文件）以 `Chain[Text]` 运行：惰性地给出其各行
++   entry #chgrp   `chgrp`（更改文件的组）以 `Exit` 运行：其状态即其结果
++   entry #chmod   `chmod`（更改文件的模式）以 `Exit` 运行：其状态即其结果
++   entry #chown   `chown`（更改文件的所有者）以 `Exit` 运行：其状态即其结果
++   entry #cksum   `cksum`（文件的 CRC 校验和与大小）以 `Text` 运行：命令结束后的全部输出
++   entry #cmp   `cmp`（逐字节比较两个文件）以 `Text` 运行：命令结束后的全部输出
++   entry #comm   `comm`（两个已排序文件共有或不共有的行）以 `Text` 运行：命令结束后的全部输出
++   entry #command   `command`（绕过 shell 函数运行命令）以 `Text` 运行：命令结束后的全部输出
++   entry #cp   `cp`（复制文件）以 `Exit` 运行：其状态即其结果
++   entry #crontab   `crontab`（编辑 cron 表）以 `Text` 运行：命令结束后的全部输出
++   entry #csplit   `csplit`（按上下文拆分文件）以 `Text` 运行：命令结束后的全部输出
++   entry #cut   `cut`（选取每行的列）以 `Text` 运行：命令结束后的全部输出
++   entry #date   `date`（打印或设置日期）以 `Text` 运行：命令结束后的全部输出
++   entry #dd   `dd`（复制并转换块）以 `Text` 运行：命令结束后的全部输出
++   entry #df   `df`（可用磁盘空间）以 `Text` 运行：命令结束后的全部输出
++   entry #diff   `diff`（两个文件之间的差异）以 `Text` 运行：命令结束后的全部输出
++   entry #dirname   `dirname`（把路径剥离到其所在目录）以 `Text` 运行：命令结束后的全部输出
++   entry #du   `du`（磁盘用量）以 `Text` 运行：命令结束后的全部输出
++   entry #echo   `echo`（写出其参数）以 `Text` 运行：命令结束后的全部输出
++   entry #ed   `ed`（行编辑器）以 `Text` 运行：命令结束后的全部输出
++   entry #env   `env`（打印或修改环境）以 `Text` 运行：命令结束后的全部输出
++   entry #expand   `expand`（把制表符转换为空格）以 `Text` 运行：命令结束后的全部输出
++   entry #expr   `expr`（对表达式求值）以 `Text` 运行：命令结束后的全部输出
++   entry #file   `file`（猜测文件的类型）以 `Text` 运行：命令结束后的全部输出
++   entry #find   `find`（遍历目录树）以 `Text` 运行：命令结束后的全部输出
++   entry #fold   `fold`（折叠长行）以 `Text` 运行：命令结束后的全部输出
++   entry #gencat   `gencat`（构建消息目录）以 `Text` 运行：命令结束后的全部输出
++   entry #getconf   `getconf`（配置值）以 `Text` 运行：命令结束后的全部输出
++   entry #getopts   `getopts`（解析选项参数）以 `Text` 运行：命令结束后的全部输出
++   entry #grep   `grep`（匹配某个模式的行）以 `Chain[Text]` 运行：惰性地给出其各行
++   entry #hash   `hash`（shell 的命令哈希表）以 `Text` 运行：命令结束后的全部输出
++   entry #head   `head`（文件的前几行）以 `Chain[Text]` 运行：惰性地给出其各行
++   entry #iconv   `iconv`（在字符编码之间转换）以 `Text` 运行：命令结束后的全部输出
++   entry #id   `id`（用户和组的身份）以 `Text` 运行：命令结束后的全部输出
++   entry #join   `join`（按公共字段连接两个文件）以 `Text` 运行：命令结束后的全部输出
++   entry #kill   `kill`（发送信号）以 `Exit` 运行：其状态即其结果
++   entry #ln   `ln`（创建链接）以 `Exit` 运行：其状态即其结果
++   entry #locale   `locale`（区域设置信息）以 `Text` 运行：命令结束后的全部输出
++   entry #localedef   `localedef`（编译区域设置定义）以 `Text` 运行：命令结束后的全部输出
++   entry #logger   `logger`（写入系统日志）以 `Text` 运行：命令结束后的全部输出
++   entry #logname   `logname`（登录名）以 `Text` 运行：命令结束后的全部输出
++   entry #lp   `lp`（把文件发送到打印机）以 `Text` 运行：命令结束后的全部输出
++   entry #ls   `ls`（列出目录）以 `Chain[Text]` 运行：惰性地给出其各行
++   entry #m4   `m4`（宏处理器）以 `Text` 运行：命令结束后的全部输出
++   entry #mailx   `mailx`（发送和阅读邮件）以 `Text` 运行：命令结束后的全部输出
++   entry #man   `man`（手册页）以 `Chain[Text]` 运行：惰性地给出其各行
++   entry #mesg   `mesg`（允许或拒绝发往终端的消息）以 `Text` 运行：命令结束后的全部输出
++   entry #mkdir   `mkdir`（创建目录）以 `Exit` 运行：其状态即其结果
++   entry #mkfifo   `mkfifo`（创建命名管道）以 `Exit` 运行：其状态即其结果
++   entry #mknod   `mknod`（创建特殊文件）以 `Exit` 运行：其状态即其结果
++   entry #mv   `mv`（移动文件）以 `Exit` 运行：其状态即其结果
++   entry #newgrp   `newgrp`（更改当前组）以 `Exit` 运行：其状态即其结果
++   entry #od   `od`（以八进制或其他进制转储文件）以 `Text` 运行：命令结束后的全部输出
++   entry #paste   `paste`（逐行合并文件）以 `Text` 运行：命令结束后的全部输出
++   entry #patch   `patch`（应用 diff）以 `Text` 运行：命令结束后的全部输出
++   entry #patchchk   `patchchk`（检查补丁）以 `Text` 运行：命令结束后的全部输出
++   entry #pax   `pax`（可移植归档工具）以 `Text` 运行：命令结束后的全部输出
++   entry #pr   `pr`（为打印而给文件分页）以 `Text` 运行：命令结束后的全部输出
++   entry #printf   `printf`（格式化输出）以 `Text` 运行：命令结束后的全部输出
++   entry #ps   `ps`（正在运行的进程）以 `Text` 运行：命令结束后的全部输出
++   entry #pwd   `pwd`（工作目录）以 `Text` 运行：命令结束后的全部输出
++   entry #read   `read`（把一行读入变量）以 `Text` 运行：命令结束后的全部输出
++   entry #renice   `renice`（更改进程的优先级）以 `Text` 运行：命令结束后的全部输出
++   entry #rm   `rm`（删除文件）以 `Exit` 运行：其状态即其结果
++   entry #rmdir   `rmdir`（删除空目录）以 `Exit` 运行：其状态即其结果
++   entry #sed   `sed`（流编辑器）以 `Chain[Text]` 运行：惰性地给出其各行
++   entry #sleep   `sleep`（暂停一段时间）以 `Exit` 运行：其状态即其结果
++   entry #sort   `sort`（对行排序）以 `Chain[Text]` 运行：惰性地给出其各行
++   entry #split   `split`（把文件拆分成若干部分）以 `Text` 运行：命令结束后的全部输出
++   entry #strings   `strings`（二进制文件中的可打印字符串）以 `Chain[Text]` 运行：惰性地给出其各行
++   entry #stty   `stty`（读取或设置终端的行规程）以 `Text` 运行：命令结束后的全部输出
++   entry #tabs   `tabs`（设置终端的制表位）以 `Text` 运行：命令结束后的全部输出
++   entry #tail   `tail`（文件的最后几行）以 `Chain[Text]` 运行：惰性地给出其各行
++   entry #tee   `tee`（把输入复制到文件和输出）以 `Text` 运行：命令结束后的全部输出
++   entry #test   `test`（对条件求值）以 `Text` 运行：命令结束后的全部输出
++   entry #touch   `touch`（更新文件的时间戳，必要时创建文件）以 `Exit` 运行：其状态即其结果
++   entry #tput   `tput`（终端能力）以 `Text` 运行：命令结束后的全部输出
++   entry #tr   `tr`（转换字符）以 `Text` 运行：命令结束后的全部输出
++   entry #tsort   `tsort`（拓扑排序）以 `Text` 运行：命令结束后的全部输出
++   entry #tty   `tty`（终端的设备名）以 `Text` 运行：命令结束后的全部输出
++   entry #umask   `umask`（文件创建掩码）以 `Text` 运行：命令结束后的全部输出
++   entry #unalias   `unalias`（删除别名）以 `Text` 运行：命令结束后的全部输出
++   entry #uname   `uname`（系统的名称）以 `Text` 运行：命令结束后的全部输出
++   entry #unexpand   `unexpand`（把空格转换为制表符）以 `Text` 运行：命令结束后的全部输出
++   entry #uniq   `uniq`（丢弃或计数重复的行）以 `Chain[Text]` 运行：惰性地给出其各行
++   entry #uudecode   `uudecode`（解码 uuencode 编码的文件）以 `Text` 运行：命令结束后的全部输出
++   entry #uuencode   `uuencode`（为邮件编码文件）以 `Text` 运行：命令结束后的全部输出
++   entry #waitCommand   `wait`（等待后台作业）以 `Text` 运行：命令结束后的全部输出
++   entry #wc   `wc`（统计行数、单词数和字节数）以 `Text` 运行：命令结束后的全部输出
++   entry #who   `who`（谁已登录）以 `Text` 运行：命令结束后的全部输出
++   entry #write   `write`（写入另一个用户的终端）以 `Text` 运行：命令结束后的全部输出
++   entry #which   `which`（在 `PATH` 上查找程序）以调用方所要求的路径类型运行
++       一个内联 given，适用于任何 `Instantiable across Paths from Text` 的类型：`val git: Path on Linux = sh"which git"()` 通过路径类型的 `Computable` 实例，把去除首尾空白的输出读取为路径。
++       该类型必须由期望类型确定，因为命令本身无法选择它。

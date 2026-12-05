@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 0ad2ad6773a622540bb7c0bccd1e43ee
++ Uma imagem Wasm regista as interfaces que o seu componente exporta e importa, para que um host
+
+@ 0 1 0 06bc737a99c75336014ca9d2641860ea
++ foi linkado, e a imagem obtém-nas dali, então o contrato é escrito uma só vez.
+
+@ 0 2 0 07735c37ca288b501aed89b5466412ed
++ descreve o artefacto, e [composabilidade](../../philosophy/composability.md) a forma como duas
++ bibliotecas se encontram num valor simples.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 3 0 19a01f0f87d132eb19d8122159706222
++     detail
++         `case Hex(n)` correspond à un texte que lit `Numerals.int(text, 16)` — des chiffres
++         hexadécimaux ASCII de l'une ou l'autre casse, avec un signe optionnel — et lie sa valeur ;
++         tout autre texte, ou un nombre trop grand pour un `Int`, ne correspond pas.

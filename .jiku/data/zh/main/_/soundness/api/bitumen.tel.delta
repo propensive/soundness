@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 9 0 054c470753a832781edc651fc0521bc2
++     归档就是数据。
++     `Tarfile` 是由 `Tar.Entry` 组成的 `List`，每个条目可以是文件、目录、硬链接或符号链接、设备、FIFO 或稀疏文件，各自带有作为有类型值的 Unix 模式、所有者和时间戳；`Arfile` 则是由 `Ar.Entry` 成员组成的 `List`。
++     两者都通过一个 `Streamable` given 以字节流的形式输出，因此把它们写到磁盘与写入任何其他值没有区别，并且 `Tarfile` 可以用 `gzip`、`zlib` 或 `deflate` 压缩。
++     条目的名称是一个 `Tar.Ref`，即一个 `Relative on Tar` 路径，它不能是绝对路径，也不能爬升到归档的根之上，因此恶意条目会在解析时失败，而不会在解压时逃逸出去。
++     条目的正文是一个 `Archive.Body`：由从来源惰性拉取并被 memoize 的数据块组成，因此任意大小的归档都能逐个条目地读取，而无需整体载入内存。
+
+@ 0 43 0 1915b6fb8a4449d01ffb55b6b96fd55d
++         `Tar.Header` 把 USTAR 头部块的十六个字段保存为未经解码的 `Data` 切片（这个 case class 中不做任何解释），它的伴生对象则保存读取器应用于这些字段的解码器：`.parse` 切分一个块，`.verifyChecksum` 校验它，`.decodeOctal` 读取一个数值字段，`.decodeNulText` 读取一个以 NUL 结尾的文本字段，`.isZeroBlock` 识别归档结束标记。
++         这些是读取器自己的工具，对必须在块级别检查或修复归档的程序公开；读取条目的程序用的是 `Tarfile.read`。
++     entry .blockSize   tar 块以及头部的大小：512 字节
++     entry .checksumOffset   校验和字段在头部中的起始位置：第 148 字节
++     entry .checksumLength   校验和字段的长度：8 字节
++     entry .parse   把一个 512 字节的块切分为一个 `Tar.Header`
++         短于 `.blockSize` 的块会抛出带有原因 `TruncatedStream` 的 `Tar.Error`，然后尽力切分，缺失的类型标志被读作普通文件。
++     entry .verifyChecksum   用头部块各字节之和校验它所记录的校验和
++         求和时把八个校验和字节当作空格，正如格式所规定的那样；不匹配会抛出带有原因 `BadChecksum` 的 `Tar.Error`，并携带两个值。
++         校验和不通过的块在任何方面都不可信，包括用于定位下一个头部的大小，因此读取器在这一点上结束遍历，而不是从损坏的字节中制造出一连串错误。
++     entry .decodeOctal   数值字段：可选的前导空格，八进制数字，然后是 NUL 或空格
++         以 `U32` 返回该值。
++         没有数字的字段，或以 NUL 或空格之外的字符结尾的字段，会抛出带有原因 `BadOctal` 的 `Tar.Error`，并指明该字段。
++     entry .decodeNulText   一个文本字段，截至它的第一个 NUL 字节，按 UTF-8 解码
++     entry .isZeroBlock   一个块是否全为零：即归档结束标记
++     entry #name   条目名称的前 100 个字节
++     entry #mode   权限位，八进制
++     entry #uid   所有者的数字 id，八进制
++     entry #gid   组的数字 id，八进制
++     entry #size   条目以字节计的大小，八进制
++     entry #mtime   自纪元起以秒计的修改时间，八进制
++     entry #checksum   头部的校验和，八进制
++     entry #typeFlag   说明这是哪种条目的那一个字节
++         即 `TypeFlag` 编码成的字节：文件为 `'0'` 或 NUL，目录为 `'5'`，符号链接为 `'2'`，pax 扩展头部为 `'x'`，依此类推。
++     entry #linkName   链接目标的前 100 个字节
++     entry #magic   应为 `ustar` 加 NUL 的六个字节
++     entry #version   应为 `00` 的两个字节
++     entry #uname   所有者的名称，最多 32 个字节
++     entry #gname   组的名称，最多 32 个字节
++     entry #devMajor   设备条目的主设备号，八进制
++     entry #devMinor   设备条目的次设备号，八进制
++     entry #prefix   USTAR 前缀：最多 155 个字节，用 `/` 接在 `#name` 之前
++   entry .Entry   tar 归档的一个条目：文件、目录、链接、设备、FIFO、稀疏文件或元数据块
+
+@ 0 6 0 145db4d04fe771660fd62171e1b433ad
++     entry .apply   一个文件条目，打上当前时间的时间戳，由作用域中的 `Timekeeper` 报出
++         `Tar.Entry(name, data, mode, user, group)` 用任何 `Streamable by Data` 的东西（`Data`、某个代码页中的 `Text`、`Stream`）构造一个 `File`，内容被读入一个 `Archive.Body` 并被 memoize。
++         模式默认为 `UnixMode()`（`rw-r--r--`），所有者和组默认为 id `0`，修改时间默认为调用的时刻。
++         若要固定的时间戳（可复现的归档需要这样），请用 `.at`。
+
+@ 0 12 0 1d850421498641f40b798f9241b9c3a4
++   entry .zeroBlock   由 512 个零字节组成的块：每个归档都以两个这样的块结尾
++   entry .streamable   把 `Tarfile` 作为它的 tar 块输出为流：`tarfile.source[Data]`、`path.write(tarfile)`
++       这个 given 使 `Tarfile` 是 `Streamable by Data over Credit` 的，它位于隐式作用域内。
++       流的内容依次是每个条目的前导部分（按 `longNameFormat` 的要求，为 pax 块或 GNU 长名称块）、头部和填充后的载荷，然后是两个零块；每个条目的正文在流到达它时才被打开。
++   entry .read   把字节流惰性地解析为 tar 条目，每一步一个条目
++       `Tarfile.read(stream)` 返回一个 `Iterator[Tar.Entry]^`，它在前进时直接从流中解析，无论流以怎样的数据块边界到达都能吸收：归档从不被整体载入内存。
++       它会消费这个流（流的所有权转移给迭代器），并且需要一个 `Tactic[Tar.Error]`。
++       压缩的归档就是一个以同样方式读取的解压流：`Tarfile.read(stream.decompress[Gzip])`。

@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 6 0 1e8bc3e936c2c0c607597afa153e6840
++     opticals sobre o seu próprio tipo de valor: JSON, XML, YAML, CBOR e Protobuf no objeto
++     companheiro do tipo, onde são encontrados sem import, e TEL, CSV e DSV num pacote
++     `optics` (`telLens`, `dsvCellLens`, `dsvRowOptical`), do qual são importados pelo nome. Um
++     valor codificável simples fica à direita do `=` por meio de `Coercible`: JSON e XML têm
++     uma instância no objeto companheiro, e os outros formatos, um pacote `conversions`
++     (`encodableToTel`, …).
+
+@ 0 1 0 03c369b87dc2b7930d9e545148ef4805
++     Um caminho errado é relatado com as suas próprias palavras, por meio de três givens que nunca
+
+@ 0 2 0 0296b2c62aeead261822262f671707a8
++       os formatos fornecem os seus próprios para os seus arrays (`Json.eachOptical`,
++       `Xml.eachOptical`, `telEachOptical`, `dsvRowEachOptical`).
+
+@ 0 1 0 1ce40f4ae0d2b3d70890120cbf9d9854
++       candidato a cada conversão, e a sua macro sempre aborta; onde nenhum outro candidato é
+
+@ 0 1 0 07c626fe90cada9200b1991e3f9deab4
++       a cada lente que é buscada. A sua macro sempre aborta: para uma case class, com o campo

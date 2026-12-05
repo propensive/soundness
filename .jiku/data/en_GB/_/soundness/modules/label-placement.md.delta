@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 105e95a08a84ed48138eba1d364176e7
++ label which sits beside a marker rather than on its centre.
+
+@ 0 1 0 0d070eb14f772d4a14393fc68b178963
++ `padding` is clearance demanded around a label beyond its own box, so neighbouring labels are

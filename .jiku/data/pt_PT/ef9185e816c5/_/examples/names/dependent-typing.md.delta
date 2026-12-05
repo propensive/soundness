@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 08bda8e4827f0ad1031c0a86168d6a99
++ âmbito cujas regras o texto satisfaz. Um literal é ao mesmo tempo uma tag e um branch, e outro,
+
+@ 0 1 0 027505b3b0e8bc3d02d79e8220bbd024
++ [Devolver um tipo preciso](../../soundness/modules/interpolation.md#returning-a-precise-type)

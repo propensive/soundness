@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 11fa0e914404fe88189c004c080f90dd
++ declaração e reúne as falhas num só erro, `Css.Errors`, que quem chama trata como trataria
+
+@ 0 1 0 0bc20f0db8cc395c01c213458e7b62c4
++ [Análise](../../soundness/modules/css.md#parsing) diz o que cada falha regista.

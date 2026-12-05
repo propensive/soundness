@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 143f93c171069aa30a7f0a7a89d2d1f4
++ # Cada resultado de uma atualização tem um nome
+
+@ 0 2 0 03050fb319f25aae1d286b55c174de73
++ O launcher que verifica uma atualização não relata sucesso ou falha. Ele regista um de sete
++ resultados, e a aplicação que lê o registo responde a cada um deles.
+
+@ 0 1 0 1ff2dd48f84be49c1397885a3ec5eda1
++ [Preparar uma atualização](../../soundness/modules/daemons.md#staging-an-upgrade) diz o que cada

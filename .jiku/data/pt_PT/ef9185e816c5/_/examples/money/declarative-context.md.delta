@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1f7d0da3f897d50f0b89c3e0a24ec9c8
++ Como uma quantia é escrita não é uma propriedade da quantia. Um estilo de moeda no âmbito decide
++ entre o símbolo da moeda e o seu código ISO, para cada quantia que é mostrada ali.

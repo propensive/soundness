@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 194b4736db9323bd11faf3dd3b50c13a
++ # Uma tag de fecho que não corresponde
+
+@ 0 1 0 048b88d099de9f3a0e21ebfee8c0808a
++ Um literal `x"…"` é XML que o compilador analisa, com as suas substituições no lugar. Uma tag

@@ -1,0 +1,114 @@
+jiku 2 language
+
+@ 0 1 0 1569d2dff79aaed20e4b99d42741b6cf
++ erro seja apanhado em [tempo de compilação], em vez de aparecer como uma resposta errada ou uma
+
+@ 0 1 0 17efdc29c24f44b3181ce709840503e8
++ execução. Cada operação é escrita em função da [classe de tipos] `Textual`, de modo que os mesmos
+
+@ 0 2 0 046e74885d2f70bd053b0a71f083eea9
++ A `String` do Java acumulou os seus métodos ao longo de décadas, e isso nota-se. Nenhuma das suas
++ armadilhas é apanhada pelos tipos, de modo que cada erro espera pelo tempo de execução:
+
+@ 0 1 0 1e4848909adc411606f4696cc64e09e6
++ row  `indexOf`  devolve `-1` para "não encontrado"  `offsetOf` devolve uma posição `Optional`
+
+@ 0 1 0 17eee9fb155835e31377a516aaf3e3a8
++ row  qualquer método que devolve uma string  pode devolver `null`  nada devolve `null`
+
+@ 0 1 0 189a7514bdb2fc5b01e5bd0ba1b38a19
++ deliberadamente. Três regras valem em toda a parte:
+
+@ 0 3 0 0f32995afa94e2081df211d88726066a
++ - Nada devolve `null`. A ausência é um valor [opcional](optional-values.md).
++ - Nada devolve um array mutável.
++ - Nada recebe `Any` e chama `toString` sobre ele em silêncio. Um valor precisa de dizer como se
+
+@ 0 1 0 08f971b5e45f23f212639f5c1b0ecc53
++ no âmbito, e o último import permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 1130c38bc04657851589f4c65331127d
++ ### Escrever texto
+
+@ 0 1 0 16a57ddb2dfe1ac90e8defa6da4bbf3f
++ ### Dividir e juntar
+
+@ 0 1 0 0ecbdc377e0a32d01df63df1dfd14f17
++ `cut` divide o texto num delimitador, que pode ser um `Text`, um `Char` ou uma
+
+@ 0 1 0 02986351cb2c88d810e6a7fe3bfe05d4
++ elementos forem coleções, `join` concatena-os, e o separador é então um dos elementos *deles*;
+
+@ 0 1 0 1f9b34e18bdfb4bd0ff4d2587491776d
++ ### Fatiar
+
+@ 0 2 0 02259dab94b706ea1cd9754c1c8766d6
++ `keep` toma um número de caracteres e `skip` descarta-os. Ambos contam a partir da esquerda por
++ omissão, e a partir da direita com `Rtl`. `snip` divide o texto numa posição, num par:
+
+@ 0 1 0 0bcc9ec8b42488cb074373be7eeffcb8
++ diante, que contam a partir de um. Do quinto ao sétimo carácter é `Quin thru Sept`, de modo que
+
+@ 0 1 0 0d68da843b8087ba1c3f163d7da3956c
++ [Coleções](collections.md#positions-and-access) usa os mesmos ordinais para as posições numa
+
+@ 0 1 0 06c2fe28851c37911aa628f897c5be41
++ ### Transformar
+
+@ 0 1 0 1db097156b58c6bf194ad26ffd9e7f8d
++ [Caracteres](characters.md) descreve o que se pode perguntar sobre um único carácter.
+
+@ 0 1 0 17425e0bb86fbb85183f58f48f4fe63f
++ ### Ordenar e comparar texto
+
+@ 0 2 0 134b38ae799d6d71128ec013194d52d0
++ *collation*, e um programa que ordena texto sem escolher uma está a fazer uma escolha da qual não
++ sabe. Por isso, ordenar texto, ou compará-lo com `<`, precisa de uma collation no âmbito. Sem
+
+@ 0 2 0 127896c23d85933e06719050390d779b
++ O texto divide-se em palavras, e as palavras juntam-se de novo numa convenção de nomes.
++ `uncamel` quebra um identificador em camel case ou Pascal case nas suas palavras, em minúsculas.
+
+@ 0 1 0 008dfa20bb21b6de193f50a7493b0ef1
++ ### Preencher e ajustar
+
+@ 0 1 0 0c9edc60fdf4fcf700e81dc2fda7b623
++ `pad` estende o texto até uma largura, `center` preenche-o dos dois lados, e `fit` impõe uma
+
+@ 0 1 0 12bbc7303d9d1080016856d8fdd7f4a1
++ `Text is Measurable` no âmbito. Aqui ele é `uniformMetric`, que conta cada carácter como uma
+
+@ 0 1 0 191af3de6e40b450003e181bc433881d
++ ### Buscar
+
+@ 0 1 0 012b994babac97ba0413dbd283515ae7
++ row  `offsetOf`  onde outro texto ocorre, buscando a partir da esquerda por omissão
+
+@ 0 2 0 1c8fc72ca113ee4100393890d4fa90d1
++ O texto é codificado em bytes por meio da codificação de caracteres no âmbito, e os bytes são
++ descodificados de volta:
+
+@ 0 1 0 00bf036f74c3e27702d25b64529127c2
++ meio de uma medida `Proximity` no âmbito. A distância de
+
+@ 0 1 0 0d5f061772f8413015902f547a85c500
++ carácter entre eles:
+
+@ 0 1 0 03085913d9607619017f8564c657ef03
++ que é como uma sugestão de "quis dizer" é produzida a partir de uma lista grande de
+
+@ 0 2 0 10246004846b4bcf07d7b37c18e4b278
++ Um grafema também nem sempre tem uma coluna de largura num terminal. Sob uma métrica no
++ âmbito, `metrics` dá a largura que o terminal de facto usará. Isso é uma coluna para ASCII, uma
+
+@ 0 1 0 0d140dcc7a75ebdc0853d31ee26e7f90
++ Alinhar colunas de texto num [terminal](terminal.md) depende dessa largura.
+
+@ 0 1 0 07dd861cafe28f331f03e769c839cf5c
++ ### Renderizar números
+
+@ 0 1 0 05ac19b11b67f0401d11aa86b71d880f
++ significativos, e cada `show` de um número de vírgula flutuante consulta o que estiver no âmbito:
+
+@ 0 1 0 0d6cbe01b9a0373c11c381298a519d64
++ Cada operação acima é definida sobre a classe de tipos `Textual`, e não apenas sobre `Text`. Um

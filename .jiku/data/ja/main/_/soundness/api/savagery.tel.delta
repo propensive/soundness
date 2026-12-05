@@ -1,0 +1,95 @@
+jiku 2 language
+
+@ 0 8 0 0d6b7c2c25c20f1809e27255fa79724d
++     _Savagery_ は SVG を文字列ではなく値から組み立てる。
++     SVG 文書は小さな言語に満ちた XML である — パスの `d` 属性は座標のプログラムであり、`transform` は関数のパイプラインであり、色と長さにはそれぞれ独自の構文がある — そして、それらを連結するプログラムは、そのすべてを一度に正しく書かなければならない。
++     ここでは `Point` は位置、`Delta` は変位であり、両者は別個の型で、その間にベクトル演算がある。パスは名前の付いたステップによって伸びていく `Svg.Outline` である。変換は図形の座標に適用されるのではなく、図形に記録される `Transform` 値である。そして、それぞれの小さな言語は、それを理解する型によって `in[Xml]` または `encode` として描画される。
+
+@ 0 7 0 1e25638d20165bda1bc4a8cd19fdb8ff
++     パースは逆向きに働く。`text.read[Svg]` と `text.load[Svg]`（または `data.load[Svg]`）は SVG のテキストを型付きの図形へ読み戻し、ルートが `<svg>` でないとき、パスのデータが不正なとき、色、長さ、viewBox が不正なとき、あるいは幅と高さの単位が異なるときに `Svg.Error` を発生させる。
++     `XmlSchema` は必要ない。SVG の語彙は図形の型によって検証されるので、下層の XML は自由形式のスキーマに対してパースされる。
++     `construables` パッケージの `svgConstruable` は、名前でインポートする given であり、`image/svg+xml` メディアタイプから `Svg` を構築できるようにする。
+
+@ 0 8 0 0253550059559bd01f5b3a1343ffcb6a
++         column  ケース
++         column  コード
++         column  メッセージ
++         column  注記
++         row  `NotAnSvg(label)`  1  _the root element was `<label>` instead of `<svg>`_  断片のノードの中に `<svg>` がなかった場合も
++         row  `MalformedPathData(data)`  2  _the path data `data` could not be parsed_  未知のコマンドを含む `d` 属性、または数が来るべきところに数でないもの
++         row  `MalformedColor(color)`  3  _the color `color` could not be parsed_  `#rgb`、`#rrggbb`、`rgb(r, g, b)`、または名前付きの色 red、green、blue、black、white、yellow、cyan、magenta のいずれでもない `stop-color`
++         row  `MalformedLength(length)`  4  _the length `length` is not a number with a unit_  ルートの `width` または `height`。単位は省略できる
+
+@ 0 18 0 18422450dceae443168b90fe82eeca40
++         通常は直接呼ばない。`read[Svg]` と `load[Svg]` がこれを経由する。
++         公開メソッドはすでにパース済みの `Xml` 値を取るので、SVG がより大きな文書の 1 要素であるときに役立つ。
++         パスのデータは `M`、`L`、`H`、`V`、`C`、`Q`、`Z` のコマンドを大文字小文字の両方でサポートし、移動の後には暗黙の直線が続く。絶対的な水平のみ、垂直のみのストロークは存在しないので、`H` と `V` はどちらの大文字小文字でも相対的な `Stroke.Draw` になり、絶対形については情報が失われる。
++         変換のリストは `translate`、`scale`、`rotate`、`skewX`、`skewY`、`matrix` を認識し、未知の関数は読み飛ばす。インラインの `style` は `name: value` の宣言に分割される。`points` 属性は空白またはカンマで区切られた組を取る。
++     entry .labelOf   要素のラベル。それ以外のノードなら `<unknown>`
++     entry .findSvg   ノードのリストの中の `<svg>` 要素。なければ `Svg.Error(NotAnSvg)`
++         `Tactic[Svg.Error]` を必要とする。
++     entry .rootElement   `Xml` 値の `<svg>` 要素：その値自身、または断片のノードの中のもの
++         他のラベルの要素に対しては `Svg.Error(NotAnSvg(label))` を発生させる。
++     entry .decodeSvg   定義と図形をデコードした `Svg` としての `<svg>` 要素
++         長さが不正なとき、単位が一致しないとき、viewBox が不正なとき、パスのデータが不正なとき、またはグラデーションの色が不正なときに `Svg.Error` を発生させる。
++   entry .Id   テキストとは別個の型としての要素の識別子
+
+@ 0 2 0 0e85a796eff4118b0da08c3e1793579e
++         `Svg.LinearGradient(id, stops*)`。各 `Stop` は `[0, 1]` の中のオフセットと、任意の `Chromatic` な型の色である。
++         パースしたグラデーションは `Color in Srgb` の停止点を持つ。
+
+@ 0 12 0 02873bfa371bfb9d17dcf4069cd79ad8
++     entry #id   グラデーションの識別子。図形の `fill` がこれを参照する
++     entry #stops   色の停止点。順番どおり
++   entry #width   ビューポートの幅。`#unit` またはユーザー単位で
++   entry #height   ビューポートの高さ
++   entry #defs   定義。`<defs>` の中に、`@font-face` のスタイルがあればその後に書かれる
++   entry #figures   図形。描画順に
++   entry #transforms   図形全体に適用される変換：図形はそれを持つ `<g>` に包まれる
++       任意の `Transformable` と同様に、`translate`、`rotate`、`scale`、`skew`、`transform` 拡張メソッドで追加する。
++   entry #unit   `#width` と `#height` の単位。ユーザー単位なら `Unset`
++   entry #viewBox   表示するユーザー空間の矩形。原点からのビューポートのサイズなら `Unset`
++   entry #Metadata   `Document[Svg]` が図形のほかに持つもの：その `Encoding`
+
+@ 0 5 0 1d2ddda6f36a2e90055fba6ab12e2b4a
++         どの図形も、コンパニオンの `.encodable` を通して `figure.in[Xml]` としてその SVG 要素へ描画され、ケース名とラベル付きのフィールドで検査用に表示され、`id`、インラインの `style`、そして `transforms` のリストを持てる。これらは存在するときだけ、`id`、`style`、`transform` 属性としてこの順に書かれる。
++         `Figure.fonts` は図形のリストがテキストを組むフォントを集めるので、`Svg` はそれらの `@font-face` 規則を持てる。
+
+@ 0 9 0 0ad80893fe54c9d617c772e6b076da8f
++     entry .encodable   すべてのサブタイプについて、図形の SVG 要素。`figure.in[Xml]` として
++         `Figure` で上限が定められているので、`Figure` と同様に `Rectangle` や `Outline` にも適用される。
++     entry .inspectable   図形をケース名と各フィールドのラベルで描画し、ストロークと変換を読みやすく示す
++         `Rectangle(position:Point(x:0.0F ╱ y:0.0F) ╱ width:10.0F ╱ …)`。XML と異なり、パスの操作は 1 つの `d` 属性に圧縮されない。
++     entry .fonts   図形のリストがテキストを組むフォント。グループも含む
++     entry #fonts   この図形がテキストを組むフォント：`Lettering` のフォント、`Group` の中の文字のフォント、それ以外はなし
++   entry .Rectangle   `<rect>`：位置、幅、高さ
+
+@ 0 9 0 12564c5556cc261a1a75af54c68bd4ad
++     entry #center   中心
++     entry #xRadius   水平方向の半径
++     entry #yRadius   垂直方向の半径
++     entry #angle   軸の回転。`Angle` で、要素には書かれない
++     entry #transforms   変換。`transform` 属性として書かれる
++     entry #style   インラインの CSS、または `Unset`
++     entry #id   識別子、または `Unset`
++     entry #circle   2 つの半径が等しく、要素が `<circle>` になるかどうか
++   entry .Group   `<g>`：まとめて移動し、スタイルを持ち、識別される図形
+
+@ 0 3 0 1619dc2d969ca1e80a3ac0545df6dfd1
++   entry .apply   2 つの `Float` からの `Delta(dx, dy)`
++   entry .showable   パスのデータが相対的なステップを書くとおり、空白で区切った 2 つの成分
++   entry .inspectable   `Delta(dx:1.0F ╱ dy:-2.0F)`。`Point` と区別するためにラベルが付く
+
+@ 0 1 0 067c3f297fc288141218a9dd4d0948c8
++ entry .Stop   グラデーションの色の停止点：`[0, 1]` の中のオフセットと、任意の `Chromatic` な型の色
+
+@ 0 4 0 13d0e7151ba90b9b15d4aa106442a8e3
++       `Stop(offset, color)`。オフセットは cardinality の `0.0 ~ 1.0` — 範囲付きの数なので、範囲外のオフセットはコンパイルされない — であり、色は `WebColors` の値や `Srgb` のような、`Chromatic` インスタンスを持つ任意の型である。
++       `stop.in[Xml]` として描画すると、色は 6 桁の 16 進数になる。
+
+@ 0 6 0 1d62040803a4178d098bd21b0bfef745
++   entry .encodable   色を `#rrggbb` とする `<stop>` 要素。`stop.in[Xml]` として
++       裸のパラメーターではなく `stop <: Stop[color]` で上限が定められているので、xylophone の包括的な XML エンコーダーより特定的である。
++   entry #offset   停止点がグラデーションのどこにあるか。`0.0` から `1.0` まで
++   entry #color   色
++   entry #chromatic   構築時にキャプチャした、色の型の `Chromatic` インスタンス

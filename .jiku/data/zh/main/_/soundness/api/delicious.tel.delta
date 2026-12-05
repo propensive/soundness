@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 2 0 0bd64f09226d05e10facf9f8bb1aaf36
++     没有任何库提供 `ScalaSyntaxPalette`，因为调色板是对颜色的选择：程序像示例那样将其定义为一个 given，为每个着色类别指定一种颜色。

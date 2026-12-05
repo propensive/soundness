@@ -1,0 +1,33 @@
+jiku 2 language
+
+% 0 1 0 0858fff05fd2ba3a0dc07f2d03d5dbd9
+
+% 0 1 0 16f20f0800daec51110000a1cd09e264
+
+@ 0 5 0 10bb4ea6e1e07c011b7516eac521d9ba
++       Un `Uuid` è una case class dei suoi 64 bit più significativi e meno significativi, `#msb`
++       e `#lsb`. Se ne crea uno nuovo con `Uuid()`, che estrae un identificatore casuale
++       (versione 4) dal `Random` nell'ambito; si scrive in forma letterale con `uuid"…"`;
++       si analizza dal testo con `.parse`, che solleva `Uuid.Error`, o con `.extract`, che
++       restituisce un `Optional`; oppure si costruisce direttamente dalle sue due metà.
+
+% 0 1 0 19b89b6e036980d114701d03c0cb71f6
+
+@ 0 10 0 17dc6f8eed5e11b703d7cdd687040069
++   entry .apply   un nuovo UUID casuale
++       Estrae un identificatore di versione 4 dal `Random` nell'ambito: 122 bit casuali, con
++       versione e variante impostate. Lo si chiama quindi dentro `stochastic`, o nominando una
++       sorgente, come `Uuid()(using Random.secure)`; sotto una `Randomization` con seme vengono
++       estratti di nuovo gli stessi identificatori, e un identificatore che dev'essere difficile
++       da indovinare si estrae da una sicura. Ogni chiamata ne restituisce uno nuovo;
++       `jvmInstanceId` è uno estratto una sola volta per programma in esecuzione. Il costruttore
++       della case class `Uuid(msb, lsb)` ne costruisce uno dalle sue due metà.
++   entry .parse   legge un UUID dal suo testo, sollevando `Uuid.Error` se il testo non lo è
++       Accetta le forme che accetta `java.util.UUID.fromString`: cinque gruppi di cifre
++       esadecimali separati da trattini. Richiede una `Tactic[Uuid.Error]`.
+
+@ 0 4 0 11bbeaa70627e5910489a5d395214b3b
++ entry .jvmInstanceId   un UUID estratto una sola volta per programma in esecuzione, che identifica questo processo
++     Un valore lazy, estratto da `Random.secure` la prima volta che viene letto e identico da
++     allora in poi per tutta la vita del programma, quindi distingue un'istanza in esecuzione da
++     un'altra: nei log, o in un lock o in un messaggio che deve nominare il proprio titolare.

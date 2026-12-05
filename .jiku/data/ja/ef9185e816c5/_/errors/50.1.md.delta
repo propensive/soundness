@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 15a2a3b31602acab0f3a55d5f94f62dc
++ **例。** `↯/s.50.1.1 the ISIN number is not valid because the character - at position 4 is not a digit or uppercase letter`
+
+@ 0 1 0 02c6b774d8239fc101beb0d0adead639
++ **例。** `↯/s.50.1.2 the ISIN number is not valid because its country code XX was not valid`
+
+@ 0 1 0 01b85b435d991466053348ae677e2a22
++ **例。** `↯/s.50.1.3 the ISIN number is not valid because it had length 11, but it should be 12 characters long`
+
+@ 0 1 0 1cfcf3ed80abab8b0a88b5dd864749e3
++ **例。** `↯/s.50.1.4 the ISIN number is not valid because its last digit failed the Luhn check`

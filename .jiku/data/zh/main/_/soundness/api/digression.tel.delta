@@ -1,0 +1,56 @@
+jiku 2 language
+
+@ 0 7 0 1868107d5845e6b80bea06c2683bb5cb
++     - `digression.core`——`StackTrace`、`Codepoint`、`Fqcn`、`Smap`、`stackTrace`、`fqcn"…"` 和 `idempotent`，以及纯文本渲染（`Showable` 和 `Communicable`）。它不读取任何文件，因此可编译到所有平台；默认的 `StackTrace.Resolver` 什么也不做，而读取 TASTy 以找到每个帧来源的解析器是 hyperbole 中的 `stackResolutions.tastyStackResolution`。
++     - `digression.ansi`——`StackTracePalette` 和 `teletypeables` 包：跟踪、帧、方法和异常的彩色、表格化终端渲染。
+
+@ 0 7 0 17bb354860528c7a13282722937470c8
++       `Codepoint` 是 case class，因此两个 `Codepoint` 在指明同一文件和行号时相等，`idempotent` 正是借此识别调用点。
++       它是 `Findable` 的，因此可以作为上下文值被召唤。
++   entry .default   调用点的位置，由宏在召唤该 given 之处找到
++   entry #source   源文件的完整路径，即编译器所看到的路径
++   entry #line   行号，从 1 开始计数
++   entry #text   文件路径的最后一段及行号，形如 `app.scala:42`
+
+@ 0 4 0 04f239cd0bf587fd00f56ad197c666d2
++           row  `InvalidChar(char)`  1  _a segment of the name may not contain the character `char`_
++           row  `InvalidStart(char)`  2  _a segment of the name may not start with the character `char`_  数字
++           row  `EmptyName`  3  _a segment of the name cannot be empty_
++           row  `JavaKeyword(keyword)`  4  _a segment of the name cannot be the Java keyword, `keyword`_
+
+@ 0 4 0 0f6af87b7cfdba3b1156a75278f7662b
++       跟踪可以用 `show` 渲染为对齐的纯文本（`.showable`），渲染为消息（`.communicable`），并且借助 `digression.ansi` 组件，通过 `teletypeables.stackTraceTeletype` 用 `teletype` 以彩色渲染。
++       Soundness 自己的错误是否捕获跟踪，取决于作用域中的 `Diagnostics` given。
+
+@ 0 1 0 060523d106d04e131b398e0925537a6f
++ entry .StackTracePalette   终端堆栈跟踪所用的颜色：消息、文件、方法、行号和强调色
+
+@ 0 5 0 02eb11d695cfee6a1448acba2857cc29
++       为 `teletypeables` 渲染准备的 sRGB 颜色组成的 `iridescence.Palette`，位于 `digression.ansi` 组件中：`#message`、`#file`、`#method` 和 `#line` 颜色，一个 `#separator`，以及五种强调色，它们依次为帧的包着色，使来自同一个包的帧共享一种颜色。
++       伴生对象的 `.default` 处于隐式作用域中；自己定义的 given 会覆盖它。
+
+@ 0 12 0 14d9fa997288a2c40e26b736180f0cb9
++   entry .default   黑底白字，文件和行号为青绿色，强调色为暖色
++   entry #Form   调色板的色彩空间，`Srgb`
++   entry #message   异常行以及 `caused by:` 的颜色
++   entry #file   文件名的颜色
++   entry #method   方法名的颜色
++   entry #line   行号的颜色
++   entry #separator   分隔符的颜色：`at`、`.`、`:`
++   entry #accent1   第一种包强调色
++   entry #accent2   第二种包强调色
++   entry #accent3   第三种包强调色
++   entry #accent4   第四种包强调色
++   entry #accent5   第五种包强调色；第六个包重新使用第一种
+
+@ 0 1 0 1c09cb40807264a11d3f2c07f51fda4c
++ entry .teletypeables   跟踪、帧、方法和异常的彩色终端渲染，按名称导入
+
+@ 0 11 0 14abd1ab8d4037900dda5e3e0dee3c7d
++   entry .stackTraceTeletype   以无边框表格表示的跟踪：每个帧一行，对齐，按包着色
++       先是异常行，然后每个帧一行——`at`、作为一个对齐列的类和方法、作为另一列的文件和行号，以及已解析帧的引用源代码，这一列在终端较窄时最先被省去——每一层内联在其下方有一行 `↳`。
++       与上方帧属于同一个类的帧会弱化显示，编译器的管道代码也是如此；原因在 `caused by:` 之后给出。
++   entry .exceptionTeletype   渲染为其堆栈跟踪的 `Exception`，用作用域中的解析器捕获
++       需要一个 `Text is Measurable` 和一个 `StackTrace.Resolver`，并通过 `.stackTraceTeletype` 渲染。
++   entry .frameTeletype   一个帧占一行：类和方法适配到四十列，然后是文件和行号
++   entry .methodTeletype   将 `StackTrace.Method` 表示为其类和方法，用 `⌗` 分隔

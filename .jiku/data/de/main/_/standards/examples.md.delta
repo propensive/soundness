@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 9 0 0bc6de79c6defbd700aa7414f4a8d871
++ - Namen, die die API oder das Protokoll sind: Einheiten wie `Newton` und `Henry`; `Role` in
++   harlequin, sibylline, synesthesia und bitumen; `Bar` und die Balken von Diagrammen; `Worker`
++   von parasite; `Organization` von X.509; der Boss-Thread eines Reactors;
++ - mitgelieferte und erfasste Daten: die IANA-Registry, die CommonMark-Spezifikation,
++   OpenAPI-Dokumente und -Schemas Dritter, W3C-Beispiele, Unicode-Daten, *Krieg und Frieden*;
++ - von einem Standard veröffentlichte Testvektoren, deren Bytes feststehen (ihre Variablennamen
++   nicht);
++ - veröffentlichte Migrationshinweise, die festhalten, was geschrieben wurde;
++ - generische neutrale Daten, bei denen keine Person und kein Unternehmen gemeint ist: Formen,
++   Farben, Obst, „Hello world“, ein Pangramm und reale Städte, wo Geografie oder Zeit das Thema
++   ist.

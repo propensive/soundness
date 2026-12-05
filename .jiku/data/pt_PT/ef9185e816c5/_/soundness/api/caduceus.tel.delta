@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 2 0 08c1be91f0d5345602bb7e45e9916e8e
++         Uma parte inline tem um content ID, `cid`, ao qual o HTML se refere como `cid:…`, um tipo de
++         média e um corpo. A sua presença torna o conteúdo `multipart/related`.
+
+@ 0 3 0 0e4c2a1bea6f916501bbf477c639d4db
++       Um `Courier` envia um `Document[Email]` — o e-mail e o seu `Envelope` — e devolve um `Result` da
++       sua própria escolha. Nenhum é fornecido; um serviço de entrega encaixa-se implementando o
++       único método:
+
+@ 0 3 0 1e0879f7e83c86491660826a753ce3d0
++         Erro `↯/s.107.1`: _unable to send email from `from` to `to` with subject `subject`_. Cabe a
++         um courier lançá-lo, para uma falha de ligação com o seu serviço ou uma resposta que não
++         consegue ler. Ele nomeia um destinatário, como o primeiro dos `to` do envelope.

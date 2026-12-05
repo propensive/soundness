@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0e984adb3e9ef6d901bd4d4c2f5a5a74
++ **Las clases de tipos aportan el significado.** `read` es un método cuyo comportamiento procede de
++ una instancia de `Readable`; `as`, de una de `Decodable`; `show`, de una de `Showable`. El método es
++ el nombre de una *relación*, no de una implementación.

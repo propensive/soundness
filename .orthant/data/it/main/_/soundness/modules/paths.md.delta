@@ -1,7 +1,0 @@
-orthant 2 language
-
-@ 2 2 0 0b6c1935771927470e3b2129d96e88a9
-+ Un percorso letto da un testo è valido quanto uno scritto nel codice. La sua radice deve essere
-+ quella della piattaforma, e ciascuno dei suoi nomi deve essere uno che `/` accetterebbe.
-
-% 0 1 0 0c1c20ba9bf3e1960e62cd90432db0c9

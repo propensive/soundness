@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0450822459eee1f20f7aeabc1cecdbfb
++       Un palinsesto codifica `n` hash di `H` byte ciascuno in `H + k_i + k_r·(n − 2) + 1` byte
++       (o `H + 1` per uno solo), invece di `H·n`, combinando in XOR ogni hash in un corpo comune
++       all'offset che dà la sua `Cadence`, così che ciascuno sovrascriva parte dei suoi vicini. Un
++       byte finale viene scelto in modo che tutti i byte del palinsesto combinati in XOR diano il
++       byte di cadenza, il che rende la codifica autodescrittiva (il destinatario non ha bisogno di
++       parametri) e fornisce un controllo di integrità di un byte.

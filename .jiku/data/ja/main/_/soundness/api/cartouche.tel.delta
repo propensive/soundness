@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 9 0 026dc3d82427fbe0118fd2828c45070b
++       一つのラベルの幾何のケースクラスである。
++       `width` と `height` は測った大きさであり、`x` と `y` は説明する対象である。
++       `attachments` は、ラベルを置いてよい対象の側を良いものから順に並べる（既定は `Caption.Attachment.compass`）。一つもないキャプションは、東に置いてよいものとして扱われる。
++       `standoff` は対象とラベルの近い側の辺との間の隙間であり、マーカーの中心ではなく横に置くラベルのためのものである。
++       `reach` は、すべての側がふさがれているときにラベルのアンカー点を対象からどれだけ動かしてよいかであり、既定の零はそれを固定する。
++       `padding` はラベルの周りに求める余白である。
++       `priority` の高いキャプションが先に配置され、したがって対象を保つ。
++       `fallback` は、どこに置いても衝突するラベルがどうなるかを示す。
+
+@ 0 6 0 0e867ab94a02246b03be5c20f0eededd
++         y 軸が下向きの座標系での列挙型なので、`North` は対象の上である。
++         ケースは `North`、`Northeast`、`East`、`Southeast`、`South`、`Southwest`、`West`、`Northwest`、`Center` である。
++         ラベルのアンカー点は対象に最も近い辺である。`East` なら左辺の中点、`North` なら下辺の中点、`Center` なら中心なので、描画器は付く側から自分の揃え方（SVG の `text` 要素の `text-anchor` と `dominant-baseline`）を導く。
+
+@ 0 17 0 1428e296755ec95a1d2367ae37bec332
++     entry .around   対象のある側の点にアンカーしたラベルの占有領域
++         `Obstacle.Box.around(x, y, width, height, attachment)`：`East` ならアンカー点は箱の左辺の中点、`North` なら下辺の中央、`Center` なら中心である。
++     entry #left   箱の左辺
++     entry #top   箱の上辺
++     entry #width   箱の幅
++     entry #height   箱の高さ
++     entry #right   箱の右辺
++     entry #bottom   箱の下辺
++     entry #area   箱の面積
++     entry #centerX   箱の中心の水平座標
++     entry #centerY   箱の中心の垂直座標
++     entry #pad   各辺をある量だけ広げた箱
++     entry #excess   この箱の面積のうち、キャンバスのような別の箱の外にある量
++     entry #contains   点が箱の中にあるかどうか。辺を含む
++     entry #nearest   与えられた点に最も近い箱の周上の点。引き出し線がそこで箱に接する
++   entry .Line   描線の線分：描かれた折れ線の一辺、または引き出し線
+
+@ 0 6 0 00db31453c2d182a1e5c2a3907413741
++         中心は（`#x`、`#y`）である。
++         箱は、その最も近い点が中心から `#radius` 以上離れているときちょうど、円板と重ならない。そうでなければ重なりは、箱と円板の外接正方形との重なりを π/4 倍したものとして推定される。
++     entry #x   中心の水平座標
++     entry #y   中心の垂直座標
++     entry #radius   円板の半径

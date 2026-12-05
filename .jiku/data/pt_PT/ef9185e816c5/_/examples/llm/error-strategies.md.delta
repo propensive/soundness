@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 0f2144a7aee2329c01b1039eca1935aa
++ # O que um pedido que falhou faz é escolha de quem chama
+
+@ 0 1 0 11c66cea2d16c95117a87d655710c9d1
++ Um pedido a um fornecedor pode falhar de uma dúzia de maneiras, cada uma um `Llm.Error` com um
+
+@ 0 2 0 060aa8dfe0758c391bac954b687414de
++ O exemplo é compilado, e não é executado, já que chamaria um fornecedor pela rede. [Erros e novas
++ tentativas](../../soundness/modules/llm.md#errors-and-retries) lista os motivos, e [escolher uma

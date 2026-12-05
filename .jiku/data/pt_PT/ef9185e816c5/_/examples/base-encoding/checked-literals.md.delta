@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1ec978a7ecbca0a707d826871dc542a9
++ Um literal `hex"…"` são bytes, escritos em hexadecimal e lidos pelo compilador. Um carácter que
+
+@ 0 1 0 0cb992aecb49d3f409ccd6a0f0942198
++ precisam de ser descodificados enquanto o programa é executado.

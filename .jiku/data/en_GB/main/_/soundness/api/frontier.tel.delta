@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 188e10b0c8c260761ca7e138300fae63
++   entry .render   renders a diagnostic tree as ANSI-coloured text, under a headline, to at most a limit of lines
+
+@ 0 1 0 063d2eb3ebf197c80ffb83ceaaef2a94
++       its first line alone, labelled _as above_, since an explanation in a large scope could
+
+@ 0 1 0 161a93a6f1f1ff791879a92408b8cb2e
++   entry .markup   renders a diagnostic tree as semantic markup: the text `.render` writes, without its colours, with its structure marked

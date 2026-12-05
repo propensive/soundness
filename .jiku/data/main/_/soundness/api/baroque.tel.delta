@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 1 0 09d02068c4c22325123cd96a61ec43d6
++     length in meters. Every given is in implicit scope, so nothing needs importing beyond
+
+@ 0 2 0 10b10131b8486060162ae78ae43e020f
++       the product's sum and difference types, so complex meters times complex seconds is a
++       complex of meter-seconds.
+
+@ 0 1 0 1489431cbffc8a7d0ec1db9d688e65c5
++       meters by complex feet gives a dimensionless complex.

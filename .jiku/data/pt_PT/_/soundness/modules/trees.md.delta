@@ -1,0 +1,64 @@
+jiku 2 language
+
+@ 0 1 0 1fd05a9009f368a21a6ccc3c3c74688e
++ Uma hierarquia, como uma listagem de ficheiros ou uma organização, é desenhada como texto com
+
+@ 0 1 0 127e035cc4ecb5af0145ea4ec24e81c2
++ [grafos](graphs.md) cujos nós podem ter vários pais, numa grelha densa ou nas raias conhecidas do
+
+@ 0 1 0 1248392fee016fd419af685666971a56
++ Cada diagrama é um valor que produz linhas. A sua saída é impressa, estilizada ou embutida como
+
+@ 0 1 0 15a83dd15bdabeb713bce9bc5db642e9
++ depende de quais dos seus ancestrais têm irmãos posteriores, de modo que o estado do desenho é
+
+@ 0 1 0 16e53093b01e1421078e89f338ec6824
++ que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 1181dc518bfce7911683e245b709c4d0
++ Uma árvore é dada como as suas raízes e uma forma de alcançar os filhos de qualquer nó. Aqui essa
+
+@ 0 1 0 0b9c5ee54f150cd3153fa600245163d0
++ `render` recebe uma função de um nó para o seu rótulo e dá as linhas a imprimir:
+
+@ 0 1 0 171508170e9a10e90c0537add63be546
++ `asciiTreeStyle` usa apenas caracteres ASCII, para uma saída que precisa de sobreviver ao terminal
+
+@ 0 1 0 0649685c52edea5f0a931493faaa6fef
++ desenhada numa grelha de ladrilhos de ligação. `LaneDagDiagram` é a forma em raias, que é como o
+
+@ 0 1 0 0cf0ece3912e330c1235eef40154fe54
++ Um diagrama expõe as suas linhas: os ladrilhos de cada linha e o nó a que a linha se refere. Um
+
+@ 0 2 0 190613ffc9e64f1f1434a240bf25da8d
++ de nó ou acrescentando uma nota a outro. Os caracteres de desenho de caixa continuam a ser assunto
++ do estilo, e o significado continua a ser de quem chama.
+
+@ 0 1 0 10505876bbcdb32e022795d72b2ab8ec
++ `TreeDiagram.TextualStyle` di-lo com quatro pequenos pedaços de texto, que é tudo de que um novo
+
+@ 0 1 0 07009dddd94254ec057a90f100df2ba5
++ ### Fornecer a árvore
+
+@ 0 1 0 14468d8b80407f3003d14a7bf54c7890
++ Uma árvore é dada de uma de duas formas. `TreeDiagram.by` recebe uma função de um nó para os seus
+
+@ 0 1 0 133e5ce59e68db6d1426a1a954437b27
++ “filhos”: um caminho do sistema de ficheiros, uma dependência, um nó de sintaxe.
+
+@ 0 1 0 0ac258b195657eb208eec9cb7857c6c6
++ precisa de saber quantos filhos tem cada *ancestral* do nó atual. Um nó cujo avô tem irmãos
+
+@ 0 1 0 0162b6c2e57cf66d0a38cbdb043ddd29
++ dos seus irmãos precisa dessa coluna em branco. Nada sobre os descendentes de nós *posteriores* é
+
+@ 0 1 0 1ea2d108b1618607010d4bca53ea6034
++ ### Escolher um layout de grafo
+
+@ 0 3 0 1c7b4816f1a8be6800f40b8e797808f0
++ row  `DagDiagram`  cada aresta, numa grelha de ladrilhos de ligação  um grafo pequeno com arestas complicadas
++ row  `LaneDagDiagram`  cada nó sobre uma raia vertical, como se desenha o histórico de controlo de versão  um grafo longo com poucos ramos concorrentes
++ row  `LayeredDagDiagram`  nós em níveis por profundidade, ordenados dentro de cada nível para que o mínimo possível de linhas de ligação se cruze  mostrar o que depende do quê, em vez do que aconteceu em que ordem
+
+@ 0 1 0 040a00be5bfaa8cf0e2176445261bf7c
++ - [Sistema de ficheiros](filesystem.md) e [caminhos](paths.md) descrevem uma origem comum de árvores.

@@ -1,7 +1,0 @@
-orthant 2 language
-
-@ 0 5 0 129cbaf9dceac3b00bcac50656597358
-+         一个 `Exception`，其消息是 `#detail`。
-+         `e"…"` 宏在编译时运行解析器，并把同样的细节报告为编译错误，因此在运行时它只会因直接驱动 `Runtime` 而出现。
-+     entry #detail   出了什么问题，作为 `Message`
-+   entry .Escapes   每个样式属性如何拼写为转义序列：该特质，以及 `Standard` SGR 拼写

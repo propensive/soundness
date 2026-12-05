@@ -1,0 +1,77 @@
+jiku 2 language
+
+@ 0 4 0 0a4345ceaf750a4f0cc28ef65d5490d2
++     `Scala.highlight` の結果は `SourceCode` である。
++     これは行の格子であり、各行は `SourceCode.Token` の `List` である。
++     トークンはそのテキスト、`Accent`（パレットが色に対応付ける色の分類）、任意の `Token.Role`（束縛または参照）、`Span` としての位置を持ち、より深いレベルではその型を保持する `SourceCode.Token.Meta` を持つ。
+
+@ 0 24 0 0d4028a11809fe5f050a63c97db9eb47
++       entry #tpe   トークンの型。stenography の `Syntax` として表す
++           `Syntax#text`（スコープ内の `Imports` に対して省略される）または `Syntax#qualified` で描画する。
++       entry #elaboration   型付け器がこの呼び出し箇所で補ったもの（あれば）
++           型付け器がソースのテキストを超えて呼び出しを補った、呼び出される側のトークンに存在する。
++           推論された型引数と合成された `using` 引数を列挙する `prophesy.Elaboration` であり、それぞれ解決された given を示す。
++           明示的に書かれた引数が記録されることはない。
++     entry #text   トークンのテキスト。改行を決して含まない
++     entry #accent   色の分類：キーワード、項、型、数値、文字列、記号など
++     entry #meta   型付け器のトークンについての知識。トークン化の深さでは `Unset`
++     entry #span   トークンの位置：0 始まりの行、列、長さからなる行モードの `Span`
++         手で作ったトークンでは `Span.empty` である。`SourceCode` 中のトークンは行と列を持ち、それぞれ `Ordinal` である `span.startLine`、`span.startColumn`、`span.endColumn` として読む。
++     entry #role   項や型の識別子では `Role.Binding` または `Role.Usage`、それ以外では `Unset`
++         構文木から決まるので、どの深さでも存在する。
++         `val`、`def`、パラメーター、パターン、型定義の名前は束縛であり、それを指す識別子は参照である。
++         キーワード、リテラル、句読記号は役割を持たない。
++     entry #length   トークンのテキストの長さ
++     entry #snip   文字のオフセットで二つに分割したトークン
++         `token.snip(point)` は、`point` より前のテキストと `point` からのテキストを持つトークンの組であり、どちらも元のトークンのアクセント、メタ、スパン、役割を保つ。
++     entry .Role   項や型のトークンが名前を束縛するか、それを参照するか
+
+@ 0 1 0 1e07227cc76e22c0013d1afb4f972d77
++ entry .Accent   トークンの色の分類で、パレットがそれを一つの色に対応付ける
+
+@ 0 8 0 1f976325e0a195670902fab96bd4c231
++       アクセントは色の分類であり、それ以上のものではない。
++       `Error` はスキャナーが読めなかったトークン（たとえば閉じられていないリテラル）、`Number` は数値リテラル、`String` は文字列、文字、補間文字列のリテラルである。
++       `Term` は項の識別子で、Scala が識別子として扱う `+` や `::` のような記号の演算子を含む。`Typal` は型の識別子、`Keyword` はハードキーワードである。
++       `Modifier` は修飾子のキーワード（`private`、`lazy`、`override`、および修飾子である場所での `inline` のようなソフト修飾子）である。
++       `Symbol` は `=`、`=>`、`:`、`,` のような句読記号のトークン、`Parens` は括弧であり、`Unparsed` は空白、コメント、その他スキャナーが読み飛ばしたものである。
+
+@ 0 5 0 09e9562aa95ac24f078ddae49bb735a3
++       `Term` や `Typal` のトークンが名前を定義するか使うかは別のアノテーション `Token.Role` で示される。そのため `val` の名前とその使用は一つのアクセントを共有し、スタイルのポリシーは色に加えて束縛にイタリックや太字を付けられる。
++       端末では `ScalaSyntaxPalette` が各アクセントに色を与え、HTML では `CommonFormattable` が各アクセントを同じ名前を小文字にした CSS クラスにする。
+
+@ 0 8 0 0e653dc14cca7f2d0651a512decb389d
++ entry .ScalaSyntaxPalette   アクセントごとに一つの色を持つパレット。端末でソースを描画するためのもの
++     `syntaxHighlighting` のレンダラーが given として受け取る型である。
++     `Form = Srgb` を持つ iridescence の `Palette` を、各 `Accent` に対する色（`scalaError`、`scalaNumber`、`scalaString`、`scalaTerm`、`scalaType`、`scalaKeyword`、`scalaSymbol`、`scalaParenthesis`、`scalaModifier`、そしてイタリックで描画される `Unparsed` トークンのための `scalaComment`）と、行番号付きのレンダラーの余白のための三つの色（背景としての `margin`、行番号のための `accented`、区切り線とエラーの印のための `subdued`）で細分化したものである。
++     `Palette` 自体は `background` と `foreground` を要求する。
+
+@ 0 2 0 15c933d27d25d34805075cf2318bbcd0
++     パレットは色の選択なので、デフォルトを同梱するライブラリはない。
++     プログラムはフィールドを iridescence の色で埋めて、パレットを given として定義する。
+
+@ 0 4 0 0ff083fb6325d5ab070d4a6fca61cc9f
++     パレットは各アクセントを色に対応付けるだけであり、それ以上のことはしない。
++     トークンが束縛か参照かはその `Token.Role` であり、束縛のそれ以上のスタイル付けは上に重ねて適用するポリシーである。
++     同じパレットが、punctuation の `scalaTeletypeFormattable` と、delicious によるコンパイラメッセージの `teletype` 描画にも使われる。
++     `harlequin.ansi` にある。
+
+@ 0 15 0 059d62ed1d2d2fdc0706d4e87653d35e
++   entry .tokenTeletypeable   一つの `Token` を、そのアクセントに対するパレットの色で描画する
++       各アクセントは同じ名前のパレットの色（`Error` は `scalaError`、`Parens` は `scalaParenthesis` など）で描画され、`Unparsed` のトークン（空白とコメント）は `scalaComment` のイタリックで描画される。
++       トークンの役割はスタイル付けされない。
++       `ScalaSyntaxPalette` が必要である。
++   entry .numberedTeletypeable   `SourceCode` を行番号の余白付きで描画し、そのフォーカスに印を付ける
++       各行の前には、その番号（`SourceCode#offset` から数える）が、最後の行の番号の幅に右揃えで、パレットの `margin` の背景に `accented` の色で置かれ、その後に `subdued` の `┋` の区切りが続く。
++       `SourceCode#focus` には印が付く。
++       幅ゼロの一行のフォーカスはその列の下に `╱╲` のキャレットを、幅のあるものは `‾` の下線を受け、どちらも `scalaError` で描かれる。複数行にわたるフォーカスは、それが覆う行の余白に `║` で印を付ける。
++       `ScalaSyntaxPalette` が必要である。
++   entry .unnumberedTeletypeable   `SourceCode` を行だけとして、アクセントで色付けして描画する
++       行を改行で結合し、各トークンをそのアクセントの色で描画する。余白もフォーカスの印もない。
++       `ScalaSyntaxPalette` が必要である。
+
+@ 0 7 0 1fb32f82c93530c61775d75efb80e583
++       `harlequin.md` にある、`formattables.scalaFormattable` と `formattables.javaFormattable` の背後の punctuation の `Formattable` である。
++       Markdown 文書中の `scala` や `java` のタグが付いたフェンスのブロックは、`Scala.highlight` や `Java.highlight` で強調表示され、`<div class="amok"><pre>…</pre></div>` として描画される。各行は `<span class="line">`、各トークンはアクセントと役割をクラスに持つ `<code>` である。
++       スタイルシートがこのフロントエンドのスタイル付けのポリシーになる。
++       `.keyword` はキーワードに色を付け、`.binding` はアクセントの色に加えて束縛をイタリックにできる。

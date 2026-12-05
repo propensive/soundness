@@ -1,0 +1,126 @@
+jiku 2 language
+
+@ 0 6 0 11faae0c94ef238506b02ca179a0ef7f
++     Dieselbe Syntax aktualisiert die dynamischen Datenformate. Jedes Format liefert eine Linse
++     und Opticals über seinen eigenen Werttyp: JSON, XML, YAML, CBOR und Protobuf im
++     Begleitobjekt des Typs, wo sie ohne Import gefunden werden, und TEL, CSV und DSV in einem
++     Paket `optics` (`telLens`, `dsvCellLens`, `dsvRowOptical`), aus dem sie namentlich
++     importiert werden. Ein bloßer kodierbarer Wert steht über `Coercible` rechts vom `=`: JSON
++     und XML haben eine Instanz im Begleitobjekt und die anderen Formate ein Paket
++     `conversions` (`encodableToTel`, …).
+
+@ 0 6 0 1571866fc720f0371ef8708a31f57fdb
++     Ein falscher Pfad wird in seinen eigenen Worten gemeldet, über drei Givens, die nie das
++     gefundene sind: `Optic.absent` sagt, welches Feld einer Case-Klasse fehlt oder welcher Import
++     den dynamischen Zugriff gewährt, den ein Dokument braucht; `Coercible.mismatch` sagt, welcher
++     Typ zugewiesen wurde, wo welcher verlangt ist; und `Optical.absent` sagt, in was womit nicht
++     hineingegriffen werden kann. Jedes ist mit `@scala.annotation.internal.diagnostic` markiert,
++     sodass die Meldungen die Compiler-Option `-Zdiagnostic-givens` brauchen, wie bei [Frontier](frontier.tel).
+
+% 0 1 0 10aa01f5d732dc4908a5dab3eb85441b
+
+@ 0 5 0 1cbacce208414d0b0baf0a2b329d5bb9
++     Aktualisierungen mit gemeinsamem Präfix werden vom Makro `lens` verschmolzen, sodass die
++     gemeinsame Struktur einmal neu aufgebaut wird; ein Pfad, den das Makro nicht analysieren
++     kann (eine `Filter`-Traversierung, deren Operand kein Singleton ist), fällt darauf zurück,
++     die Aktualisierungen nacheinander anzuwenden, mit demselben Ergebnis. Spätere
++     Aktualisierungen in einem Aufruf sehen die Ergebnisse früherer: Von zwei Schreibvorgängen
++     in ein Feld gewinnt der spätere, und ein Schreibvorgang innerhalb eines Felds nach einem
++     Schreibvorgang des ganzen Felds verfeinert diesen.
+
+@ 0 32 0 1142c249d0fde22813f91b5d6e0fc20c
++   entry .deref   die Linse auf ein Feld einer Case-Klasse, nach Namen erzeugt: `"name" is Lens from Type`
++       Ein Transparent-Inline-Given, sodass `summon["name" is Lens from Person]` eine Linse ist,
++       deren `Target` der genaue Typ des Felds ist. Sie liest das Feld und schreibt es über das
++       `apply` des Begleitobjekts, wobei die anderen Felder unverändert bleiben. Sie gilt für
++       jeden `Product`-Typ; ein Name, für den der Typ kein Feld hat, ist ein Kompilierfehler,
++       _`Person` has no field `nmae`; its fields are `name`, `age`_, den `absent` meldet. Das
++       Given kann nicht innerhalb eines zitierten Ausdrucks expandiert werden: Ein solches
++       Herbeirufen gehört in eine gewöhnliche Methode.
++   entry .identity   die Optik, die auf den ganzen Wert fokussiert: der Anfang jedes `lens`-Pfads
++   entry .apply   eine Optik aus ihrer Veränderungsfunktion: wie der Ursprung aus einer Transformation des Ziels neu aufgebaut wird
++       `Optic[Self, Origin, Target]((origin, transform) => …)` baut eine Optik, deren `modify`
++       die Funktion aufruft. Das Ergebnis fängt ein, was immer die Funktion einfängt, sodass
++       eine Optik über eine Transformation, die eine `Tactic` braucht, diesen Bedarf dorthin
++       trägt, wo sie verwendet wird. So erzeugt ein `Optical`-Given seine Optiken.
++   entry .prim   die Optik auf das erste Element einer Liste, für die Traversierung `Prim`
++       Verändert den Kopf einer Liste und lässt den Rest; eine leere Liste bleibt unverändert.
++   entry #Self     der Typ, nach dem die Optik geschlüsselt ist: der Literaltyp eines Feldnamens oder der Typ einer Traversierung
++   entry #Origin   der Typ des Werts, den die Optik verändert
++   entry #Target   der Typ des Teils oder der Teile, auf die die Optik fokussiert
++   entry #modify   baut einen Wert neu auf, indem das Ziel oder die Ziele transformiert werden, auf die die Optik fokussiert
++       `optic.modify(origin)(transform)` wendet die Transformation auf jedes fokussierte Ziel an
++       und gibt den neu aufgebauten Ursprung zurück; ein Ziel, das nicht vorhanden ist (ein
++       fehlender Schlüssel, eine Ordinalzahl hinter dem Ende), lässt den Ursprung unverändert.
++   entry #selectDynamic   `optic.name`: die Optik, fortgesetzt durch die Linse für das Feld `name`
++   entry #updateDynamic   `optic.name = value`: die Funktion, die das Feld `name` am Fokus der Optik setzt
++       Der Wert darf sich auf `prior` beziehen, den Wert, den er ersetzt, und wird durch ein
++       `Coercible`-Given in den Typ des Felds umgewandelt. Diese Gestalt hat jede Zuweisung in
++       einem `lens`-Aufruf.
++   entry #update   `optic(traversal) = value`: die Funktion, die jedes Ziel setzt, das die Traversierung erreicht
++       Braucht ein `Optical` für die Traversierung über das `Target` der Optik, und der Wert muss
++       `Coercible` zum Zieltyp der Traversierung sein.
++   entry #applyDynamic   `optic.name(traversal)`: die Optik, fortgesetzt durch ein Feld und dann eine Traversierung davon
++   entry #apply   `optic(traversal)`: die Optik, fortgesetzt durch eine Traversierung wie `Each` oder eine Ordinalzahl
++       Braucht ein `Optical` für den Typ der Traversierung über das `Target` der Optik.
+
+@ 0 4 0 1015a294913b5f5503e6b4314b97abce
++       `_.players(Each)` in einem `lens`-Pfad fokussiert auf jedes Element von `players`, sodass
++       eine Zuweisung alle aktualisiert: `play.lens(_.troupe.players(Each).age = 0)`. Das Given
++       des Begleitobjekts deckt `List` ab; Formate stellen eigene für ihre Arrays bereit
++       (`Json.eachOptical`, `Xml.eachOptical`, `telEachOptical`, `dsvRowEachOptical`).
+
+@ 0 9 0 1f8d0f8728ea4ca207a9ae68395181ed
++       `Source is Coercible to Target` wandelt die rechte Seite einer Zuweisung in einem
++       `lens`-Pfad in den Typ dessen um, was sie ersetzt. Ein Wert des Zieltyps oder eines
++       Untertyps braucht keine Umwandlung (`identity`, in `Coercible2`, mit niedrigerer
++       Priorität); ein Wert, für den eine `Conversion` zum Ziel im Geltungsbereich ist, wird
++       umgewandelt (`conversion`). Auf diese Weise erlaubt das Paket `conversions` eines Formats
++       — `encodableToYaml`, `encodableToTel`, … —, einen bloßen `Text` oder eine Case-Klasse in
++       ein Dokument zuzuweisen, und auf diese Weise erlaubt die Konversion von Gossamer, ein
++       String-Literal einem `Text`-Feld zuzuweisen. Eine Zuweisung ohne `Coercible` ist ein
++       Kompilierfehler, _a value of type `Source` was assigned where a value of type `Target` is
++       wanted_, den `mismatch` meldet.
+
+@ 0 1 0 0ee39be7a8e50f661f7933441aec5fa3
++ entry .Coercible3   das diagnostische `Coercible`-Given, das eine unpassende Zuweisung meldet
+
+% 1 1 0 145ca0e9e87791d0073e6671178462c8
+
+@ 0 5 0 065df74ba736b786056373fc63c4a24b
++       In das Begleitobjekt von `Coercible` eingemischt, unterhalb von `Coercible2`.
++   entry #mismatch   nie gefunden: bricht ab und sagt, welcher Typ zugewiesen wurde, wo welcher verlangt ist
++       Ein Transparent-Inline-Given, mit `@scala.annotation.internal.diagnostic` markiert. Es
++       ist ein Kandidat für jede Umwandlung, und sein Makro bricht immer ab; wo kein anderer
++       Kandidat gefunden wird, meldet der Compiler seine Meldung an Stelle der eigenen.
+
+@ 0 1 0 0b727ac3838c31290fbf252247ef8005
++ entry .Optic2   das diagnostische `Optic`-Given, das meldet, warum ein Pfad keine Linse hat
+
+% 1 1 0 16ac5c8243542cc806f87e2d3a0977bc
+
+@ 0 7 0 0716e0856085b2da00297a19c6de59bf
++       In das Begleitobjekt von `Optic` eingemischt.
++   entry #absent   nie gefunden: bricht ab und sagt, warum es keine Linse auf ein Feld gibt
++       Ein Transparent-Inline-Given, mit `@scala.annotation.internal.diagnostic` markiert, ein
++       Kandidat für jede gesuchte Linse. Sein Makro bricht immer ab: bei einer Case-Klasse mit
++       dem fehlenden Feld und denen, die die Klasse hat; bei einem anderen Typ mit dem Import,
++       der dynamischen Zugriff darauf erlauben würde, oder mit dem Rat, einem Wert vom engeren
++       Typ eines Literals den Typ zu geben, der die Linse hat.
+
+@ 0 1 0 05459eb02808133d02bc01592737a62b
++ entry .Optical2   das diagnostische `Optical`-Given, das eine Traversierung meldet, die nicht anwendbar ist
+
+% 1 1 0 0640dc1cd2f788ef1b57e8175f7094a5
+
+@ 0 2 0 13bf2a743748da781b4fdb6f4ec0b53d
++       In das Begleitobjekt von `Optical` eingemischt.
++   entry #absent   nie gefunden: bricht ab und sagt, in was womit nicht hineingegriffen werden kann
+
+@ 0 6 0 189df4373377c7941a69c004076ca673
++       Nicht zur direkten Verwendung: Das Objekt existiert, damit die Makros ein stabiles Zuhause haben.
++   entry .lens   das Makro hinter `Optic.deref`: die Linse auf ein Feld einer Case-Klasse, nach Namen
++   entry .absent   das Makro hinter `Optic.absent`: der Grund, warum es keine Linse auf ein Feld gibt
++   entry .mismatch   das Makro hinter `Coercible.mismatch`: die beiden Typen einer unpassenden Zuweisung
++   entry .untraversable   das Makro hinter `Optical.absent`: in was womit nicht hineingegriffen werden kann
++   entry .fuse   das Makro hinter `lens`: gruppiert Aktualisierungen nach gemeinsamem Präfix und baut jedes Präfix einmal neu auf

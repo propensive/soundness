@@ -1,0 +1,43 @@
+jiku 2 language
+
+@ 0 1 0 1dce87337d89c1291de95945b8cc5ced
++         connection cannot escape the block; a memoised one can. Leaving a response unconsumed
+
+@ 0 1 0 03b7195221a5454e1249fb5eba848ea1
++           row  `Unknown`  5  _an unrecognised error occurred_
+
+@ 0 1 0 156ee01e81e9f8380b0b0358f3eb0acf
++       fibre until a `WINDOW_UPDATE` grants more, and an inbound body the application has not
+
+@ 0 1 0 09d412d00d2809a51a68daae8533c00a
++         windows and its maximum frame size, so a large upload parks the calling fibre at window
+
+@ 0 1 0 1bb10cd653ed45f51be00cc17f17cacf
++         memoises the request body, opens the stream with `#request`, and awaits the response
+
+@ 0 1 0 1ba184081e11cb9701bb445e0fb509f6
++         cut short while being memoised).
+
+@ 0 1 0 01bfacdccaf6369c1bf9efc45e996cc4
++         flowing response body must be drained to the stream block by block, never memoised,
+
+@ 0 1 0 1b33ecf15e9832d31903cdd4c349f6e5
++         fibre of its own for the stream, so that requests multiplexed on the one connection are
+
+@ 0 1 0 065c712dc26525be05a237b782fd31c3
++         peer's `SETTINGS_MAX_FRAME_SIZE`, and blocks the calling fibre at window exhaustion
+
+@ 0 1 0 0878c406fedaaf360b43500ec579a77a
++         streaming response body, an open `Http2.Stream` — cannot escape, while a memoised body
+
+@ 0 1 0 1fd10488db5bfeb90a5f0c34c5bdecc5
++       fibre draws from and an inbound `WINDOW_UPDATE` tops up. `#acquire` blocks until at least
+
+@ 0 1 0 1c9da928f79f633813340c99b495f385
++       up to `n`, so a caller sending a body loops until it has sent everything. Blocks the calling fibre while the
+
+@ 0 1 0 0766b92da308b15a12ea7cbf6a46866c
++   entry #release   adds credit to the window and wakes every fibre waiting on it
+
+@ 0 1 0 1310e3bcbe462e89184aabcb94911bcd
++       a response body streaming from it — cannot escape; a memoised one can. The instance needs

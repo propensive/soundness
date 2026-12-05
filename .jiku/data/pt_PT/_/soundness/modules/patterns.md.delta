@@ -1,0 +1,69 @@
+jiku 2 language
+
+@ 0 1 0 069c8396c4259a971fbcf32c85466db1
++ ser executado.
+
+@ 0 1 0 0f63f55ae192193501e9c5863788ac74
++ Tudo vem do pacote `soundness`, e o segundo import permite que os exemplos imprimam os seus
+
+@ 0 1 0 1e636de6e2f3e89d1e5b0e0e2db5fc83
++ O [interpolador] `r"…"` escreve uma expressão regular. Num `match`, ele é um padrão. Uma
+
+@ 0 1 0 061a36d9281e7c950bcc181ae6584a8a
++ O padrão precisa de casar todo o texto, não apenas uma parte dele:
+
+@ 0 1 0 10d25569cbd4e99a0f67b1b61cd0959a
++ Os grupos aninham-se:
+
+@ 0 2 0 0b095d60488cd5300d1058418dbb8b5a
++ As abreviações habituais estão disponíveis: `\d` para um dígito, `\w` para um carácter de palavra,
++ `\s` para espaço em branco e `.` para qualquer carácter. Cada uma vincula um `Char`:
+
+@ 0 1 0 0c279e9b3e11444b13233269ea30e725
++ Um quantificador muda a forma do vínculo, e o seu tipo muda de acordo. Um ou mais (`+`) e zero ou
+
+@ 0 1 0 17f96e9fbcddfc860d5f6212e4e1b183
++ é usada nunca se podem distanciar:
+
+@ 0 3 0 004e29a47777003f11a6d6c2e2ea0770
++ Um valor `Regex` pode ser usado como extrator num padrão. Ele casa como um todo, e não pode
++ vincular os seus grupos de captura. Esses só estão disponíveis onde o padrão é escrito literalmente,
++ já que só ali o compilador consegue vê-los. O valor carrega o seu código-fonte como `pattern`, um
+
+@ 0 2 0 13d539d43b5585680894498de6c32942
++ row  `UnexpectedChar`  um intervalo de repetição contém um carácter inesperado
++ row  `UnclosedEscape`  nada segue o carácter de escape
+
+@ 0 1 0 1400871d2a5003ed184499c0680d42e3
++ ### Escolher um motor
+
+@ 0 1 0 09592a0e58dead311b5139113d8ef1bb
++ O motor predefinido é o da própria JVM. O seu backtracking pode levar tempo exponencial com um padrão e
+
+@ 0 2 0 0619480102491f5d14ee4065df93a37c
++ regular aplicada a uma entrada não confiável numa negação de serviço. `re2` é um motor de
++ autómatos escrito em Scala, que o evita. O preço são as construções que um autómato não consegue
+
+@ 0 1 0 0aab85d76e63242b072b8468eebf2716
++ row  o da JVM  `regexBackends.javaBaseRegex`, o predefinido  exponencial, no pior caso  todas as construções da sua sintaxe
+
+@ 0 1 0 0be411f5f4ee32ed1d55c815614f5cb5
++ O motor é um [given], então um programa escolhe-o com um import, e os padrões não mudam:
+
+@ 0 1 0 0e4a353f56cf617d15bb7519074e3bd7
++ Um glob é a sintaxe de curingas dos [caminhos](paths.md) de ficheiros, e o interpolador `g"…"` casa
+
+@ 0 3 0 1873ae2c82f45de601858f5e41d9ad98
++ row  `?`  um único carácter dentro de um segmento  `[^/\\]`
++ row  `[a-z]`, `[abc]`  um carácter de um intervalo ou de um conjunto  `[a-z]`, `[abc]`
++ row  `[!a-z]`, `[!abc]`  um carácter fora de um intervalo ou de um conjunto  `[^a-z]`, `[^abc]`
+
+@ 0 1 0 18b294cda1c87bb20c36f2cfaf841c69
++ os seus equivalentes, e os intervalos de caracteres passam adiante, com `!` significando negação:
+
+@ 0 1 0 14eaeeba65c9c03503ce036003f453a2
++ - [Caminhos](paths.md) e o [sistema de ficheiros](filesystem.md) descrevem os caminhos que os globs
+
+@ 0 2 0 14f74c6ea973c98214f3513cbab03ea3
++ - [Servidor HTTP](http-server.md) casa os caminhos dos pedidos.
++ - [Descodificação](decoding.md) e [TEL](tel.md) casam texto com padrões enquanto o leem.

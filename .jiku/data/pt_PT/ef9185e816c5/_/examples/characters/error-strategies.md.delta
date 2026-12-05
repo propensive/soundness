@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 042abd204294decf1d1e1272224c875a
++ Um descodificador que encontra bytes que não são válidos na sua codificação consulta o sanitizador no
++ âmbito. A descodificação é escrita uma vez, e um import decide se os bytes inválidos são descartados,

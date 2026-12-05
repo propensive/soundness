@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 4 0 009649f7f4c636a41838840838a7ffde
++ entry .LogPalette   kolory, którymi `ansiTimestampedLogFormat` maluje poziomy i daty
++     `Palette` w `Srgb` z czterema dodatkowymi kolorami: `error` dla `Fail`, `warning` dla
++     `Warn`, `informative` dla `Info` oraz `subdued` dla `Fine` i dla daty. Żadna paleta nie
++     jest dostarczana, więc logger terminalowy definiuje ją jako given.
+
+% 0 1 0 16e2695959042a4b1f25c082389b1b13
+
+@ 0 18 0 0b0e760def1af0d906cd4c851275b034
++       `timestampedLogFormat` i `untimestampedLogFormat` formatują dowolną wartość
++       `Communicable`, a `ansiTimestampedLogFormat` i `googleCloudPlatformLogFormat` tylko
++       `Message`, na który `Logger[…, Message]` przepisuje każde zdarzenie.
++       `textLevelLogFormat` i `teletypeableLogFormat`, które przedstawiają `Log.Level`, są
++       używane przez pozostałe.
++   entry .timestampedLogFormat   wiersz tekstu: data i godzina, poziom w nawiasach i komunikat
++       `2026-11-04 09:30:00.250 [INFO] server listening on 8080`, zakończona znakiem nowej linii, dla
++       dowolnego zdarzenia `Communicable`, z datą i czasem w strefie czasowej systemu.
++   entry .untimestampedLogFormat   wiersz tekstu: poziom w nawiasach i komunikat
++       `[INFO] server listening on 8080`, zakończony znakiem nowego wiersza, dla dowolnego
++       zdarzenia `Communicable`. Pasuje do miejsca docelowego, które dodaje własny znacznik
++       czasu, takiego jak `Syslog`.
++   entry .textLevelLogFormat   przedstawia `Log.Level` jako `FINE`, `INFO`, `WARN` lub `FAIL`
++       `Showable` dla `Log.Level`, które interpolują formaty tekstowe.
++   entry .ansiTimestampedLogFormat   teletype: przygaszona data i godzina, poziom na kolorowym tle, `>` i komunikat
++       `Message is Inscribable in Teletype`, dla terminali, w `eucalyptus.ansi`. Wymaga
++       `LogPalette` w zasięgu dla swoich kolorów. Komunikaty są dzielone na wiersze o długości
++       co najwyżej 76 znaków, a każdy wiersz kontynuacji jest wcinany tak, by wyrównać go pod
++       komunikatem pierwszego wiersza. Z `Out` jako miejscem docelowym wymaga także
++       `writables.outTeletypeWritable` i `Stdio`.
+
+@ 0 11 0 1e9f9f2de04fb60a1c2a55920d67a001
++       Każdy rekord kończy się znakiem nowego wiersza.
++   entry .teletypeableLogFormat   przedstawia `Log.Level` jako pogrubioną etykietę na kolorze `LogPalette` dla jego poziomu
++       `Teletypeable` dla `Log.Level`, którego używa `ansiTimestampedLogFormat`, w
++       `eucalyptus.ansi`. Wymaga `LogPalette`.
++   entry .googleCloudPlatformLogFormat   jeden zwarty obiekt JSON na zdarzenie, z `severity` i `message`
++       `Message is Inscribable in Text`, w `eucalyptus.gcp`, który zapisuje
++       `{"severity":"WARNING","message":"…"}`, ustrukturyzowaną postać, którą agent logowania
++       Google Cloud czyta ze standardowego wyjścia kontenera. Poziomy odwzorowuje się na
++       `DEBUG`, `INFO`, `WARNING` i `ERROR`; komunikat to jego zwykły tekst, bez stylizacji.
++       Znacznik czasu nie jest zapisywany, ponieważ agent rejestruje własny. Każdy rekord kończy
++       się znakiem nowego wiersza: jeden obiekt na wiersz.

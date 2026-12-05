@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 2 0 1e3d2dc726439281171e41c9c709c80f
++ Um pedido só pode ser promovido se tiver um cabeçalho `Sec-WebSocket-Key`, que cabe ao cliente
++ enviar. Para um pedido sem ele, `webSocket` levanta um `Websocket.Error`, de modo que um
+
+@ 0 1 0 169c1a1553c13dfa069be2ed6310fbda
++ própria chave em primeiro lugar. `Tls.keyed` apresenta uma única identidade a cada cliente:
+
+@ 0 1 0 189046c3de919c1107e8fda4086e005d
++ pedido ter sido enviado. O cabeçalho `Host` está dentro do fluxo cifrado, e chega
+
+@ 0 1 0 1b0f8e9118a6e50312cedcfbd014c0a7
++ row  um nome sob o qual uma identidade está registada  essa identidade
+
+@ 0 2 0 16c4a5931129ea57030716040920cf2d
++ O repositório pode ser alterado enquanto o servidor está em execução. Uma identidade que é substituída é
++ apresentada a partir do handshake seguinte, e uma ligação que já está aberta continua com aquela
+
+@ 0 2 0 1bbb1eb8183241e4062dabee439a0e1d
++ O `Host` de um pedido pode diferir do nome para o qual a sua ligação foi
++ feita, já que um cliente pode reutilizar uma ligação para qualquer nome que o

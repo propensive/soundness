@@ -1,0 +1,19 @@
+jiku 2 release
+
+@ 3 0 0 19975c1dc65bb1d00a7922141c68361f
++ Bytes which are not in the format which is named do not decompress. They raise a
++ `Compression.Error` through the error [strategy] in scope, which says whether the data was
++ corrupt, was cut short, or uses a part of the format which is not supported:
++
++ ```scala fuel
++ run
++ errors show
++ ##
++ t"not gzip".in[Data].decompress[Gzip]
++ ```
++
+
+@ 0 11 0 199863a8255b69420040087a37f83b76
+
+@ 0 1 0 0d2077f7805542f805aa0e5560ae6811
++ val archive = temporaryDirectory[Path on Local] / "compression" / Uuid()(using Random.global).show / "fox.txt.gz"

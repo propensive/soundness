@@ -1,0 +1,34 @@
+jiku 2 language
+
+@ 0 13 0 07bf53af54ef7dfb058d0d7f6911fe89
++   entry .explainMissingContext   erklärt eine fehlgeschlagene implizite Suche als Baum von Kandidaten und Vorschlägen vom Klassenpfad
++       Ein `transparent inline given` vom Typ `[any] => any`, mit
++       `@scala.annotation.internal.diagnostic` markiert, sodass es in jeder impliziten Suche ein
++       Kandidat ist. Wird es versucht, wiederholt es die Suche ohne sich selbst: Gelingt die Suche,
++       schlägt das Catch-all fehl, damit der Compiler die Instanz selbst wählt, während seine
++       Typvariablen noch offen sind; schlägt die Suche fehl, bricht das Catch-all mit einem
++       dargestellten `Diagnostic`-Baum ab, den der Compiler als Fehler meldet, wenn kein anderer
++       Kandidat gelingt. Wo die Suche mit der Auskunft eines anderen, mit
++       `@scala.annotation.internal.diagnostic` markierten Givens fehlschlägt, wie es bei dem einer
++       Linse der Fall ist, wenn eine Case-Klasse kein solches Feld hat, bricht das Catch-all mit
++       dieser Auskunft ab und zeichnet keinen Baum. Für ein Ziel `NotGiven[X]` gelingt es
++       trivial, sodass die Negation pro Kandidat im Compiler es in einen Fehlschlag verwandelt
++       und die eigenen Instanzen von `NotGiven` entscheiden, und `NotGiven[X]` gilt genau dann,
++       wenn es kein `X` gibt.
+
+@ 0 7 0 1b0960efde2b2c321c235d3887d5f90b
++   entry .render   stellt einen Diagnosebaum als ANSI-farbigen Text unter einer Überschrift dar, begrenzt auf eine Höchstzahl von Zeilen
++       Die Wurzel sollte ein `Resolving`-Knoten sein, der die Zeile _■ resolving T_ liefert;
++       jeder andere Knoten wird in einen solchen eingehüllt. `headline` ist auf _contextual value
++       not found_ voreingestellt und `limit` auf 100: Höchstens so viele Zeilen des Baums werden
++       geschrieben, gefolgt von _… n more_, wenn Zeilen ausgelassen wurden. Ein Teilbaum, der kein
++       Blatt ist und einem bereits geschriebenen gleicht, wird nur als seine erste Zeile
++       geschrieben, mit _as above_ beschriftet, da eine Erklärung in einem großen
++       Geltungsbereich sonst Tausende von Zeilen umfassen könnte.
+
+@ 0 5 0 12945470fc64eb0300d17119ca9757c3
++   entry .markup   stellt einen Diagnosebaum als semantische Auszeichnung dar: der Text, den `.render` schreibt, ohne seine Farben, mit ausgezeichneter Struktur
++       Ein `tree`-Marker umschließt den Baum, und ein `node`-Marker die Zeile jedes Knotens und die
++       seiner Kinder, so wie `delicious.Markup` sie liest. Ohne die Marker ist es derselbe Text,
++       sodass ein Leser reinen Textes nichts verliert. Das erklärende Makro schreibt dies, wenn der
++       Compiler mit `-Zsemantic-diagnostics` läuft.

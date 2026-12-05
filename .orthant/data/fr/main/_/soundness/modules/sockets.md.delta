@@ -1,9 +1,0 @@
-orthant 2 language
-
-@ 2 6 0 045aa4cff683107b1e2b669d52ce3a3a
-+ Un écouteur présente une *identité* : une clé privée accompagnée de la chaîne de certificats qui
-+ la certifie. `Tls.keyed(identity)` présente une seule identité quel que soit le nom que demande
-+ un client. `Tls.keyed(identities)` en présente une parmi plusieurs, contenues dans un
-+ `Tls.Identities` et choisie à chaque poignée de main d'après le nom que demande son client. Le
-+ magasin peut être modifié pendant que l'écouteur tourne.
-+ [Le serveur HTTP](http-server.md#certificates-by-name) décrit comment se fait le choix.

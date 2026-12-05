@@ -1,0 +1,135 @@
+jiku 2 language
+
+@ 0 6 0 1b4bb58e3ca79ed60d9c76cfddfae4be
++       客户端一侧是 `Http.Fetch` 和 `Http.Submit`，即 `url.fetch` 和 `url.submit` 返回的值，其 `apply` 构建并发送请求；`Http.Client` 在一个 `Http.Backend`（从 `httpBackends` 中选择的传输层）之上运行重定向循环和日志记录。
++       服务器一侧用 `Http.Request.parse` 解析，通过 `Http.Connection` 作答，并用 `Http.Response.serialize` 序列化。
++       `Http.Session` 是到单个源的一条连接，多个请求在其上交换。
+
+@ 0 8 0 01003229b1b3ce7819f9c4b58c8b398c
++         `Http.Version` 是字面量类型的并集 `0.9 | 1.0 | 1.1 | 2.0 | 3.0`，因此版本就写作数字本身：`Http.Request(Http.Get, 1.1, …)`。
++         伴生对象负责渲染和解析它：`1.1` 显示为 `HTTP/1.1`，`2.0` 显示为 `HTTP/2`。
++     entry .showable   将版本渲染为 `HTTP/1.1`、`HTTP/2`、`HTTP/3`
++     entry .parse   读取 `HTTP/1.1`、`HTTP/2` 或 `HTTP/2.0`、`HTTP/3`；其他任何内容都视为 `1.0`
++         有意设计得宽松：解析器不认识的版本被视为 `1.0`，即服务器对于没有发送更好版本的客户端必须假定的版本。
++   entry .Header   一个头部字段：键和值，都是文本
+
+@ 0 6 0 09ff97961be547f30e1bceaa93f28f7f
++         `Http.Get`、`Http.Head`、`Http.Post`、`Http.Put`、`Http.Delete`、`Http.Connect`、`Http.Options`、`Http.Trace` 和 `Http.Patch`。
++         每个方法都在类型层面上携带它是否有请求正文：`Http.Post.Payload` 为 `true`，`Http.Get.Payload` 为 `false`，而 `#payload` 是其运行时对应物，可以通过擦除后的 `Method` 类型读取。
++         方法显示为其大写名称，并以不区分大小写的方式从文本解码，任何无法识别的内容都读作 `GET`。
+
+@ 0 24 0 1020027bfe68b9c8149c9bc614e94227
++         枚举没有指名的代码没有对应的 `Status`：对它，`Http.Status.unapply` 为 `None`，而携带这种代码的响应会以 `Http.Response.Error` 解析失败。
++     entry .unapply   某个代码对应的状态：对 `Int` 使用 `case Http.Status(status) =>`
++         `Http.Status.unapply(200)` 是 `Some(Http.Ok)`；枚举没有指名的代码为 `None`。
++     entry .communicable   将状态渲染为消息：`404 (Not Found)`
++     entry .Category   五类状态：信息、成功、重定向、客户端错误、服务器错误
++         `Informational`（1xx）、`Successful`（2xx）、`Redirection`（3xx）、`ClientError`（4xx）和 `ServerError`（5xx）。
++         `Http.Status#category` 给出状态的类别，`Receivable` 在读取正文之前检查的就是它，`Http.Client` 记录响应所用的级别也由它决定。
++     entry #code   数字代码，`200`
++     entry #description   原因短语，`OK`
++     entry #category   状态的 `Http.Status.Category`，由其第一位数字决定
++     entry #apply   `Http.Ok(headers, body)`：具有此状态的响应
++         版本为 `1.1`、带有给定头部和 `Http.Body` 的响应；结果保留正文所捕获的一切。
++   entry .Category   `Http.Status.Category`，导出到 `Http` 中
++       与 `Http.Status.Category` 是同一个枚举，通过导出 `Http.Status` 的成员，以 `Http.Category` 访问。
++   entry .emptyBody   一个新的、已为空的请求正文流
++       `Http.emptyBody()` 是不含任何内容的 `Stream[Data] over Credit`，每次调用都重新构建，因此返回它的请求正文 `Spring` 可以按 `Spring` 契约的要求被重新物化（用于重定向或日志记录）。
+
+@ 0 8 0 110a8e4521132c661028cf37007d0bf4
++   entry .showable   将任何 `Auth` 分支渲染为其头部值，`Bearer …`、`Basic …`
++       在每个子类型上声明，因此类型为 `Auth.Bearer` 的值也会渲染为头部值，而不会退回到通用的枚举渲染。
++   entry .decodable   从头部值读取 `Auth`，对未知方案抛出 `Auth.Error`
++       `Basic` 凭据从其单个 base64 文本解码，并在第一个冒号处拆分，因此密码可以包含冒号；解码后不含冒号的文本是一个 `Auth.Error`。
++       需要一个 `Tactic[Auth.Error]`，该实例会保留它。
++   entry .Error   当头部值不是可识别的认证方案时抛出
+
+@ 0 5 0 0d03dacf9a09b7ef0e152e99cc935d43
++       `Connect` 持有完全无法连接到服务器（DNS、TCP 连接、TLS 握手）时的错误，区别于 `Http.Error`（报告服务器确实发送了的响应）和 coaxial 的 `Socket.Error`（报告已经建立后又失败的连接）。
++       相邻的名称特意取得不同：`Http.Connect` 是 `CONNECT` 方法，`Http.Connection` 是一次已建立的交换；两者都不是这里的错误。
+
+@ 0 36 0 019b3498cd32d2641e50e9a075780275
++   entry .javaNetHttp   基于 `java.net.http` 的 JVM 传输
++       位于 `telekinesis.jvm`。
++       需要作用域中有一个 `TlsAcceptance`（coaxial 的：严格的默认值会验证主机名和证书链；`TlsAcceptance().permitSelfSigned` 及其同类在 `cryptoPermits` 导入下放宽它），并为每种不同的接受方式构建一个 JDK 客户端并缓存。
++       重定向跟随交给 `Http.Client`，因此 `Http.Redirection` 限制得到精确遵守。
++       对明文 `http://` 源的请求以 HTTP/1.1 发送，从不提出 `h2c` 升级；在 `https` 上，ALPN 可以在 JDK 内部协商 HTTP/2。
++       正文在每次订阅时从一个新流延迟发布，因此大型正文绝不会整体保存在内存中。
++       JDK 的异常被分类为 `Connect.Error` 原因：`UnknownHostException` 为 `Dns`，被拒绝或超时的连接为 `Refused` 或 `Timeout`，SSL 异常为 `Ssl(Handshake)`、`Ssl(Protocol)`、`Ssl(Peer)` 或 `Ssl(Key)`。
++   entry .soundnessHttp   通过 coaxial 的套接字使用 telekinesis 传输编解码器的传输
++       位于 `telekinesis.sockets`，在每个具有 `Socket.Backend` 的平台上可用。
++       需要一个 `Online`、一个 `Socket.Backend`（JVM 上为 `socketBackends.javaBaseSockets`）、一个 `Every[Socket.Option.Tcp]`、一个 `Buffering` 和一个 `Tls`。
++       明文 `http` 是在原始 TCP 套接字上带 keep-alive 的 HTTP/1.1：当响应的长度是明确的（有分帧的正文，或没有正文）且双方都未要求关闭时，其连接返回到按源划分的连接池（每个源最多八个空闲连接）以供下一个请求使用；服务器已关闭的池化套接字会在使用时被发现，并在一个新连接上重试一次来替换。
++       在 JVM 上的 `https` 中，ALPN 在握手时先提供 `h2` 再提供 `http/1.1`，交换由对端所选的 HTTP/2 或 HTTP/1.1 驱动程序在同一个套接字上进行，每个请求一个连接；在 Scala Native 上，则是通过 coaxial 的 OpenSSL 连接进行的一次 HTTP/1.1 交换，没有 ALPN，也没有 HTTP/2。
++       有分帧的正文会在连接被交出或关闭之前被急切地读完，因此响应目前还不是流式的，`101` 升级会被拒绝（升级后的流永远不会结束），报告为 `Connect.Error(Unknown)`。
++       `Socket.Error` 按原因映射为 `Connect.Error`，格式错误的响应为 `Unknown`。
++   entry .wasiHttp   基于 `wasi:http/outgoing-handler` 的传输，用于 Wasm 组件
++       位于 `telekinesis.wasi`。
++       一个 `inline` given：`wasi:http/types` 调用在召唤它的位置展开，该位置必须有 `wasiApis.wasiHttpApi` 在作用域中，并且只在为 Wasm 目标编译的代码中实际生成。
++       请求由一个 `fields` 资源和一个 `outgoing-request` 组装，方法带正文时还有一个 `outgoing-body`；响应通过其 pollable 等待，其正文从 `input-stream` 整体读取，因此结果是一个 `Fixed` 正文。
++       宿主调用的任何失败都是 `Connect.Error(Unknown)`。
+
+@ 0 11 0 1bc5b87a7c8dc06804b04cc76281bcb4
++       一个连接在一个持久的 `Duplex` 上多路复用许多请求流。
++       一个写入守护进程把出站的帧队列写到套接字，因此每次写入都无需加锁即可串行化；一个读取守护进程解码入站帧，并按流 id 分发；两者都在外层 `supervise` 的 `Monitor` 下运行，这就是连接只能在其中建立的原因。
++       握手即 `start()`：双方各自的 `SETTINGS`，以及一个把连接窗口提高到其接收预算的 `WINDOW_UPDATE`。
++       流量控制在两个方向上都得到遵守：大于对端窗口的正文会使发送方纤程停驻，直到 `WINDOW_UPDATE` 授予更多额度；应用尚未读完的入站正文会把对端限制在所宣告的窗口内。协议栈不处理的帧类型（`PRIORITY`、`PUSH_PROMISE`、扩展）按 RFC 的要求只解码后忽略，而不会使连接失败。
+
+@ 0 12 0 100027d9075c05ad01f47efa083b7014
++         它在 `fine` 级别记录 `Http2.Event.RequestSent`，因此需要一个 `Http2.Event is Loggable`，如 `logging.silentLogging`；它还接收一个 `Tactic[Http2.Error]`（此流上的协议错误，或没有有效 `:status` 的响应）、一个 `Tactic[Async.Error]`（等待期间连接被拆除）和一个 `Tactic[Truncation.Error]`（请求正文在 memoize 时被截断）。
++     entry #close   发送 `GOAWAY`，停止守护进程，并关闭 `Duplex`
++         干净的关闭：发送带 `NoError` 的 `GOAWAY`，然后停止出站队列，取消读取方和写入方，并关闭 duplex。
++         在 `supervise` 代码块中创建的连接应在代码块结束前关闭，否则代码块会等待守护进程。
++         关闭客户端不会停止内存中一对连接另一端的 `ServerConnection`，后者必须单独关闭。
++   entry .ServerConnection   服务器角色：接受客户端打开的流，并在其上发回响应
+
+@ 0 37 0 0a61089ff31343fb1a4edcf48e6ff22c
++     entry #start   执行握手的服务器端：发送 `SETTINGS` 并等待客户端的
++         发送宣告接收窗口的 `SETTINGS`（服务器不发送 `ENABLE_PUSH`）；如果预算更大，则把连接窗口提高到 RFC 默认值之上；然后阻塞，直到客户端的 `SETTINGS` 帧到达并被确认。
++         它需要一个 `Tactic[Async.Error]`，在此之前连接被拆除（例如前言错误）时抛出。
++         客户端的前言和 `SETTINGS` 与服务器的 `SETTINGS` 可以按任意顺序发送，因此内存中一对连接两端的 `start()` 可以并发运行。
++     entry #eachStream   按到达顺序为客户端打开的每个流运行一个处理函数，直到连接结束
++         从读取方填充的队列中取出每个被接受的 `Http2.Stream`，在由读取方驱动的服务循环上调用 `handler`，在连接结束（`GOAWAY`、套接字关闭或 `#close`）时返回。
++         请求头部块一到达，处理函数就会得到该流（正文可能仍在流入），它应当为该流生成自己的纤程，以便在同一连接上多路复用的请求并发地得到服务，而不是在循环上一个接一个地处理。
++     entry #sendHeaders   在流上发送响应头部块，如果响应没有正文则结束该流
++         用一个新的 HPACK 编码器对 `entries` 编码，并作为一个设置了 `END_HEADERS` 的 `HEADERS` 帧发送。
++         `:status` 必须排在最前，如 `PseudoHeaders.entries` 所安排的那样。
++         对于无正文的响应，`endStream` 为 `true`；随后还有 `#sendData` 或 `#sendTrailers` 时为 `false`。
++     entry #sendData   在流上以 `DATA` 帧发送正文，受对端流量控制窗口约束
++         把 `payload` 切分为受连接窗口、流窗口和对端 `SETTINGS_MAX_FRAME_SIZE` 限制的数据块，并在窗口耗尽时阻塞调用方纤程，直到入站的 `WINDOW_UPDATE` 授予更多额度，因此大于窗口的响应能完整地流式传输，且从不超出对端的额度。
++         `endStream` 随最后一个数据块发送；空载荷不携带数据并立即发送，其唯一作用是结束该流。
++     entry #sendTrailers   发送尾部头部块，它总是结束该流
++         正文之后的第二个 `HEADERS` 块，设置了 `END_STREAM`，即响应的尾部，如 gRPC 的 `grpc-status`。
++         带尾部的响应在其 `#sendHeaders` 和 `#sendData` 上不设置 `endStream`，从而由这个块关闭该流。
++         用一个新的 HPACK 编码器编码。
++     entry #close   发送 `GOAWAY`，停止服务循环和守护进程，并关闭 `Duplex`
++         发送带 `NoError` 的 `GOAWAY`，然后停止出站队列和已接受流的队列（因此 `#eachStream` 返回），取消读取方和写入方，并关闭 duplex。
++         应在外层 `supervise` 代码块结束之前调用它。
++   entry .Stream   一个 HTTP/2 流的接收端：其头部块的 promise，以及受流量控制的正文
+
+@ 0 13 0 1508d70ee491bf4f124932672111a601
++     entry #endpoint   可连接的地址
++     entry #authority   每个请求上发送的 `:authority` 伪头部，例如 `localhost:50051`
++     entry #connect   打开一条多路复用连接，它一直存在，直到外围的 `supervise` 作用域结束
++         连接该地址，在 `Duplex` 之上建立一个 `Http2.Connection`，完成其握手并返回它。
++         该连接运行在一个守护进程上，它保持双工通道打开，并一直停驻到作用域被拆除，因此连接惰性地流式传输的响应正文在整个作用域的生命周期内都保持可读，而不是在每个请求后被关闭；在此之前没有任何东西会关闭它。
++         它需要一个 `Monitor` 和一个 `Probate`（因此要在 `supervise` 内调用），一个针对无法连接的地址的 `Tactic[Socket.Error]`，以及一个针对在就绪前被取消的连接的 `Tactic[Async.Error]`。
++         结果保留了监视器。
++         `.sessional` 是限定作用域的替代方案，它在代码块结束时关闭连接。
++   entry .EndpointSessional   在 `Http2.Endpoint` 上把一个 `Http2.Connection` 借给某个作用域的 `Sessional` 实例
+
+@ 0 1 0 070602a95d4b08d40517b05ded6f74bf
++   entry .Frame   一个 HTTP/2 帧：九字节的头部和特定于类型的载荷，可从字节解码，也可序列化为字节
+
+@ 0 11 0 046bf159d0041eb103afb866e44ec260
++         column  分支
++         column  帧
++         row  `Headers(streamId, headerBlock, endStream, endHeaders)`  一个 HPACK 块，填充和任何 `PRIORITY` 前缀均已去除
++         row  `Continuation(streamId, headerBlock, endHeaders)`  一个块的其余部分，该块对单个 `HEADERS` 帧来说太大
++         row  `Data(streamId, payload, endStream)`  正文字节，填充已去除
++         row  `RstStream(streamId, errorCode)`  对端放弃一个流
++         row  `Settings(settings, ack)`  一个 `Setting` 列表，或一个空的确认
++         row  `Ping(opaque, ack)`  八个不透明字节，带 `ack` 回显
++         row  `GoAway(lastStreamId, errorCode, debug)`  对端关闭连接
++         row  `WindowUpdate(streamId, increment)`  流量控制额度，在流 `0` 上时针对整个连接
++         row  `Ignored(typeId, streamId)`  引擎未建模类型（`PRIORITY`、`PUSH_PROMISE`、扩展）的入站帧，解码只是为了按协议要求将其丢弃；它永远不能被序列化

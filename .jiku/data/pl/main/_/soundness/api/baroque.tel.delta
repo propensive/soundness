@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 7 0 0e6934e5897be4871ae798a1d6a160c9
++     Arytmetyka nie jest zdefiniowana w samym `Complex`, lecz przez klasy typów z symbolism:
++     obiekt towarzyszący `Complex` zawiera giveny `Addable`, `Subtractable`, `Multiplicable`,
++     `Divisible` i `Negatable`, które istnieją dokładnie wtedy, gdy składowe mają odpowiednie
++     operacje, i których wynikami są liczby zespolone o typach wynikowych składowych. Iloczyn
++     dwóch zespolonych długości to zespolone pole powierzchni; suma cali i stóp to zespolona
++     długość w metrach. Każdy given jest w zasięgu niejawnym, więc poza `soundness.*` niczego
++     nie trzeba importować.
+
+@ 0 5 0 13ec7f159db4f2da17da7e763e9ab2d0
++   entry .multiplicable   mnoży dwie liczby zespolone, (a + bℐ)(c + dℐ) = (ac − bd) + (ad + bc)ℐ
++       Given inline. Wymaga, by składowe były `Multiplicable` do typu iloczynu, a ten iloczyn
++       `Addable` i `Subtractable` do samego siebie; wynikiem jest liczba zespolona o typach
++       sumy i różnicy iloczynu, więc zespolone metry razy zespolone sekundy dają zespolone
++       metrosekundy.
+
+@ 0 5 0 00921ddaeac233d20776236218a28553
++   entry .divisible   dzieli dwie liczby zespolone, mnożąc licznik i mianownik przez sprzężenie dzielnika
++       Given inline. Iloraz to `(ac + bd)/(c² + d²) + (bc − ad)/(c² + d²)ℐ`, więc wymaga, by
++       oba typy składowych dawały się mnożyć, składowa dzielnej była `Negatable`, iloczyny
++       dawały się dodawać, a suma dzielnej dawała się podzielić przez sumę dzielnika.
++       Podzielenie zespolonych metrów przez zespolone stopy daje bezwymiarową liczbę zespoloną.

@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 1 0 06b5871ec28967ee072a087571d98d5d
++ # Os temas que um exemplo pode mostrar: o segundo dos seus dois aspetos, uma maneira de trabalhar
+
+@ 0 1 0 08edbd374d67114f06e9ae44a7b3578e
++       Uma operação definida para qualquer valor que os tipos dos seus parâmetros admitem. Onde ela
+
+@ 0 1 0 011b47e6f02982e4163a99ac27141ba5
++   title  Fornecedores de tipos
+
+@ 0 1 0 11f0797f70fc63631a4aca045e2bb322
++       Uma URL, uma expressão regular, uma data, um tipo de média ou um fragmento de JSON escrito
+
+@ 0 1 0 058b2bcd1b4086b31cfbfebc2d8befd0
++       compilação no carácter que está errado.
+
+@ 0 1 0 187e5620e9f2d288031b3a01621a45c7
++       variáveis tipadas, uma URL, um caminho ou um documento JSON desmontado num `case`.
+
+@ 0 1 0 1c48392e592def4b09fde62adbdbe31f
++       mónada, sem compreensão `for` e sem `Future`. Os efeitos estão nas assinaturas, e não na
+
+@ 0 2 0 0312cd4522f0980609e6970195ffad10
++       backend HTTP, uma codificação, uma política para campos opcionais. Aplica-se a todo o
++       código no seu âmbito, e uma escolha diferente num âmbito diferente é um programa
+
+@ 0 1 0 055f44b2dc13da9509577c3c82e53c20
++   title  Âmbitos delimitados
+
+@ 0 2 0 1395eff8daa5eed71990229e98fe286b
++       Um bloco dentro do qual algo está disponível, como um ficheiro aberto, uma ligação, uma
++       transação ou um diretório temporário, que é libertado quando o bloco termina, seja como
+
+@ 0 2 0 1f19fa58598161290413574a840b58fc
++       A prova do compilador de que nada que dependa de uma capability com âmbito sai do seu
++       âmbito: nenhum stream preguiçoso sobrevive ao seu ficheiro, nenhum closure ao seu handler
+
+@ 0 1 0 1de71cd8ce0df2f10a3b82e3bcfc8a53
++       Tarefas que pertencem ao âmbito que as iniciou. Um âmbito não termina até que as suas
+
+@ 0 1 0 17e7c730e77184990806f054de9d4553
++       partilhado.
+
+@ 0 1 0 12de7417bcdc939f1580741b4fa569cf
++       Quem chama decide o que uma falha faz, e o mesmo código falível serve a cada escolha:
+
+@ 0 2 0 0a35c3b4885879a5050e1e50afeb12ff
++       corpo de um pedido HTTP, uma tabela renderizada como HTML, uma grandeza num
++       gráfico, um caminho num comando de shell.

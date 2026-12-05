@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1ad6579050f4f29a0994a656b9163776
++ # Validação e conversão num só padrão
+
+@ 0 1 0 10a3ed8e6da4d6a20c6174c20a67a034
++ Casar com `As[EmailAddress]` verifica que o texto é um endereço bem formado e vincula-o como tal,
+
+@ 0 1 0 072f3f80a77b770919dc6fc496d823b3
++ [Extrair em padrões](../../soundness/modules/decoding.md#extracting-in-patterns) mostra o

@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 1 0 1ade8cc09a157f1e117974d7ab294d1d
++ novo filtro, então filtros são partilhados e acumulados com a mesma segurança que qualquer
+
+@ 0 1 0 01ed5e307a100e08116175818e3aaf73
++ Um filtro de Bloom aplica hash a cada elemento para obter um punhado de posições num array de
+
+@ 0 2 0 1d9082e67a7e6866068752e0fc594fe7
++ Tudo vem do pacote `soundness`. Um fornecedor de algoritmos de hash está no âmbito, e o último
++ import permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 05799196d0543a701d7325f354c4bc88
++ mais elementos do que aqueles para os quais foi construído continua a funcionar, mas a sua taxa de
+
+@ 0 1 0 12234037f43a816a05fd8d525c426f8b
++ algoritmo cujo digest é mais curto que dezasseis bytes, como um CRC, é aplicado de novo sob um
+
+@ 0 1 0 0498d4a4350c75590d01b8699ac5a33d
++ O algoritmo no âmbito, portanto, decide o comportamento do filtro, e dois filtros sobre os
+
+@ 0 2 0 1ff498507adb24e5054cde260a67ce92
++ criou, e esse código preenche-o no lugar, com `add` e `addAll`, sem cópia alguma, e depois
++ congela-o:
+
+@ 0 2 0 140c9b98c4c11d7d1c855f8550742db9
++ uso posterior de `filter`. O que ele dá é a forma congelada, que pode ser partilhada entre
++ threads, guardada numa estrutura de dados e consultada de qualquer lugar, mas nunca escrita.
+
+@ 0 1 0 116b2396b779cd740182a73ecac0b3e1
++ [Cache](caching.md) cobre o caso em que a própria resposta precisa de ser lembrada, e não apenas se

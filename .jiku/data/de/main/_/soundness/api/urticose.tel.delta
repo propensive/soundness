@@ -1,0 +1,130 @@
+jiku 2 language
+
+@ 0 11 0 0a70428ef42763e516e6a417d0cbf6a6
++       `MacAddress`, `EmailAddress`, `Port` mit `Tcp`, `Udp` und `Quic`, `Endpoint` und die
++       Erweiterung `on`, `NetworkInterface`, `Internet`/`Online` und das Paket
++       `internetAccess` sowie die Interpolatoren `ip"…"`, `subnet"…"`, `mac"…"`, `tcp"…"` und
++       `udp"…"`.
++     - `urticose.url` — `Url` mit `HttpUrl`, `Scheme`, `Authority`, `Origin`, die Ebene `Www`,
++       auf der der Pfad einer URL liegt, und die Interpolatoren `url"…"`, `host"…"` und
++       `email"…"`.
++     - `urticose.ansi` — das given `teletypeables.urlTeletype`, das eine URL in einem Terminal
++       unterstrichen und farbig darstellt, mit `UrlPalette` für ihre Farbe; getrennt gehalten,
++       damit das Parsen von URLs nicht den ANSI-Stack nach sich zieht.
++     - `urticose.dns` — `Dns`: das Vokabular aus RFC 1035 für Namen, Fragen, Records und
++       Nachrichten, ihr Codec für die Übertragung, `Dns.resolve` über den Resolver der
++       Plattform, der Interpolator `dns"…"` und die Erweiterungen `dnsName` und `reverseName`.
+
+@ 0 4 0 1950c70fd79afbee17c90a7a3af45d5d
++ entry .UrlPalette   die Farben, die eine gestylte URL braucht: eine `Palette` in sRGB mit einer `link`-Farbe
++     Eine Verfeinerung der `Palette` von `escapade`, `Palette { type Form = Srgb; def link: Color in
++     Srgb }`, die `teletypeables.urlTeletype` kontextuell nimmt, um eine URL einzufärben.
++     Deklariert in `urticose.ansi`.
+
+@ 0 6 0 007e2b84bf1ec93915808b449f57ae25
++       Ohne den Import wird eine URL in einem `e"…"`-String trotzdem dargestellt, über den
++       Rückfall von Escapade für jeden `Showable`-Typ, aber ungestylt: Ein verlorener Import
++       verschlechtert die Ausgabe stillschweigend, statt das Kompilieren scheitern zu lassen.
++       Deklariert in `urticose.ansi`.
++   entry .urlTeletype   stellt eine `Url` unterstrichen dar, in der `link`-Farbe der Palette
++       Braucht für die Farbe ein `UrlPalette`-Given im Geltungsbereich. Der reine Text der
++       Darstellung ist die gezeigte Form der URL.
+
+@ 0 19 0 1f95b140d0f1fdc203a3d7ecfbc177e8
++         `Dns.Type(number)` verpackt jede Nummer; `A`, `Ns`, `Cname`, `Soa`, `Ptr`, `Mx`, `Txt`,
++         `Aaaa`, `Srv`, `Opt`, `Nsec` und `Any` sind die erkannten. Ein Typ wird als sein
++         Mnemonic dargestellt oder, für eine unbekannte Nummer, als `TYPE99` (RFC 3597).
++     entry .A   Typ 1: eine IPv4-Adresse
++     entry .Ns   Typ 2: ein Nameserver
++     entry .Cname   Typ 5: ein kanonischer Name
++     entry .Soa   Typ 6: der Beginn der Zuständigkeit
++     entry .Ptr   Typ 12: ein Zeiger
++     entry .Mx   Typ 15: ein Mail-Exchanger
++     entry .Txt   Typ 16: Textstrings
++     entry .Aaaa   Typ 28: eine IPv6-Adresse
++     entry .Srv   Typ 33: ein Dienststandort
++     entry .Opt   Typ 41: der EDNS(0)-Pseudo-Record
++     entry .Nsec   Typ 47: Next Secure, wie mDNS ihn verwendet
++     entry .Any   Typ 255: jeder Typ, in einer Frage
++     entry .showable   stellt einen Typ als sein Mnemonic dar, oder als `TYPE1234` für eine unbekannte Nummer
++     entry .inspectable   eine Debug-Darstellung, gleich der gezeigten Form
++     entry #number   die Nummer des Typs bei der Übertragung
++   entry .NetClass   die Klasse eines Records: `Internet`, `Any` oder eine beliebige Nummer
+
+@ 0 10 0 00ee72b9e32b6b32052a05fb292a0e43
++         `Dns.Question(name, rtype, netClass = NetClass.Internet, unicast = false)`. Das Feld
++         `unicast` ist das „QU“-Bit von mDNS (RFC 6762 §5.4), gesetzt, wenn der Anfragende eine
++         Unicast-Antwort akzeptiert; es wird bei der Übertragung als oberstes Bit der Klasse
++         geschrieben und ist bei gewöhnlichem DNS aus.
++     entry .showable   stellt eine Frage als `name class type` dar
++     entry #name   der Name, nach dem gefragt wird
++     entry #rtype   der Record-Typ, nach dem gefragt wird
++     entry #netClass   die Klasse, `Internet`, sofern nicht anders gesetzt
++     entry #unicast   ob eine Unicast-Antwort akzeptiert wird (mDNS)
++   entry .Rdata   die typisierten Daten eines Records: ein Fall pro erkanntem Typ, oder `Unknown`
+
+@ 0 21 0 12d8aec0b258d5c31708ddd9e9d0ff18
++           Das Begleitobjekt des opaken Typs `Port`, mit ihm in das Paket `urticose` exportiert.
++       entry .underlying   deklariert die Repräsentation des opaken Typs, `Int`, für die generische Maschinerie
++       entry .showable   stellt einen Port jeder Verfeinerung als seine Nummer dar, sodass `tcp"docker".show` gleich `t"2375"` ist
++       entry .encodable   kodiert einen Port als den Text seiner Nummer
++       entry .inspectable   eine Debug-Darstellung, `⌗8080`, für einen Port jeder Verfeinerung
++           Parametrisiert über jeden Untertyp von `Port`, da ein Port routinemäßig mehr als einmal
++           verfeinert wird (`Port over Tcp of 25`) und das `Self` einer Typklasse invariant ist.
++       entry .decodable   liest einen Port aus dem Text seiner Nummer und löst `Number.Error` oder `Port.Error` aus
++           Braucht eine `Tactic[Number.Error]` für Text, der keine Zahl ist, und eine
++           `Tactic[Port.Error]` für eine Zahl außerhalb von 1–65535. Das Ergebnis ist ein
++           unverfeinerter `Port`.
++       entry .unsafe   castet eine Zahl ohne Bereichsprüfung zu einem `Port over transport`
++           Für die Interpolator-Makros, die die Zahl bereits geprüft haben; `.apply` ist die
++           geprüfte Form.
++       entry .apply   `Port[Tcp](8080)`, eine geprüfte Portnummer; `Port[Tcp]()`, eine, die das System als unbenutzt meldet
++           `Port[transport](number)` löst `Port.Error` aus, sofern die Zahl nicht in 1–65535 liegt;
++           der Transport wird explizit angegeben oder aus dem erwarteten Typ inferiert
++           (`val p: Udp.Port =
++           Port(53)`). `Port[transport]()` braucht ein `transport is Allocatable` —
++           `Tcp.allocatable` oder `Udp.allocatable`; für `Quic` gibt es noch keines — und bindet
++           einen Sondierungs-Socket dieser Art und gibt ihn wieder frei, um einen ephemeren Port zu
++           finden, sodass das Ergebnis einen Moment zuvor frei war, aber nicht reserviert ist.
++       entry .Error   ausgelöst, wenn eine Portnummer außerhalb von 1–65535 liegt
+
+@ 0 13 0 10d33af41684e4c20e1b81ea4a444c17
++         Die Case-Klasse `Ipv4Subnet` und ihr Begleitobjekt, in das Paket `urticose` exportiert.
++     entry .showable   stellt ein Subnetz als `address/prefix` dar
++     entry .inspectable   eine Debug-Darstellung, gleich der gezeigten Form
++     entry .encodable   kodiert ein Subnetz als Text `address/prefix`
++     entry .decodable   liest ein Subnetz aus Text `address/prefix` und löst `IpAddress.Error` aus
++         Braucht eine `Tactic[IpAddress.Error]`: `SubnetWrongFormat` ohne genau ein `/`,
++         `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` über 32 hinaus und die eigenen
++         Gründe der Adresse.
++     entry .parse   liest ein Subnetz aus Text, wie `.decodable` es tut
++     entry #ipv4   die Netzwerkadresse, mit auf null maskierten Host-Bits
++     entry #size   die Präfixlänge, 0–32
++     entry #has   ob eine Adresse im Subnetz liegt, wie `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
++   entry .Ipv6   eine IPv6-Adresse; siehe `urticose.Ipv6`
+
+@ 0 22 0 0eb7b17f5f9a373c0402eb418fdfd114
++         Die Case-Klasse `Ipv6Subnet` und ihr Begleitobjekt, in das Paket `urticose` exportiert.
++     entry .showable   stellt ein Subnetz als `address/prefix` dar, die Adresse in ihrer kürzesten Form
++     entry .inspectable   eine Debug-Darstellung, gleich der gezeigten Form
++     entry .encodable   kodiert ein Subnetz als Text `address/prefix`
++     entry .decodable   liest ein Subnetz aus Text `address/prefix` und löst `IpAddress.Error` aus
++         Braucht eine `Tactic[IpAddress.Error]`: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
++         `Ipv6SubnetPrefixOutOfRange` über 128 hinaus und die eigenen Gründe der Adresse.
++     entry .parse   liest ein Subnetz aus Text, wie `.decodable` es tut
++     entry #ipv6   die Netzwerkadresse, mit auf null maskierten Host-Bits
++     entry #size   die Präfixlänge, 0–128
++     entry #has   ob eine Adresse im Subnetz liegt, wie `subnet"2001:db8::/32".has(ip"2001:db8::1")`
++   entry .bytes   die Oktette einer `Ipv4 | Ipv6` in Netzwerk-Byte-Reihenfolge, vier oder sechzehn, als `Data`
++       Eine einzige Erweiterung über der Union, da ein Given keine Union zum Ziel haben kann;
++       daher wird sie für jede der beiden Adressen allein und für eine `Host`-artige Union
++       aufgelöst.
++   entry .subnet   `ipv6.subnet(size)`: das `Ipv6Subnet` einer Präfixlänge; und das Makro hinter `subnet"…"`
++   entry .emailAddress   das Makro hinter `email"…"`
++   entry .hostname   das Makro hinter `host"…"`
++   entry .portService   das Makro hinter `tcp"…"` und `udp"…"`: eine Nummer oder ein IANA-Dienstname zu einem Port
++       Schlägt einen Namen in der Tabelle der Dienstnamen nach, die als Klassenpfad-Ressource
++       mitgeliefert wird (oder von der IANA abgerufen wird, falls die Ressource fehlt), für den
++       angefragten Transport.
++   entry .ip   das Makro hinter `ip"…"`
++   entry .mac   das Makro hinter `mac"…"`

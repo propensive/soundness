@@ -1,0 +1,68 @@
+jiku 2 language
+
+@ 0 1 0 110a6d4492b83db60a9ec938cf5bcbc2
++ Eles são compostos num documento `Svg`, que é escrito como XML.
+
+@ 0 1 0 1f102ae93b1d944f02baaa26dcd8bfd4
++ programa que gera SVG concatenando strings precisa de acertar todas elas ao mesmo tempo, e uma
+
+@ 0 1 0 16430b193aa4ad540fd365892b27c6c6
++ Tudo vem do pacote `soundness`. O último import permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 01c9cc8c6f295c12104b028172de7257
++ Cada figura é escrita como um único elemento SVG:
+
+@ 0 1 0 18b712a3868da5611329e7165308bc73
++ row  `Ellipse`  `<ellipse>`, ou `<circle>` quando os seus raios são iguais
+
+@ 0 1 0 02bf12dc4a4d0e3e06e7ca75f64cff84
++ Uma transformação é registada na figura. Ela não é aplicada às coordenadas da figura. A geometria
+
+@ 0 1 0 1c57f8d91dfc8a1f06dd5847a7f76e6f
++ um atributo `transform`. É isso que torna a saída editável depois num programa de desenho:
+
+@ 0 1 0 14181ce7465856fd08e1f0f3c0864185
++ Os eixos de um [gráfico](charts.md), ou uma das suas séries, formam um grupo, para que a parte
+
+@ 0 1 0 083a281f07c9746514b5d82bba0c5364
++ Uma `Polyline` liga pontos absolutos com segmentos retos, e torna-se um `<polygon>` quando é
+
+@ 0 2 0 1a7c07d8ee6383e013e56daf6934a2a8
++ `Lettering` compõe texto numa posição. O seu nome vem do que ela é num desenho, já que `Text` é
++ o tipo de uma string. A sua âncora diz se a posição é o início, o meio ou o fim do segmento, e a sua
+
+@ 0 1 0 081ba64673038a88100f4b1e0332e871
++ Uma `Lettering` também pode nomear a sua `font`. Trata-se de um `Font in Web`: uma face combinada
+
+@ 0 3 0 0ccf90464f86c23a026292ea281097fb
++ no âmbito, como [Fontes](fonts.md) descreve. As declarações da fonte juntam-se ao estilo inline do
++ elemento. O SVG escreve nas suas definições um `<style>` de regras `@font-face` para cada família
++ tipográfica que as suas inscrições nomeiam, de modo que o desenho tem a mesma aparência onde quer que
+
+@ 0 1 0 173a95c1cd109adc017a4f69a2fe4582
++ Cada figura pode ter um `style` inline, que é um conjunto tipado de declarações [CSS](css.md), e
+
+@ 0 2 0 02ef092c90b98466063e116876f9de21
++ Figuras e definições são montadas num `Svg`, com um tamanho. Ele é escrito como um documento
++ autónomo, com o seu cabeçalho XML:
+
+@ 0 2 0 1b5fb1e33035e80f160445ed80e5a531
++ próprio do SVG é validado pelos tipos das figuras; assim, nenhum `XmlSchema` precisa de estar no
++ âmbito:
+
+@ 0 1 0 107e71631ec90edf0c0576dcb4ef04a6
++ Um ficheiro escrito por uma ferramenta de desenho começa com uma declaração XML, e muitas vezes um
+
+@ 0 1 0 0af95f29b37790b31a66bd8513463a6d
++ um ficheiro é lido da mesma forma que um elemento sem nada em volta. `load[Svg]` mantém-na e devolve
+
+@ 0 1 0 0e688d33745983ff11fca2f9962ee004
++ escreve, e um `viewBox` nomeia o retângulo do espaço do utilizador que o viewport mostra. Ambos são
+
+@ 0 3 0 14d2ff49474a16f202896e59131fb81b
++ Um `Svg` é, por baixo, um valor XML. Um desenho é, portanto, incorporado diretamente numa página
++ [HTML](html.md), sem nenhuma etapa de serialização no meio, e o mesmo desenho serve como um ficheiro
++ `*.svg` autónomo quando é envolvido num `Document`.
+
+@ 0 1 0 0da6bb7cf3183d0c030574670a5fcdcb
++ - [Posicionamento de rótulos](label-placement.md) decide onde fica o texto num desenho.

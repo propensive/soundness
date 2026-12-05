@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 3 0 0ecea99cb7a8b7440de630b66a8d2a30
++     C'est le type de la clé qui choisit l'algorithme. L'`alg` d'un en-tête est comparé à
++     l'algorithme que représente l'algorithme de chiffrement de la clé, et ne sert jamais à
++     décider de ce qu'on fait de la clé ; un jeton ne peut donc pas être réétiqueté pour être
++     vérifié d'une autre façon :

@@ -1,0 +1,100 @@
+jiku 2 language
+
+@ 0 17 0 1a39cd4ef439e2830fb62f0669d804b8
++   entry .option   显示 Scala `Option`：其值，或 `none`
++   entry .memory   通过 `Memory` 计数自身的 `text` 呈现来显示它
++   entry .enumeration   按名称显示任何 Scala `enum` 的分支
++       每个 `reflect.Enum` 都显示为其 `toString`，即分支的名称，因此除非需要不同的形式，枚举无需自己的实例；带参数的分支会连同其参数一起显示，但不带标注。
++   entry .set   将 `Set` 显示为 `{a, b}`，每个元素都以 show 形式显示
++   entry .list   将 `List` 显示为 `[a, b]`，每个元素都以 show 形式显示
++       针对 `List[element]` 的子类型编写，因此带品牌的列表（已知非空的 `List`）也能显示。
++   entry .sequence   将 `Sequence` 显示为 `[ a b ]`，每个元素都以 show 形式显示
++   entry .none   将 `None` 显示为 `none`
++   entry .specializable   按小写名称显示 `Specializable` 标记
++   entry .zerary   以从零开始的形式显示 `Ordinal`，即 `3.₀`
++   entry .typeRepr   在宏中将宏的 `TypeRepr` 显示为其源代码名称
++       需要 `Quotes`；名称的呈现方式与 stenography 呈现类型的方式相同。
++   entry .meta   在宏中将宏的 `Type[T]` 显示为其源代码名称
+
+@ 0 10 0 1908da06c6e79e960e0b6fb70a13a708
++       由于缺少实例从不是编译错误，覆盖范围可能会悄无声息地退化：某个类型增加了一个细化，其呈现就降为 `toString`。
++       `.fallbacks` 正是库的测试用来断言以防止这种情况的工具。
++       实例应针对其主体的子类型编写（`[self <: Port] => self is Inspectable`），因为 `Self` 是不变的，`Port` 的实例并不覆盖 `Port over Tcp`；对于带参数的主体，应用通配符绑定参数（`[self <: Cookie[?]]`），而不是使用第二个类型参数，后者可能悄无声息地无法解析。
++       不透明集合 `List`、`Set`、`Map` 和 `Chain` 是例外，它们保留精确的 `Self`。
++       实例应放在主体的伴生对象中，而不是顶层，这样无需导入就能找到它。
+
+@ 0 82 0 0f86f1f712e01ea80e8d09eefc7d0b33
++         这是一个 wisteria `Derivable[Inspectable]`。
++         积类型呈现为 `Name(field:value ╱ …)`，每个字段由其静态类型的实例呈现；没有字段的 case object 呈现为其裸名称；元组省略名称和标注。
++         和类型呈现为该值所属的变体。
++         对于任何具有 `Reflection` 的类型，`derived` 都会用到它；对于每个 Scala `enum`，`Inspectable.enumeration` 会用到它。
++     entry .conjunction   积类型的呈现：其名称及带标注的字段
++     entry .disjunction   和类型的呈现：其变体的呈现
++   entry .char   将 `Char` 呈现为带引号、经转义的字面量 `'x'`
++   entry .int   以十进制呈现 `Int`
++   entry .long   呈现 `Long`，带 `L` 后缀，如 `3L`
++   entry .byte   将 `Byte` 呈现为 `3.toByte`
++   entry .short   将 `Short` 呈现为 `3.toShort`
++   entry .string   将 `String` 呈现为经转义的字符串字面量 `"…"`
++   entry .text   将 `Text` 呈现为经转义的 `t"…"` 字面量
++       每个控制字符和引号都按 Scala 的方式转义，转义字符则写作 `\e`，因此包含换行符的文本与包含 `\` 和 `n` 的文本可以区分开，并且该呈现可以粘贴回代码中。
++   entry .float   呈现 `Float`，带 `F` 后缀，其无穷大和 NaN 按名称呈现
++   entry .double   呈现 `Double`，其无穷大和 NaN 按名称呈现（`Double.NaN`）
++   entry .boolean   将 `Boolean` 呈现为 `true` 或 `false`，无需 `Affirmation`
++   entry .unit   呈现 `()`
++   entry .bigInt   将 `BigInt` 呈现为 `BigInt(42)`
++   entry .bigDecimal   将 `BigDecimal` 呈现为 `BigDecimal(1.5)`
++   entry .unset   将 `Unset` 呈现为 `○`
++   entry .reflectEnum   按 `toString` 呈现静态类型为 `reflect.Enum` 的值
++       仅适用于类型就是 `reflect.Enum` 本身的值，这种值没有可用的反射信息；已知枚举类型的值由 `.enumeration` 以结构化方式呈现。
++   entry .enumeration   派生任何 Scala `enum` 的呈现，带字段标注：`Circle(radius:5)`
++       它优先于每个枚举都具有的借用 `Showable` 呈现（那样会丢失标注），同时让位于自己定义了实例的枚举。
++   entry .tuple   将元组呈现为 `(a ╱ b)`，每个元素由其静态类型的实例呈现
++       它是 inline 的，因为它遍历召唤处已知的元素类型。
++       类型为裸 `Tuple` 的值，其元素未知，会呈现为其 `toString`，并以 `“…”` 标记。
++   entry .namedTuple   将具名元组呈现为 `(name:a ╱ age:b)`
++       具名元组是不透明别名，`Derivation` 无法看到其内部，因此它有自己的这个实例。
++       没有原生实例的元素会单独降级。
++   entry .u8   呈现 `U8`，带后缀 `ᵘ⁸`：`200ᵘ⁸`
++   entry .u16   呈现 `U16`，带后缀 `ᵘ¹⁶`
++   entry .u32   呈现 `U32`，带后缀 `ᵘ³²`
++   entry .u64   呈现 `U64`，带后缀 `ᵘ⁶⁴`
++   entry .s8   呈现 `S8`，带后缀 `ˢ⁸`
++   entry .s16   呈现 `S16`，带后缀 `ˢ¹⁶`
++   entry .s32   呈现 `S32`，带后缀 `ˢ³²`：`-7ˢ³²`
++   entry .s64   呈现 `S64`，带后缀 `ˢ⁶⁴`
++   entry .b8   将 `B8` 呈现为两位大写十六进制数字，带后缀 `ᵇ⁸`：`2Fᵇ⁸`
++   entry .b16   将 `B16` 呈现为四位补零的十六进制数字，带后缀 `ᵇ¹⁶`
++   entry .b32   将 `B32` 呈现为八位补零的十六进制数字，带后缀 `ᵇ³²`
++   entry .b64   将 `B64` 呈现为十六位十六进制数字，带后缀 `ᵇ⁶⁴`
++   entry .f32   呈现 `F32`，带后缀 `ᶠ³²`，其无穷大呈现为 `∞` 和 `-∞`
++   entry .f64   呈现 `F64`，带后缀 `ᶠ⁶⁴`：`3.5ᶠ⁶⁴`
++   entry .q32   将 `Q32` 有理数呈现为分数，带后缀 `ʳ³²`：`3/4ʳ³²`
++   entry .q64   将 `Q64` 有理数呈现为分数，带后缀 `ʳ⁶⁴`
++   entry .bcd   呈现 `Bcd` 十进制数，带后缀 `ᵇᶜᵈ`
++   entry .decimal   呈现 `Decimal`，带后缀 `ᵈ`：`3.14ᵈ`
++   entry .ordinal   以从一开始的形式呈现 `Ordinal`，带英文后缀：`1ˢᵗ`、`3ʳᵈ`、`11ᵗʰ`
++       从一开始的数字是程序员计数时使用的数字；从零开始的形式是实现细节，显示它会使每个呈现都差一。
++   entry .interval   将 `Interval` 呈现为 `1ˢᵗ‥5ᵗʰ`，为空时呈现为 `∅`
++   entry .span   按形状呈现 `Span`：`⟪∅⟫`、`⟪@4+5⟫`、`⟪4:8+5⟫`、`⟪4‥8⟫` 或 `⟪4:8‥6:2⟫`
++       `Span` 将五种范围之一打包进一个 `Long`：空、偏移量和长度、行列及长度、整行范围，或一个区域。
++       数字从一开始。
++   entry .memory   精确呈现 `Memory` 计数，如 `4194304B`，从不舍入
++   entry .digit   呈现 `Digit`，带后缀 `ᵈᵍ`
++   entry .message   将 `Message` 呈现为 `m"…"`
++   entry .set   将 `Set` 呈现为 `{a, b}`
++   entry .map   将 `Map` 呈现为 `{k → v, …}`，其条目没有有意义的顺序
++   entry .ledger   将 `Ledger` 呈现为 `⟦k → v, …⟧`，按插入顺序
++       其括号与 `Map` 不同，因为 `Ledger` 的顺序有意义而 `Map` 的没有，呈现必须表明值是哪一种。
++   entry .sequence   将 `Sequence` 呈现为 `⟨ 1 2 3 ⟩`
++   entry .list   将 `List` 呈现为 `[a, b]`
++   entry .populatedList   把已知非空的 `List`（如字面量）按 `.list` 的方式渲染
++   entry .populatedSet   把已知非空的 `Set` 按 `.set` 的方式渲染
++   entry .array   将 Scala 数组呈现为 `⦋…⦌`，带元素种类和下标索引
++       前缀指明 JVM 元素类型（`Int` 为 `🅸`，对象为 `🅻`，……）和维数，每个元素前面是以下标数字表示的索引。
++   entry .arraySeq   将可变的 `ArraySeq` 呈现为数组，以 `⦌ₛ` 结尾
++   entry .stream   惰性呈现 `Chain`：`1 ⋰ 2 ⋰ 3 ⋰ ..?`，从不强制求值
++       至多显示三个已强制求值的元素；未强制求值的尾部为 `∿∿∿`，结尾为 `⯁`。
++   entry .frozenArray   将冻结的 `Array[element]^{}` 呈现为 `⁅…⁆`，带下标索引
++   entry .option   将 Scala `Option` 呈现为 `Some(3)` 或 `None`
++   entry .none   呈现 `None`

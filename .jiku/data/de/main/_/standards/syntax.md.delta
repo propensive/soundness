@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 7 0 0eceea79050d6e4a0ab9b06b9978fe4e
++ An den Konventionen hat sich durch den Umzug nichts geändert; das Dokument wurde verallgemeinert,
++ sodass es jedes Projekt regelt, das es übernimmt, und nicht speziell Soundness. Ein Projekt legt
++ zwei Parameter fest — den genauen Text seines Lizenz-Headers (und damit dessen Länge in Zeilen)
++ und optional den Namen seines Umbrella-Pakets für Re-Exporte —, und jede andere Konvention gilt
++ unverändert. Beide werden dem Prüfer als Optionen übergeben; siehe die
++ [Consequent-README](https://github.com/propensive/consequent#options).

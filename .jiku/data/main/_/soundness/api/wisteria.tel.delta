@@ -1,0 +1,14 @@
+jiku 2 release
+
+@ 0 1 0 099c75f1e997c13918a14d7829bc6dc6
++     a sealed trait; its alternatives are **variants**. The engine recognizes each through
+
+@ 0 1 0 06b94b140243403d019bc7d761de2f76
++         tuple, whose fields are labeled `_1`, `_2`, ….
+
+@ 0 1 0 1b2f3d676823a51d1d9f9d0d0e411b01
++       derived instance uses `shout` at exactly that path and the defaults elsewhere, whether
++       that given is local or a member of an object or a package.
+
+@ 0 1 0 132afff697614fb61845c60901a3792a
++     same field out of another value and type it correctly. It compares and arithmetizes as an

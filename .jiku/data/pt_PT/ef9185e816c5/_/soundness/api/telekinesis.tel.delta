@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 17d19a4b7fc8d7b7089b9653f8a5fc38
++ entry .FlowWindow   uma janela de envio do controlo de fluxo do HTTP/2: um orçamento de bytes que o par concede, adquirido em chunks e reposto por `WINDOW_UPDATE`

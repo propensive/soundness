@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 1b7204e6f4503d41000f80960fef7433
++ # Até onde confiar numa chave de host
+
+@ 0 2 0 0565e5152a97a2c908a26f9fbc5b331d
++ Uma sessão verifica a chave do servidor contra a política no âmbito, e a política é um given. O
++ código que se liga e executa um comando é o mesmo sob uma política estrita, uma tolerante e uma que

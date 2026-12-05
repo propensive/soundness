@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 0412d9747e5929be11fd84677b6e1ad2
++ # Um conjunto de inteiros preenchido num bloco
+
+@ 0 1 0 04a9ba88cdb04a491c1b86b60033c5c3
++ Um `Bitset` é imutável, mas um que é preenchido num laço não precisa de ser copiado a cada passo.
+
+@ 0 1 0 0f425ca310ad21871efa2045d77d0097
++ O builder não sobrevive ao bloco, então nada pode escrever no conjunto depois de ele ter sido devolvido.

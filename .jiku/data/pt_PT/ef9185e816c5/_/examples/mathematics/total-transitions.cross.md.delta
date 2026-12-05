@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 108d9fce755244bc0acb8b64c622adbe
++ definido para cada par de vetores de um mesmo comprimento, e `cross` só para os comprimentos que
+
+@ 0 2 0 0325b0298135f5a01b7ae9318a7a12e3
++ [Vetores](../../soundness/modules/mathematics.md#vectors) traz a aritmética que cada dimensão
++ partilha.

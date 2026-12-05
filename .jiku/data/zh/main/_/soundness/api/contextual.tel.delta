@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 5 0 07e1c79395d83a880f234f89a2f493fa
++   entry .embeddable   任何 `Embeddable` 类型的 `Substitution`，标注为 `"x"`，位于隐式作用域中
++       对于 `Embeddable` 的 `value`，它给出 `Substitution[value.Operand, value, "x"]`，通过 `Embeddable#embed` 嵌入，因此请求替换的插值器无需自己的实例就能为每个可嵌入类型找到一个。
++   entry #embed   把替换的值转换为插值器的输入类型

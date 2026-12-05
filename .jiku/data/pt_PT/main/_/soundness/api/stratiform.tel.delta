@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 1 0 1fa9d5eb9014d3a41d0ce7f88972eded
++         linha* (§8.4): o documento carrega o seu schema, escrito exatamente como seria num
+
+@ 0 10 0 09925f631bbfcd881012d9ed4ae2ac44
++         `IgnoreMisplacedPhrase`, `ReorderLayerSelections`, `CollapseHardSpace`, `DiscardAtom`,
++         `UseInlineSchema` e, para cada falha de schema e de validação, `IgnoreErroneousNode`.
++         `Reason.recoveryOf` dá a estratégia de um motivo.
++
++         `SkipOverIndented` omite do documento a linha com indentação excessiva, e cada linha
++         depois dela é posicionada em relação à última linha de composto que não foi omitida.
++         `RestartFromPragma`, a recuperação de `PragmaNotFirst`, mantém o seu nome mas não reinicia
++         nada: uma linha de composto de indentação 0 cuja palavra-chave é `tel`, que não seja a
++         linha do pragma, é relatada a cada ocorrência e continua a ser um composto comum.
++         `IgnoreVersion` lê uma versão de pragma malformada como 1.0.
+
+@ 0 1 0 121e82b68d3734da14dff444c46ff231
++       abrir uma imagem que foi deixada suja, depois de ter sido toda verificada.
+
+@ 0 2 0 1d0cad75249508d41042be57d377dad6
++         `repack(slack)` dão. O que precisa de ser guardado enquanto isso é guardado, ao lado de um
++         ficheiro, em ficheiros que são apagados depois. Um destino que não pode ser alterado é
+
+@ 0 27 0 0606f18ecb8e4b7102f3a2769c4c709f
++     entry #set   dá um valor a um membro escalar, os seus valores a um escalar repetível, ou torna uma flag presente
++     entry #updateDynamic   `set`, como uma atribuição ao nome do membro: `row.firstLine = value` define `first-line`
++     entry #unset   deixa sem valor um membro escalar que pode estar ausente, ou torna uma flag ausente
++     entry #delete   retira o registo, que deve pertencer a uma coleção, dessa coleção, com todos os registos dentro dele
++     entry #replace   coloca um valor no lugar do registo na sua coleção, e responde com o registo que está lá agora
++     entry #fill   dá um registo a um membro struct que não é repetível, ou escolhe uma variante de um select que contém um
++     entry #values   os valores de um membro escalar repetível, como um `Ratel.Values`
++     entry #selections   os preenchimentos de um select repetível, nomeado como a sua definição, como um `Ratel.Selections`
++   entry .Values   os valores de um membro escalar repetível: `count`, `apply`, `each`, e `insert`, `update`, `delete` e `move`
++       Cada valor é lido onde está. Numa imagem que foi aberta para escrita, um valor é inserido,
++       recebe outro valor, é retirado ou é movido sem que os outros sejam escritos de novo; um
++       índice sobre os valores é mantido em sincronia.
++   entry .Selections   os preenchimentos de um select repetível: `count`, `keyword`, `text`, `record`, e `insert`, `fill`, `replace`, `refill`, `delete` e `move`
++       Um preenchimento é de uma das variantes do select, nomeada pela sua palavra-chave. `insert`
++       insere um cuja variante é uma flag, ou contém um valor; `fill`, um cuja variante contém um
++       registo; `replace` e `refill` colocam um no lugar de outro.
++   entry .Renumbering   onde as linhas de uma imagem ficam na imagem em que ela foi reempacotada
++       Aplicado a uma linha da imagem antiga, dentro de um bloco que tem a nova imagem aberta, dá a
++       linha que o mesmo registo tem ali, ou `Unset` para uma que o documento não alcançou.
++   entry .Rows   os registos de um membro repetível: `size`, `apply`, `each`, `find`, `where`, `sorted`, e `insert` e `move`
++     entry #count   quantos registos há agora, o que, para uma imagem que está a ser alterada, pode não ser `size`
++     entry #insert   coloca um valor na coleção como um novo registo, depois dos outros ou antes de uma posição, e responde com o registo
++         A imagem deve ter sido aberta para escrita. O valor é verificado como um documento do
++         tipo do registo o é, e a sua chave contra as dos outros registos, antes que qualquer
++         coisa seja escrita.
++     entry #move   move o registo de uma posição para outra
++   entry .Cell   aquilo sobre o que um registo de um `Ratel.Provider` é feito, e de onde os seus membros são lidos
+
+@ 0 2 0 05faa9b48d8c68411fbd360000a5d2ed
++       0. o schema que o documento carrega: o schema em linha sob o seu pragma (§8.4), ou o schema
++           incorporado de um contentor BinTEL autocontido, quando um é passado;
+
+@ 0 2 0 0898f8d4017bc9cc129755bbc6c58708
++       o `tels` embutido, de modo que a assinatura do `.Resolved` é a do mesmo schema escrito num
++       ficheiro próprio, e o seu passo é `Embedded`. Um corpo que não é um schema válido lança o

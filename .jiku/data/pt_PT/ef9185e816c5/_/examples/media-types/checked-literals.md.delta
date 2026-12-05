@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 15358e2d1cf63bd61f0ff2f700c5b87d
++ # Um tipo de média que o registo não tem
+
+@ 0 2 0 09c22009e0c1ba170d99078183cfb08f
++ Um tipo de média escrito errado parece plausível, e nenhum consumidor o reconhece. Um literal
++ `media"…"` é procurado no registo da IANA enquanto o código compila, e um quase acerto é respondido
+
+@ 0 1 0 184c4100204754c414e728a673edb8d0
++ [Escrever um tipo de média](../../soundness/modules/media-types.md#writing-a-media-type) diz quais

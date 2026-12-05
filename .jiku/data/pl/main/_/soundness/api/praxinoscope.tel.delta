@@ -1,0 +1,112 @@
+jiku 2 language
+
+@ 0 19 0 16ab3f4542a3b7a90272d382a6f58b59
++       Co jest odrzucane i dlaczego: odwołanie wsteczne `\1` lub `\k<name>` (`Backreference`),
++       asercje otoczenia `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), zaborcze `*+`
++       (`PossessiveQuantifier`), grupa atomowa `(?>…)` (`AtomicGroup`), litera flagi inna niż
++       `i`, `m`, `s`, `U` (`Flag`), liczba powtórzeń powyżej 1000 (`RepetitionTooLarge`),
++       poprzedzenie ukośnikiem litery bez znaczenia (`InvalidEscape`) oraz błędy strukturalne:
++       niezamknięta grupa, klasa lub powtórzenie, zabłąkany `)`, puste `[]` lub odwrócone
++       `[z-a]`. `{`, po którym nie następuje cyfra, jest literałem, tak jak czyta go RE2, więc
++       `a{x}` dopasowuje te cztery znaki.
++   entry .apply   `Motif(text)`: to samo co `.parse`
++   entry .staged   odbudowuje motyw skompilowany w czasie kompilacji, co najwyżej raz na wzorzec
++       `Motif.staged(pattern, captures, program)` to to, do czego rozwija się etapowany motyw:
++       program jest przekazywany przez nazwę i materializowany dopiero przy pierwszym wywołaniu
++       dla danego wzorca, a potem podawany z pamięci podręcznej kluczowanej tekstem wzorca.
++       `case r"…" =>` pod `regexBackends.re2` konstruuje swój ekstraktor przy każdym
++       dopasowaniu, więc bez pamięci podręcznej etapowane tablice byłyby odbudowywane za każdym
++       razem. `node` etapowanego motywu to `Node.Empty`.
++   entry .maxRepetition   największa liczba, jaką może podać kwantyfikator `{n,m}`: 1000, tak jak ustala RE2
++       Ograniczone powtórzenia kompilują się przez rozwinięcie, więc limit ogranicza rozmiar
++       programu; przekroczenie go to `Motif.Error.Reason.RepetitionTooLarge`.
++   entry .Node   strukturalna postać sparsowanego wzorca
+
+@ 0 6 0 171949d1193e6e200ce191dda36665da
++         `Ranges` przechowuje swoje `#spans` jako przeplecioną listę granic domkniętych,
++         `lo :: hi :: lo :: hi :: …`, posortowanych, rozłącznych i nigdy nieprzylegających,
++         więc dwa zbiory są równe dokładnie wtedy, gdy równe są ich ciągi. Konstruktor jest
++         prywatny; `.apply`, `.point`, `.empty` i nazwane klasy budują zbiory znormalizowane, a
++         `#union`, `#negate`, `#intersect` i `#folded` zachowują ten niezmiennik. Symbole to
++         elementy uporządkowanego alfabetu zakodowane jako `Int`, obecnie punkty kodowe Unicode
++         do `.maxSymbol`.
+
+@ 0 18 0 11942c17c41e47f31763e084a311af56
++     entry .maxSymbol   największy symbol w dziedzinie punktów kodowych Unicode: `0x10ffff`
++         Górna granica, względem której `#negate` tworzy dopełnienie. Każda inna dziedzina
++         symboli jest mniejsza, więc jest to bezpieczna granica uniwersalna.
++     entry .empty   zbiór bez symboli
++     entry .apply   `Ranges(lo, hi)`: domknięty ciąg od `lo` do `hi`
++     entry .point   `Ranges.point(symbol)`: zbiór jednego symbolu
++     entry .digit   `\d`: cyfry ASCII `0`–`9`
++         Klasy perlowe RE2 obejmują tylko ASCII, podobnie jak `.word` i `.space`.
++     entry .word   `\w`: litery ASCII, cyfry i `_`
++     entry .space   `\s`: tabulacja, nowy wiersz, tabulacja pionowa, wysuw strony, powrót karetki i spacja
++     entry .any   `.`: każdy punkt kodowy oprócz nowego wiersza
++         Z flagą `s` `.` jest zamiast tego `.anySymbol`.
++     entry .anySymbol   każdy punkt kodowy: `\p{Any}` oraz `.` z flagą `s`
++     entry .where   każdy symbol dopuszczany przez predykat, jako scalone ciągi
++         Skanuje raz całą dziedzinę punktów kodowych – w ten sposób klasy Unicode są dokładne
++         bez drugiej kopii bazy danych Unicode: predykat rozstrzygają własne tablice
++         `Character` z JDK. Jeden przebieg na każdą odrębną klasę, który `.unicode` zapamiętuje.
++     entry .posix   klasy POSIX z `[[:name:]]`, według nazwy, wszystkie tylko ASCII
+
+@ 0 19 0 198b2d7d05b51b1d1360ff89bc83552b
++         `punct`, `space`, `upper`, `word` i `xdigit`, jako `Map[String, Ranges]`; nazwa,
++         której nie ma, daje przy parsowaniu `Motif.Error.Reason.InvalidPosixClass`.
++     entry .unicode   kategoria ogólna lub pismo Unicode według nazwy używanej przez `\p{…}`, albo `Unset`
++         `Any` to cała dziedzina; dwuliterowa kategoria, taka jak `Lu` lub `Nd`, jest
++         dopasowywana dokładnie; jednoliterowa grupa, taka jak `L`, to suma jej podkategorii,
++         tak jak definiuje ją RE2; każda inna nazwa jest próbowana jako pismo, `Greek` lub
++         `Han`. Wynik jest zapamiętywany, ponieważ każda klasa kosztuje jeden przebieg przez
++         dziedzinę. Nieznana nazwa daje przy parsowaniu
++         `Motif.Error.Reason.UnknownUnicodeClass`.
++     entry #spans   przeplecione granice domknięte, `lo :: hi :: lo :: hi :: …`
++     entry #vacant   czy zbiór jest pusty
++     entry #contains   czy symbol należy do zbioru
++     entry #union   symbole należące do któregokolwiek zbioru, scalone
++     entry #negate   symbole nienależące do zbioru, do `max` (domyślnie `Ranges.maxSymbol`)
++     entry #intersect   symbole należące do obu zbiorów
++     entry #folded   domknięcie zbioru względem prostego ujednolicania wielkości liter, tak jak definiuje je flaga `i`
++         Orbita ujednolicania nie zawsze jest parą – `K`, `k` i znak kelwina ujednolicają się
++         razem – więc domknięcie jest obliczane na orbitach, a nie przez odwzorowanie każdego
++         symbolu w górę i w dół. Badane są tylko punkty kodowe zmieniające wielkość, więc koszt
++         jest proporcjonalny do ich liczby, a nie do rozmiaru zbioru.
+
+@ 0 8 0 0c0295735f15395a0d9125c5f7196382
++       Dwa pytania, na które silnik z nawrotami nie potrafi odpowiedzieć, a które są tu
++       rozstrzygalne, ponieważ wzorce RE2 to języki regularne: `.subsumes`, czy wszystkie
++       dane wejściowe dopasowywane przez jeden program dopasowuje także inny (w najgorszym
++       przypadku wykładnicze: program pokrywający jest determinizowany na bieżąco, więc
++       eksploracja ma budżet `.maxStates`), oraz `.intersects`, czy jakieś dane wejściowe
++       pasują do obu (wielomianowe). Zwykle zadaje się je przez `Motif#subsumes`,
++       `Motif#intersects` oraz `Regex#subsumes` i `Regex#intersects` z kaleidoscope. Granice
++       słów i wierszy zależą od kontekstu w sposób, którego analizy nie modelują, więc program
++       zawierający którąś z nich zgłasza `Motif.Error.Reason.Unverifiable`.
+
+@ 0 12 0 079bb5d61a38538d0ff1715417bc2eb1
++   entry .maxStates   budżet eksplorowanych stanów: 100000, po którego przekroczeniu `.subsumes` zgłasza `BudgetExceeded`
++   entry .subsumes   czy wszystkie dane wejściowe dopasowywane przez jeden program lub przez wszystkie z listy są dopasowywane przez pokrycie
++       `Subsumption.subsumes(first, second)` rozstrzyga `L(second) ⊆ L(first)`;
++       `Subsumption.subsumes(cover, candidates)` rozstrzyga `L(⋂candidates) ⊆ L(cover)`: każdy
++       kandydat jest eksplorowany licznik programu po liczniku programu, podczas gdy pokrycie
++       jest determinizowane, a zawieranie zawodzi w osiągalnym stanie, który akceptuje każdy
++       kandydat, a pokrycie nie. Pusta lista kandydatów daje `false`, zawodząc bezpiecznie,
++       zamiast rozstrzygać, czy pokrycie dopasowuje wszystko. Zgłasza `Motif.Error` dla
++       `Unverifiable` lub `BudgetExceeded`.
++   entry .intersects   czy jakieś dane wejściowe są dopasowywane przez oba programy
++       Osiągalność, w iloczynie obu automatów, punktu, w którym oba akceptują. Zgłasza
++       `Motif.Error` dla `Unverifiable` lub `BudgetExceeded`.
+
+@ 0 10 0 1c9327e57ce2213806f523f6a052f466
++   entry .text   `Text is Symbolizer`: punkty kodowe Unicode w tekście UTF-16
++       `codePointAt` i `codePointBefore`, więc znak spoza płaszczyzny podstawowej to jeden
++       symbol; `find` to `String.indexOf`, które JVM zamienia na wewnętrzne, wektoryzowane
++       skanowanie.
++   entry #Self   typ danych wejściowych
++   entry #length   długość danych wejściowych w przesunięciach
++   entry #symbol   symbol na danym przesunięciu
++   entry #next   przesunięcie za symbolem na danym przesunięciu
++   entry #before   symbol kończący się na danym przesunięciu
++   entry #word   czy symbol jest znakiem słowa (`\w`, ASCII), dla `\b` i `\B`
++   entry #find   przesunięcie pierwszego wystąpienia literału od `from` lub dalej, albo wartość ujemna, jeśli go nie ma

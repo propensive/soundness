@@ -1,0 +1,492 @@
+jiku 2 language
+
+@ 0 3 0 1205081657730ac316c6bcf4773e1292
++     parâmetros, os esquemas de pedido e de resposta e os esquemas de segurança de uma API
++     REST — num **cliente tipado**, sem gerar código algum. `Api(cp"/spec.json")` lê a
++     especificação do classpath enquanto o código compila, e o valor que devolve navega por
+
+@ 0 1 0 05c219a9e61c678e11fd2fc251cac57a
++     cada corpo de pedido e cada tipo de resposta é verificado contra o documento, de modo
+
+@ 0 2 0 0f44018c271287e200ac65934e842efb
++     pelo compilador, e uma divergência entre o código e o contrato faz falhar o build, e não um
++     pedido.
+
+@ 0 2 0 0ee5865556d63148134caf6aeb72bc29
++     `record` e `tuple` realizam o pedido. `Api.Error` é a família de erros que uma resposta
++     fora da intervalo de sucesso lança, uma classe por status, e `Api.Violation` é um status que a
+
+@ 0 1 0 094634d66a04e30606362c62f193835e
++     segurança —, descodificado de JSON ou YAML com `read[OpenApi]`, para ferramentas que
+
+@ 0 2 0 03de7e6583556e4909c91a5f7fd1e26b
++     Como o corpo de uma resposta se torna um valor é decidido pelo seu **tipo de média**. A
++     especificação nomeia o tipo de média de cada corpo, e um given `gesticulate.Construable` —
+
+@ 0 1 0 18039767472a576210b010f901dcdcb3
++     Png))` — nomeia o tipo de Soundness que o carrega. Todo o mapeamento desse tipo é um given da
+
+@ 0 2 0 0ad39ff23cdce75f140d1ffc2f7b6cf0
++     média nada no âmbito interpreta é lida como a `Http.Response` crua, com um aviso em tempo de
++     compilação. Um corpo de pedido é escrito pelo `telekinesis.Postable` do portador,
+
+@ 0 1 0 0c6f3bf89e381ffb015ea906e7cb20cb
++     `call[T]()` lê o portador e descodifica `T` a partir dele, de modo que qualquer `T` com um
+
+@ 0 1 0 037f645219684c05181bbb0f5d1be257
++     autorização `Bearer` —, e uma operação cujos requisitos nenhuma credencial no âmbito
+
+@ 0 1 0 0827099c8d5dcad80137f6877eb0b0fa
++     leem a especificação pelo classloader do compilador, de modo que o documento precisa de ser um
+
+@ 0 1 0 0277c23bff459f1c0510ab3cb177a2b9
++       Uma `Api` é uma posição numa API: o pedido até ali (`#request`, uma `Api.Request` que
+
+@ 0 1 0 1572ecf9e332ccd5149332271da3ff29
++       cabeçalhos, o corpo e o tipo de média de `accept`) junto com um tipo refinado que regista
+
+@ 0 2 0 07189473cf9b6750026da9754b66c4ff
++       como `Source`, e o formato de transmissão que as respostas do documento partilham como
++       `Transport` (`Api over Json`, ou `over Xml`). Todo o acesso a membro é `Dynamic`:
+
+@ 0 2 0 11cd3385b94dbe0f1b1e17cdbf492d18
++       segmento que a especificação escreve com caracteres que Scala não permite num
++       identificador vai entre acentos graves, `` api.`museum-hours` `` ou `` api.users.`@me` ``. Um
+
+@ 0 1 0 171701d96b3b41721e47115a9eddabce
++       `format: int64` um `Long` (um `Int` também é aceite), `number` um `Double`, `boolean` um
+
+@ 0 1 0 088fab0ed9e0100e1771d5268ba2032a
++       parâmetros de query e de cabeçalho como argumentos nomeados e o corpo do pedido como o
+
+@ 0 2 0 156d64edfb306bf41c30c3e1b1c2ba0a
++       Os parâmetros declarados no item de caminho aplicam-se a todas as operações dele; um
++       parâmetro, uma resposta ou um corpo de pedido escrito como `$ref` para os componentes
+
+@ 0 1 0 0bb0481c955e128110ae79a43f7ba932
++       valores predefinidos, analisada como URL enquanto o código compila; um servidor relativo
+
+@ 0 1 0 0db9564a7e7b5ae51090f912794cab54
++       do classpath pelo classloader de contexto do compilador, de modo que o recurso precisa de ser
+
+@ 0 1 0 147ca5789a09c3971665b80c376d0afc
++       Uma macro que lê o `Locus` do `Resource` — de modo que o argumento precisa de ser um literal
+
+@ 0 1 0 1958c8a5dcc2fc990725137ed4058f4b
++       enquanto o código compila, e devolve uma `Api at "/"` que carrega o caminho do recurso no
+
+@ 0 2 0 09f8141dfa0b13431466617b04d8c69c
++       portador que a resposta de sucesso de toda a operação partilha, por meio dos givens
++       `Construable` no âmbito da chamada, ou `Json` quando o documento mistura formatos; cada
+
+@ 0 1 0 0ff7876ad1b99a5e04611cac2080d18b
++       `{variable}` no seu valor predefinido (`OpenApi.Server#resolved`), e interrompe a compilação se
+
+@ 0 2 0 12b03e9fd6240b531144805c946d77ee
++     entry .list   os registos de uma resposta em array, um por elemento
++         `Api.Records.list(json, transform)` divide um array JSON num registo por elemento,
+
+@ 0 1 0 091b5bde074c078219bda189b067ccf9
++         array de objetos como uma `List` de registos. Lança `Json.Provider.Error` para algo que
+
+@ 0 1 0 1fdb341240b8087a120150c1f4a136c4
++       `Api.send` une todos os cabeçalhos `cookie` num só com `; `, como a RFC 6265 pede.
+
+@ 0 1 0 0f0fe20d645f41bb046700e16d783636
++       `http`. Um token obtido noutro lugar também pode ser apresentado assim para um esquema
+
+@ 0 4 0 0ce6dafd8b610ec20b192d050b7ef289
++   entry .tokenAuth   uma `Authorization` OAuth 2 como um cabeçalho `Bearer`, verificada contra os âmbitos exigidos
++       `Api.tokenAuth(credential, scopes)` recebe uma `Credential to Authorization` e os âmbitos
++       que o requisito de segurança nomeia e, antes que o pedido seja enviado, lança
++       `OAuth.Error` com `Reason.InsufficientPrivileges(scope)` para o primeiro âmbito que o token
+
+@ 0 1 0 164264356698453101eeeb3d9d101095
++       `bearer` do token. Precisa de uma `Tactic[OAuth.Error]` e de `Diagnostics` no âmbito, que a
+
+@ 0 1 0 0fb35f42de0dc00f0c2dfd2fb40e899e
++       `Api.jsonOf(response)` memoiza o stream do corpo e agrega-o como `Json`, lançando
+
+@ 0 1 0 0aad22cc76802fbf01c481f5f726c1a5
++       que são registos.
+
+@ 0 1 0 1a8a31e15b654b1b11ad517054d76da7
++       `Tactic[Truncation.Error]`. O código de invocação usa-o para o payload de uma
+
+@ 0 1 0 1bee6425764efdfa1af00a614013dc48
++   entry .send   executa uma `Api.Request` pelo `Http.Client` no âmbito, dando a resposta crua
+
+@ 0 1 0 1b6862b11d98814802d9018aaa670e06
++       emitem. A URL é a base do pedido com os marcadores `{name}` do modelo de caminho
+
+@ 0 1 0 073b516c739e3886131b94442490df0c
++       quando o pedido não tem nenhuma. Os cabeçalhos são o tipo de média de `accept` que a
+
+@ 0 3 0 1bd25befcdb0e5c107ea261fc7c7e784
++       do pedido, e todos os cabeçalhos `cookie` unidos num só com `; `. O pedido segue
++       então como HTTP/1.1 pelo `Http.Client onto Origin["http" | "https"]` no âmbito, que usa
++       qualquer `Http.Backend` que esteja no âmbito, de modo que um teste pode substituir a rede
+
+@ 0 3 0 0bb9a16bf9a51f0a06d8a66883fb8678
++       `logging.silentLogging`), de uma `Tactic[Connect.Error]` para uma ligação que falhou, e do
++       cliente. Nada é verificado contra a especificação aqui: um pedido construído à mão é
++       enviado como está.
+
+@ 0 1 0 06095d3ab0c00af0141801bcc1a0d99c
++   entry .Body   um corpo de pedido: nada, ou um tipo de média com bytes gerados de novo a cada envio
+
+@ 0 1 0 1a546c956b04b54f1fb7a1683e718ad3
++         `Api.Body` é um enum de dois casos. `Empty` é um pedido sem corpo, a predefinição de
+
+@ 0 2 0 104549fd0d71756a03ad20084a26581d
++         declara para ele e de um `Spring[Data]`, que fornece os bytes de novo de cada vez que o
++         pedido é enviado, de modo que um pedido repetido não é enviado a partir de um
+
+@ 0 1 0 13160a24927a864b0a05b841f0c2526b
++         chamada: o argumento é codificado para o portador do tipo de média por meio do seu
+
+@ 0 3 0 1b63e3f11622e32e1457bad986ef974a
++         `postables`, escreve os bytes. Os parâmetros de média do próprio `Postable` são copiados
++         para o tipo de média da especificação, de modo que um corpo JSON enviado com
++         `jsonPostable` carrega o charset que o `Codepage` no âmbito dá.
+
+@ 0 1 0 0d5ca3cfe71626ae04db663ef940bac5
++         `Carrier is Postable` no âmbito sobre `value` de cada vez que é sacado. É o auxiliar que a
+
+@ 0 1 0 0e12f473ced67fd90a2607f0840910c0
++   entry .Request   o pedido que uma `Api` navegada ou uma `Api.Response` enviará, como um valor
+
+@ 0 2 0 12888067bb0ae77b17eb95cf1a6dffdd
++         cabeçalhos ou cookies) e o tipo de média de `accept` que a especificação declara para a
++         resposta. A navegação copia-o e refina-o um campo de cada vez, de modo que o que está para ser
+
+@ 0 1 0 1d7c5fbe742eac920ad60df621839351
++     entry #base   a URL base: o primeiro servidor da especificação com os seus valores predefinidos, ou a de quem chama
+
+@ 0 1 0 1d1bc8ce64f53e83046299fa92cdc089
++     entry #body   o corpo do pedido, `Api.Body.Empty` a menos que uma operação tenha recebido um
+
+@ 0 3 0 1f7f0bc0fdc956760a9b13cfc9183a22
++     entry #accept   o tipo de média em que a resposta é esperada, ou `Unset` onde nenhum é declarado
++         O tipo de média que a especificação declara para a resposta de sucesso, escolhido como o
++         primeiro que os givens `Construable` no âmbito interpretam (`application/json` primeiro,
+
+@ 0 1 0 1f539a1dc438b7fb138a9791ee3868fb
++   entry .Response   uma operação pronta para envio: `call`, `attempt`, `record` ou `tuple` executam-na
+
+@ 0 1 0 0c6ab2282b20f369013942f0b23655ba
++         refinado que regista a operação: `#Result`, um ponteiro JSON para o esquema da resposta
+
+@ 0 1 0 11b8c0e142369d4307c2c5de080cbf6a
++         o caminho e o método; `Transport`, o tipo portador que o tipo de média da resposta de
+
+@ 0 1 0 1fc5b8fe31c5a60a1336db7050a86016
++         `#tuple` executam o pedido, e cada um precisa de `Online` (`internetAccess.online`),
+
+@ 0 1 0 06b4477bb059109c1ec3acba2d4d05fd
++         `Http.Client` no âmbito.
+
+@ 0 1 0 08863ef757e88df1099c4294eb99182b
++         `tuple` sobre ela interrompem a compilação; `Api.send(response.request)` envia-a sem
+
+@ 0 2 0 0596c95ac36bb4e91ae4ef3206c68948
++     entry #request   o pedido que esta resposta enviará, como uma `Api.Request`
++     entry #ensure   lança o erro declarado para uma resposta fora da intervalo de sucesso
+
+@ 0 1 0 0cf45a94bb028f55107653a9298210b4
++         depois um intervalo no estilo `4XX`, depois `default` como `Api.OtherError`), com o corpo
+
+@ 0 2 0 0880a4b53400dcd81d52993092e7dcdc
++         `#record` e `#tuple` executam isto sobre toda a resposta antes de lê-la.
++     entry #call   executa o pedido e lê a resposta como o tipo pedido
+
+@ 0 3 0 1789b3263ef1f0cf0e1bdd185557af74
++         depois envia o pedido, executa `#ensure` sobre a resposta e lê `T` por meio do
++         `(T is Conformant) over Transport` no âmbito: o próprio `Aggregable` do portador e o
++         `Decodable in` portador de `T`, de modo que `List[Pet]` resolve o seu descodificador como
+
+@ 0 1 0 10351a7dce592f310a84adcc2e39e841
++         `Http.Response` crua quando nada no âmbito interpreta o tipo de média.
+
+@ 0 1 0 04c0a4d1690f06391d64476e38f005a2
++         `Tactic` para `Api.Violation` e para cada erro em `#Failure` precisa de estar no âmbito, e o
+
+@ 0 2 0 00aa9fa967fa79580fbe9f7b9f342e5f
++         contrato e não como um dos seus casos. O argumento de tipo precisa de ser explícito quando o
++         transporte é uma resposta que carrega registos.
+
+@ 0 2 0 154677196ebdaebe05c633094dc40fa9
++     entry #record   executa o pedido e lê uma resposta JSON como um registo tipado pelo seu esquema
++         `record()` não precisa de classe espelho: o resultado é um registo de polyvinyl com um
+
+@ 0 2 0 0b6207ba5327cf2203799e02be423f3e
++         esquemas de componentes como registos aninhados, arrays como `List`s —, e uma resposta
++         de array de objetos é uma `List` desses registos. Apenas para uma resposta JSON cujo
+
+@ 0 2 0 07fd9331f173b67500503816172bce8b
++     entry #tuple   executa o pedido e lê uma resposta JSON como uma tupla nomeada, de forma antecipada
++         Como `#record`, mas as propriedades do esquema tornam-se os campos de uma tupla nomeada,
+
+@ 0 1 0 1937ddbd257911e518d94ee671677d41
++         `api.pets(42).get.tuple().name`. A mesma restrição aplica-se: uma resposta JSON cujo
+
+@ 0 1 0 0a94e393fad133281d95680a78fcbbac
++   entry .Error   uma resposta fora da intervalo de sucesso, lançada como a classe de erro do seu status
+
+@ 0 1 0 17f359ddfbf52d301202d2255719b577
++         `Api.Redirection`, `Api.ClientError` e `Api.ServerError` para as chaves de intervalo
+
+@ 0 2 0 045871f3375ab5c60a7bbd20b3627b21
++         interpretado como o tipo que a especificação declara para aquela resposta — um registo
++         tipado pelo esquema de erro para um objeto JSON, senão o portador do tipo de média,
+
+@ 0 1 0 15608f72d312b84b05a0fb7aaafd89e7
++         união, e `call` exige uma `Tactic` por membro, de modo que todo o erro declarado é tratado
+
+@ 0 1 0 027cf0de738fa7ff04b06cdcc68b855d
++         membro restrito do registo do payload de um erro — `string!`, `enum`, `pattern` — é
+
+@ 0 1 0 06839192b4069f6311144cb32e20d23e
++         servidor quebrou o seu contrato, algo que toda a chamada pode encontrar e precisa de tratar à
+
+@ 0 2 0 14f476776792f7c5126fd952eef7cd55
++   entry .Informational   uma resposta de intervalo `1XX` declarada, ou um status `1xx` que telekinesis não nomeia
++       Ao contrário das classes por status, as classes de intervalo recebem o status real como
+
+@ 0 1 0 12332fef9ee1950c02a8abf4a05f14b7
++   entry .Redirection   uma resposta de intervalo `3XX` declarada, ou um status `3xx` que telekinesis não nomeia
+
+@ 0 1 0 052cdb45c15b1aa718bf864fa6736f25
++   entry .ClientError   uma resposta de intervalo `4XX` declarada, ou um status `4xx` que telekinesis não nomeia
+
+@ 0 2 0 1149e189273c54f004812101579fb3d4
++       um status exato é casado antes do seu intervalo.
++   entry .ServerError   uma resposta de intervalo `5XX` declarada, ou um status `5xx` que telekinesis não nomeia
+
+@ 0 3 0 047d4a7f5bd62a1c1f3d787b65e2eca1
++       especificação do Stripe, por exemplo, declara todo o erro como `default`, de modo que todo o
++       erro vindo dela é um `OtherError` cujo payload é um registo do esquema `error`.
++   entry #request   o pedido até ali, como uma `Api.Request`
+
+@ 0 1 0 00486dcd546762d21e3e2b6559de7feb
++       corpo e o tipo de média de `accept` que a navegação acumulou: inspecionável antes que
+
+@ 0 1 0 09767de1ae042eb50b102e0e7e635219
++       posicional é o corpo do pedido e o resultado uma `Api.Response`. Caso contrário,
+
+@ 0 1 0 08b60fc1913783c40b6434f174bae419
++       caminho mais profundo for um `{template}`, o argumento preenche-o — tipado pelo esquema
+
+@ 0 1 0 005fe410c3820c070d4fe7fc868ac0a6
++       do pedido. Um verbo invoca essa operação; um segmento com uma única operação que não é
+
+@ 0 1 0 17f540d0a9611d811fd9ce36002ad010
++       A própria especificação, descodificada de JSON ou YAML com `read[OpenApi]` em partes
+
+@ 0 1 0 1d22fc45229bc0060e1da1427663232b
++       `#components` (esquemas, parâmetros, respostas, corpos de pedido e esquemas de
+
+@ 0 3 0 1cb6ee8837a9ffe51ccfe68f15644dde
++       descodificador, de modo que as duas formas não podem divergir; em que forma o texto está é
++       dito pelo seu primeiro carácter, `{` para JSON. Um parâmetro, uma resposta ou um corpo de
++       pedido escrito como `$ref` é mantido como uma `OpenApi.Ref` numa posição
+
+@ 0 1 0 1de681c9a3b17ee9049a56433f168b4b
++       `JsonSchema.Ref` é resolvida da mesma forma, um salto de cada vez, de modo que esquemas
+
+@ 0 1 0 0bda3b338695048a0a27922302d9a5b6
++   entry .decodable   lê uma `OpenApi` a partir de `Json`, com cada parte aninhada pelo seu próprio descodificador ancorado
+
+@ 0 1 0 16fb03dee3701149010d45f2e502600d
++   entry .ServerVariable   uma `{variable}` da URL de um servidor: o seu valor predefinido, os seus valores permitidos e uma descrição
+
+@ 0 2 0 04e9cb0ab5724955037b89c4eb696aee
++     entry #resolved   a URL com cada `{variable}` substituída pelo seu valor predefinido
++         `/v{version}`, com `version` tendo `2` como valor predefinido, é `/v2`. Um modelo sem variável
+
+@ 0 1 0 0bbdec5f4d63b0b5109cb51ff986585d
++         `apply()` sobre o referenciável resolve-o contra o documento no âmbito; apenas
+
+@ 0 3 0 15591c369cfae70d10e761962cd57918
++       O tipo de toda a posição onde o OpenAPI permite um `$ref`: os parâmetros de uma operação, o
++       seu corpo de pedido, as suas respostas, os parâmetros de um item de caminho e os
++       mapas de componentes. Um match precisa de tratar os dois: `case OpenApi.Ref(pointer) => …` e
+
+@ 0 1 0 051921d68d6cc20913785192f20771f6
++     entry .requestBody   os corpos de pedido ficam em `components.requestBodies`
+
+@ 0 1 0 0a5f13b05d5f67bd06eb913e1f9c536f
++     entry #kind   o nome do mapa de componentes, como aparece num ponteiro: `parameters`, `responses`, …
+
+@ 0 1 0 124d0f42b1f30cba1254c48f49ffd742
++   entry .apply   resolve um componente `Referable`, ou um `JsonSchema`, contra o documento no âmbito
+
+@ 0 1 0 11e3c385e13f5a83080011550a78c857
++       qualquer outro esquema inalterado; resolver um salto de cada vez, sem nunca expandir inline,
+
+@ 0 1 0 16022e6eea8d5fd518f2cac0269f85f3
++         descodificado do texto do documento; uma localização `body` do Swagger 2 lança
+
+@ 0 1 0 0b1a572a3cf8b4c50c21ccc0e9be8373
++           Um enum de `Path`, `Query`, `Header` e `Cookie`, descodificado do texto em minúsculas do
+
+@ 0 1 0 1401665b6488382309bfcd48c7b0ae96
++     entry .decodableJson   lê um parâmetro a partir de JSON, ancorado para que itens de caminho e operações o partilhem
+
+@ 0 1 0 03e5d06c38ccb7e10c160ff1e5eab9dd
++     entry #required   se ele precisa de ser fornecido, ou `Unset` onde o documento nada diz
+
+@ 0 1 0 1863a6bb6d58645604bf9fbec013e966
++   entry .MediaTypeObject   o valor de uma entrada `content`: o esquema de um corpo num tipo de média
+
+@ 0 1 0 100cc38852e1b7580811b85755bb5b1b
++         Um mapa `content` é indexado pelo texto do tipo de média (`application/json`,
+
+@ 0 1 0 1761e581b2871895134dde4455a4950c
++         um é declarado. O seu descodificador é um given anónimo no objeto companheiro.
+
+@ 0 3 0 01980c1598e4364604453b5695f607ec
++   entry .RequestBody   o corpo de pedido de uma operação: o seu conteúdo por tipo de média, e se é obrigatório
++     entry .decodable   lê um corpo de pedido a partir de JSON
++     entry .referable   lê uma posição de corpo de pedido ou `$ref`: uma chave `$ref` marca uma `OpenApi.Ref`
+
+@ 0 3 0 12774c8a6440c3a2041a716035701e05
++     entry #required   se o corpo precisa de ser enviado, ou `Unset` onde o documento nada diz
++     entry #content   o esquema do corpo em cada tipo de média em que ele pode ser enviado
++   entry .Response   uma resposta declarada: uma descrição e o seu conteúdo por tipo de média
+
+@ 0 2 0 1bd35d7bf04815b61c66614f3134ea00
++     entry #content   o esquema do corpo em cada tipo de média em que ele pode vir; vazio para uma resposta sem corpo
++   entry .Operation   um método HTTP sobre um caminho: os seus parâmetros, o seu corpo de pedido, as suas respostas e a sua segurança
+
+@ 0 1 0 1bbf9fe969d6a6251d504d40be787dec
++     entry .decodableJson   lê uma operação a partir de JSON, ancorado uma única vez para que os oito verbos de um item de caminho o partilhem
+
+@ 0 1 0 10638eff6afc417706060e5a07b911f1
++     entry #requestBody   o corpo de pedido, no lugar ou como uma `OpenApi.Ref`, ou `Unset`
+
+@ 0 1 0 1c560d1bf448be690d2a71213b8744a6
++   entry .response   a resposta declarada para um status concreto: exata, depois de intervalo, depois `default`
+
+@ 0 1 0 0307fe15a7ea0958081d204c259b2a9a
++   entry .PathItem   um caminho da API: as suas operações por verbo, e os parâmetros que elas partilham
+
+@ 0 3 0 01cc043ee70e37f0106058beb66b176f
++         `#operations` reconstrói o mapa por `Http.Method`. Os parâmetros declarados aqui
++         aplicam-se a todas as operações do caminho, e o parâmetro próprio de uma operação com o
++         mesmo nome e a mesma localização tem precedência. O seu descodificador é um given anónimo
+
+@ 0 1 0 030d5ff4febcc9871ff093e9874fc70b
++     entry #parameters   parâmetros partilhados por todas as operações do caminho, cada um no lugar ou como uma `OpenApi.Ref`
+
+@ 0 1 0 0a2774052377eda5000f5fcb9c9131f0
++   entry .Components   as partes reutilizáveis do documento: esquemas, parâmetros, respostas, corpos de pedido e esquemas de segurança
+
+@ 0 1 0 178275d5fe7a01a308548e1ba0bf1278
++         `OpenApi.Requirement` se refere. O seu descodificador é um given anónimo no objeto
+
+@ 0 1 0 03ff0f8a2ea0ae53101b3c525a7c2857
++     entry #requestBodies   os corpos de pedido de componentes por nome, cada um no lugar ou como uma `OpenApi.Ref`
+
+@ 0 1 0 1e33d8b4c40b881a1fe9d6765d52fc2c
++         Os campos são os que a secção §4.8.27 do OpenAPI 3 define, e apenas os que pertencem ao
+
+@ 0 2 0 0f7b23e6ce52a2af0e08abd556050bf0
++         `Bearer` e verificada contra os âmbitos do requisito (um `Auth` serve para um token
++         obtido noutro lugar). Uma credencial do tipo errado para o esquema é um erro de
+
+@ 0 1 0 05d0b66cdcce8c6b19f45644ae765d6a
++     entry .Flow   um fluxo OAuth 2: os seus endpoints e os âmbitos que ele pode conceder
+
+@ 0 2 0 0dce0c9b2661b0f70801b9b5690857e9
++       entry #scopes   os âmbitos que o fluxo concede, cada um com a sua descrição
++     entry .Flows   os fluxos OAuth 2 que um esquema oferece: implícito, palavra-passe, credenciais de cliente e código de autorização
+
+@ 0 1 0 04427a45d6801e670b530dd819d6f793
++       entry #password   o fluxo de palavra-passe do dono do recurso, ou `Unset`
+
+@ 0 2 0 198a9ef58558a521018425fec27cc781
++   entry .Requirement   um requisito de segurança: os esquemas que precisam de ser todos satisfeitos, cada um com os seus âmbitos
++       `Map[Text, List[Text]]`: o nome do esquema para os âmbitos necessários. O `security` de
+
+@ 0 1 0 0cb0219306d5de9a0c839b0ccb6c1381
++       âmbito.
+
+@ 0 1 0 0d6371b950f6f8c50ab4a28889821bd4
++         row  `UnsupportedRef(pointer)`  4  _the reference `pointer` is not supported; only #/components/schemas references work_  um `$ref` fora dos componentes do documento, como para `#/paths` ou para outro ficheiro
+
+@ 0 1 0 18c259e556fb87c2132c4959849f7e6c
++         anónimo no seu objeto companheiro.
+
+@ 0 1 0 0212137356348430175cb1804ed23d55
++ entry .Conformant   como um `Http.Response` é lido como valor, por meio do portador que o seu tipo de média interpreta
+
+@ 0 1 0 12890ae256c254aa1b69a76eb9e3dc7e
++       `Carrier` — o tipo que o tipo de média da resposta interpreta, `Json` para
+
+@ 0 2 0 08a2fb1c44367cff1dd8e9375199cf4b
++       que um portador que é tanto `Aggregable by Data` como `by Text` (como `Text` é) seja
++       ambíguo, e impede que um portador seja descodificado pelo seu próprio `Decodable` de
+
+@ 0 1 0 1c7b02e68762b52206744e24d487e14d
++       `List[Pet]` resolve o seu `Decodable in Json` como qualquer outra descodificação, e os únicos
+
+@ 0 1 0 0fd7501152b35f4613681397009df814
++   entry .unit   `Unit`, para qualquer portador: o corpo é descartado, como para um `204` ou um `call()` simples num `DELETE`
+
+@ 0 1 0 02079cd3c40e5527002625bdf23065e8
++ entry .Conformant2   a prioridade intermediária dos givens de `Conformant`: um portador lido como texto, e um valor descodificado de um portador lido como bytes
+
+@ 0 2 0 0f5df6a490e07ef51ec0066c1ab7c077
++       Um pai do objeto companheiro de `Conformant`, que existe apenas para classificar os seus givens
++       abaixo de `Conformant.response`, `.unit` e `.carrier`; os seus membros são encontrados por meio
+
+@ 0 1 0 0228e722cfdea60d01715b15890daca5
++       descodificados como `Pet`. Precisa de uma `Tactic[Truncation.Error]`.
+
+@ 0 2 0 036e41115e5740270e578f621c599220
++       Para portadores como `Xml`, cujo leitor recebe texto: os bytes são descodificados com o
++       `Charset` no âmbito antes que o parser os veja. Precisa de um `Charset` e de uma
+
+@ 0 1 0 01844a6e0e3d9a741338d602c5a4d8a7
++ entry .Conformant3   a prioridade mais baixa dos givens de `Conformant`: um valor descodificado de um portador lido como texto
+
+@ 0 1 0 1a82277bb71119ad0de377e1a6024764
++       A raiz da cadeia de prioridades do objeto companheiro de `Conformant`; o seu único given é
+
+@ 0 2 0 058a8b92bc1c98471443b322d69b998c
++       Como `call[Note]()` lê uma resposta XML: os bytes descodificados com o `Charset` no âmbito,
++       agregados como `Xml`, depois descodificados como `Note`. Precisa de um `Charset` e de uma
+
+@ 0 1 0 05cd6af15f2a9d8d19e90ca34bc477f9
++ entry .Executor   a costura de transporte: transforma um `Api.Request` num `Http.Response` bruto
+
+@ 0 1 0 1d3b051d0b0d85340c596f50381abc21
++       guarda-chuva `soundness`, onde o seu nome colidiria com o `Executor` do superlunary, e é
+
+@ 0 3 0 161133d7d3f2559a08b56612022a7a00
++       `Http.Client` no âmbito, então substituir o given de `Http.Backend` é a forma usual de
++       interceptar um pedido.
++   entry #execute   a resposta a um pedido
+
+@ 0 1 0 12f501b75f6b448811d5cb9d5acc9859
++     OpenAPI escrito como YAML passa a caminho do único descodificador do modelo. As duas árvores
+
+@ 0 1 0 0930e9e57d14e941003397621eab4def
++     (`200:`) torna-se a string que o JSON exige. Ele fica no nível superior do pacote com um nome
+
+@ 0 2 0 03c37ce23baf2afa02a136361c7bc700
++     `unsafeHttpUrl(text)(using Unsafe)` é `text.as[HttpUrl]` com o seu `Url.Error` descartado: o
++     código que `Api(resource)` emite chama-o na URL do servidor que a macro já analisou na
+
+@ 0 1 0 1a58e4f01e455f461a20570db25ac354
++   entry .ensureMacro   lança o erro declarado para um status fora da intervalo de sucesso, ou `Api.Violation`
+
+@ 0 1 0 025fed77001df1161c9f39ad41de3d80
++       onde a chamada é escrita; despacha pelo status exato, depois pelos intervalos declarados, depois
+
+@ 0 1 0 010089851e017dfc0baa38f6a6c8aa68
++   entry .recordMacro   constrói o registo tipado pelo schema sobre `Api.Records` a partir do JSON da resposta
+
+@ 0 1 0 1dc0b7ca2b3a569116382081e74d7289
++       um primitivo contra o seu tipo, com `Int` aceite para `int64` e tipos inteiros para

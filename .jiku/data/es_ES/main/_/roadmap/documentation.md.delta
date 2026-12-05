@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1768e3d6b7802c86041fe7e64edfc794
++ La documentación forma parte de la historia de la seguridad. Una API sin documentar invita a
++ hacer conjeturas, y las conjeturas son la causa de los fallos sorprendentes: para las personas y,
++ de forma más aguda, para los agentes de IA, que sintetizan con total seguridad cualquier cosa que
++ la documentación no diga. El listón es la cobertura total: cada módulo documentado, cada código de
++ error explicado, cada idea novedosa especificada y cada mensaje conforme a una convención escrita.

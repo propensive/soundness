@@ -1,4 +1,0 @@
-orthant 2 release
-
-@ 0 1 0 0680f012e64813de1f4d6f21fb42f52e
-+         An `Exception` whose message is `#detail`. The `e"…"` macro

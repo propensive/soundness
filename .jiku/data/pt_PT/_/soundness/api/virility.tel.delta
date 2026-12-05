@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 1 0 14e6a71bcbcb41460c1467969d7def82
++     _Virility_ constrói uma página de manual Unix como um valor — um documento `Roff` de secções
+
+@ 0 1 0 0207c12a88084bec1430c3730f09adb5
++     negrito e itálico — e serializa-a no código-fonte roff que o `man` renderiza, usando o pacote
+
+@ 0 4 0 102c38bc1dc77fbf0661120b1a0275a6
++     facilmente lido como marcação. Cada `-` na prosa torna-se `\-`, para que uma opção como
++     `--verbose` continue pesquisável e copiável na página renderizada; cada `\` torna-se `\[rs]`; uma
++     linha que começa com `.` ou `'`, que o roff tomaria por uma linha de controlo, é protegida com
++     `\&`; e uma quebra de linha dentro de uma linha torna-se um espaço.
+
+@ 0 1 0 0d1971fdeec5f00a1057c374a8346712
++     O suporte a manpages do Exoskeleton gera as suas páginas por meio desta biblioteca, a partir das
+
+@ 0 1 0 12a6cf93ebe633ac144fc327ff29c90a
++ entry .Roff   uma página de manual Unix: a sua linha de título `.TH` e uma lista de blocos, serializada como roff
+
+@ 0 1 0 1ac77c8981dc81e10188d02b34bd9d2f
++       Um `Roff` é uma página de manual. Os seus campos tornam-se os argumentos da linha `.TH` que
+
+@ 0 2 0 1c47fb9f30fdfd761ee060c707aca0ce
++       opcionais `#date`, `#source` (o programa e a sua versão) e `#manual` (o título do manual a que
++       ela pertence, como `User Commands`). Os seus `#blocks` são o corpo.
+
+@ 0 2 0 1ede182ab96608410a21895ddfb5ea33
++       como `Text`, como o seu código-fonte obtido por `#serialize`, de modo que pode ser escrito num
++       ficheiro com `write`.
+
+@ 0 1 0 1999b71aec03db19022a16849cd37306
++   entry .showable   exibe uma página como o seu código-fonte roff
+
+@ 0 1 0 15ce6948a0499f841802a83acd57a5bb
++       Cada `-` torna-se `\-`, `\` torna-se `\[rs]`, e uma quebra de linha torna-se um espaço. Ele não protege um
+
+@ 0 1 0 1c917ba5592695510f424b8a871d2ddc
++       Para os argumentos de `.TH`, `.SH` e `.SS`. Dentro das aspas, `"` torna-se `\[dq]` e `\` torna-se
+
+@ 0 1 0 15bb6b2b274aebf5170d0b2215ea437a
++         `\fI…\fP`, de modo que os estilos podem aninhar-se. Os `plain`, `bold` e `italic` do
+
+@ 0 2 0 18cb095cb2a6557f04c371e4e48ca2a8
++     entry #serialize   o segmento como texto roff, com escape e com as suas trocas de fonte
++   entry .Block   um bloco de uma página de manual: uma secção, um parágrafo, um parágrafo com tag, um exemplo ou uma indentação
+
+@ 0 4 0 0ba5793a187d32e015f5ea2cd5f7d8c8
++         row  `Section(title, blocks)`  `.SH`  uma secção, como `Name`, `Synopsis` ou `Options`
++         row  `Subsection(title, blocks)`  `.SS`  uma subsecção
++         row  `Paragraph(prose)`  `.P`  um parágrafo de segmentos inline; como primeiro bloco de uma secção ou subsecção, o `.P` redundante é omitido
++         row  `Tagged(tag, body)`  `.TP`  a forma da entrada de uma opção: a tag numa linha e a sua descrição indentada abaixo; um corpo vazio emite apenas a tag
+
+@ 0 1 0 07cf205c1641b37013c5c2b9390d7f4e
++         nunca pode ser tomada por uma linha de controlo.
+
+@ 0 1 0 0ae9d53596f8776614ef62ae38f61a6a
++   entry #section   o número da secção do manual: 1 para comandos de utilizador, 5 para formatos de ficheiro, 8 para administração
+
+@ 0 1 0 17d4d7256d8a6cac19e48d3d9c6b0c43
++   entry #source   a origem do programa, geralmente o seu nome e a sua versão

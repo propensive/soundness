@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 1587e62568964cb10891cbcbbfc1cc3b
++ transforma o erro num valor ausente, e `or` diz o que a ausência significa, então uma cadeia de

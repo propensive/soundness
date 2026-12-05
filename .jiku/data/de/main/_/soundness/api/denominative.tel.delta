@@ -1,0 +1,82 @@
+jiku 2 language
+
+@ 0 8 0 19f1f2348237caeb0668b01373d739e2
++     Die Typklassen, die einen Wert zählbar und indizierbar machen, liegen hier: `Countable`
++     (seine `size` und die daraus abgeleiteten Ordinalzahlen: `gamut`, `extent`, `limit`, `ult`,
++     `pen`, `ant`), `Vacuiscible` (nur das Leersein, `nil`, überall O(1)), `Applicable`
++     (`contains` und `access` per Index oder Schlüssel, hinter `apply`, `at`, `defines`,
++     `confine` und `pick` aus rudiments), `Definable` und `Omissible` (die Copy-on-Write-
++     Operationen `define` und `omit`) sowie `Terminable` und `Truncable` (`last` und `lead`).
++     Ihre Instanzen decken das eingefrorene `Array[e]^{}` und `Data`, `Sequence`, `Text`,
++     `Set`, `Map`, `Ledger`, das `IndexedSeq` der Standardbibliothek und einige veränderliche
++     Puffer ab — und, hinter einer Bestätigung, `List` und `Chain`.
+
+@ 0 10 0 17a761c86cd1faed02a6969a3b11394e
++     Diese Bestätigung ist die dritte Idee. Eine Operation ist *dysasymptotisch*, wenn ihre
++     Kosten mit Daten außerhalb ihres Gegenstands wachsen: `size` ist auf einer `Sequence`
++     kostenlos, auf einer `List` aber eine Traversierung, `last` auf einer `List` läuft bis zu
++     ihrem Ende, `at` auf einer `List` läuft von ihrem Kopf aus, und `size` auf einer `Chain`
++     erzwingt den ganzen Stream und kehrt womöglich nie zurück. Solche Instanzen nehmen einen
++     einfachen Markertyp an einer `using`-Position — `Dysasymptotic.LinearSize`,
++     `LinearAccess`, `UnboundedSize`, `LinearScan` —, und eine Datei entscheidet sich dafür,
++     indem sie das passende Given aus dem Paket `dysasymptotics` *namentlich* importiert
++     (`import dysasymptotics.linearSize`; ein Wildcard-Import bringt keine Givens in den
++     Geltungsbereich), idealerweise in dem Block, der die Kosten akzeptiert, mit einem
++     Kommentar, der sagt, warum sie akzeptabel sind. Jede Bestätigung lässt sich mit grep
++     finden, und `nil` ist nie gesperrt. Ein `.stdlib.length`, das die Sperre umgeht, verbirgt
++     die Kosten; öffnen Sie stattdessen die Sperre.
+
+@ 0 5 0 0fa05f6b249ab66306be13e7f9813c70
++ entry .nil   `xs.nil`: ob ein Wert leer ist, in O(1) für jede Form
++     Über `Vacuiscible`, das jedes `Countable` erweitert: `List`, `Chain`, `Set`, `Map`,
++     `Text`, das eingefrorene Array, `Option`, ein `StringBuilder`, … Nie gesperrt: Das
++     Leersein einer `List` ist ein einziger Zeigertest, daher braucht `list.nil` keine
++     Bestätigung, wo `list.size` eine braucht, und `!xs.nil` ist das Idiom, zu dem `nonEmpty`
++     der Standardbibliothek wird.
+
+@ 0 6 0 1b476f2ea0a6cb8204d0b9c330a18b55
++ entry .prefix   `xs.prefix(p)`: der längste führende Lauf von Indizes, die ein Prädikat erfüllen, als beschränktes Intervall
++     Das `limit` des Ergebnisses ist der Index, an dem angehalten wird, daher ersetzt
++     `xs.prefix(p)` Schleifen der Form `while i < size && p(i) do i += 1`, deren Aufrufer dann
++     ab `i` schneiden oder fortfahren. Die Form mit zwei Argumenten `xs.prefix(after)(p)`
++     *verlängert* `after` um den nächsten Lauf — kumulativ, sodass ein leerer Lauf seinen
++     Anker nicht verlieren kann (jedes leere `Interval` normalisiert sich auf Position null)
++     und die Grenze immer der Fortsetzungspunkt ist. Ein mehrstufiger Scan liest sich als
++     aufeinanderfolgende Stufen:
+
+@ 0 7 0 130a850a3ec6b8291a25b6a2fb1ac4c0
++ entry .Interval   ein zusammenhängender Bereich von Ordinalzahlen, ab einer Start-Ordinalzahl über eine Anzahl von Positionen
++     `Interval` ist der opake Typ `denominative.internal.Interval`, hierher exportiert: ein
++     Start-`Ordinal` und eine Größe, in einen `Long` gepackt, sodass ein Intervall keine
++     Allokation kostet. Es wird `Ter thru Sen` (Ende eingeschlossen), `Ter till Sen` (Ende
++     ausgeschlossen) oder `Ter span 3` (ein Start und eine Größe) geschrieben oder mit
++     `Interval.zerary(start, end)`, `Interval.sized(start, count)` und
++     `Interval.initial(size)` aus Ganzzahlen gebaut. Ein leeres Intervall normalisiert sich
++     auf Position null mit Größe null, gleich welcher Start verlangt wurde.
+
+@ 0 5 0 12330ddf64c832621990640dbea2a90b
++       Daher nimmt die Typklasseninstanz einer solchen Operation einen dieser Markertypen als
++       `using`-Parameter, und ein Programm entscheidet sich dafür, indem es das passende Given
++       namentlich aus dem Paket `dysasymptotics` importiert. Es sind einfache Marker, keine
++       Capabilities: Sie tragen keine Befugnis und beschränken nichts außer der Auflösung,
++       sodass jede Bestätigung verborgener Kosten ein mit grep auffindbarer Import ist,
++       idealerweise auf einen Block beschränkt und kommentiert.
+
+@ 0 1 0 075e5d2f370159a31381be5b20b7ff9e
++ entry .dysasymptotics   die vier Bestätigungen verborgener Kosten, jede ein namentlich zu importierendes Given
+
+@ 0 3 0 1724348b580e071c1aaf8e576bee20c2
++       Instanzen: `Sequence` (amortisiert O(1)), `Text` und `IndexedSeq` der
++       Standardbibliothek, ungesperrt; `List` und das eingefrorene Array hinter
++       `dysasymptotics.linearSize`, da jede ihre ganze Struktur kopiert; und `Chain` hinter
++       `dysasymptotics.unboundedSize`.
+
+@ 0 8 0 1788e53e1da97d441776016e88b1c9a3
++   entry #lead   der Wert ohne sein letztes Element
++   entry .sequence   eine `Sequence` ohne ihr letztes Element, in amortisiert O(1)
++   entry .text   ein `Text` ohne sein letztes `Char`
++   entry .indexedSeq   ein `IndexedSeq` der Standardbibliothek ohne sein letztes Element
++   entry .list   eine `List` ohne ihr letztes Element, wobei ihr Rückgrat kopiert wird; braucht `dysasymptotics.linearSize`
++   entry .frozenArray   ein frisches eingefrorenes Array mit einem Platz weniger; braucht `dysasymptotics.linearSize` und ein `ClassTag`
++       Ein leeres Array wird zu einem leeren Array gekürzt.
++   entry .chain   eine `Chain` ohne ihr letztes Element; braucht `dysasymptotics.unboundedSize`

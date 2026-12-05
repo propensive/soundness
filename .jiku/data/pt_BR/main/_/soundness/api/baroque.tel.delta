@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 7 0 0e6934e5897be4871ae798a1d6a160c9
++     A aritmética não é definida no próprio `Complex`, mas por meio das classes de tipos do
++     symbolism: o objeto companheiro de `Complex` contém givens `Addable`, `Subtractable`,
++     `Multiplicable`, `Divisible` e `Negatable` que existem exatamente quando os componentes têm
++     as operações correspondentes, e cujos resultados são números complexos dos tipos de
++     resultado dos componentes. Um produto de dois comprimentos complexos é uma área complexa;
++     uma soma de polegadas e pés é um comprimento complexo em metros. Todo given está no escopo
++     implícito, então nada precisa ser importado além de `soundness.*`.
+
+@ 0 15 0 1de19b2f3e77998601228b76f62ece1e
++   entry .inspectable   inspeciona um número complexo como `1+3i`, cada parte como ela se inspeciona
++       Para qualquer componente que seja `Inspectable`. As partes são unidas com `+`, ou com
++       `-` quando a inspeção da parte imaginária começa com um, e seguidas de `i`: `1.0-3.0i`.
++   entry .addable   soma dois números complexos parte a parte, quando seus componentes podem ser somados
++       Um given inline: `Complex[a] + Complex[b]` é um `Complex[r]` sempre que
++       `a is Addable by b to r`, então comprimentos complexos em unidades diferentes se somam em
++       um comprimento complexo. O `AddOp` de um componente gerado por macro (como as grandezas
++       têm) é preferido em relação a seu `Addable`.
++   entry .subtractable   subtrai dois números complexos parte a parte, quando seus componentes podem ser subtraídos
++       Um given inline: `Complex[a] - Complex[b]` é um `Complex[r]` sempre que
++       `a is Subtractable by b to r`.
++   entry .multiplicable   multiplica dois números complexos, (a + bℐ)(c + dℐ) = (ac − bd) + (ad + bc)ℐ
++       Um given inline. Ele exige que os componentes sejam `Multiplicable` para um tipo de
++       produto, e que esse produto seja `Addable` e `Subtractable` a si mesmo; o resultado é um
++       complexo dos tipos de soma e de diferença do produto, então metros complexos vezes
++       segundos complexos é um complexo de metros-segundos.
+
+@ 0 5 0 00921ddaeac233d20776236218a28553
++   entry .divisible   divide dois números complexos, multiplicando ambos os termos pelo conjugado do divisor
++       Um given inline. O quociente é `(ac + bd)/(c² + d²) + (bc − ad)/(c² + d²)ℐ`, então ele
++       exige que os dois tipos de componente se multipliquem, que o componente do dividendo seja
++       `Negatable`, que os produtos se somem, e que a soma do dividendo se divida pela do
++       divisor. Dividir metros complexos por pés complexos produz um complexo adimensional.

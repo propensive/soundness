@@ -1,7 +1,0 @@
-orthant 2 language
-
-@ 0 2 0 080be39641016144176b008041dd3f0a
-+ Ścieżka odczytana z tekstu jest tak samo poprawna jak zapisana w kodzie. Jej korzeń musi być
-+ korzeniem platformy, a każda z jej nazw musi być taką, którą `/` by przyjął.
-
-% 0 1 0 0c1c20ba9bf3e1960e62cd90432db0c9

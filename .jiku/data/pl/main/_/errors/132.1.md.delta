@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 0b4563074a2fad51048613e7dbb05c87
++ column  Kod
++ column  Przyczyna
++ column  Znaczenie
++ column  Komunikat
++ column  Rozwiązanie
++ row  `↯/s.132.1.1`  `BadSgrParameters`  Sekwencja parametrów SGR (Select Graphic Rendition) jest niepoprawna.  `↯/s.132.1.1 an ANSI escape code could not be handled because [38;9 is not a valid SGR parameter sequence`  Sprawdzić źródło sekwencji sterującej: parametry SGR to liczby całkowite rozdzielone średnikami, w udokumentowanych zakresach.
++ row  `↯/s.132.1.2`  `BadCsiParameter`  Polecenie CSI otrzymało parametr spoza akceptowanych przez nie wartości.  `↯/s.132.1.2 an ANSI escape code could not be handled because 99 is not a valid CSI parameter for the H command`  Ograniczyć parametr do zakresu dozwolonego dla tego polecenia.
++ row  `↯/s.132.1.3`  `NonintegerSgrParameter`  Parametr SGR, który powinien być liczbą, nie był liczbowy.  `↯/s.132.1.3 an ANSI escape code could not be handled because abc is not a numerical SGR parameter`  Emitować w sekwencjach SGR między separatorami `;` tylko parametry złożone z samych cyfr.
++ row  `↯/s.132.1.4`  `BadColor`  Parametr 256 kolorów lub palety odwołał się do indeksu koloru spoza poprawnego zakresu.  `↯/s.132.1.4 an ANSI escape code could not be handled because 300 is not a valid color number`  Użyć indeksu koloru od 0 do 255 (lub od 0 do 15 dla palety podstawowej).
++ row  `↯/s.132.1.5`  `BadOscParameter`  OSC (Operating System Command) użyło nierozpoznanego parametru.  `↯/s.132.1.5 an ANSI escape code could not be handled because 999 is not a recognized OSC parameter`  Użyć parametru OSC z udokumentowanego zbioru.
++ row  `↯/s.132.1.6`  `BadCsiCommand`  Znak kończący sekwencję CSI nie jest rozpoznanym poleceniem CSI dla podanych parametrów.  `↯/s.132.1.6 an ANSI escape code could not be handled because Z (with parameter 1) is not a valid CSI command`  Użyć udokumentowanego bajtu końcowego CSI dla danego zbioru parametrów.
++ row  `↯/s.132.1.7`  `BadCsiEscape`  W sekwencji CSI pojawił się znak, który nie jest w niej dozwolony.  `↯/s.132.1.7 an ANSI escape code could not be handled because @ is not valid in a CSI escape sequence`  Sekwencje CSI dopuszczają tylko udokumentowane bajty pośrednie i bajty parametrów; należy przejrzeć źródło sekwencji.
++ row  `↯/s.132.1.8`  `BadFeEscape`  Znak następujący po `ESC` nie jest poprawną sekwencją Fe (C1).  `↯/s.132.1.8 an ANSI escape code could not be handled because Q is not a valid Fe escape`  Użyć po `ESC` udokumentowanego wprowadzenia C1 (`[`, `]`, `P` itd.).

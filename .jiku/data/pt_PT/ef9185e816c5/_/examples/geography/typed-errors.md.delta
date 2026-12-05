@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 10f65c1e3b9806b002a7eeb87140da23
++ Uma URI `geo:` chega como texto, e um texto pode ser qualquer coisa. Descodificá-la levanta um
++ `Geolocation.Error`, e um método que descodifica uma precisa de dizer isso no seu tipo.

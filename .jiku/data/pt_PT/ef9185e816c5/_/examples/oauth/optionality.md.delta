@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 008a5f4e1a20fdd81cc004a563a18919
++ utilizador, prova a sua identidade com PKCE em vez disso. O seu segredo é `Unset`, que é o mesmo
+
+@ 0 1 0 05a8ef794d14d90b06fc1cd3b1315c3e
++ [Obter um token](../../soundness/modules/oauth.md#obtaining-a-token) descreve os dois passos do

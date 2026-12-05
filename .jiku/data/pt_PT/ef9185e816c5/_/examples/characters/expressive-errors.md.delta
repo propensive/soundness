@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 14ca572a5f975cde0270bee965fb488b
++ # Onde os bytes correram mal
+
+@ 0 2 0 125201f6d858c9ba187921737594150d
++ Um descodificador estrito levanta um `Charset.Error` na primeira sequência que não consegue
++ descodificar. O erro contém a posição da falha como um número e a codificação como um valor, então um

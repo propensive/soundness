@@ -1,0 +1,89 @@
+jiku 2 language
+
+@ 0 9 0 15d52e1ac413693011e6ac12352d2d4a
++     エミュレーターは、実際のプログラムやシェルが使う語彙を実装している。
++     カーソルのアドレス指定と移動、消去、文字と行の挿入と削除、スクロール領域、16 色パレット・256 色キューブ・24 ビットカラーによる `SGR` のスタイル指定、代替画面、カーソルの表示状態、フォーカスモードとブラケットペーストモード、ウィンドウタイトルと `OSC 8` ハイパーリンク、そしてプログラムが求めうるデバイスレポートである。
++     Unicode は書記素クラスタ単位で扱われる。全角文字は二つのセルを占め、結合文字は左のセルに結合する。
++     画面に表示されるものに何も影響しないシーケンス（キーパッドモード、文字セットの指定、キーボードプロトコルのネゴシエーション、シェルの通知）は受け付けて無視する。エミュレーターが解釈できないシーケンスは `Pty.Error` を発生させる。
+
+@ 0 8 0 1ae789e94d38974b0ba53cbe5158be3c
++         エラー `↯/s.132.1`：_an ANSI escape code could not be handled because `reason`_。理由は `Pty.Error.Reason` である。
++         `Pty#consume`（と `Pty.stream`）が、認識できないエスケープシーケンスやパラメーターが不正なエスケープシーケンスに対して発生させる。これにより、本物の端末が黙ってそれを壊すのではなく、プログラムが壊れたシーケンスを出していることをテストが発見できる。
++         ほとんどの誤りは発生させた後も走査を続けるので、蓄積型の戦略のもとでは残りの入力も解釈される。不正な `SGR` パラメーター、数値でないパラメーター、範囲外の色番号は中断する。
++     entry .Reason   `Pty` が解釈できなかったエスケープシーケンスの誤り
+
+@ 0 5 0 1861cc12b7fe74ee0e615852aba8724c
++           row  `BadColor(n)`  4  _`n` is not a valid color number_  0 から 255 の範囲外の 256 色インデックス
++           row  `BadOscParameter(parameter)`  5  _`parameter` is not a recognized OSC parameter_  タイトルでもハイパーリンクでも、無視されるシェル通知のいずれでもない
++           row  `BadCsiCommand(param, char)`  6  _`char` (with parameter `param`) is not a valid CSI command_  エミュレーターが実装していない終端文字
++           row  `BadCsiEscape(char)`  7  _`char` is not valid in a CSI escape sequence_  制御シーケンスの中に現れてはならないバイト
++           row  `BadFeEscape(char)`  8  _`char` is not a valid Fe escape_  既知のどのシーケンスも始めない文字が続く `ESC`
+
+@ 0 1 0 06265d32a5d867800a8839c85962c0d2
++ entry .Style   セルの外観：八つの属性フラグ、二つの色、そしてそれぞれの色が既定かどうか
+
+@ 0 5 0 1f2c7dbc8a2a121a0c5b44da3296e275
++       `Style` は `Long` の上の不透明型で、`yossarian.internal` で宣言され、ここにエクスポートされており、拡張メソッドで読む。
++       `bold`、`faint`、`italic`、`underline`、`blink`、`reverse`、`conceal`、`strike` がフラグであり、`foreground` と `background` は `Chroma` としての色である。`defaultForeground` と `defaultBackground` は、それぞれの色が出力の選んだ色ではなく端末自身の既定であるかどうかを示す。
+
+@ 0 5 0 04a69190b0d364b51c7420eb1b7dcd1f
++       この区別は描画器にとって重要である。
++       新しいセル、および `SGR 0`、`SGR 39`、`SGR 49` の後に書き込まれたセルは既定の色を持つ。その `Chroma` はこのエミュレーターがそれらに対して表示するもの（黒地に白）にすぎず、画面を独自のテーマで描く描画器は独自の色を使ってよい。
++       出力が明示的に設定した色は、既定の色と等しいものであっても、このフラグをクリアする。
+
+@ 0 5 0 1ba11c65ad3de138117c539ea56c9204
++       `SGR 30`–`37` と `40`–`47` は 16 色パレットから選び、`90`–`97` と `100`–`107` はその明るい半分から、`38;5;n` と `48;5;n` は 256 色パレット（16 色、6×6×6 のキューブ、24 段階のグレーの階調）から、`38;2;r;g;b` と `48;2;r;g;b` は任意の 24 ビットカラーを選ぶ。
++       スタイルの変更は、端末と同様に、その後に書き込まれるセルに影響し、すでに画面にあるセルには影響しない。
+
+@ 0 2 0 0ea02f650341561b19790d4b04469f20
++       スタイルは、フラグ（オフのものは名前の前に `!` が付く）と二つの色として、`[Bo !F !I … DF DB … …]` のように簡潔に検査用に表示される。
+
+@ 0 4 0 0c12c0bda19dcb0c0db3c4dd6123aee4
++         不透明型 `Style = Long`。
++         `yossarian` パッケージのもとにあるページに完全な説明がある。ビットをエンコード・デコードするメンバーはここにある。
++     entry .apply   既定のスタイル：黒地に白で、両方の色が既定として印が付いている
++     entry .Bits   スタイルの 24 ビットの色フィールドの一つを読み書きする
+
+@ 0 9 0 1acf50b745e7b373125d7dd274e678c6
++           色は `Long` のあるオフセットの 24 ビットを占める。`Foreground` と `Background` が二つのインスタンスである。
++       entry #apply    スタイルのフィールドに格納された色。`Chroma` として
++       entry #update   フィールドを色に設定したスタイルのコピー：`Style.Foreground(style) = chroma`
++     entry .Foreground   スタイルの前景色のフィールド
++     entry .Background   スタイルの背景色のフィールド
++     entry .chromaInspectable   スタイルの検査用表示のために、`Chroma` をパックされた整数で描画する
++     entry .inspectable   スタイルをフラグと色として描画する：`[Bo !F … DF DB fg bg]`
++     entry .Bit   スタイルの一つのフラグ：属性、または色が端末の既定であるかどうか
+
+@ 0 9 0 11b84d3a46498c621ce1b2f74f1cf044
++           属性フラグ `Bold`、`Faint`、`Italic`、`Strike`、`Blink`、`Underline`、`Conceal`、`Reverse`、そして `DefaultForeground` と `DefaultBackground`。後の二つは色が端末の既定である間（リセット時、および `SGR 39` や `49` の後）設定され、出力が設定する任意の色によってクリアされる。
++           フラグは `Bit.Bold(style)` でスタイルを読み、`Bit.Bold(style) = true` で書き込む。
++       entry #bit      スタイルの `Long` におけるフラグのビット位置
++       entry #apply    スタイルでフラグが設定されているかどうか
++       entry #update   フラグを設定またはクリアしたスタイルのコピー
++   entry .Screen   スタイル付きセルのグリッド。`yossarian.Screen` を参照
+
+@ 0 28 0 10664a7d8251d90e1f932308b1d9c6d3
++     entry #styles    すべてのセルのスタイルの凍結済みのコピー。行ごとに読む
++     entry #scroll    画面または領域の行を指定した行数だけ上に動かす。負なら下に動かす
++         `scroll(n)` は画面全体を、`scroll(n, top, bottom)` は `top` から `bottom` まで（両端を含む）の行をスクロールする。空いた行は空のセルで埋められる。
++         画面はその場で変更される。
++         スクロールして出た行は破棄される。スクロールバックはない。
++     entry #set       セルに書記素、スタイル、ハイパーリンクをその場で書き込む
++         列と行、またはセルインデックスで指定する。画面はその場で変更される。
++     entry #copy      画面の独立したコピー。以後どちらに書き込んでも他方に影響しない
++   entry .bold                スタイルが太字かどうか。`SGR 1` で設定され、`SGR 21` または `22` でクリアされる
++   entry .italic              スタイルが斜体かどうか。`SGR 3` で設定され、`SGR 23` でクリアされる
++   entry .blink               スタイルが点滅するかどうか。`SGR 5` で設定され、`SGR 25` でクリアされる
++   entry .faint               スタイルが淡色かどうか。`SGR 2` で設定され、`SGR 22` でクリアされる
++   entry .conceal             スタイルが隠されているかどうか。`SGR 8` で設定され、`SGR 28` でクリアされる
++   entry .strike              スタイルが取り消し線付きかどうか。`SGR 9` で設定され、`SGR 29` でクリアされる
++   entry .underline           スタイルが下線付きかどうか。`SGR 4` で設定され、`SGR 24` でクリアされる
++   entry .reverse             スタイルが色を入れ替えるかどうか。`SGR 7` で設定され、`SGR 27` でクリアされる
++   entry .foreground          スタイルの前景色。`Chroma` として
++       `defaultForeground` が true のとき、これはこのエミュレーターが端末の既定に対して表示する色（白）にすぎず、描画器は独自の色に置き換えてよい。
++   entry .background          スタイルの背景色。`Chroma` として
++       `defaultBackground` が true のとき、これはこのエミュレーターが端末の既定に対して表示する色（黒）にすぎず、描画器は独自の色に置き換えてよい。
++   entry .defaultForeground   スタイルの前景色が、出力が設定した色ではなく端末の既定であるかどうか
++       新しいセル、および `SGR 0` や `SGR 39` の後では true である。前景色が設定された後は、既定の色と等しいものであっても false である。
++   entry .defaultBackground   スタイルの背景色が、出力が設定した色ではなく端末の既定であるかどうか
++       新しいセル、および `SGR 0` や `SGR 49` の後では true である。背景色が設定された後は、既定の色と等しいものであっても false である。

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 03566b013a540b9118efea850ad75d97
++ Uma afirmação de desempenho que só é declarada tende a deixar de ser verdadeira — uma anotação
++ inline removida, um método de classe de tipos que deixa de ser especializado, e a garantia some
++ em silêncio enquanto a documentação ainda a promete.

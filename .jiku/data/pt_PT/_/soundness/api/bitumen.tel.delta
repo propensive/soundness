@@ -1,0 +1,570 @@
+jiku 2 language
+
+@ 0 1 0 1fa96fa82984e3de06ba7cde66592aa0
++     em que uma árvore de diretórios viaja, e **ar**, o contentor de cada pacote `.deb` e de cada
+
+@ 0 1 0 19f1be50bca5d2090177d5cc1e5e9b0b
++     oferecem. Os arquivos ZIP são do _zeppelin_; o bitumen partilha com ele a operação
+
+@ 0 3 0 00a59b9648b722ad080dbc562d72048d
++     Um arquivo tar é um dado. Um `Tarfile` é uma `List` de `Tar.Entry`s — um ficheiro comum, um
++     diretório, um link físico ou simbólico, um dispositivo, uma FIFO ou um ficheiro esparso,
++     cada um com o seu modo Unix, o seu proprietário e o seu timestamp como valores tipados — e um
+
+@ 0 1 0 0481bc2a8c65b31b1f4bf40a22581433
++     uma só thread —, mas uma entrada que foi saltada continua legível, porque o seu corpo é
+
+@ 0 1 0 1ae9725d8b0030d308b20ef11ced7632
++     meio do `FilesystemBackend` do galilei, numa pré-ordem ordenada que torna byte a byte
+
+@ 0 2 0 10cbcc1e7b4e57cb04bfb0622bab3566
++     `Archive.Flag.Mtime` são os controlos de um build reprodutível, e `extractTo` é o inverso,
++     desempacotando um `Tarfile` num sistema de ficheiros.
+
+@ 0 1 0 0b36f29c4aa6e5911193981a721b5406
++       sistema de ficheiros neutra quanto à plataforma do galilei, então compila igualmente para
+
+@ 0 1 0 0f671de468a067eb1bd85841f9cb4e6f
++     - `bitumen.jvm` — tudo o que toca um ficheiro real por meio de `java.io`: abrir um caminho
+
+@ 0 1 0 0be202fb367946061b72ccd2e51ec3d8
++     superior (o seu sujeito, um tipo de caminho, pertence a outra biblioteca) e são exportados
+
+@ 0 1 0 11b13ced1a183e3402bb9b8862c77a46
++       `directory.archive[Tar]()`. O seu objeto companheiro também é o **plano** dos nomes de
+
+@ 0 1 0 03bc5f5c433299af13285a6633594f00
++       `Tar.Header` (o cabeçalho USTAR bruto de 512 bytes), `Tar.Error` e os seus motivos,
+
+@ 0 1 0 065e4265705ad7fd04c8e8a9ad9d0b97
++       âmbito de um arquivo aberto).
+
+@ 0 1 0 08b05499dea6c68900a180d67cc8cea2
++       Os givens do objeto companheiro estão no âmbito implícito, então nenhum precisa de ser
+
+@ 0 1 0 050de4302a12bfe80342eb4954857e0f
++       descodificáveis a partir de texto, `.dataOpenable` abre `Data` em memória como arquivo, e
+
+@ 0 1 0 1291abf1e15230fe0ecc41f03859a991
++       Um caminho relativo no plano `Tar`, descodificado a partir de texto com
+
+@ 0 1 0 05ee593acb210fdb0646d73d770acab4
++       um caminho absoluto, e os seus segmentos estão sujeitos a `.Rules`, então nem `.` nem `..`
+
+@ 0 1 0 01403b581e6a1b811fa43783dbbdae31
++       falha na descodificação com um `Path.Error`; um nome lido de um arquivo que viola uma
+
+@ 0 1 0 1a1ff950661ecf6b17e79833e73a2e6c
++       Linux`, que é como `extractTo` coloca cada entrada abaixo da sua raiz.
+
+@ 0 1 0 0dec947d11ad799011402ea181eb6715
++       `UniqueRoot` é `false`, já que os nomes de entrada são relativos. O seu separador também é
+
+@ 0 1 0 06ed8ddf2ddda90316f1efdac658e415
++       O given que torna `Data` `Openable` na forma `Tar`, no âmbito implícito, para que
+
+@ 1 1 0 0bbe08ade638dfd91214d582668ebb34
++       um `FilesystemBackend on plane` no âmbito, no âmbito implícito, para que
+
+@ 0 3 0 1c88425b1c52d2e4120389f57e126e24
++         plano, de modo que uma árvore é arquivada onde quer que o galilei execute. Cada descendente
++         da raiz — a própria raiz não é uma entrada — torna-se a `Tar.Entry` do seu tipo: um
++         ficheiro comum com o seu conteúdo, um diretório, um link simbólico com o seu alvo (sob
+
+@ 0 3 0 0af1ad4dd4444b2e17c2f4c9625d2178
++         link aponta), uma FIFO, ou um dispositivo de caracteres ou de blocos com os seus números.
++         Cada um regista o modo, o proprietário e o horário de modificação que o sistema de
++         ficheiros informa, a menos que um `Archive.Flag.Owner` ou `Archive.Flag.Mtime` os
+
+@ 1 1 0 189d6ba1510c4a1f01be1014bae73e5b
++     entry #Self   o recetor: um `Path on plane`
+
+@ 1 1 0 0cd17df85f28d1c8074ff2bb717f8799
++     entry #Self   o recetor: `Data`
+
+@ 0 1 0 19c267cf40ae11c018f49e35c9d49d72
++   entry .Header   o cabeçalho USTAR de 512 bytes, como fatias brutas dos campos, com os descodificadores dos seus campos
+
+@ 0 3 0 1b109f4773d07f89057b37ffcb8df44e
++         Um `Tar.Header` contém os dezasseis campos de um bloco de cabeçalho USTAR como fatias de
++         `Data` não descodificadas — nada é interpretado na case class — e o seu objeto companheiro
++         contém os descodificadores que o leitor aplica a elas: `.parse` fatia um bloco,
+
+@ 0 1 0 1a6ae013671185c20ad19fc931a88134
++     entry .checksumOffset   onde o campo de checksum começa num cabeçalho: no byte 148
+
+@ 0 1 0 08dd16f5e04806610644b0b1988d5035
++     entry .parse   fatia um bloco de 512 bytes num `Tar.Header`
+
+@ 0 1 0 074936f3972e658d01f8eddf990a4e9d
++         então fatiado da melhor forma possível, com uma flag de tipo ausente lida como ficheiro
+
+@ 0 1 0 11ca310779f5d2f804a14ac9c4d9bb88
++     entry .verifyChecksum   verifica o checksum registado de um bloco de cabeçalho contra a soma dos seus bytes
+
+@ 0 1 0 1f9b634f331eb86c0415798d7f95c3db
++     entry .decodeNulText   um campo de texto, até ao seu primeiro byte NUL, como UTF-8
+
+@ 0 1 0 1b695b4862a2e5dd194d096e1b883a7d
++         O byte em que um `TypeFlag` é codificado: `'0'` ou NUL para um ficheiro comum, `'5'` para
+
+@ 0 1 0 04a05c3df8dae8311e7da779a087997e
++   entry .Entry   uma entrada de um arquivo tar: um ficheiro comum, diretório, link, dispositivo, FIFO, ficheiro esparso ou bloco de metadados
+
+@ 0 1 0 15fb5d4adc838782092ad09e40d800b3
++         (segundos desde a epoch, como um `U32`), e um mapa `pax` com quaisquer registos de
+
+@ 0 2 0 19125f42e747c59d14f4cfc9c5bcf358
++         row  `File(path, mode, user, group, mtime, data, pax)`  um ficheiro comum, com o seu conteúdo num `Archive.Body`
++         row  `Directory(path, mode, user, group, mtime, pax)`  um diretório; o seu nome é serializado com uma `/` no final
+
+@ 0 2 0 044196d77b402a290a0ba3db2010e3f2
++         row  `CharSpecial(…, device, pax)`  um dispositivo de caracteres, sendo `device` os seus números `(major, minor)` como `U32`s
++         row  `BlockSpecial(…, device, pax)`  um dispositivo de blocos, sendo `device` os seus números `(major, minor)` como `U32`s
+
+@ 0 1 0 010b88d859b9887814fea7eb5744f0b8
++         row  `Sparse(…, realSize, segments, data, pax)`  um ficheiro esparso GNU: `realSize` é o seu comprimento aparente, `segments` os `SparseSegment`s que contêm dados, e `data` a concatenação dos seus bytes
+
+@ 0 2 0 16af02e4f12deeb115d1291b49f3b345
++         O `apply` e o `at` do objeto companheiro constroem o caso comum, um ficheiro, com valores
++         predefinidos; as case classes recebem tudo explicitamente, que é como se define um modo, um
+
+@ 0 2 0 0f906cdd85327a670a6aea7b18915b6d
++         Os próprios métodos de uma entrada dão a sua forma serializada: `#header` é o seu cabeçalho
++         USTAR de 512 bytes, `#dataBlocks` o seu payload reagrupado em blocos de 512 bytes, e
+
+@ 0 2 0 1e4c6d93411fadbc0c30ba98a024865e
++         completo num cabeçalho pax ou num bloco de nome longo GNU antes da entrada, conforme
++         o seu `LongNameFormat`, e o campo do cabeçalho contém o prefixo truncado.
+
+@ 0 1 0 10dd8e314b9035f817897865de090451
++     entry .apply   uma entrada de ficheiro comum, marcada com o horário atual
+
+@ 0 2 0 1d85e53213c383a41431eaf1c760b6ee
++         `Streamable by Data` — `Data`, `Text` num codepage, um `Stream` — lida num
++         `Archive.Body` e memoizada. O modo tem como predefinição `UnixMode()` (`rw-r--r--`), o
+
+@ 0 1 0 09139e6324d62819069659c9b4f64917
++     entry .at   uma entrada de ficheiro comum com um horário de modificação explícito, dado como qualquer tipo de instante
+
+@ 0 1 0 0fc287b2388f605510497a7166f1df33
++         epoch sob `import abstractables.epochMillisecondsAbstractable`. O horário é registado em
+
+@ 0 4 0 09da3e20a55482200371a48f2aae6ec5
++     entry #size   o comprimento do payload em bytes, como registado no cabeçalho
++         O comprimento do corpo de um ficheiro comum, os registos de uma entrada `Pax`, o conteúdo
++         de uma entrada `GnuLong` mais o seu NUL, os segmentos armazenados de uma entrada esparsa;
++         zero para todos os outros tipos. Ler o tamanho de um ficheiro comum esgota o seu
+
+@ 0 1 0 09b04b69e582df5f159daea8a906e6db
++         Reagrupa os chunks do corpo sem levar em conta as suas fronteiras; vazio para um tipo sem
+
+@ 0 2 0 06912b7be42c212702dcdc028908d431
++         Erro `↯/s.93.1`: _the TAR archive could not be read or written because `reason`_. O seu
++         `#reason` é um `Tar.Error.Reason`, cada um com o seu próprio número e mensagem:
+
+@ 0 1 0 051b3aa11ba6071f1ed971d503e95ab0
++         row  `UnknownTypeFlag(byte)`  4  _the entry type flag `code` is not recognised_  a entrada é rebaixada para ficheiro comum, como prescreve o POSIX, nunca para diretório
+
+@ 0 1 0 15cd490bcbdb3e7e183160d19eb3e58e
++         Toda API de leitura precisa de uma `Tactic[Tar.Error]` no âmbito;
+
+@ 0 1 0 1ad1c4b2eea3506e1a752d9f6a217cba
++         consegue se recuperar — um checksum inválido, uma flag de tipo desconhecida, um registo
+
+@ 0 1 0 0003e11bc49d6a801ce60a9935ca93bf
++           Cada caso está listado na página de `Tar.Error` com o seu número e mensagem. Um `Reason` é
+
+@ 1 1 0 048a9131f0f59ec919fff498dc7acf1e
++     entry .communicable   renderiza cada motivo como a sua mensagem
+
+@ 0 1 0 0d434d2c47e01c4817dcd178321046eb
++       `path.create[Tar](flags*)`. O tar não tem um magic que identifique a sua camada de
+
+@ 0 1 0 122429cf2c79176c0a297583fb6fe595
++   entry .Handle   o handle com âmbito de um arquivo tar aberto: `tar` dentro de um bloco `open[Tar]`
+
+@ 0 2 0 072a8d3e271b286f02af1897c467aff6
++         dentro do âmbito. O handle é uma capability exclusiva, então nem ele nem um iterator ou
++         corpo emprestado dele pode ser devolvido do bloco.
+
+@ 0 1 0 1a7c9ff89f31aea61161ed4baaa8c87b
++         O iterator é de passagem única: uma entrada que foi saltada continua legível, já que o seu
+
+@ 0 1 0 0f6826d43c87b9890586bcc5cb3f1716
++         repetida dentro do âmbito. Para guardar as entradas, converta-as com `to[List]` dentro do
+
+@ 0 1 0 1297ecd04b37e9cf1e2a6d8d9c93a85a
++ entry .SparseSegment   um trecho com dados de um ficheiro esparso GNU: o seu deslocamento e o seu comprimento
+
+@ 0 1 0 0c129c89d2a349f41c7888d92aa0ab92
++       Um `Tar.Entry.Sparse` regista quais trechos do seu `realSize` aparente contêm dados como
+
+@ 0 1 0 0552b9fb5b1b3f0d10a38eb6ccc42212
++   entry #offset   onde o trecho começa na extensão aparente do ficheiro
+
+@ 0 1 0 0497cf542a8ec89a1cc1c57c437924fe
++       `Tarfile(entries, longNameFormat)` é a forma em memória de um arquivo: as suas `#entries`, em
+
+@ 0 1 0 1a0d9a5147dd4e401c6a6230c7b0c5f1
++       escrito num ficheiro, enviado por uma ligação ou passado por um hash como qualquer outro
+
+@ 0 1 0 14cd5260d7be70f11f3f0b07ba6f0b75
++       partir de qualquer stream de bytes, e `.from` lê um arquivo inteiro de volta num
+
+@ 0 1 0 1d9f0fd769d16b8b03c3930721f7b72d
++       `directory.archive[Tar]()` e é desempacotado num sistema de ficheiros com `extractTo` (em
+
+@ 0 3 0 0cd7a9323ea4a8a1147e20e6589ed3e9
++   entry .zeroBlock   um bloco de 512 bytes zero: dois deles terminam cada arquivo
++   entry .streamable   transmite um `Tarfile` como os seus blocos tar: `tarfile.source[Data]`, `path.write(tarfile)`
++       O given que torna um `Tarfile` `Streamable by Data over Credit`, no âmbito implícito. O
+
+@ 0 1 0 08fb147d2018ff0f19fc33a0384c839b
++       `Tarfile.read(stream)` devolve um `Iterator[Tar.Entry]^` que analisa diretamente o stream
+
+@ 0 2 0 08eedfe1ec1792e0197fef6554644733
++       As entradas têm dono único: consuma-as em ordem, numa só thread. O `Archive.Body` de uma
++       entrada de ficheiro comum puxa do cursor partilhado em chunks limitados à medida que é
+
+@ 0 2 0 0169a6a9f664f55c0228a7baae7dedae
++       avançar para a próxima entrada primeiro esgota o que resta do corpo anterior no seu memo,
++       então uma entrada que foi saltada continua legível, ao custo de ficar em buffer. Os
+
+@ 0 3 0 11a7f6993437930a09699e544ba45496
++       precedem (um registo `path`, `linkpath`, `uname` ou `gname` sobrescreve o campo do
++       cabeçalho; todos os outros registos vão para o mapa `pax` da entrada), e os blocos de
++       extensão de um ficheiro esparso são remontados. O percurso termina no primeiro bloco de
+
+@ 0 3 0 08417f5d1caf791a1b8709629f0b28bc
++   entry .from   lê um stream de bytes inteiro de volta num `Tarfile`
++       `Tarfile.from(stream)` é `.read` com as entradas coletadas numa `List`: um `Tarfile` que
++       é serializado de novo com as mesmas entradas e o `LongNameFormat` predefinido. Ele consome o
+
+@ 0 1 0 04c553381c1a62c21e6b553336744a23
++       volta com `Tarfile.read(stream.decompress[Gzip])`, ou abra os seus bytes com
+
+@ 0 3 0 15d1c8ea2c5f6125132ffb94651aa2b4
++     proprietário e de grupo. Um valor que não cabe é escrito por inteiro num bloco antes da
++     entrada: um cabeçalho estendido pax POSIX (`Pax`, a predefinição, que todo `tar` moderno lê, e
++     que também carrega os registos `pax` de uma entrada) ou as pseudoentradas
+
+@ 0 1 0 09340f72c2b5aed21390a252549cbcec
++     `Gnu`, os registos pax não estruturais de uma entrada continuam a ir num cabeçalho pax,
+
+@ 0 1 0 17d9a19b98275c540ca6fb1a54546c3d
++ entry .Archive   o que os formatos sequenciais partilham: o corpo de entrada com memoização e as flags de arquivamento
+
+@ 0 1 0 1105b08e07f342d20b04f52278404d52
++       forma preguiçosa, que os dois leitores emprestam aos seus consumidores e a partir do qual os
+
+@ 0 1 0 050c63fda3e3ca30101af34c20eb7e00
++       proprietário e o timestamp que o sistema de ficheiros informa.
+
+@ 0 2 0 02edd726c9269b0e15cee44f9d47ec13
++         Os controlos de um build reprodutível, como são `tar --owner`, `--group` e `--mtime`. Cada
++         uma substitui o que o sistema de ficheiros informa para *todas* as entradas do arquivo:
+
+@ 0 4 0 1229e7051f295af1029d3109a24e78cd
++         - `Owner(user, group)` — cada entrada regista este `UnixUser` e este `UnixGroup`, no
++           lugar do proprietário do ficheiro.
++         - `Mtime(seconds)` — cada entrada regista este horário de modificação, em segundos desde
++           a epoch, no lugar do horário do ficheiro. `Archive.Flag.Mtime(instant)` aceita, em vez
+
+@ 0 1 0 1688878fb240f462088a277bf2cc4052
++         Elas aplicam-se igualmente a `archive[Tar]`, `archive[Ar]` e `archive[Zip]`, misturadas
+
+@ 0 1 0 0a5774223fb768bb1fcdae94f547a0ce
++           `import abstractables.epochMillisecondsAbstractable` — e regista-o em segundos
+
+@ 0 1 0 1bdc60b7d0ba806e0411b222876d07ad
++         os seus chunks do cursor do leitor em pedaços limitados quando são lidos pela primeira vez, e
+
+@ 0 1 0 1152eeba8da4407c0d8558b7edb5c680
++         pelas entradas que guarda: os chunks de um corpo são liberados junto com a sua entrada.
+
+@ 0 1 0 045b7721082269eb1b2dff128394bbc9
++         Esgota o corpo e concatena os seus chunks; um corpo de um único chunk devolve-o como está.
+
+@ 0 1 0 14717208d0ef969601e518bbb38f9d70
++       O `ar` é o contentor de cada pacote `.deb` e de cada biblioteca estática `.a`: um magic de
+
+@ 0 2 0 018bbc017cd974110ee280fd6b5716c1
++       de fim de arquivo, então um membro é apenas um nome, os seus metadados Unix e um corpo, o
++       arquivo termina quando o stream termina, e um membro cujo tamanho registado ultrapassa o
+
+@ 0 1 0 0f53b61a44fd65660ec3a0faaad515b1
++       escolhido pelo tipo: `path.open[Ar]()`, `data.open[Ar]()` e `directory.archive[Ar]()`. O seu
+
+@ 0 1 0 01b8e7f00b597e1f16015b1fb2ed5450
++       `Ar.Header` (o cabeçalho bruto e os seus descodificadores), `Ar.Role` (para que serve um
+
+@ 0 1 0 13c5195397cbef2d13b8d56bfe773abb
++       Os givens do objeto companheiro estão no âmbito implícito: `.dataOpenable` abre `Data` em
+
+@ 0 1 0 1cb0f59188bd7c79095370efdb7350cd
++   entry .magic   os oito bytes que iniciam cada arquivo: `!<arch>` e uma nova linha
+
+@ 0 1 0 08de5e323bf9e3280ca0f2dd43ae8d29
++       O given que torna `Data` `Openable` na forma `Ar`, no âmbito implícito, para que
+
+@ 1 1 0 1c45be5d9d8496c51c6109c1b0c914c4
++       um `FilesystemBackend on plane` no âmbito, no âmbito implícito, para que
+
+@ 0 1 0 11c60354d1aeead10c109acdaeefec07
++         ficheiro comum abaixo da raiz torna-se um membro nomeado pelo seu caminho relativo
+
+@ 0 1 0 0f812c7fff71bc0e12e5767d84ee90e5
++         proprietário e o timestamp que o sistema de ficheiros informa. O percurso é a mesma
+
+@ 1 1 0 1a1fd5667d64828612061ba35473e4b1
++     entry #Self   o recetor: um `Path on plane`
+
+@ 0 1 0 1f5d2c71e2b50b181f69283405c3c016
++     entry #archive   os ficheiros comuns abaixo de uma raiz, como um `Arfile`
+
+@ 0 1 0 033176f65c23f20110606c14fa7d0cfb
++       `.a`, que ficam aninhadas dentro do `data.tar` de cada pacote `-dev`. `SymbolTable` é o
+
+@ 0 1 0 07230db1d123f8c915dcc186d011d71c
++       deslocamentos ultrapassam 32 bits) e `NameTable` o membro `//`, que contém cada nome com
+
+@ 0 1 0 070a897f6d282f12098c785de6591403
++       pode saltar as tabelas:
+
+@ 0 2 0 1694adc209f1e4271deeae22941edd9c
++         Erro `↯/s.93.2`: _the ar archive could not be read or written because `reason`_. O seu
++         `#reason` é um `Ar.Error.Reason`, cada um com o seu próprio número e mensagem:
+
+@ 0 1 0 008879b1f32dca1302764608bd4140f7
++         row  `BadTerminator(actual)`  2  _the header is not terminated by the two magic bytes_  o cursor não está mais numa fronteira de cabeçalho, a única verificação estrutural que um cabeçalho oferece
+
+@ 0 1 0 04a4ad0149f8879f04a87df24911a141
++         Toda API de leitura precisa de uma `Tactic[Ar.Error]` no âmbito. Como o formato não tem
+
+@ 0 1 0 1b42d443dd473e68159b71ea5c7bb64b
++         possível: o tamanho registado é a única coisa que localiza o próximo cabeçalho, então
+
+@ 0 1 0 1b5fde849f8e7a5510e3d728d31bae9e
++           Cada caso está listado na página de `Ar.Error` com o seu número e mensagem. Um `Reason` é
+
+@ 1 1 0 0df1a78609086b64139ea44a6b77a0c4
++     entry .communicable   renderiza cada motivo como a sua mensagem
+
+@ 0 1 0 18127b50d6ffee570aa4edf99dd41097
++   entry .Entry   um membro de um arquivo ar: o seu nome, os seus metadados Unix e o seu corpo
+
+@ 0 2 0 08d653090b09d18915dfeea5bb541ba1
++         mais duas coisas: `#rawName`, o campo literal de dezasseis bytes (uma referência a nome
++         longo GNU, como `/19`, ou um nome com a sua `/`), e `#origin`, o cabeçalho literal, de modo
+
+@ 0 1 0 19348a81f6d33d1d1150a2c09da8752f
++         porque o `ar` armazena os bits de tipo de ficheiro junto com as permissões, coisa que
+
+@ 0 1 0 156b397e3ac10c0d1d8375ea7e12362f
++         cabeçalho começa num deslocamento par.
+
+@ 0 1 0 151452b5310388500fcbac95e07bca58
++         desde a epoch; `mode` é o `st_mode` inteiro, `33188` (`100644`) para um ficheiro comum.
+
+@ 0 1 0 11c50ee88cb268ca18b9cfa27470dd51
++     entry #rawName   o campo de nome literal de dezasseis bytes, como escrito no arquivo
+
+@ 0 1 0 14a3e67e532bb6ac038350df72a4b2a1
++         ou o nome com a sua `/` terminal do SysV.
+
+@ 0 2 0 12ddbf9e4b080e351cd374cf030bdf64
++         tabela de nomes `//` com os seus campos `mtime`, `uid`, `gid` e `mode` em branco, e nenhum
++         número descodificado consegue distinguir branco de zero. Um cabeçalho formatado escreve
+
+@ 0 1 0 11dfc078717320491a23a77092c9b7bc
++   entry .Header   o cabeçalho de membro de sessenta bytes, como fatias brutas dos campos, com os descodificadores dos seus campos
+
+@ 0 1 0 10992c7739a7c6b60817f5e3c8b65c61
++         descodificadas, como `Tar.Header` faz para o tar. Cada campo é ASCII alinhado à esquerda e
+
+@ 0 2 0 0304932eca50ef5d1705f64553a01f16
++         precedida de espaços — e cada campo numérico é decimal, exceto `mode`, que é octal. O
++         objeto companheiro contém os descodificadores do leitor e o `.format` do escritor,
+
+@ 0 1 0 1a25b11e4029af641ef8f34782050cad
++     entry .terminator   os dois bytes que terminam cada cabeçalho: um acento grave e uma nova linha
+
+@ 0 1 0 17db892ddf4305740acefc14715b58d7
++     entry .parse   fatia um bloco de sessenta bytes num `Ar.Header`
+
+@ 0 2 0 1720291767465a190a21417d57992bcb
++         Um campo inteiramente em branco é descodificado como zero, já que alguns arquivadores
++         deixam `uid` e `gid` vazios; um carácter que não é dígito, ou um dígito que recomeça
+
+@ 0 4 0 0fbd1b3e20b6c0050f3e283c8dd38e3d
++     entry .format   um cabeçalho a partir dos seus campos, todos alinhados à esquerda e preenchidos com espaços
++         `format(name, mtime, user, group, mode, size)`: um valor largo demais para o seu campo é
++         cortado. O nome é escrito como foi dado, então passe a forma bruta, com a sua `/`.
++     entry #name   o campo de nome de dezasseis bytes
+
+@ 1 1 0 0ae47538c8c7bd6a11d92225566e804a
++     entry #Self   o recetor: `Data`
+
+@ 0 1 0 1187edf4156636a40665ac4f93ec6820
++   entry .Handle   o handle com âmbito de um arquivo ar aberto: `ar` dentro de um bloco `open[Ar]`
+
+@ 0 2 0 117ffdc4f792cb551150126e9ad4586d
++         âmbito. O handle é uma capability exclusiva, então nem ele nem nada emprestado dele pode
++         ser devolvido do bloco.
+
+@ 0 1 0 1e066eb967b63ae100e631f1fb537bb5
++         O iterator é de passagem única: um membro que foi saltado continua legível, já que o seu
+
+@ 0 1 0 18f8d26735ee45ce0e1f717f170b9190
++         dentro do âmbito.
+
+@ 0 1 0 1e1c3e7329e0ccf70287feb42c5586c4
++       é `Streamable by Data` (`.streamable`), então escrevê-lo num ficheiro comum é como
+
+@ 0 1 0 174f1ce69751a6f90eb91ab5c6bcc928
++       O given que torna um `Arfile` `Streamable by Data over Credit`, no âmbito implícito. O
+
+@ 0 1 0 1fe2d6f485b4bf220584c3a7be6e228b
++       `Arfile.read(stream)` devolve um `Iterator[Ar.Entry]^` que analisa diretamente o stream à
+
+@ 0 3 0 1e0805d4b33cf55f000e24676cff7d9f
++       proprietário — consuma-os em ordem, numa thread — e cada corpo puxa do cursor
++       partilhado em chunks limitados, memoizando se o iterador passar dele, como faz
++       `Tarfile.read`. O único membro lido por inteiro é a tabela de nomes `//`, já que cada nome
+
+@ 0 1 0 0f430b72936f465e0f42a40611cf3b18
++       `Arfile.from(stream)` é `.read` com os membros reunidos numa `List`. Como cada membro
+
+@ 0 1 0 04fd8d547817599418f98eaa3232132a
++ entry .Pax   o formato de registo de cabeçalho estendido pax do POSIX: linhas `length key=value`
+
+@ 0 1 0 036ad2fc84088b6811a6929041429d20
++       Um cabeçalho estendido pax é um payload de registos, cada um composto de um comprimento
+
+@ 0 2 0 00e1ff57bdf055600b02009ab6cd26db
++       `Tarfile` escreve um antes de cada entrada cujo nome, alvo de link, nome de proprietário
++       ou nome de grupo excede o cabeçalho USTAR, ou que leva registos `pax` próprios; o leitor
+
+@ 0 1 0 1165f4ba13667ced104ab58fdc8e2a8a
++       públicas para um programa que trata os registos por conta própria.
+
+@ 0 2 0 1dc56d93f5570c6911311357f312564a
++   entry .record   um registo, `length key=value` e uma quebra de linha, como bytes
++       O comprimento é o do registo inteiro, incluindo os seus próprios dígitos, que o encoder
+
+@ 0 3 0 1a2b4959ee94d7ee1fc486f314ed1336
++   entry .records   vários registos concatenados, como o payload de uma entrada pax
++   entry .parse   os registos de um payload pax, como um `Map` de chave para valor
++       Precisa de um `Tactic[Tar.Error]`. Um registo com um prefixo de comprimento malformado
+
+@ 0 2 0 18048d3c956102d90529f1ff6d6e4324
++       mais confiar no cursor; um registo sem `=` lança o mesmo erro e salta apenas esse
++       registo, então cada registo malformado é acumulado sob uma tática acumulativa.
+
+@ 0 1 0 163df70340c9959717cd34af03e77326
++       `Contiguous` (`'7'`, lido como um ficheiro comum), `NextFile` (`'x'`, um cabeçalho pax para
+
+@ 0 1 0 1cf5e89c31ce077d06bfce72db0a573a
++       `Sparse` (`'S'`, um ficheiro esparso do GNU). `#id` é o byte, como um `Char`.
+
+@ 0 1 0 1758d582f29d8b5f17324a7d030e64d3
++       descodifica um modo inteiro e `#int` codifica um.
+
+@ 0 1 0 1921353dc3de7181181bdef5d110bde5
++       também armazena os bits de tipo de ficheiro.
+
+@ 0 1 0 192c8cc19593fbba0189cfb7878c2ee0
++       Apenas os doze bits mais baixos são lidos; os bits de tipo de ficheiro acima deles são
+
+@ 0 2 0 08c1aebb9aa68344157e6ceadbbea82d
++   entry #ownerRead   o proprietário pode ler, `0400`; `true` por omissão
++   entry #ownerWrite   o proprietário pode escrever, `0200`; `true` por omissão
+
+@ 0 1 0 048736741d9eec15017e2a18bce6a329
++   entry #groupRead   o grupo pode ler, `040`; `true` por omissão
+
+@ 0 1 0 15f17ec8e87861c10cb1dfe4f69edc7d
++   entry #otherRead   qualquer um pode ler, `04`; `true` por omissão
+
+@ 0 1 0 14eb10c7f5d82e99173ee0e971c447e3
++       `uname` de 32 bytes ou, quando é mais longo, num registo pax `uname`; `ar` armazena
+
+@ 0 2 0 10aecd963661bc770f5201cc7e93530a
++   entry #value   o id numérico do utilizador
++   entry #name   o nome do utilizador, ou `Unset` se nenhum estiver registado
+
+@ 0 1 0 11e84dd706f4d1f1131ff63902459695
++       o nome no campo `gname` de 32 bytes ou, quando é mais longo, num registo pax `gname`;
+
+@ 0 1 0 13cdeb4aca4a19c717a5566c2c80841b
++   entry #name   o nome do grupo, ou `Unset` se nenhum estiver registado
+
+@ 0 3 0 04f5c36bbcc535b60a9b0acf39b046de
++       escrever de ponta a ponta uma entrada tar de comprimento *desconhecido*: num destino não
++       comprimido, ele escreve diretamente num ficheiro irmão temporário oculto à medida que as
++       entradas são inseridas, um ficheiro comum cujo payload é transmitido de forma preguiçosa
+
+@ 0 1 0 18085e248021887c096e0047259d961f
++       compressor, então as entradas acumulam-se e são serializadas quando o âmbito se fecha,
+
+@ 0 1 0 13414095865fa43608a138ad6ba35349
++     entry #Self   o recetor: o tipo de caminho
+
+@ 0 4 0 13b30cf64b0513b80234412341a93c6f
++         ficheiro temporário concluído para o destino.
++   entry #insert   adiciona uma entrada: uma `Tar.Entry` como fornecida, ou um ficheiro comum a partir de um nome e de quaisquer dados transmissíveis
++       `insert(entry)` escreve qualquer `Tar.Entry` — um diretório, um link, um ficheiro comum com
++       modo e proprietário fixos — de uma vez num destino não comprimido, ou a enfileira num
+
+@ 0 1 0 1d44725d40afa5751ea3d303da5d217d
++       `Streamable by Data`, com o modo predefinido, o proprietário `0` e um carimbo de tempo zero,
+
+@ 0 2 0 19da467ced2a879f0f6e8e875e7efb4b
++       `put` acrescenta um chunk ao corpo da entrada. Num destino não comprimido, os chunks vão
++       diretamente para o disco e o cabeçalho é corrigido depois com o tamanho final; num
+
+@ 0 1 0 09605b75830c354b168e29393cc024cd
++       bloco retorna. O resultado do bloco é devolvido.
+
+@ 0 1 0 15b9432e24883a1909a16f963d08f36c
++       ser retido nem devolvido; quando o bloco termina, a entrada está completa.
+
+@ 0 1 0 03538b97b38a9fe8101b68edc368b76d
++       Precisa de um `Buffering` no âmbito; o valor é lido por meio do seu given `Streamable` e
+
+@ 1 1 0 10d8506794d55a640796d574f0e6733c
++   entry #Self   o recetor: o tipo de caminho
+
+@ 1 1 0 1b90fa86ff8d8f4613a4410f830b574e
++   entry #Self   o recetor: o tipo de caminho
+
+@ 0 1 0 0433028ff6425e961f95a1ad3b4cebbd
++ entry .tarPathOpenable   abre um ficheiro em disco como um arquivo tar: `path.open[Tar](flags*)`
+
+@ 0 1 0 0a30b76a786752bb118522b640355762
++     âmbito. Ele fica no nível superior porque o seu sujeito, o tipo de caminho, pertence a
+
+@ 0 1 0 00cc65437dbf2f560986b026443bd249
++ entry .arPathOpenable   abre um ficheiro em disco como um arquivo ar: `path.open[Ar]()`
+
+@ 0 1 0 09aa6fd15765ea801e0e6bba0434e3d3
++     `Tactic[Ar.Error]` e de um `Tactic[Truncation.Error]` no âmbito. `import soundness.*` o
+
+@ 0 1 0 16d699d3760f2349024d1fd0689cf18b
++     `Tactic[Tar.Error]` no âmbito. `import soundness.*` o traz; um programa que importa
+
+@ 0 1 0 133caaaabae4f9b70e8a71922f0e41ef
++ entry .extractTo   desempacota um `Tarfile` num sistema de ficheiros, abaixo de um diretório raiz
+
+@ 0 1 0 1a3e9e41b99ab3330b05321c91033f92
++     um ficheiro comum é escrito com o seu modo e o seu horário de modificação, um diretório é
+
+@ 0 1 0 15256f740d4d4cf914071856c9004b8c
++     do GNU é saltada.
+
+@ 0 1 0 164b9477cd815b6b0ca438ed08bb878c
++     silenciosamente deixados como a predefinição do sistema de ficheiros onde isso não é suportado.
+
+@ 0 1 0 1ed59bee574b22da17aa40a0b0e49555
++     `Tarfile.read` ou um bloco `open[Tar]` e construa um `Tarfile` de uma entrada de cada vez.

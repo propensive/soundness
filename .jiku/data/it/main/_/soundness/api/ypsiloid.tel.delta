@@ -1,0 +1,67 @@
+jiku 2 language
+
+@ 0 27 0 0cbcdb6f03000e1e0789fb6e4b47d642
++   entry .streamable   un documento come `Stream[Text] over Credit`, reso man mano che viene prelevato
++       Costruito su `.emit`, così i chunk dello stream sono i blocchi dell'emettitore; richiede
++       uno `Yaml.Formatting` e un `Buffering`. È ciò che permette di scrivere uno `Yaml` su
++       qualsiasi sink di testo che accetta uno stream.
++   entry .Formatting   le opzioni con cui un documento viene reso: al momento solo lo stile a blocchi
++       Uno `Yaml.Formatting` (uno `zephyrine.Formatting`) deve essere nell'ambito per `show`,
++       `in[Text
++       over Yaml]`, `.emit`, `.streamable`, `.abstractable` e i given HTTP. Lo stile a blocchi
++       di YAML è fisso e vincolato dal round-trip, quindi il trait non porta ancora alcuna
++       opzione; `formatting.blockYamlFormatting` è l'unica istanza, importata per nome.
++   entry .decodable   `Yaml is Decodable in Text`: `text.as[Yaml]` analizza l'intero testo come documento
++       Come `Yaml is Decodable in Text`, questo è `text.as[Yaml]`: analizza l'intero testo con
++       `Yaml.Parser`, secondo il `PositionTracking` nell'ambito (le posizioni sono registrate
++       solo con `parsing.trackPositions` importato), e solleva `Parse.Error` per un input
++       malformato.
++   entry .aggregable   analizza uno stream di testo come un unico documento, man mano che arriva
++       Lo `Yaml is Aggregable by Text` dietro `text.read[Yaml]` e `stream.read[Yaml]`: una
++       `Chain[Text]` viene unita e analizzata per intero, ma uno `Stream[Text] over Credit` viene
++       transcodificato in UTF-8 e passato al cursore del parser man mano che viene prelevato,
++       così un documento grande non viene mai tenuto per intero e un marcatore `---` diviso tra
++       due chunk è comunque un confine. Richiede una `Tactic[Parse.Error]` e rispetta il
++       `PositionTracking` nell'ambito.
++   entry .aggregableData   analizza uno stream di byte come un unico documento, senza transcodifica
++       Lo `Yaml is Aggregable by Data` dietro `data.read[Yaml]` e la lettura di un file o di un
++       corpo HTTP: il parser lavora sui byte UTF-8, così i byte vengono letti come sono
++       consegnati, e un byte-order mark iniziale viene assorbito. Richiede una
++       `Tactic[Parse.Error]`.
++   entry .aggregableAll   legge uno stream separato da `---` come `List[Yaml]`, uno per documento
++       `text.read[List[Yaml]]`: ogni documento di uno stream YAML, in ordine. Le direttive
++       (`%YAML`, `%TAG`) si applicano solo al documento che le segue, come dice la
++       specifica, e un testo vuoto dà una lista vuota. Rispetta `PositionTracking` come
++       `.aggregable`.
+
+@ 0 7 0 1fb10af00148cf3c16a152a7e7432c56
++         `case class Config(…) derives Yaml.Direct` deriva lo `Yaml.Parsable` e lo
++         `Yaml.Printable` di `Config` una sola volta, nel suo oggetto compagno, dove servono ogni
++         `read[Config in
++         Yaml]` e `in[Text over Yaml]` — con o senza `import codecs.direct`, che altrimenti li
++         deriverebbe di nuovo a ogni uso, e con precedenza su di esso, poiché un'istanza
++         nell'oggetto compagno prevale sull'import. Una typeclass tipizzata con `Self` non può
++         comparire essa stessa in una clausola `derives`, ed è per questo che esiste questo
++         portatore parametrizzato; `.declared` in `Parsable` e `Printable` lo spacchettano.
+
+@ 0 10 0 133feb59f548887202a66d992b465427
++         La superficie opzionale della lettura diretta: un tipo dotato di uno `Yaml.Parsable`
++         viene letto da `read[T in Yaml]` tramite `.aggregableParsed` anziché tramite un
++         `Decodable in
++         Yaml`. Un'istanza viene da `derives Yaml.Direct`, da `Parsable.derived[T]` legato come
++         given, da `import codecs.direct` (ogni prodotto, derivato nel punto d'uso), oppure dai
++         ponti `fromField` e `fromDecodable`. Un `Parsable` è uno `Yaml.Field`, così il parser di
++         un record serve anche come parser di campo dentro un altro record. Un parser diretto dà
++         gli stessi risultati e gli stessi errori focalizzati del percorso ad albero, e rispetta
++         `@name`, i valori di default e le politiche di `optionalityOptions`.
++         Il given `generated` è ereditato dal livello di priorità `Parsable2`, e documentato lì.
+
+@ 0 7 0 1119325f46ff118a120c946cf785d45f
++       Non è pensato per l'uso diretto: l'oggetto esiste perché le macro abbiano una sede
++       stabile. `y"…"` unisce le parti del letterale con un marcatore segnaposto, analizza il
++       risultato con il parser vero e proprio e riconosce nell'albero il segnaposto come un buco;
++       l'offset di un errore di analisi viene ricondotto, attraverso le parti, al tratto del
++       modello nel sorgente.
++   entry .interpolator   la macro dietro `y"…"` come espressione
++   entry .extractor   la macro dietro `y"…"` come pattern
++   entry .yamlPath   la macro dietro `yp"…"`: decodifica il letterale durante la compilazione e segnala il carattere dell'errore

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 02244b09322e1ae61a266f9c63b31374
++ pergunta: qual tipo, anotado com o quê, em qual campo. Cada palavra restringe-a.
+
+@ 0 2 0 1c4f21a7bbd3b37e0e9a557fbe8bb3f9
++ [Ler anotações](../../soundness/modules/annotations.md#reading-annotations) traz todas as
++ formas da pergunta, e [tipos infixos](../../philosophy/infix-types.md) o seu vocabulário.

@@ -1,0 +1,437 @@
+jiku 2 language
+
+@ 0 5 0 1efbedd6b46ab01b1f7edf9a927f3563
++     _Parasite_ gibt nebenläufiger Arbeit die Gestalt gewöhnlicher Blöcke. Jede Aufgabe wird
++     in einem **überwachten Geltungsbereich** gestartet, dem sie gehört, und der
++     Geltungsbereich endet erst, wenn seine Aufgaben abgeschlossen sind: Eine Aufgabe kann den
++     Code, der sie gestartet hat, nicht überleben, ein Fehler in einer Aufgabe erreicht den
++     Code, der auf sie wartet, und der Abbruch eines Geltungsbereichs bricht alles darunter
++     ab. Die Struktur eines nebenläufigen Programms ist daher an seiner Verschachtelung
++     abzulesen.
+
+@ 0 11 0 0531e22a1a8f62b40ecb8fbbcabd992b
++     Zwei Entscheidungen werden durch den namentlichen Import eines Givens getroffen, und
++     `import soundness.*` trifft keine davon für Sie, da `import pkg.*` nie Givens importiert.
++     Das **Threading-Modell** ist ein `Threading` aus dem Objekt `threads`: `virtualThreads`
++     führt jede Aufgabe auf einem virtuellen JVM-Thread aus, `platformThreads` auf einem
++     Plattform-Thread, `adaptiveThreads` auf dem, den die JVM hat, `pooledThreads` auf
++     wiederverwendbaren Trägerthreads für feingranulare Auffächerung, und `javascriptThreads`
++     eager auf einem einzigen Strang für die Event-Loop. Die **Nachlassregelung**, aus dem
++     Paket `probates`, entscheidet über das Schicksal eines Kindes, das noch läuft, wenn der
++     Rumpf seiner Elternaufgabe endet: `awaitProbate` wartet darauf, `cancelProbate` bricht es
++     ab, und `panicProbate` löst eine Panic aus. Jedes Anhalten braucht außerdem eine
++     `Tactic[Async.Error]` im Geltungsbereich, die `strategies.throwUnsafely` oder ein
++     `safely`-Block liefert.
+
+@ 0 8 0 0d3e0010cfb10ff4010b474fc68553aa
++     **Abbruch** ist kooperativ. `task.cancel()` unterbricht eine Aufgabe dort, wo sie
++     *pausiert* — bei einem `snooze`, einem `await`, einem `attend` — und hält sie dort an,
++     wo sie *nachgibt*: bei einem `relent()`-Aufruf in einem Rumpf, der sonst nicht pausiert.
++     `sleep` ist die nicht unterbrechbare Pause, die ihre ganze Frist abwartet, was auch
++     geschieht; die abgebrochene Aufgabe hält dann bei ihrem nächsten `snooze` oder `relent()`
++     an. Nur eine Aufgabe, von deren Rumpf bekannt ist, dass er einen solchen Punkt erreicht,
++     hat überhaupt ein `cancel`: `async` liefert ein `Task[result] & Cancellable`, wenn sein
++     Rumpf ein `Relenting[result]` ist — einer, der mit `relent()`, `relent(value)` oder einem
++     `snooze` endet —, und sonst einen schlichten `Task[result]`.
+
+@ 0 3 0 0afb9509c9fa845a1cdbd4408c9d08b4
++       Wenn der Block endet, durch Rückkehr oder durch einen Wurf, entscheidet die `Probate`
++       im Geltungsbereich über jede direkt darunter gestartete Aufgabe, die noch läuft, und
++       jeder solche Daemon wird abgebrochen: Keine Aufgabe überdauert den Block.
+
+@ 0 4 0 13a304f11e77a44317e11dcdbd933d05
++       Es braucht ein `Threading` (namentlich aus `threads` importiert), eine `Probate` (aus
++       `probates`) und einen `Codepoint`, und sein Ergebnis ist ein `Tactic[Async.Error] ?=> result`,
++       daher muss dort, wo es aufgerufen wird, eine `Tactic[Async.Error]` im Geltungsbereich sein,
++       die `strategies.throwUnsafely` oder ein `safely`-Block liefert.
+
+@ 2 4 0 0b49344b271fdfcd0b3c97c6e5b533ee
++       Der Typ des Handles folgt dem des Rumpfs. Ein Rumpf, der ein `Relenting[result]` ist —
++       sein letzter Ausdruck ist `relent(value)`, `relent()` oder ein `snooze` —, liefert ein
++       `Task[result] & Cancellable`. Jeder andere Rumpf liefert einen `Task` mit dem eigenen Typ
++       des Rumpfs, ohne `cancel`. Die Wahl trifft die `Spawnable`-Instanz für den Typ des Rumpfs.
+
+@ 0 8 0 1c7ea6d7088fc59d1f489a6dfcb6cf95
++ entry .relent   ein Abbruchpunkt in einem Rumpf, der sonst nicht pausiert
++     `relent()` tut nichts, solange die Aufgabe normal läuft; wurde die Aufgabe abgebrochen,
++     wirft es dort eine `InterruptedException`, sodass der Rumpf anhält, ohne einen Wert zu
++     erzeugen, und das `await` des Handles `Async.Error(Cancelled)` auslöst. Arbeit, die nie
++     pausiert — eine lange Schleife über Daten —, bietet ihre Abbruchpunkte an, indem sie es
++     aufruft, typischerweise einmal pro Iteration; ein Rumpf, der weder nachgibt noch
++     pausiert, kann nicht abgebrochen werden und läuft bis zum Ende. Es braucht einen
++     `Worker` im Geltungsbereich, ist also nur in einem Aufgabenrumpf aufrufbar, und es zählt
++     auch für `Worker#relentlessness`.
+
+@ 2 3 0 1085ec1abcd2c7f71f70dc14491de5bf
++     Sein Ergebnis ist ein `Relenting[Unit]`, das auch ein `Unit` ist. `relent(value)` tut
++     dasselbe und liefert dann `value` als `Relenting`. Eine Aufgabe, deren Rumpf mit einem von
++     beiden endet, ist `Cancellable`.
+
+% 1 1 0 155e4c7382e7219c139d8c3b431876fc
+
+% 0 1 0 10a6454bce7daecd0360304f519f5116
+
+% 0 3 0 0ae91147ad5b55b41971697b3c4733fd
+
+@ 0 10 0 080ad268f9f729a71c4c06dff3a456ba
++ entry .snooze   pausiert für eine Dauer oder bis zu einem Zeitpunkt und wacht bei einem Abbruch sofort auf
++     Ein Abbruchpunkt: `snooze(2.0*Second)` pausiert zwei Sekunden und
++     `snooze(now() + 2.0*Second)` bis zwei Sekunden von jetzt an, und eine abgebrochene Aufgabe
++     wacht aus beidem sofort mit einer `InterruptedException` auf, die ihr `await`
++     `Async.Error(Cancelled)` auslösen lässt. Das Argument ist ein beliebiges `Schedulable` —
++     eine `quantitative`-Zeit, eine `aviation.Timespan` oder ein `aviation.Instant` —, und der
++     Typ einer Dauer oder eines Zeitpunkts sagt, was gemeint ist. Ein bloßer `Long` wird erst
++     akzeptiert, wenn eine Einheit namentlich gewählt ist
++     (`abstractables.millisecondsAbstractable` oder `epochMillisecondsAbstractable`); sind
++     sowohl eine Einheit für Dauern als auch die Lesart als Zeitpunkt im Geltungsbereich, wird
++     er als mehrdeutig zurückgewiesen. Es braucht einen `Monitor` im Geltungsbereich.
+
+@ 0 6 0 164028142fb3795108e4e378c45d8588
++ entry .sleep   pausiert für eine Dauer oder bis zu einem Zeitpunkt und wartet immer die ganze Frist ab
++     Kein Abbruchpunkt: Ein frühes Aufwachen — ein unechtes oder die Unterbrechung, die ein
++     Abbruch zustellt — parkt erneut für die verbleibende Zeit und verbraucht die
++     Unterbrechung, damit das nächste Parken nicht durch sie abgekürzt wird. Der abgebrochene
++     Zustand der Aufgabe bleibt bestehen, sodass sie dennoch bei ihrem nächsten `snooze` oder
++     `relent()` anhält. Das Argument ist ein beliebiges `Schedulable`, wie bei `snooze`, und
++     es braucht einen `Monitor` im Geltungsbereich.
+
+% 1 1 0 039c9989a016fb8415faf7cac209c85f
+
+% 2 1 0 12d843992f6abd4b1afd843863a49eee
+
+@ 0 6 0 0b9a7f58ec5be3b50c2b13193b06cc16
++ entry .concurrent   erzwingt jede Zelle einer `Chain` in einer eigenen Aufgabe, damit eine blockierende Quelle den Verbraucher nicht blockiert
++     Eine Erweiterung auf `Chain[result]`: `stream.concurrent` ist eine Kette mit denselben
++     Elementen, bei der die Frage „Gibt es eine nächste Zelle?“ in einer Aufgabe gestellt und
++     erwartet wird, sodass das Erzwingen einer Zelle, die auf einer lebenden Quelle blockiert,
++     auf einem eigenen Strang geschieht. Der Rest der Kette wird ebenso umhüllt, lazy. Es
++     braucht einen `Monitor` und eine `Probate.Shared` und löst `Async.Error` aus, wenn die
++     erzwingende Aufgabe abgebrochen wird.
+
+@ 0 7 0 09307368ca01a1011423ccc350f8980b
++       `retry(body)` führt den Rumpf aus, dem zwei Operationen geliehen werden: `persevere()`
++       bittet um einen weiteren Versuch nach der Verzögerung, die die `Tenacity` vorschreibt,
++       und `surrender()` gibt sofort auf. Die Rückgabe eines Werts setzt sich durch. Der
++       Zeitplan — wie lange vor jedem Versuch gewartet wird und wann aufgehört wird — ist ein
++       `Tenacity`-Given, namentlich aus `retryTenacities` importiert oder mit
++       `Tenacity.exponential` oder `Tenacity.fixed` und `limit` gebaut; gehen die Versuche aus,
++       wird `Tenacity.Error` ausgelöst, der nennt, wie viele unternommen wurden. Es braucht
++       einen `Monitor`, da die Verzögerung ein `snooze` ist, und so gibt eine abgebrochene
++       Aufgabe bei ihrer nächsten Verzögerung auf.
+
+@ 0 6 0 0b100c33d6c731430373ecdb2dabc720
++ entry .intercept   registriert eine Aktion für ein Ereignis auf seinem Ziel: `Vm.intercept[Shutdown](…)`
++     Eine Erweiterung auf jedem Wert mit einem Given `event is Interceptable onto target`: Die
++     Aktion läuft jedes Mal, wenn das Ereignis eintritt, mit dem Ereignis als Kontextwert, bis
++     der zurückgegebene `Hook` abgebrochen wird. Die Ziele und Ereignisse, die parasite
++     bereitstellt, sind `Vm.intercept[Shutdown]`, `Vm.intercept[Fault]`,
++     `Vm.intercept[GarbageCollection]` (in `parasite.jvm`) und `value.intercept[Destruction]`
++     für jede Referenz.
+
+@ 0 9 0 162d1d79380239811239be9ebf9752e8
++ entry .Cancellable   ein Handle, über das Arbeit abgebrochen werden kann: `task.cancel()`
++     Ein `Task` ist nur dann eines, wenn sein Rumpf ein `Relenting` war, sodass
++     `async(relent(6*7))` ein `Task[Int] & Cancellable` ist und `async(6*7)` ein `Task[Int]`,
++     auf dem `cancel` nicht kompiliert. `map`, `bind`, `sequence`, `Promise#task` und
++     `Task.sleep` liefern abbrechbare Aufgaben, da jedes an einem Abbruchpunkt wartet.
++   entry #cancel   bricht die Aufgabe ab: unterbricht sie, wo sie pausiert, hält sie an, wo sie nachgibt
++       Eine beendete Aufgabe bleibt unberührt. Der Aufruf wartet, bis der Strang der Aufgabe endet,
++       sodass bei der Rückkehr nichts vom Rumpf mehr läuft; ihr `await` löst dann
++       `Async.Error(Cancelled)` aus.
+
+@ 0 6 0 1acd458adefabc931fa52b0759f4eadd
++ entry .Relenting   ein Wert, der einen Abbruchpunkt passiert hat
++     Ein opaker Typ, `Relenting[+result] <: result`. Nichts außerhalb von `parasite` kann
++     einen aus einem schlichten Wert erzeugen: Seine Quellen sind `relent()` und `snooze`, die
++     ein `Relenting[Unit]` liefern, und `relent(value)`, das ein `Relenting` seines Arguments
++     liefert. Ein Aufgabenrumpf dieses Typs erzeugt eine `Cancellable`-Aufgabe, sodass der, der
++     eine Aufgabe abbrechen will, entscheiden muss, wo ihr Rumpf anhalten würde.
+
+@ 0 4 0 168c0e02ade969250f3d0c52ebd4223f
++     Er beweist wenig: Ein Rumpf, der eine Stunde lang eine Schleife durchläuft und dann einmal
++     nachgibt, ist ein `Relenting`. Ein lang laufender Rumpf braucht weiterhin ein `relent()`
++     in seiner Schleife. Ein `Relenting[result]` ist ein `result`, sodass `snooze` und
++     `relent()` überall verwendbar bleiben, wo ein `Unit` verlangt wird.
+
+@ 0 4 0 1001253e12c478ba1bb6a5be3ca9e584
++ entry .Spawnable   bestimmt den Typ eines Aufgaben-Handles aus dem seines Rumpfs: `body is Spawnable`
++     `async`, `task` und `transfer` nehmen eines für den Typ ihres Rumpfs. Für ein
++     `Relenting[result]` hat es `Result = result` und `Mark = Cancellable`; für jeden anderen
++     Typ hat es `Result` als diesen Typ und `Mark = Any`. Das Handle ist ein
+
+% 0 1 0 1d627bc247e069ea059891663c606ba6
+
+@ 0 27 0 146d5afb3931c90d01c0f2b18b314378
++   entry #promise   das Promise, das mit dem Ergebnis des Geltungsbereichs erfüllt wird, wenn er endet
++   entry #name   der Name des Geltungsbereichs, falls er einen hat: der Name eines `task` oder der des Supervisors für eine Wurzel
++   entry #chain   die Codepoints, an denen dieser Geltungsbereich und jeder seiner Vorfahren gestartet wurden, der innerste zuerst
++       Leer für einen `Root`; die Kette eines Workers ist sein eigener `Codepoint`, gefolgt von
++       der seiner Elternaufgabe.
++   entry #stack   der volle Pfad des Geltungsbereichs durch seine Vorfahren, als Text
++       Eine Wurzel wird als `virtual:` gerendert (der Name ihres Supervisors); ein Worker als
++       `virtual://parent-name@file:line//child-name@file:line`, wobei der Name jeder Aufgabe
++       (oder nur ihr Codepoint, wenn sie unbenannt ist) mit `//` verbunden wird. Seine
++       Berechnung durchläuft die ganze Elternkette, und die Standard-Supervisoren werten ihn
++       nur aus, wenn ein Threadname gewünscht ist.
++   entry #daemon   ob dieser Geltungsbereich Fire-and-Forget ist: `true` für einen `Daemon` und für einen `Root`
++       Die Richtlinie einer Nachlassregelung für das Schicksal der Kinder gilt für die Kinder,
++       für die dies `false` ist; ein Daemon-Kind wird immer abgebrochen, wenn seine
++       Elternaufgabe endet.
++   entry #attend   wartet, bis der Geltungsbereich geendet hat, ohne Ergebnis und ohne Fehler
++       Parkt den aufrufenden Strang auf `#promise`, unter dem `Monitor` im Geltungsbereich, und
++       kehrt zurück, ob der Geltungsbereich geendet hat, gescheitert ist oder abgebrochen wurde.
++       Es wirft `InterruptedException`, wenn die aufrufende Aufgabe währenddessen abgebrochen
++       wird.
++   entry #ready   ob der Geltungsbereich geendet hat, gescheitert ist oder abgebrochen wurde
++   entry #cancel   bricht den Geltungsbereich und alles darunter ab
++       Für einen `Worker` unterbricht dies seinen Strang dort, wo er pausiert, markiert ihn als
++       abgebrochen, sodass sein nächstes `relent()` ihn anhält, und wartet, bis der Strang
++       endet; für einen `Root` tut es nichts.
++   entry #supervisor   der `Supervisor`, auf dessen Strängen die Aufgaben dieses Geltungsbereichs laufen
++       Von der Wurzel geerbt: Jede Aufgabe eines `supervise`-Blocks läuft auf dem Supervisor,
++       den sein `Threading` gewählt hat. Als `Supervisor^{this}` typisiert, da ein Supervisor
++       eine Capability ist, die der Monitor behält.
++   entry #snooze   pausiert den aufrufenden Strang für eine Dauer, in einem beliebigen `Abstractable across Durations`-Typ
++       Die Methode hinter dem `snooze` auf Paketebene; ein `Worker` überschreibt sie, um sofort
++       `InterruptedException` zu werfen, wenn die Aufgabe abgebrochen ist, vor oder nach der
++       Pause.
+
+@ 0 33 0 0264e6504e9064ec0cb98547d3aabfd1
++   entry #promise   das Promise, das mit dem Ergebnis des Rumpfs erfüllt wird, wenn der Worker endet
++   entry #chain   die Startstelle dieses Workers, gefolgt von den Codepoints seiner Vorfahren
++   entry #evaluate   der Rumpf, einmal auf dem Strang des Workers mit dem Worker als Argument ausgeführt
++   entry #supervisor   der Supervisor der Elternaufgabe, als `Supervisor^{this}` typisiert
++   entry #apply   das Ergebnis oder `Unset`, wenn der Worker nicht geendet hat
++       `worker()` liest `#promise`, ohne zu warten.
++   entry #relentlessness   seit dem Start des Workers vergangene Millisekunden, geteilt durch die Anzahl der `relent()`-Aufrufe
++       Ein grobes Maß dafür, wie oft ein Rumpf einen Abbruchpunkt anbietet: Ein lang laufender
++       Rumpf mit hoher Unnachgiebigkeit ist einer, der sich nicht zügig abbrechen lässt.
++   entry #delegate   wendet eine Richtlinie auf jedes lebende Nicht-Daemon-Kind an und bricht die Daemon-Kinder ab
++       `worker.delegate(child => …)` ist der Weg, auf dem ein `Probate#cleanup` die Kinder
++       erreicht, die eine beendete Elternaufgabe laufend zurückgelassen hat: Jedes Daemon-Kind
++       wird abgebrochen, und das Lambda entscheidet über das Schicksal jedes anderen
++       (`probates.awaitProbate` wartet darauf, `probates.cancelProbate` bricht es ab).
++   entry #stack   der Pfad des Workers durch seine Eltern, als `supervisor://name@site//name@site`
++   entry #relent   ein Abbruchpunkt: kehrt sofort zurück oder wirft `InterruptedException`, wenn der Worker abgebrochen ist
++       Zählt für `#relentlessness`; löst eine Panic aus, wenn es aufgerufen wird, nachdem der
++       Worker geendet hat oder gescheitert ist, da dann kein Rumpf mehr laufen sollte.
++   entry #snooze   pausiert für eine Dauer und wirft davor oder danach `InterruptedException`, wenn der Worker abgebrochen ist
++   entry #map   eine Aufgabe, die eine Funktion auf das Ergebnis dieses Workers anwendet
++       `worker.map(f)` ist `async(f(worker.join()))`: eine neue Aufgabe, ein Kind des Monitors
++       im Geltungsbereich, die auf diese wartet und ihr Ergebnis transformiert. Die Funktion
++       darf nur einfangen, was ein Aufgabenrumpf darf. Braucht einen `Monitor` und eine
++       `Probate.Shared`.
++   entry #bind   eine Aufgabe, die eine aufgabenerzeugende Funktion auf das Ergebnis dieses Workers anwendet und auf sie wartet
++       `worker.bind(f)` ist `async(f(worker.join()).join())`, das monadische Bind über Aufgaben;
++       `Task.monad` ist die daraus gebaute `mercator.Monad[Task]`.
++   entry #cancel   bricht den Worker ab: unterbricht seinen Strang, markiert ihn als abgebrochen und wartet, bis der Strang endet
++       Ein Worker, der bereits geendet hat oder gescheitert ist, bleibt unberührt, und das
++       Abbrechen eines abgebrochenen Workers wartet einfach auf ihn. Die Wirkungen des Abbruchs
++       treten genau einmal ein, und erst nachdem der abgebrochene Zustand sichtbar ist, sodass
++       ein Wartender, den der Abbruch weckt, nie einen veralteten Zustand sieht. Ein Worker, der
++       abgebrochen wird, bevor sein Rumpf begonnen hat, führt ihn nie aus.
++   entry #result   das Ergebnis, wenn der Worker geendet hat, ohne zu warten
++       Löst `Async.Error(Incomplete)` aus, wenn der Rumpf nicht fertig ist,
++       `Async.Error(Cancelled)`, wenn er abgebrochen wurde, und wirft die ursprüngliche Ausnahme
++       erneut, wenn er gescheitert ist. Braucht eine `Tactic[Async.Error]`.
++   entry #join   das rohe, untypisierte Warten: wartet auf den Worker und gibt sein Ergebnis zurück, wobei ein Scheitern unverändert erneut geworfen wird
++       `join()` wartet unbegrenzt; `join(duration)` löst `Async.Error(Timeout)` aus, wenn die
++       Frist zuerst abläuft. Die Ausnahme eines gescheiterten Rumpfs wird so erneut geworfen, wie
++       sie war, daher ist der statische Fehler nur `Async.Error`; das typisierte Warten ist
++       `Task#await`, das über `#deliver` geht. Braucht einen `Monitor` und eine
+
+@ 0 7 0 068ff565f41103e701f7decde1dbac51
++ entry .VirtualSupervisor   führt jede Aufgabe auf einem virtuellen Thread (JVM) oder einem Plattform-Thread (Native) aus
++     Auf der JVM ist `fork` `Thread.ofVirtual().start(…)`: ein virtueller Thread von Loom,
++     billig genug, um in großer Zahl gestartet zu werden, der Java 21 braucht und auf einer
++     älteren JVM zur Laufzeit mit `UnsupportedOperationException` scheitert. Unter Scala
++     Native, wo es kein Loom gibt, existiert das Objekt unter demselben Namen und forkt einen
++     Plattform-Thread, sodass für `threads.virtualThreads` geschriebener Code
++     quelltextkompatibel ist: Die Anforderung lautet auf billige Nebenläufigkeit und wird mit
++     der billigsten verfügbaren erfüllt. Heißt `virtual`.
+
+@ 0 7 0 16c6af7c4ae9d13e0463387a3a423bb9
++   entry #active   die Anzahl der Träger, die gerade eine Aufgabe ausführen
++       Ein ruhender Pool hat keinen; einer, der nicht in diesen Zustand zurückkehrt, hat eine
++       Aufgabe, die nie geendet hat.
++   entry #idling   die Anzahl der Träger, die geparkt auf eine Aufgabe warten
++   entry #fork   übergibt den Block an einen untätigen Träger oder startet einen neuen
++   entry #strand   der Strang des aufrufenden Trägers, wenn der Aufrufer ein Träger ist, sonst der des aktuellen Threads
++   entry #park   wartet kurz aktiv und parkt dann den aufrufenden Träger, unter Beachtung einer Erlaubnis, die ein früheres Unpark hinterlassen hat
+
+@ 0 1 0 1afea9cf6587ce0e1b569a83035afb87
++ entry .Task   das Handle auf eine gestartete Berechnung, auf deren Ergebnis gewartet wird
+
+@ 0 7 0 1007a0aa9615455b161b23c0a1b8e161
++       Ein `Task[result]` ist das, was `async` und `task` zurückgeben: ein `Worker` unter dem
++       Monitor im Geltungsbereich, der seinen Rumpf auf einem Strang des Supervisors ausführt. Sein
++       Typ-Member `Error` trägt die Union der Fehler, die der Rumpf auslösen kann, verfeinert durch
++       den Alias `emits`; so ist `async(abort(CueError(1)))` ein
++       `Task[Nothing] emits (CueError | Async.Error)`, und `await` liefert einen ausgelösten Fehler
++       über die `Tactic[Error | Async.Error]` des Aufrufers, noch immer typisiert. `Async.Error`
++       ist immer möglich (ein Abbruch, ein Timeout), daher wird es an der Stelle des `await`
++       hinzugefügt.
+
+@ 0 5 0 048bb74cc9f034ba014b6f0b492fc1d1
++       Aufgaben lassen sich zusammensetzen: `map` und `bind` leiten eine Aufgabe aus einer anderen
++       ab, `sequence` einer `List[Task[result]]` ist eine Aufgabe mit allen ihren Ergebnissen in
++       Reihenfolge, `race()` einer Collection ist das erste Ergebnis, wobei der Rest abgebrochen
++       wird, und `Task.monad` macht `Task` zu einer `mercator.Monad`. Ein Aufgaben-Handle ist eine
++       geteilte Capability, die ihren Monitor einfängt, daher kann es den `supervise`-Block, in dem
++       es gestartet wurde, nicht verlassen.
+
+@ 0 17 0 1472d40ffc85c1170295a74fc9592501
++         Ein reiner Wert, der die exklusive Ressource umhüllt, die der startende Code verbraucht
++         hat, empfangen als erster Kontextparameter des Rumpfes: `producer.transfer: (producer,
++         _, _) ?=> producer().put(…)`. Er wird nur von `transfer` konstruiert.
++     entry #apply   die Ressource, bei jedem Zugriff als frische exklusive Referenz
++   entry .monad   die `mercator.Monad[Task]`, sodass sich Aufgaben mit den generischen monadischen Kombinatoren zusammensetzen lassen
++       Braucht beim Auflösen einen `Monitor` und eine `Probate.Shared` im Geltungsbereich: `point`
++       ist `async`, `bind` ist `Task#bind` und `apply` (map) ist `Task#map`. Die erzeugten Aufgaben
++       werden im selben Monitor-Geltungsbereich gebunden und erwartet.
++   entry .sleep   eine Aufgabe, die nach einer Dauer oder zu einem Zeitpunkt abschließt: das monadische `snooze`
++       `Task.sleep(0.5*Second)` ist `async(snooze(time))`, zum Zusammensetzen mit `bind`/`map`,
++       ohne den aufrufenden Strang anzuhalten; jedes `Schedulable` wird akzeptiert. Braucht einen
++       `Monitor`, eine `Probate.Shared` und einen `Codepoint`.
++   entry .sequence   eine Aufgabe mit jedem Ergebnis einer `List[Task[result]]`, in Listenreihenfolge
++       Eine Erweiterung auf `List[Task[result]]`: `tasks.sequence` ist eine Aufgabe, die
++       nacheinander auf jede wartet und eine `List[result]` in derselben Reihenfolge liefert; die
++       Reihenfolge der Ergebnisse sagt also nichts über die Reihenfolge des Abschlusses aus, denn
++       die Aufgaben laufen bereits parallel. Ein abgebrochenes oder gescheitertes Element löst beim
++       `await` der Sequenz aus. Braucht einen `Monitor` und eine `Probate.Shared`.
+
+@ 0 6 0 03ab4e1f25e2ec2b1fa7c97460e87a98
++   entry .race   das erste Ergebnis einer Collection von Aufgaben, wobei die anderen abgebrochen werden
++       Eine Erweiterung auf eine `List`, eine `Sequence`, eine `Chain` oder ein `Set` von Aufgaben
++       und auf ein `Iterable[Task[result]]`: `tasks.race()` wartet auf ein Promise, dem jede
++       Aufgabe ihr Ergebnis anbietet, gibt das erste angebotene zurück und bricht in einem
++       `finally` jede Aufgabe ab, da die anderen Ergebnisse nicht gebraucht wurden. Eine bereits
++       abgeschlossene Aufgabe gewinnt sofort. Braucht einen `Monitor`, eine `Probate.Shared` und
++       eine `Tactic[Async.Error]`.
+
+@ 0 10 0 1ca34c6d69b82b881a9df3e482174109
++   entry #Error   die Fehler, die der Rumpf auslösen kann, geliefert bei `await`; im weitesten Fall `Hazard`
++   entry #ready   ob die Aufgabe abgeschlossen, gescheitert oder abgebrochen ist
++   entry #attend   wartet, bis die Aufgabe zur Ruhe kommt, ohne Ergebnis und ohne Fehler
++   entry #await   wartet auf das Ergebnis und liefert einen ausgelösten Fehler über die Taktik des Aufrufers
++       `task.await()` wartet unbegrenzt; `task.await(duration)` löst `Async.Error(Timeout)` aus,
++       wenn die Aufgabe beim Ablauf der Frist nicht zur Ruhe gekommen ist, und gibt sie an diesem
++       Punkt auf, ohne sie abzubrechen. Beide brauchen einen `Monitor` und eine
++       `Tactic[Error | Async.Error]`: Ein vom Rumpf ausgelöster Fehler kommt als `Error` des
++       Rumpfes typisiert an und ein Abbruch als `Async.Error(Cancelled)`. Auf eine Aufgabe kann
++       beliebig oft gewartet werden; spätere Wartevorgänge geben den gelieferten Wert direkt
++       zurück.
+
+@ 0 30 0 0b7c712e748cf5410af2379abada6286
++   entry .State   die drei Zustände eines Promise: unvollständig mit seinen Wartenden, vollständig mit einem Wert, oder abgebrochen
++       `Incomplete(waiting)` enthält die Stränge, die auf dem Promise geparkt sind;
++       `Complete(value)` und `Cancelled` sind Endzustände.
++   entry #cancelled   ob das Promise abgebrochen wurde
++   entry #apply   der Wert, oder `Unset`, wenn das Promise nicht vollständig ist, ohne zu warten
++   entry #ready   ob das Promise erledigt ist, durch einen Wert oder durch Abbruch
++   entry #complete   ob das Promise einen Wert enthält
++   entry #task   der Abschluss des Promise als `Task`: das monadische `await`
++       `promise.task` ist `async(promise.await())`, zum Zusammensetzen mit `bind`/`map`, ohne den
++       aufrufenden Strang anzuhalten. Braucht einen `Monitor`, eine `Probate.Shared` und einen
++       `Codepoint`.
++   entry #fulfill   erledigt das Promise mit einem Wert und löst `Async.Error` aus, wenn es bereits erledigt ist
++       Löst über die `Tactic[Async.Error]` im Geltungsbereich `Async.Error(AlreadyComplete)` aus,
++       wenn es einen Wert enthält, und `Async.Error(Cancelled)`, wenn es abgebrochen wurde; sonst
++       setzt es den Wert ein und weckt jeden Wartenden. Das By-Name-Argument wird genau einmal
++       ausgewertet.
++   entry #offer   erledigt das Promise mit einem Wert, wenn es noch unvollständig ist, und tut sonst nichts
++       Die nachsichtige Form von `#fulfill`: Das erste von vielen gleichzeitigen Angeboten gewinnt,
++       der Rest wird ignoriert, ein abgebrochenes Promise bleibt abgebrochen, und es wird kein
++       Fehler ausgelöst. `race` verwendet es für die Aufgaben, die verlieren.
++   entry #await   wartet auf den Wert und löst bei einem Abbruch oder Timeout `Async.Error` aus
++       `promise.await()` parkt den aufrufenden Strang, bis das Promise erledigt ist, und gibt dann
++       den Wert zurück oder löst `Async.Error(Cancelled)` aus; `promise.await(duration)` löst
++       zusätzlich `Async.Error(Timeout)` aus, wenn zuerst die Frist abläuft. Ein erledigtes Promise
++       kehrt sofort zurück. Braucht einen `Monitor` und eine `Tactic[Async.Error]` und wirft
++       `InterruptedException`, wenn die aufrufende Aufgabe während des Wartens abgebrochen wird,
++       sodass eine Aufgabe, die auf ein Promise wartet, abbrechbar ist.
++   entry #attend   wartet, bis das Promise erledigt ist, durch Wert oder Abbruch, ohne Fehler
++       `promise.attend()` kehrt zurück, sobald das Promise auf die eine oder andere Weise erledigt
++       ist; `promise.attend(duration)` kehrt stillschweigend zurück, wenn die Frist abläuft, sodass
++       der Aufrufer `#ready` prüft. Braucht einen `Monitor`.
++   entry #cancel   erledigt das Promise ohne Wert und weckt jeden Wartenden mit `Async.Error(Cancelled)`
++       Ein Promise, das bereits einen Wert enthält, behält ihn; zweimaliges Abbrechen schadet nicht.
+
+@ 0 8 0 0e275c553b918a220e6b491a2b1e88c6
++   entry .Rules   was ein Aufgabenname sein darf: ein Buchstabe, dann Buchstaben, Ziffern, `-` und `_`
++       `MustMatch["[A-Za-z][A-Za-z0-9_-]*"]`: kein Trennzeichen, auf das sich der zusammengesetzte
++       `Monitor#stack` stützt (`:`, `/`, `@`, `.`), kein Leerraum und nicht leer, sodass ein Name
++       niemals den Stack oder einen daraus abgeleiteten Thread-Namen verderben kann.
++       `Name[Async](t"bad/name")` löst `Name.Error` aus, _the name bad/name is not valid because
++       it must match [A-Za-z][A-Za-z0-9_-]*_, und `n"bad/name"` ist ein Kompilierfehler.
++   entry .nominative   das Given, das `Name[Async]` an `.Rules` bindet; für `n"…"` namentlich importieren
++   entry .Error   ausgelöst, wenn ein Warten nicht mit einem Wert endet: abgebrochen, unvollständig, bereits vollständig, Zeit abgelaufen
+
+@ 0 5 0 0214f7345ca0d9c71888ef20ae7251f4
++         Ausgelöst über die `Tactic[Async.Error]`, die jedes `await`, `fulfill` und `supervise`
++         braucht. Sein `#reason` sagt, welcher Fall vorliegt: `Cancelled` beim Warten auf eine
++         abgebrochene Aufgabe oder ein abgebrochenes Promise oder beim Erfüllen eines abgebrochenen
++         Promise; `Incomplete` bei `Worker#result`, bevor der Rumpf beendet war; `AlreadyComplete`
++         beim zweimaligen Erfüllen eines Promise; und `Timeout` bei `await(duration)`, wenn die
++         Frist abgelaufen ist.
+
+@ 0 4 0 078af0652588943d0a082e1ab7ed9c9d
++       Welche zu wählen ist, ergibt sich aus dem, was die Kinder tun: Arbeit, die Zustand
++       verändert, will `awaitProbate`, damit jedes Kind bis zu seinem Ende läuft; reine Arbeit
++       kann `cancelProbate` nehmen; und Code, dessen Design vorsieht, auf jede gestartete Aufgabe
++       zu warten, will `panicProbate`, damit ein vergessenes `await` ein Fehler ist und kein
++       stilles Warten.
+
+@ 0 9 0 102e2ee3ea51184f117b676c012b4e95
++   entry #cleanup   das Schicksal eines unbeendeten Kindes, wenn seine Elternaufgabe abschließt
++       Aufgerufen auf dem eigenen Strang des abschließenden Workers, bevor sein Promise erledigt
++       ist, mit dem Worker, dessen Kinder aufzuräumen sind; `worker.delegate(child => …)` besucht
++       jedes lebende Kind, das kein Daemon ist, während die Daemons bedingungslos abgebrochen
++       werden.
++   entry #trap   das Schicksal eines Fehlers, der einem Fire-and-Forget-Worker entkommen ist; standardmäßig `Remedy.Escalate(error)`
++       Aufgerufen, bevor das Promise des Workers erledigt ist. `Accept` verbraucht den Fehler,
++       `Reject` lässt das Original nach außen weiterlaufen, und `Escalate(other)` lässt einen
++       Ersatz weiterlaufen; am Ende der Kette wird ein nicht angenommener Fehler auf dem Strang des
++       Workers erneut geworfen und erreicht den Handler für nicht abgefangene Ausnahmen.
+
+@ 0 5 0 0b0f0a32465ca74502bedab20c42dbbb
++   entry .Shared   eine `Probate`, die nur `Durable`-Capabilities einfängt
++       `Probate^{caps.any.only[anticipation.Durable]}`: Was ein `Worker` behält, muss geteilt
++       sein, da ein Worker ein geteilter `Monitor` ist, daher nimmt jede Signatur
++       `(using Monitor^, Shared)` eine Nachlassregelung dieses Typs. Die reinen
++       Nachlassregelungen von `probates` sind trivial konform; eine Nachlassregelung, die eine
++       exklusive Ressource oder eine `Tactic` umschließt, kann keiner Aufgabe übergeben werden.
+
+@ 0 6 0 17d61049fa55a2cd0222452f14fc2f32
++ entry .Fulfillment   der Lebenszyklus eines Workers: initialisierend, aktiv, abgeschlossen, geliefert, gescheitert oder abgebrochen
++     `Initializing`, bevor der Strang den Rumpf gestartet hat; `Active(startTime)`, während er
++     läuft; `Completed(duration, value)`, sobald er ein Ergebnis hat, auf das noch niemand
++     gewartet hat; `Delivered(duration, value)` nach dem ersten Warten, sodass spätere
++     Wartevorgänge den Übergang überspringen; `Failed(error)` mit dem Throwable, das der Rumpf
++     ausgelöst oder geworfen hat; und `Cancelled`. Die Dauern sind Millisekunden. Worker halten
++     ihren Zustand in einem dieser Fälle; anderweitig wird er nicht offengelegt.
+
+@ 0 1 0 1c18df8061d9242d19f99721d942dba4
++ entry .Hook   eine registrierte Interception, die zum Beenden abgebrochen wird
+
+@ 0 4 0 1a2da63c880ca68f1ce931052b2523c4
++       Eine Nachlassregelung entscheidet, was eine Elternaufgabe mit einem Kind tut, das noch
++       läuft, wenn der Rumpf der Elternaufgabe abschließt, und für jedes `async`, `task` und
++       `daemon` muss eine im Geltungsbereich sein; `import soundness.*` bringt keine mit. Ein
++       Daemon-Kind wird unter jeder Richtlinie abgebrochen; die Richtlinien unterscheiden sich bei
++       gewöhnlichen Kindern.
+
+@ 0 4 0 1e2e48f44c22ce630f74713d287fe8c9
++       Arbeit, die Zustand verändert, will `awaitProbate`, damit jedes Kind bis zu seinem Ende
++       läuft; reine Arbeit kann `cancelProbate` nehmen und anhalten, wo immer sie gerade ist; und
++       Code, dessen Design vorsieht, auf jede gestartete Aufgabe zu warten, will `panicProbate`,
++       damit ein vergessenes `await` ein Fehler ist und kein stilles Warten.
+
+@ 0 7 0 0737c0aa15cd427a062a997935b06cfc
++   entry .awaitProbate   die Elternaufgabe wartet vor dem Abschluss auf jedes unbeendete Kind
++       Auf das Kind wird auf dem eigenen Strang des abschließenden Workers gewartet; das `await`
++       der Elternaufgabe kehrt erst zurück, wenn jedes Kind zur Ruhe gekommen ist.
++   entry .cancelProbate   die Elternaufgabe bricht jedes unbeendete Kind ab
++       Das Kind wird unterbrochen, wo es pausiert, und hält an, wo es nachgibt; das Ergebnis der
++       Elternaufgabe bleibt unberührt.
++   entry .panicProbate   ein unbeendetes Kind ist eine Panic: _asynchronous child task did not complete_

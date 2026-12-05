@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1acbae2fd7b559a105d3c833d5c35a82
++ repository, honouring a `GITHUB_TOKEN` environment variable if one is set. They are consulted
+
+@ 0 1 0 15c3bb9505ab2b8317175180849f1041
++ row  `Burdock-Require`  each externalised dependency as `<sha256>:<url>`, in classpath order
+
+@ 0 1 0 0c968087f4ca345e131ff6c54e13ebe8
++ stripped, and each externalised requirement. It draws a progress bar while it resolves, only on

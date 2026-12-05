@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 1 0 02868fd0b5bef5f40bd0bba1caf6f4b7
++       backend: `WasmInvoke`, the `Wasm` marshalling form with its codecs, and `Wasm.Handle`,
+
+@ 0 1 0 130a3a3ffb26d1800a8e5bc09097d196
++       marshalling the value across the boundary is the backend's work, through `ForeignLibrary`
+
+@ 0 1 0 0ce4ef15b19811171100acf611c1b65d
++       value are outside the marshalling vocabulary: a struct's *fields* navigate and type, but
+
+@ 0 1 0 1674b54c76553348096832ed5ea5c0bc
++       Also what `unsigned int`, `int32_t`, `uint32_t` and every `enum` canonicalise to.
+
+@ 0 1 0 07f97ffafb744ffd037b79c8aa102eee
++         `CHeader.Parser.parse(source)` tokenises the header (skipping comments and
+
+@ 0 1 0 16a11d30a7fc199c1a52bdd192614e63
++   entry .apply   `ForeignBuffer(size)`: an uninitialised block; `ForeignBuffer(data)`: a block holding a copy of the bytes
+
+@ 0 1 0 0a3203bf16a2f7f70e4d1192c21eb197
++   entry .layout   the Panama `MemoryLayout` of a C type, as `CHeader.Dialect` canonicalises it
+
+@ 0 1 0 14399a38dbe3583d1eab6426acbedc8b
++       A `Js` wraps a value marshalled to the carrier type it crosses a JavaScript call as — a
+
+@ 0 1 0 1f0024672373aa300505d977a65233a3
++       `S16`, `S32`, `U8`, `U16`, `U32` — which canonicalise onto `Byte`, `Short` and `Int`.
+
+@ 0 1 0 0345809a27ba6894066770cebbe78117
++       This backend materialises nullary calls, `receiver.method()`; marshalling arguments
+
+@ 0 1 0 08868240e526e3cf11aae7fa40bcbb21
++       A `Wasm` wraps a value marshalled to the carrier type it crosses a WIT function as: a
+
+@ 0 1 0 14d9ffd1975b6a1d1620305e0975acab
++       outranks adaptation, so `Text` never makes two `String`-flavoured overloads ambiguous),
+
+@ 0 1 0 179d2cabf38311db1753dd800495ca5a
++       initialisers — reads its `kotlin.Metadata` annotation with kotlin-metadata-jvm, and
+
+@ 0 1 0 1c39d3b7a86eda610adae80225b1b758
++         members carry mangled names containing `-`, which is how the facade recognises and
+
+@ 0 1 0 0e5e4695538d2d26138246f49320e993
++         (`T... args`) or carries a `#default` value; the value itself is behaviour rather than
+
+@ 0 1 0 15451590e091bb781d9a63ce23721513
++     entry #typed   the argument's type, canonicalised as the dialect canonicalises it
+
+@ 0 2 0 13a6e66f99c64ea61f6e5e687623ae40
++         scopes. Every other extended attribute is recognised structure and dropped. Types are
++         canonicalised exactly as `WebIdlDialect` canonicalises them — numerics to
+
+@ 0 1 0 04ead712b16f365b18d0401b0692fc2e
++   entry #Grammar   `WitDialect`, the grammar which projects declarations onto the marshalling vocabulary
+
+@ 0 1 0 1e05ff122415dfad1e675c7a84eee591
++ entry .WitDialect   the WIT grammar for foreign navigation: declarations projected onto the marshalling vocabulary, and worlds

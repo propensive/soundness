@@ -101,7 +101,7 @@ entry .Introspect   captures the tree of an expression, or a symbol, as a value,
   refer hyperbole.semantics
   entry .syntax   the typed tree of an expression, as a `Tasty.Tree`, with or without its inlining
       `Introspect.syntax(inlining)(expression)` is a transparent inline macro: the expression
-      is typed, and its tree is serialised into a `Tasty.Tree` whose nodes carry the tag, the
+      is typed, and its tree is serialized into a `Tasty.Tree` whose nodes carry the tag, the
       node's kind (`Apply`, `Ident`, `Literal`, …), its type, the source it came from and its
       children. With `inlining = true` (the default is `false`) the tree is the one after
       inline expansion, so the bodies of inline methods and macros appear in it; with `false`
@@ -144,7 +144,7 @@ entry .semantics   the `Tasty.Symbol` of a `quotes.reflect.Symbol`, inside a mac
     counterpart of `Introspect.semantics`, reducing a reflection symbol to a value with its
     flags, properties and details, which a macro may inspect, compare or render.
 
-entry .TastyPalette   the colours TASTy trees and symbols are rendered with
+entry .TastyPalette   the colors TASTy trees and symbols are rendered with
     A `Palette` in sRGB with, beyond the `background` and `foreground` every palette has:
     `typeDefinition` and `termDefinition` for nodes which define a type or a term,
     `typeReference` and `termReference` for nodes which refer to one, `flagOn`/`flagOff` and
@@ -174,7 +174,7 @@ entry .TastyPalette   the colours TASTy trees and symbols are rendered with
 entry .tastySymbolTeletypeable   renders a `Tasty.Symbol` as a two-column table of its properties
     The `Teletypeable` given for `Tasty.Symbol`, needing a `TastyPalette`. The table has a
     row for the name (prefix dimmed, name bold), a row of flags with the set ones highlighted
-    on the palette's `flagOn` colour, a row of properties with the set ones on
+    on the palette's `flagOn` color, a row of properties with the set ones on
     `propertyOn`, and one row per detail. It is a top-level given, so it resolves without
     an import inside `hyperbole` and by name elsewhere:
     `import soundness.tastySymbolTeletypeable`.
@@ -182,8 +182,8 @@ entry .tastySymbolTeletypeable   renders a `Tasty.Symbol` as a two-column table 
 entry .tastyTreeTeletypeable   renders a `Tasty.Tree` as an indented diagram with type and source columns
     The `Teletypeable` given for `Tasty.Tree`, needing a `TastyPalette`. Each node is a row:
     the tree lines, the node's tag in angle brackets (or `▪` for an untagged node), its name
-    coloured as a term or type definition or reference, and a parameter name in the
-    `accented` colour; then its type, demangled with `StackTrace.rewrite`; then the source
+    colored as a term or type definition or reference, and a parameter name in the
+    `accented` color; then its type, demangled with `StackTrace.rewrite`; then the source
     it came from, with the common indentation cropped. A top-level given, imported by name
     outside `hyperbole`: `import soundness.tastyTreeTeletypeable`.
 
@@ -273,7 +273,7 @@ entry .Tasty   the TASTy data model: trees, symbols, definitions and files, read
         innermost first, including the package; `#kind` a `StackTrace.Frame.Kind` (`Method`,
         `Lambda`, `Value`, `Class`, `Constructor`, …); `#start` and `#end` the character
         offsets of its extent and `#firstLine` and `#lastLine` the lines. A definition the
-        compiler synthesised — an `object`'s constructor — has an empty extent at whatever
+        compiler synthesized — an `object`'s constructor — has an empty extent at whatever
         position was to hand.
     entry #name   the definition's source name; `<init>` for a constructor
     entry #owners   the enclosing definitions, innermost first, ending with the package
@@ -282,7 +282,7 @@ entry .Tasty   the TASTy data model: trees, symbols, definitions and files, read
     entry #end   the character offset where it ends
     entry #firstLine   the first source line it covers
     entry #lastLine   the last source line it covers
-    entry #span   the length of the extent, `end - start`: `0` for a synthesised definition
+    entry #span   the length of the extent, `end - start`: `0` for a synthesized definition
     entry #covers   whether a line falls within `#firstLine` to `#lastLine`
   entry .File   the definitions of one top-level class, and the source path they were compiled from
     detail

@@ -1,0 +1,152 @@
+jiku 2 language
+
+@ 0 1 0 0e05a440eb4827470cce97ac7a190cb9
++ info   um armazenamento em memória de valores com interning e de relações tipadas, cujo schema é o tipo da base de dados
+
+@ 0 1 0 01f24168df298009060d3c3e37fa82c8
++     _Anamnesis_ é uma base de dados em memória para os dados de trabalho de um programa. Os
+
+@ 0 1 0 0559fe52a53fe7bf0aca9ad161405c56
++     que a base de dados suporta são declaradas no seu tipo, como uma tupla de pares `A -< B`
+
+@ 0 4 0 07e0fc68838eeafb0801924d0a589001
++     armazenado é um `Ref of Box in db.type`: tipada tanto pelo valor quanto pela base de dados,
++     de modo que não pode ser confundida com uma referência a outro tipo, nem usada com outra
++     base de dados, e é desreferenciada por aplicação, `box()`. Armazenar é fazer *interning*: um
++     valor igual armazenado duas vezes dá a mesma referência, de modo que a identidade na base de
+
+@ 0 2 0 1dcacca5a3b321850734858c8cb289b3
++       uma relação de um para muitos de `A`s para `B`s. A tupla é o `#Topic` da base de dados, e
++       cada operação que relaciona valores exige evidência (`#Has`) de que a sua relação está nela,
+
+@ 0 1 0 10260c22e551ae6112064da4327c3914
++       Os métodos da base de dados recebem referências tipadas `in this.type`, de modo que são
+
+@ 0 2 0 10148e1cfad50901142a9b40269fb457
++       `assign`, `unassign`, `lookup`) com a base de dados como given. Uma referência só tem
++       significado para a base de dados que a alocou.
+
+@ 0 1 0 051928ff546471230d87780ec594f476
++       de forma consistente; os métodos que relacionam valores não são, e uma base de dados cujas
+
+@ 0 1 0 08692655433068ab0ec86485387a69fc
++   entry .Relation   o tipo de uma relação, `left -< right`, como elemento do schema de uma base de dados
+
+@ 0 1 0 0daedd86c08623ca19b713bde1114024
++       tanto `left -< right` quanto `right >- left` denotam, e o `#Topic` de uma base de dados é
+
+@ 0 1 0 1a8ed5ac1892b16c00302dd53650e0db
++   entry .apply   uma base de dados nova e vazia, com as relações que o seu tipo esperado declara
+
+@ 0 1 0 100061917c842dcd0e0067247309e7c9
++         foi passado a `store`; precisa de uma `Tactic[Database.Error]` no âmbito.
+
+@ 0 1 0 0f6d4ce2959366ce0ccacc57593c6b43
++     entry .Reason   por que uma operação da base de dados falhou
+
+@ 0 2 0 0d4673eaf96fd7510b037db4cf7caccb
++           Um enum com o único caso `UnknownReference` (número 1): o valor não foi armazenado na
++           base de dados.
+
+@ 0 2 0 136a07e37d3d92e41b6d1d91b4566569
++   entry #Topic   as relações da base de dados, como uma tupla de `Database.Relation`s
++       Fixado pelo tipo com que a base de dados é criada: em `Database of (A -< B, B -< C)` ele
+
+@ 0 2 0 1b2f08c6c88d54390404a5c900857a55
++   entry #AllRelations   a união das relações da base de dados, `Tuple.Union[Topic]`
++   entry #Has   evidência de que uma relação está no schema da base de dados: `relation <:< AllRelations`
+
+@ 0 2 0 1e689ed15795c78d073b4b3f5063207e
++       Incrementa o contador da base de dados e devolve a referência seguinte, tipada `Ref of
++       ref in this.type`. `#store` usa-a; uma referência alocada diretamente não tem valor para o
+
+@ 0 1 0 00c8cfc7aaf465d30fee469930a9287c
++       `ref()` é o mesmo, pela extensão de `Ref`, com a base de dados como given. Uma referência
+
+@ 0 4 0 1e2b35aeb57904051e678db577e4eddd
++   entry #store   faz interning de um valor, devolvendo a sua referência: uma nova, ou a que ele já tem
++       Valores iguais partilham uma referência, de modo que armazenar um valor duas vezes é
++       inofensivo e a identidade é por valor. A extensão `store()` chama este método com a base
++       de dados no âmbito.
+
+@ 0 3 0 0c97103b1f125cfa0da8dc98bb217ace
++       Precisa de uma `Tactic[Database.Error]`. A extensão `reference()` chama este método com a
++       base de dados no escopo; é assim que um valor vindo de outro lugar é associado ao que o
++       base de dados já guarda, em vez de ser armazenado de novo.
+
+@ 0 1 0 1d65768846ac245e16713d1200d92990
++       por `left -< right`, que o `#Topic` da base de dados precisa de conter. A extensão `assign` é
+
+@ 0 1 0 0eabe41a57f8a81f0cdacddd68fd467d
++       reverso da relação esquece-o. Remover uma relação que nunca foi feita deixa a base de
+
+@ 0 1 0 0b17f3f6e674af230689d1c6427797bb
++   entry #lookup   todas as referências relacionadas a uma referência por uma relação, como um `Set`
+
+@ 0 1 0 1faeb55c9b56ea8a0d3b0db98bd445cf
++     Um alias infixo de `Database.Relation[left, right]`. O tipo de uma base de dados é uma
+
+@ 0 1 0 198883d07313f5cf1c8e7bda6d2c6e97
++ entry .store   faz interning de um valor na base de dados no âmbito, devolvendo a sua referência tipada
+
+@ 0 1 0 0faa5095b2f1ebb71eb3ad8645b13517
++ entry .reference   a referência de um valor já armazenado na base de dados no âmbito
+
+@ 0 1 0 1c1b24f3cc8990db13a0a3e2dc0da89f
++ entry .assign   relaciona uma referência a outra, por uma relação que o tipo da base de dados declara
+
+@ 0 1 0 02b7ab1cb506e6d518dd84dc91f38931
++     `db.Has[left -< right]`: `shelf.lookup[Box]` são todas as caixas atribuídas à prateleira. Cada
+
+@ 0 1 0 034fa96f56ecd4ca136a13c3c02e0cfb
++ entry .enumerate   todas as referências a um tipo de entidade, tal como a sua instância de `Listable` as lista
+
+@ 0 1 0 0951204862fbc2080b29509d56831573
++ entry .Ref   uma referência a um valor armazenado, tipada pelo valor e pela base de dados que o guarda
+
+@ 0 1 0 00d2d8675a45d2ab15a99fcfcb0eb557
++     tipo `Ref of value in db.type`: o `of` nomeia o tipo do valor e o `in` a sua base de dados,
+
+@ 0 1 0 17425ca7a6d4436c1bc82247ce4aaa5f
++     uma `Shelf`, nem desreferenciada com outra base de dados. Por baixo ela é um `Int`, de modo
+
+@ 0 1 0 16849922831fa4120b9fcdcf3388c4aa
++     Uma referência é desreferenciada por aplicação, `ref()`, com a sua base de dados como given:
+
+@ 0 1 0 05fedb72db894f8e02c3aeb74c86ce75
++     uma base de dados, uma `Reference[entity]` é a própria chave da entidade (o seu `Operand`),
+
+@ 0 1 0 11fb4c7869b9b6ce188d925c3edd215e
++     chave de volta para a sua entidade, e uma referência é codificada e descodificada como texto
+
+@ 0 1 0 173924311a9c4b5c075beb24f4a18fd0
++ entry .Entity   um valor com a sua própria chave, ao qual se pode referir por meio de `Reference`
+
+@ 0 1 0 0ee1e9a4c6ef67e51a9e9d862181f599
++       Uma `Entity` é `Operable`: o seu membro de tipo `Operand` é o tipo da sua chave, e `#ref` é a
+
+@ 0 1 0 0fccf0ca180f24580167fb6600b77e91
++       pela sua chave, e uma instância de `Listable` enumera-as, o que `enumerate` usa.
+
+@ 0 2 0 1d7502f37dbd8f7e0427796fcec515bf
++       que uma chave nomeia; aplicar uma `Reference[entity]` com `()` resolve-a por meio desta
++       instância. Ela também dá a `Reference` os seus codecs de texto, por meio dos do próprio tipo
+
+@ 0 1 0 0d947dc39995c3a219b5274a61327ab0
++ entry .internal   os tipos opacos `Ref` e `Reference`, com os seus objetos companheiros e extensões
+
+@ 0 2 0 05e1f10efc48ac290974c04ad422fa62
++   entry .Dereferenceable   o limite de `Ref`: um valor cujo `Form` é a base de dados à qual ele pertence
++     entry #Form   o tipo da base de dados à qual uma referência pertence
+
+@ 0 1 0 068bf31ec213b3e903b6c528e464d832
++     entry .apply   aloca uma referência nova numa base de dados, como `Database#allocate`
+
+@ 0 1 0 0f087c5f2997fa23179f9895b0c22efb
++     entry .decodable    descodifica uma referência a partir do texto da sua chave, para uma entidade `Referenceable`
+
+@ 0 1 0 085a60f091c7b0880d0cbee2c0fea6be
++   entry .apply   desreferencia um `Ref` com a sua base de dados, ou resolve uma `Reference` para a sua entidade
+
+@ 0 1 0 19147327d71b0fde050cd34299a9eab8
++       com a base de dados como given; `reference()` sobre uma `Reference[entity]` procura a

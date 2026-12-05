@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 07bf006ac4b8b04303aacfb32306da82
++ Um tipo de média pode trazer um conjunto de caracteres, e a maioria não traz. Procurar um parâmetro
+
+@ 0 1 0 1f810a09475557900c464e42560a3fd7
++ [Estrutura](../../soundness/modules/media-types.md#structure) nomeia as partes de um tipo de média,

@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 05a4b8de8028afb9125e32a35be7b803
++ # Uma tarefa não pode deixar o seu supervisor
+
+@ 0 3 0 0ad4df834d2979a200d3d5e404ead10a
++ `supervise` não retorna até que as suas tarefas se tenham resolvido, então uma tarefa entregue para
++ fora do âmbito seria aguardada sob um supervisor que já não existe. O tipo da tarefa regista o
++ âmbito do qual ela depende, e o compilador recusa-se a deixá-la sair.
+
+@ 0 2 0 091fdad633e70151187f20ba27629fd4
++ [Criar uma tarefa](../../soundness/modules/concurrency.md#spawning-a-task) explica como uma
++ tarefa encontra o seu pai, e [verificação de capturas](../../philosophy/capture-checking.md) como

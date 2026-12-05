@@ -1,0 +1,66 @@
+jiku 2 language
+
+@ 0 8 0 19f1f2348237caeb0668b01373d739e2
++     値を数えられるものにし、インデックス付け可能にする型クラスはここにある。
++     `Countable`（その `size` と、そこから導かれる序数 `gamut`、`extent`、`limit`、`ult`、`pen`、`ant`）、`Vacuiscible`（空であることだけを扱う `nil`。どこでも O(1)）、`Applicable`（インデックスやキーによる `contains` と `access`。rudiments の `apply`、`at`、`defines`、`confine`、`pick` の背後にある）、`Definable` と `Omissible`（コピーオンライトの `define` と `omit`）、そして `Terminable` と `Truncable`（`last` と `lead`）である。
++     これらのインスタンスは、凍結済みの `Array[e]^{}` と `Data`、`Sequence`、`Text`、`Set`、`Map`、`Ledger`、標準ライブラリの `IndexedSeq`、いくつかの可変バッファを対象とし、承認があれば `List` と `Chain` も対象とする。
+
+@ 0 10 0 17a761c86cd1faed02a6969a3b11394e
++     その承認が第三の考え方である。
++     演算のコストがその対象の外にあるデータに応じて増えるとき、その演算は*漸近外*（dysasymptotic）である。
++     `size` は `Sequence` では無償だが `List` では走査になり、`List` の `last` は末尾まで辿り、`List` の `at` は先頭から辿り、`Chain` の `size` はストリーム全体を強制評価するので戻らないこともある。
++     このようなインスタンスは `using` の位置で単純なマーカー型（`Dysasymptotic.LinearSize`、`LinearAccess`、`UnboundedSize`、`LinearScan`）を受け取る。
++     ファイルは、対応する given を `dysasymptotics` パッケージから*名前で*インポートすることでこれを選択する（`import dysasymptotics.linearSize`。ワイルドカードのインポートは given をスコープに持ち込まない）。
++     インポートは、なるべくコストを受け入れるブロックの中で、それが許容できる理由を述べるコメントとともに行う。
++     すべての承認は grep で探せ、`nil` は決してゲートされない。
++     ゲートを回避する `.stdlib.length` はコストを隠してしまう。
++     代わりにゲートを開くこと。
+
+@ 0 5 0 0fa05f6b249ab66306be13e7f9813c70
++ entry .nil   `xs.nil`：値が空かどうか。どの形でも O(1)
++     `Vacuiscible` に基づき、すべての `Countable` がこれを継承する。
++     `List`、`Chain`、`Set`、`Map`、`Text`、凍結済みの配列、`Option`、`StringBuilder`、… が対象である。
++     決してゲートされない。
++     `List` が空かどうかはポインター一つの検査なので、`list.size` には承認が必要でも `list.nil` には必要ない。
++     標準ライブラリの `nonEmpty` は `!xs.nil` という慣用句になる。
+
+@ 0 6 0 1b476f2ea0a6cb8204d0b9c330a18b55
++ entry .prefix   `xs.prefix(p)`：述語を満たすインデックスの最長の先頭部分を、限定された区間として返す
++     結果の `limit` は停止したインデックスである。
++     そのため `xs.prefix(p)` は、呼び出し元が `i` から切り出したり再開したりする `while i < size && p(i) do i += 1` のループを置き換える。
++     二引数の形 `xs.prefix(after)(p)` は、`after` を次の連続部分で*延長*する。
++     これは累積的なので、空の連続部分がアンカーを失うことはなく（空の `Interval` はすべて位置 0 に正規化される）、上限は常に再開地点になる。
++     多段階の走査は、連続する段階として読める。
+
+@ 0 7 0 130a850a3ec6b8291a25b6a2fb1ac4c0
++ entry .Interval   序数の連続した範囲。開始の序数から、ある数の位置にわたる
++     `Interval` はここでエクスポートされる不透明型 `denominative.internal.Interval` である。
++     開始の `Ordinal` とサイズを一つの `Long` に詰めたものなので、区間にはアロケーションのコストがかからない。
++     `Ter thru Sen`（終端を含む）、`Ter till Sen`（終端を含まない）、`Ter span 3`（開始とサイズ）と書くか、整数から `Interval.zerary(start, end)`、`Interval.sized(start, count)`、`Interval.initial(size)` で構築する。
++     空の区間は、どの開始位置を求められても、位置 0、サイズ 0 に正規化される。
+
+@ 0 5 0 12330ddf64c832621990640dbea2a90b
++       そのため、このような演算の型クラスインスタンスは、これらのマーカー型のいずれかを `using` パラメーターとして受け取り、プログラムは対応する given を `dysasymptotics` パッケージから名前でインポートすることでこれを選択する。
++       これらは単純なマーカーであり、ケイパビリティではない。
++       何の権限も持たず、解決以外には何も制約しないので、隠れたコストの承認はすべて grep で探せるインポートになる。
++       インポートは、なるべくブロックのスコープに限定し、コメントを添える。
+
+@ 0 1 0 075e5d2f370159a31381be5b20b7ff9e
++ entry .dysasymptotics   隠れたコストの四つの承認。それぞれ名前でインポートする given
+
+@ 0 3 0 1724348b580e071c1aaf8e576bee20c2
++       インスタンスは次のとおりである。
++       `Sequence`（償却 O(1)）、`Text`、標準ライブラリの `IndexedSeq` はゲートなしである。
++       `List` と凍結済みの配列は `dysasymptotics.linearSize` のもとにある。
++       どちらも構造全体をコピーするからである。
++       `Chain` は `dysasymptotics.unboundedSize` のもとにある。
+
+@ 0 8 0 1788e53e1da97d441776016e88b1c9a3
++   entry #lead   最後の要素を除いた値
++   entry .sequence   最後の要素を除いた `Sequence`。償却 O(1)
++   entry .text   最後の `Char` を除いた `Text`
++   entry .indexedSeq   最後の要素を除いた標準ライブラリの `IndexedSeq`
++   entry .list   最後の要素を除いた `List`。その骨格をコピーする。`dysasymptotics.linearSize` が必要
++   entry .frozenArray   スロットが一つ少ない新しい凍結済み配列。`dysasymptotics.linearSize` と `ClassTag` が必要
++       空の配列は空の配列に切り詰められる。
++   entry .chain   最後の要素を除いた `Chain`。`dysasymptotics.unboundedSize` が必要

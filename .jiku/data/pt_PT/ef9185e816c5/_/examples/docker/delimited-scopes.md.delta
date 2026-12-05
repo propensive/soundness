@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 029ad9fe57ff078303b6faaae668161e
++ Um arquivo OCI é lido abrindo-o. O seu índice, o seu manifesto e as suas camadas são alcançados por meio
++ de um handle que existe dentro do bloco, e o que o bloco devolve é um valor comum que sobrevive a
+
+@ 0 2 0 1ff403a687e2768a01340e03ec2204ae
++ [Ler uma imagem](../../soundness/modules/docker.md#reading-an-image) traz as formas de alcançar
++ uma camada, e [âmbitos delimitados](../../philosophy/delimited-scopes.md) o motivo do bloco.

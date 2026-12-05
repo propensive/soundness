@@ -10,7 +10,7 @@ detail
     `Quantity[Metres[1] & Seconds[-1]]` a velocity, and the compiler performs the dimensional
     analysis: adding a length to a time is a compile error whose message names the mismatch in
     words, multiplying a force by a length gives an energy whose type is worked out for you,
-    and quantities in different units of the same dimension — feet and metres — convert
+    and quantities in different units of the same dimension — feet and meters — convert
     automatically when they meet. None of it survives to runtime: a `Quantity` is an opaque
     `Double`, every operation is `inline`, and the test suite inspects the bytecode of the
     arithmetic to confirm that it is the same `dadd`/`dmul` the bare `Double` would produce.
@@ -256,7 +256,7 @@ entry .Measure   the type of a quantity's units: one `Units` type or an intersec
 entry .Units   one unit raised to a power, `Units[power, dimension]`: `Metres[1]`, `Seconds[-2]`
   detail
       Every unit is a type constructor over its power, a `Nat` (an `Int & Singleton`): `Metres`
-      is the SI unit of `Distance`, and `Metres[2]` is square metres, `Metres[-1]` per metre.
+      is the SI unit of `Distance`, and `Metres[2]` is square meters, `Metres[-1]` per meter.
       A `Measure` is one of these or an intersection of several. The SI base units are sealed
       traits here — `Metres`, `Kilograms`, `Seconds`, `Amperes`, `Kelvins`, `Candelas`,
       `Moles` — and `quantitative.units` adds the imperial, time and typographic ones (`Feet`,
@@ -282,7 +282,7 @@ entry .Units   one unit raised to a power, `Units[power, dimension]`: `Metres[1]
   refer quantitative.Designation
   refer quantitative.Ratio
 
-entry .Metres   the metre, the SI and principal unit of `Distance`: `Metres[power]`
+entry .Metres   the meter, the SI and principal unit of `Distance`: `Metres[power]`
     Symbol `m` (`Designation.metres`); the unit mixed-unit distances convert to.
 entry .Kilograms   the kilogram, the SI and principal unit of `Mass`: `Kilograms[power]`
     Symbol `kg`: its `Designation` is `g` with the `Kilo` prefix, which is why the unit
@@ -334,7 +334,7 @@ entry .Principal   which unit a dimension's mixed-unit results take: the SI unit
   detail
       `Principal[dimension, unit]` names the unit which a quantity in that dimension
       normalizes to when two units meet: `2*Metre + 2*Foot` and `2*Foot + 2*Metre` are both in
-      metres, and `(2*Metre)*(3*Foot)` is in square metres, because `Principal.distance`
+      meters, and `(2*Metre)*(3*Foot)` is in square meters, because `Principal.distance`
       names `Metres`. It also mediates conversion: a `Ratio` between two non-principal units
       need not exist, since each can be converted through the principal one. The seven givens
       are the SI base units; a dimension of your own with more than one unit needs a given
@@ -353,7 +353,7 @@ entry .Principal   which unit a dimension's mixed-unit results take: the SI unit
 entry .Ratio   the conversion rate between two units of one dimension, as a singleton `Double` type
     `Ratio[From[1] & To[-1], rate]` says that one `To` is `rate` of `From`: `Ratio[Metres[1] &
     Feet[-1], 0.3048]` (or equally `Ratio[Feet[-1] & Metres[1], 0.3048]`, the order of the
-    intersection being immaterial) says a foot is 0.3048 metres. The rate is a *type*, a
+    intersection being immaterial) says a foot is 0.3048 meters. The rate is a *type*, a
     `Double & Singleton` literal, so the given is erased and the conversion folds into the
     one multiplication it denotes; every `ratio` given in `quantitative.units` is declared
     `erased`. The arithmetic macros find a ratio by implicit scope, trying the pair in both
@@ -833,8 +833,8 @@ entry .apply   `Kelvin(value)`: an absolute `Temperature` from a reading in kelv
     collide with rudiments' own, so it needs `import quantitative.*`; `Temperature(303.15)`
     is the same value with no import.
 
-entry .Metre   the metre, one `Metres[1]`: the SI unit of distance, a `MetricUnit`
-    `5*Metre` is five metres; `Kilo(Metre)` a kilometre; `Metre*Metre` a square metre. Symbol
+entry .Metre   the meter, one `Metres[1]`: the SI unit of distance, a `MetricUnit`
+    `5*Metre` is five meters; `Kilo(Metre)` a kilometer; `Metre*Metre` a square meter. Symbol
     `m`.
 entry .Gram   the gram, a thousandth of a `Kilograms[1]`: the mass unit value, a `MetricUnit`
     The SI base unit of mass is the kilogram, itself a prefixed unit, so the value is the
@@ -854,12 +854,12 @@ entry .Candela   the candela, one `Candelas[1]`: the SI unit of luminous intensi
 entry .Mole   the mole, one `Moles[1]`: the SI unit of amount of substance, a `MetricUnit`
 entry .Em   the typographic em, one `Ems[1]`: a relative length with no ratio to any physical unit
     A `Quantity[Ems[1]]` in the `Typometry` dimension, shared by CSS and font metrics; it
-    cannot be converted to a metre or a point, by design.
+    cannot be converted to a meter or a point, by design.
 
 entry .Hertz   the hertz, one per second: the SI unit of frequency, a `MetricUnit`
 entry .Newton   the newton, kg·m·s⁻²: the SI unit of force, a `MetricUnit`; shows as `N`
-entry .Pascal   the pascal, one newton per square metre: the SI unit of pressure, a `MetricUnit`
-entry .Joule   the joule, one newton-metre: the SI unit of energy, a `MetricUnit`; shows as `J`
+entry .Pascal   the pascal, one newton per square meter: the SI unit of pressure, a `MetricUnit`
+entry .Joule   the joule, one newton-meter: the SI unit of energy, a `MetricUnit`; shows as `J`
 entry .Calorie   the calorie, 4.184 joules, a `MetricUnit`
 entry .Watt   the watt, one joule per second: the SI unit of power, a `MetricUnit`
 entry .Coulomb   the coulomb, one ampere-second: the SI unit of electric charge, a `MetricUnit`
@@ -868,9 +868,9 @@ entry .Farad   the farad, one coulomb per volt: the SI unit of capacitance, a `M
 entry .Ohm   the ohm, one volt per ampere: the SI unit of resistance, a `MetricUnit`
 entry .Siemens   the siemens, one ampere per volt: the SI unit of conductance, a `MetricUnit`
 entry .Weber   the weber, one volt-second: the SI unit of magnetic flux, a `MetricUnit`
-entry .Tesla   the tesla, one weber per square metre: the SI unit of magnetic flux density, a `MetricUnit`
+entry .Tesla   the tesla, one weber per square meter: the SI unit of magnetic flux density, a `MetricUnit`
 entry .Henry   the henry, one weber per ampere: the SI unit of inductance, a `MetricUnit`
-entry .Lux   the lux, one candela per square metre: the SI unit of illuminance, a `MetricUnit`
+entry .Lux   the lux, one candela per square meter: the SI unit of illuminance, a `MetricUnit`
 entry .Becquerel   the becquerel, one per second: the SI unit of radioactivity, a `MetricUnit`
     Dimensionally a frequency, so it is the same type as `Hertz`.
 entry .Gray   the gray, one joule per kilogram: the SI unit of absorbed dose, a `MetricUnit`
@@ -882,25 +882,25 @@ entry .Dyne   the dyne, the CGS unit of force, a `MetricUnit`
 entry .Erg   the erg, the CGS unit of energy, a `MetricUnit`
 entry .Barye   the barye, a tenth of a pascal: the CGS unit of pressure, a `MetricUnit`
 entry .Poise   the poise, a tenth of a pascal-second: the CGS unit of dynamic viscosity, a `MetricUnit`
-entry .Galileo   the gal, a centimetre per second squared: the CGS unit of acceleration, a `MetricUnit`
+entry .Galileo   the gal, a centimeter per second squared: the CGS unit of acceleration, a `MetricUnit`
 entry .Stokes   the stokes, the CGS unit of kinematic viscosity, a `MetricUnit`
 entry .Gauss   the gauss, the CGS unit of magnetic flux density, a `MetricUnit`
 entry .Maxwell   the maxwell, the CGS unit of magnetic flux, a `MetricUnit`
-entry .Oersted   the oersted, 1000/4π amperes per metre: the CGS unit of magnetic field strength, a `MetricUnit`
+entry .Oersted   the oersted, 1000/4π amperes per meter: the CGS unit of magnetic field strength, a `MetricUnit`
 entry .Gilbert   the gilbert, 10/4π amperes: the CGS unit of magnetomotive force, a `MetricUnit`
 entry .Biot   the biot, ten amperes: the CGS unit of current, a `MetricUnit`
-entry .Emu   the electromagnetic unit of magnetic moment, 10⁻³ ampere square metres, a `MetricUnit`
+entry .Emu   the electromagnetic unit of magnetic moment, 10⁻³ ampere square meters, a `MetricUnit`
 entry .Franklin   the franklin, 3.33564×10⁻¹⁰ coulombs: the CGS unit of charge, a `MetricUnit`
-entry .Debye   the debye, 3.33564×10⁻³⁰ coulomb-metres: a unit of electric dipole moment, a `MetricUnit`
+entry .Debye   the debye, 3.33564×10⁻³⁰ coulomb-meters: a unit of electric dipole moment, a `MetricUnit`
 entry .Lambert   the lambert, the CGS unit of luminance, a `MetricUnit`
 entry .Phot   the phot, the CGS unit of illuminance, a `MetricUnit`
-entry .Langley   the langley, 41840 joules per square metre, a `MetricUnit`
-entry .Kayser   the kayser, a wavenumber of one per centimetre, a `MetricUnit`
-entry .Darcy   the darcy, 9.869233×10⁻¹³ square metres: a unit of permeability, a `MetricUnit`
+entry .Langley   the langley, 41840 joules per square meter, a `MetricUnit`
+entry .Kayser   the kayser, a wavenumber of one per centimeter, a `MetricUnit`
+entry .Darcy   the darcy, 9.869233×10⁻¹³ square meters: a unit of permeability, a `MetricUnit`
 
 entry .Inch   the inch, one `Inches[1]`
 entry .Foot   the foot, one `Feet[1]`
-    `3*Foot` converts to metres when it meets one: `2*Metre + 2*Foot` is 2.61 m.
+    `3*Foot` converts to meters when it meets one: `2*Metre + 2*Foot` is 2.61 m.
 entry .Yard   the yard, one `Yards[1]`
 entry .Mile   the mile, one `Miles[1]`
     `Mile === 1760*Yard` is true.
@@ -914,62 +914,62 @@ entry .Stone   the stone, one `Stones[1]`
 entry .Hundredweight   the hundredweight, one `Hundredweights[1]`
 entry .Ton   the long ton, one `Tons[1]`
 entry .SolarDay   the solar day, one `Days[1]`
-entry .Are   the are, a hundred square metres, a `MetricUnit[Metres[2]]`
+entry .Are   the are, a hundred square meters, a `MetricUnit[Metres[2]]`
 entry .Acre   the acre, a tenth of a square furlong, a `Quantity[Furlongs[2]]`
-entry .Litre   the litre, a thousandth of a cubic metre, a `MetricUnit[Metres[3]]`
-    `Milli(Litre)` is the millilitre, from which the imperial volumes are defined.
-entry .FluidOunce   the imperial fluid ounce, 28.41 millilitres, a `Quantity[Metres[3]]`
-entry .Pint   the imperial pint, 568.26 millilitres, a `Quantity[Metres[3]]`
-entry .Quart   the imperial quart, 1136.52 millilitres, a `Quantity[Metres[3]]`
-entry .Gallon   the imperial gallon, 4546.09 millilitres, a `Quantity[Metres[3]]`
+entry .Litre   the liter, a thousandth of a cubic meter, a `MetricUnit[Metres[3]]`
+    `Milli(Litre)` is the milliliter, from which the imperial volumes are defined.
+entry .FluidOunce   the imperial fluid ounce, 28.41 milliliters, a `Quantity[Metres[3]]`
+entry .Pint   the imperial pint, 568.26 milliliters, a `Quantity[Metres[3]]`
+entry .Quart   the imperial quart, 1136.52 milliliters, a `Quantity[Metres[3]]`
+entry .Gallon   the imperial gallon, 4546.09 milliliters, a `Quantity[Metres[3]]`
 
 entry .Inches   the inch, an imperial unit of `Distance`: `Inches[power]`
   detail
-      Symbol `in`; an inch is 0.0254 metres. Its unit value is `Inch`.
+      Symbol `in`; an inch is 0.0254 meters. Its unit value is `Inch`.
   entry .designation   the symbol `in`
-  entry .ratio   `Ratio[Inches[-1] & Metres[1], 0.0254]`: an inch is 0.0254 metres
+  entry .ratio   `Ratio[Inches[-1] & Metres[1], 0.0254]`: an inch is 0.0254 meters
 entry .Feet   the foot, an imperial unit of `Distance`: `Feet[power]`
   detail
-      Symbol `ft`; a foot is 0.3048 metres. Its unit value is `Foot`, and `(3*Metre).convert[Feet]`
+      Symbol `ft`; a foot is 0.3048 meters. Its unit value is `Foot`, and `(3*Metre).convert[Feet]`
       is 9.84 ft.
   entry .designation   the symbol `ft`
-  entry .ratio   `Ratio[Feet[-1] & Metres[1], 0.3048]`: a foot is 0.3048 metres
+  entry .ratio   `Ratio[Feet[-1] & Metres[1], 0.3048]`: a foot is 0.3048 meters
 entry .Yards   the yard, an imperial unit of `Distance`: `Yards[power]`
   detail
-      Symbol `yd`; a yard is 0.9144 metres. Its unit value is `Yard`.
+      Symbol `yd`; a yard is 0.9144 meters. Its unit value is `Yard`.
   entry .designation   the symbol `yd`
-  entry .ratio   `Ratio[Yards[-1] & Metres[1], 0.9144]`: a yard is 0.9144 metres
+  entry .ratio   `Ratio[Yards[-1] & Metres[1], 0.9144]`: a yard is 0.9144 meters
 entry .Miles   the mile, an imperial unit of `Distance`: `Miles[power]`
   detail
-      Symbol `mi`; a mile is 1609.344 metres. Its unit value is `Mile`.
+      Symbol `mi`; a mile is 1609.344 meters. Its unit value is `Mile`.
   entry .designation   the symbol `mi`
-  entry .ratio   `Ratio[Miles[-1] & Metres[1], 1609.344]`: a mile is 1609.344 metres
+  entry .ratio   `Ratio[Miles[-1] & Metres[1], 1609.344]`: a mile is 1609.344 meters
 entry .Furlongs   the furlong, an imperial unit of `Distance`: `Furlongs[power]`
   detail
-      Symbol `fur`; a furlong is 201.168 metres. Its unit value is `Furlong`.
+      Symbol `fur`; a furlong is 201.168 meters. Its unit value is `Furlong`.
   entry .designation   the symbol `fur`
-  entry .ratio   `Ratio[Metres[1] & Furlongs[-1], 201.168]`: a furlong is 201.168 metres
+  entry .ratio   `Ratio[Metres[1] & Furlongs[-1], 201.168]`: a furlong is 201.168 meters
 entry .NauticalMiles   the nautical mile, a unit of `Distance`: `NauticalMiles[power]`
   detail
-      Symbol `NM`; a nautical mile is 1852 metres. Its unit value is `NauticalMile`.
+      Symbol `NM`; a nautical mile is 1852 meters. Its unit value is `NauticalMile`.
   entry .designation   the symbol `NM`
-  entry .ratio   `Ratio[NauticalMiles[1] & Metres[-1], 5.399568034557236E-4]`: a metre is that many nautical miles
+  entry .ratio   `Ratio[NauticalMiles[1] & Metres[-1], 5.399568034557236E-4]`: a meter is that many nautical miles
 entry .Lightyears   the light-year, a unit of `Distance`: `Lightyears[power]`
   detail
       Symbol `ly`. Its unit value is `Lightyear`.
   entry .designation   the symbol `ly`
-  entry .ratio   `Ratio[Lightyears[1] & Metres[-1], 1.0570008340246154E-16]`: a metre is 1.057×10⁻¹⁶ light-years
+  entry .ratio   `Ratio[Lightyears[1] & Metres[-1], 1.0570008340246154E-16]`: a meter is 1.057×10⁻¹⁶ light-years
 entry .Points   the typographic point, a unit of `Distance`: `Points[power]`
   detail
-      Symbol `pt`; a point is a seventy-second of an inch, 0.3528 millimetres. A real length,
-      convertible to inches and metres, unlike the relative `Ems`.
+      Symbol `pt`; a point is a seventy-second of an inch, 0.3528 millimeters. A real length,
+      convertible to inches and meters, unlike the relative `Ems`.
   entry .designation   the symbol `pt`
-  entry .ratio   `Ratio[Points[-1] & Metres[1], 3.5277777777777776E-4]`: a point is that many metres
+  entry .ratio   `Ratio[Points[-1] & Metres[1], 3.5277777777777776E-4]`: a point is that many meters
 entry .Picas   the typographic pica, a unit of `Distance`: `Picas[power]`
   detail
       Symbol `pc`; a pica is twelve points, a sixth of an inch.
   entry .designation   the symbol `pc`
-  entry .ratio   `Ratio[Picas[-1] & Metres[1], 0.004233333333333333]`: a pica is that many metres
+  entry .ratio   `Ratio[Picas[-1] & Metres[1], 0.004233333333333333]`: a pica is that many meters
 
 entry .Grains   the grain, an imperial unit of `Mass`: `Grains[power]`
   detail
@@ -1093,7 +1093,7 @@ entry .internal   the home of the opaque `Quantity`, `MetricUnit` and `Temperatu
         package.
     entry .apply   `Quantity[units](value)`: a quantity of the given units from a `Double`
         The only way to make a quantity from a bare number, since a `Double` does not convert
-        implicitly: `Quantity[Metres[1]](5.0)` is five metres, and `Quantity(1)/(2*Metre/Second)`
+        implicitly: `Quantity[Metres[1]](5.0)` is five meters, and `Quantity(1)/(2*Metre/Second)`
         divides a dimensionless quantity by a speed. Inline, so it costs nothing.
     entry .units   the unit symbols of a measure, as text: `Quantity.units[units]`
         `Quantity.units[Metres[1] & Seconds[-2]]` is the text `m·s¯²`, the symbols found
@@ -1248,7 +1248,7 @@ entry .internal2   the trait of extension methods the `Quantity` companion inher
         `(1*Inch).normalize[Metres[1]]` is 0.0254 m. Components of other dimensions are
         untouched.
     entry #invert   the reciprocal, with every power negated
-        `(2*Metre/Second).invert` is half a second per metre, a `Quantity[Seconds[1] &
+        `(2*Metre/Second).invert` is half a second per meter, a `Quantity[Seconds[1] &
         Metres[-1]]`. Transparent inline.
     entry #express   the quantity as text, scaled to a metric prefix if a `Prefixes` is in scope
         What `show` calls. With a `Prefixes on units` given (or any `Prefixes`) in scope the

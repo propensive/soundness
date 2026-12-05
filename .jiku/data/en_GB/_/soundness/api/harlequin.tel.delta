@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 1 0 107db39f435bdaf41b34c41190a24061
++     rather than approximating the language with regular expressions. The tokeniser and
+
+@ 0 1 0 08b01731cf067fb603c3b6f16566290d
++       `ProgrammingLanguage#highlight`, which is the usual way to call it. It tokenises the
+
+@ 0 1 0 0ef584c315f8dbde160cac633451297e
++       The tokenised pipeline runs with the compiler's `-source future` and no classpath, so
+
+@ 0 1 0 03df2876f132015b1a35c58c075a1a87
++       `Highlight.default` (tokenised) is used when none is imported.
+
+@ 0 1 0 095a12e549332c411264d6d7ea73b851
++           `prophesy.Elaboration` listing the inferred type arguments and the synthesised `using`
+
+@ 0 1 0 1aae664f114f0ede1be6b1633c796050
++     entry #meta   the typer's knowledge of the token, or `Unset` at tokenised depth
+
+@ 0 1 0 08676d6c029e4f770d7fd8c4e0e5dcd0
++           from the parse tree alone, so it is present at tokenised depth, and it is `Unset` on a
+
+@ 0 1 0 1d39eef233fb667f10b621e0e5487b32
++       `Highlight.default` is tokenised, so no import is needed for plain highlighting.
+
+@ 0 1 0 02b16b4a65e3aa7e1bd21ff3ee40480d
++       The `ProgrammingLanguage` for Scala 3. `Scala.highlight(text)` tokenises the text with
+
+@ 0 1 0 0280be9cba5760741d4cfde4f0c4e785
++ entry .Java   the Java language: `Java.highlight`, tokenised with the compiler's Java scanner
+
+@ 0 1 0 07034cf65e0d4dca15629cb3542ce6d8
++       The `ProgrammingLanguage` for Java. `Java.highlight(text)` tokenises with the Scala
+
+@ 0 1 0 159519d20f2c8ccc166a0935558c356c
++       only tokenised depth applies, since the Scala frontend does not type Java. Its one
+
+@ 0 1 0 0d74b89b90e092e20c96470181ff6174
++       its `#depth` says whether to tokenise only, to run the typer, or to run the later
+
+@ 0 1 0 135fead85ba8cae1183984bea2968c50
++       `Highlight.default` is the tokenised one and lives in the companion, so it is found
+
+@ 0 1 0 1cb632634eaf2aaf060dc79b2c481aa7
++       `Scala.highlight(text)` needs no import for tokenised highlighting.
+
+@ 0 1 0 1ba69ae6b94136eb0dc4c2aee2c78037
++ entry .Depth   the three depths of highlighting: tokenised, typechecked, compiled
+
+@ 0 1 0 07bcf06184e45fd91cdcbbfc10f83255
++   entry .tokenizedScala   tokenised highlighting: accents and roles, no classpath, no compiler run
+
+@ 0 1 0 02d0409a4ee976d1067bce3ccac98cf5
++       The pure-text and tokenised splitting a completion host — a REPL, a debugger console —
+
+@ 0 1 0 02c6a1d63c9540871c62264a034dfb10
++       line's depth-zero `:` or `=` is. None of it needs a classpath; `infixBase` tokenises
+
+@ 0 1 0 030025a1ec1cf19d184bd25aca373380
++       tokenised afresh at tokenised depth, so no compiler runs. A caret on a blank line

@@ -1,0 +1,70 @@
+jiku 2 language
+
+@ 0 1 0 1bdd144762ddebf41f6870d4c1b75d74
++ Dados binários muitas vezes precisam de passar por um canal que só transporta texto: uma URL, uma
+
+@ 0 2 0 17888c563c429b230a8d66696dcbb90f
++ menores. A codificação é nomeada como um tipo, e o seu conjunto de caracteres, chamado o seu
++ *alfabeto*, é escolhido em âmbito.
+
+@ 0 2 0 1add446c0d739c291facef7626f7c600
++ misturá-los corrompe o resultado. A descodificação levanta mais uma questão: o que fazer com um
++ carácter que nem está no alfabeto. A maioria das APIs enterra essas escolhas em flags, ou fixa-as
+
+@ 0 2 0 117b6e8e1e172e6c1ca0dd04ecc523d8
++ - A base, que é quantos bits cada carácter carrega, é um parâmetro de tipo.
++ - O alfabeto é um [given], trazido ao âmbito por import, de modo que as formas padrão e segura
+
+@ 0 1 0 0187d0b136fce0221a0080cb8125964e
++ - A descodificação valida cada carácter e informa um que esteja fora do alfabeto como um erro
+
+@ 0 1 0 1db89f4cf6e05e5d02f4beb31c58cb10
++ [contexto declarativo](../../philosophy/declarative-context.md) usado em toda a parte.
+
+@ 0 1 0 0ff265030f72f51a1702f247a98012ff
++ qual é este. O que acontece aqui é *serialização*. Bytes tornam-se texto, e nada sobre o
+
+@ 0 1 0 090405365fc71d2a0157a8861b8d23b0
++ outro trabalho. Isso é [codificação](json.md), e precisa de saber o que o valor é. As operações aqui
+
+@ 0 1 0 1941b1e9027b994f086cae58398de2d0
++ Tudo vem do pacote `soundness`. O último import permite que os exemplos imprimam os seus
+
+@ 0 2 0 005016e9bfd9b1021af4a911fcf04d79
++ `serialize` escreve bytes como texto numa codificação nomeada. Os caracteres vêm do alfabeto em
++ âmbito:
+
+@ 0 1 0 02b61960fe674ab904a22c32d89aaa6c
++ Sem um alfabeto para a base em âmbito, não há com que serializar:
+
+@ 0 2 0 1cdda634bdc6a9161f5f8d71cf4c4b60
++ `deserialize` lê texto de volta para bytes, na mesma codificação. Um carácter fora do alfabeto
++ lança um `Serialization.Error`, então a desserialização precisa de uma [estratégia] em âmbito:
+
+@ 0 1 0 18b4b4a90f7dae2f0b9291008a8a8d90
++ O alfabeto em âmbito decide os caracteres exatos. `base64Standard` e `base64Url` são as escolhas
+
+@ 0 1 0 11d58add7811d29910274e4129c85bb7
++ numa URL:
+
+@ 0 1 0 0cbfaef72390c19a14f90647fcb2d3ab
++ Um alfabeto *estrito* aceita apenas os seus próprios caracteres ao descodificar. Um flexível também
+
+@ 0 1 0 1cf5658daea87d310ce2b35262590e39
++ descodificação é, portanto, uma escolha entre imports: `hexLowerCase` lê as duas caixas, e
+
+@ 0 1 0 0565f588e88a827305fbc4ad13720b80
++ row  `Quaternary`  `quaternaryDnaNucleotide`  nucleótidos de DNA, `ATCG`  não
+
+@ 0 1 0 1ec81bfd18b967d20e65a91d99abc76c
++ base é o número de bits que cada carácter carrega:
+
+@ 0 1 0 1365c95d806ebb04075f993c34e52d49
++ column  Bits por carácter
+
+@ 0 1 0 09ae2ad9841598480f0409a4b7361911
++ em base escrito num socket, ou um ficheiro grande preparado para transporte como texto:
+
+@ 0 2 0 0f7f2533debcfc450ae91e913cc98108
++ chunks. A descodificação funciona da mesma maneira, de modo que um stream pode ser codificado de um
++ lado e descodificado do outro, sem que nenhum dos lados guarde o todo.

@@ -1,0 +1,37 @@
+jiku 2 release
+
+@ 0 1 0 0f2e8a827755d94d13f6447e0d20efd4
++     numeric types of hypotenuse select the proto3 integer flavors by type alone: `U32` and
+
+@ 0 1 0 194dceddbe32f5591c4db35f117ef4a5
++       collection instances and the tree-materializing `read` path) and `Protobuf1` (the
+
+@ 0 1 0 0f866300c189e35416ad825e336706ac
++       The sized integer types choose the proto3 integer flavor by type, with no annotation:
+
+@ 0 1 0 126998fe451997a7125a291953901d2e
++     entry .fromDecodable   a `Parsable` which materializes the window as a message and decodes it
+
+@ 0 1 0 16550a58c6d86c3903f2fda662920e9f
++       tree-materializing read to a direct parser. Exported to the umbrella because a
+
+@ 0 1 0 0bcdc0633594c9bf0a2a6cd4de55d231
++         derives Inlinable.ForProtobuf` synthesizes this parameterized subclass — which *is*
+
+@ 0 1 0 08f531319c91c01e10efdf934bf98654
++   entry .of   reasserts a parser that traveled as a neutral `AnyRef` carrier, as `ProtobufParser^`
+
+@ 0 1 0 076097bd221553c41a76d9317f89852f
++   entry #directWire   one field's value materialized as a `Protobuf.Wire`
+
+@ 0 1 0 03d7b41d244794f4002aa3b540f5faba
++   entry .of   reasserts a reader that traveled as a neutral `AnyRef` carrier, as `ProtobufReader^`
+
+@ 0 1 0 0ce7bdd4d68657d10212d0dce546acf9
++   entry #wire   one field's value materialized as a `Protobuf`, for decoding through a `Decodable in Protobuf`
+
+@ 0 1 0 1d7fb66f02353ab3084141a8d892b71d
++   entry .of   reasserts a printer that traveled as a neutral `AnyRef` carrier, as `ProtobufPrinter^`
+
+@ 0 1 0 197e244c3c68e8bb1c7b282b632b8f6b
++   entry .of   reasserts a table that traveled as a neutral `AnyRef` carrier, as `ProtobufSizes^`

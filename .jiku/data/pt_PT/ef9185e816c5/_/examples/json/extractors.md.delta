@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0850f999747b5ad417b3a99067bcdd85
++ Um literal `j"…"` também é um padrão. Num `case`, cada substituição vincula o JSON encontrado no
+
+@ 0 1 0 07db9a52fec31e601692d7a0513c6307
++ [Casar JSON](../../soundness/modules/json.md#matching-json) lista o que cada substituição vincula.

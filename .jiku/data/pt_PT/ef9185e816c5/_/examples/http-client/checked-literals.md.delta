@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 04b15d8737a80fd20436cbad9e1ed23c
++ # Uma URL malformada nunca é pedida
+
+@ 0 1 0 0d966f556cb886300dc0a81a65e5e62b
++ A URL de um pedido é escrita com `url"…"`, e analisada pelo compilador. Um erro nela é
+
+@ 0 1 0 140cbec75759c54c1f67bae4e632a86e
++ [Um pedido GET](../../soundness/modules/http-client.md#a-get-request) descreve `fetch`, e a

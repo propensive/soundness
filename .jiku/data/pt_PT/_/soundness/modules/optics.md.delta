@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 1 0 059f049feade0ecb13774722c4559567
++ `_.opening.name = t"Act One"`, e devolve a nova estrutura. Óticas como `Each` e `Filter` levam um
+
+@ 0 1 0 18e1380fa908e3cd13d6cbcaf2bde4c6
++ Um valor imutável é seguro de partilhar, e incómodo de mudar. Substituir um campo três níveis
+
+@ 0 1 0 064e535e1dbf7524065210b42dc4b5ff
++ funcionais resolvem isso, mas classicamente com cerimónia: um valor de lente declarado para cada
+
+@ 0 1 0 0a9e551102c222620abf5e5dd6e11fa3
++ imprimam os seus resultados:
+
+@ 0 1 0 1872798efe347afd0ce978781512b4e5
++ `lens` aplica uma atualização a um valor. A atualização é um caminho que termina numa
+
+@ 0 2 0 08c24525215189ea1c251cec389c0b8d
++ Várias atualizações são aplicadas juntas. Atualizações que partilham um prefixo reconstroem a
++ estrutura partilhada uma única vez:
+
+@ 0 1 0 0b9a16ad9df8e771151c2fa47c3ef1b6
++ Um caminho é uma cadeia de passos, e um passo entre parênteses entra numa coleção:
+
+@ 0 1 0 1bacba7f537124ec0558ecf7ecac0110
++ row  `(key)`  o valor numa chave, num `Map`
+
+@ 0 2 0 1f7a409ae6ba75400888a4509dba2338
++ Dentro de uma atribuição, `prior` é o valor a ser substituído. Uma atualização pode, portanto,
++ modificar um valor, e não precisa de substituí-lo por completo:
+
+@ 0 1 0 056406102f04b34519c213d510d1de05
++ Os formatos dinâmicos definem as mesmas óticas sobre as suas próprias estruturas. Um documento
+
+@ 0 1 0 11204b2550427d6b095f00aaf907a42b
++ a sua própria conversão. As suas óticas são importadas de `optics` ou encontradas no seu objeto
+
+@ 0 1 0 02ada544329798d4152c176ee0ce2db8
++ Duas lentes combinam-se numa com `compose`, de modo que um caminho pode ser montado a partir
+
+@ 0 2 0 1f3faa62d8d2bfe11d94db910241317a
++ campo contém, unidas numa lente que chega até ao fim. Quando o caminho inteiro é conhecido em
++ um único lugar, a sintaxe acima di-lo de forma mais direta.
+
+@ 0 1 0 0aafbeba593389ef1cf77c88c7c385d5
++ sobrescrita num único campo, e não para um tipo inteiro:
+
+@ 0 2 0 1552f533e2bf4fdf1fa0dac68a5c0fd2
++ escrito errado é um erro de compilação. Cada valor também precisa de ter o tipo certo para o campo
++ que nomeia. O resultado é um mapa comum de cada caminho para o seu valor, que uma [derivação]

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 1be99e04b69cb08104717e85e8eecaae
++ `inspect` escreve cada tipo de coleção numa forma própria, então a saída mostra o que um valor
++ é sem nomear o seu tipo: uma lista fica entre colchetes, um conjunto entre chaves, e um mapa tem
+
+@ 0 1 0 19af9b52af8958a9196b44ab98141e02
++ [Inspecionar](../../soundness/modules/display.md#inspecting) traz as outras formas.

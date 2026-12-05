@@ -1,0 +1,595 @@
+jiku 2 language
+
+@ 0 1 0 1a36bab86e4429c305e66f2f23460bbd
++ info   各种模型中的颜色——sRGB、HSL、HSV、CIELAB、XYZ、CMY、CMYK——可转换、混合、调整和打包
+
+@ 0 6 0 14996bf8010acdd104eab89b2ad61e90
++     _Iridescence_ 用最适合任务的模型来表示颜色：`Srgb` 用于屏幕，`Cielab` 用于感知距离，`Hsl` 或 `Hsv` 用于直观的调整，`Cmy` 和 `Cmyk` 用于印刷，`Xyz` 作为与设备无关的中枢，并用一个方法 `to[Model]` 在它们之间转换。
++     每个模型都是独立的类型，因此编译器知道一个值属于哪个模型；而依赖观察条件的转换，如果作用域中没有说明光源的 `Colorimetry`，就无法写出。
+
+@ 0 7 0 1149cd0e913493ba174e1dafa9e3328e
++     周边功能包括：141 种具名的 `WebColors`；`rgb"#abcdef"`，一种在代码编译时检查的十六进制字面量，它给出终端所需的整数 `Chroma`，并可用 `color` 转换为 `Color in Srgb`；混合，可用 `mix` 两两混合，或在从 `mixing` 导入的混合模式下用 `Daub` 算术按份数混合（`5*Red + 3*Yellow`）；`Theme` 和 `Palette`，用于协调的颜色集合，内置 Solarized，并由 `luminosity` 选择；以及 `Pixel[layout]`，一种以任意通道布局打包进整数的颜色，另有 `Rgb12` 和 `Rgb32` 两种固定打包方式。
+
+@ 0 1 0 0b0d4dc9c30d45bf017052a16342fbee
++ entry .Color   某个模型中的颜色，可用 `to[Model]` 转换到另一个模型
+
+@ 0 5 0 0657368ab4c6e5fb1271eafc2c329d90
++       每个颜色模型都扩展的特质。
++       `Color` 的类型成员 `Form` 是它自身的模型，`to[Model]` 通过从 `Form` 到 `Model` 的 `Perceptual` 实例进行转换，该实例在两个模型的伴生对象中找到。
++       介词式写法 `Color in Srgb` 指 `Form` 为 `Srgb` 的颜色，这也是 `WebColors` 条目和 `Palette` 角色的类型；具体的 `Srgb` 就是这样一种颜色。
+
+@ 0 3 0 07cff04bc9efdd1103195184bd98191b
++       颜色是 `Pure` 的：它不持有任何能力，因此可以自由存储和共享。
++       每个颜色都是 `Chromatic` 的（`.chromatic`），因此在终端或图像需要 `Chroma` 的任何地方都可以接受它，而 `n*color` 把它提升为一个 `n` 份的 `Daub`，用于混合。
+
+@ 0 18 0 095e78863339f17d022d9ebe5c5b0d2d
++   entry .chromatic   任何可转换为 `Srgb` 的颜色都是 `Chromatic` 的：一个供终端和图像使用的 24 位 `Chroma`
++       转换为 `Srgb`，并把每个通道缩放到 `0`–`255`，截断取整（`0.5` 为 `127`）。
++       正因如此，`e"${WebColors.Red}(text)"` 才能为终端文本着色，`Fg(WebColors.Red)` 才能直接接受颜色。
++       `Pixel#chroma` 则是四舍五入，因此一个颜色打包再解包后，可能在某个通道上与此相差一。
++   entry .multiplicable   用于 `Double` 的 `parts*color`：由该颜色的这么多份组成的 `Daub`
++       `Multiplicable` 实例放在这里，而不是 `Daub` 的伴生对象中，因为 `Daub` 只出现在结果中：`0.5*WebColors.Red` 的隐式作用域由 `Double` 和颜色的类型构成。
++       `Color in Srgb` 和普通的 `Srgb` 都提升为同一个 `Daub[Srgb]`，因此二者可以相加。
++   entry .wholeMultiplicable   用于 `Int` 的 `parts*color`：由该颜色的这么多份组成的 `Daub`
++       `5*WebColors.Red` 是五份红色。
++       份数只在 daub 相加时才有意义。
++   entry #Form   颜色自身的模型：`Srgb` 的为 `Srgb`，依此类推
++   entry #to   转换到另一个模型的颜色：`color.to[Cielab]`
++       需要一个 `Form is Perceptual in Model` 实例，伴生对象为每一对模型都提供了该实例；当 `Srgb`、`Xyz` 或 `Cielab` 作为源或目标时（`Xyz` 到 `Srgb` 除外），还需要作用域中有一个 `Colorimetry`。
++       把颜色转换到它自身的模型是恒等转换。
++       结果是目标的具体类型，因此 `to[Hsl].rotate(…)` 可以链式调用。
+
+@ 0 1 0 16299ac6114d4b0e0e36b0abd3a0900e
++ entry .Srgb   以红、绿、蓝占满强度的比例表示的颜色，即屏幕的模型
+
+@ 0 4 0 15be838fce13c0811aa7ca0d4bedd58f
++       `Srgb(red, green, blue)`，每个分量在 `0`–`1` 之间。
++       其他一切都经由这个模型转换：`Chromatic` 实例通过转换到这里来渲染颜色，`Palette` 和 `Spectrum` 在这里比较颜色，`WebColors` 也在这里定义。
++       转换到 `Xyz` 时会应用标准 sRGB 伽马，使用 D65 原色。
+
+% 0 1 0 19ee7d09db08dd6b0f30b2fe11a164fd
+
+@ 0 14 0 1285e6e2de2996c90f1a32852574e74d
++   entry .xyz   `Srgb` 到 `Xyz`：把每个通道线性化并应用 sRGB 矩阵；需要 `Colorimetry`
++   entry .cielab   `Srgb` 到 `Cielab`，经由 `Xyz`；需要 `Colorimetry`
++   entry .cmy   `Srgb` 到 `Cmy`：每个通道的补值
++   entry .cmyk   `Srgb` 到 `Cmyk`，经由 `Cmy`
++   entry .hsl   `Srgb` 到 `Hsl`：色相作为色环上的 `Angle`，以及饱和度和亮度
++       灰色（所有通道相等）的色相为 `0`，饱和度为 `0`。
++   entry .hsv   `Srgb` 到 `Hsv`：色相作为 `Angle`，以及饱和度和明度（最亮的通道）
++   entry #red   红色通道，`0`–`1`
++   entry #green   绿色通道，`0`–`1`
++   entry #blue   蓝色通道，`0`–`1`
++   entry #mix   本颜色与另一颜色按比例逐通道混合
++       `mix(that, ratio)` 在每个通道上取本颜色的 `(1 - ratio)` 和 `that` 的 `ratio`，因此 `mix(that)`（比例 `0.5`）是平均值，`mix(that, 0)` 是本颜色，`mix(that, 1)` 是另一颜色。
++       这是屏幕值的混合；`Cielab#mix` 混合的是眼睛所感知的颜色。
+
+@ 0 1 0 1efe20d12e9df92f03bca4134cb3ad98
++ entry .Hsl   以色相、饱和度和亮度表示的颜色：用于调整颜色的模型
+
+@ 0 5 0 1ece9779724b739c0cf4f70d7da9b432
++       `Hsl(hue, saturation, lightness)`，其中色相是一个 `Angle`——色环上的一个点，因此单位要写出来（`208.8.deg`、`π.rad`），而不是默认假定——另外两个分量在 `0`–`1` 之间。
++       它的方法正是人们想要的那些调整：`rotate` 色相，`saturate` 或 `desaturate`，`lighten` 或 `darken`，取 `complement`。
++       先转换为 `Hsl`，调整，再转换回去。
+
+@ 0 15 0 0bf73bbc5ad20f271e9faeba0f2f3344
++   entry .perceptual   `Hsl` 到 `Srgb`
++   entry #hue   色相，作为色环上的 `Angle`
++   entry #saturation   饱和度，`0`（灰色）到 `1`（纯色）
++   entry #lightness   亮度，`0`（黑色）到 `1`（白色）
++   entry #saturate   色相和亮度不变、饱和度为满的颜色
++   entry #desaturate   亮度不变、没有饱和度的颜色：一种灰色
++   entry #rotate   色相转过一个角度，并折回到其主值
++       `rotate(360.deg)` 不改变色相，向后转过零点会折回到色环的顶端；恰好落在零点的转动是 `0`，而不是一整圈。
++   entry #complement   色相转过半圈：`rotate(180.deg)`
++   entry #pure   饱和度为满、亮度居中的该色相：该色相最纯的颜色
++   entry #lighten   亮度向 `1` 移动一定比例
++       对亮度 `0.4` 调用 `lighten(0.5)` 得到 `0.7`；`lighten(1)` 是白色。
++   entry #darken   亮度向 `0` 移动一定比例
++       对亮度 `0.4` 调用 `darken(0.5)` 得到 `0.2`；`darken(1)` 是黑色。
+
+@ 0 1 0 02f86f0f270cccf717a4eda46ff81b5a
++ entry .Hsv   以色相、饱和度和明度表示的颜色，带有淡色、暗色和调和色
+
+@ 0 14 0 18dd052dd283bc0604ffa4c7070af825
++   entry .perceptual   `Hsv` 到 `Srgb`
++   entry #hue   色相，作为 `Angle`
++   entry #saturation   饱和度，`0`–`1`
++   entry #value   明度：最强通道的强度，`0`–`1`
++   entry #saturate   色相和明度不变、饱和度为满的颜色
++   entry #desaturate   明度不变、没有饱和度的颜色
++   entry #rotate   色相转过一个角度，并折回到其主值
++   entry #complement   色相转过半圈
++   entry #pure   饱和度为满、明度为满的该色相
++   entry #shade   变暗的颜色：明度乘以 `1 - black`
++       `shade(0)` 是原样的颜色；`shade(1)` 的明度为 `0`。
++   entry #tint   变白的颜色：饱和度乘以 `1 - white`
++       `tint(0)` 是原样的颜色；`tint(1)` 的饱和度为 `0`。
++   entry #tone   先 `shade(black)` 再 `tint(white)`
+
+@ 0 1 0 12ee962371cecf7915cf81a05b263200
++ entry .Cielab   CIE L*a*b*：颜色之间的距离与其看起来的差异相符的模型
+
+@ 0 7 0 1d326111cff3ef550eb3ac3314774b88
++       `Cielab(lightness, greenRed, blueYellow)`：L* 从 `0`（黑色）到 `100`（白色），以及两条对立轴 a*（`greenRed`，负值偏绿）和 b*（`blueYellow`，负值偏蓝），各自大致在 `-128`–`127` 之间。
++       这个空间的构造使相等的距离对应相等的感知差异，`#delta` 测量的正是这一点：delta 小意味着两种颜色难以区分。
++       它是在背景上选择可读前景色的合适模型，这时原始 RGB 距离会产生误导；这里的 `#mix` 也比混合屏幕值给出更自然的中点。
+
+@ 0 8 0 0097a1f38d14aa291b72ac14c3f31283
++   entry .xyz   `Cielab` 到 `Xyz`，相对于 `Colorimetry` 的 2° 参考白
++   entry .srgb   `Cielab` 到 `Srgb`，经由 `Xyz`；需要 `Colorimetry`
++   entry #lightness   L*：`0` 黑色到 `100` 白色
++   entry #greenRed   a*：负值偏绿，正值偏红
++   entry #blueYellow   b*：负值偏蓝，正值偏黄
++   entry #delta   在全部三条轴上到另一颜色的欧几里得距离：ΔE*ab
++   entry #mix   本颜色与另一颜色在全部三条轴上按比例混合
++       `mix(that)` 是中点；`mix(that, ratio)` 是向 `that` 走 `ratio` 比例的位置。
+
+@ 0 1 0 104acb10326818a909e5f1dd719bf4b4
++ entry .Cmy   以青、品红和黄表示的颜色：sRGB 的减色补色
+
+@ 0 1 0 1db4be1f535ca35b0c8831e5a36cb3d2
++ entry .Cmyk   以青、品红、黄和 key（黑色）表示的颜色：打印机的模型
+
+@ 0 1 0 030693afa02fc5b70008fc2dd47ea127
++ entry .Perceptual   颜色模型之间转换的类型类：`Form is Perceptual in Model`
+
+@ 0 7 0 056b2d93667e88eb0fd209d04154ed9e
++       `color.to[Model]` 召唤一个 `color.Form is Perceptual in Model` 并调用它的 `#convert`。
++       实例声明在它们所转换的源模型的伴生对象中（`Srgb.hsl`、`Cielab.xyz`……），因此无需导入即可解析；新模型加入这个库的方式是：用 `type Form = NewModel` 扩展 `Color`，并在其伴生对象中声明与 `Srgb` 之间双向的 `Perceptual`。
++       伴生对象的 `identity` 实例使转换到颜色自身的模型不花任何代价，`Daub.perceptual` 则让 daub 按其所持有的颜色进行转换。
+
+@ 0 10 0 0549d96cc1dd06d512af7293d0210f96
++   entry .identity   任何颜色都可原样转换到自身的模型
++   entry .unconverted   永远不会被找到：它会中止，并说明为什么一个模型不会转换为另一个
++       一个标记为 `@scala.annotation.internal.diagnostic` 的 `transparent inline given`，是所寻求的每个转换的候选。
++       它的宏总是中止：当转换的目标或来源是 `Cielab` 或 `Xyz` 而作用域中没有 `Colorimetry` 时，给出导入 `Colorimetry` 的建议，否则给出 _there is no conversion from a `Hsl` to a `Cmyk`_。
++       在编译器选项 `-Zdiagnostic-givens` 下，编译器报告的就是这条消息。
++   entry #Self   转换的源模型
++   entry #Form   转换的目标模型
++   entry #convert   转换本身，从 `Self` 的颜色到 `Form` 的颜色
+
+@ 0 1 0 1ec709b35293c9240ff83fd3bef1f12b
++ entry .Blendable   其颜色逐坐标组合的模型的类型类
+
+@ 0 7 0 12581a1d68fd61310d225e485a05561b
++       混合一次只处理一个坐标，因此模型只需说明对其坐标的逐点运算如何重建一个颜色：`#zip(left, right, operation)`。
++       `Daub` 的加法需要它，同时还需要一个 `Mixing` 模式。
++       `Srgb`、`Cmy`、`Cmyk`、`Cielab` 和 `Xyz` 在伴生对象中有实例；`Hsl` 和 `Hsv` 有意没有实例，因为它们的色相是圆上的角度，逐坐标地平均两个色相时，只要这对色相跨越零点就会绕远路——两种红色会得到青色。
+
+@ 0 7 0 1a8ecc60ecb3d5f31a8760ccd0309b0d
++   entry .srgb   `Srgb` 在红、绿、蓝上混合
++   entry .cmy   `Cmy` 在青、品红、黄上混合
++   entry .cmyk   `Cmyk` 在青、品红、黄和 key 上混合
++   entry .cielab   `Cielab` 在 L*、a* 和 b* 上混合
++   entry .xyz   `Xyz` 在 X、Y 和 Z 上混合
++   entry #Self   其颜色进行混合的模型
++   entry #zip   用一个作用于每对坐标的函数组合两个颜色
+
+@ 0 1 0 1f556b1173e185e812ecdfdd884c9964
++       这个伴生对象唯一的 given `unmixed` 不是实例：它永远不会被找到。
+
+@ 0 5 0 1e7eafb0048151d50c556f60f54ba73d
++   entry .unmixed   永远不会被找到：它会中止，并说明为什么没有混合模式适用于某个模型
++       一个标记为 `@scala.annotation.internal.diagnostic` 的 `transparent inline given`。
++       对于不是 `Tonal` 的模型（`Cielab` 就不是），它说明唯一的混合模式是
++       `mixing.proportionalMixing`；对于是 `Tonal` 的模型，它说明需要从
++       `mixing` 导入一种模式。
+
+@ 0 1 0 18d8e9c5fa29444709769d9fe3933b5f
++ entry .Daub   一定量的颜料：一种颜色，连同它进入混合物的份数
+
+@ 0 5 0 147f3a5b8496e19c0ae7401e9fce043d
++       `5*WebColors.Red` 是五份红色的 `Daub[Srgb]`（经由 `Color.wholeMultiplicable`，对 `Double` 则经由 `Color.multiplicable`）。
++       daub 本身就是一个 `Color`——五份红色仍然是红色——因此像 `5*Red + 3*Yellow` 这样的表达式可以像任何颜色一样转换、渲染和测量，而 `#parts` 只在另一个 daub 与它相加时才有意义。
++       相加需要模型是 `Blendable` 的，并需要从 `mixing` 导入一个 `Mixing` 模式。
+
+@ 0 6 0 073133f870bd6cc81d9c24603df32e20
++       份数是比例，因此 `5*Red + 3*Yellow` 和 `50*Red + 30*Yellow` 是同一种颜色；第三个 daub 是相对于目前的总量加权，而不是相对于它的相邻项：`1*Red + 1*Lime + 1*Blue` 是三者各占三分之一。
++       零份的 daub 完全不参与——在 `multiply` 下，`0*Red + 1*Blue` 是蓝色，不会被红色调暗。
++       `Color in Srgb` 和普通的 `Srgb` 提升为同一个 `Daub[Srgb]`，因此 `WebColors` 条目与字面量可以混合在一起。
+
+@ 0 8 0 0b558878745352e018e2718b52ceacee
++   entry .addable   `left + right`：在作用域中的 `Mixing` 下，右侧 daub 按其所占份额覆盖在左侧之上
++       需要 `topic is Blendable` 和 `topic is Mixing`。
++       结果的份数为二者之和，并且逐坐标为 `backdrop + (mode(backdrop, layer) - backdrop)*share`，其中 `share` 是右侧 daub 在新总量中所占的比例。
++       任一侧为零份的 daub 都会原样返回另一侧。
++   entry .perceptual   daub 可以转换到其颜色所能转换到的任何模型
++   entry #parts   该颜色有多少份：与另一个 daub 相加时它所带的权重
++   entry #color   颜色本身，处于其模型中
+
+@ 0 7 0 1a5607ff895df7311bb626a8fbae957e
++       `Colorimetry(x2, y2, z2, x10, y10, z10)` 保存参考白在 CIE 1931 2° 观察者和 CIE 1964 10° 观察者下的 XYZ 三刺激值。
++       `Xyz` 与 `Cielab` 之间（因而 `Srgb` 与 `Cielab` 之间）的转换要除以它，因此同样的坐标在日光下和钨丝灯下表示不同的颜色；转换使用 2° 的值。
++       要选择一个，可以从 `colorimetry` 包导入一个 given，或在局部绑定；没有默认值，因为假定光源就等于假定观察条件。
+
+@ 0 6 0 1e40f3ee755313ea0e7d44e2a5f85d5b
++       `proportionalMixing` 按份数平均各颜色，这正是两两 `mix` 所做的，也是在坐标不局限于 `0`–`1` 的模型中唯一有意义的模式。
++       其余的是 Photoshop 和 GIMP 的混合模式，按 W3C 合成规范的定义来定义，并且只提供给 `Tonal` 模型（`Srgb`、`Cmy`、`Cmyk`）：在 `Cielab` 中请求其中之一无法编译。
++       在 daub 相加的地方恰好导入一个模式；默认情况下作用域中没有任何模式。
+
+@ 0 3 0 1abdbd42ecdad1af1fd28273ad548c5f
++       daub 在总份数中所占的份额充当它的不透明度：模式以全强度应用，结果再按这个比例混合回去，因此在 `multiply` 下，`3*White + 1*Black` 是 `Srgb(0.75, 0.75, 0.75)`，`9*White + 1*Black` 是 `0.9` 的灰色。
+
+@ 0 1 0 044c0fe98c640eb112da5b5260b0be38
++ entry .Theme   一组协调的颜色：背景、前景、强调色，以及它是暗色还是亮色
+
+@ 0 6 0 18c859e368a585cc09478275324ed072
++       `Theme` 有一个模型（`#Form`，可转换为 `Srgb`）、该模型中的 `#background` 和 `#foreground`、一个强调色列表 `#colors`，以及它的 `#luminosity`。
++       它的 `#spectrum` 按最接近的颜色把强调色分配给八个原色角色——红、黄、绿、蓝、青、品红、黑、白——因此想要“主题的红色”的程序会去问 spectrum。
++       `Solarized` 是内置主题，`themes.solarizedTheme` 是在作用域中的 `Brightness` 下选择它的 given。
+
+@ 0 7 0 0fdfa2cd2801c73c1aa955f86b6622f4
++   entry #Form   主题颜色所在的模型
++   entry #luminosity   主题是暗色还是亮色
++   entry #background   背景色
++   entry #foreground   前景色
++   entry #colors   主题的强调色，spectrum 由它们分配而来
++   entry #spectrum   按最接近的颜色分配给八个原色角色的强调色，只计算一次
++       一个 `lazy val`，首次使用时用 `Spectrum.apply` 从 `#colors` 计算出来。
+
+@ 0 1 0 0a703a5a4cfccca10f977b9c69b384aa
++ entry .Solarized   Solarized 主题的十六种颜色，作为 `Srgb` 中的 `Theme`
+
+@ 0 3 0 17935f6bdbcfc811115ec848382af271
++   entry .solarizedTheme   Solarized，取作用域中 `Brightness` 所选择的暗色或亮色变体
++       需要一个 `Brightness` given——`luminosity.darkBrightness` 或 `luminosity.lightBrightness`——并且是一个 `Solarized`，因此它的十六种颜色可以按名称访问。
+
+@ 0 1 0 15c3513de882f21300dd02678f7e5aa9
++ entry .Spectrum   分配给八个原色角色的主题强调色
+
+@ 0 6 0 1bd82e0191b1b38818595921382ea5a7
++       `Spectrum(colors)` 接受一个颜色列表，颜色可以属于任何可转换为 `Srgb` 的模型，并按 `black`、`white`、`red`、`green`、`blue`、`yellow`、`cyan` 和 `magenta` 的顺序为每个角色分配一个颜色，每次都在尚未分配的颜色中选取（按 sRGB 距离）最接近纯原色的那个；列表用完后会重新填充，因此短列表也能满足每个角色。
++       `Theme#spectrum` 就是一个 spectrum，由主题的强调色计算而来。
+
+@ 0 11 0 036cde28a102833d1e3f2b782d56751d
++   entry .apply   `Spectrum(colors)`：按最接近的颜色分配角色，在列表用完之前不重复
++       只有列表为空时才会 panic。
++   entry #Form   颜色所在的模型
++   entry #red   最接近纯红的颜色
++   entry #yellow   最接近纯黄的颜色
++   entry #green   最接近纯绿的颜色
++   entry #blue   最接近纯蓝的颜色
++   entry #cyan   最接近纯青的颜色
++   entry #magenta   最接近纯品红的颜色
++   entry #black   最接近黑色的颜色
++   entry #white   最接近白色的颜色
+
+@ 0 1 0 11c0ddc360a47f80129410a949f2c48a
++ entry .Palette   按角色组织的一组颜色，用 `subdue` 和 `accent` 把某个颜色推向背景或推离背景
+
+@ 0 7 0 0064c05ed02a8e4417125f6157e5459e
++       `Palette` 有一个模型（`#Form`）、一个 `#background` 和一个 `#foreground`，以及扩展它的特质所声明的任何角色（`palettes.Reporting` 加上 `success`、`error`、`warning`；一个库自己的调色板特质加上它自己的角色）。
++       `#subdue(color)` 把颜色向背景混合一半，`#accent(color)` 向前景混合，`#mix` 混合任意两个角色，因此少数几个角色的调色板就能产生许多颜色。
++       这个特质是 `into` 的，因此在需要 `Palette` 的地方，值会被适配为它；它也是 `Selectable` 的，因此在 JVM 上可以用 `selectDynamic` 按名称读取角色。
+
+@ 0 11 0 0bebd43196016f261a2024057f52e26a
++   entry #Form   角色所在的模型，可转换为 `Srgb`
++   entry #background   背景色
++   entry #foreground   前景色
++   entry #black   纯黑，`Srgb(0, 0, 0)`
++   entry #white   纯白，`Srgb(1, 1, 1)`
++   entry #subdue   向背景混合的颜色，默认混合一半
++   entry #accent   向前景混合的颜色，默认混合一半
++   entry #mix   在 sRGB 中逐通道混合的两种颜色，默认各占一半
++   entry #selectDynamic   通过反射按名称读取的角色：`palette.selectDynamic("error")`
++       仅限 JVM：它以反射方式调用同名方法，因此在 Scala Native 上不可用，在那里具名角色仍是普通调用。
+
+@ 0 1 0 10da0686342e214c0b30bf7a30101ca8
++ entry .palettes   `Palette` 可以声明的角色集合：报告结果、终端的十六种颜色、语法
+
+@ 0 5 0 102cb9806640defb1cb063daae69326e
++         `Palette` 的一个自身类型混入。
++     entry #success   成功的颜色
++     entry #error   错误的颜色
++     entry #warning   警告的颜色
++   entry .Terminal   作为角色的十六种 ANSI 颜色：`black` 到 `white`，以及 `brightBlack` 到 `brightWhite`
+
+@ 0 19 0 009954f5cc8010eb1e917d8147bfeca1
++         `Palette` 的一个自身类型混入，用于再现或替代终端自身十六色调色板的调色板。
++     entry #black   ANSI 颜色 0
++     entry #red   ANSI 颜色 1
++     entry #green   ANSI 颜色 2
++     entry #yellow   ANSI 颜色 3
++     entry #blue   ANSI 颜色 4
++     entry #magenta   ANSI 颜色 5
++     entry #cyan   ANSI 颜色 6
++     entry #white   ANSI 颜色 7
++     entry #brightBlack   ANSI 颜色 8
++     entry #brightRed   ANSI 颜色 9
++     entry #brightGreen   ANSI 颜色 10
++     entry #brightYellow   ANSI 颜色 11
++     entry #brightBlue   ANSI 颜色 12
++     entry #brightMagenta   ANSI 颜色 13
++     entry #brightCyan   ANSI 颜色 14
++     entry #brightWhite   ANSI 颜色 15
++   entry .Syntax   语法高亮调色板的角色
+
+@ 0 1 0 0da58443870dfb170733c446193ca6eb
++ entry .WebColors   CSS 的 141 种具名颜色，每个都是一个 `Color in Srgb`
+
+@ 0 4 0 17aa76cd4187bff901ebee871e807c98
++       网页可以指名的颜色，从 `AliceBlue` 到 `YellowGreen`，都是 `Color in Srgb` 类型的值，因此每个都可以像其他颜色一样转换、混合和渲染；每个也都是 `Chromatic` 的，因此可以直接为终端文本设置样式。
++       `.colors` 列出全部颜色，大致按字母顺序排列。
+
+@ 0 4 0 053327a5d4ce9cf807052d86f047f01c
++       这些值是四舍五入到三位小数的 CSS 定义，因此 `WebColors.Tomato` 是 `Srgb(1, 0.388, 0.278)`，它的 `Chroma` 是 `Chroma(255, 98, 70)`，与 CSS 的 `rgb(255, 99, 71)` 在每个通道上相差不超过一，因为 `Chromatic` 转换会截断取整。
++       `Gray` 及其他灰色名称只使用美式拼写。
+
+@ 0 142 0 04814cd85904a1e5030cf0aed631b4b2
++   entry .colors   所有具名颜色，作为一个大致按字母顺序排列的列表
++   entry .AliceBlue   CSS 颜色 `aliceblue`：`Srgb(0.941, 0.973, 1)`
++   entry .AntiqueWhite   CSS 颜色 `antiquewhite`：`Srgb(0.98, 0.922, 0.843)`
++   entry .Aquamarine   CSS 颜色 `aquamarine`：`Srgb(0.498, 1, 0.831)`
++   entry .Aqua   CSS 颜色 `aqua`：`Srgb(0, 1, 1)`
++   entry .Azure   CSS 颜色 `azure`：`Srgb(0.941, 1, 1)`
++   entry .Beige   CSS 颜色 `beige`：`Srgb(0.961, 0.961, 0.863)`
++   entry .Bisque   CSS 颜色 `bisque`：`Srgb(1, 0.894, 0.769)`
++   entry .Black   CSS 颜色 `black`：`Srgb(0, 0, 0)`
++   entry .BlanchedAlmond   CSS 颜色 `blanchedalmond`：`Srgb(1, 0.922, 0.804)`
++   entry .Blue   CSS 颜色 `blue`：`Srgb(0, 0, 1)`
++   entry .BlueViolet   CSS 颜色 `blueviolet`：`Srgb(0.541, 0.169, 0.886)`
++   entry .Brown   CSS 颜色 `brown`：`Srgb(0.647, 0.165, 0.165)`
++   entry .BurlyWood   CSS 颜色 `burlywood`：`Srgb(0.871, 0.722, 0.529)`
++   entry .CadetBlue   CSS 颜色 `cadetblue`：`Srgb(0.373, 0.62, 0.627)`
++   entry .Chartreuse   CSS 颜色 `chartreuse`：`Srgb(0.498, 1, 0)`
++   entry .Chocolate   CSS 颜色 `chocolate`：`Srgb(0.824, 0.412, 0.118)`
++   entry .Coral   CSS 颜色 `coral`：`Srgb(1, 0.498, 0.314)`
++   entry .CornflowerBlue   CSS 颜色 `cornflowerblue`：`Srgb(0.392, 0.584, 0.929)`
++   entry .Cornsilk   CSS 颜色 `cornsilk`：`Srgb(1, 0.973, 0.863)`
++   entry .Crimson   CSS 颜色 `crimson`：`Srgb(0.863, 0.078, 0.235)`
++   entry .Cyan   CSS 颜色 `cyan`：`Srgb(0, 1, 1)`
++   entry .DarkBlue   CSS 颜色 `darkblue`：`Srgb(0, 0, 0.545)`
++   entry .DarkCyan   CSS 颜色 `darkcyan`：`Srgb(0, 0.545, 0.545)`
++   entry .DarkGoldenrod   CSS 颜色 `darkgoldenrod`：`Srgb(0.722, 0.525, 0.043)`
++   entry .DarkGray   CSS 颜色 `darkgray`：`Srgb(0.663, 0.663, 0.663)`
++   entry .DarkGreen   CSS 颜色 `darkgreen`：`Srgb(0, 0.392, 0)`
++   entry .DarkKhaki   CSS 颜色 `darkkhaki`：`Srgb(0.741, 0.718, 0.42)`
++   entry .DarkMagenta   CSS 颜色 `darkmagenta`：`Srgb(0.545, 0, 0.545)`
++   entry .DarkOliveGreen   CSS 颜色 `darkolivegreen`：`Srgb(0.333, 0.42, 0.184)`
++   entry .DarkOrange   CSS 颜色 `darkorange`：`Srgb(1, 0.549, 0)`
++   entry .DarkOrchid   CSS 颜色 `darkorchid`：`Srgb(0.6, 0.196, 0.8)`
++   entry .DarkRed   CSS 颜色 `darkred`：`Srgb(0.545, 0, 0)`
++   entry .DarkSalmon   CSS 颜色 `darksalmon`：`Srgb(0.914, 0.588, 0.478)`
++   entry .DarkSeaGreen   CSS 颜色 `darkseagreen`：`Srgb(0.561, 0.737, 0.545)`
++   entry .DarkSlateBlue   CSS 颜色 `darkslateblue`：`Srgb(0.282, 0.239, 0.545)`
++   entry .DarkSlateGray   CSS 颜色 `darkslategray`：`Srgb(0.184, 0.31, 0.31)`
++   entry .DarkTurquoise   CSS 颜色 `darkturquoise`：`Srgb(0, 0.808, 0.82)`
++   entry .DarkViolet   CSS 颜色 `darkviolet`：`Srgb(0.58, 0, 0.827)`
++   entry .DeepPink   CSS 颜色 `deeppink`：`Srgb(1, 0.078, 0.576)`
++   entry .DeepSkyBlue   CSS 颜色 `deepskyblue`：`Srgb(0, 0.749, 1)`
++   entry .DimGray   CSS 颜色 `dimgray`：`Srgb(0.412, 0.412, 0.412)`
++   entry .DodgerBlue   CSS 颜色 `dodgerblue`：`Srgb(0.118, 0.565, 1)`
++   entry .FireBrick   CSS 颜色 `firebrick`：`Srgb(0.698, 0.133, 0.133)`
++   entry .FloralWhite   CSS 颜色 `floralwhite`：`Srgb(1, 0.98, 0.941)`
++   entry .ForestGreen   CSS 颜色 `forestgreen`：`Srgb(0.133, 0.545, 0.133)`
++   entry .Fuchsia   CSS 颜色 `fuchsia`：`Srgb(1, 0, 1)`
++   entry .Gainsboro   CSS 颜色 `gainsboro`：`Srgb(0.863, 0.863, 0.863)`
++   entry .GhostWhite   CSS 颜色 `ghostwhite`：`Srgb(0.973, 0.973, 1)`
++   entry .Goldenrod   CSS 颜色 `goldenrod`：`Srgb(0.855, 0.647, 0.125)`
++   entry .Gold   CSS 颜色 `gold`：`Srgb(1, 0.843, 0)`
++   entry .Gray   CSS 颜色 `gray`：`Srgb(0.502, 0.502, 0.502)`
++   entry .Green   CSS 颜色 `green`：`Srgb(0, 0.502, 0)`
++   entry .GreenYellow   CSS 颜色 `greenyellow`：`Srgb(0.678, 1, 0.184)`
++   entry .HoneyDew   CSS 颜色 `honeydew`：`Srgb(0.941, 1, 0.941)`
++   entry .HotPink   CSS 颜色 `hotpink`：`Srgb(1, 0.412, 0.706)`
++   entry .IndianRed   CSS 颜色 `indianred`：`Srgb(0.804, 0.361, 0.361)`
++   entry .Indigo   CSS 颜色 `indigo`：`Srgb(0.294, 0, 0.51)`
++   entry .Ivory   CSS 颜色 `ivory`：`Srgb(1, 1, 0.941)`
++   entry .Khaki   CSS 颜色 `khaki`：`Srgb(0.941, 0.902, 0.549)`
++   entry .LavenderBlush   CSS 颜色 `lavenderblush`：`Srgb(1, 0.941, 0.961)`
++   entry .Lavender   CSS 颜色 `lavender`：`Srgb(0.902, 0.902, 0.98)`
++   entry .LawnGreen   CSS 颜色 `lawngreen`：`Srgb(0.486, 0.988, 0)`
++   entry .LemonChiffon   CSS 颜色 `lemonchiffon`：`Srgb(1, 0.98, 0.804)`
++   entry .LightBlue   CSS 颜色 `lightblue`：`Srgb(0.678, 0.847, 0.902)`
++   entry .LightCoral   CSS 颜色 `lightcoral`：`Srgb(0.941, 0.502, 0.502)`
++   entry .LightCyan   CSS 颜色 `lightcyan`：`Srgb(0.878, 1, 1)`
++   entry .LightGoldenrodYellow   CSS 颜色 `lightgoldenrodyellow`：`Srgb(0.98, 0.98, 0.824)`
++   entry .LightGray   CSS 颜色 `lightgray`：`Srgb(0.827, 0.827, 0.827)`
++   entry .LightGreen   CSS 颜色 `lightgreen`：`Srgb(0.565, 0.933, 0.565)`
++   entry .LightPink   CSS 颜色 `lightpink`：`Srgb(1, 0.714, 0.757)`
++   entry .LightSalmon   CSS 颜色 `lightsalmon`：`Srgb(1, 0.627, 0.478)`
++   entry .LightSeaGreen   CSS 颜色 `lightseagreen`：`Srgb(0.125, 0.698, 0.667)`
++   entry .LightSkyBlue   CSS 颜色 `lightskyblue`：`Srgb(0.529, 0.808, 0.98)`
++   entry .LightSlateGray   CSS 颜色 `lightslategray`：`Srgb(0.467, 0.533, 0.6)`
++   entry .LightSteelBlue   CSS 颜色 `lightsteelblue`：`Srgb(0.69, 0.769, 0.871)`
++   entry .LightYellow   CSS 颜色 `lightyellow`：`Srgb(1, 1, 0.878)`
++   entry .LimeGreen   CSS 颜色 `limegreen`：`Srgb(0.196, 0.804, 0.196)`
++   entry .Lime   CSS 颜色 `lime`：`Srgb(0, 1, 0)`
++   entry .Linen   CSS 颜色 `linen`：`Srgb(0.98, 0.941, 0.902)`
++   entry .Magenta   CSS 颜色 `magenta`：`Srgb(1, 0, 1)`
++   entry .Maroon   CSS 颜色 `maroon`：`Srgb(0.502, 0, 0)`
++   entry .MediumAquamarine   CSS 颜色 `mediumaquamarine`：`Srgb(0.4, 0.804, 0.667)`
++   entry .MediumBlue   CSS 颜色 `mediumblue`：`Srgb(0, 0, 0.804)`
++   entry .MediumOrchid   CSS 颜色 `mediumorchid`：`Srgb(0.729, 0.333, 0.827)`
++   entry .MediumPurple   CSS 颜色 `mediumpurple`：`Srgb(0.576, 0.439, 0.859)`
++   entry .MediumSeaGreen   CSS 颜色 `mediumseagreen`：`Srgb(0.235, 0.702, 0.443)`
++   entry .MediumSlateBlue   CSS 颜色 `mediumslateblue`：`Srgb(0.482, 0.408, 0.933)`
++   entry .MediumSpringGreen   CSS 颜色 `mediumspringgreen`：`Srgb(0, 0.98, 0.604)`
++   entry .MediumTurquoise   CSS 颜色 `mediumturquoise`：`Srgb(0.282, 0.82, 0.8)`
++   entry .MediumVioletRed   CSS 颜色 `mediumvioletred`：`Srgb(0.78, 0.082, 0.522)`
++   entry .MidnightBlue   CSS 颜色 `midnightblue`：`Srgb(0.098, 0.098, 0.439)`
++   entry .MintCream   CSS 颜色 `mintcream`：`Srgb(0.961, 1, 0.98)`
++   entry .MistyRose   CSS 颜色 `mistyrose`：`Srgb(1, 0.894, 0.882)`
++   entry .Moccasin   CSS 颜色 `moccasin`：`Srgb(1, 0.894, 0.71)`
++   entry .NavajoWhite   CSS 颜色 `navajowhite`：`Srgb(1, 0.871, 0.678)`
++   entry .Navy   CSS 颜色 `navy`：`Srgb(0, 0, 0.502)`
++   entry .OldLace   CSS 颜色 `oldlace`：`Srgb(0.992, 0.961, 0.902)`
++   entry .OliveDrab   CSS 颜色 `olivedrab`：`Srgb(0.42, 0.557, 0.137)`
++   entry .Olive   CSS 颜色 `olive`：`Srgb(0.502, 0.502, 0)`
++   entry .OrangeRed   CSS 颜色 `orangered`：`Srgb(1, 0.271, 0)`
++   entry .Orange   CSS 颜色 `orange`：`Srgb(1, 0.647, 0)`
++   entry .Orchid   CSS 颜色 `orchid`：`Srgb(0.855, 0.439, 0.839)`
++   entry .PaleGoldenrod   CSS 颜色 `palegoldenrod`：`Srgb(0.933, 0.91, 0.667)`
++   entry .PaleGreen   CSS 颜色 `palegreen`：`Srgb(0.596, 0.984, 0.596)`
++   entry .PaleTurquoise   CSS 颜色 `paleturquoise`：`Srgb(0.686, 0.933, 0.933)`
++   entry .PaleVioletRed   CSS 颜色 `palevioletred`：`Srgb(0.859, 0.439, 0.576)`
++   entry .PapayaWhip   CSS 颜色 `papayawhip`：`Srgb(1, 0.937, 0.835)`
++   entry .PeachPuff   CSS 颜色 `peachpuff`：`Srgb(1, 0.855, 0.725)`
++   entry .Peru   CSS 颜色 `peru`：`Srgb(0.804, 0.522, 0.247)`
++   entry .Pink   CSS 颜色 `pink`：`Srgb(1, 0.753, 0.796)`
++   entry .Plum   CSS 颜色 `plum`：`Srgb(0.867, 0.627, 0.867)`
++   entry .PowderBlue   CSS 颜色 `powderblue`：`Srgb(0.69, 0.878, 0.902)`
++   entry .Purple   CSS 颜色 `purple`：`Srgb(0.502, 0, 0.502)`
++   entry .RebeccaPurple   CSS 颜色 `rebeccapurple`：`Srgb(0.4, 0.2, 0.6)`
++   entry .Red   CSS 颜色 `red`：`Srgb(1, 0, 0)`
++   entry .RosyBrown   CSS 颜色 `rosybrown`：`Srgb(0.737, 0.561, 0.561)`
++   entry .RoyalBlue   CSS 颜色 `royalblue`：`Srgb(0.255, 0.412, 0.882)`
++   entry .SaddleBrown   CSS 颜色 `saddlebrown`：`Srgb(0.545, 0.271, 0.075)`
++   entry .Salmon   CSS 颜色 `salmon`：`Srgb(0.98, 0.502, 0.447)`
++   entry .SandyBrown   CSS 颜色 `sandybrown`：`Srgb(0.957, 0.643, 0.376)`
++   entry .SeaGreen   CSS 颜色 `seagreen`：`Srgb(0.18, 0.545, 0.341)`
++   entry .SeaShell   CSS 颜色 `seashell`：`Srgb(1, 0.961, 0.933)`
++   entry .Sienna   CSS 颜色 `sienna`：`Srgb(0.627, 0.322, 0.176)`
++   entry .Silver   CSS 颜色 `silver`：`Srgb(0.753, 0.753, 0.753)`
++   entry .SkyBlue   CSS 颜色 `skyblue`：`Srgb(0.529, 0.808, 0.922)`
++   entry .SlateBlue   CSS 颜色 `slateblue`：`Srgb(0.416, 0.353, 0.804)`
++   entry .SlateGray   CSS 颜色 `slategray`：`Srgb(0.439, 0.502, 0.565)`
++   entry .Snow   CSS 颜色 `snow`：`Srgb(1, 0.98, 0.98)`
++   entry .SpringGreen   CSS 颜色 `springgreen`：`Srgb(0, 1, 0.498)`
++   entry .SteelBlue   CSS 颜色 `steelblue`：`Srgb(0.275, 0.51, 0.706)`
++   entry .Tan   CSS 颜色 `tan`：`Srgb(0.824, 0.706, 0.549)`
++   entry .Teal   CSS 颜色 `teal`：`Srgb(0, 0.502, 0.502)`
++   entry .Thistle   CSS 颜色 `thistle`：`Srgb(0.847, 0.749, 0.847)`
++   entry .Tomato   CSS 颜色 `tomato`：`Srgb(1, 0.388, 0.278)`
++   entry .Turquoise   CSS 颜色 `turquoise`：`Srgb(0.251, 0.878, 0.816)`
++   entry .Violet   CSS 颜色 `violet`：`Srgb(0.933, 0.51, 0.933)`
++   entry .Wheat   CSS 颜色 `wheat`：`Srgb(0.961, 0.871, 0.702)`
++   entry .WhiteSmoke   CSS 颜色 `whitesmoke`：`Srgb(0.961, 0.961, 0.961)`
++   entry .White   CSS 颜色 `white`：`Srgb(1, 1, 1)`
++   entry .YellowGreen   CSS 颜色 `yellowgreen`：`Srgb(0.604, 0.804, 0.196)`
++   entry .Yellow   CSS 颜色 `yellow`：`Srgb(1, 1, 0)`
+
+@ 0 7 0 04fb490bcd922786036f612c182a0045
++ entry .rgb   `rgb"…"` 插值器：作为 `Chroma` 的十六进制颜色，在代码编译时检查
++     `rgb"#rrggbb"` 或 `rgb"rrggbb"` 读取六个十六进制数字（大小写均可），作为 `Chroma` 的红、绿、蓝通道，即终端和图像所接受的整数 24 位颜色。
++     宏在代码编译时解析字面量并拼接出 `Chroma(r, g, b)`，因此格式错误的字面量是编译错误：_the color must be in the form `rgb"#rrggbb"` or `rgb"rrggbb"` where rr, gg and bb are 2-digit hex values_。
++     该插值器不接受替换，_an rgb literal cannot have substitutions_。
+
+% 0 1 0 10b9b7257a8131270b42ecd47e412943
+
+@ 0 5 0 036562bc0fdf26560737456b58d272b8
++ entry .color   `chroma.color`：作为 `Srgb` 的 `Chroma`，每个通道除以 `255`
++     anticipation 的 `Chroma` 上的扩展方法。
++     `Chroma` 本来就是 sRGB，只是通道为整数，因此转换只是每个通道做一次除法，不损失任何信息；它是从 `rgb"…"` 字面量或任何其他 `Chroma` 进入库中其余部分的那一步。
+
+@ 0 2 0 05c7b3944f5d58470f5b1e98684daafb
++     返回的路径是 `Color.chromatic` given，它会截断每个通道，因此通道不是 `1/255` 倍数的颜色转换回来时可能小一。
+
+@ 0 3 0 04e2d89a57daf6d713fcf5f28fa1cb93
++ entry .Rgb   24 位颜色的像素布局：红、绿、蓝各八位
++     `(Red[8], Green[8], Blue[8])`，即 `Chroma` 和 `chroma.packed` 的布局。
++     它的存储类型 `anticipation.Channel.Storage[Rgb]` 是 `Int`。
+
+@ 0 3 0 14b4d360bc6cca6409c47d036d673395
++ entry .Rgba   带 alpha 的 32 位颜色的像素布局：红、绿、蓝和 alpha 各八位
++     `(Red[8], Green[8], Blue[8], Alpha[8])`。
++     `Pixel[Rgba](color)` 把 alpha 通道设为完全不透明，因为 `Color` 没有透明度。
+
+@ 0 4 0 10e5ed7c159249970d4568e6d14fa23f
++ entry .Cmyk8   32 位 CMYK 的像素布局：青、品红、黄和黑各八位
++     `(Cyan[8], Magenta[8], Yellow[8], Key[8])`。
++     之所以命名为 `Cmyk8`，是因为 `Cmyk` 是基于 `Double` 的颜色模型。
++     `Pixel[Cmyk8](color)` 像 `to[Cmyk]` 一样把颜色分解为油墨，像素的 `color` 是一个 `Cmyk`。
+
+@ 0 8 0 106d51d37ff8ab76160747e07ececff4
++ entry .Pixel   按通道布局打包进一个整数的颜色：`Pixel[Rgb]`、`Pixel[Rgba]`、`Pixel[Cmyk8]`……
++     `Pixel[layout]` 是在此导出的不透明类型 `iridescence.PixelOpaque.Pixel`：一个 `Long`，在其低位中保存 `layout` 的各通道——`layout` 是 anticipation 通道类型的元组，例如 `(Red[5], Green[6], Blue[5])`，最高位在前。
++     每个通道的移位和掩码在代码编译时由元组推出，因此读取一个通道就是一次操作数为常量的移位加掩码，没有运行时分派，而布局中没有的通道根本无从读取：`Pixel[Rgb]` 没有 `alpha`，请求它就是编译错误 _this pixel's layout has no alpha channel_。
+
+@ 0 5 0 1006941a94fc663615843760cf36f335
++     `Pixel[layout](color)` 把任何 `Color in Srgb` 打包进布局所具有的通道：红、绿、蓝（任何 alpha 通道都设为完全不透明），青、品红、黄和黑，或者按 Rec. 601 亮度得出的单个灰度通道。
++     每个比例都缩放到通道的位深并取整。
++     `Pixel.make` 包装一个已按布局排列的原始 `Long`，`Pixel.value` 则把它解开。
+
+@ 0 6 0 0dbaffeaf6f454da05d5f215a191ae0a
++     通道访问方法——`red`、`green`、`blue`、`alpha`、`cyan`、`magenta`、`yellow`、`key`、`grey`，以及适用于任何标注的 `channel["label"]` 和 `proportion["label"]`——返回原始通道值或其占满位深的比例。
++     `color` 是以其布局的自然模型表示的像素（RGB 和灰度布局为 `Srgb`，CMYK 布局为 `Cmyk`），`srgb` 总是一个 `Srgb`，`chroma` 是 24 位 `Chroma`，取整方式与 `Rgb32` 的 `chroma` 相同。
++     像素是 `Chromatic` 的，因此可以直接为终端文本设置样式。
+
+@ 0 1 0 115e565c139ee0d00c2fb3a1934d911e
++   entry .Pixel   按通道布局打包进 `Long` 的颜色；参见 `iridescence.Pixel`
+
+@ 0 35 0 1a0f8635e1316e19061de95d95fed3c8
++         不透明类型 `Pixel[layout <: Tuple] = Long` 及其伴生对象。
++     entry .underlying   表明 `Pixel` 底层是 `Long` 的 `Underlying` given
++     entry .chromatic   `Pixel` 是 `Chromatic` 的：通过其 `chroma`，因此可以直接为终端文本设置样式
++     entry .make   `Pixel.make[layout](value)`：已按布局打包的原始 `Long`，作为 `Pixel`
++         `Pixel.make[(Red[10], Green[12], Blue[10])](1023L << 22 | 2048L << 10 | 512L).red` 是 `1023`。
++         不检查任何位，也不施加掩码。
++     entry .value   `Pixel` 的原始 `Long`
++     entry .apply   `Pixel[layout](color)`：把 `Color in Srgb` 缩放到布局的各通道并打包
++         把颜色转换为 `Srgb`，再打包进 RGB 布局（任何 alpha 通道设为完全不透明）、CMYK 布局（黑色为最亮通道的补值，其余为油墨），或单个灰度通道（Rec. 601 亮度，`0.299·red + 0.587·green + 0.114·blue`），每个比例都缩放到通道的位深并取整。
++   entry .channel   `pixel.channel["label"]`：具体布局中某个带标注通道的原始值
++       编译为一次操作数为常量的移位和一次掩码。
++       布局中不包含的标注无法编译，因为无法计算移位量。
++   entry .red   红色通道的原始值，适用于含该通道的布局
++   entry .green   绿色通道的原始值，适用于含该通道的布局
++   entry .blue   蓝色通道的原始值，适用于含该通道的布局
++   entry .alpha   alpha 通道的原始值，适用于含该通道的布局
++   entry .cyan   青色通道的原始值，适用于含该通道的布局
++   entry .magenta   品红通道的原始值，适用于含该通道的布局
++   entry .yellow   黄色通道的原始值，适用于含该通道的布局
++   entry .key   key（黑色）通道的原始值，适用于含该通道的布局
++   entry .grey   灰度通道的原始值，适用于含该通道的布局
++   entry .proportion   `pixel.proportion["label"]`：通道占其满位深的比例，`0`–`1`
++       `Pixel.make[(Red[16], Green[16], Blue[16])](65535L << 32).proportion["red"]` 是 `1.0`。
++   entry .color   以布局的自然模型表示的像素：RGB 和灰度为 `Srgb`，CMYK 为 `Cmyk`
++       一个 transparent inline 方法，因此结果的静态类型就是该模型本身。
++       在任何通道位深下都是精确的。
++   entry .srgb   作为 `Srgb` 的像素，无论其布局的模型是什么
++       CMYK 像素通过 `Cmyk` 转换；灰度像素的各通道相等。
++   entry .chroma   缩放为 24 位 `Chroma` 的像素，取整到最近的级
++       RGB 布局逐通道缩放，取整方式与 `Rgb32` 的 `chroma` 相同；其他布局则经由 `srgb`。
++       `Color.chromatic` 转换是截断，而这里是取整，因此两者在某个通道上可能相差一。
+
+@ 0 6 0 1639b49f56abc738134ce2292455a799
++ entry .Rgb12   十二位的颜色，每通道四位：CSS 简写的 `#rgb`
++     `Rgb12` 是在此导出的不透明类型 `iridescence.Rgb12Opaque.Rgb12`：一个 `Int`，红、绿、蓝各占四位。
++     `Rgb12(red, green, blue)` 接受 `0`–`15` 范围内的每个通道，只保留其低四位，扩展方法 `red`、`green` 和 `blue` 把它们读回。
++     `color` 给出 `Srgb`（每个通道除以 `15`），`chroma` 给出 24 位 `Chroma`，每个通道乘以 `17`，因此 `f` 变为 `ff`。
+
+@ 0 1 0 06c95456a681c97a1e615fa93558b772
++   entry .Rgb12   `Int` 中的十二位颜色；参见 `iridescence.Rgb12`
+
+@ 0 10 0 1c87d83a6c05895715b87583a6c9e7e2
++         不透明类型 `Rgb12 = Int` 及其伴生对象。
++     entry .underlying   表明 `Rgb12` 底层是 `Int` 的 `Underlying` given
++     entry .inspectable   `Rgb12` 检视为其三位十六进制形式，`#f0f`
++     entry .chromatic   `Rgb12` 通过其 `chroma` 是 `Chromatic` 的
++     entry .apply   `Rgb12(red, green, blue)`：三个四位通道，每个都掩码到 `0`–`15`
++   entry .red   红色通道，`0`–`15`
++   entry .green   绿色通道，`0`–`15`
++   entry .blue   蓝色通道，`0`–`15`
++   entry .color   作为 `Srgb` 的颜色，每个通道除以 `15`
++   entry .chroma   作为 24 位 `Chroma` 的颜色，每个通道乘以 `17`
+
+@ 0 7 0 0e3a6897afe0c1991bb0a0bc159d0b7e
++ entry .Rgb32   三十二位的颜色：红十位、绿十二位、蓝十位
++     `Rgb32` 是在此导出的不透明类型 `iridescence.Rgb32Opaque.Rgb32`：一个 `Int`，保存 `0`–`1023` 的红、`0`–`4095` 的绿和 `0`–`1023` 的蓝，绿色多出的位与人眼对绿色更高的敏感度相符。
++     `Rgb32(red, green, blue)` 把每个通道掩码到其宽度，扩展方法 `red`、`green` 和 `blue` 把它们读回，`color` 给出 `Srgb`，`chroma` 给出 24 位 `Chroma`，取整到最近的级。
+
+@ 0 1 0 01b7b70043f0d8b419ba01d44688bd90
++   entry .Rgb32   `Int` 中的 10/12/10 位颜色；参见 `iridescence.Rgb32`
+
+@ 0 10 0 1bef92de82caf1b6192b9af4f20cfb61
++         不透明类型 `Rgb32 = Int` 及其伴生对象。
++     entry .underlying   表明 `Rgb32` 底层是 `Int` 的 `Underlying` given
++     entry .chromatic   `Rgb32` 通过其 `chroma` 是 `Chromatic` 的
++     entry .inspectable   `Rgb32` 检视为其三个通道，`rgb32(1023, 4095, 0)`
++     entry .apply   `Rgb32(red, green, blue)`：十位、十二位和十位的通道，每个都掩码到其宽度
++   entry .red   红色通道，`0`–`1023`
++   entry .green   绿色通道，`0`–`4095`
++   entry .blue   蓝色通道，`0`–`1023`
++   entry .color   作为 `Srgb` 的颜色，每个通道除以其最大值
++   entry .chroma   作为 24 位 `Chroma` 的颜色，每个通道缩放到 `0`–`255` 并取整
+
+@ 0 1 0 1c9ca38233d2d6970d38e2a6c3db28d7
++ entry .internal   `rgb"…"` 和诊断 given 背后的宏
+
+@ 0 6 0 0c6fdcc39501a2290cd8453cf8bfdec0
++       不供直接使用：这个对象的存在是为了给这些宏一个稳定的归属。
++   entry .unconverted   `Perceptual.unconverted` 背后的宏：为什么一个模型不会转换为另一个
++   entry .unmixed   `Mixing.unmixed` 背后的宏：为什么没有混合模式适用于某个模型
++   entry .rgbMacro   在代码编译时解析 `rgb"…"` 字面量并拼接出 `Chroma`
++       接受带或不带前导 `#` 的六个十六进制数字，否则，或者字面量带有替换时，以一条消息中止编译。

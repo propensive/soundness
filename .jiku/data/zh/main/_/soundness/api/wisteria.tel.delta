@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 7 0 0679431a120a39331ecf6274ce202c38
++     **积类型**是 case class、元组、枚举分支或单例（case object，或无参数的枚举分支，即没有字段的积类型）；它的值是**字段**，具有固定的类型、规范的顺序和标注。
++     **和类型**是枚举或密封特质；它的各个备选项是**变体**。
++     引擎通过 `scala.deriving.Mirror` 识别它们，此处别名为 `Reflection`、`ProductReflection` 和 `SumReflection`，因此没有 mirror 的类型——普通特质、非 case class 的类——会在派生之处失败。
+
+@ 0 30 0 146f6bcf7e0484880d4113c0e1a86816
++         由于规则是 `inline` 的，其中受门控的集合操作——`.all`、`.to[List]`、用序数索引 `List`——在派生展开之处，针对那里导入的一切进行解析。
++         如果这样的操作在展开中无法解析，而同一行代码在普通 `def` 中可以编译，就把它移到规则所调用的普通辅助方法中。
++     entry #conjunction   积类型规则：由各字段的实例得到积类型的实例
++         抽象方法，由派生对象实现。
++         `conjunction[derivation <: Product: ProductReflection]: typeclass[derivation]^` 在派生图中为每个积类型调用一次，mirror 处于作用域中，并返回实例，通常是基于 `fields`、`contexts`、`build` 或 `construct` 的 lambda。
++         `<: Product` 上界和上下文界定都是必需的。
++         在捕获检查下结果是新鲜的（`^`），因此实例可以捕获其构造所需之物；`Derivation#derivedOne` 会擦除该捕获。
++     entry #typeName   正在为之派生的类型的名称，以 `Text` 表示
++         `typeName[derivation]` 是 mirror 的标注：对 `case class Person` 是 `Person`，对二元组是 `Tuple2`。
++         在两条规则中以及 lambda 中都可用，供需要写出类型名或变体名的渲染使用。
++     entry #tuple   积类型是否为元组，在代码编译时判定
++         `inline if tuple[derivation] then … else …` 让渲染可以为元组省略类型名，元组的字段标注为 `_1`、`_2`、…。
++     entry #singleton   积类型是否为单例——case object 或无参数的分支
++         `inline if singleton[derivation] then typeName[derivation] else …`：单例没有字段，因此渲染只显示其名称，解析器也无可解析。
++   entry #derivedOne   单个积类型的实例，只深入一层
++       对该类型应用 `conjunction`，召唤其 mirror，并将新鲜的结果收窄为 `typeclass[derivation]`。
++       此处和类型是编译错误。
++   entry #derived   为任何积类型派生实例的 given
++       同 `Derivation#derived`：构建可达类型的图并返回根类型的实例，每个类型都用 `derivedOne` 派生。
++       可达类型中若有和类型则是编译错误，因为此派生没有 `disjunction`。
+
+@ 0 4 0 1f2f5df220c354761948cbc73e9abcc0
++       针对某个字段路径的覆盖通过 vicarious 实现：当作用域中有一个以 `specifically { case root.opponent.name() => shout }` 构建的 `Duel is Specific over Display` 时，派生实例恰好在该路径上使用 `shout`，在其他地方使用默认实例，无论该 given 是局部的，还是某个对象或包的成员。
+
+@ 0 7 0 0b4052e540668f6710a661d178c5dd74
++ entry .index   组合子的 lambda 内部，当前字段或变体的位置
++     对字段而言，是 `Int & FieldIndex[field]`；对变体而言，是 `Int & Variant.Index[variant]`。
++     品牌将数字与元素的类型绑定，因此 `complement(product)` 可以从另一个值中读出同一字段并正确定型。
++     它可以作为 `Int` 进行比较和算术运算，但用它索引原生 `List` 要写成 `columns(Ordinal.zerary(index))`，产生 `Optional`，并需要导入复杂度门控，例如 `dysasymptotics.linearAccess`。

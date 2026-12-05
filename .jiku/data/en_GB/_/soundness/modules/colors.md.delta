@@ -1,0 +1,124 @@
+jiku 2 language
+
+@ 0 1 0 0a21234c7211fb541101e111872519a9
++ used to describe them, and are converted between those models. A colour written in one model
+
+@ 0 2 0 10aa293b53780d030cb3a9d27c21a0c7
++ About 140 named web colours are built in. A colour can be mixed with another, lightened or
++ darkened, saturated, or rotated around the colour wheel. Where a conversion depends on the
+
+@ 0 1 0 1dbe637bf72657680071673f01be2693
++ tungsten bulb, the conditions are supplied as a colour profile in scope.
+
+@ 0 1 0 02ae22e47205e6ac040cfe832d00b5ee
++ ### On colour
+
+@ 0 1 0 10db2bc512f5221505d3e25b104bf7a7
++ A colour has no single true representation. A monitor mixes red, green and blue. A printer
+
+@ 0 1 0 079b0ba1705ccd7f16227fdcafb64a9e
++ lightness. And measuring how *different* two colours look calls for a model, CIELAB, which is
+
+@ 0 1 0 0b637901f22a87461a4efcfa013410cd
++ one. A colour's space living in its type is a small instance of
+
+@ 0 2 0 0e9669d91e78aa4c0c32a1d050fec14c
++ perception depends on the light. CIELAB and XYZ describe a colour relative to a
++ *reference white*, which is the colour of the illumination which the eye has adapted to. That
+
+@ 0 1 0 133c84829c6867a90241d1465dda8f87
++ Everything comes from the `soundness` package. A colour profile is chosen in scope, and the
+
+@ 0 1 0 04af55083bdfad0017d89fa14f7594ba
++ 0 and 1, except hue, which is a point on a circle, and is given as an `Angle`. A colour is
+
+@ 0 1 0 1c644dfc7afd9ed90536be484f35f3e9
++ The `to` method converts a colour to another model:
+
+@ 0 1 0 02e81885eea41dd00e48e1cfe4e19ddb
++ Conversions compose. A colour reaches any model from any other, passing through the spaces
+
+@ 0 1 0 0ea958a1cf9224ff1a37071922a90051
++ ### Named colours
+
+@ 0 1 0 0640fd364d8cea071d80f27ce548a9d0
++ The named web colours live on `WebColors`, and each is a `Color in Srgb`:
+
+@ 0 1 0 03bb188d0d5a367119b753f3ccdb3d13
++ Two colours mix into one. By default the result is halfway between them, and any other ratio
+
+@ 0 1 0 14ca046e94239f1f0b957e7dbb6bdf25
++ perceives, which gives a more natural midpoint between two colours.
+
+@ 0 1 0 015fe75de76748ff16254f2a628d9e58
++ `mix` takes two colours at a time. To combine several, multiply each by the number of parts
+
+@ 0 1 0 1efd9bd773ca0b1311aeb6d4ae379b5b
++ `5*Red` is a `Daub`: an amount of a colour, which is still that colour. One part of red and
+
+@ 0 1 0 1314a7cbb2e02f6b01fd4e4f0c8109bc
++ and measured like any other colour, and the parts matter only when more paint is added.
+
+@ 0 2 0 182eabadcc06b04e1ccf8a648d0b3a13
++ Parts are proportions. `5*Red + 3*Yellow` and `50*Red + 30*Yellow` are the same colour, and a
++ third daub is weighted against the total so far, not against its neighbour, so the last line
+
+@ 0 1 0 1d2ef2ccc0bbffb91221c7bf5f0993be
++ `proportionalMixing` averages the colours, which is what `mix` does. The other modes are the
+
+@ 0 1 0 1f6c294832e86f1201e62224837d4a78
++ Hue, saturation and lightness are what a person reaches for to adjust a colour, so those
+
+@ 0 2 0 0801d1e14a62620e0d4032ea221f8cc0
++ The three are the complementary colour, a colour one fifth of the way toward white, and a
++ grey of the same lightness.
+
+@ 0 2 0 06557d04d589bf26018f6877fa6da95d
++ row  `mix(other, ratio)`  `Srgb`, `Cielab`  a blend of two colours, halfway by default
++ row  `delta(other)`  `Cielab`  the perceptual distance between two colours
+
+@ 0 1 0 14e5d65137856d4c01417684bba9de09
++ which the eye reads as a colour. Turning past a full circle, or backwards past zero, wraps
+
+@ 0 1 0 03e8f9691a1fe13306a205a2cf7d3944
++ CIELAB exists so that the distance between two colours matches how different they look.
+
+@ 0 1 0 022c86a20b18fa4a0c3b71f4f7890f8e
++ A small delta means that two colours are hard to tell apart, and a large one means that they
+
+@ 0 1 0 067a6114524a3616193db8d0406e84a6
++ [hexadecimal](https://en.wikipedia.org/wiki/Web_colors) colour, with or without a leading
+
+@ 0 2 0 1c8fdb6cc18dbfc01822350b58ba4e66
++ The result is a `Chroma`: a colour whose channels are whole numbers from 0 to 255. That is
++ the form which a terminal expects, so a colour is displayed as
+
+@ 0 1 0 16210fcddc69acfc0a60d04b8f9b2501
++ The same colour has different CIELAB coordinates under daylight and under tungsten light.
+
+@ 0 1 0 1188971c210075191172d5d2d6168b84
++ A `Theme` names a coordinated set of colours: a background, a foreground, a list of accents,
+
+@ 0 1 0 008fd93eb59308cf05218a4f0aeeca09
++ offers `subdue` and `accent`, to push a colour toward the background or away from it. The
+
+@ 0 1 0 185b12208c6b74990fbaae03450e7c9b
++ A colour on a screen is not usually a triple of doubles, but a packed integer, and how it is
+
+@ 0 1 0 18a6bffe09c6fe3b0aa59f8cbc0babb4
++ greyscale. A *layout* states that packing as a tuple of channel types, with the most
+
+@ 0 1 0 1f58328581e77e5d0a80b279c239b5c6
++ `Rgb` takes 24 bits, and the narrowest types which hold an `Rgb565` and an eight-bit grey
+
+@ 0 1 0 16f4feb57930f443128ee601303f8c00
++ colour which was computed in one of the perceptual spaces above ends up when it reaches a
+
+@ 0 1 0 021309a8c8b362b5077852fe0e500ef1
++ - [Terminal](terminal.md#styled-text) styles text with these colours.
+
+@ 0 1 0 1e3329ea34f2b9470b32c30d0b7e86bf
++ - [Charts](charts.md) picks series colours from a palette.
+
+@ 0 1 0 1f482113c4337cdd19caa3d344fee43b
++ - [Gauges](gauges.md) and [syntax highlighting](syntax-highlighting.md) colour their output, and [geography](geography.md) turns hues by its angles.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 045ed2b329c7cee10e9f0476dd1a57aa
++ # Um valor carregado num tipo
+
+@ 0 1 0 1afc28eced747fa70b9faee1862ebc88
++ transforma-a no valor em tempo de execução no momento em que se precisa de um.

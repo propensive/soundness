@@ -1,8 +1,0 @@
-orthant 2 language
-
-@ 0 3 0 13a897fb3f83882d10c8f99872d7e849
-+ Eine Linse weiß nichts von JSON und JSON nichts von Linsen, aber ein geparstes Dokument wird mit
-+ demselben Pfad und derselben Zuweisung aktualisiert, die eine Case-Klasse aktualisieren. Der eine
-+ Import, den es braucht, ist die Erlaubnis, über Namen in ein Dokument hineinzugreifen.
-
-% 0 1 0 15a3e10b6543ef710cb936675067c7f7

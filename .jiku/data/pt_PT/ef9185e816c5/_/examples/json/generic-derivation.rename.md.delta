@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 181576921c952bfe19799f5c27edac35
++ escreve como o Scala escreve. Uma anotação num campo dá a sua chave, e tanto o codificador como
++ o descodificador seguem-na.
+
+@ 0 1 0 0f066e3ccf4b62ad0a5ed8994a5c1b86
++ [Renomear campos](../../soundness/modules/json.md#renaming-fields) traz a forma que renomeia um

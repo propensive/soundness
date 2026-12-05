@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 154ffa1bdd750d18170eb757b19b4404
++ Um elemento é um valor, e nunca muda. Atribuir a um atributo lê-se como mutação, e é uma expressão
+
+@ 0 1 0 02c978f8e7c9b68417bf341db21828ba
++ [Transformar](../../soundness/modules/html.md#transforming) traz os operadores que acrescentam

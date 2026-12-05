@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 1b9d428a00299bcb1fe4404e000b29b2
++ Um cliente ACP diz ao agente o que pode fornecer: ficheiros para ler, ficheiros para escrever,
++ terminais. Essa declaração não é escrita aqui. Ela é derivada dos handlers registados, de modo
+
+@ 0 2 0 1708d231f2a013b406a5b1768c901201
++ O exemplo é compilado, e não é executado, já que os handlers atendem um agente noutro processo.
++ [Ligar](../../soundness/modules/acp.md#connecting) diz como a declaração é derivada, e

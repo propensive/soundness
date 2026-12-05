@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 19 0 0a7a5b8043edd4f4133e031f0cd3abf8
++         Error `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_. Lo lanza
++         `Diff.aggregable` (`read[Diff[Text]]`) para una línea de orden cuyos rangos no son
++         números, o que no es una orden en absoluto. Un rango mal formado aborta la lectura; una
++         línea de orden no reconocida se lanza y después se omite, de modo que con una táctica que
++         se recupera, el resto del diff se sigue leyendo.
++     entry #lineNo   el número de línea, contando desde 1, de la línea que no se pudo leer
++     entry #line     el texto de la línea que no se pudo leer
++   entry #edits     las ediciones, en el orden en que se aplican
++   entry #size      el número de inserciones y eliminaciones, sin contar los elementos sin cambios
++       Es cero exactamente cuando las dos secuencias eran iguales.
++   entry #flip      el diff inverso, que convierte de nuevo la secuencia derecha en la izquierda
++       Cada `Ins` se convierte en un `Del` y cada `Del` en un `Ins`, y las posiciones de cada
++       `Par` se intercambian. El tipo de los elementos pasa a ser `Optional[element]`, porque una
++       inserción invertida es una eliminación cuyo valor está presente pero tiene tipo opcional.
++   entry #map       aplica una función al elemento de cada edición
++       Las posiciones se conservan; una edición sin valor sigue sin él. El resultado es un `Diff`
++       simple, no uno `Retained`: vuelve a marcarlo con `retained` si todas las ediciones siguen
++       llevando su valor.
++   entry #patch     aplica el diff a la secuencia original, y da el destino

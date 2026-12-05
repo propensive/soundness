@@ -1,0 +1,502 @@
+jiku 2 language
+
+@ 0 1 0 0be4d93926c7c6650e4bb4a0d37a1a38
++     ficheiro com espaço continua a ser um único argumento. Comandos juntam-se numa `Pipeline` com
+
+@ 0 1 0 0e5d28b082d02cc70b2483323c418005
++     devolve um `Job` no qual escrever, do qual ler, e que se pode aguardar, abortar ou matar.
+
+@ 0 1 0 17097247f11078290046b7e5f746824f
++     Cada execução precisa de quatro valores contextuais: um `WorkingDirectory` (o diretório de
+
+@ 0 1 0 0d948606e2120dba1d083a1271bed70f
++     `Environment` (as suas variáveis; `environments.javaBaseEnvironment` herda as deste processo,
+
+@ 0 1 0 08cefca5892206761ae449ce4bf92106
++     `Chain[Text]` (as suas linhas, com a cadeia puxada de forma preguiçosa à medida que o processo
+
+@ 0 1 0 0b85e0f2b7d848f91e3bd69de3e99fcb
++     de caminho (a saída aparada, descodificada). Um comando cujo nome é um utilitário POSIX pode
+
+@ 0 3 0 076c36e026cf3d9d0e1a7fb8e1d44603
++     Um comando também pode ser executado num pseudoterminal com `Command#pty`, para que encontre
++     um terminal nos seus streams padrão, e conduzido de forma interativa por meio de um `session`;
++     a sua disciplina de linha é um `Termios`. Um processo que deve sobreviver a este é iniciado com
+
+@ 0 1 0 0d6d7feb9bfeb1ce0a6f798b335bd135
++     por `Pid`, com o seu pai, os seus filhos, a hora de início e o tempo de CPU; `Pid.Error` é lançado
+
+@ 0 1 0 12ee096df6eeeded0e2a6a0074269b29
++     direto para o programa, de modo que um metacaractere num valor substituído nunca é
+
+@ 0 1 0 0a3707f779d4e2c21668c8e203b56f24
++     e um erro é informado no carácter que o causou: _this single quote is never closed_ e _this
+
+@ 0 1 0 04a45d1aa73a16b00e4a6bf23572889f
++     a substitution_ numa barra invertida escrita antes de um `$`.
+
+@ 0 1 0 189ff392917ceee01593908f254a4ee0
++     literal se junta a ele (`${a}x` dá `ax`). Um `Command` é substituído como os seus argumentos, de
+
+@ 0 1 0 167a49fbf06dc10909cca14a9eb681bd
++     renderizado como `↯42`, e qualquer coisa `Encodable in Text` (um `Path`, uma URL) como a sua
+
+@ 0 1 0 10d73b265382a0130c05d5bec96ee658
++     com espaços em branco ou aspas diferentes são iguais quando os seus argumentos são iguais.
+
+@ 0 2 0 17831dbe0660d49d0995ed8ebc2413ca
++       que as duas partilham. Cada execução recebe um `WorkingDirectory` e um `Environment` para
++       o filho (um ambiente capaz de enumerar as suas variáveis substitui inteiramente o deste
+
+@ 0 2 0 0e07798553b4764a1e50b5faeeff2643
++       `exec` espera o processo e interpreta a sua saída como o tipo nomeado; `fork` inicia-o e
++       devolve o `Job`; `detach` inicia-o e guarda só o seu `Pid`. O `apply()` sem argumentos é
+
+@ 0 3 0 0bb263130a024458177eae6afd0bdbd7
++       Um `Command` construído por `sh"…"` tem `Exec` definido como a sua primeira palavra
++       (`sh"ls -la"` é um `Command { type Exec = "ls" }`); um construído com `Command(…)` deixa-o
++       abstrato. `apply()` usa-o para convocar `Exec is Intelligible`, a evidência do tipo de
+
+@ 0 1 0 0ca1c10441348cd817535556a42d97d2
++   entry #fork   inicia o processo e devolve o seu `Job` sem esperar
+
+@ 0 1 0 1fab082d2cdb209301f81132ca83094f
++       devolve um `Job[Exec, result]^` de imediato: o tipo de resultado é fixado agora e lido com
+
+@ 0 1 0 0ad74be53424067a16e2c6608a7c1df6
++       `Exec.Event is Loggable`, e regista `Exec.Event.ProcessStart` ou `PipelineStart` em `info`.
+
+@ 0 3 0 088e1681718237260fda7da5da2878a0
++       Para um filho que deve continuar a correr além deste programa — um servidor, um daemon. A sua
++       entrada padrão é o dispositivo nulo, e a sua saída e os seus erros são descartados (`detach()`) ou
++       acrescentados a um ficheiro de log (`detach(log)`, que aceita qualquer tipo de caminho
+
+@ 0 1 0 181480140b394a2d045222b1d5291fd4
++       `fork` herda pipes que ninguém esgota, e um servidor que escreve neles acaba por bloquear; um
+
+@ 0 2 0 071ac7e11ccca1071732f8892b1c5bc5
++       do filho é o `Environment` em âmbito, de modo que `environments.emptyEnvironment` com
++       `variables(…)` lhe dá exatamente as variáveis nomeadas. Regista `ProcessStart` e lança
+
+@ 0 3 0 1ce8085444ceed7b183b239035b2fd85
++   entry #exec   executa o processo até ao fim e lê a sua saída como o tipo nomeado
++       `exec[result]()` é `fork[result]().await()`: o processo é executado, e a sua saída é
++       interpretada pela instância `result is Computable` em âmbito — `Text`, `List[Text]`,
+
+@ 0 1 0 1d1fedd75eafea240283259e27c68f9e
++       é uma falha ou uma resposta, e se a chamada devolve quando o processo termina (`Text`) ou
+
+@ 0 3 0 124b5e514c536a44104870669cedd3fa
++       último comando de uma pipeline como o seu comando. Um programa que corre e termina com status
++       diferente de zero não é um erro: peça um `Exit` para ver o seu status.
++   entry #apply   `command()`: executa-o com o tipo de resultado que o seu nome implica; `a(b)`: a pipeline `b | a`
+
+@ 0 1 0 03f591a95c3f01450cd9a64766a37a1c
++       saída de `a` alimenta `b`. As duas formas achatam-se, de modo que uma pipeline aplicada a uma
+
+@ 0 1 0 0ccf1ed682eab25003ec033a97a8d09e
++       uma pipeline encadeada num comando, ou um comando numa pipeline, estende-a em vez de
+
+@ 0 1 0 17550c2da4ead2cc10c7b7a6165334b4
++ entry .Command   um programa e os seus argumentos, como valor: construído por `sh"…"`, executado com `exec`, `fork` ou `pty`
+
+@ 0 2 0 088ff00b147a168903ca278a7b73a9db
++       `Command(t"ls", t"-la")` a direta; os dois são iguais quando os seus argumentos são, embora só
++       a forma interpolada carregue o seu nome no seu tipo `Exec`.
+
+@ 0 1 0 0b351fa0827e996719433cbc8c0afc93
++       Um comando é renderizado de duas maneiras: `show` o dá como seria digitado num shell, com
+
+@ 0 2 0 0a8711b887ac9bf8098264370768ada8
++       dá a forma estrita, com cada argumento entre aspas simples, para passar um comando inteiro a
++       um shell. Um comando também pode ser substituído em outro `sh"…"`, como os seus argumentos.
+
+@ 0 2 0 1f046148d1d3af7e02b4902f2841c529
++       Na JVM e no Scala Native, `#pty` executa o comando num pseudoterminal em vez de em pipes;
++       `Command.OnTerminal` é o valor que ele devolve.
+
+@ 0 1 0 183ae67aa9fa10f61e85c1bd1f73d00b
++   entry .showable   renderiza um comando como seria digitado num shell
+
+@ 0 1 0 1947290a3ce924aa053b8b9e62e49d01
++   entry .OnTerminal   um comando a ser executado num pseudoterminal novo de um dado tamanho
+
+@ 0 1 0 1917a55b98d8a8650a2c3bce4036df80
++         O que `Command#pty` devolve: o comando, a `#width` e a `#height` do terminal em
+
+@ 0 2 0 07d8ad1e991be62d140d9c79403dabde
++         líder de sessão (de modo que o terminal é o seu terminal de controlo, e um `^C` digitado
++         nele o interrompe) e liberta o terminal depois. Na JVM isso passa pela API de funções
+
+@ 0 1 0 0ca23ce88ddaf0e71a3c1d05ebe80070
++         execução a um bloco como um `Command.OnTerminal.Job` e encerra-o quando o bloco retorna ou
+
+@ 0 1 0 0d9212b4327a42a90b2c4cbc39030048
++         fechamento de um terminal real, e é morto se não tiver terminado num segundo. A saída do
+
+@ 0 2 0 10529b348bda634519d885e97096c174
++         terminal. Um terminal não tem fim de entrada: um programa que lê até ao fim do ficheiro
++         recebe o carácter de fim de ficheiro, `^D` (byte 4), em vez de ter a sua entrada fechada.
+
+@ 0 1 0 14ccd48bf3573f171286d1cf818c2f24
++         precisa de ser) que recebe o `WorkingDirectory`, o `Environment`, a `Tactic[Exec.Error]` e o
+
+@ 0 1 0 1884c147258b19951bbe9065a18c1944
++         comando num terminal novo, passa o seu `Job` ao bloco como valor contextual e encerra-o
+
+@ 0 1 0 07ceffee9a1fa0b01e319ba321c3d949
++         No âmbito implícito, de modo que não precisa de import, mas precisa de um
+
+@ 0 2 0 18c1b876c2bb87ea066b5f42178dc570
++         `Exec.Event is Loggable` em âmbito onde `session` é chamado. O bloco recebe um
++         `Command.OnTerminal.Job` como o seu valor contextual `session`, que pode ser usado dentro do
+
+@ 0 1 0 08ccf1c97bb82d9d05a7861b1f7260f6
++     entry .Job   um `Job` executado num pseudoterminal: redimensionável, com uma disciplina de linha configurável
+
+@ 0 2 0 0a8fb2b1583a04d515a6c13408b1e8d4
++           três coisas que só um terminal tem. O seu stream de saída é o do terminal, levando também
++           o erro padrão, e o seu stream de erro é vazio.
+
+@ 0 1 0 10230af9d03dbf920ceb02fa2284cfdd
++       entry #mode   a disciplina de linha do terminal, como um `Termios`, que se pode ler e atribuir enquanto o comando corre
+
+@ 0 1 0 07691da61bb0fcc10acfd2a03b5f5a7d
++           `terminal.mode = Termios.raw` define-as, deixando o resto da disciplina como está — o que
+
+@ 0 2 0 0cebc2a5781c7c781e3cd85c4a334193
++     entry #exec   executa o comando no seu terminal até ao fim, lendo a sua saída como o tipo nomeado
++         Como `Executable#exec`, mas num pseudoterminal novo: a saída lida é a do terminal, com o
+
+@ 0 1 0 1500dfd255d051980f6a18eeb853e7b1
++   entry #arguments   o programa e os seus argumentos, em ordem
+
+@ 0 2 0 1788206b680e300b05921fb081479cbb
++       A entrada do comando é o dispositivo nulo, e a sua saída e os seus erros não vão a lugar nenhum,
++       ou são acrescentados ao ficheiro de log dado (com os seus diretórios pais criados). Veja
+
+@ 0 3 0 13f64ef9d10f2b420bdefe151f83dcc7
++   entry #fork   inicia o comando e devolve o seu `Job` sem esperar
++       Inicia o programa sobre pipes, no `WorkingDirectory` e com o `Environment` em âmbito,
++       regista `Exec.Event.ProcessStart` e devolve um `Job[Exec, result]^`. Lança `Exec.Error`
+
+@ 0 4 0 14010b770b03044e067ac4a0051d44ef
++   entry #pty   este comando, a ser executado num pseudoterminal do tamanho dado
++       `pty(width = 80, height = 24, termios = Unset)` devolve um `Command.OnTerminal`: nada é
++       executado até ao seu `exec` ou um `session`. Um `Termios` dado aqui é definido antes que o
++       comando comece; `Termios.raw` é o que um programa de ecrã inteiro quer.
+
+@ 0 1 0 0fa8524555611178040e0993d14925d4
++       Cada argumento entre aspas simples, com uma aspa simples dentro de um deles escrita como
+
+@ 0 1 0 06191bc4c4d4274b1231c8db27f6f14a
++       `show` e `inspect` como os seus comandos unidos por ` | `.
+
+@ 0 3 0 0a130c5db1da14aa027e9a8c3f2a0a65
++   entry #fork   inicia todos os estágios, ligados entre si, e devolve o `Job` do todo
++       Regista `Exec.Event.PipelineStart`. A saída, o status de saída e o `pid` do job são os do
++       último estágio; o seu `stdin` e o seu `intake` escrevem no primeiro. Veja `Executable#fork`.
+
+@ 0 1 0 031278da409ea457136e5247940a1efb
++ entry .Job   um subprocesso em execução, vindo de `fork`: os seus streams, o seu resultado, o seu término e o seu tempo de vida
+
+@ 0 1 0 09e3b73f0fb38ffa05e6247095f85e30
++       `Job[exec, result]` é o que `Executable#fork[result]()` devolve: um handle ativo para o
+
+@ 0 1 0 1a600ab209c4180c0bcfcc6e71464024
++       num valor não rastreado, embora possa ser partilhado entre tarefas: uma esgotando cada
+
+@ 0 2 0 0f608458ec2edd5116f7d3a3ea787518
++       status que um `Computable` lê), um `Process.Ref` (o pid e os sinais) e `Durable`. O seu tipo
++       `result` foi fixado no fork, e `#await` lê-o por meio do `Computable` em âmbito.
+
+@ 0 1 0 083236bd1613b74c069730d176ce068d
++       são os do último estágio, e `stdin` e `intake` escrevem no primeiro. Um job num
+
+@ 0 1 0 0a20f3a4ba5aa41006cec4f374b5eb16
++   entry .writable   `stream.writeTo(job)`: qualquer stream que o `Process.Input` do job aceite, para a sua entrada padrão
+
+@ 0 1 0 09509c89e1cbbbb810d1993a75321f31
++       `t"hi\r".writeTo(terminal)` usa numa sessão de pseudoterminal.
+
+@ 0 1 0 0681f13a0284b6770ed9245203ea7c8a
++   entry #attend   espera o processo terminar, descartando o seu status e a sua saída
+
+@ 0 1 0 121c250f741196a60e7059290c398233
++       Um `Stream[Data] over Credit`, puxado à medida que é forçado; cada chamada continua a ler de
+
+@ 0 1 0 0fabeeba6133231a152db97492db6af9
++       `Tactic[Truncation.Error]`, lançada se o stream terminar antes do que o seu enquadramento diz.
+
+@ 0 1 0 0aca96ddd16cc24c0f92894dc2d47c1a
++       Como `#stdout`, a partir do pipe de erro. Num pseudoterminal, o stream de erro é vazio, já
+
+@ 0 3 0 10334984467c50ad0e0763ec220114f5
++   entry #text   toda a saída padrão, como texto UTF-8, lida até ao fim do stream
++       Bloqueia até que o processo feche a sua saída (normalmente, até que ele termine).
++   entry #errorText   todo o erro padrão, como texto UTF-8, lido até ao fim do stream
+
+@ 0 1 0 1a9bf28cbf6342441ca01117b450970e
++       os trata; um `Stream[Array[Text]] over Credit` cujos `records` são as linhas, uma de cada vez.
+
+@ 0 1 0 1493d07e8cd2237c146904720231b5fe
++   entry #status   espera o processo terminar e dá o seu código de saída bruto
+
+@ 0 1 0 0775c4357312667f1dfdb37dfc37aa4d
++       (`137` para `SIGKILL`). `#exitStatus` dá o mesmo como um `Exit`, registado no log.
+
+@ 0 2 0 00d7ef06015c37f10ffab02503ba1617
++       `Process.Input is Writable by` — `Data`, ou `Text` com um `Codepage` em âmbito —, escreve-o
++       e fecha a entrada do processo, o que serve para um programa que lê a sua entrada até ao fim e
+
+@ 0 2 0 1d2210545ca34f8b05a5f8cd81f50867
++       `flush` envia-o, com o pipe deixado aberto, de modo que um servidor de linguagem ou um REPL
++       pode receber uma mensagem, ter a sua resposta lida e receber outra; `finish` fecha o pipe.
+
+@ 0 1 0 0d776bbc95b2f9c503e649a1575a64d5
++   entry #await   o resultado do job, por meio do `Computable` em âmbito, agora ou dentro de uma duração
+
+@ 0 1 0 0c26230b39fd72b90dd7eca99e4ffdbb
++       `Tactic[Truncation.Error]`, lançada se a saída terminar antes do que o seu enquadramento diz.
+
+@ 0 2 0 0d2fff3e8a7b3ef80cb08eacab124956
++   entry #exitStatus   espera o processo terminar e dá o seu status como um `Exit`, registado no log
++       `Exit.Ok` para zero, caso contrário `Exit.Fail(code)`; regista `Exec.Event.ProcessExit` em
+
+@ 0 1 0 1f502ef53b7eb56c04377df84410d832
++       `destroy()`: o processo pode capturar o sinal e fazer a limpeza, ou ignorá-lo. Regista
+
+@ 0 1 0 02f88572935a2b8c09c91f088cba96e8
++       `destroyForcibly()`: o processo não pode ignorá-lo. Regista `Exec.Event.KillProcess` como
+
+@ 0 1 0 12e9a73d28467f6c1e970580be31f371
++   entry #process   o `Process` do sistema operativo por trás do job, pelo seu pid
+
+@ 0 1 0 15ed45b24d1b46b715336af76d6bf626
++       O trait a partir do qual uma instância de `Computable` calcula o seu resultado: a saída e o
+
+@ 0 1 0 0cba3612e2d0e98f13d23e2380a00db1
++       `Job` é a sua única implementação. Um novo `Computable` é escrito contra ele.
+
+@ 0 2 0 149feb95d2915e54069d6cb5725bce16
++   entry #text   toda a saída padrão como texto UTF-8, lida até ao fim
++   entry #errorText   todo o erro padrão como texto UTF-8, lido até ao fim
+
+@ 0 1 0 096e1dc4e6c255090ebddac899df9efc
++       status de saída significa. `exec[T]()` e `Job#await()` convocam-na para o seu parâmetro de
+
+@ 0 1 0 019eafabc293872b02eaeb05eaeaff7a
++       row  qualquer tipo de caminho `Instantiable across Paths from Text`  a saída padrão, aparada, descodificada como o caminho: `sh"which git".exec[Path on Linux]()`
+
+@ 0 1 0 08e8879cd434c34301183cf3bf337123
++       O tipo de uma linha de cada vez é uma `Chain` porque um `Iterator` exclusivo não pode ser o
+
+@ 0 1 0 0e9af124118c39df16afabaabd4b37c8
++       `Subprocess#stdout()` num `Job` criado com fork.
+
+@ 0 1 0 1a1cac3dd59e23540f0d68b46dfada7d
++       as suas leituras precisam:
+
+@ 0 1 0 1d4907844844dab711d0e0a98169ab3b
++       Uma leitura interrompida — o stream terminando antes do que o seu enquadramento diz — é um
+
+@ 0 1 0 1ae55b500635b746028527c4e1a08570
++       Precisa de um `Buffering` em âmbito. A cadeia é pura e memoizante: forçá-la puxa a próxima
+
+@ 0 1 0 0ad87dc6b952279d1783d1601601a1e2
++   entry .list   `List[Text]`: as linhas da saída padrão, depois de ela terminar
+
+@ 0 2 0 09d74fc625f134210ecc2fca160533d4
++   entry .unit   `Unit`: espera o processo terminar e descarta a sua saída e o seu status
++   entry .instantiable   qualquer tipo de caminho: a saída padrão, aparada, descodificada como o caminho
+
+@ 0 1 0 154c14f63151727903ebb74d7e379fb2
++   entry .computable   lê todo o erro padrão, como texto, num `Stderr`
+
+@ 0 1 0 131d9455a9a3d1f0029695ee15ed7fb7
++ entry .Process   um handle para qualquer processo do sistema, por `Pid`: a sua árvore, o seu tempo de vida e os seus sinais
+
+@ 0 1 0 08f566dca8853fb007f74f4b0884100c
++       sistema operativo, quer este programa o tenha iniciado, quer não. `Process()` é o processo
+
+@ 0 1 0 167b3c91dcefd516122ab8c932f8625a
++       esse pid), `Process.all` cada processo visível a este e `Process.roots` os que não têm pai.
+
+@ 0 1 0 1aa7bca94f2b82531b1d3d1e6d1b3eaf
++       `#children` para percorrer a árvore, e `Durable`. É uma capability partilhada: várias
+
+@ 0 1 0 1cee0622771a232c01021cd9ce8c59f5
++       não guardado num valor não rastreado; tire o seu `pid` ou outro valor simples de um
+
+@ 0 2 0 054ed28f481a2f9608ec4de6c2e132c0
++   entry .all   cada processo visível a este
++   entry .roots   cada processo visível que não tem pai
+
+@ 0 2 0 1398e550b3c7cda11eed3cd45025cdea
++         objeto companheiro, e `Job.writable` eleva-os ao próprio job. Um utilizador não constrói um;
++         o seu construtor é interno.
+
+@ 0 1 0 1ed71a0d3fcba817101b108b9e0e7644
++     entry .text   escreve um stream de `Text` na entrada de um processo, por meio do `Codepage` em âmbito
+
+@ 0 1 0 0193d047138b01140b2c290eab04e36a
++   entry .Ref   o que cada handle de processo pode fazer: `pid`, `alive`, `attend`, `kill`, `abort`, tempos
+
+@ 0 3 0 19ca34979793a97400673f379bbb8eb8
++         O trait que `Process` e `Job` partilham: uma referência a um processo do sistema, por
++         pid, com o seu tempo de vida, os dois sinais, e a sua hora de início e o seu uso de CPU onde a
++         plataforma os informa. Um código que só precisa de esperar ou parar um processo pode receber
+
+@ 0 1 0 0df96001810d80a11e3c7ef1f25bd8d3
++       `Process` rastreado, então faça casamento de padrões sobre ele ou tire o seu `pid` com `lay`.
+
+@ 0 1 0 062406815c8907f01ccfd2954078f68c
++       inspecionado como o número marcado com `↯` (`Pid(1234L).show` é `↯1234`), descodificado a
+
+@ 0 1 0 0ad34eb6159b65d50c15d9d0332fb799
++       (com um `Environment` no âmbito) é o pid do agente SSH em execução; lança `Number.Error`
+
+@ 0 1 0 008f68a741e84bf20563d6993db8b73a
++         nada: o processo terminou, ou nunca existiu. Precisa de um `Diagnostics` no âmbito para
+
+@ 0 1 0 0b05dac4867f73b517e9598d3bcb7f80
++ entry .Exec   o vocabulário da execução de um comando: `Exec.Error` e os `Exec.Event`s registados no log
+
+@ 0 2 0 1988ff5ac34c63810cf1fa57bf55c2e4
++       os inícios, os términos e os sinais registam no log. (`Executable#Exec`, o membro de tipo
++       que contém o nome de um comando, é outra coisa, que partilha a palavra.)
+
+@ 0 1 0 19c2b5900ee304e51ce70385eac97480
++         ele não está no `PATH`, ou o ficheiro não é executável —, e por `exec` quando uma
+
+@ 0 3 0 0eae70d7c670e2440e5294bcc9336257
++     entry #stdout   qualquer saída padrão anexada, como `Data`; vazia por omissão
++     entry #stderr   qualquer erro padrão anexado, como `Data`; vazio por omissão
++   entry .Event   o que a execução de um comando regista no log: inícios, términos, abortos e kills
+
+@ 0 1 0 0de1b490afc5e22a09c30ddfcd293e77
++         Todo `Event` tem a tag `Log.Process`. `ProcessStart(command)` é registado em `info`
+
+@ 0 2 0 00707a26b7639c6a1ae8b64e120ef6e1
++         Loggable` precisa de estar no âmbito onde quer que estes sejam executados;
++         `logging.silentLogging` descarta-os.
+
+@ 0 1 0 09d9a998015b52a2074f97b02fefeb8e
++       `PosixCommands`, então a evidência de cada utilitário POSIX está no âmbito implícito sem
+
+@ 0 2 0 11cba0c3d67bb05417dd9e3284ba80a8
++       pelo compilador. O given para `wait` chama-se `waitCommand`, já que `wait` é um método de
++       cada objeto.
+
+@ 0 7 0 0f611175331bc2051314f1ef6644af91
++   entry #cat   `cat` (concatena ficheiros) é executado como `Chain[Text]`: as suas linhas, de forma preguiçosa
++   entry #chgrp   `chgrp` (muda o grupo de um ficheiro) é executado como `Exit`: o seu status é o seu resultado
++   entry #chmod   `chmod` (muda o modo de um ficheiro) é executado como `Exit`: o seu status é o seu resultado
++   entry #chown   `chown` (muda o proprietário de um ficheiro) é executado como `Exit`: o seu status é o seu resultado
++   entry #cksum   `cksum` (o checksum CRC e o tamanho de um ficheiro) é executado como `Text`: toda a sua saída, quando ele termina
++   entry #cmp   `cmp` (compara dois ficheiros byte a byte) é executado como `Text`: toda a sua saída, quando ele termina
++   entry #comm   `comm` (as linhas que dois ficheiros ordenados partilham ou não) é executado como `Text`: toda a sua saída, quando ele termina
+
+@ 0 1 0 10016e60a42908f6092e44b118457f1d
++   entry #cp   `cp` (copia ficheiros) é executado como `Exit`: o seu status é o seu resultado
+
+@ 0 1 0 175d4d7f60f9185b19e708fbe401b835
++   entry #csplit   `csplit` (divide um ficheiro por contexto) é executado como `Text`: toda a sua saída, quando ele termina
+
+@ 0 1 0 01f5ceea1b749d370a4846cc850a5a20
++   entry #diff   `diff` (as diferenças entre dois ficheiros) é executado como `Text`: toda a sua saída, quando ele termina
+
+@ 0 1 0 13dc67add594804f079797c9cdd74680
++   entry #file   `file` (adivinha o tipo de um ficheiro) é executado como `Text`: toda a sua saída, quando ele termina
+
+@ 0 1 0 0150dc3efdf82bf114c68b3cf814c99c
++   entry #head   `head` (as primeiras linhas de um ficheiro) é executado como `Chain[Text]`: as suas linhas, de forma preguiçosa
+
+@ 0 2 0 1e35f7bbb810e09c0f4b139c8b9e8f22
++   entry #id   `id` (as identidades do utilizador e dos grupos) é executado como `Text`: toda a sua saída, quando ele termina
++   entry #join   `join` (junta dois ficheiros por um campo comum) é executado como `Text`: toda a sua saída, quando ele termina
+
+@ 0 1 0 1b7b1e4d3f5cd06e0ae96755224910a2
++   entry #lp   `lp` (envia um ficheiro para uma impressora) é executado como `Text`: toda a sua saída, quando ele termina
+
+@ 0 2 0 02625982dec09ddd198622804280706e
++   entry #mknod   `mknod` (cria um ficheiro especial) é executado como `Exit`: o seu status é o seu resultado
++   entry #mv   `mv` (move ficheiros) é executado como `Exit`: o seu status é o seu resultado
+
+@ 0 2 0 0975a90c8001a108109800c5228f04ff
++   entry #od   `od` (despeja um ficheiro em octal ou em outra base) é executado como `Text`: toda a sua saída, quando ele termina
++   entry #paste   `paste` (junta ficheiros linha a linha) é executado como `Text`: toda a sua saída, quando ele termina
+
+@ 0 1 0 08e12809fe54984a19691806cf92b6fd
++   entry #pr   `pr` (pagina um ficheiro para impressão) é executado como `Text`: toda a sua saída, quando ele termina
+
+@ 0 1 0 1a8f096cf56609041341b966f3a8d55c
++   entry #rm   `rm` (remove ficheiros) é executado como `Exit`: o seu status é o seu resultado
+
+@ 0 2 0 012535aef36794e1187a23ec74097aa6
++   entry #split   `split` (divide um ficheiro em pedaços) é executado como `Text`: toda a sua saída, quando ele termina
++   entry #strings   `strings` (as strings imprimíveis num binário) é executado como `Chain[Text]`: as suas linhas, de forma preguiçosa
+
+@ 0 2 0 054cfee42c300f601dc72c1ebbe5e3ca
++   entry #tail   `tail` (as últimas linhas de um ficheiro) é executado como `Chain[Text]`: as suas linhas, de forma preguiçosa
++   entry #tee   `tee` (copia a entrada para ficheiros e para a saída) é executado como `Text`: toda a sua saída, quando ele termina
+
+@ 0 1 0 15936666ea71d9181023873b1e45f95d
++   entry #touch   `touch` (atualiza os carimbos de tempo de um ficheiro, criando-o se necessário) é executado como `Exit`: o seu status é o seu resultado
+
+@ 0 1 0 0ccc695c712c3b04067b1b99530c17c5
++   entry #umask   `umask` (a máscara de criação de ficheiros) é executado como `Text`: toda a sua saída, quando ele termina
+
+@ 0 2 0 1b1914615912cc17162c467d2d392e25
++   entry #uudecode   `uudecode` (descodifica um ficheiro codificado com uuencode) é executado como `Text`: toda a sua saída, quando ele termina
++   entry #uuencode   `uuencode` (codifica um ficheiro para e-mail) é executado como `Text`: toda a sua saída, quando ele termina
+
+@ 0 2 0 0a30b0011ae422860c36341adf9e96f4
++   entry #who   `who` (quem está ligado) é executado como `Text`: toda a sua saída, quando ele termina
++   entry #write   `write` (escreve no terminal de outro utilizador) é executado como `Text`: toda a sua saída, quando ele termina
+
+@ 0 1 0 141bc5a7def3694e19cce6c3c8b54737
++       `Computable` para tipos de caminho. O tipo precisa de ser fixado pelo tipo esperado, já que o
+
+@ 0 1 0 02306961bd2f9f5f012d2114945eaea9
++       `#show` renderiza-o como o texto de um argumento, que o interpolador então escapa conforme
+
+@ 0 1 0 0e163394b0c1d95808494bb1af5a6e35
++       objeto companheiro cobre cada tipo `Encodable in Text` — um `Path`, uma URL, um `Pid` —, e
+
+@ 0 2 0 096f3f04df86d7151044fc17bb97797e
++       e como o que ele escreve chega ao ecrã, nomeadas segundo as flags POSIX de `termios` que
++       representam, cada uma um `Boolean` que é ligado por omissão. `.cooked` é tudo ligado —
+
+@ 0 1 0 136ee16c30f39a181db0e779acfaff9c
++       desligado, como um programa de ecrã inteiro configura antes de desenhar. Um `Termios` dado a
+
+@ 0 1 0 00700f82193ee7bd0a12190a02808416
++   entry .cooked   todas as chaves ligadas: entrada editada e ecoada uma linha de cada vez, `^C` é um sinal
+
+@ 0 1 0 0a3936274decf1dc01f134e6d99af580
++       O que `stty raw -echo` configura, e o que um programa de ecrã inteiro, como um editor,
+
+@ 0 1 0 0872f06fe5ca1dfa06f70c649a764d10
++   entry #canonical   `icanon`: se a entrada é reunida e editada uma linha de cada vez, ou entregue como é digitada
+
+@ 0 1 0 16efb670d340915a1f0476955cb6c4a6
++       T]` no âmbito da interpolação é uma forma de substituir um tipo, sendo `Parameterizable`
+
+@ 0 1 0 044b4cf3f865c7c4113e9d14c420b0c2
++   entry .Context   onde o parser está: `Awaiting` uma palavra, numa palavra `Unquoted`, em `Quotes2` ou em `Quotes1`
+
+@ 0 1 0 1a97e2e80d8b301a0c7bc4fd02ef12ba
++         carácter foi uma barra invertida não consumida, os argumentos concluídos e em
+
+@ 0 1 0 1aca42b18dc52e99034ffcd687538bb9
++         Lançado pelo parser e relatado pela macro como um erro de compilação no carácter
+
+@ 0 1 0 184e274fc2d2fe2a0e205ed3080a7258
++     entry #offset   onde no literal está a falha, contando cada substituição como um carácter
+
+@ 0 1 0 0f8dea7bb8792eed030310becaa599a4
++     entry .initial   o estado antes de qualquer carácter: aguardando uma palavra, sem argumentos
+
+@ 0 1 0 1a313d8d59320e4f10c168a60a869d37
++       Verifica o literal com `Sh.Runtime` (relatando um `Sh.Error` no carácter que o causou,

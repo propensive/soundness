@@ -1,0 +1,124 @@
+jiku 2 language
+
+@ 0 2 0 026128dfd617b1cc0bfae45bbcf33123
++ Um documento [OpenAPI](https://www.openapis.org/) descreve uma API REST: os seus caminhos,
++ parâmetros e schemas de pedido e de resposta. Aqui essa descrição torna-se um *cliente
+
+@ 0 3 0 1665d96428dd75b110ea22d6f5c80c46
++ erro de compilação, detetado onde a chamada é escrita. Um parâmetro de `type: integer` com
++ `format: int64` é um `Long`, e um `Int` também é aceite. Um segmento que a especificação escreve
++ com caracteres que o Scala não permite num identificador é escrito entre crases, como em
+
+@ 0 3 0 157bbf61e471a29b04293b05ff57493a
++ A URL base vem do primeiro servidor da especificação, com as suas `{variables}` nos seus valores
++ predefinidos, e é verificada como URL enquanto o código compila. Uma especificação cujo servidor é
++ relativo, como `/api/v3`, ou que não declara nenhum, precisa de receber a sua base de quem chama. Uma
+
+@ 0 2 0 16145be4ef9d57bf1d3cf24c39ef1800
++ row  `body`  o corpo, com o seu `MediaType`
++ row  `accept`  o tipo de média pedido
+
+@ 0 1 0 1e1287bac0740053100fee18625b25ca
++ ### Chamar
+
+@ 0 3 0 1492e960b415ed16118201393a6fc3be
++ Um endpoint é invocado com o seu método, com os seus parâmetros de consulta e de cabeçalho como
++ argumentos nomeados e com um corpo de pedido como valor. `call` executa o pedido e lê a
++ resposta como o tipo pedido, que precisa de estar de acordo com o schema de resposta que a
+
+@ 0 2 0 04e15e577229333616d8fbd65a306471
++ O primeiro é `GET /pets/42`, descodificado de acordo com o schema. O terceiro envia um corpo de
++ pedido tipado. O último responde `204` sem corpo, de modo que o seu resultado é `Unit`.
+
+@ 0 1 0 1bec544f6bf49fe016e697dc2d60e535
++ Um parâmetro declarado no item de caminho aplica-se a todas as operações dele. Um parâmetro
+
+@ 0 1 0 1d2587e3ebdfec7a0dba17a1c161e302
++ de pedido `$ref`. Onde uma operação declara várias respostas de sucesso, `200` tem
+
+@ 0 1 0 0824a94f3367ee33067ba0e9980bb9bf
++ A especificação de uma API nomeia os seus esquemas de segurança, que podem ser uma chave de API em
+
+@ 0 2 0 1199c06e2585855d1eb12748a40d83ac
++ parâmetro de cabeçalho, e é enviado como cabeçalho. Cada tipo de esquema recebe a sua própria
++ credencial e envia-a à sua maneira:
+
+@ 0 1 0 11c24140f24a297e1a759285e7a1785a
++ row  OAuth 2, OpenID Connect  `Credential to Authorization`, ou `Credential to Auth` para um token obtido noutro lugar  como uma autorização `Bearer`
+
+@ 0 1 0 1114f86bb38f1930062f570666066133
++ Um token OAuth 2 ou OpenID Connect é verificado, antes que o pedido parta, contra os âmbitos
+
+@ 0 2 0 13a3f41ac0cf19020ba731f2414594c7
++ oferece requisitos alternativos, é usado o primeiro para o qual cada esquema tem uma credencial
++ no âmbito. Uma operação cujo `security` é vazio não precisa de nenhuma.
+
+@ 0 1 0 0c7751879eb7617e02c8527f5953aa64
++ Cada resposta que uma operação declara fora da faixa de sucesso tem o seu próprio tipo de erro,
+
+@ 0 2 0 0a5d6a34f9f0630f0d2ed4d2fef14970
++ row  um objeto JSON  um registo tipado pelo schema do erro
++ row  de um tipo de média com um portador  o portador do tipo de média
+
+@ 0 1 0 13aaa90a9893540e10ca5d483b36f26b
++ O `Api.Response` da operação regista a união deles como o seu `Failure`. Assim, `attempt` dá um
+
+@ 0 2 0 140a5609a48d86650d5215402b91ce38
++ Os servidores nem sempre seguem as suas especificações. Uma resposta com um status não declarado
++ lança `Api.Violation`, que carrega o status e os bytes do corpo. Cada chamada pode encontrá-lo, e
+
+@ 0 1 0 061e04e0fc2c9c8d01df935b515eec8d
++ ### Tipos de média e os seus portadores
+
+@ 0 2 0 0703e0dcfd7f761212012a68661c8192
++ A especificação nomeia o tipo de média de cada corpo, e um `Construable` nomeia o tipo que
++ transporta esse tipo de média: `("application/json" is Construable to Json)`, ou
+
+@ 0 1 0 1d6075edc619e58f1f45b11442dd02cb
++ leitor e o escritor do portador fazem o trabalho. Cada mapeamento é um valor contextual da
+
+@ 0 1 0 1f3f64d82d6c18170aea328616f532b0
++ column  Tipo de média
+
+@ 0 1 0 1bdc7c69069b29c91e2e0abcf9bde260
++ tipos de média, é escolhido o primeiro com um mapeamento no âmbito, com `application/json` em
+
+@ 0 1 0 10af790ad6863f961343e67e60f29e8e
++ Um corpo de pedido é codificado para o portador do tipo de média e escrito pelo `Postable`
+
+@ 0 1 0 1950d0d677d0555109dbe19d4297abaf
++ ### Registos a partir de uma resposta
+
+@ 0 1 0 0de8575a45e021911d299010ede225c7
++ row  `record()`  um registo tipado pelo schema de resposta
+
+@ 0 2 0 08bb827a7303cb5703803139ead1513d
++ [registo](records.md) tipado pelo schema de resposta, com um membro para cada propriedade, no
++ tipo que o schema declara. Objetos aninhados e referências a schemas de componentes são registos
+
+@ 0 3 0 0cbdaa630b560160097031f263a67bf1
++ A própria especificação também é um valor. `OpenApi` descodifica um documento OpenAPI 3.x de JSON
++ ou YAML em partes tipadas: info, servidores com as suas variáveis, caminhos, operações, parâmetros,
++ corpos de pedido, respostas, e schemas, parâmetros, respostas e corpos de pedido de
+
+@ 0 1 0 1b0a4d107f50db551323c4e3a7b3cf7a
++ é traduzido para JSON e lido pelo mesmo descodificador, de modo que as duas formas não podem
+
+@ 0 1 0 17668898a5f6c39d0072fe98355ab051
++ Um parâmetro, resposta ou corpo de pedido escrito como um `$ref` é mantido como um
+
+@ 0 1 0 0651e418678e0417052adffc1f5fdc2e
++ resolvida da mesma forma, um salto de cada vez, de modo que schemas cíclicos permanecem finitos. Um
+
+@ 0 1 0 05d231e8fe80243910befee46c10d9d5
++ Eles estão versionados em `lib/apoplexy/res/test/openapi`, com a sua procedência.
+
+@ 0 1 0 1772754710cb7bb907fa310163fae588
++ - [Cliente HTTP](http-client.md) transporta os pedidos e descreve os backends.
+
+@ 0 2 0 1ce306a45ac87db511f85deeb17fd652
++ - [Registos](records.md) descreve os registos tipados que `record()` dá.
++ - [JSON](json.md), [XML](xml.md) e [YAML](yaml.md) descrevem os portadores dos tipos de média
+
+@ 0 1 0 141f5b741cb539cb05d9ab6ae5881661
++ - [Tipos de média](media-types.md) descreve os valores de `MediaType` que nomeiam cada corpo.

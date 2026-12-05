@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 0dd367101f31044f088432f93a966e9a
++ # Um único given define o tamanho de cada bloco
+
+@ 0 1 0 0fdd4fccb55585c0134f3bbdcc913a5f
++ `Buffering` no âmbito, e um consumidor não pede mais do que essa política permite, então um único
+
+@ 0 3 0 0febe42461d737011a808e309762fb10
++ Um bloco que atravessa uma fronteira equivale a dezasseis blocos de staging, então os trinta e
++ seis bytes são emprestados em três janelas de no máximo dezasseis.
++ [Ajustar a contrapressão](../../soundness/modules/streams.md#tuning-backpressure) descreve cada

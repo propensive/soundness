@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 1 0 1410588941d5ad38177c4b5c236a63c5
++     `wsSessional`, whose capture-annotated refinement types a synthesised export forwarder
+
+@ 0 1 0 054e92fbb2a9d82d1a4615b95eace30d
++     value, serialised to one complete frame. The handler runs on its own task under the
+
+@ 0 1 0 001729e68b49026e069b4dda00737349
++         The stream is consumed and memoised as the frame's bytes; a `Transmissible` value's
+
+@ 0 1 0 110f6cd1508789cd010d1553c1208e5d
++   entry .transmissible   serialises a message to one complete, unmasked frame
+
+@ 0 1 0 08861e96d90dcf750323744c353d0a82
++ entry .over   tags a value with the format it rides, `value.over[Json]`, so a reply serialises through it
+
+@ 0 1 0 11ce0024f5289d1618cbf53a5462e9dc
++ entry .overTransmissible   serialises `value over format` as one text frame of the format's text
+
+@ 0 1 0 043afb1dc6fdadbf0999e1616a5695e3
++     It is not exported to `soundness`, since a synthesised forwarder would lose its
+
+@ 0 1 0 1663fca3ace622581ea095bbf1d51669
++     retains. Not exported to `soundness`, since a synthesised forwarder would lose its

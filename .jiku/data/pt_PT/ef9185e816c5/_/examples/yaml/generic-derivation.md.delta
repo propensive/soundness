@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 015be27de33c6936106082cdbc449dcd
++ # Âncoras, aliases e um descodificador derivado
+
+@ 0 1 0 1b99d81189c529380912e26dd453a4fe
++ que o documento é lido, então o descodificador que o compilador deriva para uma case class vê um

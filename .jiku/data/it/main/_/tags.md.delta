@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 57 0 115e98ea1bb2f1a712870591f34aa7ce
++ abacist: unità-composte base-mista scomposizione-del-tempo grandezze
++ acyclicity: grafo dag grafo-orientato poset graphviz dot sottografo
++ adversaria: annotazioni metadati riflessione riflessione-a-tempo-di-compilazione
++ ambience: variabile-d'ambiente proprietà-di-sistema configurazione xdg directory ambiente
++ anamnesis: database entità persistenza archiviazione accesso-ai-dati
++ anthology: compilatore-scala compilazione compilatore-programmatico diagnostica
++ anticipation: integrazione ponti-tra-typeclass typeclass-astratte tra-moduli
++ aperture: aprire creare risorsa-con-ambito handle capability permesso modalità
++ apoplexy: openapi swagger specifica-api rest schema
++ archimedes: mathml equazioni notazione-matematica resa
++ austronesian: pojo interoperabilità-java serializzazione isolamento-dei-classloader
++ aviation: tempo data calendario fuso-orario iso8601 rfc1123 festività secondi-intercalari tzdb
++ baroque: numeri-complessi matematica immaginari algebra
++ beneficence: plugin-di-build pubblicazione artefatti distribuzione
++ bitumen: tar archivio pax tarball permessi-unix
++ breviloquence: cbor json-binario binario-conciso serializzazione
++ burdock: bootstrap installatore auto-installatore
++ cacophony: audio suono aiff wav riproduzione registrazione stereo forma-d'onda
++ caduceus: email smtp mime mittente allegato busta
++ caesura: csv tsv dsv foglio-di-calcolo foglio valori-delimitati
++ camouflage: cache cache-lru memoizzazione
++ capricious: casuale rng probabilità gaussiana gamma distribuzione campionamento seme
++ cardinality: tipi-raffinati intervallo-numerico numeri-limitati intervalli
++ cartouche: posizionamento-delle-etichette didascalie ostacoli disposizione prevenzione-delle-collisioni etichette-dei-grafici
++ cataclysm: css foglio-di-stile selettori keyframe media-query font css-tipizzato
++ charisma: chimica tavola-periodica equazione-chimica molecola formula-chimica
++ chaparral: acme https tls certificato letsencrypt rinnovo sni rfc8555 automatico
++ chatelaine: webauthn passkey fido2 autenticazione senza-password chiave-di-sicurezza attestazione
++ chiaroscuro: diff confronto contrasto somiglianza asserzioni-di-test scomposizione
++ clavichord: tastiera pressione-di-tasto tasti modificatori input
++ coaxial: socket tcp udp multicast dns rete socket-di-dominio associabile connessione
++ concordance: collezioni concatenazione accodabile anteponibile unione
++ contextual: interpolazione-di-stringhe interpolatore interpolazione-tipizzata interpolatori-personalizzati
++ contingency: gestione-degli-errori eccezioni tattiche recupero convalida effetti
++ corpuscular: checksum crc32 crc64 adler32 hash-non-crittografico integrità
++ cosmopolite: i18n internazionalizzazione locale lingua poliglotta l10n
++ degustation: tasty superficie-api atomi-api ispezione identità-della-libreria
++ delicious: diagnostica-semantica errori-del-compilatore spiegazioni diagnostica
++ dendrology: diagramma-ad-albero diagramma-dag albero-ascii visualizzazione resa-di-alberi
++ denominative: ordinale indicizzazione a-base-zero a-base-uno intervallo
++ digression: stacktrace code-point fqcn introspezione debugging
++ dissonance: diff diff-di-myers diff-di-testo distanza-di-modifica rilevamento-delle-modifiche
++ distillate: decodificatore codificatore typeclass conversione estrazione
++ diuretic: interoperabilità-java adattatori java-legacy compatibilità tipi-java
++ embarcadero: docker container runtime-di-container
++ enigmatic: crittografia aes rsa hmac cifratura firma pem chiave-pubblica
++ escapade: escape-ansi stili-del-terminale colori stile-del-testo collegamento-ipertestuale ribbon telescrivente
++ escritoire: tabella tabulazione griglia disegno-di-riquadri tabelle-nel-terminale allineamento-delle-colonne
++ espionage: acp agent-client-protocol agente-di-programmazione integrazione-ide json-rpc
++ ethereal: demone ipc processo-in-background installatore-di-servizi client-server
++ eucalyptus: logging log ambito-di-log logger logging-strutturato
++ exegesis: lsp language-server-protocol integrazione-ide
++ exoskeleton: cli riga-di-comando framework-applicativo punto-di-ingresso completamento-della-shell
++ facsimile: pdf cos documento albero-delle-pagine estrazione-del-testo annotazioni segnalibri
++ frontier: impliciti ricerca-dei-given riflessione-a-tempo-di-compilazione enumerazione
++ fulminate: messaggi-di-errore diagnostica fail-fast messaggi-strutturati internazionalizzazione-dei-messaggi
++ galilei: filesystem io file directory link-simbolici volumi posix

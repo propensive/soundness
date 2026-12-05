@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 3 0 0 1693d8334cf2939a02e7b593b8a6b74a
++ A path which is read from text is as valid as one which is written in code. Its root must be
++ the platform's, and each of its names must be one which `/` would accept.
++
+
+@ 0 3 0 06d1dde591bb846604fbbb37a8fbdde2

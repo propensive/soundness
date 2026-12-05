@@ -1,0 +1,137 @@
+jiku 2 language
+
+@ 0 1 0 109abea48d9423c0011cdeaf009a08e6
++ índice não provado dá um `Optional`. O padrão que está a ser drenado é
+
+@ 0 1 0 0da0a8337a59fd7601aa7e08adb2f61a
++ `etc/check-while-count.py`, executado por `make build`, segura a linha: nenhum ficheiro pode
+
+@ 0 1 0 018d20742f34c134011c7cc3b49c8c1c
++ regista.
+
+@ 0 1 0 013969022d7d7bfd18b5046247d4943f
++ row  `xs(i)` sobre um recetor contável  `xs.extent.each: i => … xs(i) …`
+
+@ 0 1 0 0b53ec88550e5701045be4990bcf6e4b
++ row  `xs(i)` e `ys(i)` sobre dois recetores de mesmo comprimento  `xs.coextent(ys).let: shared => … ys(shared(i)) …`, ou `shared.each: (i, j) => …`
+
+@ 0 1 0 0e8d7cdfae697335085bfab1353407f7
++ row  cursor de um byte de cada vez  `xs.survey: cursor => …`
+
+@ 0 1 0 18a669e941fe0fd706d18fd11040d4cb
++ ## Quais recetores podem ser drenados
+
+@ 0 1 0 1ac8e29ae0f5e14914f13a789090643e
++ Só um recetor com uma instância de `Countable` tem um `extent`, e só um com uma instância de
+
+@ 0 1 0 0b1bc4d7589097010180442e83ba9d62
++ confinada e é deixado como está. Os recetores que aparecem:
+
+@ 0 1 0 0207ac26f8b4fd41184c4d075d5cac56
++ column  Recetor
+
+@ 0 2 0 1651e6579c3dc1c10e2c2531ec724693
++ Um buffer mutável a ser preenchido não é uma exceção a contornar: escreva-o por meio de
++ `Array.scribe`, cujo handle marca os seus próprios índices.
+
+@ 0 1 0 1e246a64c276816c1b12cba4bce17408
++ Uma marca pode registar um *comprimento*, além de um limite. `Sized[n]` (proscenium, ao lado de
+
+@ 0 1 0 1c86de203f7da4121fa1112933a6257f
++   comprimento literal devolvem `… & Sized[n]`, assim como `List(a, b)` devolve `& Populated`;
+
+@ 0 1 0 0d1ed14ac5f65e5e06e0174b1b59b94d
++   marca não tem sentido, de modo que um `Data` destinado a ser um meio nomeia o seu tipo:
+
+@ 0 1 0 14fa45fd29d1e541163b53c26c7d6bf0
++   `Self` aparece só em posição de argumento, acrescente um gémeo `sized…`
+
+@ 0 1 0 05bb6da95f1129ea1482c723bb1ecf0b
++   seja aceite onde quer que o simples seja; se `Self` é um resultado ou um elemento de stream
+
+@ 0 1 0 0f56ff4ee6bace771000eb11c9f07b71
++   cabeçalho de chunk de 8 bytes — declara `Sized[n]` no seu resultado e cumpre-o uma vez, na
+
+@ 0 2 0 15681493b2a36abf030ba824e7b5b762
++ Num recetor `Sized[n]`, `xs(156.z)` — ou `xs(Quat)`, já que os literais ordinais são
++ expandidos inline para os seus inteiros — é lido por uma macro que decide `156 < n` ao ser
+
+@ 0 3 0 1a18275a3899094e1238c2be8e99ab78
++ o seu tipo simples (um tipo literal refinado seria inferido para cada `val` que o vincula); um
++ ordinal variável num recetor `Sized` dá `Optional`, como `at`, e `pick`/`extent` continuam
++ a ser as provas para índices calculados. Os comprimentos combinam-se no nível dos tipos:
+
+@ 0 1 0 1673c37aba716dfe140432b1753fb389
++ ## Editar um array congelado
+
+@ 0 2 0 0ea16834f66384a90f7befe826d7fd75
++ Um `while` só pode permanecer quando nenhuma expressão na sua condição é comparada com o
++ tamanho de uma coleção que o corpo indexa. Três formas qualificam-se.
+
+@ 0 2 0 03f86b19580d4dbf196d6169c8218b6d
++    avança por `charCount`. Um comentário acima do laço nomeia o invariante que mantém cada
++    índice dentro do intervalo, e as leituras usam `readUnchecked` com esse comentário como a sua
+
+@ 0 1 0 1b1f6ab2bdc6b26a06ec14f50cdb40b3
++ 2. **`next()`**, para um consumidor com estado que guarda o iterador num campo (a origem de
+
+@ 0 1 0 14387d3421cd6e990f500f420ec63c00
++    `element | Iterator.Exhausted`, de modo que quem chama precisa de casar com
+
+@ 0 1 0 1456bf6f2b271620089cd9b4ae4804d0
++    `Iterator.Exhausted` ou um `Cursor[element]^` que é o seu dono; `cursor.value` lê o elemento
+
+@ 0 1 0 16d2496c8123134f0e2d3f31050a050d
++ materializa o elemento num `var`, e `def current: element`, uma leitura simples — e herdam
+
+@ 0 2 0 0c26b7ef5133eb5219b83fd4528b9d1f
++ `indexed`, `trace`, `excerpt`, `batched`, `distinct`, `concat`, `flatMap`) consomem o seu
++ recetor e devolvem um iterador novo cujo conjunto de capturas nomeia o lambda, de modo que um
+
+@ 0 1 0 1065a6f144029094165595adf5006f5e
++ lambda que devolve uma *coleção* (`Traversable`), nunca um iterador.
+
+@ 0 1 0 0b9aae1510c3d8ce00e8b196a11d99fd
++ Um `scala.collection.Iterator` só é alcançado numa fronteira: `Iterator.from(javaIterator)` e
+
+@ 0 1 0 1394990378c89ba21443fc0c3ce06a9b
++ uma API da stdlib ou do JDK que o exija, marcado com `[stdlib-boundary]`, como cada ponte é.
+
+@ 0 2 0 06c64aecd95c7cd7164bd0cd0bd3b89d
++ Um contador que sobrevive ao seu laço não pode simplesmente ser apagado. Ele pode ser
++ partilhado com um laço posterior que retoma de onde o primeiro parou, e nesse caso remover a
+
+@ 0 1 0 0c3ffb934735b5e61eaec77a08d04018
++ pelo objeto companheiro de um tipo que o ficheiro importa, tem precedência sobre o `each` do
+
+@ 0 2 0 1d0b914de806fd8a1c6d1eb31d1fb6e8
++ apanha um conflito não pode disparar; a correção é renomear o outro método, como
++ `hypotenuse.Bcd#each` tornou-se `eachNibble`.
+
+@ 0 1 0 09394b893ac20d2d0ab7f29bdf3dbf21
++ de compilação que a filosofia de nomes descreve como o que apanha conflitos: cada uma falha em
+
+@ 0 1 0 1d745f5135235e160379d9f7baed9089
++ alcançável pelo âmbito implícito tem precedência sobre uma com marca e remove a marca sem erro
+
+@ 0 1 0 0ae3a622828066a711980d61b5704722
++ outra desaparece — e é por isso que `thru`, `till` e `each` são escritos à mão nos seus ficheiros
+
+@ 0 1 0 0f42d6442e7db3e41330fbcd053cf8ad
++ Os membros de extensão resolvem-se sobre um ordinal com marca: `i.n0`, `i.next`, `i.within(ys)`
+
+@ 0 1 0 18783fa6d4254183051ce5cbf9a83473
++ simples, já que a aritmética sai do intervalo provado). O upcast `(i: Ordinal).n0` já não é
+
+@ 0 3 0 06b517eec5b00a3103308b05a3fad56e
++ cada extensão inline ali alarga o seu recetor com um cast apagado (`ordinal.asInstanceOf[Int]`),
++ porque o inliner não consegue retipar um recetor nu ou anotado contra a marca depois de a
++ chamada atravessar uma unidade de compilação. Mantenha essa disciplina ao acrescentar uma.
+
+@ 0 2 0 18af6c000fb1be5c1c7916b1187a4c49
++ Uma marca não pode servir a dois recetores: `Ordinal in xs.type & Ordinal in ys.type` não é
++ subtipo de nenhum dos dois (refinamentos de alias de mesmo nome não se intersectam num só),
+
+@ 0 2 0 041dc4f2c7fc57e801756ac027af8fc3
++ um ficheiro que os alcança pela primeira vez precisa de `import denominative.*`; só as operações
++ dos próprios objetos companheiros dos tipos opacos chegam pelo âmbito implícito.

@@ -16,7 +16,7 @@ Everything on this roadmap serves one philosophy, elaborated in the
   enforces what signatures promise. Partiality anywhere — including in the Java and Scala
   standard libraries beneath us — undermines everything, so partial APIs are replaced, not
   tolerated.
-- **Coherence.** APIs are predictable, clear and generalised. Similar things share one API;
+- **Coherence.** APIs are predictable, clear and generalized. Similar things share one API;
   variation is a parameter, not a name. If two things share a name, they are the same thing; if
   they have different names, they are not.
 - **Batteries included.** One platform for CLI applications, web applications (server and

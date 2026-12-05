@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 088855240f37d1b00109fd0fb253e344
++ Um literal `j"…"` é JSON que o compilador analisa. Uma vírgula a sobrar é um erro de compilação na
+
+@ 0 1 0 006f2693a4dc27970378ec5929df1c5a
++ [Construir JSON](../../soundness/modules/json.md#building-json) descreve a substituição.

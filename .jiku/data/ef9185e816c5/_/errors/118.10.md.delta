@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 183419b440a5b75f0ef7f8124ae4f7c4
++ **Example.** `↯/s.118.10.1 the TEL did not conform to its schema because the field first-name is required`
+
+@ 0 1 0 134b87d0a09020b114fdba18b08f1cdc
++ **Example.** `↯/s.118.10.2 the TEL did not conform to its schema because the value ab is not a single character`

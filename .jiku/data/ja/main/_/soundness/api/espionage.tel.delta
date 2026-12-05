@@ -1,0 +1,72 @@
+jiku 2 language
+
+@ 0 6 0 1274b1d1c8efd7140ac846930710dad7
++         エージェントがそのターンで行ったすべてを終えた時点で `Connection#prompt` が返すものである。
++         `EndTurn` はエージェントが完了したことを意味する。
++         `MaxTokens` と `MaxTurnRequests` は、トークンまたはモデルへのリクエストの予算を使い果たしたことを意味する。
++         `Refusal` は続行を断ったことを意味する。
++         `Cancelled` はクライアントが `Connection#cancel` でターンを取り消したことを意味し、エージェントはこの方法で答える義務がある。
++         ワイヤ上でのケースは `end_turn`、`max_tokens`、`max_turn_requests`、`refusal`、`cancelled` である。
+
+@ 0 9 0 169e296c4c4cf30109215c8b2b42df4a
++         パーミッションハンドラの結果である。
++         `Selected` は提示された選択肢の一つを指定し、`Cancelled` は選ぶことを断る。
++         `Cancelled` は、ターンが取り消されたときに保留中のすべてのパーミッションのリクエストに対してプロトコルが要求する回答でもあり、接続がそれを自分で与える。
++         `Connection#cancel` の後に届いたリクエストにはハンドラを呼ばずに `Cancelled` で答え、取り消しが届いた時点ですでにハンドラの中にあるリクエストには、ハンドラが戻ったときにその選択を捨てて `Cancelled` で答える。
++         ワイヤ上では、結果は `outcome` メンバーで判別される。
++     entry .encodable   結果を、その `outcome` 判別子とともにエンコードする
++     entry .decodable   `outcome` メンバーによってデコードする。未知の結果には `Json.Error` を発生させる
+
+@ 0 4 0 0b3d9a81e52d9f55155c943d7a714083
++   entry .Cancelled   何も選ばないパーミッションの回答。取り消されたターンでは必須
++       `RequestPermissionOutcome` である。
++       ハンドラは断るときにこれを返し、ハンドラが登録されていないリクエストへの回答もこれである。
++       これは、取り消されたターンの終わり方である `StopReason.Cancelled` とは別物である。
+
+@ 0 8 0 0bf14783c12a33610537f67755fee19e
++   entry .permission   `session/request_permission` のハンドラを登録する
++       `Acp.sessionId`、`Acp.toolCall`、`Acp.options` が貸し出され、`Acp.Selected(optionId)` または `Acp.Cancelled` を返す `PermissionHandler` である。
++       ハンドラが登録されていなければ、すべてのリクエストに `Cancelled` で答える。
++       取り消されたターンのリクエストには、ハンドラが何を返しても `Cancelled` で答える。
++   entry .readFile   `fs/read_text_file` のハンドラを登録し、そのケイパビリティを告知する
++       `Acp.path`、`Acp.line`、`Acp.limit` が貸し出され、テキストを返す `ReadFileHandler` である。
++       これを登録すると `FsCapabilities#readTextFile` が設定される。
+
+@ 0 7 0 02d75603007c7e620cf7b3ca37faa8e6
++         エージェントからのメッセージは種類によって振り分けられる。
++         応答はそれを待っているリクエストと対応付けられるので、複数のリクエストを同時に送信中にでき、任意の順序で答えられてよい。
++         `session/update` 通知は読み取りタスクで順にディスパッチされる。
++         リクエスト（パーミッション、ファイル操作、端末）はそれぞれ起動されたタスクでディスパッチされるので、ユーザーを待っているパーミッションハンドラが更新も応答も滞らせることはない。
++         このライブラリがモデル化していないメソッドへのリクエストには `Method not found` で答え、モデル化されていない通知は無視される。
+
+@ 0 40 0 157c9ff27f14fa8b1039e0829ce64e60
++     entry #Origin   接続の向こう側：`Acp.Agent`
++     entry #lifecycle   `Acp.Agent.Lifecycle` に対して生成されたクライアント：`initialize` と `authenticate`
++         これを直接呼ぶと、接続自身のメソッドが行うエラー変換とバージョン確認を迂回することになる。
++     entry #sessions   `Acp.Agent.Session` に対して生成されたクライアント：`session/*` メソッド
++         `#lifecycle` と同じく、接続自身のメソッドを優先すること。
++     entry #send   与えられたとおりのメッセージを送る。id を作らず、回答も待たない
++         このライブラリがモデル化していない拡張メソッドや通知のための、生の継ぎ目である。
++         この方法で送ったリクエストの応答はどこにも振り分けられないので、これは通知のためのものである。
++     entry #initialize   ハンドシェイク：プロトコルバージョンとクライアントのケイパビリティを送る
++         `Acp.connect` は接続を貸し出す前にこれを呼ぶので、クライアントは呼ばない。
++         エージェントが `Acp.version` 以外のプロトコルバージョンで答えると理由 `Incompatible` の `Acp.Error` を発生させ、`#agentCapabilities` と `#authMethods` のためにエージェントの応答を記録する。
++     entry #authenticate   エージェントが提示した方法の一つで、その id によって認証する
++         リクエストに `Acp.Error.Reason.AuthRequired` で答えたエージェントのためのものである。id は `#authMethods` にある `AuthMethod#id` である。
++     entry #newSession   作業ディレクトリーでセッションを開く。オプショナルな MCP サーバーを伴う
++         `newSession(cwd, mcpServers)` は `NewSessionResult` を返し、その `sessionId` を、そのセッションに関する以後のすべての呼び出しが取る。
++         `cwd` は絶対パスであるべきである。エージェントはそれを基準に作業する。
++     entry #loadSession   id でセッションを再開し、その履歴を更新ハンドラを通して再生する
++         エージェントは、これが戻る前に、会話全体を `session/update` 通知として再生する。それらは `UserMessageChunk` も含めて `Acp.updated` で登録されたハンドラに振り分けられる。
++         これをサポートするのは `AgentCapabilities#loadSession` が `true` のエージェントだけである。
++     entry #prompt   一つのプロンプトのターン：エージェントがターンの終わった理由を報告するまでブロックする
++         `prompt(sessionId, content)` は `List[ContentBlock]` を取り、`prompt(sessionId, text)` は単一の `TextContent` を取る。
++         エージェントがそのターンで行ったすべてを終えた時点で `StopReason` を返し、その間ターンの更新は更新ハンドラに並行してストリームとして届く。
++         ターンを開くとセッションの取り消し状態が解除されるので、クライアントは取り消した後に再びプロンプトを送れる。
++     entry #cancel   セッションの現在のターンを取り消す
++         リクエストではなく通知である。ターンの結果は送信中の `#prompt` であり、エージェントはそれを `StopReason.Cancelled` で完了させなければならない。
++         これが呼ばれた時点で保留中のパーミッションのリクエスト、および次のターンが開く前に届いたものには、プロトコルの要求どおり `Cancelled` で答える。
++     entry #setMode   セッションを、id で指定したモードの一つに切り替える
++         id は `NewSessionResult#modes` にある `SessionMode#id` である。
++     entry #agentCapabilities   初期化時にエージェントが報告した、エージェントにできること
++     entry #authMethods   初期化時にエージェントが提示した認証の方法

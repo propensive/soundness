@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 11 0 153c72d6d809a64d096c30341c33a4c6
++         def describe(message: Message): Text = message match
++           case Message.Text(text)   => t"text: $text"
++           case Message.Binary(data) => t"${data.length} bytes"
++         ```
++     entry .ingressive   the formal `Message is Ingressive`, so `Message` satisfies `webSocket`'s message bound
++         The reader already produces a `Message`, so a `Message` channel is decoded by
++         identity and this instance is never applied; it exists so the raw type meets the
++         `Ingressive` requirement, and lives in the companion so no import is needed.
++     entry .transmissible   serialises a message to one complete, unmasked frame
++         A `Text` becomes a text frame of its UTF-8 bytes and a `Binary` a binary frame, so a
++         `Message` can be a `Reply` or `Conclude` argument and is written verbatim.

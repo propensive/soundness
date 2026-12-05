@@ -24,7 +24,7 @@ detail
     ```
 
     The library also defines `@name`, the annotation every Soundness serialization format
-    honours to rename a field or a variant on the wire, with `relabelling` and
+    honors to rename a field or a variant on the wire, with `relabelling` and
     `variantRelabelling`, which format derivations read; and `Dereferenceable`, which reaches
     a record's fields by name at runtime through a table of accessors generated as the code
     compiles, each one a panopticon `Lens`.

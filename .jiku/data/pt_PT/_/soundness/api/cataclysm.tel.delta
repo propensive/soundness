@@ -1,0 +1,289 @@
+jiku 2 language
+
+@ 0 1 0 1ddda589fe13481b1ef5a25c50e99d5b
++     quando é escrito num literal `css"…"` ou num construtor `Css.Style(…)`, ambos
+
+@ 0 2 0 016265356bc2aeb11760591698f7e50b
++     não terminados — num único `Css.Errors`, em vez de parar na primeira, de modo que uma
++     folha de estilo é corrigida de uma só vez. Os erros precisam de um `Diagnostics` no âmbito,
+
+@ 0 1 0 1fe9011bf803df460bfed9bd8dd06e99
++       de classe e de id num template contra uma folha de estilo no classpath enquanto o
+
+@ 0 1 0 0cf883fcf79f0e200635beed050a86f5
++     e `cssBindings` fundem-se com os do próprio guarda-chuva, e os seus givens são importados
+
+@ 0 2 0 1ee702758a278e640e2c36ee2424131f
++       partir de uma fonte, ou diretamente a partir de nós; duas folhas de estilo unem-se com
++       `+` (`.addable`) numa que tem ambas as listas de regras.
+
+@ 0 2 0 10485a90b469038114e677409abf8c15
++       problema num `Css.Errors`, lançado uma vez no final. A renderização passa pela
++       `Css.Formatting` no âmbito — `formatting.indentedCssFormatting` coloca cada regra e
+
+@ 0 1 0 1b8a78871edb5c0c039fe0a222e5a02e
++       carácter não essencial — como `show` (`.showable`), como um `Stream[Text]` preguiçoso
+
+@ 0 1 0 0b39917e95f504ed0136d6aef2b46a8a
++   entry .aggregable   lê uma folha de estilo de um texto, acumulando cada `Css.Error` num único `Css.Errors`
+
+@ 0 1 0 1ee9f6992a24f39b0a05b7e7149d50db
++       Precisa de uma `Tactic[Css.Errors]` e de um `Diagnostics` no âmbito.
+
+@ 0 1 0 03b5c9e900dc65770a1c9eb9b89b9e0c
++       Propriedades personalizadas (`--name`) são aceites sem definição. Um valor cuja gramática
+
+@ 0 2 0 0b2f8909efd3d6f804812d68240dcc91
++         recebem uma, cada uma, como valor contextual, de modo que é preciso ter uma no âmbito
++         para renderizar: as duas predefinidas são `formatting.indentedCssFormatting` (ambos ligados) e
+
+@ 0 1 0 007340f871b466e91aef0411282b231b
++       `Probate` e de uma `Css.Formatting` no âmbito, e combina com `.media` para servir uma
+
+@ 0 2 0 063c1a152c77ce580299a732a6e3e0b8
++   entry .showable   renderiza uma folha de estilo como texto, sob a `Css.Formatting` no âmbito
++       `css.show` escreve a folha de estilo inteira num único `Text`. O layout das regras e
+
+@ 0 1 0 0916ab2eca009c941e37e136180b8e14
++   entry .media   o tipo de média de uma folha de estilo para HTTP: `text/css; charset=UTF-8`
+
+@ 0 1 0 11df88195c01b9580974396058bc7cfc
++         dois estilos unem-se com `+`. Com `cataclysm.html`, um `Css.Style` é aceite diretamente
+
+@ 0 1 0 0fea233db44175c816f238461530860d
++         `Css.Convertible` — uma quantidade, uma cor, um `Int` — é aceite onde quer que se espere
+
+@ 0 1 0 13d4547460b1daa41190a8e88948640b
++       válidos como valor único de qualquer propriedade. São acedidos pelos valores em
+
+@ 0 1 0 1d2d9df4c22d97b211abd7d39bfac2ee
++       `Css.Convertible` tem o tópico `"*"`, de modo que um deles é aceite para qualquer
+
+@ 0 1 0 04245798a5607a6f1ba06b0ae58d637d
++       Um enum com os casos `Transparent` e `CurrentColor`, acedidos como `Css.transparent` e
+
+@ 0 1 0 1f790b3a6eab6e2618d153a7290b5705
++   entry .Error   uma falha num texto CSS, com a sua linha, a sua coluna e o seu motivo
+
+@ 0 1 0 01809c52571e086d1a90fb8b98a7bbc2
++         _the CSS contained `n` errors_. Lançado por `read[Css]` (`Css.aggregable`) quando a
+
+@ 0 1 0 0d3f7c49c91cd4e91a354fbf5adb411c
++         todas de uma vez. O tipo é plural porque relatar uma falha de cada vez de um documento que
+
+@ 0 1 0 05121f3cc212b2290f0aa415bd8b72b8
++         unidades `Pixels`, `Rems`, `Exs`, `Chs`, de viewport e de percentagem, e as próprias
+
+@ 0 1 0 0971c4db1ed287d40ed2acf0b359befe
++         O tópico de uma instância definida pelo utilizador deve ser um que a gramática da
+
+@ 0 1 0 1a6b8636257844e309ea4177ccc591a6
++         aceite sem verificação.
+
+@ 0 1 0 0c01508ff4a90aad0a3f1db2cf94c723
++           `Css.Syntax.Matcher.check(property, value)` tokeniza o valor (`ValueToken`) e casa-o,
+
+@ 0 1 0 108f26f491bb54bc03a7bd4410eea43d
++           `max()`, `clamp()` e as outras funções matemáticas são aceites onde quer que se espere
+
+@ 0 1 0 1926ee8dcb139d2b1e97d64f6046d087
++       Um enum devolvido por `Css.Syntax.Matcher.check`. `Valid` e `Invalid` são um veredito
+
+@ 0 1 0 15d262973fb403cc058b5798b51acca3
++     As substituições são tipadas. Numa posição de **valor**, `$value` deve ser o valor
+
+@ 0 1 0 1e67a832e1d859320c0e0828b9e74972
++     `transition-duration` ou uma palavra-chave global de CSS para qualquer uma. Numa posição
+
+@ 0 1 0 0e865dc2fde012580096fbf08a46d112
++     unem-se com `+`, assim como os estilos inline.
+
+@ 0 1 0 1d367b6dcacaee9416ccfb776d14230b
++     `:not()`, `:has()` e `:nth-child(… of …)`, recolhendo cada `Selector.Simple.Class`. Este é o
+
+@ 0 1 0 1bd34b1944eee3e9185adec95b1fc71a
++ entry .formatting   as duas renderizações predefinidas de uma folha de estilo, cada uma um given a importar pelo nome
+
+@ 0 1 0 09316b8686cc13521d4c92d84ef20581
++       Renderizar um `Css` precisa de uma `Css.Formatting` no âmbito, e `import soundness.*` não
+
+@ 0 1 0 06ce326b596bee0a04bda51f5f2a6a66
++ entry .construables   a construção por tipo de média para folhas de estilo, um given a importar pelo nome
+
+@ 0 1 0 0ed38feb26b6d8dd09c7a2112582e126
++       um corpo de um dado tipo de média seja construído como um valor.
+
+@ 0 1 0 0314cb27e0daa64b0c08c22c4691a0b7
++       de média é lido como um `Css`, por meio de `Css.aggregable`.
+
+@ 0 1 0 0efb8e51483bf2fd03ca5451cefab58a
++       `||`, seletores de tipo e de atributo com namespace, cada casador de atributo e o
+
+@ 0 1 0 15ffe12b2c5d3d021ff6c5bb40f55311
++       espaços em branco normalizados, como é o prelúdio de uma regra quando `read[Css]`
+
+@ 0 1 0 1d6d93c25cb1f3610adc86c9aa8bd994
++         e `classes` e `ids` num `Css` devolvem-nos tipados.
+
+@ 0 1 0 045953ab0e754ca9104ef475df14cd0c
++       de valores, que `#grammar` analisa sob demanda numa `Css.Syntax`. `PropertyDef.of(name)`
+
+@ 0 1 0 01d467b7c60d30740832bd7cf1dbbf72
++       responsabilidade de quem chama: `of` devolve `Unset` para elas.
+
+@ 0 1 0 049c8880842f6c311e5b160e1bc9a106
++   entry .all   cada propriedade conhecida, indexada pelo nome num `Dictionary`
+
+@ 0 1 0 11851137d99e6b4e0479f5679870378e
++   entry #grammar   a gramática de valores analisada numa `Css.Syntax`, calculada no primeiro uso
+
+@ 0 1 0 19d52f1089877cf40722def56253b757
++     `Css.Syntax.Matcher` consome-os; eles são expostos para que uma ferramenta possa inspecionar
+
+@ 0 1 0 1abdd6357a1be80310575e76ee736620
++     row  `Percentage(value, raw)`  uma percentagem
+
+@ 0 1 0 03b375f6d010eb3b19f27581a6fed3e5
++     row  `Delim(char)`  qualquer outro carácter isolado, como `/` ou `+`
+
+@ 0 2 0 0eb0eb2e25956bb81d397033b10398d4
++     físicas `Cm`, `Mm`, `Pt`, `Pc` e as próprias `Inch` e `Metre` de quantitative partilham
++     a dimensão `Distance` e convertem-se entre si como de costume, e `S` e `Ms` são segundos
+
+@ 0 2 0 10c7321e6baeb2530271aadce4fcf765
++     Uma dimensão nova, não um número: uma percentagem não pode ser somada a um comprimento ou
++     a um `Double`, e `Css.Convertible.percents` renderiza-a com o tópico `"percentage"`.
+
+@ 0 1 0 1d4738c64ca2f4a3179004c449401168
++     de tipo `Power` é o expoente, como em qualquer tipo de unidades quantitativas.
+
+@ 0 6 0 0a723506e4e24ed50c4d17f3fadfbcd9
++ entry .Chs   as unidades de avanços de carácter, sobre `CssCharacterWidth`
++ entry .ViewportWidths   as unidades de percentagens da largura da viewport, sobre `CssViewportWidth`
++ entry .ViewportHeights   as unidades de percentagens da altura da viewport, sobre `CssViewportHeight`
++ entry .ViewportMins   as unidades de percentagens do mínimo da viewport, sobre `CssViewportMin`
++ entry .ViewportMaxes   as unidades de percentagens do máximo da viewport, sobre `CssViewportMax`
++ entry .Percents   as unidades de percentagens, sobre `CssRatio`
+
+@ 0 1 0 05e3c6d0a6551b220e259432e978bfeb
++     o seu tamanho físico é decidido pelo navegador, pela fonte ou pela viewport, e não pela
+
+@ 0 1 0 05cad0b498fc322a10f9c8da6b8a0ff1
++ entry .CssRatio   a dimensão das percentagens, inconversível para um número simples
+
+@ 0 1 0 1a69e293f662d9d20fc5b95065a33881
++       volta como uma expressão: um valor de declaração que é uma substituição isolada torna-se
+
+@ 0 1 0 0a9ab153295475021461cbdbcebd1e7c
++       aceite para cada propriedade conhecida, e um tópico sem amostra não é verificado.
+
+@ 0 1 0 15daa59c2d4003ea08732c798567ce0b
++       fábricas do objeto companheiro — `.linked` para um ficheiro de fonte numa URL,
+
+@ 0 1 0 12412b2f0abfd2fc00a17f58feaa51d1
++       phoenicia, para um ficheiro levado na página. As seis famílias genéricas de CSS
+
+@ 0 1 0 1ddeb806c5fccfac14262330c8e4de47
++       providas aqui, no objeto companheiro do meio, que está no âmbito implícito de
+
+@ 0 1 0 136ed547bdb647d017a0e9f48845123d
++       Uma `Font in Web` é uma face emparelhada com a provisão no âmbito para a sua família
+
+@ 0 2 0 097c3bd133b58f540a32d8657d5b9ab8
++       tipográfica sem provisão no âmbito não pode ser uma fonte web, e uma face que a cobertura
++       da provisão não consegue compor — um itálico de um ficheiro declarado só reto — é um
+
+@ 0 1 0 1455a62157f3ced10120ce05bce5dd75
++   entry .Provision   uma provisão web como valor: as suas origens e a sua cobertura declarada
+
+@ 0 1 0 0b086d14e3d72bd41874edbd470445a0
++         A classe que cada fábrica de `Web` devolve, para que uma provisão tenha um tipo
+
+@ 0 1 0 025b03b94ec241730c22325dc5f4880b
++         declarada. `FontFace.rules` renderiza uma origem de cada vez.
+
+@ 0 1 0 13a9026f16e79bae07f8f33f01b45923
++       única origem `Generic` e `Coverage.Unknown`, que admite qualquer face; não renderiza
+
+@ 0 1 0 1a8c3ad1218fcc7f19a1d659e1e9514f
++   entry .linked   uma provisão a partir de um ficheiro de fonte que o navegador busca numa URL
+
+@ 0 2 0 0fb168a7f974412e01f695136bfebc37
++       across Urls to Text` (um `HttpUrl` de `url"…"`, ou texto), a `Coverage` que o ficheiro é
++       declarado ter — já que o ficheiro não está à mão para ser lido, só se admite o que é
+
+@ 0 2 0 07ce190ae08dec281bfb3cab153432f9
++       esta é a provisão mais fraca, e a sua cobertura — `Coverage.Unknown`, a menos que seja
++       dada, o que admite qualquer face — diz apenas o que é declarado.
+
+@ 0 1 0 1191714f6fdb2ea31d37e61c4b095f29
++   entry .sansSerifFont   a sans-serif genérica como `Font in Web`: um valor por omissão que não pode falhar
+
+@ 0 2 0 0ff6913840838a100b0ca81ac226cec8
++       admite qualquer face, o emparelhamento nunca lança erro, e o seu `Css.fontFace` é vazio.
++   entry .font   uma face emparelhada com a sua provisão no âmbito, como `Font in Web`
+
+@ 0 1 0 180ab01e3bcd0aec1b402474a9139310
++       Uma família tipográfica sem provisão no âmbito é um erro de compilação. A face é um
+
+@ 0 1 0 09360ce4458a9590055a21f7061984a5
++       uma provisão cujo ficheiro de fonte está no classpath são verificadas enquanto o código
+
+@ 0 1 0 0df917e93fd190e00334b9c06b475c15
++       Renderiza as origens de uma provisão como at-rules: uma fonte incorporada torna-se um
+
+@ 0 2 0 12abf0c2983854e60c568bd40cdb7fca
++       dos valores por omissão, abrangendo todas as entradas da cobertura para que a correspondência de
++       faces de um navegador encontre o que o ficheiro tem. `Css.fontFace` e `Css.fontFaces`
+
+@ 0 1 0 0d27bc1ff759019d13f8af8e79fa729c
++       as suas regras uma única vez, e todo `@import` é movido para antes dos `@font-face`s, como
+
+@ 0 2 0 17b9e1fdb3c55f7610753c91cb957146
++     incorporada — e devolve a folha de estilos de `FontFace.rules` para ela. Une-se às regras
++     da própria folha de estilos com `+`, de modo que uma página traz as fontes que os seus
+
+@ 0 1 0 07e13beccc6a9e8b1527e12c4edeeade
++     tipográfica declara-a uma única vez.
+
+@ 0 1 0 171ba2f7b2cf7fc20681a71b8810b9f0
++     entre aspas — e `font-weight`, e acrescenta apenas o que difere dos valores por omissão:
+
+@ 0 2 0 109b81344c7e42d50014ef817f460c5e
++     `font-feature-settings` para os recursos de layout ativados ou desativados. Os eixos
++     registados de peso, largura e itálico passam pelas propriedades de alto nível, de modo
+
+@ 0 1 0 0eec119eb131a6220e9c74374a760cfb
++     O resultado é um `Css.Style`, então une-se a outro com `+` e serve como atributo `style`
+
+@ 0 2 0 03ec561a665d03e31f96a211c070cd0a
++       o seu tipo `Locus`: `Styles(cp"/site.css")` é um `Styles at "/site.css"`. Trazido ao
++       âmbito como given, com `cssBindings.checkedBinding` importado, faz com que toda
+
+@ 0 1 0 0f60beb705b2ea3d18c8c0e78b81608a
++       com um erro de escrita num modelo não pode chegar ao navegador.
+
+@ 0 2 0 0ed1ecfa13793800191c52a612bf84c5
++       folha de estilos precisa de estar no classpath do compilador, e o tipo do given nomeado
++       fica entre parênteses, como precisa de ficar um tipo de given com um literal. Uma folha de
+
+@ 0 3 0 1217b73bc4ff1117190a0c390fb46bb1
++ entry .attributeFor   o atributo, `class` ou `id`, que um nome denota na folha de estilos `Styles` no âmbito
++     `attributeFor["button"]` expande-se para `t"class"` ou `t"id"` conforme o que a folha de
++     estilos `Styles` no âmbito declara, e não compila se o nome não for nenhum dos dois
+
+@ 0 1 0 1c3f437e6af84bcd03fd885128da7d72
++     âmbito (_cataclysm: no stylesheet is in scope; add a `given Styles at "/path"`_). O nome
+
+@ 0 1 0 04e6008e9bfb8e8609710737c31af81d
++     width: 4px"`. É um given de nível superior, com nome único, e só está no âmbito com
+
+@ 0 1 0 0c7c3495722770a904d10995056c1782
++       honeycomb em nomes verificados contra a folha de estilos `Styles` no âmbito. É importado
+
+@ 0 2 0 07bcec2c474022e50461e82ba3b63a17
++   entry .checkedBinding   faz `Tag.name(…)` anexar `class="name"` ou `id="name"`, conforme diz a folha de estilos no âmbito
++       Um given inline `Attribution of name` para cada nome literal exceto `apply`, que se
+
+@ 0 1 0 1f0731c6f8e536c71f43934afaeb8771
++       compilação no caso de um nome que a folha de estilos `Styles` no âmbito não declara. A sua

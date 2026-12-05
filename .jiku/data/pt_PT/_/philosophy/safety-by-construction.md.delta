@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 1 0 0fe29fa9c474ab7813ba846feb25b161
++ que o recebe não precisa de verificá-lo de novo.
+
+@ 0 3 0 0ab81cbb609a019b06001a01fe65a1f9
++ Os interpoladores expressam isso com a máxima clareza. Cada pequena linguagem incorporada num
++ programa — URLs, caminhos, expressões regulares, datas, tipos de média, JSON — tem uma gramática,
++ e os seus literais são analisados segundo essa gramática em tempo de compilação, pelo mesmo parser
+
+@ 0 1 0 16fbce299ce3fb2116c774796634491d
++ aponta para o carácter culpado:
+
+@ 0 1 0 0109385aa0f28b1f108713a7918d0fb3
++ `Money in "GBP"`; uma relação de base de dados que o schema não declara não compila; e um
+
+@ 0 1 0 058c1ef733d7251f011f298a0432a648
++ execução são *o mesmo código*. A lógica de análise de um interpolador é Scala comum; ela é executada em
+
+@ 0 1 0 0d441890faf0db6c0cf3e4407cddbf60
++ Os dois não se podem distanciar, porque não há nada a manter em sincronia. Uma macro escrita à
+
+@ 0 3 0 0434f9f75acc4e3f1478745747232a9c
++ A convenção é, portanto, que cada literal verificado tenha uma contraparte em tempo de execução,
++ e que um valor possa passar de um para o outro — uma configuração lida de um ficheiro e um valor
++ predefinido escrito no código-fonte produzem o mesmo tipo, com as mesmas garantias.
+
+@ 0 2 0 1fdabfdba84b3c3c0f9f331212feb6ae
++ O método de prefixo de um interpolador é `transparent inline`, então ele pode devolver algo mais
++ específico do que o seu tipo declarado. É isso que permite que um literal leve o que ele *é* para
+
+@ 0 1 0 00e64bb1b7abe25b1618a23b0c1289fb
++ O último é a forma mais forte: os nomes dos elementos do caminho estão no seu tipo, então o
+
+@ 0 2 0 07f46ab81d7a92251fab216c5be4d7c7
++ A técnica aplica-se onde a validade é uma propriedade do *valor*, decidível apenas a partir do
++ valor. A sintaxe de uma URL, a existência de uma data, o registo de um tipo de média, o
+
+@ 0 1 0 10b52d8f69756c1d1e433ca5020599d4
++ Ela não se aplica onde a validade depende do mundo. Se `example.com` é resolvido, se um ficheiro
+
+@ 0 1 0 1f29f8379bb4ecad1478d79781fe70dc
++ quando o código compila, e um tipo que afirmasse o contrário estaria a mentir. Esses casos se
+
+@ 0 1 0 13b9a228592c55540d60e604ec90d214
++ totais](total-transitions.md) a fazer o trabalho no seu lugar.
+
+@ 0 1 0 18b877929d51acfa0984299fe7956bb7
++ **Tempo de compilação.** Cada literal é analisado pelo compilador, e um ficheiro cheio deles
+
+@ 0 1 0 0801a17d6e300e3b155643cb64a4fca9
++ carácter culpado — em vez de sublinhar a expressão inteira — exige um trabalho deliberado com
+
+@ 0 1 0 0f2e5980ab42722805e92d4a93973bd0
++ **Os literais precisam de ser literais.** Uma URL montada a partir de partes em tempo de compilação

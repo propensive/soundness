@@ -157,7 +157,7 @@ entry .Crypto   a pluggable cryptographic provider: the algorithms the typed API
       one import gives Scala implementations of both the hashes and the ciphers.
   entry .SymmetricCipher   a block cipher as the provider sees it: JCE-style transformations over raw keys
     detail
-        The contract `#aes` and the legacy block ciphers fulfil. `transformation` is the full
+        The contract `#aes` and the legacy block ciphers fulfill. `transformation` is the full
         JCE spec a `BlockCipher` builds, such as `AES/CBC/PKCS5Padding`; `encrypt` and `decrypt`
         frame the IV as the leading block of the ciphertext when one is supplied; `stream` and
         `decryptStream` open a `Cipher.Session` for chunked processing.
@@ -169,7 +169,7 @@ entry .Crypto   a pluggable cryptographic provider: the algorithms the typed API
     entry #decryptStream   a `Cipher.Session` decrypting under `key`, the IV already separated from the ciphertext
   entry .PublicKeyCipher   an asymmetric cipher: encrypts toward a public key, decrypts with the private one
     detail
-        The contract `#rsa` fulfils. Keys are PKCS#8 (private) and `SubjectPublicKeyInfo`
+        The contract `#rsa` fulfills. Keys are PKCS#8 (private) and `SubjectPublicKeyInfo`
         (public); `generateKeyPair` returns the private key, from which `privateToPublic`
         recovers the public one.
     entry #encrypt   encrypts `input` under a `SubjectPublicKeyInfo` public key
@@ -179,7 +179,7 @@ entry .Crypto   a pluggable cryptographic provider: the algorithms the typed API
   entry .SignatureScheme   a signature scheme: sign with the private key, verify with the public
     detail
         The contract `#rsaSignature`, and the structural `dsa`, `ecdsa`, `ed25519` and `mlDsa`
-        members, fulfil. `verify` answers `false` rather than throwing when a signature is
+        members, fulfill. `verify` answers `false` rather than throwing when a signature is
         undecodable (the JDK's ML-DSA throws on a corrupted final byte, which a provider must
         catch).
     entry #sign   the signature over `data` with a PKCS#8 private key
@@ -190,7 +190,7 @@ entry .Crypto   a pluggable cryptographic provider: the algorithms the typed API
     entry #mac   the authentication code over `data` under `key`
   entry .KeyAgreement   a Diffie–Hellman-style agreement: two key pairs, one shared secret
     detail
-        The contract the structural `x25519` and `ecdh` members fulfil. `generateKeyPair`
+        The contract the structural `x25519` and `ecdh` members fulfill. `generateKeyPair`
         returns a PKCS#8 private key carrying its public half, `privateToPublic` recovers that
         half as a `SubjectPublicKeyInfo`, and `agree` is the raw shared secret, which a protocol
         feeds to a key-derivation function rather than using directly.
@@ -199,14 +199,14 @@ entry .Crypto   a pluggable cryptographic provider: the algorithms the typed API
     entry #agree   the raw shared secret of a private key and a peer's public key
   entry .StreamCipher   a stream cipher as a keystream, applied by `xor`
     detail
-        The contract the structural `chaCha20` member fulfils: `xor` applies the keystream for
+        The contract the structural `chaCha20` member fulfills: `xor` applies the keystream for
         the key, nonce and starting block counter to the data, which both encrypts and
         decrypts.
     entry #generateKey   fresh random key material of `bits` bits
     entry #xor   `data` combined with the keystream of `key`, `nonce` and the block `counter`
   entry .Aead   authenticated encryption with associated data: seal under a nonce, unseal or refuse
     detail
-        The contract the structural `aesGcm` and `chaCha20Poly1305` members fulfil. `seal`
+        The contract the structural `aesGcm` and `chaCha20Poly1305` members fulfill. `seal`
         returns the ciphertext with the tag appended; `unseal` is `Unset` when the tag does not
         verify.
     entry #generateKey   fresh random key material of `bits` bits
@@ -418,7 +418,7 @@ entry .Secret   the handle to one secret stored through a `Cloak`; not exported 
       tracked-ness comes from the `Cloak` which made it — one from an off-heap or encrypting
       cloak captures that cloak, one from the heap cloak is pure.
   entry #uncloak   lends the secret to a block as a mutable byte array, zeroed when the block exits
-      The array is materialised from wherever the cloak stores it and zeroed in a `finally`
+      The array is materialized from wherever the cloak stores it and zeroed in a `finally`
       whether the block exits normally or abruptly, so it must not escape the block.
 
 entry .Password   a password held opaquely by a `Cloak`, readable only inside `uncloak`
@@ -657,7 +657,7 @@ entry .PrivateKey   a private key held by a `Cloak`: signs, decrypts, agrees, an
       A `PrivateKey[cipher]` is held opaquely by whichever `Cloak` was in scope when it was
       made — generated with `.generate`, or read from a key document with `.pemDecodable` and
       `.derDecodable` — and captures that cloak. Operations which need the material
-      (`#public`, `#sign`, `uncloak`, `agree`) materialise it transiently through the cloak and
+      (`#public`, `#sign`, `uncloak`, `agree`) materialize it transiently through the cloak and
       zero the copy as soon as they finish; only `#pem`, gated on `Divulgence`, lets it escape.
 
       ```scala
@@ -876,7 +876,7 @@ entry .KeyAlgorithm   how a cipher's keys are identified in a key document: the 
       type would then be a lie. `cipher is KeyAlgorithm` is that check, with a given in the
       companion of every cipher which has key documents: `Rsa`, `Dsa`, `Ecdsa`, `Ecdh`,
       `Ed25519`, `X25519` and `MlDsa`. The companion holds the object-identifier arcs the
-      library knows, for recognising an identifier and for naming what was found.
+      library knows, for recognizing an identifier and for naming what was found.
   refer enigmatic.PrivateKey
   refer enigmatic.Pkcs8
   entry .Material   the half of a key document an algorithm checks: private octets or public bits
@@ -1381,7 +1381,7 @@ entry .Ed25519   Ed25519 (RFC 8032): OpenSSH's default key type, one of TLS 1.3'
 
 entry .MlDsa   ML-DSA (FIPS 204), the post-quantum lattice signature, at level 44, 65 or 87
   detail
-      The module-lattice signature scheme standardised from CRYSTALS-Dilithium, as
+      The module-lattice signature scheme standardized from CRYSTALS-Dilithium, as
       `MlDsa[44]`, `MlDsa[65]` or `MlDsa[87]` (the dimensions of the matrix, 6×5 for
       ML-DSA-65): a `Cipher & Signing` which signs the message directly, so no
       `Signature.Digest` participates. Reached through the provider's structural `mlDsa(level)`
@@ -1448,7 +1448,7 @@ entry .Hmac   an HMAC over a hash algorithm, as a value
       `Hmac in algorithm` is the result of the `hmac` extension: the authentication code's
       bytes, with the hash algorithm as the phantom type member `#Form`. It is `Showable` as
       base64 (with an `Alphabet[Base64]` in scope), `Inspectable` as hexadecimal, and
-      `Encodable in Data`, so it serialises through any base encoding.
+      `Encodable in Data`, so it serializes through any base encoding.
 
       ```scala
       import soundness.*
@@ -1559,7 +1559,7 @@ entry .uncloak   lends a key to a block as `Encryptor` and `Decryptor` capabilit
       capabilities, which the `encrypt` and `decrypt` extensions pick up, and capture checking
       confines them — returning a capability, or a closure which would encrypt or decrypt
       later, or stashing one in an outer variable, is a compile error (_leaks into outer
-      capture set_, _outlives its scope_). The key material is materialised through the key's
+      capture set_, _outlives its scope_). The key material is materialized through the key's
       cloak for the duration of the block and zeroed when it exits; the lent capabilities view
       that transient array, so their view dies with it, which is why a lazily-encrypted stream
       must be drained inside the block.
@@ -1985,7 +1985,7 @@ entry .Asn1   an ASN.1 value, in the universal types PKIX uses, with a strict DE
       row  `Unknown(tagClass: Int, tag: Int, constructed: scala.Boolean, content: Data)`  `tag`  any other value, with its content octets verbatim
       ```
 
-      Decoding is **total**: a tag not modelled here — `T61String`, `BMPString`,
+      Decoding is **total**: a tag not modeled here — `T61String`, `BMPString`,
       `ENUMERATED`, an application or private tag — decodes to `Unknown`, and a constructed
       context tag decodes to `Tagged(_, true, _)` only when its content is exactly one
       well-formed value, and to `Unknown` otherwise. An *implicit* tag is therefore
@@ -2013,16 +2013,16 @@ entry .Asn1   an ASN.1 value, in the universal types PKIX uses, with a strict DE
   refer enigmatic.Certificate
   entry .Universal   the universal tag class, `0`
       The two high bits of an identifier octet name the tag class; `Universal` is the class
-      of every modelled type, and the `tagClass` of an `Asn1.Unknown` holding an unmodelled
+      of every modeled type, and the `tagClass` of an `Asn1.Unknown` holding an unmodeled
       universal type.
   entry .Application   the application tag class, `1`
-      Application-class tags are not modelled, so a value with one decodes to `Asn1.Unknown`
+      Application-class tags are not modeled, so a value with one decodes to `Asn1.Unknown`
       with this as its `tagClass`.
   entry .Context   the context-specific tag class, `2`
       The class of every `Asn1.Tagged` value, and the `tagClass` of an `Asn1.Unknown` read
       from an implicit context tag, as in `Asn1.Unknown(Asn1.Context, 1, false, bytes)`.
   entry .Private   the private tag class, `3`
-      Private-class tags are not modelled, so a value with one decodes to `Asn1.Unknown`
+      Private-class tags are not modeled, so a value with one decodes to `Asn1.Unknown`
       with this as its `tagClass`.
   entry .encodable   encodes a value as DER, as `value.in[Der]`
       The `Asn1 is Encodable in Der` given, in implicit scope. Each node renders its own
@@ -2937,7 +2937,7 @@ entry .SignatureAlgorithm   the `AlgorithmIdentifier` a cipher-and-digest pair h
       ML-DSA which takes no digest, whose identifier names the cipher alone. `Certificate`
       summons it for the signing key's cipher, and turns `Unset` into
       `Certificate.Error(UnknownAlgorithm)` rather than writing an identifier no verifier
-      would recognise.
+      would recognize.
 
       The companion gives instances for `Rsa` (1024 to 4096 bits), `Ecdsa` (256, 384, 521),
       `Ed25519` and `MlDsa` (44, 65, 87), all in implicit scope. A cipher without one

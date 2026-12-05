@@ -1,0 +1,100 @@
+jiku 2 language
+
+@ 0 12 0 0191fb7b9024941b1fb8ed62cdda6f12
++     - `urticose.core`——`Hostname`、`DnsLabel`、`Ipv4`、`Ipv6`、`Ipv4Subnet`、`Ipv6Subnet`、`MacAddress`、`EmailAddress`、带有 `Tcp`、`Udp` 和 `Quic` 的 `Port`、`Endpoint` 和 `on` 扩展方法、`NetworkInterface`、`Internet`/`Online` 和 `internetAccess` 包，以及 `ip"…"`、`subnet"…"`、`mac"…"`、`tcp"…"` 和 `udp"…"` 插值器。
++     - `urticose.url`——带有 `HttpUrl` 的 `Url`、`Scheme`、`Authority`、`Origin`、URL 路径所在的 `Www` 平面，以及 `url"…"`、`host"…"` 和 `email"…"` 插值器。
++     - `urticose.ansi`——given `teletypeables.urlTeletype`，它在终端中把 URL 渲染为带下划线和颜色的形式，并用 `UrlPalette` 提供颜色；单独分开是为了让解析 URL 时不会引入 ANSI 栈。
++     - `urticose.dns`——`Dns`：RFC 1035 中关于名称、查询、记录和消息的词汇、它们的线上编解码器、通过平台解析器进行的 `Dns.resolve`、`dns"…"` 插值器，以及 `dnsName` 和 `reverseName` 扩展方法。
+
+@ 0 4 0 1950c70fd79afbee17c90a7a3af45d5d
++ entry .UrlPalette   带样式的 URL 所需的颜色：sRGB 中带有 `link` 颜色的 `Palette`
++     `escapade` 的 `Palette` 的一个细化 `Palette { type Form = Srgb; def link: Color in Srgb }`，`teletypeables.urlTeletype` 以上下文方式接受它来为 URL 着色。
++     声明于 `urticose.ansi`。
+
+@ 0 6 0 007e2b84bf1ec93915808b449f57ae25
++       没有这个导入时，URL 在 `e"…"` 字符串中仍会渲染，经由 escapade 为任何 `Showable` 类型提供的回退，但不带样式：遗漏导入只会悄无声息地降级，而不会编译失败。
++       声明于 `urticose.ansi`。
++   entry .urlTeletype   把 `Url` 渲染为带下划线、使用调色板 `link` 颜色的形式
++       需要作用域中有一个 `UrlPalette` given 来提供颜色。
++       渲染的纯文本就是 URL 的显示形式。
+
+@ 0 19 0 1f95b140d0f1fdc203a3d7ecfbc177e8
++         `Dns.Type(number)` 可包装任何编号；`A`、`Ns`、`Cname`、`Soa`、`Ptr`、`Mx`、`Txt`、`Aaaa`、`Srv`、`Opt`、`Nsec` 和 `Any` 是可识别的类型。
++         类型显示为其助记符，未知编号则显示为 `TYPE99`（RFC 3597）。
++     entry .A   类型 1：IPv4 地址
++     entry .Ns   类型 2：名称服务器
++     entry .Cname   类型 5：规范名称
++     entry .Soa   类型 6：授权起始
++     entry .Ptr   类型 12：指针
++     entry .Mx   类型 15：邮件交换
++     entry .Txt   类型 16：文本字符串
++     entry .Aaaa   类型 28：IPv6 地址
++     entry .Srv   类型 33：服务位置
++     entry .Opt   类型 41：EDNS(0) 伪记录
++     entry .Nsec   类型 47：下一个安全记录，按 mDNS 的用法
++     entry .Any   类型 255：任意类型，用于查询中
++     entry .showable   把类型渲染为其助记符，未知编号则为 `TYPE1234`
++     entry .inspectable   调试渲染，与显示形式相同
++     entry #number   类型在线上的编号
++   entry .NetClass   记录的类：`Internet`、`Any` 或任意编号
+
+@ 0 10 0 00ee72b9e32b6b32052a05fb292a0e43
++         `Dns.Question(name, rtype, netClass = NetClass.Internet, unicast = false)`。
++         `unicast` 字段是 mDNS 的“QU”位（RFC 6762 §5.4），在查询方接受单播响应时设置；它在线上写作类的最高位，对普通 DNS 为关闭状态。
++     entry .showable   把查询渲染为 `name class type`
++     entry #name   所询问的名称
++     entry #rtype   所询问的记录类型
++     entry #netClass   类，除非另行设置，否则为 `Internet`
++     entry #unicast   是否接受单播响应（mDNS）
++   entry .Rdata   记录的带类型数据：每种可识别类型一个分支，或 `Unknown`
+
+@ 0 21 0 12d8aec0b258d5c31708ddd9e9d0ff18
++           不透明类型 `Port` 的伴生对象，与它一起导出到 `urticose` 包。
++       entry .underlying   为泛型机制声明该不透明类型的表示 `Int`
++       entry .showable   把任何细化的端口渲染为其编号，因此 `tcp"docker".show` 是 `t"2375"`
++       entry .encodable   把端口编码为其编号的文本
++       entry .inspectable   调试渲染 `⌗8080`，适用于任何细化的端口
++           它对 `Port` 的每个子类型参数化，因为端口经常被细化不止一次（`Port over Tcp of 25`），而类型类的 `Self` 是不变的。
++       entry .decodable   从端口编号的文本读取端口，抛出 `Number.Error` 或 `Port.Error`
++           对不是数字的文本需要一个 `Tactic[Number.Error]`，对超出 1–65535 的数字需要一个 `Tactic[Port.Error]`。
++           结果是未细化的 `Port`。
++       entry .unsafe   把数字强制转换为 `Port over transport`，不检查范围
++           供已经检查过数字的插值器宏使用；`.apply` 是带检查的形式。
++       entry .apply   `Port[Tcp](8080)` 为经检查的端口号；`Port[Tcp]()` 为系统报告未被使用的端口
++           `Port[transport](number)` 在数字不在 1–65535 之间时抛出 `Port.Error`；传输协议可以显式给出，也可以从期望类型推断（`val p: Udp.Port = Port(53)`）。
++           `Port[transport]()` 需要一个 `transport is Allocatable`——`Tcp.allocatable` 或 `Udp.allocatable`；`Quic` 目前还没有——它绑定并随即释放一个该类型的探测套接字来找到一个临时端口，因此结果片刻之前是空闲的，但并未被保留。
++       entry .Error   在端口号超出 1–65535 时抛出
+
+@ 0 13 0 10d33af41684e4c20e1b81ea4a444c17
++         case class `Ipv4Subnet` 及其伴生对象，导出到 `urticose` 包。
++     entry .showable   把子网渲染为 `address/prefix`
++     entry .inspectable   调试渲染，与显示形式相同
++     entry .encodable   把子网编码为 `address/prefix` 文本
++     entry .decodable   从 `address/prefix` 文本读取子网，抛出 `IpAddress.Error`
++         需要一个 `Tactic[IpAddress.Error]`：不是恰好一个 `/` 时为 `SubnetWrongFormat`，还有 `SubnetPrefixNotNumeric`、超过 32 时的 `Ipv4SubnetPrefixOutOfRange`，以及地址自身的各种原因。
++     entry .parse   从文本读取子网，与 `.decodable` 相同
++     entry #ipv4   网络地址，其主机位被掩码为零
++     entry #size   前缀长度，0–32
++     entry #has   地址是否落在该子网内，例如 `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
++   entry .Ipv6   IPv6 地址；参见 `urticose.Ipv6`
+
+@ 0 22 0 0eb7b17f5f9a373c0402eb418fdfd114
++         case class `Ipv6Subnet` 及其伴生对象，导出到 `urticose` 包。
++     entry .showable   把子网渲染为 `address/prefix`，地址采用最短形式
++     entry .inspectable   调试渲染，与显示形式相同
++     entry .encodable   把子网编码为 `address/prefix` 文本
++     entry .decodable   从 `address/prefix` 文本读取子网，抛出 `IpAddress.Error`
++         需要一个 `Tactic[IpAddress.Error]`：`SubnetWrongFormat`、`SubnetPrefixNotNumeric`、超过 128 时的 `Ipv6SubnetPrefixOutOfRange`，以及地址自身的各种原因。
++     entry .parse   从文本读取子网，与 `.decodable` 相同
++     entry #ipv6   网络地址，其主机位被掩码为零
++     entry #size   前缀长度，0–128
++     entry #has   地址是否落在该子网内，例如 `subnet"2001:db8::/32".has(ip"2001:db8::1")`
++   entry .bytes   `Ipv4 | Ipv6` 按网络字节序排列的八位组，四个或十六个，作为 `Data`
++       对联合类型的单个扩展方法，因为 given 不能以联合类型为目标；因此它对两种地址中的任一种以及类似 `Host` 的联合类型都能解析。
++   entry .subnet   `ipv6.subnet(size)`：给定前缀长度的 `Ipv6Subnet`；也是 `subnet"…"` 背后的宏
++   entry .emailAddress   `email"…"` 背后的宏
++   entry .hostname   `host"…"` 背后的宏
++   entry .portService   `tcp"…"` 和 `udp"…"` 背后的宏：把数字或 IANA 服务名映射为端口
++       在作为类路径资源捆绑的服务名称表中查找名称（若缺少该资源，则从 IANA 获取），针对所请求的传输协议。
++   entry .ip   `ip"…"` 背后的宏
++   entry .mac   `mac"…"` 背后的宏

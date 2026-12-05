@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0cc381d3338c8b1c11ade2892c7949d5
++ recognised two-letter country code, contains only digits and uppercase
+
+@ 0 1 0 1a16479468d9176f08c12760277a4dcb
++ The first two characters are not a recognised ISO 3166-1 alpha-2

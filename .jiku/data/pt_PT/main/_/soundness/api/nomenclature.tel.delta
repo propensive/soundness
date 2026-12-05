@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 6 0 1af294d8c134fdc704a087440d13d7df
++     Um `Name` é um subtipo de `Text`, então é passado onde quer que texto seja aceite e é igual ao
++     texto que embrulha; é covariante no seu plano, então um `Name[A & B]` serve onde se exige um
++     `Name[A]` ou um `Name[B]`, e é assim que um único literal `n"…"` assume o tipo de cada plano no
++     âmbito cujas regras ele satisfaz. As regras são objetos `Rule` pareados com tipos `Check` —
++     `MustStart`, `MustNotStart`, `MustEnd`, `MustNotEnd`, `MustContain`, `MustNotContain`,
++     `MustNotEqual`, `MustNotBeReserved`, `MustMatch` e `MustNotMatch`, cada um parametrizado por um
+
+@ 0 5 0 0e6a3f60a223868b08a678216669c12b
++     de compilação de um literal inválido e o erro em tempo de execução de uma entrada inválida dizem
++     a mesma coisa, com as mesmas palavras. Os planos `DomId`, `CssClass` e `Required` são embutidos;
++     os planos de sistema de ficheiros de galilei (`Linux`, `Windows`, `MacOs`, …), o plano
++     `Classpath` de hellenism e o plano `Probing` dos ids de teste de probably são definidos da mesma
++     forma.
+
+@ 0 1 0 055a6ca3a8366609017be8b30774ade3
++     `aux` e `Aux.txt`, e aceita `AUX.tar.gz` e `AUXILIARY`. O plano `Windows` do galilei usa-a para

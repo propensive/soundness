@@ -1,0 +1,138 @@
+jiku 2 language
+
+@ 0 1 0 0a80329041f04ad4027fe89e4b3facc8
++ precisa de valer para esse valor. Em volta desse núcleo há duas capacidades que falta à maioria dos
+
+@ 0 2 0 06b5a63557a7991f13c3b5fe506020aa
++ os seus erros de compilação tornam-se valores a inspecionar. Testar que algo é impossível é o que uma
++ biblioteca construída sobre a [correção](../../philosophy/correctness.md) mais precisa de fazer.
+
+@ 0 1 0 0f125d33fc0ba454070c5781d2941ff7
++ E numa base de código cujas invariantes vivem no sistema de tipos, metade do que precisa de ser
+
+@ 0 1 0 17186db50bac9d4f01b365884315711f
++ Um teste termina numa de três asserções:
+
+@ 0 1 0 0ebb7e618546c3560ba82cf2be699171
++ column  Devolve
+
+@ 0 1 0 18fcb5ba03fc84390468415d53a411d6
++ row  `matches`  o valor encaixa-se num padrão  nada
+
+@ 0 1 0 0577e8ee8d7e5ae4026c60e92a3ba9fc
++ dentro de um bloco `aspirationally`. Cada asserção dentro dele é registada como uma aspiração. Ela
+
+@ 0 2 0 0c73f35d515f96f20198a6e2523cee80
++ nomeia de forma estável. Uma seleção, ou um gráfico, pode então referir-se ao teste mesmo depois de
++ a sua descrição ter sido reescrita:
+
+@ 0 1 0 1d7c0d22867b5f26165dbdb469eeb196
++ Testes escritos num método próprio nomeiam a suíte, pelo seu id, na assinatura do método, como
+
+@ 0 1 0 1861cc442742042101781042186f6548
++ seu corpo, ou num método genérico na suíte, com `[topic <: Label](using Testable of topic)`.
+
+@ 0 2 0 0cdbed21050c0d0808ce3ed62648e7ee
++ Alguns testes não podem ser conhecidos dessa forma: um para cada ficheiro de um corpus, por exemplo,
++ ou testes executados num `Runner` do próprio programa, que não pertencem a suíte nenhuma. Eles são
+
+@ 0 2 0 05d71f56ecc633e00d044d36b433a9c5
++ posição da suíte envolvente, se houver uma, mas deixa-os fora do índice. Uma ferramenta fica a saber
++ deles à medida que são executados.
+
+@ 0 1 0 0f234cfdfd3fe356119fb7f18ec2b7d9
++ Um teste com nome calculado que *não* está num bloco `impromptu` ainda assim é indexado, pelas
+
+@ 0 1 0 1282afb4267204ff0ca175171d01a9ac
++ ### Espalhar um teste sobre eixos
+
+@ 0 2 0 17a3b42600041b5f02fee8eab01040d2
++ valor, e cada veredito é registado naquela coordenada. Um único teste, portanto, cobre uma família
++ de casos, sem se tornar um laço cujas falhas relatam todas o mesmo nome:
+
+@ 0 1 0 1b3d7bd0fa04a258140f2f5c08127868
++ Dois eixos espalham um teste sobre uma grelha, que é mostrada como uma tabela com um eixo ao longo de
+
+@ 0 1 0 05ba594596f57c171eafc86222b88240
++ está na grelha.
+
+@ 0 3 0 199ebda84719a2930378164cd58a7bb7
++ papel mas um nome diferente, ou um registo com o mesmo identificador e um campo alterado. Quando
++ são, os dois são mostrados como uma única substituição, decomposta até ao campo que mudou, e não como
++ duas entradas sem relação que o leitor precisa de emparelhar.
+
+@ 0 1 0 02d9dc7b5d5b921202b3031cdaee8d37
++ ### Diagnosticar uma falha
+
+@ 0 1 0 198ca5add3e8eee81b538cb9d9e29748
++ milhares de vezes para servir às poucas que falham. Uma asserção regista apenas onde o seu predicado
+
+@ 0 2 0 09ef81c78415cf81083fb09ad85a87b7
++ Quando um predicado falha, o executor lê-o de volta a partir da suíte compilada e avalia-o mais uma
++ vez sobre o valor que falhou, registando cada valor intermediário pelo caminho. O corpo do teste não
+
+@ 0 1 0 167f065193e51e4b00938538b6b98ca8
++ acima da asserção, ou como um given do objeto em que a suíte está escrita, e não precisa de saber se um
+
+@ 0 1 0 1368cbe2b1d833241d9f0567593d9694
++ ### Afirmar que um código não compila
+
+@ 0 1 0 0b6f1c253dc49509029ac257bd5cdbdf
++ [moeda](money.md#arithmetic) errada, um literal inválido ou uma relação não declarada de facto não
+
+@ 0 1 0 0a72d2f27fbb5ac20348f9f6f79c64e8
++ comporta mal. O plugin é executado depois da análise sintática, mas antes da verificação de tipos. Quando
+
+@ 0 1 0 063363781fd9513a1c69e206ff9c1e7e
++ ficheiro, no mesmo classpath, mas sem o plugin, e espera que ela falhe. Os erros que caem dentro do
+
+@ 0 1 0 16329ef641fd7d0e0852f03787aca69a
++ nunca o código erróneo, então o build tem sucesso, desde que nada fora de um bloco `demilitarize`
+
+@ 0 2 0 0f51a1ba655e6ef70181e8dcf8563472
++ Vale a pena conhecer uma consequência. Um erro numa fase inicial do compilador pode impedir que as
++ fases posteriores sejam executadas, então erros que teriam vindo dessas fases ficam sem captura na primeira
+
+@ 0 1 0 176ab2b0f21edbf908ea699c1c428b28
++ ficheiro com vários blocos `demilitarize` compila mais devagar do que o seu tamanho sugere.
+
+@ 0 1 0 1104f0c00f461e801451fac216a84e7e
++ Um teste não precisa de terminar num veredito. Três outras categorias registam medições:
+
+@ 0 1 0 030ae455af5d6fce1dacd178fcbc4797
++ column  Regista
+
+@ 0 1 0 01efc5a8c3625a3319bbcc4a388aa97a
++ números vêm de um único conjunto fechado. Cada categoria é, portanto, exibida da mesma forma e
+
+@ 0 1 0 172460d11149013f15a1451813a26f6a
++ Cada medição é compilada e executada num `BenchmarkDevice`, que aqui é a máquina local. Ela precisa
+
+@ 0 1 0 0bde8ae8f2e255cc027962a78f8d8e2c
++ carrega, todos no âmbito. Um `Decimalizer` formata os seus tamanhos e taxas:
+
+@ 0 1 0 1d5890468489ba2003031460d9c12997
++ estágios](staging.md) e despachada numa JVM própria, para que a medição não seja distorcida pelo
+
+@ 0 1 0 00816aa837549e650b5ad0a36c2c12c9
++ Um `Stress` mede o que um número de vazão esconde. Ele é executado por um tempo decorrido alvo, com uma
+
+@ 0 4 0 0ed6e02e1b087c830d0f049359c27469
++ Os benchmarks espalham-se sobre eixos como os testes. Um programa é executado em estágios para cada
++ implementação distinta, e cada célula é despachada numa JVM própria. Uma linha de base ancora um
++ valor de um eixo, e os demais são mostrados em relação a ele. Uma *varredura* de stress regista os
++ seus passos como coordenadas num eixo de um único teste, e não como uma família de testes com
+
+@ 0 1 0 186f4272e11508b215e9d78051c15e5e
++ Uma `Suite` não é uma classe principal. Um plugin do compilador regista cada objeto `Suite` no
+
+@ 0 3 0 1e0f1cd148d7b8201f5ebce22507b444
++ [fume](https://github.com/propensive/fume), descobre as suítes a partir desse índice num classpath
++ construído, executa cada uma num processo próprio e exibe o stream de `TestEvent`s que uma suíte
++ emite: progresso ao vivo num terminal, saída simples na CI, cada falha com o seu contraste, e um
+
+@ 0 1 0 10c76cc4f250a9450d0473061b6abda9
++ `fume run` executa tudo. `fume list`, e a conclusão de nomes de testes num shell, leem o índice de
+
+@ 0 1 0 1122309260d0ffb814a9e52b5cf5a963
++ células de benchmark não selecionadas são saltadas, então uma seleção custa apenas o que executa.

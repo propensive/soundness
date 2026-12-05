@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0e8e2163bfa409480f08f4f3c6ebd190
++ column  Behaviour
+
+@ 0 1 0 0d0d996e9ac845ce0761f605ee8eaf91
++ row  `uncheckedDivision`  `/`  the bare machine behaviour

@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 1 0 18ef60428858da561da68242840eb5ba
++ Lançado quando um documento BinTEL não pode ser descodificado.
+
+@ 0 2 0 182e3793aaae669d11c95284fc22dc3d
++ §10 da especificação do BinTEL; a variante 17 é um limite de recursos do descodificador (§11),
++ que a especificação coloca fora dessa taxonomia porque um descodificador com um limite maior
+
+@ 0 2 0 1387fb959025f2b00a1f09ee838ca374
++ escreveu; verifique a assinatura antes de descodificar, e não depois. Um frame autocontido
++ carrega o seu schema, então ele é descodificado sem que haja um guardado localmente.
+
+@ 0 1 0 12856bceac8cf2060c93c7bba54e8711
++ comprimento da sua assinatura é lido como o comprimento do documento.

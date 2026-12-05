@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 045133ad4856033f07f943b61037ca1b
++   entry .apply   a new `Random` from the `Randomization` in scope, seeded with the given `Seed`
++       `Random(seed)` initialises a generator from the contextual `Randomization`, which is
++       resolved with `seed` in scope: under `seededRandomization` the generator starts from
++       `seed`, as it does in `Seed#stochastic`, and an unseeded randomisation ignores it.

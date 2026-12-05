@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 6 0 183774a8f6d541950e0e6735e0738634
++       Um `Classfile` é um ficheiro `.class`, analisado quando é criado, por meio da API
++       `java.lang.classfile` do JDK; bytes que o JDK rejeita lançam `Classfile.Error`, então cada
++       forma de criar um precisa de uma `Tactic[Classfile.Error]` no âmbito. Ele é encontrado no
++       classpath por nome ou por tipo, por meio do given `Classloader` no âmbito, ou lido de
++       qualquer origem de bytes — um ficheiro, um recurso, um stream — com `read[Classfile]`, já que
++       é `Aggregable by Data`.
+
+@ 0 2 0 1229e2338cbc81c91c5be64c37d80d6f
++       Um `Classfile` não guarda nenhuma capability: ele é analisado na construção, de modo que o
++       valor pode ser mantido, partilhado e passado livremente.
+
+@ 0 6 0 0bd9cd1290d9aefe110cd60a3dd379c4
++       Erro `↯/s.88.2`: _there was an error reading the classfile_. Lançado por `Classfile(data)`,
++       `Classfile(name)`, `Classfile[type]` e `read[Classfile]` quando o cabeçalho, o pool de
++       constantes, os atributos ou a tabela de métodos não podem ser analisados. Uma classe que o
++       classloader não tem continua a ser `Unset`, não um erro. O código de um método só é
++       descodificado por `Method#bytecode`, que lança o mesmo erro se o código não puder ser
++       descodificado.
+
+@ 0 1 0 1a57b072a5304c3802fac2a783a0aa81
++       um único `Data` e analisado, lançando `Classfile.Error` se não for um ficheiro de classe.
+
+@ 0 7 0 053181acfba6a4c7173c5c8a19d1864b
++   entry .apply   o ficheiro de classe de alguns bytes, ou de um nome de recurso ou de um tipo, por meio do `Classloader` no âmbito
++       `Classfile(data)` analisa os bytes de um ficheiro de classe. `Classfile(name)` lê o recurso
++       do classpath em `name` — um nome interno da JVM com a sua extensão, `scala/Option.class` —
++       por meio do given `Classloader` no âmbito, e `Classfile[T]` encontra a classe de `T` pela
++       sua `ClassTag` e lê o recurso que o seu nome binário denota, de modo que uma classe aninhada
++       se resolve em `Outer$Nested.class`. Ambos dão `Unset` quando o classloader não tem tal
++       recurso. Os três lançam `Classfile.Error` para bytes que não podem ser analisados.
+
+@ 0 3 0 1aec9b69c6e573a00c8514f4be0f3204
++     entry #bytecode   o atributo `Code` do método descodificado num `Bytecode`, ou `Unset` para um método abstrato
++         Precisa de uma `Tactic[Classfile.Error]`, lançada se o atributo de código estiver malformado.
++         Descodifica cada instrução do método num `Bytecode.Opcode`, resolvendo os alvos de

@@ -1,0 +1,198 @@
+jiku 2 language
+
+@ 0 1 0 04c5801d1cd34a571a9dd2dc2a401369
++     A `Teletype` is text which carries a style — colour, weight, underline, hyperlink — for
+
+@ 0 2 0 109b630ffc3f0b3f11eaa09c980d1878
++     output, to whatever the receiving terminal can show: 24-bit colour on a capable terminal,
++     the nearest of 256 colours on an older one, and plain text when the output is not a
+
+@ 0 1 0 0b4caae2804b30110e8e017b0c904f50
++     colour, any `Chromatic` colour, an `Escape` pair or a `Hyperlink`, followed by a bracketed
+
+@ 0 1 0 1beeb8402b78c3170ee00e0b8820a4ec
++     pushed on a stack and popped at the closing bracket, so an inner colour gives way to the
+
+@ 0 2 0 10cf23511370e8110b9af71097cf39c6
++       support gets the plain text, one with 256 colours gets the nearest colour of the cube,
++       and a true-colour terminal gets 24-bit colour. The `Printable` given does this for
+
+@ 0 1 0 1bc70ef7bcdb3abe0a18fd3d22dbab11
++   entry #explicit   the true-colour rendering with every escape character written as `\e`, for inspection
+
+@ 0 1 0 03835aef439f90861a1286bc09fc841e
++       true-colour xterm, with the control character replaced by the two characters `\` and
+
+@ 0 2 0 18da1e6c6c9d7b1a02e69dafd54ec50d
++       as one SGR sequence each (`\e[1;38;2;255;0;0m`), with colours as 24-bit `38;2;r;g;b`
++       when `termcap.color` is `ColorDepth.TrueColor` and as the nearest of the 256-colour
+
+@ 0 1 0 0b2856a790553e7411af0fc9c265230d
++       `Bg(…)`, a `Chromatic` colour such as `WebColors.Red`, an `Escape`) or a `Hyperlink` —
+
+@ 0 1 0 18befd1dd557c4211bc33d2fdddd26ff
++ entry .Italic   the marker which italicises a span: `e"$Italic(text)"` (SGR 3)
+
+@ 0 1 0 12e464f86cbc69c71b27721d5f218807
++     which honours SGR 8 draws them invisibly.
+
+@ 0 1 0 09106161f78f3cc609597591487024eb
++ entry .Fg   a foreground colour, for `e"${Fg(color)}(text)"` and `Colorable`
+
+@ 0 1 0 1b4b22bbdefb94631673204b4f914624
++       `Fg(color)` wraps a `Chroma` — a 24-bit colour — as a foreground. `Fg.apply` takes any
+
+@ 0 4 0 122904d21d526c250636a2a4f7d4806f
++   entry .apply   `Fg(color)` for any `Chromatic` colour
++   entry #color   the colour, as a `Chroma`
++   entry #bg   the same colour as a background
++   entry #ansi   the SGR sequence which sets this foreground, for a colour depth
+
+@ 0 1 0 058194654482e7730d7e900c29026921
++       of the 256-colour cube (greys on the 24-step ramp, pure black `16` and white `231`)
+
+@ 0 1 0 079adf49037678e719469b6e3fd3ef17
++ entry .Bg   a background colour, for `e"${Bg(color)}(text)"`
+
+@ 0 1 0 00820242dcd29a3d1eab4728d02e5813
++       it, which is how `Ribbon` colours its labels.
+
+@ 0 3 0 0aeef7d6fc250fc61cfa4fa1c8c11dfd
++   entry .apply   `Bg(color)` for any `Chromatic` colour
++   entry #color   the colour, as a `Chroma`
++   entry #fg   the same colour as a foreground
+
+@ 0 2 0 08a49cf42dda40cd10d487475243718b
++   entry #ansi   the SGR sequence which sets this background, for a colour depth
++       `\e[48;2;r;g;bm` in true colour, and `\e[48;5;nm` with the nearest 256-colour cube entry
+
+@ 0 1 0 155d7931f138682e1f44d0b077c79900
++ entry .TextStyle   the style of one character: its colours and eleven attribute flags, as a record
+
+@ 0 1 0 06259d421886541e1cdd2eecbd9d81cb
++       colours and `false` flags — so a transformation is written with `copy`:
+
+@ 0 2 0 19b1f0de5be8d1d2085c6b8670511221
++   entry #fg   the foreground colour, or `Unset` for the terminal's default
++   entry #bg   the background colour, or `Unset` for the terminal's default
+
+@ 0 2 0 0948e992c5d02e7206544545eba2a8ac
++       value's fields can inform the style, as `Ansi.fg` reads the colour out of an `Fg`. The
++       instances for the eleven markers, `Fg`, `Bg`, every `Chromatic` colour and `Escape` live
+
+@ 0 1 0 0114cb97c5c7d7f007a9f51b9ea9d77c
++       `Stylize` givens for the markers and colours (so they resolve with no import), the
+
+@ 0 2 0 135ca54bd2375f0c1397b2fe7b643be0
++   entry .chromatic   the `Stylize` instance for any `Chromatic` colour: the span's foreground
++       `e"${WebColors.Red}(text)"` colours the text red with no `Fg` wrapper; an `rgb"…"` literal
+
+@ 0 1 0 165967599efaf49a1972d7c4083ed7c3
++         An inner style wins where it sets a colour, and attribute flags from both are kept,
+
+@ 0 1 0 17d84393ff4f7ae81713ab6efec5225c
++         What the macro emits for a substitution whose markup was cancelled by a preceding
+
+@ 0 2 0 1aa798cad2b2e3541f2020ea8307b349
++     entry #foreground   the sequence which sets a 24-bit foreground colour
++     entry #background   the sequence which sets a 24-bit background colour
+
+@ 0 1 0 1ca1c2bdfe389b48025061dd1c472bb8
++       a `Colorable` instance renders in that colour.
+
+@ 0 2 0 1821b58288b7721c1ed0484aaaa553e6
++   entry .colorable   a value with both `Showable` and `Colorable` instances renders in its colour
++       One prioritised given rather than two peers: as two, a type with both upstream
+
+@ 0 1 0 0d3752d2fd59f56c05055f93e385293c
++     `Colorable` instance in its colour.
+
+@ 0 1 0 19aa3de75f04213d00d4d89a0b63882d
++ entry .Colorable   the typeclass which assigns a value a foreground colour, so it renders in it
+
+@ 0 2 0 18781d6352c16a261f2db6be118aeebc
++       `show` text in the colour `#color` gives, with no `Teletypeable` of its own. The
++       colour may be fixed for the type or chosen per value:
+
+@ 0 3 0 0bff8fb13c59f5080effb4eb6db063a7
++   entry .apply   an instance from a fixed `Chromatic` colour, or from a function choosing one per value
++       `Colorable[T](color)` colours every `T` the same; `Colorable[T](chooseColor)` takes a
++       `T -> color` for any `Chromatic` colour type. The type parameter is given explicitly in
+
+@ 0 1 0 14189bb22f7796021de8af3c2a0a030e
++   entry #color   the value's colour, as an `Fg`
+
+@ 0 1 0 0d65423b05b79ccb10db4a0c79dbd351
++       the style of the grapheme's first character, so colour survives decomposition. The
+
+@ 0 1 0 1403b3c4daad25f1022a52d64938d0a7
++ entry .Ribbon   a row of coloured labels with arrow-shaped joins, as a status line or breadcrumb
+
+@ 0 1 0 1fb7e326198483b10b7d7c2d9b23e1f0
++       `Ribbon(colors*)` takes background colours, and `#fill(parts*)` lays each part on the
+
+@ 0 1 0 105093c72f8db31c06366eaed64c0103
++       in that background's colour, so each segment appears to point into the next, in the
+
+@ 0 1 0 0822bf8b461ff8e6169e8337183d6460
++       no colours, the parts are joined with a space.
+
+@ 0 1 0 049fdb1e0cc818991d7ac046981ccddd
++   entry .apply   `Ribbon(colors*)` from any `Chromatic` colours, each wrapped as a `Bg`
+
+@ 0 1 0 1adc30ef34c84d8006b19bf3cf7a3376
++       Parts beyond the colours are dropped (the pairs are zipped), and the last segment's
+
+@ 0 1 0 1d5f2ba005115c260d91824c84c7f1a6
++ entry .escapes   the raw SGR sequences of the sixteen-colour terminal, as `Escape` pairs
+
+@ 0 1 0 1e7bb824e06de85f1a9f293dd5e33289
++       The classic terminal's colours and attributes, each an `Escape(on, off)` pair for a
+
+@ 0 1 0 13e1f1f6870eb97c0e3e0eabab64df03
++       `Fg` or `Bg` with a 24-bit colour is the usual choice; these are for matching the
+
+@ 0 1 0 0b12faac9b11a48e077024ad693825e5
++   entry .foreground   the sixteen foreground colours, SGR 30–37 and 90–97, each reset by SGR 39
+
+@ 0 1 0 013446c6bb3bdb7a19c3c5e930c1b995
++   entry .background   the sixteen background colours, SGR 40–47 and 100–107, each reset by SGR 49
+
+@ 0 1 0 10b9ac90483af281156ae7253c589bf3
++   entry .Reset   SGR 0: every attribute and colour back to the default
+
+@ 0 1 0 1c6a4d41d8a55c9a15597486839de707
++     leaving the characters that would have been printed had the escapes been honoured — all
+
+@ 0 1 0 10b1905bbc549adf14c0c1faf6301a0a
++ entry .StyleWord   the style of one character packed into a `Long`: two 24-bit colours and twelve flag bits
+
+@ 0 1 0 11de2ebe641b3be80c1ab6afbd3f9ca6
++     enclosing one — the inner colour wins where set, and the flags of both are kept — and
+
+@ 0 1 0 123278e16a6aa5441b6bf00bece09a09
++   entry .AnsiStyle   a style as a 64-bit set: for each attribute a *set* bit and a *value* bit, plus two 24-bit colours
+
+@ 0 1 0 14b914fa7e4100590c3ef5a23d421bcc
++   entry .indexes   the bit positions of an `AnsiStyle`'s flags and colour fields, as `Interval`s and masks
+
+@ 0 1 0 08fe8403257162ba05a6765fb14217dc
++         position after it for its value; the colours are 24-bit `Interval`s, each preceded by
+
+@ 0 1 0 0b53bc86d9db08ac112c7bf0ce12bcde
++     entry .Foreground   the 24 bits of the foreground colour
+
+@ 0 1 0 1c38426012baa107001542399beb2252
++     entry .Background   the 24 bits of the background colour
+
+@ 0 2 0 045eb764e0f2a9c105793656f6cabfa8
++     entry .FgMask   the foreground colour's bits
++     entry .BgMask   the background colour's bits
+
+@ 0 1 0 0b0618b37c9e9ca003202e5bb585f5a1
++     entry .Default   `0L`: no colours, no attributes
+
+@ 0 3 0 135d640f79aa40d008f84e8bbfc6a1fb
++     entry .combine   an inner style merged under an outer one: the inner colour where set, else the outer; flags of both
++     entry .emitDiff   appends to a buffer the one SGR sequence which turns a style into another, at a colour depth
++         Emits `39`/`49` for a colour that was cleared, `38;2;r;g;b` or `38;5;n` (and `48…`)

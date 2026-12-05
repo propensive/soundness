@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0e0c104f38e0416518438ace165c5373
++ O tipo como o qual uma resposta é lida precisa de se conformar ao schema que a especificação declara
+
+@ 0 1 0 090f9c12dc4251580708ceea6a00ab05
++ [Chamar](../../soundness/modules/openapi.md#calling) diz qual resposta é escolhida onde uma

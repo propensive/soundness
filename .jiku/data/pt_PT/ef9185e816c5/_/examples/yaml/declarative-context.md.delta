@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 085350bc9f457b310f2b9641fb342b67
++ Um ficheiro YAML pode dar a uma chave o valor `null`. Se isso é o mesmo que omitir a chave é uma
++ política, e um import escolhe-a para todos os descodificadores no seu âmbito.

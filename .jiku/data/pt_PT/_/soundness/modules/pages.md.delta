@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 1 0 1898799c5132685f1c01b1cc14f237b9
++ documento completo, tipado como [HTML](html.md), que é renderizado como texto, torna-se um stream ou
+
+@ 0 5 0 14e2ad7ada0a12df02d80fd6b9980972
++ Os sistemas de templates tratam uma página como um ficheiro de texto com lacunas, e a reutilização
++ vem de incluir um ficheiro noutro. A estrutura da página, isto é, o que envolve o quê, vive nos
++ ficheiros, onde é invisível para o compilador e frágil diante de mudanças. Acrescentar uma barra
++ lateral significa editar cada template que deveria ter uma, e o CSS de que ela precisa fica
++ guardado ainda noutro lugar.
+
+@ 0 1 0 0295bb8e0472cbc4186b01ff1a43b772
++ arquétipos aninha-os, de modo que a ordem em que são listados é a ordem em que emolduram uns aos
+
+@ 0 1 0 18380c18541cf65616ef85925e852c55
++ Tudo vem do pacote `soundness`, com as escolhas de que os exemplos precisam no âmbito, e o último
+
+@ 0 1 0 1c5cd94f84aceea81901bc9dcc966f52
++ ### Definir uma página
+
+@ 0 1 0 0dae6b0074cd3f21004ef5474b703d16
++ Cada página estende `Archetype`, e a sua única obrigação é `content`, a matéria central da
+
+@ 0 1 0 0fb6a21896b1d0e21e65480ca6cb6a96
++ `hero` ou `verso`, que é vazio por omissão e é preenchido sobrescrevendo-o:
+
+@ 0 1 0 04c192e2ddf589331b6a08d72e04b6cf
++ acrescenta nada ao body. `StandardMetadata` fornece o que quase todas as páginas querem, e cada um dos
+
+@ 0 1 0 0e864592ba8ff8b80605202ded701146
++ Um favicon ou um endereço canónico é um caminho, por isso estes recebem `Text` diretamente, e
+
+@ 0 2 0 091cbef55f15dd6000e329da101798de
++ Cada recurso traz as suas próprias regras [CSS](css.md), e a página acumula-as numa única folha
++ de estilo, disponível como `css`. Por omissão, ela é incorporada num elemento `<style>` no head,
+
+@ 0 1 0 080fe8209ee81a45135362da32de984b
++ cada uma. Definir `stylesheetUrl` faz o head referir-se a ela com `<link rel="stylesheet">` no
+
+@ 0 1 0 16391586b1c07bfe16b138308280b878
++ Os arquétipos compõem-se em arquétipos maiores. `Dashboard` é construído a partir de `Mainstay`
+
+@ 0 1 0 1975240717907e3e1845058bb0601d0f
++ `cards` numa grelha responsiva como conteúdo. Um dashboard concreto fornece apenas esses dois
+
+@ 0 1 0 05712a28fd63be2b1cce0eb03f68a024
++ o estilo da grelha.
+
+@ 0 1 0 0e421fece43110d70da297dd6e18b8b2
++ ### Servir uma página
+
+@ 0 1 0 169650404f93d4dc0b83043b2c1849a6
++ Uma página declara o seu tipo de média, `text/html`, e transmite em stream o seu documento
+
+@ 0 1 0 072ddd63ec51be85122ab76e41a838d3
++ [servidor](http-server.md) devolve-a diretamente, e o cabeçalho `Content-Type` decorre do valor.
+
+@ 0 1 0 1250936b50f4be29012ab8c341ec0301
++ A página é renderizada quando a resposta é transmitida em stream, dentro do âmbito de `supervise`

@@ -1,0 +1,128 @@
+jiku 2 language
+
+@ 0 3 0 077e008894919d421b5b3833d1c06cbc
++     valores em `PeriodicTable`; os elementos ligam-se numa `Molecule` com `*`, que pode carregar
++     uma carga e um estado físico; moléculas com coeficientes somam-se numa `Chemical.Formula`
++     com `+`; e duas fórmulas unem-se, com uma de cinco setas de reação tipadas, numa
+
+@ 0 1 0 11cb620116f856f4098461274c9c5e72
++     valor molecular e cada fórmula estendem, tem `+` e as setas de reação. Assim, um elemento, uma
+
+@ 0 1 0 185619782f9bbb8d18e6ae4a4d64a85a
++     sobrescrito, a ordem de Hill com carbono e hidrogénio primeiro — e é inspecionado de forma
+
+@ 0 1 0 0887e33a0a120286024261e958ebbac1
++   entry .Element   um elemento químico: o seu número atómico, símbolo e nome
+
+@ 0 1 0 0a68655a204fa96e0c7c7c25f0ff7338
++         uma molécula de um átomo, liga-se com `*`, e um argumento de tipo repete-o.
+
+@ 0 1 0 0178ab3ad15ac0940673ea232d1735f5
++         número atómico, o que o distingue de qualquer outro texto curto.
+
+@ 0 1 0 1484a187c47feaed0370d678951b3514
++     entry #number   o número atómico
+
+@ 0 2 0 066b7cb8d709032a1752309ebb016596
++         `O[2]` é a molécula de dois átomos de oxigénio: a contagem é um tipo literal de número
++         natural, então precisa de ser conhecida enquanto o código compila. Para uma contagem conhecida
+
+@ 0 1 0 1dd7606c05396a41008001af6c4968da
++         multiplicados pelo seu coeficiente, somados. Dois lados balanceiam-se quando os seus `atoms`
+
+@ 0 2 0 181c623aec57b97d0f8f0d1d995c5a2a
++       Ela aparece na ordem de Hill: primeiro o carbono e depois o hidrogénio, quando a molécula tem
++       carbono, e todos os outros elementos (inclusive o hidrogénio, numa molécula sem carbono) em
+
+@ 0 1 0 03ba6c67597a13d21b3da8b49d7c2354
++       precisa de ser aplicado à molécula pronta.
+
+@ 0 1 0 1be9b9126087dd04165195c54b680158
++       Há duas multiplicações, ambas grafadas `*`: por outro valor molecular, ela liga-os numa
+
+@ 0 2 0 1e5507f6ad1462931ed5d786a72af944
++   entry #unary_-   a molécula com a carga diminuída num: `-Cl` é o ião cloreto
++   entry #unary_+   a molécula com a carga aumentada num: `+Na` é o ião sódio
+
+@ 0 1 0 0b2db3c5ad2203be010df1e222d6eaff
++       descarta-o.
+
+@ 0 1 0 0288054a5d87e4411e06d64a8f42aefe
++       uma soma à sua direita precisa de estar entre parênteses, senão o `+` se aplica à equação e a
+
+@ 0 1 0 172a519d8df0465705d3b7ad40adbb7f
++ entry .PeriodicTable   os 118 elementos químicos, por símbolo, número atómico ou nome
+
+@ 0 2 0 016cd5d02f21382313cb77750c86f1c5
++       Além do oganessónio, `.element` dá o elemento sistemático da IUPAC para qualquer número
++       atómico.
+
+@ 0 1 0 09dfdc6f8c5a35110111ffa50713823c
++   entry .apply   o elemento com um número atómico ou um símbolo, ou `Unset` se não houver nenhum
+
+@ 0 1 0 0a0b83b38066203d0e0c5df9b5a8f4c8
++   entry .elements   todos os elementos, em ordem de número atómico
+
+@ 0 1 0 054267d5c667dd251b4c09a31296dc0a
++   entry .element   o elemento com um número atómico, com o seu nome e símbolo sistemáticos da IUPAC
+
+@ 0 2 0 1a082fc406d49ec5101c2972c31fa6e3
++       elemento sistemático para cada número, inclusive os que têm um nome real na tabela.
++   entry .H   hidrogénio, elemento 1
+
+@ 0 2 0 1e5156e2e54dad720d677d494cd1be4a
++   entry .N   nitrogénio, elemento 7
++   entry .O   oxigénio, elemento 8
+
+@ 0 1 0 0cf8d2124dca8ac416eec7c2e928e880
++   entry .Ne   néon, elemento 10
+
+@ 0 1 0 0a69f3c7e17dd14a0cf57709bf61303b
++   entry .Ar   árgon, elemento 18
+
+@ 0 2 0 0cfd90d51898b97901dec4a28f29fbfc
++   entry .As   arsénio, elemento 33
++   entry .Se   selénio, elemento 34
+
+@ 0 1 0 179da173dfc77b001f794a8b202546ee
++   entry .Kr   crípton, elemento 36
+
+@ 0 1 0 0bc641ac74e9fd3405e0be3eccfa8e50
++   entry .Zr   zircónio, elemento 40
+
+@ 0 1 0 0019ce68b7bc6d1713ae17d69f1e58a3
++   entry .Mo   molibdénio, elemento 42
+
+@ 0 1 0 17e7a154b3f5efb81bec50ad5a70bf0f
++   entry .Ru   ruténio, elemento 44
+
+@ 0 1 0 06878d53780adabd06a4349be44d42d8
++   entry .Sb   antimónio, elemento 51
+
+@ 0 1 0 053e8d91aef0600a0274ab5ea61dde1e
++   entry .Xe   xénon, elemento 54
+
+@ 0 2 0 093cdf5da4811a5916b28925ee970191
++   entry .W   tungsténio, elemento 74
++   entry .Re   rénio, elemento 75
+
+@ 0 1 0 0f90db204be98cc514e0f4b9d2d92e64
++   entry .Po   polónio, elemento 84
+
+@ 0 1 0 01574f7ff4e0496614f2a1a4d4644e49
++   entry .Rn   rádon, elemento 86
+
+@ 0 1 0 1f9a06e2066b6b901a63dcba76633e71
++   entry .Pu   plutónio, elemento 94
+
+@ 0 1 0 1204287490b3655f158954aaab2b086f
++   entry .Es   einsténio, elemento 99
+
+@ 0 1 0 18dad7be7ec1bb3d08a90223e8d4b2f4
++   entry .Rg   roentgénio, elemento 111
+
+@ 0 1 0 049fb0a105fa741e10baeea9ecc7061e
++   entry .Nh   nihónio, elemento 113
+
+@ 0 1 0 1f09fbf4dbaeba491001677e4433af27
++   entry .Og   oganessónio, elemento 118

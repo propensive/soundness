@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 1e011893843c25f206aacd839533b2a0
++ Uma chave privada é lida de um documento — PKCS#8, PKCS#1, SEC1 ou o contentor próprio do
+
+@ 0 2 0 16ccba7e315ffac50c99a3a618bdda23
++ pretendida. Uma chave protegida por passphrase precisa de ser decifrada antes de ser lida, por
++ exemplo com `ssh-keygen -p` ou `openssl pkcs8`. Uma chave EC, Ed25519 ou ML-DSA escrita sem a sua

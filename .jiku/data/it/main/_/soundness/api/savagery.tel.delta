@@ -1,0 +1,118 @@
+jiku 2 language
+
+@ 0 8 0 0d6b7c2c25c20f1809e27255fa79724d
++     _Savagery_ costruisce SVG a partire da valori anziché da stringhe. Un documento SVG è XML
++     pieno di piccoli linguaggi — l'attributo `d` di un tracciato è un programma di coordinate,
++     `transform` una pipeline di funzioni, colori e lunghezze hanno sintassi proprie — e un
++     programma che li concatena deve azzeccarli tutti insieme. Qui un `Point` è una posizione e un
++     `Delta` uno spostamento, tipi distinti con l'aritmetica vettoriale tra di loro; un tracciato
++     è un `Svg.Outline` costruito per passi con nome; una trasformazione è un valore `Transform`
++     registrato sulla figura, non applicato alle sue coordinate; e ogni piccolo linguaggio è reso
++     dal tipo che lo comprende, come `in[Xml]` o `encode`.
+
+@ 0 7 0 1e25638d20165bda1bc4a8cd19fdb8ff
++     Il parsing va nella direzione opposta: `text.read[Svg]` e `text.load[Svg]` (o
++     `data.load[Svg]`) rileggono testo SVG come figure tipizzate, sollevando `Svg.Error` per una
++     radice che non è `<svg>`, dati di tracciato malformati, un colore, una lunghezza o un viewBox
++     malformati, o una larghezza e un'altezza in unità diverse. Non serve alcuno `XmlSchema`:
++     l'XML sottostante è analizzato rispetto allo schema libero, dato che il vocabolario di SVG è
++     validato dai tipi delle figure. Il given `svgConstruable` del package `construables`,
++     importato per nome, permette di costruire un `Svg` da un tipo di media `image/svg+xml`.
+
+@ 0 8 0 0253550059559bd01f5b3a1343ffcb6a
++         column  Caso
++         column  Codice
++         column  Messaggio
++         column  Nota
++         row  `NotAnSvg(label)`  1  _the root element was `<label>` instead of `<svg>`_  anche quando non c'era alcun `<svg>` tra i nodi di un frammento
++         row  `MalformedPathData(data)`  2  _the path data `data` could not be parsed_  un attributo `d` con un comando sconosciuto, o un non numero dove era previsto un numero
++         row  `MalformedColor(color)`  3  _the color `color` could not be parsed_  uno `stop-color` che non è `#rgb`, `#rrggbb`, `rgb(r, g, b)` né uno dei colori con nome red, green, blue, black, white, yellow, cyan e magenta
++         row  `MalformedLength(length)`  4  _the length `length` is not a number with a unit_  un `width` o un `height` della radice; l'unità è opzionale
+
+@ 0 18 0 18422450dceae443168b90fe82eeca40
++         Di solito non si chiama direttamente; `read[Svg]` e `load[Svg]` passano attraverso di
++         esso. I suoi metodi pubblici prendono un valore `Xml` già analizzato, il che è utile
++         quando l'SVG è un elemento di un documento più grande. I dati di tracciato supportano i
++         comandi `M`, `L`, `H`, `V`, `C`, `Q` e `Z` sia maiuscoli sia minuscoli, con una linea
++         implicita dopo uno spostamento; `H` e `V` in entrambe le forme diventano `Stroke.Draw`
++         relativi, perché non esiste un segmento assoluto solo orizzontale o solo verticale, il che
++         è con perdita per le forme assolute. Le liste di trasformazioni riconoscono `translate`,
++         `scale`, `rotate`, `skewX`, `skewY` e `matrix`, saltando le funzioni sconosciute; uno
++         `style` in linea è diviso in dichiarazioni `name: value`; un attributo `points` accetta
++         coppie separate da spazi o virgole.
++     entry .labelOf   l'etichetta di un elemento, o `<unknown>` per qualsiasi altro nodo
++     entry .findSvg   l'elemento `<svg>` tra una lista di nodi, o `Svg.Error(NotAnSvg)` se non ce n'è nessuno
++         Richiede una `Tactic[Svg.Error]`.
++     entry .rootElement   l'elemento `<svg>` di un valore `Xml`: se stesso, o quello tra i nodi di un frammento
++         Solleva `Svg.Error(NotAnSvg(label))` per un elemento con qualsiasi altra etichetta.
++     entry .decodeSvg   un elemento `<svg>` come `Svg`, con le sue definizioni e figure decodificate
++         Solleva `Svg.Error` per una lunghezza malformata, unità non corrispondenti, un viewBox
++         malformato, dati di tracciato malformati o un colore di gradiente malformato.
++   entry .Id   un identificatore di elemento, come tipo distinto dal testo
+
+@ 0 2 0 0e85a796eff4118b0da08c3e1793579e
++         `Svg.LinearGradient(id, stops*)`, dove ogni `Stop` è un offset in `[0, 1]` e un colore di
++         qualsiasi tipo `Chromatic`. I gradienti analizzati hanno stop `Color in Srgb`.
+
+@ 0 12 0 02873bfa371bfb9d17dcf4069cd79ad8
++     entry #id   l'identificatore del gradiente, a cui si riferisce il `fill` di una figura
++     entry #stops   gli stop di colore, in ordine
++   entry #width   la larghezza del viewport, in `#unit` o in unità utente
++   entry #height   l'altezza del viewport
++   entry #defs   le definizioni, scritte dentro `<defs>` dopo l'eventuale stile `@font-face`
++   entry #figures   le figure, in ordine di disegno
++   entry #transforms   trasformazioni applicate all'intero disegno: le figure sono racchiuse in un `<g>` che le porta
++       Si aggiungono con le estensioni `translate`, `rotate`, `scale`, `skew` e `transform`, come
++       su qualsiasi `Transformable`.
++   entry #unit   l'unità in cui sono `#width` e `#height`, o `Unset` per le unità utente
++   entry #viewBox   il rettangolo dello spazio utente mostrato, o `Unset` per la dimensione del viewport dall'origine
++   entry #Metadata   ciò che un `Document[Svg]` porta oltre al disegno: il suo `Encoding`
+
+@ 0 5 0 1d2ddda6f36a2e90055fba6ab12e2b4a
++         Ogni figura si rende nel suo elemento SVG come `figure.in[Xml]` tramite il `.encodable`
++         dell'oggetto compagno, si ispeziona con il nome del suo caso e i campi etichettati, e può
++         portare un `id`, uno `style` in linea e una lista di `transforms`, scritti come attributi
++         `id`, `style` e `transform`, in quest'ordine, solo quando presenti. `Figure.fonts`
++         raccoglie i font in cui una lista di figure compone il testo, così un `Svg` può portare le
++         loro regole `@font-face`.
+
+@ 0 6 0 1b380c2a7079543e0ba3930ceaf4b4ee
++     entry .inspectable   rende una figura come il nome del suo caso con ogni campo etichettato, segmenti e trasformazioni leggibili
++         `Rectangle(position:Point(x:0.0F ╱ y:0.0F) ╱ width:10.0F ╱ …)`: a differenza dell'XML, le
++         operazioni del tracciato non sono compresse in un unico attributo `d`.
++     entry .fonts   i font in cui una lista di figure compone il testo, gruppi inclusi
++     entry #fonts   i font in cui questa figura compone il testo: il font di un `Lettering`, i font delle scritte di un `Group`, altrimenti nessuno
++   entry .Rectangle   un `<rect>`: una posizione, una larghezza e un'altezza
+
+@ 0 9 0 12564c5556cc261a1a75af54c68bd4ad
++     entry #center   il centro
++     entry #xRadius   il raggio orizzontale
++     entry #yRadius   il raggio verticale
++     entry #angle   la rotazione degli assi, un `Angle`; non scritta nell'elemento
++     entry #transforms   le trasformazioni, scritte come attributo `transform`
++     entry #style   il CSS in linea, o `Unset`
++     entry #id   l'identificatore, o `Unset`
++     entry #circle   se i due raggi sono uguali, così l'elemento è un `<circle>`
++   entry .Group   un `<g>`: figure che si spostano, ricevono stile e si identificano insieme
+
+@ 0 3 0 1619dc2d969ca1e80a3ac0545df6dfd1
++   entry .apply   `Delta(dx, dy)` da due `Float`
++   entry .showable   le due componenti separate da uno spazio, come i dati di tracciato scrivono un passo relativo
++   entry .inspectable   `Delta(dx:1.0F ╱ dy:-2.0F)`, etichettato per distinguerlo da un `Point`
+
+@ 0 1 0 067c3f297fc288141218a9dd4d0948c8
++ entry .Stop   uno stop di colore di un gradiente: un offset in `[0, 1]` e un colore di qualsiasi tipo `Chromatic`
+
+@ 0 4 0 13d0e7151ba90b9b15d4aa106442a8e3
++       `Stop(offset, color)`, dove l'offset è un `0.0 ~ 1.0` di cardinality — un numero limitato,
++       così un offset fuori dall'intervallo non compila — e il colore è di qualsiasi tipo con
++       un'istanza di `Chromatic`, come un valore di `WebColors` o un `Srgb`. Reso come
++       `stop.in[Xml]`, il colore è di sei cifre esadecimali.
+
+@ 0 6 0 1d62040803a4178d098bd21b0bfef745
++   entry .encodable   un elemento `<stop>` con il suo colore come `#rrggbb`, come `stop.in[Xml]`
++       Limitato come `stop <: Stop[color]` anziché su un parametro nudo, così è più specifico del
++       codificatore XML catch-all di xylophone.
++   entry #offset   dove si trova lo stop lungo il gradiente, da `0.0` a `1.0`
++   entry #color   il colore
++   entry #chromatic   l'istanza `Chromatic` del tipo del colore, catturata alla costruzione

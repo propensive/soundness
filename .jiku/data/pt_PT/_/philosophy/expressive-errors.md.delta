@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 2 0 1fa32fd5430a4ced0dcfb3b98a1a9d43
++ Quando um erro de facto ocorre, o Soundness torna-o tão informativo quanto possível. Um erro é um
++ valor imutável que carrega todos os detalhes do que correu mal — o que era esperado, o que foi
+
+@ 0 1 0 1d3c9c55b71eb91d199220fd9de8fb38
++ pessoa ou casados por código de tratamento, e a mesma riqueza que ajuda um programador a
+
+@ 0 2 0 1d1955ca522b6ce0112405e2b128d69b
++ as suas causas distintas são os casos de uma enumeração `Reason`, e os valores que explicam a falha
++ são campos — de modo que o código de tratamento desconstrói o erro, em vez de analisar a sua
+
+@ 0 1 0 0dd6ec9c5e92f81e10cd79d306b94d97
++ carrega os valores que o explicam, as suas causas distintas são uma enumeração `Reason`, e a sua
+
+@ 0 1 0 11503019833556350251fbb3b4d05ecd
++ Os números são a identidade do erro. Um tipo de erro tem um código bolt — o número do seu módulo
+
+@ 0 1 0 013556f321e3c0b5181922f5a8c62a71
++ `↯/s.100.2` no relato de um utilizador pode ser consultado, em vez de adivinhado.
+
+@ 0 3 0 11e78de9ffc7f929176908d73c374d9f
++ Um `Reason` é um conjunto fechado, então um handler que casa sobre ele tem a sua exaustividade
++ verificada, e um novo motivo é relatado em cada ponto que ainda não o considerou. E os valores
++ que explicam a falha ficam disponíveis para o handler, e não apenas renderizados numa frase.
+
+@ 0 1 0 167f7b8930d8929c04f4ff540c6c818c
++ localizadas: a estrutura sobrevive até ao momento da renderização, em vez de ser achatada numa
+
+@ 0 4 0 04635a46aec3f9e513cf444d6969a1fd
++ um âmbito chega com as suas capturas apagadas —, então um erro que carregasse uma capability seria
++ um buraco na garantia de que coisas com âmbito não escapam. A pureza fecha esse buraco: nenhum
++ erro, por mais que viaje, consegue contrabandear um handle de ficheiro ou um handler de erros
++ para fora do âmbito que o confinava.
+
+@ 0 1 0 05380bba9bf3abd1062306528faf87ab
++ que não pôde ser aberto, mas não o handle aberto; a *URL* que falhou, mas não a ligação. Na
+
+@ 0 2 0 12f280581beda6d21813d153cf6a17e8
++ O parâmetro `Diagnostics` aparece no construtor de cada erro por esse motivo. É a única
++ cerimónia que o design impõe à definição de um erro, e ela compra a possibilidade de usar erros
+
+@ 0 1 0 1d1c0c1b73c3bb8b1438f7126386bc6b
++ `Reason`, uma instância de `Communicable` e um parâmetro `Diagnostics` são uma cerimónia real
+
+@ 0 1 0 00dc58f1d18c30440f81ba55c25ef562
++ A defesa é que a cerimónia é proporcional à importância do erro e é paga uma vez por tipo de
+
+@ 0 1 0 037bc393a9812bca1c61ec5b2598578b
++ código-fonte dos handlers exaustivos, o que é a verificação de exaustividade a funcionar como

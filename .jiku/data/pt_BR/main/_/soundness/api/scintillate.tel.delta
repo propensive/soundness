@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 20 0 0c61c84743e813b21de449739184d56b
++   entry #port   a porta dada na construção: a que deve ser vinculada, ou `0` para qualquer porta livre
++       O `Service` devolvido por `#handle` informa a porta efetivamente vinculada, assim como toda
++       `Http.Connection` servida, de modo que um servidor construído com `0` ainda é endereçável.
++   entry #local   se apenas `localhost` é vinculado (`true`, o padrão) ou todas as interfaces
++   entry #ssl   o `SSLContext` com que servir TLS, ou `Unset` para texto puro
++       Um servidor TLS oferece `h2` e `http/1.1` por ALPN; uma conexão que negocia `h2` é
++       conduzida pelo motor HTTP/2, com o mesmo handler. O caminho TLS sempre usa uma thread
++       virtual por conexão, qualquer que seja o `Frontend` no escopo, já que um `SSLSocket` não
++       pode ser usado com um seletor.
++   entry #handle   serve cada requisição com um handler, em um `Frontend` escolhido
++       Vincula a porta e devolve um `Service^` que para o servidor quando cancelado. O handler é
++       uma função de contexto da `Http.Connection` para um `Http.Response^{connection}`: ele pode
++       reter a conexão em um corpo em streaming, e nada mais. Precisa de um `Monitor` e de um
++       `Probate` (o laço de aceitação do servidor e cada conexão rodam como daemons sob eles), de um
++       `Httpd.Event is Loggable`, de uma `Tactic[Httpd.Error]` (lançada se a porta não puder ser
++       vinculada) e de um `Frontend`, que o companheiro define por padrão como
++       `Frontend.ThreadPerConnection` e que `import frontends.reactiveFrontend` substitui para um
++       servidor em texto puro: o `Reactor` de laço de seletor passa então a servi-lo, com o handler
++       executado inline no laço. Um servidor TLS ignora o frontend e segue o caminho de um daemon
++       por conexão.
+
+% 0 2 0 12a057ec165d82cc1ae32769efa4a20a

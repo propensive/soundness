@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 10 0 15ea6a3fb14fd00918e56d19d8947a49
++ column  Modelo
++ column  Coordenadas
++ column  Serve para
++ row  `Srgb`  `red`, `green`, `blue`  uma tela
++ row  `Hsl`  `hue`, `saturation`, `lightness`  ajuste intuitivo
++ row  `Hsv`  `hue`, `saturation`, `value`  ajuste intuitivo, e tints e shades
++ row  `Cielab`  `lightness`, `greenRed`, `blueYellow`  distância perceptual e mistura
++ row  `Xyz`  `x`, `y`, `z`  uma referência independente de dispositivo
++ row  `Cmy`  `cyan`, `magenta`, `yellow`  impressão
++ row  `Cmyk`  `cyan`, `magenta`, `yellow`, `key`  impressão, com uma tinta preta

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 08d6ecf5db596b6a020b42d4745d9eb5
++ # Um descodificador que lê documentos desarrumados
+
+@ 0 2 0 10c920a34b40ca6a062f80829dd8dd2e
++ descodificador derivado para uma case class pega cada campo do filho com o seu nome, onde quer que
++ ele esteja, reúne filhos repetidos numa lista e ignora o resto.
+
+@ 0 1 0 0b48c5b74b6f17d51518151a4407fc5f
++ [O que a descodificação tolera](../../soundness/modules/xml.md#what-decoding-tolerates) lista o

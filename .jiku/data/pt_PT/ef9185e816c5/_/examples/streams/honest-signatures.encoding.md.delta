@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0009aac07b49a9c705a32ec4d01c3a84
++ valor predefinido do qual se esquecer: sem uma no âmbito, a leitura não compila.
+
+@ 0 1 0 19446a84d0e772291a3922cf989c8b61
++ [Ler uma fonte](../../soundness/modules/streams.md#reading-a-source) descreve `read`, e as

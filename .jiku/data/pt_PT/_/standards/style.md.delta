@@ -1,0 +1,133 @@
+jiku 2 language
+
+@ 0 1 0 1724bb97e9a6bd7504e52babfbac80c0
++ ## Público e âmbito
+
+@ 0 1 0 04c7fd4e6bcd25411619f6ff149dfa28
++ Soundness se apoia — JSON, expressões regulares, fusos horários — não precisam de ser ensinados do
+
+@ 0 1 0 157e75b5e57ba8721f72e25ea98f1063
++ algo — ler um ficheiro de configuração, chamar um serviço, entender um erro — e lê com perguntas
+
+@ 0 1 0 1edc7758eba0bed61a0b36e963002362
++ comum e responda à preocupação antes que o leitor precise de ir atrás dela.
+
+@ 0 1 0 14ac213d31a76aec12d17d2c4f7c0c4d
++ verdadeiro ou interessante no mundo e ajuda-o a vê-lo com clareza, como numa conversa entre
+
+@ 0 1 0 062f132e791c615a183b6946e8cddf09
++ e o sucesso mede-se por o leitor captar a ideia sem esforço.
+
+@ 0 1 0 113429d102de12fe03cdb68c9efd68c2
++   rodeios (“Nesta secção…”, “É importante notar que…”) e sinalizações (“Em primeiro lugar…”,
+
+@ 0 1 0 1d82c06bc82ecaf9122d6765f1c5bb33
++   documento ou a sua estrutura. Não se refira ao documento pelo seu género: nunca justifique uma
+
+@ 0 1 0 08d0a29c89543c6f09529a85b0b0a6c8
++   desculpar; evite a qualificação excessiva académica.
+
+@ 0 1 0 0095b7ce54f90fd10e2a482e7b9fe8b1
++ - **Evite recursos que dependem de um contexto partilhado.** Enuncie a ideia diretamente, em
+
+@ 0 2 0 15b04163d2baf6df0483b663afef451d
++ do alcance do assunto. Dentro deles, uma secção `### About` traz a visão geral, e uma secção
++ `### On <topic>` motiva o design. Depois da introdução, trate cada tópico na sua própria secção
+
+@ 0 1 0 19a5d4fadf19326c04e3de9dcafccf2b
++ de cada frase, muito menos da primeira. Comece pela capacidade ou pela própria coisa — “As
+
+@ 0 1 0 0fe1b3d0b3539492062aaec4ce61578a
++ expressões regulares enquanto o código compila”. Nomeie o projeto onde ele de facto marca um contraste — o que o Soundness faz
+
+@ 0 1 0 0e57e8c34c17e7c417cc4bbd89619df4
++   construído de modo sensato na prosa — um caminho que precisa de existir, um serviço em execução
+
+@ 0 1 0 0a9a3a4b89bcc476122139065fa01562
++   a relatam se ela acabar por compilar; o fuel mostra o erro como uma nota na linha. Exemplos
+
+@ 0 1 0 060cbf7e2f079c800fcc87b6b6aa5e71
++   ` ```scala fuel `, e o preâmbulo termina numa linha que contém `##`. As suas diretivas estão
+
+@ 0 1 0 092a5eb5d63e1e8a0c090b8315050237
++ row  `typecheck`  um bloco que não pode ser executado numa sessão de REPL: um que abre um navegador, vincula um socket, lê um terminal, despacha uma JVM  o fuel compila-o, e o verificador do REPL deixa-o de lado
+
+@ 0 1 0 197c86ad84128952157d1cc45fcf5879
++ row  `run`  um bloco cujo propósito é o que ele imprime, ou o erro que lança  o fuel compila-o e executa-o, e mostra a saída abaixo dele; o verificador do REPL deixa-o de lado
+
+@ 0 3 0 19bd6b37cd6c98d301a8f0c9d9b31210
++ row  `frame`  uma animação  cada `frame` tem o seu `code` (e talvez um `label`); os blocos seguintes continuam a partir do último
++ row  `alternative`  versões do mesmo código, uma em cada aba  cada uma tem o seu `code` (ou os seus `frame`s); os blocos seguintes continuam a partir da primeira
++ row  `substitute`  código que precisa de estar lá para compilar, mas é ruído para o leitor  o intervalo é mostrado como `...`, ou como o texto dado
+
+@ 0 1 0 05eac8c72e772d971f94e60574507ae0
++ row  `path`  um bloco com o conteúdo de um ficheiro  o nome do ficheiro é mostrado acima dele, e um bloco `run` pode lê-lo
+
+@ 0 1 0 10c62a45fe83c45413eb6d5ea49a5220
++ Um `substitute` nomeia o seu intervalo como uma marca o faz — um literal, ou `start..end`, refinado
+
+@ 0 1 0 120cc1aa1bd654c80f13a9cbcf8b71a7
++ a falar por cima do código, então um exemplo não tem comentários. Cada coisa
+
+@ 0 2 0 0b88336c82c2a29402265a515a0a1a52
++ Um bloco que imprime precisa de um `Stdio` no âmbito, então um tutorial com blocos `run` importa
++ um uma única vez, junto com os seus primeiros imports, e diz numa oração para que serve a linha:
+
+@ 0 1 0 0b7f2261fe02e1dc1d33359bb6ca7fdb
++ instância de `Showable`, já que essa é a forma que um utilizador exibiria, e com `inspect` nos
+
+@ 0 1 0 185916086669bae601f32dcf596e5daf
++ nunca entra na sessão, e cada linha com marcador e cada bloco `run` posterior falham então por
+
+@ 0 1 0 17e3a62930d87ad618aa946ecb43cfc5
++   verificador do REPL salta cada bloco que nomeia um modo, então uma definição dentro de um deles
+
+@ 0 1 0 0d044f2682b4e5360937013dd2da0400
++   `given personParsable: (Person is Json.Parsable)`. Um `given Person is …` anónimo esconde
+
+@ 0 1 0 156054effa96ca0b0a7ab8a64662a67d
++ - Um given que precisa de ser encontrado enquanto outro é derivado é declarado no bloco que o usa,
+
+@ 0 1 0 17719c8c9983b03f1630b55e4ce6544d
++   `compile`, já que `typecheck`, o modo predefinido, para antes da expansão.
+
+@ 0 1 0 1b3aaeeb1f0172d706d72c6baa2daed4
++   falhou ainda deixa os seus imports para trás. Corrija o primeiro erro de um tutorial antes de ler
+
+@ 0 1 0 07e73438c53ca88f00095e27f71b2036
++ número de ponto flutuante não tem `show` sem um `Decimalizer` no âmbito, então também é impresso
+
+@ 0 1 0 06d6fadcd7c8050f0397bea163500bed
++ mesmo motivo, não use `run` num bloco que imprime o ambiente real, o nome de utilizador ou o nome do
+
+@ 0 2 0 16543c16bafb154d05d66f79610d9956
++ - um conceito que outro tutorial ensina, no seu primeiro uso em cada secção, com a âncora da secção
++   quando o destino é uma secção de uma página longa: `[strategy](errors.md#choosing-a-strategy)`;
+
+@ 0 2 0 0bc2beccd782b1f011f3059747fa94d8
++   uma secção curta ou uma frase, com um exemplo, e um link para o outro;
++ - uma ideia de design, para o seu ensaio em `doc/philosophy/`, uma vez, onde o design está a ser
+
+@ 0 1 0 060d399ed41993f9150c5c9c88b655a4
++ verifica que cada link tem um destino.
+
+@ 0 1 0 19803d8323cddcbb0eda817c38b9476f
++ flexionada. O fuel mostra a definição quando se aponta para o termo, e liga-o à página nomeada
+
+@ 0 1 0 0370c837f96c46e31a203e1352635b2f
++ - Marque um termo no seu primeiro uso numa secção, não em todos os usos.
+
+@ 0 1 0 18065a70d64db713179a8ca537f51355
++   também é definido quando a sua tradução precisa de ser a mesma em toda a parte, para que todos os
+
+@ 0 1 0 05cfa9d45d46fa9e0cf3a67976d83b9c
++ Use uma tabela quando os itens partilham atributos: uma enumeração, um mapeamento, uma
+
+@ 0 1 0 12be85ab989ecf0a1c2f2be8dbf12eff
++ valida cada tabela.
+
+@ 0 1 0 0a511c5aaf7123f312916c92268d286b
++ As páginas de formatos partilham três layouts, para que cada formato seja lido da mesma
+
+@ 0 1 0 123d04228b4ce3a312698b244589ef09
++ row  Modos de codec  *Import* · *Para um registo* · *Para qualquer outro tipo*

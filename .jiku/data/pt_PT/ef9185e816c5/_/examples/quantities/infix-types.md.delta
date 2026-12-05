@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 3 0 083e39610f2ad1c115566f70d1e3406b
++ Uma altura em pés e polegadas é um único valor numa cascata de unidades. O tipo declara a
++ cascata, com a menor unidade primeiro e as maiores depois de `in`, e cada unidade nela precisa
++ de medir a mesma dimensão.
+
+@ 0 1 0 1c05f4ff13c2e37216ecd108ff499428
++ converte uma cascata numa grandeza comum e de volta.

@@ -1,0 +1,136 @@
+jiku 2 language
+
+@ 0 3 0 090c5b85e5af6fa50f2324cb0809ce49
++       `-->` começa com `-`, então tem exatamente a mesma precedência que `+` e associa à esquerda:
++       uma soma à sua direita precisa estar entre parênteses, senão o `+` se aplica à equação e a
++       linha não compila. As outras setas têm precedência menor que `+`.
+
+@ 0 129 0 0aaf725290a798f418dd2394c65c5f24
++   entry .apply   o elemento com um número atômico ou um símbolo, ou `Unset` se não houver nenhum
++       `PeriodicTable(26)` e `PeriodicTable(t"Fe")` são ambos o ferro; um número fora de 1 a 118 ou
++       um símbolo desconhecido é `Unset`. A busca por símbolo diferencia maiúsculas de minúsculas.
++   entry .elements   todos os elementos, em ordem de número atômico
++   entry .symbols   todos os elementos, indexados pelo seu símbolo
++   entry .element   o elemento com um número atômico, com o seu nome e símbolo sistemáticos da IUPAC
++       Constrói o nome provisório a partir dos dígitos do número — `nil`, `un`, `bi`, `tri`,
++       `quad`, `pent`, `hex`, `sept`, `oct`, `enn` — e `ium`, com um `i` duplicado abreviado:
++       119 é `Ununennium` (`Uue`), 120 `Unbinilium` (`Ubn`) e 122 `Unbibium` (`Ubb`). Ele dá um
++       elemento sistemático para todo número, inclusive os que têm um nome real na tabela.
++   entry .H   hidrogênio, elemento 1
++   entry .He   hélio, elemento 2
++   entry .Li   lítio, elemento 3
++   entry .Be   berílio, elemento 4
++   entry .B   boro, elemento 5
++   entry .C   carbono, elemento 6
++   entry .N   nitrogênio, elemento 7
++   entry .O   oxigênio, elemento 8
++   entry .F   flúor, elemento 9
++   entry .Ne   neônio, elemento 10
++   entry .Na   sódio, elemento 11
++   entry .Mg   magnésio, elemento 12
++   entry .Al   alumínio, elemento 13
++   entry .Si   silício, elemento 14
++   entry .P   fósforo, elemento 15
++   entry .S   enxofre, elemento 16
++   entry .Cl   cloro, elemento 17
++   entry .Ar   argônio, elemento 18
++   entry .K   potássio, elemento 19
++   entry .Ca   cálcio, elemento 20
++   entry .Sc   escândio, elemento 21
++   entry .Ti   titânio, elemento 22
++   entry .V   vanádio, elemento 23
++   entry .Cr   cromo, elemento 24
++   entry .Mn   manganês, elemento 25
++   entry .Fe   ferro, elemento 26
++   entry .Co   cobalto, elemento 27
++   entry .Ni   níquel, elemento 28
++   entry .Cu   cobre, elemento 29
++   entry .Zn   zinco, elemento 30
++   entry .Ga   gálio, elemento 31
++   entry .Ge   germânio, elemento 32
++   entry .As   arsênio, elemento 33
++   entry .Se   selênio, elemento 34
++   entry .Br   bromo, elemento 35
++   entry .Kr   criptônio, elemento 36
++   entry .Rb   rubídio, elemento 37
++   entry .Sr   estrôncio, elemento 38
++   entry .Y   ítrio, elemento 39
++   entry .Zr   zircônio, elemento 40
++   entry .Nb   nióbio, elemento 41
++   entry .Mo   molibdênio, elemento 42
++   entry .Tc   tecnécio, elemento 43
++   entry .Ru   rutênio, elemento 44
++   entry .Rh   ródio, elemento 45
++   entry .Pd   paládio, elemento 46
++   entry .Ag   prata, elemento 47
++   entry .Cd   cádmio, elemento 48
++   entry .In   índio, elemento 49
++   entry .Sn   estanho, elemento 50
++   entry .Sb   antimônio, elemento 51
++   entry .Te   telúrio, elemento 52
++   entry .I   iodo, elemento 53
++   entry .Xe   xenônio, elemento 54
++   entry .Cs   césio, elemento 55
++   entry .Ba   bário, elemento 56
++   entry .La   lantânio, elemento 57
++   entry .Ce   cério, elemento 58
++   entry .Pr   praseodímio, elemento 59
++   entry .Nd   neodímio, elemento 60
++   entry .Pm   promécio, elemento 61
++   entry .Sm   samário, elemento 62
++   entry .Eu   európio, elemento 63
++   entry .Gd   gadolínio, elemento 64
++   entry .Tb   térbio, elemento 65
++   entry .Dy   disprósio, elemento 66
++   entry .Ho   hólmio, elemento 67
++   entry .Er   érbio, elemento 68
++   entry .Tm   túlio, elemento 69
++   entry .Yb   itérbio, elemento 70
++   entry .Lu   lutécio, elemento 71
++   entry .Hf   háfnio, elemento 72
++   entry .Ta   tântalo, elemento 73
++   entry .W   tungstênio, elemento 74
++   entry .Re   rênio, elemento 75
++   entry .Os   ósmio, elemento 76
++   entry .Ir   irídio, elemento 77
++   entry .Pt   platina, elemento 78
++   entry .Au   ouro, elemento 79
++   entry .Hg   mercúrio, elemento 80
++   entry .Tl   tálio, elemento 81
++   entry .Pb   chumbo, elemento 82
++   entry .Bi   bismuto, elemento 83
++   entry .Po   polônio, elemento 84
++   entry .At   astato, elemento 85
++   entry .Rn   radônio, elemento 86
++   entry .Fr   frâncio, elemento 87
++   entry .Ra   rádio, elemento 88
++   entry .Ac   actínio, elemento 89
++   entry .Th   tório, elemento 90
++   entry .Pa   protactínio, elemento 91
++   entry .U   urânio, elemento 92
++   entry .Np   netúnio, elemento 93
++   entry .Pu   plutônio, elemento 94
++   entry .Am   amerício, elemento 95
++   entry .Cm   cúrio, elemento 96
++   entry .Bk   berquélio, elemento 97
++   entry .Cf   califórnio, elemento 98
++   entry .Es   einstênio, elemento 99
++   entry .Fm   férmio, elemento 100
++   entry .Md   mendelévio, elemento 101
++   entry .No   nobélio, elemento 102
++   entry .Lr   laurêncio, elemento 103
++   entry .Rf   rutherfórdio, elemento 104
++   entry .Db   dúbnio, elemento 105
++   entry .Sg   seabórgio, elemento 106
++   entry .Bh   bóhrio, elemento 107
++   entry .Hs   hássio, elemento 108
++   entry .Mt   meitnério, elemento 109
++   entry .Ds   darmstádtio, elemento 110
++   entry .Rg   roentgênio, elemento 111
++   entry .Cn   copernício, elemento 112
++   entry .Nh   nihônio, elemento 113
++   entry .Fl   fleróvio, elemento 114
++   entry .Mc   moscóvio, elemento 115
++   entry .Lv   livermório, elemento 116
++   entry .Ts   tenessino, elemento 117
++   entry .Og   oganessônio, elemento 118

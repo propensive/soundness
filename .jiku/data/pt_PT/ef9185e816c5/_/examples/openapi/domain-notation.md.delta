@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1f415108142b01c8162ce622551239ff
++ # Uma chamada que se lê como o pedido que envia
+
+@ 0 1 0 05bff43bcd2d1ab911590f8fa18a52ce
++ membro, e os parâmetros de consulta são argumentos nomeados. A expressão é o pedido, e cada
+
+@ 0 1 0 17f500b209194c6a0567a5ee477f9ba9
++ [Chamar](../../soundness/modules/openapi.md#calling) traz os outros métodos.

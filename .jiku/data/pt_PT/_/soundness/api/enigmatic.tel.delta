@@ -1,0 +1,1206 @@
+jiku 2 language
+
+@ 0 2 0 07c33d0117f634b21524810b91a6a9da
++     As chaves são tipadas pela sua cifra. Uma `PrivateKey[cipher]` ou `SymmetricKey[cipher]`
++     nunca expõe os seus bytes: ela é usada dentro de um bloco `uncloak`, que empresta a chave ao
+
+@ 0 2 0 01e81d27f504a1a5116243e62c9ce5e7
++     Onde ele é *armazenado* entre os usos é o `Cloak` em âmbito, importado pelo nome do pacote
++     `cloaks`: no heap, em memória off-heap ou cifrado em repouso sob uma chave efémera. Uma
+
+@ 0 1 0 0521c699a0bc19f005ff1abfed81e399
++     *fornecedor* `Crypto`, também importado pelo nome: o do JDK (`providers.javaBaseProvider`), o
+
+@ 0 1 0 1272077a9cd0d741020e2804d6db1276
++       `Signature`), e `X25519` e `Ecdh` (`agree` sobre um segredo partilhado).
+
+@ 0 1 0 13b2dce2a73ceff00f03e36a2522fa88
++       no contentor próprio do OpenSSH, uma `PublicKey` de blocos `PUBLIC KEY`/`RSA PUBLIC KEY` ou
+
+@ 0 1 0 125804ba96325d0213aade77a4084409
++       `Der` canónico e a armadura `Pem`, que analisa um pacote de blocos de forma preguiçosa.
+
+@ 0 1 0 0b27e5fd305fd2630c58f76fb698d28f
++     - **OpenSSL** (`enigmatic.openssl`): `OpensslCrypto`, um fornecedor sobre a `libcrypto`.
+
+@ 0 1 0 0c7fb938d290632a0c40051a9b18cd3f
++     (tudo o que foi dito acima e é independente de plataforma, incluindo o fornecedor em Scala puro
+
+@ 0 1 0 0f231727a17085161e1cf94a90f2edd8
++     `Keystore`; as fatias de Scala.js e Scala Native têm um gémeo de `JavaBaseCrypto` que
+
+@ 0 2 0 1bd4578c79a1cb9b08a1f0984880e2dd
++     `providers`, `blockCipherModes`, `blockCipherPaddings` e `signatureDigests` mesclam-se com os
++     do próprio guarda-chuva. `import soundness.*` não importa givens, então um cloak, um fornecedor
+
+@ 0 1 0 1180947bce01395401c44f574e90c848
++     contextual — uma autorização e uma `Tactic[Crypto.Error]`, respetivamente — que um given
+
+@ 0 1 0 1417326c5a656fcf0cd2f83a12a87ad1
++ entry .Crypto   um fornecedor criptográfico intercambiável: os algoritmos a que a API tipada delega
+
+@ 0 3 0 17d1d001b92cb48a0b1be4c307598bf2
++       Um `Crypto` é o fornecedor — o JCE do JDK, o OpenSSL ou o `SoundnessCrypto` em Scala puro —
++       que fornece as implementações cruas a que cada operação tipada delega. É um valor
++       contextual e é escolhido importando um fornecedor pelo nome: `providers.javaBaseProvider` (o
+
+@ 0 1 0 0b784d1ec13343591dba008be714778a
++       Cada fornecedor implementa a base obrigatória — `#random`, `#aes`, `#rsa`, `#hmac` e
+
+@ 0 1 0 186083a779fd2cd71b2824346cfa762b
++       Crypto.SignatureScheme }`. Um algoritmo que um fornecedor não oferece é, portanto, um erro de
+
+@ 0 1 0 1d292a591c2ee94513631ae8270ef81e
++       Um fornecedor personalizado é um `given Crypto` comum, que é como um teste fixa a
+
+@ 0 1 0 08fc9c717041f061025cab4540f64233
++   entry .javaBaseCrypto   o fornecedor do JDK, sempre que `providers.javaBaseProvider` é importado
+
+@ 0 1 0 112b5d0f1b54b89c054bb09b26fe9ec2
++       criptografia. Em Scala.js e Scala Native, o `JavaBaseCrypto` que ele fornece é o gémeo que
+
+@ 0 1 0 01b1bef47756cd7e14e2e7533820f066
++   entry .soundnessCrypto   o fornecedor em Scala puro, sempre que `providers.soundnessProvider` é importado
+
+@ 0 1 0 189f8fef8dad2be70cff298e651be716
++   entry .SymmetricCipher   uma cifra de bloco como o fornecedor a vê: transformações no estilo JCE sobre chaves cruas
+
+@ 0 1 0 022cb7438979d02d1b1b990cd25fedec
++         (pública); `generateKeyPair` devolve a chave privada, a partir da qual `privateToPublic`
+
+@ 0 2 0 07678398eb5609fb0365a0abd6687417
++         assinatura não pode ser descodificada (o ML-DSA do JDK lança uma exceção quando o último
++         byte está corrompido, e o fornecedor precisa de capturá-la).
+
+@ 0 1 0 14347b1e3ecd06391d37550bcff9a654
++     entry #generateKeyPair   uma chave privada PKCS#8 nova, carregando a sua metade pública quando o esquema não consegue derivá-la
+
+@ 0 1 0 1d6fe9f62f55048f04537cc21925245e
++   entry .KeyAgreement   um acordo no estilo Diffie–Hellman: dois pares de chaves, um segredo partilhado
+
+@ 0 2 0 0a8b1c8b8a22f31c01bd9680601a98c1
++         devolve uma chave privada PKCS#8 que carrega a sua metade pública, `privateToPublic`
++         recupera essa metade como um `SubjectPublicKeyInfo`, e `agree` é o segredo partilhado
+
+@ 0 1 0 179aa9be637dddc81faba51688d8337a
++     entry #generateKeyPair   uma chave privada PKCS#8 nova que carrega a sua metade pública
+
+@ 0 1 0 0519868ab518ff63128d0aef48af466a
++     entry #agree   o segredo partilhado cru de uma chave privada e da chave pública de um par
+
+@ 0 1 0 1b6f36c279fb41670b442ec96f73793e
++         devolve o texto cifrado com a tag anexada; `unseal` é `Unset` quando a tag não é
+
+@ 0 2 0 1d54f20e74c73a5c1efbe2ab70a0b9a1
++         próprio fornecedor (`javax.crypto.BadPaddingException` e as demais) são mapeadas para um
++         `#reason`, e a sua mensagem é guardada como `#detail`.
+
+@ 0 1 0 151bb42699424b950f2cfcc6e6987976
++         row  `IllegalBlockSize`  2  _the input length was not valid for the cipher_  o que `BlockCipher.NoPadding` lança para uma entrada que não é múltiplo do tamanho de bloco num modo alinhado a blocos
+
+@ 0 2 0 0593740c81a02dc308e27a9a50582288
++     entry #detail   a mensagem do próprio fornecedor, se ele deu uma
++   entry #random   a origem aleatória do fornecedor, da qual `InitializationVector.random` extrai
+
+@ 0 1 0 0e80641ddd0330ad0386cdc5b60e823d
++       quanto assina com um mesmo par de chaves, e o seu given pede apenas um `Crypto`.
+
+@ 0 1 0 1d7c55c6f6083850150cb956fcf2239c
++ entry .JavaBaseCrypto   o fornecedor `Crypto` sobre `javax.crypto` e `java.security` do JDK
+
+@ 0 2 0 19dd3fe57ca621640d067648e0491b08
++       O fornecedor predefinido, selecionado por `import providers.javaBaseProvider`, e o único lugar de
++       cada chamada a `javax.crypto` e `java.security` na biblioteca. Na JVM, ele oferece o
+
+@ 0 2 0 0ef5492a20c4768000f689ccb37dd71c
++       Os seus verificadores de assinatura respondem `false`, em vez de lançar uma exceção, diante de
++       uma assinatura que o JDK não consegue descodificar.
+
+@ 0 1 0 1d82775f4d92e5661ff9b6451251d0ad
++       sua chave pública, então o fornecedor incorpora a chave pública no documento PKCS#8 na
+
+@ 0 1 0 17906e8b21bb851e02f295b2e5fa3b2f
++       RFC 5958 para as demais — e remove-a de novo antes de qualquer chamada ao JCA; um documento
+
+@ 0 1 0 1cc86d9ec4a9116c1d1e4fff636ff768
++       ficheiro sem o campo é rejeitada por `PrivateKey` como `PublicKeyAbsent`.
+
+@ 0 1 0 04e7897574fa68011b033caf041b5472
++       Em Scala.js e Scala Native, onde `javax.crypto` não existe, `JavaBaseCrypto` é um gémeo
+
+@ 0 1 0 0fab7ef9c4468361128cb6ca19f1e80f
++   entry .aes   AES por meio de `Cipher.getInstance`, em cada modo e preenchimento que o JDK suporta
+
+@ 0 1 0 0e58afe76a700e0f01c1c024a7f0081c
++   entry .ecdh   ECDH sobre as curvas primas do NIST; as suas chaves são os mesmos documentos que as de `.ecdsa`
+
+@ 0 1 0 1bee2707e268bb3b0d238e4198065c87
++ entry .SoundnessCrypto   o fornecedor `Crypto` em Scala puro: criptografia onde quer que Scala seja executado
+
+@ 0 1 0 1edce6a92ef50fbb15f90bcb52ab3846
++       O fornecedor selecionado por `import providers.soundnessProvider` (com os hashes puros de
+
+@ 0 1 0 0f8f323d97015f871e3477b42ca4ecbe
++       criptografia seja executada em Scala.js, WASI e Scala Native sem OpenSSL, além da JVM. Ele oferece
+
+@ 0 2 0 19abb74f3aea9359067cb32c7b73ea44
++       HMAC sobre cada hash de gastronomy, ChaCha20 e ChaCha20-Poly1305, X25519 e Ed25519: as
++       primitivas sobre as quais SSH, TLS 1.3 e o resto da internet moderna são construídos. Os seus
+
+@ 0 2 0 04ee75d251013c771e3328c369c4dad2
++       por nenhuma auditoria independente; o seu AES é uma implementação em software orientada a
++       bytes, portanto não imune a ataques de temporização de cache; e a sua aritmética de
+
+@ 0 1 0 08cc690c1256623817930d8591e51e8c
++       milissegundos). Onde uma plataforma oferece um fornecedor nativo — o do JDK ou o OpenSSL —
+
+@ 0 1 0 1a600053b08fda2118b6eb98dfe0624a
++       navegador e o WASI não fiquem sem nada. A sua aleatoriedade é `SecureRandom` na JVM,
+
+@ 0 2 0 173e51f124e181ad09cac78ecc7a1fe5
++       Ao contrário do JDK, este fornecedor deriva a chave pública a partir do segredo, então aceita
++       uma chave Ed25519 PKCS#8 que não carrega a sua metade pública.
+
+@ 0 1 0 1181095e031468230b4f0e8fcfb4dbc3
++ entry .Cipher   o que cada tipo de cifra tem: um tamanho de chave, geração de chaves e a metade pública de uma chave
+
+@ 0 5 0 0ab721f66367240b08fc439af56932ec
++       A raiz da hierarquia de cifras. A instância de uma cifra é convocada como um given do seu
++       companheiro (`Aes.value`, `Rsa.value`, …) com o fornecedor `Crypto` em âmbito, e carrega a
++       implementação do fornecedor; `SymmetricKey.generate[cipher]()` e
++       `PrivateKey.generate[cipher]()` chamam o seu `#genKey`. Os papéis que uma cifra desempenha
++       são os seus outros pais: `Encryption` (cifra e decifra), `Signing` (assina e verifica),
+
+@ 0 1 0 050c9a6ca393fa760b545757111c5691
++       (`xor`) e `Symmetric` (a sua chave é as duas metades).
+
+@ 0 1 0 0a0fe7263bd355ad0abf37a09404f997
++   entry .Session   uma sessão de streaming com estado, pertencente a um fornecedor: alimente chunks e depois finalize
+
+@ 0 1 0 053526b5328763e7014eb6dad344faae
++         `update` alimenta chunks sucessivos e `finish` descarrega o último bloco, que, numa
+
+@ 0 1 0 16c5caa6e9b21a030436d077b056d805
++     entry #finish   a saída final, depois de o preenchimento ser aplicado ou removido
+
+@ 0 2 0 01d739d57247cc3801c2f6e9c67f1651
++   entry #privateToPublic   a metade pública de uma chave, na codificação do fornecedor; a própria chave para uma cifra simétrica
++   entry #genKey   material de chave novo vindo do fornecedor: uma chave crua, ou uma chave privada PKCS#8
+
+@ 0 4 0 0a412f485026ce0307b1960fc799ff2d
++       Um `Cloak` precisa de estar em âmbito para construir qualquer valor secreto — uma `Password`,
++       uma `SymmetricKey`, uma `PrivateKey`, uma chave lida de um ficheiro — e o segredo captura o
++       cloak que o armazena, de modo que um segredo nunca pode sobreviver ao seu armazenamento.
++       Deliberadamente, não há um given predefinido: um é importado pelo nome do pacote `cloaks`, de
+
+@ 0 6 0 1cc896fd4ed562f4198a904682d62d3f
++       `heapCloak` mantém o material num array de bytes privado, e é puro: um segredo com cloak
++       no heap tem um conjunto de captura vazio e pode ser armazenado e devolvido livremente.
++       `offHeapCloak` move-o para fora do heap Java, de modo que ele não aparece num heap dump;
++       `veiledHeapCloak` e `veiledOffHeapCloak`, além disso, mantêm-no cifrado sob uma chave
++       AES-256-GCM efémera entre os usos. Esses três são capabilities: um segredo criado sob um
++       deles captura-o e não pode receber um tipo puro como `SymmetricKey[Aes[256]]`. Eles só
+
+@ 0 1 0 009d3aa93df145d50e577aad762b7036
++   entry #cloak   copia os bytes para o armazenamento do cloak, zerando a entrada, e devolve o `Secret`
+
+@ 0 3 0 091319113ac81ec703765abb59ba9b08
++       Não é para uso direto: o código do utilizador só alcança segredos por meio de `Password`,
++       `PrivateKey` e `SymmetricKey` e os seus métodos `uncloak`. Um `Secret` não é, ele mesmo, uma
++       capability; o seu rastreamento vem do `Cloak` que o criou — um vindo de um cloak off-heap ou
+
+@ 0 1 0 09a958a234ffb2e311b32612b4b6fac4
++       O array é materializado a partir de onde quer que o cloak o armazene e zerado num
+
+@ 0 1 0 1f3515a8c13bb83c0ab9303d431e31b3
++ entry .Password   uma palavra-passe mantida de forma opaca por um `Cloak`, legível apenas dentro de `uncloak`
+
+@ 0 1 0 0e8a6f8bea23348619208707bea9d569
++       Uma `Password` é um segredo com cloak sem cifra associada. O seu texto puro só é alcançável
+
+@ 0 2 0 04648df1bf7356b71a38c16883d7fd2e
++       verificação de capturas confina ao bloco e que é zerado quando o bloco termina; as suas formas
++       de `show` e de inspeção nunca o revelam. Ela precisa de um `Cloak` em âmbito para ser
+
+@ 0 1 0 1ce2039b90fb352b076596da013e6fa7
++   entry .apply   uma palavra-passe a partir de `Text`, ou de um `Array[Char]` mutável que é zerado
+
+@ 0 1 0 1785ae5e14450d0a0d14ec470037e771
++       sobrecarga com `scala.Array[Char]` quando a palavra-passe vem de uma entrada mutável, como uma
+
+@ 0 2 0 1459bc730e27c574082337f3a1306df1
++   entry .showable   renderiza cada palavra-passe como `Password(•••)`
++   entry .inspectable   renderiza cada palavra-passe como `Password(•••)`, de modo que um depurador ou um relatório de testes não vê nada
+
+@ 0 1 0 1aa83739e79b1cff0ebf38710e03e7da
++       O bloco é uma função de contexto sobre `Cleartext^`, alcançada como `cleartext`; devolver a
+
+@ 0 1 0 00850cbc30d9a39a0b6c7f3db7f0e607
++ entry .Cleartext   a visão com âmbito do texto puro de uma palavra-passe, emprestada dentro de `Password#uncloak`
+
+@ 0 1 0 0a0d9235ead2a74904403c38da3f9527
++       Uma capability partilhada sobre um array de chars mutável, que pode ter aliases
+
+@ 0 2 0 0d490c740cef3c8b0d0784258644f257
++ entry .Divulgence   o token que precisa de ser passado para revelar o material de uma chave privada
++     `privateKey.pem(Divulgence)` e `symmetricKey.data(Divulgence)` devolvem `Data` imutável,
+
+@ 0 1 0 02d6059c766eb1301f208128a8db1c64
++     argumento explícito: cada lugar onde material secreto escapa do seu cloak é uma única
+
+@ 0 1 0 04ab976017f733360cc4f98c19e6789a
++ entry .Symmetric   o marcador de uma cifra cuja chave é as duas metades: `SymmetricKey.generate` exige-o
+
+@ 0 1 0 1b6615190794e182155dcdc5d9ffa392
++       As extensões `encrypt` e `decrypt` exigem que a sua cifra seja `Encryption`. O IV é
+
+@ 0 1 0 162b0206d3a4744d0bc7d5dcc84069a4
++       que não usam um (RSA, ECB) ignoram-no.
+
+@ 0 1 0 04bb934f0bb001f11d243e7ebc6a18d5
++     aliases livremente dentro do bloco, e a verificação de capturas a mantém ali: devolvê-la, ou
+
+@ 0 1 0 11cfc6a36ac3b4e9189309581a31f6d3
++     A contraparte de `Encryptor`, recebida pelas extensões `decrypt` e confinada ao seu bloco
+
+@ 0 2 0 01e670da9e2a438815193b295051c531
++       Duas partes, cada uma com a chave pública da outra, calculam o mesmo segredo partilhado.
++       As chaves estão na codificação do fornecedor, e o resultado é o segredo cru, que um protocolo
+
+@ 0 1 0 00897f88c00bb4d602de3f82bc777b66
++   entry #agree   o segredo partilhado cru de uma chave privada PKCS#8 e de uma chave pública `SubjectPublicKeyInfo`
+
+@ 0 1 0 0e6bf40763d0ed3d11356770366d0632
++       protocolo deriva-o de um contador, e é por isso que ele é um argumento simples, e não um
+
+@ 0 1 0 03d88b7deac7c2940d7024fbc01b0afc
++       tanto cifra quanto decifra. É a primitiva crua a partir da qual um protocolo constrói a sua
+
+@ 0 1 0 167850ab542dd0781ab291b58c110b5c
++       os modos que não usam IV (RSA, ECB) ignoram-na; um texto cifrado de cifra de bloco começa
+
+@ 0 1 0 199ad4390a708ee20f9800ec576b1cd2
++   entry .random   um IV aleatório novo, vindo do fornecedor `Crypto` em âmbito, a cada cifragem
+
+@ 0 1 0 1b6c3dc91bc44d0802fd7e3339e8c597
++       `Aes[256] over mode against padding` é uma combinação que os fornecedores suportam: os modos
+
+@ 0 1 0 005ec40eed8f89c01d11c74e469604c3
++       treze givens ficam no companheiro e resolvem-se sem nenhum import.
+
+@ 0 1 0 0ad24769f87e17c608543c7458ab45a3
++     a `Concession` de gastronomy que o seu uso exige:
+
+@ 0 1 0 0d16a6094b42feae1ca186d117adda15
++     englobe) em âmbito.
+
+@ 0 2 0 080011e076e5ea6802e3468fe14dd3c1
++       `.apply`, e armazenada pelo `Cloak` em âmbito, que a chave captura. O seu `uncloak` empresta
++       tanto um `Encryptor` quanto um `Decryptor` ao seu bloco; `seal`/`unseal` (uma cifra
+
+@ 0 1 0 1e48acbc66190b421d2cceb34465abd6
++       `blockCipherPaddings.pkcs7` em âmbito é o mesmo tipo de chave de antes — e uma cifra de
+
+@ 0 1 0 04c36862297382a615c3ee4daa4d8e36
++   entry .generate   uma chave aleatória nova para uma cifra `Symmetric`, vinda do fornecedor em âmbito
+
+@ 0 1 0 11f7ed9fdd0eaa9c15f2dee29194a955
++       material for mutável. Os bytes precisam de ter um tamanho de chave válido para a cifra — um
+
+@ 0 1 0 1fb9b97ef635afa51b032a4adcbc8f6a
++ entry .PrivateKey   uma chave privada mantida por um `Cloak`: assina, decifra, faz acordo e fornece a sua metade pública
+
+@ 0 1 0 140ebd34aab8b687158fc8392ccda3af
++       Uma `PrivateKey[cipher]` é mantida de forma opaca pelo `Cloak` que estava em âmbito quando
+
+@ 0 1 0 12ba112f30a556c41d4b41bff5a74890
++       material (`#public`, `#sign`, `uncloak`, `agree`) materializam-no transitoriamente por meio
+
+@ 0 2 0 056a76cf4d96394f026562a045099d4c
++       Uma chave que já existe — em `~/.ssh`, ou escrita pelo `openssl` — é lida numa
++       `PrivateKey` da cifra nomeada, a partir de qualquer das formas que um ficheiro de chave
+
+@ 0 1 0 024c5f5ba29768ab0aee8925caa7b2dd
++       Uma `PrivateKey` é `Showable` como uma impressão digital SHA-256 do seu material e
+
+@ 0 1 0 1edb315ff00b92db0fde0cefce8573bf
++   entry .generate   um par de chaves novo para uma cifra, vindo do fornecedor em âmbito
+
+@ 0 1 0 063c787a119fbf300827ace4f9261cef
++       `Signature.Digest`) e de um `Cloak^`. O resultado captura o cloak. O fornecedor incorpora a
+
+@ 0 2 0 0f3e6a375c6329ec10345f56ff4e9c2f
++       documento e o tamanho do material de chave precisam de ser os da cifra (caso contrário,
++       `Mismatch`), e uma chave EC, Ed25519 ou ML-DSA escrita sem o seu campo opcional de chave
+
+@ 0 1 0 017a27642bdd13bd0ab937f4af86fbaa
++       descodificado, e os valores ASN.1 e o texto base64 pelos quais ele passou, são imutáveis e
+
+@ 0 1 0 1b0dc7e8f028336310d6b18885db7d31
++   entry .pemDecodable   lê uma `PrivateKey` de qualquer das formas PEM que um ficheiro de chave assume
+
+@ 0 2 0 028f5586f293c6ce007c5c2121cb2dd0
++       contentor OpenSSH com uma cifra, é `PrivateKey.Error` com o motivo `Encrypted` — chaves
++       protegidas por frase-passe ainda não podem ser lidas — e qualquer outro rótulo é um
+
+@ 0 1 0 00abc2f66abea296121775a12de783cd
++   entry .inspectable   renderiza cada chave privada como `PrivateKey(•••)`
+
+@ 0 1 0 1c38890d9c03d951047b0cd70e4aa1c2
++         row  `Malformed(detail)`  1  _the key document was malformed: `detail`_  não é DER, não é um `PrivateKeyInfo`, não é uma `RSAPrivateKey`, um contentor OpenSSH truncado
+
+@ 0 2 0 0b4e4779b488cd2d0286e634dc00f5e4
++         row  `Unsupported(detail)`  4  _the key uses an unsupported `detail`_  como um contentor OpenSSH com várias chaves, ou um tipo de chave que o OpenSSH nomeia mas esta biblioteca não
++         row  `PublicKeyAbsent`  5  _the key does not carry its public key_  um documento EC, Ed25519 ou ML-DSA sem o seu campo opcional de chave pública, que nenhum fornecedor consegue recalcular
+
+@ 0 2 0 1777f0a73bf118410bc6397e3572f1e3
++       o seu `Encodable in Data`, então `Text` é assinado como os seus bytes. RSA e ECDSA assinam o
++       digest que o `Signature.Digest` em âmbito nomeia (SHA-256, a menos que um seja importado de
+
+@ 0 1 0 132bbf4bbcf70bbb0d62e02f0a335ef7
++       `PrivateKeyInfo` PKCS#8, como cada fornecedor mantém uma chave. O `Data` imutável sobrevive
+
+@ 0 1 0 0c9aa56c412ebb4701b56cf3427fbaf7
++       Uma `PublicKey[cipher]` é um valor comum — os seus `#bytes` são uma `SubjectPublicKeyInfo`
+
+@ 0 1 0 03c6b470f42d2feb0e89400474570fa1
++       `Encryption` como `Rsa`) e é a metade do par num acordo de chaves.
+
+@ 0 1 0 1e191f6aced6a9a116d786ca4c83ded2
++       identificador de algoritmo, com a sua curva, precisa de ser o da cifra (caso contrário,
+
+@ 0 1 0 0d3c28fd5d0a56f408aa96875ec72b7a
++       embrulhada numa `SubjectPublicKeyInfo` por `Spki.fromPkcs1`; qualquer outro rótulo é um
+
+@ 0 1 0 01a72e261af553e711cfcecabfb52628
++   entry .raw   uma chave pública a partir da sua forma bruta: o conteúdo da bit string da `SubjectPublicKeyInfo`
+
+@ 0 1 0 1c0908f3de4d0c140fc3448b584f0729
++       Ed25519, um ponto não comprimido para uma chave EC. O `KeyAlgorithm` da cifra precisa de ter
+
+@ 0 2 0 0f5ab5ee0e4960cc1cf742428f885cbe
++   entry .encodable   uma chave pública é codificada como os bytes da sua `SubjectPublicKeyInfo`
++   entry .inspectable   renderiza uma chave pública em hexadecimal completo, sem precisar de nenhum `Alphabet` em âmbito
+
+@ 0 2 0 01f64099779adf4c1061794da06a7fe6
++       do que está em âmbito, ou corrompida demais para ser descodificada. O valor é codificado com
++       o seu `Encodable in Data`, como `PrivateKey#sign` o codificou.
+
+@ 0 1 0 001acb1362b5ba79199620c375c1b729
++ entry .KeyAlgorithm   como as chaves de uma cifra são identificadas num documento de chave: a classe de tipos por trás da leitura de chaves
+
+@ 0 2 0 04823695cb72db1912f6a157334852c7
++       de uma chave EC — e um material de chave cujo tamanho, para RSA e DSA, é o único registo
++       da força da chave. Ler um ficheiro como uma `PrivateKey[Rsa[2048]]` precisa de verificar as
+
+@ 0 1 0 0e42d117c6074572066e9ce49cf308f7
++       O segundo inteiro de uma `RSAPrivateKey` (depois da sua versão) ou o primeiro de uma
+
+@ 0 1 0 063b380617c881dd066e6c61c7d1a9fb
++   entry #name   o nome do algoritmo com o seu tamanho, como `RSA-2048` ou `ECDSA P-256`
+
+@ 0 1 0 1310f76020eb2fee17fdeaf38a85a187
++   entry #algorithm   o `AlgorithmIdentifier` de uma chave deste tipo, ou `Unset` onde só a chave conhece os seus parâmetros
+
+@ 0 1 0 08ae3129d5b2d3e71cd8d7ada91054f4
++   entry #conforms   se um `AlgorithmIdentifier` nomeia este algoritmo, com os seus parâmetros, e se o material tem este tamanho
+
+@ 0 1 0 146bea07bf5951dd17330989971c242d
++ entry .Signature   uma assinatura feita por uma `PrivateKey`, tipada pela sua cifra
+
+@ 0 1 0 185d0644e5d3de0319719506d7188bca
++       `Inspectable` como hexadecimal e `Encodable in Data` como os seus bytes.
+
+@ 0 3 0 10c24784ee7697d71369e836522d1432
++   entry .showable   renderiza uma assinatura como `Signature(<base64>)`, com o `Alphabet[Base64]` em âmbito
++   entry .encodable   uma assinatura é codificada como os seus bytes brutos
++   entry .inspectable   renderiza uma assinatura em hexadecimal completo, sem precisar de nenhum `Alphabet` em âmbito
+
+@ 0 1 0 10ebcf39a9e387dc0ceff39d6fc26f61
++         diferente de `SHA384withRSA`, com o seu próprio identificador de objeto —, de modo que ela
+
+@ 0 2 0 105cbd5547b904d8020986f3f42bb772
++         predefinido, vindo de `.sha256Signature` neste objeto companheiro; importar
++         `signatureDigests.sha384Signature` ou `signatureDigests.sha512Signature` substitui-o, já
+
+@ 0 2 0 185178c3f9b0611a02938dadc0a4452e
++     entry .sha256Signature   o predefinido, SHA-256; no âmbito implícito, sem import
++     entry #token   o nome do digest tal como aparece numa transformação JCE, como `SHA256`
+
+@ 0 1 0 0ae397c0aa104434187529df28576b8b
++   entry .sha256Signature   SHA-256, o mesmo que o predefinido
+
+@ 0 1 0 157958f1d868d1dc142d73ab26b959d4
++ entry .BlockCipher   a base de cada cifra de bloco: um modo, um preenchimento e a mecânica do fornecedor
+
+@ 0 2 0 06dd2615bb7b86890040100b881e71eb
++       do fornecedor quando o given da cifra foi convocado. `Aes`, `Blowfish`, `Des`, `TripleDes` e
++       `Rc2` estendem-na, e cada uma é refinada com o seu modo e o seu preenchimento como `Aes[256]
+
+@ 0 1 0 0fa26966faee54e5066dbb9ed8c4b4be
++       Cada cifra de bloco é `Unauthenticated`, de modo que cifrar ou decifrar com uma precisa de
+
+@ 0 1 0 0740d7b73177dab8129ed466ca51ff47
++       emite o IV como o seu primeiro chunk.
+
+@ 0 1 0 1c553f4badb4eb130f650bdfc93105c8
++       `InitializationVector` para o tamanho de bloco quando o modo usa um, e devolve o IV e
+
+@ 0 1 0 060688f9fcd8db2a0f5a09aabaf8845f
++       Espelha `turbulence.Compression`: cada chunk passa pela sessão do fornecedor e a verificação
+
+@ 0 1 0 175ed74c008d8e2e0e6fd8ebb3f32a61
++       stream cifrado de forma preguiçosa e esgotado depois de o bloco terminar lê bytes da chave
+
+@ 0 1 0 17010e3672a6d52416991c17933e5960
++       `Tactic[Crypto.Error]`, e lança a falha de fim de stream do fornecedor (preenchimento
+
+@ 0 1 0 18c2dab37f18b4bd09b70925ccbc4e54
++   entry #genKey   material de chave novo de `keySize` bits, vindo do fornecedor
+
+@ 0 1 0 187ffda561a1f4d90581db639502da06
++   entry .Mode   a classe de tipos de um modo de cifra de bloco: o seu nome JCE, se usa um IV, se é alinhado a blocos
+
+@ 0 2 0 1a4fc3ebfaf2fbb60198b703b52ce807
++     entry .apply   cria a evidência de um modo a partir do seu nome JCE, de se ele usa um IV e de se é alinhado a blocos
++     entry #name   o nome do modo numa transformação JCE: `CBC`, `ECB`, `CTR`, `CFB` ou `OFB`
+
+@ 0 2 0 137a6c6c5493163f112dcd527dc5c806
++     entry #blockAligned   se, com `NoPadding`, a entrada precisa de ser um múltiplo do tamanho de bloco
++   entry .Padding   a classe de tipos de um preenchimento de cifra de bloco: o seu nome JCE e a sua regra de comprimento
+
+@ 0 1 0 0e7a9d85b44b1b140f011a80316589bc
++         preenchimentos que aceitam qualquer comprimento de entrada; `NoPadding` sobrescreve-o
+
+@ 0 2 0 100b2b1b40895f2204140a43a4f58506
++     entry .apply   cria a evidência de um preenchimento a partir do seu nome JCE, com a regra de comprimento que não faz nada
++     entry #name   o nome do preenchimento numa transformação JCE: `PKCS5Padding`, `ISO10126Padding` ou `NoPadding`
+
+@ 0 2 0 18b84646f62389e61c6e67e35a612d2b
++     entry .mode   a evidência `Cbc is BlockCipherMode`; no âmbito implícito, e `blockCipherModes.cbc`
++   entry .Ecb   livro de códigos eletrónico: cada bloco cifrado de forma independente; restrito como proibido
+
+@ 0 1 0 041b3e0364a582d01826f0d5dcdd536a
++         por isso é restrito: convocar a evidência do seu modo, em qualquer das direções ou mesmo
+
+@ 0 1 0 02316a2b10d5dad410f7c72b7d2e8380
++         `NoPadding` (`Permits.ctrNoPadding` é o seu único pareamento). O contador é incrementado
+
+@ 0 2 0 151b3260ec8cb5c113f0df4c0d5be56a
++     entry .mode   a evidência `Ctr is BlockCipherMode`; no âmbito implícito, e `blockCipherModes.ctr`
++   entry .Cfb   realimentação da cifra: um modo do tipo stream, na sua variante de bloco inteiro
+
+@ 0 2 0 1cf39d0170f430331dcd49b2232c5fd4
++     entry .mode   a evidência `Cfb is BlockCipherMode`; no âmbito implícito, e `blockCipherModes.cfb`
++   entry .Ofb   realimentação da saída: um modo do tipo stream, na sua variante de bloco inteiro
+
+@ 0 1 0 0bfbd62f2efd88a212a957de7e74d874
++     entry .mode   a evidência `Ofb is BlockCipherMode`; no âmbito implícito, e `blockCipherModes.ofb`
+
+@ 0 1 0 0e82edfc43d1144f1508a4ae7b8ad0de
++         idêntico byte a byte. O JDK chama-lhe `PKCS5Padding` por razões históricas. Um
+
+@ 0 1 0 0b636a75a0a46e7f11d36fb985255f2a
++     entry .padding   a evidência `Pkcs7 is BlockCipherPadding`; no âmbito implícito, e `blockCipherPaddings.pkcs7`
+
+@ 0 1 0 1f62806888dd2afc12eaf9abd158c9c7
++         ainda difere no seu bloco final. Um esquema exclusivo da JCE: o `OpensslCrypto` não o
+
+@ 0 2 0 1510ddf5733a12fe0fbf4cb294f9a7a6
++     entry .padding   a evidência `Iso10126 is BlockCipherPadding`; no âmbito implícito, e `blockCipherPaddings.iso10126`
++   entry .NoPadding   sem preenchimento: a entrada já precisa de caber no modo
+
+@ 0 1 0 0de36ebca3dc974d10c2e9a95afc53bd
++         Com um modo alinhado a blocos (ECB, CBC), o comprimento da entrada precisa de ser um
+
+@ 0 1 0 07640dd54d33d06c02ffe3890d172c39
++         com um modo do tipo stream (CTR, CFB, OFB), qualquer comprimento é aceite. O given
+
+@ 0 1 0 013d67700052b96506f35b823a641539
++         portanto, gerar ou usar uma chave para ela — precisa dessa tática em âmbito, enquanto
+
+@ 0 1 0 12500d570c9c171b0280f4e336c38efe
++ entry .Aes   AES com uma chave de 128, 192 ou 256 bits, num modo de cifra de bloco com um preenchimento
+
+@ 0 1 0 1f87aa952183c47d0738f382ad380fbc
++       `BlockCipher`, por meio do `aes` obrigatório do fornecedor, de modo que cada fornecedor o
+
+@ 0 1 0 105c3f57e342078b19826f2776e5b14d
++   entry .value   o given `Aes[bits] over mode against padding`, a partir de um modo, um preenchimento, a sua evidência `Permits` e um `Crypto`
+
+@ 0 1 0 103daa4e2dd1aa810eb1d78485888a07
++       dados associados e recebe um nonce que quem chama nunca deve repetir —, por isso é a sua
+
+@ 0 1 0 174baf7d43c52d90164f5d76988262fb
++       alcançada pelo membro estrutural `aesGcm` do fornecedor, que cada fornecedor incluído tem.
+
+@ 0 1 0 1543ac1d13a0df9a1fbd0684eb72e7c4
++   entry #genKey   material de chave novo, vindo do fornecedor
+
+@ 0 1 0 0bfbe782f124097a077af34bd73beb20
++       fornecedor (só o do JDK). A sua `Weakness` é `Concession.Blowfish`, de modo que usá-la precisa
+
+@ 0 1 0 0d18cfb13bf0b0451397524a05463193
++       autorização para criptografia não autenticada de que cada cifra de bloco precisa.
+
+@ 0 1 0 0e9391810d716dd7197ec7c1ffe70ee4
++ entry .Des   DES com a sua chave de 56 bits; proibido, precisa de uma autorização
+
+@ 0 1 0 12226dc82aed96fe105b9827fe35ab31
++       fornecedor (só o do JDK). A sua `Weakness` é `Concession.Des`: quebrada, e permitida apenas
+
+@ 0 1 0 13b0a9c8182a980419cad2c2d94eb338
++       do fornecedor (só o do JDK). A sua `Weakness` é `Concession.TripleDes`:
+
+@ 0 1 0 052a4231b18a7a8b076bad73aee99a83
++       fornecedor (só o do JDK). A sua `Weakness` é `Concession.Rc2`, permitida por
+
+@ 0 1 0 10b009ebfc5b095c10ad04f0ec9d41c1
++       extensão `xor` numa `SymmetricKey[ChaCha20]`: aplicar o keystream duas vezes restaura o
+
+@ 0 2 0 0e9f556d0943fc800c299fbc8c345b1d
++       use `ChaCha20Poly1305`. É alcançada pelo membro estrutural `chaCha20` do fornecedor, que todo
++       fornecedor incluído tem.
+
+@ 2 1 0 0e79612d74ac3aae032c852eed1ac809
++   entry #genKey   32 bytes aleatórios novos, vindos do fornecedor
+
+@ 0 2 0 15f5e3a2ac1745041dc35c85aba253e0
++       ao texto cifrado. É alcançada pelo membro estrutural `chaCha20Poly1305` do fornecedor, que
++       cada fornecedor incluído tem.
+
+@ 2 1 0 15689e8e6a714d8307f7320435c2ad6a
++   entry #genKey   32 bytes aleatórios novos, vindos do fornecedor
+
+@ 0 1 0 1cb313d7a66906fb16322231426e12c7
++       O RSA tanto cifra quanto assina, duas primitivas distintas que partilham um par de
+
+@ 0 1 0 1c1761cc5a2cda900a172df1a619bf93
++       `verify` usam RSASSA-PKCS1-v1_5 sobre o digest que o `Signature.Digest` em âmbito nomeia
+
+@ 0 1 0 18065362fc6bfe180146ea61f486c991
++       obrigatória de cada fornecedor. O IV entregue a uma cifragem é ignorado. `Rsa[1024]` tem a
+
+@ 0 3 0 1e34a852535e30a71b6c9abe29b621bb
++       As suas chaves são lidas de blocos `PRIVATE KEY`, `RSA PRIVATE KEY` (PKCS#1), `PUBLIC KEY` e
++       `RSA PUBLIC KEY`, e de linhas `ssh-rsa` e contentores OpenSSH; o tamanho do módulo precisa
++       de corresponder ao do tipo.
+
+@ 0 2 0 19c76d4e3b90bfdd132bc5af4ddb01d6
++       Uma `Cipher & Signing` alcançada pelo membro estrutural `dsa` do fornecedor (só o do JDK).
++       A sua `Weakness` é `Concession.Dsa` — removida no FIPS 186-5 —, de modo que assinar precisa
+
+@ 0 1 0 1e77acd9de393131066eb1faf70902ca
++       DSA vivem apenas na chave, por isso o seu `KeyAlgorithm` não tem identificador fixo nem nome
+
+@ 0 1 0 006ae58072aa8ad502f575ada32995e9
++       `Cipher & Signing` que assina o digest que o `Signature.Digest` em âmbito nomeia. Ao
+
+@ 0 3 0 082917b6d0e996441aab8197b459f8e4
++       pedi-lo a ele é um erro de compilação. As suas chaves são lidas de blocos `PRIVATE KEY`, `EC
++       PRIVATE KEY` (SEC1) e `PUBLIC KEY`, e de linhas `ecdsa-sha2-nistp*` e contentores OpenSSH;
++       a curva precisa de corresponder à do tipo. Nenhuma autorização é necessária.
+
+@ 0 1 0 09ae7768b66213b718797e6be2f3d827
++   entry #genKey   um par de chaves PKCS#8 novo, que carrega a sua chave pública na estrutura SEC1
+
+@ 0 1 0 11bf7b69ebd3567502d8a2b4a0d7ce7d
++       `PrivateKey[Ecdsa[256]]` são o mesmo documento, e um ficheiro de chave EC é lido como
+
+@ 0 1 0 006f86480907e2720792583b84d7ad03
++       fornecedor (só o do JDK). O segredo partilhado tem 32, 48 ou 66 bytes.
+
+@ 0 1 0 06442d9801aa086c00aa46c10b1520ea
++   entry #agree   o segredo partilhado bruto com a chave pública de um par
+
+@ 0 1 0 1cf712e5803fd05c1bc5a6c771fe0d64
++ entry .Ed25519   Ed25519 (RFC 8032): o tipo de chave predefinido do OpenSSH, um dos esquemas de assinatura do TLS 1.3
+
+@ 0 4 0 04319fc9684645c70f2b5ac6a315cbd5
++       É alcançado pelo membro estrutural `ed25519` do fornecedor, que cada fornecedor incluído tem —
++       o de Scala puro sobre `BigInt`, que é lento e não tem tempo constante. As suas chaves são
++       lidas de blocos `PRIVATE KEY` e `PUBLIC KEY`, de linhas `ssh-ed25519` e de contentores
++       OpenSSH; um documento PKCS#8 sem o seu campo de chave pública é `PublicKeyAbsent` sob o JDK,
+
+@ 0 1 0 043556d38d8bfc130de57ba11b6fdbde
++       do fornecedor, que só o do JDK tem, e apenas no JDK 24 ou posterior (um JDK anterior entra
+
+@ 0 1 0 0b95f9c1cb42af4d031a77c106f172b6
++   entry #verify   se uma assinatura é verificada sob a chave pública; `false` para uma corrompida demais para ser descodificada
+
+@ 0 1 0 1d350b734350683214302172ed0acf17
++ entry .X25519   X25519 (RFC 7748), Diffie–Hellman sobre a Curve25519: o grupo predefinido do TLS 1.3, o `curve25519-sha256` do SSH
+
+@ 0 2 0 147480c1a61c0df5070d93eadfd58cec
++       chaves de sessão. É alcançada pelo membro estrutural `x25519` do fornecedor, que todo
++       fornecedor incluído tem. A forma bruta de 32 bytes de uma chave pública é `PublicKey#raw`, e
+
+@ 0 1 0 026c3a4a0e9d753c103c06be7e3d1d81
++   entry #agree   o segredo partilhado bruto de 32 bytes com a chave pública de um par
+
+@ 0 1 0 18925adf39f9eb6c048be3ccfed3d40a
++       (com um `Alphabet[Base64]` em âmbito), `Inspectable` como hexadecimal e `Encodable in
+
+@ 0 3 0 1893da6865d68da012e427939bf1be13
++   entry .showable   renderiza um HMAC como `Hmac(<base64>)`, com o `Alphabet[Base64]` em âmbito
++   entry .encodable   um HMAC é codificado como os seus bytes
++   entry .inspectable   renderiza um HMAC em hexadecimal completo, sem precisar de nenhum `Alphabet` em âmbito
+
+@ 0 1 0 0135dbb37a3672f4057a84a7bb127d75
++     para o hash nomeado, de um fornecedor `Crypto` (cujo `hmac` é chamado com o nome JCE do hash,
+
+@ 0 2 0 009e1f612185c4bd1396ac244d533428
++     uma chave HMAC é um segredo partilhado, que o adaptador `HmacCipher` em
++     `enigmatic.cose` permite que uma `SymmetricKey` guarde no seu lugar.
+
+@ 0 1 0 05ac5fca8fa0c6c50247e2172366ff56
++       Três extensões que partilham um nome. Sobre qualquer valor `Encodable in Data`,
+
+@ 0 2 0 18fe91f454a6e72207949ecb00b6f74a
++       `cryptoPermits.permitUnauthenticatedCrypto`, e um algoritmo fraco, da sua própria
++       autorização. O tipo da cifra é inferido a partir do `Encryptor` em âmbito.
+
+@ 0 1 0 153e365f71d277fc1ece719eb6007561
++       falhar, exceto pelo facto de que `BlockCipher.NoPadding` sobre uma entrada desalinhada
+
+@ 0 1 0 13020f2f686cfb8d00af22ac2179645d
++       stream esgotado depois de o bloco terminar lê bytes da chave que o cloak já zerou.
+
+@ 0 4 0 0020e12824fe01f51bcc5b3efe8875c7
++       Duas extensões que partilham um nome. Sobre `Data`, `data.decrypt[T]` decifra o valor
++       inteiro (lendo o IV inicial quando o modo usa um) e descodifica o texto em claro como
++       qualquer tipo `Decodable in Data` — `decrypt.as[Text]`, com um descodificador de `Text` em
++       âmbito — para qualquer cifra `Encryption`. Sobre um `(Stream[Data] over Credit)^`, é a
+
+@ 0 1 0 143766db91c6762c0a5605ce084217df
++       `InvalidKey`, …), na forma de stream quando a sua janela final é puxada. Decifrar com a chave
+
+@ 0 1 0 1d59d86cf06dedbc0c826f3b1dbe8a0d
++       dois ao mesmo tempo. Cada uma é um âmbito delimitado: o bloco é uma função de contexto
+
+@ 0 2 0 0ae1afa29eab71bf178ff257058b4433
++       capturas as confina — devolver uma capability, ou uma closure que cifraria ou decifraria
++       mais tarde, ou guardar uma numa variável externa, é um erro de compilação (_leaks into
+
+@ 0 2 0 0d0e9c4eb9dd6e46012411e01731b4fd
++       enxergam esse array transitório, de modo que a sua visão morre com ele, e é por isso que um
++       stream cifrado de forma preguiçosa precisa de ser esgotado dentro do bloco.
+
+@ 0 1 0 1043ee53f83ef23e07e2a74ddecda317
++       Um `Password#uncloak` é a mesma ideia para uma palavra-passe, emprestando um `Cleartext` em vez
+
+@ 0 1 0 1f1daca797b3b2f01ffc21e6fd1331a9
++ entry .agree   `privateKey.agree(peerPublicKey)(block)`: empresta o segredo partilhado de um acordo de chaves a um bloco
+
+@ 0 1 0 0507aa3e511f01ed11d4317e6f1c80db
++     partilhado bruto é emprestado ao bloco como uma visão `Data` transitória de um array que é
+
+@ 0 1 0 04811572d7ddeda20c981cbaed8687ff
++     protocolo transforma o segredo, por hash, nas suas chaves de sessão e não tem uso para ele
+
+@ 0 2 0 192bb00b62746933190e10793fc9a041
++       pública opcional. É a forma em que cada fornecedor `Crypto` recebe uma chave privada, então
++       cada um dos outros formatos que um ficheiro de chave pode usar é convertido para ela aqui,
+
+@ 0 1 0 17e6ef2837fa1d3d1f78908fd6ab64f4
++       para uma chave RSA ou EC. `PrivateKey.pemDecodable` usa-os; o uso direto é para código que
+
+@ 0 1 0 069431888b4bc99d184676c15d8791da
++   entry .unwrap   desmonta um `PrivateKeyInfo` DER nos seus campos `Pkcs8`
+
+@ 0 1 0 031fefa0195503c40a74105020db62bb
++   entry .fromSec1   um `ECPrivateKey` SEC1 envolto em PKCS#8, com a curva tirada do seu próprio campo `[0]`
+
+@ 0 1 0 07d0cebe8740403e04d1b2d859414056
++       Ed25519, X25519 ou ML-DSA é um ponto que nenhum fornecedor recalcula, então ela precisa de vir
+
+@ 0 1 0 037a80161504b664077969113b956284
++       do `OneAsymmetricKey` para as demais (o `[1]` da RFC 5958, na sua forma explícita ou
+
+@ 0 2 0 01799d70dbbde88e1c0f068d3c680b99
++       A forma em que cada fornecedor recebe uma chave pública. `PublicKey.pemDecodable` e
++       `PublicKey.raw` usam-nos; o uso direto é para código que monta documentos de chave à mão.
+
+@ 0 1 0 1a5aa404a489860501088b03ecbf6201
++   entry .unwrap   desmonta um `SubjectPublicKeyInfo` DER nos seus campos `Spki`
+
+@ 0 1 0 1e653248ea9352e00feefdf9536291e4
++   entry .fromPkcs1   um `RSAPublicKey` PKCS#1 envolto num `SubjectPublicKeyInfo` sob `rsaEncryption`
+
+@ 0 1 0 0c60b3ac30e880f00f01a2fdbfef13f6
++ entry .OpenSsh   os dois formatos de chave do OpenSSH: o contentor `openssh-key-v1` e a linha `authorized_keys`
+
+@ 0 1 0 1d3a277f074dcf1f154fad303269ebd0
++       O contentor em que o `ssh-keygen` grava chaves privadas desde o OpenSSH 7.8 (com
+
+@ 0 1 0 144597e67b503a79188944d6ab1ae1d5
++       fornecedores recebem. Os tipos de chave que o OpenSSH nomeia e esta biblioteca lê são
+
+@ 0 2 0 00cd22f29bf9a2760b327f8319de031e
++       Só chaves privadas não cifradas são lidas: um contentor protegido por palavra-passe (com cifra e
++       KDF diferentes de `none`) precisa do KDF do bcrypt, que nenhum fornecedor oferece, e é
+
+@ 0 2 0 0f4fc6793f812f9a1b38ace6e52fd2f4
++   entry .privateKey   a forma PKCS#8 da única chave privada num contentor `openssh-key-v1`
++       Exige uma `Tactic[PrivateKey.Error]` e `Diagnostics`. Uma chave Ed25519 torna-se o
+
+@ 0 1 0 1aef2127b12bdb3d0939b94478b46b92
++       uma estrutura SEC1 que nomeia a sua curva; uma chave RSA, uma estrutura PKCS#1 com os dois
+
+@ 0 1 0 01467353dc6d6d391199f6e20473f2e7
++       Um contentor que não é um contentor válido é `Malformed`, um cifrado é `Encrypted`, e um
+
+@ 0 1 0 06ab7dec6a1104fa1af9f1b26304f8ff
++   entry .publicKey   `OpenSsh.publicKey[cipher](line)`: uma chave pública a partir da sua forma de linha única, verificada contra a cifra
+
+@ 0 4 0 008f9a488c4f191110666e5ce602e652
++       O blob que o base64 de uma linha contém, ou a secção pública de um contentor: a
++       codificação de chaves do protocolo SSH (RFC 4253 §6.6), descodificada para o documento que
++       os fornecedores recebem.
++   entry .line   uma chave pública na sua forma de linha única, com um comentário se um for informado
+
+@ 0 2 0 08dc1f9c277fb6a403dab22d2f7b6f03
++       como diz o seu `KeyAlgorithm#sshName`), ou cujos bytes não são um documento bem formado.
++   entry .blob   uma chave pública na sua forma de transmissão: o que o protocolo SSH envia na autenticação e na troca de chaves
+
+@ 0 1 0 00fa886c13fbe2df027f8032927cbb06
++       keystream a cada mensagem. É escrito aqui em vez de tirado de um fornecedor porque o JDK só
+
+@ 0 1 0 0506094a2945d73a008975ffe5d46ec4
++       bloco zero de um keystream `ChaCha20`. A aritmética é executada em tempo constante em relação ao
+
+@ 0 3 0 043f7ce9fac0dfb81852da8cfc9bc21f
++       O modo de uma cifra de bloco pode ser escrito no seu tipo, `Aes[256] over
++       BlockCipher.Cbc`, ou omitido e inferido a partir do modo fornecido no âmbito. Os objetos
++       companheiros já fornecem os givens no âmbito implícito quando o tipo nomeia o modo;
+
+@ 0 1 0 076251d1650991e50377622caf15482b
++   entry .ctr   modo contador, `Ctr.mode`; combina apenas com `NoPadding`, que precisa de ser nomeado no tipo
+
+@ 0 2 0 03b301ec32acfa660ca199c45a01828b
++       Não há, de propósito, nenhum `Cloak` predefinido: construir qualquer segredo — uma `Password`,
++       uma `SymmetricKey`, uma `PrivateKey`, uma chave lida de um ficheiro — exige um no âmbito,
+
+@ 0 3 0 1891fd3d871c9ead17f85eee47ae914a
++       três estratégias da JVM são capabilities, então os seus givens são `transparent inline`:
++       cada ponto de convocação instancia um cloak novo — com a sua própria arena e, para as
++       estratégias que cifram, a sua própria chave efémera — que os segredos construídos com ele
+
+@ 0 1 0 1bd640341e4aac9615c54de1e176dc52
++       durante a qual o texto puro pode ser alcançado a partir de um heap dump ou de um ficheiro
+
+@ 0 1 0 0271e503c637947e023507f9eadf5e45
++       A estratégia mais fraca — o material fica visível num heap dump durante toda a vida do
+
+@ 0 1 0 03f0b20f0960a96604fa53ad50ed14ec
++       Cada segredo recebe uma arena partilhada de `java.lang.foreign`, zerada e liberada por
+
+@ 0 1 0 1b866f049a8da96413fc81d25d1ec00e
++   entry .veiledHeapCloak   texto cifrado no heap, sob uma chave AES-256-GCM efémera mantida fora do heap; apenas na JVM
+
+@ 0 1 0 13e1e0757dd419d60e2a619722e9b5c8
++   entry .veiledOffHeapCloak   texto cifrado fora do heap, sob uma chave AES-256-GCM efémera mantida no heap; apenas na JVM
+
+@ 0 1 0 06175748dd4a4a951015e7793a733aff
++ entry .providers   os fornecedores criptográficos, cada um um given a importar pelo nome
+
+@ 0 1 0 00864734dccc52200b2ce4df2742ebba
++       O fornecedor `Crypto` é escolhido por um único import, que também seleciona o hashing.
+
+@ 0 1 0 0c28498a854c1a9b1594b7e74934d37c
++   entry .opensslProvider   `OpensslCrypto`, o fornecedor sobre a `libcrypto`
+
+@ 0 1 0 0fda98a1f5abc0c01e36273d1e126470
++       preenchimento PKCS#7 ou sem preenchimento; RSA é delegado ao fornecedor do JDK, então na
+
+@ 0 1 0 17fb9c5cc2c2e70d19454a4ab0ee209e
++ entry .Keystore   um keystore PKCS#12, aberto pela duração de um âmbito com uma `Password`; apenas na JVM
+
+@ 0 3 0 024386e1137716ff03175bed10b10eeb
++       `path.open[Keystore](Password(t"…"))` abre o keystore num caminho (de qualquer tipo
++       `Abstractable across Paths to Text`) para o bloco, com a palavra-passe como flag — uma `Password`
++       opaca, de modo que o seu texto puro só é alcançado por meio do `Cleartext` com âmbito, e o
+
+@ 0 3 0 177f6368fbbd2a681042effa13ef31b7
++       Uma palavra-passe errada e um keystore corrompido são, de propósito, indistinguíveis — ambos são
++       `Unreadable` —, já que distingui-los diria a quem está a tentar adivinhar qual dos dois deu
++       errado. Uma palavra-passe ausente carrega o keystore sem verificação de integridade, como faz
+
+@ 0 2 0 01487b3ee63168a804504df54fa9b102
++         Descodifique-o com `Der(bytes).as[Certificate]` ou inspecione-o como `Asn1`.
++   entry .KeystoreOpenable   o `Openable` que abre um caminho como keystore; uma classe nomeada para o seu given
+
+@ 0 1 0 022035042c0699c60f7722b9b41b6c82
++         `Result = KeystoreHandle`. Uma classe nomeada em vez de uma instância given anónima,
+
+@ 0 1 0 0acc990027feb68d0b410d33417daa37
++         ficheiro; a primeira flag `Password`, se houver, tem o cloak removido para o
+
+@ 0 3 0 0833942f2c8d8f330731fd76272f32fb
++     entry #loadKeystore   carrega um `java.security.KeyStore` de um stream sob uma palavra-passe em array de chars
++         Qualquer das exceções de carregamento do JDK — palavra-passe errada, formato errado, truncamento
++         — torna-se `Keystore.Error` com motivo `Unreadable`.
+
+@ 0 1 0 15172be28e565de714c72861aed42a85
++       `Tactic[Keystore.Error]` no âmbito.
+
+@ 0 1 0 1fe128d3f4d58c28140f2b5f63f5b867
++         `Unreadable` (1): _the keystore could not be read with the given password_ — uma palavra-passe
+
+@ 0 3 0 0bdbd5f0957191c018ef414de9b95fb2
++       chaves e pedidos de assinatura são construídos, e o codec entre um valor desses e
++       os seus octetos [DER](https://en.wikipedia.org/wiki/X.690#DER_encoding), guardados como um
++       documento `Der`. `value.in[Der]` codifica, `der.as[Asn1]` descodifica, e
+
+@ 0 1 0 17160a03834cb07c0c3577e1dd2243bf
++       row  `ObjectId(arcs: List[Int])`  6  um identificador de objeto como os seus arcos: `sha256WithRSAEncryption` é `Asn1.ObjectId(List(1, 2, 840, 113549, 1, 1, 11))`
+
+@ 0 1 0 027703fbb985d3420220b9c964a20649
++       row  `Set(elements: List[Asn1])`  17  membros ordenados pelas suas codificações na escrita, e exigidos ordenados na leitura
+
+@ 0 1 0 0751efb3ff04737804d76e03c36b93da
++       row  `Unknown(tagClass: Int, tag: Int, constructed: scala.Boolean, content: Data)`  `tag`  qualquer outro valor, com os seus octetos de conteúdo literalmente
+
+@ 0 3 0 1090913418c713620792dedf3e57e3f4
++       A descodificação é **total**: uma tag não modelada aqui — `T61String`, `BMPString`,
++       `ENUMERATED`, uma tag de aplicação ou privada — é descodificada como `Unknown`, e uma tag
++       de contexto construída é descodificada como `Tagged(_, true, _)` apenas quando o seu
+
+@ 0 1 0 1b5b5cc9074af02e092bccff77de2e9e
++       descodificador produz `Unknown(Asn1.Context, 0, false, bytes)` para uma tag implícita
+
+@ 0 1 0 06edbf6cfce0bc5700a44e62a07ebcf6
++       `Certificate.issued` é lido de volta como `Unknown`. Como nada é descartado, descodificar e
+
+@ 0 2 0 193f0723377d95511af7e1ca3f769d2d
++       diferentes; em vez disso, compare as suas codificações (`value.in[Der]`, que `Der` compara
++       pelos seus bytes). O componente é pura manipulação de bytes, sem fornecedor criptográfico,
+
+@ 0 1 0 06bce03777d12bec08acc4b0cef4f637
++       é a classe de cada tipo modelado, e o `tagClass` de um `Asn1.Unknown` que guarda um tipo
+
+@ 0 1 0 1ae63e3c5dda3c751b390440fdaaca9a
++       descodificado como `Asn1.Unknown` com esta como o seu `tagClass`.
+
+@ 0 1 0 0c5ebe62eff1f69c18df406f26c4dd5b
++       A classe de cada valor `Asn1.Tagged`, e o `tagClass` de um `Asn1.Unknown` lido a partir
+
+@ 0 2 0 061ce819e00c00f91af74a53ac8de197
++       Tags de classe privada não são modeladas, então um valor com uma delas é descodificado
++       como `Asn1.Unknown` com esta como o seu `tagClass`.
+
+@ 0 3 0 04d44cec4ef872e1194bfafc9b9e92f6
++       O given `Asn1 is Encodable in Der`, no âmbito implícito. Cada nó renderiza primeiro o seu
++       próprio conteúdo, já que um comprimento definido precisa de preceder o conteúdo que mede e
++       um `SET` é ordenado pelas codificações dos seus membros, o que custa uma cópia por nível de
+
+@ 0 1 0 0a91debdc123572509813512348feb64
++       codificação nunca falha: um `ObjectId` com menos de dois arcos é escrito com os seus arcos
+
+@ 0 2 0 1915ab4bc1a106db08063496a436f7b7
++   entry .decodable   descodifica um documento DER, como `der.as[Asn1]`
++       O given `Asn1 is Decodable in Der`, no âmbito implícito, que exige uma
+
+@ 0 2 0 0627e464ffcbb27a0da02a46b97ec126
++         qualquer construção que o BER permite mas o DER proíbe, para que tudo o que aceita seja
++         recodificado nos bytes de que foi lido. A sua superfície pública é `#offset`, a posição
+
+@ 0 2 0 1ebc81863a216dce194025666dce2021
++         `Asn1.decodable` e `Asn1.aggregable` (e, portanto, por tudo o que descodifica por meio
++         deles: `Certificate.decodable`, os descodificadores de chaves, `text.read[Asn1 in Pem]`)
+
+@ 0 1 0 07d970401b0e983d164b63dc5bba740c
++           Um enum de dezanove casos, cada um carregando o `offset` de byte da falha, e numerados
+
+@ 0 1 0 111f0ebd7b4c63aa036ce62002f86f75
++       entry .communicable   renderiza cada motivo como uma mensagem que nomeia a falha e o seu deslocamento de byte
+
+@ 0 1 0 061f00b78d2b520e056fef9b3890218e
++ entry .Der   um documento DER: a codificação canónica de um valor ASN.1, comparado pelos seus bytes
+
+@ 0 1 0 0c0823ddcc15041000f01549d4d5c82f
++       `asn1.in[Der]` e `der.as[Asn1]` são as suas duas direções, como `Cbor` é a forma do codec
+
+@ 0 1 0 04ef1395b461836b07690120c62ac710
++       `bytes.read[Der]` não sejam ambíguos, e para que dois documentos sejam comparados **pelos
+
+@ 0 1 0 1a438c5790c5e94303959194df9b3407
++       Um `Der` é lido de qualquer origem de bytes com `read[Der]`, escrito numa como os seus
+
+@ 0 1 0 1745c864f248d57b04cc58678d69d036
++       partir de um bloco PEM com `pem.as[Der]`. `PrivateKey` e `PublicKey` são descodificados a
+
+@ 0 3 0 1f73e4ea4c8070a6180b7b1229396ce7
++       Reúne a origem inteira num único `Der`. Nada é analisado: os bytes são tomados como
++       estão, e `as[Asn1]` verifica-os.
++   entry .showable   exibe um documento em hexadecimal, com um `Alphabet[Hex]` no âmbito
+
+@ 0 3 0 14937809b9f05a5715d3cf21041cf577
++       Sempre disponível, sem nenhum alfabeto no âmbito. Nada é abreviado: um documento DER é
++       definido pelos seus bytes, e dois que diferem num byte são descodificados como valores
++       diferentes, então uma inspeção que descartasse bytes esconderia o que se está a procurar.
+
+@ 0 1 0 0a080aab23f24577042b49f54760093b
++ entry .Pem   um bloco PEM: um rótulo e os bytes que a sua armadura base64 carrega
+
+@ 0 1 0 02a95a05bdc91828050b60bbd2aea870
++       em que certificados, chaves e pedidos são trocados: uma linha
+
+@ 0 2 0 04a1218800309de01c2144855bc4b74b
++       `-----END LABEL-----`. Um valor `Pem` é o `#label` e os `#data` descodificados;
++       `#serialize` renderiza a armadura, e `text.read[Pem]` analisa-a.
+
+@ 0 1 0 05e699fd310942ec0381023d40388419
++       (`Pem(Pem.Label.Certificate, certificate.in[Der])`): é um facto sobre o valor, não um modo
+
+@ 0 1 0 039512b3cb5f9cf9017d105d432d9a0c
++       como uma `Chain[Pem]` preguiçosa com `read[Chain[Pem]]`, saltando o texto entre os blocos
+
+@ 0 1 0 12c783e257b51691160595025c9c0087
++       em vez de como erro. Espaços em branco iniciais são saltados; só `\n` termina uma linha,
+
+@ 0 1 0 11545199f05b086317e8e3cba16443b4
++       Duas elevações leem um valor *descodificado* de texto com armadura num só passo:
+
+@ 0 1 0 170e23a1354a89ed11b7ded95e82c71d
++       de `.aggregableInPem`), quando há um, e caso contrário o seu `Decodable in Der` aplicado
+
+@ 0 1 0 1abffc1819facc490df52c8382d7a026
++       todas as plataformas e sem fornecedor criptográfico.
+
+@ 0 2 0 06aaaff99068fff0120711518a4df175
++       Cada rótulo que este módulo conhece envolve DER, exceto `OPENSSH PRIVATE KEY`, cujo
++       payload é o contentor binário próprio do OpenSSH e que o descodificador PEM de
+
+@ 0 1 0 07fa6378c390d31b11d634232965b811
++       elevação sobre um `Decodable in Der`), de modo que um valor que tem ambos é descodificado
+
+@ 0 3 0 0b9ac18474e1f07a14c2fccbec04eb6d
++       Exige uma `Tactic[Pem.Error]` e `Diagnostics`. Espaços em branco iniciais são saltados; a
++       primeira linha precisa então de ser uma fronteira `BEGIN`, senão `Pem.Error(BeginMissing)`;
++       o corpo acumula-se até uma fronteira `END` (cujo rótulo não precisa de coincidir), senão
+
+@ 0 1 0 175e3d9556a4b83e0b22155510e50836
++       da `Chain`; o texto entre os blocos é saltado, e uma entrada sem blocos é a cadeia vazia.
+
+@ 0 1 0 098429030d85c8040629e32fce041535
++       rótulo identifica o bloco e o payload aparece em hexadecimal completo numa linha, sem
+
+@ 0 1 0 12acf2966bf92c5d15b8353d96fad13a
++       `END`, cada uma com o seu `\n`.
+
+@ 0 1 0 00df48a947eb9f0b12a5a98523d6213a
++         transmissão como o seu nome dividido em palavras maiúsculas: `Certificate`
+
+@ 0 1 0 1bed41fa580d87240be4e6a1f615d9a2
++     entry .index   todos os rótulos conhecidos, indexados pela sua grafia na transmissão
+
+@ 0 1 0 06134e785426ce3700b44e36f065f499
++     entry .unapply   um rótulo a partir do seu texto na transmissão, que sempre casa: um caso conhecido, senão `Proprietary`
+
+@ 0 1 0 1995353be5951cea02c64c7886e33af3
++   entry #data   o payload descodificado, em geral um documento DER
+
+@ 0 1 0 09ccdbaa9efc5f430d9d948bb2a1a497
++       serializado de volta na sua origem aparada. `Pem.streamable` é o mesmo texto como stream.
+
+@ 0 1 0 112c9ba1c9413600163c553316f5724a
++   entry #aggregableIn   `text.read[X in Pem]` para um `X` com um `Decodable in Der`: analisa a armadura, descodifica o payload
+
+@ 0 2 0 1142de57bdcbb878108a5a170b661da3
++       meio do decodable identidade, `text.read[Der in Pem]` resolvem-se nele. Uma falha na
++       descodificação DER lança o próprio erro desse descodificador (`Asn1.Error`), sob a tática
+
+@ 0 1 0 1d024ed7ec6ae3a40541ceac80a3f7ed
++       (`Cose.Mac0`, `Cose.Sign1`, …) e `#Operand` (a cifra) registam a escolha.
+
+@ 0 1 0 01f24558263241101e152aa53442875d
++       cifra da chave tem sob `Cose.Algorithm`, e é codificado como CBOR canónico
+
+@ 0 1 0 1fea4a8bad8ec51c0a2c84fc8dc9aea7
++       cifra foi usada; `#verifyWith` verifica-a contra uma chave de qualquer tipo
+
+@ 0 1 0 171aded6f02508ed11a095039587d276
++       de assinatura exige um given `Cose.Algorithm` para essa cifra (o seu identificador IANA,
+
+@ 0 1 0 04d8a338e89d12e71ac3de16c0d4d27f
++   entry .encodable   serializa uma mensagem na sua forma de transmissão com tag, como `cose.in[Data]`
+
+@ 0 1 0 05acb6282ad7914d0b0d11170eebda4b
++       array de quatro elementos `[protected, unprotected, payload, signature]` sob a sua tag; uma
+
+@ 0 2 0 15fe2a66fb1ef6ec1ac64e14f925f1b6
++       `Cose(source, key)` lê o payload de qualquer `source` que seja `Readable to Data`, e
++       assina-o ou calcula o seu MAC com o `Cose.Authenticator` fornecido para o tipo da chave: uma
+
+@ 0 2 0 119cb2dd54c1f4a91727275ca6ca6aaa
++   entry .parse   lê de volta um envelope COSE com tag a partir dos seus bytes
++       Descodifica o CBOR, exige uma tag 17, 18, 97 ou 98 (senão
+
+@ 0 2 0 1792f6e3fadb03cc167a381b5d19aa64
++       de ser, cada um, um array de três elementos. Exige uma `Tactic[Cbor.Error]` e uma
++       `Tactic[Cose.Error]`. O resultado é um `Cose` simples cujos `Form` e `Operand` são os seus
+
+@ 0 1 0 0d5c7866c76cfe6f0c610c4fa632cc02
++       analisar e depois verificar numa só chamada.
+
+@ 0 1 0 01ef97a2e7a4ed941ddd63313f851383
++       Constrói um `Cose in scheme by cipher` a partir dos seus seis campos, sem nenhuma
+
+@ 0 1 0 0bd7d806267674371d911a17aed31e0f
++         Uma classe de tipos que mapeia um tipo de cifra para a sua entrada no registo IANA COSE
+
+@ 0 1 0 01d3b62d897b96381f300b30819b07bd
++         instância própria, no âmbito onde `Cose(payload, privateKey)` é chamado:
+
+@ 0 1 0 1e85ed21bf8e5b2517fc9e66f4b53b28
++     entry #algId   o identificador no registo, tal como escrito no parâmetro de cabeçalho `alg`
+
+@ 0 1 0 0ed6f792675f10e61f068a537450c64e
++         `key is Cose.Authenticator in form by cipher` é o que `Cose.apply` convoca para a sua
+
+@ 0 1 0 0b292f177ebbc14a0b9e8f8d2c7a97bd
++         um `Cose.Algorithm`. O verificador compara a sua string de contexto com a da mensagem,
+
+@ 0 2 0 0bd8c138b2386253105b92276df6ccca
++     entry .symmetric   uma `SymmetricKey[cipher]` recalcula a tag de uma mensagem `Mac0` e compara-a
++         A comparação é `HmacCipher#verify`, que é executada em tempo constante.
+
+@ 0 1 0 0ed85ea6e969d1350f82482c330f2865
++     entry #contextString   `Signature1` ou `MAC0`, que precisa de ser igual à da mensagem
+
+@ 0 1 0 124e86cc624f0f400e327a5b8d39e12e
++         por meio da sua cláusula `raises`. O próprio CBOR malformado é um `Cbor.Error`,
+
+@ 0 1 0 045ae60e551300c80c1015500b1a3d53
++   entry .Recipient   uma assinatura ou MAC numa mensagem: os seus próprios cabeçalhos e os bytes de autenticação
+
+@ 0 1 0 0b1d9ae68ede3e001e97407b9333ce9e
++         `Cose.Signed` e `Cose.Maced` dividem-na, e `Cose.Sign` (tag 98), `Cose.Sign1` (18),
+
+@ 0 1 0 17fff85324aa45d1054a9e0432330ab5
++         O primeiro elemento do `Sig_structure` ou `MAC_structure` que é de facto assinado (RFC
+
+@ 0 1 0 1af9e7dad929a24c0de876db16178881
++   entry #protectedHeader   o cabeçalho protegido serializado: um mapa CBOR canónico, `{1: alg}` quando construído aqui
+
+@ 0 1 0 1782e39d7bc15ab40ae9abf03ee3adbe
++       `source.authenticate[Cose]` devolve um `CoseVerify[source]`, de modo que o esquema é nomeado
+
+@ 0 3 0 02023a1da46df87b080e3c5cfaf885f7
++   entry #apply   analisa a origem como uma mensagem COSE e verifica-a sob a chave
++       Lê a origem como `Data` (ela precisa de ser `Readable to Data`), analisa-a com `Cose.parse`
++       e verifica-a com `Cose#verifyWith`. A chave precisa de um `Cose.Verifier`; a chamada precisa
+
+@ 0 1 0 0c2135e93ea310be010d858106c77bac
++ entry .authenticate   `bytes.authenticate[Cose](key)`: analisa uma mensagem COSE e verifica-a sob uma chave
+
+@ 0 1 0 0b6191e6659dd45f15415f06cb4319ea
++       uma chave HMAC é uma `SymmetricKey` e encaixa-se no mesmo maquinário de chaves que todas as
+
+@ 0 2 0 17917ddc9e3c52e71ae87260b1a7aa70
++       tem 32 bytes (`Size = 256`), `genKey` sorteia-a da fonte de aleatoriedade do fornecedor
++       `Crypto`, `sign` é o HMAC do fornecedor sob o `hmacName` do hash, e `verify` recalcula-o e
+
+@ 0 1 0 0f3227cda065f83b125a6fbae3a661e7
++       algorithm` (o do gastronomy, no âmbito implícito) e de um fornecedor `Crypto`, importado pelo
+
+@ 0 1 0 1f607d5107f3a98c1843941fbf2fd87d
++   entry .value   o given `HmacCipher[algorithm]` para qualquer hash, com um `Hash` e um `Crypto` no âmbito
+
+@ 0 1 0 188a012ed45913b01b6c7b7de48040ce
++   entry #genKey   32 bytes aleatórios do fornecedor
+
+@ 0 1 0 125115fb0246884d0df4b7eb88ceac36
++   entry #sign   o HMAC dos dados sob a chave, por meio do fornecedor
+
+@ 0 1 0 0021629a7eb539d91054a42d506e8213
++       precisa de ser determinística: inteiros na forma mais curta, comprimentos definidos e chaves de
+
+@ 0 1 0 18e7870af9dfeb47049d16df6fed8223
++       chaves, recursivamente por mapas, arrays e tags, e codifica o resultado. `Cose` usa-o para o
+
+@ 0 1 0 17b9e5cd408e3d3709db5ef6b0b14ef5
++ entry .OpensslCrypto   o fornecedor `Crypto` apoiado na `libcrypto` do OpenSSL, na JVM e no Scala Native
+
+@ 0 1 0 12c8da9f7dda7f31136cf6cfdc0faf58
++       Um fornecedor `Crypto` que chama a `libcrypto` do OpenSSL 3 pela navegação C tipada do
+
+@ 0 1 0 15118e0608adcb5d0ccfd856db42a392
++       saída coincide byte a byte com a do fornecedor do JDK, de modo que um texto cifrado feito sob um
+
+@ 0 1 0 1e3391c6a2d410ac0119d82285643f4e
++       fornecedor é um stub que entra em pânico. No Scala Native a biblioteca é linkada estaticamente
+
+@ 0 1 0 193e621114e0193916218866e98f681a
++       `AES/<mode>/<padding>` torna-se o `aes-<bits>-<mode>` do OpenSSL, com o preenchimento
+
+@ 0 5 0 10fc7c268993758e03787e765ee3aea8
++       é dado, e `decrypt` remove-o; `stream` e `decryptStream` mantêm um contexto EVP aberto ao longo
++       dos chunks e liberam-no em `finish`. Uma chave é gerada a partir de `random`.
++   entry .rsa   RSA, delegado ao fornecedor do JDK; indisponível no Scala Native
++   entry .rsaSignature   RSASSA-PKCS1-v1_5 sobre um digest, delegado ao fornecedor do JDK
++   entry .ecdsa   ECDSA sobre um digest, delegado ao fornecedor do JDK
+
+@ 0 1 0 178d690d71df73641e16db912ca52a9d
++       como `#pem`; como o codec ASN.1 é total e canónico, um certificado lido da forma de
+
+@ 0 1 0 0fb588a7b7c84f5916251af814680eb4
++       `AlgorithmIdentifier`), de um `Signature.Digest` (SHA-256 por omissão;
+
+@ 0 2 0 06b4e907d02eb147137fe2c72ccf52be
++       certificados com os identificadores do FIPS 204 e a `CertificateFactory` do JDK analisa-os e
++       verifica-os, mas nenhuma pilha TLS ainda consegue fazer *handshake* com uma chave ML-DSA, então o
+
+@ 0 1 0 19400e93e3e5d5f30f68ecbf81a1238c
++       fornecedor escreveu (`PublicKey#bytes`, incorporado tal como é), e extensões: restrições básicas
+
+@ 0 1 0 05718359e978896b174611ffcc1d5869
++       Descodifica o documento como `Asn1` e envolve-o, lançando `Asn1.Error` para bytes que não
+
+@ 0 1 0 1724526b46ff6ea607981aec9e9c393b
++       documento de qualquer outra estrutura é descodificado e depois falha em `#verify`.
+
+@ 0 1 0 04a6287a6707e1631a676eaffde58a66
++       emissor, e assina-o com `key`. `authority = true` cria uma autoridade certificadora
+
+@ 0 1 0 186998a121391de017074f8b618a1f59
++       sujeito `dNSName`. O `serial` precisa de ser positivo e a `validity` precisa de terminar depois de
+
+@ 0 1 0 14f0b7d649c3607806bc636ad1d26836
++       A cifra da chave precisa de ter um given `SignatureAlgorithm` — `Rsa[2048 | 3072 | 4096]`,
+
+@ 0 1 0 059ae03c608a2f4a1ee029693d93c604
++       âmbito precisa de ser um para o qual essa cifra tenha um identificador (SHA-256, SHA-384 ou
+
+@ 0 1 0 08f952f677818207110b72b5508973fb
++       nomeia `issuer` como o seu emissor e assina-o com `issuerKey`. É `.selfSigned` com as duas
+
+@ 0 1 0 07cefd635075bf170f57febf85b56867
++       verificador encontra, numa cadeia, o certificado que o assinou. Os parâmetros contextuais
+
+@ 0 1 0 15bba3c0fd3b1a68127b8f668c3aa91f
++         row  `UnknownAlgorithm(digest)`  1  _no signature algorithm is assigned to `digest`_  a cifra e o `Signature.Digest` no âmbito não têm, juntos, um identificador de objeto: RSA ou ECDSA com um digest que não seja SHA-256/384/512
+
+@ 0 1 0 0e677c895d99386e1465ec15916b9d8e
++       um servidor ou um `cat` de um ficheiro `.crt` mostra.
+
+@ 0 2 0 0368e3d07c76e889120edd1bd83071a0
++       usado é o `Signature.Digest` no âmbito, não o que o identificador de algoritmo do certificado
++       nomeia, então os dois precisam de coincidir; ML-DSA e Ed25519 não têm digest sobre o qual
+
+@ 0 1 0 1a98bf16222320d40f413767848a8f93
++       aparecem na prática, cada um um `Optional[Text]` que tem `Unset` por omissão e simplesmente não
+
+@ 0 1 0 02f8577bf0497016081b049015b1b5df
++       descodificador: um nome lido de um certificado é casado na sua forma `Asn1`.
+
+@ 0 1 0 00b420e8466e3d381b9f970f05dd7042
++ entry .SignatureAlgorithm   o `AlgorithmIdentifier` que um par de cifra e digest tem num certificado
+
+@ 0 1 0 1ec83993a7c60ea21f4160d0bab01ac2
++       identificador nomeia apenas a cifra. `Certificate` convoca-o para a cifra da chave que assina,
+
+@ 0 2 0 106f83839a0482a90af634afbdd70f46
++       `Ed25519` e `MlDsa` (44, 65, 87), todas no âmbito implícito. Uma cifra sem uma não pode
++       assinar um certificado; uma instância para outra cifra é um given de uma linha que devolve a

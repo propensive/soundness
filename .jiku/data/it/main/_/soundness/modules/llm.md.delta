@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 5 0 19c2106276534c8911e2e03ac0f35067
++ Una `Reply` è dati puri: il suo messaggio, il suo motivo di arresto, il suo consumo, e il modello e
++ l'identificatore riportati dal fornitore. Può quindi uscire dal blocco, come un'istantanea di
++ `llm.history` o il `llm.usage` cumulato. La sessione stessa è una [capability], confinata dal
++ capture checking al blocco che la possiede. La connessione si chiude quando il blocco finisce,
++ quindi restituire la sessione, o qualsiasi cosa la catturi, è un errore di compilazione.
+
+@ 0 2 0 08b7a68791aea9571bb189e63612ef1c
++ La risposta, come la sessione, è confinata nel blocco: legge dalla connessione, quindi nemmeno lei
++ può essere il risultato del blocco.

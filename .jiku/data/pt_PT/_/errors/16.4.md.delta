@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1ffe54ae2072edf30c8c3196fa7aa505
++ Lançado em tempo de compilação quando um literal é menor que o mínimo que o seu tipo limitado permite.
+
+@ 0 1 0 0576187c613bec0004b9f1f133b5d18f
++ Um tipo numérico limitado carrega o seu intervalo no próprio tipo, então um literal fora do intervalo

@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 1 0 16c7aecf14073f9d1f3edc0cddeedc1b
++ Lançado quando um registo de layout fixo é lido de menos bytes do que o seu layout precisa.
+
+@ 0 1 0 19af2ae225d951640fdd5723aa72864f
++ `unpack` verifica o registo inteiro contra os bytes que está lendo antes de carregar qualquer
+
+@ 0 1 0 0316a819e9b73c180d8972d15d845f30
++ registo (ou a secção repetida de registos) ultrapassaria o `size` dos dados ou da extensão.
+
+@ 0 2 0 1f080f4c6a5e1469046dcbca68b4a747
++ Verifique o offset contra a especificação do formato, e se a entrada está completa. Um ficheiro
++ mais curto do que os seus próprios cabeçalhos afirmam está truncado ou não está no formato esperado.

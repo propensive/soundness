@@ -1,0 +1,72 @@
+jiku 2 release
+
+@ 0 1 0 1333bc44a24f46261439344aeb1c1f44
++     val out: Path on Linux = p"/tmp/out"
+
+@ 13 1 0 0749ca327acffe3e14e71354e17b0fd5
++       val out: Path on Linux = p"/tmp/out"
+
+@ 13 1 0 0151dd9fdac58056108e4773b1fca530
++         val out: Path on Linux = p"/tmp/out"
+
+@ 13 1 0 033d66b75b53c6a51191323397cc001f
++         val out: Path on Linux = p"/tmp/out"
+
+@ 0 1 0 1ada3ecc6a4015280b3387780ef305db
++       given NirPlugin = NirPlugin(p"/home/user/.cache/nscplugin_3-0.5.12.jar")
+
+@ 3 1 0 0cf8c7f5173ab1961222e335a6ae2776
++       val out: Path on Linux = p"/tmp/out"
+
+@ 14 2 0 051844a652a1b1cd025c62d6d2f1e0a1
++       val out: Path on Linux = p"/tmp/out"
++       val staged: Path on Linux = p"/tmp/staged"
+
+@ 13 1 0 0e33727c01dbcb081581a327fcbaaab8
++       val out: Path on Linux = p"/tmp/out"
+
+@ 0 1 0 1223ec82a4c4441d0c8719e4c5161652
++             process.classfiles.defines(Classpath / "Alpha.class")   // true
+
+@ 1 1 0 1967c7baf710caf8168882ebefd3c6df
++       val staged: Path on Linux = p"/tmp/staged"
+
+@ 13 1 0 0ed9e3e425cff1d618ed9b48f1d0160e
++       val out: Path on Linux = p"/tmp/out"
+
+@ 13 1 0 0a105d31201c0723126b5a111518671e
++       val out: Path on Linux = p"/tmp/out"
+
+@ 14 2 0 0838618d37e1bcfc01635435c698465f
++       val out: Path on Linux = p"/tmp/out"
++       val linked: Path on Linux = p"/tmp/linked"
+
+@ 0 1 0 173acea7d21a48540263d311d6ea9723
++       given Wasi.World = Wasi.World(p"/home/user/project/wit", t"my-world")
+
+@ 14 2 0 057f61a0828ef8821a556a2824be23a0
++       val out: Path on Linux = p"/tmp/out"
++       val linked: Path on Linux = p"/tmp/linked"
+
+@ 14 2 0 124690bcc2f59df1137ac59aa6f5e25e
++       val out: Path on Linux = p"/tmp/out"
++       val linked: Path on Linux = p"/tmp/linked"
+
+@ 14 2 0 0389e371f7b81d4f0d98ab8caae4a7bb
++       val out: Path on Linux = p"/tmp/out"
++       val linked: Path on Linux = p"/tmp/linked"
+
+@ 14 2 0 027cd77129f8ed95102e8c9b4e723826
++       val out: Path on Linux = p"/tmp/out"
++       val linked: Path on Linux = p"/tmp/linked"
+
+@ 14 2 0 06ed58e649963c87106dcfdf395462a1
++       val out: Path on Linux = p"/tmp/out"
++       val linked: Path on Linux = p"/tmp/linked"
+
+@ 14 2 0 16bedb80f046e5e2066c9acd9a6af601
++       val out: Path on Linux = p"/tmp/out"
++       val staged: Path on Linux = p"/tmp/staged"
+
+@ 0 1 0 077c78bdbf9b3dd40dfc2fcce5e945b7
++       given Wasi.World = Wasi.World(p"/home/user/project/wit", t"main")

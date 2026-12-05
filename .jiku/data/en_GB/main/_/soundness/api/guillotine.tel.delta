@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 09514ad4703b6ebd020298dbffcdad18
++     whitespace with single quotes, double quotes and backslash escapes honoured as a POSIX shell
++     honours them. No shell runs: the arguments go straight to the program, so a metacharacter
+
+@ 0 1 0 0cf55623e56f97a7090ff2389ccbe4f4
++   entry #gencat   `gencat` (builds a message catalogue) runs as `Text`: the whole of its output, once it ends

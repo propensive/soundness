@@ -1,0 +1,119 @@
+jiku 2 language
+
+@ 0 3 0 187ba283d0139b590959c6b90902e285
++ Um servidor HTTP é um handler: uma função de um pedido para uma resposta, servida numa
++ porta. Ele é executado com uma única expressão. O handler lê o pedido que está no âmbito,
++ faz casamento de padrões com o seu método e caminho, e devolve uma resposta tipada, cujo
+
+@ 0 2 0 1c9cb3b53c39eefa09015002aff6a6e4
++ `100-continue` e upgrades de protocolo, numa thread virtual para cada ligação. Ele fala
++ HTTP/2 em qualquer ligação cujo handshake TLS o negocie.
+
+@ 0 3 0 000b78cfe6b35bb0139f05a11afac01b
++ [WebSockets](https://en.wikipedia.org/wiki/WebSocket) fazem o upgrade de um pedido para
++ um stream de mensagens, que é tratado como uma máquina de estados. O HTTP/2 transporta muitos
++ pedidos sobre uma ligação, para navegadores e para os protocolos ao estilo do gRPC que o
+
+@ 0 1 0 1620bfefab41594605a857421cc4513f
++ Frameworks de servidor costumam chegar como inversão de controlo: DSLs de roteamento, classes
+
+@ 0 1 0 092aec6aac78bc4105efa897d1ce7607
++ contrário. O protocolo por baixo é mais simples do que os frameworks sugerem. Um pedido
+
+@ 0 1 0 0033525b0442654c0f192a5ad2713896
++ servidor é executado está no âmbito:
+
+@ 0 1 0 03d9d05a5b8ed60704158e742e08b3ea
++ row  `threads.virtualThreads`, `probates.awaitProbate`  como as tarefas do servidor são executadas, e o que acontece com elas quando o seu âmbito termina
+
+@ 0 1 0 08c7d65e64efdb320a80efdc8f0acdc0
++ row  `logging.silentLogging`  que os pedidos não são registados em log; [Logging](logging.md) tem as alternativas
+
+@ 0 1 0 1711c490b8c3536c15602a21123014c9
++ `SocketServer` escuta numa porta e executa o handler para cada pedido. A porta é
+
+@ 0 1 0 14b19087f52ffd98194b8eebd1bd3223
++ Dentro do handler, `request` é o pedido atual, com o seu método, alvo, cabeçalhos, cookies e
+
+@ 0 1 0 0ddcc680f6a3019f08bb1ab7c0dd097c
++   label Uma resposta para cada pedido
+
+@ 0 1 0 003086b2c806e9ae0d08fbae4c9ef7be
++ [JSON](json.md). A instância fornece o tipo de média, então o que é servido e o modo como é
+
+@ 0 1 0 164046b6015e69781afc9ce63b6d5da7
++ Os cabeçalhos são verificados como para um [pedido](http-client.md#headers): o valor de um
+
+@ 0 1 0 1bf2aab05f2c4b9a1b453a6b5cbd1150
++ row  qualquer outro tipo com uma instância de `Media`  o tipo de média que ele declara
+
+@ 0 2 0 0d59c7081235b5350582cf1ad572d456
++ [Tipos de média](media-types.md#types-that-know-their-media-type) descreve como um tipo próprio
++ declara um tipo de média.
+
+@ 0 1 0 1f8b41e5ab74df04077ac91c6aa890f3
++ um pedido é lido como um valor tipado com `as`, seja um upload
+
+@ 0 1 0 1dc672c69c22f5c7123042cae59fec23
++ ### Corpos de pedido e de resposta
+
+@ 0 1 0 0133dae5330c1d6a0e2b84e7542efa39
++ O corpo de um pedido é um [stream](streams.md), e não um bloco de bytes que precisa de chegar
+
+@ 0 1 0 19c31433c2c3dff5171d738f9825e6d9
++ corpo de uma resposta é enquadrado a partir do seu stream um bloco de cada vez, então nenhum dos dois
+
+@ 0 2 0 04419ae57dcb7855077623e0730f192d
++ O corpo pertence ao âmbito do handler. Ele é da ligação, e a ligação termina. Um handler que
++ queira manter um corpo além da sua resposta, portanto, lê-o para a memória explicitamente, com
+
+@ 0 2 0 08733746d10bb07d14684f9be5776f98
++ Um pedido passa por upgrade para um WebSocket quando se devolve um handler `webSocket`, que
++ trata a ligação como uma máquina de estados. Cada mensagem recebida produz uma resposta, uma
+
+@ 0 1 0 0c19cbd375d74960169adbe89fa02df6
++ ligação fala decorre de como ela chega:
+
+@ 0 1 0 0d44355d16162a8519f82df714bf7a60
++ column  Ligação
+
+@ 0 2 0 1dd3ca41b4969b7b0279f2b2b31363e6
++ Cada stream que um cliente inicia é tratado numa thread virtual própria, então os pedidos
++ que partilham uma ligação são executadas concorrentemente. O motor implementa controlo de
+
+@ 0 2 0 1bc89d9a41dbd2641d4e952435b2855a
++ `PUSH_PROMISE` e extensões, e não derruba a ligação.
++ [Streams](streams.md#tuning-backpressure) descreve como o seu controlo de fluxo aplica
+
+@ 0 2 0 02a36a800aece9150c1b710ef46117c0
++ As ligações HTTP/1.1 em texto puro são servidas por um de dois front-ends. A escolha é feita por
++ um given `Frontend`, no âmbito quando `handle` é chamado:
+
+@ 0 2 0 10b4f959d812325b0968f04aeed9665d
++ row  `frontends.threadPerConnectionFrontend`, o predefinido  na thread virtual da sua ligação  apenas a sua própria ligação
++ row  `frontends.reactiveFrontend`  inline numa de uma frota fixa de threads seletoras  todas as ligações daquele laço
+
+@ 0 3 0 139bd2167afda4040ac2e872198cdd51
++ No front-end predefinido, um handler pode bloquear: numa [base de dados](database.md), num
++ ficheiro ou em outro serviço. O front-end reativo é um laço de eventos, no qual cada thread
++ seletora serve um lote de ligações prontas cada vez que desperta:
+
+@ 0 2 0 06537f38d42e289e0a74046b9d938381
++ O front-end reativo serve pedidos pequenos a cerca de uma vez e meia a taxa do predefinido, e
++ aloca menos para cada pedido, porque nada é agendado para cada pedido. Num benchmark de
+
+@ 0 5 0 0c8a4163b6095c7a041660d92d2a33e5
++ O preço é o seu contrato. Um handler que bloqueia trava todas as ligações daquele laço. O
++ front-end reativo, portanto, convém a handlers que calculam a sua resposta a partir do que já têm,
++ ou que repassam o trabalho a outras tarefas e respondem a partir da memória. Os pedidos que o
++ laço não consegue servir inline são entregues a uma thread virtual, e servidos pelo caminho
++ predefinido: corpos chunked ou grandes demais, `Expect: 100-continue` e upgrades de protocolo. Um
+
+@ 0 1 0 0c8c3b908cb0d4ba0da52dc23c5a90db
++ - [Cliente HTTP](http-client.md) faz pedidos com o mesmo vocabulário de métodos, status e
+
+@ 0 1 0 1a9a0f5e77e95e53107d122732b898ee
++ - [Formulários](forms.md) renderiza um formulário HTML e lê o seu envio.
+
+@ 0 1 0 08670df476730cf01cd1abfcbee9d6d7
++ - [MCP](mcp.md), [páginas web](pages.md), [padrões](patterns.md) e [criptografia](cryptography.md) descrevem o que um servidor aloja, casa e protege.

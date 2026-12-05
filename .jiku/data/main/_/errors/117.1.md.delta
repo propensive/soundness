@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 027679005b6c299f07a7ed316762768a
++ row  `↯/s.117.1.5`  `Unauthorized`  The user explicitly denied authorization, or the provider rejected the credentials.  `↯/s.117.1.5 OAuth failed because authorization was not granted`  Surface a clear message to the user and re-initiate the OAuth flow if appropriate.

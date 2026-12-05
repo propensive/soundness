@@ -1,0 +1,123 @@
+jiku 2 language
+
+@ 0 1 0 04781e5d04fbd36317737abacf0410f7
++ está vivo, a que velocidade os bytes estão a mover-se e qual etapa de um pipeline está em
+
+@ 0 1 0 095d7e9c6941273314b9782627f272cf
++ contadores e indicadores de etapas. Um indicador fica embutido num
+
+@ 0 1 0 1eeb70e9dfb7762e1e2422123f3cd2c8
++ Um indicador é escolhido pelo *tipo* da coisa que exibe. A sua aparência, as cores que usa e os
+
+@ 0 1 0 07b6264b3d66ff651f28877a0875873d
++ empurra a barra para fora da borda, ou uma percentagem que discorda da barra ao lado.
+
+@ 0 2 0 1026192a48cdb0cd0e1ee97b5003134b
++ dos dois precisa de saber o que o outro decidiu. Uma barra que recebe seis células é desenhada em
++ seis. Com três, torna-se uma percentagem, e com uma, torna-se um único tom. Um design escolhido por
+
+@ 0 1 0 17505d76cf6950331b7962f7650e723d
++ Tudo vem do pacote `soundness`, e várias escolhas estão em âmbito:
+
+@ 0 1 0 0b4261cfe6c85f491b63f072a6137294
++ column  Design predefinido
+
+@ 0 1 0 1fc8068f4c5ff6620d159886f11ca6a0
++ row  `Meter`  uma leitura numa escala limitada  *nenhum*
+
+@ 0 1 0 10f973086f92c27c139ea492778efcd8
++ A maioria desses são tipos que um programa já tem. Um tipo novo só é introduzido onde precisa de ser
+
+@ 0 1 0 1f69217e4c20c604098a0048c7148301
++ `Double` sem reivindicar cada `Double` do programa para barras de progresso. O tempo decorrido é
+
+@ 0 1 0 0ed3a3ad9a9f7eca133608b536b2b3cc
++ Qualquer status pode ser [`Optional`](optional-values.md), e cada design é elevado para isso
+
+@ 0 1 0 09e886e209192476192c640337bde5c1
++ uma tarefa que começa sem poder ser medida, e depois descobre o seu total, não muda de tipo no meio
+
+@ 0 1 0 1542d34dc7c890840de4c5f7697955dd
++ os seus quadros. Nada precisa de ser escrito duas vezes para o caso opcional.
+
+@ 0 2 0 1def92174d2b41e807260953a253070b
++ Os quatro status sem predefinição são deliberados. Uma predefinição só existe onde todos os designs candidatos
++ têm a mesma altura e dizem a mesma coisa. Uma bateria, um termómetro e um mostrador não são
+
+@ 0 1 0 1c70ad85c44b73fd0e354917f265f077
++ os seus números significam.
+
+@ 0 1 0 161a16dd4ccdc0a01a96137598768cf9
++ ### Escolher um design
+
+@ 0 1 0 0091abc04daa309001372e8ae3c16530
++ Sem nenhum design importado, valem as predefinições. `gaugeLine` desenha um quadro, na largura que quem
+
+@ 0 1 0 16802e04bbb5a53715476b40c31c572f
++ Importar um design pelo nome substitui a predefinição, e nada mais muda:
+
+@ 0 1 0 051a6072d5a229f31ce3951c49731037
++ quer os dois toma um de um [given] num âmbito local:
+
+@ 0 1 0 0af7e542faa0b8191bce7da376fbbe37
++ Os designs agrupam-se em oito famílias, cada uma delas um pacote de onde importar:
+
+@ 0 2 0 0ae7760c534ef545106cd7127ea709fd
++ row  `bars`  `Fraction`  18  do predefinido suave em oitavos de bloco, passando por pontos segmentados e preenchimentos em gradiente, até `[###---]`
++ row  `meters`  `Meter`  6  bateria, termómetro, ponteiro, bullet, coluna e ASCII
+
+@ 0 1 0 04af414f41be1bc30d823efd7689ebe2
++ row  `counters`  `Reckoning`, `Transfer`  9  contagens simples, preenchidas, por extenso, em escala e em percentagem; relatórios de transferência
+
+@ 0 1 0 16d9126e7bd265001b1b1259005910e2
++ A cor é uma escolha independente. Uma `GaugePalette` nomeia as suas cores pelo *papel*, de modo que
+
+@ 0 2 0 1b7a2df3ee2e288e19ee193bc86914e9
++ `ansiSixteenGaugePalette`, cujas cores são os valores canónicos que um terminal de dezasseis cores
++ de facto tem. Sem import, uma paleta adaptativa escolhe de acordo com o que o terminal informa.
+
+@ 0 4 0 054861148e41493c0dc3b1f68f480462
++ Cada design tem uma forma ASCII, e cada design que prefere glifos exóticos declara a que recorrer.
++ Os designs em emoji tornam-se os seus irmãos mais simples onde o terminal não consegue mostrá-los, e sob
++ `asciiGlyphs` tudo emite saída de sete bits. Nenhum design carrega o seu significado apenas na cor,
++ de modo que um indicador escrito num ficheiro, ou lido por alguém que não distingue vermelho de
+
+@ 0 3 0 03db9902383ad6ea1d9d81b2c8ed429f
++ Cada design é desenhado exatamente na largura que recebe, em qualquer largura, e diz menos à
++ medida que estreita, em vez de transbordar. Uma barra abandona os seus remates abaixo de oito
++ células, torna-se uma percentagem com quatro e torna-se um único tom com uma:
+
+@ 0 1 0 0da1ac0e5ee423ae082d11c8b99133a5
++ Uma linha composta de várias partes desfaz-se delas numa ordem declarada. Uma transferência que
+
+@ 0 2 0 1eff2424070474481eb82e825469f0f5
++ `Sparkline.Blocks.scaled(0, 100)` fixa-a, de modo que um sinal estável não pareça errático
++ enquanto os limites se movem sob ele. Uma sparkline mais estreita que a sua série é *dizimada*: cada
+
+@ 0 1 0 1659cd8641f5c06c18a3328f7b5923a0
++ ### Num layout
+
+@ 0 1 0 1fb677c803489d0e0944de2819bcf23d
++ consola:
+
+@ 0 1 0 19709b50aaa432fb06180987490e29f4
++ Um indicador informa o tamanho intrínseco do seu design cada vez que o layout é resolvido, de modo
+
+@ 0 1 0 1b8da164fa3042f20c066f23b30e99f1
++ de várias linhas, como uma checklist, faz o layout crescer até ao número das suas etapas. Um
+
+@ 0 1 0 006d7d5b6bd686370bbd44c6aca00c99
++ período entre os indicadores no ecrã e executa um único temporizador para todos eles, e nenhum
+
+@ 0 2 0 1f3a4de1b816f92313f7371b0bbe1840
++ Fora de um layout, `whilst` mostra um indicador na posição do cursor durante um bloco, e apaga-o
++ depois. A sua animação é executada como uma tarefa em segundo plano, então ele é chamado sob `supervise`:
+
+@ 0 1 0 06592ac0727ff4ed16f75278fbd57789
++ `gaugeLine` desenha um único quadro, para quem chama e faz o seu próprio desenho. É a forma a usar
+
+@ 0 1 0 1ec4b5f6bcb5bddf0fd9388d7112c03f
++ `Captioned` rotula qualquer status. Ele deriva o seu design de qualquer design que o status
+
+@ 0 1 0 01c72a96acc6fbe60442c6735096a35b
++   trabalho em curso.

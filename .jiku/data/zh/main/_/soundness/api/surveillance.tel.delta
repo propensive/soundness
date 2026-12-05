@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 9 0 1cbc54560ba1f9da0f16355dd3401738
++     entry #stream   每个事件，随其到达逐个给出
++         由 `Watch.Event` 组成的惰性 `Chain`，它会阻塞等待下一个事件，并在注册被取消时结束。
++         它对事件队列的消费只有单一所有者：两次遍历会争抢同样的事件。
++     entry #batches   每当目录树安静一段时间，就把事件合并为一个 `Watch.Batch`
++         `batches(quiet)` 接受任何时长值（`0.2*Second`），每当这么长时间内没有事件到达，就给出一个 `Watch.Batch`，因此编辑器的一阵连续保存会在平息之后只报告一次。
++   entry .Event   被监视目录中的一次变化：文件被创建、修改或删除，或目录被创建
+
+% 0 1 0 1999729673b0e7521af8e64c8dda96e0
+
+@ 0 8 0 1c9373b54519320a00b9e961cdf089e6
++         `Watcher#watch` 的返回值：取消它会停止为该次调用中注册的目录传递后续事件。
++         `Watch#unregister` 会取消它。
++     entry #cancel   停止为已注册的目录传递事件
++   entry #watch   注册目录，每个目录附带一个针对条目名称的筛选器，并把事件传递给中继
++       `watch(directories, spool)`：每个目录都与一个针对其条目名称的纯谓词配对，名称匹配的事件被放入 `Relay`。
++       如果某个目录无法注册，则抛出 `Watch.Error`。
++       `Watch(paths)` 构建这些筛选器并调用它；用户很少直接调用它。
+
+@ 0 9 0 02300b4f400a12e614ebbc808adc1276
++ entry .PollingWatcher   以固定间隔比较每个目录快照的 `Watcher`
++     `PollingWatcher(interval)`，通常通过 `watchers.polling(interval)` 创建，可接受任何时长值。
++     每个间隔，它列出每个被监视的目录，记录每个条目的种类、修改时间和大小，并与上一次扫描比较，以报告创建、修改和删除。
++     它不需要操作系统的支持，代价是延迟以间隔为上限，并且无法察觉大小和修改时间都保持不变的变化。
++     每次注册都有自己的后台任务，在注册被取消时中断；当路径缺失或不是目录时，注册会抛出带有 `Nonexistent` 或 `NotDirectory` 的 `Watch.Error`。

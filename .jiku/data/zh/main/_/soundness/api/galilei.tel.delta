@@ -1,0 +1,103 @@
+jiku 2 language
+
+@ 0 9 0 07e4b58da6f5683e0592ce7a1835de24
++     **作用域。**
++     `path.open[File](Read & Write)` 用一个只在代码块内存在的 `Handle` 运行代码块，而 `path.open[Directory](…)` 提供一个 `Directory.Handle`，其路径位于一个新的平面上，因此 `..` 无法通过编译，从句柄派生的任何东西都不会逃逸。
++     `Mode` 以 `Grant` 的形式携带在句柄的类型中，因此通过只读句柄写入是编译错误；`Exclusive` 和 `Shared` 还会获取操作系统的建议锁，并登记到进程内的 `AccessRegister` 中。
++     `create[File]()` 和 `create[Directory]()` 是针对尚不存在之物的对应操作。
++     `Scratch` 和 `Scratch.File` 是这样的形式：其条目被新建，并在作用域结束时被删除，无论作用域以何种方式结束。
++     `Ram`（JVM）对文件做内存映射，`Slice` 则是它的一个字节范围的窗口。
+
+@ 0 5 0 087378f65f71dcf60bc643f07343da8b
++     除单个路径之外：`Cas` 是位于某个目录下的内容寻址数据块存储；`Searchpaths.Stems` 用 `discover`、`locations`、`listing` 和 `destination` 把 XDG 搜索路径平面（`Xdg.Data`、`Xdg.Config`）解析到真实目录上；`Umask` 和 `Fdtable` 是守护进程代表客户端提供的上下文值（它创建内容时遵循的掩码，以及它的 `/dev/fd/N` 路径据以打开的描述符表）。
+
+% 0 1 0 113f6629ea75225a0c3f59d5485dc6ac
+
+% 0 1 0 06621efca3ab375417b6e0a65ed85e3f
+
+@ 0 10 0 1591af53f53dac4708c28ab6cc507829
++       - `copyTo`、`moveTo`、`hardLinkTo`、`symlinkTo`：`OverwritePreexisting` 和 `CreateParents`（复制和移动还需要 `DereferenceSymlinks`，移动还需要 `MoveAtomically`）。
++       - `copyInto`、`moveInto`、`symlinkInto`：`OverwritePreexisting` 和 `DereferenceSymlinks`（以及 `MoveAtomically`）；父目录会被创建，因为目标目录已被指明。
++       - `delete`、`wipe`：`DeleteRecursively`。
++       - `entry()`、`descendants`、`glob`、`hardLinks()`、`checksum`：`DereferenceSymlinks`。
++       - `create[…]`：不需要。`CreateFlag.Parents` 和 `CreateFlag.Replace` 在调用处说明意图；如果调用 `create` 处的作用域中有 `CreateParents` 方针，它也会被遵循。
+
+@ 0 48 0 0d1ecf3d6a3fdfaf1868807515e5766c
++   entry .dereferenceSymlinks   跟随作为最后一个组成部分的符号链接：对它所指向的东西进行操作
++       宽容的 `DereferenceSymlinks`：`entry()` 报告目标的类型，`copyTo` 复制目标的内容，`descendants` 和 `checksum` 穿过链接的目录进行遍历，`hardLinks()` 统计目标的链接数。
++   entry .preserveSymlinks   不跟随符号链接：对链接本身进行操作
++       严格的 `DereferenceSymlinks`：`entry()` 报告 `Symlink`，`copyTo` 复制链接，遍历不会穿过链接的目录向下进行。
++       `filesize()` 总是使用它，因此链接的大小就是链接本身的大小。
++   entry .moveAtomically   `moveTo` 必须是原子的，在无法做到时为 `Unsupported`
++       要求后端进行原子重命名（JVM 上的 `ATOMIC_MOVE`）的 `MoveAtomically`。
++       读取者永远不会看到移动了一半的条目；跨卷的移动无法是原子的，会抛出带有 `Unsupported` 的 `Io.Error`，而不是回退为复制。
++   entry .moveNonAtomically   `moveTo` 可以是先复制再删除
++       允许非原子移动的 `MoveAtomically`，因此跨卷的移动能够成功，代价是中途失败可能同时留下源和不完整的目标。
++   entry .copyAttributes   复制时带上源的属性（时间戳、权限）
++       宽容的 `CopyAttributes`。
++       目前没有任何操作参考它：这个方针的存在，是为了在后端支持它之后，复制对属性的处理方式能得到明确说明。
++   entry .discardAttributes   复制只取内容；副本的属性是新的
++       严格的 `CopyAttributes`；它目前的状况见 `.copyAttributes`。
++   entry .deleteRecursively   对目录执行 `delete` 和 `wipe` 时，先删除其下的一切
++       宽容的 `DeleteRecursively on <plane>`，适用于任何具有 `Explorable` 和后端的平面。
++       它在所守护的操作之前深度优先地删除子项，因此 `wipe()` 会删除整棵树。
++       它也是 `overwritePreexisting` 所需要的，以便替换目录时可以清空它。
++   entry .deleteOnlyEmpty   `delete` 和 `wipe` 拒绝有子项的目录
++       严格的 `DeleteRecursively`：有任何子项的目录会在触及任何东西之前抛出带有 `Operation.Delete` 和 `Reason.DirectoryNotEmpty` 的 `Io.Error`。
++       绝不能一次删除多于一个条目的程序会导入它。
++   entry .overwritePreexisting   已存在的目标会先被删除
++       宽容的 `OverwritePreexisting on <plane>`，它需要作用域中有一个 `DeleteRecursively on <plane>`（以清空被替换的目录）。
++       这样 `copyTo`、`moveTo`、`hardLinkTo`、`symlinkTo` 和 `Device.create` 就不会抛出 `AlreadyExists`。
++   entry .failOnPreexisting   已存在的目标是一个 `Io.Error`
++       严格的 `OverwritePreexisting`：操作照常进行，不做任何处理，当它与已有条目冲突时，后端抛出带有 `Reason.AlreadyExists` 的 `Io.Error`，调用者必须随后处理它。
++   entry .createParents   创建目标缺失的祖先目录
++       宽容的 `CreateParents on <plane>`，需要一个后端。
++       在操作之前，从最近的祖先开始向上，创建目标的每个不存在的祖先。
++       这些目录以进程自己的掩码创建。
++       `copyInto`、`moveInto` 和 `symlinkInto` 隐式地使用它，因为它们的目标目录已被指明。
++       作用域中有它时，`create[…]` 也会创建缺失的祖先，如同给出了 `CreateFlag.Parents`。
++   entry .requireParents   父目录缺失的目标是一个 `Io.Error`
++       严格的 `CreateParents`：不创建任何东西，后端针对缺失的父目录抛出带有 `Reason.Nonexistent` 的 `Io.Error`。
+
+@ 0 8 0 01ce54825919b00a0d171acf21294f6c
++       一个平面方针（`CreateParents on Linux`），其 `#apply` 包装该操作。
++       `filesystemOptions.createParents` 创建每个缺失的祖先目录；`filesystemOptions.requireParents` 则交由后端抛出 `Nonexistent`。
++       `copyTo`、`moveTo`、`hardLinkTo`、`symlinkTo` 和 `Device.create` 需要它。
++       `create[…]` 系列操作不需要它，但会遵从调用处作用域中的它：在 `createParents` 之下，它们无需 `CreateFlag.Parents` 就会创建缺失的祖先目录。
++   entry #apply   在 `path` 处执行操作，之前创建或不创建其缺失的祖先目录
+
+@ 0 8 0 13276af35555abb513735c287fb8d8c8
++         `create[Directory]` 的实例。
++         它的授权是 `Read & Write`，结果是一个 `Directory.Handle { type Under = filesystem }`。
++         新生成的目录有一个由调用者选择的可见名称，因此它与 `Scratch` 作用域不同，会像任何打开的目录一样参与 `AccessRegister`，冲突的打开会抛出 `Busy`。
++         逃逸出代码块的 throwable 会在传播之前清除该目录。
++     entry #make   创建目录，遵从 `Parents`、`Replace` 和 `Umask`
++     entry #create   创建目录并以其上的句柄运行代码块，失败时清除它
++   entry .FileCreatable   创建一个空文件，或者把文件编写到一个临时的同级文件中，成功时再移动到位
+
+@ 0 10 0 0beda9dacf006c4a1a82ce7d94e2a148
++         `create[File]` 的实例。
++         作用域形式把内容写入一个临时的同级文件（目标的名称，前面加 `.`，后面加 `part` 后缀），并在代码块完成时以原子方式把它移动到目标上：创建是原子替换不需要任何代价的唯一时刻，因为此时还没有任何东西能持有该路径。
++         逃逸出代码块的 throwable 会删除这个同级文件，因此目标永远不会以写了一半的状态存在。
++         没有 `Replace` 时，已存在的目标会在任何写入之前就成为 `AlreadyExists`。
++     entry #make   创建一个空文件，遵从 `Parents`、`Replace` 和 `Umask`
++     entry #create   把代码块的写入暂存在一个同级文件中，成功时把它移动到目标上
++   entry .FifoCreatable   创建一个命名管道；作用域形式被拒绝
+
+@ 0 5 0 172c9a4b41d429071d06019e43ae212f
++         `create[Fifo]` 的实例。
++         只有 `#make` 会做事：`#create` 抛出带有 `Unsupported` 的 `Io.Error`，因为打开 FIFO 的任何一端都会阻塞，直到出现对端，所以永远无法安全地提供一个有作用域的句柄。
++     entry #make   创建 FIFO，遵从 `Parents`、`Replace` 和 `Umask`
++     entry #create   抛出带有 `Unsupported` 的 `Io.Error`
+
+@ 0 6 0 0947a4380680bcb2185c7164604b18a2
++         创建指定名称的文件，将其扩展到该大小，在作用域内以读写方式映射，如果作用域失败则删除它。
++         遵从 `CreateFlag.Parents` 和 `CreateFlag.Replace`；缺少 `Size`、`Size` 非正或超过 `Int.MaxValue` 都是 `Unsupported`，没有 `Replace` 时已存在的文件是 `AlreadyExists`。
++     entry #create   创建文件、设定其大小并映射它，然后以一个 `RamHandle` 运行代码块
++   entry .creatable   用于任何平台路径的 `path.create[Ram](…)`，需要一个后端和一个 `Tactic[Io.Error]`
+
+@ 0 6 0 1daeb7852ad49c840410307abdc236f5
++ entry .socketCreatable   `path.create[Sock]()`：在一个代码块的作用域内，于 POSIX 路径上绑定一个 Unix 域套接字
++     用于 `Sock` 形式的 `Creatable` given，位于 `galilei.jvm` 中，需要一个后端和一个 `Tactic[Io.Error]`。
++     代码块接收一个持有已绑定 `ServerSocketChannel` 的 `Sock`，在代码块结束时关闭；遵从 `CreateFlag.Parents` 和 `CreateFlag.Replace`。
++     之后套接字文件会保留，除非有异常逃逸出作用域。

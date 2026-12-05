@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 18 0 112afb339f0d0d21093e123a7194ba65
++   entry .toExpr   マクロの中で、有限の `Chain` を完全に強制して `Expr` に持ち上げる
++       定数の木は遅延的にはなれないので、持ち上げはチェーン全体を強制する。マクロが既に実体化した有限のチェーンにだけ役立つ。意図的に `FromExpr` はない。
++   entry .chainIsSpreadable   チェーンを強制して可変長引数にスプライスできるようにする：`f(chain*)`
++   entry .size   チェーン全体を強制した長さ：`unboundedSize` で制限された `size` のためのプリミティブ
++       コンパニオンのプリミティブな操作は、上位の型クラスのインスタンスのための通常のメソッドである。`size`、`last`、`lead` はチェーン全体を強制し、無限のチェーンでは発散するので、その拡張は制限されている。
++   entry .nil   チェーンが空かどうか。最初のノードだけを強制する：プリミティブ
++   entry .head   最初の要素。部分的：`Populated` で制限された `head` のためのプリミティブ
++   entry .tail   最初の要素の後のチェーン。残りの内容は強制しない：プリミティブ
++   entry .last   最後の要素。チェーン全体を強制する：プリミティブ
++   entry .lead   最後の要素より前のすべて。チェーン全体を強制する：プリミティブ
++   entry .append   要素を遅延的に末尾に加えたチェーン：プリミティブ
++   entry .prepend   要素を遅延的に先頭に加えたチェーン：プリミティブ
++   entry .concat   二つのチェーンを遅延的につなげたもの：プリミティブ
++   entry .map   各要素に関数を遅延的に適用したチェーン：プリミティブ
++   entry .iterator   チェーン上の標準ライブラリのイテレーター：`Traversable` のためのプリミティブ
+
+@ 0 2 0 1f7c0513e18d2382184276509a25d6b4
++ entry .boundary   再エクスポートされた `scala.util.boundary`：`break` で抜け出せるラベル付きのブロック
++ entry .break   再エクスポートされた `scala.util.boundary.break`：囲む `boundary` を値とともに抜ける

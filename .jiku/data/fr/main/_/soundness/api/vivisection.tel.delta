@@ -1,0 +1,143 @@
+jiku 2 language
+
+@ 0 7 0 19d8dab19c1fc0bd16439680aeaacc9a
++     Le protocole sous-jacent est modélisé par des valeurs. Chaque identifiant que la VM distribue
++     est un `Jdwp.Ref` tagué par sa nature — `ThreadId`, `FrameId`, `MethodId`, `ObjectId` et
++     les autres — de sorte qu'on ne peut jamais passer l'un là où l'autre est attendu, alors
++     qu'aucun ne coûte quoi que ce soit à l'exécution. Un arrêt est un `Halt` : une capacité prêtée
++     à un gestionnaire de point d'arrêt ou de pas exactement aussi longtemps que le thread reste
++     suspendu, seul moment où les identifiants qu'il fournit sont valides. La session elle-même,
++     `Debug`, est confinée à son bloc par le contrôle des captures : elle ne peut donc pas être
++     utilisée après la disparition du programme débogué.
+
+@ 0 7 0 16fd11ff872f4f691b7c9f599ddb20cb
++       `port` est le port TCP sur lequel écoute l'agent, `5005` par défaut. Un `port` de `0`
++       laisse l'agent se lier à un port libre de son choix, que la session lit dans la ligne
++       `Listening for transport dt_socket at address: N` de l'agent sur la sortie standard du
++       programme débogué avant de s'attacher, si bien qu'aucun autre processus ne peut prendre le
++       port entre-temps ; c'est ce qu'utilise le `launch` de l'adaptateur DAP. `suspended` (`true`
++       par défaut) fait attendre la VM avant d'exécuter `main`, ce dont a besoin un point d'arrêt
++       dans l'initialisation — ou tout point d'arrêt placé avant que le programme ne s'exécute :
++       posez les points d'arrêt, puis appelez `debug.resume()`.
+
+@ 0 1 0 0b13a844162a8a2103627833c598d339
++       entry .apply
++         info
++             `Reason(code)` : la raison correspondant à un code d'erreur JDWP, `Other(code)` pour
++             un code non reconnu
+
+@ 0 11 0 136fc4bab86af9c313e5d39aab8d7ea9
++         Un pas logique s'achève quand la *position dans le source* change, lue grâce au SMAP de la
++         classe : un pas par-dessus une ligne contenant un appel inline franchit toute la ligne,
++         corps compris, là où le bytecode descendrait dans le corps inliné ; un pas dans un tel
++         appel s'arrête à la première ligne du corps inliné, comme s'il s'agissait d'un appel ; et
++         un atterrissage dans la plomberie — un pont, un redirecteur de mixin ou
++         statique, un accesseur de champ ou de lazy val, une méthode synthétique autre qu'un corps
++         de lambda, ou toute classe sous `java.*`, `javax.*`, `jdk.*`, `sun.*`, `com.sun.*` ou
++         `scala.runtime.*` — n'est jamais montré : le pas continue vers l'intérieur pour `Into` et
++         vers l'extérieur sinon, jusqu'à s'arrêter dans du code écrit par le programmeur. Les
++         accesseurs et les redirecteurs ne portent aucun indicateur ; ils sont donc
++         reconnus à la forme de leur bytecode, ce qui exige `canGetBytecodes` et
++         `canGetConstantPool` de la VM. Un atterrissage que le SMAP ne peut lire, ou la limite de
++         sécurité de 64 itérations, rapporte l'arrêt tel quel.
+
+@ 0 4 0 1ee70a05dbb32e7314e02f034b5acc96
++       detail
++           Une identité distante se rend sous la forme du nom de classe (ou de la lettre du
++           composant du tableau) suivi d'un `＠` pleine chasse et de l'identifiant d'objet JDWP —
++           assez proche du `Play@1a2b` de Java pour se lire comme une identité, et distinct de tout
++           rendu de littéral. Le given est paramétré par les types des cas de l'énumération,
++           puisque `Inspectable` est invariant.
+
+@ 0 1 0 15a8960ea9b716eb177755570bf345dc
++     entry .apply
++       info
++           `TypeTag(byte)` : le tag correspondant à un octet du réseau, `Class` pour un octet
++           non reconnu
+
+@ 0 1 0 10bdf13dfbd96d37059a2651472a5095
++     entry .apply
++       info
++           `SuspendPolicy(byte)` : la politique correspondant à un octet du réseau, `None` pour un
++           octet non reconnu
+
+@ 0 1 0 013eedba6005ce91052fb69bfc620529
++     entry .apply
++       info
++           `EventKind(int)` : la nature correspondant à un numéro du réseau, `Other(id)` pour un
++           numéro non reconnu
+
+@ 0 1 0 04eb543f83e3404606e85aef8ac2bcbe
++     entry .apply
++       info
++           `Tag(char)` : le tag correspondant à un caractère de signature ou du réseau,
++           `ObjectTag` pour un caractère non reconnu
+
+@ 0 1 0 1f021455d1d1e2be17c9e984c1749e2c
++     entry #status
++       info
++           les bits de statut de la classe : vérifiée, préparée, initialisée, erreur
+
+@ 0 1 0 11ca375ced8dc9b71a568f04edf4b2eb
++     entry #canGetBytecodes
++       info
++           si le bytecode d'une méthode peut être lu, ce dont se sert le filtre de pas pour
++           reconnaître les méthodes de transfert
+
+@ 0 5 0 0fccd311273c63b21cb4206d0fb36ab7
++     detail
++         Un `Reader(data, sizes)` parcourt une charge utile `Data` matérialisée depuis le début ;
++         chaque lecture fait avancer sa position : c'est donc une classe `caps.Mutable` tenue en
++         tant que `Reader^` et utilisée par un seul décodeur à la fois, dans l'ordre.
++         `Connection#request` en renvoie un sur la charge utile d'une réponse, et `Event.composite`
++         décode un composite depuis l'un d'eux.
+
+@ 0 11 0 1bb12c19a6ad5b371057876931a18e57
++     detail
++         `VmStart(request, thread)`, `VmDeath(request)`, `ThreadStart` et `ThreadDeath`
++         (`request, thread`), `Breakpoint`, `SingleStep`, `MethodEntry` et `MethodExit`
++         (`request, thread, location`), `Thrown(request, thread, location, exception,
++         catchLocation)`, `FieldAccess(request, thread, location, tag, cls, field, obj)`,
++         `FieldModified(…, obj, incoming)`, `ClassPrepared(request, thread, tag, cls, signature,
++         status)` et `Unknown(kind, request)`. Seules les natures que ce débogueur demande sont
++         modélisées entièrement : une nature non reconnue se décode en `Unknown` et termine le
++         composite, puisque la longueur de sa charge utile est inconnue et que le flux ne peut pas
++         être resynchronisé au sein du paquet (le paquet suivant n'est pas affecté, étant délimité
++         par sa longueur). `request` est l'identifiant de la requête d'événement qui a causé
++         l'événement, `0` pour un événement automatique comme `VmStart`.
+
+@ 0 9 0 1a606cd367d9e2501d6ce601221591e9
++     detail
++         Une `Connection` possède les pompes dont une session a besoin : une unique tâche
++         d'écriture vide les paquets sortants pour que les écritures ne s'entrelacent jamais, une
++         tâche de lecture réassemble les paquets délimités par leur longueur et tient la promesse
++         que règle chaque réponse ou met en file chaque composite, et une tâche de répartition
++         exécute les gestionnaires inscrits — jamais la tâche de lecture, de sorte que la propre
++         commande d'un gestionnaire ne puisse pas attendre la tâche qui doit lui livrer sa réponse.
++         Un gestionnaire qui émet une commande pompe la file des composites de manière réentrante
++         pendant qu'il attend, car une méthode invoquée peut déclencher un événement (une
++         préparation de classe pendant l'édition de liens) qui suspend le thread même qui exécute
++         l'invocation, et seul le répartiteur peut le régler.
+
+@ 0 6 0 0ddd119c48ea39040506d16b1825d55f
++         C'est une `SharedCapability`, pilotée à la fois par ses trois tâches et par le thread de
++         la session, dont chaque élément d'état est synchronisé. `Debug` en enveloppe une ; on
++         l'atteint directement pour les commandes que la session n'expose pas, comme le fait
++         l'`Evaluator` pour allouer un tableau, interner une chaîne et invoquer `defineClass` dans
++         le programme débogué. Les méthodes de commande portent le nom de celles de la
++         spécification, groupées par jeu de commandes, et chacune prend une
++         `Tactic[Debugger.Error]` par laquelle le code d'erreur d'une réponse est levé.
+
+@ 0 3 0 09744a2a7b072f900688c8ebbe114fb8
++       detail
++           Renvoie le pool analysé propre à la bibliothèque, que consulte le filtre de pas pour
++           reconnaître un redirecteur au nom de la méthode qu'il appelle ; il est privé
++           au package, si bien qu'un appelant extérieur à la bibliothèque ne peut que le
++           transmettre. Exige `canGetConstantPool` ; sans cela, le pool est vide.
+
+@ 0 4 0 1e00dca47e08b9180476ef309c64cd04
++       Chaque méthode se dégrade en un résultat vide en cas d'échec quelconque — une classe absente
++       du classpath, du TASTy que le compilateur ne sait pas lire — puisqu'un débogueur lit les
++       types de manière opportuniste et ne doit jamais faire échouer la trame. Les types affichés
++       sous la forme `proscenium.Int` sont normalisés en les noms simples sous lesquels se compile
++       la classe d'évaluation synthétique.

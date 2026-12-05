@@ -1,0 +1,48 @@
+jiku 2 release
+
+@ 0 5 0 062107b5ccb126151950e6a529ccb609
++     Input which is not in its format, is corrupt, or is cut short is raised by the decoders as
++     a `Compression.Error`, through the `Tactic` in scope where the decompressor was made. Its
++     reason is `Corrupt`, with a detail, `Truncated`, or `Unsupported`.
+
+@ 0 2 0 15767a80f1aaa56408908adfef248f53
++       header fed one byte at a time is reassembled by the stage. Corrupt input raises
++       `Compression.Error` when the chain is forced, not when it is built, so the tactic must
++       still be in scope then.
+
+@ 0 1 0 069255406d77e7b50520a2fefca36aa3
++       block, and a truncated stream is an error. It also takes a `Tactic[Compression.Error]`,
++       which the duct retains and raises through; a gzip, zlib or deflate stream which ends
++       early is an error too.
+
+@ 0 5 0 19b35140ee90f5a719c5aaaed3bd71d9
++       is truncated raises a `Compression.Error` through the `Tactic` in scope — when the
++       `Data` form returns, or when the chain or stream is forced — whose reason says which. Raw
++       `Lzma2` carries no dictionary size, so `decompress[Lzma2]` assumes the preset-6
++       dictionary of 8 MiB; `Lzma2.decompress(chain, dictSize)` takes another.
+
+@ 0 1 0 12e3bdb1f7224764008e4a5700842a1c
++       raises `Compression.Error` as it is read.
+
+@ 0 2 0 02ed19e83c134bff159ae4ad1ae21fed
++       A stream which ends before its data is complete raises `Compression.Error` with the
++       reason `Truncated`.
+
+@ 0 2 0 1b376483ed0948c51c9beb748a4c8997
++     bytes as one `Data`; `data.decompress[Gzip]` is the same transformation through the duct.
++     Input which is not gzip raises `Compression.Error` through the `Tactic` in scope.
+
+@ 0 5 0 0020de3da839d2ce00258b6d974fcf87
++       stands to `Gzip`. Corrupt input raises `Compression.Error`: its reason is `Corrupt` for
++       something which is not `.xz` at all or whose check does not match, and `Truncated` for a
++       stream which ends early. A stream using a filter other than LZMA2 (the BCJ branch
++       filters, delta) has the reason `Unsupported`.
+
+@ 0 1 0 12301d61d29d8b660236e614e5da66aa
++       backward references fails as corrupt, with the detail _invalid match distance_.
+
+@ 0 2 0 1d59f8b60d87a1811d169c3b34cec3a7
++       chunk's compressed payload. Corrupt input raises `Compression.Error`.
+
+@ 0 2 0 13d30051a91d51251addc8663bbfdc5f
++       Corrupt input raises `Compression.Error`.

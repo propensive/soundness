@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 0048ac56364157ad017c894c2a3bca8d
++ row  `wedge`, `wedgeLabel`  uma fatia e a sua percentagem  `Pie.Style`
++ row  `shade`, `sector`, `remainder`  a cor de um setor e as suas duas partes  `Annulus.Style`
+
+@ 0 1 0 1436ff5d55a488980d1be734885c00f4
++ Um nó leva o seu progresso, então um anel é revisado como qualquer gráfico, com novos dados. O

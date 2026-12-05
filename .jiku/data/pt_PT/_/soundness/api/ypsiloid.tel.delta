@@ -1,0 +1,535 @@
+jiku 2 language
+
+@ 0 1 0 16faefb66a7d22bc07b140a60401b017
++     um valor `Yaml`, um `Yaml` é descodificado numa case class (ou em qualquer tipo com um
+
+@ 0 1 0 1d914dbee1cef7410e2266bebc8aade2
++     streams com vários documentos — e um `Yaml` é renderizado de volta, com `show`, num texto
+
+@ 0 1 0 194faac70f2d54161d4c0a845e335da9
++     `#/a/b`), que é como um erro de descodificação diz _onde_ aconteceu, e como `locate`
+
+@ 0 2 0 1edf1c956e3061c31410adbbdbd837b6
++     A descodificação é a derivação que todos os outros formatos usam (a do wisteria, sobre
++     `Decodable in Yaml` e `Encodable in Yaml`), de modo que um registo não precisa de nenhuma
+
+@ 0 1 0 08c6407a655af168047f2791e9746cf4
++     âmbito, e um campo `Optional` ou `Option` lê uma chave ausente ou um `null` como
+
+@ 0 1 0 0139b045ea68acc018380afe5a7aba90
++     estratégia acumulativa (`validate`), uma descodificação reúne todas as
+
+@ 0 1 0 11566369a405031b041f0dee1837cd17
++     Um registo também pode carregar um parser e um printer _diretos_ (`Yaml.Parsable` e
+
+@ 0 1 0 0bff00426904eb240475f9fdaff54e0a
++     `import codecs.direct` seleciona o caminho direto para cada registo em âmbito
+
+@ 0 1 0 0512bccfd6d8d024088ac7fbe4ae6063
++       um `Yaml` viaje como corpo de pedido ou de resposta `application/yaml`.
+
+@ 0 1 0 1addfcbef519ef671e300484c8ee69f3
++     necessário para codificar ou descodificar um tipo soma, e `parsing.trackPositions` (do
+
+@ 0 1 0 00fe9a85c76c26d6045a482f92f8f8b8
++ entry .Yaml   um documento YAML: uma árvore imutável, descodificada com `as`, atualizada por lentes, renderizada com `show`
+
+@ 0 1 0 1b972e44ee7e5abe1916e7610948709d
++       com `parsing.trackPositions` em âmbito, um `#positionIndex` a partir do qual
+
+@ 0 1 0 0ec108e28f5b1de50ec0730629db129f
++       `Yaml.make(field = …)`, e consumido por `#as`, que o descodifica como qualquer tipo com um
+
+@ 0 1 0 0849eaeadd870315018a48a097ec509c
++       Um documento é um valor: cada atualização (`#update`, `#updateDynamic`, uma `lens`)
+
+@ 0 1 0 0561962e943e980515e59ad1c4685e36
++       antes, de modo que um ficheiro grande é analisado sem ser mantido inteiro. A análise lança
+
+@ 0 1 0 19fe96a12bfca9a31026ce385bf14d6c
++       Descodificação: `#as` e os codecs primitivos, de coleções, de `Option`/`Optional` e
+
+@ 0 2 0 03ba14c55f5f1ec00e6277c3924f3807
++       `text.read[Person in Yaml]` lê e descodifica num passo, e `person.in[Text over Yaml]`
++       codifica e renderiza num.
+
+@ 0 1 0 05a75b32d318b1a81f0aac8061e446a1
++       Renderização: `show` precisa de um `Yaml.Formatting` em âmbito
+
+@ 0 1 0 0fe123fbc098cab309e99bcbc2f57b2a
++       bloco de cada vez, e `.streamable` faz de um `Yaml` um `Stream[Text]`.
+
+@ 0 1 0 0103e0d051cebe5f06520ebd5165d7ac
++       concede a um âmbito e `dynamically[Yaml]:` a um bloco, para que `doc.name` nunca seja
+
+@ 0 1 0 1ba61473fd010de9067ed586f23ca5e8
++       Os codecs de reserva que cada tipo alcança — `decodable`, `encodable`, `optional`,
+
+@ 0 1 0 0dc4af4fcd956a60162bec1a627144b1
++       âmbito; `Unset` para uma análise não rastreada e para cada `Yaml` construído a partir de
+
+@ 0 2 0 12d013d62c2ec08d07bd670fd0e66d9f
++   entry #as   descodifica o documento como qualquer tipo com um `Decodable in Yaml`
++       `doc.as[Person]` descodifica por meio do `Person is Decodable in Yaml` em âmbito —
+
+@ 0 1 0 03fed24187817ece08d4becc16395216
++       a sua posição no código-fonte, que `#as` preenche para cada foco registado antes de
+
+@ 0 1 0 09041eafc3c8710518a2653e238e3ab3
++       faltando ou a raiz não é um mapeamento; descodificar um documento ausente como `Option` ou
+
+@ 0 1 0 063e7a7ede1ba32705e35189c5c683fc
++       um `Yaml is Dynamical` em âmbito: `import dynamicAccess.dynamicYaml`, ou um bloco
+
+@ 0 1 0 1bb95d0fa9f19f4112c9e54ce7a9207e
++       Codifica `value` por meio do seu `Encodable in Yaml` e devolve uma cópia do documento com
+
+@ 0 1 0 131fa8ea83a1f7ea02ffd9ee63c179af
++   entry #updateDynamic   `doc.field = value` adiciona ou substitui uma entrada de mapeamento; `= Unset` remove-a
+
+@ 0 1 0 125fef413f581c1418fb53954a5ea132
++       causa de `.make`), o que suprime o proxy do construtor; o valor precisa de ser de facto um
+
+@ 0 2 0 0424e116d4d7a9a30a5f69d9a67be3c5
++       um `Yaml.Formatting` em âmbito (`import formatting.blockYamlFormatting`). A saída é um
++       estilo de bloco conservador, escolhido para ser analisado de novo numa árvore
+
+@ 0 1 0 183a9a8a8641f37a175219f49d01d4c6
++   entry .inspectable   uma renderização de depuração de um documento numa linha: `yaml"name: Percy\nage: 30\n"`
+
+@ 0 1 0 13c48a3df6c062af01746c2750a245fe
++   entry .emit   renderiza um documento um bloco de cada vez, puxado como um iterador ou empurrado para uma função
+
+@ 0 1 0 1d61b45506a2ae971eac5f93a4e1f7a8
++       capacidade de `Buffering` em âmbito (um escalar longo pode ultrapassá-la).
+
+@ 0 1 0 15fbb7ebfb382ea61e68f314c34da061
++       um ficheiro, socket ou `OutputStream`. Os blocos, juntados, são exatamente o que `show`
+
+@ 0 1 0 02b23e9c547e969c0b6e32ef69503505
++       Um `Yaml.Formatting` (um `zephyrine.Formatting`) precisa de estar em âmbito para `show`,
+
+@ 0 1 0 1c2dfbd0353c0bf70cd4bba0ee35e6d0
++       `Yaml.Parser`, sob o `PositionTracking` em âmbito (as posições só são registadas com
+
+@ 0 2 0 04b7cf0396d2a60b19b7fe7af7f9c6f9
++       dois chunks continua a ser uma fronteira. Precisa de uma `Tactic[Parse.Error]` e respeita
++       o `PositionTracking` em âmbito.
+
+@ 0 1 0 107f245af23142651e41a9e27526d126
++       O `Yaml is Aggregable by Data` por trás de `data.read[Yaml]` e da leitura de um ficheiro
+
+@ 0 1 0 1fd76774aa0741a603babbde8c12cc0e
++       (`%YAML`, `%TAG`) aplicam-se apenas ao documento que as segue, como diz a especificação,
+
+@ 0 1 0 07b60c26f0c8560e10588b124afc561c
++   entry .aggregableDerived   `import codecs.derived`: o caminho da árvore mesmo onde há um parser direto em âmbito
+
+@ 0 1 0 0c35b87dc35298ab1e63d182e5cb1c3b
++   entry .encodableOverDerived   `import codecs.derived`: o caminho da árvore mesmo onde há um printer direto em âmbito
+
+@ 0 1 0 1f124e14d2c9552a0aec373a0a3191b9
++   entry .encodableOverData   `person.in[Data over Yaml]`: o texto YAML como bytes no `Codepage` em âmbito
+
+@ 0 1 0 1dfd406a4b8d261e1de488a1a4be29da
++       `codepages.utf8Codepage`); `data.read[Person in Yaml]` lê-o de volta.
+
+@ 0 1 0 0e25e1d2f358ed3a0cda8d7e18679fe3
++       renderizado no `Codepage` em âmbito, com o tipo de conteúdo `application/yaml;
+
+@ 0 1 0 0fd6d57b4e007ab51d24c983c68ebf50
++   entry .instantiable   lê de volta como documento o corpo de um pedido ou de uma resposta HTTP
+
+@ 0 1 0 02b32ad707ac0c5a105c021cfbed59a6
++       `text.read[Yaml]`, lançando `Parse.Error`, sob o `PositionTracking` em âmbito.
+
+@ 0 2 0 1873888bb2a11ca3194e1eccfd75d187
++       O descodificador identidade, de modo que um campo com tipo `Yaml` numa case class mantém
++       essa parte da árvore sem descodificar, para ser inspecionada ou descodificada depois.
+
+@ 0 1 0 145610456c7afbd7163d4ea205180de7
++       qualquer outro nó regista `Yaml.Error` com `Reason.NotType(found, Integer)` — ou
+
+@ 0 1 0 0cefdad3b1d095c6195ce7ba4f80c8a3
++       regista `Reason.NotType(found, Decimal)` e continua com `0.0`.
+
+@ 0 1 0 0c80f04a61e645f30139fb9d193cff1d
++       booleanos; um `"true"` entre aspas é uma string e regista `Reason.NotType(Str, Bool)`.
+
+@ 0 1 0 1cd99666d6fb5e3204aec246db2d0d96
++       convertido: `42` regista `Reason.NotType(Integer, Str)`; escreva `!!str 42` ou `"42"`
+
+@ 0 1 0 13986f739c00494c13701faff24172a1
++       regista `Reason.NotType(found, Null)`.
+
+@ 0 1 0 07759e7b2fa500b2072fd59f49bab2a4
++   entry .listDecodable   `List[T] is Decodable in Yaml` para qualquer elemento com um descodificador
+
+@ 0 1 0 05218d66590ae09b085d0d351610e446
++       elemento é relatada em `#/items/2`. Um nó que não é uma sequência regista
+
+@ 0 3 0 0342eb3fc12b54e8174fcd63e8f15a30
++   entry .setDecodable   `Set[T] is Decodable in Yaml`: uma sequência lida num `Set`
++   entry .seriesDecodable   `Sequence[T] is Decodable in Yaml`: uma sequência lida numa `Sequence`
++   entry .iterable   qualquer `Iterable` da stdlib com uma `Factory` pode ser descodificado a partir de uma sequência
+
+@ 0 1 0 0d5b7c8110a68186154c02d203ced502
++       booleana é renderizada como texto, e uma chave `null` torna-se `t"null"`; uma chave que
+
+@ 0 1 0 138c591683be10b81e9ba74ab11554ca
++       regista `Reason.NotType(found, Mapping)` e continua com um mapa vazio.
+
+@ 0 1 0 0e87330b7979ab4214065eb6ade54f32
++       Uma chave ausente é lida como `None`, a menos que `strictYamlAbsence` esteja em âmbito
+
+@ 0 4 0 0fd7ea081069640009d5c48965543d1c
++       `strictYamlNulls` esteja em âmbito (então o descodificador interno recebe-o, e falha para
++       qualquer coisa que não seja `Unit`); e um valor que o descodificador interno rejeita é um
++       erro, a menos que `lenientYamlFaults` esteja em âmbito (então, `None`). As três
++       políticas são `Decodable.Absence`, `Nullity` e `Fault` `in Yaml`, com as predefinições de
+
+@ 0 1 0 117885d14323682302231fdbdd9df4d5
++       As chaves são renderizadas como texto por meio do seu `Encodable in Text` e tornam-se
+
+@ 0 2 0 1cd34738214b3a5e0968364606e99114
++       substitui o campo com o nome da variante ao codificar, e `variant` remove-o antes que o
++       próprio descodificador da variante seja executado. O pacote `discriminables` contém as
+
+@ 0 1 0 0f9b6b01a8f38ff61bbab616bcba93fd
++       `locate` do zephyrine. `locate` dá a posição do valor num `YamlPath`, e `locateKey` a
+
+@ 0 1 0 172d2ff61126d7d10d2eec9650c39ffb
++       modo que uma atualização aninhada reconstrói o mapeamento em cada nível e devolve um novo
+
+@ 0 1 0 1b6d9b48a86f759306792ad5db9832f4
++       falta, representado como `Unset`) precisam de permanecer distintos — um campo `Optional` os
+
+@ 0 1 0 1779ee381bba0ff80aa12647467367ad
++       Sequências e mapeamentos partilham uma única representação em array e distinguem-se
+
+@ 0 2 0 15a8df50897dbf371a5e240e1cba5092
++       pelos descodificadores derivados.
++   entry .PositionIndex   o índice plano de posições no código-fonte que uma análise rastreada regista ao lado da árvore
+
+@ 0 1 0 1051d560f451f1e90db35167fc79d58a
++       construído apenas quando `parsing.trackPositions` está em âmbito, carregado como
+
+@ 0 1 0 0fbbb95ea99b691f0db935be13984acb
++   entry .Focus   onde uma falha de descodificação aconteceu: o seu `YamlPath`, e a sua posição se o documento foi rastreado
+
+@ 0 1 0 19cc0a37bc5f6f870f95cf44475fb1b8
++         falha no seu lugar: `pointer` é o caminho até ao campo (`#/address/city`, a partir da
+
+@ 0 1 0 0df8f029d0524fba0c6d368790358ea0
++         foco registado quando o documento tem um `positionIndex`, e `Unset` caso contrário.
+
+@ 0 1 0 0d879797b864d3541565535a8e3698de
++         `Yaml#as` aplica-a a cada foco registado, de modo que um handler raramente precisa de
+
+@ 0 1 0 0ad8b005feaf5ce5013398c1fb367c95
++     entry .inspectable   uma renderização de depuração de um nó numa linha, com o sufixo `ᵃˢᵗ`
+
+@ 0 1 0 0fd5ed8b3dd80256143a52dd8bbce3ad
++     entry .BcdValue   um nó numérico de alta precisão, mantido como `Bcd`; casa com um num padrão
+
+@ 0 1 0 1daf711bc61ffcc107cf5090fa375f42
++         Um laço de caminho quente para descodificadores de coleções, sem iterador e sem boxing
+
+@ 0 1 0 0a1e6486d937acd10160b5c6dbea8b1a
++         Duas análises do mesmo texto são instâncias de array diferentes; isto compara-as pelo
+
+@ 0 2 0 13701910e6832d1c1d382cf2a5a3da66
++         verificados `array`, `string`, `long`, …, que registam um `Yaml.Error`.
++     entry .arrayElement   o item num índice de um nó de sequência, sem verificação
+
+@ 0 1 0 01ba5c795e9b2a7f18a4ae21048914c2
++     entry .objectKey   a chave num índice de par de um nó de mapeamento, como uma `String`, sem verificação
+
+@ 0 2 0 0d94fb1313035dd902e124ccd96a9bad
++     entry .objectValue   o valor num índice de par de um nó de mapeamento, sem verificação
++     entry .objectIndexOf   o índice de par de uma chave string num mapeamento, ou `-1`
+
+@ 0 2 0 184388a896caffdf0b0440ac6458a903
++     entry .array   os itens de um nó de sequência, ou um `Yaml.Error` registado e um array vazio
++         Precisa de uma `Tactic[Yaml.Error]`: um nó que não é uma sequência regista
+
+@ 0 3 0 0d351cf4e49cd8440cbca870b8952d8c
++     entry .double   o nó como um `Double`, a partir de um decimal, inteiro ou `Bcd`; senão, um `Yaml.Error` registado
++     entry .long   o nó como um `Long`, a partir de um inteiro, decimal ou `Bcd`; senão, um `Yaml.Error` registado
++     entry .bcd   o nó como um `Bcd`, com precisão completa, a partir de qualquer número; senão, um `Yaml.Error` registado
+
+@ 0 2 0 14beaac0bce37c801ec06f5b1335f6ac
++     entry .string   o nó como `Text`, a partir de um escalar string; senão, um `Yaml.Error` registado
++     entry .boolean   o nó como um `Boolean`; senão, um `Yaml.Error` registado
+
+@ 0 2 0 110f61f1938a66b304bf796b687e4448
++           O `Format.Position` de uma análise de YAML, carregado por cada `Parse.Error` e
++           devolvido por `locate`. `line` e `column` começam em 1, como um editor os mostra;
+
+@ 0 1 0 130f421b2b7817b21abfb5570fe6f70a
++           em falta entre documentos, conteúdo depois de `...`, uma diretiva fora do lugar ou
+
+@ 0 1 0 117192f619d039f90a3ed9187ff75e80
++           prefixo), as propriedades dos nós (duas âncoras ou duas tags num nó, uma âncora num
+
+@ 0 1 0 148b3675c5d6d61d074797ae29a03eb2
++           linhas, um valor encadeado numa linha, uma continuação com indentação insuficiente),
+
+@ 0 2 0 1c840ac39cf4d3760ae29a9f13d81965
++           aspa de fecho, um marcador de documento dentro de um escalar de várias linhas), as
++           coleções de fluxo (`[` ou `{` não terminado, uma entrada vazia, `,` ou o fecho
+
+@ 0 1 0 0350abc43773fb8204092cd55cedc4c9
++   entry .Error   lançado quando um documento não pode ser descodificado como o tipo pedido
+
+@ 0 1 0 1ea552f67abd73d20e3bcbe8154559de
++         `Yaml#as`, `Yaml#apply`, pelas atualizações e por cada `Decodable in Yaml` quando um nó
+
+@ 0 2 0 19052e7cd5b0b26115c1893904e7e55d
++         present_. Os descodificadores primitivos registam o erro e continuam com uma sentinela,
++         de modo que, sob uma estratégia acumulativa, um registo com três campos inválidos
+
+@ 0 1 0 181304615d294731172010e6a08a4a40
++         o construtor do registo sobre valores sentinela.
+
+@ 0 2 0 1106317c65a23b8b0d9bdf67dacbba79
++     entry .communicable   renderiza o nome de um primitivo numa mensagem
++   entry .Direct   o portador de `derives` para o parser e o printer diretos de um registo
+
+@ 0 1 0 0838dfe89a05dde30290d3497a95e439
++         `Yaml.Printable` de `Config` uma única vez, no seu objeto companheiro, onde eles servem a cada
+
+@ 0 2 0 17962763b52d5f701bdbd655a4d93ed8
++         `Self` não pode aparecer ela mesma numa cláusula `derives`, e é por isso que existe
++         este portador parametrizado; `.declared`, em `Parsable` e em `Printable`, desempacota-o.
+
+@ 0 2 0 10a59534f28101fe0659d5c4bdcbda77
++     entry #parsable   o parser direto do registo
++     entry #printable   o printer direto do registo
+
+@ 0 1 0 1df51822bb372aaa15c361cc49b3bb60
++         `Parsable.derived[T]` vinculado como given, de `import codecs.direct` (cada produto,
+
+@ 0 3 0 160724bb75f9cf7b0232a06fea1d614f
++         um `Yaml.Field`, de modo que o parser de um registo também serve como parser de campo
++         dentro de outro registo. Um parser direto dá os mesmos resultados e os mesmos erros
++         focados que o caminho da árvore, e respeita `@name`, os valores predefinidos e as políticas de
+
+@ 0 1 0 0318cf80e50315df07723febddc49a92
++     entry .fromDecodable   um `Parsable` que descodifica o nó como um `Yaml` por meio de um `Decodable in Yaml`
+
+@ 0 1 0 18ba091f8552f8491e6bdf0004572291
++         direta, mas que precisa de satisfazer `codecs.strict`.
+
+@ 0 1 0 130bc946671709000ad6931c6ba9f103
++         O supertipo de `Yaml.Parsable` que sempre resolve: cada tipo tem um `Yaml.Field` — os
+
+@ 0 1 0 188de6d8cf5d049d1928f817d45030d5
++         tipado como capability num parâmetro de função.
+
+@ 0 1 0 1032291a51b5b0fd12ae326cf84ff0b8
++     entry .lookup   o valor sob uma chave string num nó de mapeamento, ou `null`
+
+@ 0 1 0 032f11db96758fea0becc7225577b03d
++         busca do descodificador de árvore.
+
+@ 0 2 0 07598cfc1412160a1892449f121faffe
++         Como o `Yaml.optional` do descodificador de árvore: ausente e `null` são lidos como
++         `Unset`, a menos que `strictYamlAbsence` ou `strictYamlNulls` esteja em âmbito, e um
+
+@ 0 3 0 101a3068336c380416c5a70f2004fe25
++         precisam de construção e o mesmo parser serve a cada leitura. Os seus métodos de
++         escalares registam uma falha de tipo errado ou de ausência por meio da tática e
++         continuam com uma sentinela, como fazem os descodificadores de árvore, de modo que os
+
+@ 0 9 0 18dbea7828a8fae20e61bedd3e31973c
++         `Parsable` escrito à mão recebe-o.
++     entry #int   um nó inteiro ou decimal como um `Int`, ou uma falha registada e `0`
++     entry #long   um nó inteiro ou decimal como um `Long`, ou uma falha registada e `0`
++     entry #double   um nó decimal ou inteiro como um `Double`, ou uma falha registada e `0.0`
++     entry #float   um nó decimal ou inteiro como um `Float`, ou uma falha registada e `0.0f`
++     entry #boolean   um nó booleano, ou uma falha registada e `false`
++     entry #string   um nó string como uma `String`, ou uma falha registada e `""`
++     entry #unit   verifica se o nó é `null`, registando uma falha caso contrário
++     entry #shape   regista um nó com o formato errado — um escalar onde se esperava uma sequência ou um mapeamento — e continua
+
+@ 0 1 0 03c7a3417310c4d70f0aa7b6033dda4e
++     entry .fromEncodable   um `Printable` que codifica o valor numa árvore e escreve-a no lugar
+
+@ 0 1 0 08e34a9a849047e814abe7ec0791b684
++         O supertipo de `Yaml.Printable` que sempre resolve: cada tipo tem um `Yaml.Writable` —
+
+@ 0 1 0 01ab20daaeb4cbbb0da6f78471bc4055
++         (`.encodable`). Um `Writable` escreve num `Yaml.Out` como o valor esperado depois de
+
+@ 0 1 0 1784e0d2f0ee670e10d031fd4e796a4e
++     entry #write   escreve o valor num `Yaml.Out`, como o valor esperado depois de um marcador ou como o documento
+
+@ 0 2 0 1eb01afd0863dbef187de64b20b3fc7b
++         bloco de cada vez. Apenas `Printable.print` e `Printable.emit` criam um; um `Writable`
++         escrito à mão recebe-o.
+
+@ 0 1 0 0dbf46d6a598130e1216ab44a2a78731
++     entry #open   abre uma coleção não vazia nas linhas abaixo do seu marcador, devolvendo o que `#close` restaura
+
+@ 0 1 0 03d9958cca8df0a91216bb8a20a4d502
++     entry #close   restaura a indentação que `#open` devolveu
+
+@ 0 1 0 194f9d14b026194f0353f09245b43dfd
++         Inline, em `Yaml.Field1`, de modo que um registo aninhado dentro de um parser direto é
+
+@ 0 1 0 027c3347993811d41202835f6269da22
++         direto próprio — uma enumeração, ou um tipo com um descodificador escrito à mão — ainda é
+
+@ 0 1 0 0a77e1e905ceed740baa2405c618949c
++     entry #generated   `import codecs.direct`: um parser derivado para cada produto, no local de uso
+
+@ 0 1 0 1d6a27b2e039ebfc066a92e50c90edfc
++     entry #generated   `import codecs.direct`: um printer derivado para cada produto, no local de uso
+
+@ 0 3 0 08d2ac79dd3942f90f92e1745b63c7e1
++       analisado por inteiro (os aliases de YAML podem referir-se a qualquer nó anterior, então
++       nenhum registo pode ser lido antes de o documento estar em mãos), mas os campos do
++       registo são então lidos diretamente dos nós da árvore, sem construir um `Yaml` em volta
+
+@ 0 1 0 126e95ca772afe2316d60f3d5ca708ce
++       fallback `decodable` e `encodable` para cada tipo, `optional`, `optionalEncodable`,
+
+@ 0 1 0 1b827216a5c46ebf0a7b60f9745a8dc0
++   entry #decodable   o `Decodable in Yaml` de qualquer tipo, a partir do seu descodificador de texto ou por derivação
+
+@ 0 2 0 06b91ebf2d7cbe5a175b82cda1df96e7
++       cada tipo um descodificador: um tipo com um `Decodable in Text` é lido de um escalar
++       string de YAML (de modo que uma enumeração com descodificador de texto é lida pelo seu
+
+@ 0 3 0 0cf0f467c1d5e6331f3f68e0afdc585e
++       campo a campo, tomando o valor predefinido de um campo para uma chave que falte no mapeamento
++       e lançando `Yaml.Error(Absent)` para um sem valor predefinido; um tipo soma lê a sua variante
++       do campo discriminador nomeado pelo `Discriminable in Yaml` no âmbito
+
+@ 0 3 0 18256d2aa7f3c4541d884142e441f437
++       uma case class torna-se um mapeamento na ordem dos campos, omitindo um campo cuja codificação
++       é ausente (um `Unset` ou `None`), e um tipo soma torna-se o mapeamento da sua variante com o
++       campo discriminador acrescentado pelo `Discriminable in Yaml` no âmbito. As renomeações
+
+@ 0 1 0 0a8e93221340a1d80e2a80e95a4998b6
++       `Unset` por omissão, e um valor do tipo errado é uma falha, a menos que
+
+@ 0 1 0 1ee5a2ffae99e3000ece584690ef0d3d
++       constrói a árvore e o `Yaml.Formatting` no âmbito renderiza-a, dando exatamente o texto
+
+@ 0 1 0 042f9559df994efb03cf1e61cbcbc56c
++   entry #aggregableIn   `text.read[Person in Yaml]`: analisa e descodifica num só passo, pela árvore
+
+@ 0 1 0 1d56ab62818e3a5d0cf1257e71c1de8b
++       texto (ou stream) é analisado para um `Yaml` e descodificado com `as`, então precisa de uma
+
+@ 0 2 0 0ada966a4af7884413b2496fcb46c6ff
++         `Reflection`. `conjunction` deriva o descodificador de um produto — cada campo lido no
++         seu próprio foco, um campo que falta tomando o seu valor predefinido ou registando
+
+@ 0 1 0 1a6bb22daf31f05511e07a574534ca0c
++         âmbito, com o `Variant.Error` de um discriminador desconhecido ou ausente reunido num
+
+@ 0 2 0 0f6c81be1fd9eab6113ed1b7f4a1a28d
++     entry .conjunction   o descodificador de um produto, a partir de um mapeamento, campo a campo
++     entry .disjunction   o descodificador de uma soma, pelo campo discriminador
+
+@ 0 1 0 082e8742f482b49406c6078dbecd8939
++       `yp"…"` (verificado enquanto o código compila), descodificado de texto com `as[YamlPath]`
+
+@ 0 1 0 02e1f6de7399ca0b02cb0e5fd43f20a2
++       Um caminho é o que um `Yaml.Focus` carrega, de modo que um erro de descodificação
+
+@ 0 1 0 04ad99afa052ddf60c2c454a49541983
++       Descodificar texto lança `YamlPath.Error` quando ele não começa com `#`, quando o
+
+@ 0 1 0 1bc4a61666c05f880f5135d0387ece95
++   entry .navigable   um `Ordinal` como segmento de caminho: o seu índice, a partir de zero, como texto
+
+@ 0 1 0 1b653db5cfbd8e2c0389bb4155ce1e0a
++       descartados. O caminho também tem um given anónimo `Encodable in Text` no objeto
+
+@ 0 1 0 0196ecfea6df20b11afa08990359cbbf
++   entry .unsafeParse   descodifica um caminho já provado válido, sem tática
+
+@ 0 1 0 054f90514e21190a09e99da32d0997ae
++         `.decodable` e relatado, no carácter exato, pelo interpolador `yp"…"` enquanto o
+
+@ 0 1 0 0ea5793debec147f12ad5323ca02f364
++     entry #offset   o índice do carácter da falha dentro do texto
+
+@ 0 1 0 17257913cdd259af005a1fdf9bcde180
++     entry .communicable   renderiza um motivo como a sua mensagem
+
+@ 0 3 0 16425d35eee3e1790d018507f1126081
++     `yp"#/servers/0/port"` é o `YamlPath` desse texto, descodificado enquanto o código compila
++     pelo próprio descodificador de `YamlPath`, de modo que um caminho malformado é um erro de
++     compilação que aponta para o carácter culpado: `yp"/servers"` é rejeitado no `/` (_a YAML
+
+@ 0 1 0 01c525e33e0986c91d3d4ad75e802c9d
++       `Yaml.Formatting` no âmbito, e `import soundness.*` não traz nenhum, então a escolha é
+
+@ 0 1 0 080e232f4cc1433a0b73968ccd4811be
++       mudar nenhum local de chamada. No módulo guarda-chuva `soundness`, o pacote mescla-se com
+
+@ 0 1 0 12c74ad26a367f5c1caf23c76dd55521
++       O `Yaml.Formatting` predefinido e único. A sua saída é escolhida para ser analisada de volta na
+
+@ 0 1 0 061506810c00d39b19123e00c94fe1cd
++       nome; as predefinições (do distillate) são ausência tolerante, nulls tolerantes e falhas
+
+@ 0 1 0 1ebf8864b086fb0e077329b94b4ed63c
++       `Yaml.Field.optional` e `Yaml.Field.option`. No módulo guarda-chuva, o pacote mescla-se
+
+@ 0 7 0 023170209228d9cf034912fe520d5479
++   entry .lenientYamlAbsence   uma chave ausente é lida como `Unset` ou `None`: a predefinição
++   entry .strictYamlNulls   um `null` é entregue ao descodificador interno, que falha para tudo menos `Unit`
++   entry .lenientYamlNulls   um `null` é lido como `Unset` ou `None`: a predefinição
++   entry .strictYamlFaults   um valor que o descodificador interno rejeita é um erro: a predefinição
++   entry .lenientYamlFaults   um valor que o descodificador interno rejeita é lido como `Unset` ou `None`
++       A descodificação interna é executada sob `tactic.tolerate`, então, sob uma estratégia
++       acumulativa, a falha também não é registada.
+
+@ 0 2 0 049c6f4c2d1184ef0342b7ea61d676c8
++       Codificar ou descodificar uma enumeração ou uma hierarquia selada exige um `Discriminable
++       in Yaml` no âmbito, que `import soundness.*` não traz; importe um destes por nome, ou
+
+@ 0 1 0 03a61851920c3ade0bcad710d49b72d0
++       variante; na descodificação, o campo é lido e depois removido antes de o descodificador da
+
+@ 0 1 0 195974a8b4c47c71128e1d79800b8352
++       `dynamicYaml` para concedê-lo a um âmbito, ou envolva um bloco em `dynamically[Yaml]:`
+
+@ 0 1 0 09a208c4f2e23d3404adb8d5f3d29744
++   entry .dynamicYaml   `Yaml is Dynamical`: acesso dinâmico a membros de documentos, no âmbito para o qual é importado
+
+@ 0 1 0 0cb0219306d5de9a0c839b0ccb6c1381
++       âmbito.
+
+@ 0 1 0 1aee214bd8bd27f31cb6af09e22efc59
++       conversão vale no âmbito do import.
+
+@ 0 1 0 1c04fb314ed417ca067577245c270660
++ entry .postables   um documento como corpo de pedido HTTP, para o conjunto de fontes `ypsiloid.http`
+
+@ 0 1 0 1b9de299899833e41ef2f94dd31321ac
++       Importado por nome, como cada escolha de `Postable` do telekinesis:
+
+@ 0 2 0 1b7290ef606c1961008a6465c22ad352
++   entry .yamlPostable   `Yaml is Postable` com o tipo de média `application/yaml; charset=UTF-8`
++       O corpo é o texto renderizado (`show`) na `Codepage` do âmbito, então são necessários
+
+@ 0 1 0 188b72500483f1bc01bbe97226871803
++       resposta é o texto renderizado como corpo de tamanho fixo, com o tipo de média
+
+@ 0 2 0 0787c6711e4edd7415d198a642bbcf41
++   entry .yamlServable   `Yaml is Servable` com o tipo de média `application/yaml; charset=UTF-8`
++       Precisa de uma `Codepage` e de um `Yaml.Formatting` no âmbito.
+
+@ 0 2 0 18fb5d82be2a72b41a51b0234b1129dc
++       que um corpo do tipo de média `application/yaml` é construído como `Yaml`, de modo que um
++       corpo de pedido ou de resposta desse tipo é analisado ao chegar. Não está disponível
+
+@ 0 1 0 0f93e494929b93780b35d619518c1a47
++   entry .yamlPath   a macro por trás de `yp"…"`: descodifica o literal durante a compilação e relata o carácter da falha

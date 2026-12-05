@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 08ac3bed250062e3029f32f73fb9f4d9
++ Um tratador de `recover`, `mitigate` ou `accrue` recebe todos os erros de cada tipo que
++ os seus casos nomeiam. Um caso pode casar só com alguns valores de um tipo, ao nomear um
++ literal ou um identificador estável no seu padrão, mas então outro caso precisa de casar
++ com o resto. Esta paragem é disparada quando nenhum o faz.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 18b823aa65f9044b11b66d286520a468
++ Behaviour on the browser's side is written as *typed* JavaScript. DOM expressions are checked
+
+@ 0 1 0 1824609858eaba741ef84a65c1e817ea
++ strings, and injected behaviour is JavaScript in string literals, unchecked until the browser
+
+@ 0 1 0 0a5f41c9adb38adb135881643c02995b
++ Behaviour attached to a page, such as an `onclick` or an `onchange`, is written as a typed DOM

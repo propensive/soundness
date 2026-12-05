@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1fc46827e2aac69a03badbc9258daa35
++       type argument is recognized by spanning the whole function tree it was wrapped around,
+
+@ 0 1 0 0c03dd31b036772e1ba004ef2dcb7b86
++         wildcard mechanism, letting a curated tree generalize without enumerating every

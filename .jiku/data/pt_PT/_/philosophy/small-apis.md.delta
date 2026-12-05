@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 2 0 06f1dbcbb3094a501f6c389b38351c38
++ O Soundness mantém as suas APIs pequenas dando a uma operação um único nome. Um único método
++ polimórfico — `read`, `as`, `show` — atende a qualquer tipo que o suporta, em vez de uma família de
+
+@ 0 1 0 03031411379df89b049db290c9900f01
++ O mesmo vale em toda a parte. Cada verbo é um único método, cujo significado para um dado tipo vem
+
+@ 0 1 0 09298168671eeccc1b519634dbd6f2fb
++ row  `as`  descodifica  `Decodable`
+
+@ 0 1 0 197768db5b4439830e41ce9d746a049c
++ row  `in`  codifica num formato  `Encodable`
+
+@ 0 1 0 0e15bfc59af872d417aa9eb2c74927ad
++ row  `serialize`  renderiza bytes numa codificação em base  `Serializable`
+
+@ 0 1 0 0904df764b59cdbe025d837f742056c5
++ Assim, descodificar, codificar, calcular hashes e serializar leem-se da mesma forma, qualquer que
+
+@ 0 1 0 0322d69ce1c24eb90c21eeb1e0ada6c6
++ `read[Json]` diz tanto quanto `readJson` com o mesmo número de caracteres, e compõe-se:
+
+@ 0 1 0 03bb067eb69538791ba0dfe6bfdc6bf0
++ Duas forças empurram no sentido oposto, e ambas são legítimas no seu lugar.
+
+@ 0 1 0 0f6d4133c41d4f3303afa737f9ff1d15
++ [XML](../en/modules/xml.md), porque ler produz o conteúdo e carregar produz o documento com o seu
+
+@ 0 2 0 1b706a108c64c8af0291ac433e6f75cd
++ domínio nomeia. Insistir no verbo geral em toda a parte torna uma API uniforme e ilegível, o que
++ troca um tipo de custo de aprendizagem por outro.
+
+@ 0 1 0 1e1ca83fd979ba27183528e5fefb8253
++ `source.read[Person in Json]` falha porque falta uma instância, a reclamação predefinida do compilador
+
+@ 0 1 0 1e38eabdec19680a0e21300ed2172014
++ implícito puro num diagnóstico que nomeia o import que o satisfaria. A troca — um modo de falha
+
+@ 0 1 0 0511d8d1678182c214ac89bd87bb2251
++ analogia é o verdadeiro prémio, e [componibilidade](composability.md) para o que a uniformidade

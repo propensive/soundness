@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0aca6ab82e781d8d19d70fbf07f558f3
++ # Um método envia todo o tipo de mensagem
+
+@ 0 1 0 044fc04d50359ca606b6af54461b224c
++ [Compor](../../soundness/modules/email.md#composing) traz a tabela de tipos de conteúdo, e [APIs

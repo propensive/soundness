@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1e250cf78a7e18bd1760f7a6d1066a4a
++ O sistema operativo recusou-se a vincular o listener — em geral porque a porta já está em uso,
+
+@ 0 1 0 016278ca1cc3afed195f1dc932a21712
++ iniciar. O erro chamava-se `ServerError` até que os dois fossem distinguidos.
+
+@ 0 1 0 0d2f9b3cbcf7e2440705d7bd3c2a6cb1
++ Escolha outra porta, liberte a que está em conflito, ou execute com privilégios suficientes.

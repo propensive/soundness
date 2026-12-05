@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 1 0 1a9c3cc94d781ccf0df2e2fcc02e68e4
++ Este é o erro de *descodificação*: o documento foi analisado, mas um valor não
+
+@ 0 3 0 1e92232975ad2de40a86e54361b6f3a6
++ Estes erros são lançados *e a execução continua*: um registo com vários campos
++ maus acumula um erro por campo em vez de parar no primeiro. O motivo diz o que
++ correu mal; o `Foci[Xml.Focus]` do ambiente diz onde.
+
+@ 0 1 0 0657e42bc5a4519a04cccf2c308fd753
++ row  `↯/s.128.1.1`  `Malformed`  O elemento tinha texto, mas ele não representava um valor do tipo esperado.  `[↯/s.128.1.1] the XML could not be read because the text abc is not a valid Int`  Corrija o conteúdo, ou leia o campo num tipo que o admita.
+
+@ 0 1 0 0073404e9a82906a19899e02d3e280d2
++   cell  Um registo aninhado obrigatório não tinha elemento, e não havia nenhum `Default` no âmbito.
+
+@ 0 1 0 11703bc3fb0d1f310820f649801a1274
++   cell  Um tipo soma obrigatório não tinha elemento, e não havia nenhum `Default` no âmbito.
+
+@ 0 1 0 0c0aa36f49f6845314be4ecca7cd2339
++ row  `↯/s.128.1.6`  `UnknownVariant`  O atributo discriminante não nomeava nenhuma variante da soma a ser lida.  `[↯/s.128.1.6] the XML could not be read because circle does not name a variant of Shape`  Use um dos nomes de variante da soma, ou renomeie o rótulo da variante.
+
+@ 0 1 0 1dac44366c864a671e62d231245c8bb3
++   cell  Um elemento não carregava texto, lido por meio de um codec de texto genérico que não nomeia o seu tipo alvo.
+
+@ 0 1 0 1ac9b7a4fac73f171dec6a05b8879235
++   cell  Um elemento ou atributo não estava presente, lido por meio de um codec que não nomeia o seu tipo alvo.

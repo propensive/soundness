@@ -48,7 +48,7 @@ detail
     - `urticose.url` — `Url` with `HttpUrl`, `Scheme`, `Authority`, `Origin`, the `Www` plane on
       which a URL's path lives, and the `url"…"`, `host"…"` and `email"…"` interpolators.
     - `urticose.ansi` — the `teletypeables.urlTeletype` given, which renders a URL underlined
-      and coloured in a terminal, with `UrlPalette` for its colour; kept apart so that parsing
+      and colored in a terminal, with `UrlPalette` for its color; kept apart so that parsing
       URLs does not draw in the ANSI stack.
     - `urticose.dns` — `Dns`: the RFC 1035 vocabulary of names, questions, records and
       messages, their wire codec, `Dns.resolve` through the platform resolver, the `dns"…"`
@@ -1008,9 +1008,9 @@ entry .Www   the plane of URL paths: `/`-separated, percent-encoded, rooted at `
   entry .filesystem   the web as a `Filesystem`: `/`-separated, with `.` and `..`, percent-encoded
       Not a unique-root filesystem: a path on the web may be relative.
 
-entry .UrlPalette   the colours a styled URL needs: a `Palette` in sRGB with a `link` colour
+entry .UrlPalette   the colors a styled URL needs: a `Palette` in sRGB with a `link` color
     A refinement of `escapade`'s `Palette`, `Palette { type Form = Srgb; def link: Color in
-    Srgb }`, which `teletypeables.urlTeletype` takes contextually to colour a URL. Declared
+    Srgb }`, which `teletypeables.urlTeletype` takes contextually to color a URL. Declared
     in `urticose.ansi`.
 
     ```scala
@@ -1038,8 +1038,8 @@ entry .teletypeables   terminal rendering for URLs, a given to import by name
       Without the import a URL still renders in an `e"…"` string, through escapade's fallback
       for any `Showable` type, but unstyled: a lost import degrades silently rather than
       failing to compile. Declared in `urticose.ansi`.
-  entry .urlTeletype   renders a `Url` underlined, in the palette's `link` colour
-      Needs a `UrlPalette` given in scope for the colour. The plain text of the rendering is
+  entry .urlTeletype   renders a `Url` underlined, in the palette's `link` color
+      Needs a `UrlPalette` given in scope for the color. The plain text of the rendering is
       the URL's shown form.
 
 entry .Dns   the DNS vocabulary of RFC 1035: names, record types, questions, records, messages and their wire form
@@ -1130,7 +1130,7 @@ entry .Dns   the DNS vocabulary of RFC 1035: names, record types, questions, rec
   entry .Type   a record type by number, with the well-known ones as values
     detail
         `Dns.Type(number)` wraps any number; `A`, `Ns`, `Cname`, `Soa`, `Ptr`, `Mx`, `Txt`,
-        `Aaaa`, `Srv`, `Opt`, `Nsec` and `Any` are the recognised ones. A type shows as its
+        `Aaaa`, `Srv`, `Opt`, `Nsec` and `Any` are the recognized ones. A type shows as its
         mnemonic, or as `TYPE99` (RFC 3597) for an unknown number.
     entry .A   type 1: an IPv4 address
     entry .Ns   type 2: a nameserver
@@ -1189,7 +1189,7 @@ entry .Dns   the DNS vocabulary of RFC 1035: names, record types, questions, rec
     entry #rtype   the record type asked for
     entry #netClass   the class, `Internet` unless set otherwise
     entry #unicast   whether a unicast response is accepted (mDNS)
-  entry .Rdata   the typed data of a record: one case per recognised type, or `Unknown`
+  entry .Rdata   the typed data of a record: one case per recognized type, or `Unknown`
     detail
         A sealed family over urticose's own addresses and names. `Srv`'s port is a bare
         number, because the transport is a convention of the owner name (`_tcp`/`_udp`)

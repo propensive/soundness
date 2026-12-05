@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 1 0 1f58dbb40e35e6c51205b47b44bad17e
++       synthesised thunk or be captured by every lambda raising through it. `throwSafely` is
+
+@ 0 1 0 1bb5ca5fd9d61e091a2d36695b880a7f
++       says what status to exit with. Suits failures during initialisation, where there is no
+
+@ 0 1 0 046de4cc4db5ff021c748d008b067052
++     A `val` initialised by a `raises` call gets the result type, not the context function
+
+@ 0 1 0 1fbbea44cbae53b40998eaadf25e58c7
++     and the result of the enclosing scope is eventually discarded in favour of the
+
+@ 0 1 0 05c8f1766a9b991b12cb705da8f806bd
++     passed twice under separation checking. A named alias because a parenthesised capturing
+
+@ 0 1 0 017bcaa9e86d76141173e555f6d9f571
++       point, and a tracked ambient tactic could satisfy neither a derivation's synthesised
+
+@ 0 1 0 151e31804fe5b11b144cd6ce8961d406
++       break out of the block with `Unset`, and the error is never materialised, so it is built
+
+@ 0 1 0 167665fcafa3cc1501b8b9786ffd0964
++ entry .HaltTactic   a tactic for macros: an error halts the compilation with its labelled message
+
+@ 0 1 0 0e80d71120a2405b1110275d052312e6
++       failures during initialisation, where there is no meaningful way to continue.

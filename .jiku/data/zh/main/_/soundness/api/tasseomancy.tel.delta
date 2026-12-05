@@ -1,0 +1,316 @@
+jiku 2 language
+
+@ 0 16 0 13e22056b4a2d0e1198d61f81d27ab8b
++     - 形状由类型表达。
++       `Series[x, y]` 是一组具名的点序列；它的横轴类型决定坐标轴：`Text`、枚举或 `Chart.Category` 是 `Categorical`，数字、`Duration`、`Instant` 或任何 `Quantity` 是 `Continuous`。
++       `Samples[y]` 是原始测量值，`Chart.Estimate` 是带有区间的值，`Noted` 是带有注释的值，而由 `Weighted`、`Progressive` 节点组成的 `Dag` 是依赖图。
++     - 种类是一个值——`Bars()`、`StackedBars()`、`Lines()`、`Scatter()`、`Pie()`、`Histogram()`、`Boxes()` 或 `Annulus()`——而 `data.chart(kind)` 只有在某个 `Plottable` 实例表明该种类能够绘制数据的形状时才能编译：由三个序列组成的饼图，或穿过类别标注的折线，都是编译错误。
++     - 适配——每条坐标轴的范围、变换和分度——由按坐标轴值类型选取的 `Calibration` 决定，可以被作用域内的 given、从 `calibrations` 导入的 given 或传给种类的参数覆盖。
++       结果是 `Scale` 或 `Bands`：普通的数据，正因如此，图表才能判断新数据是否仍然适合它的坐标轴。
++     - 样式是一个 `Chart.Style` 值——默认为 `Chart.Standard`——它为所绘制的每个组件提供一个方法，有一个按角色命名颜色的 `ChartPalette`，还有一个为布局测量文本的 `FontMetric`。
+
+@ 0 15 0 0b4d606da576c8551e93c8470c9d5c62
++         标注的锚点 `#point`，以及把文本放在锚点正确一侧的 `Lettering.Anchor` 和 `Lettering.Baseline`。
++         `Chart.Cartesian#tickLabel`、`#pointLabel` 和 `Pie.Style#wedgeLabel` 会接收一个锚定：位置由 cartouche 选择，因为为了避免碰撞，标注可能已被移到其点的另一侧，或者用引线移离其点；样式在 `at.point` 处以 `at.anchor` 和 `at.baseline` 绘制文本，并对该点应用它自己的任何变换。
++     entry .of   已放置的 cartouche `Caption.Position` 对应的锚定
++         位于点东侧的文本从该点开始，并在垂直方向上以它为中心；位于西侧的文本在该点结束；位于北侧的文本坐落在点上（字母基线），位于南侧的文本从点上悬挂下来；对角方向的附着结合两者，而 `Center` 在两个方向上都居中。
++     entry #point   锚点，以绘图的坐标表示
++     entry #anchor   `text-anchor`：该点是文本的开头、中间还是结尾
++     entry #baseline   `dominant-baseline`：字形的哪条线位于该点上
++   entry .Style   所有图表种类共有的部分：画布、字体、图例，以及常见组件的绘制方式
+
+@ 0 31 0 1eb75621d0b7e1eb0853c30537c1bf8b
++     entry .standard   无需导入的默认样式：`Chart.Standard()`
++         一个伴生对象中的 given，因此词法作用域中的任何 `Chart.Standard`（或其他样式）given 都优先于它。
++     entry #width   绘图的宽度，以像素计
++     entry #height   绘图的高度，以像素计
++     entry #inset   绘图边缘与所绘制的任何内容之间的边距，以像素计
++     entry #font   每段文本所用的字体，一个 `Font in Web`
++     entry #fontSize   字号，以像素计，组件之间的间距由它导出
++     entry #legend   图例的位置，一个 `Chart.Legend`
++     entry #gap   组件之间的间距单位：字号的十分之四
++     entry #fontStyle   一段某种颜色的文本的 CSS：`font-size` 和 `fill`
++         字样本身不在这里；它是文字的 `font`。
++         覆盖方法可以添加属性，例如字间距或字重。
++     entry #lettering   在某个点放置一段文本：每个标注、标题和图例条目都经由这里
++         在该位置用锚点、基线、该颜色的 `#fontStyle`、样式的 `#font` 以及任何变换构造一个 savagery `Lettering`。
++         覆盖它会一次性改变图表所有文本的样式；更具体的钩子（`tickLabel`、`legendLabel`……）会调用它。
++     entry #backdrop   位于一切之后的图形：一个使用调色板背景色的矩形
++         最先绘制，作为 `backdrop` 部分，使深色调色板的文字不会被放在页面的白色上。
++         覆盖它并返回 `Nil` 即可得到透明的图表。
++     entry #legendLineHeight   一个图例条目的高度：字号的 1.6 倍
++     entry #swatchSize   图例色样的边长：字号
++     entry #swatch   图例条目名称旁边的颜色样本：默认为填充的正方形
++         接收色样的左上角、序列的颜色及其索引，因此样式可以为一个序列绘制线条样本，为另一个绘制方块。
++     entry #legendLabel   图例条目的名称，放在其色样的右侧
++     entry #leader   从一个不得不离开其点的标注连回该点的线
++         默认是一条一像素描边的折线。
++         当某个点的每一侧都被占用时，该点的注释或饼图扇区的百分比会用引线移开；覆盖它可以设置这条线的样式或将其隐藏。
++   entry .Cartesian   所有带横轴和纵轴的图表共有的部分：坐标轴、网格、标题、标记点
+
+@ 0 41 0 00ffe8847baa828707377af59d3ff735
++     entry #pitch   一个分度沿坐标轴所需的空间，以像素计：它决定坐标轴得到多少个刻度
++         长度为 `L` 的坐标轴得到 `L / pitch` 个分度的预算；标尺在这一预算内选择整齐的步长，而标注仍会重叠的横轴会得到更少的分度。
++     entry #tickLength   刻度超出坐标轴线的长度，以像素计
++     entry #grid   是否在主分度处绘制网格线
++     entry #abscissaTitle   横轴的标题，或 `Unset` 表示使用其类型提供的标题
++         数量坐标轴由类型以其量纲和单位作为标题，`distance / m`；在这里给出的标题替换名称但保留单位：`tide height / m`。
++     entry #ordinateTitle   纵轴的标题，或 `Unset` 表示使用其类型提供的标题
++     entry #strokeWidth   序列线条和箱线图中位线的宽度，以像素计
++     entry #markerRadius   点的标记的半径，以像素计
++     entry #axisLine   坐标轴的线，从一端到另一端
++     entry #arrowhead   坐标轴远端的标记；默认不绘制任何东西
++     entry #axisBreak   范围不包含零的线性坐标轴在原点一端的标记；默认不绘制任何东西
++         只对起点大于零或终点小于零的线性比例尺调用，在这种地方读者可能会误以为坐标轴从零开始。
++     entry #gridLine   主分度处横跨绘图区的网格线，前提是设置了 `#grid`
++     entry #tick   分度处的刻度线：从横轴向下，从纵轴向左
++         对于没有标注的次分度，例如对数坐标轴上的 `2`–`9` 倍数，`major` 为 false。
++     entry #tickLabel   分度的标注，位于排列所选择的锚定处
++         放在其刻度之外 `tickLength + gap` 处：横轴的在下方，纵轴的在旁边。
++         会与相邻标注重叠的标注会被隐藏，而不是绘制出来。
++         旋转或移动标注的覆盖方法也必须覆盖 `#labelRoom`，使布局预留正确的空间。
++     entry #labelRoom   坐标轴的刻度和标注在其线之外所占的空间，布局会预留这部分空间
++         对横轴而言，是刻度、间隙和一行文本；对纵轴而言，是刻度、间隙，以及按作用域中的 `FontMetric` 测量的最宽标注。
++     entry #titleRoom   坐标轴标题所占的空间：字号的 1.6 倍
++     entry #axisTitle   坐标轴的标题：位于横轴中部下方，或竖直地位于纵轴旁边
++         纵轴的标题放在绘图的左边缘，绕其锚点逆时针旋转九十度。
++     entry #marker   点处的标记：半径为 `#markerRadius` 的实心圆
++         接收序列索引，因此标记可以因序列而异。
++     entry #errorBar   从值的下界到上界的误差线，两端带横帽
++         为 `Estimate` 绘制：在 `top` 和 `bottom` 之间画一条竖线，并在两端各画一条半宽为 `cap` 的水平横帽，使用调色板的坐标轴颜色。
++     entry #pointLabel   `Noted` 值所带的注释，放在其标记旁边
++         默认放在右侧，或者放在排列所找到的、不与其他标注、标记和线条冲突的那一侧，位于给定的 `Chart.Anchoring` 处。
++   entry .Standard   所有图表种类的默认样式，一个由具名参数组成的 case class
+
+@ 0 10 0 1ea757ae3d2bbe040d999cd014c371e0
++         `Series#categorical` 由数值横轴构造出的东西，或者手动包装的任何东西：`Category(42)` 的标注是 `t"42"`。
++         `Category` 凭其 `#label` 成为 `Categorical`。
++     entry .apply   `Category(value)`：以任何可显示的值为标注的类别
++     entry #label   标注，以文本表示
++   entry .Estimate   带有它被认为所在区间的值，用误差线或带状区域绘制
++       `Estimate(value, lower, upper)`：带有置信区间的均值，或带有四分位数的中位数。
++       它凭其 `value` 成为 `Continuous`，其 `bounds` 为 `(lower, upper)`，因此散点图或柱状图会为每个估计值画一条误差线（`Chart.Cartesian#errorBar`），而折线图会在上下界之间填充一条半透明的带状区域（`Lines.Style#band`）；上下界也计入坐标轴的范围，因此整个区间都在坐标轴上。
+
+@ 0 7 0 1ae1e1406221b5c706ba5aae8c827ddc
++       `Series[x, y]` 是一个名称加上一个由 `(x, y)` 对组成的 `Sequence`。
++       横轴类型决定坐标轴：`Text`、枚举或 `Chart.Category` 是 `Categorical`，适用于 `Bars`、`StackedBars` 和 `Pie`；数字、`Duration`、`Instant` 或 `Quantity` 是 `Continuous`，适用于 `Lines` 和 `Scatter`。
++       纵轴总是 `Continuous`，可以是 `Chart.Estimate`（用误差线或带状区域绘制）或 `Noted` 值（在其标记旁边标注）。
++       多个序列就是它们组成的任何集合——`List`、`Set` 或 `Sequence`——因为各种类的 `traversable` 实例涵盖任何可按序列遍历的东西。
+
+@ 0 28 0 1a4c237d3585df5f11c9cc38340c5cff
++   entry .int   `Int` 凭其值
++   entry .long   `Long` 凭其值
++   entry .double   `Double` 凭其自身
++   entry .float   `Float` 凭其值
++   entry .f64   hypotenuse 的 `F64` 凭其值
++   entry .quantity   任何 `Quantity`，凭其在自身单位下的大小，单位为坐标轴提供名称和标题
++       一个内联 given：单位和数量的量纲在构造图表的地方从类型中读取，因此 `Quantity[Metres[1]]` 的坐标轴标题为 `distance / m`，`Metre/Second` 值的坐标轴标题为 `velocity / m·s¯¹`，单位的写法与 Soundness 中其他各处相同。
++       样式的 `abscissaTitle` 或 `ordinateTitle` 替换名称并保留单位。
++       对于秒，更具体的 `.duration` 优先。
++   entry .QuantityContinuous   `.quantity` 背后的类：针对一种 `Quantity` 类型、带有其记法的 `Continuous`
++       之所以具名而非匿名，是因为否则内联 given 会在每个展开处复制这个类。
++       通常不由用户编写。
++   entry .duration   aviation 的 `Duration`，凭其秒数，位于按时钟步进、标题为 `time` 的坐标轴上
++       它的记法是 `Spacing.Sexagesimal` 和 `Labelling.Interval`：分度落在秒、半分钟、分钟、小时上，并带有自己的单位，`250ms`、`1m30s`。
++   entry .instant   aviation 的 `Instant`，凭其自纪元以来的秒数，标注为一天中的时刻
++       无论其时间线的分辨率如何。
++       记法是六十进制并使用 `Labelling.Clock`，因此分度读作 `01:01:01`，采用 UTC。
++   entry .estimate   `Estimate` 凭其值，以其区间作为上下界
++   entry .noted   `Noted` 值凭其值，以其注释作为标注
++   entry #position   值在坐标轴上的位置，以数字表示
++   entry #bounds   值周围的区间，或 `Unset`
++       绘制为误差线或带状区域，并计入坐标轴的范围。
++   entry #annotation   要放在值的标记旁边的注释，或 `Unset`
++   entry #notation   这种类型的坐标轴如何设置间距、标注、命名和配单位：一个 `Scale.Notation`
++       除非被覆盖，否则使用十进制间距、不带单位的数字，没有名称也没有单位。
+
+@ 0 12 0 1e91be3138666d1404694f750dd2d81f
++         扩展 `Chart.Cartesian`。
++         `StackedBars.Style` 和 `Histogram.Style` 又扩展它，因此对 `bar` 的覆盖适用于全部三个种类。
++     entry #barGap   类别条带中留在其柱子组周围的空白比例
++         在 `Chart.Standard` 中为 `0.25`：柱子组占据条带的四分之三。
++     entry #bar   一根柱子，由其左上角及其宽度和高度给出，使用序列的颜色
++         默认是一个填充的 `Rectangle`。
++         对正值柱子而言，角点是柱子的顶部；对负值柱子而言，角点是零线，因此矩形总是向下延伸。
++   entry .series   一个分类序列可以绘制为柱状图
++       需要 `x is Categorical`、`y is Continuous` 和 `y is Calibration`。
++   entry .traversable   任何可按分类序列遍历的集合都可以绘制为柱状图
++       遍历证据最先解析，因为是它决定了 `x` 和 `y`。
++   entry #ordinate   纵轴的校准，或 `Unset` 表示使用为值类型给出的校准
+
+@ 0 14 0 0a28255497c249961392a9a9a764f05b
++         以参数 `#markers` 和 `#smoothing` 以及三个钩子扩展 `Chart.Cartesian`。
++         序列的颜色和索引会传给每个钩子，因此线条可以因序列而异。
++     entry #markers   是否在每个点处绘制标记
++     entry #smoothing   线条的平滑程度：Kalman 测量噪声与过程噪声之比
++         为零时线条穿过各点；比值越大，对每次测量的信任越低，平滑程度越高。
++         参见 `Kalman.smooth`。
++     entry #line   穿过序列各点的线：以 `strokeWidth` 描边的折线
++     entry #band   序列上下界之间的区域：以 20% 不透明度填充的闭合折线
++         各点沿上界排列，再沿下界返回。
++     entry #lineMarker   点处的标记，前提是设置了 `#markers`：默认为 `marker`
++   entry .series   一个坐标轴连续的序列可以绘制为折线图
++   entry .traversable   任何可按这类序列遍历的集合都可以绘制为折线图
++   entry #abscissa   横轴的校准，或 `Unset` 表示使用为其类型给出的校准
++   entry #ordinate   纵轴的校准，或 `Unset` 表示使用为其类型给出的校准
+
+@ 0 10 0 18f50cd499b27cd503dee585054eb359
++         扩展 `Chart.Cartesian`。
++         须线、端帽和中位线用调色板的坐标轴颜色绘制；箱体用序列的颜色绘制。
++     entry #boxGap   一组样本的条带中留在箱体周围的空白比例：默认为 `0.25`
++     entry #box   四分位数之间的箱体：一个填充的矩形
++     entry #whisker   从四分位数到极值的线
++     entry #whiskerCap   极值处的短横线
++     entry #median   在中位数处横贯箱体的线，以 `strokeWidth` 描边
++   entry .samples   一个样本组可以绘制为箱线图
++   entry .traversable   任何可按样本组遍历的集合都可以绘制为箱线图
++   entry #ordinate   纵轴的校准，或为 `Unset`，表示使用为值类型提供的校准
+
+@ 0 6 0 0ee9f8de6a802d9f102446782328a945
++       一个图表种类，只适用于恰好一个 `Series[x, y]`，其中 `x` 是 `Categorical`，`y` 是 `Continuous`；序列的集合不能绘制为饼图。
++       扇形从顶部开始顺时针排列，每个扇形扫过它在所有非负值总和中所占的份额；当份额至少为样式的 `labelThreshold` 时，其百分比写在扇形内部（如果邻近扇形的标注挡路，则带一条引线移到外侧）。
++       饼图没有坐标轴，也不需要 `Calibration`。
+
+@ 0 4 0 0120e3446ae83ed70cf1fda5829f4799
++       `Chart.Standard(hole = 0.3)` 把中心挖空到半径的十分之三。
++       绘图的部分是 `backdrop`、`wedges` 和 `legend`。
++       饼图没有需要保持不动的坐标轴，因此只要类别相同，修订就保留适配，并且只替换 `wedges`；否则重绘。
+
+@ 0 11 0 0d5f433646e046441850d7d1e7672394
++         扩展 `Chart.Style`（而不是 `Chart.Cartesian`）。
++         `Chart.Standard` 提供 `hole`。
++     entry #hole   从中心挖空的半径比例：`0.0` 表示完整的饼图
++         限制在 `[0, 0.95]` 之内。
++         空心饼图的扇形是按奇偶规则切出的环。
++     entry #labelThreshold   扇形写出其百分比所需的最小整体份额：`0.04`
++     entry #wedge   一个扇形，由其轮廓的路径操作构成，使用序列的颜色
++         一个以 `fill-rule: evenodd` 填充的 `Outline`，因此空心扇形保留其空洞。
++         这些操作按从后到前的顺序列出，与 `Outline` 保存它们的方式一致。
++     entry #wedgeLabel   扇形的百分比，位于排布所选择的锚定处
++         如果不与其他标注冲突，则居中于扇形内；否则带一条引线移到外侧。
++   entry .series   一个分类序列可以绘制为饼图
+
+@ 0 10 0 1a09f38f5e1089a60e438a669e1248fd
++       一个图表种类，适用于节点为 `Weighted` 和 `Progressive` 的 acyclicity `Dag[node]`，并要求作用域中有一个 `Ranking`（acyclicity 伴生对象中的默认值；`import rankings.balancedRanking` 让每个节点尽可能靠近它的依赖者）。
++       不依赖任何东西的节点构成最内层的环带，此后每条环带是秩再向外一级的节点，因此构建过程从中心向外填充。
++       节点的扇区在其秩内扫过与其权重成正比的角度，并按顺序排列，使它位于它所靠近的那些依赖之上；环带的厚度等于其秩在总权重中所占的份额。
++       扇区按节点的完成程度顺时针填充，剩余部分用较暗淡的色调表示；颜色是调色板的第一种颜色，按扇区所在的位置加以明暗变化。
++       环形图没有标注、没有坐标轴，也没有图例。
+
+@ 0 6 0 10158b57351c367105065a12f44f918d
++         角度以弧度表示，从正北方向顺时针计算。
++     entry #node   该节点
++     entry #start   扇区开始的角度
++     entry #end   扇区结束的角度
++     entry #size   排布扇区时所用的权重
++   entry .Band   一个秩的环带，从中心向外计数，带有其边缘和扇区
+
+@ 0 6 0 137c5c67efc120a4195fb947f4453ca8
++         `#inner` 和 `#outer` 是空洞与外缘之间距离的比例。
++     entry #rank   秩，中心为 `0`
++     entry #inner   内边缘，以可用半径的比例表示
++     entry #outer   外边缘，以可用半径的比例表示
++     entry #sectors   该秩的扇区，按绘制顺序排列
++   entry .Fit   在修订之间保持不动的一切：`#bands`
+
+@ 0 11 0 04864213c63196c003b46ccf17757ddb
++         扩展 `Chart.Style`。
++         `Chart.Standard` 提供 `hole`、`sectorGap` 和 `bandGap`。
++     entry #hole   从中心挖空的半径比例，与 `Pie.Style` 共用
++     entry #sectorGap   相邻扇区之间间隙的宽度，以像素计
++     entry #bandGap   相邻环带之间间隙的宽度，以像素计
++     entry #shade   扇区按其位置得到的颜色，以调色板的第一种颜色为基础
++         `x` 和 `y` 从环形图左侧或底部的 -1 变化到右侧或顶部的 1：色相从左到右转过三十度，而从下到上，颜色从暗五分之一，经过纯色相，变为亮五分之一。
++     entry #sector   节点扇区的已完成部分，由其路径操作构成：`sector-N`
++     entry #remainder   未完成的部分，使用较暗淡的色调：`sector-N-rest`
++   entry .dag   由带权重、可进展节点组成的 `Dag`，在给定 `Ranking` 时可以绘制为环形图
+
+@ 0 6 0 032f48e6c221e6cb0c7fb61537e086cd
++       `Gradation(position, label, major = true)`。
++       次分度——对数坐标轴上相邻十进位之间的 `2`–`9` 倍数——的标注为空，绘制为不带标注的刻度，也没有网格线。
++   entry #position   标记的位置，从坐标轴起点的 `0.0` 到终点的 `1.0`
++   entry #label   标注文本，次分度为空
++   entry #major   该标记是否带标注并带网格线
+
+@ 0 8 0 155be3a851481a381a5fa97a210c8d67
++   entry #categories   类别标注，按首次出现的顺序排列
++   entry #count   条带的数量
++   entry #width   一条条带在坐标轴上所占的份额：`1.0/count`，没有条带时为 `1.0`
++   entry #centre   条带中点的位置，由其索引得出
++   entry #index   标注所在的条带，如果该标注不是类别则为 `Unset`
++   entry #gradations   每个类别一个主分度，位于其中心，并以该类别作为标注
++       预算被忽略：每个类别都会被标记。
++       布局会隐藏与相邻标注重叠的标注。
+
+@ 0 1 0 01d1f94c6dadbc4e049c7daad52fd9e3
++ entry .Scale   已适配的数值坐标轴：它的范围、它的变换，以及它如何分度和标注
+
+@ 0 15 0 13ab0bd29ac3dc0a0b1db2a3c15959da
++   entry .Transform   位置如何由值得出：`Linear`、`Logarithmic` 或 `Exponential(curvature)`
++       线性变换下位置与值成正比；对数变换下与值的对数成正比，此时小于或等于零的值没有位置，会被截到坐标轴的起点；指数变换下与值的指数成正比，这会拉开范围的上部，使大值之间的微小差异得以显现。
++       在指数坐标轴上，分度仍然像在线性坐标轴上一样落在等间隔的值上；变大的是它们之间的间距。
++       `curvature` 是指数在整条坐标轴上的范围：顶部被拉伸的程度是底部的 `e^curvature` 倍。
++   entry .Spacing   线性比例尺上分度如何间隔：`Decimal` 或 `Sexagesimal`
++       十进制步长是十的幂的 1、2 和 5 倍，符合读数字的习惯；六十进制步长是时钟时间的步长，从一毫秒到一天，超过一天则使用以天为单位的十进制步长。
++   entry .Labelling   分度的值如何书写：`Number(suffix)`、`Interval` 或 `Clock` 时间
++       `Number(t"")` 写作 `250`；`Interval` 把秒数写作 `250ms`、`2m30s`、`1h05m`；`Clock` 把自纪元以来的秒数写作 UTC 时间的 `HH:MM:SS`。
++   entry .Notation   某种类型的坐标轴如何读取：间隔、标注方式、名称和单位
+
+@ 0 44 0 106a7a4bf4a0cc6a0e331696b8c5ec87
++         `Notation(spacing = Decimal, labelling = Number(t""), name = Unset, unit = Unset)` 从 `Continuous` 实例出发，经由 `Calibration#scale` 进入 `Scale`。
++         名称和单位构成坐标轴标题——`distance / m`——除非样式给出了标题，此时单位附加在该标题之后。
++     entry #spacing   十进制或六十进制步长
++     entry #labelling   每个分度如何书写
++     entry #name   该量的名称——`distance`、`time`——或 `Unset`
++     entry #unit   值所用的单位——`m`、`kg·s¯²`——或 `Unset`
++     entry #title   坐标轴标题：给定的标题或名称，如果有单位则附加 ` / unit`
++         如果既没有标题、名称，也没有单位（例如一个裸数字），则为 `Unset`。
++   entry .step   不小于原始步长的、十的幂的 1、2、5 倍中的最小者
++       `Scale.step(1.9)` 为 `2.0`，`Scale.step(0.3)` 为 `0.5`；小于或等于零的原始步长得到 `1.0`。
++   entry .sexagesimalStep   不小于原始步长的最小时钟步长，以秒计
++       从一毫秒，经过秒、一刻钟和半分钟、分钟、小时和半天，到一天；超过一天则为天的十进制倍数。
++       小于一毫秒时使用 `.step`。
++   entry .decimals   精确书写某步长的倍数所需的小数位数
++       步长为 `1.0` 或更大时为 `0`，`0.5` 时为 `1`，`0.05` 时为 `2`。
++   entry .format   把数字格式化为固定的小数位数：`format(2.5, 1)` 为 `2.5`
++       整数没有小数点（`format(1000.0, 0)` 为 `1000`），绝对值小的负数保留其前导零（`-0.05`），零为 `0`。
++   entry .interval   把秒数写成简短的时间间隔：`250ms`、`1.5µs`、`41s`、`1m30s`、`1h01m`、`3d02h`
++       小于一秒时，选择单位使数字保持简短，并去掉末尾的零；从一分钟起，把最大的两个单位配对，较小的单位补零，舍入为零时则省略（`2m`，而不是 `2m00s`）。
++   entry .clock   把自纪元以来的秒数写成一天中的时刻 `HH:MM:SS`，使用 UTC
++   entry #lower   坐标轴起点处的值
++   entry #upper   坐标轴终点处的值
++   entry #transform   线性、对数或指数位置
++   entry #notation   为坐标轴分度和加标题所用的 `Scale.Notation`
++   entry #spacing   记法的间隔方式
++   entry #labelling   记法的标注方式
++   entry #unit   值在坐标轴上的位置，以坐标轴长度的比例表示
++       范围为空时处处为 `0.5`；在对数比例尺上，小于或等于零的值为 `0.0`。
++   entry #accommodates   值是否位于 `[lower, upper]` 之内
++   entry #label   值在给定步长下的标注，使用比例尺的标注方式
++   entry #gradations   为预算生成的整齐步长标记：取能得到大约这么多标记的最大步长
++       线性或指数比例尺按其间隔方式以十进制或六十进制步进，从不小于 `lower` 的第一个倍数开始；对数比例尺标记十的幂（十进位多于预算时每隔 `stride` 个十进位标记一次），并在预算允许每个十进位有两个标记时，把 `2`–`9` 倍数作为次分度。
++       `lower` 不为正的对数比例尺按线性分度。
+
+@ 0 1 0 0895e88bc313d1cc139a9a01e2a0c645
++ entry .ChartPalette   图表绘制所用的颜色，按各自扮演的角色而不是色相命名
+
+@ 0 6 0 0044b5e7b996b0270c8830cdd5141da8
++       序列的色阶（序列多于颜色时循环使用）、坐标轴及其分度、网格、文字，以及作为 `Palette` 的背景色和前景色。
++       一种样式可以在任何调色板下渲染。
++       无需导入的默认值是 `.slate`，一个带有八种可区分色相的浅色调色板；`palettes.solarizedDarkChartPalette` 和 `palettes.solarizedLightChartPalette` 通过导入选择，而 `.of` 根据 iridescence 的 `Theme` 构造一个调色板。
+
+@ 0 10 0 0b618bceb5bbc9fb1c43ad1cf0790183
++   entry .slate   无需导入的默认值：一个浅色调色板，带有由八种色相组成的分类色阶
++       一个伴生对象 given，任何 `import palettes.…` 都优先于它。
++   entry .of   由 `Srgb` `Theme` 构造的调色板：序列使用其颜色，坐标轴和文字使用其前景色
++       坐标轴颜色是前景色向背景色混合十分之三所得的颜色；网格颜色则混合 85%。
++   entry #series   序列的颜色，按顺序排列
++   entry #axis   坐标轴线、刻度、须线和误差线的颜色
++   entry #grid   网格线的颜色
++   entry #text   所有文字的颜色
++   entry #color   按索引得到的序列颜色，在 `#series` 中循环；没有颜色时为前景色
+
+@ 0 3 0 1091747993d3a4cb121362a48bd7cc81
++   entry .slateChartPalette   浅色调色板：白色背景，深灰色文字和坐标轴，八种不同的色相
++   entry .solarizedDarkChartPalette   Solarized 深色主题：深蓝黑色背景，八种 Solarized 强调色
++   entry .solarizedLightChartPalette   Solarized 浅色主题：米色背景，同样的八种强调色

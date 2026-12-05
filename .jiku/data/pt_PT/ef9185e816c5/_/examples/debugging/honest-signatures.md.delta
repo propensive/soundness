@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 1c7939da96ab4a6f1017966cf113ee61
++ Cada operação sobre um programa depurado passa por `debug`, e `debug` só existe onde um `Debug` é

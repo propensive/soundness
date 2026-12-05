@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 1 0 1e2bf82c6e98997901b193ecbbf752bc
++ restringido a comportar-se corretamente, e a linguagem deve ajudar a garantir que ele o faça.
+
+@ 0 1 0 095f61ee436b44150eeb9523c84ce5f0
++ saiba que está certo sobre muita coisa. É isso que significa “correto por omissão”: a segurança é
+
+@ 0 2 0 1a73a22906db3a8619afd77a39a381f5
++ Vale a pena tornar a afirmação concreta. Num programa construído sobre o Soundness — cada
++ linha abaixo com os nomes do módulo relevante no âmbito —, os seguintes casos são erros de
+
+@ 0 1 0 04af2bcf4d2a129a00dd0546fed31b02
++ E os seguintes ficam *visíveis numa assinatura*, de modo que quem chama não tem como deixar de
+
+@ 0 1 0 026497ae8bda9bf91d24a6a3b10c15b1
++ sistema de ficheiros ou de uma origem de aleatoriedade; que regista em log, e o quê.
+
+@ 0 1 0 0342db9aadcf66e709fc48c4a12b8487
++ Três mecanismos carregam a maior parte do peso, e são descritos nos seus próprios termos em
+
+@ 0 1 0 11a7ccb5739fcdb20b362f465544ae8d
++ Os tipos são moldados para que **estados inválidos não tenham representação**, e cada transição
+
+@ 0 1 0 02623680a10d5d960c670a9d403ff1e5
++ compilador, com menos confiabilidade, e o refaz depois de cada mudança. O compilador fá-lo a
+
+@ 0 1 0 071a9d74e5bd954401f4fe55df8d7c44
++ `-Wunused` está ligado, e que um casamento deliberadamente parcial precisa de dizê-lo com
+
+@ 0 1 0 1bb5a4c04e6a12921291eaab50dff961
++ parcialidade acidental, que é a que se torna bug.
+
+@ 0 1 0 0b9dc73074016d480f533336461821cd
++ macros são trabalho que o compilador faz a cada build para que a máquina não precise de fazê-lo a
+
+@ 0 1 0 04861f93bc765cc01da3549d60c3907c
++ O segundo custo é um começo mais íngreme. Uma biblioteca que aceita `String` em todo o lado é
+
+@ 0 1 0 17ec1066afe99d370b091bae0ee10381
++ o pagamento volta no ponto em que a versão frouxa estaria a depurar um incidente em produção.

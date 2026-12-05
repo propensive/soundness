@@ -1,9 +1,0 @@
-orthant 2 language
-
-@ 0 6 0 0cdce99d3254dbbf1ac28dda57138c7e
-+ entry .over   oznacza wartość formatem, w którym jest przenoszona, `value.over[Json]`, by odpowiedź serializowała się przez niego
-+     `over` to fantomowy typ składowy, więc `value.over[Json]` jest pustym rzutowaniem na `value over
-+     Json`, które wybiera `overTransmissible` dla `Reply` lub `Conclude` i pasuje do
-+     parametru handlera o typie `(ping: Ping over Json)`. Eksportowany do `soundness`, gdzie
-+     jest `over` każdej wartości; ta, której typ ma instancję `Transferable`, jak `Instant`,
-+     jest przez nią przenoszona, a nie rzutowana, więc `instant.over[Tai]` konwertuje chwilę.

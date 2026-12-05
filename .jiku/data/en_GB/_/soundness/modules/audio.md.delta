@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 0bdd1abf0e4c4071044a1b1c444d7f6c
++ `supports` asks whether a feed can honour a configuration before recording begins. Recording from

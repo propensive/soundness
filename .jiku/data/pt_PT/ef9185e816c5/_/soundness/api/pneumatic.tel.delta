@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 3 0 1918514370f0fb860a4a7277053f9f36
++     Uma entrada que não está no seu formato, está corrompida ou está truncada é lançada pelos
++     descodificadores como um `Compression.Error`, por meio da `Tactic` no âmbito onde o descompressor
++     foi criado. O seu motivo é `Corrupt`, com um detalhe, `Truncated` ou `Unsupported`.
+
+@ 0 4 0 073fd008e151859a0c2d2917855e4af6
++       `#decompressor`. A entrada pode ser dividida em qualquer fronteira de byte: um cabeçalho gzip
++       ou um cabeçalho de chunk LZMA2 alimentado um byte de cada vez é remontado pelo estágio. Uma
++       entrada corrompida lança `Compression.Error` quando a chain é forçada, não quando é
++       construída, de modo que a tática ainda precisa de estar no âmbito nesse momento.
+
+@ 0 6 0 0fb8136d5fad16af11ea106547d0d0d4
++       As formas interoperam: o que `compress` produziu como um todo é descomprimido por um stream, e
++       vice-versa. Uma entrada que não está no formato nomeado, está corrompida ou está truncada
++       lança um `Compression.Error` por meio da `Tactic` no âmbito — quando a forma sobre `Data`
++       retorna, ou quando a chain ou o stream é forçado — cujo motivo diz qual delas. O `Lzma2` bruto
++       não regista o tamanho do dicionário, de modo que `decompress[Lzma2]` presume o dicionário de
++       8 MiB do preset 6; `Lzma2.decompress(chain, dictSize)` recebe outro.
+
+@ 0 4 0 10ad6ef0b481d749104777c4931a8a1d
++ entry .gunzip   `data.gunzip`: um valor gzip inteiro descomprimido, numa única chamada
++     Uma extensão sobre `Data` que descomprime um valor `Gzip` inteiro e devolve os bytes originais
++     como um único `Data`; `data.decompress[Gzip]` é a mesma transformação por meio do duct. Uma
++     entrada que não é gzip lança `Compression.Error` por meio da `Tactic` no âmbito.
+
+@ 0 5 0 1d37f6ac476aadde111769ed4ff44621
++       `Lzma2` é o mesmo codec sem o enquadramento do contentor, e está para `Xz` como `Deflate` está
++       para `Gzip`. Uma entrada corrompida lança `Compression.Error`: o seu motivo é `Corrupt` para
++       algo que não é `.xz` de forma alguma ou cuja verificação não confere, e `Truncated` para um
++       stream que termina antes da hora. Um stream que usa um filtro diferente de LZMA2 (os filtros
++       de desvio BCJ, delta) tem o motivo `Unsupported`.
+
+@ 0 7 0 05aea9aaddbb64f30bbab149cc401102
++       O que o contentor teria registado, quem chama precisa de saber: um stream LZMA2 bruto não diz
++       com qual tamanho de dicionário foi codificado, de modo que `decompress[Lzma2]` presume o
++       dicionário de `.DefaultPreset` (8 MiB), e um stream codificado em outro preset com `.compress`
++       ou `.compressor` é descodificado com `.decompress` ou `.decompressor`, dado o tamanho de
++       dicionário que esse preset usou: 256 KiB, 1 MiB, 2 MiB, 4 MiB, 4 MiB, 8 MiB, 8 MiB, 16 MiB, 32
++       MiB e 64 MiB para os presets de 0 a 9. Um tamanho pequeno demais para as referências para trás
++       do stream falha como corrompido, com o detalhe _invalid match distance_.

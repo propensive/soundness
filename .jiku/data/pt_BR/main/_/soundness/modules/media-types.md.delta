@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 2 0 1f011a6c6952518915a1cab441a5db9d
++ O conteúdo muitas vezes chega sem um rótulo confiável e precisa ser reconhecido pelos seus bytes.
++ Um padrão `Media["…"]` faz isso para um stream — um `Cursor` do Zephyrine — e vincula uma
++ `Detection`:
+
+@ 0 3 0 0cf2507239a0857706feecb320f15ef9
++ O boundary é lido da primeira linha do corpo. Quando um cabeçalho `Content-Type` declarou
++ um, passe-o como segundo argumento, `Multipart.parse(body, t"xyz")`: qualquer preâmbulo antes do
++ primeiro delimitador é pulado, e um corpo que esse boundary não delimita lança
+
+% 0 1 0 1cef628dfaba376f1260a46754c819ac

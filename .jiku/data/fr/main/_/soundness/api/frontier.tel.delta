@@ -1,0 +1,43 @@
+jiku 2 language
+
+@ 0 12 0 124a825d4504f7e90e65814fe465d0ab
++     detail
++         Un `transparent inline given` de type `[any] => any`, marqué
++         `@scala.annotation.internal.diagnostic`, de sorte qu'il est candidat dans toute recherche
++         implicite. Lorsqu'il est essayé, il répète la recherche sans lui-même : si la recherche
++         réussit, le fourre-tout échoue, afin que le compilateur sélectionne lui-même l'instance
++         avec ses variables de type encore ouvertes ; si la recherche échoue, le fourre-tout
++         abandonne avec un arbre `Diagnostic` rendu, que le compilateur signale comme erreur si
++         aucun autre candidat ne réussit. Lorsque la recherche échoue avec l'explication d'un autre
++         given marqué `@scala.annotation.internal.diagnostic`, comme le fait celui d'une lentille
++         quand une case class n'a pas un tel champ, le fourre-tout abandonne avec cette explication
++         et ne dessine aucun arbre. Pour une cible `NotGiven[X]`, il réussit trivialement,
++         afin que la négation par candidat du compilateur le transforme en échec et que les propres
++         instances de `NotGiven` décident ; `NotGiven[X]` est alors vrai exactement lorsqu'il n'y a
++         pas de `X`.
+
+@ 0 1 0 188e10b0c8c260761ca7e138300fae63
++   entry .render
++     info
++         rend un arbre de diagnostic en texte coloré ANSI, sous un titre, dans une limite de lignes
+
+@ 0 6 0 0727ada9d9b0997a116c26d8dae76b46
++     detail
++         La racine doit être un nœud `Resolving`, qui fournit la ligne _■ resolving T_ ; tout autre
++         nœud est enveloppé dans l'un d'eux. `headline` vaut par défaut _contextual value not
++         found_, et `limit` 100 : au plus ce nombre de lignes de l'arbre est écrit, suivi de _… n
++         more_ lorsque des lignes ont été omises. Un sous-arbre non terminal identique à un
++         sous-arbre déjà écrit est écrit sous la forme de sa seule première ligne, étiquetée _as
++         above_, puisqu'une explication dans une grande portée pourrait sinon atteindre des
++         milliers de lignes.
+
+@ 0 5 0 12945470fc64eb0300d17119ca9757c3
++   entry .markup
++     info
++         rend un arbre de diagnostic sous forme de balisage sémantique : le texte qu'écrit `.render`,
++         sans ses couleurs, avec sa structure balisée
++     detail
++         Un marqueur `tree` entoure l'arbre, et un marqueur `node` la ligne de chaque nœud et celles
++         de ses enfants, tels que `delicious.Markup` les lit. Débarrassé des marqueurs, c'est le même
++         texte, si bien qu'un lecteur de texte simple n'y perd rien. La macro d'explication l'écrit
++         lorsque le compilateur s'exécute avec `-Zsemantic-diagnostics`.

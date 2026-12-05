@@ -1,0 +1,132 @@
+jiku 2 language
+
+@ 0 24 0 03a2093270791fc60ebbb170b9e4e0f0
++         会话初始化时双方各自发送的关于自己的信息：客户端在 `initialize` 中发送，服务器在其 `Initialize` 应答中发送，`Mcp.Interface` 根据服务器的 `name` 和 `version` 构建它。
++         伴生对象持有锚定的派生 JSON 编解码器；解码需要 `Tactic[Json.Error]`。
++     entry #name   程序的名称
++     entry #title   人类可读的标题，如果给出
++     entry #icons   代表该程序的图标，如果给出
++     entry #version   程序的版本，类型为文本
++     entry #description   程序的描述，如果给出
++     entry #websiteUrl   程序的网站，如果给出
++   entry .ClientInfo   客户端的名称、标题、版本、描述和图标
++     entry #name   客户端的名称
++     entry #title   客户端的标题
++     entry #version   客户端的版本
++     entry #description   客户端的描述
++     entry #icons   代表该客户端的图标，如果给出
++   entry .ServerInfo   服务器的名称、标题、版本、描述、图标和网站
++     entry #name   服务器的名称
++     entry #title   服务器的标题
++     entry #version   服务器的版本
++     entry #description   服务器的描述
++     entry #icons   代表该服务器的图标，如果给出
++     entry #websiteUrl   服务器的网站，类型为 `HttpUrl`
++   entry .Initialize   服务器对 `initialize` 的应答：版本、能力、身份和说明
+
+@ 0 37 0 0f8cb5e57b1cda960ca38a988b401eb7
++         `Mcp.Interface#initialize` 的应答包括 `Mcp.version`、默认的 `ServerCapabilities()`（工具、提示词和资源，各自带列表变更通知）、由服务器名称和版本构成的 `Implementation`，以及作为说明的服务器 `description`。
++     entry #protocolVersion   服务器使用的协议版本
++     entry #capabilities   服务器能做什么，类型为 `ServerCapabilities`
++     entry #serverInfo   服务器的身份，类型为 `Implementation`
++     entry #instructions   告诉模型如何使用该服务器的文本，如果给出
++   entry .ListChanged   一个能力标志：是否发送列表变更通知
++     entry #listChanged   列表变化时服务器是否通知，如果说明了
++   entry .Resources   资源能力：订阅与列表变更支持
++     entry #subscribe   客户端是否可以订阅资源，默认为 `true`
++     entry #listChanged   资源列表变化时服务器是否通知，默认为 `true`
++   entry .Sampling   客户端的采样能力：包含上下文和使用工具
++     entry #context   客户端对包含上下文的支持，如果说明了
++     entry #tools   客户端在采样期间对工具的支持，如果说明了
++   entry .Elicitation   客户端的征询能力：表单模式和 URL 模式
++     entry #form   客户端能否显示表单，如果说明了
++     entry #url   客户端能否打开 URL，如果说明了
++   entry .RequestsElicitation   任务可以发出的征询请求
++     entry #create   `elicitation/create` 能否作为任务运行，如果说明了
++   entry .Call   `tools/call` 能否作为任务运行
++     entry #call   该能力的值，如果说明了
++   entry .RequestsSampling   任务可以发出的采样请求
++     entry #createMessage   `sampling/createMessage` 能否作为任务运行，如果说明了
++   entry .Tasks   任务能力：列出、取消，以及哪些请求可以作为任务
++     entry #list   任务能否被列出，如果说明了
++     entry #cancel   任务能否被取消，如果说明了
++     entry #requests   哪些请求可以作为任务运行，类型为 `Requests`，如果说明了
++   entry .ListTasks   对 `tasks/list` 的应答：任务和后续游标
++     entry #nextCursor   下一页的游标，如果有
++     entry #tasks   任务，类型为 `Task` 的列表
++   entry .Requests   哪些请求可以作为任务运行：采样、征询和工具调用
++     entry #sampling   采样请求，类型为 `RequestsSampling`，如果说明了
++     entry #elicitation   征询请求，类型为 `RequestsElicitation`，如果说明了
++     entry #tools   工具调用，类型为 `Call`，如果说明了
++   entry .ServerCapabilities   服务器提供什么：工具、提示词、资源、日志、补全、任务
+
+@ 0 10 0 108fde49490038a404e1b0a3fde2a97f
++         `Debug`、`Info`、`Notice`、`Warning`、`Error`、`Critical`、`Alert` 和 `Emergency`，编码为其小写名称。
++         `Mcp.Client#log` 以 `Info` 级别发送，`logging/setLevel` 设置 `Mcp.Interface` 所持有的级别。
++     entry .encodable   把分支写为其小写名称
++     entry .decodable   读取小写的级别名称，对其他任何内容抛出 `Json.Error`
++   entry .LoggingMessage   日志通知：级别、日志记录器名称和数据
++     entry #level   严重级别，类型为 `LoggingLevel`
++     entry #logger   日志记录器的名称，如果给出
++     entry #data   消息，类型为 JSON
++   entry .TaskStatus   任务的状态：进行中、等待输入、已完成、已失败或已取消
+
+@ 0 28 0 05b09084782f224e05935e971cfc13aa
++         `Mcp.Specification` 宏为每个 `@tool` 方法构建一个。
++         `name` 是方法的名称；`inputSchema` 是一个 `JsonSchema.Object`，每个参数对应一个属性（每个 schema 由参数的类型派生，其 `description` 来自参数的 `@about`），其 `required` 列表省略了所有类型为 `Optional` 或带默认参数的参数；`outputSchema` 是只有一个必需属性 `result` 的对象，即结果类型的 schema；`title` 和 `description` 来自 `@title` 和 `@about`；`_meta` 以 `{"ui": {"visibility": ["model", "app"], "resourceUri": "…"}}` 的形式指名 `@ui` 注解所指向的资源。
++     entry #name   工具的名称
++     entry #inputSchema   工具参数的 JSON schema
++     entry #outputSchema   工具结构化结果的 JSON schema，如果给出
++     entry #title   人类可读的标题，如果给出
++     entry #icons   图标，如果给出
++     entry #description   描述，供模型决定何时调用它，如果给出
++     entry #execution   工具能否作为任务运行，如果说明了
++     entry #annotations   行为提示，类型为 `ToolAnnotations`，如果给出
++     entry #_meta   协议元数据，如果有；`@ui` 工具的用户界面资源在这里指名
++   entry .ToolExecution   工具如何执行：其任务支持
++     entry #taskSupport   工具能否作为任务运行，如果说明了
++   entry .ToolAnnotations   关于工具行为的提示：只读、破坏性、幂等、开放世界
++     entry #title   人类可读的标题，如果给出
++     entry #readOnlyHint   工具是否不改变任何东西，如果说明了
++     entry #destructiveHint   工具是否可能做出破坏性的更改，如果说明了
++     entry #idempotentHint   以相同参数重复调用是否不再产生额外效果，如果说明了
++     entry #openWorldHint   工具是否会触及其自身封闭世界之外，如果说明了
++   entry .ToolChoice   采样请求如何让模型选择工具
++     entry #mode   模式，类型为 `Mode`，如果说明了
++   entry .Mode   采样模型可以、必须还是不得使用工具
+
+@ 0 35 0 0a518273709bd8b91fbcfd0f212947d2
++         由于类型别名没有自己的伴生对象，这个伴生对象也锚定了它所属的联合类型 `SamplingMessageContentBlock` 的 JSON 编解码器。
++     entry .encodable   连同其 `type` 判别字段写出任意 `SamplingMessageContentBlock`
++     entry .decodable   按 `type` 读取 `SamplingMessageContentBlock`，对未知的 `type` 抛出 `Json.Error`
++     entry #id   用于匹配结果的 id
++     entry #name   要调用的工具
++     entry #input   参数，类型为 JSON
++   entry .ToolResultContent   采样消息中，工具调用的结果
++     entry #toolUseId   此结果所应答的 `ToolUseContent` 的 id
++     entry #content   以内容块表示的结果
++     entry #structuredContent   JSON 形式的结果，如果给出
++     entry #isError   工具是否失败，如果说明了
++   entry .ModelPreferences   服务器对由哪个模型采样的偏好：提示和优先级
++     entry #hints   优先选用的模型名称，按顺序，如果给出
++     entry #costPriority   对成本的重视程度，从 0 到 1，如果给出
++     entry #speedPriority   对速度的重视程度，从 0 到 1，如果给出
++     entry #intelligencePriority   对能力的重视程度，从 0 到 1，如果给出
++   entry .ModelHint   指名优先选用的模型或模型系列的提示
++     entry #name   模型的名称或其名称的子串，如果给出
++   entry .CreateMessage   对 `sampling/createMessage` 的应答：模型的消息
++     entry #role   谁在说话，类型为 `Role`
++     entry #content   消息的块，每个都是 `SamplingMessageContentBlock`
++     entry #model   作答的模型的名称
++     entry #stopReason   生成停止的原因，如果给出
++   entry .Task   长时间运行的请求：其 id、状态、时间戳和轮询间隔
++     entry #taskId   任务的 id
++     entry #status   任务的状态，类型为 `TaskStatus`
++     entry #statusMessage   对状态的人类可读说明，如果给出
++     entry #createdAt   任务的创建时间，ISO 8601 时间戳
++     entry #lastUpdatedAt   任务最后一次变化的时间，ISO 8601 时间戳
++     entry #ttl   结果保留多长时间，以毫秒计，如果给出
++     entry #pollInterval   建议的轮询频率，以毫秒计，如果有
++   entry .CreateTaskResult   对变成任务的请求的应答
++     entry #task   创建的任务，类型为 `Task`
++   entry .ElicitAction   用户如何处理一次征询：接受、拒绝或取消

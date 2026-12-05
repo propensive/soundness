@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 1 0 1f2a4f6be391fd8c022a5d95839b3ffd
++ Cada erro que o Soundness numera carrega um identificador estável, o seu
+
+@ 0 1 0 1bdbe4469a13494802b1f3fe32686700
++   [lista de módulos](modules.md) e pelo `s.tel` do registo `bolt`: os módulos são numerados em
+
+@ 0 1 0 16e89c22557f463202ad2ac123b9ec07
++ - `n` é o número do erro dentro do seu módulo, o próximo livre quando o erro é escrito;
+
+@ 0 3 0 0bff30ade80eefde176848a7f2b49df6
++ Cada erro é documentado num ficheiro markdown em `<m>.<n>.md`. Quando um erro tem variantes,
++ todo `↯/s.m.n.v` é documentado no mesmo ficheiro, sob `## Variants`: como uma linha de uma tabela
++ `tabular`, com as colunas `Code`, `Reason` e as que as suas variantes tiverem entre `Meaning`,
+
+@ 0 2 0 0ab7c8e5b057da26163014d6b9d5e7c7
++ precisa de uma explicação e de uma resolução próprias, como uma subsecção `### ↯/s.m.n.v`, com
++ parágrafos `**Example.**` e `**Resolution.**`. Uma variante descrita apenas pela sua mensagem de
+
+@ 0 2 0 0513126ce1112cc91a567dd5c6c25ca9
++ Um código nunca é reutilizado. Quando um erro é removido, a sua página permanece, marcada como
++ `(retired)`, a dizer o que aconteceu com ele, e o seu número é marcado como aposentado em `s.tel`:
+
+@ 0 2 0 03c2cf9039d83b9f14835dabc8e7be47
++ ser alocado de novo por acidente. Uma página aposentada diz o que substituiu o código numa
++ tabela `Was` e `Now`, com uma linha para o código e para cada uma das suas variantes que tenha um
+
+@ 0 1 0 12e1f810e3d5e83c07bde72564d1f0b9
++ Cada página nomeia o ficheiro-fonte de onde o seu erro é lançado. Ela não dá um número de linha, já
+
+@ 0 1 0 182582f181ef3f080560e906b46db2da
++ Até ao Soundness adotar os códigos bolt, um erro era `SN-ddd`, um número de três dígitos único em
+
+@ 0 1 0 087b0f66e7a49c82040d367cedbb5753
++ Os literais inteiros do Hypotenuse são verificados contra o intervalo do seu tipo:
+
+@ 0 1 0 02cb6df840df7a9e1dbfa4132d56155a
++ row  [`↯/s.27.2`](27.2.md)  `bin"…"`  um carácter diferente de `0` ou `1`
+
+@ 0 1 0 0f71eb1545ea77bd0507bd792c19690f
++ row  [`↯/s.27.4`](27.4.md)  `hex"…"`  um carácter que não é um dígito hexadecimal

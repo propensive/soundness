@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 16 0 059b923c79e45ab91838baacad07c9c9
++     entry #audible   das erwartete Format oder `Unset`, wenn das Format erkannt werden sollte
++   entry #channels   die Anzahl der Kanäle: 1 für Mono, 2 für Stereo
++   entry #bitsPerSample   die Bittiefe jedes Samples: 8, 16, 24 oder 32
++   entry #frames   die Anzahl der Frames, von denen jeder ein Sample pro Kanal enthält
++   entry #sampleRate   die Abtastrate als Frequenz: `8000.0*Hertz`
++       Eine `Quantity[Seconds[-1]]`, sodass sie an Arithmetik mit anderen Größen teilnimmt,
++       statt eine bloße Zahl zu sein.
++   entry #duration   die Länge des Audios in Sekunden: Frames geteilt durch die Abtastrate
++       Eine `Quantity[Seconds[1]]`.
++   entry #apply   das Sample an einem Kanal und Frame, als vorzeichenbehaftete Ganzzahl
++       `audio(channel, frame)` dekodiert ein Sample aus den Bytes, unter Beachtung von
++       Byte-Reihenfolge und Vorzeichenbehaftung des Formats, und erweitert sein Vorzeichen,
++       sodass ein 16-Bit-Sample zwischen −32768 und 32767 liegt. Die Indizes werden nicht gegen
++       `#channels` und `#frames` geprüft.
++   entry #to   dasselbe Audio, in einem anderen Format ausgedrückt: `audio.to[Aiff]`
++       Die Samples werden geteilt, nicht kopiert, und das Kanal-Layout bleibt erhalten; nur die
++       `Form` ändert sich und mit ihr die Bytes, als die sich der Wert liest, und der Medientyp,
++       mit dem er ausgeliefert wird.
+
+@ 0 3 0 05eca15e54a9e708152af602619e27a5
++         Die Aufnahme von einem Feed, der nicht verfügbar ist oder die Konfiguration nicht
++         erfüllen kann, löst `Feed.Error` aus. Unter macOS muss der JVM die Mikrofonberechtigung
++         erteilt worden sein, sonst ist `Feed.list` leer.
+
+@ 0 4 0 0b1aa6ca1b9516d81143477a4f0f63f8
++ entry .Aiff   das Format AIFF, als `Audio in Aiff`
++     Ein versiegelter Typ, dessen Begleitobjekt die `Audible`-Instanz `audibility` enthält, mit
++     dem Namen `AIFF` und dem Medientyp `audio/x-aiff`; `Aiff()` gibt sie zurück. Eine
++     AIFF-Datei ist Big-Endian, was `Audio#apply` beim Indizieren eines Samples beachtet.

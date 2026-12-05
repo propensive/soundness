@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 12f3c7509ade3b7a1c01ea10468713ae
++ Uma expressão regular captura texto, e `As` transforma texto num valor tipado. Nenhum dos dois
+
+@ 0 1 0 18b19573f85d585810843d5a6770c5e2
++ então um casamento valida, captura e converte num só passo.

@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 0096849fd40da74f051aa83038466296
++ performance. Every chunk is an allocation, and every stage copies. The memoisation which makes
+
+@ 0 1 0 0dbeef8a87b704041db524f921103ba3
++   no synchronisation, until a stage explicitly crosses to another thread.
+
+@ 0 1 0 10687443c4248eb61521cefb9ba425f9
++ is materialised once, and shared immutably between them. A subscriber whose queue is full
+
+@ 0 1 0 01bc190dfd22fe571b12b301a4dfcabd
++ behaviour for replication.
+
+@ 0 1 0 140b498c7ef1e2c11ae1a373d644f347
++ And every transfer block costs a synchronised hand-off, so the blocks which cross a boundary

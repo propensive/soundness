@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0f74b6d4d02ae0491aac5988a3f38816
++ As relações entre entidades são o tipo da base de dados. Uma prateleira pode conter caixas, e nada
+
+@ 0 1 0 12971a6487bc87de0e9fd66446671835
++ [Relacionar](../../soundness/modules/database.md#relating) traz as outras operações, e [estados

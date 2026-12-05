@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1f2fac7422d01899061a00c82db905ae
++ Um caminho é construído a partir da raiz `%` com `/`, como é escrito num shell. Um caminho
+
+@ 0 1 0 16836a2df03515241c2d1254643c974b
++ [Construir um caminho](../../soundness/modules/paths.md#building-a-path) lista os símbolos, e

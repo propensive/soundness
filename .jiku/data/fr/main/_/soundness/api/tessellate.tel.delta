@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 1 0 0bec4d26f67c1519138f93d5276b1ada
++ entry .Alignment
++   info
++       le placement horizontal d'une ligne dans une étendue plus large : à gauche, à droite,
++       centrée ou justifiée
+
+@ 0 1 0 14746668fbea49cf030c289d77f11484
++   entry .Center
++     info
++         centre le contenu, en plaçant à droite une éventuelle cellule d'espace libre impaire
+
+@ 0 1 0 05b0c05587b12aa9118e5ac95bc514c7
++ entry .Flex
++   info
++       une piste qui se dispute l'espace le long d'un axe : ses mesures, son poids, sa borne et son
++       comportement de repli

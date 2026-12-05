@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0ecea99cb7a8b7440de630b66a8d2a30
++     Algorytm wybiera typ klucza. `alg` nagłówka jest porównywany z algorytmem, któremu
++     odpowiada szyfr klucza, i nigdy nie służy do decydowania, co zrobić z kluczem, więc tokenu
++     nie da się przeetykietować tak, by został sprawdzony w inny sposób:

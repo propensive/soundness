@@ -1,0 +1,89 @@
+jiku 2 language
+
+@ 0 1 0 1d790a2d0badd3a21025a72f03c37d90
++ O Scala herda os números da JVM, que são uma mistura heterogénea:
+
+@ 0 1 0 1696a8997b086651183f32267e69242c
++ - Cada inteiro tem sinal.
+
+@ 0 1 0 16bebf9d2b752ba316aaeaa91ea183bb
++ perigosas são verificadas apenas quando um [given] de verificação está no âmbito. Cada tipo é um
+
+@ 0 1 0 0a9e551102c222620abf5e5dd6e11fa3
++ imprimam os seus resultados:
+
+@ 0 1 0 058cf4bbed965cd30f9d91c0079af37b
++ Converter um `U8` num `S32` não perde nada, já que o tipo mais largo contém todos os valores do
+
+@ 0 1 0 0520c9820e57d5460ef33f69e8e735a5
++ [Sobrecarregar os operadores](#overloading-the-operators) descreve. Código escrito contra essas
+
+@ 0 1 0 053a355fe3f32e32150a0942f29120fc
++ determina. Um operando que é um literal inteiro é, portanto, escrito com o seu tipo, como em
+
+@ 0 1 0 020a7d015b49c5490f673085c8002433
++ A aritmética sobre os tipos inteiros precisa de uma política de overflow no âmbito, e a divisão
+
+@ 0 2 0 1f072ea6bfae4e03012e83d12c41abb3
++ As duas verificações são independentes. Um programa que não pode dar a volta, mas contenta-se em
++ confiar nos seus divisores, importa apenas a primeira.
+
+@ 0 1 0 0c9383eced17adb21b00738fadf9fd69
++ A deteção de overflow é exata. Ela distingue os casos em que uma adição com sinal realmente sofre
+
+@ 0 2 0 1a65ed9f0ee59ff710077850e6db2025
++ de um bit, portanto, não pode ser confundida com a convenção baseada em zero ou num de qualquer
++ especificação que esteja a ser implementada:
+
+@ 0 1 0 1d5fd188ea1a3f2317afe9e0e2236951
++ Um padrão de bits é escrito com preenchimento até à largura total do seu tipo, sem descartar
+
+@ 0 1 0 049c05f3fb8668e70060f91f1cdc1bd0
++ As comparações encadeiam-se como na matemática, então um valor pode ser testado contra dois
+
+@ 0 2 0 0a7ef7ab90e02952192637a6b91532d5
++ Alguns valores precisam de ser exatos, e nenhuma largura fixa serve: um total monetário, uma
++ coordenada num documento, um número lido de um ficheiro que não prometeu nada sobre o seu
+
+@ 0 1 0 0a7ff580d9fb82610072a22f111759f7
++ Os valores são canónicos. Os zeros à direita são absorvidos pela escala quando um valor é
+
+@ 0 1 0 1152c05c8485b2e1152a451b998379a6
++ A divisão nem sempre pode ser exata, então é preciso dizer-lhe o que se quer: uma escala e um
+
+@ 0 1 0 00e09267dc769a3909259c657e4e115f
++ onde `Long` é emulado. [Dinheiro](money.md) usa aritmética exata para quantias numa moeda.
+
+@ 0 1 0 18e38601afa030450050bd3dbbce5340
++ ### Sobrecarregar os operadores
+
+@ 0 1 0 1e1ad962bc6e248803e062b6307dd29e
++ Uma instância lê-se como uma frase:
+
+@ 0 1 0 1ba9e81ce74395d91502c3a5374ff241
++ Três outras partes do Soundness apoiam-se nessas classes de tipos:
+
+@ 0 1 0 0f392eeb4610c64618bd84bdd244eddb
++ - [Números complexos e matrizes](mathematics.md), que são genéricos num tipo de elemento que só
+
+@ 0 2 0 163815141a1ce5e202ae23cea34c89e8
++ a partir de zero ou uma especificação que conta a partir de um, fica assim registada onde o
++ número entra no programa, e não precisa de ser lembrada depois.
+
+@ 0 1 0 0de5778779ffd1dc1093abdf355c60f2
++ Um intervalo conhece o seu `start`, o seu `end` e o seu `size`. Ele itera com `each` e faz fold com
+
+@ 0 1 0 004e5bf58132841619df520ff12df332
++ um intervalo, para que uma travessia declare os seus limites em termos do valor que percorre, e não
+
+@ 0 1 0 1770d1295323fbaa0e76c7ba256c10f7
++ primeiras posições, e os seus ordinais ainda podem ser lidos sem verificação.
+
+@ 0 1 0 1f74e749455e952c12787d5b74a23210
++ Um número pode carregar o seu intervalo permitido no seu tipo, escrito com `~`:
+
+@ 0 1 0 0a22024a1df379f00e46e1bfbe404876
++ `Double` sobre o qual nada se sabe, e compõe-se ao longo de uma expressão inteira:
+
+@ 0 1 0 111193726de34bbe183d160b483afb52
++ `Double`s comuns, sem limites, estão por toda a parte, porém, e um programa precisa de poder trazer um

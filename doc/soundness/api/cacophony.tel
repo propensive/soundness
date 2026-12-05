@@ -195,7 +195,7 @@ entry .Audio   an immutable block of PCM samples which knows its rate, channels,
   entry #duration   the length of the audio in seconds: frames divided by the sample rate
       A `Quantity[Seconds[1]]`.
   entry #apply   the sample at a channel and frame, as a signed integer
-      `audio(channel, frame)` decodes one sample from the bytes, honouring the format's
+      `audio(channel, frame)` decodes one sample from the bytes, honoring the format's
       byte order and signedness, and sign-extends it, so a 16-bit sample is in −32768 to
       32767. The indices are not checked against `#channels` and `#frames`.
   entry #to   the same audio re-expressed in another format: `audio.to[Aiff]`
@@ -265,7 +265,7 @@ entry .Audio   an immutable block of PCM samples which knows its rate, channels,
             recording.stop()
         ```
 
-        Recording from a feed which is unavailable or cannot honour the configuration raises
+        Recording from a feed which is unavailable or cannot honor the configuration raises
         `Feed.Error`. On macOS the JVM must have been granted microphone permission, or
         `Feed.list` is empty.
     refer cacophony.Recording
@@ -386,7 +386,7 @@ entry .Wave   the WAV (RIFF) format, as `Audio in Wave`
 entry .Aiff   the AIFF format, as `Audio in Aiff`
     A sealed type whose companion holds the `Audible` instance, `audibility`, with the name
     `AIFF` and the media type `audio/x-aiff`; `Aiff()` returns it. An AIFF file is
-    big-endian, which `Audio#apply` honours when indexing a sample.
+    big-endian, which `Audio#apply` honors when indexing a sample.
 
 entry .Aifc   the AIFF-C format, as `Audio in Aifc`
     A sealed type whose companion holds the `Audible` instance, `audibility`, with the name

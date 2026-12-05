@@ -1,0 +1,79 @@
+jiku 2 language
+
+@ 0 1 0 1ee62e47d69ffca21bf3d97e21c8df6b
++     Large documents stream: `Json.emit` serialises on a fibre and hands out text as it is
+
+@ 0 1 0 16ab935827ecdf931ad5709b90710aa5
++       entries; `object Json` inherits them. The tokeniser behind every read is the top-level `Parser`, which has its own page.
+
+@ 0 2 0 0b03e2f430752bd51761432216e89884
++   entry .emit   streams a document's text: pulled from a fibre, or pushed to a function block by block
++       Two forms. `Json.emit(json)` serialises on a fibre and returns an `Iterator[Text]` which
+
+@ 0 1 0 1f77bb93669a2b9c194cfe54ff43651a
++       serialises on the caller's thread with no fibre and hands each block to `deliver` as it
+
+@ 0 1 0 1984ed7eefc8d7550fdebd7ae43db85a
++       UTF-8 bytes written directly by the byte-level serialiser, which escapes and encodes each
+
+@ 0 1 0 0da93ccb97800deb1c2a9dd147283f2a
++       `Json.lend(json)(lending)` serialises to UTF-8 on the caller's thread and lends each filled
+
+@ 0 1 0 16c1c9ad23a5ef7d0181c1d383d0fa91
++       nothing is copied. A consumer which must keep the bytes materialises them itself;
+
+@ 0 2 0 021252a1ab248dd01922a4cd2856ee5c
++     entry .data   delivers UTF-8 blocks, materialised from the byte-level writer's lent regions
++     entry #emit   serialises a document and hands each block to `deliver`, in the `Buffering`'s capacity
+
+@ 0 1 0 1e49d425fe050c7303a9d52d9c7d9a1b
++         `zephyrine.Formatting`, so a generic serialiser can take one.
+
+@ 0 1 0 1307e1bf2d58a91612c42696f7a24263
++   entry .streamable   a document as a `Stream[Text]`, serialised on a fibre as it is consumed
+
+@ 0 1 0 10d603e29b0adda7092020d23ef05e22
++         materialising a tree, saving the allocation, boxing and second traversal. It is the
+
+@ 0 1 0 0a95c5287caa07af150a4664b43abb2b
++     entry .fromDecodable   a parser which materialises one value and hands it to a `Json.Decodable`
+
+@ 0 1 0 0de2015bd229b00f0e7601ab701b1bbb
++   entry .jsonParsable   reads one whole value as a `Json`, materialising just that value
+
+@ 0 1 0 046b5752af486b541452e5ff8b095c66
++   entry .KeyTable   a precomputed table of an object's expected keys, for dispatching on them without materialising
+
+@ 0 1 0 13168e616a51b41300d5efd62099cee4
++   entry .Reader   the restricted rim of the tokeniser which a `Json.Parsable` consumes tokens through
+
+@ 0 1 0 09b3bf8872f6f06e18b77ca95793f528
++         `#value` materialises one whole value as a `Json` and `#skipValue` skips one, which is
+
+@ 0 1 0 096e4597d8b2d85f08b612eb30006f3d
++     entry #keyIndex   the next key resolved against a `Json.KeyTable`, without materialising it
+
+@ 0 2 0 06b599410b22b4e208c828a9c029de3c
++     entry #value   consumes one whole value, materialised as a `Json`
++     entry #skipValue   consumes one whole value without materialising it
+
+@ 0 1 0 15f89b7d428f5354068bf3da4481478a
++         raising `Json.Error` for any other kind. The extension materialises two new arrays;
+
+@ 0 1 0 1a0a6aeb0ea611bc1baa1dc8ebf2d8d4
++         The single serialiser: `Json.showable` and `Json.emit` both go through it. Numbers are
+
+@ 0 1 0 03767a4d8870c9311ddefdebf456ac52
++     entry .Out   the writer a `Json.Printable` or the serialiser writes into: text, or UTF-8 bytes
+
+@ 0 1 0 04a27e29aefcc9151b735fd84a674de3
++     entry .AsciiByte   the byte constants the tokeniser matches on
+
+@ 0 1 0 00306d57feecbdcc0050b9ca98804b6f
++     entry .arrayElement   the element at an index, materialised as a node
+
+@ 0 1 0 09ce241c6c2d2b8a01783b4389420489
++         `Discriminable` materialises one value and decodes it.
+
+@ 0 1 0 000d78aa6ce356f512c624830965a5b6
++ entry .Parser   the streaming JSON tokeniser behind every `read[Json]`: one exclusive, pooled instance per thread

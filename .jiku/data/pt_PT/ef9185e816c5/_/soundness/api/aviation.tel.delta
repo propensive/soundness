@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 17eb034ff8df6fa902ee6cf92f64d63c
++   entry .millisecondsSpecificity   até ao milissegundo, onde os segundos são escritos
+
+@ 0 1 0 152015bdf33b9fef054cdef04ed94dfb
++   entry .Specificity   se um horário é dado até ao minuto, o segundo ou o milissegundo
+
+@ 0 1 0 125f33226e2885781e7be6102127b532
++ entry .Moment   uma leitura de relógio de parede num fuso horário: data, horário, zona e como se resolve uma sobreposição de horário ou segundo bissexto
+
+@ 0 1 0 1568c67f19ccbd3416cfcdc119c7fd19
++       Lida a cada chamada, já que um programa pode mudar a zona da plataforma. O seu nome é o da

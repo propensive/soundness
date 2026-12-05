@@ -1,0 +1,104 @@
+jiku 2 language
+
+% 0 1 0 182e5a146de471671ed109e2dac10ae1
+
+% 13 1 0 07bc1b324fd18511056103022cf0e2fe
+
+% 13 1 0 0f53d955aee656510a540ded6f997cea
+
+% 13 1 0 113f626d2f749ca00b56f8ad5568d7d9
+
+% 0 1 0 065f0116a5331c401b37f14168443ac7
+
+% 3 1 0 0d6b18f4ec3c3869029cd2e2f223fa9f
+
+@ 0 8 0 0c88efe0f13986081d0719d89fd20481
++         Błąd `↯/s.137.2`: _the native tool `tool` is not available on the PATH_. Zgłaszany przez
++         konstruktory sprawdzające – `WasiToolchain()` dla `wasm-tools` i `wit-bindgen`,
++         `nativeEdges()` dla `clang` i `clang++` – tak aby nie dało się zbudować krawędzi bez
++         jej narzędzi, a brakujące narzędzie wykrywano przy składaniu toolchainu, a nie przy
++         nieudanej konsolidacji. `nativeEdges()` zgłasza też nierozpoznanego hosta kompilacji,
++         który nie potrafi nazwać własnej trójki, jako brak `clang`.
++     entry #tool   nazwa brakującego narzędzia
++   entry .Setting   ustawienie narzędzia, adresowane do formatów, których wytwarzanie konfiguruje
+
+% 14 2 0 0380bb90ef40167f158502e1499f20a3
+
+@ 0 5 0 092a9d05ed0837600c72d815acc62b03
++     entry .host   własna trójka hosta kompilacji, z `os.name` i `os.arch`, lub `Unset`, jeśli nierozpoznana
++         Rozpoznawane są macOS, Linux i Windows na ARM64 lub x86-64; każda inna platforma to
++         `Unset`, a `nativeEdges()` bez jawnie podanych trójek zgłasza ją jako brak `clang`,
++         ponieważ taki host nie ma też środowiska uruchomieniowego Scala Native.
++     entry #text   trójka docelowa LLVM
+
+@ 0 9 0 00368ec22347176001fcdd20e798c845
++       `EntryPoint(Fqcn(t"com.example.Main"))`. Punkty wejścia przekazuje się do
++       `Toolchain#produce` i są one dostępne wzdłuż całej ścieżki; każde narzędzie stosuje je
++       lub ignoruje, zależnie od wymogów swojego formatu: wykonywalny `Artifact.Jar` przyjmuje
++       co najwyżej jeden, jako swój `Main-Class` (brak oznacza JAR bez klasy głównej; dwa
++       zgłaszają `Link.Error` z przyczyną `ManyEntryPoints`); natywny `Artifact.Binary` wymaga
++       dokładnie jednego (w przeciwnym razie `NoEntryPoint`); `Apk` wymaga dokładnie jednego,
++       który jest jego aktywnością startową; konsolidacje JavaScriptu i Wasm inicjalizują każdy
++       jako inicjalizator modułu; a `Library` i `Dex` ignorują je całkowicie, ponieważ żaden z
++       nich nie zapisuje punktu wejścia.
++   entry #mainClass   w pełni kwalifikowana nazwa klasy
+
+% 13 1 0 0ea5c37bd6dd51db05fb92d548307de1
+
+@ 0 7 0 0dce1e6269a1721d0d1e72f917fc0ac3
++           `Compiler.Process`, którego wynik jest już kompletny w chwili zwrócenia, ponieważ
++           kompilacje sesji działają synchronicznie; `complete()` nadal działa i go zwraca.
++           `#classfiles` zawiera to, co wyemitowała kompilacja, a `#save` to materializuje.
++       entry #classfiles   każdy artefakt wyemitowany przez kompilację, pod kluczem jego ścieżki w ścieżce klas
++           Pliki klas, TASTy, `.sjsir` lub `.nir`, jako `Map[Path on Classpath, Data]` z kluczem
++           w postaci położenia, jakie każdy miałby na ścieżce klas zakorzenionej w katalogu
++           wyjściowym (`/Alpha.class`, `/pkg/Name.tasty`). Pusta, jeśli kompilacja zawiodła,
++           zanim zadziałał back end.
+
+% 0 1 0 03b614ed5742b7ed0a62df489739acad
+
+% 1 1 0 083f71636537b2e10b640ad8dfdc3ae9
+
+% 13 1 0 0f4c34e3fad178a909678af63d45e937
+
+% 13 1 0 0a82ae30f51d8df602e549be608e3a47
+
+@ 0 6 0 19afd6943b79cf17043ff1338fdfdbdb
++       `kotlincEdges(kotlinc)` to jednoelementowa lista krawędzi niosąca `Kotlinc`, którym
++       steruje. Modelowany jest tylko backend JVM: pozostałe backendy Kotlina emitują klib, a
++       nie uniwersum znane anthology. Narzędzie o nazwie `kotlinc` odwzorowuje niepowodzenie na
++       `Link.Error` z przyczyną `CompilationFailed(notices)`, awarię na `CompilerCrash`, a
++       kompilator, którego nie da się skonfigurować, na `CompilerUnusable(t"kotlinc")`, tak jak
++       robi to `scalacEdges`.
++   entry .apply   lista krawędzi dla `Kotlinc`
+
+% 14 2 0 0a9042c27abc5261175fc10d57f34266
+
+% 0 1 0 02ae12fccf72d1330b8f00a7da5f4519
+
+% 14 2 0 07d742d5c5698de71051d6ffb6191fa8
+
+% 14 2 0 149e71f205d03356097732723850de66
+
+% 14 2 0 05e1c4a73a92b2b4039518643c3fa3c3
+
+@ 0 6 0 0a36664d3541e5fc13cdf7cafdf31c13
++         `debug` jest domyślny i najszybszy w konsolidacji; tryby wydaniowe optymalizują, `releaseFull`
++         najbardziej agresywnie.
++     entry .debug   kompilacja debugowa (domyślna)
++     entry .releaseFast   kompilacja zoptymalizowana, z naciskiem na czas konsolidacji
++     entry .releaseFull   kompilacja w pełni zoptymalizowana
++   entry .lto   optymalizacja na etapie konsolidacji: `none`, `thin` lub `full`
+
+% 14 2 0 04d4b8a66cd382fa062af972dfcd342e
+
+@ 0 3 0 066598e5ae5ede6a14c574e05c848780
++   entry .apply   szuka `clang` i `clang++`, a następnie tworzy jedną krawędź na trójkę (lub dla trójki hosta)
++       Zgłasza `Toolchain.Error(t"clang")` dla brakującego kompilatora i to samo dla hosta kompilacji,
++       którego trójka jest nierozpoznana, gdy nie podano żadnych trójek.
+
+% 14 2 0 09453a1b8c70d1ec066a3cb6caaf5ea9
+
+% 14 2 0 1527526b8ce54a9419953ad811183603
+
+% 0 1 0 0828b4ed4954fd851bd161c78478fffa

@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 1 0 0ac51b4f170656b101b00094a2dfc5d0
++       Decoding never fails; an unrecognised name is kept as `Other(name)`:
+
+@ 0 1 0 0dd180d593ad0e3e11d9a4d10db61fdd
++       and state belong, honouring the user's environment (`XDG_DATA_HOME`, `XDG_CONFIG_DIRS`,
+
+@ 0 1 0 01aadda5c9dba7c00917b1b45f0b53ce
++       materialises at the site which summons it, in code compiled for a Wasm target; a
+
+@ 0 1 0 099704103990f2120d493b327f6937e7
++       `systemWorkingDirectory` specialised to `systems.javaBaseSystem`.
+
+@ 0 1 0 01856600801dc77209457c4e01169a02
++       In the `ambience.wasi` source set; an `inline` given, materialised where it is summoned.
+
+@ 0 1 0 08e33dc6d61d7e5b1b17295d28f5a382
++       A `Termcap` says what the terminal can do — whether it takes ANSI escapes, its colour
+
+@ 0 1 0 18d4e54d4844317c1f3d63fde9c3eead
++       or a pipe, say — the width is unbounded and nothing wraps. The colour depth is
+
+@ 0 1 0 1dc5df22ba08b26704e1ecf6d3b7c830
++       The `call` materialiser of a WASI import consults the interface in scope for the

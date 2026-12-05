@@ -1,0 +1,442 @@
+jiku 2 language
+
+@ 0 6 0 1a2b3635ca8b8b0b0d7b465634796fb5
++     _Escapade_ 使带样式的终端输出成为一个**值**，而非一串转义码。
++     `Teletype` 是为每个字符携带样式（颜色、字重、下划线、超链接）的文本，用 `e"…"` 插值器构建，只在输出的那一刻才渲染，并按接收终端能显示的内容渲染：在支持的终端上是 24 位颜色，在较旧的终端上是 256 色中最接近的颜色，而当输出根本不是终端时则是纯文本，因此日志文件绝不会被转义序列填满。
+
+@ 0 9 0 0f7f67f2b32bd5fd01572b9944220657
++     在 `e"…"` 中，代入的 `Bold`、`Italic`、`Underline`、`Strike`、`Reverse`、`Conceal`、`Faint`、`DoubleUnderline`、`BlinkSlow`、`BlinkFast` 或 `Overline` 标记，`Fg` 或 `Bg` 颜色，任何 `Chromatic` 颜色，`Escape` 对或 `Hyperlink`，后跟一个括号括起的跨度——`(…)`、`[…]`、`{…}`、`<…>` 或 `«…»`——就为该跨度设置样式，并且跨度可以嵌套：每次代入都是对当前 `TextStyle` 的一次*变换*（一个 `Stylize` 实例），压入栈中并在闭括号处弹出，因此内层颜色结束处会重新让位于外层颜色，这是原始 ANSI 无法表达的。
++     任何其他值都作为文本代入，通过其 `Teletypeable` 或 `Showable` 实例，如果它本身已是 `Teletype`，则保留其自身样式。
++     未闭合的括号是编译错误。
+
+@ 0 4 0 13df59b2129502e908dabae606c044fb
++       在用 `Termcap` 调用 `#render` 之前，什么都不会渲染：不支持 ANSI 的终端得到纯文本，支持 256 色的终端得到色立方中最接近的颜色，真彩色终端则得到 24 位颜色。
++       `Printable` given 为 `Out.println` 完成这件事，所用的是作用域中 `Stdio` 报告的 `Termcap`。
+
+@ 0 55 0 10cb3483fb1d579010c7efc8370328e7
++     entry #length   到目前为止已追加的字符数
++   entry #plain   不带任何样式的文本：恰好是终端显示的那些字符
++   entry #styles   样式字：每个字符一个外加一个尾部样式，或每个游程一个
++       在稠密形式中，`styles` 有 `plain.length + 1` 个条目，最后一个是尾部样式（最后一个字符之后生效的样式）；在稀疏形式中，`#boundaries` 中每个游程一个条目，外加尾部样式。
++       应通过 `#styleAt` 读取，而不要按索引读取。
++   entry #hyperlinks   OSC 8 超链接，按每个超链接开始的字符位置存放
++       `e"hi ${Hyperlink(t"https://x.test")}[click]".hyperlinks(3)` 是 `t"https://x.test"`。
++       该位置样式字中的 `HyperlinkChange` 标志标记链接开始之处，结束处的标志标记链接结束之处。
++   entry #insertions   在每个位置的字符之前输出的原始转义序列
++       `Escape(on, off)` 代入留下的内容：在其跨度开始处的 `on` 序列和结束处的 `off` 序列，各按位置存放，并由 `#render` 在支持 ANSI 的终端上原样输出。
++   entry #boundaries   每个样式游程的起始位置，稠密形式下为空
++       存在时 `boundaries(0)` 总是 `0`；游程 `i` 覆盖从 `boundaries(i)` 到下一个边界或文本末尾的范围。
++       `#isDense` 即它是否为空。
++   entry #isDense   样式是否按每个字符一个存放，而非按游程存放
++   entry #styleAt   某位置字符的样式字，位置等于长度时为尾部样式
++       `styleAt(p)`，其中 `0 ≤ p ≤ plain.length`：位于 `p` 的字符的打包 `StyleWord`（作为 `Long`），在稀疏形式中通过对游程的二分查找得到；当 `p` 等于文本长度时为尾部样式。
++       `(teletype.styleAt(0) & StyleWord.Bold) != 0` 检测第一个字符是否为粗体。
++   entry #trailingStyle   最后一个字符之后生效的样式
++       `#append` 沿用的样式，也是拼合跨越边界时携带的样式。
++       对于 `e"$Bold(abc)def"`，它是 `0L`，即默认值，因为粗体跨度已经闭合。
++   entry #asSparseArrays   以游程表示的样式：稀疏形式的 `(styles, boundaries)` 对
++       对已是稀疏形式的 teletype 为常数时间，对稠密形式则需扫描字符。
++       `#append` 用它合并两种不同形式的 teletype。
++   entry #explicit   真彩色渲染，其中每个转义字符都写为 `\e`，便于检视
++       `e"$Bold(x)".explicit` 是可见文本 `t"\e[1mx\e[22m"`：即面向真彩色 xterm 的渲染，其中控制字符被替换为 `\` 和 `e` 两个字符，用于测试和调试输出。
++   entry #append   本 teletype 后接另一个 teletype 或无样式文本
++       `append(that: Teletype)` 连接两者，把第二个的超链接和插入按第一个的长度平移，并合并相邻的等样式游程；`append(text: Text)` 以 `#trailingStyle` 添加文本。
++       追加空操作数时原样返回接收者。
++       `+` 与之相同，通过 `.add` 实现。
++   entry #dropChars   去掉前 `n` 个字符的 teletype，使用 `Rtl` 时去掉最后 `n` 个
++       `e"abcdef".dropChars(2)` 是 `e"cdef"`，`dropChars(2, Rtl)` 是 `e"abcd"`，所保留字符的样式、超链接和插入都移到其新位置。
++       去掉的数量超过长度时得到 `Teletype.empty`；去掉非正数个时得到接收者本身。
++   entry #takeChars   teletype 的前 `n` 个字符，使用 `Rtl` 时为最后 `n` 个
++       `e"abcdef".takeChars(3)` 是 `e"abc"`，`takeChars(3, Rtl)` 是 `e"def"`。
++       结果的尾部样式为默认值。
++       取的数量至少为长度时得到接收者本身。
++   entry #render   带有 ANSI 转义序列的文本，面向 `Termcap` 所描述的终端
++       当 `termcap.ansi` 为 false 时，结果即 `#plain`。
++       否则逐个游程遍历样式字，只输出相邻样式之间的*差异*，每处差异一个 SGR 序列（`\e[1;38;2;255;0;0m`）；当 `termcap.color` 为 `ColorDepth.TrueColor` 时颜色为 24 位 `38;2;r;g;b`，否则为 256 色立方中最接近的颜色（`38;5;n`）；超链接变为 OSC 8 序列，插入则在其位置原样输出。
++       尾部样式在末尾输出，因此在跨度内部结束的 teletype 也会被重置。
+
+@ 0 7 0 1951af8ea0473bce169144aa1eade9bc
++     - **标记**值——任何具有 `Stylize` 实例的东西（`Bold`、`Italic`、`Fg(…)`、`Bg(…)`、诸如 `WebColors.Red` 的 `Chromatic` 颜色、`Escape`）或 `Hyperlink`——如果紧跟 `(`、`[`、`{`、`<` 或 `«`，就为直到匹配闭括号的跨度设置样式，否则作用于外围跨度的剩余部分；
++     - **文本**值——保留自身样式的 `Teletype`，或任何 `Teletypeable` 或 `Showable` 值，作为文本显示。
++       文本值之后的括号是普通文本：`e"${42}(text)"` 是 `42(text)`。
+
+@ 0 1 0 18befd1dd557c4211bc33d2fdddd26ff
++ entry .Italic   使跨度变为斜体的标记：`e"$Italic(text)"`（SGR 3）
+
+@ 0 3 0 06b83a4c5f50980312a73ab240531ba5
++ entry .Conceal   隐藏跨度中字符的标记：`e"$Conceal(text)"`（SGR 8）
++     这些字符仍在 `Teletype#plain` 中，仍占据各自的单元格；遵守 SGR 8 的终端会以不可见的方式绘制它们。
+
+@ 0 1 0 09106161f78f3cc609597591487024eb
++ entry .Fg   前景色，用于 `e"${Fg(color)}(text)"` 和 `Colorable`
+
+@ 0 6 0 09936771fb1021ee0e6cee7fa89dbf2f
++       `Fg(color)` 把一个 `Chroma`（24 位颜色）包装为前景色。
++       `Fg.apply` 接受任何 `Chromatic` 值（iridescence 的 `Color in Srgb`、`WebColors` 条目、`rgb"…"` 字面量、`Chroma`），因此 `Fg(WebColors.Red)` 与 `Fg(Chroma(255, 0, 0))` 相同。
++       它的 `Stylize` 实例（`Ansi.fg`）为跨度设置当前样式的前景色；直接代入 `e"…"` 的 `Chromatic` 值通过 `Ansi.chromatic` 起同样的作用，因此 `e"${WebColors.Red}(text)"` 根本不需要 `Fg`。
+
+@ 0 7 0 0b4237cc93b5ea261bd0d59f2c97cfb8
++   entry .apply   对任何 `Chromatic` 颜色使用的 `Fg(color)`
++   entry #color   该颜色，作为 `Chroma`
++   entry #bg   作为背景色的同一颜色
++   entry #ansi   针对某一色深设置此前景色的 SGR 序列
++       对 `ColorDepth.TrueColor` 为 `\e[38;2;r;g;bm`，对其他任何色深为 `\e[38;5;nm`，其中取 256 色立方中最接近的条目（灰色取 24 级灰阶，纯黑为 `16`，纯白为 `231`）。
++       `Teletype#render` 输出相同的代码。
+
+@ 0 1 0 079adf49037678e719469b6e3fd3ef17
++ entry .Bg   背景色，用于 `e"${Bg(color)}(text)"`
+
+@ 0 4 0 17f1f7a428a3853d17dfd4eebf40f0ba
++       `Bg(color)` 把一个 `Chroma` 包装为背景色；`Bg.apply` 接受任何 `Chromatic` 值。
++       它的 `Stylize` 实例（`Ansi.bg`）为跨度设置当前样式的背景色，而 `#highContrast` 选出在其上最易读的前景色（黑或白），`Ribbon` 正是这样为其标注着色的。
+
+@ 0 10 0 031fe984f76e5bb2193c237b6d5c61c5
++   entry .apply   对任何 `Chromatic` 颜色使用的 `Bg(color)`
++   entry #color   该颜色，作为 `Chroma`
++   entry #fg   作为前景色的同一颜色
++   entry #highContrast   黑或白作为前景色，取与此背景对比更强者
++       当背景的亮度（`0.21·red + 0.72·green + 0.07·blue`）不超过 128 时为白色（`Chroma(0xffffff)`），否则为黑色。
++       `Bg(Chroma(0, 0, 0)).highContrast` 是白色；`Bg(Chroma(255, 255, 255)).highContrast` 是黑色。
++   entry #ansi   针对某一色深设置此背景色的 SGR 序列
++       真彩色下为 `\e[48;2;r;g;bm`，否则为 `\e[48;5;nm`，取 256 色立方中最接近的条目。
+
+@ 0 1 0 155d7931f138682e1f44d0b077c79900
++ entry .TextStyle   单个字符的样式：其颜色和十一个属性标志，作为一条记录
+
+@ 0 5 0 131edd32261efd7c1773c26e8cd4b55d
++       `Stylize` 变换所编辑的记录。
++       每个字段都有默认值——`Unset` 颜色和 `false` 标志——因此变换用 `copy` 书写：`Stylize(_.copy(bold = true, fg = Chroma(0xff0000)))`。
++       `e"…"` 插值器在解析时维护一个由它们组成的栈，每打开一个跨度就压入一个，并把每个打包成一个 `StyleWord`（`#styleWord`），用于它所覆盖的字符。
+
+@ 0 22 0 0738a40f16152a1f087aee222abc6e82
++   entry .esc   转义字符 `'\u001b'`
++   entry #fg   前景色，或表示终端默认值的 `Unset`
++   entry #bg   背景色，或表示终端默认值的 `Unset`
++   entry #italic   文本是否为斜体
++   entry #bold   文本是否为粗体
++   entry #reverse   前景色与背景色是否交换
++   entry #underline   文本是否有下划线
++   entry #conceal   文本是否隐藏
++   entry #strike   文本是否有删除线
++   entry #faint   文本是否变暗
++   entry #doubleUnderline   文本是否有双下划线
++   entry #blinkSlow   文本是否缓慢闪烁
++   entry #blinkFast   文本是否快速闪烁
++   entry #overline   文本是否有上划线
++   entry #styleWord   打包进一个 `Long` 的样式，即 `Teletype#styles` 所存放的形式
++       前景色的 24 位位于低位字节并带 `FgSet` 标志，背景色的 24 位位于其上并带 `BgSet`，每个属性一位：即 `StyleWord` 所说明的布局。
++       `TextStyle().styleWord` 是 `0L`，即默认值。
++   entry #addChanges   向缓冲区追加把此样式变为另一样式的 SGR 序列
++       `addChanges(buffer, next, colorDepth)` 只输出此样式与 `next` 之间的差异，与 `StyleWord.emitDiff` 相同；`Teletype#render` 也以同样方式逐个游程工作。
+
+@ 0 5 0 0f6ea27d4a9b81b61a223ba268d0fc4f
++       given 写成从值到标记的函数（`_ => Stylize(…)`），因此值的字段可以影响样式，就像 `Ansi.fg` 从 `Fg` 中读出颜色那样。
++       十一个标记、`Fg`、`Bg`、每个 `Chromatic` 颜色以及 `Escape` 的实例位于 `Ansi` 的伴生对象中，而 `Hyperlink` 是同一标注的代入，它打开的是 OSC 8 链接而非样式。
+
+@ 0 6 0 1e15edce1973d8500b3132829dc3315e
++       `Ansi` 容纳构建 `e"…"` 插值器所需的一切。
++       它的伴生对象携带标记和颜色的 `Stylize` given（因此无需导入即可解析）、代入所变成的 `Input`、解析器累积的 `State`、驱动解析器的 `Runtime`，以及格式错误的插值所抛出的异常 `Ansi.Error`。
++       通过 `e"…"` 为文本设置样式的程序无需接触其中任何部分；不借助插值器生成 teletype 的代码可以直接驱动 `Runtime`。
+
+@ 0 36 0 0aa5c516790a39b00c5d43e8915d3668
++   entry .Transform   `TextStyle -> TextStyle` 函数：`Stylize` 实例所产生的东西
++   entry .strip   移除了所有 ANSI 转义序列的文本
++       匹配 `\e[` 后跟参数以及 `@`–`~` 范围内的结束字节，并删除每处匹配，留下本会被打印出来的字符。
++       通常更宜使用 `unstyled` 扩展方法：它只匹配完整的 CSI 序列（`csi.pattern`）。
++   entry .escape   `Escape` 的 `Stylize` 实例：在跨度两侧插入原始序列对
++   entry .chromatic   任何 `Chromatic` 颜色的 `Stylize` 实例：跨度的前景色
++       `e"${WebColors.Red}(text)"` 无需 `Fg` 包装即可把文本着为红色；`rgb"…"` 字面量或 `Chroma` 也同样适用。
++   entry .bg   `Bg` 的 `Stylize` 实例：跨度的背景色
++   entry .fg   `Fg` 的 `Stylize` 实例：跨度的前景色
++   entry .bold   `Bold` 的 `Stylize` 实例
++   entry .italic   `Italic` 的 `Stylize` 实例
++   entry .underline   `Underline` 的 `Stylize` 实例
++   entry .strike   `Strike` 的 `Stylize` 实例
++   entry .conceal   `Conceal` 的 `Stylize` 实例
++   entry .reverse   `Reverse` 的 `Stylize` 实例
++   entry .faint   `Faint` 的 `Stylize` 实例
++   entry .doubleUnderline   `DoubleUnderline` 的 `Stylize` 实例
++   entry .blinkSlow   `BlinkSlow` 的 `Stylize` 实例
++   entry .blinkFast   `BlinkFast` 的 `Stylize` 实例
++   entry .overline   `Overline` 的 `Stylize` 实例
++   entry .hyperlink   `Hyperlink` 的代入：跨度成为 OSC 8 链接
++       与 `Stylize` 一样标注为 `esc`，因此其后的括号会打开一个跨度，但该跨度是链接帧而非样式帧。
++   entry .Input   代入 `e"…"` 的值所变成的东西：文本、标记、原始转义序列对或超链接
++       一个有四个分支的枚举。
++       `TextInput(text: Teletype)` 是作为文本显示的值，追加时其样式与当前样式组合；`Markup(transform: Transform)` 是 `Stylize` 值，等待下一个字符决定它是否打开一个跨度；`Escape(on: Text, off: Text)`（即包别名 `Escape` 所指的类型）是原始序列对；`Hyperlink(url: Text)` 打开一个链接。
++       `Runtime.insert` 把其中之一送入 `State`。
++   entry .Pending   标记、链接或转义代入，正等待查看其后是否跟有括号
++       解析器的单个词法单元前瞻，是一个枚举：`Style(transform)`、`Link(url)` 或 `Escape(on, off)`。
++       由下一个字符来决定：开括号压入一个帧，反斜杠取消它，其他任何字符则把它应用于外围跨度的剩余部分。
++   entry .Frame   解析器栈上一个打开的跨度，连同将闭合它的括号
+
+@ 0 26 0 11353d9194bd6428024dd3f10bde88bc
++         每次插值由 `Runtime.initial` 创建一个 `State`，由 `Runtime.parse` 和 `Runtime.insert` 送入内容，再由 `Runtime.complete` 转换为 `Teletype`。
++         它是可变的，且只能使用一次：手工构建 teletype 的程序应优先使用 `Teletype.Builder`，它是同样的累加器，只是不做括号解析。
++     entry #plain   到目前为止的字符
++     entry #styles   到目前为止每个字符的样式字
++     entry #hyperlinks   到目前为止已打开的超链接，按位置存放
++     entry #insertions   到目前为止的原始转义序列，按位置存放
++     entry #last   等待其括号的代入（如果有）
++     entry #stack   打开的跨度，最内层在前
++     entry #styleStack   每个打开的样式跨度之外生效的样式，最内层在前
++     entry #currentStyle   下一个字符将采用的样式
++     entry #linkArmed   下一个字符是否打开或关闭一个超链接
++     entry #appendChar   以当前样式添加一个字符
++     entry #appendChars   添加文本，每个字符都采用当前样式
++     entry #appendTeletype   添加一个 teletype，每个字符自身的样式与当前样式组合
++         内层样式在其设置了颜色之处胜出，两者的属性标志都会保留，如 `StyleWord.combine` 所定义；teletype 的超链接和插入会平移到新位置。
++     entry #addInsertion   记录一个在某位置字符之前输出的原始转义序列
++     entry #pushStyleFrame   打开一个带样式的跨度：保存当前样式并应用一次变换
++     entry #pushLinkFrame   在当前位置打开一个超链接跨度
++     entry #pushEscapeFrame   打开一个原始转义跨度，插入其 `on` 序列
++     entry #popFrame   闭合最内层的跨度，恢复样式或插入 `off` 序列
++     entry #applyOnce   对当前样式应用一次变换，没有需要闭合的跨度
++   entry .Runtime   解析器：把字面部分和代入送入 `State`，并完成它
+
+@ 0 18 0 040069e32ba950dc0f163fe7c95a369c
++     entry .initial   一个新的空 `State`
++     entry .parse   把插值的一个字面部分送入状态
++         先用该部分的第一个字符解决任何待定的代入（开括号压入一个帧；反斜杠取消；其他任何字符则应用一次），然后反复扫描最内层帧的闭括号，追加直到它的文本并弹出该帧，同时解码文本转义（`\n`、`\t`、`\u…`）。
++         错误的转义会抛出 `Ansi.Error`。
++     entry .insert   把一个代入送入状态
++         `TextInput` 会立即追加；`Markup`、`Escape` 和 `Hyperlink` 则成为待定代入，由下一次 `parse` 解决。
++     entry .skip   送入一个空的文本输入，它既不解决任何内容，也不追加任何内容
++         当代入的标记被前面的 `\\` 取消时，宏为它生成的就是这个。
++     entry .complete   完成的 `Teletype`，如果仍有打开的跨度则为 `Ansi.Error`
++         当帧栈不为空时抛出 `Ansi.Error`：_the closing brace does not match an opening brace_；否则追加尾部样式，在有益时把样式压缩为游程，并返回 teletype。
++   entry .Error   格式错误的插值所对应的异常：未闭合的跨度或错误的文本转义
+
+@ 0 5 0 129cbaf9dceac3b00bcac50656597358
++         一个 `Exception`，其消息是 `#detail`。
++         `e"…"` 宏在编译时运行解析器，并把同样的细节报告为编译错误，因此在运行时它只会因直接驱动 `Runtime` 而出现。
++     entry #detail   出了什么问题，作为 `Message`
++   entry .Escapes   每个样式属性如何拼写为转义序列：该特质，以及 `Standard` SGR 拼写
+
+@ 0 14 0 136d4b73e508d2c4066130d2a35311bb
++         一个 `Findable` 特质，每个属性一个方法，返回开启或关闭该属性的序列，另有 24 位前景色和背景色各一个方法。
++         `Escapes.Standard` 是普通的 SGR 拼写（粗体为 `\e[1m` 和 `\e[22m`，前景色为 `\e[38;2;r;g;bm`）。
++         `Teletype2#render` 把它作为上下文值接受；`Teletype#render` 则根据 `Termcap` 自行拼写序列。
++     entry .Standard   标准 SGR 序列：`\e[1m`/`\e[22m`、`\e[3m`/`\e[23m`，等等
++     entry #bold   开启或关闭粗体的序列
++     entry #italic   开启或关闭斜体的序列
++     entry #underline   开启或关闭下划线的序列
++     entry #reverse   开启或关闭反显的序列
++     entry #conceal   开启或关闭隐藏的序列
++     entry #strike   开启或关闭删除线的序列
++     entry #foreground   设置 24 位前景色的序列
++     entry #background   设置 24 位背景色的序列
+
+@ 0 6 0 0282744434a793db0023937ac2d88a6e
++       `value.teletype` 把值渲染为带样式的文本，就像 `value.show` 把它渲染为纯文本一样。
++       伴生对象中的实例涵盖 `Teletype` 本身、`Text`、`Message`（其嵌套引用部分为黄色斜体）、`Option`、`Double`（黄色，通过作用域中的 `Decimalizer`）、`Error`（其消息）和 `Throwable`（其简单类名，红色），而每个 `Showable` 值都回退到其纯文本渲染；具有 `Colorable` 实例的类型以该颜色渲染。
+
+@ 0 20 0 141dfea5d9624adf03ff19a5654a6d0a
++   entry .teletype   `Teletype` 就是它自身的渲染结果
++   entry .text   `Text` 渲染为无样式文本
++   entry .message   `Message` 渲染时，其引用部分为斜体黄色，嵌套引用还会加粗
++       消息逐层折叠：第 0 层为纯文本，第 1 层引用（`m"the file $path"` 中的 `$path`）为斜体 `Chroma(0xefe68b)`，更深的嵌套为粗斜体 `Chroma(0xffd600)`。
++   entry .option   `Option` 渲染其值，或文本 `empty`
++   entry .colorable   同时具有 `Showable` 和 `Colorable` 实例的值以其颜色渲染
++       这是一个带优先级的 given，而非两个平级的 given：若为两个，同时具有两种上游实例的类型会同时匹配两者，产生歧义。
++       这个 given 优先选择 `Colorable`，而 `Teletypeable2#showable`（一个较低优先级的持有者）是纯文本回退。
++   entry .error   `Error` 渲染为其 `Message`
++   entry .double   `Double` 以黄色渲染，由作用域中的 `Decimalizer` 格式化
++   entry .throwable   `Throwable` 渲染为其简单类名，红色
++       即类的二进制名称中最后一个 `.` 之后的那串字符，颜色为 `Chroma(0xdc133b)`；完整的堆栈跟踪渲染见 digression 的 `teletypeables`。
++   entry #teletype   值的渲染结果
++   entry #contramap   通过一个映射到本类型的函数，得到另一类型的实例
++       `summon[Text is Teletypeable].contramap[Int](_.show)` 通过文本实例渲染 `Int`。
+
+@ 0 4 0 1d615bf9ace188300a3614bd206443d0
++ entry .teletype   `value.teletype`：通过其 `Teletypeable` 实例渲染为 `Teletype` 的值
++     任何具有 `Teletypeable` 实例的值上的扩展方法。
++     `42.teletype` 通过 `Showable` 回退渲染，`m"…".teletype` 以消息样式渲染，具有 `Colorable` 实例的值则以其颜色渲染。
+
+@ 0 1 0 19aa3de75f04213d00d4d89a0b63882d
++ entry .Colorable   为值指定前景色、使其以该颜色渲染的类型类
+
+@ 0 3 0 0d4ba6ab0f170186033939c5507dea31
++       具有 `Colorable` 实例的类型通过 `Teletypeable.colorable` 渲染为其 `show` 文本，颜色由 `#color` 给出，无需自己的 `Teletypeable`。
++       颜色可以对整个类型固定，也可以按值选择：
+
+@ 0 5 0 173b08fded61cd230313b78ea5cb7cde
++   entry .apply   由固定的 `Chromatic` 颜色或按值选择颜色的函数构成的实例
++       `Colorable[T](color)` 为每个 `T` 着同样的颜色；`Colorable[T](chooseColor)` 接受一个 `T -> color`，适用于任何 `Chromatic` 颜色类型。
++       第二种形式中类型参数要显式给出，因为函数的参数类型不会从结果推断出来。
++   entry #color   值的颜色，作为 `Fg`
+
+@ 0 6 0 1c8ed1a40d061abc1e2bc99ec8527ed1
++       终端界面逐个单元格地放置内容，而一个单元格容纳的是一个*字素*——宽的 CJK 字形或 ZWJ 表情符号占一个单元格，组合标记不占单元格——而不是一个 `Char`。
++       `cells(content)(lambda)` 对每个字素调用一次 `lambda`，并传入为它设置样式的样式字：对于 `Text`、`Ascii` 和 `Writing`，是默认样式；对于 `Teletype`，是字素第一个字符的样式，因此颜色在分解后得以保留。
++       这些实例位于伴生对象中，因此这些类型中的任何一个都无需导入即可印刻。
+
+@ 0 1 0 1403b3c4daad25f1022a52d64938d0a7
++ entry .Ribbon   一行带箭头形衔接的彩色标签，用作状态行或面包屑导航
+
+@ 0 5 0 05987fbba16741190cffcf6bd09f1ba0
++       `Ribbon(colors*)` 接受背景颜色，`#fill(parts*)` 把每个部分放在对应的背景上——以 `Bg#highContrast` 的黑色或白色显示——后面跟着该背景颜色的 powerline 箭头字形（U+E0B0），使每一段看起来都指向下一段，就像 powerline 提示符那样。
++       该字形需要带有 powerline 符号的字体。
++       没有颜色时，各部分以空格连接。
+
+@ 0 5 0 05a188c4cf10bc4e102566dda6699c4a
++   entry .apply   由任何 `Chromatic` 颜色构造的 `Ribbon(colors*)`，每种颜色都包装为一个 `Bg`
++   entry #colors   各个背景，每段一个
++   entry #fill   按顺序放在各背景上的部分，用箭头字形连接
++       超出颜色数量的部分会被丢弃（两者是配对 zip 的），最后一段的箭头指向终端的默认背景。
+
+@ 0 1 0 1d5f2ba005115c260d91824c84c7f1a6
++ entry .escapes   十六色终端的原始 SGR 序列，作为 `Escape` 对
+
+@ 0 5 0 194cd0d539e112100a31ebf5a55df905
++       经典终端的颜色和属性，每个都是 `e"…"` 中一个跨度所用的 `Escape(on, off)` 对，供那些想要使用终端*自己的*调色板（`escapes.foreground.Red` 是用户主题中的红色）而不是自己选择 `Chroma` 的程序使用。
++       带 24 位颜色的 `Fg` 或 `Bg` 是通常的选择；这些则用于与周围 shell 的调色板保持一致。
+
+@ 0 1 0 0b12faac9b11a48e077024ad693825e5
++   entry .foreground   十六种前景色，SGR 30–37 和 90–97，各自由 SGR 39 重置
+
+@ 0 2 0 09e2c5e46fad5ca6004d592da48ccec9
++     entry .BrightWhite   SGR 97
++   entry .background   十六种背景色，SGR 40–47 和 100–107，各自由 SGR 49 重置
+
+@ 0 25 0 1ebb1cbbd26ac9710713c3f001db8a75
++         每个都是开启该属性的 SGR 代码与关闭它的代码配成的一对：`Bold` 是 `[1m`/`[22m`，`Light`（暗淡）是 `[2m`/`[22m`，`Italic` 是 `[3m`/`[23m`，`Underline` 是 `[4m`/`[24m`，`SlowBlink` 是 `[5m`/`[25m`，`FastBlink` 是 `[6m`/`[25m`，`Reverse` 是 `[7m`/`[27m`，`Conceal` 是 `[8m`/`[28m`，`Strike` 是 `[9m`/`[29m`。
++         标记 `Bold`、`Italic` 等通过样式栈做同样的事，是通常的选择。
++     entry .Bold   SGR 1，由 22 重置
++     entry .Light   SGR 2（暗淡），由 22 重置
++     entry .Italic   SGR 3，由 23 重置
++     entry .Underline   SGR 4，由 24 重置
++     entry .SlowBlink   SGR 5，由 25 重置
++     entry .FastBlink   SGR 6，由 25 重置
++     entry .Reverse   SGR 7，由 27 重置
++     entry .Conceal   SGR 8，由 28 重置
++     entry .Strike   SGR 9，由 29 重置
++   entry .Reset   SGR 0：所有属性和颜色恢复为默认值
++   entry .EraseLine   `[0K`：从光标处清除到行尾
++       其 `off` 序列是 `[0m`，因此用作跨度时，它还会在结束处重置样式。
++   entry .title   设置终端窗口标题的 OSC 0 序列
++       `escapes.title(t"build")` 是一个没有重置的 `Escape`，因此代入时不带括号：`e"${escapes.title(t"build")}"`。
++   entry .link   包裹在 OSC 8 超链接中的文本，作为原始 `Text`
++       `escapes.link(url, text)` 接受任何 `Abstractable across Urls to Text` 的 URL 类型，返回两侧带有链接序列、已渲染好的文本。
++       要在 `Teletype` 中放置链接，请使用 `Hyperlink`，它在渲染之前一直是一个值。
+
+@ 0 8 0 00bc9d66c61033e50c87d6c87a2cf96e
++ entry .unstyled   `text.unstyled`：删除了所有 ANSI 控制序列的文本
++     这是 `escapade.csi` 中作用于 `Text` 的扩展方法，它删除 `csi.pattern` 的每个匹配项，留下假如转义序列生效时会被打印出来的字符——所有 CSI 序列，而不仅仅是 SGR 序列，因此输出到被捕获的流中的光标移动或行擦除会随样式一起消失。
++     它与 `Teletype` 方向相反：`Teletype#plain` 读取以结构化方式构建的 teletype 的内容，而 `unstyled` 则从转义序列已经是字符的文本出发，例如子进程的输出。
+
+@ 0 8 0 0f9e2c6b97a28a29032d0db086e3b7fd
++ entry .StyleWord   打包在一个 `Long` 中的单个字符的样式：两个 24 位颜色和十二个标志位
++     `StyleWord` 是不透明类型 `escapade.internal.StyleWord`，在此处导出。
++     低 24 位存放前景的 RGB，第 24 到 47 位存放背景的 RGB；第 48 位（`FgSet`）和第 49 位（`BgSet`）表示各自是否已设置，第 50 到 61 位依次是 `Bold`、`Faint`、`Italic`、`Underline`、`DoubleUnderline`、`BlinkSlow`、`BlinkFast`、`Reverse`、`Conceal`、`Strike`、`Overline` 和 `HyperlinkChange`，每个都是伴生对象上用于掩码的 `Long` 常量。
++     `StyleWord.Default` 是 `0L`，`StyleWord(raw)` 包装一个 `Long`，`TextStyle#styleWord` 把一条记录打包为一个样式字。
+
+@ 0 10 0 1276eed8898162b10baa684b66951ea8
++     由于它擦除为 `Long`，`Array[StyleWord]` 就是未装箱的 `long[]`；伴生对象的 `classTag` given 让单元格网格可以分配这样的数组。
++     扩展方法读取它：`raw`、`fgRgb`、`bgRgb`、`hasFg`、`hasBg`、`isBold`、`isFaint`、`isItalic`、`isUnderline`、`isDoubleUnderline`、`isBlinkSlow`、`isBlinkFast`、`isReverse`、`isConceal`、`isStrike`、`isOverline` 和 `hasHyperlinkChange`；也编辑它：`withFg(rgb)`、`withBg(rgb)`、`clearFg`、`clearBg`、`withBit(bit)`、`withoutBit(bit)` 和 `applyTransform(mask, bits)`。
++     `StyleWord.combine(outer, inner)` 是嵌套 teletype 的样式在外层样式之下合并的方式——内层颜色在已设置之处优先，两者的标志都保留——而 `StyleWord.emitDiff(buffer, prev, next, depth)` 写出把一种样式变为另一种样式的 SGR 序列，这正是 `Teletype#render` 在各游程之间输出的内容。
+
+@ 0 14 0 135f9753f3c8bfc31d4d5d36c24affcf
++     entry .comparable   跨度按其打包后的 `Long` 排序：先按起点，再按终点靠后者在前
++     entry .Nowhere   位于 `Int.MaxValue` 的空跨度
++   entry .start   `CharSpan` 的第一个位置
++   entry .end   `CharSpan` 最后一个位置之后的位置
++   entry .nil   `CharSpan` 是否为空
++   entry .trimLeft   从其框架前部移除 `n` 个位置后的 `CharSpan`
++   entry .takeLeft   截取到其框架前 `n` 个位置的 `CharSpan`
++   entry .shift   向右移动 `n` 个位置的 `CharSpan`
++   entry .AnsiStyle   以 64 位集合表示的样式：每个属性一个*设置*位和一个*值*位，外加两个 24 位颜色
++       `Teletype2` 所用的表示，是一个 hypotenuse 的 `B64`。
++       粗体、斜体、下划线、删除线和隐藏各有一位表示此样式是否设置了它，另一位表示设置成什么，因此 `update(changes)` 可以只应用某次更改所提及的属性；`indexes` 为各位置命名。
++   entry .indexes   `AnsiStyle` 的标志和颜色字段的位位置，以 `Interval` 和掩码表示
+
+@ 0 39 0 04abbe9c76643d5b02b662cecef54940
++         每个属性都有一个 `Set…` 位置，表示样式是否提及它，其后的位置存放它的值；颜色是 24 位的 `Interval`，各自前面有其 `Set…` 位。
++         掩码为 `update` 选取若干组位。
++     entry .SetBold   表示样式设置了粗体的位
++     entry .Bold   存放粗体值的位
++     entry .SetItalic   表示样式设置了斜体的位
++     entry .Italic   存放斜体值的位
++     entry .SetUnderline   表示样式设置了下划线的位
++     entry .Underline   存放下划线值的位
++     entry .SetStrike   表示样式设置了删除线的位
++     entry .Strike   存放删除线值的位
++     entry .SetConcealed   表示样式设置了隐藏的位
++     entry .Concealed   存放隐藏值的位
++     entry .SetForeground   表示样式设置了前景的位
++     entry .Foreground   前景色的 24 位
++     entry .SetBackground   表示样式设置了背景的位
++     entry .Background   背景色的 24 位
++     entry .Changes   所有表示样式设置了某项的位
++     entry .FlagChanges   五个属性标志的 `Set…` 位
++     entry .Mask   五个属性标志的值位
++     entry .FgMask   前景色的各位
++     entry .BgMask   背景色的各位
++   entry .setBold   `AnsiStyle` 是否设置了粗体
++   entry .bold   `AnsiStyle` 所设置的粗体值
++   entry .setItalic   `AnsiStyle` 是否设置了斜体
++   entry .italic   `AnsiStyle` 所设置的斜体值
++   entry .setUnderline   `AnsiStyle` 是否设置了下划线
++   entry .underline   `AnsiStyle` 所设置的下划线值
++   entry .setStrike   `AnsiStyle` 是否设置了删除线
++   entry .strike   `AnsiStyle` 所设置的删除线值
++   entry .setConcealed   `AnsiStyle` 是否设置了隐藏
++   entry .concealed   `AnsiStyle` 所设置的隐藏值
++   entry .setForeground   `AnsiStyle` 是否设置了前景
++   entry .foreground   `AnsiStyle` 所设置的前景，以 `Chroma` 表示
++   entry .setBackground   `AnsiStyle` 是否设置了背景
++   entry .background   `AnsiStyle` 所设置的背景，以 `Chroma` 表示
++   entry .changed   `AnsiStyle` 是否设置了任何东西
++   entry .update   在其上应用了另一个样式的更改的 `AnsiStyle`
++   entry .StyleWord   打包在一个 `Long` 中的字符样式；参见 `escapade.StyleWord`
+
+@ 0 51 0 08b3009f95d7006418e2c0471eeb6342
++         不透明类型、其位掩码常量、`Default`、`classTag` given、`apply`、`combine` 和 `emitDiff`，以及读取和编辑样式字的扩展方法。
++     entry .FgMask   低 24 位：前景的 RGB
++     entry .BgMask   第 24 到 47 位：背景的 RGB
++     entry .FgSet   第 48 位：已设置前景
++     entry .BgSet   第 49 位：已设置背景
++     entry .Bold   第 50 位
++     entry .Faint   第 51 位
++     entry .Italic   第 52 位
++     entry .Underline   第 53 位
++     entry .DoubleUnderline   第 54 位
++     entry .BlinkSlow   第 55 位
++     entry .BlinkFast   第 56 位
++     entry .Reverse   第 57 位
++     entry .Conceal   第 58 位
++     entry .Strike   第 59 位
++     entry .Overline   第 60 位
++     entry .HyperlinkChange   第 61 位：在此字符处有超链接开始或结束
++     entry .FlagsMask   所有标志位，从 `FgSet` 到 `HyperlinkChange`
++     entry .Default   `0L`：没有颜色，没有属性
++     entry .classTag   让 `Array[StyleWord]` 以未装箱的 `long[]` 形式分配的 `ClassTag`
++     entry .apply   `StyleWord(raw)`：作为样式字的 `Long`
++     entry .combine   在外层样式之下合并的内层样式：内层颜色在已设置时优先，否则用外层的；标志取两者
++     entry .emitDiff   向缓冲区追加把一种样式变为另一种样式的那一个 SGR 序列，按某个颜色深度
++         对于被清除的颜色，输出 `39`/`49`；对于改变了的颜色，输出 `38;2;r;g;b` 或 `38;5;n`（以及 `48…`）；对于每个翻转了的标志，输出其开启或关闭代码；它们以 `;` 连接在一个 `\e[…m` 中。
++         两种样式相同时，不写入任何东西。
++     entry .raw   以 `Long` 表示的样式字
++     entry .fgRgb   前景的 24 位 RGB
++     entry .bgRgb   背景的 24 位 RGB
++     entry .hasFg   是否已设置前景
++     entry .hasBg   是否已设置背景
++     entry .isBold   是否设置了粗体标志
++     entry .isFaint   是否设置了暗淡标志
++     entry .isItalic   是否设置了斜体标志
++     entry .isUnderline   是否设置了下划线标志
++     entry .isDoubleUnderline   是否设置了双下划线标志
++     entry .isBlinkSlow   是否设置了慢速闪烁标志
++     entry .isBlinkFast   是否设置了快速闪烁标志
++     entry .isReverse   是否设置了反显标志
++     entry .isConceal   是否设置了隐藏标志
++     entry .isStrike   是否设置了删除线标志
++     entry .isOverline   是否设置了上划线标志
++     entry .hasHyperlinkChange   此处是否有超链接开始或结束
++     entry .withFg   前景设为某个 RGB 值的样式字
++     entry .withBg   背景设为某个 RGB 值的样式字
++     entry .clearFg   没有前景的样式字
++     entry .clearBg   没有背景的样式字
++     entry .withBit   设置了某个标志位的样式字
++     entry .withoutBit   清除了某个标志位的样式字
++     entry .applyTransform   掩码下的各位被替换后的样式字

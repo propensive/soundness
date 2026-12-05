@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 15b14a08287543940e55733e6eb97109
++ `git check-ref-format`. O construtor regista o `value` culpado e um `reason: Reason`; a
+
+@ 0 1 0 0e8e3e1963b3d2891e27833b3a59249c
++ row  `↯/s.123.2.2`  `ReservedSuffix`  Um segmento de caminho casa com `*.lock`, um padrão que o Git reserva para ficheiros de lock.  `[↯/s.123.2.2] feature.lock is not a valid Git reference because a path segment ends with the reserved suffix .lock`  Escolha um nome que não case com `*.lock`.
+
+@ 0 1 0 1f8ac3332ebf2ca614a7ac3c4846bef9
++ row  `↯/s.123.2.6`  `InvalidCharacter`  O nome contém um carácter que o Git proíbe em referências: qualquer um de `*`, `[`, `\`, ` `, `^`, `~`, `:` ou `?`.  `[↯/s.123.2.6] verona capulet is not a valid Git reference because the name contains a character forbidden by Git`  Substitua o carácter proibido por `-` ou `_`.

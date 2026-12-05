@@ -11,7 +11,7 @@ what a value is and what an operation needs, which is part of making code read l
 would, and the same `of`, `in`, `by`, or `over` carries the same meaning wherever it
 appears. A reader who has understood one such type can read the next by analogy, and a
 writer can describe a precise type by naming its parts in turn rather than assembling a
-deeply parameterised one.
+deeply parameterized one.
 
 ## How they work
 

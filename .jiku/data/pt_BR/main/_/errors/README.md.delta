@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 4 0 16e83e05cb8b73f31f1d57ded2f05bf4
++ O prefixo renderizado aparece na saída de compilação como `↯/s.m.n.v`, colorido se a
++ configuração `-color` do compilador estiver ativada. No código-fonte, os números são os primeiros
++ argumentos de `fulminate.Error` e de `halt`: `Error(118, 1, reason.number)`.

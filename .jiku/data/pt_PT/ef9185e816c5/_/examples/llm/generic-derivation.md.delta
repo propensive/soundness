@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 014ff34261198c111a6bf9ada3b3b564
++ JSON schema é derivado da case class e enviado ao modelo, e o documento que volta é descodificado
+
+@ 0 1 0 051f7f05df2895211d89baeb1bd826b2
++ O exemplo é compilado, e não é executado, já que chamaria um fornecedor pela rede. [Respostas
+
+@ 0 1 0 09d7ce689be267751f3f485daabeca61
++ fornecedor.

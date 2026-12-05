@@ -1,0 +1,506 @@
+jiku 2 language
+
+@ 0 3 0 18c4ab47c90bddcb029899a7563acc71
++ que já não pertence a ele, e o grafo de dependências regista esse acúmulo: o caminho crítico do
++ build tem dezanove módulos de profundidade, o framework de testes está no fecho da biblioteca de
++ unidades, e os mesmos algoritmos — CRC-32, codificação de Huffman canónica, varints, E/S em nível
+
+@ 0 1 0 02440064495b0b3913670f1287857aff
++ fronteiras: cada módulo declara o seu propósito e contém apenas o código que o serve; a repetição é
+
+@ 0 1 0 1d6136834dce53931661836b89160bf5
++ idêntico, passar por conta própria em `make attest` e manter os benchmarks a compilar
+
+@ 0 1 0 071cb512ac04c16d1ff5be57261e6846
++ (2026-08); as referências a ficheiros e linhas são retratos dessa auditoria e devem ser verificadas
+
+@ 0 1 0 0dcce754a0f89dd01126c986616a4145
++ Os itens da trilha, com os seus horizontes e dependências rígidas; [`status.tel`](status.tel) regista a situação de cada um:
+
+@ 0 1 0 19d97a34236545c4076fba92b10c72fe
++ row  mod-8  arestas mortas, segunda ronda — e as declarações erradas que elas escondem  próximo
+
+@ 0 1 0 09ef6c7e715d8b770590f5b7b1961dd8
++   um ficheiro de exportação `soundness_<lib>_<sub>.scala` e a participação em **exatamente um**
+
+@ 0 1 0 027abb8db9119a88048c66f6249e3760
++   de publicação, e cada um deriva as dependências do seu POM a partir do seu fecho; assim, um
+
+@ 0 1 0 0809b4d672633d1d157151779bbb45d2
++ - Quando uma definição passa de um componente para outro, a sua linha no antigo ficheiro de
+
+@ 0 1 0 1345d83c9be775471bb310564e070f61
++   facsimile.core pode abandonar `scalaJs = false` assim que a sua camada de sistema de ficheiros sair);
+
+@ 0 1 0 08b7b4a6d99bdf04078cd91c4fe1628a
++ - Um given retirado de um objeto companheiro sai do âmbito implícito, o que exige uma varredura
+
+@ 0 1 0 070267cd793ebc330d31a8256c9cfdd0
++   âmbito implícito (o preferido para inverter arestas — nenhuma varredura é necessária).
+
+@ 0 2 0 03e1d76018679c8103c7b961e1864422
++    para murmuration requer antes uma decisão sobre o seu registo.
++ 3. scintillate deriva de novo, duas vezes, a deteção de transferência em chunks, com uma
+
+@ 0 1 0 1392a31b9b0dfb24140826846b085674
++    método descodificado (num submódulo de integração) e acrescenta uma variante com `Data` bruto
+
+@ 0 1 0 165cb9b63d5db202078cd42de7ec86d3
++ 5. gossamer de facto usa kaleidoscope, mas só o alcança transitivamente; a dependência deve ser
+
+@ 0 1 0 0f12efdc56709fb31e543e59e6c383b7
++   (src/html), com as suas linhas de exportação.
+
+@ 0 1 0 09bba9eecf10e0660e9e99c026f1644b
++ Dependências que existem para carregar uma única instância given (ou um ficheiro pequeno) passam
+
+@ 0 1 0 0058a8ed6b5fb8d51a16c517e189d7cb
++   escapade e iridescence do fecho de todo o utilizador de URL, JSON e YAML. Armadilha: o given genérico
+
+@ 0 3 0 0cefd5ff661411c511bdb975872977e7
++   o seu limite `Commensurable` já o fazia depender de hypotenuse): um novo submódulo de anticipation
++   (no pacote de distribuição `base`, com os seus irmãos) que contém a classe de tipos `Checkable` de
++   probably; probably.core reexporta-a, e quantitative.core troca a sua dependência de probably.core
+
+@ 0 1 0 05c488e1f0d0b1a2176aafd42c3831bc
++   protointernal.scala:790). Isso liberta cerca de 40 módulos — abacist, aviation e tudo acima deles
+
+@ 0 2 0 03c26811641151a616bfd855771448c1
++   escritoire e dendrology. probably.core depende de ambos, então o seu comportamento não muda, mas
++   tudo o que precisa apenas do contraste estrutural escapa da pilha de renderização.
+
+@ 0 2 0 0a018b9d0f94618800bf09fe891f8116
++   forma de ANSI. A mesma armadilha do fallback silencioso de urticose.ansi aplica-se.
++ - **fulminate.print**: `Message is Printable` (fulminate.Message.scala:46, que ignora o seu
+
+@ 0 1 0 050c5794c982d874142bdb5e00c0b810
++ - **tarantula.image**: conforme a correção 4; tarantula.core remove hallucination (e o seu fecho
+
+@ 0 1 0 06761d16c76b7eb71c4ef2cae3962bee
++   companheiro para companheiro preservam o âmbito implícito, então não há varredura de imports. Os
+
+@ 0 1 0 0f1f1dca32b706a41f11104ce9e036d3
++   que os abrigue, e perder o âmbito implícito mudaria silenciosamente a passagem adiante de
+
+@ 0 1 0 169a7ad1d1befc9b1199af8fa681e75d
++ Registados como corretos como estão, para que não sejam rediscutidos: fulminate →
+
+@ 0 1 0 0ea593fd3506d5ca1234caef8399a81e
++ anticipation.url/gfx; as dependências de hellenism; xylophone → serpentine (XPath de facto reutiliza
+
+@ 0 1 0 0771dadd651175c30adabe58b9a8f7f7
++   é separado num `legerdemain.query` livre de honeycomb; telekinesis.core passa a apontar para
+
+@ 0 1 0 1dcb25b01171721813b41ba7259bc01b
++   ficheiro e *é* o daemon, e a sua resolução de `name` recupera-se da falta da propriedade
+
+@ 0 1 0 02ca4b1e1f287bcd162cb74167fdc271
++   Assim, core não se pode livrar de Runners nem de Assembler, e esses dois precisam, juntos, das
+
+@ 0 1 0 0885acec2f10662406a2808a68039288
++   (`Assembler`) — usariam o novo componente de qualquer forma, então a divisão também não traria
+
+@ 0 1 0 08786361077a7b4c1b2ab499b0c3df60
++   `quantitative.units` sustenta-se por si só: há um único literal desse tipo, não dois —
+
+@ 0 1 0 1f25285279dbc82115d08dff9010a765
++   jacinta no seu classpath de compilação.
+
+@ 0 1 0 02dc19e4d0cf624715b62f1a0bc7ae66
++   então os construtores devolvem-no puro, todo `unsafeAssumePure` em volta deles desaparece, e o
+
+@ 0 1 0 1d8370ad150f0f810a6c76ac802d2a69
++   Duas armadilhas que vale registar. `Bcd.fromContent15` era `private[jacinta]` e quem o chamava,
+
+@ 0 2 0 03175b0eba8a099b0d2cb772770ea60c
++   `jacinta`) *não* equivale a importá-lo: o alias não carrega o âmbito implícito do companheiro,
++   então `bcd.toLong` e `bcd.toDouble` deixaram de ser resolvidos até que os ficheiros que os usam
+
+@ 0 2 0 0539f70a105a8bf217daf4a7c5777715
++   pelo mesmo motivo que bloqueou ethereal.dist: YamlPath é de facto o único que importa serpentine,
++   urticose, beneficence e symbolism em ypsiloid, mas `ypsiloid.core` usa-o em toda a parte —
+
+@ 0 1 0 0aa9704c0b59449014c0900fbf0ba603
++   e o interpolador `yp"…"` e a sua macro estão em core —, de modo que ele não pode ir para um
+
+@ 0 1 0 0d7f988ed2f12a341930a000d79e3e0d
++   inalterado. Cortar essas quatro dependências significa separar a AST de Yaml do seu tipo de
+
+@ 0 1 0 16ce693e8bfbae5c17e1ae63140204e7
++   `jacinta.optics`; a chave do registo de documentos de JsonPointer muda de `HttpUrl` para Text
+
+@ 0 1 0 1121e49cdb094256078e6af0533f9dd4
++   RFC 6901 (também escrito à mão em ypsiloid.YamlPath e apoplexy.internal) é partilhado como
+
+@ 0 1 0 0607c636e60d66e10eb2fccca2a69b8e
++   `monotonous.Alphabet` em si não está preso a ASCII — ele deriva os bits por carácter como
+
+@ 0 1 0 0fe2c07f50219d981af8578146053735
++   tabela de consulta de *bytes* ASCII, e o seu comentário declara a invariante com todas as letras
+
+@ 0 2 0 03a9b47df9642ab01313443308b2e48f
++   carácter. O alfabeto de `Base256` decididamente não é ASCII (`ḀḁЂЃĄą…`), então `char.toByte`
++   truncaria cada um dos seus caracteres. Integrar o codec significa, portanto, mudar o caminho
+
+@ 0 1 0 0f8dbf931be2ef101adc1d9a5954ec9f
++   benchmarks. Isso também leva 13 ficheiros consumidores em stratiform e reliquary de
+
+@ 0 1 0 0349c5c993672742088ac6bd130f0403
++   `Base256` para o pacote `monotonous` mexeria nesses mesmos 13 ficheiros sem alcançar a
+
+@ 0 1 0 0359b806905f035a094e5015c68ad4b6
++   membros de `trait Tel2` (e, portanto, herdados no âmbito implícito de `Tel`) e agora são givens
+
+@ 0 1 0 03279af364daf7c619bca1c274f5e635
++   AST central e não pode ir para cima dela. Ao contrário de jacinta, cujo núcleo não usa o seu
+
+@ 0 1 0 1437e3755b95c5130e8b08dc6b24dcdb
++   `import aperture.*` de `Tel.scala` está morto — o ficheiro não referencia nada dele —, então a
+
+@ 0 1 0 11f61401d421c8440a5d2260a36f2668
++   Achatar ambos em givens de nível superior num novo componente destrói essa ordem e os torna
+
+@ 0 1 0 10d4d4392e8b19031e8cc27cc09ca3e7
++   existe para substituir. As exportações de nível superior `Stdio` e `stdios` movem-se no mesmo
+
+@ 0 3 0 199350a1c338b5f01b0300d69a809f55
++   tiveram turbulence no seu classpath, e burdock, probably e ultimatum alcançam a álgebra de
++   streaming de facto, por meio de zeppelin, eucalyptus e profanity, respectivamente — apontá-los
++   para o novo módulo não muda nada. Enumerar cada componente que *declara* turbulence.core e não
+
+@ 0 1 0 0e9d1a4b108cc1a313e37f8932e6edc1
++   obtinha por meio de turbulence) reduz o seu classpath de compilação de 42 módulos para 23,
+
+@ 0 2 0 147cf2359b577ce70bd6763407178c49
++   âmbito de teste de turbulence, porque os testes de zephyrine também o usam e o alcançam
++   transitivamente por meio de probably; o seu lugar natural é `capricious` (é um gerador de dados
+
+@ 0 2 0 1f9812c4460cccc611bfb2f06023c9d5
++   Até que ele se mova, turbulence.core mantém a sua dependência de capricious. `Document`/`Documentary`
++   ainda devem ir para um novo `anticipation.document`; os seus consumidores vão além dos "módulos de
+
+@ 0 1 0 10dba664c750be400f283f19e57d8cf3
++   A extração de `concordance` está **concluída**, com uma decisão que vale manter: as suas fontes
+
+@ 0 4 0 130b916311c44d701303c0aa87f59969
++   pacote força um import em quase cada ficheiro que indexa alguma coisa; a cascata chegou a uns
++   sessenta e tantos componentes ao longo de seis rondas e ainda se espalhava. Manter o pacote
++   tornou a divisão invisível: nenhum ficheiro-fonte mudou. `Bijection` foi com o grupo em vez de
++   ir para murmuration, porque o seu único consumidor é `Deindex.bijection` e ele precisa de
+
+@ 0 3 0 0ab6a05a80d7fea41aea580d6e9794ef
++   row  `DecimalConverter`  gossamer  um ciclo  `spectacular.Showable` usa-o, e gossamer depende de spectacular
++   row  `Mutex`  parasite  possível, mas prejudicial  `turbulence.Out` e `turbulence.Err` usam-no, então `turbulence.stdio` cresceria de 16 módulos para pelo menos 37
++   row  `Counter`  parasite  apagado  não tinha utilizadores, e `rudiments.Atomic` substitui-o
+
+@ 0 1 0 13b0b8ad3f5b502a0b48a3f5724dc709
++   streams padrão conseguiu. `Counter` não tinha utilizadores dentro nem fora de rudiments — o único
+
+@ 0 1 0 0f7450d93310cf6e1baadcc787aa4480
++   que pertencem. Realocá-los por assunto significa primeiro mover os seus consumidores de baixo
+
+@ 0 3 0 00739f0518a3a7e91d12591d2088aef7
++ row  ethereal.dist  bloqueada, como registado acima
++ row  ypsiloid.pointer  bloqueada, como registado acima
++ row  stratiform.schema  bloqueada, como registado acima
+
+@ 0 2 0 06e81561eeb35a4c00e30b7e49444eff
++ Concluído quando: cada módulo dividido estiver num pacote de distribuição e a lista de
++ dependências do seu pai contiver apenas arestas que o seu código restante usa.
+
+@ 0 1 0 06472dbc500faeb718fa0a142edd0185
++ Concluído: #1748, #1756 (2026-08-09) — as etapas de facsimile registadas abaixo como bloqueadas não fazem parte do critério.
+
+@ 0 1 0 069359eee81ffa4b0a4abf36af5c0f82
++   cada consumidor. telekinesis.http2, galilei, zeppelin, facsimile e hallucination passam então a
+
+@ 0 1 0 1a8be80d6a0e4c0606acdf1faacb4c4d
++ - **hallucination por formato**: cinco codecs partilham um núcleo de ~890 linhas; eles se
+
+@ 0 1 0 1758f9bfca00b4701319619ff1bb2a70
++   CanvasHandle/RasterOpenable; os descritores de tipo de média de gesticulate seguem os seus
+
+@ 0 1 0 124347beaa75585a1bbbabe7a9078093
++   A estimativa do tamanho do núcleo está certa: os ficheiros que ficam somam ~880 linhas. O
+
+@ 0 1 0 104cb9732fbc165913079355a7d143d2
++   depende, e o ficheiro de build do mill resolve primeiro o nome interno. O given `openable` de
+
+@ 0 1 0 06d7dfb9771fe0b7035827a5cd2ed9d3
++   **Concluído, como um redesenho do backend e não como uma mudança de ficheiros.** `Rasterizable`
+
+@ 0 2 0 10c576db3379e2211c43e06daca1123e
++   junto com `name`, `mediaType` e `alpha`, e cada formato fornece a sua própria instância a partir de
++   o seu próprio componente. O `RasterBackend` central deixou de existir.
+
+@ 0 1 0 153f0decd5c797d11d08d47c3458ef64
++   Cada formato agora escolhe a sua própria implementação por plataforma, usando o padrão de
+
+@ 0 1 0 110630afe8f28e130e08b92f9e729203
++   column  Descodifica na JVM por meio de
+
+@ 0 5 0 167e4f3a327021e10b710f4a365877ce
++   row  PNG  `javax.imageio`  o seu codec puro
++   row  JPEG  `javax.imageio`  o seu codec puro
++   row  GIF  `javax.imageio`  o seu codec puro
++   row  BMP  `javax.imageio`  o seu codec puro
++   row  WebP  o seu codec puro  o seu codec puro
+
+@ 0 1 0 1f45bfae273f44f0055cb7f4b4799d6d
++   WebP usa o seu codec puro em toda a parte porque nenhum JRE padrão inclui um leitor de WebP. Isso dissolve o que parecia uma política do núcleo —
+
+@ 0 1 0 00e44e3f364c326b074cf34b63fe326a
++   partilhado de cada componente, então continuam a ser compilados e testados diferencialmente
+
+@ 0 1 0 1f5cc259db1906bb1528a768c5e96557
++   A deteção de formato recebe os seus candidatos explicitamente: `Raster(data)` e o given
+
+@ 0 3 0 096d19ce9261e98e1abfb0c9bdeeea4a
++   `hallucination.formats` depende dos cinco e fornece todos os formatos, então "descodificar
++   qualquer coisa" continua a ser um único import. Fornecer um codec alternativo, ou acrescentar um
++   novo formato, agora é um given comum num novo componente; nada no núcleo muda.
+
+@ 0 1 0 190aac79bb2b232804f87f2e2acb2f22
++   O núcleo inclui `Quantization`, que o codificador de paleta do GIF partilha com o JPEG e que,
+
+@ 0 1 0 0280e65a01a0ed050fa0a2b136768d96
++   O descodificador de capturas de ecrã de tarantula agora vê apenas `hallucination.core` e `hallucination.png`.
+
+@ 0 1 0 16acc7809885ba141e474e604c3fafa6
++   ~900 linhas. aviation fica com PdfInfo ou vai junto com o componente de ficheiro.
+
+@ 0 1 0 08f1aec025bf7ce81065b0bcaa1087c8
++   Mapear cada dependência pesada para os ficheiros que a importam dá:
+
+@ 0 1 0 11f8d7148067b4f60d3e0bcefc283e96
++   comentário deles registava que estavam "anchored here — the form's companion — so
+
+@ 0 1 0 1ebbe8f06a54e04808bd41b20dcfd89c
++   `cryptMethod`. As fontes estão entrelaçadas no modelo de páginas: `Page.fonts` devolve
+
+@ 0 1 0 04c2b41a5e676c1907d9a54ff2e88fcd
++   variantes LSB-first e MSB-first, e um construtor de tabelas de Huffman canónicas (a partir do de
+
+@ 0 1 0 182a4aabbbe53c510f2a11909a5fb2ac
++   **As varints não são partilháveis como o roadmap supõe.** `stratiform.Varint.decode` e o
+
+@ 0 3 0 10de209da6753e9309a546954900382d
++   Descartar os bits altos é a regra do protobuf para codificações não canónicas, então unificar
++   as duas muda o comportamento de uma ou de outra diante de entrada malformada; um descodificador
++   partilhado ou aloca no laço crítico do protobuf ou precisa de uma API no estilo de cursor que
+
+@ 0 1 0 18d603dc247229260b0fa2f8945cc89b
++   Os *codificadores* são mais próximos, e talvez ainda valha a pena partilhar `size`/`write`. O
+
+@ 0 1 0 117cbbcf870fb4aa1246a257c922329a
++   de descodificação duas vezes, diferindo apenas em se o limite é `data.length` ou `boundary`. Isso
+
+@ 0 1 0 0155000d2bd64539033ecf316b4c2234
++   laços de varint ainda estão todos nos seus doadores, e corpuscular não tem nenhum dos dois:
+
+@ 0 1 0 1de915970e0c1b740373e62c55689108
++   row  construtores de Huffman, lado da descodificação (cinco)  o Inflater e o Brotli de pneumatic, o WebP e o JPEG de hallucination, o HPACK de telekinesis
+
+@ 0 1 0 029c95de3515a2f0188c8b90c65ff128
++   row  laços de varint  stratiform, os três de locomotion, o `Scribe` de rudiments, degustation, o launcher de ethereal, o multihash de gastronomy, o contentor XZ de pneumatic, os packfiles de octogenarian
+
+@ 0 1 0 1f0ea86f2a6d6f351ce747933ca19650
++   Não em gastronomy: `gastronomy.core` apoia-se em 45 módulos, enquanto `pneumatic.core` se apoia
+
+@ 0 1 0 126a2b981ba8fd171582b41524bbb1f6
++   ali quase dobraria os seus fechos para economizar uma tabela e um laço. `corpuscular` fica abaixo
+
+@ 0 1 0 1ac2f2241c8f39401c10e13cbd72d3e5
++   cujo `FlateBackend` usa `JavaCrc32`; o seu `Crc32` puro é apenas o caminho de JS/native.
+
+@ 0 2 0 1ede130b6cbaa0c407eef98eacc71408
++   Essa assimetria em si merece ser resolvida, e fica registada aqui como uma decisão em aberto.
++   pneumatic escolhe o seu checksum por plataforma — `flate-jvm` fornece `JavaCrc32`, `flate-native`
+
+@ 0 1 0 1aeea25337c79d6904c8995acba39396
++   se adotá-la — ou tornar a escolha de plataforma consistente em toda a parte, ou declarar
+
+@ 0 1 0 10a2ae2068fb346909dcc2ef9f41dd0f
++   o seu buffer como somente leitura e não guarde nenhuma referência a ele.
+
+@ 0 1 0 0700e4f231d7c8581c814f423a07458f
++   a ser aplicado a este módulo desde sempre. Ele foi corrigido.
+
+@ 0 2 0 010fdc5bf803261c0be8378e773d024e
++   abaixo**; telekinesis exporta o seu scanner de blocos de cabeçalho em nível de bytes para
++   obligatory.ContentLength e scintillate (a correção 3 aplica-se).
+
+@ 0 1 0 1ac75ad7d79cd42017e005c287d971ae
++   backspace e formfeed, que o seu ramo `c < ' '` então emite como referências unicode de seis
+
+@ 0 2 0 17a2939d6036d5400986efc3872eeac5
++   partilhado são cerca de doze linhas de laço de janela deslizante e um auxiliar `escape`; as
++   diferenças são justamente as partes que importam. Partilhá-lo significa parametrizar sobre a
+
+@ 0 1 0 0b15226d7e7c358303f9e5ecb0978441
++   tornam um tokenizador difícil de partilhar: yossarian analisa um buffer completo com uma
+
+@ 0 1 0 1ac561cbd4d1b0db119b9e062b1e6301
++   terminal deve fazer; profanity lê um TTY ativo, em que a análise se entrelaça com o tempo -- o seu
+
+@ 0 2 0 1878577b7616062a17f51a749ee73bb0
++   dividida na fronteira de um pacote -- e ele degrada-se para `Keypress.Escape` em vez de falhar,
++   porque um utilizador pode digitar qualquer coisa. Um tokenizador partilhado teria de abstrair
+
+@ 0 5 0 15c8565215f81cdc024d00bddd071fd6
++ `SecureRandom` em enigmatic estão todos em `core-jvm`, o seu backend para a JVM, ao lado de um gémeo
++ `core-native` e de um fornecedor OpenSSL — é o padrão de backend por plataforma a funcionar como
++ deve, não uma falta de paridade, e eles devem ficar. perihelion é `scalaJs = false`, então o seu
++ `SecureRandom` por ligação para as chaves de mascaramento de WebSocket é exclusivo da JVM por
++ construção. O ponto real é `Uuid.apply()` de inimitable, que chama `ju.UUID.randomUUID()` numa
+
+@ 0 1 0 14bbbcb1c5cb01ab1a665996f6b146d7
++ certo: um componente `wasi` que fornece uma `Randomization` apoiada num import de
+
+@ 0 1 0 1293c35603929d3d1f5ae23c916b232f
++ exige a capability no âmbito em toda a parte. A alternativa são backends `core-jvm`/`core-native`
+
+@ 0 1 0 10bb710088a22a47156f39360a6df6c3
++ Escolher entre os dois depende de `java.util.UUID.randomUUID` ser de facto deficiente em JS, Native
+
+@ 0 1 0 09b37ec56edc21301ed4c2de202c6551
++ hallucination delegam a ela, e os dois utilizadores de intrínsecos da JVM permanecem por design.
+
+@ 0 2 0 0cc580d2a8d0b5060ac36497700ba17a
++ de descodificação de Huffman (Brotli, Inflater, WebP, JPEG), mais as árvores dos codificadores e a
++ tabela própria do HPACK, e cerca de dezasseis laços de varint — os cinco de stratiform, os quatro
+
+@ 0 1 0 1576ced77cecdffa05f8fff44bf3296e
++ stratiform.staged, stratiform.binaryStaged — ~7.400 linhas) partilham um ambiente de tempo de
+
+@ 0 1 0 0059b3c9c624615a1ac67e34695d1395
++ Um novo `prescience.staged` (num pacote de distribuição junto com os seus irmãos) fornece esse
+
+@ 0 1 0 0b9cb4d735683411086b8c1198dfeb4e
++ `fieldSeam`, os traits `Inlinable` e as seis classes `XxxReader` **ficam nos seus pacotes de
+
+@ 0 1 0 09cf17c66399e03d1f627a3146f75327
++ `currentOutputDirectory`, `definedInCurrentRun` e `innerClasspath` — quatro deles agora num
+
+@ 0 1 0 1fa4f7e1c7ea185e1f35e3a132bad166
++ Concluído quando: nenhum módulo `*.staged` contiver a sua própria cópia do ambiente de expansão, e o
+
+@ 0 1 0 1668bfe8e40576e40c562b1c316ec4c4
++ - **Um substrato partilhado de AST de documentos para jacinta e ypsiloid** (nome provisório
+
+@ 0 1 0 09670011da81e113152e379c4b7e1396
++   foram simplesmente removidos quando se descobriu que os seus dois únicos consumidores
+
+@ 0 1 0 00927b31320c751f038725eb27b6ddb7
++ ## Rejeitados, com os motivos — registados para que não sejam discutidos de novo
+
+@ 0 1 0 101db8eefa3b471918f6208da7f5769b
++   (`Communicable extends Transcribable` permite que `Loggable.fanOut` registe em log qualquer
+
+@ 0 2 0 047af032339151dc09255efbfbfb2652
++   a perda do âmbito implícito muda silenciosamente o fallthrough de `summonFrom`.
++ - Partilhar as seis classes `XxxReader`: apenas ~15 linhas são comuns, e o selo
+
+@ 0 1 0 0d0dbf5dfee16eae1ec09e20c84e897d
++ deve deixar a árvore a compilar e o comportamento inalterado —, mas são agrupadas numa única
+
+@ 0 1 0 1ed94199e6f844690c63f2d937130b3b
++ row  o caminho crítico encurta  em três pontos de estrangulamento: legerdemain.query, urticose.ansi, o emagrecimento do escapade
+
+@ 0 1 0 192fe99fef81da5902f6de2ca4c7c051
++ Com mod-1 a mod-5 incorporados (ou bloqueados, com os motivos registados), o grafo foi medido
+
+@ 0 1 0 076b0a8e859d87b01b5cf0f4d22ecdb8
++ profundidade não são comparáveis); cada dependência declarada cujo nome de pacote nunca aparece
+
+@ 0 3 0 1e78dd0ad3896d9d03fd722bbbd0a764
++ ficheiro de exportação `soundness_*.scala` da dependência (para nomes de nível superior
++ utilizáveis sem nomear o pacote) e contra o âmbito implícito (givens nos objetos companheiros
++ dos tipos mencionados). As referências a ficheiros e linhas são retratos desta auditoria e devem
+
+@ 0 1 0 1825f50d9f6f323212dd1fbac2597525
++ prova: a verificação definitiva para cada remoção abaixo é compilar o componente (e os seus
+
+@ 0 1 0 1f0d244e6d2662ba0e713730c37e016d
++ nomenclature → gossamer → as fundações, cujo único elo rígido é registado no fim.
+
+@ 0 1 0 101bf5979f5b8b0910353041de30c63c
++ As duas pontas do caminho medido revelaram-se frágeis: a cabeça (de exegesis/obligatory até
+
+@ 0 1 0 01b30bbb607fe7da0e6dd7ef2c42fedd
++ ## mod-8: arestas mortas, segunda ronda — e as declarações erradas que elas escondem
+
+@ 0 1 0 1c05863c6d03b0260dfa3b0338377c5e
++ ronda de arestas genuinamente mortas e — mais urgente — componentes que usam dependências que
+
+@ 0 1 0 07684f911400df691fec216b4054584c
++ consumidor de facto importa. São listas de dependências declaradas erradas, não arestas
+
+@ 0 1 0 10d8c9c834542b25014eaed04bfd9cd3
++ row  breviloquence.core → urticose.url  gossamer.core  os seus fontes importam gossamer, spectacular, distillate e wisteria, nenhum declarado
+
+@ 0 1 0 065dffdce0a2a5f9192df24dff734590
++ **Confirmadas mortas** (nenhum nome exportado usado, nenhuma rota pelo âmbito implícito, fecho
+
+@ 0 1 0 1189a40669373595192370c3c80f7d34
++ Duas armadilhas da varredura, registadas para que a próxima não as repita: os fontes de
+
+@ 0 2 0 087c003ed2c59f7a05626838913b18e9
++ declarou a aresta morta quando ela era genuinamente usada (embarcadero.containerd importa-a) —
++ esse pacote agora é `telekinesis`, mas um componente cujo pacote difere da sua biblioteca cairá
+
+@ 0 1 0 1312d4426ae046570fd6644b91f093c0
++ componente afetado e os seus dependentes compilarem (`make attest`, `make build`).
+
+@ 0 1 0 03bda874ef6b569f03ff5a3431eebfdc
++ Concluído: #1759 (2026-08-10) — `harlequin.scala` continua a ser um item de design aprovado
+
+@ 0 1 0 0a4e4ba718226046068d11b8960c9663
++ mantida unida por arestas mortas nos seus elos de cima; cortá-las separa por completo a pilha de
+
+@ 0 1 0 19789bfbd5a1b31405742a67b5ecc677
++   mortas. obligatory.json é um par JSON-RPC mais um codec SSE: nunca serve HTTP (o seu
+
+@ 0 1 0 0e24ae6830a4a15c12b10602d6629dfd
++   o seu único consumidor real (exegesis_demoserver.scala:38–53, exegesis_demoproxy.scala:39–59;
+
+@ 0 1 0 134b338c1f4aa8200b0088207c478d92
++   harlequin.ansi, e com âmbito de pacote, de modo que não pode ser alcançado pelo âmbito
+
+@ 0 2 0 1f16a55fbe2653f60ac6a7727a1d8ffd
++ - **mandible.core** substitui a sua dependência de hyperbole.core pelos quatro módulos que de
++   facto importa — anthology.scala (mandible_core.scala:68), hellenism.jvm
+
+@ 0 2 0 0b0ff3f755665960191296b34e9c67f1
++ `SourceCode.apply` recebe `using Highlight` e faz casamento de padrões nos seus campos
++ `scalac`/`classpath` (harlequin.SourceCode.scala:73–90), de modo que `Highlight` precisa de ser
+
+@ 0 1 0 1c69b9c39488223c01e419c680505f54
++ tokenizado como predefinição de core. Também barato e independente: a dependência explícita de
+
+@ 0 2 0 01fbff5d5f909b261874f622ba694903
++ armadilhas que mod-2 registou: um given movido para fora de um objeto companheiro (ou para
++ fora do nível superior do pacote) sai do âmbito implícito, de modo que cada movimento precisa
+
+@ 0 1 0 08f0c97beda36e7a1aed1252be135c2d
++ - **gossamer.core → distillate.core** apoia-se em cinco givens num único ficheiro:
+
+@ 0 1 0 0e4c18e48cfefceb1334a291ec398917
++   atrás de um import explícito, de modo que a realocação não custa nada aos seus utilizadores.
+
+@ 0 1 0 0908429f9cf7bbb71314d90b83f726bf
++   ver; o próprio given `enumeration` fica no âmbito do objeto companheiro. Note que wisteria
+
+@ 0 1 0 03c7b5d271228bc20f8f56682b7e09af
++   custa a resolução pelo âmbito implícito de todo `stackTrace.show` a jusante, e o próprio
+
+@ 0 1 0 08890c5c5f78cf7e0edea933cd6848e4
++   Um componente `parasite.monad` corta-o; a ressalva é a de sempre (as for-comprehensions
+
+@ 0 2 0 1b88c0298f2693fc00d84a7e59000429
++ #1760 (2026-08-10). A aresta de turbulence foi-se: `turbulence.core` já não lista
++ `capricious.core`, e `shred` recebe o tamanho do seu chunk como um `Int` por nome (2026-10-21).
+
+@ 0 2 0 09b79caa31da248909879c7deeed7d88
++ o seu design seja aprovado), mod-10 (os givens da espinha, um submódulo de integração por etapa,
++ cada um com a sua varredura de imports e os seus testes de fixação). Os resultados esperados são os

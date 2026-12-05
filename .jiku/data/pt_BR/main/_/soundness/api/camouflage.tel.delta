@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 10 0 1a5d328bb5bd979b084b05645521cf20
++   entry .apply   um cache com um tempo de vida, ou sem nenhum, `Cache[Value]()`, que guarda seu valor para sempre
++       O tempo de vida é qualquer duração que seja `Abstractable across Durations to Long` —
++       uma `Quantity` de segundos de aviation, com `durationInterfaces.aviationDuration`
++       importado, por exemplo —, lida com precisão de milissegundos. O tempo de vida é medido a
++       partir do momento em que o valor foi calculado pela última vez, e não de quando foi lido
++       pela última vez. A hora é informada pelo `Timekeeper` no escopo em que o cache é criado:
++       o relógio do sistema, a menos que outro seja dado, como um teste dá um para ver um valor
++       expirar.
++   entry #establish   o valor em cache, calculado pelo bloco dado se não houver nenhum ou se ele tiver expirado
++       O bloco é passado por nome e avaliado apenas quando necessário, enquanto o lock do cache
++       está tomado; as outras chamadas esperam por ele e recebem o mesmo valor.

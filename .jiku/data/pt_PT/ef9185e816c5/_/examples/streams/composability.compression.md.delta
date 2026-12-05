@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0f1c7ef98393653b197012c5a6fdee39
++ O texto torna-se bytes sob uma codificação, os bytes são comprimidos sob um formato, e cada etapa
+
+@ 0 1 0 0f76e62157162170034fe2b604446351
++ [Compressão](../../soundness/modules/streams.md#compression) mostra o mesmo num pipeline, e

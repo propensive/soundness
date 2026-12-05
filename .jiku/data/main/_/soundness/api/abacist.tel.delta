@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 160a5e94a2cfca650fabc5bc163aa3cf
++ entry .UnitsNames   how a `Quanta` type's components are labeled when shown, in place of the units' symbols

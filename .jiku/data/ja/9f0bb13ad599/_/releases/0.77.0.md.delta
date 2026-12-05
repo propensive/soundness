@@ -1,0 +1,67 @@
+jiku 2 language
+
+% 0 1 0 0c9b5709c5b8f33705340a6c4dca7337
+
+@ 0 1 0 0e558e104f395bb811a99398843bc3b1
++ 2026年11月20日リリース。0.76.0 以降の 12 件のプルリクエストを含む。コードの更新が必要な変更は[移行ノート](https://github.com/propensive/soundness/blob/main/etc/migration/0.77.0.md)に挙げられている。
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 一般
+
+@ 0 5 0 014828cbb0b10854090b67cced59cd55
++ - テストスイートはユーザー自身の fume デーモンの中で、それぞれ専用の JVM で実行される。これにより、スイート全体の実行にかかる時間はおよそ半分になった。([#2529](https://github.com/propensive/soundness/pull/2529))
++ - ビルドは Flare、Fume、Flame の最新リリースを使い、Fuel を固定し、Flare の厳格な命名規則はそのボルトコードで名指される。([#2513](https://github.com/propensive/soundness/pull/2513))
++ - フランス語のドキュメントに、コンパイラの通知のボルトコードについての説明が加わった。([#2514](https://github.com/propensive/soundness/pull/2514))
++ - レビューを経ていくつかの名前が変更された。`createNonexistentParents` は `createParents` に、DNS の `query` は `ask` に、`search()` は `discover()` に、`Coverage` は `Font.Coverage` になった。([#2520](https://github.com/propensive/soundness/pull/2520))
++ - Gastronomy の `Sha384` と `Sha512` が削除され、空の `hallucination-ansi` と `punctuation-html` のアーティファクトも削除された。([#2520](https://github.com/propensive/soundness/pull/2520))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## コア
+
+@ 0 4 0 04fde36cf5b647af09527cde62ac2584
++ - `Permutation` はシーケンスの先頭に作用し、`Alphabet` はリテラルからのみ作られ、コンパイル時に検査される。([#2520](https://github.com/propensive/soundness/pull/2520))
++ - `Spring[Data](…)` と `Flags#bits` が追加され、`justify` が動くようになった。([#2520](https://github.com/propensive/soundness/pull/2520))
++ - 厳格な `encodingSanitizers.strictEncodingSanitizer` が追加され、ISO 8859-1 の文字セットは `TextSanitizer` を要求する。([#2520](https://github.com/propensive/soundness/pull/2520))
++ - Polaris は廃止され、Zephyrine がケースクラスから固定の[バイナリレイアウト](../soundness/modules/binary-data.md)を `Structural` として導出する。これはレコード全体を一回の境界検査で、どちらのバイト順でも読み、書くこともできる。([#2521](https://github.com/propensive/soundness/pull/2521))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI とシステム
+
+@ 0 4 0 13f8ac8e80cb59371367204d0c2bee6e
++ - 一時ファイルと一時ディレクトリは `Scratch` の貸し出しとして作られ、スコープが終わると作ったものを削除する。JDK 自身の一時ファイルは Soundness 全体で禁止される。([#2524](https://github.com/propensive/soundness/pull/2524))
++ - ホスト自身の[ファイルシステム](../soundness/modules/filesystem.md)上のパスは `Path on Linux` ではなく `Path on Local` と型付けされるので、ドライブをルートとするパスをビルド、ステージング、デーモン、git の各ライブラリに渡せる。([#2527](https://github.com/propensive/soundness/pull/2527))
++ - `path.hold` は、JVM と同じように Scala Native でも、ファイルをその場で変更するためにマップする。([#2523](https://github.com/propensive/soundness/pull/2523))
++ - `create` はスコープ内にある `createParents` に従い、`Home.Config` と他の四つのレイアウトは[環境](../soundness/modules/environment.md)の XDG 変数に従う。([#2520](https://github.com/propensive/soundness/pull/2520))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## データ
+
+@ 0 2 0 08c75de91f90535d03540c8c554fd7b9
++ - [RaTEL](../soundness/modules/tel.md) のイメージは現在規定されているとおりの形式に従い、公開側とその読み手の両方が宣言するケースクラスによって共有され、その場で変更できる。0.76.0 で書かれたイメージは書き直さなければならない。([#2518](https://github.com/propensive/soundness/pull/2518))
++ - Enigmatic は、JOSE と WebAuthn が必要とする暗号プリミティブ、COSE、X.509 のサポートを得た。([#2530](https://github.com/propensive/soundness/pull/2530))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## 科学
+
+@ 0 1 0 07fe52e8a0f4201315949ea6df176307
++ - Acyclicity の `Layering` と Dendrology の階層化された[グラフ](../soundness/modules/graphs.md)図は Soundness のコレクションを返す。([#2523](https://github.com/propensive/soundness/pull/2523))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## テスト
+
+@ 0 1 0 040ae66e34adb6500ae5bab45239f652
++ - Probably のカバレッジは、各[テスト](../soundness/modules/testing.md)が各プローブに到達したかどうかだけでなく、何回到達したかを数える。([#2515](https://github.com/propensive/soundness/pull/2515))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## ツール
+
+@ 0 2 0 032365459579839111bb69a820ab1390
++ - [コンパイラ](../soundness/modules/compiler.md)の通知は Proscala のボルトコードを持ち、これは `scalacOptions.boltCodes` で有効になる。([#2512](https://github.com/propensive/soundness/pull/2512))
++ - `Classfile` とそのメソッドのバイトコードは、例外を投げるのではなく `Classfile.Error` を発生させる。([#2520](https://github.com/propensive/soundness/pull/2520))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 3 0 1632af47ed7f453c086f49873b5c8a29
++ - 新しいライブラリ Sigillate は、[JOSE](../soundness/modules/jose.md) トークン（JWS、JWE、JWK、JWT）の署名、暗号化、検証を行い、アルゴリズムは鍵の型によって選ぶ。([#2530](https://github.com/propensive/soundness/pull/2530))
++ - Orthodoxy は OpenID Connect の ID トークンを検証する。([#2530](https://github.com/propensive/soundness/pull/2530))
++ - 新しいライブラリ Chatelaine は、パスキーでサインインするための [WebAuthn](../soundness/modules/webauthn.md) の依拠当事者側である。([#2530](https://github.com/propensive/soundness/pull/2530))

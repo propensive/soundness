@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 36 0 198a1bd6115e94501dc202c78e443e14
++   entry .media   すべてのページのメディアタイプ：`text/html; charset=UTF-8`
++       任意の `page <: Archetype` に対する、暗黙のスコープにある `Media` の given である。HTTP のハンドラがページを返すところでは、ここから `Servable` が合成される。
++   entry .renderable   任意のページを完全な `<html>` 要素として描画する
++       任意の `page <: Archetype` に対する、暗黙のスコープにある `Renderable in "html"` の given である。honeycomb の `page.html` 拡張メソッドが呼ぶのはこれであり、`<head>`（タイトル、スタイルシート、メタデータ）と `<body dir="…">` を持つ `<html>` 要素を与える。
++       独自の `html` メンバーを定義するページは、コンパイルに失敗するのではなく、拡張メソッドを隠す。
++   entry .streamable   任意のページの描画された文書をテキストとしてストリームする
++       任意の `page <: Archetype` に対する `Streamable by Text` の given で、スコープに `Monitor` と `Probate` を必要とする。ページの `document` は、サーバーが動作する監督スコープの中で、ストリームされるにつれて描画され、何もバッファーされない。
++       `supervise` の下での `page.read[Text]` は、doctype から始まる文書全体である。
++   entry #content   ページの中心の内容。具体的なページが定義しなければならない唯一のメンバー
++       フローコンテンツである。`P`、`Div`、あるいはいくつかからなるフラグメントなどである。
++       すべての機能の `frame` はこれを包むか、その両脇に置かれる。
++   entry #pageTitle   文書の `<title>`。オーバーライドされるか、`Headline` や `Dashboard` が設定しない限り空である
++   entry #direction   書字方向。既定では `HDir.Ltr`
++       `<html>` はここではグローバル属性を受け付けないので、`<body>` の `dir` として設定される。
++       すべてのレイアウトは論理プロパティ（`inline-size`、`inline-start`）だけを使うので、`HDir.Rtl` はブラウザの中で verso と recto を入れ替え、出力される CSS はバイト単位で同じである。
++   entry #frame   包み込みのパイプライン。これまでのすべての機能によって枠付けされたコンテンツ。protected
++       基盤では `content` である。
++       レイアウトのトレイトはこれを `super.frame` の装飾としてオーバーライドするので、機能は線形化の順にネストする。ページの作者は代わりに機能のフックを使う。
++   entry #styles   スタイルシートのアキュムレーター。これまでのすべての機能のルール。protected
++       基盤では空であり、各機能はこれを `super.styles + ownRules` としてオーバーライドする。
++       `css` はその最終的な値である。
++   entry #head   `<head>` のメタデータのアキュムレーター。これまでのすべての機能の要素。protected
++       基盤では空のフラグメントであり、メタデータのトレイトはこれを、自身の `<meta>` または `<link>` と `super.head` のフラグメントとしてオーバーライドする。
++   entry #stylesheetUrl   ページがスタイルシートを埋め込むのではなくリンクする場合に、それが提供される場所
++       既定では `Unset` なので、スタイルシートは `<style>` 要素に埋め込まれ、ページは自己完結する。
++       設定すると、head は代わりに `<link rel="stylesheet">` でそれを参照し、アプリケーションはそのアドレスで `css` を提供するので、多くのページを持つサイトも一つのスタイルシートを提供すればよい。
+
+@ 0 3 0 042cb0ec4bbf559d0c353e3d899b9538
++       `Hero(headline)` は、見出しの `<h1>` とその下に `#hero` スロットが与えるものを保持する `<section class="graffiti-hero">` を、中央揃えでたっぷりとした縦のパディングを付けて先頭に置く。
+
+@ 0 4 0 160e1e4281b84aa303afc428fa3197f6
++   entry .heroClass   バナーの CSS クラス：`graffiti-hero`
++   entry #hero   見出しの下に置くバナーの追加の内容。オーバーライドされるまでは空
++   entry #heroBanner   描画されたバナー、`<section>`。protected で、構造を変えるにはオーバーライドする
++   entry #heroStyles   この機能のルール、パディングと中央揃えのテキスト。protected で、スタイルを変えるにはオーバーライドする
+
+@ 0 2 0 185101f9c058401b05c3e95671507d7f
++ entry .ThemeColor   head に `<meta name="theme-color">` を加える
++     `ThemeColor(color)` は色を、`t"#336699"` のような CSS の色のテキストとして受け取る。

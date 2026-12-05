@@ -1,0 +1,362 @@
+jiku 2 language
+
+@ 0 2 0 1c8307510de0059d10e554ee8fab6322
++     baseada num; ambos são `Prim`). Um intervalo de ordinais é um `Interval` (`Ter thru Sen`,
++     `Ter till Sen`, `Ter span 3`), e um intervalo localizado de caracteres num código-fonte é
+
+@ 0 1 0 0e5472843811f99d00861fb69fa44578
++     A segunda ideia é o ordinal *confinado*, `Ordinal in xs.type`: um ordinal cujo tipo regista
+
+@ 0 1 0 00486d589427e00014a5abf0cdaafc3e
++     `Vacuiscible` (só o vazio, `nil`, O(1) em toda a parte), `Applicable` (`contains` e `access`
+
+@ 0 5 0 0f033311bd6ef4a713cf096e04eced90
++     cresce com dados fora do seu sujeito: `size` é gratuito numa `Sequence`, mas é uma
++     travessia numa `List`; `last` numa `List` caminha até ao fim dela; `at` numa `List`
++     caminha a partir da cabeça; e `size` numa `Chain` força o stream inteiro e pode nunca
++     retornar. Essas instâncias recebem um tipo marcador simples numa posição `using` —
++     `Dysasymptotic.LinearSize`, `LinearAccess`, `UnboundedSize`, `LinearScan` —, e um ficheiro
+
+@ 0 1 0 075b4918b613b8701475349b5a427220
++     (`import dysasymptotics.linearSize`; um import curinga não traz givens para o âmbito),
+
+@ 0 1 0 12454f1a08cebe940f33b41441277f06
++     Cada reconhecimento pode ser buscado com grep, e `nil` nunca é restrito. Um
+
+@ 0 1 0 1bc48f4f8990f86f18fd2539f49f5dd5
++     rudiments: as leituras que devolvem `Optional` (`at`, `apply`, `pick`, `confine`, `head`,
+
+@ 0 1 0 0578a692f5d50cc110cbfdda49599a01
++     `tabulate` são redeclarados ali (e `each` no ficheiro de guarda-chuva de rudiments) em vez de
+
+@ 0 1 0 118b268d7ce8bf5b029a94ef44698a8d
++     sobrecarga simples quanto a confinada precisam de ser alcançáveis. Um ficheiro que importa
+
+@ 0 1 0 031204d1ff3dad3a1ec55f150e72928f
++     Uma extensão inline sobre `Int`, que regista que o número veio de uma convenção baseada
+
+@ 0 2 0 0c00ea53d443cb0f0e65e6ff3905e0f4
++ entry .u   `n.u`: o ordinal na contagem `n` baseada num, de modo que `1.u` é `Prim`
++     A contrapartida de `z` para uma convenção baseada num — o “3º campo” de uma
+
+@ 0 1 0 13b0fd0985e4aa400f4d1bdaaa3f3eab
++ entry .nil   `xs.nil`: se um valor está vazio, em O(1) para qualquer forma
+
+@ 0 2 0 105e690b723ab63314739084eeacae92
++     stdlib; numa `List` é uma travessia e só é resolvido sob `import
++     dysasymptotics.linearSize`, e numa `Chain` força o stream inteiro e só é resolvido sob
+
+@ 0 1 0 0f8218b9dde654f507789554ec59750b
++     restrito como `size` é numa `List` ou `Chain`.
+
+@ 0 3 0 1c10f71d7a283e96140c00dbd9284b43
++     estreitam-no sem perder a marca. É correto para um recetor imutável num caminho estável
++     (um `val`); um contável mutável que encolhe depois de a marca ser criada invalida-a, e um
++     recetor que é uma expressão, e não um `val`, não tem caminho estável a marcar.
+
+@ 0 1 0 0dc25712d80648ff1a1b72e39b41a48a
++     A grafia mais antiga de `xs.extent.each`, que marca por meio do recetor em vez do
+
+@ 0 1 0 113983e30abe4aaf15702de6044c37f2
++     retomada. Uma varredura em várias etapas lê-se como etapas consecutivas:
+
+@ 0 1 0 07b5e92514674b321fb299e1136c12c1
++     `xs.pare(1)(xs(_) == 0)`, um `Interval in xs.type` confinado de `Prim` até ao comprimento
+
+@ 0 1 0 1fffbe0bdb69b5e618dcd800267fd6be
++ entry .retrace   `xs.retrace { i => … }`: `iterate` ao contrário, do último ordinal confinado até ao primeiro
+
+@ 0 1 0 04ae7f6810bb196110eb5a4c5f5c0850
++     dentro é total e devolve um elemento puro. Este é o combinador que substitui `var i = 0;
+
+@ 0 1 0 05a55996df5fad2e061f4ee9a2ead2af
++     ficheiro importa, pode ter precedência sobre a sobrecarga confinada e remover a marca
+
+@ 0 1 0 0f675f90599cba270a4be37c61f87368
++     nome é mantido fora de outros recetores.
+
+@ 0 1 0 1c8b5f5c51f77ee50ddb5d88efb37283
++ entry .all   `interval.all(p)`: se cada ordinal satisfaz o predicado, parando no primeiro que não satisfaz
+
+@ 0 1 0 1a3d4545c3614c1b1c6a117c24a4755c
++     um intervalo confinado a ele — cada ordinal entre dois índices válidos é ele mesmo válido —,
+
+@ 0 1 0 0abd0469a30b67ed0777b29808e4fe63
++     meio do âmbito implícito do tipo opaco.
+
+@ 0 1 0 0ab6eed64b5b1a7f0a48ee0a4120a26f
++     `xs.size.z`. Restrito como `size` é numa `List` ou `Chain`. Não é confinado: não é um
+
+@ 0 2 0 1a65e251daa6c6510dd66f1e5717fd52
++     forma total. Sobre um recetor tipado como `& Populated` (um literal `List(a, b)`, um
++     resultado de `occupied`), adapta-se e devolve o `Ordinal in xs.type` puro, de modo que
+
+@ 0 1 0 0f247a771dc74e890ba16267fda05079
++     rudiments. Restrito como `size` é numa `List` ou `Chain`.
+
+@ 0 1 0 178dc273d80acf46179af3576725bd1c
++     Uma marca não pode servir a dois recetores — `Ordinal in xs.type & Ordinal in ys.type` não
+
+@ 0 1 0 0498314d7fc46f43078d34ef31eafa68
++     `shared(i)` transforma um `Ordinal in xs.type` num `Ordinal in ys.type`, e
+
+@ 0 1 0 17ed6dafe356de12061f35b95c03426e
++     `n.u` para uma contagem baseada num, ou `Ordinal.zerary(n)` e `Ordinal.uniary(n)` —, e um
+
+@ 0 1 0 0cba2e6595290fe207007d288b81fcad
++     caminho, com os inline `le`, `lt`, `ge` e `gt`). Todos eles ficam no próprio âmbito
+
+@ 0 1 0 11c080cb8ce9062f14e6834d7232592d
++     Um ordinal *confinado*, `Ordinal in xs.type`, é um `Ordinal` cujo tipo regista que ele
+
+@ 0 1 0 0326b22175abb5f307403d3ed509e603
++     rudiments criam-nos, e ler `xs` num deles é total. A aritmética sobre um ordinal
+
+@ 0 1 0 1efefbfc22263af30e5bd3ae00e30174
++     `within` confina-o de novo.
+
+@ 0 1 0 0c85f6d31809d0cd1b135d5150611957
++     em toda a parte.
+
+@ 0 1 0 04c48eb92ede1ae506744be85462f216
++     inicial e um tamanho empacotados num único `Long`, de modo que um intervalo não custa
+
+@ 0 1 0 15243bde4557c3c90e62385908e94ae9
++     Um intervalo pode ser *confinado*, `Interval in xs.type`, quando cada ordinal nele é um
+
+@ 0 1 0 1cdf78be8a3246b11ec2d4afe18983f4
++     cada leitura lá dentro é total. O `xs.gamut` simples é o mesmo intervalo sem a marca.
+
+@ 0 4 0 03aaa885590568a20b06aa1e1037fce6
++ entry .Span   um intervalo localizado de caracteres num código-fonte — um deslocamento, uma linha, linhas ou uma área — num único `Long`
++     `Span` é o tipo opaco `denominative.internal.Span`, exportado aqui: uma posição num texto
++     de código-fonte, empacotada num único `Long` marcado por um `Span.Mode` nos seus três bits
++     superiores, para que um parser possa registar uma posição em cada nó que constrói sem
+
+@ 0 1 0 126847b1999d4b6a1b24c80923ab716a
++     Cada acessor que um modo não carrega devolve `Unset`. Linhas, colunas e deslocamentos são
+
+@ 0 1 0 04d2c75a7b5899851cc18bc878ab61bb
++     colunas e 2¹¹ linhas de extensão. Os parsers de XML, TEL, YAML e código-fonte registam as
+
+@ 0 2 0 19c1da46735b727d1d31be4084c5a106
++     representado pelo tamanho partilhado. Ele só é criado por `xs.coextent(ys)`, que faz a
++     única verificação de tamanho e devolve `Unset` quando os tamanhos diferem. Um ordinal
+
+@ 0 1 0 1e1817d0122a291208553b3e437761ce
++     dá o token no sentido inverso, e o seu `each` itera sobre a extensão partilhada com um
+
+@ 0 2 0 07c396216c01092f0d2053c741b653f0
++       âmbito implícito de cada tipo opaco: um utilizador nunca nomeia `internal`, e `ordinal.n0`,
++       `interval.size` ou `span.mode` resolvem-se sem import.
+
+@ 0 1 0 178604eca32bfc2c0561a64fa2e475cb
++         a partir de inteiros e as instâncias de aritmética e de ordenação, todos no âmbito
+
+@ 0 1 0 03f58d5e5deb0d110e4059f2e9501570
++     entry .uniary   `Ordinal.uniary(n)`: o ordinal na contagem `n` baseada num, como `n.u` o escreve
+
+@ 0 1 0 13a5381a27cdc1a51d555d1291086122
++         encontrado para um recetor confinado; este gémeo é, e ele descarta a marca, pois a
+
+@ 0 1 0 1c8a5cec58f1ba190285ba0a68091320
++   entry .Interval   o intervalo opaco, um início e um tamanho empacotados num `Long`
+
+@ 0 1 0 03762b887eecd3440207096c77fe1fcb
++         O intervalo de cada índice válido de um valor desse tamanho, que é como `gamut` é
+
+@ 0 1 0 033b945f7c1c425c12f575f18e2a04af
++   entry .Span   o span de código-fonte opaco, um modo e os seus campos empacotados num `Long`
+
+@ 0 1 0 0d3b53396f2500ca1e93c5fa341ebd3c
++     entry .empty   o span que não regista posição alguma, com todos os bits zero
+
+@ 0 1 0 1fc7394819c8f1380f2ce26214cd523c
++   entry .Coextent   o token opaco de mesmo tamanho, representado pelo tamanho partilhado
+
+@ 0 2 0 1408d8b15be93db5035409c613790a48
++     entry .size   o tamanho que os dois valores partilham
++     entry .each   `shared.each { (i, j) => … }`: cada posição partilhada, comprovada contra os dois valores
+
+@ 0 2 0 1e2c5d6dab5c79fc1366fd5cbc3ed8a5
++   entry .next   o ordinal depois deste; num intervalo, o ordinal depois do seu fim (o seu `limit`)
++   entry .previous   o ordinal antes deste, limitado em `Prim`; num intervalo, o anterior ao seu início
+
+@ 0 1 0 033025077ae10a93003aea8650540a64
++   entry .n1   o ordinal como uma contagem `Int` baseada num: `Prim.n1` é `1`
+
+@ 0 1 0 0efffde3658912520d32e850795d8b79
++       A única verificação de limites que transforma um `Ordinal` simples num
+
+@ 0 1 0 03d15b3b287088331a83f9193e64c05a
++       ele confina-o de novo a outro valor.
+
+@ 0 1 0 0138cf6fa01d04ea034cc3d22a2f3861
++   entry .size   o número de ordinais num intervalo
+
+@ 0 2 0 073418f555adb84018cca0b6dbd621b2
++   entry .vacant   se um span é `Span.empty`, sem registar posição alguma
++   entry .exists   se um span regista uma posição de qualquer modo
+
+@ 0 1 0 13c2bf1c61168a6907a712e8c77834d2
++       do último carácter.
+
+@ 0 1 0 1f56ba74512e5b51051162820a9265dd
++   entry .singleLine   se um span está numa única linha: um span `Line`, ou uma `Area` dentro de uma linha
+
+@ 0 1 0 09ded57e6281c5b314510b4bb4b655fe
++ entry .Zerary   um padrão que casa com um `Int` e vincula-o como um `Ordinal` baseado em zero
+
+@ 0 1 0 07280e1f3974b37f0dc31032d80a0054
++       assim que um match sobre um resultado inteiro — um índice devolvido por uma busca, por
+
+@ 0 1 0 0cac7758995d195012846c4ec67514b9
++       sucesso, de modo que é mais útil como um caso ao lado de `Unset` num match sobre um
+
+@ 0 4 0 0260e62cae51dc690d1195cc3a7fa977
++       contém, ou a distância do sujeito até ao ponto de acesso —, enquanto o próprio sujeito
++       continua limitado. `size` numa `List` (o sujeito é um número, o custo é a lista
++       inteira), `at(n)` numa `List` (um elemento, uma caminhada de `n`), `size` numa `Chain`
++       (um número, um stream forçado até ao fim) são dysasymptotic; `fold` sobre uma `List` não
+
+@ 0 1 0 0171eccd6f24246e1e702bb2bb026e43
++       operação sobre uma *representação*: `size` é gratuito numa `Sequence`.
+
+@ 0 2 0 0e9c58c31382cca70b9ae1ae480f8039
++       modo que cada reconhecimento de um custo oculto é um import que pode ser buscado com grep,
++       idealmente com âmbito de bloco e comentado.
+
+@ 0 2 0 054e84f8c069a90a1c6313f6cac8ced2
++       Restringe `size` numa `List` e tudo o que deriva dele (`gamut`, `limit`, `ult`, `pen`,
++       `ant`, `extent`, `iterate`, `retrace`), `last` e `lead` numa `List`, e as edições com
+
+@ 0 1 0 07095ddaa1a4adcc0aa6f38f763301f1
++   entry .LinearAccess   o custo de alcançar uma posição numa estrutura encadeada estrita caminhando a partir da sua cabeça
+
+@ 0 1 0 1bf067bbb5f28f30161b0a3df75a18ed
++       e `define` numa `List`, que reconstrói o seu prefixo. A cabeça é gratuita: lê-la é uma
+
+@ 0 2 0 0bf26fbc539a69e6047bb2b04bb0dd87
++   entry .UnboundedSize   o custo de forçar uma estrutura preguiçosa até ao fim, o que nunca retorna numa infinita
++       Restringe `size`, `last` e `lead` numa `Chain`. Habilitado por
+
+@ 0 1 0 13f482f7f130e6ed16df447bb948db3a
++       Por exemplo, os predecessores de um nó num grafo que armazena apenas sucessores: linear
+
+@ 0 2 0 19a27da9916cd0960ea94182015bfc1e
++       Importar um destes givens abre cada operação restrita pelo seu marcador `Dysasymptotic`
++       dentro do âmbito do import. Eles precisam de ser importados por nome — `import
+
+@ 0 2 0 09c325192318b838170cb9c17c9914b9
++       givens para o âmbito. O pacote funde-se com o do próprio guarda-chuva, de modo que
++       `import soundness.*` seguido do import nomeado é tudo o que é preciso. Limite o âmbito do
+
+@ 0 1 0 04aaa6abec6988df088cfc0bb4162a9e
++         label Sem restrição: o vazio é O(1) em qualquer forma
+
+@ 0 1 0 126173e3b1d73035061250261a9061b3
++   entry .linearSize   abre `size` e as operações derivadas do tamanho numa `List`, e as edições por cópia de um array congelado
+
+@ 0 1 0 0e517769f8505c4407453a07b0c27dec
++   entry .unboundedSize   abre `size`, `last` e `lead` numa `Chain`, que nunca retornam numa infinita
+
+@ 0 2 0 1f8693b9873cba9b1b9fde127d7ff415
++       Um `Ordinal` não tem renderização no âmbito implícito, porque nenhuma é correta em toda
++       parte: uma mensagem voltada ao utilizador quer `3rd`, um rastro de depuração quer os dois
+
+@ 0 2 0 0ebaf14354e9e7cc1f06762f64921acd
++       `import ordinalTextualizables.englishOrdinal` — e `ordinal.textual` usa-o; um import
++       curinga não traz givens para o âmbito.
+
+@ 0 1 0 0789a2a214d2136e07dbe0a630c11900
++   entry .uniaryOrdinal   a contagem baseada num marcada com `♭`: `Prim` é `1♭`
+
+@ 0 1 0 0fd8178c5a908c4617e2fb3e64adb0a9
++   entry .unmarkedUniaryOrdinal   a contagem baseada num pura: `Prim` é `1`
+
+@ 0 1 0 12b1600df749c7ed00fe10e0d7e78d0c
++   entry .intermediateOrdinal   os dois índices ao mesmo tempo, o baseado em zero e depois o baseado num: `Prim` é `⌞0⌟|⌞1⌟`
+
+@ 0 1 0 1532e888d545f186118575039405e9f8
++       `Countable` é a classe de tipos por trás de `size` e, por meio dele, de cada operação que
+
+@ 0 1 0 030e2dd1ed7aedaf10a6c132a04ad49e
++       pode ser testado quanto ao vazio, por omissão como `size == 0`.
+
+@ 0 1 0 0510f949a18f99900d5d21150964d298
++       mantidos num `val`.
+
+@ 0 1 0 068af49512b4559c02f4c19926eb87b5
++   entry #nil   se o valor está vazio; por omissão, se o seu tamanho é zero
+
+@ 0 1 0 157c2c26a30105e01b9958b5d95144b1
++   entry .list   o tamanho de uma `List`, por travessia; precisa de `dysasymptotics.linearSize` no âmbito
+
+@ 0 1 0 187ef7a473a0face040ea8eb0b63bef0
++       `import dysasymptotics.linearSize` esteja no âmbito. É paramétrico em subtipos, de modo que
+
+@ 0 2 0 171bfb47dd5d807c0c59a0c49ccb22da
++   entry .chain   o tamanho de uma `Chain`, forçando o stream inteiro; precisa de `dysasymptotics.unboundedSize` no âmbito
++       Numa chain infinita isto nunca retorna, e é por isso que a restrição é o mais forte
+
+@ 0 1 0 1242776dfaf33c65007d95638251bc74
++       A mesma contagem que `String#length`: um carácter fora do Plano Multilíngue Básico conta
+
+@ 0 1 0 08b29f4d169453e507369eef576f712e
++ entry .Vacuiscible   um valor que pode ser testado quanto ao vazio, em O(1) para qualquer forma: `Self is Vacuiscible`
+
+@ 0 1 0 0d7061c4a1abe5c90c653358f4a3ed2d
++       operação que só precisa de saber se um valor está vazio deve exigir `Vacuiscible`, e não
+
+@ 0 1 0 1bff5a7a74d056401b3884ac886f6c9d
++ entry .Applicable   um valor que pode ser lido num índice ou uma chave: `Self is Applicable by Operand to Result`
+
+@ 0 1 0 0dac078ad8b1961c1f0bab99ab1c8dbd
++       `#access` lê num índice válido. É o que `xs(index)`, `xs.at(index)`, `xs.defines(key)`,
+
+@ 0 1 0 02d095f2258b9eba007372d00fd856ec
++   entry #access   o elemento num índice que já se sabe ser válido
+
+@ 0 4 0 00e74cec185fdaa8148b98b2daf5587c
++   entry .frozenArray   um `Array[e]^{}` congelado lido num ordinal, por uma verificação de limites e uma leitura sem verificação
++   entry .sizedFrozenArray   um array congelado `Sized[length]` lido num ordinal variável
++       Um índice literal num array `Sized` é verificado em tempo de compilação e nunca chega a
++       esta instância; um ordinal variável continua a ser uma leitura `Optional` com
+
+@ 0 7 0 0dd819de15895dbf01ee7c71f8b53b3f
++   entry .indexedSeq   um `IndexedSeq` da stdlib lido num ordinal
++   entry .sequence   uma `Sequence` lida num ordinal, em tempo efetivamente constante
++   entry .list   uma `List` lida num ordinal caminhando a partir da sua cabeça; precisa de `dysasymptotics.linearAccess`
++   entry .text   um `Text` lido num ordinal, dando um `Char` (uma unidade de código UTF-16)
++   entry .map   um `Map` lido numa chave, dando o seu valor
++   entry .ledger   um `Ledger` lido numa chave, dando o seu valor
++   entry .hashMap   um `HashMap` mutável lido numa chave, dando o seu valor
+
+@ 0 1 0 0e13428d4951c3d31b4b9ac4188718b5
++ entry .Definable   atualização com cópia na escrita num índice ou uma chave: `Self is Definable by Operand to Result`
+
+@ 0 1 0 1f72f3b508d089d8016d5f210f4ba3ad
++       O gémeo de escrita de `Applicable`, por trás de `xs.define(index, value)` de rudiments:
+
+@ 0 1 0 1366dbdc09ea204e0f5f08fefe23beb0
++       devolve o valor inalterado, e uma chave ausente acrescenta uma entrada.
+
+@ 0 1 0 18c4880b91a6e0811f4b0de5fc9773e4
++ entry .Omissible   remoção com cópia na escrita num índice ou uma chave: `Self is Omissible by Operand`
+
+@ 0 1 0 0f2b822da0a27a321fa9392ab658a97d
++       cada edição dele copia o array inteiro de qualquer forma, de modo que remover uma posição
+
+@ 0 1 0 04d919fca8c656c70011b2e0d1225f08
++       fora da faixa, ou uma chave ausente, devolve o valor inalterado.
+
+@ 0 2 0 1c00558bc2ece9d111157f3f34774a8f
++       A extremidade final de um valor, por trás de `xs.last` de rudiments (que devolve `Unset`
++       num valor vazio, e um elemento puro num tipado como `& Populated`). Uma classe de
+
+@ 0 1 0 1a73eca9c96c180602f3fca7d1d2f0a9
++       caminha até ao fim; e `Chain` por trás de `dysasymptotics.unboundedSize`, pois força o
+
+@ 0 2 0 1a7eeae8b78bf65315145bd83ef33ce5
++   entry .list   o último elemento de uma `List`, caminhando até ao seu fim; precisa de `dysasymptotics.linearSize`
++   entry .chain   o último elemento de uma `Chain`, forçando-a até ao fim; precisa de `dysasymptotics.unboundedSize`

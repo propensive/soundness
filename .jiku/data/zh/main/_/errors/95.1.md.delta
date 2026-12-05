@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0737fc2d0fa89b8a0de0bf00a67c58f7
++ 当用户在一个需要做出选择的提示上按下取消交互的键（例如 `Esc`）时，Profanity 会抛出此错误。
+
+% 0 1 0 050bba268cfdde001796fb2051e9cab2

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 0739af7fafdfcfd41883bc8018d5139f
++ Este erro já não existe. A página é mantida para que o código não seja reutilizado, e para que
+
+@ 0 2 0 1ffe94c050a0a17908b98d15dee2644a
++ `Interpolable`. Cada interpolador agora define o seu próprio tipo de erro, então uma falha é relatada
++ no vocabulário daquilo que está a ser analisado, e não por um vocabulário partilhado.

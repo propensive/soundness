@@ -1,7 +1,0 @@
-orthant 2 release
-
-@ 0 3 0 0873f072e5d0024007ac2b54419de32b
-+   entry #Noscript   `<noscript>`: fallback for when scripting is off; transparent, plus `<link>`, `<style>` and `<meta>` children
-+       In a `<body>` it takes what its parent takes. The specification allows only `<link>`,
-+       `<style>` and `<meta>` in a `<head>`, which admits nothing else in any case; the three
-+       are admitted wherever the element is.

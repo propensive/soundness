@@ -1,0 +1,138 @@
+jiku 2 language
+
+@ 0 1 0 037f6ac6fcf10bb80e226d5e6cce4e86
++     Os combinadores leem-se como as perguntas que respondem. `or` fornece um fallback; `let`
+
+@ 0 1 0 19fa7a3f7e8e0fd500a7e61a34c2f927
++     valor presente que não passa num predicado; `assume` e `presume` exigem um valor,
+
+@ 0 1 0 17640a107043f65e1ef15f32ed8d6051
++     `Optional` deliberadamente não é uma mónada: não há `flatMap` nem compreensão `for` sobre
+
+@ 0 1 0 1783158fbaeb4e49160d771604c70742
++     carregada pelo programa num envoltório que cada passo posterior precisa de acomodar.
+
+@ 0 1 0 1de6cb02ecdcbf451d85ed21f0d14f95
++     recetor é realmente um `Optional` (chamar `let` num `Text` simples é um erro de
+
+@ 0 1 0 1da3e352c7333de5005cbc569fc442af
++     `Distinct` e `Mandatable` são os outros dois factos em nível de tipo: que um tipo não é
+
+@ 0 1 0 1bda3c400d07ded90528cc7c22b82a47
++     Com `Option`, cada passo embrulha, e o resultado pode ser um `Some(None)`; com `Optional`,
+
+@ 0 2 0 166d2109364e184316628a41198fe8ac
++     Cada acessor de coleção que pode não encontrar nada — `head` numa lista que não foi
++     provada `Populated`, `at` num `Map`, um índice numa `Sequence` — devolve um
+
+@ 0 1 0 1ffa75f7244c7d681c0c4c939121e355
++       uma protegida por uma prova `Optionality` de que o tipo do recetor é um `Optional`;
+
+@ 0 1 0 17b1163121fb180c1793fb62770450f0
++       que transforma um resultado Java anulável num `Optional`, e os dois givens `CanEqual`
+
+@ 0 1 0 07cc0091dbd3704a0a6db2fe5ac583e9
++       Dois factos da verificação de capturas importam para o utilizador. Um *array congelado*
+
+@ 0 1 0 1b19e8cf35033e921b2efb85d01b33c2
++       uma captura somente leitura em cada local de chamada assim que o método também recebe um
+
+@ 0 1 0 0876f0b286d82321173a30641f149d39
++       resultado então não pode entrar em `safely` nem numa variável de tipo; a forma que
+
+@ 0 1 0 1b285ef4e90d8b670163a19bc86db471
++       `nn` não o remove e `Unset | value` normaliza-se de forma previsível na resolução de
+
+@ 0 1 0 1c0398bde5b18b9f18be40fd732aa17f
++   entry .apply   transforma um valor anulável num `Optional`: `Optional(javaResult)`
+
+@ 0 1 0 09d650f8ce794449115837e897cf52e4
++       `Optional.check[value]` expande-se em nada se `Unset` for subtipo de `value` e, caso
+
+@ 0 1 0 0b13fd0fb6711ecc086674a33545a4c5
++       `CanThrow[Optional.Error]` no âmbito (`import unsafeExceptions.canThrowAny`, ou um
+
+@ 0 1 0 091403c0ded5acd10b4b560792823e65
++     O valor que cada `Optional` contém quando está ausente, e o tipo desse valor. É
+
+@ 0 1 0 12d73d05700cb52b1d568bc3b0b04f7d
++     palavra-chave. Compare com `== Unset` (os givens `CanEqual` em `Optional` admitem-no), case
+
+@ 0 1 0 0d1bd02979bc57980942d0b41da5c973
++     tipo, já que `Unset` se conforma a todos os `Optional`.
+
+@ 0 2 0 126cbd7e30bdafc20ca812df64bd53d0
++     recetor que é um bloco `optimizable` é reescrito para que o fallback seja fornecido
++     diretamente ao bloco, sem `Optional` intermediário, e um recetor cujo tipo não é um
+
+@ 0 1 0 009b4ed2df1e769105fff36b04e6d6bb
++     Precisa de uma prova `Optionality` para o tipo do recetor, que está no âmbito implícito
+
+@ 0 1 0 06fdc17e8caa88aa059ee975e64cae62
++     `Optional`. É `let` e `or` num só passo, e é expandido inline.
+
+@ 0 1 0 123e03e73671a69a13bdb560749f8130
++     ele, e, caso contrário, o recetor inalterado. O sentido é “mascarar”: o predicado nomeia
+
+@ 0 1 0 1e7be541515ef317123b72af2f0904ef
++     `CanThrow[Optional.Error]` no âmbito — `import unsafeExceptions.canThrowAny`, ou um
+
+@ 0 1 0 1cb51297588c8e3505e81f219169108a
++     `optional.option` é `Some(value)` ou `None`. A conversão destina-se à borda de um
+
+@ 0 1 0 1868e88294b31301101dcddefd6c2dd8
++     `optional` num `java.util.Optional` converte de volta.
+
+@ 0 1 0 181bb0e029150ec80e0ecd292548892d
++     Duas extensões partilham o nome: `option.optional` é o valor de um `Some`, ou `Unset`
+
+@ 0 1 0 098db9178285be190764198dbc523483
++     `value`, e `Unset` caso contrário: um filtro e uma transformação num só match. A função
+
+@ 0 3 0 042ed09c64b5b17310553b423c67ce6c
++     `collection.compact` descarta todos os `Unset` e produz os valores presentes, reconstruídos na
++     forma da própria coleção: uma `List[Optional[Text]]` compacta-se numa `List[Text]`, um
++     `Set` num `Set`. Funciona em qualquer coleção `Traversable`; a sobrecarga sobre um
+
+@ 0 1 0 12865dec257035ba0bbf2894935648ca
++     presença, com a resposta registada no tipo do resultado, onde `compact` descartaria as
+
+@ 0 1 0 17b3cc316e96aced103760f804e12560
++     `apply` indexado de concordance usa-o para que `xs(index).or(fallback)` leia a posição já
+
+@ 0 1 0 18ad432c5627cef719b835f963abda07
++ entry .invite   uma instância de um tipo, se houver uma no âmbito, ou `Unset`
+
+@ 0 1 0 076dd44d427039ee1510e63d8380d1e1
++       Um `Default[value]` é um thunk por nome, `() => value`, de modo que um valor predefinido caro de
+
+@ 0 1 0 1dbe0a4273ff8d3a114dd4566bac3c1c
++   entry #apply   o valor predefinido, calculado a cada chamada
+
+@ 0 1 0 09f7120c225181480fe4ab2655031dbe
++ entry .Optionality   a prova de que um tipo é um `Optional`, exigida por cada combinador
+
+@ 0 1 0 0d451cd96768ea57097d25b52a29ebb8
++       `layGiven` recebem uma `Optionality[optional.type]`, então só se resolvem num recetor
+
+@ 0 1 0 01701591d13414a011464a1133e78d7e
++       macro que estabeleceu o facto por conta própria.
+
+@ 0 1 0 148e31313fd22a1a054dff43e3c48e60
++       macro que remove todos os `Unset` de um tipo união e regista o que sobra como o seu
+
+@ 0 1 0 09499aa8690f64871c61a9d6cf4db21e
++       erro `↯/s.20.1`, _the value is not an `Optional`_. O código de derivação usa-o para
+
+@ 0 1 0 0b7f9e9f0dda9dd70b92b7ce72ad11ca
++     `(using Unsafe)` e chama-se `unsafe…`; quem chama fornece o token por meio do bloco
+
+@ 0 1 0 11bfb522e4c01995056f620531cc3f91
++       recetor `optimizable` para que o fallback lhe seja fornecido diretamente.
+
+@ 0 2 0 000270380559bf8415294b466926123f
++   entry .concrete   a macro de `typeRef is Concrete`: falha com o erro `↯/s.20.5` num tipo abstrato
++   entry .distinct   a macro de `typeRef is Distinct from union`: falha com o erro `↯/s.20.2` num subtipo
+
+@ 0 1 0 1ae69a0561eb73b9130cafc89a3c32ba
++   entry .optimizeOr   a macro por trás de `or`: expande o fallback inline num recetor `optimizable`

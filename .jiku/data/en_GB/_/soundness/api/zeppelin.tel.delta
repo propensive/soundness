@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 1181cb68b2d5765104709ab8315bb156
++     stream when it is read. An archive serialises as a stream of bytes, so writing one is
+
+@ 0 1 0 0bb0529245c149000599b519abe37c4f
++         Its name serialises with a trailing `/` and the DOS directory attribute is set.
+
+@ 0 1 0 1c43ceefd3dbc4e8073f638a97217dc2
++         `Zipfile#entry`, by serialising a `Zipfile`, by opening an archive as `Zip` or `Jar`, and
+
+@ 0 1 0 128876e7fb1e1efd1900e756db01cc92
++           row  `DuplicateEntry(path)`  1  _the path `path` is a duplicate entry_  refused before any byte is serialised
+
+@ 0 1 0 173daf500c01507d101a258c2e4cb64a
++       `directory.archive[Zip]()`, and it serialises as a stream, so it is written to any
+
+@ 0 1 0 0c5034aefb62ef191a3edf40eda0ccc6
++   entry .streamable   serialises a `Zipfile` as a stream of bytes, so it can be written anywhere
+
+@ 0 1 0 1c815bdbf87b4d831d40d8a0e5612c3c
++       serialising refuses duplicate entry names. It is in the companion of `Zipfile`, so

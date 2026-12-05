@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0c4d7c7f654181041e679027cb560e40
++ Um elemento entra num filtro de Bloom pelo seu digest, e o digest de uma case class é feito a
+
+@ 0 1 0 09f93b5843a4cd251fe1d623d77905f0
++ [Fazer hash dos seus próprios tipos](../../soundness/modules/hashing.md#hashing-your-own-types)

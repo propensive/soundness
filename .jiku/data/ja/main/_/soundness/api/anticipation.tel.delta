@@ -1,0 +1,115 @@
+jiku 2 language
+
+@ 0 3 0 0654de8e208a755813e6a6c6308fdd03
++     やり取りの大部分は二つの型クラスが担う。それぞれは**ドメイン**によってパラメーター化される。ドメインとは、やり取りされる概念を名指すシールされたマーカー型である（`Paths`、`Urls`、`Instants`、`Durations`、`Uuids`、`Hostnames`、`EmailAddresses`、`IpAddresses`、`HttpStreams`、…）。
+
+@ 0 7 0 055410c3bf6d37d91ed1863ff9c76450
++     モジュールの残りは、同じ考えを他の概念に適用したものである：`Text` そのもの（すべてのライブラリが共有する不透明な文字列）、バイトのための `Data`、名前付きの形式へのエンコードのための `Encodable`、ログのランタイムなしにログを記録するための `Loggable`/`LogSink`/`Transcribable`、端末での描画のための `Printable` と `Termcap`、色のための `Chromatic`、`Chroma`、ピクセルの `Channel`、画像のための `Graphical`、ブラウザのロケーターのための `Focusable`、名前のための `Nominable`、テキストへの変換のための `Textualizable`、そしてスレッド間で共有して安全なケイパビリティのための `Durable`。
+
+@ 0 1 0 1c4ffebfff136c17133bd68735edd5c3
++ entry .Timekeeper   時刻を告げるもの。Unix エポックからのミリ秒で
+
+% 1 1 0 03dcbeb792070e031f77bbd83bba803e
+
+@ 0 8 0 0479b2918ec5441c09585378685336cb
++       何かに現在時刻を刻印するライブラリが必要とする最小限のものである。
++       これによりライブラリは時刻をコンテキストから受け取り、システムの時計を自分では読まない。
++       tar のエントリーの更新時刻とキャッシュの期限切れは、スコープにある `Timekeeper` が告げる。
++       コンパニオンのインスタンス `system` はシステムの時計なので、何もインポートする必要はない。
++       スコープにある given がそれに取って代わる。
++       aviation の `Clock` は `Timekeeper` であるので、`given Clock = Clock.fixed(instant)` は両方の時刻を固定する。
++   entry .system   システムの時計 `System.currentTimeMillis`。既定のもの
++   entry #milliseconds   現在の時刻。Unix エポックからのミリ秒として
+
+@ 0 2 0 1218b48741b1e98a060e0b9ae0eae121
++       シンクは `Durable` なケイパビリティである。すべてのタスクが書き込むので共有され同期されており、アンビエントで、通常はインポートされたパッケージの given である。
+
+@ 0 4 0 0369b46e5118034f1f9b1374d22bd653
++       `value is Printable` は `Termcap` が与えられたときに値を `Text` へ描画する。このため色やスタイルを持ち得る値（escapade の `Teletype`、`Message`）は、ANSI をサポートしない端末では素のテキストへと格下げされる。
++       turbulence の `Out.println` と `Err.println` は、スコープに `Termcap` があれば任意の `Printable` な値を受け取る。
+
+@ 0 1 0 18afe3039c6998991d4b05bd9af70e93
++ entry .Termcap   端末の機能：ANSI のサポート、色深度、大きさ
+
+@ 0 6 0 0f2578c2e84c5ea51eaa6bd50d63ccab
++       スコープにある `Termcap` は、`Printable` にどう描画するかを伝える。ANSI のエスケープが理解されるかどうか、何色が使えるか、そして端末の幅と高さである。幅と高さの既定は無制限（`Int.MaxValue`）なので、何も折り返されない。
++       固定のものは `termcapDefinitions` から名前でインポートする。ambience の `termcaps.environmentTermcap` は端末の機能を環境から読み取り、デーモンの呼び出しはそのクライアントのものを運ぶ。
+
+@ 0 4 0 0de926914739eb7e057055feb20dab4c
++   entry #ansi    端末が ANSI のエスケープシーケンスを理解するかどうか
++   entry #color   端末が表示できる色の数
++   entry #width   端末の幅（桁数）。わかっていなければ無制限
++   entry #height   端末の高さ（行数）。わかっていなければ無制限
+
+@ 0 1 0 17b088f8b2667e070479cb8dd8072cdd
++ entry .ColorDepth   端末が表示できる色の数。なしから 24 ビットのトゥルーカラーまで
+
+@ 0 3 0 0ad71ba617ba510b13246cd83d1cea6b
++       最も能力の低いものから高いものへと並んだ列挙型である。`NoColor`、基本的な ANSI のパレットである `Indexed8` と `Indexed16`、カラーキューブを持つ 88 色と 256 色のパレットである `Cube4` と `Cube6`、そして 24 ビットカラーの `TrueColor` である。
+
+@ 0 3 0 05d1a2593e294f46073154f9483fe237
++   entry .apply   `tput colors` が報告する端末の色数に対応する色深度
++       8 は `Indexed8`、15 か 16 は `Indexed16`、52、64、88 は `Cube4`、256 は `Cube6`、65536 か 16777216 は `TrueColor`、それ以外は `NoColor` である。
+
+@ 0 3 0 101cd8d3567877b80e5c048b5d575fda
++   entry .basicTermcap   ANSI のサポートも色もない端末。素のテキスト
++   entry .xterm256Termcap   256 色のパレットを持つ ANSI 端末
++   entry .xtermTrueColorTermcap   24 ビットのトゥルーカラーを持つ ANSI 端末
+
+@ 0 1 0 062ef39079daf62c0966ce4406752636
++ entry .Chromatic   任意の表現の色を、詰め込まれた 24 ビット RGB の `Chroma` へ還元する型クラス
+
+@ 0 3 0 0519a64ecf2dc6b510bb5aa3a76ccaf0
++       `color is Chromatic` により、描画やスタイル付けを行う API が任意のライブラリの色を受け付けられる。cataclysm の CSS、savagery の SVG、escapade の端末のスタイル付けはそれぞれ `Chromatic` な値を受け取り、iridescence の色空間とピクセルがインスタンスを提供する。
+
+@ 0 6 0 1638ed9be05d09c406938298ba5eb97e
++   entry #convert   `Chroma` としての色
++   entry #chroma   `Chroma` としての色：`color.chroma`
++   entry #red     色の赤の成分。0 から 255
++   entry #green   色の緑の成分。0 から 255
++   entry #blue    色の青の成分。0 から 255
++   entry #contramap   まずこの型の色へ写すことで得られる、別の型のインスタンス
+
+@ 0 4 0 0e47236c48b79fdb1606b652b5a0d108
++ entry .Chroma   `Int` に詰め込まれた 24 ビット RGB の色。`Chromatic` の共通通貨
++     `Chroma` は不透明型 `anticipation.internal2.Chroma` で、ここにエクスポートされている。下位 24 ビットに赤、緑、青をそれぞれ 8 ビットずつ、上位のものから順に保持する `Int` である。
++     すべての `Chromatic` のインスタンスが変換する先の型であり、それ自身も `Chromatic` である。
+
+@ 0 2 0 1441a8eeba283e191df83ecf087ccac5
++     `red`、`green`、`blue` の拡張メソッドは成分をマスクするので、`Int` の上位 8 ビットが色の一部になることはない。`underlying` は詰め込まれた `Int` を与える。
+
+@ 0 3 0 1e9e81d6c35148751bdb8dae692edcaa
++       直接使うためのものではない。`Chroma` はここから `anticipation` パッケージにエクスポートされており、そこにあるそのページに詳しい説明がある。
++   entry .Chroma   詰め込まれた 24 ビット RGB の色。`anticipation.Chroma` を参照
+
+@ 0 6 0 107c94afd52ca8610594e05b0183038b
++       チャンネルはビット深度を持つ色の成分で、インスタンス化されることはない。`Red[10]` は 10 ビットの赤である。
++       ピクセルの**レイアウト**は、`(Red[10], Green[12], Blue[10])` のように上位のものから順に並べたチャンネルのタプルであり、iridescence のピクセルの型はレイアウトによってパラメーター化される。
++       各チャンネルの系列はリテラルのラベル（`"red"`、`"cyan"`、…）を持ち、コンパニオンにあるマッチ型はそれによってレイアウトの中のチャンネルを見つける。階層は開かれているので、ライブラリは独自のラベルを持つチャンネルを加えられる。
+
+@ 0 10 0 0ba9ffc11aaa374405949b2726227248
++   entry .Label   チャンネルのリテラルのラベル：`Label[Red[8]]` は `"red"`
++   entry .Bits   チャンネルのビット深度：`Bits[Red[8]]` は `8`
++   entry .TotalBits   レイアウトの全体のビット幅
++   entry .Has   レイアウトがあるラベルのチャンネルを持つかどうか。リテラルの `Boolean` である
++   entry .Shift   レイアウト内でのラベル付きのチャンネルのビットオフセット
++       その下に詰め込まれたチャンネルの幅の合計である。
++       そのチャンネルを持たないレイアウトに対しては簡約されないので、`.red` や `.cyan` のようなアクセサーは、それを持つレイアウトに静的に限定される。
++   entry .Depth   レイアウト内でのラベル付きのチャンネルのビット深度
++   entry .Storage   レイアウトの一つのピクセルを保持する最も狭いプリミティブ：`Byte`、`Short`、`Int`、`Long`
+
+@ 0 9 0 1b703914d27e1ef71c5c7ffd46b40d26
++   entry .Red   あるビット深度の赤のピクセルのチャンネル。ラベルは `"red"`
++   entry .Green   あるビット深度の緑のピクセルのチャンネル。ラベルは `"green"`
++   entry .Blue   あるビット深度の青のピクセルのチャンネル。ラベルは `"blue"`
++   entry .Alpha   あるビット深度の不透明度のピクセルのチャンネル。ラベルは `"alpha"`
++   entry .Cyan   CMYK のレイアウトのためのシアンのピクセルのチャンネル。ラベルは `"cyan"`
++   entry .Magenta   CMYK のレイアウトのためのマゼンタのピクセルのチャンネル。ラベルは `"magenta"`
++   entry .Yellow   CMYK のレイアウトのためのイエローのピクセルのチャンネル。ラベルは `"yellow"`
++   entry .Key   黒（CMYK の K）のピクセルのチャンネル。ラベルは `"key"`
++   entry .Grey   モノクロのレイアウトのための灰色の強度のピクセルのチャンネル。ラベルは `"grey"`
+
+@ 0 3 0 154f2f920f7fd8430d1a41ac334e2b73
++   entry #width    画像の幅（ピクセル数）
++   entry #height   画像の高さ（ピクセル数）
++   entry #pixel    ある列と行にあるピクセルの色

@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 1 0 0dfce746d7ebaa0b1cd25f7f62092a53
++ Lançado quando uma ligação de socket estabelecida falha durante o uso.
+
+@ 0 2 0 0ec654a5b6f951fd074da40f8e04267c
++ Isto é diferente de uma falha ao ligar, que é um `ConnectError`. Um `Socket.Error` significa
++ que a ligação foi feita e depois falhou: durante um accept, uma transmissão ou um fechamento.
+
+@ 0 1 0 181bd4d2246a85f501ec24baf4cac936
++ Uma troca de datagramas (`Socket.Backend#exchangeUdp`) ou uma receção num socket
+
+@ 0 2 0 1e67c60fe34bb1c70c807b06c8166f4e
++ O motivo distingue a operação que falhou. Uma ligação que falha durante a transmissão
++ normalmente deve-se ao fechamento pelo par, a um timeout ou à rede; tentar de novo é razoável

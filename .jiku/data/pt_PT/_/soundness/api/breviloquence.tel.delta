@@ -1,0 +1,636 @@
+jiku 2 language
+
+@ 0 2 0 1c27a2d21e4189b209d12310d541541e
++     são analisados num valor `Cbor`, case classes são convertidas de e para ele com codecs
++     derivados das suas definições, e navegação, atualizações e lentes funcionam como funcionam
+
+@ 0 1 0 03dc6d8c1f906ed10420abdf4b131163
++     numa forma binária compacta, e acrescenta **tags**, que anotam um valor com o seu
+
+@ 0 2 0 15f0af28b97afaf108151db8a412decf
++     nó. Um valor é codificado com `in[Cbor]` e uma árvore é descodificada com `as[T]`; os bytes
++     vêm de `Cbor.Ast.encodable` e voltam por meio de `Cbor.Ast.parse` ou, num só passo em
+
+@ 0 1 0 04543863f9e1ca870592b1443cce307a
++     a descodifica por meio de `Decodable in Cbor`, derivado para qualquer case class ou
+
+@ 0 1 0 1785c7b62c87de2e1ff723794e58362e
++     diretamente num produtor de bytes, sem construir nenhuma árvore; `Inlinable.parsable[T]`
+
+@ 0 3 0 176cd33ce565c3350b181fb7737ace84
++     `derives Cbor.Direct` gera ambas num objeto companheiro, e `import codecs.direct`
++     seleciona o codec gerado para cada registo no âmbito. Uma terceira opção,
++     `import codecs.strict`, faz de um registo sem codec direto um erro de compilação. Sem
+
+@ 0 1 0 1596b2653b7cc5a51c98a694039afb85
++       um `Cbor` um corpo de pedido ou resposta `application/cbor` com o telekinesis. Apenas
+
+@ 0 1 0 052792e9c30479890a0592a1e3ced0c7
++     cada pacote de escolhas se funde com o do próprio guarda-chuva: um utilizador escreve
+
+@ 0 1 0 00cba395e45c934604e73fd83ca373f0
++ entry .Cbor   um documento CBOR: uma árvore imutável, com os seus codecs, ganchos de parser e óticas
+
+@ 0 2 0 0217cec6174d12b1163659b6354934b1
++       codificação produz e cada descodificação consome. Ele é `Dynamic`, então, com
++       `dynamicAccess.dynamicCbor` no âmbito, os campos de um mapa são lidos como membros, um
+
+@ 0 1 0 0a6fcf1152cc551a179b9274c50b49b4
++       estruturalmente com `==`, com as entradas de mapa posição a posição (o CBOR canónico
+
+@ 0 1 0 1c5566972641ab6304cd7287a8c91f16
++       `Cbor.aggregableParsed`, que transformam bytes em chunks numa árvore ou num valor, os
+
+@ 0 1 0 0b94ed3550c7b23001202fdcd80c878b
++       `.Direct`. Todos eles estão no âmbito implícito: apenas as políticas em
+
+@ 0 1 0 112359485fd441e11c25f967b7eb7294
++       A descodificação precisa de uma `Tactic[Cbor.Error]` no âmbito (`strategies.throwUnsafely`,
+
+@ 0 2 0 050b877b693824fa127e6fde8dea68c8
++       `(? >: Cbor) is Dynamical` está no âmbito — `import dynamicAccess.dynamicCbor` para um
++       âmbito inteiro, ou um bloco `dynamically[Cbor]:` para uma expressão —, para que um nome de
+
+@ 0 1 0 092452ab077536ec0e5e96cfc93b5a10
++       era pretendido. Lança `Cbor.Error` se o recetor não for um mapa.
+
+@ 0 1 0 03d662f18d8d13db0ec1d1bc736ab3d2
++       chave `values`. Lança `Cbor.Error` se o recetor não for um mapa ou se o campo não for um
+
+@ 0 1 0 10cfcb76c50e6d9013d2fb718d77bc09
++       entrada. Ambos lançam `Cbor.Error` com `NotType(found, Map)` se o recetor não for um
+
+@ 0 1 0 03496df599449f12155a52e420e1c881
++   entry #as   descodifica o documento como um tipo, por meio do seu `Decodable in Cbor`
+
+@ 0 1 0 04f104f744455c27138677bee3badcc1
++       `Tactic[Cbor.Error]`. Uma case class é descodificada a partir de um mapa pelo nome dos
+
+@ 0 2 0 168b753ae748dda5176b4f543485f2cf
++       um valor de tipo errado conforme diz `optionalityOptions`. Sob um âmbito `Validate`, todo
++       campo ausente ou de tipo errado acumula o seu próprio erro, com um `Pointer` para ele, e a
+
+@ 0 1 0 014c24176923d08319c8ad318f73e2cc
++       ser descodificado, navegado e atualizado.
+
+@ 0 1 0 0f184664b2f80740116386978d5a8e92
++       no âmbito para o tamanho do bloco. `Cbor.emit(cbor)` é um `Iterator[Data]^` que serializa
+
+@ 0 1 0 0951f802ad8d58be068ddaf04cebe624
++       bloco a `deliver` à medida que ele se enche, a forma para escrever num ficheiro, um
+
+@ 0 1 0 0f5780f201794fd30f860238a4a96dec
++       `stream.transfer`, ou enviado para onde quer que um `Streamable by Data` seja aceite, sem
+
+@ 0 1 0 157166c3b21cf49e16144e37df1c938a
++   entry .aggregable   lê bytes em chunks num `Cbor`: o given por trás de `read[Cbor]`
+
+@ 0 1 0 0b21a85ad5803f761bd3f4b5885408f9
++   entry .aggregableDerived   sob `codecs.derived`, o caminho por árvore mesmo onde há um `Cbor.Parsable` no âmbito
+
+@ 0 3 0 08032f3da745eb2508ddff9b319f9847
++       precedência sobre `Cbor.aggregableParsed` e aplica-se exatamente onde aquele se aplicaria,
++       de modo que `read[T in Cbor]` analisa a árvore e a descodifica por meio do
++       `Decodable in Cbor` do tipo, mesmo quando há um parser direto no âmbito.
+
+@ 0 1 0 0906893d4eda5df31ca7a6c572071f8a
++       no âmbito, de modo que o valor é codificado numa árvore por meio do seu
+
+@ 0 1 0 05872a90119df3ee03b3fab5c0c4d3b1
++   entry .option   descodifica um campo `Option[T]`, pelas mesmas três políticas de `optionalityOptions` que `Cbor.optional`
+
+@ 0 1 0 0a7dd17581368d451bca76739423d12e
++       `Cbor.Error` sob as estritas; um valor presente é descodificado como `Some`.
+
+@ 0 1 0 021e98bf7f395b1412ddf3fc122fafb3
++   entry .unit   descodifica o `null` do CBOR como `()`
+
+@ 0 1 0 00184aab922a04fd10da9f894a153545
++   entry .boolean   descodifica um booleano CBOR como `Boolean`
+
+@ 0 1 0 1455688c49dcc36d1dae83cbea25da62
++   entry .double   descodifica um float CBOR como `Double`, ou um inteiro alargado para um
+
+@ 0 2 0 049165e2e32d682700a5a8fa579ead8b
++   entry .float   descodifica um float ou inteiro CBOR como `Float`
++   entry .long   descodifica um inteiro CBOR como `Long`, ou um float truncado para um
+
+@ 0 1 0 0ebd673f954f933e00995eb3edafd7b0
++   entry .int   descodifica um inteiro CBOR como `Int`
+
+@ 0 1 0 123f5c672f297eaf1859ca1e2c787f66
++   entry .text   descodifica uma string de texto CBOR como `Text`
+
+@ 0 2 0 0beb9d7b0fdcf94501ce4471ac555acf
++   entry .string   descodifica uma string de texto CBOR como `String`
++   entry .byteString   descodifica uma string de bytes CBOR como `Array[Byte]` congelado, ou seja, `Data`
+
+@ 0 1 0 142b4c3f6fbc041105e0a5a4187f0ba3
++   entry .cbor   descodifica um `Cbor` como ele mesmo, para que um campo possa manter a sua subárvore como documento
+
+@ 0 1 0 14a96d935b9954091eaf10ac0a8625d3
++   entry .setEncodable   codifica um `Set[T]` como um array CBOR dos seus elementos, na ordem do conjunto
+
+@ 0 1 0 19ffb5ebdf29e09518b94173320e5874
++   entry .collectionDecodable   descodifica um array CBOR em qualquer coleção `Iterable` com uma `Factory`
+
+@ 0 1 0 0aba5aaca007a94e1f6ed6f98cc0667e
++       `.seriesDecodable` são as suas contrapartidas para os próprios `List`, `Set` e `Sequence` do
+
+@ 0 1 0 1ec5abefcef029a10fbb5ada7856ab30
++   entry .listDecodable   descodifica um array CBOR como uma `List[T]`
+
+@ 0 4 0 1ccaf0d90c349f0702508ccaaf5623ee
++   entry .setDecodable   descodifica um array CBOR como um `Set[T]`
++   entry .seriesDecodable   descodifica um array CBOR como uma `Sequence[T]`
++   entry .mapDecodable   descodifica um mapa CBOR com chaves de texto como um `Map[K, V]`
++       Cada chave é descodificada por meio do `Decodable in Text` de `K` e cada valor por meio do
+
+@ 0 1 0 140ce488d16db9260333ececf25edb75
++       `Cbor.Error(NonStringKey)`. Um nó que não é mapa é descodificado como um mapa vazio.
+
+@ 0 2 0 1f0a2940dcfa7dff0a0562d0733a5b77
++   entry .lens   `cbor.lens(_.field = value)`: uma `Lens` de um documento para uma das suas entradas de mapa
++       Cada nome torna-se um `name is Lens from Cbor onto Cbor` que lê a entrada com
+
+@ 0 1 0 15e0bf0aa39369b7133bf4645a3db5d7
++       pedido ou de resposta: `cbor.generic` é o par do tipo de média e dos bytes. Os
+
+@ 0 1 0 1eb0b560275ac7371cdd461528603e16
++       única vez, que um `Status` é codificado como o mapa da sua variante, com uma entrada
+
+@ 0 1 0 109c32c27d4e263c1685fe97e7e52707
++       descodificado lendo de volta a mesma entrada. O resultado é um `.DiscriminantKey`, a única
+
+@ 0 4 0 1350bb1e7ba5be6c1b06d9663908bcf1
++         A classe que `Cbor.discriminatedUnion` devolve: um `Discriminable` com `Form = Cbor` que
++         escreve o nome da variante sob `#key`, lê-o de volta da mesma entrada e remove a entrada
++         antes que uma variante seja descodificada como o seu produto. É uma classe nomeada, e não
++         uma instância anónima, porque um parser direto gerado despacha sobre o discriminante de
+
+@ 0 2 0 1af3f746787b56790f9b0e0694949278
++     entry #variant   o documento com a entrada discriminadora removida, pronto para ser descodificado como produto
++   entry .Ast   um nó CBOR: o tipo de armazenamento opaco por trás de um documento, com os seus acessores e codecs
+
+@ 0 1 0 1b4dfc6902aadef113d8ad604a1f241b
++         `entries`, `key`, `value`, `index`), e cada um está no âmbito implícito onde quer que um
+
+@ 0 1 0 1458d1d8b5677a8a0734550c067304fd
++         partir de um `Array[Any]` congelado de nós, preenchendo-o com uma sentinela se o seu
+
+@ 0 1 0 07c829fd451d317a0c5c8d39f7b12397
++     entry .encodable   serializa um nó nos seus bytes CBOR: `Cbor.Ast.encodable.encoded(ast)`
+
+@ 0 1 0 0bf28ff3f6fd015415557e2862ca1e16
++     entry .aggregable   lê bytes em chunks num nó: o given por trás de `read[Cbor.Ast]`
+
+@ 0 1 0 06343b70bed1fc440e5dc5e27a880da2
++     entry .isFloat   se um nó é um float, armazenado como `Double`, qualquer que seja a sua largura na transmissão
+
+@ 0 1 0 0f0e51337d62595a0d2790306f5a194b
++     entry .index   o índice da entrada de uma chave de texto num nó de mapa, ou `-1` se ausente
+
+@ 0 1 0 0cfbd1835c21bd2317ced8d998c7e22a
++         prevalece, e é por isso que uma chave repetida é lida como a sua primeira ocorrência.
+
+@ 0 2 0 1f4a88185bf7093f1d193466753aad16
++         `undefined`. Sob um âmbito `Validate` acumulativo, o erro é registado e `0L` é
++         devolvido, para que os campos irmãos continuem a acumular; o decoder derivado nunca
+
+@ 0 2 0 0bdd62a4872aba62154551bcb70881e5
++         horário em epoch, a tag 2 um inteiro grande, e o registo chega a centenas delas. Uma tag
++         analisada mantém tanto o seu número quanto o seu conteúdo, então um documento que carrega
+
+@ 0 3 0 1c017eb941c1155b10c014d902706f1b
++         tag. Duas tags são iguais quando os seus números e valores são. Os codecs derivados não
++         produzem tags, e descodificar um nó com tag como um primitivo lança
++         `Cbor.Error(NotType(Tag, …))`; leia a tag com `ast.tag` e decodifique o seu `#value`.
+
+@ 0 1 0 084c6bb84c3246780010173cb03e4204
++   entry .Error   lançado quando o CBOR não pode ser analisado ou um nó não pode ser descodificado como o tipo pedido
+
+@ 0 1 0 076fff32776653e217d9eb9d277155f0
++         byte de cabeça reservado nomeia o seu deslocamento e o seu valor —, e por cada decoder para
+
+@ 0 1 0 0541598b91ee4dbe06299978ce6bb55d
++         de um `Diagnostics` no âmbito para ser construído, como qualquer `fulminate.Error`.
+
+@ 0 2 0 1557584e06e51e840076721472f81661
++         Sob um âmbito `Validate`, a descodificação acumula um erro por campo com defeito, cada um
++         com um `Pointer` que nomeia o campo (`lead.name` para um registo aninhado).
+
+@ 0 1 0 09617570e093bf4200d860e680da7f95
++           descodificação, relativas à árvore:
+
+@ 0 1 0 0f9db7a47e54298d083ebcd487f5e986
++           row  `InvalidUtf8(offset)`  4  _invalid UTF-8 was found at byte `offset`_  numa string de texto
+
+@ 0 1 0 0c0adac912f231d505031a304356adb4
++           row  `NonStringKey`  10  _the map key was not a string_  ao descodificar um `Map`
+
+@ 0 2 0 189129ee7409bb8d08a9afa77ead1a2a
++       entry #number   o número do motivo, de 1 a 11, que o erro informa como o seu segundo componente
++       entry .communicable   renderiza cada motivo como a sua mensagem
+
+@ 0 1 0 16ec3b61eed52fd71db78a39bb59bbce
++         possuída por uma chamada de `parse` durante toda a sua duração: cada método de leitura é
+
+@ 0 1 0 042d80227c2594c01b61962eb03e6378
++     entry .KeyOpaque   o valor que `#keyWord` devolve para uma chave que não consegue empacotar: `-2L`
+
+@ 0 1 0 029542d9e5014fc901fbf08d81c488e7
++         módulos do utilizador, onde o corpo gerado recebe o reader com as capturas apagadas; o
+
+@ 0 1 0 15f4e577fa20c08a1a0139d88520e12d
++     entry #openMap   abre um mapa: a sua contagem de entradas, ou `-1` para um mapa de comprimento indefinido
+
+@ 0 1 0 1ce5d524c97df3fc143a81118ba9054f
++         todos os campos ausentes —, que é o que o decoder de registos do caminho por árvore faz
+
+@ 0 1 0 12780d72bc20bf240c8459a6b6c655b8
++     entry #openArray   abre um array: a sua contagem de elementos, ou `-1` para um array de comprimento indefinido
+
+@ 0 1 0 110a0af954cb083d0882d84a77c07950
++     entry #keyWord   a próxima chave de mapa empacotada num `Long`, para comparação com literais
+
+@ 0 2 0 1e4d6cdaa3da4f931e9c30ca19107d04
++         comprimento definido, de um a dezasseis bytes e limpa em 7 bits, é empacotada em duas
++         palavras, a baixa devolvida e a alta deixada em `#keyHigh`, e a chave é consumida. Uma
+
+@ 0 2 0 15c88e8c813e2387174501c16b0e171d
++         A entrada de uma chave que não é texto é ignorada pelos decoders de registos, então quem
++         chama e recebe `null` salta o valor da entrada com `#skipValue` e continua.
+
+@ 0 1 0 0fb5d8c600f042c30ff1395fdb5300bf
++         `Decodable in Cbor` é lido por meio disto e descodificado, materializando apenas a
+
+@ 0 2 0 0fc85b791a93908909aac08f5ea9faa9
++         Para uma chave desconhecida: o conteúdo de uma string é saltado, não guardado em buffer,
++         então saltar usa memória limitada, qualquer que seja o tamanho do item, e um item
+
+@ 0 1 0 0e7e2577472d8d310d0ceaa1d2bc2586
++         rebobinado até ao início dele antes que a variante escolhida o analise. `Unset` quando o
+
+@ 0 1 0 11a3b356e46af8980ea647d7df75c2f1
++         a ser lido. É a superfície de adesão explícita para o caminho direto: uma instância
+
+@ 0 1 0 127cfda7528c35081e3e5f2d63caf020
++         `import codecs.direct` para cada registo no âmbito. Sem uma delas, nenhuma leitura muda
+
+@ 0 1 0 1c8e7bfdf5365ba0175bb91667fc43bd
++         que analisa a subárvore do campo e a descodifica.
+
+@ 0 1 0 06741fce8ef94b4d1a0f6941bdf8da7e
++         Cbor.Reader`; `#absent` diz o que um campo do tipo produz quando a sua chave está ausente
+
+@ 0 1 0 0fb2e0c5f752d1d615cc2a12f537067a
++     entry #absent   o que um campo deste tipo produz quando a sua chave está ausente do mapa
+
+@ 0 1 0 16b3a6c9c69e0385196b68f7e94b8e96
++         para descodificar `undefined` por meio do decoder ligado, que é como um campo `Optional`
+
+@ 0 1 0 13c470af108cdc2d138a91e1c8f2566d
++     entry .fromDecodable   uma instância que analisa um item como árvore e o descodifica com um `Decodable in Cbor`
+
+@ 0 1 0 07788002fce21957047e4e3491e107a9
++         `Cbor.Parsable.fromDecodable(decoder)`. O seu `#absent` descodifica `undefined` por meio do
+
+@ 0 2 0 1b0bf84104f0967b15350e25fc9bc2a8
++     entry .declared   o parser que um tipo gerou no seu objeto companheiro com `derives Cbor.Direct`
++         Um given que se resolve por meio de `Cbor.Direct[T]`, de modo que um registo declarado
+
+@ 0 1 0 00c9c5eaf257ba1503bb0bd450176bf3
++         Público porque os parsers gerados, inseridos nos módulos do utilizador, o chamam.
+
+@ 0 1 0 11e53a93af6f78560c3daa791bc75e9d
++   entry .Printable   a classe de tipos de impressão direta: um tipo que escreve os seus bytes CBOR diretamente num produtor
+
+@ 0 1 0 0c0d03de8162e5c60b48cb98df5fc10d
++         direta de `Encodable in Cbor`: `write(value, out)` coloca os bytes do valor num
+
+@ 0 1 0 00e50080108805931db2211992e9676a
++         A sua superfície é uma instância explícita, `Inlinable.printable[T]`, `derives Cbor.Direct`
+
+@ 0 1 0 1deefce266d94800001ad01e2e5284f7
++         valor pode ser enviado sem que a sua codificação inteira jamais fique guardada. Os métodos
+
+@ 0 1 0 04d91e2b892754221c7a7663593b9c08
++     entry #write   escreve os bytes CBOR de um valor num produtor de bytes
+
+@ 0 1 0 1d3c713b46e44dbe0b9880e6bdd14c38
++         `Cbor.Printable.print(value)` reúne o que `#write` produz num único `Data`.
+
+@ 0 1 0 15fd6e7b28f854b20a9951607ea7fbc0
++         um array do valor inteiro: a forma para escrever um registo grande num ficheiro ou em
+
+@ 0 1 0 198a5fe094c900b30e4e10be9b153290
++     entry .fromEncodable   uma instância que codifica um valor numa árvore e escreve a árvore
+
+@ 0 1 0 0f47b2363c1ba755083243ffb10d5079
++     entry .declared   o printer que um tipo gerou no seu objeto companheiro com `derives Cbor.Direct`
+
+@ 0 1 0 003561cbc36c43d70ab070e14a294adb
++         O produtor viaja como um portador `AnyRef`, como em cada método `write…`, porque o
+
+@ 0 2 0 022e5496576266261c0f8e7032f91ecf
++     entry .writeText   escreve uma string de texto, como UTF-8 com a sua cabeça de comprimento
++     entry .writeBytes   escreve uma string de bytes com a sua cabeça de comprimento
+
+@ 0 1 0 0f06a0011973b94302e167c06e09979c
++         Misturada ao objeto companheiro de `Cbor.Parsable` para que o seu único given fique abaixo
+
+@ 0 1 0 0d087bf46d67074b0df0b3d237cc14a5
++     entry #generated   sob `codecs.direct`, um `Cbor.Parsable` gerado para qualquer registo
+
+@ 0 2 0 13ac7d9c5dade8350e098aff5b0d0782
++         de que o gerador constrói o tipo estruturalmente como um registo: um tipo que não é um
++         registo — uma case class genérica, uma hierarquia selada — não tem a evidência e mantém
+
+@ 0 1 0 1adc3c767c8c81751a09037d4ff139ee
++     entry #generated   sob `codecs.direct`, um `Cbor.Printable` gerado para qualquer registo
+
+@ 0 1 0 007950878b38541a12d7ae905a6e709e
++   entry .Direct   `derives Cbor.Direct`: o parser e o printer gerados de um registo, criados uma única vez no seu objeto companheiro
+
+@ 0 1 0 0078f669e1986ac71e60421fd2357dd1
++         `Cbor.Parsable` nem `Cbor.Printable` podem aparecer numa cláusula `derives`;
+
+@ 0 1 0 07109dd45f840b8e1bb986453e5290bb
++         parser e o printer de `Play` uma única vez, no seu objeto companheiro, onde os givens
+
+@ 0 1 0 0c6d589c48ca798f03f8d2d860e788e1
++       Misturado em `object Cbor` entre `Cbor2` e os próprios membros do objeto, para que os seus
+
+@ 0 1 0 1cde651a4f79f32d032141cf676032c0
++       `codecs.derived` e `codecs.strict`; não é para uso direto. Os seus membros —
+
+@ 0 1 0 02e1f883b3bb37af040aa1050133e23e
++       No âmbito para qualquer tipo com um `(value is Cbor.Parsable)^`, acima de
+
+@ 0 1 0 1710fc7dbd2d57c51418c6c192a8b12f
++       máximo o item que está a ser lido (a varredura do discriminante de uma soma guarda o seu
+
+@ 0 1 0 0fb554dd74c5dc090b9dd508ee4e955e
++       e a `Tactic[Cbor.Error]` que usa; uma convocação que nomeia o seu tipo deve permitir a captura
+
+@ 0 1 0 1e551e297a9d158a02ec5c5342a8d3b5
++       ele é analisado onde está, em vez de ser embrulhado numa chain de um elemento. Captura o
+
+@ 0 2 0 1d0edcdc84af51a91d90783d11e769cf
++       No âmbito para qualquer tipo com um `(value is Cbor.Printable)^`, acima de
++       `Cbor.encodableOver`: os bytes do valor são escritos diretamente num produtor de bytes,
+
+@ 0 1 0 17d3e26460c0f9871a01733bcdff6ee9
++       Um given inline selecionado para cada tipo que o par estrito não aceita, e que então relata
+
+@ 0 2 0 09c7bb2ee2648a56168b8f94c4e7c466
++       `soundness` junto com `Cbor` para que os seus givens continuem acessíveis ali; não é para uso
++       direto. Os seus membros — `decodable`, `encodable`, `optional`, `optionalEncodable`,
+
+@ 0 1 0 00d152ed6de7b06e032762c833d638b6
++   entry #aggregableIn   `read[T in Cbor]` sobre bytes em chunks: analisa a árvore, depois a descodifica
+
+@ 0 1 0 1c4bb2504627e1b70a069d31ad601a05
++       expressão lê diretamente, sem árvore, assim que um parser direto está no âmbito. Precisa de
+
+@ 0 1 0 078a89f4afc24f88058ae81822254192
++   entry #encodableOver   `in[Data over Cbor]`: os bytes CBOR de um valor por meio da sua árvore
+
+@ 0 1 0 0cc13172b47562560c320c71bf1d4ac8
++       valor para um `Cbor` e serializa-o. `Cbor.encodableOverPrinted` tem precedência sobre ele
+
+@ 0 1 0 043981788f4edea51416ec5f2674c156
++   entry #decodable   deriva um `Decodable in Cbor` para qualquer case class, hierarquia selada ou tipo descodificável de texto
+
+@ 0 3 0 12628c64aa3da04d0283d3f1871d85db
++       `Decodable in Text` é descodificado a partir de uma string de texto CBOR por meio desse
++       descodificador, e um tipo com uma `Reflection` é derivado — uma case class a partir de um
++       mapa, pelo nome do campo, uma hierarquia selada por meio do seu `Discriminable in Cbor`
+
+@ 0 1 0 06a9b5b03bee020e1b0aa6a3782e2c47
++       predefinido assume-o quando a chave está ausente; o erro de um registo aninhado aponta para
+
+@ 0 1 0 05cf0c0527deecb311c27ba33e636754
++       mapa dos seus campos (um campo cuja codificação é `undefined`, como um `Optional` não
+
+@ 0 1 0 00e61a9a912a54f500883052eae325fe
++       discriminador acrescentada pelo seu `Discriminable in Cbor`. A derivação é
+
+@ 0 1 0 0cf211b840782c8b06230b62575c72d4
++   entry #optional   descodifica um campo `Optional[T]`, lendo ausência, `null` e falhas pelas políticas de `optionalityOptions`
+
+@ 0 5 0 0027abf05a9b0ceb127cef99d836f27e
++       `strictCborAbsence` esteja no âmbito, o que lança `Cbor.Error(Absent)`; um `null` transmitido
++       (0xF6) é lido como `Unset`, a menos que `strictCborNulls` esteja no âmbito, o que o entrega
++       ao descodificador interno; e um valor que o descodificador interno rejeita é um erro, a menos
++       que `lenientCborFaults` esteja no âmbito, o que o lê como `Unset`. O given captura a
++       `Tactic[Cbor.Error]` e o descodificador interno.
+
+@ 0 1 0 024f0e9e09b84fb80854792e5e1928a7
++       registos então omite do mapa, de modo que um campo `Optional` não custa nada na forma de
+
+@ 0 3 0 0d69bec5f02d743a0d4bd50087972f16
++         Um `Derivable[Decodable in Cbor]`: `.conjunction` descodifica uma case class a partir de um
++         mapa e `.disjunction` uma hierarquia selada por meio do seu `Discriminable in Cbor`. É
++         acedida por meio de `Cbor.decodable`, e pode ser nomeada para derivar uma instância
+
+@ 0 1 0 151fd7c8e1d8f283029a164f65612394
++     entry .conjunction   descodifica um produto: cada campo a partir da entrada do mapa com o seu nome (renomeado)
+
+@ 0 6 0 01c30a9e80dedc25106f339496b9ff00
++         simples); uma chave ausente assume o valor predefinido do campo, se houver, e, caso contrário,
++         descodifica `undefined` (um `Optional` lê `Unset`, um tipo obrigatório lança
++         `Cbor.Error(Absent)`). Sob um âmbito `Validate` acumulativo, cada campo com falha regista
++         o seu próprio erro com um `Pointer`, e o construtor só é executado quando todos os campos estavam
++         limpos. Algo que não é mapa é descodificado como um mapa sem entradas.
++     entry .disjunction   descodifica uma soma: o discriminador escolhe a variante, que descodifica o mesmo mapa
+
+@ 0 1 0 0542210902e154e906b298d6b5cdc218
++         um discriminador ausente lança `Cbor.Error(Absent)`. `@name[Cbor]` num caso renomeia o seu
+
+@ 0 1 0 0a538c4fb48bcb4c13870321496c99b7
++         `.disjunction` uma hierarquia selada como o mapa da variante com a sua entrada de
+
+@ 0 1 0 0116cd1ad4f70d79012a376619f3b4b1
++     entry .conjunction   codifica um produto como um mapa dos seus campos, omitindo os que são codificados como `undefined`
+
+@ 0 1 0 04446a4247efa1f716dbf33539156b15
++       que chega em chunks é lido à medida que chega, e o buffer guarda apenas o item a ser lido — a
+
+@ 0 1 0 0e2b5cfcc20ffffa0fb8bd6d467cde3b
++       os elementos de um contentor depois de consumidos. É o que cada caminho de leitura usa:
+
+@ 0 2 0 1aa219269b305bf70985500fe1889d69
++       É público como tipo — parsers gerados, inseridos em módulos do utilizador, vinculam um por
++       registo e leem por meio da sua borda direta —, mas só os caminhos de leitura da biblioteca
+
+@ 0 1 0 11d492d3aae8aa1f14b7dab6acd3cb39
++       um `Cursor.Snapshot[Data, Byte]`): cada método de leitura é um `update def`, que só pode ser
+
+@ 0 1 0 0fdc4c1fbb700ecb119aabf80619831f
++       ponto de reafirmação dos parsers que `Inlinable.parsable` insere em módulos do utilizador.
+
+@ 0 2 0 0558341bab1ca088063ba3a89cd2191c
++       curtas e strings de bytes, depois a descodificação geral por tipo maior. Os elementos de um
++       contentor são analisados recursivamente; uma tag embrulha o seu conteúdo analisado numa
+
+@ 0 1 0 08870e24601574b206f2d6725bbcabcc
++       Uma string de comprimento definido é descodificada diretamente do buffer; os chunks de uma
+
+@ 0 4 0 053d0bed5dbb722705710f083a06cb98
++   entry #directOpenMap   abre um mapa: o seu número de entradas, ou `-1` para comprimento indefinido
++       Qualquer outro item é consumido inteiro e lido como um mapa vazio, como o descodificador de
++       registos do caminho da árvore trata algo que não é mapa.
++   entry #directOpenArray   abre um array: o seu número de elementos, ou `-1` para comprimento indefinido
+
+@ 0 2 0 0f8bd6a83c88e8e6061979f1bbfe7ffa
++   entry #directKeyWord   a próxima chave do mapa compactada num `Long`, ou `Cbor.Reader.KeyOpaque`
++       Uma chave de texto de comprimento definido, de um a dezasseis bytes, limpa em 7 bits, é
+
+@ 0 2 0 16615cbecfbcc9720645eb5413e53178
++       Os descodificadores de registos ignoram uma entrada sob uma chave que não é texto, de modo
++       que quem chama salta o seu valor com `#directSkipValue` e continua.
+
+@ 0 4 0 061fe47099a7d4651effb1c945c3e990
++       Para chaves desconhecidas e registos que não têm forma de mapa: rejeita exatamente as formas
++       de cabeça que `#value` rejeita, de modo que um item malformado saltado falha como falharia no
++       caminho da árvore, e o conteúdo de uma string é saltado, não guardado no buffer, de modo que
++       saltar usa memória limitada, qualquer que seja o tamanho do item.
+
+@ 0 2 0 0ce0a2240cfdbcf21e009e1199ce1584
++       produtor e devolve o código de escrita), que a macro geradora insere diretamente num único
++       parser ou printer plano e monomórfico — registos aninhados, laços de coleções, despacho de
+
+@ 0 1 0 13e13daa14fa132b134d473ddf3f9dea
++       execução e sem saltos por adaptadores. Os pontos de entrada voltados ao utilizador são
+
+@ 0 2 0 0640c8148f8c4c7504470f11f193f041
++       (`Cbor.Reader#keyWord`), assume o valor predefinido declarado de um campo quando a sua chave está
++       faltando, faz a ponte de um campo `Optional` para `Unset`, salta chaves desconhecidas
+
+@ 0 1 0 0987f08afa0f653b06a5a858a6c8fce2
++       converte um float num campo inteiro como fazem os acessores da árvore — de modo que uma
+
+@ 0 2 0 1e42eab5c92a764803f9f7d8a15c1124
++       e por fim uma costura em tempo de execução: um campo cujo tipo tem o seu próprio
++       `Cbor.Parsable` chama-o, e qualquer outra coisa faz a ponte por meio do seu
+
+@ 0 2 0 00d2d9cab8fd20a00733b56fb1062adf
++       soma não pode ser expandida inline. De qualquer modo, uma instância (e o seu tipo) deve ser
++       compilada numa execução anterior à da expansão: uma instância da mesma execução degrada-se
+
+@ 0 2 0 05a713211eab094b065a3a69b22ae8e8
++       em tempo de compilação, com registos aninhados, laços de coleções, despacho de variantes e
++       parsers de folhas personalizados todos expandidos inline num só. Um tipo que o gerador não
+
+@ 0 1 0 06a53e40009567ad171478df10e98dc4
++       printer que escreve o valor diretamente num produtor de bytes, produzindo exatamente os
+
+@ 0 2 0 094e84fcb59d58fe017d23b087d59fe7
++       escrito por meio da sua costura `Encodable in Cbor`.
++   entry .derived   a instância estrutural para uma case class, por reflexão quando o seu código é gerado
+
+@ 0 2 0 1c575a46d081917318fc3f9d85f4cd9f
++       `parse` ou a `write`. É o que `derives Inlinable.ForCbor` coloca num companheiro.
++   entry .Generates   evidência de que o gerador constrói o codec de um tipo estruturalmente, como registo
+
+@ 0 1 0 01dfd6f5e3f3b535010e151e50dd625d
++         gerador consegue expandir, e o seu given falha para qualquer outro tipo — uma case class
+
+@ 0 1 0 04c090b5cb1a78fb15263edc43f89376
++         e o caminho derivado é resolvido no seu lugar. É um teste de forma barato, de modo que uma
+
+@ 0 1 0 0639701f277b9b5e180f7cd3bd4d1ffe
++         `Discriminable in Cbor` de uma soma e devolve a sua chave, se for uma
+
+@ 0 1 0 07c4d7034e3eae180d108a1b0a656134
++         quando não está. O gerador central chama o companheiro; o código do utilizador nunca o faz.
+
+@ 0 1 0 1df85aa3da068e9d00a533b287db2864
++     entry .discriminantKey   a chave de mapa discriminante de uma soma, se o seu `Discriminable in Cbor` for uma `Cbor.DiscriminantKey`
+
+@ 0 1 0 1e422f1796a36de607e79058fdfa77b1
++   entry .ForCbor   `derives Inlinable.ForCbor`: o `Inlinable` estrutural de uma case class, colocado no seu companheiro
+
+@ 0 1 0 072b2ba06f7beda514a06b98e474dea5
++         Uma classe de tipos tipada por `Self` não pode aparecer numa cláusula `derives`, de modo
+
+@ 0 2 0 15b54815d56eb6ba0489a1fec008124b
++         encontra quando `Play` é um campo de um tipo gerado numa execução de compilação
++         posterior. Ele delega cada operação à instância estrutural que envolve.
+
+@ 0 1 0 1eef4bbc1568975d0e556a51b6d3a506
++       Uma instância só de análise continua honesta: um campo do seu tipo é escrito por meio da sua
+
+@ 0 1 0 0c020afe70db12fd033d8f8d9bfb146b
++   entry #write   gera o código que escreve um valor de `Self` numa expressão de produtor
+
+@ 0 1 0 05e11262c50c41850bb7478da0ed249d
++       métodos `write…` de `Cbor.Printable` reafirmam-no. Por omissão, relata um erro de compilação,
+
+@ 0 1 0 091022ad3f3271811e4e7894026f8dc5
++   entry #absent   gera o que um campo de `Self` produz quando a sua chave está ausente do mapa
+
+@ 0 1 0 15a08e6db12ef4f30068831216ad465f
++       reconhecidos pelo símbolo e construídos no seu tipo subjacente.
+
+@ 0 1 0 14be242ffc64a5371363ebbfe9e14d7a
++       estruturais degradam-se para uma costura em tempo de execução. Cada convocação informa a sua
+
+@ 0 1 0 17de0e81cc8c172f0be4a1c3df63b90b
++   entry .discriminantKey   a chave discriminante de uma soma, se o seu `Discriminable in Cbor` for avaliado como uma `Cbor.DiscriminantKey`
+
+@ 0 1 0 044995d06c5bfff4029d0a933d5a7056
++       execução), os geradores que emitem o laço de despacho por chave de um registo, o laço de
+
+@ 0 3 0 1d162181afa526660865c37f46bf9ee7
++       quais `Inlinable.parsable`, `Inlinable.printable` e `Inlinable.Generates` se expandem. Os seus
++       membros públicos existem porque o código gerado é inserido em módulos do utilizador.
++   entry .fieldSeam   a costura em tempo de execução para um campo sem `Inlinable`: o seu `Cbor.Parsable`, ou a ponte pelo seu `Decodable in Cbor`
+
+@ 0 1 0 160bdbf1ec519a30027d26e364171f46
++       chamado diretamente, e qualquer outra coisa analisa a subárvore do campo e a descodifica por
+
+@ 0 2 0 10e01be7e61cfc4114e2dc8f957785c8
++   entry .fieldSeamAbsent   a contrapartida da costura para a ausência: o que um campo com ponte produz quando a sua chave está a faltar
++   entry .generates   a macro por trás de `Inlinable.Generates`: evidência para um registo, ou um erro de compilação
+
+@ 0 1 0 1e03d9c1538efc84138c875f4521a705
++     `Cbor.Ast.parse(chain)` lê-o a partir de uma `Chain[Data]` à medida que os chunks são
+
+@ 0 1 0 03dc80aefd4fbcae1f8e9ebcf96743fa
++       campo `Optional[T]` ou `Option[T]` produz quando a sua chave está ausente do mapa (ou a
+
+@ 0 1 0 1c8322fa44440cff104bdfa5853d8c23
++       descodificador interno rejeita o valor. As predefinições, sem nada importado, são ausência
+
+@ 0 1 0 0f6429481fdcc36f1fa8b1e4ccd1d45a
++       âmbito da importação.
+
+@ 0 1 0 03900ad588ec21651d394235724fcd27
++       in Cbor`, os mesmos tipos de política que cada formato do Soundness usa, de modo que um
+
+@ 0 7 0 094ce31df38fbdaf15c001136e9bb6cf
++   entry .lenientCborAbsence   uma chave ausente, ou um `undefined` transmitido, é lida como `Unset` ou `None`: a predefinição
++   entry .strictCborNulls   um `null` transmitido é entregue ao descodificador interno, que o rejeita para a maioria dos tipos
++   entry .lenientCborNulls   um `null` transmitido é lido como `Unset` ou `None`: a predefinição
++   entry .strictCborFaults   um valor que o descodificador interno rejeita lança o seu `Cbor.Error`: a predefinição
++   entry .lenientCborFaults   um valor que o descodificador interno rejeita é lido como `Unset` ou `None`
++       O descodificador interno é executado sob `tolerate`, de modo que, sob um âmbito `Validate`
++       acumulativo, o seu erro ainda é registado contra o campo.
+
+@ 0 1 0 19f9e8e960185ed5077cdfcf5672528f
++       âmbito; um bloco `dynamically[Cbor]:` o concede a uma expressão. O given `Cbor.lens` precisa
+
+@ 0 1 0 07e82f9b88e5f8d8029f43b3715a0a4e
++       Importada pelo nome para o âmbito que atribui por meio de uma lente: `import
+
+@ 0 1 0 0a59dbc289eb0a860ed941b506bae337
++ entry .postables   o given que envia um `Cbor` como corpo de pedido `application/cbor`
+
+@ 0 1 0 00116aebed697e0e085e675efcc4ac2d
++       codificados do documento, sem charset, e o tipo de média é `application/cbor`.
+
+@ 0 2 0 1afb4f9653d21cda183c09c17fdfd4c5
++       construables.cborConstruable` — para que um corpo de pedido ou de resposta cujo tipo de
++       média é `application/cbor` seja interpretado como um `Cbor`, por meio de `Cbor.aggregable`;

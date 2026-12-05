@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1768e3d6b7802c86041fe7e64edfc794
++ Dokumentacja jest częścią opowieści o bezpieczeństwie. Nieudokumentowane API zachęca do
++ zgadywania, a zgadywanie to droga do zaskakujących porażek – dla ludzi i, jeszcze dotkliwiej,
++ dla agentów AI, które pewnie syntetyzują wszystko, czego dokumentacja nie mówi. Standardem jest
++ pełne pokrycie: każdy moduł udokumentowany, każdy kod błędu wyjaśniony, każda nowatorska idea
++ wyspecyfikowana, a każdy komunikat zgodny ze spisaną konwencją.

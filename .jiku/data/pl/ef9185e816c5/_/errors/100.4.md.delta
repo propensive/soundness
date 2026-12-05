@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 17 0 1858f1a4a776fbd616e0f7a0f3fabda0
++ column  Kod
++ column  Przyczyna
++ column  Znaczenie
++ column  Komunikat
++ column  Rozwiązanie
++ row  `↯/s.100.4.1`  `Empty`  Wartość jest pusta.  `↯/s.100.4.1 the email address is not valid because it is empty`  Należy podać niepusty adres.
++ row  `↯/s.100.4.2`  `InvalidDomain`  Część domenowa nie jest ani poprawną nazwą hosta, ani poprawnym literałem IP.  `↯/s.100.4.2 the email address is not valid because the domain is not a valid hostname: the character _ is not allowed in a hostname`  Należy poprawić składnię domeny; szczegóły podaje wewnętrzny wariant `HostnameError`/`IpAddress.Error`.
++ row  `↯/s.100.4.3`  `LongLocalPart`  Część lokalna przekracza 64 znaki.  `↯/s.100.4.3 the email address is not valid because the local part is more than 64 characters long`  Należy skrócić część lokalną do co najwyżej 64 znaków.
++ row  `↯/s.100.4.4`  `TerminalPeriod`  Część lokalna kończy się kropką.  `↯/s.100.4.4 the email address is not valid because the local part ends in a period, which is not allowed`  Należy usunąć końcową kropkę.
++ row  `↯/s.100.4.5`  `SuccessivePeriods`  Część lokalna zawiera dwie sąsiednie kropki.  `↯/s.100.4.5 the email address is not valid because the local part contains two adjacent periods`  Należy usunąć jedną z kropek lub ująć część lokalną w cudzysłów, jeśli kolejne kropki są wymagane.
++ row  `↯/s.100.4.6`  `InitialPeriod`  Część lokalna zaczyna się kropką.  `↯/s.100.4.6 the email address is not valid because the local part starts with a period, which is not allowed`  Należy usunąć początkową kropkę.
++ row  `↯/s.100.4.7`  `UnescapedQuote`  Cudzysłów w części lokalnej nie został poprzedzony znakiem ucieczki.  `↯/s.100.4.7 the email address is not valid because the local part contains a quote character which is not escaped`  Należy poprzedzić cudzysłów ukośnikiem wstecznym lub użyć poprawnie ujętej w cudzysłów części lokalnej.
++ row  `↯/s.100.4.8`  `UnclosedQuote`  Część lokalna ujęta w cudzysłów nie ma cudzysłowu zamykającego.  `↯/s.100.4.8 the email address is not valid because the quoted local part has no closing quote`  Należy dodać brakujący `"`.
++ row  `↯/s.100.4.9`  `MissingDomain`  Adres nie ma części domenowej.  `↯/s.100.4.9 the email address is not valid because the domain is missing`  Należy dopisać `@`, a po nim domenę.
++ row  `↯/s.100.4.10`  `MissingAtSymbol`  Adres nie zawiera `@`.  `↯/s.100.4.10 the email address is not valid because the at-symbol is missing`  Należy wstawić `@` między część lokalną a domenę.
++ row  `↯/s.100.4.11`  `UnclosedIpAddress`  Domena zaczyna się od `[`, ale nie kończy się na `]`.  `↯/s.100.4.11 the email address is not valid because the domain begins with [ but does not end with ]`  Należy zamknąć literał IP znakiem `]`.
++ row  `↯/s.100.4.12`  `InvalidChar`  Część lokalna zawiera niedozwolony znak.  `↯/s.100.4.12 the email address is not valid because the local part contains the character > which is not allowed`  Należy usunąć winny znak lub ująć część lokalną w cudzysłów, aby go dopuścić.

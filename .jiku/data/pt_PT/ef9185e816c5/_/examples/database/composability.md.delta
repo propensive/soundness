@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 0409d3ae45dac35e096c6df1dea539ec
++ Uma pesquisa dá um `Set` de referências, e um `Set` já tem `filter` e `map`. A linguagem de consulta de
++ uma base de dados é, portanto, aquela em que o resto do programa é escrito, verificada da mesma
+
+@ 0 1 0 18cad8d6865769aa0aaa8a5792ce9790
++ [Consultar](../../soundness/modules/database.md#querying) diz mais, e

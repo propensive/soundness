@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 1768e3d6b7802c86041fe7e64edfc794
++ La documentation fait partie de la sûreté. Une API non documentée invite aux suppositions, et
++ c'est par les suppositions que surviennent les échecs surprenants — pour les personnes et, de
++ façon plus aiguë, pour les agents d'IA, qui synthétisent avec assurance tout ce que la
++ documentation omet de dire. La norme est une couverture totale : chaque module documenté, chaque
++ code d'erreur expliqué, chaque idée nouvelle spécifiée, et chaque message conforme à une
++ convention écrite.

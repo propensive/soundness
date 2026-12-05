@@ -1,0 +1,158 @@
+jiku 2 language
+
+@ 0 1 0 18beccbeb34636030bceb2aee7a9af6d
++     para URL do Base64 diferem numa linha.
+
+@ 0 1 0 1d1ee335fd261c5e16061823643ccc8d
++     carácter contra o alfabeto e lança um `Serialization.Error` para um que o alfabeto não contenha,
+
+@ 0 1 0 1bb8236c50a0ba821d8ab8b488c2ad6b
++     Nenhum alfabeto está no âmbito por omissão: os givens do pacote `alphabets` precisam de ser
+
+@ 0 1 0 1ff5dee5b6f7c5460689cd6ccffcd22b
++     reconhecidos (a outra caixa do hexadecimal, por exemplo), então o rigor de uma descodificação é
+
+@ 0 2 0 0cc52ab4b2db8f580c9945bf3f6ad8ae
++     Scala Native. Tudo é exportado para o guarda-chuva `soundness`, e o seu pacote `alphabets`
++     funde-se com o do próprio guarda-chuva.
+
+@ 0 1 0 111bf25b01c4ee65047bde35fd796d42
++ entry .serialize   renderiza bytes, ou um stream de bytes, como texto numa codificação de base
+
+@ 0 1 0 13d49057872d257c0aed89ac23fd5750
++     `Serializable in Base64`, que tira os seus caracteres do `Alphabet[Base64]` no âmbito. A
+
+@ 0 1 0 040f0d3e7ab69d8a10f90e51285bf499
++     para no último carácter que carrega dados.
+
+@ 0 2 0 06688af6b556e10900f2254f426ff7bf
++     que ele flui para um `Stream[Text] over Credit`, usando o `Alphabet` no âmbito como estágio de
++     stream e um `Buffering` (há um predefinido no seu objeto companheiro). Grupos que ficam entre dois
+
+@ 0 1 0 0972ffe5a6cce27809e3f6fe4ec8a075
++ entry .deserialize   lê texto, ou um stream de texto, de volta em bytes numa codificação de base
+
+@ 0 1 0 141ad433ef11ec401a8a9e314190b5c6
++     que recorre ao `Alphabet[Base64]` no âmbito. Cada carácter é verificado contra o alfabeto,
+
+@ 0 1 0 1163fbffb47143931db31a2aa680744d
++     texto flui, para um `Stream[Data] over Credit`. Precisa do `Alphabet` no âmbito, de um
+
+@ 0 1 0 10fed0b0736f006b00b3c69ced269954
++   entry .Error   lançado quando o texto a desserializar contém um carácter que não está no alfabeto
+
+@ 0 3 0 075e2fe3467b6b450d8d4bb477c7eaad
++         `deserialize` e pelo desserializador de streams quando um carácter não é nem um dos
++         próprios caracteres do alfabeto nem uma das suas alternativas aceitas. Um alfabeto estrito
++         lança-o para a outra caixa de uma letra, que um flexível aceitaria.
+
+@ 0 2 0 0c87086c2175caaa02dac623ab6ef978
++     entry #position   o índice, a partir de zero, do carácter inválido no texto
++     entry #char       o carácter inválido
+
+@ 0 1 0 01d8964a84c5130318151fdc70dafd7c
++ entry .Base64   a codificação Base64: seis bits por carácter, em grupos de quatro para três bytes
+
+@ 0 1 0 04066ebf8acb83d101e11619566d7400
++ entry .Base32   a codificação Base32: cinco bits por carácter, em grupos de oito para cinco bytes
+
+@ 0 1 0 136fdd388d15707e0bd376fa3695f20c
++ entry .Hex   hexadecimal: quatro bits por carácter, dois caracteres para cada byte
+
+@ 0 1 0 073f3a134e9daa5c1072e5e88a00a36e
++ entry .Octal   octal: três bits por carácter
+
+@ 0 1 0 176acd70baf100451aad314a19951b97
++     três bits não dividem um byte, o último carácter pode conter menos bits de dados.
+
+@ 0 1 0 15dc4e2ae4a543d0124853fe87be8895
++ entry .Quaternary   base quatro: dois bits por carácter, quatro caracteres para cada byte
+
+@ 0 1 0 0b8c82b3e925be7e0299896437e2475b
++ entry .Binary   binário: um bit por carácter, oito caracteres para cada byte
+
+@ 0 2 0 0a0b01736707c4490fc2851daede375e
++       `Binary`, dezasseis para `Hex`, sessenta e quatro para `Base64` — seguidos, se `#padding`
++       estiver ligado, pelo carácter de preenchimento. A sua `#tolerance` mapeia outros caracteres
+
+@ 0 1 0 067aa9c6311fd2b61755ff9d26463a83
++       O texto precisa de ter exatamente `2^bits` caracteres para a codificação, mais um para o
+
+@ 0 1 0 01e490e90a3d2e020844eaa53605be74
++       O given `Ductile` que permite a `via(alphabet)` serializar um `Stream[Data] over Credit` num
+
+@ 0 1 0 090667bee345eeff1c631df0597258dc
++       carácter que não está no alfabeto, e a instância captura essa tática. Grupos e preenchimento
+
+@ 0 2 0 16cd8879d5adbe180c0e7cd194457793
++   entry #chars        os caracteres da codificação em ordem de valor, e depois o carácter de preenchimento, se houver
++   entry #padding      se a saída é completada até um grupo inteiro com o último carácter de `#chars`
+
+@ 0 3 0 0fdcb970abdaf08d1cf9c84de98d45df
++   entry #apply        o carácter de um valor, a partir de zero
++   entry #invert       o valor de um carácter, ou um `Serialization.Error` na posição dada
++       `alphabet.invert(position, char)` procura o carácter em `#inversions`; um sem valor lança
+
+@ 0 2 0 1fea9024e219ce5b188f90c5e605a5b0
++   entry #inverse      cada carácter que o alfabeto aceita, mapeado para o seu valor
++       Os próprios caracteres do alfabeto (com o carácter de preenchimento, se houver, como o valor
+
+@ 0 1 0 17f011ae6c83d7910aaeda3632f1aabb
++   entry #inversions   `#inverse` como uma tabela densa indexada pelo código do carácter, com `-1` para nenhum valor
+
+@ 0 1 0 1da6433888ef3fc31cb52af81939127c
++       de um `Map` para cada carácter.
+
+@ 0 1 0 09dab30d7d465c7015ea7c3f6a52a173
++ entry .Serializable   renderiza bytes como texto numa codificação: a classe de tipos por trás de `serialize`
+
+@ 0 1 0 1e6fe2403f0dbf3b036101b886511c3b
++       cada um construído a partir do `Alphabet` dessa codificação no âmbito, então uma instância
+
+@ 0 1 0 15d5fcaddba54f651caee5edc0eef880
++       serializado é construído sem uma cópia carácter a carácter.
+
+@ 0 1 0 0b986fc5eed47f910cd7f2e4525706e2
++   entry .base         um `Serializable` para uma codificação com o número dado de bits por carácter, sobre o `Alphabet` no âmbito
+
+@ 0 6 0 05a18ea678e264041c79c2fe3f0053b1
++   entry .binary       serializa `Binary`, com o `Alphabet[Binary]` no âmbito
++   entry .quaternary   serializa `Quaternary`, com o `Alphabet[Quaternary]` no âmbito
++   entry .octal        serializa `Octal`, com o `Alphabet[Octal]` no âmbito
++   entry .hex          serializa `Hex`, com o `Alphabet[Hex]` no âmbito
++   entry .base32       serializa `Base32`, com o `Alphabet[Base32]` no âmbito
++   entry .base64       serializa `Base64`, com o `Alphabet[Base64]` no âmbito
+
+@ 0 1 0 063d247d675af80315cc2ce2273a7085
++ entry .Deserializable   lê texto de volta em bytes numa codificação: a classe de tipos por trás de `deserialize`
+
+@ 0 1 0 07cfaf745173445c1f2c1b26f99c2c5a
++       `Serialization.Error` para um carácter que não está no alfabeto. Não tem tipo `Self` e é
+
+@ 0 1 0 0e5e4f24d244df040de8c244ecb1ac0e
++       cada um construído a partir do `Alphabet` dessa codificação no âmbito. O tratamento de erros é
+
+@ 0 7 0 12ac3e480e5b9a3c126021402df52063
++   entry .base         um `Deserializable` para uma codificação com o número dado de bits por carácter, sobre o `Alphabet` no âmbito
++   entry .base64       desserializa `Base64`, com o `Alphabet[Base64]` no âmbito
++   entry .base32       desserializa `Base32`, com o `Alphabet[Base32]` no âmbito
++   entry .hex          desserializa `Hex`, com o `Alphabet[Hex]` no âmbito
++   entry .octal        desserializa `Octal`, com o `Alphabet[Octal]` no âmbito
++   entry .quaternary   desserializa `Quaternary`, com o `Alphabet[Quaternary]` no âmbito
++   entry .binary       desserializa `Binary`, com o `Alphabet[Binary]` no âmbito
+
+@ 0 1 0 00e4d7a51d1bae7b1b929463727253be
++       forma de quatro parâmetros, `deserialize(previous, current, index, last)`, descodifica um chunk
+
+@ 0 1 0 1b62a89ab456f4ec03b1955d0dab166f
++       construção da descodificação incremental.
+
+@ 0 2 0 13d91503e257e6a00b34a8c15afe0bbb
++       O alfabeto no âmbito decide os caracteres exatos de `serialize` e `deserialize`, e nenhum está
++       no âmbito por omissão: importa-se um pelo nome, já que `import alphabets.*` não importa givens.
+
+@ 0 1 0 15970734f2ebc331175f848f535354ba
++   entry .quaternaryDnaNucleotide      base quatro como nucleótidos de DNA: `ATCG`
+
+@ 0 1 0 1a41875cfb84f33614b6983579d17755
++   entry .base64Url                    Base64 seguro para URLs e nomes de ficheiro, com `-` e `_`, sem preenchimento

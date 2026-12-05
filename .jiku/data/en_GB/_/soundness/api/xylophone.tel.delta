@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 1 0 17dd5dd89df3f1e6129afa61995f6b89
++       which render a tree, the streaming serialisers `Xml.emit` and `Xml.lend`, the
+
+@ 0 2 0 1182c9af9fce9dc012033274aa034459
++       `Document[Xml]` streams out through `.emit` (pull form on a fibre, or push form on the
++       caller's thread as text or UTF-8 bytes) or `.lend`, which lends the serialiser's own
+
+@ 0 1 0 0e40ab919dbf82be1c48f4fadeb18351
++       parse error unless `namespaceOptions.lenientNamespaces` is in scope. The serialiser
+
+@ 0 1 0 0be32792bde53e7c057c4bf930ca49c2
++         the parser, by an `x"…"` literal, or by a derived encoder — which the serialiser
+
+@ 0 1 0 1da7e62e134aa0b51971d69a76725a9b
++   entry .streamable   a `Document[Xml]` streams as `Text`, serialised on a fibre
+
+@ 0 1 0 1b1e063c64a9ed15194a4081f01f6974
++       Two forms. `Xml.emit(document)` serialises on a fibre and hands out the text through
+
+@ 0 1 0 0fa1a3b272a859fa196daddf7699f9ad
++       no fibre and no thread handoff per block — the right shape for writing to a file, a
+
+@ 0 1 0 0661256ff6fdea0e18ce570ba383208e
++       uses, so the compiletime check cannot diverge from runtime behaviour, and maps a
+
+@ 0 2 0 0a09a1f3806892eb121b176bb0b2d4b2
++         clause; `ForXml[value]` is a parameterised subtrait which *is* a `value is
++         Inlinable`, synthesised into the type's companion, where the staging summon finds it.
+
+@ 0 1 0 092cbbc72847fc1c1df7d4eebe0cd485
++         namespace, and `Unset` that no prefix is bound to it. The serialiser uses it to write
+
+@ 0 1 0 1b7ad9bb259a831501909aaf31cdb01a
++       as it tokenises the start tag, an element's `attributes` is one, and every update

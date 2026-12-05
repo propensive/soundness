@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 040f05f7ade0fdd30ee1f943921252dd
++ Um ficheiro de chave diz qual algoritmo contém, e o tipo como o qual ele é lido diz qual era
+
+@ 0 1 0 1b814173a1225f051ff91d2e1af01f84
++ [Ler chaves](../../soundness/modules/cryptography.md#reading-keys) lista os formatos de um ficheiro

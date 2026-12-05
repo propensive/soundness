@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 1 0 10e325bf5f85fc4612f861a0d67acdb8
++   entry #capabilities   the VM's advertised capabilities, fetched once and memoised
+
+@ 0 1 0 1873e9bb1ab4da8f1718aeb134bab4fa
++         Decoded by `Connection#capabilitiesNew` and memoised by `Debug#capabilities`; a short
+
+@ 0 2 0 05cf9b35434a683c0a677ecb182652fa
++     entry #smap   a class's parsed SMAP, memoised for the session, or `Unset` if it has none
++         Parsed by digression from `Connection#sourceDebugExtension`; the absence is memoised too, so a
+
+@ 0 1 0 1acb62f417c489ac00a9b4f90523c32d
++     entry #constantPool   `ReferenceType.ConstantPool` (2, 18): the names a class's method references carry, memoised
+
+@ 0 1 0 0e33c567585b9ea51f319509d14b164c
++       arguments and synthesised `using` arguments — read from the unpickled tree, so it reflects
+
+@ 0 1 0 0b78d1d247b6e882018020d79892b892
++       Inferred type arguments and synthesised `using` arguments, read from the unpickled tree
+
+@ 0 1 0 00cddcbd3b7d4e0f05eb2332467bd3a4
++       Lookups are memoised per class, absences included; a miss walks outwards through

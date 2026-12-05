@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 1 0 14712b7c93032b020cb6929a3a77228f
++ Bytes are serialised to text, and back, in Base64, Base32, hexadecimal and the smaller bases.
+
+@ 0 2 0 033a98893236dd821d4eab9d053c1ed1
++ this is. What happens here is *serialisation*. Bytes become text, and nothing about the
++ meaning of the bytes is consulted or preserved: the same bytes serialise identically, whether
+
+@ 0 1 0 15f04cf93f37363801007abd25332764
++ `Encodable in Data` instance, such as a [digest](hashing.md), is serialised directly.
+
+@ 0 1 0 07c314cfd56dc0941cea46136cc69cd3
++ With no alphabet for the base in scope, there is nothing to serialise with:
+
+@ 0 1 0 11056ce85ea6d02d09ae1c8a011aba0e
++ ### Deserialising
+
+@ 0 1 0 1dae003bfb9f2df0195f66eb449c49de
++ raises a `Serialization.Error`, so deserialising needs a [strategy] in scope:
+
+@ 0 1 0 186f0709479805f30f25f239c3c0bc27
++ recognised equivalents, such as hexadecimal in either case. The strictness of a decode is

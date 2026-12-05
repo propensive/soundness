@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 3 0 13a897fb3f83882d10c8f99872d7e849
++ Uma lente nada sabe de JSON, e o JSON nada sabe de lentes, mas um documento analisado é
++ atualizado com o caminho e a atribuição que atualizam uma case class. O único import de que
++ ela precisa é a permissão para alcançar o interior de um documento pelo nome.
+
+% 0 1 0 15a3e10b6543ef710cb936675067c7f7

@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 1 0 063981d96af0735608136bd5270e03d1
++     interfaces estrangeiras; o querencia fornece o ecossistema `Browser`, as suas definições do DOM
+
+@ 0 3 0 0d56481ee52acdea18cd49cbe0008a62
++     WebIDL, os dois globais e o renderizador de JavaScript. Cada given mora no objeto
++     companheiro `Browser`, que está no âmbito implícito onde quer que um tipo mencione
++     `Browser`, de modo que nada precisa de ser importado para navegar pelo DOM ou para usar um
+
+@ 0 1 0 1a99fcb0d6bf89c601fd19061ceedc2c
++       interface WebIDL é `HTMLElement`; selecionar os seus membros dá outros valores estrangeiros
+
+@ 0 1 0 01e6f7e95bfd459f1522db6c1bb972e2
++       dá o seu tipo estrangeiro: os números com tamanho definido `S8`–`S64`, `U8`–`U64`, `F32` e
+
+@ 0 1 0 0ca817585af1fb6d13131145772bdc98
++       Uma `Reference` é renderizada como o seu nome, um `Select` como `target.member`, um `Apply`

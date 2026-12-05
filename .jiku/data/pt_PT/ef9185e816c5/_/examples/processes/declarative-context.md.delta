@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 10cfa8af112d66b40f24d3ec1b279968
++ # Um subprocesso herda o ambiente no âmbito
+
+@ 0 1 0 0429a535b09d6aec03797161a4675061
++ Um comando não recorre ao ambiente da JVM. Ele é iniciado com o `Environment` no âmbito, então
+
+@ 0 1 0 0782e1f02cd1adce0269b4daceaf9418
++ [Desvincular](../../soundness/modules/processes.md#detaching) depende da mesma regra, e

@@ -1,0 +1,58 @@
+jiku 2 language
+
+@ 0 2 0 1189e327c8c2e6751b50d37e4d049f65
++       Uma imagem está num dos estados da especificação. O que é escrito, e o que é publicado,
++       é *selado*: compacto, nunca alterado e partilhado por qualquer número de leitores. O
+
+@ 0 1 0 1209eeee1490b2880fc485f027c31912
++       selada*, que ele altera onde ela está, e sela para publicar. Uma imagem que está a ser
+
+@ 0 1 0 0d47f27d400efea80f1588c636ec5b53
++       partilham.
+
+% 0 5 0 1b3dbc7c9a03a821069e1b9f63fada09
+
+@ 0 7 0 18359d31024f605d12a41f37ac693f9f
++       sua assinatura. `codecs` tem como predefinição `Tel.Codec.Bindings.all`; `digests` (por omissão
++       `true`) acrescenta a secção de digests. O que ele escreve é selado. Lança `Ratel.Error`:
++       `SchemaUnlayoutable` (`↯/t.5.11`), `CodecUnresolved` (`↯/t.5.19`), `WidthMismatch`
++       (`↯/t.5.22`) para um valor cujos bytes não têm a largura que o seu escalar declara,
++       `Unencodable` para um modelo que o schema não descreve e `Oversized` para uma imagem de
++       2 GiB ou mais; e `Tel.Error(EncodingRejected)` para um valor que o seu codec rejeita. As
++       extensões `tel.ratel(schema)`, `element.ratel(schema)` e `value.ratel` chamam este método.
+
+@ 0 1 0 1eb319ce8066cb5f1a80af92a0cd227f
++       de `Viewable#hold` -- um ficheiro é mapeado sob um lock exclusivo, um `Holding` é tomado
+
+@ 0 2 0 0084b7f4daa645db1b9d734bf77da30d
++       Uma imagem selada é compacta e imutável, e pode ser partilhada; uma não selada é uma
++       imagem de trabalho que o seu proprietário fechou. Uma que está a ser alterada está suja,
+
+@ 0 3 0 0604a3457caaf64e00a9d17f1aa8acd1
++         Numa imagem que foi aberta para escrita, `set`, `unset`, `delete` e `replace` alteram
++         o registo. Cada um é verificado antes que qualquer coisa seja escrita -- um valor contra
++         o seu escalar, uma chave contra as dos irmãos do registo, um membro que não pode estar
+
+@ 0 13 0 05a14219f0a53ca90a4af89493433b08
++     entry #set   dá um valor a um membro escalar, os seus valores a um escalar repetível, ou torna uma flag presente
++     entry #updateDynamic   `set`, como uma atribuição ao nome do membro: `row.firstLine = value` define `first-line`
++     entry #unset   deixa sem valor um membro escalar que pode estar ausente, ou torna uma flag ausente
++     entry #delete   retira o registo, que deve pertencer a uma coleção, dessa coleção, com todos os registos dentro dele
++     entry #replace   coloca um valor no lugar do registo na sua coleção, e responde com o registo que está lá agora
++   entry .Rows   os registos de um membro repetível: `size`, `apply`, `each`, `find`, `where`, `sorted`, e `insert` e `move`
++     entry #count   quantos registos há agora, o que, para uma imagem que está a ser alterada, pode não ser `size`
++     entry #insert   coloca um valor na coleção como um novo registo, depois dos outros ou antes de uma posição, e responde com o registo
++         A imagem deve ter sido aberta para escrita. O valor é verificado como um documento do
++         tipo do registo o é, e a sua chave contra as dos outros registos, antes que qualquer
++         coisa seja escrita.
++     entry #move   move o registo de uma posição para outra
++   entry .Cell   aquilo sobre o que um registo de um `Ratel.Provider` é feito, e de onde os seus membros são lidos
+
+@ 0 4 0 196028faa95a64fd0a2441e5122efdd1
++ entry .key   `@key`: marca um campo de case class como a chave do seu registo, no schema derivado dela
++     O campo é declarado `key`, de modo que dois registos de uma mesma coleção não podem
++     partilhar o seu valor, e uma imagem RaTEL do tipo tem um índice primário, pelo qual
++     `find` procura um registo.
+
+@ 0 1 0 1644c066d009f9d61481c21b54e8fbce
++ entry .width   `@width(bytes)`: promete que cada valor de um campo escalar codificado tem essa quantidade de bytes, de modo que RaTEL o armazena dentro do seu registo

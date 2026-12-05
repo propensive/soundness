@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 1 0 04b7b510cd27a7d001183102b13128c3
++     added and scaled modularly, normalised to a principal or canonical value — so that no
+
+@ 0 1 0 01b36213c743965b0bc80dce3d345536
++       libraries below the text stack (a colour's hue, a rotation) can use an angle without
+
+@ 0 1 0 1ec2450b123f73c707bc4746e8b63968
++       The form a compass bearing is normalised to before it reaches a `Directional`.
+
+@ 0 1 0 07672152c8ccd846161568dfc3708c6e
++       The fixed-point form holds a coordinate to about a centimetre on the Earth's surface,
+
+@ 0 2 0 01b7c72d2257756d06c8866867b4c202
++       point of the rose; each point covers the sector centred on it, so on an eight-point
++       rose `Northeast` covers 22.5° to 67.5°. The angle is normalised first, so a negative
+
+@ 0 1 0 0e62530b11c7ef681cd1c4393535db1d
++       An immutable array of `North`, `East`, `South`, `West`: point *i* is centred on *i* × 90°.
+
+@ 0 1 0 067de811c98d49b70fd298523e66d6bf
++       `East`, … `Northwest`. Point *i* is centred on *i* × 45°.
+
+@ 0 1 0 1002cf30167e05600b811d7e31f210f3
++       centred on *i* × 22.5°.
+
+@ 0 2 0 1c726e44c1ccf3d50e75854890232df5
++       an optional altitude in metres, an optional coordinate reference system (`crs`), an
++       optional uncertainty in metres (`u`), and any further parameters. It decodes from
+
+@ 0 1 0 0e3fbe126f1ed5a914e0f7cbe56f8234
++       (no exponent, no leading `+`). As the RFC orders them, `crs` is recognised only as the
+
+@ 0 1 0 1c7c3507108bcc01107518beedab0dc0
++   entry #altitude   the altitude in metres, or `Unset`
+
+@ 0 1 0 0e02fb5bd129c37b102e8a365f2790be
++   entry #uncertainty   the uncertainty in metres, from the `u` parameter, or `Unset`
+
+@ 0 1 0 14eb0d85bb43fa1f0055c7d702ea98eb
++       from north and normalised to `[0°, 360°)`, and passes it to the `T is Directional` in

@@ -1,0 +1,89 @@
+jiku 2 language
+
+@ 0 6 0 01ed15579da58da005844d1dfb17009c
++   entry .parse   parsuje Markdown do `Markdown of Layout`, z tekstu lub z porcji
++       Cztery przeciążenia: `parse(text: Text)`, `parse(chain: Chain[Text])`,
++       `parse(iterator: Iterator[Text])` i `parse(stream: Stream[Text] over Credit)(using
++       Buffering)`, z których ostatnie konsumuje swój strumień. Postać tekstowa skanuje
++       wektoryzowanym wyszukiwaniem wierszy JVM i jest najszybsza dla tekstu już w pamięci;
++       pozostałe czytają przyrostowo. Wszystkie cztery dają to samo drzewo dla tego samego
++       wejścia.
+
+@ 0 13 0 0f0e0fdc71930066127342f835cb96c2
++       Renderer terminalowy w `punctuation.ansi`, którym sterują rozszerzenie `terminal` i
++       given `markdownPrintable`. Zamienia `Markdown of Layout` w `Teletype` z escapade o
++       podanej szerokości w kolumnach: nagłówki są pogrubione i kolorowe, z linią `━` pod
++       nagłówkiem poziomu 1, linią `─` pod nagłówkiem poziomu 2 i stonowanym prefiksem `###`
++       dla pozostałych; akapity są zawijane na szerokości, przy czym szerokie znaki mierzy się
++       jako dwie komórki, a długie wyrazy dzieli się na końcach wierszy przez `Hyphenation` w
++       zasięgu; wyróżnienie jest kursywą, a silne wyróżnienie pogrubieniem; span kodu jest
++       kolorowy na tle; odnośnik jest podkreślony, kolorowy i opakowany w hiperłącze OSC 8 do
++       swojego celu, podobnie jak obraz, pokazywany jako jego tekst alternatywny w nawiasach;
++       cytat blokowy jest wcięty za paskiem `▎`; elementy listy wiszą na `•` lub swoim
++       numerze; przerwa tematyczna to linia `─` na całą szerokość; a blok kodu jest wcięty o
++       dwie kolumny i podświetlony przez pierwszy `TeletypeFormattable` w zasięgu, który
++       przyjmie jego język, albo stonowany, jeśli żaden nie przyjmie. Bloki są oddzielone
++       pustym wierszem, a elementy ścisłej listy nie.
+
+@ 0 6 0 16b2b61ffe58249905fe592c7fbd17f7
++       Kolory pochodzą z `MarkdownPalette` w zasięgu, której domyślna wartość z obiektu
++       towarzyszącego pasuje do terminala true-color na jasnym lub ciemnym tle; `Hyphenation`
++       jest wymagana, a rezerwowa instancja obiektu towarzyszącego niczego nie dzieli, więc dla
++       tekstu angielskiego importuje się `hyphenations.englishHyphenation`; a
++       `TeletypeFormattable` to te, które są widoczne w miejscu wywołania, przy czym
++       standardowe dwa to `teletypeFormattables.scalaTeletypeFormattable` i
++       `teletypeFormattables.javaTeletypeFormattable`.
+
+@ 0 1 0 0b819d42123e3be802041a47c79e137c
++ entry .MarkdownPalette   kolory używane przez renderer terminalowy, jako klasa case z wartością domyślną
+
+@ 0 2 0 144f7a0f11914073137bd247cca938b9
++       Siedem 24-bitowych kolorów `Chroma`, każdy będący polem z wartością domyślną dobraną
++       tak, by była czytelna zarówno na jasnym, jak i na ciemnym tle w terminalu true-color:
+
+@ 0 6 0 01ea089611d22af71d58c574ab7f12e4
++       Terminalowy odpowiednik `Formattable`. Gdy `Renderer` napotyka `Layout.CodeBlock`,
++       każdy given `TeletypeFormattable` widoczny w miejscu wywołania jest zbierany w
++       `Every[TeletypeFormattable]`, a każdemu kolejno oferuje się łańcuch informacyjny i treść
++       bloku; `#format` zwraca `Teletype` do pokazania albo `Unset`, by odmówić, a blok, którego
++       nie przyjmie żaden formattable, pokazuje się w stonowanym kolorze palety. `Self` to typ
++       etykiety języka, więc given ma postać `"scala" is TeletypeFormattable`.
+
+@ 0 6 0 18b23fb3ba0e0e0a190e47aa99a69d70
++       Pakiet wyboru givenów `TeletypeFormattable` dla `Renderer` i `terminal`. Każdy zgłasza
++       jeden język według pierwszego słowa łańcucha informacyjnego ogrodzenia, przepuszcza blok
++       przez tokenizer harlequin i koloruje tokeny według givena `ScalaSyntaxPalette` w zasięgu
++       – `Palette` z iridescence z kolorem dla każdego akcentu (`scalaKeyword`, `scalaString`,
++       `scalaType`, …) – więc paletę trzeba dostarczyć razem z importem. Bez żadnego importu
++       bloki kodu pokazuje się bez podświetlenia, w stonowanym kolorze.
+
+@ 0 6 0 0bed904994b66acb1d9df59cd0e20a71
++   entry .scalaTeletypeFormattable   podświetla blok kodu `scala` przez harlequin, kolorami `ScalaSyntaxPalette` w zasięgu
++       Przyjmuje blok, którego łańcuch informacyjny zaczyna się od `scala`, i odrzuca każdy
++       inny. Wymaga givena `ScalaSyntaxPalette`.
++   entry .javaTeletypeFormattable   podświetla blok kodu `java` przez harlequin, kolorami `ScalaSyntaxPalette` w zasięgu
++       Przyjmuje blok, którego łańcuch informacyjny zaczyna się od `java`, i odrzuca każdy
++       inny. Wymaga givena `ScalaSyntaxPalette`.
+
+@ 0 9 0 0a39b605648097250303923c70f26801
++       Pakiet wyboru givenów `Formattable` dla `html` na `Markdown of Layout`, dostarczony do
++       tego pakietu przez komponent `harlequin.md` biblioteki harlequin. Każdy zgłasza jeden
++       język według pierwszego słowa łańcucha informacyjnego ogrodzenia, tokenizuje blok przez
++       harlequin i emituje `div` klasy `amok` zawierający `pre` z jednym `span.line` na
++       wiersz, gdzie każdy token to element `code`, którego klasy nazywają jego akcent
++       (`keyword`, `string`, `type`, …) oraz, dla termu lub typu, jego rolę (`binding` lub
++       `usage`), więc o kolorach decyduje arkusz stylów. Oba są `CommonFormattable`, bazą
++       harlequin dla takich formattable HTML. Bez importu blok kodu renderuje się jako zwykłe
++       `pre` i `code` z klasą `language-scala`.
+
+@ 0 1 0 1cda2cd74cce39871ffb785fda303965
++ entry .BulletMarker   wewnętrzne dla parsera: rozpoznany znacznik listy wypunktowanej w wierszu
+
+@ 0 1 0 01ee825915e7136607f4236e2f103d3d
++ entry .OrderedMarker   wewnętrzne dla parsera: rozpoznany znacznik listy numerowanej w wierszu
+
+@ 0 1 0 03642a14c0cf2ddf0dad78b94bbc80aa
++ entry .CodeSpanMatch   wewnętrzne dla parsera: rozpoznany span kodu w odwrotnych apostrofach
+
+@ 0 1 0 0f6baebfaad58c550259ae2a443c0ed7
++ entry .AutolinkMatch   wewnętrzne dla parsera: rozpoznany autolink `<…>`

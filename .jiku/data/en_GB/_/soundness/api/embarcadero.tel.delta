@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 1 0 12aad48380e0e37f052f5930651650fd
++         held by name until first use, and memoised then.
+
+@ 0 1 0 0c1b1b2d4ed36eef1bd8ff82aa1f1796
++   entry .AnyMessage   the protobuf `google.protobuf.Any`: a serialised message with its type URL, passed through verbatim
+
+@ 0 1 0 15b999139456dfd41f8c98f75e36403f
++         interprets: `#typeUrl` names the message type and `#value` holds its serialised bytes
+
+@ 0 1 0 08b4eff539a493a509b785fec508f90d
++     entry .Payload   the serialised bytes of an `AnyMessage`, as an opaque, immutable byte array
+
+@ 0 2 0 199bd08fdb1949171d2828ae06380c98
++     entry #typeUrl   the type URL naming the serialised message's type
++     entry #value   the serialised message, as an `AnyMessage.Payload`

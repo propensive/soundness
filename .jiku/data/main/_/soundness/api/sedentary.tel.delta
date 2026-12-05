@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0aea618e27a939c5043ce7ad4d496241
++     - a `Stress` measures **behavior under load**: the operation run concurrently on many
+
+@ 0 1 0 1df5f1507b08b2181b5c41f545a39d19
++       rendered as a histogram with methods colored by package.

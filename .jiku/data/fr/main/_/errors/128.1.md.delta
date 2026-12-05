@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 2 0 197d71008ce3c7fa0b1c544e3395f69c
++ column  Résolution
++ row  `↯/s.128.1.1`  `Malformed`  L'élément avait du texte, mais celui-ci ne représentait pas une valeur du type attendu.  `↯/s.128.1.1 the XML could not be read because the text abc is not a valid Int`  Corrigez le contenu, ou lisez le champ avec un type qui l'admet.
+
+% 0 1 0 09b0a986568a7aa902266995b18767ba
+
+@ 0 1 0 153fb584f821941d12de62a5d958de13
++ row  `↯/s.128.1.6`  `UnknownVariant`  L'attribut discriminant ne nommait aucune variante de la somme en cours de lecture.  `↯/s.128.1.6 the XML could not be read because circle does not name a variant of Shape`  Utilisez l'un des noms de variantes de la somme, ou renommez la variante.

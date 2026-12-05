@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 195bb85d41e241b10be4a3523d5a58cc
++ Num repositório que acabou de ser criado, `HEAD` está ligado a um branch no qual nada foi
++ registado. O commit para o qual ele aponta é, portanto, opcional, e o código que quer um hash diz
+
+@ 0 1 0 13da609b54a361331761086a27b43ee3
++ [Abrir um repositório](../../soundness/modules/git.md#opening-a-repository) mostra um

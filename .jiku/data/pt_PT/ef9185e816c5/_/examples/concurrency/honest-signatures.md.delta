@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 10b31e4c818402e70adb8001550cc2c2
++ Pausar suspende a tarefa em execução, então `snooze` precisa de saber que tarefa é essa. Ele pede
++ um `Monitor`, e um método que pausa também precisa de pedir um: o facto de que ele pode esperar está
++ na sua assinatura.

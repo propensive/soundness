@@ -118,7 +118,7 @@ entry .t   the `t"…"` interpolator: a `Text` from a literal, with `Showable` s
 
 entry .txt   the `txt"…"` interpolator: a `Text` with wrapped source lines folded into one
     As `t"…"`, with the whitespace of a literal written across several source lines
-    normalised: every run of whitespace (including a single newline and the indentation after
+    normalized: every run of whitespace (including a single newline and the indentation after
     it) becomes one space, and a blank line — two newlines — becomes a single `\n`, so a
     paragraph wrapped for the source's reader is unwrapped for the output's, and a blank line
     separates paragraphs.
@@ -136,7 +136,7 @@ entry .txt   the `txt"…"` interpolator: a `Text` with wrapped source lines fol
           le monde"""                   // t"Hello world\nBonjour le monde"
     ```
 
-    Substitutions are rendered through `Showable`, as in `t"…"`, and are normalised with the
+    Substitutions are rendered through `Showable`, as in `t"…"`, and are normalized with the
     rest of the text.
 
 entry .a   the `a"…"` interpolator: an `Ascii` byte string, checked to be ASCII as the code compiles
@@ -359,7 +359,7 @@ entry .utf8   decodes a `Data` as UTF-8 text
     t"Adélaïde".in[Data].utf8   // t"Adélaïde"
     ```
 
-entry .utf16   decodes a `Data` as UTF-16 text, honouring a byte-order mark
+entry .utf16   decodes a `Data` as UTF-16 text, honoring a byte-order mark
     `bytes.utf16`: without a mark, the bytes are read big-endian.
 
 entry .pue   renders a `Data` as text in which every byte is one printable character
@@ -531,10 +531,10 @@ entry .Joinable   the typeclass behind `join`: how a collection of values become
     entry #assemble   builds the result from the stream of elements and separators
   entry #join   one value from an `Iterable` of them
 
-entry .pascal   words joined in Pascal case: each capitalised, no separator
+entry .pascal   words joined in Pascal case: each capitalized, no separator
     An extension on any `Traversable` of a textual type with `Char` elements:
     `List(t"one", t"two").pascal` is `t"OneTwo"`. Each word is lowercased and then
-    capitalised, so `List(t"ONE", t"two").pascal` is also `t"OneTwo"`.
+    capitalized, so `List(t"ONE", t"two").pascal` is also `t"OneTwo"`.
 
 entry .camel   words joined in camel case: Pascal case with the first letter lowered
     `List(t"one", t"two", t"three").camel` is `t"oneTwoThree"`. `uncamel` is its inverse.
@@ -787,7 +787,7 @@ entry .urlEncode   a `Text` percent-encoded as a URL query component, in UTF-8
 entry .urlDecode   decodes a percent-encoded `Text`, with `+` as a space
     `t"%2B".urlDecode` is `t"+"` and `t"+".urlDecode` is `t" "`.
 
-entry .punycode   an internationalised domain name in its ASCII (Punycode) form
+entry .punycode   an internationalized domain name in its ASCII (Punycode) form
     `t"www.äpfel.com".punycode` is `t"www.xn--pfel-koa.com"`, through `java.net.IDN`.
 
 entry .sysData   the bytes of a `Text` in the system codepage, as a frozen array
@@ -798,7 +798,7 @@ entry .proximity   the distance between two `Text`s under the `Proximity` measur
     `t"Hello world".proximity(t"Hello orld")` is `1` under `proximities.levenshteinProximity`
     (and `caseSensitivity.caseSensitive`): the result type is the measure's `Operand` — an
     `Int` for Levenshtein and prefix measures, a `Double` for Jaro, Jaro–Winkler and
-    normalised Levenshtein. Both a `Proximity` and a `CaseSensitivity` must be imported by
+    normalized Levenshtein. Both a `Proximity` and a `CaseSensitivity` must be imported by
     name.
 
     ```scala
@@ -834,7 +834,7 @@ entry .Proximity   a measure of the distance between two `Text`s: the typeclass 
   detail
       `Proximity by operand` has one method, `#distance(left, right)`, whose result type is
       `#Operand`: an `Int` for a count of edits or matching characters, a `Double` for a
-      normalised score. There is no default: a measure is imported by name from the
+      normalized score. There is no default: a measure is imported by name from the
       `proximities` package, and every one of them consults the `CaseSensitivity` in scope
       to decide whether two characters are the same, so that is imported too.
 
@@ -873,8 +873,8 @@ entry .proximities   the string-similarity measures, each a `Proximity` given to
       ```
 
       Levenshtein and prefix distances are `Int`s, and zero means identical; the Jaro,
-      Jaro–Winkler and normalised Levenshtein measures are `Double`s. Jaro and Jaro–Winkler
-      are *similarities* (one means identical), where normalised Levenshtein is a *distance*
+      Jaro–Winkler and normalized Levenshtein measures are `Double`s. Jaro and Jaro–Winkler
+      are *similarities* (one means identical), where normalized Levenshtein is a *distance*
       (zero means identical); `fuzzy`, which picks the case with the smallest value, expects
       a distance.
   entry .levenshteinProximity   the Levenshtein edit distance: single-character insertions, deletions and substitutions
@@ -891,7 +891,7 @@ entry .proximities   the string-similarity measures, each a `Proximity` given to
       longer length of each other. A similarity, not a distance.
   entry .jaroWinklerProximity   the Jaro similarity boosted for a common prefix of up to four characters
       Jaro, plus a tenth of the common-prefix length (capped at four) times what Jaro
-      leaves short of `1.0`; it favours texts which begin alike, as misspellings often do.
+      leaves short of `1.0`; it favors texts which begin alike, as misspellings often do.
   entry .prefixProximity   the length of the common prefix of two texts
       `t"interview".proximity(t"internal")` is `5`. A larger number means *more* alike; it
       is a building block of `jaroWinklerProximity` rather than a distance for `fuzzy`.
@@ -1137,7 +1137,7 @@ entry .reversibleTextual   a `Reversible` instance for any textual type, for a c
       given reversible: (Styled is Reversible { type Result = Styled }) = reversibleTextual
     ```
 
-    The refinement must be parenthesised as shown, or the braces parse as the given's body.
+    The refinement must be parenthesized as shown, or the braces parse as the given's body.
     The reversal builds the result element by element through the type's `Builder`, so a
     styled text stays styled.
 
@@ -1284,7 +1284,7 @@ entry .enumIdentification   how an enum's case names are written as text, each a
   entry .snakeCaseIdentifiable   `VeryLoud` ↔ `very_loud`
   entry .camelCaseIdentifiable   `VeryLoud` ↔ `veryLoud`
       Decoding treats `_` as a word boundary, as the snake-case given does, before
-      recapitalising.
+      recapitalizing.
   entry .pascalCaseIdentifiable   `VeryLoud` ↔ `VeryLoud`: the case name as declared
 
 entry .Lexicon   a BK-tree over a vocabulary: finds every term within a given distance of a query

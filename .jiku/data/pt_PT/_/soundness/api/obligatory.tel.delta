@@ -1,0 +1,563 @@
+jiku 2 language
+
+@ 0 1 0 0813e309fd20ac0801ddfa29a6d1f271
++     uma macro deriva um **dispatcher do lado do servidor**, que encaminha as solicitações
+
+@ 0 2 0 00ebafe52d78f1f3030f9b782cdc0172
++     método numa mensagem de transmissão, de modo que os dois lados não podem discordar sobre
++     o nome de um método, os seus parâmetros ou o seu resultado. A mesma forma serve a dois
+
+@ 0 1 0 0f4d04e0094f63a90070d930840368aa
++     recorta um stream de texto ou de bytes nas suas mensagens segundo uma convenção nomeada como
+
+@ 0 2 0 035c917cafc4fd2013f988b9fc43639c
++     não aguarda resposta, e o dispatcher a responde com `Unset`. Qualquer outro método é uma
++     solicitação, correlacionada por id. No lado que chama, `remote[Echo](url)` fabrica um
+
+@ 0 1 0 07067c35308e153d1fecf3be56cf84c8
++     uma sessão MCP (`synesthesia`) conversa com o seu par. Para gRPC,
+
+@ 0 3 0 1a2e96e03243c60e02ea96724792aab2
++     uma única ligação HTTP/2 persistente: um método que devolve um valor faz uma chamada
++     unária, um que devolve uma `Chain` uma chamada com streaming do servidor, e um status
++     diferente de `Ok` chega como um `Grpc.Error` que traz o `Grpc.Status` canónico.
+
+@ 0 1 0 079cebd31ae9296902060de91ad7715e
++     `Origin` é a interface do cliente, cada pedido é despachado por `JsonRpc.serve`, as
+
+@ 0 2 0 16e9e3bff0dc4adc1ec5bdb89c3c2a62
++     escolhas: cada given vive no objeto companheiro do seu sujeito (`Sse.framable`,
++     `LengthPrefix.framable`, `Grpc.Endpoint.sessional`, …) e é encontrado pelo âmbito
+
+@ 0 2 0 1ef64de8d671adca192ad27c2ac275cc
++     strategies.throwUnsafely`, no mínimo — e, para qualquer coisa sobre uma ligação, de um
++     âmbito `supervise` que forneça um `Monitor` e um `Probate`.
+
+@ 0 1 0 1c20b694ce9ad3d51c5976424cf2e104
++       `frames` num `Iterator[element]^` ou numa `Chain[element]` o aplica:
+
+@ 0 1 0 052a64809f2d95330985e63ff8867576
++       Um enquadrador mantém a sua própria posição num `Cursor` sobre a entrada, então os
+
+@ 0 1 0 069d9173b18db43518f57a23a8082ede
++       duas mensagens num chunk e uma mensagem final sem terminador são todas entregues
+
+@ 0 1 0 184fd7dcc3729c360ae8e23ea4ad10d6
++       O iterador enquadrado puxa da sua entrada sob demanda e, portanto, a captura, e captura
+
+@ 0 1 0 120a3939336111bb094493710ef455b2
++       `Grpc.Framing`) precisa, portanto, de uma no âmbito onde `frames` é chamado;
+
+@ 0 1 0 036a570d98211eef01935c95b8d84605
++       Um enquadrador definido pelo utilizador é um `new Framable` com `Self` e `Operand` definidos
+
+@ 0 2 0 11b63d89f004cf6a03ff3cdd8c1b9945
++       `Framable.frames[data](frame)` transforma uma expressão por nome — que lê e devolve o
++       próximo quadro, ou `Unset` quando a entrada se esgota — num
+
+@ 0 1 0 1b8f17fbc1aff51f0343e1e2b7ad827d
++       Recebe um `Iterator[Self]^` e devolve o `Iterator[Self]^{input, this}` dos seus quadros.
+
+@ 0 1 0 0c82d37cea90d9a20ff6b25384a08b8d
++     Uma extensão num `Iterator[element]^` e numa `Chain[element]`, cada uma devolvendo o
+
+@ 0 1 0 0533597a0bf0c51f1c00b7b79f73483e
++     âmbito delimita. O argumento de tipo nomeia a convenção: `frames[LengthPrefix]`,
+
+@ 0 2 0 0b09a3c2398c39d7173a3746b92d282d
++     `frames[Sse]` ou `frames[Grpc.Framing]`. O recetor é consumido: um iterador enquadrado é
++     o único leitor da sua entrada.
+
+@ 0 1 0 1c4dd8a941e46c401a496f057ddcf13f
++     `ContentLength`, `LengthPrefix`) precisa de uma `Tactic[Framing.Error]` no âmbito na
+
+@ 0 1 0 02a89e9d0defb7ff011a8f493a40d10f
++     é lido, e não quando `frames` é chamado. Um recetor `Chain` é como chega o `.chain` de um
+
+@ 0 1 0 0eb2fd785ec562811552d6c460845f61
++ entry .Framing   o ato de delimitar mensagens num stream, e o erro quando ele falha
+
+@ 0 1 0 154c2672e3a7a8a50ce519a413fcdc5a
++       `Framing` é a casa de `Framing.Error`, o erro que cada enquadrador lança num stream que
+
+@ 0 1 0 129909707507fbaf0146f4a739aba4b6
++         terminou dentro de um quadro (`LengthPrefix` com menos bytes do que o seu cabeçalho
+
+@ 0 1 0 16ea345bb6679c7603aeaf373f1059e0
++     entry .communicable   renderiza cada `Framing.Error.Reason` como a sua mensagem
+
+@ 0 1 0 1f6238239a568c4b019951d9c792fad5
++   entry .framable   o given `Text is Framable by CarriageReturn`, no âmbito implícito
+
+@ 0 1 0 1ae6ea2d49b67f35119730f4ef6f4830
++       descodificação de texto, de modo que conteúdo UTF-8 de vários bytes passa intacto — a forma
+
+@ 0 1 0 0d1dc39155336ed3082a3afffc3746fc
++       termina rente ao fim do seu chunk é entregue imediatamente, em vez de bloquear à espera de
+
+@ 0 1 0 1a12ef026b9336241fafa22651aef6a6
++   entry .framable   o given `Text is Framable by Linefeed`, no âmbito implícito
+
+@ 0 2 0 191301ec436f55900e05d2a3f3cdfbc0
++       No âmbito implícito. Divide no byte 10 antes de qualquer descodificação, então conteúdo
++       UTF-8 nunca é cortado dentro de um carácter; um fragmento final sem terminador é
+
+@ 0 1 0 16ad8c121e8f2339047d6f327357a17f
++       `Tactic[Framing.Error]` no âmbito, que o iterador enquadrado retém.
+
+@ 0 1 0 0603e5e16c7f3038019f646674dbddae
++       isso que o enquadrador trabalha sobre `Data` e deixa a descodificação de texto para quem
+
+@ 0 1 0 15b4c499f1a629c40852d62977747093
++ entry .LengthPrefix   a convenção de enquadramento de um comprimento big-endian de quatro bytes antes de cada registo
+
+@ 0 1 0 19995499f2d1e8fd1d1e7845dfcfe826
++       `Data`: cada registo é formado por quatro bytes de comprimento big-endian e então essa
+
+@ 0 1 0 12404abfc7ef3d031d3a238071bededc
++       um registo para transmissão, de modo que um stream enquadrado pode ser produzido além de
+
+@ 0 1 0 18b9c557936d1652030c6b4d821e61d1
++       Uma entrada que termina dentro de um cabeçalho ou de um registo lança
+
+@ 0 1 0 0ec909e42b193ae805ac7ee8c52ffb2c
++       deslocado, de modo que um registo de 128 bytes ou mais, ou de mais de 32767, é
+
+@ 0 1 0 19444abed82205600c1f3f4147b46cc2
++   entry .encode   prefixa um registo com o seu comprimento em quatro bytes big-endian
+
+@ 0 2 0 0690e02089b277f31ad08b6a113c4133
++       registo: o inverso de `.framable`, e o que quem escreve um stream prefixado por
++       comprimento chama para cada registo.
+
+@ 0 2 0 01861e0265394e7f03589b3941c56361
++       resposta do tipo `Target`. É um gancho para um transporte que precisa de marcar cada
++       resposta com a sessão à qual ela pertence (como o MCP marca uma resposta com o seu
+
+@ 0 1 0 19d4204790d7d355036fda8ac3518078
++   entry #associate   anexa uma sessão a uma resposta `Target`, devolvendo a resposta marcada
+
+@ 0 1 0 0261cd3f55259d4e09e1f3e23339ff12
++       `JsonRpc.Error` e `Grpc.Error`, cada uma trazendo o que o seu formato de transmissão
+
+@ 0 1 0 07ed5f14174fe7161aa9e2f5a2a521d7
++     como um identificador entre crases, `` @rpc def `prompts/list`(…) `` — os nomes dos seus
+
+@ 0 1 0 0e7d9c99c4fbf0990d7a40a6ca9e95ca
++     mensagem de pedido. A anotação é declarada no objeto `annotations` e exportada.
+
+@ 0 1 0 0d60e2ce53be58781d8439d14f295f2b
++     Marca um parâmetro de um método `@rpc` como descodificado a partir do valor `params`
+
+@ 0 1 0 05124da350560aa61e53fcd65186bf08
++     simples descodificado diretamente num tipo, como a família `*/resolve` do LSP. Um método
+
+@ 0 1 0 074366decd60dca700519ae919c0d96c
++       não partilhe um nome de classfile com `Rpc` num sistema de ficheiros que não
+
+@ 0 3 0 1df7fac5eb0da21a1dc329c5cbd4dec5
++       ligação bidirecional: uma classe de protocolo estende `JsonRpc`, nomeia a interface do par
++       como a sua `Origin` e ganha `#client` (um stub dessa interface cujas chamadas são
++       enfileiradas no canal de saída da ligação), `#put` para mensagens próprias, e `#outgoing`
+
+@ 0 6 0 0e6e33b5ffcb00521c1e4f33bb60151e
++       Os parâmetros de um método são os membros do objeto `params` do pedido, por nome,
++       cada um descodificado com o `Json.Decodable` do seu tipo; um parâmetro `@bare` é, em vez
++       disso, o valor `params` inteiro. O resultado é codificado com o `Encodable in Json` do seu
++       tipo e embrulhado numa `Response` que ecoa o id do pedido. Um método que devolve
++       `Unit` é uma notificação, respondida com `Unset`. Uma solicitação cujo método a interface
++       não declara lança `JsonRpc.Error(UnknownMethod)`, e uma cujos parâmetros não descodificam
+
+@ 0 1 0 19c4e95d930b896b0c519e831219e52e
++       uma resposta, que o dispatcher encaminha para `.answer` e para a qual devolve `Unset`, de
+
+@ 0 2 0 058089906b7183f40af8aea11bd1c7b1
++       rota HTTP: cada chamada envia por POST uma `Request` à URL e descodifica a `Response`.
++       **Sobre um canal.** Para uma ligação bidirecional de longa duração — streams padrão
+
+@ 0 1 0 1f3c148ce00707740796953b70c5af77
++       estende o trait `JsonRpc`, e o escritor do transporte esgota `#outgoing` enquanto o seu
+
+@ 0 2 0 08fb465092b88aa60c20f28d6a2cd919
++       uma classe assim, com `Origin = Mcp.Client`: o seu `serve` despacha cada pedido enviado
++       por POST por meio de `.serve`, responde a falhas com `.failure` e transmite de volta o seu
+
+@ 0 2 0 088228ebbde828ad007421f2ffbafb65
++       `Interface` e devolve uma função de um documento de pedido para o seu documento de
++       resposta — `Unset` para uma notificação, ou para uma resposta encaminhada a `.answer`. O seu
+
+@ 0 1 0 0748f34e46866b7d0915127620b21943
++       chamada, de modo que um descodificador ausente é relatado pela própria mensagem "no given
+
+@ 0 1 0 0fe29428a1abf85b116185007caf4de0
++       `JsonRpc.Error(UnknownMethod)` e um parâmetro que não descodifica como `Json.Error`, para
+
+@ 0 2 0 018e51d1be9c758a1f2cca48ecd6abf5
++       dispatcher deriva um com `.serve` por subinterface e encaminha cada pedido ao
++       dispatcher cujos `methods` contêm o seu `method`; `exegesis` faz isso para os sete grupos
+
+@ 0 1 0 15987616f917b4331d163330597071d6
++   entry .Request   um documento de pedido ou notificação JSON-RPC, como valor
+
+@ 0 4 0 1f768199d6dfbecb0f107e079085c8c8
++         `safely(json.as[JsonRpc.Request])` distingue um pedido de uma resposta — uma
++         resposta não tem membro `method` e falha ao descodificar — e
++         `json.as[JsonRpc.Request].id` é o id a ecoar numa falha.
++     entry .decodable   o given `JsonRpc.Request is Json.Decodable`, no âmbito implícito
+
+@ 0 1 0 0cc9171ac5c4435e04cad9dcdb6a246f
++         lançá-lo por meio de uma tática no âmbito, então pode ser convocada dentro de `safely`
+
+@ 0 3 0 08296ab90fd2f6a01283590a9db97d37
++         `Response(jsonrpc, result, id)`: a versão, o `result` codificado e o `id` do pedido
++         que ela responde. `JsonRpc.serve` constrói uma para cada pedido que despacha; um
++         protocolo que responde ele mesmo aos pedidos (um proxy, por exemplo) constrói uma
+
+@ 0 1 0 1643702c505251dc025f57ab37048b39
++     entry #id   o id do pedido respondido
+
+@ 0 1 0 1764a4fb0d6f388707ecbf6bbcf965f4
++         row  -32600  um pedido inválido
+
+@ 0 1 0 172ccb1d0eceb2100f3f89e6ca50c7ff
++         onde `JsonRpc.outcome` o transforma num `JsonRpc.Error(Failed)` que traz o código e a
+
+@ 0 1 0 02bb996dc0e648931da66a5b6a8245cf
++     entry .decodable   o given `JsonRpc.Failure is Json.Decodable`, no âmbito implícito
+
+@ 0 1 0 1cb57af1d877951e06be17c4da99f491
++         modo que `safely(json.error.as[JsonRpc.Failure])` funciona num ponto de uso.
+
+@ 0 1 0 1c7fc3e81ef6877a047b2b3ad13a9d14
++   entry .failure   um documento de resposta de erro correto segundo a especificação, que ecoa o id do pedido que falhou
+
+@ 0 2 0 020335a3f49961b41b104496a0b29c29
++       do pedido que falhou — como um `null` JSON explícito, como a especificação exige,
++       quando ele é omitido porque o pedido não pôde ser analisado e o seu id não pode ser
+
+@ 0 1 0 051b27f1520036bc12793612ffc099c6
++       Duas sobrecargas, cada uma enviando uma `Request` sem id e devolvendo uma `Promise[Unit]`
+
+@ 0 2 0 06ecbd2e78d92ffc0642fe8491f6466c
++       URL e descarta a resposta; precisa de um `Monitor`, um `Probate` e um `Online` no âmbito,
++       e uma falha de ligação, de HTTP, de tipo de média ou de truncamento é ignorada, já que a
+
+@ 0 3 0 137d450f7b9c40f70bb89a28453d01b8
++   entry .call   envia um pedido num canal `JsonRpc` e devolve a chamada `Pending` a aguardar
++       `JsonRpc.call(target, method, payload)` cria um id UUID, regista uma promessa sob ele,
++       coloca a `Request` no canal de saída do alvo e devolve o par `.Pending` de id e promessa.
+
+@ 0 1 0 0ba3b22196b2f2271e1b3b591afe8cd6
++       mantido porque uma resposta de erro não pode cumprir a promessa e precisa de ser associada
+
+@ 0 1 0 118783ca2d285a7b1516f6d95d1f5c02
++   entry .request   envia um pedido, num canal `JsonRpc` ou por POST a uma URL HTTP, como uma promessa do resultado
+
+@ 0 1 0 15240f5924c7e8b01b82fbab8007f989
++       leitor da ligação, ou cancela se o par respondeu com um erro (a falha só pode então ser
+
+@ 0 1 0 1f4d3f13df9df7a01ece3806b8a93e87
++       `JsonRpc.request(url: HttpUrl, method, payload)` envia a `Request` por POST à URL numa
+
+@ 0 1 0 11211140def80b84022abb2fea96930a
++       `Probate` e um `Online` no âmbito, e uma falha de ligação, de HTTP, de tipo de média ou
+
+@ 0 1 0 1ac63a771e025357199d13503874d49d
++       `Tactic[JsonRpc.Error]`. Uma resposta com um `result` é devolvida como `Json`; uma com um
+
+@ 0 2 0 0d78a110b1e323610f739668a7481057
++       par para quem chama mapear no seu próprio vocabulário; e uma promessa cancelada sem
++       nenhuma falha registada — a ligação terminou antes — é `JsonRpc.Error(Abandoned)`. Os
+
+@ 0 1 0 07f9f74d0a5c66ba0ba27c8741ce2700
++       `result` cumpre a promessa pendente com `.receive`, e um `error` regista a `.Failure` e
+
+@ 0 1 0 06ff7e446ca731d70fc25300d9cee700
++       membro `method`, de modo que o leitor de uma ligação pode entregar qualquer documento
+
+@ 0 2 0 0ab243658f4d90d10cb4218cf02aaa74
++   entry .receive   cumpre a chamada pendente do id dado com o seu resultado
++       `JsonRpc.receive(id, result)` completa e esquece a promessa registada sob `id`; um id
+
+@ 0 1 0 1aee3349bb06873817cf663840134b10
++   entry .receiveFailure   regista uma falha para a chamada pendente do id dado e a cancela
+
+@ 0 1 0 08466a7528a57aad115905062c7e6779
++       cancela a promessa registada sob `id`, já que uma resposta de erro não traz resultado com
+
+@ 0 1 0 01ca2a2bebcfd5610332433c4097208d
++   entry .Pending   um pedido em andamento: o seu id de correlação e a promessa da sua resposta
+
+@ 0 1 0 04d41ab4db26e0911e8fe97a35cf8214
++     entry #id   o UUID sob o qual o pedido foi enviado
+
+@ 0 1 0 12c8676a3b82675113a74c603663241d
++         (`UnknownMethod`), e por `JsonRpc.outcome` — e, portanto, por cada método `#proxy`
+
+@ 0 3 0 1986802d8e91cce4113eafde0f621bb9
++         o `error.code` e o `error.message` do par) ou quando o pedido nunca foi respondido
++         porque a sua promessa foi cancelada (`Abandoned`). Um cliente de protocolo recupera o seu
++         próprio vocabulário de erros a partir do código: um cliente LSP mapeia `code` num
+
+@ 0 1 0 1550ad3d45e53f3801d44d274ee7cc50
++     entry .communicable   renderiza cada `JsonRpc.Error.Reason` como a sua mensagem
+
+@ 0 1 0 0a3488559aecd72f1b19c987077d8ea3
++   entry #client   um stub da interface `Origin` cujas chamadas são enviadas por esta ligação
+
+@ 0 3 0 185fedf40487fea81f874eb9c168ffa9
++       `JsonRpc.Request` no canal de saída desta instância. O seu resultado é uma capability, já
++       que retém a ligação.
++   entry #proxy   um stub de qualquer interface `@rpc` cujas chamadas são enviadas por esta ligação
+
+@ 0 3 0 1f0bec33684d6d7b0f8ce445fffb6126
++       método `@rpc` codifica os seus parâmetros como um objeto `params` (ou um parâmetro `@bare`
++       como o `params` inteiro), coloca a solicitação no canal desta instância com
++       `JsonRpc.call`, a aguarda com `JsonRpc.outcome` e descodifica o resultado com o
+
+@ 0 1 0 04c8c73556e4fa401058d8643857a941
++       de um `Monitor` no seu ponto de expansão e de um `Encodable in Json` para cada parâmetro;
+
+@ 0 2 0 1d945fb8b965c9e31f4c606182cee609
++       interface, todos partilhando o único canal de saída.
++   entry #put   enfileira um documento no canal de saída desta ligação
+
+@ 0 1 0 19d9b15613f16b1208ad0f31b3b6cd5c
++       Uma subclasse que já tinha um membro chamado `stop()` precisa de sobrescrevê-lo.
+
+@ 0 2 0 019434201e2d21da1389a3b310a3934b
++       Cada acessor esgota a fila partilhada por meio de uma nova visão de dono único: use
++       `outgoing` ou `stream`, não ambos, numa mesma instância.
+
+@ 0 1 0 1e877d1c89b610b80194b51a3ed04bcc
++       Cada documento torna-se um `Sse` cuja única linha `data` é o seu JSON compacto, que
+
+@ 0 1 0 0061515e15c3e16a053ce3adc5fe4f11
++       transporte HTTP com streaming do MCP. Use `stream` ou `outgoing`, não ambos, numa mesma
+
+@ 0 2 0 1f402adc552ebf650838c9c74f00b8a7
++     Uma macro que constrói um objeto que implementa `Interface` a partir dos seus métodos
++     `@rpc`, para um dispatcher montado por trás de uma rota HTTP. Cada método codifica os seus
+
+@ 0 1 0 1cc0871a27f220ae1dbccab0910b6480
++     `JsonRpc.request`, aguarda a resposta e descodifica o `result` com o `Json.Decodable` do
+
+@ 0 1 0 0961680ff6cccada1a11907f3a3f320c
++     O ponto de expansão precisa de ter um `Monitor`, um `Probate` e um `Online` no âmbito — a
+
+@ 0 2 0 0c4b058ad297e2f10b1aadcd3877698a
++     um `Json.Decodable` para cada resultado. Uma falha de ligação, de HTTP ou de análise
++     cancela a promessa do pedido, que o método gerado lança a partir da chamada como um
+
+@ 0 1 0 00b57f271e12df3f004793863a624238
++ entry .Sse   um server-sent event: o seu nome de evento, as suas linhas de dados, o seu id e o seu intervalo de nova tentativa
+
+@ 0 1 0 0f8e1b18bd89a167157142f2105f8835
++       opcionais, em milissegundos. O seu objeto companheiro contém tudo para ler e escrever o
+
+@ 0 3 0 1450f02f0808e5a41f70ebcea5e7e422
++       Um `JsonRpc#stream` é uma `Chain[Sse]` dos documentos de saída de uma ligação, que é como
++       um servidor MCP transmite as suas notificações ao cliente; `Sse.servable` é o given que
++       permite a um handler HTTP devolver essa chain como resposta.
+
+@ 0 1 0 1aceaf5d9c9c6e030a61ffe56c928ff9
++       O given `Chain[Sse] is Servable`, no âmbito implícito: um handler HTTP que devolve uma
+
+@ 0 1 0 18613144310ea1e111e2c793dfc7e86a
++       em UTF-8, sob o tipo de média `text/event-stream`, entregando cada evento à medida que a
+
+@ 0 1 0 1ad0e23ae655dcfa18bc904d3d0dcf87
++       No âmbito implícito; `text.frames[Sse]` produz as linhas de cada evento como um único
+
+@ 0 1 0 1797887f2aeb8abf0215b0b5af1e8153
++       término como está. Ele não pode falhar. Os quadros são então descodificados com
+
+@ 0 2 0 12a77aa9ee9b164603806be5568f13ee
++   entry .decodable   analisa as linhas `field: value` de um evento num `Sse`; precisa de uma `Tactic[Sse.Error]`
++       O given `Sse is Decodable in Text`, no âmbito implícito, de modo que `text.as[Sse]` lê um
+
+@ 0 1 0 05312dec28c69abb061a41394307c36d
++       um `retry` não numérico `Sse.Error(BadRetryValue)`; cada erro num quadro é lançado, e
+
+@ 0 2 0 1a75533e620b2ef10d00d3fe26133900
++   entry .encodable   renderiza um `Sse` como o seu texto de transmissão: linhas `event:`, `data:`, `id:` e `retry:`, depois uma linha em branco
++       O given `Sse is Encodable in Text`, no âmbito implícito: `sse.encode` é `event: name`,
+
+@ 0 1 0 05a59eb48065dd8d059c41baba40a85a
++       O given `Json is Encodable in Sse`, no âmbito implícito: `json.encode` como um `Sse` tem
+
+@ 0 2 0 1f7b2a79b52fedc8016883c30c32d3c8
++   entry .textEncodable   cria um `Sse` a partir de um `Text`: um evento `message` com o texto como a sua única linha de dados
++       O given `Text is Encodable in Sse`, no âmbito implícito, de modo que
+
+@ 0 1 0 1481bbb56c664b1a037afae73548862b
++     entry .communicable   renderiza cada `Sse.Error.Reason` como a sua mensagem
+
+@ 0 2 0 01a70595d24a48bf18f61d629321d7db
++         `Sse.Source(capacity)` mantém os últimos `capacity` eventos num anel e alimenta um
++         stream vivo deles. `#put` carimba cada evento com o seu número de sequência como o seu
+
+@ 0 2 0 09d253b9d04ab36117d31598c359a70b
++         de cada vez.
++     entry #put   armazena e publica um evento, carimbando-o com o seu número de sequência como id
+
+@ 0 1 0 0fbc2a259700b3ce11933a5d1d794e3c
++         `Sse` —, define o seu `id` como o próximo número de sequência, mantém-no no anel
+
+@ 0 1 0 1b909ab67f9baa8d12f7c55fb562bc55
++         `stream(start)` com um id de início reproduz cada evento no buffer cujo id é maior que
+
+@ 0 1 0 12c48377b68a92910d3e22c5f66a7013
++   entry .dispatcher   a macro por trás de `JsonRpc.serve`: um match sobre os nomes de métodos, descodificando e codificando cada um
+
+@ 0 1 0 15d882c794d17ccf16e13f39b77ec37c
++ entry .Grpc   gRPC sobre HTTP/2: canais, endpoints, os status canónicos, enquadramento de mensagens e stubs derivados
+
+@ 0 3 0 01b287021fdcf89b159dde6fb7a08c5d
++       `Channel`, `Error` e `Framing` — sob um nome, assim como `telekinesis` agrupa os seus tipos
++       sob `Http` e `Http2`. Um `Grpc.Channel` é uma única ligação HTTP/2 persistente em que cada
++       chamada abre um stream multiplexado: o pedido é uma mensagem Protocol Buffers com
+
+@ 0 1 0 07fd8e93606977551c88624d991aaeb2
++       descodificada de forma preguiçosa (`Channel#serverStreaming`), e o status canónico chega no
+
+@ 0 2 0 04d71a2acdef715704cd0e85c6bde96d
++       As mensagens são codificadas e descodificadas com o `Encodable in Protobuf` e o
++       `Decodable in Protobuf` de `locomotion`, derivados para case classes. O pedido é sempre
+
+@ 0 2 0 1413eded69afdd6d099875ff00ffcd1c
++       `Http2`. Um canal retém a sua ligação, que mantém o `Monitor` do ambiente, de modo que um
++       canal é uma capability e vive dentro de um âmbito `supervise`;
+
+@ 0 1 0 0b13555b2d4c289017738816f22c3cf0
++       ligação quando o bloco termina. Uma resposta com status diferente de `Ok`, status HTTP
+
+@ 0 1 0 1052b12be4210aff1b93e93567cf7cf4
++       `Grpc.Status` canónico.
+
+@ 0 1 0 01b4d673e5b79eb4114f8d1986226b08
++   entry .Status   os dezassete códigos de status canónicos do gRPC, transportados no trailer `grpc-status`
+
+@ 0 1 0 144effed06e7c00104cf716f2e055610
++         Um enum dos códigos canónicos, cada um com o seu `#code` numérico: `Ok` (0) é sucesso e
+
+@ 0 1 0 16ad0782eeaae5c20fb5aaca37bde388
++         Uma falha no nível do transporte que o próprio canal deteta é relatada como `Internal`.
+
+@ 0 1 0 15b8d04904a8830102c5638d1a28f4e3
++     entry .communicable   renderiza um status como o seu nome, para a mensagem de `Grpc.Error`
+
+@ 0 1 0 007bf9c69c1aed430dccc067fb9146bd
++         autorização. Os `defaults` de um canal são enviados com cada chamada, e os metadados da
+
+@ 0 1 0 09bc1aea63b033d91d0b2a58a473404a
++   entry .Endpoint   um endpoint gRPC: o alvo de um canal com âmbito, `Grpc.Endpoint(…).session`
+
+@ 0 1 0 03676809318557ba1d2c6ce654209c3b
++         que cada chamada deve levar. O seu único uso é como sujeito de uma sessão: o given
+
+@ 0 3 0 097fb0992de03df81d33a40c12b877af
++         `Grpc.Endpoint(…).session: channel ?=> …` abre a ligação HTTP/2, conclui o handshake,
++         empresta um `Grpc.Channel^` ao bloco e derruba a ligação quando o bloco termina — ao
++         passo que `Grpc.Channel.apply` mantém a sua ligação aberta até ao fim do âmbito `supervise`
+
+@ 0 2 0 08d164cc948290171707852335c1207e
++     entry .sessional   o given que torna um `Grpc.Endpoint` o sujeito de uma sessão de canal com âmbito
++         Um `GrpcSessional[endpoint]`, no âmbito implícito, para qualquer tipo de endpoint
+
+@ 0 3 0 00740d909cd00fcc1c34515c3184a99d
++         em âmbito, e os captura, já que os daemons leitor e escritor da ligação são executados sob eles.
++     entry #endpoint   o endpoint HTTP/2 ao qual ligar
++     entry #defaults   os metadados enviados com cada chamada no canal
+
+@ 0 2 0 045587cc3844bad60f80a5635aa69e06
++       Uma macro que constrói um objeto que implementa `Interface` a partir dos seus métodos
++       `@rpc`, cada um dos quais deve receber exatamente uma mensagem de pedido. Um método
+
+@ 0 1 0 1c0098e4ae01e06114559b4383e8c043
++       Os codecs de Protocol Buffers (`Encodable in Protobuf` para cada pedido, `Decodable in
+
+@ 0 1 0 000f0186fb9d609c068d650c20f0c3e6
++       chamada de `remote`, que portanto deve ser invocado onde eles estão em âmbito; os métodos
+
+@ 0 1 0 1997e643809cb67615a32972416b3970
++   entry .Channel   um canal gRPC sobre uma ligação HTTP/2 persistente, para chamadas unárias e server-streaming
+
+@ 0 2 0 01f831e81cf94706034ede84d5fe9b76
++         que cada chamada leva. `Channel.apply(endpoint)` abre um dentro de um âmbito `supervise`
++         e deixa a sua ligação aberta até ao fim do âmbito; `Grpc.Endpoint(…).session` empresta um
+
+@ 0 1 0 0f40149878bb09a406f2034ff6dac477
++         Um canal é uma capability (`Channel^{monitor, caps.any}`), já que a sua ligação mantém o
+
+@ 0 1 0 06afc72c31ab7ecf0c5099223b45407e
++         público, para uma ligação aberta por outros meios; o `Host` dos pedidos que ele
+
+@ 0 5 0 1ef0c1c456b498b31ee2211630a2ae3f
++         `Grpc.Channel(endpoint, defaults)` liga-se ao `Http2.Endpoint`, conclui o handshake e
++         devolve o canal. Os daemons de leitura e escrita da ligação capturam o `Monitor` e a
++         `Probate` do ambiente, então ele deve ser chamado dentro de um âmbito `supervise`, e
++         precisa de um `Tactic[Async.Error]` e de um `Tactic[Socket.Error]` para uma ligação que
++         não pode ser feita. A ligação fica aberta até ao fim do âmbito; para uma restrita a um
+
+@ 0 2 0 0029fb1903394798101a1567651d7736
++         `channel.unary[Request, Response](method, value, metadata)` codifica `value` com o seu
++         `Encodable in Protobuf`, envia-o, descodifica a primeira mensagem de resposta com o
+
+@ 0 1 0 19e2778239ae94b2075c95aac19de787
++         Trailers-Only lança `Grpc.Error` com o seu status real, em vez de `Internal` por uma
+
+@ 0 1 0 04e6025eff8148b0107012ec4c254613
++     entry #serverStreaming   envia uma mensagem e descodifica de forma preguiçosa cada mensagem de resposta como um `Chain`
+
+@ 0 1 0 190f923f7daef902025d686b4c2393df
++         mas devolve o `Chain[Response]` de todas as mensagens do corpo da resposta, descodificadas
+
+@ 0 3 0 199cd73bba628a8016dfcdd1f48dbae6
++         de modo que um status diferente de `Ok` é lançado no fim da cadeia, e a cadeia precisa de ser
++         consumida dentro do âmbito `supervise` que é dono do canal.
++   entry .Error   lançado quando uma chamada gRPC falha: o status canónico e a mensagem do servidor
+
+@ 0 2 0 08feb586c30c3a331f5bea67f235639b
++         `Channel#serverStreaming` (e, portanto, por cada método de stub de `Grpc.remote`) quando
++         o `grpc-status` da resposta não é `Ok`, com `#status` sendo o `Grpc.Status` canónico e
+
+@ 0 1 0 1e87c5b295e04b4919eb2a25c21cac4d
++     entry #status   o status canónico, espelhando o código `grpc-status`
+
+@ 0 1 0 163369f8a346e0231baf66f9c835f510
++         Cada mensagem gRPC, qualquer que seja o seu codec, é prefixada na transmissão por um byte
+
+@ 0 2 0 1bc4d6be4777146900741aeb5b7fdac0
++         `Iterator[Data]` das suas mensagens, descomprimidas onde houver a flag. `Grpc.Framing` é
++         o tipo selado pelo qual a convenção é nomeada; as suas falhas são `Grpc.Error`, não
+
+@ 0 3 0 05dc98d3811523b61b64cf6e1c92eb89
++         a mensagem tal como dada, ou a sua compressão gzip com o byte de flag ligado quando
++         `compress` é `true` (é `false`, a menos que definido). O canal envia cada mensagem de
++         pedido sem compressão.
+
+@ 0 1 0 0c8ffa99c5195d5010736a79e6b6e5d1
++         No âmbito implícito. Lê cada cabeçalho de cinco bytes e toma essa quantidade de bytes,
+
+@ 0 1 0 09477063822ed7d7196a7f9105e22d28
++ entry .GrpcSessional   a instância de `Sessional` que empresta um `Grpc.Channel` com âmbito para um `Grpc.Endpoint`
+
+@ 0 8 0 0639cefe1b22562b03c5e93a43a91f02
++       `GrpcSessional[endpoint]` é a classe por trás de `Grpc.Endpoint.sessional`: o seu `Self` é
++       `Grpc.Endpoint[endpoint]` e o seu `Result` é um `Grpc.Channel^` novo. `session(target)` abre
++       a ligação HTTP/2 do endpoint por meio de `Http2.EndpointSessional`, conclui o handshake,
++       empresta ao bloco um canal sobre ela e derruba a ligação e os seus daemons leitor e escritor
++       quando o bloco termina — ao contrário de `Grpc.Channel.apply`, cuja ligação um daemon
++       estacionado mantém aberta até ao fim do âmbito `supervise` que o contém. É uma classe
++       nomeada, e não um given anónimo, porque uma instância anónima renovaria os tipos de
++       capability no seu `Result` inferido.
+
+@ 0 1 0 157e6d4fc76b751f1fc0e0e59a5b53db
++       `Grpc.Endpoint.sessional` toma do âmbito; um utilizador escreve
+
+@ 0 1 0 1edb190ba9644bfc037873ebc320e08e
++   entry #session   abre a ligação, empresta um canal ao bloco e fecha-a depois
+
+@ 0 1 0 1e7030e2018377561fb644a1be975a26
++       contexto que o bloco nomeia. Uma ligação que não pode ser feita lança `Socket.Error` ou

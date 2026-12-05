@@ -211,7 +211,7 @@ entry .Media   a type's own media type, and the grammar of media types: groups, 
   refer gesticulate.Extensions
   refer gesticulate.ascribe
   entry .text   `Text is Media`: `text/plain`
-      In implicit scope, so plain text served or attached is labelled `text/plain` with no
+      In implicit scope, so plain text served or attached is labeled `text/plain` with no
       import.
   entry .nominable   anything `Nominable` is `Media`, by the extension of its name
       The given which gives a named thing — a file, a path, an asset — a media type guessed
@@ -388,7 +388,7 @@ entry .Multipart   a `multipart/form-data` body parsed into its parts, each lent
       A part's body is **lent** from the input, zero-copy, for as long as that part is the
       current one: read it (`part.read[Data]`, or `part.body()` for the stream) before moving
       on to the next part, because forcing the next part skips whatever remained of this one,
-      after which it reads as empty. A `Chain` memoises, so `parts.size` followed by
+      after which it reads as empty. A `Chain` memoizes, so `parts.size` followed by
       `parts.head.let(_.read[Data])` reads nothing. Bodies are found by a bulk search for the
       delimiter, so a 100 KB binary body arrives as a few large regions whatever the chunking
       of the input, and a body may be read in pieces, each `body()` continuing where the last
@@ -449,7 +449,7 @@ entry .Multipart   a `multipart/form-data` body parsed into its parts, each lent
     entry #reason   why the body could not be read
   entry #parts   the parts, in order, as a lazy chain
       Each part is parsed as the chain is forced, and forcing a part's successor skips and
-      closes the part's body. The chain memoises, so it may be traversed more than once, but
+      closes the part's body. The chain memoizes, so it may be traversed more than once, but
       a body may be read only while its part is the latest forced.
   entry #at   the part with a field name, or `Unset`
       `upload.at(t"avatar")` finds the first part whose `Content-Disposition` names the

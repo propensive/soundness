@@ -1,0 +1,120 @@
+jiku 2 language
+
+@ 0 3 0 0ecefb364f64409f0e3315b2c7c17073
++ Tudo o que descreve como alimentar um hash com os seus bytes pode ser digerido. Uma case class faz
++ isso automaticamente, por [derivação] a partir dos seus campos, de modo que calcular o
++ hash de um valor estruturado não exige serialização manual. Um digest é um valor, e os seus bytes
+
+@ 0 1 0 0a62d7bdd0b5868f1b9b66b3dde12937
++ sabidamente fracos, MD5 e SHA-1, só podem ser usados onde o seu uso é explicitamente permitido. O
+
+@ 0 1 0 0a1b891e1b30cdc703758d70d6130db4
++ deteta corrupção acidental, e nada mais.
+
+@ 0 2 0 013b1b69be37c76007ebd80abb9f190a
++ - A entrada precisa de ser serializada em bytes à mão antes do hash.
++ - A saída precisa de ser escrita como texto à mão depois.
+
+@ 0 2 0 1e245be8ca5826b401d06c32c976f7dc
++ instância de `Digestible` tem o seu hash calculado diretamente. O resultado é escrito pelas
++ codificações de base. E um algoritmo fraco fica atrás de uma permissão à qual o programa precisa de
+
+@ 0 2 0 07996ba200c814cc0c61d4ed0671486c
++ Tudo vem do pacote `soundness`. Um fornecedor de algoritmos de hash e um alfabeto estão no âmbito,
++ e o último import permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 1b232e12148fea050a93e279d978ffda
++ ### Calcular o hash de um valor
+
+@ 0 1 0 0522f30dcf317e141f0e9a44c7faf57e
++ `digest` calcula o digest de um valor, num algoritmo nomeado, e `serialize` escreve-o:
+
+@ 0 2 0 0f713ae868dbebc30471ab5337c88d28
++ O fornecedor no âmbito fornece os algoritmos. Estes são os algoritmos, a autorização de que cada um
++ precisa e os fornecedores que oferecem cada um na JVM:
+
+@ 0 1 0 190300b91c6cc75314cd16990cca25a8
++ column  Fornecedores
+
+@ 0 1 0 19a14823992515d71e4645be4eba2bdd
++ mesmos digests na JVM, num navegador e dentro de um componente WebAssembly.
+
+@ 0 2 0 03918f6dca5478311407668f1f9c72f0
++ Um digest tem o seu algoritmo no tipo, como em `Digest in Sha2[256]`. Onde o tipo esperado já diz
++ qual algoritmo se quer, `digest` não precisa de nomeá-lo. Um campo declarado com o tipo fixa o que
+
+@ 0 1 0 1e638e9c498519ea1bc0be8be0cb330c
++ Esse é o padrão em toda a parte. Digests, HMACs, chaves e assinaturas são todos bytes com um
+
+@ 0 1 0 028299417520ab220bfb2732050c19cd
++ onde se espera outro, e o algoritmo raramente precisa de ser escrito duas vezes:
+
+@ 0 1 0 1f5fa01c5f2effd903840eb685c8a611
++ ### Calcular o hash dos seus próprios tipos
+
+@ 0 1 0 1304e37717fda02c1ef44c5a6bc8296b
++ Qualquer valor que possa ser reduzido a bytes é digerível. Uma case class deriva isso dos seus
+
+@ 0 2 0 17b2b1012df057a11bb01451b8c4551a
++ Um digest é ele próprio digerível, de modo que um hash pode ser combinado numa estrutura maior e
++ ter o seu hash calculado de novo.
+
+@ 0 1 0 0b16461dad4bbd0e144029895ab01432
++ ### Calcular o hash de um stream
+
+@ 0 2 0 06461d05e156ac3e1ed85cd353ab61d4
++ Dados grandes demais para serem mantidos têm o seu hash calculado à medida que passam. O digest
++ acumula-se sobre chunks sucessivos e leva blocos parciais através das fronteiras entre eles. O
+
+@ 0 1 0 08f05bdc3ebdd8bd03e3add1a51c37f9
++ [cifragem](cryptography.md) numa única pipeline, sem que os dados sejam mantidos entre elas.
+
+@ 0 3 0 125977ece725df381b2c6026ec838dcf
++ [sistema de ficheiros](filesystem.md), o conteúdo de um ficheiro ou de um diretório. O checksum de
++ um diretório cobre os seus ficheiros comuns, na ordem dos seus caminhos relativos a ele, e cada um
++ contribui com o seu caminho relativo e o seu conteúdo. Assim:
+
+@ 0 1 0 1e50d71b87fa51a21ea2ed238f5bbfae
++ - dois diretórios que contêm os mesmos ficheiros têm o mesmo checksum, onde quer que estejam;
+
+@ 0 1 0 0a843a7f8c86417a1f42f10c30896852
++ Essa é a identidade pela qual um build indexa os seus caches:
+
+@ 0 1 0 0ccf604809e7e57b1039b34e5cefe7ad
++ ### Renderizar um digest
+
+@ 0 1 0 016dda750ebe5fbc080bc4ada032ea75
++ Base64 onde precisam de ser compactos:
+
+@ 0 2 0 08c4d7be00ceef5e0fd795c95b664fb7
++ [Multihash](https://multiformats.io/multihash/) prefixa o digest com um código para o seu algoritmo
++ e o seu comprimento, de modo que ele descreve a si mesmo. O armazenamento endereçado por conteúdo,
+
+@ 0 1 0 0530a12ee7e8a2920448fa538f9fbb27
++ uma permissão no âmbito, nenhum dos dois compila:
+
+@ 0 1 0 12a93c0ca144c23d0b74256ad23bd411
++ `Crc32`, `Crc64` e `Adler32` não são hashes, e sim checksums. Eles detetam corrupção acidental e
+
+@ 0 1 0 1fd99068f877cf58123fd136e0bc2441
++ está a defender contra nenhum adversário:
+
+@ 0 2 0 16bad80019e4ed9e18ae2a37ce7ef79c
++ Uma origem de bytes, como um ficheiro ou um download, tem o seu checksum calculado sem ser mantida em
++ memória, digerindo o seu stream à medida que ele flui, exatamente como `checksum` fez acima.
+
+@ 0 1 0 105e911c571dd6b804b0666310812b04
++ `Murmur3` é o MurmurHash3 na sua forma de 128 bits. Não é um checksum, mas também não é
+
+@ 0 2 0 131ef00d54fceb57011795997ebfa966
++ sharding, onde a entrada não é adversarial e as rondas de um digest criptográfico seriam várias
++ vezes o trabalho sem benefício algum. Fica atrás da mesma autorização que os checksums, e a sua
+
+@ 0 1 0 14e137791cc8d0e516b5daedea9a1f53
++ Os três são verificados contra os dados de teste oficiais, em cada comprimento de entrada que
+
+@ 0 1 0 00be11c698d489f616df758f3366121a
++ A sua saída é extensível. Um digest BLAKE3 pode ser tomado em qualquer comprimento, não só em 256
+
+@ 0 1 0 1c0f4778d9728e7a1a922858ab8c0486
++ - [UUIDs](uuid.md), [empacotamento](packaging.md) e [contentores](docker.md) identificam valores pelos seus digests.

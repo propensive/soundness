@@ -1,0 +1,123 @@
+jiku 2 language
+
+@ 0 1 0 029693eb4fc4447b15ac83c0070b5e76
++ info   os diagnósticos semânticos do compilador como árvores, com os seus tipos materializados e renderizados como o utilizador os escreveria
+
+@ 0 1 0 1dd078e13289e6ff1162ae77825c1511
++     caracteres de uso privado, e cada tipo traz ainda a sua forma serializada em TASTy. Uma mensagem
+
+@ 0 1 0 1ba7f0e1c6c37adc00ffc9f3df14346b
++     `Markup.parse` transforma o texto marcado numa árvore de nós `Markup` — `Textual`,
+
+@ 0 2 0 14ffdd6cadba1d150fea73e47315983b
++     `Typed` de volta num `Syntax` de stenography, para que o tipo possa ser renderizado de forma
++     abreviada em relação a um conjunto de imports, exatamente como o utilizador o escreveria; `render`
+
+@ 0 2 0 02876d25c07c8f6a194a3577d1714038
++     diagnóstico nunca se torna um crash: um payload que não pode ser desserializado recorre ao texto do
++     próprio compilador. A biblioteca divide-se em três source sets:
+
+@ 0 1 0 0e5f171509da13b5137b85c1b658eb69
++ entry .SemanticMessage   uma mensagem do compilador analisada na sua árvore de marcação
+
+@ 0 1 0 01f66b82ec95b6830c95182e0244fc98
++       carrega quando o compilador foi executado com `scalacOptions.semanticDiagnostics`. A partir dele,
+
+@ 0 1 0 03769c2f39f59e9d1090c57c35420d77
++       as suas renderizações com cada tipo materializado.
+
+@ 0 1 0 1df37a1349171e2e1f1f250346645590
++       Verdadeiro quando está presente qualquer carácter da faixa de uso privado que os marcadores
+
+@ 0 2 0 09b2602e243aeeea1d3c9f0ef3a6411f
++   entry .parse   analisa uma mensagem marcada num `SemanticMessage`
++       `Markup.parse` aplicado ao texto inteiro: uma mensagem sem marcadores resulta num único
+
+@ 0 2 0 1d532b88231428a20e09ecda6a4be55b
++       row  `Typed(tasty, placeholders, rendition, children)`  um tipo: `tasty` é a sua forma serializada em TASTy como texto Base64 (`Unset` quando o compilador não forneceu nenhuma), materializada por `Reifier#syntax`; `placeholders` substituem as partes que não puderam ser serializadas; `children` são a renderização impressa pelo compilador, o fallback
++       row  `Symbolic(name, full, rendition, children)`  uma referência a símbolo, pelo seu `name` e pelo seu nome totalmente qualificado (`full`)
+
+@ 0 1 0 1a14bc45a328993b18c97d8905b16b73
++       row  `Spanned(kind, rendition, children)`  um marcador de uma categoria (`kind`) que esta biblioteca não conhece, mantido com os seus filhos
+
+@ 0 2 0 1b30555c173c18d51eba08a8a2215426
++       Cada nó, exceto `Textual`, tem um `Rendition`, a forma em que o compilador o apresentou, e
++       `children`, os nós dentro dele; `#plain` em qualquer nó é o seu texto visível.
+
+@ 0 7 0 054ca1fdd850ab46048517651121e534
++       Um carácter da faixa de uso privado de `U+E000` a `U+E003`.
++   entry .parse   analisa texto marcado numa lista de nós, como o próprio parser do compilador faria
++       Segue exatamente o `DiagnosticMarkup.parse` do compilador: um marcador abre com um carácter
++       de início, a sua categoria, um separador de atributos, atributos `key=value` (com codificação
++       percentual quando um valor contém um carácter reservado, descodificados aqui) e um
++       separador de texto, e fecha com um carácter de fim. Tudo o que não forma um marcador
++       completo é descartado e o conteúdo ao redor é mantido como texto — um carácter de início
+
+@ 0 1 0 00361f4d7442d2b01d9b976badb9995b
++   entry #plain   o texto visível deste nó: o seu próprio texto, ou o dos seus filhos concatenado
+
+@ 0 1 0 1c9ea4359fc3155e055d652c11c0e13f
++       O serializador que dá a um nó `Markup.Typed` o seu payload TASTy só consegue serializar o que
+
+@ 0 2 0 0c906a6d2baa15fc06f85bd386396aef
++       literal string sentinela `⟨scala-diag:N⟩` e registado como um `Placeholder` de número `N`,
++       com o seu `#kind`, `#name`, `#arity`, o lugar onde foi definido e o texto que o compilador
+
+@ 0 1 0 1ef71369171a622211665ce9b362b332
++   entry .decode   um placeholder a partir dos seus seis campos separados por `|`, ou `Unset`
+
+@ 0 2 0 06fdfcc3b6baa86504b07b3a2b8c43df
++   entry #definedAt   onde foi definido, tal como o compilador registou, ou `Unset`
++   entry #printed   o texto que o compilador imprimiu para ele, usado no seu lugar na renderização
+
+@ 0 1 0 087ec1e745e61da21e3db96ca3aec1ac
++       `PlaceholderKind(text)` lê uma categoria a partir do seu nome de transmissão:
+
+@ 0 1 0 0969a64e7efbe79c03c9d85d12c031b8
++   entry .apply   uma categoria a partir do seu nome de transmissão, com um nome desconhecido mantido como `Other`
+
+@ 0 1 0 1f7ad706b5eef3b91514fcea055cf8e1
++ entry .Rendition   a forma em que uma referência a símbolo é apresentada: predefinida, declaração, localizada ou completa
+
+@ 0 2 0 116a529b9003d4bf09413b9e82c09a51
++       Presente em cada nó `Markup`, exceto `Textual`. É lido do atributo `style` do marcador, mas
++       não é estilo visual; `Rendition(text)` lê-o a partir do seu nome de transmissão:
+
+@ 0 3 0 156c35b179816fc906a3ecf62bfef684
++       row  `Declaration`  `dcl`  como a sua declaração: `def act: Int`
++       row  `Located`  `located`  como o seu nome localizado
++       row  `Full`  `full`  como o seu nome completo
+
+@ 0 1 0 1eb36f4b59bcead40a40ad72e51b95ab
++       cada nó `Markup.Typed` é desserializado num tipo e renderizado como um `Syntax` de
+
+@ 0 1 0 0acceb80710a5bfb1c878a2ae533f20d
++       Um reifier é um valor para guardar, não para criar a cada mensagem: o seu contexto carrega a
+
+@ 0 1 0 1dd6ea120dcaf3f2084541217accf3bd
++   entry .substitute   reescreve as sentinelas de placeholder de um `Syntax` no seu texto impresso
+
+@ 0 1 0 1c99f2f15f2ce5ee0f24453dbcce37bc
++       `Imports` cujos âmbitos curinga são `designators` e cujos nomes importados diretamente são
+
+@ 0 2 0 0d3b3ddf1f9e05600bbd83a65ff10964
++       pelo seu nome-folha, `Json`, como o utilizador o escreveria, ao passo que um `Imports`
++       construído à mão renderiza-o qualificado. Um âmbito que não declara exports, ou que não
+
+@ 0 2 0 0f7f290fb54e55850408d4c309a40720
++       Descodifica o TASTy em Base64 do nó, desserializa-o como uma árvore de tipo sob o contexto
++       do reifier, converte o tipo num `Syntax` de stenography e aplica `Reifier.substitute`
+
+@ 0 1 0 0d6683b15a53f6b20f4b271ae494187a
++     `Imports` em âmbito, de modo que `List[Int]` aparece como `List[Int]` sob um import de
+
+@ 0 1 0 11e5be5e5127b1e40f2e4b463c363daf
++     outro nó como o seu texto visível. Um tipo que não pode ser materializado recorre ao texto
+
+@ 0 1 0 09d8352e0317e6091d8141f01b2e1815
++     `ScalaSyntaxPalette` e de um `Highlight` em âmbito (`Highlight.default`, tokenizado, é
+
+@ 0 3 0 1d00bc8cb967494f02111a449ce34c91
++   entry .compilationUnitInfo   um `CompilationUnitInfo` sobre um ficheiro virtual e o seu `TastyInfo`
++       A 3.9 recebe o `TastyInfo` por valor e a 3.10 como um carregador preguiçoso; o shim
++       fornece-o como cada linha espera, sempre presente, já que o desserializador de árvores o lê

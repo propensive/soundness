@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 16434776b95124f51ec9f8a779494278
++ próprio método para fora de `safely`, sem chamá-lo, ligá-lo-ia a um handler que está prestes a
+
+@ 0 1 0 13befdb316156c180cc9f9adee767d0a
++ âmbito.
+
+@ 0 1 0 1e052f1370839e770da13c58a27829ac
++ O texto tem uma vírgula, então `hamlet` é `Unset`, e a falha não foi além do bloco. [Declarar que

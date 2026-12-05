@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 020a793c2c17af0416e1eecd851f5eb9
++     _Superlunary_ generalises Scala's staging so that quoted code — `'{…}` — runs in a
+
+@ 0 1 0 12946620c327ef211d28877d1713030a
++     staged code did not compile) and `Rig.Error` (it could not be marshalled, staged or
+
+@ 0 1 0 077e5066087159bb1212c57f45306018
++         of the marshalling and deployment around the staged code, not of the code itself; a

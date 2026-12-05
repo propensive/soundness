@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 3 0 0afaf95b85157dfe0991332fd72ac158
++ Zgłaszany w czasie kompilacji przez makro `bounded` z Hypotenuse, gdy wyrażenie ograniczenia
++ nie używa żadnego z rozpoznawanych operatorów porównania.
+
+% 0 1 0 07b7cb72f018f7ab08e81b40f78039fa

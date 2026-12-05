@@ -1,0 +1,85 @@
+jiku 2 language
+
+@ 0 37 0 04e9a53b2135f254002f4eff76432d69
++     - **Nazwy.** `bind` to monadyczne wiązanie; `flatMap` to ta sama operacja i istnieje tylko
++       dlatego, że wyrażenia `for` są do niej rozwijane. `each` (w rudiments) to pętla, a
++       `foreach` istnieje z tego samego powodu związanego z rozwijaniem. `fold` to `foldLeft` z
++       biblioteki standardowej, `trace` jej `scanLeft`, `sweep` jej `collect`, `group` jej
++       `groupBy`, `batched` jej `grouped`, `excerpt` jej `slice`, `deduplicate` jej
++       `distinctBy`, `has` jej `contains`, `flat` jej `flatten`, `keep`/`skip` (rudiments) jej
++       `take`/`drop`, `order` jej `sortBy`, a `except` jej `diff`. Nie ma `filterNot`: zapisuje
++       się to jako `filter(!predicate(_))`.
++     - **Przeciążenia według wartości i według predykatu.** Tam, gdzie metoda mogłaby przyjmować
++       wartość do porównania albo predykat do zastosowania, oba warianty są oferowane pod jedną
++       nazwą wszędzie, gdzie pozwala na to typ elementu. Wyjątkiem są `count` i `where`: przy
++       typie elementu zależnym od ścieżki przeciążenie przyjmujące wartość jest niejednoznaczne
++       z każdą lambdą, więc idiomem liczenia jednego elementu jest `count(_ == value)`.
++     - **Koszt jest jawny, a nie ukryty.** Operacje, których koszt jest gorszy, niż sugeruje ich
++       nazwa – `size` i `last` na `List`, `size` na `Chain`, pozycyjne `at` na `List` – są
++       zablokowane za nazwanym givenem z pakietu `dysasymptotics` z denominative
++       (`import dysasymptotics.linearSize`, `linearAccess`, `unboundedSize`), importowanym *po
++       nazwie* w pliku lub bloku, który akceptuje ten koszt. `nil` (pustość) ma koszt O(1)
++       wszędzie i nigdy nie jest blokowane. Nie należy omijać bramki przez `.stdlib`: należy ją
++       otworzyć tam, gdzie koszt jest właściwy.
++     - **Konwersja** to `xs.to[List]`, `xs.to[Set]`, `pairs.to[Map]`, `chars.to[Text]`,
++       `xs.to[Array]` (`to` z rudiments, nad `Convertible`): forma z *nawiasami kwadratowymi*,
++       która nazywa kształt jako typ. Forma `xs.to(List)` z nawiasami okrągłymi z biblioteki
++       standardowej przetrwała tylko na odbiorcach z biblioteki standardowej, które mają własną
++       składową `to`. (Wcześniejsze `transmute[T]` było tą operacją pod tymczasową nazwą; teraz
++       jest to `to[T]`.)
++     - **Sortowanie nazywa swój algorytm.** `sort` i `order` (rudiments) wymagają givena
++       `SortAlgorithm` w zasięgu, wybieranego przez zaimportowanie po nazwie jednego z
++       `sortingAlgorithms` – nie ma wartości domyślnej, a dwa importy dają niejednoznaczność –
++       oraz `Comparable` dla elementu lub klucza.
++     - **Biblioteka standardowa jest granicą.** `xs.stdlib` na dowolnej nieprzezroczystej
++       kolekcji udostępnia strukturę bazową bez kopiowania, a `List.from(…)`, `Set.from(…)`, …
++       prowadzą z powrotem. Każde takie przejście da się wyszukać grepem, i właśnie to pozwala
++       reszcie programu pozostać w obrębie totalnego słownictwa. Instancja `Traversable` istnieje
++       też dla `java.lang.Iterable`, `java.util.Iterator`, `java.util.Map` i
++       `java.util.Enumeration`, więc `javaList.to[List]` w ogóle nie wymaga konwersji.
++     - **Tablice nie są kolekcjami.** Zamrożona `Array[e]^{}` jest `Traversable`, `Reshapable` i
++       `Convertible`, więc można ją czytać, mapować i konwertować, ale edytuje się ją przez
++       kopiowanie (`define`, `omit`, `Array.concat`, `Array.thaw`/`Array.freeze`, w proscenium i
++       denominative), a nie przez interfejs podobny do `List`; mutowalna `Array[e]^` sortuje się
++       w miejscu przez `sort()`.
+
+@ 0 7 0 0fe2573c827e03f907ef8e264e04c2b1
++       Zapis: `xs.to[List]` (z nawiasami kwadratowymi) to forma normalna. Forma `xs.to(List)` z
++       nawiasami okrągłymi przetrwała tylko tam, gdzie wygrywa własna składowa `to` odbiorcy z
++       biblioteki standardowej; na odbiorcy `Set`, `Array` lub `Data` forma z nawiasami okrągłymi
++       może być nawet niejednoznaczna, a rozwiązaniem jest forma z nawiasami kwadratowymi.
++       `Iterator` nie jest `Traversable`, a więc nie jest `Convertible`: opróżnia się go własną
++       składową `iterator.to[List]`. Rozszerzenie `to` jest `transparent inline`, więc tam, gdzie
++       nic nie ustala oczekiwanego typu (`xs.to[List] == List(1, 2)` w asercji), porównanie może
++       wymagać wcześniejszego związania odbiorcy z otypowanym `val`.
+
+@ 0 7 0 1be4d0ce44b605bd0480cb905dfb4170
++       Algorytm to nic innego jak sposób uporządkowania tablicy elementów według
++       `java.util.Comparator`, i tym właśnie jest ten trait. Każda operacja, która sortuje –
++       `sort` i `order` z rudiments na kolekcji oraz `sort()` na mutowalnej tablicy – to właśnie
++       to, plus przygotowania do umieszczenia elementów w tablicy i wyjęcia ich z powrotem, więc
++       algorytm nie jest sparametryzowany kolekcją, której służy. (Kiedyś był; każda
++       implementacja i tak opróżniała swojego odbiorcę do tablicy, a jedyna, która tego nie
++       robiła, była od pięciu do siedmiu razy wolniejsza.)
+
+@ 0 7 0 023085c4194f64cd14ed48b033af9685
++       Implementacja zapisuje `new Iterator[e]:` z dwiema składowymi i dziedziczy resztę:
++       `update def advance(): Boolean`, która przechodzi do następnego elementu
++       i materializuje go w `var`, oraz `def current: e`, zwykły odczyt bez boxingu. Obie są
++       ograniczone do tego pakietu i do implementujących, więc wywołujący nie może odczytać
++       `current` bez wcześniejszego przesunięcia. Klasa nie może trzymać świeżego iteratora
++       w `val` („hides enclosing instance”): należy utworzyć go w fabryce i przechwycić zmienną
++       lokalną, tworzyć go na nowo przy każdym dostępie nad współdzielonym stanem albo przyjąć
++       go jako parametr konstruktora.
+
+@ 0 10 0 1ac7d40417a77c4100b6a18f934f0a97
++   entry .Exhausted   wartownik oznaczający „brak kolejnych elementów”, jako typ i jako wartość
++       Czysty `case object` i typ jego singletonu, dzięki czemu dopasowanie z przypadkiem dla niego
++       i przypadkiem dla typu elementów jest uznawane za wyczerpujące i nie wymaga `@unchecked`.
++       Unia `element | Iterator.Exhausted` jest czysta zawsze, gdy czysty jest `element`, a `.nn`
++       jej nie usuwa, bo nie jest to `null`. Dopasowywany jako pierwszy –
++       `case Iterator.Exhausted =>` – w pętli `#next` lub w dopasowaniu `#pull`; instancje
++       `CanEqual` pozwalają porównywać go przez `==` z dowolną wartością.
++   entry .exhaustedEquality   `CanEqual[value, Exhausted]`, dzięki czemu `next() == Iterator.Exhausted` przechodzi sprawdzanie typów
++   entry .equalityExhausted   `CanEqual[Exhausted, value]`, to samo porównanie w drugą stronę
++   entry .Cursor   liniowy token nad obecnym elementem, właściciel iteratora, z którego pochodzi

@@ -70,8 +70,8 @@ refer guillotine.Exec
 
 entry .sh   the `sh"…"` interpolator: a `Command` parsed as the code compiles, with escaped substitutions
     `sh"ls -la $directory"` is a `Command` whose arguments are the words of the literal, split on
-    whitespace with single quotes, double quotes and backslash escapes honoured as a POSIX shell
-    honours them. No shell runs: the arguments go straight to the program, so a metacharacter
+    whitespace with single quotes, double quotes and backslash escapes honored as a POSIX shell
+    honors them. No shell runs: the arguments go straight to the program, so a metacharacter
     in a substituted value is never interpreted. The parsing happens while the code compiles,
     through the `Sh.Runtime` parser, and an error is reported at the character which caused
     it: _this single quote is never closed_ and _this double quote is never closed_ at the
@@ -936,7 +936,7 @@ entry .PosixCommands   the result type each POSIX utility implies, one erased gi
   entry #file   `file` (guesses a file's type) runs as `Text`: the whole of its output, once it ends
   entry #find   `find` (walks a directory tree) runs as `Text`: the whole of its output, once it ends
   entry #fold   `fold` (wraps long lines) runs as `Text`: the whole of its output, once it ends
-  entry #gencat   `gencat` (builds a message catalogue) runs as `Text`: the whole of its output, once it ends
+  entry #gencat   `gencat` (builds a message catalog) runs as `Text`: the whole of its output, once it ends
   entry #getconf   `getconf` (configuration values) runs as `Text`: the whole of its output, once it ends
   entry #getopts   `getopts` (parses option arguments) runs as `Text`: the whole of its output, once it ends
   entry #grep   `grep` (the lines matching a pattern) runs as `Chain[Text]`: its lines, lazily

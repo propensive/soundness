@@ -1,0 +1,20 @@
+jiku 2 release
+
+@ 1 0 0 081ab9b22df50e5f1d2c50fa91cc0be7
++   entry .iso8601MillisecondsTimeFormat   `14:30:59.250`: twenty-four hours, colons, seconds and milliseconds
+
+@ 1 0 0 0820f9b6e4a3fef10b4c487c6408ca14
++   entry .millisecondsSpecificity   to the millisecond, where seconds are written
+
+@ 0 2 0 0b8298c6742158a910074f8d5ce60c77
++       seconds, and finally the `Format`'s postfix for the meridiem (` PM`, or nothing). Under
++       `Specificity.Milliseconds`, seconds which are written are followed by a point and three
++       digits of milliseconds.
+
+@ 0 1 0 10d178283c0a30160b48462c560766aa
++   entry .Specificity   whether a time is given to the minute, the second or the millisecond
+
+@ 1 0 0 0557408925f027370ef9a4c89bfbd9b4
++   entry .system   the zone the platform is set to
++       Read each time it is called, since a program can change the platform's zone. Its name
++       is the platform's own, such as `Europe/London`.

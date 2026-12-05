@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 090c9035a7bbb05c11b8d4f17f5197ff
++ Um comando escrito com `sh"…"` é dividido nos seus argumentos enquanto o programa é compilado,
+
+@ 0 1 0 02a0101e0d954fe703b2e60a9b5fe8a1
++ [Definir um comando](../../soundness/modules/processes.md#defining-a-command) descreve a

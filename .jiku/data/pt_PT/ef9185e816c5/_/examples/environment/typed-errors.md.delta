@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0ba77ea60b7c188f15281290e129b4d6
++ definida, a leitura levanta um `Environment.Error`, e um método que lê uma declara-o.
+
+@ 0 1 0 08d25d78ce9d01e808f11ee652fd26b0
++ [tratamento de erros](../../philosophy/error-handling.md) os motivos para um erro num tipo.

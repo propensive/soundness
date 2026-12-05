@@ -1,0 +1,82 @@
+jiku 2 language
+
+@ 0 8 0 1cfc71e8e36d20c312913e2240343b45
++     Dentro de `r"…"` uma barra invertida é uma barra invertida — só se aplica o escape da própria
++     expressão regular, de modo que um parêntese literal é `r"\("` — e `$` se escreve `$$` para
++     significar a si mesmo. Um padrão que não pode ser analisado é um erro de compilação que nomeia
++     o motivo e aponta para o caractere culpado, _↯/s.34.1.1 the regular expression could not be
++     parsed because a capturing group was not closed_; um `$name` sem grupo depois dele é
++     _↯/s.34.1.2 … a capturing group was expected immediately following an extractor_. Sob
++     `regexBackends.re2`, o padrão também é verificado contra o subconjunto RE2, de modo que uma
++     referência retroativa ou um lookaround é rejeitado em tempo de compilação, e não em seu
++     primeiro uso.
+
+@ 0 6 0 1c71dbdec7779c8b09d6c7bd02304547
++       Um `Regex` é o `#pattern` de origem como `Text` e a árvore de seus `#groups`, cada um um
++       `Regex.Group` que registra os offsets de um grupo entre parênteses, de uma classe de
++       caracteres ou de um token de um só caractere, seu quantificador e sua gula, e se ele é
++       capturado por um `$name`. É o valor de um `r"…"` ou `g"…"` em posição de expressão, e é
++       construído em tempo de execução a partir de texto com `.apply` ou `.parse`, que lançam
++       `Regex.Error` na posição e pelo motivo pelos quais um padrão não pode ser analisado.
+
+@ 0 17 0 19762513bee02130028938ccd9f38f3f
++       O parser rejeita um grupo não fechado, um `)` solto, uma classe de caracteres vazia `[]`,
++       uma repetição `{n,m}` malformada, um máximo abaixo do mínimo ou igual a zero, e um grupo
++       capturado dentro de um grupo que se repete (`Uncapturable`), que não consegue vincular um
++       conjunto fixo de variáveis. Depois verifica o todo com `java.util.regex.Pattern`, relatando
++       qualquer outra rejeição como `InvalidPattern`.
++   entry .unsafeFrom   constrói uma regex a partir de partes que já se sabe que podem ser analisadas, sem canal de erro
++       `Regex.unsafeFrom(parts)(using Unsafe)` é `parse` com seu `Regex.Error` descartado, para
++       partes que uma macro já validou: os extratores `r"…"` o chamam a cada casamento. O token
++       apagado `Unsafe` marca que quem chama, e não o sistema de tipos, afirma que as partes são
++       válidas; uma parte que não pode ser analisada lança uma exceção.
++   entry .makePattern   renderiza uma árvore de grupos de volta para texto de padrão, nomeando seus grupos ou pondo-os simplesmente entre parênteses
++       O renderizador por trás de `#capturePattern`: percorre `todo` (os grupos de `pattern` do
++       offset `last` até `end`), envolvendo cada um em parênteses — nomeados `(?<gN>…)`, com `index`
++       contando para cima, quando `named` é verdadeiro, simples `(…)` quando é falso — e um grupo
++       quantificado em um segundo par interno. Devolve o próximo índice de grupo e o texto
++       renderizado. É público para uso dos motores; um programa lê `#capturePattern`.
++   entry .Engine   a classe de tipos que casa um `Regex` de um dado `Form`: `java.util.regex` ou RE2
+
+@ 0 6 0 06d9e5a42e4280fc1a6f5fd1e7192cc8
++         Um `Group` registra um grupo entre parênteses, uma classe de caracteres ou — quando
++         capturado por um `$name` — um token de um só caractere (`.`, `\d`, `\w`, …) pelos offsets de
++         seu conteúdo no padrão: `#start` e `#end` delimitam o conteúdo, `#outerEnd` é o offset
++         depois do delimitador de fechamento e de qualquer quantificador, e `#outerStart` o offset do
++         de abertura. Grupos aninhados são `#groups`. A macro `r"…"` lê a árvore para tipar cada
++         captura, e os motores a leem para reconstruir o padrão e extrair grupos.
+
+@ 0 21 0 1a0e67552e1fff02188e0e6a67fa2181
++     entry #start   o offset do primeiro caractere de conteúdo do grupo
++     entry #end   o offset depois do último caractere de conteúdo do grupo
++     entry #outerEnd   o offset depois do delimitador de fechamento e do quantificador do grupo
++     entry #outerStart   o offset do delimitador de abertura do grupo, ou do próprio token no caso de uma abreviação isolada
++     entry #groups   os grupos aninhados diretamente dentro deste
++     entry #quantifier   quantas vezes o grupo se repete, `Exactly(1)` quando não quantificado
++     entry #greed   se a repetição é gulosa, relutante ou possessiva
++     entry #capture   se um `$name` captura este grupo
++     entry #charClass   se este grupo é uma classe de caracteres `[…]`, e não um grupo entre parênteses
++     entry #singleChar   se este grupo é um token de um só caractere: `.` ou uma abreviação no estilo de `\d`
++     entry #charMatcher   se o grupo casa um caractere de cada vez: uma classe ou um token de um só caractere
++         Um grupo que casa caracteres vincula um `Char` (ou uma `List[Char]`, ou um
++         `Optional[Char]`) onde um grupo entre parênteses vincula `Text`.
++     entry #allGroups   todo grupo aninhado em qualquer profundidade, na ordem do padrão
++     entry #captureGroups   todo grupo capturado aninhado em qualquer profundidade, na ordem do padrão
++     entry #serialize   renderiza este grupo como texto de padrão, com um parêntese de captura nomeado ou simples
++         Dado o padrão inteiro, o próximo índice de captura e se o grupo deve ser nomeado
++         `(?<gN>…)`, devolve o índice depois deste grupo e seu texto; um grupo entre parênteses
++         quantificado ganha um `(…)` interno para que o nome envolva a repetição inteira. Usado por
++         `Regex.makePattern`.
++   entry .Error   lançado quando um padrão não pode ser analisado: a posição e o motivo
+
+@ 0 10 0 1832b0ca5bb335f5193697c8506091f0
++   entry #capturePattern   o padrão renderizado com todo grupo entre parênteses e cada captura nomeada `g0`, `g1`, …
++       O texto entregue a `java.util.regex`: um grupo capturado se torna `(?<gN>…)`, numerado na
++       ordem do padrão, e um grupo capturado quantificado é envolvido para que o nome cubra a
++       repetição inteira, como `a(?<g0>(bc)*)` para `a$xs(bc)*`.
++   entry #subsumes   se esta regex casa com toda entrada com que a outra casa; só formas RE2
++       `L(that) ⊆ L(this)`, decidido pela `Subsumption` do praxinoscope sobre os dois programas
++       compilados. Ambas as regexes devem ser `Regex in Re2` — a questão só é decidível sem
++       referências retroativas e lookaround — e a análise lança `Motif.Error` para um padrão que
++       ela não consegue verificar (um com fronteira de palavra ou de linha, `Unverifiable`) ou para
++       um par que esgota seu orçamento de estados (`BudgetExceeded`).

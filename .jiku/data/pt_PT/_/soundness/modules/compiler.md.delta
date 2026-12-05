@@ -1,0 +1,195 @@
+jiku 2 language
+
+@ 0 2 0 11f920fe9adf566817bb92bda3ca2bb1
++ resultados — diagnósticos com as suas posições, progresso, e sucesso ou falha — são
++ [streams](streams.md) e valores, não saída de consola.
+
+@ 0 1 0 12f06c56e997edb21edb218da434c99b
++ ferramenta que compile Scala em nome de um utilizador.
+
+@ 0 1 0 17f756ed8ad7359517d9d7b3115db3af
++ Compilar é metade do trabalho. A saída é então *linkada* num artefacto: um JAR executável,
+
+@ 0 1 0 09d6c2bb10f8390a19990e0d6825682d
++ intermediária que uma compilação emite e o artefacto que um linker produz são ambos tipos. Uma
+
+@ 0 1 0 07944dedf2f166c2093ac9a3b9a39c83
++ precisa de ser analisado de novo. Uma ferramenta de build, um notebook ou um executor de código
+
+@ 0 1 0 0adf5895003504a60af06fe85c31eea3
++ Um `Scalac` é parametrizado pela sua versão da linguagem e carrega as suas opções. Cada opção é um
+
+@ 0 2 0 1d453ebd8cf7532b1803f55fc9b76e29
++ [classpath](classpath.md) num diretório de saída. O processo devolvido expõe os seus diagnósticos e
++ o seu progresso como streams, e termina com um resultado:
+
+@ 0 3 0 149383b4d033c1831f3c543b8e56619a
++ `Compiler.Notice` carrega a sua importância, que é info, warning ou error, o seu ficheiro e o seu
++ trecho. Uma ferramenta pode sublinhar o código problemático e não precisa de repetir a saída do
++ compilador. Um crash também chega como valor, com o seu [stack trace](stack-traces.md), e o
+
+@ 0 1 0 14aba69aa422ab4c0111c934c91f81a7
++ artefactos de biblioteca ela pode ser linkada. O universo é um parâmetro de tipo da
+
+@ 0 1 0 1ca5c35311eab800099a380e1554584a
++ falha. `Toolchain.Universe.Nir` também precisa de um `NirPlugin` no âmbito, que é evidência de
+
+@ 0 1 0 070401bfe302ba9f0157cd692a57944f
++ ### Produzindo artefactos
+
+@ 0 2 0 1dab6a03dbec864a1895be223e67c1c0
++ [grafo acíclico dirigido](graphs.md) cujas arestas são ferramentas. Produzir um artefacto é
++ buscar um caminho. `produce` recebe o que se tem, o formato que se quer e um local de saída,
+
+@ 0 1 0 065730617915f1951f2f3a48e063c349
++ Cada universo alcança o seu próprio conjunto de formatos de aplicação:
+
+@ 0 1 0 149b0dab9ae7ae5600bf6d913a422af6
++ column  Artefacto
+
+@ 0 2 0 1df827022d01fbd00d674ba3e4e26659
++ row  `Toolchain.Universe.Classfile`  `Shrunk.Jar`  um JAR executável apenas com o que o seu ponto de entrada alcança
++ row  `Toolchain.Universe.Classfile`  `Dex`  um ficheiro de bytecode Dalvik
+
+@ 0 2 0 038b2a51a7459ce6035e16069d9ce5c0
++ row  `Toolchain.Universe.Sjsir`  `Wasi`  um componente autónomo numa geração WASI declarada
++ row  `Toolchain.Universe.Sjsir`  `OciImage`  esse componente, embrulhado como artefacto OCI
+
+@ 0 1 0 1dcc73a16be6491c1b52eb6982ee3540
++ nada no caminho é rejeitada antes que qualquer ferramenta seja executada.
+
+@ 0 1 0 1604114b1ab9dd0510d7f2625385f6f0
++ Uma aresta cuja ferramenta tem pré-requisitos vem de um fornecedor que exige evidência deles, de
+
+@ 0 2 0 12f4168a9ca1b39318f7e625a22d21d1
++ A identidade de um formato é a sua categoria — uma fonte, uma representação intermediária ou uma
++ aplicação — e o seu `id`. Sempre que um parâmetro muda o que um utilizador recebe, ele faz parte do
+
+@ 0 1 0 0b3bcc8bc057ce61094d63b08d05da5e
++ importa, a geração WASI que a ABI de um artefacto segue, o target triple em que um binário é executado,
+
+@ 0 1 0 182784761b9d64f918ec60e54df33662
++ `Triple.X64Linux` quanto um JAR o é de um pacote JavaScript. Partilharem um linker não os
+
+@ 0 1 0 16999f753a3f3cb61e7cc363e4be57d3
++ uma aresta registada para um formato do qual estas bibliotecas nunca ouviram falar estende o
+
+@ 0 1 0 1abfd78e417b18f61d80ab367684319b
++ um registo lido em tempo de execução declara um:
+
+@ 0 2 0 02ea0d99b93c92300fac70d38341dfbf
++ Um formato declarado é o mesmo nó que o formato embutido da mesma categoria e nome, de modo que
++ `Artifact.ir(t"classfile")` alcança cada aresta registada para `Toolchain.Universe.Classfile`.
+
+@ 0 1 0 16f0f83196b89c301f5ffbe5abb86654
++ O valor que flui por um caminho é um `Deliverable`, e o seu caso diz a que lugar do grafo ele
+
+@ 0 1 0 1d496e980666351510b784e45a40fe3f
++ row  `Deliverable.Product`  um ficheiro linkado ou empacotado  um formato de aplicação
+
+@ 0 1 0 0c3de266c6738a3e13927fc4e56e0478
++ Um rig de execução em estágios precisa de incorporar o seu próprio classpath em execução nos
+
+@ 0 1 0 1f1fe3c1cc5d7eeb0216dba6728e5a30
++ execução, obtido por introspeção do classloader que a carregou, com a sua saída compilada:
+
+@ 0 2 0 10633ebaf7c85a11085a2019ebb41e9d
++ em ordem, a cada aresta do caminho cujo alvo ela abrange. Uma configuração que não corresponde a
++ nenhum formato do caminho lança `InapplicableSetting` antes que qualquer ferramenta seja executada.
+
+@ 0 1 0 085e891d8bd3b567125bdee57ba83547
++ desugaring quanto o que o manifesto declara. Assim, `apkOptions.minApi` aplica-se igualmente a
+
+@ 0 2 0 15cb59f83aa2921d02ce51ca9e609e1d
++ row  `linkerOptions.checkIr`, `sourceMaps`, `esVersion.*`, `optimize.*`  o linker do Scala.js  cada formato que o linker do Scala.js produz
++ row  `nativeOptions.gc.*`  o recoletor de lixo  binários nativos
+
+@ 0 1 0 059cc3ee175836e604f8cebbcd6cdc10
++ ferramenta os aplica ou ignora conforme o seu formato exige:
+
+@ 0 1 0 025b6e593b8c84a412b54bc0e0ea94cd
++ row  `Artifact.Jar`  no máximo um, registado como o seu `Main-Class`
+
+@ 0 1 0 0c912f4a9ce873f5074b826f66ad9f8c
++ row  `Shrunk.Jar`  no máximo um, registado como o seu `Main-Class`
+
+@ 0 1 0 14410d0008dbf8c91d894ffaa053506d
++ row  `Library`, `Dex`  ignorados, já que nenhum dos dois regista um ponto de entrada
+
+@ 0 1 0 09625bec2c3115270e012794015591b1
++ Um JAR executável feito por meio de `jarEdges` contém o classpath inteiro: cada classe de cada
+
+@ 0 1 0 1e8f522fdfeb0faf18b21af4613ebe73
++ Uma ferramenta que reduz bytecode precisa de ser informada de tudo o que o compilador gerou: os
+
+@ 0 1 0 15fa809ad4847cc31744480ebe36934d
++ nunca são executadas.
+
+@ 0 1 0 0f2fb604850cf18e1b87bc7b4428771c
++ row  compilada por este compilador, e nomeada apenas como tipo  escrita como uma casca: um nome, as suas flags e os seus pais
+
+@ 0 1 0 1a0762d847bfc45b191f4b911d2d535b
++ A biblioteca padrão, e qualquer outra biblioteca Scala, é tomada uma classe de cada vez. Uma
+
+@ 0 1 0 0049026b73fbabee01a1ad1566625dac
++ biblioteca pode carregar as suas próprias classes pelo nome, o que nenhuma referência no bytecode
+
+@ 0 3 0 1e3baa68882c4f501d5de5b9cb28fa43
++ row  `shrinkOptions.services(false)`  as implementações que os ficheiros `META-INF/services` nomeiam deixam de ser pontos de entrada
++ row  `shrinkOptions.fine(true)`  uma biblioteca sem TASTy também é tomada uma classe de cada vez
++ row  `shrinkOptions.name(name)`  o nome do ficheiro do JAR
+
+@ 0 1 0 184a594d6aa9bc9d1c9d267b7ea73ffe
++ `com.example.plugins.**` corresponde a cada classe abaixo desse pacote. Uma classe nomeada numa
+
+@ 0 1 0 05ee4aa76e9503d71e3d2b86792e8c8f
++ membro que foi removido é detetada duas vezes, nas árvores do compilador antes que qualquer
+
+@ 0 1 0 02dad33ba804b2150a8f89efe239d4eb
++ o que teria sido um `NoSuchMethodError` quando a aplicação fosse executada é um erro quando ela é
+
+@ 0 1 0 1616b1e8f850950b1254b56b076c7664
++ Uma classe que perdeu membros tem outro `serialVersionUID` predefinido, então uma classe cujas
+
+@ 0 2 0 1bd4c0129b1c5b3813cc44ecb37ca44c
++ fechado não contém, então as classes que ele usa precisam de ser fixadas e o seu TASTy fornecido à
++ parte. E a recompilação é executada com um único conjunto de opções para o classpath inteiro: as do
+
+@ 0 1 0 1ccf800a427ac0c61844cd01c97b9e83
++ fornecedor da aresta exige ambos, de modo que uma aresta sem eles não pode ser construída. Uma
+
+@ 0 1 0 0e2cde20bddf09ee16927119fd8b40d0
++ As gerações WASI são nós separados, porque determinam a ABI de um artefacto:
+
+@ 0 1 0 181d189f425b78370a63831e769039af
++ Embrulhar um componente como artefacto OCI é mais uma aresta, `Wasi(Wasip2) → OciImage`, e não
+
+@ 0 1 0 1bf6e0f271b8a8c1011f9a6c7db6b9ab
++ omissão, usa o da própria máquina de build:
+
+@ 0 1 0 165ebe7eb77d8d630500d5252b1d4da8
++ Cada triple é o seu próprio nó, renderizado como um target triple do LLVM, como
+
+@ 0 1 0 0d78eb4cfee11c0d1ca740793fe20daa
++ `Javac` compila fontes Java por meio de uma API do mesmo formato. Uma ferramenta que orquestra a
+
+@ 0 1 0 082901933de9f1ba19f4f8539c16ad45
++ é linkada num único artefacto.
+
+@ 0 1 0 15d5d2bd4e6862a301260d285007c8ef
++ alvo, e as suas opções, como `-Werror`, `-jvm-target` e o modo de API explícita, ficam sob
+
+@ 0 3 0 03bcbfa9ec4435ea09ec19c7eb38b5b6
++ O compilador Kotlin lê as suas fontes do disco, então elas são escritas num diretório temporário,
++ que é removido quando a compilação termina. Um diagnóstico continua a nomear a fonte como ela foi
++ dada, e não o ficheiro em que foi escrita. A biblioteca padrão do Kotlin nunca é implícita. Como
+
+@ 0 1 0 165c63a26ceed9420485593836157705
++ linkáveis como qualquer artefacto de classfiles, inclusive um `Dex` ou um `Apk`.
+
+@ 0 1 0 0a0ad8e1e430b02d131967bfb2b855a4
++ Chamar *para dentro* de uma biblioteca Kotlin compilada não exige compilação nenhuma. As suas
+
+@ 0 2 0 1a416c3d4b3f89dd0e397e9fff62737f
++ - [Concorrência](concurrency.md) descreve `supervise`, dentro do qual uma compilação é executada.
++ - [Contentores](docker.md), [metaprogramação](metaprogramming.md) e

@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 0f28820378dc139c0a6f8ac0faf165a7
++ Uma tarefa pertence ao âmbito que a iniciou, e esse âmbito não termina até que a tarefa tenha
++ terminado. Onde não há um âmbito assim, não há nada a que uma tarefa possa pertencer, e `async`
+
+@ 0 2 0 0be7e1bc20b679461c9347f41faf3e2d
++ [Um âmbito supervisionado](../../soundness/modules/concurrency.md#a-supervised-scope) descreve o
++ que acontece com as tarefas que ainda estão em execução quando o âmbito termina.

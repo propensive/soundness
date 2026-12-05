@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 08ecb17ab36863180d291f5c00c81d24
++ igual do recetor, e a ordem do recetor é mantida. Assim, `except` conta o que uma lista tem além
+
+@ 0 2 0 09ecfba52ce0d76a0b3581c7c6edd852
++ concorda com ele. Para cada tipo, eles são `==` e o hash comum, a menos que outro esteja no
++ âmbito.
+
+@ 0 1 0 0177e8b25e7e5449017456aa4d53c236
++ construído do zero pela política que estiver no âmbito ali.

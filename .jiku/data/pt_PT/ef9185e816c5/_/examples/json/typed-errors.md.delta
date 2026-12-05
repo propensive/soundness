@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 01a2b060d5a33bfd02b6127d4fb9847b
++ # A descodificação declara como falha
+
+@ 0 1 0 0824df2ca88181e00dd51cc72a329be8
++ Descodificar uma case class a partir de JSON pode falhar, e o tipo do método que faz isso di-lo. Um

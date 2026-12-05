@@ -1,0 +1,73 @@
+jiku 2 language
+
+@ 0 2 0 06e8fdd19787f0c714b4d5de651204e1
++   entry .decodable   odczytuje tekst `os.arch` jako `Architecture`
++       Dekodowanie nigdy nie zawodzi; nierozpoznana nazwa jest zachowywana jako `Other(name)`:
+
+@ 0 7 0 035ca613a11c84a311b88f85f0dbc87e
++       Specyfikacja katalogów bazowych XDG mówi, gdzie należą dane, konfiguracja, pamięć
++       podręczna i stan programu, respektując środowisko użytkownika (`XDG_DATA_HOME`,
++       `XDG_CONFIG_DIRS`, …) tam, gdzie jest ustawione, i wracając do wartości domyślnych
++       specyfikacji pod katalogiem domowym (z właściwości `user.home`) tam, gdzie nie jest.
++       Każda metoda przyjmuje zwracany typ ścieżki jako argument typu i wymaga `Environment` i
++       `System` w zasięgu. `Directories` to ten sam zestaw katalogów, z lokalizacjami Windows
++       podstawionymi w Windows.
+
+@ 0 15 0 05fa207762d211af1c7c69066cfd694f
++   entry .wasiEnvironment   środowisko komponentu Wasm, z `get-environment` interfejsu `wasi:cli/environment`
++       W zbiorze źródeł `ambience.wasi`. Given `inline`, aby import komponentu Wasm
++       materializował się w miejscu, które go przywołuje, w kodzie kompilowanym dla celu Wasm;
++       aplikacja połączona z WASI przywołuje go raz. Nie potrafi wyliczać: `entries` to `Unset`.
++   entry .daemonEnvironment   środowisko wywołania, które uruchomiło demona; dostarczane przez `ethereal`
++       Launcher uruchamia demona z własnym oczyszczonym środowiskiem, aby stan demona nie
++       zależał od tego, kto akurat go uruchomił, i wysyła środowisko, z którym sam został
++       uruchomiony, na standardowe wejście demona. Ten given to właśnie to środowisko,
++       przechowywane w pamięci. Niewiele rzeczy potrzebuje go zamiast środowiska bieżącego
++       wywołania, którym jest `daemonClientEnvironment`; bez launchera (przy bezpośrednim
++       uruchomieniu JVM) jest to własne środowisko JVM.
++   entry .daemonClientEnvironment   środowisko bieżącego wywołania demona; dostarczane przez `exoskeleton`
++       Wymaga `Cli` w zasięgu, czyli wywołania, i jest jego środowiskiem: zmiennymi powłoki,
++       która wykonała polecenie, a nie powłoki, która uruchomiła demona. To środowisko powinien
++       odczytywać handler poleceń demona.
+
+@ 0 14 0 0d1c0b0d730eae0312b1d558128a0748
++       W demonie katalog, z którego wykonano każde wywołanie, to
++       `daemonClientWorkingDirectory`, a nie katalog JVM.
++   entry .javaBaseWorkingDirectory   właściwość `user.dir` JVM
++       `systemWorkingDirectory` wyspecjalizowane do `systems.javaBaseSystem`.
++   entry .systemWorkingDirectory   `user.dir` odczytane z `System` w zasięgu
++       Wymaga `System`, co pozwala testowi ustalić katalog roboczy przez ustalenie systemu;
++       panikuje, jeśli właściwość nie jest ustawiona.
++   entry .wasiWorkingDirectory   początkowy katalog komponentu Wasm, z `initial-cwd` interfejsu `wasi:cli/environment`
++       W zbiorze źródeł `ambience.wasi`; given `inline`, materializowany tam, gdzie jest
++       przywoływany. Komponent bez katalogu początkowego wraca do `/`.
++   entry .daemonClientWorkingDirectory   katalog, z którego wykonano bieżące wywołanie demona; dostarczany przez `ethereal`
++       Wymaga `Cli` w zasięgu, czyli wywołania, i jest jego katalogiem roboczym. Każdy klient
++       demona ma własny, o którym `user.dir` JVM – katalog, w którym uruchomiono demona – nic
++       nie mówi.
+
+@ 0 5 0 1cf185e7706a5ef316c2c42463246b40
++       `Termcap` mówi, co potrafi terminal – czy przyjmuje sekwencje sterujące ANSI, jaką ma
++       głębię kolorów, szerokość i wysokość – a stylizowane wyjście jest renderowane tak, aby do
++       niego pasowało. Stałe (`basicTermcap`, `xterm256Termcap`, `xtermTrueColorTermcap`)
++       znajdują się w pakiecie `termcapDefinitions` biblioteki `anticipation`;
++       `environmentTermcap` z tego pakietu ustala możliwości na podstawie środowiska.
+
+@ 0 7 0 1d49c9f4a1e4cb970d6217def81b07d9
++   entry .environmentTermcap   terminal opisany przez `COLUMNS` i `COLORTERM` albo przez `tput colors`
++       Wymaga `Environment`. Zakłada się obsługę sekwencji ANSI. Szerokość to `COLUMNS` tam,
++       gdzie ustawił ją wywołujący kontekst; tam, gdzie jej brak lub jest niepoprawna – na
++       przykład gdy wyjście jest przekierowane do pliku lub potoku – szerokość jest
++       nieograniczona i nic się nie zawija. Głębia kolorów to `TrueColor` tam, gdzie
++       `COLORTERM` to `truecolor`, a w przeciwnym razie jest odczytywana przez uruchomienie
++       `tput
++       colors`, z `NoColor` jako wartością rezerwową, jeśli to zawiedzie. Obie są obliczane
++       raz, leniwie, przy pierwszym żądaniu.
+
+@ 0 5 0 063781ae1370a98c018282a814eef652
++       Materializator `call` importu WASI korzysta z interfejsu w zasięgu, aby uzyskać
++       identyfikator modułu funkcji. Tylko w zbiorze źródeł `ambience.wasi`.
++   entry .wasiEnvironmentApi   interfejs `wasi:cli/environment`, z dołączonego `/ambience/environment.wit`
++       `WasiEnvironmentApi`, odczytywany z zasobu na ścieżce klas. Należy go zaimportować po
++       nazwie tam, gdzie używane jest `environments.wasiEnvironment` lub
++       `workingDirectories.wasiWorkingDirectory`.

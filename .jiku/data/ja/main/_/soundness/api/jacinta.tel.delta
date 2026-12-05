@@ -1,0 +1,229 @@
+jiku 2 language
+
+@ 0 1 0 16e78ae7910b1ec00f62327c0d355aa1
++     このライブラリは五つのソースセットに分かれている。
+
+@ 0 14 0 1d25cdecc19bc25702080d47daa25a64
++     - `jacinta.core` — `Json` と上記のすべて。`JsonPointer`、`NumberMode`、`Inlinable`、`j"…"` と `jp"…"` の補間子、そして選択パッケージ `formatting`、`numberModes`、`optionalityOptions`、`discriminables`、`dynamicAccess`、`conversions`。JVM、Scala.js、Scala Native 向けにコンパイルできる。
++     - `jacinta.schema` — `JsonSchema`（Scala の型から導出されるか JSON から読み取られる JSON Schema ドキュメント）、`verify`（ある型のスキーマに照らして `Json` を検査し、フィールドをコンパイル時の検査つきでナビゲートできるよう型付きで返す）、そして `@memo` アノテーション。
++     - `jacinta.http` — JVM のみ。`postables`、`servables`、`construables` パッケージ。`Json` を `application/json` のリクエスト本文として送り、レスポンスとして返し、API の JSON 本文を `Json` として読み取る。
++     - `jacinta.time` — `encodables`、`decodables`、`parsables` パッケージ。aviation の `Instant` と `Duration` をミリ秒単位の整数として扱う。
++     - `jacinta.staged` — `InlinableStager`。ユーザーが書いた `Inlinable` を、生成されたパーサーが埋め込まれる際に評価できるようにするコンパイル時の仕組みであり、その中のものを手で呼び出すことはない。
+
+@ 0 5 0 13fc2091129a95031b42fcdb1b64729e
++   entry .lens   `json.lens(_.name = …)` のための、`Json` から名前つきフィールドへのレンズ
++       `json.lens(…)` を動作させる given の一つであり、コンパニオンにあるのでインポートなしで見つかる。
++       動的アクセスの有効化（`dynamicAccess.dynamicJson`）と
++       `Tactic[Json.Error]` を必要とする。
++       存在しないフィールドを読むと存在しない `Json` が得られ、書き込むとそのフィールドが追加される。
+
+% 2 1 0 0c6d950a4dfd282b139f2ad214056ab6
+
+% 3 1 0 01d268e79a8e5f4809e1b2b09bca9c4d
+
+% 4 1 0 18ccb02a67638d3907fe4e4399b0b2a6
+
+% 5 1 0 1c4f9162d85f6a011e6e26d79b6bc6a1
+
+% 0 1 0 071d4bb8a658af7c078621eb7705fb38
+
+% 0 1 0 0d89a0ba07f883ae12b446da80290287
+
+% 0 1 0 0d6cc5788728285306cb5e43d54bcd0f
+
+% 0 1 0 15eb5b188c739ba1002637a4c21e4eae
+
+% 0 1 0 05c83ab71a65c1771f3e898cec83f153
+
+% 0 1 0 0c02f1068e31ad750b7a17b81ee625f3
+
+% 0 1 0 1cc80aad814a28a90ff435cd310a3e9f
+
+% 0 1 0 0e111993eb52492f1eb6939073caba4f
+
+% 1 1 0 10d9dcdfdc1331c803e662eea019d711
+
+@ 0 6 0 1761d57aefee1ff2051cb051b62a041b
++   entry .ordinalOptical   `Ordinal` によって配列の一つの要素に届くオプティクス：`scenes(Prim)`
++       配列を不変に作り直す。
++       末尾を越えたインデックスや、配列でないものでは、ドキュメントは変わらない。
++   entry .eachOptical   `Each` のオプティクス：配列のすべての要素に変換を適用する
++   entry .filterOptical   `Filter[Json](predicate)` のオプティクス：それに一致する要素に変換を適用する
++   entry .coercible   `Encodable in Json` である任意の値をレンズを通じて代入できるようにする：`json.lens(_.age = 30)`
+
+@ 0 4 0 11ef373b7ab88c171ae6a7bc7058c568
++         `case class Play(…) derives Json.Direct` は、`Play` の `Json.Parsable` と `Json.Printable` を一度だけそのコンパニオンに生成し、`Json.Parsable.declared` と `Json.Printable.declared` はインポートなしにそれらを見つける。
++         `Self` で型付けされた型クラスは `derives` 節に現れることができず、このパラメーター化されたキャリアが存在するのはそのためである。
+
+@ 0 38 0 1482b459a7937fd711d57b18e156b75c
++     entry .Reader   プロバイダーの失敗しうるリーダーの型：`Json.Provider.Error` を発生させる `Intensional.Reading`
++         `Json.Provider.Reader[label, result]` は、スキーマの型名またはフォーマット名をラベルとする `Json` の読み取りであり、フィールドを読むコードの `Tactic[Json.Provider.Error]` を通じて行われる。
++         以下のリーダーはすべてこれである。
++     entry .boolean   `boolean` のプロパティを `Boolean` として読む
++     entry .string   `string` のプロパティを `Text` として読む
++     entry .integer   `integer` のプロパティを `Int` として読む
++     entry .long   フォーマット `int64` の `integer` を `Long` として読む
++     entry .number   `number` のプロパティを `Double` として読む
++     entry .json   スキーマが一つの型に制約しないプロパティを、生の `Json` として読む
++     entry .dateTime   スコープ内の `Instantiable across Instants` を通じて `date-time` の文字列を読む
++     entry .date   スコープ内の `Instantiable across Dates` を通じて `date` の文字列を読む
++     entry .time   スコープ内の `Instantiable across Times` を通じて `time` の文字列を読む
++     entry .duration   スコープ内の `Instantiable across Durations` を通じて `duration` の文字列を読む
++     entry .uriReference   `uri-reference` の文字列を `Text` として読む
++     entry .email   スコープ内の `Instantiable across EmailAddresses` を通じて `email` の文字列を読む
++     entry .idnEmail   スコープ内の `Instantiable across EmailAddresses` を通じて `idn-email` の文字列を読む
++     entry .hostname   スコープ内の `Instantiable across Hostnames` を通じて `hostname` の文字列を読む
++     entry .ipv4   スコープ内の `Instantiable across IpAddresses` を通じて `ipv4` の文字列を読む
++     entry .ipv6   スコープ内の `Instantiable across IpAddresses` を通じて `ipv6` の文字列を読む
++     entry .uri   スコープ内の `Instantiable across Urls` を通じて `uri` の文字列を読む
++     entry .iri   スコープ内の `Instantiable across Urls` を通じて `iri` の文字列を読む
++     entry .iriReference   `iri-reference` の文字列を `Text` として読む
++     entry .uuid   スコープ内の `Instantiable across Uuids` を通じて `uuid` の文字列を読む
++     entry .uriTemplate   `uri-template` の文字列を `Text` として読む
++     entry .jsonPointer   `json-pointer` の文字列を `JsonPointer` として読み、パースできなければ `Unparsable` を発生させる
++     entry .regex   `regex` の文字列を `Regex` として読み、コンパイルできなければ `Unparsable` を発生させる
++     entry .BoundedInteger   `minimum`/`maximum` の範囲を持つ `integer` のリーダー。`IntOutOfRange` を発生させる
++     entry .boundedInteger   `BoundedInteger` の given
++     entry .BoundedNumber   排他的または包含的な範囲を持つ `number` のリーダー。`NumberOutOfRange` を発生させる
++     entry .boundedNumber   `BoundedNumber` の given
++     entry .BoundedString   `minLength`/`maxLength` を持つ `string` のリーダー。`LengthOutOfRange` を発生させる
++     entry .boundedString   `BoundedString` の given
++     entry .Pattern   `pattern` を持つ `string` のリーダー。`PatternMismatch` を発生させる
++     entry .pattern   `Pattern` の given
++     entry .Enumeration   `enum` または `const` を持つ `string` のリーダー。`NotPermitted` を発生させる
++     entry .enumeration   `Enumeration` の given
++     entry .Primitives   スキーマなしでのこのフォーマットの読み取りプリミティブ：プロバイダーがフィールドを加える土台
+
+@ 0 11 0 1832bddf37083e121e68cebba8a40fa1
++       `Optional`（または `Option`）のフィールドは三つの問いに答える。それぞれが既定値を持つ別々の given である。
++       存在しないキーは `Unset` として読まれる（既定は `lenientJsonAbsence`。`strictJsonAbsence` は `Json.Error(Absent)` を発生させる）。
++       明示的な `null` は `Unset` として読まれる（既定は `lenientJsonNulls`。`strictJsonNulls` はそれを内側のデコーダーに渡し、デコーダーは他のフィールドと同じようにそれを拒否する）。
++       内側のデコーダーが拒否した値はエラーになる（既定は `strictJsonFaults`。`lenientJsonFaults` は、周囲の戦術の `tolerate` のもとでそれを `Unset` として読むので、何も蓄積されない）。
++       それぞれを単独で変えられる。
++       直接のパーサーとステージングされたパーサーも同じポリシーに従うが、制限が一つある。寛容な誤りが許容されるのは、ワイヤ上の値の種類が誤っていて、パーサーがそれを丸ごと読み飛ばせる場合だけである。種類は正しいがその内部で失敗する値は、やはりエラーを発生させる。
++       `Unset` を宣言された既定値は既定値がないことと区別できないので、厳格な存在の要求を満たさない。
+
+@ 0 4 0 151b0524a17b604911187d0b7f21b154
++       `conversions.encodableToJson` をインポートすると、エンコーダーを持つ値を、`.in[Json]` と書かずに、`Json.make(a = 1)` のように `Json` が期待される場所に与えられる。
++       レンズの代入 `json.lens(_.name = t"x")` には、これは必要ない。
++   entry .encodableToJson   `Encodable in Json` である任意の `T` についての `Conversion[T, Json]`
+
+@ 0 12 0 0204f45810cc0fb6121bfc37c441711f
++         `Self` で型付けされた型クラスは型パラメーターを持たないので、`Inlinable` は `derives` 節に現れることができない。
++         `case class Play(…) derives Inlinable.ForJson` は `ForJson[Play]` — これは `Play is Inlinable` *そのもの*であり、すべてのメソッドを `Inlinable.derived[Play]` に委譲する — を `Play` のコンパニオンに合成し、展開時の召喚がそれを見つける。
++         解決の段階は委譲先を取り出すので、構造的なインスタンスはジェネレーターとしての同一性を保つ。
++     entry .derived   `ForJson.derived[T]`：`derives` 節のために `Inlinable.derived[T]` を包む
++     entry #parse   委譲先が生成するパース
++     entry #absent   委譲先の、欠けたキーのためのコード
++     entry #prints   委譲先が出力するかどうか
++     entry #write   委譲先が生成する書き込み
++   entry .Generates   型のコーデックがレコードとして構造的に生成されるという証拠
+
+@ 0 12 0 1b5a2c595941a57b0fc21ef182d8a836
++       直接使うためのものではない。
++       このオブジェクトは、`Inlinable.parsable`、`Inlinable.printable`、`Inlinable.Generates` が展開されるマクロの実装、解決の段階（組み込み、ステージングされた召喚、構造的な直積またはコレクション、実行時の継ぎ目）、ステージングの召喚をメモ化して再帰を検出する展開ごとのキャッシュ、そして直積とコレクションの生成器を持つ。
++   entry .fieldSeam   実行時の継ぎ目：フィールドをその名目的な `Json.Parsable` または `Json.Field` を通してパースする
++       生成されたパーサーが、`Inlinable` を持たないフィールドの型に対してスプライスするインラインメソッドである（`summonFrom` はインラインメソッドの中にしか置けない）。
++       名目的な `Json.Parsable` があれば直接呼ばれ、なければフィールドの `Json.Field` が使われる。
++   entry .generates   `Inlinable.Generates.generates` の背後にあるマクロ
++   entry .inlinablePrintable   `Inlinable.printable[T]` の背後にあるマクロ
++   entry .inlinableParsable   `Inlinable.parsable[T]` の背後にあるマクロ
+
+@ 0 39 0 0110e114bba8838c1ec8664cd0fdea1b
++   entry .byteSchematic   `Byte` は `Integer()` として導出される
++   entry .shortSchematic   `Short` は `Integer()` として導出される
++   entry .intSchematic   `Int` は `Integer()` として導出される
++   entry .longSchematic   `Long` は `Integer()` として導出される
++   entry .floatSchematic   `Float` は `Number()` として導出される
++   entry .doubleSchematic   `Double` は `Number()` として導出される
++   entry .textSchematic   `Text` は `String()` として導出される
++   entry .emailSchematic   `EmailAddress` は `String()` として導出される
++       スキーマは `format` を記録しない。`format: "email"` が解釈されるのは、融合した `jsonSchematics` インスタンスと `Json.Provider` においてである。
++   entry .booleanSchematic   `Boolean` は `Boolean()` として導出される
++   entry .optionalSchematic   `Optional[T]`（または任意の `Mandatable` なラッパー）は、optional の印を付けた `T` のスキーマとして導出される
++       内側の型のスキーマを取り、`.optional` を通してその `optional` フラグを立てるので、導出された `Object` はそのフィールドを `required` から省く。
++   entry .listSchematic   `List[T]` は `Array(items = T's schema)` として導出される
++   entry .setSchematic   `Set[T]` は `Array(items = T's schema)` として導出される
++   entry .mapSchematic   テキストにエンコードできるキーを持つ `Map[K, V]` は `Object(additionalProperties = true)` として導出される
++       値のスキーマは記録されない。JSON Schema の `additionalProperties` キーワードはそれを持つことができ、文書からスキーマを読むときには実際に持つ（`additionalSchema`）が、導出はまだそれを書かない。
++   entry .schematic   リフレクション可能な任意の型に対してスキーマを導出するインライン given
++       `[value: Reflection] => value is Schematic over JsonSchema` であり、`derived` に展開される。ケースクラスはフィールドごとにプロパティを持ち、optional でないフィールドを `required` とする `Object` になり、シールされた階層はバリアントごとの `oneOf` を持つ `Object` になる。
++       各フィールドと各バリアントの `@memo` アノテーションはその `description` になり、複数あるときは改行で連結される。
++   entry .jsonSchemaSchematic   `JsonSchema` 自身は寛容な `Object()` として導出される
++       `.schematic` より優先して見つかる手書きのインスタンスである。これにより、`JsonSchema` のフィールドを持つ型のスキーマの導出は、スキーマのスキーマを通して永遠に再帰するのではなく、終了する。
++   entry .pointerEncodable   `JsonPointer` はそのテキストとしてエンコードされるので、`Ref` は文字列として直列化される
++       汎用の導出がポインターのパス構造を導出するのではなくポインターを葉として扱うよう、`Json.Encodable` として明示的に提供される。
++   entry .encodable   `JsonSchema` を JSON Schema 文書として書く
++       `JsonSchema` に対する `Json.Encodable` である。各ケースは、`type` で判別される導出を通して、その `type`（`"object"`、`"array"`、`"string"`、…）とキーワードを持つオブジェクトになる。`Ref` は裸の `{"$ref": "…"}` になる。
++       プレーンなコーデックではなく `Json.Encodable` であるからこそ、コレクションとマップのコーデックは入れ子の `JsonSchema` を、発散するスキーマのスキーマを導出するのではなく、このインスタンスに解決できる。
+
+@ 0 6 0 1098bb3ad4b2df76164032ca624e7bf4
++       受け付けるものは次のとおりである。真偽値のスキーマ（`true` は `Object(additionalProperties = true)`、`false` は何も許さない）。`type` の中の `"null"` または OpenAPI 3.0 の `nullable: true`。これは `optional` として記録される。後の数値の形に加えて、`minimum` を修飾する draft 4 の `exclusiveMinimum: true`。どちらも同じモデルに読まれる。真偽値またはスキーマとしての `additionalProperties`。任意の名前の `format`。未知のものは `JsonSchema.Format.Other` として保たれる。そして、認識される `type` を持たないノードは `Object` として読まれる。
+
+@ 0 6 0 190b142590bec6a41f138f8a5cb21dab
++   entry .discriminatedUnion   `JsonSchema` 文書がどのケースであるかを示す方法：その `type` フィールドによる
++       導出されたエンコーダーが使う `Discriminable` インスタンスである。判別子は小文字にした `type` キーワード（`"object"`、`"integer"`、…）であり、読むときは先頭を大文字にしてケース名に戻す。
++       これにより `{"type": "integer"}` は `kind` のラッパーなしでエンコードされる。
++   entry .reify   形式に依存しない `Morphology` を `JsonSchema` として
++       コーデックが宣言する形からスキーマへの橋渡しである。
+
+@ 0 10 0 1cac90a044ec1dcf04774c4f52a711ff
++       `Long` または `Double` にちょうど収まる数は高速な経路でデコードされる。それより長い、あるいはより精密な数は、何も失われないよう `Bcd` の桁として保たれる。ただし、`numberModes.doubleNumberMode` または `numberModes.bcdNumberMode` をインポートすれば、その精度をスループットと引き換えにできる。
++       先頭の UTF-8 のバイトオーダーマークは読み飛ばされる。
++       文字列は UTF-8 からデコードされ、すべてのエスケープが尊重される。有効な JSON でない入力は、その誤りを名指す `Json.Ast.Issue`（`EmptyInput`、値の後の `SpuriousContent`、`ExpectedColon`、`NumberHasLeadingZero`、`IncorrectEscape`、`PrematureEnd` など）をそのバイト位置とともに持つ `Parse.Error` で中断する。
++       `parsing.trackPositions` のもとでは同じパースが `Json.PositionIndex` も組み立てるので、`locate` はノードをその行と列に対応付けられる。
+
+@ 0 88 0 18c1d40a83aad7ce02fb0f1b51ff820c
++   entry #Region   入力中の印を付けた位置 `Cursor.Mark` に対する、パーサー自身の別名
++       `Region` は入力中の絶対位置であり、トークンが始まるときに取られ、トークンが終わったときにそのバイトを切り出すため、またはエラーの範囲を報告するために使われる。
++       zephyrine の `Cursor.Mark` であり、それを生んだ保持の中でのみ意味を持つ。
++   entry #resetData   メモリに保持された文書全体をパーサーの対象とする
++       `input: Data` の上にカーソルを作り直し、パースごとの状態（文字列バッファー、作業領域の配列、位置のインデックス）をすべて消去する。
++       プールの入口は各 `#parse` の前にこれを呼ぶ。手で持つパーサーも同じことをしなければならない。
++   entry #resetIterator   バイトのブロックとして届く文書をパーサーの対象とする
++       `#resetData` と同じだが、パーサーが消費する `Iterator[Data]` の上で働く（パラメーターは `consume` されるので、呼び出し側はイテレーターを手放す）。
++       ブロックはパースが進むにつれてリフィルされ、二つのブロックにまたがるトークン（数、文字列、キーワード）はカーソルによって連続にされるので、結果は連結したバイトをパースしたものと同一である。
++   entry #resetStream   `Stream[Data] over Credit` をパーサーの対象とする
++       `#resetIterator` と同じだが、クレジットで計量される `Stream[Data]` の上で働く。ソケットやファイルからの `read[Json]` は、こうして入力全体を連結した後ではなく、バイトが届くにつれて、限られたメモリでパースする。
++   entry #parse   一つの完全な JSON 文書をパースし、その `Json.Ast` を返す
++       バイトオーダーマークと先頭の空白を読み飛ばし、ちょうど一つの値をパースし、その後は入力の終わりまで空白だけを要求する。それ以外のものがあれば `Json.Ast.Issue.SpuriousContent` で、空の入力は `Json.Ast.Issue.EmptyInput` で中断する。
++       `Tactic[Parse.Error]` が必要であり、不正な入力のすべての誤りはそれを通してバイト位置とともに発生させられる。
++       パーサーが位置を追跡しているときは、ルートの `Json.PositionIndex` が木と並行して組み立てられる。
++   entry #directSkipValue   何も組み立てずに値を一つまるごと消費する
++       直接の縁の読み飛ばしである。一つの値（スカラー、配列、オブジェクト、任意の深さ）に対する検証付きの走査で、`#parse` と同じ文法を強制して同じ `Json.Ast.Issue` を発生させるが、ノードもバッファーもキーの文字列もアロケートしない。
++       生成されたパーサーは認識しないすべてのキーにこれを使うので、未知のフィールドのコストはそれが占めるバイトだけである。
++   entry #directString   JSON の文字列トークンを一つ消費し、`String` として返す
++       空白を読み飛ばし、`"` を要求する。それ以外のものは `Json.Ast.Issue.ExpectedString` で中断する。
++       現在のバッファーの中で閉じるプレーンな ASCII の文字列はそのままコピーされる。エスケープや非 ASCII のバイトを含むもの、またはブロックの境界をまたぐものは一般の経路でデコードされ、結果は同じである。
++   entry #directBoolean   `true` または `false` を消費する
++       空白を読み飛ばしてからキーワードを読み、バイトがちょうどそのキーワードでなければ `Json.Ast.Issue.ExpectedTrue` または `ExpectedFalse` で中断する。
++   entry #directLong   整数のトークンを一つ `Long` として消費する
++       空白を読み飛ばしてから、バッファーを決してリフィルしない高速な経路で、省略可能なマイナス記号付きの 18 桁までの数字を読む。
++       小数部、指数部、19 桁目、先頭のゼロ（`NumberHasLeadingZero` として拒否しなければならない）、またはウィンドウの終わりに触れる数は一般の数のパーサーに切り替わるので、どちらの経路が動いても値は同じである。
++       `Json.Reader#long` と `Json.Reader#int` はこの呼び出しである。
++   entry #directDouble   数のトークンを一つ `Double` として消費する
++       空白を読み飛ばしてから、有効数字 15 桁までで、仮数と 10 の累乗がどちらも正確である範囲内の指数を持つ数を読むので、高速な経路は一般の経路とビット単位で同一である。それ以外のもの（16 桁目、数字の前の先頭のゼロ、大きな指数、ウィンドウの終わり）は一般の経路を通る。
++       `Json.Reader#double` はこの呼び出しである。
++   entry #directOpenObject   `{` を消費してオブジェクトに入る
++       空白を読み飛ばしてから `{` を要求し（そうでなければ `Json.Ast.Issue.ExpectedObject`）、入れ子のレベルを一つ積む。そのレベルの区切りの状態はキーを進めるメソッドが維持するので、欠けたカンマや重複したカンマは `#parse` が拒否するのとまったく同じに拒否される。
++   entry #directKeyWordFirst   オブジェクトの最初のキーを `Long` にパックしたもの、または番兵
++       オブジェクトの最初のキーを読んでいることを静的に知っている生成されたパーサーのためのものであり、区切りのカンマを期待しない。
++       エスケープのない 1 から 16 個の印字可能な ASCII バイトからなるキーはパックされて返される。最初の 8 バイトが結果に、残りが `#directKeyWordHigh` に入るので、生成されたパーサーはキーを実体化せずにリテラルの定数との比較で振り分けられる。
++       パックされたキーとしてありえない二つの値が番兵として使われる。閉じの `}` を消費した後の `-1`（`Json.Reader.KeyEnd`）と、高速な経路がここで判断できないとき（キーがエスケープされている、16 バイトより長い、空である、ウィンドウの端にある、または不正である）の `-2`（`Json.Reader.KeyOpaque`）である。後者の場合、呼び出し側は一般の、インターン化された名前を使う段階（`Json.Reader.keyNameOf`）を通してそれを解決する。
++   entry #directKeyWordNext   オブジェクトの後続のキーを `Long` にパックしたもの、または番兵
++       最初の後のすべてのキーに対する `#directKeyWordFirst` である。キーの前に `,`（または閉じの `}`）を期待し、キーごとの状態は参照しない。
++       同じ番兵が適用される。
++   entry #directKeyWordHigh   直前にパックされたキーの 9 バイト目から 16 バイト目
++       `#directKeyWordFirst` または `#directKeyWordNext` が走査したばかりのキーの上位ワードであり、8 バイト以下のキーではゼロである。
++       下位ワードの直後、次のキーが走査される前に読むこと。
++   entry #directOpenArray   `[` を消費して配列に入る
++       空白を読み飛ばしてから `[` を要求し（そうでなければ `Json.Ast.Issue.ExpectedArray`）、要素を進めるメソッドのために入れ子のレベルを一つ積む。
++   entry #directElement   開いている配列の次の要素に進むか、配列を閉じる
++       区切りのカンマがあれば消費して次の要素に位置したところで `true` を返し、閉じの `]` を消費した後は `false` を返す。
++       現在のレベルがまだ要素を出したかどうかを追跡するので、要素の間の欠けたカンマや最初の要素の前のカンマは、`#parse` が拒否するのと同じに拒否される。
++   entry #directElementFirst   配列のループの最初の段階：要素または閉じの `]`
++       これが最初の段階であることを静的に知っているループのための `#directElement` である。値または `]` を期待し、カンマは決して期待せず、レベルを開始済みとして印を付ける。
++       生成されたコレクションのパーサーは、これを `#directElementNext` と組にする。
++   entry #directElementNext   配列のループの後の段階：`,` の後の要素、または閉じの `]`
++       最初の要素の後の `#directElement` である。`,` または `]` を期待し、要素ごとの状態は参照しない。
++       `,` の後に `]` が続くと `Json.Ast.Issue.ExpectedSomeValue` で中断する。

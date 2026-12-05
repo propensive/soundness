@@ -1,0 +1,113 @@
+jiku 2 language
+
+@ 0 1 0 0267dd27d515564b07e8948ba7fa7626
++ Um gráfico transforma uma sequência de números numa imagem: barras para categorias, uma linha
+
+@ 0 2 0 0a2d5448fac4ed950f34997959983502
++ descobrem em [tempo de execução] que os dois não combinam: um gráfico circular de três séries,
++ uma linha a passar por rótulos de categoria, um eixo logarítmico sobre um intervalo que inclui
+
+@ 0 1 0 1d2d4da9e031f5f8006b082eb72c4017
++ desenhados, como os seus eixos são escolhidos e qual é a sua aparência, chegam emaranhadas numa
+
+@ 0 1 0 0ef8daa66024b63d03646f663f6113b2
++ terceiro permite que os exemplos imprimam os seus resultados:
+
+@ 0 2 0 0443c2b84a00d221110d1d2b08fdbef6
++ `Categorical`: os seus valores são rótulos distintos, na ordem da sua primeira aparição. Um número,
++ um `Duration`, um `Instant` ou qualquer `Quantity` é `Continuous`: os seus valores têm posições em
+
+@ 0 1 0 1f472afa682513b2121c0c1ce051acc1
++ Um gráfico circular é uma única série:
+
+@ 0 1 0 102840a5b33100c51ee8b692a6b291cb
++ instâncias para as formas que consegue desenhar, e nada mais precisa de mudar.
+
+@ 0 1 0 0dc6efee121f40ec03fe635ef36d9b3a
++ logarítmicas, com margem para fora até passos inteiros ou justas aos dados. A predefinição é linear.
+
+@ 0 1 0 0cab1f829c4fefd102064ace9bafcaf7
++ Uma calibração é indexada pelo tipo dos valores no eixo, então um given com âmbito muda cada
+
+@ 0 1 0 0676f669e23d6f160ebd3e7a98ba9162
++ eixos partilham um tipo:
+
+@ 0 1 0 0a562fac7f715b43172c22623f19a345
++ row  `linearCalibration`  lineares  com margem para fora até graduações inteiras; a predefinição
+
+@ 0 1 0 0d50ec06b68444c716ca56d4e8a92713
++ A `Scale` que um ajuste produz são dados simples: os seus limites, a sua transformação e as suas
+
+@ 0 2 0 036789dc647b6b9c1a4910af6e553e7e
++ todas as espécies partilham: a tela, a família tipográfica, a legenda e como o texto é
++ composto. `Chart.Cartesian` acrescenta eixos, graduações, grelha, títulos, marcadores e barras
+
+@ 0 1 0 1cfc6a1fa9144a94039a7ff7d9fa9b1a
++ `Chart.Standard` implementa todos eles. É uma case class, então os seus parâmetros são argumentos
+
+@ 0 1 0 1678923b7760a86f1402de5489a2133f
++ row  `tick`, `gridLine`  uma graduação e a sua linha de grelha  `Chart.Cartesian`
+
+@ 0 1 0 0d88f3926519ddfd01ae9d6d3fac425c
++ row  `marker`, `errorBar`  um ponto e o seu intervalo  `Chart.Cartesian`
+
+@ 0 2 0 0361ef556bed362c073ad442574941ac
++ row  `wedge`, `wedgeLabel`  uma fatia e a sua percentagem  `Pie.Style`
++ row  `shade`, `sector`, `remainder`  a cor de um setor e as suas duas partes  `Doughnut.Style`
+
+@ 0 1 0 1d96de4a0a27821419e109774ac90913
++ que os gira sobrescreve-o junto com `tickLabel`.
+
+@ 0 2 0 002c491437d320fe1fae9fb7fbc89ebc
++ portanto, só pode ser composto numa família tipográfica para a qual o seu SVG levará um
++ `@font-face`, ou numa família genérica, que é a predefinição. Uma provisão é declarada uma única
+
+@ 0 2 0 154cb8af0d2e89b605b7075170c97900
++ ajustam exatamente aos seus rótulos. Para uma fonte sem um ficheiro à mão, supõe-se uma largura
++ média para cada carácter. Qualquer dos dois pode ser substituído importando uma métrica:
+
+@ 0 1 0 1e7a5e953350c5110fabbe40d8f90602
++ Um eixo sobre uma [grandeza](quantities.md) recebe como título o que ela mede e a sua unidade,
+
+@ 0 1 0 146d23f2bdd53d5013f6430d5c09b1c5
++ Um eixo de `Duration` recebe o título `time`, e as suas graduações levam as suas próprias unidades,
+
+@ 0 1 0 1cae960b503df22b1801e9f5ed146abb
++ é omitido. A nota ao lado de um ponto `Noted` e a percentagem na fatia de um gráfico circular movem-se.
+
+@ 0 1 0 179e2888ed6a5d8c1d85491354399554
++ volta ao ponto, quando todos os lados estão ocupados. A percentagem de uma fatia fica na sua
+
+@ 0 1 0 19525f993e7f5faf14123b7062994bf8
++ O `Arranger` no âmbito decide a disposição. A predefinição posiciona os rótulos um de cada vez. Para um
+
+@ 0 1 0 143f7077a8c23f4c1ef25e8be66b8919
++ Cada parte do desenho é um grupo com um identificador estável, e é isso que torna o gráfico
+
+@ 0 1 0 15c436edaa6a3a3d197447b027ac860a
++ row  `backdrop`  a tela, na cor de fundo da paleta  cada gráfico
+
+@ 0 1 0 12f75549af700ee602aec24fec6ff29d
++ row  `abscissa`, `ordinate`  cada eixo, as suas graduações e o seu título  gráficos cartesianos
+
+@ 0 1 0 018afd7aeab4ef231e4173233deefb78
++ row  `wedges`  cada fatia e o seu rótulo  `Pie`
+
+@ 0 1 0 14d1dc8161da391000cda0ae5cd412d5
++ Medições cruas são `Samples`. Um `Histogram` corta o seu intervalo em classes iguais, pela regra
+
+@ 0 1 0 00f6accc2437eddb0e5926cfe72f174c
++ resume cada conjunto de amostras como uma caixa entre os seus quartis, com bigodes até aos seus
+
+@ 0 1 0 0a1c97406e815fa70dd6246e54540ce4
++ O tamanho de um nó e o seu progresso, de `0.0` a `1.0`, vêm de duas classes de tipos sobre o tipo
+
+@ 0 2 0 050caed6a02421600234b2a2bd54f760
++ completo, com o restante num tom atenuado da cor do setor. Essa cor é a primeira cor da
++ paleta, sombreada conforme a posição do setor: o seu matiz gira trinta graus da esquerda para a
+
+@ 0 1 0 0a9ed2deb132f406195fa8ef4adce109
++ Um nó leva o seu progresso, então uma rosca é revisada como qualquer gráfico, com novos dados. O
+
+@ 0 1 0 071a2d5e951e470305ac8f810d82b3c8
++ a partir da sua posição, e `sector` e `remainder` para as suas duas partes. A divisão em camadas é

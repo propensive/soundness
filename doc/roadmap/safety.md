@@ -283,7 +283,7 @@ single largest root cause in the residue. A codec summoned for `Json#as` capture
 tactic, and `as` takes the same tactic as a using-parameter: two uses of one *exclusive*
 capability in one call, which separation checking rejects (`rep/sepcheck-probes/p15`). Every
 `unsafeAssumeSeparate(json.as[…])` is that error, and the derivation anchors in the JSON-RPC
-bindings abandoned the honest tactic-parameterised form for the same reason inside the
+bindings abandoned the honest tactic-parameterized form for the same reason inside the
 derivation.
 
 A tactic is shared by nature — many codecs legitimately alias one — and raising an error is a
@@ -324,7 +324,7 @@ in a handful of shapes: the tmux completion drivers (`Bash.tmux()(Tmux.completio
 this is real residue, and it is the most mechanical batch: one loan-shaped helper per harness
 (the coaxial seam — a start/stop trait and a `transparent inline` loan — proven in syndesis), a
 `Task#await` that does not alias the `Monitor` with the handle, after a probe per shape
-characterises what the checker objects to.
+characterizes what the checker objects to.
 
 Done when: `git grep -c unsafeAssumeSeparate -- 'lib/*/src/test'` is 0.
 
@@ -337,10 +337,10 @@ Baseline: 61 hatches tagged `[by-name-capture]` (measured 2026-10-21; ~46 pure-t
 A by-name parameter (`inner: => (X is Codec)^`) is not a stable reference, so a given whose
 instance retains it cannot declare `^{inner}` and is sealed to a pure `() -> …` thunk instead —
 the Phase-6 form, truthfully commented but a seal all the same. The shape is load-bearing:
-given resolution synthesises the thunk, and recursive derivation depends on its deferral, so no
+given resolution synthesizes the thunk, and recursive derivation depends on its deferral, so no
 source-side form preserves both. This is a compiler gap ("upstream candidate #5" in
 `rep/DECISIONS.md`): a by-name parameter should be nameable as the capture set of its
-synthesised thunk. A self-contained `rep/byname-capture` case first; the fork change second;
+synthesized thunk. A self-contained `rep/byname-capture` case first; the fork change second;
 an upstream report with the case.
 
 Done when: `rep/byname-capture` compiles under the pinned release and no `[by-name-capture]` tag remains.
@@ -377,5 +377,5 @@ test may and may not do — exist only as entries in `rep/DECISIONS.md`, a 2400-
 belong in `doc/standards/capabilities.md`, with the tag vocabulary `safety-2` relies on and the
 one sanctioned hatch form for each tag, and a pointer from `doc/philosophy/capture-checking.md`.
 
-Done when: `doc/standards/capabilities.md` exists, defines every tag the census recognises, and
+Done when: `doc/standards/capabilities.md` exists, defines every tag the census recognizes, and
 `rep/DECISIONS.md`'s recipe sections link to it rather than restating.

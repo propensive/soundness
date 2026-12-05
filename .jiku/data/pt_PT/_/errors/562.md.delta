@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1f8526f99771d6991145f9eba4d24064
++ **Este código já não é lançado.** Uma *expressão* XPath malformada agora é um
+
+@ 0 1 0 0df78c630ec80e341d7c2f569093bf2c
++ já fazia, e os seus antigos casos de `Reason` agora são `XPath.Issue`s. A
+
+@ 0 1 0 05b2802ed2721c020ce61410899b374b
++ ainda posiciona o seu cursor com exatidão.

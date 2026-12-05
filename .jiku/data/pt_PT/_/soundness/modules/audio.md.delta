@@ -1,0 +1,78 @@
+jiku 2 language
+
+@ 0 1 0 1d0e21c0fba548d80469a565b1e0bd95
++ reproduzido pelas suas saídas. Ler um ficheiro [WAV](https://en.wikipedia.org/wiki/WAV),
+
+@ 0 2 0 1fb517e341bba0bb14b5e333a46b8ddf
++ [PCM](https://en.wikipedia.org/wiki/Pulse-code_modulation) que conhece a sua taxa de amostragem,
++ o seu número de canais, a sua profundidade de bits e cada amostra que contém.
+
+@ 0 1 0 0ed522d3799a667700edd27d60164e63
++ converter entre eles, ou entre um valor de áudio e os seus bytes codificados, é um único método. A
+
+@ 0 2 0 18cac7774cf2830716cb04919f34c746
++ O áudio não comprimido é simples por baixo: uma grelha de números, um para cada amostra de cada
++ canal, reproduzida a uma taxa fixa. Os formatos de ficheiro diferem principalmente nos seus
+
+@ 0 1 0 185356a8f80e737605cc5ac9df2f9876
++ imprimam os seus resultados. O `Decimalizer` fixa com quantos algarismos significativos uma
+
+@ 0 1 0 1f3f64d82d6c18170aea328616f532b0
++ column  Tipo de média
+
+@ 0 1 0 132d848413e00e67098d728d5a10959b
++ Estes bytes são um ficheiro WAV completo, com um canal, amostras de 16 bits com sinal a 8 kHz e
+
+@ 0 1 0 0c842eb3ce49f8af18f628f84d18b144
++ O valor conhece a sua forma:
+
+@ 0 1 0 127aedaba4e5b13613b71892ae7e33cf
++ recorre à estratégia de erros no âmbito e lança um `Audio.Error` que nomeia o formato esperado:
+
+@ 0 3 0 0dc02f297ebcbbd81848ef60c92f958a
++ modo que cada valor `Audio` tem a mesma forma interna simples, qualquer que seja a forma como foi
++ armazenado. Um ficheiro em disco é lido da mesma maneira por meio do seu handle, pela duração de um
++ âmbito, como qualquer [ficheiro](filesystem.md):
+
+@ 0 2 0 1dea398e0dcc13dd11fff24960eae8fd
++ direção. Escrever um ficheiro, portanto, é ler o seu áudio como `Data` e enviar isso ao destino. Ou
++ o próprio valor de áudio é entregue ao handle, já que um `Audio` é transmitido como os seus bytes
+
+@ 0 1 0 10c5e3e35e64392918f55d60f6bb3042
++ Um layout de canais pode ser registado no tipo ao lado do formato, escrito com `across`:
+
+@ 0 1 0 06f3ae1e2577966d02e66e544c2328ea
++ row  `Surround[n]`  `n`, numa configuração surround
+
+@ 0 1 0 04350346f99bda1e1a385aac02e937e5
++ O layout é uma [classe de tipos], então o seu número de canais é conhecido estaticamente:
+
+@ 0 1 0 0438fba5d0f955c015afb482f778afb9
++ O restante desta página precisa de dispositivos de áudio, então os seus exemplos são compilados, mas
+
+@ 0 1 0 05a944670a8f37de00366f534820b911
++ precisa de ter recebido permissão para usar o microfone, ou nenhum feed fica disponível.
+
+@ 0 2 0 0d1a6d481616c51e05194f2a746df265
++ de áudio devolve um `Playback`, que executa em segundo plano. `await` bloqueia até que ele
++ termine, e `stop` encerra-o antes:
+
+@ 0 1 0 190af2c8296beede1ac8873b075cedf3
++ Reproduzir num outlet indisponível, ou que não aceita a configuração do áudio, lança um
+
+@ 0 1 0 0cda08d0ac1901de1229d1b73a15890b
++ ### Linhas com âmbito
+
+@ 0 2 0 00923080d91d9f13092e71d87f85578b
++ *aberta* em vez disso, como [acontece com um ficheiro](filesystem.md). A linha dura exatamente
++ tanto quanto o âmbito. O layout e a configuração são dados como a forma e as suas flags, que são
+
+@ 0 1 0 1c432a7412259993115982235d9a8110
++ row  Linha com âmbito  `open[Pcm](Read, …)`  `open[Pcm](Write, …)`
+
+@ 0 1 0 0709f63b57aca6ff04b1bf0d6c9a0b0c
++ - [Sistema de ficheiros](filesystem.md) descreve os handles pelos quais os ficheiros de áudio são
+
+@ 0 2 0 1b2b6b9e2031404b153523d05552fb6b
++ - [Tipos de média](media-types.md) nomeia os formatos.
++ - [Imagens](images.md) carregam o seu formato no tipo da mesma maneira.

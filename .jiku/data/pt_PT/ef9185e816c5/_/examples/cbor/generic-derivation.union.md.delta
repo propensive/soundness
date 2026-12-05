@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 011dae0b678ac90e103a26dca20fb901
++ único given diz qual chave guarda o nome, e o codec derivado para a enumeração escreve-a e lê-a.
+
+@ 0 1 0 06fc644b1d50e2c5096bb20ada26b75e
++ [Codificação e descodificação](../../soundness/modules/cbor.md#encoding-and-decoding) traz o

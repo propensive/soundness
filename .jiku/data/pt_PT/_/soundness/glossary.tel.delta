@@ -1,0 +1,255 @@
+jiku 2 language
+
+@ 0 2 0 01278348d72bff66091f480aca00160d
++       Descreve uma [estratégia], como `validate`, que regista cada erro e deixa o trabalho
++       continuar, e depois reúne todos os erros registados num só, em vez de parar no primeiro.
+
+@ 0 1 0 04cdc20a06370de704ca1b3bfb5dc8dd
++       Embrulhar um valor primitivo, como um `Int` ou um `Double`, num objeto no heap, para que
+
+@ 0 1 0 1115fea73f3fe46f19f631ce26b9c589
++       Um marcador no tipo de um valor que regista de onde o valor veio, ou um facto sobre ele,
+
+@ 0 3 0 0fdd07cef88cdee70eb26405c37980ed
++       Um valor que precisa de estar no âmbito para que uma operação seja permitida, como `Online`
++       para um pedido de rede. Um método que precisa de uma capability diz isso na sua
++       assinatura, de modo que o que um método pode fazer fica visível no seu tipo.
+
+@ 0 1 0 1d7d07655cc73492159a33e6123be87c
++       âmbito não possa escapar dele, por exemplo sendo armazenada ou devolvida.
+
+@ 0 2 0 0f70b7b7f9d1d01d0dcfcb513053cdcb
++       determinado tipo de média, como `Json` para `application/json`; ou uma thread que executa,
++       uma após a outra, as tarefas entregues a ela, como num pool.
+
+@ 0 1 0 0577a7eb1cff056c16296c52475183ea
++       que está no âmbito.
+
+@ 0 2 0 0aebe47beb279d4f05a50bc8084c4275
++       Um dos pedaços em que um stream entrega os seus dados, como um bloco de bytes. O código que lê
++       um stream precisa de prever que uma fronteira, como o fim de uma linha, caia entre dois
+
+@ 0 1 0 00be2442c84e0eec0605ea81b2426065
++       de uma chave nomeia a sua cifra, de modo que uma chave não pode ser usada com outra.
+
+@ 0 1 0 0b70b63969adbd211ab1f3f7f3b2880c
++       no âmbito.
+
+@ 0 1 0 07698e2bc0d600270e656b930c1c1baa
++       Enquanto o programa está a ser compilado. Uma verificação feita em tempo de compilação
+
+@ 0 1 0 1b97fdad69628b28065784f64ce450e9
++       Um valor que o compilador encontra no âmbito e passa a um método sem que ele seja escrito
+
+@ 0 1 0 104b949f75526fac16c8904e43bff1df
++   term  modo canónico
+
+@ 0 2 0 16980826514b2c8b089362aae1430535
++       O modo comum de um terminal, em que a entrada é entregue uma linha de cada vez, com eco e com a
++       edição de linha, como o Backspace, tratada pelo driver do terminal. O seu oposto, o modo raw,
+
+@ 0 2 0 1659e0b01958aeca1e24716e7be3cc82
++       concorrência, um `daemon` é uma tarefa que é iniciada e deixada em execução até que o seu
++       âmbito termine.
+
+@ 0 1 0 0b624143236eb91d1bc8a6f5af20804b
++       enumeração a partir das instâncias dos seus campos ou casos, em vez de escrevê-la à mão.
+
+@ 0 1 0 038c43c72ee287560f0a87dba101eb30
++       quaisquer dados ou de qualquer valor. O seu tipo nomeia o algoritmo, e entradas iguais sempre
+
+@ 0 1 0 151e93c58a69ce640d017668608c9e97
++       sem embrulhar os resultados numa mónada como `Either`, `Try` ou `Future`.
+
+@ 0 1 0 124001dc4ceff710181545c7bd7c7b94
++       O endereço em que um serviço é alcançado, e ao qual um cliente se liga, como um host e
+
+@ 0 1 0 09b66cc7b20f74631e4380b8510a49ca
++       compilador, cada um com um ordinal que dá a sua posição na declaração.
+
+@ 0 2 0 0253e44f33ad4ca8129eb138d683d0c4
++       Um estilo de uma [família tipográfica], uma `Face`, escolhido pelo seu peso, pela sua inclinação
++       e pelos seus recursos, como a Inter em negrito itálico.
+
+@ 0 2 0 090c0115c9bd1322089884ca863e6807
++       A posição dentro de uma estrutura na qual o código está a trabalhar no momento, como um
++       ponteiro JSON, mantida por `track` à medida que uma travessia desce. Um erro registado sob
+
+@ 0 2 0 10affb536249abe11b54e397902f3cbd
++       depois congelada, como um filtro de Bloom ou uma `Topology`, pode ser partilhada e
++       consultada, mas já não alterada.
+
+@ 0 1 0 0be3f7945f4510fa1c74263b9ad0b53f
++       código que a tenha no âmbito.
+
+@ 0 1 0 0c65c8f0eb76676c02d7f97f800ddd92
++       carácter, como uma letra com acentos combinantes, ou um emoji construído a partir de
+
+@ 0 3 0 0f23e3702345051a1dfce9066015d265
++       Um valor que dá acesso a um recurso aberto, como um ficheiro, um canvas ou um repositório,
++       durante um âmbito. O seu tipo diz para quais operações ele foi aberto, e o recurso é fechado
++       quando o âmbito termina.
+
+@ 0 1 0 13d608f3ad1093d103772f8a546aee48
++       Uma função fornecida para ser executada quando algo chega ou acontece, como um pedido
+
+@ 0 1 0 08681840706ab0500874db0921ed777e
++       para um pedido, qual resposta é devolvida.
+
+@ 0 1 0 0ea0f60ae7b329b01bc4fd2bfefad90d
++       que executa um teste e regista o que ele captura, ou um harness de benchmark.
+
+@ 0 1 0 00ef13ecd66b836c1544ff6f4d819325
++       devolve um novo valor e deixa o original como estava.
+
+@ 0 1 0 18d8a4a4a13f030e0b79377bd14edfed
++       Um prefixo num literal de string, como `t"…"`, `url"…"` ou `media"…"`, que verifica o
+
+@ 0 2 0 0929e72176e9182209ac051b0d3cc888
++       Uma tecla, ou combinação de teclas, pressionada num terminal, que é recebida como um
++       valor `Keypress`, como um carácter, o Enter ou uma tecla de seta.
+
+@ 0 2 0 1bc38a9431761e1e172ca28729286e5a
++       Um trecho de texto colocado ao lado da coisa que ele nomeia, como um ponto num gráfico ou
++       uma cidade num mapa; de modo mais geral, o nome curto pelo qual um valor é mostrado, como
+
+@ 0 2 0 1a6ec297fde80f270126657eb3b5d591
++       ou um gráfico posiciona as suas partes, ou como os bits de um pixel são distribuídos entre
++       os seus canais.
+
+@ 0 1 0 086a0da33da4098b1fb6566accfa099c
++       Descreve uma política de descodificação que lê um valor opcional ausente ou malformado como
+
+@ 0 1 0 0d7abeb1fee46042083861f3c5d9cb21
++       contentor, uma constante para uma expressão citada de uma macro, ou um facto sobre um valor
+
+@ 0 1 0 0862ea432c17917106f23b8a66771397
++       Um valor ou uma tarefa que espera por eventos ou ligações e age sobre cada um à medida que
+
+@ 0 1 0 1da7dc77efb5e8d910ba8711fe1b0909
++       solicitado, ou um servidor à espera de ligações num socket.
+
+@ 0 3 0 0bc5865f437a4b491e3f4704c5634652
++       O [valor contextual] que recebe os eventos tipados que um método regista em log, e os
++       escreve em algum lugar, como um terminal, um ficheiro ou o log do sistema. Sem nenhum logger
++       no âmbito, o logging é silencioso e não custa nada.
+
+@ 0 1 0 1984a234abf3aae50b3b28621729a711
++   term  tipo de média
+
+@ 0 1 0 07ccb53f4432b99d19aff5b1a552e829
++       acompanha num cabeçalho HTTP ou num e-mail, para que o destinatário saiba como lê-los.
+
+@ 0 1 0 019b65e41e2489cb04dcbe0ef7bc0993
++       vez, e uma operação de uso único, como `gzip` em `Data`, processa um valor inteiro numa
+
+@ 0 2 0 13517ed6f9a4e2391d5eaca38dfd472d
++       espaços que completam um texto até à largura de uma coluna, ou os bytes que uma cifra de
++       bloco acrescenta para completar o seu último bloco.
+
+@ 0 1 0 1397c7ea13bd4a290a7db99f7adb8630
++       aninhados numa árvore, que é resolvida em função do tamanho do terminal.
+
+@ 0 1 0 1048b7fd629eda631c051ccc6ef7f87d
++       desestacione, como faz um escritor quando o seu leitor fica para trás.
+
+@ 0 1 0 0678e881f25d6758175d47063948db02
++       Testar um valor, numa expressão `match` ou num padrão em outro lugar, contra a forma de
+
+@ 0 1 0 1065d196bc8fbf1a04610762eefb6c9e
++       Os dados que uma mensagem ou pedido carrega, em contraste com o envelope em torno
+
+@ 0 1 0 17eb307169110c2613507dfee3252666
++       Um [valor contextual] que precisa de ser importado antes que um algoritmo fraco ou obsoleto,
+
+@ 0 1 0 0de3a1677ae5fcd71e41e168972716ea
++       execução quando o corpo da sua tarefa pai termina: se ela é cancelada, aguardada ou tratada
+
+@ 0 1 0 0436fc94209055c817c931b11a3d26f5
++       Uma instância [given] de `Typesettable` para uma [família tipográfica] num meio, que diz
+
+@ 0 1 0 14bd8a9f0725bc590701aeb5ee7011ec
++       tipográfica só existe onde a sua provisão está no âmbito.
+
+@ 0 1 0 1a031e6ac9b591ca190c17ca560ec0b1
++       O tipo infixo num tipo de retorno, como em `Text raises ParseError`, que declara que um
+
+@ 0 1 0 07bcb4c8039d8b7610e36d2b590a0057
++   term recetor
+
+@ 0 1 0 16e201332ddb3de50bcb6ba462400bb6
++       O valor sobre o qual um método é chamado, como `x` em `x.f(y)`; também, num protocolo, a
+
+@ 0 1 0 159bb32401e86f210eba713754ca01f8
++       executa os testes de uma suíte, ou o lançador que é executado como cliente de um daemon.
+
+@ 0 2 0 15a34ae81753932f1d4c5b568665840c
++       Descreve um ficheiro ou diretório que é criado para durar um âmbito e removido quando o
++       âmbito termina, quer ele tenha sucesso, quer falhe, como um índice descartável ou uma
+
+@ 0 1 0 00c7a0089c7e3077186b1360e107d646
++       O valor que está a ser examinado por uma expressão `match` ou por um extrator, contra o
+
+@ 0 2 0 19b0b6e827bc7886001b225305857df9
++       Um âmbito que abre um recurso, como uma ligação, empresta-o ao código dentro do âmbito e
++       fecha-o quando o âmbito termina.
+
+@ 0 1 0 1e2cbc39ec53807d097a968fadd0b6ae
++       [imutável], devolve um novo valor com essa parte substituída. Pareado com um [getter],
+
+@ 0 1 0 0b68f7ab1f4e63be000487f7af8bd07e
++       parâmetro de tipo singleton precisa de receber um valor que o compilador consiga identificar,
+
+@ 0 2 0 1b93563f8cceae1607a7552388769da9
++       Um destino no qual um stream de dados é escrito, como um ficheiro, um socket ou a entrada de
++       um processo; a contraparte de uma origem. Um sink de log é onde um logger escreve os seus
+
+@ 0 2 0 144d26eb474d3fbf08ccb4beb841c00f
++       Uma entrada de um [stack trace]: um método que estava em execução, com a sua classe, e o
++       ficheiro e a linha que ele havia alcançado.
+
+@ 0 2 0 09fd5d1e0a7e99c4068b52d2ece0a122
++       A lista das chamadas de método que estavam em andamento num dado momento, da mais interna
++       para a mais externa, tal como registada quando uma exceção ou um erro é criado. Cada
+
+@ 0 3 0 080c2445f5e560631b436250339f6898
++       Executar um programa em estágios, em que o código citado como `'{…}` num estágio é
++       compilado e executado num estágio posterior. O Soundness generaliza isso, de modo que o
++       código citado pode ser executado em outro ambiente, como uma JVM nova, e devolver o seu
+
+@ 0 1 0 0640ab24f90c04d612115e1f3e039028
++       construído sobre threads pode ser ligado.
+
+@ 0 2 0 07f3db6971795a990aee03fddd051865
++       Uma escolha, no âmbito, do que acontece quando uma operação falha: `throwUnsafely` lança
++       uma exceção, `safely` dá `Unset`, `capture` devolve o erro. Uma estratégia fornece a
+
+@ 0 1 0 026653c0b49c140316b9e47352208dc6
++       Pedir ao compilador o [valor contextual] de um tipo que está no âmbito, escrevendo
+
+@ 0 1 0 094f79c5ddc61f26047be843d6835360
++       caso, como um sealed trait ou uma enumeração, ou um objeto JSON com um campo que nomeia o seu
+
+@ 0 2 0 00378f4ee92a1f59029341785d452ec5
++       Quebrar um texto em linhas que cabem numa dada largura, em espaços ou em pontos de
++       hifenização permitidos, como quando um texto é composto num terminal ou numa tabela.
+
+@ 0 1 0 1aa9d15255badb2011fe269215799d1d
++       Uma marca curta no eixo de um gráfico num valor regular, normalmente com um rótulo que dá
+
+@ 0 1 0 064a89e1faf8654800c555924f3ed932
++       O tipo de um instante nomeia a sua linha do tempo, como em `Instant over Unix`.
+
+@ 0 1 0 12adf564c6805daa0e449a5dd03b39ee
++       Dados que vêm depois do conteúdo principal de uma mensagem ou de um ficheiro, e não antes
+
+@ 0 1 0 1b97fa1ad6cf1fcc0000e97fa961c0ca
++       de um arquivo ZIP ou de um ficheiro PDF.
+
+@ 0 1 0 00cef28c4839864608f76499e1b4caa3
++       qualquer peso, inclinação ou ficheiro. Uma [face] escolhe um estilo dela.
+
+@ 0 3 0 1e5c5f237b3ef391015039f66c82aba1
++       A forma que um valor assume quando é enviado entre programas, num protocolo ou num
++       formato serializado, em contraste com a sua forma em Scala: o nome sob o qual um campo é
++       enviado, o código como o qual um erro é enviado, ou os bytes da sua codificação.

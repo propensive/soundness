@@ -1,0 +1,78 @@
+jiku 2 language
+
+@ 0 2 0 0ef3a3efb7abe04f02168321a78cf7a6
++ O JSON paga pela sua legibilidade em bytes e em tempo de parsing. Onde nenhuma pessoa lê os
++ dados, como num protocolo de dispositivo, uma entrada de cache ou uma fila de mensagens, esse
+
+@ 0 1 0 1247bf751931ebaf10eef37f4350dcc1
++ strings de bytes, numa forma binária compacta.
+
+@ 0 1 0 108ddef476a7aae4171d86c9e957b41a
++ desajeitadas que as dos seus equivalentes textuais. Aqui o CBOR recebe o tratamento completo de
+
+@ 0 1 0 0fd2174cd109d5520fbcd826f7992e76
++ importação permite que imprimam os seus resultados:
+
+@ 0 1 0 0f857108cbd1b2371751a407360438eb
++ ### Codificação e descodificação
+
+@ 0 1 0 13b052343fb8aa0a1070e61b6da0ba41
++ `in[Cbor]` codifica um valor como um valor `Cbor`, e `as` descodifica um para um tipo:
+
+@ 0 2 0 13e5e93ba07b16da058ab7682cdfd731
++ Um valor `Cbor` é uma árvore. `Cbor.unseal` expõe-a como um `Cbor.Ast`, que é serializado em
++ os seus bytes:
+
+@ 0 1 0 187df547143ade731d306df19223a26b
++ Os bytes são lidos de volta diretamente para um tipo num único passo, com
+
+@ 0 2 0 06b1578ee48f3f88169a02abac807536
++ Os dois passos da escrita combinam-se da mesma maneira. `in[Data over Cbor]` codifica um valor
++ diretamente nos seus bytes, e é o espelho de `read[Person in Cbor]`:
+
+@ 0 1 0 1398e11c0c4311fc06f7f43b8d600959
++ Um campo `Optional` é omitido do mapa quando não tem valor, e um campo com valor predefinido assume
+
+@ 0 1 0 02931224c25d4c8314518f0845d234f3
++ [Descodificação](decoding.md#policies-for-optional-fields) descreve. Cada uma é variada
+
+@ 0 2 0 08c4052b7b2ecb450cc50bc38aa44f59
++ row  um `null` do CBOR  `Unset`  `strictCborNulls` o entregue ao descodificador interno
++ row  presente, mas rejeitado pelo descodificador interno  um erro  `lenientCborFaults` o leia como `Unset`
+
+@ 0 1 0 13dba5ef3015506901c94b4ca28ba738
++ Aqui um texto é colocado onde deveria haver um número, e a política tolerante lê-o como `Unset`:
+
+@ 0 2 0 0d8ee8703cbf6a3f1596eb2f1b308580
++ A importação concede a permissão `Cbor is Dynamical` ao restante do seu âmbito.
++ `dynamically[Cbor]:` concede-a a um único bloco, como
+
+@ 0 2 0 03a9d012dcb155cc058d087af45bca3e
++ de um dump hexadecimal, mas uma que pode de facto ser lida, e `show` produ-la. Uma string de bytes
++ é escrita como `h'…'`, e arrays e mapas como os seus equivalentes ao estilo do JSON:
+
+@ 0 2 0 0069132057cac6510f53df25bca63f4a
++ As tags do CBOR anotam um valor com o seu significado. A tag 1 é um tempo desde a época, a tag 2
++ é um inteiro grande, e o registo chega a centenas. Um valor com tag mantém tanto a sua tag quanto
+
+@ 0 1 0 1be0baa49642401705eaaa93c72ffbf3
++ reservado indica tanto o seu offset quanto o seu valor.
+
+@ 0 1 0 1c4b9b8bdd5ec9451f380d9aa1c64912
++ exatamente como um que chega inteiro. A memória retida é limitada pelo único item a ser lido, e
+
+@ 0 3 0 0ab63bbe7c8846131f82df4513d322d7
++ Os bytes são exatamente os que a codificação derivada escreve. `Cbor.Printable.emit` escreve-os
++ um bloco de cada vez, entregando cada bloco a uma função à medida que ele se enche, então um valor
++ pode ser enviado sem que a sua codificação inteira seja jamais retida.
+
+@ 0 3 0 16842b70d1126f7f17fcb6794958793c
++ Um registo pode gerar as duas instâncias de uma vez, no seu objeto companheiro, com
++ `derives Cbor.Direct`. Uma única importação então seleciona o caminho para todos os registos
++ no âmbito. Um tipo que não é um registo é uma case class genérica ou uma hierarquia selada:
+
+@ 0 1 0 16b88b04f37f2f41124d4d5814a64c88
++ column  Para um registo
+
+@ 0 1 0 020673f1c6cb2ee10fadbaa3481dec3f
++ Um valor `Cbor` é um corpo de pedido ou um corpo de resposta, com o tipo de média

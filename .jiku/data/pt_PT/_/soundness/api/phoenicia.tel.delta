@@ -1,0 +1,617 @@
+jiku 2 language
+
+@ 0 1 0 14c888a7161267d8063d950e6f6ca2b5
++     _Phoenicia_ lê ficheiros de fonte e tipa a forma como um documento nomeia e usa uma fonte.
+
+@ 0 2 0 1cdea3eec2c6b50a10d3a764bb736f34
++     A camada inferior é o **ficheiro de fonte**. Um `Sfnt` é o contentor de tabelas que TrueType e
++     OpenType partilham, lido de qualquer origem de bytes; um `Truetype` é um cujos contornos
+
+@ 0 1 0 0b198f8eff48984708889c20107bd7c5
++     demanda, cada uma como um valor: `cmap` mapeia um carácter para o seu `Glyph`, `hmtx` dá a
+
+@ 0 1 0 065e891fb64f3d0f107b70f7570d442d
++     A camada superior é o **pedido tipográfico**. Uma `Typeface` é uma família pelo seu nome,
+
+@ 0 2 0 0ac75ae8d90d09460873cd071303d48b
++     compor, como uma `Coverage`. Uma `Font` pareia uma face com a provisão no âmbito para a sua
++     família tipográfica num meio, e é a única forma em que um renderizador aceita uma fonte;
+
+@ 0 2 0 0c3c2a12b3f9a25810ebd998bbe13640
++     O pedido é verificado duas vezes. Sempre em tempo de execução, quando a fonte é criada:
++     um peso que falta à provisão, um itálico que ela não tem, um recurso que as suas tabelas não
+
+@ 0 1 0 177aa43c7a35fd8d028821d12963afe4
++     família tipográfica e o problema. E, quando a provisão foi feita a partir de um ficheiro do
+
+@ 0 2 0 0c04a09a1f79092d04fad927f98056fb
++     da provisão) e o pedido da face está registado no seu tipo (`inter.bold.italic` tem
++     `Weights = 700` e `Slanting = "italic"`), o compilador lê o ficheiro e recusa o pareamento
+
+@ 0 1 0 0518ff35a8d5ea841d314e564313ef7e
++     coisa `Streamable by Data`. Os meios e as suas provisões ficam com os renderizadores: o `Web`
+
+@ 0 1 0 0d1005b171cfc1be1d5efa04f3cc5bb4
++ entry .Sfnt   um ficheiro de fonte como valor: o contentor de tabelas sfnt que TrueType e OpenType partilham
+
+@ 0 2 0 1714087eba76a66201a9646d42acc3c7
++       Um `Sfnt` é um ficheiro de fonte, mantido como o seu `#data` e lido sob demanda, tabela por
++       tabela. O nome é o do próprio formato: um _sfnt_ é o contentor — um cabeçalho, um diretório
+
+@ 0 1 0 1583896a664142430e5c1571e4f5654a
++       como armazenam os contornos. Tudo o que os dois partilham é definido aqui: o mapa de
+
+@ 0 1 0 042eeed9d2f0a1100f9dd7ce64f688fd
++       devolvem um `Opentype` se o diretório tem uma tabela `CFF `, e um `Truetype` caso contrário,
+
+@ 0 1 0 06b9219cbf15ac91044e846d45b6fc77
++       `Truetype`. Cada tabela é analisada na primeira vez que é pedida, de modo que um ficheiro
+
+@ 0 2 0 1ad9817eb2c6e834081d52d7198d55bf
++       resolve um carácter pelo mapa de caracteres preferido, `#advanceWidth` e
++       `#leftSideBearing` dão as métricas de um carácter em unidades de design, e `#width` mede
+
+@ 0 2 0 1836545dcd253e960611ce0af90944ab
++       `Sfnt.assemble` é o inverso: serializa um conjunto de tabelas como um ficheiro de fonte, que
++       é como `Truetype#subset` escreve o seu resultado.
+
+@ 0 1 0 064d90f68e993f84180f5bfea1fa4c0f
++       tabelas em busca de uma tabela `CFF ` — contornos PostScript — e devolvem um `Opentype` se
+
+@ 0 1 0 1273d1bf6fe1dc7c1b32a6a6c5ce588e
++   entry .PlatformId   a plataforma de um registo `cmap` ou `name`: Unicode, Macintosh, Windows ou personalizada
+
+@ 0 1 0 0aed0c122c8885a70dbdf4ae22663a94
++       e `NameTable.Record`, classificando os registos Windows e Unicode acima dos Macintosh; a
+
+@ 0 1 0 17ee834f6e32aced016d3607ec30ff4e
++   entry .EncodingId   os identificadores de codificação Unicode de um registo `cmap`
+
+@ 0 1 0 0ecda840148c4de804675ff52c21e36c
++   entry .NameId   os identificadores das strings da tabela de nomes; o ordinal de cada caso é o seu name id
+
+@ 0 1 0 0dda12337467e150159c6bf8e9159719
++       `NameTable#apply` recebe um e dá o melhor registo para ele.
+
+@ 0 1 0 104b17188f48e94110806bbd51d81677
++         A tag de quatro caracteres de uma tabela identifica-a no diretório. As tags são divididas
+
+@ 0 1 0 144c8238266d91d806de66d073821a8c
++       entry #text   a tag tal como é escrita no ficheiro: `cmap`, `OS/2`, `CFF `, `cvt `
+
+@ 0 2 0 15dcb395d030777401491ee602a56f5c
++           e `Vmtx`. O objeto companheiro extrai um caso a partir do seu texto
++           (`Sfnt.Table.Ttf(t"cmap")`), com `cvt ` escrito com o seu espaço final.
+
+@ 0 2 0 03351a5393d9a69c1a082c2c22859e97
++           `Stat`, `Svg`, `Vdmx`, `Vorg` e `Vvar`. O objeto companheiro extrai um caso a partir do
++           seu texto (`Sfnt.Table.Otf(t"OS/2")`), com `OS/2` e `CFF ` escritos como o ficheiro os
+
+@ 0 1 0 04bd1c69ecd62fb5115771684934b643
++   entry .assemble   serializa tabelas com tags como um ficheiro sfnt completo, com checksums
+
+@ 0 4 0 021116e4fb017a20114c8e904eff89ba
++       o checksum da sua tabela e, se uma tabela `head` estiver entre elas, o seu ajuste de checksum
++       é definido de modo que o ficheiro inteiro some a constante do formato. A tabela `head` deve
++       ser fornecida com o seu ajuste zerado. `Truetype#subset` constrói o seu resultado dessa forma.
++   entry #data   os bytes do ficheiro de fonte
+
+@ 0 1 0 0a37b26092d569420b2096b369945fdf
++         checksum é o do ficheiro, que a biblioteca regista mas não verifica.
+
+@ 0 2 0 1200afe2214c055a0eb425e068a7f81d
++     entry #checksum   o checksum que o diretório regista, como um `B32`
++     entry #offset   o offset da tabela a partir do início do ficheiro
+
+@ 0 1 0 036bbb9bec9db5150c654cdaeb84c65a
++   entry #tables   todas as tabelas que a biblioteca nomeia, por tag, com o seu offset e comprimento
+
+@ 0 1 0 10cb24cd043b667315e0a598da8f2b37
++       representadas. Ler o mapa é total; um diretório malformado deixa-o vazio, e cada acessor de
+
+@ 0 1 0 080f3b31162ace8309f3ae310f14aa2a
++   entry #glyph   o glifo de um carácter, pelo mapa de caracteres preferido da fonte
+
+@ 0 1 0 198a6b0f750b78a21f87bce307456882
++       glifo de uma fonte não pode ser usado com outra. Um carácter que a fonte não mapeia dá o
+
+@ 0 2 0 1e55542b2ed1aa720410c4a206b6fdb2
++   entry #advanceWidth   a largura de avanço de um carácter nas unidades de design da fonte
++       O avanço horizontal do glifo do carácter segundo `hmtx`, em unidades das quais
+
+@ 0 2 0 148244909cbd07921714b3dd23cdd435
++   entry #leftSideBearing   o espaço lateral esquerdo de um carácter nas unidades de design da fonte
++       O espaço lateral do glifo do carácter segundo `hmtx`, que continua num array próprio para
+
+@ 0 1 0 02fb32ce9eff6e7a02dcd381529c6909
++       `glyph` resolve um carácter. Lança `Font.Error` com `MissingTable` se ausente.
+
+@ 0 1 0 1414f6fae1b472511b71f9e7e8e050f2
++       documentos PDF e PostScript referenciam uma fonte. `Unset` para uma fonte que não regista
+
+@ 0 1 0 023d3ea95c5d7e1c1768116ff8ae3617
++       Os eixos ao longo dos quais os contornos de uma fonte variável se movem, cada um com o seu
+
+@ 0 1 0 118b31a2f346b991019c931b1048dd2e
++       As listas de recursos das duas tabelas de layout, como `Face.Feature`s, sem duplicados. Uma
+
+@ 0 1 0 10f5d237ab2bc2df1589e27675958fd6
++       regista, de modo que uma face que ativa um recurso que falta à fonte é recusada.
+
+@ 0 1 0 1faf628e13ae91f401666e1e5bb4fa70
++         de uma fonte — cada um com os valores mínimo, predefinido e máximo que admite, como registos
+
+@ 0 3 0 184b1efab2a963af009e86133235693f
++     entry #axisSize   o tamanho em bytes de cada registo de eixo
++     entry #axes   os eixos, cada um com a sua tag, o seu intervalo e o seu name id
++     entry #Axis   um eixo: a sua tag de quatro caracteres, o seu mínimo, predefinido e máximo, e o seu id na tabela `name`
+
+@ 0 1 0 12be4ddd438b2b59069354f92b529787
++       entry #default   o valor predefinido do eixo
+
+@ 0 1 0 1674bfb1779affb71e524c12a74f57df
++     entry #checksumAdjustment   o valor que faz o ficheiro inteiro somar a constante do formato
+
+@ 0 1 0 167a153cc609903406e0c108ec3f6b2b
++     entry #unitsPerEm   as unidades de design num em, pelas quais os avanços são divididos para dar larguras em ems
+
+@ 0 1 0 1944ed4407d175281ea8b081ef85fac3
++         da sua cauda monoespaçada.
+
+@ 0 2 0 11e886e995068be30c48b758d8c7dca1
++         Um par `HMetrics` por glifo até à contagem que `hhea` declara, depois da qual o último
++         avanço se repete — uma cauda monoespaçada — e os espaços laterais continuam num array
+
+@ 0 2 0 090dfe1d8f3965991831e8fb1194ca68
++         carácter.
++     entry #offset   o offset da tabela dentro do ficheiro
+
+@ 0 2 0 1afe1dc55bcd5be100558fb64645c850
++         A tabela `maxp`. `glyphCount` dimensiona a tabela `loca` e limita cada id de glifo.
++     entry #offset   o offset da tabela dentro do ficheiro
+
+@ 0 1 0 138e10383279045a0b6da0fe48660f59
++         ficheiro é itálico.
+
+@ 0 2 0 1bd7a0f3356bc9930a9b4573c45067fb
++     entry #offset   o offset da tabela dentro do ficheiro
++     entry #italicAngle   o ângulo do itálico em graus, 0 para uma fonte reta, descodificado de ponto fixo 16.16
+
+@ 0 1 0 018c09ab769974131ea76071494344ef
++         A tabela `OS/2`, lida campo por campo nos offsets que a sua versão define. A classe de peso
+
+@ 0 1 0 09323c10899c862e041b60cc9c01f75a
++         nomeia) são o que `Coverage.of` regista para uma fonte estática; os bits de seleção
+
+@ 2 1 0 1c700838499fdbce10722217ecdb85fe
++     entry #offset   o offset da tabela dentro do ficheiro
+
+@ 0 1 0 055f82c857ed640b04ad63d34ad7b415
++     entry #widthClass   a classe de largura, de 1 a 9; `Stretch.widthClass` nomeia-a
+
+@ 0 1 0 021963361b56bf3506b6a4d0c038722c
++     entry #embeddable   se a fonte pode ser incorporada num documento
+
+@ 0 4 0 12f238f843d06fae1ab7ba6eae010766
++         Os registos da tabela `name`, cada um uma string para um name id numa plataforma, uma
++         codificação e um idioma. `apply` escolhe o melhor registo para um `Sfnt.NameId`: primeiro
++         Windows em inglês dos EUA, depois outros registos Windows e Unicode, e depois o legado
++         Macintosh. As strings Windows e Unicode são descodificadas de UTF-16BE, e as strings
+
+@ 0 4 0 158dcc3d5d0abc410d9fd15f0f154084
++     entry #offset   o offset da tabela dentro do ficheiro
++     entry #count   o número de registos de nome
++     entry #records   todos os registos, com a sua plataforma, codificação, idioma, name id e extensão
++     entry #apply   a melhor string para um name id, ou `Unset` se a fonte não regista nenhuma
+
+@ 0 1 0 0308417588be8bdc1a7a3b7a2d8288d4
++     entry #Record   um registo de nome: plataforma, codificação, idioma, name id, e onde a sua string está
+
+@ 0 2 0 19a1ff32f511e5ac0957f8ec9e208830
++       entry #start   o offset da string dentro do ficheiro
++       entry #decode   a string, descodificada pela codificação da sua plataforma
+
+@ 0 1 0 1aee5fdff864b643145015edabb6d7d6
++         plataforma e uma codificação, e cada uma num dos formatos que a biblioteca lê: 0 (um
+
+@ 0 2 0 08bcce8c330438d41f4c7776cef61ab8
++         Macintosh — e `glyph` resolve um carácter por meio dela. Uma subtabela em qualquer outro
++         formato lança `Font.Error` com `UnknownFormat` quando o seu `format` é lido pela primeira
+
+@ 1 1 0 04c58baebc49f48f1c060abb74a7ee4d
++     entry #offset   o offset da tabela dentro do ficheiro
+
+@ 0 1 0 0a5ba7792effa6a50270791938a2b1b7
++     entry #glyphEncodings   todas as subtabelas de codificação, com a sua plataforma, codificação e offset
+
+@ 0 1 0 05f2e04b4dc1c32907bc366588dbf697
++     entry #glyph   o glifo de um carácter pela melhor subtabela
+
+@ 0 2 0 02290b5058abfb6c06201f017f3d8b32
++         melhor está num formato que a biblioteca não lê. Um carácter não mapeado é o glifo 0.
++     entry #GlyphEncoding   uma subtabela de codificação: a sua plataforma, codificação, offset e formato analisado
+
+@ 0 1 0 0697d15b3870a6b9059e4f521ec73fe2
++           O `format` da subtabela é analisado uma vez, no primeiro uso, num `Format` cujo
+
+@ 0 1 0 1802db13b36f6a8e163a644ab8e5030e
++           concorrentes a partilham.
+
+@ 0 1 0 1fe193ff6cc7c0801f3dae94a28f52b2
++       entry #offset   o offset da subtabela dentro do ficheiro
+
+@ 0 4 0 08951cda1214f1080c328fb92000e8f9
++       entry #Segment   um segmento do formato 4: um intervalo de caracteres com o seu delta e o seu offset de intervalo
++         entry #start   o primeiro carácter do segmento
++         entry #end   o último carácter do segmento
++         entry #delta   somado a um carácter para dar o seu glifo, quando o offset de intervalo é zero
+
+@ 0 3 0 16f661e9e6ed80331040db1091a4b1b6
++       entry #Format   o que cada subtabela analisada sabe fazer: mapear um carácter para um glifo desta fonte
++         entry #glyph   o glifo de um carácter, ou o glifo 0 se não mapeado
++       entry #Format0   um array de ids de glifos indexado por byte, apenas para os primeiros 256 códigos de carácter
+
+@ 0 1 0 167e1839d39b0ded07381917bb4a18f2
++         entry #glyph   o glifo de um carácter abaixo de 256, ou o glifo 0 caso contrário
+
+@ 0 4 0 1c007cd1d159ebcf033a6efe8cbbb4e1
++         entry #segments   os segmentos, na ordem dos seus caracteres finais
++         entry #glyph   o glifo de um carácter: encontrado pelo segmento, depois por delta ou pelo array de ids de glifos
++       entry #Format6   uma sequência densa de ids de glifos para um intervalo contíguo de códigos de carácter
++         entry #first   o primeiro código de carácter da sequência
+
+@ 0 1 0 0c077a30a005feb517786d9c5c271dd2
++         entry #glyph   o glifo de um carácter dentro da sequência, ou o glifo 0 caso contrário
+
+@ 0 1 0 1838997661cec48314ff39710d2d08e4
++         entry #glyph   o glifo de um carácter, por busca binária sobre os grupos
+
+@ 0 1 0 1091e2a822806ef41857d2f87ba4ce04
++       sem sondar o formato; `Sfnt(source)` é a forma habitual de entrada, já que devolve um
+
+@ 0 1 0 003042e770474841020a3bfc29250fc5
++       alguns caracteres precisam, para incorporação num documento.
+
+@ 0 2 0 109224cebf1c3e720cc7c30df18341cd
++       mantêm os seus números, com contornos vazios —, de modo que o mapa de caracteres, as métricas
++       e todas as referências entre glifos continuam válidos sem serem reescritos, e todas as outras
+
+@ 0 2 0 0b8ff4db36e35d6a1883c6a2b932eb49
++       fecho transitivo sob composição (`#glyphClosure`), de modo que um carácter acentuado
++       mantém os componentes a partir dos quais é desenhado. O resultado é um ficheiro completo,
+
+@ 0 1 0 07354d82c6cd794d16f1318764f6fc74
++       formato dos contornos: `Sfnt(…)` verifica, e é o que deve ser usado quando o ficheiro pode
+
+@ 1 1 0 00fc24def5f9f55b1909a8e34a4ae96b
++   entry #data   os bytes do ficheiro de fonte
+
+@ 0 1 0 0551b4f226b232a606c6d36cab28a3f8
++       compostos. Todos os outros glifos mantêm o seu número e perdem o seu contorno; `glyf` e `loca`
+
+@ 0 2 0 1fdaee6049be34c4021032d0befe73cf
++       todas as outras tabelas são copiadas byte a byte. O ficheiro inteiro é remontado com
++       `Sfnt.assemble`, de modo que os seus checksums são válidos. Lança `Font.Error` se uma tabela
+
+@ 0 1 0 04042fe629653e31016969be4cfb1225
++   entry #LocaTable   o índice de localização de glifos: para cada glifo, onde os seus dados começam dentro de `glyf`
+
+@ 0 1 0 0617d3d94a1a55f50c99393a9125d556
++         Um offset por glifo, mais um, de modo que a extensão de um glifo é a diferença entre o seu
+
+@ 0 2 0 100f629abd7f21e714e018c79a8b0b40
++         dezasseis bits; no formato longo, são armazenados como são.
++     entry #offset   o offset da tabela dentro do ficheiro
+
+@ 0 1 0 00977c68b3c40009156342cd7eb9d260
++         `glyf(id)` localiza os dados de um glifo por meio de `loca`. O registo expõe os bytes
+
+@ 0 2 0 0591dcbd5ab4558b01823f70e1dd06d8
++         dos quais é desenhado; os contornos em si não são descodificados além disso.
++     entry #offset   o offset da tabela dentro do ficheiro
+
+@ 0 2 0 11d8354bcb8ad664059a375ca93f15b7
++     entry #apply   o registo de um id de glifo
++     entry #GlyphRecord   os dados brutos de um glifo: a sua extensão, a sua contagem de contornos e os seus componentes compostos
+
+@ 0 1 0 1df59e3817095e5d05e3a319ff5dd0a1
++       entry #start   o offset dos dados do glifo dentro do ficheiro
+
+@ 0 1 0 13b3c3f3a832329b020c32c77e40f405
++           Lidos uma vez, percorrendo os registos de componentes pelas suas flags: argumentos de
+
+@ 0 1 0 066c628292d150ce1dea3c7141c4ad2d
++ entry .Opentype   uma fonte OpenType: um sfnt cujos contornos são PostScript, numa tabela `CFF `
+
+@ 0 1 0 0c6d0070b21c119d19dd02e95087999a
++       partilhadas funcionam — mapeamento de caracteres, métricas, nomes, `OS/2`, `fvar`,
+
+@ 0 1 0 1444ab89b7a32cc20a8222b45dd2f392
++       há equivalente de `Truetype#glyf` nem redução a um subconjunto. `Sfnt(source)` devolve um
+
+@ 1 1 0 1a9a75f9851e8d8117065aec67ae5018
++   entry #data   os bytes do ficheiro de fonte
+
+@ 0 1 0 1dd60f23bd679c5b0ac7b07f82f59cc6
++       Os membros do seu objeto companheiro são declarados em `internal.Glyph`, de onde o tipo é
+
+@ 0 1 0 0bcf1afd998badcb1b7657a6bb7a31e1
++       como o seu `Topic`, de modo que `Typeface["Inter"]` tem o tipo `Typeface of "Inter"` e uma
+
+@ 0 2 0 15baed864d0a9b5813e894e6991066b4
++       `#regular`) é a sua face regular reta, e `#bold`, `#light`, `#italic` e as demais escolhem a
++       partir dela; cada uma é uma `Face of "Inter"`, que carrega o seu pedido no seu tipo para
+
+@ 0 2 0 00388fa96704097b1072b48a4db71712
++       nada seja declarado. Duas famílias tipográficas são iguais quando os seus nomes são, e uma
++       família tipográfica é exibida como o seu nome.
+
+@ 0 1 0 1c16f669ec7adf4705c5f2e4644c08fd
++   entry .apply   `Typeface["Inter"]`: a família tipográfica de uma família, a partir do seu nome como tipo literal
+
+@ 0 1 0 0c09a23c14f00bce14067bcbd9444ba4
++       do tipo com `constValue`, de modo que precisa de ser um literal. O resultado é `Typeface of
+
+@ 0 1 0 07b74f7497b5a6980110a70c42d0f834
++   entry .showable   exibe uma família tipográfica como o seu nome de família
+
+@ 0 1 0 04979ef3a4b5f99d1f5561219e6ae6d6
++       e sem recursos, cujo tipo regista `Weights = 400`, `Slanting = "upright"` e
+
+@ 0 1 0 15080ef10e0cea490bbeb7f551d766d9
++       Uma `Face` descreve um pedido: uma `#typeface` num `#weight`, um `#slant` e um
+
+@ 0 1 0 11aea0f0ed89b83f1ddaed1e8f8522ba
++       com cada método devolvendo uma nova face com uma parte alterada e o tipo atualizado de
+
+@ 0 1 0 144202b65d7ed96f0c77c105ee862243
++       Três membros de tipo registam o que o código pediu, onde isso é conhecido enquanto o
+
+@ 0 3 0 13e5ff72cec001371376bf899e699f29
++       calculado, `#slanted`, `#featuring` com um recurso dado pela sua tag — é registada como
++       `Face.Runtime`. Quando uma `Font` é criada a partir de uma provisão cujo ficheiro está no
++       classpath, o pedido registado é verificado contra o ficheiro enquanto o código compila;
+
+@ 0 1 0 146a1bec73d9774d147137fc80d65a3a
++       `Face of "Inter"` perde o registo, e é verificada apenas em tempo de execução.
+
+@ 0 1 0 170dfdbe79c9da1f02c64f03bafdb3be
++       execução, com cada membro de tipo `Runtime`. Uma face é exibida como `Inter 700 italic`.
+
+@ 0 1 0 1e22cd3fdc05cc0108ce1297a3ac29aa
++   entry .Runtime   o tipo marcador para uma parte de um pedido decidida em tempo de execução
+
+@ 0 1 0 024794c7d09a6f5701ee5bd76db87d4b
++   entry .Shape   `Face.Shape[family, weights, slanting, enabled]`: uma face com todo o seu pedido no tipo
+
+@ 0 1 0 1b84f1962a0260a31c4bcfbd5989e32d
++       slanting; type Enabled = enabled }`, que cada método fluente devolve.
+
+@ 0 1 0 05af603a6680df6d1de82ddb6ae38137
++       Cada parâmetro depois da família tipográfica tem um valor predefinido — regular, reto, normal,
+
+@ 0 1 0 0c1c60d27854e2401c7e85ab7acd5415
++   entry .showable   exibe uma face como a sua família tipográfica, o seu peso e a sua inclinação: `Inter 700 italic`
+
+@ 0 2 0 09dae6792a8f06321f53bf798d16f88a
++         de modo que uma face que o ativa regista `"onum"` no seu tipo `Enabled`. Os recursos
++         registados comuns têm nomes; os conjuntos estilísticos e as variantes de carácter são
+
+@ 0 1 0 01de4fd50f8913d21984a9053a09c150
++         Um recurso torna-se um `Setting` por `#enabled`, `#disabled` ou `#set(value)`, e uma face
+
+@ 0 1 0 16b209843cc75c430cb5f5e80dab023e
++         Dois recursos são iguais quando as suas tags são; um recurso é exibido como a sua tag.
+
+@ 0 1 0 174fae69a9a96d0b16ed1b7126de9377
++     entry .characterVariant   a variante de carácter _n_, de `cv01` a `cv99`, como um recurso de tempo de execução
+
+@ 0 2 0 01dc8b8be645ee041a78faa0273903f2
++           O que uma face guarda na sua lista `features`. A maioria dos recursos é ligada ou
++           desligada; as variantes de carácter e alguns outros selecionam entre alternativas por
+
+@ 0 1 0 07ad8937c93cee5a0257315fcf8e47b0
++     entry .showable   exibe um recurso como a sua tag
+
+@ 0 2 0 0e6ed66ef7718d091efa1fb8ebbfc6c7
++   entry #slant   reta, itálica, ou oblíqua num ângulo
++   entry #stretch   a largura como percentagem da normal
+
+@ 0 2 0 1702e8b3ce0355280d94b26f2632db82
++       `Weights` torna-se `Face.Runtime`, de modo que o peso só é verificado quando a fonte é
++       criada. Os pesos nomeados (`#bold`, `#light`, …) registam o seu literal em vez disso.
+
+@ 0 1 0 125824fc2b61f8910b318c84b1990214
++       `Slanting` torna-se `Face.Runtime`. `#italic`, `#upright` e `#oblique` registam a
+
+@ 0 3 0 07afe5d240093fc8166daf723a060f69
++   entry #italic   a face itálica; `Slanting` torna-se `"italic"`
++   entry #upright   a face reta; `Slanting` torna-se `"upright"`
++   entry #oblique   a face inclinada num ângulo em graus, pendendo para a direita quando positivo
+
+@ 0 1 0 199fe93f6810fb5619a9c9c6789584c7
++       registada como `"italic"` para a verificação de cobertura, já que é uma provisão que
+
+@ 0 1 0 13c7f71a5379d60f1b68e161418b1baa
++       A largura não é registada no tipo, de modo que só é verificada quando a fonte é criada.
+
+@ 0 1 0 1be17e0e16e419e91c91658d39e5d901
++       registados de peso, largura, itálico e inclinação são definidos pelo peso, pela largura e
+
+@ 0 1 0 104ceef1159bff1214098c841e1167d5
++       fonte, ou um valor fora do seu intervalo, é recusado quando a fonte é criada.
+
+@ 0 1 0 1930823c35358a410b25b563234fec03
++   entry #enabling   a face com um recurso ativado, a sua tag registada no tipo
+
+@ 0 1 0 00de531579f5f9bc15fb833b24012502
++       provisão cujo ficheiro não tem o recurso recusa a fonte enquanto o código compila.
+
+@ 0 1 0 1840930d5720a47f1b761f637c716320
++ entry .Weight   um peso na escala de 1 a 1000 que CSS e OpenType partilham, com os nomes usuais
+
+@ 0 1 0 09d70ceb087ecd8914eb425e9445c6a4
++ entry .Slant   se uma face se inclina: reta, um itálico verdadeiro, ou um oblíquo num ângulo
+
+@ 0 1 0 0cd54873847f316606a40f742260124e
++       num ângulo em graus, pendendo para a direita quando positivo. Para a cobertura, um oblíquo
+
+@ 0 1 0 08595890655061ab0703f7b2360815a8
++ entry .Stretch   a largura de uma face como percentagem da sua largura normal, de 50% a 200%
+
+@ 0 1 0 190fb9863f5ed47606b53d4c356893fa
++ entry .Variation   uma posição num eixo de uma fonte variável
+
+@ 0 1 0 0beb4aa024a7a79104ec06ccc4283312
++       `Variation(axis, value)` é o que `Face#varying` acrescenta a uma face. Os eixos registados
+
+@ 0 1 0 1caf44ed79b3a41d05e720d14a350393
++         Um `Text` opaco. Os cinco eixos registados têm nomes — `.Weight` (`wght`), `.Width`
+
+@ 0 1 0 11e9f9dfddb5c7110f389ff7684a91bc
++         próprios de uma fonte são criados a partir das suas tags com `Variation.Axis(tag)`.
+
+@ 0 1 0 020466db26bec5e41a1e414ee41b763b
++   entry .Range   os valores que uma fonte admite num eixo, a partir da sua tabela `fvar`
+
+@ 0 1 0 076380cd64128f0a179711fc8ce78f0c
++       Um trait aberto. Uma provisão `Typesettable` nomeia o meio que atende como o seu `Form`,
+
+@ 0 2 0 1647b0e930d2682d1a1d8f3562eb4213
++       provisão `in Medium` propriamente dita — um ficheiro de fonte incorporado — atende a todos
++       os meios, já que um ficheiro pode ser levado a qualquer lugar, e é por isso que quem
+
+@ 0 1 0 0b8af577f512654a10b8349b2e263e85
++       no companheiro que ficam, no âmbito implícito, as provisões que esse meio sempre pode
+
+@ 0 2 0 161b5964912a59081b09925207a32a78
++       do facsimile contém as catorze fontes padrão do PDF. Um teste, ou um renderizador próprio,
++       declara um numa linha:
+
+@ 0 1 0 1086f584e7e1b6a518cb0e28e0036b59
++ entry .Typesettable   a provisão de uma família tipográfica num meio: de onde vem a fonte, e quais faces ela compõe
+
+@ 0 1 0 15752e8637cf43ea1de52280dcabe080
++       `#sources`: o próprio ficheiro de fonte, uma URL, uma fonte que o leitor instalou, uma folha
+
+@ 0 1 0 09f891b773b77c1a1a2d3eff83937119
++       âmbito para a família tipográfica no meio: é isso que garante que um documento carrega o
+
+@ 0 2 0 08695ef92412b71e115983161279c2d7
++       `.embedded` cria uma provisão a partir de ficheiros de fonte, que qualquer meio pode carregar,
++       então ela é `in Medium`; a sua cobertura é lida dos ficheiros, e vários ficheiros — regular,
+
+@ 0 1 0 11ed37f8a5e5db9f1ba0001a704acb5f
++       pertencem a um meio são declaradas por meio desse meio: `Web.linked` para um ficheiro numa
+
+@ 0 1 0 0117d134b15ffa5818c0865181653fe9
++       com a cobertura que se declara que ela tem, já que não há ficheiro para ler; as catorze
+
+@ 0 1 0 007a96bc01674c771a5fd8edd14ca3fe
++       apenas uma provisão `Web` no âmbito é um erro de compilação. A mensagem de `@missingContext`
+
+@ 0 2 0 19b647defa28d9c218efe6e4421cc2a0
++       dela é verificada contra o ficheiro enquanto o código compila. O tipo inteiro é então posto
++       entre parênteses num given nomeado, já que, de outra forma, uma cadeia infixa com um tipo
+
+@ 0 1 0 0e1e6ba36c65637b0d6caa99ab483c9a
++       `Print` para as que um meio sempre tem, e num objeto que um projeto importa pelo nome para
+
+@ 0 2 0 0b7964495d90352319b06cea2eaf3547
++         `Embedded(sfnt)` carrega o próprio ficheiro de fonte dentro do documento; `Linked(url,
++         format)` nomeia um ficheiro a buscar, com o seu `Format`, se conhecido; `Local(name)` nomeia
+
+@ 0 1 0 1248b4ffaccfaea01201125dccc245ea
++         declara a família tipográfica; e `Generic` é uma família que qualquer meio sabe compor. Um
+
+@ 0 4 0 0e157390ee7f7eb00ec36833b334fe40
++     entry .Format   o formato de um ficheiro de fonte linkado: `Ttf`, `Otf`, `Woff` ou `Woff2`
++         O que um `src` de `@font-face` declara com `format(…)`, para que um navegador possa saltar
++         um ficheiro que não consegue ler.
++   entry .Embedding   a provisão que `.embedded` devolve: ficheiros carregados dentro do documento
+
+@ 0 2 0 1842fd00c5bcf4a318f3916f0cfc31fb
++         origens são um `Source.Embedded` por ficheiro, e a sua cobertura é `Coverage.combine` sobre
++         o `Coverage.of` dos ficheiros.
+
+@ 0 4 0 163d0bd8e30f172314395d79ae5dd01c
++     entry #Form   `Medium`: um ficheiro incorporado atende a todos os meios
++     entry #sources   um `Typesettable.Source.Embedded` por ficheiro de fonte
++     entry #coverage   a união da cobertura dos ficheiros, lida das suas tabelas
++   entry .embedded   uma provisão a partir de ficheiros de fonte, `in Medium`, com a cobertura lida dos ficheiros
+
+@ 0 2 0 1f6a31aa3b95b8c40a64ebf6e57bb3a2
++       partir da provisão é verificada, enquanto o código compila, contra o ficheiro nesse caminho
++       no classpath do compilador. Onde o ficheiro não está no classpath do compilador, a
+
+@ 0 1 0 1c80982f6937f1d410d01122a403da68
++       qualquer face é admitida — ou `Entries(entries)`, uma lista de `Coverage.Entry`s, cada uma uma
+
+@ 0 2 0 1304bd7ea86b8f6e0fb6eda845d63b93
++       `.of(sfnt)` lê a cobertura de um ficheiro de fonte a partir das suas tabelas — os eixos `fvar`
++       de uma fonte variável, senão o peso e a largura únicos que a tabela `OS/2` regista, os bits
+
+@ 0 3 0 1069623d3c2afdc410f461279bca9cbc
++       vários ficheiros. `Coverage(weights = …, italic = …)` declara a cobertura de uma origem cujo
++       ficheiro não está à mão, uma URL ou uma fonte instalada; só o que é declarado é admitido, de
++       modo que uma fonte linkada declarada num peso rejeita um pedido de outro em vez de
+
+@ 0 1 0 14ec409e5749d733035b877c4ae59eae
++         de uma face declarada sem ficheiro, que então admite qualquer recurso.
+
+@ 0 2 0 0c7800f6505f5e0e1de176e9b31ce017
++   entry .apply   uma cobertura declarada, para uma origem cujo ficheiro não está à mão
++       `Coverage(weights, upright, italic, stretches, axes)`, cada um com um valor predefinido — regular,
+
+@ 0 1 0 0775f71eebf0940d124277d4517fb77c
++   entry .of   a cobertura de um ficheiro de fonte, lida das suas tabelas
+
+@ 0 1 0 1f434ac3d6b1cae60ea30caf353cd56a
++       ficheiro cujas tabelas não podem ser lidas tem cobertura `Unknown`, que admite tudo, em vez
+
+@ 0 1 0 05de8357043339a40b8ed0a1bb3c9888
++ entry .Font   uma face pareada com a provisão para a sua família tipográfica num meio: o que um renderizador aceita
+
+@ 0 1 0 0780ba55e7e37bd818a32869bfee7275
++       `Typeface of family is Typesettable in (? >: medium)` no âmbito — uma provisão para a
+
+@ 0 1 0 0f491eef5d1641e20c2cde55d35ebe15
++       um recurso que o seu ficheiro não implementa, um valor de eixo fora do seu intervalo — é
+
+@ 0 2 0 07e1bf32f61ce79a136b88814e2a6248
++       a fonte é criada, nomeando a família tipográfica e o problema. E, onde o ficheiro da provisão
++       está no classpath (o seu `Locus`, vindo de `Typesettable.embedded(cp"…")`) e o pedido da
+
+@ 0 1 0 130e44aa7476dc1704f68a73671f21fe
++       é executada.
+
+@ 0 1 0 0e39710e9d65f02b1d778a31251de6fd
++   entry .apply   `Font(face)`: pareia uma face com a provisão no âmbito, no meio que o tipo esperado nomeia
+
+@ 0 2 0 1e2cf1a9a04bea450892805292a5d34f
++       `Tactic[Font.Error]`. Onde a provisão carrega um `Locus`, a requisição registada da face é
++       verificada em tempo de compilação; a verificação em tempo de execução é executada de qualquer forma.
+
+@ 0 1 0 1cdb07d6e11022c412b6ec6dd3a89ef2
++       Devolve um `.Of[medium]` cujo `apply` recebe a face, de modo que só é preciso escrever o
+
+@ 0 1 0 0592d72e31cb5eb71413e64db0b334f9
++   entry .Of   o auxiliar que `.of` devolve, cujo `apply` recebe a face
+
+@ 0 1 0 1f2b0dc72d0eb1dd01d337f093359511
++     entry #apply   pareia uma face com a provisão no âmbito para a sua família tipográfica, no meio nomeado
+
+@ 0 1 0 17fd7ae1f81324770a8d9ef7d34c8160
++       o código que não precisa de verificação estática, ou que tem uma face cujo pedido não
+
+@ 0 1 0 0d92d5976c18826b004d2250aa29aa3e
++   entry .Stretch   uma largura como percentagem; veja `phoenicia.Stretch`
+
+@ 0 1 0 11f6393112623b6610cf1a48654a4105
++     entry .apply   uma largura a partir de uma percentagem, limitada a 50–200
+
+@ 0 1 0 18bf723a15bf528907ba599b39431a0a
++     entry .showable   mostra uma largura como percentagem: `100.0%`
+
+@ 0 1 0 145d0be7accb20e71d07dbce8632b5d1
++     entry .percentage   a largura como percentagem da largura normal

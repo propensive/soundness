@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 1 0 00fc3a20ddac080007534fb7c6c47330
++ A `Scalac` is parameterised by its language version, and carries its options. Each option is a
+
+@ 0 1 0 14dae989ea3571bc1959093443f52cbc
++ `id`, and each parameterisation is a distinct node: the module system a JavaScript host imports
+
+@ 0 1 0 1555d9790605e08d07e959b830b47010
++ row  `nativeOptions.lto.*`  link-time optimisation  native binaries
+
+@ 0 1 0 0b8bce1555cd59081c901037815975f1
++ row  `Js`, `Wasm`, `Wasi`  any number, each run as a module initialiser
+
+@ 0 1 0 0a9e670ee3ecc9651d42a1c46f3a4b4c
++ serialisation is unaffected. The classes and methods which reflection lists are those which
+
+@ 0 1 0 1463b1c77bf54f501019844887f3ff05
++ `Kotlinc` does the same for Kotlin. It is parameterised by the language version it targets, and

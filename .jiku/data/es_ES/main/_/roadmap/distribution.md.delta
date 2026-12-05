@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1fe142b3e5a4ac0c053bddbf76b40ad0
++ El elemento que es la piedra angular: `etc/migration.md` define el formato de instrucciones de
++ migración ejecutables por un agente —qué cambió, cómo detectar el código afectado, la reescritura
++ exacta y cómo verificarla—, y la CI obliga a que las pull requests etiquetadas como incompatibles
++ lleven instrucciones en ese formato. Varias líneas de trabajo terminan aquí: es por donde fluye
++ `api-6` y lo que `tool-5` sirve a los agentes.

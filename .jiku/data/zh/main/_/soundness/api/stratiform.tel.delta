@@ -1,0 +1,478 @@
+jiku 2 language
+
+@ 0 6 0 1fe7a4b6f7258d1b009c3ab4cdefc689
++   entry #schemaBody   文档内联 schema 的 schema 主体，作为 schema 文档（如果有的话）
++       pragma 的子项（TEL §8.4），作为它们单独书写时所成的 schema 文档：即 `Tel.Pragma#body`，当本文档在 `parsing.trackPositions` 下解析时带有其复合项的位置，因此 schema 主体中的故障会定位到本文档的源文本中。pragma 没有子复合项时为 `Unset`。`SchemaResolver.inlineSchema` 给出该主体所定义的文档 schema。
+
+@ 0 8 0 160118a2bae111ab177ae8785b553e75
++         `value is Tel.Parsable` 通过 `TelReader` 直接从解析器的字节读取值，因此 `source.read[T in Tel]` 从不实体化 `Tel`。
++         它刻意设计为选择启用：没有通用的 given，因此在类型声明一个实例之前，任何读取的行为都不会改变；实例可以用 `.apply` 手写，用 `.derived` 派生，用 `.staged` 生成单态解析器，或用 `.fromDecodable` 从现有解码器桥接。
++         基本类型、`Tel` 本身以及可解析元素的集合在伴生对象中都有实例。
++         类型有实例时，`.aggregableParsed` 和 `.readableParsed` 胜过构建树的路径；否则 `Tel.aggregableIn` 解析树并解码，与以前完全相同。
+
+@ 0 40 0 06905bb42d72065917c9dfaf918a2f53
++         派生解析器的字段通过 `Tel.Field` 解析：如果字段有自己的 `Parsable` 就用它，否则依次是文本编解码器、结构派生，或基于任意 `Tel.Decodable` 的桥接。
++         同时具有 `Reflection` 和手写 `Tel.Decodable` 的 case class 在这条路径上按结构派生，因此会与其解码器不一致；补救只需一行：`given MyType is Tel.Parsable = Tel.Parsable.fromDecodable(myDecodable)`。
++         三条解码路径（树、派生的直接解析器和分阶段解析器）在关键字、位置原子、默认值和错误焦点上一致。
++         伴生对象的其余成员（`wireKeywords`、`positionalTable`、`focusing`、`atomInt`、…）是分阶段解析器生成的代码所调用的支撑点；它们之所以公开，只是因为这些代码会展开到用户模块中，不应直接使用。
++     entry .apply   由形状和作用于读取器的函数构成的解析器
++         `Tel.Parsable(Morphology.Str)(reader => …)`；函数接收位于条目关键字之后的 `TelReader`，并且必须消费该条目。
++     entry .derived   一行代码的选择启用：`given MyType is Tel.Parsable = Tel.Parsable.derived`
++         为积类型或和类型通过 Wisteria 派生的直接解析器（和类型总是经过树桥接，因为在读取条目之前无法知道其变体关键字），包装为名义上的 `Parsable`，以便读取触发器能找到它。
++         它是方法而不是 given，因此类型只有在明确声明之后才会直接解析。
++     entry .staged   为 case class 宏生成的单态解析器，没有逐字段的装箱
++         `given MyType is Tel.Parsable = Tel.Parsable.staged` 生成的解析器把字段值保存在带类型的局部变量中，按打包的 `Long` 比较分派关键字，并通过直接调用构造器构建记录。
++         其语义与 `.derived` 完全一致；其 `shape()` 为 `Morphology.Any`。
++         它要求 case class 位于顶层或嵌套在对象中，且只有一个参数列表；和类型和方法内的局部类使用 `.derived`。
++         生成器位于 `stratiform.staged`。
++     entry .fromDecodable   将 `Tel.Decodable` 桥接到直接解析，把每个条目实体化为 `Tel`
++         通用桥接：一个条目（在顶层则是整个文档）被构建为 `Tel` 并解码。
++         它保留可重复解码器的收集行为，将每次出现作为一个合成文档一起解码；当自定义解码器必须胜过派生的直接解析器时，它就是逃生舱口。
++     entry .fromField   委托给任意 `Tel.Parsing` 实例的名义 `Parsable`
++     entry .iterable   共享的集合解析器，适用于任何带 `Factory` 的 `Iterable`
++         可重复：派生的积类型解析器收集每次同关键字的出现，父行上的位置原子也会成为一个元素（§19.2）。
++         作为集合解码的单个条目是一个元素；整个文档则是每个顶层条目。
++     entry .optionality   共享的 `Optional` 解析器：关键字缺失或条目为空时为 `Unset`
++         遵循 `optionalityOptions`：严格缺失会抛出 `Tel.Error(Absent)`。
++         直接路径上只管控缺失；故障出现在流的中途，此时条目已被部分消费，因此它像内部解析器一样抛出。
++     entry .Direct   生成的解析器的基类：读取器作为中性载体到达
+
+@ 0 20 0 17c9a1579fb613be042271161f3f5626
++           `Unset` 表示名称未被识别，这在验证时是 E313，在 BinTEL 解码时是 B13。
++           这与完全不配置绑定不同，后者会完全跳过编码检查。
++           `Bindings` 是单方法特质，因此 lambda 就是一个 `Bindings`。
++       entry .none   任何名称都无法解析的绑定，因此每个声明的编码都是错误
++       entry .builtins   `base-256` 和 `schema-signature`，BinTEL 的接受声明所需的两个编解码器
++       entry .orElse   `first.orElse(second)`：先通过第一个、再通过第二个进行解析的绑定
++       entry #apply   绑定到某名称的编解码器，或 `Unset`
++     entry .Resolver   基于 `Bindings` 的一次性解析缓存：每个名称在每次运行中最多查找一次
++       entry #apply   某名称的编解码器，带缓存；缓存的 `Unset` 记录确定的未知
++     entry .base256   `base-256` 编解码器：BASE-256 单词的字节，每个字节序列恰好是一个文本的编码
++         拒绝时会指名字母表之外的每个字符，与 `Base256.decodeStrict` 的报告方式相同。
++     entry .schemaSignature   `schema-signature` 编解码器：与 `base-256` 相同，但拒绝结构上不是签名的字节
++         签名为 33 字节，或者对于 `n ≥ 2` 个组件为 `37 + 2·(n − 2)` 字节，所有字节异或得到节奏字节 `0x79`；格式错误的签名在验证时是 E312，发生在任何 palimpsest 搜索运行之前。
++     entry .signatureComponents   如果字节序列在结构上是签名，则为它编码的组件数，否则为 `Unset`
++     entry #encode   被接受文本的字节，或文本被拒绝的原因
++     entry #decode   编码器像中某个字节序列的文本，或失败的原因
++   entry .Encoded   以 given 声明某类型的标量文本带有一种具名的 §21.7 编码
+
+@ 0 24 0 1d96fbf489be9be7153e95b50ec7dce8
++         写入方用 `.serve`（或者，对于具有派生 schema 的值，用 `fulfil`）回答，选择它能满足的第一个备选项，以及该备选项允许的最丰富的组合；读取方用 `.receive` 解码回复，取到达文档的组合 schema 是其调用 schema 子类型的第一个备选项。
++         当格式是 Scala 类型时，`Tel.Acceptance[(A, B)]()` 派生整个交换过程，`#read` 将到达的内容解码为 `A | B`。
++     entry .apply   由备选项构建接受声明；或从字节、BASE-256 文本、`Tel` 或 `Tel.Element` 读取接受声明
++         `Acceptance(first, rest*)` 按偏好顺序列出备选项。
++         `Acceptance(data)` 读取分帧文档（通过其魔数识别，并要求带有接受声明 schema 的签名，否则为 `Acceptance.Error(WrongSchema)`），或裸文档根。
++         `Acceptance(text)` 严格读取 BASE-256 单词，遇到字母表之外的字符时抛出 `Base256.Error`。
++         `Acceptance(tel)` 读取解析后的文档，其 pragma 如果标识了 schema，就必须通过坐标或签名标识这一个。
++         `Acceptance(element)` 读取语义模型，遇到其他形状时抛出 `Acceptance.Error(Malformed)`。
++         内联的 `Acceptance[(A, B)](selfContained, anyPublished)` 由类型元组构建 `Typed` 接受声明。
++     entry .reference   内置 schema 的固定坐标：`specification.tel/acceptance:1.0.0`
++     entry .signature   内置 schema 的 33 字节签名，作为 BASE-256 单词
++     entry .signatureData   内置 schema 的签名，作为字节
++     entry .decodable   从 TEL 文本读取接受声明：`text.as[Tel.Acceptance]`
++         需要 `Tactic[Tel.Error]` 和 `Tactic[Tel.Acceptance.Error]`。
++     entry .encodable   将接受声明写为 TEL 文本：`acceptance.encode`
++     entry .Served   写入方为某备选项产生的内容：备选项、组合、签名、schema 和分帧文档
+
+@ 0 8 0 00b422189872ee79134b2de48e3320ba
++     entry .Step   一步：一个关键字，以及在共享它的兄弟项中可选的出现索引
++     entry .Empty   指向文档根的指针
++     entry .of   由关键字构成的指针，每个关键字选择第一次出现
++     entry #steps   各步骤，根在前
++     entry #/   `pointer / keyword` 或 `pointer / (keyword, index)`：延长一步的指针
++     entry #isEmpty   这是否是根指针
++   entry .LineEndings   文档的行尾：`Lf` 或 `Crlf`，在往返转换中保留
++   entry .Pragma   `tel 1.0 …` 行：版本、schema 引用、层选择、签名和标记符，以及它的子项
+
+@ 0 12 0 082ae6b65ffc7aa40f1f87c59c134930
++         pragma 的位置参数（TEL §8），每个按形式分类：版本对、可选的 schema `Reference`、按 schema 声明顺序选择的层、可选的 BASE-256 schema 签名，以及可选的替代 `#` 的注释标记符。
++         `Tel.Metadata` 携带加载文档的 pragma，`Tel.Document#pragma` 在树上保存它。
++
++         pragma 行是缩进为 0 的普通行：它的前导空格就是文档的页边距，缩进在它下面的行是它的 `#children`，它们从不属于文档的子项。当其中之一含有复合项时，它们就是一个*内联 schema*（§8.4）：文档携带着自己的 schema，写法与写在独立的 schema 文档中完全相同，而 `#body` 就是那个 schema 文档。
++     entry .Reference   schema 坐标 `domain/name[:selector]`：按版本或标签指定的已发布版本，或本地句柄
+
+@ 0 27 0 1d2ff2ee74c525fa06f353cbfaee1e8f
++           LIRA schema 引用（§8.1）。
++           域是 DNS 名称，模块名是以 `/` 或 `.` 连接的 kebab-case 片段；以数字开头的选择器恰好是 `x.y.z`，以字母开头的则是标签。
++           没有选择器的引用是仅供本地开发使用的句柄。
++           `.tels` 和 `.acceptance` 是两个内置 schema 的固定坐标，`SchemaResolver` 无需网络访问即可识别它们。
++       entry .Selector   `Version(major, minor, patch)` 或 `Tag(name)`，各自渲染为 `#text`
++       entry .tels   `specification.tel/tels:2.1.0`，内置元 schema 的坐标
++       entry .telsEarlier   `specification.tel/tels:2.0.0`，较早的固定版本，内置 schema 仍然响应它
++       entry .acceptance   `specification.tel/acceptance:1.0.0`，内置接受声明 schema 的坐标
++       entry .parse   由文本得到的引用；违反任何语法时为 `Unset`
++       entry #domain   DNS 域
++       entry #name   模块名
++       entry #selector   版本或标签；本地句柄为 `Unset`
++       entry #text   按书写形式表示的引用：`domain/name:selector`
++       entry #isTels   这是否是内置元 schema 的坐标，无论是否带固定版本
++       entry #is   忽略选择器时，这是否与另一个引用指名同一模块
++     entry #version   TEL 版本，作为 `(major, minor)` 对
++     entry #reference   schema 引用（如果 pragma 指名了一个）
++     entry #layers   层选择，每个为 `+name`，按声明顺序
++     entry #signature   schema 签名，作为 BASE-256 单词（如有）
++     entry #sigil   注释标记符（如果声明了 `#` 以外的标记符）
++     entry #children   pragma 行下面的块：如果其中有块含复合项，即为内联 schema 的 schema 主体
++     entry #body   子项所构成的 schema 文档，对没有子复合项的 pragma 为 `Unset`
++         子项只有注释的 pragma 不携带内联 schema。`SchemaResolver.inlineSchema` 给出该主体所定义的 schema。
++   entry .Metadata   加载文档的前言：解释器指令、pragma、行尾和续接
+
+@ 0 16 0 016909278eb244851a7b1e1fca2f95de
++         TEL §17。
++         `#margin` 是文档页边距（§7），序列化文档时在每一行重新输出。
++         `Document` 用 `show`（`.documentShowable`）渲染。
++         为编码值手工构建的文档（如 `Tel.compound` 和 `show` 所做的那样）没有指令、没有 pragma、使用 `Lf` 行尾，页边距为零。
++     entry #interpreterDirective   `#!` 行的载荷（如有）
++     entry #pragma   pragma（如有）
++     entry #lineEndings   源使用的行尾
++     entry #margin   文档页边距，以空格计
++         第一个非空行的前导空格；如果有 pragma 行，该行就是 pragma 行。在解释器指令之后为零。
++     entry #children   顶层块
++         pragma 的子项不在其中。
++     entry #sigil   内容的已解析标记符：pragma 的标记符，或有效的内联 schema 所声明的标记符，或 `#`
++     entry #bodySigil   书写 pragma 子项所用的标记符：pragma 的标记符，或 `#`
++     entry #continuation   `##` 分隔符之后的源行；在输入末尾时为 `Unset`
++   entry .Block   一系列注释、一个可选的表格化标题、若干复合项，以及尾随空行
+
+@ 0 20 0 10bf3a834b87650800b33f2bb3a3c253
++         块是空行和注释得以保留的方式：文档的子项是块，每个块是一组复合项，前面是其注释，后面跟着 `#trailingBlankLines` 个空行。
++         文档末尾的换行符是最后一个块唯一的尾随空行（对于带子项的复合项，则是最内层最后一个子块的尾随空行），每个变更都会保持这些计数，因此编辑既不会让文档多出、也不会让它丢失末尾换行符。
++
++         复合项行（或 pragma 行）与它的第一个子项之间的空行自成一个块，是这些子项中的第一个，没有注释、表格化标题和复合项，只有计数（TEL §17）。没有别的块会这样为空。
++     entry #comments   复合项之前的注释行
++     entry #tabulation   表格化标题（如果块的复合项是表格化的行）
++     entry #compounds   各复合项，按顺序
++     entry #trailingBlankLines   块之后有多少空行
++   entry .Comment   注释行的文本，不含其标记符
++     entry #text   注释的文本
++   entry .Tabulation   表格化标题：列标记的偏移量和每列的标题
++     entry #markerOffsets   每个标记符标记所在的列
++     entry #headings   每个标记之后的标题文本
++   entry .Compound   一个关键字行：关键字、其原子、可选的备注及其子块
+
+@ 0 23 0 1d6aac5d783ccce21b6625d336058a08
++   entry .loadableData   `bytes.load[Tel]`：与 `.loadable` 相同，但来自 UTF-8 字节，无需转码
++   entry .documentShowable   将 `Tel.Document` 渲染回文本，与解析器互逆
++       唯一的 TEL 序列化器：每行之间写入文档的行尾，最后一行之后不写；尾随空行计数实现为相应数量的空行；注释和表格化标题在其所在列重新输出；源载荷和字面载荷重新缩进。
++       解析得到的文档会逐字节按读入时的样子渲染。
++   entry .showable   `tel.show`：将任意 `Tel` 渲染为文本，先把以复合项为根的值包装在文档中
++       解析得到的 `Tel` 以文档为根，渲染时保留呈现形式；来自 `in[Tel]` 的 `Tel` 以复合项为根，因此其子项被包装在文档中，否则编码的值会渲染为空文本。
++       空的内联原子序列化为完全没有原子：关键字下的 `Tel.scalar(t"")` 渲染为裸关键字。
++   entry .streamable   作为文本块流的 `Tel`，在纤程上渲染：`tel.stream[Text]`
++       基于 `.emit` 构建，因此作用域中需要 `Monitor` 和 `Probate`。
++   entry .emit   按块序列化文档：从纤程通过迭代器拉取，或推送给一个函数
++       两种形式。
++       `Tel.emit(tel)` 在纤程上序列化，并在产生文本时通过 `Iterator[Text]` 交出，因此大型文档可以在完全渲染之前就写入套接字；它需要 `Monitor` 和 `Probate`，如在 `supervise` 之下。
++       `Tel.emit[Text](tel, deliver)` 和 `Tel.emit[Data](tel, deliver)` 是推送形式：在调用方的线程上序列化，每个块填满时交给 `deliver`，作为文本，或作为由序列化器直接写出、没有中间文本的 UTF-8 字节；这是适用于文件、套接字或 `OutputStream` 的形状，没有线程交接。
++       两者都需要 `Buffering`。
+
+@ 0 20 0 1f6c9f6856f105330be37afe0ab0f5ab
++       entry #span   以从 0 开始的 `Span` 表示的位置
++     entry .describe   以解析器从 1 开始计数的方式渲染跨度：_line 2, column 5_ 或 _line 2, columns 5-8_
++     entry .spanAt   由从 1 开始计数的行、列和长度构造的 `Line` 模式 `Span`，超出时截断而不是回绕
++     entry .Recovery   解析器在每类故障之后采用的 §19.5 恢复策略
++         `SkipBom`、`RestartFromPragma`、`AllowOversize`、`IgnoreVersion`、`UseDefaultSigil`、`AdjustMargin`、`ShallowerIndent`、`StripTrailing`、`AttachComment`、`SkipOverIndented`、`IgnoreDuplicateAtom`、`PayloadToEof`、`SuppressColumnAlignment`、`CollapseLineEndings`、`IgnorePhrase`、`IgnoreMisplacedPhrase`、`ReorderLayerSelections`、`CollapseHardSpace`、`DiscardAtom`、`UseInlineSchema`，以及对每种 schema 故障和验证故障适用的 `IgnoreErroneousNode`。
++         `Reason.recoveryOf` 给出某个原因对应的策略。
++
++         `SkipOverIndented` 把缩进过深的行从文档中略去，其后的每一行都相对于最后一个未被略去的复合项行来安放。`RestartFromPragma` 是 `PragmaNotFirst` 的恢复策略，它保留了名称，但并不重新开始任何事情：缩进为 0、关键字为 `tel` 而又不是 pragma 行的复合项行，每次出现都会被报告，并且仍是普通的复合项。`IgnoreVersion` 把格式错误的 pragma 版本读作 1.0。
++     entry .Reason   错误代码 E101 到 E501，每个都带有编号和消息
+
+% 0 4 0 15de0b0858641de80797be5a5f19f13f
+
+@ 0 1 0 071c5d6907da0ea01204d19073f8d20d
++           row  `UnknownKeyword`  306  _the compound keyword is not recognised for the parent_
+
+@ 0 32 0 180c72a16eccf92b0a2b5ccba8a5d96e
++   entry #decodable   通用的 `Tel.Decodable`：文本编解码器的标量，或派生的积类型或和类型
++       对每个类型都位于隐式作用域中。
++       具有 `Decodable in Text` 的类型通过它把主原子解码为 `Scalar`；否则积类型逐字段派生，和类型则作为单个子复合项派生，以 kebab-case 形式的变体名作为键（全由单例组成的枚举通过其文本编解码器解码）。
++       字段关键字是 kebab-case 形式的字段名，除非用 `@name[Tel](…)` 或裸的 `@name(…)` 重命名。
++       递归类型可以解析：`Tree(value: Text, children: List[Tree])` 能够派生。
++   entry #encodable   通用的 `Tel.Encodable`：文本编解码器的标量，或派生的积类型或和类型
++       `#decodable` 的镜像。
++       积类型编码为每个字段一个子复合项；和类型编码为以变体名为键、持有该变体字段的复合项。
++       在 `Tel` 的隐式作用域内，对于同时具有两者的类型，这个 given 的 `encode` 扩展可能遮蔽另一个库的 `Encodable in Text`，这就是 `Tel.Acceptance#encode` 是成员的原因。
++   entry #fieldCollection   集合的字段解析器：元素经由 `Tel.Field` 链解析后收集
++       在 `Tel.field` 回退之前解析，因此 `List` 绝不会从其自身的 `Mirror` 被错误地派生为和类型。
++       每次同关键字的出现都会累积，与树解码器收集它们的方式一样。
++   entry #fieldList   `List` 的字段解析器
++   entry #fieldSet   `Set` 的字段解析器
++   entry #fieldSeries   `Sequence` 的字段解析器
++   entry #fieldOptional   `Optional` 的字段解析器：关键字缺失或条目为空时为 `Unset`
++       遵循 `optionalityOptions`。
++       内部解析器按名从字段链中获取，因此经由 `Optional` 递归的类型可以解析。
++   entry #encodableOver   `value.in[Text over Tel]`：把值编码为树，再渲染为文本
++       `read[T in Tel]` 在写入侧的镜像：即 `show` 会为 `value.in[Tel]` 渲染出的文本。
++   entry #encodableOverData   `value.in[Data over Tel]`：同样的文本，以作用域中的 `Codepage` 表示为字节
++       需要一个 `Codepage`，如 `codepages.utf8Codepage`。
++   entry #aggregableIn   针对没有 `Tel.Parsable` 的类型的 `source.read[T in Tel]`：先解析树，再解码
++       是 `source.read[Tel].as[T]` 的简写，具有相同的位置跟踪和焦点。
++       优先级低于 `.aggregableParsed`，当类型可直接解析时后者胜出。
++   entry #ParsableDerivation   直接字段解析器的 Wisteria 派生，位于 `Tel.Parsable.derived` 背后
+
+@ 0 11 0 14ca61e02a62083006ac677fa0fc9765
++         `enclosing` 列出类型外围的包、对象和类，最内层在前，并去掉编译器生成的 `$` 后缀。
++         以类型而非名称作键，正是能区分 `Phrase.Code` 与 `Element.Code`、同时仍能识别经由多条路径到达的同一个类型的原因。
++     entry #name   类型的简单名称
++     entry #enclosing   外围作用域的名称，最内层在前
++     entry #qualified   以最内层的 `depth - 1` 个外围名称限定的名称
++         每个外围名称贡献其首字母大写的 ASCII 字母和数字，作为 `TypeName` 的一部分：深度 2 时 `Phrase.Code` 为 `PhraseCode`，深度 3 时为 `PkgPhraseCode`。
++         匿名作用域不贡献任何内容。
++   entry .Naming   给定 schema 能到达的每个身份时，其定义如何命名
+
+@ 0 45 0 0d8757c1fa42bbec031edf9e233abd09
++   entry .KeywordEnd   `-1`：表示条目区域结束的 `keywordWord` 哨兵值
++   entry .KeywordOpaque   `-2`：表示无法打包进八个字节的关键字的 `keywordWord` 哨兵值
++   entry .reveal   被包装的解析器，供生成的解析器的内联转发器使用
++       不供手动使用：它的存在是为了让拼接到分阶段解析器中的、擦除了捕获的读取器能在边界处重新确立解析器的类型。
++   entry #keyword   恰好位于 `indent` 处的下一个条目的关键字，区域结束时为 `Unset`
++       读取器停在紧接关键字之后的位置。
++       区域在一个缩进更浅的行、一个文档分隔符或输入末尾处结束。
++   entry #keywordWord   打包进一个 `Long` 的下一个关键字，用于与字面常量比较
++       关键字的字节按最低有效位优先的顺序打包（最多八个可打印 ASCII 字节）；区域结束后为 `KeywordEnd`，无法打包的关键字则为 `KeywordOpaque`，这样的关键字仍会被消耗，并由 `#keywordText` 标识。
++   entry #keywordText   最近前进到的关键字，以文本表示
++   entry #hasSubstance   当前条目是否有内联原子或子项，不消耗它
++       可选包装器用它来把单独的关键字映射为缺失值。
++   entry #atom   消耗该条目并给出其主原子的文本；该行没有原子时为 `Unset`
++       对应于 `Tel#primaryAtom`；各原始类型的解析器都建立在它之上。
++   entry #int   消耗该条目并把其主原子解析为 `Int`，或为 `Unset`
++       直接从 arena 字节解析，不具体化文本。
++       得到 `Unset` 之后，`#primaryPresent` 说明那里是否有原子，`#primaryText` 给出其文本以用于报错，因此直接路径的失败所报告的内容与树路径完全相同。
++   entry #long   消耗该条目并把其主原子解析为 `Long`，或为 `Unset`
++   entry #boolean   消耗该条目并把其主原子解析为 `Boolean`，或为 `Unset`
++   entry #primaryPresent   上一次数值或布尔读取是否找到了原子
++   entry #primaryText   上一次数值或布尔读取未能解析的原子的文本
++   entry #finishLine   消耗该条目自身所在的行，把它的子项留给调用者
++       包括任何源续行或字面续行：这是进入下一层嵌套记录的字段循环之前的一步。
++   entry #lineAtoms   与 `#finishLine` 相同，但以每种呈现形式返回该行的原子
++       用于派生的记录解析器的位置预处理（§19.2）。
++   entry #skipEntry   完全跳过该条目：未知关键字，或重复出现的不可重复字段
++   entry #value   把 `indent` 处的一个条目具体化为 `Tel`，用于只有 `Tel.Decodable` 的字段类型
++   entry #entryOrdinal   当前条目的序数，用于区分各跨度
++       直接解析不构建树，因此焦点要在解析器仍处于该条目时从读取器获取其跨度；序数说明记录中的范围是否仍属于所关注的条目。
++   entry #keywordSpan   当前条目关键字的跨度
++   entry #valueSpan   具有给定序数的条目的内联原子序列，或为空
++   entry #fault   针对当前条目的内容抛出 `Tel.Error`，定位在其值处
++       用于拒绝格式良好条目的叶子实例：在累积式边界下以哨兵值继续，与树的原语完全一样，定位在条目的值处，没有值时定位在其关键字处。
++   entry #absentFault   针对关键字从未出现的字段抛出 `Tel.Error`
++       没有可指向的条目，因此错误不带跨度，与树路径上无法解析的指针一样。
+
+@ 0 34 0 19a3c82af4113fcc1b0e3fd38b549db6
++         当路径止于不可重复的成员、被选中的出现或根时为 `One(element)`；当它止于没有选择器的可重复关键字时为 `Occurrences(elements)`，可能为空。
++     entry .One   单个元素
++       entry #element   该元素
++     entry .Occurrences   一个关键字的有序出现序列
++       entry #elements   各次出现，按文档顺序
++   entry .parse   解析路径的文本，在失败的组成部分处以 `Syntax` 抛出 `Telp.Error`
++       第一个字符选定分隔符；其余部分在该分隔符的每次后续出现处分割。
++       只有分隔符时为 `.Root`。
++       从文本到路径的解码 `text.as[Telp]` 经由 `.decodable`，编译时的 `telp"…"` 字面量则经由 `.interpolable`。
++   entry .unsafeParse   解析一个 `telp"…"` 宏已经检查过的字面量
++       接受一个 `Unsafe` 令牌：该门控断言文本已在展开时解析过，因此运行时的重新解析不会失败。
++       不用于来源未知的文本。
++   entry .decodable   `text.as[Telp]`，需要一个 `Tactic[Telp.Error]`
++   entry .interpolable   `telp"…"` 字面量，在代码编译时解析
++       语法错误在出错的组成部分处报告，替换会被拒绝，与 `jp"…"` 和 `yp"…"` 的拒绝方式相同。
++   entry .encodable   以第一个没有任何组成部分包含的分隔符渲染路径
++       优先使用 `/`，其次是 `.`，然后按顺序是 `.delimiters` 中的其余字符；组成部分用尽全部二十二个字符的路径无法表示，此时渲染回退到 `/` 而不是失败。
++       `Telp(List(t"contact", t"a.b/c")).encode` 是 `!contact!a.b/c`。
++   entry #components   路径的组成部分，根在前；即路径的全部身份
++   entry #prepend   在根端压入一个组成部分后的路径
++       解码由内向外构建焦点，外层的 `focus` 代码块在内层的之后运行，因此每一层都前置自己的关键字，得到 `/person/name`。
++   entry #/   `path / component`：在叶端扩展一个组成部分的路径
++   entry #resolve   在作用域内的 `Tels` 下，路径在带类型元素中选中的元素或出现序列
++       `resolve(element)` 遍历 `Tel.Type.assign` 产生的元素，在第一个失败的组成部分处抛出 `Telp.Error`。
++       `resolve(tel)` 是一个便利方法，它先在 schema 下为文档赋类型，因此还需要一个 `Tactic[Tel.Error]` 和 `Foci[Tel.Focus]`。
++       默认值在赋了类型的元素中被具体化，因此由默认值提供的键仍能用于选择；索引选择和键选择只计算同一关键字的出现，因此两个 `cat` 之间的一个 `dog` 不会打乱 cat 序列。
+
+@ 0 1 0 08a4c215181f2d7e122c96131f00b535
++ entry .Patterns   已编译的 RE2 模式约束，按模式文本 memoize
+
+@ 0 72 0 02f71b0fd18b95e911cfff56604a7296
++       镜像总是携带其组合后的 schema 及其签名；已封存的镜像还携带文档的值哈希，并且可以携带其正文和头部的摘要。
++       工作镜像不是字节确定的，而已封存的镜像是：它的字节只取决于文档本身。
++   entry #Topic   镜像所对应的值的类型（如果已知）：`Ratel of Cast`
++   entry .encode   按规范的标准写出器，将一个已赋类型的 `Tel.Element` 根写成 RaTEL 镜像
++       `Ratel.encode(element, schema, codecs, digests)` 按 `schema` 对文档进行布局；`schema` 按其声明形式给出——连同其层——并以 BinTEL 形式嵌入在其签名旁边。
++       `codecs` 默认为 `Tel.Codec.Bindings.all`；`digests`（默认为 `true`）会添加摘要节。
++       它写出的镜像是已封存的。
++       它抛出 `Ratel.Error`：`SchemaUnlayoutable`（`↯/t.5.11`）、`CodecUnresolved`（`↯/t.5.19`）、当值的字节宽度不是其标量所声明的宽度时为 `WidthMismatch`（`↯/t.5.22`）、schema 未描述的模型为 `Unencodable`、2 GiB 或更大的镜像为 `Oversized`；当值被其编解码器拒绝时抛出 `Tel.Error(EncodingRejected)`。
++       扩展方法 `tel.ratel(schema)`、`element.ratel(schema)` 和 `value.ratel` 都调用它。
++   entry .openable   将任何 `Viewable` 的东西——路径、镜像、手中的 `Terrain`——作为 `Ratel` 打开，以便就地读取
++       `source.open[Ratel]()` 通过源的 `zephyrine.Viewable` 实例借出它的一个 `Terrain` 视图，复制并检查头部，解码嵌入的 schema，重新计算其签名，推导出布局并据此检查表目录和索引目录（`↯/t.5.1`–`↯/t.5.13`、`↯/t.5.19`、`↯/t.5.28`、`↯/t.5.29`），然后交给代码块一个 `Ratel.Reader`，由访问器 `ratel` 指称。
++       在被要求之前，它不读取任何其他内容。
++       读取器捕获了该视图，不能比代码块存活得更久。
++       标志是 `Ratel.Flag`。
++
++       当模式包含 `Write` 时，源通过 `Viewable#hold` 借出它的字节以供修改——文件在独占锁下被映射，`Holding` 则按原样取用——镜像由其拥有者打开：已封存的镜像被解封，在代码块执行期间被标记为脏，读取器接受 `Ratel.Row` 和 `Ratel.Rows` 所做的修改。
++       无法修改的源，例如 `Ratel` 值，会以 `Unwritable` 被拒绝。
++   entry .typedOpenable   将任何 `Viewable` 的东西作为 `Ratel of topic` 打开：类型 `topic` 的一个值的镜像，而不是别的
++       与 `openable` 相同，但如果镜像的 schema 签名不是从 `topic` 派生的 schema 的签名，就会在代码块运行之前以 `Mismatched` 被拒绝。
++   entry .surveyable   从别处借出的视图中就地读取镜像：已发布名称的 `Observer` 正是借此打开它
++   entry .typedSurveyable   与 `surveyable` 相同，用于类型 `topic` 的一个值的镜像，以 `Mismatched` 拒绝其他任何镜像
++   entry .State   读取镜像时它所处的状态：`Sealed` 或 `Unsealed`
++       已封存的镜像紧凑且不变，可以共享；未封存的镜像是其拥有者已关闭的工作镜像。
++       正在被修改的镜像是脏的，根本不会被读取。
++   entry .Flag   可以向 `open[Ratel]` 提出的要求：`Verify`、`Canonical`、`Salvage`、`Codecs(bindings)` 和 `Validators(registry)`
++       `Verify` 在代码块之前运行读取器的 `verify`，使其成为规范意义上的校验读取器。
++       `Canonical` 让已编码标量的每个值在读取时被重新编码，如果其字节不是其文本编码所得的字节，就以 `CodecNoncanonical` 被拒绝。
++       `Salvage` 让拥有者在整个镜像经过校验之后，打开一个遗留为脏状态的镜像。
++       `Codecs(bindings)` 为本模块未定义的编码绑定编解码器，优先于 `Tel.Codec.Bindings.all`；`Validators(registry)` 则绑定 schema 所指名的验证器，优先于内置的验证器。
++   entry .viewable   将镜像视为其字节在堆上所在之处的视图，使其能像文件一样被打开
++   entry .Reader   一个已打开的镜像：它的 schema、它的根行，以及作用于整个文档的操作
++     entry #Topic   此读取器的品牌：一个专属于它的类型，它给出的每一行都带有这个类型
++     entry #root   文档的根，作为 `Ratel.Row of reader.Topic`
++     entry #schema   镜像携带的组合后的 schema
++     entry #signature   镜像携带的 schema 签名，要求可信 schema 的读取器会对它进行比较
++     entry #valueHash   文档的值哈希，如果头部携带了它
++     entry #materialise   镜像所编码的语义模型，与 `Bintel.decode` 给出的相同
++     entry #verify   检查摘要、整个文档、每一行的头部、每个索引作为树的结构及其与行的一致性，以及值哈希
++     entry #state   镜像是以已封存状态打开的，还是作为工作镜像打开的
++     entry #seal   此镜像的文档，重新写成一个已封存的镜像：无论其历史如何，字节都相同
++     entry #sealAs   与 `seal` 相同，用于某个类型的一个值的镜像：给出 `Ratel of topic`，或 `Mismatched`
++     entry #repack   此镜像的文档，重新写成一个工作镜像，留有增长的空间且没有垃圾
++         `seal(to)` 和 `repack(to, slack)` 根据此镜像的行，把新镜像写入 `to`，即任何可以被持有的 `Viewable` 的东西——路径或 `Holding`——而不在堆上生成文档或新镜像。
++         其字节就是 `seal()` 和 `repack(slack)` 给出的字节。
++         其间必须保留的内容，在文件旁边时，保存在随后会被删除的文件中。
++         无法修改的目标会以 `Unwritable` 被拒绝。
++     entry #renumber   与 `repack(to, slack)` 相同，并交给代码块一个从此镜像的行到新镜像的行的映射
++     entry #committed   镜像已分配空间的末尾，对已封存的镜像而言就是其长度
++     entry #garbage   已提交长度以下没有被任何东西使用的字节数，重新打包会回收它们
++     entry #reserve   扩展一个为写入而打开的镜像，使其拥有那么多字节的预留空间
++   entry .Row   一条就地读取的记录：`text`、`data`、`texts`、`flag`、`count`、`record`、`/`、`has`、`holds`、`as`
+
+@ 0 42 0 0c6851504bc0e79d09b25eea2067b868
++         一个普通的值——一张表和一个记录索引——说明一条记录位于何处。
++         每个访问器都以上下文方式接收 `Ratel.Reader`，即 `open[Ratel]` 的代码块所给出的那个，因此行可以被保存、收集或返回，但只能在给出了读取器的地方被读取。
++         它的类型是 `Ratel.Row of brand`，其中 brand 是它所来自的读取器的 `Topic`，每个访问器都要求一个 `Ratel.Reader of brand`：当打开了多个镜像时，一行通过它自己的读取器读取，而不能通过另一个镜像的读取器读取，也不能在其代码块结束之后读取。
++
++         在为写入而打开的镜像中，`set`、`unset`、`delete` 和 `replace` 修改记录。
++         每个操作在写入任何内容之前都会经过检查——值对照其标量，键对照该记录的兄弟记录的键，以及不可缺失的成员——被拒绝的操作会抛出 `Tel.Error`，并让镜像保持原样。
++         通过未为写入而打开的读取器，每个操作都会以原因 `Unwritable` 抛出 `Ratel.Error`。
++     entry #Topic   此行所来自的读取器的品牌
++     entry #set   为标量成员赋一个值，为可重复标量赋其各个值，或使标志出现
++     entry #updateDynamic   `set`，写成对成员名称的赋值：`row.firstLine = value` 设置 `first-line`
++     entry #unset   使可缺失的标量成员没有值，或使标志不出现
++     entry #delete   将记录（它必须属于某个集合）连同其中的每条记录从集合中取出
++     entry #replace   将一个值放到记录在其集合中的位置上，并返回此时位于那里的记录
++     entry #fill   为不可重复的结构体成员赋一条记录，或选中 select 中持有记录的一个变体
++     entry #values   可重复标量成员的值，作为 `Ratel.Values`
++     entry #selections   可重复 select 的填入项，按其定义的名称指名，作为 `Ratel.Selections`
++   entry .Values   可重复标量成员的值：`count`、`apply`、`each`，以及 `insert`、`update`、`delete` 和 `move`
++       每个值都在其所在之处读取。
++       在为写入而打开的镜像中，可以放入一个值、给它另一个值、取出或移动它，而无需重写其他值；基于这些值的索引保持同步。
++   entry .Selections   可重复 select 的填入项：`count`、`keyword`、`text`、`record`，以及 `insert`、`fill`、`replace`、`refill`、`delete` 和 `move`
++       填入项属于 select 的某个变体，以其关键字指名。
++       `insert` 放入一个其变体是标志或持有值的填入项；`fill` 放入一个其变体持有记录的填入项；`replace` 和 `refill` 把一个填入项放到另一个的位置上。
++   entry .Renumbering   一个镜像的行在它被重新打包成的镜像中位于何处
++       在打开了新镜像的代码块中，应用于旧镜像的一行，它给出同一条记录在那里所对应的行；对于文档未到达的行则给出 `Unset`。
++   entry .Rows   可重复成员的记录：`size`、`apply`、`each`、`find`、`where`、`sorted`，以及 `insert` 和 `move`
++     entry #count   当前有多少条记录；对于正在被修改的镜像，它可能不等于 `size`
++     entry #insert   将一个值作为新记录放入集合，放在其他记录之后或某个位置之前，并返回该记录
++         镜像必须是为写入而打开的。
++         在写入任何内容之前，值会像该记录类型的文档那样接受检查，其键也会对照其他记录的键接受检查。
++     entry #move   将一个位置上的记录移动到另一个位置
++   entry .Cell   `Ratel.Provider` 的记录建立在其上、其成员从中读取的东西
+
+@ 0 19 0 12ca2faa71ef1d261ad3c5143634046d
++         错误 `↯/s.118.11`：_the RaTEL image cannot be used because `reason`_。
++         `Ratel.Error.Reason` 按 RaTEL 规范的 `↯/t.5` 代码（错误的 bolt 代码携带该代码）将其分支编号为 1 到 30——`BadMagic`、`UnsupportedVersion`、`ReservedSet`、`BadLength`、`BadDirectory`、`ExtentsOverlap`、`DigestMismatch`、`BadSignature`、`SchemaUndecodable`、`SignatureMismatch`、`SchemaUnlayoutable`、`BadTableDirectory`、`BadRootTable`、`BadRef`、`BadRecordIndex`、`RowRevisited`、`BadTag`、`BadUtf8`、`CodecUnresolved`、`CodecDecodeFailed`、`CodecNoncanonical`、`WidthMismatch`、`BadIndex`、`BadTree`、`IndexDisagrees`、`NonzeroPadding`、`ValueHashMismatch`、`InvalidState`、`Dirty`、`BadRowHeader`——并以该分类之外的原因继续编号：`NestingLimitExceeded`（31）、`Unencodable`（32）、`Oversized`（33）、没有索引能回答的查找为 `Unindexed`（34），行中没有、以另一种形式拥有、或没有值的成员分别为 `Unknown`（35）、`Inapplicable`（36）和 `Absent`（37），无法修改的镜像或通过未为写入而打开的读取器进行的修改为 `Unwritable`（38），用不同于读取所用 schema 的另一个 schema 写出的镜像为 `Mismatched`（39）。
++         `↯/t.5.1` 到 `↯/t.5.13`、`↯/t.5.19`、`↯/t.5.28` 和 `↯/t.5.29` 在打开镜像时抛出；其余的由遇到它们的访问或 `verify` 抛出。
++         `CodecNoncanonical` 仅由以 `Ratel.Flag.Canonical` 打开的读取器抛出，`NonzeroPadding` 仅由 `verify` 抛出。
+
+@ 0 13 0 0c3250c93bbc8a280a78ad83df6b128b
++   entry #count   开启结构体正文的子项计数
++       一个限定在 `Int` 范围内的 varint；格式错误时为 `VarintError`（B02）。
++   entry #index   下一个子项的扁平关键字索引
++       一个限定在 `Int` 范围内的 varint；它指名哪个成员是解析器的事，因为读取器不知道任何 schema。
++   entry #scalar   作为文本的一个标量载荷：先是其字节长度，然后是该数量的 UTF-8 字节
++       若长度超出输入范围则为 `ValueTruncated`（B06）。
++       BinTEL 标量就是 TEL 原子的 UTF-8 字节，因此叶子的值语义与文本格式相同：`Int` 字段按文本格式的方式解析该文本。
++   entry #skipScalar   跳过一个标量载荷而不将其物化
++       用于解析器无法识别其索引的子项；若长度超出输入范围则为 `ValueTruncated`（B06）。
++       分帧与编解码器无关，因此经过编码的标量也能被正确跳过。
+
+@ 0 14 0 17d740ef3de26de313fe5a9b86e1ad1c
++       0. 文档自身携带的 schema：其 pragma 之下的内联 schema（§8.4），或自包含 BinTEL 容器中嵌入的 schema（如果传入了的话）；
++       1. 内置 schema——`tels` 元 schema 和 `acceptance` schema——按其固定坐标（`specification.tel/tels:2.1.0`，或较早的 `tels:2.0.0`，带或不带版本固定）或按其签名查找，无需网络访问；
++       2. 每个内容寻址的 `Tels.Resolution.Store`（schema 缓存、LIRA 存储），按签名查找；
++       3. 手头已有的 schema 文档*库*，按签名查找，并把层选择用作分解提示；
++       4. 一个 `Tels.Resolution.Delegate`（LIRA 解析），按签名或选择器查找，并将其返回的内容缓存在第一个存储中；
++       5. 失败，即 `Tels.Resolution.Error(Unresolved(step, identifier))`，指出尝试到的最深一步。
+
+@ 0 6 0 0fcea05f719f031b130e29abbd261d34
++       `resolve` 抛出 `Tel.Error`（某个候选项不是有效的 schema；格式错误的库文档会中止解析，而不是被跳过）、`Bintel.Error`（某个签名在结构上不是签名）和 `Tels.Resolution.Error`（`Unresolved`、`UnknownLayer`、`ComponentCount`、`BaseMismatch`、`LayerMismatch`、`Unverified`）。
++       每个库文档只计算一次指纹——其基础哈希和层哈希，按身份弱引用地记忆——因此针对同一个库解析许多编译指示时不会重新计算哈希。
+
+@ 0 30 0 1c1ac34e58060cf1160b6eea21d12f02
++   entry .telsSignature   内置 `tels` 元 schema 的固定 BASE-256 签名
++       `ÔŀưḞ2żbτȚÆAĄſЬMẍỳϋῩJλḤӛ3ñẉḢkŻẋzǓĥ`：一个黄金值，由测试套件从标准的 `tels.tel` 重新计算。
++       声称该签名的编译指示在内置这一步得到解析。
++   entry .acceptanceSignature   内置 `acceptance` schema 的固定签名，即 `Tel.Acceptance.signature`
++       与 `tels` 一起在内置这一步被识别，因此对等方在交换任何 schema 之前就能解析接受声明。
++   entry .builtins   内置表：每个 schema 的固定引用、它的签名以及为其作答的 `Tels`
++       两行，`tels` 和 `acceptance`，每行都可按坐标（带或不带版本固定）或按签名匹配。
++   entry .Resolved   解析的结果：组合后的 schema、它的源文档、它的签名身份，以及作答的步骤
++     entry #schema   与编译指示的层选择组合后的 schema
++     entry #document   它所来自的 schema 文档，对内置 schema 为 `Unset`
++     entry #signature   匹配它时所依据的签名身份：基础加上选中的层
++         当委托方的应答被存储时，也是它被缓存所用的键。
++     entry #step   作答的是哪个 `Tels.Resolution.Step`：`Embedded`、`Builtin`、`Cache`、`Library` 或 `Lira`
++   entry .inlineSchema   内联 schema 的主体所定义的 schema，与它声明的每一层组合
++       `SchemaResolver.inlineSchema(body)`，用于 `Tel.Pragma#body` 或 `Tel#schemaBody` 给出的 schema 文档。该主体完全按内置 `tels` 之下的 schema 文档来解释，因此 `.Resolved` 的签名就是同一 schema 写在独立文件中时的签名，其步骤为 `Embedded`。不是有效 schema 的主体会引发它所触发的 `Tel.Error`，此时文档没有文档 schema。
++   entry .resolve   针对给定的存储、库、委托方和嵌入的 schema，为编译指示运行各解析步骤
++       `SchemaResolver.resolve(pragma, stores = List(), library = List(), delegate = Unset, embedded = Unset, axiom = Tels.Axiom.tels)`：`stores` 按顺序查询，委托方的应答缓存在第一个存储中；`library` 是 schema `Tel` 文档的列表；`embedded` 是自包含 BinTEL 容器所携带的签名与 schema 主体对，声称的编译指示签名必须与之一致。
++       结果是一个 `.Resolved`。
++       带有内联 schema 的编译指示解析为其主体的 `.inlineSchema`，不做任何查找：它的引用和层选择被忽略，它所声称的签名必须是计算得出的签名。
+
+@ 0 19 0 13122a720a20971803e43417ddb31b68
++       不供直接使用：该对象的存在是为了让宏有一个稳定的归属。
++       （`object Tel`，即 `Tel` 的伴生对象，声明在同一个源文件中，其文档位于 `Tel` 之下。）
++   entry .identityOf   `TelSchematic.Identity` 背后的宏：一个类型的简单名称及其外围作用域，由内向外
++       派生 schema 中正是借此区分两个简单名称相同的类型，并识别出被到达两次的同一类型。
++   entry .assignments   将积类型的 `@assign(layer)` 注解读取为 `(field, layer)` 对
++       层必须由其单例对象指名，声明为 `object name extends Tel.Layer("name")`；其他任何形式都是在该参数处的编译错误。
++   entry .retractions   将和类型的 `@retract(layer)` 注解读取为 `(case, layer)` 对
++   entry .telp   `telp"…"` 背后的宏：用 `Telp.parse` 解析字面量，并将插入符指向有问题的组件
++   entry .interpolator   `tel"…"` 背后的宏：在编译时解析静态部分，并拼接各个空洞
++       支持在复合项的原子位置进行替换（`tel"name $percy"`）；解析失败的跨度会被映射回字面量中。
++   entry .extractor   `tel"…"` 模式背后的宏：一个编译时模式，以空洞作为捕获位置
++   entry .matchDocument   提取器所拼接的运行时匹配器：若输入匹配，则按文档顺序给出捕获的内容
++   entry .stagedParsable   `Tel.Parsable.staged` 背后的宏：为 case class 生成的单态解析器
++       要求是顶层或嵌套在对象中、只有一个参数列表的 case class；当没有 `@name` 注解能重命名关键字时，关键字会编译为打包字的比较。
+
+@ 0 22 0 1260573e5bd6fc610be5eddbeffa02d1
++         以 `Self` 为类型的类型类不能出现在 `derives` 子句中，因此这个参数化的子特质——它*就是*一个 `Play is BintelInlinable`——是该子句合成到 `Play` 的伴生对象中的东西，生成器的召唤会在那里找到它。
++         解析阶梯会解开委托，因此结构化实例保持其生成器身份。
++     entry .derived   基于 `BintelInlinable.derived[value]` 的载体
++     entry #parse   委托给被包装实例的生成器
++     entry #absent   委托给被包装实例的缺失处理
++   entry .int   `Int` 的叶子生成器：将标量文本解析为整数，否则为 `NotScalar`
++   entry .long   `Long` 的叶子生成器
++   entry .boolean   `Boolean` 的叶子生成器：`true` 或 `false`，否则为 `NotScalar`
++   entry .double   `Double` 的叶子生成器
++   entry .text   `Text` 的叶子生成器：标量的文本原样
++   entry .string   `String` 的叶子生成器
++   entry .iterable   可内联元素类型的可重复字段的标记实例
++       可重复字段的多次出现由其*结构体*生成的解析器收集，因此该实例的存在只是为了让元素的实例在阶梯中可及；集合没有独立的 BinTEL 形式，直接调用其生成器是一个指明这一点的编译错误。
++   entry #parse   代码生成器：从定位在值载荷处的读取器的 `Expr`，得到值的 `Expr`
++   entry #absent   当此类型字段的索引从未在结构体正文中出现时，该字段产生的代码
++       除非被重写，否则以 `Tel.Error(Absent)` 中止；原始类型实例会抛出错误并以哨兵值（`0`、`false`、`t""`）继续，与运行时实例相同。
+
+@ 0 21 0 1d06effa8116628808116c8b37f70a9f
++         以 `Self` 为类型的类型类不能出现在 `derives` 子句中，因此这个参数化的子特质——它*就是*一个 `Play is Inlinable`——就是该子句合成到 `Play` 伴生对象中的东西，生成器的召唤会在那里找到它；解析阶梯会解开委托，使结构化实例保持其生成器身份。
++     entry .derived   基于 `Inlinable.derived[value]` 的载体
++     entry #parse   委托给被包装实例的生成器
++     entry #absent   委托给被包装实例的缺失处理
++   entry .int   `Int` 的叶子生成器，与 `Tel.Parsable` 的实例对应，区分 `Absent` 与 `NotScalar`
++   entry .long   `Long` 的叶子生成器
++   entry .boolean   `Boolean` 的叶子生成器
++   entry .double   `Double` 的叶子生成器，解析原子的文本
++   entry .text   `Text` 的叶子生成器：原子本身，若没有则为 `Absent`
++   entry .string   `String` 的叶子生成器
++   entry .iterable   由可内联元素构成的集合，在字段位置逐次收集每个出现
++       在字段位置，派生生成器从不调用此实例的生成器：它通过元素自己的生成器收集关键字的每一次出现。
++       作为集合读取的单个条目就是一个元素，与运行时的 `Tel.Parsable.iterable` 行为一致。
++   entry #parse   代码生成器：从读取器和当前缩进的 `Expr` 得到值的 `Expr`
++   entry #absent   当此类型字段的关键字始终没有出现时所产生的代码
++       除非被覆盖，否则以 `Tel.Error(Absent)` 中止；原语实例会抛出错误并以一个哨兵值继续。

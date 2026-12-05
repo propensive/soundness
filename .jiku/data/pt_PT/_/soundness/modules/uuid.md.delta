@@ -1,0 +1,34 @@
+jiku 2 language
+
+@ 0 1 0 0c877cfdf2c0d9f70c063fce9c7e4e14
++ é analisado a partir de texto com um erro tipado em caso de falha. Os seus bytes e bits ficam
+
+@ 0 2 0 0da1d86f2ccc421718a71c56556f670c
++ devolve um valor quebrado. Um UUID que não pode ser construído malformado é
++ [segurança por construção](../../philosophy/safety-by-construction.md) na sua forma mais
+
+@ 0 1 0 1c5aa1501807066d18d0ca9009d5b2c2
++ Tudo vem do pacote `soundness`. O segundo import permite que os exemplos imprimam os seus
+
+@ 0 2 0 17aafa525e7f7bd61d4b11d3d7878e4c
++ row  `id.text`  o texto canónico
++ row  `id.in[Data]`  os dezasseis bytes, com a metade mais significativa primeiro
+
+@ 0 1 0 0d3ccfccdf878d960acd825172d76d6d
++ O [interpolador] `uuid"…"` escreve um identificador conhecido e verifica-o em tempo de
+
+@ 0 1 0 1666510b48104f810730bcac37413172
++ `Uuid.Error` em caso de falha, que a [estratégia] no âmbito trata:
+
+@ 0 1 0 13483392f0992d1c1e0a23d7f2741336
++ serve num padrão:
+
+@ 0 2 0 0c01a79aeff4c6850e9a48ae1db9420a
++ `as[Uuid]` [descodifica](decoding.md#decoding-a-value) texto da mesma forma, então um campo
++ `Uuid` numa case class é lido de [JSON](json.md) ou de um
+
+@ 0 1 0 115f1a63aaa8691802d0a89ddcee53fc
++ `text` dá o texto canónico de um UUID. Os seus dezasseis bytes e as suas duas metades de 64 bits
+
+@ 0 1 0 00de3a62d32728ba064be08ae934680a
++ Dois identificadores combinam-se com ou exclusivo, e um é invertido com `~`. Isso serve para as

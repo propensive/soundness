@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 184ead9dc4b8f16f1e88352526ed18c7
++ # O que um pedido que falhou se torna
+
+@ 0 2 0 07167a5bb81749f3176b8ba1353a9a48
++ `fetch` e `receive` não decidem o que significa uma ligação recusada ou uma página que falta. O
++ método que os chama decide, e o mesmo pedido serve a cada escolha.
+
+@ 0 1 0 11349dae415b11610bc5e53662b16d53
++ [Escolher uma estratégia](../../soundness/modules/errors.md#choosing-a-strategy) as maneiras de

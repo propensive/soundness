@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 3 0 11474942538b93b909e8954b893e2970
++ Klasy wcale nie muszą być w plikach. Mapa ze ścieżek na ścieżce klas do bajtów buduje classloader w
++ ten sam sposób: definiuje on każdą klasę z bajtów pod jej ścieżką i udostępnia każdy wpis jako
++ zasób. Tak uruchamia się kod skompilowany w pamięci:
+
+% 2 1 0 0f7f148c654b49a00f9a160bec573620
+
+% 0 1 0 104035cf9b293abe1e748915e34a8cd1
+
+% 0 1 0 1904856455117e29193e1c5613d67c48
+
+% 1 1 0 095fa8cc69721f0b0e45a62b52a4d4fb
+
+@ 0 2 0 0ea2b33d7b56c3ab139a4d19ef4272c7
++ Jego rodzic jest zawsze wskazywany, ponieważ kod, który właśnie skompilowano, został skompilowany
++ względem czegoś.

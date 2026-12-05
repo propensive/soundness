@@ -1,0 +1,124 @@
+jiku 2 language
+
+@ 0 11 0 0a70428ef42763e516e6a417d0cbf6a6
++       `MacAddress`, `EmailAddress`, `Port` с `Tcp`, `Udp` и `Quic`, `Endpoint` и расширение
++       `on`, `NetworkInterface`, `Internet`/`Online` и пакет `internetAccess`, а также
++       интерполяторы `ip"…"`, `subnet"…"`, `mac"…"`, `tcp"…"` и `udp"…"`.
++     - `urticose.url` — `Url` с `HttpUrl`, `Scheme`, `Authority`, `Origin`, плоскость `Www`, на
++       которой находится путь URL, и интерполяторы `url"…"`, `host"…"` и `email"…"`.
++     - `urticose.ansi` — given `teletypeables.urlTeletype`, который отображает URL в терминале
++       подчёркнутым и окрашенным, с `UrlPalette` для его цвета; вынесен отдельно, чтобы разбор
++       URL не тянул за собой стек ANSI.
++     - `urticose.dns` — `Dns`: словарь RFC 1035 из имён, вопросов, записей и сообщений, их кодек
++       передачи, `Dns.resolve` через резолвер платформы, интерполятор `dns"…"` и расширения
++       `dnsName` и `reverseName`.
+
+@ 0 4 0 1950c70fd79afbee17c90a7a3af45d5d
++ entry .UrlPalette   цвета, нужные стилизованному URL: `Palette` в sRGB с цветом `link`
++     Уточнение `Palette` из `escapade`,
++     `Palette { type Form = Srgb; def link: Color in Srgb }`, которое
++     `teletypeables.urlTeletype` принимает контекстно, чтобы раскрасить URL. Объявлено в
++     `urticose.ansi`.
+
+@ 0 6 0 007e2b84bf1ec93915808b449f57ae25
++       Без импорта URL всё равно отображается в строке `e"…"` через запасной вариант escapade
++       для любого типа `Showable`, но без стиля: потерянный импорт тихо ухудшает результат, а не
++       приводит к ошибке компиляции. Объявлен в `urticose.ansi`.
++   entry .urlTeletype   отображает `Url` подчёркнутым, цветом `link` палитры
++       Для цвета нужен given `UrlPalette` в области видимости. Простой текст отображения — это
++       показываемая форма URL.
+
+@ 0 19 0 1f95b140d0f1fdc203a3d7ecfbc177e8
++         `Dns.Type(number)` оборачивает любой номер; `A`, `Ns`, `Cname`, `Soa`, `Ptr`, `Mx`,
++         `Txt`, `Aaaa`, `Srv`, `Opt`, `Nsec` и `Any` — распознаваемые. Тип показывается как его
++         мнемоника или как `TYPE99` (RFC 3597) для неизвестного номера.
++     entry .A   тип 1: адрес IPv4
++     entry .Ns   тип 2: сервер имён
++     entry .Cname   тип 5: каноническое имя
++     entry .Soa   тип 6: начало зоны полномочий
++     entry .Ptr   тип 12: указатель
++     entry .Mx   тип 15: почтовый обменник
++     entry .Txt   тип 16: текстовые строки
++     entry .Aaaa   тип 28: адрес IPv6
++     entry .Srv   тип 33: расположение службы
++     entry .Opt   тип 41: псевдозапись EDNS(0)
++     entry .Nsec   тип 47: next secure, в том виде, в каком его использует mDNS
++     entry .Any   тип 255: любой тип, в вопросе
++     entry .showable   отображает тип как его мнемонику или `TYPE1234` для неизвестного номера
++     entry .inspectable   отладочное отображение, совпадающее с показываемой формой
++     entry #number   номер типа в передаваемых данных
++   entry .NetClass   класс записи: `Internet`, `Any` или любой номер
+
+@ 0 10 0 00ee72b9e32b6b32052a05fb292a0e43
++         `Dns.Question(name, rtype, netClass = NetClass.Internet, unicast = false)`. Поле
++         `unicast` — это бит «QU» mDNS (RFC 6762 §5.4), устанавливаемый, когда запрашивающий
++         принимает одноадресный ответ; в передаваемых данных он записывается как старший бит
++         класса и для обычного DNS выключен.
++     entry .showable   отображает вопрос как `name class type`
++     entry #name   имя, о котором спрашивают
++     entry #rtype   запрашиваемый тип записи
++     entry #netClass   класс, `Internet`, если не задано иное
++     entry #unicast   принимается ли одноадресный ответ (mDNS)
++   entry .Rdata   типизированные данные записи: по кейсу на каждый распознаваемый тип или `Unknown`
+
+@ 0 21 0 12d8aec0b258d5c31708ddd9e9d0ff18
++           Компаньон непрозрачного типа `Port`, экспортируемый вместе с ним в пакет `urticose`.
++       entry .underlying   объявляет представление непрозрачного типа, `Int`, для обобщённого механизма
++       entry .showable   отображает порт с любым уточнением как его номер, так что `tcp"docker".show` — это `t"2375"`
++       entry .encodable   кодирует порт как текст его номера
++       entry .inspectable   отладочное отображение, `⌗8080`, для порта с любым уточнением
++           Параметризован по каждому подтипу `Port`, поскольку порт обычно уточняется больше
++           одного раза (`Port over Tcp of 25`), а `Self` класса типов инвариантен.
++       entry .decodable   читает порт из текста его номера, порождая `Number.Error` или `Port.Error`
++           Нужны `Tactic[Number.Error]` для текста, который не является числом, и
++           `Tactic[Port.Error]` для числа вне диапазона 1–65535. Результат — неуточнённый `Port`.
++       entry .unsafe   приводит число к `Port over transport` без проверки диапазона
++           Для макросов интерполяторов, которые уже проверили число; проверяющая форма — `.apply`.
++       entry .apply   `Port[Tcp](8080)` — проверенный номер порта; `Port[Tcp]()` — порт, о котором система сообщает, что он не используется
++           `Port[transport](number)` порождает `Port.Error`, если номер не лежит в диапазоне
++           1–65535; транспорт задаётся явно или выводится из ожидаемого типа
++           (`val p: Udp.Port = Port(53)`). `Port[transport]()` требует
++           `transport is Allocatable` — `Tcp.allocatable` или `Udp.allocatable`; для `Quic` его
++           пока нет — и привязывает, а затем освобождает пробный сокет этого вида, чтобы найти
++           эфемерный порт, так что результат был свободен мгновение назад, но не зарезервирован.
++       entry .Error   порождается, когда номер порта вне диапазона 1–65535
+
+@ 0 13 0 10d33af41684e4c20e1b81ea4a444c17
++         Case-класс `Ipv4Subnet` и его компаньон, экспортируемые в пакет `urticose`.
++     entry .showable   отображает подсеть как `address/prefix`
++     entry .inspectable   отладочное отображение, совпадающее с показываемой формой
++     entry .encodable   кодирует подсеть как текст `address/prefix`
++     entry .decodable   читает подсеть из текста `address/prefix`, порождая `IpAddress.Error`
++         Нужна `Tactic[IpAddress.Error]`: `SubnetWrongFormat` — если нет ровно одного `/`,
++         `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` — больше 32, и собственные
++         причины адреса.
++     entry .parse   читает подсеть из текста, как это делает `.decodable`
++     entry #ipv4   сетевой адрес, с битами хоста, замаскированными в ноль
++     entry #size   длина префикса, 0–32
++     entry #has   попадает ли адрес в подсеть, как `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
++   entry .Ipv6   адрес IPv6; см. `urticose.Ipv6`
+
+@ 0 22 0 0eb7b17f5f9a373c0402eb418fdfd114
++         Case-класс `Ipv6Subnet` и его компаньон, экспортируемые в пакет `urticose`.
++     entry .showable   отображает подсеть как `address/prefix`, с адресом в его кратчайшей форме
++     entry .inspectable   отладочное отображение, совпадающее с показываемой формой
++     entry .encodable   кодирует подсеть как текст `address/prefix`
++     entry .decodable   читает подсеть из текста `address/prefix`, порождая `IpAddress.Error`
++         Нужна `Tactic[IpAddress.Error]`: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
++         `Ipv6SubnetPrefixOutOfRange` — больше 128, и собственные причины адреса.
++     entry .parse   читает подсеть из текста, как это делает `.decodable`
++     entry #ipv6   сетевой адрес, с битами хоста, замаскированными в ноль
++     entry #size   длина префикса, 0–128
++     entry #has   попадает ли адрес в подсеть, как `subnet"2001:db8::/32".has(ip"2001:db8::1")`
++   entry .bytes   октеты `Ipv4 | Ipv6` в сетевом порядке, четыре или шестнадцать, в виде `Data`
++       Одно расширение над объединением, поскольку given не может быть нацелен на объединение;
++       поэтому оно разрешается для каждого из адресов по отдельности и для объединения вроде
++       `Host`.
++   entry .subnet   `ipv6.subnet(size)`: `Ipv6Subnet` для длины префикса; а также макрос, стоящий за `subnet"…"`
++   entry .emailAddress   макрос, стоящий за `email"…"`
++   entry .hostname   макрос, стоящий за `host"…"`
++   entry .portService   макрос, стоящий за `tcp"…"` и `udp"…"`: номер или имя службы IANA в порт
++       Ищет имя в таблице имён служб, поставляемой как ресурс пути классов (или загружаемой
++       с IANA, если ресурс отсутствует), для запрошенного транспорта.
++   entry .ip   макрос, стоящий за `ip"…"`
++   entry .mac   макрос, стоящий за `mac"…"`

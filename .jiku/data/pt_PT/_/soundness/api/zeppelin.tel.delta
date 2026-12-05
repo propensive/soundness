@@ -1,0 +1,222 @@
+jiku 2 language
+
+@ 0 1 0 0ad977f95103005707f7a459a49ef759
++ info   arquivos ZIP e JARs como valores imutáveis: caminhos de entradas tipados, conteúdo em stream, leitura com âmbito
+
+@ 0 1 0 1487df979e0416bf097c6437e816af24
++     lugar. `path.open[Zip]()` (ou `data.open[Zip]()`), por sua vez, abre um âmbito no qual
+
+@ 0 1 0 08aca644b54aed43062ca655e5421488
++     durante o bloco, de modo que as entradas precisam de ser consumidas dentro dele;
+
+@ 0 1 0 1c5ed03f24bb53341af1ca98091654a9
++     registos ZIP64, que são reconstruídos; as entradas podem ser alinhadas para mapeamento em
+
+@ 0 1 0 0ab3c3291792987f0ffff9edaf4b9c35
++     registos ZIP64.
+
+@ 0 1 0 03babef9b2d08fa111c2fdcd9da4079c
++     A compressão é uma política contextual `Zip.Compression`: deflação por omissão, por meio do
+
+@ 0 1 0 0fda39f7632991ff159bc5b08f266e08
++     tornaria uma entrada menor. Cada falha é um `Zip.Error` cujo `Zip.Error.Reason` diz o que
+
+@ 0 2 0 13f831639ed0289817fb257b2697cd08
++     `FilesystemBackend` do galilei compile, já que cada arquivo é lido por meio do backend no
++     âmbito. Por enquanto, os arquivos ZIP só abrem para leitura: um modo `Write` é recusado.
+
+@ 0 1 0 0c576b74511675cb16d893abdabbb9b6
++ entry .Zip   a forma e o plano ZIP: entradas, compressão, erros e o handle de arquivo com âmbito
+
+@ 0 1 0 0190b06f2fae7d151a9dd258e40bbcd2
++       `Zip` são duas coisas que partilham um nome. Como **tipo**, é a _forma_ do arquivo ZIP,
+
+@ 0 1 0 0892557def2c5b3f131ea10466f6076e
++       os tipos que cada arquivo ZIP usa — `Entry`, `Compression`, `Method`, `Error`, `Event` e
+
+@ 0 1 0 03bbb01d40ca293617140b789e5bb8a0
++       com `..` ou contém um carácter que o Windows ou o formato proíbe não é descodificado.
+
+@ 0 1 0 1b38bd572f2b065a171732e4c88c4045
++       `.` nem `..`. As regras são aplicadas a cada nome de entrada com que um arquivo ZIP é lido,
+
+@ 0 1 0 01191a4bf617388d0b8035ff3227c706
++       ficheiros Linux como um caminho dentro de um arquivo ZIP.
+
+@ 0 5 0 13770767c8ae8a880a6736875e858b27
++       A raiz de um arquivo ZIP é implícita no nome de cada entrada, por isso não ocupa nenhum
++       carácter, e qualquer texto é descodificado como a raiz `%`.
++   entry .openable   abre um arquivo ZIP num caminho como `Zip`: `path.open[Zip]()`
++       O given de `Openable` para qualquer tipo de caminho num plano com um `FilesystemBackend`
++       no âmbito. Ele precisa desse backend, de uma `Tactic[Zip.Error]` e de uma
+
+@ 0 1 0 01af9ff1d4453480113c51a6ce06ed84
++       está envolvido, mas o acesso tem âmbito mesmo assim, por coerência com um arquivo ZIP
+
+@ 0 1 0 16a7704e7345af3907cfa3f272a1d559
++       `Zip.Compression` (a deflação predefinida está no âmbito implícito). Veja `Zip.Archivable` para
+
+@ 0 1 0 1c65df6fb4b087711c64b97ef7205d6e
++   entry .Archivable   o arquivador por trás de `directory.archive[Zip]()`: todos os descendentes, numa ordem fixa
+
+@ 0 2 0 0296b07f29b718d10dfa93613b3ccd07
++         Cada descendente do diretório torna-se uma entrada — um diretório como entrada de
++         diretório, um ficheiro com o seu conteúdo e a sua data de modificação — em pré-ordem, com os
+
+@ 0 1 0 1f7df185bddc54c7142dfeaa7fcffabe
++         simbólicos, por isso os links são seguidos. A `Zip.Compression` contextual aplica-se, a
+
+@ 0 1 0 16f23ebe69b5f76101ce16dd9b8cd339
++         um ficheiro ilegível lança `Io.Error`.
+
+@ 0 1 0 1d902a15b168a2971b12316f3190c054
++   entry .Method   o método de compressão registado numa entrada: `Stored` ou `Deflate`
+
+@ 0 1 0 0e4a8c36622b3a8d10796a935bf44e7d
++         O que os bytes de uma entrada de facto são no arquivo ZIP, em oposição à política
+
+@ 0 1 0 09ad583a5f736974104e0e55757a7226
++     entry #id   o número do método num cabeçalho ZIP: `0` para `Stored`, `8` para `Deflate`
+
+@ 0 1 0 1edec9708418f2c80141c9df22ae3c02
++         cada entrada como estão; `Deflate(level)` deflaciona, recorrendo ao armazenamento para
+
+@ 0 1 0 11b14446ef6f44c01e2c64dbecc46ef9
++     entry .default   a política predefinida, `Deflate(-1)`, encontrada no âmbito implícito sem importação
+
+@ 0 3 0 10f7c86967712b861c134b179ff79c02
++     entry .apply   uma entrada criada a partir de qualquer conteúdo em stream, comprimido sob a política no âmbito
++         `Zip.Entry(ref, content)` lê o conteúdo uma vez, calcula o seu CRC-32, e armazena-o ou
++         deflaciona-o conforme diz a `Zip.Compression` contextual, com a época DOS (1º de janeiro de
+
+@ 0 2 0 1d43823b8c38c94c1d19107ac886a730
++         Como `.apply`, com a data registada nos campos de data e hora DOS da entrada, em UTC, já
++         que um carimbo de tempo ZIP não regista fuso. O instante pode ser de qualquer tipo
+
+@ 0 1 0 1dac414334f3d7ae1afed40e1bfefee7
++         consegue representar, é registado como o primeiro segundo de 1980, e as horas DOS são
+
+@ 0 1 0 160f350f3817a7d5109c6bc91b497232
++     entry .streamable   lê o conteúdo descomprimido de uma entrada como bytes, ou como qualquer tipo descodificável
+
+@ 0 1 0 05e7d9c82e47fed60335e257b9a6d1af
++         `read[Text]`, `read[Data]` ou como qualquer coisa descodificável a partir de um stream;
+
+@ 0 1 0 0b979bc5eb78652f08dd3c95456a9cb0
++     entry #alignment   o múltiplo de bytes em que os dados da entrada precisam de começar; `1` para nenhum
+
+@ 0 3 0 05ff29077c2d32a5150c1607646b47da
++         escritos num descritor de dados depois do payload, que é como um arquivo ZIP é escrito
++         num sink que não permite seek. O bit 11, que indica que o nome é UTF-8, é ativado por
++         omissão exatamente quando o nome precisa dele.
+
+@ 0 7 0 1deaad6682c03a3404900f7f9ee6990b
++     entry #internalAttributes   os atributos internos do ficheiro, ou `Unset` para nenhum
++     entry #externalAttributes   os atributos externos do ficheiro, onde fica um modo Unix, ou `Unset` para a predefinição
++         A predefinição é `0x10`, o atributo de diretório do DOS, para um diretório, e 0 nos outros
++         casos. Um modo Unix fica nos dezasseis bits superiores.
++     entry #localExtra   o campo extra do cabeçalho local, sem o seu registo ZIP64, ou `Unset`
++     entry #centralExtra   o campo extra do cabeçalho central, sem o seu registo ZIP64, ou `Unset`
++         O registo ZIP64 fica de fora dos dois campos extras porque o escritor reconstrói-o a
+
+@ 0 1 0 1a73c4011b2443bd14d2dc425521f5fd
++         Os escritores diferem: alguns repetem-nos, outros deixam-nos zerados, só com o descritor de
+
+@ 0 1 0 177a1d5c091928970abf3e63e7d92941
++     entry #aligned   a mesma entrada, com os seus dados obrigados a começar num múltiplo de um deslocamento em bytes
+
+@ 0 1 0 1005d070cea066490302b2fbbabf5ec5
++     entry #asDirectory   a mesma entrada, registada como diretório
+
+@ 0 1 0 1820c25c9a34bb240e6c3d127014b49f
++         `localSizes` — tem como predefinição o valor atual da entrada, de modo que uma chamada nomeia
+
+@ 0 1 0 13d586b1ce4d7b5f0ff78ee5e698e423
++           row  `WriteUnsupported`  9  _ZIP archives cannot yet be opened for writing_  um arquivo ZIP aberto num modo com `Write`
+
+@ 0 1 0 14a9016f1f61976900f90530a05d1417
++       entry .DuplicateEntry   duas entradas de um arquivo ZIP partilham um caminho
+
+@ 0 1 0 13bb501f24b92a530170a945e278f076
++       entry .BadSignature   a assinatura de um registo não é a esperada naquela posição
+
+@ 0 1 0 1f06e6e9cd3815071dfd648e8adc243d
++         entry #detail   o que correu mal
+
+@ 0 1 0 0485ba79afe69b7f15b3f832d38bff15
++   entry .Event   o que a leitura de um arquivo ZIP regista no log
+
+@ 0 3 0 0e49f8dcc4eae83104a9bbc8afacf629
++         `Zipfile.read` a partir de um caminho regista `Read` no nível `info`, com a tag
++         `Log.Serialization`. Um `Zip.Event is Loggable` precisa de estar no âmbito para essa
++         leitura; `logging.silentLogging` descarta-o.
+
+@ 0 1 0 08b0f84f1924aabb042b113b4363f672
++         O handle com âmbito que `path.open[Zip]()` e `data.open[Zip]()` fornecem, e que `zipfile`
+
+@ 0 1 0 03dfc6bf43e95da10496676695dd5643
++         mantida aberta pelo backend de sistema de ficheiros durante o bloco, de modo que as
+
+@ 0 1 0 0b98fdf447f140db19a0ae3a9abaf3f2
++         de ser consumidas dentro do bloco.
+
+@ 0 1 0 06c7c4ba3456b3b20da516374a540457
++     entry #entry   a entrada num caminho, lançando `Zip.Error` com o motivo `NotFound` se não houver nenhuma
+
+@ 0 1 0 0238cede29fcf419037e04e135be3a20
++   entry .Openable   o abridor por trás de `path.open[Zip]()`, para um caminho em qualquer plano com um backend de sistema de ficheiros
+
+@ 0 1 0 1712117d581558ed02ec5c7c6af666a2
++     entry #open   analisa o arquivo ZIP por meio da visão do ficheiro do backend, e executa o bloco
+
+@ 0 1 0 0978b2a5a5f86e7211d15f2ffb5dd85e
++       início, e cada deslocamento que ele regista é relativo, de modo que um arquivo ZIP
+
+@ 0 1 0 1bcbaa4bc93455010516f5a6914dfd26
++       ZIP. Ler um arquivo ZIP com bytes iniciais devolve-os como o seu `prefix`.
+
+@ 0 4 0 0960b348e27921f504e622c770fc176d
++       `Zipfile.read(path)` lê o diretório central por meio do `FilesystemBackend` no âmbito,
++       precisando de uma `Tactic[Io.Error]` e de uma `Tactic[Zip.Error]`, e regista
++       `Zip.Event.Read` no log, de modo que um `Zip.Event is Loggable` também precisa de estar no
++       âmbito. `Zipfile.read(data)` lê a partir de bytes e não regista nada. Aqui só são lidos o
+
+@ 0 3 0 0488124f40a6969b04d8a304aba915b9
++   entry .rebase   desloca o único deslocamento físico de um arquivo ZIP64, depois de bytes serem acrescentados no seu início
++       Cada deslocamento que um arquivo ZIP regista é relativo ao seu diretório central, com uma
++       exceção: o ponteiro do localizador ZIP64 para o registo ZIP64 de fim de diretório central
+
+@ 0 1 0 0398bf109214610f1d1445c71fffc9c1
++       por meio do `FilesystemBackend` no âmbito; um arquivo ZIP sem localizador ZIP64 — qualquer
+
+@ 0 1 0 1697807e4e06c2ba18788ffe09fce6a7
++   entry #entry   a entrada num caminho, lançando `Zip.Error` com o motivo `NotFound` se não houver nenhuma
+
+@ 0 1 0 1d06f279119df5d70b3270686e0ac332
++       duas entradas partilharem um caminho, já que nenhum leitor conseguiria resolvê-las. O
+
+@ 0 1 0 1f95bef68cdf371d108b03c249234de4
++       limitados —, depois o diretório central e os registos de fim, com registos ZIP64 onde
+
+@ 0 1 0 15b9e51f35ad8a450a132643cef83ad0
++       conteúdo comportam-se exatamente como na forma `Zip`. Um JAR é escrito como qualquer outro
+
+@ 0 2 0 1adbeaff50417f760d53185e60007eb0
++       `\r\n` e uma linha em branco encerrando a secção principal. A entrada é comprimida sob a
++       `Zip.Compression` no âmbito, e a convenção prefere que ela venha primeiro no `Zipfile`.
+
+@ 0 1 0 0c6bb6c8c847d3b30d464cb6e4cc6af1
++         linha em branco, que encerra a secção principal, de modo que as secções por entrada não são
+
+@ 0 1 0 0f4b5e8a6c31ccd8149b5f960baaa431
++   entry .JarOpenable   o abridor por trás de `path.open[Jar]()`, para um caminho em qualquer plano com um backend de sistema de ficheiros
+
+@ 0 1 0 007c2618656628fe1e940274fbb2136f
++     entry #open   analisa o arquivo por meio da visão do ficheiro do backend, e executa o bloco
+
+@ 0 1 0 164dae5ce82cf6641c5b6fd7bad8f003
++   entry .openable   abre um JAR num caminho como `Jar`: `path.open[Jar]()`
+
+@ 0 2 0 0eb8117481174fc91b7d262abeefca04
++ entry .zipfile   o handle de arquivo ZIP no âmbito, dentro de um bloco `path.open[Zip]()` ou `open[Jar]`
++     Nomeia o `Zip.Handle` contextual, como o `file` do galilei nomeia um ficheiro aberto. É

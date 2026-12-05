@@ -4253,7 +4253,7 @@ object release extends Module:
   // What a compile of the documentation reads, besides those jars: the store, its live tree,
   // Fuel's configuration and the fixtures of the fences.
   def docsSources = Task.Sources(
-    mill.api.BuildCtx.workspaceRoot / ".orthant",
+    mill.api.BuildCtx.workspaceRoot / ".jiku",
     mill.api.BuildCtx.workspaceRoot / "doc",
     mill.api.BuildCtx.workspaceRoot / ".pyrocosm" / "fuel",
     mill.api.BuildCtx.workspaceRoot / "etc" / "fixtures")

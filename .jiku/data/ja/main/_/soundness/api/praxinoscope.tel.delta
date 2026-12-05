@@ -1,0 +1,79 @@
+jiku 2 language
+
+@ 0 19 0 16ab3f4542a3b7a90272d382a6f58b59
++       何がなぜ拒否されるか。後方参照 `\1` や `\k<name>`（`Backreference`）、先読み・後読み `(?=…)`、`(?!…)`、`(?<=…)`、`(?<!…)`（`Lookaround`）、強欲な `*+`（`PossessiveQuantifier`）、アトミックグループ `(?>…)`（`AtomicGroup`）、`i`、`m`、`s`、`U` 以外のフラグ文字（`Flag`）、1000 を超える繰り返し回数（`RepetitionTooLarge`）、意味を持たない文字のエスケープ（`InvalidEscape`）、そして構造上の誤り（閉じられていないグループ、クラス、繰り返し、余分な `)`、空の `[]`、逆転した `[z-a]`）である。
++       数字が続かない `{` は、RE2 の読み方どおりリテラルである。したがって `a{x}` はその四文字にマッチする。
++   entry .apply   `Motif(text)`：`.parse` と同じ
++   entry .staged   コンパイル時にコンパイルされたモティーフを、パターンごとに高々一度だけ再構築する
++       `Motif.staged(pattern, captures, program)` は、ステージングされたモティーフが展開される形である。
++       プログラムは名前渡しであり、あるパターンについての最初の呼び出しでのみ実体化され、その後はパターンのテキストをキーとするキャッシュから提供される。
++       `regexBackends.re2` のもとの `case r"…" =>` はマッチのたびに抽出子を構築するので、キャッシュがなければステージングされた表は毎回再構築されることになる。
++       ステージングされたモティーフの `node` は `Node.Empty` である。
++   entry .maxRepetition   `{n,m}` 量指定子が指定できる最大の回数。RE2 の定めるとおり 1000
++       有界な繰り返しは展開によってコンパイルされるので、この上限がプログラムの大きさを制限する。これを超えると `Motif.Error.Reason.RepetitionTooLarge` になる。
++   entry .Node   パースされたパターンの構造的な形
+
+@ 0 6 0 171949d1193e6e200ce191dda36665da
++         `Ranges` は `#spans` を、両端を含む境界を交互に並べたリスト `lo :: hi :: lo :: hi :: …` として保持する。ソートされ、互いに素で、隣接することがないので、二つの集合はその並びが等しいときに限り等しい。
++         コンストラクターは private である。`.apply`、`.point`、`.empty` と名前付きのクラスが正規化された集合を作り、`#union`、`#negate`、`#intersect`、`#folded` が不変条件を保つ。
++         記号は順序付きのアルファベットの `Int` で符号化された要素であり、現在は `.maxSymbol` までの Unicode コードポイントである。
+
+@ 0 38 0 14ba52eea0eb50571111e40e14220578
++     entry .maxSymbol   Unicode コードポイントの領域で最大の記号：`0x10ffff`
++         `#negate` が補集合をとる際の上限である。
++         他の記号の領域はどれもこれより小さいので、普遍的な上限として安全である。
++     entry .empty   記号を一つも持たない集合
++     entry .apply   `Ranges(lo, hi)`：`lo` から `hi` までの両端を含む並び
++     entry .point   `Ranges.point(symbol)`：一つの記号からなる集合
++     entry .digit   `\d`：ASCII の数字 `0`–`9`
++         RE2 の perl クラスは、`.word` と `.space` と同じく ASCII のみである。
++     entry .word   `\w`：ASCII の文字、数字、`_`
++     entry .space   `\s`：タブ、改行、垂直タブ、改ページ、復帰、空白
++     entry .any   `.`：改行以外のすべてのコードポイント
++         `s` フラグのもとでは、`.` は代わりに `.anySymbol` である。
++     entry .anySymbol   すべてのコードポイント。`\p{Any}` であり、`s` フラグのもとの `.` でもある
++     entry .where   述語が認めるすべての記号。結合された並びとして返す
++         コードポイントの領域全体を一度走査する。これにより、Unicode データベースの二つ目のコピーを持たずに Unicode クラスを正確にできる。述語に答えるのは JDK 自身の `Character` の表である。
++         異なるクラスごとに一回の走査であり、`.unicode` がそれをメモ化する。
++     entry .posix   `[[:name:]]` の POSIX クラスを名前で引く。すべて ASCII のみ
++         `alnum`、`alpha`、`ascii`、`blank`、`cntrl`、`digit`、`graph`、`lower`、`print`、`punct`、`space`、`upper`、`word`、`xdigit` を `Map[String, Ranges]` として持つ。存在しない名前は、パース時に `Motif.Error.Reason.InvalidPosixClass` になる。
++     entry .unicode   `\p{…}` が使う名前による Unicode の一般カテゴリーまたはスクリプト、または `Unset`
++         `Any` は領域全体である。`Lu` や `Nd` のような二文字のカテゴリーは正確にマッチする。`L` のような一文字のグループは、RE2 の定義どおりその下位カテゴリーの和集合である。その他の名前は `Greek` や `Han` のようなスクリプトとして試される。
++         各クラスは領域全体の一回の走査を要するので、結果はメモ化される。
++         未知の名前は、パース時に `Motif.Error.Reason.UnknownUnicodeClass` になる。
++     entry #spans   交互に並んだ両端を含む境界 `lo :: hi :: lo :: hi :: …`
++     entry #vacant   集合が空かどうか
++     entry #contains   記号が集合に含まれるかどうか
++     entry #union   どちらかの集合にある記号。結合済み
++     entry #negate   集合にない記号。`max`（デフォルトは `Ranges.maxSymbol`）まで
++     entry #intersect   両方の集合にある記号
++     entry #folded   `i` フラグの定義する単純な大文字小文字の畳み込みについての集合の閉包
++         畳み込みの軌道は常に対になるとは限らない（`K`、`k`、ケルビン記号は一緒に畳み込まれる）ので、閉包は各記号を上下に写すのではなく、軌道について計算される。
++         大文字小文字の変わるコードポイントだけを調べるので、コストは集合の大きさではなくそれらの数に比例する。
+
+@ 0 8 0 0c0295735f15395a0d9125c5f7196382
++       バックトラックするエンジンには答えられない二つの問いであり、RE2 のパターンが正規言語であるためにここでは決定可能である。
++       `.subsumes` は、あるプログラムのマッチするすべての入力に別のプログラムもマッチするかどうかを問う（最悪の場合は指数的である。覆う側のプログラムはその場で決定化されるので、探索は `.maxStates` で予算が決められている）。`.intersects` は、両方にマッチする入力があるかどうかを問う（多項式時間）。
++       これらを問う通常の方法は、`Motif#subsumes`、`Motif#intersects`、kaleidoscope の `Regex#subsumes` と `Regex#intersects` である。
++       単語境界と行境界は解析がモデル化しない形で文脈に依存するので、それを含むプログラムは `Motif.Error.Reason.Unverifiable` を発生させる。
+
+@ 0 12 0 079bb5d61a38538d0ff1715417bc2eb1
++   entry .maxStates   探索する状態の予算。100000 であり、これを超えると `.subsumes` は `BudgetExceeded` を発生させる
++   entry .subsumes   一つのプログラム、またはリストのすべてのプログラムがマッチするすべての入力に、覆う側がマッチするかどうか
++       `Subsumption.subsumes(first, second)` は `L(second) ⊆ L(first)` を決定する。`Subsumption.subsumes(cover, candidates)` は `L(⋂candidates) ⊆ L(cover)` を決定する。覆う側を決定化しながら各候補をプログラムカウンターごとに探索し、すべての候補が受理し覆う側が受理しない到達可能な状態があれば、包含は成り立たない。
++       候補のリストが空なら、覆う側がすべてにマッチするかを決定するのではなく、安全側に倒して `false` と答える。
++       `Unverifiable` または `BudgetExceeded` に対して `Motif.Error` を発生させる。
++   entry .intersects   両方のプログラムがマッチする入力があるかどうか
++       二つのオートマトンの積の中で、両方が受理する点に到達できるかどうかである。
++       `Unverifiable` または `BudgetExceeded` に対して `Motif.Error` を発生させる。
+
+@ 0 10 0 1c9327e57ce2213806f523f6a052f466
++   entry .text   `Text is Symbolizer`：UTF-16 テキスト上の Unicode コードポイント
++       `codePointAt` と `codePointBefore` を使うので、アストラル文字は一つの記号である。`find` は `String.indexOf` であり、JVM はこれをベクトル化された走査に組み込み化する。
++   entry #Self   入力の型
++   entry #length   オフセットで数えた入力の長さ
++   entry #symbol   あるオフセットにある記号
++   entry #next   あるオフセットにある記号の次のオフセット
++   entry #before   あるオフセットで終わる記号
++   entry #word   記号が単語文字（`\w`、ASCII）かどうか。`\b` と `\B` のためのもの
++   entry #find   `from` 以降で最初にリテラルが現れるオフセット。なければ負の値

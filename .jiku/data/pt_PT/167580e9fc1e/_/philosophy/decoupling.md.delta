@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 1 0 118f8a0dd65a8f0f0643a1935f7dec8d
++ [sistema de ficheiros](/doc/soundness/modules/filesystem.md) é definido em termos delas. A implementação
+
+@ 0 3 0 1a2d1a2b4e8fbb750b54b37707174ac0
++ aos [sockets](/doc/soundness/modules/sockets.md) um `SocketBackend`, à
++ [compressão](/doc/soundness/modules/compression.md) os seus motores DEFLATE por plataforma, e às
++ [imagens](/doc/soundness/modules/images.md) os seus codecs.

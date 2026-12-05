@@ -1,0 +1,72 @@
+jiku 2 language
+
+@ 0 32 0 1bd4735f6f0a7ab417f89e4a09925cdf
++       - `Simple(designator)`，具名类型，写作 `designator.text`；以及 `Value(designator)`，稳定路径的单例类型，用 `.type` 写出。
++       - `Symbolic(text)` 和 `Primitive(text)`，原样写出的文本：类型参数、捕获根、`?`，或者 `42L`、`"hello"` 这样的常量类型。
++       - `Application(left, elements, infix)`，应用类型 `List[Int]`；若设置了 `infix`（类型构造器被声明为 `infix`）且其名称可以不加限定地访问，则改写为 `A op B`。
++       - `Infix(left, middle, right)`，二元运算符类型：`|`、`&`、`is`、`<:`、`>:`、`=>`，类型参数与主体之间的 `=>>`，以及任何中缀别名。
++       - `Prefix(middle, right)` 和 `Suffix(left, suffix)`：`into T`，传名类型 `=> T` 和 `-> T`，`case P => R`，重复参数 `T *`，灵活类型 `T?`，到达能力 `c*` 以及只读的 `c.rd`。
++       - `Projection(base, text)`，类型投影 `A#B`，细化或中缀的基类型会加上括号；以及 `Selection(left, right)`，路径选择 `a.B`。
++       - `Structural(syntax, types, terms)`，细化 `Play { type A = X; def f: Y }`，其别名成员可以改用中缀别名写出：`Play { type Form = Json }` 写作 `Play in Json`。只为类型设定界限的成员 `type A <: X` 保持为 `Declaration`，永远不会用别名写出。
++       - `Named(isUsing, name, syntax)`，具名参数或具名元组元素 `x: Int`，或者 `using x: Int`。
++       - `Sequence(style, syntaxes)`，置于 `(`、`[` 或 `{` 括号中的逗号分隔列表：元组、类型参数、捕获集。
++       - `Declaration(method, syntaxes, result)`，成员的签名 `(x: Int): String`，由 `Syntax.signature` 生成。
++       - `Compound(syntaxes)`，依次写出的若干棵树。
++       - `Match(scrutinee, cases)`，匹配类型，在一行中写作 `T match { case A => B; case C => D }`。
++       - `Capturing(base, refs)`，带捕获集的类型：`T^{a, b}`，`refs` 为空时写作 `T^{}`，为 `Unset`（全集）时写作 `T^`。
++       - `Function(parameters, contextual, impure, refs, result)`，函数类型，其箭头记录了它是否为上下文函数（`?=>`）、是否不纯（`=>` 而非 `->`），以及它的捕获集（`->{a}`）。
+
+@ 0 12 0 1b055fc187d2896e096a422ad5d456be
++       结果是一个字面量 `Text`，在代码编译期间计算得出。
++       在一次编译运行中，已呈现类型的树以及已搜索作用域的摘要都会被缓存，因此针对大作用域呈现许多类型的开销只需付出一次。
++   entry .apply   `Syntax(repr)`：在宏内部将编译器类型转换为 `Syntax` 树
++       接收一个 `quotes.reflect.TypeRepr`，要求作用域中有 `Quotes` 和 `Bindings`（默认为新建的 `Bindings()`），并返回其树。
++       树只依赖于类型，而不依赖于它将被写出的位置：在 `#text` 之前，不缩写任何名称，不替换任何中缀别名，也不选择箭头。
++       结果以类型为键缓存在 `Bindings` 中，因此用同一个 `Bindings` 转换两次的树只构建一次。
++       方法无法识别其形状的类型会以其类型符号的引用重试，若仍不成功则成为 `Primitive("<unknown>")`，因此转换永远不会失败。
+
+@ 0 53 0 14fb1cb9c0c60a6f12f97711788837e4
++       skolem，即编译器为依赖方法的不稳定实参生成的 `?1`，会写成它所代表的类型；从 skolem 中选出的类型成员，若该类型为其别名，则写成该成员的别名，若该类型只为其设定界限，则写成该类型上的投影。
++   entry .term   宏内部项引用的 `Designator`
++       用 `Syntax(…)` 转换一个 `quotes.reflect.TermRef`，并返回所得 `Value` 的指示符，例如导入中所指名的包或对象的指示符。
++       若引用转换后不是 `Value`，则引发 panic。
++   entry .signature   以 `Syntax.Declaration` 表示的成员声明类型，用于写出成员的签名
++       接收成员的名称及其以 `TypeRepr` 表示的信息，要求作用域中有 `Quotes` 和 `Bindings`。
++       方法类型变为其参数列表和结果 `(x: Int): String`；无参数或传名成员只变为其结果 `: Int`；有界类型成员变为其界限 `? <: Int`；类型 lambda 变为其类型参数和主体。
++       结果的 `method` 标志说明它是项成员（`def`）还是类型成员（`type`）。
++   entry .clause   以源代码文本表示的参数子句：`(x: Int, y: Text)`、`(using Play)` 或 `[T <: U: Bound]`
++       呈现一个 `quotes.reflect.ParamClause`。
++       对于项子句，每个参数都以其名称和类型写出，声明为 `inline` 的写上 `inline`，设置了 `showUsing` 时在上下文参数前写上 `using`；匿名上下文参数只写出其类型，单个无名参数则不加括号。
++       名为 `evidence$…` 的参数是上下文界限脱糖的产物，会被省略，因为它们改为写作类型参数上的界限。
++       对于类型子句，每个参数都以其界限以及 `context` 中为其名称给出的上下文界限写出，`context` 即 `.contextBounds` 生成的映射。
++   entry .contextBounds   从方法的 `evidence$` 参数中恢复出的上下文界限
++       接收方法的参数子句，返回从每个类型参数名称到其声明时所带界限的映射：`T is Showable` 或 `Showable[T]` 变为 `T` 上的界限 `Showable`，一个参数上的多个界限变为序列 `{A, B}`。
++       `.clause` 需要它才能写出 `[T: Showable]`，而不是一个 `evidence$1` 参数。
++   entry .typeBounds   带界限的类型，`T <: U`、`T >: L` 或两者兼有，省略平凡的界限
++       接收被限定名称的 `Syntax` 及其下界和上界。
++       下界 `Nothing` 和上界 `Any` 会被省去，相等的界限写成它们所固定的类型，而捕获集参数（编译器将其编码为界限 `>: CapSet <: CapSet^`）按其声明的形式写作 `cap^`，只带上非平凡的界限：`cap^ >: {alpha}`。
++   entry .symbolic   以 `Syntax.Symbolic` 表示的名称，去掉编译器合成名称的 `_$` 前缀
++       用于从编译器读取的类型参数或其他裸名称，其 `_$1` 之类的合成形式不应原样呈现给用户。
++   entry .Space   表示单个空格的 `Syntax.Symbolic`，用于组装词法单元序列
++   entry .Colon   表示 `: ` 的 `Syntax.Symbolic`，位于名称与其类型之间
++   entry .Comma   表示 `, ` 的 `Syntax.Symbolic`，位于列表元素之间
++   entry .Open   表示 `(` 的 `Syntax.Symbolic`，开启参数列表或元组
++   entry .Close   表示 `)` 的 `Syntax.Symbolic`，关闭参数列表或元组
++   entry .OpenType   表示 `[` 的 `Syntax.Symbolic`，开启类型参数列表或类型实参列表
++   entry .CloseType   表示 `]` 的 `Syntax.Symbolic`，关闭类型参数列表或类型实参列表
++   entry .Plus   表示 `+` 的 `Syntax.Symbolic`，协变标记
++   entry .Minus   表示 `-` 的 `Syntax.Symbolic`，逆变标记
++   entry #text   以源代码文本写出的树，按 `Imports` 的指示进行限定和缩写
++       要求作用域中有 `Imports`。
++       每个 `Designator` 都按 `Designator#text` 的方式写出，在它或其所有者被导入时不加限定；中缀类型构造器在其名称可以不加限定地访问时写作 `A op B`；被 `Imports#aliases` 中某个中缀别名细化的细化成员用该别名写出；没有捕获集的函数类型在设置了 `Imports#pureFuns` 时写作 `->`，否则写作 `=>`，纯的传名类型也是如此。
+
+@ 0 6 0 0ccf4916aea2eb6a0890e5dab1966308
++       只在优先级需要时才由 `#precedence` 添加括号：`|` 结合得最松，其次是 `&`，然后是箭头；位于箭头左侧的函数类型会加括号，而右侧的不会，因为函数类型是右结合的。
++       `is` 和 `by` 这样的字母中缀运算符得分最低，因此参数为此类类型的函数类型写作 `(Addable by Int) => String`，带有 Scala 严格来说并不需要的括号。
+
+@ 0 10 0 13b6286e03b09b7d05c42df6bbaa8cd1
++   entry #qualified   完全限定地写出的树：即根据 `Imports.empty` 的 `#text`
++       每个名称都带完整路径，不使用中缀别名，并假定启用了纯函数，因此 `->` 和 `=>` 保持区分。
++       这是用于日志、缓存键或比较的形式，在这些场合读者的导入是未知的。
++   entry #precedence   节点结合的紧密程度，从 0（最松）到 10，决定 `#text` 在何处加括号
++       具名类型、应用类型、序列及其他原子为 10；投影类型或带捕获的类型为 9；中缀运算符类型按其运算符的首字符计分，与 Scala 运算符的规则一致（`|` 为 1，`^` 为 2，`&` 为 3，`=` 和 `!` 为 4，`<` 和 `>` 为 5，`:` 为 6，`+` 和 `-` 为 7，`*`、`/` 和 `%` 为 8，字母为 0）；函数类型为 4；细化、前缀、后缀或具名节点为 0，因此它被包含在何处都会加括号。

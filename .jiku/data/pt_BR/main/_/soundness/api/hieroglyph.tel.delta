@@ -1,0 +1,348 @@
+jiku 2 language
+
+@ 0 1 0 1e50ca655d7cd50f1b7d8db1851d62f7
++ info   codificações de caracteres, sanitizadores, larguras de exibição, propriedades Unicode, quebras de grafemas e collation
+
+@ 0 16 0 1b59ae60a12af17f02d3d4b6efebdde5
++     - **largura de exibição** — `metrics` mede um `Char` ou um `Text` por meio do given
++       `Measurable` no escopo, escolhido em `textMetrics`: `uniformMetric` conta cada caractere
++       como uma coluna, `eastAsianScriptsMetric` dá duas aos ideogramas largos, e
++       `wideCharacterWidthMetric` também dá nenhuma às marcas combinantes e aos caracteres de
++       controle;
++     - **propriedades Unicode** — as extensões `letter`, `digit`, `whitespace`, `control`,
++       `printable`, `majuscular`, `minuscular`, `description`, `superscript` e `subscript` em
++       `Char`, o interpolador `ucs"…"` para um caractere pelo seu nome Unicode, e as tabelas de
++       nomes e de larguras do leste asiático de `Unicode`;
++     - **clusters de grafemas** — `GraphemeBreak.boundaries` encontra onde termina um
++       caractere percebido pelo usuário e começa o próximo, pelas regras do UAX #29;
++     - **normalização e collation** — `Normalization.decompose` dá a decomposição canônica de
++       um texto (NFD), e `CollationTable` ordena texto pelo Unicode Collation Algorithm
++       (UTS #10), com `tailor` para as adaptações europeias comuns. É sobre isso que são
++       construídos `collations.unicodeCollation` e `Writing`, do gossamer. Os tipos de
++       collation são acessados como `hieroglyph.CollationTable`, `hieroglyph.CollationRule` e
++       `hieroglyph.CollationLevel`, que o guarda-chuva `soundness` não exporta.
+
+@ 0 6 0 1e1e5adfe1c982ad18c6d7c1e1d33319
++     Tudo é exportado para o guarda-chuva `soundness`, exceto os tipos de collation, e os
++     cinco pacotes de escolhas — `charsets`, `codepages`,
++     `textSanitizers`, `textMetrics` e `communication` — se fundem com os pacotes de mesmo
++     nome do próprio guarda-chuva. Como `import soundness.*` não importa givens, um programa
++     nomeia a codificação, o sanitizador e a métrica que quer: `import codepages.utf8Codepage`,
++     `import textSanitizers.strictSanitizer`, `import textMetrics.uniformMetric`.
+
+@ 0 1 0 192a71819e517a9b0f54a4c7f6632f51
++ entry .Charset   decodifica bytes como texto em uma codificação, tratando a entrada inválida como manda o seu sanitizador
+
+@ 0 4 0 0f477b817138554f13d2b984572f0170
++       Decodificar um stream de chunks (`decoded(stream: Chain[Data])`) é incremental: um
++       caractere multibyte dividido entre dois chunks é levado através da fronteira e
++       decodificado inteiro, e uma sequência ainda incompleta quando a entrada termina é uma
++       falha na posição final, então um `café` truncado sob o sanitizador estrito é
++       `Charset.Error(4, …)`.
+
+@ 0 11 0 14cebbd3fc014c9b12483c05130f2560
++   entry .system   o charset padrão da plataforma, com o sanitizador no escopo
++       `Charset.defaultCharset` envolvido como um `Charset`, que depende da localidade e do
++       `file.encoding` da JVM, então não é um given e nunca é resolvido implicitamente: um
++       programa que quer o padrão da plataforma o pede por este nome. Precisa de um
++       `TextSanitizer`.
++   entry .unapply   encontra um charset pelo nome da codificação em tempo de execução, como um `Option`
++       `Charset.unapply(t"ISO-8859-1")` é `Encoding.unapply(name)` envolvido como um `Charset`
++       com o `TextSanitizer` no escopo: `Some` se a plataforma tiver a codificação (pelo nome
++       de exibição ou por um alias, sem diferenciar maiúsculas de minúsculas), `None` caso
++       contrário. Pode ser usado como extrator em um match. É assim que os givens de
++       `charsets` são construídos, e como é resolvido um charset nomeado em um cabeçalho
++       `Content-Type`.
++   entry .Focus   a posição sendo decodificada, para o bloco `validate` de um sanitizador acumulativo
+
+@ 0 2 0 0329fc9d173afc4109c48e60acccc391
++     entry #position   o offset em bytes em que a falha ocorreu
++   entry .Error   lançado quando uma sequência de bytes não pode ser decodificada e o sanitizador é estrito
+
+@ 0 23 0 10bc97cb3486804703274a321c6d7eb4
++         `encoding`_. Lançado por meio de uma `Tactic[Charset.Error]` por
++         `textSanitizers.strictSanitizer` na primeira sequência não decodificável, e por
++         `textSanitizers.accrueSanitizer` em cada uma delas (que continua decodificando). A
++         posição é o offset em bytes na entrada, contado através dos chunks quando um stream é
++         decodificado, e uma sequência deixada incompleta no fim da entrada é relatada no
++         comprimento da entrada. Os sanitizadores que pulam e que substituem nunca o lançam.
++     entry #position   o offset em bytes da sequência não decodificável
++     entry #encoding   a codificação que não conseguiu decodificá-la
++   entry #encoding   a codificação que este charset decodifica
++   entry #sanitizer   o sanitizador consultado a cada sequência de bytes não decodificável
++       O `TextSanitizer` que estava no escopo quando o charset foi feito. Um given de
++       `charsets` o toma do ponto de uso, então o mesmo `charsets.utf8Charset` é estrito em um
++       bloco e tolerante em outro, conforme o sanitizador importado ali.
++   entry #Self   o que este charset produz: `Text`
++   entry #Form   o que este charset consome: `Data`
++   entry #decoded   o texto de alguns bytes, ou um stream de texto a partir de um stream de bytes
++       `decoded(bytes)` decodifica um `Data` inteiro como um único `Text`. `decoded(stream)`
++       recebe uma `Chain[Data]` e dá uma `Chain[Text]`, decodificando cada carga de buffer à
++       medida que chega e levando uma sequência multibyte incompleta para o chunk seguinte, de
++       modo que a divisão da entrada em chunks nunca afeta o texto; chunks vazios são
++       descartados da saída. Ambos consultam `#sanitizer` em cada falha e, por isso, podem
++       lançar `Charset.Error` por meio da sua tática sob `strictSanitizer` ou
++       `accrueSanitizer`. A sobrecarga de dois parâmetros `decoded(bytes, omit)` é o mesmo que
++       `decoded(bytes)`.
+
+@ 0 30 0 10b0c13f244d86e4056fa637dd45cc21
++   entry .smallCaps   um texto com as suas letras ASCII minúsculas substituídas por versaletes
++       `a`–`z` tornam-se `ᴀ`–`ᴢ` (com `ꜰ` para `f`, `ǫ` para `q`, e `s` e `x`, que não têm
++       formas em versalete, deixados como estão); todos os outros caracteres ficam inalterados.
++       Usado por `communication.unicodeCharNamesCommunicable` para compor o nome de um
++       caractere.
++   entry .Category   a categoria geral Unicode de um caractere, com a abreviação do Unicode para ela
++     detail
++         As trinta categorias que o Unicode atribui, de `UppercaseLetter` (`Lu`) a `PrivateUse`
++         (`Co`), com `Unassigned` (`Cn`) para um caractere que o Unicode não atribuiu. A
++         categoria de um caractere é `char.category`, lida das tabelas da JVM. Os predicados
++         `#letter`, `#mark`, `#number`, `#punctuation`, `#symbol`, `#separator` e `#other`
++         valem cada um para uma classe principal, as categorias cuja abreviação começa por `L`,
++         `M`, `N`, `P`, `S`, `Z` ou `C`.
++
++         ```scala
++         import soundness.*
++
++         'A'.category                       // Unicode.Category.UppercaseLetter
++         '-'.category.abbreviation          // t"Pd"
++         '$'.category.symbol                // true
++         ```
++     entry .apply   a categoria de um caractere
++     entry #abbreviation   a abreviação de duas letras do Unicode para a categoria, como `Lu`
++     entry #letter   se a categoria é uma letra: `Lu`, `Ll`, `Lt`, `Lm` ou `Lo`
++     entry #mark   se a categoria é uma marca: `Mn`, `Mc` ou `Me`
++     entry #number   se a categoria é um número: `Nd`, `Nl` ou `No`
++     entry #punctuation   se a categoria é pontuação: `Pc`, `Pd`, `Ps`, `Pe`, `Pi`, `Pf` ou `Po`
++     entry #symbol   se a categoria é um símbolo: `Sm`, `Sc`, `Sk` ou `So`
++     entry #separator   se a categoria é um separador: `Zs`, `Zl` ou `Zp`
++     entry #other   se a categoria é um caractere de controle, de formatação, substituto, de uso privado ou não atribuído
++   entry .EaWidth   a categoria de largura do leste asiático de um ponto de código, de `EastAsianWidth.txt`
+
+@ 0 38 0 1f7520746c997b00104d0e26e6aadd93
++         As seis categorias que o Unicode atribui: `Neutral` (`N`), `Narrow` (`Na`), `Wide`
++         (`W`), `Ambiguous` (`A`), `FullWidth` (`F`) e `HalfWidth` (`H`). `#width` as reduz a
++         colunas, e `.unapply` lê uma a partir do código de duas letras da tabela. Os
++         caracteres `Ambiguous` — grego, cirílico, alguns símbolos — são largos em contextos
++         legados do leste asiático e estreitos nos demais; `#width` os conta como um.
++     entry .unapply   a categoria correspondente a um código da tabela: `N`, `Na`, `W`, `A`, `F` ou `H`
++         Um extrator sobre `Text`, `None` para qualquer outro texto.
++     entry #width   a largura da categoria em colunas: dois para `Wide` e `FullWidth`, um nos demais casos
++   entry .eastAsianWidth   o `EaWidth` de um caractere ou de um ponto de código, ou `Unset` se a tabela não tiver nenhum
++       Recebe um `Char` ou um ponto de código `Int`. A busca é uma pesquisa nos intervalos da
++       tabela, então custa um logaritmo do tamanho da tabela por caractere; um ponto de código
++       que nenhum intervalo cobre é `Unset`, que as `textMetrics` tratam como uma coluna.
++   entry .visible   um caractere de controle como o seu glifo de Control Pictures, para exibição
++       `DEL` torna-se `␥`, um espaço `␣`, e qualquer outro caractere igual ou abaixo de um
++       espaço a sua imagem do bloco `␀`–`␟` (`'\t'` é `␉`, `'\n'` é `␊`); todos os outros
++       caracteres são eles mesmos. Para mostrar texto cujos caracteres de controle seriam, de
++       outra forma, invisíveis ou agiriam sobre o terminal.
++   entry .apply   o caractere com um nome Unicode, ou `Unset`
++       `Unicode(t"GREEK SMALL LETTER ALPHA")` é `'α'`. O nome é grafado como em
++       `UnicodeData.txt`, em maiúsculas. Um caractere além do Basic Multilingual Plane é um
++       `Text` do seu par substituto em vez de um `Char`, então o resultado é
++       `Optional[Char | Text]`. A busca é `.unicodeData`, então a primeira chamada carrega a
++       tabela.
++   entry .name   o nome Unicode de um caractere, com iniciais maiúsculas, ou `Unset`
++       `Unicode.name('é')` é `t"Latin Small Letter E With Acute"`: o nome da tabela com cada
++       palavra em maiúscula inicial. `Unset` para um caractere que a tabela não nomeia, como
++       um caractere de controle ou um ponto de código não atribuído. Também acessado como
++       `char.description` e `char.designation`.
++   entry .unicodeData   cada caractere nomeado, pelo seu nome tal como `UnicodeData.txt` o grafa
++       Um `Map[Text, Char | Text]` construído de forma preguiçosa, do nome em maiúsculas para
++       o caractere — um `Char`, ou um `Text` de dois substitutos para um caractere além do
++       Basic Multilingual Plane. Entradas de intervalo como `<CJK Ideograph, First>` são
++       omitidas.
++   entry .unicodeNames   o nome de cada caractere nomeado, com iniciais maiúsculas, pelo caractere
++       O inverso de `.unicodeData`, como um `Map[Char | Text, Text]`, com cada palavra do nome
++       em maiúscula inicial: `Unicode.name` o lê.
++   entry .eastAsianWidths   a tabela de larguras do leste asiático, como intervalos de pontos de código para `EaWidth`
++       Um `TreeMap` carregado de forma preguiçosa de `hieroglyph.internal.CharRange` para
++       `EaWidth`, com intervalos adjacentes da mesma categoria fundidos. `.eastAsianWidth`
++       pesquisa nele; é público para que uma ferramenta possa enumerar a tabela.
+
+@ 0 4 0 08213c07f730391909b1e59464a142a4
++ entry .minuscule   um caractere em minúscula
++     Uma extensão em `Char`: `java.lang.Character.toLowerCase`. O predicado é `minuscular`. O
++     par recebe o nome das formas das letras, e não `lower`/`upper`, que são as conversões de
++     caixa de `Text` do gossamer e colidiriam com elas no guarda-chuva `soundness`.
+
+@ 0 2 0 00b6a0bf34a940570c27f4aec675cbdd
++ entry .majuscule   um caractere em maiúscula
++     Uma extensão em `Char`: `java.lang.Character.toUpperCase`. O predicado é `majuscular`.
+
+@ 0 4 0 1c70bf17d33dc27b0b869c0d5e64170c
++ entry .titlecase   um caractere em caixa de título
++     Uma extensão em `Char`: `java.lang.Character.toTitleCase`. Um dígrafo tem uma forma de
++     caixa de título entre a maiúscula e a minúscula: `'ǆ'.titlecase` é `'ǅ'`, enquanto
++     `'ǆ'.majuscule` é `'Ǆ'`. A caixa de título das outras letras é a sua maiúscula. O
++     predicado é `titular`.
+
+@ 0 3 0 096c521b590ee2b61432f650ed2b3a72
++ entry .whitespace   se um caractere é espaço em branco
++     Uma extensão em `Char`: `java.lang.Character.isWhitespace`, que conta espaços, tabulações,
++     quebras de linha e os separadores de espaço do Unicode, mas não o espaço sem quebra.
+
+@ 0 2 0 1e100b8469bdf9fc143aed4a529c4909
++ entry .control   se um caractere é um caractere de controle ISO
++     Uma extensão em `Char`: `java.lang.Character.isISOControl`, que abrange `0x00`–`0x1f` e
+
+@ 0 3 0 1ea60a1f1a3dc4ef01e5e3f6f4427e51
++ entry .letter   se um caractere é uma letra em qualquer sistema de escrita
++     Uma extensão em `Char`: `java.lang.Character.isLetter`, então `'é'.letter` e
++     `'身'.letter` valem como `'a'.letter`, e `'7'.letter` e `'.'.letter` não.
+
+@ 0 3 0 179ec2b267da0b8c03102a47fc8458cd
++ entry .digit   se um caractere é um dígito em qualquer sistema de escrita
++     Uma extensão em `Char`: `java.lang.Character.isDigit`, que inclui os dígitos de outros
++     sistemas de escrita (arábico-índico, devanágari, …) além de `0`–`9`.
+
+@ 0 3 0 16f6b135bef082b7129a65a53b28882b
++ entry .alphanumeric   se um caractere é uma letra ou um dígito
++     Uma extensão em `Char`: `java.lang.Character.isLetterOrDigit`. Pontuação e espaço em
++     branco não são nenhum dos dois.
+
+@ 0 3 0 0c72430b6398e06a087f6840fa527f00
++ entry .majuscular   se um caractere é maiúsculo
++     Uma extensão em `Char`: `java.lang.Character.isUpperCase`. `'A'.majuscular` vale; `'a'`
++     e o `'7'`, sem caixa, não. A conversão é `majuscule`.
+
+@ 0 3 0 06bfc5a2fcde45e31f4bae44c5d3366f
++ entry .minuscular   se um caractere é minúsculo
++     Uma extensão em `Char`: `java.lang.Character.isLowerCase`. `'a'.minuscular` vale; `'A'`
++     e o `'7'`, sem caixa, não. A conversão é `minuscule`.
+
+@ 0 3 0 06857620545b141a04f68168060a7ad6
++ entry .titular   se um caractere está em caixa de título
++     Uma extensão em `Char`: `java.lang.Character.isTitleCase`. Só alguns dígrafos, como
++     `'ǅ'`, estão. A conversão é `titlecase`.
+
+@ 0 3 0 101ec18bf6b6f3cc03f30691641e2910
++ entry .alphabetic   se um caractere é alfabético
++     Uma extensão em `Char`: `java.lang.Character.isAlphabetic`. Mais amplo que `letter`: vale
++     também para os números-letra, como `'Ⅻ'`.
+
+@ 0 2 0 0b64d24b4f5819710aa1a18ef8043935
++ entry .ideographic   se um caractere é um ideograma CJK
++     Uma extensão em `Char`: `java.lang.Character.isIdeographic`, então `'身'.ideographic` vale.
+
+@ 0 2 0 149626844f0a8415078be690196c11ef
++ entry .category   a categoria geral Unicode de um caractere
++     Uma extensão em `Char`: uma `Unicode.Category`, lida de `java.lang.Character.getType`.
+
+@ 0 4 0 12bee6266082895809f264d8c43b127b
++ entry .separator   se um caractere é um separador Unicode de espaço, de linha ou de parágrafo
++     Uma extensão em `Char`: `java.lang.Character.isSpaceChar`, as categorias `Zs`, `Zl` e
++     `Zp`. Ao contrário de `whitespace`, inclui o espaço sem quebra e exclui a tabulação e a
++     quebra de linha.
+
+@ 0 2 0 0d5fb6edef4a444018f1abda119adc42
++ entry .defined   se o Unicode atribui o caractere
++     Uma extensão em `Char`: `java.lang.Character.isDefined`. `'\uffff'.defined` não vale.
+
+@ 0 3 0 0b6b4703c89a155914ecaf3376529500
++ entry .mirrored   se um caractere é espelhado em texto da direita para a esquerda
++     Uma extensão em `Char`: `java.lang.Character.isMirrored`, então `'('.mirrored` vale: ele é
++     exibido como `)` em texto da direita para a esquerda.
+
+@ 0 3 0 1449b6192dcb3a2c15a68b8ef6d0cafd
++ entry .directionality   a classe bidirecional de um caractere
++     Uma extensão em `Char`: `java.lang.Character.getDirectionality`, um `Byte` que é uma das
++     constantes `DIRECTIONALITY_` de `java.lang.Character`.
+
+@ 0 2 0 06b766c5d848f17d09d647399dfd670a
++ entry .javaIdentifierStart   se um caractere pode iniciar um identificador Java
++     Uma extensão em `Char`: `java.lang.Character.isJavaIdentifierStart`. Letras, `$` e `_`.
+
+@ 0 3 0 0355b29c4b09801b06404075a66174f5
++ entry .javaIdentifierPart   se um caractere pode continuar um identificador Java
++     Uma extensão em `Char`: `java.lang.Character.isJavaIdentifierPart`. Os dígitos, além do
++     que pode iniciar um, e os caracteres ignoráveis.
+
+@ 0 3 0 123665a3c8efeb1e03cfd1d5b9744ac6
++ entry .unicodeIdentifierStart   se um caractere pode iniciar um identificador Unicode
++     Uma extensão em `Char`: `java.lang.Character.isUnicodeIdentifierStart`. Ao contrário da
++     regra do Java, `$` e `_` não podem.
+
+@ 0 2 0 1a947ea1213bb29d1a36ba869cc2af2a
++ entry .unicodeIdentifierPart   se um caractere pode continuar um identificador Unicode
++     Uma extensão em `Char`: `java.lang.Character.isUnicodeIdentifierPart`.
+
+@ 0 3 0 1a2318cc0639aac512851a295ebf906c
++ entry .ignorable   se um caractere é ignorado dentro de um identificador
++     Uma extensão em `Char`: `java.lang.Character.isIdentifierIgnorable`. Os caracteres de
++     controle que não são espaço em branco, e os caracteres de formatação, como o espaço de
++     largura zero.
+
+@ 0 4 0 042eb6209db06fac11f83783d8748071
++ entry .numeral   o valor de um caractere como dígito em uma base, ou `Unset`
++     Uma extensão em `Char`: `java.lang.Character.digit`. `'f'.numeral(16)` é `15`,
++     `'g'.numeral(16)` é `Unset`, e os dígitos de outros sistemas de escrita contam, então
++     `'٣'.numeral(10)` é `3`.
+
+@ 0 3 0 0bdf03ebf4919afa18b2691c86686a1b
++ entry .numeric   o valor numérico Unicode de um caractere, ou `Unset`
++     Uma extensão em `Char`: `java.lang.Character.getNumericValue`. `'Ⅻ'.numeric` é `12`. Um
++     caractere sem valor numérico, ou com um valor que não é um número inteiro, como `'½'`, é
+
+% 0 1 0 0fc55628811d799f06b286e383b43306
+
+@ 0 3 0 1ffe69a0b943915c1cd127c4a05c690a
++ entry .surrogate   se um caractere é um substituto UTF-16
++     Uma extensão em `Char`: `java.lang.Character.isSurrogate`. Um ponto de código além do
++     Basic Multilingual Plane são dois `Char`s, um substituto alto seguido de um baixo.
+
+@ 0 2 0 1002205d2f9cd0d9003f982740779b55
++ entry .highSurrogate   se um caractere é um substituto UTF-16 alto (inicial)
++     Uma extensão em `Char`: `java.lang.Character.isHighSurrogate`.
+
+@ 0 2 0 064127ab756157731a785a53c145a669
++ entry .lowSurrogate   se um caractere é um substituto UTF-16 baixo (final)
++     Uma extensão em `Char`: `java.lang.Character.isLowSurrogate`.
+
+@ 0 2 0 122115d9ea5f12fc1fe55bc56d965c06
++ entry .surrogatePair   se um caractere e o dado são um substituto alto e um baixo
++     Uma extensão em `Char`: `high.surrogatePair(low)`, `java.lang.Character.isSurrogatePair`.
+
+@ 0 3 0 064627963c7ac82a00afc52d81a137c2
++ entry .codepoint   o ponto de código que um substituto alto e o baixo dado codificam
++     Uma extensão em `Char`: `high.codepoint(low)`, `java.lang.Character.toCodePoint`. O par
++     não é verificado: use `surrogatePair` antes.
+
+@ 0 2 0 11fff30b0696043904bdcf3b3035439d
++ entry .reversedBytes   um caractere com os seus dois bytes trocados
++     Uma extensão em `Char`: `java.lang.Character.reverseBytes`.
+
+@ 0 4 0 18ae7505c01722ab0a33e6c06ad0e6fd
++       A normalização de que `CollationTable` precisa: a decomposição canônica de um texto,
++       com as sílabas hangul decompostas aritmeticamente nos seus jamos e as marcas
++       combinantes reordenadas pela classe de combinação, como prescreve a Unicode
++       Normalization Form D. A composição (NFC) não é fornecida.
+
+@ 0 9 0 06b47927f8158ac31db1fa3c4835820a
++   entry .utf8Charset   UTF-8, com o sanitizador no escopo
++   entry .utf16Charset   UTF-16, lendo uma marca de ordem de bytes e usando big-endian por padrão, com o sanitizador no escopo
++   entry .utf16LeCharset   UTF-16 little-endian, com o sanitizador no escopo
++   entry .utf16BeCharset   UTF-16 big-endian, com o sanitizador no escopo
++   entry .asciiCharset   US-ASCII, com o sanitizador no escopo
++       Qualquer byte acima de `0x7f` é uma falha, tratada como o sanitizador manda.
++   entry .iso88591Charset   ISO-8859-1 (Latin-1), com o sanitizador no escopo
++       Todo byte é um caractere Latin-1 válido, então o sanitizador nunca é consultado, mas um
++       deve estar no escopo, como para os outros charsets.
+
+@ 0 16 0 1edc0ac9def240781510bae8a50aceea
++   entry .skipSanitizer   descarta uma sequência não decodificável e continua
++       Responde `Unset` em cada falha: o texto é o que pôde ser decodificado, sem nenhum sinal
++       do que se perdeu.
++   entry .substituteSanitizer   escreve `?` no lugar de uma sequência não decodificável e continua
++   entry .strictSanitizer   aborta com `Charset.Error` na primeira sequência não decodificável
++       Precisa de uma `Tactic[Charset.Error]` no escopo onde é resolvido —
++       `strategies.throwUnsafely`, um bloco `safely`, `capture` ou `recover` —, e o erro nomeia
++       o offset em bytes da falha e a codificação. O sanitizador retém a tática, então vive
++       tanto quanto o escopo que o resolveu.
++   entry .accrueSanitizer   registra cada sequência não decodificável, escreve `?` e continua
++       Lança um `Charset.Error` em cada falha, sob o foco de um `Charset.Focus(position)`, e
++       então substitui por `?` e continua, de modo que a decodificação se completa e todas as
++       falhas são relatadas. Precisa de uma `Tactic[Charset.Error]` e de um
++       `Foci[Charset.Focus]`, que um bloco `validate[Charset.Focus](accumulator)` fornece: o
++       seu primeiro bloco diz como cada erro se junta ao acumulador (com `prior` sendo o foco),
++       e o seu bloco `protect` faz a decodificação.

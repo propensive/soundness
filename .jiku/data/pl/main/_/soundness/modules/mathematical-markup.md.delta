@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 27 0 16d758b272f1afe71385893844882181
++ column  Glify
++ column  Atrybut
++ column  Znaczenie
++ row  `⧆` / `⧄`  `displaystyle`  styl wyświetlany albo styl w wierszu/tekstowy
++ row  `⌄[±n]`  `scriptlevel`  względny rozmiar indeksu; `+n` zmniejsza
++ row  `◻` / `▭`  `display`  blokowy lub w wierszu, na korzeniu
++ row  `●[colour]`  `mathcolor`  kolor pierwszego planu
++ row  `▨[colour]`  `mathbackground`  kolor tła
++ row  `⟑[length]`  `mathsize`  rozmiar czcionki
++ row  `⦱`  `mathvariant`  pismo proste, znoszące automatyczną kursywę
++ row  `⊩` / `⫣`  `dir`  od lewej do prawej lub od prawej do lewej
++ row  `⊰` / `⊹` / `⊱`  `form`  operator prefiksowy, infiksowy lub postfiksowy
++ row  `∥` / `∤`  `fence`  oznaczenie jako ogranicznik
++ row  `▮` / `▯`  `separator`  oznaczenie jako separator
++ row  `⇿` / `↮`  `stretchy`  zezwolenie na rozciąganie do otaczającej treści
++ row  `⋈` / `⋊`  `symmetric`  rozciąganie symetrycznie względem osi
++ row  `◆` / `◇`  `largeop`  traktowanie jako dużego operatora w stylu wyświetlanym
++ row  `⧳` / `⧯`  `movablelimits`  granice nad/pod w stylu wyświetlanym, indeksy w wierszu
++ row  `⧔[length]` / `⧕[length]`  `lspace` / `rspace`  odstęp po obu stronach operatora
++ row  `⟰[length]` / `⟱[length]`  `maxsize` / `minsize`  granice rozciągania
++ row  `↔[length]`  `width`  szerokość przesuwu pola
++ row  `⍏[length]` / `⍖[length]`  `height` / `depth`  rozciągłość nad linią bazową i pod nią
++ row  `↕[length]`  `voffset`  przesunięcie pionowe treści z dopełnieniem
++ row  `═[length]`  `linethickness`  grubość kreski ułamkowej; `0` oznacza brak
++ row  `◠` / `⌢`  `accent`  traktowanie nadpisu jako ścisłego akcentu
++ row  `◡` / `⌣`  `accentunder`  traktowanie podpisu jako ścisłego akcentu
++ row  `⚙[type]`  `actiontype`  przestarzały; niezdefiniowany w Core

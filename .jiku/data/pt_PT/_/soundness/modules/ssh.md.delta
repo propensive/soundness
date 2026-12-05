@@ -1,0 +1,74 @@
+jiku 2 language
+
+@ 0 3 0 0e64662a063e6353045a310354c0b045
++ transmissão, os dois ficheiros que cada cliente lê, que são `known_hosts` e `~/.ssh/config`, e a
++ camada de transporte: a troca de chaves e os pacotes cifrados sobre uma ligação. Ela tem
++ autenticação por chave pública e o protocolo de ligação que executa comandos.
+
+@ 0 1 0 03c9c7777c6dc7f50527913801e73161
++ sua presença, da sua versão e da sua configuração na máquina em que por acaso são executados. Um cliente
+
+@ 0 1 0 1a6a007050d70b0c0228a371f6be98bd
++ declarada no código, e obtém as suas identidades de chaves carregadas ou de um agente.
+
+@ 0 1 0 0bf78f2b0c6f551e0d99813eee44b583
++ erros, e permitem que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 07ddc4b4e2c5a7f701844bc2c2bc0157
++ Os exemplos que analisam ficheiros e codificam mensagens são executados aqui. Os que abrem uma ligação
+
+@ 0 1 0 1d12c0db48a8b21107c3a0faba0b5327
++ Um ficheiro `known_hosts` regista a chave que cada host já apresentou antes. Lê-lo produz um
+
+@ 0 1 0 07b5b2fa2ad6a7a01578752224adceea
++ Uma entrada com o marcador `@cert-authority` não participa do veredito. A sintaxe do ficheiro é
+
+@ 0 1 0 02b279d98ef235c7163340424282b5b1
++ row  `[host]:port`  uma entrada para uma porta que não é a predefinida
+
+@ 0 2 0 0ce4d7175af90f3707052dfbba25602d
++ `~/.ssh/config` diz como chegar a um host. `SshConfig` lê os seus blocos `Host` e resolve o
++ hostname, o utilizador, a porta e os ficheiros de identidade para um destino. Como no OpenSSH, o
+
+@ 0 1 0 0a19a7c6aa6e8572005baaeebf4f1aec
++ Um `Ssh.Transport` sobre um `Duplex` ligado realiza a troca de identificação e a troca de
+
+@ 0 1 0 1fb864e35336c6ef1c27339899bf7e0a
++ no âmbito, que é um ficheiro `KnownHosts`, ou `Ssh.HostKeys.trustOnFirstUse(known)`. Depois ele
+
+@ 0 1 0 1fe021d9ed7c1504182b945d4679c928
++ cuja predefinição prefere Curve25519, Ed25519 e ChaCha20-Poly1305:
+
+@ 0 4 0 00627e9791341e1e1b23552b789040a5
++ Uma sessão num `Ssh.Endpoint` reúne tudo o que está acima. Ela liga-se, verifica a chave de
++ host contra a política `Ssh.HostKeys` no âmbito, autentica-se com os signatários do endpoint e
++ empresta uma `Ssh.Session` que executa comandos sobre canais do protocolo de ligação. Aqui a
++ chave é lida de `keyText`, o conteúdo de um ficheiro de chave privada:
+
+@ 0 1 0 13ca39761a2470f2028b9b225e339c66
++ `exec` escreve a entrada, recolhe os dois streams de saída e espera o status de saída. O comando
+
+@ 0 1 0 104393d9c32a36a30a266d545349a6b7
++ shell continua a ser um único argumento:
+
+@ 0 2 0 0bff3b1c6e6749591b2a70e3d2f3c1b9
++ Para um protocolo que intercala leitura e escrita, `ssh.channel` empresta o próprio canal. O seu
++ `stdout()` é uma cadeia preguiçosa de chunks, e os seus `write` e `eof` conduzem a entrada do
+
+@ 0 1 0 1313c238220e580f179ff84c00326779
++ chave de host é verificada contra a política `Ssh.HostKeys` no âmbito, e as identidades vêm de
+
+@ 0 1 0 192d3d463bf267731e9ad52b8fc2a238
++ Um transporte ligado autentica-se com chaves públicas, como descreve a RFC 4252. Um
+
+@ 0 1 0 01151c69e50d58040ec47f7bc702579b
++ guardada por um `ssh-agent`, que assina sem nunca libertar a chave. O primeiro signatário que o
+
+@ 0 1 0 062b160b5b98cff51d0505b6aed9f822
++ Cada mensagem SSH é uma sequência dos tipos que a RFC 4251 define. Eles são lidos e escritos com
+
+@ 0 1 0 0c72d19abd62ace71563e1c0d0e8355e
++ - [Git](git.md) usa este cliente como transporte para o seu backend nativo.
+
+@ 0 1 0 199f63ab4fc425ab17fe21b8085b0086
++ - [Sockets](sockets.md) descreve a ligação `Duplex` sobre a qual um transporte é executado.

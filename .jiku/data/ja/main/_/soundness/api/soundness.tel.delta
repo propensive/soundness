@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 15 0 1ba3a3c303e2ab3315a250585c78b551
++     - *オーバーロードされた*拡張の `export` は一つのオーバーロードしか転送しないので、`thru`、`till`、`tabulate`、区間の `each` はここで宣言され、すべてのオーバーロードが一つのコンパイル単位にある。
++     - 型クラスの証拠が依存的な先頭の `using` 節である拡張（インデックス解除のグループ `apply`、`at`、`defines`、`confine`、`pick`、`unsafeAttested`、そして `define`、`omit`、`keep`、`skip`）は、召喚が失敗したときに候補が捨てられるようにその節を必要とし、フォワーダーはそれを持てない。
++     - フォワーダーはキャプチャアノテーション付きの細分化を失うので、zephyrine の `via` と `accepting`、contingency の `throwUnsafely`、scintillate の四つの `httpServers` の given は、キャプチャ集合とともに書き下される。
++     - オブジェクトの `export` は `def` であり、不透明型が透けて見える不安定な接頭辞なので、コレクションのコンパニオンは、パラメーター付きの型の別名（`List`、`Sequence`、`Set`、`Map`、`Chain`）と並んで、安定した `val` として転送される。
++     - ケースクラスの `export` はそのコンストラクタープロキシ、つまり項を持ち込むので、`assign` と `attribute` は型の別名だけであり、項の名前は anamnesis と galilei に残される。
+
+@ 0 6 0 112151c5e62bca941cd6b584847d72a8
++     **ドキュメントの構成。**
++     各パッケージにはその名前の付いた独自のページがある。`soundness` を通じて参照される名前は、それを定義するパッケージのページで説明され、各ライブラリのページは、どのコンポーネントが何を寄与するか、どの選択パッケージをアンブレラに映し出すか、どの given を名前でインポートするかを述べる。
++     このページには、アンブレラ自身の宣言のそれぞれと、given がエクスポートされずにここで宣言されている二つの選択パッケージのエントリーがある。
+
+@ 0 8 0 1f46d8978c5083081fa25076f142e3c5
++ entry .List   不透明な連結リスト `proscenium.List`。コンパニオンは安定した値として
++     `type List[+element] = proscenium.List[element]` と `val List = proscenium.List`：proscenium のページで説明される Soundness のリストを、アンブレラが名付けたものである。
++     型はパラメーター付きの別名である。不透明なコンストラクターの裸の別名は透けて見えない（`::`、`CanEqual`、拡張メソッドがそれを別の `List` として扱ってしまう）からである。そしてコンパニオンは `export` された `def` ではなく `val` である。`def` の接頭辞を通じて選ばれたコンパニオンのメンバーは不透明型の右辺を見てしまい、標準ライブラリの API 全体を晒すからである。
++     `Nil`、`::`、`#::` もその横に転送される。
+
+@ 0 5 0 1f7853b97b4a73571e829a0d323fda06
++ entry .Sequence   不透明な添字付きシーケンス `proscenium.Sequence`。コンパニオンは安定した値として
++     `type Sequence[+element] = proscenium.Sequence[element]` と `val Sequence = proscenium.Sequence`：proscenium のページが説明するとおり、不透明型の背後にある不変の `Vector` である。
++     `List` と同じ理由で、パラメーター付きの別名と安定した `val` として転送される。
+
+@ 0 5 0 0326b450bee7f9191b352ab4b0ac6322
++     これは `given` ではなく古いスタイルの `transparent inline implicit def` である。ワイルドカードのインポートは given を除外し、これは `import soundness.*` と書く誰にとってもスコープになければならないからである。
++     `@scala.annotation.internal.diagnostic` のアノテーションが付いており、Proscala コンパイラはそれを尊重する。その限界と木の形は frontier のページが説明する。

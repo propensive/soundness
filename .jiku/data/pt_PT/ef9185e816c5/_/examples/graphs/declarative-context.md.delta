@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 1af151054d4d9c300d75b1aff7380009
++ cada nó. A classificação não é um argumento. Um import escolhe-a, para todas as organizações em
++ camadas no seu âmbito.
+
+@ 0 2 0 0aee24c61a59fdb50b188d25af10510e
++ O nó 5 não depende de nada, então, por omissão, ele fica na primeira camada. Sob a classificação
++ equilibrada, ele desce até à camada acima do nó 3, o único nó que depende dele.

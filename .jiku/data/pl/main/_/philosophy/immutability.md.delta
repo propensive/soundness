@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 11d3a506df59e74815430f822edcd165
++ Współdzielone komórki są narzędziem niskopoziomowym, a zbiór bibliotek używa ich tam, gdzie
++ przedmiotem jest współbieżność: przy nadzorowaniu zadań, akumulowaniu błędów w zasięgu i w
++ pierścieniach przekazywania pod jądrem strumieniowym. Nie modeluje się nimi wartości.

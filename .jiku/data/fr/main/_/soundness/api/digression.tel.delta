@@ -1,0 +1,77 @@
+jiku 2 language
+
+@ 0 7 0 1868107d5845e6b80bea06c2683bb5cb
++     - `digression.core` — `StackTrace`, `Codepoint`, `Fqcn`, `Smap`, `stackTrace`, `fqcn"…"`
++       et `idempotent`, avec des rendus en texte brut (`Showable` et `Communicable`). Il ne lit
++       aucun fichier, si bien qu'il compile pour toutes les plateformes ; le
++       `StackTrace.Resolver` par défaut ne fait rien, et le résolveur qui lit TASTy pour trouver
++       la source de chaque trame est `stackResolutions.tastyStackResolution`, dans hyperbole.
++     - `digression.ansi` — `StackTracePalette` et le package `teletypeables` : des rendus de
++       terminal colorés et tabulés d'une trace, d'une trame, d'une méthode et d'une exception.
+
+@ 0 3 0 08ab953dacbcef1e1fa764d744fb38de
++       Un `Codepoint` est une case class, si bien que deux codepoints sont égaux lorsqu'ils
++       désignent le même fichier et la même ligne, ce qui permet à `idempotent` de reconnaître un
++       site. Il est `Findable`, si bien qu'il peut être invoqué comme valeur contextuelle.
+
+@ 0 8 0 0587fabb02ed307b0ecc88ad55d1daed
++           column  Cas
++           column  Code
++           column  Message
++           column  Remarque
++           row  `InvalidChar(char)`  1  _a segment of the name may not contain the character `char`_
++           row  `InvalidStart(char)`  2  _a segment of the name may not start with the character `char`_  un chiffre
++           row  `EmptyName`  3  _a segment of the name cannot be empty_
++           row  `JavaKeyword(keyword)`  4  _a segment of the name cannot be the Java keyword, `keyword`_
+
+@ 0 4 0 0f6af87b7cfdba3b1156a75278f7662b
++       Une trace se rend sous forme de texte brut aligné avec `show` (`.showable`), sous forme de
++       message (`.communicable`) et, avec le composant `digression.ansi`, en couleur avec
++       `teletype` par `teletypeables.stackTraceTeletype`. La question de savoir si les erreurs
++       propres à Soundness capturent une trace relève du given `Diagnostics` dans la portée.
+
+@ 0 1 0 060523d106d04e131b398e0925537a6f
++ entry .StackTracePalette
++   info
++       les couleurs dans lesquelles une trace de pile est dessinée dans le terminal : message,
++       fichier, méthode, ligne et accents
+
+@ 0 6 0 0d58a2634c739317007302cdd8de6553
++   detail
++       Une `iridescence.Palette` de couleurs sRGB pour les rendus de `teletypeables`, dans le
++       composant `digression.ansi` : les couleurs `#message`, `#file`, `#method` et `#line`, un
++       `#separator`, et cinq accents qui colorent tour à tour les packages des trames, si bien que
++       les trames d'un même package partagent une couleur. Le `.default` du compagnon se trouve
++       dans la portée implicite ; un given qui vous est propre le remplace.
+
+@ 0 6 0 0da9874e8e08c4740102d056d0d5a2af
++   entry #Form
++     info
++         l'espace colorimétrique de la palette, `Srgb`
++   entry #message
++     info
++         la couleur de la ligne d'exception et de `caused by:`
++   entry #file
++     info
++         la couleur des noms de fichiers
++   entry #method
++     info
++         la couleur des noms de méthodes
++   entry #line
++     info
++         la couleur des numéros de ligne
++   entry #separator
++     info
++         la couleur des séparateurs : `at`, `.`, `:`
+
+@ 0 1 0 1c09cb40807264a11d3f2c07f51fda4c
++ entry .teletypeables
++   info
++       les rendus colorés pour terminal des traces, trames, méthodes et exceptions, importés par
++       leur nom
+
+@ 0 1 0 0f6d00e8b7ac43910697d65ab461a559
++   entry .stackTraceTeletype
++     info
++         une trace sous forme de tableau sans bordure : une ligne par trame, alignée, colorée selon
++         le package

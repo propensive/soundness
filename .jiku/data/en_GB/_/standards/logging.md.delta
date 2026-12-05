@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1414ed484ab679b90bf04e34fe035e1a
++ codecs, serialisation, arithmetic, and data-structure manipulation produce no
+
+@ 0 1 0 16065a47545eee8801d9c7b4ef327613
++ - **Never log secrets**: credentials, tokens, cookies, key material, authorisation

@@ -1,0 +1,89 @@
+jiku 2 language
+
+@ 0 9 0 054c470753a832781edc651fc0521bc2
++     Ein Archiv ist Daten. Ein `Tarfile` ist eine `List` von `Tar.Entry`s — eine Datei, ein
++     Verzeichnis, ein harter oder symbolischer Link, ein Gerät, ein FIFO oder eine Sparse-Datei,
++     jeweils mit Unix-Modus, Eigentümer und Zeitstempel als typisierten Werten — und ein
++     `Arfile` eine `List` von `Ar.Entry`-Membern. Jedes wird über ein `Streamable`-Given als
++     Bytes gestreamt, sodass das Schreiben auf die Platte wie das Schreiben jedes anderen Werts
++     ist, und ein `Tarfile` lässt sich mit `gzip`, `zlib` oder `deflate` komprimieren. Der Name
++     eines Eintrags ist ein `Tar.Ref`, ein `Relative on Tar`-Pfad, der weder absolut sein noch
++     über die Wurzel des Archivs hinaufsteigen kann, sodass ein bösartiger Eintrag schon beim
++     Parsen scheitert, statt beim Entpacken zu entkommen. Der Body eines Eintrags ist ein
++     `Archive.Body`: Chunks, die lazy aus der Quelle gezogen und memoisiert werden, sodass ein
++     Archiv jeder Größe Eintrag für Eintrag gelesen wird, ohne materialisiert zu werden.
+
+@ 0 43 0 1915b6fb8a4449d01ffb55b6b96fd55d
++         Ein `Tar.Header` hält die sechzehn Felder eines USTAR-Header-Blocks als undekodierte
++         Ausschnitte von `Data` — in der Case-Klasse wird nichts interpretiert —, und sein
++         Companion hält die Decoder, die der Leser darauf anwendet: `.parse` schneidet einen
++         Block zu, `.verifyChecksum` prüft ihn, `.decodeOctal` liest ein numerisches Feld,
++         `.decodeNulText` ein mit NUL abgeschlossenes Textfeld, und `.isZeroBlock` erkennt die
++         Ende-des-Archivs-Markierung. Das sind die eigenen Werkzeuge des Lesers, öffentlich für
++         ein Programm, das ein Archiv auf Blockebene untersuchen oder reparieren muss; ein
++         Programm, das Einträge liest, verwendet `Tarfile.read`.
++     entry .blockSize   die Größe eines Tar-Blocks und eines Headers: 512 Bytes
++     entry .checksumOffset   wo das Prüfsummenfeld in einem Header beginnt: Byte 148
++     entry .checksumLength   die Länge des Prüfsummenfelds: 8 Bytes
++     entry .parse   schneidet einen Block von 512 Bytes zu einem `Tar.Header` zu
++         Ein Block, der kürzer als `.blockSize` ist, löst `Tar.Error` mit dem Grund
++         `TruncatedStream` aus und wird dann nach bestem Vermögen zugeschnitten, wobei ein
++         fehlendes Typ-Flag als reguläre Datei gelesen wird.
++     entry .verifyChecksum   prüft die verzeichnete Prüfsumme eines Header-Blocks gegen die Summe seiner Bytes
++         Die Summe behandelt die acht Prüfsummenbytes als Leerzeichen, wie das Format es
++         vorschreibt; eine Abweichung löst `Tar.Error` mit dem Grund `BadChecksum` aus, der beide
++         Werte trägt. Einem Block, dessen Prüfsumme nicht stimmt, ist in nichts zu trauen, auch
++         nicht in der Größe, die den nächsten Header verortet, daher beendet der Leser den
++         Durchlauf an dieser Stelle, statt aus beschädigten Bytes eine Kaskade von Fehlern zu
++         erzeugen.
++     entry .decodeOctal   ein numerisches Feld: optionale führende Leerzeichen, Oktalziffern, dann NUL oder Leerzeichen
++         Gibt den Wert als `U32` zurück. Ein Feld ohne Ziffern oder mit einem anderen
++         Abschluss als NUL oder Leerzeichen löst `Tar.Error` mit dem Grund `BadOctal` aus, der
++         das Feld nennt.
++     entry .decodeNulText   ein Textfeld bis zu seinem ersten NUL-Byte, als UTF-8
++     entry .isZeroBlock   ob ein Block vollständig null ist: die Ende-des-Archivs-Markierung
++     entry #name   die ersten 100 Bytes des Eintragsnamens
++     entry #mode   die Berechtigungsbits, oktal
++     entry #uid   die numerische ID des Eigentümers, oktal
++     entry #gid   die numerische ID der Gruppe, oktal
++     entry #size   die Größe des Eintrags in Bytes, oktal
++     entry #mtime   die Änderungszeit in Sekunden seit der Epoche, oktal
++     entry #checksum   die Prüfsumme des Headers, oktal
++     entry #typeFlag   das eine Byte, das sagt, welche Art von Eintrag dies ist
++         Das Byte, zu dem ein `TypeFlag` kodiert wird: `'0'` oder NUL für eine Datei, `'5'` für
++         ein Verzeichnis, `'2'` für einen symbolischen Link, `'x'` für einen erweiterten
++         Pax-Header und so weiter.
++     entry #linkName   die ersten 100 Bytes des Ziels eines Links
++     entry #magic   die sechs Bytes, die `ustar` und NUL lauten sollten
++     entry #version   die zwei Bytes, die `00` lauten sollten
++     entry #uname   der Name des Eigentümers, bis zu 32 Bytes
++     entry #gname   der Name der Gruppe, bis zu 32 Bytes
++     entry #devMajor   die Major-Nummer eines Geräteeintrags, oktal
++     entry #devMinor   die Minor-Nummer eines Geräteeintrags, oktal
++     entry #prefix   das USTAR-Präfix: bis zu 155 Bytes, die mit `/` vor `#name` gesetzt werden
++   entry .Entry   ein Eintrag eines Tar-Archivs: eine Datei, ein Verzeichnis, ein Link, ein Gerät, ein FIFO, eine Sparse-Datei oder ein Metadatenblock
+
+@ 0 6 0 145db4d04fe771660fd62171e1b433ad
++     entry .apply   ein Dateieintrag, mit der aktuellen Zeit gestempelt, wie sie der `Timekeeper` im Geltungsbereich angibt
++         `Tar.Entry(name, data, mode, user, group)` erzeugt eine `File` aus allem, was
++         `Streamable by Data` ist — `Data`, `Text` in einer Codepage, ein `Stream` —, gelesen in
++         einen `Archive.Body` und memoisiert. Der Modus ist standardmäßig `UnixMode()`
++         (`rw-r--r--`), Eigentümer und Gruppe haben die ID `0`, und die Änderungszeit ist der
++         Moment des Aufrufs. Für einen festen Zeitstempel, wie ihn ein reproduzierbares Archiv
++         braucht, verwenden Sie `.at`.
+
+@ 0 12 0 1d850421498641f40b798f9241b9c3a4
++   entry .zeroBlock   ein Block aus 512 Null-Bytes: zwei davon beenden jedes Archiv
++   entry .streamable   streamt ein `Tarfile` als seine Tar-Blöcke: `tarfile.source[Data]`, `path.write(tarfile)`
++       Das Given, das ein `Tarfile` `Streamable by Data over Credit` macht, im impliziten
++       Geltungsbereich. Der Stream besteht aus der Präambel jedes Eintrags (Pax- oder
++       GNU-Blöcke für lange Namen, wie das `longNameFormat` es verlangt), dem Header und den
++       aufgefüllten Nutzdaten, dann aus zwei Nullblöcken; der Body jedes Eintrags wird
++       geöffnet, wenn der Stream ihn erreicht.
++   entry .read   parst einen Byte-Stream als Tar-Einträge, lazy, ein Eintrag pro Schritt
++       `Tarfile.read(stream)` gibt einen `Iterator[Tar.Entry]^` zurück, der beim Weitergehen
++       direkt aus dem Stream parst und alle Chunk-Grenzen aufnimmt, in denen der Stream
++       eintrifft: Das Archiv wird nie materialisiert. Er verbraucht den Stream — der Besitz
++       des Streams geht auf den Iterator über — und braucht eine `Tactic[Tar.Error]`. Ein
++       komprimiertes Archiv ist ein dekomprimierter Stream, der genauso gelesen wird:
++       `Tarfile.read(stream.decompress[Gzip])`.

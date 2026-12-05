@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1d0e2f7093269e5110e8e45071ec050a
++ removed, a typeclass method that no longer specializes, and the guarantee is quietly

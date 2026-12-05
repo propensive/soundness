@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 18589a7bbc69a6351674211a5ec8c8ee
++       entry .showable   renderiza uma porta com qualquer refinamento como o seu número, de modo que `tcp"docker".show` é `t"2375"`
++       entry .encodable   codifica uma porta como o texto do seu número

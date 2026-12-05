@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1844e5779c2371230774b1aa109e51b0
++ # Uma visão de um ficheiro mapeado termina com o mapeamento
+
+@ 0 1 0 10e1a296ade870891875d20dc0a52346
++ `mapped` mapeia um ficheiro na memória e empresta uma visão dele pela duração de um bloco. Um

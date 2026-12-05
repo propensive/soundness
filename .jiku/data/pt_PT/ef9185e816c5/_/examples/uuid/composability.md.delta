@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 030ed1e00cab3190033dd587330fab69
++ # Um identificador num documento JSON
+
+@ 0 1 0 14be2027d96bcb70098207ff1da497ca
++ Nada na biblioteca de JSON menciona UUIDs. Um `Uuid` pode ser descodificado a partir de texto, e
+
+@ 0 1 0 1fd33d0ce717c4a71cb59f5ea51a8649
++ [Análise](../../soundness/modules/uuid.md#parsing) menciona o descodificador, e a

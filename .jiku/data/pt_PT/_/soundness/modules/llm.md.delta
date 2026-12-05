@@ -1,0 +1,143 @@
+jiku 2 language
+
+@ 0 3 0 10af407c4079d74a18529c4de1801ae3
++ Uma conversa com um modelo de linguagem de grande porte é tipada em cada passo. O fornecedor e o
++ modelo são valores. Uma conversa é uma [sessão] que acumula o seu histórico e o seu uso de tokens.
++ Uma resposta é um valor que diz por que o modelo parou. A saída em streaming é puxada da ligação
+
+@ 0 1 0 1fc0a0b54a215ec1111339d133e3b6fe
++ estruturada é descodificada para uma case class, contra um schema derivado dela.
+
+@ 0 1 0 1060c8f75fde9d9e1cb109ca5c2aae69
++ A API de cada fornecedor é um dialeto de JSON: um pedido com o modelo, as mensagens até ali e
+
+@ 0 3 0 0b7b7b12d4f7de4e0e5d115ab112b2b1
++ fornecedor. Uma conversa é uma sessão que vive num bloco. Os valores puros que ela produz saem
++ livremente, enquanto a própria sessão, e qualquer stream em curso, pertencem ao bloco, então
++ uma ligação não fica aberta por acidente.
+
+@ 0 1 0 113f32b18ec073df0876702f7fa591fe
++ Os exemplos desta página chamam um fornecedor pela rede, então são compilados, mas não executados.
+
+@ 0 1 0 0db947d5be5feb1a0301e7aa6b630fd2
++ ### Fornecedores e modelos
+
+@ 0 3 0 1937a99a558e1b110a19e444ae354ca5
++ Um valor de fornecedor nomeia o modelo e carrega a chave da API. Os seus ajustes são aplicados por
++ métodos que devolvem, cada um, um novo valor, então um modelo configurado é um valor [imutável]
++ simples, que pode ser partilhado e reutilizado:
+
+@ 0 2 0 1ff7598266e3e8b30f9b801e5675529f
++ Um ajuste deixado sem valor é omitido do pedido, e não é enviado como uma predefinição, então os
++ próprias predefinições do fornecedor aplicam-se. Um servidor compatível com a OpenAI aceita uma chave
+
+@ 0 2 0 190796e2b192e0050a9de9b95a8cea0d
++ Uma sessão é aberta sobre um fornecedor com `session`, e dentro do bloco o acessor `llm`
++ alcança-a. `ask` envia uma mensagem e devolve o `Reply` do modelo. A sessão regista ambos, então
+
+@ 0 4 0 1200b5bb3819e29a1b67502f54571d78
++ Um `Reply` é dado puro: a sua mensagem, o seu motivo de parada, o seu uso, e o modelo e o
++ identificador que o fornecedor informou. Ele pode, portanto, sair do bloco, assim como um retrato
++ de `llm.history` ou o `llm.usage` acumulado. A própria sessão pertence ao bloco. A ligação
++ fecha-se quando o bloco termina, então a sessão não deve ser mantida além dele.
+
+@ 0 2 0 03a931cfb1b6f89003f0c3c9c3b43634
++ `stream` envia uma mensagem e devolve um `Response`. O seu `text` é um [iterador](collections.md)
++ de fragmentos, puxados de forma síncrona da ligação à medida que chegam, e os seus `events` são os
+
+@ 0 2 0 013f814be343e095138397e0f70e7999
++ completa e regista o turno no histórico. Ele faz isso mesmo após um consumo parcial, já que o
++ restante é lido sob demanda. Um stream abandonado não regista nada, então um turno que falhou é
+
+@ 0 1 0 09358cb8a71fa0b4147cee1391c663d8
++ Uma ferramenta é um método anotado com `@ability` e descrito com `@about`, num objeto a partir
+
+@ 0 1 0 072a10af5ac8db281d33d87848d22bf1
++ dos tipos dos parâmetros do método, então o modelo fica a saber exatamente o que o método aceita.
+
+@ 0 1 0 16364c5806662b6d1b2dc3125881ba53
++ Com um `Toolkit` dado como given no âmbito, `ask` executa o laço inteiro. Ele oferece as
+
+@ 0 1 0 01dc3c866f9647d3159bf8a7de60671e
++ pode recuperar-se, e não aborta a conversa:
+
+@ 0 2 0 16e14fe3c283fb7511f7ac1c651dc40f
++ Aqui o modelo chamaria `price` duas vezes, e então responderia. Cada turno que o laço faz é
++ registado no histórico, então o registo mostra as chamadas que o modelo fez e o que lhe foi
+
+@ 0 1 0 1d2dd23a39537ad41f117a8b65e181e0
++ definido por `iterating`. A anotação `@about` é partilhada com o [MCP](mcp.md), então uma
+
+@ 0 1 0 0c7d72f89249e7430e22ec3da8bc1b5f
++ o modelo fornece é descodificado para o tipo. O resultado é um valor, e não um texto a ser
+
+@ 0 1 0 136891e05ee40c570fe2990d659d7953
++ precisa de chamar. Quem chama nomeia um tipo e recebe um valor, em qualquer fornecedor, inclusive em
+
+@ 0 1 0 109324bc3d0bc41b06a2ed67f5f87b43
++ Uma resposta que ignora a ferramenta imposta, ou um documento que não se descodifica, lança
+
+@ 0 3 0 090cdf78b4043472043244cfec15670f
++ pedidos, cada um um prompt com um identificador escolhido por quem chama, verificado por
++ `Llm.Id.request` antes que qualquer coisa seja enviada. Ela devolve um lote: um registo puro do
++ seu identificador, status e contagens, cujas respostas são descodificadas para o tipo nomeado
+
+@ 0 3 0 1dd8162c4683c48a07a72969de4a9e9e
++ Os resultados chegam na ordem do fornecedor, e não na ordem de envio, e é por isso que cada um
++ carrega o identificador do seu pedido. Um lote sobrevive ao processo que o enviou.
++ `claude.batch[Verdict](id)` encontra-o de novo pelo seu identificador, com o seu status atual. Os
+
+@ 0 3 0 1fdfa273855e480106011e2b6bee45d0
++ Um prompt partilhado por todos os pedidos de um lote, ou por todos os turnos de uma sessão
++ longa, vale a pena ser armazenado em cache no fornecedor. `claude.caching` marca o prompt de
++ sistema como um breakpoint de cache, e `Llm.Usage.cacheRead` informa quanto de cada pedido
+
+@ 0 2 0 1fc0e1e831b5c1fc041af88e777379de
++ O vocabulário que os dialetos partilham é pequeno. Uma `Llm.Message` tem um `Role`, que é
++ utilizador ou assistente, e uma lista de `Llm.Content`, então nada se perde na tradução:
+
+@ 0 1 0 025f5e956e9866a713b523b0a7f7336e
++ row  `ToolUse`  uma chamada de ferramenta, com os seus argumentos
+
+@ 0 3 0 124ce883216b44280c4c851435103989
++ row  `Thinking`  o raciocínio do modelo, onde o fornecedor o expõe
++ row  `Redacted`  raciocínio que o fornecedor devolve apenas em forma cifrada
++ row  `Opaque`  qualquer conteúdo que um fornecedor envia e que não é modelado de outra forma, literalmente
+
+@ 0 1 0 002a8483028b00cb03977c6b93301e01
++ Uma imagem ou um documento vem de uma `Llm.Content.Source`: bytes `Inline` com um tipo de média,
+
+@ 0 2 0 05b2fc99494ab76a0d5f780f1e41b08e
++ Cada falha é um `Llm.Error` cujo motivo é um de um conjunto fixo, ou `Provider`, que carrega um
++ código informado pelo fornecedor que não corresponde a nenhum deles, então o próprio erro do
+
+@ 0 1 0 131803243e58ef201ca126746bb8b807
++ até três vezes e respeitando o atraso que o fornecedor pede, antes de ser lançado:
+
+@ 0 1 0 1eea9ce8c7943b750ccfef79d3c17ae5
++ row  `Unreachable`  não foi possível alcançar o fornecedor
+
+@ 0 1 0 09e63181485d440712421daed5277b1e
++ row  `Invalid`  o fornecedor rejeitou o pedido como inválido
+
+@ 0 3 0 0e35befdd9b20ef703109db2dbeecc34
++ row  `RateLimited`  o fornecedor impôs um limite de taxa; tentado de novo primeiro
++ row  `Overloaded`  o fornecedor está temporariamente sobrecarregado; tentado de novo primeiro
++ row  `Malformed`  não foi possível interpretar a resposta do fornecedor
+
+@ 0 2 0 11e6d0225a2917a91c0a8951652e5b75
++ row  `ToolLoopExceeded`  o laço de uso de ferramentas excedeu o seu limite de iterações
++ row  `Provider`  um código informado pelo fornecedor que não corresponde a nenhum dos outros
+
+@ 0 1 0 12e5b842c20cb3a310b35f1b76161535
++ ### Testes sem um fornecedor
+
+@ 0 2 0 02e9cdc0a8ba5fca13ec71183b033a5c
++ Cada fornecedor é um dialeto sobre um backend HTTP, então um programa que conversa com um modelo é
++ testado substituindo-se um backend que devolve respostas roteirizadas. Os testes de dialeto da
+
+@ 0 1 0 0c30d88ac8afe7f80b7e84cbee01253f
++ tempo de compilação que uma sessão ou um stream ativo não pode escapar do seu bloco. Um
+
+@ 0 1 0 1037772478c33c430d48c0482bdfb077
++ - [Cliente HTTP](http-client.md) descreve o backend sobre o qual cada dialeto fala.

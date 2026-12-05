@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 09dbed171c71176e08415ea789b82a17
++ `Specific` mapeia caminhos para instâncias, e o codificador JSON derivado para `Play` consulta-o em

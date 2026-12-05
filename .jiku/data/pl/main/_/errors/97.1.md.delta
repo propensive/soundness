@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 2 0 177ffbba1f08ca8718ac3d7bb0763245
++ Napis w ogóle nie pasował do gramatyki SemVer (np. miał mniej niż trzy składniki liczbowe lub
++ nierozpoznane separatory).
+
+@ 0 1 0 0fe04d7816dbc09d0d25f94a72d25ff0
++ ### `↯/s.97.1.5` – `Negative`
+
+@ 0 2 0 05b93c586ee4dc0f1ad3f6884200228b
++ Wersja skonstruowana ze swoich części miała liczbę ujemną lub
++ ujemny identyfikator liczbowy.
+
+@ 0 1 0 0dd6a86dc699ff9a104e21d76d4a0acd
++ **Przykład.** `↯/s.97.1.5 -1.0.0 is not a valid semantic version because a version number or a numeric identifier was negative`
+
+@ 0 2 0 0562ae60f16d3b2a1b14926e0a833122
++ **Rozwiązanie.** Konstruować wersję z liczb równych zero
++ lub większych.

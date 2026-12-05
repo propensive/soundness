@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 04dddc91cdbfb6fb1f5d446ccc638149
++ # Uma pesquisa binária que não pode usar a ordem errada
+
+@ 0 3 0 07b162c98ccea0340a2d61084852b18a
++ Uma pesquisa binária só está certa se os elementos estiverem ordenados, e ordenados pela ordem com que
++ a pesquisa compara. Um `Sorting` é feito a partir de uma coleção e de uma chave, e mantém as duas
++ juntas, então uma pesquisa nele é sempre pela chave pela qual ele foi ordenado.
+
+@ 0 1 0 0c8c1d59192875711da816766c275762
++ [Pesquisar no que está ordenado](../../soundness/modules/collections.md#searching-what-is-sorted)

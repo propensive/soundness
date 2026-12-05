@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 0fa6f76268c0f907159fb15538f43e32
++ # Uma ferramenta que conversa com o seu cliente pede um
+
+@ 0 2 0 117cbea3f86aea160483ab6899c14cae
++ A maioria das ferramentas calcula um resultado e devolve-o. Uma que informa o seu progresso, ou faz
++ uma pergunta ao utilizador enquanto é executada, precisa do cliente, e nomeia-o como um parâmetro
+
+@ 0 1 0 1252e0f65e130a0f156da9ba1274a230
++ [Responder ao cliente](../../soundness/modules/mcp.md#talking-back-to-the-client) traz `log` e

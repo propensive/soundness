@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 7 0 0e6934e5897be4871ae798a1d6a160c9
++     Die Arithmetik ist nicht auf `Complex` selbst definiert, sondern über die Typklassen von
++     symbolism: Das Begleitobjekt von `Complex` enthält die Givens `Addable`, `Subtractable`,
++     `Multiplicable`, `Divisible` und `Negatable`, die genau dann existieren, wenn die
++     Komponenten die entsprechenden Operationen haben, und deren Ergebnisse komplexe Zahlen der
++     Ergebnistypen der Komponenten sind. Ein Produkt zweier komplexer Längen ist eine komplexe
++     Fläche; eine Summe aus Zoll und Fuß ist eine komplexe Länge in Metern. Jedes Given liegt im
++     impliziten Geltungsbereich, sodass über `soundness.*` hinaus nichts importiert werden muss.
+
+@ 0 15 0 1de19b2f3e77998601228b76f62ece1e
++   entry .inspectable   inspiziert eine komplexe Zahl als `1+3i`, jeden Teil so, wie er sich inspiziert
++       Für jede Komponente, die `Inspectable` ist. Die Teile werden mit `+` verbunden, oder mit
++       `-`, wenn die Inspektion des Imaginärteils mit einem solchen beginnt, und von `i` gefolgt:
++       `1.0-3.0i`.
++   entry .addable   addiert zwei komplexe Zahlen Teil für Teil, wenn ihre Komponenten addiert werden können
++       Ein Inline-Given: `Complex[a] + Complex[b]` ist ein `Complex[r]`, sobald `a is Addable by b
++       to r` gilt, sodass komplexe Längen in verschiedenen Einheiten sich zu einer komplexen
++       Länge addieren. Ein makrogeneriertes `AddOp` einer Komponente (wie Größen es haben) wird
++       ihrem `Addable` vorgezogen.
++   entry .subtractable   subtrahiert zwei komplexe Zahlen Teil für Teil, wenn ihre Komponenten subtrahiert werden können
++       Ein Inline-Given: `Complex[a] - Complex[b]` ist ein `Complex[r]`, sobald `a is
++       Subtractable by b to r` gilt.
++   entry .multiplicable   multipliziert zwei komplexe Zahlen, (a + bℐ)(c + dℐ) = (ac − bd) + (ad + bc)ℐ
++       Ein Inline-Given. Es verlangt, dass die Komponenten zu einem Produkttyp `Multiplicable`
++       sind und dieses Produkt mit sich selbst `Addable` und `Subtractable` ist; das Ergebnis
++       ist eine komplexe Zahl der Summen- und Differenztypen des Produkts, sodass komplexe Meter
++       mal komplexe Sekunden eine komplexe Zahl aus Metersekunden ergeben.
+
+@ 0 5 0 00921ddaeac233d20776236218a28553
++   entry .divisible   dividiert zwei komplexe Zahlen, indem mit der Konjugierten des Divisors erweitert wird
++       Ein Inline-Given. Der Quotient ist `(ac + bd)/(c² + d²) + (bc − ad)/(c² + d²)ℐ`; es
++       verlangt also, dass beide Komponententypen sich multiplizieren lassen, die Komponente des
++       Dividenden `Negatable` ist, die Produkte sich addieren lassen und die Summe des Dividenden
++       sich durch die des Divisors teilen lässt. Komplexe Meter geteilt durch komplexe Fuß ergibt
++       eine dimensionslose komplexe Zahl.

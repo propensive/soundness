@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 054dbfa99bf6b9620cbec895fe9520ad
++ What a decoder does with bytes which are not valid in its encoding is decided by the sanitiser
+
+@ 0 1 0 03b71cd42bd95a0e0132793c40bca35e
++ [Bad input](../../soundness/modules/characters.md#bad-input) has the other sanitisers, and one

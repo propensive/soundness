@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 1 0 01f1c49143131d470bf96c0e5d242d1f
++     `opponent.age`, so a catalogue over `Duel` has seven entries, and two catalogues over the same key
+
+@ 0 2 0 1242c5e06efbcc2501adc24855b54027
++       overridden at named paths with `.brush`, and combined with another catalogue over the same
++       key with `#braid`. The key type is what makes two catalogues combinable and what checks
+
+@ 0 1 0 0128b9a0327d4ce511e78974f18c7aa8
++       This is how a table of per-field settings is assembled: catalogues of labels, widths and
+
+@ 0 1 0 16004f8a0ba13d3100176c999fce9b6d
++   entry .brush   a copy of a catalogue with the entries at some paths replaced, by a partial function of paths
+
+@ 0 2 0 027c9492ff45c2bf1afee13f3aee2c6f
++   entry #map   a catalogue over the same key with a function applied to every entry
++       The paths are unchanged, so any path valid on this catalogue is valid on the result. A
+
+@ 0 2 0 012a0b580caf0d9b1883f6279c0f7fea
++   entry #braid   combines two catalogues over the same key, entry by entry, with a function of both values
++       `left.braid(right)(lambda)` needs no matching of names: catalogues over the same key align
+
+@ 0 2 0 1fdd119431d1380013fac3a62c3e4cac
++   entry #tie   evaluates a block with this catalogue and its key's proxy in context, so a path reads its entry
++       Inside the block, the catalogue is a contextual value, so `proxy.opponent.name()` — a path
+
+@ 0 1 0 11c71254853bd9f21f85dac64bef61a4
++       ways: as an address (`Catalog#apply`), to read an entry from a catalogue in context

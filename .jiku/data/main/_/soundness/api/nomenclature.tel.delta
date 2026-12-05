@@ -1,0 +1,31 @@
+jiku 2 release
+
+@ 0 2 0 0fd2f52f813ec41014a3ec1928e6b85d
++     `MustNotContain`, `MustNotEqual`, `MustNotBeReserved`, `MustMatch` and `MustNotMatch`, each
++     parameterized by a literal — and three predicate rules parameterized by their own description instead:
+
+@ 0 1 0 038f4fdec24da7af09141716a85e8e8f
++     The trait a rule's sealed trait extends, parameterized by the rule's literal parameter. A
+
+@ 2 0 0 1c877a210e867f6d1d0e75c6d1d2dc25
++ entry .MustNotBeReserved   the rule that a name is not a reserved name, in any case and with any one extension: `MustNotBeReserved["AUX"]`
++     _must not be AUX, with or without an extension, since that name is reserved_. It refuses
++     `AUX`, `aux` and `Aux.txt`, and accepts `AUX.tar.gz` and `AUXILIARY`. The `Windows` plane of
++     galilei uses it for each of the device names, so an error names the device rather than
++     showing a regular expression.
++
+
+@ 0 1 0 1653a4e44d00506f0c5cf0285e705edb
++ entry .JavaIdentifier   the rule that a name is a Java identifier, parameterized by its description
+
+@ 0 1 0 0a9b9cf1cd8a7ee4019494850ce49528
++ entry .CssIdentifier   the rule that a name is a CSS identifier, parameterized by its description
+
+@ 0 1 0 0bb88980b9463d1a022b1c015c650825
++ entry .DomIdentifier   the rule that a name is an HTML element id, parameterized by its description
+
+@ 0 1 0 0817698543fb53eb027d692a5ed6878a
++         The `Encodable in Text` given for any `Name[plane]`: the identity, so a name serializes
+
+@ 0 1 0 09e017307b35dbc6150ba8c10d6498d7
++           For `MustNotStart["0"]` this is `0`; for a description-parameterized rule such as

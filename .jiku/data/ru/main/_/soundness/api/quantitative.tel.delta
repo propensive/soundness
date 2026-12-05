@@ -1,0 +1,342 @@
+jiku 2 language
+
+@ 0 9 0 036e669f10f280d305b19aa8ce0ed883
++     _Quantitative_ представляет физическую величину — расстояние, массу, скорость, энергию — как
++     `Quantity`, **единицы которой входят в её тип**. `Quantity[Metres[1]]` — это длина,
++     `Quantity[Metres[1] & Seconds[-1]]` — скорость, а анализ размерностей выполняет компилятор:
++     сложение длины со временем — ошибка компиляции, сообщение которой словами называет
++     несоответствие, умножение силы на длину даёт энергию, тип которой выводится за вас, а
++     величины в разных единицах одной размерности — футах и метрах — преобразуются
++     автоматически, когда встречаются. Ничего из этого не доживает до времени выполнения:
++     `Quantity` — непрозрачный `Double`, каждая операция `inline`, а набор тестов проверяет
++     байт-код арифметики, чтобы убедиться, что это те же `dadd`/`dmul`, которые дал бы голый
++     `Double`.
+
+@ 0 5 0 1270b3ab6251f4191a8cf30e3427bcb5
++       Каждая единица — конструктор типа над своей степенью, `Nat` (`Int & Singleton`): `Metres`
++       — единица СИ для `Distance`, а `Metres[2]` — квадратные метры, `Metres[-1]` — «на метр».
++       `Measure` — одна из них или пересечение нескольких. Основные единицы СИ здесь —
++       запечатанные трейты: `Metres`, `Kilograms`, `Seconds`, `Amperes`, `Kelvins`, `Candelas`,
++       `Moles`, — а `quantitative.units` добавляет имперские, временные и типографские (`Feet`,
+
+@ 0 23 0 05d6552dfb3619bc1a73ca4248ff986b
++ entry .Metres   метр, единица СИ и главная единица `Distance`: `Metres[power]`
++     Символ `m` (`Designation.metres`); единица, в которую преобразуются расстояния со
++     смешанными единицами.
++ entry .Kilograms   килограмм, единица СИ и главная единица `Mass`: `Kilograms[power]`
++     Символ `kg`: его `Designation` — это `g` с приставкой `Kilo`, поэтому *значение* единицы —
++     `Gram` (тысячная доля килограмма), а один килограмм записывается как `Kilo(Gram)`. Массы
++     всегда нормализуются к килограммам и отображаются в них.
++ entry .Seconds   секунда, единица СИ и главная единица `Time`: `Seconds[power]`
++     Символ `s`. `Seconds[1]` — также `Radix.Regular`, так что секунда СИ может быть ступенью
++     авиационного промежутка времени или метки времени, оставаясь обычной единицей.
++ entry .Amperes   ампер, единица СИ и главная единица `Current`: `Amperes[power]`
++     Символ `A`.
++ entry .Kelvins   кельвин, единица СИ и главная единица `Heat`: `Kelvins[power]`
++     Символ `K`. `Quantity[Kelvins[1]]` — это *разность* температур; абсолютная температура —
++     это `Temperature`.
++ entry .Candelas   кандела, единица СИ и главная единица `Luminosity`: `Candelas[power]`
++     Символ `cd`.
++ entry .Moles   моль, единица СИ и главная единица `AmountOfSubstance`: `Moles[power]`
++     Символ `mol`.
++ entry .Bytes   байт, главная единица `Information`: `Bytes[power]`
++     Символ `B`. Количество байтов — это `Quantity[Bytes[1]]`, создаваемая как `512.0*Byte` или
++     `14.2*Mebi(Byte)`, а скорость — `Quantity[Bytes[1] & Seconds[-1]]`. `Memory` из rudiments —
++     точное целое число байтов; это же — измеряемая величина.
++ entry .Rankines   градус Ранкина, единица `Heat`: `Rankines[power]`
+
+@ 0 17 0 1747787157f3d5e9121a6231b15a4453
++       `Principal[dimension, unit]` называет единицу, к которой нормализуется величина этой
++       размерности, когда встречаются две единицы: `2*Metre + 2*Foot` и `2*Foot + 2*Metre` оба
++       в метрах, а `(2*Metre)*(3*Foot)` — в квадратных метрах, потому что `Principal.distance`
++       называет `Metres`. Он также опосредует преобразование: `Ratio` между двумя неглавными
++       единицами может не существовать, поскольку каждую можно преобразовать через главную.
++       Семь given — основные единицы СИ; собственной размерности с более чем одной единицей
++       нужен given `Principal[MyDimension, MyUnits]()` в области видимости, иначе арифметика
++       между её единицами завершается ошибкой _the operands both represent the physical
++       quantity …, but there is no principal unit specified for this dimension_.
++   entry .distance   `Metres` — главная единица для `Distance`
++   entry .mass   `Kilograms` — главная единица для `Mass`
++   entry .time   `Seconds` — главная единица для `Time`
++   entry .current   `Amperes` — главная единица для `Current`
++   entry .luminosity   `Candelas` — главная единица для `Luminosity`
++   entry .heat   `Kelvins` — главная единица для `Heat`
++   entry .amountOfSubstance   `Moles` — главная единица для `AmountOfSubstance`
++   entry .information   `Bytes` — главная единица для `Information`
+
+@ 0 12 0 0a8639b334a2a8971f10af9f651b40af
++ entry .Ratio   коэффициент преобразования между двумя единицами одной размерности, как синглтон-тип `Double`
++     `Ratio[From[1] & To[-1], rate]` утверждает, что один `To` равен `rate` единиц `From`:
++     `Ratio[Metres[1] & Feet[-1], 0.3048]` (или, что то же самое, `Ratio[Feet[-1] & Metres[1],
++     0.3048]`, поскольку порядок в пересечении не важен) утверждает, что фут равен 0,3048
++     метра. Коэффициент — это *тип*, литерал `Double & Singleton`, поэтому given стирается, а
++     преобразование сворачивается в одно умножение, которое оно обозначает; каждый given
++     `ratio` в `quantitative.units` объявлен `erased`. Арифметические макросы находят
++     коэффициент через неявную область видимости, пробуя пару в обоих порядках, а иначе
++     проходя через `Principal`-единицу размерности, и порождают ошибку компиляции, если его
++     нет: _both operands represent the physical quantity distance, but the conversion ratio
++     between them is not known. To provide the conversion ratio, please provide a contextual
++     instance in scope, with the type `Ratio[Feet[1] & Metres[-1]]` or `Ratio[Metres[1] &
++     Feet[-1]]`._
+
+@ 0 2 0 1554698b8040629c0c81ff377398f18e
++ entry .Metre   метр, один `Metres[1]`: единица расстояния СИ, `MetricUnit`
++     `5*Metre` — пять метров; `Kilo(Metre)` — километр; `Metre*Metre` — квадратный метр. Символ
+
+@ 0 19 0 0b3acd8653894ba915607927e59b8bd4
++ entry .Gram   грамм, тысячная доля `Kilograms[1]`: значение единицы массы, `MetricUnit`
++     Основная единица массы СИ — килограмм, сам являющийся единицей с приставкой, поэтому
++     значением служит грамм — для согласованности со всеми остальными единицами, — а один
++     килограмм — это `Kilo(Gram)`. Массы всегда отображаются в `kg`:
++     `(10.4*Kilo(Gram)/Second).show` даёт `10.4 kg·s¯¹`.
++ entry .Second   секунда, одна `Seconds[1]`: единица времени СИ, `MetricUnit`
++     `2*Second`; `Metre/Second` — скорость; `Milli(Second)` — миллисекунда. Символ `s`. Час и
++     минута как величины — это `Quantity[Hours[1]](1.0)` и `Quantity[Minutes[1]](1.0)`,
++     поскольку имена `Hour` и `Minute` принадлежат основаниям aviation.
++ entry .Byte   байт, один `Bytes[1]`: единица информации, `MetricUnit`
++     `512.0*Byte`; `4.0*Mebi(Byte)` с двоичной приставкой. Символ `B`.
++ entry .Ampere   ампер, один `Amperes[1]`: единица тока СИ, `MetricUnit`
++ entry .Kelvin   кельвин, один `Kelvins[1]`: единица разности температур СИ, `MetricUnit`
++     `300*Kelvin` — это `Quantity[Kelvins[1]]`, *разность*, которую `Temperature` прибавляет и
++     вычитает; `Kelvin(303.15)` (с `import quantitative.*`) — абсолютная `Temperature`.
++ entry .Candela   кандела, одна `Candelas[1]`: единица силы света СИ, `MetricUnit`
++ entry .Mole   моль, один `Moles[1]`: единица количества вещества СИ, `MetricUnit`
++ entry .Em   типографский em, один `Ems[1]`: относительная длина без коэффициента к какой-либо физической единице
++     `Quantity[Ems[1]]` в размерности `Typometry`, общая для CSS и метрик шрифтов; её намеренно
++     нельзя преобразовать в метр или пункт.
+
+@ 0 21 0 044c5e569cc54ad9146f7219032fbdcb
++ entry .Hertz   герц, один в секунду: единица частоты СИ, `MetricUnit`
++ entry .Newton   ньютон, kg·m·s⁻²: единица силы СИ, `MetricUnit`; отображается как `N`
++ entry .Pascal   паскаль, один ньютон на квадратный метр: единица давления СИ, `MetricUnit`
++ entry .Joule   джоуль, один ньютон-метр: единица энергии СИ, `MetricUnit`; отображается как `J`
++ entry .Calorie   калория, 4,184 джоуля, `MetricUnit`
++ entry .Watt   ватт, один джоуль в секунду: единица мощности СИ, `MetricUnit`
++ entry .Coulomb   кулон, один ампер-секунда: единица электрического заряда СИ, `MetricUnit`
++ entry .Volt   вольт, один ватт на ампер: единица электрического потенциала СИ, `MetricUnit`
++ entry .Farad   фарад, один кулон на вольт: единица электрической ёмкости СИ, `MetricUnit`
++ entry .Ohm   ом, один вольт на ампер: единица сопротивления СИ, `MetricUnit`
++ entry .Siemens   сименс, один ампер на вольт: единица проводимости СИ, `MetricUnit`
++ entry .Weber   вебер, один вольт-секунда: единица магнитного потока СИ, `MetricUnit`
++ entry .Tesla   тесла, один вебер на квадратный метр: единица магнитной индукции СИ, `MetricUnit`
++ entry .Henry   генри, один вебер на ампер: единица индуктивности СИ, `MetricUnit`
++ entry .Lux   люкс, одна кандела на квадратный метр: единица освещённости СИ, `MetricUnit`
++ entry .Becquerel   беккерель, один в секунду: единица радиоактивности СИ, `MetricUnit`
++     По размерности это частота, поэтому тип тот же, что у `Hertz`.
++ entry .Gray   грей, один джоуль на килограмм: единица поглощённой дозы СИ, `MetricUnit`
++ entry .Sievert   зиверт, один джоуль на килограмм: единица эквивалентной дозы СИ, `MetricUnit`
++     Тот же тип, что у `Gray`; различие не размерностное.
++ entry .Katal   катал, один моль в секунду: единица каталитической активности СИ, `MetricUnit`
+
+@ 0 19 0 0d5a7cf2c1bb268e11e5130bf5b530ef
++ entry .Dyne   дина, единица силы СГС, `MetricUnit`
++ entry .Erg   эрг, единица энергии СГС, `MetricUnit`
++ entry .Barye   бар (barye), десятая доля паскаля: единица давления СГС, `MetricUnit`
++ entry .Poise   пуаз, десятая доля паскаль-секунды: единица динамической вязкости СГС, `MetricUnit`
++ entry .Galileo   гал, сантиметр на секунду в квадрате: единица ускорения СГС, `MetricUnit`
++ entry .Stokes   стокс, единица кинематической вязкости СГС, `MetricUnit`
++ entry .Gauss   гаусс, единица магнитной индукции СГС, `MetricUnit`
++ entry .Maxwell   максвелл, единица магнитного потока СГС, `MetricUnit`
++ entry .Oersted   эрстед, 1000/4π ампера на метр: единица напряжённости магнитного поля СГС, `MetricUnit`
++ entry .Gilbert   гильберт, 10/4π ампера: единица магнитодвижущей силы СГС, `MetricUnit`
++ entry .Biot   био, десять ампер: единица тока СГС, `MetricUnit`
++ entry .Emu   электромагнитная единица магнитного момента, 10⁻³ ампер-квадратного метра, `MetricUnit`
++ entry .Franklin   франклин, 3,33564×10⁻¹⁰ кулона: единица заряда СГС, `MetricUnit`
++ entry .Debye   дебай, 3,33564×10⁻³⁰ кулон-метра: единица электрического дипольного момента, `MetricUnit`
++ entry .Lambert   ламберт, единица яркости СГС, `MetricUnit`
++ entry .Phot   фот, единица освещённости СГС, `MetricUnit`
++ entry .Langley   ленгли, 41840 джоулей на квадратный метр, `MetricUnit`
++ entry .Kayser   кайзер, волновое число, равное единице на сантиметр, `MetricUnit`
++ entry .Darcy   дарси, 9,869233×10⁻¹³ квадратного метра: единица проницаемости, `MetricUnit`
+
+@ 0 24 0 17a8d482831ba62d195f8ada705fb974
++ entry .Inch   дюйм, один `Inches[1]`
++ entry .Foot   фут, один `Feet[1]`
++     `3*Foot` переводится в метры при встрече с ними: `2*Metre + 2*Foot` — это 2,61 м.
++ entry .Yard   ярд, один `Yards[1]`
++ entry .Mile   миля, одна `Miles[1]`
++     `Mile === 1760*Yard` истинно.
++ entry .Furlong   фурлонг, один `Furlongs[1]`
++ entry .NauticalMile   морская миля, одна `NauticalMiles[1]`
++ entry .Lightyear   световой год, один `Lightyears[1]`
++ entry .Grain   гран, один `Grains[1]`
++ entry .Ounce   унция, одна `Ounces[1]`
++ entry .Pound   фунт, один `Pounds[1]`
++ entry .Stone   стоун, один `Stones[1]`
++ entry .Hundredweight   хандредвейт, один `Hundredweights[1]`
++ entry .Ton   длинная тонна, одна `Tons[1]`
++ entry .SolarDay   солнечные сутки, одни `Days[1]`
++ entry .Are   ар, сто квадратных метров, `MetricUnit[Metres[2]]`
++ entry .Acre   акр, десятая доля квадратного фурлонга, `Quantity[Furlongs[2]]`
++ entry .Litre   литр, тысячная доля кубического метра, `MetricUnit[Metres[3]]`
++     `Milli(Litre)` — это миллилитр, через который определяются имперские меры объёма.
++ entry .FluidOunce   имперская жидкая унция, 28,41 миллилитра, `Quantity[Metres[3]]`
++ entry .Pint   имперская пинта, 568,26 миллилитра, `Quantity[Metres[3]]`
++ entry .Quart   имперская кварта, 1136,52 миллилитра, `Quantity[Metres[3]]`
++ entry .Gallon   имперский галлон, 4546,09 миллилитра, `Quantity[Metres[3]]`
+
+@ 0 4 0 11ec22c8c62dafbf189774340f69da5c
++       Обозначение `in`; дюйм равен 0,0254 метра. Его значение-единица — `Inch`.
++   entry .designation   обозначение `in`
++   entry .ratio   `Ratio[Inches[-1] & Metres[1], 0.0254]`: дюйм равен 0,0254 метра
++ entry .Feet   фут, имперская единица `Distance`: `Feet[power]`
+
+@ 0 5 0 1ae97188e04e17b60bdfd2c6ef274914
++       Обозначение `ft`; фут равен 0,3048 метра. Его значение-единица — `Foot`, а
++       `(3*Metre).convert[Feet]` — это 9,84 ft.
++   entry .designation   обозначение `ft`
++   entry .ratio   `Ratio[Feet[-1] & Metres[1], 0.3048]`: фут равен 0,3048 метра
++ entry .Yards   ярд, имперская единица `Distance`: `Yards[power]`
+
+@ 0 4 0 07670de69f1263d71ce5796d585070ec
++       Обозначение `yd`; ярд равен 0,9144 метра. Его значение-единица — `Yard`.
++   entry .designation   обозначение `yd`
++   entry .ratio   `Ratio[Yards[-1] & Metres[1], 0.9144]`: ярд равен 0,9144 метра
++ entry .Miles   миля, имперская единица `Distance`: `Miles[power]`
+
+@ 0 4 0 05f99adb1a5b58a30d9bde44dcde008c
++       Обозначение `mi`; миля равна 1609,344 метра. Её значение-единица — `Mile`.
++   entry .designation   обозначение `mi`
++   entry .ratio   `Ratio[Miles[-1] & Metres[1], 1609.344]`: миля равна 1609,344 метра
++ entry .Furlongs   фурлонг, имперская единица `Distance`: `Furlongs[power]`
+
+@ 0 4 0 0aeb0cdc46c7ad330ef22d75b207263a
++       Обозначение `fur`; фурлонг равен 201,168 метра. Его значение-единица — `Furlong`.
++   entry .designation   обозначение `fur`
++   entry .ratio   `Ratio[Metres[1] & Furlongs[-1], 201.168]`: фурлонг равен 201,168 метра
++ entry .NauticalMiles   морская миля, единица `Distance`: `NauticalMiles[power]`
+
+@ 0 4 0 0c074fb594e87ed31d0f05145ee68084
++       Обозначение `NM`; морская миля равна 1852 метрам. Её значение-единица — `NauticalMile`.
++   entry .designation   обозначение `NM`
++   entry .ratio   `Ratio[NauticalMiles[1] & Metres[-1], 5.399568034557236E-4]`: столько морских миль в одном метре
++ entry .Lightyears   световой год, единица `Distance`: `Lightyears[power]`
+
+@ 0 4 0 187fc3a321fb51b810f16480f41ff509
++       Обозначение `ly`. Его значение-единица — `Lightyear`.
++   entry .designation   обозначение `ly`
++   entry .ratio   `Ratio[Lightyears[1] & Metres[-1], 1.0570008340246154E-16]`: метр равен 1,057×10⁻¹⁶ светового года
++ entry .Points   типографский пункт, единица `Distance`: `Points[power]`
+
+@ 0 5 0 1276620b1e4c7f3d0c824cda70687f96
++       Обозначение `pt`; пункт — это одна семьдесят вторая дюйма, 0,3528 миллиметра. Это
++       настоящая длина, переводимая в дюймы и метры, в отличие от относительной `Ems`.
++   entry .designation   обозначение `pt`
++   entry .ratio   `Ratio[Points[-1] & Metres[1], 3.5277777777777776E-4]`: столько метров в одном пункте
++ entry .Picas   типографская пика, единица `Distance`: `Picas[power]`
+
+@ 0 3 0 0bd65ac019010d33125fe068851bdc2c
++       Обозначение `pc`; пика — это двенадцать пунктов, шестая доля дюйма.
++   entry .designation   обозначение `pc`
++   entry .ratio   `Ratio[Picas[-1] & Metres[1], 0.004233333333333333]`: столько метров в одной пике
+
+@ 0 70 0 0076b539887ed3350fd875061d7fa7ab
++         Объект-компаньон непрозрачного типа `Quantity`, экспортируемый вместе с ним в пакет
++         `quantitative`.
++     entry .apply   `Quantity[units](value)`: величина в заданных единицах из `Double`
++         Единственный способ получить величину из голого числа, поскольку `Double` не
++         преобразуется неявно: `Quantity[Metres[1]](5.0)` — это пять метров, а
++         `Quantity(1)/(2*Metre/Second)` делит безразмерную величину на скорость. Встраиваемый,
++         поэтому ничего не стоит.
++     entry .units   обозначения единиц меры в виде текста: `Quantity.units[units]`
++         `Quantity.units[Metres[1] & Seconds[-2]]` — это текст `m·s¯²`: обозначения, найденные
++         через given `Designation` каждой единицы (или `Redesignation` для всей меры, так что
++         `Kilograms[1] & Metres[2] & Seconds[-2]` — это `J`). Макрос, вычисляемый при
++         компиляции кода. `quantity.units` у экземпляра, словарь из обозначения в степень, — это
++         расширение `internal2.Protoquantity#units`.
++     entry .unitsMap   словарь из обозначения в степень для меры, `Quantity.unitsMap[units]`
++         `Map[Text, Int]` из обозначений единиц меры и их степеней, вычисляемый во время
++         компиляции по given-экземплярам `Designation`; `expressUnits` отображает его как текст.
++     entry .expressUnits   отображает словарь из обозначения в степень как `m·s¯²`
++         Соединяет обозначения через `·`, записывая степень, отличную от `1`, надстрочными
++         цифрами с `¯` в качестве знака минус.
++     entry .dimension   физическое название меры: `velocity`, `area`, `chemical potential`
++         `Quantity.dimension[units]` — это `Optional[Text]`, равный `Unset`, когда ни один given
++         `Amount` не называет это сочетание размерностей. Макрос, который ищет размерность меры
++         среди given-экземпляров `Amount`, так что собственная размерность получает имя через
++         объявление такого экземпляра. `quantity.dimension` у экземпляра — это расширение
++         `internal2.Protoquantity#dimension`.
++     entry .zeroic   `zero[Quantity[units]]`: нулевая величина в любых единицах
++     entry .underlying   given `Underlying`, позволяющий величине выступать вместо `Double`
++         Помечает `Quantity[units]` как `Double` внутри — для API, которые принимают всё с
++         таким представлением.
++     entry .canEqual   разрешает `==` между двумя величинами одного типа единиц при строгом равенстве
++         Сравнивать через `==` можно только величины с совпадающими типами единиц; у двух
++         величин в разных единицах одной размерности `==` нет (при `import
++         language.strictEquality` это не компилируется), и этот пробел заполняет `===`.
++     entry .numeric   `Numeric[Quantity[units]]` стандартной библиотеки — для кода, написанного под него
++     entry .addable   `+` между величинами одной размерности с переводом в главную единицу
++         Прозрачный встраиваемый given, раскрываемый макросом, который проверяет размерности и
++         вычисляет тип результата: и `2*Metre + 2*Foot`, и `2*Foot + 2*Metre` дают 2,61 м — фут
++         переводится в единицу СИ. Две разные размерности — ошибка компиляции, называющая обе
++         словами. `quantityAddOp` — та же операция в виде `AddOp`, форма, в которой `+` из
++         symbolism встраивается в одну инструкцию `dadd`.
++     entry .subtractable   `-` между величинами одной размерности с переводом в главную единицу
++         Как `.addable`, но для вычитания: `2*Metre - 2*Foot` — это 1,39 м. `quantitySubOp` —
++         его форма `SubOp`.
++     entry .multiplicable   `*` между двумя величинами: единицы перемножаются или сокращаются до `Double`
++         Прозрачный встраиваемый given: `2*Second*3*Metre` — это `Quantity[Metres[1] &
++         Seconds[1]]`, а любая размерность, которую две стороны измеряют в разных единицах,
++         сначала переводится в главную единицу, так что `2*Metre*3*Foot` — это 1,83 м². Когда
++         все степени сокращаются, результат — простой `Double`. `multiplicable2`–`multiplicable5`
++         — это `quantity*Double`, `Double*quantity`, `Int*quantity` и `quantity*Int`, каждый из
++         которых даёт `Quantity` в тех же единицах, а `quantityMulOp` — форма `MulOp`.
++     entry .multiplicable2   `quantity*Double`, величина в тех же единицах
++     entry .multiplicable3   `Double*quantity`, величина в тех же единицах
++     entry .multiplicable4   `Int*quantity`, величина в тех же единицах
++     entry .multiplicable5   `quantity*Int`, величина в тех же единицах
++     entry .divisible   `/` между двумя величинами: единицы делятся или сокращаются до `Double`
++         Как `.multiplicable`, но степени вычитаются: `(2*Metre*Metre)/(3*Foot)` — это 2,19 м,
++         а `(20*Metre*Second)/(Metre*Second)` — это `Double` 20.0. `divisible2` и `divisible3`
++         делят `Double` или `Int` на величину, обращая её единицы; `divisibleDouble` и
++         `divisibleInt` делят величину на простое число; `quantityDivOp` — форма `DivOp`.
++     entry .divisible2   `Double/quantity`, с обращёнными единицами величины
++     entry .divisible3   `Int/quantity`, с обращёнными единицами величины
++     entry .divisibleDouble   `quantity/Double`, величина в тех же единицах
++     entry .divisibleInt   `quantity/Int`, величина в тех же единицах
++     entry .negatable   унарный `-` у величины, величина в тех же единицах
++         Встраивается в одну инструкцию `dneg`.
++     entry .squareRoot   `Rootable[2]`: квадратный корень из величины, делящий каждую степень пополам
++         Прозрачный встраиваемый given за `sqrt`; при нечётной степени — ошибка компиляции,
++         _only quantities with units in even powers can have square roots calculated_.
++     entry .cubeRoot   `Rootable[3]`: кубический корень из величины, делящий каждую степень на три
++     entry .commensurable   `<`, `>`, `<=`, `>=` между величинами одной размерности с переводом, как в арифметике
++         И `6*Foot < 2*Metre`, и `9*Foot*Foot < Metre*Metre` истинны. Сравнение двух разных
++         размерностей или двух степеней одной размерности — ошибка компиляции, называющая обе:
+
+@ 0 35 0 06933516b53ee6990d86aeefef9812ab
++       Не для прямого использования: `Protoquantity` содержит операции над экземпляром
++       величины — `convert`, `invert`, `normalize`, `sqrt`, `cbrt`, `units`, `express`,
++       `dimension` — в виде методов-расширений, а `quantitative.internal.Quantity` расширяет
++       его, чтобы они разрешались через объект-компаньон.
++   entry .Protoquantity   методы-расширения `convert`, `invert`, `normalize`, `sqrt`, `cbrt`, `units`, `express` и `dimension`
++     entry #convert   `quantity.convert[Feet]`: та же величина в другой единице одной из её размерностей
++         Принимает конструктор типа единицы — `Feet`, `Metres`, `Rankines` — и пересчитывает в неё
++         каждую составляющую величины, измеряемую в размерности этой единицы, оставляя составляющие
++         других размерностей как есть: `(3*Foot).convert[Metres]` — это 0,914 м, а
++         `(π*Metre*Metre).convert[Feet]` выражается в квадратных футах. Указание единицы размерности,
++         которой у величины нет, — ошибка компиляции, поскольку преобразовывать нечего: _a quantity
++         of distance cannot be converted to units of time_. Коэффициент берётся из given `Ratio`,
++         напрямую или через главную единицу размерности, а его отсутствие — ошибка компиляции, _both
++         operands represent the physical quantity distance, but the conversion ratio between them is
++         not known_. Прозрачный встраиваемый: тип результата вычисляется при компиляции кода.
++     entry #normalize   `quantity.normalize[Seconds[1]]`: переводит одну размерность в единицу, записанную со степенью
++         Как `convert`, но целью служит тип `Units` с полной степенью, разрешаемый через given
++         `Normalizable`: `(2*Hour).normalize[Seconds[1]]` — это 7200 s, а
++         `(1*Inch).normalize[Metres[1]]` — 0,0254 м. Составляющие других размерностей не
++         затрагиваются.
++     entry #invert   обратная величина, у которой каждая степень сменила знак
++         `(2*Metre/Second).invert` — это полсекунды на метр, `Quantity[Seconds[1] &
++         Metres[-1]]`. Прозрачный встраиваемый.
++     entry #express   величина в виде текста, масштабированная к метрической приставке, если в области видимости есть `Prefixes`
++         То, что вызывает `show`. Если в области видимости есть given `Prefixes on units` (или
++         любой `Prefixes`), значение делится на множитель выбранной приставки, а обозначение
++         приставки записывается перед единицами (`5.00 kB`); иначе значение записывается так,
++         как его форматирует `Decimalizer`, с переходом к научной записи для очень больших или
++         малых чисел (`3.00×10⁸ m·s¯¹`).
++     entry #sqrt   квадратный корень, делящий каждую степень пополам; при нечётной степени — ошибка компиляции
++         `(4*Metre*Metre).sqrt` — это 2 м. Разрешается через `Quantity.squareRoot`, который
++         отвергает меру с нечётной степенью: _only quantities with units in even powers can have
++         square roots calculated_.
++     entry #cbrt   кубический корень, делящий каждую степень на три; ошибка компиляции, когда степень не делится
++         Разрешается через `Quantity.cubeRoot`: _only quantities with units whose powers are

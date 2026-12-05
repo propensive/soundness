@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 1 0 16eeb608af7006920f81a92444fc4476
++       `Semver(1, 4, 2)` cria uma a partir das suas partes, e precisa de um `Tactic[Semver.Error]`:
+
+@ 0 1 0 0a7afd9210acad7e09a64035a8376a2e
++   entry .apply   cria uma versão a partir das suas partes, lançando `Semver.Error` se um número for negativo ou um identificador não for válido
+
+@ 0 5 0 085d33493661fe9213fde4f6c61be7cd
++         `1.2.3-0123`), `InvalidCharacter` (_an identifier contained a character outside
++         `[0-9A-Za-z-]`_) e `Negative` (_a version number or a numeric identifier was negative_,
++         como em `Semver(-1, 0, 0)`). Lançado por `Semver.decodable` e por `Semver(…)`; um literal
++         `v"…"` relata os mesmos problemas como um erro de compilação.
++     entry .Reason   por que o texto não é uma versão semântica: formato inválido, um identificador vazio, um zero à esquerda, um carácter inválido ou um número negativo
+
+@ 0 1 0 1cb47d9a03aa3ad11343dc14853d320a
++   entry .Attribute   um atributo de manifesto, nomeado pelo tipo literal da sua chave e pelo tipo do seu valor
+
+@ 0 5 0 07b651a22e1d24870968359a1fc3048a
++         Os objetos de `manifestAttributes` estendem `Manifest.Attribute["Main-Class", Fqcn]` e
++         similares. A chave de um atributo é o seu primeiro parâmetro de tipo, um tipo literal, e o
++         segundo é o tipo do seu valor: `Fqcn` para `MainClass`, `Semver` para
++         `ImplementationVersion`, `Text` para `CreatedBy`. Um valor de outro tipo é recusado como
++         uma incompatibilidade com esse tipo.
+
+@ 0 3 0 0639d23099aff1301dd4903aa1399f8f
++         Um novo atributo é um objeto da mesma forma. Se o seu valor é `Text`, um `Fqcn`, uma
++         `Semver`, um `Boolean` ou um `List[Text]`, nada mais é necessário; para outro tipo, são
++         fornecidas instâncias para a sua chave:
+
+@ 0 1 0 1d4ecb80f20b38630cc7199b73f39913
++       atributo como um tipo literal, e `Topic` é o tipo que o seu valor tem.
+
+@ 2 1 0 11c8bb04d4add18f15218cf04551570f
++       O objeto companheiro tem uma instância para cada nome de atributo, para cada um dos tipos
+
+@ 0 2 0 07bcf8e1abe5852d0fed62587b91458e
++   entry .texts   escreve um atributo cujo valor é uma lista de textos, com um espaço entre os seus elementos
++   entry .semver   escreve um atributo cujo valor é uma `Semver`, como o seu texto SemVer
+
+@ 0 1 0 0abe51721f2aafbb011078f3867ba6a0
++       atributo como um tipo literal, e `Topic` é o tipo para o qual o seu texto é descodificado.
+
+@ 2 1 0 08d43e080e7ae56501731ba98a20a798
++       O objeto companheiro tem uma instância para cada nome de atributo, para cada um dos tipos
+
+@ 0 1 0 1867c3c002b5794f136e8ba5d06564cc
++   entry .texts   lê um atributo como uma lista de textos, dividida nos seus espaços
+
+@ 0 4 0 19ec0f3e4beefe6f1f568ed51a25b652
++       Cada um tem o tipo do seu valor: `MainClass` um `Fqcn`, `ImplementationVersion` uma
++       `Semver`, `Sealed` um `Boolean`, `ClassPath` e `ExtensionList` um `List[Text]`,
++       `ManifestVersion` nada, e os demais `Text`.
++   entry .ManifestVersion   `Manifest-Version`: a versão do formato do manifesto, escrita como `1.0` por `ManifestVersion()`

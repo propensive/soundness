@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 0d7b39ff9ac52cba16a7538136c5c2e2
++ # Uma referência pertence à sua base de dados
+
+@ 0 3 0 1ceef0c4904e9a3e118f3d176c599ed7
++ O tipo de uma referência nomeia a base de dados que a criou, como um valor: `folio.type`. Duas
++ bases de dados do mesmo schema têm, portanto, referências de tipos diferentes, e uma não pode ser
++ usada na outra.
+
+@ 0 2 0 16a4eabf7f877d890cac901e0a8ac8ae
++ [Armazenar e referenciar](../../soundness/modules/database.md#storing-and-referencing) mostra a
++ forma habitual, com uma única base de dados como `given`.

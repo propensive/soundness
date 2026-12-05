@@ -1,0 +1,88 @@
+jiku 2 language
+
+@ 0 9 0 054c470753a832781edc651fc0521bc2
++     Archiwum to dane. `Tarfile` to `List` wartości `Tar.Entry` – plik, katalog, dowiązanie
++     twarde lub symboliczne, urządzenie, FIFO albo plik rzadki, każdy z uniksowym trybem,
++     właścicielem i znacznikiem czasu jako typowanymi wartościami – a `Arfile` to `List`
++     składowych `Ar.Entry`. Każde z nich jest strumieniowane jako bajty przez given
++     `Streamable`, więc zapisanie archiwum na dysk niczym nie różni się od zapisania
++     dowolnej innej wartości, a `Tarfile` kompresuje się za pomocą `gzip`, `zlib` lub
++     `deflate`. Nazwa wpisu to `Tar.Ref`, ścieżka `Relative on Tar`, która nie może być
++     bezwzględna ani wychodzić ponad korzeń archiwum, więc złośliwy wpis nie przechodzi
++     parsowania, zamiast wydostać się na zewnątrz przy rozpakowywaniu. Treść wpisu to
++     `Archive.Body`: porcje, które leniwie pobierają dane ze źródła i je zapamiętują, więc
++     archiwum dowolnej wielkości odczytuje się wpis po wpisie, bez materializowania go
++     w całości.
+
+@ 0 43 0 1915b6fb8a4449d01ffb55b6b96fd55d
++         `Tar.Header` przechowuje szesnaście pól bloku nagłówka USTAR jako niezdekodowane
++         wycinki `Data` – w klasie case nic nie jest interpretowane – a jego obiekt
++         towarzyszący zawiera dekodery, które stosuje do nich czytnik: `.parse` tnie blok,
++         `.verifyChecksum` go sprawdza, `.decodeOctal` odczytuje pole liczbowe,
++         `.decodeNulText` pole tekstowe zakończone znakiem NUL, a `.isZeroBlock` rozpoznaje
++         znacznik końca archiwum. To własne narzędzia czytnika, publiczne dla programu, który
++         musi zbadać lub naprawić archiwum na poziomie bloków; program odczytujący wpisy
++         używa `Tarfile.read`.
++     entry .blockSize   rozmiar bloku tar, a zarazem nagłówka: 512 bajtów
++     entry .checksumOffset   miejsce początku pola sumy kontrolnej w nagłówku: bajt 148
++     entry .checksumLength   długość pola sumy kontrolnej: 8 bajtów
++     entry .parse   tnie 512-bajtowy blok na `Tar.Header`
++         Blok krótszy niż `.blockSize` zgłasza `Tar.Error` z przyczyną `TruncatedStream`,
++         a następnie jest cięty w miarę możliwości, przy czym brakująca flaga typu jest
++         odczytywana jako zwykły plik.
++     entry .verifyChecksum   porównuje zapisaną sumę kontrolną bloku nagłówka z sumą jego bajtów
++         Suma traktuje osiem bajtów sumy kontrolnej jako spacje, jak nakazuje format;
++         niezgodność zgłasza `Tar.Error` z przyczyną `BadChecksum`, niosącą obie wartości.
++         Blokowi, który nie przeszedł sprawdzenia sumy kontrolnej, nie można ufać w niczym,
++         także co do rozmiaru wskazującego położenie następnego nagłówka, więc czytnik
++         kończy w tym miejscu przechodzenie, zamiast wytwarzać lawinę błędów z uszkodzonych
++         bajtów.
++     entry .decodeOctal   pole liczbowe: opcjonalne spacje wiodące, cyfry ósemkowe, a następnie NUL lub spacja
++         Zwraca wartość jako `U32`. Pole bez cyfr albo z terminatorem innym niż NUL lub
++         spacja zgłasza `Tar.Error` z przyczyną `BadOctal`, wskazującą pole.
++     entry .decodeNulText   pole tekstowe do pierwszego bajtu NUL, jako UTF-8
++     entry .isZeroBlock   czy blok składa się z samych zer: znacznik końca archiwum
++     entry #name   pierwsze 100 bajtów nazwy wpisu
++     entry #mode   bity uprawnień, ósemkowo
++     entry #uid   numeryczny identyfikator właściciela, ósemkowo
++     entry #gid   numeryczny identyfikator grupy, ósemkowo
++     entry #size   rozmiar wpisu w bajtach, ósemkowo
++     entry #mtime   czas modyfikacji w sekundach od początku epoki, ósemkowo
++     entry #checksum   suma kontrolna nagłówka, ósemkowo
++     entry #typeFlag   jeden bajt, który określa rodzaj wpisu
++         Bajt, do którego koduje się `TypeFlag`: `'0'` lub NUL dla pliku, `'5'` dla
++         katalogu, `'2'` dla dowiązania symbolicznego, `'x'` dla rozszerzonego nagłówka pax
++         i tak dalej.
++     entry #linkName   pierwsze 100 bajtów celu dowiązania
++     entry #magic   sześć bajtów, które powinny brzmieć `ustar` i NUL
++     entry #version   dwa bajty, które powinny brzmieć `00`
++     entry #uname   nazwa właściciela, do 32 bajtów
++     entry #gname   nazwa grupy, do 32 bajtów
++     entry #devMajor   główny numer urządzenia we wpisie urządzenia, ósemkowo
++     entry #devMinor   poboczny numer urządzenia we wpisie urządzenia, ósemkowo
++     entry #prefix   prefiks USTAR: do 155 bajtów dołączanych przed `#name` za pomocą `/`
++   entry .Entry   wpis archiwum tar: plik, katalog, dowiązanie, urządzenie, FIFO, plik rzadki lub blok metadanych
+
+@ 0 6 0 145db4d04fe771660fd62171e1b433ad
++     entry .apply   wpis pliku opatrzony bieżącym czasem, podanym przez `Timekeeper` w zasięgu
++         `Tar.Entry(name, data, mode, user, group)` tworzy `File` z czegokolwiek
++         `Streamable by Data` – `Data`, `Text` w stronie kodowej, `Stream` – wczytanego do
++         `Archive.Body` i zapamiętanego. Tryb ma domyślnie wartość `UnixMode()`
++         (`rw-r--r--`), właściciel i grupa – identyfikator `0`, a czas modyfikacji – chwilę
++         wywołania. Dla stałego znacznika czasu, jakiego wymaga powtarzalne archiwum, należy
++         użyć `.at`.
+
+@ 0 12 0 1d850421498641f40b798f9241b9c3a4
++   entry .zeroBlock   blok 512 bajtów zerowych: dwa takie kończą każde archiwum
++   entry .streamable   strumieniuje `Tarfile` jako jego bloki tar: `tarfile.source[Data]`, `path.write(tarfile)`
++       Given, który czyni `Tarfile` `Streamable by Data over Credit`, w zasięgu niejawnym.
++       Strumień to preambuła każdego wpisu (bloki pax lub długiej nazwy GNU, jak wymaga
++       `longNameFormat`), nagłówek i dopełniony ładunek, a następnie dwa bloki zerowe;
++       treść każdego wpisu jest otwierana, gdy strumień do niej dotrze.
++   entry .read   leniwie parsuje strumień bajtów jako wpisy tar, po jednym wpisie na krok
++       `Tarfile.read(stream)` zwraca `Iterator[Tar.Entry]^`, który parsuje prosto ze
++       strumienia w miarę przesuwania się, niezależnie od granic porcji, w jakich strumień
++       nadchodzi: archiwum nigdy nie jest materializowane. Konsumuje strumień – własność
++       strumienia przechodzi na iterator – i wymaga `Tactic[Tar.Error]`. Archiwum
++       skompresowane jest zdekompresowanym strumieniem odczytywanym w ten sam sposób:
++       `Tarfile.read(stream.decompress[Gzip])`.

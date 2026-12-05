@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 1 0 11b9b12f893809e103a06f48774b759d
++ here, full 24-bit colour.
+
+@ 0 1 0 1964d6661ae142dd005cf1213c350486
++ [colours](colors.md) are colours:
+
+@ 0 1 0 002178934b0bbc3a1b7389f497376929
++ `Bold`, `Italic`, `Underline` and their siblings mark spans, and `Fg` and `Bg` colour them.
+
+@ 0 4 0 1805e7af80f12a121dbe1c408b078bdf
++ Colors nest, which raw ANSI does not allow. An escape code sets a colour. It cannot restore
++ the colour which was there before, and can only reset to the default, so a coloured region
++ inside another coloured region ends by clearing both. A `Teletype` tracks the style as a
++ stack instead, so the enclosing colour is restored where the inner region ends:
+
+@ 0 2 0 01fde67fe884510200a6a70f2f08447e
++ its styles preserved. It is rendered for each terminal: in full 24-bit colour on a capable
++ terminal, in the nearest colour of the palette on an older one, and as plain text when the
+
+@ 0 1 0 1d974e6101232abd16d86a112f937d67
++ to recognise.
+
+@ 0 1 0 1e77249c08cb47b91d28a373b2fd8afa
++ - [Colors](colors.md) describes the colours which `Fg` and `Bg` take.

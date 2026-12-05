@@ -7,7 +7,7 @@ info   SVG drawings as typed values: shapes, paths, transforms, gradients and te
 detail
     _Savagery_ builds SVG from values rather than strings. An SVG document is XML full of
     little languages — the `d` attribute of a path is a coordinate program, `transform` a
-    function pipeline, colours and lengths have syntaxes of their own — and a program that
+    function pipeline, colors and lengths have syntaxes of their own — and a program that
     concatenates them must get every one right at once. Here a `Point` is a position and a
     `Delta` a displacement, distinct types with the vector arithmetic between them; a path is
     an `Svg.Outline` grown by named steps; a transform is a `Transform` value recorded on the
@@ -36,7 +36,7 @@ detail
 
     Parsing runs the other way: `text.read[Svg]` and `text.load[Svg]` (or `data.load[Svg]`)
     read SVG text back into typed figures, raising `Svg.Error` for a root that is not `<svg>`,
-    malformed path data, a malformed colour, length or viewBox, or a width and height in
+    malformed path data, a malformed color, length or viewBox, or a width and height in
     different units. No `XmlSchema` is needed: the XML beneath is parsed against the free-form
     schema, since SVG's vocabulary is validated by the figure types. The `construables`
     package's `svgConstruable` is the given, imported by name, that lets an `Svg` be
@@ -134,7 +134,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
         column  Note
         row  `NotAnSvg(label)`  1  _the root element was `<label>` instead of `<svg>`_  also when there was no `<svg>` among a fragment's nodes
         row  `MalformedPathData(data)`  2  _the path data `data` could not be parsed_  a `d` attribute with an unknown command, or a non-number where a number was due
-        row  `MalformedColor(color)`  3  _the color `color` could not be parsed_  a `stop-color` which is not `#rgb`, `#rrggbb`, `rgb(r, g, b)` or one of the named colours red, green, blue, black, white, yellow, cyan and magenta
+        row  `MalformedColor(color)`  3  _the color `color` could not be parsed_  a `stop-color` which is not `#rgb`, `#rrggbb`, `rgb(r, g, b)` or one of the named colors red, green, blue, black, white, yellow, cyan and magenta
         row  `MalformedLength(length)`  4  _the length `length` is not a number with a unit_  a root `width` or `height`; the unit is optional
         row  `MismatchedUnits(width, height)`  5  _the width `width` and height `height` have different units_
         row  `MalformedViewBox(viewBox)`  6  _the viewBox `viewBox` is not four numbers_
@@ -162,7 +162,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
         element of a larger document. Path data supports the `M`, `L`, `H`, `V`, `C`, `Q` and
         `Z` commands in both cases, with an implicit line after a move; `H` and `V` in either
         case become relative `Stroke.Draw`s, since there is no absolute horizontal-only or
-        vertical-only stroke, which is lossy for the absolute forms. Transform lists recognise
+        vertical-only stroke, which is lossy for the absolute forms. Transform lists recognize
         `translate`, `scale`, `rotate`, `skewX`, `skewY` and `matrix`, skipping unknown
         functions; an inline `style` is split into `name: value` declarations; a `points`
         attribute takes pairs separated by whitespace or commas.
@@ -173,7 +173,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
         Raises `Svg.Error(NotAnSvg(label))` for an element of any other label.
     entry .decodeSvg   an `<svg>` element as an `Svg`, with its definitions and figures decoded
         Raises `Svg.Error` for a malformed length, mismatched units, a malformed viewBox,
-        malformed path data or a malformed gradient colour.
+        malformed path data or a malformed gradient color.
   entry .Id   an element identifier, as a type distinct from text
     detail
         What a gradient reference, an animation target, a `<use>` element or a chart revision
@@ -198,7 +198,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
   entry .LinearGradient   a `<linearGradient>` with an identifier and typed stops
     detail
         `Svg.LinearGradient(id, stops*)`, where each `Stop` is an offset in `[0, 1]` and a
-        colour of any `Chromatic` type. Parsed gradients have `Color in Srgb` stops.
+        color of any `Chromatic` type. Parsed gradients have `Color in Srgb` stops.
 
         ```scala
         import soundness.*
@@ -207,7 +207,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
         // <linearGradient id="grad2"><stop offset="0.0" stop-color="#ff0000"/><stop offset="1.0" stop-color="#0000ff"/></linearGradient>
         ```
     entry #id   the gradient's identifier, which a figure's `fill` refers to
-    entry #stops   the colour stops, in order
+    entry #stops   the color stops, in order
   entry #width   the viewport's width, in `#unit` or user units
   entry #height   the viewport's height
   entry #defs   the definitions, written inside `<defs>` after any `@font-face` style
@@ -222,7 +222,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
   entry .Figure   the sealed root of every drawable element: rectangle, outline, ellipse, group, polyline, lettering
     detail
         Every figure renders to its SVG element as `figure.in[Xml]` through the companion's
-        `.encodable`, inspects with its case name and labelled fields, and may carry an `id`, an
+        `.encodable`, inspects with its case name and labeled fields, and may carry an `id`, an
         inline `style` and a list of `transforms`, which are written as the `id`, `style` and
         `transform` attributes, in that order, only when present. `Figure.fonts` collects the
         fonts a list of figures sets text in, so an `Svg` can carry their `@font-face` rules.
@@ -252,7 +252,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
     entry .encodable   a figure's SVG element, as `figure.in[Xml]`, for every subtype
         Bounded by `Figure`, so it applies to a `Rectangle` or an `Outline` as much as to a
         `Figure`.
-    entry .inspectable   renders a figure as its case name with each field labelled, strokes and transforms legible
+    entry .inspectable   renders a figure as its case name with each field labeled, strokes and transforms legible
         `Rectangle(position:Point(x:0.0F ╱ y:0.0F) ╱ width:10.0F ╱ …)`: unlike the XML, the
         path operations are not compressed into one `d` attribute.
     entry .fonts   the fonts a list of figures sets text in, groups included
@@ -367,7 +367,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
         Svg.Ellipse((0, 0), 5, 5, Angle(0)).in[Xml].show   // <circle cx="0.0" cy="0.0" r="5.0"/>
         ```
     refer savagery.Circle
-    entry #center   the centre
+    entry #center   the center
     entry #xRadius   the horizontal radius
     entry #yRadius   the vertical radius
     entry #angle   the rotation of the axes, an `Angle`; not written to the element
@@ -656,7 +656,7 @@ entry .Delta   a displacement: a `dx` and a `dy`, as `Float`s
   refer savagery.Delta.Up
   entry .apply   `Delta(dx, dy)` from two `Float`s
   entry .showable   the two components separated by a space, as path data writes a relative step
-  entry .inspectable   `Delta(dx:1.0F ╱ dy:-2.0F)`, labelled to distinguish it from a `Point`
+  entry .inspectable   `Delta(dx:1.0F ╱ dy:-2.0F)`, labeled to distinguish it from a `Point`
   entry .addable   `delta + delta`
   entry .subtractable   `delta - delta`
   entry .negatable   `-delta`
@@ -683,12 +683,12 @@ entry .unary_+   a tuple of two numbers as a `Delta`: `+(3, 4)` is `Delta(3, 4)`
 entry .negatableTuple   a tuple of two numbers negated as a `Delta`: `-(3, 4)` is `Delta(-3, -4)`
     The `Negatable` given which makes unary `-` on a pair the opposite displacement.
 
-entry .Stop   a colour stop of a gradient: an offset in `[0, 1]` and a colour of any `Chromatic` type
+entry .Stop   a color stop of a gradient: an offset in `[0, 1]` and a color of any `Chromatic` type
   detail
       `Stop(offset, color)`, where the offset is a cardinality `0.0 ~ 1.0` — a bounded number,
-      so an offset outside the range does not compile — and the colour any type with a
+      so an offset outside the range does not compile — and the color any type with a
       `Chromatic` instance, such as a `WebColors` value or an `Srgb`. Rendered as `stop.in[Xml]`,
-      the colour is six hexadecimal digits.
+      the color is six hexadecimal digits.
 
       ```scala
       import soundness.*
@@ -696,12 +696,12 @@ entry .Stop   a colour stop of a gradient: an offset in `[0, 1]` and a colour of
       Stop(0.25, WebColors.White).in[Xml].show   // <stop offset="0.25" stop-color="#ffffff"/>
       ```
   refer savagery.Svg.LinearGradient
-  entry .encodable   a `<stop>` element with its colour as `#rrggbb`, as `stop.in[Xml]`
+  entry .encodable   a `<stop>` element with its color as `#rrggbb`, as `stop.in[Xml]`
       Bounded as `stop <: Stop[color]` rather than over a bare parameter, so it is more
       specific than xylophone's catch-all XML encoder.
   entry #offset   where along the gradient the stop lies, from `0.0` to `1.0`
-  entry #color   the colour
-  entry #chromatic   the colour type's `Chromatic` instance, captured at construction
+  entry #color   the color
+  entry #chromatic   the color type's `Chromatic` instance, captured at construction
 
 entry .Segment   a raw path-data command: a symbol and its numeric or boolean parameters, as text
   detail

@@ -1,0 +1,82 @@
+jiku 2 language
+
+@ 0 6 0 12df1e7adb91d4d51cf36e0ab15a5757
++     _Embarcadero_ copre le due metà dell'esecuzione di software in container. La prima è
++     l'**immagine**: una pila di layer di filesystem e una configurazione, ogni pezzo indirizzato
++     dal digest dei suoi byte, nel formato che la Open Container Initiative (OCI) standardizza e
++     che Docker, containerd, podman e ogni registry comprendono. La seconda è il **demone**:
++     containerd, il runtime sotto Docker e Kubernetes, pilotato via gRPC su un socket locale per
++     registrare container, eseguirvi dei task, e gestire immagini e namespace.
+
+@ 0 12 0 128525bae6cf3c511489cbdaa82a060c
++     Un client `Containerd` si connette a un demone tramite un `Http2.Endpoint` (di norma un socket
++     Unix che trasporta HTTP/2 in chiaro) all'interno di un ambito `supervise`, legato a un solo
++     namespace di containerd, e ciascuno dei suoi metodi è una chiamata gRPC che scambia record
++     tipizzati: un `Containerd.Container` si registra con `createContainer`, riceve un filesystem
++     radice di `Containerd.Mount` e un task con `createTask`, viene avviato, segnalato, atteso ed
++     eliminato con i metodi `…Task`, e ispezionato come un `Workload` il cui `state` è un
++     `Containerd.ProcessStatus`. L'openable `Workload` lega l'intero ciclo di vita a un ambito,
++     `container.open[Workload](Read & Launch & Signalling)`, così che un task venga creato,
++     eventualmente avviato, e sempre terminato, raccolto ed eliminato quando il blocco finisce. I
++     messaggi in transito (ogni `…Request` e `…Response`, `Containerd.AnyMessage`,
++     `Containerd.Timestamp`, `Containerd.Empty`) sono normali case class con numeri di campo
++     protobuf, quindi fanno il giro di andata e ritorno con il demone e si possono codificare e
++     decodificare direttamente tramite il `Protobuf` di locomotion.
+
+@ 0 7 0 1aa60dc30229ee831f21a93d66fccf38
++         Il puntatore tipizzato e indirizzato per digest che ogni documento OCI usa per nominare
++         un blob: la `config` e i `layers` di un manifest, i `manifests` di un indice. `#digest` è
++         lo `sha256:<lowercase hex>` del blob così come memorizzato (per un layer, compresso) e
++         `#size` la sua lunghezza in byte, così che un lettore possa scaricare il blob e
++         verificare entrambi. `Layer#descriptor` ne crea uno per un layer, e
++         `Image#configDescriptor` e `Image#manifestDescriptor` per i documenti. Il membro
++         `platform` della specifica per gli indici multi-architettura non è ancora modellato. È il
++         descrittore JSON di OCI; quello protobuf di containerd è
+
+@ 0 4 0 0967634de00c919b01c4c068738e144d
++         Il membro `config` di un `Image.Config`: ciò che un runtime fa con il filesystem
++         dell'immagine. I nomi dei membri hanno l'iniziale maiuscola per corrispondere al formato
++         in transito ereditato dalla specifica delle immagini Docker (`Cmd`, `Env`, `WorkingDir`),
++         e ogni campo è opzionale e omesso dal JSON quando non impostato.
+
+@ 0 10 0 196bc80af71dcf961c42227431706c55
++         Il blob di configurazione di un Wasm OCI Artifact (tipo di media
++         `application/vnd.wasm.config.v0+json`). Sta dove starebbe un `Image.Config`, ma descrive
++         un componente anziché un filesystem: non c'è un `rootfs`, perché non ci sono layer da
++         impilare; `#layerDigests` nomina direttamente l'unico blob `application/wasm`, e
++         `#component` dichiara le interfacce di cui ha bisogno. `#architecture` è `wasm` e `#os`
++         nomina la generazione WASI (`wasip1`, `wasip2` o `wasip3`): un runtime distingue in base
++         a questi due campi per riconoscere un carico di lavoro Wasm in primo luogo. `Image.wasm`
++         ne costruisce uno, `Image#wasmConfig` e `Image.Handle#wasmConfig` lo restituiscono, ed è
++         uno dei due rami di `Oci.Config`. Il JSON usa la chiave camelCase `layerDigests` della
++         specifica, e omette `created` e `author` quando non impostati.
+
+@ 0 4 0 1dcc5ae8720bc15812e7f40dc395b88e
++       Un container è una definizione; un *task* ne è un'istanza in esecuzione, creata dal
++       container con i `Mount` del suo filesystem radice, avviata, segnalata, attesa ed eliminata
++       in quest'ordine (containerd rifiuta di eliminare un task che non ha raccolto). L'openable
++       `Workload` esegue questa sequenza per un ambito, con lo smantellamento su ogni via d'uscita.
+
+@ 0 4 0 11c5909806559372023ffca823af598a
++         Il messaggio `containerd.types.Descriptor`, con cui un `ImageRecord#target` punta al suo
++         manifest. Si chiama `ContentDescriptor` per tenersi lontano dall'`Oci.Descriptor` JSON di
++         OCI, che ha lo stesso significato dall'altra parte della libreria. Il membro `platform`
++         non è modellato.
+
+@ 0 5 0 129f734cb4a4932d158a72e07e03c236
++   entry .openable   il given dietro `container.open[Workload](…)`: un `Workload.Openable` sul `Containerd^` nell'ambito
++       Un given nell'oggetto compagno, quindi si risolve senza import. Richiede un given
++       `Containerd^` e un `Monitor^`, e tattiche per `Grpc.Error`, `Http2.Error`, `Async.Error` e
++       `Protobuf.Error`, che cattura tutti.
++   entry .Grant   i permessi propri dei workload: `Launch` (il task è avviato) e `Signal` (gli si possono inviare segnali)
+
+@ 0 8 0 1cf98d992da8920711689c76b2413d58
++         Due trait nella gerarchia aperta `Grant` di aperture, selezionati dalle modalità
++         `Launch` e `Signalling` e che raffinano il `Workload.Handle` ricevuto da un blocco, così
++         che `await` sia disponibile solo su un task avviato e `kill` solo quando è stato
++         richiesto l'invio di segnali.
++     entry .Launch   il permesso per cui il task viene avviato all'apertura, che conferisce `await`
++     entry .Signal   il permesso che conferisce `kill`
++         Il permesso mantiene il nome `Signal`; la sua modalità è `Signalling`, perché
++         l'interrupt di profanity occupa `Signal` nell'ombrello `soundness`.
++   entry .Handle   lo handle con ambito su un task in esecuzione o creato: il suo pid, lo stato, l'uscita e i segnali

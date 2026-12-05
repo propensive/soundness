@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 07936237d654d6ab05746f7719281449
++       A manifest is `Streamable` and `Aggregable` by `Data`, so it is serialised with
+
+@ 0 1 0 0e983237cf048b341031c1fc63860461
++   entry .ImplementationVendor   `Implementation-Vendor`: the organisation which made the implementation
+
+@ 0 1 0 049aadb0210ddb6f0e1f3d139514e589
++   entry .SpecificationVendor   `Specification-Vendor`: the organisation which owns the specification

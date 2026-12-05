@@ -1,0 +1,90 @@
+jiku 2 language
+
+@ 0 1 0 09da9253cee110c419278395d4d024b3
++     precisa de estar habilitado em cada compilação cujos fontes o usam, passando o seu jar ao
+
+@ 0 3 0 1aedd14b929094911909f5f18a245d2f
++     nomeia `larceny.LarcenyPlugin`). O plugin é publicado como um artefacto independente, e não
++     num pacote de distribuição do Soundness, porque um jar de `-Xplugin` precisa declarar
++     exatamente um plugin; ele também precisa de estar no classpath de compilação, já que
+
+@ 0 2 0 132f716d82bac1bf028f987955ed039f
++     O plugin é executado depois do parsing e antes da tipagem. Para cada unidade de compilação que
++     contém um bloco `demilitarize`, ele compila o mesmo código-fonte novamente numa
+
+@ 0 1 0 11cc4b6d77d2b4180029dfae8b33c9d9
++     Um erro numa fase inicial impede que as fases posteriores sejam executadas. Para que um bloco com
+
+@ 0 2 0 14b23164847e378e17b06f8cab5fbff1
++     um erro por `{}` e recompila, quantas vezes forem necessárias, e é por isso que um ficheiro
++     com muitos blocos `demilitarize` compila mais lentamente do que o seu tamanho sugere. Dentro
+
+@ 0 1 0 1c3290ee40194c5a1b9654cd58dbb976
++ entry .demilitarize   compila um bloco separadamente e devolve os seus erros e avisos de compilação como valores
+
+@ 0 1 0 05a6a7f3e94b6a1419c394c0c0833190
++     Sem o plugin habilitado, a chamada é um método comum e devolve uma lista vazia: toda
+
+@ 0 1 0 16e37df689e01bfc0db97a3053177fc4
++     erro não relata nenhum dos seus próprios avisos de fase tardia, já que a compilação do bloco
+
+@ 0 1 0 124580b88775ac280d9a4c99a0102255
++     O plugin reescreve `procrastinate(code)` numa chamada sobre `Subcompiler` que carrega o
+
+@ 0 1 0 18fb7b4dfd2e480a0c9f113c528bef9d
++     é executado, e não quando é construído. Sem o plugin, devolve o seu argumento.
+
+@ 0 1 0 0e9f00b894f4906515d77bf9ad3fcb49
++ entry .CompileError   um diagnóstico capturado por `demilitarize`: o seu motivo, mensagem, posição e severidade
+
+@ 0 1 0 16c325e78e639bfa046147f3e50b8263
++       qual fazer asserções; `#message` é o seu texto completo; `#focus` é o texto-fonte que o
+
+@ 0 1 0 06974682347918ef039f5a04e5bef3c8
++       As posições são tiradas do código-fonte do utilizador mesmo para um diagnóstico levantado
+
+@ 0 1 0 11e6298aef662af40b7a3b699269c535
++       exemplo, o splice errado num interpolador, e não o literal inteiro.
+
+@ 0 1 0 11d7c01932455fa8104b8f179ae066a1
++       conhece torna-se `NoExplanation`, e um nível fora do intervalo conhecido, um `Error`, de
+
+@ 0 1 0 16b874899bac6aad1f21a2077467342b
++         pelas palavras da sua mensagem: `TypeMismatch`, `NotAMember`,
+
+@ 0 1 0 014d381f296b4f7d00c2e55306221df9
++         sem identificador específico, o que inclui qualquer erro que uma macro levanta com `halt` e
+
+@ 0 1 0 0aa798a0783e475d05d636e84551a797
++         identificadores aposentados, mantidos pela sua posição.
+
+@ 0 2 0 051416dfa2769b70194510ea09805f44
++   entry #start   o deslocamento no ficheiro-fonte em que começa o trecho do diagnóstico
++   entry #offset   a distância entre o ponto do diagnóstico e o início do seu trecho
+
+@ 0 1 0 06df060de77a781a0ece0a4cb4e3c186
++   entry #point   o deslocamento no ficheiro-fonte do ponto do diagnóstico: `#start` mais `#offset`
+
+@ 0 1 0 08a1ebdaf1d8feda1c732677f836ee43
++ entry .LarcenyTransformer   a fase do plugin que encontra os blocos `demilitarize` e substitui os seus erros
+
+@ 0 1 0 0116a2b39b4c0c9a1fabf8237f36526a
++       Não é para uso direto. Uma fase chamada `errorcap`, que é executada depois de `parser` e antes
+
+@ 0 1 0 15f78b675ba5e5a60e84ee4ef7a3aded
++       `Subcompiler` sobre o código-fonte da unidade e reescreve cada bloco na construção dos seus
+
+@ 0 1 0 12003827459847e90c725df69ecebc86
++       Lido do `plugin.properties` do caminho; é assim que o plugin se mantém fora das suas
+
+@ 0 1 0 0c86979a21e3e4df105e439cec7f7aa8
++ entry .Subcompiler   a subcompilação que compila um código-fonte e coleta os seus diagnósticos
+
+@ 0 2 0 070e772b7e611c311035fa72135d5aff
++   entry .compile   compila um código-fonte e devolve os seus diagnósticos como `CompileError`s
++   entry .CustomReporter   o reporter do compilador que regista os diagnósticos como `CompileError`s
+
+@ 0 3 0 0ec04f11d943f84a0269473b10698e35
++         compilação que está dentro do ponto de chamada do utilizador.
++     entry #errors   os diagnósticos registados até agora
++     entry #doReport   regista um diagnóstico como um `CompileError`

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 114ffb1e31937d9c1b9dc25a6280d460
++     **缓存。**
++     依赖 JAR 按哈希保存为 `~/.cache/soundness/jars/<sha256>.jar`。
++     `externalize` 宏和重新打包器使用用户主目录下的这个目录；引导程序遵循 `XDG_CACHE_HOME`，当它已设置且非空时使用 `$XDG_CACHE_HOME/soundness/jars`。
++     早期版本使用 `~/.cache/burdock`；没有任何迁移，因此升级后的首次启动会重新下载每个依赖需求，旧目录可以删除。
+
+@ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
++ entry .ProgressBar   重新打包器的进度条：四十格、余烬配色的仪表

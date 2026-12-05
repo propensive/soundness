@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 3 0 0aa02afe4675d0b20432b69fd7050766
++     detail
++         Chaque `reflect.Enum` se montre par son `toString`, le nom du cas ; une énumération n'a
++         donc pas besoin d'instance propre, à moins qu'une autre forme ne soit souhaitée ; un cas
++         paramétré se montre avec ses arguments, mais sans étiquettes.
+
+@ 0 10 0 1908da06c6e79e960e0b6fb70a13a708
++       Puisqu'une instance manquante n'est jamais une erreur de compilation, la couverture peut
++       régresser silencieusement : un type acquiert un raffinement et son rendu retombe sur
++       `toString`. `.fallbacks` est ce sur quoi les tests d'une bibliothèque s'appuient pour
++       l'empêcher. Une instance devrait être écrite sur les sous-types de son sujet
++       (`[self <: Port] => self is Inspectable`), car `Self` est invariant et une instance pour
++       `Port` ne couvre pas `Port over Tcp` ; pour un sujet paramétré, liez le paramètre avec
++       un joker (`[self <: Cookie[?]]`) plutôt qu'avec un second paramètre de type, qui
++       pourrait silencieusement ne pas se résoudre. Les collections opaques `List`, `Set`,
++       `Map` et `Chain` font exception et conservent un `Self` exact. Une instance a sa place
++       dans le compagnon de son sujet, pas au premier niveau, afin qu'aucun import ne soit
++       nécessaire pour la trouver.
+
+@ 0 1 0 1d3fe1f99a8b3229055959e80602ba0a
++     entry .conjunction
++       info
++           le rendu d'un produit : son nom et ses champs étiquetés
+
+@ 1 2 0 11750956771fd79c178f5917392d5dc3
++   entry .populatedList   rend une `List` dont on sait qu'elle est peuplée, comme l'est un littéral, comme le fait `.list`
++   entry .populatedSet   rend un `Set` dont on sait qu'il est peuplé comme le fait `.set`

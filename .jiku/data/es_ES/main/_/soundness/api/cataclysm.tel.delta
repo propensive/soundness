@@ -1,0 +1,169 @@
+jiku 2 language
+
+@ 0 9 0 005634f84464dfcd05e283c9434a113a
++     El tipo central es `Css`: una hoja de estilo como lista de `Css.Node`s — reglas,
++     declaraciones y at-rules —, que se lee de texto con `read[Css]`, se escribe con el
++     interpolador `css"…"`, se une con `+` y se representa con `show` bajo un `Css.Formatting`
++     elegido por nombre del paquete `formatting`. El selector de una regla es una `SelectorList`
++     de `Selector`s, cada uno un `Selector.Compound` de partes `Selector.Simple` unidas por
++     `Selector.Combinator`s, que cubre la totalidad de Selectors Level 4. Los valores de las
++     propiedades están tipados: las longitudes, los ángulos, los tiempos y el flex de rejilla son
++     magnitudes en las unidades propias de CSS (`4.0*Px`, `90.0*Deg`, `200.0*Ms`, `2.0*Fr`), un
++     color se representa como un triplete hexadecimal, y la clase de tipos `Css.Convertible` dice
++     qué tipo nativo es aceptable para qué tipo de definición de valores.
+
+@ 0 4 0 11ec27d164e78a991fd5a8aa84902959
++       El objeto compañero también contiene las palabras clave globales de CSS (`.inherit`,
++       `.initial`, `.unset`, `.revert`, `.revertLayer`) y las palabras clave de color
++       (`.transparent`, `.currentColor`) como valores tipados para sustituir, el constructor
++       `.Style` para estilos en línea, la clase de tipos `.Convertible`, el tipo de gramática
++       `.Syntax` y los `.Error`s.
+
+@ 0 5 0 065e24c7fe3a75430a410039a920b63d
++         Un `Css.Style` es una lista de pares propiedad–valor sin selector, para el atributo
++         `style` de un elemento. Se construye con argumentos con nombre, donde cada nombre es un
++         nombre de propiedad en camelCase (convertido a kebab-case: `borderWidth` es
++         `border-width`) y cada valor es de cualquier tipo con un `Css.Convertible` cuyo tipo de
++         definición de valores acepta la propiedad — un `4.0*Px` para una longitud, un color para
++         un color, `Css.inherit` en cualquier sitio:
+
+@ 0 6 0 11fb3d9ef5545f490f060c3a6650ec03
++         Un `Css.Value` es texto ya representado para CSS, cuyo miembro de tipo `Topic` nombra el
++         tipo de definición de valores que satisface: `"length"`, `"color"`, `"time"`,
++         `"angle"`, `"percentage"`, `"number"`, `"integer"`, `"flex"` o `"*"` para las palabras
++         clave globales de CSS. El trait es `into`, así que un valor nativo con un
++         `Css.Convertible` — una magnitud, un color, un `Int` — se acepta dondequiera que se
++         espere un `Css.Value of` su tema, elevado por `.converter`. `Css.Value(text)` envuelve
++         texto sin tema.
+
+@ 0 24 0 1ea14f949f41f15218ebef830ad71863
++     entry .apply   envuelve texto ya representado como un valor sin tema
++     entry .converter   la `Conversion` que eleva cualquier tipo `Css.Convertible` a un `Css.Value of` su tema
++         Un único given genérico, de modo que un nuevo tipo convertible cuesta una instancia de
++         `Css.Convertible` y ninguna conversión propia.
++     entry #text   el valor como texto CSS
++   entry .Keyword   las palabras clave globales de CSS `inherit`, `initial`, `unset`, `revert` y `revert-layer`
++       Un enum con los casos `Inherit`, `Initial`, `Unset`, `Revert` y `RevertLayer`, que son
++       válidos como único valor de cualquier propiedad. Se accede a ellos mediante los valores en
++       minúsculas `Css.inherit`, `Css.initial`, `Css.unset`, `Css.revert` y `Css.revertLayer`,
++       que evitan el choque que un `Unset` a secas tendría con el `Unset` de vacuous, y su
++       `Css.Convertible` tiene el tema `"*"`, así que se acepta uno para cualquier propiedad
++       conocida en `Css.Style(…)` o `css"…"`.
++   entry .ColorKeyword   las palabras clave de color `transparent` y `currentcolor`
++       Un enum con los casos `Transparent` y `CurrentColor`, al que se accede como
++       `Css.transparent` y `Css.currentColor`, con un `Css.Convertible` de tema `"color"`.
++   entry .inherit   la palabra clave `inherit`, como valor para cualquier propiedad
++   entry .initial   la palabra clave `initial`, como valor para cualquier propiedad
++   entry .unset   la palabra clave `unset`, como valor para cualquier propiedad
++       Se nombra en minúsculas para que no oculte el `Unset` de vacuous.
++   entry .revert   la palabra clave `revert`, como valor para cualquier propiedad
++   entry .revertLayer   la palabra clave `revert-layer`, como valor para cualquier propiedad
++   entry .transparent   la palabra clave de color `transparent`
++   entry .currentColor   la palabra clave de color `currentcolor`
++   entry .Error   un fallo en un texto CSS, con su línea, su columna y su motivo
+
+@ 0 6 0 0101ff0bec1f978c19c4e404fc93f083
++         Las instancias del objeto compañero cubren las unidades de CSS — cada `Quantity` en las
++         unidades `Pixels`, `Rems`, `Exs`, `Chs`, de viewport y de porcentaje, y los propios
++         `Ems`, `Metres`, `Inches`, `Points`, `Picas` y `Seconds` de quantitative —, las unidades
++         de ángulo y de flex, `Int` y `Double`, las palabras clave y cualquier color con una
++         instancia de `Chromatic`. Un número se representa sin un `.0` redundante (`12px`, no
++         `12.0px`), redondeado a seis decimales para que una longitud física convertida no deje
++         escapar ruido de coma flotante.
+
+@ 0 38 0 020c63d52bbf21351d4f860eede4a6d3
++     entry .pixels   una magnitud `Pixels` como `<length>`: `4px`
++     entry .ems   una magnitud `Ems` (de quantitative) como `<length>`: `2em`
++     entry .rems   una magnitud `Rems` como `<length>`: `2rem`
++     entry .exs   una magnitud `Exs` como `<length>`: `1ex`
++     entry .chs   una magnitud `Chs` como `<length>`: `40ch`
++     entry .vws   una magnitud `ViewportWidths` como `<length>`: `100vw`
++     entry .vhs   una magnitud `ViewportHeights` como `<length>`: `100vh`
++     entry .vmins   una magnitud `ViewportMins` como `<length>`: `50vmin`
++     entry .vmaxes   una magnitud `ViewportMaxes` como `<length>`: `50vmax`
++     entry .metres   cualquier longitud física (una magnitud `Metres`) como `<length>`, en `mm`
++         Una magnitud `Distance` — escrita como `3.0*Cm`, `10.0*Mm`, `1.0*Metre` o cualquier
++         longitud de quantitative — se representa en milímetros, ya que CSS lee `cm`, `mm` y `m`
++         por igual: `3.0*Cm` es `30mm`. Las pulgadas, los puntos y las picas conservan sus
++         propias unidades.
++     entry .inches   una magnitud `Inches` como `<length>`: `1in`
++     entry .points   una magnitud `Points` como `<length>`: `12pt`
++     entry .picas   una magnitud `Picas` como `<length>`: `1pc`
++     entry .percents   una magnitud `Percents` como `<percentage>`: `50%`
++     entry .chromatic   cualquier color con una instancia de `Chromatic` como `<color>`, representado en hexadecimal
++         Cubre el `Chroma` de anticipation y todas las formas de color de iridescence (`Srgb`,
++         `Hsl`, `Cielab`, …, y el literal `rgb"#3344ff"`) mediante su instancia
++         `Color.chromatic`, cada una representada como un triplete hexadecimal de seis dígitos a
++         partir de sus canales rojo, verde y azul, limitados a 0–255. La instancia se busca para
++         cualquier supertipo del color, de modo que una clase de color que obtiene su
++         `Chromatic` de su forma se encuentra cuando `Css.Style(…)` la pide para el tipo exacto
++         del valor.
++     entry .seconds   cualquier tiempo (una magnitud `Seconds`) como `<time>`, en `ms`
++         `200.0*Ms` es `200ms`; `1.5*S` es `1500ms`.
++     entry .degrees   una magnitud `Degrees` como `<angle>`: `90deg`
++     entry .radians   una magnitud `Radians` como `<angle>`: `1rad`
++     entry .turns   una magnitud `Turns` como `<angle>`: `0.5turn`
++     entry .flexes   una magnitud `Flexes` como `<flex>`: `2fr`
++     entry .integer   un `Int` como `<integer>`
++     entry .decimal   un `Double` como `<number>`, sin un `.0` redundante
++     entry .keyword   una `Css.Keyword` con su escritura en CSS, válida para cualquier propiedad
++         El tema es `"*"`, que la comprobación de propiedades acepta para cualquier propiedad
++         conocida.
++     entry .colorKeyword   una `Css.ColorKeyword` como `transparent` o `currentcolor`
++     entry #value   representa un valor nativo como texto CSS
++   entry #rules   los nodos de la hoja de estilo, en orden
++   entry .Syntax   la gramática de valores de una propiedad, en la sintaxis de definición de valores de CSS, como árbol
+
+@ 0 8 0 1284f818821f385e1d630a760aa00006
++     Las sustituciones están tipadas. En una posición de **valor**, `$value` debe ser el valor
++     entero de una declaración, y su tipo debe tener un `Css.Convertible` cuyo tema acepte la
++     propiedad: un color para `color`, una longitud para `width`, un tiempo para
++     `transition-duration` o una palabra clave global de CSS para cualquier cosa. En una
++     posición de **selector**, `$name` debe ser un `Name[CssClass]` o un `Name[DomId]`, que se
++     representan como un selector de clase (punto y nombre) o un selector de id (almohadilla y
++     nombre) y pueden componerse con texto literal (`div$button`). En cualquier otro lugar — un
++     nombre de propiedad, el preludio de una at-rule, o mezclada con texto literal dentro de un
++     valor (`margin: $width 0`) — es un error de compilación.
+
+@ 0 26 0 081040a659812f0e0d165134b5bce0d6
++ entry .Rem   un tamaño de fuente del elemento raíz, `Quantity[Rems[1]]`: `2.0*Rem` se representa como `2rem`
++ entry .Ex   una altura de x de la fuente del elemento, `Quantity[Exs[1]]`: se representa como `ex`
++ entry .Ch   un avance del `0` de la fuente del elemento, `Quantity[Chs[1]]`: se representa como `ch`
++ entry .Vw   un uno por ciento de la anchura del viewport, `Quantity[ViewportWidths[1]]`: se representa como `vw`
++ entry .Vh   un uno por ciento de la altura del viewport, `Quantity[ViewportHeights[1]]`: se representa como `vh`
++ entry .Vmin   un uno por ciento del lado menor del viewport, `Quantity[ViewportMins[1]]`: se representa como `vmin`
++ entry .Vmax   un uno por ciento del lado mayor del viewport, `Quantity[ViewportMaxes[1]]`: se representa como `vmax`
++ entry .Cm   un centímetro, como `Metres` de quantitative: `3.0*Cm` se representa como `30mm`
++     Una magnitud práctica de `Metres`, no un tipo nuevo: `3.0*Cm == 0.03*Metre`, y toda
++     longitud física se representa en milímetros mediante `Css.Convertible.metres`.
++ entry .Mm   un milímetro, como `Metres` de quantitative: `10.0*Mm` se representa como `10mm`
++ entry .Pt   un punto tipográfico, `Quantity[Points[1]]`: se representa como `pt`
++     Los `Points` de quantitative, de modo que se convierte entre pulgadas, picas y metros.
++ entry .Pc   una pica, `Quantity[Picas[1]]`: se representa como `pc`
++ entry .Pct   un uno por ciento, `Quantity[Percents[1]]`: `50.0*Pct` se representa como `50%`
++     Una dimensión nueva, no un número: un porcentaje no puede sumarse a una longitud ni a un
++     `Double`, y `Css.Convertible.percents` lo representa con el tema `"percentage"`.
++ entry .S   un segundo, como `Seconds` de quantitative: `1.5*S` se representa como `1500ms`
++     Los tiempos se representan en milisegundos sea cual sea la magnitud en que se escribieron.
++ entry .Ms   un milisegundo, como `Seconds` de quantitative: `200.0*Ms` se representa como `200ms`
++ entry .Deg   un grado, `Quantity[Degrees[1]]`: `90.0*Deg` se representa como `90deg`
++     Los ángulos son dimensiones nuevas, no convertibles entre sí: `1.0*Deg + 1.0*Rad` no
++     compila.
++ entry .Rad   un radián, `Quantity[Radians[1]]`: se representa como `rad`
++ entry .Turn   una vuelta completa, `Quantity[Turns[1]]`: `0.5*Turn` se representa como `0.5turn`
++ entry .Fr   una fracción del espacio libre de una pista de rejilla, `Quantity[Flexes[1]]`: `2.0*Fr` se representa como `2fr`
+
+@ 0 6 0 109c49662c54b3800f423c4d7e09a84d
++       El tipo de un given con nombre se analiza con la gramática restringida de tipos de given,
++       en la que un operando infijo no puede ser un tipo literal, así que el tipo de letra va entre
++       paréntesis: `given inter: (Typeface of "Inter") is Typesettable in Web = …`. Una provisión
++       que también pueden usar otros representadores aparte del navegador —el `<style>` de un
++       SVG, un PDF— pide `Typesettable in (? >: Web)`, que satisfacen tanto una provisión `Web`
++       como una provisión `Medium` incrustada.
+
+@ 0 5 0 03aec654fb6c85560b51918ec912ddf0
++       El recurso se lee y se analiza durante la expansión de la macro (una vez por ruta), así que
++       la hoja de estilo debe estar en el classpath del compilador, y el tipo del given con nombre
++       va entre paréntesis, como debe ir un tipo de given con un literal. Una hoja de estilo que no
++       se puede leer o analizar es un error de compilación que nombra la ruta. Solo
++       `cataclysm.html` tiene esto; depende de hellenism y de honeycomb.

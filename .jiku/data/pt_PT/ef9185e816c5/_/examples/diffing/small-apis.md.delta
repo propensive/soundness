@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 15ced1204b745b3604e053732dd8db01
++ dá contêm elementos desse tipo, então caracteres, linhas e registos são comparados por um só
+
+@ 0 1 0 0485cdea68aa35a512d11dd3c50e5bbf
++ [Calcular um diff](../../soundness/modules/diffing.md#computing-a-diff) descreve as edições, e

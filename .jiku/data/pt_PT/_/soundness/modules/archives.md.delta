@@ -1,0 +1,86 @@
+jiku 2 language
+
+@ 0 1 0 105b3b81658def7719629cce5dafa35c
++ Arquivos ZIP e tar são streams que fingem ser sistemas de ficheiros, e as APIs para eles
+
+@ 0 1 0 0771fbec1c9492da14d4be5f73b37775
++ precisa de ser aberto, modificado e lembrado de fechar, ou um stream bruto de cabeçalhos e bytes.
+
+@ 0 2 0 1d32126d2b9522511dd85c696a7196be
++ de forma preguiçosa, por meio de um âmbito que é dono do arquivo, é a forma descrita
++ em [âmbitos delimitados](../../philosophy/delimited-scopes.md).
+
+@ 0 1 0 18f06878b67f6f1906462c1b23e0463e
++ Tudo vem do pacote `soundness`. Ler um arquivo ZIP ou tar do disco regista um evento no log, e
+
+@ 0 1 0 1e8e2a01f7d5a6ee16ce9344600d35c0
++ estão no âmbito. O último import permite que os exemplos imprimam os seus resultados, e os
+
+@ 0 1 0 08c47d0cda06d06d184be040200c18b7
++ e uma origem de conteúdo. O arquivo ZIP torna-se um stream de bytes, de modo que
+
+@ 0 1 0 0613f551ea5e38a60b34beb27798873f
++ âmbito, que por omissão usa deflate, e armazena sem compressão onde o deflate não ajudaria:
+
+@ 0 1 0 116a633d233cb98702b757a43d86c5d2
++ registos ZIP64, que são reconstruídos:
+
+@ 0 1 0 117fe54ea919d6e20f98200caa01f235
++ Cada um desses campos tem `Unset` como predefinição numa entrada nova, o que significa o valor que a
+
+@ 0 1 0 12e00e97e3ccdecb10f57a8ca427e902
++ prefixo de facto invalida.
+
+@ 0 2 0 1db5352b963cb0850c7ee60f5f40641e
++ durante um âmbito e fecha a origem subjacente ao fim dele, como com um
++ [ficheiro](filesystem.md#reading-and-writing). Dentro do âmbito, `zipfile` é o handle aberto:
+
+@ 0 1 0 0e2e9b619f86aeb81a8bb6a6ca6a5313
++ não existe, `DuplicateEntry` quando duas entradas partilham um caminho, e `MissingEocd`
+
+@ 0 4 0 0cb23623e8ec396009499e1070492790
++ Uma entrada tar é um dos casos tipados do formato: um ficheiro comum, um diretório, um hard link
++ ou link simbólico, um dispositivo de carácter ou de bloco, ou um FIFO, com os seus metadados
++ Unix explicitados. `Tar.Entry` constrói o caso comum, um ficheiro, com um modo e um proprietário
++ predefinidos, carimbado com o horário atual. `Tar.Entry.at` recebe o carimbo de tempo como qualquer
+
+@ 0 1 0 1a9c1e6dcc4534050abee9b8a8795e0b
++ Um `Tarfile` de entradas torna-se um stream de blocos tar, ou das formas comprimidas em que o
+
+@ 0 1 0 14dcc4da09a239c00f39a068c0f8b3c2
++ as entradas em ordem, numa thread. Uma entrada que é saltada continua legível, porque o seu
+
+@ 0 1 0 172c441aee08f8d418a5fad71d36f28d
++ Abrir o arquivo como `Tar` delimita a origem subjacente a um âmbito, como acontece
+
+@ 0 1 0 0a5c8d4f0396352d04868badf4cc7bbe
++ Um tarball é extraído no [sistema de ficheiros](filesystem.md) com `extractTo`:
+
+@ 0 2 0 120051469e0116c9135c1f4754e5edf6
++ Os nomes longos são tratados por omissão na forma pax do POSIX, ou na do GNU, escolhida quando o
++ arquivo tar é construído, como `Tarfile(entries, LongNameFormat.Gnu)`. Ficheiros esparsos
+
+@ 0 2 0 0ec55dcfdce396521868e4db3a9c033d
++ bytes. O tar regista cada entrada com a sua própria categoria, com o modo, o proprietário e o
++ carimbo de tempo que o sistema de ficheiros informa. Os formatos diferem no que conseguem
+
+@ 0 1 0 12c177c847d3a53616b9d7297fe4e913
++ row  `Ar`  `Arfile`  seguidos  achatados, cada ficheiro nomeado pelo seu caminho relativo unido por barras  `Archive.Flag`
+
+@ 0 1 0 02b3a0e8a4cfe8d206dfcce4fb2e61b4
++ `ar` é o contentor de cada pacote `*.deb` e de cada biblioteca estática `*.a`: um número
+
+@ 0 1 0 0e958d7869f21e240d7025569e8c2cd7
++ `100644`, já que `ar` armazena os bits de tipo de ficheiro ao lado das permissões:
+
+@ 0 1 0 0b0f039ba0998c921553fdce23be04b3
++ a um âmbito como faz `Tar`, com `ar` como handle. Não há flags, porque um `*.deb` é `ar`
+
+@ 0 1 0 06aede45a4df58091f2972a1cd1b7d9c
++ e refere-se a eles por offset. O leitor resolve-os, e remove o `/` terminador do SysV, em
+
+@ 0 1 0 00e0fa42b77103930a3767d8d6330770
++ - [Sistema de ficheiros](filesystem.md) descreve os ficheiros, diretórios e handles de onde os
+
+@ 0 1 0 09c13243838b089f04ac4a07f9deedf6
++ - [Contentores](docker.md) constrói camadas de imagem a partir de arquivos tar.

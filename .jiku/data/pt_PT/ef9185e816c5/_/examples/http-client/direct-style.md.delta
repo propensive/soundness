@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 014d4593dcae6d7c1f010fc51fec63bd
++ # Um pedido, lido de cima para baixo
+
+@ 0 1 0 190043fcb1de90d509136ce78d9c2f62
++ Buscar uma página, ler o seu corpo como JSON e descodificar um valor a partir dele são três

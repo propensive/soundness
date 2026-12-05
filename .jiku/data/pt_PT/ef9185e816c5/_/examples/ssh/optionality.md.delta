@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 0d9c1f08b94681f20df559dee25d62cc
++ # Uma configuração que o ficheiro omite
+
+@ 0 2 0 02c8f088811c9e541992a24a42208de4
++ porta, que têm valores predefinidos, e um utilizador, que não tem, então o utilizador é opcional e o código que se
++ liga decide o que a sua ausência significa.
+
+@ 0 1 0 07bc48444aa4209f140306685b760860
++ [Configuração do cliente](../../soundness/modules/ssh.md#client-configuration) descreve o ficheiro, e

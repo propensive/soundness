@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 14 0 173489d60195193b12abcdeb1fa85faa
++   entry #Return   el tipo que devuelve el cuerpo del punto de entrada: `Exit` o `Execution`
++   entry #Interface   el tipo de `Cli` que este ejecutivo entrega al cuerpo
++   entry #Permit   la capacidad borrada que recibe el cuerpo: `Effectful` o `Speculative`
++       Con `Effectful`, `Flag#apply` se resuelve al valor y los métodos que exigen `Effectful`
++       pueden llamarse en cualquier parte del cuerpo; con `Speculative`, solo están disponibles
++       dentro de `execute`.
++   entry #invocation   construye el `Cli` de una ejecución a partir de los argumentos, el entorno, el directorio, los flujos, el punto de entrada y el login
++       Necesita un `Interpreter`. El ejecutivo de compleciones inspecciona aquí los argumentos para
++       reconocer una petición `{completions}` o `{admin}`.
++   entry #process   ejecuta el cuerpo con un `Cli` y convierte su resultado en un `Exit`
++       Donde las excepciones que escapan del cuerpo se encuentran con el `Backstop`.
++   entry #help   construye un árbol `Help` a partir del cuerpo volviendo a ejecutar su preludio, o `Unset` si este ejecutivo no puede
++       Solo puede el ejecutivo de compleciones, ya que su `Interface` es `Cli` y una `Completion`
++       es una interfaz válida; el valor por defecto devuelve `Unset`.
+
+@ 0 3 0 12bb08bed67057fa0685adad3309be4e
++     entry #invocation   reconoce las peticiones `{completions}` y `{admin}`, y en otro caso construye una `Invocation`
++     entry #process   imprime las sugerencias de una `Completion`, o ejecuta una `Invocation` y toma su estado de salida
++     entry #help   el árbol `Help` de un cuerpo, construido con `helpTree`

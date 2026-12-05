@@ -17,8 +17,8 @@ publishLocal:
 # in `etc/ci/attest.sh`); override it with `make test JOBS=8`.
 JOBS ?= $(or $(SOUNDNESS_CI_JOBS),4)
 
-# The Orthant command which reads the documentation store.
-ORTHANT ?= orthant
+# The Jiku command which reads the documentation store.
+JIKU ?= jiku
 
 test:
 	./mill -j $(JOBS) test.assembly
@@ -74,25 +74,25 @@ check-scratch:
 unsafety:
 	flare metrics --dry-run
 
-# The documentation is held in the Orthant store in .orthant (.orthant/readme.md). The English
-# which is not yet released is written in doc, the store's live tree, and `orthant tag` stores
+# The documentation is held in the Jiku store in .jiku (.jiku/readme.md). The English
+# which is not yet released is written in doc, the store's live tree, and `jiku tag` stores
 # it. The scripts which read the documentation read the English at `main` as the store has it,
 # exported to out/doc, so that they and the translations are checked against one text; an edit
-# in doc which `orthant tag` has not stored is refused here, before anything reads a stale copy.
-# So is a release which the store has no snapshot of: `orthant sync` takes a release tag up, and
+# in doc which `jiku tag` has not stored is refused here, before anything reads a stale copy.
+# So is a release which the store has no snapshot of: `jiku sync` takes a release tag up, and
 # must do so before anything more is stored (etc/check-doc-store.py).
 docs:
 	python3 etc/check-doc-store.py
 	rm -rf out/doc
-	$(ORTHANT) export out/doc en main
+	$(JIKU) export out/doc en main
 	@diff -rq out/doc doc >/dev/null || { \
-	  echo "docs: doc/ differs from the Orthant store; store it with \`orthant tag\` (\`orthant status\` lists the edits)" >&2; \
+	  echo "docs: doc/ differs from the Jiku store; store it with \`jiku tag\` (\`jiku status\` lists the edits)" >&2; \
 	  exit 1; }
 
 # The translations: fails unless every language is complete at every release, with no line left
 # to translate and no passage left stale. Run it before a change to the documentation is proposed.
 translations:
-	ORTHANT=$(ORTHANT) python3 etc/check-doc-store.py --translations
+	JIKU=$(JIKU) python3 etc/check-doc-store.py --translations
 
 # The coercion-helper census: small defs that only re-wrap a value, found from the parse tree and
 # judged by a model against doc/standards/plumbing.md (read from out/doc), recorded in git notes under
@@ -111,6 +111,7 @@ build: docs
 	python3 etc/check-while-count.py
 	python3 etc/check-escape-count.py
 	python3 etc/check-example-data.py
+	python3 etc/spelling.py --check
 	./mill soundness.all
 	./mill benches.jar
 
@@ -166,7 +167,7 @@ release:
 	@echo "See propensive/.github." >&2
 	@exit 1
 
-# Install the commands pinned in etc/tools (fume, flare, flame, fuel, orthant) through their releases' installers.
+# Install the commands pinned in etc/tools (fume, flare, flame, fuel, jiku) through their releases' installers.
 tools:
 	./etc/shared tools.sh
 

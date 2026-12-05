@@ -1,0 +1,43 @@
+jiku 2 language
+
+@ 0 1 0 0aa64f8ff50baf9b009bbf3a379e92b5
++ Soundness. Os benchmarks apoiam-se no [Probably](https://github.com/propensive/probably/) e, para
+
+@ 0 2 0 035e9ea196419eae0bc23617d03edd3e
++ Os benchmarks ficam no diretório `src/bench` de um módulo, num ficheiro chamado
++ `<module>.Benchmarks.scala`. O objeto estende `Suite` e, por convenção, chama-se `Benchmarks`:
+
+@ 0 1 0 1bd846589b73bb131a608dc883d6ed73
++ faria. O rig precisa de um `BenchmarkDevice` para onde despachar e, no âmbito em que é aplicado,
+
+@ 0 1 0 06a9723b1b5f1e3000c6699403b22ef1
++ estável, e depois calibra-o e mede o seu tempo em lotes, como dizem estes parâmetros:
+
+@ 0 1 0 0489cac385b063d20abe9ba7ae2be379
++ column  Por omissão
+
+@ 0 1 0 1199141ad6fad23713a9127a49e36ebb
++ row  `warmups`  o valor de `iterations`  lotes de calibração, que determinam quantas operações cabem num lote
+
+@ 0 1 0 114c9de44431d5f60b5f4bae55684d79
++ O corpo precisa de produzir um valor que o benchmark consuma; caso contrário, o JIT pode provar que
+
+@ 0 1 0 004c323e99ccb4960357639f27112e95
++ vez de descartá-lo, e nunca faça benchmark de um corpo cujo valor é deitado fora.
+
+@ 0 2 0 01c02db89c247b4c1b9204d57e062355
++ Um corpo pode referir-se a qualquer coisa alcançável por um caminho estático, então ele nomeia os
++ membros do objeto de benchmark pelos seus nomes totalmente qualificados
+
+@ 0 1 0 1d3fef9905092c4a0dc85c241b747059
++ - os dados sobre os quais um corpo trabalha: corpora, caches e os seus builders;
+
+@ 0 2 0 0a4f4018641bec081fa58542e7f82e9f
++   corpo meça o seu uso, e não a sua expansão ou alocação;
++ - instrumentos que muitos corpos partilham sem serem o que medem, como um `Buffering` fixo ou
+
+@ 0 1 0 19c185203a389d990f031e87c9c1960e
++ onde nenhuma das importações do ficheiro está no âmbito. Um `import` escrito dentro do quote viaja
+
+@ 0 1 0 00380ffeb8d96963030f08c23a1eb6c0
++ caminho desta maneira) deve ser feita num método do objeto de benchmark, que o corpo então

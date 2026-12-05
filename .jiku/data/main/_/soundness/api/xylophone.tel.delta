@@ -1,0 +1,131 @@
+jiku 2 release
+
+@ 0 3 0 15676d5c7f5a7a890afd07292c307c29
++     `lenientXmlFaults`; `dynamicAccess.dynamicXml`; and, from the HTTP component, `construables.xmlConstruable`,
+
+@ 0 1 0 156bafb784c08be000ce858f648d14a3
++       scope. `xml.book` selects every child element labeled `book` of every element node in
+
+@ 0 1 0 0001dc33ce1663c9159442304832b915
++       `xml.book()` is the first child element labeled `book` and `xml.book(Sec)` the second,
+
+@ 0 1 0 0cef1dc1ded7665502114a98bde149b9
++         a carriage return is written as `&#xD;` so line-ending normalization cannot rewrite
+
+@ 0 1 0 069741e4c172a9541f7ecac8c10397b5
++   entry .Doctype   a `<!DOCTYPE …>` declaration, which serializes back verbatim
+
+@ 0 1 0 1da7e62e134aa0b51971d69a76725a9b
++   entry .streamable   a `Document[Xml]` streams as `Text`, serialized on a fiber
+
+@ 0 1 0 0135ade49b1bef2e1474d0bee644e1c3
++   entry .Formatting   how a tree is serialized: the indent unit, if any, and whether a newline ends it
+
+@ 0 2 0 1f46eb80d704f75f032327f4b29f128e
++   entry .emit   serializes a `Document[Xml]` in blocks: pulled through an iterator, or pushed to a function
++       Two forms. `Xml.emit(document)` serializes on a fiber and hands out the text through
+
+@ 0 1 0 13076c27ad104010166456faaedb9fc8
++       serializes on the caller's thread and hands each block to `deliver` as it fills, with
+
+@ 0 1 0 001ffc8c29c331d20dce267f0f159a44
++       bytes escaped and encoded straight from the serializer, with no intermediate `Text`.
+
+@ 0 1 0 07b04cdd8ad05ac519bf6dd076284033
++   entry .lend   serializes a document to UTF-8 and lends each filled block, copying nothing
+
+@ 0 1 0 1d260741a1c15bf012d542493d78f754
++       the bytes materializes them itself; `emit[Data]` is that consumer for the common
+
+@ 0 1 0 1665002076048d73001b75e11d890999
++         `Emitter[Data]` through the byte-level UTF-8 writer behind `lend`, materializing each
+
+@ 0 1 0 06c2380a6f6e85370f6ac863a3331df9
++     entry .data   the byte medium: blocks of UTF-8 `Data`, encoded directly from the serializer
+
+@ 0 1 0 0f79e65f2309d6a11c57b1cffb8726e5
++         An exclusive, stateful capability which the serializer and generated printers write
+
+@ 0 1 0 1d4025ec5c2c247d02a5ac144aa9d8f3
++       `object Xml` is itself a `Tag.Container` labeled `xml` admitting `head` and `body`,
+
+@ 1 0 0 1f4f0e370d2eefb40032e271e6eadd7f
++   entry .lens   a lens from an element to its first child element of a name, replacing it on update
++       One of the givens which let an `Xml` value be updated through a lens, in the companion,
++       so found with no import. It navigates to the first child element with the given name and
++       replaces it on update, or appends the new value if no such child exists. Every update
++       rebuilds the element immutably, preserving text and comment nodes in place. Needs an
++       `Xml.Scope` in scope (the companion's default binds only `xml`) and the `Xml is
++       Dynamical` permission.
++
++       ```scala
++       import soundness.*
++       import strategies.throwUnsafely
++       import xmlSchemas.freeformXmlSchema
++       import dynamicAccess.dynamicXml
++
++       val document = t"<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
++       document.lens(_.x = x"<x>9</x>").show        // the first <x> replaced
++       document.lens(_(Each) = x"<x>0</x>").show    // every <x> replaced
++       document.lens(_(Sec) = x"<x>0</x>").show     // the second <x> replaced
++       ```
++   entry .ordinalOptical   an optic to the n-th child element: `_(Sec) = …`
++       Counts element children only, so text and comments between them do not shift the
++       ordinal.
++   entry .eachOptical   an optic to every child element: `_(Each) = …`
+
+@ 0 2 0 0d786ca7c41eb84b1e11c1c764159e03
++       `Text` and encodes it. It lives on the companion, so needs no import.
+
+@ 0 1 0 0facecc6eea5f15f1a60b80359c99902
++       `@xylophone.attribute`. The direct and staged parsers honor it too.
+
+@ 0 1 0 1429cffcfdc85c3b0e6375ca7ed33143
++         document order (they need not be contiguous). The product derivation recognizes the
+
+@ 0 1 0 1d8b0b8fa4a05b0b03b79c1355921a43
++       relabeled child a mandatory field would produce.
+
+@ 0 1 0 0586e9f309859c5107f540e35a87d75d
++       name. Each entry element is relabeled with the field's name by the product encoder.
+
+@ 0 1 0 04b09d991fbd619c1cd5897a571163eb
++         (`.xmlDiscriminable`). The staged parser recognizes it too, through the staging
+
+@ 0 3 0 1578733dc0bbb9ee0d55ae7af6274e70
++         The mirror of `.DecodableDerivation`. A product encodes to an element labeled with
++         the type's short name, each field a child element labeled with the field's wire
++         name (relabeling whatever its own encoder produced), an `@attribute` field an
+
+@ 0 1 0 13f606a95e3feedc07f6bead90ae8a3a
++         through an `Xml.Reader` and never materializes an `Xml` tree, for the values it
+
+@ 0 2 0 19a1d7261e4652660a32db8edcbeff57
++         `fromDecodable`, which materializes one element. There is no blanket given, so no
++         read changes behavior until a type opts in:
+
+@ 0 1 0 15b30e09289979ec0447092e0f88f730
++     entry .fromDecodable   the bridge from the tree world: materializes one element and decodes it
+
+@ 0 1 0 12c985a12e1245811db2b78ea67a6e2b
++         occurrence is materialized separately and decoded together as a synthetic
+
+@ 0 1 0 17602a464acc394818e3ae01ced31e69
++       `Double` and `Boolean` are parsed from the bytes without materializing a `Text`.
+
+@ 0 1 0 04e0b4a5212f7ed5038f325dd7d21450
++         labeled, into an `Xml.Out`. It is reached through `in[Text over Xml]` and
+
+@ 0 1 0 02072eebed66d8f208f44afd5dccd94d
++       entry #write   writes through `writeCarrier`, as the value's own element or as a labeled field
+
+@ 0 1 0 0e3d093941bf0e3711f81f82c7cfd862
++     entry .nodes   the nodes a field encoded through its `Encodable` contributes, relabeled and flattened
+
+@ 0 1 0 1f8c95a5edc73b28136b49e5764c141e
++     entry #element   materializes the element as an `Xml` tree, for a type with only a `Decodable in Xml`
+
+@ 0 1 0 158fed07316a419c0f847bee08269a7d
++ entry .Xml2   the layer of `Xml`'s companion holding the tree-materializing read path and `in[Text over Xml]`
+
+@ 0 31 0 13f1a258bed76235171b2efbb48ddfe0

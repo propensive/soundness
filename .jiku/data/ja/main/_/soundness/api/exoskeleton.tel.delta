@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 14 0 173489d60195193b12abcdeb1fa85faa
++   entry #Return   エントリーポイントの本体が返す型：`Exit` または `Execution`
++   entry #Interface   このエグゼクティブが本体に渡す `Cli` の種類
++   entry #Permit   本体が受け取る消去されたケイパビリティ：`Effectful` または `Speculative`
++       `Effectful` の場合、`Flag#apply` は値に解決され、`Effectful` を要求するメソッドは本体のどこでも呼べる。
++       `Speculative` の場合、それらは `execute` の中でしか使えない。
++   entry #invocation   引数、環境、ディレクトリ、ストリーム、エントリーポイント、ログイン情報から、実行のための `Cli` を構築する
++       `Interpreter` が必要である。
++       補完エグゼクティブはここで引数を調べ、`{completions}` や `{admin}` のリクエストを認識する。
++   entry #process   本体を `Cli` に対して実行し、その結果を `Exit` に変える
++       本体から漏れた例外が `Backstop` に出会う場所である。
++   entry #help   本体の前段を再実行して `Help` の木を構築する。このエグゼクティブにできなければ `Unset`
++       これができるのは補完エグゼクティブだけである。
++       その `Interface` は `Cli` であり、`Completion` は有効なインターフェースだからである。
++       既定は `Unset` を返す。
+
+@ 0 3 0 12bb08bed67057fa0685adad3309be4e
++     entry #invocation   `{completions}` と `{admin}` のリクエストを認識し、それ以外では `Invocation` を構築する
++     entry #process   `Completion` の候補を出力するか、`Invocation` を実行してその終了ステータスを取る
++     entry #help   `helpTree` で構築した、本体の `Help` の木

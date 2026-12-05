@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 1a694a6124992323030a3d448b52adf2
++     parameterised by a literal — and three predicate rules parameterised by their own description instead:
+
+@ 0 1 0 09f6b54761089c5212c4a887461a141b
++     The trait a rule's sealed trait extends, parameterised by the rule's literal parameter. A
+
+@ 0 1 0 1c78e22a74c10127030481b95fe89c0e
++ entry .JavaIdentifier   the rule that a name is a Java identifier, parameterised by its description
+
+@ 0 1 0 10c0da37f54b2f9c183c26160e5cd25a
++ entry .CssIdentifier   the rule that a name is a CSS identifier, parameterised by its description
+
+@ 0 1 0 11ddc6c6e106edd218d2ad925ddd4557
++ entry .DomIdentifier   the rule that a name is an HTML element id, parameterised by its description
+
+@ 0 1 0 070c41fa906634e61e5c38351739e8d8
++         The `Encodable in Text` given for any `Name[plane]`: the identity, so a name serialises
+
+@ 0 1 0 04d7e970a0f00edd18d4b59256aa22dd
++           For `MustNotStart["0"]` this is `0`; for a description-parameterised rule such as

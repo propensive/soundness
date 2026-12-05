@@ -1,0 +1,146 @@
+jiku 2 language
+
+@ 0 5 0 1b3e56d0306df37d03140f700faeab28
++     detail
++         Le contrat que remplissent `#aes` et les chiffrements par blocs hérités.
++         `transformation` est la spécification JCE complète que construit un `BlockCipher`,
++         comme `AES/CBC/PKCS5Padding` ; `encrypt` et `decrypt` placent l'IV comme bloc
++         initial du texte chiffré lorsqu'il est fourni ; `stream` et `decryptStream` ouvrent
++         une `Cipher.Session` pour un traitement par morceaux.
+
+@ 0 4 0 0b671bed5e72c4fd0d1d1e4bbb2dff51
++     detail
++         Le contrat que remplit `#rsa`. Les clés sont en PKCS#8 (privées) et en
++         `SubjectPublicKeyInfo` (publiques) ; `generateKeyPair` renvoie la clé privée, dont
++         `privateToPublic` retrouve la clé publique.
+
+@ 0 5 0 02988b4cf71504f112273e7fd986bb1f
++     detail
++         Le contrat que remplissent `#rsaSignature` et les membres structurels `dsa`,
++         `ecdsa`, `ed25519` et `mlDsa`. `verify` répond `false` plutôt que de lever une
++         exception lorsqu'une signature ne peut pas être décodée (le ML-DSA du JDK lève une
++         exception sur un dernier octet corrompu, qu'un fournisseur doit intercepter).
+
+@ 0 5 0 1717428da2e9797c04842187777f42d7
++     detail
++         Le contrat que remplissent les membres structurels `x25519` et `ecdh`.
++         `generateKeyPair` renvoie une clé privée PKCS#8 portant sa moitié publique,
++         `privateToPublic` retrouve cette moitié sous forme de `SubjectPublicKeyInfo`, et
++         `agree` est le secret partagé brut, qu'un protocole transmet à une fonction de
++         dérivation de clé plutôt que de l'utiliser directement.
+
+@ 0 4 0 110b7709810afcc50f27a93b60794df7
++     detail
++         Le contrat que remplit le membre structurel `chaCha20` : `xor` applique aux données
++         le flux de clé correspondant à la clé, au nonce et au compteur de bloc initial, ce
++         qui sert à la fois à chiffrer et à déchiffrer.
+
+@ 0 4 0 1c731968bdd1cf520c6738249218988b
++     detail
++         Le contrat que remplissent les membres structurels `aesGcm` et `chaCha20Poly1305`.
++         `seal` renvoie le texte chiffré suivi du tag ; `unseal` vaut `Unset` lorsque
++         le tag ne se vérifie pas.
+
+@ 0 2 0 145b413a32116aa5158b0a3de404933d
++     detail
++         Le tableau est matérialisé depuis l'endroit où le cloak le stocke, et mis à zéro
++         dans un `finally`, que le bloc se termine normalement ou brusquement ; il ne doit
++         donc pas s'échapper du bloc.
+
+@ 0 6 0 06172e5ac1bdc02c13ef1857bca32e18
++   detail
++       Une `PrivateKey[cipher]` est détenue de manière opaque par le `Cloak` qui était dans
++       la portée lors de sa création — générée avec `.generate`, ou lue depuis un document
++       de clé avec `.pemDecodable` et `.derDecodable` — et capture ce cloak. Les opérations
++       qui ont besoin du matériel (`#public`, `#sign`, `uncloak`, `agree`) le matérialisent
++       transitoirement via le cloak et mettent la copie à zéro dès qu'elles ont terminé ;
++       seul `#pem`, conditionné à `Divulgence`, le laisse s'échapper.
+
+@ 0 10 0 15b6812d1413cc8f0debd624480ebb66
++   detail
++       Une `PrivateKeyInfo` PKCS#8 et un `SubjectPublicKeyInfo` X.509 portent tous deux un
++       `AlgorithmIdentifier` — un identifiant d'objet avec des paramètres optionnels, comme
++       la courbe d'une clé EC — et un matériel de clé dont la taille, pour RSA et DSA, est
++       la seule trace de la robustesse de la clé. Lire un fichier en une
++       `PrivateKey[Rsa[2048]]` doit vérifier les deux, car le JDK signerait volontiers avec
++       une clé de 4096 bits qu'on lui fournirait sous ce type, et le type serait alors un
++       mensonge. `cipher is KeyAlgorithm` est cette vérification, avec un given dans
++       l'objet compagnon de chaque algorithme qui possède des documents de clé : `Rsa`,
++       `Dsa`, `Ecdsa`, `Ecdh`, `Ed25519`, `X25519` et `MlDsa`. L'objet compagnon contient
++       les arcs d'identifiants d'objet que connaît la bibliothèque, pour reconnaître un
++       identifiant et pour nommer ce qui a été trouvé.
+
+@ 0 7 0 1a96ca06de64810e096db9c56fd8f60a
++   detail
++       Le schéma de signature sur réseaux de modules normalisé à partir de
++       CRYSTALS-Dilithium, sous la forme `MlDsa[44]`, `MlDsa[65]` ou `MlDsa[87]` (les
++       dimensions de la matrice, 6×5 pour ML-DSA-65) : un `Cipher & Signing` qui signe
++       directement le message, si bien qu'aucun `Signature.Digest` n'intervient. Accessible
++       via le membre structurel `mlDsa(level)` du fournisseur, que seul possède celui du
++       JDK, et uniquement à partir du JDK 24 (un JDK antérieur panique à la première
++       utilisation). Aucun permis n'est nécessaire.
+
+@ 0 5 0 07632b09cec0da8d0f54f9337f341146
++   detail
++       `Hmac in algorithm` est le résultat de l'extension `hmac` : les octets du code
++       d'authentification, avec l'algorithme de hachage comme membre de type fantôme
++       `#Form`. Il est `Showable` en base64 (avec un `Alphabet[Base64]` dans la portée),
++       `Inspectable` en hexadécimal, et `Encodable in Data`, si bien qu'il se sérialise via
++       n'importe quel encodage de base.
+
+@ 0 11 0 02f7fb1e607cf1bb14b7d3eb6fa95e7a
++   detail
++       Trois extensions : `publicKey.uncloak(block)` prête un `Encryptor[cipher]`,
++       `privateKey.uncloak(block)` un `Decryptor[cipher]`, et `symmetricKey.uncloak(block)`
++       les deux à la fois. Chacune est une portée délimitée : le bloc est une fonction
++       contextuelle sur les capacités, que récupèrent les extensions `encrypt` et
++       `decrypt`, et le contrôle des captures les confine — renvoyer une capacité, ou
++       une clôture qui chiffrerait ou déchiffrerait plus tard, ou en ranger une dans une
++       variable extérieure, est une erreur de compilation (_leaks into outer capture set_,
++       _outlives its scope_). Le matériel de clé est matérialisé via le cloak de la clé
++       pour la durée du bloc et mis à zéro à sa sortie ; les capacités prêtées voient ce
++       tableau transitoire, si bien que leur vue disparaît avec lui, et c'est pourquoi un
++       flux chiffré paresseusement doit être vidé à l'intérieur du bloc.
+
+@ 0 11 0 11a718be6cf08abd1572609af48f0722
++       Le décodage est **total** : un tag non modélisé ici — `T61String`,
++       `BMPString`, `ENUMERATED`, un tag d'application ou privé — se décode en
++       `Unknown`, et un tag contextuel construit se décode en `Tagged(_, true,
++       _)` uniquement lorsque son contenu est exactement une valeur bien formée, et en
++       `Unknown` sinon. Un tag *implicite* est donc en écriture seul : `[0]
++       IMPLICIT INTEGER` et `[0] IMPLICIT OCTET STRING` sont identiques octet pour octet,
++       et les distinguer exige le schéma du module ; le décodeur produit donc
++       `Unknown(Asn1.Context, 0, false, bytes)` pour un tag implicite primitif.
++       C'est pourquoi un identifiant de clé d'autorité écrit par `Certificate.issued` est
++       relu comme `Unknown`. Comme rien n'est perdu, décoder puis réencoder reproduit
++       exactement les octets d'origine, ce dont dépend la vérification d'une signature sur
++       le `TBSCertificate` d'un certificat.
+
+@ 0 3 0 18acbb75f39390a9072cf36a3370dc7a
++     detail
++         Les deux bits de poids fort d'un octet d'identifiant nomment la classe de tag ;
++         `Universal` est la classe de tous les types modélisés, et le `tagClass` d'un
++         `Asn1.Unknown` contenant un type universel non modélisé.
+
+@ 0 2 0 010984fdd9fad64e07986de5a3b4ec3b
++     detail
++         Les tags de classe application ne sont pas modélisés ; une valeur qui en
++         porte un se décode donc en `Asn1.Unknown` avec celle-ci comme `tagClass`.
+
+@ 0 2 0 0b541e927e2f208113829cfd0a0b2cda
++     detail
++         Les tags de classe privée ne sont pas modélisés ; une valeur qui en porte un
++         se décode donc en `Asn1.Unknown` avec celle-ci comme `tagClass`.
+
+@ 0 10 0 0360ed230c953eab0e0dac66776dfb14
++   detail
++       `cipher is SignatureAlgorithm` donne, pour un `Signature.Digest`,
++       l'`AlgorithmIdentifier` ASN.1 nommant le schéma de signature avec lequel un
++       certificat a été signé, ou `Unset` lorsque la paire n'a pas d'identifiant. C'est une
++       propriété de la *paire*, et non de l'algorithme seul — `sha256WithRSAEncryption` et
++       `sha384WithRSAEncryption` sont des identifiants d'objet différents pour le même type
++       de clé — sauf pour un schéma comme Ed25519 ou ML-DSA, qui ne prend pas de condensé,
++       et dont l'identifiant nomme l'algorithme seul. `Certificate` l'invoque pour
++       l'algorithme de la clé de signature, et transforme `Unset` en
++       `Certificate.Error(UnknownAlgorithm)` plutôt que d'écrire un identifiant qu'aucun
++       vérificateur ne reconnaîtrait.

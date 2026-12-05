@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 00206d3132fbf21c1aac1012b0c56d57
++     nothing. It suits a warning to print once, or a one-time initialisation written inline.
+
+@ 0 1 0 1a8a4ec354d4d1fb1aac9229708bfa22
++       constructor, `ι` an initialiser, `ℓ` a lazy value, `↑` a super accessor, `⇢` another
+
+@ 0 1 0 014b26e030ed133510c4ae47814601c4
++       argument, `⊡` a retained inline body, `⊙` an outer reference, `Σ` a specialised method
+
+@ 0 1 0 16bff6208c8c351d13c3997d6dcad046
++           `Specialized` and `Synthetic` are synthesised by the compiler, and `#plumbing` says
+
+@ 0 1 0 1f9a6ad4a69fc74107f51da05e16bb18
++       entry #plumbing   whether the kind is one the compiler synthesised: a bridge, forwarder, initialiser, …

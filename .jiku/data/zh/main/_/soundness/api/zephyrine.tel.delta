@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 10 0 07cd36ae4090a1d30c537433a8be01c4
++         快速的解析器不会通过游标读取每个元素：它把缓冲区引用（`cells`，一个真正的 `byte[]` 或 `char[]`）、读取位置（`pos`）和写入端（`bufEnd`）的副本保存在 JIT 会放进寄存器的普通字段中，只在重新填充、标记、切片和出错时与游标同步。
++         `Snapshot[medium, operand]` 就是作为内联特质的这套协议：它的主体被复制进每个解析器，并替换 `operand`，因此 `Snapshot[Data, Byte]` 给出一个 `byte[]` 字段，`Snapshot[Text, Char]` 给出一个 `char[]` 字段，这是普通特质无法表达的特化。
++         解析器就是接收者（`this` 是解析器），它不需要语言标志，游标作为中性的 `AnyRef`（`cursor0`）保存，并带有独占视图访问器，因此池化的解析器可以在每次重置时重新指向它。
+
+@ 0 3 0 1a8021e5b5ee267a089d6ff7450b62d9
++   entry #rebuild   与 `hold` 相同，另外再借出两个空的 holding，用于代码块在重新生成该值的字节时所保留的内容
++       在文件旁边，这两者是文件，在代码块结束时被删除；对于其他任何东西，
++       它们位于堆上。
+
+@ 0 30 0 0d78aef42f772c3d1cec4aaf08457fa2
++         一个打包了两个 `Int` 的不透明 `Long`，因此一次 step 不分配任何内存：`Duct.Progress(consumed, produced)` 构造它，`consumed` 和 `produced` 读回其中的值。
++     entry .apply   消耗了 `consumed` 个输入元素、生产了 `produced` 个输出元素的进度
++     entry .consumed   该 step 消耗了多少个输入元素
++     entry .produced   该 step 生产了多少个输出元素
++   entry .feed   在一个完整的值上驱动 duct，就像它是一个流的唯一区域
++       `Duct.feed(value, duct)` 在该值的存储上运行 `step`（介质暴露底层存储时直接使用它，否则先复制一次），直到输入被消耗完，把输出累积到该介质的构建器中，然后调用 `flush` 和 `close`；它是 `stream.viaDuct(duct)` 针对完整值的对应物，没有端点，没有额度计算，也没有 refill 循环。
++       需要一个 `Buffering`，用于输出窗口。
++       `compress[Gzip]` 和 `encode[Base64]` 就是这样在手头的值上运行流式内核的。
++   entry #input   操作数介质的 `Addressable` 实例
++   entry #output   结果介质的 `Addressable` 实例
++   entry #Transport   下游需求类型
++   entry #Upstream   向上游提出的需求类型
++   entry #regulation   下游需求类型的 `Regulation`
++   entry #translate   把下游需求转换为此 duct 向上游提出的需求
++   entry #quantum   `step` 为保证进展所需的最小输出空间；默认为 `1`
++       对于最小输出原子为两个元素的 duct（十六进制编码器、输出代理对的 UTF-8 解码器），为 `2`。
++   entry #sizing   流式驱动器为此 duct 分配的输出窗口；默认为暂存块
++       内核每次调用都要付出很大固定开销（一次 JNI 跨越）并且会扩张输入（解压）的 duct，会把它覆盖为传输块，使固定开销分摊到十六倍的输出上。
++   entry #step   把源区域的可读范围变换到目标 slate 的可写空间中
++   entry #flush   在上游结束后输出终端状态；反复调用，直到返回 `0`
++       默认返回 `0`。
++       能够保留超出一次 step 的未交付输出的 duct（解压器）必须覆盖它：第一个 `0` 被视为流的结束。
++   entry #close   在管道用完 duct 之后释放其资源

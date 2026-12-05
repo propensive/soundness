@@ -1,0 +1,464 @@
+jiku 2 language
+
+@ 0 1 0 1a36bab86e4429c305e66f2f23460bbd
++ info   colours in every model — sRGB, HSL, HSV, CIELAB, XYZ, CMY, CMYK — converted, mixed, adjusted and packed
+
+@ 0 1 0 09f33cd5848fa18b001afaccd2e943da
++     _Iridescence_ represents a colour in whichever model suits the task — `Srgb` for a
+
+@ 0 2 0 0b62a31b49bf8e3203f6c0633b96ac3c
++     `Palette` for coordinated sets of colours, with Solarized built in and chosen by
++     `luminosity`; and `Pixel[layout]`, a colour packed into an integer in any channel layout,
+
+@ 0 1 0 0b0d4dc9c30d45bf017052a16342fbee
++ entry .Color   a colour in some model, converted to another with `to[Model]`
+
+@ 0 1 0 1f79ed8b0f46e2ea080350eeb1011528
++       The trait every colour model extends. A `Color`'s type member `Form` is its own model,
+
+@ 0 1 0 14b2125cc4ada6231391f70942571120
++       names a colour whose `Form` is `Srgb`, and is the type `WebColors` entries and `Palette`
+
+@ 0 2 0 06308aa065bcaa940ec4c9c003b6d19f
++       A colour is `Pure`: it holds no capabilities, so it may be stored and shared freely.
++       Every colour is `Chromatic` (`.chromatic`), so it is accepted wherever a terminal or an
+
+@ 0 1 0 09063e0d633b089c0663f412ce826440
++   entry .chromatic   any colour with a conversion to `Srgb` is `Chromatic`: a 24-bit `Chroma` for terminals and images
+
+@ 0 2 0 1ce0ce5c32c100200313cb7cbdcf5ca3
++       This is what lets `e"${WebColors.Red}(text)"` colour terminal text, and
++       `Fg(WebColors.Red)` take a colour directly. `Pixel#chroma` rounds instead, so a colour
+
+@ 0 1 0 126a7fa45bffa2600fe1e4dbb0f4d6bb
++   entry .multiplicable   `parts*color` for a `Double`: a `Daub` of that many parts of the colour
+
+@ 0 1 0 071e16cd6ae01a9511dbcefb718d9bb5
++       from `Double` and the colour's type. A `Color in Srgb` and a plain `Srgb` both lift to
+
+@ 0 1 0 1fbb9f629e9b3d7c1748e663462a40ac
++   entry .wholeMultiplicable   `parts*color` for an `Int`: a `Daub` of that many parts of the colour
+
+@ 0 2 0 0d0987da7f10ec95036d5a48770af706
++   entry #Form   the colour's own model: `Srgb` for an `Srgb`, and so on
++   entry #to   the colour converted to another model: `color.to[Cielab]`
+
+@ 0 1 0 1e32bccb6572e45711b570e41b031f82
++       `Xyz` to `Srgb`) a `Colorimetry` in scope. Converting a colour to its own model is the
+
+@ 0 1 0 16299ac6114d4b0e0e36b0abd3a0900e
++ entry .Srgb   a colour as red, green and blue fractions of full intensity, the screen's model
+
+@ 0 2 0 09f025a803b28f980d369e61b1f7199a
++       the `Chromatic` instance renders a colour by converting here, `Palette` and `Spectrum`
++       compare colours here, and `WebColors` are defined here. Standard sRGB gamma is applied
+
+@ 0 1 0 15c0fca0d032a7f71bcf75d066dc44d3
++   entry .xyz   `Srgb` to `Xyz`: linearises each channel and applies the sRGB matrix; needs a `Colorimetry`
+
+@ 0 2 0 043bddd592af93eb0b5335f0143d4590
++   entry .hsl   `Srgb` to `Hsl`: hue as an `Angle` on the colour circle, saturation and lightness
++       A grey (all channels equal) has hue `0` and saturation `0`.
+
+@ 0 1 0 1eb204856a92d8930edcf180ed75750a
++   entry #mix   this colour and another, blended channel by channel in a ratio
+
+@ 0 1 0 09601dc5579b31cb1034a52e12b99b95
++       `mix(that)` (ratio `0.5`) is the average, `mix(that, 0)` this colour and `mix(that, 1)`
+
+@ 0 1 0 1efe20d12e9df92f03bca4134cb3ad98
++ entry .Hsl   a colour as hue, saturation and lightness: the model for adjusting a colour
+
+@ 0 1 0 1d7a701631f445d1195a827388f95790
++       `Hsl(hue, saturation, lightness)`, with the hue an `Angle` — a point on the colour
+
+@ 0 2 0 0d9f5a535ef198c914b77cd79ffede7a
++   entry #hue   the hue, as an `Angle` around the colour circle
++   entry #saturation   the saturation, `0` (grey) to `1` (pure)
+
+@ 0 1 0 01ac889044d3362304fd7b3f8d8071bb
++   entry #desaturate   the same lightness with no saturation: a grey
+
+@ 0 1 0 0b7c3ab0c9e16bf60b6e07bc2c52bfeb
++   entry #pure   the hue at full saturation and middle lightness: the purest colour of that hue
+
+@ 0 1 0 02f86f0f270cccf717a4eda46ff81b5a
++ entry .Hsv   a colour as hue, saturation and value, with tints, shades and tones
+
+@ 0 4 0 0b103207252f2f2f1e88ef9eefa013ef
++   entry #shade   the colour darkened: the value scaled by `1 - black`
++       `shade(0)` is the colour unchanged; `shade(1)` has value `0`.
++   entry #tint   the colour whitened: the saturation scaled by `1 - white`
++       `tint(0)` is the colour unchanged; `tint(1)` has saturation `0`.
+
+@ 0 1 0 12ee962371cecf7915cf81a05b263200
++ entry .Cielab   CIE L*a*b*: the model where distance between colours matches how different they look
+
+@ 0 1 0 0eb5084653774385094e747883a2dd31
++       means two colours are hard to tell apart. It is the right model for choosing a readable
+
+@ 0 2 0 1bc197560850489e04f959ec2fcca5da
++   entry #delta   the Euclidean distance to another colour on all three axes: ΔE*ab
++   entry #mix   this colour and another, blended on all three axes in a ratio
+
+@ 0 1 0 104acb10326818a909e5f1dd719bf4b4
++ entry .Cmy   a colour as cyan, magenta and yellow: the subtractive complement of sRGB
+
+@ 0 1 0 1db4be1f535ca35b0c8831e5a36cb3d2
++ entry .Cmyk   a colour as cyan, magenta, yellow and key (black): the printer's model
+
+@ 0 1 0 030693afa02fc5b70008fc2dd47ea127
++ entry .Perceptual   the typeclass of conversions between colour models: `Form is Perceptual in Model`
+
+@ 0 2 0 01b9c3c71054a0630da482805d8a499e
++       conversion to a colour's own model free, and `Daub.perceptual` lets a daub convert as
++       the colour it holds.
+
+@ 0 1 0 1abdb9987bfeb7bc18a0aabb1d174275
++   entry .identity   any colour converts to its own model unchanged
+
+@ 0 1 0 196193d7cbfe40ba1857ccbd79ec5087
++   entry #convert   the conversion, from a colour of `Self` to one of `Form`
+
+@ 0 1 0 1ec709b35293c9240ff83fd3bef1f12b
++ entry .Blendable   the typeclass of models whose colours combine coordinate by coordinate
+
+@ 0 1 0 1dd3889923fab27618c8d32dba4a9a59
++       operation over its coordinates rebuilds a colour: `#zip(left, right, operation)`.
+
+@ 0 2 0 18b216cf41ebafed13196c8997ac1b70
++   entry #Self   the model whose colours blend
++   entry #zip   two colours combined by a function applied to each pair of coordinates
+
+@ 0 1 0 18d8e9c5fa29444709769d9fe3933b5f
++ entry .Daub   an amount of paint: a colour with the number of parts of it going into a mixture
+
+@ 0 1 0 07c281eb7068f4c41eb2a0793a3aca97
++       like any colour, and `#parts` matters only when another daub is added to it. Adding
+
+@ 0 2 0 059763bb103e188e19dbf46c0a2d15b5
++       colour, and a third daub is weighted against the total so far rather than against its
++       neighbour: `1*Red + 1*Lime + 1*Blue` is an even third of each. A daub of zero parts
+
+@ 0 3 0 0b4657bc9050cdd800b678beb8385c71
++   entry .perceptual   a daub converts to any model its colour converts to
++   entry #parts   how many parts of the colour: the weight it carries when another daub is added
++   entry #color   the colour itself, in its model
+
+@ 0 1 0 11b9c9e4db74372c0bf1be4c09f579f0
++       same coordinates mean a different colour under daylight and under a tungsten bulb;
+
+@ 0 1 0 1bd8f2a1fdac9e7718f863dd9bfa57ce
++       `proportionalMixing` averages the colours by their parts, which is what pairwise
+
+@ 0 1 0 08aa639b940b384401a09e644e2d5e5a
++       `multiply` is `Srgb(0.75, 0.75, 0.75)` and `9*White + 1*Black` is `0.9` grey.
+
+@ 0 1 0 044c0fe98c640eb112da5b5260b0be38
++ entry .Theme   a coordinated set of colours: a background, a foreground, accents and whether it is dark or light
+
+@ 0 1 0 17f5aa5a10025bd70e6aae0edf1f90cb
++       cyan, magenta, black, white — by nearest colour, so a program which wants "the theme's
+
+@ 0 1 0 0c89107e09e3afeb176cb9e95f37bd48
++   entry #Form   the model the theme's colours are in
+
+@ 0 4 0 17bcd45335864e8a1fed8a299facd78b
++   entry #background   the background colour
++   entry #foreground   the foreground colour
++   entry #colors   the theme's accent colours, from which the spectrum is assigned
++   entry #spectrum   the accents assigned to the eight primary roles by nearest colour, once
+
+@ 0 1 0 0a703a5a4cfccca10f977b9c69b384aa
++ entry .Solarized   the Solarized theme's sixteen colours, as a `Theme` in `Srgb`
+
+@ 0 1 0 1adbabce1fe4d98b0d0272d191ca71e5
++       — and is a `Solarized`, so its sixteen colours are reachable by name.
+
+@ 0 1 0 15c3513de882f21300dd02678f7e5aa9
++ entry .Spectrum   a theme's accents assigned to the eight primary colour roles
+
+@ 0 1 0 073b6bee32cbc8c316370f2269b972c1
++       `Spectrum(colors)` takes a list of colours in any model convertible to `Srgb` and
+
+@ 0 1 0 12127ff8b45732030979d2c2b4a249ca
++       `magenta`, in that order, each the colour nearest (by sRGB distance) to the pure
+
+@ 0 1 0 0e5dbc764499427a10db1e002f183510
++   entry .apply   `Spectrum(colors)`: the roles assigned by nearest colour, without repetition until the list is exhausted
+
+@ 0 9 0 1acd5e398584074c1835069bfcd0fd8d
++   entry #Form   the model the colours are in
++   entry #red   the colour nearest pure red
++   entry #yellow   the colour nearest pure yellow
++   entry #green   the colour nearest pure green
++   entry #blue   the colour nearest pure blue
++   entry #cyan   the colour nearest pure cyan
++   entry #magenta   the colour nearest pure magenta
++   entry #black   the colour nearest black
++   entry #white   the colour nearest white
+
+@ 0 1 0 11c0ddc360a47f80129410a949f2c48a
++ entry .Palette   a set of colours by role, with `subdue` and `accent` to push one toward the background or away from it
+
+@ 0 1 0 0e48cf7e6d7981b11e71d402bebfe62f
++       `warning`; a library's own palette trait adds its own). `#subdue(color)` mixes a colour
+
+@ 1 2 0 1af6b65d0e67234807ed35b82e251822
++   entry #background   the background colour
++   entry #foreground   the foreground colour
+
+@ 0 3 0 0f8f1b2bc8de6f481c863944d614c6bb
++   entry #subdue   a colour mixed toward the background, halfway by default
++   entry #accent   a colour mixed toward the foreground, halfway by default
++   entry #mix   two colours blended channel by channel in sRGB, halfway by default
+
+@ 0 1 0 10da0686342e214c0b30bf7a30101ca8
++ entry .palettes   role sets a `Palette` may declare: reporting outcomes, the terminal's sixteen colours, syntax
+
+@ 0 4 0 0737101f5cd745f50dfb24aab31de7fc
++     entry #success   the colour of a success
++     entry #error   the colour of an error
++     entry #warning   the colour of a warning
++   entry .Terminal   the sixteen ANSI colours as roles: `black` to `white` and `brightBlack` to `brightWhite`
+
+@ 0 17 0 08d663a5e8f9b4901d079ce46d7d6ba5
++         terminal's own sixteen-colour palette.
++     entry #black   ANSI colour 0
++     entry #red   ANSI colour 1
++     entry #green   ANSI colour 2
++     entry #yellow   ANSI colour 3
++     entry #blue   ANSI colour 4
++     entry #magenta   ANSI colour 5
++     entry #cyan   ANSI colour 6
++     entry #white   ANSI colour 7
++     entry #brightBlack   ANSI colour 8
++     entry #brightRed   ANSI colour 9
++     entry #brightGreen   ANSI colour 10
++     entry #brightYellow   ANSI colour 11
++     entry #brightBlue   ANSI colour 12
++     entry #brightMagenta   ANSI colour 13
++     entry #brightCyan   ANSI colour 14
++     entry #brightWhite   ANSI colour 15
+
+@ 0 1 0 0da58443870dfb170733c446193ca6eb
++ entry .WebColors   the 141 named colours of CSS, each a `Color in Srgb`
+
+@ 0 2 0 176d0e1ce89f7772030ce7831defdce0
++       The colours a web page may name, from `AliceBlue` to `YellowGreen`, as values of type
++       `Color in Srgb`, so each converts, mixes and renders like any other colour, and each is
+
+@ 0 1 0 0a70015a8bdf0d6518804dfe11508b62
++       `Gray` and the other grey names use the American spelling only.
+
+@ 0 142 0 04814cd85904a1e5030cf0aed631b4b2
++   entry .colors   every named colour, as a list in broadly alphabetical order
++   entry .AliceBlue   the CSS colour `aliceblue`: `Srgb(0.941, 0.973, 1)`
++   entry .AntiqueWhite   the CSS colour `antiquewhite`: `Srgb(0.98, 0.922, 0.843)`
++   entry .Aquamarine   the CSS colour `aquamarine`: `Srgb(0.498, 1, 0.831)`
++   entry .Aqua   the CSS colour `aqua`: `Srgb(0, 1, 1)`
++   entry .Azure   the CSS colour `azure`: `Srgb(0.941, 1, 1)`
++   entry .Beige   the CSS colour `beige`: `Srgb(0.961, 0.961, 0.863)`
++   entry .Bisque   the CSS colour `bisque`: `Srgb(1, 0.894, 0.769)`
++   entry .Black   the CSS colour `black`: `Srgb(0, 0, 0)`
++   entry .BlanchedAlmond   the CSS colour `blanchedalmond`: `Srgb(1, 0.922, 0.804)`
++   entry .Blue   the CSS colour `blue`: `Srgb(0, 0, 1)`
++   entry .BlueViolet   the CSS colour `blueviolet`: `Srgb(0.541, 0.169, 0.886)`
++   entry .Brown   the CSS colour `brown`: `Srgb(0.647, 0.165, 0.165)`
++   entry .BurlyWood   the CSS colour `burlywood`: `Srgb(0.871, 0.722, 0.529)`
++   entry .CadetBlue   the CSS colour `cadetblue`: `Srgb(0.373, 0.62, 0.627)`
++   entry .Chartreuse   the CSS colour `chartreuse`: `Srgb(0.498, 1, 0)`
++   entry .Chocolate   the CSS colour `chocolate`: `Srgb(0.824, 0.412, 0.118)`
++   entry .Coral   the CSS colour `coral`: `Srgb(1, 0.498, 0.314)`
++   entry .CornflowerBlue   the CSS colour `cornflowerblue`: `Srgb(0.392, 0.584, 0.929)`
++   entry .Cornsilk   the CSS colour `cornsilk`: `Srgb(1, 0.973, 0.863)`
++   entry .Crimson   the CSS colour `crimson`: `Srgb(0.863, 0.078, 0.235)`
++   entry .Cyan   the CSS colour `cyan`: `Srgb(0, 1, 1)`
++   entry .DarkBlue   the CSS colour `darkblue`: `Srgb(0, 0, 0.545)`
++   entry .DarkCyan   the CSS colour `darkcyan`: `Srgb(0, 0.545, 0.545)`
++   entry .DarkGoldenrod   the CSS colour `darkgoldenrod`: `Srgb(0.722, 0.525, 0.043)`
++   entry .DarkGray   the CSS colour `darkgray`: `Srgb(0.663, 0.663, 0.663)`
++   entry .DarkGreen   the CSS colour `darkgreen`: `Srgb(0, 0.392, 0)`
++   entry .DarkKhaki   the CSS colour `darkkhaki`: `Srgb(0.741, 0.718, 0.42)`
++   entry .DarkMagenta   the CSS colour `darkmagenta`: `Srgb(0.545, 0, 0.545)`
++   entry .DarkOliveGreen   the CSS colour `darkolivegreen`: `Srgb(0.333, 0.42, 0.184)`
++   entry .DarkOrange   the CSS colour `darkorange`: `Srgb(1, 0.549, 0)`
++   entry .DarkOrchid   the CSS colour `darkorchid`: `Srgb(0.6, 0.196, 0.8)`
++   entry .DarkRed   the CSS colour `darkred`: `Srgb(0.545, 0, 0)`
++   entry .DarkSalmon   the CSS colour `darksalmon`: `Srgb(0.914, 0.588, 0.478)`
++   entry .DarkSeaGreen   the CSS colour `darkseagreen`: `Srgb(0.561, 0.737, 0.545)`
++   entry .DarkSlateBlue   the CSS colour `darkslateblue`: `Srgb(0.282, 0.239, 0.545)`
++   entry .DarkSlateGray   the CSS colour `darkslategray`: `Srgb(0.184, 0.31, 0.31)`
++   entry .DarkTurquoise   the CSS colour `darkturquoise`: `Srgb(0, 0.808, 0.82)`
++   entry .DarkViolet   the CSS colour `darkviolet`: `Srgb(0.58, 0, 0.827)`
++   entry .DeepPink   the CSS colour `deeppink`: `Srgb(1, 0.078, 0.576)`
++   entry .DeepSkyBlue   the CSS colour `deepskyblue`: `Srgb(0, 0.749, 1)`
++   entry .DimGray   the CSS colour `dimgray`: `Srgb(0.412, 0.412, 0.412)`
++   entry .DodgerBlue   the CSS colour `dodgerblue`: `Srgb(0.118, 0.565, 1)`
++   entry .FireBrick   the CSS colour `firebrick`: `Srgb(0.698, 0.133, 0.133)`
++   entry .FloralWhite   the CSS colour `floralwhite`: `Srgb(1, 0.98, 0.941)`
++   entry .ForestGreen   the CSS colour `forestgreen`: `Srgb(0.133, 0.545, 0.133)`
++   entry .Fuchsia   the CSS colour `fuchsia`: `Srgb(1, 0, 1)`
++   entry .Gainsboro   the CSS colour `gainsboro`: `Srgb(0.863, 0.863, 0.863)`
++   entry .GhostWhite   the CSS colour `ghostwhite`: `Srgb(0.973, 0.973, 1)`
++   entry .Goldenrod   the CSS colour `goldenrod`: `Srgb(0.855, 0.647, 0.125)`
++   entry .Gold   the CSS colour `gold`: `Srgb(1, 0.843, 0)`
++   entry .Gray   the CSS colour `gray`: `Srgb(0.502, 0.502, 0.502)`
++   entry .Green   the CSS colour `green`: `Srgb(0, 0.502, 0)`
++   entry .GreenYellow   the CSS colour `greenyellow`: `Srgb(0.678, 1, 0.184)`
++   entry .HoneyDew   the CSS colour `honeydew`: `Srgb(0.941, 1, 0.941)`
++   entry .HotPink   the CSS colour `hotpink`: `Srgb(1, 0.412, 0.706)`
++   entry .IndianRed   the CSS colour `indianred`: `Srgb(0.804, 0.361, 0.361)`
++   entry .Indigo   the CSS colour `indigo`: `Srgb(0.294, 0, 0.51)`
++   entry .Ivory   the CSS colour `ivory`: `Srgb(1, 1, 0.941)`
++   entry .Khaki   the CSS colour `khaki`: `Srgb(0.941, 0.902, 0.549)`
++   entry .LavenderBlush   the CSS colour `lavenderblush`: `Srgb(1, 0.941, 0.961)`
++   entry .Lavender   the CSS colour `lavender`: `Srgb(0.902, 0.902, 0.98)`
++   entry .LawnGreen   the CSS colour `lawngreen`: `Srgb(0.486, 0.988, 0)`
++   entry .LemonChiffon   the CSS colour `lemonchiffon`: `Srgb(1, 0.98, 0.804)`
++   entry .LightBlue   the CSS colour `lightblue`: `Srgb(0.678, 0.847, 0.902)`
++   entry .LightCoral   the CSS colour `lightcoral`: `Srgb(0.941, 0.502, 0.502)`
++   entry .LightCyan   the CSS colour `lightcyan`: `Srgb(0.878, 1, 1)`
++   entry .LightGoldenrodYellow   the CSS colour `lightgoldenrodyellow`: `Srgb(0.98, 0.98, 0.824)`
++   entry .LightGray   the CSS colour `lightgray`: `Srgb(0.827, 0.827, 0.827)`
++   entry .LightGreen   the CSS colour `lightgreen`: `Srgb(0.565, 0.933, 0.565)`
++   entry .LightPink   the CSS colour `lightpink`: `Srgb(1, 0.714, 0.757)`
++   entry .LightSalmon   the CSS colour `lightsalmon`: `Srgb(1, 0.627, 0.478)`
++   entry .LightSeaGreen   the CSS colour `lightseagreen`: `Srgb(0.125, 0.698, 0.667)`
++   entry .LightSkyBlue   the CSS colour `lightskyblue`: `Srgb(0.529, 0.808, 0.98)`
++   entry .LightSlateGray   the CSS colour `lightslategray`: `Srgb(0.467, 0.533, 0.6)`
++   entry .LightSteelBlue   the CSS colour `lightsteelblue`: `Srgb(0.69, 0.769, 0.871)`
++   entry .LightYellow   the CSS colour `lightyellow`: `Srgb(1, 1, 0.878)`
++   entry .LimeGreen   the CSS colour `limegreen`: `Srgb(0.196, 0.804, 0.196)`
++   entry .Lime   the CSS colour `lime`: `Srgb(0, 1, 0)`
++   entry .Linen   the CSS colour `linen`: `Srgb(0.98, 0.941, 0.902)`
++   entry .Magenta   the CSS colour `magenta`: `Srgb(1, 0, 1)`
++   entry .Maroon   the CSS colour `maroon`: `Srgb(0.502, 0, 0)`
++   entry .MediumAquamarine   the CSS colour `mediumaquamarine`: `Srgb(0.4, 0.804, 0.667)`
++   entry .MediumBlue   the CSS colour `mediumblue`: `Srgb(0, 0, 0.804)`
++   entry .MediumOrchid   the CSS colour `mediumorchid`: `Srgb(0.729, 0.333, 0.827)`
++   entry .MediumPurple   the CSS colour `mediumpurple`: `Srgb(0.576, 0.439, 0.859)`
++   entry .MediumSeaGreen   the CSS colour `mediumseagreen`: `Srgb(0.235, 0.702, 0.443)`
++   entry .MediumSlateBlue   the CSS colour `mediumslateblue`: `Srgb(0.482, 0.408, 0.933)`
++   entry .MediumSpringGreen   the CSS colour `mediumspringgreen`: `Srgb(0, 0.98, 0.604)`
++   entry .MediumTurquoise   the CSS colour `mediumturquoise`: `Srgb(0.282, 0.82, 0.8)`
++   entry .MediumVioletRed   the CSS colour `mediumvioletred`: `Srgb(0.78, 0.082, 0.522)`
++   entry .MidnightBlue   the CSS colour `midnightblue`: `Srgb(0.098, 0.098, 0.439)`
++   entry .MintCream   the CSS colour `mintcream`: `Srgb(0.961, 1, 0.98)`
++   entry .MistyRose   the CSS colour `mistyrose`: `Srgb(1, 0.894, 0.882)`
++   entry .Moccasin   the CSS colour `moccasin`: `Srgb(1, 0.894, 0.71)`
++   entry .NavajoWhite   the CSS colour `navajowhite`: `Srgb(1, 0.871, 0.678)`
++   entry .Navy   the CSS colour `navy`: `Srgb(0, 0, 0.502)`
++   entry .OldLace   the CSS colour `oldlace`: `Srgb(0.992, 0.961, 0.902)`
++   entry .OliveDrab   the CSS colour `olivedrab`: `Srgb(0.42, 0.557, 0.137)`
++   entry .Olive   the CSS colour `olive`: `Srgb(0.502, 0.502, 0)`
++   entry .OrangeRed   the CSS colour `orangered`: `Srgb(1, 0.271, 0)`
++   entry .Orange   the CSS colour `orange`: `Srgb(1, 0.647, 0)`
++   entry .Orchid   the CSS colour `orchid`: `Srgb(0.855, 0.439, 0.839)`
++   entry .PaleGoldenrod   the CSS colour `palegoldenrod`: `Srgb(0.933, 0.91, 0.667)`
++   entry .PaleGreen   the CSS colour `palegreen`: `Srgb(0.596, 0.984, 0.596)`
++   entry .PaleTurquoise   the CSS colour `paleturquoise`: `Srgb(0.686, 0.933, 0.933)`
++   entry .PaleVioletRed   the CSS colour `palevioletred`: `Srgb(0.859, 0.439, 0.576)`
++   entry .PapayaWhip   the CSS colour `papayawhip`: `Srgb(1, 0.937, 0.835)`
++   entry .PeachPuff   the CSS colour `peachpuff`: `Srgb(1, 0.855, 0.725)`
++   entry .Peru   the CSS colour `peru`: `Srgb(0.804, 0.522, 0.247)`
++   entry .Pink   the CSS colour `pink`: `Srgb(1, 0.753, 0.796)`
++   entry .Plum   the CSS colour `plum`: `Srgb(0.867, 0.627, 0.867)`
++   entry .PowderBlue   the CSS colour `powderblue`: `Srgb(0.69, 0.878, 0.902)`
++   entry .Purple   the CSS colour `purple`: `Srgb(0.502, 0, 0.502)`
++   entry .RebeccaPurple   the CSS colour `rebeccapurple`: `Srgb(0.4, 0.2, 0.6)`
++   entry .Red   the CSS colour `red`: `Srgb(1, 0, 0)`
++   entry .RosyBrown   the CSS colour `rosybrown`: `Srgb(0.737, 0.561, 0.561)`
++   entry .RoyalBlue   the CSS colour `royalblue`: `Srgb(0.255, 0.412, 0.882)`
++   entry .SaddleBrown   the CSS colour `saddlebrown`: `Srgb(0.545, 0.271, 0.075)`
++   entry .Salmon   the CSS colour `salmon`: `Srgb(0.98, 0.502, 0.447)`
++   entry .SandyBrown   the CSS colour `sandybrown`: `Srgb(0.957, 0.643, 0.376)`
++   entry .SeaGreen   the CSS colour `seagreen`: `Srgb(0.18, 0.545, 0.341)`
++   entry .SeaShell   the CSS colour `seashell`: `Srgb(1, 0.961, 0.933)`
++   entry .Sienna   the CSS colour `sienna`: `Srgb(0.627, 0.322, 0.176)`
++   entry .Silver   the CSS colour `silver`: `Srgb(0.753, 0.753, 0.753)`
++   entry .SkyBlue   the CSS colour `skyblue`: `Srgb(0.529, 0.808, 0.922)`
++   entry .SlateBlue   the CSS colour `slateblue`: `Srgb(0.416, 0.353, 0.804)`
++   entry .SlateGray   the CSS colour `slategray`: `Srgb(0.439, 0.502, 0.565)`
++   entry .Snow   the CSS colour `snow`: `Srgb(1, 0.98, 0.98)`
++   entry .SpringGreen   the CSS colour `springgreen`: `Srgb(0, 1, 0.498)`
++   entry .SteelBlue   the CSS colour `steelblue`: `Srgb(0.275, 0.51, 0.706)`
++   entry .Tan   the CSS colour `tan`: `Srgb(0.824, 0.706, 0.549)`
++   entry .Teal   the CSS colour `teal`: `Srgb(0, 0.502, 0.502)`
++   entry .Thistle   the CSS colour `thistle`: `Srgb(0.847, 0.749, 0.847)`
++   entry .Tomato   the CSS colour `tomato`: `Srgb(1, 0.388, 0.278)`
++   entry .Turquoise   the CSS colour `turquoise`: `Srgb(0.251, 0.878, 0.816)`
++   entry .Violet   the CSS colour `violet`: `Srgb(0.933, 0.51, 0.933)`
++   entry .Wheat   the CSS colour `wheat`: `Srgb(0.961, 0.871, 0.702)`
++   entry .WhiteSmoke   the CSS colour `whitesmoke`: `Srgb(0.961, 0.961, 0.961)`
++   entry .White   the CSS colour `white`: `Srgb(1, 1, 1)`
++   entry .YellowGreen   the CSS colour `yellowgreen`: `Srgb(0.604, 0.804, 0.196)`
++   entry .Yellow   the CSS colour `yellow`: `Srgb(1, 1, 0)`
+
+@ 0 1 0 06735d549f1687d507df4057c0301ef6
++ entry .rgb   the `rgb"…"` interpolator: a hexadecimal colour as a `Chroma`, checked as the code compiles
+
+@ 0 1 0 1ffd480931b3d40f104f91e5f1ec0b27
++     red, green and blue channels of a `Chroma`, the whole-number 24-bit colour which
+
+@ 0 1 0 08c2e37897e99e39087cc6a4b38b5181
++     The way back is the `Color.chromatic` given, which truncates each channel, so a colour
+
+@ 0 1 0 1f6beef6dafc12100cbc6e79fb9cae18
++ entry .Rgb   the pixel layout of 24-bit colour: eight bits each of red, green and blue
+
+@ 0 1 0 052b7853afbecaf71d317b1eeaeb4ad2
++ entry .Rgba   the pixel layout of 32-bit colour with alpha: eight bits each of red, green, blue and alpha
+
+@ 0 1 0 11a9a226463894360e5137f9da2e8365
++     `Double`-based colour model. `Pixel[Cmyk8](color)` separates the colour into inks as
+
+@ 0 1 0 18d9f1e01ca5f875044195196ff80edf
++ entry .Pixel   one colour packed into an integer in a channel layout: `Pixel[Rgb]`, `Pixel[Rgba]`, `Pixel[Cmyk8]`, …
+
+@ 0 1 0 04745a3fc8f3d05606432adfaff1085f
++     and key, or a single grey channel by Rec. 601 luma. Each proportion is scaled to the
+
+@ 0 1 0 06bb2e163da7730407869c1839bb681d
++     model of its layout (an `Srgb` for RGB and grey layouts, a `Cmyk` for CMYK ones), `srgb`
+
+@ 0 1 0 115e565c139ee0d00c2fb3a1934d911e
++   entry .Pixel   a colour packed into a `Long` in a channel layout; see `iridescence.Pixel`
+
+@ 0 1 0 15a35f0e0b2dd0b11f6df473ea5dac09
++         Converts the colour to `Srgb` and packs it into an RGB layout (any alpha channel set
+
+@ 0 1 0 13b2a1cb93267fe011537c0ef6fa0a32
++         the inks the rest), or a single grey channel (Rec. 601 luma, `0.299·red +
+
+@ 0 1 0 1fe5ba9f90f32ee108732f6b1c3558f7
++   entry .channel   `pixel.channel["label"]`: the raw value of a labelled channel, for a concrete layout
+
+@ 0 1 0 04cea3e520356b8e0d2749b122d0d7c9
++   entry .grey   the grey channel's raw value, in a layout with one
+
+@ 0 1 0 0d656de1747ea7ac0a34a0eadca2233f
++   entry .color   the pixel in its layout's natural model: `Srgb` for RGB and grey, `Cmyk` for CMYK
+
+@ 0 1 0 049661ac1137475c07d22971eeca94e2
++       A CMYK pixel is converted through `Cmyk`; a grey one has equal channels.
+
+@ 0 1 0 07beb8630c2afbc903f2b461aa4820fb
++ entry .Rgb12   a colour in twelve bits, four per channel: the `#rgb` of CSS shorthand
+
+@ 0 1 0 06c95456a681c97a1e615fa93558b772
++   entry .Rgb12   a twelve-bit colour in an `Int`; see `iridescence.Rgb12`
+
+@ 0 2 0 195c7ab9dd0003721cbcef0ffdbbe720
++   entry .color   the colour as an `Srgb`, each channel divided by `15`
++   entry .chroma   the colour as a 24-bit `Chroma`, each channel multiplied by `17`
+
+@ 0 1 0 01a9273c31820b75075c9398dedc913b
++ entry .Rgb32   a colour in thirty-two bits: ten of red, twelve of green, ten of blue
+
+@ 0 1 0 01b7b70043f0d8b419ba01d44688bd90
++   entry .Rgb32   a 10/12/10-bit colour in an `Int`; see `iridescence.Rgb32`
+
+@ 0 2 0 08fbb81a3df321381e6606a85ced83be
++   entry .color   the colour as an `Srgb`, each channel divided by its maximum
++   entry .chroma   the colour as a 24-bit `Chroma`, each channel rescaled to `0`–`255` and rounded

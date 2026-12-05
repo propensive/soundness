@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 192d1a8a31f1091f0e193756cb5d7735
++ **Esempio.** `↯/s.103.5.1 the TCP connection failed because the server address could not be resolved by DNS`
+
+@ 0 1 0 1cc8d420d8ab82b41f2c3c578a880ce0
++ **Esempio.** `↯/s.103.5.2 the TCP connection failed because the connection was refused`
+
+@ 0 1 0 16639e404ec0b59f025d7d5236fc3d7f
++ **Esempio.** `↯/s.103.5.3 the TCP connection failed because the SSL/TLS layer could not be established because the remote peer's identity could not be verified`
+
+@ 0 1 0 1b377b2b24c2055e1104f900c047c507
++ **Esempio.** `↯/s.103.5.4 the TCP connection failed because the server did not respond within the time limit`
+
+@ 0 1 0 0ef92ebf41352bc4048b85819fb24ab0
++ **Esempio.** `↯/s.103.5.5 the TCP connection failed because an unrecognized error occurred`

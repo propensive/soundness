@@ -193,7 +193,7 @@ column  Backend
 column  Works by
 column  Reaches remotes
 column  The choice for
-row  `gitBackends.commandlineGit`  running the `git` command  as `git` does  git's own behaviour in full: hooks, filters, credential helpers, submodules
+row  `gitBackends.commandlineGit`  running the `git` command  as `git` does  git's own behavior in full: hooks, filters, credential helpers, submodules
 row  `gitBackends.soundnessGit`  reading and writing git's formats directly  through a transport: `SmartHttp`, `SshCommand`  no dependency on `git`
 ```
 

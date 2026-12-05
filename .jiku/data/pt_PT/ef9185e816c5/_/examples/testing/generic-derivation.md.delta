@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 3 0 0fe014300ee8a9e5155b3dda35c227ca
++ Um teste distribuído sobre um eixo é executado uma vez para cada valor, e cada veredicto é
++ registado sob esse valor. Os valores podem ser listados, mas para uma enumeração não há nada a
++ listar: o seu companion é o eixo, e um caso acrescentado a ela é um caso testado.
+
+@ 0 2 0 091864b2e4396a0b0c58e1c3306b66f9
++ [Distribuir um teste sobre eixos](../../soundness/modules/testing.md#spreading-a-test-over-axes)
++ continua com grelhas de dois eixos.

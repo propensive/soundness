@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0eb129165cf16bff173a745e600bf1c0
++ Quando essa consulta falha ou não devolve nada, este erro é
+
+@ 0 1 0 1c58d06ac43d169c14620f50b2205013
++ Execute a JVM num contexto em que `user.dir` esteja definida, ou use um

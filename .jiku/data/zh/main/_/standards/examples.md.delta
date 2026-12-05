@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 9 0 0bc6de79c6defbd700aa7414f4a8d871
++ - 本身就是 API 或协议的名字：`Newton` 和 `Henry` 这样的单位；harlequin、sibylline、synesthesia 和 bitumen 中的 `Role`；`Bar` 和图表的条形；parasite 的 `Worker`；X.509 的 `Organization`；reactor 的 boss 线程；
++ - 引入和采集的数据：IANA 注册表、CommonMark 规范、第三方 OpenAPI 文档和 schema、W3C 示例、Unicode 数据、*War and Peace*；
++ - 由标准发布、字节固定的测试向量（其变量名则不固定）；
++ - 已发布的迁移说明，它们是对当时所写内容的记录；
++ - 不暗示任何人物或公司的通用中性数据：形状、颜色、水果、“Hello world”、全字母句，以及以地理或时间为主题时的真实城市。

@@ -1,0 +1,45 @@
+jiku 2 language
+
+@ 0 2 0 0034cab3025498c71fd355b2b3ad4492
++ The constraint throughout is that **semantics and behaviour do not change**. Code may be
++ rewritten, moved, split and joined, but every leg must leave observable behaviour identical,
+
+@ 0 1 0 0ab2b7cbf407afdb18a954140b031298
++   of behaviour preservation.
+
+@ 0 1 0 127f143e1cad38451934f416d5dd4afd
++   given (honeycomb.Attributive.scala:67) is behaviourally identical to the generic given at
+
+@ 0 1 0 016f6c95c8cba86e00820073129437f8
++   and dendrology deps. probably.core depends on both, so its behaviour is unchanged, but
+
+@ 0 1 0 02ce87102f03f60605661fcedc619b13
++   The earlier attempt failed because it tried to preserve the capture behaviour `Bcd`'s
+
+@ 0 1 0 0ab54307c8af8d8b02f58a60e5b8bb5a
++   jacinta.schema keeping URL-flavoured lookup through it. The RFC 6901 pointer core (also
+
+@ 0 1 0 03b0cc00285c0be21a4fb5bbcec72214
++   `stratiform.editing` is **partly analysed and not attempted**. A useful finding: `Tel.scala`'s
+
+@ 0 1 0 13e729f07006b2f50889bfe957460af5
++   and mill's build file resolves the inner name first. `Canvas`'s `openable` given travelled
+
+@ 0 1 0 11b4b101b94d11041355b3ca0c1265d3
++   changes one or the other's behaviour on malformed input; a shared decoder either allocates in
+
+@ 0 1 0 0921cc3ec74eb77b06c4bafb84f1c6f5
++   refactor, parameterising the bound — worth doing, but it is a hot loop, so it wants
+
+@ 0 2 0 0d46c7b6406a8cd70696bf34d816302c
++   the parts that matter. Sharing it means parameterising over the escape table, in two hot
++   serialisers, for twelve lines. (Whether ypsiloid's omission is deliberate is worth asking.)
+
+@ 0 1 0 144a3a9beff0af3f1a05edbf893a6cde
++ once, parameterised by the format trait's `Class` (`TypeRepr.typeConstructorOf` instead of a
+
+@ 0 1 0 045819d43d659add0f1d2226a504d260
++ tree compiling and behaviour unchanged — but they are batched into one reviewable change
+
+@ 0 1 0 1612a8a04d0a4c8917da2db49b6e29c9
++   `defaultPalette` (digression.StackTrace.scala:135–163), ~30 lines of pure colour. They

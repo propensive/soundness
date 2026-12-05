@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 6 0 1e2562fe67b772c81d127a1fe56eb1c5
++     Nenhum alfabeto está no escopo por padrão: os givens do pacote `alphabets` precisam ser
++     importados pelo nome, já que `import alphabets.*` não importa givens, e `import alphabets.given`
++     traz de uma vez todos os alfabetos de cada codificação, o que é ambíguo. Um alfabeto *estrito* lê
++     de volta apenas os seus próprios caracteres, enquanto um *flexível* também aceita equivalentes
++     reconhecidos (a outra caixa do hexadecimal, por exemplo), então o rigor de uma decodificação é
++     escolhido pelo import.
+
+@ 0 5 0 05f3800cbe100b1608128bf5e66aadc9
++       O objeto `Hex` também é um extrator para um número hexadecimal escrito como texto
++       (`.unapply`).
++   entry .unapply   casa um texto que é um número hexadecimal, dando o seu valor como um `Int`
++       `case Hex(n)` casa um texto que `Numerals.int(text, 16)` lê — dígitos hexadecimais ASCII
++       maiúsculos ou minúsculos, com um sinal opcional — e vincula o seu valor; qualquer outro
++       texto, ou um número grande demais para um `Int`, não casa.
+
+@ 0 6 0 14683eb9a22e729601979b620f45b84c
++       Um `Serializable in Base64` transforma `Data` em `Text` com `#encode`. Não tem tipo `Self` e é
++       selecionado apenas pelo seu `#Form`. O objeto companheiro tem um given para cada codificação,
++       cada um construído a partir do `Alphabet` dessa codificação no escopo, então uma instância
++       existe exatamente quando um alfabeto foi importado. Os núcleos para Base64, Base32 e
++       hexadecimal são especializados, e todos escrevem bytes ASCII diretamente, então um `Text`
++       serializado é construído sem uma cópia caractere a caractere.

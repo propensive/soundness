@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 119ebd3a1ca7708304b3578d56c799de
++ # Um texto que pode não ser um tipo de média
+
+@ 0 1 0 0a7cbd358a5b01e308fc7d173fbca034
++ Um tipo de média que chega como texto é analisado por inteiro, e a análise pode falhar.

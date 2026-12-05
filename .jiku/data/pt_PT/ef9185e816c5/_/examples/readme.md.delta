@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 1 0 0a7286055afb9dc90404d8f4f670c618
++ ## Os dois aspetos
+
+@ 0 1 0 1dceca42ee3525c51486b14bdcc323f1
++ Um *tópico* é o que o exemplo faz: ler JSON, fazer um pedido HTTP, escrever uma data. Os
+
+@ 0 1 0 0f1ea503d81ae19d0b674002aec8714c
++ erro é nomeado num tipo, que uma capability não pode sair do seu âmbito. Os temas estão
+
+@ 0 1 0 14719decbf025436140715e4b328f848
++ Um exemplo do tema `checked-literals` no tópico `json` é o ficheiro
+
+@ 0 1 0 049680008d3e0d061efcec278aaf550c
++ nenhum dos aspetos ensina sozinho.
+
+@ 0 1 0 18138a1872e792ee12fe680d1dad6221
++ ## Escrever um exemplo
+
+@ 0 1 0 141873b5a24196d81d167ea7170b28f8
++ - O título diz o que o exemplo mostra, nas palavras do tópico, e não nomeia nenhum dos aspetos.
+
+@ 0 1 0 0fe4fdb795389a1705c60ce5d6c874ad
++ - Cada quadro é compilado. Um exemplo que mostra um resultado imprime-o a partir de um bloco
+
+@ 0 2 0 14938a73c5c05e63123a99971c6baf83
++   como `raises..Error`. Cada marca tem uma legenda.
++ - Onde todos os quadros repetiriam os mesmos vários imports, eles vão num bloco simples antes
+
+@ 0 1 0 0e8a83f314991492176a83034ba50450
++ não no exemplo. Esse caso é registado na issue que os acompanha, e o exemplo fica de fora até

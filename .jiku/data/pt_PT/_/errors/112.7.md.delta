@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 09dc99616887a95a11cc05b9e254b971
++ O dispatcher JSON-RPC do Obligatory lança este erro quando um pedido
+
+@ 0 1 0 04e03120a93adae70432b603a460cf95
++ O campo `method` do pedido JSON-RPC recebido não correspondia a

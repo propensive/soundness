@@ -302,7 +302,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
       `Chain[Text]` is joined and parsed whole, but a `Stream[Text] over Credit` is
       transcoded to UTF-8 and fed to the parser's cursor as it is pulled, so a large document
       is never held whole and a `---` marker split across two chunks is still a boundary.
-      Needs a `Tactic[Parse.Error]` and honours the `PositionTracking` in scope.
+      Needs a `Tactic[Parse.Error]` and honors the `PositionTracking` in scope.
   entry .aggregableData   parses a byte stream as one document, with no transcoding
       The `Yaml is Aggregable by Data` behind `data.read[Yaml]` and reading a file or an
       HTTP body: the parser is UTF-8-byte-based, so bytes are read as delivered, and a
@@ -310,7 +310,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
   entry .aggregableAll   reads a `---`-separated stream as a `List[Yaml]`, one per document
       `text.read[List[Yaml]]`: every document of a YAML stream, in order. Directives (`%YAML`,
       `%TAG`) apply only to the document which follows them, as the specification says, and
-      an empty text gives an empty list. Honours `PositionTracking` as `.aggregable` does.
+      an empty text gives an empty list. Honors `PositionTracking` as `.aggregable` does.
 
       ```scala
       import soundness.*
@@ -750,7 +750,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
         Yaml]` and `in[Text over Yaml]` — with or without `import codecs.direct`, which would
         otherwise derive them afresh at each use, and ahead of it, since a companion instance
         outranks the import. A `Self`-typed typeclass cannot appear in a `derives` clause
-        itself, which is why this parameterised carrier exists; `.declared` in `Parsable`
+        itself, which is why this parameterized carrier exists; `.declared` in `Parsable`
         and `Printable` unpack it.
 
         ```scala
@@ -774,7 +774,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
         from the bridges `fromField` and `fromDecodable`. A `Parsable` is a `Yaml.Field`, so
         a record's parser also serves as a field parser inside another record. A direct
         parser gives the same results and the same focused errors as the tree path, and
-        honours `@name`, defaults and the `optionalityOptions` policies.
+        honors `@name`, defaults and the `optionalityOptions` policies.
         The `generated` given is inherited from the priority layer `Parsable2`, and
         documented there.
     refer ypsiloid.Yaml.Field
@@ -1414,7 +1414,7 @@ entry .internal   the macro implementations behind `y"…"` and `yp"…"`
   detail
       Not for direct use: the object exists so that the macros have a stable home. `y"…"`
       joins the literal's parts with a sentinel marker, parses the result with the real
-      parser, and recognises the sentinel in the tree as a hole; a parse error's offset is
+      parser, and recognizes the sentinel in the tree as a hole; a parse error's offset is
       mapped back through the parts to the source span of the template.
   entry .interpolator   the macro behind `y"…"` as an expression
   entry .extractor   the macro behind `y"…"` as a pattern

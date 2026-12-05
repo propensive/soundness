@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 21 0 1a313c4e5c59df9e143eecf3ee0f3c92
++         `Deferential` 是父优先，即 JVM 的标准顺序：加载器在查找自己的条目之前，先就每个名称询问其父加载器，这正是普通 `URLClassLoader` 的做法，因此父加载器能加载的类会与被加载的代码共享。
++         `Preferential` 是子优先：加载器先查找自己的条目，只有找不到某个名称时才交给父加载器，因此类路径中的共享库版本会遮蔽父加载器中的版本。
++         `Preferential` 加载器仍遵守 `ClassLoader` 契约：在定义类之前，它在按名称的加载锁下查询 `findLoadedClass`，因此对同一名称的第二次请求，或两个线程对它的竞争，都不会两次到达 `defineClass`。
++   entry #java   底层的 `java.lang.ClassLoader`
++       原始的 Java 类加载器，用于接收它的 Java API。
++       当两个 `Classloader` 的 `java` 实例相同时，它们就是同一个加载器。
++   entry #Plane   此类加载器在其上查找路径的平面：`Classpath`
++   entry #parent   父类加载器；对于引导加载器则为 `Unset`
++       除引导加载器外，每个 JVM 类加载器都有一个它所委托的父加载器；此方法沿链向上走一步，并将结果包装为 `Classloader`。
++   entry #use   以此加载器作为线程的上下文类加载器运行一个代码块
++       将此类加载器设为当前线程的上下文类加载器，求值代码块，并在 `finally` 中恢复先前的加载器，因此类加载器的更改恰好限定在需要它的代码范围内——加载插件，或调用读取上下文加载器的 Java 库——而不会一直留在线程上。
+
+@ 0 9 0 0e833990cbbaf75c165aecb265102690
++   entry #on   按二进制名称加载并初始化一个类，如果此加载器拥有它
++       `Class.forName(name, true, java)`：类会被初始化，当加载器找不到它时结果为 `Unset`，而不是抛出 `ClassNotFoundException`。
++       名称是 JVM 二进制名称，嵌套类与其外部类之间用 `$` 分隔。
++   entry #resource   资源的字节；如果此加载器没有该资源则为 `Unset`
++       读取 `getResourceAsStream(path)` 的全部内容并关闭流。
++       路径是相对路径，没有开头的 `/`，与 Java API 的要求一致。
++       该方法不接收任何能力，因此其结果不保留任何东西，读取可以放在 `safely` 代码块中；`#apply` 是同样的读取，但会记录结果。
+
+@ 2 6 0 06562909828a88011fdb394bae673eb9
++       同名的第二个扩展作用于从任意 `Path on Classpath` 到 `Data` 的 `Map`，它在保存在内存中的类和资源之上构建类加载器。
++       类 `verona.Juliet` 由位于 `Classpath / "verona" / "Juliet.class"` 的字节定义，每个条目都是位于其自身路径的资源，可用 `Classloader#resource` 读取，或通过 `getResource` 给出的 URL 读取。
++       委托方式的选择与上面相同，父加载器是必需的。
+
+% 9 1 0 1009b36cdd3601d01d52f88213484bc0
+
+% 10 1 0 0b0d93846240ed2902930734f806bd64
+
+% 12 1 0 0f9ec00c5d2a8c9f1816ed1f219d380e
+
+% 13 1 0 0f244cb6a22a6b020caffc92597a0a12
+
+% 14 1 0 1bbd976f0f1c88af1167a8305e169f06

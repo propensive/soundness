@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0c4dd7657effe8fe11f7a6b00d89768e
++ Um descompressor lê bytes que afirmam estar num formato: gzip, zlib, deflate, XZ, LZMA2, Brotli ou
+
+@ 0 1 0 08fe802f0e270d3613111c3baa428a84
++ estão. Caso contrário, os dados foram danificados e precisam de ser obtidos novamente.

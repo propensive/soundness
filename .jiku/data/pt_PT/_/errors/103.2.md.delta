@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 0c0688da05f7a7a519d090fd843f9c85
++ Lançado quando um pedido HTTP não pode ser construído ou enviado.
+
+@ 0 1 0 175b1731e3c72e1c09ebd8ee93ea0dd6
++ Isto cobre falhas no próprio pedido — uma URL que não pode ser expressa, um cabeçalho inválido,
+
+@ 0 1 0 0d47e7c6ddc2d3ac1e96d3ce4fe9c6ca
++ de uma ligação com falha, que é um `ConnectError`.
+
+@ 0 1 0 173fbdeb90e7c13f14062668486760bb
++ O motivo nomeia a parte do pedido responsável pela falha. Um valor de cabeçalho que contém uma quebra de

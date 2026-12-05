@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 1 0 1cb1e404317d8a6004aaa7c22d551cb2
++ The [direct parsers](#skipping-the-tree) honour the policies too, with one limit. They tolerate
+
+@ 0 1 0 02e69caac8db1f661ac362968ee4b81a
++ where the work of serialising happens, and in what they hand out:
+
+@ 0 2 0 092bfb45b7978f310debb3858c52f833
++ row  `Json.emit(json)`  a fibre  an iterator of `Text`
++ row  `Json` as `Streamable` by `Text`  a fibre  a stream of `Text`
+
+@ 0 1 0 01181069e7c81e2a08596dab2d845b35
++ blocks are UTF-8 bytes, encoded straight from the serialiser, which suits writing to a file, a
+
+@ 0 1 0 106c257aea0a2c1d0421d4c8811af262
++ Where the consumer pulls instead, `Json.emit(json)` serialises on a fibre and hands out the text

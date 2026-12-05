@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 1 0 00e85b9a54242a2816a5c09f1e88c0da
++ entry .UnitsNames   cómo se rotulan los componentes de un tipo `Quanta` al mostrarlo, en lugar de con los símbolos de las unidades
+
+@ 0 4 0 16f37026cb55f1f20dc093849446ab6f
++       Cada componente mostrado es su número seguido de su nombre, y los componentes se unen con
++       `#separator`, tras `#prefix`. Los componentes cero se omiten, como en la representación
++       predeterminada, y cada nombre permanece con su propia unidad: `Quanta(5, 0)` como `Height` se
++       muestra como `5'`. Un valor cuyos componentes son todos cero se muestra como un cero de su
++       unidad más pequeña, `0"`.
+
+@ 0 3 0 19e74022b2a2f4d10373b7f097bfa2af
++   entry #prefix   el texto que precede a los componentes mostrados: vacío por defecto
++   entry #separator   el texto entre los componentes mostrados: un espacio por defecto
++   entry #units   los nombres de las unidades de la cascada, empezando por la mayor
+
+@ 0 27 0 1e16b1758e2bb0a112516b9e5eb9c7b5
++     entry .divisible   `/` por un `Double`, redondeando la mitad hacia arriba a la unidad base más cercana
++     entry .negatable   `-` unario sobre un `Quanta`, que niega todos los componentes
++     entry .showQuanta   construye el `Showable` de un tipo `Quanta`: los nombres de un given `UnitsNames`, o los símbolos de las unidades
++         La implementación que hay detrás de `.showable` y `.showableBare`. Sin un `UnitsNames`, cada
++         componente distinto de cero es su número y el símbolo de su unidad, unidos por espacios
++         (`1st 3lb 2oz`); un valor cuyos componentes son todos cero se muestra como un cero de su
++         unidad más pequeña (`0oz`).
++     entry .inspectQuanta   construye el `Inspectable` de un tipo `Quanta`: todos los componentes, ceros incluidos
++         La implementación que hay detrás de `.inspectable` y `.inspectableBare`, que representa
++         `Quanta(0st 3lb 2oz)`, para que un `Long` empaquetado nunca se inspeccione como un
++         número desnudo.
++     entry .inspectable   inspecciona un `Quanta` con un `Form` como `Quanta(0st 3lb 2oz)`
++     entry .inspectableBare   inspecciona un `Quanta[Base]` desnudo como `Quanta(9s)`
++     entry .showable   muestra un `Quanta` con un `Form` mediante sus componentes distintos de cero, como `3lb 2oz`
++     entry .showableBare   muestra un `Quanta[Base]` desnudo mediante su recuento y su unidad, como `9s`
++     entry .distributiveQuanta   construye el `Distributive` de un tipo `Quanta`, por sus componentes
++         La implementación que hay detrás de `.distributive2` y `.distributive2Bare`: las partes
++         de un valor son sus componentes como `Long`s, empezando por la unidad mayor, y las
++         partes formateadas se colocan como `2 st, 3 lb, 4 oz`.
++     entry .distributive2   formatea un `Quanta` con un `Form` componente a componente, como `Distributive by Long`
++     entry .distributive2Bare   formatea un `Quanta[Base]` desnudo como su único componente, como `Distributive by Long`
++     entry .distributive   crea un `Distributive by Long` a partir de una función de partes y una función de colocación
++   entry .long   el valor como un único `Long`: todo él contado en su unidad más pequeña
++       Una extensión de todo `Quanta`. Un `TimeSeconds` de `Quanta(1, 30, 0)` es `5400`.
++   entry .apply   el componente de un `Quanta` en una de sus unidades, como `value[Minutes]`
++       Una extensión de todo `Quanta`, que recibe el constructor de tipo de la unidad (`Feet`, no
++       `Feet[1]`). Una unidad que no está en la cascada es un error de compilación, _the Quanta
++       does not include this unit_ (557).

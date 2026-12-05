@@ -1,0 +1,87 @@
+jiku 2 language
+
+@ 0 2 0 0ee29b62a973706b0df5b6bfc2d0920a
++ # quer fazer. Cada um é um tutorial em doc/soundness/modules, conhecido pelo nome do seu ficheiro,
++ # então um exemplo do tópico `json` é um ficheiro em doc/examples/json. doc/examples/readme.md
+
+@ 0 1 0 1ddc8dbddaba582212b29cfead72f02a
++   summary  declarar que o código pode falhar, escolher uma estratégia e recuperar-se
+
+@ 0 1 0 03c53a280d5ede4708aff5636f088e26
++   title  Descodificação
+
+@ 0 1 0 117f5132218ee60c08fd7e31fe8edb04
++   summary  uma representação pela qual cada formato pode ser convertido
+
+@ 0 1 0 1097caf5b75a77840ae4c3a9369c3955
++   title  Registos
+
+@ 0 1 0 12cccde8e3f73ea101750f1d3f256498
++   summary  registos tipados a partir de uma especificação
+
+@ 0 1 0 0b69ce4693e1860d1a3aa072a4c25da4
++   summary  linhas, cabeçalhos e formatos, descodificados em case classes
+
+@ 0 1 0 041cd4a0643d51c71035ba05a92923ae
++   title  Tipos de média
+
+@ 0 1 0 1532cb39ca64a08d1be5a24858521831
++   summary  tipos de média, e tipos que conhecem o seu
+
+@ 1 1 0 112c79f18fdfb6960e23a9318d476286
++   group  Sistema de ficheiros, processos e ambiente
+
+@ 0 3 0 04d798329a958f8610890d1226db6911
++   title  Sistema de ficheiros
++   group  Sistema de ficheiros, processos e ambiente
++   summary  ficheiros, diretórios, acesso e observação
+
+@ 1 1 0 17ebedb0b821b6a012de7578d83ada34
++   group  Sistema de ficheiros, processos e ambiente
+
+@ 1 1 0 1fe4060ac2a86b4c023b9b699c048e31
++   group  Sistema de ficheiros, processos e ambiente
+
+@ 1 1 0 169af807b7ab0399193b290614f70d5e
++   group  Sistema de ficheiros, processos e ambiente
+
+@ 1 1 0 06373db37246186a18b392e20625b83a
++   group  Sistema de ficheiros, processos e ambiente
+
+@ 1 1 0 124ec0ba17f9e816034c2343c680f514
++   group  Sistema de ficheiros, processos e ambiente
+
+@ 1 1 0 1aadaef978f0111f137134f0e2145bfc
++   group  Sistema de ficheiros, processos e ambiente
+
+@ 1 1 0 184eb2900977015000bde3333f49462e
++   group  Sistema de ficheiros, processos e ambiente
+
+@ 1 1 0 164a2c5c3a91a32206f75405f048a1c5
++   group  Sistema de ficheiros, processos e ambiente
+
+@ 0 2 0 13a54a83782c1e1e032dbbab97865699
++   title  Contentores
++   group  Sistema de ficheiros, processos e ambiente
+
+@ 1 1 0 194a2a51af99eb641c5ee9c757078e13
++   group  Sistema de ficheiros, processos e ambiente
+
+@ 1 1 0 0a613219b4835f360487c126198f6310
++   group  Sistema de ficheiros, processos e ambiente
+
+@ 0 2 0 1d0c6b4a8cb38ea9058e4c6bbb0da5b1
++   title  Bases de dados
++   group  Sistema de ficheiros, processos e ambiente
+
+@ 0 1 0 1c6f7d56bcfddf6012534f197bb3664b
++   summary  pedidos, cabeçalhos, corpos e sessões
+
+@ 0 1 0 1604d836d882a24e026dccded97da6d6
++   summary  login sem palavra-passe com passkeys e chaves de segurança
+
+@ 0 1 0 13ef3e4a54c99c5f04b42821100029e9
++   summary  configurar e executar compiladores, e produzir artefactos
+
+@ 0 1 0 1fdf89017fd89f5b15e48ab4d5bfb28b
++   summary  suites, testes, contrastes e benchmarks

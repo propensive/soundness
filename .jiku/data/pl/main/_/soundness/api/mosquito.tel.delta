@@ -1,0 +1,104 @@
+jiku 2 language
+
+@ 0 12 0 10414adda7f6030c1052878bb4b577d8
++       Arytmetyka działa przez instancje klas typów, każda `inline` i kluczowana rozmiarem, więc
++       niezgodność się nie kompiluje: `+` i `-` między dwoma wektorami jednego rozmiaru
++       (`.addable`, `.subtractable`), jednoargumentowy `-` (`.negatable`), `*` i `/` przez
++       skalar (`.scalarMultiplicable`, `.scalarDivisible`) lub element po elemencie przez inny
++       wektor tego samego rozmiaru (`.vectorMultiplicable`, `.vectorDivisible`). Iloczyn
++       skalarny dwóch wektorów to `dot`, a nie `*`; skalar stoi po prawej (`v*2`, a nie `2*v`);
++       o wyniku decydują elementy, więc dodanie wektora stóp do wektora metrów daje metry, a
++       iloczyn element po elemencie dwóch wektorów metrów to wektor metrów kwadratowych.
++       Operacje, które nie są instancjami – `element`, `apply`, `list`, `iarray`, `size`,
++       `norm`, `map`, `unitary`, `dot` i `cross` – są metodami rozszerzającymi zadeklarowanymi w
++       `mosquito.internal`, dostępnymi przez `import soundness.*`, i każda ma tam swoją stronę.
+
+@ 0 19 0 051f4a986e9269f30432c9e429db3606
++   entry .apply   `Affine[Double](a, b, c, d, e, f)`: przekształcenie z jego sześciu pozycji
++       Wymaga `Zeroic` i `Unital` elementu dla stałego dolnego wiersza oraz `ClassTag`. Nie jest
++       inline, w odróżnieniu od konstruktorów `Matrix`, aby jego wynik był widziany jako
++       `Affine` w miejscu wywołania.
++   entry .identity   `Affine.identity[Double]`: przekształcenie tożsamościowe
++   entry .a   pierwsza pozycja: skala x
++   entry .b   druga pozycja: pochylenie y
++   entry .c   trzecia pozycja: pochylenie x
++   entry .d   czwarta pozycja: skala y
++   entry .e   piąta pozycja: przesunięcie x
++   entry .f   szósta pozycja: przesunięcie y
++   entry .transform   `affine.transform(x, y)`: punkt `(a·x + c·y + e, b·x + d·y + f)`
++       Inline, wymaga `Multiplicable` i `Addable` elementu w jego własnym typie;
++       `Affine[Double]` przekształca punkt w sześciu instrukcjach `dmul` i czterech `dadd`.
++       Importowane z nazwy: `import mosquito.Affine.transform`.
++   entry .andThen   `first.andThen(next)`: przekształcenie stosujące `first`, a potem `next`
++       Iloczyn dla wektorów kolumnowych `next*first`, który jest iloczynem `first*next` dla
++       wektorów wierszowych w PDF, wyspecjalizowany do sześciu zmiennych pozycji. Wymaga
++       `Multiplicable`, `Addable`, `Zeroic`, `Unital` elementu oraz `ClassTag`. Importowane z
++       nazwy: `import mosquito.Affine.andThen`.
+
+@ 0 65 0 1b809a1fa94c090107ca8fa22b1778b5
++     entry .addable   `v + w` między dwoma wektorami jednego rozmiaru: elementy dodane parami
++         Instancja inline, która wymaga `value is Addable by value2 to result` dla dwóch typów
++         elementów oraz `ClassTag[result]`; wynikiem jest `Vector[result, size]`. Dodawanie
++         elementów jest rozwiązywane w miejscu rozwinięcia, więc dwa `Vector[Double, n]` dodają
++         się w pętli instrukcji `dadd`, a dwa wektory wielkości dodają się przez sumę
++         sprawdzaną pod względem jednostek z quantitative:
++         `Vector(1.0*Foot, 1.0*Foot) + Vector(3.0*Metre, 4.0*Metre)` jest w metrach. Różne
++         rozmiary się nie kompilują.
++     entry .subtractable   `v - w` między dwoma wektorami jednego rozmiaru: elementy odjęte parami
++         Jak `.addable`, wymaga `value is Subtractable by value2 to result`.
++     entry .negatable   `-v`: każdy element zanegowany
++         Wymaga `value is Negatable to result`; `-Vector(1, -2, 3)` to `Vector(-1, 2, -3)`.
++     entry .scalarMultiplicable   `v*scalar`: każdy element pomnożony przez skalar
++         Wymaga `value is Multiplicable by scalar to result`: `Vector(1, 2, 3)*2` to
++         `Vector(2, 4, 6)`, a `Vector(1.0*Metre, 2.0*Metre)*2.0` to wektor metrów. Skalar stoi
++         tylko po prawej; `2*v` nie jest zdefiniowane. Operand `Vector` trafia zamiast tego do
++         `.vectorMultiplicable`, ponieważ żaden element nie mnoży się przez wektor.
++     entry .scalarDivisible   `v/scalar`: każdy element podzielony przez skalar
++         Wymaga `value is Divisible by scalar to result`: `Vector(2.0, 4.0)/2.0` to
++         `Vector(1.0, 2.0)`, a `Vector(7, 8, 9)/2` to `Vector(3, 4, 4)`, dzielenie całkowite,
++         tak jak dzielą się elementy.
++     entry .vectorMultiplicable   `v*w` między dwoma wektorami jednego rozmiaru: elementy pomnożone parami
++         Iloczyn Hadamarda, wymaga `value is Multiplicable by value2 to result`:
++         `Vector(1, 2, 3)*Vector(4, 5, 6)` to `Vector(4, 10, 18)`, a dwa wektory metrów mnożą
++         się do wektora metrów kwadratowych. Iloczyn skalarny to `dot`. Różne rozmiary się nie
++         kompilują.
++     entry .vectorDivisible   `v/w` między dwoma wektorami jednego rozmiaru: elementy podzielone parami
++         `Vector(8, 9)/Vector(2, 3)` to `Vector(4, 3)`.
++     entry .inspectable   przedstawienie diagnostyczne w jednym wierszu: `⟨1 ∣ 2 ∣ 3⟩`
++         Dostępne dla każdego wektora, którego element jest `Inspectable`; separator `∣` to ten
++         sam, którego `Matrix` używa między elementami wiersza.
++     entry .showable   przedstawia wektor jako kolumnę między wysokimi nawiasami
++         `Vector(1, 3, 6).show` to trzy linie, `⎛ 1 ⎞`, `⎜ 3 ⎟`, `⎝ 6 ⎠`, z elementami
++         wyrównanymi do prawej względem najszerszego; wektor dwuskładnikowy nie ma środkowej
++         linii, a jednoskładnikowy to `( 42 )`. Wymaga, aby element był `Showable`, rozmiaru
++         jako `ValueOf` oraz `Text is Measurable` w zasięgu (`import textMetrics.uniformMetric`)
++         do zmierzenia szerokości elementów.
++     entry #data   składowe jako zamrożona `Array[element]^{}` własnej klasy elementu
++   entry .element   `v.element(i)`: jedna składowa, indeksowana od zera
++       Inline, więc odczyt z `Vector[Double, n]` to `daload`; nie jest wymagany dowód granic, a
++       indeks spoza zakresu rzuca wyjątek.
++   entry .apply   `v(i)`: jedna składowa, indeksowana od zera; to samo co `element`
++   entry .list   składowe jako `List[element]`
++   entry .iarray   składowe jako zamrożona `Array[element]^{}`, w której są przechowywane
++   entry .size   liczba składowych jako wartość, z rozmiaru w typie
++   entry .norm   długość euklidesowa: pierwiastek kwadratowy z sumy kwadratów składowych
++       Inline, wymaga `Multiplicable`, `Addable` i `Rootable[2]` elementu z powrotem do
++       elementu: `Vector(3.0, 4.0).norm` to 5.0, a wektor metrów ma normę w metrach.
++   entry .map   `v.map(f)`: wektor tego samego rozmiaru z `f` zastosowaną do każdej składowej
++       Funkcja jest inline, stosowana w ciele pętli, a nie przez `Function1`, więc element
++       prymitywny nie podlega po drodze boxingowi; może zmienić typ elementu
++       (`Vector(1, 2, 3).map(_.toString)`), jeśli jest `ClassTag` dla wyniku.
++       `Vector(1.0*Metre, 2.0*Metre).map(_*Metre)` to wektor metrów kwadratowych.
++   entry .unitary   wektor jednostkowy w tym samym kierunku, `Vector[Double, size]`
++       Każda składowa podzielona przez `norm`: `Vector(3.0, 4.0).unitary` to `Vector(0.6, 0.8)`.
++   entry .dot   `v.dot(w)`: iloczyn skalarny dwóch wektorów jednego rozmiaru
++       Suma iloczynów par, w typie, który daje `Multiplicable` elementu:
++       `Vector(1, 2, 3).dot(Vector(4, 3, 7))` to 31, a `Vector(5*Inch, 2*Inch,
++       Inch).dot(Vector(2*Inch, 3*Inch, 6*Inch))` to 22 cale kwadratowe. Inline, z arytmetyką
++       elementów rozwiązywaną w miejscu wywołania. Różne rozmiary się nie kompilują.
++   entry .cross   `v.cross(w)`: iloczyn wektorowy, w trzech lub siedmiu wymiarach
++       Dwa przeciążenia, dla `Vector[left, 3]` i `Vector[left, 7]` – jedynych wymiarów, w
++       których istnieje iloczyn wektorowy – każde wymagające `Multiplicable`, `Addable` i
++       `Subtractable` elementu: `Vector(1, 2, 3).cross(Vector(4, 3, 7))` to `Vector(5, 5, -5)`,
++       antyprzemienny i ortogonalny do obu operandów. Iloczyn siedmiowymiarowy stosuje trójki
++       indeksów płaszczyzny Fano. Każdy inny rozmiar się nie kompiluje.

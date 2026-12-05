@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 005c602f070dbb9e1761f1d2f4d26b5f
++ # Um descodificador, três formas de falhar
+
+@ 0 1 0 1ba80ebde91cdb5e1ffdf41be56987e5
++ [Escolher uma estratégia](../../soundness/modules/errors.md#choosing-a-strategy) traz o

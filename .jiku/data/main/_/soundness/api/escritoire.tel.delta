@@ -1,0 +1,22 @@
+jiku 2 release
+
+@ 0 1 0 0c9fc1a1190efbce04a5f1549f53115a
++     `Teletype` for color and style, in which case a cell's width is its visible width, not
+
+@ 0 1 0 04bb495143f291e706b1e5b9d4d0ed4f
++       cells (two by default) between neighbors. Equal-width columns — each as wide as the
+
+@ 0 1 0 180c6a0c87fc097612fbf42eba2abce1
++       capitalized (`linesOfCode` becomes `Lines Of Code`), unless a `Table.Relabelling` for the
+
+@ 0 1 0 0c623c822fbbea5b0b5d66d2f960ba2e
++       in scope, and otherwise uncamelled and capitalized. This is what the `derived` given
+
+@ 0 1 0 10680a49e45417ef1fdcead85ae73924
++         in the map takes the mapped title, and any other its uncamelled, capitalized name. A
+
+@ 0 1 0 18063e30789116df15b4a4c69d2bd058
++         target, so a relabeling for a supertype applies to its subtypes.
+
+@ 0 1 0 0d167724cfa51e441b1fb01d06e81726
++       has been dropped. It is a policy, not a behavior the library fixes: a report written

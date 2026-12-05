@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 1 0 08f5f5794b74010f11e0abb67ed26431
++ Lançado quando um valor JSON não satisfaz o schema contra o qual está a ser validado.
+
+@ 0 1 0 09eedbf878565999136c19577edcb909
++ registo são lidos, e informa cada divergência por meio deste erro, pela `Tactic` do código que
+
+@ 0 1 0 18c80895ffb55b970b12d967d574b7e1
++ row  `↯/s.106.3.3`  `IntOutOfRange`  Um valor inteiro fica fora do `minimum`/`maximum` permitido pelo schema. Lançado pelo tipo de fornecedor `"integer!"`; um limite ausente é `Unset`, e não uma sentinela.  `[↯/s.106.3.3] the JSON was not valid according to the schema because the value was not between 1 and 99`  Restrinja o valor ao intervalo permitido pelo schema.
+
+@ 0 5 0 1ba6c7781cfebb210102f180b7a146c4
++ row  `↯/s.106.3.5`  `NumberOutOfRange`  Um número fica fora do `minimum`/`maximum` (ou dos limites exclusivos) que o schema declara. Lançado pelo tipo de fornecedor `"number!"`.  `[↯/s.106.3.5] the JSON was not valid according to the schema because the number was not between -90.0 and 90.0`  Restrinja o valor ao intervalo permitido pelo schema.
++ row  `↯/s.106.3.6`  `LengthOutOfRange`  O comprimento de uma string fica fora do `minLength`/`maxLength` do schema. Lançado pelo tipo de fornecedor `"string!"`.  `[↯/s.106.3.6] the JSON was not valid according to the schema because the string's length was not between 1 and 214`  Encurte ou alongue o valor para que caiba no schema.
++ row  `↯/s.106.3.7`  `NotPermitted`  Uma string não é um dos valores de `enum` do schema (nem o seu `const`). Lançado pelo tipo de fornecedor `"enum"`.  `[↯/s.106.3.7] the JSON was not valid according to the schema because the value Polygon was not one of Point`  Use um dos valores listados, ou estenda o `enum` do schema.
++ row  `↯/s.106.3.8`  `UnexpectedKind`  Um valor é de uma categoria JSON que nenhuma das alternativas da sua união (`anyOf`, `oneOf` ou um `type` que nomeia várias) aceita.  `[↯/s.106.3.8] the JSON was not valid according to the schema because the value was a JSON boolean, which is not one of string, number`  Forneça um valor de uma das categorias que o schema lista.
++ row  `↯/s.106.3.9`  `Unparsable`  O texto de uma string não é válido para o seu `format`: um `json-pointer` ou uma `regex` que não pode ser analisado.  `[↯/s.106.3.9] the JSON was not valid according to the schema because the value a[ is not a valid regex`  Corrija o valor para que ele possa ser analisado no seu formato.

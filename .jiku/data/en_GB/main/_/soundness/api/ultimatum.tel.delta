@@ -1,0 +1,202 @@
+jiku 2 language
+
+@ 0 1 0 140d5c09b42ad9ea1b716c25fca28f09
++       selected by the `Gaugeable` given in scope, the colours by a `GaugePalette` and the
+
+@ 0 1 0 053e5da224528bad028c7b9060af8784
++     placement, glyphs, byte prefixes and colours. A gauge also needs a `Text is Measurable`
+
+@ 0 1 0 08c364989a43b4bc0f4e67636ff2608d
++     the height, like a small terminal, and never bleeds into a neighbour.
+
+@ 0 1 0 1dd5b1ea1b88bf6b0b31c25142cc249f
++         modelling both a reflowing terminal, which re-wraps each line, and a truncating one,
+
+@ 0 1 0 087ef647cd0471a20ffbb3f6bc01527f
++         which emitted colour so nothing bleeds, and parks the cursor at the caret cell —
+
+@ 0 1 0 0fba1b198742c70b09c24fca545ae3e6
++   entry .Bar   how a proportion is drawn: a bar that fills, a travelling marker, a run of pips, or a bare figure
+
+@ 0 2 0 1e2b412618c97ac01b9c225642d2cf2b
++         cover the catalogue: `Filled(glyphs, columns, gradient)` is a bar which fills from the
++         left using a `Bar.Glyphs` set, `Marker(track, marker, columns)` a head travelling along
+
+@ 0 1 0 180a6eca5e219b420574eab0df7fd15d
++           the track as a background colour; any other glyph is drawn in the track colour. A
+
+@ 0 1 0 1c3ef1ef750bc8a30bff4f8908cd373b
++           `leadingEdge` where a partial takes the fill's colour.
+
+@ 0 1 0 1a7eb8f3e8b6d26e18ff0d2a7f6e38dd
++     entry #sweep   the indeterminate rendering: a lit window travelling back and forth along the track
+
+@ 0 1 0 0531b0ecf77204e715e6aeea3fedfb5a
++     entry #status   the status being labelled
+
+@ 0 1 0 1449971f19a6cdcd0d40ef1a7f207329
++         `[2/3]` position, and `Ribbon` is a powerline of coloured segments, which needs a
+
+@ 0 1 0 0e3223f64ad5e9cc1024d1fed4984c8e
++         under `gaugeGlyphs.asciiGlyphs`, and each step's colour comes from
+
+@ 0 1 0 15253d04f6931750141d70ab222989f6
++         can fall as well as rise — so these designs mark the scale and colour the reading by
+
+@ 0 1 0 1ce668855e0358d00c3840500b069b25
++         bottom with a bulb beneath; `Needle` a tick travelling along a marked scale, with
+
+@ 0 1 0 1e675686752987851ce59c763277e88f
++   entry .Gradient   an N-stop colour ramp over sRGB, sampled at a position in `[0, 1]`
+
+@ 0 1 0 1d34678f2856449a17aa208a72c4d5ff
++         holds one colour across the whole lower half before it starts to climb. A one-stop
+
+@ 0 1 0 19053f8d5fcdaf4f0797897c6ea80b2e
++     entry #apply   the colour at a position, clamped to `[0, 1]`
+
+@ 0 1 0 0d82d8a5c1c3d6861f1ab0395c731d33
++         Frames are serialised under a mutex, since the animation task and whichever task
+
+@ 0 1 0 1b71f9b2f8eaa80d1ed85a9e18cd8e8b
++         Each cell is coloured by its height through `GaugePalette#lengthwise`.
+
+@ 0 1 0 0878fefb65ba37fb138bfae558532ff9
++         One vocabulary serves a one-cell status marker, a `Step` in a checklist and a colour
+
+@ 0 1 0 1bf2b75d91871c730cbd0f7dd5cecc43
++         standing in its *glyph* and not only its colour, so it survives a monochrome terminal,
+
+@ 0 1 0 0cedf5aadecfeddc17bee5300599b1f7
++           The colour is `GaugePalette#colorOf` for the standing; a width no marks in the chain
+
+@ 0 2 0 0a377f15d33204c31b975c18aed77f83
++         `countdown(urgent)`: with `urgent` the figure is coloured by `GaugePalette#severity`
++         read backwards over the last minute, so it passes through the warning colour and
+
+@ 0 1 0 099d210120fc2c0c1f85fb15d5e9ce1c
++       (for `Text` or `Teletype`, so colour survives), `clear`, `clearLine`, `invalidate`
+
+@ 0 1 0 1291dbaa83dafab604934624b1433cc6
++   entry #termcap   the `Termcap` the extent reports as a `Stdio`: ANSI, true colour, the rectangle's width
+
+@ 0 1 0 1e7bedac6e5b1eb80ab0cfc3b95ad679
++       Scrolling up from the docked state first materialises the current bottom offset;
+
+@ 0 1 0 08c156e348c9b25e1108ff7785d437dd
++         name from `gaugeGlyphs`, and degrades or promotes the whole catalogue at once, since
+
+@ 0 1 0 16ecf16b19abdba30b0b9a003f6fac8f
++       so a caller overrides any one axis (the colours, the characters, the width metric)
+
+@ 0 1 0 001d09d99fbaffa801596b1ddd7e66c3
++       A design never writes an escape sequence directly: every colour goes through `#tint`
+
+@ 0 1 0 1405ca84989ce00d118cabc4f9ebd827
++   entry #palette   the colours to draw in
+
+@ 0 2 0 10a1e3fc539760a01e7dd3231ec03d1e
++   entry #tint   colours a fragment's foreground from the palette
++       `tint(color)(text)` wraps the `Teletype` in `Fg(color)`. Threading every colour through
+
+@ 0 1 0 0ee05bf8e4016ae80ebefa16f4315139
++   entry #wash   colours a fragment's background
+
+@ 0 1 0 042dd9e01699b1831f3084341df5b7b8
++ entry .GaugePalette   the colours a gauge draws with, named by role rather than by hue
+
+@ 0 1 0 1e161be0571d78411d35942fd2c06488
++       A `GaugePalette` names its colours by the part each plays — `#track`, `#fill`,
+
+@ 0 1 0 02c523983798ff8d10f5ac1f6dad39c1
++       battery or a load meter uses. A palette of your own implements the eight role colours
+
+@ 0 4 0 1d71d9a661a9e6c405b6ae37b304c127
++   entry .adaptive   the no-import palette, chosen from the terminal's colour depth
++       A companion given which needs a `Termcap` in scope: a terminal reporting no colour or
++       eight indexed colours gets `palettes.monochromeGaugePalette`, sixteen colours or the
++       4-level cube `palettes.ansiSixteenGaugePalette`, and the 6-level cube or true colour
+
+@ 0 1 0 0404f3e58032753b0a6df2c5c8880da8
++   entry #Form   the colour form every role is given in: `Srgb`
+
+@ 0 1 0 190e0d500afcb26a091b28843c50d0e0
++       takes this colour.
+
+@ 0 1 0 096897f0315720af115171583e0862e3
++   entry #colorOf   the colour a `Standing` is drawn in
+
+@ 0 1 0 154af1833a890e0f087a2cc3e7c59727
++   entry .fineBar   a heavy rule `━` with a `╸` boundary, over a rule of the same weight in the track colour
+
+@ 0 3 0 03c2459b665e567a1aa8e9c6d7cf1dc3
++   entry .gradientBar   the smooth bar with each cell coloured by its position along the bar
++       The fill colour is taken per cell from `GaugePalette#lengthwise`, so the bar carries a
++       gradient along its length rather than one flat colour.
+
+@ 0 1 0 1112c8cc8bfb5b04096c239e3eaba13d
++   entry .markerBar   a `◆` head travelling along a `─` rail, with nothing filled behind it
+
+@ 0 1 0 012471070bf99e2014abaa8be4edf9b4
++       where it is wide or exotic, what to fall back to, so the catalogue degrades as a whole
+
+@ 0 1 0 1fddd6c4c12fcce30da3abaa2b29cccf
++   entry .pointsSpinner   `∙∙∙` with one `●` travelling along it, three cells, at 125 ms
+
+@ 0 1 0 1626c52b8f5aff4e1e06f3719c24550d
++   entry .shuttleSpinner   `▸▹▹▹▹`, a filled arrowhead travelling along five hollow ones, at 120 ms
+
+@ 0 1 0 141da15e3826502213afdda021db5d73
++       designs mark the scale and colour the reading by where it sits on it, through
+
+@ 0 1 0 103704ed1a7b55bb04d2ca4814ed54fc
++   entry .needleMeter   a tick `┃` travelling along a `─` scale with marked ends
+
+@ 0 1 0 0a21054f183512bc0f8e59297f561c6b
++   entry .asciiMeter   `[####----]`, seven-bit, with the fill coloured by severity
+
+@ 0 1 0 092e5a841ccdc24912f1279a138e1ec2
++       the standing in its *glyph*, not only in its colour, so it survives a monochrome
+
+@ 0 1 0 02718feb639027b81897c36fc1244a7f
++       silently. Each step's marker and colour come from the same `Tui.Standing` vocabulary a
+
+@ 0 1 0 1da1d873c319ac99103540338aca44f3
++   entry .breadcrumbProcession   the step names on one row, joined by `›`, pending steps faded to the track colour
+
+@ 0 1 0 173535db74cc043c00ed56b4cc01c900
++   entry .ribbonProcession   a powerline ribbon of coloured segments, one per step
+
+@ 0 1 0 05d5ab7c6141cdde0a8d9d07c25269f1
++ entry .palettes   ten colour palettes for gauges, each a given to import by name
+
+@ 0 1 0 0589836bc2289ac41dfae0a343d316c0
++       Which colours a gauge draws in is an axis entirely separate from which design it uses,
+
+@ 0 1 0 144c039dd6d8fe6d0a8a467577ed75d1
++       `slateGaugePalette` from the terminal's reported colour depth; naming one asserts that
+
+@ 0 1 0 1f3f34b1baa984dd035183e6f7b94b79
++   entry .monochromeGaugePalette   hue-free: the terminal's two colours and half-tones between them
+
+@ 0 2 0 0bd7c00155c071460ce20c58c140bd86
++       terminal reporting no colour or eight colours.
++   entry .ansiSixteenGaugePalette   only the colours a sixteen-colour terminal actually has
+
+@ 0 1 0 193497802dd9068319d6f40f81b23e97
++       colours.
+
+@ 0 4 0 035be84af993fa4218af68828c6b6584
++   entry .slateGaugePalette   cool greys with one blue accent: the fill is the only saturated colour on screen
++       The eye goes to the progress and nothing else; the adaptive default for a true-colour
++       or 256-colour terminal.
++   entry .signalGaugePalette   maximum separation between the success, warning and danger colours, for CI logs read at a glance
+
+@ 0 1 0 0da70eb3520414cb1c565ef8f3876993
++   entry .compactCountdown   time left as `2m41s`, in the caption colour: the default
+
+@ 0 1 0 0879c013481035a31d4f1d9a559d2446
++       which palette colours it. With no import, `Tui.CaptionLayout`'s companion supplies the
+
+@ 0 1 0 074e579e07592f9c0f9b541efbe1d958
++       catalogue at once, rather than requiring a different design to be chosen for each

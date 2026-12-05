@@ -1,4 +1,0 @@
-orthant 2 language
-
-@ 0 1 0 095cb701d8cd9c641e0be95adcf88d83
-+ row  `↯/s.123.1.35`  `Busy`  El repositorio ya está abierto con `Exclusive` por otro descriptor de este programa, y la apertura no ha pedido esperar.  `↯/s.123.1.35 the Git operation could not be completed because the repository at /srv/globe.git is already open exclusively elsewhere in this program`  Ábrelo cuando el otro descriptor se haya cerrado, o pasa `Git.OpenFlag.Await` para esperarlo.

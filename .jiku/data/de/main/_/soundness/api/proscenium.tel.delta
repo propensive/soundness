@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 18 0 112afb339f0d0d21093e123a7194ba65
++   entry .toExpr   hebt eine endliche `Chain` in einem Makro in ein `Expr` und erzwingt sie ganz
++       Ein konstanter Baum kann nicht lazy sein, daher erzwingt das Heben die ganze Kette; es
++       dient nur einer endlichen Kette, die ein Makro bereits materialisiert hat. Es gibt
++       bewusst kein `FromExpr`.
++   entry .chainIsSpreadable   lässt eine Kette in Varargs einsetzen: `f(chain*)`, wobei sie erzwungen wird
++   entry .size   die Länge, wobei die ganze Kette erzwungen wird: ein Primitiv für das durch `unboundedSize` gesperrte `size`
++       Die primitiven Operationen des Begleitobjekts sind einfache Methoden für die
++       Typklassen-Instanzen darüber; `size`, `last` und `lead` erzwingen die ganze Kette und
++       divergieren auf einer unendlichen, weshalb ihre Erweiterungen gesperrt sind.
++   entry .nil   ob die Kette leer ist, wobei nur der erste Knoten erzwungen wird: ein Primitiv
++   entry .head   das erste Element, partiell: ein Primitiv für das durch `Populated` gesperrte `head`
++   entry .tail   die Kette nach ihrem ersten Element, ohne den Inhalt des Rests zu erzwingen: ein Primitiv
++   entry .last   das letzte Element, wobei die ganze Kette erzwungen wird: ein Primitiv
++   entry .lead   alles vor dem letzten Element, wobei die ganze Kette erzwungen wird: ein Primitiv
++   entry .append   die Kette mit einem lazy angehängten Element: ein Primitiv
++   entry .prepend   die Kette mit einem vorangestellten Element, lazy: ein Primitiv
++   entry .concat   zwei lazy verbundene Ketten: ein Primitiv
++   entry .map   die Kette mit einer lazy auf jedes Element angewandten Funktion: ein Primitiv
++   entry .iterator   ein Stdlib-Iterator über die Kette: ein Primitiv für `Traversable`
+
+@ 0 2 0 1f7c0513e18d2382184276509a25d6b4
++ entry .boundary   `scala.util.boundary`, re-exportiert: ein benannter Block, aus dem man mit `break` herausspringt
++ entry .break   `scala.util.boundary.break`, re-exportiert: verlässt die umschließende `boundary` mit einem Wert

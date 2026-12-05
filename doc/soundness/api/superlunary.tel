@@ -5,7 +5,7 @@ import soundness
 
 info   quoted Scala compiled at runtime and run elsewhere: in a fresh JVM, or an isolated classloader
 detail
-    _Superlunary_ generalises Scala's staging so that quoted code — `'{…}` — runs in a
+    _Superlunary_ generalizes Scala's staging so that quoted code — `'{…}` — runs in a
     different *environment* rather than the next phase of the same program. A `Rig` says how
     compiled code is deployed and invoked; its `dispatch` method takes a quoted block, splices
     in values from the enclosing scope, compiles the block at runtime (once per call site and
@@ -64,7 +64,7 @@ detail
     A value spliced with `${…}` is converted to an `Expr` by `embeddings.automaticEmbedding`,
     which is imported by name: `import soundness.*` does not import givens. A dispatch also
     needs a `System` and a `TemporaryDirectory` in scope, and raises `Compiler.Error` (the
-    staged code did not compile) and `Rig.Error` (it could not be marshalled, staged or
+    staged code did not compile) and `Rig.Error` (it could not be marshaled, staged or
     invoked).
 
     The library has two source sets:
@@ -177,7 +177,7 @@ entry .Rig   an environment quoted code can be compiled for and run in, with `di
   entry .Error   raised when a value cannot cross a rig's boundary, or the staged code cannot be run
     detail
         Error `↯/s.121.1`: _failed to perform a remote operation because `reason`_. This is a failure
-        of the marshalling and deployment around the staged code, not of the code itself; a
+        of the marshaling and deployment around the staged code, not of the code itself; a
         staged block which does not compile raises `Compiler.Error` instead. The reason is one
         of the cases of `Rig.Error.Reason`.
     entry #reason   why the remote operation failed

@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 1 0 069e7b1ce636b7c4045105213dc9e268
++ row  plat-7  degustation atomises TASTy without the compiler  mid  plat-3
+
+@ 0 1 0 0da7504b41531da817583bd42934a04f
++ ## plat-7: degustation atomises TASTy without the compiler
+
+@ 0 1 0 157b091fe5abacfb064b01701b361050
++ degustation — the `tasty/1` atomiser behind LIRA's Scala discipline — is the last module
+
+@ 0 1 0 04a6e801cf591fcd085782c0330ff8c3
++ discipline is *defined* over the compiler's semantic model (`tasty.md` §4), so the atomiser
+
+@ 0 1 0 14d4b7d26d0d27b61015c98af1b01441
++   local symbols addressable for alpha-normalisation, package-qualified references
+
+@ 0 1 0 07026a2be7812fc1130ecfa731f40f23
++ 3. **Leave it on the compiler** and classify the exclusion as inherent: atomisation runs at
+
+@ 0 1 0 18367ed2e6320767160083e062bfe482
++    atomising from a Native or Wasm build tool, which is the reason to want it.
+
+@ 0 1 0 109799263c3f38ab118b7ac8d8d7ad12
++ row  the atomiser re-expressed over the data model  ~1,200  the encoding rules unchanged
+
+@ 0 1 0 00ed2d73c0f6c82f1a80db37f6789d79
++ canonicalisation is a new discipline): §4 extraction over raw TASTy instead of the compiler's
+
+@ 0 1 0 14d061ac1b5c81a40c37ece430d51957
++ verification is differential: run the new atomiser and the compiler-driven one over every
+
+@ 0 1 0 0e5c42939c64cbce16a8891a0ad6d60c
++ "a real module's TASTy atomises" tests are the seed of that corpus — before the compiler-driven
+
+@ 0 2 0 1fbe29f062a785db1e8729cb886ae25e
++ modules the atoms are byte-identical to the compiler-driven atomiser's except where the
++ compiler's output was an artifact of the run (`tasty.md` §16); the compiler-driven atomiser is
+
+@ 0 2 0 038e9706bdbd613a0b21305d0b06c011
++ Native build tool can supply the JDK's classes as a jar), and atomises the Soundness corpus
++ identically to the compiler-driven atomiser it replaces; `tasty.md` describes `tasty/2`.

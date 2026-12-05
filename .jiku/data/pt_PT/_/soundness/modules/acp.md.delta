@@ -1,0 +1,93 @@
+jiku 2 language
+
+@ 0 1 0 0eb4c031afec4e3805b59ea60a168536
++ outros falam-no pela entrada e saída padrão do agente.
+
+@ 0 1 0 11ada1aaabbfb6ed1bb28694e1c352c9
++ Ela inicia um agente, abre uma sessão, envia um prompt e acompanha o trabalho do agente a chegar
+
+@ 0 1 0 135f9f68f502755f1c3e0d4218d6a119
++ responde aos pedidos que o agente lhe faz: permissão para agir, acesso a ficheiros e terminais.
+
+@ 0 3 0 13209b4339f5716001b58373d5f2935e
++ uma notificação `session/update` para cada chunk de progresso, e com pedidos que bloqueiam
++ o seu trabalho até ao cliente responder. Um prompt, portanto, não é uma chamada de função, mas um
++ *turno*: um único pedido de longa duração cuja resposta só chega depois de tudo o que o
+
+@ 0 1 0 1c5fa942a40238810f797449eadf2aa5
++ O turno é modelado diretamente. `prompt` bloqueia até ao agente informar por que o turno
+
+@ 0 2 0 015b64fd64e9acbb0554954aa6d939e8
++ registados antes da ligação. As capacidades que o cliente anuncia são derivadas desses
++ registos, então a declaração nunca pode discordar da implementação. Cada pedido e
+
+@ 0 1 0 0fd127f9cf0c756f0b4a97b8d92fbb9c
++ Uma ligação precisa de algumas [capabilities][capability] próprias: uma forma de executar as
+
+@ 0 1 0 03a0a8496143adde103f2e264984649d
++ ### Ligação
+
+@ 0 2 0 14227197c5f807b80d2f49a0f15d48f7
++ `Acp.connect` inicia o agente, troca `initialize` e empresta uma ligação durante um bloco. O
++ primeiro bloco regista handlers. O segundo contém a ligação ativa, que é alcançada por meio de
+
+@ 0 1 0 199b41f9174f7c6101f14216cd402d68
++ uma fixture num teste, liga-se por meio de `Acp.Endpoint.streams(input, output)` em vez de
+
+@ 0 2 0 1a2937175a8799f21efaa271ac67b361
++ Uma capacidade que não é registada nunca é anunciada. Um cliente que não regista nenhum
++ handler `readFile` não informa suporte a sistema de ficheiros, e um agente conforme não pedirá.
+
+@ 0 1 0 1e06e672b29d1a9206b6e82e2bc11b54
++ Cada handler lê o seu payload por meio de acessores contextuais, e cada um recebe emprestado o
+
+@ 0 1 0 178d7e8cf83a669b15e3f1dfb6e9995f
++ row  `Acp.readFile`  `Acp.path`, `Acp.line`, `Acp.limit`  o `Text` do ficheiro
+
+@ 0 1 0 1788330574738aa1139e5c493205b661
++ ### Sistema de ficheiros e terminais
+
+@ 0 3 0 1e80b928216bb4200f2151768940d28c
++ O agente trabalha com a *sua* visão do mundo, se lhe for oferecida uma. `Acp.readFile` atende aos
++ pedidos do agente para ler um ficheiro, o que pode incluir o estado não guardado de um editor.
++ `Acp.writeFile` atende aos seus pedidos para escrever um. Um handler de leitura vê o `path` e,
+
+@ 0 1 0 1019d1096e8adc7c149f1d5b0b0fc6ee
++ terminal, leem a sua saída, esperam que ele termine, encerram-no e libertam-no, são fornecidas juntas
+
+@ 0 1 0 0c04f04bac81bf1618229abe9b669f8a
++ Uma ligação gere sessões com quatro métodos:
+
+@ 0 1 0 1941a3b9e5ccdf1511363df239a2baf4
++ row  `loadSession`  um id de sessão, um diretório de trabalho e, opcionalmente, `Acp.McpServer`s  retoma a sessão, reproduzindo o seu histórico pelo handler de atualizações
+
+@ 0 1 0 0421aaabe3cb1956169f4b14090887ce
++ Um agente que exige autenticação di-lo com um `Acp.Error` cujo motivo é `AuthRequired`, e
+
+@ 0 1 0 0c6be4a5c64cfdb001a887dfaa9ce60d
++ `prompt` devolve um `Acp.StopReason`:
+
+@ 0 1 0 0a5242831636a61f141b4371c21647fa
++ row  `MaxTurnRequests`  os pedidos do agente para o turno se esgotaram
+
+@ 0 2 0 0478635b1e830e74151d6f50a6a1c976
++ `Cancelled`. Um pedido de permissão que esteja pendente nesse momento, ou que chegue antes do
++ próximo turno, é respondido com `Cancelled` automaticamente, como o protocolo exige. Abrir um novo
+
+@ 0 1 0 1e24548fcba52dd60a395bf5663cb8d4
++ Cada falha que o agente informa, e cada falha na troca, é um `Acp.Error`, cujo motivo é um
+
+@ 0 1 0 1a8237c30f066cb907505c49a62c07b3
++ row  `InvalidRequest`  -32600  uma mensagem não era um pedido JSON-RPC válido
+
+@ 0 1 0 147640b7cc26d05802784867f61caa51
++ Uma falha lançada dentro de um handler é convertida numa resposta de erro que carrega o código
+
+@ 0 1 0 04a4f252e779c5051dcae8cf2e288987
++ `connect` recebe um `Acp.Observer` opcional, que vê cada mensagem nas duas direções enquanto ela
+
+@ 0 1 0 147f5122aaf90324083c09e1de8cbc1a
++ `ResourceLink` e `EmbeddedResource`. Os tipos são partilhados com o [MCP](mcp.md), então o
+
+@ 0 1 0 1487453c08f865281b2effb3a9ae9c9c
++ - [Sistema de ficheiros](filesystem.md) descreve as operações de ficheiro que os handlers usam.

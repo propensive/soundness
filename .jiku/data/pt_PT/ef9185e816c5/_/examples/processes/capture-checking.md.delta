@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 0efc31b1b4506d4f1d031e559e0b7f09
++ # Só se digita num terminal enquanto o seu programa está em execução
+
+@ 0 3 0 055b5e37915414311c55e0ee3754afbe
++ Um comando executado num pseudoterminal é uma sessão: o terminal é alocado para um bloco, e
++ libertado quando o bloco termina. Uma função que lesse do terminal depois disso dependeria de algo
++ que já foi libertado, e o compilador diz isso. O texto que o programa imprimiu é um valor.
+
+@ 0 1 0 185707106e96551f0cf1a1fbd5849a9a
++ [Num terminal](../../soundness/modules/processes.md#on-a-terminal) descreve os pseudoterminais.

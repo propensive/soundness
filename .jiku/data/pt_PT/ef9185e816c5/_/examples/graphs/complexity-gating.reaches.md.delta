@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0043fc072b45b1ec19493010879d1b4b
++ Perguntar se um nó depende de outro, por mais indiretamente que seja, é uma busca num `Dag`, e
++ um único bit num grafo congelado, que guarda uma matriz de alcançabilidade. `reaches` só é

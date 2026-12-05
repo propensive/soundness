@@ -1,6 +1,6 @@
 # Soundness Benchmarking Standards
 
-This document defines how benchmarks are written and organised in the Soundness
+This document defines how benchmarks are written and organized in the Soundness
 libraries. Benchmarks build on [Probably](https://github.com/propensive/probably/)
 and, for staged compiletime work, on [Sedentary](https://github.com/propensive/sedentary/).
 It complements `testing.md`. Examples are drawn from `lib/*/src/bench/*.scala`.

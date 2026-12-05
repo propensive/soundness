@@ -1,0 +1,91 @@
+jiku 2 language
+
+@ 0 6 0 1274b1d1c8efd7140ac846930710dad7
++         To, co zwraca `Connection#prompt`, gdy agent zakończy wszystko, co robił w turze.
++         `EndTurn` oznacza, że agent skończył; `MaxTokens` i `MaxTurnRequests` – że wyczerpał
++         budżet tokenów lub żądań do modelu; `Refusal` – że odmówił kontynuowania; a
++         `Cancelled` – że klient anulował turę za pomocą `Connection#cancel`, na co agent jest
++         zobowiązany odpowiedzieć właśnie w ten sposób. W postaci przesyłanej przypadki to
++         `end_turn`, `max_tokens`, `max_turn_requests`, `refusal` i `cancelled`.
+
+@ 0 9 0 169e296c4c4cf30109215c8b2b42df4a
++         Wynik handlera pozwoleń. `Selected` wskazuje jedną z oferowanych opcji; `Cancelled`
++         odmawia wyboru. `Cancelled` jest też odpowiedzią, której protokół wymaga na każdą
++         prośbę o pozwolenie oczekującą w chwili anulowania jej tury, i połączenie samo ją
++         dostarcza: żądanie, które nadejdzie po `Connection#cancel`, otrzymuje odpowiedź
++         `Cancelled` bez wywoływania handlera, a żądanie, które jest już w handlerze, gdy
++         nadchodzi anulowanie, otrzymuje odpowiedź `Cancelled`, gdy handler zwróci wynik, a jego
++         wybór zostaje odrzucony. W postaci przesyłanej wynik jest rozróżniany składową
++         `outcome`.
++     entry .encodable   koduje wynik z dyskryminatorem `outcome`
++     entry .decodable   dekoduje według składowej `outcome`, zgłaszając `Json.Error` dla nieznanego wyniku
+
+@ 0 4 0 0b3d9a81e52d9f55155c943d7a714083
++   entry .Cancelled   odpowiedź na prośbę o pozwolenie, która niczego nie wybiera, wymagana dla anulowanej tury
++       `RequestPermissionOutcome`. Handler zwraca ją, aby odmówić, i jest ona odpowiedzią na
++       żądanie, dla którego nie zarejestrowano żadnego handlera. Różni się od
++       `StopReason.Cancelled`, którym kończy się anulowana tura.
+
+@ 0 8 0 0bf14783c12a33610537f67755fee19e
++   entry .permission   rejestruje handler dla `session/request_permission`
++       `PermissionHandler`, który otrzymuje w pożyczkę `Acp.sessionId`, `Acp.toolCall` i
++       `Acp.options` i zwraca `Acp.Selected(optionId)` lub `Acp.Cancelled`. Bez
++       zarejestrowanego handlera każde żądanie otrzymuje odpowiedź `Cancelled`. Żądanie w
++       anulowanej turze otrzymuje odpowiedź `Cancelled` niezależnie od tego, co powie handler.
++   entry .readFile   rejestruje handler dla `fs/read_text_file` i ogłasza tę możliwość
++       `ReadFileHandler`, który otrzymuje w pożyczkę `Acp.path`, `Acp.line` i `Acp.limit` i
++       zwraca tekst. Jego rejestracja ustawia `FsCapabilities#readTextFile`.
+
+@ 0 7 0 02d75603007c7e620cf7b3ca37faa8e6
++         Komunikaty od agenta są kierowane według rodzaju. Odpowiedzi są korelowane z
++         oczekującymi na nie żądaniami, więc kilka żądań może być jednocześnie w toku i
++         otrzymywać odpowiedzi w dowolnej kolejności. Powiadomienia `session/update` są
++         rozsyłane na zadaniu czytającym, po kolei. Żądania – pozwolenia, operacje na plikach,
++         terminale – są każde rozsyłane na uruchomionym zadaniu, więc handler pozwoleń czekający
++         na użytkownika nie wstrzymuje ani aktualizacji, ani odpowiedzi. Żądanie metody, której
++         ta biblioteka nie modeluje, otrzymuje odpowiedź `Method not found`, a niemodelowane
++         powiadomienie jest ignorowane.
+
+@ 0 40 0 157c9ff27f14fa8b1039e0829ce64e60
++     entry #Origin   drugi koniec połączenia: `Acp.Agent`
++     entry #lifecycle   wygenerowany klient dla `Acp.Agent.Lifecycle`: `initialize` i `authenticate`
++         Wywoływanie go bezpośrednio pomija konwersję błędów i sprawdzenie wersji, które
++         wykonują własne metody połączenia.
++     entry #sessions   wygenerowany klient dla `Acp.Agent.Session`: metody `session/*`
++         Tak jak w przypadku `#lifecycle` należy preferować własne metody połączenia.
++     entry #send   wysyła komunikat dokładnie w podanej postaci, nie nadając identyfikatora i nie czekając na odpowiedź
++         Surowa spoina dla metody rozszerzającej lub powiadomienia, których ta biblioteka nie
++         modeluje. Odpowiedź na żądanie wysłane w ten sposób nie jest nigdzie kierowana, więc
++         służy to powiadomieniom.
++     entry #initialize   uzgodnienie: wysyła wersję protokołu i możliwości klienta
++         `Acp.connect` wywołuje ją przed pożyczeniem połączenia, więc klient tego nie robi.
++         Zgłasza `Acp.Error` z przyczyną `Incompatible`, jeśli agent odpowie wersją protokołu
++         inną niż `Acp.version`, i zapisuje odpowiedź agenta na potrzeby `#agentCapabilities`
++         i `#authMethods`.
++     entry #authenticate   uwierzytelnia jedną z metod oferowanych przez agenta, według jej identyfikatora
++         Dla agenta, który odpowiedział na żądanie przez `Acp.Error.Reason.AuthRequired`:
++         identyfikator to `AuthMethod#id` z `#authMethods`.
++     entry #newSession   otwiera sesję w katalogu roboczym, z opcjonalnymi serwerami MCP
++         `newSession(cwd, mcpServers)` zwraca `NewSessionResult`, którego `sessionId` przyjmuje
++         każde późniejsze wywołanie dotyczące sesji. `cwd` powinien być ścieżką bezwzględną:
++         agent pracuje względem niego.
++     entry #loadSession   wznawia sesję według jej identyfikatora, odtwarzając jej historię przez handler aktualizacji
++         Agent odtwarza całą rozmowę jako powiadomienia `session/update` – kierowane do
++         handlera zarejestrowanego przez `Acp.updated`, łącznie z `UserMessageChunk` – zanim
++         ta metoda zwróci. Obsługuje to tylko agent, którego `AgentCapabilities#loadSession`
++         ma wartość `true`.
++     entry #prompt   jedna tura promptu: blokuje, dopóki agent nie zgłosi, dlaczego tura się zakończyła
++         `prompt(sessionId, content)` przyjmuje `List[ContentBlock]`, a `prompt(sessionId,
++         text)` pojedynczy `TextContent`. Zwraca `StopReason`, gdy agent zakończy wszystko, co
++         robił w turze, podczas gdy aktualizacje tury spływają współbieżnie do handlera
++         aktualizacji. Otwarcie tury kasuje anulowanie sesji, więc klient może ponownie wysłać
++         prompt po anulowaniu.
++     entry #cancel   anuluje bieżącą turę sesji
++         Powiadomienie, a nie żądanie: wynikiem tury jest będący w toku `#prompt`, który agent
++         musi zakończyć z `StopReason.Cancelled`. Prośby o pozwolenie oczekujące w chwili
++         wywołania oraz wszystkie, które nadejdą przed otwarciem następnej tury, otrzymują
++         odpowiedź `Cancelled`, zgodnie z wymaganiem protokołu.
++     entry #setMode   przełącza sesję na jeden z jej trybów, według identyfikatora
++         Identyfikatory to wartości `SessionMode#id` w `NewSessionResult#modes`.
++     entry #agentCapabilities   co agent zgłosił podczas inicjalizacji, że potrafi
++     entry #authMethods   sposoby uwierzytelnienia oferowane przez agenta podczas inicjalizacji

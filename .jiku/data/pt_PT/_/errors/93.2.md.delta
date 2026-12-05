@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 1d73ac0dea2d7dad00b8917ec3b91bad
++ Lançado quando um arquivo `ar` (o formato contentor dos pacotes `*.deb` e das bibliotecas
+
+@ 0 2 0 1510d08ff3cd85531c18af1649734284
++ O formato não carrega checksum nem marcador de fim de ficheiro, então o terminador de cabeçalho de
++ dois bytes e o tamanho de membro registado são as únicas verificações estruturais disponíveis.
+
+@ 0 1 0 10a00f175d61e9ce0da9bae7388d00a2
++ que não é resolvida significa um arquivo GNU cuja tabela de nomes `//` está a faltar ou precede os

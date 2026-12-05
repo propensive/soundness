@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 6 0 0aaa5261434db0f9012492040d71c8de
++ column  コード
++ column  理由
++ column  意味
++ column  メッセージ
++ column  解決方法
++ row  `↯/s.128.1.1`  `Malformed`  要素はテキストを持っていたが、それは期待された型の値を表していなかった。  `↯/s.128.1.1 the XML could not be read because the text abc is not a valid Int`  内容を修正するか、それを受け入れる型でフィールドを読む。
+
+% 0 1 0 09b0a986568a7aa902266995b18767ba
+
+@ 0 1 0 153fb584f821941d12de62a5d958de13
++ row  `↯/s.128.1.6`  `UnknownVariant`  判別のための属性が、読み取り中の直和型のどのバリアントも名指さなかった。  `↯/s.128.1.6 the XML could not be read because circle does not name a variant of Shape`  直和型のバリアント名のいずれかを使うか、バリアントのラベルを付け直す。

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 03327d91e199b4c10b6c13e101d670ff
++ Rien dans cette ligne n'est traité comme un cas particulier en fonction de ses voisins. La
++ décompression ne sait pas qu'elle lit depuis un fichier ; le décodeur ne sait pas que son entrée
++ était compressée. Comme chaque étape est une valeur, la chaîne peut être assemblée à l'exécution,
++ conservée dans une variable, ou construite par une fonction qui décide de quelles étapes une tâche
++ donnée a besoin.

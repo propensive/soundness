@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 4 0 0bd68cccd3db70ec076ff701f9950f8a
++ fume は probably フレームワークの上のフロントエンドとランナーであり、ライブラリは probably のままである。
++ TEL（ツールチェーン全体が標準とする設定言語）は仕様化され実装されており、stratiform がその参照実装である。
++ トラック全体のブートストラップのテストは、Soundness が fury でビルドでき、Mill のビルドと証明上等しいことである。

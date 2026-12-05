@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 1 0 09247f8bbf89d3d6009fa14986d18504
++ ### Identificação do utilizador
+
+@ 0 1 0 12be2ba8088b79ee1440e0d6614f9038
++ O OAuth 2 diz o que um cliente pode fazer, mas não quem é o utilizador. O
+
+@ 0 2 0 17956cdb23ca9d911446cc26b94aa18c
++ um *ID token* ao lado do token de acesso. Ele é um [JWT](jose.md), assinado pelo fornecedor, e
++ uma `Authorization` guarda-o tal como chegou, em `identityToken`.
+
+@ 0 2 0 0ce2ee30bd64adbd09dcfb3860e515f0
++ `Oidc.discover` lê os endpoints de um fornecedor, e a localização das suas chaves, a partir da
++ sua URL well-known. O fornecedor é então um `Issuer` para um cliente que está registado nele:
+
+@ 0 1 0 15f014d1d139920605d36b974ee12e87
++ `Oidc.identify` verifica o ID token. As chaves do fornecedor são um `Jwks`, entre as quais o
+
+@ 0 4 0 00fd64fcfe2c2af601919040d3317a0b
++ O token deve ser assinado pelo fornecedor, ser emitido para este cliente e estar dentro do seu
++ período de validade, pelo `Clock` no âmbito. Onde um *nonce* foi enviado com o pedido de
++ autorização, o token deve trazer o mesmo, o que o vincula àquele pedido. Qualquer outra
++ coisa lança um `OAuth.Error`, e o utilizador não é identificado.

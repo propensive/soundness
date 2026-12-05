@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 167a80a3e3e4b62b09051a2ef4d58424
++ âmbito atual.
+
+@ 0 1 0 1866297c32d5eca11d24878ca718f0a8
++ Traga uma instância de `Online` para o âmbito no ponto de chamada.

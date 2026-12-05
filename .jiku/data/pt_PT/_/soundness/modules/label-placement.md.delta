@@ -1,0 +1,70 @@
+jiku 2 language
+
+@ 0 2 0 00489ccee4e150bb159fc1867e4d5925
++ nome junto a uma cidade, uma percentagem dentro de uma fatia. Quando duas coisas estão próximas,
++ os seus rótulos colidem, e a imagem fica pior do que ficaria se um deles fosse movido um pouco.
+
+@ 0 2 0 07a8c30d37d80b5919b37d25b2975232
++ o texto não pode cobrir, e encontra uma posição para cada um. Os [gráficos](charts.md) usam-no para
++ os seus rótulos. Um mapa usá-lo-ia para os seus nomes de lugares.
+
+@ 0 2 0 0f31613926bb40b91b86648b1c12da0c
++ duas vezes o código que constrói a imagem. A primeira execução descreve os rótulos. O motor
++ arranja-os. A segunda execução constrói a imagem com as respostas.
+
+@ 0 1 0 04ebbb66dee1d9f1041630128cc6d233
++ pacote `soundness`. O segundo import permite que os exemplos imprimam os seus resultados, e o
+
+@ 0 1 0 168487e7cd0224741157f7bcff9c6544
++ O primeiro é colocado a leste do ponto, como os rótulos são por preferência. O segundo cobri-lo-ia,
+
+@ 0 1 0 0ece6338ac4be0a70cc9e7d0cce33f95
++ O corpo é executado duas vezes, então precisa de ser repetível: as mesmas chamadas a `position`, na
+
+@ 0 1 0 1404801397757ee81ecdc90e85a6ea53
++ `attachments` lista os lados em que o rótulo pode ficar, do melhor para o pior. A predefinição tenta
+
+@ 0 1 0 0c4193edb9cbdd16146696d52b149faa
++ Os demais parâmetros de uma legenda são descritos nas secções a seguir. Todos eles são:
+
+@ 4 1 0 059f3bdb30c107010a7bd5e30c26018b
++ column  Predefinição
+
+@ 0 1 0 09098734dc19cdff103e5c3d48047f47
++ row  `Obstacle.Line`  `x1`, `y1`, `x2`, `y2` e uma `width` cuja predefinição é `1.0`  uma linha plotada
+
+@ 0 1 0 148112cf1ea2f93b1a213ddf3fc28340
++ `canvas` declara a área dentro da qual os rótulos precisam de ficar, que de outra forma é ilimitada.
+
+@ 0 1 0 11455759e1e55e681e27f0ec0a3baeb6
++ Quando todos os lados do alvo estão bloqueados, um rótulo pode ser afastado dele, até ao seu
+
+@ 0 2 0 1a12f6dde0c8216d1866b49544929007
++ O rótulo é colocado abaixo da caixa, e a sua linha de chamada sobe até ao ponto. Uma linha de chamada
++ faz parte do arranjo. Os rótulos posteriores evitam-na, como evitam o rótulo a que ela pertence, e
+
+@ 0 3 0 0339eed777c3f32f117752e6a44ec227
++ que o corpo os pediu. Um rótulo posicionado antes mantém o seu alvo, e os que vêm depois dele
++ movem-se. Um rótulo com um único lado e sem alcance é posicionado exatamente onde foi pedido, seja o
++ que for que esteja ali, e tudo depois dele desvia-se dele. É assim que os rótulos das marcas de
+
+@ 0 1 0 05c142dc901382f403204462317926b5
++ legenda cujo `fallback` é `Caption.Fallback.Hide`, em vez disso, não é desenhada. A sua posição
+
+@ 0 1 0 0e88b7407d96d97d0cb8cccd1d01579e
++ ### Escolher um arranjador
+
+@ 0 1 0 1f29a82466652501072e937d5d55f131
++ O algoritmo que faz o arranjo é o `Arranger` no âmbito. Por omissão, é guloso. Cada rótulo, em ordem
+
+@ 0 1 0 0cf037b3400dca5d0f49d0ecc7f59caf
++ movido para abrir espaço para um posicionado depois, o que, numa imagem densa, deixa colisões que
+
+@ 0 1 0 07148a399872d5d819e05894ca82ca21
++ podem ser dados no lugar das predefinições:
+
+@ 4 1 0 00657d69e0e079161f8b3c0f9695f52f
++ column  Predefinição
+
+@ 0 1 0 0649e96df6df47f81b2051534a48b093
++ row  `seed`  `Seed(0L)`  recozimento  a semente da qual os seus movimentos aleatórios são sorteados

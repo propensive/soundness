@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1810787ffa409bc01445deb5e8373907
++ - `create` honors `createParents` when it is in scope, and `Home.Config` and four other layouts follow the XDG variables of the [environment](../soundness/modules/environment.md). ([#2520](https://github.com/propensive/soundness/pull/2520))

@@ -1,0 +1,136 @@
+jiku 2 language
+
+@ 0 1 0 142c49fa797233a6186d3d1fcf72cd1b
++ aberto para um âmbito. Um branch, uma tag e um hash de commit são tipos distintos, não strings
+
+@ 0 1 0 19c3223af4645f7404f0cd296c27d5a2
++ honesta sobre a única coisa sobre a qual cada biblioteca de Git deve ser honesta: o
+
+@ 0 1 0 079ab3a4bfc88a7f1c94ed150599a88f
++ tudo o que o Git sabe fazer está disponível. O backend nativo lê e escreve os próprios ficheiros
+
+@ 0 1 0 13ea4abe37fb09171df973758106c266
++ A verdadeira interface do Git é a sua linha de comando, feita para uma pessoa num shell.
+
+@ 0 2 0 17bc7bd87df7bb9210d72f9653dffde2
++ rejeite um deles. Pior: cada programa que opera o Git disputa com todos os outros. Uma ref lida
++ agora pode ter-se movido quando for escrita.
+
+@ 0 1 0 1f2ca61828b2d17b13842e84e1d9e484
++ Aqui, as operações de repositório informam as suas falhas nos seus tipos, não podem ser executadas
+
+@ 0 1 0 1243f135cf4f2caf19b1b5e6101ed636
++ atual. São [assinaturas honestas](../../philosophy/honest-signatures.md) para controlo de
+
+@ 0 3 0 1afcb05a47131e2e0308b3ac49f081b8
++ Tudo vem do pacote `soundness`. Os outros imports selecionam um backend, trazem para o âmbito
++ as capabilities de que as operações precisam e permitem que os exemplos imprimam os seus
++ resultados. Os exemplos trabalham num repositório novo no diretório temporário:
+
+@ 0 1 0 0b7cb4d1cbabaab60b1120b2d03afa15
++ ### Abrir um repositório
+
+@ 0 4 0 0449f81f4c0376590f878f10653523c7
++ Um repositório é criado com `Git.init` e é aberto, durante um bloco, numa de duas formas. Um
++ `Git.Repo` é a base de dados de
++ objetos e as suas refs, que é o que um repositório bare tem. Um `Git.Worktree` é uma árvore com
++ checkout feito, com um índice e ficheiros de trabalho, sobre o seu repositório.
+
+@ 0 1 0 0c155f3bf6f1486f076cbb4d7d462690
++ Um `Git.Worktree.Handle` também é um `Git.Repo.Handle`, então cada operação de repositório está
+
+@ 0 1 0 128a086d3b3350ca190833b1af2537c2
++ escrito com as operações de [sistema de ficheiros](filesystem.md) sob as mesmas concessões.
+
+@ 0 1 0 1fa05576f6638a091ca56f9f660b3a68
++ ### Observar um repositório que outros alteram
+
+@ 0 1 0 02dd1039ef62886b1a686124d360d3c9
++ Cada leitura que resolve uma ref, `HEAD`, o índice ou os ficheiros de trabalho devolve um valor
+
+@ 0 1 0 03ba835574a44bab159c3784802f58c9
++ `head()` lê onde `HEAD` está, e o `Stale[Git.Head]` que ele devolve é a prova do que foi visto:
+
+@ 0 2 0 0ac0b9a829bf453f092615c5771e0e99
++ Cada escrita que move uma ref recebe o valor `Stale` do qual ela depende. Ela falha com
++ `Git.Error(Moved(ref, expected, actual))` se a ref já não tiver esse valor. Esse é o próprio
+
+@ 0 1 0 1181e3d629f2712d011baee3a625db54
++ sobrescrever um trabalho que outro processo registou entre a leitura e a escrita.
+
+@ 0 1 0 0b68fe0552f76e5504f318e80d23a3c8
++ ### Fazer um commit
+
+@ 0 1 0 0b724659bfb4b45d0d5f03eedb38861b
++ `HEAD` da qual depende e devolve o hash do novo commit:
+
+@ 0 1 0 1650dc1c41658fb812cea9393d5f8382
++ ### Inspecionar o histórico
+
+@ 0 2 0 1352cf5fe4338b430a0594679e12bf90
++ o seu hash, autor, pais e mensagem. A lista é `Stale`, já que o branch que ela segue pode
++ mover-se:
+
+@ 0 1 0 1d020f70ba11ef1b0ff5c841ad96baa7
++ Os objetos são [imutáveis][imutável] e nomeados pelo seu conteúdo, então uma leitura indexada
+
+@ 0 3 0 007c2f9d92438b7a11f39180be6d944c
++ column  Devolve
++ row  uma ref, HEAD, o índice ou os ficheiros de trabalho  `head`, `ref`, `resolve`, `branches`, `tags`, `log`, `note`, `remotes`, `stashes`, `diff`  um valor `Stale`
++ row  um objeto, pelo seu hash  `show`, `commitAt`, `treeAt`, `blobAt`, `diffBetween`  um valor simples
+
+@ 0 1 0 16d02367c98b8ec10c6cd2d695284305
++ num commit, e a troca recebe a leitura de `HEAD` a partir da qual ela se move:
+
+@ 0 1 0 14befdad381139b70ade475f838663a0
++ Remover um branch ou uma tag exige a leitura da sua ponta, então um branch que se moveu desde
+
+@ 0 3 0 18823aa131e264a91c6be6e18b821b5f
++ Uma operação que acede a um repositório remoto precisa da capability `Online`. Ela bloqueia até
++ terminar e informa o seu progresso por meio de uma `Git.Activity`: um rastreador partilhado de
++ contadores atómicos, atualizado à medida que os objetos chegam, que uma interface de utilizador
+
+@ 0 1 0 0f2089fb8b1676b40cc1d9b698103dc6
++ ### Escolher um backend
+
+@ 0 1 0 0fc29db92b69fad1026fc15684275d49
++ column  Acede a repositórios remotos
+
+@ 0 1 0 039ce0c3e042b4561867c3441f804482
++ encontra, no diretório de trabalho e no ambiente em âmbito, e regista em log cada invocação.
+
+@ 0 2 0 137498dba64539551c08e4b43fc7de55
++ `git` entende, e uma operação que um lado interrompe num conflito, o outro pode continuar. Ele
++ acede a um repositório no mesmo sistema de ficheiros pelo caminho. Um repositório remoto precisa
+
+@ 0 1 0 12fbd1f1de117546123661e0d9b5307a
++ sobre qualquer `Http.Backend` que esteja no âmbito, e sobre um `ssh` criado como processo.
+
+@ 0 1 0 0eaa2a0e552cc9170d874e26ee31a321
++ Nunca se espera por outro processo, e é por isso que cada operação que move uma ref é um
+
+@ 0 1 0 0480700fd98a73fd17f1b42ef515b7e6
++ adicionado, modificado, removido, renomeado ou copiado, e os seus hunks. Cada hunk é uma lista de
+
+@ 0 1 0 130d93686f937b590d08878e5bb5f536
++ row  `diff()`  o índice  os ficheiros de trabalho
+
+@ 0 1 0 09df08077eb2e530057bf0def51379e9
++ row  `diffAgainst(revision)`  a revisão  os ficheiros de trabalho
+
+@ 0 1 0 0e287a5d2e9331a10c8878a3e7747fd2
++ row  `Stopped(operation)`  o merge parou num conflito
+
+@ 0 2 0 0e210634e3e2dad40a43b12b6a44c133
++ `Git.Operation` que nomeia os caminhos em conflito. Depois de eles serem resolvidos e
++ adicionados, `continue()` conclui a operação, `skip()` salta o commit e `abandon()` restaura o
+
+@ 0 1 0 05c28e9e9b1241021c3065d897d4dc06
++ As notas anexam texto a um commit sem alterá-lo, num espaço de nomes escolhido. A escrita de
+
+@ 0 1 0 0737bfda58f63f070c6564c206a038bb
++ apontou, do mais novo para o mais antigo. Esse registo é o que torna recuperável um reset
+
+@ 0 2 0 0a635e744930f9bb1d09c9cfe46be838
++ - [Sistema de ficheiros](filesystem.md) descreve os handles de diretório e as concessões que um
++   worktree partilha.

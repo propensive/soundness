@@ -5,7 +5,7 @@ Soundness should be able to guess the next corner correctly: similar operations 
 variation is expressed in parameters rather than in names, and names are honest. If two
 declarations share a name, they are the same thing; if they differ in name, they differ in
 meaning. An exported surface that violates these rules taxes every user on every lookup, and it
-taxes agents hardest, because agents generalise aggressively from patterns.
+taxes agents hardest, because agents generalize aggressively from patterns.
 
 The surface has already been measured: `etc/api-reduction-candidates.md` inventories every
 identifier the `soundness` package exports, and classifies the reduction candidates:

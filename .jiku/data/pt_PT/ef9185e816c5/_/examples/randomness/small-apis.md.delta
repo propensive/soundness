@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 024bb8fec30aa68f185eddcc26356b12
++ # Um único nome para cada valor aleatório
+
+@ 0 1 0 0640b87b650f78a50c3e64f20c0f8081
++ desejado, e um tipo que não tem como ser aleatório é detetado enquanto o código compila.
+
+@ 0 1 0 00d35e645e3891030981b8a511d0634a
++ [Gerar valores](../../soundness/modules/randomness.md#generating-values) traz os tipos que são

@@ -1,0 +1,1846 @@
+jiku 2 language
+
+@ 0 1 0 0862ed3d739ecad308bce9de4c30c983
++     árvore de *compostos* — uma palavra-chave, os seus *átomos* separados por espaços e filhos
+
+@ 0 1 0 12a7926f20d0a2951389682678c775ca
++     alterá-lo e gravar o ficheiro de volta sem reformatar o que uma pessoa escreveu. Em torno
+
+@ 0 1 0 174707c8e9ede84f1f5f5335b756c492
++     - **Codecs.** Um `Tel` é descodificado numa case class com `as[T]`, e um valor é
+
+@ 0 1 0 02e4546a9bac153401c5da475b402ee2
++       (`Tel.Decodable`, `Tel.Encodable`). Uma origem é lida diretamente num tipo com
+
+@ 0 1 0 01ef57073fb343b5086c2127152d6ad7
++       relatando cada falha como um `Tel.Error` com um caminho `Telp` até ao composto
+
+@ 0 3 0 1ffdc45d3368a1cc01b099e6ffff1ecc
++       *camadas*, e um `Tel.Provider` transforma-o em registos tipados em tempo de compilação.
++     - **BinTEL.** Um documento tipado é codificado numa forma binária compacta guiada pelo
++       o seu schema (`bintel`, `Bintel`), identificado por uma `SchemaSignature` ou transportado
+
+@ 0 1 0 0fc2ce13e4b8daf003a6f0be65b1a355
++     num `Tel.Handle` e grava o documento de volta quando o bloco termina. A navegação não
+
+@ 0 1 0 09fa6d659d4084070437ab2701ee9cb1
++     Três factos sobre os codecs merecem ser conhecidos antes da primeira surpresa. Um
+
+@ 0 1 0 1fbcb3f86218bfc70b23e936ffce6d0b
++     `optionalityOptions` (`strictTelAbsence`, `lenientTelFaults`, …) mudam isso por âmbito.
+
+@ 0 1 0 10568fdbd40111a513413fb3db5d9315
++     contagem `Tel.Block#trailingBlankLines`, que cada mutação conserva, de modo que uma ida e
+
+@ 0 1 0 1e1e38d40a0ff38d07785fedfb3eaee5
++     Tudo é exportado para o guarda-chuva `soundness`, e os pacotes de escolhas fundem-se com
+
+@ 0 1 0 1d83e47500703798110511e3e55ed8bf
++ entry .Tel   um documento ou composto TEL, que guarda a sua apresentação; a casa dos codecs, da tipagem por schema e do BinTEL
+
+@ 0 1 0 013d633d664047c019d873f171b73a18
++       Um `Tel` envolve uma `Tel.Subtree`: ou um `Tel.Document` — a raiz, com o seu pragma, diretiva
+
+@ 0 1 0 171041837a1c089e02ac05964990a659
++       raiz, e `show`, `Tel.emit` e `Tel.lend` envolvem esse valor num documento antes de
+
+@ 0 1 0 0702adb86ef01c51042fb2efdb13ac04
++       `value.tel`), ou pelos construtores `Tel.scalar`, `Tel.compound` e `.make`. É descodificado
+
+@ 0 2 0 187d6b1b88ada73814f160da8672531a
++       A descodificação precisa de uma `Tactic[Tel.Error]`; sob uma fronteira
++       `validate[Tel.Focus]`, o erro de cada campo acumula-se com um `Tel.Focus` que nomeia o
+
+@ 0 3 0 14e2968af4b923820a04a0222a704380
++       `Tel.Decodable`, `Tel.Encodable` e `Tel.Parsable` estão aninhados em `Tel`, cada given do
++       objeto companheiro está no âmbito implícito deles: nenhum import é necessário para um codec. Um
++       ficheiro que faz `import Tel.given` prefere lexicalmente o `encodable` genérico do
+
+@ 0 1 0 1562e799164cae340ace9095d962353c
++   entry #as   descodifica este documento como um tipo, por meio do seu `Tel.Decodable`
+
+@ 0 1 0 0c6b2887f9172e660357e9ca118f9e40
++       então localiza cada `Tel.Focus` que os descodificadores acumularam contra esta raiz, de
+
+@ 0 1 0 01a6cc2ddfaf45ca03053ebc4428b4e5
++   entry #enclosing   o composto mais interno numa linha e coluna do código-fonte, como um caminho e uma região
+
+@ 0 2 0 0ed8b463e913e3500799263ebfaaa6a8
++       `locate` e `locateKey`, para um editor que resolve um cursor num nó. O documento
++       precisa de ter sido analisado sob `parsing.trackPositions`; sem um índice de posições, ou
+
+@ 0 2 0 1dfc558766a7e9211bbe092d9f3072bf
++       vazio quando não há nenhum. Num `Tel` simples, o acesso não é verificado e precisa de
++       um `Tel is Dynamical` no âmbito: `import dynamicAccess.dynamicTel`, ou um bloco
+
+@ 0 1 0 0cd09b73ac386f79045dcc9857dc68da
++       `import dynamicAccess.dynamicTel`…_. Num `Tel of P from R` produzido por `verify[P]`, a
+
+@ 0 1 0 123f191a17f89f67180138d1d9118d70
++       Num `Tel` simples, `tel.items(2)` é o terceiro composto filho sob o campo `items`, ou um
+
+@ 0 2 0 0d8dc38edc0d6135100463ec929501ff
++       `#selectDynamic`. Num `Tel of P from R` verificado cujo campo é uma coleção, é o terceiro
++       composto irmão que partilha a palavra-chave do campo — a representação de TEL para um
+
+@ 0 1 0 1a21f85fdac5470c02085fb473721c5b
++       pode repetir-se; `#fields` devolve todas as ocorrências.
+
+@ 0 1 0 00e480d640dac7e01edc267ff8745a15
++       que partilham uma palavra-chave, algo que um acessor de valor único não consegue
+
+@ 0 1 0 08b014b179ee33881eaba47adef657f7
++       palavra-chave em kebab-case do campo e coloca-o onde estava o composto existente,
+
+@ 0 1 0 16008932a852ba5f164af6711ae96855
++       acrescentado ao último bloco. Um valor com raiz de documento torna-se um composto que
+
+@ 0 1 0 07e8f5bfc202be3e1590cab2b84577db
++       Uma camada (TEL §20.3) é declarada uma vez, no nível superior ou num objeto, como um
+
+@ 0 1 0 09d8ae34b910db5a0d9e76e4dc0ab513
++       `Tel.Name[verse.type]`. Num schema derivado (`Tels.tels[T]`), os campos atribuídos a uma
+
+@ 0 1 0 0db04f2a22983fa80546a10ebca89fb4
++       No âmbito implícito por meio do objeto companheiro de `Tel` para qualquer `source` que seja
+
+@ 0 1 0 1b906c149fab1578105db384dcdba428
++       ou uma exceção salta a gravação. Tem precedência sobre `Tel.telViewOpenable` sempre que a
+
+@ 0 2 0 0a42898eacc57d390645aae8a8f465ca
++       definido; é o que `tel.locate(path)` e `tel.locateKey(path)` devolvem.
++   entry .Focus   onde está um erro de descodificação ou de validação: um ponteiro `Telp` e um trecho do código-fonte
+
+@ 0 2 0 15e82e0e43ff30d603b387aeaa466e1e
++         `validate[Tel.Focus]`: o caminho de palavras-chave do campo ou composto a ser
++         descodificado, como um `Telp` (`/person/name`, com um índice de ocorrência após a
+
+@ 0 2 0 01da1b0dff45dd530f98178dddfda96b
++         `parsing.trackPositions` e deixado vazio caso contrário. Um erro registado fora de
++         todos os campos recebe o foco da raiz. A descodificação aponta o trecho para o valor; a
+
+@ 0 1 0 1f65ea01e9d228570c82a45833c2db82
++         desconhecida precisa de sublinhar.
+
+@ 0 2 0 06b86283223512db081b19cfa332c540
++         Sob `validate[Tel.Focus]` com um tipo de erro acumulativo, descodificar `name Percy` e
++         `age old` como um `Person(name: Text, age: Int)` regista um erro `NotScalar` no foco
+
+@ 0 1 0 143eac1a81601fbe1e16ebbfe13eed7c
++     entry #withSpan   este foco com o trecho do valor no seu ponteiro, localizado num documento
+
+@ 0 1 0 096c2e47b4e360aa184ac3497e0526ef
++     entry #withKeySpan   este foco com o trecho da palavra-chave no seu ponteiro, localizado num documento
+
+@ 0 1 0 1f88e9cb3c60b69a193229825d85c21b
++       Chamado por `Tel#as` após a descodificação: para cada `Tel.Focus` acumulado até então,
+
+@ 0 1 0 036b8ad3d833cd5616fd27609977e1d1
++       posições. É público porque `Tel#as` é inline e se expande no código do utilizador.
+
+@ 0 2 0 0d876adfc046b07608aae63d721046ba
++   entry .verify   verifica um documento contra um tipo e tipa-o novamente para uma navegação verificada em compilação
++       Uma extensão sobre `Tel`. `tel.verify[Person]` descodifica o documento como `Person` por
+
+@ 0 2 0 0395a2ba73c28e5010c40e00f6e6739d
++       escalares de TEL são texto sem tipo e só a descodificação consegue detetar um `Int` não
++       numérico — e então devolve o mesmo documento tipado como `Tel of Person from Person`. O
+
+@ 0 1 0 1577d96e75ed4dfd12aa660fda77034a
++       tipo não tem, não compila. Os campos alcançados assim são `Tel`s, descodificados com
+
+@ 0 1 0 10fed02b84ac9f871d198ffa6ecb0f59
++       TEL §20.2 permite que os átomos inline de um composto preencham os seus membros por
+
+@ 0 3 0 08dbcad27416531e0b2298cb95859409
++       nunca é saltado, `Flag` pode receber um átomo quando o texto do átomo é igual à
++       palavra-chave, e `Struct` (um registo aninhado, uma soma ou um mapa) só pode ser
++       preenchido por um filho com palavra-chave. Cada codec derivado é `Scalar` ou `Struct`: um
+
+@ 0 1 0 147e44e36ac4fe790ec1f570a68599bc
++       `true`/`false`, o mapeamento que o schema derivado e o BinTEL partilham. `Flag` é
+
+@ 0 2 0 1b4df0c7aec0ae140d5653a882774276
++         `value is Tel.Encodable` é um `Encodable in Tel` que também informa a sua `#shape` como uma
++         `Morphology` neutra quanto ao formato, a sua `#nature` e se é `#optional`, de modo que um
+
+@ 0 1 0 06ab057063a3b7b4049288fb782d31f8
++         partilham a palavra-chave do campo; e um `Map`, como compostos `entries`, cada um
+
+@ 0 1 0 1c1e62a810b0cf9908f8d24165329dde
++         Um codificador personalizado é construído com `.apply`, informando a sua forma e a sua
+
+@ 0 2 0 05d1199ed48673f31c75ba51f50962e6
++     entry #constructed   a forma filha canónica (§22.2) de um valor: `encoded`, a menos que sobrescrito
++         Para produtos derivados, o composto com os seus campos escalares iniciais em posição de
+
+@ 0 1 0 04982f48544c79c01ee57a2daf7d744b
++     entry #canonicalized   a apresentação canónica (§22.2) como raiz de documento: `constructed`, a menos que sobrescrito
+
+@ 0 1 0 00529fa6b48c73431f0eb7dc972a28d4
++         superior cujos próprios registos aninhados carregam sequências inline.
+
+@ 0 1 0 04e5808a3cdabd9f1ece6ec63bf93d45
++   entry .canonical   um valor na sua apresentação canónica (§22.2), com os escalares iniciais como átomos inline
+
+@ 0 2 0 1dea77a4e0decc6d0b3a3a4fe15461fb
++       coloca os campos escalares e flags iniciais de cada registo aninhado em posição de
++       átomo, como uma pessoa os escreveria. As duas formas são descodificadas no mesmo valor.
+
+@ 0 1 0 09121793e3c7c9bf0653428cd96fe330
++   entry .Decodable   um descodificador TEL para um tipo, que também carrega a forma do que ele lê
+
+@ 0 1 0 072980a8f973ef3c12c0de93498e13b9
++         palavra-chave) e `#optional`, e o que ele produz quando a sua palavra-chave está
+
+@ 0 1 0 19676ac835d815011f7f7f365aae628f
++         `Decodable in Text` lê o seu átomo primário por meio dele; os primitivos, `Optional`, as
+
+@ 0 1 0 19bcfef716c3493a1454a2e1e0154abc
++         TEL por meio de `Tel.telsDecodable`. O descodificador de produto casa os filhos pela
+
+@ 0 1 0 1e5e98d7bb0fb2c81af72c7ad4c117dd
++         de um campo não repetível e recorre a um valor predefinido declarado. Precisa de uma
+
+@ 0 1 0 0f320b30ad18171a1165b2b88ff48fe1
++     entry .apply   constrói um descodificador a partir de uma forma, de uma natureza e uma opcionalidade opcionais, e de um `Decodable in Tel`
+
+@ 0 2 0 142bf5d4b0cb012201cdb0b40f42d2ff
++     entry #shape   a `Morphology` do que este descodificador lê
++     entry #repeatable   se este descodifica um campo repetido, reunindo todos os irmãos com a mesma palavra-chave
+
+@ 0 1 0 04cd20a9d1ad1b4410540eadbfdcaf3f
++     entry #absent   o valor de um campo cuja palavra-chave nunca apareceu: por omissão, a descodificação de um `Tel` vazio
+
+@ 0 3 0 19fd865ff373705201cbb37732c3d98e
++         a menos que `optionalityOptions.strictTelAbsence` esteja no âmbito; uma coleção é vazia.
++     entry #Form   a forma que este descodificador lê: `Tel`
++   entry .Parsing   o que um parser direto e um parser de campo partilham: a leitura de uma entrada a partir de um `TelReader`
+
+@ 0 1 0 1d7d3bdca332c4370e5c9da7649439fb
++         posicionado num token autodescritivo, um valor TEL é uma *entrada* — uma linha de
+
+@ 0 1 0 1187f41bc9a70f4304ad72220440cdc2
++         Por omissão, lança `Tel.Error(AtomAtNonAssignablePos)` (303).
+
+@ 0 1 0 12665a7d578478b705fc7027ea4e063d
++     entry #parse   lê este valor a partir do leitor: uma entrada numa indentação, ou o documento inteiro
+
+@ 0 1 0 092579dfdf0b3cc30afaa2bbfa3384e1
++         `parse(reader)` lê um documento sem linha de entrada e, por omissão, produz `#absent`.
+
+@ 0 1 0 1b11cef1abc5cc751d3a0117b944b50e
++         descodificador, e `Optional` produz `Unset`.
+
+@ 0 1 0 1b9d4f5b18e5d1ce1362e297db861c99
++         Um `value is Tel.Parsable` lê o seu valor diretamente dos bytes do parser por meio de um
+
+@ 0 1 0 013de476806c2eb90e92b20d77b60c7b
++         gerado como parser monomórfico com `.staged`, ou transposto de um descodificador
+
+@ 0 1 0 17110f5b9c2e346614dc7c87bb0d8c47
++         árvore; caso contrário, `Tel.aggregableIn` analisa a árvore e a descodifica, exatamente
+
+@ 0 1 0 11b685d8ee9cd50219ffb621699875fb
++         Um campo de um parser derivado é resolvido por meio de `Tel.Field`: o seu próprio
+
+@ 0 1 0 1335e0d7760230b904dc94e363508688
++         descodificador; o remédio é uma linha,
+
+@ 0 2 0 14d7ca903e2ddada1ee1e5a49d898293
++         caminhos de descodificação — a árvore, o parser direto derivado e o em estágios —
++         concordam quanto a palavras-chave, átomos posicionais, valores predefinidos e focos de erro.
+
+@ 0 1 0 062e17081b73e6b11a53ab3de599f0c6
++         chama; são públicos apenas porque esse código é expandido nos módulos do utilizador, e não
+
+@ 0 2 0 0511072cf68562dd0ac9735dc6d74606
++         logo após a palavra-chave da entrada e precisa de consumir a entrada.
++     entry .derived   a adesão numa linha: `given MyType is Tel.Parsable = Tel.Parsable.derived`
+
+@ 0 3 0 034e669c43e6cd1b11b2e6f81c35bdbf
++         comparação de `Long` empacotado e cujo registo é construído por uma chamada direta ao
++         construtor. A sua semântica corresponde exatamente à de `.derived`; o seu `shape()` é
++         `Morphology.Any`. Exige uma case class de nível superior ou aninhada num objeto, com
+
+@ 0 3 0 06a47877b8b7687c1568c9fb12c997af
++         construída como um `Tel` e descodificada. Mantém a coleta de um descodificador
++         repetível, descodificando todas as ocorrências juntas como um documento sintético, e é a
++         válvula de escape quando um descodificador personalizado precisa de vencer um parser
+
+@ 0 1 0 1e3f2aea79dab7c90eac3210de7b376a
++     entry .iterable   o parser de coleção partilhado, para qualquer `Iterable` com uma `Factory`
+
+@ 0 1 0 0e653d201a1da20403cdfefbb067c666
++         (§19.2). Uma única entrada descodificada como coleção é um elemento; um documento
+
+@ 0 1 0 01eec2e6376b8d301f29b18693303a2c
++     entry .optionality   o parser partilhado de `Optional`: `Unset` para uma palavra-chave ausente ou uma entrada vazia
+
+@ 0 1 0 1b38d1d247581c7e1ad34b218dbecbad
++       entry #parse   lê uma entrada numa indentação, ou um documento inteiro, por meio dos hooks protegidos
+
+@ 0 1 0 0dd257bfcc0d335516aef1c2f9118c53
++     entry .focusing   envolve a leitura de um campo num `Tel.Focus`, eliminada na compilação sob o `Foci` predefinido inerte
+
+@ 0 1 0 0b191bf7d9ecd0101f1457a8e7171f67
++     entry .positionalText   o texto de um átomo numa posição
+
+@ 0 2 0 1e10b1184e231b8a03a4df96045f2994
++     entry .product   o motor do parser de produto derivado: laço de palavras-chave, pré-passagem posicional, valores predefinidos, focos
++         Recebe um thunk com as palavras-chave de transmissão, os parsers e os valores predefinidos dos
+
+@ 0 1 0 1dbb08a2deeaf3e21d669c641a6a710c
++         conhecidas depois de a região da entrada ser consumida.
+
+@ 0 1 0 0d16d915604c9f8511078cb72fcf643c
++         A face operacional do parsing direto. `Tel.Field` é um `Tel.Parsing` com a sua própria
+
+@ 0 1 0 1f97f871326bf24b15da0f7a33ee073a
++         estrutural e depois a ponte sobre um `Tel.Decodable`. Um utilizador escreve um
+
+@ 0 1 0 1686598e907c7eeb15c048ec810d6151
++   entry .Type   atribuição de tipos: verifica um documento contra um schema `Tels` e produz a sua árvore tipada de `Tel.Element`
+
+@ 0 1 0 0f73a281ecc1c3410eeff8590fada3c7
++         cada escalar, com os filhos na ordem dos membros. Cada falha de documento é um
+
+@ 0 1 0 16e0c13409183eef04d111bd426161ad
++         uma com um `Telp` até ao composto; fora de uma, a primeira falha aborta. Um schema
+
+@ 0 1 0 15f1619dd118a1481cb49cce19a4cc49
++         que o bootstrap do próprio schema nunca precisa de um registo.
+
+@ 0 1 0 1629eecc8a8c46de05d5533fad6dc454
++         meio do `Tel.Validator.Registry` (`ValidatorRejected`, 310) e os seus padrões declarados
+
+@ 0 1 0 0ff59e6c52badf98099c9155e2de0d99
++         aceitar o valor (`EncodingRejected`, 312) e o nome precisa de ser resolvido
+
+@ 0 1 0 13cacfc457dad3de0eabc914fbe08322
++   entry .Validator   os validadores nomeados pelos quais os escalares de um schema são verificados: pedidos, respostas e um registo
+
+@ 0 1 0 0814a21855501ba811dfdc20638cfd91
++         (kebab-case: letras minúsculas, dígitos e hifens simples, nunca numa das pontas),
+
+@ 0 2 0 002755a63c06cb9b1cd2e9e0c85777fa
++         carácter simbólico, que não seja espaço em branco, letra, dígito, colchete nem `+`).
++         Uma aplicação regista os seus próprios validadores como um `Registry` e compõe-o com
+
+@ 0 1 0 02ec036e5b5ce7501f91214068f08091
++     entry .Registry   um registo de validadores: `builtins`, ou um personalizado composto com `withFallback`
+
+@ 0 1 0 1ef519f8444c751a13990ff563f4745c
++           Um `Registry` é um único método, `apply(request): Response`, então um registo
+
+@ 0 1 0 1b2c694ae69940b51275340f8f3da135
++           Um pedido `Struct` é sempre inválido para eles, com
+
+@ 0 1 0 1f8728fe9f4613750a6cdc7dc8d79520
++       entry .withFallback   um registo que tenta primeiro um personalizado e recorre aos embutidos para qualquer nome que ele não conheça
+
+@ 0 1 0 0988a54f98e951610bb00d0c36afe32b
++       entry #apply   a resposta a um pedido
+
+@ 0 1 0 08282f6fc750ed2912bf7e0cc667c5d2
++         modo que o BinTEL escreve o escalar como os bytes do codec, e não como o seu texto UTF-8.
+
+@ 0 1 0 1e95cfdbab47e8d51a7462229e31e93a
++         verificações de codificação são saltadas.
+
+@ 0 1 0 1d10ffeb39d4596108fefc646b6418d1
++     entry .Decoded   o resultado de descodificar bytes: `Value(text)`, ou `Failure(message)`
+
+@ 0 1 0 0952efebd3c469a0148ad24601fb1f56
++           descodificação BinTEL. Isso é diferente de não configurar nenhum vínculo, o que salta
+
+@ 0 1 0 1622bbef818eff5d07542d430857067d
++       entry .none   vínculos sob os quais nenhum nome é resolvido, de modo que cada codificação declarada é um erro
+
+@ 0 1 0 082afef1e2c7c21e19c7e64d1172b036
++       entry #apply   o codec de um nome, em cache, com um `Unset` em cache registando um desconhecido definitivo
+
+@ 0 1 0 15b218ee4a3d85fc1b77c4e1a75293de
++         Uma rejeição nomeia cada carácter fora do alfabeto, como `Base256.decodeStrict` os
+
+@ 0 1 0 14436df8516d4779048091787ce3f0e9
++     entry #encode   os bytes de um texto aceite, ou o motivo pelo qual o texto foi rejeitado
+
+@ 0 1 0 034e15aff9970b020103aaf9eeccfc8a
++         literal, então o parser BinTEL em estágios lê-o enquanto a macro se expande e a
+
+@ 0 1 0 1fad5540faf864b804c497936884d21f
++         composto sob o qual vai ler (o seu schema de *invocação*), se aceita um documento
+
+@ 0 1 0 169a107b7866aaa214f6e5a6f15d47cd
++         mais rica que a alternativa permite; um leitor descodifica a resposta com `.receive`,
+
+@ 0 1 0 167ba6fbd00542db0a42ae5aaa4173c2
++         `Tel.Acceptance[(A, B)]()` deriva toda a troca e `#read` descodifica o que chega como
+
+@ 0 1 0 00a9c2915e74623103f1090a18e1033c
++         palavra BASE-256 de forma estrita, lançando `Base256.Error` para um carácter fora do
+
+@ 0 1 0 05f51abbae07c0141a98466bca60180b
++         schema, precisa de identificar este por coordenada ou assinatura. `Acceptance(element)` lê
+
+@ 0 2 0 054d3c9c5f10b8510fd6c99e9667bb1b
++         o seu requisito é descodificado contra a linhagem como uma composição que começa pela
++         base, e o valor se projeta numa composição que é o requisito mais cada componente
+
+@ 0 1 0 009857ca2b4c702b0be589d13bae246c
++       entry #document   o schema composto sob o qual descodificar, com todos os componentes que o escritor incluiu
+
+@ 0 3 0 0d1b107a97844bad074dfe7a8a2c251c
++     entry .receive   o lado do leitor: resolver, descodificar sob a alternativa servida e projetar no seu schema
++         `receive(acceptance, library, data, codecs)` desenquadra o documento, encontra a sua
++         `Reading`, descodifica o corpo sob o schema composto do documento e projeta o elemento
+
+@ 0 4 0 0c479b4004a3151207d40b72d11498a6
++           sua ordem de preferência: cada uma exige a base derivada do tipo — os seus campos
++           obrigatórios e as definições que eles alcançam — e oferece os seus campos opcionais como
++           átomos e os seus grupos de camadas `@assign` como camadas. A tupla carrega a ordem que um
++           tipo união não consegue carregar. Uma resposta é descodificada com `#read` para
+
+@ 0 2 0 00aca78e06e62d510ed9d6d9dd0b3b7e
++       entry #selfContained   se cada alternativa aceita um documento autocontido
++       entry #anyPublished   se cada alternativa aceita qualquer camada publicada
+
+@ 0 1 0 0e0cf4cb161dc2ef02be3ff97d219ccd
++       entry #read   descodifica uma resposta enquadrada como o membro cuja alternativa foi servida, tipada como a união da tupla
+
+@ 0 2 0 19686ead04beb47c0a9b5f6905001e23
++     entry .decoders   os descodificadores de uma tupla de tipos, em ordem, cada um a partir de um documento apresentado
++     entry .Alternative   uma composição que um leitor aceita: a sua assinatura, as duas flags e os componentes que ele gostaria de receber
+
+@ 0 1 0 0b104bb13f880e030c02c88391f67ce2
++       entry #selfContained   se um documento autocontido é aceite
+
+@ 0 1 0 098ef291cfa81a3a010ce8560fad4ce1
++           quando os seus bytes são.
+
+@ 0 1 0 045de378eb9fcd2a06e32511fe0f3f4f
++       entry .Reason   os cinco motivos, cada um com o seu número e a sua mensagem
+
+@ 0 1 0 165229b8c94c33560e1719a63f902472
++         É um membro, e não apenas a extensão do `Encodable`, porque, dentro do âmbito implícito de
+
+@ 0 1 0 0c7141f29c70da671417b7c8a485d27b
++         nunca aparecem: a atribuição resolve-os. Um elemento é codificado em BinTEL com
+
+@ 0 1 0 08f443498f2b81ab08c92bf08f6e053f
++         renderiza de volta num `Tel`.
+
+@ 0 1 0 1dfac0331df6bd7c0c4eaf4fa16c3d27
++   entry .Pointer   um endereço lógico num documento: uma sequência de passos de palavra-chave, cada um opcionalmente indexado
+
+@ 0 1 0 189934e153d61156127e0d2f2d0f7582
++         um passo com índice, `pointer / (t"item", 2)`, seleciona entre irmãos que partilham
+
+@ 0 1 0 08cd686232b0935b00d453c673a1121e
++     entry .Step   um passo: uma palavra-chave e um índice de ocorrência opcional entre os irmãos que a partilham
+
+@ 0 1 0 0065ae70ac07890f13a58002f2d27d82
++   entry .LineEndings   as terminações de linha de um documento: `Lf` ou `Crlf`, mantidas numa ida e volta
+
+@ 0 1 0 14ffa165f31b1fb2048ccd2d4d1b37eb
++         carregado, e `Tel.Document#pragma` guarda-o na árvore.
+
+@ 0 1 0 0305a27da8304ad60b5077a65ffc36e7
++         filhos, a do último bloco filho mais interno —, e cada mutação conserva essas
+
+@ 0 1 0 0a4dd056b11b299206138dde600ff0c6
++         compostos filhos numa só chamada.
+
+@ 0 1 0 0b38d31495a9c2351b2fb4091bc70667
++         texto tenha uma quebra de linha ou um espaço numa das bordas. Assim que o valor de
+
+@ 0 1 0 0541ec30f0a0877803b2b0f9898dbf2b
++         reversível numa ida e volta.
+
+@ 0 1 0 092f907731a9b3301a4f9e7fc7c19390
++           texto de um átomo analisado só é descodificado a partir da arena de bytes do parser
+
+@ 0 1 0 09af6638a482e2a40bdfb870d5a1999d
++       Um array opaco de descritores, um por composto, registando a linha, a coluna e o
+
+@ 0 1 0 0d5a3c1083046c250dc79f8f10c629a4
++       construído quando `parsing.trackPositions` está no âmbito, de modo que o caminho de
+
+@ 0 2 0 1caf9bd14efc9ff00d7b579250a29a58
++   entry .positionable   resolve um `Telp` numa posição no código-fonte num documento rastreado: `tel.locate`, `tel.locateKey`
++       O given `Positionable`, no âmbito implícito. `tel.locate(path)` é a posição do valor do
+
+@ 0 1 0 171b58f97126fe501dee9a477933c7b0
++       partilham, então `telp"/item/1/name"` é o nome do segundo item. Ambos são `Unset` sem
+
+@ 0 1 0 0de417960d6c8e2915662b4be11d0f0b
++   entry .Enclosure   o resultado de `tel.enclosing`: o caminho até ao composto mais interno numa coordenada, e a sua região
+
+@ 0 2 0 02d8744d8e2ffbe5191a903562387f43
++       O given `Aggregable by Data`, no âmbito implícito. Um stream é analisado à medida que
++       chega, em vez de ser reunido antes, e o parser recupera-se de falhas como prescreve o
+
+@ 0 2 0 1411d05fe98141cc0160ed22356d334d
++       não são expostos: `load[Tel]` recupera-os junto com o valor. Precisa de uma
++       `Tactic[Tel.Error]` e de um `Buffering`; com `parsing.trackPositions` no âmbito, o
+
+@ 0 1 0 14f0cc15c09f01f90919717d4a3e08c8
++       No âmbito implícito, e escolhido em vez de `Tel.aggregableIn` sempre que o tipo tem um
+
+@ 0 1 0 043aa23a09ff3bd703a7506f73b495be
++       conteúdo está presente: os bytes são analisados no lugar, em vez de envolvidos num
+
+@ 0 1 0 01c7e8dcec69d444051650b96433c43d
++       Nominal: o próprio tipo do elemento precisa de ter um `Tel.Parsable`, de modo que o gatilho
+
+@ 0 1 0 1427a87018260ae0167e7ebaff57d162
++       a lista seja devolvida; `read[Chain[Tel]]` e a extensão `documents` analisam de forma
+
+@ 0 1 0 11df5ce086c910a30174e9ea8c7fecb7
++   entry .streamAggregable   `source.read[Chain[Tel]]`: os documentos de uma origem com vários documentos, analisados a pedido
+
+@ 0 1 0 1a88ada114bd82591e6238f5485d73d5
++   entry .showable   `tel.show`: renderiza qualquer `Tel` como texto, envolvendo antes num documento um valor com raiz de composto
+
+@ 0 1 0 0cb4fe69e5c6522d15e36aaa6519867a
++       envolvidos num documento, pois de outro modo um valor codificado seria renderizado
+
+@ 0 2 0 0c524560bb55928f0fc948a71efe0259
++   entry .streamable   um `Tel` como um stream de blocos de texto, renderizado numa fibra: `tel.stream[Text]`
++       Construído sobre `.emit`, então precisa de um `Monitor` e de um `Probate` no âmbito.
+
+@ 0 1 0 0bff2fdda98af5ea18e0a1bc120b5569
++       Duas formas. `Tel.emit(tel)` serializa numa fibra e entrega o texto por meio de um
+
+@ 0 1 0 1eea8bcdfb47aebc00a4eade93cc7df4
++       escrito num socket antes de estar totalmente renderizado; precisa de um `Monitor` e de
+
+@ 0 1 0 15ba296b81c5d4e3124b2e9207efbbb9
++       formato para um ficheiro, um socket ou um `OutputStream`, sem troca de thread. Ambas
+
+@ 0 1 0 160123cc8566b6551663c24c634b251a
++         de um átomo analisado a partir da arena do parser sem descodificá-los. Ambos são givens no
+
+@ 0 1 0 1969ab7671f9bcd80007ed07184de0ba
++   entry .inspectable   uma renderização de depuração: o documento numa linha como `tel"…"`, com as quebras de linha escapadas
+
+@ 0 1 0 0b8062b932558a0d09a9a0afe1cbe625
++   entry .Error   lançado pelo parsing, pela validação de schema e pela descodificação: um código de erro TEL e um trecho do código-fonte
+
+@ 0 1 0 0a941784b0d644f91300675305f7d976
++         documento contra o seu schema; E4xx para a descodificação num tipo Scala; e o E501
+
+@ 0 1 0 072870fd3e1a30fe0cd692b3d23f5a1c
++         Um erro de parsing carrega o seu `#span`; um erro de validação ou de descodificação deixa
+
+@ 0 2 0 1a91406e9a3bb0ee01956498d78d8760
++         do percurso. Sob uma fronteira `validate[Tel.Focus]`, os motivos E3xx e E4xx acumulam-se
++         — o nó problemático é descartado e os seus irmãos continuam a ser verificados —, enquanto
+
+@ 0 1 0 013b5cbfe139712501d5d34adb7571fb
++           `tel.locateKey`. `column = 1` é o primeiro carácter da linha, incluindo os espaços
+
+@ 0 1 0 1ccaec6b2ae7cfa0046c5541a2e55481
++         `IgnoreMisplacedPhrase`, `ReorderLayerSelections` e, para cada falha de schema e de
+
+@ 0 1 0 07dd41cb96f79b3f09aaa532c50e4538
++           um motivo de descodificação (`Absent`, `NotScalar`) ou para `NestingLimitExceeded`, que
+
+@ 0 2 0 0d2ea409058ce883010c69480bd69c0a
++           E1xx são falhas de parsing, E2xx falhas num schema, E3xx falhas de um documento em
++           relação ao seu schema, E4xx falhas na descodificação para um tipo Scala, e E501 é
+
+@ 0 1 0 0c168f059173cef00469cfad894ffa9b
++       entry .recoveryOf   a `Recovery` que um motivo prescreve, ou `Unset` para um motivo de descodificação
+
+@ 0 1 0 0137ef70b1884a311a7e72360ddd753b
++     entry #span   onde no código-fonte, como um `Span` no modo `Line`; vazio para erros de validação e de descodificação
+
+@ 0 1 0 0a6f335392d6cdc8076bf16d19cc31b0
++       fechar o âmbito, quer uma operação tenha sido aplicada, quer não: uma reescrita
+
+@ 0 1 0 14dc164c49ef99410f32b484f7418360
++   entry .Handle   o handle com âmbito de um documento TEL em edição, dentro de `source.open[Tel](…)`
+
+@ 0 1 0 1dca2f5c2b28e09f0b39dcb49c2eaf91
++         bloco pode continuar a editar. Na conclusão normal de uma abertura gravável, o documento
+
+@ 0 1 0 16789f9b61877a13049e220a683dd9e3
++         e escrito de volta na origem; um aborto ou uma exceção salta a escrita de volta, assim
+
+@ 0 4 0 0dd843d7d45e28b5042f9160825b4017
++     entry .update   `update-value` do §22.2: reescreve o átomo primário, ou o de índice `atomIndex`, num ponteiro
++     entry .insert   `insert` do §22.2: um composto na sua posição natural sob o pai num ponteiro
++     entry .insertBefore   insere um composto antes daquele num ponteiro
++     entry .insertAfter   insere um composto depois daquele num ponteiro
+
+@ 0 7 0 12273c924ed4643a0879168c2130f29f
++     entry .remove   `delete` do §22.2: remove o composto num ponteiro (chama-se `remove`, já que `delete` é de galilei)
++     entry .replace   substitui o composto num ponteiro
++     entry .attachRemark   anexa uma observação de fim de linha ao composto num ponteiro
++     entry .removeRemark   remove a observação do composto num ponteiro; um sucesso sem efeito se ele não tiver nenhuma
++     entry .setFlag   define uma palavra-chave de flag sob o pai num ponteiro
++     entry .unsetFlag   remove uma palavra-chave de flag sob o pai num ponteiro; um sucesso sem efeito se ausente
++     entry .reorderWithinGroup   move um dos irmãos que partilham uma palavra-chave de um índice para outro
+
+@ 0 1 0 1961014493f6366a1d0808af13d7c341
++     entry .resizeTabulation   replaneja as linhas de um bloco tabulado num ponteiro e índice de bloco
+
+@ 0 1 0 0e3fdc38c025eac211cf9707386d82c8
++         Uma classe nomeada, e não uma instância given anónima, para que o tipo de capability do
+
+@ 0 1 0 083bd357de80342f1a86e52eeb454af3
++         construção, e é isso que permite a um programa alterar um valor num ficheiro escrito por
+
+@ 0 2 0 0ccf221e78a4e2a81f49b4fa1ab69e71
++         tipada — estão fora do âmbito, como na implementação de referência: uma camada ciente do
++         schema verifica-as antes de delegar a estas primitivas.
+
+@ 0 1 0 1e59c5a3d711dd301da6927f3008b38d
++         sequência inline, como faz um membro escalar ausente, porque a fase de átomos nunca salta
+
+@ 0 1 0 010bab8480b7a7e70df497a0a61ba344
++         lado do alvo, num novo bloco quando o bloco do alvo é tabulado, para que o novo composto
+
+@ 0 1 0 0be72fa35000d0ec07b68068e44d86d9
++         As operações endereçadas ao pai, cujo ponteiro nomeia o contentor (`Tel.Pointer.Empty`
+
+@ 0 1 0 0db38ed3212776c912d6e6f5d16d5627
++         depois do último composto da mesma palavra-chave, ou num novo bloco final;
+
+@ 0 1 0 117e362457c107e91a94f1dcde09152c
++         acomodar as suas linhas e quaisquer linhas planeadas, repreenchendo todas as linhas. A
+
+@ 0 1 0 122754f656118d7d0286eb2db04e1e07
++         sigil do documento (do seu pragma, `#` por omissão) alimenta o teste de segurança inline,
+
+@ 0 2 0 178173a8046e1a43047efb4b5ea86912
++         de apresentação canónica sobre uma lista de `Member`: os escalares e as flags iniciais de
++         ocorrência única e seguros para inline tornam-se átomos inline; um escalar repetível fica
+
+@ 0 1 0 1f184f5b452f71f0054257b53a154086
++         ocorrência torna-se um filho; e todos os membros restantes são filhos num único bloco,
+
+@ 0 1 0 0d292f4b9105e9a6062668ed16732393
++         espaço suave até ao primeiro valor que contém um espaço, e por espaço rígido a partir daí,
+
+@ 0 1 0 1f9ff99a781aeea30e49b7625488757a
++   entry .Revision   um registo componível de edições, aplicado a um documento uma operação de cada vez
+
+@ 0 2 0 12ae65dd819531f4100af9ea71440059
++         Uma `Revision` é uma sequência ordenada de `Mutation.Op`s. As revisões compõem-se com
++         `#++` e aplicam-se a um `Tel` com `revision(tel)` ou com a extensão `Tel#edited`; cada
+
+@ 0 1 0 07a87902c77144a60c524da835078efe
++         os ponteiros são resolvidos no momento da aplicação. A DSL de edição começa num
+
+@ 0 2 0 0205ba8e1427e36017fa64fa056ac6df
++         Cada operação preserva a apresentação que não nomeia — comentários, linhas em branco,
++         layout e filhos não relacionados —, de modo que um ficheiro de configuração editado por um
+
+@ 0 1 0 1d977c5930b0709a1539fd15b9eb17a6
++     entry .at   começa uma edição num ponteiro: `Revision.at(pointer)` é um `Cursor`
+
+@ 0 1 0 19990e1d5bd8d6180072e6964403c85b
++         valores vazios; o segundo executa o algoritmo de apresentação canónica sobre uma lista de
+
+@ 0 1 0 0de375933e9ac3d01c8f66e3aba4ae6b
++       entry #update   substitui o texto de um dos átomos do alvo; o primeiro, por omissão
+
+@ 0 1 0 0fe4282f32c0a80f06fc2b33793e1273
++           ele não é tabulado e num novo bloco depois dele quando é; ou num novo bloco final
+
+@ 0 1 0 1ce6f63b9178bba60287d0005832c41c
++           No bloco do alvo, ou num novo bloco antes dele quando o bloco é tabulado.
+
+@ 0 2 0 1f62f96273ab296e0048dfb3cc5569f7
++       entry #reorderGroups   move o grupo de membros de uma palavra-chave para antes (por omissão) ou depois do de outra
++           Blocos inteiros movem-se quando os grupos ocupam blocos disjuntos, de modo que os
+
+@ 0 1 0 1ebb4409bbcee68b01504917bbb6c2cb
++           grupos precisam de ser contíguos antes e depois. `Mutation.Placement` escolhe o lado.
+
+@ 0 2 0 0e79eebf1678644d1295aa03327b051e
++       o descodificador interno rejeita é um erro. Estes givens variam cada política num âmbito e
++       são importados por nome, já que `import soundness.*` não importa givens. Por omissão, a
+
+@ 0 3 0 17c4d587d894cb6606eb5fd4a68e19ae
++   entry .lenientTelAbsence   um campo `Optional` ausente ou vazio é `Unset` (por omissão)
++   entry .strictTelFaults   um valor rejeitado num campo `Optional` é um erro (por omissão)
++   entry .lenientTelFaults   um valor rejeitado num campo `Optional` é lido como `Unset`
+
+@ 0 1 0 0ed131a198e89bd70bfbc827d79796f8
++     Duas extensões partilham o nome. Sobre qualquer valor com um `Encodable in Tel`,
+
+@ 0 1 0 19b8cc8c10dbfb630439deb988749116
++     `telp"/office/city"` é um caminho TEL cujo primeiro carácter escolhe o delimitador e cujos
+
+@ 0 2 0 1c22040860946b9c0d435f87e65f5559
++     `TelSchematic`, codifica-o sob o schema derivado do seu tipo, com um nome interno que um
++     corpo BinTEL nunca incorpora, de modo que um descodificador que deriva o schema do mesmo tipo
+
+@ 0 1 0 08cdfad617d80baf17e10c81eef3744c
++     `valueHash` usa para o hash; `bintelDocument` e `Bintel.frame` tornam-o um documento que se
+
+@ 0 1 0 1cfd50e27dcc6b2f05d08040a5acf310
++     `Ratel.Error` para um schema ou valor que não pode ser disposto. Sem recetor, dentro de um
+
+@ 0 1 0 01b44b671750c4111adeaf1f659f705e
++     detetor de mudanças onde o hash do ficheiro acusaria uma mudança sempre que alguém o
+
+@ 0 1 0 1e2bbceb165e04a01aa30be4cc95387f
++     partir de `tel.bintel(schema)`. A assinatura precisa de ter um comprimento válido; caso
+
+@ 0 1 0 10768ba3a0e7fb51114572c17d1b5c6e
++     codificados; o predefinido vincula os embutidos. Precisa de táticas para `Tel.Error`,
+
+@ 0 1 0 1ce9d1820291c80217266f60cd982ca6
++       delegam para cá. Quando o recetor é um `Tel of P from R` e o nome do campo é um literal, a
+
+@ 0 2 0 09f0afe0af4ded681c49e44a60d54cc3
++       `object Tel extends Tel2`, de modo que cada membro declarado aqui é alcançado por meio do
++       objeto companheiro, como `Tel.interpolator` ou `Tel.scalar`, e está no âmbito implícito das
+
+@ 0 1 0 0337045dda0919c91330e9827d3d3416
++       que `name.primaryAtom` é o seu texto; várias capturas podem dividir um átomo num
+
+@ 0 1 0 1704ad70ed72c61102acfc8f203331c4
++       No âmbito implícito para qualquer tipo. Um tipo com um `Decodable in Text` descodifica o seu
+
+@ 0 1 0 18190c6d6cbe69dd1f2e4b8804adfa50
++       kebab-case (um enum composto só de singletons é descodificado por meio do seu codec de
+
+@ 0 1 0 074fd86519be1da71e13adc17c33dd6c
++       Dentro do âmbito implícito de `Tel`, a extensão `encode` deste given pode ocultar o
+
+@ 0 1 0 1d0572c7e14ee54b11ba6255e9ceae87
++       palavra-chave acumulam-se, assim como o descodificador de árvore as reúne.
+
+@ 0 1 0 161ec20f1f0e2c48071f4965693f34b9
++   entry #encodableOver   `value.in[Text over Tel]`: o valor codificado numa árvore e renderizado como texto
+
+@ 0 1 0 1ac0de39142508d2098ece082c0a59e5
++   entry #encodableOverData   `value.in[Data over Tel]`: o mesmo texto como bytes, no `Codepage` em âmbito
+
+@ 0 1 0 1e9174f09c4119c208077ec4b902802b
++   entry #aggregableIn   `source.read[T in Tel]` para um tipo sem `Tel.Parsable`: analisa a árvore e depois descodifica
+
+@ 0 1 0 08f1ff54dd5d7a050e60932ba0322f62
++         parser e o valor predefinido de cada campo e os entrega a `Tel.Parsable.product`; uma soma
+
+@ 0 1 0 0e72f9453d24bfe405794b1b8bb25a90
++         Não é para uso direto. O descodificador de produto preenche os campos posicionalmente a
+
+@ 0 2 0 0b8697b074197f440f938707450b3727
++         campo não repetível repetido, recorre a um valor predefinido declarado e acumula todos os campos
++         ausentes sob uma fronteira `validate[Tel.Focus]`; o descodificador de soma despacha pela
+
+@ 0 2 0 1ce350729b72d99b1e61a5b08ca2dd8a
++     entry .conjunction   o descodificador de produto
++     entry .disjunction   o descodificador de soma
+
+@ 0 1 0 12a10bc7f3efd04016078fc9ac6b090e
++       TEL; o nó vazio sem palavra-chave continua a lançar `Absent`.
+
+@ 0 1 0 13c6bc7fdd1bc89f1f71e655c49e3a8f
++       Um `Boolean` do Scala é um valor, não uma flag do TEL: `active true` é descodificado,
+
+@ 0 1 0 050ca167a227355406af3927a144cd6e
++   entry #telDecodable   `Tel` é descodificado como ele mesmo
+
+@ 0 2 0 016d08017209739a002d6296098c0ce4
++       lado do `#decodable` genérico, para que um ficheiro que importa `Tel.given` ainda o encontre,
++       em vez de derivar `Tels` como um registo.
+
+@ 0 1 0 0a0aa406350756f507cb9a28e4cdd4cc
++       Um campo `Unset` não contribui com nenhum composto para o seu registo, de modo que as
+
+@ 0 1 0 0b85ab2341d59f5f0d3d9f6885324043
++       Captura as `optionalityOptions` em âmbito: sob `strictTelAbsence`, a ausência lança
+
+@ 0 1 0 022192e9a692876d03ad0427284c6fcb
++       valor que o descodificador interno rejeita é lido como `Unset` em vez de lançar um erro. O
+
+@ 0 2 0 0f412eb8fd6470891376fa6c9822f69f
++       Uma coleção é codificada num documento com os compostos dos seus elementos, que o
++       codificador de produto achata em irmãos que partilham a palavra-chave do campo:
+
+@ 0 2 0 1c0e7ec5e79b1ec40bd1f4d14125d02e
++       Repetível: o descodificador de produto reúne num documento todos os irmãos que
++       partilham a palavra-chave do campo e o entrega aqui, onde cada filho é descodificado como
+
+@ 0 1 0 06b2d308ffba6cd301f84309e701c2f1
++   entry #mapDecodable   um `Map` a partir de compostos `entries`, com cada filho descodificado pelos codecs da chave e do valor
+
+@ 0 1 0 0c8920fd93a5a85a06066389d19233f5
++       volta tal como foi escrita (inline, de origem ou literal). Um texto vazio continua a ser um
+
+@ 0 1 0 1108d8f1311ddab31b80dfd9725ccae7
++       `Tel.compound(t"address", Array.empty, Array(street, city))` coloca os filhos num único
+
+@ 0 1 0 1925ab32b2a6633918cd8b87bb036dfc
++       descodificador descodifica por omissão; um primitivo lança `Absent` a partir dele, um
+
+@ 0 2 0 0aeaa5e258477f531367acfbb3bdc4b5
++       de campo elemento a elemento de `Tel2` casem primeiro com coleções e `Optional`. O seu
++       único membro, `field`, é acedido como `Tel.field`. Não se destina a uso direto.
+
+@ 0 2 0 16d01cd22c7755c41f9bbb76d290b5ab
++       escrito à mão é derivada estruturalmente aqui e, portanto, diverge do seu descodificador;
++       dê a ela `Tel.Parsable.fromDecodable(…)` para que o descodificador prevaleça.
+
+@ 0 1 0 1308a6b0e6116b08094ea2bb09682f1b
++ entry .Tel4   o trait que contém `Tel.Provider`, o fornecedor de tipos sobre um schema TEL
+
+@ 0 3 0 110790673e09bd7b0fafb42901aec11f
++       A sua própria camada na cadeia de companheiros de `Tel`, sem contribuir com givens para o
++       próprio `Tel`. `Provider` é acedido como `Tel.Provider`. Não se destina a uso direto.
++   entry #Provider   um fornecedor de tipos sobre um schema TEL: registos tipados cujos campos o schema declara
+
+@ 0 2 0 1eca9100a33cf4ce0b84f7b56728a63c
++         `object ContactRecords extends Tel.Provider(schema)`, declarado num ficheiro próprio,
++         lê os seus `Tels` enquanto o código compila e dá a `ContactRecords.record(tel)` um tipo
+
+@ 0 2 0 12818b38e67e7411102bef494fd1bd63
++         lido no tipo que o seu validador nomeia: `string`, `identifier` e `type-name` como
++         `Text`, `sigil` como `Char` (falhando com mais de um carácter), uma flag como
+
+@ 0 1 0 038f7c0cb57822c517922ac91db6936d
++         mesmo rótulo no âmbito onde `record` é chamado, como `given ("handle" is Intensional in
+
+@ 0 2 0 0b87942fa049b6fa10bf10abd7fd4cb9
++         uma `List`; uma struct ou uma referência a uma definição de registo é lida como um
++         registo aninhado; um select é lido como um campo opcional por variante. Um campo
+
+@ 0 2 0 00089e8cdbbaa0e10f882062be2a3efb
++         Um fornecedor também fala a linguagem das aceitações: `#acceptance` é o que um leitor
++         desses registos envia, e `#receive` apresenta uma resposta para `record` com todas as
+
+@ 0 1 0 1d8101b9dc5c30a31d99758a1721a8e7
++     entry .sigil   o validador `sigil` é lido como `Char`, falhando com `Tel.Provider.Error(NotSigil)` num átomo mais longo
+
+@ 0 1 0 05b8ba342ce9cee1044157f83bbc0b81
++     entry .Error   lançado quando um campo de um registo é lido de um documento que não está em conformidade
+
+@ 0 1 0 0605d7db7fa121d515521d90d637866a
++     entry .fieldsOf   os membros polyvinyl de um `Tels.Struct`: um por campo, com registos aninhados e variantes de select
+
+@ 0 2 0 0c6c640080c1c4c3089a485dc37c1637
++     entry #tels   o schema pelo qual este fornecedor lê
++     entry #fields   os membros do registo, a partir do schema composto; um schema que não se compõe aborta com `Specification.Error`
+
+@ 0 1 0 02c4583e15b80f1a1506d19969fdc431
++     entry #acceptance   a aceitação que um leitor desses registos envia: a base exigida, todas as camadas oferecidas, autocontido como fallback
+
+@ 0 1 0 1b0ee86760c3229b11ce45444a99bd52
++     entry #Origin   de onde os registos são lidos: `Tel`
+
+@ 0 1 0 0df37dd58f80c62b0231a53ede446479
++ entry .Tels   um schema TEL: uma struct raiz, definições nomeadas de registos, escalares e selects, e camadas
+
+@ 0 1 0 0f1789b8f66e76b8086f3ec9b163c8d8
++       `#name` do schema, a struct `#document` com que a raiz de um documento deve casar, os seus
+
+@ 0 1 0 098c190785f13606040cb8402cf40290
++       como documento de schema, ter o seu hash calculado e ser assinado.
+
+@ 0 1 0 127b09bcbadf41f91efff2aa74cea83d
++       `Telp` até ao elemento problemático.
+
+@ 0 1 0 136628cc2205551106cbb7189a8dff01
++       própria: `.Layers` compõe uma base com as suas camadas (§20.3); `.Validation` verifica as
+
+@ 0 1 0 1fbe353e304f092c1f262e8c3d5c2d3f
++       `.SemanticReconstructor` leem um schema de volta a partir do seu documento ou do seu
+
+@ 0 2 0 06f8c8ba4a49d06211bec78f4e8ff22b
++       do BinTEL §8.2; `.Decoder` valida um documento antes de descodificá-lo; e `.Axiom` contém
++       os dois schemas que todas as implementações trazem embutidos, o schema dos schemas e o schema
+
+@ 0 1 0 1c90828f1270daa602bb0f777a0c0f47
++       O mixin `Tels2` contribui com os givens `TelSchematic` pelos quais um tipo deriva o seu
+
+@ 0 1 0 1dd816b486c7b19717bfd8e950f1934a
++       `tels`, que os monta num schema. `Tels` herda-os, de modo que estão no âmbito
+
+@ 0 1 0 10875f78de1a063516689bb98833194b
++       `required` não é `Loose` é obrigatório, e um cujo `repeatable` é `Loose` repete-se. O
+
+@ 0 1 0 17ea50d378e137160bbb56e262e9d4ec
++       uma struct, únicas entre os seus campos e as variantes dos seus selects (E201), e `tel` é
+
+@ 0 4 0 182ddd16dd89805710a55088db63597b
++       schema composto (`Tels.Layers.compose`) não tem nenhuma: as suas camadas foram incorporadas.
++   entry #sigil   o sigil de observação que o schema declara, se houver; `#` é o predefinido
++       Um único carácter que não seja espaço em branco, letra, dígito, colchete nem `+`
++       (E207). `Tels.Validation.validate` verifica-o.
+
+@ 0 2 0 028ff3410f0467280ca4c132afec5308
++       `Sigil` e `String` primeiro, pois cada documento de schema os declara implicitamente;
++       um schema construído à mão ou derivado de um tipo não precisa de fazê-lo, já que
+
+@ 0 1 0 14c690587b425bc40d126ffea17f82fa
++       descodificação de um corpo de schema incorporado (BinTEL §6.2) sob o axioma `tels`. É o
+
+@ 0 1 0 052b062ecb9261b3136411507b4f5389
++       lançado (`RequiredMemberAbsent`, E307) quando falta ao elemento o seu `name` ou o seu
+
+@ 0 1 0 0775c6d0f9c6a6c31fd0a16d67d02351
++   entry .Polarity   se a flag de um membro foi afrouxada, apertada ou deixada por omissão
+
+@ 0 1 0 1c0b38db7f0a04250bb7bee43790f887
++       schema derivado tenha o mesmo hash que o schema que o seu autor teria escrito: um `field`
+
+@ 0 1 0 0e7304c6635b138b09b79eacab5718da
++   entry .Field   uma palavra-chave com um tipo, numa posição de membro
+
+@ 0 2 0 05f2823e72032ee5136339887fae60aa
++         Uma linha `field` de um schema: a sua `#keyword`, o seu `#fieldType`, as duas
++         polaridades, um `#default` opcional (apenas num membro escalar obrigatório, E203),
+
+@ 0 1 0 0f9514de65a555070ef4f91d2f00fbac
++         chaves existirem continue a compilar; a ordem de palavras-chave da linguagem de schema
+
+@ 0 1 0 1f44b478f7af32da0b5707a5729bb90f
++         `field` é lido como a flag e nunca como um valor predefinido.
+
+@ 0 1 0 1242ff038d11a71515340bd50187f49f
++         Escrito `index /country /city` abaixo de uma linha `field`. Cada um dos seus `#paths` é
+
+@ 0 1 0 0b5112d9fc2a902f1ae10422ac402b5f
++   entry .SelectRef   uma referência a um select nomeado, numa posição de membro
+
+@ 0 2 0 0c9869a86cd7dbe81b3d9baef048bab2
++         referencia em `#reference`. As suas polaridades determinam se alguma variante deve estar
++         presente e se várias podem estar. Um select numa posição de membro só pode ser
+
+@ 0 1 0 1fac1cb2e3afbc3a0ff9716671c3b242
++         `#variantType` é o que vem depois dela, tipicamente um `Tels.Reference` a um registo.
+
+@ 0 1 0 0b89c95db9bef2ab17b16b706f5a255c
++       Só uma referência, `Flag` ou um escalar embutido podem ser escritos num documento de
+
+@ 0 3 0 023622113f4f80bb1215c12ec2c9d069
++         A forma da raiz de um documento, do corpo de uma definição de registo e da sobreposição
++         de uma camada. Os seus `#members` são preenchidos em ordem pelos átomos e filhos de um
++         composto (§20.2), e os seus `#validators` são aplicados à instância inteira.
+
+@ 0 2 0 1681d2ae16341cf601ceef6ef98d6a01
++         Um tipo escalar inline numa posição de membro. Os seus `#validators` são nomes resolvidos
++         por meio de um `Tel.Validator.Registry`; os seus `#patterns` são expressões RE2 (§21.8) que
+
+@ 0 1 0 01d1a944ead50eb8030f6006847d59bb
++         nomeia o codec que dá ao escalar a sua representação BinTEL (§21.7).
+
+@ 3 1 0 05e472f249acccc40842b0158ab7d800
++     entry #width   o número de bytes que se afirma que a forma codificada de cada valor tem, para o RaTEL
+
+@ 0 1 0 12f9c3bb45064c7819ba4c66c770adf3
++       Um membro do tipo `Flag` é escrito como a sua palavra-chave sozinha, inline entre os
+
+@ 0 2 0 0a992bb3d50f74c903c3847f177c3c36
++         O `#name` resolve-se, através do espaço de nomes composto e depois dos embutidos de
++         `Tels.Builtin`, para um registo ou um escalar quando usado como tipo de campo; um nome
+
+@ 0 3 0 16f64c2faf17ac0e14eff2d7ed2f6889
++         opcional. Um campo refere-se a ela por `Tels.Reference(name)`; um schema nunca aninha
++         a struct de um registo inline.
++     entry #name   o `TypeName` do registo
+
+@ 0 1 0 0c6fad5d5ef0dfad0ee1711603161705
++     entry #validators   os nomes dos validadores aplicados a cada instância
+
+@ 3 1 0 0a39e5dcd4fec24a0ef15304ed75cbac
++     entry #width   o número de bytes que se afirma que a forma codificada de cada valor tem, para o RaTEL
+
+@ 0 2 0 126c1490888874a813385fcbb667ee60
++         Uma declaração `select`: `#name`, as suas `#variants`, `#validators`, uma `#description`
++         opcional e, apenas numa camada, as `#excludes` que ela remove das variantes da base.
+
+@ 0 1 0 01a618b85a14a7471f75eec6bd61eff8
++         (E213), e as suas exclusões não devem esvaziar um select referenciado por um membro
+
+@ 0 1 0 1ff30b5213dfe3cb1e91ecfe1b9afdd8
++     entry #excludes   numa camada, as palavras-chave de variante removidas; vazio depois de composto
+
+@ 0 1 0 0f42657129f8ad8b04bf1b9a157614a2
++         Uma declaração `layer` do §20.3. A sua `#overlay` é mesclada à raiz do documento, e os seus
+
+@ 0 2 0 1f757c266c45683105b7d127207a1e72
++         uma definição de um nome que a base já tem refina-o, e um nome novo é adicionado. As
++         camadas são o que permite que um schema partilhado entre programas seja estendido
+
+@ 0 1 0 02924a4546c9d39c105104d932bc8eb4
++     entry #records   definições de registo adicionadas ou refinadas por esta camada
+
+@ 0 1 0 0c2f8decc1d4dead1c738d49d67062d9
++     entry .Sigil   `Sigil`: um único carácter válido como sigil
+
+@ 0 1 0 1b3eac14c870dfb5063b34d3a26389f2
++         Valores `Tels` codificados à mão que espelham literalmente os documentos canónicos
+
+@ 0 1 0 05ad8d84ec689014051537d1d84b5f04
++         trocado. Cada documento de schema é atribuído sob `.tels`; `Tels.Renderer` e
+
+@ 0 1 0 0f568a873ff7c9b4075d98c29f474f4f
++         O schema sob o qual um documento de schema é tipado. A sua raiz recebe `name`, um `sigil`
+
+@ 0 1 0 13b4718459ee08870bbb308f3593c69d
++         `validate`. A ordem dos membros do registo `Field` coloca `key` antes de `default`, o
+
+@ 0 1 0 1df3c47a5640c380086934b8b6e9efc1
++         repetíveis. Os seus escalares `Signature` e `Component` têm as codificações
+
+@ 0 1 0 0ccc220f3104547911e1a61b3ab34f47
++   entry .Decoder   valida um documento contra o schema no âmbito e depois descodifica-o
+
+@ 0 2 0 1eeb6d77fa8ac9361761e93fe2962953
++         antes de devolver o documento ou descodificá-lo, de modo que um documento é verificado
++         contra o seu schema e depois lido como uma case class numa única expressão. São
+
+@ 0 1 0 0c3888e383f7671b0abe09519adf2d57
++         Sob a tática predefinida de falha imediata, a primeira violação E2xx/E3xx aborta com um
+
+@ 0 2 0 1891e338f615a670091dd20108d623af
++         documento acumulam-se, cada uma com o `Telp` do seu elemento.
++     entry .validate   verifica um documento contra o schema no âmbito e devolve-o inalterado
+
+@ 0 1 0 056de74fdb1c45ed0ebc193b00793ecf
++         codificações declaradas (§21.7) sejam verificadas contra os codecs no âmbito. Cada uma
+
+@ 0 1 0 1417bded23f341c90afdec2fb08e7c1c
++     entry .asValidated   valida e depois descodifica como `tel.as[T]`
+
+@ 0 1 0 10d3e990b3a6e2ed08a8846c9a938c81
++         referência, e o leitor resolve-o por cinco passos, em ordem: `Embedded` (o quadro o
+
+@ 0 1 0 0e8760a130f637171963b6dc4c94f333
++         vocabulário: a taxonomia `.Step`, a abstração `.Store` com a sua implementação em memória
+
+@ 0 1 0 0c4a0309f8c5345c148d68b5f6038888
++           a implementação em memória usada como cache durante a vida do processo e como duplo de
+
+@ 0 1 0 10acdf2d961e3c410688d29e630a3c8a
++             programador.
+
+@ 0 1 0 0c1b58088d354cf219b3bafd00f70b5b
++           Implementada pelo formato LIRA (no seu próprio repositório); uma implementação sem
+
+@ 0 1 0 1ab8864d211860941525a8f1bc6e0d13
++   entry .Layers   compõe um schema base com as suas camadas (§20.3)
+
+@ 0 1 0 0cb9ec3f7fef50210f8b8944a6664a31
++         `Tels` plano cujo `layers` é vazio. As definições de registo, escalar e select de uma
+
+@ 0 1 0 0b7bdb5deac52258017f0ae6bf10bbcc
++         um nome novo é adicionado — e a sua sobreposição é mesclada à raiz do documento. As
+
+@ 0 1 0 175a19c7a14385ef15f28601567038e7
++         membro redeclarado pode apertar uma polaridade, mas não afrouxá-la (E214, E215); o seu
+
+@ 0 1 0 0a99385041712df90549e949b19ed1d8
++         uma única grafia canónica.
+
+@ 0 1 0 1a03dc3f5bd31d421f685b84d89bfec3
++         selection)` aplica apenas as camadas nomeadas, na ordem de declaração, quando
+
+@ 0 1 0 1010890cac84bdb71f78c307d77910f6
++         variante (E202) e nenhuma exclusão (E216), cada padrão um RE2 válido (E222) — e são
+
+@ 0 2 0 1155e31cedee94d80b1f7e26e11aabd2
++         variantes dos seus selects (E201), `tel` reservada (E208), referências que se resolvem
++         para a categoria certa (E209, E217), um valor predefinido apenas num escalar obrigatório
+
+@ 0 1 0 1f4708baa98cf9650d94179b6cbf7afc
++         acedida por meio do given `Tel.telsDecodable`, como `tel.as[Tels]`; o que permanece
+
+@ 0 1 0 173081aa5a9213161cced9342f4c06de
++         átomo é o valor predefinido.
+
+@ 0 1 0 1e57ed24bdab453500ac9d956bedb988
++         Compara o nome, o sigil, a struct de documento e as listas de registos, escalares,
+
+@ 0 3 0 0a44dbaa9ef884c918206dc1d423d094
++         que reconstrói um `Tels` a partir do elemento semântico produzido pela descodificação de
++         um corpo de schema BinTEL incorporado sob `Tels.Axiom.tels`. É acedido por meio de
++         `Tels.elementDecodable`; os seus membros são privados ao pacote.
+
+@ 0 1 0 03a6eeff867bb67311492fb935f3aa17
++         tem o seu hash calculado e é assinado exatamente como um documento analisado. A
+
+@ 0 1 0 02cf4ae3fe2dd82203720225eb9b388b
++         referência, `Flag` ou um escalar embutido podem ser escritos num documento de schema,
+
+@ 0 1 0 16a229eef9c9ba37197d4f0c90df7773
++           escrito, ter o seu hash calculado nem ser assinado.
+
+@ 0 2 0 0e92b37bdba7728f103e640489b0ced7
++         Um *átomo* é a menor modificação que pode aparecer sozinha numa composição: um membro
++         ou validador de um registo, um validador, os padrões, a codificação ou a descrição de
+
+@ 0 1 0 03960fbb4aa1d2ea1da462f4b08aa919
++         validador do corpo. Cada átomo, exceto a cabeça — o `name` e o `sigil` da base —, é
+
+@ 0 2 0 0b064d5ae5abc5d41dee440b534c7666
++         `Tels.Layers.composeComponents` o aplica. Um `.Group` é a base ou uma camada com os seus
++         átomos na ordem canónica.
+
+@ 0 2 0 05b47a607ec84f651d883f9555bdd9cc
++         cada membro opcional torna-se um átomo que ele pode aceitar, de modo que dois tipos que
++         concordam nos seus campos obrigatórios interoperam, por mais que os seus campos opcionais
+
+@ 0 1 0 01051058b0011c1a08c631e36e5e09c6
++     entry .Group   a base (nome ausente) ou uma camada, com os seus átomos na ordem canónica
+
+@ 0 1 0 0172dd0cbe2670bc18bf5018052c863a
++           A ordem canónica é a cabeça (só na base); os átomos de cada registo, escalar e
+
+@ 0 1 0 1f500c5215f1d1491f11e8e2782222f7
++       entry #atoms   os átomos, na ordem canónica
+
+@ 0 5 0 0a4c03f466807838085f123b1fe372f8
++     entry .base   o grupo da base: a cabeça seguida dos átomos das suas definições e do seu corpo
++     entry .layer   o grupo de uma camada: os átomos das suas definições e da sua sobreposição
++     entry .expansion   uma sequência de grupos achatada nos seus átomos
++     entry .split   a base obrigatória de um schema, e os seus membros opcionais como átomos que ela pode aceitar
++         Devolve `(base, atoms)`: a base mantém os membros obrigatórios da raiz e cada definição
+
+@ 0 1 0 1236eaffa208d1731c7ebcb8b1951e7c
++         composto sob `sub`. Registos são subtipados por extensão — cada membro obrigatório do
+
+@ 0 1 0 18c1de8618ababbb03411c4194cfa6c5
++         que ele usa como chave é chave; selects, por estreitamento — cada variante do select
+
+@ 0 1 0 13bc0c81d2eec1fb17846e6c40c4b0cf
++         codificação mantida. As referências desdobram-se coindutivamente, de modo que a
+
+@ 0 2 0 089f5693b1aeda311bb6a3d7bdc5f5d6
++       Incorporado ao companheiro `Tels` para que os seus givens estejam no âmbito implícito de
++       `Tels.Type`; não se destina a uso direto. `Tels` herda os seus membros, que são acedidos
+
+@ 0 1 0 1a8702c2fda1549e1b4a012476bcfe86
++       construção, sobre a sua forma de transmissão. Está no âmbito implícito por meio do
+
+@ 0 1 0 058a69146c8db2170c36ba7c80cf0b37
++       O campo é escrito `optional`; as suas definições, camadas e identidades são as de `T`.
+
+@ 0 1 0 1c127f6b11638cfd1631bf962787bebe
++       TEL repete um campo em vez de envolvê-lo numa coleção: `item 1`, `item 2`, `item 3`
+
+@ 0 1 0 1b3f5af443c673c209eca52c2d451eeb
++       A struct `entries` é inline — não tem registo próprio a ser referenciado — então um
+
+@ 0 1 0 19789d91689669210a3abc46d2282ffc
++       Uma case class é derivada como um registo dos seus campos, cada palavra-chave sendo o
+
+@ 0 3 0 0e9e9a457d7dee8e0e7ea4968ee4eb20
++       camadas. Um enum ou sealed trait é derivado como um select dos seus casos, com os casos
++       `@retract(layer)` excluídos pela camada nomeada; numa posição de membro, uma soma é
++       acedida por meio de um registo chamado `<Sum>Value` que contém um `select` dela, já
+
+@ 0 2 0 1693b83f6d96e71700fe6fb47c1281cf
++       contribuem, dá nome a elas — um tipo mantém o seu nome simples, a menos que outro tipo
++       alcançado a partir da raiz o partilhe, caso em que cada um é qualificado pelos seus
+
+@ 0 1 0 068031da30bd35bc14132cb1ac5ba539
++       `ElementCode`), aprofundando até que difiram —, regista cada registo e select uma
+
+@ 0 1 0 0a0325cb234547401329de6c69490734
++       encontrarem. O registo do próprio tipo raiz só é registado quando algum membro o
+
+@ 0 1 0 1072eeb51c58f6940fb60978458d8606
++       O schema é tirado da própria `Morphology` que o codec carrega e reificado num
+
+@ 0 1 0 1a3415cf3058e0d10a2ec9fae40e41e9
++       `jsonSchematics` do jacinta. A opcionalidade e a repetibilidade são registadas no
+
+@ 0 1 0 14f6653e66e8460217e38aa8c0161a1c
++       acrescenta o que o TEL regista no campo e não no tipo — `#polarity` e `#repeatable`,
+
+@ 0 1 0 1294f00886fdcb0a0d8a5244b5a69ed7
++       com que um tipo contribui para o espaço de nomes do schema: as suas `#identities`, as
+
+@ 0 1 0 16e90d55b6e882a0132828fed000cf40
++       `#fieldType` com que um membro do seu tipo é declarado (uma referência ao seu registo,
+
+@ 0 3 0 12f84c92bdfa77761dd7ed08a5a77508
++       um tipo e não no seu nome: um tipo mantém o seu nome simples, a menos que outro tipo
++       alcançado a partir da raiz o partilhe, caso em que cada um do grupo é qualificado
++       pelos seus tipos envolventes até à menor profundidade que os distinga, de modo que um
+
+@ 0 2 0 1956ce2c73ee700c1104f7f4430db934
++   entry .Definitions   as definições de registo e de select com que um tipo contribui
++     entry #records   definições de registo, a do próprio produto primeiro
+
+@ 0 1 0 1f05521c1ad0bf2308d2e8c5e6583057
++   entry .Identity   a identidade de uma definição derivada: o nome simples de um tipo e os seus nomes envolventes
+
+@ 0 1 0 0610f6bbfd1467b10bb5846e5b8a7c31
++     entry #enclosing   os nomes dos âmbitos envolventes, do mais interno para fora
+
+@ 0 1 0 12bb7f9d4a9a1f3f13f425f3a90ba892
++         Cada nome envolvente contribui com as suas letras e dígitos ASCII, em maiúscula inicial,
+
+@ 0 1 0 0b6d8c91a7ee51490ab651dc3c33afab
++         `PkgPhraseCode` na profundidade 3. Um âmbito anónimo não contribui com nada.
+
+@ 0 1 0 1a9f5d15723dae9b0e6fd27934657072
++         dois tipos numa única definição.
+
+@ 0 1 0 0d1134c594aa081f02906e4d7350b9ce
++     entry #ambiguous   os nomes que dois tipos distintos ainda partilham após a qualificação
+
+@ 0 2 0 010021a79d72f09d03ec786de1fca20e
++   entry .merge   camadas de mesmo nome, contribuídas por vários campos ou registos aninhados, fundidas numa
++       Na ordem da primeira aparição. Os membros e validadores da sobreposição, os registos e
+
+@ 0 1 0 0a3b5b073c76189e114fb4a1e693a6c8
++       soma alcançada por meio de vários membros contribua com as suas exclusões uma vez cada.
+
+@ 0 2 0 0fba2300a1106ebb1d10b687435729b4
++       `Loose` para `Optional[T]` e para coleções. `Implicit` em vez de `Tight` por omissão, de
++       modo que um schema derivado tenha o mesmo hash que o schema que o seu autor escreveria,
+
+@ 0 1 0 1a9fec9c864dccf715d4831cfa70688e
++   entry #schema   o schema do tipo, com as suas definições nomeadas por uma `Naming`
+
+@ 0 2 0 1362ffb9c57095931cc021b57004a7e5
++       O próprio schema, para um escalar ou flag; uma `Tels.Reference` ao registo registado,
++       para um produto; uma referência ao registo envolvente `<Sum>Value`, para uma soma.
+
+@ 0 1 0 046c30189131bc090dd96fd411d5fb6d
++       juntas, de modo que dois tipos que partilham um nome simples são distinguidos antes
+
+@ 0 3 0 1a4a6a8f46d34efb17d3faab76d0156e
++   entry #layers   as camadas que os campos `@assign` de um produto formam, tal como um registo aninhado contribui com elas
++       Cada camada refina o registo pelos campos que agrupa; uma soma contribui com as
++       camadas que os seus casos `@retract` nomeiam, cada uma um select com o nome da soma que
+
+@ 0 1 0 02e793427fd80882018591388f1de0d1
++   entry #rootLayers   as mesmas camadas, tal como o documento raiz contribui com elas: os seus próprios campos na sobreposição
+
+@ 0 1 0 144a68e7a780ad291aca95acc988d79b
++ entry .TelsDerivation   o `Derivable` por trás de `Tels.schematic`: produtos em registos, somas em selects
+
+@ 0 2 0 18f435be295790001b6af7487f311f9a
++       `conjunction` deriva um produto como um `TelSchematic` cujo `schema()` é a struct dos
++       seus campos sem camada, cujo `fieldType` é uma referência ao seu registo, e cujos
+
+@ 0 2 0 054d37faa709b613130035e13140cb21
++       select nomeado dos seus casos, com anotações `@retract` formando camadas que excluem
++       casos, e um registo envolvente `<Sum>Value` para uso numa posição de membro. As
+
+@ 0 1 0 056943a61fdc1da81687d6b7e4a54cce
++       gerados nos módulos do utilizador, não porque uma instância deva chamá-los à mão.
+
+@ 0 1 0 0404c31dae0f84ed1a7c02b39ba50394
++       num parser em estágios, possa reafirmar o tipo do parser na borda.
+
+@ 0 3 0 0b68f123493f615517e7d2bda37161ec
++       O leitor fica posicionado logo após a palavra-chave. A região termina numa linha
++       menos indentada, num separador de documentos ou no fim da entrada.
++   entry #keywordWord   a próxima palavra-chave compactada num `Long`, para comparação com constantes literais
+
+@ 0 1 0 19381028ea5e57320720a84225004d44
++   entry #finishLine   consome a própria linha da entrada, deixando os seus filhos para quem chamou
+
+@ 0 1 0 0f99b773cdce80360c32fdbf617ebe09
++       campos de um registo aninhado, um nível mais fundo.
+
+@ 0 2 0 1b51345016bdb6da0e591ce804009907
++       Para a pré-passagem posicional de um parser de registo derivado (§19.2).
++   entry #skipEntry   salta a entrada inteira: uma palavra-chave desconhecida, ou um campo não repetível repetido
+
+@ 0 1 0 10d2f78e857765ff08ca77d9cfd10438
++       enquanto o parser ainda está na entrada; o ordinal diz se a extensão registada ainda
+
+@ 0 1 0 08bd6715dec75ed512e3067a30122a36
++       O primeiro carácter de um caminho seleciona o seu delimitador, e não há escape — um
+
+@ 0 1 0 183d5502ecdaf62c198d40e78b8b9c67
++       `Tel.Focus`, o foco sob o qual os erros de descodificação se acumulam: um foco
+
+@ 0 1 0 1f035d154c14c64c172503d293fdaa9f
++       com o `Tels` composto sob o qual ele foi atribuído no âmbito, e responde com uma
+
+@ 0 1 0 11af650789f112dd1c2a5e84df44bd12
++         seletor de chave num tipo sem campo-chave; e `KeyNotFound`, nenhuma ocorrência com
+
+@ 0 1 0 1e49cc9d1f5d63a400dc0d84e79446f0
++         `One(element)` quando o caminho termina num membro não repetível, numa ocorrência
+
+@ 0 1 0 02b7faf971728e651b9970caecf2c68b
++         numa palavra-chave repetível sem seletor.
+
+@ 0 2 0 0a5bd582ad6e5f721bb4ee4dfc46d77d
++       O primeiro carácter seleciona o delimitador; o resto é dividido em cada ocorrência
++       seguinte dele. Só o delimitador é `.Root`. A descodificação de texto em caminho,
+
+@ 0 1 0 156fca39524a2f6b0a775958e72b78af
++       A descodificação constrói um foco de dentro para fora — um bloco `focus` externo é
+
+@ 0 1 0 13c341c0d1e6bb641de69598fcf8123c
++   entry #resolve   o elemento ou as ocorrências que o caminho seleciona num elemento tipado, sob o `Tels` no âmbito
+
+@ 0 2 0 12799a3ac25b21ce09bb395619400fef
++       `Tactic[Tel.Error]` e de `Foci[Tel.Focus]`. Os valores predefinidos são materializados no
++       elemento atribuído, então uma chave fornecida por uma predefinição ainda seleciona; a seleção
+
+@ 0 1 0 1c24ee82e6047d1b07b8bab6f7f4fca3
++       Um schema guarda os seus padrões (§21.8) como texto, para que um `Tels` continue a ser
+
+@ 0 1 0 04b25c0aaaf60cc50e8baff83d8759ea
++       o resultado de cada padrão — inclusive o facto de não ser RE2 válido, para que um padrão
+
+@ 0 4 0 0ab4168d9d192208000fff737a93c370
++ entry .assign   `@assign(layer)`: declara um campo de case class numa camada de schema
++     Uma anotação num campo de uma case class, que nomeia o objeto de camada ao qual o campo
++     pertence (§20.3): a base do schema derivado omite o campo, e a camada declara-o,
++     refinando o registo ao qual o campo pertence, ou a sobreposição da raiz do documento,
+
+@ 0 1 0 12816f20a95aa7c2031a440e568d5131
++     anotação compõe-se com `@name`. A camada é um objeto singleton que estende
+
+@ 0 3 0 18ff8182a75c62b4048055e3515a4b4c
++     Uma anotação num caso de um `enum`, ou numa case class ou objeto que estende um
++     sealed trait (§20.3): o caso continua a ser uma variante do `select` da base, e o select
++     de mesmo nome da camada nomeada exclui-o, de modo que um leitor que aceita a camada diz
+
+@ 0 2 0 1980246c0f8afb2e0492996a968058ce
++       Importar `conversions.encodableToTel` traz para o âmbito léxico uma `Conversion` que
++       permite fornecer qualquer valor `Encodable in Tel` diretamente numa posição que espera
+
+@ 0 1 0 08453ed376ee8d0d1f24a81f99560c93
++       pacote funde-se com o `conversions` do próprio guarda-chuva.
+
+@ 0 2 0 181ca95a8c446e1d0366296f9d9ca042
++       desbloqueia a sintaxe dinâmica — `tel.name`, `tel.address.city` — pelo resto do âmbito,
++       para aceder ao interior de um documento cuja forma só é conhecida informalmente. A
+
+@ 0 1 0 0cfe6e2da2f664310e941f980e5eaae7
++ entry .Bintel   a forma binária BinTEL de um documento TEL tipado: enquadramento, codificação, descodificação e análise direta
+
+@ 0 1 0 0c588bc512401c2907568bfb40fc0e8e
++       documento; `selfContained` e os descodificadores `…SelfContained` levam o schema junto
+
+@ 0 1 0 15456342395ecae609735ff4dca6199e
++       `element.bintel(schema)` fazem-no, e `Bintel.read[T](bytes)` é o seu inverso.
+
+@ 0 2 0 1332d1eaf38f91451a17595eabe70070
++       o axioma `tels` —, de modo que um leitor pode delimitar, saltar ou encaminhar documentos
++       sem o seu schema, e vários documentos podem partilhar um mesmo stream.
+
+@ 0 1 0 068a61a6922556ab1867d0c06529576a
++       Cada falha nos bytes é um `Bintel.Error` (erro `↯/s.118.5`) cujo `Reason` é um dos
+
+@ 0 1 0 086fd22ec45808fd070ca01785323f01
++       descodificador; a entrada do erro os lista. Um escalar cujo schema declara uma
+
+@ 0 1 0 18da1c3eacf1ac731ef7cd50367cff89
++       escalar codificado sejam a recodificação do seu texto descodificado (B15).
+
+@ 0 1 0 0e04caa73cde0d740cb6deedeac4b421
++       Cada descodificador trata as suas contagens como hostis: uma contagem de filhos maior que
+
+@ 0 1 0 17dada9c8df6ad4c1ffb5b573288c797
++   entry .Framed   um documento de schema externo desenquadrado: os seus bytes de assinatura, os seus bytes de corpo e a sua continuação
+
+@ 0 2 0 1823c30d4ec9e35208bb592a8c79f317
++         descodificado, então o schema ainda não é necessário. Esta é a forma com que um
++         roteador trabalha quando escolhe um schema por assinatura antes de descodificar.
+
+@ 0 1 0 086d8ec96b34ce991acfa5debb46cec4
++   entry .Document   um documento descodificado: os seus bytes de assinatura, a sua raiz `Tel.Element` e a sua continuação
+
+@ 0 2 0 1674f9df5ed2493a139e8a0f21a0f932
++     entry #root   a raiz do documento descodificada, um `Tel.Element.Node` tipado pelo schema
++         Decodifique-a novamente num valor tipado com o mecanismo de `Bintel.read`, ou
+
+@ 0 1 0 01c00ef4a11f35f5028691cd78adde81
++       na ordem canónica do TEL §7.2 — membro a membro, na ordem de declaração, preservando a
+
+@ 0 1 0 1f132f9cd69909ae12636756cd07bf3d
++       descodifica o documento contra os membros errados. Bytes que sobram após a raiz são
+
+@ 0 2 0 168c194c8de8ffb0160fa91c0e2cabc2
++       o texto descodificado não reproduz os bytes.
++   entry .read   bytes de corpo BinTEL diretamente num valor tipado, derivando o schema do tipo
+
+@ 0 3 0 112381009980ae631a411c182da493bc
++       `Tels.tels[Person](t"root")`, descodifica o corpo sob ele, apresenta a árvore como um
++       `Tel` e descodifica-a com o `Tel.Decodable` do tipo. O tipo precisa de um `TelSchematic`
++       (cada case class e soma selada deriva um) e a chamada precisa de uma
+
+@ 0 1 0 1c20cb25ff65d41d01f0727021e1aa6f
++       descodificação no formato textual são todas materializadas. `.parse`, com um
+
+@ 0 1 0 17f4526d67a1a321018c64e3a3f3ae14
++   entry .parse   bytes de corpo BinTEL diretamente num valor tipado por meio do seu `Bintel.Parsable`, sem árvore intermediária
+
+@ 0 1 0 0c8815a0bc65e64005d7029f8fa2ec3c
++       `Person is Bintel.Parsable` no âmbito, que consome o corpo da struct elemento por
+
+@ 0 1 0 1c35f391f8f530ea0f14414fe30badb7
++   entry .unframe   separa um documento de schema externo em assinatura e corpo, sem descodificar o corpo
+
+@ 0 1 0 1d242e8dc3d25d93074f9c8ca856fd96
++       lançado pelos descodificadores —, e a continuação é devolvida, não julgada.
+
+@ 0 1 0 09d98f6c247493a01af6f6de85879a3d
++   entry .documentExtent   onde termina o documento que começa num offset, lido apenas do seu cabeçalho
+
+@ 0 1 0 1721c5f91bca56920373a40c7ec09cc6
++       um leitor pode contar, saltar, dividir ou encaminhar os documentos de um stream a custo
+
+@ 0 1 0 0f48ee02570b8d88189e3884c999f2fa
++   entry .decodeDocument   descodifica um documento de schema externo e informa onde começa a sua continuação
+
+@ 0 3 0 07a85bed34f2aa831a97cf553acd5cab
++       descodifica o seu corpo sob `schema` e devolve um `Bintel.Document` com a assinatura, a
++       raiz e a continuação. Os bytes além do documento não são descodificados nem validados, e
++       não precisam de ser BinTEL. O comprimento declarado deve concordar com a extensão
+
+@ 0 1 0 16eb0a2927ddf57f1b0aa81f572c8125
++   entry .decodeWholeDocument   descodifica um documento de schema externo que deve ser a entrada inteira
+
+@ 0 2 0 11536aa4eb2d8d8a0ce62830df97ebee
++   entry .decodeStream   descodifica cada documento de um stream, em ordem, cada um pelo seu comprimento declarado
++       `Bintel.decodeStream(data, schema)` segue as continuações desde o offset zero até ao fim
+
+@ 0 1 0 1164d736cf6549d603d7d0c790e1e885
++       vazia. Cada documento é independente: um de schema externo é descodificado sob `schema`,
+
+@ 0 1 0 12b1750fd920c6b008c00bb9d764ba06
++       posição, e a descodificação para no primeiro erro.
+
+@ 0 1 0 10fa02ea0db14b3b0e323a860205eaac
++       `.frameSelfContained`. Um recetor que tenha apenas o axioma descodifica o resultado com
+
+@ 0 1 0 1eb0e46005b7fa7e1f0be3ce2ffdc4b4
++   entry .decodeDocumentSelfContained   descodifica um documento autocontido sob o schema que ele carrega
+
+@ 0 1 0 10523008fd37321504f149b240599537
++       assinatura e o corpo do schema embutido; descodifica o corpo do schema sob o axioma
+
+@ 0 1 0 0c6c7428282454cf03c166f64e1c9868
++       (`EmbeddedSignatureMismatch`, B11); e só então descodifica a raiz do documento sob o
+
+@ 0 1 0 010fd4f15a9371c710e808481466e57c
++       um recetor que exige um schema *confiável* deve comparar a assinatura com as que
+
+@ 0 1 0 0cd839482bfa2f781c34b5e05abf83b6
++   entry .decodeWholeDocumentSelfContained   descodifica um documento autocontido que deve ser a entrada inteira
+
+@ 0 1 0 13242c06b36be63805de4120432160fe
++   entry .text   um documento BinTEL como texto BASE-256, um carácter por byte
+
+@ 0 1 0 0f9c95e2409454701659c972e4d6d3bb
++       `.fromText`. Esta é a forma textual do §9, para um documento transportado num canal de
+
+@ 0 2 0 1639ca5aa47bf539079fab461ba0accb
++       `Bintel.fromText(text)` é `Base256.decode(text)`: o ponto de código de cada carácter
++       módulo 256 torna-se um byte, e um carácter fora do alfabeto não é rejeitado. Use
+
+@ 0 1 0 0d64b5124829fee6035a1a29fcb9e025
++         descodificador, enquadrador e parser em `Bintel`, pela codificação e descodificação de
+
+@ 0 2 0 1ba1dde3de606d8e1a7796157c58365d
++         row  `EmbeddedSignatureMismatch`  11  _the signature recomputed from the embedded schema body does not equal the carried signature_  num documento autocontido
++         row  `EmbeddedSchemaUndecodable`  12  _the embedded schema body does not decode as a valid TEL document under tels_  num documento autocontido
+
+@ 0 1 0 08014f9211e6569b0fa54c34c088f841
++         row  `NestingLimitExceeded`  17  _the document nests Structs more deeply than the decoder's limit_  structs a mais de 256 níveis de profundidade; não é um código B, já que a especificação deixa os limites de recursos de um descodificador fora da taxonomia
+
+@ 0 1 0 0a3ad7dbe58d7c2c1e626ae0d041f4d6
++ entry .Ratel   uma imagem RaTEL: um documento TEL e o seu schema dispostos para acesso aleatório a partir de um ficheiro mapeado
+
+@ 0 2 0 1fc08c082577df420c2531a06a9d2cbf
++       fixa com um *slot* para cada membro, num deslocamento que o schema determina; as
++       instâncias de um tipo registo formam uma *tabela*; os valores de largura variável ficam
+
+@ 0 1 0 0c4a7bfb2a1dcbef03b0d5f4d1b4372e
++       de valor do documento e um digest de cada secção. Ela não é determinística em bytes: a
+
+@ 0 1 0 18e8288c9a37645118741dfc0ad6157a
++   entry .encode   uma raiz `Tel.Element` com tipo atribuído, como imagem RaTEL, pelo escritor canónico da especificação
+
+@ 0 2 0 014bdbc08f2b86be0d1b2a31adfc962a
++       sua assinatura. `codecs` tem como predefinição `Tel.Codec.Bindings.all`; `digests` (por omissão
++       `true`) acrescenta a secção de digests. Lança `Ratel.Error`: `SchemaUnlayoutable` (R11),
+
+@ 0 1 0 0cd02065b12e81240c703116fa345955
++       `zephyrine.Viewable`, copia e verifica o cabeçalho, descodifica o schema incorporado,
+
+@ 0 1 0 1a553dfe0e5bd75e17af72cd18bcbec6
++   entry .viewable   uma imagem como visão dos seus bytes onde eles estão no heap, para que seja aberta como um ficheiro é
+
+@ 0 1 0 1d5e610b0bfb350f031a628c6398cfc5
++   entry .Row   um registo, lido no próprio lugar: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
+
+@ 0 1 0 1cf08d2c6f50774013d9be585e8d3732
++         Um valor simples — uma tabela e um índice de registo — que diz onde um registo está.
+
+@ 0 1 0 0f17d231ae0a626416ed590fa8d6d886
++         o dá, de modo que uma linha pode ser guardada, recolhida ou devolvida, mas só é lida onde
+
+@ 0 1 0 0ac396e07c2d165008164bcf2915e824
++         pelo leitor de outra imagem, nem depois de o seu bloco terminar.
+
+@ 0 2 0 1c16ee35d0656a030fd314efa7987a1e
++   entry .Rows   os registos de um membro repetível: `size`, `apply`, `each`, `find`, `where`, `sorted`
++   entry .Cell   aquilo sobre o que um registo de um `Ratel.Provider` é feito, e de onde os seus membros são lidos
+
+@ 0 1 0 07279cbc6382e30f1159307ea08d47c6
++         nada. É a `Origin` do fornecedor, e o que uma instância `Intensional` para um dos seus
+
+@ 0 1 0 05858b1a5c1034ca14a7b3fdaef5b93e
++   entry .Table   os registos de uma struct repetível, tal como um `Ratel.Provider` os tipa
+
+@ 0 4 0 07aa215dc8215a34089d0749bcd280c1
++         `size`, `each` e `sorted`, como `Ratel.Rows` os tem, dando registos; aplicada a uma
++         chave, dá o registo com essa chave, se houver um, e a um ordinal, o registo naquela
++         posição. Nenhum registo é lido até que seja pedido.
++     entry #where   os registos para os quais um escalar indexado tem um valor: `cast.role.where(_.play = t"Hamlet")`
+
+@ 0 2 0 15a2ecdfdf79c6a40a74f83b6a29abf6
++         registo que termina numa atribuição. O caminho é verificado contra o tipo do
++         registo, e o valor contra o tipo como o qual o seu membro é lido, enquanto o código
+
+@ 0 3 0 1ef76f285ef72ff4153bd58ae035d114
++   entry .Path   um caminho de um registo de um `Ratel.Provider` até um dos seus membros, tal como `Ratel.Table#where` o recebe
++   entry .Query   o escalar num `Ratel.Path`, e o valor procurado ali
++   entry .Provider   um fornecedor de tipos sobre um schema RaTEL: `object Cast extends Ratel.Provider(schema)`
+
+@ 0 1 0 1169590179733415092a6a765a5b0b12
++         `Long` se for repetível; uma struct, um registo aninhado; um escalar repetível, uma
+
+@ 0 1 0 043f4de329c31a8d1ede456aa68bd20d
++     entry #schema   o schema pelo qual o fornecedor lê
+
+@ 0 2 0 06926315a7c15f5e02942a9fbc8be596
++       *descodificação* (um valor com o tipo errado ou ausente) passam pela `Tactic[Tel.Error]` e
++       pelos `Foci` do parser, exatamente como faz a descodificação do formato de texto no
+
+@ 0 1 0 0e8a75673103401e06f8ea4762a27291
++   entry #skipScalar   salta um payload escalar sem materializá-lo
+
+@ 0 1 0 182a87418581df7f099fbaba22e9ce5d
++       codificado também é saltado corretamente.
+
+@ 0 1 0 19dd026b0492580b1c7eb8c8221d1010
++       parsers que `BintelInlinable.parsable` gera, inseridos nos módulos do utilizador, vinculam-na
+
+@ 0 1 0 04d2c7950d0d68e41108b7ffc26cf535
++       descodificação pela AST concordam em qualquer entrada malformada. Uma capability exclusiva e
+
+@ 0 3 0 105910cc65710dd20507d8643c0b1d88
++   entry #directEncodedScalar   um payload escalar por meio do codec nomeado: B13 não resolvido, B14 rejeitado, B15 não canónico
++   entry #directScalarBytes   os bytes brutos de um payload escalar, sem descodificar, como a folha antes de um codec ser aplicado
++   entry #directSkipScalar   salta um payload escalar sem materializá-lo
+
+@ 0 1 0 09c2efcd8f9820fa109c11144be5c7af
++       em cada byte exceto o último. Duas propriedades são normativas, para que a validade seja
+
+@ 0 1 0 17a8931c27454c791ebf9f09f9a66d17
++       num documento BinTEL é um destes.
+
+@ 0 1 0 1fb243d5499b82e1096179426401dcd7
++       motivos aqui distinguem o que correu mal para quem chama trabalhando nesta camada.
+
+@ 0 2 0 02d0fe994b53cd8b14fa864e6c7a4ea2
++   entry .decode   o varint num deslocamento de um array de bytes, com o deslocamento depois dele
++       `Varint.decode(data, offset)` devolve um `Varint.Decoded`, e lança `Varint.Error` quando os
+
+@ 0 1 0 1d3b0910df065bf006b878e8407a2234
++   entry .Decoded   um varint descodificado: o seu valor e o índice depois do seu último byte
+
+@ 0 1 0 0fd053fd5b952c751ba217ffbea1a90c
++         `Varint.decode`; a camada BinTEL envolve-o como `Bintel.Error.Reason.VarintError`.
+
+@ 0 1 0 04accbe7809a5c711c0fe0144bbd1ddb
++ entry .SchemaSignature   a identidade de um schema como um palimpsesto dos hashes da sua base e das suas camadas, e as linhagens contra as quais ela é descodificada
+
+@ 0 1 0 084f8ca98fae40f40655127d0bfb9bd2
++       BinTEL sob o axioma `tels`) combinado com o hash de cada camada selecionada num
+
+@ 0 2 0 1b1dfee398da1fc60bdba0c1325f12d4
++       (`0x79`), de modo que um descodificador a recupera sem acordo prévio. O hash de valor é
++       sobre o conteúdo do schema, não sobre o seu texto: dois ficheiros de schema que diferem
+
+@ 0 1 0 1837800b84f6bde100e20d4a91e96b42
++       *leitor* descodifica uma assinatura que recebe de volta nos componentes que ela nomeia —
+
+@ 0 1 0 14d75f39e9d498c61aea4706dedda0be
++       A `Cadence` na qual cada assinatura aqui é construída e descodificada. A especificação
+
+@ 0 1 0 16abc1979427e4cf0325b0d30634df61
++       em vez de tomada do âmbito; o `Cadence.pack` dela é o byte final `0x79`.
+
+@ 0 1 0 0296ae879324eb6215080cd4c19bc6bf
++       `SchemaSignature.componentHashes(doc, axiom)` devolve o hash do schema base e um hash por
+
+@ 0 1 0 03ae72695fd13b450390ece267a825f0
++       `library` — uma lista de hashes candidatos de 32 bytes — e devolve a sequência ordenada
+
+@ 0 1 0 115074cb404ccf4518bdf60549be81fc
++   entry .decodeHinted   descodifica uma assinatura sobre uma base e as suas camadas, tentando primeiro as camadas selecionadas
+
+@ 0 1 0 10d5f68b1be14fef03e41520be3a899c
++       primeiro tenta a descodificação sobre a base mais apenas as camadas cujos nomes estão em
+
+@ 0 1 0 1b4ce9acee739d601fab3c67cb4918e0
++       das tentativas descodifica; nada é lançado.
+
+@ 0 1 0 0a7225ef82ed38d4165de585043608ed
++       renderiza, de modo que um schema derivado e o mesmo schema lido de um ficheiro concordam.
+
+@ 0 1 0 012024fc3c4476dc0e7e94ccd59fd7a7
++       é autoritativa, e deve decompor-se em exatamente `1 + n` componentes — o hash da base
+
+@ 0 1 0 06fd23e657b504b818d42e5702d02528
++         O conjunto contra o qual uma assinatura que nomeia esta base é descodificada (§8.2 de
+
+@ 0 1 0 09adac5515edf0421c696cc8e2551188
++         sobre o schema que tem, para assinar composições e descodificar as assinaturas que um
+
+@ 0 1 0 1d5d3a65990ae9d80ea16e4767485b06
++         partir de um documento de schema; ambos recebem o axioma (`Tels.Axiom.tels` por omissão)
+
+@ 0 1 0 0d3ce6ce4b3c2b08003a47799a4834b8
++         ocorre em dois grupos, ou duas vezes num, é um único componente.
+
+@ 0 1 0 138a008834cd9e410b2735967917220f
++     entry #base   o hash da base: o primeiro componente de cada assinatura que nomeia esta linhagem
+
+@ 0 1 0 150a9996701322821f77860ef9153877
++         base fazem parte de cada composição que a nomeia, de modo que apenas as camadas e os
+
+@ 0 1 0 03220a4fc9cb2e6106fb09077d54cdbf
++     entry #candidates   os hashes contra os quais uma assinatura que nomeia esta base é descodificada: a base e, depois, cada componente
+
+@ 0 1 0 173d9d01c15877f4015f18ddb12c560f
++         vários componentes partilham como se não nomeasse nenhum.
+
+@ 0 1 0 19664e130fb69a260f3f229e2a984807
++     entry #prefixOf   o prefixo mais curto de qualquer hash, de pelo menos `minimum` bytes, que nenhum outro componente partilha
+
+@ 0 1 0 10beae83e9e4c7011a4a60cec3065aa6
++     entry #compose   o schema composto que uma sequência descodificada de hashes nomeia
+
+@ 0 1 0 10279f68fe561c7814d9f713080ed6c8
++         hash em BASE-256); e as camadas dos componentes devem compor-se de forma válida (caso
+
+@ 0 1 0 19bcc706a2ccbac609c15dfa6cb5095c
++   entry .Library   uma lista de linhagens que descodifica uma assinatura em duas fases: a base pelo prefixo e, depois, os seus componentes
+
+@ 0 1 0 1b6c8edd2d32e4441b81ce629ebc6ee3
++         seguintes são então descodificados pela busca de palimpsesto apenas sobre a linhagem
+
+@ 0 1 0 10edf0615b24d61e17647d48680d2040
++     entry .Decoded   aquilo em que uma biblioteca descodifica uma assinatura: a linhagem que a atendeu e os hashes ordenados
+
+@ 0 1 0 078acdb9161cc2730341faf76c4e9aad
++         a nenhuma base e uma que não é descodificada contra nenhuma linhagem correspondente dão
+
+@ 0 1 0 1868283477db03600903dc83192a28b4
++ entry .SchemaResolver   resolve a identificação de schema de um pragma num schema composto, com a assinatura verificada
+
+@ 0 1 0 02bfba2514f1122401677706f3efb396
++       0. o schema incorporado de um contentor BinTEL autocontido, quando um é passado;
+
+@ 0 1 0 18687cc9f54eadc115e8ce505b1b7ad5
++           em cache o que ele devolve no primeiro armazenamento;
+
+@ 0 1 0 1c48a9e690f1854d056b8bd89fcd81ab
++       Cada corpo de schema obtido é verificado: a sua assinatura sobre a base mais as camadas
+
+@ 0 1 0 0234c86c590c673914b3906093bbb006
++       programador, e só é resolvida contra as entradas de referência locais de um
+
+@ 0 1 0 03abd2d8f4c62a9b1bc2d06eea1412b6
++       biblioteca malformado aborta a resolução em vez de ser saltado), `Bintel.Error` (uma
+
+@ 0 1 0 078b96c735ff84e006b5e47cbd66574a
++       `tels.tel` canónico pela suíte de testes. Um pragma que a declara é resolvido no passo
+
+@ 0 1 0 1770342a463403000f27670c157d1b7d
++       contentor BinTEL autocontido carrega, ao qual uma assinatura declarada de pragma deve
+
+@ 0 1 0 1191b32dabd09968150c041711b30afd
++       (`object Tel`, o objeto companheiro de `Tel`, é declarado no mesmo ficheiro-fonte e é
+
+@ 0 2 0 1f1f27c3f6b0540008a3fc9f224676c8
++   entry .identityOf   a macro por trás de `TelSchematic.Identity`: o nome simples de um tipo e os âmbitos que o envolvem, do mais interno para fora
++       Como dois tipos com o mesmo nome simples são distinguidos num schema derivado, e um
+
+@ 0 1 0 0e61d49ae296064c14da4da6191ca761
++       Requer uma case class de nível superior ou aninhada num objeto, com uma única lista de
+
+@ 0 1 0 12d282611a8725b91e4b6010342a0be2
++ entry .Base256   o codec binário-para-texto BASE-256: um carácter Unicode por byte, cada um congruente a ele módulo 256
+
+@ 0 1 0 06903c8e9bf449f11f0bd9cf5627e3ec
++       O alfabeto atribui a cada valor de byte um carácter do Plano Multilíngue Básico —
+
+@ 0 2 0 04af27b5ee6309fc12c6011e64846930
++       descodificação é um módulo. Uma assinatura de schema viaja assim num pragma
++       (`tel 1.0 … ÔŀưḞ…`) e numa aceitação, e um documento BinTEL inteiro também, como
+
+@ 0 1 0 13233e14fe48d4d1121036ed8937e464
++       especificação exige de cada implementação. É o componente `stratiform.base256`, do qual
+
+@ 0 1 0 1fd13b0757f575e00e766a91706750ec
++   entry .valid   se um carácter pertence ao alfabeto
+
+@ 0 1 0 1fb7239cddb7917316dcdd3e0333fed2
++       assinatura de schema pela sua forma; se ela então é descodificada como palimpsesto é
+
+@ 0 1 0 066ed769d45be8f9103b7824d7e2efac
++   entry .encode   bytes para texto, um carácter por byte
+
+@ 0 2 0 0da68b8b505569f90880b01f72eec7ed
++       Um carácter fora do alfabeto não é rejeitado — o seu resto é tomado tal como é —, e um
++       carácter suplementar é um code point e, portanto, um byte. Use `.decodeStrict` para
+
+@ 0 2 0 144ca450d8e430831f8cdc70fab6e71d
++   entry .decodeStrict   texto para bytes, rejeitando qualquer carácter fora do alfabeto
++       Lança `Base256.Error` nomeando *cada* carácter problemático — pelo seu índice de code
+
+@ 0 1 0 12d8e4434be0dbfe15155def297cb548
++       para que um editor possa localizar cada um —, em vez de apenas o primeiro. Um carácter
+
+@ 0 4 0 06bc0ba501aa5dbd0cbd1ec02b22c128
++   entry .Offender   um carácter fora do alfabeto: o seu índice de code point na entrada e o seu code point
++     entry #position   o índice de code point do carácter, a partir de zero
++     entry #codepoint   o code point do carácter
++     entry #render   o carácter, o seu code point `U+XXXX` e a sua posição, como texto
+
+@ 0 1 0 1870e10c764a10250c93d0f015ea19b2
++         cada carácter problemático.
+
+@ 0 1 0 0876135a5ea7d5200a3e725addc45018
++       entry .communicable   renderiza o motivo com o carácter, o code point e a posição de cada carácter problemático
+
+@ 0 1 0 1186113c8e8c7f7f154bec919aaf690e
++       monomórfico para uma case class ou uma soma selada: registos aninhados, agrupamento de
+
+@ 0 1 0 1b0c2f165a65909317943548adc58ccd
++       descodificação do formato de texto pela qual `Bintel.read` passa. A semântica de valor é
+
+@ 0 1 0 020734ed74a4ea2504cad02566c8f568
++       struct; um campo `Optional` ausente do corpo é `Unset`; um campo com valor predefinido o
+
+@ 0 1 0 0355184e408a5596105bb04faebb708c
++       campo é rejeitada enquanto o parser é planeado, já que também é derivada como uma
+
+@ 0 1 0 1021ba58cdce62a50b7d194d5572a26f
++       devolve uma `Expr` do valor descodificado, que o gerador insere no parser composto. As
+
+@ 0 1 0 1dcef180616d137c1b120e57da9b1a25
++       utilizador; e `case class Play(…) derives BintelInlinable.ForBintel` coloca uma instância
+
+@ 0 1 0 097158980ded80a0079f97c3cb2a380b
++       tipo devem ser compilados numa execução anterior à da expansão que os usa. Este é o
+
+@ 0 1 0 1737297bc7c1777b05526ebd7dfd6295
++       encontre. Um tipo que o gerador não consegue planear — uma soma em posição de campo, um
+
+@ 0 1 0 0d2210978fa7ffd519c1bcc96bf851bb
++         Uma classe de tipos tipada por `Self` não pode aparecer numa cláusula `derives`, por
+
+@ 0 2 0 1d65068838cede6b0ab2fae211b47713
++       de instâncias de `Inlinable`: registos aninhados, a coleta de coleções e parsers de folha
++       personalizados são todos expandidos inline num único parser plano sobre o `TelReader`,
+
+@ 0 1 0 012601f94c7cdee104d41a870f789f91
++       sua indentação — uma `Expr` da indentação atual, e devolve uma `Expr` do valor descodificado,
+
+@ 0 2 0 141612d91087d86c0a151c063e87222c
++       despacho por essa palavra-chave e analisa a variante no lugar. Um tipo recursivo fecha-se
++       por meio do seu próprio `Tel.Parsable` nominal no âmbito.
+
+@ 0 1 0 1ab31af9509144bd018c5071a97e1d0e
++       a chamada a `parse`, então `derived` não precisa de macro. Numa expansão, a instância por
+
+@ 0 1 0 01be5e2c9883c3ec18e36ca8f2725a73
++       que isso herda: uma instância (e o seu tipo) precisa de ser compilada numa execução anterior
+
+@ 0 1 0 18b6f9433fb6b9c2031c05ec87f8329d
++       O valor de um campo de registo são os seus filhos, um nível mais fundo que a sua própria
+
+@ 0 1 0 08d2b74aaba241691119d9baed6a21fe
++         Uma classe de tipos tipada por `Self` não pode aparecer numa cláusula `derives`, então
+
+@ 0 1 0 0ef987c62bd269d1035088091540d10c
++   entry #absent   o código que um campo deste tipo produz quando a sua palavra-chave nunca chega
+
+@ 0 1 0 1955afebd8e8769a0500e46d36cb0ba8
++   entry .fieldInstance   a costura em tempo de execução para um tipo de campo sem `Inlinable`: a sua instância de `Tel.Parsing`, convocada onde o parser é inserido
+
+@ 0 1 0 00ff18f294103cfe0740be6986fd973f
++ entry .Framed   uma ligação `Duplex` que fala mensagens BinTEL prefixadas pelo comprimento: valores tipados entrando, valores tipados saindo
+
+@ 0 1 0 0efea671256cc0de0cb9c6eb3e2c218b
++       `outbound`, cada mensagem um registo enquadrado pelo seu comprimento de quatro bytes em
+
+@ 0 1 0 078f0a8c352c88f919366f03dfda1f6b
++       que um daemon fala sobre TLS com os seus pares e sobre um socket de domínio UNIX com uma
+
+@ 0 1 0 0062daf4f0132c3e1b2b16aa204adb01
++       Os dois schemas são derivados uma única vez, quando a ligação é enquadrada, e não por
+
+@ 0 1 0 02514b76d2372f570329dc7671a656ce
++       A ligação é construída com `Framed[inbound, outbound](duplex)` ou com a extensão `framed`
+
+@ 0 3 0 0609009b7d1b61ed0c5adce6e2049810
++       ligação é enquadrada, e não por mensagem, porque uma falha de enquadramento ou de
++       descodificação aparece de forma preguiçosa à medida que `#messages` é puxado; a ligação,
++       portanto, captura-as, e o seu tipo di-lo. Este é o componente `stratiform.duplex`.
+
+@ 0 1 0 1e682a17ef4ce66708f962ceb005b68d
++       `Tel.Encodable`. O iterador de entrada é aberto no primeiro pull, não quando a ligação é
+
+@ 0 1 0 065beee606fdbc921e22e0ff79f722b2
++   entry #send   codifica uma mensagem em BinTEL e envia-a como um único quadro prefixado pelo comprimento
+
+@ 0 1 0 040df79ae873b550001b27d52adca375
++       chamada; puxá-lo descodifica cada quadro sob o schema de entrada. As mensagens enviadas
+
+@ 0 1 0 0be04f8fb784e92b0eab5c7b18bf3c2f
++ entry .framed   `duplex.framed[inbound, outbound]`: o `Duplex` como uma ligação BinTEL `Framed`
+
+@ 0 1 0 1dd3ea69a7bf9a9d00ae135729116b9a
++ entry .postables   o given que envia um `Tel` como corpo de um pedido HTTP, a importar pelo nome
+
+@ 0 3 0 15533f030981e3a8132f7c6962c7cbef
++       `application/vnd.tel` codificado no `Codepage` no âmbito. O pacote fica em
++       `stratiform.http` e funde-se com o `postables` do guarda-chuva.
++   entry .telPostable   um `Tel is Postable`: o texto do documento, no `Codepage` no âmbito, como `application/vnd.tel`
+
+@ 0 1 0 0daee8b94feb589e1a641778fe2674b6
++       `Tel`, como um corpo fixo de `application/vnd.tel` codificado no `Codepage` no âmbito. Em
+
+@ 0 2 0 1d9e06745a194d5e1b5afdd2441dd247
++       `import construables.telConstruable` permite que o corpo de um pedido ou resposta
++       com tipo de média `application/vnd.tel` seja lido como um `Tel`. Em `stratiform.http`;
+
+@ 0 1 0 0427627ba47f5ab403402b21df3e63c5
++       filhos de um nó, e uma ótica sobre cada filho. Eles ficam aqui, e não no âmbito implícito
+
+@ 0 1 0 0e3203aaa5c587b701d4faecc0e15322
++       `stratiform.optics`, e funde-se com o `optics` do guarda-chuva.
+
+@ 0 2 0 017d593c654dc8850e5442be58658bdc
++       espelhando os codecs `time` do jacinta. Eles têm âmbito num pacote para que não colidam
++       com as codificações predefinidas do próprio projeto; `stratiform.time`, fundindo-se com o
+
+@ 0 2 0 105a468d73bf7bc504b2bd8f05a79120
++   entry .instantTelDecodable   um `(Instant over Unix) is Tel.Decodable`, capturando o `Tactic[Tel.Error]` no âmbito
++   entry .durationTelDecodable   um `Duration is Tel.Decodable`, capturando o `Tactic[Tel.Error]` no âmbito
+
+@ 0 1 0 1c6cc1d6f6f647dd1680fb0119c7fc49
++       capturas ligada: cada forma de campo que um dia chegou a um slot puro ou a um array
+
+@ 0 1 0 1a4e19f2b7cd7c5f0041e5de374dbb5c
++       e sem valores predefinidos, `Optional`, `Map`, um enum e um tipo recursivo — lida a partir de

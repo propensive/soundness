@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 15e008fecea705c8035959490cb16371
++ # O handle de um ficheiro fica dentro do bloco que o abriu
+
+@ 0 1 0 1f8471b4051b01061db1d77a1a7aa720
++ `open` empresta um handle a um bloco e fecha o ficheiro quando o bloco termina. Uma função que
+
+@ 0 2 0 158c420c5e3e4bc01fa6aaf8757a5714
++ handles e as suas concessões, e [âmbitos delimitados](../../philosophy/delimited-scopes.md) a forma
++ que cada `open` tem.

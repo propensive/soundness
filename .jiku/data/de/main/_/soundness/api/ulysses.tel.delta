@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0450822459eee1f20f7aeabc1cecdbfb
++       Ein Palimpsest kodiert `n` Hashes zu je `H` Bytes in `H + k_i + k_r·(n − 2) + 1` Bytes
++       (oder `H + 1` für einen) statt in `H·n`, indem jeder Hash an dem Offset, den seine
++       `Cadence` angibt, per XOR in einen gemeinsamen Rumpf eingetragen wird, sodass jeder einen
++       Teil seiner Nachbarn überschreibt. Ein abschließendes Byte wird so gewählt, dass alle Bytes
++       des Palimpsests per XOR das Kadenz-Byte ergeben, was die Kodierung selbstbeschreibend macht
++       (der Empfänger braucht keine Parameter) und eine Integritätsprüfung von einem Byte liefert.

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 07c2adb93bf7f16f0f30428987fd81e6
++ Girar uma página altera o ficheiro, então `setRotation` pede a concessão `Write`. Um documento que
++ foi aberto para ser lido não a tem, e a edição é recusada antes que o ficheiro seja tocado.
+
+@ 0 1 0 1b30ca184d9163d00bc8db65ff36a7ce
++ O exemplo é compilado, e não é executado, já que edita um ficheiro.

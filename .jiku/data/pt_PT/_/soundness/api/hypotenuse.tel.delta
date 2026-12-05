@@ -1,0 +1,469 @@
+jiku 2 language
+
+@ 0 1 0 07accdd4e161338114ced97fc6979e6d
++     um dos quais diz no nome qual é a sua largura e como os seus bits devem ser lidos:
+
+@ 0 1 0 0eee8f896f6c30ae09a895f393b67953
++     row  `Q64`, `Q32`  racionais exatos compactados num único `Long` ou `Int`
+
+@ 0 1 0 059245e8d81b18b60d10a7398c43d714
++     congelado), de modo que nenhuma das distinções sobrevive até ao tempo de execução.
+
+@ 0 2 0 05dd37829e8ff5c2066bde5728fb68ce
++     import: `+`, `-` e `*` usam o given `CheckOverflow` em âmbito, e `/` o given
++     `DivisionByZero`, e o pacote `arithmeticOptions` oferece cada um numa forma verificada e em
+
+@ 0 1 0 078977ff73f52b1918b6cffe52841b50
++     `checkedOverflow`, o seu tipo passa a ser `S32 raises Arithmetic.Error`, e um overflow é uma
+
+@ 0 1 0 122e1d00a268e9e1126e59d729052d50
++     As instâncias de cada política são objetos singleton nomeados pelos seus tipos singleton, para
+
+@ 0 1 0 0bd4f01204f0a721101d18ca970899a7
++     um verificado é a mesma instrução seguida do teste. O mesmo padrão dá a `F64` e a `F32` a sua
+
+@ 0 1 0 0a979d7c537a0eb3053403d5f9ed2cd8
++     `>` e `>=` são inline e encadeiam-se como na matemática: `1.2 < x < 1.4` é um único teste de
+
+@ 0 1 0 01983083ac71bd8812d6e82a45255497
++     extensão em qualquer tipo numérico (`abs`, `floor`, `round`, `**`, o módulo com piso `%%`,
+
+@ 0 2 0 1ec82b1f3f3d857f18083b21c41c33dd
++     Tudo é exportado para o guarda-chuva `soundness`, e `arithmeticOptions` funde-se com o pacote
++     de mesmo nome do próprio guarda-chuva, então o utilizador escreve `import soundness.*` e depois
+
+@ 0 1 0 155b6bf20b7b52291392d4a0bc5e0794
++     `arithmeticOptions.*` sozinho não traz nenhuma política para o âmbito.
+
+@ 0 1 0 0f231d064555dd9d0570620eb386bc0b
++       cada um dos quais é a instância da política `CheckOverflow` em âmbito, e `/` por meio de
+
+@ 0 1 0 095430bdbb13aa061083facd4d9e9d41
++       do recetor, já que o operando do operador genérico é um parâmetro de tipo, então ele
+
+@ 0 1 0 1c10194971e2a01a0342d672f27fdd5b
++       `CheckOverflow` em âmbito e `/` a política `DivisionByZero`, como para cada tipo inteiro;
+
+@ 0 1 0 00697b129213f06f180dec75c8c00a74
++       `CheckOverflow` em âmbito e `/` a política `DivisionByZero`.
+
+@ 0 1 0 15efeccf1edf726403f929cb42fcfcc2
++       `genericNumberLiterals`. `+`, `-` e `*` usam a política `CheckOverflow` em âmbito e `/` a
+
+@ 0 1 0 1e289356a6f48c610c1614e986a32bbc
++       `F32.u8Conversion`, o que dá a um valor acima de 127 o seu valor sem sinal.
+
+@ 0 1 0 0d0a80e2fd39fc370c8bdd3e33fa07fe
++       (`B64`) e de uma sem sinal (`U64`), e para que a sua aritmética passe por uma política. Ele é
+
+@ 0 2 0 01159f9fc660b1be0b17f24a919f8065
++       `+`, `-` e `*` usam a política `CheckOverflow` em âmbito e `/` a política
++       `DivisionByZero`. A deteção verificada é exata: uma soma dá overflow quando os dois
+
+@ 0 1 0 1f1628b9ed5af7c514be01205bd5a267
++       `S64.Min + S64(-1)` é detetado enquanto a aritmética negativa comum não é afetada.
+
+@ 0 1 0 18a78fddc2d5a5521fa307934d1fefef
++       devolvem o primitivo. `+`, `-` e `*` usam a política `CheckOverflow` em âmbito e `/` a
+
+@ 0 1 0 008a841ea4739a931cdf95e094455967
++       em âmbito e `/` a política `DivisionByZero`; cada operação é calculada num `Int` e
+
+@ 0 1 0 0694195dd110259f0b530f1485d9ca2e
++       em âmbito e `/` a política `DivisionByZero`; com `checkedOverflow`, `S8.Min*S8(-1)` lança
+
+@ 0 1 0 123cad89f30cf1110353ecc59e9b5862
++       com `genericNumberLiterals`; `double` devolve o `Double`. Os seus `+`, `-`, `*`, `/` e `-`
+
+@ 0 1 0 08c9e75e42ac73a10fd24f38e94d3dff
++       seu sinal, expoente e mantissa, e `float` e `double` devolvem os primitivos. Os seus `+`, `-`,
+
+@ 0 1 0 0715e52fa57fc23a0410d0a917a8da06
++       (`0xf0L.bits`), com `B64(long)` e as suas sobrecargas mais estreitas, ou a partir de oito
+
+@ 0 1 0 0d427f3d384d943f196f08dd0c564e37
++       com zeros até à largura total do tipo, 16 e 22 caracteres), `binary`, e as
+
+@ 0 1 0 1c7ff4ae9eca4910011a2283c053128a
++       A renderização preenche até à largura do tipo em vez de descartar os zeros à esquerda, de
+
+@ 0 1 0 05f3c55377e25e1e0d64ae3f2844e752
++       `Short(bits: B16)` converte-o de volta num primitivo.
+
+@ 0 1 0 0f5f634c2a3fbe0104de2d5275c9af47
++       A aritmética nos tipos inteiros precisa de um given `CheckOverflow` em âmbito para `+`,
+
+@ 0 1 0 15684d334096d9711673752c1f9961ff
++       usado sem nenhuma política em âmbito não compila. As duas verificações são independentes,
+
+@ 0 1 0 110974b44b2f1618079c2db1eedd9c2c
++       Cada política é um objeto singleton, e o seu given é tipado pelo tipo singleton do objeto,
+
+@ 0 2 0 140e9ff9d956cc4303145e8f5463aea1
++       entre dois `Q64` produzir um `Double` naquele âmbito, com precedência sobre a divisão exata
++       do objeto companheiro, e é isso que permite que `std` (cuja variância precisa de ser dividida
+
+@ 0 1 0 1a507294b93e588911235cfa2265e7e8
++       `recover`, `unsafely` ou de um método que ele próprio lança erros. A deteção é exata.
+
+@ 0 1 0 056a2cc9b514314514d92cd86ed31df9
++       `java.lang.ArithmeticException`, fora de qualquer âmbito.
+
+@ 0 1 0 1379f2304e1df8e20e1855232ac00000
++   entry .q64RationalDivision   `/` entre dois `Q64` produz o quociente deles como um `Double`, neste âmbito
+
+@ 0 2 0 157ed14ac8615a7706a1b735113b2fa5
++       que o import sai do âmbito.
++   entry .q32RationalDivision   `/` entre dois `Q32` produz o quociente deles como um `Double`, neste âmbito
+
+@ 0 1 0 177d9fa74fc868490a6e843dbcc79cfd
++       para cada tipo `U*` e `S*`, e `#Wrap` é o que ele faz de cada resultado: o tipo puro para
+
+@ 0 1 0 14209fb9b7f1ef8507294c8ad50ecc44
++       companheiros (`S32.addable` é `overflow.addS32`) encaminham para a política em âmbito, que
+
+@ 0 1 0 0a92bf598e61239f143fe3bd22befce2
++       construída com `new`, seja anónima ou final, sobreviveria à expansão inline como uma
+
+@ 0 1 0 1e8ada8ab31ad473131b00335e172a3b
++       `Arithmetic.Addition[S32, Wrap]` e os seus irmãos, com um given do tipo singleton da
+
+@ 0 1 0 19e3e9d4bd782257060ec65d5854e35e
++       resulta menor que qualquer um dos operandos; um produto quando a sua palavra alta não é a
+
+@ 0 1 0 0b87f165a9fd741c12d334ffb1634a90
++       calculado num tipo mais largo cai fora do intervalo. `arithmeticOptions.checkedOverflow`
+
+@ 0 1 0 1e42c6fa5b7446101ad5fd23a9e5f759
++       de `Divisible` para cada tipo `U*` e `S*`, e `#Wrap` é o que ele faz do quociente. Os givens
+
+@ 0 1 0 03d795cc923549be004fc2cf39f3abea
++       política em âmbito, importada pelo nome como `arithmeticOptions.uncheckedDivision` ou
+
+@ 0 1 0 0008a3306e9724db02e314af75714d4e
++       verificações que os detetam continuam a ser imports independentes. Os quatro traits
+
+@ 0 2 0 16057da1733148f401f35bd54019a839
++         `communicable` que renderiza cada um como a sua mensagem.
++     entry .communicable   renderiza um `Reason` como a sua mensagem
+
+@ 0 1 0 045f34f10c82a0641a2efa12cc290bcd
++       `>=` são métodos de extensão em qualquer valor que tenha uma instância dessas em âmbito;
+
+@ 0 1 0 00468726a6e9511513176c0a1aad8d77
++       As comparações encadeiam-se como na matemática. `1.2 < x < 1.4` é analisado como
+
+@ 0 3 0 174e809e114afec91bde9de7741517b8
++       A cadeia precisa de começar com um limite à esquerda: `1.4 > x > 1.2` é o erro `↯/s.27.16`,
++       _this cannot be written as a range expression_. Cada tipo numérico desta biblioteca tem um
++       `Orderable` no seu objeto companheiro, `F64` também se compara com um `Int` e um `Double`,
+
+@ 0 1 0 0e280433748d8136110385b02b244fc7
++       O seu `compare` é uma macro que inspeciona o `Boolean` em busca de uma comparação do mesmo
+
+@ 0 1 0 05a03c1eb4999014153ba582999ebd64
++   entry .memory   `Memory is Orderable`: tamanhos de memória comparam-se pela contagem de bytes
+
+@ 0 1 0 196dbb9f6a4adf8403a505f50793dd29
++   entry .orderable   cada tipo `Comparable` é `Orderable`, de modo que `<` e `max` funcionam nele
+
+@ 0 1 0 055a0390348cb85419421c9a51413fd0
++       Um `Orderable` é a instância que cada tipo numérico mantém no seu objeto companheiro
+
+@ 0 1 0 0db6fa3b36d13aea1804076aaee0cf4e
++ entry .Decimal   um número decimal de precisão arbitrária: sinal, magnitude e escala, exato e canónico
+
+@ 0 1 0 17cf4bd9a276ba401817894f586b2c9b
++       cada produto intermediário cabe num `Long`.
+
+@ 0 1 0 04ac7a78505810f6040a459d5bda68da
++       Cada valor é canónico: os zeros à direita são absorvidos pela escala quando o valor é
+
+@ 0 1 0 0fb55f09d44d18dd1af7611a37efef2a
++       empate: `HalfUp` arredonda-o para cima e `HalfEven` para o dígito par, e com dez casas não
+
+@ 0 1 0 0b14910ac0a7e82c0b5c35cab9d56082
++ entry .decimalInternal   o âmbito opaco de `Decimal`
+
+@ 0 1 0 16b6206ed38248b60986dd09683c1389
++       âmbito do objeto companheiro. O tipo e o seu objeto companheiro são exportados para
+
+@ 0 1 0 1bfff1d6270e67b6049d226f3972c414
++         um dos lados), e um expoente opcional com o seu próprio sinal. Qualquer outra coisa —
+
+@ 0 1 0 1d9ec2a2112f15bf01ecdd23b7d7d24b
++         Negativa para um valor com zeros à direita, já que a forma canónica os absorve:
+
+@ 0 1 0 0f41d785f63eeac1000bf179dbfead4b
++         `Tactic[Arithmetic.Error]` quando o divisor é zero. O resultado é canónico, então um
+
+@ 0 1 0 1bebd916f0f5a0ad0d7071e275d9a7e1
++ entry .Q64   um número racional exato num `Long`: canónico, total sob divisão, com `NaR` para o indefinido
+
+@ 0 2 0 051031e9fdbb28ea1aa40f8edcef71fa
++       Um `Q64` é um número racional empacotado numa única palavra de máquina, de modo que
++       uma coleção deles é um `long[]` primitivo e a sua aritmética não aloca nada. A magnitude
+
+@ 0 1 0 0e64cff457dd5c4f0119b2f587bd23c0
++ entry .Q32   um número racional exato num `Int`: a contraparte de 32 bits de `Q64`
+
+@ 0 3 0 1ec92123b42bf0950f9062895e02c5ed
++       Um `Q32` empacota um racional num `Int` com a codificação de `Q64` em 30 bits de
++       payload: os inteiros chegam a `±32766`, as frações unitárias a `1/32767`, e cada racional
++       cujo numerador e denominador são no máximo `2¹¹` é exato. A sua aritmética é a mesma de
+
+@ 0 1 0 0d2780b53ae7a12e05d95069725b11ae
++       aproximação além do orçamento — e um `Q32` alarga-se para `Q64` exatamente com `q64` ou
+
+@ 0 1 0 11dcbdf3dbac7bc70c85f72b82770bbc
++ entry .rationalInternal   o âmbito opaco de `Q64` e `Q32`
+
+@ 0 2 0 1e6cbef6484d848e10e5c1e6fb58a7e0
++       árvore de Stern–Brocot, como uma fração contínua codificada em gamma num `Long` ou em
++       um `Int`) para que ela fique oculta até do resto do pacote. Os dois tipos e os seus objetos
+
+@ 0 1 0 0a733cc01f7b50f10e5cfd9380de657f
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min` e `max` sobre racionais; cada comparação com `NaR` é falsa
+
+@ 0 1 0 0a79694196d9579806e73ebafb2e1182
++         `Q64(2).sqrt` aproxima √2 até à profundidade total da codificação; um operando negativo
+
+@ 0 1 0 0ad32889476d060519e22e9cab74538b
++         Os dois extremos são arredondados num para `±(2³¹−2)`. Não há conversão a partir de
+
+@ 0 1 0 10028935a85780d714defb8ff67230bd
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min` e `max` sobre `Q32`s; cada comparação com `NaR` é falsa
+
+@ 0 1 0 0862f01b63117d270a023b318fd95f03
++       expoente e o seu sinal, um nibble cada — num `Array[Double]^{}` congelado, cuja primeira
+
+@ 0 1 0 102bf6aa936c9ba91c74f0d76ea7e30c
++       dezasseis nibbles cada. É a representação numérica do parser de JSON de jacinta, movida
+
+@ 0 1 0 16e05e80906d83a815f2bba30c59fab1
++       pequenos, para que um parser possa manter um valor num único `Long` (até 14 nibbles) ou
+
+@ 0 3 0 0e255f6771e08fef09c05b1ea3a6d67b
++   entry .NibblesPerDouble   dezasseis: os nibbles que uma palavra de dados comporta
++   entry .MaxBcdLongNibbles   catorze: o máximo de nibbles que o empacotamento num único `Long` comporta
++   entry .packBcdLong   empacota um `content` acumulado, a sua contagem de nibbles e um sinal na forma de um único `Long`
+
+@ 0 6 0 02197cacbccfd15c1af2c0647bcf43b4
++   entry .bcdLongNibbleCount   a contagem de nibbles de um valor num único `Long`
++   entry .bcdLongNegative   o sinal de um valor num único `Long`
++   entry .bcdLongText   o texto canónico de número JSON de um valor num único `Long`
++   entry .bcdLongToDouble   um valor num único `Long` como um `Double`, passando pelo seu texto
++   entry .MaxBcdIntNibbles   sete: o máximo de nibbles que o empacotamento num único `Int` comporta
++   entry .packBcdInt   empacota um `content` acumulado, a sua contagem de nibbles e um sinal na forma de um único `Int`
+
+@ 0 4 0 1dcb3c6dd5206e3902799d4b82a34f04
++   entry .bcdIntNibbleCount   a contagem de nibbles de um valor num único `Int`
++   entry .bcdIntNegative   o sinal de um valor num único `Int`
++   entry .bcdIntText   o texto canónico de número JSON de um valor num único `Int`
++   entry .bcdIntToDouble   um valor num único `Int` como um `Double`, passando pelo seu texto
+
+@ 0 1 0 1f01d1b3f2d1a520131094900dabff7d
++       remove qualquer `-` à esquerda e passa-o como `negative`. Um `0.` à esquerda é
+
+@ 0 1 0 0345b67d35c8f8600740e207ecc1685b
++   entry .Builder   monta um `Bcd` um nibble de cada vez, à medida que um parser os lê
+
+@ 0 1 0 00ccc755166cf3f01e9094679c8cb7e4
++         cada dezasseis, `#overwriteLast` reescreve o mais recente (um `e` que vira `e-` quando
+
+@ 0 1 0 12931f509731ef4c11e158d791b41be8
++     entry #seedFromLong   acrescenta os `count` nibbles guardados num acumulador de um único `Long`
+
+@ 0 1 0 1c853fd5bcc797cf1984acd66507acf2
++       do contrário o `each` das coleções ficaria sombreado para cada recetor num ficheiro
+
+@ 0 1 0 03173a86422298e901a2082e96cc6298
++   entry .text   uma extensão sobre `Bcd`: o número como foi escrito, na forma canónica de JSON
+
+@ 0 1 0 1ebe48cd9dcae5a6145e159d28174b17
++     contagem deles, de modo que `bin"1111 0000 1111 0000"` é um `Short`. Um carácter que não
+
+@ 0 1 0 075a654407a1e3aa01ba6c1902ec1235
++     maiúsculas ou minúsculas. Um carácter que não é um dígito hexadecimal é o erro
+
+@ 0 1 0 0d8ce57d42c255080ba0a0ef7a64f003
++     — sem preenchimento com zeros. O `hex` de um `B8`…`B64` preenche até à largura do tipo, e
+
+@ 0 1 0 17ea96520df48daa18fbd6ec1b698cbe
++     mas de ser `Subtractable` por si mesmo, de ter a sua diferença `Divisible` por um `Double` e
+
+@ 0 1 0 0df29fcc3701706f1fd1f68ab5c0ae57
++     `math.scalb`, como extensão, exato para cada resultado dentro do intervalo; também sobre
+
+@ 0 1 0 194c737f22de7e410acb57263fd0c0d9
++ entry .ulp   a unidade na última casa de um `Float` ou `Double`: a distância até ao próximo valor
+
+@ 0 1 0 15b4aaa9ef5960b303f8d8597cef0f35
++     `NaN` num único padrão. Também sobre `F32` e `F64`.
+
+@ 0 1 0 025a5439cb24aa0010a403ccbfa974f7
++     `Long` (para um `Double`), como `math.pow`: as formas inteiras alargam-se em vez de
+
+@ 0 1 0 1c32a19283972aba0e4d761762d281df
++     modo que um valor é trazido para um intervalo da maneira que se faz com a hora de um
+
+@ 0 1 0 18e63a72a30cb46c0c7146afc847d0a6
++     `(-1: Byte).octal` é `t"377"`. Os tipos `B*` preenchem até à sua largura, e os tipos `U*`
+
+@ 0 1 0 1f76e5634900dde80e77cf17781f7920
++     `(-1: Byte).binary` são oito `1`s. Os tipos `B*` preenchem até à sua largura, e os tipos
+
+@ 0 2 0 0f8eb16527f5c76609ee03b923e48166
++     Uma extensão sobre `Byte`, `Short`, `Int` e `Long`, e sobre cada tipo `U*` e `S*`, cada
++     uma com um operando do seu próprio tipo. `gcd(0)` é o recetor.
+
+@ 0 1 0 1742d1c84be53ea2053591b7101f7d65
++     `a*b/a.gcd(b)`, na própria largura do recetor, de modo que um produto além dela dá a
+
+@ 0 1 0 10ced4eb82553d74107c9785a64b3178
++     abaixo de `1.5 × 10⁻⁷` em toda a parte. `erf(0.0)` é `0.0` e `erf(x)` tende a `±1`.
+
+@ 0 1 0 0fcaef773102f82518e9a22e32560eb6
++     Uma extensão inline sobre qualquer valor. Ela usa o given `Commensurable` em âmbito — o
+
+@ 0 1 0 0cf6dd0a67e35fec1ecde697b5999646
++     O tipo do recetor é o do operando, de modo que `S32.Max min S32(1.bits)` e `1.5 min 2.0`
+
+@ 0 1 0 0c650a98c7c64f4d1fd1b16ee3bf843a
++ entry .internal   o âmbito opaco dos tipos de largura fixa e dos seus métodos de extensão
+
+@ 0 3 0 1452ed0215ea70921885aa8394797ce4
++     entry .addable   `U64 + U64`, como a política `CheckOverflow` em âmbito a define
++         A instância é `overflow.addU64` para o given `CheckOverflow` em âmbito, tipada pelo seu
++         tipo singleton para que a adição seja expandida inline num único `ladd` sob
+
+@ 0 1 0 0578f163c70567191f7d41df22682288
++     entry .subtractable   `U64 - U64`, como a política `CheckOverflow` em âmbito a define
+
+@ 0 1 0 1660b6bd1b09f54109807a4f8e79425d
++     entry .multiplicable   `U64 * U64`, como a política `CheckOverflow` em âmbito a define
+
+@ 0 1 0 19a5aab1e85ceaeb01da94f78d4bc680
++     entry .divisible   `U64 / U64`, sem sinal, como a política `DivisionByZero` em âmbito a define
+
+@ 0 1 0 1d2c794634f41ecb0c736909d64ee653
++         No âmbito implícito por meio do objeto companheiro; compara com `Long.compareUnsigned`.
+
+@ 0 1 0 13a7cebb7ea1664a1992fedf1ac8f94b
++     entry .addable   `U32 + U32`, da política `CheckOverflow` em âmbito
+
+@ 0 1 0 182193597ea777c60eb6605e1cf07086
++     entry .subtractable   `U32 - U32`, da política `CheckOverflow` em âmbito
+
+@ 0 2 0 1921d29bac4c78aa0b71d808d31f049f
++     entry .multiplicable   `U32 * U32`, da política `CheckOverflow` em âmbito
++         `overflow.multiplyU32`; o produto é calculado num `Long` e verificado contra o
+
+@ 0 1 0 053af0f60a04234c0c4b99b443f8b91f
++     entry .divisible   `U32 / U32`, sem sinal, da política `DivisionByZero` em âmbito
+
+@ 0 2 0 19bc0045f795a27d1a901c0da24c94df
++     entry .addable   `U16 + U16`, da política `CheckOverflow` em âmbito
++         `overflow.addU16`; calculado num `Int` e, sob `checkedOverflow`, verificado contra
+
+@ 0 1 0 16eb2024f43913ee18b2f0ce6cf2da1f
++     entry .subtractable   `U16 - U16`, da política `CheckOverflow` em âmbito
+
+@ 0 1 0 0cccbe2d4e959356050f3cc44e8d42b8
++     entry .multiplicable   `U16 * U16`, da política `CheckOverflow` em âmbito
+
+@ 0 1 0 1284fc921214f47b1c3ef8617499af7c
++     entry .divisible   `U16 / U16`, da política `DivisionByZero` em âmbito
+
+@ 0 1 0 115924ac7d5c9c5907f5d888f87c8a61
++     entry .addable   `U8 + U8`, da política `CheckOverflow` em âmbito
+
+@ 0 3 0 09e2cdd192f41b2e1aad02e875f0ad29
++     entry .subtractable   `U8 - U8`, da política `CheckOverflow` em âmbito
++     entry .multiplicable   `U8 * U8`, da política `CheckOverflow` em âmbito
++     entry .divisible   `U8 / U8`, da política `DivisionByZero` em âmbito
+
+@ 0 1 0 06e4cdf3f7f0ad2a0adf82d9a914a64c
++     entry .addable   `S64 + S64`, da política `CheckOverflow` em âmbito
+
+@ 0 2 0 1743795c203768951dea7f060fa52f41
++     entry .subtractable   `S64 - S64`, da política `CheckOverflow` em âmbito
++     entry .multiplicable   `S64 * S64`, da política `CheckOverflow` em âmbito
+
+@ 0 1 0 0e180d29f19271bc0d92554195d100a6
++     entry .divisible   `S64 / S64`, com truncamento, da política `DivisionByZero` em âmbito
+
+@ 0 1 0 1307cfed3c65a8af1bd1054e1562969b
++     entry .addable   `S32 + S32`, da política `CheckOverflow` em âmbito
+
+@ 0 3 0 05f99f4918a8752a0610283238694a67
++     entry .subtractable   `S32 - S32`, da política `CheckOverflow` em âmbito
++     entry .multiplicable   `S32 * S32`, da política `CheckOverflow` em âmbito
++         O produto é calculado num `Long` e, sob `checkedOverflow`, verificado para caber em
+
+@ 0 1 0 09adaa2898d014de026f9b007ce9a085
++     entry .divisible   `S32 / S32`, com truncamento, da política `DivisionByZero` em âmbito
+
+@ 0 4 0 161a910d23f8870108d554bda55a2b10
++     entry .addable   `S16 + S16`, da política `CheckOverflow` em âmbito
++     entry .subtractable   `S16 - S16`, da política `CheckOverflow` em âmbito
++     entry .multiplicable   `S16 * S16`, da política `CheckOverflow` em âmbito
++     entry .divisible   `S16 / S16`, com truncamento, da política `DivisionByZero` em âmbito
+
+@ 0 4 0 0378d67224de7f1b1744f81c0bdfb9c5
++     entry .addable   `S8 + S8`, da política `CheckOverflow` em âmbito
++     entry .subtractable   `S8 - S8`, da política `CheckOverflow` em âmbito
++     entry .multiplicable   `S8 * S8`, da política `CheckOverflow` em âmbito
++     entry .divisible   `S8 / S8`, com truncamento, da política `DivisionByZero` em âmbito
+
+@ 0 1 0 0e99f68dbea0f0031a191ea2e5be8232
++         O given `S8 is Orderable`, no âmbito implícito por meio do objeto companheiro; é a
+
+@ 0 1 0 029554b68fa1e94a16826e202d2ef3c5
++         No âmbito implícito por meio do objeto companheiro, de modo que um limite genérico
+
+@ 0 1 0 07d49c7ea2215cea1d7fa4f894c0c3b1
++           direita: o operando da direita é convertido e a operação é a primitiva. Cada objeto
+
+@ 0 1 0 1e0029b86a1a712c121b132382873071
++         instância convocada continua a ter o tipo singleton do objeto, por meio do qual `add` é
+
+@ 0 1 0 158e202c20596b950a2a924f4270b8e9
++         Comparação IEEE, de modo que cada comparação com `NaN` é falsa.
+
+@ 0 1 0 1f360b5087d3c7b3183b3e7c7f4e2c05
++     entry .apply   um `B32` a partir de um `Int`, `Short` ou `Byte`, ou de quatro bytes big-endian num deslocamento
+
+@ 0 1 0 0d97c121e64cf3081f66e1e7ce39672c
++     entry .apply   um `B16` a partir de um `Short` ou `Byte`, ou de dois bytes big-endian num deslocamento
+
+@ 0 4 0 0567a4125313bd381c8be68018bb5d50
++   entry .octal   o valor em base 8: cada tipo `U*` e `S*`; preenchido até à largura em `B8`…`B64`
++   entry .hex   o valor em base 16: cada tipo `U*` e `S*`; preenchido até à largura em `B8`…`B64`
++   entry .base32   o valor em base 32: cada tipo `U*` e `S*`
++   entry .binary   o valor em base 2: cada tipo `U*` e `S*`; preenchido até à largura em `B8`…`B64`
+
+@ 0 1 0 003325c63215f3c519a143c9c0f304c5
++   entry .gcd   máximo divisor comum sobre cada tipo `U*` e `S*`
+
+@ 0 1 0 1192919fedc44ed811d4b0c3faf21cdd
++   entry .bit   sobre um `B*`: se o bit num ordinal está ligado; `Prim` é o menos significativo
+
+@ 0 1 0 00fa384b82716cc015a0a1945737a3af
++       elemento, e uma asserção de teste escrita com `===` lê-se como a comparação que significa. É
+
+@ 0 2 0 0da2c61e46b5eede166c77f92159cbe9
++   entry .frozenArray   dois arrays congelados conferem como iguais quando os seus elementos conferem, quaisquer que sejam os tipos dos elementos
++   entry .stream   duas `Chain`s conferem como iguais elemento a elemento, quando os seus elementos são `Checkable`
+
+@ 0 1 0 015942a45ca8060a19bf1984382fcf2e
++       `left <= right && right <= left`, por meio do `Commensurable` em âmbito, de modo que cada tipo
+
+@ 0 1 0 1cc528854c76d4fc197c997697a24f64
++       `Tolerance(base, tolerance)` cobre cada valor de `base - tolerance` a `base + tolerance`,
+
+@ 0 1 0 1288da5c150af5d9115879a91203eb82
++     right` em âmbito. Diferente de `==`, os dois lados podem ser de tipos diferentes, de modo que um
+
+@ 0 1 0 15f9f086390efee903efc57ad205d550
++     primitivos, os números tipados, as grandezas. `10 +/- 2` cobre cada valor de `8` a `12`, limites

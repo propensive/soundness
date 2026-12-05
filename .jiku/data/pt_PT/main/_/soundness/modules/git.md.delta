@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 115f716bcdd541261605a70f43d9fe2e
++ de um transporte, que os componentes `http` e `ssh` fornecem como givens em `gitTransports`.
++ O backend toma os que forem importados ao lado dele, e fala o protocolo de transmissão do Git
++ sobre eles: aqui, sobre qualquer `Http.Backend` que esteja no âmbito, e sobre um `ssh` criado
++ como processo.

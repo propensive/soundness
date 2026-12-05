@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 1 0 19052d8c19453f8712d3d5e566ca4bec
++       scintillate, com o token verificado no âmbito como `jwt`.
+
+@ 0 1 0 00b141e937d7440c01d1fa043423cd3a
++     assinar e cifrar precisam de um fornecedor `Crypto` (`providers.javaBaseProvider`), ler uma
+
+@ 0 1 0 0067d40d227afac81eda3e5f0a7ed437
++     `Clock`, e cada falha é um `Jose.Error`.
+
+@ 0 2 0 01e23e2b81b4176f092a187fd32865d6
++       tipo, transmitindo a sua chave pela família de gestão de chaves que a chave do
++       destinatário representa; `#decrypt` faz o inverso. Cada falha de decifragem é o mesmo
+
+@ 0 1 0 1953f19c0a904aa4122f551487bc4bbd
++       `#publicKey`, `#privateKey` e `#symmetricKey` leem-na de volta como uma chave de uma cifra
+
+@ 0 1 0 054301d77338d30c1036f181ceebda1f
++ entry .Jwt   um JSON Web Token: as claims registadas e as próprias de uma aplicação
+
+@ 0 1 0 04307b182339bb701c7eca89ac48c56d
++       contra o `Clock` no âmbito. `#validate` verifica o seu emissor e o seu público, e `#sign`

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 2 0 1be4e1561cc5832615b51a6187ee820a
++ Wird vom Pattern-Analyse-Makro von Contingency ausgelöst, wenn die Struktur eines
++ Extraktor-Patterns nicht zum Erkenner passt.
+
+@ 0 3 0 0332f254dc189eb01547cae2a46f60d4
++ Das Makro zerlegt Patterns in die Felder der Case-Klasse, die es zu sehen erwartet. Manche
++ Extraktor-Gestalten (eigene `unapply`s, komplexe Projektionen) werden nicht erkannt.
+
+% 0 1 0 0167846ac0abc99b19f82ff35cadfa58

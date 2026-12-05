@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 11fdc5bdca27b235156655f60827a347
++ O sistema operativo e o processador são lidos do `System` no âmbito como valores tipados, não como

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 1a59f47b70509bd217ea885e103cee01
++ # Uma quantia é um número inteiro de cêntimos
+
+@ 0 2 0 03331c02fea418391f4f82fa6819881f
++ O ponto flutuante binário não consegue representar um décimo, então somas de frações decimais
++ desviam-se. Uma quantia de dinheiro é um `Long` da menor unidade da moeda, com a moeda apenas no seu

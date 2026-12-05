@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 7 0 0eceea79050d6e4a0ab9b06b9978fe4e
++ 迁移过程中约定本身没有任何变化；文档经过了泛化，使它适用于任何采用它的项目，而不是专门针对 Soundness。
++ 项目确定两个参数——许可证头部的确切文本（以及由此决定的行数），以及可选的总括包再导出包的名称——其他所有约定原样适用。
++ 两者都作为选项提供给检查器；参见 [Consequent README](https://github.com/propensive/consequent#options)。

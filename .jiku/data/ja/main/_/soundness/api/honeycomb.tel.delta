@@ -1,0 +1,627 @@
+jiku 2 language
+
+@ 0 328 0 191acbedb9f5ed59155a5e6848f1f448
++   entry .globalAttribute   すべての要素で有効な属性の given を作る
++       `globalAttribute["title", Textual]()` は、要素の集合をもたず `global` が真である `"title" is Attribute of Textual in Whatwg` を構築する。したがって、これはすべての要素を `targets` する。
++       仕様のグローバル属性（`id`、`class`、`style`、`title`、`lang`、`dir`、`hidden`、`tabindex`、`accesskey` など）は、すべてこれで定義されている。
++   entry .AccessKeys   `accesskey` の値のマーカー。キーラベルの順序付き集合
++   entry .Affirmation   `translate` の値のマーカー。`yes` または `no`
++   entry .Autocapitalization   `autocapitalize` の値のマーカー。`off`、`none`、`on`、`sentences`、`words`、`characters` のいずれか
++   entry .ButtonType   `<button>` の `type` の値のマーカー。`submit`、`reset`、`button` のいずれか
++   entry .Closedby   `<dialog>` の `closedby` の値のマーカー。`any`、`closerequest`、`none` のいずれか
++   entry .Color   `<link color>` が取る、CSS の色の値のマーカー
++   entry .Colorspace   `<input type="color">` の `colorspace` の値のマーカー
++   entry .Command   `<button>` の `command` の値のマーカー。組み込みのコマンド名か、独自の `--name`
++   entry .ContentEditable   `contenteditable` の値のマーカー。`true`、`false`、`plaintext-only`、空のいずれか
++   entry .Coords   `<area>` の `coords` の値のマーカー。カンマ区切りの数のリスト
++   entry .Crossorigin   `crossorigin` の値のマーカー。`anonymous` または `use-credentials`
++       これはマーカーにすぎない。`honeycomb.Crossorigin` の enum が二つの値をもつが、独自の `Attributive` をもたないので、`attributives.textAttributive` をスコープに入れて `.show` として渡す。
++   entry .CustomElementName   `is` の値のマーカー。ハイフンを含むカスタム要素名
++   entry .Css   `style` の値のマーカー。インラインの CSS 宣言
++       `Attributive.style` が `Text` を受け付ける。
++   entry .CssClassList   `class` の値のマーカー。空白区切りの CSS クラス名
++       `Name[CssClass]`、`List[Name[CssClass]]`、`ClassList` を受け付ける（`Attributive.cssClass`、`.cssClassList`、`.classList`）。空のリストでは属性そのものが省かれる。
++   entry .Datetime   `<del>` または `<ins>` の `datetime` の値のマーカー。日付、または日付と時刻
++   entry .Decimal   浮動小数点数の属性の値のマーカー。`step`、`min`、`max`、`<meter>` の `value`、`high`、`low`、`optimum`
++       `Attributive.double` が `Double` を受け付ける。
++   entry .Decoding   `<img>` の `decoding` の値のマーカー。`sync`、`async`、`auto` のいずれか
++   entry .Dir   `dir` の値のマーカー。`ltr`、`rtl`、`auto` のいずれか
++       `HDir` はその値の enum であり、独自の `Attributive` をもつ。したがって `Body(dir = HDir.Rtl)` は、ほかに何もインポートせずにコンパイルできる。
++   entry .Enctype   `enctype` と `formenctype` の値のマーカー。フォームのエンコーディングの MIME タイプ
++   entry .EnterKeyHint   `enterkeyhint` の値のマーカー。`enter`、`done`、`go`、`next`、`previous`、`search`、`send` のいずれか
++   entry .FetchPriority   `fetchpriority` の値のマーカー。`high`、`low`、`auto` のいずれか
++   entry .HashName   `usemap` の値のマーカー。`<map>` の名前への、`#` を前に付けた参照
++   entry .Hidden   `hidden` の値のマーカー。存在するか、`until-found`
++   entry .HttpEquiv   `<meta>` の `http-equiv` の値のマーカー。プラグマ指令の名前
++       `honeycomb.HttpEquiv` の enum が四つの指令をもち、`.show` として渡す。
++   entry .Id   `id` の値のマーカー。一つの要素を id で名指す属性の値のマーカーでもある
++       `for`、`form`、`list`、`commandfor`、`popovertarget` は、どれも `Id` を取る。
++       `Attributive.domId` が `Name[DomId]` を受け付ける。
++   entry .Ids   空白区切りの id のリストの値のマーカー。`headers`、`itemref`、`<output>` の `for`
++       `Attributive.domIds` が `List[Name[DomId]]` を受け付け、リストが空なら属性を省く。
++   entry .ImageSizes   `<link>` の `imagesizes` の値のマーカー。プリロードする画像のソースサイズのリスト
++   entry .ImageSrcSet   `<link>` の `imagesrcset` の値のマーカー。プリロードする画像の srcset
++   entry .InputMode   `inputmode` の値のマーカー。`none`、`text`、`tel`、`url`、`email`、`numeric`、`decimal`、`search` のいずれか
++   entry .InputType   `<input>` の `type` の値のマーカー
++       `#Input` オブジェクトが各タイプをプリセットのタグ（`Input.Email`、`Input.Checkbox`、…）として提供するので、この属性を直接書くことはまれである。
++   entry .InputValue   `<input>` の `value` の値のマーカー。その形は入力のタイプによって決まる
++   entry .Integral   符号付き整数の属性の値のマーカー。`tabindex`、`start`、`<li>` の `value`
++       `Attributive.int` が `Int` を受け付ける。
++   entry .ItemProp   `itemprop` の値のマーカー。マイクロデータのプロパティ名
++   entry .Kind   `<track>` の `kind` の値のマーカー。`subtitles`、`captions`、`descriptions`、`chapters`、`metadata` のいずれか
++       `#Track` オブジェクトが各種類をプリセットのタグとして提供する。値は `honeycomb.Kind` の enum がもつ。
++   entry .Language   `lang`、`hreflang`、`srclang` の値のマーカー。BCP 47 の言語タグ
++   entry .Laziness   `loading` の値のマーカー。`lazy` または `eager`
++   entry .MediaQueryList   `media` の値のマーカー。CSS のメディアクエリのリスト
++   entry .Method   `method` と `formmethod` の値のマーカー。`get`、`post`、`dialog` のいずれか
++       `honeycomb.Method` の enum が三つの値をもち、`.show` として渡す。
++   entry .Minmax   `<input>` の `min` と `max` の値のマーカー。その形は入力のタイプによって決まる
++   entry .MimeList   `accept` の値のマーカー。MIME タイプと拡張子のカンマ区切りのリスト
++   entry .Mime   単一の MIME タイプの値のマーカー。`<a>`、`<link>`、`<embed>`、`<object>`、`<source>` の `type`
++   entry .Name   `name` の値のマーカー。フォームコントロール、フォーム、マップ、メタ、スロットの名前
++   entry .OlType   `<ol>` の `type` の値のマーカー。`1`、`a`、`A`、`i`、`I` のいずれか
++   entry .Openness   `<template>` の `shadowrootmode` の値のマーカー。`open` または `closed`
++   entry .PermissionsPolicy   `<iframe>` の `allow` の値のマーカー。パーミッションポリシー
++   entry .Popover   `popover` の値のマーカー。`auto`、`manual`、`hint` のいずれか
++   entry .PopoverAction   `popovertargetaction` の値のマーカー。`toggle`、`show`、`hide` のいずれか
++   entry .PositiveInt   非負整数の属性の値のマーカー。`width`、`height`、`rows`、`cols`、`colspan`、`span`、`size`、…
++       `Attributive.posInt` が `Int` を受け付ける。値の符号は検査されない。
++   entry .Presence   真偽値属性の値のマーカー。値をもたず、存在するか存在しないかだけを表す
++       `disabled`、`checked`、`hidden` の素の形、`required`、`autofocus`、`controls`、`open`、そして存在すること自体が意味であるほかのすべての属性である。
++       `Attributive.boolean` が `Boolean` を受け付け、`true` は属性名だけを書き（`<input disabled>`）、`false` は属性を省く。
++   entry .Preload   `preload` の値のマーカー。`none`、`metadata`、`auto` のいずれか
++       `honeycomb.Preload` の enum が値をもち、`.show` として渡す。
++   entry .ReferrerPolicy   `referrerpolicy` の値のマーカー。リファラーポリシーの名前
++   entry .Regex   `<input>` の `pattern` の値のマーカー。JavaScript の正規表現
++   entry .Sandbox   `<iframe>` の `sandbox` の値のマーカー。空白区切りの `allow-…` トークン
++       `honeycomb.Sandbox` の enum がトークンをもち、`.show` として渡す。
++   entry .ScriptType   `<script>` の `type` の値のマーカー。`module`、`importmap`、MIME タイプ、データブロックのタイプのいずれか
++   entry .Scripting   イベントハンドラ属性の値のマーカー。テキストではなくスクリプトを取る
++       これに対する `Text` の `Attributive` は、意図して存在しない。ハンドラは、querencia の外部 DOM 式のような、型付けされたスクリプトの値として与え、そのスクリプトライブラリが `Attributive to Whatwg.Scripting` を提供する。
++       WHATWG の語彙自体は `on…` 属性の given を宣言しない。`Html4Transitional` は宣言する。
++   entry .Shape   `<area>` の `shape` の値のマーカー。`circle`、`default`、`poly`、`rect` のいずれか
++   entry .Sizes   `<link rel="icon">` の `sizes` の値のマーカー。`any` または `WxH` のトークン
++   entry .Softness   `<textarea>` の `wrap` の値のマーカー。`soft` または `hard`
++       `honeycomb.Wrap` の enum が二つの値をもち、`.show` として渡す。
++   entry .SourceSizeList   `<img>` または `<source>` の `sizes` の値のマーカー
++   entry .Srcdoc   `<iframe>` の `srcdoc` の値のマーカー。テキストとしての HTML 文書全体
++   entry .SrcSet   `srcset` の値のマーカー。記述子を伴う画像ソースの候補
++   entry .Switch   `autocomplete` の値のマーカー。`on` または `off`
++       `Attributive.switch` が `Boolean` を受け付け、`on` または `off` として書く。
++       `honeycomb.Autocomplete` の enum も同じ二つの値をもつ。
++   entry .Target   `target` と `formtarget` の値のマーカー。ブラウジングコンテキストの名前またはキーワード
++       `honeycomb.Target` の enum が `_self`、`_blank`、`_parent`、`_top` と名前付きのコンテキストをもち、`.show` として渡す。
++   entry .Temporal   `<time>` の `datetime` の値のマーカー。仕様が定める日付、時刻、期間のどの形でもよい
++   entry .Textual   任意のテキストを取る属性の値のマーカー
++       `alt`、`title`、`placeholder`、`content`、`label`、`slot`、`nonce`、`integrity` などである。
++       `Attributive.textTextual` と `.stringTextual` が、インポートなしで `Text` または `String` を受け付ける。選択の given `attributives.textAttributive` は、同じ受け付けをほかのすべてのマーカーに広げる。
++   entry .ThScope   `<th>` の `scope` の値のマーカー。`row`、`col`、`rowgroup`、`colgroup` のいずれか
++   entry .Tokens   空白区切りのトークンリストの値のマーカー。`rel`、`blocking`
++       `honeycomb.Rel` の enum がリンクタイプをもち、`.show` として渡す。
++   entry .Truth   `true` または `false` と書く属性の値のマーカー。`draggable`、`spellcheck`、`writingsuggestions`
++       `Attributive.truth` が `Boolean` を受け付け、単語 `true` または `false` として書く。書くか省くかで表す `Presence` の属性とは異なる。
++   entry .Upto8   `headingoffset` の値のマーカー。0 から 8 までの整数
++   entry .Url   URL を値とする属性の値のマーカー。`href`、`src`、`action`、`cite`、`poster`、`data`、`itemid`、…
++       `Attributive.url` は `Abstractable across Urls to Text` であるどんな値（`HttpUrl` や任意の型付き URL）も受け付け、`attributives.textAttributive` がスコープ内にあれば `Text` も受け付ける。
++   entry .Urls   空白区切りの URL のリストの値のマーカー。`ping`、`itemtype`
++   entry .Utf8   `charset` と `accept-charset` の値のマーカー。有効な値は `utf-8` だけである
++   entry .abbr   `<th>` の `abbr`。省略したヘッダー。`Textual` として
++   entry .accept   `<input>` の `accept`。受け付けるファイルの種類。`MimeList` として
++   entry .acceptCharset   `<form>` の `accept-charset`。フォームが受け付けるエンコーディング。`Utf8` として
++       この given の名前は `acceptCharset` であり、これが登録する属性は `accept-charset` である。
++   entry .accesskey   すべての要素の `accesskey`。キーボードショートカットのラベル。`AccessKeys` として
++   entry .action   `<form>` の `action`。フォームの送信先の URL。`Url` として
++   entry .allow   `<iframe>` の `allow`。フレームのパーミッションポリシー。`PermissionsPolicy` として
++   entry .allowfullscreen   `<iframe>` の `allowfullscreen`。`Presence`
++   entry .alpha   `<input>` の `alpha`。色の入力がアルファチャンネルをもつかどうか。`Presence` として
++   entry .alt   `<area>`、`<img>`、`<input>` の `alt`。代替テキスト。`Textual` として
++   entry .as   `<link>` の `as`。プリロードの宛先の種類。`Textual` として
++   entry .async   `<script>` の `async`。`Presence`
++   entry .autocapitalize   すべての要素の `autocapitalize`。`Autocapitalization` として
++   entry .autocomplete   `<form>` の `autocomplete`。`on` または `off`。`Switch` として
++   entry .autocomplete2   `<input>`、`<select>`、`<textarea>` の `autocomplete`。`Switch` として
++   entry .autocorrect   すべての要素の `autocorrect`。`Textual` として
++   entry .autofocus   すべての要素の `autofocus`。`Presence`
++   entry .autoplay   `<audio>` と `<video>` の `autoplay`。`Presence`
++   entry .blocking   `<link>`、`<script>`、`<style>` の `blocking`。描画をブロックするトークン。`Tokens` として
++   entry .charset   `<meta>` の `charset`。文書のエンコーディング。`Utf8` として
++   entry .checked   `<input>` の `checked`。`Presence`
++   entry .cite   `<blockquote>`、`<del>`、`<ins>`、`<q>` の `cite`。出典の URL。`Url` として
++   entry .class   すべての要素の `class`。CSS クラス名。`CssClassList` として
++       `class` はキーワードなので `` `class` = … `` と書く。通常の書き方は `Tag.name(children)` の形（`Div.panel(…)`）であり、スコープ内の `Attribution` がこれを許す。
++   entry .closedby   `<dialog>` の `closedby`。`Closedby` として
++   entry .color   `<link>` の `color`。マスクアイコンの色。`Color` として
++   entry .colorspace   `<input>` の `colorspace`。`Colorspace` として
++   entry .cols   `<textarea>` の `cols`。文字数で表す表示幅。`PositiveInt` として
++   entry .colspan   `<td>` と `<th>` の `colspan`。`PositiveInt` として
++   entry .command   `<button>` の `command`。呼び出すコマンド。`Command` として
++   entry .commandfor   `<button>` の `commandfor`。対象の要素の id。`Id` として
++   entry .content   `<meta>` の `content`。メタデータの値。`Textual` として
++   entry .contenteditable   すべての要素の `contenteditable`。`ContentEditable` として
++   entry .controls   `<audio>` と `<video>` の `controls`。`Presence`
++   entry .coords   `<area>` の `coords`。`Coords` として
++   entry .crossorigin   `<audio>`、`<img>`、`<link>`、`<script>`、`<video>` の `crossorigin`。`Crossorigin` として
++   entry .data   `<object>` の `data`。リソースの URL。`Url` として
++   entry .datetime   `<del>` と `<ins>` の `datetime`。変更が行われた日時。`Datetime` として
++   entry .datetime2   `<time>` の `datetime`。機械可読な形。`Temporal` として
++   entry .decoding   `<img>` の `decoding`。`Decoding` として
++   entry .default   `<track>` の `default`。`Presence`
++   entry .defer   `<script>` の `defer`。`Presence`
++   entry .dir   すべての要素の `dir`。テキストの方向。`Dir` として
++       `Body(dir = HDir.Rtl)` は、`HDir.attributive` によって、インポートなしでコンパイルできる。
++   entry .dirname   `<input>` と `<textarea>` の `dirname`。方向を送るフィールドの名前。`Textual` として
++   entry .disabled   `<button>`、`<input>`、`<optgroup>`、`<option>`、`<select>`、`<textarea>` の `disabled`。`Presence`
++   entry .disabled2   `<fieldset>` の `disabled`。`Presence`
++   entry .disabled3   `<link>` の `disabled`。`Presence`
++   entry .download4   `<a>` と `<area>` の `download`。推奨するファイル名。`Textual` として
++   entry .draggable   すべての要素の `draggable`。`true` または `false`。`Truth` として
++   entry .enctype   `<form>` の `enctype`。`Enctype` として
++   entry .enterkeyhint   すべての要素の `enterkeyhint`。`EnterKeyHint` として
++   entry .fetchpriority   `<img>`、`<link>`、`<script>` の `fetchpriority`。`FetchPriority` として
++   entry .for   `<label>` の `for`。ラベルが付くコントロールの id。`Id` として
++       `for` はキーワードなので `` `for` = … `` と書く。
++   entry .for2   `<output>` の `for`。計算に寄与するコントロールの id。`Ids` として
++   entry .form   フォームコントロールの `form`。それが属するフォームの id。`Id` として
++       `<button>`、`<fieldset>`、`<input>`、`<object>`、`<output>`、`<select>`、`<textarea>` にある。
++   entry .formaction   `<input>` と `<button>` の `formaction`。`Url` として
++   entry .formenctype   `<input>` と `<button>` の `formenctype`。`Enctype` として
++   entry .formmethod   `<input>` と `<button>` の `formmethod`。`Method` として
++   entry .formnovalidate   `<input>` と `<button>` の `formnovalidate`。`Presence`
++   entry .formtarget   `<input>` と `<button>` の `formtarget`。`Target` として
++   entry .headers   `<td>` と `<th>` の `headers`。そのセルのヘッダーセルの id。`Ids` として
++   entry .headingoffset   すべての要素の `headingoffset`。0 から 8。`Upto8` として
++   entry .headingreset   すべての要素の `headingreset`。`Presence` として
++   entry .height   `<canvas>`、`<embed>`、`<iframe>`、`<img>`、`<input>`、`<object>`、`<video>`、`<svg>` の `height`。`PositiveInt` として
++   entry .hidden   すべての要素の `hidden`。存在するか、`until-found`。`Hidden` として
++       マーカーは `Presence` ではなく `Hidden` なので、`hidden = true` には `Boolean` から `Hidden` への given が必要だが、ライブラリはそれを提供しない。`attributives.textAttributive` がスコープ内にあれば、`hidden = t""` が属性名だけを書く。
++   entry .high   `<meter>` の `high`。`Decimal` として
++   entry .href   `<a>` と `<area>` の `href`。リンク先。`Url` として
++   entry .href2   `<base>` の `href`。文書のベース URL。`Url` として
++   entry .href3   `<link>` の `href`。リンクされるリソース。`Url` として
++   entry .hreflang   `<a>` と `<link>` の `hreflang`。`Language` として
++   entry .httpEquiv   `<meta>` の `http-equiv`。プラグマ指令。`HttpEquiv` として
++       `httpEquiv = …` と書く。属性は `http-equiv` としてシリアライズされる。
++   entry .id   すべての要素の `id`。`Id` として
++       `Attributive.domId` によって `Name[DomId]` を取り、`attributives.textAttributive` があれば `Text` を取る。
++   entry .imagesizes   `<link>` の `imagesizes`。`ImageSizes` として
++   entry .imagesrcset   `<link>` の `imagesrcset`。`ImageSrcSet` として
++   entry .inert   すべての要素の `inert`。`Presence`
++   entry .inputmode   すべての要素の `inputmode`。`InputMode` として
++   entry .integrity   `<link>` と `<script>` の `integrity`。サブリソース完全性のハッシュ。`Textual` として
++   entry .is   すべての要素の `is`。カスタム要素名。`CustomElementName` として
++   entry .ismap   `<img>` の `ismap`。`Presence`
++   entry .itemid   すべての要素の `itemid`。マイクロデータのアイテムの大域的な識別子。`Url` として
++   entry .itemprop   すべての要素の `itemprop`。`ItemProp` として
++   entry .itemref   すべての要素の `itemref`。`Ids` として
++   entry .itemscope   すべての要素の `itemscope`。`Presence`
++   entry .itemtype   すべての要素の `itemtype`。`Urls` として
++   entry .kind   `<track>` の `kind`。`Kind` として
++   entry .label   `<optgroup>`、`<option>`、`<track>` の `label`。ユーザーに見えるラベル。`Textual` として
++       `label` という名前の given はほかの Soundness ライブラリもエクスポートしている。そのため `soundness` アンブレラでは、素の参照があいまいになる場所で、この名前に `Whatwg.label` を通して到達する。属性の解決そのものがこの名前を必要とすることはない。
++   entry .lang   すべての要素の `lang`。`Language` として
++   entry .list   `<input>` の `list`。`<datalist>` の id。`Id` として
++   entry .loading   `<img>` と `<iframe>` の `loading`。`lazy` または `eager`。`Laziness` として
++   entry .loop   `<audio>` と `<video>` の `loop`。`Presence`
++   entry .low   `<meter>` の `low`。`Decimal` として
++   entry .max   `<input>` の `max`。`Minmax` として
++   entry .max2   `<meter>` と `<progress>` の `max`。`Decimal` として
++   entry .maxlength   `<input>` と `<textarea>` の `maxlength`。`PositiveInt` として
++   entry .media   `<a>`、`<area>`、`<link>`、`<source>`、`<style>` の `media`。`MediaQueryList` として
++   entry .method   `<form>` の `method`。`get`、`post`、`dialog` のいずれか。`Method` として
++   entry .min   `<input>` の `min`。`Minmax` として
++   entry .min2   `<meter>` の `min`。`Decimal` として
++   entry .minlength   `<input>` と `<textarea>` の `minlength`。`PositiveInt` として
++   entry .multiple   `<input>` と `<select>` の `multiple`。`Presence`
++   entry .muted   `<audio>` と `<video>` の `muted`。`Presence`
++   entry .name   `<button>`、`<fieldset>`、`<input>`、`<output>`、`<select>`、`<textarea>` の `name`。`Name` として
++   entry .name2   `<details>` の `name`。排他的なアコーディオンのグループ。`Name` として
++   entry .name3   `<form>` の `name`。`Name` として
++   entry .name4   `<iframe>` と `<object>` の `name`。ブラウジングコンテキストの名前。`Target` として
++   entry .name5   `<map>` の `name`。`Name` として
++   entry .name6   `<meta>` の `name`。メタデータの名前。`Name` として
++       `#Meta` オブジェクトが標準の名前をプリセットのタグ（`Meta.Viewport`、`Meta.Description`、…）として提供する。
++   entry .name7   `<slot>` の `name`。`Name` として
++   entry .nomodule   `<script>` の `nomodule`。`Presence`
++   entry .nonce   すべての要素の `nonce`。暗号学的なノンス。`Textual` として
++   entry .novalidate   `<form>` の `novalidate`。`Presence`
++   entry .open   `<details>` と `<dialog>` の `open`。`Presence`
++   entry .optimum   `<meter>` の `optimum`。`Decimal` として
++   entry .pattern   `<input>` の `pattern`。`Regex` として
++   entry .ping   `<a>` と `<area>` の `ping`。通知先の URL。`Urls` として
++   entry .placeholder   `<input>` と `<textarea>` の `placeholder`。`Textual` として
++   entry .playsinline   `<video>` の `playsinline`。`Presence`
++   entry .popover   すべての要素の `popover`。`Popover` として
++   entry .popovertarget   `<button>` と `<input>` の `popovertarget`。ポップオーバーの id。`Id` として
++   entry .pta   `<button>` と `<input>` の `popovertargetaction`。`PopoverAction` として
++   entry .poster   `<video>` の `poster`。プレースホルダーの画像。`Url` として
++   entry .preload   `<audio>` と `<video>` の `preload`。`Preload` として
++   entry .readonly   `<input>` と `<textarea>` の `readonly`。`Presence`
++   entry .referrerpolicy   `<a>`、`<area>`、`<iframe>`、`<img>`、`<link>`、`<script>` の `referrerpolicy`。`ReferrerPolicy` として
++   entry .rel   `<a>` と `<area>` の `rel`。リンクタイプ。`Tokens` として
++   entry .rel2   `<link>` の `rel`。リンクタイプ。`Tokens` として
++       `#Link` オブジェクトが各リンクタイプをプリセットのタグ（`Link.Stylesheet`、`Link.Icon`、…）として提供する。
++   entry .required   `<input>`、`<select>`、`<textarea>` の `required`。`Presence`
++   entry .reversed   `<ol>` の `reversed`。`Presence`
++   entry .rows   `<textarea>` の `rows`。`PositiveInt` として
++   entry .rowspan   `<td>` と `<th>` の `rowspan`。`PositiveInt` として
++   entry .sandbox   `<iframe>` の `sandbox`。`Sandbox` として
++   entry .scope   `<th>` の `scope`。`ThScope` として
++   entry .selected   `<option>` の `selected`。`Presence`
++   entry .shadowrootclonable   `<template>` の `shadowrootclonable`。`Presence`
++   entry .srcer   `<template>` の `shadowrootcustomelementregistry`。`Presence`
++   entry .srdf   `<template>` の `shadowrootdelegatesfocus`。`Presence`
++   entry .shadowrootmode   `<template>` の `shadowrootmode`。`open` または `closed`。`Openness` として
++   entry .shadowrootserializable   `<template>` の `shadowrootserializable`。`Presence`
++   entry .shape   `<area>` の `shape`。`Shape` として
++   entry .size   `<input>` と `<select>` の `size`。`PositiveInt` として
++   entry .sizes   `<img>` と `<source>` の `sizes`。`SourceSizeList` として
++   entry .sizes2   `<link>` の `sizes`。アイコンのサイズ。`Sizes` として
++   entry .slot   すべての要素の `slot`。シャドウツリーのスロット名。`Textual` として
++   entry .span   `<col>` と `<colgroup>` の `span`。`PositiveInt` として
++   entry .spellcheck   すべての要素の `spellcheck`。`true` または `false`。`Truth` として
++   entry .src   `<audio>`、`<embed>`、`<iframe>`、`<img>`、`<input>`、`<script>`、`<source>`、`<track>`、`<video>` の `src`。`Url` として
++   entry .srcdoc   `<iframe>` の `srcdoc`。インラインの文書。`Srcdoc` として
++   entry .srclang   `<track>` の `srclang`。`Language` として
++   entry .srcset   `<img>` と `<source>` の `srcset`。`SrcSet` として
++   entry .start   `<ol>` の `start`。最初の項目の番号。`Integral` として
++   entry .step   `<input>` の `step`。`Decimal` として
++   entry .style   すべての要素の `style`。インラインの CSS。`Css` として
++   entry .tabindex   すべての要素の `tabindex`。`Integral` として
++   entry .target   `<a>` と `<area>` の `target`。`Target` として
++   entry .target2   `<base>` の `target`。デフォルトのブラウジングコンテキスト。`Target` として
++   entry .target3   `<form>` の `target`。`Target` として
++   entry .title   すべての要素の `title`。補足のテキスト。`Textual` として
++   entry .translate   すべての要素の `translate`。`yes` または `no`。`Affirmation` として
++   entry .type   `<a>` と `<link>` の `type`。リンクされるリソースの MIME タイプ。`Mime` として
++       `type` はキーワードなので `` `type` = … `` と書く。
++   entry .type2   `<button>` の `type`。`submit`、`reset`、`button` のいずれか。`ButtonType` として
++   entry .type3   `<embed>`、`<object>`、`<source>` の `type`。`Mime` として
++   entry .type4   `<input>` の `type`。`InputType` として
++       書くことはまれである。`#Input` がタイプごとにプリセットのタグ（`Input.Email`、`Input.Range`、…）をもつ。
++   entry .type5   `<ol>` の `type`。番号付けのスタイル。`OlType` として
++   entry .type6   `<script>` の `type`。`ScriptType` として
++   entry .usemap   `<img>`、`<input>`、`<object>` の `usemap`。イメージマップの参照。`HashName` として
++   entry .value   `<button>` と `<option>` の `value`。`Textual` として
++   entry .value2   `<data>` の `value`。機械可読な値。`Textual` として
++   entry .value3   `<input>` の `value`。`InputValue` として
++   entry .value4   `<li>` の `value`。項目の序数。`Integral` として
++   entry .value5   `<meter>` と `<progress>` の `value`。`Decimal` として
++   entry .width   `<canvas>`、`<embed>`、`<iframe>`、`<img>`、`<input>`、`<object>`、`<video>`、`<svg>` の `width`。`PositiveInt` として
++   entry .wrap   `<textarea>` の `wrap`。`soft` または `hard`。`Softness` として
++   entry .writingsuggestions   すべての要素の `writingsuggestions`。`true` または `false`。`Truth` として
++   entry #doctype   この方言の `Document[Html]` がもつ `<!doctype html>` の doctype
++   entry #Interactive   インタラクティブコンテンツのカテゴリ。タグ名のユニオンとして
++       `<a>`、`<audio>`、`<button>`、`<details>`、`<embed>`、`<iframe>`、`<img>`、`<input>`、`<label>`、`<select>`、`<textarea>`、`<video>` である。
++       カテゴリは型なので、`Html of Interactive` は任意のインタラクティブな要素である。
++   entry #Flow   フローコンテンツのカテゴリ。`<body>`、`<div>`、`<li>` に入れられるすべてのもの
++       すべての見出し、すべてのフレージング要素、セクショニング要素、そしてブロックレベルの要素（`<address>`、`<blockquote>`、`<details>`、`<dialog>`、`<div>`、`<dl>`、`<fieldset>`、`<figure>`、`<footer>`、`<form>`、`<header>`、`<hr>`、`<main>`、`<menu>`、`<ol>`、`<p>`、`<pre>`、`<table>`、`<ul>`、`<search>`）である。
++       `Html of Flow` は、ページの内容の一片としてたいていのコードが求める型であり、複数なら `List[Html of Flow]` である。
+
+@ 0 7 0 1c1c60c582b199b601341bdd21a76bc5
++         `Topic` が `"area"` である `Tag.Void` であり、`alt`、`coords`、`shape`、`href`、`target`、`download`、`ping`、`rel`、`referrerpolicy` を取る。
++         四つのメンバーは `shape` 属性をプリセットするので、`Area.Rect` は `<area shape="rect">` としてシリアライズされる。
++     entry .Default   `shape="default"` の領域。画像全体
++     entry .Rect   `shape="rect"` の領域。`coords` は左、上、右、下
++     entry .Circle   `shape="circle"` の領域。`coords` は中心の x、中心の y、半径
++     entry .Poly   `shape="poly"` の領域。`coords` は頂点の組のリスト
+
+@ 0 58 0 0744f0a96f0202a31ca32a6d5dfe19fd
++   entry #Meter   `<meter>`。既知の範囲にあるスカラーの測定値。フレージングコンテンツをもつ
++       `value`、`min`、`max`、`low`、`high`、`optimum` を取り、それぞれ `Decimal` である。
++   entry #Nav   `<nav>`。ナビゲーションのリンク。フローコンテンツをもつ
++   entry #Noscript   `<noscript>`。スクリプトが無効なときの代替。透過的で、加えて `<link>`、`<style>`、`<meta>` の子をもつ
++       `<body>` の中では、親が受け入れるものを受け入れる。仕様は `<head>` の中では `<link>`、
++       `<style>`、`<meta>` だけを許すが、`<head>` はいずれにせよ他のものを受け入れない。この三つは、
++       要素がどこにあっても受け入れられる。
++   entry #Object   `<object>`。外部リソース。透過的で、`data`、`type`、`name`、`form`、`width`、`height` をもつ
++       書式要素に対する境界タグである。
++   entry #Ol   `<ol>`。順序付きリスト。`<li>` 要素をもち、その間には空白しか置けない
++       `reversed`、`start`、`type` を取る。
++   entry #Optgroup   `<optgroup>`。`<legend>` を伴う `<option>` のグループ。自動で閉じ、間には空白を置く
++       `disabled` と `label` を取る。
++   entry #Option   `<option>`。`<select>` または `<datalist>` の中の選択肢。テキストをもつ。自動で閉じる
++       `disabled`、`label`、`selected`、`value` を取る。
++       `import htmlDoms.whatwg.*` のもとでは `scala.Option` を隠す。これも `Optional` を選ぶべき理由の一つである。
++   entry #Output   `<output>`。計算の結果。フレージングコンテンツをもつ。`for` がその入力を名指す
++   entry #P   `<p>`。段落。フレージングコンテンツをもつ。自動で閉じる
++       自動で閉じるので、`<p>one<p>two` は二つの段落としてパースされる。`<div>` はフレージングコンテンツではないので、`P(Div(…))` はコンパイルできない。
++   entry #Picture   `<picture>`。代替の `<source>` を伴う画像。`<source>` と `<img>` をもち、間には空白を置く
++   entry #Pre   `<pre>`。整形済みのテキスト。フレージングコンテンツをもつ
++       ほかの場所では字下げするレイアウトが空白を組み直すことがあるが、この中の空白はシリアライザーが保つ。
++   entry #Progress   `<progress>`。タスクの進捗。フレージングコンテンツをもつ。`value` と `max`
++   entry #Q   `<q>`。インラインの引用。フレージングコンテンツをもつ。`cite` が出典を与える
++   entry #Rp   `<rp>`。ルビ注釈のための代替の括弧。テキストをもつ。自動で閉じる
++   entry #Rt   `<rt>`。ルビ注釈。フレージングコンテンツをもつ。自動で閉じる
++   entry #Ruby   `<ruby>`。ルビ注釈付きのテキスト。`<rt>` と `<rp>` を伴うフレージングコンテンツをもつ
++   entry #S   `<s>`。もう正確でないテキスト。フレージングコンテンツをもつ
++   entry #Samp   `<samp>`。出力の例。フレージングコンテンツをもつ
++   entry #Script   `<script>`。スクリプト。生のテキストをもつ
++       `Html.Mode.Raw` である。内容は、実体を復号することもタグを認識することもなく最初の `</script>` まで読まれ、そのまま書かれる。
++       `src`、`type`、`async`、`defer`、`nomodule`、`crossorigin`、`integrity`、`referrerpolicy`、`blocking`、`fetchpriority` を取る。
++   entry #Search   `<search>`。検索フォームまたはコントロールのグループ。フローコンテンツをもつ
++   entry #Section   `<section>`。汎用のセクション。フローコンテンツをもつ
++   entry #Select   `<select>`。ドロップダウンのコントロール。`<option>`、`<optgroup>`、`<hr>`、`<button>`、`<noscript>` をもつ
++       子の間には空白しか置けない。
++       `name`、`multiple`、`size`、`disabled`、`required`、`form`、`autocomplete` を取る。
++   entry #Selectedcontent   `<selectedcontent>`。カスタマイズ可能な `<select>` で選ばれた選択肢の内容を映したもの。空要素
++   entry #Slot   `<slot>`。シャドウツリーの挿入点。透過的で、`name` をもつ
++   entry #Small   `<small>`。傍注と細則。フレージングコンテンツをもつ
++   entry #Source   `<source>`。メディアまたは画像のソース。空要素
++       `src`、`type`、`srcset`、`sizes`、`media`、`width`、`height` を取る。
++   entry #Span   `<span>`。汎用のフレージングのコンテナ
++   entry #Strong   `<strong>`。強い重要性。フレージングコンテンツをもつ
++   entry #Style   `<style>`。埋め込みの CSS。生のテキストをもつ
++       `Html.Mode.Raw` である。`Style(".a { color: red }")` はテキストを実体の符号化なしにそのまま書き、パーサーも何も復号しない。
++       `media` と `blocking` を取る。
++   entry #Sub   `<sub>`。下付き文字。フレージングコンテンツをもつ
++   entry #Summary   `<summary>`。`<details>` のキャプション。フレージングコンテンツまたは一つの見出しをもつ
++   entry #Sup   `<sup>`。上付き文字。フレージングコンテンツをもつ
++   entry #Svg   `<svg>`。HTML にとって外部の SVG の内容
++       外部のタグである。その子は `Html.Element.foreign` のノードであり、パーサーがその中のどのタグに対してもこれを構築し、属性の大文字と小文字を保ち、`<![CDATA[…]]>` を受け付ける。
++       `width` と `height` を取る。
+
+@ 0 26 0 013902ab6ca477ab02b8b5d721bf9736
++   entry #Table   `<table>`。表。`<caption>`、`<colgroup>`、`<thead>`、`<tbody>`、`<tfoot>` をもつ
++       子の間には空白しか置けず、書式要素に対する境界である。
++       `Table(…)` に直接与えた `<tr>` はコンパイルできない。一方パーサーは `<tbody>` を推論する（`#infer`）ので、`<table><tr>…` は `Table(Tbody(Tr(…)))` として読まれる。
++   entry #Tbody   `<tbody>`。表の本体の行。`<tr>` をもつ。自動で閉じ、挿入可能で、間には空白を置く
++   entry #Td   `<td>`。データセル。フローコンテンツをもつ。自動で閉じ、境界である
++       `colspan`、`rowspan`、`headers` を取る。
++   entry #Template   `<template>`。不活性なフラグメント。フローコンテンツ、メタデータコンテンツ、その場に置かれるすべての子をもつ
++       その内容がその場で描画されることはないので、ほかではリスト、表、行、ルビ、`<select>` の中でしか有効でないもの（`<li>`、`<tr>`、`<td>`、`<option>`、`<source>` など）を受け入れる。
++       空のときは `<template></template>` としてシリアライズされ、必須の `</template>` までパースされる。
++       `shadowrootmode` と、その仲間の `shadowroot…` を取る。
++   entry #Textarea   `<textarea>`。複数行のテキストコントロール。テキストをもつ
++       `Html.Mode.Rcdata` である。内容の実体は復号されるがタグは認識されないので、`<textarea><div>x</div></textarea>` はテキスト `<div>x</div>` として読まれる。
++       `name`、`rows`、`cols`、`wrap`、`placeholder`、`maxlength`、`minlength`、`required`、`readonly`、`disabled`、`dirname`、`form`、`autocomplete` を取る。
++   entry #Tfoot   `<tfoot>`。表のフッターの行。`<tr>` をもつ。自動で閉じ、間には空白を置く
++   entry #Th   `<th>`。ヘッダーセル。フローコンテンツをもつ。自動で閉じ、境界である
++       `colspan`、`rowspan`、`headers`、`scope`、`abbr` を取る。
++   entry #Thead   `<thead>`。表のヘッダーの行。`<tr>` をもつ。自動で閉じ、間には空白を置く
++   entry #Time   `<time>`。日付または時刻。フレージングコンテンツをもつ。`datetime` が機械可読な形を与える
++   entry #Title   `<title>`。文書の題。テキストをもつ。`<head>` の中に置く
++       `Html.Mode.Rcdata` である。`<title>a &amp; <b></title>` はテキスト `a & <b>` として読まれる。
++   entry #Tr   `<tr>`。表の行。`<td>` と `<th>` をもつ。自動で閉じ、挿入可能で、間には空白を置く
++   entry #Track   `<track>`。`<audio>` または `<video>` のための時間指定テキストトラック。`kind` ごとにプリセットをもつ空要素のタグ
+
+@ 0 5 0 135aa4ff7b9582480f5db335defd6632
++       この方言の属性は `Attribute in Html4Transitional` であり、WHATWG のものとは区別される。そのため、一方の語彙のタグがもう一方の属性を取ることはない。
++       パーサーは HTML 4 の doctype を認識し、その下で読み込んだ文書のメタデータは `Html.Provenance(htmlDoms.html4Transitional)` である。
++       タグは `Tag.Container of "font" over Inline in Html4Transitional` などである。
+
+@ 0 7 0 0d4a14eed12a66ef12d17963bd7ea130
++   entry .Attribute   `honeycomb.Attribute in Html4Transitional`。この方言の属性
++   entry .attribute   この方言の名指した要素で有効な属性の given を作る
++       `Whatwg.attribute` と同じだが、`in Html4Transitional` で型付けされる。
++       `attribute["bgcolor", "body" | "table", Color]()` のように使う。
++   entry .globalAttribute   この方言のすべての要素で有効な属性の given を作る
++       `Whatwg.globalAttribute` と同じだが、`in Html4Transitional` で型付けされる。
++   entry .Color   `Whatwg.Color`。`bgcolor`、`text`、`link`、`color` が取る色の値
+
+@ 0 238 0 0ef93e4016fde43d0b6299becb9103e8
++   entry .Align   `align` の値のマーカー。`left`、`center`、`right`、`justify` のいずれか。任意のテキストを受け付ける
++   entry .Charset   `charset` と `accept-charset` の値のマーカー。文字エンコーディングの名前。任意のテキストを受け付ける
++   entry .Clear   `<br>` の `clear` の値のマーカー。`left`、`right`、`all`、`none` のいずれか。任意のテキストを受け付ける
++   entry .Frame   `<table>` の `frame` の値のマーカー。枠線のどの辺を描くか。任意のテキストを受け付ける
++   entry .Rules   `<table>` の `rules` の値のマーカー。内側のどの枠線を描くか。任意のテキストを受け付ける
++   entry .Scope   セルの `scope` の値のマーカー。`row`、`col`、`rowgroup`、`colgroup` のいずれか。任意のテキストを受け付ける
++   entry .Script   組み込みのイベントハンドラの値のマーカー。`Whatwg.Scripting` であり、プレーンテキストはこれを満たさない
++       `onclick = t"…"` は意図的にコンパイルできない。
++       ハンドラは型付けされたスクリプトの値であり、その `Attributive to Whatwg.Scripting` はスクリプトのライブラリが提供する。
++   entry .Size   `<font>`、`<basefont>`、`<hr>` の `size` の値のマーカー。任意のテキストを受け付ける
++   entry .Valign   `valign` の値のマーカー。`top`、`middle`、`bottom`、`baseline` のいずれか。任意のテキストを受け付ける
++   entry .Valuetype   `<param>` の `valuetype` の値のマーカー。`data`、`ref`、`object` のいずれか。任意のテキストを受け付ける
++   entry .Wrap   `<textarea>` の `wrap` の値のマーカー。任意のテキストを受け付ける
++   entry .id   すべての要素の `id`。`Id` として
++   entry .class   すべての要素の `class`。`CssClassList` として
++   entry .style   すべての要素の `style`。`Css` として
++   entry .title   すべての要素の `title`。`Textual` として
++   entry .lang   すべての要素の `lang`。`Language` として
++   entry .dir   すべての要素の `dir`。`Dir` として
++   entry .onclick   すべての要素の `onclick`。`Script` として
++   entry .ondblclick   すべての要素の `ondblclick`。`Script` として
++   entry .onmousedown   すべての要素の `onmousedown`。`Script` として
++   entry .onmouseup   すべての要素の `onmouseup`。`Script` として
++   entry .onmouseover   すべての要素の `onmouseover`。`Script` として
++   entry .onmousemove   すべての要素の `onmousemove`。`Script` として
++   entry .onmouseout   すべての要素の `onmouseout`。`Script` として
++   entry .onkeypress   すべての要素の `onkeypress`。`Script` として
++   entry .onkeydown   すべての要素の `onkeydown`。`Script` として
++   entry .onkeyup   すべての要素の `onkeyup`。`Script` として
++   entry .onload   `<body>` と `<frameset>` の `onload`。`Script` として
++   entry .onunload   `<body>` と `<frameset>` の `onunload`。`Script` として
++   entry .onfocus   `<a>`、`<area>`、`<label>`、`<input>`、`<select>`、`<textarea>`、`<button>` の `onfocus`。`Script` として
++   entry .onblur   `<a>`、`<area>`、`<label>`、`<input>`、`<select>`、`<textarea>`、`<button>` の `onblur`。`Script` として
++   entry .onsubmit   `<form>` の `onsubmit`。`Script` として
++   entry .onreset   `<form>` の `onreset`。`Script` として
++   entry .onchange   `<input>`、`<select>`、`<textarea>` の `onchange`。`Script` として
++   entry .onselect   `<input>` と `<textarea>` の `onselect`。`Script` として
++   entry .href   `<a>`、`<area>`、`<base>`、`<link>` の `href`。`Url` として
++   entry .src   `<img>`、`<input>`、`<script>`、`<iframe>` の `src`。`Url` として
++   entry .alt   `<applet>`、`<area>`、`<img>`、`<input>` の `alt`。`Textual` として
++   entry .type   `<a>`、`<link>`、`<object>`、`<param>`、`<script>`、`<style>`、`<input>`、`<button>` の `type`。`Mime` として
++       `type` はキーワードなので、`` `type` = … `` と書く。
++       `<input>` の type は、ふつうは代わりに `#Input` のプリセットで選ぶ。
++   entry .typeOl   `<ol>`、`<ul>`、`<li>` の `type`。リストのマーカーのスタイル。`OlType` として
++   entry .name   `<a>`、`<applet>`、`<button>`、`<form>`、`<iframe>`、`<img>`、`<input>`、`<map>`、`<meta>`、`<object>`、`<param>`、`<select>`、`<textarea>` の `name`
++       `Name` の値である。
++       `<a name=…>` は HTML 4 のアンカーであり、Living Standard はこれを `id` で置き換えた。
++   entry .value   `<input>`、`<option>`、`<param>`、`<button>` の `value`。`Textual` として
++   entry .valueLi   `<li>` の `value`。項目の番号。`PositiveInt` として
++   entry .rel   `<a>` と `<link>` の `rel`。`Tokens` として
++   entry .rev   `<a>` と `<link>` の `rev`。逆方向のリンクの種類。`Tokens` として
++       列挙型 `honeycomb.Rev` が HTML 4 のリンクの種類をもち、`.show` として渡す。
++   entry .target   `<a>`、`<area>`、`<base>`、`<form>`、`<link>` の `target`。`Target` として
++   entry .action   `<form>` の `action`。`Url` として
++   entry .method   `<form>` の `method`。`Method` として
++   entry .enctype   `<form>` の `enctype`。`Enctype` として
++   entry .accept   `<form>` と `<input>` の `accept`。`MimeList` として
++   entry .acceptCharset   `<form>` の `accept-charset`。`Charset` として
++       `acceptCharset = …` と書く。属性は `accept-charset` としてシリアライズされる。
++   entry .checked   `<input>` の `checked`。`Presence`
++   entry .disabled   `<button>`、`<input>`、`<optgroup>`、`<option>`、`<select>`、`<textarea>` の `disabled`。`Presence`
++   entry .readonly   `<input>` と `<textarea>` の `readonly`。`Presence`
++   entry .multiple   `<select>` の `multiple`。`Presence`
++   entry .selected   `<option>` の `selected`。`Presence`
++   entry .maxlength   `<input>` の `maxlength`。`PositiveInt` として
++   entry .size   `<input>` と `<select>` の `size`。`PositiveInt` として
++   entry .sizeFont   `<basefont>`、`<font>`、`<hr>` の `size`。フォントの大きさ（`1` から `7`、または `+1`）か罫線の高さ。`Size` として
++   entry .rows   `<textarea>` の `rows`。`PositiveInt` として
++   entry .cols   `<textarea>` の `cols`。`PositiveInt` として
++   entry .wrap   `<textarea>` の `wrap`。`Wrap` として
++   entry .for   `<label>` の `for`。ラベルを付けるコントロールの id。`Id` として
++       `for` はキーワードなので、`` `for` = … `` と書く。
++   entry .usemap   `<img>`、`<input>`、`<object>` の `usemap`。イメージマップ。`Url` として
++   entry .ismap   `<img>` と `<input>` の `ismap`。`Presence`
++   entry .longdesc   `<img>` と `<iframe>` の `longdesc`。詳しい説明の URL。`Url` として
++   entry .shape   `<a>` と `<area>` の `shape`。`Shape` として
++   entry .coords   `<a>` と `<area>` の `coords`。`Coords` として
++   entry .nohref   `<area>` の `nohref`。`Presence`
++   entry .hreflang   `<a>` と `<link>` の `hreflang`。`Language` として
++   entry .charset   `<a>`、`<link>`、`<script>`、`<meta>` の `charset`。`Charset` として
++   entry .media   `<link>` と `<style>` の `media`。`MediaQueryList` として
++   entry .defer   `<script>` の `defer`。`Presence`
++   entry .language   `<script>` の `language`。スクリプト言語の名前。`Textual` として
++   entry .httpEquiv   `<meta>` の `http-equiv`。`HttpEquiv` として
++       `httpEquiv = …` と書く。属性は `http-equiv` としてシリアライズされる。
++   entry .content   `<meta>` の `content`。`Textual` として
++   entry .scheme   `<meta>` の `scheme`。`content` を解釈するスキーム。`Textual` として
++   entry .cite   `<blockquote>`、`<del>`、`<ins>`、`<q>` の `cite`。`Url` として
++   entry .datetime   `<del>` と `<ins>` の `datetime`。`Datetime` として
++   entry .accesskey   `<a>`、`<area>`、`<button>`、`<input>`、`<label>`、`<legend>`、`<textarea>` の `accesskey`。`Textual` として
++   entry .tabindex   `<a>`、`<area>`、`<button>`、`<input>`、`<object>`、`<select>`、`<textarea>` の `tabindex`。`Integral` として
++   entry .profile   `<head>` の `profile`。メタデータのプロファイルの URL。`Url` として
++   entry .version   `<html>` の `version`。DTD のバージョン。`Textual` として
++   entry .prompt   `<isindex>` の `prompt`。プロンプトのテキスト。`Textual` として
++   entry .xmlns   `<html>` の `xmlns`。XHTML の名前空間。`Url` として
++   entry .label   `<optgroup>` と `<option>` の `label`。`Textual` として
++   entry .standby   `<object>` の `standby`。読み込み中に表示するテキスト。`Textual` として
++   entry .classid   `<object>` の `classid`。実装の URL。`Url` として
++   entry .codebase   `<applet>` と `<object>` の `codebase`。`classid`、`data`、`archive` のベース URL。`Url` として
++   entry .codetype   `<object>` の `codetype`。実装の MIME タイプ。`Mime` として
++   entry .archive   `<applet>` と `<object>` の `archive`。アーカイブの URL。`Url` として
++   entry .declare   `<object>` の `declare`。`Presence`
++   entry .data   `<object>` の `data`。リソースの URL。`Url` として
++   entry .code   `<applet>` の `code`。アプレットのクラスファイル。`Textual` として
++   entry .mayscript   `<applet>` の `mayscript`。`Presence`
++   entry .object   `<applet>` の `object`。シリアライズされたアプレット。`Textual` として
++       `object` はキーワードなので、`` `object` = … `` と書く。
++   entry .valuetype   `<param>` の `valuetype`。`Valuetype` として
++   entry .frameborder   `<iframe>` の `frameborder`。`0` または `1`。`Integral` として
++   entry .scrolling   `<iframe>` の `scrolling`。`yes`、`no`、`auto` のいずれか。`Textual` として
++   entry .marginheight   `<iframe>` の `marginheight`。`PositiveInt` として
++   entry .marginwidth   `<iframe>` の `marginwidth`。`PositiveInt` として
++   entry .summary   `<table>` の `summary`。視覚によらない描画のための説明。`Textual` として
++   entry .border   `<img>`、`<object>`、`<table>` の `border`。枠線の幅。`PositiveInt` として
++   entry .cellpadding   `<table>` の `cellpadding`。`PositiveInt` として
++   entry .cellspacing   `<table>` の `cellspacing`。`PositiveInt` として
++   entry .frameTable   `<table>` の `frame`。外側のどの枠線を描くか。`Frame` として
++   entry .rules   `<table>` の `rules`。内側のどの枠線を描くか。`Rules` として
++   entry .colspan   `<td>` と `<th>` の `colspan`。`PositiveInt` として
++   entry .rowspan   `<td>` と `<th>` の `rowspan`。`PositiveInt` として
++   entry .headers   `<td>` と `<th>` の `headers`。ヘッダーセルの id。`Tokens` として
++   entry .abbr   `<td>` と `<th>` の `abbr`。`Textual` として
++   entry .axis   `<td>` と `<th>` の `axis`。セルの分類。`Textual` として
++   entry .scope   `<td>` と `<th>` の `scope`。`Scope` として
++   entry .valign   `<col>`、`<colgroup>`、`<tbody>`、`<td>`、`<tfoot>`、`<th>`、`<thead>`、`<tr>` の `valign`。`Valign` として
++   entry .char   `<col>`、`<colgroup>`、`<tbody>`、`<td>`、`<tfoot>`、`<th>`、`<thead>`、`<tr>` の `char`。揃えの基準となる文字。`Textual` として
++   entry .charoff   `char` と同じ要素の `charoff`。揃えの基準となる文字までのオフセット。`Textual` として
++   entry .span   `<col>` と `<colgroup>` の `span`。`PositiveInt` として
++   entry .start   `<ol>` の `start`。`PositiveInt` として
++   entry .compact   `<dir>`、`<dl>`、`<menu>`、`<ol>`、`<ul>` の `compact`。`Presence`
++   entry .align   キャプション、列、見出し、`<div>`、`<p>`、`<hr>`、`<img>`、`<table>` とその部分、ほかの `align`。`Align` として
++       対象は `<applet>`、`<caption>`、`<col>`、`<colgroup>`、`<div>`、`<h1>` から `<h6>`、`<hr>`、`<iframe>`、`<img>`、`<input>`、`<legend>`、`<object>`、`<p>`、`<table>`、`<tbody>`、`<td>`、`<tfoot>`、`<th>`、`<thead>`、`<tr>` である。
++   entry .bgcolor   `<body>`、`<table>`、`<td>`、`<th>`、`<tr>` の `bgcolor`。`Color` として
++   entry .background   `<body>` の `background`。背景画像。`Url` として
++   entry .text   `<body>` の `text`。テキストの色。`Color` として
++   entry .link   `<body>` の `link`。未訪問のリンクの色。`Color` として
++   entry .vlink   `<body>` の `vlink`。訪問済みのリンクの色。`Color` として
++   entry .alink   `<body>` の `alink`。アクティブなリンクの色。`Color` として
++   entry .color   `<basefont>` と `<font>` の `color`。`Color` として
++   entry .face   `<basefont>` と `<font>` の `face`。フォントファミリーのリスト。`Textual` として
++   entry .noshade   `<hr>` の `noshade`。`Presence`
++   entry .clear   `<br>` の `clear`。どの回り込みを越えるか。`Clear` として
++   entry .width   `<applet>`、`<col>`、`<colgroup>`、`<hr>`、`<iframe>`、`<img>`、`<object>`、`<pre>`、`<table>`、`<td>`、`<th>` の `width`。`PositiveInt` として
++   entry .height   `<applet>`、`<iframe>`、`<img>`、`<object>`、`<td>`、`<th>` の `height`。`PositiveInt` として
++   entry .hspace   `<applet>`、`<img>`、`<object>` の `hspace`。水平方向の余白。`PositiveInt` として
++   entry .vspace   `<applet>`、`<img>`、`<object>` の `vspace`。垂直方向の余白。`PositiveInt` として
++   entry .nowrap   `<td>` と `<th>` の `nowrap`。`Presence`
++   entry #doctype   HTML 4.01 Transitional の doctype。公開識別子と loose DTD の URL をもつ
++       `<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">` であり、この方言の下で読み込んだ、または構築した `Document[Html]` がこれをもつ。
++   entry #Heading   `<h1>` から `<h6>`
++   entry #Phrase   HTML 4 の句要素。`<em>`、`<strong>`、`<dfn>`、`<code>`、`<samp>`、`<kbd>`、`<var>`、`<cite>`、`<abbr>`、`<acronym>`
++   entry #FontStyle   HTML 4 のフォントスタイル要素。`<tt>`、`<i>`、`<b>`、`<u>`、`<s>`、`<strike>`、`<big>`、`<small>`
++   entry #Special   HTML 4 の特殊なインライン要素。リンク、画像、オブジェクト、フォント、改行、スクリプト、マップ、引用、ほか
++       `<a>`、`<img>`、`<applet>`、`<object>`、`<font>`、`<basefont>`、`<br>`、`<script>`、`<map>`、`<q>`、`<sub>`、`<sup>`、`<span>`、`<bdo>`、`<iframe>` である。
++   entry #FormCtrl   HTML 4 のフォームコントロール。`<input>`、`<select>`、`<textarea>`、`<label>`、`<button>`
++   entry #Inline   インラインコンテンツのカテゴリ。句要素、フォントスタイル要素、特殊要素、フォームコントロール要素、そしてテキスト
++       WHATWG の `Phrasing` に相当する HTML 4 のものであり、`"#text"` を含む。
++   entry #Lists   リストの要素。`<ul>`、`<ol>`、`<dir>`、`<menu>`
++   entry #Block   ブロックレベルのコンテンツのカテゴリ
++       見出し、リスト、`<p>`、`<pre>`、`<dl>`、`<div>`、`<noscript>`、`<blockquote>`、`<form>`、`<hr>`、`<table>`、`<fieldset>`、`<address>`、`<center>`、`<isindex>`、`<noframes>` である。
++   entry #Flow   フローコンテンツのカテゴリ。`#Block` または `#Inline`
++       本文の内容の一片を表す型は `Html of Flow` である。
++   entry #Metadata   `<head>` が含められるもの。`<title>`、`<base>`、`<script>`、`<style>`、`<meta>`、`<link>`、`<object>`
++   entry #insertable   パーサーが、書かれていなくてもタグとその子の間に挿入できるタグ
++       `Whatwg#insertable` と同じで、`<head>`、`<body>`、`<tbody>`、`<tr>`、`<colgroup>` である。
++   entry #infer   親が直接もてない子と、その親との間に挿入するタグ
++       `Whatwg#infer` と同じである。`Dom` の契約であり、パーサーがこれを呼ぶ。
++   entry #elements   方言のすべてのタグ。名前で引く
++   entry #entities   HTML 4 の名前付き文字参照。名前で引く
++       HTML 4 の DTD の 252 個の実体である。Living Standard の追加分は含まない。
++   entry #attributes   方言のすべての属性。名前で引く。一つの名前に対する複数の given はマージされる
++   entry #Html   ルート要素 `<html>`。`honeycomb.Html` として
++       遅延エイリアスであり、`import htmlDoms.html4Transitional.*` が `Html` をタグとしてスコープに入れられるようにする。
++       `Html(Head(Title("x")), Body(P("y")))` のように使う。
++   entry #A   `<a>`。ハイパーリンク、または `name` を伴うならアンカー。透過的
++   entry #Abbr   `<abbr>`。略語。インラインコンテンツをもつ
++   entry #Acronym   `<acronym>`。頭字語。インラインコンテンツをもつ。Living Standard にはない
++   entry #Address   `<address>`。連絡先の情報。インラインコンテンツと `<p>` をもつ
++   entry #Applet   `<applet>`。Java アプレット。`<param>` とフローコンテンツをもつ。HTML 4 で非推奨
++       `code`、`codebase`、`archive`、`object`、`alt`、`name`、`width`、`height`、`align`、`hspace`、`vspace`、`mayscript` を取る。
++   entry #Area   `<area>`。イメージマップの領域。空要素
++   entry #B   `<b>`。太字のテキスト。インラインコンテンツをもつ
++   entry #Base   `<base>`。文書のベース URL。空要素
++   entry #Basefont   `<basefont>`。基本のフォントの大きさ、色、フェイス。空要素で、HTML 4 で非推奨
++   entry #Bdo   `<bdo>`。方向を明示したテキスト。インラインコンテンツをもつ
++   entry #Big   `<big>`。大きめのテキスト。インラインコンテンツをもつ。Living Standard にはない
++   entry #Blockquote   `<blockquote>`。長い引用。フローコンテンツをもつ
++   entry #Body   `<body>`。文書の内容。フローコンテンツをもつ。自動で閉じ、挿入可能
++       表示用の `bgcolor`、`background`、`text`、`link`、`vlink`、`alink` と、`onload`、`onunload` を取る。
++   entry #Br   `<br>`。改行。空要素。`clear` で回り込みを越える
++   entry #Button   `<button>`。ボタン。フローコンテンツをもつ。書式要素の境界
++   entry #Caption   `<caption>`。表の題。インラインコンテンツをもつ。境界
++   entry #Center   `<center>`。中央揃えのフローコンテンツ。HTML 4 で非推奨で、Living Standard にはない
++   entry #Cite   `<cite>`。引用元。インラインコンテンツをもつ
++   entry #Code   `<code>`。コンピューターのコード。インラインコンテンツをもつ
++   entry #Col   `<col>`。表の列。空要素
++   entry #Colgroup   `<colgroup>`。列のグループ。`<col>` をもつ。子の間は空白のみで、挿入可能
++   entry #Dd   `<dd>`。`<dl>` の中の定義。フローコンテンツをもつ。自動で閉じる
++   entry #Del   `<del>`。削除されたテキスト。透過的
++   entry #Dfn   `<dfn>`。用語を定義している箇所。インラインコンテンツをもつ
++   entry #Dir   `<dir>`。ディレクトリのリスト。`<li>` をもつ。HTML 4 で非推奨
++       項目の間には空白しか置けない。
++       `dir` 属性や列挙型 `HDir` と混同しないこと。
++   entry #Div   `<div>`。汎用のブロックコンテナ。フローコンテンツをもつ。`align` を許す
++   entry #Dl   `<dl>`。定義リスト。`<dt>` と `<dd>` をもつ。自動で閉じ、子の間は空白のみ
++   entry #Dt   `<dt>`。`<dl>` の中の用語。インラインコンテンツをもつ。自動で閉じる
++   entry #Em   `<em>`。強調。インラインコンテンツをもつ
++   entry #Fieldset   `<fieldset>`。コントロールのグループ。省略可能な `<legend>` に続いてフローコンテンツをもつ
++   entry #Font   `<font>`。`color`、`face`、`size` を伴うテキスト。インラインコンテンツをもつ。HTML 4 で非推奨
++   entry #Form   `<form>`。フォーム。フローコンテンツをもつ
++       `action`、`method`、`enctype`、`accept`、`accept-charset`（`acceptCharset` として）、`name`、`target`、`onsubmit`、`onreset` を取る。
++   entry #H1   `<h1>`。第一レベルの見出し。インラインコンテンツをもつ
++   entry #H2   `<h2>`。第二レベルの見出し。インラインコンテンツをもつ
++   entry #H3   `<h3>`。第三レベルの見出し。インラインコンテンツをもつ
++   entry #H4   `<h4>`。第四レベルの見出し。インラインコンテンツをもつ
++   entry #H5   `<h5>`。第五レベルの見出し。インラインコンテンツをもつ
++   entry #H6   `<h6>`。第六レベルの見出し。インラインコンテンツをもつ
++   entry #Head   `<head>`。文書のメタデータ。`#Metadata` をもつ。自動で閉じ、挿入可能で、子の間は空白のみ
++   entry #Hr   `<hr>`。水平線。空要素。`align`、`noshade`、`size`、`width` を取る
++   entry #I   `<i>`。斜体のテキスト。インラインコンテンツをもつ
++   entry #Iframe   `<iframe>`。インラインフレーム。代替としてフローコンテンツをもつ
++       `Whatwg#Iframe` と異なり、この方言ではコンテナである。
++       `src`、`name`、`longdesc`、`frameborder`、`scrolling`、`marginheight`、`marginwidth`、`width`、`height`、`align` を取る。
++   entry #Img   `<img>`。画像。空要素
++       `src`、`alt`、`longdesc`、`name`、`usemap`、`ismap`、`width`、`height`、`border`、`align`、`hspace`、`vspace` を取る。
++   entry #Input   `<input>`。フォームコントロール。HTML 4 の `type` ごとにプリセットをもつ空要素のタグ

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 10db13fc469303f30cd9626ec5792a2a
++ # `↯/s.24.4` — O argumento de `accrue` precisa de ser composto de casos de match
+
+@ 0 1 0 1711a14937d9d130019113ce3191509c
++ de erro são acumulados, então o argumento precisa de ser escrito inline.

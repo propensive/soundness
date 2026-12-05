@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 03bf6217694bbfa31f97a59440b3636f
++ # Um ficheiro de configuração que pode estar errado
+
+@ 0 3 0 0c77a5935f6059331e70c51f97569809
++ Descodificar uma configuração levanta um `Yaml.Error` quando uma chave falta ou tem o tipo errado. O
++ programa que a lê decide o que isso significa: nenhuma configuração, as predefinições, ou um problema de
++ quem o chama. O descodificador é o mesmo em cada caso.
+
+@ 0 1 0 075f43342ae2194f0d98aea39a0563b1
++ [Escolher uma estratégia](../../soundness/modules/errors.md#choosing-a-strategy) e

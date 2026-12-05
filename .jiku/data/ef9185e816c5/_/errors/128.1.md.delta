@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 0f77de2eef70b98702bffaa972bf8633
++ row  `↯/s.128.1.1`  `Malformed`  The element had text, but it did not represent a value of the expected type.  `↯/s.128.1.1 the XML could not be read because the text abc is not a valid Int`  Correct the content, or read the field at a type that admits it.
+
+@ 0 1 0 1525b5d0b05a71631bb21546834a1409
++   cell  `↯/s.128.1.2 the XML could not be read because the element has no text to read as Int`
+
+@ 0 1 0 199cb074c02bc4a503a73fb2b86a01a9
++ row  `↯/s.128.1.6`  `UnknownVariant`  The discriminant attribute named no variant of the sum being read.  `↯/s.128.1.6 the XML could not be read because circle does not name a variant of Shape`  Use one of the sum's variant names, or relabel the variant.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 158aac01ba3ffefa113bc304621c7d58
++       Um marcador `tree` envolve a árvore, e um marcador `node` envolve a linha de cada nó e as dos
+
+@ 0 1 0 00039757f742391a1092ae332d3e91cb
++       de texto simples não perde nada. A macro de explicação escreve isso quando o compilador é executado

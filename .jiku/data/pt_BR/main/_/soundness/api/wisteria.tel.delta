@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 7 0 0679431a120a39331ecf6274ce202c38
++     Um **produto** é uma case class, uma tupla, um caso de enumeração ou um singleton (um case
++     object, ou um caso de enumeração sem parâmetros, que é um produto sem campos); seus valores
++     são **campos**, com tipos fixos, uma ordem canônica e rótulos. Uma **soma** é uma enumeração
++     ou uma trait selada; suas alternativas são **variantes**. O motor reconhece cada um através
++     de `scala.deriving.Mirror`, com os aliases aqui `Reflection`, `ProductReflection` e
++     `SumReflection`, de modo que um tipo sem mirror — uma trait simples, uma classe que não é
++     case class — falha no ponto da derivação.
+
+@ 0 30 0 146f6bcf7e0484880d4113c0e1a86816
++         Como a regra é `inline`, uma operação de coleção restrita dentro dela — `.all`,
++         `.to[List]`, indexar uma `List` por um ordinal — é resolvida onde a derivação se
++         expande, contra tudo o que está importado ali. Se uma operação assim não for resolvida
++         na expansão, embora a mesma linha compile num `def` simples, mova-a para um método
++         auxiliar comum que a regra chame.
++     entry #conjunction   a regra de produto: uma instância para um produto a partir das instâncias dos seus campos
++         Abstrata, implementada pelo objeto que deriva.
++         `conjunction[derivation <: Product: ProductReflection]: typeclass[derivation]^` é
++         chamada uma vez por tipo produto num grafo derivado, com o mirror no escopo, e retorna
++         a instância, geralmente como uma lambda sobre `fields`, `contexts`, `build` ou
++         `construct`. O limite `<: Product` e o context bound são ambos obrigatórios. O
++         resultado é novo (`^`) sob verificação de capturas, então a instância pode capturar o
++         que sua construção precisou; `Derivation#derivedOne` apaga a captura.
++     entry #typeName   o nome do tipo para o qual se deriva, como `Text`
++         `typeName[derivation]` é o rótulo do mirror: `Person` para `case class Person`,
++         `Tuple2` para um par. Disponível nas duas regras, e nas lambdas, para uma renderização
++         que nomeia o tipo ou uma variante.
++     entry #tuple   se o produto é uma tupla, decidido durante a compilação do código
++         `inline if tuple[derivation] then … else …` permite que uma renderização omita o nome
++         do tipo no caso de uma tupla, cujos campos são rotulados `_1`, `_2`, ….
++     entry #singleton   se o produto é um singleton — um case object ou um caso sem parâmetros
++         `inline if singleton[derivation] then typeName[derivation] else …`: um singleton não
++         tem campos, então uma renderização mostra só o seu nome, e um parser não tem nada a
++         analisar.
++   entry #derivedOne   uma instância para um tipo produto, com um nível de profundidade
++       `conjunction` aplicada ao tipo, com seu mirror convocado, e o resultado novo estreitado
++       para `typeclass[derivation]`. Um tipo soma é um erro de compilação aqui.
++   entry #derived   o given que deriva uma instância para qualquer tipo produto
++       Como `Derivation#derived`: constrói o grafo de tipos alcançáveis e retorna a instância
++       da raiz, com cada tipo derivado por `derivedOne`. Uma soma entre os tipos alcançáveis é
++       um erro de compilação, já que esta derivação não tem `disjunction`.
+
+@ 0 4 0 1f2f5df220c354761948cbc73e9abcc0
++       Substituições para um caminho de campo vêm de vicarious: com um
++       `Duel is Specific over Display` no escopo, construído como
++       `specifically { case root.opponent.name() => shout }`, a instância derivada usa `shout`
++       exatamente nesse caminho e os padrões no resto, seja esse given local ou membro de um objeto
++       ou de um pacote.
+
+@ 0 7 0 0b4052e540668f6710a661d178c5dd74
++ entry .index   a posição do campo ou da variante atual, dentro da lambda de um combinador
++     Para um campo, um `Int & FieldIndex[field]`; para uma variante, um
++     `Int & Variant.Index[variant]`. A marca liga o número ao tipo do elemento, de modo que
++     `complement(product)` pode ler o mesmo campo de outro valor e tipá-lo corretamente. Ele se
++     compara e faz aritmética como um `Int`, mas indexar uma `List` nativa com ele se escreve
++     `columns(Ordinal.zerary(index))`, o que produz um `Optional`, sob uma restrição de
++     complexidade importada, como `dysasymptotics.linearAccess`.

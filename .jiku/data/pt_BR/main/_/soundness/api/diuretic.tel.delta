@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 3 0 115e45ef0afa2f070676e43b7c7d4a56
++       A instanciação é `Paths.get`, que normaliza separadores redundantes, então
++       `/tmp//example` é abstraído de volta como `/tmp/example`. A abstração sempre dá o caminho
++       absoluto. Um `java.nio.file.Path` também é um `Representative of Paths` por meio de
+
+@ 0 4 0 1c8d33b50ed29cd908197e4ab48b7b87
++   entry .apply        um `java.nio.file.Path` para o texto do caminho, por `Paths.get`
++   entry .genericize   a forma absoluta do caminho, como texto
++       `toAbsolutePath`: um caminho relativo é resolvido em relação ao diretório de trabalho; o
++       caminho não é normalizado além do que `Paths.get` fez, e nenhum link simbólico é seguido.

@@ -1,0 +1,56 @@
+jiku 2 language
+
+@ 0 21 0 1a313c4e5c59df9e143eecf3ee0f3c92
++         `Deferential` es primero el padre, el orden estándar de la JVM: el cargador pregunta a
++         su padre por cada nombre antes de buscar en sus propias entradas, que es lo que hace
++         un `URLClassLoader` sin más, de modo que una clase que el padre puede cargar se
++         comparte con el código que se carga. `Preferential` es primero el hijo: el cargador
++         busca primero en sus propias entradas y recurre a su padre solo para un nombre que no
++         encuentra, de modo que las versiones del classpath de las bibliotecas compartidas
++         ocultan las del padre. Un cargador `Preferential` sigue respetando el contrato de
++         `ClassLoader`: consulta `findLoadedClass` bajo el cerrojo de carga por nombre antes de
++         definir una clase, de modo que una segunda petición del mismo nombre, o dos hilos que
++         compiten por él, nunca llegan dos veces a `defineClass`.
++   entry #java   el `java.lang.ClassLoader` subyacente
++       El cargador de clases de Java en bruto, para las APIs de Java que toman uno. Dos
++       `Classloader`s son el mismo cargador cuando lo son sus instancias `java`.
++   entry #Plane   el plano en el que este cargador de clases encuentra rutas: `Classpath`
++   entry #parent   el cargador de clases padre, o `Unset` para el cargador de arranque
++       Todo cargador de clases de la JVM salvo el de arranque tiene un padre en el que delega;
++       esto sube un paso por la cadena, envuelto como `Classloader`.
++   entry #use   ejecuta un bloque con este como cargador de clases de contexto del hilo
++       Instala este cargador de clases como cargador de clases de contexto del hilo actual,
++       evalúa el bloque y restaura el anterior en un `finally`, de modo que un cambio de
++       cargador de clases se limita exactamente al código que lo necesita —cargar un plugin, o
++       llamar a una biblioteca de Java que lee el cargador de contexto— en lugar de quedarse
++       fijado para el hilo.
+
+@ 0 9 0 0e833990cbbaf75c165aecb265102690
++   entry #on   carga e inicializa una clase por su nombre binario, si este cargador la tiene
++       `Class.forName(name, true, java)`: la clase se inicializa, y el resultado es `Unset` en
++       lugar de una `ClassNotFoundException` lanzada cuando el cargador no la encuentra. El
++       nombre es el nombre binario de la JVM, con `$` entre una clase anidada y su
++       propietario.
++   entry #resource   los bytes de un recurso, o `Unset` si este cargador no lo tiene
++       Lee entero `getResourceAsStream(path)` y cierra el flujo. La ruta es relativa, sin `/`
++       inicial, tal como la toma la API de Java. El método no toma ninguna capacidad, así que
++       su resultado no retiene nada y la lectura puede estar dentro de un bloque `safely`;
++       `#apply` es la misma lectura con el resultado registrado.
+
+@ 2 6 0 06562909828a88011fdb394bae673eb9
++       Una segunda extensión del mismo nombre, sobre un `Map` de cualquier `Path on Classpath` a
++       `Data`, construye un cargador de clases sobre clases y recursos mantenidos en memoria. La
++       clase `verona.Juliet` se define a partir de los bytes que hay en
++       `Classpath / "verona" / "Juliet.class"`, y cada entrada es un recurso en su propia ruta, que
++       se lee con `Classloader#resource` o mediante la URL que da `getResource`. La delegación se
++       elige como arriba, y el padre es obligatorio.
+
+% 9 1 0 1009b36cdd3601d01d52f88213484bc0
+
+% 10 1 0 0b0d93846240ed2902930734f806bd64
+
+% 12 1 0 0f9ec00c5d2a8c9f1816ed1f219d380e
+
+% 13 1 0 0f244cb6a22a6b020caffc92597a0a12
+
+% 14 1 0 1bbd976f0f1c88af1167a8305e169f06

@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 8 0 15cb67c4e010dcc307cf1853f31fbc8d
++ La liste est délibérément close : cinq standards, choisis parce que chacun complète une histoire
++ que la plateforme raconte déjà. JOSE/JWT est le plus grand manque — l'authentification par jetons
++ est omniprésente, et les pièces voisines (COSE, OAuth 2, X.509) existent déjà. TOML est le
++ minimum requis pour interopérer avec l'écosystème d'outils plus large. WebAuthn complète
++ l'authentification web. QUIC/HTTP-3 et IMAP complètent le transport et la messagerie. Seuls les
++ trois premiers se trouvent à l'intérieur du seuil d'aptitude à la production ; les autres sont
++ au-delà. Une ligne est terminée
++ lorsque son module est livré avec des tests, des pages d'erreur et un guide thématique — la même
++ exigence que pour tout autre module, parce qu'une pile non documentée ou partielle n'est pas
++ incluse, seulement présente.

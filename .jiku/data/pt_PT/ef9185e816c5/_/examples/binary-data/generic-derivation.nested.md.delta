@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 19435e1083cb2aa20f56000ef2f99843
++ Um campo cujo tipo tem um layout próprio contribui com toda a sua largura, então um registo é
++ composto de registos menores e nunca é achatado à mão.

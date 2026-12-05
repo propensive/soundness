@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 13 0 07bf53af54ef7dfb058d0d7f6911fe89
++   entry .explainMissingContext   explica uma busca implícita que falhou como uma árvore de candidatos e de propostas do classpath
++       Um `transparent inline given` do tipo `[any] => any`, marcado com
++       `@scala.annotation.internal.diagnostic`, de modo que é candidato em toda busca implícita.
++       Quando tentado, ele repete a busca sem si mesmo: se a busca tem sucesso, o catch-all
++       falha, para que o próprio compilador selecione a instância com suas variáveis de tipo
++       ainda abertas; se a busca falha, o catch-all aborta com uma árvore `Diagnostic`
++       renderizada, que o compilador relata como o erro se nenhum outro candidato tiver sucesso.
++       Quando a busca falha com o relato de outro given marcado com
++       `@scala.annotation.internal.diagnostic`, como faz a de uma lente quando uma case class não
++       tem tal campo, o catch-all aborta com esse relato e não desenha árvore alguma.
++       Para um alvo `NotGiven[X]`, ele tem sucesso trivialmente, para que a negação por candidato
++       do compilador o transforme em uma falha e as próprias instâncias de `NotGiven` decidam, e
++       `NotGiven[X]` vale exatamente quando não há `X`.
+
+@ 0 7 0 1b0960efde2b2c321c235d3887d5f90b
++   entry .render   renderiza uma árvore de diagnóstico como texto com cores ANSI, sob um título, até um limite de linhas
++       A raiz deve ser um nó `Resolving`, que fornece a linha _■ resolving T_; qualquer outro nó
++       é envolvido em um. `headline` tem como padrão _contextual value not found_, e `limit`, 100:
++       no máximo essa quantidade de linhas da árvore é escrita, seguida de _… n more_ quando
++       linhas foram omitidas. Uma subárvore que não é folha e é idêntica a outra já escrita é
++       escrita apenas como sua primeira linha, com o rótulo _as above_, já que uma explicação em
++       um escopo grande poderia, de outro modo, chegar a milhares de linhas.
+
+@ 0 5 0 12945470fc64eb0300d17119ca9757c3
++   entry .markup   renderiza uma árvore de diagnóstico como marcação semântica: o texto que `.render` escreve, sem as cores, com a estrutura marcada
++       Um marcador `tree` envolve a árvore, e um marcador `node` envolve a linha de cada nó e as de
++       seus filhos, como `delicious.Markup` os lê. Sem os marcadores é o mesmo texto, então um leitor
++       de texto simples não perde nada. A macro de explicação escreve isso quando o compilador roda
++       com `-Zsemantic-diagnostics`.

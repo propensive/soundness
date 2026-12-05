@@ -1,5 +1,0 @@
-orthant 2 release
-
-@ 0 2 0 1dd9b223a73a7cc51a1f20b641d57244
-+ row  `↯/s.134.1.1`  `NotType`  `↯/s.134.1.1 the YAML value had type <found> instead of <expected>`
-+ row  `↯/s.134.1.2`  `Absent`  `↯/s.134.1.2 the YAML value was not present`

@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 6 0 12df1e7adb91d4d51cf36e0ab15a5757
++     _Embarcadero_ は、コンテナーでソフトウェアを動かすことの二つの側面を扱う。
++     一つ目は**イメージ**である。
++     これはファイルシステムのレイヤーと構成の積み重ねであり、各部分はそのバイトのダイジェストで参照される。その形式は Open Container Initiative（OCI）が標準化したもので、Docker、containerd、podman、そしてあらゆるレジストリが理解する。
++     二つ目は**デーモン**である。
++     Docker と Kubernetes の下にあるランタイムである containerd を、ローカルのソケット上の gRPC で操作し、コンテナーを登録し、その中でタスクを実行し、イメージと名前空間を管理する。
+
+@ 0 12 0 128525bae6cf3c511489cbdaa82a060c
++     `Containerd` クライアントは `supervise` のスコープ内で `Http2.Endpoint`（通常は平文の HTTP/2 を運ぶ Unix ソケット）を通じてデーモンに接続し、一つの containerd の名前空間に結びつけられる。
++     そのメソッドはそれぞれ、型付きのレコードをやりとりする一回の gRPC 呼び出しである。
++     `Containerd.Container` は `createContainer` で登録され、`Containerd.Mount` からなるルートファイルシステムと、`createTask` でタスクを与えられ、`…Task` メソッドで開始、シグナル送信、待機、削除され、`state` が `Containerd.ProcessStatus` である `Workload` として調べられる。
++     `Workload` の openable は、そのライフサイクル全体をスコープに結びつける。
++     `container.open[Workload](Read & Launch & Signalling)` とすると、タスクが作られ、必要なら開始され、ブロックが終わると必ずキル、回収、削除される。
++     ワイヤ上のメッセージ — すべての `…Request` と `…Response`、`Containerd.AnyMessage`、`Containerd.Timestamp`、`Containerd.Empty` — は protobuf のフィールド番号を持つ通常のケースクラスなので、デーモンとの間で往復でき、locomotion の `Protobuf` で直接エンコードおよびデコードできる。
+
+@ 0 8 0 19d6ee71e3f7db131950f62177b15f22
++         すべての OCI ドキュメントが blob を示すために使う、型付きでダイジェストで参照するポインターである。
++         マニフェストの `config` と `layers`、インデックスの `manifests` がこれにあたる。
++         `#digest` は格納されたままの（レイヤーなら圧縮された）blob の `sha256:<lowercase hex>` であり、`#size` はそのバイト長なので、読み手は blob を取得して両方を検査できる。
++         `Layer#descriptor` はレイヤーの記述子を作り、`Image#configDescriptor` と `Image#manifestDescriptor` はドキュメントの記述子を作る。
++         マルチアーキテクチャのインデックスのための仕様の `platform` メンバーは、まだモデル化されていない。
++         これは OCI の JSON の記述子であり、containerd の protobuf の記述子は `Containerd.ContentDescriptor` である。
+
+@ 0 4 0 0967634de00c919b01c4c068738e144d
++         `Image.Config` の `config` メンバーであり、ランタイムがイメージのファイルシステムで何をするかを示す。
++         メンバー名は、Docker のイメージ仕様から受け継いだワイヤ形式に合わせて大文字で始まり（`Cmd`、`Env`、`WorkingDir`）、どのフィールドも省略可能で、設定されていなければ JSON から省かれる。
+
+@ 0 10 0 196bc80af71dcf961c42227431706c55
++         Wasm OCI Artifact の構成の blob（メディアタイプ `application/vnd.wasm.config.v0+json`）である。
++         `Image.Config` があるべき場所に置かれるが、ファイルシステムではなくコンポーネントを記述する。
++         積み重ねるレイヤーがないので `rootfs` はなく、`#layerDigests` が単一の `application/wasm` の blob を直接示し、`#component` がそれに必要なインターフェースを述べる。
++         `#architecture` は `wasm` であり、`#os` は WASI の世代（`wasip1`、`wasip2`、`wasip3`）を示す。
++         ランタイムはこの二つのフィールドでディスパッチして、そもそも Wasm のワークロードであることを認識する。
++         `Image.wasm` がこれを構築し、`Image#wasmConfig` と `Image.Handle#wasmConfig` がこれを返し、これは `Oci.Config` の一方の枝である。
++         JSON は仕様のキャメルケースの `layerDigests` キーを使い、`created` と `author` は設定されていなければ省く。
+
+@ 0 4 0 1dcc5ae8720bc15812e7f40dc395b88e
++       コンテナーは定義であり、*タスク*はその実行中のインスタンスである。
++       タスクはコンテナーからそのルートファイルシステムの `Mount` とともに作られ、開始、シグナル送信、待機、削除の順に扱われる（containerd は回収していないタスクの削除を拒否する）。
++       `Workload` の openable は、スコープに対してこの一連の手順を行い、どの終了経路でも後始末をする。
+
+@ 0 4 0 11c5909806559372023ffca823af598a
++         `containerd.types.Descriptor` メッセージであり、`ImageRecord#target` はこれでマニフェストを指す。
++         ライブラリのもう一方の側で同じ意味を持つ OCI の JSON の `Oci.Descriptor` と区別するために `ContentDescriptor` と名づけている。
++         `platform` メンバーはモデル化されていない。
+
+@ 0 5 0 129f734cb4a4932d158a72e07e03c236
++   entry .openable   `container.open[Workload](…)` の背後にある given。スコープ内の `Containerd^` の上の `Workload.Openable`
++       コンパニオンにある given なので、インポートなしで解決される。
++       `Containerd^` の given と `Monitor^`、そして `Grpc.Error`、`Http2.Error`、`Async.Error`、`Protobuf.Error` に対する戦術を必要とし、それらをすべてキャプチャする。
++   entry .Grant   ワークロードに特有の権限。`Launch`（タスクが開始される）と `Signal`（シグナルを送ってよい）
+
+@ 0 8 0 1cf98d992da8920711689c76b2413d58
++         aperture の開いた `Grant` 階層にある二つのトレイトであり、モード `Launch` と `Signalling` によって選ばれ、ブロックが受け取る `Workload.Handle` を細分化する。そのため `await` は開始されたタスクでのみ、`kill` はシグナル送信が求められたときにのみ利用できる。
++     entry .Launch   開くときにタスクが開始されるという権限。`await` を与える
++     entry .Signal   `kill` を与える権限
++         権限は `Signal` という名前を保つ。そのモードは `Signalling` である。`soundness` アンブレラでは profanity の割り込みが `Signal` を使っているからである。
++   entry .Handle   実行中または作成済みのタスクへのスコープ付きのハンドル。その pid、状態、終了、シグナル

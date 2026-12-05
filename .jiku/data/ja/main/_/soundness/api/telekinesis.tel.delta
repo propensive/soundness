@@ -1,0 +1,146 @@
+jiku 2 language
+
+@ 0 6 0 1b4bb58e3ca79ed60d9c76cfddfae4be
++       クライアント側は `Http.Fetch` と `Http.Submit` である。
++       これは `url.fetch` と `url.submit` が返す値であり、その `apply` がリクエストを組み立てて送る。
++       `Http.Client` は、`httpBackends` から選んだトランスポートである `Http.Backend` の上で、リダイレクトのループとログを実行する。
++       サーバー側は `Http.Request.parse` でパースし、`Http.Connection` を通して応答し、`Http.Response.serialize` で直列化する。
++       `Http.Session` は一つのオリジンへの一つの接続であり、その上で複数のリクエストがやり取りされる。
+
+@ 0 8 0 01003229b1b3ce7819f9c4b58c8b398c
++         `Http.Version` はリテラル型の和 `0.9 | 1.0 | 1.1 | 2.0 | 3.0` なので、バージョンは数そのもので書く：`Http.Request(Http.Get, 1.1, …)`。
++         コンパニオンがそれを描画しパースする。
++         `1.1` は `HTTP/1.1` と、`2.0` は `HTTP/2` と表示される。
++     entry .showable   バージョンを `HTTP/1.1`、`HTTP/2`、`HTTP/3` として描画する
++     entry .parse   `HTTP/1.1`、`HTTP/2` または `HTTP/2.0`、`HTTP/3` を読む。それ以外は `1.0` になる
++         意図的に寛容である。
++         パーサーが認識しないバージョンは、より良いものを送らないクライアントに対してサーバーが仮定しなければならないバージョンである `1.0` とみなされる。
++   entry .Header   一つのヘッダーフィールド。キーと値で、どちらもテキスト
+
+@ 0 6 0 09ff97961be547f30e1bceaa93f28f7f
++         `Http.Get`、`Http.Head`、`Http.Post`、`Http.Put`、`Http.Delete`、`Http.Connect`、`Http.Options`、`Http.Trace`、`Http.Patch`。
++         それぞれ、リクエストの本文を持つかどうかを型レベルで運ぶ。
++         `Http.Post.Payload` は `true`、`Http.Get.Payload` は `false` であり、`#payload` は、消去された `Method` 型を通して読める実行時の対応物である。
++         メソッドは大文字の名前として表示され、テキストから大文字小文字を区別せずにデコードされ、認識できないものは `GET` として読まれる。
+
+@ 0 24 0 1020027bfe68b9c8149c9bc614e94227
++         列挙型が名前を付けていないコードには `Status` がない。
++         それに対して `Http.Status.unapply` は `None` であり、そのようなコードを運ぶレスポンスは `Http.Response.Error` でパースに失敗する。
++     entry .unapply   コードに対応するステータス：`Int` に対する `case Http.Status(status) =>`
++         `Http.Status.unapply(200)` は `Some(Http.Ok)` であり、列挙型が名前を付けていないコードは `None` である。
++     entry .communicable   ステータスをメッセージとして描画する：`404 (Not Found)`
++     entry .Category   ステータスの五つの分類。情報、成功、リダイレクト、クライアントエラー、サーバーエラー
++         `Informational` (1xx)、`Successful` (2xx)、`Redirection` (3xx)、`ClientError` (4xx)、`ServerError` (5xx) である。
++         `Http.Status#category` はステータスの分類を返す。
++         これは `Receivable` が本文を読む前に検査するものであり、`Http.Client` がレスポンスを記録するレベルを決めるものである。
++     entry #code   数値のコード、`200`
++     entry #description   理由句、`OK`
++     entry #category   最初の桁から決まる、ステータスの `Http.Status.Category`
++     entry #apply   `Http.Ok(headers, body)`：このステータスを持つレスポンス
++         与えられたヘッダーと `Http.Body` を持つバージョン `1.1` のレスポンスである。
++         結果は、本文がキャプチャするものを何であれ保持する。
++   entry .Category   `Http` にエクスポートされた `Http.Status.Category`
++       `Http.Status.Category` と同じ列挙型であり、`Http.Status` のメンバーのエクスポートを通して `Http.Category` として届く。
++   entry .emptyBody   新しく作られた、最初から空のリクエスト本文のストリーム
++       `Http.emptyBody()` は何も入っていない `Stream[Data] over Credit` である。
++       呼ぶたびに新しく作られるので、これを返すリクエスト本文の `Spring` は、`Spring` の契約が求めるとおりに（リダイレクトやログのために）再び実体化できる。
+
+@ 0 8 0 110a8e4521132c661028cf37007d0bf4
++   entry .showable   任意の `Auth` のケースを、そのヘッダーの値 `Bearer …`、`Basic …` として描画する
++       すべての部分型に対して宣言されているので、`Auth.Bearer` として型付けされた値も、汎用的な列挙型の描画に落ちることなく、ヘッダーの値として描画される。
++   entry .decodable   ヘッダーの値から `Auth` を読む。未知のスキームには `Auth.Error` を発生させる
++       `Basic` の認証情報は一つの base64 テキストからデコードされ、最初のコロンで分割されるので、パスワードはコロンを含んでよい。
++       デコード後にコロンのないテキストは `Auth.Error` である。
++       `Tactic[Auth.Error]` が必要であり、インスタンスはそれを保持する。
++   entry .Error   ヘッダーの値が認識できる認証スキームでないときに発生する
+
+@ 0 5 0 0d03dacf9a09b7ef0e152e99cc935d43
++       `Connect` は、サーバーにそもそも到達できなかったこと（DNS、TCP 接続、TLS ハンドシェイク）のエラーを保持する。
++       これは、サーバーが実際に送ったレスポンスを報告する `Http.Error` とも、確立した後に失敗した接続を報告する coaxial の `Socket.Error` とも区別される。
++       隣接する名前は意図的に異なる名前になっている：`Http.Connect` は `CONNECT` メソッドであり、`Http.Connection` は確立済みのやり取りである。どちらもこれではない。
+
+@ 0 36 0 019b3498cd32d2641e50e9a075780275
++   entry .javaNetHttp   `java.net.http` を使う JVM のトランスポート
++       `telekinesis.jvm` にある。
++       スコープ内に `TlsAcceptance` が必要であり（coaxial のもの。厳格なデフォルトはホスト名と証明書チェーンを検証し、`TlsAcceptance().permitSelfSigned` とその仲間は `cryptoPermits` のインポートのもとでそれを緩める）、異なる受け入れ方針ごとに JDK のクライアントを 1 つ作ってキャッシュする。
++       リダイレクトの追跡は `Http.Client` に任されるので、`Http.Redirection` の上限が正確に守られる。
++       平文の `http://` のオリジンへのリクエストは HTTP/1.1 として送られ、`h2c` へのアップグレードを申し出ることはない。`https` では、JDK の内部で ALPN が HTTP/2 を取り決めることがある。
++       本文は購読のたびに新しいストリームから遅延して発行されるので、大きな本文全体がメモリに保持されることはない。
++       JDK の例外は `Connect.Error` の理由に分類される：`UnknownHostException` は `Dns`、拒否されたかタイムアウトした接続は `Refused` または `Timeout`、SSL の例外は `Ssl(Handshake)`、`Ssl(Protocol)`、`Ssl(Peer)`、`Ssl(Key)` のいずれかになる。
++   entry .soundnessHttp   telekinesis のワイヤコーデックで coaxial のソケットの上で通信するトランスポート
++       `telekinesis.sockets` にあり、`Socket.Backend` を持つすべてのプラットフォームで使える。
++       `Online`、`Socket.Backend`（JVM では `socketBackends.javaBaseSockets`）、`Every[Socket.Option.Tcp]`、`Buffering`、`Tls` が必要である。
++       平文の `http` は、キープアライブ付きの生の TCP ソケット上の HTTP/1.1 である。レスポンスの長さが明示的で（フレーム化された本文か、本文なし）、どちらの側も切断を求めなかった場合、その接続はオリジンごとのプール（オリジンごとにアイドル状態のものは最大 8 つ）に戻り、次のリクエストに使われる。サーバーがその後に閉じたプール内のソケットは、使うときに発見され、新しい接続での 1 回の再試行に置き換えられる。
++       JVM 上の `https` では、ハンドシェイク中に ALPN が `h2`、次に `http/1.1` を申し出て、やり取りは相手が選んだ HTTP/2 または HTTP/1.1 のドライバーによって同じソケット上で行われる。接続はリクエストごとに 1 つである。Scala Native では、coaxial の OpenSSL 接続の上での 1 回の HTTP/1.1 のやり取りであり、ALPN も HTTP/2 もない。
++       フレーム化された本文は、接続を手放すか閉じる前に先行して読み尽くされるので、レスポンスはまだストリームされない。また `101` によるアップグレードは（アップグレードされたストリームが終わらないため）`Connect.Error(Unknown)` として拒否される。
++       `Socket.Error` は理由ごとに `Connect.Error` に対応づけられ、不正な形式のレスポンスは `Unknown` になる。
++   entry .wasiHttp   Wasm コンポーネントのための、`wasi:http/outgoing-handler` を使うトランスポート
++       `telekinesis.wasi` にある。
++       `inline` の given である：`wasi:http/types` の呼び出しは、それを召喚する箇所で展開される。その箇所のスコープには `wasiApis.wasiHttpApi` がなければならず、呼び出しは Wasm ターゲット向けにコンパイルされたコードでのみ実体化される。
++       リクエストは `fields` リソースと `outgoing-request` から組み立てられ、メソッドが本文を伴う場合は `outgoing-body` も加わる。レスポンスはその pollable を通じて待ち受けられ、その本文は `input-stream` から全体が読まれるので、結果は `Fixed` の本文になる。
++       ホスト呼び出しの失敗はすべて `Connect.Error(Unknown)` になる。
+
+@ 0 11 0 1bc5b87a7c8dc06804b04cc76281bcb4
++       接続は、1 つの持続的な `Duplex` の上で多数のリクエストストリームを多重化する。
++       書き込み側のデーモンが送信フレームのキューをソケットへ吐き出すので、すべての書き込みはロックなしで直列化される。読み取り側のデーモンは受信フレームをデコードし、ストリーム ID によって振り分ける。どちらも外側の `supervise` の `Monitor` のもとで動くので、接続はその中でしか作れない。
++       ハンドシェイクは `start()` である：各側の `SETTINGS` と、接続のウィンドウを受信予算まで引き上げる `WINDOW_UPDATE` である。
++       フロー制御は双方向で守られる。相手のウィンドウより大きな本文は、`WINDOW_UPDATE` がさらに許可するまで送信側のファイバーをパークさせ、アプリケーションが読み尽くしていない受信本文は、相手を通知済みのウィンドウにとどめる。スタックが処理しないフレームの種類（`PRIORITY`、`PUSH_PROMISE`、拡張）は、接続を失敗させるのではなく、RFC が求めるとおり、デコードされたうえで無視される。
+
+@ 0 12 0 100027d9075c05ad01f47efa083b7014
++         `Http2.Event.RequestSent` を `fine` で記録するので、`logging.silentLogging` のような `Http2.Event is Loggable` が必要である。また、`Tactic[Http2.Error]`（このストリームでのプロトコルエラー、または有効な `:status` のないレスポンス）、`Tactic[Async.Error]`（待っている間に接続が破棄された場合）、`Tactic[Truncation.Error]`（メモ化している間にリクエストの本文が途中で切れた場合）を取る。
++     entry #close   `GOAWAY` を送り、デーモンを停止し、`Duplex` を閉じる
++         正常な終了処理である：`NoError` 付きの `GOAWAY` を送り、送信キューを停止し、読み取り側と書き込み側を取り消し、duplex を閉じる。
++         `supervise` ブロックの中で作られた接続はブロックが終わる前に閉じるべきである。さもないとブロックはデーモンを待ち続ける。
++         クライアントを閉じても、メモリ内のペアの反対側にある `ServerConnection` は停止しないので、それは別途閉じなければならない。
++   entry .ServerConnection   サーバーの役割：クライアントが開くストリームを受け付け、それらの上でレスポンスを返す
+
+@ 0 37 0 0a61089ff31343fb1a4edcf48e6ff22c
++     entry #start   ハンドシェイクのサーバー側を行う：`SETTINGS` を送り、クライアントのものを待つ
++         受信ウィンドウを通知する `SETTINGS` を送り（サーバーは `ENABLE_PUSH` を送らない）、予算のほうが大きければ接続のウィンドウを RFC のデフォルトより引き上げ、クライアントの `SETTINGS` フレームが届いて確認応答されるまでブロックする。
++         `Tactic[Async.Error]` が必要であり、これは先に接続が破棄された場合（たとえば不正なプリフェイス）に発生する。
++         クライアントのプリフェイスと `SETTINGS`、およびサーバーの `SETTINGS` はどちらの順で送られてもよいので、メモリ内のペアの両側で `start()` を並行して実行してよい。
++     entry #eachStream   接続が終わるまで、クライアントが開くすべてのストリームに対して、到着順にハンドラを実行する
++         読み取り側が満たすキューから受け付けた `Http2.Stream` を 1 つずつ取り出し、読み取り側が駆動する提供ループの上で `handler` を呼び出し、接続が終わる（`GOAWAY`、ソケットの切断、または `#close`）と戻る。
++         ハンドラには、リクエストのヘッダーブロックが届いた時点でストリームが与えられる（本文はまだ流れ込んでいる途中かもしれない）。ハンドラはストリームのために自分のファイバーを生成すべきであり、そうすれば 1 つの接続の上で多重化されたリクエストは、ループの上で 1 つずつではなく並行して提供される。
++     entry #sendHeaders   ストリームでレスポンスのヘッダーブロックを送る。レスポンスに本文がなければストリームを終わらせる
++         `entries` を新しい HPACK エンコーダーでエンコードし、`END_HEADERS` を設定した 1 つの `HEADERS` フレームとして送る。
++         `PseudoHeaders.entries` が整えるとおり、`:status` が先頭に来なければならない。
++         `endStream` は、本文のないレスポンスでは `true` であり、`#sendData` や `#sendTrailers` が続く場合は `false` である。
++     entry #sendData   相手のフロー制御のウィンドウのもとで、ストリームで本文を `DATA` フレームとして送る
++         `payload` を、接続のウィンドウ、ストリームのウィンドウ、相手の `SETTINGS_MAX_FRAME_SIZE` で制限されるチャンクに分割し、ウィンドウが尽きると受信した `WINDOW_UPDATE` がさらに許可するまで呼び出し側のファイバーをブロックするので、ウィンドウより大きなレスポンスも、相手のクレジットを超えることなく完全な形でストリームされる。
++         `endStream` は最後のチャンクに付く。空のペイロードはデータを運ばずにすぐ送られ、その唯一の役割はストリームを終わらせることである。
++     entry #sendTrailers   末尾のヘッダーブロックを送る。これは常にストリームを終わらせる
++         本文の後の 2 つ目の `HEADERS` ブロックで、`END_STREAM` が設定されている。gRPC の `grpc-status` のような、レスポンスのトレーラーである。
++         トレーラーを持つレスポンスは、その `#sendHeaders` と `#sendData` で `endStream` を設定せず、このブロックがストリームを閉じるようにする。
++         新しい HPACK エンコーダーでエンコードされる。
++     entry #close   `GOAWAY` を送り、提供ループとデーモンを停止し、`Duplex` を閉じる
++         `NoError` 付きの `GOAWAY` を送り、次に送信キューと受け付けたストリームのキューを停止し（これで `#eachStream` が戻る）、読み取り側と書き込み側を取り消し、duplex を閉じる。
++         外側の `supervise` ブロックが終わる前に呼び出すこと。
++   entry .Stream   1 つの HTTP/2 ストリームの受信側：そのヘッダーブロックのプロミスと、フロー制御される本文
+
+@ 0 13 0 1508d70ee491bf4f124932672111a601
++     entry #endpoint   接続可能なアドレス
++     entry #authority   すべてのリクエストで送る `:authority` 疑似ヘッダー。例えば `localhost:50051`
++     entry #connect   外側の `supervise` スコープが終わるまで存続する、多重化された接続を開く
++         アドレスに接続し、`Duplex` の上に `Http2.Connection` を作り、そのハンドシェイクを完了して返す。
++         接続は、デュプレックスを開いたまま保持するデーモン上で動き、そのデーモンはスコープが破棄されるまでパークしている。したがって、接続が遅延的にストリームするレスポンスの本文は、リクエストごとに閉じられるのではなく、スコープの存続期間中ずっと読める。それまで接続を閉じるものはない。
++         `Monitor` と `Probate` を必要とし（したがって `supervise` の中で呼び出す）、さらに接続できないアドレスのための `Tactic[Socket.Error]` と、準備が整う前にキャンセルされた接続のための `Tactic[Async.Error]` を必要とする。
++         結果はモニターを保持する。
++         `.sessional` はスコープ付きの代替であり、そのブロックが終わると接続を閉じる。
++   entry .EndpointSessional   `Http2.Endpoint` 上の `Http2.Connection` をスコープに貸し出す `Sessional` のインスタンス
+
+@ 0 1 0 070602a95d4b08d40517b05ded6f74bf
++   entry .Frame   HTTP/2 のフレーム：9 バイトのヘッダーと型ごとのペイロード。バイト列からデコードし、バイト列に直列化する
+
+@ 0 11 0 046bf159d0041eb103afb866e44ec260
++         column  ケース
++         column  フレーム
++         row  `Headers(streamId, headerBlock, endStream, endHeaders)`  HPACK のブロック。パディングと `PRIORITY` の接頭辞はすでに取り除かれている
++         row  `Continuation(streamId, headerBlock, endHeaders)`  一つの `HEADERS` フレームには大きすぎるブロックの残り
++         row  `Data(streamId, payload, endStream)`  本文のバイト列。パディングは取り除かれている
++         row  `RstStream(streamId, errorCode)`  相手がストリームを放棄すること
++         row  `Settings(settings, ack)`  `Setting` のリスト、または空の確認応答
++         row  `Ping(opaque, ack)`  8 個の不透明なバイト。`ack` を付けてそのまま返される
++         row  `GoAway(lastStreamId, errorCode, debug)`  相手が接続を閉じること
++         row  `WindowUpdate(streamId, increment)`  フロー制御のクレジット。ストリーム `0` では接続のためのもの
++         row  `Ignored(typeId, streamId)`  エンジンがモデル化しない型（`PRIORITY`、`PUSH_PROMISE`、拡張）の受信フレーム。プロトコルが求めるとおり、破棄するためだけにデコードされる。直列化されることはない

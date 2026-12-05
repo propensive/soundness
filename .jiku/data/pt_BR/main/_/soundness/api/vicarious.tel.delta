@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 7 0 146db64676720ab719ebb8fbf1530ab2
++       O given pode ser local a um método ou a um bloco, ou membro de um objeto ou de um pacote.
++       Uma derivação lê os caminhos de um given local enquanto o código compila; os de um membro
++       ela não consegue ler, então pergunta a `#instances` pelo caminho de cada campo enquanto o
++       código executa, com o mesmo resultado. Somente nesse caso, uma sobrescrita de um campo dentro
++       de um tipo que tem instância própria (`given Person is Json.Encodable`) não pode ser
++       aplicada, e é recusada com uma `IllegalStateException` quando a instância derivada é usada
++       pela primeira vez: defina o given localmente, ou sobrescreva o campo inteiro.
+
+@ 0 3 0 014a4751443d0eca0fc734cfb8842813
++   entry #paths   os caminhos pontuados sobrescritos, como uma lista
++       O que uma derivação pergunta, enquanto o código executa, quando não conseguiu ler os
++       caminhos enquanto o código compilava.

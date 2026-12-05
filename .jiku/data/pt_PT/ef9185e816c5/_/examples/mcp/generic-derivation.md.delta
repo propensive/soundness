@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1c75811636f0f76b1240c11a3dad8bdf
++ # Um método é uma ferramenta, e a sua assinatura é o esquema
+
+@ 0 1 0 07f41615920f33ef0952ea99b07f3145
++ os dois esquemas são derivados dos seus tipos de parâmetro e de resultado, inclusive case classes.

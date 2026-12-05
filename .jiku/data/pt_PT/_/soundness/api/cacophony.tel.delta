@@ -1,0 +1,255 @@
+jiku 2 language
+
+@ 0 4 0 1f4d226aee36ecb212d609d450ffc696
++     e reproduz pelas suas saídas. Ler um ficheiro WAV, AIFF, AIFC, AU ou SND produz um `Audio` — um
++     bloco imutável de amostras PCM que conhece a sua taxa de amostragem (uma grandeza genuína em
++     hertz), o seu número de canais, a sua profundidade de bits e cada amostra que contém — e o
++     formato do ficheiro vive no tipo: um `Audio in Wave` é distinto de um `Audio in Aiff`,
+
+@ 0 1 0 05dbc86b5c47034a0ca6535bc0c9bdb3
++     formatos diferem mais nos seus cabeçalhos do que na sua substância; a biblioteca de som do
+
+@ 0 1 0 018665473969cc7802adaa334ced28c4
++     Acompanhar um valor de áudio ao longo do pipeline mostra como as peças se ligam:
+
+@ 0 1 0 08bb0adab6c69e301a530e36ca372327
++     `Audio.Outlet#play` mantêm um dispositivo por quanto tempo o programa quiser, devolvendo uma
+
+@ 0 1 0 1a07fedc1442f8cf07becd7c86d91e60
++     é *aberta* como um ficheiro é, com a forma `Pcm` — `feed.open[Pcm across Stereo](Read,
+
+@ 0 1 0 06fa2b8af040a8cd0354a350c1df3b56
++     se recusa a reproduzir numa linha de captura.
+
+@ 0 1 0 1fe27e85ff7faf3713a691c525c664d4
++     A leitura lança `Audio.Error` por meio da `Tactic` em âmbito; a gravação lança
+
+@ 0 1 0 1f3f6d62bd06dd031376d1fcb3c5b021
++     `cacophony.core`, para a JVM, sobre `javax.sound.sampled`; no macOS, a JVM precisa de ter
+
+@ 0 1 0 028927181b0d4fe105a6a72b1cd5ef7f
++     `Audio.Outlet`, que é acedido como `cacophony.Device`.
+
+@ 0 1 0 0d8f43513efb53dd0c0a5b987cf6b39c
++ entry .Audio   um bloco imutável de amostras PCM que conhece a sua taxa, os seus canais, a sua profundidade e cada amostra
+
+@ 0 3 0 1e87e1500bf5580b07324bfbb721300b
++       Um `Audio` é puro e imutável: as suas amostras são um array congelado, de modo que um valor
++       pode ser partilhado livremente. O seu membro de tipo `Form` é o formato de ficheiro em que
++       ele foi lido ou para o qual foi convertido (`Audio in Wave`), e o seu `Domain` é o layout de
+
+@ 0 1 0 1d7651988ac7a3f7050d24becead16d1
++       `data.read[Audio]` por meio de `.aggregable2` quando o formato deve ser detetado — ou
+
+@ 0 1 0 13023fa5f9da58d1099fe68626c91eb8
++       O áudio que ainda não é PCM com ou sem sinal (µ-law num ficheiro AU, por exemplo) é
+
+@ 0 2 0 02cd91d6add9b2090d629fe40fca1acd
++       `Data` e escrito diretamente num handle de ficheiro, e `Abstractable` para um corpo de
++       resposta HTTP com o tipo de média do formato (`.abstractable`). `#to` o reexpressa em outro
+
+@ 0 1 0 0d0d536179a7feb50c0c6a5853e19380
++   entry .apply   lê áudio de qualquer origem de bytes com o formato detetado, ou constrói áudio a partir de um formato e de amostras
+
+@ 0 2 0 04f5c13f56e4019c0f23d25d897aee11
++       `javax.sound.sampled` detetar o formato do ficheiro, convertendo para PCM de 16 bits com
++       sinal se a codificação não for PCM, e devolve um `Audio` simples, sem `Form`; lança
+
+@ 0 1 0 0717b338601a0f2e05cfadd56d0a7e32
++       áudio gerado no programa. As amostras precisam de ser um array congelado: aplique
+
+@ 0 1 0 1d544df87e2b13b60b623fa71025bacf
++   entry .streamable   um `Audio in form` é lido como os seus bytes codificados, e por isso pode ser escrito em qualquer destino
+
+@ 0 2 0 1e0ef5a975130ab900c73d1f8184709c
++       `Audible`: `audio.read[Data]` é o ficheiro completo, com cabeçalhos e tudo, e
++       `handle.write(audio)` escreve-o. A codificação é feita pelo escritor da JVM para o nome do
+
+@ 0 1 0 0a4f0e88f2882a0e14d7110e6a88fa26
++   entry .abstractable   um `Audio in form` como corpo de resposta HTTP, com o tipo de média do seu formato
+
+@ 0 1 0 150e8e56fee9a815068d7d3c78676a59
++   entry .aggregable   `data.read[Audio in form]`: bytes lidos como áudio num formato nomeado
+
+@ 0 1 0 12c8dae5e3ae887e1d0d529f5479cb64
++   entry .aggregable2   `data.read[Audio]`: bytes lidos como áudio com o formato detetado
+
+@ 0 1 0 15bd38335c3c89b00468c02ea18c7d29
++         ser detetado. Lançado por `.aggregable` e `Audible#read` quando a JVM não consegue
+
+@ 0 1 0 1e1e1fde058a442b0bb6f9d4a945900a
++         consegue converter a sua codificação em PCM.
+
+@ 0 1 0 00bbe72464252d270cac7c83bae0da1f
++     entry #audible   o formato esperado, ou `Unset` se o formato devia ser detetado
+
+@ 0 3 0 14fc61f8af5ff4b80f6a282afd31550d
++   entry #apply   a amostra num canal e um frame, como um inteiro com sinal
++       `audio(channel, frame)` descodifica uma amostra a partir dos bytes, respeitando a ordem de
++       bytes e o sinal do formato, e estende o seu sinal, de modo que uma amostra de 16 bits fica
+
+@ 0 2 0 030171436bd38756198697c45322b578
++       As amostras são partilhadas, não copiadas, e o layout de canais é mantido; apenas o
++       `Form` muda, e com ele os bytes como os quais o valor é lido e o tipo de média com que é
+
+@ 0 1 0 04f26489d8ce674d1dacfdb4893aa9fc
++   entry .Device   o que um `Feed` e um `Outlet` partilham: um mixer que o sistema descreve, e as linhas que ele oferece
+
+@ 0 2 0 0beaeba5b633bf80194bdf34fac3d9f0
++         Um `Device` envolve um `javax.sound.sampled.Mixer.Info`, dando o seu `#name`, o seu `#vendor`
++         e a sua `#description`, as `#configurations` que as suas linhas do tipo certo (linhas de
+
+@ 0 1 0 07e5a99a0f40b5d604ea215e1393d769
++     entry #supports   se o dispositivo consegue abrir uma linha num layout, a uma taxa e profundidade de bits, como PCM little-endian com sinal
+
+@ 0 1 0 1401a5905088326717616e75fe997cc2
++   entry .Feed   um dispositivo de entrada: grava áudio num layout, taxa e profundidade de bits escolhidos
+
+@ 0 1 0 15a1f09bb1b42bda0a5c1a09fcfec47d
++         devolve uma `Recording` cujo `stream` produz chunks de `Audio` até ser parado; para uma
+
+@ 0 1 0 083c58420f315bb418217562ee2f3284
++         `Feed.Error`. No macOS, a JVM precisa de ter recebido permissão de microfone, ou `Feed.list`
+
+@ 0 1 0 12d988db87b8883a19848b1ff14d11b6
++         cada chamada, de modo que um dispositivo ligado desde então é visto.
+
+@ 0 1 0 102fa2a029dd68bb093c89176f31831c
++     entry #record   abre uma linha e grava num layout, a uma taxa e profundidade de bits, como uma `Recording` de chunks
+
+@ 0 1 0 00afa9916bc25a191eb22d356fe84335
++   entry .Outlet   um dispositivo de saída: reproduz um valor de áudio em segundo plano, ou de forma síncrona dentro de um âmbito
+
+@ 0 1 0 0b2758ecc5c74378063e14261f67255d
++         do áudio e devolve uma `Playback` que é executada na sua própria thread, para ser
+
+@ 0 1 0 164dce49851bf0280097be4ae937a143
++         Reproduzir num outlet que está indisponível ou não consegue aceitar a configuração do
+
+@ 0 1 0 108c7e90386fc4cb00aa54bf75cb8731
++           do motivo acrescentados. Lançado por `Outlet#play` e por `Pcm.play` num outlet aberto.
+
+@ 0 1 0 0f81def48daaf9a1010f7d226bd26536
++     entry #play   reproduz um valor de áudio numa thread virtual, como uma `Playback` a aguardar ou parar
+
+@ 0 1 0 1b937d6f945278b512eee733f88a06a0
++         (`UnsupportedConfiguration` ou `Unavailable`, caso contrário), inicia-a e escreve as
+
+@ 0 1 0 175f763b888902c21047ff91b86f49b9
++         que seja o seu `Form`: as amostras já são PCM.
+
+@ 0 1 0 0047982bb7629c291b661476932039ee
++ entry .Audible   um formato de ficheiro em que o áudio pode ser lido e escrito: o seu nome e o seu tipo de média
+
+@ 0 1 0 00ff668926c7f9a11d86ce94dd12e07b
++       cada um, uma instância no seu companheiro. `#name` é o nome de tipo pelo qual
+
+@ 0 1 0 18e4fcbc1f94d483091e26a12fb5cac9
++       corresponder ao que a JVM deteta para que uma leitura tenha sucesso, e `#mediaType` é
+
+@ 0 1 0 0eb65805f6764abb0a357a09e9b81199
++   entry #mediaType   o tipo de média do formato, para servir áudio por HTTP
+
+@ 0 1 0 01fc8795834031bc111a31dd33645127
++       Analisa o formato do ficheiro, verifica se é este, converte uma codificação não PCM em PCM
+
+@ 0 3 0 02fd1aff8bd8788e187a7b4e754b602f
++     Um tipo selado sem valores, usado como argumento de tipo; o seu companheiro contém a instância
++     de `Audible`, `audibility`, com o nome `WAVE` e o tipo de média `audio/x-wav`. `Wave()`
++     devolve essa instância como um `Audible`, que é como `Audio.Error` nomeia um formato.
+
+@ 0 1 0 19a1a8b26f56da9a14e4b692ef1a2c49
++     `AIFF` e o tipo de média `audio/x-aiff`; `Aiff()` devolve-a. Um ficheiro AIFF é big-endian,
+
+@ 0 1 0 1d38085f3d3cc049104f1e9b206449fa
++     `AIFC` e o tipo de média `audio/x-aifc`; `Aifc()` devolve-a.
+
+@ 0 1 0 0fe401d527298d420129842f60553ce4
++     `AU` e o tipo de média `audio/basic`; `Au()` devolve-a. Um ficheiro AU que contém áudio µ-law
+
+@ 0 1 0 00b17967e3ec22910365e5d8a2c7ba1c
++     `SND` e o tipo de média `audio/basic`; `Snd()` devolve-a.
+
+@ 0 1 0 151d46eb2eb82cc40be283fb4a5ff9b9
++       feed grava num layout — `feed.record[Stereo](…)` — de modo que o número de canais do que
+
+@ 1 1 0 0583705a4e56727b106494be3149061d
++     Um tipo selado cujo companheiro contém a sua instância de `ChannelLayout`, `channelLayout`, com
+
+@ 1 1 0 19081eaf1602709a03500d74a23e6ccd
++     Um tipo selado cujo companheiro contém a sua instância de `ChannelLayout`, `channelLayout`, com
+
+@ 0 1 0 1b19a4c8282c4aaa0d198682e91caaa5
++     `Surround[N]` recebe um `Int` literal, e o given `channelLayout` do seu companheiro produz
+
+@ 0 1 0 1a89a130d046c085169ff3d8059158e7
++     A codificação que uma `Audio.Configuration` de dispositivo relata. Cada valor `Audio` é PCM
+
+@ 0 1 0 02be985b7096f685122379bc4d36d2fc
++       Domain`, cada um com até ao tamanho de chunk com que a gravação foi iniciada, lidos da linha
+
+@ 0 1 0 0a7577d619f189101a25858b20a7cc96
++   entry #stop   para a linha e fecha-a; o stream termina
+
+@ 0 1 0 1a98966df6f27c6f1aa7de90f706db96
++       ser parada; a forma com âmbito de `Audio.Feed`, `open[Pcm across layout]`, faz isso ao fim
+
+@ 0 1 0 1435c62605212f9f1d47db770b87ac38
++ entry .Playback   áudio a ser reproduzido em segundo plano: aguarde o seu fim, ou pare-o antes
+
+@ 0 1 0 09f2e4df8245f9711f53ceb47e892993
++       `#await` bloqueia até que o áudio tenha sido reproduzido até ao fim (ou parado), e `#stop` o
+
+@ 0 1 0 0784b9cd831f2a0813707ccada4a7d84
++   entry #active   se o áudio ainda está a ser reproduzido
+
+@ 0 1 0 011ae44a1fb4ea2b08ab2e585f2ded5b
++ entry .Pcm   a forma para o acesso com âmbito a linhas de áudio: um feed abre como `Pcm across layout`, um outlet como `Pcm`
+
+@ 0 1 0 01bc2070fa2ce7300623e5ded42467d0
++       ficheiro é: a linha do SO dura precisamente o tempo do âmbito e é liberada como quer que ele
+
+@ 0 1 0 199e837b9c47a09209e141965b62134f
++       A configuração é dada como `PcmFlag`s: `PcmFlag.Rate(hertz)` (44100 por omissão),
+
+@ 0 1 0 092c49f29e0ae7b20c7c3d8dc9587ae4
++       compila, de modo que não se pode reproduzir numa linha aberta para captura, e é o
+
+@ 0 2 0 1af5add24ff9d49d03069467da8fb774
++         de até ao tamanho de `PcmFlag.Chunk`; a linha é parada e fechada quando o bloco termina.
++     entry #stream   os chunks capturados, como uma chain preguiçosa, enquanto o âmbito durar
+
+@ 0 1 0 04698cc6a68934991a3df5adc2ab01b7
++         próprio formato do áudio, reprodu-lo até ao fim e fecha-a; o seguinte pode ter um formato
+
+@ 0 1 0 1d30e56d08f80f19082c0814d13bc96d
++     entry #playAudio   abre uma linha para o formato do áudio, reprodu-lo até ao fim e fecha a linha
+
+@ 0 1 0 1a4fdc6cf5de78a90040b1d70790bea1
++   entry .play   `out.play(audio)` num `PcmOutput` aberto com a concessão `Write`: reprodução síncrona
+
+@ 0 1 0 15a900c22d26e0020febf941e16a571a
++         Uma classe nomeada em vez de um given anónimo, para que os seus membros de tipo sejam
+
+@ 0 1 0 103a9c2bfde740f71998ac2e0d7af71f
++         `Tactic[Audio.Feed.Error]` em âmbito.
+
+@ 0 1 0 1e42c5477b12914a12932d8a69049f08
++         PCM little-endian com sinal em `PcmFlag.Rate` (44100 por omissão) e `PcmFlag.Bits` (16); a
+
+@ 0 2 0 1084d343567004ad0e73ccd6e099fe82
++         por `.outletOpenable` a partir da `Tactic[Audio.Outlet.Error]` em âmbito. A abertura em
++         si não toca em nenhuma linha: cada `play` dentro do bloco abre uma para o seu áudio.
+
+@ 0 1 0 1f544aac736b517e0b2947064eed3781
++       captura. No âmbito implícito por meio do companheiro.
+
+@ 0 1 0 054adde3f1322fd9179568a6e5d036f1
++       Precisa de uma `Tactic[Audio.Outlet.Error]`, que ele captura. No âmbito implícito por meio
+
+@ 0 1 0 0047a254f15d16a6056ceacbca7c90ad
++ entry .PcmFlag   as opções de uma linha com âmbito: `Rate(hertz)`, `Bits(bits)` e `Chunk(bytes)`
+
+@ 0 2 0 1c894eafc48d630d1f31be1cbff6780c
++     cada chunk lido de um feed ou escrito num outlet (65536). Um feed lê as três; um outlet lê
++     apenas `Chunk`, já que as suas linhas assumem o formato do áudio reproduzido.

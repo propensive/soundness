@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 9 0 1fe7faedeb25135a16fd2ea3dbe97cb4
++ column  Ricevente
++ column  Smaltibile
++ column  Perché no
++ row  `Array[element]^{}` congelato, `Data`  sì
++ row  `Sequence`, `Text`, `IndexedSeq`, `Map`, `Set`  sì
++ row  `List`, `Chain`  dietro un riconoscimento disasintotico
++ row  `scala.Array` mutabile  no  nessuna istanza di `Countable` o `Applicable`
++ row  `Seq` varargs (un parametro di classe; il parametro ripetuto di un metodo è una `List`)  no  nessuna istanza di `Countable` o `Applicable`
++ row  `IndexedSeq` i cui elementi portano capability  no  l'istanza di `Countable` è priva di cattura, e una capability non può fluirvi
+
+@ 0 7 0 032257bb471503541b42dead1e8cd2f2
++ Le implementazioni forniscono il nucleo veloce — `update def advance(): Boolean`, che avanza e
++ materializza l'elemento in una `var`, e `def current: element`, una lettura semplice — ed
++ ereditano tutto il resto. I combinatori pigri (`map`, `filter`, `sweep`, `keep`, `skip`,
++ `zip`, `indexed`, `trace`, `excerpt`, `batched`, `distinct`, `concat`, `flatMap`) consumano il
++ loro ricevente e restituiscono un iteratore nuovo il cui insieme di cattura nomina la lambda, così
++ una lambda che cattura un valore esclusivo rende esclusivo anche il risultato; `flatMap` prende una
++ lambda che restituisce una *collezione* (`Traversable`), mai un iteratore.

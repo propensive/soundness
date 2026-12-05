@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 1c8a9eaaa93d5b00132fbd9848c2814e
++ Um carácter de um segmento do nome não é permitido num identificador Java.
+
+@ 0 1 0 1c4ab94aa8d7dc050b9b4a5469cf51f5
++ **Resolução.** Remova ou substitua o carácter problemático.
+
+@ 0 2 0 07fe1ad9289d1db40e063081f8c65a37
++ Um segmento do nome começa com um carácter que não é permitido como primeiro
++ carácter de um identificador (em geral, um dígito).

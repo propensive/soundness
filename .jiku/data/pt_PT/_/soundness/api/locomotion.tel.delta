@@ -1,0 +1,675 @@
+jiku 2 language
+
+@ 0 1 0 0644ce89c643e7c61424b69da733574b
++     _Locomotion_ codifica e descodifica o formato de transmissão do Protocol Buffers diretamente a
+
+@ 0 1 0 067758cf63c5d0461cc5704c6b3e4630
++     definição da mensagem: não há ficheiro de schema proto para escrever nem gerador de código
+
+@ 0 1 0 096690adc0646562116c0069451e8882
++     (compactado quando o seu elemento é `Packable`), um `Array[Long]^{}` congelado é o mesmo campo
+
+@ 0 1 0 11116a493d9083b207149b1a8f1a8c4c
++       de um `ProtobufReader`, sem construir árvore, e um `Protobuf.Printable` mede-os e escreve-os
+
+@ 0 1 0 1ccc1ee90e7673950dc1ce705acb3c2b
++       mensagem, ou para cada mensagem e oneof no âmbito por `import codecs.direct`.
+
+@ 0 1 0 042196afad4dc54a1832fd75be7ba387
++       retendo apenas o campo a ser lido; um valor dividido entre chunks é lido exatamente como
+
+@ 0 1 0 1d3e083949d9e88d0cc9a18526d46396
++     `import codecs.derived` força o caminho derivado mesmo onde há um codec direto no âmbito, e
+
+@ 0 1 0 1e7112fd505451e9111260dabba7402d
++     - `locomotion.core` — `Protobuf` e os seus codecs, `field`, `WireType`, `Packable`, o
+
+@ 0 1 0 1bcbdc0ecdceed2a059b9c88efe065df
++       `ProtobufSizes`, e `Inlinable` com os seus geradores (o objeto `inlining`). Compila para a
+
+@ 0 2 0 1c84a9e45b4e18c203a29337f35b2050
++       instância escrita à mão é descodificado por meio do seu `Decodable in Protobuf` e
++       codificado por meio do seu `Encodable`. Parsers e printers gerados sobre case classes e
+
+@ 0 1 0 165d07ebc2688cdb12d619f680b53027
++     - `locomotion.http` — os vínculos de média `application/protobuf`: givens `postables`,
+
+@ 0 2 0 10cf62e75e0f24010703d4998735d7fd
++     acedidos como `locomotion.Inlinable` e assim por diante, já que um codec gerado os nomeia
++     em nome do utilizador. Givens de pacotes de escolhas são importados pelo nome —
+
+@ 0 1 0 19f778fb7c14d7601c7479716111dc96
++ entry .Protobuf   um valor de transmissão do Protocol Buffers, e a casa de cada codec de e para o formato
+
+@ 0 1 0 14f4f4ffdefe822c1277f2e3b97100c6
++       `Protobuf` é um enum das três formas que o valor registado de um campo pode assumir, e o
+
+@ 0 1 0 0a36811607d412a30e65c2a0939fcfd4
++         ou mensagem aninhada delimitados por comprimento, marcado com o seu `WireType`. Uma
+
+@ 0 1 0 0164c3f4f222a0e01a2e65f95dc9969e
++       - `Repeated(values)` — todas as ocorrências de um número de campo numa mensagem, na
+
+@ 0 1 0 07e42aba943bca330cf199153bb14a5f
++       - `Absent` — um campo que não estava presente na descodificação, ou que deve ser omitido na
+
+@ 0 1 0 1d9e63d054058e6e0846a791e1ef362c
++       modo uniforme, e `#as` descodifica um valor por meio de qualquer `Decodable in Protobuf`.
+
+@ 0 2 0 0c761709c61205ae0434c4104ecc18ec
++       no âmbito) são traits que o objeto estende, de modo que os seus givens também são membros de
++       `Protobuf` e são resolvidos a partir do âmbito implícito sem import.
+
+@ 0 1 0 1bee9a5933055e3119752081de7a87eb
++       por um `Parsable` quando há um no âmbito (`Protobuf1#aggregableParsed`), e pela árvore caso
+
+@ 0 1 0 148c77fb4462e23910d61c3b83174068
++       para os bytes (`Protobuf2#encodableOver`). Com um `Printable` no âmbito, `in[Protobuf]`
+
+@ 0 1 0 08c5daee91e08a3910adbbae48e48521
++       então `encode` devolve-o sem cópia.
+
+@ 0 3 0 1d545b2fbc0a50920ff7f0c18db61a7a
++       Cada given de descodificação recebe uma `Tactic[Protobuf.Error]`; os derivados capturam a
++       tática no âmbito no ponto da derivação, e é por isso que um `summon` que nomeia tal
++       instância precisa permitir a sua captura (`summon[(T is Decodable in Protobuf)^]`), enquanto
+
+@ 0 1 0 1647adb75b416ef1065731a4516a9c82
++       Um `Repeated` fornece o seu último valor (ou `Absent` se não contiver nenhum); um `Wire` ou
+
+@ 0 3 0 1349711833c8568410a32225b327eb89
++   entry #occurrences   todos os valores de transmissão registados para o campo, para descodificar campos `repeated`
++       Um `Repeated` fornece a sua lista, um `Wire` isolado uma lista de um elemento, e `Absent`
++       `Nil`. Os descodificadores de coleções não compactadas iteram sobre isso; uma sequência
+
+@ 0 1 0 04bb14c807dd1fbf034b49372c8107bb
++       escalares inline quando um campo repetido de elementos `Packable` é descodificado, já que um
+
+@ 0 1 0 0f296e46bf4f8be7054473b3499f2680
++   entry #as   descodifica o valor de transmissão como um tipo, por meio do seu `Decodable in Protobuf`
+
+@ 0 1 0 098de9e9a2d6f19404b95f5cd96a8574
++       descodificador derivado passa um campo que ocorre uma vez como o próprio `Wire`, um que
+
+@ 0 1 0 06787f2e673f67e10bba508d076f7b2a
++   entry .emit   os bytes de uma mensagem como um iterador de blocos, produzidos numa fibra
+
+@ 0 3 0 113d7be2d8b06fb817905ef55ff0e928
++       `Probate`. O Protocol Buffers prefixa com o comprimento cada mensagem aninhada, então os
++       bytes precisam de estar completos antes que qualquer um possa ser enviado — isto divide-os em
++       chunks, não transmite a sua produção em streaming. Para um valor com um `Printable`,
+
+@ 0 1 0 0b47caba9aa987260928974691be9edb
++       Lê a origem inteira para a memória e encapsula-a como `Wire(Len, bytes)`; um valor
+
+@ 0 1 0 007cc7337c266c5f1159aac3549fecfa
++       direta por meio de um `Parsable` retém apenas o campo a ser lido.
+
+@ 0 1 0 0c5caa71ac10921d012b1cbe79b38073
++       Um campo declarado como `Protobuf` mantém o seu valor de transmissão bruto, e é assim que
+
+@ 0 1 0 010b74ae7ce03c30141c6a23f5495db5
++       resto descodifica.
+
+@ 0 2 0 08a13d7378807805164719f49e9d0337
++       `Abstractable across HttpStreams to HttpStreams.Content`: o tipo de média e os bytes
++       codificados, a partir dos quais o telekinesis deriva corpos de pedido e de resposta.
+
+@ 0 1 0 10a84ba4c0f86baf1602ec42d455398c
++       pedido analisado.
+
+@ 0 1 0 1a8b4c4819e1cef9065a4b10dce126a9
++       define, ou uma mensagem que não pode ser analisada, deixa-a como estava. O valor atribuído
+
+@ 0 1 0 00afa5c810d8d7fa042b9a5f8774941f
++   entry .textEncodable   `Text` como os seus bytes UTF-8, delimitados por comprimento
+
+@ 0 1 0 09d83685e472f61e14995a8f80a633f2
++       descodificador escalar lê um campo ausente como o valor zero do proto3.
+
+@ 0 1 0 10b9a011c6cebeaf1b93ef1d1c0df824
++   entry .textDecodable   um payload delimitado por comprimento como `Text`, descodificado como UTF-8
+
+@ 0 1 0 03282d8f820b7e1313038f7322343591
++       igual a zero escreve a sua tag e o seu valor. Aplica-se a qualquer tipo `Mandatable` para o seu
+
+@ 0 1 0 08a4b3a3c82080230a67222d611af3ba
++   entry .optionalDecodable   um campo ausente é lido como `Unset`; um presente, pelo descodificador interno
+
+@ 0 2 0 0777481598269bff0dfc7a912397ffe2
++       cada uma o seu próprio par compactado, que delega a `packedEncodable` no tipo subjacente.
++   entry .packedListDecodable   o descodificador compactado para o `List` do prelúdio
+
+@ 0 1 0 12ba96c20c7cf2e303ca2f647742d50b
++   entry .packedSetDecodable   o descodificador compactado para o `Set` do prelúdio
+
+@ 0 1 0 00b0fae0f5ae6b7f1ec5641392ef0594
++   entry .packedSeriesDecodable   o descodificador compactado para o `Sequence` do prelúdio
+
+@ 0 2 0 1bd44aaa5b1f3de619ca1c568bc92649
++       numérico repetido: um parser gerado preenche-o por meio de um builder sem boxing e um
++       printer gerado percorre-o por índice, então nenhum elemento sofre boxing em nenhum dos
+
+@ 0 2 0 079044b793f5f8611b97faf27b8e9bf8
++       Cada ocorrência é examinada em busca dos seus campos 1 e 2; uma entrada à qual falte algum
++       deles descodifica-o como `Absent` — o zero de um escalar, ou a mensagem vazia. Precisa de
+
+@ 0 3 0 009f32b2840123b815835cff86576550
++       Tem precedência sobre `Protobuf1#aggregableParsed` e aplica-se exatamente onde ele se
++       aplicaria — um tipo com um `Parsable` no âmbito — de modo que o `Decodable` derivado
++       descodifica mesmo onde há um parser direto no âmbito. Nos demais casos, o caminho derivado
+
+@ 0 1 0 198553248f7a4d6a1b4475484b1025f7
++   entry .encodableDerived   sob `import codecs.derived`, `in[Protobuf]` deriva mesmo com um `Printable` no âmbito
+
+@ 0 1 0 1f2fdd7c054d6f7810356514e54640c7
++   entry .Direct   `derives Protobuf.Direct`: o parser e o printer de uma mensagem gerados uma única vez, no seu objeto companheiro
+
+@ 0 1 0 17897806405959f01659c8223cc9c0e5
++         `Protobuf.Parsable` nem `Protobuf.Printable` podem aparecer numa cláusula `derives`.
+
+@ 0 1 0 19d1ea136d1669af1b3fc5088f819550
++         `Inlinable.printable` e armazena-os no objeto companheiro, onde
+
+@ 0 2 0 0cd95460c44addfd0fbff015af6e8d8d
++         As instâncias atendem a cada leitura e escrita do tipo sem import, e sob
++         `import codecs.direct` um tipo que deriva `Protobuf.Direct` usa-as em vez de gerar de novo
+
+@ 0 1 0 0540d393063d08850276f5c7f5ad219a
++     entry .derived   gera o `Parsable` e o `Printable` do tipo e encapsula-os
+
+@ 0 3 0 0a50d60bd46dbbe20d008e5eeab0e015
++         precisa consumir até ao fim da janela. Ele estende o `Parsable` do distillate com
++         `Transport = Protobuf` e `Reader = ProtobufReader`, então o seu único método é
++         `#parse(reader: ProtobufReader^): Self`. O leitor carrega a sua própria
+
+@ 0 1 0 0548f0d4df334aac0f818b4555fbebb2
++         Um `Parsable` é a adesão: com um no âmbito, `read[T in Protobuf]` é resolvido para
+
+@ 0 2 0 1080fbd87c4c498806c9ad306bd15495
++         ou `derives Protobuf.Direct` na mensagem, ou `import codecs.direct` para cada mensagem e
++         oneof no âmbito (`Parsable2#generated`). Uma instância escrita à mão é
+
+@ 0 1 0 15d6de9da7b005a41957a4385b765232
++         `Decodable in Protobuf` — a válvula de escape de uma linha quando um descodificador
+
+@ 0 2 0 1ce8235d7b7b3400002da34264fbb7cc
++         mensagem em busca do menor número de variante presente (a sua última ocorrência), preenche
++         um escalar ausente com o seu zero e um campo ausente com um valor predefinido declarado, salta
+
+@ 0 2 0 1298899f4a3e7acb10a36cfcf9c5cd7c
++         um tipo do utilizador — é reunido como valores de transmissão e descodificado uma vez por
++         meio do seu `Decodable in Protobuf`: a *costura*, que produz o mesmo valor mais
+
+@ 0 2 0 0dbef0c4a29ee303198fe218404e278f
++         parser puxa cada chunk quando precisa dele e retém no máximo o campo a ser lido — exceto
++         ao atravessar um `oneof`, cuja mensagem é mantida em buffer enquanto a sua variante é
+
+@ 0 1 0 1b389da82632e6f011cc3740080e1ffe
++     entry .fromDecodable   um `Parsable` que materializa a janela como uma mensagem e descodifica-a
+
+@ 0 1 0 029bb0f3f3755422049a9e3f34d3d181
++         `Wire(Len, bytes)` e o `Decodable` descodifica-a. É por aqui que um tipo com apenas um
+
+@ 0 2 0 0f7e11751c45ec9b1860664e1e4249fe
++         é a forma de fazer um descodificador personalizado vencer um parser gerado.
++     entry .declared   o parser que um tipo gerou no seu objeto companheiro com `derives Protobuf.Direct`
+
+@ 0 1 0 16fb089a2c06f86e01a57da061383cf3
++     entry .parseField   chama um `Parsable` nominal numa posição de campo de um parser gerado
+
+@ 0 2 0 082a267995d2277009e97fe60e926e6b
++         `AnyRef` neutros — o código gerado tem as capturas apagadas — e reafirma-os aqui, o
++         ponto auditado. O código gerado chama-o; o código escrito à mão não tem motivo para isso.
+
+@ 0 1 0 1172f3f6a125826c10b9996da4cdd9d3
++     entry #generated   sob `import codecs.direct`, um parser gerado para cada mensagem e oneof
+
+@ 0 4 0 025f48c57e1490b21c1306418b06eea8
++         `#measure` percorre o valor uma vez, registando cada tamanho delimitado por comprimento
++         que encontra numa tabela `ProtobufSizes` e devolvendo o comprimento codificado do
++         valor; `#write` percorre-o de novo, escrevendo por meio de um `ProtobufPrinter` e lendo
++         os tamanhos de volta na mesma ordem. Nenhum campo é codificado num `Protobuf`
+
+@ 0 1 0 066e130fb3a1fb920959b7d097f53117
++         Com um `Printable` no âmbito, `value.in[Protobuf]` é resolvido para
+
+@ 0 1 0 03b6e220670da23d051507be22fa6adc
++         preencheu, então `encode` devolve o array sem cópia; `in[Data over Protobuf]` fornece
+
+@ 0 1 0 1d7b1193c348527008e25d6d2b804e3a
++         Os bytes são exatamente os que o `Encodable` derivado escreve — cada tipo de escalar,
+
+@ 0 1 0 0e455f876228658403e7d8237a65cb9e
++         impressa diretamente de um lado de uma ligação e descodificada pela árvore do outro. A
+
+@ 0 1 0 09702fabe9d7587415bfdc7fc4817bbf
++         codificado uma vez na passada de medição por meio do seu `Encodable in Protobuf`,
+
+@ 0 1 0 1443d67ece2b7278041132528814db5c
++     entry #measure   o comprimento codificado do valor, registando os tamanhos aninhados na tabela
+
+@ 0 1 0 0ea2877da2a09d891f64c2402494577d
++     entry .print   os bytes de transmissão de um valor por meio do seu `Printable`: medidos e então escritos uma vez
+
+@ 0 3 0 05588863b336cd030bbeda46de52a9f5
++         thread (uma por thread, reutilizada, de modo que uma impressão aloca apenas a sua saída),
++         rebobina-a e escreve num array `ProtobufPrinter.exact` do tamanho medido, que é
++         devolvido sem cópia.
+
+@ 0 1 0 0e2e21489f72495e15702e0c730207dd
++         `ProtobufPrinter.blocks` dimensionado pelo `Buffering` no âmbito, entregando cada bloco a
+
+@ 0 1 0 0b5f405a84c482481c740657b078b178
++         `emit(value)` é a forma de puxar: os blocos como um `Iterator[Data]^`, escritos numa
+
+@ 0 1 0 1649026d401117150474524cfff19f27
++         `Buffering`; o `Printable` precisa de ser puro nesse caso, como um gerado é.
+
+@ 0 4 0 0c110f32eef86d5c181b393d80acb2c3
++     entry .fromEncodable   um `Printable` que codifica o valor uma vez e escreve o seu payload
++         A ponte com o mundo da árvore: a passada de medição codifica o valor por meio do seu
++         `Encodable in Protobuf`, guarda o valor de transmissão na tabela e devolve o comprimento
++         do payload; a passada de escrita recupera-o e escreve os bytes brutos. É assim que um
+
+@ 0 1 0 1629d6fe9dfc0e280c525bb7f93e6ca0
++     entry .declared   o printer que um tipo gerou no seu objeto companheiro com `derives Protobuf.Direct`
+
+@ 0 1 0 001ea0f749308cf41505a380d1de9e70
++     entry #generated   sob `import codecs.direct`, um printer gerado para cada mensagem e oneof
+
+@ 0 2 0 10ccffe37c52388b0e6fdfa50c689d9f
++         uma mensagem delimitada por comprimento dos seus campos na ordem de declaração, cada um
++         numerado pela sua anotação `field` ou, sem anotação, pela sua posição a partir de 1; um
+
+@ 0 2 0 14e1d244f5e9ee7515e63eba103295c3
++     entry .conjunction   o codificador de produtos: campos numerados numa única mensagem delimitada por comprimento
++     entry .disjunction   o codificador de somas: a mensagem da variante sob o seu número de variante a partir de 1
+
+@ 0 2 0 127a4bc840525f320bedfc6f0318b35a
++         examinado uma vez para uma tabela indexada por número; o descodificador de cada campo
++         recebe o valor de transmissão do seu número — o próprio `Wire` quando ocorre uma vez,
+
+@ 0 2 0 158c01ded6b5f75a0342c4dd3e97d188
++         um valor predefinido declarado é usado primeiro. Uma soma é descodificada pelo menor número de
++         variante presente na mensagem (a sua última ocorrência); uma mensagem sem campo de variante
+
+@ 0 3 0 12c47e6b1c62887d1ad6a7da18a03f0b
++         âmbito no ponto da derivação.
++     entry .conjunction   o descodificador de produtos: cada campo a partir do seu número, valores predefinidos para os ausentes
++     entry .disjunction   o descodificador de somas: a variante de menor número presente, ou `MissingField`
+
+@ 0 4 0 002e6180de3350e314b728a46dd4fea1
++         `Tactic[Protobuf.Error]` por cada caminho de descodificação — os descodificadores
++         derivados, os descodificadores escalares, as leituras do `ProtobufParser` e um parser
++         gerado — e um `.Reason` diz o que estava errado e onde. O offset num motivo no nível de
++         bytes é a posição dentro do payload da mensagem ou submensagem a ser analisada: no
+
+@ 0 1 0 0d3ce4f302f0e7030c0bc467cbab1d9a
++         descodificado a partir da sua própria fatia.
+
+@ 0 1 0 129e846cb09c50da0059e10d6648472b
++           Cada caso é renderizado como a sua mensagem:
+
+@ 0 1 0 0700588a66a69816018f5334a84956df
++           row  `Truncated(offset)`  _the protobuf data ended unexpectedly at offset `offset`_  um prefixo de comprimento, valor fixo ou varint ultrapassou o fim da sua janela
+
+@ 0 1 0 13814c6aefcc510902b92b296114afa2
++           row  `MissingField(number)`  _the required field number `number` was missing_  um `oneof` sem variante presente; uma falha no nível da descodificação, sem offset
+
+@ 0 2 0 104a362315d5c8db0a3bdc35b94680c8
++       Um trait que o objeto `Protobuf` estende, de modo que cada um dos seus givens é membro de
++       `Protobuf` e é resolvido a partir do âmbito implícito. É a mais baixa de três camadas —
+
+@ 0 1 0 1645dc2788157e050f58b422a12db80e
++       compactadas e os seletores de modo) — para que as suas instâncias genéricas sejam escolhidas
+
+@ 0 3 0 1ce358d18e3c70120e6e022572a4950f
++   entry #listDecodable   qualquer `Iterable` a partir das suas ocorrências, por meio de uma `Factory`
++       Descodifica cada ocorrência com o descodificador do elemento. Um campo compactado ainda faz
++       a ida e volta aqui quando não há `Packable` no âmbito, já que o descodificador do elemento
+
+@ 0 1 0 12f0c140f859f13e04216f06ec3e9490
++   entry #aliasListDecodable   o descodificador não compactado para o `List` do prelúdio
+
+@ 0 1 0 09c2f7e33a3c6ee21221fec105dfd06d
++   entry #aliasSetDecodable   o descodificador não compactado para o `Set` do prelúdio
+
+@ 0 1 0 0016cf71db4c465f197318e297c9d21f
++   entry #aliasSeriesDecodable   o descodificador não compactado para o `Sequence` do prelúdio
+
+@ 0 1 0 0c63a6c553be6e7f1a038d01d41434fd
++       disso, por meio de `Protobuf.longArrayEncodable` e os seus irmãos.
+
+@ 0 2 0 017a6885c884da55009c8ee97652a4c2
++       que captura a sua `Tactic[Protobuf.Error]`. Um único bloco em memória é descodificado no
++       lugar, uma cadeia de vários é reunida num bloco primeiro, e um stream é reunido à medida
+
+@ 0 1 0 1508c68218b6840c1a144f42d5823555
++       `Parsable` no âmbito.
+
+@ 0 1 0 128f19ad7519b0951e7c58a0ab8a3db2
++       `Printable` no âmbito e codifica pela árvore caso contrário.
+
+@ 0 1 0 128e0c79144483f31607af3560d61cfc
++ entry .Protobuf1   a camada de codecs intermediária: o caminho direto, tomado sempre que há um `Parsable` ou `Printable` no âmbito
+
+@ 0 2 0 1622e09abc99f48a1bb3551c50e96450
++       Um trait entre `Protobuf2` e o objeto `Protobuf`. Os seus givens aplicam-se apenas a um tipo
++       com um `Protobuf.Parsable` ou `Protobuf.Printable` no âmbito e, nesse caso, têm
+
+@ 0 1 0 109616751670a43209edda8298b40bef
++       uma leitura ou escrita apenas onde ele existe. `import codecs.derived` sobrepõe-nos a
+
+@ 0 3 0 10bb1c5c08a5b7180a3952f314ffc753
++       O `Encodable in Protobuf` para qualquer tipo com um `Protobuf.Printable` no âmbito, que o
++       captura. A mensagem é `Wire(Len, Printable.print(value))`, então `encode` devolve o array
++       sem cópia. Um `Printable` de âmbito léxico — um given local, ou um importado pelo nome —
+
+@ 0 1 0 10a8a4334730377e09567d1177da8c10
++       `Protobuf.Parsable`, que captura o parsable e a sua `Tactic[Protobuf.Error]`. Uma cadeia de
+
+@ 0 1 0 03efb1da0221b8a911a4f5f89eb8fe84
++       mantida em buffer enquanto a sua variante é escolhida. Os offsets de erro são absolutos na
+
+@ 0 1 0 11af11fe74c4028505519b6e35fc8251
++       em mãos, e analisa-o sem encapsulá-lo num stream de um elemento.
+
+@ 0 1 0 101dbfa5339d1eac0866980adfc2cace
++       abaixo de `Protobuf.aggregableStrict`, que toma primeiro cada tipo com um parser.
+
+@ 0 1 0 18107e7ec7ef1d680559cc36326a3725
++       Os três bits inferiores da tag de um campo dizem como o seu valor está disposto: `Varint`
+
+@ 0 1 0 0143d4b2ae1a37480fc1874f84b18575
++   entry #id   o código de 3 bits compactado numa tag de campo: 0, 1, 2 ou 5
+
+@ 0 1 0 16bb3c416e2156c80756e3faa77b37b6
++ entry .Packable   marca um escalar cujos campos repetidos se compactam numa única sequência delimitada por comprimento
+
+@ 0 3 0 10bc4317012697460e8c93bcb0b4cd77
++       concatenados num único campo `Len`, em vez de escritos com uma tag por elemento.
++       `Packable` é a evidência de que um tipo de elemento se compacta, e regista o `#wireType`
++       que os seus valores usam para que um leitor possa dividir uma sequência compactada de volta
+
+@ 0 1 0 171cfcd193946a4b18515c3f45be1dec
++       As instâncias são givens do objeto companheiro, então um campo `List[Int]` compacta-se
+
+@ 0 11 0 03bb2b1e22adcb4000d312477d900b82
++   entry .int   `Int` compacta-se como varints
++   entry .long   `Long` compacta-se como varints
++   entry .boolean   `Boolean` compacta-se como varints
++   entry .u32   `U32` compacta-se como varints
++   entry .u64   `U64` compacta-se como varints
++   entry .s32   `S32` compacta-se como varints zig-zag
++   entry .s64   `S64` compacta-se como varints zig-zag
++   entry .float   `Float` compacta-se como valores fixos de 32 bits
++   entry .double   `Double` compacta-se como valores fixos de 64 bits
++   entry .b32   `B32` compacta-se como valores fixos de 32 bits
++   entry .b64   `B64` compacta-se como valores fixos de 64 bits
+
+@ 0 1 0 0c268b49d979066615e4ec116ecb26fc
++       `StaticAnnotation` com um `#number`. Um campo sem ela numera-se pela sua posição de
+
+@ 0 3 0 00e9f5a8b0ed71e91ef6ba3334b1c429
++   entry .encodableToProtobuf   uma `Conversion` com âmbito de qualquer valor `Encodable in Protobuf` para o seu `Protobuf`
++       Traz a conversão implícita `value => value.in[Protobuf]` para o âmbito léxico, de modo
++       que um valor codificável pode ser fornecido diretamente numa atribuição por lente —
+
+@ 0 1 0 04f5288e36f42343191bfc47eae46671
++       está no âmbito por omissão; importar esta é a escolha explícita.
+
+@ 0 2 0 1769874bbe6a3b7604f2f76c683dff86
++       de macro. `#parse` recebe uma `Expr` do leitor, com a sua janela ajustada ao payload do
++       valor, e devolve uma `Expr` do valor descodificado; `#measure` e `#write` devolvem, da
+
+@ 0 1 0 0d500a23c445610a1839d19fd1021c92
++       no parser ou printer que está a construir, de modo que mensagens aninhadas, coleta de
+
+@ 0 1 0 153b991ae2d0c2e102df0e6d288f4904
++       expandidos inline num único método plano, sem despacho em tempo de execução, sem mapas
+
+@ 0 1 0 1672a2af1fabf72408371c336668f1e2
++       Os utilizadores encontram-no por meio de dois pontos de entrada:
+
+@ 0 1 0 11b7bb7cc30a20760465521314656f40
++       selada, composta a partir das instâncias de `Inlinable` dos tipos dos seus campos: as
+
+@ 0 3 0 086e70a6374357d3100b12213412257b
++       dimensionado, uma coleção `Optional`, um tipo do utilizador — toma a *costura*: as suas
++       ocorrências são reunidas como valores de transmissão e descodificadas por meio do seu
++       `Decodable in Protobuf` (codificadas por meio do seu `Encodable`), de modo que toda
+
+@ 0 1 0 0276ecb027c206c4158e25674842ee5a
++       valor comum de tempo de execução, e o gerador só pode chamar o seu `parse` avaliando-a
+
+@ 0 3 0 0d8701cbd56fb6fe14ba3bedc56a5139
++       instância e o seu tipo devem ser compilados numa execução *anterior* à da expansão (uma
++       instância da mesma execução, ainda sem classfile confiável, degrada-se para a costura), e,
++       sem `locomotion.staged` no classpath das macros, cada instância escrita à mão degrada-se
+
+@ 0 1 0 026e825abb7fdf3a035a782f236bd852
++       encontrada no seu objeto companheiro pela convocação em estágios.
+
+@ 0 1 0 13ecee356e5a658f0db557aed15a3299
++       modo que uma ocorrência recursiva do seu próprio tipo — `Tree` com
+
+@ 0 1 0 1c6701a8876de63a0746e64b3ab8dc33
++       Reflete o produto quando o seu `parse`, `measure` ou `write` é chamado — sem macro própria,
+
+@ 0 2 0 1fc55b55437f152500bc3dbb1c84a1e6
++       despachados ou passados pela costura conforme os seus tipos.
++   entry .ForProtobuf   o portador `derives Inlinable.ForProtobuf`: a instância estrutural de uma mensagem no seu objeto companheiro
+
+@ 0 1 0 08d2b74aaba241691119d9baed6a21fe
++         Uma classe de tipos tipada por `Self` não pode aparecer numa cláusula `derives`, então
+
+@ 0 1 0 0d317741e26f38900ae4b2f6cb29bb25
++         resolução desembrulha-a para que a instância mantenha a identidade do seu gerador.
+
+@ 0 1 0 0045bfcfc614438107b310b1e8a3b036
++         A condição das instâncias geradas por `import codecs.direct`. O seu given transparente
+
+@ 0 1 0 0c1dc5531453d5fc1a5ed62567f4f75f
++         modo que a busca por uma instância gerada falha e o caminho derivado é resolvido no seu
+
+@ 0 1 0 17916d8d8f666a961d60213e93dcb413
++       interpretam o payload registado de um campo, para instâncias escritas à mão que se
+
+@ 0 1 0 01ba45b4af5549790ae1b805dfee6844
++       (`stashText`), registando o seu offset e o seu comprimento, e a passada de escrita copia-a
+
+@ 0 1 0 08549c22be2f88f31f439a7ec393a43d
++   entry .data   `Data` lê a janela como bytes e imprime-os brutos
+
+@ 0 1 0 1e1a8328c1b1f766155fab68a6a89277
++       ele, e o seu `parse` é um erro de compilação se alcançado diretamente.
+
+@ 0 5 0 03663763a3a6f5cd1dc06e2436b44b6e
++   entry #prints   se a instância gera um printer; `false` por omissão
++       Uma instância que não imprime — o predefinido, para que uma instância só de parsing continue
++       honesta — põe o seu campo na costura de `Encodable in Protobuf` num printer gerado.
++   entry #measure   gera a passada de medição: regista os tamanhos aninhados e devolve o comprimento codificado
++       O predefinido é um erro de compilação, _the Inlinable for `T` generates no printer_; uma
+
+@ 0 3 0 0adbfc4531a61639036b613db818a026
++   entry #absent   gera o que um campo deste tipo produz quando o seu número está ausente
++       O proto3 não tem campos obrigatórios: as instâncias de folha produzem o seu zero, uma
++       instância de mensagem um registo com todos os campos ausentes, e o predefinido aborta com
+
+@ 0 1 0 03fdc7303be8908e14344ba14da3a637
++       medida que chega e o buffer guarda apenas o campo que está a ser lido. É uma capability
+
+@ 0 1 0 044045fd08a1fd651fe2ae847494ebee
++       As leituras são limitadas por uma *janela*: a extensão do valor a ser analisado, como um
+
+@ 0 2 0 0fa51f23af7fdf8e09cc4e2418052390
++       de um campo pelo código de transmissão da sua tag, e `#directLeaveField` restaura a
++       janela que a envolve, saltando o que restar do campo; cada leitura de escalar verifica a
+
+@ 0 2 0 0c0b2318157b757f10881ade159936af
++       Os parsers gerados, inseridos nos módulos do utilizador, vinculam o parser uma vez por
++       registo e leem por meio desta *borda direta* — os métodos `direct…`, cada um recebendo
+
+@ 0 1 0 1b03825e2fe5cd8b19cc7c496ae19089
++       Notas de desempenho com que um utilizador pode contar: um varint de um byte (uma tag, um
+
+@ 0 1 0 1d1d5fe6a28c94db0b5bc98833c3478f
++       inteiro, é descodificado por meio de uma cópia Latin-1 em vez do construtor UTF-8, com um
+
+@ 0 1 0 0e537ff8b6149c0f1e25eb9a43167dae
++       os seus prefixos de comprimento `int32`.
+
+@ 0 1 0 0e2e35e7d4fe16c917d4935157f8bc91
++       Sobre um `Data`, o array é o buffer, emprestado e nunca escrito, e a janela é o seu
+
+@ 0 1 0 07687ba5be2da7900c8574e4c95866e8
++       medida que o parser precisa delas. A sobrecarga para stream recebe o seu argumento como
+
+@ 0 1 0 11e2fb31cdcf94f71ab5d44b17fb48ba
++       cast fique no módulo do utilizador. O código escrito à mão não tem portador a reafirmar.
+
+@ 0 2 0 0cab70083b483b731d59f18a6272388c
++       A leitura de escalar sem alocação do caminho da árvore: `Protobuf.intDecodable` e os seus
++       irmãos chamam-na sobre o payload registado de um campo. Um varint de um byte é lido no
+
+@ 0 2 0 1f06bf54d906c2680ce96627cb44b1f7
++       Percorre o payload uma vez e copia o payload de cada campo para o seu próprio
++       `Protobuf.Wire`, preservando repetições e campos desconhecidos. `fieldOptical` usa-o para
+
+@ 0 1 0 08d6d0bcf55d68020db39f7a3c50afa9
++   entry .packed   divide uma sequência compactada num valor de transmissão por elemento, pelo tipo de transmissão do elemento
+
+@ 0 2 0 1544902b9532c8ed18bbdc87c8ad7c2c
++       O teste do laço do registo: `while !parser.directAtLimit` lê tags até à janela ser
++       consumida. Numa janela ilimitada, pede mais ao cursor antes de responder, de modo que o
+
+@ 0 1 0 13ae2f5eada823790486f88fc163bd07
++       entrada que os bytes existem, então as suas leituras relatam o truncamento, no mesmo offset.
+
+@ 0 1 0 15f356af901667ee12b747da416064ad
++   entry #directLeaveField   restaura a janela envolvente, saltando o que restar do campo
+
+@ 0 1 0 0f34ea0ec562ab110654799330373a18
++       árvore também ignoram os bytes excedentes de um payload —, então o restante é saltado, não
+
+@ 0 1 0 0ec466354082b09019eef1762b42b218
++   entry #directSkipField   salta um campo inteiro pelo seu código de transmissão: entra e depois sai
+
+@ 0 2 0 13e47e8773c175ba1892252829f20e04
++       campo e o seu payload é interpretado como o acessor da árvore interpretaria o payload
++       registado — um payload `Len` de um varint é lido como esse varint.
+
+@ 0 1 0 1d1e6fa997be41a61ac262a471f17d69
++       Para o código 2, o prefixo de comprimento, a verificação de limites e a descodificação
+
+@ 0 2 0 0881a55be0779c040cf622f038fc0cae
++       reunida desta forma e o campo é descodificado uma vez por meio do seu
++       `Decodable in Protobuf`, exatamente como o caminho da árvore descodifica `Repeated(values)`.
+
+@ 0 1 0 19ade8b868ba45541afd72d65fb2a412
++       registada de uma variante —, compactando a posição e o limite anteriores no `Long`
+
+@ 0 1 0 0c9043f06de282fa0a820c24b18c1336
++       entra numa janela vazia e executa o parser aninhado sobre ela. Restaurada por
+
+@ 0 1 0 0a960453c93b8d85123646bb6df01eed
++ entry .ProtobufReader   a borda restrita pela qual um `Protobuf.Parsable` lê: uma janela, os seus campos e os seus escalares
+
+@ 0 1 0 1594a1bd5222218f1610a90949a7fca8
++       `ProtobufReader` é o que um `Protobuf.Parsable.parse` recebe: o parser com a sua janela
+
+@ 0 1 0 1d101dd2ad5e47550a78eaf4de4c46fa
++       Uma instância escrita à mão percorre a sua janela com `#more`, `#tag`, `#enterField` e
+
+@ 0 2 0 1f06c9be0837d2621ba5e5531bed81a3
++       registado de um campo, de modo que uma instância composta sobre um valor de transmissão
++       concorda com o descodificador derivado. `#wire` e `#message` são as costuras de volta para
+
+@ 0 3 0 1d6f8072631bfd6c04382e36b2eb7ced
++       utilizador; inline para que o cast fique ali, onde o resultado `^` de um método seria somente
++       leitura num módulo com verificação de capturas mas sem verificação de separação.
++   entry #more   se a janela tem mais conteúdo: o teste do laço do registo
+
+@ 0 2 0 0106c209b0aa0fcd10b1464d8a43722b
++   entry #leaveField   restaura a janela envolvente, saltando o resto do campo
++   entry #skipField   salta o próximo campo inteiro, pelo seu código de transmissão
+
+@ 0 1 0 1088661a60d0ba6b09fba4ec980b8f37
++   entry #wire   o valor de um campo materializado como um `Protobuf`, para descodificação por meio de um `Decodable in Protobuf`
+
+@ 0 1 0 06b8a6da4e90a7e9118674391181ebee
++ entry .ProtobufPrinter   escreve bytes de transmissão num buffer que lhe pertence: de tamanho exato, expansível ou bloco a bloco
+
+@ 0 2 0 199ce4ef5bcf38870a13e7f358509d3b
++       valores fixos em little-endian, um campo como a sua tag seguida do seu valor (com prefixo de
++       comprimento para `Len`). Ele detém o seu buffer num de três modos, escolhido pelo
+
+@ 0 1 0 095c9d4a871cbbdf13f1228b1b2b0cc7
++       `ArrayIndexOutOfBoundsException`, de modo que uma medição que discorde da sua escrita
+
+@ 0 1 0 01f4e1910e0aa55e081f719fb421991e
++   entry .tagSize   o comprimento da tag de um campo: um byte até ao campo 15, um varint a partir daí
+
+@ 0 1 0 0bcdbd9c38b9c6cd168a222c38033a30
++       `Absent` é 0, `Repeated` a soma dos seus valores, e um `Wire` a sua tag mais — para `Len` —
+
+@ 0 1 0 0599e990b5910c741c2a4a8865255222
++       Um printer de tamanho exato cujo tamanho foi atingido devolve o seu array sem cópia; caso
+
+@ 0 1 0 178a2bdd52ca72b60bec3a2709c3d45f
++   entry #chunk   escreve um payload delimitado por comprimento: o seu comprimento como um varint, depois os seus bytes
+
+@ 0 2 0 0b0a3bc99c77901c1dc7d139f5b25e8d
++       O seu comprimento, que um printer mede primeiro, é `ProtobufPrinter.utf8Length`.
++   entry #stashedText   escreve uma string guardada pela passada de medição: o seu prefixo de comprimento, depois os seus bytes da tabela
+
+@ 0 1 0 119c3c8996eb375f0d98440849272ff3
++       escreve a sua tag e os seus bytes. Exatamente `ProtobufPrinter.fieldSize` bytes.
+
+@ 0 4 0 1de18588cad318c4148924de3507229e
++       Cada valor delimitado por comprimento — uma mensagem aninhada, uma string, uma sequência
++       compactada — precisa do seu tamanho como prefixo antes dos seus bytes, então um
++       `Protobuf.Printable` mede um valor numa passada, registando aqui cada um desses tamanhos
++       na ordem em que é visitado, e escreve-o numa segunda, lendo os tamanhos de volta na
+
+@ 0 1 0 10efc5a40f6438af061dd758c191a1c1
++       de os seus filhos serem medidos (`#reserve`) e preenchido depois (`#set`), de modo que a
+
+@ 0 4 0 01993162d17b33ab1e3ee19e4ee0546d
++       reutilizada por cada impressão nessa thread para que uma impressão não aloque nada além
++       da sua saída, e toma uma nova se a da thread estiver ocupada — o `Encodable` de uma
++       costura imprimindo uma mensagem aninhada por meio do seu próprio `Printable`. As
++       instâncias de `Printable` escritas à mão recebem-na como parâmetro e só precisam
+
+@ 0 1 0 13efded5d3db7110153e534d09e64426
++   entry #reserve   um slot para um tamanho conhecido só depois de os seus filhos serem medidos; devolve o seu índice
+
+@ 0 1 0 1b1c96135d8f1bf11baf790c6445ed58
++   entry #record   regista um tamanho no próximo slot: `set(reserve(), size)`
+
+@ 0 2 0 175827f5772e4cf617bf32da93321344
++   entry #next   o próximo tamanho registado, na ordem em que foi registado
++   entry #stashText   codifica uma string na área temporária, registando o seu offset e o seu comprimento; devolve o comprimento codificado
+
+@ 0 1 0 059ed6c0605be57c1089f79776027b85
++       a metade de escrita, que lê os dois valores registados de volta por meio de `#next`.
+
+@ 0 2 0 013983d45045326f0d28358ed54ce365
++       costura de tempo de execução por meio do seu `Decodable`/`Encodable in Protobuf`. Cada
++       convocação relata a sua duração como uma mensagem informativa do compilador,
+
+@ 0 1 0 09b6a80893ebfa1c0aefbd995b77a2d0
++ entry .postables   o given que envia uma mensagem `Protobuf` como corpo de um pedido HTTP
+
+@ 0 1 0 0f05c45e17a72a3715284da510dc7efa
++   entry .protobufPostable   `Protobuf is Postable`: os bytes de transmissão com o tipo de média `application/protobuf`
+
+@ 0 1 0 1286188ed3210f5d198c0f68924696ae
++       nomeado. Com ele no âmbito, um valor `Protobuf` pode ser o corpo de um `post` ou `put` do
+
+@ 0 1 0 1bcc34d01a517933193e1b5685a24c4d
++ entry .construables   o given que lê o corpo de um pedido `application/protobuf` como um `Protobuf`
+
+@ 0 1 0 13f0aa53fca82b930208f050a87fcc70
++       Uma vez construída, a mensagem é descodificada com `as[T]`, ou o corpo do pedido é lido

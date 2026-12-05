@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 1 0 0137ebe481326db8056c94ba3e171a81
++ umas das outras, mesmo quando precisam de interoperar. Pequenas abstrações partilhadas — classes
+
+@ 0 1 0 0929a181862973dc0398697c45dbde9a
++ integração sem emendas que os utilizadores experimentam vem dessas interfaces comuns, e não de uma
+
+@ 0 3 0 13a72c78d2a1d4ff01106f64737cf711
++ Uma biblioteca de tempo e uma biblioteca HTTP precisam ambas falar de instantes: uma produ-los,
++ a outra coloca-os em cabeçalhos `Date`. Há três formas convencionais de organizar isso, e as
++ três são más.
+
+@ 0 1 0 03a223759233be76111da0a12a559d1d
++ A biblioteca HTTP pode depender da biblioteca de tempo — impondo-a a todo o utilizador que só queria
+
+@ 0 1 0 0c22805759d59ffc0423734eded981c1
++ uma pode definir o seu próprio tipo de instante, deixando os utilizadores converterem em cada
+
+@ 0 1 0 16ecce68ca41ec07012aca3860ee5bb8
++ bibliotecas precisam de concordar, e não define nada além do acordo.
+
+@ 0 1 0 07244dc20a9b8af31760e223c18a0cdc
++ onde quer que se espere um instante, bastando fornecer uma instância. Nada precisa de ser envolvido,
+
+@ 0 2 0 0a484b1d8f8ff0f50184fef909b839f8
++ **Evolução independente.** A biblioteca de tempo pode mudar a sua representação interna sem que a
++ biblioteca HTTP seja recompilada, porque o que elas partilham é o marcador e a forma da
+
+@ 0 1 0 188a690130a8e8bc1dada49182ce65cc
++ operações de que uma capability precisa são reunidas numa única trait, e as implementações
+
+@ 0 1 0 172b8302a96d3266160018a7add93cd0
++ [sistema de ficheiros](../en/modules/filesystem.md) é definido em termos delas. A implementação
+
+@ 0 1 0 037f741bf15fcae71fea9bdc137d3691
++ intercambiáveis, e a API voltada ao utilizador não menciona plataforma nenhuma. A mesma forma dá
+
+@ 0 2 0 10793a4ce5ee308909146e791a12c23f
++ [compressão](../en/modules/compression.md) os seus motores DEFLATE por plataforma, e às
++ [imagens](../en/modules/images.md) os seus codecs.
+
+@ 0 1 0 1bc1427fdff50ec4086dc98495041c36
++ É isso que faz o mesmo código executar na JVM, num navegador, num binário nativo e dentro de um
+
+@ 0 2 0 0a7ef0677384cec817ff39f7cf49cf29
++ é pago uma vez no aprendizagem, e não uma vez por fronteira. Mas é um custo real, e é a razão de o
++ conjunto de marcadores ser mantido pequeno: cada um é uma peça de vocabulário que cada leitor
+
+@ 0 1 0 1f512bfe4d8365cf1ca79c1c4a30f1f4
++ mínimas, e [composabilidade](composability.md) para o que as interfaces partilhadas tornam

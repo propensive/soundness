@@ -1,0 +1,79 @@
+jiku 2 language
+
+@ 0 2 0 07ccdbe24a95e54112d63ef475a3d64d
++     _Frontier_ substitui a mensagem lacónica do compilador, _no given instance of type `T` was
++     found_, por uma explicação da busca: quais candidatos foram tentados, quais dos seus próprios
+
+@ 0 1 0 0356843adffca6c416932dec9d173de1
++     classpath — não importados, ou num pacote de escolhas — forneceriam o valor ausente, com a
+
+@ 0 1 0 01f9441819c0ab56093d2925f60ac087
++     `[any] => any`, que é candidato em cada busca. Quando é tentado, ele mesmo executa a busca de
+
+@ 0 1 0 07f92f870759c5161bf7bcbd480a0c8a
++     escolher a instância com a sua inferência de tipos intacta, ou constrói uma árvore
+
+@ 0 1 0 1d4c5191c286a00f0a41fdc7470b4691
++     predefinidos e `NotGiven` comportam-se como sem ele; mas o compilador guarda os seus erros como um
+
+@ 0 1 0 0e1475bd61370ba01330a96ee2642534
++     O catch-all é trazido para o âmbito de uma de duas maneiras:
+
+@ 0 1 0 051739fdcd48b26117b83c63e5cadd2a
++     Numa cadeia de cláusulas `using`, a explicação mostrada é a do valor ausente mais profundo
+
+@ 0 1 0 01025e2dbaeb78351ad47612176a1d56
++     buscas implícitas numa explicação, é relatada como ausente em vez de ser seguida, e a
+
+@ 0 1 0 195f499db54f188e1715620750509a25
++     aceda a ele como `frontier.Diagnostic`.
+
+@ 0 1 0 142322b2edd7fc3e15f40de993ec95c7
++       `@scala.annotation.internal.diagnostic`, de modo que é candidato em cada busca implícita.
+
+@ 0 1 0 19a8c3524899b4490ef4d2ba9b82bbfc
++       falha, para que o próprio compilador selecione a instância com as suas variáveis de tipo
+
+@ 0 1 0 13c59c0b1a980cc515c5006fab10c815
++       do compilador o transforme numa falha e as próprias instâncias de `NotGiven` decidam, e
+
+@ 0 1 0 04e8ddcff50d83b71169200b763785a3
++       polimórfico nomeia os vínculos dos seus parâmetros de tipo (`textual = Char`), e um requisito
+
+@ 0 1 0 0d91fa63d9c2dca20b2c51e58d4eaf82
++ entry .Diagnostic   uma árvore pré-renderizada que descreve uma busca implícita que falhou, e o seu renderizador
+
+@ 0 1 0 0c2239f41443e731119e0c6910374ce9
++       renderizado como `Text`, um `#label` opcional e os seus `#children`. Como os nomes já estão
+
+@ 0 2 0 0966b131af76412804acb3e590f00ae9
++       construído por qualquer macro que precise de explicar uma falha — a derivação genérica de
++       Wisteria anexa a cada nó um nome de campo ou de variante como o seu rótulo.
+
+@ 0 1 0 00055a216b893c140585ba1e5925c44f
++       Os seis casos do enum são as suas categorias de nó, e cada um recebe um nome, um rótulo
+
+@ 0 2 0 0a525d5173d0b614039f9fef46b1c2b6
++       row  `Resolving`  _■ resolving T_  a raiz: o tipo a ser resolvido
++       row  `Candidate`  _▪ candidate g_  um given no âmbito que foi tentado
+
+@ 0 2 0 1bd6cc65d23812d2123057b939f24277
++       row  `Propose`  _▸ propose pkg.g_  um given no classpath, fora do âmbito, que forneceria o valor
++       row  `Prohibits`  _⊘ prohibits X_  um requisito `NotGiven[X]`, desembrulhado para `X`; o seu filho é o `Found` que o viola, ou, quando vale, não tem filho e tem o rótulo `absent`
+
+@ 0 1 0 03c7eb8890bcc4cb1a012fecedcc0e20
++       é envolvido num. `headline` tem como predefinição _contextual value not found_, e `limit`, 100:
+
+@ 0 2 0 136e26759459409317eac87eaab6490e
++       escrita apenas como a sua primeira linha, com o rótulo _as above_, já que uma explicação em
++       um âmbito grande poderia, de outro modo, chegar a milhares de linhas.
+
+@ 0 1 0 1df89935cbde68f91236781e2fc1c4c4
++   entry .expandable   torna um `Diagnostic` expansível nos seus filhos, para ser desenhado como árvore
+
+@ 0 1 0 1a1d530ce79a19cb09b1c2d8fcd25d86
++       Não é para uso direto. Cada passo do catch-all até à sua macro deve ser
+
+@ 0 2 0 0c48887aad65394b0973a9879d807114
++   entry .explain   a macro que executa uma busca de novo e constrói e renderiza o seu `Diagnostic`
++   entry .NoCandidates   casa uma falha de busca implícita que não teve candidatos, dando a sua explicação

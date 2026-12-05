@@ -1,0 +1,315 @@
+jiku 2 language
+
+@ 0 1 0 027cd4c06515cc52115b4b623a897edc
++ info   tipos de média como valores estruturados, verificados contra o registo da IANA enquanto o código compila, e corpos multipart
+
+@ 0 1 0 08f7df7cb0dda75d127f4f331e3d2d6c
++     _Gesticulate_ representa um [tipo de média](https://www.iana.org/assignments/media-types/) —
+
+@ 0 2 0 1595bd84c946665a1a3e81ad54fe6c97
++     cópia do registo da IANA enquanto o código compila, de modo que `media"application/jsom"` é
++     um erro de compilação com o nome registado que provavelmente se quis dizer; o texto
+
+@ 0 2 0 16b394d820f42dc11f21c676d4191c07
++     média — texto é `text/plain`, e qualquer coisa com um nome de ficheiro adivinha a partir da sua
++     extensão, por meio de `Extensions` —, e é assim que uma resposta HTTP, um ficheiro servido ou
+
+@ 0 2 0 0f686b3aaaaa48b11fc46621f2401ba2
++     tipo de média explícito, como um `Content`. A classe de tipos `Construable` mapeia um tipo de
++     média, como string singleton, para o tipo Scala como o qual um corpo desse tipo é lido e a
+
+@ 0 1 0 1a698b509f39cdf801306b141e7705b1
++     pelo nome. E `Multipart` analisa o formato `multipart/form-data` dos uploads de ficheiros em
+
+@ 0 1 0 06379cfb59e3d6ec10bdef8e7809dd20
++     o Scala Native; o registo que a verificação de `media"…"` consulta é compilado dentro da
+
+@ 0 1 0 057d5e2e8b161ca513bf93322ab10ed7
++     `construables` funde-se com o do próprio guarda-chuva, que reúne os mapeamentos que cada
+
+@ 0 1 0 1f154f36d3500f50165ef6a0c47f7016
++     de modo que o utilizador escreve `import soundness.*` e depois importa pelo nome os
+
+@ 0 1 0 1a1600754dbba6ac1fab8e843f64a9a4
++ entry .MediaType   um tipo de média como valor: o seu grupo, subtipo, sufixos e parâmetros
+
+@ 0 1 0 1ad37fec35b45a1712a1351aba306edb
++       dos onze tipos de nível superior (`Media.Group`), `#subtype` é registado, de fornecedor,
+
+@ 0 1 0 0e8c8509079302ff0ad68732c6ef94c5
++       Um tipo de média é mostrado tal como é escrito na transmissão (`.showable`, `.encodable`),
+
+@ 0 1 0 142ff5b9ca69b8d11601b57c833190fb
++       `media"text/html; charset=UTF-8"`. Dois tipos de média são iguais quando as suas partes
+
+@ 0 1 0 0a3fb11e352d9f2d0fbd6ee26c4a9a67
++   entry .showable   renderiza um tipo de média como é escrito: `type/subtype+suffix; key=value`
+
+@ 0 2 0 0dc2702fa62dea4f0db414c44b796035
++       construídos, e é o que um cabeçalho `Content-Type` carrega: um tipo de média com um
++       parâmetro `charset` ou `boundary` mantém-no aqui, onde `#basic` o descartaria.
+
+@ 0 3 0 1db0e869f25381d7182f433384d887ff
++   entry .decodable   `text.as[MediaType]`: analisa texto como um tipo de média, lançando `MediaType.Error`
++       O given que permite descodificar qualquer texto como um `MediaType`, por meio de
++       `Media.parse`. Ele precisa de uma `Tactic[MediaType.Error]` no âmbito, que retém, de modo
+
+@ 0 1 0 0e7fb40d3625adfd163f110f893d81f9
++       formas de subtipo registada, `vnd.`, `prs.`, `x-` e `x.`, sufixos com hífen (`json-seq`)
+
+@ 0 1 0 0df20e08d061ad521bad47fff2b87a76
++       registo: um subtipo padrão não registado é analisado, onde o literal `media"…"` não
+
+@ 0 1 0 09908b952f915b01161903cc0b87752c
++   entry .unapply   casa texto que é analisado como um tipo de média, como um `Option`
+
+@ 0 2 0 179ba3d5ea4e7ea812f4885719b6c53a
++       um tipo de média, de modo que `case MediaType(mediaType) =>` casa o valor de um cabeçalho
++       sem uma tática no âmbito.
+
+@ 0 1 0 0e71d6c27d5ac6d303eedf98a080df4f
++       registo e o parser no momento da expansão e insere o valor analisado. O utilizador escreve
+
+@ 0 1 0 1f945298d304f654057db0c17d7ef4aa
++   entry .Error   lançado quando um texto não é um tipo de média
+
+@ 0 1 0 0561a3219b823a621bb54330deca241d
++     entry .Reason   por que o texto não era um tipo de média
+
+@ 0 1 0 021ea71c88727e640521d6fff51f2692
++           row  `InvalidChar(char)`  4  _the character '`char`' is not allowed_  espaço em branco, um carácter de controlo ou um dos `tspecials`
+
+@ 0 1 0 1fa48011ffbad84603751580035f749b
++     entry #value   o texto que não era um tipo de média
+
+@ 0 1 0 0c3314ddb723929c1f842532025f0f93
++       `List(Media.Suffix.Xml)` para `image/svg+xml`; `Nil` para a maioria dos tipos de média. Um
+
+@ 0 1 0 12e5b7b68783389206b4e0b8fb64d11f
++       um carácter do subtipo.
+
+@ 0 1 0 17ebddd29efba72f18f87634395352ac
++   entry #basic   o tipo de média sem os seus parâmetros, como texto: `application/json`
+
+@ 0 2 0 10dfe7f347fceaaa1531afcd95d3d8a8
++       quando o seu `charset` ou `boundary` não deve participar na comparação.
++   entry #base   o tipo de média sem os seus parâmetros, como um `MediaType`
+
+@ 0 1 0 056083c5296a310905453a25a4d8b1da
++       pedidos faz antes de ler o parâmetro `boundary`.
+
+@ 0 1 0 17da93b6fe3d610d1c6e8e83f7797aef
++   entry #applyDynamicNamed   `mediaType(charset = t"UTF-8")`: o tipo de média com parâmetros acrescentados
+
+@ 0 1 0 012937903fceba7303a7f30317b158d1
++ entry .media   o interpolador `media"…"`: um literal de tipo de média, verificado contra o registo enquanto o código compila
+
+@ 0 3 0 0c915087d14841141135ce2e30df8a8d
++     precisa de ser um dos onze tipos de nível superior, o subtipo não pode conter nenhum carácter
++     proibido, e um subtipo da árvore padrão — não `vnd.`, `prs.`, `x-` ou `x.` — precisa de estar
++     no registo da IANA, senão o literal é um erro de compilação que nomeia o tipo registado
+
+@ 0 1 0 01ba4f08751142f0092f22b827c5d6f2
++     O registo é uma cópia da lista publicada pela IANA, compilada dentro da biblioteca no
+
+@ 0 2 0 0a1225c18468bff01f12f53194b807db
++     média conhecido só em tempo de execução é analisado com `as[MediaType]`, que não consulta o
++     registo.
+
+@ 0 1 0 05b709b5cba255cb134cca6678645b10
++ entry .Media   o tipo de média próprio de um tipo, e a gramática dos tipos de média: grupos, subtipos, sufixos
+
+@ 0 2 0 0d1871585341757304772563a140f2eb
++       Como **classe de tipos**, `Media` dá a um tipo o seu tipo de média: um valor que `is Media`
++       tem `#mediaType`, e é assim que uma resposta HTTP, um ficheiro servido ou um anexo se rotula
+
+@ 0 1 0 1895f58e9eaacb1f051539f90e166f7a
++       `Nominable` — um ficheiro, um caminho, um recurso nomeado — adivinha a partir da extensão do
+
+@ 0 1 0 13a003753512afe2095a2278f9f4364b
++       No âmbito implícito, de modo que o texto simples servido ou anexado é rotulado
+
+@ 0 1 0 074a52942055df6f1f367d0ae1efa1ed
++       O given que dá a uma coisa nomeada — um ficheiro, um caminho, um recurso — um tipo de média
+
+@ 0 3 0 176fb31c06c2dd3011770b3f9274de5e
++         `Example`, `Model` e `Haptics` — os tipos de nível superior que a IANA regista, sendo
++         `Haptics` o mais novo (RFC 9695). `#name` é a forma em minúsculas escrita num tipo de
++         média, e um grupo é mostrado e inspecionado dessa forma (`.showable`, `.inspectable`).
+
+@ 0 3 0 194e4377370aa6500392af1331a18a16
++     entry .showable   renderiza um grupo como é escrito num tipo de média: `application`
++     entry #name   o grupo em minúsculas, como é escrito num tipo de média
++   entry .Subtype   um subtipo, e em qual das quatro árvores de registo ele está
+
+@ 0 1 0 01a9b5ead5b8f5b81098e8e2a1d3458a
++         `Standard(value)` é um subtipo na árvore padrão, registado na IANA (`json`, `html`);
+
+@ 0 1 0 07c48170f4595bb81bf790d526cd8bc7
++     entry #name   o subtipo com o prefixo da sua árvore, como é escrito num tipo de média
+
+@ 0 1 0 16d732f04615b8e605588563cf139189
++         Os sufixos que a IANA regista: `Xml`, `Json`, `Ber`, `Cbor`, `Der`, `FastInfoset`,
+
+@ 0 2 0 09ef45860cee0d9700e2362bda006a78
++         de média pode carregar vários, em ordem (`application/thing+xml+gzip`). `#name` é a forma
++         registada escrita num tipo de média — `json-seq`, `fastinfoset` —, e o parser lê essa
+
+@ 0 2 0 09b1a379f0ab340e0c20d8aaad7a4ef8
++     entry .showable   renderiza um sufixo como é escrito num tipo de média: `json-seq`, e não `JsonSeq`
++     entry #name   o sufixo na sua grafia registada, como é escrito depois do `+`
+
+@ 0 1 0 0a44091e65e061b513e2d311dae37019
++   entry .parse   analisa texto como um tipo de média, lançando `MediaType.Error` para o que estiver errado
+
+@ 0 1 0 18747cfffd86ab4d16a0f46671b29a85
++       sufixos; o grupo precisa de ser um `Media.Group` (sem diferenciar maiúsculas de minúsculas),
+
+@ 0 2 0 0976c7c64e5d8b0a1d54ce36d47d71e5
++   entry #mediaType   o tipo de média de um valor cujo tipo `is Media`
++       A extensão que cada instância de `Media` fornece: `t"hello".mediaType`,
+
+@ 0 1 0 03718d22d832f3af083992fc050f8c95
++ entry .ascribe   `value.ascribe(mediaType)`: qualquer origem de bytes emparelhada com um tipo de média explícito, como um `Content`
+
+@ 0 3 0 00f4e702d6107c3519683e02b3d9087c
++     ficheiro, um stream —, cujos bytes são lidos como um `Chain[Data]` e emparelhados com o tipo
++     de média dado. Para bytes sem tipo de média intrínseco, onde `Media` não teria em que se
++     basear. Precisa de um `Buffering` no âmbito.
+
+@ 0 1 0 1010391dd3f79eab0c576fe6fbb80d70
++ entry .Content   bytes junto com o seu tipo de média
+
+@ 0 1 0 135ce5f4eb4ae9490aff1a26886f6d33
++       quando os bytes não carregam um tipo de média próprio. `#named` acrescenta um nome,
+
+@ 0 1 0 0ca7be8a5554a107102c9a17f0aad7da
++   entry #media   o tipo de média dos bytes
+
+@ 0 1 0 0293b75cf5e7227415cf0d336a9de85e
++ entry .Asset   um stream nomeado de bytes com o seu tipo de média: um anexo, um ficheiro servido
+
+@ 0 2 0 086e463f4be3f4101436128477d731c8
++       ficheiro num upload multipart precisa. `Asset(name, value)` cria um a partir de qualquer
++       valor que `is Media` e `is Streamable by Data over Credit`, tomando o tipo de média da
+
+@ 0 2 0 10baa07b9f2e52451031d5f27a891104
++       O tipo de média vem da instância de `Media` do valor, e os bytes do seu `Streamable`,
++       lidos inteiros numa cadeia de chunks. Para bytes sem `Media` próprio, use
+
+@ 0 2 0 05ba636c1185f92e0e16aec2e5610d4a
++   entry #name   o nome do asset, como um nome de ficheiro
++   entry #media   o tipo de média do asset
+
+@ 0 1 0 083d4663f477d6220a21a04ba08aa358
++ entry .Extensions   os tipos de média das extensões de ficheiro, para adivinhar a partir de um nome de ficheiro
+
+@ 0 2 0 17526028cc7c0f7e1b4db4fc5e77012e
++       o tipo de média que cada uma convencionalmente significa, com `.guess` para a consulta. É
++       o que `Media.nominable` usa para rotular um ficheiro pelo seu nome.
+
+@ 0 1 0 02adb0b95fe076e2191d5e5cd9a24513
++   entry .guess   o tipo de média de uma extensão, ou `application/octet-stream` para uma desconhecida
+
+@ 0 1 0 1ddc7de090de3adf1d4576e4c8681806
++   entry .mediaTypes   a própria tabela, de extensão para tipo de média
+
+@ 0 1 0 156ca6afe3caa4ce0a602a6e6fcf37d9
++       O formato de um upload de ficheiro: um corpo de partes separadas por uma linha de
+
+@ 0 1 0 0b5abd9147a6cafa07d72ebf0dbd91f0
++       nome do campo e o nome do ficheiro, talvez um `Content-Type` — e um corpo.
+
+@ 0 1 0 08c8b248bdcd896b18ca0d88ca32b97f
++       parte seguinte, porque forçar a parte seguinte salta o que restava desta, que depois disso
+
+@ 0 2 0 0e6e90bbb52e6dc21676627a6dbd8c50
++       `Acceptable.multipart` do scintillate lê o `Content-Type` de um pedido para obter o
++       boundary e analisa o corpo do pedido com isto.
+
+@ 0 3 0 1e1a1cbde5606762132f4f174bca79a0
++       `Chain[Data]`, o corpo de um pedido, um ficheiro — e lê o boundary da sua primeira
++       linha (`--boundary`), de modo que o boundary não precisa de ser conhecido de antemão; o
++       segundo parâmetro, `boundary`, é aceite para quem chama e o tem de um cabeçalho
+
+@ 0 1 0 1832e2f49058bb29033e07b5e507247c
++           row  `MediaType`  4  _the media type is invalid_  lançado pelo `Acceptable.multipart` do scintillate para um pedido cujo `Content-Type` não é `multipart/form-data` com um `boundary`
+
+@ 0 1 0 11db7c2be17f360a0ff5a7d8157922f0
++           row  `Truncated`  6  _the body ended before its closing boundary_  que `Acceptable.multipart` lança para o corpo de um pedido interrompido
+
+@ 0 1 0 12f85be416070e7611e1a2aa3c40dcc1
++       salta e fecha o corpo da parte. A cadeia memoiza, de modo que pode ser percorrida mais de
+
+@ 0 1 0 00bcb26ad4f0fddb1259fafd4df273a9
++   entry .Part   uma parte de um corpo multipart: a sua disposição, cabeçalhos, nome, nome de ficheiro e corpo emprestado
+
+@ 0 1 0 005cd600cd7299680c66f417658c833c
++         Uma `Part` é o que `Multipart.parse` produz para cada secção do corpo: a `#disposition` e
+
+@ 0 1 0 1eb27d321687d3651e2aac155c30a3d4
++         verbos de costume — `part.read[Data]`, `part.read[Text]` com um `Charset` no âmbito, ou
+
+@ 0 1 0 0c9113970bd6ef7b0bd5a573a4a97648
++         O corpo é sem cópia: pode ser lido até que a parte seguinte seja forçada, o que salta o
+
+@ 0 1 0 103accba3a9c82b803153b40ce407e2c
++         pode ser lido duas vezes: uma parte cujo corpo seja necessário mais tarde precisa de ser
+
+@ 0 1 0 017e0cfc21ee0ba31940c8d07a8c9cb1
++         No âmbito implícito. Precisa de uma `Tactic[Truncation.Error]`, que a instância retém,
+
+@ 0 2 0 02feb0c32c153ea400a0bc7f0ddb3ed9
++     entry #filename   o nome de ficheiro do cabeçalho `Content-Disposition`, ou `Unset`
++         Presente para um campo de ficheiro de um formulário; ausente para um campo de texto.
+
+@ 0 1 0 0221f5bfedfc2afa1924a77aff5475ae
++ entry .Construable   o tipo Scala como o qual um tipo de média é lido e a partir do qual é escrito, para uso de um cliente HTTP
+
+@ 0 1 0 1f3b07327c86df7d11cffd15eeef9145
++       um `Raster in Png`, e escrito a partir dele. O `Self` é o tipo de média sem os seus
+
+@ 0 1 0 1ab6f9ff3b9bfde114e09545671a2059
++       média de uma especificação — um documento OpenAPI, digamos — pode perguntar, enquanto o
+
+@ 0 1 0 0b1246c51c3f43b210786b2867793e26
++       O seu `Result`, o tipo Scala como o qual um corpo desse tipo de média é lido e a partir do
+
+@ 0 1 0 1cee75fb5fdff80b0135e2135f2bf43a
++       diante —, todos fundidos no pacote `construables` do guarda-chuva. Sem o certo no âmbito,
+
+@ 0 1 0 0c8c858d4f8338b50cd3c132462095b2
++   entry .Bound   um `Construable` com o seu tipo de média e o seu resultado fixados como argumentos de tipo
+
+@ 0 3 0 16c366f41dc2d43f1a3240b57bc4c546
++     entry #Self   o tipo de média, como string singleton
++     entry #Result   o tipo Scala como o qual o tipo de média é interpretado
++   entry .apply   `Construable[media, result]()`: um mapeamento de um literal de tipo de média para um tipo
+
+@ 0 1 0 085df2286e94158000a8bf8505d09cfa
++   entry #Self   o tipo de média, sem parâmetros, como um tipo string singleton
+
+@ 0 1 0 0be5c45397efd4a408eac6c1511fe8b1
++ entry .construables   os mapeamentos de tipos de média para tipos Scala, cada um um given a importar pelo nome
+
+@ 0 2 0 07822023ca29a2fd162dc2962166bba0
++       O tipo como o qual um corpo de algum tipo de média é interpretado é um given de
++       `Construable` no âmbito, e `import soundness.*` não importa nenhum deles: cada um é
+
+@ 0 1 0 033fbb880d5d6ff10ca7334f04a82d27
++       de formato, e o pacote `construables` do guarda-chuva funde-os com os de cada biblioteca de
+
+@ 0 1 0 030e6cbb05c521491aa993e10109b166
++       Ler o corpo como texto precisa de um `Charset` no âmbito, e escrever um, de um `Codepage`.
+
+@ 0 1 0 0f6ae5b516df3cf80cb384ffd472ad29
++ entry .internal   a macro por trás de `media"…"` e a sua verificação de registo
+
+@ 0 4 0 17ad01258ee744ec186d3571bad38f48
++   entry .validateLiteral   verifica o grupo, os caracteres do subtipo e o registo de um literal de tipo de média, como uma mensagem ou `Unset`
++       A verificação em tempo de compilação: o grupo precisa de ser um dos onze, os segmentos do
++       subtipo não podem conter nenhum carácter proibido, e um subtipo da árvore padrão tem de
++       estar no registo; caso contrário, uma mensagem que nomeia o tipo registado mais próximo
+
+@ 0 1 0 15655ccf2995c9551a504d38a8df4e30
++   entry .mediaInterpolator   a macro: valida a única parte literal e insere o tipo de média analisado

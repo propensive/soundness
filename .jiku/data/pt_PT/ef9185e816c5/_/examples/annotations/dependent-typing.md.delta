@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 1d1cc8a9167477bf1b72e987bbc33e7b
++ Quando exatamente um campo de um tipo carrega uma anotação, a instância convocada conhece o seu
++ nome. Se a correspondência foi única fica registado no tipo da instância, então `field` não
+
+@ 0 1 0 09dbc64094637eb4096e2edc2e208e63
++ [Encontrar o campo anotado](../../soundness/modules/annotations.md#finding-the-annotated-field)

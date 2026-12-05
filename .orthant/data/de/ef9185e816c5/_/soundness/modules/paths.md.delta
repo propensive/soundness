@@ -1,7 +1,0 @@
-orthant 2 language
-
-@ 0 2 0 080be39641016144176b008041dd3f0a
-+ Ein Pfad, der aus Text gelesen wird, ist so gültig wie einer, der im Code geschrieben steht. Seine
-+ Wurzel muss die der Plattform sein, und jeder seiner Namen muss einer sein, den `/` annehmen würde.
-
-% 0 1 0 0c1c20ba9bf3e1960e62cd90432db0c9

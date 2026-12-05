@@ -1,0 +1,58 @@
+jiku 2 language
+
+@ 0 3 0 1d35a1bffe7c2dd41c5cecfc7292df04
++     そのフォーマットでない入力、壊れた入力、途中で切れた入力は、デコーダーによって、デコンプレッサーが作られた場所のスコープにある `Tactic` を通じて `Compression.Error` として発生する。
++     その理由は、詳細を伴う `Corrupt`、`Truncated`、`Unsupported` のいずれかである。
+
+@ 0 26 0 07a0284ae314e7ab0e7304a95e90048f
++   entry #Self   このインスタンスが扱うフォーマット。`Compressor` の部分型である
++   entry #compress   チャンクの遅延チェーンを、チャンクごとに圧縮する
++       `compression.compress(chain)` は、`chain.compress[format]` が呼ぶものである。
++       デフォルトの実装はチェーンをストリームに適合させ、それを `#compressor` に通し、ダクトのリフィルごとに出力のチャンクを一つ生み出す。結果は遅延 `Chain[Data]` なので、消費されるまでは何も圧縮されない。
++       出力のチャンクの境界は、入力のチャンクの境界とは関係がない。
++   entry #decompress   圧縮されたチャンクの遅延チェーンを、チャンクごとに展開する
++       `compression.decompress(chain)` は、`chain.decompress[format]` が `#decompressor` を通して呼ぶものである。
++       入力は任意のバイトの境界で分割されていてよい。一バイトずつ与えられた gzip のヘッダーや LZMA2 のチャンクのヘッダーは、段階によって組み立て直される。
++       壊れた入力は、チェーンが組み立てられたときではなく、強制されたときに `Compression.Error` を発生させるので、戦術はそのときもスコープになければならない。
++   entry #compressor   ストリームのパイプラインのための、圧縮する新しい `Duct[Data, Data]` の段階
++       `stream.compress[format]` と `data.compress[format]` が使うファクトリーである。
++       `Buffering` を受け取り、`Transport` と `Upstream` がどちらも `Credit` であるダクトを返す。圧縮率は前もって分からないので要求はそのまま通り抜け、膨張はダクト自身の上限のあるバッファが吸収する。
++       呼び出すたびに独自の状態を持つ新しいダクトが作られるので、ダクトが二つのストリームの間で共有されることはない。
++   entry #decompressor   ストリームのパイプラインのための、展開する新しい `Duct[Data, Data]` の段階
++       `stream.decompress[format]` と `data.decompress[format]` が使うファクトリーで、`Buffering` を受け取る。
++       DEFLATE の一族はそのストリームの終わりで止まり、gzip のトレーラーを検証せずに消費する。`Xz` はすべてのブロックの CRC-32、CRC-64、SHA-256 の検査を検証し、途中で切れたストリームはエラーとなる。
++       また `Tactic[Compression.Error]` も受け取り、ダクトはそれを保持して、それを通じてエラーを発生させる。途中で終わる gzip、zlib、deflate のストリームもエラーである。
+
+@ 0 6 0 1bb955c7b37df5050d5c513d78a35350
++       形どうしは相互運用できる。`compress` が値全体として生み出したものはストリームを通して展開でき、その逆もできる。
++       指定したフォーマットでない入力、壊れた入力、途中で切れた入力は、スコープの `Tactic` を通じて `Compression.Error` を発生させ、その理由がどれであるかを示す。`Data` の形では戻るときに、チェーンやストリームでは強制されたときに発生する。
++       生の `Lzma2` は辞書のサイズを持たないので、`decompress[Lzma2]` はプリセット 6 の 8 MiB の辞書を仮定する。`Lzma2.decompress(chain, dictSize)` は別のサイズを受け取る。
+
+@ 0 4 0 1169142a64854653148118af1d68d584
++       デフレーターの圧縮レベルは zlib のデフォルトである 6 の一つだけで、別のレベルを選ぶパラメーターはない。
++       JVM ではストリームは `java.util.zip` によって生成され、それ以外では `pneumatic.core` にある純粋な Scala の移植によって、バイト単位で同一の出力として生成される。
++       壊れたストリームは、読まれるときに `Compression.Error` を発生させる。
+
+@ 0 2 0 0d04c95d0388b34e0a8751e78ba98789
++       データが完結する前に終わるストリームは、理由 `Truncated` の `Compression.Error` を発生させる。
+
+@ 0 4 0 1dc0a05c3bcccfdb17e6bcac3559b369
++ entry .gunzip   `data.gunzip`：gzip の値全体を一回の呼び出しで展開したもの
++     `Data` に対する拡張で、`Gzip` の値全体を展開し、元のバイト列を一つの `Data` として返す。`data.decompress[Gzip]` はダクトを通した同じ変換である。
++     gzip でない入力は、スコープの `Tactic` を通じて `Compression.Error` を発生させる。
+
+@ 0 5 0 1743ed2e6b4b38750d397e18ab68a843
++       `Lzma2` はコンテナーのフレーミングのない同じコーデックであり、`Deflate` が `Gzip` に対してそうであるように、`Xz` に対応する。
++       壊れた入力は `Compression.Error` を発生させる。その理由は、そもそも `.xz` でないものや検査が一致しないものでは `Corrupt`、途中で終わるストリームでは `Truncated` である。
++       LZMA2 以外のフィルター（BCJ の分岐フィルター、デルタ）を使うストリームの理由は `Unsupported` である。
+
+@ 0 7 0 0f850033f242e92411d19b9e0967eebd
++       コンテナーが記録していたはずのことは、呼び出し側が知っていなければならない。生の LZMA2 のストリームは、どの辞書のサイズでエンコードされたかを示さないので、`decompress[Lzma2]` は `.DefaultPreset` の辞書（8 MiB）を仮定する。別のプリセットで `.compress` や `.compressor` によってエンコードされたストリームは、そのプリセットが使った辞書のサイズを与えて `.decompress` または `.decompressor` でデコードする。プリセット 0 から 9 に対する辞書のサイズは、256 KiB、1 MiB、2 MiB、4 MiB、4 MiB、8 MiB、8 MiB、16 MiB、32 MiB、64 MiB である。
++       ストリームの後方参照に対して小さすぎるサイズは、詳細 _invalid match distance_ を伴って、壊れたものとして失敗する。
+
+@ 0 3 0 171f9fd954375c1c07fbc760675cd947
++       `Xz` と違い、生のエンコーダーは、分割に使うブロックのフレーミングがないので、エンコードする前に入力全体をバッファする。デコーダーは逐次的であり、一つのチャンクの圧縮されたペイロードより多くを保持しない。
++       壊れた入力は `Compression.Error` を発生させる。
+
+@ 0 1 0 1886493538fd81100d927bd3af19de3b
++       壊れた入力は `Compression.Error` を発生させる。

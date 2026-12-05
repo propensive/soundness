@@ -1,0 +1,62 @@
+jiku 2 language
+
+@ 0 8 0 06e6c932e52d14731fe49e961092d47c
++       No escopo implícito, de modo que o texto simples servido ou anexado é rotulado
++       `text/plain` sem nenhuma importação.
++   entry .nominable   qualquer coisa `Nominable` é `Media`, pela extensão do seu nome
++       O given que dá a uma coisa nomeada — um arquivo, um caminho, um recurso — um tipo de mídia
++       adivinhado a partir do texto depois do último `.` do seu nome, por meio de
++       `Extensions.guess`: `report.pdf` é `application/pdf`, e um nome com uma extensão
++       desconhecida, ou sem extensão, é `application/octet-stream`.
++   entry .Group   o tipo de nível superior: um dentre exatamente onze
+
+@ 0 8 0 02371e93ce0cc2571078d19ae033d930
++       O corpo de uma parte é **emprestado** da entrada, sem cópia, enquanto essa parte for a
++       atual: leia-o (`part.read[Data]`, ou `part.body()` para o stream) antes de passar para a
++       parte seguinte, porque forçar a parte seguinte pula o que restava desta, que depois disso
++       é lida como vazia. Uma `Chain` memoiza, de modo que `parts.size` seguido de
++       `parts.head.let(_.read[Data])` não lê nada. Os corpos são encontrados por uma busca em
++       bloco pelo delimitador, de modo que um corpo binário de 100 KB chega como algumas poucas
++       regiões grandes, qualquer que seja a divisão em chunks da entrada, e um corpo pode ser
++       lido em pedaços, cada `body()` continuando de onde o anterior parou.
+
+@ 0 16 0 02f0dcc386ca6d401d060c35c42b4601
++   entry .Disposition   como uma parte deve ser apresentada: `Inline`, `Attachment` ou `FormData`
++       O token do cabeçalho `Content-Disposition` da parte. As partes de um upload de formulário
++       são `FormData`; `Inline` e `Attachment` são as disposições das partes de uma mensagem. Um
++       token diferente desses faz a análise falhar com `Multipart.Error.Reason.BadDisposition`.
++   entry .parse   analisa um corpo multipart a partir de qualquer origem de bytes, emprestando cada parte quando ela é alcançada
++       `Multipart.parse(input)` recebe qualquer valor que `is Streamable by Data over Credit` —
++       uma `Chain[Data]`, o corpo de uma requisição, um arquivo — e lê o boundary da sua primeira
++       linha (`--boundary`), de modo que o boundary não precisa ser conhecido de antemão. Quem
++       chama e tem o boundary de um cabeçalho `Content-Type` o passa como segundo parâmetro,
++       `boundary`: o primeiro delimitador é então procurado, de modo que um preâmbulo antes dele
++       é pulado, e um corpo que esse boundary não delimita lança `NoBoundary(boundary)`. Precisa
++       de uma `Tactic[Multipart.Error]`, que o resultado retém (o corpo de uma parte lança por
++       meio dela uma leitura interrompida), e lança `Multipart.Error` no primeiro byte
++       malformado: `Expected(char)` para um boundary ou um fim de linha que não está lá,
++       `BadDisposition` para um `Content-Disposition` ilegível. Os cabeçalhos são lidos como
++       ASCII; uma parte sem `Content-Disposition` é `FormData` sem nome.
+
+@ 0 5 0 0db20b645548762207c3ed439ac66514
++         Erro `↯/s.81.2`: _multipart data could not be read because `reason`_. Lançado por meio de
++         uma `Tactic[Multipart.Error]` por `Multipart.parse` quando chega à falha, o que, como as
++         partes são lidas de forma preguiçosa, pode acontecer quando uma parte posterior é
++         forçada, e não na chamada. O número do `.Reason` é o subnúmero do erro (937.1 a 937.7).
++     entry .Reason   por que um corpo multipart não pôde ser lido
+
+@ 0 1 0 0f394d2d4ce4fea11b0457a9e5c9a8cd
++           row  `NoBoundary(boundary)`  7  _the boundary `boundary` which was declared does not delimit the body_  lançada apenas quando um boundary é passado a `parse`
+
+@ 0 11 0 1587775f08303a2a0558f76eb56474aa
++       entry #number   o número do motivo, de `1` a `7`, que é o subnúmero do erro
++     entry .communicable   renderiza cada motivo como a sua mensagem
++     entry #reason   por que o corpo não pôde ser lido
++   entry #parts   as partes, em ordem, como uma cadeia preguiçosa
++       Cada parte é analisada à medida que a cadeia é forçada, e forçar a sucessora de uma parte
++       pula e fecha o corpo da parte. A cadeia memoiza, de modo que pode ser percorrida mais de
++       uma vez, mas um corpo só pode ser lido enquanto a sua parte for a última forçada.
++   entry #at   a parte com um nome de campo, ou `Unset`
++       `upload.at(t"avatar")` encontra a primeira parte cujo `Content-Disposition` nomeia o
++       campo. Encontrá-la força todas as partes até ela, e assim fecha os corpos das partes
++       anteriores.

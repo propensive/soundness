@@ -1,0 +1,18 @@
+jiku 2 release
+
+@ 0 1 0 1189ce61269cf1f0174bb75fa4a0bb17
++     archive of any size is read entry by entry without being materialized.
+
+@ 0 1 0 1325bb456b76a8ec1ecc9eacfbafd7c0
++         text one, and `.isZeroBlock` recognizes the end-of-archive marker. These are the
+
+@ 0 1 0 0dcc28daadce86461929e53a00353b5c
++     entry .apply   a file entry, stamped with the current time, as the `Timekeeper` in scope tells it
+
+@ 1 0 0 06473a95d3467a15003c718e084844d5
++         row  `BadCompression`  14  _the compressed archive could not be decompressed_  an archive opened with a `Tar.Flag` which is not in that format
+
+@ 0 1 0 1b81ae2ccdeeeb311faede005bd77205
+
+@ 0 1 0 1a8598b5230f56d90a9345a487f1b496
++       archive is never materialized. It consumes the stream — the stream's ownership passes

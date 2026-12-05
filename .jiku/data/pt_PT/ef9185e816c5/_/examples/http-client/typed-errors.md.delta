@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 18f67808fed3c1e90d92a2eaeddf3017
++ # Cada etapa de um pedido declara como falha
+
+@ 0 1 0 07f42a561e897f161c8c35b700558982
++ Uma ligação que não pode ser feita é um `Connect.Error`. Uma resposta fora da faixa de sucesso é
+
+@ 0 1 0 0c9a2119e8c0241f1335d3f53b627638
++ cada um onde ele pode surgir: o primeiro quando o pedido é enviado, e os outros só quando o

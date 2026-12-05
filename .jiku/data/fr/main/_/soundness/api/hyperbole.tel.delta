@@ -1,0 +1,62 @@
+jiku 2 language
+
+@ 0 7 0 03530c16338daa500d81ca71f83e9b37
++   entry .syntax   l'arbre typé d'une expression, sous forme de `Tasty.Tree`, avec ou sans son inlining
++       `Introspect.syntax(inlining)(expression)` est une macro transparent inline : l'expression
++       est typée, et son arbre est sérialisé en un `Tasty.Tree` dont les nœuds portent
++       le tag, la nature du nœud (`Apply`, `Ident`, `Literal`, …), son type, le code source
++       dont il provient et ses enfants. Avec `inlining = true` (la valeur par défaut est
++       `false`), l'arbre est celui obtenu après l'expansion inline, de sorte que le corps des
++       méthodes inline et des macros y apparaît ; avec `false`, c'est l'arbre propre de
++       l'expression qui est montré, et les appels inlinés restent des appels.
+
+@ 0 7 0 09090c25e5a8d8a319c662db2865c4b4
++ entry .TastyPalette   les couleurs avec lesquelles les arbres et les symboles TASTy sont rendus
++     Une `Palette` en sRGB avec, outre le `background` et le `foreground` que possède toute
++     palette : `typeDefinition` et `termDefinition` pour les nœuds qui définissent un type ou un
++     terme, `typeReference` et `termReference` pour les nœuds qui y font référence,
++     `flagOn`/`flagOff` et `propertyOn`/`propertyOff` pour les indicateurs et les propriétés d'un
++     symbole, `outline` pour les types et les valeurs de détail, et `accented` pour les noms de
++     paramètres. Une `TastyPalette` doit être dans la portée pour rendre un `Tasty.Tree` ou un
++     `Tasty.Symbol` en `Teletype` ; la bibliothèque n'en fournit aucune.
+
+@ 0 7 0 15b85cfac2133210133aa90f4eece198
++ entry .tastySymbolTeletypeable   rend un `Tasty.Symbol` sous forme de table à deux colonnes de ses propriétés
++     Le given `Teletypeable` pour `Tasty.Symbol`, qui requiert une `TastyPalette`. La table a une
++     ligne pour le nom (préfixe atténué, nom en gras), une ligne d'indicateurs où ceux qui sont
++     positionnés sont mis en évidence sur la couleur `flagOn` de la palette, une ligne de
++     propriétés où celles qui sont présentes sont sur `propertyOn`, et une ligne par détail.
++     C'est un given de premier niveau ; il se résout donc sans import à l'intérieur de
++     `hyperbole`, et par son nom ailleurs : `import soundness.tastySymbolTeletypeable`.
+
+@ 0 7 0 0094f7e7ba4eecd90166d108c693cf42
++ entry .tastyTreeTeletypeable   rend un `Tasty.Tree` sous forme de diagramme indenté avec des colonnes de type et de code source
++     Le given `Teletypeable` pour `Tasty.Tree`, qui requiert une `TastyPalette`. Chaque nœud est
++     une ligne : les traits de l'arbre, le tag du nœud entre chevrons (ou `▪` pour un nœud
++     sans tag), son nom coloré comme une définition ou une référence de terme ou de type,
++     et un nom de paramètre dans la couleur `accented` ; puis son type, démanglé avec
++     `StackTrace.rewrite` ; puis le code source dont il provient, débarrassé de l'indentation
++     commune. Un given de premier niveau, importé par son nom en dehors de `hyperbole` :
++     `import soundness.tastyTreeTeletypeable`.
+
+@ 0 8 0 02d01ec7faff3ed606ad3759c66b3cd3
++     detail
++         Ce dont la résolution d'un cadre de pile a besoin d'une définition. `#name` est le nom
++         source (`<init>` pour un constructeur) ; `#owners` la chaîne des définitions englobantes,
++         de la plus interne à la plus externe, package compris ; `#kind` un
++         `StackTrace.Frame.Kind` (`Method`, `Lambda`, `Value`, `Class`, `Constructor`, …) ;
++         `#start` et `#end` les positions en caractères de son étendue, et `#firstLine` et
++         `#lastLine` les lignes. Une définition que le compilateur a synthétisée — le constructeur
++         d'un `object` — a une étendue vide, à la position qui se trouvait disponible.
+
+@ 0 10 0 17c8f72ac39422060b69406df522ae90
++     entry #name   le nom source de la définition ; `<init>` pour un constructeur
++     entry #owners   les définitions englobantes, de la plus interne à la plus externe, en terminant par le package
++     entry #kind   ce qu'est la définition, sous forme de `StackTrace.Frame.Kind`
++     entry #start   la position en caractères où commence la définition
++     entry #end   la position en caractères où elle se termine
++     entry #firstLine   la première ligne source qu'elle couvre
++     entry #lastLine   la dernière ligne source qu'elle couvre
++     entry #span   la longueur de l'étendue, `end - start` : `0` pour une définition synthétisée
++     entry #covers   indique si une ligne est comprise entre `#firstLine` et `#lastLine`
++   entry .File   les définitions d'une classe de premier niveau, et le chemin source à partir duquel elles ont été compilées

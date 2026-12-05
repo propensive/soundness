@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 1 0 0a7b74c3b3514bdd1f98a772b39e9d39
++ ele tem os *tipos* das suas expressões, os diagnósticos do compilador e até conclusões.
+
+@ 0 3 0 161157def59c71260a4a5caf65d5bca9
++ O Scala resiste ao realce casual. As suas palavras-chave contextuais só são palavras-chave em certas
++ posições. A sua sintaxe para givens, e os seus espaços em branco significativos, derrotam gramáticas
++ baseadas em padrões. Os ficheiros de realce dos editores correm atrás da linguagem, versão após
+
+@ 0 1 0 1ec9a856d3674cd812c588460440de8f
++ row  tokenizado  `tokenizedScala`, o predefinido  apenas o texto  tokens classificados
+
+@ 0 1 0 0b8c5c60ccadef5b1266c82b9d8ec9a3
++ Um token realçado que conhece o seu tipo é
+
+@ 0 1 0 08344ab7fef860e019d2ade056ed5cc8
++ A profundidade predefinida é a tokenizada, que não precisa de nada além do texto. `Java.highlight` faz
+
+@ 0 1 0 03dc5fc785da76f219ee810e54a1aad0
++ Com um [compilador](compiler.md) e um [classpath](classpath.md) no âmbito, `typecheckedScala`
+
+@ 0 2 0 102386c558a3caf8000bb88d23627616
++ Código-fonte mal tipado não deixa de ser realçado. Ele é realçado *com os seus erros*. Cada
++ `Diagnostic` tem o seu trecho e a sua mensagem, que é o que as ferramentas de documentação e os
+
+@ 0 1 0 1ea16f74ad43cc161594d3b4882c3c6e
++ membros de `List[Int]` que começam com `m`. Elas vêm do mesmo compilador que acabará por compilar o
+
+@ 0 1 0 17e2aea346f759bf0028536cfbcfcf26
++ Os membros depois de um `.` são o caso fácil. Um identificador solto que está a ser digitado é mais
+
+@ 0 1 0 02714aa6fe76b6a8179382ab90a68b19
++ seu estado enquanto está a ser escrito, e uma compilação em lote descarta o código. As conclusões
+
+@ 0 1 0 1c4f98ee86a8587e1af481d78213adfb
++ âmbito são concluídos onde quer que o cursor esteja, e na posição de um tipo as ofertas se
+
+@ 0 1 0 0ed8fd5ef1ac899c06427a65dc522093
++ ### Concluir palavras-chave e membros dinâmicos
+
+@ 0 1 0 12c76f627ffabfbc14c36427b1c0e17c
++ portanto, aquilo com que um caso pode começar, e uma posição que precisa de ser um tipo não oferece
+
+@ 0 1 0 160799b0b2c520e11edfd4ed6289f756
++ qualificador deriva de `scala.Dynamic`, pergunta-se ao companheiro do tipo quais membros o seu
+
+@ 0 1 0 1391aef180baaef7167014f27d6e8cb3
++ [estrangeiro](foreign-interop.md) é concluído com os membros que as suas declarações estrangeiras

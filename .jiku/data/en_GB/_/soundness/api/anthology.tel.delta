@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 1 0 038e9aab4c89bac404cb371d21d028e5
++       produced an output, and a memoisation key must include it so that a rebuild misses when
+
+@ 0 1 0 0b519934decd23090ce716b30656bc5a
++       parameterisation is a distinct node. `Artifact.Binary(Toolchain.Triple.Arm64MacOs)` is as
+
+@ 0 1 0 0db9d538354b84e00e2bacce1a70b549
++       extending it has no synthesised structural equality, so a format whose parameters
+
+@ 0 1 0 0726e0909e9e4a100165c377ac207e78
++       initialise each as a module initialiser; and a `Library` or a `Dex` ignores them
+
+@ 0 1 0 18f8eea5c8ff2274036495f9a8db0057
++ entry .linkerOptions   settings for every format the Scala.js linker produces: IR checks, source maps, ES version, optimiser
+
+@ 0 1 0 06bf94587dad3c9e010d8f04c121f1cf
++   entry .optimize   whether the linker's optimiser runs: `none` or `fast`
+
+@ 0 3 0 133a72a0422d88ba130a1fc7647bc00b
++         `fast` enables the optimiser, `none` disables it.
++     entry .none   disables the optimiser
++     entry .fast   enables the optimiser
+
+@ 0 1 0 0308a868432ebb7310626802ed694649
++       JARs, with each `EntryPoint` as a module initialiser calling its `main`, and write
+
+@ 0 1 0 10869736d71f52c8089d00c96af44ecb
++ entry .nativeOptions   settings for native binaries: garbage collector, build mode and link-time optimisation
+
+@ 0 1 0 01699cff4c0aa677143a8b05b76052bc
++   entry .lto   link-time optimisation: `none`, `thin` or `full`
+
+@ 0 1 0 18433f44c6ad635a076f844d7cd5caeb
++     entry .none   no link-time optimisation (the default)

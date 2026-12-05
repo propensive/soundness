@@ -1,0 +1,64 @@
+jiku 2 language
+
+@ 0 2 0 17a26ff9525509ab0cd688dbb40921d7
++ padrão de Java e de Scala não fazem essa promessa: as suas coleções lançam exceções diante de heads
++ vazios e chaves ausentes, o seu I/O lança exceções não verificadas, os seus tipos são ambíguos quanto
+
+@ 0 1 0 043627bdc31f606f18f1d3e041c7324a
++ compromete a afirmação em toda a parte, porque um utilizador não consegue distinguir uma superfície
+
+@ 0 2 0 14a8c270eebeb4b1019307d0218566c7
++ A resposta já está implantada: o proscenium é a fronteira opaca. As suas coleções envolvem as
++ estruturas de dados da biblioteca padrão por trás de APIs totais, o seu `Array` torna a mutação
+
+@ 0 2 0 111607e1ee8d6d6718b8f8e80525ae4a
++ encaminhador que podia ser eliminado de forma independente. O ciclo do escoamento era descontinuar
++ → corrigir os pontos de chamada → eliminar; o ficheiro de compatibilidade já não existe. Esta
+
+@ 0 1 0 0afe32106dbbf2cd0e3efaa3be55c9fa
++ traces, em valores renderizados — em toda a parte, exceto dentro do próprio proscenium.
+
+@ 0 1 0 0007000249ab57fc0b5c1bfcb959b33e
++ Os itens da trilha, com os seus horizontes e dependências rígidas; [`status.tel`](status.tel) regista a situação de cada um:
+
+@ 0 1 0 1d3158a2b6435d5a0026a05cc7e0682a
++ Linha de base: 31 ficheiros (medido em 2026-10-21; 32 em 2026-09-25; 16 em 2026-08-01)
+
+@ 0 2 0 09f9dcc1403d79c20ea8265120def264
++ Os ficheiros que usam `TreeMap`, `TreeSet`, `TrieMap`, `SortedMap` ou `SortedSet` não têm um
++ tipo opaco para o qual escoar; os equivalentes precisam de existir antes que o escoamento possa
+
+@ 0 4 0 10b22352e3a6166500a8539b66a731bc
++ A linha de base era de 475 ficheiros com import e um ficheiro de compatibilidade de 551 linhas
++ (medido em 2026-08-01). O ficheiro e a sua catraca (`etc/check-compat-ratchet.py`,
++ `etc/compat-baseline.txt`) foram eliminados; o compilador agora é a guarda. Os últimos pontos
++ levaram as suas provas pelo sistema de tipos (literais com marca, `prim`/`unique`, varreduras com
+
+@ 0 1 0 0f33cc18224ceb6d13ecf3ee617e99a4
++ Linha de base: 239 ficheiros, dos quais 115 importam `scala.collection.mutable` (medido em 2026-10-21; 228 e 106 em 2026-09-25; 219 e 170 em 2026-08-01)
+
+@ 0 2 0 0abc253586d35f1202204c52cdb29b86
++ `make build`) aplica uma catraca às linhas de import por ficheiro, tanto em fontes principais
++ quanto de teste, para que um ficheiro já escoado não volte a ganhar uma; `--totals` imprime a
+
+@ 0 1 0 0582772f372adaee187c20cd2f1383bb
++ de `readUnchecked` dobrou quando #2274 removeu o `IArray` da stdlib e cada leitura de array
+
+@ 0 1 0 03978c171ecfc8a509a08f9f934ce7bc
++ qualificado alcança apenas o `apply` de fallback que devolve `Optional`. A iteração passa então
+
+@ 0 1 0 1bc41972d65184470e1faf5aa04dfdcf
++ sanciona, com o comentário que nomeia o seu invariante. Um zero literal não é o objetivo: a
+
+@ 0 1 0 031285bfdbe591590dc9adb68c2d25c1
++ O escoamento é limitado por quais recetores podem carregar uma marca, e não por quantos laços
+
+@ 0 1 0 0018d9a4aa43d5e41c76635f022756ac
++ a contagem sugere. Indicador provisório, com catraca por ficheiro em `make build`:
+
+@ 0 2 0 16894d33eb3fb2511c2c6ecc23b68999
++ opacos, não as suas representações subjacentes. É isso que faz a depuração parecer nativa, e não
++ alojada. O digression já faz o demangle de nomes e, desde #2063, renderiza a localização de
+
+@ 0 1 0 036937dbc9aed6ed19a0adaa8c44b9e5
++ exportada lança uma exceção não declarada nem devolve null.

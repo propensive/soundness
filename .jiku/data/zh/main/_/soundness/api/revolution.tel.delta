@@ -1,0 +1,139 @@
+jiku 2 language
+
+% 0 1 0 19a575c9f8908fd503d714602457633c
+
+@ 0 7 0 09f30b8412ef933211be5af8afe5151e
++       `Semver` 是 [SemVer 2.0](https://semver.org/) 意义上的版本：三个数字、可选的预发布部分（`-rc.1`）和可选的构建元数据（`+build.5`），后两者各是一个标识符列表，能解析为数字的标识符为数字，否则为文本。
++       它用 `v"…"` 写作经过检查的字面量，用 `as[Semver]` 从文本解码，并按书写时的原样编码回去。
+
+@ 1 0 0 1cd3f231e59a66c3166fe92426b83920
++       `Semver(1, 4, 2)` 由各部分构造一个版本，并需要 `Tactic[Semver.Error]`：
++       负数或语法不允许的标识符会作为同一错误抛出。
+
+@ 0 1 0 0ab3e639bfa84fa1102355ca1f3df7c2
++   entry .apply   由各部分构造版本，数字为负或标识符无效时抛出 `Semver.Error`
+
+@ 0 9 0 0d11367a456e5a6704b152ef7fe0d8ed
++         错误 `↯/s.97.1`：_`version` is not a valid semantic version because …_，原因为以下五种之一：
++         `BadFormat`（_the string did not match the SemVer 2.0 grammar_，例如 `1.2` 或 `1.2.3.4`）、
++         `EmptyIdentifier`（_a prerelease or build identifier was empty_，如 `1.2.3-`）、
++         `LeadingZero`（_a numeric identifier had a leading zero_，如 `01.1.1` 或 `1.2.3-0123`）、
++         `InvalidCharacter`（_an identifier contained a character outside `[0-9A-Za-z-]`_）和
++         `Negative`（_a version number or a numeric identifier was negative_，如 `Semver(-1, 0, 0)`）。
++         由 `Semver.decodable` 和 `Semver(…)` 抛出；`v"…"` 字面量则将同样的问题报告为编译错误。
++     entry .Reason   文本不是语义化版本的原因：格式错误、空标识符、前导零、非法字符或负数
+
+% 0 1 0 1a90dce8b2e40cc31d979260e43072cf
+
+% 7 1 0 108bdc10970ddc240cebcd7bbc674a64
+
+@ 0 9 0 1defdf24a0570b1e0ea05963d4a1de63
++   entry .apply   由给定条目构成的清单
++       `Manifest(entries*)` 接收 `Manifest.Entry` 值，这些值通常通过将属性应用于其值来构造：`Manifest(ManifestVersion(), MainClass(fqcn"com.example.Main"))`。
++       同一属性的较后条目会替换较前的条目。
++   entry .streamable   将清单作为 `MANIFEST.MF` 的字节以流的形式传输
++   entry .aggregable   从字节流读取清单，`source.read[Manifest]`
++       通过 `java.util.jar.Manifest` 解析主节，保留每个属性的名称和文本；不保留各条目的节。
++   entry .addable   `manifest + entry`：添加或替换一个属性
+
+% 0 1 0 187506249a38d24f0e52a6316c430243
+
+@ 0 4 0 16cefb69817b8a2a1fcfab1b3f2c3de4
++   entry .subtractable   `manifest - attribute`：按其对象移除一个属性
++       `manifest - MainClass` 是去掉 `Main-Class` 属性后的清单；移除不存在的属性时，清单保持原样。
++   entry .Attribute   一个清单属性，以其键的字面量类型及其值的类型命名
+
+@ 0 5 0 0d1192c485e20dd5096461377d369184
++         `manifestAttributes` 中的对象扩展 `Manifest.Attribute["Main-Class", Fqcn]` 之类的类型。
++         属性的键是其第一个类型参数，即一个字面量类型，第二个类型参数则是其值的类型：
++         `MainClass` 为 `Fqcn`，`ImplementationVersion` 为 `Semver`，`CreatedBy` 为 `Text`。
++         其他类型的值会因与该类型不匹配而被拒绝。
+
+@ 0 3 0 13c2fdc2c9169fb519e8ccfe77a41419
++         新的属性是形状相同的对象。
++         如果其值是 `Text`、`Fqcn`、`Semver`、`Boolean` 或 `List[Text]`，则无需其他任何东西；
++         对于其他类型，则为其键提供实例：
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 03116ecba09df5bb1ac5d05622168521
+
+% 0 1 0 1c65da18fae4b2ad166780207ec5a777
+
+@ 0 1 0 1381419466d095d90646d9087c0c441a
++     entry #Topic   属性值的类型
+
+@ 0 10 0 092836e118e6f69e032add8df8411713
++     entry #key   属性的名称，即其在清单中出现的形式
++     entry #parse   通过其 `DecodableManifest`，将文本解码为该属性的值
++         `MainClass.parse(t"com.example.Main")` 是一个 `Fqcn`。
++         需要值类型的 `DecodableManifest` 实例，以及该实例所需的一切（对 `Fqcn` 而言是 `Tactic[Fqcn.Error]`）。
++     entry #apply   为该属性类型的值构造清单条目
++         `MainClass(fqcn"com.example.Main")` 是一个 `Manifest.Entry`；值的类型是该属性的第二个类型参数。
++         值为 `Unit` 的属性，如 `ManifestVersion`，不应用于任何参数：`ManifestVersion()`。
++   entry .Entry   清单的一个属性，由其键和编码后的文本组成
+
+@ 0 9 0 114a4d37888fcec2079795dd5caaf0db
++         由 `Manifest.Attribute#apply` 构造，如 `MainClass(fqcn"com.example.Main")`，由 `Manifest(entries*)` 收集，或用 `+` 添加。
++     entry #key     属性的名称
++     entry #value   属性的值，编码为文本
++   entry #entries   每个属性的名称和文本，作为映射
++   entry #apply   属性的值，解码为其类型，清单中没有该属性时为 `Unset`
++       `manifest(MainClass)` 是 `Optional[Fqcn]`。
++       需要值类型的 `DecodableManifest` 实例。
++   entry #serialize   清单作为 `MANIFEST.MF` 文件的字节，按格式要求换行
+
+@ 0 2 0 081b2751b2c1333411f04893a7dfeebd
++       实例写作 `"Main-Class" is EncodableManifest of Fqcn`：`Self` 是作为字面量类型的属性名，`Topic` 是其值的类型。
+
+@ 0 3 0 18e3feeed43be6cd05242b9026864958
++       伴生对象为每个属性名、针对 `Text`、`Fqcn`、`Semver`、`Boolean` 和 `List[Text]` 中的每种类型都提供了实例，
++       另有一个仅用于 `Manifest-Version` 的实例（`Unit`，始终写为 `1.0`）。
++       它们涵盖了 `manifestAttributes` 中的每个属性。
+
+@ 0 7 0 1740b7ddd633014813ac5c089e4e37e2
++   entry .manifestVersion   写出 `Manifest-Version`，始终为 `1.0`
++   entry .text   写出值为文本的属性
++   entry .fqcn   写出值为 `Fqcn` 的属性
++   entry .texts   写出值为文本列表的属性，元素之间以空格分隔
++   entry .semver   写出值为 `Semver` 的属性，作为其 SemVer 文本
++   entry .boolean   写出值为 `Boolean` 的属性，作为 `true` 或 `false`
++   entry #encode   将值写为属性的文本
+
+@ 0 2 0 1604711f969721580146be368bd1793b
++       实例写作 `"Main-Class" is DecodableManifest of Fqcn`：`Self` 是作为字面量类型的属性名，`Topic` 是其文本解码成的类型。
+
+@ 0 4 0 035264f3fc052e200a5adc6c6bffbb01
++       伴生对象为每个属性名、针对以下每种类型都提供了实例：`Text`、`Fqcn`（需要 `Tactic[Fqcn.Error]`）、
++       `Semver`（需要 `Tactic[Semver.Error]`）、`Boolean` 和 `List[Text]`。
++       `Manifest-Version` 没有实例，因此通过 `Manifest#apply` 读取它无法编译；
++       无论如何，`Manifest#entries` 都保存着它的文本。
+
+@ 0 6 0 0d275c8ac6965fb31d2d7269ec6253d3
++   entry .text   读取值为文本的属性
++   entry .fqcn   将属性读取为 `Fqcn`，不是有效类名时抛出 `Fqcn.Error`
++   entry .semver   将属性读取为 `Semver`，不是语义化版本时抛出 `Semver.Error`
++   entry .boolean   将属性读取为 `Boolean`：不区分大小写的 `true` 为真，否则为 `false`
++   entry .texts   将属性读取为文本列表，在空格处拆分
++   entry #decoded   将属性的文本解码为其值
+
+% 7 1 0 193aea56c9dc73220ad225d0eef690fb
+
+@ 0 18 0 03bc71c210ada3da0c75de708599ec4c
++       每个对象都带有其值的类型：`MainClass` 为 `Fqcn`，`ImplementationVersion` 为 `Semver`，`Sealed` 为 `Boolean`，
++       `ClassPath` 和 `ExtensionList` 为 `List[Text]`，`ManifestVersion` 没有值，其余为 `Text`。
++   entry .ManifestVersion   `Manifest-Version`：清单格式的版本，由 `ManifestVersion()` 写为 `1.0`
++   entry .MainClass   `Main-Class`：`java -jar` 运行其 `main` 方法的类，作为 `Fqcn`
++   entry .CreatedBy   `Created-By`：创建该归档的工具，作为文本
++   entry .ClassPath   `Class-Path`：要放到类路径上的其他 JAR，相对于本 JAR
++   entry .ContentType   `Content-Type`：捆绑资源的 MIME 类型
++   entry .ExtensionList   `Extension-List`：该归档所需的可选包
++   entry .ExtensionName   `Extension-Name`：该归档所提供的可选包的名称
++   entry .ImplementationTitle   `Implementation-Title`：实现的标题
++   entry .ImplementationVendor   `Implementation-Vendor`：制作该实现的组织
++   entry .ImplementationVersion   `Implementation-Version`：实现的版本，作为 `Semver`
++   entry .Sealed   `Sealed`：该归档的包是否已密封，不接受来自别处的类
++   entry .SignatureVersion   `Signature-Version`：签名文件格式的版本
++   entry .SpecificationTitle   `Specification-Title`：所实现规范的标题
++   entry .SpecificationVendor   `Specification-Vendor`：拥有该规范的组织
++   entry .SpecificationVersion   `Specification-Version`：所实现规范的版本

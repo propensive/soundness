@@ -1,0 +1,34 @@
+jiku 2 language
+
+@ 0 1 0 160b6a4fc64bf64418fa727a1993cb8b
++ - A verificação de capturas fecha as lacunas encontradas nas suas garantias: o conteúdo de um ficheiro não pode sair de `open`, uma região emprestada ou a marca de um cursor não pode sobreviver ao seu empréstimo, e vários exemplos comuns que ela rejeitava agora compilam. ([#2568](https://github.com/propensive/soundness/pull/2568))
+
+@ 0 1 0 0f5c790f989a7b781d976741e37d4521
++ - Nenhuma mensagem de erro começa com o nome da sua biblioteca, e um código bolt é escrito sem colchetes. ([#2598](https://github.com/propensive/soundness/pull/2598))
+
+@ 0 2 0 10b3240907a67ae613b27ef04d5afd71
++ - Uma condição de corrida que fazia falhar o build da versão, quando duas tarefas descarregavam o XEK num cache frio ao mesmo tempo, foi corrigida. ([#2587](https://github.com/propensive/soundness/pull/2587))
++ - As entradas de migração ainda não publicadas são registadas na 0.80.0. ([#2595](https://github.com/propensive/soundness/pull/2595))
+
+@ 0 6 0 09ed75e9117dd97a0714e17c0dad4908
++ - Um programa que importa `soundness.*` precisa de ser compilado com `-Zdiagnostic-givens`, o que a fórmula genérica do tutorial de [grandezas](../soundness/modules/quantities.md) revelou, e que agora está documentado. ([#2583](https://github.com/propensive/soundness/pull/2583))
++ - Uma tarefa só tem um método `cancel` quando o seu corpo termina num ponto de cancelamento, como `Relenting[result]`, e a explicação do cancelamento no tutorial de [concorrência](../soundness/modules/concurrency.md) foi corrigida. ([#2587](https://github.com/propensive/soundness/pull/2587))
++ - Um bloco `supervise`, ao terminar, resolve todas as tarefas ainda em execução sob ele, com a sucessão no âmbito; cada handle de tarefa é rastreado pela verificação de capturas; e um deadlock no supervisor com pool foi corrigido. ([#2593](https://github.com/propensive/soundness/pull/2593))
++ - O Contingency ganha `harmlessly`, `rescind` e `insulate`, para sobreviver a uma falha sem capturar tudo, e cada `catch Throwable` substituível passa a usá-los. ([#2587](https://github.com/propensive/soundness/pull/2587))
++ - Os literais `url"…"`, `sh"…"` e `v"…"` são construídos diretamente em vez de serem analisados novamente quando o código é executado, e o erro de cada literal verificado é marcado sob o carácter com problema. ([#2580](https://github.com/propensive/soundness/pull/2580))
++ - Um caminho descodificado a partir de texto tem os seus nomes verificados, e é igual ao mesmo [caminho](../soundness/modules/paths.md) escrito como literal. ([#2589](https://github.com/propensive/soundness/pull/2589))
+
+@ 0 2 0 010ec1dccdb177f50958183f63b0c3d5
++ - Descodificar um valor [JSON](../soundness/modules/json.md) já analisado numa case class derivada constrói a sua tabela de campos uma única vez, e é até sessenta vezes mais rápido. ([#2587](https://github.com/propensive/soundness/pull/2587))
++ - `distillate.Numerals` analisa números sem exceções, e os descodificadores numéricos são construídos sobre ele, lendo apenas dígitos ASCII. ([#2587](https://github.com/propensive/soundness/pull/2587))
+
+@ 0 1 0 17e293c3845c0312106b054ca6321e67
++ - As [grandezas](../soundness/modules/quantities.md) foram corrigidas: uma unidade e duas dimensões tinham as dimensões erradas, os fatores imperiais e CGS tinham algarismos de menos, três constantes tinham os seus valores anteriores a 2019, e um `Quanta` negativo era arredondado para o lado errado. ([#2582](https://github.com/propensive/soundness/pull/2582))
+
+@ 0 2 0 14c92085d66186d619ccef48fed58cb1
++ - Chaparral, uma nova biblioteca, obtém e renova certificados do Let's Encrypt ou de qualquer outra autoridade ACME, e um servidor TLS escolhe o seu certificado pelo nome que cada cliente solicita, para [HTTPS automático](../soundness/modules/automatic-https.md). ([#2594](https://github.com/propensive/soundness/pull/2594))
++ - Um literal `css"…"` é verificado enquanto o código compila, e uma at-rule como `@font-face` é verificada contra os seus próprios descritores, em [CSS](../soundness/modules/css.md). ([#2568](https://github.com/propensive/soundness/pull/2568))
+
+@ 0 2 0 036e96e222f8b58c0ab6d0c8909da778
++ - `Noscript` é transparente, de modo que pode conter os filhos do seu contexto. ([#2589](https://github.com/propensive/soundness/pull/2589))
++ - Um host que não é resolvido e uma ligação recusada levantam os seus próprios erros de [cliente HTTP](../soundness/modules/http-client.md), onde antes eram desconhecidos. ([#2589](https://github.com/propensive/soundness/pull/2589))

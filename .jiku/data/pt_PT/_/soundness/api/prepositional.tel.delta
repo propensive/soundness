@@ -1,0 +1,68 @@
+jiku 2 language
+
+@ 0 1 0 07115a0427baddec1bb0cae134d95592
++     modo a aplicar-se apenas a um tipo que declara o membro, de forma que uma preposição não
+
+@ 0 1 0 0242da6fdd997c8c0b0fe1b398bb9d15
++     A terceira peça é `Typeclass`, a base de todas as classes de tipos do Soundness. Ela declara
+
+@ 0 1 0 0d6d957a96bee2860cf0a498ff247f29
++     `is`, `Self` e os nomes das preposições são tudo o que o utilizador de uma classe de tipos
+
+@ 0 1 0 180b66f32d031d83032519b20adb163e
++     à sua classe de tipos está sempre no âmbito, sem import.
+
+@ 0 1 0 1677c581372a8d6b18b7a2508a22541c
++ entry .Typeclass   a base de todas as classes de tipos do Soundness: uma instância para um tipo `Self`
+
+@ 0 1 0 1c89e81caabb5cb11fbe3c421eebd810
++       instância existe. O `is` infixo do prelúdio refina-o, de modo que `Text is Decodable` é o
+
+@ 0 2 0 1a018c0c9a56b6ec067ab3d9e7731086
++       pede uma instância cujo `Self` é `value` e cujo `Form` é `Json`. Cada classe de tipos do
++       Soundness — `Showable`, `Encodable`, `Comparable`, `Traversable` — estende-o, junto com
+
+@ 0 1 0 0e19d069d73a1449165415523b26b7b5
++       capabilities — uma `Tactic` para lançar erros, um codificador, um backend — e retêm-nas, de
+
+@ 0 1 0 0ee682a9dbc92e0a01149703ce49dca3
++       Tão-pouco é uma classe de capability, de modo que guardar uma instância num objeto
+
+@ 0 1 0 1c6ed41eff7203d009a485b3e0417332
++       corpo referencia uma capability é rejeitada onde é definida: a pureza aqui é um facto
+
+@ 0 1 0 0f350d7f6f6d132f191f9ffdad5aaef2
++       travessia de coleções — tudo o que calcula com o seu argumento e nada mais — estendem-no;
+
+@ 0 2 0 108354cb164ecade03a2089d16e38ad8
++       de ficheiros ou um codificador permanece no `Typeclass` simples. Uma instância pura que
++       ainda assim precisa de guardar uma capability com âmbito de resolução nomeia-a num único
+
+@ 0 1 0 0aa620e60dd4527c1816ab99745af935
++       Um *plano* é o espaço em que um valor vive: um sistema de ficheiros para um caminho (`Path
+
+@ 0 1 0 1ac8a9d1314934a40801fbd0a39bf642
++       que `on` possa nomear o plano, e as políticas de sistema de ficheiros de galilei
+
+@ 0 2 0 0598715412d8c1bf0968309828bcb9fa
++       política por sistema de ficheiros.
++   entry #Plane   o espaço, como um sistema de ficheiros ou um classpath, em que um valor está localizado
+
+@ 0 2 0 07339f9837e85140171173d49641c6e9
++       classe de tipos cuja operação devolve um tipo que depende da instância declara `Result`,
++       e quem chama seleciona-o ou lê-o com `to`.
+
+@ 0 1 0 1430bf4d95f7f8500b3d1bdcc98d68dc
++       um registo `Intensional` cujos campos derivam de outro tipo.
+
+@ 0 1 0 04d569c05b1272850d0ac9e0aac811c2
++       `Fetchable` de telekinesis é resolvida, o registo para o qual um sinal `Interceptable`
+
+@ 0 1 0 1fcac93676ebacd70c9e14de03bf37b2
++       (`Api at "/"`), o local em que uma instância `Decodable` de distillate descodifica, a
+
+@ 0 1 0 10998664e234c07a0d9d78786d83a715
++     `Interceptable` de parasite `onto` o seu registo.
+
+@ 0 1 0 052388c311b955c417b0dec82e66e9ee
++     que ela descodifica.

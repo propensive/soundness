@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 1 0 12b5ab2bc5a29461016a6582e6488ddc
++ tipo dá as anotações que estão nele, nos seus campos ou nas variantes de uma hierarquia selada. A
+
+@ 0 1 0 145c3c47457e69b305ffd7aa0b4f3cf3
++ A classe de tipos `Annotated` esconde essa maquinaria. Um pedido diz o que se quer: que tipo
+
+@ 0 1 0 0f63f55ae192193501e9c5863788ac74
++ Tudo vem do pacote `soundness`, e o segundo import permite que os exemplos imprimam os seus
+
+@ 0 1 0 0915922ba2d1260c06b96a7064f6a7d2
++ o tipo da instância regista se o casamento foi único.
+
+@ 0 1 0 0fc7f1c1dcf0fdaa08941b3ea0015f18
++ resultado mapeia o nome de cada variante para as suas anotações:
+
+@ 0 1 0 13a8d769b3e66b340876abbf0364b3ba
++ row  `T is Annotated by A`  `fields`  cada campo para as suas anotações de tipo `A`
+
+@ 0 1 0 185caf51f45e68520a3f1e0cfa1f5f5a
++ row  `Annotated under T`  `subtypes`  cada variante de `T` para as suas anotações
+
+@ 0 1 0 1f2022f150c097ff12a0017fb93275ae
++ vê-o, e uma consulta por `marker[Person]` não.
+
+@ 0 2 0 02893fa9b519ac310be8f254654a666a
++ A [derivação] de um formato lê-as por meio de `relabelling`. Ela mapeia cada campo
++ renomeado para o seu nome serializado, e uma renomeação para um formato sobrepõe a predefinição sem
+
+@ 0 4 0 069edbb262aaa13006b60e21c85300dc
++ row  `relabelling[T, F]`  `@name` nos campos de `T`  cada campo renomeado para o seu nome em `F`
++ row  `variantRelabelling[T, F]`  `@name` nas variantes de `T`  cada variante renomeada para o seu nome em `F`
++ row  `fieldAnnotations[T, A]`  anotações de tipo `A` em campos  cada campo para o seu conjunto de `A`
++ row  `subtypeAnnotations[T, A]`  anotações de tipo `A` em variantes  cada variante para o seu conjunto de `A`
+
+@ 0 3 0 152d97bdcaaccf2b1743d5ccd41b17f8
++ Um `Dereferenceable` dá os nomes dos campos, o valor de um campo pelo nome e o registo inteiro
++ como um mapa. A instância é parametrizada pelo tipo que os campos produzem. Um registo cujos
++ campos são todos `Int` é desreferenciado para `Int`. Qualquer registo é desreferenciado para
+
+@ 0 1 0 0b7fe3f9dd6b0ff906b9576b90a16718
++ `membersOfType` escolhe os valores de um tipo dentre os de qualquer registo. Um renderizador
+
+@ 0 1 0 1aaec02b39500cfd174f91fd8eea53dd
++ registo, ou `Unset` onde o nome não é um parâmetro do construtor:
+
+@ 0 3 0 18979cad99dc395f0d850b3ec9394e98
++ Um campo só pode ser escrito quando o seu tipo aceita cada valor que a instância produz. Os campos de
++ um registo desreferenciado `to Any` podem ser lidos, mas não escritos, já que um `Any` não pode
++ ser colocado num `Long`:
+
+@ 0 1 0 04fcf9d028c6ab3f08616ea97c1d5db4
++ Estes são os membros de um `Dereferenceable`, para um registo de tipo `T` desreferenciado `to R`:
+
+@ 0 1 0 0a520cde300b00050c22fa69c07d0eef
++ row  `members(record)`  cada nome de campo para o seu valor
+
+@ 0 1 0 0d3d2321ad1c8a380fdf736f68a36837
++ - [CBOR](cbor.md), [Protobuf](protobuf.md), [bases de dados](database.md) e [MCP](mcp.md) leem anotações em campos e métodos.

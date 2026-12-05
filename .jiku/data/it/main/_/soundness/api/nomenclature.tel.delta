@@ -1,0 +1,90 @@
+jiku 2 language
+
+@ 0 12 0 10ca590af1c6f32116cc230058719290
++     Un `Name` è un sottotipo di `Text`, per cui si passa ovunque si passi un testo ed è uguale al
++     testo che avvolge; è covariante nel suo piano, per cui un `Name[A & B]` serve dove è richiesto
++     un `Name[A]` o un `Name[B]`, ed è così che un solo letterale `n"…"` assume il tipo di ogni piano
++     nell'ambito le cui regole soddisfa. Le regole sono oggetti `Rule` accoppiati a tipi `Check` —
++     `MustStart`, `MustNotStart`, `MustEnd`, `MustNotEnd`, `MustContain`, `MustNotContain`,
++     `MustNotEqual`, `MustNotBeReserved`, `MustMatch` e `MustNotMatch`, ciascuno parametrizzato da un
++     letterale — e tre regole predicato parametrizzate invece dalla propria descrizione:
++     `JavaIdentifier`, `CssIdentifier` e `DomIdentifier`. Una regola sa descrivere sé stessa, per cui
++     l'errore di compilazione per un letterale errato e l'errore a runtime per un input errato dicono
++     la stessa cosa, con le stesse parole. I piani `DomId`, `CssClass` e `Required` sono predefiniti;
++     i piani di filesystem di galilei (`Linux`, `Windows`, `MacOs`, …), il piano `Classpath` di
++     hellenism e il piano `Probing` degli id di test di probably sono definiti allo stesso modo.
+
+@ 0 6 0 1742caf5ff2a0c341fff318da6bfd1fb
++ entry .Check   il tipo di una regola applicata al suo parametro: `MustStart["x-"]` è un `Check["x-"]`
++     Il trait che il sealed trait di una regola estende, parametrizzato dal parametro letterale
++     della regola. Le regole di un piano sono un'intersezione di `Check`, e le macro scompongono
++     l'intersezione nei suoi membri `Check`, leggono il parametro di ciascuno come costante
++     stringa, e trovano l'oggetto `Rule` che ne condivide il nome. Un `Check` non viene mai
++     istanziato: è soltanto una descrizione a livello di tipo.
+
+@ 0 5 0 09cc3cf5ec22f98f1c7040507bab69b9
++ entry .MustNotBeReserved   la regola per cui un nome non è un nome riservato, in qualunque combinazione di maiuscole e con o senza un'estensione: `MustNotBeReserved["AUX"]`
++     _must not be AUX, with or without an extension, since that name is reserved_. Rifiuta `AUX`,
++     `aux` e `Aux.txt`, e accetta `AUX.tar.gz` e `AUXILIARY`. Il piano `Windows` di galilei la usa
++     per ciascuno dei nomi di dispositivo, così un errore nomina il dispositivo invece di mostrare
++     un'espressione regolare.
+
+@ 0 8 0 0061ccbc2875d44b089bbea15e9895cd
++ entry .JavaIdentifier   la regola per cui un nome è un identificatore Java, parametrizzata dalla sua descrizione
++     _must be a valid Java identifier_, per `JavaIdentifier["a valid Java identifier"]`. La
++     verifica segue la definizione di `java.lang.Character`: non vuoto, un carattere di inizio
++     identificatore seguito da caratteri di parte di identificatore; le parole chiave non sono
++     escluse. A differenza delle regole `Must…`, il parametro non è qualcosa con cui confrontare
++     ma la frase che l'errore deve usare, ed è questa la forma che assume una regola quando la
++     sua verifica è un predicato a sé anziché un confronto con un letterale. È la regola del
++     piano `Probing` di probably, il piano degli id di test.
+
+@ 0 7 0 0d89d18e708d8eeb0a46d59570db1bb1
++ entry .CssIdentifier   la regola per cui un nome è un identificatore CSS, parametrizzata dalla sua descrizione
++     _must be a valid CSS identifier_, per `CssIdentifier["a valid CSS identifier"]`. La
++     verifica è la grammatica `<ident-token>` del CSS Syntax Module Level 3 senza escape: un
++     `-` o `--` iniziale opzionale, un carattere di inizio identificatore (una lettera, `_` o
++     qualunque carattere non ASCII), poi caratteri di identificatore, che ammettono anche cifre
++     e `-`. Un `-` isolato, una cifra iniziale e una sequenza di escape sono tutti rifiutati. È
++     la regola del piano `CssClass`.
+
+@ 0 4 0 0adb34d2d666cbee0567089bedc4124f
++ entry .DomIdentifier   la regola per cui un nome è un id di elemento HTML, parametrizzata dalla sua descrizione
++     _must be a valid DOM id_, per `DomIdentifier["a valid DOM id"]`. La verifica è quella
++     dell'HTML Living Standard: almeno un carattere e nessuno spazio bianco ASCII (tabulazione,
++     a capo, avanzamento pagina, ritorno carrello o spazio). È la regola del piano `DomId`.
+
+@ 0 23 0 058507c1570f496e184b3e5745fbb804
++     entry .verify   `Name.verify[literal, plane]`: un letterale verificato rispetto a un piano mentre il codice compila
++         Un metodo `inline` che accetta il nome come tipo letterale stringa e il piano come tipo, e
++         si espande nel letterale convertito in `Name[plane]` oppure fa fallire la compilazione con
++         le parole della regola, _the name 0day is not valid because it must not start with 0_.
++         L'interpolatore `n"…"` è il modo consueto di scrivere un letterale verificato; `verify` è la
++         forma per il codice che ha il piano a disposizione e non vuole l'inferenza su ogni piano
++         nell'ambito che `n"…"` compie.
++     entry .encodable   un nome si codifica come il testo che è
++         Il given `Encodable in Text` per qualunque `Name[plane]`: l'identità, per cui un nome si
++         serializza esattamente come il suo testo.
++     entry .inspectable   un nome si ispeziona come `n"…"`, distinguibile dal testo che è
++         Il given `Inspectable` per qualunque sottotipo di `Name[Any]`. Un `Name` è un `Text`, per
++         cui senza un'istanza propria raggiungerebbe l'istanza di `Text` e si renderebbe come
++         `t"…"`, e un nome convalidato sarebbe indistinguibile da un testo non verificato; questa
++         rende `n"puck"`, con i caratteri sottoposti a escape come quelli di un letterale di
++         testo. È scritta per ogni sottotipo di `Name[Any]` anziché per un solo piano, poiché il
++         `Self` di una typeclass è invariante e un'istanza per `Name[Linux]` non coprirebbe
++         `Name[Linux & Posix]`.
++     entry .decodable   `text.as[Name[plane]]`: decodifica convalidata, tramite la typeclass `Decodable`
++         Un given `inline`, disponibile per qualunque `plane` con un given `Nominative`
++         nell'ambito, che decodifica un testo tramite `Name[plane](text)`. Richiede una
++         `Tactic[Name.Error]` nell'ambito, sollevata con la prima regola che il testo non supera,
++         per cui qualunque formato che decodifica i propri campi tramite `Decodable` — un
++         documento JSON, un argomento da riga di comando, un elemento di percorso — può leggere
++         direttamente un `Name[plane]` e rifiutarne uno non valido al confine.
+
+@ 0 6 0 14802cd909618fe30e0334c84d33a2b3
++       entry #name   il testo che è stato rifiutato
++       entry #rule   la `Rule` che lo ha rifiutato, come `MustNotStart` o `CssIdentifier`
++       entry #parameter   il parametro della regola: il letterale a cui è stato applicato il suo tipo `Check`
++           Per `MustNotStart["0"]` è `0`; per una regola parametrizzata dalla descrizione come
++           `CssIdentifier["a valid CSS identifier"]` è la descrizione.
++     entry .Extractor   l'oggetto in cui si espande un letterale `n"…"`: un nome per inferenza, oppure un pattern

@@ -1,6 +1,0 @@
-orthant 2 language
-
-@ 0 3 0 1bf968c28ed025d60313b4090f4f290a
-+ Das dargestellte Präfix erscheint in der Ausgabe des Compilers als `↯/s.m.n.v`,
-+ farbig, wenn die Einstellung `-color` des Compilers aktiv ist. Im Quelltext sind
-+ die Nummern die ersten Argumente von `fulminate.Error` und von `halt`: `Error(118, 1,

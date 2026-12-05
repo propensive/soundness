@@ -1,0 +1,22 @@
+jiku 2 release
+
+@ 0 1 0 0913a55325b7139e0f4b4b19518d8a3b
++       label's near edge, for a label beside a marker rather than on its center. `reach` is how
+
+@ 0 1 0 15e3e9603acbba371f08060fbf00437a
++         of its left edge, for `North` the middle of its bottom edge, for `Center` its center, so
+
+@ 0 1 0 095d965b25b6e3c418aed5a5fe530fe9
++         box's left-middle, for `North` its bottom-center, for `Center` its center.
+
+@ 0 2 0 0b479376f72f1b9f0aa7092095188737
++     entry #centerX   the horizontal coordinate of the box's center
++     entry #centerY   the vertical coordinate of the box's center
+
+@ 0 2 0 1fc27bbc9cc61ca90568104dfec0556e
++         Centered at (`#x`, `#y`). A box is clear of it exactly when the box's nearest point is
++         at least `#radius` from the center; otherwise the overlap is estimated as the box's
+
+@ 0 2 0 1fab460a0d9dce9e0f44b930bb8a4d76
++     entry #x   the horizontal coordinate of the center
++     entry #y   the vertical coordinate of the center

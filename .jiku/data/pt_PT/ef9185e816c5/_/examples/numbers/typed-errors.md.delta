@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0d45a7189ed3d3ea1de4ac4f1bc6bae4
++ tipo de `+` muda para um que pode levantar um `Arithmetic.Error`, e uma soma que ignora isso já não
++ compila.

@@ -1,0 +1,63 @@
+jiku 2 language
+
+@ 0 1 0 05aa03b75862547f1d250c5765823e27
++         intenção no local da chamada; uma política `CreateParents`, se houver uma no âmbito onde
+
+@ 0 3 0 18b045e0265908de0249830b20a57c50
++       `symlinkInto` usam-no implicitamente, já que o seu diretório de destino é nomeado. Com ele no
++       âmbito, `create[…]` também cria os ancestrais ausentes, como se `CreateFlag.Parents`
++       tivesse sido dado.
+
+@ 0 1 0 00e2f834a00b5cd80e36fc9f93ae3654
++ entry .CreateParents   a política para um destino cujo pai está a faltar: criá-lo, ou falhar
+
+@ 0 1 0 0227720a5dd6eb5e165e5d56d6bb680d
++       `create[…]` não precisam de uma, mas respeitam a que estiver no âmbito onde são chamadas:
+
+@ 0 4 0 1df1b721bdac1b651e45ceee77cfe66a
++       `Io.Error` com `Nonexistent` (a menos que `filesystemOptions.createParents` esteja no
++       âmbito), e criar uma que já existe lança `AlreadyExists`, a menos que quem chama diga o
++       contrário no local da chamada. `Parents` cria cada diretório
++       ancestral que falta (sob a `Umask` no âmbito); `Replace` elimina antes uma entrada
+
+@ 0 2 0 17b5ca0bf84ee1c41e5d984c020a4bd4
++       o primeiro deles o gravável. Um caminho relativo no plano então resolve-se, com
++       `discover()`, no primeiro stem que o contém; com `locations()`, em cada stem que o contém;
+
+@ 0 1 0 08e4039605e4f6651a0d7dfa8ac499ce
++ entry .mapped   `path.mapped { view => … }`: o ficheiro inteiro mapeado na memória, somente leitura, como um `Terrain` durante um bloco
+
+@ 0 1 0 141be2d2f66d1e1103d150b75e532dcc
++     mapeiam um mesmo ficheiro partilham uma única cópia dele. O ficheiro é desmapeado quando o
+
+@ 0 1 0 1c2114caf814302d19eb010fc4681b35
++     mapeiam ficheiros; o WASI lança `Io.Error` com o motivo `Unsupported`.
+
+@ 0 4 0 1b720abc48d87fc1122b6e1ac347c4f3
++ entry .hold   `path.hold(reserve) { holding => … }`: o ficheiro inteiro mapeado para alteração no lugar, como um `Holding`, sob um lock exclusivo
++     O ficheiro é criado se não existir, e estendido até `reserve` bytes se for mais curto; o
++     `expand` do holding estende-o ainda mais. O lock fica sobre o próprio ficheiro, e é mantido
++     durante o bloco: um segundo `hold` do ficheiro, neste processo ou em outro, lança `Io.Error`
+
+@ 0 1 0 15796503bfaafbe11845f252fe15b2f2
++     backends JVM e Scala Native mapeiam um ficheiro para alteração; o do WASI lança `Unsupported`.
+
+@ 0 2 0 1360fff387c472c711d8ea2e889a1f01
++     Um lock exclusivo do sistema operativo é mantido sobre o irmão `<name>.lock` durante todo o
++     bloco, de modo que um único processo, e um único âmbito dentro dele, publica sob o nome de cada
+
+@ 0 1 0 179e6d48b08cc60603cf80a301c4c467
++     processos que cooperam num sistema de ficheiros local.
+
+@ 0 1 0 0f8aebea025c837b07b47eb737eec41b
++ entry .Edition   a identidade de uma versão publicada: a qual ficheiro o nome levava, e quando ele foi escrito
+
+@ 0 1 0 1fe9b318c74231ed0f91d50afd141faa
++   entry #publish   substitui o ficheiro publicado pela codificação de um valor, atomicamente, e responde a nova `Edition`
+
+@ 0 2 0 0748bd74a7c54c831d84e04de2aa4e89
++       Uma capability partilhada: não obtém lock, e pode ser usada a partir de várias threads.
++       Ela mantém existindo a versão que mapeou até seguir adiante, ou até ao seu bloco terminar.
+
+@ 0 1 0 158d9d6e2f054f301db2eefa84f3bf61
++       O tipo que o observador recebeu é a forma em que a sua versão é lida: um observador de um

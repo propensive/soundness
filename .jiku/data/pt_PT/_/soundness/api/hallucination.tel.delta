@@ -1,0 +1,453 @@
+jiku 2 language
+
+@ 0 2 0 03007ad6658ada7b1738b1c03c4265c9
++     `Raster`: uma grelha imutável de pixels que conhece a sua largura e altura, lê cada pixel
++     como uma cor tipada e carrega o seu **formato** no seu tipo, de modo que um `Raster in Png`
+
+@ 0 1 0 1dc35541be3a660c1f51f56b7967b98d
++     cada decisão de codificação para chamadas guiadas por flags; um `Raster` é um valor, e
+
+@ 0 1 0 088b9ae6c9221539021c7eb899b929be
++     Um raster também pode carregar o seu **layout de pixels** no seu tipo — `Raster by Rgba`,
+
+@ 0 1 0 084f936fa66161a1149a1933bbf88133
++     compilação do código, e `repack` converte entre layouts. Qualquer que seja o seu layout, o
+
+@ 0 1 0 0d077ce9fcad373310bea3bf8fb28cd9
++     operações que precisam de funcionar em qualquer imagem, e `raster(x, y)` lê um pixel como
+
+@ 0 1 0 10e903fcb0b841cd09bf2bf9846a7791
++     A leitura é o mesmo `read[…]` que qualquer outra origem oferece, nomeando o formato como a
+
+@ 0 2 0 10795bce778a1fb00bab043705737ce9
++     a partir dos seus bytes iniciais por `Raster(data)`, entre os formatos que um
++     `Raster.Formats` no âmbito nomeia.
+
+@ 0 2 0 1257c198856203e810f1ee057d8b85f7
++     `Canvas` (`raster.open[Canvas](Read & Write)`), que fornece um `CanvasHandle` com âmbito
++     sobre o seu buffer; o `snapshot` do handle tira uma cópia independente. O given
+
+@ 0 1 0 1bcb9e034dece3531d4f975dec1836a8
++     guarda o seu codec como o given `rasterization`, no âmbito implícito; `Png()` é a mesma
+
+@ 0 1 0 0b440a7e61c72fcf0839f976268200d1
++       JVM, a descodificação e a codificação passam por `javax.imageio`, cujos codecs nativos
+
+@ 0 1 0 1b63ce408f7661e504e00ea257861949
++       de `construables` (`pngConstruable`, …) que vincula o tipo de média do formato a
+
+@ 0 2 0 0a6c2a4d89d155cd1bc11efa1893dd9c
++     `hallucination.Descriptor`. O pacote `construables` funde-se com o do próprio
++     guarda-chuva, e os seus givens são importados pelo nome, já que `import soundness.*` não
+
+@ 0 1 0 1798d34debb160251036f8d5c3238b03
++     com o tipo de média do formato, de modo que uma imagem pode ser servida diretamente como
+
+@ 0 1 0 0f7bd3cbb4127ac60378f9fc2b38a5cb
++ entry .Raster   uma imagem raster imutável: pixels num layout conhecido, com o seu formato no seu tipo
+
+@ 0 3 0 086edf07f422180400bc5946a2307981
++       Um `Raster` é uma grelha de pixels de `width` por `height`, armazenada com uma palavra de
++       máquina por pixel no primitivo de armazenamento de que o seu layout precisa (um byte, um
++       short, um int ou um long), e imutável depois de construída. O seu tipo aceita dois
+
+@ 0 1 0 0f1f647fe283b16117cf79ef5b80a3bd
++       Um raster é construído a partir de uma função de pixels com `.apply`, descodificado a
+
+@ 0 1 0 12210a6aa40d001e00de5099c7712e11
++       a partir dos seus bytes iniciais com `Raster(data)`, e gravado com
+
+@ 0 1 0 01f0dc578d2b1d4d0a2bb89c8c3bae95
++       raster, restrita ao âmbito do bloco.
+
+@ 0 2 0 035a49ef7462afe80f3d1b76485df8d3
++       raster descodificado é `Rgb` ou `Rgba`, conforme a imagem tenha ou não um canal alfa
++       (`Rgba` para todo GIF, já que um GIF pode ser transparente); `repack[Rgba]` torna-o
+
+@ 0 1 0 02490e931653612e056c7c4f961e2d7c
++   entry .apply   um raster a partir de uma função de pixels, com ou sem layout, ou descodificado a partir de bytes sem formato nomeado
+
+@ 0 3 0 01f1c938a23a8a86027ad043e4124ddc
++       `Raster(input)`, para qualquer `input` que seja `Streamable by Data` (bytes, um ficheiro,
++       o corpo de uma resposta), lê a entrada inteira e descodifica-a no primeiro dos formatos
++       nomeados pelo `Raster.Formats` no âmbito que reconhecer os seus bytes iniciais, na ordem em
+
+@ 0 1 0 1aa0bf74474c8ec603b3e2eaa61f737c
++       próprio erro do formato reconhecido quando o seu codec os rejeita. Só pode ser reconhecido
+
+@ 0 1 0 089bc08bb6040dcf11c90ad855412c79
++       forma: o formato é um facto de tempo de execução, então é preciso dar um ao raster com
+
+@ 0 1 0 0b83921b94a1dba719e6a4994ddfba19
++       `Raster in Png` como `Data` codifica-o por meio do codec de `Png`, e o mesmo raster lido
+
+@ 0 1 0 030929b313d7ea6116f3a75b9e1aee43
++       `<format> is Rasterizable` no âmbito, que o objeto companheiro de cada formato fornece, então
+
+@ 0 2 0 106b7785652690a50f134b0b5f00b8ab
++   entry .abstractable   um `Raster in <format>` como corpo de resposta HTTP com o tipo de média do formato
++       O given que torna um raster com fantasma de forma `Abstractable` para `HttpStreams`: o seu
+
+@ 0 2 0 145b7c49834b71770f253f87eb180d30
++       codificados como corpo, de modo que um `Raster in Png` pode ser devolvido por um handler
++       de pedidos ou enviado como corpo, e o cliente vê `Content-Type: image/png`.
+
+@ 0 1 0 1191f320dad6652817a37b53c2900cfc
++       O given que permite que qualquer raster, qualquer que seja o seu layout, seja usado onde
+
+@ 0 1 0 18d395b0cc3daf0a06eb04b99c42f5d9
++   entry .aggregable   descodifica bytes como um `Raster in <format>`: `data.read[Raster in Png]`
+
+@ 0 1 0 0da46009b754c5d21cb09dd857ed2b85
++       O mesmo given lê um ficheiro, um recurso do classpath ou o corpo de uma resposta HTTP como
+
+@ 0 1 0 1b4142ecce2ddc4a19145c665a4eb731
++   entry .aggregable2   descodifica bytes como um `Raster` simples, reconhecendo o formato a partir dos seus bytes iniciais
+
+@ 0 1 0 011335266facfbfc0a0ee72c0cfb1ba4
++       `Raster.Formats` no âmbito (como `allRasterFormats`) e de uma `Tactic[Raster.Error]`, e
+
+@ 0 1 0 1a8d496e667361a51b497c3042afb9d2
++         a sua entrada:
+
+@ 0 2 0 12d140c8e59a0db2161f2df837c2237f
++         usados em Scala.js e WASI (e o WebP em toda a parte) dizem o porquê em `#reason`.
++         Construir um precisa de um `Diagnostics` no âmbito, como
+
+@ 0 1 0 0f47f4f4be62184a018e03af546eb4cc
++     entry .Reason   por que um codec puro rejeitou a sua entrada
+
+@ 0 3 0 01e65f442e54ee011ab1fd7998a349fb
++         row  `Bitstream`  um stream com codificação de entropia malformado, num JPEG ou WebP
++         row  `Huffman`  um stream com codificação de entropia malformado, num JPEG ou WebP
++         row  `InvalidTransform`  uma transformação sem perdas de WebP que o descodificador não consegue aplicar
+
+@ 0 1 0 1916e6a2a3272f2313ace84bb7f678a4
++         Um `Raster` descodificado sem um formato nomeado precisa de reconhecer um a partir dos bytes
+
+@ 0 2 0 0acff5d8476abe3a08d8595a81a611c7
++         cada codec é o seu próprio componente. Por isso os candidatos são um valor contextual,
++         `Raster.Formats`, que lista os `Rasterizable`s a tentar em ordem; `#recognise` devolve o
+
+@ 0 1 0 0be7b5fc7ad71482116740b4f7b466b6
++         `apply` do objeto companheiro de cada formato devolve.
+
+@ 0 2 0 1d831dc7a3dc6132036ce1628eed5407
++         Lê apenas os bytes iniciais: um PNG pela sua assinatura de oito bytes, um JPEG pelo seu
++         marcador SOI, um GIF por `GIF`, um BMP por `BM`, um WebP pelo seu cabeçalho
+
+@ 0 1 0 167cd08429cf595d0edc058e58d9917d
++         reconhecimento não diz nada sobre se o restante dos dados pode ser descodificado.
+
+@ 0 1 0 001bfe8abe4de6aa023fc904f04e017e
++       o guarda-chuva — fixado quando o raster foi construído a partir do seu layout estático. É
+
+@ 0 1 0 1eb043af8b2edf621178c3030a882993
++       descodificada tem canais de oito bits: `Rgb` ou `Rgba`.
+
+@ 0 2 0 0aa3f7ef8f8400bc1bb968bd8cee1aa4
++       construído, e o refinamento regista-o para `pixel` e para o canvas. Um raster lido a
++       partir de bytes não tem layout no seu tipo; `repack[Rgba]` dá-lhe um.
+
+@ 0 1 0 1bcdf44b06a7a735124a8a09fd9b81ea
++       `raster(x, y)` lê a palavra do pixel e reescala os seus canais para RGB de 24 bits por meio
+
+@ 0 1 0 03a9a8cdc08a1aae062d01a7645912e9
++       ou em tons de cinza é convertido por meio do seu modelo de cor, e o alfa é ignorado. As
+
+@ 0 1 0 1f8ef774b57b4b880236e3b220a23d4a
++       Define o fantasma de forma, e nada mais: `to[Jpeg]` devolve os mesmos pixels como um
+
+@ 0 1 0 053da6b7ca0889de15e04fd37f807fbd
++       tipo deve ser `Rasterizable` — `Bmp`, `Gif`, `Jpeg`, `Png` ou `Webp`, desde que os seus
+
+@ 0 1 0 003f8d5c2016441c19371a9c147ebf9e
++       `crop(left, bottom, top, right)`, com todos os parâmetros tendo `0` por omissão: o número
+
+@ 0 1 0 1c201582893c39971af6fb55baa6f44e
++       tem o mesmo layout; os pixels são copiados, não partilhados.
+
+@ 0 1 0 02fc64a116c0f0990846ff02f07da755
++       O pixel em `(x, y)` torna-se o pixel em `(width - 1 - x, y)`; as dimensões são mantidas,
+
+@ 0 1 0 1e4999e817b9284206c721b231dd7426
++       O pixel em `(x, y)` torna-se o pixel em `(x, height - 1 - y)`; as dimensões são
+
+@ 0 1 0 1b9bdd41925bf07b0885c9dc82876ff0
++   entry #rotate   um novo raster rodado no sentido horário num quarto, meia ou três quartos de volta
+
+@ 0 1 0 179043be4da4cf06060697a80d735146
++       trocam a largura e a altura; `rotate(180)` mantém-nas. Quatro quartos de volta, ou
+
+@ 0 1 0 056de260dd68745a16ced7f37587ec86
++ entry .Rasterizable   um formato de imagem raster e o seu codec: nome, tipo de média, descodificação, codificação, deteção
+
+@ 0 1 0 09d0e81ff7d8c6480834d43c8b22ed8b
++       devolve a mesma instância a partir de `Png()`, de modo que um formato é ao mesmo tempo um
+
+@ 0 4 0 011635a0058f8a4d0b9b84296a85963b
++       programa compila apenas os codecs que nomeia, e ela escolhe a sua própria implementação
++       por plataforma: `Bmp`, `Gif`, `Jpeg` e `Png` descodificam e codificam por meio de
++       `javax.imageio` na JVM e por meio dos seus codecs em Scala puro em Scala.js e WASI,
++       enquanto `Webp` é Scala puro em toda a parte.
+
+@ 0 1 0 0773cfebc5524c7603d4e42dc9eb6555
++       Um programa que quer outra implementação de um formato fornece o seu próprio given; os
+
+@ 0 1 0 0b70b63969adbd211ab1f3f7f3b2880c
++       no âmbito.
+
+@ 0 1 0 195e2b7ec2a7bbc01706b0c29c132ea5
++   entry #mediaType   o tipo de média do formato: `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `image/bmp`
+
+@ 0 1 0 0dab2d3619caa42c0ca79ec95ddaac16
++   entry #decode   descodifica bytes neste formato para um `Raster`, lançando `Raster.Error` em caso de falha
+
+@ 0 2 0 1191c1a3f0c9b9701f8baeebd422f424
++   entry #encode   codifica um raster, qualquer que seja o seu layout, como os bytes deste formato
++       Cada raster é reescalado para truecolor de oito bits na saída, com alfa quando o formato
+
+@ 0 1 0 1bea7826e26966a41ad0421145b0fdfc
++       Lê apenas os primeiros bytes e não descodifica: `Png().sniff(jpegBytes)` é `false` e
+
+@ 0 1 0 08227a52ba86c05a175f1087e4cb4315
++       candidato de cada vez.
+
+@ 0 2 0 1e9082ff336ba6370fac3819f3b10484
++       `Png().read(file)`, para qualquer origem `Streamable by Data`, lê-a inteira e
++       descodifica-a com `#decode`, tipando o resultado como `Raster in Png`. Precisa de uma
+
+@ 0 1 0 1da4d2132f91e35d10f862644f8be0bd
++       guarda um como o seu `descriptor`, fixado quando foi construído a partir do seu layout
+
+@ 0 1 0 0601683cc847955c05b03ff4de3a8661
++       empacota uma cor numa palavra (`#pack`), tentando RGB, depois CMYK, depois cinza,
+
+@ 0 1 0 0ca263d14821590f19f3e072f7eabc71
++   entry .Entry   um canal de um layout: o seu rótulo e a sua profundidade em bits
+
+@ 0 2 0 0c0a662edbf3ae7c0476edd70ce7d779
++       `locate(t"green")` em `Rgba` é `(16, 8)`: o canal começa dezasseis bits acima do bit
++       menos significativo e tem oito bits de largura, de modo que `(word >>> 16) & 0xff` é o seu
+
+@ 0 1 0 020d0816de6bd28211197f6e2f0cd3ef
++       O que `Raster#apply` devolve: os canais RGB são reescalados para oito bits com
+
+@ 0 1 0 036090f5d2a53e8a119933de0ed2c9a2
++       `pack(srgb, alpha)` escala cada componente para a profundidade do seu canal e desloca-o
+
+@ 0 1 0 052cec8bec301faa06ba948611091b47
++       tem `1.0` por omissão. É a contraparte em tempo de execução de `Pixel[layout](color)`, e
+
+@ 0 1 0 15afc5828ebdb97200cc05be18ea35f6
++ entry .Canvas   a forma como um raster é aberto, para acesso a pixels com âmbito: `raster.open[Canvas](…)`
+
+@ 0 1 0 06db241ff74445761174dc6418934155
++       forma que cada algoritmo de desenho quer. `Canvas` é o fantasma de forma que abre um
+
+@ 0 1 0 09c8db0f270d63cf1ea7e0dbfa5cb27a
++       layout no seu tipo (`Raster by Rgba`, que `Raster[Rgba](…)` e `repack[Rgba]` fornecem),
+
+@ 0 1 0 00653164c5c0e14814ea42154c90c7f1
++       O pipeline abaixo lê uma imagem, apara-a, desenha nela por meio de um canvas e grava-a em
+
+@ 0 1 0 07f6a7811b2a3362022cf14e1f8e1a85
++       com uma escrita por meio de um handle de ficheiro aberto; `CanvasHandle#snapshot`, por
+
+@ 0 1 0 0068486fc01f5f69077c48cdffb226bb
++ entry .CanvasHandle   o handle com âmbito sobre os pixels de um raster aberto: leitura com `apply`, escrita com `update`
+
+@ 0 2 0 066d1f9a8dcad048065fd8280a48b366
++   entry .apply   `canvas(x, y)`: o pixel tipado numa coordenada, por meio de qualquer canvas aberto
++       Uma extensão sobre um handle com a concessão `Read`, que cada canvas aberto tem: o mesmo
+
+@ 0 1 0 09b980099fef0b5308c41b0816506a25
++       Um novo `Raster by layout` com o seu próprio buffer, não afetado por escritas feitas
+
+@ 0 1 0 146b756f7bd63db21d6bae274c222a8e
++       A instância da classe de tipos por trás de `raster.open[Canvas](…)`: o seu `Self` é
+
+@ 0 2 0 1a63fa60b00d39fe12d43b509306e513
++       layout`, o seu `Form` é `Canvas`, ela não recebe flags (`Operand` é `Nothing`), e o seu
++       `Result` é `CanvasHandle[layout]`. É uma classe nomeada, e não um given anónimo, para que
+
+@ 0 2 0 1a4a58e04cfaa665158fde62ad6346f4
++       Chamado pelo `open` do aperture: envolve o raster num handle, refina-o com as
++       concessões do modo e passa-o ao bloco como valor contextual. O handle é novo a cada
+
+@ 0 2 0 02d82742813f465a00768dd6d89f8f62
++     Um given de nível superior em `hallucination.canvas`, para que a descodificação de uma
++     imagem não compile também a maquinaria de recursos com âmbito: ele não está no âmbito
+
+@ 0 1 0 1c45a5287a95a5321bf36f1215d8eb16
++     no seu tipo não tem `pixel`; `Raster#apply` lê-o como um `Chroma`, e `repack[Rgba]` dá-lhe
+
+@ 0 1 0 164e79e6fdfb412d0fb91e3f7f37f0cb
++     layout que o raster já tem devolve o mesmo raster, de modo que `decoded.repack[Rgba]` não
+
+@ 0 1 0 1e8d133b45519de402b223ffc2f61a41
++       O fantasma de forma para uma imagem PNG, e o objeto companheiro que guarda o seu codec. Um PNG é
+
+@ 0 1 0 16ce126d8e4599e7116f227af8202ba3
++       como candidato ao reconhecimento com `Png()`. O seu tipo de média é `image/png`, e ele
+
+@ 0 4 0 1c0c6eb002a4469d10bbd75905c223a2
++       Na JVM, `hallucination.png` descodifica e codifica por meio de `javax.imageio`. Em
++       Scala.js e WASI, usa o seu codec em Scala puro, sobre o `Zlib` do pneumatic: a
++       descodificação cobre cada chunk crítico e cada tipo de cor (tons de cinza, truecolor,
++       paleta, com e sem alfa), profundidades de bits de 1 a 16 (amostras de dezasseis bits são
+
+@ 0 2 0 0cbe310e605583b814044a16706872dc
++   entry .rasterization   o given `Png is Rasterizable`, no âmbito implícito
++       Nome `PNG`, tipo de média `image/png`, alfa `true`; `sniff` verifica os dois primeiros
+
+@ 0 1 0 08d6f05ad6b4f63d009080073f792275
++       O fantasma de forma para uma imagem GIF, e o objeto companheiro que guarda o seu codec. Um GIF é
+
+@ 0 1 0 15927e083b9b13110e2dd93191e050c5
++       para reconhecimento com `Gif()`. O seu tipo de média é `image/gif`. Um GIF descodificado
+
+@ 0 2 0 080bbb3e324b148c05e415a49479f179
++       Na JVM, `hallucination.gif` descodifica e codifica por meio de `javax.imageio`. Em
++       Scala.js e WASI, usa o seu codec em Scala puro: a descodificação lê GIF87a e GIF89a, com
+
+@ 0 1 0 01747bbb3945e4ba1ceae27897e5a415
++       quadro sobre o ecrã lógico — os quadros posteriores de uma animação são ignorados — e
+
+@ 0 2 0 1768db7e38033b6d14e92fa871b221bd
++   entry .rasterization   o given `Gif is Rasterizable`, no âmbito implícito
++       Nome `GIF`, tipo de média `image/gif`, alfa `true`; `sniff` verifica os três bytes
+
+@ 0 1 0 1d3246995f30847c0d58a288583f6baa
++       O fantasma de forma para um bitmap do Windows, e o objeto companheiro que guarda o seu codec. Um BMP
+
+@ 0 1 0 1550d829e5d5e9c80b0776a5c104f40d
++       para reconhecimento com `Bmp()`. O seu tipo de média é `image/bmp`, e o seu codificador
+
+@ 0 2 0 14680b7fbf285a7510f5121bff618584
++       Na JVM, `hallucination.bmp` descodifica e codifica por meio de `javax.imageio`. Em
++       Scala.js e WASI, usa o seu codec em Scala puro: a descodificação lê imagens de paleta de 1,
+
+@ 0 2 0 03a8ab240d4bfec4073c2f857292d802
++       alfa num cabeçalho V4 ou V5 produzindo um raster `Rgba`), em qualquer ordem de linhas,
++       e lança `Raster.Error` com motivo `UnsupportedVariant` para um ficheiro codificado com
+
+@ 0 2 0 18b07bb08153b0281324acaed13c37d5
++   entry .rasterization   o given `Bmp is Rasterizable`, no âmbito implícito
++       Nome `BMP`, tipo de média `image/bmp`, alfa `false`; `sniff` verifica os dois bytes
+
+@ 0 1 0 0de97bede8b9c46910d6bb08866bb2a2
++     desses formatos e fornecer o seu próprio `Raster.Formats`.
+
+@ 0 1 0 1692157a7461b3b408f843d91de2ef44
++ entry .construables   os vínculos de tipos de média que interpretam um corpo HTTP como um `Raster`, importados pelo nome
+
+@ 0 1 0 07b269829648c4dc0b0e28218eeac4c0
++       A família `Construable` do gesticulate mapeia um tipo de média, como string singleton,
+
+@ 0 1 0 0c110fa4f8f2964101e7543abd310891
++       `image/bmp`, `image/jpeg` e `image/webp`. Um cliente que obtém o tipo de média de uma
+
+@ 0 1 0 0c1a4235a504abc80d81fc8f9d765f48
++       servidor pode tipar o corpo de um pedido da mesma forma.
+
+@ 0 1 0 04e871f3d5cd15271f2f8ec6c87415d2
++       deles, e cada um é importado pelo nome. O pacote funde-se com o `construables` do
+
+@ 0 2 0 0483f27c4e9a7f9b1ece02720108967d
++       `hallucination.jpeg`, que informa a um cliente com tipos de média (como uma `Api` do
++       apoplexy) que um corpo com tipo de média `image/jpeg` é lido como um `Raster in Jpeg`, por
+
+@ 0 2 0 166119b76bd5087c1e09fc3137ff43ff
++       `hallucination.webp`, que informa a um cliente com tipos de média (como uma `Api` do
++       apoplexy) que um corpo com tipo de média `image/webp` é lido como um `Raster in Webp`, por
+
+@ 0 1 0 0eeb43f58b211a5016557af81d9a8b79
++       `Jpeg` é o tipo de formato fantasma de um raster JPEG, `Raster in Jpeg`, e o seu objeto companheiro
+
+@ 0 1 0 09649509a838fc900080004c79ca6bb1
++       âmbito implícito onde quer que `Jpeg` seja nomeado. `Jpeg()` devolve essa mesma
+
+@ 1 1 0 018ee253d4ae6b540055c6629e60ded5
++       escrito num tipo.
+
+@ 0 1 0 06ee97a5706c3945165cd9c6f3413dbe
++       `Raster.Error.Reason` quando o codec puro os descodificou: `Truncated` para dados que
+
+@ 0 1 0 0b044063c7d137c20ed1c5d770f19a51
++       nunca falha: `encode` aceita qualquer `Raster`, qualquer que seja o seu layout de pixels, e
+
+@ 0 1 0 1c81a8303013c61f1c087b85eaea18ef
++       por plataforma: na JVM, a descodificação e a codificação passam por `javax.imageio`, cujo
+
+@ 0 1 0 1d3cb6fbbc13e54515b67f0e5f6aa9f9
++       descodificadores concordam de perto, mas não bit a bit, já que cada um usa a sua própria
+
+@ 0 1 0 14539263f2e6a10a0b438f3f52be92e0
++       O descodificador puro lê imagens baseline e progressivas com codificação de Huffman, com
+
+@ 0 2 0 1237db8aca5f4953111e8fa2b3e70071
++       é um parâmetro da API pública, então um programa que precise de outra deve fornecer o seu
++       próprio `Jpeg is Rasterizable`. O backend da JVM grava com as predefinições de
+
+@ 0 1 0 09a68e1e01b1413f0b28c698ec023e9d
++       Devolve `.rasterization`, de modo que `Jpeg()` pode ser listado em `Raster.Formats(…)`
+
+@ 0 4 0 157fc107b60ba29c0a6a724b3120da30
++   entry .rasterization   o given `Jpeg is Rasterizable`: o codec JPEG, no âmbito implícito
++       Chamado `JPEG`, com tipo de média `image/jpeg` e sem canal alfa. O seu `decode` lê um JPEG
++       num `Raster`, lançando `Raster.Error` com uma `Tactic[Raster.Error]` no âmbito; o seu
++       `encode` grava qualquer raster como JPEG, descartando o alfa; e o seu `sniff` é verdadeiro
+
+@ 0 1 0 125be236a7a1dd1418b780f10401e11a
++       distingue um JPEG dos outros formatos sem descodificá-lo. Na JVM, ele delega a
+
+@ 0 1 0 11bb967cedf0d05a18b0c6e39c09a846
++ entry .Webp   o formato WebP: `Raster in Webp`, lido nas suas formas com perdas, sem perdas e estendida
+
+@ 0 3 0 18dfa98cc02edcac06b1f804ef946385
++       `Webp` é o tipo de formato fantasma de um raster WebP, `Raster in Webp`, e o seu objeto companheiro
++       guarda o codec como o given `.rasterization`, um `Webp is Rasterizable`, no âmbito
++       implícito onde quer que `Webp` seja nomeado. `Webp()` devolve essa instância como um
+
+@ 1 1 0 07d7fd8204641fc50c4ec8becdcbf252
++       escrito num tipo.
+
+@ 0 2 0 19908f5f522d521a0f92476c8012bdff
++       Rust `image-webp`, corre igualmente na JVM, em Scala.js e em WASI, e os mesmos bytes são
++       descodificados para os mesmos pixels em cada um. O descodificador é exato byte a byte em
+
+@ 0 2 0 0e612a30b2eefe9712da7a01ee92b012
++       O descodificador lê os três tipos de contentor pelo primeiro chunk após o cabeçalho
++       RIFF: uma imagem `VP8L` sem perdas, com as suas transformações de preditor, de cor, de
+
+@ 0 1 0 0830791bc317b2e91a2824d60643ddbe
++       intra, desquantização e o filtro de laço, produzindo um raster RGB opaco; e um contentor
+
+@ 0 2 0 1fd7c5cb9ca1103e026281676235d476
++       comprimido com VP8L, com qualquer um dos quatro filtros) e, assim, é descodificada para
++       RGBA, e uma animação é descodificada apenas para o seu primeiro quadro, composto sobre o
+
+@ 0 1 0 133f9f8ad2aac66c0f39a5266aae8338
++       perdas fornece o seu próprio `Webp is Rasterizable`.
+
+@ 0 2 0 026e35f2777d67091f06b909acb7a097
++       zero, uma compressão de alfa desconhecida ou um ficheiro estendido sem nenhum dos chunks
++       que o descodificador conhece.
+
+@ 0 1 0 1f2201bbe6ca66901da9eed532a1df69
++       perde o seu canal alfa e parte da precisão:
+
+@ 0 2 0 1783589305b269a90a0c037571286929
++       Devolve `.rasterization`, de modo que `Webp()` pode ser listado em `Raster.Formats(…)`,
++       testado diretamente com `Webp().sniff(data)` ou casado num `Raster.Error`: um
+
+@ 0 5 0 00a742c5c2f630f81040e43d62039454
++   entry .rasterization   o given `Webp is Rasterizable`: o codec WebP, no âmbito implícito
++       Chamado `WEBP`, com tipo de média `image/webp` e um canal alfa. O seu `decode` lê um WebP
++       sem perdas, com perdas ou estendido num `Raster`, lançando `Raster.Error` com uma
++       `Tactic[Raster.Error]` no âmbito; o seu `encode` grava qualquer raster como um WebP VP8L
++       sem perdas, mantendo o alfa quando o raster o tem; e o seu `sniff` é verdadeiro para dados
+
+@ 0 1 0 18b53ffa7eaf095a073662c5850925ee
++       como `Raster.Formats#recognise` distingue um WebP dos outros formatos sem descodificá-lo.

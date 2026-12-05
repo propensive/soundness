@@ -1,0 +1,76 @@
+jiku 2 language
+
+@ 0 9 0 1200b802b80928491c1c4517f501d8e4
++     Um estilo é um given, escolhido importando-o por nome — `import soundness.*` não traz
++     nenhum, já que `import pkg.*` não importa givens — de um de três pacotes de escolhas:
++     `treeStyles` (`squareTreeStyle`, `roundedTreeStyle`, `asciiTreeStyle`) para um
++     `TreeDiagram`, `dagStyles` (`boxDrawingDagStyle`, `asciiDagStyle`) para um `DagDiagram`, e
++     `laneDagStyles` (`boxDrawingLaneDagStyle`, `asciiLaneDagStyle`) para um `LaneDagDiagram` e
++     um `LayeredDagDiagram`. Os estilos de raia medem glifos em células de exibição, por isso
++     também precisam de um `Text is Measurable` no escopo, como `textMetrics.uniformMetric`. Cada
++     estilo é parametrizado pelo tipo de linha que renderiza, de modo que um diagrama é
++     renderizado diretamente em texto de terminal estilizado, com a estrutura em uma cor e os
++     rótulos em outra.
+
+@ 0 3 0 0e06b9e001906fa7192b3cd538cb2f21
++       As linhas são expostas — `nodes`, `tiles` e `map` — para que um consumidor possa
++       renderizá-las ele mesmo: um rótulo colorido para um tipo de nó, uma anotação em outro, com
++       os caracteres de desenho de caixa ainda a cargo do estilo.
+
+@ 0 7 0 12921d871e1f9b7b040bc553b663c15c
++         `Style[line]` transforma uma `List[Tile]` e o rótulo de um nó, do tipo `line`, em uma
++         linha renderizada, e é o que `TreeDiagram#render` e `#flow` obtêm do escopo. Ele é
++         parametrizado pelo tipo de linha, de modo que um diagrama pode ser renderizado tanto em
++         `Text` quanto em saída de terminal estilizada. `TextualStyle` o implementa para qualquer
++         tipo de linha `Textual` a partir de quatro pedaços curtos de texto, que é tudo de que um
++         novo estilo precisa; o pacote `treeStyles` tem três prontos. Um estilo é `Findable`, de
++         modo que a instância `Printable` de um diagrama o encontra no escopo.
+
+@ 0 4 0 0630751ce40a2c4c08076240b496cdfb
++       O desenho não pode falhar: um `Digraph` não tem desenho até que `acyclic` o tenha
++       convertido. Ele é renderizado por meio do `Style` no escopo, do pacote `laneDagStyles`, que
++       também requer um `Text is Measurable`; um diagrama é `Printable` com um `Style[Text]` no
++       escopo e um nó `Showable`, com cada nó rotulado como ` node`.
+
+@ 0 19 0 125d5a4b4759da8b11257a308d64ad42
++   entry .apply   o layout em raias de qualquer grafo `Nodal` e `Topological`
++       Obtém do escopo as instâncias `Nodal` e `Topological` do grafo; um `Dag`, uma `Topology`
++       congelada e um `Hasse` as fornecem sem import. Um grafo vazio não tem linhas.
++   entry .printable   escreve um diagrama em um terminal, com cada nó rotulado como ` node`
++       Requer um `Style[Text]` (um dos `laneDagStyles`, com um `Text is Measurable`) e um tipo de
++       nó `Showable`.
++   entry #lines   os ladrilhos de cada linha e, para uma linha de nó, seu nó; `Unset` para uma linha de conexão
++   entry #size   quantas linhas existem, contando juntas as linhas de nós e as de conexão
++   entry #render   as linhas como texto renderizado, com um rótulo depois de cada nó, ou também com um glifo por nó
++       `render(label)` desenha todo nó com o glifo `node` do estilo (`● ` no estilo de desenho
++       de caixa) e acrescenta `label(node)` à sua linha. `render(glyph, label)` desenha cada nó
++       com `glyph(node)`, alargando a coluna do nó até o glifo mais largo nela, medido em células
++       de exibição pelo `width` do estilo, de modo que as linhas de conexão permanecem alinhadas.
++   entry #compact   o diagrama sem as suas linhas de conexão de pura passagem
++       Uma linha de conexão feita apenas de raias `Vertical` (mais de uma) e espaços não diz
++       nada que as linhas vizinhas não digam, por isso `compact` a remove; uma linha com
++       exatamente uma raia — uma aresta direta para o nó seguinte — permanece, assim como
++       qualquer linha que se curve.
++   entry #nodes   o nó de cada linha de nó, na ordem de desenho
++   entry #tiles   os ladrilhos de todas as linhas, incluindo as de conexão
+
+@ 0 7 0 1f0a04274060272a0daf4afae9bb24c2
++       `LayeredDagDiagram(graph)` organiza qualquer grafo que admita uma ordem topológica — um
++       `Dag`, uma `Topology[node]^{}` congelada ou um `Hasse` — pelo arranjo `layered` do grafo:
++       cada nó em um nível, dependências acima dos dependentes, os nós dentro de um nível
++       ordenados para minimizar cruzamentos, e uma aresta que abrange vários níveis passando reta
++       pelos níveis intermediários. Cada nível é uma linha de ladrilhos `Node` nas suas colunas, e
++       entre os níveis uma linha de conexão curva cada aresta da sua coluna superior para a
++       inferior. Um nó toma a coluna mediana dos seus vizinhos no nível de cima, de modo que uma
++       aresta reta permanece reta.
+
+@ 0 8 0 1c4cddb2f134529f17a6ced55937d9f3
++       O `Ranking` no escopo decide os níveis: por padrão, um nó fica um nível abaixo da sua
++       dependência mais profunda, de modo que todo nó que não depende de nada compartilha a
++       primeira linha; `import rankings.balancedRanking` puxa cada nó que tem dependentes para
++       baixo, até o nível acima do seu dependente mais raso, o que encurta uma aresta longa de uma
++       origem que só alimenta algo profundo. As linhas renderizadas de um grafo dado, portanto,
++       dependem do ranking e da minimização de cruzamentos, de modo que uma expectativa
++       armazenada precisa ser regenerada quando qualquer um deles muda. Ele é renderizado por meio
++       do `LaneDagDiagram.Style` no escopo, como `LaneDagDiagram`, e é `Printable` com um
++       `LaneDagDiagram.Style[Text]` e um nó `Showable`, com cada nó mostrado como `● node`.

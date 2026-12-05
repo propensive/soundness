@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 1 0 00f75231b146af210f5d4a044c0934c5
++   entry .capabilities   adjusts the client capabilities derived from the registrations, last, at initialisation
+
+@ 0 1 0 15196bcfee70cd9b0d3480dd113ef1c3
++   entry .connect   connects to an agent for the duration of a block: registers handlers, initialises, lends a connection
+
+@ 0 1 0 11d349e1db95777103a97b6f033d1801
++         initialised `Acp.Connection`, reached as `Acp.connection`, and its value is the value
+
+@ 0 2 0 1a7cca794e53eed100203c423c5e89c9
++     entry #agentCapabilities   what the agent reported it can do, at initialisation
++     entry #authMethods   the ways the agent offered to authenticate, at initialisation

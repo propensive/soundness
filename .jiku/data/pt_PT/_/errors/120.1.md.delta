@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 1cb1bbe35850db2105e8d8ee5d621505
++ Lançado quando o Austronesian não consegue desserializar um valor a partir da sua representação
+
+@ 0 1 0 13aa9a652b3ef6411f1fff0ff1c28379
++ O Austronesian codifica valores Scala numa representação construída apenas com tipos padrão do
+
+@ 0 1 0 0cf31b52227982110c70d886b0125d43
++ classloaders ou de processos. Este erro é lançado durante a descodificação, quando um valor Pojo
+
+@ 0 1 0 046443fd90e7e3e717b4269393cffce1
++ Confirme que o valor foi codificado a partir do mesmo tipo para o qual está a ser descodificado, e

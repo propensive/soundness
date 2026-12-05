@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 1 0 02eb16cc298f4a310faf1e6537badecb
++ info   um pressionamento de tecla como valor: um carácter, uma tecla nomeada, ou qualquer um deles mantido com modificadores
+
+@ 0 1 0 0ea9db25e3973bdb1d3a37e3725cbb6d
++     _Clavichord_ é o vocabulário de teclas partilhado por tudo em Soundness que lê ou produz
+
+@ 0 2 0 0a6b7b53b89b8b6e1b2a79a57239d0be
++     de ambos: profanity descodifica as sequências de escape de um terminal em valores `Keypress`, e
++     tarantula renderiza-os como as ações de tecla definidas pelo protocolo WebDriver, sem que um
+
+@ 0 1 0 03eafb330a82841c0ca7e7892360bb90
++     Um `Keypress` é um carácter comum, uma tecla de função, uma das teclas de edição nomeadas,
+
+@ 0 1 0 1c59a52ffc84009a0e1b260e2c44e889
++ entry .Keypress   uma tecla tal como pressionada: um carácter, uma tecla nomeada ou de função, ou uma mantida com modificadores
+
+@ 0 1 0 12154458e823707b1d8a829cafb936a9
++       - `CharKey(char)`, um carácter comum, com qualquer shift já aplicado (um `a` com shift é
+
+@ 0 3 0 186c858e395c08a6199a699679639de9
++       - `EscapeSeq(id, content*)`, uma sequência de escape sem outro nome, identificada pelo seu
++         carácter final de identificação e pelos seus parâmetros;
++       - e os modificadores, que se aninham para fora numa ordem fixa: `Shift` de uma tecla de
+
+@ 0 1 0 1ccd2ed78af4e15c13e07ac43cb1b2b4
++         dos caracteres que um código de controlo pode carregar (`'A'` a `'Z'`, `'['`, `'\\'`,
+
+@ 0 1 0 15ba966b7123fda6065e3678cbaea96a
++       função, e o tipo a usar num método que trata apenas teclas de edição.
+
+@ 0 2 0 1c1012e0fb06aa5c10675527962a96b2
++       carácter aparece entre colchetes como ele mesmo, exceto o espaço, `[␣]`; uma tecla de função
++       é `[F5]`; e uma sequência de escape é `[⎋R]`, que mostra o seu identificador mas não o seu

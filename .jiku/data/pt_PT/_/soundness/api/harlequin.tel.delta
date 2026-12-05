@@ -1,0 +1,358 @@
+jiku 2 language
+
+@ 0 1 0 0a3cdde9ea21f3db1d33388f51795319
++     estão no âmbito, o frontend inteiro também é executado, de modo que cada identificador
+
+@ 0 2 0 0cc95275636c6b20001baa63c7ef227b
++     `List` de `SourceCode.Token`s, em que um token tem o seu texto, um `Accent` (a categoria de
++     cor que uma paleta mapeia para uma cor), um `Token.Role` opcional (vinculação ou uso), a sua
+
+@ 0 1 0 1113851ea782861f1652baf2b906fd65
++     o seu tipo.
+
+@ 0 2 0 1b6b58de739c7b681dbb10bd6fe4be79
++     A profundidade do realce é decidida pelo given `Highlight` no âmbito, um dos três do
++     pacote `highlighting`: `tokenizedScala`, o predefinido (é também `Highlight.default`, de modo
+
+@ 0 1 0 188ae5fba5841c51154765c24d3b215d
++     `syntaxHighlighting` e `formattables` fundem-se com os do próprio módulo guarda-chuva.
+
+@ 0 1 0 04b4bf7488a8c73b05de292715989e88
++       `Depth.Typechecked` e `Depth.Compiled`, cada identificador que o typer resolveu carrega o seu
+
+@ 0 1 0 093aa38f5d5bd4c70936a5ef1063e20c
++       falhar: o código-fonte é realçado *com* os seus erros.
+
+@ 0 1 0 0f18a80ab147f1211ead82532352efa3
++   entry .apply   realça um texto numa linguagem, na profundidade do `Highlight` no âmbito
+
+@ 0 3 0 0418359454a97f6f17af6c1aa37eacaa
++       o parser os trata. Um literal de string ou de carácter não terminado no fim da entrada,
++       que o scanner divide num token de erro e um último carácter avulso, é reunido de volta
++       num único token `Error`, de modo que um literal em andamento é realçado como uma
+
+@ 0 1 0 1f4e53cafc1cf30f00ae6bc17d7993cb
++       Um `Array[List[Token]]`, indexado a partir de zero; `#apply` indexa-o, em vez disso, pelo
+
+@ 0 1 0 1a8450aea8a1712d059e760763a68e21
++       Cada `Diagnostic` tem um `Span` em modo de offset dentro do texto, a sua mensagem e a sua
+
+@ 0 1 0 17ac41731ede8a580af99093a2fced6b
++       Um `Completions` é o trecho de texto que uma conclusão escolhida substitui e os seus itens
+
+@ 0 3 0 1db49e4e7b46b29d1052e16a72f1eb3f
++       cursor; com um compilador no âmbito, as próprias conclusões do compilador — membros,
++       nomes no âmbito, tipos numa posição de tipo, e os membros de um recetor `Dynamic`
++       obtidos do seu objeto companheiro `Completable` — são incorporadas. Veja `Scala` para
+
+@ 0 1 0 0df4d08f59dbf9791b69fa9e69a4f784
++       Recebe um `Span` em modo de linha (como um `Token#span`) e dá o `#fragment` da sua primeira
+
+@ 0 1 0 00ec94a3374417841cecc91fddbf45e8
++       `endLine`, inclusive, com `#offset` definido como `startLine` para que os seus números sejam
+
+@ 0 1 0 1083e774164c4e570d8aa39ffbf6bd6c
++   entry .Token   um token de código-fonte realçado: o seu texto, acento, posição, papel e tipo
+
+@ 0 1 0 0d96ff514093b0840ae27c20f122db8d
++         para um identificador de termo ou de tipo, o seu `#role` como vinculação ou uso. Na
+
+@ 0 1 0 0bce5d09ef70c8531b61816728bd7041
++         também tem um `#meta`, que contém o seu tipo como uma `Syntax` do stenography e, num
+
+@ 0 1 0 0aea7dc220e77d191e8ec8e55afa57cb
++         encontrado num stream. Um token é `Showable` apenas como o seu texto, que é o que uma
+
+@ 0 1 0 0a928c588aaab1b215a9998754e48f69
++     entry .Newline   o token que separa as linhas enquanto um código-fonte está a ser montado
+
+@ 0 1 0 0e30594dbf1455cf193f6c9f910cf5d5
++     entry .showable   um token é exibido como o seu texto
+
+@ 0 1 0 0c48dbec5b3f08730efd46e3792d4e34
++         mostrado como `｢Meta｣` sem o seu tipo, já que renderizar uma `Syntax` precisa de um
+
+@ 0 1 0 0d49c649d3ca1abe0b20dbae2ef6813d
++     entry .Meta   o que o typer sabe sobre um token: o seu tipo, e qualquer elaboração da sua chamada
+
+@ 0 3 0 16abb4e1372f40061a4337e46da371df
++           identificadores aos quais o typer deu um tipo: o nome de um `val`/`def` carrega o seu
++           tipo declarado ou inferido, uma seleção ou um identificador o seu tipo, uma árvore de
++           tipo o seu tipo. Os tokens que o compilador não conseguiu tipar (por causa de um erro
+
+@ 0 1 0 0c6cdcc709406bef1a5a467cd2715eba
++           Renderizado com `Syntax#text` (abreviado em relação a um `Imports` no âmbito) ou com
+
+@ 0 1 0 034b3db7cfeaf6d61f78786aa41baf42
++           Presente num token chamado cuja chamada o typer elaborou além do texto-fonte: uma
+
+@ 0 1 0 0e4afc860ffeb1160fa1620378f8d172
++           explicitamente nunca são registados.
+
+@ 0 1 0 0ea7be693fb8207b17edaf0d53c67315
++         `Span.empty` para um token feito à mão; um token num `SourceCode` tem a sua linha e a sua
+
+@ 0 1 0 13d0507f151ad2c008ecd52cf17dba5a
++         Decidido a partir da árvore sintática, de modo que está presente em qualquer profundidade: o
+
+@ 0 1 0 1af6344b5d9ad25f016a8e553dea75ad
++     entry #snip   o token dividido em dois num offset de carácter
+
+@ 0 2 0 07d26a12147bcd530b8e4713e4d8280f
++           `Binding` é o nome que está a ser definido — um nome de `val`, `var`, `def` ou
++           parâmetro, uma variável de padrão (incluindo cada nome num padrão de tupla, um
+
+@ 0 1 0 09b98ba7cac9a8f3183f4e68057bcd0b
++           que está presente na profundidade tokenizada, e é `Unset` num token que não é nem um
+
+@ 0 2 0 14dd8f671791f59f069a6c2863a65409
++           Um papel é exibido como o seu nome em minúsculas.
++       entry .showable   um papel é exibido como o seu nome em minúsculas
+
+@ 0 1 0 1b1f29080039db131941e84e39f1404c
++       `String` um literal de string, de carácter ou de string interpolada; `Term` um
+
+@ 0 1 0 050457fcc5a1942c1e1595caaf2b3e20
++       branco, os comentários e qualquer outra coisa que o scanner saltou.
+
+@ 0 1 0 13bce412b686f005118ec8289286ffe9
++       `Token.Role`, de modo que o nome de um `val` e um uso dele partilham um acento, e uma
+
+@ 0 1 0 0160d95a71234fc6133aec420e8c005d
++       terminal, `ScalaSyntaxPalette` dá a cada acento a sua cor; em HTML, `CommonFormattable` faz
+
+@ 0 2 0 07e214076308b61302131080c8e0e973
++       Um acento é exibido como o seu nome em minúsculas: `Accent.Keyword.show == t"keyword"`.
++   entry .showable   um acento é exibido como o seu nome em minúsculas
+
+@ 0 3 0 18f07dc3ebc550471dbcc548a1bbb311
++       Um sealed trait com duas instâncias, os objetos `Scala` e `Java`. O seu método
++       `#highlight` é o ponto de entrada da biblioteca, e o seu tipo `#Context` permite que uma
++       linguagem diga o que envolve um fragmento — um termo ou tipo Scala, em vez de um ficheiro
+
+@ 0 2 0 16969b50c023b12a0b3f3cd0c10f1395
++   entry #highlight   realça um texto nesta linguagem, na profundidade do `Highlight` no âmbito
++       `language.highlight(text, context, caret)(using Highlight)`: envolve o texto como o seu
+
+@ 0 2 0 098e221a46b5d9a010b6e288cdf0a08d
++       resultado (`#postprocess`). `context` tem como predefinição `Unset`, uma unidade de compilação
++       completa, e `caret`, um offset `Ordinal` dentro do texto, tem como predefinição `Unset`, o que
+
+@ 0 1 0 0ecd57329291edfa0b4bc9f619730a1a
++       `Term` num `val` e um `Type` num alias `type`.
+
+@ 0 1 0 0d29606bc02e0cd91486d9e538b17e2c
++       próprio scanner e o próprio parser do compilador; com um compilador no âmbito
+
+@ 0 1 0 1f1d5b52ac12060f1197ec931085ded3
++       também o frontend, de modo que cada identificador conhece o seu tipo, e `compiledScala`
+
+@ 0 1 0 0b09a4602104792b0c445f9ba826d2c1
++       tipo — é realçado num `Scala.Context`, que o envolve para que ele possa ser analisado e
+
+@ 0 1 0 1c716bea0eb733b806d42b307bb81a12
++       oferece `val` e `var`, `xs match ` oferece `case`, e uma posição que tem de ser um nome
+
+@ 0 2 0 1433d80a61c7e089019821c2292b2bba
++       âmbito, o motor interativo do compilador acrescenta membros depois de um `.`, nomes no
++       âmbito para um identificador isolado, e apenas tipos, módulos e pacotes numa posição de
+
+@ 0 1 0 1c4b3c0a6ad870cf10834c3c0e50009f
++       Um membro de um recetor `scala.Dynamic` não tem símbolo a concluir, de modo que, quando o
+
+@ 0 1 0 1dfce91953b3504c1439ff5eb461d276
++       membros o tipo refinado do recetor admite.
+
+@ 0 2 0 13610fdac899b4d70164b089878888c1
++       Java recebem os seus acentos; só a profundidade tokenizada se aplica, já que o frontend do
++       Scala não tipa Java. O seu único `Java.Context`, `Top`, é uma unidade de compilação inteira.
+
+@ 0 1 0 1c67dbe6b18d00e00209a54a3d377e0c
++ entry .Highlight   a profundidade do realce e o compilador que ele executa: o given de cada chamada a `highlight`
+
+@ 0 2 0 17cc63e09bf58a230266fc0c1121c5a4
++       a sua `#depth` diz se apenas tokeniza, se executa o typer ou se executa também as fases
++       posteriores, e a sua `#compilation` descreve o compilador a executar quando a profundidade
+
+@ 0 1 0 0fcdfe50d00f9cf006569b43790ffaec
++   entry .default   o realce predefinido, `highlighting.tokenizedScala`, no âmbito implícito
+
+@ 0 1 0 03a95cee74afcc3316b217ebd85750d7
++       âmbito léxico, de modo que `Scala.highlight(text)` não precisa de import para o realce
+
+@ 0 1 0 089531fcc3b0293e06a21e9b4fb63d10
++         A predefinição é `Unset`, caso em que um contexto é criado do zero a partir de `#classpath` e
+
+@ 0 2 0 1be19b41523d3a3e06460bdd16eabe8f
++         Uma sessão aquecida dá, em vez disso, o seu contexto base: cada execução recebe um filho
++         novo dele, de modo que o que a sessão já carregou e compilou está no âmbito.
+
+@ 0 2 0 09dfdb0ac2811d8e1c6af6a65b611504
++     classpath. `Typechecked` executa o frontend do compilador até ao typer, de modo que os
++     identificadores carregam os seus tipos (`SourceCode.Token.Meta`), os diagnósticos são
+
+@ 0 2 0 1d0d63faa679c702174b56e3539d5c41
++     a ser lidos da execução interrompida no typer, de modo que permanecem no nível do
++     código-fonte. O given `Highlight` no âmbito carrega a profundidade.
+
+@ 0 1 0 0e72eff29fcd8bb4129a006181ee5275
++       âmbito, e `import highlighting.*` não importaria um given, de modo que um é importado
+
+@ 0 3 0 012bddd4fb2bb865044ce115b3b73d6e
++       `Depth.Typechecked`: executa o frontend do `Scalac` do anthology dado, com os seus argumentos
++       de linha de comando, sobre o `LocalClasspath` dado (as suas entradas de diretório e de JAR,
++       unidas com o separador da plataforma). Precisa dos dois como givens no âmbito. Cada
+
+@ 0 2 0 11cf9bd05abcceec11c914617f6fcd04
++       `Depth.Typechecked`, executado no próprio compilador da sessão e num filho do seu
++       contexto base, a partir do `Scalac.Session.Frontend` dado no âmbito — o valor que
+
+@ 0 1 0 040752f05b9e54b013182a64cb72ddfa
++       seja carregada de novo, de modo que um REPL pode realçar cada linha contra as suas
+
+@ 0 2 0 0aafafb0be6eb49413ac24dd7047c11b
++       Dois cuidados: ele precisa de ser executado na thread da sessão, como as próprias
++       compilações da sessão (o compilador fixa a sua base de contexto na thread da sua primeira
+
+@ 0 2 0 0d36f5ada524fa1f01bacecccfb0c7b4
++       nível superior que ele define permanecem no âmbito ali até que o próximo trecho os
++       substitua. O frontend é obtido de novo a cada uso, já que uma sessão substitui o seu
+
+@ 0 1 0 0a457089ab8bd21e001df9c078a17600
++ entry .Diagnostic   um diagnóstico do compilador capturado durante o realce: o seu trecho, a sua mensagem e a sua importância
+
+@ 0 1 0 0f8e65759d66a3921e4496fd2f3cd352
++       `#span` é um `Span` em modo de offset (um offset de carácter dentro do texto e um
+
+@ 0 1 0 0d2bd3d26476f3eb02666fe7836726f5
++       de um token ou vários tokens; um renderizador reaplica-o aos tokens com que ele se
+
+@ 0 1 0 089d1e6321c3aed90b371450072d2c6d
++       compilador para mensagens repetidas numa mesma posição aplica-se.
+
+@ 0 1 0 10b940ecdf7f19cf18f584772414b82d
++ entry .Completion   uma candidata a conclusão: um nome, a sua categoria e a sua assinatura
+
+@ 0 2 0 0378555c6f8bdc82008516a9828822f6
++     expressas nos tipos do prophesy. Uma `Completion` tem o `name` a inserir, a sua `kind`
++     (`Term`, `Method`, `Given`, `Extension`, `Type`, `Module`, `Package` ou `Keyword`), a sua
+
+@ 0 1 0 04e7190672608dbd198057bdff9b43ca
++ entry .Completions   o resultado de um pedido de conclusão: o trecho a substituir e as candidatas
+
+@ 0 1 0 12e7845b1044299c09c8fa7f7be8e7b5
++       carácter dentro do texto, com o cursor logo depois do carácter em `offset - 1`.
+
+@ 0 1 0 1f38e97ecb7b73961ebb253488594ebc
++   entry .identifierChar   se um carácter pode fazer parte de um identificador alfanumérico
+
+@ 0 1 0 0375ba60f1bbfdb7167a65fa69dcbd64
++   entry .identifierStart   o offset em que começa o identificador parcial que termina num offset
+
+@ 0 1 0 1f8250afedc1d77b0a56901e76c7082a
++       cursor não vem depois de um carácter de identificador.
+
+@ 0 1 0 095ebdaa5ecec138088b75597eb76d11
++       `memberBase(code, offset)` divide o texto no cursor em base — tudo até ao `.`
+
+@ 0 1 0 09209bb04705296f0294a7d4206eed1b
++       `Unset` quando o cursor não está a selecionar um membro (um identificador no primeiro
+
+@ 0 3 0 1a855727e43de65310f854f15ff7dbb4
++       `import`, `export`, `case`, `extension` e `new`: um nome que segue uma delas está a ser
++       definido, importado ou construído, de modo que não é um recetor infixo.
++   entry .infixBase   o recetor de valor antes de um espaço e de um nome parcial, com um `.` sintético
+
+@ 0 1 0 08d79a5739164017022b1f5b90b220a3
++       branco, que é um método infixo a ser digitado —, `infixBase(code, offset)` é a expressão
+
+@ 0 4 0 07d7a177fb84d6b117496d9df071c693
++       quando não há recetor de valor: o token antes do espaço é uma palavra-chave (reservada ou
++       contextual: cada palavra-chave do Scala 3 é rejeitada, de modo que `erased ab` e
++       `inline de` não dão recetor), um operador, uma vírgula ou um colchete de abertura, ou um
++       nome numa posição de definição ou de import (`val xs ma`). Um recetor entre parênteses
+
+@ 0 1 0 12f790269255b7371122615b7366fe8a
++       colchetes ou parênteses, parando num operador, num espaço ou num colchete de
+
+@ 0 1 0 1ffe6177edaf3a240cc7a3ba70205f30
++       completa o fragmento. Os colchetes dentro de literais de string e de carácter (simples,
+
+@ 0 1 0 0fb799cff77335d91e013c636735f698
++       grupo ainda pode ser percorrido. O scanner não vê dentro do `${…}` de uma
+
+@ 0 3 0 1ae3fdfe7d8debaf15a00b9b3aa25f2c
++   entry .outermost   o offset do primeiro carácter de profundidade zero que satisfaz um teste
++       `outermost(code, ':')` é o offset do primeiro `:` fora de cada grupo entre colchetes, de
++       cada string e de cada comentário — os dois-pontos do tipo de retorno em
+
+@ 0 1 0 0fc66e73977c44b013e084a86fc19952
++       `outermost(code)(predicate)` testa, em vez disso, o offset de cada carácter de
+
+@ 0 1 0 0509e68e58f122810660cb9947f5ea18
++       nível superior é a sua própria parte única.
+
+@ 0 1 0 17aa8f596e71ec0f03ac0b8e69268246
++       `groups(code)` dá as cláusulas de parâmetros do cabeçalho de uma definição sem os seus
+
+@ 0 1 0 0c697ba32e7b09d61fdd443c2d3bcbfa
++       `using c: C` — e `groups(code, '[')` as suas cláusulas de parâmetros de tipo. Um grupo aberto
+
+@ 0 1 0 0d35c705a3409e210f6dcb4c158112db
++       num cursor, que o `ScalaKeywords.pattern` do prophesy consulta. O mesmo mapeamento serve
+
+@ 0 1 0 079fd13828b8d5bf160f9af31f0eac22
++       um cursor usa-o; um hospedeiro que quer o próprio contexto chama `context`.
+
+@ 0 1 0 05cff1f68d84922e015bdd26877b8f41
++   entry .context   o identificador parcial num cursor e o contexto invertido de lexemas antes dele
+
+@ 0 2 0 107ffb976268fba40a87e3d2c4f0d805
++       quando o cursor não vem depois de um carácter de identificador) e os lexemas que o
++       precedem, do mais próximo para o mais distante, no máximo `limit` (8 por omissão) deles. O
+
+@ 0 1 0 0d0b3254a9674ac309b933a90d2718d8
++       nenhum compilador é executado. Um cursor numa linha vazia indentada no mesmo nível ou
+
+@ 0 1 0 1d7fb0dcadbf8df10cd6dc9599da6104
++     em itálico) — e três para a margem do renderizador numerado: `margin` como o seu fundo,
+
+@ 0 1 0 17ca7f996d9527be12c124716f44603b
++     Nenhuma biblioteca traz uma paleta predefinida, já que uma paleta é uma escolha de cores; um
+
+@ 0 1 0 136113cd7fd6b958045eed1108b1b3e7
++       label Uma paleta do iridescence, com as duas cores que cada paleta tem
+
+@ 0 1 0 06fde540c9e9fe1a08641b0f1e19524a
++       `ScalaSyntaxPalette` no âmbito. `numberedTeletypeable` e `unnumberedTeletypeable`
+
+@ 0 3 0 155acb70bb684208074738ae9c1f1443
++   entry .numberedTeletypeable   renderiza um `SourceCode` com uma margem de números de linha, marcando o seu foco
++       Cada linha é precedida do seu número (a partir de `SourceCode#offset`), alinhado à direita
++       na largura do número da última linha, na cor `accented` da paleta sobre o seu fundo
+
+@ 0 1 0 12bcb9c69d88cdf11be23449af0db3d3
++       de uma linha só e de largura zero recebe um circunflexo `╱╲` abaixo da sua coluna, e um de
+
+@ 0 2 0 0c207d5bec13bb4c0ebd45c57c0c4f40
++   entry .unnumberedTeletypeable   renderiza um `SourceCode` apenas como as suas linhas, coloridas por acento
++       As linhas unidas por quebras de linha, cada token na cor do seu acento, sem margem e sem
+
+@ 0 1 0 1fa041cd22bdd2ee17d78676c04147da
++       `java` num documento Markdown é realçado com `Scala.highlight` ou `Java.highlight` e
+
+@ 0 1 0 1d548ef77da325ba0befb79f3a1afcd6
++       `<span class="line">` e cada token um `<code>` cujas classes são o seu acento e o seu papel.
+
+@ 0 1 0 005ca1e10fa0637c0d37ef2f60890e3c
++       palavras-chave, e `.binding` pode pôr as vinculações em itálico por cima da cor do seu
+
+@ 0 1 0 03522123748342d10af454803ab46127
++   entry #classes   as classes CSS de um token: o seu acento, e o seu papel se ele tiver um
+
+@ 0 2 0 168faa592f20b28503e124977c1611fe
++       `element(accent, role, text)` é o elemento `code` com `#classes` como o seu atributo de
++       classe e o texto do token como o seu conteúdo.
+
+@ 0 1 0 1235a64331a2b5ae1904d1decd327ceb
++       `CachedLogicalPackage` sem valor predefinido; o shim da 3.9 omite-o e o shim da 3.10 passa

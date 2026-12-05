@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0b7b31e18bae369f00f3ffb66a12a980
++ manual serialisation. A digest is a value, and its bytes are written in hexadecimal or Base64
+
+@ 0 1 0 0c0b285a1fc71e4102aa34cc66ab2b20
++ - The input must be serialised to bytes by hand before it is hashed.

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0511cc183fb6bcbd0eb07449d3924bc7
++ Um tipo de média é um valor com partes tipadas, e nunca uma string a ser concatenada. Um parâmetro
++ como o conjunto de caracteres é acrescentado aplicando o tipo de média a um argumento nomeado.

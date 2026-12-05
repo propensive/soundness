@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 0cc9669ae50297201ffa4828585ab54a
++ A relativization or join was attempted between two paths that have
+
+@ 0 1 0 06c4ef4182d84280113723f299e9918e
++ relativizing; otherwise, work in absolute paths throughout.
+
+@ 0 1 0 0bb1e34b4d9221131f50136315852c4d
++ **Resolution.** Sanitize component names against the target

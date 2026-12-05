@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 3 0 0737fc2d0fa89b8a0de0bf00a67c58f7
++ Profanity rzuca ten błąd, gdy użytkownik naciśnie klawisz anulujący interakcję (np. `Esc`)
++ przy zapytaniu, które wymaga dokonania wyboru.
+
+% 0 1 0 050bba268cfdde001796fb2051e9cab2

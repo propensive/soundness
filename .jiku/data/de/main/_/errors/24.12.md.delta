@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 3 0 09a15ec7ae736c960d303df30ec48a90
++ `mitigate` verlangt, dass sein Argument eine partielle Funktion ist, geschrieben
++ als Klauseln der Form `case … => …`, damit das Makro jeden Zweig analysieren kann,
++ um festzustellen, welche Fehler behoben werden.
+
+% 0 1 0 14b3c3800e57218a19eda60c722c97ce

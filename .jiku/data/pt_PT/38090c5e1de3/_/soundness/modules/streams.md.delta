@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0e473ff88b922de71e9136031d60531f
++ O que um bloco escreve nos dois streams pode ser recolhido em vez de exibido. `Stdio.capture`
+
+@ 0 1 0 1e86715a321e0dbb11d1db8714bbeba0
++ executa o trecho de código de um utilizador geralmente quer o mesmo. `Err.divert(Out)` envia para a

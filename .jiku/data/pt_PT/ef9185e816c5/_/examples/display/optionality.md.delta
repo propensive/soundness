@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 093e7240492ac054006f54e839050a11
++ ingénua não permitiria distingui-lo de um `Int`. `inspect` marca a diferença: um valor presente

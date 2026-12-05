@@ -1,0 +1,376 @@
+jiku 2 language
+
+@ 0 8 0 10a37fa7b6f2df8f1ea33a641972d401
++     协议的词汇被建模为 `object Lsp` 中的普通 case class 和枚举：`Lsp.Position`、`Lsp.Range`、`Lsp.Diagnostic`、`Lsp.Hover`、`Lsp.CompletionList`、`Lsp.ServerCapabilities` 等，每个都带有派生的 JSON 编解码器，因此处理函数接收类型化值、返回类型化值，从不手工拼装 JSON。
++     传输层接口本身是七个 `@rpc` trait（`LspLifecycle`、`LspLanguage`、`LspNavigation`、`LspEditing`、`LspAdvanced`、`LspWorkspace`、`LspResolve`），在 `Lsp` trait 中合并；`Lsp.Dispatch` 将它的任意实现变成 JSON-RPC 分发器，`Lsp.Connection` 则为每个 trait 持有生成的客户端代理。
+
+@ 0 10 0 0888b5a35af968671c8729ed5e50531d
++         带有 `range` 的事件在该范围的 UTF-16 偏移处拼接文本；不带 `range` 的事件替换整个文档，使用完全同步的编辑器就是这样报告每次更改的。
++         `Connection#edit` 发送一组这样的事件，`Connection#replace` 发送不带范围的形式。
++     entry #range   被替换的范围；为 `Unset` 时替换整个文档
++     entry #text   替换文本
++   entry .ClientInfo   初始化时报告的编辑器名称和版本
++     entry #name   编辑器的名称
++     entry #version   编辑器的版本（如果提供了）
++   entry .ServerInfo   在 `initialize` 结果中宣告的服务器名称和版本
+
+@ 0 33 0 0e83d5ffb326e7531e651bbfb49f9ad9
++         每个字段都是可选的，默认为 `Unset`，编解码器会将其省略。
++     entry #textDocumentSync   服务器希望如何报告文档更改
++     entry #completionProvider   补全及其选项
++     entry #hoverProvider   悬停
++     entry #definitionProvider   转到定义
++     entry #referencesProvider   查找引用
++     entry #documentSymbolProvider   文档符号
++     entry #documentFormattingProvider   整个文档的格式化
++     entry #renameProvider   重命名
++     entry #codeActionProvider   代码操作
++     entry #signatureHelpProvider   签名帮助及其触发字符
++     entry #declarationProvider   转到声明
++     entry #typeDefinitionProvider   转到类型定义
++     entry #implementationProvider   转到实现
++     entry #documentHighlightProvider   文档高亮
++     entry #foldingRangeProvider   折叠范围
++     entry #selectionRangeProvider   选择范围
++     entry #colorProvider   文档颜色和颜色表示
++     entry #documentRangeFormattingProvider   范围格式化
++     entry #documentLinkProvider   文档链接及其选项
++     entry #codeLensProvider   代码透镜及其选项
++     entry #documentOnTypeFormattingProvider   键入时格式化及其触发字符
++     entry #callHierarchyProvider   调用层次结构
++     entry #typeHierarchyProvider   类型层次结构
++     entry #semanticTokensProvider   语义标记及其图例
++     entry #inlayHintProvider   内嵌提示
++     entry #inlineValueProvider   内联值
++     entry #linkedEditingRangeProvider   联动编辑范围
++     entry #monikerProvider   名字标记（moniker）
++     entry #diagnosticProvider   拉取式诊断及其选项
++     entry #workspaceSymbolProvider   工作区符号
++     entry #executeCommandProvider   命令及其名称
++   entry .InitializeResult   服务器对 `initialize` 的回答：它的能力和身份
+
+@ 0 8 0 0ef503a7ce8bd13e0c513e971a36578e
++         `rename` 返回的内容，也是 `creatingFiles`、`renamingFiles` 和 `deletingFiles` 处理函数为在文件操作发生前修改它而可以返回的内容。
++         只建模了协议中编辑的 `changes` 形式，没有建模带版本的文档更改。
++     entry .encodable   派生的 JSON 编码器
++     entry .decodable   派生的 JSON 解码器；格式错误的编辑会抛出 `Json.Error`
++     entry #changes   按 URI 给出的对每个文档的编辑（如果有）
++   entry .CodeActionContext   请求代码操作的范围处的诊断
+
+@ 0 14 0 0b3b1a559042cc8407b1ca17378fc761
++         `documentLinks` 处理函数返回的列表中的元素。
++         `target` 可以保留为 `Unset`，由 `resolveDocumentLink` 填充。
++     entry .encodable   派生的 JSON 编码器
++     entry .decodable   派生的 JSON 解码器；格式错误的链接会抛出 `Json.Error`
++     entry #range   被链接的范围
++     entry #target   该范围链接到的 URI（如果已计算）
++     entry #tooltip   悬停在链接上时显示的文本（如果有）
++     entry #data   服务器希望在 `documentLink/resolve` 时取回的任何内容，以原始 JSON 表示
++   entry .Color   以红、绿、蓝和 alpha 表示的颜色，各自取值 0 到 1
++     entry #red   红色分量
++     entry #green   绿色分量
++     entry #blue   蓝色分量
++     entry #alpha   alpha 分量
++   entry .ColorInformation   文档中的一个颜色字面量：它的范围和值
+
+@ 0 7 0 12ed68bf2785b680101cacaa5bfe83e8
++         `documentColors` 处理函数返回的列表中的元素；编辑器在每一处显示一个色样。
++     entry .encodable   派生的 JSON 编码器
++     entry .decodable   派生的 JSON 解码器；格式错误的值会抛出 `Json.Error`
++     entry #range   颜色字面量所在的位置
++     entry #color   它所表示的颜色
++   entry .ColorPresentation   颜色的一种写法，作为带标注的编辑
+
+@ 0 8 0 11bca51653a5f0520ba26b2e8b535fed
++         `colorPresentations` 处理函数返回的列表中的元素：每一项都是用户所选颜色的一种写法（`#ff0000`、`rgb(255, 0, 0)`……），附带写出它的编辑。
++     entry .encodable   派生的 JSON 编码器
++     entry .decodable   派生的 JSON 解码器；格式错误的值会抛出 `Json.Error`
++     entry #label   向用户显示的写法
++     entry #textEdit   写出它的编辑（如果与插入标注不同）
++     entry #additionalTextEdits   其他编辑，如一条导入（如果有）
++   entry .CallHierarchyItem   调用层次结构中的一个可调用项：带有位置的符号
+
+@ 0 19 0 19b2aad28fd15a6c10df72514b2fe0eb
++         `inlineValues` 处理函数返回的列表中的元素。
++         只建模了协议中内联值的字面文本形式。
++     entry .encodable   派生的 JSON 编码器
++     entry .decodable   派生的 JSON 解码器；格式错误的值会抛出 `Json.Error`
++     entry #range   值显示的位置
++     entry #text   显示的文本
++   entry .LinkedEditingRanges   一起编辑的范围，如标签的两个名称
++     entry .encodable   派生的 JSON 编码器
++     entry .decodable   派生的 JSON 解码器；格式错误的值会抛出 `Json.Error`
++     entry #ranges   一起变化的范围
++     entry #wordPattern   联动文本必须匹配的正则表达式（如果有）
++   entry .Moniker   符号跨项目的稳定标识
++     entry .encodable   派生的 JSON 编码器
++     entry .decodable   派生的 JSON 解码器；格式错误的 moniker 会抛出 `Json.Error`
++     entry #scheme   moniker 方案，如 `tsc` 或 `.NET`
++     entry #identifier   方案内的标识符
++     entry #unique   moniker 的唯一程度：`document`、`project`、`group`、`scheme` 或 `global`
++     entry #kind   `import`、`export` 或 `local`（如果提供了）
++   entry .DocumentDiagnosticReport   针对一个文档的拉取式诊断回答
+
+@ 0 9 0 0658fefb23f0094c1507145c56845d76
++         `diagnostics` 处理函数返回的内容，也是 `Connection#diagnostics` 请求的内容。
++         只建模了 `full` 种类：`kind` 默认即为它，未改变的报告通过返回相同的 `resultId` 来表示。
++     entry .encodable   派生的 JSON 编码器
++     entry .decodable   派生的 JSON 解码器；格式错误的报告会抛出 `Json.Error`
++     entry #kind   `full`，即默认值
++     entry #resultId   此结果的标识符，供以后的请求引用
++     entry #items   诊断
++   entry .WorkspaceSymbol   工作区中任意位置的符号，带有其位置
+
+@ 0 148 0 18d3a5ecad1a8b251c78edf3c99283f9
++     entry #documents   编辑器已打开且未关闭的每个文档的 URI
++     entry #document   按 URI 得到的已打开文档的快照，以 `TextDocumentItem` 表示，或为 `Unset`
++     entry #processId   编辑器的进程 id（如果报告了）
++     entry #clientInfo   编辑器的名称和版本（如果报告了）
++     entry #root   编辑器报告的工作区根 URI（如果有）
++     entry #folders   编辑器报告的工作区文件夹
++     entry #clientCapabilities   编辑器的能力，即它发送的原始 JSON
++         未建模，因为客户端能力记录很大，而服务器只读取它关心的部分；`dynamicAccess.dynamicJson` 导入可以深入其中。
++     entry #trace   编辑器最后用 `$/setTrace` 设置的跟踪级别（如果有）
++     entry #client   服务器可以发给编辑器的通知，以 `Lsp.Client` 表示
++         与工作区一同受限：它捕获读取它的句柄。
++   entry .Focused   不带载荷的文档作用域处理函数的形态
++       `(document: Document^, workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result`。
++       处理函数借得请求所指的文档、工作区，以及 `raise(Lsp.Error(…))` 用于报告的发射器；结果是纯的，因此借出的任何东西都无法通过返回值、闭包或任务离开。
++       `OpenedHandler`、`ClosedHandler`、`DocumentSymbolsHandler`、`FoldingRangesHandler`、`DocumentLinksHandler`、`CodeLensesHandler`、`DocumentColorsHandler` 和 `SemanticTokensHandler` 都是其实例。
++   entry .Focused1   带一个带标签载荷的文档作用域处理函数
++       与 `Focused` 相同，另有第一个上下文参数 `payload: payload`，它带有一个标签（`Position aka "position"`、`Range aka "range"`……），通过同名访问器读取。
++       `HoverHandler` 即 `Focused1[Position aka "position", Optional[Hover]]`。
++   entry .Focused2   带两个带标签载荷的文档作用域处理函数
++       与 `Focused1` 相同，但有两个载荷；`CompleteHandler` 接收一个 `position` 和一个可选的 `context`，`RenameHandler` 接收一个 `position` 和一个 `newName`。
++   entry .Focused3   带三个带标签载荷的文档作用域处理函数
++       与 `Focused1` 相同，但有三个载荷；`FormatOnTypeHandler` 接收一个 `position`、所键入的 `character` 和格式化 `options`。
++   entry .Ambient   不带载荷的工作区作用域处理函数的形态
++       `(workspace: Workspace^, emit: Emit[Lsp.Error]^) ?=> result`：没有单一文档作为主题，因此只借出工作区和发射器。
++       `ReadyHandler` 和 `TerminatingHandler` 是其实例。
++   entry .Ambient1   带一个带标签载荷的工作区作用域处理函数
++       与 `Ambient` 相同，另有一个带标签的载荷；`WorkspaceSymbolsHandler` 读取 `query`，`CommandHandler` 读取其 `arguments`，`ResolveHandler` 读取其 `item`。
++   entry .ReadyHandler   `initialized` 的处理函数：`Ambient[Unit]`
++   entry .TerminatingHandler   `shutdown` 的处理函数：`Ambient[Unit]`
++   entry .OpenedHandler   `textDocument/didOpen` 的处理函数：`Focused[Unit]`
++   entry .ChangedHandler   `textDocument/didChange` 的处理函数，`changes` 已应用
++       `Focused1[List[TextDocumentContentChangeEvent] aka "changes", Unit]`；它运行时会话已应用了这些更改，因此 `document.text` 是最新的。
++   entry .SavedHandler   `textDocument/didSave` 的处理函数，编辑器发送了 `savedText` 时附带它
++   entry .ClosedHandler   `textDocument/didClose` 的处理函数：`Focused[Unit]`
++       处理函数执行期间文档仍可读取，之后被移除。
++   entry .SavingHandler   `textDocument/willSave` 的处理函数，附带 `reason`
++   entry .SavingEditsHandler   `textDocument/willSaveWaitUntil` 的处理函数：保存前要应用的编辑
++   entry .HoverHandler   `textDocument/hover` 的处理函数：由 `position` 得到可选的 `Hover`
++   entry .CompleteHandler   `textDocument/completion` 的处理函数：由 `position` 和 `context` 得到一个列表
++   entry .DefinitionHandler   `textDocument/definition` 的处理函数：由 `position` 得到位置
++   entry .ReferencesHandler   `textDocument/references` 的处理函数，附带 `includeDeclaration`
++   entry .DocumentSymbolsHandler   `textDocument/documentSymbol` 的处理函数
++   entry .FormatHandler   `textDocument/formatting` 的处理函数，附带编辑器的 `options`
++   entry .RenameHandler   `textDocument/rename` 的处理函数：由 `position` 和 `newName` 得到 `WorkspaceEdit`
++   entry .CodeActionsHandler   `textDocument/codeAction` 的处理函数：一个 `range` 及其 `context`
++   entry .SignatureHelpHandler   `textDocument/signatureHelp` 的处理函数
++   entry .DeclarationHandler   `textDocument/declaration` 的处理函数
++   entry .TypeDefinitionHandler   `textDocument/typeDefinition` 的处理函数
++   entry .ImplementationHandler   `textDocument/implementation` 的处理函数
++   entry .DocumentHighlightsHandler   `textDocument/documentHighlight` 的处理函数
++   entry .FoldingRangesHandler   `textDocument/foldingRange` 的处理函数
++   entry .SelectionRangesHandler   `textDocument/selectionRange` 的处理函数：由 `positions` 得到范围
++   entry .DocumentLinksHandler   `textDocument/documentLink` 的处理函数
++   entry .CodeLensesHandler   `textDocument/codeLens` 的处理函数
++   entry .DocumentColorsHandler   `textDocument/documentColor` 的处理函数
++   entry .ColorPresentationsHandler   `textDocument/colorPresentation` 的处理函数：一个 `color` 及其 `range`
++   entry .FormatRangeHandler   `textDocument/rangeFormatting` 的处理函数：一个 `range` 和 `options`
++   entry .FormatOnTypeHandler   `textDocument/onTypeFormatting` 的处理函数：`position`、`character`、`options`
++   entry .PrepareRenameHandler   `textDocument/prepareRename` 的处理函数：要重命名的范围，或 `Unset`
++   entry .CallHierarchyHandler   `callHierarchy` 的准备处理函数：由 `position` 得到层次结构条目
++   entry .IncomingCallsHandler   `callHierarchy` 的传入处理函数：由 `item` 得到其调用者
++   entry .OutgoingCallsHandler   `callHierarchy` 的传出处理函数：由 `item` 得到其被调用者
++   entry .TypeHierarchyHandler   `typeHierarchy` 的准备处理函数：由 `position` 得到层次结构条目
++   entry .SupertypesHandler   `typeHierarchy` 的超类型处理函数：由 `item` 得到其超类型
++   entry .SubtypesHandler   `typeHierarchy` 的子类型处理函数：由 `item` 得到其子类型
++   entry .SemanticTokensHandler   `textDocument/semanticTokens/full` 的处理函数
++   entry .SemanticTokensDeltaHandler   `textDocument/semanticTokens/full/delta` 的处理函数，附带 `previousResultId`
++   entry .SemanticTokensRangeHandler   `textDocument/semanticTokens/range` 的处理函数，附带 `range`
++   entry .InlayHintsHandler   `textDocument/inlayHint` 的处理函数，附带 `range`
++   entry .InlineValuesHandler   `textDocument/inlineValue` 的处理函数：一个 `range` 及其 `context`
++   entry .LinkedEditingRangeHandler   `textDocument/linkedEditingRange` 的处理函数
++   entry .MonikersHandler   `textDocument/moniker` 的处理函数
++   entry .DiagnosticsHandler   `textDocument/diagnostic` 的处理函数：`identifier` 和 `previousResultId`
++   entry .WorkspaceSymbolsHandler   `workspace/symbol` 的处理函数：由 `query` 得到符号
++   entry .CommandHandler   某个 `workspace/executeCommand` 名称的处理函数：由 `arguments` 得到可选结果
++   entry .ConfigurationHandler   `workspace/didChangeConfiguration` 的处理函数，附带 `settings`
++   entry .WatchedFilesHandler   `workspace/didChangeWatchedFiles` 的处理函数，附带 `changes`
++   entry .FoldersChangedHandler   `workspace/didChangeWorkspaceFolders` 的处理函数，附带 `event`
++   entry .CreatingFilesHandler   `workspace/willCreateFiles` 的处理函数：由 `files` 得到可选的编辑
++   entry .CreatedFilesHandler   `workspace/didCreateFiles` 的处理函数
++   entry .RenamingFilesHandler   `workspace/willRenameFiles` 的处理函数：由 `files` 得到可选的编辑
++   entry .RenamedFilesHandler   `workspace/didRenameFiles` 的处理函数
++   entry .DeletingFilesHandler   `workspace/willDeleteFiles` 的处理函数：由 `files` 得到可选的编辑
++   entry .DeletedFilesHandler   `workspace/didDeleteFiles` 的处理函数
++   entry .ResolveHandler   `*/resolve` 请求的处理函数：返回填充完毕的 `item`
++       `ResolveHandler[item] = Ambient1[item aka "item", item]`：编辑器送回它先前收到的一个条目，处理函数将其延迟计算的字段设置好后返回。
++       由于访问器是泛型的，应以 `item[CompletionItem]`（或相应的类型）读取该条目。
++   entry .document   文档作用域处理函数中的当前文档
++       `Document^` 上下文参数的透明内联访问器：`document.text`、`document.word(position)`、`document.uri`。
++       仅在 `Focused` 处理函数的参数处于作用域中时可用。
++   entry .workspace   任何处理函数中的工作区句柄
++       `Workspace^` 上下文参数的透明内联访问器。
++   entry .client   任何处理函数中的编辑器，以 `Lsp.Client` 表示
++       `workspace.client`：用于 `publishDiagnostics`、`showMessage`、`logMessage` 以及服务器主动发出的其他通知的通道。
++       它捕获工作区句柄，并与之一同受限。
++   entry .position   悬停、定义、重命名或类似请求的 `position` 载荷
++       `Position aka "position"` 上下文参数的内联访问器。
++   entry .range   代码操作、内嵌提示、范围格式化或类似请求的 `range` 载荷
++   entry .options   格式化请求的 `FormattingOptions` 载荷
++   entry .newName   重命名请求所要求的新名称
++   entry .character   键入时格式化请求中所键入的字符
++   entry .savedText   编辑器随 `didSave` 发送的文本（如果包含了）
++   entry .reason   在 `saving` 或 `savingEdits` 处理函数中，文档为何被保存
++   entry .color   颜色表示请求所涉及的 `Color`
++   entry .positions   选择范围请求所询问的位置
++   entry .previousResultId   语义标记增量请求所基于的结果 id
++   entry .identifier   拉取式诊断请求所指的诊断标识符（如果有）
++   entry .query   工作区符号请求的查询文本
++   entry .arguments   命令的参数，以原始 JSON 值的列表表示（如果有）
++   entry .settings   配置更改所传递的设置，以原始 JSON 表示
++   entry .event   文件夹更改事件
++   entry .includeDeclaration   引用请求是否希望包含声明
++   entry .item   解析、调用层次结构或类型层次结构请求所涉及的条目
++       对条目类型是泛型的，因此由处理函数指明类型：`item[CompletionItem]`、`item[CallHierarchyItem]`、`item[TypeHierarchyItem]`。
++   entry .context   补全、代码操作或内联值请求的上下文
++       泛型的：在 `complete` 处理函数中为 `Optional[CompletionContext]`，在 `codeActions` 中为 `CodeActionContext`，在 `inlineValues` 中为 `InlineValueContext`；类型由处理函数推断。
++   entry .changes   `changed` 处理函数中的内容更改，或 `watchedFiles` 中的文件事件
++   entry .files   文件操作处理函数所涉及的文件
++   entry .ready   注册编辑器发送 `initialized` 后运行的内容
++       每个注册组合子都接收一个处理函数，并需要作用域中有一个 `Lsp.Registry^`（即 `listen` 的代码块，或接收 `(using Lsp.Registry^)` 的方法），并把处理函数记录在其中；这些组合子是普通方法而非内联方法，因此处理函数的上下文函数在定义处只做一次类型检查。
++       对同一特性的第二次注册会取代第一次。
++       `ready` 是一个 `ReadyHandler`，在握手之后运行，服务器在此开始建立索引或向编辑器请求配置。
++   entry .terminating   注册编辑器发送 `shutdown` 时运行的内容
++       一个 `TerminatingHandler`；随后的 `exit` 通知会结束进程的输入，从而结束 `listen` 循环。
++   entry .opened   注册编辑器打开文档时运行的内容
++       一个 `OpenedHandler`：它运行之前文档已在存储中，因此为它发布诊断是常见的处理体。
+
+@ 0 61 0 11267e3842c8be6b1ce1c258f20ed77d
++   entry .definition   注册转到定义处理函数
++       一个 `DefinitionHandler`：由 `position` 得到 `Location` 列表，没有时为空。
++   entry .references   注册查找引用处理函数
++       一个 `ReferencesHandler`，读取 `position` 和 `includeDeclaration`。
++   entry .documentSymbols   注册文档符号处理函数
++   entry .format   注册整个文档的格式化处理函数
++       一个 `FormatHandler`，读取编辑器的 `options`，返回要应用的编辑。
++   entry .rename   注册重命名处理函数
++       一个 `RenameHandler`，读取 `position` 和 `newName`，返回一个 `WorkspaceEdit`。
++   entry .codeActions   注册代码操作处理函数
++       一个 `CodeActionsHandler`，读取 `range` 以及持有其诊断的 `context`。
++   entry .signatureHelp   注册签名帮助处理函数及其触发字符
++       `signatureHelp(triggers*)(handler)`：触发字符成为所宣告的 `SignatureHelpOptions`。
++   entry .declaration   注册转到声明处理函数
++   entry .typeDefinition   注册转到类型定义处理函数
++   entry .implementation   注册转到实现处理函数
++   entry .documentHighlights   注册文档高亮处理函数
++   entry .foldingRanges   注册折叠范围处理函数
++   entry .selectionRanges   注册选择范围处理函数
++       一个 `SelectionRangesHandler`：`positions` 中的每个位置对应一条 `SelectionRange` 链。
++   entry .documentLinks   注册文档链接处理函数
++   entry .codeLenses   注册代码透镜处理函数
++       如果注册了 `resolveCodeLens`，则在所宣告的 `CodeLensOptions` 中设置 `resolveProvider`。
++   entry .documentColors   注册文档颜色处理函数，并宣告 `colorProvider`
++   entry .colorPresentations   注册颜色表示处理函数
++   entry .formatRange   注册范围格式化处理函数
++   entry .formatOnType   注册键入时格式化处理函数及其触发字符
++       `formatOnType(first, more*)(handler)`：协议要求一个触发字符；处理函数读取 `position`、所键入的 `character` 和 `options`。
++   entry .prepareRename   注册说明在某个位置重命名将覆盖什么的处理函数
++   entry .callHierarchy   同时注册三个调用层次结构处理函数
++       `callHierarchy(prepare)(incoming, outgoing)`：该能力是原子的，因此准备处理函数（由 `position` 得到条目）、传入调用处理函数和传出调用处理函数（各由 `item` 得到调用）一次性注册。
++   entry .typeHierarchy   同时注册三个类型层次结构处理函数
++       `typeHierarchy(prepare)(supertypes, subtypes)`，与 `callHierarchy` 相同。
++   entry .semanticTokens   注册完整语义标记处理函数及其图例
++       `semanticTokens(legend)(handler)`：`SemanticTokensLegend` 是必需的，因为标记数据通过索引引用它，它在 `SemanticTokensOptions` 中宣告。
++   entry .semanticTokensDelta   注册语义标记增量处理函数
++       一个 `SemanticTokensDeltaHandler`，读取 `previousResultId`。
++   entry .semanticTokensRange   注册按范围的语义标记处理函数
++       在所宣告的 `SemanticTokensOptions` 中设置 `range`，而后者仅在同时注册了 `semanticTokens` 时才存在。
++   entry .inlayHints   注册内嵌提示处理函数
++   entry .inlineValues   注册内联值处理函数
++   entry .linkedEditingRange   注册联动编辑范围处理函数
++   entry .monikers   注册 moniker 处理函数
++   entry .diagnostics   注册拉取式诊断处理函数及其选项
++       `diagnostics(options)(handler)`：协议要求提供 `DiagnosticOptions`，并按给定的内容宣告。
++   entry .workspaceSymbols   注册工作区符号搜索处理函数
++       一个 `WorkspaceSymbolsHandler`，读取 `query`。
++   entry .command   按名称注册命令
++       `command(name)(handler)`：`workspace/executeCommand` 请求在已注册的名称之间多路分发，这些名称在 `ExecuteCommandOptions` 中宣告。
++       处理函数是一个 `CommandHandler`，读取 `arguments`（一个可选的原始 JSON 列表），返回一个可选的 JSON 结果。
++       对未被注册的名称的请求会以一个 `InvalidParams` 错误作答：_the command `name` is not registered_。
+
+@ 0 21 0 041afdc3bc2eefa609ba2223423c29ce
++         监听器在会话的读取任务上运行，因此其方法不得等待同一连接上的请求：答复会到达它正在阻塞的那个线程。
++     entry .Quiet   忽略一切的监听器
++     entry .quiet   提供 `Quiet` 的 given；位于隐式作用域中
++     entry #diagnostics   服务器为某个文档发布的诊断信息，如有版本则附带版本
++     entry #message   一条 `window/showMessage`，用于展示给用户，附带其级别
++     entry #log   一条 `window/logMessage`，用于编辑器的日志，附带其级别
++     entry #trace   一条 `$/logTrace` 消息
++     entry #telemetry   一条 `telemetry/event`，以原始 JSON 表示
++     entry #progress   一条 `$/progress` 通知：其令牌和值，以原始 JSON 表示
++     entry #cancel   一条 `$/cancelRequest`，附带服务器希望取消的 id
++     entry #request   服务器向其客户端发出的请求，以原始形式作答
++         `workspace/applyEdit`、`workspace/configuration`、`window/showMessageRequest`、`client/registerCapability`，以及服务器所请求的其他任何东西：这个集合是开放的，因此方法和参数都是原始形式，答复是原始 JSON。
++         默认值 `Unset` 以 JSON `null` 作答，对于客户端从未声明的能力，服务器必须容忍这种答复。
++     entry #intercept   最先看到每条消息；`true` 表示已处理，不再继续路由
++         代理用它来转发消息（包括响应），而不是对消息作出处理；普通客户端保留默认值 `false`。
++   entry .Transit   代理如何处理展示给钩子的消息
+
+@ 0 5 0 16b47eff20545ec407dd417eeeaba5b0
++         方法背后生成的代理是公共的 `vals` `#lifecycle`、`#language`、`#navigation`、`#editing`、`#advanced`、`#workspace` 和 `#resolve`，每个线上特质一个，用于具名方法未覆盖的请求（选择范围、颜色、各种层次结构、resolve、文件操作）：每个线上方法接收协议自身的参数，并在调用的战术之下召唤其结果的解码器。
+
+@ 0 48 0 15a1df8f8e25301302b0709fee0826ec
++     entry #Origin   连接的另一端：`Lsp`
++     entry #lifecycle   为 `LspLifecycle` 生成的客户端：初始化、关闭和文档同步
++     entry #language   为 `LspLanguage` 生成的客户端：补全、悬停、定义以及其余功能
++     entry #navigation   为 `LspNavigation` 生成的客户端：声明、折叠、链接、颜色
++     entry #editing   为 `LspEditing` 生成的客户端：范围格式化和键入时格式化、层次结构
++     entry #advanced   为 `LspAdvanced` 生成的客户端：语义词法单元、内嵌提示、诊断信息
++     entry #workspace   为 `LspWorkspace` 生成的客户端：符号、命令、文件操作
++     entry #resolve   为 `LspResolve` 生成的客户端：`*/resolve` 请求
++     entry #send   原样发送一条消息，不创建 id，也不等待答复
++         代理转发所经由的原始接缝，使编辑器自己的 id 和本库未建模的方法都能原样通过。
++     entry #initialize   握手：发送 `initialize` 并返回服务器的能力
++         `initialize(root, name, version, folders, capabilities)`：全部可选；除非另行指定，客户端报告自己为 `soundness`，无版本、无能力，而服务器的答复是一个 `InitializeResult`。
++         之后接着调用 `#initialized`。
++     entry #initialized   告诉服务器握手已完成
++     entry #shutdown   请求服务器关闭，并等待其确认
++     entry #exit   告诉服务器退出；即结束一个行为良好的服务器的通知
++     entry #open   告诉服务器某个文档已打开，附带其语言、文本和版本
++         `open(uri, language, text, version = 1)`。
++     entry #edit   向一个已打开的文档发送一批更改，附带其新版本
++     entry #replace   `#edit` 的整文档形式：以新版本替换文本
++     entry #save   告诉服务器某个文档已保存，如果服务器需要则附带其文本
++     entry #close   告诉服务器某个文档已关闭
++     entry #hover   某个位置上的悬停信息，或 `Unset`
++     entry #complete   某个位置上的补全，附带一个可选的 `CompletionContext`
++     entry #definition   某个位置上符号的定义位置
++     entry #references   某个位置上符号的引用，默认包括其声明
++     entry #symbols   文档的符号
++     entry #format   在给定选项下格式化文档的编辑
++     entry #rename   重命名某个位置上符号的工作区编辑
++     entry #codeActions   某个范围上的代码操作，给定其上下文
++     entry #signatureHelp   某个位置上的签名帮助，或 `Unset`
++     entry #declaration   某个位置上符号的声明位置
++     entry #typeDefinition   某个位置上符号的类型定义位置
++     entry #implementation   某个位置上符号的实现位置
++     entry #highlights   某个位置上符号的文档高亮
++     entry #foldingRanges   文档的折叠范围
++     entry #documentLinks   文档的链接
++     entry #codeLenses   文档的代码透镜
++     entry #semanticTokens   文档的完整语义词法单元
++     entry #inlayHints   某个范围内的内嵌提示
++     entry #diagnostics   文档的拉取式诊断信息，作为完整报告
++     entry #search   与查询匹配的工作区符号
++     entry #execute   按名称以原始 JSON 实参运行一条命令，返回其原始结果
++     entry #configure   告诉服务器配置已更改，并以原始 JSON 附带设置
++   entry .Dispatch   为 `Lsp` 实现构建 JSON-RPC 分发器
+
+@ 0 6 0 082213d569e401ec0b35a2fb2f8ad730
++ entry .LspNavigation   导航、折叠、链接、代码透镜和颜色的线上特质
++     `textDocument/declaration`、`textDocument/typeDefinition`、`textDocument/implementation`、`textDocument/documentHighlight`、`textDocument/foldingRange`、`textDocument/selectionRange`、`textDocument/documentLink`、`textDocument/codeLens`、`textDocument/documentColor` 和 `textDocument/colorPresentation`。
++     `Lsp.Connection#navigation` 是它的客户端。

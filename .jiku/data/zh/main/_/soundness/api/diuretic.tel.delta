@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 4 0 1c2a64484f90f66a0d483a7ac6dbb349
++       实例化使用 `Paths.get`，它会规范化多余的分隔符，因此 `/tmp//example` 抽象回来是 `/tmp/example`。
++       抽象总是给出绝对路径。
++       通过 `javaNioPathRepresentative`，`java.nio.file.Path` 也是一个 `Representative of Paths`。
+
+@ 0 4 0 1c8d33b50ed29cd908197e4ab48b7b87
++   entry .apply        路径文本对应的 `java.nio.file.Path`，通过 `Paths.get` 得到
++   entry .genericize   路径的绝对形式，作为文本
++       即 `toAbsolutePath`：相对路径相对于工作目录解析；除了 `Paths.get` 已做的之外，路径不再规范化，也不跟随符号链接。

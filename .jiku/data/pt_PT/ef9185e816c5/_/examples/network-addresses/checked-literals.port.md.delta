@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0334b1e1aee8cd5f171fa3af01ac4448
++ Uma porta pode ser escrita pelo nome do seu serviço, que o compilador procura no registo da
++ IANA. O registo também diz qual transporte um serviço usa, e o Docker está registado só para

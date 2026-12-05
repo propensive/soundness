@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1b86dd004b0a92871711ef8f105b0593
++ Um servidor MCP oferece ferramentas a qualquer assistente que se ligue. Um `Toolkit` oferece-as
++ a um modelo com o qual o próprio programa está a conversar. O mesmo método serve aos dois: ele é
++ marcado para cada um, e descrito uma só vez, já que `@about` é partilhada pelas duas

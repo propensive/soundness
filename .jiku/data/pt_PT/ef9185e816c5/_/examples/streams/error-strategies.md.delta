@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 1 0 1fc1e3803b0524c21fa0b54ea3e68302
++ # Uma linha má, ou o stream inteiro
+
+@ 0 1 0 1b6840d279259210081d1fca5dd46ae3
++ Um stream de linhas é descodificado como números, e uma das linhas não é um número. Se isso
+
+@ 0 1 0 1743c08703164ff811ad32949f890deb
++ capturada, e a descodificação em si é a mesma nos dois casos.
+
+@ 0 2 0 0090cec3a4ab9dbb021d19973cf00915
++ [Registos](../../soundness/modules/streams.md#records) descreve o stream de linhas, e
++ [Escolher uma estratégia](../../soundness/modules/errors.md#choosing-a-strategy) as outras

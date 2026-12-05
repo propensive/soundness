@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 2 6 0 045aa4cff683107b1e2b669d52ce3a3a
++ Um listener apresenta uma *identidade*: uma chave privada com a cadeia de
++ certificados que a certifica. `Tls.keyed(identity)` apresenta uma única identidade,
++ seja qual for o nome que um cliente peça. `Tls.keyed(identities)` apresenta uma de
++ várias, mantidas em um `Tls.Identities` e escolhida a cada handshake pelo nome que o
++ seu cliente pede. O repositório pode ser alterado enquanto o listener roda. [O
++ servidor HTTP](http-server.md#certificates-by-name) descreve como a escolha é feita.

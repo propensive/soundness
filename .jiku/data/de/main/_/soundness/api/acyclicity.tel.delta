@@ -1,0 +1,306 @@
+jiku 2 language
+
+@ 0 3 0 0b1ccd88bae685f21a15951c719f54ba
++     Ein `Dag` wird über `Dot` als GraphViz-DOT-Dokument gezeichnet, mit `dag.dot` auf einem
++     `Dag[Text]`; die Bibliothek `dendrology` zeichnet jeden `Topological`-Graphen im Terminal,
++     und `Dag#layered` ordnet einen dafür in Schichten mit minimierten Kreuzungen an.
+
+@ 0 12 0 07f4b7ec71665e7a172692adb9e524b6
++   entry #nodes   jeder Knoten, als Menge
++   entry #successors   die Knoten, auf die ein Knoten zeigt: seine Abhängigkeiten, oder die leere Menge für einen fehlenden Knoten
++   entry #edges   jede Kante als Paar `(from, to)`: `from` hängt von `to` ab
++   entry #sources   die Knoten ohne Nachfolger: die, die von nichts abhängen
++       Wo ein Build oder eine Installation beginnt. Bezieht sich auf den ganzen Graphen, daher
++       ist keine Bestätigung nötig.
++   entry #sinks   die Knoten ohne Vorgänger: die, von denen nichts abhängt
++       Ein Durchlauf über die Kanten, ohne dass `Dysasymptotic.LinearScan` nötig ist: Die Frage
++       betrifft den ganzen Graphen, nicht einen Knoten.
++   entry #linearized   die Knoten in topologischer Ordnung: jeder Knoten nach allem, wovon er abhängt
++       Einmal pro Wert berechnet und aufbewahrt. Zwischen Knoten ohne Pfad zwischen ihnen ist
++       die Reihenfolge die, in der die Knoten gegeben wurden, daher ist sie stabil. Sie kann
++       nicht scheitern: Ein `Dag` hat keinen Zyklus.
+
+@ 0 9 0 0456dd27954e4b4e10448dc7b04aa514
++   entry #invert   derselbe Graph mit jeder Kante umgekehrt, weiterhin ein `Dag`
++       Das Umkehren jeder Kante erhält die Azyklizität, daher ist das Ergebnis ein `Dag`, dessen
++       Quellen die Senken dieses Graphen sind; `invert.invert` ist gleich dem Original.
++   entry #digraph   derselbe Graph als `Digraph`, für die Operationen, die einen Zyklus erzeugen können
++   entry #freeze   die eingefrorene `Topology[node]^{}` dieses Graphen, für Abfragen angelegt
++       Baut eine `Topology` mit den Knoten bereits in topologischer Ordnung und friert sie ein.
++       Die eingefrorene Form hält beide Richtungen der Adjazenz, daher braucht `predecessors`
++       keine Bestätigung, und sie beantwortet `reaches` in O(1), sobald ihre
++       Erreichbarkeitsmatrix aufgebaut ist; `closure` und `reduction` auf einem `Dag` laufen
++       über sie. Ein Graph, der wiederholt so abgefragt wird, sollte einmal eingefroren werden.
+
+@ 0 33 0 1b9f4543f1be4b640fadd94105d099e0
++   entry #bypassAll   mehrere Knoten nacheinander umgangen, sodass ein Pfad durch eine Folge von ihnen erhalten bleibt
++       Nimmt eine `Set` von Knoten statt eines Prädikats — ein Lambda-Argument ließe sich nicht
++       von einem Knoten unterscheiden — und umgeht sie der Reihe nach, sodass
++       `Dag(1 -> 2, 2 -> 3, 3 -> 4).bypassAll(Set(2,
++       3))` die Kante `1 -> 4` behält. Braucht `Dysasymptotic.LinearScan`.
++   entry #subgraph   der von einer Knotenmenge induzierte Teilgraph: diese Knoten und die Kanten zwischen ihnen
++       Braucht `Dysasymptotic.LinearSize` (`import dysasymptotics.linearSize`): Eine begrenzte
++       Auswahl von Knoten baut die ganze Map neu auf. Eine Kante zu einem Knoten außerhalb der
++       Menge wird entfernt, nicht umgeleitet.
++   entry #flatMap   setzt für jeden Knoten einen Graphen ein, als `Digraph`
++       Für jede Kante `a -> b` zeigt jeder Knoten von `lambda(a)` auf jeden Knoten von
++       `lambda(b)`, und die Knoten von `lambda(a)` behalten ihre eigenen Kanten darin. Das
++       Ergebnis kann einen Zyklus enthalten, daher ist es ein `Digraph`.
++   entry #reachable   alles, was ein Knoten erreicht, er selbst eingeschlossen; löst `Dag.Error` für einen fehlenden Knoten aus
++       Die transitiven Abhängigkeiten eines Knotens, als Menge, durch eine iterative Suche mit
++       einer Menge besuchter Knoten, daher läuft bei einer Kette aus hunderttausend Knoten weder
++       der Stack über, noch kostet sie mehr als ihre Reichweite. `Dag.Error(NodeMissing)` wird
++       nur für einen Knoten ausgelöst, den der Graph nicht hat.
++   entry #descendants   der Teilgraph, den ein Knoten erreicht, er selbst eingeschlossen; löst `Dag.Error` für einen fehlenden Knoten aus
++       `subgraph(reachable(node))`, ohne dass eine Bestätigung nötig ist: der induzierte
++       Teilgraph von allem unterhalb des Knotens.
++   entry #ancestors   der Teilgraph, der einen Knoten erreicht, er selbst eingeschlossen; löst `Dag.Error` für einen fehlenden Knoten aus
++       Alles, was transitiv von dem Knoten abhängt, mit den Kanten dazwischen. Braucht
++       `Dysasymptotic.LinearScan`, da es die Transponierte durchläuft.
++   entry #lineage   der Teilgraph aus allem, was ein Knoten erreicht, und allem, was ihn erreicht
++       `ancestors` und `descendants` zusammen, induziert. Braucht `Dysasymptotic.LinearScan` und
++       löst `Dag.Error` für einen fehlenden Knoten aus.
++   entry #closure   jede implizierte Kante explizit gemacht: eine Kante überall, wo ein Pfad existiert
++       Die transitive Hülle, über die Erreichbarkeitsmatrix der eingefrorenen Form, in
++       O(e·n/64) gegenüber der Summe aller Reichweiten, die Mengenvereinigungen kosten würden.
++       `closure.reduction` ist die `reduction` und `reduction.closure` die `closure`.
++   entry #reduction   der minimale Graph mit derselben Erreichbarkeit: jede Kante entfernt, die ein längerer Pfad impliziert
++       Die transitive Reduktion, die Form, in der ein Abhängigkeitsgraph üblicherweise
++       gezeichnet wird. Jede Kante, die von einem Pfad beliebiger Länge impliziert wird, wird
++       entfernt, nicht nur die, die ein Pfad aus zwei Kanten impliziert, und nur Kanten des
++       Graphen werden behalten. Berechnet auf der eingefrorenen Form mit dem Verfahren von Aho,
++       Garey und Ullman über ihrer Bitmatrix.
+
+@ 0 14 0 0291949ad19efad214403549959fff1c
++   entry #layered   der Graph in Schichten zum Zeichnen angeordnet, als `Layering`
++       Jeder Knoten wird einer Schicht zugewiesen, Abhängigkeiten über den von ihnen Abhängigen,
++       und jede Schicht wird so geordnet, dass die Kreuzungen zwischen den Verbindungen zu ihren
++       Nachbarn abnehmen — der Schichtenansatz von Sugiyama, wie `dot` von GraphViz ihn
++       zeichnet. Das `Ranking` im Geltungsbereich entscheidet die Schicht: Der Standard des
++       Begleitobjekts, `Ranking.LongestPath`, setzt jeden Knoten eine Schicht unter seine
++       tiefste Abhängigkeit; `import rankings.balancedRanking` zieht jeden Knoten mit Abhängigen
++       hinunter in die Schicht über seinem flachsten Abhängigen. `LayeredDagDiagram` von
++       `dendrology` stellt das Ergebnis dar.
++   entry #traversal   ein Wert für jeden Knoten, berechnet aus den Werten seiner Abhängigkeiten
++       `dag.traversal[result]((dependencyValues, node) => …)` besucht die Knoten in
++       topologischer Ordnung, sodass jeder Aufruf des Lambdas die bereits berechneten Werte der
++       Nachfolger des Knotens als `Set` sieht, und antwortet mit einer `Map` von jedem Knoten auf
++       seinen Wert. Das ist die Gestalt der meisten Arbeit über einem Abhängigkeitsgraphen — die
++       Kosten eines Builds, eine propagierte Bedingung, eine angesammelte transitive Menge —,
++       ohne handgeschriebene Rekursion oder Buchführung über besuchte Knoten.
+
+@ 0 6 0 1066f0ea9cf9ee1911a59af67d2d4b0b
++       Ein `Digraph[node]` ist ein endlicher gerichteter Graph, als Map in Einfügereihenfolge
++       von jedem Knoten auf die Menge der Knoten, auf die er zeigt — in der Abhängigkeitslesart
++       seine Abhängigkeiten. Jedes Kantenziel ist ein Knoten, daher schließen die
++       Konstruktoren die Knotenmenge ab, und eine ins Leere zeigende Kante ist nicht
++       darstellbar. Nichts an einem `Digraph` setzt Azyklizität voraus: Er ist das, womit die
++       ungeprüften Bearbeitungen eines `Dag` (`+`, `++`, `map`, `flatMap`) antworten, was
++       `explore` aus einer Nachfolgerfunktion materialisiert und was ein Graph ist, bevor
++       `acyclic` ihn geprüft hat.
+
+@ 0 52 0 00fccf2d61c4362c0eaa33e08be9c9a5
++   entry .apply   ein `Digraph` aus Kanten, aus Knoten mit ihren Nachfolgern, aus einer Knotenmenge und einer Funktion oder aus einer `Map`
++       Dieselben vier Gestalten wie `Dag.apply`, ohne Zyklusprüfung und ohne Fehler:
++       `Digraph(a -> b,
++       …)` aus Kanten (beide Enden werden zu Knoten, in der Reihenfolge ihres ersten
++       Auftretens), `Digraph(a ->
++       Set(b, c), …)` aus jedem Knoten mit seinen Nachfolgern (ein Nachfolger ohne Eintrag wird
++       zu einem Knoten), `Digraph(nodes)(node => successors)` aus einer Knotenmenge und einer
++       Funktion und `Digraph(adjacency)` aus einer `Map[node, Set[node]]`, abgeschlossen über
++       jedes Ziel.
++   entry .nodal   die `Nodal`-Instanz: die Knoten eines `Digraph` und die Nachfolger jedes Knotens
++       Im impliziten Geltungsbereich über das Begleitobjekt; `has` ist ein Nachschlagen in der Map.
++   entry .bidirectional   die `Bidirectional`-Instanz, gesperrt durch `Dysasymptotic.LinearScan`
++       Vorgänger kommen aus einer Transponierten, die einmal pro Wert durch Durchsuchen jeder
++       Kante berechnet wird, daher braucht die Instanz `import dysasymptotics.linearScan`, um
++       aufgelöst zu werden.
++   entry .traversable   ein `Digraph` als Collection seiner Knoten, in der Reihenfolge, in der sie gegeben wurden
++   entry .inclusive   `graph.has(node)`: ob der Knoten im Graphen ist
++   entry .countable   `graph.size` und `graph.nil`
++   entry .mappable   `graph.map(lambda)`: benennt die Knoten um und vereinigt die Kanten zweier Knoten, die verschmelzen
++   entry #nodes   jeder Knoten, als Menge
++   entry #successors   die Knoten, auf die ein Knoten zeigt, oder die leere Menge für einen fehlenden Knoten
++   entry #edges   jede Kante als Paar `(from, to)`
++   entry #sources   die Knoten ohne Nachfolger: die, die von nichts abhängen
++   entry #sinks   die Knoten ohne Vorgänger: die, von denen nichts abhängt
++       Ein Durchlauf über die Kanten; keine Bestätigung ist nötig, da die Frage den ganzen
++       Graphen betrifft.
++   entry #invert   derselbe Graph mit jeder Kante umgekehrt
++   entry #digraph   dieser Graph selbst
++       Damit Code, der gegen die Oberfläche von `Dag`/`Digraph` geschrieben ist, jeden der
++       beiden nach seinem `Digraph` fragen kann.
++   entry #including   der Graph mit einem hinzugefügten Knoten ohne Kanten, falls er fehlte
++   entry #add   der Graph mit der hinzugefügten Kante `from -> to`, ungeprüft
++       Ein neues Ziel wird zu einem Knoten. `+` nimmt die Kante als Paar.
++   entry #+   `graph + (from -> to)`: die Kante hinzugefügt
++   entry #++   `graph ++ other`: die Vereinigung der Knoten und Kanten zweier Graphen
++   entry #remove   der Graph ohne die Kante `from -> to`, wobei beide Knoten erhalten bleiben
++   entry #-   `graph - node`: der Knoten und jede Kante an einem seiner Enden entfernt
++       Braucht `Dysasymptotic.LinearScan`.
++   entry #bypass   der Knoten entfernt, wobei jeder seiner Vorgänger auf jeden seiner Nachfolger umgeleitet wird
++       Jeder Pfad durch den Knoten bleibt erhalten. Braucht `Dysasymptotic.LinearScan`.
++   entry #bypassAll   mehrere Knoten nacheinander umgangen
++       Eine `Set` von Knoten, kein Prädikat; die Verbindung durch eine Folge entfernter Knoten
++       bleibt erhalten. Braucht `Dysasymptotic.LinearScan`.
++   entry #subgraph   der von einer Knotenmenge induzierte Teilgraph: diese Knoten und die Kanten zwischen ihnen
++       Braucht `Dysasymptotic.LinearSize`.
++   entry #reachable   alles, was ein Knoten erreicht, er selbst eingeschlossen; löst `Dag.Error` für einen fehlenden Knoten aus
++       Total auf einem zyklischen Graphen: `Digraph(1 -> 2, 2 -> 1).reachable(1)` ist `Set(1, 2)`.
++   entry #descendants   der Teilgraph, den ein Knoten erreicht, er selbst eingeschlossen; löst `Dag.Error` für einen fehlenden Knoten aus
++   entry #ancestors   der Teilgraph, der einen Knoten erreicht, er selbst eingeschlossen; löst `Dag.Error` für einen fehlenden Knoten aus
++       Braucht `Dysasymptotic.LinearScan`.
++   entry #lineage   der Teilgraph aus allem, was ein Knoten erreicht, und allem, was ihn erreicht
++       Braucht `Dysasymptotic.LinearScan`; löst `Dag.Error` für einen fehlenden Knoten aus.
++   entry #cycle   ein Zyklus, falls der Graph einen hat: Knoten, die jeweils auf den nächsten zeigen und dort enden, wo sie begannen
++       `Unset` für einen azyklischen Graphen; sonst eine `List`, deren erster und letzter Knoten
++       gleich sind und deren aufeinanderfolgende Paare jeweils eine Kante sind. Gefunden durch
++       eine Tiefensuche, die auch einen Zyklus erkennt, der über einen Knoten geschlossen wird,
++       den ein früherer Zweig bereits abgeschlossen hatte.
++   entry #acyclic   der Graph als `Dag`, nach der einen Prüfung; löst `Dag.Error` aus, wenn es einen Zyklus gibt
++       O(n + e), einmal: Der `Dag`, mit dem es antwortet, prüft nie wieder.
+
+@ 0 8 0 0d083eb82d08af780355fc3119e67127
++       Veränderlichkeit ist die Capture-Menge, wie bei einem `Array`: Eine `Topology[node]^` ist
++       bearbeitbar, und `Topology.freeze` verbraucht sie, um eine `Topology[node]^{}` zu
++       liefern, auf der `add`, `remove` und `bypass` nicht aufrufbar sind und sich nie etwas
++       ändern kann. Die eingefrorene Form ist die für Abfragen — sie trägt die Instanzen
++       `Nodal`, `Bidirectional`, `Topological`, `Reachable` und `Invertible` — und hält beide
++       Richtungen der Adjazenz in dichten Arrays, wobei Quellen und Senken gepflegt werden,
++       daher braucht `predecessors` keine `LinearScan`-Bestätigung. Ihre
++       Erreichbarkeitsmatrix, beim ersten Gebrauch in O(e·n/64) aufgebaut, beantwortet
++       `reaches` in O(1) und bedient `closure` und `reduction`.
+
+@ 0 18 0 007e546900c636b60fdeb0b175a73204
++   entry .apply   eine neue leere Topologie, eine bearbeitbare Kopie einer eingefrorenen oder eine bearbeitbare Kopie eines `Dag`
++       `Topology[node]()` ist eine leere, bearbeitbare `Topology[node]^`. `Topology(frozen)`
++       kopiert eine `Topology[node]^{}` in eine frische bearbeitbare — der Weg, einen
++       eingefrorenen Graphen zu bearbeiten, der sich selbst nicht ändern kann —, und
++       `Topology(dag)` taut einen `Dag` auf, dasselbe wie `dag.thaw`. Beide Kopien fügen die
++       Knoten in topologischer Ordnung hinzu, daher muss keine Kante umgeordnet werden.
++   entry .freeze   verbraucht eine bearbeitbare Topologie und antwortet mit ihr eingefroren, als `Topology[node]^{}`
++       `Topology.freeze(topology)` ist der einzige Erzeuger einer eingefrorenen Topologie aus
++       einer bearbeitbaren (`Dag#freeze` baut seine eigene). Das Handle wird **verbraucht**:
++       Jeder Schreiber wird statisch stillgelegt, daher verliert die verbleibende Referenz ihre
++       Exklusivität ohne Kopie, und die Bearbeitungsmethoden sind auf ihr nicht mehr aufrufbar.
++   entry .nodal   die `Nodal`-Instanz einer eingefrorenen `Topology[node]^{}`
++       Ihre Knoten in topologischer Ordnung, die Nachfolger jedes Knotens aus seiner
++       Ausgangsliste und `has` durch eine Hash-Abfrage. Die Instanzen gelten nur für die
++       eingefrorene Form: Ein bearbeitbares Handle ist nicht `Nodal`.
++   entry .bidirectional   die `Bidirectional`-Instanz einer eingefrorenen Topologie, ohne Bestätigung
++       Vorgänger werden aus den Eingangslisten gelesen, die die Topologie hält, daher ist anders
++       als bei einem `Dag` kein `Dysasymptotic.LinearScan` nötig.
++   entry .topological   die Markierung, die bescheinigt, dass eine eingefrorene Topologie keinen Zyklus enthält
++   entry .traversable   eine eingefrorene Topologie als Collection ihrer Knoten, in topologischer Ordnung
+
+@ 0 49 0 1333c1bfe42a5e9e17bc8b6ad4f69317
++   entry .countable   `frozen.size` und `frozen.nil`
++   entry .grown   ein `Int`-Array, in ein größeres kopiert; ein Helfer der Implementierung
++       Nicht für die direkte Verwendung. Die Wachstumshelfer leben im Begleitobjekt statt in der
++       Klasse, damit der Separation-Checker nur ihre Argumente sieht.
++   entry .grownLongs   ein `Long`-Array, in ein größeres kopiert; ein Helfer der Implementierung
++   entry .grownRefs   ein `AnyRef`-Array, in ein größeres kopiert; ein Helfer der Implementierung
++   entry .grownFlags   ein `Boolean`-Array, in ein größeres kopiert; ein Helfer der Implementierung
++   entry .hash   der Hash eines Schlüssels, mit seinen hohen Bits in die niedrigen gefaltet; ein Helfer der Implementierung
++   entry #size   wie viele Knoten die Topologie aktuell hat
++   entry #edgeCount   wie viele Kanten die Topologie aktuell hat
++   entry #has   ob ein Knoten in der Topologie ist, durch eine Hash-Abfrage
++   entry #add   fügt einen Knoten oder die Kante `from -> to` hinzu und löst `Dag.Error` aus, wenn sie einen Zyklus schließen würde
++       Nur auf einem bearbeitbaren Handle. `add(node)` fügt einen Knoten am Ende der Ordnung
++       hinzu, falls er fehlt, und antwortet mit seiner internen ID; `add(from, to)` fügt die
++       Kante hinzu (`from` hängt von `to` ab) und dabei jeden der beiden Knoten, falls er fehlt.
++       Steht `to` bereits unter `from`, bewegt sich nichts; andernfalls werden die von `from`
++       Abhängigen und die Abhängigkeiten von `to`, die zwischen den beiden liegen, umgeordnet —
++       und trifft diese Suche unter den von `from` Abhängigen auf `to`, würde die Kante einen
++       Zyklus schließen: `Dag.Error` (`Reason.Cyclic`) wird über die `Tactic[Dag.Error]` im
++       Geltungsbereich ausgelöst, und der Graph bleibt genau so, wie er war. Eine doppelte Kante
++       wird ignoriert.
++   entry #remove   entfernt einen Knoten und jede Kante an einem seiner Enden
++       Nur auf einem bearbeitbaren Handle. Unbekannte Knoten werden ignoriert.
++   entry #bypass   entfernt einen Knoten und leitet jeden von ihm Abhängigen auf jede seiner Abhängigkeiten um
++       Nur auf einem bearbeitbaren Handle. Keine Umordnung kann nötig sein, da jeder Abhängige
++       bereits über jeder Abhängigkeit steht.
++   entry #reachable   alles, was ein Knoten erreicht, er selbst eingeschlossen; die leere Menge für einen fehlenden Knoten
++       Ein Tiefendurchlauf der Ausgangslisten; anders als bei `Dag#reachable` antwortet ein
++       fehlender Knoten mit der leeren Menge, statt auszulösen.
++   entry #reaches   ob ein Knoten einen anderen erreicht, in O(1), sobald die Erreichbarkeitsmatrix existiert
++       `frozen.reaches(from, to)`: ein einzelnes Bit der Matrix, die beim ersten Gebrauch
++       aufgebaut und auf einem eingefrorenen Handle behalten wird. `false`, wenn einer der beiden
++       Knoten fehlt.
++   entry #edges   jede Kante als Paar `(from, to)`
++   entry #successors   die Knoten, auf die ein Knoten zeigt, oder die leere Menge für einen fehlenden Knoten
++   entry #predecessors   die Knoten, die auf einen Knoten zeigen, aus den für ihn gehaltenen Eingangslisten
++       Keine Bestätigung ist nötig: Die Topologie speichert beide Richtungen.
++   entry #sources   die Knoten ohne Nachfolger, gepflegt, während sich der Graph ändert
++   entry #sinks   die Knoten ohne Vorgänger, gepflegt, während sich der Graph ändert
++   entry #linearized   die gepflegte topologische Ordnung, Abhängigkeiten zuerst: ein Lesen, in O(n)
++   entry #nodes   jeder Knoten, als Menge
++   entry #closure   jede implizierte Kante explizit gemacht, als `Dag`, aus der Erreichbarkeitsmatrix
++       Für ein eingefrorenes Handle. Die Zeile jedes Knotens in der Matrix wird zu seiner
++       Nachfolgermenge.
++   entry #reduction   der minimale Graph mit derselben Erreichbarkeit, als `Dag`, aus der Erreichbarkeitsmatrix
++       Für ein eingefrorenes Handle. Das Verfahren von Aho, Garey und Ullman: Die Nachfolger
++       eines Knotens in absteigendem Rang mit einer laufenden Vereinigung ihrer Zeilen zu
++       besuchen, entscheidet jede Kante in O(degree·n/64), daher dauert die Reduktion eines
++       Graphen mit tausend Knoten einen Bruchteil einer Millisekunde.
++   entry #invert   jede Kante umgekehrt, als weitere eingefrorene Topologie
++       Die umgekehrte Ordnung ist eine gültige Ordnung für die umgekehrten Kanten, daher muss
++       die Kopie nicht umgeordnet werden; `frozen.invert.linearized` ist
++       `frozen.linearized.reverse`.
++   entry #snapshot   ein persistenter `Dag` des aktuellen Graphen, ohne das Handle abzugeben
+
+@ 0 7 0 0c0defc6f8184bf50811359f886e531b
++       Die Methoden liefern `murmuration.Iterator`s, das Billigste, was jede Darstellung
++       erzeugen kann; die Erweiterungen machen daraus `Set`s und `List`s. Eine eigene Instanz,
++       die einen Iterator der Standardbibliothek hat, umhüllt ihn mit `Iterator.from(…)`. Eine
++       Nachfolger-*Funktion*, `node =>
++       Iterable[node]`, ist bewusst nicht `Nodal` — sie hat weder eine endliche Knotenmenge noch
++       ein entscheidbares `has` —, und `explore` materialisiert eine solche in einen `Digraph`.
++       Eine Darstellung, die auch Vorgänger speichert, sagt das über `Bidirectional`, und eine,
++       deren Werte keinen Zyklus enthalten können, über `Topological`.
+
+@ 0 6 0 022b58d92c4a586510fe99edc9275efa
++       Elemente werden einzeln eingefügt; jede Einfügung findet ihre unmittelbaren oberen Nachbarn,
++       indem sie von den aktuellen Maxima absteigt, und ihre unmittelbaren unteren Nachbarn, indem
++       sie von den aktuellen Minima aufsteigt, wobei ganze Teilbäume beschnitten werden, sobald ein
++       Vergleich sie ausschließt, und jeder Vergleich memoisiert wird, sodass weit weniger als alle
++       geordneten Paare verglichen werden. Zwei unter der Relation äquivalente Elemente (jedes ≤ dem
++       anderen) werden zusammengeführt: Das spätere wird ein Alias des ersten, und Abfragen zu
++       einem der beiden antworten für beide.
+
+@ 0 10 0 1965384232adc1a91b0bc63d85aeaf5e
++       Das Ergebnis von `Dag#layered` (und der Erweiterung `layered` auf jedem
++       `Topological`-Graphen). Jeder Knoten wird einer Schicht zugewiesen — durch
++       `Ranking.LongestPath` eine Schicht unter seiner tiefsten Abhängigkeit, sodass die Quellen
++       Schicht 0 teilen; oder, mit `import
++       rankings.balancedRanking`, hinabgezogen auf die Schicht über seinem flachsten Abhängigen —,
++       und eine Kante, die mehr als eine Schicht überspannt, verläuft in jeder Schicht dazwischen
++       durch einen `Layering.Vertex.Virtual`, sodass jede Verbindung im Ergebnis benachbarte
++       Schichten verbindet. Die Ecken jeder Schicht werden dann so geordnet, dass die Kreuzungen
++       zwischen den Verbindungen zu ihren Nachbarschichten abnehmen, durch abwechselnde Durchläufe
++       mit gewichtetem Median und benachbarte Vertauschungen, bis zu vierundzwanzig Durchläufe oder
++       bis die Zeichnung planar ist — Sugiyamas Methode, wie `dot` aus GraphViz sie zeichnet.
+
+@ 0 5 0 1660461a1124d5fa024d9d71cc9f234e
++ entry .explore   `start.explore(dependencies)`: materialisiert eine Nachfolgerfunktion zu einem `Digraph`, indem von einem Knoten aus erkundet wird
++     Eine Erweiterung auf jedem Wert. Eine Funktion `node => Iterable[node]` hat keine eigene
++     endliche Knotenmenge und ist daher nicht `Nodal`; `explore` geht von `start` aus nach außen,
++     ruft die Funktion einmal je erreichtem Knoten auf und liefert den Graphen aus allem, was
++     gefunden wurde. Die Funktion kann auf sich selbst zurückführen, daher ist das Ergebnis ein
++     `Digraph`, und `acyclic` prüft ihn.
+
+@ 0 2 0 0985ee44a8320edf049cd8c20bf490e5
++ entry .sources   die Knoten eines beliebigen `Nodal`-Graphen ohne Nachfolger: die, die von nichts abhängen
++     Der Geltungsbereich ist der ganze Graph, daher wird auf einer nur vorwärts gerichteten
++     Darstellung keine Bestätigung gebraucht.
+
+@ 0 3 0 162a7d3b94358a6d07efabe23f1dbbb3
++ entry .sinks   die Knoten eines beliebigen `Nodal`-Graphen ohne Vorgänger: die, von denen nichts abhängt
++     Ein Durchgang über jede Kante, daher werden keine `Bidirectional`-Instanz und keine
++     Bestätigung gebraucht: Die Frage betrifft den ganzen Graphen, nicht einen Knoten.
+
+@ 0 4 0 0fe1dda71080efb51e9387436d97e07f
++ entry .layered   ein beliebiger `Topological`-Graph, in Schichten mit minimierten Kreuzungen angeordnet, als `Layering`
++     Nimmt das `Ranking` im Geltungsbereich (standardmäßig `Ranking.LongestPath`; `import
++     rankings.balancedRanking`, um es zu ändern). Ein anderer Graph als ein `Dag` wird einmal,
++     ungeprüft, umgewandelt, da `Topological` bescheinigt, dass er keinen Zyklus hat.

@@ -1,0 +1,116 @@
+jiku 2 language
+
+@ 0 10 0 0536b01d63ecac73111bcaebbd816e35
++         エラー `↯/s.112.2`：_could not deframe the message because `reason`_。
++         フレーミングされたイテレーターを読むときに、フレーマーの given が捕捉した `Tactic[Framing.Error]` を通じて発生する。
++         `reason` は何が誤っていたかを示す。
++         `ShortRead` は入力がフレームの途中で終わったとき（`LengthPrefix` でヘッダーが約束したより少ないバイトしかないとき、`ContentLength` でヘッダーまたは本文が切り詰められているとき）、`MissingLineFeed` は `CrLf` がラインフィードの続かないキャリッジリターンに出会ったとき、`MalformedLength` は `Content-Length` ヘッダーの値が存在しないか数値でなかったとき、`UnknownHeader` はプロトコルが拒否するヘッダーのために予約されている（`ContentLength` は現在、これを発生させるのではなく、認識できないヘッダーを読み飛ばす）。
++     entry .Reason   フレームを読めなかった理由
++         番号はエラーの詳細番号である。
+
+@ 0 46 0 1e47f49d1a9d55960abab3330b1223e1
++   entry .notification   `JsonRpc` のチャンネルへ、または HTTP の URL への POST で、通知を送る
++       二つのオーバーロードがあり、どちらも ID のない `Request` を送り、通知は答えを期待しないので、すでに値が与えられた `Promise[Unit]` を返す。
++       `JsonRpc.notification(target: JsonRpc, method, payload)` は、ドキュメントを対象の送信チャンネルに置く。
++       `JsonRpc.notification(url: HttpUrl, method, payload)` はそれを URL へ POST し、レスポンスを捨てる。これはスコープ内に `Monitor`、`Probate`、`Online` を必要とし、通知の配送は確認されないので、接続、HTTP、メディアタイプ、切り詰めの失敗は無視される。
++       `@rpc` のクライアントのスタブは、`Unit` のメソッドについてこれらを呼び出す。
++   entry .call   `JsonRpc` のチャンネル上でリクエストを送り、待つべき `Pending` の呼び出しを返す
++       `JsonRpc.call(target, method, payload)` は UUID の ID を発行し、その下にプロミスを登録し、`Request` を対象の送信チャンネルに置き、ID とプロミスの組である `.Pending` を返す。
++       `.outcome` はそれを待ち、`.answer` はレスポンスが届いたときにそれを履行するか取り消す。
++       ID を保持するのは、エラーレスポンスではプロミスを履行できず、ID によって呼び出し元と照合しなければならないからである。
++   entry .request   `JsonRpc` のチャンネル上で、または HTTP の URL への POST で、リクエストを送り、結果のプロミスとする
++       二つのオーバーロードがある。
++       `JsonRpc.request(target: JsonRpc, method, payload)` は ID のない `.call` であり、結果の `Promise[Json]` を返す。`.answer` は、レスポンスが接続のリーダーに届いたときにそれを履行し、相手がエラーで答えた場合は取り消す（その場合、誤りは `.Pending` に対する `.outcome` を通じてしか回復できない）。
++       `JsonRpc.request(url: HttpUrl, method, payload)` は、タスクの中で `Request` を URL へ POST し、レスポンスのドキュメントでプロミスを履行する。これはスコープ内に `Monitor`、`Probate`、`Online` を必要とし、接続、HTTP、メディアタイプ、パースの失敗はプロミスを取り消すので、待っている呼び出し元には `Async.Error` が見える。
++   entry .outcome   `Pending` の呼び出しのレスポンスを待ち、相手の誤りを `JsonRpc.Error` として発生させる
++       `JsonRpc.outcome(pending)` はプロミスを待ち、`Monitor` と `Tactic[JsonRpc.Error]` を必要とする。
++       `result` を持つレスポンスは `Json` として返される。
++       `error` を持つレスポンスは `JsonRpc.Error(Failed, code, message)` として届き、呼び出し元が自身の用語に対応付けられるように、相手のコードとメッセージを持つ。
++       誤りが記録されないまま取り消されたプロミス — 接続が先に終わった場合 — は `JsonRpc.Error(Abandoned)` になる。
++       生成された `#proxy` のメソッドはこれを呼び出す。
++   entry .answer   受信したレスポンスを、ID によって、それを待っている `.call` に回す
++       `JsonRpc.answer(json)` は、レスポンスの `id` と、`result` と `error` のうちちょうど一方を読む。
++       `result` は `.receive` で待機中のプロミスを履行し、`error` は `.receiveFailure` で `.Failure` を記録してプロミスを取り消す。
++       読める `id` を持たないドキュメントや、何も待っていない ID は無視される。
++       `.serve` のディスパッチャーは `method` メンバーを持たないすべてのドキュメントについてこれを呼び出すので、接続のリーダーは受信したすべてのドキュメントを一つのディスパッチャーに渡せる。
++   entry .receive   与えられた ID の待機中の呼び出しを、その結果で履行する
++       `JsonRpc.receive(id, result)` は、`id` の下に登録されたプロミスを完了させて忘れる。未知の ID は無視される。
++       通常の呼び出し元は `.answer` である。
++   entry .receiveFailure   与えられた ID の待機中の呼び出しについて誤りを記録し、それを取り消す
++       `JsonRpc.receiveFailure(id, failure)` は、`.outcome` が見つけられるように `.Failure` を保存し、`id` の下に登録されたプロミスを取り消す。エラーレスポンスはプロミスを履行するための結果を持たないからである。
++       通常の呼び出し元は `.answer` である。
++   entry .Pending   処理中のリクエスト：その対応付けの ID と、レスポンスのプロミス
+
+@ 0 5 0 0de9b56a4adeaa5a0efcf64fcd2fbfd8
++         `JsonRpc.call` が返し、`JsonRpc.outcome` が消費する。
++         ID をプロミスと並べて保持するのは、エラーレスポンスではプロミスを履行できず、ID によって照合されるからである。
++     entry #id   リクエストを送ったときの UUID
++     entry #promise   `JsonRpc.answer` が結果で履行するか、誤りのときに取り消すプロミス
++   entry .Error   JSON-RPC の操作が失敗したときに発生する：エラー `↯/s.112.7`
+
+@ 0 42 0 13ee479bed4c0f45191f05ba5829c80c
++         エラー `↯/s.112.7`：_the JSON-RPC operation failed because `reason`_。
++         インターフェースが宣言していないメソッドについて `JsonRpc.serve` のディスパッチャーが投げ（`UnknownMethod`）、相手がエラーで答えたとき（`Failed`。`#code` と `#detail` が相手の `error.code` と `error.message` を持つ）や、プロミスが取り消されてリクエストに答えが返らなかったとき（`Abandoned`）に、`JsonRpc.outcome` が — したがって生成されたすべての `#proxy` のメソッドが — 発生させる。
++         プロトコルのクライアントは、コードから自身のエラーの用語を回復する。LSP のクライアントは `code` を `Lsp.Error.Reason` に対応付ける。
++     entry .Reason   操作が失敗した理由
++         `UnknownMethod`（1）、_the method name was not recognised by the dispatcher_。`Failed`（2）、_the peer answered the request with an error_。`Abandoned`（3）、_the request was never answered_。
++         番号はエラーの詳細番号である。
++     entry .communicable   各 `JsonRpc.Error.Reason` をそのメッセージとして描画する
++     entry #reason   操作が失敗した理由
++     entry #code   誤りがワイヤ越しに返ってきた場合は相手の `error.code`、そうでなければ `Unset`
++     entry #detail   誤りがワイヤ越しに返ってきた場合は相手の `error.message`、そうでなければ `Unset`
++   entry #client   呼び出しがこの接続上で送られる、`Origin` インターフェースのスタブ
++       `proxy[Origin]` である。`@rpc` メソッドがそれぞれこのインスタンスの送信チャンネルに `JsonRpc.Request` を置く `Origin^` である。
++       接続を保持するので、その結果はケイパビリティである。
++   entry #proxy   呼び出しがこの接続上で送られる、任意の `@rpc` インターフェースのスタブ
++       `proxy[Interface]` は、`Interface` を実装するオブジェクトを構築するマクロである。
++       各 `@rpc` メソッドは、パラメーターを `params` オブジェクトとして（`@bare` パラメーターは `params` 全体として）エンコードし、`JsonRpc.call` でリクエストをこのインスタンスのチャンネルに置き、`JsonRpc.outcome` でそれを待ち、結果をその型の `Json.Decodable` でデコードする。デコーダーは、生成されたメソッドの中で呼び出し自身の戦術のもとで召喚される。
++       `Unit` のメソッドは通知を送り、すぐに戻る。
++       このマクロは展開箇所に `Monitor` を、すべてのパラメーターについて `Encodable in Json` を必要とする。相手のエラーレスポンスは、呼び出しから `JsonRpc.Error(Failed)` を投げる。
++       表面が複数のインターフェースに分かれているプロトコルは、インターフェースごとに一つのプロキシを構築し、それらはすべて一つの送信チャンネルを共有する。
++   entry #put   この接続の送信チャンネルにドキュメントをキューする
++       スタブが作らないメッセージのためのものである。プロトコルが自分で答えるレスポンス、`JsonRpc.failure` による失敗、サーバーから始める通知などである。
++   entry #stop   送信チャンネルを終わらせ、`#outgoing` と `#stream` が排出し終えたところで完了するようにする
++       チャンネルの読み手は、さらに待つのではなく、すでに置かれたものの後で完了する。
++       すでに `stop()` という名前のメンバーを持っていたサブクラスは、それを上書きしなければならない。
++   entry #outgoing   トランスポートのライターが排出するための、`Chain[Json]` としての送信ドキュメント
++       それぞれのアクセサーは、新しい単一所有者のビューを通じて共有のキューを排出する。一つのインスタンスでは `outgoing` と `stream` のどちらか一方だけを使う。
++   entry #stream   `text/event-stream` のレスポンスのための、`Sse` イベントとしての送信ドキュメント
++       各ドキュメントは、唯一の `data` 行がそのコンパクトな JSON である `Sse` になり、`Sse.servable` がそれを `text/event-stream` として提供する。これが MCP のストリーミング可能な HTTP トランスポートの、サーバーからクライアントへの側である。
++       一つのインスタンスでは `stream` と `outgoing` のどちらか一方だけを使う。
+
+@ 0 5 0 097aa670524adbe5116bbd43d79818fe
++         `Sse.Source(capacity)` は、直近の `capacity` 個のイベントをリングに保持し、それらの生きたストリームを供給する。
++         `#put` は各イベントにその連番を `id` として刻印し、`#stream(start)` は ID `start` の後のイベントの連鎖 — リングから再生され、その後は置かれるたびに生きたまま — である。これがプロトコルの求める再接続の動作である。クライアントは見た `Last-Event-ID` を送り、ソースはそこから再開する。
+
+@ 0 17 0 08d7daf69accaa780bbe9136aed3d186
++         ソースは同期化されているので、どのスレッドからでもイベントを置ける。
++         しかし、開始位置を指定した `#stream(start)` の呼び出しはそれぞれ生きたスプールを置き換え、それより前の消費者のストリームを終わらせるので、ソースは一度に一つの消費者にしか供給しない。
++     entry #put   イベントを保存して公開し、その連番を ID として刻印する
++         `put(value)` は `Encodable in Sse` である任意のもの — `Text`、`Json`、`Sse` — を受け取り、その `id` を次の連番に設定し、リングに保持し（`capacity` を超えたら最も古いものを追い出す）、生きたストリームに送る。
++     entry #stream   最後に見た ID の後のイベント。バッファーから再生し、その後は生きたまま
++         開始 ID を指定した `stream(start)` は、ID が `start` より大きいバッファー内のすべてのイベントを再生し、その後に置かれた各イベントへと続けて、`Chain[Sse]` として返す。
++         `start` 以降に `capacity` 個より多くのイベントが置かれていると、再生に欠落が生じるので、`Sse.Error(CapacityExceeded)` を発生させる。
++         開始を指定しない場合は、生きたイベントだけである。
++         再生を始めると、それより前の消費者のストリームは終わる。
++   entry #event   イベント名。ストリームが名前を付けていなければ `message`
++   entry #data   データ行を順に。消費者はそれらを改行でつなぐ
++   entry #id   ストリームが設定していればイベントの ID。クライアントはこれを `Last-Event-ID` として送り返す
++   entry #retry   ストリームが設定していれば、ミリ秒単位の再接続の間隔
+
+@ 0 14 0 1781d994fe6b933814fb506bfcc62c47
++         正規のコードの enum であり、それぞれ数値の `#code` を持つ。`Ok`（0）は成功で、ほかはすべて失敗である：`Cancelled`（1）、`Unknown`（2）、`InvalidArgument`（3）、`DeadlineExceeded`（4）、`NotFound`（5）、`AlreadyExists`（6）、`PermissionDenied`（7）、`ResourceExhausted`（8）、`FailedPrecondition`（9）、`Aborted`（10）、`OutOfRange`（11）、`Unimplemented`（12）、`Internal`（13）、`Unavailable`（14）、`DataLoss`（15）、`Unauthenticated`（16）。
++         `Grpc.Error` はサーバーが返したステータスを持つので、呼び出し側はそれでマッチする：`case Grpc.Error(Grpc.Status.NotFound, _) => …`。
++         チャンネル自身が検出したトランスポート層の失敗は `Internal` として報告される。
++     entry .of   数値のコードのステータス。認識できないコードには `Unset`
++         `Grpc.Status.of(5)` は `Grpc.Status.NotFound` である。
++         チャンネルはこれで `grpc-status` トレーラーを読み、存在しないコードや認識できないコードは `Unknown` として扱う。
++     entry .communicable   `Grpc.Error` のメッセージのために、ステータスをその名前として描画する
++     entry #code   数値のコード。`0` から `16`
++   entry .Method   完全修飾された gRPC のメソッド：サービス名と rpc 名
+
+@ 0 6 0 003a74f3cedad63b1352fef1d1378cbb
++         `Grpc.Metadata(entries)` は、gRPC の疑似ヘッダーと並んで送られるヘッダー名と値の対のリストである。containerd の `containerd-namespace` や認可トークンがその例である。
++         チャンネルの `defaults` はすべての呼び出しとともに送られ、呼び出し自身のメタデータはその後に追加される。
++     entry #entries   ヘッダー名と値の対。順に
++   entry .Endpoint   gRPC のエンドポイント：スコープ付きのチャンネルの対象、`Grpc.Endpoint(…).session`

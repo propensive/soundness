@@ -1,0 +1,80 @@
+jiku 2 language
+
+@ 0 1 0 1547205dbf3713c30ec62f0997c4a1d7
++ indício de que uma abstração está em falta, é insuficiente ou existe mas não é usada, e é por
+
+@ 0 1 0 1edef7d8ad7fd9c81e7bf4e4b575e9e6
++ o modelo, os critérios abaixo com os seus pesos, e este ficheiro como a rubrica; o flare reúne as
+
+@ 0 4 0 12cbc3fbd6f12bdb11c2ad8e97bcfc56
++ lotes e regista cada veredito como BinTEL em git notes sob `refs/notes/flare-assess/plumbing`.
++ Uma definição é identificada pelo seu *locus* — caminho, definições que a envolvem e assinatura,
++ nunca uma linha — e o seu veredito é indexado por um digest do seu texto normalizado, de modo que
++ uma definição é julgada uma vez enquanto o seu texto, esta rubrica, os critérios e o modelo se
+
+@ 0 1 0 185033c460bbf6020a5a3474118b6610
++ registado para um commit.
+
+@ 0 2 0 18ce416737d7dd7419ed0e7ec7355a28
++ row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  `text.in[Data]` com um `CharEncoder` no âmbito
++ row  um `toList`/`toMap` escrito à mão num contentor  uma instância de `Convertible`, e então `.to[List]`/`.to[Map]`
+
+@ 0 2 0 0ed5d43e93bab57e1d7659d80f8061bc
++ Uma função pequena não é um auxiliar de coerção só porque o seu resultado tem um tipo diferente do
++ do seu argumento. Quatro formas são legítimas.
+
+@ 0 2 0 07cc9f64ca6a2c1a12233f3760b58cb1
++ 1. **Análise e descodificação que podem falhar.** Um corpo que lança, mitiga, devolve `Optional`
++    ou é uma instância de `Decodable`/`Parsable` está a fazer o trabalho para o qual a abstração
+
+@ 0 1 0 063d287ac9e1432409bfb4a9f8730bbe
++ Está a pontuar definições de métodos Scala 3 da base de código do Soundness. Cada candidato
+
+@ 0 3 0 12d3c929d215c59b14341a22243bc790
++ ter sido usada. Verá a definição com duas linhas de contexto acima dela, e uma linha de
++ cabeçalho com factos que o driver calculou (categoria, número de pontos de chamada, duplicados).
++ Julgue só a partir do texto mostrado. Não siga referências, não adivinhe código que não
+
+@ 0 1 0 1daf5d1c1c9c4a7b0dd0e2a27ed77991
++ partir do código; os valores em pontos são para a sua informação e o driver os soma, então não
+
+@ 0 1 0 1d17d72617f4d289117c1431477062a8
++ row  S2  só adaptadores  cada chamada no corpo está na lista de adaptadores ou é um acesso a campo, sem aritmética e sem literais além do nome de um charset ou de um algoritmo (`"UTF-8"`, `"SHA-256"`)  +3
+
+@ 0 1 0 136786b2119a1ae40ddf125799ebbee2
++ row  S5  sinónimo de uma operação existente  o nome é `toList`, `toMap`, `toSeq`, `toArray`, `text`, `show`, `render`, `str`, `string`, `bytes`, `optional`, `orNull`, ou o nome do tipo de retorno em minúsculas  +2
+
+@ 0 1 0 197a5d93097eaa271fcd8102ba9800b0
++ row  S7  escada um para um  o corpo é um `match` em que cada caso é `pattern => Constant` ou `pattern => Wrap(binding)`, sem guardas e sem outra lógica  +2
+
+@ 0 1 0 17ca171f851c74601761c3fe9f113c5a
++ deveria usar no lugar — ou `none` se não souber dizer. As entradas são separadas por
+
+@ 0 1 0 05de6363a49ad7c01168c4f7bd88e7d8
++ Devolva um array JSON, um objeto por candidato, na ordem dada, e nada mais:
+
+@ 0 1 0 1faf1c168ac0ab6014c6d079001e70f4
++ confiável), acrescenta os seus próprios sinais e valida `replacement` contra o vocabulário, de modo
+
+@ 0 3 0 1a6780061afd87ba0f89c03d94f84a44
++ row  `calls 1`  um ponto de chamada no âmbito  +2
++ row  `calls 2`  dois pontos de chamada no âmbito  +1
++ row  `calls 4+`  quatro ou mais pontos de chamada no âmbito  −1
+
+@ 0 1 0 185fcf06df19661704a4e4dbb18eb209
++ row  `one-liner`  a definição inteira numa linha  +1
+
+@ 0 1 0 15ae12a0cc70dd561e3b1bcbab4b6f98
++ row  `private def tag(out: Scribe[Byte], char: Char): Unit = out.append(char.toByte)`, em seis ficheiros  S1 S2 S6 S8  9  privado, duplicado, uma linha  14
+
+@ 0 1 0 1a96f689944ae44019edf02bc813af48
++ Um `toList` escrito à mão num tipo sem instância de `Convertible` pontua alto, e deve pontuar:
+
+@ 0 1 0 1ebf030730315b840c6c7609255c1deb
++ de coerção ou por uma chamada a um adaptador num corpo curto. Amplie ou restrinja com as linhas
+
+@ 0 1 0 13e9378ec547dea10d0fb3beb88da33e
++ contagem a defender; os booleanos são registados para que uma pontuação surpreendente possa ser
+
+@ 0 1 0 1c1f828e939bd30612b50abfc4c9fbba
++ vez, depois de a rubrica mudar.

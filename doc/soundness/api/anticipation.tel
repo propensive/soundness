@@ -20,7 +20,7 @@ detail
     library defined it, `galilei` would depend on that. Here neither depends on the other:
     both depend on `anticipation`, which depends on almost nothing.
 
-    Two typeclasses carry most of the traffic, each parameterised by a **domain**, a sealed
+    Two typeclasses carry most of the traffic, each parameterized by a **domain**, a sealed
     marker type which names the concept being exchanged (`Paths`, `Urls`, `Instants`,
     `Durations`, `Uuids`, `Hostnames`, `EmailAddresses`, `IpAddresses`, `HttpStreams`, …):
 
@@ -88,7 +88,7 @@ detail
     opaque string every library shares), `Data` for bytes, `Encodable` for encoding into a
     named format, `Loggable`/`LogSink`/`Transcribable` for logging without a logging
     runtime, `Printable` and `Termcap` for terminal rendering, `Chromatic`, `Chroma` and the
-    pixel `Channel`s for colour, `Graphical` for images, `Focusable` for browser locators,
+    pixel `Channel`s for color, `Graphical` for images, `Focusable` for browser locators,
     `Nominable` for names, `Textualizable` for text conversion, and `Durable` for
     capabilities safe to share across threads.
 
@@ -958,7 +958,7 @@ entry .LogSink   a destination for log events of a carrier type, such as eucalyp
       needs no logging runtime; eucalyptus's `Logger` implements it. It is contravariant in
       its event type, so a `LogSink[Any, Message]` collects every event.
 
-      A sink is a `Durable` capability: it is shared and synchronised, since every task
+      A sink is a `Durable` capability: it is shared and synchronized, since every task
       writes to it, and ambient, typically an imported package given.
   refer anticipation.Loggable
   entry #accepts   whether the sink records events at a level
@@ -1015,7 +1015,7 @@ entry .transcribes   the type of a `Transcribable` instance read in the directio
 entry .Printable   a typeclass rendering a value as text for a terminal of known capabilities
   detail
       `value is Printable` renders a value to `Text` given a `Termcap`, so that a value which
-      may carry colour or styling (an escapade `Teletype`, a `Message`) degrades to plain
+      may carry color or styling (an escapade `Teletype`, a `Message`) degrades to plain
       text on a terminal without ANSI support. turbulence's `Out.println` and `Err.println`
       take any `Printable` value, with a `Termcap` in scope.
 
@@ -1040,10 +1040,10 @@ entry .Printable   a typeclass rendering a value as text for a terminal of known
       The function is a context function of the `Termcap`, so the mapping itself can depend
       on what the terminal supports.
 
-entry .Termcap   the capabilities of a terminal: ANSI support, colour depth and size
+entry .Termcap   the capabilities of a terminal: ANSI support, color depth and size
   detail
       A `Termcap` in scope tells a `Printable` how to render: whether ANSI escapes are
-      understood, how many colours are available, and the terminal's width and height, which
+      understood, how many colors are available, and the terminal's width and height, which
       default to unbounded (`Int.MaxValue`), so that nothing wraps. A fixed one is imported
       by name from `termcapDefinitions`; ambience's `termcaps.environmentTermcap` reads the
       terminal's capabilities from the environment, and a daemon's invocation carries its
@@ -1051,22 +1051,22 @@ entry .Termcap   the capabilities of a terminal: ANSI support, colour depth and 
   refer anticipation.termcapDefinitions
   refer anticipation.ColorDepth
   entry #ansi    whether the terminal understands ANSI escape sequences
-  entry #color   how many colours the terminal can show
+  entry #color   how many colors the terminal can show
   entry #width   the terminal's width in columns; unbounded unless known
   entry #height   the terminal's height in rows; unbounded unless known
 
-entry .ColorDepth   how many colours a terminal can display, from none to 24-bit true colour
+entry .ColorDepth   how many colors a terminal can display, from none to 24-bit true color
   detail
       An enum, from least to most capable: `NoColor`; `Indexed8` and `Indexed16`, the basic
-      ANSI palettes; `Cube4` and `Cube6`, the 88- and 256-colour palettes with a colour cube;
-      and `TrueColor`, 24-bit colour.
+      ANSI palettes; `Cube4` and `Cube6`, the 88- and 256-color palettes with a color cube;
+      and `TrueColor`, 24-bit color.
 
       ```scala
       import soundness.*
 
       ColorDepth(256)   // ColorDepth.Cube6
       ```
-  entry .apply   the colour depth for a terminal's colour count, as `tput colors` reports it
+  entry .apply   the color depth for a terminal's color count, as `tput colors` reports it
       8 is `Indexed8`; 15 or 16 `Indexed16`; 52, 64 or 88 `Cube4`; 256 `Cube6`; 65536 or
       16777216 `TrueColor`; anything else `NoColor`.
 
@@ -1083,15 +1083,15 @@ entry .termcapDefinitions   fixed terminal capabilities, each a given to import 
 
       None reports a width or height, so text never wraps.
   refer anticipation.Termcap
-  entry .basicTermcap   a terminal with no ANSI support and no colour: plain text
-  entry .xterm256Termcap   an ANSI terminal with the 256-colour palette
-  entry .xtermTrueColorTermcap   an ANSI terminal with 24-bit true colour
+  entry .basicTermcap   a terminal with no ANSI support and no color: plain text
+  entry .xterm256Termcap   an ANSI terminal with the 256-color palette
+  entry .xtermTrueColorTermcap   an ANSI terminal with 24-bit true color
 
-entry .Chromatic   a typeclass reducing a colour of any representation to a packed 24-bit RGB `Chroma`
+entry .Chromatic   a typeclass reducing a color of any representation to a packed 24-bit RGB `Chroma`
   detail
-      `color is Chromatic` lets an API which draws or styles accept a colour from any
+      `color is Chromatic` lets an API which draws or styles accept a color from any
       library: cataclysm's CSS, savagery's SVG and escapade's terminal styling each take a
-      `Chromatic` value, and iridescence's colour spaces and pixels provide instances.
+      `Chromatic` value, and iridescence's color spaces and pixels provide instances.
 
       ```scala
       import soundness.*
@@ -1101,14 +1101,14 @@ entry .Chromatic   a typeclass reducing a colour of any representation to a pack
       hex(Chroma(255, 128, 0))
       ```
   refer anticipation.Chroma
-  entry #convert   the colour as a `Chroma`
-  entry #chroma   the colour as a `Chroma`: `color.chroma`
-  entry #red     the colour's red component, 0 to 255
-  entry #green   the colour's green component, 0 to 255
-  entry #blue    the colour's blue component, 0 to 255
-  entry #contramap   an instance for another type, by first mapping it to a colour of this one
+  entry #convert   the color as a `Chroma`
+  entry #chroma   the color as a `Chroma`: `color.chroma`
+  entry #red     the color's red component, 0 to 255
+  entry #green   the color's green component, 0 to 255
+  entry #blue    the color's blue component, 0 to 255
+  entry #contramap   an instance for another type, by first mapping it to a color of this one
 
-entry .Chroma   a colour as 24-bit RGB packed into an `Int`, the common currency of `Chromatic`
+entry .Chroma   a color as 24-bit RGB packed into an `Int`, the common currency of `Chromatic`
     `Chroma` is the opaque type `anticipation.internal2.Chroma`, exported here: an `Int`
     whose low 24 bits hold red, green and blue, eight bits each, most significant first. It
     is the type every `Chromatic` instance converts to, and is itself `Chromatic`.
@@ -1122,14 +1122,14 @@ entry .Chroma   a colour as 24-bit RGB packed into an `Int`, the common currency
     ```
 
     The `red`, `green` and `blue` extensions mask the component, so the top eight bits of
-    the `Int` are never part of the colour; `underlying` gives the packed `Int`.
+    the `Int` are never part of the color; `underlying` gives the packed `Int`.
 
 entry .internal2   the home of the opaque `Chroma` type
   hidden
   detail
       Not for direct use: `Chroma` is exported from here to the `anticipation` package, and
       its page there has the full account.
-  entry .Chroma   a packed 24-bit RGB colour; see `anticipation.Chroma`
+  entry .Chroma   a packed 24-bit RGB color; see `anticipation.Chroma`
     detail
         The opaque type `Chroma <: Matchable`, an `Int` at runtime.
     entry .apply   a `Chroma` from a packed `Int`, or from red, green and blue components
@@ -1143,9 +1143,9 @@ entry .internal2   the home of the opaque `Chroma` type
 
 entry .Channel   a phantom channel of a packed pixel layout, such as `Red[10]`, with match types over layouts
   detail
-      A channel is a colour component with a bit depth, never instantiated: `Red[10]` is ten
+      A channel is a color component with a bit depth, never instantiated: `Red[10]` is ten
       bits of red. A pixel **layout** is a tuple of channels, most significant first, such as
-      `(Red[10], Green[12], Blue[10])`, and iridescence's pixel types are parameterised by
+      `(Red[10], Green[12], Blue[10])`, and iridescence's pixel types are parameterized by
       one. Each channel family carries a literal label (`"red"`, `"cyan"`, …) by which the
       match types in the companion find it within a layout; the hierarchy is open, so a
       library may add channels with labels of its own.
@@ -1166,22 +1166,22 @@ entry .Channel   a phantom channel of a packed pixel layout, such as `Red[10]`, 
   entry .Bits   the bit depth of a channel: `Bits[Red[8]]` is `8`
   entry .TotalBits   the total bit width of a layout
   entry .Has   whether a layout has a channel with a label, as a literal `Boolean`
-  entry .Shift   the bit offset of a labelled channel within a layout
+  entry .Shift   the bit offset of a labeled channel within a layout
       The total width of the channels packed below it. It does not reduce for a layout
       without the channel, which statically gates accessors such as `.red` or `.cyan` to
       layouts which have it.
-  entry .Depth   the bit depth of a labelled channel within a layout
+  entry .Depth   the bit depth of a labeled channel within a layout
   entry .Storage   the narrowest primitive holding one pixel of a layout: `Byte`, `Short`, `Int` or `Long`
 
-  entry .Red   a pixel channel of red, of a given bit depth, labelled `"red"`
-  entry .Green   a pixel channel of green, of a given bit depth, labelled `"green"`
-  entry .Blue   a pixel channel of blue, of a given bit depth, labelled `"blue"`
-  entry .Alpha   a pixel channel of opacity, of a given bit depth, labelled `"alpha"`
-  entry .Cyan   a pixel channel of cyan, for CMYK layouts, labelled `"cyan"`
-  entry .Magenta   a pixel channel of magenta, for CMYK layouts, labelled `"magenta"`
-  entry .Yellow   a pixel channel of yellow, for CMYK layouts, labelled `"yellow"`
-  entry .Key   a pixel channel of black (the K of CMYK), labelled `"key"`
-  entry .Grey   a pixel channel of grey intensity, for monochrome layouts, labelled `"grey"`
+  entry .Red   a pixel channel of red, of a given bit depth, labeled `"red"`
+  entry .Green   a pixel channel of green, of a given bit depth, labeled `"green"`
+  entry .Blue   a pixel channel of blue, of a given bit depth, labeled `"blue"`
+  entry .Alpha   a pixel channel of opacity, of a given bit depth, labeled `"alpha"`
+  entry .Cyan   a pixel channel of cyan, for CMYK layouts, labeled `"cyan"`
+  entry .Magenta   a pixel channel of magenta, for CMYK layouts, labeled `"magenta"`
+  entry .Yellow   a pixel channel of yellow, for CMYK layouts, labeled `"yellow"`
+  entry .Key   a pixel channel of black (the K of CMYK), labeled `"key"`
+  entry .Grey   a pixel channel of gray intensity, for monochrome layouts, labeled `"grey"`
 
 entry .Graphical   a typeclass reading any image as a grid of `Chroma` pixels
   detail
@@ -1191,7 +1191,7 @@ entry .Graphical   a typeclass reading any image as a grid of `Chroma` pixels
   refer anticipation.Chroma
   entry #width    the image's width in pixels
   entry #height   the image's height in pixels
-  entry #pixel    the colour of the pixel at a column and row
+  entry #pixel    the color of the pixel at a column and row
 
 entry .Focusable   a typeclass locating an element in a document, in a browser driver's terms
   detail

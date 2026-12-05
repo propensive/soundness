@@ -1,0 +1,138 @@
+jiku 2 language
+
+@ 0 10 0 0536b01d63ecac73111bcaebbd816e35
++         Errore `↯/s.112.2`: _could not deframe the message because `reason`_. Sollevato, tramite
++         il `Tactic[Framing.Error]` catturato dal given del framer, mentre l'iteratore con frame
++         viene letto. Il `reason` dice che cosa non andava: `ShortRead` quando l'input è finito
++         dentro un frame (`LengthPrefix` con meno byte di quanti ne promettesse la sua
++         intestazione, `ContentLength` con un'intestazione o un corpo troncati);
++         `MissingLineFeed` quando `CrLf` ha incontrato un ritorno a capo non seguito da un line
++         feed; `MalformedLength` quando il valore di un'intestazione `Content-Length` era assente
++         o non era un numero; e `UnknownHeader`, riservato a un'intestazione che il protocollo
++         rifiuta (`ContentLength` attualmente salta le intestazioni non riconosciute anziché
++         sollevarlo).
++     entry .Reason   perché un frame non ha potuto essere letto
++         Il numero è il numero di dettaglio dell'errore:
+
+@ 0 46 0 1e47f49d1a9d55960abab3330b1223e1
++   entry .notification   invia una notifica, a un canale `JsonRpc` o con una POST a un URL HTTP
++       Due overload, ciascuno dei quali invia una `Request` senza id e restituisce una
++       `Promise[Unit]` già offerta, poiché una notifica non attende risposta.
++       `JsonRpc.notification(target: JsonRpc, method, payload)` mette il documento sul canale in
++       uscita del destinatario. `JsonRpc.notification(url: HttpUrl, method, payload)` lo invia con
++       una POST all'URL e scarta la risposta; richiede un `Monitor`, una `Probate` e un `Online`
++       nell'ambito, e un fallimento di connessione, HTTP, di tipo di media o di troncamento viene
++       ignorato, poiché la consegna di una notifica non viene confermata. Gli stub client `@rpc`
++       li chiamano per un metodo `Unit`.
++   entry .call   invia una richiesta su un canale `JsonRpc` e restituisce la chiamata `Pending` da attendere
++       `JsonRpc.call(target, method, payload)` conia un id UUID, vi registra una promessa, mette la
++       `Request` sul canale in uscita del destinatario e restituisce la coppia `.Pending` di id e
++       promessa. `.outcome` la attende; `.answer` la soddisfa o la annulla quando arriva la
++       risposta. L'id viene conservato perché una risposta di errore non può soddisfare la
++       promessa e deve essere ricondotta al chiamante tramite l'id.
++   entry .request   invia una richiesta, su un canale `JsonRpc` o con una POST a un URL HTTP, come promessa del risultato
++       Due overload. `JsonRpc.request(target: JsonRpc, method, payload)` è `.call` senza l'id: la
++       `Promise[Json]` del risultato, che `.answer` soddisfa quando la risposta arriva sul lettore
++       della connessione, o annulla se il peer ha risposto con un errore (il guasto è allora
++       recuperabile solo tramite `.outcome` sul `.Pending`).
++       `JsonRpc.request(url: HttpUrl, method, payload)` invia con una POST la `Request` all'URL in
++       un task e soddisfa la promessa con il documento di risposta; richiede un `Monitor`, una
++       `Probate` e un `Online` nell'ambito, e un fallimento di connessione, HTTP, di tipo di media
++       o di parsing annulla la promessa, perciò il chiamante in attesa vede un `Async.Error`.
++   entry .outcome   attende la risposta di una chiamata `Pending`, sollevando il guasto del peer come `JsonRpc.Error`
++       `JsonRpc.outcome(pending)` attende la promessa, e richiede un `Monitor` e un
++       `Tactic[JsonRpc.Error]`. Una risposta con un `result` viene restituita come `Json`; una
++       con un `error` arriva come `JsonRpc.Error(Failed, code, message)`, con il codice e il
++       messaggio del peer affinché il chiamante li riconduca al proprio vocabolario; e una
++       promessa annullata senza alcun guasto registrato — la connessione è terminata prima — è
++       `JsonRpc.Error(Abandoned)`. I metodi `#proxy` generati chiamano questo.
++   entry .answer   instrada una risposta in arrivo verso la `.call` che la attende, tramite l'id
++       `JsonRpc.answer(json)` legge l'`id` della risposta ed esattamente uno tra `result` ed
++       `error`: un `result` soddisfa la promessa in sospeso con `.receive`, e un `error` registra
++       il `.Failure` e la annulla con `.receiveFailure`. Un documento senza `id` leggibile, o con
++       un id che nessuno attende, viene ignorato. Un dispatcher `.serve` lo chiama per qualsiasi
++       documento senza membro `method`, così che il lettore di una connessione possa passare ogni
++       documento in arrivo a un solo dispatcher.
++   entry .receive   soddisfa con il suo risultato la chiamata in sospeso dell'id dato
++       `JsonRpc.receive(id, result)` completa e dimentica la promessa registrata sotto `id`; un id
++       sconosciuto viene ignorato. Di solito il chiamante è `.answer`.
++   entry .receiveFailure   registra un guasto per la chiamata in sospeso dell'id dato e la annulla
++       `JsonRpc.receiveFailure(id, failure)` memorizza il `.Failure` affinché `.outcome` lo trovi e
++       annulla la promessa registrata sotto `id`, poiché una risposta di errore non porta alcun
++       risultato con cui soddisfarla. Di solito il chiamante è `.answer`.
++   entry .Pending   una richiesta in corso: il suo id di correlazione e la promessa della sua risposta
+
+@ 0 5 0 0de9b56a4adeaa5a0efcf64fcd2fbfd8
++         Restituito da `JsonRpc.call` e consumato da `JsonRpc.outcome`. L'id viene tenuto accanto
++         alla promessa perché una risposta di errore non può soddisfare la promessa e viene
++         ricondotta tramite l'id.
++     entry #id   l'UUID con cui è stata inviata la richiesta
++     entry #promise   la promessa che `JsonRpc.answer` soddisfa con il risultato, o annulla in caso di guasto
++   entry .Error   sollevato quando un'operazione JSON-RPC fallisce: errore `↯/s.112.7`
+
+@ 0 8 0 006f037cf547abf80c7a7f10a8933020
++         Errore `↯/s.112.7`: _the JSON-RPC operation failed because `reason`_. Lanciato da un
++         dispatcher `JsonRpc.serve` per un metodo che l'interfaccia non dichiara
++         (`UnknownMethod`), e sollevato da `JsonRpc.outcome` — e quindi da ogni metodo `#proxy`
++         generato — quando il peer ha risposto con un errore (`Failed`, con `#code` e `#detail`
++         che portano l'`error.code` e l'`error.message` del peer) o quando la richiesta non ha mai
++         ricevuto risposta perché la sua promessa è stata annullata (`Abandoned`). Un client di
++         protocollo ricava il proprio vocabolario di errori dal codice: un client LSP riconduce
++         `code` a un `Lsp.Error.Reason`.
++     entry .Reason   perché l'operazione è fallita
+
+@ 0 1 0 0654696a2bacc7d60899b72f5f7097a5
++         `UnknownMethod` (1), _the method name was not recognised by the dispatcher_; `Failed`
+
+@ 0 5 0 097aa670524adbe5116bbd43d79818fe
++         `Sse.Source(capacity)` conserva gli ultimi `capacity` eventi in un anello e ne alimenta
++         uno stream vivo. `#put` marca ogni evento con il suo numero di sequenza come `id`, e
++         `#stream(start)` è la catena degli eventi successivi all'id `start` — riprodotti
++         dall'anello, poi dal vivo man mano che vengono inseriti — che è il comportamento di
++         riconnessione richiesto dal protocollo: un client invia il `Last-Event-ID` che ha visto, e
++         la sorgente riprende da lì.
+
+@ 0 17 0 08d7daf69accaa780bbe9136aed3d186
++         La sorgente è sincronizzata, perciò gli eventi possono essere inseriti da qualsiasi
++         thread; ma ogni chiamata `#stream(start)` con un inizio sostituisce lo spool vivo,
++         terminando lo stream di qualsiasi consumatore precedente, perciò una sorgente alimenta un
++         consumatore alla volta.
++     entry #put   memorizza e pubblica un evento, marcandolo con il suo numero di sequenza come id
++         `put(value)` accetta qualsiasi cosa `Encodable in Sse` — un `Text`, un `Json` o un `Sse`
++         — imposta il suo `id` al numero di sequenza successivo, lo conserva nell'anello
++         (scartando il più vecchio una volta superata `capacity`) e lo invia allo stream vivo.
++     entry #stream   gli eventi successivi a un ultimo id visto, riprodotti dal buffer e poi dal vivo
++         `stream(start)` con un id di inizio riproduce ogni evento nel buffer il cui id è maggiore
++         di `start`, poi continua con ogni evento inserito in seguito, come `Chain[Sse]`; solleva
++         `Sse.Error(CapacityExceeded)` se dopo `start` sono stati inseriti più di `capacity`
++         eventi, poiché la riproduzione avrebbe un buco. Senza inizio, sono soltanto gli eventi
++         dal vivo. Avviare una riproduzione termina lo stream di qualsiasi consumatore precedente.
++   entry #event   il nome dell'evento, `message` a meno che lo stream ne abbia nominato uno
++   entry #data   le righe di dati, in ordine; un consumatore le unisce con dei newline
++   entry #id   l'id dell'evento, se lo stream ne ha impostato uno, che un client rimanda come `Last-Event-ID`
++   entry #retry   l'intervallo di riconnessione in millisecondi, se lo stream ne ha impostato uno
+
+@ 0 14 0 1781d994fe6b933814fb506bfcc62c47
++         Un enum dei codici canonici, ciascuno con il suo `#code` numerico: `Ok` (0) è il
++         successo e ogni altro è un fallimento — `Cancelled` (1), `Unknown` (2),
++         `InvalidArgument` (3), `DeadlineExceeded` (4), `NotFound` (5), `AlreadyExists` (6),
++         `PermissionDenied` (7), `ResourceExhausted` (8), `FailedPrecondition` (9), `Aborted`
++         (10), `OutOfRange` (11), `Unimplemented` (12), `Internal` (13), `Unavailable` (14),
++         `DataLoss` (15) e `Unauthenticated` (16). Un `Grpc.Error` porta lo stato restituito
++         dal server, quindi un chiamante lo confronta con un pattern:
++         `case Grpc.Error(Grpc.Status.NotFound, _) => …`. Un fallimento a livello di trasporto
++         che il canale rileva da sé viene segnalato come `Internal`.
++     entry .of   lo stato di un codice numerico, o `Unset` per uno non riconosciuto
++         `Grpc.Status.of(5)` è `Grpc.Status.NotFound`. Un canale legge con questo il trailer
++         `grpc-status`, trattando un codice mancante o non riconosciuto come `Unknown`.
++     entry .communicable   rende uno stato come il suo nome, per il messaggio di `Grpc.Error`
++     entry #code   il codice numerico, da `0` a `16`
++   entry .Method   un metodo gRPC pienamente qualificato: un nome di servizio e un nome di rpc
+
+@ 0 6 0 003a74f3cedad63b1352fef1d1378cbb
++         `Grpc.Metadata(entries)` è una lista di coppie di nome e valore di intestazione inviate
++         accanto agli pseudo-header gRPC — il `containerd-namespace` di containerd, un token di
++         autorizzazione. I `defaults` di un canale si inviano con ogni chiamata, e i metadati
++         propri di una chiamata si accodano dopo di essi.
++     entry #entries   le coppie di nome e valore di intestazione, in ordine
++   entry .Endpoint   un endpoint gRPC: il bersaglio di un canale confinato in un ambito, `Grpc.Endpoint(…).session`

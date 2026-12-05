@@ -1,0 +1,493 @@
+jiku 2 language
+
+@ 0 13 0 01eed3cefa196aca07a96dab03de32f0
++     I package di scelta sono given da importare per nome, perché `import xylophone.*` (e
++     `import soundness.*`) non importa i given: `xmlSchemas.freeformXmlSchema`;
++     `formatting.compactXmlFormatting` e `formatting.indentedXmlFormatting`;
++     `namespaceOptions.strictNamespaces` e `namespaceOptions.lenientNamespaces`;
++     `optionalityOptions.strictXmlAbsence`, `lenientXmlAbsence`, `strictXmlFaults` e
++     `lenientXmlFaults`; `dynamicAccess.dynamicXml`; e, dal componente HTTP,
++     `construables.xmlConstruable`, `construables.textXmlConstruable`, `postables.xmlPostable` e
++     `servables.xmlServable`.
++     Ogni package si fonde con il package omonimo dell'ombrello, quindi
++     `import formatting.indentedXmlFormatting` funziona dopo `import soundness.*`. Le modalità dei
++     codec `codecs.direct`, `codecs.derived` e `codecs.strict` provengono da distillate e
++     stabiliscono, per ogni record nell'ambito, se `read[T in Xml]` e `in[Text over Xml]` usano un
++     codec generato senza albero, il codec ad albero derivato, oppure quello generato con un
++     errore di compilazione dove non se ne può generare nessuno.
+
+@ 0 23 0 117c249eca88c0920ae5ac71b0de8815
++       Le posizioni restano `Unset` sui fuochi; si decodifichi un `Document[Xml]` caricato con
++       `parsing.trackPositions` tramite `asTracked` perché ogni focus porti la riga e la colonna
++       di origine.
++   entry #elements   ogni elemento figlio con un nome risolto, come `Fragment`
++       `xml.elements(Xml.Name(t"urn:a", t"x"))` è ogni figlio, di ogni nodo elemento qui, il cui
++       URI di namespace e la cui parte locale sono quelli del nome, qualunque sia il prefisso con
++       cui il documento lo associa; `Xml.Name(t"x")` seleziona i figli che non stanno in alcun
++       namespace. A differenza di `selectDynamic`, non richiede né un `Dynamical` né uno `Scope`.
++   entry #element   l'elemento figlio con un nome risolto a un dato ordinale, come `Fragment` di un solo nodo
++       `xml.element(name)` è la prima corrispondenza e `xml.element(name, Sec)` la seconda; un
++       ordinale senza corrispondenza dà un `Fragment` vuoto, non un errore.
++   entry #selectDynamic   `xml.child`: ogni elemento figlio con quel nome, come `Fragment`
++       Navigazione dinamica, subordinata a un `Xml is Dynamical` erased — `import
++       dynamicAccess.dynamicXml`, o un blocco `dynamically[Xml]:` — e all'`Xml.Scope`
++       nell'ambito. `xml.book` seleziona ogni elemento figlio con etichetta `book` di ogni nodo
++       elemento del frammento, in ordine di documento; i tag XML non sono unici, quindi il
++       risultato è un `Fragment` di zero o più elementi. Un nome con prefisso (`` xml.`a:x` ``) il
++       cui prefisso è associato, dal given `Scope` o dalle associazioni proprie dell'elemento
++       genitore, seleziona per nome risolto, qualunque sia il prefisso usato dal figlio; un
++       prefisso non associato corrisponde all'etichetta grezza.
++   entry #applyDynamic   `xml.child(ordinal)`: un elemento figlio con quel nome, per impostazione predefinita il primo
++       `xml.book()` è il primo elemento figlio con etichetta `book` e `xml.book(Sec)` il secondo,
++       ciascuno come `Fragment` di un solo nodo, oppure un `Fragment` vuoto quando non c'è un
++       figlio del genere. È subordinato come `#selectDynamic`, quindi i passi si concatenano:
++       `data.b().c().as[Int]`.
+
+@ 0 6 0 0afc5406157c91c8115149f09a855f27
++         `Xml.Text(t"hello")` è un nodo di testo; il suo `Topic` è `"#text"`. Le entità vengono
++         risolte in ingresso (`&amp;` è il carattere `&` in `text`) e di nuovo sottoposte a escape
++         in uscita; un ritorno carrello viene scritto come `&#xD;` così che la normalizzazione dei
++         fine riga non possa riscriverlo. I valori `Text` e `String` si convertono implicitamente
++         in un `Xml.Text` tra i figli di un tag tipizzato (`.text`, `.string`).
++     entry #text   i caratteri, con le entità risolte
+
+@ 0 5 0 04237d4e7bbfc48b06f738daa9c8a4bf
++         Un'istruzione di foglio di stile in un prologo sopravvive a una lettura e a una
++         scrittura. Il target non può essere `xml`, in nessuna combinazione di maiuscole e
++         minuscole, perché è riservato alla dichiarazione.
++     entry #target   il target dell'istruzione
++     entry #data   i dati dell'istruzione, o un testo vuoto per `<?target?>`
++   entry .Doctype   una dichiarazione `<!DOCTYPE …>`, che viene serializzata di nuovo alla lettera
+
+@ 0 22 0 1dfb42fb9969cf001feb7ef10757e858
++   entry .loadableData   `data.load[Xml]` o `path.load[Xml]`: un documento da una sorgente di byte, analizzato man mano che arriva
++       Come `.loadable`, da byte: un file, una risorsa del classpath o un corpo HTTP si caricano
++       senza `Charset`, e le posizioni contano i byte.
++   entry .streamable   un `Document[Xml]` viene trasmesso in streaming come `Text`, serializzato su una fiber
++       Il given `Streamable by Text over Credit`, costruito sulla forma pull di `.emit`: richiede
++       un `Monitor` e una `Probate`, quindi si usa sotto `supervise`. `document.read[Text]` rende
++       l'intero documento, intestazione compresa, secondo l'`Xml.Formatting` nell'ambito.
++   entry .abstractable   un valore `Xml` come corpo HTTP: `application/xml` con il charset del `Codepage`
++       Il given `Abstractable across HttpStreams`, da cui telekinesis deriva un `Postable` e un
++       `Servable`; il corpo è lo `show` del valore, codificato nel `Codepage` nell'ambito. I given
++       `postables.xmlPostable` e `servables.xmlServable` di `xylophone.http` sono le forme
++       dirette.
++   entry .instantiable   il corpo di una richiesta o risposta HTTP, riletto come `Xml`
++       Il given `Instantiable across HttpRequests from Text`: analizza il testo del corpo con il
++       contesto di parsing nell'ambito, sollevando `Parse.Error` per un XML malformato.
++   entry .showable   rende qualsiasi `Xml` come testo, secondo l'`Xml.Formatting` nell'ambito
++       `xml.show` rende un nodo, un frammento o un'intestazione in un unico `Text`: compatto su
++       una sola riga per impostazione predefinita, o indentato quando si importa
++       `formatting.indentedXmlFormatting`. I dati di carattere vengono sottoposti a escape (`&`,
++       `<`, `>`, e `\r` come `&#xD;`), i valori degli attributi anche per `"`, tabulazione e
++       a capo, e il contenuto di commenti, sezioni CDATA, doctype e istruzioni di elaborazione
++       viene scritto alla lettera. Un elemento il cui ambito associa un prefisso che usa e che
++       nessun antenato ha dichiarato riceve la dichiarazione `xmlns` scritta per esso.
+
+@ 0 8 0 0bd1eabca0505d70128107ca88f11f03
++       Un elemento con dati di carattere tra i suoi figli viene sempre scritto in linea, così
++       l'indentazione non può mai alterarne il contenuto.
++   entry .inspectable   una resa di debug come letterale `xml"…"`, compatta e su una riga
++       Fissa la formattazione compatta, poiché un debugger non può fornire un `Formatting`, e
++       rende il sorgente del nodo stesso con escape dentro un letterale:
++       `xml"<message>hello</message>"`, che si distingue dal `Text` che contiene lo stesso
++       markup e dall'`html"…"` di honeycomb.
++   entry .Formatting   come viene serializzato un albero: l'unità di indentazione, se c'è, e se un a capo lo chiude
+
+@ 0 21 0 1f2bbcd25bb7bfbc1eab1842aaf86e4c
++         `indent` è lo spazio bianco emesso per ogni livello di annidamento quando si indenta un
++         contenuto fatto di soli elementi, o `Unset` per tenere tutto su una riga;
++         `trailingNewline` aggiunge un a capo finale. Il `default` dell'oggetto compagno è
++         compatto, e il package `formatting` raccoglie `compactXmlFormatting` (lo stesso) e
++         `indentedXmlFormatting` (due spazi, con un a capo finale), da importare per nome. Ogni
++         renderer — `show`, `emit`, `lend`, lo `Streamable` e `in[Text over Xml]` — prende
++         l'`Xml.Formatting` nell'ambito.
++     entry .apply   una formattazione da un'unità di indentazione opzionale e dal flag dell'a capo finale
++     entry .default   compatta: nessuna indentazione, nessun a capo finale
++     entry #indent   l'unità di indentazione, o `Unset` per un output su una sola riga
++     entry #trailingNewline   se un a capo chiude l'output
++   entry .emit   serializza un `Document[Xml]` a blocchi: estratti tramite un iteratore, o spinti verso una funzione
++       Due forme. `Xml.emit(document)` serializza su una fiber e consegna il testo attraverso un
++       `Iterator[Text]`, così un documento grande viene scritto su un socket o su un file prima
++       di essere reso completamente; richiede un `Xml.Formatting`, un `Monitor` e una `Probate`,
++       quindi si esegue sotto `supervise`. `Xml.emit[medium](document, deliver)` è la forma push:
++       serializza sul thread del chiamante e consegna ogni blocco a `deliver` appena si riempie,
++       senza fiber e senza passaggio tra thread per blocco — la forma giusta per scrivere su un
++       file, un socket o un `OutputStream`. Il mezzo si sceglie con l'argomento di tipo tramite
++       un `Xml.Emitter`: `emit[Text]` consegna blocchi di testo, ed `emit[Data]` consegna byte
++       UTF-8 sottoposti a escape e codificati direttamente dal serializzatore, senza alcun `Text`
++       intermedio. Entrambe prendono un `Xml.Formatting`, e la forma push un `Buffering` per la
++       dimensione dei blocchi.
+
+@ 0 6 0 13d10789d7bf4b150575eebde971225d
++   entry .lend   serializza un documento in UTF-8 e presta ogni blocco riempito, senza copiare nulla
++       La forma in prestito dell'`emit` push: il consumatore vede il buffer dello scrittore
++       stesso come una `Region[Data]` con un intervallo marchiato che dimostra che ogni indice è
++       nei limiti, valida solo per la durata della chiamata — la disciplina di `Stream.lend`. Un
++       consumatore che deve conservare i byte li materializza da sé; `emit[Data]` è quel
++       consumatore per il caso comune. Richiede un `Xml.Formatting` e un `Buffering`.
+
+@ 0 8 0 1e986738b0b6dc381b90e8b968ddae4f
++         Una typeclass sul mezzo: `Emitter[Text]` scrive tramite un `Producer[Text]`, ed
++         `Emitter[Data]` tramite lo scrittore UTF-8 a livello di byte dietro `lend`,
++         materializzando ogni blocco. Entrambi i given sono nell'oggetto compagno, quindi
++         `emit[Text]` ed `emit[Data]` non richiedono import.
++     entry .text   il mezzo testuale: blocchi di `Text`
++     entry .data   il mezzo binario: blocchi di `Data` UTF-8, codificati direttamente dal serializzatore
++     entry #emit   scrive un documento secondo una formattazione, consegnando ogni blocco a una funzione
++   entry .Out   l'output in cui scrive un `Xml.Printable`: cinque operazioni foglia, una per tipo di markup
+
+@ 0 88 0 1b4c9ba304090a13012e90529aa0cd7d
++         Una capability esclusiva e con stato attraverso cui scrivono il serializzatore e i
++         printer generati, così un solo attraversamento serve sia l'output testuale (`show`,
++         l'`emit` pull) sia quello binario (`lend`, `emit[Data]`). Le sue implementazioni sono
++         interne; un `Xml.Printable` scritto a mano chiama questi metodi, o gli helper su
++         `Xml.Printable` come `writeLeaf`.
++     entry #ascii   markup che si sa essere ASCII: delimitatori e parole chiave
++     entry #name   il nome di un elemento o di un attributo, o un prefisso, scritto alla lettera
++         Un documento ripete i suoi nomi, quindi un output a livello di byte può tenerne in cache
++         le codifiche.
++     entry #raw   testo scritto alla lettera, senza alcun escape: commenti, CDATA, doctype e PI
++     entry #text   dati di carattere, con l'escape per il contenuto testuale
++     entry #attribute   il valore di un attributo, con l'escape per un attributo tra virgolette doppie
++   entry .header   l'intestazione predefinita, `<?xml version="1.0"?>`, per un documento letto senza intestazione
++   entry .name   il nome del formato, `XML`, come `Format`
++   entry .Topic   il topic proprio dell'oggetto compagno, `"xml"`, come `Tag.Container`
++       `object Xml` è esso stesso un `Tag.Container` con etichetta `xml` che ammette `head` e
++       `body`, ed è così che il meccanismo dei tag tipizzati raggiunge una radice; non è il
++       `Topic` di un valore `Xml`, che è il membro d'istanza.
++   entry .Transport   i figli ammessi dall'oggetto compagno stesso come contenitore: `"head" | "body"`
++   entry .Integral   un trait marcatore inutilizzato
++   entry .Decimal   un trait marcatore inutilizzato
++   entry .Id   un trait marcatore inutilizzato
++   entry .nodes   appiattisce una `List[Xml]` in un unico `Array[Xml.Node]`, inserendo i nodi dei frammenti
++       Un'estensione su `List[Xml]`: ogni `Fragment` contribuisce con i suoi nodi e ogni nodo con
++       se stesso, così una lista di figli costruita da valori misti diventa l'array che prende un
++       `Xml.Element`.
++   entry .text   converte un `Text` in un `Xml.Text`, per i figli di un tag tipizzato
++       Una `Conversion[Text, Xml of label]` per qualsiasi etichetta che ammetta `"#text"`, così
++       `p(t"hello")` funziona su un tag tipizzato. Non è per uso generale: viene trovata tramite
++       l'oggetto compagno solo dove è atteso un `Xml of label`.
++   entry .string   converte una `String` in un `Xml.Text`, come fa `.text`
++   entry .conversion3   allarga un `Xml of label` a un `Xml of content` dove l'etichetta rientra nel contenuto
++   entry .comment   ammette un `Xml.Comment` come figlio di qualsiasi tag tipizzato
++   entry .lens   una lente da un elemento al suo primo elemento figlio con un dato nome, che lo sostituisce all'aggiornamento
++       Uno dei given che permettono di aggiornare un valore `Xml` tramite una lente, nell'oggetto
++       compagno, quindi trovato senza alcun import. Naviga fino al primo elemento figlio con il
++       nome dato e lo sostituisce all'aggiornamento, oppure aggiunge in coda il nuovo valore se un
++       tale figlio non esiste. Ogni aggiornamento ricostruisce l'elemento in modo immutabile,
++       conservando al loro posto i nodi di testo e di commento. Richiede un `Xml.Scope`
++       nell'ambito (quello predefinito dell'oggetto compagno lega solo `xml`) e il permesso
++       `Xml is Dynamical`.
++
++       ```scala
++       import soundness.*
++       import strategies.throwUnsafely
++       import xmlSchemas.freeformXmlSchema
++       import dynamicAccess.dynamicXml
++
++       val document = t"<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
++       document.lens(_.x = x"<x>9</x>").show        // the first <x> replaced
++       document.lens(_(Each) = x"<x>0</x>").show    // every <x> replaced
++       document.lens(_(Sec) = x"<x>0</x>").show     // the second <x> replaced
++       ```
++   entry .ordinalOptical   un'ottica sull'n-esimo elemento figlio: `_(Sec) = …`
++       Conta solo i figli che sono elementi, quindi il testo e i commenti tra di essi non
++       spostano l'ordinale.
++   entry .eachOptical   un'ottica su ogni elemento figlio: `_(Each) = …`
++   entry .xmlConversion   converte qualsiasi valore `Encodable in Xml` in `Xml`, dove è atteso un `Xml`
++       La conversione dietro `document.lens(_.Person = Person(t"Percy", 30))`: il lato destro di
++       un assegnamento tramite lente, o qualsiasi parametro `Xml`, accetta una case class, un
++       `Int` o un `Text` e lo codifica. Sta nell'oggetto compagno, quindi non richiede import.
++   entry .sequences   solleva una conversione sugli elementi di una `Seq`
++   entry .interpolator   l'implementazione dell'interpolatore `x"…"`: analizza e verifica un letterale durante la compilazione
++       Il given `Interpolable` che usa l'estensione `x` su `StringContext`. La sua macro analizza
++       le parti del letterale in modo permissivo, verifica ogni prefisso usato dal letterale
++       rispetto ai given `Namespace` nell'ambito (un prefisso non dichiarato e non associato è un
++       errore di compilazione), segnala un letterale malformato nel tratto esatto in difetto, e
++       sostituisce ogni buco secondo la sua posizione: un `Text` o qualsiasi `Encodable in Xml`
++       come contenuto, un `Xml` come nodo, un `Text` come valore di attributo. Vedi `x`.
++   entry .extrapolator   l'implementazione del pattern `x"…"`: corrisponde alla forma di un letterale e ne lega i buchi
++       Il given `Extrapolable` dietro `case x"<a id=$value>$child</a>"`. Vedi `x` per le forme che
++       un pattern può assumere e per ciò che lega ciascun buco.
++   entry .Hole   le posizioni in cui un letterale o un pattern `x"…"` può avere un buco
++       `Text` (dati di carattere), `Tagbody` (dentro un tag di apertura, per gli attributi),
++       `Comment`, `Element(tag)` (l'intero elemento), `Attribute(tag, attribute)` (il valore di
++       un attributo) e `Node(parent)` (un nodo figlio). La macro dell'interpolatore classifica
++       ogni `$` secondo il contesto in cui cade e rifiuta quello in una posizione priva di
++       significato, come dentro una CDATA, con `Xml.Issue.BadInsertion`.
++   entry .select   valuta un XPath su questo albero e restituisce i nodi corrispondenti come `Fragment`
++       Un'estensione su `Xml`. `xml.select(xp"//book[@id='1']")` è un `Fragment` dei nodi
++       dell'albero corrispondenti, in ordine di documento. Un percorso che seleziona attributi
++       (`//a/@href`) qui non produce nulla, poiché gli attributi non sono nodi: se ne leggono i
++       valori con `selectText` o `evaluate`. Un'espressione il cui valore non è un insieme di nodi
++       solleva `XPath.Error` con `NotNodeSet`; anche un'espressione che il motore non supporta, o
++       una variabile che non gli è stata data, solleva `XPath.Error`. I test sui nomi con
++       prefisso si risolvono tramite l'ambito proprio del percorso (`XPath#in(scope)`, o i given
++       `Namespace` sotto cui è stato scritto un letterale `xp"…"`).
++   entry .selectText   il valore stringa del primo nodo corrispondente, o di un'espressione scalare
++       `xml.selectText(xp"//a/@href")` è il valore dell'attributo, `Unset` quando nulla
++       corrisponde; per un'espressione numerica, booleana o stringa è il testo del valore.
+
+@ 0 17 0 0eaff2bf8f6cc45815ab70a2030a1c54
++         Un tipo senza un namespace proprio riconosce gli elementi dei suoi campi solo per nome
++         locale, qualunque sia il namespace in cui il documento li mette. I parser diretti e
++         staged (`Xml.Parsable.derived`, `.staged`) riconoscono le etichette grezze e non
++         consultano l'annotazione.
++     entry #uri   l'URI del namespace
++     entry #qualified   se gli elementi dei campi condividono il namespace (il valore predefinito) o stanno in nessuno
++   entry .unqualified   l'annotazione che tiene l'elemento di un campo fuori dal namespace del suo tipo
++       `@unqualified reference: Text` su un campo di un tipo `@xmlns` scrive
++       `<reference xmlns="">` e legge l'elemento in nessun namespace. È esportata come
++       `xylophone.unqualified` e `soundness.unqualified`.
++   entry .attribute   l'annotazione che fa di un campo un attributo invece di un elemento figlio
++       `case class Play(title: Text, @attribute year: Int)` si codifica come
++       `<Play year="1603"><title>Hamlet</title></Play>` e decodifica di nuovo l'attributo. Un
++       campo attributo `Optional` è semplicemente assente quando è `Unset`. L'annotazione si
++       raggiunge come `@attribute` tramite l'alias di tipo dell'ombrello `soundness.attribute`
++       (un termine chiamato `attribute` entrerebbe in conflitto con quelli di galilei e
++       tarantula), come `@Xml.attribute` o come `@xylophone.attribute`. Anche i parser diretti e
++       staged la rispettano.
+
+@ 0 34 0 19139aee901ae0e11b36bc574585530f
++         Un mixin su un `Decodable in Xml` o un `Encodable in Xml`: un campo ripetibile — una
++         collezione, una `Map`, o un `Optional` dal lato della codifica — si scrive come tutti gli
++         elementi figli che condividono il nome del campo, uno per elemento della collezione, e si
++         legge da tutti questi in ordine di documento (non è necessario che siano contigui). La
++         derivazione dei prodotti riconosce il mixin e passa al decoder un `Fragment` sintetico
++         dei figli corrispondenti. Un codec senza il mixin legge solo il primo figlio
++         corrispondente.
++     entry #repeatable   `true` a meno che non sia ridefinito
++   entry .collectionDecodable   legge qualsiasi collezione `Iterable` da ogni elemento con il nome del campo
++       Per un tipo di collezione con una `Factory` della libreria standard e un tipo di elemento
++       con un `Decodable in Xml`: ogni figlio corrispondente si decodifica come un elemento della
++       collezione, zero figli costruiscono la collezione vuota (un campo ripetuto mancante è
++       vuoto, mai un errore), e un elemento solitario si decodifica come una collezione di un
++       solo elemento, che è la forma che `as[List[T]]` vede alla radice di un documento.
++       Ripetibile.
++   entry .listDecodable   legge una `List[T]`, come fa `.collectionDecodable`
++       Le collezioni opache di Soundness non sono conformi a `Iterable`, quindi `List`, `Set` e
++       `Sequence` hanno ciascuna un given proprio.
++   entry .setDecodable   legge un `Set[T]`, come fa `.collectionDecodable`
++   entry .seriesDecodable   legge una `Sequence[T]`, come fa `.collectionDecodable`
++   entry .collectionEncodable   scrive un `Iterable` come `Fragment` di un nodo per elemento, che l'encoder del prodotto rietichetta
++       Ripetibile: l'encoder del prodotto appiattisce il frammento in figli ripetuti con lo
++       stesso nome. Una collezione annidata, che non ha una forma di elemento per voce, si
++       annida sotto un elemento senza nome che il prodotto che la racchiude rietichetta.
++   entry .listEncodable   scrive una `List[T]`, come fa `.collectionEncodable`
++   entry .setEncodable   scrive un `Set[T]`, come fa `.collectionEncodable`
++   entry .seriesEncodable   scrive una `Sequence[T]`, come fa `.collectionEncodable`
++   entry .optionalDecodable   legge un campo `Optional[T]`: `Unset` quando l'elemento o l'attributo è assente
++       Un elemento figlio mancante (o, per un campo `@attribute`, un attributo mancante) si
++       decodifica in `Unset`, o solleva `Xml.Error` con `Missing` sotto
++       `optionalityOptions.strictXmlAbsence`; un elemento presente si decodifica come `T`, o
++       come `Unset` quando il decoder interno lo rifiuta sotto
++       `optionalityOptions.lenientXmlFaults`. L'XML non ha il null: un elemento vuoto è un valore
++       presente, quindi non c'è un'opzione per la nullità. Non è ripetibile — un opzionale
++       presente è il primo figlio corrispondente — quindi `Optional[List[T]]` non è una forma
++       supportata (un campo `List` è già vuoto quando è assente).
+
+@ 0 7 0 1e1976c95e2225f119b8299edd2c5fc7
++   entry .optionalEncodable   scrive un campo `Optional[T]`: nessun elemento quando è `Unset`
++       `Unset` si codifica in un `Fragment` vuoto, che l'encoder del prodotto, consapevole della
++       ripetibilità, appiattisce in nessun elemento figlio (o nessun attributo); un valore
++       presente si codifica come l'unico figlio rietichettato che produrrebbe un campo
++       obbligatorio.
++   entry .mapEncodable   scrive una `Map[K, V]` come un figlio per voce, ciascuno con una `<key>` e un `<value>`
++       Chiavi e valori sono di qualsiasi tipo codificabile in XML, quindi una chiave non deve
++       necessariamente essere un nome di elemento valido. Ogni elemento di voce viene
++       rietichettato con il nome del campo dall'encoder del prodotto.
+
+@ 0 10 0 1abe7f1454b3453e0b85a8e52fc3d214
++         `given Shape is Discriminable in Xml = Xml.DiscriminantAttribute[Shape](t"kind")` fa sì
++         che il codec derivato scriva un attributo `kind="Circle"` sull'elemento e ne legga la
++         variante, al posto dello schema predefinito etichetta-come-variante
++         (`.xmlDiscriminable`). Anche il parser staged lo riconosce, tramite il compilatore di
++         staging in `xylophone.staged`.
++     entry #attribute   il nome dell'attributo
++     entry #discriminate   il valore dell'attributo su un elemento, o `Unset`
++     entry #rewrite   una copia dell'elemento con l'attributo impostato al nome di una variante
++     entry #variant   l'elemento stesso: il contenuto della variante è l'elemento
++   entry .DecodableDerivation   la derivazione Wisteria di `Decodable in Xml` per case class e tipi sigillati
+
+@ 0 24 0 1152fa6e139cf6f71778181f95055178
++         Lo specchio di `.DecodableDerivation`. Un prodotto si codifica in un elemento con
++         l'etichetta del nome breve del tipo, ogni campo è un elemento figlio con l'etichetta del
++         nome di trasmissione del campo (rietichettando qualunque cosa abbia prodotto il suo
++         encoder), un campo `@attribute` è un attributo, un campo ripetibile viene appiattito in
++         figli ripetuti, e gli elementi di un tipo `@xmlns` o `Xml.Namespaced` vengono collocati
++         nel suo namespace con la dichiarazione sulla radice. Una somma codifica la sua variante e
++         rietichetta l'elemento con il nome della variante, così fa l'andata e ritorno tramite
++         `.xmlDiscriminable`. Non si chiama direttamente: vi arriva `.encodable`.
++     entry .conjunction   deriva un encoder di prodotto
++     entry .disjunction   deriva un encoder di somma
++   entry .aggregableDerived   con `import codecs.derived`, `read[T in Xml]` usa il percorso ad albero anche dove esiste un parser diretto
++       Uno dei given delle modalità dei codec: `codecs.derived` sceglie i codec ad albero
++       derivati per ogni record nell'ambito, prevalendo su un'istanza diretta.
++   entry .aggregableDerivedText   la forma `Text` di `.aggregableDerived`
++   entry .readableDerived   la forma per un `Data` intero di `.aggregableDerived`
++   entry .readableDerivedText   la forma per un `Text` intero di `.aggregableDerived`
++   entry .encodableOverDerived   con `import codecs.derived`, `in[Text over Xml]` rende tramite l'albero
++   entry .aggregableStrict   con `import codecs.strict`, `read[T in Xml]` analizza direttamente, o non compila
++       In coppia con `Xml1#aggregableStrictFailure`: un tipo con un codec diretto legge tramite
++       esso, e un tipo che non ne ha è un errore di compilazione che nomina il tipo, invece di
++       un ripiego silenzioso sull'albero.
++   entry .aggregableStrictText   la forma `Text` di `.aggregableStrict`
++   entry .encodableOverStrict   con `import codecs.strict`, `in[Text over Xml]` stampa direttamente, o non compila
++   entry .Parsing   la base dei parser diretti: legge un valore da un `Xml.Reader` senza costruire alcun albero
+
+@ 0 6 0 107c1742e6f8842906494fa6f443de6a
++         Un `Xml.Parsing` nominale. Una volta che un tipo ha un `Xml.Parsable` nell'ambito,
++         `source.read[T in Xml]` (tramite `Xml1#aggregableParsed`) lo guida sull'input tramite un
++         `Xml.Reader` e non materializza mai un albero `Xml`, per i valori che legge
++         direttamente; i tipi di campo che hanno solo un `Decodable in Xml` vengono collegati
++         tramite `fromDecodable`, che materializza un elemento. Non c'è un given generale, quindi
++         nessuna lettura cambia comportamento finché un tipo non vi aderisce:
+
+@ 0 46 0 1e18057e121d72cb0fbd15c2f3ce3f54
++     entry .apply   un parser da una funzione sul reader
++         `Xml.Parsable[T](reader => …)`: la funzione viene chiamata con l'elemento aperto e deve
++         consumarlo, come deve fare `Xml.Parsing#parse`.
++     entry .fromDecodable   il ponte dal mondo dell'albero: materializza un elemento e lo decodifica
++         La via di fuga di una riga quando un decoder personalizzato deve prevalere su un parser
++         diretto derivato. Un decoder ripetibile (una collezione personalizzata) mantiene la sua
++         semantica di raccolta: ogni occorrenza viene materializzata separatamente e decodificata
++         insieme alle altre come un `Fragment` sintetico. L'assenza e le letture di attributi
++         sono delegate al decoder sugli stessi input segnaposto che gli passerebbe la
++         derivazione ad albero.
++     entry .derived   un parser diretto derivato con Wisteria per una case class o un tipo sealed, incapsulato come nominale
++         `given Play is Xml.Parsable = Xml.Parsable.derived`. Il parser di ogni campo si risolve
++         tramite `Xml.Field`: un `Parsable` esplicito, un codec testuale, la derivazione
++         strutturale o il ponte su un `Decodable in Xml`, così anche i record annidati vengono
++         analizzati direttamente.
++     entry .staged   un parser monomorfo generato da una macro per una case class, più veloce di `derived`
++         La controparte staged di `derived`: i valori dei campi vivono in variabili locali
++         tipizzate, gli elementi figli vengono smistati con confronti tra letterali `Long`
++         compattati, e il record viene costruito con una chiamata diretta al costruttore — nessun
++         buffer `Array[Any]`, nessun `Mirror`, nessun boxing per campo. Stessa semantica di
++         `derived`. Richiede una case class di primo livello o annidata in un oggetto, con
++         un'unica lista di parametri; le somme, le classi locali a un metodo e le altre forme
++         usano `derived`.
++     entry .fromField   incapsula qualsiasi `Xml.Parsing` (come un `Xml.Field`) come `Parsable` nominale
++     entry .iterable   un parser diretto per qualsiasi collezione `Iterable`, che raccoglie ogni occorrenza del campo
++         Sta dietro a `.fieldCollection`; gli elementi vengono analizzati tramite il parser di
++         elemento fornito, così i prodotti annidati vengono analizzati direttamente.
++     entry .declared   il `Parsable` di un tipo che `derives Xml.Direct`
++         Un given che si risolve tramite l'istanza `Xml.Direct` del tipo nel suo oggetto
++         compagno.
++     entry .Direct   la base dei parser generati, che riceve il reader come portatore neutro
++       entry #parse   legge tramite `parseCarrier`
++     entry .parseField   chiama un parser nominale nella posizione di un campo di un parser generato
++         I punti di chiamata per il codice generato, che ha le catture cancellate: il parser e
++         il reader viaggiano come `AnyRef` e la capability viene riaffermata qui. Non da usare
++         nel codice scritto a mano.
++     entry .absentField   chiama `absent()` di un parser nominale da un parser generato
++     entry .assemble   costruisce un prodotto da un array di valori dei campi, per i parser generati
++     entry .wireNames   applica le ridenominazioni `@name` a un array di nomi di campo, per i parser generati
++     entry .missing   solleva `Xml.Error(Missing)` e prosegue con un segnaposto, per i parser generati
++     entry .focusing   esegue un blocco sotto un focus che nomina un campo, per i parser generati
++     entry .childIndex   l'indice dell'etichetta di un figlio tra le chiavi dei campi non attributo di un record, o `-1`
++     entry .repeats   se un parser raccoglie le occorrenze ripetute
++     entry .parseElement   analizza un'occorrenza di un campo ripetuto, per il motore dei prodotti derivati
++     entry .gathered   costruisce il valore di un campo ripetuto dalle sue occorrenze raccolte
++     entry .product   il motore dei prodotti derivati: campi, un valore predefinito di ripiego e un costruttore, come `Xml.Field`
++         Ciò che costruisce `ParsableDerivation.conjunction`: legge prima gli attributi, poi
++         ogni figlio per il suo nome di trasmissione, raccogliendo i campi ripetuti, saltando i
++         figli sconosciuti e i duplicati, e riempiendo i campi assenti tramite i loro parser o il
++         valore predefinito del record. Non da usare direttamente.
++   entry .Field   la faccia per campo del parsing diretto, con un ripiego universale
+
+@ 0 28 0 1dc346bc1d9655241d872af64f06e3d3
++         La typeclass che la derivazione dei prodotti risolve per ogni campo. Il suo given di
++         ripiego (`field`, ereditato da `Xml3`) rispecchia l'ordine di `.decodable`, così la
++         forma di trasmissione di un campo è identica sul percorso diretto e su quello ad
++         albero: un `Xml.Parsable` esplicito, un codec `Decodable in Text`, la derivazione
++         strutturale, o il ponte su qualsiasi `Decodable in Xml` rimanente. `Xml.Field(parsing)`
++         adatta qualsiasi `Xml.Parsing` per usarlo come parser di campo.
++     entry .apply   adatta un `Xml.Parsing` come parser di campo, preservandone la cattura
++   entry .intParsable   il parser diretto di `Int`: legge il contenuto direttamente dai byte bufferizzati
++       Uno dei primitivi diretti (`.intParsable`, `.longParsable`, `.shortParsable`,
++       `.byteParsable`, `.doubleParsable`, `.floatParsable`, `.booleanParsable`), che
++       rispecchiano esattamente i primitivi dell'albero: un elemento mancante o di forma
++       sbagliata e un valore non analizzabile sollevano `Xml.Error` (senza interrompere) e
++       proseguono con un segnaposto zero, così l'accumulo sotto `validate[Xml.Focus]` si
++       comporta in modo identico sui due percorsi. `Int`, `Long`, `Double` e `Boolean` vengono
++       analizzati dai byte senza materializzare un `Text`.
++   entry .longParsable   il parser diretto di `Long`, come `.intParsable`
++   entry .shortParsable   il parser diretto di `Short`, come `.intParsable`
++   entry .byteParsable   il parser diretto di `Byte`, come `.intParsable`
++   entry .doubleParsable   il parser diretto di `Double`, come `.intParsable`
++   entry .floatParsable   il parser diretto di `Float`, come `.intParsable`
++   entry .booleanParsable   il parser diretto di `Boolean`, come `.intParsable`
++   entry .fieldCollection   l'`Xml.Field` per qualsiasi collezione `Iterable`: raccoglie ogni figlio con lo stesso nome
++       Dichiarato sopra il ripiego così che una collezione non raggiunga mai il suo caso
++       `Reflection` (il mirror stesso di una `List` la deriverebbe come somma). Gli elementi
++       vengono analizzati tramite il parser di campo proprio dell'elemento.
++   entry .fieldList   l'`Xml.Field` per una `List[T]`, come `.fieldCollection`
++   entry .fieldSet   l'`Xml.Field` per un `Set[T]`, come `.fieldCollection`
++   entry .fieldSeries   l'`Xml.Field` per una `Sequence[T]`, come `.fieldCollection`
++   entry .ParsableDerivation   la derivazione Wisteria di `Xml.Field` per case class e tipi sealed
+
+@ 0 6 0 1167a7284dd00b5104894f5a4ff3ac2e
++         La controparte di stampa diretta di `Encodable in Xml`. `write(value, out)` scrive il
++         valore come elemento a sé e `write(value, label, out)` come elemento di un campo,
++         etichettato, in un `Xml.Out`. Si raggiunge tramite `in[Text over Xml]` e
++         `in[Data over Xml]` (`Xml1#encodableOverPrinted`) ovunque la formattazione sia
++         compatta; la formattazione indentata passa ancora per l'albero. La sua superficie è
++         fatta di istanze esplicite, `Inlinable.printable[T]`, `derives Xml.Direct` e
++         `import codecs.direct`.
+
+@ 0 23 0 0ce2ee6d528515a81d7859870c5020d2
++     entry .print   il testo XML compatto di un valore, per intero, tramite il suo `Printable`
++     entry .emit   il testo di un valore in blocchi della capacità di `Buffering`, ciascuno passato a una funzione appena si riempie
++         Non viene costruito alcun testo del valore intero. Richiede l'`Xml.Printable` del valore
++         e un `Buffering`.
++     entry .fromEncodable   il ponte dal mondo dell'albero: codifica il valore e scrive l'albero sul posto
++         Rietichetta l'elemento dove è annidato, come lo rietichetta la derivazione.
++     entry .declared   il `Printable` di un tipo che `derives Xml.Direct`
++     entry .Direct   la base dei printer generati, che riceve il writer come portatore neutro
++       entry #write   scrive tramite `writeCarrier`, come elemento a sé del valore o come campo etichettato
++     entry .writeAscii   scrive markup ASCII da un printer generato
++         Gli helper che chiamano i printer generati (`.writeAscii`, `.writeName`, `.writeLeaf`,
++         `.absent`, `.nodes`, `.some`, `.writeNodes`, `.writeField`): il writer viaggia come
++         `AnyRef` e viene riaffermato qui. Pubblici perché i printer generati vengono innestati
++         nei moduli dell'utente; non da usare nel codice scritto a mano.
++     entry .writeName   scrive un nome da un printer generato
++     entry .writeLeaf   scrive un elemento foglia: l'etichetta attorno al testo con escape
++     entry .absent   se un valore `Optional` è assente, e quindi non scrive alcun elemento
++     entry .nodes   i nodi che un campo codificato tramite il suo `Encodable` contribuisce, rietichettati e appiattiti
++     entry .some   se un campo ha contribuito dei nodi
++     entry .writeNodes   scrive i nodi di un campo in forma compatta
++     entry .writeField   chiama un `Printable` nominale nella posizione di un campo di un printer generato
++     entry #write   scrive un valore come elemento a sé, o come elemento di un campo con un'etichetta
++   entry .Direct   il portatore di `derives` per un parser e un printer generati: `case class Play(…) derives Xml.Direct`
+
+@ 0 24 0 100effd1ad394c580b45c45f70d7b825
++         Solo il percorso di lettura di xylophone costruisce reader.
++     entry .NameEnd   `-1`: il valore sentinella di `childWord` per il tag di chiusura
++     entry .NameOpaque   `-2`: il valore sentinella di `childWord` per un nome che non si può compattare in un `Long`
++     entry #errorTactic   la `Tactic[Xml.Error]` del punto di lettura
++     entry #foci   i `Foci[Xml.Focus]` del punto di lettura
++     entry #attributes   gli attributi dell'elemento appena aperto, validi finché non si apre l'elemento successivo
++     entry #name   l'`Xml.Name` risolto dell'elemento appena aperto, tramite i binding nell'ambito
++     entry #nextChild   apre l'elemento figlio successivo e ne dà il nome, o `Unset` una volta consumato il tag di chiusura
++         I dati carattere, i commenti, le sezioni CDATA e le istruzioni di elaborazione tra gli
++         elementi figli vengono consumati in modo trasparente.
++     entry #childWord   il nome del figlio successivo compattato in un `Long`, o `NameEnd` o `NameOpaque`
++         Per i parser staged, che confrontano i nomi dei campi come costanti letterali; con
++         `childWordHigh` per la parola alta, e `childLabel` per un nome che non si può
++         compattare.
++     entry #childWordHigh   la parola alta del nome del figlio compattato
++     entry #childLabel   l'etichetta del figlio appena aperto da `childWord`
++     entry #text   il contenuto testuale dell'elemento, consumato con il suo tag di chiusura, o `Unset` se non c'è esattamente una sequenza di testo
++         Qui CDATA non è testo, in accordo con le regole di forma dei decoder dell'albero.
++     entry #int   il contenuto analizzato come `Int` direttamente dai byte, consumato con il tag di chiusura, o `Unset`
++     entry #long   il contenuto come `Long`, come `#int`
++     entry #double   il contenuto come `Double`, come `#int`
++     entry #boolean   il contenuto come `Boolean`, come `#int`
++     entry #skipElement   salta l'intero sottoalbero dell'elemento, validando ogni tag di chiusura, senza costruire nulla
++     entry #element   materializza l'elemento come albero `Xml`, per un tipo che ha solo un `Decodable in Xml`
++     entry #fault   solleva un `Xml.Error` con un motivo tramite la tattica del punto di lettura e prosegue
+
+@ 0 1 0 1bf7526fd025363f19350d5ea5e22009
++ entry .Xml2   lo strato dell'oggetto compagno di `Xml` che contiene il percorso di lettura che materializza l'albero e `in[Text over Xml]`

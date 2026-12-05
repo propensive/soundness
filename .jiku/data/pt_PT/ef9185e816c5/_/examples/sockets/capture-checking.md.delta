@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 00ff40bd6514177a1742084e0c7d1cda
++ # Uma resposta é lida antes que a sua ligação se feche
+
+@ 0 2 0 0b578e4574ee7d820f1bec803c396001
++ `session` empresta uma ligação a um bloco, e fecha-a quando o bloco termina. O lado de leitura da
++ ligação é um fluxo que puxa do socket, então devolvê-lo deixaria quem chama com um fluxo sobre um
+
+@ 0 2 0 1fda765389142845143a46da3e4c6f1c
++ O exemplo é compilado, e não é executado, já que abriria uma ligação.
++ [Sessões](../../soundness/modules/sockets.md#sessions) descreve o âmbito.

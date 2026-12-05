@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1b28233a3131d09709b235235ac2b714
++ `distillate.Decodable.enumeration` decodes a `reflect.Enum` by its (possibly relabeled) name.

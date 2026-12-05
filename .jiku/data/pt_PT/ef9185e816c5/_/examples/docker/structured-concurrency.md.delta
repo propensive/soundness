@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 095e1928777127c3003e053201bc8bec
++ # Um cliente vive dentro de um âmbito
+
+@ 0 3 0 0c9b5e8ec913d23b11340c5bda71c513
++ Uma ligação ao containerd mantém tarefas em execução em segundo plano para levar os seus
++ pedidos. Elas precisam de um âmbito ao qual pertencer, então um cliente não pode ser criado
++ fora de um, e quando o âmbito termina as tarefas da ligação terminam com ele.
+
+@ 0 1 0 19f56a08a96f0e2e053c030cedac9777
++ [Ligar-se a um daemon](../../soundness/modules/docker.md#connecting-to-a-daemon) descreve o

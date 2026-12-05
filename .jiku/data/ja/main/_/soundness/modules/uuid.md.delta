@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 10 0 08a840ffa04193fc0f496ea79bc2fda1
++ column  操作
++ column  得られるもの
++ row  `Uuid()`  スコープにある `Random` から引いた、新しいランダムな識別子
++ row  `uuid"…"`  コードのコンパイル時に検査されるリテラルの識別子
++ row  `Uuid.parse(text)`  識別子、または発生した `Uuid.Error`
++ row  `Uuid.extract(text)`  `Optional` の識別子。パターンとしての `Uuid(id)` も同じ
++ row  `id.text`  正規のテキスト
++ row  `id.in[Data]`  16 バイト。上位の半分が先
++ row  `id.msb`、`id.lsb`  上位と下位の 64 ビット
++ row  `a ^ b`、`~a`  二つの識別子の排他的論理和と、一つの識別子の反転
+
+@ 0 4 0 1242b0e2d60bf27801eb0b791e38cecb
++ `Uuid()` は、毎回異なる新しいランダムな識別子を生成する。
+
+@ 1 0 0 170fd8aba270d50d096e1283915fc988
++ スコープにある `Random` から引くので、`stochastic` ブロックの中で呼ぶ。その源はインポートが選ぶ。推測しにくくあるべき識別子には安全な源を、テストが再び見るべき識別子にはシード付きの源を選ぶ。
+
+% 0 3 0 118da8fef94429a91b6a8b0f6346dde8

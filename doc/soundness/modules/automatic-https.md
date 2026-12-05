@@ -223,5 +223,5 @@ row  `Timeout`  the authority did not finish in time
 row  `Connection`, `Malformed`  the authority could not be reached, or understood
 ```
 
-A nonce which the authority does not recognise is not an error. The request is signed again
+A nonce which the authority does not recognize is not an error. The request is signed again
 with a fresh one.

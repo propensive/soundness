@@ -1,0 +1,270 @@
+jiku 2 language
+
+@ 0 2 0 1ed90800020d6bd6063544ad149a9525
++     `decompress`, para cada formato que conhece. Um formato é um **tipo** — `Gzip`, `Zlib`,
++     `Deflate`, `Brotli`, `Xz`, `Lzma2` ou `Lzw` — e o verbo recebe-o como argumento de tipo, de
+
+@ 0 1 0 0451a4cb028ce45b09c9036074dfb460
++     sobre um codec precisa de ser construído, alimentado ou finalizado à mão.
+
+@ 0 3 0 0ff5ba4fa80e64480b81c489a01448ad
++     A forma de pipeline coloca o compressor e o descompressor de cada lado de um ficheiro, de um
++     socket ou de um corpo HTTP. Aqui, um stream cresce um estágio de cada vez, desde a leitura dos
++     bytes até à escrita deles já comprimidos:
+
+@ 0 2 0 1b41bb476d3ff2a002f9e6893b3cdb1a
++     Cada estágio de pipeline recebe um valor contextual `Buffering`, que dimensiona os buffers do
++     duct; `Buffering.standard` está no âmbito implícito, de modo que nenhum import é necessário,
+
+@ 0 1 0 08535ec802bb0ca6135edd91df192eb9
++       CRC-32 de um ficheiro `.gz`. São os formatos da codificação de conteúdo do HTTP, das
+
+@ 0 2 0 1923d3e20400cef712d24d1076db29b3
++       relação a uma base que o recetor já possui.
++     - `Xz` é o codec de alta taxa de compressão, LZMA2 no contentor `.xz` com uma verificação
+
+@ 0 2 0 0ff94b9c587c49f90e000a898924786a
++       contentor, como `Deflate` está para `Gzip`. Ambos recebem um preset de 0 (o mais rápido) a
++       9 (o menor), com 6 por omissão.
+
+@ 0 1 0 0f7abdff72db04bf00ce588152e8833e
++     Uma entrada corrompida ou truncada é informada pelos descodificadores como uma
+
+@ 0 2 0 19ab374749124128181afb13982c3d0c
++     há um tipo `Error` a tratar por meio de uma `Tactic`, de modo que um descodificador que lê
++     entrada não confiável é envolvido num `safely` ou num `try` no ponto de chamada.
+
+@ 0 1 0 1486bf49ab6ac6ce00b01ed26c3620e8
++     não precisa de compilar os outros:
+
+@ 0 1 0 1ef4bcf69ba52ae41527de089c36f2fd
++     formatos e os verbos, e cada given `Compression` é resolvido pelo objeto companheiro do seu
+
+@ 0 1 0 0e4d7d6068c3d4061962465fa01b0125
++       `Xz.compression`, `Lzma2.compression` e `Lzw.compression`, cada um no âmbito implícito por
+
+@ 0 1 0 0c402f83a2d8c2941e486dad4f454b8f
++       enquadramento que um ficheiro `.gz` carrega, o Brotli é menor a uma velocidade semelhante, e
+
+@ 0 1 0 08afc0aca9816dd9026fe917cc4efc05
++       predefinida adapta a chain a um stream, passa-o por `#compressor` e produz um chunk de saída por
+
+@ 0 1 0 0376f8dad6b5477d02733de0a00fe2dd
++       gzip ou um cabeçalho de chunk LZMA2 alimentado um byte de cada vez é remontado pelo estágio.
+
+@ 0 1 0 053e5dd9a3f88ff012007a7617e852a9
++       `Buffering` e devolve um duct cujos `Transport` e `Upstream` são ambos `Credit`: a demanda
+
+@ 0 1 0 1d3dd72f78b5fbfa1ec3f46555b3ff6d
++       seu próprio estado, de modo que um duct nunca é partilhado entre dois streams.
+
+@ 0 1 0 1c53828685b23b2e1b92ead481b1d897
++ entry .Compressor   o tipo marcador que cada formato de compressão estende
+
+@ 0 1 0 02a5e5c42a19659314bd63405eb6e177
++       Três métodos de extensão partilham o nome, escolhidos pelo recetor:
+
+@ 0 1 0 07eda24457853fd906abb867c6781e9d
++       - sobre um `Data`, o valor inteiro é comprimido pelo duct do formato e devolvido como um
+
+@ 0 1 0 08d3d005d588f74818b71744a418901c
++       - sobre uma `Chain[Data]`, é devolvida uma chain preguiçosa de chunks, comprimida à medida
+
+@ 0 3 0 1a67e0bbd42a74a10c7bad5be4f88ec3
++       - sobre um `Stream[Data] over Credit`, o compressor do formato torna-se um estágio da
++         pipeline, e o resultado é outro `Stream[Data] over Credit`. O recetor é consumido: não
++         pode ser lido de novo depois de o estágio ser acoplado.
+
+@ 0 1 0 1e4d11451d5f20070e84f1449e7c188e
++       âmbito implícito.
+
+@ 0 1 0 1c401502a1d39c0d1889497d5b16abc2
++       O inverso de `compress`, com os mesmos três recetores: um `Data` é descomprimido para um
+
+@ 0 1 0 1fff41a77e9923600c0f71b7205b95b5
++       Credit` ganha o descompressor do formato como estágio, consumindo o recetor. Cada um
+
+@ 0 2 0 0c93d44aa2877268038b13dd3f91fbe3
++       descodificador sobre bytes não confiáveis é envolvido em `safely` ou num `try`. O `Lzma2`
++       bruto não regista o tamanho do dicionário, de modo que `decompress[Lzma2]` presume o
+
+@ 0 1 0 07aaa5c7879bedc916d89b9e5e92ffa7
++       carregam, e a que deve ser usada quando o contentor fornece o seu próprio comprimento e
+
+@ 0 1 0 1249e6e630fab67a1ce8a59a2ab9a1d2
++       O deflater tem um único nível de compressão, o 6 predefinido da zlib: não há parâmetro para
+
+@ 0 1 0 1cfaa6853cfd4b9a03c3bc70d5b0b647
++   entry .compression   o given `Deflate is Compression`, no âmbito implícito por meio do companheiro
+
+@ 0 1 0 114ab37759a9be181f707093fade3053
++ entry .Gzip   DEFLATE no enquadramento de um ficheiro `.gz`: cabeçalho, CRC-32 e trailer de comprimento
+
+@ 0 1 0 16fa986507fedf3219e79f0b1f36d6ea
++       `Gzip` é o formato dos ficheiros `.gz`, dos arquivos `tar.gz` e da codificação de conteúdo
+
+@ 0 1 0 081393533475eafe02b011b6a5723981
++       entrada em chunks, de modo que um stream gzip que chega um byte de cada vez é descodificado.
+
+@ 0 1 0 0829866926c2ce4318b2e14e9f107fb2
++   entry .compression   o given `Gzip is Compression`, no âmbito implícito por meio do companheiro
+
+@ 0 1 0 116035003cc048ea143a02deef00f1f3
++       do inflater e salta o trailer de oito bytes depois de ele terminar. Cada um é um
+
+@ 0 2 0 0efca2100720e1cb1691b6b203d43f5f
++       Além do given `Compression`, `.inflate` descodifica um stream zlib que começa num offset
++       dentro de um valor maior e informa quantos bytes consumiu, para os contentores que
+
+@ 0 1 0 0d18fd0fa090d5b70ee78666ff2754c3
++   entry .compression   o given `Zlib is Compression`, no âmbito implícito por meio do companheiro
+
+@ 0 3 0 01120594c0b2db41128180d1da54893c
++   entry .inflate   descomprime o único stream zlib que começa num offset, com a contagem de bytes que consumiu
++       `Zlib.inflate(data, offset)` descodifica o stream zlib que começa em `offset` dentro de
++       `data` e devolve um par: os bytes descomprimidos e o número de bytes comprimidos que o
+
+@ 0 2 0 180bc895ab33278d0e28c63b79f66cac
++       registado entre eles — e é aquilo de que um leitor de packfiles precisa onde `decompress[Zlib]`
++       descodificaria o primeiro stream e descartaria o restante.
+
+@ 0 2 0 07239eb4a44ede700891a7d9ee36f680
++ entry .gzip   `data.gzip`: um valor inteiro comprimido como gzip, numa única chamada
++     Uma extensão sobre `Data` que comprime o valor inteiro no formato `Gzip` e devolve o
+
+@ 0 1 0 1e851cf4b9fa70260df58935e89b70dc
++     precisa de nada em âmbito. Na JVM, funciona sobre `java.util.zip`; nas demais plataformas, sobre
+
+@ 0 2 0 0d41123cde1bbf081b38f840a70fed5c
++ entry .gunzip   `data.gunzip`: um valor gzip inteiro descomprimido, numa única chamada
++     Uma extensão sobre `Data` que descomprime um valor `Gzip` inteiro e devolve os bytes
+
+@ 0 1 0 047ccf43a12010b302ac7ab9d1780e43
++ entry .Xz   LZMA2 no contentor `.xz`, com uma verificação CRC-64: o que a ferramenta `xz` produz
+
+@ 0 4 0 01a5aa5768ce7d9c1c3934e3b33cc9cf
++       `Xz` é o codec de alta taxa de compressão: o algoritmo LZMA2 dentro do contentor `.xz` do
++       XZ Utils, como um port em Scala puro do algoritmo de domínio público, de modo que funciona em
++       todas as plataformas. Um valor comprimido com o preset predefinido é descodificado pela
++       ferramenta de linha de comando `xz`, e a saída da ferramenta é descodificada aqui, incluindo
+
+@ 0 2 0 0ee087a33c3df580187785a607d62af3
++       bloco é conferida na descodificação, de modo que um payload corrompido é detetado. O
++       compressor escreve uma verificação CRC-64, como o `xz` faz por omissão.
+
+@ 0 2 0 134c391cefd61505113a164fdf4a5161
++       seu índice e rodapé, de modo que uma entrada longa torna-se um stream `.xz` de vários
++       blocos. O descodificador também é uma máquina de estados em streaming, e descomprime um
+
+@ 0 1 0 0402ca6430e6fbba1d191339d2bd0e07
++       `Lzma2` é o mesmo codec sem o enquadramento do contentor, e está para `Xz` como `Deflate`
+
+@ 0 1 0 16147bf1d588d76a18cdeab3dbb3bc95
++   entry .DefaultPreset   o preset que `compress[Xz]` usa: 6, o predefinido da ferramenta `xz`
+
+@ 0 1 0 089f19733974ebfc080e58b3adfbf106
++   entry .compression   o given `Xz is Compression`, no âmbito implícito por meio do companheiro
+
+@ 0 1 0 09353f5a51331bb61a5ab66cf934e638
++       descompressor aceita qualquer tipo de verificação e confere-a. As formas sobre `Chain`
+
+@ 1 1 0 0f7816462ab8735a116466c8268292b7
++   entry .compressor   um duct de compressão num preset explícito, de 0 a 9
+
+@ 1 1 0 15ff1180c0b724760d0fad6ff6355300
++   entry .compress   comprime uma chain de chunks num preset explícito, de 0 a 9
+
+@ 0 2 0 14d679275b7bf9ef1985bf8ebfcce1e7
++       preguiçosa de bytes `.xz`, que é descodificada com `decompress[Xz]`, já que o contentor
++       regista tudo de que o descodificador precisa.
+
+@ 0 1 0 1ec03d90a4f5e9081622ec2f09de2874
++ entry .Lzma2   LZMA2 bruto, sem contentor: o codec dentro de `.xz`, como `Deflate` está para `Gzip`
+
+@ 0 1 0 1d7f2bed2cb8934a15d81f998e1a27a7
++       de bloco, o índice e as verificações do contentor: cada chunk declara os seus próprios
+
+@ 0 2 0 0c30891b5940dc0908119f504cb127bf
++       redefinidos no seu início, e um byte de controlo igual a zero encerra o stream. É a forma
++       a usar dentro de um contentor próprio, ou para um formato (como o 7z) que enquadra ele
+
+@ 0 1 0 144e94e10319297707291f1ebc72cf65
++       O que o contentor teria registado, quem chama precisa de saber: um stream LZMA2 bruto não
+
+@ 0 1 0 1871d50effbf3f8e14198958317a90fa
++       `.compress` ou `.compressor` é descodificado com `.decompress` ou `.decompressor`, dado o
+
+@ 0 1 0 0f9a223a0f1c4fb11416793f48efcbfc
++       codificar, já que não há enquadramento de blocos pelo qual segmentá-la; o descodificador é
+
+@ 0 1 0 1ffe3e0502a31be104c86188691456bb
++   entry .compression   o given `Lzma2 is Compression`, no âmbito implícito por meio do companheiro
+
+@ 1 1 0 1274b686b4b942a60e81082c2b4d7eb8
++   entry .compressor   um duct de compressão num preset explícito, de 0 a 9
+
+@ 0 2 0 0afb39a61aefab201475854a99b45fa4
++       sua saída precisa de ser descodificada com o tamanho de dicionário desse preset.
++   entry .compress   comprime uma chain de chunks num preset explícito, de 0 a 9
+
+@ 0 2 0 1f7fa1abe41b576a125d38a91d9ad8da
++       descodificada com `.decompress(chain, dictSize)`, dado o tamanho de dicionário do preset,
++       que o stream não regista.
+
+@ 0 1 0 156788f434fea47f06398194daffbe0d
++       `Lzma2.decompress(chain, dictSize)` descodifica um stream produzido num preset diferente
+
+@ 0 1 0 07281bdea596658501cadc813e45c404
++       especificação e funciona em todas as plataformas.
+
+@ 0 1 0 0d83d5dcfca9ab161ae4b7f7e6749161
++       já que é o que o TIFF, o PDF e todos os codificadores conhecidos produzem; um formato que declara
+
+@ 0 1 0 1050c576f5ca77e20c57c86946fe8bc1
++       `.compressor` ou `.decompressor` com ele desativado. Os dois lados precisam de concordar, ou a
+
+@ 0 1 0 0802e6e1d2867e12031b0923f24a8b3c
++   entry .compression   o given `Lzw is Compression`, com `earlyChange` ativado, no âmbito implícito por meio do companheiro
+
+@ 0 2 0 03768b42d7808d43084edcb2f0742c08
++       conteúdo `br` do HTTP. O descodificador é um port fiel do descodificador de referência do
++       Google, com o dicionário estático de 122 KB do formato, de modo que descodifica qualquer
+
+@ 0 1 0 1a93ba024f499f81077c267a5f09771e
++       descodificador porque uma referência para trás pode alcançar toda a janela, o codificador
+
+@ 0 1 0 0cce88ae04abd9021f0bf86a85a9f020
++       Brotli numa pipeline mantém em buffer tudo o que recebe e emite no flush, enquanto um
+
+@ 0 1 0 016efb0f68411f710a737052f8455c0d
++       O Brotli também pode codificar um valor *em relação a* uma base que o recetor já possui,
+
+@ 0 2 0 1b8856971c990b860a5cf8a67fa5d784
++       janela de um descodificador, cujos bytes são fixados apenas pelo formato e por dois
++       parâmetros, de modo que os dois lados o constroem sem transmiti-lo. Descodificar o prefixo
+
+@ 0 1 0 0d5dd33e9552f42900e29f4ec78b1612
++   entry .Window   a maior janela que o Brotli permite, como WBITS: 24, o predefinido para `.prefix` e `.continuation`
+
+@ 0 1 0 0e0dee694cc2eed9089258580d41074f
++   entry .Block   o maior metabloco que o Brotli permite: `1 << 24` bytes, o predefinido para `.prefix`
+
+@ 0 2 0 15e4cfe53853f7530ea160d23d3e4ffe
++       descodificador e, em particular, de `.prefix(base, window, block)`. `window` é WBITS, de 10
++       a 24, e precisa de ser o valor que o prefixo do recetor declara. Um `next` vazio dá o
+
+@ 0 3 0 01c777350b62f67518baed6fef9433ad
++       Uma continuação descodificada contra a base errada é descodificada sem erro para os bytes
++       errados: nada no formato identifica a base, de modo que o emissor e o recetor precisam
++       de concordar sobre ela por outros meios. Um sucessor que não se comprime em relação à sua base
+
+@ 0 1 0 0d0633bccd9d308e1ea593a676db0758
++   entry .prefix   o stream de preparação que deixa uma base na janela de um descodificador
+
+@ 0 1 0 0af38224edd918cd1a755d1c145e2816
++       argumentos, de modo que um recetor que possui `base` constrói localmente o prefixo
+
+@ 0 3 0 0373b7f621e4eaf418ce3d046b4ddf93
++       descodificá-lo sozinho falha; uma base vazia gera uma preparação de dois bytes, e uma base de
++       4.096 bytes, de `3 + 4096 + 1` por omissão.
++   entry .compression   o given `Brotli is Compression`, no âmbito implícito por meio do companheiro

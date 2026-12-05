@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1b0b62c0f67e209418fce3c8fa7a2cd4
++ Executar um comando é uma expressão, e a sua saída é um valor. Um segundo comando recebe esse
+
+@ 0 1 0 10323cf9031ba2991f4d096084cbe9cb
++ [Executar um comando](../../soundness/modules/processes.md#running-a-command) diz quando cada

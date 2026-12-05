@@ -1,0 +1,117 @@
+jiku 2 language
+
+@ 0 2 0 0ab7017c135b378613d9a79b89476c8c
++     principal e o seu imposto; e uma quantia é renderizada segundo o `Currency.Style` no âmbito,
++     com o símbolo da moeda ou o seu código ISO.
+
+@ 0 2 0 06fed786089aa61111727bcb5a5b6625
++     Uma moeda é um given, `"EUR" is Currency of "Euro" in "€" over 100`, que regista o seu
++     código ISO, nome, símbolo e o número de unidades menores numa unidade maior; trinta e
+
+@ 0 1 0 0e616c8524eee04a1f5954d320acd160
++     identificador internacional de um título, é validado com o seu dígito verificador em tempo
+
+@ 0 1 0 0e4d2259eabb798511fa9598984921c0
++     ser recuperada como dinheiro mesmo onde o seu tipo foi alargado (`money.currency` dá
+
+@ 0 1 0 043b22344adeea0705aa5780d6adbf0a
++ entry .Isin   um International Securities Identification Number, validado e compactado num `Long`
+
+@ 0 1 0 065f2b1c31a029e002d5a1791fbccc44
++     `isin"GB00BH4HKS39"` valida o seu literal enquanto o código compila, com as mesmas
+
+@ 0 1 0 092d000e484b5f6f1a9c0c5b7309e3cd
++ entry .Currency   uma moeda: o seu código ISO, nome, símbolo e número de unidades menores, como um given
+
+@ 0 1 0 0c300efcc0e59bb01bdc5b37188f765e
++       unidades menores numa unidade maior. O código deve ter três letras ASCII maiúsculas, já
+
+@ 0 2 0 0485fefe6b31e8cd0d6fbefc60dd8e0e
++       uma importada pelo nome; uma `Currency` no âmbito é também aquilo de que o `show` de `Money` e
++       o seu zero precisam.
+
+@ 0 1 0 1bcf7b04d8f6cf761358b96b6fffc51d
++   entry .Style   como uma quantia é renderizada: com o símbolo da moeda, ou com o seu código
+
+@ 0 1 0 009f410f832baf1214b89caebfbc4b0f
++         Um `Currency.Style` no âmbito é o que o `Showable` de `Money` usa. O pacote
+
+@ 0 1 0 17d08163a99427bc06fcf3f657fd5e1f
++     entry #format   renderiza uma quantia a partir do código e do símbolo da moeda e das suas unidades maiores e menores
+
+@ 0 1 0 1981762d6adf8cf01e4efdaa36a4ffdc
++   entry #Transport   o número de unidades menores numa unidade maior, como tipo literal: `100`
+
+@ 0 1 0 1be5797b1398a7300e03a35c1c1c8789
++   entry #modulus   o número de unidades menores numa unidade maior, `100`
+
+@ 0 1 0 0472d2ea02100188060e2f6c3c14e84d
++       `Eur(3.01)` é um `Money in "EUR"` de 301 cêntimos. O número é um `Double`, multiplicado
+
+@ 0 2 0 084f2833ad497c1119d1d289e49031f4
++       moeda somam-se, subtraem-se e negam-se, componente a componente, e dividem-se por um
++       `Double` (um given anónimo no objeto companheiro). Um preço não tem `Showable`: exibir a
+
+@ 0 1 0 0b173799d7d7682009c1a0c6c82b6fd7
++   entry #Form   a moeda, como o seu código ISO literal
+
+@ 0 1 0 1b06032f2c430a34003561970b88ab96
++       O [algoritmo de Luhn](https://en.wikipedia.org/wiki/Luhn_algorithm) deteta qualquer
+
+@ 0 1 0 12140adb8a21f7e31f43ef92e90c3352
++       precisa de um `Currency.Style` no âmbito para ser mostrada, e nenhum está no âmbito
+
+@ 0 1 0 1167181be686a6761569dfe61b4d6d7b
++       partilhem um símbolo (`$`, `kr`, `¥`).
+
+@ 0 1 0 0df8c133b62be5f80ba5532ef0686503
++       Cada moeda aqui tem módulo 100, inclusive aquelas, como o iene e o won, que na prática
+
+@ 0 1 0 0c246bfaf117ecf4108a819c15d26576
++   entry .Cad   o dólar canadiano, `CAD`, mostrado com o símbolo `C$`
+
+@ 0 1 0 02f2dbff3450e6951309d6127bf5584a
++   entry .Pln   o złoty polaco, `PLN`, mostrado com o símbolo `zł`
+
+@ 0 1 0 0439ec88e9699a900d524775cd7bcd91
++   entry .Ils   o novo shekel israelita, `ILS`, mostrado com o símbolo `₪`
+
+@ 0 1 0 178cef5b88ee8e10098ad65c5ab9e246
++   entry .Czk   a coroa checa, `CZK`, mostrada com o símbolo `Kč`
+
+@ 0 1 0 083536406569b52a0b61817434878a86
++ entry .internal   os tipos opacos `Money` e `Isin`, os seus objetos companheiros e extensões, e a macro `isin"…"`
+
+@ 0 2 0 06c09a39180d4f930912b1fb793783a3
++       páginas de `Money` e `Isin` têm a descrição completa; os seus métodos de extensão são
++       membros deste objeto e estão no âmbito implícito para qualquer quantia ou ISIN.
+
+@ 0 3 0 035639b36e6a4164051c800902aae1b8
++         O código da moeda e a contagem de unidades menores, compactados num único `Long`.
++         O seu objeto companheiro guarda os givens de aritmética, comparação e renderização para
++         quantias de uma mesma moeda, de modo que nenhum precisa de ser importado; cada um recebe
+
+@ 0 1 0 1920a8a0821949bd04a584382a6305a8
++     entry .showable   mostra uma quantia segundo o `Currency.Style` no âmbito, com o símbolo ou o código da sua moeda
+
+@ 0 1 0 0cf2ad8cb72be10d1443787265b96196
++         Uma quantia negativa não é renderizada corretamente: as suas unidades maiores e menores
+
+@ 0 1 0 0e2e3c2b3cb21327112b7d940a8f69e9
++     entry .inspectable   inspeciona uma quantia exatamente, como o código da sua moeda e as suas unidades menores: `¤EUR301ₘ`
+
+@ 0 1 0 17bbcffb4f0be5dd125ad2cfa4006f82
++     entry .divisible2   divide uma quantia por outra da mesma moeda, dando a sua razão como um `Double`
+
+@ 0 1 0 0d9d8e3e2929bdf61653a07bb0554a6d
++           código de país inválido, um carácter que não é dígito nem letra maiúscula (com a sua
+
+@ 0 1 0 09a308bf38513df91d735aaf237141b8
++       entry .InvalidCharacter   o motivo para um carácter que não é dígito nem letra maiúscula, num índice
+
+@ 0 1 0 1360a27ce91a161c0ca6cdb2ded4fc54
++   entry .share   divide uma quantia num número de partes que somam exatamente o seu valor
+
+@ 0 2 0 08224db0de80265e0b8c0a105879ecf5
++   entry .nsin   o número nacional de um ISIN com o seu dígito verificador: os últimos dez caracteres
++   entry .isin   um ISIN como os seus doze caracteres: `t"US0378331005"`

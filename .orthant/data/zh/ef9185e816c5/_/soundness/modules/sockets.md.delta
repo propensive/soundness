@@ -1,9 +1,0 @@
-orthant 2 language
-
-@ 0 6 0 0068f4b38849f8e11858f8f37c6d0547
-+ 监听器出示一个*身份*：一个私钥加上为其作证的证书链。
-+ 无论客户端请求什么名称，`Tls.keyed(identity)` 都出示同一个身份。
-+ `Tls.keyed(identities)` 出示若干身份中的一个，
-+ 它们保存在一个 `Tls.Identities` 中，每次握手按其客户端请求的名称选择。
-+ 存储可以在监听器运行期间更改。
-+ [HTTP 服务器](http-server.md#certificates-by-name)说明了如何作出选择。

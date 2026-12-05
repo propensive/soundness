@@ -1,0 +1,50 @@
+jiku 2 release
+
+@ 0 1 0 1e78d50fbbe039900041ce298fad8622
++     function pipeline, colors and lengths have syntaxes of their own — and a program that
+
+@ 0 1 0 14d2cfdbc1bdb35408b2c98e66f753a0
++     malformed path data, a malformed color, length or viewBox, or a width and height in
+
+@ 0 1 0 0e0fcb512e626066085eb39c41c4da40
++         row  `MalformedColor(color)`  3  _the color `color` could not be parsed_  a `stop-color` which is not `#rgb`, `#rrggbb`, `rgb(r, g, b)` or one of the named colors red, green, blue, black, white, yellow, cyan and magenta
+
+@ 0 1 0 0b657a864c67d8160ad0e1198eb6d4bf
++         vertical-only stroke, which is lossy for the absolute forms. Transform lists recognize
+
+@ 0 1 0 178e59a6354b1ae90d5439c80b50d285
++         malformed path data or a malformed gradient color.
+
+@ 0 1 0 00c8879660630dbd0eac636efc8d87fa
++         color of any `Chromatic` type. Parsed gradients have `Color in Srgb` stops.
+
+@ 0 1 0 1e1bd8ddb5f396da1ddab48957a69275
++     entry #stops   the color stops, in order
+
+@ 0 1 0 1f1a873372bd8c080c3c15b7aa8daa84
++         `.encodable`, inspects with its case name and labeled fields, and may carry an `id`, an
+
+@ 0 1 0 164110ff4d0996a71f695d76b9996c73
++     entry .inspectable   renders a figure as its case name with each field labeled, strokes and transforms legible
+
+@ 0 1 0 1d954abe52c6683b0079519b5729b96e
++     entry #center   the center
+
+@ 0 1 0 0170b0b979dff9141cf259feb4d2cc59
++   entry .inspectable   `Delta(dx:1.0F ╱ dy:-2.0F)`, labeled to distinguish it from a `Point`
+
+@ 0 1 0 1b16167e55d302a51d598e7c6d0d6c99
++ entry .Stop   a color stop of a gradient: an offset in `[0, 1]` and a color of any `Chromatic` type
+
+@ 0 1 0 00a3186fad9533391700654953b70a1c
++       so an offset outside the range does not compile — and the color any type with a
+
+@ 0 1 0 0ada45508059932f0e892f70254872fc
++       the color is six hexadecimal digits.
+
+@ 0 1 0 10b1cae0be9b0e001a6afaa06a06d0fe
++   entry .encodable   a `<stop>` element with its color as `#rrggbb`, as `stop.in[Xml]`
+
+@ 0 2 0 00746e062f79de3c0a07ac5c460643b0
++   entry #color   the color
++   entry #chromatic   the color type's `Chromatic` instance, captured at construction

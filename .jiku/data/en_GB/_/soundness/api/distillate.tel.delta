@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 0681f922a7c9d12d03eab8a279f1746e
++       recognises raises `Truth.Error`. `Truth.trueFalse`, in the `Truth` companion, is always
+
+@ 0 1 0 0c23c8af2bb012fe096053c021ac7dc8
++       parameterised case, which has no `valueOf`, never matches.
+
+@ 0 1 0 0adb9e3977e4cd9a0514490c2ca36109
++       method, which is one with a parameterised case.
+
+@ 0 1 0 05c07385b9e61344160130c75725f640
++   entry .Error   text which no `Truth` in scope recognises as a `Boolean`
+
+@ 0 1 0 15f7ff3879d5689c0b09d353c8e347e3
++         Error `↯/s.25.2`: _`text` is not a recognised Boolean_. Raised by the `Boolean` decoder.

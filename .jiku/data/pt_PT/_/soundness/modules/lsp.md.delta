@@ -1,0 +1,156 @@
+jiku 2 language
+
+@ 0 1 0 1e2db3ad18e6c2110d80349693d8aa4b
++ é uma chamada a `Lsp.listen`. O seu bloco regista um handler para cada recurso que o servidor
+
+@ 0 1 0 19c1068e6cc647e405c05e619489884a
++ as suas mensagens JSON-RPC, o seu enquadramento prefixado pelo comprimento, o controlo dos
+
+@ 0 1 0 15070679ea0984dd1eb6069201208f66
++ carácter. Um `Range` são duas posições. Um `Diagnostic` é um intervalo com uma severidade e
+
+@ 0 2 0 118084f4f3c98eb31b7bd0e2d110fe5c
++ símbolos de documento têm cada um o seu tipo. Um handler recebe-os como valores tipados e
++ devolve-os como valores tipados, nunca como JSON montado à mão.
+
+@ 0 1 0 0495e36ec3e3269018564c3af7d14985
++ do protocolo. É também a razão de o protocolo ser grande: dezenas de tipos de pedido e de
+
+@ 0 1 0 1159d8599ad1b47e12276975e694c099
++ derivado. Cada pedido é despachado para o handler registado correspondente. Os documentos
+
+@ 0 1 0 0892354840fbe6c11c657ff5e985f0d0
++ Tudo vem do pacote `soundness`. O próprio vocabulário do LSP, isto é, o registo de handlers, o
+
+@ 0 1 0 177c97b3dc6acc981ec77d8333266463
++ ### Definir um servidor
+
+@ 0 1 0 16d1943107d42ba2025285c73e315144
++ Um servidor regista os seus recursos no bloco passado a `Lsp.listen`. Não há nenhum registo
+
+@ 0 1 0 113d4c705c801be70216f2a21ee9f67a
++ registado, de modo que a declaração nunca pode discordar da implementação. Uma opção de que uma
+
+@ 0 1 0 0abfa84d78aecacb0877b1e6a55b6b2a
++ ou uma legenda para tokens semânticos, é um parâmetro do registo.
+
+@ 0 1 0 14b8ccaf6bd94b361edbc0856e6a321a
++ Dentro de um handler, o contexto do pedido é ambiente, de modo que nenhuma URI nem nenhum
+
+@ 0 1 0 15c5334a5e206fd21375f8ce188b5e9a
++ row  `document`  uma visão ativa do documento a que o pedido se refere: o seu texto, o acesso às linhas, a conversão entre posição e offset e a palavra sob uma posição
+
+@ 0 1 0 03eda94ce383327b01a64fa32f1c43f2
++ row  `position`, `range`, `newName`, …  o payload do pedido
+
+@ 0 1 0 0b405c31b04f9d560a83935764c8d483
++ Há registos para toda a superfície do protocolo. Definições, referências, símbolos de
+
+@ 0 1 0 16c31a4274f40e550f4d1e509cc3b58d
++ semânticos, hierarquias de chamadas e de tipos, símbolos do workspace, operações sobre ficheiros
+
+@ 0 1 0 0eea059b8069f3aa1273a0ee98984373
++ incrementais nos offsets UTF-16 do protocolo. O ciclo de vida é observado registando handlers
+
+@ 0 1 0 028ab3bfe9e3f15c14fdb92a44b0eaf2
++ diagnósticos, que são erros e avisos, em vez de esperar ser consultado, como faz o registo
+
+@ 0 1 0 1738996569d5c0170323e85bc99206a6
++ `client` também traz `showMessage` e `logMessage`, para avisos mostrados ao utilizador e linhas
+
+@ 0 1 0 06e9c703008e4bb41d210d74da94660e
++ ### Observar o tráfego
+
+@ 0 1 0 008dc88006ced0080771fbfbb77e74a5
++ não pode imprimir um registo do que está a trocar. Em vez disso, `Lsp.listen` recebe um
+
+@ 0 1 0 0e609b650af5a93e11ed41109ab70ce0
++ entrada antes de serem analisadas, de modo que uma mensagem que não é descodificada também é
+
+@ 0 1 0 0b2fffe91260283d12f13c3841f9b95d
++ stream a um segundo processo, escrevê-la num ficheiro de rastreamento ou não fazer nada. Omitir
+
+@ 0 1 0 17c4e78521b1ef6213ce02f7d26c0527
++ ### Relatar erros
+
+@ 0 4 0 16d2cf2d9b83587016a658696a61a3d3
++ Uma falha lançada antecipa-se ao resultado do handler. Para um pedido, torna-se uma
++ resposta de erro JSON-RPC, com o código de transmissão do motivo e o id do pedido. Para uma
++ notificação, que não pode ser respondida, ela é relatada por meio de `window/logMessage`. Um
++ pedido para um documento que não está aberto, e um comando que nunca foi registado, são
+
+@ 0 1 0 0b018c15708a36021aa2f98dc8010df5
++ ### Conversar com um servidor
+
+@ 0 3 0 1b5fa63a7e304d4c1f3711f1052f1f19
++ com que este processo pode conversar: um comando a iniciar, ou um par de streams já ligados a
++ um deles. `session` abre o canal, empresta uma ligação durante um bloco e descarta ambos
++ depois. Uma ligação não pode escapar do bloco, de modo que nunca pode sobreviver ao servidor
+
+@ 0 1 0 1e579deb71241dc41cb4a33e986ce78f
++ Os pedidos devolvem os mesmos tipos que os handlers de um servidor devolvem:
+
+@ 0 1 0 0d27d43918f95b8615442a80225d2e6b
++ `save` e `close`, não devolvem nada. Uma resposta de erro do servidor é lançada como um
+
+@ 0 2 0 01b8bf8f82deaf151a014dbe41def789
++ sempre. Os pedidos são respondidos numa tarefa própria, de modo que vários podem estar em
++ curso ao mesmo tempo, e podem voltar em qualquer ordem.
+
+@ 0 1 0 01c9f829690f3cba0d03f522856e4a57
++ chega a um `Lsp.Listener`. Todos os seus métodos, por omissão, não fazem nada, de modo que um
+
+@ 0 1 0 1b94db9e07e4da530b1a2ea24ddc880d
++ ### Fazer proxy de um servidor
+
+@ 0 1 0 0fa5a943c94581a11ad31098ad57cab0
++ entre os dois, e altera o que escolher. `Lsp.proxy` executa essa troca, e o seu bloco regista
+
+@ 0 2 0 01e13001654e516e1cf740271eb8a437
++ Tudo o que não está registado é encaminhado byte a byte: métodos que esta biblioteca não
++ modela, capacidades que ela não conhece e os próprios ids de pedido do editor, que nunca são
+
+@ 0 2 0 11e53403f7d81152074558ae64a84005
++ Cada combinador `rewrite` descodifica o payload no mesmo tipo que o lado do servidor usa, aplica
++ a função e codifica-o de novo:
+
+@ 0 2 0 0cba0e927e0f5787136aeb59b34aba14
++ está, de modo que um reescritor nunca precisa de explicitar o caso vazio. Para mensagens inteiras
++ há mais dois ganchos, `rewrite.outbound` e `rewrite.inbound`, cada um devolvendo o que deve ser
+
+@ 0 2 0 105768c6a5f3267015db77ea4b5f9ec8
++ row  `Transit.Drop`  descarta-a
++ row  `Transit.Answer`  responde a um pedido aqui, de modo que o servidor a montante nunca o vê
+
+@ 0 1 0 07064e53f4fd2e3c14f9a1c7e64f9ebd
++ âmbito como `upstream` ao longo de todo o bloco de registo, de modo que um gancho pode fazer
+
+@ 0 1 0 1127f9234e95df68105c19da8cfddc6f
++ As respostas voltam a quem as pediu, e nunca chegam ao editor. Uma resposta a um pedido
+
+@ 0 1 0 061c35c325230bc1135e44121bdb7b93
++ Atenção à thread em que cada gancho é executado. Um pedido aguardado na tarefa que lê as
+
+@ 0 1 0 1c98076bbf4268591bf6f9e6fb58ae88
++ row  `rewrite.inbound`  a tarefa que lê as mensagens do servidor  não; faça o pedido num bloco `async`, como acima
+
+@ 0 1 0 0307713d9ceb87a21593eefbf16d0206
++ ### Executar o servidor
+
+@ 0 2 0 11aa80a3fa5ebd9e022e514aa5fff3b3
++ editor configurado para iniciar o objeto como o seu servidor de linguagem troca JSON-RPC com ele
++ pelo pipe, e cada pedido chega ao handler correspondente.
+
+@ 0 1 0 19329c800b5baa3100573eb4a53f8520
++ invocação inicia uma JVM em segundo plano, e cada uma das seguintes liga-se ao processo que
+
+@ 0 1 0 03048574138d21370d8c8a209242f653
++ inicia o daemon, ou liga-se a ele, e encaminha-lhe a entrada padrão, a saída padrão e os
+
+@ 0 1 0 12e97780b3ee162c06f44f7d7eddfb4f
++ Por omissão, o launcher empacota todas as dependências num único fat JAR. Adicionar uma
+
+@ 0 3 0 0adfe15c26c61aba18cca24baa9cde50
++ descarregadas e guardadas em cache na primeira vez em que são necessárias. `externalize` calcula o
++ hash de cada dependência enquanto o próprio módulo do servidor compila, e regista a lista no
++ artefacto compilado. Quando esse artefacto é reempacotado mais tarde, cada dependência publicada

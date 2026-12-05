@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 027ea19de545db3216e701a5fea052f2
++ # Um tipo de média como valor de um cabeçalho
+
+@ 0 2 0 1fa6af2585b1a5d00afab258391109a1
++ O cliente HTTP não sabe nada do registo de tipos de média, e mesmo assim recebe um como valor do
++ seu parâmetro `accept`. Texto não é aceite ali, então um cabeçalho não pode transportar um tipo que
+
+@ 0 2 0 0a109d881db87fb50ee225ec562cf864
++ [Cabeçalhos](../../soundness/modules/http-client.md#headers) descreve os parâmetros tipados de um
++ pedido.

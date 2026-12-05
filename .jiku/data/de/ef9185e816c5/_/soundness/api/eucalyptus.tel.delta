@@ -1,0 +1,25 @@
+jiku 2 language
+
+% 0 1 0 16e2695959042a4b1f25c082389b1b13
+
+@ 0 18 0 0e290fbe4925fbc71711e1f7087f7bd7
++       `timestampedLogFormat` und `untimestampedLogFormat` formatieren jeden
++       `Communicable`-Wert, `ansiTimestampedLogFormat` und `googleCloudPlatformLogFormat` nur eine
++       `Message`, in die ein `Logger[…, Message]` jedes Ereignis überträgt.
++       `textLevelLogFormat` und `teletypeableLogFormat`, die eine `Log.Level` darstellen, werden
++       von den anderen verwendet.
++   entry .timestampedLogFormat   eine Textzeile: Datum und Uhrzeit, die Stufe in Klammern und die Meldung
++       `2026-11-04 09:30:00.250 [INFO] server listening on 8080`, mit einem Zeilenumbruch am Ende,
++       für jedes `Communicable`-Ereignis, mit Datum und Uhrzeit in der Zeitzone des Systems.
++   entry .untimestampedLogFormat   eine Textzeile: die Stufe in Klammern und die Meldung
++       `[INFO] server listening on 8080`, mit einem Zeilenumbruch am Ende, für jedes
++       `Communicable`-Ereignis. Passt zu einem Ziel, das seinen eigenen Zeitstempel hinzufügt,
++       etwa `Syslog`.
++   entry .textLevelLogFormat   stellt eine `Log.Level` als `FINE`, `INFO`, `WARN` oder `FAIL` dar
++       Das `Showable` für `Log.Level`, das die Textformate interpolieren.
++   entry .ansiTimestampedLogFormat   ein Teletype: gedimmtes Datum und gedimmte Uhrzeit, die Stufe auf farbigem Grund, `>` und die Meldung
++       Ein `Message is Inscribable in Teletype` für Terminals, in `eucalyptus.ansi`. Es braucht
++       eine `LogPalette` im Geltungsbereich für seine Farben. Meldungen werden in Zeilen von
++       höchstens 76 Zeichen geschnitten, und jede Fortsetzungszeile wird so eingerückt, dass sie
++       unter der Meldung der ersten Zeile steht. Mit `Out` als Ziel braucht es außerdem
++       `writables.outTeletypeWritable` und ein `Stdio`.

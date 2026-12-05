@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1fd9ec8f7d5abbf8192d37f0ca3a2484
++ `listen` recebe um handler e um bloco. O socket é vinculado antes de o bloco começar e é libertado
+
+@ 0 1 0 06c0d7f3844115af1e062745f79b9ce5
++ [Servir](../../soundness/modules/sockets.md#serving) traz mais, e [âmbitos

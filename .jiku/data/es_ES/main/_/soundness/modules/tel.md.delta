@@ -1,0 +1,125 @@
+jiku 2 language
+
+@ 0 12 0 06c3b48d74737d8c1e10f7e01add72b7
++ column  Método
++ column  Lee
++ row  `text`  un escalar, como su texto, o `Unset` si está ausente
++ row  `data`  un escalar, como los bytes almacenados
++ row  `texts`  los valores de un escalar repetible
++ row  `values`  los valores de un escalar repetible, como un `Ratel.Values`, cada uno leído allí donde está
++ row  `selections`  los rellenos de una selección repetible, como un `Ratel.Selections`
++ row  `flag`, `count`  si un indicador está presente, y cuántas veces
++ row  `record`  una estructura que no es repetible, como otra fila
++ row  `/`  los registros de una estructura repetible, como un `Ratel.Rows`
++ row  `has`  si un miembro opcional está presente
++ row  `as`  el registro entero, decodificado como valor
+
+@ 0 11 0 08482e54641dbfe31026443ffa1a69ad
++ Un `Ratel.Rows` tiene un `size`, se lee por posición o con `each`, y tiene `find`, `where` y
++ `sorted`, que da sus registros en el orden de sus claves. Un `Ratel.Values` tiene un `count` y
++ se lee por posición o con `each`. Un `Ratel.Selections`, que se pide por el nombre de la
++ definición de la selección, tiene un `count`, y da, para el relleno de una posición, la
++ `keyword` de su variante y su `text` o su `record`. Una fila es un valor simple que dice
++ dónde está un registro, y se lee a través del lector que recibe su bloque, así que solo se lee
++ mientras su imagen está abierta. Su tipo, `Ratel.Row of brand`, lleva la marca de ese lector.
++ Cada accesor pide el lector con esa marca, así que cuando hay varias imágenes abiertas una fila
++ se lee a través del suyo, y una fila que se lleva a donde su lector no está en el ámbito no
++ compila allí. `as` decodifica un registro, y todo lo que contenga, mediante las mismas clases de
++ tipos que un documento TEL:
+
+@ 0 11 0 0295699ed6fd49780cb2ce36b5802d28
++ Un lector que abre un fichero que no escribió no se fía de nada de lo que contiene: cada
++ desplazamiento se comprueba antes de seguirlo, y un fallo se lanza como `Ratel.Error` en el
++ acceso que lo encuentra, mientras los demás registros siguen siendo legibles. El `verify` del
++ lector comprueba la imagen entera de una vez (sus resúmenes, sus índices contra sus filas y su
++ hash de valor), y abrirla con `Ratel.Flag.Verify` lo hace antes de que se ejecute el bloque:
++ comprueba además que todo byte que no contiene nada, el relleno de alineación y los huecos de
++ los miembros ausentes, es cero. `Ratel.Flag.Canonical` hace que cada valor de un escalar
++ codificado se codifique de nuevo al leerlo, y rechaza los bytes que no son aquellos en los que
++ se codifica su texto. `materialise` devuelve el documento entero como el modelo a partir del
++ cual se escribió, de modo que las tres codificaciones se convierten unas en otras sin pérdida.
++ Una codificación propia de la aplicación se liga a su códec con `Ratel.Flag.Codecs`, y un
++ validador que nombra un esquema se liga con `Ratel.Flag.Validators`.
+
+@ 0 4 0 15077e11e8c377131fb40cf89b5ff76b
++ Una ruta se lee bajo un bloqueo compartido sobre su fichero, que se mantiene mientras dura el
++ bloque: cualquier número de programas leen a la vez un fichero de trabajo, y ninguno lo lee
++ mientras su dueño lo tiene abierto para escritura, momento en que abrirlo lanza un `Io.Error`
++ de `Busy`. Un fichero que se publica sustituyéndolo se lee sin bloqueo, con `observe`.
+
+@ 0 1 0 09ca03bca65d92ba0c11b1108d863265
++ row  `fill`  un miembro de estructura que no es repetible, con un valor que pasa a ser su registro, en lugar del que tenga
+
+@ 0 4 0 04a8bc1a8efdb5f21839613849682cbf
++ Una selección se modifica a través de sus variantes. `set` sobre la palabra clave de una
++ variante elige esa variante, con un valor si lo contiene, y `fill` elige una variante que
++ contiene un registro, cada uno en lugar de la variante que estuviera elegida; `unset` sobre la
++ variante elegida deja sin elección una selección que puede estar ausente, igual que deja sin su
++ registro un miembro de estructura.
+
+@ 0 2 0 15ddef9b30146de30f7f399e81f302c5
++ Los valores de un escalar repetible, y los rellenos de una selección repetible, se modifican
++ de uno en uno a través de `row.values(keyword)` y `row.selections(name)`:
+
+% 2 1 0 1e5faa9fdec9fc6f106aefab668bcf2c
+
+@ 0 9 0 1b4ccc2a42f4aded012fad201984ab95
++ column  Método
++ column  Modifica
++ row  `insert`  un `Ratel.Values`, con un valor, tras los demás o antes de una posición
++ row  `values(n) = …`  el valor de una posición
++ row  `insert`  un `Ratel.Selections`, con la palabra clave de una variante que es un indicador, o con la de una que contiene un valor, y el valor
++ row  `fill`  un `Ratel.Selections`, con la palabra clave de una variante que contiene un registro, y un valor que pasa a serlo
++ row  `replace`, `refill`  el relleno de una posición, con otro, que puede ser de otra variante
++ row  `delete`  el valor o el relleno de una posición
++ row  `move`  el valor o el relleno de una posición, a otra
+
+% 1 1 0 0126f93416464272031ffe43caa33d52
+
+@ 0 11 0 099dacea57dbaa63182480564395f88d
++ Un cambio se comprueba antes de escribir nada de él. Un valor que su escalar no admite, una
++ clave que tiene otro registro, un miembro que no puede estar ausente, el último de los valores
++ de los que un miembro repetible debe tener alguno, y un registro que rechaza un validador de su
++ estructura, o de una estructura dentro de la cual está, se rechazan, cada uno con
++ un `Tel.Error`, y dejan la imagen como estaba; los índices se mantienen al paso de lo que se
++ acepta. Mientras se ejecuta el bloque, el fichero queda marcado como en modificación, y un
++ lector no lo abrirá. `seal` da el documento como una imagen sellada, cuyos bytes son los del
++ documento, se haya hecho lo que se haya hecho para llegar a él, y `sealAs` lo da como imagen de
++ un tipo; `repack` da de nuevo una imagen de trabajo, con espacio para crecer. Una imagen que se
++ abre para escritura estando sellada se desella primero, así que debe ser una copia propia del
++ dueño, y nunca un fichero que otros programas hayan proyectado en memoria. `ratel.state` dice
++ cuál es una imagen, `Sealed` o `Unsealed`.
+
+@ 0 7 0 17f2721031c8d1040dffa32fe726800d
++ Un fichero de trabajo crece a medida que se modifica: lo que está lleno se traslada a un
++ espacio del doble de tamaño, al final del fichero, y lo que deja atrás es *basura*, que cuenta
++ `ratel.garbage`, frente a la longitud `ratel.committed` de lo que el fichero tiene asignado.
++ `ratel.reserve(bytes)` amplía el fichero antes de una ráfaga de inserciones, para que se vuelva
++ a proyectar en memoria menos veces. Un reempaquetado recupera la basura. Un programa que se
++ detuvo mientras tenía un fichero abierto para escritura lo deja marcado como en modificación, y
++ entonces no lo abre nada, salvo un dueño que pida `Ratel.Flag.Salvage`, para el cual se
++ verifica primero la imagen entera.
+
+@ 0 6 0 13068a465134c314024005f8b5e5121b
++ Un documento demasiado grande para tenerlo en memoria se sella, o se reempaqueta, de un fichero
++ a otro. `seal` y `repack` reciben aquello en lo que se escribe la imagen nueva, una ruta o un
++ `Holding`, y la escriben allí fila a fila a partir de la imagen que está abierta, sin construir
++ en el heap ni el documento ni la imagen nueva; los bytes son los que dan `seal()` y `repack()`.
++ Lo que hay que guardar entretanto se guarda en ficheros junto al nuevo, que se borran después:
+
+% 2 1 0 09c74e244aced1e31a4ef88fc6b647e1
+
+% 3 1 0 11f4f7764a19303012db893110dd32b2
+
+% 0 1 0 0e3f840364dbe90b18625841040bf24d
+
+% 0 1 0 0102dc85a5548b1e0b51410cb5dd7f64
+
+% 0 1 0 08c4be98c80a82f20170f1ace2eb9c1d
+
+% 1 1 0 19a16b4157dcf6071aa5af40e23dcf05
+
+@ 0 3 0 0f0f3e1cb2ffbe18023dd0a008e8c830
++ Un reempaquetado numera de nuevo las filas. `renumber` reempaqueta como lo hace `repack`, y da
++ a su bloque un `Ratel.Renumbering`, que se aplica a una fila de la imagen antigua, dentro de un
++ bloque que tiene abierta la imagen nueva, y da la fila que tiene allí el mismo registro.

@@ -1,0 +1,159 @@
+jiku 2 language
+
+@ 0 1 0 0103f9ec9bdfb4d70890909454ad396c
++ Um pedido [HTTP](https://en.wikipedia.org/wiki/HTTP) é uma expressão: uma
+
+@ 0 2 0 0cdd8eeb25a1f1e2160c16182a197409
++ precisa de servir ao cabeçalho que ele define, o corpo de um pedido carrega o seu próprio tipo de
++ média, e o corpo da resposta é lido como o tipo que for pedido.
+
+@ 0 3 0 19570d4b2022310b1a123e8d968cded1
++ A falha também é tipada. Um status fora da faixa de sucesso e uma ligação que não pode ser feita
++ são dois erros distintos, e um método que faz pedidos declara ambos. Um pedido também
++ precisa da [capability] `Online` no âmbito, de modo que um método que alcança a rede diz isso na
+
+@ 0 1 0 0dc0bf4830d9006b1d2485e28fefe535
++ ### Sobre pedidos HTTP
+
+@ 0 4 0 133ac4b728d1eed51eb53450a947f1e9
++ strings e um corpo como bytes. Ele devolve uma resposta cujo status precisa de ser verificado à mão e
++ cujo corpo precisa de ser descodificado à mão. A URL pode estar malformada, o nome de um cabeçalho pode
++ estar escrito errado, e o tipo de média do corpo pode não corresponder aos seus bytes. Nada disso é
++ descoberto até que o pedido seja executado, e talvez nem então.
+
+@ 0 1 0 15cfa1a2a76d58ad1e6c6d356baadc84
++ column  Parte de um pedido
+
+@ 0 1 0 0ece5fddbc5f14fe0d7e3ab2676ef380
++ row  a URL  um [interpolador] `url"…"` valida-a onde ela é escrita
+
+@ 0 1 0 1d742bf9e48254a000547da01f48d0cf
++ row  o corpo do pedido  um valor tipado que fornece o seu próprio `Content-Type`
+
+@ 0 2 0 1164b3553dad971c04e85e785e3b187d
++ row  uma ligação que falhou  um `Connect.Error`, declarado da mesma forma
++ row  o acesso à rede  a capability `Online`, exigida no âmbito
+
+@ 0 1 0 1dee60fcc9d471c31d59b5779068bde3
++ ### O que um pedido precisa no âmbito
+
+@ 0 1 0 190b83be20b853e4157b94d80c69f06a
++ Tudo vem do pacote `soundness`. Um pedido também depende de várias decisões que são tomadas
+
+@ 0 2 0 082a9468873a998717033a22f92ed49f
++ row  `errorDiagnostics.stackTracesDiagnostics`  que um erro regista um stack trace
++ row  `httpBackends.javaNetHttp`  qual implementação envia o pedido: aqui, o `java.net.http` da JVM
+
+@ 0 1 0 1ac73b2f600aa7320200b21540b78d9e
++ row  `logging.silentLogging`  que os pedidos não são registados em log; [logging](logging.md) tem as alternativas
+
+@ 0 1 0 0146d2b2a057e7d805a94de701bb7ec3
++ ### Um pedido GET
+
+@ 0 1 0 03dc5a7b3de8fb0309785792922cbf3e
++ `fetch` envia um pedido GET para uma URL. Ele dá a resposta, e `receive` lê o corpo da
+
+@ 0 3 0 0ed2ec9d6693db5b1bc57c4dc553fcf5
++ O tipo passado a `receive` escolhe como o corpo é lido. `Text` descodifica-o com o charset no
++ âmbito, `Data` dá os seus bytes, e um [stream](streams.md) entrega-o uma parte de cada vez, sem
++ guardar o corpo inteiro na memória. Um tipo com um descodificador para um formato é lido da mesma
+
+@ 0 1 0 1689e0ee0025c7d311b4e738dac5b07a
++ A resposta informa o seu status sem que o seu corpo seja lido:
+
+@ 0 1 0 167dbab866b178a603efe3a35608601f
++ interpolador rejeita-a:
+
+@ 0 3 0 10321c608558cc3f0eb15678ccdf3dea
++ Um cabeçalho de pedido é um argumento nomeado de `fetch`. O seu nome é o nome do cabeçalho em
++ camel case, e o seu tipo é o que quer que esse cabeçalho carregue: `accept` recebe um
++ [tipo de média](media-types.md), e não um texto qualquer.
+
+@ 0 1 0 005987581ce83e2a1395bea8db57bf1c
++ Um valor do tipo errado para o seu cabeçalho não compila:
+
+@ 0 1 0 1787c49acfdbb1ee1c6b0e6c47e2b2f3
++ ### Enviar um corpo
+
+@ 0 1 0 044dd8a7b650f4631865683fc7b09e63
++ `submit` envia um pedido que tem um corpo. A sua primeira lista de parâmetros recebe o método
+
+@ 0 1 0 06deb03fd52a42a01e697a7bbaa06776
++ O corpo é um valor tipado, e o seu tipo decide o `Content-Type` do pedido, de modo que o
+
+@ 0 1 0 1d2cdde030e8412e1f5212bd3b1c7c95
++ [Tipos que conhecem o seu tipo de média](media-types.md#types-that-know-their-media-type) descreve
+
+@ 0 1 0 065ee18389cb3aae13956963d45be904
++ ### Ler a resposta
+
+@ 0 1 0 092b0b07f63ea6f81412530832625466
++ para devolver, de modo que um programa decide o que um dado status significa.
+
+@ 0 1 0 1364858a94b75ad80b752559a535981b
++ Por omissão, uma resposta fora da faixa de sucesso não é lida de forma alguma: `receive` lança um
+
+@ 0 3 0 08ca7387a2eecc4f0c7e9aa11361553c
++ Um único `fetch` abre uma ligação e fecha-a. Onde vários pedidos vão para a mesma origem, uma
++ [sessão] abre uma ligação e empresta-a a um bloco, e cada pedido feito no bloco
++ partilha-a:
+
+@ 0 1 0 0289fc9e96eedca216a0d636376fb03e
++ O protocolo fica fixo enquanto a sessão durar. Para `https`, o servidor e o cliente combinam-no
+
+@ 0 1 0 113c2100a27281b601676202872b258a
++ row  `https`  `h2`  HTTP/2 *multiplexado*: os fetches intercalam-se sobre uma ligação
+
+@ 0 1 0 09c73b05fcccf1d908d0e29630068449
++ row  `http`  nada  HTTP/1.1 *sequencial*, com keep-alive fixando uma ligação
+
+@ 0 3 0 1cdac9620e2a103a0d2ced914efff2ad
++ A fronteira do bloco é imposta pelo compilador. Um corpo de resposta que ainda está a chegar em
++ stream da ligação ativa não pode ser devolvido do bloco, porque a ligação da qual ele lê é fechada
++ quando o bloco termina. Um valor que já foi lido para a memória pode ser devolvido livremente.
+
+@ 0 1 0 171fcfac69a145500642e71022100845
++ ### Escolher um transporte
+
+@ 0 1 0 1dbf05bfdbe7956508fe842b856c1f6c
++ A implementação que envia os pedidos é um [given], escolhido por import:
+
+@ 0 1 0 07a940e4a76c50d4108e1d4990811c90
++ column  Envia os pedidos com
+
+@ 0 1 0 1c2f8864d1e1cb3c124e1b2b14f71d9e
++ O backend `soundnessHttp` mantém as ligações HTTP/1.1 vivas e reutiliza-as em pedidos posteriores
+
+@ 0 2 0 135b14f0ff5f4c630f1f3d3be7c41609
++ escolheu. Se uma ligação mantida se revelar fechada pelo servidor, o pedido é tentado de novo
++ uma vez numa ligação nova. Outras plataformas fornecem os seus próprios backends da mesma forma.
+
+@ 0 1 0 044b2c91df1a69b01131c6fd488c9b43
++ Um redirecionamento é seguido por omissão, até um limite. Importar uma política mais estrita
+
+@ 0 1 0 0d6fe002dc0b3de015d60584ac0e4b95
++ Um pedido falha de uma de duas formas, e cada uma é um erro de tipo próprio:
+
+@ 0 1 0 12755f2f55a499c61de88672bcd1b30c
++ row  `Connect.Error`  nenhuma ligação pode ser feita: um host que não pode ser resolvido, uma ligação recusada, uma falha de TLS  o motivo
+
+@ 0 1 0 1dfe0aa2abf8df501a7f58ad2db63c06
++ Um `Connect.Error` tem um `reason`, que diz por que nenhuma ligação foi feita:
+
+@ 0 2 0 03d9e80d791cf724050fa7516d1cbcca
++ row  `Refused`  o host recusou a ligação
++ row  `Ssl(reason)`  a camada TLS não pôde ser estabelecida; o seu próprio motivo é `Handshake`, `Key`, `Peer` ou `Protocol`
+
+@ 0 1 0 143f052f20ab8e1f12428d236615e13b
++ Uma falha de TLS, portanto, é distinguida de uma falha de rede, e o seu motivo diz em que estágio
+
+@ 0 3 0 138ec098c1f7985016b8076f1ea4f397
++ Às vezes é preciso fazer uma ligação com um host cujo certificado não pode ser validado, como um
++ servidor de desenvolvimento com um certificado autoassinado. Um `TlsAcceptance` relaxado no âmbito
++ permite-o. Aceitar um certificado não validado passa a ser, então, uma decisão que pode ser
+
+@ 0 1 0 1657590d62e8f82f16337dc04bccd426
++ - [Servidor HTTP](http-server.md) responde a pedidos com o mesmo vocabulário `Http` de
+
+@ 0 1 0 172c13f3a44ef59a1d343484622514b4
++ - [OAuth](oauth.md#credentials-for-a-typed-client) obtém o token que um pedido autorizado

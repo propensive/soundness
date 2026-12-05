@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 03ca4a951324baf00f76b55cee47e5bc
++ [Executar sob um classloader](../../soundness/modules/classpath.md#running-under-a-classloader)
++ descreve `use`, e [âmbitos delimitados](../../philosophy/delimited-scopes.md) o padrão.

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 08c1b637a3c023d006272841dca794a2
++ Uma tarefa é executada sobre o que quer que o modelo de threads no âmbito forneça. O código que
++ cria e aguarda tarefas é o mesmo em threads de plataforma, em threads virtuais e num pool de
++ portadores, e um único import leva um ficheiro inteiro de um para outro.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 3 0 0228b32a6b95b16e036e50a70912cc39
++ Cada método de um cliente containerd é um pedido por um socket, que suspende a tarefa que o
++ faz. Cada um pede um `Monitor`, então um método que chama o daemon também precisa de pedir um, e só
++ pode ser chamado de dentro de um âmbito supervisionado.
+
+@ 0 2 0 107fba967801af221ea07e4d5ac7c48e
++ [Contentores, imagens e namespaces](../../soundness/modules/docker.md#containers-images-and-namespaces)
++ lista os pedidos, e [assinaturas honestas](../../philosophy/honest-signatures.md) explica por

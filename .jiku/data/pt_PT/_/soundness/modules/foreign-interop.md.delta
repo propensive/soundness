@@ -1,0 +1,58 @@
+jiku 2 language
+
+@ 0 1 0 1e56276df755f9aa1da2e7ececf789a0
++ Outras linguagens também têm sistemas de tipos. As suas definições, como um ficheiro de declarações
+
+@ 0 2 0 0735b6fbdae3bab917b1f49874d0ef17
++ Um `Ecosystem` nomeia um mundo estrangeiro e a gramática em que as suas definições são escritas.
++ Uma `Interface` carrega um ficheiro de definições para ele. Um valor `Foreign` navega pelos tipos
+
+@ 0 1 0 17a5dfa27939cb34048babbd98496993
++ Aqui as declarações são lidas. O ficheiro de definições é analisado em [tempo de compilação],
+
+@ 0 2 0 01de342d2978864307a93f576186b49b
++ Uma `Interface` vincula um ecossistema a um ficheiro de definições no
++ [classpath](classpath.md). O ficheiro é lido enquanto o código compila, então precisa de estar no
+
+@ 0 1 0 15fda64b8d0e85a613a0e94b51421d5a
++ Um valor `Foreign` representa um valor de um tipo estrangeiro. Os seus membros são navegados como
+
+@ 0 2 0 13c58635d58522ad096a8f4b086cc631
++ Uma biblioteca JVM escrita em Kotlin está no mesmo classpath, então as suas declarações não
++ precisam de um ficheiro separado. Elas estão nos classfiles, no `@Metadata` que um compilador
+
+@ 0 1 0 068de3a37a77f4d114442b245c52b593
++ valor vivo de modo que os seus membros são alcançados como se fossem de Scala. Cada acesso torna-se
+
+@ 0 1 0 044b098bafd65b8b013e9b2a25d298a2
++ Três métodos dão entrada num tipo Kotlin:
+
+@ 0 1 0 01cebd30e855364c18cffe94d8cceb81
++ row  `make[T](…)`  uma nova instância de `T`, por meio do seu construtor
+
+@ 0 1 0 1e7564fd53d03ee10758d5c2e39fa59f
++ Kotlin devolveria null.
+
+@ 0 1 0 0b72cfaed91641bb0c8bc24efbeb5552
++ errado, é um erro de compilação. Quando o nome está próximo de um real, o erro sugere-o, grafado
+
+@ 0 1 0 0f96944bf4ed89161d310d6453f699e2
++ navegador renderiza-a em JavaScript para um handler de evento, e um ecossistema WebAssembly
+
+@ 0 1 0 0bf0e7380d582c5d0041fe57f4f71a13
++ próprios: caminhos, URLs, instantes, durações. O código que encontra os dois mundos precisa de
+
+@ 0 1 0 15ac15468cf40a460a8b743cc46d4f44
++ transformado numa *representação* do conceito. Qualquer operação que peça o seu resultado “como
+
+@ 0 1 0 07b84d493a64e3d20c413cb2821c1c68
++ Com esses no âmbito, um [tempo](time.md) lido de um ficheiro ou de um relógio chega como um
+
+@ 0 1 0 04ab5827c0245a9c161609efadf58afe
++ API Java que os espera. O resto do programa mantém os seus próprios tipos.
+
+@ 0 1 0 1f18f217d9be894e0aac951b9cc85282
++ - [Classpath](classpath.md) descreve o classpath do qual um ficheiro de interface é lido.
+
+@ 0 1 0 1c3f3d27438da2480a8256ce38e83bc8
++ - [DOM do navegador](dom.md) e [realce de sintaxe](syntax-highlighting.md) apoiam-se em

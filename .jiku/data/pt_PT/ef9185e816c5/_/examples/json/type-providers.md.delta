@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 001b5012a2b434190b94c70fb3425973
++ conforma a ele um registo com os campos do schema, nos tipos do schema. Um campo que o schema não
++ tem não é membro do registo.
+
+@ 0 1 0 1f6d6f69b30a0ef00ca0f79b3b69877c
++ [Registos tipados a partir de um

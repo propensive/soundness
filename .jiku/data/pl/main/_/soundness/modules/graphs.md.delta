@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 4 0 0c6116eacc3d79580791d7aa9f90e04a
++ `Dag` przechowuje tylko kierunek w przód. Znalezienie poprzedników węzła oznacza przejrzenie
++ każdej krawędzi, co jest kosztem nieproporcjonalnym do pytania. Wymagają tego operacje
++ `predecessors`, `ancestors`, `lineage`, `bypass` i `-`. Bez potwierdzenia kosztu się nie
++ kompilują:
+
+@ 0 1 0 1fccbd4ca65e749c06d18d427ee6fa15
++ Potwierdzenie daje import:
+
+@ 0 1 0 0525d872b386b967004632b9e2c3686e
++ `predecessors` nie wymaga tu potwierdzenia. `frozen.snapshot` zwraca z powrotem `Dag`.
+
+@ 0 12 0 0e39f88be623f93716bcfae4ef7e4cc8
++ column  Edycja
++ column  Zwraca
++ column  Potwierdzenie
++ row  `add(a, b)`  `Dag` lub zgłasza `Dag.Error`
++ row  `remove(a, b)`  `Dag`
++ row  `- n`  `Dag`  `linearScan`
++ row  `bypass(n)`  `Dag`  `linearScan`
++ row  `bypassAll(nodes)`  `Dag`  `linearScan`
++ row  `subgraph(nodes)`  `Dag`  `linearSize`
++ row  `+ (a -> b)`  `Digraph`
++ row  `++ other`  `Digraph`
++ row  `map(f)`  `Digraph`
+
+@ 0 7 0 01f82b72ee0ab78c14f169b00c6f3ca8
++ - [Drzewa](trees.md) rysują drzewa i grafy jako tekst.
++ - [Kolekcje](collections.md) opisują słownictwo, które dzieli graf, oraz potwierdzenia kosztu w
++   `dysasymptotics`.
++ - [Współbieżność](concurrency.md) uruchamia zadania, których kolejność wyznacza graf zależności.
++ - [Stany niemożliwe](../../philosophy/impossible-states.md) wyjaśniają, dlaczego `Dag` nie może
++   zawierać cyklu.
++ - [Wykresy](charts.md) rysują graf jako wykres pierścieniowy, a [kompilator](compiler.md) buduje toolchain jako graf.

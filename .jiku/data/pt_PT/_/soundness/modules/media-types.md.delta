@@ -1,0 +1,155 @@
+jiku 2 language
+
+@ 0 1 0 12259e9006abc7070acf9ca5d8e9397e
++ ## Tipos de média
+
+@ 0 1 0 1bbf1f9e6f24177a100cd074692b7dfa
++ Um [tipo de média](https://en.wikipedia.org/wiki/Media_type), como `application/json` ou
+
+@ 0 1 0 0694f0006320ac6d1a157a018d11f263
++ estruturalmente: o seu grupo, o seu subtipo, os seus `+suffix`es e os seus parâmetros são, cada um, uma
+
+@ 0 2 0 0a011c96d8d72f4b14e38b36a0d3e78e
++ [registo da IANA](https://www.iana.org/assignments/media-types/media-types.xhtml) em
++ [tempo de compilação]. Um tipo de média com erro de digitação, do tipo que os navegadores tratam
+
+@ 0 3 0 07125ce3bbf6d4cb1a800e5ba6bada80
++ A [classe de tipos] `Media` permite que qualquer tipo declare o seu próprio tipo de média. É assim
++ que respostas HTTP, ficheiros servidos e anexos de e-mail se rotulam. Corpos multipart, o formato
++ dos uploads de ficheiros, são analisados nas suas partes tipadas.
+
+@ 0 1 0 0e942f2da1561269136f8b318e705e25
++ ### Sobre tipos de média
+
+@ 0 1 0 168634341ca2d86603a0314cc53a1595
++ Os tipos de média parecem texto livre, e não são. A gramática distingue tipos registados de
+
+@ 0 2 0 0b8690ca0f3a68fc07e0a068599a0df1
++ Os tipos de média costumam ser tratados como strings, de modo que um erro de digitação produz um
++ tipo que parece plausível e que nenhum consumidor reconhece. Os recetores tendem a recorrer a um
+
+@ 0 2 0 051a94d4f1b3281f14250fc12c709fa9
++ Aqui os tipos de média são analisados por completo, um literal é validado contra o próprio
++ registo, e o valor é tipado. Verificar um tipo de média enquanto o código compila é
+
+@ 0 1 0 19b1f5039f4f622e0165d8ed44b4e02b
++ permite que eles imprimam os seus resultados:
+
+@ 0 1 0 0fbc37d85e8a9489189e5a8b4a038efb
++ ### Escrever um tipo de média
+
+@ 0 1 0 0c575f8442f8959a0eecd82bfeac6317
++ O interpolador `media"…"` verifica o seu literal em tempo de compilação. Um tipo registado passa:
+
+@ 0 1 0 0ad0d57d00b088af1503f30737e3f388
++ Um tipo não registado na árvore padrão falha, e um nome registado próximo dele é sugerido:
+
+@ 0 1 0 1bc23f50fa30db491eaf39198dca4e35
++ As outras árvores são aceites sem consulta ao registo, como o padrão prescreve:
+
+@ 0 1 0 0bc9ea867d36d2b8155ec65b979166dc
++ column  Verificado contra o registo
+
+@ 0 1 0 0c807342473263af1aaa262b69c9b1ae
++ Um `MediaType` analisado expõe as suas partes:
+
+@ 0 1 0 18328e5ef006e35306777959b2bd116b
++ `basic` é o tipo de média sem os seus parâmetros. Os parâmetros são acrescentados como argumentos
+
+@ 0 1 0 1fbb97bce427b0541dc2f6abdb4c64f2
++ row  subtipo  `subtype`  registado, de fornecedor, pessoal ou experimental
+
+@ 0 2 0 1f9c5b50e576dd3b0054842b427d105f
++ O grupo chama-se `group`, e não `type`, só porque `type` é uma palavra-chave em Scala. A qual das
++ quatro árvores um subtipo pertence faz parte do valor, e não é uma questão de ler o seu prefixo.
+
+@ 0 1 0 1c2babf8198f8c580643b99f5df67520
++ O registo é verificado contra uma cópia da lista publicada pela IANA, levada no classpath, de
+
+@ 0 2 0 159db8a08e64a0ba149017ac43f64142
++ específica de um site, colocada antes no classpath, substitui-a. O ficheiro é uma lista de tipos
++ de média, um por linha, com sufixos mas sem parâmetros.
+
+@ 0 2 0 040084bc4f2d6a85015114022f610f7e
++ Um texto que não é um tipo de média lança um `MediaType.Error`, que nomeia o motivo: uma barra
++ ausente, um carácter inválido ou um sufixo desconhecido.
+
+@ 0 1 0 0462b7f895ba8f7400c18335320f4890
++ ### Tipos que conhecem o seu tipo de média
+
+@ 0 5 0 1886e45edb706d5a086d41da7cc62d8a
++ A classe de tipos `Media` dá a um tipo o seu tipo de média, de modo que um valor pode ser servido,
++ ou anexado, sem que ninguém precise de dizer de novo o que ele é. Texto é `text/plain`, e qualquer
++ coisa com um nome de ficheiro adivinha a partir da sua extensão. `ascribe` associa qualquer origem
++ de bytes a um tipo de média explícito, onde nenhum é intrínseco. O resultado é um `Content`:
++ bytes, junto com o seu tipo.
+
+@ 0 1 0 1e6cb4b0403a74680c1e74a9cc36ac80
++ [cliente HTTP](http-client.md#headers) recebe um tipo de média como valor do seu cabeçalho
+
+@ 0 1 0 18cd5071b10a0c64023132d0653d8ffe
++ ### Detetar um tipo de média
+
+@ 0 1 0 0479e2e3c73b53e01f8035cea9b69f97
++ O conteúdo muitas vezes chega sem um rótulo confiável e precisa de ser reconhecido pelos seus bytes.
+
+@ 0 2 0 1b939ae4159fd168151a287943935654
++ detetor não pode quebrar essa promessa, porque nunca segura o cursor. Ele lê por meio de um
++ `Probe`, que só pode avançar, e o padrão rebobina o cursor quando o detetor retorna ou lança uma
+
+@ 0 3 0 10e82fdb61d96ff81d0c3ca8476a2403
++ O que um padrão pode detetar é decidido pelas instâncias de `Detectable` no âmbito, cada uma
++ importada pelo nome da família `detectables`, como as duas acima. O tipo de média é verificado
++ contra o registo como qualquer outro, e um padrão para o qual nenhum detetor foi importado é um
+
+@ 0 1 0 16c551d421c38073198b6cfad9cfb2a1
++ #### Quão certa é uma deteção
+
+@ 0 1 0 0515e07e681a58861c4aab263fd90fa3
++ `Detection of "image/png" under Likely to (Raster in Png)`: conteúdo detetado como `image/png`,
+
+@ 0 1 0 029ef92c7fc0a2f00e6da28008b3dde8
++ que o detetor examinou:
+
+@ 0 1 0 17388dbb41c61cfc154a124bcf22ef4c
++ detetor, e um método fá-la a uma `Detection` que recebe:
+
+@ 0 1 0 08198501367a7cac04eb6e3ed7e1c64b
++ O detetor de JSON é apenas `Plausible`, de modo que exigir mais dele é rejeitado enquanto o
+
+@ 0 2 0 000a4700c41f07510a91c0eecaa36ee2
++ Uma deteção é uma evidência, e não um segundo handle para o stream: o cursor fica com o código
++ que o casou, e `png.read(cursor)` lê-o como o tipo que a deteção nomeia.
+
+@ 0 2 0 024ba35c64d86df2026430c4d052c540
++ ou `Data` na memória, e ali um detetor pode olhar em qualquer lugar. Um detetor declara de que
++ acesso precisa, e um mesmo tipo de média pode ter os dois tipos de detetor, que estabelecem
+
+@ 0 1 0 0cf7e9f1e7e0395b0eb1bc40cd6d1f70
++ Um cursor só pode usar o primeiro detetor, de modo que a sua deteção `Media["application/zip"]` é
+
+@ 0 1 0 15e67d97ebfef74e0a4ce29112a79cbd
++ podem usar qualquer um dos dois, e o padrão toma o que estabelecer mais: ali a mesma deteção é
+
+@ 0 1 0 093198b5cbefaf3a03771433fc81991c
++ #### Escrever um detetor
+
+@ 0 1 0 10743254b57bf60003d2cc5c91542790
++ O tipo declara a certeza, e o detetor precisa de merecê-la: `Likely` só para a estrutura que a
+
+@ 0 1 0 01464c897b7f09f801c23cb3b1319305
++ — o que, num stream, significa manter tudo na memória até que o detetor retorne.
+
+@ 0 3 0 10fbc9296e06e9831f74c720cc10f850
++ `multipart/form-data` é o formato dos uploads de ficheiros. Ele é analisado num `Multipart` de
++ `Part`s tipadas. Cada parte tem a sua disposição, o seu nome, um nome de ficheiro opcional, os seus
++ cabeçalhos e um stream para o seu corpo. Ele é analisado de forma incremental, de modo que um
+
+@ 0 1 0 17a96aa2e670533e0ffef9b288c2d51a
++ O corpo de uma parte é emprestado da entrada, sem cópia. Ele precisa de ser lido, com
+
+@ 0 1 0 166eea1618fe63b61aee84b4c96b00e1
++ Depois disso, o que restava dele foi saltado, e ele é lido como vazio.
+
+@ 0 1 0 180da7a90a01edff0e671819eb92bf5c
++ - [Áudio](audio.md), [imagens](images.md), [interpolação](interpolation.md) e [OpenAPI](openapi.md) nomeiam os seus formatos pelo tipo de média.

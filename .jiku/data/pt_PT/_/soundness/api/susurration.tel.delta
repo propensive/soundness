@@ -1,0 +1,571 @@
+jiku 2 language
+
+@ 0 1 0 08b167561678ecb807de53a5131342d0
++     iniciado, e nada é acedido por JNI. Ele lê os dois ficheiros que todos os clientes leem —
+
+@ 0 1 0 19a98f9d839477e60bd07c30aeff1293
++     comandos pelo protocolo de ligação da RFC 4254 (`Session` e `Channel`). Cada mensagem é
+
+@ 0 3 0 03a0c4f1f9e26a0d1a9efb3573ab30cc
++     As peças são montadas por um `Ssh.Endpoint`: um host, uma porta, um utilizador e os signatários
++     que comprovam o utilizador. O seu `session` liga-se, verifica a chave de host do servidor contra a
++     política `Ssh.HostKeys` em âmbito, autentica e empresta uma `Session` que executa comandos:
+
+@ 0 2 0 148062dc5512e71d1dee72b5af09d1dc
++     envia uma mensagem e lê o que volta, que é a forma de cada troca que um comando ou um cliente
++     git faz. As cifras que ele oferece são as AEAD que todos os servidores atuais têm
+
+@ 0 2 0 192e12c4169ba49a0fd58000a3eab190
++     `Ssh.Algorithms` (`Ssh.Algorithms.default` está no âmbito implícito), uma política
++     `Ssh.HostKeys` (o given construído a partir de um `KnownHosts` em âmbito, ou
+
+@ 0 1 0 04f9513c4270bc1a017d9bbb02810221
++     bibliotecas exportam, então, a partir de `soundness`, são acedidas como `Ssh.Transport`,
+
+@ 0 2 0 19ca4ddb04abd0940a02f6b126f3c190
++     mudam. Dentro de um bloco `session`, o handle precisa de ter nome (`endpoint.session: ssh ?=> …`):
++     um `session.exec` simples resolve-se na extensão `session` de aperture.
+
+@ 0 2 0 0e0810967e2367ca1a84bbfc9799d9e2
++       e `.Endpoint`, um destino cujo `session` estabelece a ligação, autentica e executa comandos. `.Error` é o
++       único erro que cada camada lança, com um `Reason` para cada maneira como uma ligação pode
+
+@ 0 1 0 002b816d8580671a1bdb201855005de5
++   entry .Transport   `susurration.Transport`, a camada de transporte, acedida a partir do guarda-chuva como `Ssh.Transport`
+
+@ 0 1 0 13635de197d8b090047df025bea88561
++       `Ssh.Transport.Negotiated` são a classe e o seu objeto companheiro. A explicação completa está
+
+@ 0 1 0 13fc1cd5ec99134a07d0591631c3425d
++   entry .Channel   `susurration.Channel`, um canal de sessão, acedido a partir do guarda-chuva como `Ssh.Channel`
+
+@ 0 2 0 1500ab4a040ba0591c95006b4733dc3d
++   entry .Session   `susurration.Session`, uma ligação autenticada, acedida a partir do guarda-chuva como `Ssh.Session`
++       Um alias de tipo e um valor companheiro; `Ssh.Session.Result` é o que `exec` devolve. A
+
+@ 0 1 0 0712c466e6de8ce21885f505d7899062
++   entry .Signer   `susurration.Signer`, uma prova de identidade, acedida a partir do guarda-chuva como `Ssh.Signer`
+
+@ 0 1 0 1cb63feec45093d4186b6377a35df824
++   entry .Identity   `susurration.Identity`, como as chaves de uma cifra assinam para o SSH, acedida como `Ssh.Identity`
+
+@ 0 1 0 1fc64e0c315579f5160986b4a4b1ab64
++   entry .Agent   `susurration.Agent`, um cliente de `ssh-agent`, acedido a partir do guarda-chuva como `Ssh.Agent`
+
+@ 0 1 0 0e6031cfec8fcca113cbee4f38e436bc
++   entry .Invocable   `susurration.Invocable`, como um comando se torna uma linha de comando, acedida como `Ssh.Invocable`
+
+@ 0 2 0 094faf6229e1725a1d9951e78adb9f96
++         O primeiro byte do payload de cada pacote nomeia a sua mensagem. Estes são os números que os
++         protocolos de transporte, de autenticação e de ligação usam: `Disconnect` (1), `Ignore`
+
+@ 0 1 0 0d4afddfe30a431413d82a262e1d5c84
++   entry .Provider   o fornecedor `Crypto` de que o transporte precisa: X25519, ECDH, Ed25519, ECDSA, AES-GCM e ChaCha20
+
+@ 0 2 0 1359532b354d4cc60264a88db9e974b8
++       aleatoriedade, do HMAC e do RSA que todos os fornecedores têm. `providers.javaBaseProvider`
++       satisfá-lo, e ele é um parâmetro contextual de `Transport`, dos givens de `Identity` e da
+
+@ 0 1 0 1f61c56c246a8b4c0922e2b39395b72c
++   entry .Algorithms   os algoritmos que o cliente oferece, em ordem de preferência, pelos seus nomes registados
+
+@ 0 1 0 1ce4d35f92be2ca60e7c2df8c64dbd5a
++         Um `Transport` envia estas listas no seu `KEXINIT`, e o primeiro de cada uma que o servidor
+
+@ 0 1 0 1105736e9d27aea40d74c84c7dd04054
++         predefinidos no âmbito implícito, de modo que um cliente satisfeito com eles não precisa de mencionar
+
+@ 0 4 0 15f0b6758b81f21a0005ebf93f644cb2
++         `Ssh.Algorithms(cipher = List(t"none"))` é recusado por todos os servidores em vez de acordado.
++     entry .default   o given que oferece as listas predefinidas: Curve25519, Ed25519 e ChaCha20-Poly1305 primeiro
++         No âmbito implícito por meio do objeto companheiro, de modo que um `Transport` não precisa
++         de import para usar as predefinições; um `given Ssh.Algorithms` local tem precedência sobre ele.
+
+@ 0 1 0 1b03b97071d8760303f202592e44125b
++     entry #mac   os algoritmos de MAC, nomeados por exigência do protocolo; uma cifra AEAD carrega a sua própria integridade
+
+@ 0 2 0 05bb57b731c8e84d0991a4e154a6facb
++         `Ssh.Endpoint` recebem, ambos, a política como valor contextual, e não há predefinição: ela
++         precisa de ser escolhida.
+
+@ 0 1 0 0fbcd00d79fb10560e28bb2a304df55b
++         `.knownHosts` é um given sobre um `KnownHosts` em âmbito, de modo que `given KnownHosts = …`
+
+@ 0 1 0 0ca4b8ced4065d64135198b414cf8b2c
++         ficheiro não menciona, como o `ssh` faz com `StrictHostKeyChecking=accept-new`; e
+
+@ 0 2 0 198ffa636f1c16ce03573bf57707020c
++         registar. Uma política que aceita uma chave vista pela primeira vez deve registá-la, o que
++         `KnownHosts.line` escreve na forma própria do ficheiro.
+
+@ 0 2 0 1236aa825895e40f0c7a95ef77981147
++     entry .knownHosts   a política estrita: uma chave só é aceite se um `KnownHosts` em âmbito disser que ela é `Known`
++         Um given construído a partir de um `KnownHosts` e de um `Crypto` em âmbito, de modo que não
+
+@ 0 6 0 00f9194a00c6530c14f76f5a8b1f6be6
++         O que o `ssh` faz sob `StrictHostKeyChecking=accept-new`: um host que o ficheiro nunca viu é
++         considerado confiável, e um host cuja chave difere da registada no ficheiro não é. Precisa
++         de um `Crypto` para entradas com hash. Quem chama é responsável por registar a chave que
++         aceitou, já que a política não escreve o ficheiro.
++     entry .insecurelyAcceptAll   aceita todas as chaves, sem verificar nada
++         Para testes contra um servidor descartável. Uma ligação sob esta política é cifrada, mas não
+
+@ 0 1 0 0326812c371bf46d035ef1e2cdfb0231
++   entry .Credentials   de onde vêm as identidades quando um transporte recebe só uma URL: o utilizador e os signatários
+
+@ 0 1 0 179d3c9b477a8c830d512b15aedf083a
++         host, do utilizador que deve ser (se a URL não disser) e dos signatários a tentar ali;
+
+@ 0 2 0 0bf557eacaa253100f927e68654aead1
++         `Ssh.Credentials(signers*)` oferece os mesmos signatários a todos os hosts e não tem opinião
++         sobre o utilizador; `.agent` oferece todas as chaves que um `ssh-agent` guarda.
+
+@ 0 5 0 1ea4e0687c6ef1ed105d22e4063061ec
++     entry .apply   os mesmos signatários para todos os hosts, sem opinião sobre o utilizador
++         `Ssh.Credentials(Ssh.Signer(key1), Ssh.Signer(key2))`: `user` é `Unset` para todos os hosts, e
++         `signers` é a lista dada, quaisquer que sejam o host e o utilizador.
++     entry .agent   todas as chaves que o `ssh-agent` num caminho de socket guarda, listadas de novo a cada chamada
++         Precisa de um `Socket.Backend` e de `Diagnostics`. `signers` pede ao agente as suas
+
+@ 0 3 0 05c0304c28c0331c0f16818e719c82a6
++     entry #user   o utilizador que deve ser num host, ou `Unset` para usar o da URL ou o de quem chama
++     entry #signers   os signatários a tentar para um host e um utilizador, em ordem
++   entry .Endpoint   um destino: host, porta, utilizador e signatários, cujo `session` se liga, autentica e executa comandos
+
+@ 0 3 0 0c1a80c3c65db5341836f83c7f4e4532
++         `endpoint.session: ssh ?=> …` abre uma ligação TCP, faz a troca de chaves, verifica a chave
++         de host contra o `Ssh.HostKeys` em âmbito, autentica como `#user` com `#signers` (vence o
++         primeiro que o servidor aceitar), empresta uma `Session` ao bloco e desliga e fecha o
+
+@ 0 2 0 138f7a8dc3245a7b1919efb36081fc7b
++         `Tactic[Ssh.Error]` e de `Diagnostics`. Uma ligação que não pode ser feita lança `Ssh.Error`
++         com `Unreachable(reason)`; uma porta fora de 1–65535 lança `Malformed`. O handle precisa de ter
+
+@ 0 2 0 1b03357f1ca31d381dbaa3fd122def6b
++         `#resolved` aplica um `SshConfig`, de modo que um endpoint nomeado como o utilizador o nomeia na
++         linha de comando (`work`) se torna o host, a porta e o utilizador que a configuração diz.
+
+@ 0 1 0 0fd9022567c7cec91d5c5a33d7ba00ff
++         No âmbito implícito por meio do objeto companheiro; os valores contextuais de que precisa
+
+@ 0 1 0 026544caa76770ce06b2b6e5a336e019
++     entry #host   o host ao qual ligar, como nome ou endereço
+
+@ 0 1 0 014b4d275afca42b04af6747ce00b902
++     entry #user   o utilizador como o qual autenticar
+
+@ 0 1 0 0f1bedb1a709116113e0fd0f53fba0d8
++     entry #resolved   o endpoint como um `SshConfig` o resolve: o seu `HostName`, `Port` e `User`
+
+@ 0 1 0 06e461070ea1c7210314d8600d442e3f
++         `HostName` da configuração, a porta pelo seu `Port` e o utilizador pelo seu `User`, se houver um
+
+@ 0 1 0 09a62710747033c308851b5971e76bd5
++         `IdentityFile` é um caminho que quem chama precisa de carregar.
+
+@ 0 1 0 098e304e5356f0ea1cc0fda992a33bca
++         Uma classe nomeada em vez de um given anónimo, para que o seu membro de tipo `Result` —
+
+@ 0 3 0 19bfae50e7a8506006fad76728f4273e
++         a partir dos valores contextuais em âmbito e normalmente não é nomeada por um utilizador.
++     entry #session   estabelece a ligação, autentica e empresta uma `Session` ao bloco, fechando tudo depois
++   entry .Error   lançado por cada camada quando uma ligação falha, com um `Reason` que diz como
+
+@ 0 1 0 1b1ad687c851d5711d699a09d2d7ef89
++         autenticação e de ligação, de modo que uma `Tactic[Ssh.Error]` é a única tática de que
+
+@ 0 2 0 0585cba4dc38995f0134928ea5e63616
++     entry .communicable   renderiza cada `Reason` como a sua mensagem
++     entry .Reason   as maneiras como uma ligação falha, cada uma com o seu número e a sua mensagem
+
+@ 0 1 0 1c72c0b9a9ac7e1008e10bcbc068ed66
++         row  `Integrity`  8  _a packet failed its integrity check_  a sua verificação AEAD
+
+@ 0 2 0 0cb21b445b0169b91794ffbb42bf8609
++         row  `Unauthenticated(methods)`  10  _no identity was accepted; allowed: `methods`_  nenhum signatário foi aceite; os métodos são os que o servidor permitiria, `publickey` ou `publickey,password`
++         row  `Agent(detail)`  11  _the SSH agent `detail`_  o `ssh-agent` não pôde ser acedido, não listou as suas chaves ou recusou-se a assinar
+
+@ 0 2 0 0343e453d13c11b81cfbb8813f73ac3d
++         row  `RequestRefused(kind)`  13  _the server refused the `kind` request_  um pedido `exec`
++         row  `Unreachable(reason)`  14  _the server could not be reached: `reason`_  a ligação TCP não pôde ser feita; carrega o `Socket.Error.Reason`
+
+@ 0 1 0 1efc49cb36dc1b3b1178549146b6b8c9
++     entry #reason   por que a ligação falhou
+
+@ 0 1 0 087309d3b3a5f65a17393559bda50ce3
++ entry .Transport   a camada de transporte SSH sobre um `Duplex` ligado: troca de chaves, pacotes cifrados, autenticação
+
+@ 0 1 0 16f6a5d15842c88112bb820cee643049
++       `Transport(duplex, hostname, port)` envolve um `Duplex` coaxial já ligado a um servidor.
+
+@ 0 2 0 0e8cff54311d0ab80b1d0a41fcbd3f68
++       `Ssh.HostKeys` em âmbito antes de confiar em qualquer coisa; a partir daí, `#send` e
++       `#receive` movem o payload de um pacote de cada vez, cifrado sob a cifra AEAD acordada.
+
+@ 0 1 0 057b1247086d69461375ecc0bf8917c6
++       protocolo de ligação sobre isso.
+
+@ 0 1 0 10889adb0e0e3ba10d7a6018a35fd505
++       O construtor recebe um `Ssh.Provider`, `Ssh.Algorithms`, `Ssh.HostKeys` e um `Hash in Sha2[256]` como valores contextuais; cada operação recebe uma `Tactic[Ssh.Error]` e
+
+@ 0 1 0 043c09536773393a10a43dc836c9f0d5
++       consultada, então devem ser os nomes pelos quais o utilizador conhece o servidor (como em
+
+@ 0 2 0 0092d3c29f49f0db065a009a327aa8a7
++       Um transporte é conduzido por uma thread: uma mensagem é enviada e a sua resposta lida pelo
++       mesmo chamador, e o transporte é partilhado por uma `Session` e por cada `Channel` aberto
+
+@ 0 1 0 19de7e0324bbab7a021dfdbc942aff02
++       não pode ser reutilizada noutra ligação.
+
+@ 0 1 0 1d5b1ae3be3823381882122253c37015
++   entry #connect   a troca de identificação e a primeira troca de chaves, deixando a ligação cifrada
+
+@ 0 1 0 18610d0ebbb8842c1c4a8d61f9e2128b
++       é escolhido (caso contrário, `NoCommonAlgorithm(kind)`), uma chave efémera X25519 ou P-256 é
+
+@ 0 1 0 05fc96d9c3d1f0d91bce57d347fe70f2
++       (`HostKeyRejected(keyType)` se recusada), a sua assinatura sobre o hash de troca é verificada
+
+@ 0 1 0 03393124c6d1c3581c7c73034a0b269e
++       RFC 4253 §6: o payload recebe preenchimento de bytes aleatórios até ao bloco da cifra (pelo
+
+@ 0 1 0 0b34c03b48e8ed7e16b48e4c4284f527
++       Lê e abre um pacote (`Integrity` se a tag AEAD falhar), remove o preenchimento e devolve o
+
+@ 0 1 0 0ae0043a81d05f080ed21f570936151d
++       próximo pacote no seu lugar; `UNIMPLEMENTED`, que lança `Unexpected(3)`, já que significa
+
+@ 0 2 0 0620e6b7123e125e0acfc92cc68e0d19
++   entry #expect   recebe um pacote que precisa de ser do tipo de `Ssh.Message` dado, como um leitor posicionado após o seu primeiro byte
++       `transport.expect(Ssh.Message.ServiceAccept)` devolve um `Wire.Reader` posicionado após o
+
+@ 0 1 0 03b2e5511559c4890525477f064a9f69
++   entry #service   pede um serviço, como `ssh-userauth`, que o servidor precisa de aceitar
+
+@ 0 1 0 1d92e73d75a546111bce807ab13462ed
++   entry #authenticate   autenticação por chave pública como um utilizador, com cada signatário à vez até ao servidor aceitar um
+
+@ 0 2 0 17523005216ca15f1c9b56dcf0105319
++       servidor conta as tentativas recusadas. A assinatura cobre `#sessionId` e o pedido.
++       Banners são ignorados. Quando nenhum signatário é aceite, `Ssh.Error` é lançado com
+
+@ 0 2 0 083bdb0db5b0190602c687b8d2ebe360
++   entry #disconnect   encerra a ligação educadamente com `SSH_MSG_DISCONNECT` (por aplicação) e fecha o duplex
++       RFC 4253 §11.1. `Session#close` chama isto, e a sessão de um `Ssh.Endpoint` fá-lo quando o seu
+
+@ 0 1 0 164e963ebfe377400a2ff18d659367b3
++ entry .Session   uma ligação autenticada que executa comandos no servidor
+
+@ 0 3 0 022523e5f30239a0119d9af24d9fc632
++       `Session(transport)` é o protocolo de ligação da RFC 4254 sobre um `Transport` que já se
++       ligou e autenticou: `#exec` executa um comando como uma única troca — entrada escrita,
++       saída e erro padrão recolhidos, status de saída aguardado —, e `#channel` empresta um
+
+@ 0 2 0 19033c35f7d85ac216f0a110931ccace
++       Vários comandos podem ser executados numa sessão, um após o outro: cada um abre o seu próprio
++       canal. Cada operação recebe uma `Tactic[Ssh.Error]` e `Diagnostics`, e a sessão, como o
+
+@ 0 1 0 11ed8a9863e3b0d90debbc992857e0b1
++   entry #open   abre um canal de sessão, que quem chama precisa de fechar
+
+@ 0 4 0 13d83240fb935db1077d029421627326
++       lançando `Ssh.Error` com `ChannelRefused(detail)` se o servidor recusar. Um pedido global
++       que o servidor envie antes (o OpenSSH anuncia as suas chaves de host assim) é recusado e
++       ignorado. `#channel` é o mesmo, com o fechamento tratado.
++   entry #exec   executa um comando com a entrada padrão e o ambiente dados, e recolhe a sua saída e o seu status
+
+@ 0 1 0 1380e1bef6a6bf891e671ce9aba813ea
++       ambiente (que o servidor só aplica se o seu `AcceptEnv` permitir o nome, sem dizer nada em
+
+@ 0 1 0 0515d2bf68bc3e6b132988e795cdab33
++       escreve a entrada, fecha a entrada, lê os dois streams de saída até ao fim e fecha o canal. O
+
+@ 0 1 0 00ceabe8de2bc9920e23d5b39d425fbb
++       espaços ou caracteres de shell continue a ser um único argumento (veja `Invocable`).
+
+@ 0 1 0 1723ddef5abc5f09065815086c1b7920
++       Megabytes passam em cada sentido, ao longo dos ajustes de janela do controlo de fluxo; a saída
+
+@ 0 1 0 1764c064c13663471edf17cc3837a73c
++   entry #close   desliga o transporte
+
+@ 0 1 0 1cc267320efc43f60483490dad2f2a70
++       `Ssh.Endpoint` faz isso por conta própria quando o seu bloco termina.
+
+@ 0 1 0 16e70c18d2e0c9a60c20078e6b65e344
++ entry .Channel   um canal de sessão: um processo remoto, os seus streams padrão, o seu status de saída e o controlo de fluxo
+
+@ 0 3 0 0e74576382ef832a08c9150cf896f554
++       RFC 4254 §5–6. Um canal é um processo no servidor: a sua saída padrão chega como
++       `CHANNEL_DATA` e o seu erro padrão como `CHANNEL_EXTENDED_DATA`, o seu status de saída como
++       um pedido, e os dados fluem em cada sentido só até onde a janela do outro lado permite. Um
+
+@ 0 2 0 037fe4165d1956411a142613e3de464b
++       thread do transporte: escrever bombeia a ligação até ao servidor conceder janela, e ler a
++       bombeia até ao próximo evento, enfileirando qualquer outra coisa que chegue para a sua vez.
+
+@ 0 3 0 05044a604d090a6e1c7993efa92bdcf1
++       `#stdout` ou `#next`, depois `#close`. Cada operação recebe uma `Tactic[Ssh.Error]` e
++       `Diagnostics`. Um pedido global do servidor que chegue no meio do stream é recusado se
++       pedir resposta e ignorado caso contrário; uma mensagem para outro canal lança `Malformed`.
+
+@ 0 1 0 19be0f3b3b317a320429ffd4f9797386
++   entry .MaxPacket   o maior pacote que este cliente aceita num canal: 32768 bytes
+
+@ 0 1 0 0df1f626038f9fff1357e4cf8fe93879
++       `Reply(success)`, a resposta a um pedido feito com `reply = true`; `Eof`, o fim da
+
+@ 0 9 0 0cbbf37417f06e8606bf134ef8c558b8
++   entry #exitStatus   o status de saída do processo, depois de o servidor o informar
++       Definido quando chega o pedido `exit-status`, o que acontece após o fim da saída:
++       leia-o depois de `#stdout` ter sido esgotado ou de `#next` ter devolvido `Closed`.
++   entry #request   envia um pedido de canal de uma dada categoria e, com `reply`, espera a resposta do servidor
++       `channel.request(kind, reply)(writer => …)` escreve os campos específicos do tipo do
++       pedido por meio da lambda e envia-o; com `reply` verdadeiro, bombeia a ligação até ao
++       `CHANNEL_SUCCESS` ou o `CHANNEL_FAILURE` do servidor e devolve qual deles chegou e, caso
++       contrário, devolve `true` de imediato. `#exec` e `#env` são construídos sobre ele; uma
++       pedido que o servidor não entende devolve `false`.
+
+@ 0 3 0 189125d2d4bfe644014e784446ebff27
++   entry #env   define uma variável de ambiente para o processo, que o servidor só aplica se o seu `AcceptEnv` permitir
++       Um pedido `env` sem resposta, de modo que o servidor não diz nada em nenhum dos casos:
++       uma variável que o `AcceptEnv` do servidor não lista é descartada em silêncio. Precisa de vir
+
+@ 0 3 0 0df0371a15d16a820b449b6653144b1e
++   entry #exec   inicia um comando, que o servidor precisa de aceitar
++       Um pedido `exec` com resposta: um `Text` é executado como está escrito pelo shell do
++       utilizador, e um `Command` de guillotine é posto entre aspas argumento por argumento
+
+@ 0 2 0 1797c05313faff031ef288d9aa30098e
++       bombeando a ligação por `CHANNEL_WINDOW_ADJUST` sempre que a janela se esgota. Os eventos que
++       chegam nesse meio-tempo são enfileirados para `#next`. Escrever num canal fechado não faz
+
+@ 0 1 0 002304905a5006201ee0346f98154461
++       não faz nada. Um comando que lê a sua entrada até ao fim — `cat`, `sort`, `tr` — não termina
+
+@ 0 1 0 1ad7f78d7a5deaba0480e3e29c8f470c
++       Primeiro os eventos enfileirados, depois o que a ligação entregar, bombeando até que um
+
+@ 0 1 0 1cde429a86f9b2fc0d54cb2eb4f0352e
++       precisa de ver cada evento em ordem, inclusive `Reply` e `Signal`.
+
+@ 0 1 0 1e804f99ce124f4c0f081801c2b4e7f4
++       Uma `Chain[Data]` que bombeia a ligação à medida que é forçada: os chunks `Stdout` são
+
+@ 0 1 0 14780826631cc8f215babd46dde4a59d
++       medida que chega; forçá-la até ao fim deixa `#exitStatus` definido.
+
+@ 0 2 0 058aac11f52970941e98cfd84fdc67f3
++       que o status de saída fique registado e o transporte fique entre pacotes, pronto para o
++       próximo canal. `Session#channel` e `Session#exec` chamam-no num `finally`.
+
+@ 0 1 0 14d003641bfe913f0dea8b8f1d39c893
++ entry .Signer   uma prova de identidade: uma chave privada carregada, ou uma chave que um `ssh-agent` guarda, que assina o pedido de autenticação
+
+@ 0 2 0 18c3ca9edfd63fe710fddc3e1cd9d445
++       cifra como valor contextual, que está em âmbito uma vez que a chave tenha sido lida com um
++       fornecedor. O resultado captura a chave. Uma chave RSA assina como `rsa-sha2-256`; `ssh-rsa`
+
+@ 0 1 0 156a1de86bf95768159f88b7212bd995
++       Sobre o identificador de sessão e o pedido de autenticação, na prática. Um agente que se
+
+@ 0 1 0 0cd46754c6d6cb57113896e75526fbca
++ entry .Identity   como as chaves de uma cifra identificam um utilizador a um servidor SSH: o nome do algoritmo e a forma de transmissão da assinatura
+
+@ 0 2 0 056320d41eeb4327002174615890d2c4
++       5656 §3.1.2) sob o digest que a sua curva acompanha; e `.rsa` assina como `rsa-sha2-256` (RFC
++       8332). Cada instância convoca a sua cifra a partir do `Ssh.Provider` em âmbito, de modo que uma
+
+@ 0 1 0 05e70bda175758611860b4d32e7a2aae
++       givens estão no objeto companheiro, então `Signer(key)` encontra-os sem import.
+
+@ 0 1 0 1920dee60a767e4717607bfbf8e6f796
++       Precisa de um `Ssh.Provider` em âmbito.
+
+@ 0 1 0 0d6ec77b71fe45200ae67d95f86141f8
++       O `SEQUENCE { r, s }` DER do fornecedor é recodificado como dois `mpint`s, como a forma de
+
+@ 0 1 0 1031ed8e20c8c249095bf66a102731b2
++       de um `Ssh.Provider` em âmbito.
+
+@ 0 2 0 1a7b3276da56c1a50d35f9f17c00ede7
++       SHA-256 sobre PKCS#1 v1.5. Precisa de um `Ssh.Provider` em âmbito.
++   entry #algorithm   o nome do algoritmo de assinatura que o pedido de autenticação carrega
+
+@ 0 1 0 1c8126f2d7cf999e0e6936ffa31fe789
++       pedido e uma resposta por uma ligação nova. Ele precisa de um `Socket.Backend`
+
+@ 0 1 0 1393197ec4ee855518921e0bc4e8303f
++       Um agente que não pode ser alcançado, que não lista as suas chaves, que fecha a ligação ou que
+
+@ 0 2 0 13d78d4c7ead9aa61feff8c34af344ac
++       assinatura SHA-256; o seu `blob` é a chave tal como o agente a lista; e o seu `sign` envia um
++       pedido de assinatura, devolvendo o blob de assinatura completo do agente, ou um blob
+
+@ 0 1 0 0cae7741b5f9302c11403d7d74dc4ea8
++       A RFC 4254 §6.5 passa o comando de um pedido `exec` ao shell do utilizador. Um `Text` é
+
+@ 0 1 0 013aeeb89326e024117bf2226b973a7b
++       modo que um valor com um espaço ou um carácter de shell continua a ser um único
+
+@ 0 1 0 1b2ac71721964cf21e9e126b663119bd
++       `Command` refinado pelo nome do seu executável.
+
+@ 0 1 0 0857d113b95f91790960b159cb0f29e4
++ entry .KnownHosts   o ficheiro `known_hosts` do OpenSSH: a chave que cada host já apresentou, e o veredito sobre uma chave apresentada agora
+
+@ 0 1 0 151effc6d033287115e64bd1839a10d7
++       `KnownHosts(text)` analisa as linhas do ficheiro — `hosts type base64 [comment]`, em que
+
+@ 0 2 0 02255797e9cddae7042b0f47f9612208
++       `@cert-authority` — em `#entries`, saltando comentários e linhas que não são chaves, como o
++       OpenSSH as salta. `#verify` é toda a verificação de chaves de host: para um host, uma
+
+@ 0 1 0 13c5822978fbb06017de4a5def40ec10
++       (o aviso que todos os utilizadores de SSH já leram em maiúsculas), `Unknown` ou `Revoked`.
+
+@ 0 2 0 1a8fa970d2fa113d17bcffd073194df0
++       uma porta não padrão casa apenas com a sua entrada entre colchetes. Casar uma entrada com
++       hash precisa de um `Crypto` em âmbito (`providers.javaBaseProvider`) para o HMAC. A chave é
+
+@ 0 1 0 1eaf019cbc9902a41ca105c066c9f0e9
++       tipo de chave pode ser comparada sem ser descodificada. `Ssh.HostKeys.knownHosts` e
+
+@ 0 1 0 02940b5b6a9788d200132b72c90ebf00
++       que um `Transport` consulta; `.line` grava uma linha para uma chave recém-aceite.
+
+@ 0 1 0 16137039337919e014548706dbdd3d07
++   entry .Verdict   o que uma chave apresentada é para o ficheiro: `Known`, `Unknown`, `Changed` ou `Revoked`
+
+@ 0 1 0 1796027465b6762c19b870d41034bf47
++       chave, seja o que for que mais conste no ficheiro. Uma entrada `@cert-authority` responde
+
+@ 0 1 0 0926b4f9ec8c878b19d7cbc4a7373bc3
++         Uma porta 22 casa com o hostname sozinho; qualquer outra casa apenas com a sua forma
+
+@ 0 2 0 1fa378c7a6cecfb51540dde00873ce9b
++         colchetes sob o salt, o que precisa de um `Crypto` em âmbito.
++   entry .Entry   uma linha do ficheiro: o seu marcador, host, tipo de chave, blob da chave e comentário
+
+@ 0 1 0 1a6fed2a4fad6e820af6c912999cbbaa
++     entry #key   o blob da chave, descodificado de base64; ele começa com o seu próprio tipo, que precisa de ser o da linha
+
+@ 0 4 0 06f9f3d83006c0db0fb7fbbe3808f1dd
++   entry .apply   analisa o texto de um ficheiro inteiro, saltando comentários e linhas que não são chaves
++       Uma `Entry` por linha analisável, na ordem do ficheiro. Uma linha cujo base64 não
++       descodifica, ou cujo blob não começa com o tipo que a linha nomeia, não é uma chave e é
++       saltada, como o OpenSSH a salta.
+
+@ 0 1 0 1c30a2482a3adebe0fdea4240e30d389
++       ou hash não descodifica é `Unset`.
+
+@ 0 1 0 0bd9a9f842e4ff331e4c3249c97c27cf
++   entry .line   uma linha de `known_hosts` para um host e a sua chave, como `ssh-keyscan` a grava
+
+@ 0 1 0 0765238a0cf771801f041577db2c408a
++       colchetes com a sua porta nos outros casos, depois o tipo, depois o blob da chave em base64.
+
+@ 0 2 0 13226e5b5f285cb91b16b0fe1618c757
++   entry #entries   as entradas do ficheiro, na ordem do ficheiro
++   entry #lookup   as entradas que nomeiam um host e uma porta (22 por omissão), revogadas ou não, na ordem do ficheiro
+
+@ 0 1 0 199d0bcd98b61df7148b29ee6a56b460
++       `#verify` filtra-as.
+
+@ 0 1 0 1d532adc73ab030b15f3c497b44b5686
++ entry .SshConfig   a parte de `~/.ssh/config` de que um cliente precisa para alcançar um host como o próprio `ssh` do utilizador faria
+
+@ 0 1 0 07a6a64367a5910013f5b7d923c4aeb7
++       `SshConfig(text)` lê os blocos `Host` do ficheiro — padrões com `*`, `?` e `!`, tal como
+
+@ 0 4 0 13bab7f40e368ec515783e247eefdb3b
++       destino tal como o utilizador o nomeia, o host ao qual se ligar, o utilizador, a porta e os
++       ficheiros de identidade, com o primeiro valor obtido vencendo, como no OpenSSH (de modo que
++       os blocos específicos vêm antes de `Host *`), exceto que cada `IdentityFile` se acumula.
++       `%h` em `HostName` e `IdentityFile` expande-se para o host tal como dado; `~`
+
+@ 0 1 0 162d6d50e35aa5ba16069950b92ee848
++       conteúdo de um bloco `Match` é saltado inteiramente, e uma palavra-chave desconhecida dentro
+
+@ 0 1 0 004febdede1df4231ac49604b4893874
++   entry .Resolution   o que a configuração diz sobre um host: o seu hostname, utilizador, porta e ficheiros de identidade
+
+@ 0 1 0 09f0b9a0f424d1710a40dcb1e1093a61
++     entry #hostName   o host ao qual se ligar: o primeiro `HostName`, com `%h` expandido, ou o próprio host
+
+@ 0 2 0 06920c6793e58f640f72abd6aa37b629
++     entry #identityFiles   cada `IdentityFile`, em ordem, com `%h` expandido e `~` tal como escrito
++   entry .Block   um bloco `Host`: os padrões aos quais se aplica e as suas configurações, em minúsculas, em ordem
+
+@ 0 1 0 084a70dff3cea0271d5592b7d06eed62
++         se aplica em toda a parte, e vêm primeiro. Os nomes das palavras-chave são convertidos para
+
+@ 0 1 0 0669b588e80a54b41d2cb1c527bc3611
++     entry #settings   os pares `(keyword, value)` do bloco, com a palavra-chave em minúsculas, na ordem do ficheiro
+
+@ 0 2 0 0937f0e3ec0dc82c064957a1bc743ce8
++   entry .apply   analisa o texto de um ficheiro de configuração nos seus blocos
++       Linhas em branco e comentários `#` são saltados; `Keyword value`, `Keyword=value` e
+
+@ 0 3 0 1cf207dc6ffad6501e2ed75256fca747
++       qual nada casa, de modo que o seu conteúdo é ignorado.
++   entry #blocks   os blocos `Host`, na ordem do ficheiro, começando pelo bloco `*` implícito para as configurações antes de qualquer `Host`
++   entry #values   cada valor de uma palavra-chave para um host, na ordem em que é obtido
+
+@ 0 2 0 1a2c008d8e81416e0c6f8c8579757d45
++       maiúsculas e minúsculas, em cada bloco cujos padrões casam com o host, na ordem do
++       ficheiro. O primeiro é o que `#resolve` toma para `HostName`, `User` e `Port`; todos eles,
+
+@ 0 1 0 1a2dced78fb6ccc418adb98b4928ca45
++   entry #resolve   o hostname, o utilizador, a porta e os ficheiros de identidade de um host
+
+@ 0 1 0 1f3b49d61245dee9099b6a66f0514737
++       `User` ou `Unset`; o primeiro `Port` que seja analisado como número, ou 22; e cada
+
+@ 0 1 0 03ec843d6ca2f7db1d380c115a8b25a4
++ entry .Wire   a codificação de transmissão do SSH da RFC 4251 §5: um `Reader` e um `Writer` sobre os seus tipos de campo
+
+@ 0 1 0 1ada9db2c351242d1feb22f577d8929d
++       Cada mensagem dos protocolos de transporte, autenticação e ligação é uma sequência de
+
+@ 0 1 0 1cc7bfd63c870a3a1eaf9b37ed7cbae5
++       único dono: os métodos de um leitor são métodos `update`, e cada leitura recebe uma
+
+@ 0 1 0 040fe9fedd7be6f81470f4ae7a94e66d
++       aceites), de modo que um comprimento além deste é uma mensagem corrompida ou hostil,
+
+@ 0 1 0 0078edb5b75aaec201f01115a1f51603
++   entry .Error   lançado por um `Wire.Reader` quando uma mensagem é mais curta, mais longa ou mais estranha do que os seus campos afirmam
+
+@ 0 1 0 0049a56a43961eb103b5c710bb22672b
++         Lançado por meio da `Tactic[Wire.Error]` que cada leitura recebe, de modo que o próprio
+
+@ 2 1 0 04cf0d092cec7f6c0c786b194291fa33
++     entry .communicable   renderiza cada `Reason` como a sua mensagem
+
+@ 0 2 0 10479acc7f86724701cda0d4d9d84d08
++     entry #reason   por que a mensagem não pôde ser descodificada
++   entry .Reader   um cursor sobre uma mensagem, que lê um campo de cada vez com os seus limites verificados
+
+@ 0 1 0 1fab30764d68c6051e1424bdd75a812f
++         `Reader` é `caps.Mutable`: as suas leituras são métodos `update`, e ele deve ser consumido
+
+@ 0 2 0 0a890e7f23ba31940eeb61f2e88f7f2c
++     entry #text   uma `string` descodificada como UTF-8
++         Nomes de serviços, nomes de utilizadores, nomes de algoritmos e linhas de comando são todos
+
+@ 0 1 0 1bf1868e373bf309068d76220902679b
++   entry .Writer   um escritor de mensagens acumulativo, cujo `data` é a mensagem até ao momento
+
+@ 0 1 0 019f9c78b2ca377305791c555576a388
++     entry #length   os bytes escritos até ao momento
+
+@ 0 1 0 1f149809aa4e221316381c2a2e0e265e
++         uma mensagem noutra (o pedido de autenticação assinado).
+
+@ 0 1 0 019b35a8555047ff161acb1af3944689
++         zero à esquerda (`0x80` é codificado como `00 80`), e um número negativo, o seu complemento
+
+@ 0 1 0 1c2efa1f1c85e886007c58777fd4c7fc
++     entry #data   tudo o que foi escrito até ao momento, como um `Data` novo

@@ -1,0 +1,179 @@
+jiku 2 language
+
+@ 0 35 0 144fafb19a93e34015597c269e7e91fb
++   entry .bytes   un `Data` se transmite como sí mismo, en una sola ventana
++       `Data is Streamable by Data over Credit`: `Stream(data)`, un flujo estable por regiones
++       cuya única ventana es el propio array, compartido por referencia y nunca copiado.
++   entry .sizedBytes   un `Data & Sized[length]` se transmite como sus bytes
++       Un bloque con tamaño es un refinamiento de `Data` que la instancia `.bytes`, de `Self`
++       exacto, no reconoce, así que tiene una instancia propia con el mismo comportamiento.
++   entry .transported   los bytes etiquetados con un formato, `Data over transport`, se transmiten como bytes simples
++       Lo que escribe `value.in[Data over Protobuf]` se vuelve a leer por la canalización de
++       bytes habitual: la etiqueta es un fantasma y el flujo es `Stream(data)`.
++   entry .text   un `Text` (o cualquier subtipo) se transmite como sí mismo, en una sola ventana
++       `textual is Streamable by Text over Credit` para todo `textual <: Text`, así que un texto
++       refinado o con marca no necesita instancia propia.
++   entry .textData   un `Text` se transmite como bytes, codificado mediante la `Codepage` del ámbito
++       Necesita una `Codepage` y un `Buffering`. El texto se codifica de forma incremental a
++       través del conducto codificador, así que `text.source[Data]` y `text.read[Data]` nunca
++       contienen la codificación entera a la vez. Con una `Codepage` en el ámbito, `load`
++       prefiere esta vía de bytes para una fuente `Text`, igual que `read`.
++   entry .chainData   una `Chain[Data]` perezosa de fragmentos es una fuente de bytes
++       Cada fragmento se convierte en una ventana. La producción de la cadena escapa al control
++       de demanda del flujo (una `Chain` la produce quien la construyó), así que el crédito
++       solo limita cuánto de cada fragmento queda expuesto a la vez.
++   entry .chainText   una `Chain[Text]` perezosa de fragmentos es una fuente de texto
++   entry .httpBody   un `HttpStreams.Body` (el protocolo de intercambio de cuerpos HTTP) es una fuente de bytes
++       Necesita un `Buffering`. Cada recarga pide al cuerpo un fragmento del tamaño de un
++       bloque, así que el cuerpo de una petición o de una respuesta se lee con `read`
++       directamente, sin materializarlo antes.
++   entry .spring   un `Spring[Data]` de zephyrine es una fuente de bytes, que acuña un extremo nuevo en cada extracción
++       Necesita una `Tactic[Truncation.Error]`, que la instancia captura: el `apply()` de un
++       spring la lanza cuando se corta la fuente, así que el cuerpo de una petición o una parte
++       multipart pueden leerse con `read` o entregarse tal cual a un analizador.
++   entry .inputStream   cualquier `java.io.InputStream` es una fuente de bytes
++       Necesita una `Tactic[Truncation.Error]` y un `Buffering`. Las lecturas pasan por un
++       canal sobre el flujo, directamente al almacenamiento propio del flujo, como mucho un
++       bloque concedido (`buffering.capacity(Substrate.Bytes)`) cada vez. El fin de la entrada
++       cierra el `InputStream`; una `IOException` a mitad de lectura lo cierra y aborta con un
++       `Truncation.Error` que lleva los bytes entregados hasta ese momento.
+
+@ 0 7 0 1e82c6bb196ea45c1b710b988dd56c47
++       `source is Readable to result` es lo que necesita `value.read[result]`. Casi nunca se
++       escribe a mano: el objeto compañero de `Readable` la compone a partir de una instancia de
++       `Streamable` para la fuente y una instancia de `Aggregable` para el resultado, y hace de
++       puente entre bytes y texto mediante el `Charset` o la `Codepage` del ámbito cuando los
++       dos no coinciden. Las cuatro canalizaciones son givens corrientes con prioridades:
++       `dataToData`, en el propio `Readable`, es la más alta, y le siguen `textToText` en
++       `Readable1`, `dataToText` en `Readable2` y `textToData` en `Readable3`. Por fuente y
++       resultado:
+
+@ 0 7 0 1c25a60a0e1881f3021a922d9960e724
++       El trait tiene dos métodos. `#aggregate` adopta la forma heredada, una `Chain` perezosa
++       de fragmentos; `#accept` recibe un extremo de extracción y, por defecto, materializa un
++       fragmento por recarga y delega en `aggregate`. Las instancias de `Data` y `Text`
++       redefinen `accept` para copiar cada ventana directamente en un constructor, sin
++       fragmentos intermedios, y un formato cuyo `accept` procese en flujo debería hacer lo
++       mismo. `#map` deriva una instancia para un tipo al que se llega desde uno agregado, y
++       reenvía `accept` además de `aggregate` para que un `accept` en flujo no se pierda con la
++       transformación.
+
+@ 0 17 0 1c6befeb585ba02f08665acf6eb0782d
++   entry #aggregate   construye el resultado a partir de una `Chain` perezosa de fragmentos
++   entry #accept   construye el resultado vaciando un extremo de extracción
++       La implementación por defecto recarga con crédito ilimitado, materializa cada ventana
++       como un fragmento y entrega la cadena perezosa de todos ellos a `#aggregate`. Redefínelo
++       para leer las ventanas directamente.
++   entry #map   una instancia para `self2`, transformando el `Self` agregado
++       La instancia transformada reenvía tanto `accept` como `aggregate`, y captura la
++       instancia original y la lambda.
++   entry .bytesData   un flujo de `Data` se agrega en un único `Data`
++       Copia cada ventana en un constructor de bytes creciente, una copia por región, y
++       construye el resultado una sola vez. La forma `aggregate` suma las longitudes de los
++       fragmentos y coloca cada fragmento.
++   entry .bytesText   un flujo de `Data` se agrega en `Text`, decodificado mediante el `Charset` del ámbito
++       `.bytesData` transformado mediante `Charset#decoded`: los bytes se reúnen enteros y se
++       decodifican en un solo paso.
++   entry .textText   un flujo de `Text` se agrega en un único `Text`
++   entry .stream   una `Chain[element2]` es agregable por `element` siempre que `element2` lo sea
++       Cada fragmento se agrega por separado, así que `read[Chain[Text]]` produce un elemento
++       por cada fragmento de la fuente en lugar de un único valor unido.
+
+@ 0 6 0 096594943c21462c081244b1a799deb5
++ entry .inputStream   un flujo de bytes como `java.io.InputStream`, para entregarlo a las API del JDK
++     Dos formas. Sobre un `(Stream[Data] over Credit)^` (que necesita un `Buffering`), el
++     resultado extrae a través de la ventana un bloque de crédito cada vez y nunca materializa
++     un fragmento; `close` cierra el extremo, igual que llegar a su final. Sobre una
++     `Chain[Data]`, el resultado recorre los fragmentos de la cadena; su `close` no hace nada.
++     Ambas son el puente hacia una biblioteca Java que exige un `InputStream`.
+
+@ 0 5 0 10d50fe056f393c20e3e12f5f8153d7a
++ entry .httpBody   un flujo de bytes como `HttpStreams.Body`, el protocolo de intercambio de cuerpos HTTP
++     Una extensión sobre un `(Stream[Data] over Credit)^` (que se consume): cada `next(limit)`
++     del cuerpo recarga el flujo con `limit` de crédito y materializa la región entregada, y
++     devuelve `null` en cuanto termina el flujo. Es la inversa de la extensión `stream` sobre
++     un cuerpo. No se exporta al paraguas: se accede a ella como `turbulence.httpBody`.
+
+@ 0 3 0 04981f61728219f912a7422119d87395
++       `more` es la `Chain` contextual con el rótulo `"more"` que `flow` liga junto a `next`: la
++       cola que aún queda por consumir. Es un accesor inline que resuelve el valor rotulado, así
++       que dentro de `stream.flow(end)(... more ...)` se lee como un nombre simple.
+
+@ 0 5 0 1b0215bccbc374ef1b40416f7263c704
++       `chain.flow(termination)(proceed)` evalúa `proceed` con `next` (la cabeza) y `more` (la
++       cola) ligados como valores contextuales si la cadena no está vacía, y `termination` en
++       otro caso. Es el patrón `case next #:: more => … case _ => …` como combinador, con el
++       que están escritos `condense`, `drop` y `take`. Con la comprobación de capturas, las
++       ligaduras rotuladas pueden necesitar `next.asInstanceOf[element]` en algunas posiciones.
+
+@ 0 6 0 0563a2837a9c8d4e0c2120f5c6c81d4a
++       `Out.print` y `Out.println` representan cualquier valor `Printable` —`Text`, un
++       `Teletype` con estilo, cualquier cosa con una instancia de `Printable`— según el
++       `Termcap` del `Stdio`, de modo que el color y el estilo solo se emiten donde el terminal
++       puede mostrarlos, y lo escriben en el `out` del `Stdio`. El argumento es un
++       `Termcap ?=> textual`, así que se puede pasar directamente una expresión que necesite el
++       termcap para representarse. `println` recibe cualquier número de líneas y las escribe
++       bajo un bloqueo, de modo que las líneas de escritores concurrentes no se entremezclan.
+
+@ 0 19 0 060722ace84d8281081a1058f449684c
++   entry .muteStdio   un `Stdio` que descarta toda la salida y está al final de la entrada, con el `Termcap` básico
++       Para una prueba, o un programa que no debe imprimir: `out` y `err` son
++       `Stdio.MutePrintStream` e `in` es `Stdio.MuteInputStream`. No necesita ningún `Termcap`.
++   entry .javaLangSystemStdio   `System.out`, `System.err` y `System.in` de la JVM, con el `Termcap` del ámbito
++       La salida escrita a través de él está sujeta a `Stdio.divert` y `Stdio.capture`, ya que
++       estos redirigen los flujos de la JVM.
++   entry .fileDescriptorStdio   los propios descriptores de fichero 0, 1 y 2 del proceso, con el `Termcap` del ámbito
++       `PrintStream` nuevos y un `FileInputStream` sobre `FileDescriptor.out`, `err` e `in`:
++       los flujos tal como el sistema operativo se los entregó al proceso, saltándose cualquier
++       cosa que una JVM o un anfitrión haya instalado en `System.out`. Nada de lo que se
++       escriba a través de él llega a un `Stdio.divert`.
++   entry .wasiStdio   un `Stdio` sobre los recursos de flujo de la CLI de WASI, para un componente Wasm
++       En `turbulence.wasi`, con el `Termcap` del ámbito. Cada escritura obtiene el descriptor
++       del flujo `stdout` o `stderr`, llama a su `blocking-write-and-flush` y desecha el
++       descriptor; una lectura obtiene `stdin` y llama a `blocking-read`, bloqueándose hasta
++       que haya un byte disponible, y un flujo cerrado se lee como final de la entrada. `print`
++       y `printErr` envían directamente los bytes UTF-8 del texto en lugar de pasar por los
++       `PrintStream`. El given es `inline`, así que las importaciones de WASI se materializan
++       en el punto que lo convoca, que también debe ver `wasiApis.wasiCliApi`; convócalo una
++       sola vez, en el punto de entrada del componente.
+
+@ 0 9 0 07307d8470d070ef0ac25462a699a808
++       `Confluence(sources*)` es un fan-in. Una arquitectura de extracción no tiene ningún
++       `select` sobre recargas bloqueadas, así que la fusión es el coste honesto de la
++       multiplexación: una tarea de bombeo por entrada, cada una extrayendo créditos del tamaño
++       de una transferencia hacia una cola compartida y acotada —una cola llena aparca las
++       bombas, de modo que un consumo lento ejerce contrapresión sobre todas las entradas por
++       igual— y un extremo lector que se aparca mientras la cola está vacía. El flujo fusionado
++       termina cuando han terminado todas las entradas; el fallo de una entrada se vuelve a
++       lanzar en la siguiente recarga del lector. En `turbulence.async`: necesita el
++       `Addressable` del medio, un `Buffering`, y un `Monitor` y una `Probate` de parasite, así
++       que se ejecuta dentro de `supervise`. Las bombas son hijas del ámbito que las contiene,
++       y cancelarlo libera las bombas aparcadas en una fusión que nadie lee.
+
+@ 0 10 0 1946cd2179ee088305e4d8dc3e7177e9
++       `Divergence(source, count)` es un fan-out: una tarea de bombeo extrae de la fuente y
++       entrega cada fragmento a cada uno de los `count` extremos suscriptores mediante un anillo
++       acotado por suscriptor. Los fragmentos se materializan una sola vez y se comparten en
++       solo lectura entre los suscriptores; un anillo lleno aparca la bomba, así que el
++       suscriptor más lento regula la fuente, que es la contrapresión adecuada para la
++       replicación. Un suscriptor que cierra su flujo cierra su anillo, liberando la bomba y
++       descartando las entregas posteriores, de modo que un suscriptor lento abandonado no
++       puede atascar al resto. El fallo de la fuente se vuelve a lanzar en la siguiente recarga
++       de cada suscriptor. En `turbulence.async`: necesita el `Addressable` del medio, un
++       `Buffering`, y un `Monitor` y una `Probate` de parasite, así que se ejecuta dentro de
++       `supervise`; la fuente se consume.
+
+@ 0 6 0 1a0ccf9ab3e6afed14eab4b33ef0e9ad
++       Una extensión en `turbulence.async` sobre un `(Stream[medium] over transport)^`
++       consumido: `stream.convey(intake)` es `stream.pump(intake)` ejecutado en una tarea de
++       parasite, que devuelve la `Task[Unit]`, para transferencias de disparar y olvidar y para
++       canalizaciones con una frontera asíncrona, donde este es el único hilo que bombea. Ambos
++       extremos se trasladan a la tarea; quien llama no conserva ninguno. Necesita un `Monitor`
++       y una `Probate`, así que se ejecuta dentro de `supervise`, y cancelar el ámbito libera
++       una bomba bloqueada en una conducción vacía.
+
+@ 0 4 0 052837c67e811ce6174b76ebf518bdbd
++       En `turbulence.wasi`. El tipo contra el que se comprueba la navegación de
++       `stdios.wasiStdio`, y que consulta el materializador `call` para las importaciones
++       `get-stdout`, `get-stderr` y `get-stdin` y los métodos de los recursos de flujo. Su
++       valor es `wasiApis.wasiCliApi`.

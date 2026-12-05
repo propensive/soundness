@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 1e1ddeccd22f9ab316efee06e8d51e1f
++ é decidido onde o descodificador é chamado, e cada decisão dá ao resultado um tipo diferente.
+
+@ 0 2 0 18b4cf5b6a2a0ea8119b269e107da540
++ [Escolher uma estratégia](../../soundness/modules/errors.md#choosing-a-strategy) compara essas
++ opções, e [recolher todos os erros](../../soundness/modules/json.md#collecting-every-error) mostra

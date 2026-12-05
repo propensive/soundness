@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 3 0 109945ecf3808ad803e3b7da3f57a5d8
++ Um diretório aberto como `Scratch` é criado para um bloco e apagado quando o bloco termina. O seu
++ handle é a única forma de alcançar o que há dentro dele, e o handle não pode ser devolvido, então
++ nenhuma parte do programa fica com um diretório que já não existe.
+
+@ 0 2 0 0e4a3e237b306c650fa79df1e7122f01
++ [Criação como âmbito](../../soundness/modules/filesystem.md#creating-as-a-scope) descreve os
++ ficheiros e diretórios temporários.

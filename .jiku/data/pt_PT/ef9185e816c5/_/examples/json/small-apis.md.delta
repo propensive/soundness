@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 171639d753eab8251dca3807aae21a48
++ # Um só método descodifica todos os tipos
+
+@ 0 1 0 10668fb55b3a3a2a178cf37674b710fb
++ [Ler valores](../../soundness/modules/json.md#reading-values) traz o resto, e [APIs

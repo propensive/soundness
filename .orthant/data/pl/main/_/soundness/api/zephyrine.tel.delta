@@ -1,6 +1,0 @@
-orthant 2 language
-
-@ 0 3 0 1a8021e5b5ee267a089d6ff7450b62d9
-+   entry #rebuild   jak `hold`, pożyczając ponadto dwa puste przytrzymania na to, co blok przechowuje, gdy tworzy bajty wartości od nowa
-+       Obok pliku oba są plikami, które są usuwane, gdy blok się kończy; dla wszystkiego
-+       innego znajdują się na stercie.

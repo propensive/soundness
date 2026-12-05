@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 0770a3f86e32eca607f1a15c338f755f
++ **Przykład.** `↯/s.105.5.1 could not build the certificate because no signature algorithm is assigned to SHA1`
+
+@ 0 1 0 01679d1e52df69e40f72920a7ffc4397
++ **Przykład.** `↯/s.105.5.2 could not build the certificate because the public key was not a SubjectPublicKeyInfo`
+
+@ 0 1 0 11a4aa68644b4e3e06dc36180b3a4f61
++ **Przykład.** `↯/s.105.5.3 could not build the certificate because the serial number was negative or zero`
+
+@ 0 1 0 1a5c9db01ba9db0317c07e447198c096
++ **Przykład.** `↯/s.105.5.4 could not build the certificate because the validity period ended before it began`

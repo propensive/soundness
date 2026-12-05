@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 37 0 04e9a53b2135f254002f4eff76432d69
++     - **名称。** `bind` 是单子绑定；`flatMap` 是同一个操作，之所以存在只是因为 `for` 推导式会脱糖为它。`each`（在 rudiments 中）是循环，`foreach` 出于同样的脱糖原因而存在。`fold` 即标准库的 `foldLeft`，`trace` 即其 `scanLeft`，`sweep` 即其 `collect`，`group` 即其 `groupBy`，`batched` 即其 `grouped`，`excerpt` 即其 `slice`，`deduplicate` 即其 `distinctBy`，`has` 即其 `contains`，`flat` 即其 `flatten`，`keep`/`skip`（rudiments）即其 `take`/`drop`，`order` 即其 `sortBy`，`except` 即其 `diff`。没有 `filterNot`：写作 `filter(!predicate(_))`。
++     - **按值和按谓词重载。** 若一个方法既可以接受用于比较的值，也可以接受要应用的谓词，则只要元素类型允许，两者都以同一个名称提供。`count` 和 `where` 是例外：元素类型是路径依赖的，值重载会与每个 lambda 产生歧义，因此统计某个元素的惯用写法是 `count(_ == value)`。
++     - **代价要确认，而不是隐藏。** 代价比其名称所暗示的更高的操作——`List` 上的 `size` 和 `last`、`Chain` 上的 `size`、`List` 上按位置的 `at`——以 denominative 的 `dysasymptotics` 包中一个具名 given 为门控（`import dysasymptotics.linearSize`、`linearAccess`、`unboundedSize`），在接受该代价的文件或代码块中*按名称*导入。`nil`（是否为空）在任何地方都是 O(1)，从不设门控。不要用 `.stdlib` 绕过门控：在代价合适的地方打开它。
++     - **转换**写作 `xs.to[List]`、`xs.to[Set]`、`pairs.to[Map]`、`chars.to[Text]`、`xs.to[Array]`（rudiments 的 `to`，基于 `Convertible`）：即*方括号*形式，以类型来命名形状。标准库带圆括号的 `xs.to(List)` 只在标准库接收者上保留，因为它们自身有一个成员 `to`。（早先的 `transmute[T]` 就是这个操作的临时名称；现在它是 `to[T]`。）
++     - **排序要指明其算法。** `sort` 和 `order`（rudiments）需要作用域中有一个 `SortAlgorithm` given，通过按名称导入 `sortingAlgorithms` 中的某一个来选择——没有默认值，导入两个则产生歧义——还需要元素或键的 `Comparable`。
++     - **标准库是一道边界。** 对任何不透明集合调用 `xs.stdlib` 会暴露底层结构而无需复制，而 `List.from(…)`、`Set.from(…)` 等则用于返回。每一次这样的跨越都可以用 grep 找到，这让程序的其余部分得以留在全函数词汇之内。`java.lang.Iterable`、`java.util.Iterator`、`java.util.Map` 和 `java.util.Enumeration` 也有 `Traversable` 实例，因此 `javaList.to[List]` 根本不需要转换。
++     - **数组不是集合。** 冻结的 `Array[e]^{}` 是 `Traversable`、`Reshapable` 和 `Convertible`，因此可以被读取、映射和转换，但它通过复制来编辑（`define`、`omit`、`Array.concat`、`Array.thaw`/`Array.freeze`，位于 proscenium 和 denominative 中），而不是通过类似 `List` 的接口；可变的 `Array[e]^` 用 `sort()` 就地排序。
+
+@ 0 7 0 0fe2573c827e03f907ef8e264e04c2b1
++       写法：`xs.to[List]`（方括号）是标准形式。
++       带圆括号的 `xs.to(List)` 只在标准库接收者自身的成员 `to` 胜出的地方保留；在 `Set`、`Array` 或 `Data` 接收者上，圆括号形式甚至可能产生歧义，而方括号形式就是解决办法。
++       `Iterator` 不是 `Traversable`，因此也不是 `Convertible`：它用自己的成员 `iterator.to[List]` 排空。
++       扩展方法 `to` 是 `transparent inline` 的，因此在没有任何东西固定期望类型的地方（断言中的 `xs.to[List] == List(1, 2)`），比较可能需要先将接收者绑定到一个带类型的 `val`。
+
+@ 0 7 0 1be4d0ce44b605bd0480cb905dfb4170
++       算法不过是依据 `java.util.Comparator` 对元素数组排序的一种方式，而这个特质也仅此而已。
++       每个进行排序的操作——rudiments 在集合上的 `sort` 和 `order`，以及可变数组上的 `sort()`——都是这一点再加上把元素放进数组和取出数组的安排，因此算法不以它所服务的集合为参数。
++       （它曾经是；但每个实现无论如何都会把接收者排空到数组中，而唯一不这样做的那个实现要慢五到七倍。）
+
+@ 0 7 0 023085c4194f64cd14ed48b033af9685
++       实现写作 `new Iterator[e]:`，带两个成员，其余的都继承而来：`update def advance(): Boolean` 移到下一个元素并把它物化到一个 `var` 中，`def current: e` 是一次普通的、未装箱的读取。
++       两者都仅限于本包和实现者访问，因此调用方不可能在没有推进的情况下读取 `current`。
++       类不能把新鲜的迭代器保存在 `val` 中（"hides enclosing instance"）：应在工厂中铸造它并捕获局部变量，在共享状态上每次访问时重新创建它，或者把它作为构造器参数接收。
+
+@ 0 10 0 1ac7d40417a77c4100b6a18f934f0a97
++   entry .Exhausted   表示“没有更多元素”的哨兵值，既是类型也是值
++       一个纯的 `case object`，同时也是其单例的类型，因此一个含有它的分支和元素类型分支的匹配会被判定为穷尽的，不需要 `@unchecked`。
++       只要 `element` 是纯的，联合类型 `element | Iterator.Exhausted` 就是纯的；它不是 `null`，所以 `.nn` 不会去掉它。
++       在 `#next` 循环或 `#pull` 匹配中首先匹配它——`case Iterator.Exhausted =>`；`CanEqual` 实例使它能用 `==` 与任何值比较。
++   entry .exhaustedEquality   `CanEqual[value, Exhausted]`，使 `next() == Iterator.Exhausted` 通过类型检查
++   entry .equalityExhausted   `CanEqual[Exhausted, value]`，方向相反的同一比较
++   entry .Cursor   位于一个存在的元素之上的线性令牌，拥有它所来自的迭代器

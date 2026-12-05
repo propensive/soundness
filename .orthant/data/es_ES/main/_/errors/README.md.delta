@@ -1,6 +1,0 @@
-orthant 2 language
-
-@ 0 4 0 0d123cb9f915c4430819da5b5b7442b0
-+ El prefijo representado aparece en la salida de compilación como `↯/s.m.n.v`, en color si el
-+ ajuste `-color` del compilador está activado. En el código fuente, los números son los primeros
-+ argumentos de `fulminate.Error` y de `halt`: `Error(118, 1, reason.number)`.

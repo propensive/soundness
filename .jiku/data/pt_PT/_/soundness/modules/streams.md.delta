@@ -1,0 +1,197 @@
+jiku 2 language
+
+@ 0 2 0 1a11f7cc7101b3fd1709f2b28872182a
++ Alguns dados chegam ou partem ao longo do tempo: um ficheiro grande demais para caber na memória,
++ uma ligação de rede, a saída de um processo. Eles são tratados como um stream. Um único conjunto
+
+@ 0 1 0 00bf40b90731cc0e06ab17408a06327a
++ Um verbo para cada operação, abrangendo cada tipo que a suporta, é a disciplina das
+
+@ 0 2 0 14a0afc606991a111614360b6f8148fc
++ lidos e escritos por efeito colateral, uma chamada imperativa de cada vez, e quem lê é responsável
++ por bufferizar, descodificar e fechar. Nada no tipo de um método diz se ele faz streaming, que
+
+@ 0 1 0 0dc803cdc5fb66ca050d98e64424010b
++ Aqui segue-se um terceiro caminho. Um `Stream` é um *endpoint pull*. Um consumidor chama `refill`
+
+@ 0 1 0 1e3a09de1e6aa47c1b7681be8889d08e
++ lê e depois salta. Nada é copiado, e nada é retido.
+
+@ 0 1 0 12ac5e658a5eedbc09a905ec2b537d19
++ - **Os estágios compõem-se sem filas.** Eles são executados como chamadas aninhadas na thread do
+
+@ 0 1 0 0d8761e7d1499392060fe9141c8310b1
++ ser lido duas vezes, nem partilhado. Isso é verificado, e não apenas documentado. Um stream é
+
+@ 0 3 0 036dff003e96caed0189793f2073bf99
++ alias de um stream, ou deixar que um escape do âmbito que é dono da sua origem, é um erro de
++ compilação. Onde a reprodução é realmente desejada, `memoize` esgota o stream uma vez num valor
++ [imutável], que pode então ser partilhado livremente. Essa é a substituta explícita e limitada
+
+@ 0 3 0 0530a6b74430c1ba159325b24229e77a
++ Tudo vem do pacote `soundness`. Uma codificação e uma descodificação de caracteres estão no
++ âmbito, para a fronteira entre texto e bytes, e os dois últimos imports permitem que os exemplos
++ imprimam os seus resultados:
+
+@ 0 1 0 02bc74b90b88c44805723d16a64ab880
++ ### Ler uma origem
+
+@ 0 1 0 0bcd55cdfa3ab330077df5f715970ba2
++ [codificação](characters.md) no âmbito faz a ponte entre bytes e texto:
+
+@ 0 2 0 09ebbbf1c694a09617236757f926f5ae
++ [ficheiro](filesystem.md#reading-and-writing), um [socket de rede](sockets.md) ou a saída de um
++ [processo](processes.md). Ler uma [URL](http-client.md) como texto e ler um ficheiro como bytes são
+
+@ 0 1 0 0c35d422e06eb1201842afde7c8e0617
++ ### Escrever num sink
+
+@ 0 1 0 024c7fb4037f58550f4af000aa126f5b
++ um stream de qualquer um dos dois, e a instância de `Writable` do destino recebe-o:
+
+@ 0 1 0 1e18bd0ac4a598c40ef35b988f401e61
++ ### Tornar um valor legível ou gravável
+
+@ 0 1 0 0140153da91adb2e1904244fd6adfd9d
++ Um tipo torna-se uma origem descrevendo como se transforma num stream, e um sink descrevendo
+
+@ 0 1 0 1b689f25004f9a2f0af7f025c94a18c1
++ Com essa instância no âmbito, um `Row` pode ser lido com `read`, enviado com `writeTo` ou exposto
+
+@ 0 1 0 0ab4e4c3ad37561c0ac4fb36f048ebce
++ ### Fazer streaming de um valor
+
+@ 0 1 0 0e3d56f8c926264c15fceeeea363e3e6
++ `stream` transforma um valor num endpoint pull. `source` faz o mesmo por meio de uma instância
+
+@ 0 1 0 1b8983814c4bb35d0f065d35f6c4a38a
++ ### Compor uma pipeline
+
+@ 0 2 0 002094e65855cc7f0e8be6ef50307abf
++ Um estágio transforma um stream num stream de outro tipo. `via` acopla um estágio no lado pull.
++ A cadeia inteira é executada na thread do consumidor, como reabastecimentos aninhados, sem threads, sem
+
+@ 0 1 0 0d067db6db38b3e4153f63ef3394d492
++ Uma pipeline termina numa operação *terminal*, que esgota o endpoint e o fecha:
+
+@ 0 2 0 0be545fefa0a02650f2f2eec8843f96b
++ `memoize` esgota o stream num único valor imutável. `drain` entrega cada janela bruta a uma
++ função, e `gather` é a sua contraparte acumuladora. Ambos expõem a janela bruta, e não elementos em
+
+@ 0 2 0 1f634e6002ec02e80b0b09db06408e98
++ `truncate` e `discard` limitam um stream sem esgotá-lo e libertam o resto do upstream sem lê-lo.
++ Eles contam bytes ou registos, não os elementos de uma coleção, e é por isso que não tomam
+
+@ 0 1 0 0d00fc66f1aa20b117394c4f73614602
++ Onde uma pipeline termina numa cadeia na qual se *empurra*, em vez de num valor, `pump` é o
+
+@ 0 2 0 037a57c717a5ae4512cde167992c1fdc
++ row  `truncate`  não  os primeiros registos ou bytes, libertando o restante sem lê-lo
++ row  `discard`  não  tudo o que vem depois dos primeiros registos ou bytes
+
+@ 0 1 0 0fab7e92a587b17a16ace2f07eb6126f
++ ### Analisar com um cursor
+
+@ 0 1 0 10aa311435eecaa61ea853543f8384aa
++ Um parser não consome um stream em bloco. Ele recebe um elemento de cada vez e olha o elemento
+
+@ 0 1 0 020527ec45d2bf5b18a350baaff006c8
++ um `Stream`. Ele reabastece-se a partir da sua origem à medida que a posição avança, de modo que
+
+@ 0 1 0 1aad4f9bfd1ac0650e0f029390a40781
++ Um `Datum` compara-se diretamente com um `Char`, e é `Datum.End` quando a origem se esgota:
+
+@ 0 1 0 15f2845094ceec0910e58b91ac210276
++ Uma `mark` regista um ponto ao qual voltar, ou a partir do qual copiar. `grab` dá tudo o que
+
+@ 0 1 0 17a357901d3f29150860475b46e0c090
++ buffer até ao fim do bloco. Fora de `hold`, o cursor está livre para descartar o que já passou:
+
+@ 0 1 0 0051fb2a11541b271aaca12a6d1efde1
++ O texto obtido vai do fim do primeiro bloco até ao segundo. Os parsers de [JSON](json.md),
+
+@ 0 1 0 0c84460eec2401d80e185c9376bc65ee
++ ### Registos
+
+@ 0 4 0 0af5d2f1295443d61874097862d5f2cc
++ Entre as janelas brutas e as coleções inteiras fica o streaming por registo: linhas, eventos,
++ quadros, mensagens. Um `Records[record]` é um stream cujas janelas são chunks de registos, de
++ modo que o seu crédito conta registos, não bytes. `delineate` divide uma origem de caracteres em
++ linhas, e `records` itera os registos analisados de um stream desses:
+
+@ 0 1 0 11018696ab9fbe2c007da39bef5e6904
++ Os registos são valores imutáveis, de modo que, ao contrário das janelas, eles passam entre
+
+@ 0 2 0 13dc8da926854beb1dc4dd365b496da0
++ A saída padrão e a saída de erro padrão são acedidas por `Out` e `Err`, que imprimem por meio
++ da capability `Stdio` no âmbito. A saída padrão é uma capability, não um global, de modo que um
+
+@ 0 1 0 05eefbb20e05d584081fad4f82a44370
++ ### Produzir um stream ao longo do tempo
+
+@ 0 1 0 067a46424eeef301074787d534a7fd1f
++ outra. Um `Relay` faz a ponte entre as duas. Qualquer número de produtores coloca registos nele
+
+@ 0 2 0 1c6d0adb69412d6e194f0310798a67da
++ O reabastecimento de um relay bloqueia até ao primeiro registo. Depois ele esgota o que mais já
++ tiver chegado na mesma janela, de modo que os registos são agrupados em lotes através da
+
+@ 0 1 0 1f025c42a1506b2710e5dec6b72da6d4
++ por uma fila limitada. Um escritor que ultrapassa o seu leitor, portanto, é estacionado, o que é
+
+@ 0 1 0 0d9d8a28a231b2260d9426c08f682474
++ ### Combinar e replicar streams
+
+@ 0 1 0 048d9089d54d09b519466cdc61048526
++ `Confluence` funde vários streams num só, por ordem de chegada, com uma bomba em execução para cada
+
+@ 0 2 0 1492be08793792b31307efbfea6646aa
++ quando todas terminaram. Ele apoia-se na [concorrência](concurrency.md), de modo que é executado dentro
++ de um âmbito supervisionado:
+
+@ 0 1 0 078a9045e34fb8d60dc8db8646d1fc0f
++ uma vez e partilhado de forma imutável entre eles. Um assinante cuja fila está cheia estaciona
+
+@ 0 1 0 089f5c3fb886d3bc09d878d56b21c6b4
++ ### Ajustar a contrapressão
+
+@ 0 2 0 1b68769fc63880a304d3517616182eb4
++ Cada estágio que aloca um buffer consulta a política `Buffering` no âmbito, de modo que um único
++ given ajusta uma pipeline inteira. Os seus membros são:
+
+@ 0 3 0 1edcfff49220d8d50e84edf20884661b
++ column  Por omissão
++ row  `capacity(substrate)`  o tamanho do bloco de staging  4096 bytes, 2048 caracteres ou 256 registos
++ row  `transfer(substrate)`  o tamanho de um bloco que atravessa uma fronteira assíncrona  dezasseis blocos de staging
+
+@ 0 1 0 064d403960247f0d1238ea86c0730ea1
++ Os dados em trânsito num conduit são limitados a `(depth + 1)` blocos de transferência. A
+
+@ 0 1 0 0f30eacfa0a0cbcb1403910edb57045b
++ menos de um décimo da vazão do valor predefinido nos benchmarks. Ela estabiliza-se em torno do valor predefinido, para
+
+@ 0 1 0 1cc3bf5078fea9c80b2547750fd864f1
++ transferência. Os blocos reciclados vão para um pool partilhado de tamanho limitado, que
+
+@ 0 1 0 15539914c91a624f1b4a7a941f680ca3
++ A contrapressão aplica-se onde quer que os dados passem entre threads:
+
+@ 0 1 0 0b51dde5bbce3046075e7a802204f2ab
++ row  `Conduit`  bytes ou caracteres, de um escritor para um leitor  o escritor é estacionado num anel cheio
+
+@ 0 3 0 005e2cc5cf069d310888acc61206f6d8
++ row  `Confluence`  vários streams, fundidos num  as bombas são estacionadas uniformemente na fila partilhada
++ row  HTTP/2  um corpo, nas duas direções  o par espera por crédito: a janela de receção, reposta só à medida que o corpo é esgotado
++ row  `Relay`  registos, de muitos produtores para um leitor  os produtores nunca bloqueiam
+
+@ 0 3 0 1d627fad4afb772f1a513dc1ddc32cd4
++ A janela de receção que o HTTP/2 anuncia é de 1 MiB por omissão e pode ser ajustada para cada
++ ligação. Ela limita o quanto um par pode adiantar-se a um consumidor que parou de ler.
++ [Servidor HTTP](http-server.md#http2) descreve-a.
+
+@ 0 2 0 07688775dd3c947a1deecc728197cdde
++ Uma estrutura abre mão disso deliberadamente. `Relay` é o barramento para registos de muitos
++ produtores, e o seu contrato é que os produtores nunca bloqueiam. O multiplexador de quadros de
+
+@ 0 1 0 0a445d9265f37ca30c945c4a59b11fe9
++ streams. A disciplina de um relay é, portanto, o seu consumidor único, e não um limite.

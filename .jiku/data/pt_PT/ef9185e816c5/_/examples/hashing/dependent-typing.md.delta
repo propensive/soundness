@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 1d21795b8927aba61206ff0d3129d7b8
++ O tipo de um digest regista o algoritmo que o fez. `digest` toma o algoritmo do tipo esperado,

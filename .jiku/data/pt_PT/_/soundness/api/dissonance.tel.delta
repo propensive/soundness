@@ -1,0 +1,171 @@
+jiku 2 language
+
+@ 0 2 0 0e1c60874c8c21f3090e8ae57b4cb884
++     comparação escolhida por quem chama, e devolve um `Diff`: um script de edição com inserções
++     (`Diff.Ins`), remoções (`Diff.Del`) e elementos inalterados (`Diff.Par`), cada um com as suas
+
+@ 0 1 0 19502d73fdc2d1f013160068ab7ba0ea
++     sequências alteradas e inalteradas, refinado com `rdiff` num `RDiff` que emparelha remoções
+
+@ 0 1 0 1866fa297c79daab109c3a2c26a4af80
++     nas suas edições, e o diz no seu tipo: é um `Diff[element] & Retained`, no qual `kept` lê o
+
+@ 0 1 0 07c3d36dcd36c3eb02a497c3c399341e
++     para as suas linhas inalteradas, então é um `Diff` simples, e não pode ser renderizado como um
+
+@ 0 1 0 1be2f5fd5b8343be089c186560c18fa0
++     `diff(left, right)` compara duas `Sequence`s e devolve o menor número de inserções e
+
+@ 0 3 0 003b74740cad6de10e80fe71aa2a3ef2
++     Cada edição que o algoritmo faz contém o seu elemento, então o resultado é um `Diff[element] &
++     Retained`: ele pode ser renderizado como um `Redraft`, e `kept` lê diretamente os valores
++     das suas edições. Os elementos podem ser de qualquer tipo.
+
+@ 0 2 0 08e68a05232cf00304a876bce89b2749
++       que se aplicam. Cada uma carrega a sua posição na sequência da esquerda, na da direita ou em
++       ambas, e, opcionalmente, o seu elemento. Normalmente é criado por `diff`, mas pode ser
+
+@ 0 1 0 11fa1c42cd2e78680262bc8dce3219ac
++       predefinido (`diff` sem opções): linhas de comando como `2c2,3`, `3d2` e `0a1`, linhas removidas
+
+@ 0 1 0 040fac01312e3df21c9cf929ec1bc5e2
++       Uma extensão em `Diff[Text]`, que devolve uma `Chain[Text]`: para cada região alterada, uma
+
+@ 0 1 0 1a0aea5bcfb5e0071dc6da5d78a8cc30
++       `Redraft.Context`: `Minimal` (o predefinido) mantém apenas as linhas inalteradas necessárias
+
+@ 0 2 0 0527c4128788464512a68ed1282ef8f2
++       Cada `Ins` torna-se um `Del` e cada `Del` um `Ins`, e as posições de cada `Par` são
++       trocadas. O tipo do elemento torna-se `Optional[element]`, já que uma inserção invertida é
+
+@ 0 1 0 03dc19595c80431800c266c257cc1a06
++       o seu valor.
+
+@ 0 1 0 1715da6c82ca775c010a1db694d0af84
++         inserções são tiradas do diff, as remoções saltam um elemento, e os elementos inalterados
+
+@ 0 2 0 0ce4d5995f504a620dc73255f85cf4eb
++         `update(fromDiff, fromOriginal)` escolhe o que é emitido; por omissão, é o próprio valor
++         do diff, e, para um `Par` sem valor, como num diff analisado, é o do original.
+
+@ 0 1 0 17b2129aff8eab61020e58f2b98cd7d0
++         O segundo parâmetro, `subSize` (por omissão `1`), emparelha uma região diretamente, sem
+
+@ 0 1 0 0b6834392e4b9277071c0cf306d7d3da
++         têm nada em comum. Uma edição sem valor, como num diff analisado, nunca é semelhante a
+
+@ 0 3 0 0fbac5d475a400c115b624a4e2e1cae6
++       sequência de remoções e inserções entre elas um `Tract.Changed`, que guarda as suas remoções e
++       as suas inserções separadamente.
++   entry #chunks    as regiões alteradas, cada uma com as suas posições e as suas remoções e inserções
+
+@ 0 1 0 10e749d5344d95f31b349609f22cdc68
++     entry #map   aplica uma função ao elemento, ou aos elementos, da mudança, mantendo as suas posições
+
+@ 0 1 0 098c6d269c1cc07a04b8b3ff8b17895f
++         região nas sequências da esquerda e da direita, depois as suas remoções e as suas inserções.
+
+@ 0 2 0 08ba393f23181c5b1793a2bae2623119
++         Cada edição tem um `#value`, que é `Optional`: um `Ins` sempre tem um, mas um `Del` ou um
++         `Par` pode não ter, como num diff lido do formato do unix. Numa edição cujo tipo é
+
+@ 0 1 0 106cf39dda307a431c3216228b8ae18b
++     entry #map     aplica uma função ao elemento da edição, mantendo as suas posições
+
+@ 0 2 0 1f713ed7e4ffe0d1189eb3c7e0b9a48a
++         valor é `Optional` e tem `Unset` por omissão, já que um patch precisa apenas da posição;
++         um diff vindo de `diff` sempre o regista, e um lido do formato do unix também.
+
+@ 0 1 0 03e2fc7a5ce4550415d0d7652f2835f4
++         inserção sempre carrega o seu valor, já que de outro modo um patch não poderia produzi-lo.
+
+@ 0 1 0 10c0644b89fe986a05557bb3f9847c4c
++   entry .Par   um elemento inalterado, presente numa posição de cada sequência
+
+@ 0 1 0 04e8a03aec8af0b21d9ef68062d2b38a
++         está em `right` na da direita. O valor tem `Unset` por omissão: um diff lido do formato
+
+@ 0 1 0 0768e994d874a6fb177cb6367f804c37
++         `leftValue`, tornou-se o elemento em `right`, `rightValue`. Ambos os valores são
+
+@ 0 2 0 1d3cbfd6555dfa290cc3d24339fb42a0
++       sem relação — e para a comparação de registos estruturados, em que um registo modificado
++       é o mesmo registo.
+
+@ 0 2 0 1c7955ff5d7ae0eb03b016ff455afadf
++       Inserções e remoções trocam de lugar, e cada `Diff.Par` e `Diff.Sub` tem as suas duas posições
++       (e, para um `Diff.Sub`, os seus dois valores) trocadas.
+
+@ 0 1 0 1d223a334412c8e60e8e6dd5d62bbb37
++   entry .Changed   uma região alterada: as suas remoções e as suas inserções
+
+@ 0 1 0 1318a402fb12c87b045a6dd88f22699c
++ entry .Retained   a prova em nível de tipo de que cada edição de um diff carrega o seu elemento
+
+@ 0 1 0 1ad7701228f011cc051f22ccf69bd002
++     `Diff` cujos valores se sabe estarem presentes. `diff` e `Redraft#resolve` devolvem um
+
+@ 0 1 0 07769a0823e08f3707a051efbcaaa1c7
++     carregar os seus valores, e `retentions` dá as edições de um diff retido com a marca.
+
+@ 0 2 0 00b98ff8303a75181cefc8f35498094a
++     Uma extensão em `Diff.Edit` e em `Diff`, que devolve o recetor tipado como `& Retained`. Ela
++     não verifica nada: é o lugar onde o código que acabou de fornecer cada valor regista o facto,
+
+@ 0 1 0 1d6e14f47cbcad5f0ac4128c35f067aa
++     devolver valores ausentes como se fossem elementos, e torna errado um redraft renderizado.
+
+@ 0 1 0 02f5a47079e5a05d05e26a67496a1a49
++     `Diff.Edit#map` e `Diff#map` descartam a marca, que precisa de ser reaplicada com `retained`
+
+@ 0 4 0 1a77db7f41c6d5c111d24dab554465ca
++ entry .kept   o valor de uma edição: um elemento puro numa edição `Retained`, e `Optional` nos demais casos
++     Uma extensão em qualquer `Diff.Edit`. Numa edição cujo tipo estático é `Retained`, ela é um
++     acessor `transparent inline` que devolve o próprio elemento, de modo que nenhuma ausência
++     precisa de ser tratada; em qualquer outra edição, ou onde o tipo não é conhecido, ela é
+
+@ 0 1 0 0233fc3357467cbf18aa9294c795aae5
++     Uma extensão em `Diff[element] & Retained`, que dá as suas `#edits` como uma `List[Edit[element]
+
+@ 0 1 0 0623f49bdc7694b815877e168ae7cd8c
++       - qualquer outra linha é contexto, que precisa de casar com uma linha do original;
+
+@ 0 2 0 18ac7f9d0d28e61e011897a72745fee0
++       `#patch` aplica um redraft, `#resolve` transforma-o no `Diff` que ele descreve, e `#verify`
++       lista os seus problemas sem lançar. `Diff.redraft` renderiza um diff como um redraft, e
+
+@ 0 1 0 1748e76013f4a42e0e8978d57d4c354d
++       Cada linha torna-se uma `Redraft.Directive`: `+ ` e `- ` (ou um `+` ou `-` sozinho) um
+
+@ 0 1 0 0d9883d720d54e0819f74b8185ba0487
++     entry .Keep   uma linha de contexto, que precisa de casar com uma linha do original
+
+@ 0 1 0 167bc7e24eeee917010807091c1ffd45
++     entry .Cut    uma remoção incondicional, escrita `< line`, de uma linha que precisa de estar no original
+
+@ 0 1 0 0ae909d9c442be79007df658dfa929ea
++       entry #line     a linha a inserir ou remover, sem o seu marcador
+
+@ 0 1 0 08989de501ef211f0a1f2b7aac586fa6
++         redraft seria ambíguo ou aplicar-se-ia em outro lugar; `Full` mantém todas as linhas
+
+@ 0 1 0 175ed4690196f2ea1e1eccdefa65e53f
++       devolve um `Diff[Text] & Retained` sobre todas as linhas do original. Lança um
+
+@ 0 1 0 1f545e874b175dff19be6375cca3ea79
++       meio da `Tactic[Redraft.Error]` em âmbito.
+
+@ 0 1 0 065b20ae8c6b2b750d9e665e0a4f7741
++     diff alinhado (`Diff#rdiff`), de modo que um elemento modificado continua o seu átomo em vez de
+
+@ 0 1 0 1d7e248f19d880d9196609d9c8ff0ea0
++ entry .Evolution   um histórico de muitas versões, como uma única sequência de elementos marcados com as suas versões
+
+@ 0 2 0 0f133affeb4656d6192d647dfe561516
++       Criada por `evolve`. A sua `#sequence` intercala todos os elementos de todas as versões, numa
++       ordem consistente com cada uma, e cada `Evolution.Atom` regista as versões, por `Ordinal`,
+
+@ 0 3 0 0c35295c3e577baf03f15fa2742d9c7a
++     entry #has        se o elemento está presente numa versão
++   entry #sequence   todos os elementos de todas as versões, em ordem, cada um com as suas versões
++   entry #apply      reconstrói uma versão, pelo seu ordinal (`Prim` para a primeira)

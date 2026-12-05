@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 00c01e0051c9b3841c8143bf75e31e96
++ Um caminho YAML nomeia uma posição dentro de um documento. A sua sintaxe é verificada pelo mesmo
+
+@ 0 1 0 0adef79f0a1ac4481bbfc18feab88d9c
++ O motivo nomeia o carácter ou a construção responsável. Um caminho deve começar na raiz, e

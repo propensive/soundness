@@ -1,0 +1,34 @@
+jiku 2 release
+
+@ 0 1 0 12edfb91110d86d8031a8aa7a53089a0
++     everything — a keypress, a resize, a change of focus, a paste, its background color — as
+
+@ 0 1 0 040d9a284292d3130e79ed12d50a5b0a
++     the terminal's real width and color depth, and capture checking confines it to the block,
+
+@ 0 1 0 0be35d352da9107002374b71a9a9897b
++     paste, focus reports, cursor-position and size reports, and the background-color reply.
+
+@ 0 1 0 049167c0eb18eb511f60edef341da662
++     streams, with a termcap reporting ANSI support, true color and the terminal's live width.
+
+@ 0 1 0 0245bf07f0341d530bee416bbc75fff3
++         one-shot query, such as for the background color or the size, has an empty
+
+@ 0 1 0 118131ccecd7796b105fabee7eb857a5
++         row  `BgColor(red, green, blue)`  the background color, with sixteen-bit components; the `Terminal` updates its `#mode` from it  in reply to the query of `terminalFeatures.backgroundColorFeature`
+
+@ 0 1 0 017c2872d4a0f7e7154add7b89edc129
++   entry #cap   the session's termcap: ANSI, true color, and the terminal's live width
+
+@ 0 1 0 1cf6363e29691e1c083a4ca072f6cf01
++       with `#keyboard`, records any size or background-color report, and puts each event on
+
+@ 0 1 0 15e33ada7abf944d0e47ab4c286b6908
++         - the reply to an OSC 11 background-color query, as `Terminal.Info.BgColor`;
+
+@ 0 1 0 0700d37e4a6c6ee019a67b8d38ba3e78
++   entry .backgroundColorFeature   a one-shot query for the background color, answered as `Terminal.Info.BgColor`
+
+@ 0 1 0 1336b081771a7c790308f489c6b7a74c
++       `Terminal#mode`, so a program can choose light or dark colors.

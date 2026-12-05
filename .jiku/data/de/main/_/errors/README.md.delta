@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1f474342442d2e791197b69f37f09a62
++ Das dargestellte Präfix erscheint in der Ausgabe des Compilers als `↯/s.m.n.v`,
++ farbig, wenn die Einstellung `-color` des Compilers aktiv ist. Im Quelltext sind
++ die Nummern die ersten Argumente von `fulminate.Error` und von `halt`: `Error(118, 1,

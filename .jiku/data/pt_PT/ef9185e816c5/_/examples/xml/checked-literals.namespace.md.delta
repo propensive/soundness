@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 000b68ba84dc25cb16eecf5ce13eea38
++ Um nome com prefixo não significa nada até que o seu prefixo seja vinculado a um namespace. Um
+
+@ 0 1 0 076dddb5d41a8a58148a2f8feabec851
++ nomeia o prefixo e a URI no seu tipo, vincula um.

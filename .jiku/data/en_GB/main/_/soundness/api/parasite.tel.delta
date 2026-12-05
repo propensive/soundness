@@ -1,0 +1,133 @@
+jiku 2 language
+
+@ 0 1 0 013c1ece0a9ebf970968b619cb3ae27c
++     code that joins it, and cancelling a scope cancels everything beneath it. The structure of
+
+@ 0 1 0 07db637942b71143039b5fce5d6282a1
++     waits out its whole deadline whatever happens; the cancelled task then stops at its next
+
+@ 0 1 0 04e44ccceef8f74e0bf05f092b0a78f4
++       cancelled: no task outlives the block.
+
+@ 0 1 0 17acd13740a4f5940df3e35f71f13373
++     `relent()` does nothing while the task runs normally; if the task has been cancelled it
+
+@ 0 1 0 135f1f28958af1e41cac307ef6ca0da3
++     a body which neither relents nor pauses cannot be cancelled and runs to completion. It needs
+
+@ 0 1 0 0f6d662b68a9da6918c0ea3e67faaa64
++ entry .snooze   pauses for a duration or until an instant, waking at once if cancelled
+
+@ 0 1 0 12ff39594699caca11499194d026e0e9
++     `snooze(now() + 2.0*Second)` until two seconds from now, and a cancelled task wakes from
+
+@ 0 1 0 16cc702de11bbb4e1138aa7bfd998970
++     park is not cut short by it. The task's cancelled state persists, so it still stops at its
+
+@ 0 1 0 06ad1bf09ff492e60890ac553bfbe3fe
++     raises `Async.Error` if the forcing task is cancelled.
+
+@ 0 1 0 1256b11f36c04bba1fc84d183796c990
++       `snooze`, and so a cancelled task gives up at its next delay.
+
+@ 0 1 0 08a4c2d0fd7831fb067bb71c4770d27a
++     `Hook` is cancelled. The targets and events parasite provides are `Vm.intercept[Shutdown]`,
+
+@ 0 1 0 1bf55ac880d936d41587d471e65bec9f
++ entry .Cancellable   a handle through which work may be cancelled: `task.cancel()`
+
+@ 0 1 0 1d83c0d2eaa5fbfd0faff8898ae92d99
++       daemon child is always cancelled when its parent completes.
+
+@ 0 3 0 03ae8df1d5ebd1cc115a60572ffe90d1
++       whether the scope completed, failed or was cancelled. It throws `InterruptedException` if
++       the calling task is cancelled meanwhile.
++   entry #ready   whether the scope has completed, failed or been cancelled
+
+@ 0 1 0 1aeea778022f9bcf16551034c36c9d03
++       For a `Worker` this interrupts its strand where it pauses, marks it cancelled so that its
+
+@ 0 1 0 1151482ecbc0a46c1f9c08fc20113da0
++       `InterruptedException` at once if the task is cancelled, before or after the pause.
+
+@ 0 2 0 172b6c3a95a50daf1e95760a9ce51863
++       with a high relentlessness is one which cannot be cancelled promptly.
++   entry #delegate   applies a policy to each live non-daemon child, cancelling the daemon children
+
+@ 0 1 0 1dd9ed107cd7dc930315af9db29ee4ab
++       parent left running: every daemon child is cancelled, and the lambda decides the fate of
+
+@ 0 1 0 01328ef7382f09d81c9c39a08470ccda
++   entry #relent   a cancellation point: returns at once, or throws `InterruptedException` if the worker is cancelled
+
+@ 0 1 0 12d0aeacc3723e89181ac8082da6f9f1
++   entry #snooze   pauses for a duration, throwing `InterruptedException` before or after it if the worker is cancelled
+
+@ 0 2 0 1f1d0eaeca2eef20095d8878ac43fcc1
++   entry #cancel   cancels the worker: interrupts its strand, marks it cancelled and waits for the strand to end
++       A worker which has already completed or failed is unaffected, and cancelling a cancelled
+
+@ 0 2 0 140f4d0539d101620c316328c2119e4e
++       the cancelled state is visible, so a joiner woken by the cancellation never sees a stale
++       state. A worker cancelled before its body has started never runs it.
+
+@ 0 1 0 19736259509d59f5158941205bad4d6f
++       it was cancelled, and rethrows the original exception if it failed. Needs a
+
+@ 0 1 0 0ffa0f1312895a8b03574a706ce8562b
++     `threads.virtualThreads` is source-compatible: the request is for cheap concurrency, honoured
+
+@ 0 1 0 072434b384c4f6bf00ca34e4304b4606
++   entry #park   spins briefly and then parks the calling carrier, honouring a permit left by an earlier unpark
+
+@ 0 1 0 05436dcc30c7072c0087a7fe8220d073
++       result with the rest cancelled, and `Task.monad` makes `Task` a `mercator.Monad`. A task
+
+@ 0 1 0 0ad6757d21c04863043db6458e09c8b2
++       nothing about the order of completion; the tasks already run in parallel. A cancelled or
+
+@ 0 1 0 086462e4b08e92f80cf101593eea934f
++   entry .race   the first result of a collection of tasks, cancelling the others
+
+@ 0 1 0 026256e9e7ea73050c648df6ac67ff72
++   entry #ready   whether the task has completed, failed or been cancelled
+
+@ 0 1 0 1e7fc1d481748eb416f48f0851de017e
++       abandons it at that point without cancelling it. Both need a `Monitor` and a
+
+@ 0 1 0 09364e396a2fc9840cf28b2e3cf4d6d1
++   entry .State   the three states of a promise: incomplete with its waiters, complete with a value, or cancelled
+
+@ 0 1 0 0373c13ef187c68c0f6aeebf767bfb33
++   entry #cancelled   whether the promise was cancelled
+
+@ 0 1 0 02f20a913f25a5540e8ec8165c6cc215
++       it was cancelled, through the `Tactic[Async.Error]` in scope; otherwise installs the value
+
+@ 0 1 0 19a4c6e5624baa271e7198875b2c3290
++       are ignored, a cancelled promise stays cancelled, and no error is raised. `race` uses it
+
+@ 0 1 0 066fe8859591c96e0a5d069b42921b0f
++       calling task is cancelled while it waits, so a task awaiting a promise is cancellable.
+
+@ 0 1 0 187995fb82db7ae300eda8ba4f624231
++       A promise already holding a value keeps it; cancelling twice is harmless.
+
+@ 0 1 0 1d4cf1cf15adc46014c9439011dd3d87
++   entry .Error   raised when a wait does not end with a value: cancelled, incomplete, already complete, timed out
+
+@ 0 2 0 00c6a11f0535059b10263c608555f123
++         Its `#reason` says which: `Cancelled` from awaiting a cancelled task or promise, or
++         fulfilling a cancelled promise; `Incomplete` from `Worker#result` before the body
+
+@ 0 1 0 1eedb08f1cf3491418bc488450d35400
++       non-daemon child, the daemons being cancelled unconditionally.
+
+@ 0 1 0 15c8ef014e2f59ef09ae2429fcf7a874
++ entry .Fulfillment   the lifecycle of a worker: initialising, active, completed, delivered, failed or cancelled
+
+@ 0 1 0 1c18df8061d9242d19f99721d942dba4
++ entry .Hook   a registered interception, cancelled to stop it
+
+@ 0 1 0 00c558fd884704e301553048e0be6cd2
++       soundness.*` brings none in. A daemon child is cancelled under every policy; the

@@ -1,0 +1,205 @@
+jiku 2 release
+
+@ 0 1 0 127aeff72f1cee510a75c51981bc80a8
++     code that joins it, and canceling a scope cancels everything beneath it. The structure of
+
+@ 0 1 0 1ae108add1d81c69158adf23ac629c6a
++     waits out its whole deadline whatever happens; the canceled task then stops at its next
+
+@ 0 1 0 15c285ad99be6f5514071c38406429dc
++       canceled: no task outlives the block.
+
+@ 2 0 0 1275cb7711cb16b90336ab1e2b63d8d2
++       It needs a `Threading` (imported by name from `threads`), a `Probate` (from `probates`)
++       and a `Codepoint`, and its result is a `Tactic[Async.Error] ?=> result`, so a
++       `Tactic[Async.Error]` must be in scope where it is called, which
++       `strategies.throwUnsafely` or a `safely` block supplies.
++
+
+@ 0 5 0 04b0c22b2f4894081d83b138e2b0c26d
+
+@ 2 0 0 1f4318df7cf7646811fb2796848555e3
++       The handle's type follows the body's. A body which is a `Relenting[result]` — its
++       last expression is `relent(value)`, `relent()` or a `snooze` — gives a
++       `Task[result] & Cancellable`. Any other body gives a `Task` of the body's own type, with
++       no `cancel`. The choice is made by the `Spawnable` instance of the body's type.
++
+
+@ 0 5 0 0f48f999471c664112294f9e68453bf7
+
+@ 0 1 0 02a739dd478eaada1db753d13db7b8e4
++     `relent()` does nothing while the task runs normally; if the task has been canceled it
+
+@ 0 1 0 05f1b2a6907c163513a553b334eb265a
++     a body which neither relents nor pauses cannot be canceled and runs to completion. It needs
+
+@ 2 0 0 1265f278ec4dd9500f850f411672383d
++     Its result is a `Relenting[Unit]`, which is also a `Unit`. `relent(value)` does the
++     same and then yields `value` as a `Relenting`. A task whose body ends in either is
++     `Cancellable`.
++
+
+@ 0 4 0 16878847efca73db0ce0a4388ddfbd42
+
+@ 1 0 0 0ea19bb3239b87bd02f692476d15c7d4
++         var total = 0
++
+
+@ 0 2 0 1032a2ae9dacd0ab1e8fc852ae509fe9
+
+@ 0 1 0 10e40d6b4372c4f41c4b50a541e88db7
++ entry .snooze   pauses for a duration or until an instant, waking at once if canceled
+
+@ 0 1 0 0259fc4921461c4f1afaf8be3b71ff38
++     `snooze(now() + 2.0*Second)` until two seconds from now, and a canceled task wakes from
+
+@ 0 1 0 09ac393ba8bcc7fd1a4f78f097782843
++     park is not cut short by it. The task's canceled state persists, so it still stops at its
+
+@ 1 0 0 02158b3edc1d7df505f95270765b90f4
++               relent()
+
+@ 1 1 0 039c9989a016fb8415faf7cac209c85f
+
+@ 1 0 0 0e3a1e5970a0a94611274bcb9945e870
++
++               relent()
+
+@ 0 2 0 17d99950e1ff6c89124976139c2413a0
+
+@ 0 1 0 1e782ad0068c590e12382da0ad4ebc69
++     raises `Async.Error` if the forcing task is canceled.
+
+@ 0 1 0 17a395d34630a41701dcbf79367e72ed
++       `snooze`, and so a canceled task gives up at its next delay.
+
+@ 0 1 0 0bee6e4ba524f06b0cf4ff6b351e3f63
++     `Hook` is canceled. The targets and events parasite provides are `Vm.intercept[Shutdown]`,
+
+@ 2 0 0 0a30b2eb21278dfa1ea49e03225f6083
++ entry .Cancellable   a handle through which work may be canceled: `task.cancel()`
++     A `Task` is one only if its body was a `Relenting`, so `async(relent(6*7))` is a
++     `Task[Int] & Cancellable` and `async(6*7)` is a `Task[Int]` on which `cancel` does not
++     compile. `map`, `bind`, `sequence`, `Promise#task` and `Task.sleep` give cancellable tasks,
++     since each waits at a cancellation point.
++   entry #cancel   cancels the task: interrupts it where it pauses, stops it where it relents
++       A task which has finished is unaffected. The call waits for the task's strand to end, so
++       on return nothing of the body is still running; its `await` then raises
++       `Async.Error(Cancelled)`.
++
++ entry .Relenting   a value which has passed a cancellation point
++     An opaque type, `Relenting[+result] <: result`. Nothing outside `parasite` can make
++     one from a plain value: its sources are `relent()` and `snooze`, which give a
++     `Relenting[Unit]`, and `relent(value)`, which gives a `Relenting` of its argument.
++     A task body of this type makes a `Cancellable` task, so whoever wants to cancel a task has
++     to decide where its body would stop.
++
++     It proves little: a body which loops for an hour and then relents once is a
++     `Relenting`. A long-running body still needs a `relent()` inside its loop. A
++     `Relenting[result]` is a `result`, so `snooze` and `relent()` remain usable wherever a
++     `Unit` is wanted.
++
++ entry .Spawnable   decides a task handle's type from its body's: `body is Spawnable`
++     `async`, `task` and `transfer` take one for the type of their body. For a
++     `Relenting[result]` it has `Result = result` and `Mark = Cancellable`; for any other
++     type it has `Result` as that type and `Mark = Any`. The handle is a
++     `Task[Result] & Mark`.
++
+
+@ 0 28 0 08b123bfcbfa95c6085d924f152d44c4
+
+@ 0 1 0 19397ae0b48d2c0d0c3c80b83cf7a735
++       daemon child is always canceled when its parent completes.
+
+@ 0 3 0 06e639264aaed8cc08a3e1c5bc73d307
++       whether the scope completed, failed or was canceled. It throws `InterruptedException` if
++       the calling task is canceled meanwhile.
++   entry #ready   whether the scope has completed, failed or been canceled
+
+@ 0 1 0 12c5878124c6acef079b24febf6b2325
++       For a `Worker` this interrupts its strand where it pauses, marks it canceled so that its
+
+@ 0 1 0 0c20bbd4eea37a150cf845921d26780c
++       `InterruptedException` at once if the task is canceled, before or after the pause.
+
+@ 0 2 0 0ccd97851462a6041f3c3dc33683af80
++       with a high relentlessness is one which cannot be canceled promptly.
++   entry #delegate   applies a policy to each live non-daemon child, canceling the daemon children
+
+@ 0 1 0 0df8b71c22c3c8641d4830330dc8732d
++       parent left running: every daemon child is canceled, and the lambda decides the fate of
+
+@ 0 1 0 0712fa2f8335fd1a161867e7eff46c82
++   entry #relent   a cancellation point: returns at once, or throws `InterruptedException` if the worker is canceled
+
+@ 0 1 0 0cc15549f8689cd9179d82c950addf85
++   entry #snooze   pauses for a duration, throwing `InterruptedException` before or after it if the worker is canceled
+
+@ 0 2 0 02b4fce823eb8a2302e61813831ff652
++   entry #cancel   cancels the worker: interrupts its strand, marks it canceled and waits for the strand to end
++       A worker which has already completed or failed is unaffected, and canceling a canceled
+
+@ 0 2 0 09022b40fca7a0041a3d497871694f28
++       the canceled state is visible, so a joiner woken by the cancellation never sees a stale
++       state. A worker canceled before its body has started never runs it.
+
+@ 0 1 0 1303a9c2034c9b8908c7df06630aedea
++       it was canceled, and rethrows the original exception if it failed. Needs a
+
+@ 0 1 0 0d23014845bc9b0a077f78357d69fabd
++     `threads.virtualThreads` is source-compatible: the request is for cheap concurrency, honored
+
+@ 0 1 0 1667992bb123ffce0c4db99f3d62bb3e
++   entry #park   spins briefly and then parks the calling carrier, honoring a permit left by an earlier unpark
+
+@ 0 1 0 022579199249d7e103e50635fae981a7
++       result with the rest canceled, and `Task.monad` makes `Task` a `mercator.Monad`. A task
+
+@ 0 1 0 1d538bf69b023d0e0da1a3bf7e11f0de
++       nothing about the order of completion; the tasks already run in parallel. A canceled or
+
+@ 0 1 0 05eb075a0fcdc62513cbfde3fd83a270
++   entry .race   the first result of a collection of tasks, canceling the others
+
+@ 0 1 0 0fde7397e0b9cb940c35ec5a28d0b6e4
++   entry #ready   whether the task has completed, failed or been canceled
+
+@ 0 1 0 1f6309740c9867c80eaa72d67482887b
++       abandons it at that point without canceling it. Both need a `Monitor` and a
+
+@ 0 1 0 076b4eb491d8687b04b1b1ee1af108fb
++   entry .State   the three states of a promise: incomplete with its waiters, complete with a value, or canceled
+
+@ 0 1 0 09372c674148e03b098cf358e76148a3
++   entry #cancelled   whether the promise was canceled
+
+@ 0 1 0 17045fd2becca5910ca8c4578f7ade47
++       it was canceled, through the `Tactic[Async.Error]` in scope; otherwise installs the value
+
+@ 0 1 0 1729b4f6ad4dc0fc1c6f48d09d7fa8e0
++       are ignored, a canceled promise stays canceled, and no error is raised. `race` uses it
+
+@ 0 1 0 00ebd928ddbf695d0446544c2bbede3a
++       calling task is canceled while it waits, so a task awaiting a promise is cancellable.
+
+@ 0 1 0 1a21abb840823fd507fc9d1cd8748c7a
++       A promise already holding a value keeps it; canceling twice is harmless.
+
+@ 0 1 0 19ef9e83f8daba60006865a9df34bcdc
++   entry .Error   raised when a wait does not end with a value: canceled, incomplete, already complete, timed out
+
+@ 0 2 0 00426fd4abe753e50ce151ba20ba9972
++         Its `#reason` says which: `Cancelled` from awaiting a canceled task or promise, or
++         fulfilling a canceled promise; `Incomplete` from `Worker#result` before the body
+
+@ 0 1 0 1b227bc2267e788d03e8adb617477dc0
++       non-daemon child, the daemons being canceled unconditionally.
+
+@ 0 1 0 1b9749cee36c893e031ec6524fec510e
++ entry .Fulfillment   the lifecycle of a worker: initializing, active, completed, delivered, failed or canceled
+
+@ 0 1 0 07069f0f18b975270ac89f529896907c
++ entry .Hook   a registered interception, canceled to stop it
+
+@ 0 1 0 05ce38cac1def964166a223dd75b1056
++       soundness.*` brings none in. A daemon child is canceled under every policy; the

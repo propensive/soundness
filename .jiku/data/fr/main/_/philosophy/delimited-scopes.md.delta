@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 041357adc9ce06910eb2b54437ef843f
++ Le même motif introduit une ressource, un gestionnaire d'erreurs, un contexte de concurrence et un
++ secret prêté. Le reconnaître une fois, c'est les reconnaître tous :

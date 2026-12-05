@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 3 0 16df1d8f677343211551d7e09becdfa0
++ Um `Pojo` perdeu a sua classe, então o lado que o recebe precisa de dizer o que espera, e os dados
++ podem não corresponder. A descodificação, portanto, levanta um `Pojo.Error`, e um método que
++ descodifica diz isso, ou não compila.
+
+@ 0 1 0 15f0db899b7dc52501e4bb5249c8cb88
++ [Codificação e descodificação](../../soundness/modules/generic-data.md#encoding-and-decoding)

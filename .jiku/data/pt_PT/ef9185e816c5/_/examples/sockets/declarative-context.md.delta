@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 0bfd69d771ca3db41750a9e1de87ec7e
++ As opções de um socket não são argumentos de `listen`. Elas são recolhidas do âmbito, cada uma com um

@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 1 0 0fe862d1882a6df8167539ef6239c158
++ de cada vez. `Map.build` empresta a um bloco um builder no qual escrever, e devolve um `Map` comum
+
+@ 0 1 0 119a92e59694eec001680611f110167c
++ As chaves precisam de ser literais: textos, `Int`s, `Long`s ou `Char`s, todos de um mesmo tipo, e
+
+@ 0 1 0 1c5d0dc99f615f271829029670fe43c9
++ por acaso partilham um código de hash. Um mapa de mais de 1.024 entradas é grande demais para
+
+@ 0 1 0 1c32384949920144181463b3516965c5
++ o mesmo tratamento. Ele encontra o hash nesse momento e compila-o com o compilador Scala:
+
+@ 0 1 0 023dd4d573ecda3e1647710b793511ea
++ Por isso, o compilador precisa de estar no classpath quando o programa é executado, e é por isso
+
+@ 0 2 0 16e99b86a4dd9b2502c1d0146b7b3cc1
++ Um mapa com chaves de texto é lido mais rápido quando as suas chaves costumam ser encontradas, e
++ mais devagar quando costumam não ser, já que um texto ausente ainda precisa de ser comparado com o

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0c56f60d7696ea4b0b44c7f3f0b39006
++ model, encoded compactly for machines instead of legibly for people, and is standardised as
+
+@ 0 1 0 0759b105954e1d69137da95c666fc33c
++ A `Cbor` value is a tree. `Cbor.unseal` exposes it as a `Cbor.Ast`, which serialises to its

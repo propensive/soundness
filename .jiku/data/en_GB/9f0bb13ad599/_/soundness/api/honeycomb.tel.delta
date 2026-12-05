@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 1 0 1fa8c4800457bb5814562bc1157db975
++         the `shape` attribute, so `Area.Rect` serialises as `<area shape="rect">`.
+
+@ 0 3 0 08001d79dcf745070238e32f504f8815
++       `height`, `referrerpolicy` and `loading`. It admits no children, but it is not a void
++       element: it serialises as `<iframe …></iframe>`, with the end tag the specification
++       requires.

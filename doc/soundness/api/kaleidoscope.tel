@@ -247,7 +247,7 @@ entry .regexBackends   the two matching engines, each a given to import by name
 entry .Regex   a parsed regular expression: its pattern, its groups, and matching through its engine
   detail
       A `Regex` is the source `#pattern` as `Text` and the tree of its `#groups`, each a
-      `Regex.Group` recording the offsets of a parenthesised group, a character class or a
+      `Regex.Group` recording the offsets of a parenthesized group, a character class or a
       single-character token, its quantifier and greed, and whether it is captured by a
       `$name`. It is the value of an `r"…"` or `g"…"` in expression position, and is built at
       runtime from text with `.apply` or `.parse`, which raise `Regex.Error` at the position
@@ -325,7 +325,7 @@ entry .Regex   a parsed regular expression: its pattern, its groups, and matchin
       parts a macro has already validated: the `r"…"` extractors call it on every match. The
       erased `Unsafe` token marks that the caller, not the type system, asserts the parts are
       valid; a part which does not parse throws.
-  entry .makePattern   renders a group tree back to pattern text, naming or plainly parenthesising its groups
+  entry .makePattern   renders a group tree back to pattern text, naming or plainly parenthesizing its groups
       The renderer behind `#capturePattern`: walks `todo` (the groups of `pattern` from offset
       `last` to `end`), wrapping each in parentheses — named `(?<gN>…)` with `index` counting
       up when `named` is true, plain `(…)` when it is false — and a quantified group in a
@@ -390,7 +390,7 @@ entry .Regex   a parsed regular expression: its pattern, its groups, and matchin
     entry #unitary   whether this is `Exactly(1)`, the quantifier of an unrepeated group
   entry .Group   one group of a pattern: its offsets, its quantifier, and whether it is captured
     detail
-        A `Group` records a parenthesised group, a character class or — when captured by a
+        A `Group` records a parenthesized group, a character class or — when captured by a
         `$name` — a single-character token (`.`, `\d`, `\w`, …) by the offsets of its content
         in the pattern: `#start` and `#end` bound the content, `#outerEnd` is the offset after
         the closing bracket and any quantifier, and `#outerStart` the offset of the opening
@@ -412,17 +412,17 @@ entry .Regex   a parsed regular expression: its pattern, its groups, and matchin
     entry #quantifier   how often the group repeats, `Exactly(1)` when unquantified
     entry #greed   whether the repetition is greedy, reluctant or possessive
     entry #capture   whether a `$name` captures this group
-    entry #charClass   whether this group is a `[…]` character class rather than a parenthesised group
+    entry #charClass   whether this group is a `[…]` character class rather than a parenthesized group
     entry #singleChar   whether this group is a single-character token: `.` or a `\d`-style shorthand
     entry #charMatcher   whether the group matches one character at a time: a class or a single-character token
         A char-matching group binds a `Char` (or a `List[Char]`, or `Optional[Char]`) where a
-        parenthesised group binds `Text`.
+        parenthesized group binds `Text`.
     entry #allGroups   every group nested at any depth, in pattern order
     entry #captureGroups   every captured group nested at any depth, in pattern order
     entry #serialize   renders this group as pattern text, with a named or plain capturing parenthesis
         Given the whole pattern, the next capture index and whether to name the group
         `(?<gN>…)`, returns the index after this group and its text; a quantified
-        parenthesised group gains an inner `(…)` so the name wraps the whole repetition. Used
+        parenthesized group gains an inner `(…)` so the name wraps the whole repetition. Used
         by `Regex.makePattern`.
   entry .Error   raised when a pattern cannot be parsed: the position and the reason
     detail
@@ -520,7 +520,7 @@ entry .Regex   a parsed regular expression: its pattern, its groups, and matchin
       Regex(t"a").search(t"banana")
       // Chain(Interval.zerary(1, 2), Interval.zerary(3, 4), Interval.zerary(5, 6))
       ```
-  entry #capturePattern   the pattern rendered with every group parenthesised and each capture named `g0`, `g1`, …
+  entry #capturePattern   the pattern rendered with every group parenthesized and each capture named `g0`, `g1`, …
       The text handed to `java.util.regex`: a captured group becomes `(?<gN>…)`, numbered in
       pattern order, and a quantified captured group is wrapped so the name covers the whole
       repetition, as `a(?<g0>(bc)*)` for `a$xs(bc)*`.

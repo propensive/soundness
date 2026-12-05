@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 06af3b1760e3ca4305d191ef3e7b9d68
++ `exec` levanta um `Exec.Error` quando o seu comando não pode ser iniciado, e não decide o que vem
+
+@ 0 1 0 13522577f487a90517ec4e70881b12da
++ [escolher uma estratégia](../../soundness/modules/errors.md#choosing-a-strategy) o conjunto

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 18deb8ee2ddc26b813d71580d4fafd6c
++ de média para `contentType`, texto para `server`. Um nome que não é um cabeçalho não tem tipo, e
+
+@ 0 2 0 1538e942232d96cf14b1b5f9f4e73ac8
++ [Cabeçalhos](../../soundness/modules/http-client.md#headers) descreve os mesmos nomes num
++ pedido.

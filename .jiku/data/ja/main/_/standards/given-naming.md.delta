@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 18d26adc5144c07d17ed9124a7fa56c7
++ その帰結として、切り替え用のメンバーは存在しない。
++ スイッチは、どちらの側も、それが選ぶ振る舞いにちなんで名付ける。
+
+@ 0 2 0 104d47488194876904455c1027da83db
++ row  Soundness 自身の純粋な Scala のコード  `soundness`  `soundnessHttp`, `soundnessHttpd`, `soundnessProvider`
++ row  サードパーティー  それ自身の名前  `opensslProvider`, `re2`

@@ -1,0 +1,76 @@
+jiku 2 language
+
+@ 0 1 0 0873110b1e2e41591e1ec2e48ea60c18
++       behaviour is wanted in full: hooks, filters, credential helpers, submodules.
+
+@ 0 1 0 1a0cf32565d5337b02c4a5513bfd15a0
++       `refs/tags/v1` or `refs/notes/commits`, modelled as a path on the `Git.Refs` plane, so it
+
+@ 0 1 0 1a2c7c0c2f36433314d6025dbe8a1ead
++           the ASCII-armoured signature block if the tag was signed.
+
+@ 0 1 0 0e4f194b2afe193805041ab8a569b8a6
++       entry #signature   the armoured signature block, if the tag is signed
+
+@ 0 1 0 1f7af2e6878ded500867f49952887c2d
++         A `Git.Signer` produces an ASCII-armoured signature over a commit's or tag's payload,
+
+@ 0 1 0 0da97d2e38d865ad0cdde84fbead7dde
++     entry #sign   the armoured signature over a payload, raising `Git.Error(SigningFailed)` if it cannot be made
+
+@ 0 1 0 181a7671a8f645140609bdb4b47e66c9
++           compare-and-swap, the only defence against another process writing the same
+
+@ 0 1 0 19b410aa12ff2e400bf3af0a890e784d
++           identity unless given, stamped now; a `Git.Signer` appends an armoured signature,
+
+@ 0 1 0 157f52acf31afdde17faeff1949d1dca
++       `Git.cloneCommit(source, target, commit, activity)` initialises a repository at `target`,
+
+@ 0 1 0 1f7519d61e37223b0e0ad69d94bf7cfe
++       committed it (each a `Git.Signature`, with a timestamp), the armoured signature block if
+
+@ 0 1 0 01eb4662d0aed6e318d192df61530e1f
++   entry #signature   the armoured signature from its `gpgsig` header, if it is signed
+
+@ 0 1 0 0a54a05a74d45ce7173ee3fe676756aa
++       It is the choice when git's own behaviour is wanted in full — hooks (though not on
+
+@ 0 1 0 0a8a88bb3a34158a17218a997b28b440
++       anything unrecognised is `Unexpected`, with the message kept as the error's `detail`,
+
+@ 0 1 0 1af22f07e041cba8002bf9e8b741d628
++       `Gpg.Signer()` makes a detached, armoured signature over a commit's or tag's payload
+
+@ 0 1 0 1c33e27fe968903f13efacb4ab1b674b
++     entry #sign   the armoured signature over a payload; raises `Git.Error(SigningFailed)` if gpg fails
+
+@ 0 1 0 0f1dd9df7969a11d13aca58e22200f70
++       which the server honours where its `AcceptEnv` allows). Both `ssh://[user@]host[:port]/path`
+
+@ 0 1 0 1270a9e7ef63da740572ab3cb0a34f2e
++     entry #sign   the armoured signature over a payload; raises `Git.Error(SigningFailed)` if ssh-keygen fails
+
+@ 0 1 0 18df3f03fe9327710b55117f1bf0e0df
++       `commandlineGit` runs the `git` command and so has git's every behaviour, transport and
+
+@ 0 1 0 0b0fccb7932f1f0408010dea3fb2de29
++       re-initialising is harmless. `Git.init` is the front door.
+
+@ 0 1 0 1c50aeaa4a45197e1be7cb559124ddce
++       symbolic `HEAD` to choose the branch when none is named, initialises the target, writes
+
+@ 0 1 0 112163843d87a5881b461e1e75cde64c
++       the index. A `depth` makes a shallow clone whose `shallow` file git honours. It needs
+
+@ 0 1 0 0094e0068a91c30b0338d94939349ee8
++       Compares `HEAD`'s tree, the index and the working files, honouring `.gitignore` and
+
+@ 0 1 0 026faa2813d4735a0f7c6a4de0afdb9b
++       Writes blobs for the files and updates the index, honouring `.gitignore` for files not
+
+@ 0 1 0 1e2c3471c42692f50dc5ba56db412603
++       Honours the `FastForward` policy, writes conflict markers from a diff3 merge of the two
+
+@ 0 1 0 162ac4e5cd75a2f3147879e357a79aec
++       arranges it. `Git.Rebase.Option`s for sign-off and the like are honoured;

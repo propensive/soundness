@@ -1,0 +1,77 @@
+jiku 2 language
+
+@ 0 19 0 16ab3f4542a3b7a90272d382a6f58b59
++       被拒绝的内容及原因：反向引用 `\1` 或 `\k<name>`（`Backreference`），环视 `(?=…)`、`(?!…)`、`(?<=…)`、`(?<!…)`（`Lookaround`），占有量词 `*+`（`PossessiveQuantifier`），原子组 `(?>…)`（`AtomicGroup`），`i`、`m`、`s`、`U` 以外的标志字母（`Flag`），超过 1000 的重复次数（`RepetitionTooLarge`），对没有含义的字母的转义（`InvalidEscape`），以及各种结构性错误：未闭合的组、类或重复，多余的 `)`，空的 `[]` 或颠倒的 `[z-a]`。
++       后面不跟数字的 `{` 是字面量，与 RE2 的读法一致，因此 `a{x}` 匹配这四个字符。
++   entry .apply   `Motif(text)`：与 `.parse` 相同
++   entry .staged   重建一个在编译时编译的 motif，每个模式至多一次
++       `Motif.staged(pattern, captures, program)` 是分阶段执行的 motif 展开后的形式：程序是传名参数，只在某个模式第一次调用时物化，之后从以模式文本为键的缓存中提供。
++       `regexBackends.re2` 下的 `case r"…" =>` 每次匹配都会构造它的提取器，因此没有缓存的话，分阶段执行得到的表每次都会被重建。
++       分阶段执行的 motif 的 `node` 是 `Node.Empty`。
++   entry .maxRepetition   `{n,m}` 量词可以指定的最大次数：1000，与 RE2 的设定一致
++       有界重复通过展开来编译，因此这个上限限制了程序的大小；超出它就是 `Motif.Error.Reason.RepetitionTooLarge`。
++   entry .Node   解析后模式的结构形式
+
+@ 0 6 0 171949d1193e6e200ce191dda36665da
++         `Ranges` 把它的 `#spans` 保存为包含端点的交错边界列表 `lo :: hi :: lo :: hi :: …`，有序、不相交且从不相邻，因此两个集合相等当且仅当它们的段相等。
++         构造器是私有的；`.apply`、`.point`、`.empty` 和各个命名的类构建规范化的集合，而 `#union`、`#negate`、`#intersect` 和 `#folded` 保持这一不变式。
++         符号是一个有序字母表中以 `Int` 编码的成员，目前是不超过 `.maxSymbol` 的 Unicode 码点。
+
+@ 0 38 0 14ba52eea0eb50571111e40e14220578
++     entry .maxSymbol   Unicode 码点域中最大的符号：`0x10ffff`
++         `#negate` 求补集时所对照的上界。
++         任何其他符号域都更小，因此它是一个安全的通用上界。
++     entry .empty   没有符号的集合
++     entry .apply   `Ranges(lo, hi)`：从 `lo` 到 `hi` 的包含端点的段
++     entry .point   `Ranges.point(symbol)`：只含一个符号的集合
++     entry .digit   `\d`：ASCII 数字 `0`–`9`
++         RE2 的 perl 类只限于 ASCII，`.word` 和 `.space` 也是如此。
++     entry .word   `\w`：ASCII 字母、数字和 `_`
++     entry .space   `\s`：制表符、换行符、垂直制表符、换页符、回车符和空格
++     entry .any   `.`：除换行符外的每个码点
++         在 `s` 标志下，`.` 改为 `.anySymbol`。
++     entry .anySymbol   每个码点：`\p{Any}`，以及 `s` 标志下的 `.`
++     entry .where   谓词所接纳的每个符号，作为合并后的段
++         扫描整个码点域一次，Unicode 类正是这样在不另存一份 Unicode 数据库的情况下做到精确的：由 JDK 自己的 `Character` 表回答谓词。
++         每个不同的类扫描一遍，`.unicode` 会对其进行缓存。
++     entry .posix   `[[:name:]]` 的 POSIX 类，按名称索引，全部只限于 ASCII
++         `alnum`、`alpha`、`ascii`、`blank`、`cntrl`、`digit`、`graph`、`lower`、`print`、`punct`、`space`、`upper`、`word` 和 `xdigit`，作为一个 `Map[String, Ranges]`；不在其中的名称在解析时是 `Motif.Error.Reason.InvalidPosixClass`。
++     entry .unicode   按 `\p{…}` 所用名称给出的 Unicode 通用类别或文字，或 `Unset`
++         `Any` 是整个域；`Lu` 或 `Nd` 这样的两字母类别被精确匹配；`L` 这样的单字母组是其子类别的并集，与 RE2 的定义一致；其他任何名称都被当作文字来尝试，如 `Greek` 或 `Han`。
++         结果会被缓存，因为每个类都要扫描整个域一遍。
++         未知的名称在解析时是 `Motif.Error.Reason.UnknownUnicodeClass`。
++     entry #spans   交错的包含端点的边界，`lo :: hi :: lo :: hi :: …`
++     entry #vacant   集合是否为空
++     entry #contains   某个符号是否在集合中
++     entry #union   属于任一集合的符号，已合并
++     entry #negate   不在集合中的符号，直到 `max`（默认为 `Ranges.maxSymbol`）
++     entry #intersect   同时属于两个集合的符号
++     entry #folded   集合在简单大小写折叠下的闭包，按 `i` 标志的定义
++         折叠轨道并不总是一对——`K`、`k` 和开尔文符号折叠在一起——因此闭包是按轨道计算的，而不是把每个符号上下映射。
++         只检查随大小写变化的码点，因此代价与它们的数量成正比，而不是与集合的大小成正比。
+
+@ 0 8 0 0c0295735f15395a0d9125c5f7196382
++       这是回溯引擎无法回答的两个问题，在这里之所以可判定，是因为 RE2 模式是正则语言：`.subsumes`，即一个程序匹配的每个输入另一个程序是否也都匹配（最坏情况下是指数级的：覆盖程序是即时确定化的，因此探索受 `.maxStates` 的预算限制），以及 `.intersects`，即是否有某个输入同时匹配两者（多项式时间）。
++       `Motif#subsumes`、`Motif#intersects` 以及 kaleidoscope 的 `Regex#subsumes` 和 `Regex#intersects` 是提出这些问题的通常途径。
++       单词和行边界依赖于上下文，而这些分析不对此建模，因此含有其中之一的程序会抛出 `Motif.Error.Reason.Unverifiable`。
+
+@ 0 12 0 079bb5d61a38538d0ff1715417bc2eb1
++   entry .maxStates   探索状态的预算：100000，超过后 `.subsumes` 抛出 `BudgetExceeded`
++   entry .subsumes   被一个程序（或被一组程序全部）匹配的每个输入，是否都被覆盖程序匹配
++       `Subsumption.subsumes(first, second)` 判定 `L(second) ⊆ L(first)`；`Subsumption.subsumes(cover, candidates)` 判定 `L(⋂candidates) ⊆ L(cover)`：在覆盖程序被确定化的同时，逐个程序计数器地探索每个候选程序，若在某个可达状态上每个候选程序都接受而覆盖程序不接受，包含关系就不成立。
++       空的候选列表回答 `false`，即以失败告终，而不是去判定覆盖程序是否匹配一切。
++       对 `Unverifiable` 或 `BudgetExceeded` 抛出 `Motif.Error`。
++   entry .intersects   是否有某个输入同时被两个程序匹配
++       在两个自动机的乘积中，判定两者都接受的某个点是否可达。
++       对 `Unverifiable` 或 `BudgetExceeded` 抛出 `Motif.Error`。
+
+@ 0 10 0 1c9327e57ce2213806f523f6a052f466
++   entry .text   `Text is Symbolizer`：UTF-16 文本上的 Unicode 码点
++       使用 `codePointAt` 和 `codePointBefore`，因此一个星际平面字符是一个符号；`find` 是 `String.indexOf`，JVM 会把它内建为向量化扫描。
++   entry #Self   输入类型
++   entry #length   以偏移计的输入长度
++   entry #symbol   某个偏移处的符号
++   entry #next   某个偏移处符号之后的偏移
++   entry #before   在某个偏移处结束的符号
++   entry #word   某个符号是否为单词字符（`\w`，ASCII），用于 `\b` 和 `\B`
++   entry #find   字面量在 `from` 处或之后第一次出现的偏移，若没有则为负数

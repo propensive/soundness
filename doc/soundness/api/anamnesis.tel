@@ -82,7 +82,7 @@ entry .Database   an in-memory store of interned values and the typed relations 
 
       `#store` is guarded by a mutex, so concurrent stores intern consistently; the relating
       methods are not, and a database whose relations are changed from several threads needs
-      its own synchronisation.
+      its own synchronization.
   refer anamnesis.-<
   refer anamnesis.Ref
   refer anamnesis.store

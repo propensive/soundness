@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 11 0 1087c14445651f5815b6f3d49defd0b5
++       `Multipart.parse(input)` recebe qualquer valor que `is Streamable by Data over Credit` —
++       uma `Chain[Data]`, o corpo de um pedido, um ficheiro — e lê o boundary da sua primeira
++       linha (`--boundary`), de modo que o boundary não precisa de ser conhecido de antemão. Quem
++       chama e tem o boundary de um cabeçalho `Content-Type` passa-o como segundo parâmetro,
++       `boundary`: o primeiro delimitador é então procurado, de modo que um preâmbulo antes dele
++       é saltado, e um corpo que esse boundary não delimita lança `NoBoundary(boundary)`. Precisa
++       de uma `Tactic[Multipart.Error]`, que o resultado retém (o corpo de uma parte lança por
++       meio dela uma leitura interrompida), e lança `Multipart.Error` no primeiro byte
++       malformado: `Expected(char)` para um boundary ou um fim de linha que não está lá,
++       `BadDisposition` para um `Content-Disposition` ilegível. Os cabeçalhos são lidos como
++       ASCII; uma parte sem `Content-Disposition` é `FormData` sem nome.

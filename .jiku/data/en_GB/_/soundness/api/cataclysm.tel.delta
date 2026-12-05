@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 1 0 1137f919efed3c651112a8042dff44d9
++       both as text, with comments stripped and whitespace normalised. `At(name, prelude,
+
+@ 0 1 0 11f732d0771ea45a01e5b21e4b936544
++           row  `UnknownProperty(name)`  6  _`name` is not a recognised CSS property_
+
+@ 0 1 0 0d4a3f04206b8b340fe7cdea6b6d7710
++           `Css.Syntax.Matcher.check(property, value)` tokenises the value (`ValueToken`) and
+
+@ 0 1 0 16eac6ca2f5a6fbf1ab401f2d60dd309
++           `Tactic[Css.Error]`, raised only when the value's text cannot be tokenised (an
+
+@ 0 1 0 1c8a74a704b8f44b1d2458d07ed66d61
++       whitespace-normalised, as a rule prelude is after `read[Css]` has stripped comments;
+
+@ 0 1 0 1516f94cd2ce95ec1a9e4ba114efb26b
++         An `An+B` argument is canonicalised: `1n` renders as `n`, `-1n` as `-n`, and an `a`
+
+@ 0 1 0 00332206bbce3482048f6b78178f62da
++       `Nth(a, b, of)` is the `An+B` of `:nth-child()` and its siblings, with `odd` normalised
+
+@ 0 1 0 14d531b54fa7c9800af9e913d6e6b699
++   entry .of   the definition of a named property, or `Unset` if it is not a recognised property
+
+@ 0 1 0 0769d101d1e7c098036c2be4f5d39f8c
++     Module Level 3 tokeniser for the tokens which appear in values. `Css.Syntax.Matcher` consumes
+
+@ 0 1 0 0600d253e6bf4e1d153c2d153344ba41
++       than letting the browser synthesise it — and an optional

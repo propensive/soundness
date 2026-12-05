@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 8 0 118e71a9cb717e591a17b7ae9c830681
++ `contingency.Emit` — und damit `Tactic`, die Capability hinter `raises` — ist eine
++ `caps.ExclusiveCapability`, im Juli gewählt als „die konservative Klassifikation“. Sie ist die
++ größte einzelne Grundursache im Rest. Ein für `Json#as` herbeigerufener Codec erfasst die ambiente
++ Taktik, und `as` nimmt dieselbe Taktik als Using-Parameter: zwei Verwendungen einer *exklusiven*
++ Capability in einem Aufruf, was Separation-Checking zurückweist (`rep/sepcheck-probes/p15`). Jedes
++ `unsafeAssumeSeparate(json.as[…])` ist dieser Fehler, und die Ableitungsanker in den
++ JSON-RPC-Bindings gaben die ehrliche, mit der Taktik parametrisierte Form aus demselben Grund
++ innerhalb der Ableitung auf.
+
+@ 0 7 0 1d5f311e436650250b99fd539ab58488
++ Mehr als die Hälfte aller `unsafeAssumeSeparate`-Stellen liegen in Testsuiten, fast keine davon
++ kommentiert, in einer Handvoll Gestalten: die tmux-Treiber für Vervollständigungen
++ (`Bash.tmux()(Tmux.completions(…))`), `async(…).await()`, `recur()` und `gather.data`. Tests werden
++ wie Bibliotheken dem Capture-Checking unterzogen, daher ist dies echter Rest, und es ist die
++ mechanischste Charge: ein leihförmiger Helfer pro Harness (die coaxial-Nahtstelle — ein
++ Start/Stopp-Trait und eine `transparent inline`-Leihgabe —, erprobt in syndesis), ein
++ `Task#await`, das den `Monitor` nicht mit dem Handle aliasiert, nachdem eine Sondierung pro
++ Gestalt charakterisiert hat, woran der Checker Anstoß nimmt.
+
+@ 0 8 0 063a22bcc101f3791b48b2520cbd4910
++ Ein By-name-Parameter (`inner: => (X is Codec)^`) ist keine stabile Referenz, daher kann ein Given,
++ dessen Instanz ihn behält, nicht `^{inner}` deklarieren und wird stattdessen zu einem reinen
++ `() -> …`-Thunk versiegelt — die Form aus Phase 6, wahrheitsgemäß kommentiert, aber trotzdem ein
++ Siegel. Die Gestalt ist tragend: Die Given-Auflösung synthetisiert den Thunk, und rekursive
++ Ableitung hängt von seinem Aufschub ab, daher bewahrt keine quellseitige Form beides. Dies ist eine
++ Compilerlücke („upstream candidate #5“ in `rep/DECISIONS.md`): Ein By-name-Parameter sollte als
++ Capture-Set seines synthetisierten Thunks benennbar sein. Zuerst ein eigenständiger Fall
++ `rep/byname-capture`; als Zweites die Änderung im Fork; ein Upstream-Bericht mit dem Fall.
+
+@ 0 2 0 17fd9edc7ee62ebb1393e2935ab867db
++ Erledigt, wenn: `doc/standards/capabilities.md` existiert, jedes Tag definiert, das der Zensus
++ erkennt, und die Rezeptabschnitte von `rep/DECISIONS.md` darauf verlinken, statt es zu
++ wiederholen.

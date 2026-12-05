@@ -1,0 +1,112 @@
+jiku 2 language
+
+@ 0 6 0 11faae0c94ef238506b02ca179a0ef7f
++     同じ構文で動的なデータフォーマットも更新できる。
++     各フォーマットは、自分の値の型に対するレンズと `Optical` を提供する。
++     JSON、XML、YAML、CBOR、Protobuf はその型のコンパニオンで提供し、そこではインポートなしで見つかる。
++     TEL、CSV、DSV は `optics` パッケージ（`telLens`、`dsvCellLens`、`dsvRowOptical`）で提供し、そこから名前でインポートする。
++     エンコード可能な裸の値は、`Coercible` を通して `=` の右辺に置ける。
++     JSON と XML はコンパニオンにインスタンスを持ち、ほかのフォーマットは `conversions` パッケージ（`encodableToTel` など）を持つ。
+
+@ 0 6 0 1571866fc720f0371ef8708a31f57fdb
++     誤ったパスは、決して見つかることのない三つの given を通じて、それ自身の言葉で報告される。
++     `Optic.absent` は、ケースクラスにどのフィールドが欠けているか、あるいは文書が必要とする動的アクセスをどのインポートが許可するかを述べる。
++     `Coercible.mismatch` は、どの型が求められる場所にどの型が代入されたかを述べる。
++     `Optical.absent` は、何の中へ何によって到達できないかを述べる。
++     それぞれに `@scala.annotation.internal.diagnostic` が付いているので、これらのメッセージには、
++     [Frontier](frontier.tel) のものと同様に、コンパイラのオプション `-Zdiagnostic-givens` が必要である。
+
+% 0 1 0 10aa01f5d732dc4908a5dab3eb85441b
+
+@ 0 5 0 1cbacce208414d0b0baf0a2b329d5bb9
++     接頭辞を共有する更新は `lens` マクロによって融合されるので、共有される構造は一度だけ作り直される。
++     マクロが解析できないパス（オペランドがシングルトンでない `Filter` の走査）は、更新を一つずつ順に適用する方法に切り替わり、結果は同じである。
++     一回の呼び出しの中の後の更新は、前の更新の結果を見る。
++     一つのフィールドへの二つの書き込みでは後のものが勝ち、フィールド全体を書き込んだ後にそのフィールドの中へ書き込むと、それを細かく修正する。
+
+@ 0 32 0 1142c249d0fde22813f91b5d6e0fc20c
++   entry .deref   ケースクラスのフィールドへの、名前によって生成されるレンズ。`"name" is Lens from Type` と書く
++       transparent inline の given なので、`summon["name" is Lens from Person]` は `Target` がそのフィールドの正確な型であるレンズである。
++       フィールドを読み、ほかのフィールドを変えずにコンパニオンの `apply` を通してそれを書く。
++       任意の `Product` 型に適用できる。
++       型にフィールドのない名前はコンパイルエラー _`Person` has no field `nmae`; its fields are `name`, `age`_ になり、これは `absent` が報告する。
++       この given はクォート式の中では展開できないので、そのような召喚は普通のメソッドの中に置く。
++   entry .identity   値全体にフォーカスするオプティク。すべての `lens` のパスの始まり
++   entry .apply   変更の関数からオプティクを作る。対象の変換から元の値をどう作り直すかを与える
++       `Optic[Self, Origin, Target]((origin, transform) => …)` は、`modify` がその関数を呼ぶオプティクを作る。
++       結果は関数が捕捉するものをすべて捕捉するので、`Tactic` を必要とする変換に対するオプティクは、その必要を使われる場所まで運ぶ。
++       `Optical` の given はこうしてオプティクを作る。
++   entry .prim   リストの最初の要素へのオプティク。走査 `Prim` のためのもの
++       リストの先頭を変更し、残りはそのままにする。
++       空のリストは変わらない。
++   entry #Self     オプティクのキーとなる型。フィールド名のリテラル型か、走査の型
++   entry #Origin   オプティクが変更する値の型
++   entry #Target   オプティクがフォーカスする部分の型
++   entry #modify   オプティクがフォーカスする対象を変換して値を作り直す
++       `optic.modify(origin)(transform)` はフォーカスした各対象に変換を適用し、作り直した元の値を返す。
++       そこにない対象（存在しないキー、末尾を越えた序数）では、元の値は変わらない。
++   entry #selectDynamic   `optic.name`。フィールド `name` のレンズを通して続けたオプティク
++   entry #updateDynamic   `optic.name = value`。オプティクのフォーカスでフィールド `name` を設定する関数
++       値は置き換える値である `prior` を参照でき、`Coercible` の given によってフィールドの型に強制変換される。
++       `lens` の呼び出しの中の各代入はこの形をとる。
++   entry #update   `optic(traversal) = value`。走査が届くすべての対象を設定する関数
++       オプティクの `Target` に対するその走査の `Optical` が必要であり、値は走査の対象の型に `Coercible` でなければならない。
++   entry #applyDynamic   `optic.name(traversal)`。フィールドを通し、次にその走査を通して続けたオプティク
++   entry #apply   `optic(traversal)`。`Each` や序数のような走査を通して続けたオプティク
++       オプティクの `Target` に対するその走査の型の `Optical` が必要である。
+
+@ 0 4 0 1015a294913b5f5503e6b4314b97abce
++       `lens` のパスの中の `_.players(Each)` は `players` のすべての要素にフォーカスするので、一つの代入でそのすべてを更新する。
++       `play.lens(_.troupe.players(Each).age = 0)` のように書く。
++       コンパニオンの given は `List` を扱い、フォーマットは自分の配列に対する独自のもの（`Json.eachOptical`、`Xml.eachOptical`、`telEachOptical`、`dsvRowEachOptical`）を提供する。
+
+@ 0 9 0 1f8d0f8728ea4ca207a9ae68395181ed
++       `Source is Coercible to Target` は、`lens` のパスの中の代入の右辺を、それが置き換えるものの型に変換する。
++       対象の型かその部分型の値には強制変換は要らない（`Coercible2` にある、優先度の低い `identity`）。
++       スコープ内に対象への `Conversion` がある値は変換される（`conversion`）。
++       後者によって、フォーマットの `conversions` パッケージ（`encodableToYaml`、`encodableToTel` など）は裸の `Text` やケースクラスを文書の中に代入できるようにし、gossamer の変換は文字列リテラルを `Text` のフィールドに代入できるようにする。
++       `Coercible` のない代入は、コンパイルエラー _a value of type `Source` was assigned where a value of type `Target` is wanted_ になり、これは `mismatch` が報告する。
+
+@ 0 1 0 0ee39be7a8e50f661f7933441aec5fa3
++ entry .Coercible3   不一致の代入を報告する、診断用の `Coercible` の given
+
+% 1 1 0 145ca0e9e87791d0073e6671178462c8
+
+@ 0 5 0 065df74ba736b786056373fc63c4a24b
++       `Coercible` のコンパニオンに、`Coercible2` の下位として混ぜ込まれている。
++   entry #mismatch   決して見つからない。どの型が求められる場所にどの型が代入されたかを述べて中断する
++       `@scala.annotation.internal.diagnostic` が付いた `transparent inline given` である。
++       あらゆる強制変換の候補となり、そのマクロは常に中断する。
++       ほかの候補が見つからない場合、コンパイラは自身のメッセージの代わりにそのメッセージを報告する。
+
+@ 0 1 0 0b727ac3838c31290fbf252247ef8005
++ entry .Optic2   パスにレンズがない理由を報告する、診断用の `Optic` の given
+
+% 1 1 0 16ac5c8243542cc806f87e2d3a0977bc
+
+@ 0 7 0 0716e0856085b2da00297a19c6de59bf
++       `Optic` のコンパニオンに混ぜ込まれている。
++   entry #absent   決して見つからない。フィールドへのレンズがない理由を述べて中断する
++       `@scala.annotation.internal.diagnostic` が付いた `transparent inline given` であり、求められるあらゆるレンズの候補となる。
++       そのマクロは常に中断する。
++       ケースクラスの場合は、欠けているフィールドと、そのクラスが持つフィールドを示す。
++       ほかの型の場合は、それへの動的アクセスを許可するインポートを示すか、
++       リテラルのより狭い型の値に、レンズを持つ型を与えるよう助言する。
+
+@ 0 1 0 05459eb02808133d02bc01592737a62b
++ entry .Optical2   適用できない走査を報告する、診断用の `Optical` の given
+
+% 1 1 0 0640dc1cd2f788ef1b57e8175f7094a5
+
+@ 0 2 0 13bf2a743748da781b4fdb6f4ec0b53d
++       `Optical` のコンパニオンに混ぜ込まれている。
++   entry #absent   決して見つからない。何の中へ何によって到達できないかを述べて中断する
+
+@ 0 6 0 189df4373377c7941a69c004076ca673
++       直接使うものではない。
++       このオブジェクトは、マクロに安定した置き場所を与えるためにある。
++   entry .lens   `Optic.deref` の背後にあるマクロ。名前によるケースクラスのフィールドへのレンズ
++   entry .absent   `Optic.absent` の背後にあるマクロ。フィールドへのレンズがない理由
++   entry .mismatch   `Coercible.mismatch` の背後にあるマクロ。不一致の代入の二つの型
++   entry .untraversable   `Optical.absent` の背後にあるマクロ。何の中へ何によって到達できないか
++   entry .fuse   `lens` の背後にあるマクロ。共有する接頭辞で更新をまとめ、各接頭辞を一度だけ作り直す

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 090e4f0db029a59005f2949f573fe884
++ # Um método que lê o ambiente declara-o
+
+@ 0 2 0 1c9206f78057b08300cd7f8ac660d832
++ O ambiente não é global. Uma variável é lida do `Environment` no âmbito, e um método que não tem
++ nenhum não pode ler uma. Um método que precisa de um pede-o na sua assinatura, e quem o chama decide
+
+@ 0 1 0 173b4ca7ccd24dcb0d13232ff3f2e02a
++ [Substituir para um bloco](../../soundness/modules/environment.md#overriding-for-a-block) traz

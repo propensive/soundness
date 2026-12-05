@@ -1,0 +1,53 @@
+jiku 2 language
+
+@ 0 10 0 07cd36ae4090a1d30c537433a8be01c4
++         Un analizador rápido no lee cada elemento a través del cursor: guarda su propia copia de
++         la referencia al búfer (`cells`, un `byte[]` o `char[]` real), la posición de lectura
++         (`pos`) y el final de escritura (`bufEnd`) en campos simples que el JIT mantiene en
++         registros, y se sincroniza con el cursor solo en los puntos de recarga, marcador, corte
++         y error. `Snapshot[medium, operand]` es ese protocolo como inline trait: su cuerpo se
++         copia en cada analizador con `operand` sustituido, así que `Snapshot[Data, Byte]` da un
++         campo `byte[]` y `Snapshot[Text, Char]` uno `char[]`, una especialización que un trait
++         corriente no puede expresar. El analizador es el receptor (`this` es el analizador), no
++         necesita ninguna opción del lenguaje, y el cursor se guarda como un `AnyRef` neutro
++         (`cursor0`) con un accesor de vista exclusiva, de modo que un analizador de un pool
++         puede apuntarlo de nuevo en cada reinicio.
+
+@ 0 3 0 1a8021e5b5ee267a089d6ff7450b62d9
++   entry #rebuild   como `hold`, prestando además dos holdings vacíos, para lo que un bloque guarda mientras rehace los bytes del valor
++       Junto a un fichero, ambos son ficheros, que se borran cuando termina el bloque; para
++       cualquier otra cosa están en el heap.
+
+@ 0 30 0 0d78aef42f772c3d1cec4aaf08457fa2
++         Un `Long` opaco que empaqueta dos `Int`s, así que un paso no asigna memoria:
++         `Duct.Progress(consumed, produced)` construye uno, y `consumed` y `produced` lo leen.
++     entry .apply   un progreso de `consumed` elementos de entrada y `produced` elementos de salida
++     entry .consumed   cuántos elementos de entrada consumió el paso
++     entry .produced   cuántos elementos de salida produjo el paso
++   entry .feed   hace funcionar un conducto sobre un valor entero, como si fuera la única región de un flujo
++       `Duct.feed(value, duct)` ejecuta `step` sobre el almacenamiento del valor (directamente
++       sobre su almacenamiento subyacente cuando el medio lo expone y, si no, tras una copia)
++       hasta que se consume la entrada, acumulando la salida en el constructor del medio, y
++       después ejecuta `flush` y `close`: la contrapartida de valor entero de
++       `stream.viaDuct(duct)`, sin extremo, sin contabilidad de crédito y sin ciclo de recarga.
++       Necesita un `Buffering`, para la ventana de salida. Así es como `compress[Gzip]` y
++       `encode[Base64]` ejecutan un núcleo de flujo sobre un valor que se tiene a mano.
++   entry #input   la instancia de `Addressable` del medio de operando
++   entry #output   la instancia de `Addressable` del medio de resultado
++   entry #Transport   el tipo de demanda de aguas abajo
++   entry #Upstream   el tipo de demanda que se presenta aguas arriba
++   entry #regulation   la `Regulation` del tipo de demanda de aguas abajo
++   entry #translate   convierte la demanda de aguas abajo en la demanda que este conducto presenta aguas arriba
++   entry #quantum   el espacio de salida mínimo que necesita `step` para garantizar el progreso; `1` por defecto
++       `2` para un conducto cuyo átomo de salida más pequeño son dos elementos (un codificador
++       hexadecimal, un decodificador UTF-8 que emite un par sustituto).
++   entry #sizing   la ventana de salida que asigna a este conducto un controlador de flujo; por defecto, el bloque intermedio
++       Un conducto cuyo núcleo paga un coste fijo elevado por llamada (un cruce de JNI) y
++       expande su entrada (descompresión) lo redefine como el bloque de transferencia, de modo
++       que el coste fijo se amortiza sobre dieciséis veces más salida.
++   entry #step   transforma el rango legible de una región de origen en el espacio escribible de una slate de destino
++   entry #flush   emite el estado terminal después de que termine el flujo de origen; se llama repetidamente hasta que devuelve `0`
++       La implementación por defecto devuelve `0`. Un conducto que puede retener salida no
++       entregada más allá de un paso (un descompresor) debe redefinirlo: el primer `0` se toma
++       como el final del flujo.
++   entry #close   libera los recursos del conducto, una vez que la canalización ha terminado con él

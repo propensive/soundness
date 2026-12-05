@@ -1,0 +1,124 @@
+jiku 2 language
+
+@ 0 9 0 0f742da6c518923c1e4b1d1ea02f9893
++     detail
++         Erreur `↯/s.112.2` : _could not deframe the message because `reason`_. Levée, au moyen de
++         la `Tactic[Framing.Error]` qu'a capturée le given du tramage, au fil de la lecture de
++         l'itérateur tramé. La `reason` indique ce qui n'allait pas : `ShortRead` lorsque l'entrée
++         s'est terminée à l'intérieur d'une trame (`LengthPrefix` avec moins d'octets que n'en
++         promettait son en-tête, `ContentLength` avec un en-tête ou un corps tronqué) ;
++         `MissingLineFeed` lorsque `CrLf` a rencontré un retour chariot non suivi d'un saut de
++         ligne ; `MalformedLength` lorsque la valeur d'un en-tête `Content-Length` était absente ou
++         n'était pas un nombre ; et `UnknownHeader`, réservé à un en-tête que le protocole rejette
++         (`ContentLength` ignore actuellement les en-têtes non reconnus plutôt que de la lever).
+
+@ 0 5 0 024ed28d59c197711397eb17efb75bb9
++     detail
++         `JsonRpc.call(target, method, payload)` génère un identifiant UUID, enregistre une
++         promesse sous cet identifiant, place la `Request` sur le canal sortant de la cible, et
++         renvoie la paire `.Pending` de l'identifiant et de la promesse. `.outcome` l'attend ;
++         `.answer` la remplit ou l'annule lorsque la réponse arrive. L'identifiant est conservé
++         parce qu'une réponse d'erreur ne peut pas remplir la promesse et doit être rapprochée de
++         l'appelant par son identifiant.
+
+@ 0 8 0 0afcd983639a733d09b1d8499754b77a
++     detail
++         Deux surcharges. `JsonRpc.request(target: JsonRpc, method, payload)` est `.call` sans
++         l'identifiant : la `Promise[Json]` du résultat, que `.answer` remplit lorsque la réponse
++         arrive sur le lecteur de la connexion, ou annule si le pair a répondu par une erreur (la
++         faute n'est alors récupérable que par `.outcome` sur le `.Pending`).
++         `JsonRpc.request(url: HttpUrl, method, payload)` envoie la `Request` par POST à l'URL
++         dans une tâche et remplit la promesse avec le document de réponse ; elle a besoin d'un
++         `Monitor`, d'un `Probate` et d'un `Online` dans la portée, et un échec de connexion,
++         HTTP, de type de média ou d'analyse annule la promesse, si bien que l'appelant qui
++         attend voit une `Async.Error`.
+
+@ 0 6 0 0a2ff7ad470901f307aea3e635ccc67a
++     detail
++         `JsonRpc.outcome(pending)` attend la promesse, et a besoin d'un `Monitor` et d'une
++         `Tactic[JsonRpc.Error]`. Une réponse contenant un `result` est renvoyée sous forme de
++         `Json` ; une réponse contenant une `error` arrive sous la forme
++         `JsonRpc.Error(Failed, code, message)`, avec le code et le message du pair, que
++         l'appelant fait correspondre à son propre vocabulaire ; et une promesse annulée sans
++         faute enregistrée — la connexion s'est terminée avant — donne
++         `JsonRpc.Error(Abandoned)`. Les méthodes `#proxy` générées l'appellent.
+
+@ 0 6 0 047d2f2465352a6c03063defb8460bb9
++     detail
++         `JsonRpc.answer(json)` lit l'`id` de la réponse et exactement l'un de `result` et
++         `error` : un `result` remplit la promesse en attente avec `.receive`, et une `error`
++         enregistre la `.Failure` et l'annule avec `.receiveFailure`. Un document sans `id`
++         lisible, ou avec un identifiant que rien n'attend, est ignoré. Un répartiteur `.serve`
++         l'appelle pour tout document sans membre `method`, de sorte que le lecteur d'une
++         connexion peut fournir chaque document entrant à un seul répartiteur.
+
+@ 0 1 0 03fc6e87ef61b07107ca80563516d7b0
++   entry .receive
++     info
++         remplit avec son résultat l'appel en attente portant l'identifiant donné
+
+@ 0 3 0 00cfd4c211b4e5d316bc16b7440130cf
++     detail
++         `JsonRpc.receiveFailure(id, failure)` stocke la `.Failure` pour que `.outcome` la trouve
++         et annule la promesse enregistrée sous `id`, puisqu'une réponse d'erreur ne porte aucun
++         résultat avec lequel la remplir. `.answer` est l'appelant habituel.
+
+@ 0 3 0 11257da6f15cfc08002cac3a2577d132
++     detail
++         Renvoyé par `JsonRpc.call` et consommé par `JsonRpc.outcome`. L'identifiant est conservé à
++         côté de la promesse parce qu'une réponse d'erreur ne peut pas remplir la promesse et est
++         rapprochée par identifiant.
+
+@ 0 1 0 1c25de7c3623880a1c187f116662031f
++     entry #promise
++       info
++           la promesse que `JsonRpc.answer` remplit avec le résultat, ou annule en cas de faute
+
+@ 0 8 0 0bfbb4637e3425101dd1218e799e7827
++     detail
++         Erreur `↯/s.112.7` : _the JSON-RPC operation failed because `reason`_. Levée comme
++         exception par un répartiteur `JsonRpc.serve` pour une méthode que l'interface ne déclare
++         pas (`UnknownMethod`), et levée par `JsonRpc.outcome` — et donc par chaque méthode
++         `#proxy` générée — lorsque le pair a répondu par une erreur (`Failed`, `#code` et
++         `#detail` portant l'`error.code` et l'`error.message` du pair) ou lorsque la requête n'a
++         jamais reçu de réponse parce que sa promesse a été annulée (`Abandoned`). Un client de
++         protocole retrouve son propre vocabulaire d'erreurs à partir du code : un client LSP fait
++         correspondre `code` à une `Lsp.Error.Reason`.
+
+@ 0 3 0 10c413b637f921150663c50526100c01
++       detail
++           `UnknownMethod` (1), _the method name was not recognised by the dispatcher_ ; `Failed`
++           (2), _the peer answered the request with an error_ ; `Abandoned` (3), _the request was
++           never answered_. Le nombre est le numéro de détail de l'erreur.
+
+@ 0 6 0 189bcd9e439873a318b26afdb857c0a2
++     detail
++         `Sse.Source(capacity)` conserve les `capacity` derniers événements dans un anneau et en
++         alimente un flux en direct. `#put` estampille chaque événement avec son numéro de
++         séquence comme `id`, et `#stream(start)` est la chaîne des événements postérieurs à
++         l'identifiant `start` — rejoués depuis l'anneau, puis en direct au fur et à mesure qu'ils
++         sont placés — ce qui est le comportement de reconnexion que prescrit le protocole : un
++         client envoie le `Last-Event-ID` qu'il a vu, et la source reprend à partir de celui-ci.
+
+@ 0 3 0 1f353ecfb86306b51f500ea7a21d9609
++         La source est synchronisée ; des événements peuvent donc être placés depuis n'importe
++         quel thread ; mais chaque appel `#stream(start)` avec un point de départ remplace le
++         spool en direct, terminant le flux de tout consommateur antérieur ; une source alimente
++         donc un seul consommateur à la fois.
+
+@ 0 1 0 0aa5e871253c19a30e184048ad3659dd
++     entry .of
++       info
++           le statut correspondant à un code numérique, ou `Unset` pour un code non reconnu
+
+@ 0 2 0 10721fb0a8daba1d18b1e1010e95b21b
++       detail
++           `Grpc.Status.of(5)` est `Grpc.Status.NotFound`. Un canal lit ainsi le trailer
++           `grpc-status`, en traitant un code absent ou non reconnu comme `Unknown`.
+
+@ 0 5 0 0d52d8ba77a6009003b17aa4d52c8c45
++     detail
++         `Grpc.Metadata(entries)` est une liste de paires nom/valeur d'en-têtes envoyées à côté
++         des pseudo-en-têtes gRPC — le `containerd-namespace` de containerd, un jeton
++         d'autorisation. Les `defaults` d'un canal sont envoyés avec chaque appel, et les
++         métadonnées propres à un appel sont ajoutées à leur suite.

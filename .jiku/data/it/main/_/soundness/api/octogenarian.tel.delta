@@ -1,0 +1,591 @@
+jiku 2 language
+
+% 0 1 0 022378a86b5b29cf01b32295fd1639c6
+
+@ 0 10 0 08e4de721dec94481ac491fb14561c9d
++     - `gitBackends.commandlineGit` esegue il comando `git` trovato da
++       `gitCommands.searchpathGitCommand`, nella `WorkingDirectory` e nell'`Environment` in
++       ambito, registrando ogni invocazione come un `Commandline.Event`. È la scelta giusta quando
++       si vuole per intero il comportamento di git stesso: hook, filtri, credential helper,
++       submodule.
++     - `gitBackends.soundnessGit` è `Native`, il backend che legge e scrive da sé i file del
++       repository, nei formati di git stesso, così che un repository sia sempre uno che `git`
++       stesso capisce, e un'operazione su cui una parte si ferma per un conflitto possa essere
++       proseguita dall'altra. Non ha bisogno di alcun binario `git`, quindi funziona ovunque
++       funzionino la JVM o Scala Native. Oggetti (sciolti e impacchettati), ref, l'indice, la
++       configurazione, le note, i worktree collegati, il merge, il rebase e lo stash sono tutti
++       suoi.
+
+@ 0 8 0 11a9314004bca58806235e62f60b7a26
++     Il backend nativo raggiunge un repository sullo stesso filesystem tramite il suo percorso. Uno
++     remoto ha bisogno di un **trasporto**, e il package `gitTransports` ha un given per ciascuno
++     dei modi in cui git raggiunge un server: `smartHttp` (il protocollo smart di git su qualunque
++     `Http.Backend` sia in ambito), `sshCommand` (un `ssh` avviato come processo) e `soundnessSsh`
++     (il client SSH nativo, senza alcun binario `ssh`). `gitBackends.soundnessGit` prende quelli che
++     sono importati accanto a esso, e parla il protocollo di trasmissione, versione 2, su ciascuno;
++     un `Native(List(SmartHttp(), SshCommand()))` li nomina da sé. Il backend a riga di comando non
++     ha bisogno di nulla di tutto ciò: `git` porta con sé i propri trasporti.
+
+@ 0 10 0 1b0bad11ac971e7e01458ab6063519c8
++   entry .Ref   un percorso di riferimento completamente qualificato, `refs/heads/main`, come `Path on Git.Refs`
++       `Git.Ref` è l'alias `Path on Git.Refs`: un riferimento come `refs/heads/main`,
++       `refs/tags/v1` o `refs/notes/commits`, modellato come un percorso sul piano `Git.Refs`, quindi
++       si costruisce con `/` a partire da `Git.Refs`, oppure con `Git.Refs.heads`, `Git.Refs.tags`,
++       `Git.Refs.notes` e `Git.Refs.remotes`, ciascuno dei quali verifica i propri segmenti come
++       farebbe `git check-ref-format`, oppure si analizza dal testo con `Git.Refs.parse`. Un
++       `Git.Branch` e un `Git.Tag` conoscono ciascuno il proprio ref (`branch.ref`, `tag.ref`). Un
++       `Git.Ref` si converte in una `Git.Revision` dove ne è attesa una, poiché un percorso di ref
++       validato è già una revisione.
++   entry .Error   sollevato quando un'operazione Git non può essere completata, con un motivo numerato
+
+@ 0 2 0 1d598aeadd0a2b4916d19e4e562fb5a5
++         row  `Unsupported(operation)`  29  _`operation` is not supported by this backend_
++         row  `Unexpected`  30  _git reported an unexpected failure_  un fallimento che la tabella dei motivi non conosce; il messaggio di git è conservato come `detail` dell'errore
+
+@ 0 1 0 1e7f281355fae4260ecbb943361cb4c6
++         row  `Busy(path)`  35  _the repository at `path` is already open exclusively elsewhere in this program_  una seconda apertura `Exclusive` in questa JVM, senza `Git.OpenFlag.Await`
+
+@ 0 12 0 1dfdf6839445fef302e84cd084376479
++           Ciò che `annotationAt(hash)` rilegge: l'oggetto marcato, il suo tipo, il nome del tag,
++           chi lo ha creato e quando (assente in un tag scritto senza riga tagger), il messaggio, e
++           il blocco di firma con armatura ASCII se il tag è stato firmato.
++       entry #target   l'hash dell'oggetto marcato
++       entry #kind   il tipo dell'oggetto marcato, di solito `Commit`
++       entry #name   il nome del tag
++       entry #tagger   chi ha creato il tag e quando, se registrato
++       entry #message   il messaggio del tag, senza il ritorno a capo finale di git
++       entry #signature   il blocco di firma con armatura, se il tag è firmato
++     entry #text   il nome del tag
++     entry #ref   il riferimento completo del tag, `refs/tags/<name>`
++   entry .Branch   un branch identificato dal suo nome, distinto nel tipo da un tag o da un hash
+
+@ 0 8 0 1dc9df9f4ed7bacf0e50b1c49033c0e2
++         Un `Git.Signer` produce una firma con armatura ASCII sul payload di un commit o di un
++         tag, che l'handle inserisce come intestazione `gpgsig` di un commit o come blocco finale
++         di un tag. Se ne passa uno come `commit(…, signer = …)`, `amend(…, signer = …)` o
++         `annotatedTag(…, signer = …)`. `SshKeygen.Signer(key)` firma tramite
++         `ssh-keygen -Y sign`, e `Gpg.Signer()` tramite `gpg`; la firma non lascia mai il
++         processo, poiché l'oggetto è assemblato qui anziché da `git commit`.
++     entry #sign   la firma con armatura su un payload, sollevando `Git.Error(SigningFailed)` se non può essere creata
++   entry .Verifier   verifica la firma che porta un commit o un tag
+
+@ 0 90 0 18a345fae644908e1a348e6385279c9a
++           `Unconditional` sovrascrive qualunque cosa contenga il ref; `Absent` richiede che il ref
++           non esista (è così che si crea un branch o un tag); `Exactly(hash)` richiede che
++           contenga quell'hash. `.apply` solleva un `Optional[Git.Hash]` (il valore di una lettura
++           `Stale`) ad `Absent` o a `Exactly`, ed è così che si scrive ogni compare-and-swap. È
++           un'enum anziché un `Optional[Optional[Git.Hash]]`, che collasserebbe.
++       entry .apply   `Absent` per `Unset`, altrimenti `Exactly(hash)`
++       entry #expected   l'hash richiesto, oppure `Unset`
++     entry .Target   il contenuto di un ref: `Direct(hash)` o `Symbolic(ref)`
++     entry .StatusLine   una riga di stato con i suoi percorsi come testo, prima che vengano tipizzati sul piano di un handle
++       entry #index   lo stato dell'indice rispetto a HEAD, se cambiato
++       entry #worktree   lo stato del file di lavoro rispetto all'indice, se cambiato
++       entry #path   il percorso, relativo all'albero di lavoro
++       entry #origin   da dove proviene un percorso rinominato o copiato
++     entry .NoteEdit   una modifica a un albero di note: `Add`, `Append`, `Remove` o `Copy`
++         Ciò che `#editNotes` applica: `Add(target, body, force)`, `Append(target, body)`,
++         `Remove(target, ignoreMissing)` o `Copy(source, target, force)`.
++     entry .WorktreeEntry   un worktree collegato come lo elenca un backend; `Git.Worktree.Entry` è la forma dell'handle
++       entry #path   la radice del worktree
++       entry #head   il commit estratto, se presente
++       entry #branch   il branch estratto, se agganciato
++       entry #bare   se la voce è il repository bare stesso
++       entry #locked   il motivo del blocco, se il worktree è bloccato
++       entry #prunable   perché il worktree potrebbe essere eliminato, se potrebbe
++     entry #locate   dove si trova il repository che contiene un percorso, oppure `Unset` se non ce n'è
++     entry #init   crea un repository in un percorso, con un branch iniziale, bare o no
++     entry #clone   clona una sorgente (un percorso o un URL) in un percorso, riportando tramite un'attività
++     entry #head   dove si trova HEAD in una directory git
++     entry #readRef   il contenuto di un ref, diretto o simbolico, oppure `Unset` se non esiste
++     entry #listRefs   ogni ref sotto un prefisso con il suo hash
++     entry #peel   il commit che un oggetto tag nomina in ultima istanza
++     entry #updateRef   sposta o elimina un ref, a condizione di una `Expectation`, con un messaggio di reflog
++         Il compare-and-swap su cui poggia ogni operazione che sposta un ref: solleva `Moved`
++         quando il ref non contiene ciò che ci si aspettava, e `Locked` quando un altro processo ne
++         detiene il lock.
++     entry #updateSymbolicRef   fa puntare un ref simbolico come `HEAD` a un altro ref
++     entry #resolve   l'hash che un'espressione di revisione nomina, oppure `Unset`
++     entry #revList   i commit raggiungibili da una revisione, dal più recente, eventualmente delimitati, limitati o filtrati per percorso
++     entry #reflog   il reflog di un ref, o di `HEAD`
++     entry #mergeBase   il miglior antenato comune di due commit, se esiste
++     entry #isAncestor   se un commit è raggiungibile da un altro
++     entry #readObject   il tipo e il contenuto grezzo di un oggetto, oppure `Unset`
++     entry #readObjects   gli hash, i tipi e il contenuto di più oggetti in una volta
++     entry #writeObject   memorizza contenuto grezzo come oggetto di un tipo, restituendone l'hash
++     entry #diffTree   le differenze tra i file di due alberi
++     entry #status   lo stato dell'indice e dei file di lavoro, come righe di stato
++     entry #add   mette in stage dei percorsi, oppure tutto con `all`
++     entry #remove   rimuove dei percorsi dall'indice, e dall'albero di lavoro a meno di `cached`
++     entry #move   rinomina un percorso nell'indice e nell'albero di lavoro
++     entry #restore   ripristina dei percorsi nell'indice o nell'albero di lavoro da una sorgente
++     entry #clean   elimina i file non tracciati, restituendo i percorsi rimossi
++     entry #writeTree   scrive l'indice come oggetto albero, restituendone l'hash
++     entry #readTree   allinea l'indice (e, per `Hard`, i file di lavoro) a HEAD, come dice un `ResetMode`
++     entry #diffWorktree   i file di lavoro o l'indice rispetto a HEAD o a una revisione
++     entry #tracked   ogni percorso che l'indice traccia
++     entry #conflicts   ogni percorso in conflitto
++     entry #checkout   esegue il checkout di una revisione, staccando HEAD
++     entry #switch   passa a un branch, creandolo prima se richiesto
++     entry #merge   esegue il merge di una revisione in HEAD secondo una politica di fast-forward
++     entry #cherryPick   applica dei commit su HEAD
++     entry #revert   applica l'inverso di dei commit su HEAD
++     entry #rebase   esegue il rebase di HEAD su una revisione, con delle opzioni
++     entry #sequence   prosegue, salta, annulla o abbandona l'operazione in corso
++     entry #operation   l'operazione in corso, se presente
++     entry #stash   salva lo stato non committato come voce dello stash, restituendone il commit, oppure `Unset` se non c'era nulla
++     entry #stashes   le voci dello stash, dalla più recente
++     entry #applyStash   applica una voce dello stash, ripristinando anche l'indice se richiesto, e la elimina se richiesto
++     entry #dropStash   elimina una voce dello stash
++     entry #readNote   la nota su un bersaglio in un ref di note, se presente
++     entry #listNotes   ogni nota in un ref di note, come coppie di blob della nota e bersaglio
++     entry #editNotes   crea un nuovo commit di note da un commit di base e una modifica, su nessun ref
++         L'handle poi vi sposta il ref delle note con un compare-and-swap, ed è questo che impedisce
++         a due scrittori di sovrascriversi a vicenda le note.
++     entry #configRead   ogni chiave e valore di una sorgente di configurazione
++     entry #configWrite   imposta una chiave, o vi aggiunge un valore
++     entry #configUnset   rimuove il valore di una chiave, o tutti i suoi valori
++     entry #remoteRefs   ogni ref che un remote annuncia, con il suo hash
++     entry #fetch   esegue il fetch di refspec da un remote, restituendo i ref aggiornati
++     entry #push   esegue il push di refspec verso un remote secondo una politica di forzatura, restituendo l'esito di ciascun ref
++     entry #worktrees   ogni worktree collegato
++     entry #addWorktree   aggiunge un worktree collegato in un percorso, estratto a una revisione
++     entry #removeWorktree   rimuove un worktree collegato
++     entry #lockWorktree   blocca un worktree collegato, con un motivo
++     entry #unlockWorktree   sblocca un worktree collegato
++     entry #moveWorktree   sposta un worktree collegato in un altro percorso
++     entry #pruneWorktrees   rimuove i record dei worktree le cui directory sono sparite, restituendone i percorsi
++   entry .OpenFlag   i flag che un'apertura può prendere: `Await`
++       `Await` attende che un handle esclusivo in conflitto in questa JVM si chiuda, anziché
++       fallire subito con `Busy`. Si passa come `path.open[Git.Repo](Exclusive & Write, Git.OpenFlag.Await)`.
++       L'esclusività è arbitrata solo tra gli handle di questa JVM, tramite lo stesso registro
++       degli handle di directory di galilei; un altro processo non viene mai atteso.
++   entry .Repo   la forma in cui un percorso si apre come repository: il suo database degli oggetti e i suoi ref, prestando un `Handle`
+
+@ 0 6 0 0b3c5ed619f51f30064eb31a6d8ab4a2
++           Ogni scrittura che sposta un ref prende la lettura `Stale` da cui dipende e solleva
++           `Git.Error(Moved(ref, expected, actual))` se il ref non la contiene più: un
++           compare-and-swap, l'unica difesa contro un altro processo che scrive lo stesso
++           repository. La creazione di un branch o di un tag dipende invece dalla sua assenza,
++           quindi `.makeBranch` e `.makeTag` non prendono alcuna lettura e sollevano
++           `Moved(ref, Unset, actual)` se il nome esiste.
+
+@ 0 68 0 05924d591e9577f21ea671dee2eb7d87
++       entry .revList   gli hash raggiungibili da una revisione, dal più recente, fermandosi facoltativamente a `until`, come lista `Stale`
++       entry .reflog   la storia locale di dove ha puntato un ref, dal più recente, come `Stale[List[ReflogEntry]]`
++           Di `HEAD` a meno che non sia dato `ref`: la registrazione che rende recuperabile un
++           reset sbagliato.
++       entry .mergeBase   il miglior antenato comune di due commit, oppure `Unset` se non ne hanno
++       entry .isAncestor   se un commit è raggiungibile da un altro
++       entry .exists   se un oggetto con un dato hash è nel database
++       entry .show   qualsiasi oggetto dato il suo hash, come `Git.Object`; solleva `NoSuchObject` se assente
++       entry .commitAt   il commit con un dato hash, come `Commit`; solleva `NoSuchObject` per qualsiasi altro oggetto
++           Si chiama `commitAt`, non `commit`, perché `commit` è il verbo di scrittura del
++           worktree e un handle subordinato a un permesso non può fare overloading.
++       entry .treeAt   le voci dell'albero con un dato hash; solleva `NoSuchObject` per qualsiasi altro oggetto
++       entry .blobAt   il contenuto del blob con un dato hash, come `Data`; solleva `NoSuchObject` per qualsiasi altro oggetto
++       entry .annotationAt   l'oggetto tag annotato con un dato hash; solleva `NoSuchObject` per qualsiasi altro oggetto
++       entry .verifyCommit   verifica la firma di un commit con il `Git.Verifier` nell'ambito
++           `Unknown("the commit is not signed")` per un commit non firmato; altrimenti
++           `Good(signer)` o `Bad(detail)`. Richiede un given `Git.Verifier`, come
++           `SshKeygen.Verifier(allowedSigners)` o `Gpg.Verifier()`.
++       entry .verifyTag   verifica la firma di un tag con il `Git.Verifier` nell'ambito, come `Stale[Git.Verification]`
++           `Stale`, perché il nome di un tag è un ref. `Unknown` per un tag leggero o per
++           un'annotazione non firmata.
++       entry .config   presta a un blocco la configurazione propria del repository, in sola lettura
++           `repo.config { config ?=> config.get[Text](key).value }`. La configurazione globale e
++           quella di sistema si aprono invece sui loro file: con `gitconfig: Path on Linux` il
++           file dell'utente, `gitconfig.open[Git.Config](Read) { config ?=> … }`.
++       entry .effectiveConfig   presta ogni ambito che git consulterebbe per questo repository, in sola lettura
++           La configurazione di sistema, globale, locale e del worktree insieme, con prevalenza
++           dell'ultima impostazione, come le legge git. Non può essere scritta.
++       entry .note   la nota allegata a un commit in un ref di note, come `Stale[Optional[Text]]`
++           In `Git.Refs.defaultNotes` (`refs/notes/commits`) a meno che non sia dato `ref`; `Unset`
++           dove non c'è alcuna nota.
++       entry .notes   ogni nota in un ref di note, come mappa `Stale` dal commit annotato al blob della nota
++       entry .remotes   ogni remote, letto dalla configurazione del repository, come `Stale[List[Remote]]`
++       entry .remote   un remote dato il suo nome, come `Stale[Optional[Remote]]`
++       entry .remoteRefs   ogni ref che un remote annuncia, con il suo hash, come mappa `Stale`
++           Richiede un `Internet`. Le letture sono ciò che trasporta un `Git.Push.Force.Lease`.
++       entry .upstream   il remote e il branch che un branch segue, se configurati, come coppia `Stale`
++       entry .worktrees   ogni worktree collegato, come `Stale[List[Git.Worktree.Entry]]`
++           Ogni voce è la lettura che prendono le scritture sui worktree (`.removeWorktree`,
++           `.lockWorktree`, `.unlockWorktree`, `.moveWorktree`).
++       entry .operation   il merge, il rebase, il cherry-pick, il revert o la bisezione in corso, se ce n'è uno, come `Stale`
++       entry .updateRef   sposta o elimina un ref, condizionatamente a una sua lettura `Stale`
++           `updateRef(ref, to, from, message)`: imposta `ref` a `to` (o lo elimina, per `Unset`)
++           se contiene ancora `from.value`, altrimenti solleva `Moved`; `message` è la riga del
++           reflog. Richiede `Grant.Write`.
++       entry .forceRef   sposta o elimina un ref incondizionatamente, sovrascrivendo ciò che contiene
++       entry .updateSymbolicRef   fa puntare un ref simbolico come `HEAD` a un `Git.Ref`
++       entry .writeObject   memorizza un contenuto grezzo come oggetto di un certo tipo, restituendone l'hash
++       entry .makeBranch   crea un branch su un commit, senza farne il checkout; solleva `Moved` se esiste
++           La creazione è condizionata all'assenza del branch, quindi non si prende alcuna
++           lettura. Per creare e fare il checkout in un solo passo, `switch(branch, head, create
++           = true)` su un worktree.
++       entry .deleteBranch   elimina un branch, condizionatamente a una lettura della sua punta; ne rifiuta uno non integrato se non forzato
++           Solleva `Unmerged(branch, tip)` se la punta non è un antenato di HEAD e `force` è
++           false, e `Moved` se il branch non contiene più `at.value`.
++       entry .renameBranch   rinomina un branch, condizionatamente a una lettura della sua punta; HEAD lo segue se vi era agganciato
++       entry .makeTag   crea un tag leggero su un commit; solleva `Moved` se esiste
++       entry .annotatedTag   scrive un oggetto tag annotato con un messaggio, facoltativamente firmato, e ne restituisce l'hash
++           `annotatedTag(tag, at, message, tagger, signer)`: il tagger è l'identità configurata a
++           meno che non sia dato, con la data di adesso; un `Git.Signer` aggiunge una firma con
++           armatura, che `git tag -v` accetta. Il ref del tag viene creato condizionatamente alla
++           sua assenza.
++       entry .deleteTag   elimina un tag, condizionatamente a una lettura del suo oggetto (annotato o no, come lo riporta `tags()`)
++       entry .configure   presta a un blocco la configurazione propria del repository, in lettura e scrittura
++           `repo.configure { config ?=> config.set(key, value) }`. Richiede `Grant.Write`.
++       entry .addNote   allega una nota a un commit, condizionatamente a una lettura del ref di note; restituisce il commit delle note
++           `addNote(target, body, from, ref, force)`: `from` è `repo.ref(ref)`, la lettura del
++           ref di note (`Git.Refs.defaultNotes` a meno che non sia dato `ref`). Solleva
++           `NoteExists` se una nota è già allegata e `force` è false, e `Moved` se il ref di note
++           si è spostato da quando `from` è stato letto: è così che le attestazioni di build e
++           altri metadati fuori banda viaggiano con un repository senza che uno scrittore
++           sovrascriva un altro.
+
+@ 0 5 0 14e00d4b407b39b6064407d7c0e1ee83
++   entry .cloneCommit   clona esattamente un commit: un fetch superficiale di esso in un repository nuovo, con il checkout
++       `Git.cloneCommit(source, target, commit, activity)` inizializza un repository in
++       `target`, esegue il fetch di quell'unico commit a profondità 1 e ne fa il checkout, con
++       HEAD staccato. Il server deve consentire il fetch per hash
++       (`uploadpack.allowReachableSHA1InWant`, o il protocollo versione 2). Richiede un
++       `Internet`, un `Git.Backend^` e una `Tactic[Git.Error]`.
+
+@ 0 4 0 0aff700106d6d3dc0a9639a83fbbeb85
++       Ciò che `log()` elenca e `commitAt(hash)` legge: l'hash proprio del commit, l'albero di
++       cui è un'istantanea, i suoi genitori (nessuno per un commit radice, due per un merge), chi
++       lo ha scritto e chi ne ha fatto il commit (ciascuno una `Git.Signature`, con un
++       timestamp), il blocco della firma con armatura se porta un'intestazione `gpgsig`, e il
++       suo messaggio senza il carattere di nuova riga finale che git aggiunge.
+
+@ 0 7 0 1b56f0b6f9e7a26d0e63b02cd17f34a0
++   entry #commit   l'hash proprio del commit
++   entry #tree   l'hash dell'albero di cui è un'istantanea
++   entry #parents   i suoi genitori, dalla storia più vecchia: nessuno per un commit radice, due per un merge
++   entry #author   chi lo ha scritto e quando
++   entry #committer   chi ne ha fatto il commit e quando
++   entry #signature   la firma con armatura dalla sua intestazione `gpgsig`, se è firmato
++   entry #message   il messaggio, senza il carattere di nuova riga finale che git memorizza
+
+@ 0 3 0 199d41dc8dc2e7520ef530ab7a998f89
++       È la scelta quando si vuole il comportamento di git per intero — hook (ma non su
++       `commit`, che assembla l'oggetto da sé), filtri, credential helper, submodule — e porta
++       con sé i trasporti di git, quindi un URL remoto non richiede nient'altro.
+
+@ 0 3 0 1225231739b61f7c0f179eff2d660e94
++       `.reason` è la tabella che legge lo standard error di git come `Git.Error.Reason`;
++       qualsiasi cosa non riconosciuta è `Unexpected`, con il messaggio conservato come `detail`
++       dell'errore, quindi nulla viene scartato. L'impossibilità di eseguire `git` del tutto è
++       `CannotExecuteGit`.
+
+@ 0 5 0 1a1f8aaa5a84499e15b2f5b0ba5ac2ee
++       `Gpg.Signer()` produce una firma separata, con armatura, sul payload di un commit o di un
++       tag con la chiave predefinita, oppure con `key` (un id di chiave, un'impronta o uno user
++       id); `Gpg.Verifier()` ne verifica una rispetto al portachiavi, leggendo `GOODSIG`,
++       `BADSIG` e il resto dalle righe di stato leggibili dalla macchina di gpg. Entrambi
++       eseguono `gpg` nella `WorkingDirectory` e nell'`Environment` nell'ambito, registrando nel
++       log come `Exec.Event`, e riportano l'impossibilità di eseguirlo come
+
+@ 0 4 0 18be6678475f564f05f458ddfced1eb1
++   entry .Signer   firma con la chiave OpenPGP predefinita, o con `key`, tramite `gpg -bsa`
++     entry #sign   la firma con armatura su un payload; solleva `Git.Error(SigningFailed)` se gpg fallisce
++   entry .Verifier   verifica rispetto al portachiavi tramite `gpg --verify`
++     entry #verify   `Good(userId)` per una riga `GOODSIG`, `Bad` per `BADSIG`, altrimenti `Unknown`
+
+@ 0 6 0 08614cc8834e12ae1867dbe789774c39
++       Un `Transport` per il backend nativo che raggiunge un server come fa git stesso: un
++       processo `ssh` per servizio, che esegue `git-upload-pack` o `git-receive-pack` sul server
++       con il protocollo versione 2 richiesto tramite la variabile `GIT_PROTOCOL` (inviata con
++       `SendEnv`, che il server rispetta dove il suo `AcceptEnv` lo consente). Sono comprese sia
++       la forma `ssh://[user@]host[:port]/path` sia quella simile a `scp` `[user@]host:path`,
++       tramite `SshAddress.parse`. Si applicano la configurazione `ssh` dell'utente, le sue
++       chiavi e il suo agent, come in una shell.
+
+@ 0 4 0 1ba7c10479ee346f19ebc91a0bb8c86e
++   entry .Signer   firma con la chiave privata a un percorso, tramite `ssh-keygen -Y sign -n git`
++     entry #sign   la firma con armatura su un payload; solleva `Git.Error(SigningFailed)` se ssh-keygen fallisce
++   entry .Verifier   verifica rispetto ai principal e alle chiavi di un file di firmatari ammessi
++     entry #verify   `Good(principal)` se la chiave è ammessa e la firma è valida; `Unknown` se nessun principal corrisponde; altrimenti `Bad`
+
+@ 0 6 0 0c86f802f4207d611ac05f594768fdeb
++       `commandlineGit` esegue il comando `git` e ha quindi ogni comportamento, trasporto e
++       credential helper di git. `soundnessGit` è `Native`, che legge e scrive da sé i file
++       del repository e non ha bisogno di `git`; un repository remoto richiede allora un
++       `Transport`, e `soundnessGit` prende ognuno di quelli dati là dove viene evocato. Quindi un
++       programma che clona, fa fetch o push in rete con il backend nativo importa accanto a esso
++       i trasporti che vuole da `gitTransports`.
+
+@ 0 8 0 0d46821adf49cbde16f26b4217e87954
++   entry .soundnessGit   il backend nativo: legge e scrive da sé i file del repository, senza binario `git`
++       `Native` con ogni `Transport` dato nell'ambito là dove viene evocato. Senza alcuno
++       raggiunge per percorso i repository sullo stesso filesystem, e solleva
++       `Git.Error(Unsupported(the transport for <url>))` per qualsiasi altro URL; un programma che
++       fa fetch da un remote o push verso di esso tramite HTTP o SSH importa accanto a esso
++       `gitTransports.smartHttp`, `sshCommand` o `soundnessSsh`.
++       Si importa per nome, poiché `import soundness.*` non importa i given;
++       `gitBackends.commandlineGit` è l'alternativa che esegue il comando `git`.
+
+% 10 1 0 0fd6e307eb9be4030b5fcb944212f975
+
+@ 0 4 0 093c649d74a7a6ff07aacfe1a8cae48c
++       Un `Transport` è il modo in cui `Native` raggiunge un URL: `SmartHttp` tramite HTTP(S),
++       `SshCommand` tramite un `ssh` avviato come processo, e `SshNative` tramite il client SSH
++       nativo. I given qui costruiscono ciascuno dal contesto di cui ha bisogno, e
++       `gitBackends.soundnessGit` prende quelli che sono importati accanto a esso. Il backend da
++       riga di comando non ne richiede nessuno.
+
+% 2 1 0 0411d32720ea301f0c8f503cbe59c880
+
+% 0 1 0 0def6380f37aba280673fb268c180d6d
+
+@ 0 6 0 0c92e64df93a3dff0289dc3fe1598755
++       `Native` è l'implementazione in puro Scala di `Git.Backend`: ogni operazione che compie
++       un handle `Git.Repo` o `Git.Worktree` viene eseguita leggendo e scrivendo i file propri
++       del repository, nei formati di git, quindi un repository che tocca è sempre uno che
++       `git` stesso comprende, e un'operazione che una delle due parti interrompe su un
++       conflitto l'altra può proseguirla. `gitBackends.soundnessGit` è il given costruito da
++       `Native`, scelto importandolo per nome; `gitBackends.commandlineGit` è l'alternativa
++       che esegue il comando `git`.
+
+% 10 1 0 0dfb9fca4ed1b277067c46c3af81b730
+
+@ 0 29 0 1dabfe7f8d6366441f5ce99e9f773a7a
++       - **Oggetti**: oggetti sciolti sotto `objects/`, packfile sotto `objects/pack/` con i
++         loro indici `.idx` (con i delta per offset e per riferimento risolti), e i depositi
++         nominati in `objects/info/alternates`. Gli oggetti che scrive sono sempre sciolti,
++         scritti con un nome temporaneo e spostati al loro posto, così un lettore concorrente
++         non vede mai un oggetto parziale; un pack ricevuto da un fetch o da un clone viene
++         tenuto intero in memoria e spacchettato in oggetti sciolti.
++       - **Ref**: ref sciolti, `packed-refs`, ref simbolici e reflog. Ogni scrittura che sposta
++         un ref è un compare-and-swap sotto un file `<ref>.lock` preso con una creazione
++         esclusiva: un lock già detenuto è `Git.Error(Locked)`, e un ref che non contiene più
++         ciò che diceva la lettura `Stale` del chiamante è `Git.Error(Moved)`, segnalato con il
++         nome usato dal chiamante (`HEAD`), come lo segnala git.
++       - **Configurazione**: il file di sistema (`/etc/gitconfig`, o su Windows
++         `%PROGRAMDATA%\Git\config` e l'`etc\gitconfig` dell'installazione di git nel `PATH`), i file
++         XDG e `~/.gitconfig`, il `config` del repository e, quando è impostato
++         `extensions.worktreeconfig`, `config.worktree`, nell'ordine di git, con i file
++         `include.path` inseriti. L'identità del committer proviene da `user.name` e `user.email`, e
++         `core.logallrefupdates` decide se si scrivono i reflog. Quando `core.fileMode` è false, il
++         bit di esecuzione di un file di lavoro viene ignorato, e quando `core.symlinks` è false, un
++         link viene estratto come un file che contiene la sua destinazione, come fa git su Windows.
++         Un percorso che git ha scritto come `C:/…` è il percorso con radice nell'unità che indica.
++       - **L'indice e l'albero di lavoro**: il file d'indice (versione 2, con le estensioni
++         sconosciute preservate), i file `.gitignore` e `info/exclude`, status, add, remove,
++         move, restore, clean, checkout e switch.
++       - **Sequenziamento**: merge (con un merge a tre vie diff3 e marcatori di conflitto),
++         cherry-pick, revert, rebase e lo stash, con gli stessi file di stato che usa git
++         (`MERGE_HEAD`, `CHERRY_PICK_HEAD`, `sequencer/`, `rebase-merge/`, `refs/stash`), così
++         `git` può proseguire o annullare un'operazione che `Native` ha interrotto, e
++         viceversa.
++       - **Note** sotto qualsiasi ref di note, **worktree collegati** (registro `worktrees/`), e
++         **trasferimenti**: fetch, push, clone e `remoteRefs`, verso un repository sullo stesso
++         filesystem per percorso, o tramite il protocollo di trasmissione attraverso un
++         `Transport`.
+
+@ 0 8 0 099fa0cbfd8dc18e11ab1d13f0ff7b66
++       Un repository sullo stesso filesystem si raggiunge con il suo percorso, o con un URL
++       `file://`, `./` o `../`, come `Peer.Local`, senza alcun trasporto. Qualsiasi altro URL
++       richiede un `Transport` che lo accetti, dalla lista `transports` con cui è costruito il
++       backend: `SmartHttp()` (il componente `http`) per `http://` e `https://`, e
++       `SshCommand()` (il componente `ssh`) o `SshNative()` (il componente `sshNative`) per gli
++       URL `ssh://` e gli indirizzi `host:path` in stile `scp`. `gitBackends.soundnessGit` è
++       `Native` con i trasporti dati nell'ambito, e senza alcuno raggiunge solo i repository
++       locali; un URL che nessun trasporto accetta è
++       `Git.Error(Unsupported(the transport for <url>))`.
+
+@ 0 69 0 06814e67aa3db5141d9590a1b84b5d33
++   entry #locate   trova il repository a cui appartiene un percorso: la sua directory git, la directory comune e il worktree
++       Una directory con una directory `.git` è un worktree; una il cui `.git` è un file che
++       nomina un `gitdir:` è un worktree collegato, la cui directory git nomina quella
++       condivisa in `commondir`; una directory con `HEAD`, `objects` e `refs` è essa stessa
++       una directory git (un repository bare, o un `.git` il cui genitore è il worktree).
++       Qualsiasi altra cosa, o un percorso che non esiste, è `Unset`. È ciò che consultano
++       `path.open[Git.Repo]` e `open[Git.Worktree]`.
++   entry #init   crea un repository, con `HEAD` sul branch iniziale
++       Crea `objects/`, `refs/heads/`, `refs/tags/`, `info/` e il resto, scrive `HEAD` come ref
++       simbolico al branch (`main` se non se ne nomina nessuno), un `config` con
++       `core.repositoryformatversion`, `core.filemode`, `core.bare` e, per un repository non bare,
++       `core.logallrefupdates`, e il file `description`. Come fa git, mette alla prova il filesystem:
++       `core.filemode` è false dove un bit di esecuzione non resta come è stato impostato, e
++       `core.symlinks = false` viene aggiunto dove non si può creare un link simbolico. Un repository
++       bare si crea nella destinazione stessa, altrimenti nel suo `.git`. I file già presenti vengono
++       mantenuti, quindi reinizializzare è innocuo. `Git.init` è la porta d'ingresso.
++   entry #clone   fa il fetch di un repository in uno nuovo e fa il checkout del suo branch predefinito
++       Si connette alla sorgente (un percorso locale, o un URL che qualche trasporto accetta),
++       chiede il suo `HEAD` simbolico per scegliere il branch quando non se ne nomina nessuno,
++       inizializza la destinazione, scrive il remote `origin` con il consueto refspec di fetch
++       (`+refs/heads/*:refs/remotes/origin/*`, o `+refs/heads/*:refs/heads/*` per un clone
++       bare), fa il fetch e, per un clone non bare, crea il branch locale con il suo upstream
++       configurato, fa il checkout dell'albero e scrive l'indice. Una `depth` produce un clone
++       shallow il cui file `shallow` git rispetta. Richiede una prova di `Internet`, e clonare
++       i submodule ricorsivamente è `Git.Error(Unsupported(cloning submodules recursively))`.
++       La `Git.Activity` che riceve segnala le fasi `Receiving` e `Checkout`.
++   entry #head   che cos'è `HEAD`: agganciato a un branch, magari non ancora nato, o staccato su un hash
++       Un `HEAD` simbolico è `Git.Head.Attached` con la punta del branch, o `Unset` per un
++       branch non ancora nato; uno diretto è `Git.Head.Detached`. Un repository senza `HEAD`
++       leggibile è `Git.Error(NoSuchRef(HEAD))`.
++   entry #readRef   il contenuto di un ref, diretto o simbolico, dal file sciolto o da `packed-refs`
++   entry #listRefs   ogni ref sotto un prefisso, con il suo hash, in ordine di nome
++       I ref sciolti mettono in ombra quelli impacchettati con lo stesso nome, come accade per
++       git.
++   entry #peel   segue i tag annotati fino all'oggetto che nominano in ultima istanza
++   entry #updateRef   compare-and-swap di un ref: lo sposta o lo cancella se contiene ciò che ci si aspettava
++       Prende `<ref>.lock` con una creazione esclusiva (`Git.Error(Locked)` se un altro
++       processo lo detiene), confronta il valore corrente del ref con la
++       `Git.Backend.Expectation` (`Git.Error(Moved)` se differisce), scrive o cancella, e
++       aggiunge una riga di reflog con il messaggio quando lo dice `core.logallrefupdates`. Un
++       ref impacchettato che viene aggiornato si scrive sciolto. È la primitiva su cui poggia
++       ogni verbo che sposta un ref su un handle.
++   entry #updateSymbolicRef   fa puntare un ref simbolico (come `HEAD`) a un altro ref
++   entry #resolve   un'espressione di revisione in un hash, o `Unset` se nulla corrisponde
++       Comprende hash completi e abbreviati non ambigui, `HEAD` e `@`, nomi di ref provati
++       nell'ordine di git (`refs/<name>`, `refs/tags/<name>`, `refs/heads/<name>`,
++       `refs/remotes/<name>`, …), voci di reflog come `<ref>@{n}`, e i suffissi `~n`, `^n`,
++       `^{}`, `^{commit}`, `^{tree}` e `^{tag}`, che si legano da destra.
++   entry #revList   i commit raggiungibili da una revisione e non da un'altra, dal più recente
++       Percorre i genitori a partire da `from`, fermandosi a `until` e al confine `shallow`, in
++       ordine decrescente di data di commit; `limit` limita il numero e `paths` tiene solo i
++       commit che cambiano uno di essi. Una revisione non risolvibile è
++       `Git.Error(NoSuchRef)`.
++   entry #reflog   il reflog di un ref (`HEAD` per impostazione predefinita), dal più recente
++   entry #mergeBase   l'antenato comune più vicino di due commit, o `Unset` se non ce n'è
++   entry #isAncestor   se un commit è raggiungibile da un altro
++   entry #readObject   il genere e i byte di un oggetto, dal deposito sciolto, da un pack o da un alternate
++       `Unset` quando nessun deposito lo ha. I pack vengono rielencati quando un hash non si
++       trova, poiché un altro processo potrebbe aver rifatto i pack.
++   entry #readObjects   più oggetti in una volta, saltando quelli mancanti
++   entry #writeObject   salva un oggetto sciolto e ne restituisce l'hash
++       Calcolato come lo calcola git, sull'intestazione `<kind> <size>\0` e sui byte; un
++       oggetto già presente non viene riscritto.
++   entry #diffTree   le differenze di file tra due alberi, come `Delta` con hunk
++   entry #status   lo stato dell'indice e dell'albero di lavoro di ogni percorso, come lo riporta `git status --porcelain`
++       Confronta l'albero di `HEAD`, l'indice e i file di lavoro, rispettando `.gitignore` e
++       `info/exclude`; `ignored` e `untracked` dicono se quei file vengono elencati. Le voci
++       d'indice i cui dati stat corrispondono ancora al file sono considerate affidabili senza
++       calcolarne l'hash, come consentono le regole racy-git di git.
++   entry #add   mette in stage dei percorsi, o con `all` ogni modifica sotto il worktree
++       Scrive i blob dei file e aggiorna l'indice, rispettando `.gitignore` per i file non
++       ancora in stage; un percorso che non corrisponde a nessun file e non è in stage è
+
+@ 0 29 0 16c184398d1f3f0d0b976eb900fb26c5
++   entry #remove   rimuove dei percorsi dall'indice e, a meno di `cached`, dall'albero di lavoro
++       Un percorso che l'indice non traccia è `Git.Error(Untracked(path))`, e un file il cui
++       contenuto in stage o di lavoro differisce da `HEAD` è `Git.Error(Dirty)` senza `force`.
++   entry #move   rinomina un percorso tracciato nell'indice e su disco
++   entry #restore   ripristina dei percorsi dall'indice o da una revisione sorgente, nell'indice, nei file di lavoro o in entrambi
++   entry #clean   cancella i file non tracciati, e con `directories` le directory non tracciate, restituendo ciò che è stato rimosso
++       I file ignorati vengono rimossi solo quando è impostato `ignored`.
++   entry #writeTree   scrive l'indice come oggetto albero e ne restituisce l'hash
++       Un indice con voci non fuse è `Git.Error(Conflict(paths))`.
++   entry #readTree   reimposta l'indice, e per `ResetMode.Hard` i file di lavoro, a `HEAD`
++       `Soft` non cambia nulla; `Mixed` riscrive l'indice da `HEAD` lasciando i dati stat non
++       verificati, così il successivo status calcola l'hash di ogni file; `Hard` riscrive
++       anche i file di lavoro, confrontando con ciò che è su disco anziché con l'indice, così
++       un file modificato viene sostituito. Qualsiasi altra modalità è
+
+@ 0 75 0 0fa8b94e91e7ae0817f74cb187f8e306
++   entry #diffWorktree   le differenze tra i file di lavoro (o l'indice, con `staged`) e `HEAD` o una revisione
++   entry #tracked   ogni percorso nell'indice
++   entry #conflicts   i percorsi con voci d'indice non fuse
++   entry #checkout   sposta `HEAD` su una revisione, staccandolo, e aggiorna l'indice e i file
++       Di un nome di branch si fa il checkout agganciato, di qualsiasi altra cosa staccato. I
++       percorsi modificati nell'indice o nell'albero di lavoro che il checkout sovrascriverebbe
++       lo rendono `Git.Error(Dirty)`.
++   entry #switch   sposta `HEAD` su un branch, creandolo dal commit corrente con `create`
++       Senza `create`, un branch che non esiste è `Git.Error(NoSuchRef)`, e lo switch è un
++       checkout del branch, agganciato. Con esso, il branch viene creato al commit corrente da
++       un compare-and-swap che se lo aspetta assente, quindi un branch che esiste già è
++       `Git.Error(Moved)`, e `HEAD` viene fatto puntare a esso senza toccare i file.
++   entry #merge   fonde una revisione in `HEAD`: fast-forward, un commit di merge, o un arresto sui conflitti
++       Rispetta la politica `FastForward`, scrive marcatori di conflitto da un merge diff3
++       delle due parti rispetto alla loro base di merge, e in caso di conflitti lascia
++       `MERGE_HEAD` e `MERGE_MSG` perché `sequence` prosegua o annulli. Firmare un commit di
++       merge in modo nativo è `Git.Error(Unsupported)`.
++   entry #cherryPick   applica dei commit uno per uno su `HEAD`, fermandosi al primo conflitto
++       Scrive `CHERRY_PICK_HEAD` e una lista di cose da fare `sequencer/` che conserva l'elemento
++       corrente, esattamente come fa git, così entrambe le parti possono proseguire. Con
++       `noCommit` le modifiche vengono messe in stage e non si crea alcun commit; altrimenti un
++       pick che non cambia nulla è `Git.Error(NothingToCommit)`.
++   entry #revert   applica l'inverso di dei commit su `HEAD`, come fa `cherryPick` al contrario
++   entry #rebase   riapplica i commit successivi a `upstream` su `onto`, fermandosi su un conflitto
++       Conserva il suo stato in `rebase-merge/`, con un pick interrotto già in `done`, come lo
++       dispone git. Le `Git.Rebase.Option` per il sign-off e simili vengono rispettate;
++       `--autosquash` è `Git.Error(Unsupported)`.
++   entry #sequence   prosegue, salta o annulla il merge, il cherry-pick, il revert o il rebase in corso
++       Legge i file di stato presenti per capire di quale operazione si tratti;
++       `Git.Error(NoOperationInProgress)` se non ce n'è nessuna. Proseguire un rebase in stile
++       `am` e saltare un merge sono `Git.Error(Unsupported)`.
++   entry #operation   l'operazione in corso, se c'è, con i suoi percorsi in conflitto
++   entry #stash   salva l'indice e le modifiche di lavoro come voce di stash e reimposta l'albero
++       Scrive i tre commit che scrive git (l'indice, i file non tracciati se richiesto, e lo
++       stash stesso) sotto `refs/stash` con una voce di reflog; `keepIndex` lascia al loro
++       posto le modifiche in stage. Un albero pulito non crea alcuna voce e dà `Unset`; un
++       indice con voci non fuse è `Git.Error(Unmerged)`.
++   entry #stashes   le voci di stash, dalla più recente, dal reflog di `refs/stash`
++   entry #applyStash   applica una voce di stash all'albero, ripristinando anche l'indice con `index`, e la scarta con `drop`
++       Una voce mancante è `Git.Error(NoSuchStash)`; i conflitti la fermano come si ferma un
++       merge.
++   entry #dropStash   rimuove una voce di stash dal reflog
++   entry #readNote   la nota su un oggetto sotto un ref di note, se ce n'è una
++   entry #listNotes   ogni nota sotto un ref di note, ciascuna come l'oggetto annotato e il blob della nota
++       Legge allo stesso modo alberi di note piatti e ripartiti a ventaglio.
++   entry #editNotes   aggiunge, accoda a, rimuove o copia una nota, scrivendo un nuovo commit di note
++       Prende la punta corrente del ref di note come `base` (o `Unset` per la prima nota) e
++       restituisce il nuovo commit; il chiamante sposta il ref. Una nota già presente è
++       `Git.Error(NoteExists)` a meno che la modifica non la forzi, e copiare da un oggetto che
++       non ne ha è `Git.Error(NoteNotFound)`.
++   entry #configRead   le voci di un file di configurazione, o ogni voce in vigore
++       `Git.Config.Source.Effective` dà i file di sistema, XDG, globale, locale e di worktree
++       nell'ordine di git, con i file `include.path` inseriti (fino a una profondità di dieci);
++       qualsiasi altra sorgente si legge come un solo file.
++   entry #configWrite   imposta una chiave in un file di configurazione, o aggiunge un ulteriore valore con `add`
++       Scritto sotto un `config.lock`, preservando i commenti e il resto del file; una chiave
++       in una nuova sezione riceve l'intestazione della sezione.
++   entry #configUnset   rimuove una chiave, o con `all` ogni suo valore, da un file di configurazione
++   entry #remoteRefs   elenca i ref di un remote come fa `ls-remote`, prima `HEAD` e i tag con i loro bersagli dereferenziati
++       Richiede una prova di `Internet`. Il remote è un nome configurato, il cui URL è
++       `remote.<name>.url` (`remote.<name>.pushurl` per un push, quando è impostato), o un URL
++       o un percorso usato così com'è.
++   entry #fetch   fa il fetch da un remote, sposta i ref locali che i refspec nominano e scrive `FETCH_HEAD`
++       Usa i refspec configurati del remote quando non ne vengono dati, negozia con il
++       `download` del peer, salva sciolto ciò che arriva, taglia la storia a `depth` e registra
++       il confine in `shallow`, aggiunge `refs/tags/*:refs/tags/*` ai refspec con `tags`, e con
++       `prune` cancella i ref locali che corrispondono a una destinazione a pattern la cui
++       controparte remota è scomparsa. Restituisce i ref che ha cambiato. Richiede una prova di
++       `Internet`.
++   entry #push   invia gli oggetti che mancano a un remote e gli chiede di spostare i suoi ref
++       Ogni refspec diventa un `RefUpdate` la cui aspettativa è fissata dalla politica
++       `Git.Push.Force`: un push semplice si aspetta il valore corrente del remote e rifiuta
++       localmente uno spostamento non fast-forward, `Always` non si aspetta nulla, e `Lease`
++       si aspetta le letture che porta. Gli esiti nominano ogni ref come `Created`, `Updated`,
++       `Deleted`, `UpToDate` o `Rejected` con il motivo del peer; `setUpstream` configura le
++       chiavi remote e merge del branch. Richiede una prova di `Internet`.
++   entry #worktrees   il worktree principale e ogni worktree collegato, con il suo head, il branch e lo stato del lock
++       Un worktree collegato il cui `gitdir` punta a una directory che non esiste più viene
++       contrassegnato come eliminabile.
++   entry #addWorktree   fa il checkout di una revisione in un nuovo worktree collegato, su un nuovo branch se richiesto
++       Lo registra sotto `worktrees/<name>` con `gitdir`, `commondir` e il suo `HEAD`, scrive il
++       file `.git` nel nuovo albero, fa il checkout dei file e scrive l'indice. Una revisione
++       che è il nome di un branch esistente vi aggancia `HEAD` a meno che non sia impostato
++       `detach`; `newBranch` crea prima lì un branch (`Git.Error(Moved)` se esiste). Una
++       destinazione che esiste e non è vuota è `Git.Error(Unexpected)`.
++   entry #removeWorktree   cancella un worktree collegato e la sua voce di registro
++       Un worktree bloccato è `Git.Error(Locked)`, e uno con modifiche è `Git.Error(Dirty)`
++       senza `force`.
++   entry #lockWorktree   scrive un file `locked`, con un motivo facoltativo, così il worktree non viene mai eliminato
++       Bloccare un worktree già bloccato è `Git.Error(Locked)`.
++   entry #unlockWorktree   rimuove il file `locked` di un worktree
++       Un worktree che non è bloccato è `Git.Error(Unexpected)`.
++   entry #moveWorktree   sposta la directory di un worktree collegato e riscrive la sua voce di registro
++       Un worktree bloccato è `Git.Error(Locked)`, e una destinazione che esiste è
+
+@ 0 7 0 1c72e541ffa342ae0b46e6cd4c18109a
++       I trasporti vengono interpellati nell'ordine della lista, e il primo che accetta l'URL
++       vi si connette: il `Peer` che restituisce è l'altra estremità del fetch o del push,
++       pilotato dal protocollo di trasmissione (versione 2 per `ls-refs` e `fetch`, lo scambio
++       `receive-pack` della versione 0 per il push). Un trasporto proprio implementa i due
++       metodi; un trasporto che si connette tramite il protocollo di trasmissione costruisce il
++       suo `Peer` da un `Channel`, che porta l'annuncio del servizio e ogni richiesta e
++       risposta. `gitBackends.soundnessGit` prende ogni `Transport` dato là dove viene evocato.

@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 36 0 198a1bd6115e94501dc202c78e443e14
++   entry .media   每个页面的媒体类型：`text/html; charset=UTF-8`
++       任何 `page <: Archetype` 的 `Media` given，位于隐式作用域中，凡是 HTTP 处理函数返回页面之处，都会由它合成一个 `Servable`。
++   entry .renderable   把任何页面渲染为完整的 `<html>` 元素
++       任何 `page <: Archetype` 的 `Renderable in "html"` given，位于隐式作用域中：honeycomb 的 `page.html` 扩展方法调用的正是它，得到带有 `<head>`（标题、样式表、元数据）和 `<body dir="…">` 的 `<html>` 元素。
++       自己定义了 `html` 成员的页面会遮蔽该扩展方法，而不会编译失败。
++   entry .streamable   把任何页面渲染出的文档作为文本流式传输
++       任何 `page <: Archetype` 的 `Streamable by Text` given，需要作用域中有一个 `Monitor` 和一个 `Probate`：页面的 `document` 在流式传输时渲染，处于服务器运行时所在的监管作用域中，不做任何缓冲。
++       在 `supervise` 之下，`page.read[Text]` 就是整个文档，doctype 在最前。
++   entry #content   页面的核心内容；具体页面必须定义的唯一成员
++       流内容：一个 `P`、一个 `Div`，或由多个元素组成的片段。
++       每个特性的 `frame` 都会包装它或在它旁边添加内容。
++   entry #pageTitle   文档的 `<title>`；除非被覆盖或由 `Headline` 或 `Dashboard` 设置，否则为空
++   entry #direction   书写方向，默认为 `HDir.Ltr`
++       作为 `dir` 设置在 `<body>` 上，因为这里的 `<html>` 不接受全局属性。
++       每种布局都只使用逻辑属性（`inline-size`、`inline-start`），因此 `HDir.Rtl` 会在浏览器中交换左页和右页，而输出的 CSS 逐字节相同。
++   entry #frame   包装流水线：经过目前所有特性包装的内容；受保护
++       在基础处为 `content`。
++       布局特质把它覆盖为对 `super.frame` 的装饰，因此各特性按线性化顺序嵌套；页面作者则使用各特性的钩子。
++   entry #styles   样式表累加器：目前所有特性的规则；受保护
++       在基础处为空；每个特性把它覆盖为 `super.styles + ownRules`。
++       `css` 是它的最终值。
++   entry #head   `<head>` 元数据累加器：目前所有特性的元素；受保护
++       在基础处为空片段；元数据特质把它覆盖为由它自己的 `<meta>` 或 `<link>` 与 `super.head` 组成的片段。
++   entry #stylesheetUrl   如果页面链接而非嵌入样式表，样式表在何处提供
++       默认为 `Unset`，因此样式表嵌入在 `<style>` 元素中，页面是自包含的。
++       设置之后，头部改为用 `<link rel="stylesheet">` 引用它，应用程序在该地址提供 `css`，因此拥有许多页面的网站只需提供一个样式表。
+
+@ 0 3 0 042cb0ec4bbf559d0c353e3d899b9538
++       `Hero(headline)` 在前面加上一个 `<section class="graffiti-hero">`，其中有一个以该标题为内容的 `<h1>`，以及其下方由 `#hero` 插槽提供的任何内容，居中排列，并带有充裕的纵向内边距。
+
+@ 0 4 0 160e1e4281b84aa303afc428fa3197f6
++   entry .heroClass   横幅的 CSS 类：`graffiti-hero`
++   entry #hero   标题下方的其他横幅内容；在被覆盖之前为空
++   entry #heroBanner   渲染出的横幅，即一个 `<section>`；受保护，覆盖它可改变其结构
++   entry #heroStyles   这个特性的规则，即内边距和居中文本；受保护，覆盖它可重新设置样式
+
+@ 0 2 0 185101f9c058401b05c3e95671507d7f
++ entry .ThemeColor   在头部添加一个 `<meta name="theme-color">`
++     `ThemeColor(color)` 以 CSS 颜色文本接受颜色，例如 `t"#336699"`。

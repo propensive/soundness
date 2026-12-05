@@ -1,0 +1,43 @@
+jiku 2 language
+
+@ 0 7 0 03530c16338daa500d81ca71f83e9b37
++   entry .syntax   式の型付きの木を、インライン化の有無を選んで `Tasty.Tree` として与える
++       `Introspect.syntax(inlining)(expression)` は transparent inline マクロである。
++       式は型付けされ、その木は `Tasty.Tree` に直列化される。そのノードは、タグ、ノードの種類（`Apply`、`Ident`、`Literal`、…）、型、由来となったソース、子を持つ。
++       `inlining = true`（既定は `false`）では、木はインライン展開の後のものなので、インラインメソッドやマクロの本体がその中に現れる。`false` では式自身の木が示され、インライン化される呼び出しは呼び出しのまま残る。
+
+@ 0 7 0 09090c25e5a8d8a319c662db2865c4b4
++ entry .TastyPalette   TASTy の木とシンボルの描画に使う色
++     sRGB の `Palette` であり、どのパレットも持つ `background` と `foreground` に加えて、次のものを持つ。
++     型や項を定義するノードのための `typeDefinition` と `termDefinition`、それを参照するノードのための `typeReference` と `termReference`、シンボルのフラグとプロパティのための `flagOn`/`flagOff` と `propertyOn`/`propertyOff`、型と詳細の値のための `outline`、そしてパラメーター名のための `accented` である。
++     `Tasty.Tree` や `Tasty.Symbol` を `Teletype` として描画するには、スコープに `TastyPalette` がなければならない。ライブラリはそれを一つも提供しない。
+
+@ 0 7 0 15b85cfac2133210133aa90f4eece198
++ entry .tastySymbolTeletypeable   `Tasty.Symbol` を、そのプロパティの二列の表として描画する
++     `TastyPalette` を必要とする、`Tasty.Symbol` のための `Teletypeable` の given である。
++     表には、名前の行（接頭辞は薄く、名前は太字）、設定されたものをパレットの `flagOn` の色の上で強調したフラグの行、設定されたものを `propertyOn` にしたプロパティの行、そして詳細ごとに一行がある。
++     トップレベルの given なので、`hyperbole` の中ではインポートなしで解決され、それ以外では名前で解決される：`import soundness.tastySymbolTeletypeable`。
+
+@ 0 7 0 0094f7e7ba4eecd90166d108c693cf42
++ entry .tastyTreeTeletypeable   `Tasty.Tree` を、型とソースの列を持つインデント付きの図として描画する
++     `TastyPalette` を必要とする、`Tasty.Tree` のための `Teletypeable` の given である。
++     各ノードは一行である。木の線、山括弧で囲んだノードのタグ（タグのないノードには `▪`）、項や型の定義または参照として色付けした名前、そして `accented` の色のパラメーター名が並ぶ。続いて `StackTrace.rewrite` でデマングルした型、さらに共通のインデントを切り落とした由来のソースが来る。
++     トップレベルの given であり、`hyperbole` の外では名前でインポートする：`import soundness.tastyTreeTeletypeable`。
+
+@ 0 17 0 084d41a0ae4c90791e972255d377194c
++         スタックフレームの解決が定義に求めるものである。
++         `#name` はソース上の名前（コンストラクターなら `<init>`）である。
++         `#owners` は囲む定義の連鎖であり、最も内側のものが先に来て、パッケージを含む。
++         `#kind` は `StackTrace.Frame.Kind`（`Method`、`Lambda`、`Value`、`Class`、`Constructor`、…）である。
++         `#start` と `#end` は範囲の文字オフセット、`#firstLine` と `#lastLine` はその行である。
++         コンパイラが合成した定義（`object` のコンストラクター）は、手近にあった位置に空の範囲を持つ。
++     entry #name   定義のソース上の名前。コンストラクターなら `<init>`
++     entry #owners   囲む定義。最も内側のものが先で、パッケージで終わる
++     entry #kind   定義が何であるか。`StackTrace.Frame.Kind` として
++     entry #start   定義が始まる文字オフセット
++     entry #end   定義が終わる文字オフセット
++     entry #firstLine   定義が覆う最初のソースの行
++     entry #lastLine   定義が覆う最後のソースの行
++     entry #span   範囲の長さ `end - start`。合成された定義なら `0`
++     entry #covers   ある行が `#firstLine` から `#lastLine` の間に入るかどうか
++   entry .File   一つのトップレベルクラスの定義と、それがコンパイルされたソースのパス

@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 3 0 17a38348867b6ad005068db9bdae4fe4
++       detail
++           Une `Chain` paresseuse de `Watch.Event` qui bloque en attendant l'événement suivant et
++           se termine lorsque l'inscription est annulée. Elle vide la file d'événements pour un
++           seul propriétaire : deux parcours se disputent les mêmes événements.
+
+% 0 1 0 1999729673b0e7521af8e64c8dda96e0
+
+@ 0 3 0 086a53700aa1ffea105b580710621137
++     detail
++         Ce que renvoie `Watcher#watch` : l'annuler arrête la livraison de nouveaux événements pour
++         les répertoires inscrits lors de cet appel. `Watch#unregister` l'annule.
+
+@ 0 8 0 0bd8803f02f85a9f15e7da032bcf7118
++   detail
++       `PollingWatcher(interval)`, généralement créé par `watchers.polling(interval)`, avec
++       n'importe quelle valeur de durée. À chaque intervalle, il liste chaque répertoire surveillé,
++       enregistre la nature, la date de modification et la taille de chaque entrée, et compare avec
++       le parcours précédent pour signaler créations, modifications et suppressions. Il n'a besoin
++       d'aucune prise en charge par le système d'exploitation, au prix d'une latence bornée par
++       l'intervalle et d'un aveuglement face à une modification qui laisse inchangées la taille et
++       la date de modification. Chaque inscription a sa propre tâche d'arrière-plan, interrompue
++       lorsqu'elle est annulée ; l'inscription lève une `Watch.Error` avec `Nonexistent` ou
++       `NotDirectory` lorsqu'un chemin est absent ou n'est pas un répertoire.

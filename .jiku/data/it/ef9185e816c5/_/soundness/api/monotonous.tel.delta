@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 05f3800cbe100b1608128bf5e66aadc9
++       L'oggetto `Hex` è anche un estrattore per un numero esadecimale scritto come testo
++       (`.unapply`).
++   entry .unapply   corrisponde a un testo che è un numero esadecimale, restituendone il valore come `Int`
++       `case Hex(n)` corrisponde a un testo che `Numerals.int(text, 16)` riesce a leggere — cifre
++       esadecimali ASCII maiuscole o minuscole, con un segno opzionale — e ne lega il valore;
++       qualsiasi altro testo, o un numero troppo grande per un `Int`, non corrisponde.

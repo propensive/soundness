@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1716fd06af9a3c030178d34d92ca2a47
++ Um ficheiro comprimido é escrito bombeando um stream por uma etapa de compressão até à entrada do
++ ficheiro, e lido colocando a etapa de descompressão depois do ficheiro. Nem os bytes simples nem os

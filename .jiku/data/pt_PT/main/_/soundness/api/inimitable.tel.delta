@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 1 0 13e027cc3b253b040e69bad977d03555
++       `Random` no âmbito; escrito literalmente com `uuid"…"`; analisado a partir de texto
+
+@ 0 8 0 080c7603c95f82e61c21bb51068ca87c
++       Sorteia um identificador de versão 4 do `Random` no âmbito: 122 bits aleatórios, com a
++       versão e a variante definidas. Por isso é chamado dentro de `stochastic`, ou com uma fonte
++       nomeada, como `Uuid()(using Random.secure)`; sob uma `Randomization` com semente, os
++       mesmos identificadores são sorteados de novo, e um identificador que precise de ser difícil
++       de adivinhar é sorteado de uma segura. Cada chamada fornece um novo; `jvmInstanceId` é um
++       sorteado uma vez por programa em execução. O construtor da case class, `Uuid(msb, lsb)`,
++       constrói um a partir das suas duas metades.
++   entry .parse   lê um UUID a partir do seu texto, lançando `Uuid.Error` se o texto não for um
+
+@ 0 3 0 1cfba875e1a0c89e1fac84216080a29f
++     Um valor lazy, sorteado de `Random.secure` na primeira vez em que é lido e o mesmo daí em
++     diante durante a vida do programa, de modo que distingue uma instância em execução de
++     outra — em logs, ou num lock ou uma mensagem que precise de nomear o seu proprietário.

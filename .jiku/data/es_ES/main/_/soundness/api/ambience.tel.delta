@@ -1,0 +1,74 @@
+jiku 2 language
+
+@ 0 2 0 06e8fdd19787f0c714b4d5de651204e1
++   entry .decodable   lee un texto de `os.arch` como `Architecture`
++       La decodificación nunca falla; un nombre no reconocido se conserva como `Other(name)`:
+
+@ 0 7 0 035ca613a11c84a311b88f85f0dbc87e
++       La especificación XDG Base Directory indica dónde van los datos, la configuración, la
++       caché y el estado de un programa, respetando el entorno del usuario (`XDG_DATA_HOME`,
++       `XDG_CONFIG_DIRS`, …) cuando está definido y recurriendo a los valores por defecto de la
++       especificación bajo el directorio personal (de la propiedad `user.home`) cuando no lo
++       está. Cada método recibe como argumento de tipo el tipo de ruta que debe devolver, y
++       necesita un `Environment` y un `System` en el ámbito. `Directories` es el mismo conjunto
++       de directorios con las ubicaciones de Windows en su lugar en Windows.
+
+@ 0 15 0 05fa207762d211af1c7c69066cfd694f
++   entry .wasiEnvironment   el entorno de un componente Wasm, de `get-environment` de `wasi:cli/environment`
++       En el conjunto de fuentes `ambience.wasi`. Un given `inline`, para que la importación
++       del Wasm Component se materialice en el punto que lo convoca, en código compilado para
++       un destino Wasm; una aplicación enlazada con WASI lo convoca una vez. No puede
++       enumerarse: `entries` es `Unset`.
++   entry .daemonEnvironment   el entorno de la invocación que inició el demonio; lo incluye `ethereal`
++       El lanzador inicia un demonio con un entorno saneado propio, para que el estado del
++       demonio no dependa de quién lo haya iniciado, y envía por la entrada estándar del
++       demonio el entorno con el que se inició él mismo. Este given es ese entorno, guardado en
++       memoria. Pocas cosas lo quieren en lugar del entorno de la invocación actual, que es
++       `daemonClientEnvironment`; sin lanzador (una JVM ejecutada directamente) es el propio
++       entorno de la JVM.
++   entry .daemonClientEnvironment   el entorno de la invocación actual de un demonio; lo incluye `exoskeleton`
++       Necesita un `Cli` en el ámbito, la invocación, y es su entorno: las variables del shell
++       que ejecutó la orden, no las del shell que inició el demonio. Es el entorno que debe
++       leer el manejador de órdenes de un demonio.
+
+@ 0 14 0 0d1c0b0d730eae0312b1d558128a0748
++       En un demonio, el directorio desde el que se hizo cada invocación es
++       `daemonClientWorkingDirectory`, no el de la JVM.
++   entry .javaBaseWorkingDirectory   la propiedad `user.dir` de la JVM
++       `systemWorkingDirectory` especializado a `systems.javaBaseSystem`.
++   entry .systemWorkingDirectory   `user.dir` leída del `System` del ámbito
++       Necesita un `System`, lo que permite a una prueba fijar el directorio de trabajo fijando
++       el sistema; entra en pánico si la propiedad no está definida.
++   entry .wasiWorkingDirectory   el directorio inicial de un componente Wasm, de `initial-cwd` de `wasi:cli/environment`
++       En el conjunto de fuentes `ambience.wasi`; un given `inline`, que se materializa donde se
++       convoca. Un componente sin directorio inicial recurre a `/`.
++   entry .daemonClientWorkingDirectory   el directorio desde el que se hizo la invocación actual del demonio; lo incluye `ethereal`
++       Necesita un `Cli` en el ámbito, la invocación, y es su directorio de trabajo. Cada
++       cliente de un demonio tiene el suyo, del que nada dice el `user.dir` de la JVM (el
++       directorio en que se inició el demonio).
+
+@ 0 5 0 1cf185e7706a5ef316c2c42463246b40
++       Un `Termcap` indica lo que puede hacer el terminal (si admite secuencias de escape ANSI,
++       su profundidad de color, su anchura y su altura), y la salida con estilo se representa
++       para ajustarse a él. Los fijos (`basicTermcap`, `xterm256Termcap`,
++       `xtermTrueColorTermcap`) están en el paquete `termcapDefinitions` de la biblioteca
++       `anticipation`; el `environmentTermcap` de este paquete deduce las capacidades a partir
++       del entorno.
+
+@ 0 7 0 1d49c9f4a1e4cb970d6217def81b07d9
++   entry .environmentTermcap   un terminal descrito por `COLUMNS` y `COLORTERM`, o por `tput colors`
++       Necesita un `Environment`. Se suponen secuencias de escape ANSI. La anchura es `COLUMNS`
++       cuando el contexto que lo invoca la ha definido; cuando falta o está mal formada (con la
++       salida redirigida a un fichero o a una tubería, por ejemplo) la anchura es ilimitada y
++       nada se ajusta. La profundidad de color es `TrueColor` cuando `COLORTERM` es
++       `truecolor`, y si no se obtiene ejecutando `tput colors`, con `NoColor` como
++       alternativa si eso falla. Ambas se calculan una sola vez, de forma diferida, cuando se
++       piden por primera vez.
+
+@ 0 5 0 063781ae1370a98c018282a814eef652
++       El materializador `call` de una importación WASI consulta la interfaz del ámbito para
++       obtener el identificador de módulo de la función. Solo existe en el conjunto de fuentes
++       `ambience.wasi`.
++   entry .wasiEnvironmentApi   la interfaz `wasi:cli/environment`, del `/ambience/environment.wit` incluido
++       Una `WasiEnvironmentApi`, leída del recurso del classpath. Impórtala por nombre donde se
++       use `environments.wasiEnvironment` o `workingDirectories.wasiWorkingDirectory`.

@@ -1,0 +1,346 @@
+jiku 2 language
+
+@ 0 13 0 01eed3cefa196aca07a96dab03de32f0
++     选择包中是需按名称导入的 given，因为 `import xylophone.*`（以及 `import soundness.*`）不会导入 given：`xmlSchemas.freeformXmlSchema`；`formatting.compactXmlFormatting` 和 `formatting.indentedXmlFormatting`；`namespaceOptions.strictNamespaces` 和 `namespaceOptions.lenientNamespaces`；`optionalityOptions.strictXmlAbsence`、`lenientXmlAbsence`、`strictXmlFaults` 和 `lenientXmlFaults`；`dynamicAccess.dynamicXml`；以及来自 HTTP 组件的 `construables.xmlConstruable`、`construables.textXmlConstruable`、`postables.xmlPostable` 和 `servables.xmlServable`。
++     每个包都与总括包中同名的包合并，因此 `import formatting.indentedXmlFormatting` 在 `import soundness.*` 之后也能工作。
++     编解码模式 `codecs.direct`、`codecs.derived` 和 `codecs.strict` 来自 distillate，它们为作用域内的每个记录选择 `read[T in Xml]` 和 `in[Text over Xml]` 使用生成的无树编解码器、派生的树编解码器，还是生成的编解码器（无法生成时报编译错误）。
+
+@ 0 23 0 117c249eca88c0920ae5ac71b0de8815
++       焦点上的位置保持为 `Unset`；通过 `asTracked` 解码一个在 `parsing.trackPositions` 下加载的 `Document[Xml]`，即可让每个焦点携带其源码的行和列。
++   entry #elements   每个具有某个解析后名称的子元素，作为一个 `Fragment`
++       `xml.elements(Xml.Name(t"urn:a", t"x"))` 是此处每个元素节点的、命名空间 URI 和本地部分与该名称一致的所有子元素，无论文档用什么前缀绑定它；`Xml.Name(t"x")` 选取不在任何命名空间中的子元素。
++       与 `selectDynamic` 不同，它既不需要 `Dynamical`，也不需要 `Scope`。
++   entry #element   位于某个序数、具有某个解析后名称的子元素，作为单节点的 `Fragment`
++       `xml.element(name)` 是第一个匹配项，`xml.element(name, Sec)` 是第二个；没有匹配项的序数得到一个空的 `Fragment`，而不是错误。
++   entry #selectDynamic   `xml.child`：每个具有该名称的子元素，作为一个 `Fragment`
++       动态导航，由一个擦除的 `Xml is Dynamical`（`import dynamicAccess.dynamicXml`，或一个 `dynamically[Xml]:` 块）和作用域内的 `Xml.Scope` 开启。
++       `xml.book` 按文档顺序选取片段中每个元素节点下标注为 `book` 的所有子元素；XML 标签并不唯一，因此结果是包含零个或多个元素的 `Fragment`。
++       带前缀的名称（`` xml.`a:x` ``）如果其前缀已被 `Scope` given 或父元素自身的绑定所绑定，则按解析后的名称选取，无论子元素使用什么前缀；未绑定的前缀匹配原始标注。
++   entry #applyDynamic   `xml.child(ordinal)`：一个具有该名称的子元素，默认为第一个
++       `xml.book()` 是第一个标注为 `book` 的子元素，`xml.book(Sec)` 是第二个，各自作为单节点的 `Fragment`；没有这样的子元素时为空的 `Fragment`。
++       其开启方式与 `#selectDynamic` 相同，因此各步可以串联：`data.b().c().as[Int]`。
+
+@ 0 6 0 0afc5406157c91c8115149f09a855f27
++         `Xml.Text(t"hello")` 是一个文本节点；它的 `Topic` 是 `"#text"`。
++         实体在读入时被解析（`&amp;` 在 `text` 中是字符 `&`），在写出时被重新转义；回车写作 `&#xD;`，因此行尾规范化无法改写它。
++         在类型化标签的子节点中，文本和 `String` 值会隐式转换为 `Xml.Text`（`.text`、`.string`）。
++     entry #text   字符，实体已被解析
+
+@ 0 5 0 04237d4e7bbfc48b06f738daa9c8a4bf
++         序言中的样式表指令在读取和写出后保持不变。
++         目标不能是任何大小写形式的 `xml`，它保留给声明使用。
++     entry #target   指令的目标
++     entry #data   指令的数据；对于 `<?target?>` 为空文本
++   entry .Doctype   一个 `<!DOCTYPE …>` 声明，原样序列化回去
+
+@ 0 22 0 1dfb42fb9969cf001feb7ef10757e858
++   entry .loadableData   `data.load[Xml]` 或 `path.load[Xml]`：来自字节来源的文档，在到达时即被解析
++       与 `.loadable` 相同，但来自字节：文件、类路径资源或 HTTP 正文无需 `Charset` 即可加载，位置以字节计数。
++   entry .streamable   `Document[Xml]` 以 `Text` 形式流式输出，在纤程上序列化
++       `Streamable by Text over Credit` given，构建在 `.emit` 的拉取形式之上：需要一个 `Monitor` 和一个 `Probate`，因此在 `supervise` 下使用。
++       `document.read[Text]` 在作用域内的 `Xml.Formatting` 下渲染整个文档，包括头部。
++   entry .abstractable   作为 HTTP 正文的 `Xml` 值：使用 `Codepage` 字符集的 `application/xml`
++       `Abstractable across HttpStreams` given，telekinesis 从中派生出一个 `Postable` 和一个 `Servable`；正文是该值的 `show`，以作用域内的 `Codepage` 编码。
++       `xylophone.http` 的 `postables.xmlPostable` 和 `servables.xmlServable` given 是其直接形式。
++   entry .instantiable   HTTP 请求或响应的正文，读回为 `Xml`
++       `Instantiable across HttpRequests from Text` given：用作用域内的解析上下文解析正文文本，对格式错误的 XML 抛出 `Parse.Error`。
++   entry .showable   在作用域内的 `Xml.Formatting` 下将任何 `Xml` 渲染为文本
++       `xml.show` 将一个节点、片段或头部渲染为一个 `Text`：默认在单行上紧凑输出，导入 `formatting.indentedXmlFormatting` 时则缩进输出。
++       字符数据会被转义（`&`、`<`、`>`，以及将 `\r` 转义为 `&#xD;`），属性值还会额外转义 `"`、制表符和换行符，而注释、CDATA 段、文档类型声明和处理指令的内容原样写出。
++       如果一个元素的作用域绑定了它所使用、而没有任何祖先声明过的前缀，就会为它写出相应的 `xmlns` 声明。
+
+@ 0 8 0 0bd1eabca0505d70128107ca88f11f03
++       子节点中含有字符数据的元素总是内联写出，因此缩进永远不会改变其内容。
++   entry .inspectable   作为 `xml"…"` 字面量的调试渲染，紧凑且位于一行
++       固定使用紧凑格式（因为调试器无法提供 `Formatting`），并将节点自身的源码转义为字面量：`xml"<message>hello</message>"`，它既区别于包含相同标记的 `Text`，也区别于 honeycomb 的 `html"…"`。
++   entry .Formatting   树的序列化方式：缩进单位（如果有），以及是否以换行符结尾
+
+@ 0 21 0 1f2bbcd25bb7bfbc1eab1842aaf86e4c
++         `indent` 是缩进仅含元素的内容时每一嵌套层级输出的空白，为 `Unset` 时则全部保持在一行；`trailingNewline` 会追加一个最终的换行符。
++         伴生对象的 `default` 是紧凑格式，`formatting` 包则捆绑了 `compactXmlFormatting`（与之相同）和 `indentedXmlFormatting`（两个空格，带结尾换行符），供按名称导入。
++         每个渲染器，即 `show`、`emit`、`lend`、`Streamable` 和 `in[Text over Xml]`，都采用作用域内的 `Xml.Formatting`。
++     entry .apply   由可选的缩进单位和结尾换行标志构造一个格式
++     entry .default   紧凑：无缩进，无结尾换行符
++     entry #indent   缩进单位；单行输出时为 `Unset`
++     entry #trailingNewline   输出是否以换行符结尾
++   entry .emit   按块序列化一个 `Document[Xml]`：通过迭代器拉取，或推送给一个函数
++       有两种形式。
++       `Xml.emit(document)` 在纤程上序列化，并通过一个 `Iterator[Text]` 交出文本，因此大型文档可以在完全渲染之前就写入套接字或文件；它需要一个 `Xml.Formatting`、一个 `Monitor` 和一个 `Probate`，因此在 `supervise` 下运行。
++       `Xml.emit[medium](document, deliver)` 是推送形式：它在调用者的线程上序列化，每填满一块就交给 `deliver`，既没有纤程，也没有逐块的线程交接，这正适合写入文件、套接字或 `OutputStream`。
++       介质由类型参数通过一个 `Xml.Emitter` 选择：`emit[Text]` 交付文本块，`emit[Data]` 交付由序列化器直接转义和编码的 UTF-8 字节，没有中间的 `Text`。
++       两者都接受一个 `Xml.Formatting`，推送形式还接受一个决定块大小的 `Buffering`。
+
+@ 0 6 0 13d10789d7bf4b150575eebde971225d
++   entry .lend   将文档序列化为 UTF-8 并借出每个填满的块，不复制任何内容
++       推送式 `emit` 的借用形式：消费者以 `Region[Data]` 的形式看到写入器自己的缓冲区，带有一个证明每个索引都在范围内的带品牌区间，仅在调用期间有效，这与 `Stream.lend` 的规范相同。
++       必须保留这些字节的消费者需自行将其实体化；`emit[Data]` 就是常见情况下的这种消费者。
++       需要一个 `Xml.Formatting` 和一个 `Buffering`。
+
+@ 0 8 0 1e986738b0b6dc381b90e8b968ddae4f
++         一个以介质为参数的类型类：`Emitter[Text]` 通过一个 `Producer[Text]` 写出，`Emitter[Data]` 则通过 `lend` 背后的字节级 UTF-8 写入器写出，并将每个块实体化。
++         两个 given 都在伴生对象中，因此 `emit[Text]` 和 `emit[Data]` 无需导入。
++     entry .text   文本介质：`Text` 块
++     entry .data   字节介质：由序列化器直接编码的 UTF-8 `Data` 块
++     entry #emit   在某个格式下写出文档，将每个块交给一个函数
++   entry .Out   `Xml.Printable` 写入的输出：五个叶操作，每种标记各一个
+
+@ 0 88 0 1b4c9ba304090a13012e90529aa0cd7d
++         一个独占的、有状态的能力，序列化器和生成的打印器通过它写出，因此一次遍历既能服务于文本输出（`show`、拉取式 `emit`），也能服务于字节输出（`lend`、`emit[Data]`）。
++         它的实现是内部的；手写的 `Xml.Printable` 调用这些方法，或调用 `Xml.Printable` 上的辅助方法，例如 `writeLeaf`。
++     entry #ascii   已知为 ASCII 的标记：定界符和关键字
++     entry #name   元素名、属性名或前缀，原样写出
++         文档会重复使用其名称，因此字节级输出可以缓存它们的编码。
++     entry #raw   原样写出、不做任何转义的文本：注释、CDATA、文档类型声明和处理指令
++     entry #text   字符数据，按文本内容转义
++     entry #attribute   属性值，按双引号属性转义
++   entry .header   默认头部 `<?xml version="1.0"?>`，用于读取时没有头部的文档
++   entry .name   格式的名称 `XML`，作为一个 `Format`
++   entry .Topic   伴生对象自身的主题 `"xml"`，作为一个 `Tag.Container`
++       `object Xml` 本身是一个标注为 `xml`、接受 `head` 和 `body` 的 `Tag.Container`，类型化标签的机制正是借此到达根元素；它不是 `Xml` 值的 `Topic`，后者是实例成员。
++   entry .Transport   伴生对象自身作为容器时可接受的子节点：`"head" | "body"`
++   entry .Integral   一个未使用的标记 trait
++   entry .Decimal   一个未使用的标记 trait
++   entry .Id   一个未使用的标记 trait
++   entry .nodes   将一个 `List[Xml]` 展平为一个 `Array[Xml.Node]`，拼接其中的片段
++       `List[Xml]` 上的一个扩展：每个 `Fragment` 贡献其节点，每个节点贡献其自身，因此由混合值构建的子节点列表会变成 `Xml.Element` 所接受的数组。
++   entry .text   将 `Text` 转换为 `Xml.Text`，用于类型化标签的子节点
++       一个针对任何接受 `"#text"` 的标注的 `Conversion[Text, Xml of label]`，使 `p(t"hello")` 在类型化标签上可用。
++       不供一般使用：只有在期望 `Xml of label` 的地方，才会通过伴生对象找到它。
++   entry .string   将 `String` 转换为 `Xml.Text`，与 `.text` 相同
++   entry .conversion3   在标注落在内容之内时，将 `Xml of label` 拓宽为 `Xml of content`
++   entry .comment   接受 `Xml.Comment` 作为任何类型化标签的子节点
++   entry .lens   从元素到其指定名称的第一个子元素的透镜，更新时替换它
++       让 `Xml` 值能通过透镜更新的 given 之一，位于伴生对象中，因此无需导入即可找到。
++       它导航到具有给定名称的第一个子元素，并在更新时替换它；若不存在这样的子元素，则追加新值。
++       每次更新都以不可变方式重建元素，文本节点和注释节点保留在原位。
++       需要作用域内有一个 `Xml.Scope`（伴生对象的默认值只绑定 `xml`）以及 `Xml is Dynamical` 许可。
++
++       ```scala
++       import soundness.*
++       import strategies.throwUnsafely
++       import xmlSchemas.freeformXmlSchema
++       import dynamicAccess.dynamicXml
++
++       val document = t"<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
++       document.lens(_.x = x"<x>9</x>").show        // the first <x> replaced
++       document.lens(_(Each) = x"<x>0</x>").show    // every <x> replaced
++       document.lens(_(Sec) = x"<x>0</x>").show     // the second <x> replaced
++       ```
++   entry .ordinalOptical   到第 n 个子元素的光学组件：`_(Sec) = …`
++       只计数元素子节点，因此它们之间的文本和注释不会使序数偏移。
++   entry .eachOptical   到每个子元素的光学组件：`_(Each) = …`
++   entry .xmlConversion   在期望 `Xml` 的地方，将任何 `Encodable in Xml` 值转换为 `Xml`
++       `document.lens(_.Person = Person(t"Percy", 30))` 背后的强制转换：透镜赋值的右侧，或任何 `Xml` 参数，都接受 case class、`Int` 或 `Text` 并将其编码。
++       它位于伴生对象中，因此无需导入。
++   entry .sequences   将一个转换提升到 `Seq` 的元素上
++   entry .interpolator   `x"…"` 插值器的实现：在编译时解析并检查字面量
++       `StringContext` 上的 `x` 扩展所使用的 `Interpolable` given。
++       它的宏以宽松方式解析字面量的各部分，对照作用域内的 `Namespace` given 检查字面量所用的每个前缀（未声明、未绑定的前缀是编译错误），在出错的确切跨度处报告格式错误的字面量，并按位置替换每个空位：`Text` 或任何 `Encodable in Xml` 作为内容，`Xml` 作为节点，`Text` 作为属性值。
++       参见 `x`。
++   entry .extrapolator   `x"…"` 模式的实现：匹配字面量的形状并绑定其空位
++       `case x"<a id=$value>$child</a>"` 背后的 `Extrapolable` given。
++       模式可以采用的形状以及每个空位绑定的内容，参见 `x`。
++   entry .Hole   `x"…"` 字面量或模式中可以有空位的位置
++       `Text`（字符数据）、`Tagbody`（在开始标签内，用于属性）、`Comment`、`Element(tag)`（整个元素）、`Attribute(tag, attribute)`（属性的值）和 `Node(parent)`（子节点）。
++       插值器宏按每个 `$` 所处的上下文对其分类，并以 `Xml.Issue.BadInsertion` 拒绝位于无意义位置（例如在 CDATA 内）的 `$`。
++   entry .select   对这棵树求值一个 XPath，并将匹配的节点作为 `Fragment` 返回
++       `Xml` 上的一个扩展。
++       `xml.select(xp"//book[@id='1']")` 是按文档顺序排列的匹配树节点所构成的 `Fragment`。
++       选取属性的路径（`//a/@href`）在这里不产生任何结果，因为属性不是节点：请用 `selectText` 或 `evaluate` 读取它们的值。
++       值不是节点集的表达式会抛出带有 `NotNodeSet` 的 `XPath.Error`；引擎不支持的表达式，或未提供的变量，也会抛出 `XPath.Error`。
++       带前缀的名称测试通过路径自己的作用域解析（`XPath#in(scope)`，或写出 `xp"…"` 字面量时所处的 `Namespace` given）。
++   entry .selectText   第一个匹配节点的字符串值，或标量表达式的值
++       `xml.selectText(xp"//a/@href")` 是该属性的值，没有匹配时为 `Unset`；对于数字、布尔或字符串表达式，它是该值的文本。
+
+@ 0 17 0 0eaff2bf8f6cc45815ab70a2030a1c54
++         没有自己命名空间的类型只按本地名称匹配其字段的元素，无论文档把它们放在哪个命名空间中。
++         直接解析器和分阶段解析器（`Xml.Parsable.derived`、`.staged`）匹配原始标注，不参考该注解。
++     entry #uri   命名空间 URI
++     entry #qualified   字段的元素是共享该命名空间（默认），还是不在任何命名空间中
++   entry .unqualified   使某个字段的元素不在其类型的命名空间中的注解
++       在 `@xmlns` 类型的字段上使用 `@unqualified reference: Text` 会写出 `<reference xmlns="">`，并在无命名空间中读取该元素。
++       以 `xylophone.unqualified` 和 `soundness.unqualified` 导出。
++   entry .attribute   使字段成为属性而非子元素的注解
++       `case class Play(title: Text, @attribute year: Int)` 编码为 `<Play year="1603"><title>Hamlet</title></Play>`，并将该属性解码回来。
++       `Optional` 属性字段在为 `Unset` 时直接不出现。
++       该注解可以通过总括包的类型别名 `soundness.attribute` 以 `@attribute` 访问（名为 `attribute` 的项会与 galilei 和 tarantula 的冲突），也可以写作 `@Xml.attribute` 或 `@xylophone.attribute`。
++       直接解析器和分阶段解析器同样遵循它。
+
+@ 0 34 0 19139aee901ae0e11b36bc574585530f
++         `Decodable in Xml` 或 `Encodable in Xml` 上的一个混入：可重复的字段（集合、`Map`，或编码侧的 `Optional`）写为共享该字段名称的所有子元素，每项一个，并按文档顺序从所有这些子元素读取（它们不必相邻）。
++         积类型派生会识别这个混入，并将匹配子元素构成的合成 `Fragment` 交给解码器。
++         没有这个混入的编解码器只读取第一个匹配的子元素。
++     entry #repeatable   除非被覆盖，否则为 `true`
++   entry .collectionDecodable   从每个具有该字段名称的元素读取任何 `Iterable` 集合
++       适用于具有 stdlib `Factory` 的集合类型和具有 `Decodable in Xml` 的元素类型：每个匹配的子元素解码为一项，零个子元素构建空集合（缺失的重复字段为空，从不是错误），而单个元素解码为单项集合，这正是 `as[List[T]]` 在文档根处看到的形状。
++       可重复。
++   entry .listDecodable   读取 `List[T]`，与 `.collectionDecodable` 的方式相同
++       不透明的 Soundness 集合不符合 `Iterable`，因此 `List`、`Set` 和 `Sequence` 各有自己的 given。
++   entry .setDecodable   读取 `Set[T]`，与 `.collectionDecodable` 的方式相同
++   entry .seriesDecodable   读取 `Sequence[T]`，与 `.collectionDecodable` 的方式相同
++   entry .collectionEncodable   将 `Iterable` 写为每项一个节点的 `Fragment`，由积类型编码器重新标注
++       可重复：积类型编码器将该片段展平为重复的同名子元素。
++       嵌套的集合没有逐项的元素形状，它嵌套在一个未命名的元素之下，由外围的积类型重新标注。
++   entry .listEncodable   写出 `List[T]`，与 `.collectionEncodable` 的方式相同
++   entry .setEncodable   写出 `Set[T]`，与 `.collectionEncodable` 的方式相同
++   entry .seriesEncodable   写出 `Sequence[T]`，与 `.collectionEncodable` 的方式相同
++   entry .optionalDecodable   读取 `Optional[T]` 字段：元素或属性不存在时为 `Unset`
++       缺失的子元素（或者对于 `@attribute` 字段，缺失的属性）解码为 `Unset`，在 `optionalityOptions.strictXmlAbsence` 下则抛出带有 `Missing` 的 `Xml.Error`；存在的元素解码为 `T`，或者在 `optionalityOptions.lenientXmlFaults` 下内部解码器拒绝它时解码为 `Unset`。
++       XML 没有 null：空元素是一个存在的值，因此没有关于空值的选项。
++       不可重复（存在的可选值是第一个匹配的子元素），因此 `Optional[List[T]]` 不是受支持的形状（`List` 字段在缺失时本来就为空）。
+
+@ 0 7 0 1e1976c95e2225f119b8299edd2c5fc7
++   entry .optionalEncodable   写出 `Optional[T]` 字段：为 `Unset` 时完全没有元素
++       `Unset` 编码为空的 `Fragment`，可识别重复的积类型编码器将其展平为没有子元素（或没有属性）；存在的值则编码为必需字段会产生的那个单一的、重新标注的子元素。
++   entry .mapEncodable   将 `Map[K, V]` 写为每个条目一个子元素，每个都包含一个 `<key>` 和一个 `<value>`
++       键和值可以是任何可编码为 XML 的类型，因此键不必是有效的元素名。
++       每个条目元素都由积类型编码器以字段的名称重新标注。
+
+@ 0 10 0 1abe7f1454b3453e0b85a8e52fc3d214
++         `given Shape is Discriminable in Xml = Xml.DiscriminantAttribute[Shape](t"kind")` 使派生的编解码器在元素上写出 `kind="Circle"` 属性并从中读取变体，取代默认的“标注即变体”方案（`.xmlDiscriminable`）。
++         分阶段解析器同样通过 `xylophone.staged` 中的分阶段执行编译器识别它。
++     entry #attribute   属性的名称
++     entry #discriminate   元素上该属性的值，或 `Unset`
++     entry #rewrite   将该属性设为某个变体名称的元素副本
++     entry #variant   元素本身：变体的内容就是该元素
++   entry .DecodableDerivation   针对 case class 和密封类型的 `Decodable in Xml` 的 Wisteria 派生
+
+@ 0 24 0 1152fa6e139cf6f71778181f95055178
++         `.DecodableDerivation` 的镜像。
++         积类型编码为一个以类型短名称标注的元素：每个字段是以该字段传输名称标注的子元素（重新标注其自身编码器所产生的内容），`@attribute` 字段是一个属性，可重复的字段展平为重复的子元素，`@xmlns` 或 `Xml.Namespaced` 类型的元素放入其命名空间，并在根元素上声明。
++         和类型编码其变体，并将元素重新标注为变体的名称，因此它可以通过 `.xmlDiscriminable` 往返。
++         不直接调用：由 `.encodable` 到达它。
++     entry .conjunction   派生一个积类型编码器
++     entry .disjunction   派生一个和类型编码器
++   entry .aggregableDerived   在 `import codecs.derived` 下，即使存在直接解析器，`read[T in Xml]` 也使用树路径
++       编解码模式 given 之一：`codecs.derived` 为作用域内的每个记录选择派生的树编解码器，覆盖直接实例。
++   entry .aggregableDerivedText   `.aggregableDerived` 的 `Text` 形式
++   entry .readableDerived   `.aggregableDerived` 的完整 `Data` 形式
++   entry .readableDerivedText   `.aggregableDerived` 的完整 `Text` 形式
++   entry .encodableOverDerived   在 `import codecs.derived` 下，`in[Text over Xml]` 通过树渲染
++   entry .aggregableStrict   在 `import codecs.strict` 下，`read[T in Xml]` 直接解析，否则编译失败
++       与 `Xml1#aggregableStrictFailure` 配对：具有直接编解码器的类型通过它读取，而没有直接编解码器的类型是一个指明该类型的编译错误，而不是悄无声息地回退到树。
++   entry .aggregableStrictText   `.aggregableStrict` 的 `Text` 形式
++   entry .encodableOverStrict   在 `import codecs.strict` 下，`in[Text over Xml]` 直接打印，否则编译失败
++   entry .Parsing   直接解析器的基础：从 `Xml.Reader` 读取一个值，不构建树
+
+@ 0 6 0 107c1742e6f8842906494fa6f443de6a
++         一个名义上的 `Xml.Parsing`。
++         一旦某个类型在作用域内有 `Xml.Parsable`，`source.read[T in Xml]`（通过 `Xml1#aggregableParsed`）就会通过一个 `Xml.Reader` 在输入上驱动它，对于它直接读取的值从不实体化 `Xml` 树；只有 `Decodable in Xml` 的字段类型通过 `fromDecodable` 桥接，它会实体化一个元素。
++         不存在通用的 given，因此在类型选择启用之前，任何读取的行为都不会改变：
+
+@ 0 46 0 1e18057e121d72cb0fbd15c2f3ce3f54
++     entry .apply   由一个作用于读取器的函数构成的解析器
++         `Xml.Parsable[T](reader => …)`：调用该函数时元素已经打开，函数必须消耗该元素，正如 `Xml.Parsing#parse` 必须做的那样。
++     entry .fromDecodable   来自树世界的桥接：实体化一个元素并对其解码
++         当自定义解码器必须胜过派生出的直接解析器时，只需一行的逃生舱口。
++         可重复的解码器（自定义集合）保持其收集语义：每次出现都被单独实体化，并作为一个合成的 `Fragment` 一起解码。
++         缺失和属性的读取委托给解码器，所用的哨兵值输入与树派生交给它的相同。
++     entry .derived   为 case class 或密封类型由 Wisteria 派生的直接解析器，包装为名义类型
++         `given Play is Xml.Parsable = Xml.Parsable.derived`。
++         每个字段的解析器通过 `Xml.Field` 解析：显式的 `Parsable`、文本编解码器、结构派生，或基于 `Decodable in Xml` 的桥接，因此嵌套的记录也会被直接解析。
++     entry .staged   由宏为 case class 生成的单态解析器，比 `derived` 更快
++         `derived` 的分阶段对应版本：字段值存放在有类型的局部变量中，子元素通过打包成 `Long` 的字面量比较进行分派，记录通过直接的构造器调用构建：没有 `Array[Any]` 缓冲区，没有 `Mirror`，也没有逐字段的装箱。
++         语义与 `derived` 相同。
++         要求是顶层或嵌套在对象中、只有一个参数列表的 case class；和类型、方法局部的类以及其他形状使用 `derived`。
++     entry .fromField   把任意 `Xml.Parsing`（例如一个 `Xml.Field`）包装为名义上的 `Parsable`
++     entry .iterable   任意 `Iterable` 集合的直接解析器，收集该字段的每次出现
++         支撑 `.fieldCollection`；各项通过给定的元素解析器解析，因此嵌套的积类型也会被直接解析。
++     entry .declared   `derives Xml.Direct` 的类型的 `Parsable`
++         一个通过该类型伴生对象中的 `Xml.Direct` 实例解析的 given。
++     entry .Direct   生成的解析器的基类，以中性载体的形式接收读取器
++       entry #parse   通过 `parseCarrier` 读取
++     entry .parseField   在生成的解析器的字段位置调用名义解析器
++         供生成的代码使用的调用点，生成的代码是擦除了捕获的：解析器和读取器以 `AnyRef` 传递，能力在这里被重新断言。
++         不供手写代码使用。
++     entry .absentField   从生成的解析器调用名义解析器的 `absent()`
++     entry .assemble   从字段值数组构建一个积，供生成的解析器使用
++     entry .wireNames   把 `@name` 重命名应用到字段名数组上，供生成的解析器使用
++     entry .missing   抛出 `Xml.Error(Missing)` 并以一个哨兵值继续，供生成的解析器使用
++     entry .focusing   在一个指明字段的焦点下运行一个代码块，供生成的解析器使用
++     entry .childIndex   子元素标注在记录的非属性字段键中的索引，或者 `-1`
++     entry .repeats   解析器是否收集重复的出现
++     entry .parseElement   解析重复字段的一次出现，供派生的积引擎使用
++     entry .gathered   根据重复字段收集到的各次出现构建其值
++     entry .product   派生的积引擎：字段、一个回退默认值和一个构造器，作为一个 `Xml.Field`
++         `ParsableDerivation.conjunction` 所构建的东西：先读取属性，再按传输名称读取每个子元素，收集重复字段，跳过未知的子元素和重复项，并通过字段的解析器或记录的默认值填充缺失的字段。
++         不供直接使用。
++   entry .Field   直接解析中面向每个字段的一面，带有一个通用的回退
+
+@ 0 28 0 1dc346bc1d9655241d872af64f06e3d3
++         积派生为每个字段解析的类型类。
++         它的回退 given（`field`，继承自 `Xml3`）与 `.decodable` 的顺序一致，使字段的传输格式在直接路径和树路径上完全相同：显式的 `Xml.Parsable`、`Decodable in Text` 编解码器、结构派生，或基于任何剩余的 `Decodable in Xml` 的桥接。
++         `Xml.Field(parsing)` 把任意 `Xml.Parsing` 适配为字段解析器。
++     entry .apply   把一个 `Xml.Parsing` 适配为字段解析器，保留它的捕获
++   entry .intParsable   直接的 `Int` 解析器：直接从缓冲的字节中读取内容
++       直接原语之一（`.intParsable`、`.longParsable`、`.shortParsable`、`.byteParsable`、`.doubleParsable`、`.floatParsable`、`.booleanParsable`），与树原语完全一致：缺失或形状不对的元素以及无法解析的值会抛出 `Xml.Error`（而不是中止），并以零哨兵值继续，因此 `validate[Xml.Focus]` 下的累积在两条路径上表现相同。
++       `Int`、`Long`、`Double` 和 `Boolean` 直接从字节解析，不实体化 `Text`。
++   entry .longParsable   直接的 `Long` 解析器，同 `.intParsable`
++   entry .shortParsable   直接的 `Short` 解析器，同 `.intParsable`
++   entry .byteParsable   直接的 `Byte` 解析器，同 `.intParsable`
++   entry .doubleParsable   直接的 `Double` 解析器，同 `.intParsable`
++   entry .floatParsable   直接的 `Float` 解析器，同 `.intParsable`
++   entry .booleanParsable   直接的 `Boolean` 解析器，同 `.intParsable`
++   entry .fieldCollection   任意 `Iterable` 集合的 `Xml.Field`：收集每个同名的子元素
++       声明在回退之上，使集合永远不会到达它的 `Reflection` 分支（`List` 自身的镜像会把它作为和类型派生）。
++       各项通过元素自身的字段解析器解析。
++   entry .fieldList   `List[T]` 的 `Xml.Field`，同 `.fieldCollection`
++   entry .fieldSet   `Set[T]` 的 `Xml.Field`，同 `.fieldCollection`
++   entry .fieldSeries   `Sequence[T]` 的 `Xml.Field`，同 `.fieldCollection`
++   entry .ParsableDerivation   为 case class 和密封类型对 `Xml.Field` 进行的 Wisteria 派生
+
+@ 0 6 0 1167a7284dd00b5104894f5a4ff3ac2e
++         `Encodable in Xml` 在直接打印方面的对应物。
++         `write(value, out)` 把值作为它自己的元素写入 `Xml.Out`，`write(value, label, out)` 则把它作为带标注的字段元素写入。
++         只要格式是紧凑的，就可以通过 `in[Text over Xml]` 和 `in[Data over Xml]`（`Xml1#encodableOverPrinted`）到达它；缩进格式仍然通过树渲染。
++         它的接口是显式实例、`Inlinable.printable[T]`、`derives Xml.Direct` 和 `import codecs.direct`。
+
+@ 0 23 0 0ce2ee6d528515a81d7859870c5020d2
++     entry .print   一个值的完整紧凑 XML 文本，通过它的 `Printable` 得到
++     entry .emit   一个值的文本，分成 `Buffering` 容量大小的块，每块填满时交给一个函数
++         不会构建整个值的文本。
++         需要该值的 `Xml.Printable` 和一个 `Buffering`。
++     entry .fromEncodable   来自树世界的桥接：编码该值并原地写出树
++         在元素嵌套之处给它重新加上标注，正如派生给它重新加上标注一样。
++     entry .declared   `derives Xml.Direct` 的类型的 `Printable`
++     entry .Direct   生成的打印器的基类，以中性载体的形式接收写入器
++       entry #write   通过 `writeCarrier` 写入，作为值自己的元素或作为带标注的字段
++     entry .writeAscii   从生成的打印器写出 ASCII 标记
++         生成的打印器所调用的辅助方法（`.writeAscii`、`.writeName`、`.writeLeaf`、`.absent`、`.nodes`、`.some`、`.writeNodes`、`.writeField`）：写入器以 `AnyRef` 传递，在这里被重新断言。
++         它们是公开的，因为生成的打印器会被拼接到用户模块中；不供手写代码使用。
++     entry .writeName   从生成的打印器写出一个名称
++     entry .writeLeaf   写出一个叶子元素：包围在转义文本周围的标注
++     entry .absent   一个 `Optional` 值是否缺失，从而不写出任何元素
++     entry .nodes   通过 `Encodable` 编码的字段所贡献的节点，重新加上标注并展平
++     entry .some   字段是否贡献了任何节点
++     entry .writeNodes   以紧凑方式写出字段的节点
++     entry .writeField   在生成的打印器的字段位置调用名义上的 `Printable`
++     entry #write   把值作为它自己的元素写出，或作为带标注的字段元素写出
++   entry .Direct   生成的解析器和打印器的 `derives` 载体：`case class Play(…) derives Xml.Direct`
+
+@ 0 24 0 100effd1ad394c580b45c45f70d7b825
++         只有 xylophone 的读取路径会构造读取器。
++     entry .NameEnd   `-1`：表示结束标签的 `childWord` 哨兵值
++     entry .NameOpaque   `-2`：表示无法打包进 `Long` 的名称的 `childWord` 哨兵值
++     entry #errorTactic   读取处的 `Tactic[Xml.Error]`
++     entry #foci   读取处的 `Foci[Xml.Focus]`
++     entry #attributes   刚打开的元素的属性，在打开下一个元素之前有效
++     entry #name   刚打开的元素解析出的 `Xml.Name`，通过作用域内的绑定得到
++     entry #nextChild   打开下一个子元素并给出它的名称，或者在结束标签被消耗后给出 `Unset`
++         子元素之间的字符数据、注释、CDATA 节和处理指令会被透明地消耗。
++     entry #childWord   打包进 `Long` 的下一个子元素的名称，或者 `NameEnd` 或 `NameOpaque`
++         供分阶段解析器使用，它们把字段名作为字面常量进行比较；高位字用 `childWordHigh`，无法打包的名称用 `childLabel`。
++     entry #childWordHigh   打包后的子元素名称的高位字
++     entry #childLabel   刚由 `childWord` 打开的子元素的标注
++     entry #text   元素的文本内容，与结束标签一起被消耗，除非恰好只有一段文本，否则为 `Unset`
++         CDATA 在这里不算文本，这与树解码器的形状规则一致。
++     entry #int   直接从字节解析为 `Int` 的内容，与结束标签一起被消耗，或者为 `Unset`
++     entry #long   作为 `Long` 的内容，同 `#int`
++     entry #double   作为 `Double` 的内容，同 `#int`
++     entry #boolean   作为 `Boolean` 的内容，同 `#int`
++     entry #skipElement   跳过元素的整个子树，验证每个结束标签，不构建任何东西
++     entry #element   把元素实体化为 `Xml` 树，用于只有 `Decodable in Xml` 的类型
++     entry #fault   通过读取处的战术抛出带有原因的 `Xml.Error`，并继续
+
+@ 0 1 0 1bf7526fd025363f19350d5ea5e22009
++ entry .Xml2   `Xml` 伴生对象中保存实体化树的读取路径和 `in[Text over Xml]` 的那一层

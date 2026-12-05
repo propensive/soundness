@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 2 0 0d92360a35f30d9f1356840cc4a1e2dc
++ menos recente quando excede a sua capacidade. Um `Cache` lembra um único valor, com um tempo de
++ vida opcional, e calcula-o de novo quando ele expira. Essa é a forma de uma configuração que é
+
+@ 0 1 0 0b0f6d49f3cece58153368c73b1c670e
++ Cada cache escrito à mão é um mapa mutável, junto com três decisões tomadas implicitamente:
+
+@ 0 1 0 186e1b1cd67a91670373d165ccc5f0e6
++ partilhem um único resultado. A política é declarada onde o cache está, e não a cada leitura,
+
+@ 0 2 0 0c486e3f3a45f5811c2da7a86dd53c8f
++ row  Descarta  a entrada usada menos recentemente  o valor, depois de passado o seu tempo de vida
++ row  Ausências concorrentes  cada chamador calcula  um chamador calcula, os demais partilham o seu resultado
+
+@ 0 1 0 1c5aa1501807066d18d0ca9009d5b2c2
++ Tudo vem do pacote `soundness`. O segundo import permite que os exemplos imprimam os seus
+
+@ 0 1 0 0d28eb0e32a0af13159f5ca6e92e13ac
++ Um `LruCache` guarda entradas com chave, até à sua capacidade. Aplicá-lo a uma chave e a um
+
+@ 0 1 0 1210c6bcb17f3c1314b32967c82613f7
++ O primeiro uso de uma chave calcula e armazena o seu valor. O segundo fornece o valor armazenado,
+
+@ 0 1 0 1ef2dd0b3a6855d61dda902b27a001b1
++ sentido da forma: um cache cujo valor precisa de ser calculado antes de poder ser oferecido não
+
+@ 0 1 0 0ba6ff55660df5091f5b687d0e3d1fa5
++ Usar uma entrada, seja lendo, seja escrevendo, marca-a como recente, de modo que as entradas que
+
+@ 0 1 0 0838e39c32f499341a419f70fd14412b
++ pedem ao mesmo tempo, uma calcula, e as demais recebem o seu resultado. Isso evita o
+
+@ 0 1 0 1f6fc5710dd9494902c6e85a1e897c10
++ evitar. [Concorrência](concurrency.md) descreve as tarefas que podem estar a pedir.
+
+@ 0 2 0 049dc363cedaf84b1628edc747d7d420
++ Um `Cache` criado sem tempo de vida, como `Cache[Configuration]()`, calcula o seu valor uma vez e
++ mantém-no.
+
+@ 0 2 0 198fe7cbe777184e065e7e943c681af7
++ - [Sistema de ficheiros](filesystem.md#content-addressed-storage) descreve um cache em disco, com
++   chave pelo digest do seu conteúdo.

@@ -1,0 +1,85 @@
+jiku 2 language
+
+@ 0 1 0 0e687a392e6af0591caec01d3cf1ce21
++ info   hifenização pelo algoritmo de Liang sobre ficheiros de padrões do TeX: pontos de quebra, hífens suaves e sílabas
+
+@ 0 1 0 1fbb9187d0e957e91d1ad918b9f88a60
++     algoritmo e os ficheiros de padrões que o TeX usa. Onde uma palavra se quebra não pode ser
+
+@ 0 2 0 11f9bed9af647e0b0512cfa2e2a9d1e4
++     `Hyphenation` contextual, e três extensões sobre `Text` usam-na: `hyphenate` insere um hífen
++     em cada quebra permitida, `syllables` divide o texto nas suas partes, e `breakPoints` dá as
+
+@ 0 1 0 0f9e37f4f35942370e820e5be9c42d14
++     ficheiro de padrões hyph-utf8 da CTAN empacotado no classpath. Ele é um given num pacote de
+
+@ 0 1 0 007039171979a68400d7582550297081
++     Qualquer outro idioma é carregado a partir do seu ficheiro de padrões do TeX com
+
+@ 0 1 0 13f07a5d017e46f30ffb2bd3b82a7d90
++ entry .Hyphenation   os padrões e as exceções de hifenização de um idioma, com os seus comprimentos mínimos de fragmento
+
+@ 0 2 0 19639068ecd94f380d3ce87d33dde85d
++       Uma `Hyphenation` é o valor contextual que cada operação da biblioteca lê: os `#patterns`
++       de pontuação do idioma, a sua lista `#exceptions` de palavras cujas quebras são declaradas
+
+@ 0 1 0 1926ce6aaaa795361877c401b8a0be63
++       `Hyphenation(patterns, exceptions)`, ou lido de um ficheiro de padrões do TeX inteiro com
+
+@ 0 1 0 15592539898c1020198a8e62ca4f1ce3
++   entry .fallback   a hifenização no âmbito implícito quando nenhuma é importada: ela não permite quebras
+
+@ 0 2 0 02938ebeac105f5f132668d8b5a83628
++       âmbito léxico. Os seus dicionários estão vazios e os seus comprimentos mínimos de fragmento são
++       tão grandes quanto um `Int` permite, de modo que `hyphenate` devolve o seu texto inalterado,
+
+@ 0 1 0 0c1b7dc3a379b79c008448848b8f4078
++       linhas, portanto, reduz-se a quebrar nos espaços. Um given importado, como
+
+@ 0 1 0 17f5fa23421eec9d0713f5775d31fb04
++       `Hyphenation` é construída sobre ele; um carácter fora dele reinicia o percurso da trie.
+
+@ 0 3 0 0050dd7ef3e440f604f7b759767b7798
++       os comprimentos mínimos de fragmento `leftMin`, por omissão 2, e `rightMin`, por omissão 3.
++       Os padrões são compilados numa trie de Aho–Corasick, de modo que cada palavra é pontuada
++       numa única passada para a frente.
+
+@ 0 2 0 15c59ba257c2f56905288d7b222dcabc
++   entry .fromTex   lê uma hifenização a partir do texto de um ficheiro de padrões de hifenização do TeX inteiro
++       Lê um ficheiro no formato que o hyph-utf8 da CTAN publica: remove os comentários `%`, toma
+
+@ 0 1 0 1ce747fa5a97aca1036724f6b3920a68
++       valor predefinido 2 e 3 quando o ficheiro não os define. Todos os idiomas publicados para o TeX estão
+
+@ 0 1 0 1ce47413fc8033891067beb5ddc31bdb
++         `hyphenations.englishHyphenation` empacotado não o lança: um ficheiro de padrões
+
+@ 0 1 0 1bb64b3141a7305f16c12d5b1a738eeb
++   entry #patterns   os padrões de pontuação, compilados numa trie de Aho–Corasick indexada por letras
+
+@ 0 1 0 1249881bd414d214122275b5bb48cdd2
++       quebra que um padrão predefinido de pontuação par proibia; uma exceção declara diretamente as
+
+@ 0 3 0 140a6abd4726cfbe06838cafab65e3e4
++       Uma extensão sobre `Text`, que usa o given `Hyphenation` no âmbito. O hífen é, por omissão,
++       o hífen suave Unicode, U+00AD, que é invisível a menos que uma linha de facto se quebre ali;
++       passar um carácter visível mostra os pontos de quebra. `leftMin` e `rightMin` substituem
+
+@ 0 1 0 111dc361891e4b500c51a0511114ca8b
++         label Todas as quebras permitidas
+
+@ 0 1 0 1293e54be75ade860a408cf711a5a938
++       Os buffers temporários são partilhados por todas as palavras de uma chamada e só crescem
+
+@ 0 1 0 0523880ae61dd3fe03f9ed154416f011
++     Uma extensão sobre `Text`, que usa o given `Hyphenation` no âmbito e devolve uma
+
+@ 0 1 0 068812773b8178671d1c7d3a5c45589d
++ entry .breakPoints   os deslocamentos em que uma palavra pode ser quebrada, sob a hifenização no âmbito
+
+@ 0 2 0 10f742e5913eb11b1621cee4ae7ab206
++       `Hyphenation` no âmbito, e um deles é importado pelo nome, já que
++       `import hyphenations.*` não importa givens. Ele funde-se com o pacote `hyphenations` do
+
+@ 0 1 0 0cd9b3f697693c96002a940c04b1f26f
++       padrões não fariam isso. Se o ficheiro empacotado estiver ausente do classpath, o given

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1da0f6bfa86027161179a826e34996c3
++ # Um registo curto, tratado como quem chama escolher
+
+@ 0 1 0 0b6578faea5323491e764507ac1672f4
++ `unpack` levanta um único erro, quando os bytes acabam antes do registo. Ele não decide o que

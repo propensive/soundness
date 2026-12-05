@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0ecea99cb7a8b7440de630b66a8d2a30
++     El tipo de la clave elige el algoritmo. El `alg` de una cabecera se compara con el
++     algoritmo que representa el cifrado de la clave, y nunca se usa para decidir qué hacer con
++     la clave, así que un token no se puede reetiquetar para que se compruebe de otra manera:

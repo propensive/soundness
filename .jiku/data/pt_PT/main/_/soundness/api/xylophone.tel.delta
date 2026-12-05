@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 8 0 1153e186685fe8c71ca4dfb72e562bcf
++     `lenientXmlFaults`; `dynamicAccess.dynamicXml`; e, do componente HTTP,
++     `construables.xmlConstruable`, `construables.textXmlConstruable`, `postables.xmlPostable` e
++     `servables.xmlServable`. Cada pacote se funde com o pacote de mesmo nome do próprio
++     guarda-chuva, então `import formatting.indentedXmlFormatting` funciona depois de
++     `import soundness.*`. Os modos de codec `codecs.direct`, `codecs.derived` e `codecs.strict`
++     vêm do distillate e selecionam, para cada registo no âmbito, se `read[T in Xml]` e
++     `in[Text over Xml]` usam um codec gerado sem árvore, o codec de árvore derivado ou o gerado,
++     com um erro de compilação onde nenhum puder ser gerado.
+
+@ 0 1 0 1657bbe88eb3d8601dba5a218b4362da
++   entry .lens   uma lente de um elemento para o seu primeiro elemento filho de um dado nome, substituindo-o na atualização
+
+@ 0 5 0 184814417b9cbb8807c2b2cdd8d432f7
++       objeto companheiro, e portanto encontrado sem importação. Navega até ao primeiro elemento
++       filho com o nome dado e substitui-o na atualização, ou acrescenta o novo valor se não
++       existir tal filho. Cada atualização reconstrói o elemento de forma imutável, preservando
++       os nós de texto e de comentário nos seus lugares. Precisa de um `Xml.Scope` no âmbito (a
++       predefinição do objeto companheiro vincula apenas `xml`) e da permissão `Xml is Dynamical`.
+
+@ 0 1 0 1b8a5e648870d856167d195abf26d716
++       ou um `Text` e codifica-o. Fica no objeto companheiro, então não precisa de importação.

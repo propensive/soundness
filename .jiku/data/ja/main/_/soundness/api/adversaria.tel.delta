@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 5 0 0d606f679e64564304757007715b3883
++     このライブラリは `@name` も定義する。これはすべての Soundness の直列化形式が、ワイヤ上でフィールドやバリアントの名前を変えるために尊重するアノテーションであり、形式の導出が読む `relabelling` と `variantRelabelling` を伴う。
++     また `Dereferenceable` も定義する。これは、コードのコンパイル時に生成されるアクセサーの表を通して、実行時にレコードのフィールドに名前で到達するもので、各アクセサーは panopticon の `Lens` である。
+
+@ 0 4 0 0d46e359b484592e07ad2f97b3c3efdf
++         答えが単一のフィールドでないときに、`summon[T is Annotated]` や `summon[T is Annotated by A]` が与えるものである。
++         `#fields` は、要求された型のアノテーションを持つ各フィールドをそれらのアノテーションに対応付けるので、ほかのアノテーションしか持たないフィールドは含まれない。
+
+@ 0 17 0 00f0a4bd3e98f90b1fbd155422af6dcb
++   entry #names   型がインスタンスの `Result` に適合するフィールドの名前。宣言順で
++   entry #select   名指したフィールドの値
++       `select(entity, name)` は、生成されたアクセサーを通してフィールドを読む。
++       名前は `#names` の一つでなければならない。それ以外は実行時にキーがないことで失敗するので、プログラムの外から来た名前については `#names` を確認する（または `#members` を使う）。
++   entry #values   そのようなすべてのフィールドの値。宣言順で
++   entry #lens   名指したフィールドへの panopticon の `Lens`。書き込めなければ `Unset`
++       名前がフィールドでない場合、主コンストラクターのパラメーターでない場合、または型が `Result` より狭い場合は `Unset` である。
++       レンズは、一つのフィールドを置き換えて主コンストラクターでレコードを組み立て直す。
++       オプティクスなので、ほかのどのオプティクスとも合成できる。
++   entry #update   名指したフィールドを置き換えたレコードのコピー。書き込めなければ `Unset`
++       `update(entity, name, value)` は `lens(name)` を適用したものなので、`#lens` と同じ場合に `Unset` になる。
++   entry #modify   名指したフィールドに関数を適用したレコードのコピー。または `Unset`
++       `modify(entity, name)(lambda)`：`numbers.modify(letters, t"gamma")(_*10)`。
++       `#lens` と同じ場合に `Unset` になる。
++   entry #members   そのようなすべてのフィールド。名前から値へのマップとして

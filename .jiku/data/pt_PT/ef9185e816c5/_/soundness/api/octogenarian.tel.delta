@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 0f8ed6798553a4af0d59812d84614461
++ info   Git como operações tipadas sobre um repositório aberto para um âmbito, com um backend que executa o `git` ou um que o dispensa por completo
+
+@ 0 4 0 0f50eed62fc7d9df017e10be39ea641d
++       Resolvido quando o given é usado pela primeira vez, no `WorkingDirectory` e no `Environment`
++       em âmbito, e registado no log como um `Commandline.Event`. Precisa de um
++       `Tactic[Exec.Error]`, `Tactic[Path.Error]` e `Tactic[Io.Error]` em âmbito — que
++       `strategies.throwUnsafely` cobre — e de um `Path on Linux` instanciável a partir de texto.

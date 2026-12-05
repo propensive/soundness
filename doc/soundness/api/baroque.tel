@@ -24,7 +24,7 @@ detail
     `Negatable` givens which exist exactly when the components have the corresponding
     operations, and whose results are complex numbers of the components' result types. A
     product of two complex lengths is a complex area; a sum of inches and feet is a complex
-    length in metres. Every given is in implicit scope, so nothing needs importing beyond
+    length in meters. Every given is in implicit scope, so nothing needs importing beyond
     `soundness.*`.
 
     The constructor, the accessors and the arithmetic are all `inline`, and resolve the
@@ -193,8 +193,8 @@ entry .Complex   a complex number of two components of any type, with arithmetic
   entry .multiplicable   multiplies two complex numbers, (a + bℐ)(c + dℐ) = (ac − bd) + (ad + bc)ℐ
       An inline given. It needs the components to be `Multiplicable` to a product type, and
       that product to be `Addable` and `Subtractable` to itself; the result is a complex of
-      the product's sum and difference types, so complex metres times complex seconds is a
-      complex of metre-seconds.
+      the product's sum and difference types, so complex meters times complex seconds is a
+      complex of meter-seconds.
 
       ```scala
       import soundness.*
@@ -217,7 +217,7 @@ entry .Complex   a complex number of two components of any type, with arithmetic
       An inline given. The quotient is `(ac + bd)/(c² + d²) + (bc − ad)/(c² + d²)ℐ`, so it
       needs both component types to multiply, the dividend's component to be `Negatable`, the
       products to add, and the dividend's sum to divide by the divisor's. Dividing complex
-      metres by complex feet gives a dimensionless complex.
+      meters by complex feet gives a dimensionless complex.
 
       ```scala
       import soundness.*

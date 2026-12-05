@@ -1,0 +1,53 @@
+jiku 2 release
+
+@ 0 1 0 0215c5eb460c909f09c372e162933b33
++       JVM's vectorized line search and is fastest for text already in memory; the others
+
+@ 0 1 0 03ad804d3931238c00d32f743c8af70e
++       `Teletype` of a given column width: headings are bold and colored, with a `━` rule
+
+@ 0 2 0 057faf4bdb7dea86090f976030795fd8
++       emphasis is italic and strong is bold; a code span is colored on a background; a link
++       is underlined, colored and wrapped in an OSC 8 hyperlink to its destination, as is an
+
+@ 0 2 0 1db69d3eff00fbdf1363ebeddb5bec79
++       The colors come from the `MarkdownPalette` in scope, whose companion default suits a
++       true-color terminal on a light or dark background; a `Hyphenation` is required, and
+
+@ 0 1 0 12c23ca9cdb0c6bc1e448ca91575eec1
++ entry .MarkdownPalette   the colors the terminal renderer uses, as a case class with a default
+
+@ 0 2 0 14e67aea1a08e90e11d70f7be34bef36
++       Seven 24-bit `Chroma` colors, each a field with a default chosen to read on both light
++       and dark backgrounds in a true-color terminal:
+
+@ 0 1 0 0817ea206affb18807f02b0ad2c8ab2d
++       no formattable accepts is shown in the palette's subdued color. `Self` is the
+
+@ 0 2 0 076a6a4f5433f5801f95e54cfb691395
++       harlequin's tokenizer, and colors the tokens by the `ScalaSyntaxPalette` given in
++       scope — an iridescence `Palette` with a color for each accent (`scalaKeyword`,
+
+@ 0 1 0 1e1ffc048c72eddb1693ebe83f22f095
++       Without any import, code blocks are shown unhighlighted in the subdued color.
+
+@ 0 1 0 0899575cd240378518f43999dd6879f0
++   entry .scalaTeletypeFormattable   highlights a `scala` code block with harlequin, colored by the `ScalaSyntaxPalette` in scope
+
+@ 0 1 0 0480fcf45ef5b63013e967ca52d76ac9
++   entry .javaTeletypeFormattable   highlights a `java` code block with harlequin, colored by the `ScalaSyntaxPalette` in scope
+
+@ 0 1 0 04b43316dfe5bc1508503a37b7f03e6b
++       stylesheet decides the colors. Both are `CommonFormattable`s, harlequin's base for
+
+@ 0 1 0 01f82dd88a5e6bef0af97de0dc0e314b
++ entry .BulletMarker   parser-internal: a recognized bullet-list marker on a line
+
+@ 0 1 0 1ff7ce3e4a43381913cd8ee3b389e85a
++ entry .OrderedMarker   parser-internal: a recognized ordered-list marker on a line
+
+@ 0 1 0 1d3eecce990e7d261705e7284a444377
++ entry .CodeSpanMatch   parser-internal: a recognized backtick code span
+
+@ 0 1 0 1e5b266793867bf91cbabf0bdfc22066
++ entry .AutolinkMatch   parser-internal: a recognized `<…>` autolink

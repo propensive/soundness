@@ -1,0 +1,113 @@
+jiku 2 language
+
+@ 0 1 0 1e7f174034bf07a61762ada46d7f30a1
++ O Soundness tem os seus próprios tipos de coleção: `List`, `Sequence`, `Set`, `Map` e a preguiçosa
+
+@ 0 1 0 05fcb77ba8d8923c140aec1dce8f8ae2
++ que é percorrido como os seus caracteres.
+
+@ 0 1 0 0e21c5210748da611bbeed2fddbd8279
++ - Uma operação mais lenta do que o seu nome sugere precisa de ser reconhecida com uma importação.
+
+@ 0 1 0 00122c47b4d49a650dfba3eecbd36d9a
++ como um buffer de bytes, um documento analisado ou um stream de registos, ganha o vocabulário
+
+@ 0 2 0 1e8966c43abd66580c0155a641b7318b
++ row  `head`  lança exceção numa lista vazia
++ row  `apply` numa `List`  percorre a lista, mas parece a leitura de um array
+
+@ 0 1 0 06d6d86fa1d23abc1e0754cd93cddb30
++ row  cada tipo de coleção  traz várias centenas de métodos, muitos deles duplicados sob outros nomes
+
+@ 0 1 0 0fd2174cd109d5520fbcd826f7992e76
++ importação permite que imprimam os seus resultados:
+
+@ 0 1 0 1e84b367c8f8705309e12a2295b52c5f
++ Os cinco tipos diferem na sua estrutura e, portanto, no que é barato:
+
+@ 0 1 0 0d6b888ac43a3c071b9ea675f50954ea
++ Cada um é construído aplicando o seu objeto companheiro, e `Nil` é a lista vazia:
+
+@ 0 1 0 131d83ee4f59ff1c0d9c66e0343d28a8
++ nesse tipo `head`, `last` e `tail` não podem falhar. Eles não estão disponíveis numa `List` de
+
+@ 0 1 0 0eb4eb6183e4f13c15a99df770c91f87
++ Ler uma `List` numa posição significa percorrê-la a partir da cabeça. Contá-la significa
+
+@ 0 1 0 1c929cd198aa423402b815647e61155b
++ column  Liberta
+
+@ 0 1 0 0813bcba961af5fe03278f6e3d8ab6a5
++ row  `linearAccess`  ler uma `List` num ordinal além dos primeiros  percorre da cabeça até à posição
+
+@ 0 1 0 1ba73ace431108340e7b47c7bccd56a9
++ row  `bind`  transforma cada elemento numa coleção e achata os resultados
+
+@ 0 1 0 0dfa1a380b38a5690c4a42bbc5b9a15c
++ Cada operação devolve a forma que recebeu. Mapear um `Set` produz um `Set`, e filtrar uma
+
+@ 0 1 0 1ffd2da6bddd125a0943108d8131fd24
++ `map` num `Map` transforma os seus valores e mantém as suas chaves. `remap` transforma as suas entradas
+
+@ 0 1 0 1a72ec8cca695fe00bd012497eff5c16
++ acumula a partir de um estado inicial, e `trace` é um `fold` que mantém cada estado
+
+@ 0 1 0 1821e9dc4f7742d91fa02e379801426c
++ Estas operações reorganizam uma coleção sem alterar os seus elementos:
+
+@ 0 1 0 0163b751750ea1470e0f37dd79bac2f8
++ row  `span(p)`  os elementos antes do primeiro que falha num predicado, e o restante
+
+@ 0 1 0 15fb9c68bcb7e9260ffd6f10e4e44166
++ `sweep` filtra e mapeia numa única passada, por meio de uma função parcial:
+
+@ 0 1 0 09f63b5afd41f6f1099c0feb2acc2d0c
++ ### Duplicados e ordem
+
+@ 0 1 0 04c89823a9fb0eee1941a763db9c9163
++ O *algoritmo* é um given, selecionado por importação. Sem nenhum algoritmo no âmbito, uma
+
+@ 0 2 0 01151a66e84965f10982809e5543c0a6
++ depender: se elementos iguais mantêm a sua ordem, e como a ordenação se comporta com dados que já
++ estão quase ordenados. Com dois algoritmos no âmbito, uma ordenação é ambígua, e também não
+
+@ 0 1 0 1d9555ce57a11957177703415873fc55
++ `sort` ordena os elementos pela sua própria comparação, e `order` ordena-os por uma chave:
+
+@ 0 1 0 0d2e06b078ea39c30152663598472190
++ O Timsort é estável, então `t"a"` e `t"d"`, que têm o mesmo comprimento, mantêm a sua ordem
+
+@ 0 1 0 1cbb77fdd1130a9602165c43e0c780fc
++ As operações das secções acima, num só lugar:
+
+@ 0 2 0 06553dfade87f6780f47d7cdcb23b938
++ row  `each(f)`  nada; visita cada elemento, com o seu ordinal no contexto
++ row  `map(f)`  cada elemento transformado; os valores de um `Map`, mantendo as suas chaves
+
+@ 0 1 0 16a382e7a8108378103050c63c92a08a
++ row  `trace(z)(f)`  cada estado de uma acumulação, o inicial primeiro
+
+@ 0 2 0 14ad4069355953af0d0c8f33d3d5aaba
++ row  `zip(other)`  pares por posição, até ao lado mais curto
++ row  `group(f)`  um `Map` de cada chave para os seus elementos
+
+@ 0 1 0 014c5aa3be7c906213e6298cd33b5ff6
++ row  `sort`  os elementos na sua própria ordem
+
+@ 0 1 0 130804dd950b6a06112ee5f5ed25781b
++ Procurar uma chave que não está num mapa produz `Unset`. Não lança exceção:
+
+@ 0 1 0 060c3c1126c3185a1612666cb9ad2863
++ Cada coleção é [imutável]. `define` e `omit` produzem novos mapas, e `ages` não muda depois de
+
+@ 0 1 0 1673df2141f1e43b06f6c43f966ddb44
++ [Flags de bits](flags.md) guarda um conjunto de casos de uma enumeração numa única palavra.
+
+@ 0 1 0 1898cbdb60db30221a70771ff533c7b6
++ Uma `Chain` calcula os seus elementos a pedido e lembra-os. Ela pode, portanto, descrever uma
+
+@ 0 1 0 1f2fa6a22b246fcf0b47b9cb8262fc4e
++ `Text` é percorrido como os seus caracteres, então o mesmo vocabulário se aplica a ele diretamente.
+
+@ 0 1 0 00a2eae37e783a6f00396134c4daec76
++ Algum código precisa de entregar uma coleção a uma biblioteca escrita para a biblioteca padrão.

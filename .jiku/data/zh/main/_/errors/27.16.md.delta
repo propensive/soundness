@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0afaf95b85157dfe0991332fd72ac158
++ 当界限表达式没有使用公认的比较运算符之一时，由 Hypotenuse 的 `bounded` 宏在编译时抛出。
+
+% 0 1 0 07b7cb72f018f7ab08e81b40f78039fa

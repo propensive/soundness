@@ -1,0 +1,613 @@
+jiku 2 language
+
+@ 0 1 0 0c2c6bb4cfc278d410c2ccd7f743741a
++ info   a fundação sobre a qual cada biblioteca Soundness se apoia: combinadores, operações sobre coleções, provas, builders e atómicos
+
+@ 0 1 0 09efc3fe933493760f206f57347c810c
++     vocabulário. Quem começa no Soundness encontra as suas peças mais ou menos nesta ordem:
+
+@ 0 1 0 0afde5f69c005c93014ed9e6edda543a
++       numa `List`, uma `Sequence`, um `Set`, um `Map`, um `Array` congelado, um `Text` e
+
+@ 0 1 0 0c261e64096d936109b73952efd1f423
++       totais sobre um recetor tipado `& Populated` (um literal não vazio, ou o resultado de
+
+@ 0 1 0 1c420fd17fa3c76a01b3e09e7caac2d8
++     - **Primitivas de concorrência**: células `Atomic` sobre os atómicos do JDK, lidas como
+
+@ 0 1 0 04dad90eeb3a449e09bfe5bd57cd4978
++     de fora porque os encaminhadores de export sintetizados não conseguem carregar os seus
+
+@ 0 1 0 0d602b823aa3cea90ffe389aa5bf7b93
++     acontece, e não de dentro para fora. O recetor é by-name e o método é inline, então nada
+
+@ 0 1 0 0c3a3ce5cb996c680d63b5320209e3b4
++     `value.tap(block)` avalia o valor uma vez, passa-o a `block` pelo seu efeito — um log, uma
+
+@ 0 1 0 0c2e9ec36eb02ac105e014c23417fcc1
++     `value.give { summon[Type] }` avalia o bloco com `value` como um given do seu tipo:
+
+@ 0 1 0 0fd22e5354a4b5991c4c4f4a0df8a11c
++     espera um valor contextual, sem declarar um `given` no âmbito envolvente.
+
+@ 0 1 0 0397611bb154cebc1b575a6e3a9c6eed
++     `expression.unit` avalia a expressão pelo seu efeito e dá `Unit`, o que é mais limpo que
+
+@ 0 1 0 15cef4a7a7ea887b0ff723adb31533d1
++ entry .waive   `value.waive`: a função constante que ignora o seu argumento e devolve o valor
+
+@ 0 1 0 151bc8a6facb315918f20bf4f3566660
++ entry .typed   `value.typed[Subtype]`: se o valor é uma instância de um subtipo do seu tipo estático
+
+@ 0 1 0 032b7d2eff9aacd40ada636804c7d797
++     recebe um parâmetro contextual `Unsafe` apagado, de modo que o local precisa de estar dentro
+
+@ 0 1 0 1a9e39f06801d5c21968392a0c8af68f
++     executa `log()` pelo seu efeito e produz `compute()`. Lê-se bem no final de um método de
+
+@ 0 1 0 1510c81aff158a7f00f8f4759f472213
++     de uma frase numa cadeia de operações: `handler and event`.
+
+@ 0 1 0 00f4490f33b35fe317bc39160ea02d31
++     ser passada onde se espera uma função de contexto — um bloco que lê o seu argumento com
+
+@ 0 1 0 08c0d4b6f0cf3b651853e026467766e2
++     `that { … }` avalia o seu bloco e produz o resultado: existe para que uma construção possa
+
+@ 0 1 0 03a434f7ef41a4ca199a6e62585a63a6
++     contextual, e `ordinal` lê-o: `xs.each { x => labels ::= t"$ordinal: $x" }`. As posições
+
+@ 0 1 0 0c241ae79dc2c54201328fad17f4da20
++     recursão como uma função contextual `recur: value => value`, e chama-a para recursar. O
+
+@ 0 3 0 15e4caab2b2abe1d16431b6ea16ebbf9
++       converte-se nele numa chamada de `fixpoint`; o trait existe porque uma função de
++       contexto não consegue nomear o valor de função dentro do seu próprio tipo, e a captura
++       retida de `recur` precisa de ser declarada para que a recursão passe pela verificação de
+
+@ 0 1 0 15c46d2888130f381913883bb9d377a7
++     adivinhar. Devolve `Nothing` e nunca sobrevive até à execução.
+
+@ 0 1 0 0b4c31af1aef0b5b05386fe03e2edf40
++     `lambda(using !![data is Dynamical])` é como `dynamically` concede a sua permissão — e em
+
+@ 0 1 0 081250414a41b0db1a87a061d6ef93d8
++     Duas sobrecargas, uma para qualquer recetor `Traversable` — as coleções opacas, um
+
+@ 0 3 0 167a59a0bb5104800795d093840a4bf7
++ entry .all   se cada elemento satisfaz um predicado
++     `xs.all(_ > 0)` é o `forall` da stdlib; sobrecarregado para um recetor `Traversable` e
++     para um `Iterable`. Verdadeiro para um recetor vazio.
+
+@ 0 2 0 11693a803d4642d00264aa5693834fab
++     elemento dependente de caminho, ela seria ambígua com a forma de predicado para qualquer
++     lambda, de modo que um elemento específico é procurado com `seek(_ == value)`, e a sua
+
+@ 0 1 0 06c95144fa22d8481aba0c5f20754f50
++ entry .indexed   cada elemento emparelhado com o seu `Ordinal`, no próprio formato do recetor
+
+@ 0 1 0 19c3851b04af46460231e26396cb8edf
++     elementos não têm posições — não é aceite. O ordinal começa do zero em `Prim`; a
+
+@ 0 1 0 023fa7c968e5fb5d0eaaa2f92960bcb2
++     `xs.sift[Subtype]` mantém os elementos que passam num teste de tipo e estreita o
+
+@ 0 1 0 1177f363bf5c85e0057f442abe763a11
++     par; o separador tem como valor predefinido nada, de modo que `intercalate()` é um achatamento.
+
+@ 0 3 0 0191551a71423a830a816f7c6a08bf41
++ entry .total   a soma dos elementos, pela sua instância `Addable`
++     `xs.total` soma os elementos. O seu tipo de resultado adapta-se: onde o tipo de elemento
++     tem uma instância `Zeroic` (qualquer tipo numérico tem), a soma começa em zero e o resultado
+
+@ 0 2 0 1aedca4dc6ab375b10f003e3a166ce50
++     recetor vazio. Sobrecarregado para um `Traversable` e para um `Iterable`, e
++     transparente, de modo que numa posição de argumento com um tipo esperado o
+
+@ 0 1 0 0cb3570eb36a76ee08cef02bb1fbc324
++ entry .product   o produto dos elementos, pelas suas instâncias `Multiplicable` e `Unital`
+
+@ 0 1 0 055fdad9af0fbda0111293cbd4a375dc
++ entry .mean   a média aritmética dos elementos, ou `Unset` para um recetor vazio
+
+@ 0 1 0 0ec0d55769bbbaf90ec9fd6634016502
++ entry .variance   a variância populacional dos elementos, ou `Unset` para um recetor vazio
+
+@ 0 1 0 05f6d716f594f9ad0ef96028b9f1fb7d
++ entry .std   o desvio padrão populacional dos elementos, ou `Unset` para um recetor vazio
+
+@ 0 1 0 02dfb202e51d3e4815a7090c4feb98e4
++     `xs.indexBy(_.id)` constrói um `Map[key, element]`; onde dois elementos partilham uma
+
+@ 0 1 0 1ddf6f11ff33a5e9040ac99b01d0797f
++     `xs.to[Form]` passa por uma instância `Convertible` do recetor para o formato, que pode
+
+@ 0 2 0 1605ab630ec3aac916c5d71018345321
++     instâncias para as coleções, e um `Text` converte-se numa coleção de `Char`. Uma
++     segunda sobrecarga converte uma tupla numa case class: `(t"Hamlet", 30).to[Person]`,
+
+@ 0 2 0 082b3234cd5e09dd064563b1e449c448
++ entry .occupied   verifica uma vez que um valor não está vazio, registando a prova como `& Populated`
++     `xs.occupied` é `Optional[xs.type & Populated]`: `Unset` para um recetor vazio e, caso
+
+@ 0 1 0 0855a69c663f7733073c4ede154bd439
++ entry .Populated   a prova, num tipo, de que uma coleção não está vazia
+
+@ 0 1 0 0e8b30a154ec1c9404650a36fb6f589d
++     estrutural, ela é apagada sem deixar nada: um `Text & Populated` continua a ser uma
+
+@ 0 3 0 02406190e3ad64a200c7bb42367ce08c
++ entry .head   o primeiro elemento: sem envoltório num recetor `Populated`, `Optional` caso contrário
++     `xs.head` adapta-se ao que o tipo do recetor prova. Numa `List[Int] & Populated` — um
++     literal não vazio, ou um resultado de `occupied` — é um `Int`; numa `List[Int]` simples
+
+@ 0 2 0 11564debf869f5e70c8a727a44c3fadb
++     envoltório numa coleção de tamanho desconhecido vincula `occupied` antes, ou usa
++     `at(Prim)`. Numa `List`, `head` é gratuito; `at(Sec)` e além percorrem a lista e
+
+@ 0 1 0 0ab6561c1b6faed41f5ab9ae9e7433ef
++     Uma armadilha: o recetor deve ser um valor nomeado ou um literal; uma expressão como
+
+@ 0 3 0 1ebde34a544059021d6a0cceb02127c1
++ entry .last   o elemento final: sem envoltório num recetor `Populated`, `Optional` caso contrário
++     `xs.last` passa pela instância `Terminable` do recetor, de modo que cada contentor
++     responde com o seu próprio custo: O(1) para uma `Sequence` ou um array, um percurso para
+
+@ 0 1 0 1bd0bdcc670d82880b3f7706e0706316
++     para uma `Chain` (`unboundedSize`). Adapta-se como `head`: um elemento num recetor
+
+@ 0 2 0 126359ddfb8eb28b061c5e4e3b925310
++ entry .lead   tudo antes do último elemento: sem envoltório num recetor `Populated`, `Optional` caso contrário
++     `xs.lead` é o espelho de `tail`, por meio da instância `Truncable` do recetor; `lead` e
+
+@ 0 3 0 11c83c36a4f6412206d9fc2092b872d4
++ entry .tail   tudo depois do primeiro elemento: sem envoltório num recetor `Populated`, `Optional` caso contrário
++     `xs.tail` é `xs.skip(1)` para qualquer recetor `Segmentable` e `Countable`, o que inclui
++     `Text` (`t"hello".tail` é `t"ello"`). Adapta-se como `head`, de modo que num recetor
+
+@ 0 2 0 0a94e4b12837fa620ee9b7029f10b8b4
++ entry .reduce   combina os elementos aos pares a partir da esquerda, apenas num recetor `Populated`
++     `xs.reduce(_ + _)` só é definido para um recetor tipado `& Populated`, o que o torna
+
+@ 0 1 0 10bf07f13aa83c2f0b665530007f0151
++     Um given `CanEqual`, no âmbito implícito, sem o qual a igualdade estrita rejeitaria
+
+@ 0 1 0 0862aaad99ef34b11eabd429f8ef98e8
++     Um given `CanEqual`, no âmbito implícito, para que um array de comprimento literal seja
+
+@ 0 1 0 0af105729dad658b01b1206b037a4d8e
++ entry .upto   tudo até uma posição, inclusive, ou até ao primeiro elemento que casa com um predicado
+
+@ 0 1 0 17133658dbb778ff16e0aa69f891d454
++     casa, e vai até ao último elemento quando nenhum casa.
+
+@ 0 1 0 0bda90ce93cbca230e553b0a7ee0c8c8
++     `xs.from(Ter)` é o segmento do terceiro elemento até ao fim. O nome não é ambíguo no
+
+@ 0 1 0 17d4cfc37758c4890012576f5d78bf8a
++     `xs.after(Ter)` é o segmento do quarto elemento até ao fim.
+
+@ 0 3 0 0d9b0fc2ac4b917b03be7cde77681bb6
++     `xs.keep(_ < 4)` é `takeWhile` e `xs.keep(predicate, Rtl)` o seu gémeo da direita para a
++     esquerda. Cada forma preserva o formato por meio de `Segmentable` — um `Text` mantém o seu
++     tipo, um texto estilizado o seu estilo — e limita em vez de falhar quando a contagem
+
+@ 0 2 0 1c7d025cd2221bfb0e4de7cafe914504
++     forçaria; o seu objeto companheiro contém sobrecargas preguiçosas próprias de `keep` e
++     `skip` (sem `Bidi`), que a resolução de sobrecarga prefere para um recetor `Chain`.
+
+@ 0 3 0 132e218d02ab19e40761a9381f72d201
++     `xs.skip(2)` é o `drop` da stdlib, `xs.skip(2, Rtl)` o seu `dropRight`, e
++     `xs.skip(_ == ' ')` o seu `dropWhile`. Preserva o formato e limita, como `keep`; preguiçoso
++     numa `Chain`.
+
+@ 0 1 0 0477b4defb3130981fcf21764d094096
++ entry .snip   divide um valor em dois segmentos numa posição, ou no primeiro elemento que casa com um predicado
+
+@ 0 4 0 08b28cdc5d9b48fe16bc528bae91074e
++ entry .define   uma cópia de um contentor com uma posição ou chave definida: o gémeo de escrita de `at`
++     `xs.define(Sec, 9)` numa `Sequence`, `map.define(key, value)` num `Map`, por meio da
++     instância `Definable` do recetor. Total: um ordinal fora do intervalo devolve o
++     contentor inalterado, e uma chave ausente define uma nova entrada. Numa `List`, a
+
+@ 0 1 0 1ccd8a0e77964afe057d32683e9615f9
++ entry .omit   uma cópia de um contentor sem uma chave, ou sem uma posição
+
+@ 0 1 0 00af96bb5c61514d0d40218163572a8f
++     congelado faz `omit` de uma posição. Por meio da instância `Omissible` do recetor.
+
+@ 0 3 0 14446a497d860a5d0edaa5eda64fbe51
++ entry .sort   os elementos na sua própria ordem, por um `Comparable` para o tipo de elemento e pelo algoritmo no âmbito
++     `xs.sort` ordena um recetor `Reshapable.Stable` — uma `List`, uma `Sequence`, uma
++     `Chain`, um array congelado; um `Map` ordena os seus pares num `Ledger` — pelo
+
+@ 0 1 0 1cfcba9ef2877e681fca368b56bfff75
++     given no âmbito, escolhido pelo nome em `sortingAlgorithms`. Um `Set` não tem instância
+
+@ 0 1 0 16f93620a878114b1c050f6ca34d5c4a
++     do recetor quando o ficheiro abriu a restrição para isso (`linearSize` para uma `List`),
+
+@ 0 1 0 031ea6258627719b168a16cc1fdaec65
++     `xs.order(lambda)` é o `sortBy` da stdlib, estável, de modo que chaves iguais mantêm a sua
+
+@ 0 1 0 1676b1f67a3228420e88d8c2b9e1353e
++     `sortingAlgorithms` e de um recetor `Reshapable.Stable`, como `sort`. Não há sobrecarga
+
+@ 0 1 0 19e0ea8beca2286503d12a744dc6f3e2
++     tuplas em recetores com elementos pares, como `map.order { (key, value) => key }`.
+
+@ 0 2 0 1570faa8bbbeef5d1ad3d766c36349dc
++ entry .maximize   o elemento cuja chave é a maior, ou `Unset` num recetor vazio
++     `xs.maximize(_.score)` encontra numa passada o elemento que `xs.order(_.score).last`
+
+@ 0 1 0 07bc31f56a69fcca0b42fc1374544987
++     hypotenuse. Um `def maximize` local no âmbito oculta a extensão.
+
+@ 0 1 0 1b1bccf1c8e3baca061c29f4726746ec
++ entry .minimize   o elemento cuja chave é a menor, ou `Unset` num recetor vazio
+
+@ 0 2 0 07ff72caeaa9e08b101642c5b9bf132e
++       âmbito, e nenhum é implícito: `import sortingAlgorithms.timsort` (ou outro) precisa
++       aparecer no ficheiro. Este pacote espelha `murmuration.sortingAlgorithms`, de modo que o
+
+@ 0 1 0 0593d73147e84d56038a24d9aecfedf2
++       alcançar algo privado. `Entry` emparelha uma chave com o seu elemento para `order`;
+
+@ 0 2 0 05eb841d9bd1937a10c234cb181d61da
++       recebem; `sorted` e `ordered` esgotam um iterador num array temporário, ordenam-no e
++       iteram-no de volta.
+
+@ 0 1 0 01ec7e6d94ee7e8e1e757241455854b1
++   entry .extremum   o elemento com a maior ou a menor chave, numa passada
+
+@ 0 1 0 18549e365f9bfa5311fb117a038919bc
++   entry .sorted   os elementos de um iterador, ordenados pela sua própria ordem
+
+@ 0 1 0 0a3a4abdd723d51b0737e9407802f93c
++ entry .upsert   um mapa com uma chave definida a partir de uma função do seu valor atual, presente ou ausente
+
+@ 0 1 0 142f1c8d44092af30b024778adba3f1f
++ entry .establish   o valor numa chave de um mapa mutável, calculando-o e armazenando-o se ausente
+
+@ 0 1 0 0f1877264415d01e0ee84e549cbf7924
++ entry .plus   acrescenta um elemento à lista numa chave de um `Map[key, List[value]]`
+
+@ 0 1 0 0ae2bae7536b12950367e4a033eb1742
++     Para escolher um nome novo — uma variável em código gerado, um ficheiro ao lado de outros
+
+@ 0 1 0 1238605079f332701544319ebd0a9b1f
++ entry .place   copia um array congelado para um `scala.Array` mutável numa posição
+
+@ 0 1 0 1ca9167f3cf2131303bf9e24e6b44896
++     mutável, começando em `ordinal` (`Prim` por omissão). A forma confinada para um `Scribe`
+
+@ 0 3 0 0fbea8c408b5b05f1ca8aef0d062b2a5
++     aritmética e a comparação tratam-no como uma grandeza: dois `Bytes` somam-se e
++     subtraem-se, um `Bytes` multiplica-se e divide-se por um `Int`, e um `Bytes` dividido por
++     outro é uma razão `Double`, tudo por meio de givens no seu objeto companheiro, de modo
+
+@ 0 1 0 1c2a50dce15553641dca4375bf4731c8
++     extensões `int` e `char` leem-no de volta.
+
+@ 0 1 0 02c19a5ac5ba738e1935d75cb4fc3f01
++ entry .Atomic   células atómicas sobre as atómicas do JDK: `Atomic.Int`, `Atomic.Long`, `Atomic.Bool`, `Atomic.Ref` e os arrays
+
+@ 0 2 0 096db5954c5564531b4ccf41f8c87413
++       Uma célula `Atomic` é um valor partilhado entre threads cujas leituras e escritas são
++       atómicas e cujas transições são lock-free. Cada uma é um embrulho opaco sobre a classe
+
+@ 0 1 0 1cbddfe884ae070b180369ece194584a
++       `Atomic.Refs` sobre os arrays atómicos — e cada operação é inline, então o bytecode é a
+
+@ 0 1 0 00516ea2138825650939c4f4de4b0073
++       Cada célula lê com `apply()`, escreve com `update` (então `cell() = v`), publica com um
+
+@ 0 1 0 13d567c2f7c146a206f98868ed57b1d5
++       e `Ref` também fazem transições com `ere` e `since`: a mesma transição, devolvendo o valor
+
+@ 0 1 0 082421ad15205b45020fac86a666ac7c
++   entry .Int   um inteiro atómico de 32 bits, sobre `AtomicInteger`
+
+@ 0 3 0 110aed5dff792a9f1140f8883d93bde4
++         lambda em tempo de compilação: `_ + 1` torna-se `getAndIncrement`/`incrementAndGet`, `_ + n`
++         torna-se `getAndAdd`/`addAndGet`, `_ - 1` e `_ - n` os seus gémeos decrementais, uma constante
++         torna-se `getAndSet`, e qualquer outra forma um laço de compare-and-set com repetição e o
+
+@ 0 2 0 181603db2bde0832148184faea5134eb
++     entry .apply   `Atomic.Int(initial)` cria uma célula, começando em zero por omissão; `count()` lê uma
++         Duas sobrecargas que partilham o nome. No objeto companheiro, `Atomic.Int(initial)`
+
+@ 0 1 0 01d1343c18300d110ca1346a26ce1013
++     entry .swap   `count.swap(n)`: armazena `n` e devolve o valor deslocado
+
+@ 0 1 0 017d2af0ddd4037a1b6274c27a93779e
++     entry .ere   `count.ere(transition)` ou `count.ere(n)`: aplica uma transição e devolve o valor que ela deslocou
+
+@ 0 1 0 07589f37971850cf0522da4a3481938a
++         `ere(n)` com um valor é `getAndSet`. Não existe `since(n)`: ele devolveria o próprio
+
+@ 0 1 0 15229ff20d67f9af03323a49a2dbc499
++     entry .since   `count.since(transition)`: aplica uma transição e devolve o valor que ela instalou
+
+@ 0 2 0 0bb8b53b54eb283f0153932b1cc96528
++         os seus gémeos decrementais, e qualquer outra forma para um laço de compare-and-set.
++   entry .Long   um inteiro atómico de 64 bits, sobre `AtomicLong`
+
+@ 0 2 0 15664d028b6bbdb5133d92cb5eac3f74
++     entry .apply   `Atomic.Long(initial)` cria uma célula, começando em zero por omissão; `tally()` lê uma
++         Duas sobrecargas que partilham o nome: o construtor do objeto companheiro sobre um
+
+@ 0 1 0 1b4ed24f127f8a4110612690abb944c3
++     entry .swap   `tally.swap(n)`: armazena um valor num `Atomic.Long` e devolve o deslocado
+
+@ 0 3 0 184c285ac090b5191dc1cc091e166202
++     entry .ere   aplica uma transição a um `Atomic.Long` (ou armazena um valor) e devolve o valor deslocado
++     entry .since   aplica uma transição a um `Atomic.Long` e devolve o valor instalado
++   entry .Bool   uma flag atómica, sobre `AtomicBoolean`
+
+@ 0 1 0 18641e12193efc910c2341e6cf15eb24
++         `Atomic.Bool()` começa `false`. O idioma de uso único é `flag.ere(true)`: devolve `false`
+
+@ 0 2 0 04b1392d9d9b6b2911e93fe876d982be
++     entry .apply   `Atomic.Bool(initial)` cria uma flag, `false` por omissão; `flag()` lê uma
++         Duas sobrecargas que partilham o nome: o construtor do objeto companheiro sobre um
+
+@ 0 1 0 0d8a5e6f1012e145057281646bd898bf
++     entry .swap   `flag.swap(state)`: armazena um estado num `Atomic.Bool` e devolve o deslocado
+
+@ 0 2 0 03cc92cb9010dce918daf27de6e13f0b
++     entry .ere   aplica uma transição a um `Atomic.Bool` (ou armazena um estado) e devolve o estado deslocado
++         `flag.ere(true)` é o idioma de uso único: devolve `false` exatamente uma vez, para quem
+
+@ 0 2 0 002678d1cfc58a911b21f96d5c06e83a
++     entry .since   aplica uma transição a um `Atomic.Bool` e devolve o estado instalado
++   entry .Ref   uma célula de referência atómica, sobre `AtomicReference`
+
+@ 0 1 0 144e58c4105a655b0342ae200b04ea4d
++         sobrecarga de valor de `ere` não pode ser selecionada — o compilador compromete-se com a
+
+@ 0 1 0 0cdeb49e384cae7318780e234c516013
++         Duas sobrecargas que partilham o nome: o construtor do objeto companheiro sobre uma
+
+@ 0 1 0 1e70276a0398e7461fcdfa58d0e1803b
++     entry .swap   `cell.swap(value)`: armazena um valor numa `Atomic.Ref` e devolve o deslocado
+
+@ 0 3 0 02e9a706faa82c24103b25db39bf11d6
++     entry .ere   aplica uma transição a uma `Atomic.Ref` (ou armazena um valor) e devolve o valor deslocado
++     entry .since   aplica uma transição a uma `Atomic.Ref` e devolve o valor instalado
++     entry .revise   aplica uma transição que é um valor de função, não um literal, e devolve o valor instalado
+
+@ 0 3 0 184e4da841a4ab350e5da0c768e2ba65
++         ser reexecutada sob contenção e precisa de ser pura; uma transição que devolve a mesma
++         referência assenta-se sem escrever.
++   entry .Ints   um array atómico de inteiros de 32 bits, sobre `AtomicIntegerArray`, indexado por `Ordinal`
+
+@ 0 1 0 12c4e355474040cf19a09219d6aea6bf
++         um valor, não uma ausência. Os slots são endereçados por `Ordinal`, como qualquer índice do
+
+@ 1 1 0 13086341b535ee3a02d4c13881cc5e3c
++         Duas sobrecargas que partilham o nome: o construtor do objeto companheiro sobre um
+
+@ 0 1 0 18bfbc627e135e0b0cb8b42304c7d90b
++     entry .swap   `ints.swap(ordinal, n)`: armazena num slot de um `Atomic.Ints` e devolve o valor deslocado
+
+@ 0 1 0 06e91a1b622ac60f0c77753a73684aaf
++   entry .Longs   um array atómico de inteiros de 64 bits, sobre `AtomicLongArray`, indexado por `Ordinal`
+
+@ 1 1 0 09aff19600bb6aae0f99ec569bb49b44
++         Duas sobrecargas que partilham o nome: o construtor do objeto companheiro sobre um
+
+@ 0 1 0 0ddbaa4ea7687efa031fa891f9f1de2c
++     entry .swap   `longs.swap(ordinal, n)`: armazena num slot de um `Atomic.Longs` e devolve o valor deslocado
+
+@ 0 1 0 1433c316c7ab448b0bbb74c35d1d7bee
++   entry .Refs   um array atómico de referências, sobre `AtomicReferenceArray`, cujos slots são `Optional`
+
+@ 1 1 0 02dc938868bd8bda05f7dda20a4c3deb
++         Duas sobrecargas que partilham o nome: o construtor do objeto companheiro sobre um
+
+@ 0 1 0 092096dbcb298a931c622afacb58c8bc
++     entry .swap   `refs.swap(ordinal, value)`: armazena num slot de um `Atomic.Refs` e devolve o valor deslocado
+
+@ 0 1 0 0a854d02dcada4b51fad93c95b3657f0
++       volta do bloco no próprio código de quem chama. Para um único valor partilhado, uma
+
+@ 0 3 0 1c72512a5f69819c1af2e76cbcd1832e
++       Um `Loop` executa a sua iteração repetidamente enquanto o seu estado é `Active`, e `stop()`, de
++       qualquer thread, leva-o a `Stopping`, de modo que a iteração atual termina e nenhuma outra
++       começa; `run()` então marca-o como `Finished`. É construído com `loop { … }` e entregue a
+
+@ 0 2 0 1e140453594e5e501ab6c4cce17cf375
++       observador do sistema de ficheiros. A iteração só pode capturar capabilities
++       partilhadas, já que é executada numa tarefa e é parada de outro lugar.
+
+@ 0 1 0 1ff640d4732da15301b6e25ed7e3ec0c
++   entry #run   executa a iteração até que o laço seja parado, e então marca-o como terminado
+
+@ 0 1 0 0a68ef679f8028041a8a21300655ad68
++     pode reter capabilities `Durable` (partilhadas).
+
+@ 0 1 0 0acf5066aa40f9fe11f48f166ae5c4db
++       O resultado que um programa de linha de comando devolve: `Exit.Ok` é o status 0 e
+
+@ 0 1 0 0c0c6ca98f42d03d165b12a4bd7e9e62
++       devolver um, ou uma união de `Exit` com um objeto `Status` próprio.
+
+@ 0 1 0 0f30bd0854d3e40606a59af63fad7ad7
++   entry #exit   o próprio exit, como a sua `Termination`
+
+@ 0 2 0 12f4ab374c5d7c0918747e81e0aa1839
++       nomeados declara objetos `Status` que a estendem e devolve uma união deles, que a
++       maquinaria de CLI regista para que uma árvore de ajuda possa listar os status com que um
+
+@ 0 1 0 19545ad847680daf03743d18e0934969
++       Um formato como `Json`, `Yaml`, `Cbor` ou `Tel` condiciona o seu acesso dinâmico a membros
+
+@ 0 1 0 1d8d787b3c80a7ad1eda06e2e7f4d4b5
++       âmbito. É contravariante para que o objeto seja um `Dynamically[data]` para qualquer `data`, e
+
+@ 0 1 0 10e5fad05ecbe6c408f85a31abdcb8ba
++   entry #apply   avalia um bloco com a permissão no âmbito
+
+@ 0 1 0 194a42c6621107780bc52ee4e86b522f
++ entry .Defaulting   evidência de que um parâmetro de tipo assume um tipo predefinido quando nada o restringe
+
+@ 0 1 0 0b307ce0bc56dc010a59b67ef5117463
++       o predefinido. Uma fábrica como `Flag[topic](name)` usa-o para que `Flag(t"jobs")` sem
+
+@ 0 1 0 139bd5b90ade76f5180f64f126e8f568
++ entry .Defaulting2   a instância `Defaulting` de fallback, que resolve um parâmetro sem restrição para o predefinido
+
+@ 0 1 0 056354745239bf5d1bc59e6cec564818
++       estiver no âmbito. O `Decimalizer(significantFigures, decimalPlaces, …)` do Gossamer é a
+
+@ 0 1 0 12bb7068f6ca614914489dc7bc072094
++       `rudiments`, onde estão as suas páginas; `probe`, `name` e `reflectClass` são as
+
+@ 0 3 0 1d798b216b57f2ed1728843a11507a5b
++         O tipo opaco `Bytes = Long`, com o seu construtor, os seus givens de aritmética e comparação e
++         os seus acessores. A sua página sob o pacote `rudiments` tem o relato completo; cada given
++         daqui está no âmbito implícito de um `Bytes`.
+
+@ 0 1 0 06ef18cc1e7a2cd91d8ba3bd9e16b4a6
++         O tipo opaco `Digit`, com os seus construtores. Os acessores `int` e `char` são extensões
+
+@ 0 1 0 0a097b514cc9817d16ba3aca90070555
++     entry .apply   `Digit('7')` ou `Digit(7)`: um dígito a partir de um carácter ou de um inteiro, ou `Unset`
+
+@ 0 1 0 196f0d2a56120f5505cd3106d06eb04f
++   entry .&   o extrator gémeo; veja `rudiments.&`
+
+@ 0 1 0 1e507e7d45985a140b3f9ead579cc22b
++         O objeto cujo `unapply` devolve o seu valor examinado duas vezes, para que
+
+@ 0 1 0 01448d8d4667a51216687d56588237b0
++     elas, são exportados aqui de `murmuration`. Cada um tem o seu relato completo na sua página
+
+@ 0 1 0 1565004d06fe714f15b397952039da4c
++ entry .Keyed   reexportado de `murmuration`: um contentor com chaves e valores, por trás de `keys` e `values`
+
+@ 0 2 0 19fac9eccc11577f1ac3e6eabcf7a5fc
++ entry .distinct   reexportado de `murmuration`: os elementos sem duplicados
++ entry .deduplicate   reexportado de `murmuration`: os elementos sem duplicados segundo uma chave
+
+@ 0 2 0 1ae8c09f7d4f55400c4934fd5680aa29
++ entry .keys   reexportado de `murmuration`: as chaves de um contentor com chaves
++ entry .values   reexportado de `murmuration`: os valores de um contentor com chaves
+
+@ 0 1 0 120bcce464e2936814ce89c45ee3c337
++ entry .intersect   reexportado de `murmuration`: os elementos que dois conjuntos partilham
+
+@ 0 1 0 0f03451ac4a218b5171ad28e4bbd472b
++ entry .at   `xs.at(index)`: a mesma leitura que `xs(index)`, sob o seu nome antigo
+
+@ 0 1 0 1054274b0c785eb800252923e39c9929
++ entry .confine   `xs.confine(index)`: verifica um índice contra um valor e devolve-o com a marca desse valor
+
+@ 0 1 0 1bcd7c5356c7ec151c190983e9792ee4
++     correto para recetores imutáveis em caminhos estáveis. Distribuído na biblioteca
+
+@ 0 1 0 0ed61d0d326f86531a4f9fd4f0c64d9d
++     para operações em massa como `xs.iterate(range)`. Cada local de chamada leva um comentário
+
+@ 0 1 0 1ab209f0b6a401261f11c920c47a6dfc
++ entry .sized   `xs.sized[n]`: verifica o comprimento de um valor uma vez, registando-o como `& Sized[n]`
+
+@ 0 1 0 173f599eefd79fec0d9b9b9ec7ff46b3
++     difere, e caso contrário o valor com o seu comprimento no tipo, de modo que um ordinal literal
+
+@ 0 1 0 0192d9de4e0afdd102407cdab0737cce
++     `Array.fill(n)`, `Array.tabulate (n)` e `Data.fill(n)` marcam os seus resultados da mesma
+
+@ 0 1 0 176c7a5a29621d311edb1053c9d39981
++       `Bijection(map)` contém um mapa imutável da stdlib e a sua transposição, então `flip` troca
+
+@ 0 1 0 1577a827950f013104728a46cfd6eb5e
++       com a sua entrada transposta. Ela é um `Map` e um `Iterable` de pares da stdlib, e
+
+@ 0 1 0 02b40a8f3913c9920d3e27315096331f
++   entry .apply   `Bijection(map)`: uma bijeção a partir de um mapa, calculando o seu inverso
+
+@ 0 1 0 1685e1bf686c9c5e12c442d7e0df7fd1
++   entry #-   remove uma chave e a sua entrada transposta; sobrecarregado para várias chaves
+
+@ 0 1 0 126156dc2ed30d451659f6aacaf4f7fc
++   entry #flip   a bijeção inversa, partilhando os dois mapas; inverter duas vezes dá a original
+
+@ 0 1 0 1e5110594377cf871d89862dfe380f31
++       com estilo mantenha o estilo. Cada operação posicional — `segment`, `before`, `upto`,
+
+@ 0 1 0 19b1c7167bb4e3470947798206e200a9
++       os seus próprios `keep` e `skip` preguiçosos. Distribuído na biblioteca `concordance`.
+
+@ 0 1 0 1ae841d613e638ca0d1b4e397c53f2f5
++   entry .frozenArray   um array congelado, copiado com o seu `ClassTag` em vez de por `slice`
+
+@ 0 1 0 0fc0a26c9717c19c10f37e491a08a78f
++       então um ficheiro que acrescenta a uma lista importa `dysasymptotics.linearSize` e o
+
+@ 0 1 0 1ae154fb219f1c800ac963c12f6d7926
++       paramétrica em subtipos no recetor, então um literal não vazio com marca mantém a marca.
+
+@ 0 1 0 116e948ae9fdc950145cb893b0c444cc
++     `dysasymptotics.linearSize` no âmbito, já que o acréscimo é linear.
+
+@ 0 1 0 104fcefaf30f990d0e806de1dad82e0e
++     Associativo à direita, então o recetor é o elemento e a coleção é o argumento.
+
+@ 0 1 0 1d542300788a36c21b7094b374d4718d
++       empresta aposenta o único escritor quando a sua lambda retorna, congelar o resultado não
+
+@ 0 1 0 121261b72e8e7aba01008992bee41d17
++       (`iterate`, `spot`, `lead`, `pare`, `retrace`) e `lattice` aplicam-se a ele
+
+@ 0 1 0 055820a0837098e0006aa24231c60efa
++   entry .Core   o portador por trás de um scribe: o buffer e o seu cursor
+
+@ 0 1 0 0da4b044e754e44f1a2b55f5a29d7175
++   entry .countable   o tamanho de um scribe é o comprimento do seu buffer, então a família de varreduras confinadas aplica-se a ele
+
+@ 0 1 0 1bb0c839e7679140076823edd8100261
++       Duas sobrecargas que partilham o nome. No objeto companheiro, `Scribe(buffer)` embrulha
+
+@ 0 1 0 077b68846f7a867b198adb7ad588fa57
++   entry .varintInto   escreve um `Long` como LEB128 num array de bytes da JVM numa posição, devolvendo a posição seguinte
+
+@ 0 1 0 0d6de70243afa12715b06c037274fa7a
++   entry .utf8Into   codifica uma string como UTF-8 num array de bytes da JVM numa posição, devolvendo a posição seguinte
+
+@ 0 1 0 1e71893daaa7775f17269d6d94909d79
++   entry .append   escreve no cursor de um scribe e avança-o: um elemento, um array congelado inteiro ou uma janela de um
+
+@ 0 1 0 0e9392168d0b42a0149d042d56a7c322
++   entry .place   `scribe.place(array, at)`: copia um array congelado numa posição com marca, devolvendo quantos couberam
+
+@ 0 1 0 10b95ea94513ce5a039b509bb76615fd
++     `scribe(i) = v` são totais — e devolve o array congelado assim que a lambda, a única que
+
+@ 0 1 0 1cf6681f6ac14747156fb1aec8dd82f7
++     aquilo para que se recorria a `java.io.ByteArrayOutputStream` em toda a parte, sem a sua
+
+@ 0 1 0 1bf89c44d8214b8b1f61159ec9eb5623
++       Duas sobrecargas que partilham o nome. No objeto companheiro, `Scroll[element](capacity)`
+
+@ 0 1 0 0cd9a07ae63094a8063a502053a73911
++       `pace(_ == ' ')` salta espaços em branco e informa quantos, `pace(_ != ':')` varre até um
+
+@ 0 1 0 01d57ef09c36968702b75172a58eeebc
++   entry #take   consome até `count` elementos, devolvendo a sequência com marca efetivamente percorrida
+
+@ 0 1 0 1584f4049f74838101e5480a9227ffe7
++   entry #pace   avança sobre a sequência de elementos que satisfazem um predicado, devolvendo-a como um intervalo com marca
+
+@ 0 1 0 112171397b11992802e722f10f48b293
++     começa no início do intervalo e esgota-se no seu limite, de modo que uma varredura limitada
+
+@ 0 1 0 1a09ca22eeda8cde0c3a1f2094c4df35
++       para uma coleção a partir de coordenadas `(x, y)`, de modo que cada acesso passa pelo
+
+@ 0 1 0 0f560745d044c6291f93aa02dccd6bfd
++ entry .pairs   visita uma coleção em pares inteiros e disjuntos, devolvendo o resto final como um intervalo com marca
+
+@ 0 1 0 0e2e3c1390e49edb01787b640de578f1
++     os elementos de cada par em ordem e devolve os 0 ou 1 elementos finais como um `Interval in

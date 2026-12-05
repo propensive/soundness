@@ -1,0 +1,52 @@
+jiku 2 release
+
+@ 0 1 0 00a7a88592940e0c0ded0a97de43e2e4
++     in CSS's own units (`4.0*Px`, `90.0*Deg`, `200.0*Ms`, `2.0*Fr`), a color renders as a
+
+@ 0 1 0 1eaccb0b1349c3c408f9619567b73704
++       `.revert`, `.revertLayer`) and the color keywords (`.transparent`, `.currentColor`)
+
+@ 0 1 0 069d5210b2eb1b230fd39ad96fbaf3df
++         accepts — a `4.0*Px` for a length, a color for a color, `Css.inherit` anywhere:
+
+@ 0 1 0 13d40ee0685ee9891bc60ade8e70e674
++         quantity, a color, an `Int` — is accepted wherever a `Css.Value of` its topic is
+
+@ 0 1 0 1d44a3330c57485219d0d57a5b73d609
++   entry .ColorKeyword   the color keywords `transparent` and `currentcolor`
+
+@ 0 2 0 16eb42c546beb55c0d8ed472ffb99ee0
++   entry .transparent   the `transparent` color keyword
++   entry .currentColor   the `currentcolor` color keyword
+
+@ 0 1 0 1a7735912223be521fb38511482a265d
++         units, `Int` and `Double`, the keywords, and any color with a `Chromatic` instance.
+
+@ 0 1 0 0ab2757ebae79a4b1bc844f65440b5ac
++         quantitative length — renders in millimeters, since CSS reads `cm`, `mm` and `m`
+
+@ 0 2 0 11e631f7e7b141d0064cf70a16f977d3
++     entry .chromatic   any color with a `Chromatic` instance as `<color>`, rendered as hex
++         Covers anticipation's `Chroma` and every iridescence color form (`Srgb`, `Hsl`,
+
+@ 0 1 0 0167d694e65833291f22c0d64da4871a
++         to 0–255. The instance is sought for any supertype of the color, so a color
+
+@ 0 1 0 03d5eb14d993fcb8081d7799b62dc29e
++     accepts: a color for `color`, a length for `width`, a time for `transition-duration`,
+
+@ 0 1 0 1acba47466948f5f019e317f64592f30
++ entry .Cm   one centimeter, as quantitative `Metres`: `3.0*Cm` renders as `30mm`
+
+@ 0 2 0 0dfcf2f77469f0431e8afe8bc5bfc8ab
++     physical length renders in millimeters through `Css.Convertible.metres`.
++ entry .Mm   one millimeter, as quantitative `Metres`: `10.0*Mm` renders as `10mm`
+
+@ 0 1 0 0f65751024edde180e9aba3854bc18ea
++     Quantitative's `Points`, so it interconverts with inches, picas and meters.
+
+@ 0 1 0 136b06a62dfad4da12d90f819464b198
++       infix operand cannot be a literal type, so the typeface is parenthesized:
+
+@ 0 1 0 1a5c539ebe05f9270a328281ad72c1ba
++       parenthesized, as a given type with a literal must be. A stylesheet which cannot be

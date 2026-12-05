@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 3 0 0844258b2a67df4610b672b7c62f3960
++ `Color`, guardadas nos bits de um único `Long`. Uma flag é ligada e testada pelo nome do seu
++ caso, nunca por um número de bit. O valor continua a ser uma única palavra de máquina, então é
++ tão barato de copiar e armazenar quanto um número, mas lê-se como um conjunto.
+
+@ 0 1 0 18af2caefca757170bbacd684f249db0
++ significado de cada bit fica registado num comentário, se é que fica em algum lugar. A
+
+@ 0 1 0 0287c952a034e8d20651d08b41cad941
++ para guardar o que cabe numa palavra.
+
+@ 0 1 0 12b07ca3a515fca51b50a5d358335dba
++ `Flags` mantém a palavra e dá tipos aos bits. Cada caso de uma enumeração possui o bit no seu
+
+@ 0 1 0 0a9e551102c222620abf5e5dd6e11fa3
++ imprimam os seus resultados:
+
+@ 0 1 0 1b989d7fc61fe6580e3ce06ae54c7126
++ Atribuir `true` a um caso liga a sua flag. Um valor `Flags` é [imutável], então a atribuição é uma
+
+@ 0 1 0 03e7915b57ea64e41c2475248865de1b
++ Aplicar um conjunto de flags a um caso testa a sua flag:
+
+@ 0 1 0 1fb9450a85ae97db197387bc658ec230
++ Um programa que liga várias flags geralmente mantém o conjunto atual numa `var` e atribui cada
+
+@ 0 1 0 17aa15d7edde92e91c74c359e433d96e
++ Como cada passo produz um novo valor, um conjunto de flags pode ser partilhado entre threads,
+
+@ 0 1 0 0c5e90c318a2342605033c6e4262d90b
++ Um conjunto de flags aceita apenas os casos da sua própria enumeração. Um caso de outra
+
+@ 0 2 0 18b95cb6389ef95213b9bd5f0d34bef7
++ Uma flag ocupa o bit no ordinal do seu caso, e um `Long` tem 64 bits, então uma enumeração de
++ até 64 casos cabe num único conjunto de flags. Os casos, os seus nomes e os seus ordinais vêm da

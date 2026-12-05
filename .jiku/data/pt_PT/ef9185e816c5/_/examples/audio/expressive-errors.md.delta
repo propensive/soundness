@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 1e27ffcf7becbefc0a8d53c82afbbf80
++ A leitura nomeia o formato esperado, então bytes noutro formato são um erro que diz qual
++ formato falhou, e não ruído. Estes bytes são um ficheiro WAV.
+
+@ 0 1 0 04dde6acb67c89aa1f790e42657404ea
++ [Ler áudio](../../soundness/modules/audio.md#reading-audio) descreve o `Audio.Error` que é

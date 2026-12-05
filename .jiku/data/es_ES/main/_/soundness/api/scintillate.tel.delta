@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 20 0 0c61c84743e813b21de449739184d56b
++   entry #port   el puerto dado en la construcción: el que se liga, o `0` para cualquier puerto libre
++       El `Service` que devuelve `#handle` indica el puerto realmente ligado, igual que todo
++       `Http.Connection` servido, de modo que un servidor construido con `0` sigue siendo
++       direccionable.
++   entry #local   si se liga solo `localhost` (`true`, el valor por defecto) o todas las interfaces
++   entry #ssl   el `SSLContext` con el que se sirve TLS, o `Unset` para texto en claro
++       Un servidor TLS ofrece `h2` y `http/1.1` mediante ALPN; una conexión que negocia `h2` la
++       gestiona el motor de HTTP/2, con el mismo manejador. La vía TLS usa siempre un hilo virtual
++       por conexión, sea cual sea el `Frontend` que haya en el ámbito, ya que un `SSLSocket` no
++       puede ir sobre un selector.
++   entry #handle   sirve cada petición con un manejador, en el `Frontend` elegido
++       Liga el puerto y devuelve un `Service^` que detiene el servidor cuando se cancela. El
++       manejador es una función contextual del `Http.Connection` a un
++       `Http.Response^{connection}`: puede retener la conexión en un cuerpo de flujo, y nada más.
++       Necesita un `Monitor` y un `Probate` (el bucle de aceptación del servidor y cada conexión
++       se ejecutan como demonios bajo ellos), un `Httpd.Event is Loggable`, un
++       `Tactic[Httpd.Error]` (que se lanza si no se puede ligar el puerto) y un `Frontend`, que el
++       objeto compañero fija por defecto en `Frontend.ThreadPerConnection` y que
++       `import frontends.reactiveFrontend` sobrescribe para un servidor en texto en claro:
++       entonces lo sirve el `Reactor` de bucle de selector, con el manejador ejecutado en línea en
++       el bucle. Un servidor TLS ignora el front-end y toma la vía de un demonio por conexión.
+
+% 0 2 0 12a057ec165d82cc1ae32769efa4a20a

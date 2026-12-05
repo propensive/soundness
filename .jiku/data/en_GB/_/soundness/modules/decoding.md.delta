@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 1db24f903de201a2199c98daa8eac684
++ A `Decodable` instance maps each form of input it recognises to a value. This one reads a

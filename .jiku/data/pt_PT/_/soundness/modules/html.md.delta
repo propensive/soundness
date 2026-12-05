@@ -1,0 +1,119 @@
+jiku 2 language
+
+@ 0 1 0 070603bb7112195f03d8c48a8157acac
++ tag aos seus atributos e filhos. A construção é verificada contra a especificação do HTML em
+
+@ 0 2 0 009dfebf378984791348c74b5e5510f5
++ A mesma representação lê HTML de volta a partir de texto, de ficheiros ou de uma URL, casa-o com
++ padrões e escreve-o, diretamente ou como um stream. Acima do nível das tags individuais,
+
+@ 0 2 0 0844ccd18216476c1eb619e06243fee6
++ banner de destaque e um conjunto de painéis, cada um contribuindo com a sua própria marcação,
++ os seus estilos e os seus metadados.
+
+@ 0 1 0 14f1e9aa75cda914151953a9399adb83
++ Aqui a especificação é codificada nos tipos, então um documento inválido torna-se um
+
+@ 0 1 0 06f1b93a7092c717173bbbc38f9a1328
++ tag é um valor cujo tipo conhece o seu nome, o que ela pode conter e quais atributos admite, e as
+
+@ 0 1 0 032b6ce3f073ed79047cc1c5b64e361c
++ que ela define. A última importação permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 18f5f020cc111e50116e43bb58cf0bf3
++ Um valor HTML tem o tipo geral `Html`, e as suas categorias de nó têm tipos no objeto companheiro
+
+@ 0 1 0 175daf0f86dc8efa179b8393de859472
++ row  `Html.Element`  um elemento, com os seus atributos e filhos
+
+@ 0 1 0 11f9c265e01843be1a13b35a730c867d
++ Cada nó é [imutável], então transformar um nó produz um novo valor e deixa o antigo como estava.
+
+@ 0 2 0 163f29610e955f0d1768469b0060e39d
++ O que um elemento pode conter, e quais atributos aceita, decorre do tipo estático da sua tag.
++ Nem todas as regras da especificação podem ser capturadas dessa forma, já que algumas são enunciadas
+
+@ 0 1 0 0add874fe3ef035f09924ce04b111b13
++ As regras predefinidas de análise valem dentro do literal, então as tags de fechamento que a
+
+@ 0 1 0 1b4cd6e3befba95f0b748a4e981b53c5
++ Marcação que a especificação não permite também é rejeitada num literal:
+
+@ 0 1 0 1e3a661efe7472390ba458fd44bc156c
++ verificada na sua posição:
+
+@ 0 1 0 14c14dc7d15e36eb018a79fe3b96a275
++ âmbito, um `Text` no seu lugar seria rejeitado.
+
+@ 0 3 0 1301d93afc21be3d0f931cebfee9725b
++ O conjunto de tipos aceites sem uma importação ainda está incompleto. Até que seja preenchido,
++ o caminho mais simples é tornar `Text` aceitável para cada atributo, com uma única importação.
++ Ela é `attributives.textAttributive`, que já está no âmbito acima, e é o que permite que
+
+@ 0 1 0 1c6e3eafdc86fb201348b6eb9b178fa6
++ O atributo `class` é incómodo, porque `class` é uma palavra-chave em Scala. Em vez de escrevê-lo
+
+@ 0 1 0 1ad361c47a5a97c817eebaaee05cd768
++ detetada quando o código compila, e um nome que a folha de estilo declara como id é escrito
+
+@ 0 2 0 1659965cc58f33070c9a3acba6a3b1c9
++ em toda a parte. O tipo `Html.Node` marca os poucos lugares onde um único nó é realmente exigido.
++ Os fragmentos comportam-se de forma intuitiva. Um fragmento é desembrulhado quando fornecido
+
+@ 0 1 0 0ac51168f6c65301076126ae5587fd85
++ Com isso no âmbito, um `List[Text]` pode ser colocado dentro de um `<ul>`:
+
+@ 0 1 0 0f9d15250c6ea0041d3303c70af63ee7
++ Ele não pode ser colocado num `<div>`, que não pode conter itens de lista.
+
+@ 0 1 0 195fbf83bdfa92c003ce85014ac4e9e2
++ [ficheiro](filesystem.md#reading-and-writing), uma URL ou um recurso do [classpath](classpath.md),
+
+@ 0 1 0 0abba38052578ef214d8748ca004d9c7
++ tags omitidas aplicam-se, então ler `<p>Hello world</p>` como um documento inteiro fornece o
+
+@ 0 3 0 1185b84c12fcc6f41d1c0700517bc6e1
++ A análise comum não guarda registo de onde cada elemento estava no texto. Um programa que
++ precisa disso, para sublinhar o elemento com problema num linter, por exemplo, traz
++ `parsing.trackPositions` para o âmbito. `load` então regista posições no `Document[Html]` que
+
+@ 0 2 0 0b44d1931fdddfd11cf513f4d51d2cd2
++ Um caminho começa na raiz. Cada passo nomeia um elemento filho pelo seu rótulo e, para o segundo
++ filho com esse rótulo e os seguintes, pela sua posição, então `element(t"p", 2)` é o segundo
+
+@ 0 1 0 02188e42754de65318b3d1e6b1b4a134
++ Uma posição abrange o elemento inteiro, da sua tag de abertura até ao fim da sua tag de
+
+@ 0 2 0 051ae7511c46cef319f8181919f7d1e2
++ para qualquer consulta num documento carregado sem `parsing.trackPositions` no âmbito, que
++ não regista nada e não custa nada. O [JSON](json.md#source-positions) rastreia posições da
+
+@ 0 2 0 05b5cba8f84597340b44e7fc482d8ede
++ um [`Stream[Text]`](streams.md) em chunks. Isso é executado de forma concorrente, então precisa do
++ contexto de [concorrência](concurrency.md) no âmbito:
+
+@ 0 1 0 019314bcd7b1fc4e1cc9931a4a9f5f54
++ row  `h"<li>$value</li>"`  um `<li>`, vinculando o seu corpo como `Html`
+
+@ 0 1 0 0377ce46bbc744371678b986af434b44
++ row  `h"<img $attributes>"`  um `<img>`, vinculando o seu mapa de atributos
+
+@ 0 2 0 09ed52d6eba2f2e8196e4f45be985f20
++ Um valor HTML em tempo de execução está em conformidade com `Html` e com um dos seus subtipos.
++ O seu tipo estático pode dizer muito mais, por meio de três refinamentos:
+
+@ 0 1 0 030ae455af5d6fce1dacd178fcbc4797
++ column  Regista
+
+@ 0 1 0 08754580fc4e793a10449089063c15c7
++ row  `Flow`  `div`, `p`, `ul`, `table`, e todo o conteúdo fraseado, de cabeçalho e de seccionamento
+
+@ 0 1 0 001d8dcf778ba79c00c0225c87ea7682
++ Os refinamentos combinam-se em tipos tão exatos quanto
+
+@ 0 2 0 1d06113281f0a3620ebe0deefcf04c34
++ fornece o seu `content` central. Cada recurso é uma trait que é misturada, e cada trait contribui
++ com a sua própria marcação, os seus próprios estilos e os seus próprios metadados para o head, que se
+
+@ 0 1 0 0101b3c3d3c2f121124c8263e29fd03b
++ - [DOM](dom.md) trabalha com um documento ativo num navegador.

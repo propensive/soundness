@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 01016e2afe44805b0434b4ab640311bb
++ Os valores entram numa string de consulta por meio de uma instância de `Encodable in Query`,
+
+@ 0 1 0 15d46db8bf52d0ec1eddfb1dadff7d16
++ Defina uma instância para o tipo, ou converta o valor num que tenha uma.

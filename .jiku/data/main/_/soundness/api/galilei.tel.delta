@@ -1,0 +1,31 @@
+jiku 2 release
+
+@ 0 1 0 027a6325fa0db87c0d34b7f4623b62be
++     enroll in the in-process `AccessRegister`. `create[File]()` and `create[Directory]()` are
+
+@ 0 1 0 17085adf8df1566f02e4f7607755c335
++     honor, and the descriptor table its `/dev/fd/N` paths open through).
+
+@ 0 1 0 0751e89cca77f35506cb64ed29c0958d
++         `create` is called, is honored too.
+
+@ 0 1 0 09c031e985a2619a0f2e1525d60d7d34
++       so that a copy's treatment of attributes is stated once backends honor it.
+
+@ 0 1 0 1f2695a08e061eae08586f895c97dbc3
++       operations do not need one, but honor one which is in scope where they are called:
+
+@ 0 1 0 014f8a073b58f99c11a165918eb45856
++     entry #make   creates the directory, honoring `Parents` and `Replace` and the `Umask`
+
+@ 0 1 0 0561ac9d367b45e406d014937899d3a7
++     entry #make   creates an empty file, honoring `Parents` and `Replace` and the `Umask`
+
+@ 0 1 0 133897465c85da320023c940ce2b2897
++     entry #make   creates the FIFO, honoring `Parents` and `Replace` and the `Umask`
+
+@ 0 1 0 1145ea7eb9dcc1f4078b0b8e85380435
++         are honored; a missing `Size`, a non-positive one or one beyond `Int.MaxValue` is
+
+@ 0 1 0 0d11c062271552a7012def6b3d0e26cb
++     `CreateFlag.Replace` are honored. The socket file remains afterwards, unless an

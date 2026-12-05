@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 124c464f5a1ced6b11a4f0a18c752aaa
++ Um ficheiro TEL é escrito por uma pessoa, e pode não ter o que uma case class precisa.
++ Descodificá-lo levanta um `Tel.Error`, e um método que descodifica precisa de tratar o erro ou
+
+@ 0 1 0 09b70c3719618ef606b994cda7f19387
++ [Análise e descodificação](../../soundness/modules/tel.md#parsing-and-decoding) mostra os

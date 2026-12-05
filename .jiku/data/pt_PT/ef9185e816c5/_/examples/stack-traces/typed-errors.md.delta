@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 18f7f1c3fcc688d60587ee2b7ba8dc27
++ Um texto que chega enquanto o programa é executado torna-se um `Fqcn` ao ser analisado, e a análise pode
++ falhar. A assinatura de `Fqcn` di-lo com `raises Fqcn.Error`, e um método que o chama precisa de dizer

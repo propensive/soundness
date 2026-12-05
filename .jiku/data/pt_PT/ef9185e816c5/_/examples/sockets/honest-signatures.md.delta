@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 1010dcfc7718e0750d197abe17196ed7
++ # Uma ligação com outra máquina precisa da internet
+
+@ 0 3 0 152a5ad3da642b3b0197857ae58b8dd9
++ Um socket de domínio Unix é um ficheiro na mesma máquina, e ligar-se a ele não pede nada além de
++ um backend. Um endpoint com um endereço IP está em outro lugar, e o código que se liga a ele
++ precisa de ter recebido a rede.
+
+@ 0 1 0 1e7a7e3c8456d5f71c676ced5c8aa6f9
++ O exemplo é compilado, e não é executado, já que abriria uma ligação.

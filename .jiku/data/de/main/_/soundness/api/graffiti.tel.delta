@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 36 0 198a1bd6115e94501dc202c78e443e14
++   entry .media   der Medientyp jeder Seite: `text/html; charset=UTF-8`
++       Das `Media`-Given für jede `page <: Archetype`, im impliziten Geltungsbereich, aus dem ein
++       `Servable` synthetisiert wird, wo immer ein HTTP-Handler eine Seite zurückgibt.
++   entry .renderable   stellt jede Seite als ihr vollständiges `<html>`-Element dar
++       Das Given `Renderable in "html"` für jede `page <: Archetype`, im impliziten
++       Geltungsbereich: Es ist das, was die Erweiterung `page.html` von Honeycomb aufruft, und
++       liefert das `<html>`-Element mit seinem `<head>` (Titel, Stylesheet, Metadaten) und
++       `<body dir="…">`. Eine Seite, die einen eigenen Member `html` definiert, verdeckt die
++       Erweiterung, statt nicht zu kompilieren.
++   entry .streamable   streamt das dargestellte Dokument jeder Seite als Text
++       Das Given `Streamable by Text` für jede `page <: Archetype`, das einen `Monitor` und eine
++       `Probate` im Geltungsbereich braucht: Das `document` der Seite wird während des Streamens
++       dargestellt, innerhalb des überwachenden Geltungsbereichs, unter dem ein Server läuft, ohne
++       dass etwas gepuffert wird. `page.read[Text]` unter `supervise` ist das ganze Dokument, mit
++       dem Doctype zuerst.
++   entry #content   der zentrale Inhalt der Seite; der eine Member, den eine konkrete Seite definieren muss
++       Fluss-Inhalt: ein `P`, ein `Div`, ein Fragment aus mehreren. Das `frame` jedes Merkmals
++       umhüllt oder flankiert ihn.
++   entry #pageTitle   der `<title>` des Dokuments; leer, sofern nicht überschrieben oder durch `Headline` oder `Dashboard` gesetzt
++   entry #direction   die Schreibrichtung, standardmäßig `HDir.Ltr`
++       Als `dir` auf dem `<body>` gesetzt, da `<html>` hier keine globalen Attribute zulässt.
++       Jedes Layout verwendet nur logische Eigenschaften (`inline-size`, `inline-start`), sodass
++       `HDir.Rtl` im Browser Verso und Recto vertauscht und das ausgegebene CSS Byte für Byte
++       dasselbe bleibt.
++   entry #frame   die Umhüllungs-Pipeline: der Inhalt, wie ihn jedes bisherige Merkmal umhüllt hat; geschützt
++       An der Basis `content`. Ein Layout-Trait überschreibt es als Dekoration von
++       `super.frame`, sodass Merkmale sich in Linearisierungsreihenfolge verschachteln; ein
++       Seitenautor verwendet stattdessen die Hooks der Merkmale.
++   entry #styles   der Stylesheet-Akkumulator: die Regeln jedes bisherigen Merkmals; geschützt
++       An der Basis leer; jedes Merkmal überschreibt ihn als `super.styles + ownRules`. `css` ist
++       sein Endwert.
++   entry #head   der Akkumulator der `<head>`-Metadaten: die Elemente jedes bisherigen Merkmals; geschützt
++       An der Basis ein leeres Fragment; ein Metadaten-Trait überschreibt ihn als Fragment aus
++       seinem eigenen `<meta>` oder `<link>` und `super.head`.
++   entry #stylesheetUrl   wo das Stylesheet bereitgestellt wird, falls die Seite es verlinkt statt es einzubetten
++       Standardmäßig `Unset`, sodass das Stylesheet in ein `<style>`-Element eingebettet wird und
++       die Seite eigenständig ist. Ist sie gesetzt, verweist der Kopf stattdessen mit
++       `<link rel="stylesheet">` darauf, und die Anwendung stellt `css` unter dieser Adresse
++       bereit, sodass eine Site mit vielen Seiten ein einziges Stylesheet bereitstellt.
+
+@ 0 3 0 042cb0ec4bbf559d0c353e3d899b9538
++       `Hero(headline)` stellt eine `<section class="graffiti-hero">` voran, die ein `<h1>` aus
++       der Überschrift enthält und darunter das, was der Slot `#hero` liefert, zentriert mit
++       großzügigem vertikalem Innenabstand.
+
+@ 0 4 0 160e1e4281b84aa303afc428fa3197f6
++   entry .heroClass   die CSS-Klasse des Banners: `graffiti-hero`
++   entry #hero   weiteres Bannermaterial unter der Überschrift; leer, bis überschrieben
++   entry #heroBanner   das dargestellte Banner, eine `<section>`; geschützt, zum Umstrukturieren überschreiben
++   entry #heroStyles   die Regeln dieses Merkmals, Innenabstand und zentrierter Text; geschützt, zum Umgestalten überschreiben
+
+@ 0 2 0 185101f9c058401b05c3e95671507d7f
++ entry .ThemeColor   fügt dem Kopf ein `<meta name="theme-color">` hinzu
++     `ThemeColor(color)` nimmt die Farbe als CSS-Farbtext, etwa `t"#336699"`.

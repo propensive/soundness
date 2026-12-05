@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 04ff892b8be6b74a007855d46ac0bb73
++   baseline  a suíte DAP roteirizada para em breakpoints, avança e inspeciona valores por meio das suas instâncias Inspectable; tópico doc/soundness/modules/debugging.md (2026-10-21; objetos inspecionados como nomes de classes da JVM e nenhum tópico em 2026-09-25)
+
+@ 0 2 0 185e438d614d8faf160409c40e22e04a
++   baseline  etc/migration.md e 0.65.0.md–0.73.0.md existem; a diretiva de migração em etc/release condiciona a release; nenhuma verificação de pull request (2026-10-21; notas até 0.68.0 em 2026-09-25)
++   criterion  etc/migration.md existe; a release (a diretiva de migração em etc/release) se recusa a criar a tag sem etc/migration/<version>.md; uma verificação de CI reprova cada pull request que altera lib/**/src sem tocar no etc/migration/<version>.md ainda não lançado
+
+@ 0 1 0 136ba5223ee6aad914d5f25d23ea498a
++   baseline  lib/chatelaine: WebAuthn.registration/register e authentication/authenticate, atestação `none` e `packed`, com um componente `server`; as cerimónias de registo e de autenticação dos vetores de teste da especificação do W3C (§16.2–16.11) passam, assim como cerimónias roteirizadas contra um autenticador em software nos fontes de teste; nenhum autenticador virtual de navegador foi acionado; `↯/s.148.1`; doc/soundness/modules/webauthn.md (2026-11-20)

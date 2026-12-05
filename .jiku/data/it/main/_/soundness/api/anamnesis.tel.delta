@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1d6c26e0f5090fcd09024a83eae15d8f
++       `#store` è protetto da un mutex, così memorizzazioni concorrenti fanno interning in modo
++       coerente; i metodi di relazione non lo sono, e un database le cui relazioni vengono
++       modificate da più thread ha bisogno di una propria sincronizzazione.

@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 19 0 0a7a5b8043edd4f4133e031f0cd3abf8
++         Erro `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_. Lançado por
++         `Diff.aggregable` (`read[Diff[Text]]`) para uma linha de comando cujos intervalos não são
++         números, ou que nem sequer é um comando. Um intervalo malformado aborta a leitura; uma
++         linha de comando não reconhecida é lançada e depois ignorada, então, sob uma tática que
++         se recupera, o restante do diff ainda é lido.
++     entry #lineNo   o número da linha, contando a partir de 1, da linha que não pôde ser lida
++     entry #line     o texto da linha que não pôde ser lida
++   entry #edits     as edições, na ordem em que se aplicam
++   entry #size      o número de inserções e remoções, sem contar os elementos inalterados
++       Zero exatamente quando as duas sequências eram iguais.
++   entry #flip      o diff inverso, que transforma a sequência da direita de volta na da esquerda
++       Cada `Ins` se torna um `Del` e cada `Del` um `Ins`, e as posições de cada `Par` são
++       trocadas. O tipo do elemento se torna `Optional[element]`, já que uma inserção invertida é
++       uma remoção cujo valor está presente, mas tipado como opcional.
++   entry #map       aplica uma função ao elemento de cada edição
++       As posições são mantidas; uma edição sem valor continua sem valor. O resultado é um `Diff`
++       simples, e não um `Retained`: marque-o de novo com `retained` se cada edição ainda carrega
++       seu valor.
++   entry #patch     aplica o diff à sequência original, dando o destino

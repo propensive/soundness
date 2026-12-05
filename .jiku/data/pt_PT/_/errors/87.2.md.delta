@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 07c8e65c6c9c3e220ee3c8dce9f589eb
++ O Legerdemain descodifica parâmetros de consulta nomeados em valores tipados. O construtor recebe
+
+@ 0 1 0 094b08ce2233defe073f3fc7c0fbb95b
++ instância de `Default`, o valor predefinido é usado no lugar do valor ausente, mas o erro ainda é lançado

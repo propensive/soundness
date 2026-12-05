@@ -984,13 +984,13 @@ entry .Run   one execution of one cell: a verdict, recorded metrics, failure det
 
 entry .Tally   the accumulated runs at one coordinate of a test
   detail
-      Repeated executions of the same cell gather here, which generalises repeated-verdict
+      Repeated executions of the same cell gather here, which generalizes repeated-verdict
       accumulation to every test kind. Mutex-guarded, since a queued runner's workers record
       concurrently.
   entry #record   appends a run
   entry #runs   the runs so far
 
-entry .Axis   one input variable of a test: a labelled domain of values, each a coordinate of the test's cells
+entry .Axis   one input variable of a test: a labeled domain of values, each a coordinate of the test's cells
   detail
       Most tests have no axes. Given one, `Test.Id#over` runs the body once per value and
       records each verdict at that value's coordinate of a single named test; a comparative
@@ -1040,7 +1040,7 @@ entry .Axis   one input variable of a test: a labelled domain of values, each a 
   entry .apply   an axis from a label and values, a label and a `Range`, or an enum's companion object
       `Axis(label)(values*)` needs an `Axable` for the values' type; `Axis(label)(range)` is
       an `Axis[Int]`; `Axis(companion)` takes an enum's companion (anything with `valueOf`)
-      with an `Enumerable`, labelled with the enum's simple name in lower case.
+      with an `Enumerable`, labeled with the enum's simple name in lower case.
   entry .emergent   an axis with no declared values, which the run populates
       `Axis.emergent[Int](t"N")`: the spec is marked emergent, and `Entry#cell` extends the
       axis's values as coordinates arrive.
@@ -1068,16 +1068,16 @@ entry .Axis   one input variable of a test: a labelled domain of values, each a 
 entry .Axable   how a domain value becomes a point on an axis: a stable label and, for numeric domains, a number
   detail
       The typeclass behind `Axis`. The companion covers `Int` and `Long` (integral),
-      `Double` (decimal, labelled with the `Decimalizer` in scope), `Text` (discrete) and
-      every `reflect.Enum` with an `Enumerable` (discrete, labelled by case name). A type of
+      `Double` (decimal, labeled with the `Decimalizer` in scope), `Text` (discrete) and
+      every `reflect.Enum` with an `Enumerable` (discrete, labeled by case name). A type of
       the caller's own supplies `label`, and `domain`/`numeric` when it is numeric.
   refer probably.Axis
   refer probably.Axis.Value
   entry .int   `Int` on an integral axis
   entry .long   `Long` on an integral axis
   entry .double   `Double` on a decimal axis
-  entry .text   `Text` on a discrete axis, labelled by itself
-  entry .enumerable   any enum with an `Enumerable`, on a discrete axis labelled by case name
+  entry .text   `Text` on a discrete axis, labeled by itself
+  entry .enumerable   any enum with an `Enumerable`, on a discrete axis labeled by case name
   entry #domain   the axis domain of the type; `Discrete` by default
   entry #label   the stable text of a value, used in reports and matched by `axis=value` selections
   entry #numeric   the value as a number, for numeric domains; `Unset` by default
@@ -1098,7 +1098,7 @@ entry .Baseline   how cells are compared to an anchor: which statistic, which me
       `Baseline(Min, Temporal, Arithmetic)` reads without qualification.
   entry .Compare   which statistic of a cell is compared: `Min`, `Mean` or `Max`
   entry .Metric   which figure is compared: `Cadential` (throughput) or `Temporal` (time)
-  entry .Mode   which mean summarises a comparison: `Geometric` or `Arithmetic`
+  entry .Mode   which mean summarizes a comparison: `Geometric` or `Arithmetic`
   entry #compare   the statistic
   entry #metric   the figure
   entry #mode   the mean
@@ -1183,7 +1183,7 @@ entry .Hotspots   the measured response to a profile: execution samples and the 
   detail
       Produced by sedentary's `Profile` from JFR execution samples: `#total` samples were
       taken over the profiling window, and `#frames` are the hottest methods in descending
-      order of sample count, by self time. A host renders them as a histogram, coloured by
+      order of sample count, by self time. A host renders them as a histogram, colored by
       package.
   refer probably.Benchmark
   entry .inclusion   the `Inclusion[Report, Hotspots]`: records `Samples` as the metric with the frames as payload, and emits `HotspotsRecorded`
@@ -1216,7 +1216,7 @@ entry .Selection   which tests, and which of their cells, a run admits, parsed f
       `kind:test|bench|stress|profile` terms, `tag:a,b` terms (any of the listed tags; a
       second `tag:` term intersects) and axis constraints (`parser=jacinta`, `N<32`, `N>=4`,
       `N=4..64`, `N=4..`, `N=..64`) intersect with that union; and `not:<term>` terms are
-      subtracted last, each removing whatever its term would admit. An unrecognised term is a
+      subtracted last, each removing whatever its term would admit. An unrecognized term is a
       name glob. Globs follow kaleidoscope's rules: `*` matches within one `/`-joined link
       of a path, so spanning a suite takes `**`, as in `jacinta/**` or `**/parseJson`; a
       suite's id (which may hold a `-`) matches too. An empty selection admits everything.
@@ -1305,7 +1305,7 @@ entry .TestEvent   the typed event stream a run produces, for a host which rende
       classloader boundary. Recursive structures are flattened structurally: a stack trace
       becomes its cause chain in order (`Trace`), a `Juxtaposition` becomes depth-indexed
       rows (`CompareRow`) from which a renderer rebuilds the tree, and a metrics ledger a
-      list of labelled values (`MetricValue`). A `Message` is rendered to `Text` at this
+      list of labeled values (`MetricValue`). A `Message` is rendered to `Text` at this
       boundary.
 
       The cases, in the order a run emits them:

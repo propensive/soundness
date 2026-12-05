@@ -1,0 +1,89 @@
+jiku 2 language
+
+@ 0 1 0 1264a4f21b18d5d115ccc745f33f9763
++       is the SI unit of `Distance`, and `Metres[2]` is square metres, `Metres[-1]` per metre.
+
+@ 0 1 0 1464ccdcad3266b1072ff56332c90c26
++       meters, and `(2*Metre)*(3*Foot)` is in square metres, because `Principal.distance`
+
+@ 0 1 0 179141abb6bce633152c7d2a096a5f35
++     intersection being immaterial) says a foot is 0.3048 metres. The rate is a *type*, a
+
+@ 0 1 0 054bc2c1f4f710be01749e1c25cde59a
++     `5*Metre` is five meters; `Kilo(Metre)` a kilometre; `Metre*Metre` a square metre. Symbol
+
+@ 0 2 0 06fff675642655c31ff3c2adbb4a984a
++ entry .Pascal   the pascal, one newton per square metre: the SI unit of pressure, a `MetricUnit`
++ entry .Joule   the joule, one newton-metre: the SI unit of energy, a `MetricUnit`; shows as `J`
+
+@ 0 1 0 1a2de25a0d170b721cb1da6cd171b11a
++ entry .Tesla   the tesla, one weber per square metre: the SI unit of magnetic flux density, a `MetricUnit`
+
+@ 0 1 0 1818eb04af75ab0207245f2f86b81d07
++ entry .Lux   the lux, one candela per square metre: the SI unit of illuminance, a `MetricUnit`
+
+@ 0 1 0 1840fc272c781b7a12c32d740a6a5aa8
++ entry .Galileo   the gal, a centimetre per second squared: the CGS unit of acceleration, a `MetricUnit`
+
+@ 0 1 0 161f42b2f0e7a2360d4150fe92d7dd7f
++ entry .Oersted   the oersted, 1000/4π amperes per metre: the CGS unit of magnetic field strength, a `MetricUnit`
+
+@ 0 3 0 1a3be7fe942216721b29eb0beeb8fc31
++ entry .Emu   the electromagnetic unit of magnetic moment, 10⁻³ ampere square metres, a `MetricUnit`
++ entry .Franklin   the franklin, 3.33564×10⁻¹⁰ coulombs: the CGS unit of charge, a `MetricUnit`
++ entry .Debye   the debye, 3.33564×10⁻³⁰ coulomb-metres: a unit of electric dipole moment, a `MetricUnit`
+
+@ 0 3 0 1d0471a53b4d730c187a7ddb208f4bc4
++ entry .Langley   the langley, 41840 joules per square metre, a `MetricUnit`
++ entry .Kayser   the kayser, a wavenumber of one per centimetre, a `MetricUnit`
++ entry .Darcy   the darcy, 9.869233×10⁻¹³ square metres: a unit of permeability, a `MetricUnit`
+
+@ 0 1 0 0794552132a172281ca09615f60fbce8
++ entry .Are   the are, a hundred square metres, a `MetricUnit[Metres[2]]`
+
+@ 0 6 0 087a1cfd079cb387098bc81c52865256
++ entry .Litre   the litre, a thousandth of a cubic metre, a `MetricUnit[Metres[3]]`
++     `Milli(Litre)` is the millilitre, from which the imperial volumes are defined.
++ entry .FluidOunce   the imperial fluid ounce, 28.41 millilitres, a `Quantity[Metres[3]]`
++ entry .Pint   the imperial pint, 568.26 millilitres, a `Quantity[Metres[3]]`
++ entry .Quart   the imperial quart, 1136.52 millilitres, a `Quantity[Metres[3]]`
++ entry .Gallon   the imperial gallon, 4546.09 millilitres, a `Quantity[Metres[3]]`
+
+@ 0 1 0 1926935041409c9112036a23b368a044
++       Symbol `in`; an inch is 0.0254 metres. Its unit value is `Inch`.
+
+@ 0 1 0 1b1cd73fd5831a570942ba238608323f
++   entry .ratio   `Ratio[Inches[-1] & Metres[1], 0.0254]`: an inch is 0.0254 metres
+
+@ 0 1 0 0b54f3edb5f0741d008d862445570957
++       Symbol `ft`; a foot is 0.3048 metres. Its unit value is `Foot`, and `(3*Metre).convert[Feet]`
+
+@ 0 1 0 1e2d960a5a90a693055dc21440d82c0f
++   entry .ratio   `Ratio[Feet[-1] & Metres[1], 0.3048]`: a foot is 0.3048 metres
+
+@ 0 1 0 0a87707117766ed4037de431af5a65cd
++       Symbol `yd`; a yard is 0.9144 metres. Its unit value is `Yard`.
+
+@ 0 1 0 02a406daa488d32c12531f28de41c308
++   entry .ratio   `Ratio[Yards[-1] & Metres[1], 0.9144]`: a yard is 0.9144 metres
+
+@ 0 1 0 1ef86ad149695e741be45f9a11fd4d71
++       Symbol `mi`; a mile is 1609.344 metres. Its unit value is `Mile`.
+
+@ 0 1 0 00dd8dfe1b125560152f3711021a0f33
++   entry .ratio   `Ratio[Miles[-1] & Metres[1], 1609.344]`: a mile is 1609.344 metres
+
+@ 0 1 0 1da4100ddbc3003a058912d978c12dd1
++       Symbol `fur`; a furlong is 201.168 metres. Its unit value is `Furlong`.
+
+@ 0 1 0 0374eb61fa76be7618545dcc1bd977e6
++   entry .ratio   `Ratio[Metres[1] & Furlongs[-1], 201.168]`: a furlong is 201.168 metres
+
+@ 0 1 0 0a1f904dd17b46541f8937483623d9d8
++       Symbol `NM`; a nautical mile is 1852 metres. Its unit value is `NauticalMile`.
+
+@ 0 1 0 15a12a76b794d4d01b719a71f9ecb8c4
++       Symbol `pt`; a point is a seventy-second of an inch, 0.3528 millimetres. A real length,
+
+@ 0 1 0 15962a496c633ca2116f093a404da9b9
++         `(2*Metre/Second).invert` is half a second per metre, a `Quantity[Seconds[1] &

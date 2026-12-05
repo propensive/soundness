@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 9 0 026dc3d82427fbe0118fd2828c45070b
++       Eine Case-Klasse mit der Geometrie einer Beschriftung. `width` und `height` sind ihre
++       gemessene Größe; `x` und `y` das Ziel, das sie beschreibt. `attachments` listet die Seiten
++       des Ziels, auf denen sie liegen darf, die beste zuerst (standardmäßig
++       `Caption.Attachment.compass`); eine Caption ohne Seiten wird wie eine behandelt, die im
++       Osten liegen darf. `standoff` ist der Abstand zwischen dem Ziel und der nahen Kante der
++       Beschriftung, für eine Beschriftung neben einer Markierung statt auf ihrer Mitte. `reach`
++       gibt an, wie weit der Ankerpunkt der Beschriftung von ihrem Ziel verschoben werden darf,
++       wenn jede Seite blockiert ist; die Vorgabe, null, hält sie fest. `padding` ist der um die
++       Beschriftung geforderte Freiraum. Captions mit höherer `priority` werden zuerst platziert
++       und behalten so ihre Ziele. `fallback` sagt, was aus einer Beschriftung wird, die überall
++       kollidiert, wo sie hingesetzt wird.
+
+@ 0 6 0 0e867ab94a02246b03be5c20f0eededd
++         Ein Enum in einem nach unten gerichteten Koordinatensystem, sodass `North` über dem Ziel
++         liegt. Seine Fälle sind `North`, `Northeast`, `East`, `Southeast`, `South`, `Southwest`,
++         `West`, `Northwest` und `Center`. Der Ankerpunkt einer Beschriftung ist ihre dem Ziel
++         nächstgelegene Kante: für `East` die Mitte ihrer linken Kante, für `North` die Mitte
++         ihrer unteren Kante, für `Center` ihr Mittelpunkt, sodass ein Renderer seine eigene
++         Ausrichtung aus der Seite ableitet (`text-anchor` und `dominant-baseline` eines
++         SVG-`text`-Elements).
+
+@ 0 17 0 1428e296755ec95a1d2367ae37bec332
++     entry .around   die Grundfläche einer Beschriftung, die an einem Punkt auf einer Seite ihres Ziels verankert ist
++         `Obstacle.Box.around(x, y, width, height, attachment)`: Für `East` ist der Ankerpunkt die
++         Mitte der linken Kante des Kastens, für `North` die Mitte seiner Unterkante, für
++         `Center` sein Mittelpunkt.
++     entry #left   die linke Kante des Kastens
++     entry #top   die obere Kante des Kastens
++     entry #width   die Breite des Kastens
++     entry #height   die Höhe des Kastens
++     entry #right   die rechte Kante des Kastens
++     entry #bottom   die untere Kante des Kastens
++     entry #area   die Fläche des Kastens
++     entry #centerX   die horizontale Koordinate des Mittelpunkts des Kastens
++     entry #centerY   die vertikale Koordinate des Mittelpunkts des Kastens
++     entry #pad   der Kasten, auf jeder Seite um einen Betrag vergrößert
++     entry #excess   wie viel der Fläche dieses Kastens außerhalb eines anderen Kastens liegt, etwa der Zeichenfläche
++     entry #contains   ob ein Punkt im Kasten liegt, Kanten eingeschlossen
++     entry #nearest   der Punkt auf dem Umfang des Kastens, der einem gegebenen Punkt am nächsten liegt, wo eine Führungslinie auf ihn trifft
++   entry .Line   ein gezogenes Segment: eine Kante eines gezeichneten Linienzugs oder eine Führungslinie
+
+@ 0 6 0 00db31453c2d182a1e5c2a3907413741
++         Zentriert bei (`#x`, `#y`). Ein Kasten ist genau dann frei von ihr, wenn der
++         nächstgelegene Punkt des Kastens mindestens `#radius` vom Mittelpunkt entfernt ist;
++         andernfalls wird die Überlappung als die Überlappung des Kastens mit dem umschließenden
++         Quadrat der Scheibe geschätzt, skaliert mit π/4.
++     entry #x   die horizontale Koordinate des Mittelpunkts
++     entry #y   die vertikale Koordinate des Mittelpunkts
++     entry #radius   der Radius der Scheibe

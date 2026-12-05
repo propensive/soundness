@@ -1,0 +1,107 @@
+jiku 2 language
+
+@ 0 1 0 09da24bf5c04e54a0b723092cd3d3275
++ Boa parte da maquinaria que é executada em [tempo de compilação] aqui apoia-se em
+
+@ 0 2 0 0344dbd75208795e0822ca219b066eac
++ row  `every`  reúne *todas* as instâncias given de um tipo visíveis num ponto de chamada
++ row  `reify`  transforma uma coleção em nível de tipo num valor em tempo de execução
+
+@ 0 1 0 008e607ce207a7490d5eedb841cc39ab
++ row  `Classfile`  lê de volta o bytecode compilado, para o raro trabalho que precisa de ver o que o compilador produziu
+
+@ 0 2 0 0ec1d731e05d8b7f0c2af04893430253
++ a encarar expansões com `println`, renderiza tipos com um `show` que ignora os imports de quem
++ chama, e não consegue fazer uma pergunta inocente, “quais givens deste tipo estão no âmbito?”,
+
+@ 0 1 0 1ad9be3bffd9b7e604f80fc3acfa060c
++ genéricas, e cada projeto de macros preenche-as de novo.
+
+@ 0 1 0 04efb5f78c4b3ade095a349ed1cc7df1
++ obtida noutros lugares.
+
+@ 0 1 0 0f63f55ae192193501e9c5863788ac74
++ Tudo vem do pacote `soundness`, e o segundo import permite que os exemplos imprimam os seus
+
+@ 0 1 0 0f9359d2e8e38a0210e1c2afb190b257
++ ### Todos os givens no âmbito
+
+@ 0 1 0 158e9e5fc5bddd200fa94c1755449bf8
++ compilação que devolve a lista deles, e inclui instâncias que seriam ambíguas entre si:
+
+@ 0 1 0 0f3a467f6ddd0a26010e67333af84e66
++ no âmbito. É assim que as [opções de socket](sockets.md) se acumulam, que cada
+
+@ 0 1 0 01805d5117c02dc30c44e573b5b75a81
++ lógica é escrita como código comum sobre valores, que por acaso *é executada* em tempo de compilação.
+
+@ 0 1 0 0fc1fbf93c7840e70deba430e4c761ee
++ lista de nomes ou um mapeamento, leva os dados num tipo e *materializa-os* (`reify`) num
+
+@ 0 1 0 1c6c2fba187d2b98066ee6890bffb19e
++ row  um `Int`, `String`, `Double` ou `Boolean`  o seu tipo singleton
+
+@ 0 1 0 015f9699b8436ff315cbc572089b6cc0
++ Os dados ficam no sistema de tipos, onde as macros podem inspecioná-los, até ao momento em que
+
+@ 0 1 0 145ad962f92e78400651fb68d16accec
++ ### Abstração sobre contentores
+
+@ 0 1 0 1963ff09ba6b6fd611a6882303a55061
++ Muitos tipos são *contentores* no mesmo sentido. Um [`Optional`](optional-values.md), um
+
+@ 0 1 0 020212e8d99cc2a50ec2262c9e6226d9
++ partilham nomes.
+
+@ 0 2 0 066cbd71ebf78cab0c74d48671284511
++ `Functor` fornece `point`, que eleva um valor para dentro do contentor, e o mapeamento. `Monad`
++ acrescenta `bind`, que é `flatMap` sob um nome que não colide com o método que o contentor já
+
+@ 0 1 0 09ba670156de92a41dc4202d77001939
++ que um contentor escrito sem nada disso em mente participa mesmo assim.
+
+@ 0 1 0 0e940abe16164e5808d6c366cb8cee9b
++ vira uma coleção de contentores do avesso:
+
+@ 0 2 0 08b5d2df9ea49b1f1ab1fef5c1d752ba
++ `traverse` mapeia sobre uma coleção uma função que pode falhar e reúne os resultados num
++ único contentor, e não numa coleção de contentores. Esta é a forma de “analise todos estes, e
+
+@ 0 1 0 05ad48581efcd53f06c03bdfa1987d22
++ `Option`s torna-se, com `sequence`, uma `Option` de uma `List`, e um `Set`, uma `Option` de um
+
+@ 0 2 0 12546d236d42dd830b1660b502fca640
++ Um tipo renderizado numa mensagem de erro ou em código gerado deve ser lido como o *utilizador*
++ o escreveria, respeitando os seus imports e usando a sintaxe infixa onde o tipo é infixo.
+
+@ 0 1 0 148db020d5d0367a15e022b3d1334247
++ As mensagens de erro de uma macro construída com ele leem-se como Scala, e não como detalhes
+
+@ 0 1 0 0ae5e11b44ec132b1cac2d0f01d77ccf
++ `Introspect.syntax` captura a árvore de uma expressão, como o compilador a vê, com as suas tags,
+
+@ 0 1 0 0184c21f2287550103f2b4a4e01f3173
++ do que uma expansão de facto produziu. Ambos funcionam também *fora* de uma macro, sobre qualquer
+
+@ 0 1 0 129958dd85b14a091915db94dabd7bf4
++ `TastyPalette`, de modo que fica bem legível num terminal.
+
+@ 0 1 0 096b0c1238bf8b120a1944929f725d7d
++ Uma macro que precisa de falhar fá-lo com `halt`, que recebe uma `Message`. Os erros de compilação
+
+@ 0 1 0 0822c670b1fef6ff1ba72449c52c59c8
++ [erros em tempo de execução](errors.md), com as suas substituições realçadas onde a saída do
+
+@ 0 1 0 00e567b7a628485f14ac741187e05fbf
++ ### Até ao bytecode
+
+@ 0 3 0 15690031eb2f741d1c210124deca820e
++ O `bytecode` de cada método são as suas instruções da JVM, com os seus estados de pilha, prontas para
++ renderizar. Uma expressão com quote também pode ser compilada e desmontada num único passo.
++ Esta é a base para o trabalho de desempenho que precisa de verificar o que o otimizador fez, e não
+
+@ 0 1 0 1dd3c9258419ae741af5c903a1dfaaeb
++ - [Execução em estágios](staging.md) executa código com quote noutro ambiente.
+
+@ 0 1 0 051011f7338e7a600bd5cb0329e3b259
++ - [Interpolação](interpolation.md) e [registos](records.md) são construídos com estas

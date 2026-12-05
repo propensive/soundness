@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 2 0 0df480130f7bcea20b27a516a15b9dfa
++ Imagens raster, que são PNG, JPEG, WebP, GIF e BMP, são lidas num valor `Raster` com o formato
++ no seu tipo, assim como o [áudio](audio.md) traz o seu formato. Um `Raster in Png` e um
+
+@ 0 1 0 006f42801f13a8c415dde7f84b62d2cb
++ uma grelha [imutável] de pixels. Cada pixel é lido como uma [cor](colors.md) tipada, e recortes,
+
+@ 0 1 0 0248fb6cad2be3b00bae353d0dc3a050
++ Um raster também pode trazer o seu *layout de pixels* no tipo: quantos bits cada canal ocupa, e em
+
+@ 0 1 0 0aad6348986f5c8106eedee6c7c05961
++ código compila, em vez de despachados em [tempo de execução]. Cada codec é implementado
+
+@ 0 1 0 02c8a175d10282260dc991ee8124bfe0
++ A API de imagens da JVM lê qualquer formato numa `BufferedImage` mutável e esquece qual
+
+@ 0 3 0 016472f4d683172a02256748ae112884
++ Para as tarefas comuns, que são ler uma imagem, perguntar o seu tamanho, olhar os seus pixels,
++ converter o seu formato e gravá-la de volta, essa maquinaria é sobretudo cerimónia, e a
++ mutabilidade torna uma imagem insegura de partilhar.
+
+@ 0 2 0 185150bc7add24fa09dd5784872d5611
++ Um `Raster` é imutável e conhece o seu formato. A leitura nomeia o formato esperado, de modo que
++ um JPEG a fazer-se passar por PNG é um erro tipado, e não um null. Os pixels voltam como cores, prontos
+
+@ 0 1 0 14f07202d920fb29136d39745e5d04e6
++ permitem que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 01afb9d524acbc1e05ae61f17c967db6
++ `pixel` é compilado num único deslocamento e uma máscara constantes:
+
+@ 0 3 0 0180f47964c0e9301f1c321c6d5407d8
++ tem um, e ajusta a escala dos canais onde as suas profundidades diferem. Reempacotar para o layout
++ que um raster já tem devolve o mesmo raster. Um `descriptor` informa o layout em tempo de
++ execução, para as operações que precisam de funcionar seja ele qual for.
+
+@ 0 1 0 09b811cb7a2e77171fb099fe6d0db2d8
++ Um `Raster` é imutável, e gerá-lo um pixel de cada vez com `Raster(w, h)(…)` nem sempre é a forma
+
+@ 0 1 0 1375e3fc2cf9c13e14f6d4dbc5e86c2b
++ com âmbito sobre o seu buffer. Qualquer canvas pode ser lido. Só um aberto com a concessão `Write`
+
+@ 0 1 0 1fc0de2bcd21ee351ec2a6813f49632d
++ quando existe uma, de modo que o mesmo código converte uma imagem na JVM, num navegador e
+
+@ 0 1 0 161504badb3e5c7c01463716fc348d18
++ - [Áudio](audio.md) traz o seu formato no tipo da mesma forma.
+
+@ 0 3 0 015d2782e18e7fcf0392a2fbea283e8b
++ - [Tipos de média](media-types.md) nomeia os formatos.
++ - [Automação web](web-automation.md) faz uma captura de ecrã como um `Raster in Png`.
++ - [Sistema de ficheiros](filesystem.md) descreve os ficheiros dos quais as imagens são lidas e nos

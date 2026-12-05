@@ -68,7 +68,7 @@ detail
       and never gated. Do not dodge a gate with `.stdlib`: open it where the cost is right.
     - **Conversion** is `xs.to[List]`, `xs.to[Set]`, `pairs.to[Map]`, `chars.to[Text]`,
       `xs.to[Array]` (rudiments' `to`, over `Convertible`): the *bracket* form, naming the
-      shape as a type. The parenthesised `xs.to(List)` of the standard library survives only
+      shape as a type. The parenthesized `xs.to(List)` of the standard library survives only
       on stdlib receivers, which have a member `to` of their own. (An earlier `transmute[T]`
       was this operation under a temporary name; it is `to[T]` now.)
     - **Sorting names its algorithm.** `sort` and `order` (rudiments) need a `SortAlgorithm`
@@ -364,9 +364,9 @@ entry .Convertible   conversion to a requested shape, `Self is Convertible in Fo
       converts to any of these shapes with no further instance. Conversion *to* a type such
       as `Text` is supplied by that type (gossamer), in its own companion.
 
-      Spelling: `xs.to[List]` (bracket) is the normal form. A parenthesised `xs.to(List)`
+      Spelling: `xs.to[List]` (bracket) is the normal form. A parenthesized `xs.to(List)`
       survives only where a stdlib receiver's own member `to` wins; on a `Set`, `Array` or
-      `Data` receiver the parenthesised form can even be ambiguous, and the bracket form is the
+      `Data` receiver the parenthesized form can even be ambiguous, and the bracket form is the
       fix. An `Iterator` is not `Traversable` and so not `Convertible`: it drains with its own
       member `iterator.to[List]`. The `to` extension is `transparent inline`, so where nothing
       pins the expected type (`xs.to[List] == List(1, 2)` in an assertion) the comparison may
@@ -517,7 +517,7 @@ entry .SortAlgorithm   a sorting algorithm: puts a scratch array in order agains
       `java.util.Comparator`, and that is all the trait is. Every operation which sorts —
       rudiments' `sort` and `order` over a collection, and `sort()` over a mutable array —
       is that plus the arrangements for getting elements into an array and back out, so the
-      algorithm is not parameterised by the collection it serves. (It once was; every
+      algorithm is not parameterized by the collection it serves. (It once was; every
       implementation drained its receiver into an array anyway, and the one that did not was
       five to seven times slower.)
 
@@ -816,7 +816,7 @@ entry .Iterator   a one-shot, separation-checked pull over a source of elements;
       ```
 
       An implementation writes `new Iterator[e]:` with two members and inherits the rest:
-      `update def advance(): Boolean`, which moves to the next element and materialises it
+      `update def advance(): Boolean`, which moves to the next element and materializes it
       into a `var`, and `def current: e`, a plain unboxed read. Both are gated to this package
       and to implementors, so a caller cannot read `current` without having advanced. A class
       cannot hold a fresh iterator in a `val` ("hides enclosing instance"): mint it in a

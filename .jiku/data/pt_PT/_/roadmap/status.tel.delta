@@ -1,0 +1,150 @@
+jiku 2 language
+
+@ 0 3 0 11fc6189ebcf479f0c1a96ebb5f16519
++ # Índice legível por máquina dos itens do roadmap. Um registo `item` por item, ao longo dos
++ # nove ficheiros de trilha em doc/roadmap/. Este ficheiro é a única fonte do status:
++ # os ficheiros em prosa nunca declaram conclusão; eles apontam para cá.
+
+@ 0 1 0 1825d7f87a85e4510ebd2e479686828f
++ #   track      o ficheiro de trilha ao qual o item pertence (sem .md)
+
+@ 0 1 0 03bed09cf7a326c510baf7e55a988b5a
++ #   criterion  o comando ou facto observável de “Concluído quando” (autoridade: o ficheiro de trilha)
+
+@ 0 1 0 1e985c66e0e680241f774c9d6ac11b3b
++   baseline  31 ficheiros usam coleções ordenadas da stdlib (2026-10-21; 32 em 2026-09-25; 16 em 2026-08-01)
+
+@ 0 2 0 1b0186bd945f56990672ae3ee9b1fbf1
++   baseline  475 ficheiros importam proscenium.compat; o ficheiro compat tem 551 linhas (2026-08-01)
++   criterion  git grep -l 'import proscenium.compat' -- lib | wc -l == 0, e o ficheiro compat não tem membros
+
+@ 0 1 0 1ea2dd9ae4e0f54f1dd6845988f2bd7e
++   baseline  239 ficheiros importam scala.collection, 115 deles scala.collection.mutable (2026-10-21; 228 e 106 em 2026-09-25; 219 e 170 em 2026-08-01)
+
+@ 0 2 0 0d0b206de51f3c410dce2e75e5a494ab
++   baseline  1669 laços while, 993 readUnchecked, 514 charAt no core de lib (2026-10-21, depois de #2274 ter feito do Array congelado o único array imutável; 1606, 476, 507 em 2026-09-25)
++   criterion  nenhuma coleção expõe um apply indexado parcial (issue #1666); cada while restante tem uma forma que doc/standards/loops.md sanciona, com um comentário que nomeia o seu invariante
+
+@ 0 1 0 0e4a806741e6b4391279e007611c2dbe
++   criterion  a auditoria de totalidade é executada na CI e relata zero violações
+
+@ 0 1 0 0be2c398ca20837b141b4e722ea98dd1
++   criterion  rep/STATUS.md regista um veredito para cada caso sob a release fixada; a suíte de sondagens e cada caso calibrado ficam verdes conforme o esperado a partir de um checkout limpo
+
+@ 0 1 0 17ba58d3e7c5b33a0706d105861549a6
++   criterion  a CI consome artefactos publicados a partir de um projeto em Scala mainline; rep/ documenta o procedimento de rebase e o custo dos dois rebases mais recentes
+
+@ 0 1 0 03b234b29d3368fc00be074b6bda3b57
++   baseline  12 de 447 módulos optam por algo mais fraco que settings.sep, a predefinição para cada módulo desde #2202: 11 por opções simples e 1 por settings.cc, cada um com um comentário de motivo (2026-10-21; 81 de 464 em 2026-10-07; 87 de 424 em 2026-09-25)
+
+@ 0 1 0 144afbd90836c437091a551196bbeb0b
++   criterion  o censo é registado por release e um único portão por ficheiro substitui check-while-count.py e check-stdlib-count.sh
+
+@ 0 1 0 14aa13433c8328391fad475600108e18
++   criterion  rep/STATUS.md traz uma coluna 3.10 para cada caso e sondagem, e o roadmap regista a decisão sobre a linha
+
+@ 0 1 0 1261df97064f02691c5c7679081c0e1f
++   criterion  doc/standards/capabilities.md existe, define cada tag que o censo reconhece, e as secções de receitas de rep/DECISIONS.md apontam para ele
+
+@ 0 1 0 0d25eeb31f1562b517b4fc74b296e246
++   baseline  104 de 145 linhas compilam para JavaScript, 108 para Native, 34 exclusões de JavaScript com motivos; etc/check-compatibility.py regenera e verifica o ficheiro em make build (2026-10-21; 101 de 144 em 2026-09-25; 94 de 132 em 2026-08-01)
+
+@ 0 1 0 141d9fee250c8c1613a8910c5997d327
++   criterion  make attest inclui o estágio Android; a CI regista um APK assinado por release
+
+@ 0 1 0 04b530a0f051fbd91c104a1ffacddb63
++   criterion  nenhuma exclusão de JavaScript ou Native no manifesto tem motivo não inerente; a verificação de linkagem Native cobre cada módulo capaz de ser executado em Native
+
+@ 0 1 0 16d3fae38cfe1c4208a08cbd0a9c97c6
++   criterion  cada motivo de exclusão em doc/compatibility.tsv é inerente; uma verificação de vocabulário de motivos o impõe na CI
+
+@ 0 1 0 1638815a2a0d3f200c8274858867458b
++   criterion  o front-end de soundness.dev é distribuído como Scala.js compilado com Soundness, com cada acesso à API web por meio de facades tipadas geradas, no build comum
+
+@ 0 1 0 0e825ba78e4db0810bffb96ea5770df6
++   baseline  degustation.tasty faz a atomização sem o compilador em todas as plataformas; degustation.core é a sua face de sistema de ficheiros na JVM (2026-10-23)
+
+@ 0 1 0 0bdce0dd766eb8e906012e7eead2191e
++   criterion  a tabela de renomeações em doc/api-nesting-proposal.md está totalmente aplicada, e a secção 'Remaining names by prefix family' de doc/api-reduction-candidates.md não lista nenhum nome fora de 'Reviewed items which should not be moved'
+
+@ 0 2 0 1ae2d1b2209779871f7009cbea1f1f01
++   baseline  12 pares de homónimos, 1 família de sinónimos; check-given-uniqueness.py verifica apenas nomes de givens (2026-09-25)
++   criterion  as secções C4-homonym e C4-synonym estão vazias; uma verificação de mesmo-nome-mesma-coisa é executada no build comum
+
+@ 0 1 0 10c06475da73ca770dd55544b39c92a6
++   criterion  a secção C2 de doc/api-reduction-candidates.md está vazia (C3 e C3b foram substituídas por doc/api-nesting-proposal.md e fechadas com ele)
+
+@ 0 1 0 0c0bb594f9472df218738426935a9af0
++   criterion  a varredura de conformidade de nomenclatura relata zero desvios e é executada no build comum
+
+@ 0 1 0 12e93bb8b00143e011ae2517df667ca4
++   criterion  doc/api-reduction-candidates.md já não existe
+
+@ 0 1 0 1998b566f0bc49971d448d439a4d55aa
++   criterion  a verificação de CI de dist-2 imposta em cada pull request que altera a superfície, por dez releases consecutivas
+
+@ 0 1 0 11049e9e13411d130fda53656b14fa1a
++   baseline  0 nomes exportados por duas bibliotecas; 19 de 22 linhas R8 de alta confiança concluídas; Tag/Renderable ainda @unexported (2026-11-12, mais tarde; 6 nomes, 2 homónimos @unexported, ~110 candidatos R8 mais cedo no mesmo dia)
+
+@ 0 2 0 0757a9a48f2fe77512c01dc9ff308d17
++   baseline  92 ficheiros de boilerplate de readme por módulo; 98 diretórios lib/*/doc/ (2026-08-01)
++   criterion  nenhum ficheiro corresponde ao antigo boilerplate de readme, e não resta nenhum diretório lib/*/doc/
+
+@ 0 2 0 12d05ff55bacafbf121eb0b7a78036ed
++   baseline  cada docJar publicado está vazio; build.mill tem um stub para a tarefa (2026-09-25, inalterado desde 2026-08-01)
++   criterion  cada componente publicado tem documentação de API não vazia, publicada por release
+
+@ 0 1 0 0b46841052aa1f670583b266e80b9b01
++   criterion  web/res/content/ não contém nenhum duplicado mantido à mão de qualquer página de doc/
+
+@ 0 1 0 1886650a3fcf412d04829fea5390911c
++   criterion  o passo a passo a partir do zero é executado por um agente na CI e registado por release
+
+@ 0 1 0 15b2e6e3395fd5f9045b3a1f962fe630
++   baseline  a suíte DAP roteirizada para em breakpoints, avança e inspeciona valores por meio das suas instâncias Inspectable; tópico doc/modules/debugging.md (2026-10-21; objetos inspecionados como nomes de classes da JVM e nenhum tópico em 2026-09-25)
+
+@ 0 1 0 04c1b532d2aac2c11c2cb1b70ccc0ace
++   criterion  cada execução de CI regista a cobertura numa git note; um único comando relata a diferença de cobertura entre dois commits quaisquer
+
+@ 0 1 0 0f8351b568432775179602c05fd5d435
++   criterion  cada commit em main traz uma git note de benchmark; um único comando relata a diferença de benchmark entre dois commits quaisquer
+
+@ 0 2 0 0ad3caca7aed985009a7db1d65bd4bce
++   baseline  nenhum changelog; release_notes.py (propensive/.github) monta a secção Changes a partir dos corpos de pull requests mesclados; as releases são feitas por tag assinada (2026-09-25)
++   criterion  o changelog existe; a release partilhada (configurada por etc/release) falha quando a versão lançada não tem entrada
+
+@ 0 1 0 1afd82af3b8f0397141b51f858c7a9d6
++   criterion  doc/migration.md existe; a release (a diretiva de migração em etc/release) recusa-se a criar a tag sem doc/migration/<version>.md; uma verificação de CI reprova qualquer pull request que altera lib/**/src sem tocar no doc/migration/<version>.md ainda não lançado
+
+@ 0 1 0 134f854ac20351cf170a4267928d433e
++   baseline  os módulos de formato do repositório lira leem e montam ficheiros .lira com idas e voltas unitárias; nenhuma ida e volta de uma release inteira (2026-09-25)
+
+@ 0 1 0 14b6781bd27d0a910040d4ffb7c3708d
++   criterion  fury publish produz e publica ficheiros .lira assinados para uma release real
+
+@ 0 1 0 0bea459e371206c31e823eb5dd50014d
++   criterion  uma release é distribuída para LIRA, atestada; make verify-attest cobre os artefactos publicados
+
+@ 0 1 0 1b4ea9deb280e1b4051fda625775997e
++   criterion  o script de release não contém nenhuma etapa de publicação no Maven Central; um projeto fury novo compila e é executado com o resolvedor Maven desativado
+
+@ 0 1 0 19be45de0a70069f05496051f12a2176
++   baseline  lib/reliquary (7387 linhas) mais anthology.lira, degustation.lira, mandible.lira, xenophile.lira e os seus testes (2026-09-25)
+
+@ 0 1 0 1ff8c04bfedaba4415599a8915ac109a
++   criterion  o módulo WebAuthn é distribuído com testes, páginas SN e um tópico; uma cerimónia roteirizada passa contra um autenticador de referência
+
+@ 0 1 0 1be1c9a0a53f39fb0978b1bd1e69b025
++   criterion  cada módulo dividido entra no pacote de distribuição e a lista de dependências do seu pai contém apenas arestas que o seu código restante usa
+
+@ 0 1 0 0b344ad1632afe6613f21e3106ecd2b8
++   criterion  um consumidor de um formato já não compila o código dos outros, e as flags de plataforma refletem os novos fechos
+
+@ 0 1 0 0a7b05ac25af397a05d2a982d3727308
++   criterion  nenhum módulo .staged contém a sua própria cópia do ambiente de expansão, e o corpus de benchmarks mostra paridade de desempenho por formato
+
+@ 0 1 0 0f5eef8a7cb726b00b26ae89a986f7bd
++   criterion  cada declaração incorreta é corrigida, cada aresta morta é removida, e cada componente afetado e os seus dependentes compilam (make attest, make build)
+
+@ 0 1 0 010f0e3202ff110c17bd45ffb6690064
++   baseline  turbulence.core já não depende de capricious.core; parasite.core ainda depende de mercator.core; o fecho de gossamer.core contém 26 componentes (2026-10-21)

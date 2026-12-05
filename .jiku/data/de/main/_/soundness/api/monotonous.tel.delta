@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 6 0 1e2562fe67b772c81d127a1fe56eb1c5
++     Standardmäßig ist kein Alphabet im Geltungsbereich: Die Givens des Pakets `alphabets` müssen
++     namentlich importiert werden, da `import alphabets.*` keine Givens importiert und
++     `import alphabets.given` alle Alphabete jeder Kodierung auf einmal hereinholt, was
++     mehrdeutig ist. Ein *striktes* Alphabet liest nur seine eigenen Zeichen zurück, während ein
++     *tolerantes* auch anerkannte Entsprechungen akzeptiert (etwa die jeweils andere
++     Schreibweise bei Hexadezimal); wie strikt eine Dekodierung ist, wird also durch den Import
++     gewählt.
+
+@ 0 5 0 05f3800cbe100b1608128bf5e66aadc9
++       Das Objekt `Hex` ist auch ein Extraktor für eine als Text geschriebene Hexadezimalzahl
++       (`.unapply`).
++   entry .unapply   gleicht Text ab, der eine Hexadezimalzahl ist, und liefert ihren Wert als `Int`
++       `case Hex(n)` passt auf Text, den `Numerals.int(text, 16)` liest — ASCII-Hexadezimalziffern
++       in beiden Schreibweisen, mit optionalem Vorzeichen —, und bindet seinen Wert; jeder andere
++       Text und jede Zahl, die für einen `Int` zu groß ist, passt nicht.
+
+@ 0 6 0 14683eb9a22e729601979b620f45b84c
++       Ein `Serializable in Base64` macht mit `#encode` aus `Data` einen `Text`. Es hat keinen
++       `Self`-Typ und wird allein über seine `#Form` gewählt. Das Begleitobjekt hat ein Given für
++       jede Kodierung, jedes aus dem `Alphabet` dieser Kodierung im Geltungsbereich gebaut, also
++       existiert eine Instanz genau dann, wenn ein Alphabet importiert wurde. Die Kerne für
++       Base64, Base32 und Hexadezimal sind spezialisiert, und alle schreiben ASCII-Bytes direkt,
++       sodass ein serialisierter `Text` ohne zeichenweise Kopie entsteht.

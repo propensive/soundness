@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 0109660e0c89190c1dbd91eef00387e0
++ As claims registadas de um JWT são um `Jwt.Claims`, e as da própria aplicação são qualquer

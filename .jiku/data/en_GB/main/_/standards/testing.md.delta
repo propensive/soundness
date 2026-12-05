@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 196986b959fe1a6c11a672598098b7f8
++ This document defines how tests are written and organised in the Soundness
+
+@ 0 1 0 119c6b0f7e767bbe07781444e142f0b7
++ Test the behaviour a user relies on: the result of each public operation, the

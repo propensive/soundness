@@ -1,0 +1,117 @@
+jiku 2 language
+
+@ 0 1 0 1c775b38185797dd0e83a0d5266ba4dc
++ de combinação uma única vez, e cada tipo definido pelo utilizador ganha uma instância de graça.
+
+@ 0 1 0 077f45e1d35b55c50949aa3c773abdfe
++ Para o autor de uma classe de tipos, ela resume-se a dois métodos: um que diz como os campos se
+
+@ 0 1 0 0effc32a061585a1092fe43774f790a8
++ encoder JSON codifica cada campo sob o seu nome. Escrevê-las à mão é boilerplate que se
+
+@ 0 1 0 0056b6a2d5da9afa12ef777f0f47ad6a
++ que produtos combinam e coprodutos escolhem, do qual decorre cada instância concreta.
+
+@ 0 1 0 105230cf7e71b7440d8fdadabe47aa6a
++ guarda-chuva partilha com o de um elemento de navegador. O terceiro permite indexar os
+
+@ 0 1 0 077637ba80d068b0161eda76a798e0e5
++ Os campos de um produto têm tipos fixos, uma ordem canónica e rótulos. Produtos e somas são
+
+@ 0 1 0 11f5dc9b022184f619bd556ef6b30d70
++ As classes de tipos dividem-se segundo uma linha relacionada. Quando o parâmetro de tipo
+
+@ 0 1 0 18119404806c7c571c3a5154fdba7fc3
++ fold e precisa de construir um.
+
+@ 0 1 0 17d866ea37e3c39d1978515d7067f9b4
++ `fields` faz um fold sobre os campos de um produto e dá a cada um o seu `label`, a sua posição e a
+
+@ 0 1 0 0401d93ac0867c611fb414ffd3a34fd6
++ `fields` e `variant` são duas de um pequeno conjunto de primitivas, que as secções abaixo
+
+@ 0 1 0 08a68989820158f606652d8e778337e9
++ row  `fields(value)`  `conjunction`  faz um fold sobre os campos de um produto, com os seus valores
+
+@ 0 1 0 0f704201320c055f161fa172e4793b61
++ row  `construct`  `conjunction`  constrói um produto dentro de um construtor de tipos, dados o seu `pure` e o seu `bind`
+
+@ 0 1 0 058aaac763ce7a9704ad62adfa935701
++ row  `choice[derivation]`  `disjunction`  diz, enquanto o código compila, se cada variante é um singleton
+
+@ 0 1 0 1fbf968ee5e402f305f6fec3641e7b63
++ qual se está a derivar, de modo que uma derivação pode omitir o nome do tipo para uma tupla,
+
+@ 0 1 0 1e793804bc89e4231f35e4cd2c0103b0
++ Com o objeto acima no âmbito, cada case class ou enumeração tem uma `Presentation`. Ela é
+
+@ 0 1 0 0325988a41258eb8165d53ad92defa2a
++ row  `index`  o lambda de qualquer primitiva que visita campos ou variantes  a sua posição
+
+@ 0 2 0 0002d58084b3246c103f9c2fda10da6c
++ row  `default`  os lambdas de `fields`, `contexts`, `build` e `construct`  o valor predefinido declarado do campo, ou `Unset`
++ row  `typeName[derivation]`  uma derivação  o nome do tipo para o qual se está a derivar
+
+@ 0 1 0 15ceb198a640a905078f5797fe06cbb4
++ produto, cada tipo de campo precisa de uma, mesmo onde ela é trivial, como para os rótulos de
+
+@ 0 1 0 172f6e2c612e4060116b4e2b792dc9f0
++ `build`, que constrói uma nova instância do produto. O seu lambda recebe a instância da classe de
+
+@ 0 1 0 08947a14da7509e81851ed218fcd838f
++ `t"Hamlet,30".read[Person]` não compila. As suas instâncias são alcançadas por meio de `derived`.
+
+@ 0 1 0 05d3748dc49cbf4012955e2de5fad4b1
++ para a instância dessa variante. `variant` consegue ler a resposta num valor que recebeu.
+
+@ 0 1 0 1ea028e778259a6f148b53470a0efb1d
++ Quando o valor produzido está envolvido num construtor de tipos, como acontece com um
+
+@ 0 1 0 1c71f0032962cdee03f8cb87b2e84b04
++ separados do lambda que os tipou, os seus tipos são apagados, e só casts os juntam de novo.
+
+@ 0 1 0 1d6b3e3d351fbd28080c8d8c0bd6e857
++ valores não precisam de ser da mesma variante, e, se não forem, não há nenhum valor tipado de
+
+@ 0 1 0 0fc599deb9b318861b231081b1f2f619
++ desiguais. A mesma variante é comparada pela instância que ambas partilham.
+
+@ 0 1 0 0ad397d216f9058504f7bc6399632e54
++ esse é o caso, de modo que uma derivação pode restringir-se a tais enumerações e rejeitar as
+
+@ 0 1 0 08c6f1f4bf8be35d1b4a643013588313
++ ### Valores predefinidos de campos
+
+@ 0 2 0 09a948a2c2dbbc071eda24e99cbc32ca
++ Uma case class pode dar valores predefinidos aos seus campos, e um decoder geralmente os quer. Um
++ campo ausente da entrada deve receber o valor predefinido que o autor escreveu, e não falhar. Dentro
+
+@ 0 1 0 0103e4f49f92e192032fec26b8079b54
++ disponível, e chamar `default` dá um `Optional[field]`: o valor predefinido declarado, ou `Unset`
+
+@ 0 1 0 0194c978990e1d190ea5b890c6e0a358
++   label Cada coluna precisa de estar presente
+
+@ 0 1 0 07e42169bdd2200c1daf5560f7ea44bb
++ `Subtractable`, `Multiplicable` e as suas irmãs seguem a mesma regra.
+
+@ 0 2 0 1c2d021a3ee47779077adb6945685071
++ ocasionalmente não. Quando uma instância derivada e uma escrita à mão são de facto ambíguas,
++ ajustar prioridades tende a resolver uma ambiguidade criando outra noutro lugar.
+
+@ 0 3 0 0f03bc2989fb80330a5f95fabe119530
++ trazido para o âmbito do lado direito; senão, recorra ao fallback. A ordem no código-fonte *é*
++ a prioridade, e é por isso que isso é mais fácil de raciocinar do que um reticulado de âmbitos
++ implícitos. O parâmetro de tipo está em maiúscula aqui por um motivo. Num padrão de
+
+@ 0 1 0 17447786fe2339be06b7633c3d5d6658
++ A mesma técnica dá derivação sem expô-la. Defina `conjunction` e `disjunction` num objeto
+
+@ 0 1 0 07abce7240510d93148bb27b04f048d6
++ Ocasionalmente, um campo de um tipo precisa de uma instância diferente da predefinida: um codec
+
+@ 0 1 0 0336d84b0754dbc20b52eefd49346f16
++ - [JSON](json.md), [CSV](csv.md), [XML](xml.md) e os outros formatos derivam os seus codecs dessa
+
+@ 0 1 0 131dcc5ceb5ee71f16962c14924fb897
++ - [Exibição](display.md) e [números](numbers.md) derivam as suas instâncias para case classes, e

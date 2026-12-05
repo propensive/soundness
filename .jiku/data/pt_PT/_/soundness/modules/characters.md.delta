@@ -1,0 +1,122 @@
+jiku 2 language
+
+@ 0 2 0 0d93cec804c4e37106bd8f9bd890af64
++ modo que nenhuma conversão jamais acontece sob uma predefinição presumida. O que fazer com bytes que não
++ podem ser descodificados é uma escolha separada, feita de forma igualmente explícita.
+
+@ 0 1 0 13ab0dc5e5b25af81c2dfc0a20e3c7d0
++ Às vezes um programa também precisa de factos sobre caracteres isolados:
+
+@ 0 1 0 037740b6c2c78658148f4c1182d84c1d
++ - quantas colunas um carácter ocupa num terminal, onde um carácter “East Asian wide” ocupa
+
+@ 0 2 0 1e916016cfc93a1f0874bcad283d87c7
++ - o nome Unicode e as propriedades de um carácter;
++ - as suas formas sobrescrita e subscrita;
+
+@ 0 1 0 036f498d8f58b12f1970e98515728586
++   carácter, tal como um leitor o percebe, termina e o seguinte começa.
+
+@ 0 3 0 170770686b29304c0b4b0ae303653d98
++ Codificações falham, e a maioria das APIs esconde a falha. Descodificar bytes com o charset
++ predefinido da plataforma substitui em silêncio qualquer coisa malformada. Uma entrada corrompida torna-se
++ pontos de interrogação em algum lugar mais adiante, e nada no código regista qual codificação
+
+@ 0 1 0 0dfb9dc82808d2df108f8f9d0fef60a0
++ Enquanto isso, “um carácter” é uma ideia escorregadia. Um emoji de bandeira são dois code
+
+@ 0 1 0 192102965d54ed260d1a7ebc40e5d789
++ row  a largura de um carácter  uma métrica, escolhida para a exibição
+
+@ 0 1 0 0e5a2ad4e14383251ecf227a09a71272
++ Nomear cada uma como um [given], em vez de usar uma predefinição em silêncio, é
+
+@ 0 1 0 10d71468e1d059800c6d0299378d788a
++ texto. Tudo vem do pacote `soundness`, e o segundo import permite que os exemplos imprimam os seus
+
+@ 0 1 0 0f857108cbd1b2371751a407360438eb
++ ### Codificação e descodificação
+
+@ 0 2 0 1742351456616818042685e74e83c3b1
++ Texto não pode tornar-se bytes até que uma codificação tenha sido escolhida. Não há predefinição a que
++ recorrer, então sem um `Codepage` no âmbito a conversão não compila:
+
+@ 0 1 0 00a59cf83555bad80945ef178e94f900
++ Uma codificação é trazida para o âmbito por import. A conversão então acontece onde o texto
+
+@ 0 1 0 1f6489bd6c6d3b6a1b21e60ffc90961a
++ verifica que a codificação consegue codificar, além de descodificar:
+
+@ 0 2 0 01e848af413161a6197481ba1c66d522
++ Quando um descodificador encontra bytes que não são válidos na sua codificação, ele consulta o
++ `TextSanitizer` no âmbito. Três sanitizadores decidem entre falhar, descartar e substituir:
+
+@ 0 1 0 0b4b7690d9ad47fc0859a599391e44ca
++ byte está em falta, e os dígitos `1` e `0`:
+
+@ 0 2 0 03c338f78813ec8e009b3b3472caab9b
++ Um quarto sanitizador fica com as duas coisas. `accrueSanitizer` continua a descodificar, como o
++ que descarta, mas regista cada falha. Toda a entrada danificada é recuperada, *e* cada sequência
+
+@ 0 3 0 1726855c71bdd7d509be1f24bcabb408
++ As falhas [acumulam-se](errors.md#accumulating-failures) num valor escolhido por quem chama,
++ aqui um erro que recolhe posições e falhas. `validate` faz a recolha: o seu primeiro bloco diz como
++ cada falha entra na acumulação, e o seu bloco `protect` faz a descodificação.
+
+@ 0 1 0 0d9fc340ad607a9002979f907fab9165
++ É isto que uma ferramenta quer quando importa um ficheiro de origem incerta: o texto, e uma lista
+
+@ 0 1 0 0e40439bfed86eb11c276d0e71e78332
++ column  Charset, para descodificar
+
+@ 0 1 0 174d669a2592a49e0c49e59f815d9c50
++ Todos os outros charsets usam o sanitizador no âmbito.
+
+@ 0 2 0 13a5d98a32cd748e1f5fab8fdaff4939
++ Codificação e descodificação também funcionam como estágios de um
++ [stream](streams.md#composing-a-pipeline). Um carácter multibyte que é dividido entre dois
+
+@ 0 1 0 1c45b6aa71631e1408ce1a96bc2e548b
++ entre chunks, que é onde uma implementação ingénua perde um carácter.
+
+@ 0 2 0 0bc53f142304f99c1d00863968e87681
++ Um carácter nem sempre tem uma coluna de largura numa exibição monoespaçada. A extensão
++ `metrics` mede um carácter, ou um texto, pela métrica no âmbito. Há três, no pacote
+
+@ 0 1 0 1c25ce85d463f9f814b595d9bebf1d7d
++ row  `uniformMetric`  nenhum  nenhum  cada carácter
+
+@ 0 1 0 1d5049d47116abc9108d36ebd48dc966
++ row  `wideCharacterWidthMetric`  caracteres largos e de largura total  caracteres de controlo, marcas combinantes e envolventes, caracteres de formatação  todos os outros caracteres
+
+@ 0 2 0 1709625d066680ac1b095e80b4a75ec8
++ não é simplesmente a predefinição. Medir um texto sob `uniformMetric` é ler o seu comprimento, em tempo
++ constante. Medi-lo sob `eastAsianScriptsMetric` significa inspecionar cada carácter e somar as
+
+@ 0 1 0 056b7a6dc2e09b7e1cdf1c8a653d30bb
++ Um carácter responde a perguntas sobre si mesmo. Ele informa o seu nome Unicode e dá as suas formas
+
+@ 0 1 0 0ebb7e618546c3560ba82cf2be699171
++ column  Devolve
+
+@ 0 2 0 1c04a2596f78ed50058091feace9a8ad
++ row  `control`  se é um carácter de controlo ISO
++ row  `printable`  se não é nem espaço em branco nem carácter de controlo
+
+@ 0 3 0 189a1c4b88e3990a0cf51cb8e894dfe7
++ row  `majuscule`, `minuscule`  a sua forma maiúscula ou minúscula
++ row  `description`, `designation`  o seu nome Unicode, um `Optional[Text]`
++ row  `superscript`, `subscript`  a sua forma sobrescrita ou subscrita, um `Optional[Char]`
+
+@ 0 1 0 0bcfda2c8209335014376ccbd064804e
++ O que um leitor percebe como um carácter pode ser vários code points: uma bandeira, uma
+
+@ 0 1 0 0ebda97db2edc129098d02d69b3499f9
++ posições onde um carácter desses termina e o seguinte começa, seguindo as regras de segmentação
+
+@ 0 1 0 17fb4176a69f08570363502d8795cdf5
++ Código que trunca ou inverte texto nessas fronteiras nunca divide um carácter ao meio.
+
+@ 0 2 0 1849d51ad03f3a131e201b52220f7778
++ - [Sistema de ficheiros](filesystem.md) descreve as codificações em que nomes e conteúdos de
++   ficheiros são lidos.

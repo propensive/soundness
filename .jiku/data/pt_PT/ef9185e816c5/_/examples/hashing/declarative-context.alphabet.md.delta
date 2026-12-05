@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 06f506ea5a4f92831dc4ec27487ed031
++ # Um digest escrito no alfabeto no âmbito
+
+@ 0 1 0 0589dfe284e4eb211e3b6dd28963bf00
++ Um digest são bytes, e não tem uma forma textual própria. `serialize` escreve-o numa

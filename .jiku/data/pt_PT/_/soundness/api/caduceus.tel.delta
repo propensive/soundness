@@ -1,0 +1,116 @@
+jiku 2 language
+
+@ 0 1 0 1e3d985b846eb80908724b29b70a8e1d
++ info   e-mail composto a partir de partes tipadas e enviado por um courier escolhido pelo que está no âmbito
+
+@ 0 1 0 1e8b6f52cc43765f08fc193253b5c70f
++     ambos, conteúdo inline e anexos — e envia-o por um `Courier`, o serviço de entrega, que é um
+
+@ 0 1 0 06f2e3c032b71f1c020b2a17c89102de
++     Qualquer coisa `Sendable` — `Text`, um documento com um tipo de média, como uma página HTML,
+
+@ 0 1 0 1f327578ddd05c9700bafe1079948018
++     precisa de um `Courier` e de um `Sender` no âmbito:
+
+@ 0 1 0 18e544c4c6dfb1730d415712fd01c69f
++     pacote funde-se com o do próprio guarda-chuva.
+
+@ 0 5 0 0c9333dabb8451cb192494750b1423b8
++ entry .send   envia qualquer valor `Sendable` como e-mail, com um assunto e destinatários, pelo `Courier` no âmbito
++     `value.send(subject, to, cc, bcc, replyTo)` transforma o valor num `Email` com o seu
++     `Sendable`, constrói um `Envelope` a partir do `Sender` no âmbito e dos argumentos, e
++     entrega ambos ao `Courier` no âmbito. Cada um de `to`, `cc`, `bcc` e `replyTo` recebe um
++     único `EmailAddress` ou uma `List` deles; todos exceto `to` têm como predefinição nenhum.
+
+@ 0 2 0 0aeae6006b873649119a4a707954a1aa
++       envelope do `Sender` no âmbito, de modo que ele é escolhido uma vez para um programa ou
++       para um âmbito, em vez de repetido a cada envio.
+
+@ 0 1 0 0c4965c6b919e35f1df0c2a5e0ed3351
++ entry .Envelope   de quem e para quem é um e-mail, e o seu assunto: o que um courier precisa além da mensagem
+
+@ 0 2 0 01e950a10ca774e50f5e787ccd9e5a3e
++       `replyTo`, e o assunto. `send` constrói-o a partir dos seus argumentos e do `Sender` no
++       âmbito; um `Courier` lê-o do `metadata` do documento.
+
+@ 0 2 0 10f5ef04485ed68700d51faa503c9a9d
++       anexos, cada um deles um `Asset`. Cada camada informa o seu próprio tipo de conteúdo MIME,
++       derivado do que contém. Um e-mail é `Documentary`, com um `Envelope` como os seus metadados,
+
+@ 0 1 0 1912198b12bcc129041751b3993b2b65
++       Um e-mail informa as suas partes de volta com `#text`, `#html`, `#inlines` e `#attachments`,
+
+@ 0 1 0 1bd7e254b1c7e1200eafb733450465ac
++       Usa o `Sendable` do valor: texto torna-se um corpo de texto simples, um documento HTML um
+
+@ 0 1 0 1ee1a3b38b3e3ddf0e13113fba2450ad
++         de média e um corpo. A sua presença torna o conteúdo `multipart/related`. O courier Resend
+
+@ 0 1 0 002bdcb31f44ded617870e5b1a732da1
++     entry #contentType   o tipo de média do conteúdo inline
+
+@ 0 3 0 1a000ef0595243d009e242fa8cc18c98
++   entry .Message   o conteúdo de um e-mail com os seus anexos
++     entry #content   o corpo e as suas partes inline
++     entry #attachments   os ficheiros anexados, em ordem
+
+@ 0 1 0 121c754ff6e719e80cf16a179ce92979
++   entry #attachments   os ficheiros anexados, na ordem em que foram anexados
+
+@ 0 1 0 0387462a4f6f25771763743cbe114184
++       média e um stream de bytes. O e-mail é imutável, de modo que `attach` devolve um novo.
+
+@ 0 3 0 130dc3608f637df50ae5a5e1ca255548
++       num `Email`. Há instâncias para `Text`, para o próprio `Email` e para qualquer documento
++       com um tipo de média que faz streaming como texto, como uma página HTML de honeycomb. Um
++       novo tipo torna-se enviável mapeando-o para um que já é:
+
+@ 0 1 0 0bdc5cf604e420e20eaeef4d9d2d10fe
++   entry .document   um documento com um tipo de média é enviado como o seu texto, só como HTML se for `text/html`
+
+@ 0 1 0 1e7c5a36625f2e5718ef483edc2bf25c
++       média é `text/html` torna-se um corpo `HtmlOnly`, e qualquer outro um corpo de texto. O
+
+@ 0 3 0 0bc88d73a4b1993c093a2a1309626df7
++       `Email#attach` recebe qualquer valor com um `Attachable`, que o transforma num `Asset`:
++       um nome, um tipo de média e os bytes. Um `Asset` pode ser anexado como ele mesmo, e
++       qualquer valor que tenha um nome (`Nominable`), um tipo de média (`Media`) e um stream de
+
+@ 0 1 0 1dec223e7c2db53a0a5620cca0d0adc2
++   entry .generic   anexa qualquer valor que tenha um nome, um tipo de média e um stream de bytes
+
+@ 0 1 0 04121d6adbadd44d1447fb8d9d0aef58
++       do valor como nome de ficheiro, o seu tipo de média, e os seus bytes como stream.
+
+@ 0 1 0 1ff7e11a0d7282300aa70df2b858f261
++       Um `Courier` envia um `Document[Email]` — o e-mail e o seu `Envelope` — e devolve um
+
+@ 0 1 0 130a298d3e1573e516ec63eb65fa9cb9
++         courier Resend lança-o para qualquer falha de ligação, um status de erro HTTP ou uma
+
+@ 0 1 0 10368d584095585d15ab092b57f98683
++   entry #send   entrega um e-mail com o seu envelope, devolvendo o `Result` do courier
+
+@ 0 2 0 00e8afd0e61375661009d4f2f1c62452
++       O [Resend](https://resend.com/) é um serviço de entrega de e-mail com uma API HTTP. O seu
++       courier, `couriers.resendCourier`, toma a sua chave de API de um given `Resend.ApiKey` e
+
+@ 0 1 0 17403f0502f9910a06c8c293aa4a596d
++         solicitação. Leia-a do ambiente ou de um cofre de segredos, em vez de escrevê-la no
+
+@ 0 1 0 082fbaa1af222f7a043a765995ddfab3
++         Descodificado da resposta JSON a um envio. O ID identifica o e-mail na API e no painel do
+
+@ 0 1 0 030abed3af1250351bbb1a7cfea278c1
++       e-mail é decidido pelo given `Courier` no âmbito, e `import soundness.*` não traz nenhum:
+
+@ 0 3 0 091fe6df6f79971816da42a2927b247c
++       Envia por POST cada e-mail, com os seus corpos de texto e HTML, os seus cabeçalhos adicionais e
++       os seus anexos (codificados em Base64), para `https://api.resend.com/emails`, autorizado pela
++       `Resend.ApiKey` no âmbito. Precisa de uma `Tactic[Courier.Error]`, de `Online` (de
+
+@ 0 1 0 168017bee1ffef30197e7cb93510a94b
++       API, e regista os seus pedidos HTTP no log como `Http.Event`s.
+
+@ 0 1 0 1d70e0be697e53530689e8a800742eec
++       Uma ligação que falhou, um status de erro ou uma resposta ilegível lança `Courier.Error`; o

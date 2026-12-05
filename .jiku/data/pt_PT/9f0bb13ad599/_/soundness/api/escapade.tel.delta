@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 185248aa6dd3feea0c8f81ab16fb7121
++     entry .BrightWhite   SGR 97
++   entry .background   as dezasseis cores de fundo, SGR 40–47 e 100–107, cada uma restaurada por SGR 49

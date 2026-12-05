@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 5 0 0d9fb50b0e765b46144f2f79a2990494
++ Un gestionnaire qui filtre sur la structure est vérifié par le compilateur — une raison renommée
++ casse le filtrage, et non le comportement en production — et peut être exactement aussi
++ discriminant que la situation l'exige, alors que la comparaison de chaînes sur les messages est
++ fragile à tous égards. Le message que lit une personne et la structure que filtre un programme
++ sont deux rendus d'une même valeur, si bien qu'ils ne peuvent jamais diverger.
+
+@ 0 4 0 1aa054d31564a2231b06a9c278ca7fef
++ Pour sa défense, ce cérémonial est proportionnel à l'importance de l'erreur et se paie une fois
++ par type d'erreur, tandis que le bénéfice se récolte dans chaque gestionnaire — et l'alternative
++ se dégrade de façon prévisible : on filtre sur les messages de type chaîne, puis on améliore les
++ messages, et le filtrage casse sans bruit.

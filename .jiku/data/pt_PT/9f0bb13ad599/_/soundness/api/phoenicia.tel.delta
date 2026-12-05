@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 2 0 144464f58830be5c0683414e587e5cd6
++     compor, como uma `Font.Coverage`. Uma `Font` pareia uma face com a provisão no âmbito para a sua
++     família tipográfica num meio, e é a única forma em que um renderizador aceita uma fonte;
+
+@ 0 1 0 048a5943cea7441c02ca1343ec5e7a68
++         nomeia) são o que `Font.Coverage.of` regista para uma fonte estática; os bits de seleção
+
+@ 0 2 0 17359d8e2a25232d03de005b0b70368b
++         origens são um `Source.Embedded` por ficheiro, e a sua cobertura é `Font.Coverage.combine`
++         sobre o `Font.Coverage.of` dos ficheiros.
+
+@ 0 1 0 12c8c93765b1eaaa06fa90c752013935
++         então qualquer face é admitida — ou `Entries(entries)`, uma lista de `Font.Coverage.Entry`s,
+
+@ 0 2 0 198300f1d1d5c60f1c1d543029b0b474
++         `.of(sfnt)` lê a cobertura de um ficheiro de fonte a partir das suas tabelas — os eixos
++         `fvar` de uma fonte variável, senão o peso e a largura únicos que a tabela `OS/2` regista,
+
+@ 0 4 0 174f74def9e398e51f32cb8d6ac6be68
++         une as de vários ficheiros. `Font.Coverage(weights = …, italic = …)` declara a cobertura de
++         uma origem cujo ficheiro não está à mão, uma URL ou uma fonte instalada; só o que é
++         declarado é admitido, de modo que uma fonte linkada declarada num peso rejeita uma
++         solicitação de outro em vez de deixar o navegador sintetizá-lo.
+
+@ 0 1 0 018ed998901a2c910c972661a8adb183
++           recursos de uma face declarada sem ficheiro, que então admite qualquer recurso.
+
+@ 0 2 0 14c4c9a375765ba21d752177bc7e4cc6
++     entry .apply   uma cobertura declarada, para uma origem cujo ficheiro não está à mão
++         `Font.Coverage(weights, upright, italic, stretches, axes)`, cada um com um valor predefinido —
+
+@ 0 1 0 1fb2d3e4a1bdaa3008893e7c7ca7889b
++     entry .of   a cobertura de um ficheiro de fonte, lida das suas tabelas
+
+@ 0 1 0 1b3e92c20e545abe07616bbb2ff894a8
++         `Sfnt#features`. Um ficheiro cujas tabelas não podem ser lidas tem cobertura `Unknown`,
+
+@ 0 1 0 061b1dd9a0e7b2a5136db3f64d6df9d1
++       recusa. Então expande-se para `Font.paired`.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 102b82c29a4c67a50e400f550ead1cac
++     Der Compiler behandelt die Annotation nur unter seiner Option `-Zdiagnostic-givens` so; ein
++     Programm, in dessen Geltungsbereich das Catch-all liegt, wie bei jedem Programm, das
++     `soundness.*` importiert, muss daher mit dieser Option kompiliert werden. Ohne sie ist das
++     Catch-all ein gewöhnlicher Kandidat. Im Rumpf einer `inline`-Methode, wo es nicht expandiert
++     wird, wird es dann an Stelle eines Givens aus einem Companion gewählt, und das Ergebnis der
++     Suche hat den Typ `Nothing`: Ein Operator wie `*` schlägt dort mit
++     `Nothing#Result is not defined in inferred type` fehl.

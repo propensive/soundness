@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 2 0 106dabc8c3bad6d317cc7d0448822ecd
++ com a própria linha, com a configuração solicitada, ou com operações feitas depois de a gravação
++ ter sido encerrada. A mensagem é `could not record from feed $feed because $reason`.
+
+@ 0 1 0 088031a8a6550fe617277439af115ba5
++ entrada está ligado, ou porque outro processo tem uso exclusivo dele.
+
+@ 0 1 0 1d573355d56aa0ad0e4ca4adaea596eb
++ **Resolução.** Garanta que um dispositivo de entrada esteja ligado e que o processo tenha
+
+@ 0 1 0 1f28b463955ebe08061c491db2e61c5f
++ **Resolução.** Escolha uma configuração que o dispositivo suporte; consulte as suas capacidades e
+
+@ 0 1 0 1aac7e21fec5f67e0a4124fe2bd1ea11
++ Tentou-se uma operação depois de a gravação ter sido encerrada.

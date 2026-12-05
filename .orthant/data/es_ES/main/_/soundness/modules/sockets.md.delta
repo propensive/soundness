@@ -1,9 +1,0 @@
-orthant 2 language
-
-@ 2 6 0 045aa4cff683107b1e2b669d52ce3a3a
-+ Un oyente presenta una *identidad*: una clave privada con la cadena de certificados que la
-+ certifica. `Tls.keyed(identity)` presenta una sola identidad sea cual sea el nombre que pida un
-+ cliente. `Tls.keyed(identities)` presenta una de varias, guardadas en un `Tls.Identities` y
-+ elegida para cada handshake por el nombre que pide su cliente. El almacén puede cambiarse
-+ mientras el oyente está en marcha. [El servidor HTTP](http-server.md#certificates-by-name)
-+ describe cómo se hace la elección.

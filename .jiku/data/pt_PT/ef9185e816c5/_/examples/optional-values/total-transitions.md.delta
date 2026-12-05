@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 0fadc009f60f758704bbaeb705831ab8
++ # Um valor predefinido só onde um tipo tem um
+
+@ 0 2 0 025846c170b087d2026c94f6994619a2
++ `presume` substitui um valor ausente pelo valor predefinido do seu tipo: texto vazio, zero, uma lista vazia.
++ Ele é definido para os tipos que declaram um valor predefinido, e um novo tipo ganha-o com uma linha.
+
+@ 0 1 0 10a03f73d93a44da0a79e454370bfd5c
++ [Valores predefinidos](../../soundness/modules/optional-values.md#defaults) diz quando um valor predefinido é

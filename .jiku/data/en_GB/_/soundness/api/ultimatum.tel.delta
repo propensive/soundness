@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1a906be3d471f9d00057803702a2a838
++         Degradation is implemented here once rather than in each design. A bar re-quantises to
+
+@ 0 1 0 12779fea0b713c2f1651d4cc14e0ac2d
++       whose abstraction does not leak (a top-level opaque type is lifted into a synthesised
+
+@ 0 1 0 0e81b48ab08d0ec31178532c3c70e0da
++       negotiation, sub-cell quantisation, the loss of the end caps below eight cells and

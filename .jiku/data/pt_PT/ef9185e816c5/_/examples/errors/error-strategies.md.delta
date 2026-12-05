@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 078c6a1f9263c81b09b7ef0173848e0c
++ [Escolher uma estratégia](../../soundness/modules/errors.md#choosing-a-strategy) compara todas as
++ maneiras de executar código falível.

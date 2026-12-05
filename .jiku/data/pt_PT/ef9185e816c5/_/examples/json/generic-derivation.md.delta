@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 152acc9160448ab300a967f28ddc95ed
++ Uma case class é lida de JSON tal como está. O seu descodificador é feito pelo compilador a partir
++ dos descodificadores dos seus campos, e muda quando eles mudam.
+
+@ 0 1 0 05f398712d82ea9b1567d80b3e6cf998
++ codificação, das enumerações e dos valores predefinidos.

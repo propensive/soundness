@@ -22,7 +22,7 @@ recover:
 ```
 
 A handler that matches on structure is checked by the compiler — a renamed reason breaks
-the match, not the production behaviour — and can be exactly as discriminating as the
+the match, not the production behavior — and can be exactly as discriminating as the
 situation needs, where string-matching on messages is fragile in every way. The message a
 person reads and the structure a program matches are two renderings of one value, so they
 can never disagree.
@@ -125,7 +125,7 @@ ability to use typed errors in hot paths without paying for traces nobody will r
 enumeration, a `Communicable` instance and a `Diagnostics` parameter is real ceremony
 against `throw new RuntimeException("bad port")`.
 
-The defence is that the ceremony is proportional to the error's importance and is paid
+The defense is that the ceremony is proportional to the error's importance and is paid
 once per error type, while the benefit is paid out at every handler — and that the
 alternative degrades predictably: string messages get matched on, then the messages get
 improved, and the matching breaks silently.

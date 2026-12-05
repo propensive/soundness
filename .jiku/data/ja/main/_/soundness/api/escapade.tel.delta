@@ -1,0 +1,499 @@
+jiku 2 language
+
+@ 0 6 0 1a2b3635ca8b8b0b0d7b465634796fb5
++     _Escapade_ は、スタイル付きの端末出力をエスケープコードの流れではなく**値**にする。
++     `Teletype` は、すべての文字について色、太さ、下線、ハイパーリンクといったスタイルを持つテキストである。
++     これは `e"…"` 補間子で作られ、出力の瞬間にだけ、受け取る端末が表示できる形に描画される。
++     対応する端末では 24 ビットカラーに、古い端末では 256 色のうち最も近い色に、出力が端末でなければ素のテキストになるので、ログファイルがエスケープシーケンスで埋まることはない。
+
+@ 0 9 0 0f7f67f2b32bd5fd01572b9944220657
++     `e"…"` の中で、置換された `Bold`、`Italic`、`Underline`、`Strike`、`Reverse`、`Conceal`、`Faint`、`DoubleUnderline`、`BlinkSlow`、`BlinkFast`、`Overline` のマーカー、`Fg` または `Bg` の色、任意の `Chromatic` の色、`Escape` の対、`Hyperlink` の後に、括弧で囲まれたスパン（`(…)`、`[…]`、`{…}`、`<…>`、`«…»`）が続くと、そのスパンにスタイルが付く。
++     スパンは入れ子にできる。
++     各置換は、その時点で有効な `TextStyle` の*変換*（`Stylize` のインスタンス）であり、スタックに積まれて閉じ括弧で取り除かれる。
++     そのため内側の色は、それが終わる場所で再び外側の色に譲る。
++     これは生の ANSI では表せない。
++     その他の値は、その `Teletypeable` または `Showable` のインスタンスを通じてテキストとして置換され、すでに `Teletype` であれば自身のスタイルを保つ。
++     閉じていない括弧はコンパイルエラーである。
+
+@ 0 4 0 13df59b2129502e908dabae606c044fb
++       `#render` が `Termcap` とともに呼ばれるまで、何も描画されない。
++       ANSI に対応しない端末は素のテキストを、256 色の端末はキューブの最も近い色を、トゥルーカラーの端末は 24 ビットカラーを得る。
++       `Printable` の given は、スコープにある `Stdio` が報告する `Termcap` を通じて、`Out.println` のためにこれを行う。
+
+@ 0 55 0 10cb3483fb1d579010c7efc8370328e7
++     entry #length   これまでに追加された文字の数
++   entry #plain   スタイルのないテキスト：端末が表示する文字そのもの
++   entry #styles   スタイル語：一文字に一つと末尾の一つ、または連なりに一つ
++       密な形では、`styles` は `plain.length + 1` 個の要素を持ち、最後のものは末尾のスタイル（最後の文字の後に有効なスタイル）である。
++       疎な形では、`#boundaries` の連なりごとに一つの要素と末尾のスタイルを持つ。
++       インデックスではなく `#styleAt` を通じて読むこと。
++   entry #hyperlinks   OSC 8 のハイパーリンク：それぞれが開く文字の位置をキーとする
++       `e"hi ${Hyperlink(t"https://x.test")}[click]".hyperlinks(3)` は `t"https://x.test"` である。
++       その位置のスタイル語にある `HyperlinkChange` フラグがリンクの開く場所を示し、閉じる側のものが終わる場所を示す。
++   entry #insertions   各位置の文字の前に出力される生のエスケープシーケンス
++       `Escape(on, off)` の置換が残すものである。
++       スパンの始まりに `on` のシーケンスが、終わりに `off` のシーケンスがあり、それぞれ位置をキーとし、ANSI に対応する端末では `#render` によってそのまま出力される。
++   entry #boundaries   各スタイルの連なりの開始位置。密な形では空
++       存在するときは `boundaries(0)` は常に `0` である。
++       連なり `i` は `boundaries(i)` から次の境界またはテキストの終わりまでを覆う。
++       `#isDense` は、これが空かどうかである。
++   entry #isDense   スタイルが連なりではなく一文字に一つずつ格納されているかどうか
++   entry #styleAt   ある位置の文字のスタイル語。長さの位置では末尾のスタイル
++       `0 ≤ p ≤ plain.length` に対する `styleAt(p)`：`p` の文字の詰め込まれた `StyleWord`（`Long` として）であり、疎な形では連なりの二分探索で見つけられ、`p` がテキストの長さのときは末尾のスタイルである。
++       `(teletype.styleAt(0) & StyleWord.Bold) != 0` は最初の文字が太字かどうかを調べる。
++   entry #trailingStyle   最後の文字の後に有効なスタイル
++       `#append` が続けるスタイルであり、結合が境界をまたいで持ち越すものである。
++       `e"$Bold(abc)def"` に対しては、太字のスパンが閉じているので、既定値の `0L` である。
++   entry #asSparseArrays   連なりとしてのスタイル：疎な形の `(styles, boundaries)` の対
++       すでに疎なテレタイプでは定数時間であり、密なものでは文字の走査になる。
++       `#append` は、異なる形の二つのテレタイプを合わせるのにこれを使う。
++   entry #explicit   すべてのエスケープ文字を `\e` と書いたトゥルーカラーの描画。検査のためのもの
++       `e"$Bold(x)".explicit` は、見えるテキストとしての `t"\e[1mx\e[22m"` である。
++       トゥルーカラーの xterm のための描画で、制御文字が二文字 `\` と `e` で置き換えられており、テストやデバッグ出力のためのものである。
++   entry #append   このテレタイプに、別のテレタイプかスタイルのないテキストを続けたもの
++       `append(that: Teletype)` は両方を連結し、二つ目のハイパーリンクと挿入を一つ目の長さだけずらし、等しいスタイルの隣り合う連なりを合わせる。
++       `append(text: Text)` は、テキストを `#trailingStyle` で加える。
++       空のオペランドを追加すると、レシーバがそのまま返る。
++       `+` は `.add` を通じて同じことをする。
++   entry #dropChars   最初の `n` 文字を除いたテレタイプ。`Rtl` では最後の `n` 文字を除く
++       `e"abcdef".dropChars(2)` は `e"cdef"` であり、`dropChars(2, Rtl)` は `e"abcd"` である。
++       いずれも、残った文字のスタイル、ハイパーリンク、挿入は新しい位置へ移される。
++       長さより多く取り除くと `Teletype.empty` になり、正でない数を取り除くとレシーバになる。
++   entry #takeChars   テレタイプの最初の `n` 文字。`Rtl` では最後の `n` 文字
++       `e"abcdef".takeChars(3)` は `e"abc"` であり、`takeChars(3, Rtl)` は `e"def"` である。
++       結果の末尾のスタイルは既定のものである。
++       長さ以上を取るとレシーバになる。
++   entry #render   `Termcap` が記述する端末のための、ANSI エスケープシーケンス付きのテキスト
++       `termcap.ansi` が偽なら、結果は `#plain` である。
++       そうでなければ、スタイル語は連なりごとにたどられ、連続するスタイルの間の*差分*だけが、それぞれ一つの SGR シーケンス（`\e[1;38;2;255;0;0m`）として出力される。
++       色は、`termcap.color` が `ColorDepth.TrueColor` のときは 24 ビットの `38;2;r;g;b` として、そうでなければ 256 色のキューブの最も近い色（`38;5;n`）として出力される。
++       ハイパーリンクは OSC 8 のシーケンスになり、挿入はその位置でそのまま出力される。
++       末尾のスタイルは最後に出力されるので、スパンの中で終わるテレタイプでもリセットされる。
+
+@ 0 7 0 1951af8ea0473bce169144aa1eade9bc
++     - **マークアップ**の値：`Stylize` のインスタンスを持つもの（`Bold`、`Italic`、`Fg(…)`、`Bg(…)`、`WebColors.Red` のような `Chromatic` の色、`Escape`）または `Hyperlink`。直後に `(`、`[`、`{`、`<`、`«` が続くと、対応する閉じ括弧までのスパンにスタイルを付け、そうでなければ囲むスパンの残りに適用される。
++     - **テキスト**の値：自身のスタイルを保つ `Teletype`、または任意の `Teletypeable` か `Showable` の値で、テキストとして表示される。テキストの値の後の括弧はふつうのテキストである。`e"${42}(text)"` は `42(text)` である。
+
+@ 0 1 0 18befd1dd557c4211bc33d2fdddd26ff
++ entry .Italic   スパンを斜体にするマーカー：`e"$Italic(text)"`（SGR 3）
+
+@ 0 3 0 06b83a4c5f50980312a73ab240531ba5
++ entry .Conceal   スパンの文字を隠すマーカー：`e"$Conceal(text)"`（SGR 8）
++     文字は引き続き `Teletype#plain` にあり、引き続きそのセルを占める。
++     SGR 8 に従う端末は、それを見えないように描く。
+
+@ 0 1 0 09106161f78f3cc609597591487024eb
++ entry .Fg   前景色：`e"${Fg(color)}(text)"` と `Colorable` のためのもの
+
+@ 0 6 0 09936771fb1021ee0e6cee7fa89dbf2f
++       `Fg(color)` は `Chroma`（24 ビットの色）を前景色として包む。
++       `Fg.apply` は任意の `Chromatic` の値（iridescence の `Color in Srgb`、`WebColors` の項目、`rgb"…"` のリテラル、`Chroma`）を取るので、`Fg(WebColors.Red)` と `Fg(Chroma(255, 0, 0))` は同じである。
++       その `Stylize` のインスタンス（`Ansi.fg`）は、スパンに対してその時点で有効なスタイルの前景色を設定する。
++       `e"…"` に置換された裸の `Chromatic` の値は `Ansi.chromatic` を通じて同じことをするので、`e"${WebColors.Red}(text)"` には `Fg` はまったく要らない。
+
+@ 0 7 0 0b4237cc93b5ea261bd0d59f2c97cfb8
++   entry .apply   任意の `Chromatic` の色に対する `Fg(color)`
++   entry #color   `Chroma` としての色
++   entry #bg   同じ色を背景色としたもの
++   entry #ansi   ある色深度で、この前景色を設定する SGR シーケンス
++       `ColorDepth.TrueColor` には `\e[38;2;r;g;bm`、その他の深度には 256 色のキューブの最も近い項目（24 段階の階調の灰色、純粋な黒 `16`、白 `231`）による `\e[38;5;nm` である。
++       `Teletype#render` は同じコードを出力する。
+
+@ 0 1 0 079adf49037678e719469b6e3fd3ef17
++ entry .Bg   背景色：`e"${Bg(color)}(text)"` のためのもの
+
+@ 0 4 0 17f1f7a428a3853d17dfd4eebf40f0ba
++       `Bg(color)` は `Chroma` を背景色として包む。
++       `Bg.apply` は任意の `Chromatic` の値を取る。
++       その `Stylize` のインスタンス（`Ansi.bg`）は、スパンに対してその時点で有効なスタイルの背景色を設定する。
++       `#highContrast` は、その上で最も読みやすい前景色（黒か白）を選ぶ。
++       `Ribbon` はこうしてラベルに色を付ける。
+
+@ 0 10 0 031fe984f76e5bb2193c237b6d5c61c5
++   entry .apply   任意の `Chromatic` の色に対する `Bg(color)`
++   entry #color   `Chroma` としての色
++   entry #fg   同じ色を前景色としたもの
++   entry #highContrast   黒か白のうち、この背景色とのコントラストが大きい方の前景色
++       背景色の輝度（`0.21·red + 0.72·green + 0.07·blue`）が 128 以下なら白（`Chroma(0xffffff)`）、そうでなければ黒である。
++       `Bg(Chroma(0, 0, 0)).highContrast` は白であり、`Bg(Chroma(255, 255, 255)).highContrast` は黒である。
++   entry #ansi   ある色深度で、この背景色を設定する SGR シーケンス
++       トゥルーカラーでは `\e[48;2;r;g;bm`、そうでなければ 256 色のキューブの最も近い項目による `\e[48;5;nm` である。
+
+@ 0 1 0 155d7931f138682e1f44d0b077c79900
++ entry .TextStyle   一文字のスタイル：その色と十一個の属性フラグを持つレコード
+
+@ 0 5 0 131edd32261efd7c1773c26e8cd4b55d
++       `Stylize` の変換が編集するレコードである。
++       すべてのフィールドが既定値（`Unset` の色と `false` のフラグ）を持つので、変換は `copy` で書く。
++       `Stylize(_.copy(bold = true, fg = Chroma(0xff0000)))`。
++       `e"…"` 補間子はパースしながらこれのスタックを保持し、開いたスパンごとに一つ積み、それぞれを覆う文字のために `StyleWord`（`#styleWord`）に詰め込む。
+
+@ 0 22 0 0738a40f16152a1f087aee222abc6e82
++   entry .esc   エスケープ文字 `'\u001b'`
++   entry #fg   前景色。端末の既定のときは `Unset`
++   entry #bg   背景色。端末の既定のときは `Unset`
++   entry #italic   テキストが斜体かどうか
++   entry #bold   テキストが太字かどうか
++   entry #reverse   前景色と背景色が入れ替わっているかどうか
++   entry #underline   テキストに下線があるかどうか
++   entry #conceal   テキストが隠されているかどうか
++   entry #strike   テキストに取り消し線があるかどうか
++   entry #faint   テキストが薄くなっているかどうか
++   entry #doubleUnderline   テキストに二重下線があるかどうか
++   entry #blinkSlow   テキストがゆっくり点滅するかどうか
++   entry #blinkFast   テキストが速く点滅するかどうか
++   entry #overline   テキストに上線があるかどうか
++   entry #styleWord   `Teletype#styles` が保持する形の、`Long` に詰め込まれたスタイル
++       前景色の 24 ビットが `FgSet` フラグとともに下位のバイトに、背景色の 24 ビットが `BgSet` とともにその上に置かれ、属性ごとに一ビットがある。
++       これは `StyleWord` が記述するレイアウトである。
++       `TextStyle().styleWord` は既定値の `0L` である。
++   entry #addChanges   このスタイルを別のスタイルに変える SGR シーケンスをバッファに追加する
++       `addChanges(buffer, next, colorDepth)` は、`StyleWord.emitDiff` と同じく、このスタイルと `next` の差分だけを出力する。
++       `Teletype#render` も連なりごとに同じように働く。
+
+@ 0 5 0 0f6ea27d4a9b81b61a223ba268d0fc4f
++       given は値からマークアップへの関数（`_ => Stylize(…)`）として書かれるので、値のフィールドがスタイルに影響できる。
++       `Ansi.fg` が `Fg` から色を読み出すのがその例である。
++       十一個のマーカー、`Fg`、`Bg`、すべての `Chromatic` の色、`Escape` に対するインスタンスは `Ansi` のコンパニオンにある。
++       `Hyperlink` は同じラベルの置換であり、スタイルではなく OSC 8 のリンクを開く。
+
+@ 0 6 0 1e15edce1973d8500b3132829dc3315e
++       `Ansi` は、`e"…"` 補間子を構成するすべてを保持する。
++       そのコンパニオンは、マーカーと色に対する `Stylize` の given（そのためインポートなしに解決される）、置換がなる `Input`、パーサーが蓄積する `State`、それを駆動する `Runtime`、そして不正な補間が発生させる例外 `Ansi.Error` を持つ。
++       `e"…"` を通じてテキストにスタイルを付けるプログラムは、そのどれにも触れる必要はない。
++       補間子なしにテレタイプを生成するコードは、`Runtime` を直接駆動してよい。
+
+@ 0 36 0 0aa5c516790a39b00c5d43e8915d3668
++   entry .Transform   `TextStyle -> TextStyle` の関数：`Stylize` のインスタンスが生むもの
++   entry .strip   すべての ANSI エスケープシーケンスを取り除いたテキスト
++       `\e[` の後にパラメーターと `@`–`~` の範囲の終端バイトが続くものに一致し、一致したものをそれぞれ削除して、印字されたであろう文字を残す。
++       ふつうは `unstyled` の拡張の方が望ましい。
++       それは完全な CSI シーケンス（`csi.pattern`）だけに一致する。
++   entry .escape   `Escape` に対する `Stylize` のインスタンス：生の対がスパンの周りに挿入される
++   entry .chromatic   任意の `Chromatic` の色に対する `Stylize` のインスタンス：スパンの前景色
++       `e"${WebColors.Red}(text)"` は `Fg` で包まずにテキストを赤くする。
++       `rgb"…"` のリテラルや `Chroma` も同じように働く。
++   entry .bg   `Bg` に対する `Stylize` のインスタンス：スパンの背景色
++   entry .fg   `Fg` に対する `Stylize` のインスタンス：スパンの前景色
++   entry .bold   `Bold` に対する `Stylize` のインスタンス
++   entry .italic   `Italic` に対する `Stylize` のインスタンス
++   entry .underline   `Underline` に対する `Stylize` のインスタンス
++   entry .strike   `Strike` に対する `Stylize` のインスタンス
++   entry .conceal   `Conceal` に対する `Stylize` のインスタンス
++   entry .reverse   `Reverse` に対する `Stylize` のインスタンス
++   entry .faint   `Faint` に対する `Stylize` のインスタンス
++   entry .doubleUnderline   `DoubleUnderline` に対する `Stylize` のインスタンス
++   entry .blinkSlow   `BlinkSlow` に対する `Stylize` のインスタンス
++   entry .blinkFast   `BlinkFast` に対する `Stylize` のインスタンス
++   entry .overline   `Overline` に対する `Stylize` のインスタンス
++   entry .hyperlink   `Hyperlink` に対する置換：スパンは OSC 8 のリンクになる
++       `Stylize` と同じく `esc` というラベルを持つので、その後の括弧はスパンを開くが、そのスパンはスタイルのフレームではなくリンクのフレームである。
++   entry .Input   `e"…"` への置換がなるもの：テキスト、マークアップ、生のエスケープの対、ハイパーリンク
++       四つのケースを持つ列挙型である。
++       `TextInput(text: Teletype)` はテキストとして表示される値で、そのスタイルをその時点で有効なスタイルの下で組み合わせて追加される。
++       `Markup(transform: Transform)` は `Stylize` の値で、次の文字がスパンを開くかどうかを決めるまで保留される。
++       `Escape(on: Text, off: Text)`（パッケージのエイリアス `Escape` が名指しする型）は生の対である。
++       `Hyperlink(url: Text)` はリンクを開く。
++       `Runtime.insert` はこれを一つ `State` に渡す。
++   entry .Pending   後に括弧が続くかどうかを待っている、マークアップ、リンク、エスケープの置換
++       パーサーの一トークンの先読みであり、列挙型 `Style(transform)`、`Link(url)`、`Escape(on, off)` である。
++       次の文字がそれを決める。
++       開き括弧はフレームを積み、バックスラッシュはそれを取り消し、その他のものは囲むスパンの残りにそれを適用する。
++   entry .Frame   パーサーのスタック上の開いたスパンと、それを閉じる括弧
+
+@ 0 26 0 11353d9194bd6428024dd3f10bde88bc
++         `State` は補間ごとに `Runtime.initial` で一つ作られ、`Runtime.parse` と `Runtime.insert` で供給され、`Runtime.complete` で `Teletype` に変えられる。
++         これは可変で一度しか使えない。
++         手でテレタイプを作るプログラムは `Teletype.Builder` を選ぶべきである。
++         それは括弧のパースを伴わない同じ蓄積器である。
++     entry #plain   これまでの文字
++     entry #styles   これまでの各文字のスタイル語
++     entry #hyperlinks   これまでに開かれたハイパーリンク。位置をキーとする
++     entry #insertions   これまでの生のエスケープシーケンス。位置をキーとする
++     entry #last   括弧を待っている置換。あれば
++     entry #stack   開いたスパン。最も内側のものが先
++     entry #styleStack   開いた各スタイルのスパンの外側で有効なスタイル。最も内側のものが先
++     entry #currentStyle   次の文字が取るスタイル
++     entry #linkArmed   次の文字がハイパーリンクを開くか閉じるかどうか
++     entry #appendChar   現在のスタイルで一文字を加える
++     entry #appendChars   テキストを加える。すべての文字は現在のスタイルになる
++     entry #appendTeletype   テレタイプを加える。各文字自身のスタイルを現在のスタイルの下で組み合わせる
++         `StyleWord.combine` が定めるとおり、内側のスタイルは色を設定する場所で優先され、両方の属性フラグが保たれる。
++         テレタイプのハイパーリンクと挿入は新しい位置へずらされる。
++     entry #addInsertion   ある位置の文字の前に出力する生のエスケープシーケンスを記録する
++     entry #pushStyleFrame   スタイル付きのスパンを開く：現在のスタイルを保存し、変換を適用する
++     entry #pushLinkFrame   現在の位置でハイパーリンクのスパンを開く
++     entry #pushEscapeFrame   生のエスケープのスパンを開き、その `on` のシーケンスを挿入する
++     entry #popFrame   最も内側のスパンを閉じ、スタイルを戻すか `off` のシーケンスを挿入する
++     entry #applyOnce   閉じるスパンなしに、現在のスタイルに変換を適用する
++   entry .Runtime   パーサー：リテラルの部分と置換を `State` に供給し、それを完成させる
+
+@ 0 18 0 040069e32ba950dc0f163fe7c95a369c
++     entry .initial   新しい空の `State`
++     entry .parse   補間のリテラルの部分を状態に供給する
++         保留中の置換を、その部分の最初の文字に照らして決める（開き括弧はフレームを積み、バックスラッシュは取り消し、その他のものは一度だけ適用する）。
++         次に、最も内側のフレームの閉じ括弧を探し、そこまでのテキストを追加してフレームを取り除くことを繰り返す。
++         テキストのエスケープ（`\n`、`\t`、`\u…`）はデコードされる。
++         不正なエスケープは `Ansi.Error` を発生させる。
++     entry .insert   置換を状態に供給する
++         `TextInput` はすぐに追加される。
++         `Markup`、`Escape`、`Hyperlink` は、次の `parse` が決める保留中の置換になる。
++     entry .skip   空のテキストの入力を供給する。何も決めず、何も追加しない
++         直前の `\\` によってマークアップが取り消された置換に対して、マクロが出力するものである。
++     entry .complete   完成した `Teletype`。スパンがまだ開いていれば `Ansi.Error`
++         フレームのスタックが空でないときは `Ansi.Error`：_the closing brace does not match an opening brace_ を発生させる。
++         そうでなければ末尾のスタイルを追加し、役に立つところでスタイルを連なりに圧縮して、テレタイプを返す。
++   entry .Error   不正な補間に対する例外：閉じられていないスパンか不正なテキストのエスケープ
+
+@ 0 5 0 129cbaf9dceac3b00bcac50656597358
++         メッセージが `#detail` である `Exception` である。
++         `e"…"` マクロはコンパイル時にパーサーを走らせ、同じ詳細をコンパイルエラーとして報告するので、実行時には `Runtime` を直接駆動したときにだけ起こる。
++     entry #detail   何が誤っていたか。`Message` として
++   entry .Escapes   各スタイル属性をエスケープシーケンスとしてどう綴るか：トレイトと、`Standard` の SGR の綴り
+
+@ 0 14 0 136d4b73e508d2c4066130d2a35311bb
++         属性ごとに一つのメソッドを持つ `Findable` のトレイトで、それぞれがその属性を有効または無効にするシーケンスを返し、24 ビットの前景色と背景色にもそれぞれ一つある。
++         `Escapes.Standard` はふつうの SGR の綴りである（太字には `\e[1m` と `\e[22m`、前景色には `\e[38;2;r;g;bm`）。
++         `Teletype2#render` はこれをコンテキスト値として取る。
++         `Teletype#render` は `Termcap` からシーケンスを自ら綴る。
++     entry .Standard   標準の SGR シーケンス：`\e[1m`/`\e[22m`、`\e[3m`/`\e[23m` など
++     entry #bold   太字を有効または無効にするシーケンス
++     entry #italic   斜体を有効または無効にするシーケンス
++     entry #underline   下線を有効または無効にするシーケンス
++     entry #reverse   反転表示を有効または無効にするシーケンス
++     entry #conceal   隠しを有効または無効にするシーケンス
++     entry #strike   取り消し線を有効または無効にするシーケンス
++     entry #foreground   24 ビットの前景色を設定するシーケンス
++     entry #background   24 ビットの背景色を設定するシーケンス
+
+@ 0 6 0 0282744434a793db0023937ac2d88a6e
++       `value.show` が値を素のテキストとして描画するように、`value.teletype` は値をスタイル付きのテキストとして描画する。
++       コンパニオンのインスタンスは、`Teletype` そのもの、`Text`、`Message`（入れ子の引用は黄色の斜体）、`Option`、`Double`（スコープにある `Decimalizer` を通じて黄色で）、`Error`（そのメッセージ）、`Throwable`（その単純なクラス名を赤で）を扱い、すべての `Showable` の値はその素の描画に戻る。
++       `Colorable` のインスタンスを持つ型は、その色で描画される。
+
+@ 0 20 0 141dfea5d9624adf03ff19a5654a6d0a
++   entry .teletype   `Teletype` はそれ自身の描画である
++   entry .text   `Text` はスタイルなしで描画される
++   entry .message   `Message` は引用された部分を黄色の斜体で、入れ子の引用はさらに太字で描画される
++       メッセージは段階ごとに畳み込まれる。
++       段階 0 では素のテキスト、段階 1 の引用（`m"the file $path"` の `$path`）は斜体の `Chroma(0xefe68b)`、それより深い入れ子は太字の斜体の `Chroma(0xffd600)` である。
++   entry .option   `Option` はその値を、またはテキスト `empty` を描画する
++   entry .colorable   `Showable` と `Colorable` の両方のインスタンスを持つ値は、その色で描画される
++       二つの同格の given ではなく、優先順位付けされた一つの given である。
++       二つにすると、上流の両方のインスタンスを持つ型が両方に一致し、曖昧になった。
++       これは `Colorable` を優先し、`Teletypeable2#showable`（優先度の低い持ち主）が素の代替である。
++   entry .error   `Error` はその `Message` として描画される
++   entry .double   `Double` は、スコープにある `Decimalizer` で整形されて黄色で描画される
++   entry .throwable   `Throwable` はその単純なクラス名として赤で描画される
++       クラスのバイナリー名の最後の `.` の後の文字の連なりを、`Chroma(0xdc133b)` で描画する。
++       digression の `teletypeables` に、スタックトレースの完全な描画がある。
++   entry #teletype   値の描画
++   entry #contramap   この型への関数による、別の型に対するインスタンス
++       `summon[Text is Teletypeable].contramap[Int](_.show)` は、テキストのインスタンスを通じて `Int` を描画する。
+
+@ 0 4 0 1d615bf9ace188300a3614bd206443d0
++ entry .teletype   `value.teletype`：`Teletypeable` のインスタンスを通じて `Teletype` として描画された値
++     `Teletypeable` のインスタンスを持つ任意の値に対する拡張である。
++     `42.teletype` は `Showable` の代替を通じて、`m"…".teletype` はメッセージのスタイルで、`Colorable` のインスタンスを持つ値はその色で描画される。
+
+@ 0 1 0 19aa3de75f04213d00d4d89a0b63882d
++ entry .Colorable   値に前景色を割り当て、その色で描画させる型クラス
+
+@ 0 3 0 0d4ba6ab0f170186033939c5507dea31
++       `Colorable` のインスタンスを持つ型は、自身の `Teletypeable` なしに、`Teletypeable.colorable` を通じて、その `show` のテキストを `#color` が与える色で描画される。
++       色は型ごとに固定でも、値ごとに選んでもよい。
+
+@ 0 5 0 173b08fded61cd230313b78ea5cb7cde
++   entry .apply   固定の `Chromatic` の色、または値ごとに色を選ぶ関数から作るインスタンス
++       `Colorable[T](color)` はすべての `T` に同じ色を付ける。
++       `Colorable[T](chooseColor)` は、任意の `Chromatic` の色の型に対する `T -> color` を取る。
++       関数のパラメーターの型は結果から推論されないので、二つ目の形では型パラメーターを明示的に与える。
++   entry #color   値の色。`Fg` として
+
+@ 0 6 0 1c8ed1a40d061abc1e2bc99ec8527ed1
++       端末の画面は内容をセルごとに配置し、セルが保持するのは `Char` ではなく*書記素*である。
++       幅の広い CJK のグリフや ZWJ の絵文字は一つのセルであり、結合文字はセルを増やさない。
++       `cells(content)(lambda)` は書記素ごとに一度、それにスタイルを付けるスタイルワードとともに `lambda` を呼ぶ。
++       スタイルワードは、`Text`、`Ascii`、`Writing` ではデフォルトのスタイルであり、`Teletype` では書記素の最初の文字のスタイルなので、分解しても色が失われない。
++       インスタンスはコンパニオンにあるので、これらの型はどれもインポートなしでインプリントできる。
+
+@ 0 1 0 1403b3c4daad25f1022a52d64938d0a7
++ entry .Ribbon   矢印形のつなぎ目を持つ色付きラベルの列。ステータスラインやパンくずリストとして使う
+
+@ 0 5 0 05987fbba16741190cffcf6bd09f1ba0
++       `Ribbon(colors*)` は背景色を取り、`#fill(parts*)` は各部分を対応する背景の上に（`Bg#highContrast` の黒か白で）置き、その後にその背景の色で powerline の矢印のグリフ（U+E0B0）を続ける。
++       そのため、powerline のプロンプトのように、各セグメントが次のセグメントを指しているように見える。
++       このグリフには powerline の記号を持つフォントが必要である。
++       色がなければ、部分は空白でつながれる。
+
+@ 0 5 0 05a188c4cf10bc4e102566dda6699c4a
++   entry .apply   任意の `Chromatic` の色から作る `Ribbon(colors*)`。各色は `Bg` として包まれる
++   entry #colors   背景。セグメントごとに一つ
++   entry #fill   部分を背景の上に順に置き、矢印のグリフでつないだもの
++       色の数を超える部分は捨てられ（組は zip される）、最後のセグメントの矢印は端末のデフォルトの背景を指す。
+
+@ 0 1 0 1d5f2ba005115c260d91824c84c7f1a6
++ entry .escapes   16 色端末の生の SGR シーケンス。`Escape` の組として与えられる
+
+@ 0 5 0 194cd0d539e112100a31ebf5a55df905
++       古典的な端末の色と属性であり、それぞれが `e"…"` の中のスパンのための `Escape(on, off)` の組である。
++       プログラムが自分で選ぶ `Chroma` ではなく、端末*自身*のパレット（`escapes.foreground.Red` はユーザーのテーマが赤とするもの）を使いたいときのためのものである。
++       普通の選択は 24 ビットの色を持つ `Fg` か `Bg` であり、これらは周囲のシェルのパレットに合わせるためのものである。
+
+@ 0 1 0 0b12faac9b11a48e077024ad693825e5
++   entry .foreground   16 色の前景色。SGR 30–37 と 90–97 で、それぞれ SGR 39 でリセットされる
+
+@ 0 2 0 09e2c5e46fad5ca6004d592da48ccec9
++     entry .BrightWhite   SGR 97
++   entry .background   16 色の背景色。SGR 40–47 と 100–107 で、それぞれ SGR 49 でリセットされる
+
+@ 0 25 0 1ebb1cbbd26ac9710713c3f001db8a75
++         それぞれは、属性をオンにする SGR コードと、オフにするコードの組である。
++         `Bold` は `[1m`/`[22m`、`Light`（細字）は `[2m`/`[22m`、`Italic` は `[3m`/`[23m`、`Underline` は `[4m`/`[24m`、`SlowBlink` は `[5m`/`[25m`、`FastBlink` は `[6m`/`[25m`、`Reverse` は `[7m`/`[27m`、`Conceal` は `[8m`/`[28m`、`Strike` は `[9m`/`[29m` である。
++         マーカーの `Bold`、`Italic` などは同じことをスタイルのスタックを通して行い、普通はこちらを選ぶ。
++     entry .Bold   SGR 1。22 でリセットされる
++     entry .Light   SGR 2（細字）。22 でリセットされる
++     entry .Italic   SGR 3。23 でリセットされる
++     entry .Underline   SGR 4。24 でリセットされる
++     entry .SlowBlink   SGR 5。25 でリセットされる
++     entry .FastBlink   SGR 6。25 でリセットされる
++     entry .Reverse   SGR 7。27 でリセットされる
++     entry .Conceal   SGR 8。28 でリセットされる
++     entry .Strike   SGR 9。29 でリセットされる
++   entry .Reset   SGR 0。すべての属性と色をデフォルトに戻す
++   entry .EraseLine   `[0K`。カーソルから行末までを消去する
++       `off` のシーケンスは `[0m` なので、スパンとして使うと、閉じる位置でスタイルもリセットする。
++   entry .title   端末のウィンドウのタイトルを設定する OSC 0 シーケンス
++       `escapes.title(t"build")` はリセットを持たない `Escape` なので、角括弧なしで埋め込まれる。
++       `e"${escapes.title(t"build")}"` のように書く。
++   entry .link   OSC 8 のハイパーリンクで包んだテキスト。生の `Text` として返す
++       `escapes.link(url, text)` は `Abstractable across Urls to Text` である任意の URL 型を取り、リンクのシーケンスで囲んだテキストを、描画済みの状態で返す。
++       `Teletype` の中のリンクには、描画まで値のままである `Hyperlink` を使う。
+
+@ 0 8 0 00bc9d66c61033e50c87d6c87a2cf96e
++ entry .unstyled   `text.unstyled`。すべての ANSI 制御シーケンスを取り除いたテキスト
++     `escapade.csi` にある `Text` の拡張メソッドで、`csi.pattern` に一致するものをすべて削除し、エスケープが解釈されていたら出力されたはずの文字を残す。
++     SGR だけでなくすべての CSI シーケンスが対象なので、捕捉したストリームに出力されたカーソル移動や行の消去も、スタイルとともに消える。
++     これは `Teletype` とは逆の方向である。
++     `Teletype#plain` は構造的に組み立てたテレタイプの内容を読むが、`unstyled` はサブプロセスの出力のように、エスケープがすでに文字になっているテキストから始める。
+
+@ 0 8 0 0f9e2c6b97a28a29032d0db086e3b7fd
++ entry .StyleWord   一文字のスタイルを `Long` に詰めたもの。24 ビットの色二つと 12 個のフラグビット
++     `StyleWord` は不透明型 `escapade.internal.StyleWord` であり、ここでエクスポートされる。
++     下位 24 ビットは前景色の RGB を、ビット 24 から 47 は背景色の RGB を持つ。
++     ビット 48（`FgSet`）とビット 49（`BgSet`）はそれぞれが設定されているかを示し、ビット 50 から 61 は `Bold`、`Faint`、`Italic`、`Underline`、`DoubleUnderline`、`BlinkSlow`、`BlinkFast`、`Reverse`、`Conceal`、`Strike`、`Overline`、`HyperlinkChange` であり、それぞれマスク用の `Long` 定数としてコンパニオンにある。
++     `StyleWord.Default` は `0L` であり、`StyleWord(raw)` は `Long` を包み、`TextStyle#styleWord` はレコードを一つのワードに詰める。
+
+@ 0 10 0 1276eed8898162b10baa684b66951ea8
++     `Long` に消去されるので、`Array[StyleWord]` はボックス化されない `long[]` である。
++     コンパニオンの `classTag` の given により、セルのグリッドはそれをアロケートできる。
++     拡張メソッドはそれを読む（`raw`、`fgRgb`、`bgRgb`、`hasFg`、`hasBg`、`isBold`、`isFaint`、`isItalic`、`isUnderline`、`isDoubleUnderline`、`isBlinkSlow`、`isBlinkFast`、`isReverse`、`isConceal`、`isStrike`、`isOverline`、`hasHyperlinkChange`）とともに、編集する（`withFg(rgb)`、`withBg(rgb)`、`clearFg`、`clearBg`、`withBit(bit)`、`withoutBit(bit)`、`applyTransform(mask, bits)`）。
++     `StyleWord.combine(outer, inner)` は入れ子のテレタイプのスタイルを外側のスタイルの下に統合する方法であり、内側の色が設定されていればそれが勝ち、両方のフラグが保たれる。
++     `StyleWord.emitDiff(buffer, prev, next, depth)` はあるスタイルを別のスタイルに変える SGR シーケンスを書き込み、これが `Teletype#render` が連続部分の間に出力するものである。
+
+@ 0 14 0 135f9753f3c8bfc31d4d5d36c24affcf
++     entry .comparable   スパンは詰めた `Long` の順に並ぶ。開始位置の順で、次に終了位置の遅いものが先
++     entry .Nowhere   `Int.MaxValue` にある空のスパン
++   entry .start   `CharSpan` の最初の位置
++   entry .end   `CharSpan` の最後の位置の次の位置
++   entry .nil   `CharSpan` が空かどうか
++   entry .trimLeft   フレームの先頭から `n` 個の位置を取り除いた `CharSpan`
++   entry .takeLeft   フレームの最初の `n` 個の位置に切り詰めた `CharSpan`
++   entry .shift   右へ `n` 個の位置だけ動かした `CharSpan`
++   entry .AnsiStyle   スタイルを 64 ビットの集合として表したもの。属性ごとに*設定*ビットと*値*ビット、それに 24 ビットの色二つ
++       `Teletype2` が使う表現で、hypotenuse の `B64` である。
++       太字、イタリック、下線、取り消し線、非表示のそれぞれに、このスタイルがそれを設定するかを示すビットと、何に設定するかを示すビットがあるので、`update(changes)` は変更が言及する属性だけを適用できる。
++       `indexes` はビットの位置を名付ける。
++   entry .indexes   `AnsiStyle` のフラグと色のフィールドのビット位置。`Interval` とマスクとして与えられる
+
+@ 0 39 0 04abbe9c76643d5b02b662cecef54940
++         各属性には、スタイルがそれに言及するかを示す `Set…` の位置があり、その次の位置がその値である。
++         色は 24 ビットの `Interval` であり、それぞれの前に `Set…` ビットがある。
++         マスクは `update` のためにビットのグループを選ぶ。
++     entry .SetBold   スタイルが太字を設定することを示すビット
++     entry .Bold   太字の値を持つビット
++     entry .SetItalic   スタイルがイタリックを設定することを示すビット
++     entry .Italic   イタリックの値を持つビット
++     entry .SetUnderline   スタイルが下線を設定することを示すビット
++     entry .Underline   下線の値を持つビット
++     entry .SetStrike   スタイルが取り消し線を設定することを示すビット
++     entry .Strike   取り消し線の値を持つビット
++     entry .SetConcealed   スタイルが非表示を設定することを示すビット
++     entry .Concealed   非表示の値を持つビット
++     entry .SetForeground   スタイルが前景色を設定することを示すビット
++     entry .Foreground   前景色の 24 ビット
++     entry .SetBackground   スタイルが背景色を設定することを示すビット
++     entry .Background   背景色の 24 ビット
++     entry .Changes   スタイルが何かを設定することを示すすべてのビット
++     entry .FlagChanges   五つの属性フラグの `Set…` ビット
++     entry .Mask   五つの属性フラグの値のビット
++     entry .FgMask   前景色のビット
++     entry .BgMask   背景色のビット
++   entry .setBold   `AnsiStyle` が太字を設定するかどうか
++   entry .bold   `AnsiStyle` が設定する太字の値
++   entry .setItalic   `AnsiStyle` がイタリックを設定するかどうか
++   entry .italic   `AnsiStyle` が設定するイタリックの値
++   entry .setUnderline   `AnsiStyle` が下線を設定するかどうか
++   entry .underline   `AnsiStyle` が設定する下線の値
++   entry .setStrike   `AnsiStyle` が取り消し線を設定するかどうか
++   entry .strike   `AnsiStyle` が設定する取り消し線の値
++   entry .setConcealed   `AnsiStyle` が非表示を設定するかどうか
++   entry .concealed   `AnsiStyle` が設定する非表示の値
++   entry .setForeground   `AnsiStyle` が前景色を設定するかどうか
++   entry .foreground   `AnsiStyle` が設定する前景色。`Chroma` として返す
++   entry .setBackground   `AnsiStyle` が背景色を設定するかどうか
++   entry .background   `AnsiStyle` が設定する背景色。`Chroma` として返す
++   entry .changed   `AnsiStyle` が何かを設定するかどうか
++   entry .update   別のスタイルの変更をその上に適用した `AnsiStyle`
++   entry .StyleWord   文字のスタイルを `Long` に詰めたもの。`escapade.StyleWord` を参照
+
+@ 0 51 0 08b3009f95d7006418e2c0471eeb6342
++         不透明型、そのビットマスクの定数、`Default`、`classTag` の given、`apply`、`combine`、`emitDiff`、そしてワードを読み、編集する拡張メソッド。
++     entry .FgMask   下位 24 ビット。前景色の RGB
++     entry .BgMask   ビット 24 から 47。背景色の RGB
++     entry .FgSet   ビット 48。前景色が設定されている
++     entry .BgSet   ビット 49。背景色が設定されている
++     entry .Bold   ビット 50
++     entry .Faint   ビット 51
++     entry .Italic   ビット 52
++     entry .Underline   ビット 53
++     entry .DoubleUnderline   ビット 54
++     entry .BlinkSlow   ビット 55
++     entry .BlinkFast   ビット 56
++     entry .Reverse   ビット 57
++     entry .Conceal   ビット 58
++     entry .Strike   ビット 59
++     entry .Overline   ビット 60
++     entry .HyperlinkChange   ビット 61。この文字でハイパーリンクが開くか閉じる
++     entry .FlagsMask   `FgSet` から `HyperlinkChange` までのすべてのフラグビット
++     entry .Default   `0L`。色も属性もない
++     entry .classTag   `Array[StyleWord]` をボックス化せずに `long[]` としてアロケートできるようにする `ClassTag`
++     entry .apply   `StyleWord(raw)`。`Long` をスタイルワードとして扱う
++     entry .combine   内側のスタイルを外側のスタイルの下に統合したもの。色は設定されていれば内側、なければ外側。フラグは両方
++     entry .emitDiff   あるスタイルを別のスタイルに変える一つの SGR シーケンスを、ある色深度でバッファーに追加する
++         消された色には `39`/`49` を、変わった色には `38;2;r;g;b` または `38;5;n`（と `48…`）を、反転した各フラグにはそのオン/オフのコードを出力し、`;` でつないで一つの `\e[…m` にする。
++         二つが等しければ何も書き込まない。
++     entry .raw   ワードを `Long` として返す
++     entry .fgRgb   前景色の 24 ビットの RGB
++     entry .bgRgb   背景色の 24 ビットの RGB
++     entry .hasFg   前景色が設定されているかどうか
++     entry .hasBg   背景色が設定されているかどうか
++     entry .isBold   太字のフラグが設定されているかどうか
++     entry .isFaint   細字のフラグが設定されているかどうか
++     entry .isItalic   イタリックのフラグが設定されているかどうか
++     entry .isUnderline   下線のフラグが設定されているかどうか
++     entry .isDoubleUnderline   二重下線のフラグが設定されているかどうか
++     entry .isBlinkSlow   ゆっくりした点滅のフラグが設定されているかどうか
++     entry .isBlinkFast   速い点滅のフラグが設定されているかどうか
++     entry .isReverse   反転のフラグが設定されているかどうか
++     entry .isConceal   非表示のフラグが設定されているかどうか
++     entry .isStrike   取り消し線のフラグが設定されているかどうか
++     entry .isOverline   上線のフラグが設定されているかどうか
++     entry .hasHyperlinkChange   ここでハイパーリンクが開くか閉じるかどうか
++     entry .withFg   前景色を RGB 値に設定したワード
++     entry .withBg   背景色を RGB 値に設定したワード
++     entry .clearFg   前景色のないワード
++     entry .clearBg   背景色のないワード
++     entry .withBit   フラグビットを設定したワード
++     entry .withoutBit   フラグビットを消したワード
++     entry .applyTransform   マスクの下のビットを置き換えたワード

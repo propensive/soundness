@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 135f073f19cf357705f54127baaab436
++ puxada é uma chamada aninhada através das etapas, na thread de quem chama: bytes comprimidos
++ tornam-se bytes, e bytes tornam-se texto, nos blocos em que chegam.
+
+@ 0 1 0 17138bb5465d7a0e16906d226540c2bd
++ [Compor um pipeline](../../soundness/modules/streams.md#composing-a-pipeline) lista as

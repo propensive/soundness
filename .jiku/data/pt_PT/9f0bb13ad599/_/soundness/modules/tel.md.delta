@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 3 0 169b5a1f10a01f9d17c36245e010fa92
++ registo, com índices ao lado. Um programa que
++ [mapeia o ficheiro](filesystem.md#positional-access) encontra um registo tocando esse registo e
++ nada mais, e vários programas que o mapeiam partilham uma única cópia. É a forma para um
+
+@ 0 1 0 17ad866edeb209cb1fca649dfba73cca
++ Os exemplos a seguir publicam num ficheiro próprio:
+
+@ 0 2 0 098c6b61e789e9c21a8a922aed6a752c
++ repetível, `find` busca um pela sua chave, descendo pelo índice primário, e `where` dá os que
++ têm um valor num caminho indexado:
+
+@ 0 2 0 1719c72e2f92ccf7018b2dd9cd734b36
++ Um schema não precisa de ser escrito por extenso. O schema [derivado](#schemas) de uma case class
++ diz como os seus registos são encontrados, e como os seus escalares são armazenados, se os seus campos
+
+@ 0 2 0 14b4c682c8108cb214b890a5579e2c37
++ row  `@key`  o campo como a chave do seu registo, o que dá a uma coleção dos registos um índice primário
++ row  `@index(paths)`  um índice sobre uma coleção, por um ou mais caminhos dentro de cada um dos seus registos
+
+@ 0 1 0 130998c73acfef1c1950666f851b56b8
++ row  `@width(bytes)`  a largura que cada valor de um escalar codificado tem, para que seja armazenado na sua linha
+
+@ 0 1 0 028642bde31bea420b25743055ada578
++ O `ratel` de um valor, sem schema dado, é a sua imagem sob o schema do seu tipo, e o próprio tipo
+
+@ 0 1 0 020b5f49f317f66818e3c248d3873c17
++ [observa](filesystem.md#publishing-versions) o nome abre a sua versão atual num bloco, que é
+
+@ 0 1 0 0b067b7a410ee8181225f6db864638a7
++ Uma imagem publicada é *selada*: é compacta, carrega o seu hash de valor e os seus digests, e nunca é
+
+@ 0 2 0 0e72d5ae03f6017403151f3d817d4324
++ altera onde ela está. Para isso, um ficheiro é aberto com `Read & Write`, que mantém um lock
++ exclusivo sobre ele, e o leitor do bloco então altera registos além de lê-los:
+
+@ 0 2 0 088a9839f26242d10db625a5544c166c
++ row  `insert`  um `Ratel.Rows`, por um valor que se torna um novo registo, depois dos outros ou antes de uma posição
++ row  `move`  um `Ratel.Rows`, pelo registo numa posição indo para outra
+
+@ 0 2 0 13d39686857327e8162f1437dddfd936
++ row  `delete`  a coleção da qual um registo faz parte, que o perde junto com cada registo dentro dele
++ row  `replace`  um registo, por um valor que toma o seu lugar na sua coleção
+
+@ 0 2 0 1e4ea066e7c897c21a1ddbc9c5324955
++ Uma alteração é verificada antes que qualquer parte dela seja escrita. Um valor que o seu escalar
++ não admite, uma chave que outro registo tem e um membro que não pode estar ausente são, cada
+
+@ 0 1 0 19c27ec275f83e86176be118bee49f45
++ sincronia com o que é aceito. Enquanto o bloco é executado, o ficheiro é marcado como em
+
+@ 0 1 0 00317e685446fdfa1a17caeea7f1c956
++ os do documento, qualquer que tenha sido o caminho para chegar a ele, e `sealAs` dá-o como uma
+
+@ 0 2 0 0ea790a3025d764d0bcf1994e13326b2
++ aberta para escrita enquanto selada primeiro deixa de ser selada, então precisa de ser uma cópia da
++ própria cópia do proprietário, e nunca um ficheiro que outros programas mapearam. `ratel.state`

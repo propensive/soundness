@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 099de66aea54d9f618fbc03a5cc74ef9
++ `distillate.Decodable.enumeration` dekoduje `reflect.Enum` według jego (być może zmienionej
++ etykietą) nazwy. Przedstawiony komunikat to `the specified variant ($inputLabel) is not one of the valid variants
+
+@ 0 1 0 18b5706fda2978c804b9fa1f5b0e457d
++ **Przykład.** `↯/s.25.3 the specified variant (blue) is not one of the valid variants (red,

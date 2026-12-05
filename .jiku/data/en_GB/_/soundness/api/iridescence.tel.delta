@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 0a97f524ec3da36716370ad795856106
++     splices `Chroma(r, g, b)`, so a malformed literal is a compile error: _the colour must be

@@ -36,9 +36,9 @@ detail
     `pick`), `Definable` and `Omissible` (the copy-on-write `define` and `omit`), and
     `Terminable` and `Truncable` (`last` and `lead`). Their instances cover the frozen
     `Array[e]^{}` and `Data`, `Sequence`, `Text`, `Set`, `Map`, `Ledger`, the stdlib
-    `IndexedSeq` and a few mutable buffers — and, behind an acknowledgement, `List` and `Chain`.
+    `IndexedSeq` and a few mutable buffers — and, behind an acknowledgment, `List` and `Chain`.
 
-    That acknowledgement is the third idea. An operation is *dysasymptotic* when its cost grows
+    That acknowledgment is the third idea. An operation is *dysasymptotic* when its cost grows
     with data outside its subject: `size` is free on a `Sequence` but a traversal on a `List`,
     `last` on a `List` walks to its end, `at` on a `List` walks from its head, and `size` on a
     `Chain` forces the whole stream and may never return. Such instances take a plain marker
@@ -46,7 +46,7 @@ detail
     `LinearScan` — and a file opts in by importing the matching given from the
     `dysasymptotics` package *by name* (`import dysasymptotics.linearSize`; a wildcard import
     does not bring givens into scope), ideally in the block that accepts the cost, with a
-    comment saying why it is acceptable. Every acknowledgement is greppable, and `nil` is
+    comment saying why it is acceptable. Every acknowledgment is greppable, and `nil` is
     never gated. A `.stdlib.length` which dodges the gate hides the cost; open the gate instead.
 
     ```scala fuel
@@ -119,7 +119,7 @@ entry .u   `n.u`: the ordinal at one-based count `n`, so `1.u` is `Prim`
 entry .nil   `xs.nil`: whether a value is empty, in O(1) for every shape
     Over `Vacuiscible`, which every `Countable` extends: `List`, `Chain`, `Set`, `Map`, `Text`,
     the frozen array, `Option`, a `StringBuilder`, … Never gated: a `List`'s emptiness is one
-    pointer test, so `list.nil` needs no acknowledgement where `list.size` does, and
+    pointer test, so `list.nil` needs no acknowledgment where `list.size` does, and
     `!xs.nil` is the idiom the standard library's `nonEmpty` becomes.
 
 entry .size   `xs.size`: the number of elements of any `Countable` value
@@ -180,7 +180,7 @@ entry .prefix   `xs.prefix(p)`: the longest leading run of indexes satisfying a 
     The result's `limit` is the stopping index, so `xs.prefix(p)` replaces `while i < size &&
     p(i) do i += 1` loops whose callers then slice or resume from `i`. The two-argument form
     `xs.prefix(after)(p)` *extends* `after` by the next run — cumulative, so that an empty run
-    cannot lose its anchor (every empty `Interval` normalises to position zero) and the limit
+    cannot lose its anchor (every empty `Interval` normalizes to position zero) and the limit
     is always the resume point. A multi-stage scan reads as consecutive stages:
 
     ```scala
@@ -318,7 +318,7 @@ entry .Interval   a contiguous range of ordinals, from a start ordinal for a num
     `Ordinal` and a size packed into one `Long`, so an interval costs no allocation. It is
     written `Ter thru Sen` (end inclusive), `Ter till Sen` (end exclusive) or `Ter span 3` (a
     start and a size), or built from integers with `Interval.zerary(start, end)`,
-    `Interval.sized(start, count)` and `Interval.initial(size)`. An empty interval normalises
+    `Interval.sized(start, count)` and `Interval.initial(size)`. An empty interval normalizes
     to position zero with size zero, whatever start it was asked for.
 
     ```scala
@@ -563,7 +563,7 @@ entry .Dysasymptotic   the marker types which gate an operation whose cost grows
       So such an operation's typeclass instance takes one of these marker types as a `using`
       parameter, and a program opts in by importing the matching given from the
       `dysasymptotics` package by name. They are plain markers, not capabilities: they carry
-      no authority and constrain nothing but resolution, so every acknowledgement of a hidden
+      no authority and constrain nothing but resolution, so every acknowledgment of a hidden
       cost is a greppable import, ideally block-scoped and commented.
 
       ```scala
@@ -592,7 +592,7 @@ entry .Dysasymptotic   the marker types which gate an operation whose cost grows
       in the whole graph however few predecessors there are. Enabled by
       `dysasymptotics.linearScan`.
 
-entry .dysasymptotics   the four acknowledgements of a hidden cost, each a given to import by name
+entry .dysasymptotics   the four acknowledgments of a hidden cost, each a given to import by name
   detail
       Importing one of these givens opens every operation gated on its `Dysasymptotic` marker
       within the import's scope. They must be imported by name — `import
@@ -893,12 +893,12 @@ entry .Truncable   a value which can drop its last element: `Self is Truncable t
       t"hello".lead            // t"hell"
       ```
 
-      Instances: `Sequence` (amortised O(1)), `Text` and the stdlib `IndexedSeq`, ungated;
+      Instances: `Sequence` (amortized O(1)), `Text` and the stdlib `IndexedSeq`, ungated;
       `List` and the frozen array behind `dysasymptotics.linearSize`, since each copies its
       whole structure; and `Chain` behind `dysasymptotics.unboundedSize`.
   refer denominative.Terminable
   entry #lead   the value without its last element
-  entry .sequence   a `Sequence` without its last element, in amortised O(1)
+  entry .sequence   a `Sequence` without its last element, in amortized O(1)
   entry .text   a `Text` without its last `Char`
   entry .indexedSeq   a stdlib `IndexedSeq` without its last element
   entry .list   a `List` without its last element, copying its spine; needs `dysasymptotics.linearSize`

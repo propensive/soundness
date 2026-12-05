@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 01dafcf4a58fdf3418198700310ea178
++ Um JSON Schema diz quais propriedades precisam de estar presentes. Um campo que não é obrigatório pode
++ faltar num documento válido, então o registo dá-o como um `Optional`, e o programa decide o que a
+
+@ 0 1 0 094f853005f239821147c48dc1f7155d
++ [Usar registos](../../soundness/modules/records.md#using-records) dá o tipo de cada tipo de

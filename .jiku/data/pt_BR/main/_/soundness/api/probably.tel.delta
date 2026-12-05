@@ -1,0 +1,98 @@
+jiku 2 language
+
+@ 0 5 0 093bfb1e2ac70bd703936f8547e0d34f
++       As execuções repetidas da mesma célula se reúnem aqui, o que generaliza a acumulação de
++       vereditos repetidos para todas as categorias de teste. Protegido por mutex, já que os
++       workers de um runner com fila registram concorrentemente.
++   entry #record   acrescenta uma execução
++   entry #runs   as execuções até agora
+
+@ 0 1 0 12e790fccb8f1c331e0d06ee8943bb64
++ entry .Axis   uma variável de entrada de um teste: um domínio rotulado de valores, cada um uma coordenada das células do teste
+
+@ 0 25 0 17a59dba5ad25316040947b7e2f24c18
++         A especificação, os valores distintos das células que a seleção admite, na ordem de
++         primeira aparição (nenhum para um eixo emergente), e, para um eixo emergente cujo
++         produtor os declarou, os limites dentro dos quais seus valores vão ficar. Um host
++         completa as restrições de eixo a partir disso.
++     entry #spec   o eixo
++     entry #values   os valores das células admitidas; vazio para um eixo emergente
++     entry #least   o menor valor que um eixo emergente vai produzir, se declarado
++     entry #most   o maior valor que um eixo emergente vai produzir, se declarado
++   entry .apply   um eixo a partir de um rótulo e de valores, de um rótulo e de um `Range`, ou do objeto companheiro de uma enumeração
++       `Axis(label)(values*)` precisa de um `Axable` para o tipo dos valores; `Axis(label)(range)`
++       é um `Axis[Int]`; `Axis(companion)` recebe o objeto companheiro de uma enumeração
++       (qualquer coisa com `valueOf`) com um `Enumerable`, rotulado com o nome simples da
++       enumeração em minúsculas.
++   entry .emergent   um eixo sem valores declarados, que a execução preenche
++       `Axis.emergent[Int](t"N")`: a especificação é marcada como emergente, e `Entry#cell`
++       estende os valores do eixo à medida que as coordenadas chegam.
++   entry .companion   a `Conversion` que permite que o objeto companheiro de uma enumeração represente um eixo
++       Posições genéricas como `over` não conseguem acionar esta conversão, por isso recebem, em
++       vez disso, sobrecargas explícitas para o objeto companheiro.
++   entry #label   o rótulo do eixo
++   entry #values   os valores declarados, na ordem de declaração
++   entry #emergent   se os valores vêm da execução
++   entry #axable   o `Axable` para o tipo dos valores
++   entry #spec   a `Axis.Spec` apagada
++   entry #point   um valor como um `Value`
++   entry #coordinate   um valor como o par `(Axis.Spec, Value)` pelo qual uma célula é endereçada
+
+@ 0 4 0 10588e1a89b327c4155f39fa4e26285a
++       A classe de tipos por trás de `Axis`. O objeto companheiro cobre `Int` e `Long`
++       (inteiros), `Double` (decimal, rotulado com o `Decimalizer` em escopo), `Text` (discreto)
++       e toda `reflect.Enum` com um `Enumerable` (discreta, rotulada pelo nome do caso). Um tipo
++       próprio de quem chama fornece `label`, e `domain`/`numeric` quando é numérico.
+
+@ 0 8 0 0ec4022b280cb34f017993aa31a867f4
++   entry .int   `Int` em um eixo inteiro
++   entry .long   `Long` em um eixo inteiro
++   entry .double   `Double` em um eixo decimal
++   entry .text   `Text` em um eixo discreto, rotulado por si mesmo
++   entry .enumerable   qualquer enumeração com um `Enumerable`, em um eixo discreto rotulado pelo nome do caso
++   entry #domain   o domínio de eixo do tipo; `Discrete` por padrão
++   entry #label   o texto estável de um valor, usado nos relatórios e casado pelas seleções `axis=value`
++   entry #numeric   o valor como um número, para domínios numéricos; `Unset` por padrão
+
+@ 0 9 0 046a80707beb756b1c913607368a5c90
++       `Baseline(compare, metric, mode)` tem como padrão a `Mean` da métrica `Cadential` sob o
++       modo `Geometric`. Os casos das três enumerações são exportados no nível do pacote, de modo
++       que `Baseline(Min, Temporal, Arithmetic)` se lê sem qualificação.
++   entry .Compare   qual estatística de uma célula é comparada: `Min`, `Mean` ou `Max`
++   entry .Metric   qual número é comparado: `Cadential` (vazão) ou `Temporal` (tempo)
++   entry .Mode   qual média resume uma comparação: `Geometric` ou `Arithmetic`
++   entry #compare   a estatística
++   entry #metric   o número
++   entry #mode   a média
+
+@ 0 4 0 1012886bfa00bea71252d5f5db4492fb
++       Produzido pelo `Profile` do sedentary a partir de amostras de execução do JFR: `#total`
++       amostras foram coletadas durante a janela de profiling, e `#frames` são os métodos mais
++       quentes em ordem decrescente de número de amostras, por tempo próprio. Um host os
++       renderiza como um histograma, colorido por pacote.
+
+@ 0 9 0 19acf2a016fc86dd1e97f77ddb8c893d
++       `Selection.parse(terms)` lê os termos que um host passa a `Suite#invoke`. Os termos de
++       identidade — hashes de seis dígitos hexadecimais, monikers e globs de nomes — se unem entre
++       si; os termos `kind:test|bench|stress|profile`, os termos `tag:a,b` (qualquer uma das tags
++       listadas; um segundo termo `tag:` faz interseção) e as restrições de eixo
++       (`parser=jacinta`, `N<32`, `N>=4`, `N=4..64`, `N=4..`, `N=..64`) fazem interseção com essa
++       união; e os termos `not:<term>` são subtraídos por último, cada um removendo o que seu
++       termo admitiria. Um termo não reconhecido é um glob de nome. Os globs seguem as regras do
++       kaleidoscope: `*` casa dentro de um único elo, unido por `/`, de um caminho, de modo que
++       abranger uma suíte exige `**`, como em `jacinta/**` ou `**/parseJson`; o id de uma suíte
++       (que pode conter um `-`) também casa. Uma seleção vazia admite tudo.
+
+@ 0 11 0 03128c0b999cc3a01f93c5300069f470
++       A contraparte de baixo nível do acumulador `Report`: cada dado que uma execução registra
++       também sai, por meio do sink que `Suite#invoke` instala, como um destes eventos, e um host
++       (o fume, ou `Suite.run`) os renderiza como uma exibição de terminal, HTML ou qualquer outra
++       coisa. Os eventos são ricos, mas **seguros para transmissão**: todo payload é uma case
++       class plana de escalares, `Optional`s, `List`s e `Map[Text, Text]`, de modo que a
++       enumeração inteira deriva um schema e um codec BinTEL sem instâncias escritas à mão, e o
++       `Streamer` a carrega através de uma fronteira de classloader. As estruturas recursivas
++       são achatadas estruturalmente: um stack trace se torna sua cadeia de causas em ordem
++       (`Trace`), uma `Juxtaposition` se torna linhas indexadas por profundidade (`CompareRow`),
++       a partir das quais um renderizador reconstrói a árvore, e um ledger de métricas, uma lista
++       de valores rotulados (`MetricValue`). Uma `Message` é renderizada como `Text` nessa
++       fronteira.

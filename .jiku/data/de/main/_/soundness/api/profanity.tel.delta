@@ -1,0 +1,142 @@
+jiku 2 language
+
+@ 0 6 0 02680990e0651574109a7cd166522913
++     _Profanity_ ist die Eingabeseite eines interaktiven Terminalprogramms. Ein Terminal meldet
++     alles — einen Tastendruck, eine Größenänderung, einen Wechsel des Fokus, ein Einfügen, seine
++     Hintergrundfarbe — als Escape-Sequenzen auf der Standardeingabe, und zwar nur im Raw-Modus,
++     der wieder abgeschaltet werden muss, wie auch immer das Programm endet. Profanity beschränkt
++     die Raw-Modus-Sitzung auf einen Block, dekodiert die Eingabe in typisierte
++     `Terminal.Event`s und baut Zeilenbearbeitung und Menüs über dem Ereignis-Stream auf.
+
+@ 0 4 0 0061aaa4b8e080a302c5e38e09834aad
++     Die Sitzung ist `interactive`. Innerhalb davon ist ein `Terminal` eine kontextuelle
++     Capability: Sein `Terminal#eventIterator` liefert die Ereignisse, sein `Terminal#stdio`
++     schreibt mit der tatsächlichen Breite und Farbtiefe des Terminals auf den Bildschirm, und
++     Capture-Checking beschränkt es auf den Block, da Raw-Modus und Standardeingabe am Ende des
++     Blocks abgebaut werden.
+
+@ 0 6 0 1e02801de0c65a02089598cf125394d8
++     Ein `Terminal.Event` ist die Union aus vier Vokabularen: einem `Keypress` aus clavichord
++     (ein Zeichen, eine benannte Bearbeitungstaste, eine Funktionstaste oder eine davon mit
++     gehaltenem `Shift`, `Alt`, `Ctrl` oder `Meta`), einer `Terminal.Info`-Meldung des Terminals,
++     einem `Interrupt` (einem POSIX-Signal wie `WINCH`) und einem `WindowsSignal`.
++     `Keyboard.Standard` übernimmt das Dekodieren und deckt Legacy- und VT-Tastensequenzen,
++     Modifikatorparameter, die CSI-u-Form des kitty-Tastaturprotokolls, Bracketed Paste,
++     Fokusmeldungen, Meldungen von Cursorposition und Größe sowie die Antwort zur
++     Hintergrundfarbe ab.
+
+@ 0 7 0 1c59f44ae6dadd231247605d3ceffa9a
++ entry .terminalStdio   die Standard-Streams, die ein `Terminal` im Geltungsbereich liefert, als `Stdio`
++     Ein Given auf oberster Ebene, das `Terminal#stdio` überall dort zum `Stdio` macht, wo ein
++     `Terminal` im Kontext ist, sodass `Out.println` innerhalb eines `interactive`-Blocks über die
++     Streams der Sitzung schreibt, mit einem Termcap, das ANSI-Unterstützung, True Color und die
++     aktuelle Breite des Terminals meldet. Es ist eine kanonische Instanz und keine Wahl, daher
++     ist es ein benanntes Given auf oberster Ebene des Pakets. Es wird vom Umbrella exportiert,
++     und da `import soundness.*` keine Givens importiert, wird es dort, wo es gebraucht wird,
++     beim Namen importiert: `import soundness.terminalStdio`.
+
+@ 0 7 0 1b91b4a1ce2b29a8186fccdfccf97f3b
++         Ein `Feature` ist eine `#enable`-Sequenz und eine `#disable`-Sequenz: Bracketed Paste,
++         Fokusmeldungen, Mausverfolgung, der alternative Bildschirm, das kitty-Tastaturprotokoll.
++         Die Standard-Features sind Givens im Paket `terminalFeatures`, und `interactive` ruft
++         jedes im Geltungsbereich als `Every[Terminal.Feature]` herbei, schaltet jedes für die
++         Sitzung ein und an ihrem Ende aus, verschachtelt, sodass das zuletzt eingeschaltete als
++         erstes ausgeschaltet wird. Eine einmalige Abfrage, etwa nach der Hintergrundfarbe oder der
++         Größe, hat ein leeres `#disable`.
+
+@ 0 9 0 1d7354ed3cec169a07681f849a25572d
++         column  Fall
++         column  Meldung
++         column  Gesendet
++         row  `WindowSize(rows, columns)`  die Größe des Terminals; das `Terminal` hält sie fest, bevor es sie weitergibt  als Antwort auf `Terminal.reportSize`: beim Start der Sitzung, nach einer Größenänderung oder für `terminalFeatures.terminalSizeFeature`
++         row  `CursorPosition(row, column)`  wo der Cursor ist, in Bildschirmkoordinaten ab eins  als Antwort auf `Terminal.anchorQuery` oder als DECXCPR-Meldung mit `?`-Präfix
++         row  `BgColor(red, green, blue)`  die Hintergrundfarbe, mit 16-Bit-Komponenten; das `Terminal` aktualisiert daraus seinen `#mode`  als Antwort auf die Abfrage von `terminalFeatures.backgroundColorFeature`
++         row  `LoseFocus`, `GainFocus`  ein Wechsel des Fokus  mit `terminalFeatures.focusReportingFeature`
++         row  `Paste(text)`  ein ganzes Bracketed Paste statt eines Tastendrucks pro Zeichen  mit `terminalFeatures.bracketedPasteFeature`
++         row  `Redraw`  eine Aufforderung zum Neuzeichnen  nie vom Terminal: Eine Anwendung legt es auf den Ereignis-Stream, um ihre Ereignisschleife zu wecken, nachdem eine Hintergrundaufgabe das Angezeigte geändert hat
+
+@ 0 46 0 0289c21331bd87180cbaddef37a4caee
++   entry .Event   jedes Ereignis, das eine Terminal-Sitzung liefert: ein Tastendruck, eine Meldung oder ein Signal
++       Die Union `Keypress | Terminal.Info | Interrupt | WindowsSignal`. `Keypress` stammt aus
++       clavichord, damit ein Browser-Treiber einen Tastendruck benennen kann, ohne von einer
++       Terminal-Bibliothek abzuhängen; eine Union statt eines Sealed Trait, da ein Typ in einem
++       anderen Modul einen hier versiegelten nicht erweitern kann. Ein Match darüber wird dennoch
++       auf Vollständigkeit geprüft.
++   entry #in   der Standardeingabe-Stream der Sitzung
++   entry #out   der Standardausgabe-Stream der Sitzung
++   entry #err   der Standardfehler-Stream der Sitzung
++   entry #keyboard   der Dekodierer `Keyboard.Standard`, der die Eingabe in Ereignisse wandelt
++       Sein `Keyboard.Lookahead` befragt die laufende Eingabe: Ein einzelnes Escape-Zeichen, dem
++       sofort weitere Eingabe folgt, beginnt eine Sequenz, und eines, dem zehn Millisekunden lang
++       Ruhe auf der Leitung folgt, ist die Taste `Escape`.
++   entry #mode   ob der Hintergrund des Terminals hell oder dunkel ist, sofern bekannt
++       Ein `Optional[Brightness]`, beim Start der Sitzung aus der Umgebungsvariable
++       `TERMINAL_BG` gelesen (als hexadezimale Komponenten `rrrr/gggg/bbbb`) und aktualisiert,
++       wenn das Terminal auf die Abfrage antwortet, die `terminalFeatures.backgroundColorFeature`
++       sendet. Es kann auch zugewiesen werden.
++   entry #rows   die Höhe des Terminals in Zeilen, sofern bekannt
++       Durch jede Größenmeldung und jedes Signal zur Größenänderung aktualisiert und innerhalb der
++       Sitzung zuweisbar: `terminal.rows = 10`.
++   entry #columns   die Breite des Terminals in Spalten, sofern bekannt
++       Durch jede Größenmeldung und jedes Signal zur Größenänderung aktualisiert und innerhalb der
++       Sitzung zuweisbar: `terminal.columns = 40`.
++   entry #knownColumns   die Breite des Terminals, oder 80, solange sie unbekannt ist
++       Der vorsichtige Rückfall ist beabsichtigt: Für ein schmaleres Terminal als das tatsächliche
++       zu zeichnen ist harmlos, während die Annahme eines breiteren absolut adressierte Ausgaben
++       verstreut.
++   entry #knownRows   die Höhe des Terminals, oder 24, solange sie unbekannt ist
++   entry #cap   das Termcap der Sitzung: ANSI, True Color und die aktuelle Breite des Terminals
++   entry #stdio   die Standard-Streams der Sitzung, mit `#cap` als ihrem Termcap
++       Das `Stdio`, über das auf das Terminal geschrieben wird, mit den Streams der `Console` und
++       einem Termcap, dessen Breite der des Terminals folgt. `terminalStdio` macht es überall dort
++       zum `Stdio` im Geltungsbereich, wo das `Terminal` ist.
++   entry #events   das Relay, auf das die Eingabepumpe und der Signal-Handler Ereignisse legen
++       Ein `Relay[Terminal.Event]`. Eine Anwendung kann eigene Ereignisse darauf legen — etwa
++       `Terminal.Info.Redraw`, um eine Ereignisschleife zu wecken —, und `interactive` beendet es,
++       wenn die Sitzung endet, was jeden Iterator darüber beendet.
++   entry #eventIterator   ein Iterator über die Ereignisse der Sitzung, in der Reihenfolge ihres Eintreffens
++       Jeder Aufruf leert die gemeinsame Ereigniswarteschlange von Neuem, sodass sich zwei
++       Iteratoren die Ereignisse teilen, statt dass jeder alle sieht. Der Iterator ist erschöpft,
++       wenn die Eingabe der Sitzung endet.
++   entry #pumpInput   die Daemon-Aufgabe, die die Standardeingabe liest und in Ereignisse dekodiert
++       Mit der Sitzung gestartet, liest sie Zeichen aus der Eingabe der `Console`, dekodiert sie
++       mit `#keyboard`, hält jede Größen- oder Hintergrundfarbmeldung fest und legt jedes Ereignis
++       auf `#events`. Wie auch immer sie endet — weil die Sitzung die Standardeingabe schließt,
++       die Eingabe endet oder das Dekodieren scheitert —, beendet sie den Ereignis-Stream, sodass
++       eine Schleife über die Ereignisse das Ende sieht, statt für immer zu blockieren.
++       `interactive` wartet beim Abbau auf sie.
+
+@ 0 8 0 00a4a2b0cf97e9771812368e6079fc4f
++         - Sequenzen des kitty-Tastaturprotokolls, `\e[…u`, über `Keyboard.csiu`;
++         - ein Bracketed Paste, `\e[200~…\e[201~`, als ein `Terminal.Info.Paste`;
++         - Meldungen der Cursorposition, als `Terminal.Info.WindowSize` (die einfache Form, die
++           ein `Terminal` umklassifiziert, wenn es auf `Terminal.anchorQuery` antwortet) oder
++           `Terminal.Info.CursorPosition` (die Form mit `?`-Präfix);
++         - Fokusmeldungen, als `Terminal.Info.LoseFocus` und `Terminal.Info.GainFocus`;
++         - die Antwort auf eine OSC-11-Abfrage der Hintergrundfarbe, als `Terminal.Info.BgColor`;
++         - jede andere CSI-Sequenz als `EscapeSeq` und jedes andere Zeichen als `CharKey`.
+
+@ 0 23 0 1e4fa3a7d97d49aa1dfd1b6ad917a85c
++   entry .bracketedPasteFeature   Bracketed Paste: ein Einfügen kommt als ein `Terminal.Info.Paste` an
++       `\e[?2004h` ein, `\e[?2004l` aus. Ohne es ist eingefügter Text nicht von Getipptem zu
++       unterscheiden, und ein eingefügter Zeilenumbruch ist ein `Enter`.
++   entry .focusReportingFeature   Fokusmeldungen: Ereignisse `Terminal.Info.GainFocus` und `LoseFocus`
++       `\e[?1004h` ein, `\e[?1004l` aus.
++   entry .mouseTrackingFeature   Mausverfolgung in SGR-Form: Tastenbetätigungen als Escape-Sequenzen
++       `\e[?1000h\e[?1006h` ein, `\e[?1006l\e[?1000l` aus. Die Meldungen werden nicht in
++       Mausereignisse dekodiert: Sie kommen als `Keypress.EscapeSeq`s an.
++   entry .alternateScreenFeature   der alternative Bildschirmpuffer, der den Scrollback unberührt lässt
++       `\e[?1049h` ein, `\e[?1049l` aus: Eine Vollbild-Oberfläche zeichnet auf einem separaten
++       Bildschirm, und der vorherige Inhalt des Terminals kehrt zurück, wenn die Sitzung endet.
++   entry .kittyKeyboardFeature   das kitty-Tastaturprotokoll: eindeutige Tasten und Modifikatoren als CSI-u
++       `\e[>1u` legt das Disambiguierungs-Flag des Protokolls auf den Stapel, und `\e[<u` nimmt
++       es wieder herunter. Damit werden `Shift`+`Enter`, `Ctrl`+`I` und `Tab` oder
++       Kombinationen mit `Escape` und `Alt` unterscheidbar gemeldet und von `Keyboard.csiu`
++       dekodiert. Ein Terminal, das das Protokoll nicht implementiert, ignoriert beide Sequenzen.
++   entry .backgroundColorFeature   eine einmalige Abfrage der Hintergrundfarbe, beantwortet als `Terminal.Info.BgColor`
++       Sendet `\e]11;?\e\` beim Start der Sitzung und nichts an ihrem Ende. Die Antwort
++       aktualisiert `Terminal#mode`, sodass ein Programm helle oder dunkle Farben wählen kann.
++   entry .terminalSizeFeature   eine einmalige Abfrage der Größe, beantwortet als `Terminal.Info.WindowSize`
++       Sendet `Terminal.reportSize` beim Start der Sitzung und nichts an ihrem Ende.
++       `interactive` sendet es auf einem echten Terminal bereits einmal, daher ist dies vor allem
++       für eine Sitzung über weitergeleitete Streams von Bedeutung.

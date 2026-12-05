@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 03100d598a49d98f19e66e08cdde5b71
++     archive of any size is read entry by entry without being materialised.
+
+@ 0 1 0 139a729c231c9aff18e4745a5c7d601d
++         text one, and `.isZeroBlock` recognises the end-of-archive marker. These are the
+
+@ 0 1 0 069fa9fa92badb171c89dec054f2b7b3
++       archive is never materialised. It consumes the stream — the stream's ownership passes

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 03327d91e199b4c10b6c13e101d670ff
++ Nada nessa linha tem tratamento especial para os vizinhos. A descompressão não sabe que está lendo
++ de um arquivo; o decodificador não sabe que sua entrada estava comprimida. Como cada estágio é um
++ valor, a cadeia pode ser montada em tempo de execução, guardada em uma variável ou construída por
++ uma função que decide de quais estágios um trabalho específico precisa.

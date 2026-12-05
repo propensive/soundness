@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 2 0 0699a992516d338a1821a2b8c12eede9
++ Das Makro erwartet für den Einschränkungsparameter eine bestimmte Gestalt auf Typebene. Andere
++ Gestalten lassen sich nicht analysieren.
+
+% 0 1 0 19f5b5cfd05fb9a31af70ef67433db49

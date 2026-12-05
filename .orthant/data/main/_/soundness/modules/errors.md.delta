@@ -1,8 +1,0 @@
-orthant 2 release
-
-@ 2 0 0 076a257c3123986306261895a9c5b0b8
-+ A case may match only some errors of a type, by naming a value where it would bind a variable:
-+ `case PortError(80)` answers a failure of port 80 alone. The handler is given every error of the
-+ type, so another case, such as `case PortError(port)`, must match the rest, and without one the
-+ code does not compile.
-+

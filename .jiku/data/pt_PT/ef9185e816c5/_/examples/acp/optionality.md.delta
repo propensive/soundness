@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 19288d23ba8c837a151833209bd6b779
++ Um agente que pede permissão oferece uma lista de opções, e a lista não precisa de conter o tipo que
+
+@ 0 1 0 0f4d3cb7156826de15b5f6b45d974b9b
++ O exemplo é compilado, e não é executado, já que o handler responde a um agente noutro processo.

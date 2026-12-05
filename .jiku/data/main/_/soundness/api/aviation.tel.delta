@@ -1,0 +1,110 @@
+jiku 2 release
+
+@ 0 1 0 0106d2ef2ecbdc5e0596d48e59c1aba8
++     `Calendar` is only a way of labeling it with a year, a month and a day, so the
+
+@ 0 2 0 047d82e0bec1bb9f059babb2de7faafc
++       Needs a `Tactic[Moment.Error]` where a `Moment` is grounded under it, through which it
++       raises `Moment.Error(_.Gap)`, _the wall-clock time does not exist in its timezone_. It
++       is an `inline given` which asks for the tactic where it is used, so with this policy
++       imported and no tactic in scope the grounding does not compile; it does not fall back
++       to `GapPolicy.pushForward`.
+
+@ 0 1 0 1143bb55fc1406b90cdf3a843b15f23e
++       localized description of an `Rrule` need. One is imported by name;
+
+@ 0 1 0 13118e7a754281b109ea36996035fe95
++       `Timestamp.monthShowable` and the localized description of an `Rrule` need. One is
+
+@ 1 0 0 081ab9b22df50e5f1d2c50fa91cc0be7
++   entry .iso8601MillisecondsTimeFormat   `14:30:59.250`: twenty-four hours, colons, seconds and milliseconds
+
+@ 0 1 0 1bb81b9f0847a8450e88238ce1a7f6aa
+
+@ 1 0 0 0820f9b6e4a3fef10b4c487c6408ca14
++   entry .millisecondsSpecificity   to the millisecond, where seconds are written
+
+@ 0 1 0 06f1e1ec1a8315261790ec3871bc09d1
+
+@ 1 0 0 0f793e11258d98d402bf1e5d9bbe035f
++   entry #milliseconds   the clock's reading in milliseconds, which makes a `Clock` a `Timekeeper`
++       A clock in scope therefore also tells the time to a library which asks only for a
++       `Timekeeper`, as an archive does to stamp an entry, and a cache to expire a value.
+
+@ 1 0 0 084c4836ccad6ed50e27bfa9d36c8dc5
++     entry .unchosen   never found: aborts, saying how a timeline is chosen
++         A `transparent inline given` marked `@scala.annotation.internal.diagnostic`. Where no
++         `Ambient` is in scope, its account is what the compiler reports (under
++         `-Zdiagnostic-givens`): to import `chronometries.unixChronometry` or
++         `chronometries.taiChronometry`, or to name the timeline, as `Instant.of[Unix](…)`.
+
+@ 0 1 0 0349c810fd7dea291416c5f2497741db
++       twenty-four hours centered on the leap instant, so there is no `23:59:60` and the clock
+
+@ 1 0 0 00cc012dbe1e5d3c0496839dc6234ce3
++   entry .unchosen   never found: aborts, naming the policies of `monthEnds`
++       A `transparent inline given` marked `@scala.annotation.internal.diagnostic`, and not a
++       default: where no policy is in scope, its account is what the compiler reports.
+
+@ 2 0 0 0cb122e8e7a70fb30f786d9053c52b92
++ entry .diagnosis   the macros behind the diagnostic givens
++   hidden
++   detail
++       Not for direct use. Each macro aborts with an account of what is missing; they are
++       apart from `internal`, and name no type of the library, so that they can be compiled
++       before the sources in whose searches they are expanded.
++   entry .refuse   aborts with the account it is given
++   entry .unsubtracted   aborts, saying why one instant is not subtracted from another
++
+
+@ 0 1 0 13c8eea17e44ce2b0edd76cbb035dcf0
++       splices `Date.julianDay(n)`. A non-literal year, month or day, or an unrecognized
+
+@ 1 0 0 0c97aa0be7ec324e10865d2562be208f
++     entry .unsubtracted   never found: aborts, saying that instants on two timelines do not subtract
++         A `transparent inline given` marked `@scala.annotation.internal.diagnostic`, whose
++         account names the two timelines and the conversion, `over[Tai]`, which reconciles them.
++     entry .transferable   what `instant.over[Tai]` does, for the `over` of any value
++         The `Transferable` instance through which perihelion's `over`, the one in scope under
++         `import soundness.*`, converts an instant to another timeline. Needs a `Chronometry`
++         for both.
+
+@ 0 1 0 0a5b17172cca204900fe65070a85bb1f
++         The `Abstractable` and `Instantiable` for every `Quantity[units]` normalizable to
+
+@ 0 1 0 1320c7c90458fba31877d8df277682bd
++       honors the same gap policy as a moment; with no overlap selector it grounds at the
+
+@ 0 1 0 1f478a7b631f71a814988bb8e3d7d645
++       The difference of the two grounded instants, in seconds, so it honors DST (an hour
+
+@ 0 1 0 1082d42342069b3c1d04365bffa17178
++       `t"MAR"` (the name is lower-cased and capitalized before lookup).
+
+@ 0 1 0 148361b72e56e596164b274dae9f87da
++       `2012-Feb-30`; a non-literal operand, or an unrecognized calendar, is a compile error
+
+@ 0 1 0 0dc68d25ef11368615b844dbadd5276d
++       add correctly — `1*Month` honors calendar months (and so needs a `Calendar` and a
+
+@ 0 1 0 14eaa4096f20ad0103e071267c9097f5
++       apply to it. Note the month-end behavior: a monthly recurrence from the 31st drifts
+
+@ 0 1 0 08c1a534ffef242f0cdad0e7e71ebb1a
++       Takes any `Quantity` normalizable to seconds (`3*Second`, `500*Milli(Second)`), and
+
+@ 1 0 0 0557408925f027370ef9a4c89bfbd9b4
++   entry .system   the zone the platform is set to
++       Read each time it is called, since a program can change the platform's zone. Its name
++       is the platform's own, such as `Europe/London`.
+
+@ 0 3 0 187f87f9ca7dfe631a04f266a0cf5d6e
+
+@ 0 1 0 0bc7f9e6e3202b051f61fa87adcaa2fa
++       (it has no months) but a labeling of a Gregorian date, so the `RomanCalendar` is
+
+@ 0 1 0 177c35c2b790df3b1ca6856f3d3b2c02
++     materializer consults for each function's module id. `wasiApis.wasiClockApi` is its one
+
+@ 0 1 0 1ddd0bc5f41481fd198009b48a093d48
++       WASI host's clocks. Both givens are `inline`, so the Wasm component import materializes

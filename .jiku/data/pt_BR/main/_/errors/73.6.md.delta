@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 1d0d77212c0b2e9304a57f77e98950f1
++ column  Código
++ column  Motivo
++ column  Significado
++ column  Mensagem
++ column  Resolução
++ row  `↯/s.73.6.1`  `CouldNotParseTime`  Um valor de horário na linha não pôde ser analisado.  `↯/s.73.6.1 the timezone could not be parsed at line 42: could not parse time 25:00`  Repare o arquivo TZDB de origem ou use outra cópia.
++ row  `↯/s.73.6.2`  `UnexpectedRule`  Uma linha `Rule` apareceu onde o parser não a esperava.  `↯/s.73.6.2 the timezone could not be parsed at line 42: unexpected rule`  Confirme que o arquivo segue a estrutura documentada do TZDB.
++ row  `↯/s.73.6.3`  `UnexpectedLink`  Uma linha `Link` apareceu numa posição inesperada.  `↯/s.73.6.3 the timezone could not be parsed at line 42: unexpected link`  Confirme que o arquivo segue a estrutura documentada do TZDB.
++ row  `↯/s.73.6.4`  `UnexpectedZoneInfo`  Uma linha de informações de zona apareceu onde não deveria.  `↯/s.73.6.4 the timezone could not be parsed at line 42: unexpected zone info`  Confirme que o arquivo segue a estrutura documentada do TZDB.
++ row  `↯/s.73.6.5`  `UnparsableDate`  Um campo de data na linha não pôde ser analisado.  `↯/s.73.6.5 the timezone could not be parsed at line 42: the date could not be parsed`  Repare a linha problemática.
++ row  `↯/s.73.6.6`  `BadZoneInfo`  Uma linha de informações de zona tinha conteúdo estruturalmente inválido.  `↯/s.73.6.6 the timezone could not be parsed at line 42: bad zone information: [ Elsinore Hamlet Yorick ]`  Confirme que a linha tem o número e a ordem corretos de colunas.
++ row  `↯/s.73.6.7`  `BadName`  Um nome (de zona ou de regra) era sintaticamente inválido.  `↯/s.73.6.7 the timezone could not be parsed at line 42: the name verona/Juliet! is not valid`  Use apenas os caracteres permitidos pela sintaxe do TZDB.
++ row  `↯/s.73.6.8`  `NoTzdbFile`  O arquivo TZDB nomeado não foi encontrado no classpath.  `↯/s.73.6.8 the timezone could not be parsed at line 0: the zonefile europe could not be found on the classpath`  Garanta que os recursos do TZDB estejam incluídos no classpath; a distribuição do Aviation os fornece.

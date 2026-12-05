@@ -1,0 +1,126 @@
+jiku 2 language
+
+% 0 1 0 182e5a146de471671ed109e2dac10ae1
+
+% 13 1 0 07bc1b324fd18511056103022cf0e2fe
+
+% 13 1 0 0f53d955aee656510a540ded6f997cea
+
+% 13 1 0 113f626d2f749ca00b56f8ad5568d7d9
+
+% 0 1 0 065f0116a5331c401b37f14168443ac7
+
+% 3 1 0 0d6b18f4ec3c3869029cd2e2f223fa9f
+
+@ 0 7 0 0ebd83c46e171014195ca4cdff67a375
++     detail
++         Erreur `↯/s.137.2` : _the native tool `tool` is not available on the PATH_. Levée par les
++         constructeurs qui sondent — `WasiToolchain()` pour `wasm-tools` et `wit-bindgen`,
++         `nativeEdges()` pour `clang` et `clang++` — de sorte qu'une arête dont l'outillage est
++         absent ne puisse pas être construite, et qu'un outil manquant soit détecté à l'assemblage
++         de la toolchain, et non lorsqu'une édition de liens échoue. `nativeEdges()` signale aussi
++         un hôte de build non reconnu, qui ne peut pas nommer son propre triplet, comme l'absence
++         de `clang`.
+
+% 14 2 0 0380bb90ef40167f158502e1499f20a3
+
+@ 0 4 0 176b672ea377d2d4137837c74a92cb23
++     entry .host
++       info
++           le triplet propre à l'hôte de build, d'après `os.name` et `os.arch`, ou `Unset` s'il
++           n'est pas reconnu
++       detail
++           macOS, Linux et Windows sur ARM64 ou x86-64 sont reconnus ; toute autre plateforme vaut
++           `Unset`, et `nativeEdges()` sans triplets explicites le signale comme l'absence de
++           `clang`, puisqu'un tel hôte n'a pas non plus de runtime Scala Native.
+
+@ 0 9 0 0b78cc394dde69431c41cb99f7e5fe6b
++   detail
++       `EntryPoint(Fqcn(t"com.example.Main"))`. Les points d'entrée sont passés à
++       `Toolchain#produce` et sont ambiants sur tout le chemin, chaque outil les appliquant ou les
++       ignorant selon ce qu'exige son format : un `Artifact.Jar` exécutable en prend au plus un,
++       comme `Main-Class` (aucun signifie un JAR sans classe principale ; deux lèvent `Link.Error`
++       de raison `ManyEntryPoints`) ; un `Artifact.Binary` natif en exige exactement un (sinon
++       `NoEntryPoint`) ; un `Apk` en exige exactement un, qui est son activité de lancement ; les
++       éditions de liens JavaScript et Wasm initialisent chacun comme un initialiseur de module ;
++       et une `Library` ou un `Dex` les ignore entièrement, puisqu'aucun des deux n'enregistre de
++       point d'entrée.
+
+% 13 1 0 0ea5c37bd6dd51db05fb92d548307de1
+
+@ 0 4 0 0980d6689fcc35db19497f89110acf3e
++       detail
++           Un `Compiler.Process` dont le résultat est déjà complet lorsqu'il est renvoyé, puisque
++           les compilations de session s'exécutent de manière synchrone ; `complete()` fonctionne
++           toujours et le renvoie. `#classfiles` contient ce qu'a émis la compilation et `#save` le
++           matérialise.
+
+@ 0 15 0 140489fb2b12b7de01a97c867e2bc5d6
++           Scalac[3.8](Nil).on(classpath).session:
++             val process = Map(t"alpha.scala" -> t"class Alpha").compile()
++             process.classfiles.defines(Classpath / "Alpha.class")   // true
++           ```
++       entry #save   écrit les artefacts émis sous un répertoire, sous la forme `pkg/Name.class`
++           Prend tout type de chemin `Abstractable across Paths to Text`, en créant les
++           répertoires de package selon les besoins. Enregistrer dans un répertoire du classpath
++           de la session est la manière dont une macro compilée dans la session devient
++           expansible par ses compilations ultérieures.
++     entry #frontend   le compilateur et le contexte de la session dans leur état actuel, pour typer sans compiler
++     entry #compile   compile des sources nommées au sein de la session, de manière synchrone
++         `session.compile(sources)` — ou, avec la session contextuelle, `sources.compile()` —
++         exécute le compilateur sur le thread de l'appelant par rapport à la table de symboles
++         conservée et renvoie un `Scalac.Session.Process` dont le résultat est déjà complet. Le
++         processus emprunte la session, si bien que la compilation suivante attend qu'il soit
++         consommé.
++   entry .Sessional   la classe d'instance `aperture.Sessional` qui ouvre une `Scalac.Session` pour un `Setup`
+
+% 1 1 0 083f71636537b2e10b640ad8dfdc3ae9
+
+% 13 1 0 0f4c34e3fad178a909678af63d45e937
+
+% 13 1 0 0a82ae30f51d8df602e549be608e3a47
+
+@ 0 6 0 0546dfbc7407b8fc19543f9dde09bd4b
++   detail
++       `kotlincEdges(kotlinc)` est une liste d'une seule arête qui porte le `Kotlinc` qu'elle
++       pilote. Seul le backend JVM est modélisé : les autres backends de Kotlin émettent du klib
++       plutôt qu'un univers que connaît anthology. L'outil, nommé `kotlinc`, transpose un échec en
++       `Link.Error` de raison `CompilationFailed(notices)`, un plantage en `CompilerCrash` et un
++       compilateur impossible à configurer en `CompilerUnusable(t"kotlinc")`, comme le fait
++       `scalacEdges`.
+
+% 14 2 0 0a9042c27abc5261175fc10d57f34266
+
+% 0 1 0 02ae12fccf72d1330b8f00a7da5f4519
+
+% 14 2 0 07d742d5c5698de71051d6ffb6191fa8
+
+% 14 2 0 149e71f205d03356097732723850de66
+
+% 14 2 0 05e1c4a73a92b2b4039518643c3fa3c3
+
+@ 0 3 0 1ebd341da056cc5b18a7036617e2dad8
++     detail
++         `debug` est la valeur par défaut et la plus rapide à lier ; les modes release optimisent,
++         `releaseFull` le plus agressivement.
+
+@ 0 2 0 0e0645a452a0556a0b71e9019cc5d20a
++     entry .releaseFast
++       info
++           un build optimisé, qui privilégie le temps d'édition de liens
++     entry .releaseFull
++       info
++           un build entièrement optimisé
+
+% 14 2 0 04d4b8a66cd382fa062af972dfcd342e
+
+@ 0 2 0 0cca59b615f198a604a08c474093af61
++     detail
++         Lève `Toolchain.Error(t"clang")` pour un compilateur manquant, et de même pour un hôte de
++         build dont le triplet n'est pas reconnu lorsqu'aucun triplet n'est nommé.
+
+% 14 2 0 09453a1b8c70d1ec066a3cb6caaf5ea9
+
+% 14 2 0 1527526b8ce54a9419953ad811183603
+
+% 0 1 0 0828b4ed4954fd851bd161c78478fffa

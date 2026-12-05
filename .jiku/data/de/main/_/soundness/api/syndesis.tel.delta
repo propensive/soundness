@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 7 0 179c73aa4c75ee580953a5360c572b82
++         Die Nahtstelle hinter `advertise`, `browse` und `resolve`: Jede Leihgabe ruft einen
++         Start auf und in einem `finally` den passenden Stopp. Jeder Start nimmt den `Monitor^`,
++         unter dem das Backend seine Hintergrundaufgaben ausführt (sodass ein Abbruch des
++         Monitors sie beendet), ein `Probate.Shared`, eine `Tactic[Discovery.Error]` und das
++         `Loggable`, an das die `Activity` der Leihgabe geht. Ein Backend hält keine eigenen
++         Capabilities, und das erlaubt es, Leihgaben zu verschachteln — eine Suche
++         innerhalb einer Ankündigung. `Mdns.Responder` ist die mitgelieferte Implementierung;
++         das Given `discoveryBackends.mdnsSockets` baut eine über dem `Socket.Backend` im
++         Geltungsbereich.
+
+@ 0 5 0 00ac9d045603938e06d755f343a294f7
++       Eine Erweiterung auf `Discovery.Service`. Nach der Instanz wird sondiert, sie wird
++       beansprucht — in `Elsinore (2)` umbenannt, wenn ein anderer Host den Namen hält oder
++       dieser Responder ihn bereits ankündigt — und angekündigt; sie bleibt für die Dauer des
++       Blocks angekündigt, und ein Goodbye wird gesendet, wenn der Block endet, normal oder durch
++       eine Exception, oder wenn der `Monitor` abgebrochen wird. Der Block erhält ein
++       `Discovery.Advertisement`, aus dem der tatsächlich beanspruchte Name gelesen wird.
+
+@ 0 8 0 170c32c8b6629c5b057916e86f86611f
++       entry #join   fügt ein Mitglied mit einem Hostnamen und Adressen hinzu, als `Transport & Transport.Inlet`
++     entry #host   der Name dieses Hosts, wie seine Adressdatensätze ihn veröffentlichen
++     entry #addresses   die Adressen dieses Hosts, die seine A- und AAAA-Datensätze tragen
++     entry #send   sendet eine Nachricht per Multicast an die Gruppe; löst `Socket.Error` aus
++     entry #reply   sendet eine Unicast-Antwort an eine Adresse und einen Port; löst `Socket.Error` aus
++     entry #inlets   die Inlets zum Empfangen, einer pro beigetretenem Socket
++     entry #close   schließt den Transport, sodass jedes ausstehende Empfangen fehlschlägt
++   entry .Cache   die auf der Verbindung gehörten Datensätze, nach Name, Typ und Daten, unter Beachtung ihrer TTLs
+
+@ 0 6 0 07b84c8cf0feb98318a3f32333ea557d
++         `Mdns.Responder(open)` nimmt eine Funktion, die einen `Mdns.Transport` öffnet; der
++         Transport wird bei der ersten Leihgabe geöffnet und geschlossen, wenn die letzte endet,
++         und seine Empfangsschleifen und sein Cache-Bereiniger laufen als Aufgaben unter dem
++         `Monitor`, den die Leihgabe bereitstellt, sodass ein Abbruch dieses Monitors sie
++         ebenfalls beendet. Er ist ein `Discovery.Backend` und damit das, was `advertise`,
++         `browse` und `resolve` aufrufen; `discoveryBackends.mdnsSockets` ist einer über den
++         Sockets, und einer über einem `Mdns.Transport.Bus` ist die Art, wie ein Programm
++         getestet wird.
+
+@ 0 8 0 10271a009ad444f81163e15acd3ca9a4
++         Von RFC 6762 leistet er: dreimaliges Sondieren im Abstand von 250 ms, mit Umbenennung bei
++         Konflikt und Tiebreaking zwischen gleichzeitigen Sondierungen; zweimaliges Ankündigen
++         im Abstand von einer Sekunde; Verteidigen eines etablierten Namens und erneutes
++         Sondieren (mit Umbenennung, wenn die Sondierung beantwortet wird), wenn eine spätere
++         Antwort mit ihm in Konflikt steht; Beantworten von Abfragen, mit Known-Answer-
++         Unterdrückung, einer zufälligen Verzögerung von 20–120 ms für geteilte Datensätze,
++         Zusammenfassung gleichzeitig fälliger Antworten in einer Nachricht und
++         Legacy-Unicast-Antworten für einen Abfragenden, der nicht auf Port 5353 ist; Goodbyes;
++         Suchen unter Beachtung der TTL mit exponentiellen erneuten Abfragen; und Auflösen.
++         Seine eigenen Echos erkennt er an der Nachrichten-ID.

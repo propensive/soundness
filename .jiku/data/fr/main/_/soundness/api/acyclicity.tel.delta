@@ -1,0 +1,128 @@
+jiku 2 language
+
+@ 0 3 0 0b1ccd88bae685f21a15951c719f54ba
++     Un `Dag` se dessine sous la forme d'un document DOT de GraphViz à travers `Dot`, avec
++     `dag.dot` sur un `Dag[Text]` ; la bibliothèque `dendrology` dessine tout graphe
++     `Topological` dans le terminal, et `Dag#layered` en organise un en couches minimisant les
++     croisements à son intention.
+
+@ 0 2 0 1b41d96e634f95bb1091845b3886876b
++     detail
++         Là où commence un build ou une installation. Porte sur le graphe entier, si bien qu'aucune
++         reconnaissance n'est nécessaire.
+
+@ 0 4 0 04d603044bc703551ff6f9d3a13cba4c
++     detail
++         Construit une `Topology` dont les nœuds sont déjà dans l'ordre topologique, et la gèle. La
++         forme gelée conserve les deux directions d'adjacence, si bien que `predecessors` n'exige
++         aucune reconnaissance, et répond à `reaches` en O(1) une fois sa matrice d'accessibilité
++         construite ; `closure` et `reduction` sur un `Dag` passent par elle. Un graphe interrogé
++         ainsi de façon répétée devrait être gelé une seule fois.
+
+@ 0 2 0 0cb9d27e3f83c22c106782a6627ae41f
++     detail
++         `subgraph(reachable(node))`, sans reconnaissance nécessaire : le sous-graphe induit de
++         tout ce qui se trouve sous le nœud.
+
+@ 0 7 0 02c65ae3364ed60f199e9b9316a7b4d0
++     detail
++         Chaque nœud est affecté à une couche, les dépendances au-dessus des nœuds qui en
++         dépendent, et chaque couche est ordonnée pour réduire les croisements entre les liens qui
++         la relient à ses voisines — l'approche en couches de Sugiyama, telle que la dessine `dot`
++         de GraphViz. Le `Ranking` dans la portée décide de la couche : la valeur par défaut du
++         compagnon, `Ranking.LongestPath`, place chaque nœud une couche sous sa dépendance la plus
++         profonde ; `import rankings.balancedRanking` tire chaque nœud ayant des dépendants vers la
++         couche située au-dessus de son dépendant le moins profond. Le `LayeredDagDiagram` de
++         `dendrology` rend le résultat.
+
+@ 0 7 0 1fe4615e6e3fc13b0351442ac028b1ab
++   detail
++       Un `Digraph[node]` est un graphe orienté fini, sous forme d'une map ordonnée par insertion
++       qui associe à chaque nœud l'ensemble des nœuds vers lesquels il pointe — ses dépendances,
++       selon la lecture en dépendances. Chaque cible d'arête est un nœud, si bien que les
++       constructeurs ferment l'ensemble de nœuds et qu'une arête pendante est irreprésentable.
++       Rien dans un `Digraph` ne présuppose l'acyclicité : c'est ce que renvoient les
++       modifications non vérifiées d'un `Dag` (`+`, `++`, `map`, `flatMap`), ce que matérialise
++       `explore` à partir d'une fonction de successeurs, et ce qu'est un graphe avant
++       qu'`acyclic` l'ait vérifié.
+
+@ 0 1 0 12d7ec3ae01f7ff5124ce6605a2b3005
++     detail
++         Un seul passage sur les arêtes ; aucune reconnaissance n'est nécessaire, puisque la
++         question porte sur le graphe entier.
+
+@ 0 8 0 0d083eb82d08af780355fc3119e67127
++       La mutabilité est l'ensemble de capture, comme pour un `Array` : une `Topology[node]^` est
++       modifiable, et `Topology.freeze` la consomme pour donner une `Topology[node]^{}`, sur
++       laquelle `add`, `remove` et `bypass` ne sont pas appelables et rien ne peut jamais
++       changer. La forme gelée est celle destinée aux requêtes — elle porte les instances
++       `Nodal`, `Bidirectional`, `Topological`, `Reachable` et `Invertible` — et conserve les
++       deux directions d'adjacence dans des tableaux denses, les sources et les puits étant
++       maintenus, si bien que `predecessors` n'exige aucune reconnaissance de `LinearScan`. Sa
++       matrice d'accessibilité, construite à la première utilisation en O(e·n/64), répond à
++       `reaches` en O(1) et sert `closure` et `reduction`.
+
+@ 0 1 0 0cfe2f0e3650ff4a09c6ba1928fd7dfc
++   entry .bidirectional
++     info
++         l'instance `Bidirectional` d'une topologie gelée, sans reconnaissance
+
+@ 0 1 0 077fa3c7621ccf92104e7e40b5f4d315
++     detail
++         Aucune reconnaissance n'est nécessaire : la topologie stocke les deux directions.
+
+@ 0 7 0 0c0defc6f8184bf50811359f886e531b
++       Les méthodes renvoient des `murmuration.Iterator`, la chose la moins coûteuse que toute
++       représentation puisse produire ; les extensions les transforment en `Set` et en `List`.
++       Une instance personnelle qui dispose d'un itérateur de la bibliothèque standard
++       l'enveloppe avec `Iterator.from(…)`. Une *fonction* de successeurs, `node =>
++       Iterable[node]`, n'est délibérément pas `Nodal` — elle n'a ni ensemble de nœuds fini ni
++       `has` décidable — et `explore` en matérialise une en `Digraph`. Une représentation qui
++       stocke aussi les prédécesseurs l'indique à travers `Bidirectional`, et une représentation
++       dont les valeurs ne peuvent contenir aucun cycle, à travers `Topological`.
+
+@ 0 6 0 022b58d92c4a586510fe99edc9275efa
++       Les éléments sont insérés un par un ; chaque insertion trouve ses parents immédiats en
++       descendant depuis les maxima actuels et ses enfants immédiats en remontant depuis les
++       minima actuels, en élaguant des sous-arbres entiers dès qu'une comparaison les exclut, et
++       chaque comparaison est mémoïsée, si bien que l'on compare bien moins que toutes les paires
++       ordonnées. Deux éléments équivalents selon la relation (chacun ≤ l'autre) sont fusionnés :
++       le second devient un alias du premier, et les requêtes sur l'un répondent pour les deux.
+
+@ 0 11 0 0ca49ece4e40e296081ca26439cf19d6
++   detail
++       Le résultat de `Dag#layered` (et de l'extension `layered` sur tout graphe `Topological`).
++       Chaque nœud est affecté à une couche — par `Ranking.LongestPath`, une couche sous sa
++       dépendance la plus profonde, si bien que les sources partagent la couche 0 ; ou, avec
++       `import
++       rankings.balancedRanking`, tiré vers la couche située au-dessus de son dépendant le moins
++       profond — et une arête qui s'étend sur plus d'une couche passe par un
++       `Layering.Vertex.Virtual` dans chaque couche intermédiaire, si bien que chaque lien du
++       résultat relie des couches adjacentes. Les sommets de chaque couche sont ensuite ordonnés
++       pour réduire les croisements entre les liens qui la relient à ses voisines, en alternant
++       des balayages par médiane pondérée et des transpositions adjacentes, jusqu'à
++       vingt-quatre balayages ou jusqu'à ce que le dessin soit planaire — la méthode de Sugiyama,
++       telle que la dessine `dot` de GraphViz.
+
+@ 0 1 0 1786b8c11ff6b132093bd14fdac2141d
++ entry .explore
++   info
++       `start.explore(dependencies)` : matérialise une fonction de successeurs en `Digraph` par
++       exploration depuis un nœud
+
+@ 0 1 0 17150df723ffb939017f0532d2e84740
++   detail
++       Porte sur le graphe entier, si bien qu'aucune reconnaissance n'est nécessaire sur une
++       représentation qui ne stocke que la direction avant.
+
+@ 0 2 0 18ad66b7a4fc8a750bfb534606f68284
++   detail
++       Un seul passage sur toutes les arêtes, si bien qu'aucune instance `Bidirectional` ni
++       aucune reconnaissance n'est nécessaire : la question porte sur le graphe entier, et non
++       sur un nœud.
+
+@ 0 1 0 002e91282346bc550fb8b18a41879869
++ entry .layered
++   info
++       tout graphe `Topological` organisé en couches minimisant les croisements, sous forme de
++       `Layering`

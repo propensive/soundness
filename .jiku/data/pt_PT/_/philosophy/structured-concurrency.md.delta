@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 4 0 0925b680f9d6aa4614a47dcee22d6201
++ A concorrência no Soundness é estruturada: as tarefas são criadas dentro de um âmbito que é o seu
++ dono, e esse âmbito não termina até que as suas tarefas terminem. Uma falha numa tarefa se
++ propaga para as suas irmãs e para a sua mãe, em vez de desaparecer sem ser notada, e cancelar um
++ âmbito cancela tudo o que está abaixo dele. Os tempos de vida concorrentes aninham-se como os
+
+@ 0 1 0 118eeef5a72bf739001b9d0940487727
++ o trabalho sequencial, e nenhuma tarefa sobrevive ao âmbito que a lançou.
+
+@ 0 1 0 0521812c4d355b53113ee3681f347f4d
++ ## O âmbito é dono da tarefa
+
+@ 0 2 0 0e96a5be72fcb6ba1c06745a403696e6
++ `supervise` abre um âmbito; `async` cria tarefas dentro dele. O âmbito não retorna até que os seus
++ filhos se tenham resolvido, quer algo os tenha aguardado, quer não:
+
+@ 0 1 0 1f7e41450e97908809bd4529a4332a0d
++ algo corre mal, que é o único caso para o qual vale a pena projetar.
+
+@ 0 3 0 08d2294dc3c083ff17134feeaec49b08
++ a sua exceção é impressa, ou engolida, ou entregue a um handler que não faz ideia do que se estava
++ a tentar fazer. A falha de uma tarefa propaga-se para o âmbito que é o seu dono, que cancela os
++ outros filhos desse âmbito — porque o trabalho empreendido em nome de uma computação que já
+
+@ 0 1 0 1fc59f382988f0e91eaed1088df9eaaf
++ **O cancelamento alcança a subárvore inteira.** Cancelar um âmbito cancela os seus filhos, que
+
+@ 0 2 0 0a76ff41cb5d90b40aff3c101ffeedda
++ **Nada sobrevive à sua razão de existir.** Uma tarefa não pode sobreviver ao âmbito que a
++ lançou, então “aquele trabalho em segundo plano ainda está a ser executado?” tem uma resposta
+
+@ 0 2 0 1d58769acf4b1a1118c6ec273e9e0b2c
++ Um âmbito precisa de decidir o que fazer com um filho ainda em execução quando o corpo do pai
++ termina, e essa decisão é explícita em vez de presumida. A *sucessão* nomeia-a:
+
+@ 0 1 0 02ad5cd4dde4d57410d1722182e09719
++ predefinição.
+
+@ 0 3 0 04b2bae44346d8cf02edaa4c43772b5d
++ Um `daemon` é a exceção deliberada: um trabalho fire-and-forget que o âmbito não aguarda e que
++ cancela quando termina. Ele ainda assim não pode sobreviver ao seu âmbito — só é não estruturado
++ no sentido de que nada aguarda o seu resultado.
+
+@ 0 1 0 0e400768c72264f0107c340fe012ed64
++ bloquear diz isso na sua assinatura:
+
+@ 0 1 0 047679c5f70c4e721cdf0ff09e9854ef
++ laço de eventos sobre os waitable sets do WebAssembly — encaixa-se sem mudar nenhum código que
+
+@ 0 1 0 1959d17654ba4d661063aec0f26d6944
++ resposta é “não para onde talvez se tenha presumido”.
+
+@ 0 3 0 1861fa721b2dc5550c1c795c340de265
++ A estrutura restringe o que pode ser expresso. Um trabalho que realmente precisa de sobreviver ao
++ âmbito que o iniciou — um serviço em segundo plano iniciado durante um pedido, digamos —
++ não pode simplesmente ser criado e esquecido; ele precisa de pertencer a um âmbito que viva o
+
+@ 0 1 0 10212c5a158097ca1395dd1bbc620256
++ Veja [âmbitos delimitados](delimited-scopes.md) para a forma geral da qual isso é uma instância,

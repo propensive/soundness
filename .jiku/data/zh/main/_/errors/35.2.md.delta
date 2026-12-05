@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 2 0 0644bf6da3f3e93e17bcabf3d6907485
++ 该宏通过 `Encoding.unapply` 查找编码。
++ 如果 JVM 不认识该名称，宏就会中止。
+
+% 0 1 0 040dc8feec623e6312be9ee1bcf38900

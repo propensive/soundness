@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 15e39d0269d9b9d004d898c41437e773
++ Uma imagem de contentor costuma ser a saída de uma ferramenta. Aqui ela é três expressões: um
++ ficheiro num arquivo tar, uma camada feita do arquivo tar e uma imagem feita da camada. Nada é
+
+@ 0 1 0 1532e2abb3e6461303f23724d7214195
++ [Construir uma imagem](../../soundness/modules/docker.md#building-an-image) nomeia as partes, e

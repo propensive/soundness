@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 17cce71e69c3b3190a9653fddfd805c3
++ **示例。** `↯/s.70.1.1 the path /  was invalid because the root has no parent`
+
+@ 0 1 0 153ec4b4f9adfe9e08b7cf6b8642a437
++ **示例。** `↯/s.70.1.2 the path was invalid because the root is not valid`
+
+@ 0 2 0 0a2d30a050cb535e0e9e6f6735bb9778
++ 试图在根不兼容的两条路径之间进行相对化或连接。
+
+@ 0 1 0 1c74b59a58eb2b30113272d3c1ad89a7
++ **示例。** `↯/s.70.1.3 the path was invalid because it does not have the same root as the source`
+
+@ 0 2 0 0682175a1478f451164d06e806d0614c
++ **解决方法。** 在相对化之前确保两条路径具有相同的根；否则，全程使用绝对路径。
+
+@ 0 1 0 0b5bacb47d68a5f209bdd5ed82ccf38f
++ **示例。** `↯/s.70.1.4 the path was invalid because the name is not valid`
+
+@ 0 2 0 14cd770a78dc48d3128a2ded3ac8f470
++ **解决方法。** 在把组成部分名称组合成路径之前，按照目标平台的规则清理它们。

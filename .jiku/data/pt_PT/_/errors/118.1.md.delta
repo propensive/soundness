@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0a8b666fa9ae85b118f117a42adf222c
++ conformidade com o schema. Cada motivo carrega a posição em que foi encontrado.
+
+@ 0 1 0 1643618ae2bb76d71e30b64c49d71359
++ A mensagem nomeia a posição e a regra. A análise recupera-se onde pode, de modo que um documento

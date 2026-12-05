@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 039ddfb413cf9c661d81160d2dbd7450
++ Um glob é a sintaxe de caracteres universais da linha de comando, e `g"…"` faz de um glob um padrão. Um
+
+@ 0 1 0 0fd082130576a80c1211124fcdcaefd0
++ [Globs](../../soundness/modules/patterns.md#globs) traz a sintaxe completa, e a sua tradução para

@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 0549dc5ba251fcb502a5760caa3d9f7f
++       so `nn` does not strip it and `Unset | value` normalizes predictably in given
+
+@ 0 1 0 113ef9ad84c5584b0847ee72b54dc723
++       parameterized rather than selected through a `Self` member), and `Findable`,
+
+@ 0 1 0 13b90761e2e31ff818eab13349c483a5
++ entry .internal   the macro implementations behind the proofs and the optimized `or`

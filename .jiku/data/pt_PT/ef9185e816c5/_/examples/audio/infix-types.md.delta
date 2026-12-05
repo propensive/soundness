@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 1d25f930ae43bf6913e26f3bebaec4e7
++ `Audio in Wave` lê-se como se escreve: áudio, no formato WAV. Um `Audio in Aiff` é outro tipo,
++ então um som num formato nunca é enviado para onde o outro é esperado.
+
+@ 0 1 0 066667ca1552578f127238f97108e5f8
++ [Converter e escrever](../../soundness/modules/audio.md#converting-and-writing) descreve a

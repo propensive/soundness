@@ -1,0 +1,610 @@
+jiku 2 language
+
+@ 0 3 0 04ba63527827a383002e825f24f56117
++     uma biblioteca de PDF externa. A sintaxe de objetos de um documento (COS), as suas tabelas de
++     referências cruzadas, os seus filtros de stream e a sua criptografia são todos implementados
++     aqui, e o que um programa enxerga é tipado: as páginas e a sua geometria como valores `Page`
+
+@ 0 1 0 115dbb01d6913dba0b8f3ce0805779b8
++     uma árvore de `Bookmark`s, links e notas como `Annotation`s, e ficheiros incorporados como
+
+@ 0 1 0 033c800287918fd21fb1b3b3b82343d9
++     indiretas e indexados por uma tabela de referências cruzadas no fim do ficheiro; é o enum
+
+@ 0 2 0 07203b6f785760051ed6fa088f78acbc
++     tabela de referências cruzadas que mente é reconstruída varrendo o ficheiro em busca de
++     objetos, um stream cujo comprimento declarado está errado é medido até ao seu `endstream`,
+
+@ 0 3 0 06ef5a6b176a1ce00c4347b5657056db
++     Um documento é **aberto** dentro de um âmbito. A abertura mapeia o ficheiro e lê o seu
++     cabeçalho e a sua cadeia de referências cruzadas (e, para um ficheiro criptografado, verifica
++     a palavra-passe), e o bloco executa com um `Pdf` contextual, alcançado através do acessor `pdf` do
+
+@ 0 1 0 034f075995370795118df2b054eea703
++     `Spring` sobre o payload de um stream), enquanto tudo o que é descodificado — `Data`,
+
+@ 0 5 0 12a53cf40a19f2d8097788c80d094a2b
++     estão disponíveis, e as edições são registadas como uma *atualização incremental* quando
++     o âmbito se fecha: os bytes originais ficam onde estavam, e os objetos alterados são
++     acrescentados com uma nova secção de referências cruzadas, de modo que um leitor que só
++     entende o ficheiro original ainda vê um documento válido. `create[Pdf]` cria um documento
++     novo com a mesma superfície e escreve-o inteiro, num irmão temporário movido atomicamente
+
+@ 0 1 0 00588234161c08b30aa07548be3bbe38
++     Os payloads de stream são descodificados através de qualquer cadeia de filtros que o stream
+
+@ 0 4 0 0bf1a4a61514ea8d0a147d784f8a7e4e
++     `JPXDecode`, `CCITTFaxDecode`, `JBIG2Decode`) não são descodificados: uma cadeia para no
++     primeiro deles e o payload é devolvido como a imagem ainda codificada. O handler de
++     segurança padrão é suportado, com RC4, AES-128 e AES-256; uma palavra-passe é uma `Password`,
++     então um `Cloak` (como `cloaks.heapCloak`) precisa de estar no âmbito para abrir um ficheiro
+
+@ 0 1 0 0d2bdfb1284627b10dbb897e23b5b922
++     - `facsimile.file` — a ponte para o sistema de ficheiros e para bytes: `PdfFile`, o
+
+@ 0 1 0 05bcf47d87a32ac7111d9d461f8cb825
++     import (o seu `Openable` está no objeto companheiro de `PdfFile`), mas `path.open[Pdf]()`,
+
+@ 0 1 0 02dfc858962e8cfa1da6557a4b570232
++     `import soundness.*` não importa givens. Dentro de um âmbito, `pdf` é o documento
+
+@ 0 1 0 04a02facd557be1311dce2bd4bc70e76
++ entry .Pdf   um documento PDF aberto: a capability com âmbito através da qual cada leitura e cada edição são resolvidas
+
+@ 0 1 0 0fff03d56a9efba618aac9d397d5e24e
++       Ele só existe dentro de um âmbito aberto por `PdfFile#open`, `path.open[Pdf]()`,
+
+@ 0 2 0 14456bd3b4b1ffdb00fd912b27d033dc
++       do nível do pacote devolve, e é uma capability: o compilador confina-o ao âmbito, junto
++       com cada valor que ainda é resolvido através dele.
+
+@ 0 1 0 0938e1cf6682e8380e06010cd4bb9792
++       `#bookmarks`, os ficheiros incorporados `#attachments`, os rótulos de página `#pageLabel`
+
+@ 0 1 0 06df55e6f5801f731d7434f75d7e1416
++       pelo número, `#resolved` segue uma referência, e `#payload` e `#spring` descodificam um
+
+@ 0 1 0 0a0e0032de72d913178797bb5a377895
++       que um âmbito aberto com `Read & Write` (ou `create[Pdf]`) fornece: `set`, `allocate`,
+
+@ 0 1 0 02cb318832790832122700158f476679
++       `appendPage` e `removePage`. As edições acumulam-se numa sobreposição que cada leitura
+
+@ 0 1 0 0127f0fd3cbba18d18d41b56ab1a0518
++       imediatamente, e são escritas como uma atualização incremental quando o âmbito se fecha.
+
+@ 0 1 0 0b31e8bcaf64eac9000fe9f006c2d9f8
++       A robustez vem embutida, sem precisar de adesão. O cabeçalho `%PDF-` é aceite em
+
+@ 0 2 0 064afa9f1c063fc60115a00af7d21a54
++       é percorrida de forma estrita, e se qualquer parte dela estiver em falta ou corrompida, o
++       ficheiro inteiro é varrido em busca de marcadores `N G obj`, a cópia mais recente de cada
+
+@ 0 1 0 1fa6978ae3a8fd870e0e16a3a5d4e308
++       atualização incremental não tem secção à qual se encadear: abri-lo para escrita lança
+
+@ 0 1 0 1a467acf35a4f41a1f97b3c60719e472
++       Cada método que pode falhar recebe uma `Tactic[Pdf.Error]`.
+
+@ 0 1 0 18b49afd88ada613096874b27ed2baf0
++         tida como confiável, e um ficheiro sem ele lança `Pdf.Error` com `NotPdf`. Um documento
+
+@ 0 1 0 1494aefd476e880805de44f66ebe42ae
++     entry #major   a versão maior, `1` para cada documento que a ISO 32000-1 abrange
+
+@ 0 1 0 192d36075677226015ee698354ce8c6e
++   entry .Attachment   um ficheiro incorporado da name tree `/EmbeddedFiles` do documento
+
+@ 0 3 0 09b0f10530bcaa0d10e50ece9dd485c5
++         materializados quando `Pdf#attachments` o lista, mas o seu `#data` ainda é lido através
++         do documento, então um `Attachment` fica confinado ao âmbito em que foi listado: chame
++         `data` dentro do âmbito e guarde o resultado.
+
+@ 0 1 0 02ca822693569b0c02548d1fd0b56932
++     entry #filename   o nome da especificação de ficheiro, de `/UF` ou `/F`, se fornecido
+
+@ 0 4 0 05a5f048f4f8bb7d1202a3508520136d
++     entry #mediaType   o `/Subtype` do stream incorporado, o tipo de média com que o ficheiro foi declarado
++     entry #data   os bytes do ficheiro incorporado, descodificados através dos seus filtros
++         Lê o stream incorporado através do documento, então só funciona dentro do âmbito em
++         que o anexo foi listado. Um anexo cuja especificação de ficheiro não tem stream
+
+@ 0 1 0 172754301b4886b0039dce1667a53617
++   entry .Error   lançado quando um documento não pode ser lido, descodificado, descriptografado ou escrito
+
+@ 0 3 0 0d4f65282ffd42f9174b61bd828581a4
++         `Pdf.Error.Reason` que carrega o seu próprio número e a sua mensagem. É lançado através de
++         uma `Tactic[Pdf.Error]`, que cada método de leitura e de edição recebe, e é o único
++         erro que a biblioteca lança: falhas do sistema de ficheiros ao abrir ou ao registar um
+
+@ 0 1 0 0728dfbb4c1ba0cc1a529308af96a11d
++         2. `Truncated` — _the PDF file ended unexpectedly_: o parser chegou ao fim do ficheiro
+
+@ 0 1 0 1536b17483a68ddb16be39fd3af2b9e9
++             pôde ser encontrado no seu contentor.
+
+@ 0 1 0 0955f21e14473071039ba569869e798c
++             `ASCIIHexDecode`) rejeitou a sua entrada.
+
+@ 0 1 0 1589ae7a44fbc9691a77bc6e92d90ffb
++             ficheiro não pôde ser aberto ou escrito, ou o ficheiro já existe e
+
+@ 0 2 0 1b5cf16d6f0191f21c424f3bd0fe110e
++             quando um `Data` em memória é aberto com `Write`, ou quando um âmbito de escrita
++             sobre um ficheiro cuja tabela de referências cruzadas precisou ser reconstruída por
+
+@ 0 1 0 1ab4a1514273ac12171eea7d1d4b0977
++   entry .Font   uma fonte tal como os recursos de uma página a declaram, com as suas larguras e a sua descodificação de códigos
+
+@ 0 1 0 1a88f0a98a345ecd07382b1f8759fdcc
++         Uma `Pdf.Font` é um valor puro, totalmente materializado — ela sobrevive ao âmbito —,
+
+@ 0 1 0 02bb3a76fc0d8dd90c4218d0f47b658b
++         ISO 32000-2 §9: `Type1`, `MmType1`, `TrueType`, `Type3` (que também carrega a sua
+
+@ 0 1 0 072c2970a74fd9f218b12e2439c3c140
++         fonte composta, cujos códigos têm dois bytes). Os cinco partilham `#baseFont`,
+
+@ 0 3 0 13297181567e882605eab6df2dd2be1e
++         Descodificar um operando de exibição de texto para Unicode usa a melhor informação que
++         o ficheiro oferece: primeiro o mapa `/ToUnicode` da própria fonte, depois as suas
++         `/Differences`, depois a sua codificação base declarada (`WinAnsiEncoding`,
+
+@ 0 1 0 0d4b58eb51c158100b28b8413d7cac00
++         descodificado como U+FFFD. As larguras vêm do array `/Widths` (ou de `/W`, para uma
+
+@ 0 1 0 09ce1af44d05f89419ade0863ca81148
++     entry .Standard   as catorze fontes padrão que cada leitor de PDF tem, cada uma com o seu nome PostScript
+
+@ 0 2 0 1a5e305534aca01b15582bbaefd1bb43
++           Times, `CourierNewPSMT` para Courier, com as suas variantes em negrito e itálico), com
++           ou sem uma tag de subconjunto como `ABCDEF+`, é reconhecida como `#standard`, e as suas
+
+@ 0 1 0 082650baa6906ffe07fb912cf282887f
++         `/DW`, por omissão 1000) para uma fonte composta; das métricas embutidas de uma fonte
+
+@ 0 1 0 0220eda3b7d8b5da03f2aecbcc9c9ae2
++     entry #codes   os códigos de carácter de um operando de exibição de texto: bytes, ou pares big-endian para uma fonte composta
+
+@ 0 1 0 1d5b9202689fda2b04e85203312761bf
++         cobre. Esta é a descodificação que `Page#text` e `Page#runs` usam.
+
+@ 0 2 0 1724909ad31c0e080bb70f2c2669d21b
++         `#created` e `#modified`. `Pdf#info` lê-o, e `setInfo` escreve um de volta, omitindo os
++         campos ausentes. Um `Info` é um valor puro e escapa do âmbito.
+
+@ 0 2 0 110d6e27835f00651beb3dd7ef1fa8e6
++         como erro, já que ficheiros reais estão cheios de datas levemente erradas.
++     entry .Timing   uma data do dicionário de informações: um timestamp e, se fornecido, o seu deslocamento em relação ao UTC
+
+@ 0 1 0 067dc6382b654fdd0fbdc5b0ee73c75c
++         `Pdf.Matrix` é o alias de tipo `Affine[Double]`, partilhado com o SVG. O PDF
+
+@ 0 1 0 12ebb60914c6e77609bd437a29bb33c5
++         do espaço do utilizador, com significado apenas sob a matriz de transformação atual. Os
+
+@ 0 2 0 0a7bcd5415b2221e18009328d27151e9
++         - `Unrecognized(operator, operands)`: qualquer operador não listado, mantido com os seus
++           operandos em vez de falhar, como uma secção de compatibilidade `BX`/`EX` exige. Um
+
+@ 0 1 0 00c739fba02bcd2c1c914c328be6f44d
++   entry .Rect   um retângulo no espaço do utilizador predefinido, como quatro comprimentos tipados em pontos
+
+@ 0 3 0 11bbfa15571163fb1fce4b70a64f51b7
++         `#right`, `#top`. Um retângulo lido de um ficheiro é normalizado para os cantos inferior
++         esquerdo e superior direito, qualquer que seja a ordem em que o ficheiro deu os seus
++         cantos, e escalado pelo `/UserUnit` da página; um escrito num ficheiro é escrito como
+
+@ 0 2 0 16f7fea47f6101d21909f1411d5bc44d
++   entry #trailer   o dicionário trailer, tal como a secção de referências cruzadas mais nova o deixou
++       As entradas do trailer mais novo, com as entradas das secções mais antigas por baixo
+
+@ 0 3 0 0e225bd1eee66ca01b22312593f418b0
++       Um documento criptografado já está desbloqueado quando o bloco do âmbito executa — a
++       palavra-passe vazia é tentada quando nenhuma é fornecida, o que cobre um ficheiro criptografado
++       apenas para restringir permissões —, então isto diz o que o ficheiro é, e não se algo
+
+@ 0 1 0 00c0de1f57f2afde0b171be6ba312271
++       `CircularPageTree`, e um ordinal além da última página lança `MissingPage` com o seu
+
+@ 0 2 0 12fc3ecc64565f09125983365e90c968
++       A `Page` captura o documento e não pode sair do âmbito; as suas caixas, o seu texto, as suas
++       fontes e as suas anotações podem.
+
+@ 0 1 0 18802214001842530577bdf5c2bddf70
++       antigo do catálogo, resolvendo cada um para um `Destination` com a página dada como o seu
+
+@ 0 3 0 187de8da9119c1c503e3282dc0ed3de1
++       cada item, o seu destino (de `/Dest`, ou do `/D` de uma ação `/GoTo`, com um destino
++       nomeado sendo consultado) e os seus filhos. Um ciclo na cadeia de irmãos ou de filhos
++       interrompe a travessia, em vez de entrar em laço. O resultado é puro e escapa do âmbito;
+
+@ 0 1 0 117f29a37d488bf401098ba9da476055
++   entry #attachments   os ficheiros incorporados no documento, da name tree `/EmbeddedFiles`
+
+@ 0 1 0 0069771ad3fbd6f517ec7db4c9c52cc0
++       através do documento, então a lista fica confinada ao âmbito.
+
+@ 0 1 0 01988d0694b498c00a87b4f13ce5b5c7
++       de `/St` (por omissão 1) no início do intervalo. Sem uma árvore `/PageLabels`, ou para
+
+@ 0 1 0 1d1574f6ba8cf9f51092733c9a3776f7
++       O payload descodificado do stream `/Metadata` do catálogo, que é XML, ou `Unset` se não
+
+@ 0 1 0 0c539366b3d00ed011e3f8d3aec6ec72
++       Lê o `/Info` do trailer, com cada entrada de texto descodificada de PDFDocEncoding ou de
+
+@ 0 1 0 1ade06d0f832048819ebeedbef3130b0
++       cache, depois do seu deslocamento registado no ficheiro, ou do object stream no qual ele
+
+@ 0 1 0 12980a97cb2c08b51f4202d05040b9f7
++       deslocamento registado contém outra coisa é encontrado varrendo o ficheiro. Um objeto
+
+@ 0 1 0 01a0433d5508cf0b11fadd9dbfd1d5e6
++       Um `Cos.Ref` é consultado com `#apply`; qualquer outro `Cos` é devolvido como está. É a
+
+@ 0 1 0 1cdb4481972128b2025120cdc8863c75
++   entry #payload   os bytes descodificados de um stream, inteiros
+
+@ 0 1 0 1021d7f46698d223014f2356bb865f47
++       marcador —, descriptografa-os se o documento for criptografado e passa-os pela cadeia de
+
+@ 0 1 0 0f7fba74c4c3bb1b13d6c2a7d256f90b
++       `RunLengthDecode`, cada um com o seu preditor PNG ou TIFF se `/DecodeParms` pedir um. A
+
+@ 0 1 0 012aafca7f98182e1a18c2f3da11b5f0
++       `Pdf.Error` com `UnknownFilter`, e um codec que rejeita a sua entrada lança
+
+@ 0 2 0 03c9358c78a4b7b4182f024dd019c3d4
++   entry #spring   os bytes descodificados de um stream como um `Spring` de chunks rematerializável
++       Onde `#payload` materializa um stream inteiro, `spring` devolve um `Spring[Data]` cujo
+
+@ 0 3 0 0f911b6a3c3b2ccd0c03561123b572e8
++       e descodifica através da mesma cadeia de filtros como um pipeline de streaming (o
++       inflater e o descompressor LZW de pneumatic, com os preditores e os descodificadores
++       ASCII reunidos atrás deles), de modo que um ficheiro incorporado ou uma imagem grande
+
+@ 0 1 0 056f02d24126cd1f0bf54561ab264a8f
++       sobreviver ao âmbito. Um stream criptografado é descriptografado inteiro antes da
+
+@ 0 1 0 0e9f5d8ca6c39e210c4341642f075459
++         Um enum dos destinos explícitos da ISO 32000-2 §12.3.2.3, com a página dada como o seu
+
+@ 0 1 0 1f2930a06d47baaa0eb3996e3985c8ff
++         do utilizador:
+
+@ 0 1 0 05c59a01cb64007f1b2509726d325d45
++         `addLink` e `setBookmarks` escrevem-nos.
+
+@ 0 1 0 1903132ef4a8abe8000e862840062d86
++         Uma extensão sobre `Destination`, já que cada caso declara um campo `page` próprio.
+
+@ 0 1 0 02f97af118fa4f3912b17d767694ed4f
++ entry .Page   uma página do documento, com os seus atributos herdados aplicados
+
+@ 0 1 0 059f062bd597c29e1cd516e1f7259ada
++       através do documento, então captura o `Pdf` e não pode sobreviver ao âmbito; tudo o que
+
+@ 0 3 0 0ac2f7a0145d692e1a8164207200aaca
++       As caixas seguem as predefinições do formato: um `/MediaBox` é obrigatório (na página ou num
++       ancestral); a crop box tem como predefinição a media box; e as caixas bleed, trim e art, que não
++       são herdáveis, têm como predefinição a crop box. Cada caixa é escalada pelo `/UserUnit` da
+
+@ 0 1 0 09dc26bcbdded38817307dad44f3854d
++       crop box, com os seus eixos trocados quando a página está girada um quarto de volta em
+
+@ 0 2 0 0dbb140dd09868b817c699b9c621a4d1
++   entry #userUnit   o tamanho de uma unidade do espaço do utilizador em múltiplos de 1/72 de polegada: `/UserUnit`, por omissão 1
++       Não é herdável. Cada caixa da página é multiplicada por ele, então uma página que
+
+@ 0 4 0 1574b7c4573b3b82079d275530f5d6ed
++   entry #cropBox   a crop box, tendo como predefinição a media box
++   entry #bleedBox   a bleed box, tendo como predefinição a crop box
++   entry #trimBox   a trim box, tendo como predefinição a crop box
++   entry #artBox   a art box, tendo como predefinição a crop box
+
+@ 0 2 0 1fb22d2523a8e999060433ffbd31524a
++   entry #width   a largura exibida: a largura da crop box, ou a sua altura quando a página está girada um quarto de volta
++   entry #height   a altura exibida: a altura da crop box, ou a sua largura quando a página está girada um quarto de volta
+
+@ 0 1 0 00e3faa69de019690c4292c083a95e45
++   entry #content   o content stream da página, descodificado
+
+@ 0 1 0 0522fa518c8ec96c16ba9435927d3cc6
++       tratado como um só — descodificado através dos filtros de cada stream e concatenado com
+
+@ 0 1 0 15bef8541c5a910d050fd1e166df4075
++   entry #runs   cada operação de exibição de texto, descodificada e posicionada, como `TextRun`s
+
+@ 0 2 0 196f837dc89713560c6bafdeee6131f9
++       `NextLineShow` e `NextLineShowSpaced` como um `TextRun` com o seu texto Unicode, a sua
++       fonte, o seu tamanho efetivo, a sua origem na linha de base e o seu avanço, em pontos. Para um
+
+@ 0 2 0 111768f9328454121f29e66595b1421d
++       juntam, um intervalo ao longo de uma linha de base torna-se um espaço, e uma mudança de linha
++       de base torna-se uma quebra de linha — a fidelidade de `pdftotext -raw`. O texto num modo de
+
+@ 0 4 0 1b8d0eb11d48b4100bf908955a3e1417
++       Lê o array `/Annots` da página: um `/Link` com o seu destino (explícito, através de uma
++       ação `/GoTo`, ou nomeado) e a sua URI, uma nota `/Text` com o seu conteúdo, um `/Widget`
++       com o nome do seu campo, e qualquer outra coisa como `Annotation.Other` com o seu subtipo.
++       Cada uma carrega o seu retângulo em pontos e o seu dicionário cru.
+
+@ 0 1 0 11473acc22334ab7096cc6e67cb906a3
++ entry .Cos   o modelo de objetos COS: os valores de que um ficheiro PDF é feito
+
+@ 0 1 0 17356fee5416362218f331e53ffceca3
++       indiretas. Cada dicionário que a biblioteca lê — uma página, o catálogo, o trailer, uma
+
+@ 0 1 0 1913cdd4b4e06f3f148ba0860a86ddff
++       row  `Chars(bytes)`  uma string  como os seus bytes crus; interpretá-los (PDFDocEncoding, UTF-16, datas) fica para `text` e para a camada tipada
+
+@ 0 1 0 0b6395b1d37285c214ffd754abc1c2e0
++       row  `Body(entries, start)`  um stream  um *localizador*: o seu dicionário e o deslocamento no ficheiro do seu payload cru, que só é lido através de `Pdf#payload` ou `Pdf#spring`; um stream feito por `newStream` tem um `start` negativo, que indexa os seus bytes na sobreposição de escrita
+
+@ 0 1 0 052f8af2965c2aaa0950dd2029dae853
++       Uma extensão sobre `Cos`. Um `Body` responde com o seu dicionário, já que, para fins de
+
+@ 0 1 0 067f4dbffe4372720c6305bf84c0c7cd
++       Uma string que começa com a marca UTF-16BE `FE FF` é descodificada como UTF-16BE, uma
+
+@ 0 1 0 0a567f6264aeb7f209991a35c3a3eed6
++       0x80–0xA0). Uma sequência malformada é descodificada como U+FFFD. O texto escrito por
+
+@ 0 1 0 0cedea8ff10101811caf3aad1e1a1a94
++       carácter cabe, caso contrário UTF-16BE com a marca.
+
+@ 0 1 0 0068004640d5e4d403c5aa5950b56dce
++ entry .Annotation   uma anotação de página: um link, uma nota, um widget de formulário ou qualquer outro subtipo com o seu dicionário
+
+@ 0 1 0 0e5711df9f2a97ba00d17aa40294cf74
++       `Other`; cada caso carrega o seu retângulo em pontos e o seu dicionário bruto como válvula de
+
+@ 0 2 0 02a2082b3555b1531be8e0accdeafbea
++       row  `Link(rect, destination, uri, dictionary)`  `/Link`  o seu alvo: um `Pdf.Destination` (de `/Dest`, ou do `/D` de uma ação `/GoTo`, com os destinos nomeados resolvidos), uma `uri` (de uma ação `/URI`), ou nenhum dos dois
++       row  `Note(rect, contents, open, dictionary)`  `/Text`, uma nota adesiva  o seu `/Contents`, e se ela é exibida `/Open`
+
+@ 0 1 0 190325d431727e230988eacf89c1b4f1
++       Uma extensão em `Annotation`, já que cada caso tem o seu próprio campo `rect`.
+
+@ 0 1 0 09945be78655e0a10290f18901d3b14e
++ entry .Bookmark   uma entrada do sumário do documento, com o seu destino e os seus filhos
+
+@ 0 1 0 01fbe550bb13ef3a182b36d705654bcb
++       Os “outlines” do PDF são o que cada visualizador apresenta como marcadores. `Pdf#bookmarks`
+
+@ 0 1 0 14461a726380f80a101976c0aa2837ed
++       puro que escapa do âmbito; `setBookmarks` escreve uma de volta, reconstruindo todo o
+
+@ 0 1 0 0cf7bdd76cad04961b107ad340745fd8
++   entry #destination   para onde ele leva, ou `Unset` para um título que apenas agrupa os seus filhos
+
+@ 0 1 0 197fbb46769124670cfc0f98a2ad8c5e
++ entry .TextRun   uma operação de exibição de texto, descodificada e posicionada em pontos
+
+@ 0 1 0 0c109d43efd3215d0cd41dba62a8524b
++       `NextLineShowSpaced`: o seu `#text` Unicode, a `#font` em que é renderizado, o `#size`
+
+@ 0 2 0 1c09c557c806d47f034aa6d8b11cf20c
++       `#x` e `#y` da sua linha de base no espaço da página sem rotação, e a sua `#width` de avanço —
++       tudo como `Quantity[Points[1]]`. Um `TextRun` é um valor puro e escapa do âmbito.
+
+@ 0 1 0 07f21264dbec4056147d69363a4fd7e1
++   entry #text   o texto da sequência, descodificado por meio da sua fonte
+
+@ 0 1 0 007729a94c88f6650983809d324ce437
++   entry #width   o avanço da sequência ao longo da sua linha de base, em pontos
+
+@ 0 2 0 0ac991396ff3da271b47d7e7d4859d54
++       acontece quando o seu programa está incorporado no documento ou quando ela é uma das catorze
++       fontes padrão que cada leitor tem (ISO 32000-2 §9.6.2.2). O objeto companheiro contém as
+
+@ 0 1 0 03ab97943acf76510754c1fc6b1a64b0
++       `.Symbol`, `.ZapfDingbats` — e um given `Typesettable in Print` para cada uma, no âmbito
+
+@ 0 1 0 1a01e83129b656c30df09cfd7c96c4af
++       `useFont` então nomeia a fonte numa página, incorporando o seu programa se a provisão for
+
+@ 0 1 0 111132c481e9bf9d09e5389768adcf0a
++       nomeia uma fonte que o seu leitor não consegue exibir.
+
+@ 0 1 0 0f015e4818f11fb01832e1edd442af23
++       itálica para qualquer inclinação — e uma fonte de uma provisão incorporada entrega o seu
+
+@ 0 1 0 0149a67bd5edfe33099a7d3d0a2d6d6e
++   entry .Provision   a instância de `Typesettable` que as famílias tipográficas padrão partilham
+
+@ 0 2 0 0edb33c1833dc1640ed71f928b2a72fd
++         construída pelo utilizador, cujas provisões próprias vêm de `Typesettable.embedded`,
++         `Typesettable.local` e as suas irmãs no phoenicia.
+
+@ 0 1 0 0c2b1364f47c735a1f8ac4c2854ef113
++       Uma face, com a sua própria codificação embutida: `useFont` declara-a sem
+
+@ 0 2 0 0580ff3fac5c0104060beff443eefb7b
++       Uma face, com a sua própria codificação embutida.
++   entry .helvetica   `Typeface of "Helvetica" is Typesettable in Print`, no âmbito implícito
+
+@ 0 1 0 0ba6f1592f1fa5b117b18e3471d437e5
++       é encontrado por meio do companheiro de `Print`, que está no âmbito implícito do
+
+@ 0 4 0 1224ddd6a65d3a0719002ae0c2310614
++   entry .times   `Typeface of "Times" is Typesettable in Print`, no âmbito implícito
++   entry .courier   `Typeface of "Courier" is Typesettable in Print`, no âmbito implícito
++   entry .symbol   `Typeface of "Symbol" is Typesettable in Print`, no âmbito implícito
++   entry .zapfDingbats   `Typeface of "ZapfDingbats" is Typesettable in Print`, no âmbito implícito
+
+@ 0 2 0 01c59a960ca2fa0015ebffd28195563f
++       decide, em vez disso, declarar uma fonte pelo próprio nome da sua família tipográfica.
++   entry .embedded   o `Sfnt` a incorporar para uma fonte, a partir das origens incorporadas da sua provisão
+
+@ 0 1 0 125e2c8b5f67be231abda8331b830375
++       incorporada; senão, `Unset` para uma provisão sem ficheiros (uma padrão ou local).
+
+@ 0 1 0 0dfe2e1db6c528b512c3210abb46d771
++       a face. Ele é inline para que, quando a provisão nomeia um ficheiro incorporado que o
+
+@ 0 3 0 0089df1a5ecfca5b0f32bf334a584002
++ entry .pdf   o documento contextual dentro de um âmbito aberto: `pdf.pageCount`, e não `summon[Pdf]`
++     Um acessor transparent inline para o `Pdf^` em âmbito, seguindo o `monitor` do parasite.
++     Cada âmbito aberto com `PdfFile#open`, `path.open[Pdf]()` ou `data.open[Pdf]()` torna o
+
+@ 0 1 0 06c196f6a7850ff60ab7aa6b5b56e563
++     Fora de um âmbito não há `Pdf` no contexto, e o acessor não compila.
+
+@ 0 2 0 0a334b61f6e35f6110a341e9f419814c
++     dentro de um âmbito aberto com `Read & Write` ou `create[Pdf]`. `doc.set(ref, value)` regista
++     `value` como o objeto que `ref` nomeia, na sobreposição que cada leitura consulta primeiro, de
+
+@ 0 1 0 18938a3ad7a22ab818427e9efb3868fd
++     atualização incremental quando o âmbito se fecha. Um objeto liberado anteriormente deixa de
+
+@ 0 1 0 198bb470b0c21ef606300790d17ee14d
++ entry .allocate   adiciona um novo objeto, devolvendo uma referência para ele
+
+@ 0 1 0 1bdfb6fd8df5b7641062d5f9b662e363
++     a mais que o maior usado pelo ficheiro original — na geração 0, e a referência pode ser usada
+
+@ 0 3 0 0aac53d2b8773f720b1cbd52ae7876c4
++ entry .free   remove um objeto: o seu número torna-se uma entrada livre na tabela de referências cruzadas
++     Uma extensão no handle com concessão de escrita. Um objeto adicionado neste âmbito é
++     simplesmente descartado; um do ficheiro original é registado como liberado, de modo que a
+
+@ 0 1 0 1de61de65a5bf6171405138f5116dcb7
++     Uma extensão no handle com concessão de escrita. Os operadores são serializados num
+
+@ 0 1 0 13aae1968eda4c210b1b423c49693c24
++     fonte ou XObject que os operadores nomeiem precisa de estar nos recursos da página (`useFont`,
+
+@ 0 1 0 18d2523d9cf3da8a1fc3ec68bbd787f9
++     como foi dado; uma página com um `/UserUnit` diferente de 1 lê-lo-á de volta escalado.
+
+@ 0 1 0 11ac3cd8f55df7571e8e16d16b052542
++     como uma string de texto, e cada `Timing` na forma `D:YYYYMMDDHHmmSS`, com o seu deslocamento
+
+@ 0 1 0 03d35f9f2c9fa3f912adfc558a6c4f3c
++ entry .embedFont   incorpora um programa de fonte como uma fonte TrueType WinAnsi simples, devolvendo a sua referência `/Font`
+
+@ 0 2 0 1b6f85a9b76776ef1a6b2a80f7c5cc39
++     como um stream `/FontFile2`, constrói um `/FontDescriptor` a partir das suas tabelas (subida,
++     descida, altura das maiúsculas, ângulo de itálico, caixa delimitadora, com predefinições sensatas
+
+@ 0 1 0 0a951551fecc292506dbbf5eb6528f52
++     `WinAnsiEncoding`, e aloca o dicionário `/Font` em torno deles. O `name` tem como predefinição o
+
+@ 0 1 0 17f6487c514b20b703814690d6a32e11
++     A referência é um *objeto* de fonte; `addResource` nomeia-o numa página sob o nome de
+
+@ 0 1 0 1938c95c9adab11316964db6d72faef7
++     padrão é declarada pelo seu nome `Pdf.Font.Standard` como uma fonte `Type1` — com
+
+@ 0 1 0 13c0b43119c9535e1d7850d14cc6caef
++     declarada pelo nome da família. A fonte é então registada nos recursos `/Font` da página
+
+@ 0 1 0 1a930ee2478a49c401c51679966ef989
++ entry .addResource   regista um recurso numa página sob uma categoria e um nome
+
+@ 0 2 0 12c0ac17a2645cae16cb366687e7fe60
++     Uma extensão no handle com concessão de escrita. Cada `Cos` torna-se um objeto indireto e o
++     `/Annots` da página é definido como o array das suas referências, descartando o que havia
+
+@ 0 1 0 05cbc041c7d581c31d7196889c31f6ee
++ entry .appendPage   acrescenta uma página do tamanho dado, com conteúdo e recursos opcionais, devolvendo a sua referência
+
+@ 0 1 0 0f6113387f6df62e1c60dd5525a8eebe
++     como os seus `/Resources`, depois adiciona-a ao fim dos `/Kids` da árvore de páginas raiz e
+
+@ 0 1 0 16aa5142bf8f09660668c02f9714ae4e
++     é válido e coloca-a por último. Lança `Pdf.Error` com `MissingEntry(Pages)` ou
+
+@ 0 1 0 1f5d9861afd9293617952bc209eb9db1
++       label Lida de volta depois de o âmbito escrever a atualização
+
+@ 0 4 0 0a979f2570d0e05c0423eb9c36fb4056
++ entry .removePage   remove uma página dos `/Kids` do seu pai e libera o seu objeto
++     Uma extensão no handle com concessão de escrita. A página é desligada do seu nó pai, cujo
++     `/Count` é definido como o número de filhos restantes, e o seu objeto é liberado. Só é tratada
++     uma página cujo pai é um contentor direto de `/Kids` — a árvore de um único nível que a
+
+@ 0 1 0 1e8ef020d61897ae05bf5ca8c4c96702
++     carácter é o seu código WinAnsi (Windows-1252); um carácter fora da codificação não tem
+
+@ 0 1 0 11728fbb442528dd0538a5ad221d0e25
++ entry .PdfFile   um PDF não aberto: um localizador para um caminho ou para bytes em memória, aberto num âmbito
+
+@ 0 1 0 066b9c22290002af187f8500b93d736f
++       Um `PdfFile` nomeia um documento sem lê-lo — `PdfFile(path)` para um ficheiro em disco,
+
+@ 0 1 0 1c9226054840a4f70c92a73a9252e6a7
++       given `Openable` neste companheiro) lê-o exatamente durante a execução do bloco. O
+
+@ 0 1 0 0d4526f96ff2e2881f468501546a612b
++       cifragem são lidos quando o âmbito se abre, de modo que um ficheiro malformado ou uma palavra-passe
+
+@ 0 1 0 0b5d820804be39e705026319edf44a14
++       acedido como `pdf` ou vinculado com `doc ?=>`.
+
+@ 0 2 0 1a18f6da685593f00d8270da7b10fe02
++       de edição são tipadas. O ficheiro é mapeado como uma `Ram` do galilei e a visão do documento
++       é fixada no seu tamanho; quando o âmbito se fecha com edições, a sobreposição é serializada
+
+@ 0 1 0 0058c04114e6c4f01f1dc08b646c805f
++       `/Prev` continue podendo ser seguida — e acrescentada. Um âmbito que não fez edições não
+
+@ 0 2 0 17255ab85640038107723ad89f61730a
++       com `Write` lança `Pdf.Error` com `WriteUnsupported`, assim como fechar um âmbito de
++       escrita sobre um ficheiro cuja tabela teve de ser reconstruída por varredura.
+
+@ 0 3 0 1295a452c9b2a1ac09855a7d19943c69
++       Um documento cifrado é aberto passando a sua `Password` como flag, o que exige um `Cloak` em
++       âmbito para dizer onde o segredo é mantido; a palavra-passe vazia é tentada quando nenhuma é dada,
++       o que abre um ficheiro cifrado apenas para restringir permissões.
+
+@ 0 1 0 109207af5d09fa370490fc30cbb5e287
++       Uma palavra-passe errada lança `Pdf.Error` com `BadPassword`; um handler de segurança diferente do
+
+@ 0 1 0 1037854a10a1fb9a0af6a5593a42c31f
++       Os mesmos âmbitos são acessíveis sem nomear `PdfFile`, por meio dos givens de nível
+
+@ 0 1 0 02a780c011f696020fe704bd8dda0924
++   entry .apply   um localizador para um documento num caminho, ou para bytes em memória
+
+@ 0 1 0 0fa133330d626bf8084af97ff8409a69
++       No companheiro de `PdfFile`, de modo que ele está no âmbito implícito e `open` não precisa
+
+@ 0 1 0 1f9efbf367e18d341c33434b9c6294db
++       escrita. Ele precisa de uma `Tactic[Pdf.Error]` em âmbito, que ele captura.
+
+@ 0 2 0 1caef487a6f8ed9f0ae1378cc72fbce4
++         num modo, com uma flag `Password` opcional, e executa o bloco com um `Pdf` que recebe o
++         que o modo concede. `.openable` é a sua instância; a classe é pública para que o given
+
+@ 0 1 0 1c633de0a33aa50b1218ff26352af1ae
++     entry #open   abre o ficheiro no modo, com as flags de palavra-passe, para o bloco
+
+@ 0 1 0 1ebf0863b6ac3c3c0d11e00eb849cef0
++         `Operand = Password`: `path.open[Pdf]()` é `PdfFile(path).open()`. A forma precisa de ser
+
+@ 0 2 0 18c66112b75070611fd1f15f48c1b9d9
++         `pdfPathOpenable` é a sua instância.
++     entry #open   abre o caminho como PDF no modo, com as flags de palavra-passe, para o bloco
+
+@ 0 2 0 1fdb1718b86253dc0fbe3e3fd20160ef
++         é a sua instância.
++     entry #open   abre os bytes como PDF no modo, com as flags de palavra-passe, para o bloco
+
+@ 0 1 0 0f6860abf92afe890f2e7a40ec74c19d
++         é escrito por inteiro num irmão temporário oculto e movido atomicamente para o destino,
+
+@ 0 2 0 07daa070a7e3c35a0a0613e9ae21497b
++         superior `pdfCreatable` é a sua instância.
++     entry #create   compõe um novo documento no bloco e escreve-o no caminho
+
+@ 0 1 0 04197bcb18b7e584010d614a54f0439d
++     mesmo âmbito, sem import.
+
+@ 0 1 0 14d4f39f56953f561fe2012e69e4e13d
++     escritos de volta. `PdfFile(data).open()` é o mesmo âmbito, sem import.
+
+@ 0 1 0 04c3fe11cd194476115e0e7c004001e1
++     governam um destino preexistente e os seus diretórios.

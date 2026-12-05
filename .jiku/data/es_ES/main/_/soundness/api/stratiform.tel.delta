@@ -1,0 +1,691 @@
+jiku 2 language
+
+@ 0 6 0 1fe7a4b6f7258d1b009c3ab4cdefc689
++   entry #schemaBody   el cuerpo de esquema del esquema en línea del documento, como documento de esquema, si lo tiene
++       Los hijos del pragma (TEL §8.4), como el documento de esquema que serían si se escribieran
++       solos: `Tel.Pragma#body`, con las posiciones de sus compuestos cuando este documento se
++       analizó con `parsing.trackPositions`, de modo que un fallo en el cuerpo de esquema se
++       localiza en el código fuente de este documento. `Unset` cuando el pragma no tiene ningún
++       compuesto hijo. `SchemaResolver.inlineSchema` da el esquema de documento que define el
++       cuerpo.
+
+@ 0 8 0 160118a2bae111ab177ae8785b553e75
++         Un `value is Tel.Parsable` lee su valor directamente de los bytes del analizador mediante
++         un `TelReader`, así que `source.read[T in Tel]` nunca materializa un `Tel`. Es opcional a
++         propósito: no hay ningún given genérico, de modo que ninguna lectura cambia de
++         comportamiento hasta que un tipo declara uno, a mano con `.apply`, derivado con
++         `.derived`, generado como analizador monomórfico con `.staged`, o tendido como puente desde
++         un decodificador existente con `.fromDecodable`. Los primitivos, el propio `Tel` y las
++         colecciones de elementos analizables tienen instancias en el compañero. Cuando un tipo
++         tiene uno, `.aggregableParsed` y `.readableParsed` se imponen a la ruta que construye el
++         árbol; si no, `Tel.aggregableIn` analiza el árbol y lo decodifica, exactamente como antes.
+
+@ 0 40 0 06905bb42d72065917c9dfaf918a2f53
++         Un campo de un analizador derivado se resuelve mediante `Tel.Field`: su propio `Parsable`
++         si lo tiene, un códec de texto, la derivación estructural o el puente sobre cualquier
++         `Tel.Decodable`. Una case class que tiene a la vez una `Reflection` y un `Tel.Decodable`
++         escrito a mano se deriva estructuralmente en esta ruta y, por tanto, se aparta de su
++         decodificador; el remedio es una línea, `given MyType is Tel.Parsable =
++         Tel.Parsable.fromDecodable(myDecodable)`. Las tres rutas de decodificación —el árbol, el
++         analizador directo derivado y el analizador por etapas— coinciden en las palabras clave, los
++         átomos posicionales, los valores por defecto y los focos de error. Los demás miembros del
++         compañero (`wireKeywords`, `positionalTable`, `focusing`, `atomInt`, …) son los puntos de
++         apoyo a los que llama el código generado de un analizador por etapas; son públicos solo
++         porque ese código se expande en los módulos del usuario, y no están pensados para usarse
++         directamente.
++     entry .apply   un analizador a partir de una forma y una función sobre el lector
++         `Tel.Parsable(Morphology.Str)(reader => …)`; la función recibe el `TelReader` situado justo
++         después de la palabra clave de la entrada y debe consumir la entrada.
++     entry .derived   la adhesión en una línea: `given MyType is Tel.Parsable = Tel.Parsable.derived`
++         Un analizador directo derivado con Wisteria para un producto o una suma (una suma pasa
++         siempre por el puente del árbol, ya que su palabra clave de variante no se puede conocer
++         antes de leer la entrada), envuelto como un `Parsable` nominal para que el disparador de
++         lectura lo encuentre. Es un método y no un given, para que un tipo solo se analice
++         directamente una vez que lo ha declarado.
++     entry .staged   un analizador monomórfico generado por macro para una case class, sin boxing por campo
++         `given MyType is Tel.Parsable = Tel.Parsable.staged` genera un analizador cuyos valores de
++         campo viven en variables locales tipadas, cuyas palabras clave se despachan comparando
++         `Long` empaquetados y cuyo registro se construye con una llamada directa al constructor. Su
++         semántica coincide exactamente con la de `.derived`; su `shape()` es `Morphology.Any`.
++         Requiere una case class de nivel superior o anidada en un objeto, con una sola lista de
++         parámetros; las sumas y las clases locales a un método usan `.derived`. El generador vive
++         en `stratiform.staged`.
++     entry .fromDecodable   tiende un puente desde un `Tel.Decodable` al análisis directo materializando cada entrada como un `Tel`
++         El puente universal: una entrada (o, en el nivel superior, el documento entero) se
++         construye como un `Tel` y se decodifica. Conserva la reunión de un decodificador
++         repetible, decodificando todas las apariciones juntas como un documento sintético, y es la
++         vía de escape cuando un decodificador personalizado debe imponerse a un analizador directo
++         derivado.
++     entry .fromField   un `Parsable` nominal que delega en cualquier instancia de `Tel.Parsing`
++     entry .iterable   el analizador de colecciones compartido, para cualquier `Iterable` con una `Factory`
++         Repetible: el analizador de productos derivado reúne todas las apariciones con la misma
++         palabra clave, y un átomo posicional en la línea del padre también se convierte en un
++         elemento (§19.2). Una sola entrada decodificada como colección es un elemento; un documento
++         entero es cada una de las entradas de nivel superior.
++     entry .optionality   el analizador de `Optional` compartido: `Unset` para una palabra clave ausente o una entrada vacía
++         Respeta `optionalityOptions`: la ausencia estricta lanza `Tel.Error(Absent)`. En la ruta
++         directa solo se vigila la ausencia; un defecto aflora a mitad del flujo, cuando la entrada
++         ya se ha consumido en parte, así que se lanza tal como lo hace el analizador interno.
++     entry .Direct   la clase base de un analizador generado: el lector llega como un portador neutro
+
+@ 0 20 0 17c9a1579fb613be042271161f3f5626
++           `Unset` significa que el nombre no se reconoce, lo cual es E313 en la validación y B13 en
++           la decodificación BinTEL. Eso es distinto de no configurar ninguna vinculación, lo que
++           omite por completo las comprobaciones de codificación. Un `Bindings` es un trait de un
++           solo método, así que una lambda es uno.
++       entry .none   vinculaciones bajo las que ningún nombre se resuelve, de modo que toda codificación declarada es un error
++       entry .builtins   `base-256` y `schema-signature`, los dos códecs que necesitan las aceptaciones de BinTEL
++       entry .orElse   `first.orElse(second)`: vinculaciones que resuelven mediante la primera y después la segunda
++       entry #apply   el códec vinculado a un nombre, o `Unset`
++     entry .Resolver   una caché de resolución única sobre unos `Bindings`: cada nombre se busca como mucho una vez por ejecución
++       entry #apply   el códec de un nombre, en caché, donde un `Unset` en caché registra un desconocido definitivo
++     entry .base256   el códec `base-256`: los bytes de una palabra BASE-256, donde cada secuencia de bytes es la codificación de exactamente un texto
++         Un rechazo nombra cada carácter que queda fuera del alfabeto, tal como los señala
++         `Base256.decodeStrict`.
++     entry .schemaSignature   el códec `schema-signature`: como `base-256`, pero rechaza los bytes que no son estructuralmente una signatura
++         Una signatura tiene 33 bytes, o `37 + 2·(n − 2)` para `n ≥ 2` componentes, y su XOR da el
++         byte de cadencia `0x79`; una mal formada es E312 en la validación, antes de que se ejecute
++         ninguna búsqueda de palimpsesto.
++     entry .signatureComponents   cuántos componentes codifica una secuencia de bytes si es estructuralmente una signatura, y si no `Unset`
++     entry #encode   los bytes de un texto aceptado, o por qué se rechazó el texto
++     entry #decode   el texto de una secuencia de bytes de la imagen del codificador, o por qué falló
++   entry .Encoded   declara, como given, que el texto escalar de un tipo lleva una codificación con nombre del §21.7
+
+@ 0 24 0 1d96fbf489be9be7153e95b50ec7dce8
++         Un escritor responde con `.serve` (o, a partir de un valor con un esquema derivado,
++         `fulfil`), eligiendo la primera alternativa que puede satisfacer y la composición más rica
++         que la alternativa permite; un lector decodifica la respuesta con `.receive`, tomando la
++         primera alternativa de cuyo esquema de invocación es subtipo el esquema compuesto del
++         documento que llega. Cuando los formatos son tipos de Scala, `Tel.Acceptance[(A, B)]()`
++         deriva todo el intercambio y `#read` decodifica lo que llega como `A | B`.
++     entry .apply   construye una aceptación a partir de alternativas; la lee desde bytes, texto BASE-256, un `Tel` o un `Tel.Element`
++         `Acceptance(first, rest*)` enumera las alternativas por orden de preferencia.
++         `Acceptance(data)` lee un documento con entramado —reconocido por su número mágico y
++         obligado a llevar la signatura del esquema de aceptación, o si no
++         `Acceptance.Error(WrongSchema)`— o la raíz desnuda del documento. `Acceptance(text)` lee
++         la palabra BASE-256 de forma estricta, lanzando `Base256.Error` para un carácter fuera del
++         alfabeto. `Acceptance(tel)` lee un documento analizado, cuyo pragma, si identifica un
++         esquema, debe identificar este por coordenada o por signatura. `Acceptance(element)` lee
++         el modelo semántico, lanzando `Acceptance.Error(Malformed)` para cualquier otra forma. El
++         `Acceptance[(A, B)](selfContained, anyPublished)` inline construye una aceptación `Typed`
++         a partir de una tupla de tipos.
++     entry .reference   la coordenada fijada del esquema integrado: `specification.tel/acceptance:1.0.0`
++     entry .signature   la signatura de 33 bytes del esquema integrado, como palabra BASE-256
++     entry .signatureData   la signatura del esquema integrado, como bytes
++     entry .decodable   lee una aceptación desde texto TEL: `text.as[Tel.Acceptance]`
++         Necesita una `Tactic[Tel.Error]` y una `Tactic[Tel.Acceptance.Error]`.
++     entry .encodable   escribe una aceptación como texto TEL: `acceptance.encode`
++     entry .Served   lo que un escritor produjo para una alternativa: la alternativa, la composición, la signatura, el esquema y el documento con entramado
+
+@ 0 8 0 00b422189872ee79134b2de48e3320ba
++     entry .Step   un paso: una palabra clave y un índice de aparición opcional entre los hermanos que la comparten
++     entry .Empty   el puntero a la raíz del documento
++     entry .of   un puntero a partir de palabras clave, cada una de las cuales elige la primera aparición
++     entry #steps   los pasos, empezando por la raíz
++     entry #/   `pointer / keyword` o `pointer / (keyword, index)`: el puntero ampliado con un paso
++     entry #isEmpty   si es el puntero a la raíz
++   entry .LineEndings   los finales de línea de un documento: `Lf` o `Crlf`, que se conservan en un viaje de ida y vuelta
++   entry .Pragma   la línea `tel 1.0 …`: versión, referencia de esquema, selecciones de capas, signatura y sigilo, y sus hijos
+
+@ 0 12 0 082ae6b65ffc7aa40f1f87c59c134930
++         Los parámetros posicionales del pragma (TEL §8), clasificados cada uno por su forma: el par
++         de versión, una `Reference` opcional al esquema, las capas seleccionadas en el orden de
++         declaración del esquema, una signatura de esquema BASE-256 opcional y un sigilo de
++         comentario opcional que sustituye a `#`. `Tel.Metadata` lleva el pragma de un documento
++         cargado, y `Tel.Document#pragma` lo guarda en el árbol.
++
++         La línea del pragma es una línea ordinaria de sangría 0: sus espacios iniciales son el
++         margen del documento, y las líneas sangradas bajo ella son sus `#children`, que nunca
++         figuran entre los del documento. Cuando uno de ellos contiene un compuesto, forman un
++         *esquema en línea* (§8.4): el documento lleva su esquema, escrito exactamente como lo
++         estaría en un documento de esquema propio, y `#body` es ese documento de esquema.
++     entry .Reference   una coordenada de esquema, `domain/name[:selector]`: una versión publicada por número o etiqueta, o un descriptor local
+
+@ 0 27 0 1d2ff2ee74c525fa06f353cbfaee1e8f
++           Una referencia de esquema LIRA (§8.1). El dominio es un nombre DNS, el nombre del módulo
++           son segmentos en kebab-case unidos por `/` o `.`, y un selector que empieza por un dígito
++           es exactamente `x.y.z`, mientras que uno que empieza por una letra es una etiqueta. Una
++           referencia sin selector es un descriptor de desarrollo solo local. `.tels` y
++           `.acceptance` son las coordenadas fijadas de los dos esquemas integrados, que
++           `SchemaResolver` reconoce sin acceso a la red.
++       entry .Selector   `Version(major, minor, patch)` o `Tag(name)`, cada uno representado como `#text`
++       entry .tels   `specification.tel/tels:2.1.0`, la coordenada del metaesquema integrado
++       entry .telsEarlier   `specification.tel/tels:2.0.0`, la fijación anterior, a la que el integrado sigue respondiendo
++       entry .acceptance   `specification.tel/acceptance:1.0.0`, la coordenada del esquema de aceptación integrado
++       entry .parse   una referencia a partir de su texto, o `Unset` ante cualquier violación de la gramática
++       entry #domain   el dominio DNS
++       entry #name   el nombre del módulo
++       entry #selector   la versión o la etiqueta, o `Unset` para un descriptor local
++       entry #text   la referencia tal como se escribe: `domain/name:selector`
++       entry #isTels   si es la coordenada del metaesquema integrado, con o sin su fijación
++       entry #is   si nombra el mismo módulo que otra, sin tener en cuenta los selectores
++     entry #version   la versión de TEL, como un par `(major, minor)`
++     entry #reference   la referencia de esquema, si el pragma nombra una
++     entry #layers   las selecciones de capas, cada una `+name`, en el orden de declaración
++     entry #signature   la signatura del esquema como palabra BASE-256, si se da
++     entry #sigil   el sigilo de comentario, si se declara uno distinto de `#`
++     entry #children   los bloques bajo la línea del pragma: el cuerpo de esquema de un esquema en línea, si alguno contiene un compuesto
++     entry #body   el documento de esquema que forman los hijos, o `Unset` para un pragma sin compuesto hijo
++         Un pragma cuyos únicos hijos son comentarios no lleva ningún esquema en línea.
++         `SchemaResolver.inlineSchema` da el esquema que define el cuerpo.
++   entry .Metadata   el prólogo de un documento cargado: directiva de intérprete, pragma, finales de línea y continuación
+
+@ 0 16 0 016909278eb244851a7b1e1fca2f95de
++         TEL §17. El `#margin` es el margen del documento (§7), que se vuelve a emitir en cada línea
++         cuando se serializa el documento. Un `Document` se representa con `show`
++         (`.documentShowable`). Un documento construido a mano para un valor codificado, como hacen
++         `Tel.compound` y `show`, no tiene directiva ni pragma, usa finales `Lf` y un margen cero.
++     entry #interpreterDirective   la carga útil de la línea `#!`, si la hay
++     entry #pragma   el pragma, si lo hay
++     entry #lineEndings   los finales de línea que usaba la fuente
++     entry #margin   el margen del documento, en espacios
++         Los espacios iniciales de la primera línea no vacía, que es la línea del pragma si la hay;
++         cero tras una directiva de intérprete.
++     entry #children   los bloques de nivel superior
++         Los hijos del pragma no figuran entre ellos.
++     entry #sigil   el sigilo resuelto del contenido: el del pragma, o el que declara un esquema en línea válido, o `#`
++     entry #bodySigil   el sigilo con el que se escriben los hijos del pragma: el del pragma, o `#`
++     entry #continuation   la línea de la fuente que sigue al separador `##`, o `Unset` al final de la entrada
++   entry .Block   una secuencia de comentarios, una cabecera de tabulación opcional, compuestos y líneas en blanco finales
+
+@ 0 20 0 10bf3a834b87650800b33f2bb3a3c253
++         Los bloques son la manera en que sobreviven las líneas en blanco y los comentarios: los
++         hijos de un documento son bloques, cada uno un grupo de compuestos precedido por sus
++         comentarios y seguido de `#trailingBlankLines` líneas vacías. El salto de línea final del
++         documento es la única línea en blanco final del último bloque —para un compuesto con
++         hijos, la del último bloque hijo más interno—, y toda mutación conserva estos recuentos,
++         de modo que un documento ni gana ni pierde su salto de línea final por una edición.
++
++         Las líneas en blanco entre una línea de compuesto, o la línea del pragma, y el primero de
++         sus hijos forman un bloque propio, el primero de esos hijos, sin comentarios, tabulación
++         ni compuestos: solo su número (TEL §17). Ningún otro bloque está vacío de este modo.
++     entry #comments   las líneas de comentario que preceden a los compuestos
++     entry #tabulation   la cabecera de tabulación, si los compuestos del bloque son filas tabuladas
++     entry #compounds   los compuestos, en orden
++     entry #trailingBlankLines   cuántas líneas en blanco siguen al bloque
++   entry .Comment   el texto de una línea de comentario, sin su sigilo
++     entry #text   el texto del comentario
++   entry .Tabulation   una cabecera de tabulación: los desplazamientos de los marcadores de columna y el encabezado de cada columna
++     entry #markerOffsets   la columna en la que está cada marcador de sigilo
++     entry #headings   el texto del encabezado tras cada marcador
++   entry .Compound   una línea con palabra clave: la palabra clave, sus átomos, una observación opcional y sus bloques hijos
+
+@ 0 23 0 1d6aac5d783ccce21b6625d336058a08
++   entry .loadableData   `bytes.load[Tel]`: como `.loadable`, a partir de bytes UTF-8 sin transcodificación
++   entry .documentShowable   representa de nuevo como texto un `Tel.Document`, invirtiendo el analizador
++       El único serializador de TEL: cada línea se escribe con el final de línea del documento
++       entre líneas y nunca después de la última, los recuentos de líneas en blanco finales se
++       materializan como otras tantas líneas vacías, los comentarios y las cabeceras de
++       tabulación se vuelven a emitir en sus columnas, y las cargas útiles de fuente y literales
++       se vuelven a sangrar. Un documento que se analizó se representa byte a byte tal como se
++       leyó.
++   entry .showable   `tel.show`: representa como texto cualquier `Tel`, envolviendo primero en un documento un valor con un compuesto como raíz
++       Un `Tel` procedente de un análisis tiene un documento como raíz y se representa
++       conservando su presentación; uno procedente de `in[Tel]` tiene un compuesto como raíz, así
++       que sus hijos se envuelven en un documento, ya que de otro modo un valor codificado se
++       representaría como texto vacío. Un átomo en línea vacío se serializa como ningún átomo:
++       `Tel.scalar(t"")` bajo una palabra clave se representa como la palabra clave sola.
++   entry .streamable   un `Tel` como flujo de bloques de texto, representado en una fibra: `tel.stream[Text]`
++       Se construye sobre `.emit`, así que necesita un `Monitor` y una `Probate` en el ámbito.
++   entry .emit   serializa un documento por bloques: extraídos mediante un iterador desde una fibra, o empujados a una función
++       Dos formas. `Tel.emit(tel)` serializa en una fibra y entrega el texto mediante un
++       `Iterator[Text]` a medida que se produce, de modo que un documento grande se puede escribir
++       en un socket antes de estar representado por completo; necesita un `Monitor` y una
++       `Probate`, como dentro de `supervise`. `Tel.emit[Text](tel, deliver)` y
++       `Tel.emit[Data](tel, deliver)` son la forma de empuje: se serializa en el hilo de quien
++       llama, y cada bloque se entrega a `deliver` en cuanto se llena —como texto, o como bytes
++       UTF-8 escritos directamente desde el serializador sin texto intermedio—, que es la forma
++       adecuada para un fichero, un socket o un `OutputStream`, sin traspaso entre hilos. Ambas
++       necesitan un `Buffering`.
+
+@ 0 12 0 0852bded7522b5841b4ab6aa903b9abc
++         `IgnoreMisplacedPhrase`, `ReorderLayerSelections`, `CollapseHardSpace`, `DiscardAtom`,
++         `UseInlineSchema` y, para todos los fallos de esquema y de validación,
++         `IgnoreErroneousNode`. `Reason.recoveryOf` da la estrategia de un motivo.
++
++         `SkipOverIndented` omite del documento la línea con sangría excesiva, y cada línea
++         posterior se sitúa respecto de la última línea de compuesto que no se omitió.
++         `RestartFromPragma`, la recuperación de `PragmaNotFirst`, conserva su nombre pero no
++         reinicia nada: una línea de compuesto de sangría 0 cuya palabra clave es `tel`, distinta
++         de la línea del pragma, se notifica cada vez que aparece y sigue siendo un compuesto
++         ordinario. `IgnoreVersion` lee una versión de pragma mal formada como 1.0.
++     entry .Reason   los códigos de error, de E101 a E501, cada uno con su número y su mensaje
+
+% 0 4 0 15de0b0858641de80797be5a5f19f13f
+
+@ 0 1 0 071c5d6907da0ea01204d19073f8d20d
++           row  `UnknownKeyword`  306  _the compound keyword is not recognised for the parent_
+
+@ 0 32 0 180c72a16eccf92b0a2b5ccba8a5d96e
++   entry #decodable   el `Tel.Decodable` general: el escalar de un códec de texto, o un producto o una suma derivados
++       En el ámbito implícito de todos los tipos. Un tipo con un `Decodable in Text` decodifica
++       su átomo principal mediante él, como un `Scalar`; en caso contrario, un producto se
++       deriva campo a campo, y una suma como un único compuesto hijo cuya clave es el nombre de
++       la variante en kebab-case (una enumeración formada solo por singletons se decodifica
++       mediante su códec de texto). Las palabras clave de los campos son los nombres de los
++       campos en kebab-case, salvo que se renombren con `@name[Tel](…)` o con un `@name(…)`
++       simple. Los tipos recursivos se resuelven: `Tree(value: Text, children: List[Tree])` se
++       deriva.
++   entry #encodable   el `Tel.Encodable` general: el escalar de un códec de texto, o un producto o una suma derivados
++       El reflejo de `#decodable`. Un producto se codifica como un compuesto hijo por campo; una
++       suma como un compuesto cuya clave es el nombre de la variante y que contiene los campos
++       de la variante. Dentro del ámbito implícito de `Tel`, la extensión `encode` de este given
++       puede ocultar el `Encodable in Text` de otra biblioteca para un tipo que tenga ambos, y
++       por eso `Tel.Acceptance#encode` es un miembro.
++   entry #fieldCollection   el analizador de campo para una colección: los elementos mediante la cadena `Tel.Field`, agrupados
++       Se resuelve antes que la alternativa `Tel.field`, así que una `List` nunca se deriva por
++       error como una suma a partir de su propio `Mirror`. Se acumulan todas las apariciones con
++       la misma palabra clave, igual que las agrupa el decodificador del árbol.
++   entry #fieldList   el analizador de campo para una `List`
++   entry #fieldSet   el analizador de campo para un `Set`
++   entry #fieldSeries   el analizador de campo para una `Sequence`
++   entry #fieldOptional   el analizador de campo para un `Optional`: `Unset` para una palabra clave ausente o una entrada vacía
++       Respeta `optionalityOptions`. El analizador interno procede de la cadena de campos por
++       nombre, así que un tipo recursivo a través de `Optional` se resuelve.
++   entry #encodableOver   `value.in[Text over Tel]`: el valor codificado como árbol y representado como texto
++       El reflejo, en el lado de la escritura, de `read[T in Tel]`: el texto que `show`
++       representaría para `value.in[Tel]`.
++   entry #encodableOverData   `value.in[Data over Tel]`: el mismo texto como bytes, en la `Codepage` que está en el ámbito
++       Necesita una `Codepage`, como `codepages.utf8Codepage`.
++   entry #aggregableIn   `source.read[T in Tel]` para un tipo sin `Tel.Parsable`: analiza el árbol y después decodifica
++       Forma abreviada de `source.read[Tel].as[T]`, con el mismo seguimiento de posiciones y
++       los mismos focos. Tiene menor prioridad que `.aggregableParsed`, que gana cuando el tipo
++       se analiza directamente.
++   entry #ParsableDerivation   la derivación con Wisteria de los analizadores de campo directos, que hay detrás de `Tel.Parsable.derived`
+
+@ 0 11 0 14ca61e02a62083006ac677fa0fc9765
++         `enclosing` enumera los paquetes, objetos y clases que rodean al tipo, del más interno
++         al más externo, sin los sufijos `$` generados por el compilador. Usar el tipo como clave
++         en lugar del nombre es lo que distingue `Phrase.Code` de `Element.Code` y a la vez
++         reconoce un mismo tipo alcanzado por varios caminos.
++     entry #name   el nombre simple del tipo
++     entry #enclosing   los nombres de los ámbitos envolventes, del más interno al más externo
++     entry #qualified   el nombre cualificado con los `depth - 1` nombres envolventes más internos
++         Cada nombre envolvente aporta sus letras y dígitos ASCII, con mayúscula inicial, como
++         parte de un `TypeName`: `PhraseCode` para `Phrase.Code` con profundidad 2,
++         `PkgPhraseCode` con profundidad 3. Un ámbito anónimo no aporta nada.
++   entry .Naming   cómo se nombran las definiciones de un esquema, dada cada identidad que alcanza
+
+@ 0 45 0 0d8757c1fa42bbec031edf9e233abd09
++   entry .KeywordEnd   `-1`: el centinela de `keywordWord` para el final de la región de entradas
++   entry .KeywordOpaque   `-2`: el centinela de `keywordWord` para una palabra clave que no cabe empaquetada en ocho bytes
++   entry .reveal   el analizador envuelto, para los reenviadores inline de los analizadores generados
++       No es para usarlo a mano: existe para que un lector con capturas borradas insertado en
++       un analizador por etapas pueda reafirmar el tipo del analizador en el borde.
++   entry #keyword   la palabra clave de la siguiente entrada con sangría exactamente `indent`, o `Unset` cuando termina la región
++       El lector queda situado justo después de la palabra clave. La región termina en una
++       línea menos sangrada, en un separador de documentos o al final de la entrada.
++   entry #keywordWord   la siguiente palabra clave empaquetada en un `Long`, para compararla con constantes literales
++       Los bytes de la palabra clave empaquetados empezando por el menos significativo (como
++       mucho ocho bytes ASCII imprimibles); `KeywordEnd` cuando termina la región, o
++       `KeywordOpaque` para una palabra clave que no se puede empaquetar, que aun así se consume
++       y se identifica mediante `#keywordText`.
++   entry #keywordText   la palabra clave a la que se avanzó más recientemente, como texto
++   entry #hasSubstance   si la entrada actual tiene un átomo en línea o un hijo, sin consumirla
++       La prueba que usa un envoltorio opcional para convertir una palabra clave sola en un
++       valor ausente.
++   entry #atom   consume la entrada y da el texto de su átomo primario, o `Unset` si la línea no lleva ninguno
++       Es el reflejo de `Tel#primaryAtom`; los analizadores primitivos se construyen sobre él.
++   entry #int   consume la entrada y analiza su átomo primario como `Int`, o `Unset`
++       Se analiza directamente a partir de los bytes de la arena, sin materializar el texto.
++       Tras un `Unset`, `#primaryPresent` dice si había un átomo y `#primaryText` da su texto
++       para el error, de modo que un fallo en la ruta directa informa exactamente de lo mismo
++       que informaría la ruta del árbol.
++   entry #long   consume la entrada y analiza su átomo primario como `Long`, o `Unset`
++   entry #boolean   consume la entrada y analiza su átomo primario como `Boolean`, o `Unset`
++   entry #primaryPresent   si la última lectura numérica o booleana encontró algún átomo
++   entry #primaryText   el texto del átomo que la última lectura numérica o booleana no pudo analizar
++   entry #finishLine   consume la línea propia de la entrada, dejando sus hijos para quien llama
++       Incluida cualquier continuación de fuente o literal: el paso previo al bucle de campos
++       de un registro anidado un nivel más profundo.
++   entry #lineAtoms   como `#finishLine`, pero devuelve los átomos de la línea en todas las formas de presentación
++       Para la pasada posicional previa de un analizador de registros derivado (§19.2).
++   entry #skipEntry   se salta la entrada por completo: una palabra clave desconocida, o un campo no repetible repetido
++   entry #value   materializa una entrada con sangría `indent` como `Tel`, para un tipo de campo que solo tiene un `Tel.Decodable`
++   entry #entryOrdinal   el ordinal de la entrada actual, para distinguir tramos
++       Un análisis directo no construye ningún árbol, así que un foco toma su tramo del lector
++       mientras el analizador sigue en la entrada; el ordinal dice si la extensión registrada
++       sigue perteneciendo a la entrada de interés.
++   entry #keywordSpan   el tramo de la palabra clave de la entrada actual
++   entry #valueSpan   la serie de átomos en línea de la entrada con el ordinal dado, o vacía
++   entry #fault   lanza un `Tel.Error` para el contenido de la entrada actual, situado en su valor
++       Para una instancia hoja que rechaza una entrada bien formada: continúa con un centinela
++       dentro de un límite acumulativo, exactamente como las primitivas del árbol, situado en el
++       valor de la entrada o en su palabra clave cuando no lo tiene.
++   entry #absentFault   lanza un `Tel.Error` para un campo cuya palabra clave nunca llegó
++       No hay ninguna entrada a la que señalar, así que el error no lleva tramo, como ocurre con
++       un puntero irresoluble en la ruta del árbol.
+
+@ 0 34 0 19a3c82af4113fcc1b0e3fd38b549db6
++         `One(element)` cuando la ruta termina en un miembro no repetible, en una aparición
++         seleccionada o en la raíz; `Occurrences(elements)` —posiblemente vacía— cuando termina
++         en una palabra clave repetible sin selector.
++     entry .One   un único elemento
++       entry #element   el elemento
++     entry .Occurrences   la secuencia ordenada de apariciones de una palabra clave
++       entry #elements   las apariciones, en orden de documento
++   entry .parse   analiza el texto de una ruta y lanza `Telp.Error` con `Syntax` en el componente que falla
++       El primer carácter selecciona el delimitador; el resto se divide en cada aparición
++       posterior. El delimitador solo es `.Root`. La decodificación de texto a ruta,
++       `text.as[Telp]`, pasa por `.decodable`, y el literal `telp"…"` en tiempo de compilación,
++       por `.interpolable`.
++   entry .unsafeParse   analiza un literal que la macro `telp"…"` ya ha comprobado
++       Recibe un token `Unsafe`: la compuerta afirma que el texto se analizó en la expansión,
++       así que el nuevo análisis en tiempo de ejecución no puede fallar. No es para texto de
++       procedencia desconocida.
++   entry .decodable   `text.as[Telp]`, que necesita una `Tactic[Telp.Error]`
++   entry .interpolable   el literal `telp"…"`, analizado al compilar el código
++       Un error de sintaxis se notifica en el componente culpable, y las sustituciones se
++       rechazan, como las rechazan `jp"…"` y `yp"…"`.
++   entry .encodable   representa una ruta con el primer delimitador que no contenga ningún componente
++       Se prefiere `/`, después `.`, y después el resto de `.delimiters` en orden; una ruta cuyos
++       componentes agotan los veintidós no es direccionable, y la representación recurre a `/`
++       en lugar de fallar. `Telp(List(t"contact", t"a.b/c")).encode` es `!contact!a.b/c`.
++   entry #components   los componentes de la ruta, empezando por la raíz; toda la identidad de la ruta
++   entry #prepend   una ruta con un componente añadido por el extremo de la raíz
++       La decodificación construye un foco de dentro hacia fuera —un bloque `focus` exterior se
++       ejecuta después de los interiores—, así que cada nivel antepone su propia palabra clave,
++       lo que da `/person/name`.
++   entry #/   `path / component`: la ruta ampliada con un componente por el extremo de la hoja
++   entry #resolve   el elemento o las apariciones que la ruta selecciona en un elemento con tipo, bajo el `Tels` del ámbito
++       `resolve(element)` recorre un elemento producido por `Tel.Type.assign` y lanza
++       `Telp.Error` en el primer componente que falla. `resolve(tel)` es la comodidad que antes
++       asigna el documento con el esquema, y por tanto también necesita una `Tactic[Tel.Error]`
++       y `Foci[Tel.Focus]`. Los valores por defecto se materializan en el elemento asignado, así
++       que una clave aportada por un valor por defecto sigue seleccionando; la selección por
++       índice y por clave solo cuenta las apariciones de la misma palabra clave, de modo que un
++       `dog` entre dos `cat` no altera la secuencia de los cat.
+
+@ 0 1 0 08a4c215181f2d7e122c96131f00b535
++ entry .Patterns   restricciones de patrón RE2 compiladas, memoizadas por el texto del patrón
+
+@ 0 72 0 02f71b0fd18b95e911cfff56604a7296
++       Una imagen lleva siempre su esquema compuesto, con su signatura, y una sellada lleva el
++       hash de valor del documento, y puede llevar resúmenes de su cuerpo y de su cabecera. Una
++       imagen de trabajo no es determinista a nivel de bytes, pero una sellada sí: sus bytes son
++       función únicamente del documento.
++   entry #Topic   el tipo del que la imagen es un valor, si se conoce: `Ratel of Cast`
++   entry .encode   una raíz `Tel.Element` con tipos asignados como imagen RaTEL, mediante el escritor canónico de la especificación
++       `Ratel.encode(element, schema, codecs, digests)` dispone el documento según `schema`, que
++       se da tal como se declara —con sus capas— y se incrusta como BinTEL junto a su signatura.
++       `codecs` vale por defecto `Tel.Codec.Bindings.all`; `digests` (por defecto `true`) añade
++       la sección de resúmenes. Lo que escribe está sellado. Lanza `Ratel.Error`:
++       `SchemaUnlayoutable` (`↯/t.5.11`), `CodecUnresolved` (`↯/t.5.19`), `WidthMismatch`
++       (`↯/t.5.22`) para un valor cuyos bytes no tienen la anchura que declara su escalar,
++       `Unencodable` para un modelo que el esquema no describe y `Oversized` para una imagen de
++       2 GiB o más; y `Tel.Error(EncodingRejected)` para un valor que su códec rechaza. Las
++       extensiones `tel.ratel(schema)`, `element.ratel(schema)` y `value.ratel` llaman a este
++       método.
++   entry .openable   abre como `Ratel` cualquier cosa `Viewable` —una ruta, una imagen, un `Terrain` a mano—, para leerla en su sitio
++       `source.open[Ratel]()` presta una vista `Terrain` del origen mediante su instancia de
++       `zephyrine.Viewable`, copia y comprueba la cabecera, decodifica el esquema incrustado,
++       vuelve a calcular su signatura, deriva la disposición y comprueba contra ella los
++       directorios de tablas y de índices (`↯/t.5.1`–`↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28`,
++       `↯/t.5.29`), y da al bloque un `Ratel.Reader`, que nombra el accesor `ratel`. No lee nada
++       más hasta que se le pide. El lector captura la vista y no puede sobrevivir al bloque. Los
++       indicadores son `Ratel.Flag`s.
++
++       Con un modo que incluya `Write`, el origen presta sus bytes para modificarlos, mediante
++       `Viewable#hold` —un fichero se mapea bajo un bloqueo exclusivo, un `Holding` se toma tal
++       cual—, y la imagen la abre su propietario: una sellada se desella, se marca como sucia
++       mientras dura el bloque, y el lector acepta los cambios de `Ratel.Row` y `Ratel.Rows`. Un
++       origen que no se puede modificar, como un valor `Ratel`, se rechaza con `Unwritable`.
++   entry .typedOpenable   abre cualquier cosa `Viewable` como `Ratel of topic`: una imagen de un valor del tipo `topic`, y de nada más
++       Como `openable`, pero una imagen cuya signatura de esquema no es la del esquema derivado
++       de `topic` se rechaza con `Mismatched`, antes de que se ejecute el bloque.
++   entry .surveyable   lee una imagen en su sitio a partir de una vista que presta otra cosa: aquello mediante lo que la abre un `Observer` de un nombre publicado
++   entry .typedSurveyable   como `surveyable`, para una imagen de un valor del tipo `topic`, rechazando cualquier otra con `Mismatched`
++   entry .State   el estado en que se lee una imagen: `Sealed` o `Unsealed`
++       Una imagen sellada es compacta e inmutable, y se puede compartir; una sin sellar es una
++       imagen de trabajo que su propietario ha cerrado. Una que se está modificando está sucia, y
++       no se lee en absoluto.
++   entry .Flag   lo que se puede pedir a `open[Ratel]`: `Verify`, `Canonical`, `Salvage`, `Codecs(bindings)` y `Validators(registry)`
++       `Verify` ejecuta el `verify` del lector antes del bloque, lo que lo convierte en un
++       lector verificador en el sentido de la especificación. `Canonical` hace que cada valor de
++       un escalar codificado se codifique de nuevo al leerlo, y se rechace, como
++       `CodecNoncanonical`, si sus bytes no son aquellos en los que se codifica su texto.
++       `Salvage` permite a un propietario abrir una imagen que quedó sucia, una vez verificada
++       toda ella. `Codecs(bindings)` asocia códecs para codificaciones que este módulo no
++       define, por delante de `Tel.Codec.Bindings.all`, y `Validators(registry)` los validadores
++       que nombra un esquema, por delante de los integrados.
++   entry .viewable   una imagen como vista de sus bytes allí donde están en el heap, para que se abra como se abre un fichero
++   entry .Reader   una imagen abierta: su esquema, su fila raíz y las operaciones sobre el documento completo
++     entry #Topic   la marca de este lector: un tipo propio, que lleva cada fila que da
++     entry #root   la raíz del documento, como `Ratel.Row of reader.Topic`
++     entry #schema   el esquema compuesto que lleva la imagen
++     entry #signature   la signatura del esquema que lleva la imagen, que compara un lector que exige un esquema de confianza
++     entry #valueHash   el hash de valor del documento, si la cabecera lo lleva
++     entry #materialise   el modelo semántico que codifica la imagen, tal como lo daría `Bintel.decode`
++     entry #verify   comprueba los resúmenes, el documento completo, la cabecera de cada fila, cada índice como árbol y contra sus filas, y el hash de valor
++     entry #state   si la imagen se abrió sellada o como imagen de trabajo
++     entry #seal   el documento de esta imagen, escrito de nuevo como imagen sellada: los mismos bytes sea cual sea su historia
++     entry #sealAs   como `seal`, para una imagen de un valor de un tipo: un `Ratel of topic`, o `Mismatched`
++     entry #repack   el documento de esta imagen, escrito de nuevo como imagen de trabajo, con espacio para crecer y sin basura
++         `seal(to)` y `repack(to, slack)` escriben la imagen nueva en `to`, cualquier cosa
++         `Viewable` que se pueda retener —una ruta, o un `Holding`—, a partir de las filas de
++         esta imagen, sin construir en el heap el documento ni la imagen nueva. Los bytes son
++         los que dan `seal()` y `repack(slack)`. Lo que hay que guardar entretanto se guarda,
++         junto a un fichero, en ficheros que se borran después. Un destino que no se puede
++         modificar se rechaza con `Unwritable`.
++     entry #renumber   como `repack(to, slack)`, dando a un bloque la correspondencia de las filas de esta imagen con las de la nueva
++     entry #committed   el final del espacio que la imagen tiene asignado, que es la longitud de una imagen sellada
++     entry #garbage   el número de bytes por debajo de la longitud asignada que nada usa, y que un reempaquetado recupera
++     entry #reserve   amplía una imagen que se abrió para escritura de modo que tenga esa cantidad de bytes de reserva
++   entry .Row   un registro, leído en su sitio: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
+
+@ 0 42 0 0c6851504bc0e79d09b25eea2067b868
++         Un valor simple —una tabla y un índice de registro— que dice dónde está un registro.
++         Cada accesor recibe el `Ratel.Reader` de forma contextual, tal como lo da el bloque de
++         `open[Ratel]`, así que una fila se puede guardar, recoger o devolver, pero solo se lee
++         allí donde se da un lector. Su tipo es `Ratel.Row of brand`, donde la marca es el
++         `Topic` del lector del que procede, y cada accesor pide un `Ratel.Reader of brand`:
++         cuando hay varias imágenes abiertas, una fila se lee mediante el lector que le
++         corresponde, y no se puede leer mediante el lector de otra imagen, ni una vez terminado
++         su bloque.
++
++         En una imagen que se abrió para escritura, `set`, `unset`, `delete` y `replace`
++         modifican el registro. Cada uno se comprueba antes de escribir nada —un valor contra su
++         escalar, una clave contra las de los registros hermanos, un miembro que no puede faltar—
++         y uno que se rechaza, con un `Tel.Error`, deja la imagen como estaba. Mediante un lector
++         que no se abrió para escritura, cada uno lanza `Ratel.Error` con el motivo
++         `Unwritable`.
++     entry #Topic   la marca del lector del que procede esta fila
++     entry #set   da un valor a un miembro escalar, sus valores a un escalar repetible, o hace presente un indicador
++     entry #updateDynamic   `set`, como una asignación al nombre del miembro: `row.firstLine = value` asigna `first-line`
++     entry #unset   deja sin valor un miembro escalar que puede faltar, o hace ausente un indicador
++     entry #delete   saca de su colección el registro, que debe pertenecer a una, junto con todos los registros que contiene
++     entry #replace   pone un valor en el lugar del registro dentro de su colección, y responde con el registro que está ahora allí
++     entry #fill   da un registro a un miembro struct que no es repetible, o elige una variante de una selección que contiene uno
++     entry #values   los valores de un miembro escalar repetible, como `Ratel.Values`
++     entry #selections   los rellenos de una selección repetible, nombrada como lo está su definición, como `Ratel.Selections`
++   entry .Values   los valores de un miembro escalar repetible: `count`, `apply`, `each`, e `insert`, `update`, `delete` y `move`
++       Cada valor se lee allí donde está. En una imagen que se abrió para escritura, uno se
++       inserta, recibe otro valor, se saca o se mueve sin que los demás se escriban de nuevo; se
++       mantiene al paso un índice sobre los valores.
++   entry .Selections   los rellenos de una selección repetible: `count`, `keyword`, `text`, `record`, e `insert`, `fill`, `replace`, `refill`, `delete` y `move`
++       Un relleno es de una de las variantes de la selección, nombrada por su palabra clave.
++       `insert` pone uno cuya variante es un indicador, o contiene un valor; `fill`, uno cuya
++       variante contiene un registro; `replace` y `refill` ponen uno en el lugar de otro.
++   entry .Renumbering   dónde están las filas de una imagen en la imagen en la que se reempaquetó
++       Aplicado a una fila de la imagen antigua, dentro de un bloque que tiene abierta la imagen
++       nueva, da la fila que tiene allí el mismo registro, o `Unset` para uno al que el
++       documento no llegó.
++   entry .Rows   los registros de un miembro repetible: `size`, `apply`, `each`, `find`, `where`, `sorted`, e `insert` y `move`
++     entry #count   cuántos registros hay ahora, que en una imagen que se está modificando puede no ser `size`
++     entry #insert   pone un valor en la colección como registro nuevo, tras los demás o antes de una posición, y responde con el registro
++         La imagen debe haberse abierto para escritura. El valor se comprueba como se comprueba
++         un documento del tipo del registro, y su clave contra las de los demás registros, antes
++         de escribir nada.
++     entry #move   mueve el registro de una posición a otra
++   entry .Cell   aquello sobre lo que se construye un registro de un `Ratel.Provider`, y de donde se leen sus miembros
+
+@ 0 19 0 12ca2faa71ef1d261ad3c5143634046d
++         Error `↯/s.118.11`: _the RaTEL image cannot be used because `reason`_.
++         `Ratel.Error.Reason` numera sus casos del 1 al 30 según el código `↯/t.5` de la
++         especificación de RaTEL, que lleva el código bolt del error —`BadMagic`,
++         `UnsupportedVersion`, `ReservedSet`, `BadLength`, `BadDirectory`, `ExtentsOverlap`,
++         `DigestMismatch`, `BadSignature`, `SchemaUndecodable`, `SignatureMismatch`,
++         `SchemaUnlayoutable`, `BadTableDirectory`, `BadRootTable`, `BadRef`, `BadRecordIndex`,
++         `RowRevisited`, `BadTag`, `BadUtf8`, `CodecUnresolved`, `CodecDecodeFailed`,
++         `CodecNoncanonical`, `WidthMismatch`, `BadIndex`, `BadTree`, `IndexDisagrees`,
++         `NonzeroPadding`, `ValueHashMismatch`, `InvalidState`, `Dirty`, `BadRowHeader`— y
++         continúa con los que quedan fuera de esa taxonomía: `NestingLimitExceeded` (31),
++         `Unencodable` (32), `Oversized` (33), `Unindexed` (34) para una búsqueda que ningún
++         índice responde, y `Unknown` (35), `Inapplicable` (36) y `Absent` (37) para un miembro
++         que una fila no tiene, tiene de otra clase o no tiene con valor, `Unwritable` (38) para
++         una imagen que no se puede modificar, o un cambio mediante un lector que no se abrió
++         para escritura, y `Mismatched` (39) para una imagen que se escribió con un esquema
++         distinto de aquel con el que se lee. `↯/t.5.1` a `↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28` y
++         `↯/t.5.29` se lanzan al abrir una imagen; los demás, en el acceso que se los encuentra,
++         o en `verify`. `CodecNoncanonical` solo lo lanza un lector abierto con
++         `Ratel.Flag.Canonical`, y `NonzeroPadding` solo `verify`.
+
+@ 0 13 0 0c3250c93bbc8a280a78ad83df6b128b
++   entry #count   el recuento de hijos con el que se abre el cuerpo de un struct
++       Un varint, acotado a `Int`; `VarintError` (B02) si está mal formado.
++   entry #index   el índice plano de palabra clave del siguiente hijo
++       Un varint, acotado a `Int`; qué miembro nombra es asunto del analizador, puesto que el
++       lector no conoce ningún esquema.
++   entry #scalar   una carga útil escalar como texto: su longitud en bytes y después esa cantidad de bytes UTF-8
++       `ValueTruncated` (B06) si la longitud sobrepasa la entrada. Un escalar BinTEL son los
++       bytes UTF-8 del átomo TEL, así que la semántica del valor de una hoja es la del formato de
++       texto: un campo `Int` analiza el texto como lo haría el formato de texto.
++   entry #skipScalar   salta una carga útil escalar sin materializarla
++       Para un hijo cuyo índice el analizador no reconoce; `ValueTruncated` (B06) si la longitud
++       sobrepasa la entrada. El entramado es independiente del códec, así que un escalar
++       codificado también se salta correctamente.
+
+@ 0 14 0 17d740ef3de26de313fe5a9b86e1ad1c
++       0. el esquema que lleva el documento: el esquema en línea bajo su pragma (§8.4), o el esquema
++           incrustado de un contenedor BinTEL autocontenido, cuando se pasa uno;
++       1. los integrados —el metaesquema `tels` y el esquema `acceptance`—, por sus coordenadas
++           fijadas (`specification.tel/tels:2.1.0`, o la anterior `tels:2.0.0`, con o sin la
++           versión fijada) o por sus signaturas, sin acceso a la red;
++       2. cada `Tels.Resolution.Store` direccionado por contenido (una caché de esquemas, un
++           almacén LIRA), por signatura;
++       3. la *biblioteca* de documentos de esquema que ya se tienen a mano, por signatura, usando
++           las selecciones de capas como pistas de descomposición;
++       4. un `Tels.Resolution.Delegate` (resolución LIRA), por signatura o por selector,
++           guardando en caché en el primer almacén lo que devuelve;
++       5. el fallo, como `Tels.Resolution.Error(Unresolved(step, identifier))`, que nombra el
++           paso más profundo intentado.
+
+@ 0 6 0 0fcea05f719f031b130e29abbd261d34
++       `resolve` lanza `Tel.Error` (un candidato no es un esquema válido; un documento de la
++       biblioteca mal formado aborta la resolución en lugar de omitirse), `Bintel.Error` (una
++       signatura no lo es estructuralmente) y `Tels.Resolution.Error` (`Unresolved`,
++       `UnknownLayer`, `ComponentCount`, `BaseMismatch`, `LayerMismatch`, `Unverified`). La
++       huella digital de cada documento de la biblioteca se calcula una sola vez —los hashes de
++       su base y de sus capas, memoizados débilmente por identidad—, así que resolver muchos
++       pragmas contra la misma biblioteca no vuelve a calcular sus hashes.
+
+@ 0 22 0 1a74cab0c16dbdde059e5ff3ede2093c
++   entry .telsSignature   la signatura BASE-256 fijada del metaesquema integrado `tels`
++       `ÔŀưḞ2żbτȚÆAĄſЬMẍỳϋῩJλḤӛ3ñẉḢkŻẋzǓĥ`: un valor de referencia, que la batería de pruebas
++       vuelve a calcular a partir del `tels.tel` canónico. Un pragma que la declara se resuelve
++       en el paso de los integrados.
++   entry .acceptanceSignature   la signatura fijada del esquema integrado `acceptance`, `Tel.Acceptance.signature`
++       Se reconoce en el paso de los integrados junto a `tels`, para que un par pueda analizar
++       una aceptación antes de que se haya intercambiado ningún esquema.
++   entry .builtins   la tabla de integrados: la referencia fijada de cada esquema, su signatura y el `Tels` que responde por él
++       Dos filas, `tels` y `acceptance`, cada una reconocida por su coordenada (con o sin la
++       versión fijada) o por su signatura.
++   entry .Resolved   el resultado de una resolución: el esquema compuesto, su documento de origen, la identidad de su signatura y el paso
++     entry #schema   el esquema compuesto con la selección de capas del pragma
++     entry #document   el documento de esquema del que procede, o `Unset` para un integrado
++     entry #signature   la identidad de signatura con la que se reconoció: la base más las capas seleccionadas
++         También es la clave con la que se guarda en caché, cuando se almacena la respuesta de un
++         delegado.
++     entry #step   qué `Tels.Resolution.Step` respondió: `Embedded`, `Builtin`, `Cache`, `Library` o `Lira`
++   entry .inlineSchema   el esquema que define el cuerpo de un esquema en línea, compuesto con todas las capas que declara
++       `SchemaResolver.inlineSchema(body)`, para el documento de esquema que dan `Tel.Pragma#body`
++       o `Tel#schemaBody`. El cuerpo se interpreta exactamente como un documento de esquema bajo el
++       `tels` integrado, de modo que la signatura del `.Resolved` es la del mismo esquema escrito
++       en un archivo propio, y su paso es `Embedded`. Un cuerpo que no es un esquema válido lanza
++       el `Tel.Error` que provoca, y el documento no tiene entonces esquema de documento.
++   entry .resolve   ejecuta los pasos de resolución para un pragma, sobre los almacenes, la biblioteca, el delegado y el esquema incrustado dados
+
+@ 0 7 0 1cd32119b58bbb921e3801357dfd937a
++       embedded = Unset, axiom = Tels.Axiom.tels)`: los `stores` se consultan por orden y el
++       primero es donde se guarda en caché la respuesta de un delegado; `library` es una lista
++       de documentos `Tel` de esquema; `embedded` es el par de signatura y cuerpo de esquema que
++       lleva un contenedor BinTEL autocontenido, con el que debe coincidir la signatura
++       declarada en un pragma. El resultado es un `.Resolved`.
+
+@ 1 0 0 0ade74510cf66fb90d53a2e3181b0dae
++       Un pragma con un esquema en línea se resuelve en el `.inlineSchema` de su cuerpo, y no se
++       busca nada: su referencia y sus selecciones de capas se ignoran, y la signatura que reclame
++       debe ser la calculada.
+
+@ 0 19 0 13122a720a20971803e43417ddb31b68
++       No está pensado para usarse directamente: el objeto existe para que las macros tengan un
++       hogar estable. (`object Tel`, el objeto compañero de `Tel`, está declarado en el mismo
++       fichero fuente y se documenta en `Tel`.)
++   entry .identityOf   la macro tras `TelSchematic.Identity`: el nombre simple de un tipo y sus ámbitos contenedores, del más interno al más externo
++       Así se distinguen en un esquema derivado dos tipos con el mismo nombre simple, y se
++       reconoce un tipo al que se llega dos veces.
++   entry .assignments   lee las anotaciones `@assign(layer)` de un producto como pares `(field, layer)`
++       La capa debe nombrarse mediante su objeto singleton, declarado como `object name extends
++       Tel.Layer("name")`; cualquier otra cosa es un error de compilación en el argumento.
++   entry .retractions   lee las anotaciones `@retract(layer)` de una suma como pares `(case, layer)`
++   entry .telp   la macro tras `telp"…"`: analiza el literal con `Telp.parse` y apunta el cursor de inserción a un componente erróneo
++   entry .interpolator   la macro tras `tel"…"`: analiza las partes estáticas en tiempo de compilación e inserta los huecos
++       La sustitución se admite en la posición de átomo de un compuesto (`tel"name $percy"`); el
++       tramo de un fallo de análisis se traslada de vuelta al literal.
++   entry .extractor   la macro tras el patrón `tel"…"`: un patrón de tiempo de compilación con los huecos como puntos de captura
++   entry .matchDocument   el comparador de tiempo de ejecución que inserta el extractor: las capturas, en orden del documento, si la entrada coincide
++   entry .stagedParsable   la macro tras `Tel.Parsable.staged`: un analizador monomórfico para una case class
++       Requiere una case class de nivel superior o anidada en un objeto con una sola lista de
++       parámetros; las palabras clave se compilan a comparaciones de palabras empaquetadas cuando
++       ninguna anotación `@name` puede renombrarlas.
+
+@ 0 22 0 1260573e5bd6fc610be5eddbeffa02d1
++         Una clase de tipos con tipo `Self` no puede aparecer en una cláusula `derives`, así que
++         este subtrait parametrizado —que *es* un `Play is BintelInlinable`— es lo que la
++         cláusula sintetiza en el objeto compañero de `Play`, donde lo encuentra el convocar del
++         generador. La escalera de resolución desenvuelve el delegado, así que una instancia
++         estructural conserva su identidad de generador.
++     entry .derived   el portador sobre `BintelInlinable.derived[value]`
++     entry #parse   delega en el generador de la instancia envuelta
++     entry #absent   delega en el tratamiento de ausencias de la instancia envuelta
++   entry .int   el generador de hoja para `Int`: el texto del escalar analizado como entero; si no, `NotScalar`
++   entry .long   el generador de hoja para `Long`
++   entry .boolean   el generador de hoja para `Boolean`: `true` o `false`; si no, `NotScalar`
++   entry .double   el generador de hoja para `Double`
++   entry .text   el generador de hoja para `Text`: el texto del escalar tal cual
++   entry .string   el generador de hoja para `String`
++   entry .iterable   una instancia marcadora para un campo repetible de un tipo de elemento insertable en línea
++       Las apariciones de un campo repetible las recoge el analizador generado de su *struct*,
++       así que esta instancia solo existe para que la instancia del elemento sea alcanzable en la
++       escalera; una colección no tiene forma BinTEL independiente, y llamar directamente a su
++       generador es un error de compilación que lo indica.
++   entry #parse   el generador de código: de una `Expr` del lector en la carga útil del valor a una `Expr` del valor
++   entry #absent   el código que da un campo de este tipo cuando su índice nunca llega en el cuerpo del struct
++       Un aborto con `Tel.Error(Absent)` salvo que se sobrescriba; las instancias primitivas lanzan
++       el error y continúan con un centinela (`0`, `false`, `t""`), como hacen las instancias de
++       tiempo de ejecución.
+
+@ 0 21 0 1d06effa8116628808116c8b37f70a9f
++         Una clase de tipos con tipo `Self` no puede aparecer en una cláusula `derives`, así que
++         este subtrait parametrizado —que *es* un `Play is Inlinable`— es lo que la cláusula
++         sintetiza en el objeto compañero de `Play`, donde la convocatoria del generador lo
++         encuentra; la escalera de resolución desenvuelve el delegado para que las instancias
++         estructurales conserven las identidades de sus generadores.
++     entry .derived   el portador sobre `Inlinable.derived[value]`
++     entry #parse   delega en el generador de la instancia envuelta
++     entry #absent   delega en el tratamiento de la ausencia de la instancia envuelta
++   entry .int   el generador de hojas para `Int`, reflejo de la instancia de `Tel.Parsable`, con su división entre `Absent` y `NotScalar`
++   entry .long   el generador de hojas para `Long`
++   entry .boolean   el generador de hojas para `Boolean`
++   entry .double   el generador de hojas para `Double`, que analiza el texto del átomo
++   entry .text   el generador de hojas para `Text`: el átomo, o `Absent` si no hay ninguno
++   entry .string   el generador de hojas para `String`
++   entry .iterable   una colección de un elemento integrable, recogida aparición por aparición en posición de campo
++       En posición de campo, el generador derivador nunca llama al generador de esta instancia:
++       recoge cada aparición de la palabra clave mediante el del propio elemento. Una entrada
++       aislada leída como colección es un único elemento, igual que se comporta el
++       `Tel.Parsable.iterable` de tiempo de ejecución.
++   entry #parse   el generador de código: de `Expr`s del lector y de la sangría actual a un `Expr` del valor
++   entry #absent   el código que produce un campo de este tipo cuando su palabra clave no llega nunca
++       Una interrupción con `Tel.Error(Absent)`, salvo que se sobrescriba; las instancias
++       primitivas lanzan el error y continúan con un centinela.

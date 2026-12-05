@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 17b8c0df43e78fea1dc3f28e2226ac41
++ O launcher regista o que fez com uma atualização candidata, e `Upgrade.outcome` lê o registo de
+
+@ 0 1 0 1d4efb02eb0fe3d31278c48ed56b5444
++ O exemplo é compilado, e não é executado, já que lê o estado de um programa instalado. [Preparar

@@ -23,7 +23,7 @@ detail
       `calibrations`, or an argument to the kind. The result is a `Scale` or `Bands`: plain
       data, which is what lets a chart tell whether new data still fits its axes.
     - The style is a `Chart.Style` value — `Chart.Standard` by default — with a method for
-      every component drawn, a `ChartPalette` of colours named by role, and a `FontMetric`
+      every component drawn, a `ChartPalette` of colors named by role, and a `FontMetric`
       which measures text for the layout.
 
     ```scala
@@ -166,7 +166,7 @@ entry .Chart   data, a chart kind, and the fit of one to the other, revisable as
         to avoid a collision; a style draws the text at `at.point` with `at.anchor` and
         `at.baseline`, applying any transform of its own to the point.
     entry .of   the anchoring for a placed cartouche `Caption.Position`
-        Text to the east of its point starts there and is centred on it vertically; text to
+        Text to the east of its point starts there and is centered on it vertically; text to
         the west ends there; text to the north sits on it (alphabetic baseline) and text to the
         south hangs from it; the diagonal attachments combine the two, and `Center` is middle
         and middle.
@@ -207,20 +207,20 @@ entry .Chart   data, a chart kind, and the fit of one to the other, revisable as
     entry #fontSize   the type size, in pixels, from which the spacing of components derives
     entry #legend   where the legend goes, a `Chart.Legend`
     entry #gap   the unit of spacing between components: four tenths of the font size
-    entry #fontStyle   the CSS for a run of text in a colour: `font-size` and `fill`
+    entry #fontStyle   the CSS for a run of text in a color: `font-size` and `fill`
         The face itself is not here; it is the lettering's `font`. An override may add
         properties, such as a letter-spacing or a weight.
     entry #lettering   sets a run of text at a point: every label, title and legend entry comes through here
         Makes a savagery `Lettering` at the position with the anchor, baseline, `#fontStyle`
-        of the colour, the style's `#font` and any transforms. Overriding it restyles all of a
+        of the color, the style's `#font` and any transforms. Overriding it restyles all of a
         chart's text at once; the more specific hooks (`tickLabel`, `legendLabel`, …) call it.
-    entry #backdrop   the figures behind everything: a rectangle in the palette's background colour
+    entry #backdrop   the figures behind everything: a rectangle in the palette's background color
         Drawn first, as the `backdrop` part, so that a dark palette's lettering is not set on
         the page's white. Override to return `Nil` for a transparent chart.
     entry #legendLineHeight   the height of one legend entry: 1.6 times the font size
     entry #swatchSize   the side of a legend swatch: the font size
-    entry #swatch   the colour sample beside a legend entry's name: a filled square by default
-        Takes the swatch's top-left corner, the series' colour and its index, so a style may
+    entry #swatch   the color sample beside a legend entry's name: a filled square by default
+        Takes the swatch's top-left corner, the series' color and its index, so a style may
         draw a line sample for one series and a box for another.
     entry #legendLabel   a legend entry's name, set to the right of its swatch
     entry #leader   the line from a label that had to move away from its point back to that point
@@ -260,11 +260,11 @@ entry .Chart   data, a chart kind, and the fit of one to the other, revisable as
         a reader might otherwise assume the axis begins at zero.
     entry #gridLine   a grid line across the plot at a major gradation, if `#grid` is set
     entry #tick   a tick mark at a gradation: downward from an abscissa, leftward from an ordinate
-        `major` is false for an unlabelled minor gradation, such as the `2`–`9` multiples on a
+        `major` is false for an unlabeled minor gradation, such as the `2`–`9` multiples on a
         logarithmic axis.
     entry #tickLabel   a gradation's label, at the anchoring the arrangement chose
         Set beyond its tick by `tickLength + gap`: below an abscissa's, beside an ordinate's.
-        A label that would overlap its neighbour is hidden rather than drawn. An override which
+        A label that would overlap its neighbor is hidden rather than drawn. An override which
         rotates or moves labels must also override `#labelRoom`, so the layout reserves the
         right space.
     entry #labelRoom   the room an axis's ticks and labels take beyond its line, which the layout reserves
@@ -278,7 +278,7 @@ entry .Chart   data, a chart kind, and the fit of one to the other, revisable as
         Takes the series index, so markers may differ by series.
     entry #errorBar   the bar from a value's lower bound to its upper, with caps
         Drawn for an `Estimate`: a vertical line between `top` and `bottom` and a horizontal
-        cap of half-width `cap` at each end, in the palette's axis colour.
+        cap of half-width `cap` at each end, in the palette's axis color.
     entry #pointLabel   the note a `Noted` value carries, set beside its marker
         To the right by default, or on whichever side the arrangement found clear of other
         labels, markers and lines, at the `Chart.Anchoring` given.
@@ -362,7 +362,7 @@ entry .Chart   data, a chart kind, and the fit of one to the other, revisable as
     detail
         What `Series#categorical` makes from a numeric abscissa, or anything wrapped by hand:
         `Category(42)` has the label `t"42"`. A `Category` is `Categorical` by its `#label`.
-    entry .apply   `Category(value)`: a category labelled by any showable value
+    entry .apply   `Category(value)`: a category labeled by any showable value
     entry #label   the label, as text
   entry .Estimate   a value with the interval it is believed to lie in, drawn with error bars or a band
       `Estimate(value, lower, upper)`: a mean with its confidence interval, a median with its
@@ -410,7 +410,7 @@ entry .Series   one named run of points: the unit of data a chart kind is compat
       the axis: a `Text`, enum or `Chart.Category` is `Categorical` and suits `Bars`, `StackedBars`
       and `Pie`; a number, `Duration`, `Instant` or `Quantity` is `Continuous` and suits
       `Lines` and `Scatter`. The ordinate is always `Continuous`, and may be an `Chart.Estimate`
-      (drawn with error bars or a band) or a `Noted` value (labelled beside its marker).
+      (drawn with error bars or a band) or a `Noted` value (labeled beside its marker).
       Several series are any collection of them — a `List`, `Set` or `Sequence` — since the
       kinds' `traversable` instances cover anything traversable by series.
 
@@ -528,7 +528,7 @@ entry .Continuous   a value with a position on a numeric axis, and optionally an
   entry .duration   an aviation `Duration`, by its seconds, on a clock-stepped axis titled `time`
       Its notation is `Spacing.Sexagesimal` and `Labelling.Interval`: gradations fall at
       seconds, half-minutes, minutes, hours, and carry their own units, `250ms`, `1m30s`.
-  entry .instant   an aviation `Instant`, by its seconds since the epoch, labelled as a time of day
+  entry .instant   an aviation `Instant`, by its seconds since the epoch, labeled as a time of day
       Whatever the resolution of its timeline. The notation is sexagesimal with
       `Labelling.Clock`, so gradations read `01:01:01`, in UTC.
   entry .estimate   an `Estimate` by its value, with its interval as the bounds
@@ -537,7 +537,7 @@ entry .Continuous   a value with a position on a numeric axis, and optionally an
   entry #bounds   the interval around the value, or `Unset`
       Drawn as an error bar or a band, and included in the axis's extent.
   entry #annotation   a note to set beside the value's marker, or `Unset`
-  entry #notation   how an axis of this type is spaced, labelled, named and united: a `Scale.Notation`
+  entry #notation   how an axis of this type is spaced, labeled, named and united: a `Scale.Notation`
       Decimal spacing with bare numbers and no name or unit, unless overridden.
 
 entry .Weighted   the extent of an annulus's node: its share of its rank's angle and of the band's thickness
@@ -602,7 +602,7 @@ entry .Bars   bars grouped by category: one bar per series in each category's ba
         turn, so a `bar` override applies to all three kinds.
     entry #barGap   the fraction of a category's band left empty around its group of bars
         `0.25` in `Chart.Standard`: the group takes three quarters of the band.
-    entry #bar   one bar, from its top-left corner with its width and height, in the series' colour
+    entry #bar   one bar, from its top-left corner with its width and height, in the series' color
         A filled `Rectangle` by default. The corner is the top of a positive bar, or the
         zero line of a negative one, so the rectangle always extends downward.
   entry .series   one categorical series is plottable as bars
@@ -705,7 +705,7 @@ entry .Lines   a line per series through its points in abscissa order, with band
   entry .Style   the components of a line chart beyond the axes: the line, the band and the markers
     detail
         Extends `Chart.Cartesian` with `#markers` and `#smoothing` as parameters and three
-        hooks. A series' colour and index are passed to each, so lines may differ by series.
+        hooks. A series' color and index are passed to each, so lines may differ by series.
     entry #markers   whether a marker is drawn at each point
     entry #smoothing   how much the line is smoothed: the Kalman measurement-to-process noise ratio
         Zero draws the line through the points; a larger ratio trusts each measurement less
@@ -784,7 +784,7 @@ entry .Boxes   a box per set of samples: quartiles, median and whiskers to the e
   entry .Style   the components of a box plot beyond the axes: box, whiskers, caps and median
     detail
         Extends `Chart.Cartesian`. Whiskers, caps and medians are drawn in the palette's axis
-        colour; the box in the series' colour.
+        color; the box in the series' color.
     entry #boxGap   the fraction of a set's band left empty around its box: `0.25` by default
     entry #box   the box between the quartiles: a filled rectangle
     entry #whisker   the line from a quartile to an extreme
@@ -799,7 +799,7 @@ entry .Pie   parts of a whole: one series, each category a wedge proportional to
       A chart kind for exactly one `Series[x, y]`, where `x` is `Categorical` and `y` is
       `Continuous`; a collection of series is not plottable as a pie. Wedges run clockwise from
       the top, each sweeping its share of the total of the non-negative values, with its
-      percentage set inside it (or moved outward with a leader where a neighbour's label is in
+      percentage set inside it (or moved outward with a leader where a neighbor's label is in
       the way) when the share is at least the style's `labelThreshold`. A pie has no axes and
       needs no `Calibration`.
 
@@ -811,7 +811,7 @@ entry .Pie   parts of a whole: one series, each category a wedge proportional to
       share.chart(Pie()).in[Svg].in[Xml].show.contains(t"75%")       // true
       ```
 
-      `Chart.Standard(hole = 0.3)` hollows the centre to three tenths of the radius. The
+      `Chart.Standard(hole = 0.3)` hollows the center to three tenths of the radius. The
       drawing's parts are `backdrop`, `wedges` and `legend`. A pie has no axes to hold still,
       so a revision keeps the fit — and replaces only `wedges` — while the categories are the
       same, and redraws otherwise.
@@ -822,14 +822,14 @@ entry .Pie   parts of a whole: one series, each category a wedge proportional to
   entry .Style   the components of a pie: its wedges and their percentage labels
     detail
         Extends `Chart.Style` (not `Chart.Cartesian`). `Chart.Standard` supplies `hole`.
-    entry #hole   the fraction of the radius hollowed from the centre: `0.0` for a full pie
+    entry #hole   the fraction of the radius hollowed from the center: `0.0` for a full pie
         Clipped to `[0, 0.95]`. A hollow pie's wedges are rings cut by the even-odd rule.
     entry #labelThreshold   the least share of the whole a wedge needs for its percentage to be set: `0.04`
-    entry #wedge   one wedge, from the path operations of its outline, in the series' colour
+    entry #wedge   one wedge, from the path operations of its outline, in the series' color
         An `Outline` filled with `fill-rule: evenodd`, so that a hollow wedge keeps its hole.
         The operations are listed last to first, as an `Outline` holds them.
     entry #wedgeLabel   a wedge's percentage, at the anchoring the arrangement chose
-        Centred in the wedge when that is clear of other labels, or moved outward with a
+        Centered in the wedge when that is clear of other labels, or moved outward with a
         leader when it is not.
   entry .series   one categorical series is plottable as a pie
 
@@ -839,11 +839,11 @@ entry .Annulus   a dependency graph as concentric bands: one per rank, each node
       `Progressive`, with a `Ranking` in scope (acyclicity's companion default; `import
       rankings.balancedRanking` draws each node as close to its dependents as it can be). The
       nodes depending on nothing form the innermost band, each further band the nodes one
-      rank further out, so a build fills in from the centre outward. A node's sector sweeps an
+      rank further out, so a build fills in from the center outward. A node's sector sweeps an
       angle proportional to its weight within its rank, ordered so that it sits over the
       dependencies it was drawn to, and a band is as thick as its rank's share of the total
       weight. The sector fills clockwise as far as the node is complete, with the remainder in
-      a subdued tint; the colour is the palette's first colour shaded by where the sector
+      a subdued tint; the color is the palette's first color shaded by where the sector
       lies. An annulus has no labels, no axes and no legend.
 
       ```scala
@@ -877,10 +877,10 @@ entry .Annulus   a dependency graph as concentric bands: one per rank, each node
     entry #start   the angle the sector starts at
     entry #end   the angle the sector ends at
     entry #size   the weight the sector was laid out with
-  entry .Band   a rank's band, counted outward from the centre, with its edges and its sectors
+  entry .Band   a rank's band, counted outward from the center, with its edges and its sectors
     detail
         `#inner` and `#outer` are fractions of the distance between the hole and the rim.
-    entry #rank   the rank, from `0` at the centre
+    entry #rank   the rank, from `0` at the center
     entry #inner   the inner edge, as a fraction of the usable radius
     entry #outer   the outer edge, as a fraction of the usable radius
     entry #sectors   the rank's sectors, in drawing order
@@ -891,13 +891,13 @@ entry .Annulus   a dependency graph as concentric bands: one per rank, each node
   entry .Style   the components of an annulus: each sector's completed part and remainder, and the grout
     detail
         Extends `Chart.Style`. `Chart.Standard` supplies `hole`, `sectorGap` and `bandGap`.
-    entry #hole   the fraction of the radius hollowed from the centre, shared with `Pie.Style`
-    entry #sectorGap   the width in pixels of the grout between neighbouring sectors
-    entry #bandGap   the width in pixels of the grout between neighbouring bands
-    entry #shade   a sector's colour from its position, from the palette's first colour
+    entry #hole   the fraction of the radius hollowed from the center, shared with `Pie.Style`
+    entry #sectorGap   the width in pixels of the grout between neighboring sectors
+    entry #bandGap   the width in pixels of the grout between neighboring bands
+    entry #shade   a sector's color from its position, from the palette's first color
         `x` and `y` run from -1 at the left or bottom of the annulus to 1 at the right or
         top: the hue turns through thirty degrees from left to right, and from bottom to top
-        the colour passes from a fifth darker, through the pure hue, to a fifth lighter.
+        the color passes from a fifth darker, through the pure hue, to a fifth lighter.
     entry #sector   the completed part of a node's sector, from its path operations: `sector-N`
     entry #remainder   the unfinished part, in a subdued tint: `sector-N-rest`
   entry .dag   a `Dag` of weighted, progressive nodes is plottable as an annulus, given a `Ranking`
@@ -917,7 +917,7 @@ entry .Gradation   one mark on an axis: where it lies, as a fraction of the axis
       without a label, and gets no grid line.
   entry #position   the mark's position, from `0.0` at the axis's start to `1.0` at its end
   entry #label   the label text, empty for a minor gradation
-  entry #major   whether the mark is labelled and gridded
+  entry #major   whether the mark is labeled and gridded
 
 entry .Bands   the categorical counterpart of a `Scale`: the axis divided into equal bands, one per category
   detail
@@ -940,11 +940,11 @@ entry .Bands   the categorical counterpart of a `Scale`: the axis divided into e
   entry #width   one band's share of the axis: `1.0/count`, or `1.0` for no bands
   entry #centre   the position of a band's middle, from its index
   entry #index   the band of a label, or `Unset` if the label is not a category
-  entry #gradations   one major gradation per category, at its centre, labelled with it
+  entry #gradations   one major gradation per category, at its center, labeled with it
       The budget is ignored: every category is marked. The layout hides a label that would
-      overlap its neighbour.
+      overlap its neighbor.
 
-entry .Scale   a fitted numeric axis: its range, its transform, and how it is graduated and labelled
+entry .Scale   a fitted numeric axis: its range, its transform, and how it is graduated and labeled
   detail
       `Scale(lower, upper, transform, notation)` is plain data, which is what lets a chart
       tell whether a new point still fits the axis it was drawn with (`#accommodates`). A
@@ -983,7 +983,7 @@ entry .Scale   a fitted numeric axis: its range, its transform, and how it is gr
   entry .Labelling   how a gradation's value is written: a `Number(suffix)`, an `Interval` or a `Clock` time
       `Number(t"")` writes `250`; `Interval` writes seconds as `250ms`, `2m30s`, `1h05m`;
       `Clock` writes seconds since the epoch as `HH:MM:SS` in UTC.
-  entry .Notation   how an axis of some type is read: spacing, labelling, name and unit
+  entry .Notation   how an axis of some type is read: spacing, labeling, name and unit
     detail
         `Notation(spacing = Decimal, labelling = Number(t""), name = Unset, unit = Unset)`
         travels from a `Continuous` instance through `Calibration#scale` into the `Scale`.
@@ -1017,12 +1017,12 @@ entry .Scale   a fitted numeric axis: its range, its transform, and how it is gr
   entry #transform   linear, logarithmic or exponential positions
   entry #notation   the `Scale.Notation` the axis is graduated and titled with
   entry #spacing   the notation's spacing
-  entry #labelling   the notation's labelling
+  entry #labelling   the notation's labeling
   entry #unit   where a value lies along the axis, as a fraction of its length
       `0.5` everywhere on an empty range; on a logarithmic scale, `0.0` for a value at or
       below zero.
   entry #accommodates   whether a value lies within `[lower, upper]`
-  entry #label   a value's label for a given step, in the scale's labelling
+  entry #label   a value's label for a given step, in the scale's labeling
   entry #gradations   round-stepped marks for a budget: the largest step giving about that many
       A linear or exponential scale steps decimally or sexagesimally per its spacing from the
       first multiple at or above `lower`; a logarithmic scale marks the powers of ten (every
@@ -1125,9 +1125,9 @@ entry .FontMetric   the width of a run of text in ems, as the chart's typeface w
       generic family).
   entry #width   the width of a text, as a `Quantity[Ems[1]]`
 
-entry .ChartPalette   the colours a chart draws with, named by the role each plays rather than by hue
+entry .ChartPalette   the colors a chart draws with, named by the role each plays rather than by hue
   detail
-      The series ramp (cycled when there are more series than colours), the axes and their
+      The series ramp (cycled when there are more series than colors), the axes and their
       gradations, the grid, the lettering, and — as a `Palette` — the background and
       foreground. One style renders under any palette. The no-import default is `.slate`, a
       light palette with eight distinguishable hues; `palettes.solarizedDarkChartPalette` and
@@ -1144,14 +1144,14 @@ entry .ChartPalette   the colours a chart draws with, named by the role each pla
   refer tasseomancy.palettes
   entry .slate   the no-import default: a light palette with a categorical ramp of eight hues
       A companion given, outranked by any `import palettes.…`.
-  entry .of   a palette from an `Srgb` `Theme`: its colours for the series, its foreground for axes and text
-      The axis colour is the foreground mixed three tenths of the way to the background; the
+  entry .of   a palette from an `Srgb` `Theme`: its colors for the series, its foreground for axes and text
+      The axis color is the foreground mixed three tenths of the way to the background; the
       grid, 85% of the way.
-  entry #series   the colours for the series, in order
-  entry #axis   the colour of the axis lines, ticks, whiskers and error bars
-  entry #grid   the colour of grid lines
-  entry #text   the colour of all lettering
-  entry #color   the colour of a series by index, cycling through `#series`; the foreground if there are none
+  entry #series   the colors for the series, in order
+  entry #axis   the color of the axis lines, ticks, whiskers and error bars
+  entry #grid   the color of grid lines
+  entry #text   the color of all lettering
+  entry #color   the color of a series by index, cycling through `#series`; the foreground if there are none
 
 entry .calibrations   the standard calibrations, each a given to import by name, or to pass to a chart kind
   detail
@@ -1207,7 +1207,7 @@ entry .palettes   the standard chart palettes, each a given to import by name
       import palettes.solarizedLightChartPalette
       ```
   refer tasseomancy.ChartPalette
-  entry .slateChartPalette   a light palette: white background, dark grey text and axes, eight distinct hues
+  entry .slateChartPalette   a light palette: white background, dark gray text and axes, eight distinct hues
   entry .solarizedDarkChartPalette   the Solarized dark theme: deep blue-black background, eight Solarized accents
   entry .solarizedLightChartPalette   the Solarized light theme: cream background, the same eight accents
 

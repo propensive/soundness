@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 0cc9e1f91a7b2cc01ee1d88d38cd2146
++ Mesclar vários streams executa uma bomba para cada um deles, numa thread própria. Uma bomba é
++ uma tarefa, e uma tarefa precisa de pertencer a um âmbito, então uma `Confluence` não pode ser criada
+
+@ 0 1 0 164d7f928ebcf3741554c1b8b26f7255
++ [Combinar e replicar streams](../../soundness/modules/streams.md#combining-and-replicating-streams)

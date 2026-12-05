@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 2 0 0644bf6da3f3e93e17bcabf3d6907485
++ La macro busca la codificación mediante `Encoding.unapply`. Si la JVM no reconoce el nombre, la
++ macro se detiene.
+
+% 0 1 0 040dc8feec623e6312be9ee1bcf38900

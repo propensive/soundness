@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 3 0 0dcdeeadb3c43ff80d346556cf60dae1
++ Um ficheiro inteiro é escrito com `write`, seja o que for que se escreva nele. O texto é
++ codificado sob a página de código no âmbito, os bytes são escritos como estão, e qualquer outra
++ coisa que se possa tornar um stream de bytes é escrita pelo mesmo método.
+
+@ 0 1 0 087a20577dde95a90c3ccc00dd9167fd
++ O exemplo é compilado, e não é executado, já que escreveria um ficheiro.
+
+@ 0 1 0 078bb2066717dbac0da730868ed11baf
++ para ficheiros maiores, e [APIs pequenas](../../philosophy/small-apis.md) os motivos para um só

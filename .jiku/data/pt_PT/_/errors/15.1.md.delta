@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 020b7ba755b83a0f07f4aa186929fec1
++ Lançado quando um `Throwable` que não é do Soundness precisa de ser encapsulado como um `Error`.
+
+@ 0 1 0 0bbce5b03fd087b81a407146183cd70f
++ em `Error.Unchecked`. O encapsulador preserva a mensagem original (ou regista a sua ausência) e

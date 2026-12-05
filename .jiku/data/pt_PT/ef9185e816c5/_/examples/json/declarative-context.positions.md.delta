@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1b03c13ae0e75b340f4b343acbe6030f
++ Um parser que regista onde cada valor estava faz um trabalho que a maioria dos programas nunca usa.
++ A análise não guarda posições a menos que `parsing.trackPositions` esteja no âmbito, e então o mesmo

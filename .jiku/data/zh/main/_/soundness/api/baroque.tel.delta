@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 7 0 0e6934e5897be4871ae798a1d6a160c9
++     算术并不定义在 `Complex` 本身上，而是通过 symbolism 的类型类实现：`Complex` 的伴生对象持有 `Addable`、`Subtractable`、`Multiplicable`、`Divisible` 和 `Negatable` 的 given，它们恰好在分量具有相应运算时存在，其结果是以分量的结果类型为分量的复数。
++     两个复长度的积是复面积；英寸与英尺之和是以米为单位的复长度。
++     每个 given 都在隐式作用域中，因此除 `soundness.*` 之外无需任何导入。
+
+@ 0 15 0 1de19b2f3e77998601228b76f62ece1e
++   entry .inspectable   将复数检视为 `1+3i`，各部分按其自身的检视方式呈现
++       适用于任何 `Inspectable` 的分量。
++       两部分用 `+` 连接，若虚部的检视结果以 `-` 开头则用它连接，后面跟上 `i`：`1.0-3.0i`。
++   entry .addable   当分量可以相加时，逐部分地将两个复数相加
++       一个内联 given：只要 `a is Addable by b to r`，`Complex[a] + Complex[b]` 就是 `Complex[r]`，因此不同单位的复长度相加得到一个复长度。
++       分量由宏生成的 `AddOp`（如量所具有的）优先于其 `Addable`。
++   entry .subtractable   当分量可以相减时，逐部分地将两个复数相减
++       一个内联 given：只要 `a is Subtractable by b to r`，`Complex[a] - Complex[b]` 就是 `Complex[r]`。
++   entry .multiplicable   将两个复数相乘，(a + bℐ)(c + dℐ) = (ac − bd) + (ad + bc)ℐ
++       一个内联 given。
++       它要求分量能 `Multiplicable` 到某个积类型，且该积类型能与自身 `Addable` 和 `Subtractable`；结果是以积的和类型与差类型为分量的复数，因此复数米乘以复数秒是以米·秒为单位的复数。
+
+@ 0 5 0 00921ddaeac233d20776236218a28553
++   entry .divisible   将两个复数相除，分子分母同乘除数的共轭
++       一个内联 given。
++       商为 `(ac + bd)/(c² + d²) + (bc − ad)/(c² + d²)ℐ`，因此它要求两种分量类型可以相乘、被除数的分量是 `Negatable`、积可以相加，且被除数的和可以除以除数的和。
++       复数米除以复数英尺得到一个无量纲的复数。

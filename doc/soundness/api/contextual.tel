@@ -285,7 +285,7 @@ entry .Insertion   a typeclass: how a substituted value of one type enters an in
       `Substitution` is an insertion which also tells the parser what the hole stands for.
   refer contextual.Substitution
   refer contextual.Embeddable
-  entry .embeddable   a `Substitution` for any `Embeddable` type, labelled `"x"`, in implicit scope
+  entry .embeddable   a `Substitution` for any `Embeddable` type, labeled `"x"`, in implicit scope
       For a `value` which is `Embeddable`, this gives `Substitution[value.Operand, value, "x"]`,
       embedding through `Embeddable#embed`, so an interpolator which asks for substitutions finds
       one for every embeddable type without an instance of its own.

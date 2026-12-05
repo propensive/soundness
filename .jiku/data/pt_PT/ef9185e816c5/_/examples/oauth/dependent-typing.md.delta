@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 19bf798c1c8c3d5015e0e0d77ace3462
++ as chaves do fornecedor como chaves dessa cifra, e aceita o seu único algoritmo de assinatura.
+
+@ 0 1 0 0030fb9faf07ae35057b1afc169a2945
++ [Identificar o utilizador](../../soundness/modules/oauth.md#identifying-the-user) lista o que mais

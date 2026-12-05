@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 044a5126b573140d102f3fe30844c461
++     - a `Stress` measures **behaviour under load**: the operation run concurrently on many
+
+@ 0 1 0 0c0c0be33d89a6d909f111a3ae58e943
++       rendered as a histogram with methods coloured by package.

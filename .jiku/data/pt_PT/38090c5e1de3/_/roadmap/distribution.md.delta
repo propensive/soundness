@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 18527cc53e7c028100ce3f379523610c
++ Concluído quando: `etc/migration.md` define a convenção, o release recusa-se a executar sem
++ `etc/migration/<version>.md`, e uma verificação de CI reprova qualquer pull request que altere

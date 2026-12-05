@@ -1,9 +1,9 @@
 tel 1.0
 
 # The documentation fuel compiles and serves (`fuel compile`, then `fuel serve` at
-# http://localhost:8060/), one section each. Every document is read from the Orthant store in
-# `.orthant` (.orthant/readme.md), whose live tree is `doc`, where the English is written: an
-# edit is in the store once `orthant tag` has stored it. The store's `language` axis has the
+# http://localhost:8060/), one section each. Every document is read from the Jiku store in
+# `.jiku` (.jiku/readme.md), whose live tree is `doc`, where the English is written: an
+# edit is in the store once `jiku tag` has stored it. The store's `language` axis has the
 # English, `en`, and the French beneath it, `fr`; with no `at`, the `release` axis is read at its
 # last value, `main`, what is not yet released. The section `soundness` is the tutorials in
 # `modules`, the API overlays in `api`, the glossary, and the section's title in `section.tel`.

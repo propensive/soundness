@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 0a596e52ff6e491d1e565ed9d34bfdb0
++ # Um padrão só deteta o que foi importado
+
+@ 0 2 0 04f73fed572b0fdf0533505d72bc4bf3
++ O que um padrão `Media["…"]` é capaz de reconhecer é decidido pelos detetores no âmbito, cada um
++ importado pelo nome. Um padrão para um formato sem detetor é um erro de compilação, e não um caso
+
+@ 0 1 0 1391c90362b27f0104ba41f147a45128
++ [Detetar um tipo de média](../../soundness/modules/media-types.md#detecting-a-media-type) traz o

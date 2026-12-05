@@ -1,0 +1,742 @@
+jiku 2 language
+
+@ 0 3 0 08be552f5f0a023f14e4dd227c78c1b4
++     diretório, e devolve um `Compiler.Process` cujos diagnósticos (`Compiler.Notice`s com a sua
++     importância, ficheiro e trecho), progresso e `Compiler.Result` são valores, e não saída de
++     console a ser analisada de novo. Um crash é um `Compiler.Result.Crash` com a sua stack
+
+@ 0 1 0 124314b7765c980d1003a448d2280582
++     `Artifact.Binary` nativo por `Toolchain.Triple`, um ficheiro `Dex` e um `Apk` assinado.
+
+@ 0 2 0 0cbf8add1c1e6d1b0a71567c8694f942
++     dex e depois empacotados como APK; um componente linkado e depois embrulhado como artefacto
++     OCI) compõe-se a partir das arestas, sem nenhum pipeline feito sob medida.
+
+@ 0 1 0 19014f78d8da39e2054f3f44a914e4e6
++     - `anthology.scala` — `Scalac`, as suas `scalacOptions`, as `Scalac.Session`s aquecidas e as
+
+@ 0 1 0 079368c9dad7b6711a0c9f66aabb988f
++       componente WASI embrulhado como artefacto OCI Wasm.
+
+@ 0 1 0 1b56034f8b5c5e6407b2e037018b3874
++     Cada componente é só JVM, e tudo é exportado para o guarda-chuva `soundness`, exceto três
+
+@ 0 1 0 195d5549b19b8d6d12f53095652a98c9
++     `scalacOptions.experimental` lê-se da mesma forma a partir de qualquer um dos dois.
+
+@ 0 1 0 05173a5ff7d5cd3b1d6c247c476a0183
++       Cada compilador recebe os mesmos argumentos na mesma ordem, de modo que uma ferramenta
+
+@ 0 2 0 159731e5cb78eccf10d2d5293d614790
++       O objeto companheiro contém `Compiler.Error`, o único erro que qualquer compilador lança
++       quando não pode sequer ser configurado, o que é diferente de uma compilação que é executada e
+
+@ 0 1 0 08d80499913f85aa0c83a361c09ccc04
++   entry .Error   lançado quando um compilador não pode ser configurado a partir das suas opções
+
+@ 0 1 0 06dd05732cfe2501081f7111527628bf
++       execução, `2.4.10` para o compilador Kotlin no classpath. Um build regista-a como a
+
+@ 0 1 0 1866d939112aca7b1b45030023c800bd
++       compilação devolve carrega o mesmo texto como o seu próprio `version`.
+
+@ 0 3 0 13bb1718960e0a7d14addde24c116b60
++       `Abstractable across Paths to Text`. Precisa de um `System` e de um `Monitor`, regista
++       `Compiler.Event`s no log e lança `Compiler.Error`. O diretório de saída já precisa de
++       existir para o `Scalac`; as arestas de compilação de um `Toolchain` criam-no, mas uma
+
+@ 0 1 0 11b6e4f12528d2b713233c345f8bacd7
++   entry .Process   uma compilação em andamento ou terminada: os seus diagnósticos, progresso e resultado como valores
+
+@ 0 2 0 000f946dbe2de4ba19c8a4a64bf2c4c2
++         O `apply` de cada compilador devolve um `Process` de imediato, enquanto a compilação
++         é executada numa tarefa própria (`Scalac`, `Javac`, `Kotlinc`) ou já terminou (um
+
+@ 0 2 0 14cfc7d566291d51073065e201c26d1a
++         diagnósticos até ao momento, do mais antigo para o mais recente; `#errors` e `#warnings`
++         contam-nos; e `#updates` é um feed ao vivo que intercala diagnósticos e sinais de
+
+@ 0 1 0 1804a1a1c718626f19ebd1dc7b6bf24a
++         `#put` —, que é como uma ferramenta que embrulha outro compilador alimenta um. O seu
+
+@ 0 1 0 1124193ff063c259078ac92665aec9e6
++         terminada consegue dizer o que produziu a sua saída sem que quem chama precise manter o
+
+@ 0 1 0 150d440c7141d55b164e149c540781cf
++         `Progressed(progress)` um `Progress`, na ordem em que chegaram; `#updates` produz-nos.
+
+@ 0 1 0 119d88a32379461e049aedbef29787fa
++     entry #put   regista um aviso, um sinal de progresso, o resultado ou a tarefa que executa a compilação
+
+@ 0 1 0 097526661dbc1a1c0f0af9da41d97e3b
++         acrescenta um `Notice`, conta-o como erro ou aviso de acordo com a sua importância e o
+
+@ 0 4 0 14ef27b946dd2ae81713c97766409ade
++         processo com um `Result`; e `put(task)` regista a `Task[Unit]` em que a compilação
++         é executada, para que `#complete()` possa esperar que ela termine depois do resultado.
++     entry #errors   o número de avisos de nível de erro informados até ao momento
++     entry #warnings   o número de avisos de nível de warning informados até ao momento
+
+@ 0 1 0 1d18e5491c0784c81ae92ab3bac393eb
++         `Event is Loggable`. Depois de ele retornar, `#notices` está completo.
+
+@ 0 1 0 037185ecb59dfcf11e2d3f3561cf27ab
++         Limpa uma flag atómica que o compilador consulta por meio do seu callback de
+
+@ 0 1 0 106e39d0f99a8a9606fc5864c835c498
++         vez de ser executada até ao fim. O resultado com que ela então é concluída é o que o compilador
+
+@ 0 1 0 190995ff278670521358bf3550717940
++         ser inspecionado. Precisa de um `Buffering` no âmbito.
+
+@ 0 1 0 16acce42b2c562d107561f4554daa1fd
++     entry #notices   os diagnósticos informados até ao momento, do mais antigo para o mais recente
+
+@ 0 3 0 0d60b48682b53cfd0cb7c032936141a8
++   entry .Result   como uma compilação terminou: sucesso, falha ou um crash com a sua stack trace
++       `Success` significa que o compilador foi executado e não informou nenhum erro; `Failure`, que ele
++       foi executado e informou ao menos um, descrito pelos `notices` do `Process`; e `Crash(error)`, que
+
+@ 0 2 0 1aecd35020644e2c1ff7d11c54b9296f
++       substituem a sua instância de compilador partilhada (`Scalac.refresh()`,
++       `Javac.refresh()`) e uma `Scalac.Session` reconstrói o seu estado aquecido, de modo que a
+
+@ 0 1 0 05946b6b438f878e0aa6dc1a1893549a
++   entry .Event   o que um compilador regista no log enquanto é executado: início, argumentos, cada diagnóstico, um crash
+
+@ 0 1 0 0c38978d4f421534141eb57061eb78a0
++         Todo `Compiler.Event` carrega a tag `Log.Compiler`. `Running(arguments)` é registado
+
+@ 0 3 0 0b808d12c8f5bfb018e3037a4d9ed852
++         por `Javac` e `Kotlinc` antes de serem executados. Um `Compiler.Event is Loggable` precisa de
++         estar no âmbito para cada compilação; `logging.silentLogging` descarta-os, e
++         `Event.relay` repassa-os para um canal de `LinkEvent`.
+
+@ 0 1 0 1f381748db2dc0e313e808c451b5e4dc
++         linkagem. Cada evento é renderizado por meio de `Event.communicable` e registado no
+
+@ 0 1 0 0ad20d9760ec659e0801bfa2882096cb
++         compilador está (`typer`, `erasure`, …) como o seu `#stage`; `Javac` e `Kotlinc`, que
+
+@ 0 1 0 07692392e9640cb10a846ed3c18f141d
++   entry .Notice   um diagnóstico: a sua importância, ficheiro, mensagem, trecho e marcação semântica
+
+@ 0 2 0 0dcb21d4e6c5a0b7102569d9b4b8f3aa
++         mensagem bruta com os marcadores semânticos embutidos do compilador (U+E000 e os seus
++         companheiros) preservados, que a biblioteca delicious analisa numa `SemanticMessage`
+
+@ 0 1 0 1d6d0cdefc4899dc1e3f680bb486aa18
++ entry .Compilation   o diretório de saída e o classpath de uma compilação, marcados com o seu `Universe`
+
+@ 0 1 0 1e2fd12ccb0475810a52d2c1ab97c83e
++   entry #out   o diretório em que a compilação escreveu a sua saída
+
+@ 0 3 0 14415e56144ea4ed09d281032d351243
++     Ordenada como os próprios níveis do compilador Scala (o seu ordinal é o do compilador), de
++     modo que um aviso conta como erro quando a sua importância é `Importance.Error`.
++     `Link.Error.Reason .CompilationFailed` conta os seus erros da mesma forma:
+
+@ 0 1 0 119c612523f7228900424f89342f07a1
++       JAR do plugin. Um given `NirPlugin` no âmbito é essa evidência: `Toolchain.Universe.nir`
+
+@ 0 1 0 08c5c422e33f329b15b656652b42e98e
++       outra biblioteca, e a sua ausência aparece como diagnósticos comuns do compilador.
+
+@ 0 1 0 05acec624a172d430c44221a5b037167
++       Cada nó de um `Toolchain` é um `Artifact`, num de três níveis: um `.Source` como
+
+@ 0 1 0 1a2f288858be4a1a0c562e0466d7ece3
++       `Ir` ou uma `Application` — `Edge` diz isso nos seus tipos.
+
+@ 0 2 0 19e6a0da8dc768dc0a6fed300d457da9
++       que o utilizador recebe — o sistema de módulos de um artefacto JavaScript, a versão da
++       interface de um artefacto WASI, a target triple de um binário nativo —, ele faz parte do
+
+@ 0 1 0 1ad61a96193bc4360572bb47db1bebfd
++       partilharem um linker não os torna intercambiáveis.
+
+@ 0 1 0 0e3072ab046a297d10edd8385429b082
++       nome, com `.apply`, `.source`, `.ir` e `.application`, como um registo lido em tempo de
+
+@ 0 1 0 02c81f27ce34d0a200e5a39b75c56587
++       `Artifact.ir(t"classfile")` alcança cada aresta registada para
+
+@ 0 1 0 1da2b6a778cec31b0eb70911b575d81d
++       Uma classe que estende `Artifact` sem ser por um dos três traits de nível precisa de
+
+@ 0 1 0 077193c5426fb53006e77a1848e3ae07
++       parâmetros distinguem nós precisa de codificá-los no seu `id`, como faz cada formato
+
+@ 0 1 0 1f30c3a4cfdf0a3e1dce26d90516def9
++       os seus tipos o são, então uma origem e uma aplicação podem partilhar um nome.
+
+@ 0 1 0 01c2c9ff29dc347307428b3d6663c8ba
++       todo o seu classpath, com o único `EntryPoint` como o seu `Main-Class`. Está aninhado aqui
+
+@ 0 1 0 0f52e8d13b712f030895c759df50bba2
++         está preso à biblioteca C de um sistema operativo e de uma arquitetura, então cada
+
+@ 0 1 0 1357dfd5893a3020013a1aefde2dd2aa
++     entry #triple   a plataforma de destino em que o binário é executado
+
+@ 0 1 0 0ae00bfd94b1bfe0055877232079e0c2
++       conhece, mas que uma aresta registada pode consumir. É inspecionado como
+
+@ 0 1 0 19a8466b42010a970f199721abf6fc16
++       contra o qual compilá-las — fica num nó de linguagem de origem; `Emission(out,
+
+@ 0 3 0 16dad320a537090d17758d6ff78421d2
++       compilada — numa representação intermediária; e `Product(file)` — um ficheiro linkado
++       ou empacotado — numa aplicação. `Toolchain#produce` recebe um deles como entrada, no
++       nó que ele nomeia como a sua origem.
+
+@ 0 1 0 0c5491913d70d429016acbff61a96acb
++       produção, que é como se diagnostica um toolchain mal ligado.
+
+@ 0 1 0 16cdfe6e76dd12dc1eafa3034081131f
++   entry #product   o ficheiro, para uma aresta que reempacota um produto acabado
+
+@ 0 1 0 1adf6b51b8e685a40e96c51ae408f496
++       fornecedores de arestas — `jarEdges()`, `dexEdges()`, `apkEdges()`, `sjsEdges()`,
+
+@ 0 1 0 037843d023f3d7b30e30c59b755d0b4c
++       `Tool`s. `#produce` recebe o que se tem, o formato que se quer e um local de saída,
+
+@ 0 1 0 0ec5f522a4e07e7f1769d4650e92d5fb
++       intermediário num passo separado, e não por um desempate que quem chama não consegue
+
+@ 0 1 0 08537c797c27e5ef15f8ef943f1dd6e5
++       elas configuram, e não às ferramentas: `apkOptions.minApi(24)` aplica-se tanto a `Dex`
+
+@ 0 1 0 121964a7a01aae63018f5a861da93c2d
++       o manifesto declara, e `linkerOptions.optimize.fast` a cada formato que o linker do
+
+@ 0 1 0 016750200b3c88000637c44f2933399c
++       rejeitada antes que qualquer ferramenta seja executada.
+
+@ 0 1 0 1aa8bd88c28adc400d95a70fd0b8a44b
++       toolchain que existe é, portanto, um DAG em que cada par de nós tem no máximo uma aresta
+
+@ 0 1 0 0882f67b2f493cf313b6168809f899f1
++         cada aresta do caminho cujo destino `#appliesTo` aceita; `#edit` então transforma as
+
+@ 0 1 0 01a9ecc7f5f3877d11fcf7ac4e4b8320
++         `edit(format, _)` aceita e devolve o tipo de configurações de cada aresta cujo destino
+
+@ 0 1 0 0b05da858d89848e13e57a17a233758b
++         configurações de cada aresta cujo destino é um deles, tipadas como `settings`. Um
+
+@ 0 1 0 0c1ebda500d64c040a058516616b9886
++       direção das arestas, ou para um nó cuja aresta nunca foi registada — e
+
+@ 0 1 0 16ca7b9b001e5baf05d596dc08cb760c
++       escrito abaixo de `out`, num diretório nomeado pelo `id` do seu formato (o ficheiro dex
+
+@ 0 1 0 0cb683b0d95c13c40cc11ef1c912eb1e
++       ficheiro do `Product` final ou, quando o destino é uma representação intermediária como
+
+@ 0 1 0 0e1f55e1119072af083ab05f7906e6e6
++       Cada configuração é verificada antes contra os destinos do caminho, e uma que não se
+
+@ 0 3 0 127a4faa77eb88791fa739b1d1b7276c
++       ferramenta seja executada. Os pontos de entrada valem ao longo de todo o caminho: um JAR executável
++       aceita no máximo um como o seu `Main-Class`, um binário nativo e um APK exigem exatamente
++       um, e um `Library` ou um `Dex` ignora-os.
+
+@ 0 1 0 1aeea8039f9135e8113f904e63bbfa31
++       regista no log `LinkEvent.Start` antes da primeira ferramenta e `LinkEvent.Linked` com o
+
+@ 0 1 0 1d5f7f0b118d58e70c68ed3dd1a240a4
++         artefactos de biblioteca ela pode ser linkada e em que formatos de aplicação ela pode se
+
+@ 0 1 0 1fb39b94b8d707640c21c3ac87578660
++         `Artifact.Ir` de um `Toolchain`, com ids `classfile`, `sjsir` e `nir`, e cada universo
+
+@ 0 1 0 0b904650632226f61b5a7683b0b08e59
++         plugin para Native, que só existe quando um `NirPlugin` está no âmbito —, em vez de
+
+@ 0 1 0 180e1648a56a4bf31724f62324d40a02
++           âmbito, o que torna impossível compilar para Native sem nomear o plugin.
+
+@ 0 1 0 1606555862280fdb1bf5968aab7af5ec
++     entry .nir   o given `Emission[Nir]`, construído a partir do `NirPlugin` no âmbito: `-Xplugin:<jar>`
+
+@ 0 3 0 1ed90dae52bee6f11b8901bf0870b752
++         plugin esteja no âmbito.
++     entry #section   o rótulo da secção LIRA que contém o conteúdo deste universo: `jvm`, `sjsir` ou `nir`
++     entry #suffixes   os sufixos de nome de ficheiro das formas armazenadas deste universo, com `.tasty`
+
+@ 0 1 0 0cb4d41956e415b8128e3853507b0a51
++         As ferramentas embutidas são privadas aos seus fornecedores de arestas; o que um utilizador
+
+@ 0 2 0 0ceb20d7d8abee6b1513bd8c3daa804d
++     entry #initial   as configurações predefinidas, antes que qualquer `Toolchain.Setting` seja aplicado
++     entry #run   executa a ferramenta sobre um entregável, escrevendo num diretório, e devolve o que produziu
+
+@ 0 1 0 181b9dc85c9fd901064634c041ba8b8f
++         um `Monitor`, de um `System` e de um `WorkingDirectory`, lança `Link.Error` e regista
+
+@ 0 1 0 149feeed6855e06d1c49274c5ae61ee9
++         `nativeEdges(triples*)` regista uma aresta por triple. Destinos além do host de build
+
+@ 0 1 0 16df88b461537f2f0cf09b2b65f92727
++     registem as suas, e um caminho até ele lança `NoPath` até que alguma o faça.
+
+@ 0 1 0 01f2eadf7c854ab01e7590d1d51fb3ee
++ entry .EntryPoint   uma classe cujo `main(args: Array[String])` é executado quando o artefacto linkado é carregado
+
+@ 0 2 0 1b574f356f2896f80a8dbacb6b429edb
++       ignora conforme o seu formato exige: um `Artifact.Jar` executável aceita no máximo um, como
++       o seu `Main-Class` (nenhum significa um JAR sem classe principal; dois lançam `Link.Error`
+
+@ 0 1 0 1a5b452a0a3dd21e01936072525a2b0c
++       (`NoEntryPoint` caso contrário); um `Apk` exige exatamente um, que é a sua activity
+
+@ 0 1 0 12c9d88a23f973da060f4773dc48144c
++       módulo; e um `Library` ou um `Dex` ignora-os por completo, já que nenhum dos dois regista
+
+@ 0 3 0 0900da41a4f89c071c970b4bce7e7d40
++       toolchain, fazer buscas nele e executar as suas ferramentas. Uma falha da própria
++       ferramenta (uma exceção lançada) é `Failed`, com a sua stack trace; uma falha estrutural
++       (nenhum caminho, uma aresta duplicada, um ajuste sem nada para configurar) tem o seu
+
+@ 0 1 0 1de7c8b20532346210d65e7fda5ee753
++         `Link.Error(reason)`; a parte de detalhe do seu número é o próprio número do motivo.
+
+@ 0 1 0 1ed6497472eb8b8f122119adf0e07f95
++     entry .Reason   por que a linkagem falhou: catorze casos numerados, cada um com a sua mensagem
+
+@ 0 1 0 0a1d859bf82dee0c0f4240be3e43fea9
++           Cada caso carrega o seu número como `#number`, que é a parte de detalhe do código do
+
+@ 0 1 0 11520532e5012ddd0be4ca96720dca45
++           row  `NoEntryPoint`  3  _the artifact requires exactly one entry point_  lançado para um binário nativo e para um APK, que precisa da sua activity inicial
+
+@ 0 1 0 01e79c7f2e6657b901936a8ec18ef573
++           row  `Packaging(detail)`  13  _packaging failed: `detail`_  uma falha de zip, de caminho, de E/S ou de nome de ficheiro ao empacotar um JAR, gerar o dex ou empacotar um APK, com a mensagem do erro subjacente
+
+@ 0 1 0 08b79979985b052a1e707872e428736c
++           row  `CompilerUnusable(detail)`  15  _the compiler could not be run: `detail`_  uma aresta de compilação não conseguiu configurar o seu compilador (`scalac`, `javac`, `kotlinc`) ou aguardá-lo
+
+@ 0 1 0 04340099393a3a4610cd42dcf3356c75
++ entry .LinkEvent   o que um toolchain regista no log enquanto linka: o início, cada mensagem e o caminho da saída
+
+@ 0 1 0 0b273ed51aa5df280c57799978b130ee
++       Cada `LinkEvent` carrega a tag `Log.Compiler`. `Toolchain#produce` regista `Start` em
+
+@ 0 2 0 094ed51101f189be17ba2415d94124f0
++       ferramenta repassa a saída do seu próprio linker como `Message(message)` — os erros e
++       avisos do linker do Scala.js em `warn`, as suas informações em `info` e o resto em `fine`;
+
+@ 0 2 0 0f1f82fc4ee1e60e03ec8c591b0ebfd4
++       `Compiler.Event`s de uma aresta de compilação nos seus próprios níveis. Um
++       `LinkEvent is Loggable` precisa de estar no âmbito em todo `produce`.
+
+@ 0 2 0 1007e401fe19b9340f96809ae8834d69
++     símbolos das suas secções de linkagem — o que `rustc --target wasm32` e o clang emitem,
++     linkados pelo `wasm-ld` num módulo WASI 0.1 ou elevados por ferramentas de componentes
+
+@ 0 1 0 11bf1177d96a8df708327988177a777f
++     registem as suas.
+
+@ 0 1 0 1dcb12cbe70afca4131b3ec497c35164
++       fontes, ele compila no próprio processo, numa tarefa própria, e devolve um
+
+@ 0 1 0 04630ef40d5ae19a008e035fc36e358a
++       não seleciona um compilador. O compilador que de facto é executado é o `scala3-compiler`
+
+@ 0 1 0 1671cf28326d685f002119caeb595edd
++       partilham uma única tabela de símbolos carregada, e cada uma vê o que as anteriores
+
+@ 0 1 0 16c1e6cf2ffb913d020ec90530e6fe2f
++       As compilações sem estado partilham uma única instância do compilador em todo o
+
+@ 0 2 0 1ab10f5371ba9ae40e33a4bb40936071
++       tornam-se `Compiler.Notice`s com os seus trechos; sob `scalacOptions.semanticDiagnostics`,
++       cada um também mantém a sua marcação semântica. O progresso é relatado a cada ponto
+
+@ 0 1 0 0cc1839ca57c342118f4d964e3237590
++         *contravariante*, de modo que uma opção declarada para `3.4 | 3.5 | 3.6` é aceite por
+
+@ 0 4 0 0a4b5de0e59d7cd7033d47786bf57873
++   entry .refresh   substitui a instância partilhada do compilador, como acontece após um crash
++       As compilações sem estado partilham um único `dotty.tools.dotc.Compiler`; um crash o
++       substitui automaticamente, e `refresh()` fá-lo a pedido.
++   entry .compiler   a instância partilhada do compilador sobre a qual as compilações sem estado são executadas
+
+@ 0 1 0 16ef5d433ce11fb91f3f042652dd180f
++       `Scalac` e o `version` de cada processo informam.
+
+@ 0 1 0 19e41f07e6bfd8041d19b36917e84f6b
++       `Toolchain.Universe.Classfile`; `#targeting` altera-o. As versões de cada opção precisam de
+
+@ 0 1 0 04f09a6542c89a580d1ea035997cfef0
++     entry #scalac   o compilador, com as suas opções e o seu universo
+
+@ 0 1 0 12f95f8cdd6d90a41df6acd8b7d4d625
++         `Scalac.Session^` contextual, acedida como `compilation`, e `sources.compile()` ou
+
+@ 0 1 0 1b0f8705358de5821ac5553dbb12205a
++         thread da sua primeira execução), e o `.Process` devolvido já está completo no momento
+
+@ 0 2 0 0d17edae6b26b2a712cf9ade2f9ab04a
++         A saída é mantida em memória: `Process#classfiles` expõe cada artefacto emitido,
++         indexado pelo seu caminho no classpath, e `Process#save(directory)` só os grava em disco
+
+@ 0 1 0 143bd63ce18987be0d88eec0f2e16f9e
++         macro definida por uma compilação é carregada, no seu próximo uso, a partir do
+
+@ 0 1 0 01a029c7f2777ca512841d90b37122c9
++         na mesma sessão precisa de usar `save` para um diretório no classpath da sessão. O handle
+
+@ 0 1 0 1c4835276e2ac1971ed404a635d48c54
++           próprios valores do compilador: válidos apenas na thread da sessão, e só até ao
+
+@ 0 1 0 1813c33ff34d7110177ceba9235abac1
++     entry .Process   o processo de uma compilação dentro de uma sessão, com a sua saída mantida em memória
+
+@ 0 3 0 1ee388bfd977e9c0174dbb4da2e893c2
++           compilações de sessão são síncronas; `complete()` continua a funcionar e devolve-o.
++           `#classfiles` contém o que a compilação emitiu e `#save` materializa-o.
++       entry #classfiles   cada artefacto que a compilação emitiu, indexado pelo seu caminho no classpath
+
+@ 0 1 0 12f909ac689a60850ad6b97c6f6151c2
++           indexado pela posição que cada um teria num classpath com raiz na saída
+
+@ 0 1 0 01ca8144c36f62c7186b5342441e317f
++       entry #save   grava os artefactos emitidos abaixo de um diretório, como `pkg/Name.class`
+
+@ 0 1 0 1885bb0c0ccfc0f51e7d8621b489a61e
++           diretórios de pacote conforme necessário. Gravar num diretório no classpath da
+
+@ 0 2 0 0910c639ae005dd513a7cc34dad0b188
++         A classe nomeada por trás de `Scalac.Setup.sessional`; o utilizador só chega a ela por
++         meio de `setup.session: …`. O seu `#Self` é `Scalac.Setup[version, universe]` e o seu
+
+@ 0 2 0 14853d9f05e66fd61dadf98d41380759
++     entry #session   executa um bloco com uma nova sessão como o seu handle contextual
++         Nada no nível do sistema operativo é desfeito quando o bloco termina: o contexto
+
+@ 1 1 0 0e77388b1d8692d80c145754bd447ca7
++   entry #apply   compila fontes nomeadas contra um classpath num diretório, numa tarefa própria
+
+@ 0 1 0 026cd10ada33cc381732a04ce77675a1
++       do universo, `-d out`, `-classpath` e então `#commandLineArguments`; ele regista-os no
+
+@ 0 1 0 19a4c204d7dc0b901728a1f7a12ba1cb
++       compilação no compilador partilhado e devolve o `Compiler.Process` imediatamente. Ele
+
+@ 0 3 0 1966ec97fa4909c81f50ac792b3a73a5
++       já tem de existir: o compilador recusa um `-d` que não encontra, e uma chamada direta
++       não o cria (as ferramentas de `scalacEdges` criam). Um crash torna-se
++       `Compiler.Result.Crash` e substitui o compilador partilhado.
+
+@ 0 1 0 1fdf8410598f919e1cf67464cc90c606
++       hash das próprias secções do ficheiro, e as fontes virtuais carregam os nomes que
+
+@ 0 1 0 1ea3e99df333c11502559bbfd0a8d682
++       `soundness`, de modo que `scalacOptions.newSyntax` lê-se da mesma forma em ambos.
+
+@ 0 1 0 1b764ed2ab0bfa431fe0603bf2b2b71f
++       marcada como o seu `markup`, ao lado da `message` simples, para que a biblioteca delicious
+
+@ 0 1 0 1642c77b16ddda2a06e9bb92a2f72bc7
++       existe mediante evidência da localização do plugin, que fornece a sua flag `-Xplugin:`.
+
+@ 0 2 0 1af17e3a978dc8ca1e0f2154ac6d0af5
++     Um `transparent inline def` que devolve a sessão no âmbito com o seu tipo preciso e com
++     âmbito, de modo que `compilation.compile(sources)` e `compilation.frontend` possam ser
+
+@ 0 1 0 07c6bfad912810aa0f96229495c14238
++       num diretório, numa tarefa própria, e o resultado é um `Compiler.Process`. O Java
+
+@ 0 1 0 127929042adfa18609ba07daf0039a82
++       aplicação mista de Scala e Java é linkada num único artefacto.
+
+@ 0 2 0 1f6fe25db2849ccd1746e01509ad4779
++   entry .refresh   substitui a instância partilhada do compilador, como acontece após um crash
++   entry .compiler   o `javax.tools.JavaCompiler` partilhado sobre o qual as compilações são executadas
+
+@ 0 1 0 1aa0302d6e01b7f406f73b163ac00afc
++         cujo conteúdo é o código. `#apply` envolve cada fonte num deles; é público para uma
+
+@ 1 1 0 0608c55f11088ef509b8ea3ac15777cd
++   entry #apply   compila fontes nomeadas contra um classpath num diretório, numa tarefa própria
+
+@ 0 2 0 1df12635484b6d1c026e2d247fdcd272
++       e as opções, numa tarefa `async`, e devolve o `Compiler.Process` imediatamente. Ele
++       precisa de um `System`, de um `Monitor` e de um `Probate`, regista `Compiler.Event`s
+
+@ 0 2 0 1e7c621533154d151cb501f460625cf9
++       lançando `Compiler.Error`. Um crash torna-se `Compiler.Result.Crash` e substitui o
++       compilador partilhado.
+
+@ 0 1 0 15dc2ba07c763d6714b237566dd45006
++       compilados num diretório, e as mensagens do compilador tornam-se `Compiler.Notice`s
+
+@ 0 1 0 0295759a98b433bf1f63cd1b19a25501
++       que uma opção que falta numa versão é um erro de compilação na ferramenta.
+
+@ 0 1 0 07cc306a76dd48fb0744b7301e4dfd2a
++       O Kotlin lê as suas fontes do disco, então elas são gravadas num diretório temporário
+
+@ 0 1 0 1efbfed71e4d5840190901b0eaa1014d
++       nomeando a fonte como ela foi dada (`demo/Greeting.kt`), e não o ficheiro em que foi
+
+@ 0 1 0 158b27599eb31ab60d470d38a1a95d09
++       a saída são classfiles, linkáveis como qualquer artefacto de classfiles, inclusive um
+
+@ 0 1 0 1e3978b70a7bf1420932ed8716ce7831
++       deseja no seu próprio classpath de tempo de execução, e `.version` informa qual é.
+
+@ 0 1 0 1e335dc9721b4ae00b2991bbed196623
++         `Kotlinc.Option[-version <: Versions](flags*)`, contravariante na sua versão assim como
+
+@ 0 3 0 015c22cb61539e4a10767fc15bc34714
++   entry #apply   compila fontes nomeadas contra um classpath num diretório, numa tarefa própria
++       `kotlinc(classpath)(sources, out)`: grava as fontes num diretório temporário, executa
++       o compilador JVM com `-no-stdlib`, `-classpath`, `-d` e as opções, numa tarefa
+
+@ 0 1 0 028093149d9c26311a6d59a4970b23c8
++       regista `Compiler.Event`s no log e é declarado como lançando `Compiler.Error`. Os
+
+@ 0 1 0 1267f13c4c15056313bdc61ce67a66d5
++       dado a cada fonte; um crash torna-se `Compiler.Result.Crash`.
+
+@ 0 1 0 1e198197071c94320cc4dca90a1053b8
++   entry .verbose   `-verbose`: log detalhado do compilador (as suas mensagens não são avisos)
+
+@ 0 2 0 1ca8ed51715f2b250f3d7c5ede00fe9b
++         O modo de API explícita, para autores de bibliotecas: cada declaração pública precisa de
++         declarar a sua visibilidade e o seu tipo de retorno.
+
+@ 0 2 0 13304aca89df351e11e809852a92549f
++       do artefacto — como um navegador ou o Node o importa —, então faz parte da identidade do
++       nó, e `sjsEdges()` regista uma aresta de `Toolchain.Universe.Sjsir` para cada um. Ele
+
+@ 0 1 0 1d0b1369fb8ad83d1e3ee2dcb5ce17ec
++   entry .Module   como um host JavaScript consome o artefacto: `Es`, `CommonJs` ou `Script`
+
+@ 0 1 0 16475f2c90be5ae2178fd982a2b1586f
++   entry #module   o sistema de módulos ao qual o artefacto está vinculado
+
+@ 0 1 0 0a99547011f395ef15aa8a5fb7702182
++ entry .Wasi   um artefacto WebAssembly autónomo vinculado a uma versão da interface WASI: um nó por versão
+
+@ 0 1 0 0e07629229b8684307a54417f2932507
++       `wasip3`. As gerações do WASI são nós separados porque determinam a ABI do artefacto, e
+
+@ 0 1 0 0a2ed9e5046d0c591f8e27a44a79356a
++         `Wasi.World(directory, world)`: o diretório contém pacotes `.wit` (com as suas
+
+@ 0 2 0 1a7492cfd6ffc5f11466198ff4f91b1f
++         exports do mundo a partir dos ficheiros `.wit` de nível superior do diretório para
++         descrever o artefacto.
+
+@ 0 1 0 026209ddee2426db0b271e8ee9cd5f1e
++   entry #version   a geração do WASI à qual o artefacto está vinculado
+
+@ 0 1 0 06e4a6bb0f4ad8a403055b1c210fd373
++       `Environment` no âmbito — forneça o ambiente que os processos devem herdar
+
+@ 0 1 0 0e129743fe065c020ca6c557375327e7
++     Scala.js, emitido como um módulo ES2022 que um navegador ou o Node carrega com o seu código
+
+@ 0 1 0 0b7334a164d96a610b142b93f0e2e055
++ entry .linkerOptions   ajustes para cada formato que o linker do Scala.js produz: verificações de IR, source maps, versão do ES, otimizador
+
+@ 0 1 0 0fc53b96ca8c8dba19aee2a21d129f7b
++       num caminho que não produz nenhum deles, é rejeitado como `InapplicableSetting`.
+
+@ 0 1 0 1b47dabc7b3cf3d000ce45e7798c90a7
++       `sjsEdges()` regista quatro arestas a partir de `Toolchain.Universe.Sjsir`: para `anthology.Js`
+
+@ 0 1 0 04984a830b5655851a9e08a309f5b0aa
++       ou `main.wasm` no diretório de saída. As mensagens do linker são registadas no log como
+
+@ 0 1 0 097aff6673b5616b052fa28cc8a24611
++       A emissão precisa de ter sido compilada com `-scalajs` (um `Scalac` redirecionado para
+
+@ 0 1 0 19d46057ab4c994e012946c8a15340ac
++       execução aos JARs que produz combina-o com a sua saída compilada como uma
+
+@ 0 2 0 151b67de8be13b3419ce7f223373e02e
++   entry .assemble   escreve um JAR de tudo o que está num classpath, com um `Main-Class` se for dado um
++       Os ficheiros de uma entrada de diretório são acrescentados, sem nenhum `MANIFEST.MF` ou
+
+@ 0 1 0 0f20f2a467de50ef1ac3ea19848874d6
++       manifesto; quando duas entradas têm o mesmo caminho, a primeira é mantida. O manifesto regista
+
+@ 0 3 0 150c5d43ea3d993d1b53e66f388b094d
++       um pool pode ter herdado do que quer que tenha sido executado primeiro — recorrendo à propriedade
++       `java.class.path` como fallback. Sob um anfitrião como um executor de testes, que isola código
++       num `URLClassLoader`, este é o classpath de onde o código de facto veio.
+
+@ 0 2 0 03257d3e831ec8f81f3616dc05c814ba
++       lado deles, com o seu TASTy — e não o classpath, e não regista ponto de entrada, então os
++       pontos de entrada são ignorados. O universo de uma biblioteca precisa de ser o mesmo da sua
+
+@ 0 1 0 036907eaf583052c1be0dfae4bcc7862
++       O JAR chama-se `main.jar`, a menos que `jarOptions.name` diga outra coisa.
+
+@ 0 1 0 10833d48a2c3d2e51fe2e49acea62a79
++       O valor predefinido é `main.jar`.
+
+@ 0 1 0 0729a6b84dd8b76c18f45c491a68da81
++       `jarEdges()` regista quatro arestas, sem precisar de ferramenta externa: de
+
+@ 0 1 0 057e117a45ebc6e005033904dea539ee
++       duas ferramentas são o nome do arquivo do JAR (`jarOptions.name`, por omissão `main.jar`).
+
+@ 0 1 0 1c0f2ce7f7889d570fb7a600a7e997a1
++       A ferramenta `jar` empacota o diretório da emissão *e o classpath inteiro*: os ficheiros de uma
+
+@ 0 2 0 0b1fae144f0fecce19093289b00752d3
++       recompressão (omitindo o seu manifesto), e os duplicados por caminho são descartados,
++       prevalecendo a primeira ocorrência. O manifesto regista `Created-By: Soundness` e, a partir do
+
+@ 0 1 0 09517e10f976d6351c2bb5f8cb8065ec
++       ou de nome de ficheiro é `Link.Error` com o motivo `Packaging(detail)`.
+
+@ 0 2 0 16d4afe34309cc0c137c90256cc065ce
++       `NativeConfig` do Scala Native; num caminho que não produz binário, ela é rejeitada como
++       `InapplicableSetting`. Os valores predefinidos são `gc.immix`, `mode.debug` e `lto.none`.
+
+@ 0 3 0 0d7b6fa412dca5a21805167f2783e599
++         Immix é a predefinição; Commix, a sua variante concorrente; Boehm, o coletor conservador; `none`
++         aloca sem recolher.
++     entry .immix   o coletor Immix (a predefinição)
+
+@ 0 1 0 05ec4d614e865a480034c8969ecf2e82
++     entry .none   nenhuma recolha de lixo
+
+@ 0 1 0 03d2cdc6c7f22d200723e3a27605d23d
++         `debug` é a predefinição e o mais rápido de linkar; os modos de release otimizam, `releaseFull`
+
+@ 0 1 0 1665a29585dcfabb13e894b55c586abe
++     entry .debug   um build de depuração (a predefinição)
+
+@ 0 2 0 04b7e008feaf01391b39ba5945fa4a1a
++         `none` é a predefinição.
++     entry .none   nenhuma otimização em tempo de linkagem (a predefinição)
+
+@ 0 2 0 1fdf36107763305e107c806e4eb3ac6c
++       `WorkingDirectory` e o `Environment` no âmbito), lançando `Toolchain.Error` se algum deles
++       estiver ausente, e regista uma aresta de `Toolchain.Universe.Nir` para
+
+@ 0 1 0 16cf91c01779c9741640f116d24aa7d0
++       A emissão precisa de ter sido compilada em `Toolchain.Universe.Nir` — um `Scalac` redirecionado
+
+@ 0 1 0 006cdbe09d31397917a196b3624687ad
++ entry .Dex   bytecode Dalvik vinculado ao runtime do Android: um arquivo de ficheiros `classes*.dex`
+
+@ 0 1 0 036c14e3af99d77c15dfe6d6ff5e79f7
++       que ser executadas, passando pelo dex ou não.
+
+@ 0 1 0 1b6aae24cdc481cc10ebe50d81b8c6de
++       Cada uma é uma `Toolchain.Setting` endereçada ao nó `Dex`. Os valores predefinidos são o nível de API 26, o
+
+@ 0 1 0 06516d2908182de9101f7425a904f5f4
++   entry .minApi   o menor nível de API do Android em que a saída precisa de ser executada (por omissão, 26)
+
+@ 0 1 0 105d3e278a28e0a207652314c629c2d1
++         `debug` é a predefinição.
+
+@ 0 1 0 0f6f89c0e331c93204e7376250b16d08
++       classpath inteiro — arquivos por inteiro, diretórios como os seus ficheiros `.class`
+
+@ 0 1 0 12386f9b4acbd2d306f5b3000bd069fe
++       Os erros e avisos do D8 são registados no log como `LinkEvent.Message`s em `warn`; uma
+
+@ 0 1 0 1ad754ede82c60851dba8b52593d14f9
++       binário (`Axml`), armazena os ficheiros dex sem compressão e alinhados a 4 bytes para que o
+
+@ 0 3 0 00ac669da7b262e515909870fe9d3c59
++       Os valores predefinidos da configuração (`Apk.Configuration.default`) assinam com a keystore de depuração
++       convencional do Android, `~/.android/debug.keystore`, que o Android Studio partilha; um
++       build de release nomeia a sua própria com `apkOptions.keystore`. O ficheiro dex vai parar em
+
+@ 0 1 0 11db9bc177e487ec003ff9767a27bef3
++         runtime solicitadas, e a keystore PKCS#12, a sua palavra-passe, o alias da chave e a palavra-passe da chave.
+
+@ 0 1 0 1463d968b4f9a0de1a9d27842f1b02be
++     entry .default   os valores predefinidos: API 26 a 34, `dev.soundness.app`, versão 1 `1.0`, a keystore de depuração do Android
+
+@ 0 1 0 024a2c2e69a749af063c2a935553aa9a
++         `~/.android/debug.keystore` com palavra-passe de keystore `android`, alias `androiddebugkey` e palavra-passe
+
+@ 0 1 0 1b767ffec728bb390070feff28d17426
++     entry #minApi   o menor nível de API do Android em que a aplicação é executada
+
+@ 0 1 0 10dd6ca2940ead5e1b77776a05cac2bb
++     entry #storePass   a palavra-passe da keystore
+
+@ 0 1 0 106d10c40822652c015711753ed359dc
++     entry #keyPass   a palavra-passe da chave de assinatura
+
+@ 0 1 0 1a9a8753824a13a9161a8ca1e4b3c968
++         activity, permissions)` devolve o elemento `manifest` — `uses-sdk`, um `uses-permission` por
+
+@ 0 1 0 191672150035385d1b14176f9c728950
++         o seu diretório central; a assinatura cobre um digest SHA-256 do ficheiro inteiro em chunks
+
+@ 0 1 0 130cfba34fd565c5151359006414f0fa
++         usam `java.security` diretamente, então a chave precisa de ser uma chave RSA num repositório
+
+@ 0 1 0 13bd953c12531e7309246020a8f5fdac
++         `Apk.Signer.sign(unsigned, keystore, storePass, alias, keyPass)` devolve os bytes do pacote
+
+@ 0 1 0 0f0197b6682db1ea08f9e85918bb2d5f
++       booleano, já que o Android lê cada atributo num tipo específico — e `.encode` escreve a
+
+@ 0 2 0 050d5210e9d69be70ff7429298a93802
++       O Android lê cada atributo num tipo `TypedValue` específico, então o codificador se
++       compromete com um em vez de emitir cada valor como string: uma string referencia o pool, um
+
+@ 0 1 0 044faef1211c386e15a413b1b08218de
++       Escreve o cabeçalho do chunk, o pool de strings (cada nome, espaço de nomes e valor de string,
+
+@ 0 1 0 03bc75c3ac4308430649bc8aa7704107
++   entry .keystore   o caminho da keystore PKCS#12, a sua palavra-passe, o alias da chave e a palavra-passe da chave
+
+@ 0 1 0 0d3968e686d6e0ad0fc1adcfafaff129
++       `apkEdges()` é uma lista de uma aresta, que consome o ficheiro dex produzido pela aresta `Dex`
+
+@ 0 2 0 0f6e080236b3c80518c459cf5ace4671
++       arquivo sem compressão e alinhado a 4 bytes, escreve `unsigned.apk`, assina-o e escreve
++       `app.apk`. Um ficheiro dex que não pode ser lido, ou um pacote que não pode ser escrito, é
+
+@ 0 1 0 1ef1044dc63e359818b4324eae3c00b7
++ entry .OciConfiguration   os metadados escritos na configuração de um artefacto OCI: arquitetura, sistema operativo, autor, anotações
+
+@ 0 2 0 1f482f069265a78c1c2c7fb5192fbbeb
++       O tipo de configurações da ferramenta OCI, que `ociOptions` edita; os valores predefinidos são a
++       arquitetura `wasm`, o sistema operativo `wasip2`, nenhum autor e nenhuma anotação. `#os`
+
+@ 0 1 0 188bc2549afa9f730a5fd6f0558f9ca7
++       runtime de contentores despacha, e ele acompanha o WASI — `wasip1` para a ABI de syscalls do
+
+@ 0 3 0 0a63797a9fb69ba21686965a548a25ed
++   entry #architecture   a arquitetura da plataforma, `wasm` por omissão
++   entry #os   o sistema operativo da plataforma, a geração WASI: `wasip2` por omissão
++   entry #author   o autor do artefacto, ou `Unset`
+
+@ 0 1 0 12d905c4bf735ea11df040fbd2f4a69a
++ entry .OciImage   um componente WASI empacotado como um artefacto OCI Wasm, escrito como um `oci-archive`
+
+@ 0 1 0 19fc18e93e1ae9881bdd589da92ed695
++     um runtime de contentores com um shim Wasm (`io.containerd.wasmtime.v1`) agenda e que um
+
+@ 0 1 0 1ff27cd1289cbc0604163000224b8d58
++ entry .ociOptions   configurações para uma imagem OCI: arquitetura, sistema operativo, autor e anotações
+
+@ 0 3 0 11dc09df8fcf1b42002f9dcf7b190254
++   entry .architecture   a arquitetura da plataforma (por omissão, `wasm`)
++   entry .os   o sistema operativo da plataforma, a geração WASI (por omissão, `wasip2`)
++   entry .author   o autor do artefacto
+
+@ 0 1 0 0a93b939e3d442301862e2b1876e06fe
++       embarcadero com as importações e exportações do mundo lidas dos ficheiros `.wit` de nível
+
+@ 0 1 0 1bc239951e79d65019a2e0badc34f880
++       si precisa apenas do mundo — é a aresta do componente cujo fornecedor sonda a toolchain WASI —,

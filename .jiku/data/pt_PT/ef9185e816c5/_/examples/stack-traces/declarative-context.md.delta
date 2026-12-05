@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 1081d97ac47e9f6409abaf0c64b5f0ba
++ a definição por trás de cada frame a partir das posições que o compilador registou, e custa uma
++ leitura de ficheiro para cada classe, então ele é escolhido por um import e não é automático.
+
+@ 0 1 0 1c8d7037bf1d7e2410347717d8842b51
++ estão num classpath que um resolvedor possa ler. [Resolver frames para o seu

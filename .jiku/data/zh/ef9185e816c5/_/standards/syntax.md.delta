@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 4 0 09fccef6a8330d3712e19f8b0ac2f77c
++ 完整的对照表见[规则参考](https://github.com/propensive/consequent/blob/main/doc/rules/README.md#migrating-from-the-sn--identifiers)。
++ [`doc/work/errors/`](../errors/sn.md) 下每个已退役的 `SN-nnn` 页面也指明了其替代规则，因此旧的引用仍然可以解析。

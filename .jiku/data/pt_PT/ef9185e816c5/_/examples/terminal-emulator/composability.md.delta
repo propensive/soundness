@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 152d90b493a6f90719072df8c5d1f208
++ # Texto estilizado, verificado num ecrã
+
+@ 0 1 0 1d15dbb467cc15010c65a138234c3618
++ palavra está em negrito no ecrã?
+
+@ 0 1 0 0cd9a9d428420c9207b8bc4a7e4203bb
++ [Inspecionar o ecrã](../../soundness/modules/terminal-emulator.md#inspecting-the-screen) traz as

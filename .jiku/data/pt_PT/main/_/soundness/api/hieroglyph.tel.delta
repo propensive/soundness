@@ -1,0 +1,83 @@
+jiku 2 language
+
+@ 0 1 0 125568ce64840a7b07f279275d4267a1
++   entry .Category   a categoria geral Unicode de um carácter, com a abreviação do Unicode para ela
+
+@ 0 2 0 021c6f8cfe2a208211e85586d0a529d6
++         (`Co`), com `Unassigned` (`Cn`) para um carácter que o Unicode não atribuiu. A
++         categoria de um carácter é `char.category`, lida das tabelas da JVM. Os predicados
+
+@ 0 1 0 0080f3886e90ac23087960deba6dcb55
++     entry .apply   a categoria de um carácter
+
+@ 0 1 0 17c5f90c9524b65f15d3d52675d32874
++     entry #other   se a categoria é um carácter de controlo, de formatação, substituto, de uso privado ou não atribuído
+
+@ 0 1 0 03e67b0adb5aab4f09b70d609a5135b8
++ entry .titlecase   um carácter em caixa de título
+
+@ 0 1 0 1c367699a7b66bd20fcb2e75648f7411
++ entry .titular   se um carácter está em caixa de título
+
+@ 0 1 0 0ef2c7f654cd2dd010fc5f04f0536d54
++ entry .alphabetic   se um carácter é alfabético
+
+@ 0 1 0 0d35114e7642287d02de0b1c3fbce96e
++ entry .ideographic   se um carácter é um ideograma CJK
+
+@ 0 1 0 1bf446e7f703e0e4002727b9275545b2
++ entry .category   a categoria geral Unicode de um carácter
+
+@ 0 1 0 0f99d3295913e2491efe9c723ea75839
++ entry .separator   se um carácter é um separador Unicode de espaço, de linha ou de parágrafo
+
+@ 0 1 0 1317444effa700d319ff896a0f08c691
++ entry .defined   se o Unicode atribui o carácter
+
+@ 0 1 0 1cc6563a8ac596f01328b94753efe79d
++ entry .mirrored   se um carácter é espelhado em texto da direita para a esquerda
+
+@ 0 1 0 1d6473f45a99053d00715033e184be31
++ entry .directionality   a classe bidirecional de um carácter
+
+@ 0 1 0 10723a788bb0887116c09ab43154f869
++ entry .javaIdentifierStart   se um carácter pode iniciar um identificador Java
+
+@ 0 1 0 1037db8fb2f19ef21d57f17799f10437
++ entry .javaIdentifierPart   se um carácter pode continuar um identificador Java
+
+@ 0 1 0 136010383bdb49bd1e71003764bfeda8
++ entry .unicodeIdentifierStart   se um carácter pode iniciar um identificador Unicode
+
+@ 0 1 0 1bfb01aad2389cd6146dc4c89dc4f871
++ entry .unicodeIdentifierPart   se um carácter pode continuar um identificador Unicode
+
+@ 0 1 0 0bddd6678dce6adb1e552c28299398ef
++ entry .ignorable   se um carácter é ignorado dentro de um identificador
+
+@ 0 1 0 1c74b89b7325c85f1662932417d024f1
++     controlo que não são espaço em branco, e os caracteres de formatação, como o espaço de
+
+@ 0 1 0 1036480ebb41115509fadc1c3733160f
++ entry .numeral   o valor de um carácter como dígito numa base, ou `Unset`
+
+@ 0 1 0 02d6fb46e7aba4ab0e6b0585e4a738c7
++ entry .numeric   o valor numérico Unicode de um carácter, ou `Unset`
+
+@ 0 1 0 0944229a1732b25713509f273d753739
++     carácter sem valor numérico, ou com um valor que não é um número inteiro, como `'½'`, é
+
+@ 0 1 0 1a5af0e9397d9cb902c2b0e997543a6d
++ entry .surrogate   se um carácter é um substituto UTF-16
+
+@ 0 1 0 0834acb4535b13870bbdeefe7c67eada
++ entry .highSurrogate   se um carácter é um substituto UTF-16 alto (inicial)
+
+@ 0 1 0 02c50becb32486b209f7fdf58097042c
++ entry .lowSurrogate   se um carácter é um substituto UTF-16 baixo (final)
+
+@ 0 1 0 08b600e700b04f4d06b7d8ab1b678762
++ entry .surrogatePair   se um carácter e o dado são um substituto alto e um baixo
+
+@ 0 1 0 1ff5dcd663a67b381f5ff424bc4b3863
++ entry .reversedBytes   um carácter com os seus dois bytes trocados

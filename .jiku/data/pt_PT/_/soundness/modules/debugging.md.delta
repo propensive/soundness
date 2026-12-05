@@ -1,0 +1,85 @@
+jiku 2 language
+
+@ 0 1 0 067c716082d6edbe113c3ba15f86e174
++ depuração, ou ligado onde já está em execução. A [sessão] resultante define breakpoints, avança
+
+@ 0 1 0 0a29d7c8f88344b90d4779c4e5352ed7
++ ligar, suspender, pedir, retomar e desligar, fica a cargo de quem chama acertar. Tudo o
+
+@ 0 2 0 06956e0f22099435191e42dcf8708901
++ dos identificadores negociadas uma vez no início da ligação. Modelá-lo diretamente dá
++ identificadores tipados que não podem ser confundidos entre si, uma sessão confinada a um âmbito
+
+@ 0 1 0 0bf792973073a9f30ceb893453ffa7af
++ consumir, e não callbacks a registar.
+
+@ 0 2 0 16fe948d693f819508645f47922dcd44
++ Tudo vem do pacote `soundness`. Uma sessão executa o seu leitor como uma tarefa, então precisa de um
++ [modelo de threads](concurrency.md) no âmbito e vive dentro de `supervise`:
+
+@ 0 1 0 18b073d8d992be680962429fa467617b
++ Os exemplos desta página iniciam outros processos e ligam-se a eles, então são compilados, mas
+
+@ 0 1 0 00dfe6a687796f5a077eea7d99ef1052
++ inicialização exige. O seu método `session` empresta uma [capability] `Debug` a um bloco, alcançada
+
+@ 0 1 0 12abec3b87084d9f1c66e12719901db1
++ O comando é iniciado com a opção do agente inserida, e a ligação espera a VM começar a escutar.
+
+@ 0 1 0 0528ec766f70569a1e8b19dfa42580d8
++ escutando, para se ligar a algo que já está em execução.
+
+@ 0 1 0 0f8d814aa775f87701dc5d143d3ebfef
++ pode ser usado depois de o processo depurado ter terminado.
+
+@ 0 1 0 10db50e345ea882d0798abe3e5f8d282
++ pilha de chamadas de uma thread suspensa é lida como frames pareados com as suas localizações:
+
+@ 0 1 0 13b5e8c1f3fc1ed41e65551b3c8effc0
++ Um breakpoint é definido num ficheiro-fonte e uma linha, ou numa classe e um método. Ele recebe
+
+@ 0 1 0 14dabb9e960b3e660af737325d48346f
++ O handler recebe emprestada uma `Halt`: uma visão da thread parada, com os seus `frames()`, as suas
+
+@ 0 1 0 1616117fc01fc31713e5b3399ea06255
++ parada, já que, assim que a thread é retomada, cada identificador que ela forneceu pode estar
+
+@ 0 1 0 0dffcb934cd6adaa03f4b01eff301a8b
++ Breakpoints em código expandido inline funcionam por posição. O ficheiro e a linha são onde o código
+
+@ 0 1 0 018d20742f34c134011c7cc3b49c8c1c
++ regista.
+
+@ 0 1 0 15c7dd536352f67d1263543329cff9e0
++ Cada espécie de pedido executa o seu handler num evento diferente:
+
+@ 0 1 0 0ec25337b7e6935510d7e900a33071da
++ column  Pedido
+
+@ 0 1 0 01f20a674b1179de1abea8c8223752a3
++ Um breakpoint devolve o identificador do seu pedido, que é o que depois o remove. A *política
+
+@ 0 2 0 0377b37849b027601f1cd8206c75290d
++ Avançar passo a passo é um pedido contra uma thread suspensa, com um handler para onde ela
++ chega. A *profundidade* diz se o passo entra numa chamada (`Jdwp.StepDepth.Into`), passa por cima
+
+@ 0 3 0 1f3031f8dc77491d1939120248fe3119
++ Com o `Evaluator` no âmbito, uma expressão é compilada contra as variáveis locais do frame parado e
++ injetada no processo depurado em execução. Assim, `total + 1` num handler significa o que
++ significaria naquela linha do código-fonte. A consola e o hover de um depurador usam isso, e é
+
+@ 0 1 0 180a8b8f23ad412c07a66b37477c9e94
++ Pedidos e respostas são correlacionados de forma assíncrona. Muitos comandos podem estar em
+
+@ 0 1 0 00cc9d704c57afa41a1763e3138068cf
++ `Dap.listen` serve a sessão pelo Debug Adapter Protocol numa porta TCP. Qualquer editor que o
+
+@ 0 1 0 1e96b57b44eb69620a1bd73b312d9912
++ um pedido de evento, e os `Jdwp.Event`s que uma VM suspensa envia de volta.
+
+@ 0 1 0 1238ac73b1f3a9051fc71091ffae7268
++ - [Sockets](sockets.md) descreve as ligações TCP pelas quais os protocolos trafegam.
+
+@ 0 2 0 08c5d60483b54e7f03e042bbfaed4f1e
++ - [Sistema de ficheiros](filesystem.md) descreve os handles cuja forma uma sessão de depuração
++   partilha.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 3 0 0737fc2d0fa89b8a0de0bf00a67c58f7
++ Profanity lanza este error cuando el usuario pulsa una tecla que cancela la interacción (por
++ ejemplo, `Esc`) en una pregunta que requiere una selección.
+
+% 0 1 0 050bba268cfdde001796fb2051e9cab2

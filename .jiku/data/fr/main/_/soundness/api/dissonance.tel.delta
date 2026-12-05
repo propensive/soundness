@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 083fdaae87371af80061416fc3c9696f
++     detail
++         Erreur `↯/s.78.1` : _could not read the diff at line `lineNo`: `line`_. Levée par
++         `Diff.aggregable` (`read[Diff[Text]]`) pour une ligne de commande dont les plages ne sont
++         pas des nombres, ou qui n'est pas du tout une commande. Une plage mal formée interrompt la
++         lecture ; une ligne de commande non reconnue est levée puis ignorée, si bien que, sous une
++         tactique qui se rétablit, le reste du diff est tout de même lu.

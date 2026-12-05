@@ -63,8 +63,8 @@ detail
     (`boxDrawingLaneDagStyle`, `asciiLaneDagStyle`) for a `LaneDagDiagram` and a
     `LayeredDagDiagram`. The lane styles measure glyphs in display cells, so they need a `Text
     is Measurable` in scope too, such as `textMetrics.uniformMetric`. Each style is
-    parameterised by the line type it renders, so a diagram renders directly into styled
-    terminal text with the furniture in one colour and the labels in another.
+    parameterized by the line type it renders, so a diagram renders directly into styled
+    terminal text with the furniture in one color and the labels in another.
 
     The library is two source sets. `dendrology.tree` holds `TreeDiagram`, `TreeDiagram.Tile`,
     `TreeDiagram.Style`, `TreeDiagram.TextualStyle`, `Expandable` and `treeStyles`; `dendrology.dag` holds the
@@ -127,7 +127,7 @@ entry .TreeDiagram   a tree laid out as lines of tiles, rendered through a `Tree
       written to `Out` directly, each node shown as `▪ node`.
 
       The rows are exposed — `nodes`, `tiles` and `map` — so a consumer can render lines
-      itself: a coloured label for one kind of node, an annotation on another, with the
+      itself: a colored label for one kind of node, an annotation on another, with the
       box-drawing characters still the style's business.
   refer dendrology.TreeDiagram.Style
   refer dendrology.TreeDiagram.Tile
@@ -193,7 +193,7 @@ entry .TreeDiagram   a tree laid out as lines of tiles, rendered through a `Tree
     detail
         `Style[line]` turns a `List[Tile]` and a node's label of type `line` into one
         rendered line, and is what `TreeDiagram#render` and `#flow` take from scope. It is
-        parameterised by the line type, so a diagram can render into `Text` or into styled
+        parameterized by the line type, so a diagram can render into `Text` or into styled
         terminal output alike. `TextualStyle` implements it for any `Textual` line type from
         four short pieces of text, which is all a new style needs; the `treeStyles` package has
         three ready-made. A style is `Findable`, so a diagram's `Printable` instance finds it in
@@ -386,7 +386,7 @@ entry .LaneDagDiagram   the lane drawing of a graph: nodes as bullets on vertica
       The drawing cannot fail: a `Digraph` has no drawing until `acyclic` has converted it.
       It renders through the `Style` in scope, from the `laneDagStyles` package, which
       needs a `Text is Measurable` too; a diagram is `Printable` with a `Style[Text]` in
-      scope and a `Showable` node, each node labelled ` node`.
+      scope and a `Showable` node, each node labeled ` node`.
   refer dendrology.LaneDagDiagram.Style
   refer dendrology.laneDagStyles
   refer dendrology.LayeredDagDiagram
@@ -394,7 +394,7 @@ entry .LaneDagDiagram   the lane drawing of a graph: nodes as bullets on vertica
   entry .apply   the lane layout of any `Nodal` and `Topological` graph
       Takes the graph's `Nodal` and `Topological` instances from scope; a `Dag`, a frozen
       `Topology` and a `Hasse` supply them with no import. An empty graph has no lines.
-  entry .printable   writes a diagram to a terminal, each node labelled ` node`
+  entry .printable   writes a diagram to a terminal, each node labeled ` node`
       Needs a `Style[Text]` (one of `laneDagStyles`, with a `Text is Measurable`) and a
       `Showable` node type.
   entry #lines   each row's tiles and, for a node row, its node; `Unset` for a connector row
@@ -485,10 +485,10 @@ entry .LayeredDagDiagram   the layered drawing of a graph: nodes in levels by de
       `LayeredDagDiagram(graph)` lays out any graph which admits a topological order — a `Dag`,
       a frozen `Topology[node]^{}` or a `Hasse` — by the graph's `layered` arrangement: each
       node in a level, dependencies above dependents, the nodes within a level ordered to
-      minimise crossings, and an edge spanning several levels passing straight through the
+      minimize crossings, and an edge spanning several levels passing straight through the
       levels between. Each level is a row of `Node` tiles at their columns, and between levels
       a connector row bends each edge from its upper column to its lower one. A node takes the
-      median column of its neighbours in the level above, so a straight edge stays straight.
+      median column of its neighbors in the level above, so a straight edge stays straight.
 
       ```scala
       import soundness.*
@@ -506,7 +506,7 @@ entry .LayeredDagDiagram   the layered drawing of a graph: nodes in levels by de
       `import rankings.balancedRanking` pulls each node with dependants down to the level
       above its shallowest dependant, which shortens a long edge from a source that only feeds
       something deep. The rendered rows of a given graph therefore depend on the ranking and on
-      the crossing minimisation, so a stored expectation must be regenerated when either
+      the crossing minimization, so a stored expectation must be regenerated when either
       changes. It renders through the `LaneDagDiagram.Style` in scope, as `LaneDagDiagram` does, and is
       `Printable` with a `LaneDagDiagram.Style[Text]` and a `Showable` node, each node shown as `● node`.
   refer dendrology.LaneDagDiagram.Style

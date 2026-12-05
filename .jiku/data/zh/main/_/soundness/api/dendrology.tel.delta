@@ -1,0 +1,45 @@
+jiku 2 language
+
+@ 0 9 0 1200b802b80928491c1c4517f501d8e4
++     样式是一个 given，通过按名称导入来选择——`import soundness.*` 不会引入任何样式，因为 `import pkg.*` 不导入 given——来自三个选择包之一：`treeStyles`（`squareTreeStyle`、`roundedTreeStyle`、`asciiTreeStyle`）用于 `TreeDiagram`，`dagStyles`（`boxDrawingDagStyle`、`asciiDagStyle`）用于 `DagDiagram`，`laneDagStyles`（`boxDrawingLaneDagStyle`、`asciiLaneDagStyle`）用于 `LaneDagDiagram` 和 `LayeredDagDiagram`。
++     泳道样式以显示单元格度量字形，因此还需要作用域中有一个 `Text is Measurable`，例如 `textMetrics.uniformMetric`。
++     每种样式都以其渲染的行类型参数化，因此图示可以直接渲染为带样式的终端文本，连接符用一种颜色，标注用另一种颜色。
+
+@ 0 3 0 0e06b9e001906fa7192b3cd538cb2f21
++       各行是公开的——`nodes`、`tiles` 和 `map`——因此使用者可以自己渲染各行：为某类节点使用彩色标注，为另一类添加注解，而制表符仍由样式负责。
+
+@ 0 7 0 12921d871e1f9b7b040bc553b663c15c
++         `Style[line]` 将一个 `List[Tile]` 和类型为 `line` 的节点标注转换为渲染后的一行，`TreeDiagram#render` 和 `#flow` 从作用域中获取的正是它。
++         它以行类型参数化，因此图示既可以渲染为 `Text`，也可以渲染为带样式的终端输出。
++         `TextualStyle` 用四小段文本为任何 `Textual` 行类型实现它，这就是新样式所需的全部；`treeStyles` 包提供了三种现成的样式。
++         样式是 `Findable` 的，因此图示的 `Printable` 实例能在作用域中找到它。
+
+@ 0 4 0 0630751ce40a2c4c08076240b496cdfb
++       绘制不会失败：`Digraph` 在被 `acyclic` 转换之前无法绘制。
++       它通过作用域中来自 `laneDagStyles` 包的 `Style` 渲染，该包还需要一个 `Text is Measurable`；作用域中有 `Style[Text]` 且节点为 `Showable` 时，图示是 `Printable` 的，每个节点标注为 ` node`。
+
+@ 0 19 0 125d5a4b4759da8b11257a308d64ad42
++   entry .apply   任何 `Nodal` 且 `Topological` 的图的泳道布局
++       从作用域中获取图的 `Nodal` 和 `Topological` 实例；`Dag`、冻结的 `Topology` 和 `Hasse` 无需导入即可提供它们。
++       空图没有任何行。
++   entry .printable   将图示写入终端，每个节点标注为 ` node`
++       需要 `Style[Text]`（`laneDagStyles` 之一，外加 `Text is Measurable`）和 `Showable` 的节点类型。
++   entry #lines   每行的瓦片，节点行还带有其节点；连接行为 `Unset`
++   entry #size   行数，节点行和连接行合计
++   entry #render   渲染后的各行文本，每个节点后接一个标注，也可以再加上逐节点的字形
++       `render(label)` 用样式的 `node` 字形（制表符样式中为 `● `）绘制每个节点，并将 `label(node)` 附加到其所在行。
++       `render(glyph, label)` 则改用 `glyph(node)` 绘制每个节点，将节点所在列加宽到该列中最宽的字形，按样式的 `width` 以显示单元格度量，因此连接行保持对齐。
++   entry #compact   去掉纯穿越连接行后的图示
++       只有 `Vertical` 泳道（多于一条）和空格的连接行，没有表达周围各行未表达的任何信息，因此 `compact` 将其删除；恰好只有一条泳道的行——通往下一个节点的直接边——会保留，任何有弯折的行也会保留。
++   entry #nodes   每个节点行的节点，按绘制顺序
++   entry #tiles   每一行的瓦片，包括连接行
+
+@ 0 7 0 1f0a04274060272a0daf4afae9bb24c2
++       `LayeredDagDiagram(graph)` 按图的 `layered` 排列布局任何存在拓扑排序的图——`Dag`、冻结的 `Topology[node]^{}` 或 `Hasse`：每个节点位于某一层，依赖在依赖者之上，层内节点的排序使交叉最少，跨越多层的边笔直穿过中间各层。
++       每层是由各列上的 `Node` 瓦片组成的一行，层与层之间有一个连接行，将每条边从其上方的列弯到下方的列。
++       节点取其在上一层中各邻居所在列的中位数列，因此直的边保持笔直。
+
+@ 0 8 0 1c4cddb2f134529f17a6ced55937d9f3
++       作用域中的 `Ranking` 决定分层：默认情况下，节点位于其最深依赖的下一层，因此所有不依赖任何节点的节点共处第一行；`import rankings.balancedRanking` 将每个有依赖者的节点下拉到其最浅依赖者的上一层，从而缩短从只为深处某个节点供数据的源节点出发的长边。
++       因此，给定图渲染出的各行取决于分层方式和交叉最小化，二者任一改变时，存储的预期结果都必须重新生成。
++       它与 `LaneDagDiagram` 一样，通过作用域中的 `LaneDagDiagram.Style` 渲染；作用域中有 `LaneDagDiagram.Style[Text]` 且节点为 `Showable` 时，它是 `Printable` 的，每个节点显示为 `● node`。

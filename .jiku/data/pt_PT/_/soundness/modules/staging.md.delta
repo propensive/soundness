@@ -1,0 +1,99 @@
+jiku 2 language
+
+@ 0 1 0 1390a0b72f03a50a18b00b15a3bf0a85
++ programa. Aqui a ideia é generalizada, para que o código com quote seja executado num
+
+@ 0 2 0 015c2b50a137d39f183d2d0dcf4c4754
++ Um bloco `dispatch` aplica quote a Scala comum, faz o splice de valores do âmbito envolvente e
++ devolve o resultado. O código é compilado, enviado e executado noutro lugar, e a sua resposta é
+
+@ 0 1 0 14c294551f799f3a00fcc6953c01df64
++ Código compilado junto normalmente é executado junto, num único ambiente: uma única JVM, ou
+
+@ 0 2 0 0da92f460fcdeb7b18d60588fc9a9ebe
++ de cada ambiente é compilado separadamente e continua separado desde o código-fonte até à
++ execução, em JVMs diferentes, num navegador ou em máquinas diferentes. Entre quaisquer dois
+
+@ 0 1 0 02220b79ed974d240576afc5b3da78c8
++ Executar código noutro lugar normalmente significa construir um artefacto, organizar a sua
+
+@ 0 1 0 143056fe67efadde023eac94d319cffb
++ quotes e splices, devolve o contrato ao controlo do compilador. O código remoto é escrito ao lado
+
+@ 0 1 0 03a47091cd25ac1e16180ba04f76bc14
++ A sintaxe é a do próprio Scala, e vale a pena reafirmar o que ela significa. Numa macro:
+
+@ 0 2 0 1e211e681a297e02063307f0c842226d
++ A próxima fase pode ser qualquer lugar onde o código é executado *noutro lugar*: outra JVM, uma
++ máquina na nuvem, um navegador. Quotes e splices aninham-se e intercalam-se na granularidade de
+
+@ 0 1 0 0a7d9e9d256a251c09f21f56e97ac704
++ noutro ficheiro não dá nenhuma das duas coisas.
+
+@ 0 1 0 11b232dec402fca7177e5b3b26e3e77c
++ Os exemplos desta página compilam e executam código noutros processos, então são compilados,
+
+@ 0 1 0 01a50b86d680f2720f36b22967da3857
++ ### Despachar código
+
+@ 0 1 0 10d042962ce063c712ac6fada6b60190
++ `dispatch` sobre um rig recebe um bloco com quote. Os valores do âmbito envolvente entram por
+
+@ 0 2 0 14803d081eb4a7f9062d537199d8cb34
++ marshalling dos seus valores com splice na ida e do seu resultado na volta. Para quem chama,
++ `runElsewhere` é uma função comum. O seu corpo, por acaso, é executado noutra JVM.
+
+@ 0 1 0 0217a37ece66ffcf0189f8f66d955cf1
++ impede que uma referência assim chegue a ser escrita. Tudo o que atravessa fá-lo por meio de um
+
+@ 0 3 0 11bc48eebf3fc6350fa92d591a39b7ed
++ contentor ou uma VM na nuvem, e não sabe nada sobre o que será executado. Quem escreve um bloco
++ `dispatch` sabe o que deve ser executado remotamente, escreve isso com quotes e splices e
++ apresenta-o a quem o chama como um método comum. Quem chama nunca sabe que nada disso está
+
+@ 0 2 0 0e022d680926eacf1fd7946ab7599ff7
++ Dois rigs são fornecidos. `Jvm` compila o bloco e executa-o num subprocesso JVM novo, com
++ isolamento total, ao custo de iniciar um processo. `Isolation` executa-o no mesmo processo sob um
+
+@ 0 2 0 0808e1ed35def8531f301230b7b01130
++ Um novo ambiente liga-se implementando `Rig`, que diz como o código compilado é *levado em
++ estágio* até ao seu destino e como é *invocado* lá. As ferramentas destas bibliotecas fornecem mais
+
+@ 0 2 0 023a7bd49ff537ea141a538167fb5f86
++ column  Um dispatch devolve
++ row  `Jvm`  num subprocesso JVM novo  a saída
+
+@ 0 2 0 1fcfd3698e91e7dd1b240327ac9466b2
++ row  `Enclave`  empacotado como um executável autónomo, para testes  um `Enclave.Launcher`
++ row  `Bench`, `Stress`, `Profile`  numa JVM controlada, medido como um [benchmark](../../standards/benchmarking.md)  a saída
+
+@ 0 1 0 1ac4a4b12a77d0321d996bd51d2f3666
++ ### Escrever um rig
+
+@ 0 1 0 0e5c08d6e349d049053e3f15087480be
++ as entradas com splice e codifica-as num único valor transportável. Resta ao rig uma tarefa
+
+@ 0 1 0 072a1de3a686c38d1cffc015822a2505
++ row  `Result[output]`  o que um dispatch devolve: a saída pura, um `Optional`, uma `Task`…  `output`
+
+@ 0 1 0 17ebd90c01031ae70d28a8401f6bf3b4
++ row  `stage`  como a saída compilada é *levada em estágio* até ao seu destino  o classpath da saída
+
+@ 0 4 0 0e4ca12e423cfb691d6195b750da698b
++ [processo](processes.md) para iniciar uma JVM e captura a sua saída padrão. Um rig para um
++ navegador ou um contentor difere apenas nessa função, e em `stage`, que, para um ambiente
++ realmente remoto, precisa de tornar as classes compiladas *disponíveis* lá, e não apenas nomear
++ os seus caminhos locais.
+
+@ 0 2 0 09504881197d1d610211c66281e7480c
++ Essa distinção tem peso. Um único ponto de chamada dentro de um método inline pode expandir-se
++ numa árvore diferente a cada uso. Usar só o ponto de chamada como chave reexecutaria
+
+@ 0 1 0 1931ac7d1809af8e02a3f5375e55f002
++ que diferem apenas nos dados que transportam partilham uma única compilação. É isso que torna
+
+@ 0 1 0 0b9b5ac02041a678066d70b3915c7c69
++ `${job.name}` usado duas vezes num bloco refere-se ao mesmo valor convertido, e `job.name` não
+
+@ 0 1 0 12ff9fc056827d9e1bf7b96cb6d870a9
++ O código executado noutro lugar pode falhar, e a falha precisa de voltar. Um erro lançado no bloco

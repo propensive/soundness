@@ -1,0 +1,144 @@
+jiku 2 language
+
+@ 0 1 0 1e1b4e7ae9d67b80132e5d0a33601d41
++ a predefinição — 435 dos 447 módulos do build compilam com verificação de separação —, mas predefinições não
+
+@ 0 2 0 19760240c8d025c30cf5f7e228def660
++ os artefactos que o Soundness publica precisam de continuar legíveis pelo compilador Scala oficial. A
++ trilha termina quando o grep por `caps.unsafe` não devolver nada e essa garantia de legibilidade for
+
+@ 0 1 0 096810384dd6161615c23f850cb8a33e
++ row  âncoras de derivação `unsafeAssumePure(Json.…Derivation.derived)` nos vínculos de JSON-RPC  103  a regra de pureza de campos, assim que as táticas forem partilhadas (`safety-8`)
+
+@ 0 1 0 0007000249ab57fc0b5c1bfcb959b33e
++ Os itens da trilha, com os seus horizontes e dependências rígidas; [`status.tel`](status.tel) regista a situação de cada um:
+
+@ 0 1 0 0487952932c45d4e0b5fbff7e17e7753
++ row  safety-3  `rep/` é executado na toolchain fixada  próximo
+
+@ 0 1 0 1b7e44c302d468c80382c7dda63eaa28
++ row  safety-8  táticas são capabilities partilhadas  próximo  safety-3
+
+@ 0 2 0 0778416d643ec6bd0dc6556d50b64220
++ A receita de aposentadoria está documentada e é mecânica: a classe anotada torna-se `caps.Mutable`,
++ os métodos que mutam tornam-se `update def`, os consumidores mantêm `X^`, e as referências mútuas de
+
+@ 0 3 0 17922b861f578c9f1470139962876c44
++ tag (`Stdio.print` é somente leitura por interface); `rep/DECISIONS.md` regista a receita tal como
++ de facto aconteceu, incluindo as duas regras que a moldaram: um método somente leitura não pode usar
++ um thunk impuro capturado, e uma fábrica precisa de devolver um `X^` novo, ou cada detentor torna-se
+
+@ 0 1 0 08a6abc890b6a3980b2c0ad5f9470ede
++ capabilities (`safety-12`) e cada uma mapeada para um caso de `rep/` ou uma secção do padrão —
+
+@ 0 2 0 15c881cb732575ba09b3807b4dd51db8
++ `[test-harness]` e assim por diante. Uma válvula traz a sua tag num comentário adjacente; o censo
++ (`safety-7`) conta o resíduo por tag, que é o que decide a fila do fork, e falha num local sem tag
+
+@ 0 1 0 0ac3acdac706f77b13e0622f3c71e505
++ ## safety-3: `rep/` é executado na toolchain fixada
+
+@ 0 2 0 05e1e69b1c64deea0f083216cd878839
++ descarregava um compilador 3.8.4 padrão e os scripts de sondagem nomeavam worktrees construídas
++ localmente, de modo que nenhum caso tinha sido reexecutado sob a release do fork que o build de facto
+
+@ 0 1 0 0c62eb537a28527401e99f39472ca037
++ `rep/STATUS.md` regista os vereditos. A classe `capturing-raises` que este item nomeava foi
+
+@ 0 2 0 1f2596b75c1763cd003c10965d77f862
++ Concluído quando: `rep/STATUS.md` registar um veredito para cada caso sob a release fixada, e a
++ suíte de sondagens e cada caso calibrado forem executados verdes-como-esperado a partir de um checkout limpo.
+
+@ 0 1 0 035021352fafb61d094ec98a4d21018c
++ Com os bloqueios corrigidos, o resíduo consome-se até não sobrar nada. O grep é o sinal.
+
+@ 0 1 0 057e4dfd7a9e1835160b91661890f460
++ liberdade segura é a legibilidade a jusante — cada artefacto publicado continua consumível a partir
+
+@ 0 1 0 1aea6b00ea5e7f7515b0a9d7316f8b57
++ Os artefactos publicados do Soundness referenciam um símbolo de biblioteca exclusivo do fork —
+
+@ 0 1 0 13b262761bf50fe61f0f3c7dd9d0f280
++ táticas ambientes carregavam desde `safety-8` até que #2328 as tornou puras, já não é
+
+@ 0 1 0 080e8436498bc8fd1d716d1618f20c5b
++ oficial precisa, portanto, desse jar no seu classpath; o teste de legibilidade abaixo precisa de dizer
+
+@ 0 1 0 1853afe7447a992816c3d15dee5379fa
++ Concluído quando: um teste de CI consumir artefactos publicados do Soundness a partir de um projeto
+
+@ 0 1 0 18876e7e61aad20d12a39f2c9884bf78
++ A verificação de separação agora é a predefinição: desde #2202, `Component`, `Tests` e `Benchmarks`
+
+@ 0 1 0 1ca6e28db9d1b0341ea6c23cf9bc2115
++ adequadamente uma fatia da superfície, por ficheiro e com imposição — `etc/check-while-count.py`
+
+@ 0 3 0 19010f8ad622f0c7100f1220963c8c47
++ `make unsafety` executa `flare metrics --dry-run` e o imprime; `flare metrics` regista-o em git
++ notes, commit a commit, de modo que a tendência vive no git em vez de num parágrafo do roadmap.
++ Uma regra já bloqueia: `S1.1`, um método que recebe `(using Unsafe)` precisa de se chamar `unsafe…`,
+
+@ 0 1 0 0091e0b4f74e140b03fc8202df98d7e1
++ mantém uma linha de base por ficheiro em `etc/escape-baseline.tsv` das quatro válvulas de
+
+@ 0 1 0 11c68f7dcc32e40b005c920849f3378c
++ A catraca de `xs.stdlib` foi incorporada em 2026-10-26: a ponte é contada por ficheiro tanto nos
+
+@ 0 2 0 07c65445fee37e531806ff26e072728e
++ Concluído quando: o censo for registado em cada release, `safety-1`, `safety-2` e `safety-4`
++ lerem as suas linhas de base dele em vez de um grep executado à mão, e o portão por ficheiro tiver
+
+@ 0 1 0 17f9b5ff31a5dbc50e6f6f4a72b61e60
++ ## safety-8: táticas são capabilities partilhadas
+
+@ 0 1 0 097475ed5e8465c91fbeb7c1e126f2a6
++ a mesma tática como parâmetro using: dois usos de uma capability *exclusiva* numa chamada, o que a
+
+@ 0 1 0 14d7fb6add0fe2b516fb234250ce2e9c
++ Uma tática é partilhada por natureza — muitos codecs legitimamente a tomam como alias — e lançar
+
+@ 0 1 0 1e4b94f3018c8c1c0d4ec88996e202a3
++ tática que muta (acumulação, `Foci`) precisa então de ser internamente sequencial, a posição já adotada
+
+@ 0 1 0 170a3d84879e83ca0f24c0c4d4adf1cd
++ bater num muro de níveis, o fork acrescenta um classificador partilhado e isento de níveis antes
+
+@ 0 2 0 067de977a3a6acba1b263a28612715a8
++ Estado: `Emit` é partilhado e as estratégias são `Tactic`s simples; os selos de sobreposição em
++ nove módulos foram-se (`unsafeAssumeSeparate` 419 → 350). O muro de níveis sobreviveu numa forma —
+
+@ 0 1 0 0ae8d2776933ceb212413e8dc6d9b4e0
++ o mesmo no 3.10) —, visível para o utilizador, então o fork ganhou `caps.SharedUnscoped` (proscala
+
+@ 0 1 0 18125a60cbccde441fd6fa8f2300818f
++ que as táticas partilhadas expuseram em cada empréstimo `Sessional`; ambos foram distribuídos no
+
+@ 0 1 0 18b5bf259d75cf1406041c68437964af
++ `rep/DECISIONS.md`.) Um valor de estratégia *global* partilhado foi tentado no seu lugar e
+
+@ 0 1 0 01c2b25694e5a00b05386feea73e3cfc
++ `uses soundness.strategies` em cada objeto de utilizador, e uma instância de classe de capability não
+
+@ 0 1 0 0df537c9f2a8970d012f99a85217dd37
++ comentado, num punhado de formas: os drivers de conclusão do tmux
+
+@ 0 1 0 0f9f76351dc5c20801b4cfd37ba9ef12
++ como alias junto com o handle, depois de uma sondagem por forma caracterizar aquilo a que o
+
+@ 0 1 0 07a5bb07736828e41aa4a9d17cab6d2f
++ instância o retém não pode declarar `^{inner}` e é selado como um thunk puro `() -> …` no seu lugar
+
+@ 0 1 0 09a6c427b3e62c6012fd98b3c4ffb19c
++ classificadores em capabilities de resultado, deteção de vazamento de LocalCap, recuperação do
+
+@ 0 1 0 00bfe58f8298fff30e6ba479965bb2f3
++ harnesses, uma classificação mais fina das táticas, o vazamento de quote `?1` no descodificador de
+
+@ 0 1 0 03e4642481abea11102b7fe39937941b
++ linhas, registados como uma segunda coluna de `rep/STATUS.md`, e uma sentinela sem selo por grupo,
+
+@ 0 1 0 1753c39c9efba44d10967a414295bcb7
++ registar a decisão sobre a linha.
+
+@ 0 1 0 0f7254e6f8129b951580c02caa54a27e
++ e as secções de receitas de `rep/DECISIONS.md` apontarem para ele em vez de repeti-lo.

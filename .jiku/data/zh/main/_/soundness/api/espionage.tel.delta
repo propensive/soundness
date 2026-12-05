@@ -1,0 +1,68 @@
+jiku 2 language
+
+@ 0 6 0 1274b1d1c8efd7140ac846930710dad7
++         `Connection#prompt` 在智能体完成它在回合中所做的一切之后返回的值。
++         `EndTurn` 表示智能体完成了；`MaxTokens` 和 `MaxTurnRequests` 表示它用完了预算，分别是 token 预算或模型请求预算；`Refusal` 表示它拒绝继续；`Cancelled` 表示客户端用 `Connection#cancel` 取消了回合，智能体有义务以这种方式回答。
++         在线上，这些分支是 `end_turn`、`max_tokens`、`max_turn_requests`、`refusal` 和 `cancelled`。
+
+@ 0 9 0 169e296c4c4cf30109215c8b2b42df4a
++         许可处理函数的结果。
++         `Selected` 指定所提供选项中的一个；`Cancelled` 表示拒绝选择。
++         当回合被取消时，协议也要求对每个待处理的许可请求回答 `Cancelled`，而连接会自己提供这个回答：在 `Connection#cancel` 之后到达的请求会直接回答 `Cancelled`，不调用处理函数；取消到达时已在处理函数中的请求，会在处理函数返回时回答 `Cancelled`，其选择被丢弃。
++         在线上，结果按 `outcome` 成员区分。
++     entry .encodable   编码结果，带上它的 `outcome` 判别字段
++     entry .decodable   按 `outcome` 成员解码，遇到未知结果则抛出 `Json.Error`
+
+@ 0 4 0 0b3d9a81e52d9f55155c943d7a714083
++   entry .Cancelled   什么也不选的许可回答，被取消的回合必须使用它
++       一个 `RequestPermissionOutcome`。
++       处理函数返回它以表示拒绝，它也是对未注册处理函数的请求的回答。
++       它与 `StopReason.Cancelled` 不同，后者是被取消的回合的结束方式。
+
+@ 0 8 0 0bf14783c12a33610537f67755fee19e
++   entry .permission   注册 `session/request_permission` 的处理函数
++       一个 `PermissionHandler`，借得 `Acp.sessionId`、`Acp.toolCall` 和 `Acp.options`，返回 `Acp.Selected(optionId)` 或 `Acp.Cancelled`。
++       没有注册处理函数时，每个请求都回答 `Cancelled`。
++       被取消的回合中的请求，无论处理函数说什么，都回答 `Cancelled`。
++   entry .readFile   注册 `fs/read_text_file` 的处理函数，并声明该能力
++       一个 `ReadFileHandler`，借得 `Acp.path`、`Acp.line` 和 `Acp.limit`，返回文本。
++       注册它会设置 `FsCapabilities#readTextFile`。
+
+@ 0 7 0 02d75603007c7e620cf7b3ca37faa8e6
++         来自智能体的消息按种类路由。
++         响应与等待它们的请求相关联，因此可以同时有多个请求在进行中，并以任意顺序得到回答。
++         `session/update` 通知在读取任务上按顺序分派。
++         请求（许可、文件操作、终端）各自在一个派生出的任务上分派，因此等待用户的许可处理函数既不会使更新停滞，也不会使响应停滞。
++         对这个库未建模的方法的请求会得到 `Method not found` 回答，未建模的通知会被忽略。
+
+@ 0 40 0 157c9ff27f14fa8b1039e0829ce64e60
++     entry #Origin   连接的远端：`Acp.Agent`
++     entry #lifecycle   为 `Acp.Agent.Lifecycle` 生成的客户端：`initialize` 和 `authenticate`
++         直接调用它会绕过连接自身方法所做的错误转换和版本检查。
++     entry #sessions   为 `Acp.Agent.Session` 生成的客户端：`session/*` 方法
++         与 `#lifecycle` 一样，应优先使用连接自身的方法。
++     entry #send   按原样发送一条消息，不生成 id，也不等待回答
++         用于这个库未建模的扩展方法或通知的原始接缝。
++         以这种方式发送的请求，其响应不会被路由到任何地方，因此它用于通知。
++     entry #initialize   握手：发送协议版本和客户端的能力
++         `Acp.connect` 在借出连接之前调用它，因此客户端无需调用。
++         如果智能体以 `Acp.version` 之外的协议版本回答，它会以原因 `Incompatible` 抛出 `Acp.Error`，并为 `#agentCapabilities` 和 `#authMethods` 记录智能体的回答。
++     entry #authenticate   用智能体提供的方式之一进行认证，按其 id 指定
++         用于以 `Acp.Error.Reason.AuthRequired` 回答了请求的智能体：id 是来自 `#authMethods` 的一个 `AuthMethod#id`。
++     entry #newSession   在一个工作目录中打开会话，可选地带有 MCP 服务器
++         `newSession(cwd, mcpServers)` 返回一个 `NewSessionResult`，之后每个关于该会话的调用都接受它的 `sessionId`。
++         `cwd` 应当是绝对路径：智能体相对于它工作。
++     entry #loadSession   按 id 恢复会话，通过更新处理函数重放它的历史
++         在它返回之前，智能体会以 `session/update` 通知重放整个对话，这些通知被路由到用 `Acp.updated` 注册的处理函数，其中包括 `UserMessageChunk`。
++         只有 `AgentCapabilities#loadSession` 为 `true` 的智能体支持它。
++     entry #prompt   一个提示回合：阻塞直到智能体报告回合为何结束
++         `prompt(sessionId, content)` 接受一个 `List[ContentBlock]`，`prompt(sessionId, text)` 接受单个 `TextContent`。
++         它在智能体完成它在回合中所做的一切后返回 `StopReason`，与此同时回合的更新并发地以流的形式传给更新处理函数。
++         打开回合会清除会话的取消状态，因此客户端在取消后可以再次发出提示。
++     entry #cancel   取消会话的当前回合
++         这是一个通知，而不是请求：回合的结果是进行中的 `#prompt`，智能体必须以 `StopReason.Cancelled` 完成它。
++         调用它时待处理的许可请求，以及在下一个回合打开之前到达的许可请求，都按协议要求回答 `Cancelled`。
++     entry #setMode   按 id 把会话切换到它的某个模式
++         这些 id 是 `NewSessionResult#modes` 中的 `SessionMode#id`。
++     entry #agentCapabilities   智能体在初始化时报告的它能做什么
++     entry #authMethods   智能体在初始化时提供的认证方式

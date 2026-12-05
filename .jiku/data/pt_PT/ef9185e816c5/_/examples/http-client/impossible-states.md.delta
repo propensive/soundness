@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 0c76402d1147f50e048c0d2a29aeba76
++ Um cabeçalho de pedido é um argumento nomeado de `fetch`, e o seu tipo é o que aquele
++ cabeçalho contém. O cabeçalho `Accept` recebe um tipo de média, que é ele próprio verificado, e
+
+@ 0 2 0 1dbd8a4e042886b31a5c11fd940817d5
++ Os [cabeçalhos de pedido](../../soundness/modules/http-client.md) são descritos com o restante
++ de um pedido.

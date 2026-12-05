@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 1 0 0e02e9fe22de031c1c14d61636ff22b0
++ # Registos lidos enquanto uma imagem está aberta
+
+@ 0 2 0 08121191fd0d88c0158a2de6c9cb3f72
++ linhas são encontradas e descodificadas dentro do bloco, e o que sai dele é um valor comum, que
++ já não precisa da imagem.
+
+@ 0 2 0 0c8e8ddb640808040cf126701a72e622
++ [RaTEL](../../soundness/modules/tel.md#ratel) abre um ficheiro da mesma forma, e
++ [âmbitos delimitados](../../philosophy/delimited-scopes.md) explica o bloco.

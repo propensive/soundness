@@ -1,0 +1,92 @@
+jiku 2 release
+
+@ 1 0 0 14d32d92395a79260cf5d58dccfa6572
++ row  `values`  the values of a repeatable scalar, as a `Ratel.Values`, each read where it lies
++ row  `selections`  the fillings of a repeatable select, as a `Ratel.Selections`
+
+@ 0 1 0 107148845304367a0d8b19bb5be2e8bf
++ `sorted`, which gives its records in the order of their keys. A `Ratel.Values` has a `count`
++ and is read by position or with `each`. A `Ratel.Selections`, which is asked for by the name
++ of the select's definition, has a `count`, and gives, for the filling at a position, the
++ `keyword` of its variant and its `text` or its `record`. A row is a plain value which
+
+@ 0 3 0 0296f7a59c0ca9fd123f49a1bcc83846
++ does so before the block runs: it also checks that every byte which holds nothing, the padding
++ and the slots of members which are absent, is zero. `Ratel.Flag.Canonical` has each value of
++ an encoded scalar encoded again as it is read, and refuses bytes which are not those its text
++ encodes to. `materialise` gives the whole document back as the model it was written from, so
++ the three encodings convert between one another without loss. An encoding which is the
++ application's own is bound to its codec with `Ratel.Flag.Codecs`, and a validator which a
++ schema names is bound with `Ratel.Flag.Validators`.
+
+@ 2 0 0 1207838b0ebc3e631b2885e44de76a21
++ A path is read under a shared lock on its file, which is held for the length of the block:
++ any number of programs read a working file at once, and none reads it while its owner has it
++ open for writing, when opening it raises an `Io.Error` of `Busy`. A file which is published
++ by being replaced is read without a lock, by `observe`.
++
+
+@ 1 0 0 06f1659cfb22a3df06eec9281d613686
++ row  `fill`  a struct member which is not repeatable, by a value which becomes its record, in place of any it has
+
+@ 3 0 0 165b7bd13b712f671ea5c152bec3e08b
++ A select is changed through its variants. `set` on the keyword of a variant chooses that
++ variant, with a value if it holds one, and `fill` chooses a variant which holds a record,
++ each in place of whichever variant was chosen; `unset` on the variant which is chosen leaves a
++ select which may be absent without a choice, as it leaves a struct member without its record.
++
++ The values of a repeatable scalar, and the fillings of a repeatable select, are changed one
++ at a time through `row.values(keyword)` and `row.selections(name)`:
++
++ ```tabular
++ column  Method
++ column  Changes
++ row  `insert`  a `Ratel.Values`, by a value, after the others or before a position
++ row  `values(n) = …`  the value at a position
++ row  `insert`  a `Ratel.Selections`, by the keyword of a variant which is a flag, or by that of one which holds a value, and the value
++ row  `fill`  a `Ratel.Selections`, by the keyword of a variant which holds a record, and a value which becomes it
++ row  `replace`, `refill`  the filling at a position, by another, which may be of another variant
++ row  `delete`  the value or the filling at a position
++ row  `move`  the value or the filling at one position, to another
++ ```
++
+
+@ 0 8 0 13810f16216fd5ca1562849876019dcd
++ key which another record has, a member which may not be absent, the last of the values a
++ repeatable member must have one of, and a record which a validator of its struct, or of a
++ struct it lies within, rejects are each refused, with a `Tel.Error`, and leave the image as it
++ was; the indexes are kept in step with what is accepted. While the block runs the file is
++ marked as being changed, and a reader will not open it. `seal` gives the document as a sealed
++ image, whose bytes are those of the document, whatever was done to reach it, and `sealAs`
++ gives it as an image of a type; `repack` gives a working image afresh, with room to grow. An
++ image which is opened for writing while sealed is unsealed first, so it must be a copy of the
++ owner's own, and never a file which other programs have mapped. `ratel.state` says which an
++ image is, `Sealed` or `Unsealed`.
+
+@ 2 0 0 11f9dd5811f4cb6a0cff39fe711dc9ff
++ A working file grows as it is changed: what is full is moved to twice the room, at the end of
++ the file, and what it leaves behind is *garbage*, which `ratel.garbage` counts, against the
++ `ratel.committed` length of what the file has allocated. `ratel.reserve(bytes)` extends the
++ file ahead of a burst of insertions, so that it is mapped again less often. A repack reclaims
++ the garbage. A program which was stopped while it had a file open for writing leaves it
++ marked as being changed, and it is then opened by nothing, but by an owner which asks for
++ `Ratel.Flag.Salvage`, for which the whole image is verified first.
++
++ A document which is too large to hold in memory is sealed, or repacked, from one file into
++ another. `seal` and `repack` take what the new image is written into, a path or a
++ `Holding`, and write it there row by row from the image which is open, making neither the
++ document nor the new image on the heap; the bytes are those which `seal()` and `repack()`
++ give. What must be kept meanwhile is kept in files beside the new one, which are deleted
++ afterwards:
++
++ <!-- doccheck: skip -->
++ ```scala
++ work.open[Ratel of Playbill]():
++   ratel.seal(folder / ".playbill.part")       // then moved over the published name
++   ratel.repack(folder / "playbill.next", 2.0) // a working file, with room to grow
++ ```
++
++ A repack numbers the rows anew. `renumber` repacks as `repack` does, and gives its block a
++ `Ratel.Renumbering`, which is applied to a row of the old image, within a block that has the
++ new image open, and gives the row which the same record has there.
++

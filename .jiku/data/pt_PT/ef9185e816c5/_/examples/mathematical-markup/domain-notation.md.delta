@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 13c28b7ab91cee4d1fcae3c6e43d778e
++ # A fórmula quadrática numa linha
+
+@ 0 1 0 0883728fdb88f78110c1d0cdea3dd9f2
++ `draw` compõe a árvore no terminal, e `in[Xml]` escreve-a para um navegador.

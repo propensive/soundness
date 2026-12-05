@@ -1,0 +1,126 @@
+jiku 2 language
+
+@ 0 1 0 11c0e5a60b9e41741f0a4b7c5ac881b8
++ é analisado num valor `Yaml`. Um valor `Yaml` é convertido de e para case classes com codecs
+
+@ 0 2 0 02c7f1396f177cea117adfbc45c63ab9
++ A navegação, a atualização por lentes, o rastreamento de posições no código-fonte e a recolha de
++ vários erros de descodificação de uma vez têm todos a mesma forma que têm para JSON. Conhecer um
+
+@ 0 3 0 057b5e1713f438cc027c34b7cdc4dea0
++ consumi-la mal. A sua indentação é estrutura. Os seus escalares são tipados por adivinhação. Os seus
++ extras, como âncoras, tags e ficheiros com vários documentos, derrotam parsers improvisados. Um
++ consumidor costuma lê-la numa árvore não tipada e extrair valores por chave string, descobrindo
+
+@ 0 1 0 0d8c93ce0f0d06b41889c65c72a734f5
++ documento é descodificado na case class que deve ser. Se não puder, um erro tipado nomeia o que
+
+@ 0 2 0 0279f5a15329199813ebc5f24b264a23
++ Descodificar diretamente para um valor tipado, pela mesma derivação que todos os outros formatos, é
++ [correção](../../philosophy/correctness.md) com uma única definição dos dados.
+
+@ 0 1 0 14d70f274d2ae7ea0c7a2cddcae20b05
++ permite que imprimam os seus resultados:
+
+@ 0 1 0 05bb20f90ec9f76712ef6d0a34452e14
++ ### Análise e descodificação
+
+@ 0 1 0 03928d3ef298e613001b5465267407b9
++ `read[Yaml]` analisa texto num valor `Yaml`, e `as` descodifica-o para um tipo Scala. Ler
+
+@ 0 1 0 0d968074aee121400caaa4b291ef23bd
++ descodificado, e o erro diz por quê:
+
+@ 0 1 0 0db17a1e6b92356c1b70037c76b1715f
++ Uma origem não precisa de ser texto mantido em memória. O parser lê diretamente de um
+
+@ 0 1 0 13bbc8e03ea99f7715e4f60b09776512
++ marcador `---` dividido entre dois chunks continua a ser uma fronteira de documento.
+
+@ 0 2 0 18b70658b4a6c8a012997bc6346efad2
++ `in[Yaml]` codifica um valor como `Yaml`, e `show` escreve-o como texto em estilo de bloco, na
++ formatação no âmbito:
+
+@ 0 2 0 1d5aba213318f7b31220739a543830fc
++ `in[Text over Yaml]` codifica um valor diretamente em texto YAML, no `Yaml.Formatting` no âmbito,
++ e `in[Data over Yaml]` escreve o mesmo texto como bytes, na `Codepage` no âmbito.
+
+@ 0 1 0 1d885facef346b180809e1eaf2eca252
++ [Descodificação](decoding.md#policies-for-optional-fields) descreve:
+
+@ 0 2 0 06d82304e55156c60fb71bdfecfa9582
++ row  dada com um `null` explícito  `Unset`  `strictYamlNulls` a entregue ao descodificador interno
++ row  presente, mas rejeitada pelo descodificador interno  um erro  `lenientYamlFaults` a leia como `Unset`
+
+@ 0 1 0 0cd6ea30e76ecf9f1cfc190cbc1f5bf5
++ A maioria das surpresas de YAML vive nos seus escalares. Cada estilo é tratado como a
+
+@ 0 1 0 1de4e5c42b40d3a20df6d144e1263b71
++ Um escalar entre aspas é sempre texto, então `"42"` continua a ser uma string:
+
+@ 0 1 0 1f3e55ae520abb4a1ace4764ffc54171
++ Um escalar de bloco traz o seu próprio tratamento das quebras de linha. Ele tem um indicador de
+
+@ 0 1 0 035d9525bd03cf221b834f8ea75052c5
++ precisa de se repetir. Os aliases são resolvidos enquanto o documento é lido, qualquer que tenha
+
+@ 0 1 0 126dba73e6d35d590833666f94084102
++ É isso que torna os ficheiros de configuração YAML concisos, e o que faz um parser ingénuo
+
+@ 0 1 0 1a350d3e4cdc6f8d0ab9af60cc5046c8
++ ### Escrever YAML literalmente
+
+@ 0 1 0 0d5334c75391e2df0bb0439fb2c631b7
++ valores são substituídos nele. O mesmo literal desmonta um documento num padrão, como faz
+
+@ 0 2 0 155c5c124450619e1dbbad5a414d2d76
++ O import concede a permissão `Yaml is Dynamical` ao restante do seu âmbito.
++ `dynamically[Yaml]:` concede-a, em vez disso, a um único bloco, como descreve
+
+@ 0 3 0 06e4257c9fb99ffb1a8782255706b1ec
++ Trazer `parsing.trackPositions` para o âmbito ativa o rastreamento, como faz para
++ [JSON](json.md#source-positions). Cada valor passa então a lembrar a sua linha e a sua coluna, de modo
++ que uma falha de descodificação pode apontar para dentro do ficheiro-fonte. Essa é a diferença entre
+
+@ 0 3 0 1d383c78f95bd8b417af9582c544ca1b
++ Sob uma estratégia que [acumula falhas](errors.md#accumulating-failures), a descodificação recolhe
++ todas as falhas de um documento, em vez de parar na primeira. Cada uma é marcada com o seu caminho,
++ como `#/age` ou `#/email`, de modo que os problemas de um ficheiro de configuração inteiro são
+
+@ 0 1 0 080fa6a4e2839d63090256239a8f3ba6
++ identificador longo ou um decimal preciso lido de um ficheiro de configuração nunca é, portanto,
+
+@ 0 1 0 0adddee84560ecbc10eebf3742572da4
++ ### Saltar a árvore
+
+@ 0 4 0 1a78fccf4d59cb350732cdcabeef5f20
++ Todas as conversões acima passam pela árvore. O texto é analisado num `Yaml` e descodificado, ou
++ um valor é codificado num `Yaml` e escrito. Um registo pode, em vez disso, ter um parser e um
++ printer *diretos*, derivados uma vez no seu objeto companheiro com `derives Yaml.Direct`. Um único
++ import seleciona então o caminho para cada registo no âmbito, como faz para
+
+@ 0 1 0 16b88b04f37f2f41124d4d5814a64c88
++ column  Para um registo
+
+@ 0 1 0 1da1ca56792125ad053a61a5f631e1f3
++ row  `codecs.derived`  os codecs de árvore, mesmo onde há uma instância direta no âmbito  os codecs de árvore
+
+@ 0 1 0 15bbb399b64b88f41d105a05cb3dba76
++ Um tipo que não é um registo é uma enumeração ou uma hierarquia selada. Os modos são
+
+@ 0 1 0 0c9ac8dfb25f233004c4f332eb4dd130
++ Um printer direto escreve o texto de um registo diretamente a partir dos seus campos, sem
+
+@ 0 2 0 069df1a003ce5e731295fd0bdce9e0d1
++ ainda é analisado inteiro primeiro, porém. Âncoras e aliases significam que um nó pode referir-se
++ de volta a qualquer nó anterior, então um registo não pode ser lido antes que o documento
+
+@ 0 2 0 1116f12bf36bfb27130e5e34f7c1ea36
++ a coleção partilhada de casos da comunidade, incluindo os projetados para quebrar parsers. Os
++ casos fora do subconjunto suportado são registados como lacunas conhecidas, e não saltados em
+
+@ 0 1 0 1f601ced98b692ed1358db9ce00bcbc3
++ Um valor `Yaml` é um corpo de pedido ou de resposta, com o tipo de média `application/yaml`,
+
+@ 0 1 0 0cf53d0f705b9d801f13d9d15ea0a97b
++ - [Anotações](annotations.md), [CBOR](cbor.md), [CSV](csv.md), [XML](xml.md), [endereços de rede](network-addresses.md) e [OpenAPI](openapi.md) partilham os codecs de YAML e levam os seus documentos.

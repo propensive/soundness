@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 0d2eeab78f155b1102389799c87c611a
++ scopes. The type parameter is capitalised here for a reason. In a `summonFrom` pattern, a
+
+@ 0 1 0 0300fb2b8a48a78b06a74eb04d606b5d
++ [JSON](json.md) and [catalogues](catalogs.md) do.
+
+@ 0 1 0 162485ff53414b5b1fe4511e2af34611
++ - [Catalogues](catalogs.md) and [optics](optics.md) describe `Specific` and the field paths it is

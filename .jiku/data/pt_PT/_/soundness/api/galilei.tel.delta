@@ -1,0 +1,1257 @@
+jiku 2 language
+
+@ 0 1 0 076846ffcc60d0a41d748ea062dc302b
++ info   ficheiros, diretórios e links em disco, manipulados por meio de caminhos tipados com políticas explícitas
+
+@ 0 1 0 1a9a97f8e4a7269f08032860a93965e6
++     _Galilei_ é o sistema de ficheiros: um `Path on Linux`, `Path on MacOs`, `Path on Windows` ou
+
+@ 0 6 0 17605c40c00c55bb196240e8126f9ffa
++     plataforma do galilei) ganha cada operação que toca o disco — ler e gravar, abrir para um
++     âmbito, criar, listar, copiar, mover, vincular, eliminar, calcular checksums —, e cada
++     operação diz no seu tipo o que pode lançar e qual política consulta. Os casos delicados
++     (sobrescrever ou recusar? descer recursivamente num diretório ou recusar? seguir um link
++     simbólico ou não?) nunca são predefinições: são valores contextuais do pacote `filesystemOptions`,
++     importados pelo nome, e uma operação cuja política está a faltar não compila.
+
+@ 0 6 0 1d84f0527d8a05f703bba3b462b99bca
++     `Posix`, os seus refinamentos `Linux` e `MacOs`, `Windows`, e `Local`, que é aquela que a máquina
++     em execução usar (a sua instância de `Filesystem` lê o separador do `System` no âmbito). O
++     objeto companheiro de cada plataforma contém as suas `Rules` de nomeação (o que um segmento pode
++     ser), a sua instância de `Filesystem` (nome, separador, `.` e `..`) e o par
++     `Radical`/`Eradicable` que lê a sua raiz — `%` para POSIX, um `Drive` para Windows — a partir de
++     texto e de volta. Um caminho é vinculado a uma plataforma com `on[Linux]`, descodificado de
+
+@ 0 1 0 1368b95a7d579cff1e469ea96734de34
++     estão reunidas num único `FilesystemBackend on <platform>`, escolhido importando pelo nome
+
+@ 0 1 0 1736522e2e3b197409a5640090d87c36
++     **Erros.** Cada operação em disco lança `Io.Error`, que nomeia o caminho, a
+
+@ 0 2 0 1ed75ac3352a0c291b8d94d4ca4273e3
++     `Unsupported`, …), de modo que uma falha é casada pelo que correu mal, e não pela classe da
++     exceção. Descodificar texto num caminho lança o `Path.Error` do serpentine (uma raiz má,
+
+@ 0 1 0 071409b18404c16d0650ac3b19158515
++     qualquer disco seja tocado. É preciso uma `Tactic[Io.Error]` no âmbito —
+
+@ 0 2 0 08071ff424a136ad11a9cdfeaf00a604
++     **Âmbitos.** `path.open[File](Read & Write)` executa um bloco com um `Handle` que existe só
++     para o bloco, e `path.open[Directory](…)`, um `Directory.Handle` cujos caminhos vivem num
+
+@ 0 2 0 042fcf1dd70ec36a186b8be1cc69ad81
++     entrada é criada do zero e removida quando o âmbito termina, de qualquer maneira que
++     termine. `Ram` (JVM) mapeia um ficheiro em memória, e `Slice` expõe uma faixa de bytes dele.
+
+@ 0 1 0 01d01bcafb652b6e0e3d7ab1f3bfdcf1
++     `descendants`, a sua subárvore inteira na `TraversalOrder` escolhida de
+
+@ 0 3 0 1cbb4473173a3e0a151165fff55fdd6c
++     `hardLinks()` leem os seus metadados. `canonical()` é o caminho como o próprio sistema de
++     ficheiros o conhece, com cada link simbólico resolvido. `checksum[Sha2[256]]` calcula o digest
++     dos bytes de um ficheiro, ou dos ficheiros de um diretório com os seus nomes relativos.
+
+@ 0 1 0 17d4c067507adbeb1c91f257673482ba
++     **Eixo do sistema de ficheiros de armazenamento.** Em qual sistema de ficheiros uma entrada
+
+@ 0 1 0 1c4a227af2f6ff371c59d12184162bd3
++     (`case Apfs(path) => …`) e registado no tipo do caminho como `Path on Linux over Apfs`, o
+
+@ 0 1 0 198c601dd0ac75fc0da953cf46e0582c
++     máscara que as suas criações respeitam, e a tabela de descritores pela qual os seus caminhos
+
+@ 0 1 0 06ee9ffdc5121a7319e38cce712a9f65
++     - `galilei.core` — as plataformas, `FilesystemBackend`, cada operação de caminho, `Io`, as
+
+@ 0 1 0 1a7451f862b150a7179b14908fadfbe2
++     - `galilei.jvm` — `filesystemBackends.javaBaseFilesystem`, ficheiros `Ram` mapeados em
+
+@ 0 2 0 0836491cde2e086519a46c675ac60bed
++       `wasi:filesystem`, e `wasiApis.wasiFilesystemApi`, a sua definição WIT. O WASI não tem lock
++       de ficheiros, nem `realpath`, nem atributos estendidos, nem volumes, nem FIFOs, então essas
+
+@ 0 2 0 0baf24065df3fa2609a8ca302c57e953
++     `filesystemOptions`, `filesystemTraversal`, `filesystemBackends` e `wasiApis` fundem-se com
++     os do próprio guarda-chuva, de modo que o utilizador escreve `import soundness.*` e depois
+
+@ 0 1 0 0546353f47d70b6100dc17eb94291a8b
++ entry .Platform   a base comum dos tipos de plataforma do SO, e a casa dos givens de disco de cada caminho
+
+@ 0 1 0 0a13a75ac9b6752704d346792cd9fbe8
++       `Platform` é o tipo fantasma que cada plano de sistema operativo estende: `Posix` (e os seus
+
+@ 0 1 0 1f90668f46e2446b11bc5e2ce2ad31fb
++       estejam no âmbito implícito de todo `Path on <platform>` sem import: `.pathReadable`
+
+@ 0 7 0 13a1858dcefeed0716a57d521b10b49c
++       regras de nenhuma plataforma. `.uuidNavigable` renderiza-o.
++   entry .uuidNavigable   renderiza um segmento `Uuid` como o seu texto
++   entry .pathChecksummable   `path.checksum[Algorithm]`: os bytes de um ficheiro, ou os ficheiros de um diretório com os seus nomes
++       O given `Checksummable` para qualquer `Path on <platform>`. Um ficheiro contribui com os seus
++       bytes, de modo que o seu checksum é o digest do seu conteúdo. Um diretório contribui com os seus
++       ficheiros comuns na ordem dos seus caminhos relativos a ele, cada um como o seu caminho
++       relativo e o seu conteúdo, sendo cada parte precedida pelo seu comprimento — de modo que uma
+
+@ 0 1 0 1167048388224bfd0b76b6c4da3102d7
++       contêm os mesmos ficheiros têm o mesmo digest onde quer que estejam, e um diretório vazio tem
+
+@ 0 1 0 09b5301c9b3149f30cf4a4b6f709fdb2
++       `DereferenceSymlinks` no âmbito. Precisa de um `FilesystemBackend`, um
+
+@ 0 1 0 0f88d20b3c324b280304a4413f601a92
++       predefinido), e do `Hash` usual do gastronomy para o algoritmo.
+
+@ 0 1 0 070ed7800a05976f0a686d8c61d647d9
++   entry .pathReadable   `path.read[Text]`, `path.read[Data]`: o ficheiro inteiro, numa única leitura
+
+@ 0 7 0 00edffb249d9bba60542141bdff9f760
++       `Path on <platform>` sem import. O ficheiro inteiro é lido para a memória de uma vez, sem
++       manter handle nem precisar de âmbito — ao contrário de abrir o caminho, que faz streaming
++       dentro de um âmbito — e entregue a um `Data is Readable to result` (`Text`, `Data` ou
++       qualquer coisa descodificável a partir de bytes). Lança `Io.Error` (`Nonexistent`,
++       `PermissionDenied`, `IsDirectory`, …), e uma leitura que o ficheiro interrompe é reportada
++       como `Reason.Physical`. Um caminho que o `Fdtable` no âmbito governa é lido pelo seu
++       descritor, e não a partir do sistema de ficheiros deste processo. O sujeito é limitado como
+
+@ 0 1 0 07b0727c34e038811be5e809107ab0b1
++   entry .pathWritable   a forma `Writable` de `path.write`: substitui todo o conteúdo do ficheiro a partir de um stream
+
+@ 0 1 0 19d51260bd7a292b1ca7dc5c7b1d783d
++       `Path on <platform>` sem import. Agrega o stream e grava-o inteiro; um caminho `Fdtable`
+
+@ 0 1 0 1cd578f75b2193a400a37f3dab2b45e2
++   entry .openable   `path.open[File](mode, flags*)`: a instância de `FileOpenable` para cada caminho de plataforma
+
+@ 0 1 0 0153b5d4f3771c7d0811efcc3b4cd46c
++       `Tactic[Io.Error]`, um `Umask` (o predefinido é o do próprio processo) e um `Every[Fdtable]`.
+
+@ 0 2 0 0e8d009736b6e6ab143646ad36dc5887
++   entry .directoryOpenable   `path.open[Directory](mode)`: a instância de `Directory.Openable` para cada caminho de plataforma
++       Com esta e `.openable` no âmbito, um `path.open(…)` simples é ambíguo, então a forma é
+
+@ 0 1 0 05d0f530f7b0dcba11ed1af746cfd620
++   entry .directoryCreatable   `path.create[Directory](flags*)`: cria um diretório, ou compõe-o dentro de um âmbito
+
+@ 0 2 0 0554fcf10da999360e0679f25fb940fa
++   entry .fileCreatable   `path.create[File](flags*)`: cria um ficheiro vazio, ou compõe-o dentro de um âmbito
++       Veja `Creation.FileCreatable`: a forma com âmbito grava num irmão temporário e move-o
+
+@ 0 2 0 1faadcfb0333a24b0b782f48155ee61b
++       de um âmbito bloquearia até que um par abrisse a outra ponta.
++   entry .eof   `Eof(path).open(Write)`: abre um ficheiro para acrescentar ao fim
+
+@ 0 3 0 06ca7a4ec45411ec0b7de5036d30b563
++       O plano de um caminho em qualquer sistema POSIX, e o supertipo de `Linux` e `MacOs`. A sua
++       raiz é `%`, codificada como `/`; as suas `.Rules` proíbem `/` e `:` num nome, e os nomes
++       `.`, `..`, o nome vazio e `Icon\r` (o ficheiro de ícone de pasta do macOS), de modo que um
+
+@ 0 3 0 1ea31b1024e78efd1021597191b85d71
++   entry .eradicable   descodifica uma raiz a partir de texto que começa com `/`, ou lança `Path.Error(InvalidRoot)`
++       Precisa de uma `Tactic[Path.Error]`, que ela retém, de modo que descodificar texto num
++       `Path on Posix` só pode falhar na raiz ou num nome que viole as `.Rules`.
+
+@ 0 1 0 0a08b08e787936f01a4fa3cfd1a0dbb4
++   entry #UniqueRoot   `true`: cada caminho POSIX tem a única raiz `%`
+
+@ 0 1 0 1156a2ca8450e001145c8f02ad4432e9
++       pode ser reinterpretado num plano de searchpath, por meio de `searchpathCompliant`.
+
+@ 2 1 0 141055cfeaabdaa20b706ed1f81074d3
++   entry .eradicable   descodifica uma raiz a partir de texto que começa com `/`, ou lança `Path.Error(InvalidRoot)`
+
+@ 0 1 0 12d62a272992b52c09284bc6b9705598
++       ser `Icon\r`, o ficheiro oculto que carrega o ícone personalizado de uma pasta. Um caminho
+
+@ 2 1 0 00f14fe5ed4e913103af77a32d76def4
++   entry .eradicable   descodifica uma raiz a partir de texto que começa com `/`, ou lança `Path.Error(InvalidRoot)`
+
+@ 0 1 0 1a6f0f8cdd17c53c09dd3d7c261dc277
++ entry .Windows   a plataforma Windows: caminhos com raiz numa unidade, separados por `\`, com as regras de nomeação do Windows
+
+@ 0 2 0 023bc34d02d1d22915999f6f7607583c
++       O plano de um caminho Windows. A sua raiz é um `Drive`, codificado como `C:\`; as suas `.Rules`
++       são as do Windows: sem `\`, `/`, `:`, `*`, `?`, `"`, `<`, `>` ou `|` num nome, sem `.`
+
+@ 0 1 0 1e1a7a8e9c298c4309b4735e889bc08d
++       `Path on Windows` tem uma operação própria, `created()`, já que o NTFS regista os tempos de
+
+@ 0 1 0 0a98162552014e0e1177588e3e237601
++   entry .eradicable   descodifica um `Drive` a partir de texto da forma `C:\…`, ou lança `Path.Error(InvalidRoot)`
+
+@ 0 1 0 0d0726a38c2dacc80b61bdf35419711e
++       `Path.Error(InvalidRoot)` pela `Tactic[Path.Error]` no âmbito.
+
+@ 0 1 0 051b7917bebdf63811dabeab8e05c720
++       `Local` é para código que deve executar em qualquer sistema operativo sem nomeá-lo: a sua
+
+@ 0 3 0 182437740bd574ba0af57c5db26bc92a
++       forma Windows, e as suas `.Rules` são a interseção de `Windows.Rules` e `MacOs.Rules`, de modo
++       que um nome válido em `Local` é válido em toda a parte. A instância `.filesystem` precisa de
++       um `System` no âmbito (`systems.javaBaseSystem`), do qual lê as propriedades `os.name` e
+
+@ 0 1 0 136219f1f8ea654f10aca348684507e4
++   entry .Rules   `Windows.Rules & MacOs.Rules`: um nome válido em qualquer plataforma
+
+@ 0 1 0 0e4195ab3e23e7b609cb120fb6998eaf
++   entry .filesystem   a instância de `Filesystem`, lida do `System` no âmbito
+
+@ 0 1 0 1311d2972a9852dc1ec32d7259d72166
++   entry .eradicable   descodifica uma raiz como `%` a partir de um `/` inicial, ou um `Drive` a partir de `C:\`
+
+@ 0 2 0 1e8ed261f5cc3bb60c5c656d8959237c
++       forma 8.3 (para um volume FAT, um suporte de boot ou um arquivo ZIP que deve continuar
++       legível no DOS), e não para que se opere sobre ficheiros por meio dele.
+
+@ 0 2 0 167282f6523f30ce16e52366a1a1b407
++       `Drive('C') / "Windows"` é um caminho Windows, e é o que `Windows.eradicable` descodifica do
++       início de `C:\…`. Duas unidades são iguais quando as suas letras são. O pacote define `C` e
+
+@ 0 1 0 09c257441cbaccf213dc808e834ddeda
++   entry .unapply   casa uma unidade, extraindo a sua letra
+
+@ 0 1 0 1de30108a22b342b1e329b57ac7ad23f
++     `p"/home/user/data.csv"` descodifica o seu literal como caminho POSIX e, se isso falhar, como
+
+@ 0 1 0 0122908e79128d851efaa0bc98fd6829
++       casa ao lado dos tipos de plataforma de cujos givens `Radical` ela precisa no momento da
+
+@ 0 1 0 1514f1a3ddb934ac101fceb481040fcb
++   entry .path   descodifica o literal do interpolador como caminho POSIX, depois Windows, e insere-o
+
+@ 0 1 0 0fe1b3275734bd440dbc69f8c3fad0cb
++ entry .FilesystemBackend   as operações primitivas de sistema de ficheiros para um plano, sobre as quais todo o resto é construído
+
+@ 0 2 0 0a2209c06e89793316dcd693027a9d1f
++       abrir, listar, criar, vincular, copiar, mover, eliminar, atributos, acesso posicional —
++       expressas sem referência a nenhuma API de plataforma, e cada operação voltada ao utilizador
+
+@ 0 2 0 01fb16d12b36bbec17804c636b20d234
++       `scalaNativeFilesystem` em Scala Native, `wasiFilesystem` num componente Wasm. As
++       operações que compõem várias primitivas (eliminação recursiva, cópia para dentro de um
+
+@ 0 1 0 04c9bf7cc55c8ec71807903c6ba41b24
++       Cada backend mapeia as suas falhas nativas (exceções, códigos de erro do WASI) para o
+
+@ 0 2 0 0a51ced2345eeb8e0005b9eb0f0e202d
++       no componente final é seguido. Um programa que implementa o seu próprio backend — sobre um
++       sistema de ficheiros remoto, um arquivo ZIP ou tar, um duplo de teste — implementa este
+
+@ 0 1 0 195550ccdf139b421aebd7e9f1b54980
++       Do ponto de vista do utilizador atual, como `Files.isReadable` e `File#setReadable` as veem.
+
+@ 0 2 0 1cb59a00630ea86e19ce2ef874bbe514
++   entry #stat   o tipo, o tamanho, os timestamps e os campos de inode da entrada, numa única leitura
++       Devolve um `Stat`. `created` é `Unset` em sistemas de ficheiros que não registam tempos de
+
+@ 0 2 0 016a06c12183232c1bf04d7a4f9720e5
++   entry #realPath   o caminho como o sistema de ficheiros o conhece: absoluto, normalizado, com cada link simbólico resolvido
++       `realpath(3)`. A entrada precisa de existir (`Nonexistent`, caso contrário).
+
+@ 0 1 0 07b30dc6193fe18a0610ab9a98d10148
++       permissão define-os na criação; `Unset` deixa que se aplique a máscara do próprio
+
+@ 0 1 0 03234e9510ec3f061eec787c09569bb3
++   entry #createFile   cria um ficheiro vazio, com os bits de permissão dados, se houver
+
+@ 0 2 0 1060d83f52b5af5a13a85bba079c1859
++   entry #delete   elimina uma entrada, lançando `Nonexistent` se ausente ou `DirectoryNotEmpty` se for um diretório não vazio
++   entry #deleteIfExists   elimina uma entrada se ela existir, e não faz nada caso contrário
+
+@ 0 1 0 07e673441a9c50c31c26f567f0e84086
++       caminhos remove-o antes, quando assim pedido.
+
+@ 0 1 0 081a3ca0eac7e34818b571d1d3f75917
++       Uma movimentação atómica que a plataforma não pode fazer (entre volumes, por exemplo) é
+
+@ 0 1 0 075430f08de857760c11dca7755cc3ad
++   entry #volume   o `Volume` em que a entrada está armazenada: o seu nome e tipo de sistema de ficheiros
+
+@ 0 1 0 1063033c2550c1c80efaa7c121df5c7d
++       Três sobrecargas. `attribute(path, Attribute.Readable)` é a permissão do utilizador atual,
+
+@ 0 3 0 070cb804099c8a1212dac321ff99de7a
++       `Unset`; `attribute(path, name, value)` define-o. Os atributos estendidos dependem do
++       sistema de ficheiros de armazenamento, então os acessores tipados de caminho são
++       condicionados ao eixo `Attributed`; nesta costura, um sistema de ficheiros sem eles lança
+
+@ 0 1 0 02d03b1869a6058e198bae78f5850a53
++       a JVM fora do POSIX) são justamente aquelas em que qualquer outro campo de `Stat` é barato.
+
+@ 0 1 0 09cd1d4481162a8e1e1dfad97d95a2e6
++   entry #expanse   abre a entrada para leitura posicional com âmbito e aplica uma lambda à visão
+
+@ 0 2 0 1533085de78e7216001dfcf2c3e56dae
++       leitura independente de qualquer posição sequencial — válido pelo âmbito da chamada e
++       fechado depois. Nenhum mapeamento do ficheiro inteiro é feito, de modo que ficheiros acima de
+
+@ 0 1 0 194f8fa8bc1f938c0e887222519e4607
++       leitura que ultrapassa o fim do ficheiro devolve os bytes que existem.
+
+@ 0 2 0 1629d6a190b1398b01e7ae017c3df2c1
++       extent)`: o seu `size` é o da janela, as leituras são relativas ao início da janela e
++       limitadas a ela, e as gravações armazenam o quanto couber e devolvem a contagem.
+
+@ 0 1 0 0ca31b4c5402cb7f1f863e4fa88c75bc
++       essa faixa, pelo âmbito; uma gravação só tem sentido com `OpenFlag.Write`. O WASI serve a
+
+@ 0 1 0 1d4f23e6df96f83017f7aac573ab79d4
++   entry #open   abre o conteúdo da entrada para streaming, aplica uma lambda ao `Handle` e fecha-o
+
+@ 0 1 0 17c00f58c97334951d8eaf1fab3546f6
++       os bits de permissão para um ficheiro que a abertura cria (`Create` ou `Exclusive`), como em
+
+@ 0 1 0 145909d887f67e9100c9dd4de21d48fb
++       obter um lock exclusivo, então um partilhado é obtido no seu lugar (a exclusividade
+
+@ 0 1 0 030c6161cd46ebfd109caf741249a341
++ entry .filesystemBackends   os backends de sistema de ficheiros, cada um um given a importar pelo nome
+
+@ 0 2 0 009a5f09f7de46ea00e9bb0ed932e0a1
++       Cada operação sobre um `Path on <platform>` precisa de um `FilesystemBackend on <platform>`
++       no âmbito, e a escolha deliberadamente nunca é implícita: `import soundness.*` não traz
+
+@ 0 1 0 1762bf1f1dbdc3671ca609af759d54d3
++       entrada nunca existe com mais permissões do que o pedido; num sistema de ficheiros sem a
+
+@ 0 2 0 072842a2d4b6d32210fd1d8e2a8f0d03
++       Um given `inline` sobre a interface de sistema de ficheiros do WASI preview 2: as `call`s
++       que ele faz expandem-se no local que o convoca, de modo que os imports do componente só se
+
+@ 0 1 0 12b05a166e5ee57610c9fc0a78863174
++       de estar visível ali. Os sistemas de ficheiros WASI são baseados em capabilities: o host
+
+@ 0 1 0 103625c0617279c0195170d18c281153
++       operação resolve o seu caminho contra o diretório pré-aberto com o prefixo correspondente
+
+@ 0 1 0 11b64f7db29c4e121ba1f6a5f62a4be7
++       possa consultá-la no local de expansão a jusante. Em `galilei.wasi`; o pacote funde-se com
+
+@ 0 1 0 0583f802c59fe8f50dfef83abfd3bafa
++ entry .WasiFilesystemApi   o tipo da interface WIT de sistema de ficheiros do WASI: `Interface in Wit at "/galilei/filesystem.wit"`
+
+@ 0 1 0 01822075915fc8f91192c6ad44d68940
++     nesse caminho de recurso; `wasiApis.wasiFilesystemApi` é o seu único valor. Em `galilei.wasi`.
+
+@ 0 1 0 14a93ee6f06e21e90866d24abbd172fe
++ entry .Io   o vocabulário de E/S do galilei: o `Io.Error` que cada operação em disco lança, e os `Io.Event`s que ela regista no log
+
+@ 0 4 0 11375dcbef327c1e041d2e051880ea82
++       `Io` agrupa duas coisas. `Io.Error` é o único tipo de erro do sistema de ficheiros: ele nomeia
++       o caminho, a `Operation` que estava a ser tentada e o `Reason` pelo qual falhou, de modo que
++       um programa casa pelo que correu mal. `Io.Event` é o que as operações de mutação registam
++       no log — criações, eliminações, movimentações, cópias, links e touches —, cada um com a tag
+
+@ 0 1 0 15b0917dd7f7743d17953507a842443f
++       `safely` transforma qualquer `Io.Error` em `Unset`; `capture` guarda o erro para que o seu
+
+@ 0 1 0 081989051a0e3979124f0040492d1611
++   entry .Error   lançado quando uma operação de sistema de ficheiros falha: em qual caminho, qual operação e por quê
+
+@ 0 1 0 1e52efb2034a593614af8708589d95e8
++         does not exist_. Os seus motivos são a tabela errno do POSIX com nomes legíveis
+
+@ 0 3 0 1c33923ec6cbceb5020f0f0b556df13d
++         falhas que um sistema de ficheiros pode reportar são nomeadas uma única vez e cada backend
++         mapeia-se para elas. O construtor `Io.Error(path, operation, reason)` precisa que o plano
++         do caminho tenha um `Filesystem` (para renderizá-lo) e de um `Diagnostics` no âmbito.
+
+@ 0 1 0 1248dbb0209ac00a19a7c854c4366bdd
++         Tanto `Operation` quanto `Reason` são `Communicable`, por meio de givens anónimos, de modo
+
+@ 0 1 0 0a751492df4302a6107e66052b51a0e6
++     entry .Operation   o que estava a ser tentado: `Read`, `Write`, `Create`, `Copy`, `Move`, `Delete`, `Metadata`, `Open` ou `Access`
+
+@ 0 1 0 024c0433518b7b0308ed5a57cadb0808
++         `PermissionDenied` (o utilizador não tinha permissões suficientes), `Nonexistent` (a entrada
+
+@ 0 1 0 0588aad8ef05d1161a7bce883036e9be
++         pelo sistema de ficheiros ou pelo backend), `Cycle` (um laço de links simbólicos), `Busy`
+
+@ 0 1 0 1663f3cc3e58ee4e101a6a5fb8d0d236
++         ou gravação que o ficheiro interrompeu).
+
+@ 0 1 0 07a1b372a512de9509f1b211149b327e
++   entry .Event   o que as operações de mutação de caminhos registam no log
+
+@ 0 2 0 199e2f20049ad6ca0b5e3a562e0ce3b8
++         `hardLinkTo` e `symlinkTo` registam no nível `info`; `touch`, no nível `fine`. Cada uma
++         dessas operações recebe um `Io.Event is Loggable` no âmbito.
+
+@ 0 2 0 1fe10d01a8e793520224e43d4b468acc
++     entry .Delete   uma entrada foi eliminada: _deleted `path`_
++       entry #path   o caminho eliminado, como texto
+
+@ 0 2 0 0b159d5ca09b2e360b1ac076ec64ac7c
++       Mover um ficheiro para um caminho onde algo já existe ou destrói essa coisa, ou se recusa
++       a fazê-lo; eliminar um diretório ou o esvazia, ou se recusa; copiar um link simbólico ou o
+
+@ 0 2 0 0f31945c18fe6d040641a40a7d073297
++       `CopyAttributes` —, e a operação que precisa de respondê-la recebe a política como parâmetro
++       contextual. Chamar `moveTo` sem `overwritePreexisting` nem `failOnPreexisting` no âmbito é
+
+@ 0 1 0 0d34198112158c00091e0b5d4c2ec7d8
++       givens), para um ficheiro inteiro ou restritas a um bloco.
+
+@ 0 1 0 000477a1127851340b9567800bc1d8d9
++       O mesmo ficheiro, gravado, lido, movido e eliminado, à medida que os imports se acumulam:
+
+@ 0 1 0 0a95a71b357c49ae0d5fcbb9f5026b78
++       `DeleteRecursively` no âmbito, já que substituir um diretório significa esvaziá-lo.
+
+@ 0 2 0 0258fc3bd91333c619e314dc45b2fb8e
++   entry .moveAtomically   `moveTo` deve ser atómico, e é `Unsupported` onde não puder ser
++       O `MoveAtomically` que pede ao backend uma renomeação atómica (`ATOMIC_MOVE` na JVM). Um
+
+@ 0 3 0 188a0789490a6cf5171f6461968a28e7
++       pode ser atómica, lança `Io.Error` com `Unsupported`, em vez de recorrer a uma cópia.
++   entry .moveNonAtomically   `moveTo` pode ser uma cópia seguida de uma eliminação
++       O `MoveAtomically` que permite uma movimentação não atómica, de modo que uma movimentação
+
+@ 0 2 0 188eb468e6398c4e094a759786dd3405
++       O `CopyAttributes` estrito; veja `.copyAttributes` para a sua situação atual.
++   entry .deleteRecursively   `delete` e `wipe` sobre um diretório primeiro eliminam tudo o que está abaixo dele
+
+@ 0 1 0 1ad8f83daa3640981b485bd00c037f63
++       backend. Ele elimina os filhos em profundidade antes da operação que protege, de modo que
+
+@ 0 1 0 0fc03a8c649a9ba1005aacc925adc84b
++       programa que nunca deve remover mais de uma entrada de cada vez importa este.
+
+@ 0 1 0 04c0189b8a2950dd15319a43fd128024
++       `DeleteRecursively on <plane>` no âmbito (para esvaziar um diretório a ser substituído).
+
+@ 0 1 0 11200deb70b56c491b883edf3614acc2
++       `symlinkInto` usam-no implicitamente, já que o seu diretório de destino é nomeado.
+
+@ 0 1 0 076dbe8d4b78f4f51fe53503521fcba1
++       Um valor contextual com um único facto, `#dereference`, que as operações que leem ou
+
+@ 0 1 0 12f46f5360d813cc08c31a143b0172da
++       links e `filesystemOptions.preserveSymlinks` mantém-nos. É um `Findable`, não uma função,
+
+@ 0 1 0 0e984e3fcd6de563180d5b9e81b45d53
++ entry .MoveAtomically   a política que diz se `moveTo` precisa de ser uma única renomeação atómica
+
+@ 0 1 0 17cd0c78ab86fac601bab03ce6e78f7f
++       volumes); `filesystemOptions.moveNonAtomically` permite copiar e eliminar. Exigido por
+
+@ 0 1 0 067403d148564c7513781bc29b9d96a3
++   entry #atomic   `true` para exigir uma movimentação atómica
+
+@ 0 1 0 11d002c4eaf63fff0df5c2e2c464437b
++       `filesystemOptions.copyAttributes` e `filesystemOptions.discardAttributes` são as suas duas
+
+@ 0 1 0 17df83beff2b30541d851bd8c0398c61
++ entry .DeleteRecursively   a política para eliminar um diretório que tem filhos: esvaziá-lo antes, ou recusar
+
+@ 0 1 0 057cde17e1c3e75f199638b728111394
++       eliminação: `filesystemOptions.deleteRecursively` elimina antes todos os descendentes;
+
+@ 0 1 0 1f5d22a1bf74a27002636fa829546bbe
++   entry #conditionally   executa uma eliminação de `path`, depois de esvaziá-lo ou de recusar, sob uma `Tactic[Io.Error]`
+
+@ 0 3 0 01637a0881c673bf121999c103a2fa9e
++       que colidiria. `filesystemOptions.overwritePreexisting` elimina a entrada existente
++       (recursivamente, pela `DeleteRecursively` no âmbito) antes da operação;
++       `filesystemOptions.failOnPreexisting` executa-a sem alteração e deixa o backend lançar
+
+@ 0 1 0 0a289c0dff475ac6086011a538f61414
++ entry .CreateNonexistentParents   a política para um destino cujo pai está a faltar: criá-lo, ou falhar
+
+@ 0 1 0 0080eb37352d34801447218a954a53e7
++   entry #apply   executa uma operação em `path`, criando ou não antes os seus ancestrais que faltam
+
+@ 0 2 0 1f80cf48ddc4d1e11fbccc0b6182ef19
++       `descendants` produz toda a subárvore de um diretório, e a `TraversalOrder` no âmbito diz
++       se cada diretório vem antes ou depois do que ele contém. Nenhuma das duas é predefinida: um
+
+@ 0 2 0 14902809d15b88a80675d1481c09bb4f
++       antes do seu conteúdo, como exige imprimir ou copiar uma árvore; a pós-ordem põe-no
++       depois, como exige eliminá-la ou somar os seus tamanhos. A mesma árvore, percorrida das duas
+
+@ 0 1 0 19fb066b011a0ed916ab48ec92147505
++   entry .preOrderTraversal   `TraversalOrder.PreOrder`: um diretório, depois os seus descendentes
+
+@ 0 1 0 1c48d449899b083409bb333044abad69
++ entry .TraversalOrder   se `descendants` produz um diretório antes ou depois do seu conteúdo
+
+@ 0 2 0 082179b8ceb4554b05bae544110f44db
++       `PreOrder` põe cada diretório antes dos seus descendentes, a ordem para copiar ou imprimir
++       uma árvore; `PostOrder` põe-no depois, a ordem para eliminar uma, em que um diretório só
+
+@ 0 1 0 00208a37045516670030e773a2cb99f8
++       A ausência de flags significa rigor: criar uma entrada cujo pai está a faltar lança
+
+@ 0 2 0 1d3bdae81d8fb81517541135aba1f4bb
++       que quem chama diga o contrário no local da chamada. `Parents` cria cada diretório
++       ancestral que falta (sob a `Umask` no âmbito); `Replace` elimina antes uma entrada
+
+@ 0 1 0 1120cfc2c8baeba313143b0a1c2c232f
++       `plane is Explorable` diz que um `Path on plane` pode ser listado. Cada plano com um
+
+@ 0 1 0 0525575ee85752f809937f6f63cd7313
++       um utilizador implementa: ela limita `children`, `descendants`, `glob`, `filesize()` e a
+
+@ 0 1 0 045c50078a64d8410aeedc8deb09bcd6
++       No âmbito implícito: só precisa do backend.
+
+@ 0 1 0 00286a89395d7c8e12813937d766e8cc
++       âmbito governa existe no que diz respeito a este processo, sem que o sistema de ficheiros
+
+@ 0 1 0 1e0a2bd78092430f1f3a16fd800e3c7b
++ entry .descendants   `path.descendants`: todas as entradas abaixo de um diretório, na `TraversalOrder` no âmbito
+
+@ 0 2 0 19e0d5414f8464c41fda71efc821dda8
++     `preOrderTraversal` cada diretório precede o seu conteúdo, com `postOrderTraversal` ele o
++     segue. Com `preserveSymlinks`, não se desce num diretório vinculado.
+
+@ 0 1 0 1f24ab5598c8f4e312063a54f6c9688e
++ entry .write   `path.write(content)`: substitui todo o conteúdo do ficheiro, numa única operação direta
+
+@ 0 2 0 17d36f985c830f7c1adde971e07e4870
++     exigir âmbito; um ficheiro que existe é substituído e um que não existe é criado, mas um pai
++     que falta lança `Io.Error` com `Nonexistent`. Um caminho que o `Fdtable` no âmbito governa
+
+@ 0 1 0 1863b09bb4cafb54078e37fb97776926
++ entry .expanse   `path.expanse(lambda)`: leituras posicionais de um ficheiro dentro de um âmbito, sem mapeá-lo
+
+@ 0 1 0 05a2013e764fbddb1b15afa59473c62b
++     pelo âmbito da chamada, depois do qual o ficheiro é fechado. Cada backend implementa-o, de
+
+@ 0 2 0 0684ed176244952202e8551b828136db
++     mapeamento do ficheiro inteiro, e ficheiros além de 2 GiB são endereçáveis. Uma leitura que
++     ultrapassa o fim do ficheiro devolve os bytes que existem.
+
+@ 0 1 0 054af5663885e5ff1657c3ea75b12278
++ entry .filesize   `path.filesize()`: o tamanho de um ficheiro, ou de tudo o que está abaixo de um diretório, em `Bytes`
+
+@ 0 1 0 0aed936b0c46d814158ccff75aac3254
++     plano e um backend, e que lança `Io.Error`. O tamanho de um ficheiro é o seu próprio; o de
+
+@ 0 1 0 085c612c8bc4209d1898766097af2113
++ entry .delete   `path.delete()`: elimina uma entrada, descendo recursivamente num diretório conforme a política `DeleteRecursively` permite
+
+@ 0 1 0 1cf704aa3eccdac30627fe186c14756b
++     `DirectoryNotEmpty`. Regista `Io.Event.Delete` no log e devolve o caminho.
+
+@ 0 1 0 0b22202e9e8a6d0e0103ca0b2e9f86cd
++ entry .wipe   `path.wipe()`: elimina uma entrada se ela existir, descendo recursivamente conforme a política `DeleteRecursively` permite
+
+@ 0 1 0 00b60ad5418e32df10a2420d199a5947
++ entry .volume   `path.volume()`: o volume de armazenamento em que a entrada está, por nome e tipo de sistema de ficheiros
+
+@ 0 3 0 155e7dbdda70c4b30d69fff03a433200
++     `Stat.Identity` nomeia um ficheiro de forma única no seu dispositivo: dois caminhos com
++     identidades iguais são hard links para um mesmo ficheiro. Total — `Unset`, em vez de lançar,
++     onde a plataforma não a regista (WASI, e a JVM fora de POSIX). Nomeado a partir de
+
+@ 0 1 0 01900db9ed69e240076d15f6415e3a21
++     `dereferenceSymlinks`, um link informa o tipo do seu alvo.
+
+@ 0 1 0 15e33e2bea56538d17ff58f22d73ea4f
++ entry .copyTo   `path.copyTo(destination)`: copia uma entrada para um caminho, consultando as políticas no âmbito
+
+@ 0 1 0 1d6a58f5159ce1a90676c24a342aaa74
++     `Files.copy` da JVM), não recursivamente. Regista `Io.Event.Copy` no log e devolve o
+
+@ 0 1 0 0ab0de9f990e8285164a28a0c84b77c5
++ entry .copyInto   `path.copyInto(directory)`: copia uma entrada para dentro de um diretório, mantendo o seu nome
+
+@ 0 1 0 133b132146a2cf720c47bcadb27e035e
++ entry .moveTo   `path.moveTo(destination)`: move uma entrada para um caminho, consultando as políticas no âmbito
+
+@ 0 2 0 04cf5237838ca28e16459ec1c5045c27
++     uma eliminação. `AlreadyExists` e `Nonexistent` surgem sob as políticas estritas como em
++     `copyTo`. Regista `Io.Event.Move` no log e devolve o destino.
+
+@ 0 1 0 0722a8c29d0e7f071470fd2f5bdf8cb4
++ entry .moveInto   `path.moveInto(directory)`: move uma entrada para dentro de um diretório, mantendo o seu nome
+
+@ 0 2 0 178a3ab7ac02588c0ba8df16499d534b
++     `Tactic[Io.Error]` e um `Io.Event is Loggable`. O recetor é a entrada existente e o
++     argumento é o novo nome; depois, ambos têm a mesma `entryIdentity`. Regista
+
+@ 0 2 0 0a12ea362b92dca70e238781deb4db22
++     `Tactic[Io.Error]` e um `Io.Event is Loggable`. O recetor é o alvo e o argumento é o
++     link, que é criado; o link guarda o texto completo do recetor. Regista
+
+@ 0 1 0 1db2d94a4cdd168f0fea336517ba360f
++ entry .canonical   `path.canonical()`: o caminho como o sistema de ficheiros o conhece, com cada link simbólico resolvido
+
+@ 0 2 0 17ced53b7113ec3717f1e6f5792d19b7
++     `/private/tmp` no macOS) são canonizadas no mesmo caminho, que é o que um registo indexado
++     por caminho deve guardar. A entrada precisa de existir (`Nonexistent` caso contrário); um
+
+@ 0 1 0 0f4aebfabcaec752103fa701cae4e71e
++ entry .accessed   `path.accessed[Instant]()`: quando a entrada foi acedida pela última vez
+
+@ 0 4 0 1231efc7ed71354512c3292c7b66764a
++     Uma extensão apenas sobre `Path on Windows`, já que o NTFS regista os horários de criação
++     e a maioria dos sistemas de ficheiros POSIX não. Num sistema de ficheiros que não o
++     regista, ela lança `Io.Error` com `Unsupported`. Em outras plataformas, `creation()` é o
++     mesmo acessor, restrito a sistemas de ficheiros de armazenamento `CreationTimed`.
+
+@ 0 1 0 0924da7fadbac48907597fdd9e953175
++ entry .creation   `path.creation[Instant]()`: o horário de criação de uma entrada num sistema de ficheiros `CreationTimed`
+
+@ 0 2 0 0c348056e585e3e4132b1659b9b46702
++     sistema de ficheiros de armazenamento foi estabelecido, pelo casamento com `Btrfs(path)`,
++     `Apfs(path)` ou `Ntfs(path)`, como um que regista horários de criação. Ela é, portanto,
+
+@ 0 1 0 0596a3f4b2004aac1370d1d990e30d41
++ entry .readable   `path.readable()` e `path.readable = false`: a permissão de leitura da entrada para o utilizador atual
+
+@ 0 1 0 13cdbafe309041fa10f198d770dc9c65
++ entry .writable   `path.writable()` e `path.writable = false`: a permissão de escrita da entrada para o utilizador atual
+
+@ 0 1 0 17ebeeb30e702cfb0ad917de45302160
++     não cria um ficheiro que falta: isso lança `Nonexistent`. Regista `Io.Event.Touch` no log
+
+@ 0 1 0 099cd0b6598c434b11fd8e70179de3a9
++     backend, e que lança `Io.Error`. Um ficheiro recém-criado tem um.
+
+@ 0 1 0 1482459395e5488902646f1c211583c2
++     sistema de ficheiros de armazenamento foi estabelecido, pelo casamento com `Ext4(path)`,
+
+@ 0 2 0 006c5ba4150313ae15f0aec05e73bc5b
++     utilizador. Exige um backend e lança `Io.Error`. Sem o casamento, a extensão não está
++     disponível: o tipo diz que o sistema de ficheiros é desconhecido.
+
+@ 0 1 0 1f125d0a515948590acdeb450940a7da
++     backend e lançam `Io.Error`. O leitor é genérico no seu resultado, descodificado por meio
+
+@ 0 1 0 082276bbf8d9c63b04601eca2c7a47e5
++     btrfs dá a cada subvolume o seu próprio número de dispositivo anónimo, então a raiz do
+
+@ 0 1 0 1904cac112aa0a2d0b1b5c0656a9e69d
++     Uma extensão sobre `Path on plane over Btrfs`, que exige um backend. Cada raiz de
+
+@ 0 2 0 025a250810b92e8d0f84aa9d5d740668
++     `file` nomeia-o sem declarar um binder, então `path.open[File]()(file.stream.read[Data])`
++     lê o ficheiro aberto. É transparent inline, de modo que o tipo exato do handle, refinado
+
+@ 0 1 0 01006b079091192f1a6fe30a20b64a2c
++     Como `file`, para um âmbito de diretório: `path.open[Directory]()(dir.base.entries)` lista
+
+@ 0 1 0 1522333c8992aa580c77d8eb68d31fe6
++ entry .Entry   o que uma entrada de sistema de ficheiros pode ser: o tipo comum de `File`, `Directory`, `Symlink` e os demais
+
+@ 0 1 0 1f3e87930cc951bf06572d4491e5cf5e
++       caminho do Windows não precisa de tratar uma FIFO. Cada objeto é também a *forma* de mesmo
+
+@ 0 1 0 06cd0f7e236797d30adc92a69c98189f
++       e a maneira de abri-la partilham um nome.
+
+@ 0 1 0 14beea646b2800c6076826ab54762d4d
++ entry .File   um ficheiro comum, como tipo de entrada e como a forma aberta ou criada para o seu conteúdo
+
+@ 0 1 0 0f67861cbec2abad009a3809509bb08b
++       Como o objeto `File`, é o que `entry()` devolve para um ficheiro comum. Como o trait
+
+@ 0 2 0 1e66ad298278941a0fe0caa904bd4d2a
++       conteúdo do ficheiro para o bloco (veja `FileOpenable`), de `path.create[File](flags*)`,
++       que cria um ficheiro vazio ou compõe um dentro de um âmbito (veja
+
+@ 0 1 0 13bff53af98737fc0417ba708cbb0f08
++ entry .Directory   um diretório, como tipo de entrada e como a forma aberta para acesso confinado a um âmbito
+
+@ 0 1 0 176bef7debcb85d31a9a39ea95e60f87
++       num plano novo, próprio do handle, de modo que `..` não compila, um caminho de um
+
+@ 0 1 0 0c494a8cb9a49114052a793cff4bd5ea
++       bloco. Dentro do âmbito, as operações de subárvore são `contents`, `overwrite`,
+
+@ 0 1 0 1fedb931faeff606070b2be5c97e2c11
++       dentro do mesmo tipo de âmbito.
+
+@ 0 2 0 0cca15d6a72a6bbc1ef2ad2feceb6277
++       `IsNotDirectory` caso contrário) e inscreve o âmbito no `AccessRegister`: qualquer
++       número de âmbitos `Read` e `Write` sobrepostos pode coexistir, mas um âmbito `Exclusive`
+
+@ 0 1 0 1980c2d582b1d0f1073ed4ce54a43419
++         caminhos formados dentro do âmbito são tipados apenas nesse handle; `#Under` é a
+
+@ 0 1 0 04772c7adbc3059b0dd50f8e3b4e438c
++     entry #atoms   os átomos de `Mode` com que o handle foi aberto, para a atenuação em tempo de execução e as verificações do registo
+
+@ 0 1 0 1529fe4ed6e9456b09d3e2a38544867a
++         Um método em vez de uma extensão, para que extensões genéricas `/` no âmbito léxico não
+
+@ 0 1 0 0e44f240dae9f611186b336d45499aad
++         de plataforma. Exige um backend e uma `Tactic[Io.Error]`, não recebe flags, e o seu
+
+@ 0 1 0 1d40517a7cd5b4af04f1ff8e7d795931
++     entry #open   verifica que a entrada é um diretório, adquire o registo e executa o bloco com um handle
+
+@ 0 2 0 14caa1bc833f0baa0b276bee7a4c6251
++     `Unsupported` na WASI). Só existe a forma que instancia: compor uma FIFO dentro do seu
++     âmbito de criação é recusado como `Unsupported`, já que abrir qualquer uma das pontas
+
+@ 0 2 0 071a1222d689e30c04c83842506482b0
++ entry .CharDevice   um nó de dispositivo de carácter, como tipo de entrada
++     O que `entry()` devolve para um dispositivo de carácter, como um terminal.
+
+@ 0 1 0 16af92ecfacb53b012e07f8f66cc1fd8
++       `dereferenceSymlinks`, um link informa, em vez disso, o tipo do seu alvo. A case class
+
+@ 0 1 0 0c53029ce1936cca0abbf3c5e33ef306
++       `symlink:<path>`. Os links são criados com `symlinkTo` e `symlinkInto`, e o seu texto
+
+@ 0 3 0 118013e11df4d6780265a04c5a014f13
++       O objeto `Sock` é o que `entry()` devolve para um ficheiro de socket. A case class
++       `Sock(channel)` é o valor que um âmbito `create[Sock]` mantém na JVM: o
++       `ServerSocketChannel` vivo e vinculado, fechado quando o âmbito termina (veja
+
+@ 0 1 0 024273b4d656017a1fe963cb52cbfe30
++ entry .Stat   os metadados de uma entrada num único valor: o seu tipo, tamanho, carimbos de tempo e campos de inode
+
+@ 0 2 0 02660c457de558921a4cffdaf9d250e7
++       milissegundos desde a época. `created` é `Unset` em sistemas de ficheiros que não
++       registam horários de criação (a maioria dos sistemas de ficheiros POSIX, e a WASI).
+
+@ 0 1 0 0b059f3e4d33744a09c0e7478a53116f
++   entry .Identity   a identidade de uma entrada no seu dispositivo: o número do dispositivo e o número do inode
+
+@ 0 1 0 13c0eb6cde78f57f012a493ecc018fbe
++         Dois caminhos com identidades iguais são hard links para um mesmo ficheiro. Os limites
+
+@ 0 1 0 0766785fea3dbd730d37932b48533877
++         seu), e cada raiz de subvolume btrfs é o inode 256. `Path#entryIdentity` lê uma.
+
+@ 0 1 0 1fbb7f4261a875761568349a7412ba3f
++   entry #created   o horário de criação, em milissegundos desde a época, ou `Unset` onde não é registado
+
+@ 0 1 0 089c514d9c732c2f0f3baa4bc56fe7f1
++   entry #user   o ID numérico de utilizador do proprietário, ou `Unset`
+
+@ 0 1 0 1d55b22991ca260302a08780e1e5edb3
++ entry .Volume   um volume de armazenamento: o seu nome e o seu tipo de sistema de ficheiros
+
+@ 0 2 0 0c564d5a2dead1ae1d73aaf2ff2c22dd
++       extratores do eixo de armazenamento comparam o tipo, em minúsculas, com o nome do seu
++       sistema de ficheiros.
+
+@ 0 1 0 1d691a094a7af71310440bd9f4315a54
++   entry #volumeType   o tipo de sistema de ficheiros, tal como a plataforma o informa
+
+@ 0 2 0 0368a4209b57831709245ee9e4fd2b98
++ entry .CreationTimed   os sistemas de ficheiros de armazenamento que registam horários de criação: `Btrfs`, `Apfs`, `Ntfs`
++     Um marcador selado no eixo de sistema de ficheiros de armazenamento do tipo de um caminho.
+
+@ 0 1 0 14dbdf50368f65f507b279f437d3c971
++     ficheiros POSIX não regista nenhum.
+
+@ 0 2 0 196b41896aa1b5280e54500b83852501
++ entry .Attributed   os sistemas de ficheiros de armazenamento que suportam atributos estendidos: `Btrfs`, `Ext4`, `Apfs`, `Ntfs`
++     Um marcador selado no eixo de sistema de ficheiros de armazenamento. Um caminho casado como
+
+@ 0 1 0 034ee467bbb42792040ef83601252159
++ entry .Btrfs   o sistema de ficheiros de armazenamento btrfs: um extrator que tipa um caminho como armazenado em btrfs
+
+@ 0 2 0 0022d20a8f59ec00152a9402bd685be1
++       Em que sistema de ficheiros uma entrada está armazenada determina quais metadados ela
++       pode carregar, independentemente da sua plataforma, e um caminho não pode sabê-lo pela
+
+@ 0 1 0 1ba3474dc6c2df191f2e03355ac19993
++       do extrator de cada sistema de ficheiros: `case Btrfs(path) =>` vincula `path` como
+
+@ 0 2 0 155a7d21992ab53f10ab4e9efd43839f
++       precisa de fazer.
++   entry .Subvolume   um subvolume btrfs, nomeado pelo diretório em que tem a sua raiz
+
+@ 0 1 0 00a2928378e6348c1290220779f55522
++         O que `subvolume()` devolve. O btrfs particiona um sistema de ficheiros em subárvores
+
+@ 0 1 0 1b3bb5b39ac3c4381a91e9c1c9e66eaa
++ entry .Ext4   o sistema de ficheiros de armazenamento ext4: um extrator que tipa um caminho como armazenado em ext4
+
+@ 0 1 0 0550714c6214f4ee0880ef25d08fe96c
++       (então `attribute` e `attributes()` aplicam-se), mas não `CreationTimed`. A sondagem é
+
+@ 0 1 0 0ea7a1fccc2c64fc1b796ecda0cec603
++ entry .Apfs   o sistema de ficheiros de armazenamento APFS: um extrator que tipa um caminho como armazenado em APFS
+
+@ 0 1 0 198f1a9c6bd3b3d7116efbd2d7081ce3
++       `CreationTimed` quanto `Attributed`: o macOS regista horários de criação e suporta
+
+@ 0 1 0 0c3464140aff27b90006c6c31610c3af
++ entry .Ntfs   o sistema de ficheiros de armazenamento NTFS: um extrator que tipa um caminho como armazenado em NTFS
+
+@ 0 1 0 10caddd3a6f8cbfe05ba1ce6bb7eed17
++       utilizador atual) e cujo `update` a define, de modo que a sintaxe é `path.readable()` e
+
+@ 0 1 0 1fd584a76d4049d1073c8189c795ce6c
++     entry #apply   se o utilizador atual pode ler a entrada
+
+@ 0 1 0 1870744c58f0f2f01825ce09ddf23e8c
++     entry #apply   se o utilizador atual pode escrever na entrada
+
+@ 0 2 0 16b03b8a8bc91f060d6146c6cc9550f4
++   entry .Executable   a flag de execução de um caminho numa plataforma POSIX
++     entry #apply   se o utilizador atual pode executar a entrada
+
+@ 0 1 0 03c30e95fe5813510885db84e7e4240a
++ entry .Handle   os endpoints de um ficheiro aberto, mantidos pelo âmbito de um bloco `open[File]` ou `create[File]`
+
+@ 0 3 0 13064b53216be06519958816b8b4e4dc
++       serve a partir dos seus próprios buffers. É uma capability exclusiva, então não pode ser
++       guardado, devolvido nem capturado, e o ficheiro é fechado quando o bloco termina. O que se
++       pode fazer com ele está no seu tipo: as `Grant`s do modo refinam-no, de modo que
+
+@ 0 1 0 0270d90f8c6ee8b40252714ea604c773
++       Uma leitura ou escrita que o ficheiro interrompe antes do fim lança `Truncation.Error`,
+
+@ 0 1 0 1e74c1aaa32c5b570a455fa38be294f3
++       `path.write` mapeiam-no em `Io.Error` com `Reason.Physical`. `#read` e `#write` são
+
+@ 0 1 0 19c3a632817ef22d1a0d555c57b05c7e
++       tipo refinado de uma capability com âmbito pode falhar sob a verificação de capturas; as
+
+@ 0 1 0 0b87067090b4581f010fa92bcee2e4e0
++   entry .whole   um handle apenas sobre endpoints de chunk inteiro, para uma origem que não é um ficheiro deste processo
+
+@ 0 1 0 12c3ac059e5eab0a1604c12055712ba1
++   entry .read   `handle.read[T]`: o conteúdo descodificado como `T`, sobre um handle que concede `Read`
+
+@ 0 1 0 13ba7509c4a2b2ab0eb1fa6eb2a9efdf
++   entry #intake   um `Intake[Data] over Credit` que escreve no ficheiro
+
+@ 0 1 0 146e4278eea52cf810d53f1aafad2c1f
++       `Every[Fdtable]`. Os átomos do modo tornam-se `OpenFlag`s — `Read`, `Write` — e o bloco
+
+@ 0 3 0 08e6cf70c267782e0b9156d928281476
++       inscreve a abertura no `AccessRegister`, de modo que aberturas de ficheiros participam da
++       mesma arbitragem dentro do processo que os âmbitos de diretório, e acrescenta
++       `OpenFlag.Lock` para que o backend obtenha um lock consultivo do sistema operativo para
+
+@ 0 2 0 1215f6c841bca948120b7c83ad461e47
++       Um caminho que o `Fdtable` no âmbito governa (`/dev/fd/3`, por exemplo) é aberto pela
++       tabela, antes que o sistema de ficheiros, o registo ou o backend sejam consultados.
+
+@ 0 1 0 0cd94fdd978e50c11985aedf5b9fbe11
++   entry #open   abre o ficheiro com as flags do modo, sob o registo e o lock que o modo pede
+
+@ 0 1 0 093c3fb735e1543101805debd08132be
++ entry .OpenFlag   as opções, neutras quanto à plataforma, para abrir o conteúdo de um ficheiro
+
+@ 0 3 0 0c851475c1645ab01061643102854b99
++       row  `Create`  cria o ficheiro se ele não existir, sob o `Umask` no âmbito; sem ela, abrir um ficheiro ausente lança `Nonexistent`
++       row  `Exclusive`  com `Create`, falha com `AlreadyExists` se o ficheiro existir (`O_EXCL`)
++       row  `Truncate`  esvazia o ficheiro ao abri-lo
+
+@ 0 2 0 124944ffbe085fd70779156252d1ad8d
++       row  `Lock`, `LockShared`  mantém um lock consultivo do sistema operativo, exclusivo ou partilhado, enquanto durar a abertura
++       row  `Await`  bloqueia até que o lock e o registo dentro do processo possam ser obtidos, em vez de falhar de imediato com `Busy`
+
+@ 0 1 0 17b4cd234ef2c04f10c55a5890589c59
++       `Read` e `Append` não podem ser combinadas num `FileChannel` da JVM.
+
+@ 0 1 0 0f6ae5cbb00d044b094bc6ac033885a5
++ entry .Shared   o modo de lock partilhado: `path.open[File](Read & Shared)`
+
+@ 0 3 0 068bf899695005600ca50267f870f3d9
++       de sistema de ficheiros, por isso é definido aqui. Qualquer número de aberturas `Shared`
++       de um mesmo ficheiro pode coexistir, entre processos, por meio de um lock consultivo
++       partilhado do sistema operativo, mas uma abertura `Shared` conflita com uma
+
+@ 0 2 0 16ce2351e5a7cf7010d1351f2cec326d
++       partilhados (com `OpenFlag.Await`) ou falha de imediato com `Busy`. `Read`
++       deliberadamente não o implica: obter até mesmo um lock partilhado faria cada leitura
+
+@ 0 2 0 14e299064c11594d0d3971eb6a693bb7
++       ficheiro, com a garantia de que uma exceção que escape do âmbito não deixa nada para trás.
++       Ambas consultam o `Umask` no âmbito e as `CreateFlag`s dadas: sem `Parents`, um pai
+
+@ 0 1 0 0d7dbeddd530912500f26acfc3a916a6
++       regista em log um `Io.Event.Create`.
+
+@ 0 1 0 0c340e30d288fa2009d93d0841bcba99
++       `fifoCreatable`, então nenhum import é necessário; o objeto só é acedido diretamente
+
+@ 0 3 0 081ea4c18939e1b81b7a5a17c0d39b4d
++   entry .wipe   `Creation.wipe(path)`: elimina uma entrada e, recursivamente, tudo o que está abaixo dela
++       A eliminação recursiva que um âmbito de criação que falhou e `CreateFlag.Replace` executam,
++       pública para que outras limpezas com âmbito possam partilhá-la. Ela não recebe uma
+
+@ 0 1 0 09bb99e44b89d8b91d3776dadb733975
++   entry .DirectoryCreatable   cria um diretório, ou compõe um dentro de um âmbito sobre um handle de plano novo
+
+@ 0 1 0 13d1e3a88a248e451867885752ae710b
++         A instância para `create[Directory]`. As suas concessões são `Read & Write`, e o seu
+
+@ 0 1 0 0ac551c3662dc00c049be5bbe9118dde
++         tem um nome visível, escolhido por quem chama, então, ao contrário de um âmbito
+
+@ 0 1 0 1210d4074a1cf68e10c52738ceb62a0c
++   entry .FileCreatable   cria um ficheiro vazio, ou compõe um num irmão temporário movido para o lugar em caso de sucesso
+
+@ 0 2 0 07469ea5c6b7dd24065079641b4e74e1
++         A instância para `create[File]`. A forma com âmbito escreve o conteúdo num irmão
++         temporário (o nome do destino com um `.` à frente e um sufixo `part`) e move-o
+
+@ 0 2 0 0bb31165b0e76f5c10839636a34ef927
++         a substituição atómica sai de graça, já que nada pode ainda deter o caminho. Um
++         throwable que escape do bloco elimina o irmão, de modo que o destino nunca existe pela
+
+@ 0 3 0 17b6f3dab8edf1991be84ddce90f2dcc
++     entry #make   cria um ficheiro vazio, respeitando `Parents`, `Replace` e o `Umask`
++     entry #create   prepara as escritas do bloco num irmão e move-o para o destino em caso de sucesso
++   entry .FifoCreatable   cria um pipe nomeado; a forma com âmbito é recusada
+
+@ 0 1 0 1e9ea9541d430c36124e84578a931f83
++         até que apareça um par, então um handle com âmbito nunca poderia ser fornecido com
+
+@ 0 1 0 0977b6c4813baf8e0c31cbaabfedbec8
++ entry .Scratch   as formas para diretórios e ficheiros de trabalho transitórios, criados novos e removidos quando o âmbito termina
+
+@ 0 1 0 0a6a79e7e18c477e084174004440a45e
++       `parent`, fornece ao bloco um `Directory.Handle` sobre ele e elimina-o — junto com tudo o
+
+@ 0 3 0 14931bdda1c1ccbb056020cc2a9194ab
++       de vida do diretório *é* o âmbito, e o mecanismo de plano novo garante que nenhum caminho
++       para dentro dele sobreviva além dele, então a eliminação é sempre segura. O `stem` do
++       handle é o caminho real do diretório, para a rara ferramenta que precise de ser informada
+
+@ 0 6 0 00c4d1e7dcf0476a00bed94d46691a1a
++       `parent.open[Scratch.File](Read & Write)` é a forma de ficheiro: um ficheiro novo, com nome
++       único, abaixo de `parent`, cujo handle é um `Handle` que também conhece o seu `path`
++       (`Scratch.Located`), para uma ferramenta que precise de ser informada de onde está o
++       ficheiro — um índice descartável, uma fixture. Ambas precisam de um backend e de uma
++       `Tactic[Io.Error]`; a forma de ficheiro também recebe o `Umask` no âmbito e quaisquer
++       `OpenFlag`s. O pai precisa de ser um diretório (`IsNotDirectory`, caso contrário).
+
+@ 0 1 0 10f1bf39e337a848116a5b6866fc191d
++       âmbito consegue denotar o seu nome novo.
+
+@ 0 1 0 1876c5f0688fc08e0633a50a5b2106f5
++         O seu resultado é um `Directory.Handle { type Under = filesystem }` sobre o novo
+
+@ 0 1 0 1d4b356b80826390169b2d9702aee4c7
++     entry #open   cria um diretório com nome único abaixo do caminho, executa o bloco e apaga-o
+
+@ 0 1 0 198a594e35d1566a16b3ba43dca5a9f9
++   entry .File   a forma para um ficheiro temporário: `parent.open[Scratch.File](mode, flags*)`
+
+@ 0 2 0 192135c4f14f53bc0c38ef4ce35469e2
++       do ficheiro enquanto durar o bloco, depois do qual o ficheiro é eliminado.
++   entry .Located   um handle que conhece o caminho do ficheiro sobre o qual está
+
+@ 0 1 0 09520d29962f64780041b50a552fefb2
++         Misturado ao handle de um ficheiro temporário, para que `file.path` esteja disponível
+
+@ 0 1 0 1e4b919580119f591ea66d5cd09ed1ad
++     entry #path   o caminho real do ficheiro temporário
+
+@ 0 2 0 17611e27957b8a7c093958aa24d32a72
++         Uma classe nomeada, instanciada por `.fileOpenable`. Ela cria o ficheiro com
++         `OpenFlag.Create` e as flags do modo sob o `Umask` no âmbito, e elimina-o quando o bloco
+
+@ 0 1 0 1bac8b1f69f0abc60c807e60147e7563
++     entry #open   cria um ficheiro com nome único abaixo do caminho, executa o bloco com o seu handle e elimina-o
+
+@ 0 1 0 13af847724be62a1077aa9057f41d8f6
++ entry .Slice   um intervalo de bytes de um ficheiro, aberto como uma visão em janela e, opcionalmente, com lock de intervalo
+
+@ 0 1 0 0865299f33c21a5a03e0d29930b93032
++       ficheiro e entrega ao bloco uma `Slice.Window` confinada a `[offset, offset + extent)`. O
+
+@ 0 1 0 1ed3b8aa084a89f81dded4b0bcf4c050
++       `Shared` obtém um lock consultivo do sistema operativo sobre exatamente esse intervalo
+
+@ 0 1 0 0a94250630832e07187dc60fc1754a00
++       se sobrepõem — uma abertura do ficheiro inteiro sobrepõe-se a qualquer intervalo. Aberta sem
+
+@ 0 1 0 0e918b7d444874dc04ba35dc57f70985
++         `#size` é a extensão da janela, limitada ao ficheiro; `#readFrom` e `#writeTo` são os
+
+@ 0 4 0 07ac3aed396ded94037218213df8151e
++     entry #readFrom   lê até `length` bytes num deslocamento dentro da janela, limitado a ela
++     entry #writeTo   armazena o quanto de `data` couber num deslocamento dentro da janela; quantos bytes foram escritos
++   entry .read   `window.read(offset, length)`: uma leitura posicional, numa janela que concede `Read`
++   entry .write   `window.write(offset, data)`: uma escrita posicional que devolve a contagem armazenada, numa janela que concede `Write`
+
+@ 0 1 0 12c5e5b265428fe30770fd9a56d528a0
++         obtém o intervalo no registo (ou espera, com `OpenFlag.Await`), pede ao backend a
+
+@ 0 1 0 0be1f4725898927203f21a831518c179
++     entry #open   abre a fatia sob o registo e o lock que o modo pede, e executa o bloco
+
+@ 0 2 0 0ae1599f91aaf52e1a09ee2270ae3bf1
++   entry #path   o ficheiro do qual é a fatia
++   entry #offset   onde a janela começa, em bytes a partir do início do ficheiro
+
+@ 0 1 0 04b04825e0dab5ea0febb789363e9200
++ entry .Subtree   o limite superior comum do plano novo de todo `Directory.Handle`, e as operações sobre os seus caminhos
+
+@ 0 1 0 1d68bc1e60be59731854513247bc4ef3
++       O handle de cada diretório aberto tem um `Plane` que é um subtipo novo de `Subtree`.
+
+@ 0 1 0 03a8c71d180ee2cf0a5ae3fd2f6a1c83
++       os seus nomes enquanto o código compila: `.` e `..` são inadmissíveis, o que torna a fuga de
+
+@ 0 2 0 0102f44ce1a046d2141fa956cacadd17
++   entry .nominative   o given que submete os caminhos de cada plano de subárvore a `.Rules`
++   entry .contents   `path.contents[T]`: lê um ficheiro abaixo do diretório aberto, como `T`
+
+@ 0 1 0 10f77f0c6d5b6e011bbd7741cfc34b57
++   entry .overwrite   `path.overwrite(content)`: escreve um ficheiro abaixo do diretório aberto, substituindo-o
+
+@ 0 1 0 0891d69105885bd2097249465332c1a3
++   entry .remove   `path.remove()`: elimina uma entrada abaixo do diretório aberto, se for um ficheiro ou um diretório vazio
+
+@ 0 1 0 0de86be871b556951f1833bf29073490
++   entry .removeResolved   a eliminação pelo caminho real por trás de `.remove`
+
+@ 0 1 0 1a708af8b7cf14a70b501451646a53e1
++ entry .AccessRegister   o registo, para todo o processo, de âmbitos abertos, que recusa aberturas `Exclusive` conflitantes
+
+@ 0 4 0 0d7b7cc3638df71312e9ca3c50920670
++       Cada âmbito `open[Directory]` e `create[Directory]` e cada abertura `open[File]` ou
++       `Slice` com lock regista aqui, enquanto durar, o seu caminho real (com os links
++       simbólicos resolvidos) e os átomos do seu modo. Os conflitos são detetados pela
++       sobreposição de subárvores — um diretório e qualquer coisa abaixo dele sobrepõem-se; dois
+
+@ 0 2 0 11d06aeb6c79cde611302ad3ed7184eb
++       O registo arbitra apenas entre âmbitos dentro de um processo; os locks consultivos do
++       sistema operativo, obtidos para aberturas de ficheiro `Exclusive` e `Shared`, cobrem os
+
+@ 0 1 0 17ec5edd2d30323c0ae1d17e40490d1a
++       usam-no, e um programa não tem motivo para chamá-lo diretamente.
+
+@ 0 2 0 15061cb75b25123c01f7b8f47e7f40e2
++   entry .acquire   regista um caminho real e átomos de modo (e um intervalo de bytes), ou devolve `false` em caso de conflito
++   entry .acquireAwait   regista como `.acquire` faz, esperando até que não reste nenhum registo conflitante
+
+@ 0 1 0 1160476fa7b2bbf60a7be1fb95388084
++   entry .release   remove um registo feito por `.acquire`, acordando quem estiver a esperar
+
+@ 0 1 0 1101d15cc2bfbacc1efe45038867b71e
++ entry .Umask   uma máscara de criação de ficheiros, como o `umask(2)` do POSIX a define, aplicada a cada entrada criada enquanto ela estiver no âmbito
+
+@ 0 1 0 13e56f0d668808351a6901b81ca00a25
++       Os bits de permissão retirados de cada ficheiro e diretório criado enquanto a máscara se
+
+@ 0 4 0 13461ce99b2bb05e1394af01f1d15ff8
++       escrever. Para um processo comum, o sistema operativo aplica a própria máscara do
++       processo sem custo, e `Umask.process` — o given predefinido — pede exatamente isso. Um daemon
++       que atende várias invocações, cada uma com a sua própria máscara, não pode contar com a do
++       processo, então a máscara chega ao galilei como um valor contextual: um `Umask` no âmbito
+
+@ 0 1 0 08bffe5bdef3b7420d1337e55df0b8b9
++       e a cada diretório de `CreateFlag.Parents`, pedido na criação, de modo que a entrada
+
+@ 0 3 0 1f064c5729a40f131c44503d5004b467
++       `Umask` é um `Int` opaco; ele é exibido, codificado e descodificado na forma octal que
++       `umask` imprime (`022`, `077`), e `Umask.process` é renderizado como texto vazio. Num
++       sistema de ficheiros sem bits de permissão POSIX (Windows), o pedido é ignorado.
+
+@ 0 2 0 03056141e52744c21e96d94c1b439eaa
++         O handle de serviço de um daemon implementa-a; `.provided` transforma qualquer
++         `Provider` no âmbito no given `Umask`, recorrendo a `.process` quando o fornecedor não
+
+@ 0 3 0 10aab2e4cd5c2b6a15e662357722d8d8
++   entry .process   a própria máscara do processo, seja qual for, aplicada pelo sistema operativo
++       O `Umask` predefinido quando nenhum é declarado. O seu `mode(bits)` é `Unset`, então um backend
++       não pede bits de permissão e o sistema operativo aplica a máscara do processo, como
+
+@ 0 1 0 0f2626c97f9cac580dbe00279d436f25
++   entry .fileBits   `0o666`: os bits convencionais com que um ficheiro ou FIFO é criado antes de qualquer máscara se aplicar
+
+@ 0 2 0 03103ceabff5a16b1a157c10b723c61b
++   entry .provided   o `Umask` de qualquer `Umask.Provider` no âmbito, ou `.process` se ele não tiver nenhum
++       Tem precedência sobre a predefinição herdada, então um fornecedor vence e, na falta de um, nada
+
+@ 0 2 0 020ade1db6f3605f191a0e0c69303963
++   entry .encodable   codifica uma máscara como o seu texto octal
++   entry .decodable   descodifica uma máscara a partir de texto octal, recorrendo a `.process`
+
+@ 0 1 0 16a6ab35db53284e107a17f5d4f31db8
++ entry .Fdtable   a tabela de descritores de ficheiro de um processo, tal como os caminhos a nomeiam, consultada antes do sistema de ficheiros
+
+@ 0 1 0 197dd359a6cffcae12e8059041d2beb0
++       cliente recebe tais caminhos como argumentos e precisa de abrir os descritores *do
+
+@ 0 1 0 1d6f5ca1500cdcb90bef1fef47136f8a
++       todos os outros caminhos, que então vão para o sistema de ficheiros como sempre foram.
+
+@ 0 1 0 1639c180ca1849dd196ae9d6cd5ddc67
++       nenhum no âmbito, aplica-se o `.none` vazio. Os pontos de consulta recebem
+
+@ 0 1 0 14f29f3911286dac05c96c3f7f6b0083
++       responde por um caminho vence. Um programa que escreve a sua própria — um duplo de teste,
+
+@ 0 1 0 0d7135c6b4408c7e1930ab3b8534aeff
++   entry .Descriptor   o que um caminho governado nomeia: algo que pode ser aberto para as flags pedidas, dentro de um âmbito
+
+@ 0 2 0 118ea3940d6402391d95e8ea2884f812
++         `open(flags)(lambda)` abre o descritor para as operações que as suas `OpenFlag`s pedem —
++         que precisam de ser operações que o descritor admite — e executa a lambda com um
+
+@ 0 1 0 01eea43b42bbe5f7037791868a6d2911
++     entry #open   abre o descritor para as flags e executa a lambda com o seu `Handle`
+
+@ 0 2 0 14583970e3a7bd730134b8cd73689826
++   entry .provided   o `Fdtable` de qualquer `Fdtable.Provider` no âmbito, ou `.none` se ele não tiver nenhum
++       Tem precedência sobre a predefinição herdada, então um fornecedor vence e, na falta de um, nada
+
+@ 0 1 0 19298a26ff629dca00db23f4571e556b
++   entry .resolve   `Fdtable.resolve(tables, path)`: o primeiro descritor entre todas as tabelas no âmbito, se alguma responder
+
+@ 0 1 0 1b85f0326438bb740dff0383809c7073
++       O caminho está na sua forma codificada, como a plataforma o nomearia.
+
+@ 0 1 0 09c39fba1f1ea678066b1e5b889b288a
++       algoritmo de hash no seu tipo e no tipo de cada digest que ele aceita — não se pode pedir
+
+@ 0 1 0 00295ea7e71bbae50edf9691206f4b2f
++       dados de facto têm esse digest, lançando `Cas.Error` se não tiverem. Um blob é escrito em
+
+@ 0 1 0 004100b85a0baf050b76153917b50db0
++   entry .Storage   como os blobs são mantidos numa raiz de um dado tipo: testados, lidos, substituídos atomicamente, listados, eliminados
+
+@ 0 1 0 1dde6d1fdfd2b9ab0d970fbb0e81279b
++         para um diretório em qualquer plataforma; outro meio de armazenamento (uma base de
+
+@ 0 1 0 0bfe01362dd583280a09175c2c7e99d1
++         com a mesma interface. `replace` precisa de ser atómico do ponto de vista de um leitor.
+
+@ 0 1 0 0ae2391e0af089a51833152cfe23c364
++         plano. Um blob é escrito num irmão nomeado com um `.` à frente, um UUID e um sufixo
+
+@ 0 1 0 122897bdfa7c3205049351663f431ea5
++     entry #delete   elimina o blob, se existir, lançando `Io.Error`
+
+@ 0 1 0 1d579420f825f6bf10324933a5bb06b6
++     entry #actual   o digest que os dados de facto têm, em hex
+
+@ 0 1 0 10412607b89efa20127d02af6081b3bc
++       O `Hash` do algoritmo e a sua autorização de fraqueza são verificados aqui, uma vez, então
+
+@ 0 1 0 0f494af454a5bcfd103c81491ca7f809
++       dele. A raiz pode ser qualquer valor com um `Cas.Storage`; o sufixo é vazio por omissão.
+
+@ 0 1 0 1ee8be46782c59e002594d514b8e4b22
++   entry .applicable   `store.at(digest)`: os bytes do blob, depois de `defines(digest)` dizer que ele está lá
+
+@ 0 1 0 0de65f2d68fd96821a4ead987afedaf1
++   entry #suffix   o sufixo acrescentado ao nome hexadecimal de cada blob
+
+@ 0 1 0 0cb396bd0cab916d0a819608b75b24f8
++   entry #update   `store() = data` armazena sob o próprio digest dos dados; `store(digest) = data` verifica-o antes
+
+@ 0 3 0 144b4175d770e79e1e3ef66dd9288844
++   entry #digests   cada digest armazenado: os nomes com o sufixo cujo restante é hexadecimal
++       Outros ficheiros sob a raiz são ignorados. Lança `Io.Error`.
++   entry #prune   `store.prune(keep)`: elimina cada blob cujo digest não está no conjunto; quantos foram eliminados
+
+@ 0 1 0 0209c3fb21726c6d08ef058f5c8b5dbf
++ entry .Searchpaths   o mecanismo que resolve um plano de searchpath numa lista ordenada de diretórios reais
+
+@ 0 2 0 173cf74e8ca3c34b08f604ad7801d154
++       Muitos ficheiros são procurados não num local, mas ao longo de uma lista deles — um ícone
++       em qualquer diretório de dados XDG que o contenha, um ficheiro de configuração no primeiro
+
+@ 0 2 0 0b4c160d15c341e91c283b885d708f2e
++       o primeiro deles o gravável. Um caminho relativo no plano então resolve-se, com
++       `search()`, no primeiro stem que o contém; com `locations()`, em cada stem que o contém;
+
+@ 0 1 0 188f2461f47e023c1a390d0120b64976
++         orienta as aplicações a escrever apenas no diretório base específico do utilizador.
+
+@ 0 1 0 02a2d6516a4433f11e235ab998919fb7
++   entry .locationsResolved   cada stem sob o qual o caminho existe, em ordem de precedência
+
+@ 0 1 0 0d12d37835183ebb05e96d5bcc07fd8a
++ entry .locations   `path.locations()`: cada caminho real de um searchpath em que o caminho existe, em ordem de precedência
+
+@ 0 1 0 0d3e9664650413261a6f7b77fd4b23bf
++     cascata e leem cada cópia de um ficheiro de configuração.
+
+@ 0 1 0 12e7b091d191d79b023ca629b1eca26d
++ entry .searchpathCompliant   permite que um caminho relativo ou literal no estilo `Linux` seja reinterpretado num plano de searchpath
+
+@ 0 1 0 0cdff7071e1d00050eb18eb24bdba51c
++     nenhum import além de `soundness.*` quando o export do guarda-chuva está no âmbito.
+
+@ 0 1 0 1fb010eb34c7cc0000c624f1ef8a8fd3
++     stems são `XDG_DATA_HOME` (ou a sua predefinição) seguido de cada entrada de `XDG_DATA_DIRS`,
+
+@ 0 1 0 020531cd1750fd581462f98d17532aca
++     diretórios não analisável recorre às predefinições da especificação.
+
+@ 0 1 0 0d28054a91e48e0c13df77d2a0eee19d
++ entry .Ram   a forma para acesso aleatório aos bytes de um ficheiro por mapeamento em memória: `path.open[Ram](mode)`
+
+@ 0 4 0 03de5d2d7906fd131655a2c9388decd5
++       `MappedByteBuffer`, de modo que o sistema operativo carrega e descarrega as páginas de
++       dados sob demanda. Um modo `Exclusive` obtém, além disso, um lock de ficheiro do sistema
++       operacional para o âmbito, de modo que a exclusividade vale também contra outros
++       processos. O mapeamento endereça com `Int`, então um ficheiro acima de 2 GiB lança
+
+@ 0 1 0 17004a458d7e98290108ab87eb4757b0
++       e sem limite para leituras. As escritas são descarregadas quando o âmbito termina.
+
+@ 0 2 0 12a5aca8156ea79f14ad58f59c03e776
++       `path.create[Ram](RamFlag.Size(n))` cria um novo ficheiro exatamente desse tamanho,
++       mapeado para leitura e escrita durante o âmbito e removido se o âmbito falhar; o tamanho
+
+@ 0 1 0 0cb9fe484f1603dc12222bb13fa9f483
++   entry .RamHandle   o handle sobre um ficheiro mapeado: leituras e escritas posicionais, crescimento e uma visão `Expanse`
+
+@ 0 9 0 075cba77dfaa75e8053ba15d675a0143
++     entry #readFrom   lê `length` bytes num deslocamento
++     entry #writeTo   escreve dados num deslocamento, dentro do tamanho atual
++     entry #growTo   estende o ficheiro e remapeia-o para um tamanho maior; um tamanho menor não tem efeito
++         O novo tamanho precisa de caber num `Int`.
++     entry #flush   força as alterações do mapeamento para o ficheiro
++     entry #expanse   uma visão posicional partilhada, para consumidores escritos sobre o `Expanse` do zephyrine
++   entry .apply   `ram(offset, length)`: uma leitura posicional, num handle que concede `Read`
++   entry .update   `ram(offset) = data`: uma escrita posicional, num handle que concede `Write`
++   entry .grow   `ram.grow(size)`: estende o mapeamento para que escritas além do antigo fim possam ser endereçadas, num handle que concede `Write`
+
+@ 0 3 0 140d20d66cc179340c407dffee814197
++         gravável (os locks exclusivos do sistema operativo exigem um) e um lock mantido
++         durante o âmbito; um conflito lança `Io.Error` com `Busy`.
++     entry #open   mapeia o ficheiro durante o âmbito e executa o bloco com um `RamHandle`
+
+@ 0 2 0 162542f639f5e4391351c98095ede597
++         Cria o ficheiro nomeado, estende-o até ao tamanho, mapeia-o para leitura e escrita
++         durante o âmbito e elimina-o se o âmbito falhar. `CreateFlag.Parents` e
+
+@ 0 1 0 06f71770b499d9f100931b72577f5d97
++         `Int.MaxValue` é `Unsupported`, e um ficheiro existente sem `Replace` é
+
+@ 0 1 0 1d7908d8a1704a68163a949708488d50
++     entry #create   cria, dimensiona e mapeia o ficheiro, e executa o bloco com um `RamHandle`
+
+@ 0 1 0 008e653beb940e2613f36e40cf5efefe
++ entry .RamFlag   as flags de `create[Ram]`: `Size(bytes)`, o tamanho do ficheiro mapeado, que é obrigatório
+
+@ 0 3 0 1b32b9270b42d0f012c2f92b1da49f1a
++       Criar um ficheiro mapeado exige saber o seu tamanho de antemão, então `RamFlag.Size(n)`
++       precisa de estar entre as flags, ao lado de qualquer `CreateFlag`. Em `galilei.jvm`.
++   entry .Size   `RamFlag.Size(bytes)`: o tamanho do ficheiro a criar e mapear
+
+@ 0 1 0 0ca3c04dbb122bc4161be822a79dc3c6
++ entry .Device   cria um nó de dispositivo de bloco ou de carácter num sistema de ficheiros POSIX, por meio de `mknod`
+
+@ 0 1 0 1c03fffacab8437512d8194f586000b3
++       `OverwritePreexisting` no âmbito, e lança `Io.Error` com `PermissionDenied` se o comando
+
+@ 0 1 0 17cdc1eaf91664580a78ed58dddd6ad3
++   entry .create   cria o nó de dispositivo num caminho com o tipo e os números major e minor dados
+
+@ 0 6 0 1cbd2a56eb9665861c0b3fed17a28faa
++       A sede de `socketCreatable`, que é exportado daqui; aceda à instância por esse nome.
++       Vincular um socket de domínio Unix tem âmbito por natureza: a forma com bloco fornece o
++       `Sock` ativo e vinculado e fecha o seu canal quando o âmbito termina (o ficheiro do socket
++       permanece; uma exceção que escape do âmbito remove-o), e a forma sem bloco vincula e
++       fecha imediatamente, deixando apenas o ficheiro do socket.
++   entry .SocketCreatable   vincula um socket de domínio Unix num caminho POSIX durante o âmbito de um bloco
+
+@ 0 1 0 1e294ddfd7929ec51eff28b5fd44dd50
++ entry .socketCreatable   `path.create[Sock]()`: vincula um socket de domínio Unix num caminho POSIX, durante o âmbito de um bloco
+
+@ 0 2 0 09711a76fa9892ae120cd4d08707a567
++     são respeitadas. O ficheiro do socket permanece depois, a menos que uma exceção tenha
++     escapado do âmbito.

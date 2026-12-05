@@ -1,0 +1,126 @@
+jiku 2 language
+
+@ 0 2 0 12dd7143287a259411cf3751fd8fc927
++   ficheiro com um espaço não consegue partir o comando.
++ - A saída é convertida no tipo que for pedido: as suas linhas como uma lista, ela inteira como
+
+@ 0 1 0 04b3c6fd1f6e0958130f30fa4cb9248c
++ Comandos encadeiam-se por pipes. Um comando é executado e aguardado, ou é bifurcado num job em
+
+@ 0 4 0 1e8aff83e991e3a5028d68e4007b1d15
++ string, e um valor substituído pode contrabandear argumentos extras, ou um carácter que
++ significa algo para o shell. Construa-o como um array por segurança, e a conveniência vai-se. De
++ um jeito ou de outro, a saída volta como um stream bruto, a ser descodificado, bufferizado e
++ fechado à mão, e o status de saída é um inteiro que alguém precisa de se lembrar de verificar.
+
+@ 0 2 0 1aa1cb1a17c0af60121272d0f96d632c
++ antes de o programa executar. Cada valor substituído é escapado para a sua posição exata: um valor
++ colocado onde se espera um único argumento continua a ser um argumento, seja qual for a sua
+
+@ 0 1 0 1a9b36b45357893a04670fd075690591
++ cujas formas de falhar estão na sua assinatura tem uma
+
+@ 0 1 0 10c8e857c1e6ddc01849c21db771a280
++ âmbito, e a última importação permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 0fb037ee72ab927913b1472b44dfa719
++ `exec` executa o comando e interpreta a sua saída como o tipo nomeado:
+
+@ 0 1 0 1121e45f388cc05d0e12ac2a666de442
++ diretamente, sem nomear um tipo, usa essa predefinição. `echo` produz texto, e `ls` produz um stream
+
+@ 0 1 0 15ac557d967023681ee25a3f228e8c53
++ Um valor substituído num comando é escapado para a sua posição. Onde se espera um argumento:
+
+@ 0 1 0 1a4687fcc7dbb4930c204e38905c0992
++ row  valor  exatamente um argumento, seja qual for o seu conteúdo
+
+@ 0 1 0 094d2ce70684d1690a2bed9bd43d74a8
++ row  caminho  um argumento, o seu texto
+
+@ 0 1 0 05312f75eec0c2b219a2fdf68086fc9a
++ Um nome de ficheiro que contém um espaço continua a ser um argumento, e uma lista torna-se
+
+@ 0 2 0 185c7a72944d570c0fc6e931db3419b0
++ um valor do próprio domínio de um programa, como um [caminho](paths.md), é colocado num comando
++ sem antes ser convertido à mão numa string. [Interpolação](interpolation.md#substitutions)
+
+@ 0 1 0 01e012863db22ab1153007dc2889fd2c
++ Os comandos são encadeados com `|`. A saída de um torna-se a entrada do seguinte, e o pipeline é
+
+@ 0 3 0 048094d3a137ac6d008809ba44132e4a
++ Pipelines achatam-se, e não se aninham. Um pipeline de três estágios é um único pipeline de três
++ comandos, seja qual for a forma como foi montado, e um pipeline encadeado num comando
++ estende-o:
+
+@ 0 1 0 0eb76e2a9747f9d31d09d16fe2b7c4d7
++ Um comando substituído noutro é escapado como um único argumento. É isso que invocar um shell
+
+@ 0 1 0 05458f8dfbdd65100f35343b3156c56b
++ Um argumento que contém um espaço, uma aspa ou um carácter especial para o shell é, portanto,
+
+@ 0 1 0 036a24330fd58159153018036ade41bb
++ Um comando que não pode sequer ser executado, porque o seu binário está em falta, ou é um
+
+@ 0 1 0 0289508f2e946dd91dbdb4d7b6e55d86
++ então nomeia o que foi tentado, em vez de relatar um número de erro do sistema operativo:
+
+@ 0 1 0 05cdfda7f37f36b012b8ef8dfce612f1
++ Um comando que executa e *falha* é outra questão. O seu status de saída faz parte do seu
+
+@ 0 2 0 1c42861a0e79e5a40919c83bbf4ea541
++ `exec` bloqueia até que o comando termine. `fork` inicia o comando sem esperar e devolve um
++ `Job`, que pode ser aguardado pelo seu resultado, inspecionado ou parado:
+
+@ 0 1 0 01e49133df9f53a60722b9bf7fae517b
++ row  `process`  produz o próprio processo do sistema operativo
+
+@ 0 1 0 1739db223e5ca015033c66981cf60f9b
++ com um código de saída ou um descritor de ficheiro, e é escrito e analisado numa forma própria.
+
+@ 0 1 0 10965b1afe1e2e2807d61b5932bb5a3a
++ [daemon](daemons.md), é *desacoplado*. `detach` inicia-o lendo do dispositivo nulo e escrevendo
+
+@ 0 3 0 1c81c8d808dd5d0002b6614a70b45ac5
++ por bloquear. Um processo desacoplado não pode bloquear assim. O seu ambiente é o
++ [`Environment`](environment.md#overriding-for-a-block) no âmbito, então `emptyEnvironment` com
++ `variables(…)` dá-lhe exatamente as variáveis nomeadas:
+
+@ 0 1 0 1258cb9d867134a01d4ec4e22665ed47
++ Assim, um comando é iniciado de uma de três maneiras ou, por meio de `pty`, num terminal:
+
+@ 0 1 0 1129f420c924210319d413a93bfe68f0
++ row  `exec`  até que o comando termine  o seu resultado, como o tipo nomeado
+
+@ 0 2 0 021c9ededf67bd590db2590a66f71ddb
++ row  `detach`  só até que ele tenha iniciado  o seu `Pid`, sem guardar mais nada dele
++ row  `pty`  nem um pouco  uma descrição do comando num pseudoterminal, para executar com `exec` ou para abrir uma `session`
+
+@ 0 1 0 05b998ec251a12d41011f384ad17bd97
++ ### Num terminal
+
+@ 0 1 0 0c4cb9a919b016ba006890d1bf40fd6f
++ Os streams padrão de um comando normalmente são pipes, e muitos programas comportam-se de outra
+
+@ 0 2 0 1ee319f4b5ad551212ed47990decca6d
++ inicia. `pty` executa o comando, em vez disso, num pseudoterminal novo do tamanho dado. O
++ comando então encontra um terminal na sua entrada, na sua saída e na sua saída de erro, como
+
+@ 0 1 0 0c3bc5bcadad33bf14422f2e244b027d
++ padrão, com as suas sequências de escape, que é o que um
+
+@ 0 1 0 0933c6df2f4fc20a01dfa66358effba1
++ então um programa que lê até ao fim recebe o carácter de fim de ficheiro, `^D`, em vez de ter a sua
+
+@ 0 2 0 0b6233623060ee531129c803989acefe
++ O valor que `pty` devolve não é ele próprio um terminal. Ele descreve como executar o comando, e
++ cada `session` ou `exec` aloca um terminal novo e liberta-o de novo.
+
+@ 0 1 0 19995bb60b1846de1b8021ef1fb216de
++ linha de cada vez, converte `^C` num sinal, e assim por diante. Ela é um `Termios`, assim chamado
+
+@ 0 1 0 0eca9d9a05a613481ab0ac0562f97f6d
++ frequentemente altera. `Termios.raw` desliga todas elas, como um programa de ecrã inteiro faz
+
+@ 0 1 0 15ba34bc6017101718909fe0e2dcc042
++ o seu `Job`:

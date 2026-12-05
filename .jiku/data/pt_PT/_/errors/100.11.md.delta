@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 0fd13f222af8a32919404f173471d68d
++ Lançado em tempo de compilação quando um literal de serviço nomeado não nomeia uma porta registada
+
+@ 0 2 0 1ee2a8f523afb51204c7aed984faf7c7
++ Os interpoladores `tcp"…"` e `udp"…"` verificam um nome de serviço contra o registo, incluindo
++ o transporte para o qual ele está registado.
+
+@ 0 1 0 10d0eab1fa03a298140a43771a8dfb8e
++ Verifique o nome do serviço e o transporte. O Docker, por exemplo, está registado sobre TCP, então

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1eccc049f003682913fefd6c4735c0b2
++ - **O status fica em [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel).** Os ficheiros em prosa dizem o quê e por quê;
++   `status.tel` — um registo por item, legível por máquina, escrito em TEL — diz em que pé está

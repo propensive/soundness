@@ -1,0 +1,79 @@
+jiku 2 language
+
+@ 0 8 0 19f1f2348237caeb0668b01373d739e2
++     Le typeclass che rendono un valore contabile e indicizzabile vivono qui: `Countable` (la sua
++     `size`, e gli ordinali derivati da essa: `gamut`, `extent`, `limit`, `ult`, `pen`, `ant`),
++     `Vacuiscible` (la sola vuotezza, `nil`, O(1) ovunque), `Applicable` (`contains` e `access`
++     tramite un indice o una chiave, dietro `apply`, `at`, `defines`, `confine` e `pick` di
++     rudiments), `Definable` e `Omissible` (i `define` e `omit` con copia in scrittura), e
++     `Terminable` e `Truncable` (`last` e `lead`). Le loro istanze coprono l'`Array[e]^{}`
++     congelato e `Data`, `Sequence`, `Text`, `Set`, `Map`, `Ledger`, l'`IndexedSeq` della
++     libreria standard e alcuni buffer mutabili e, dietro un riconoscimento esplicito, `List` e
++     `Chain`.
+
+@ 0 10 0 17a761c86cd1faed02a6969a3b11394e
++     Quel riconoscimento è la terza idea. Un'operazione è *disasintotica* quando il suo costo
++     cresce con dati esterni al suo soggetto: `size` è gratuita su una `Sequence` ma è un
++     attraversamento su una `List`, `last` su una `List` cammina fino alla fine, `at` su una
++     `List` cammina dalla testa, e `size` su una `Chain` forza l'intero stream e potrebbe non
++     tornare mai. Tali istanze prendono un semplice tipo marcatore in posizione `using`
++     (`Dysasymptotic.LinearSize`, `LinearAccess`, `UnboundedSize`, `LinearScan`) e un file vi
++     aderisce importando *per nome* il given corrispondente dal package `dysasymptotics`
++     (`import dysasymptotics.linearSize`; un import con wildcard non porta i given in ambito),
++     idealmente nel blocco che accetta il costo, con un commento che dice perché è accettabile.
++     Ogni riconoscimento si trova con grep, e `nil` non è mai subordinato. Un `.stdlib.length`
++     che aggira il cancello nasconde il costo; si apra invece il cancello.
+
+@ 0 5 0 0fa05f6b249ab66306be13e7f9813c70
++ entry .nil   `xs.nil`: se un valore è vuoto, in O(1) per ogni forma
++     Su `Vacuiscible`, che ogni `Countable` estende: `List`, `Chain`, `Set`, `Map`, `Text`,
++     l'array congelato, `Option`, uno `StringBuilder`, … Mai subordinato: la vuotezza di una
++     `List` è un solo test di puntatore, quindi `list.nil` non richiede alcun riconoscimento dove
++     `list.size` lo richiede, e `!xs.nil` è l'idioma in cui si trasforma il `nonEmpty` della
++     libreria standard.
+
+@ 0 6 0 1b476f2ea0a6cb8204d0b9c330a18b55
++ entry .prefix   `xs.prefix(p)`: la più lunga sequenza iniziale di indici che soddisfano un predicato, come intervallo confinato
++     Il `limit` del risultato è l'indice di arresto, quindi `xs.prefix(p)` sostituisce i cicli
++     `while i < size && p(i) do i += 1` i cui chiamanti poi tagliano o riprendono da `i`. La
++     forma a due argomenti `xs.prefix(after)(p)` *estende* `after` con la sequenza successiva, in
++     modo cumulativo, così che una sequenza vuota non possa perdere il proprio ancoraggio (ogni
++     `Interval` vuoto si normalizza alla posizione zero) e il limite sia sempre il punto di
++     ripresa. Una scansione a più fasi si legge come fasi consecutive:
+
+@ 0 7 0 130a850a3ec6b8291a25b6a2fb1ac4c0
++ entry .Interval   un intervallo contiguo di ordinali, da un ordinale iniziale per un certo numero di posizioni
++     `Interval` è il tipo opaco `denominative.internal.Interval`, esportato qui: un `Ordinal`
++     iniziale e una dimensione impacchettati in un unico `Long`, quindi un intervallo non costa
++     alcuna allocazione. Si scrive `Ter thru Sen` (estremo finale incluso), `Ter till Sen`
++     (estremo finale escluso) o `Ter span 3` (un inizio e una dimensione), oppure si costruisce da
++     interi con `Interval.zerary(start, end)`, `Interval.sized(start, count)` e
++     `Interval.initial(size)`. Un intervallo vuoto si normalizza alla posizione zero con
++     dimensione zero, qualunque inizio gli sia stato chiesto.
+
+@ 0 5 0 12330ddf64c832621990640dbea2a90b
++       Quindi l'istanza di typeclass di una tale operazione prende uno di questi tipi marcatore
++       come parametro `using`, e un programma vi aderisce importando per nome il given
++       corrispondente dal package `dysasymptotics`. Sono semplici marcatori, non capability: non
++       portano alcuna autorità e non vincolano altro che la risoluzione, quindi ogni
++       riconoscimento di un costo nascosto è un import che si trova con grep, idealmente limitato
++       a un blocco e commentato.
+
+@ 0 1 0 075e5d2f370159a31381be5b20b7ff9e
++ entry .dysasymptotics   i quattro riconoscimenti di un costo nascosto, ciascuno un given da importare per nome
+
+@ 0 3 0 1724348b580e071c1aaf8e576bee20c2
++       Istanze: `Sequence` (O(1) ammortizzato), `Text` e l'`IndexedSeq` della libreria standard,
++       non subordinate; `List` e l'array congelato dietro `dysasymptotics.linearSize`, poiché
++       ciascuno copia l'intera propria struttura; e `Chain` dietro
++       `dysasymptotics.unboundedSize`.
+
+@ 0 8 0 1788e53e1da97d441776016e88b1c9a3
++   entry #lead   il valore senza il suo ultimo elemento
++   entry .sequence   una `Sequence` senza il suo ultimo elemento, in O(1) ammortizzato
++   entry .text   un `Text` senza il suo ultimo `Char`
++   entry .indexedSeq   un `IndexedSeq` della libreria standard senza il suo ultimo elemento
++   entry .list   una `List` senza il suo ultimo elemento, copiandone la spina; richiede `dysasymptotics.linearSize`
++   entry .frozenArray   un nuovo array congelato più corto di uno slot; richiede `dysasymptotics.linearSize` e un `ClassTag`
++       Un array vuoto si tronca in un array vuoto.
++   entry .chain   una `Chain` senza il suo ultimo elemento; richiede `dysasymptotics.unboundedSize`

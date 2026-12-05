@@ -1,0 +1,65 @@
+jiku 2 language
+
+@ 0 2 0 06e8fdd19787f0c714b4d5de651204e1
++   entry .decodable   `os.arch` のテキストを `Architecture` として読む
++       デコードが失敗することはない。認識できない名前は `Other(name)` として保持される。
+
+@ 0 7 0 035ca613a11c84a311b88f85f0dbc87e
++       XDG Base Directory 仕様は、プログラムのデータ、設定、キャッシュ、状態がどこに置かれるべきかを定める。ユーザーの環境（`XDG_DATA_HOME`、`XDG_CONFIG_DIRS`、…）が設定されていればそれに従い、設定されていなければ（`user.home` プロパティから得る）ホームディレクトリの下にある仕様の既定値を使う。
++       各メソッドは返すパスの型を型引数として取り、スコープ内に `Environment` と `System` を必要とする。
++       `Directories` は同じディレクトリの集合で、Windows では Windows の場所に置き換えたものである。
+
+@ 0 27 0 0310c934d37696b51676f2a12d066e91
++       `javaBaseEnvironment` は通常のプログラムに向く。
++       `emptyEnvironment` はテストとサンドボックスのためのものである。
++       他のライブラリが提供する二つのデーモンの環境は、呼び出しの環境とデーモンが起動されたときの環境を区別する。
++       `Environment` は名前から `Optional[Text]` への一つの関数なので、独自の環境はローカルの given として束縛したラムダである。
++   entry .javaBaseEnvironment   JVM が起動されたときの環境で、`java.lang.System.getenv` から得る
++       列挙できる。`entries` は環境全体である。
++       デーモンの中では、これはどの呼び出しの環境でもない。ランチャーはデーモンを消毒した環境で起動し、各呼び出し自身の環境はそれとともに `daemonClientEnvironment` として届く。
++   entry .emptyEnvironment   何も定義しない環境。`entries` は空のマップである
++       テストやサンドボックスのためのものである。すべての読み取りは `Unset` なので、すべての型付きの読み取りは `Environment.Error` を発生させる。
++   entry .wasiEnvironment   Wasm コンポーネントの環境で、`wasi:cli/environment` の `get-environment` から得る
++       `ambience.wasi` のソースセットにある。
++       `inline` の given なので、Wasm Component のインポートは、それを召喚する場所で、Wasm を対象にコンパイルされたコードの中で実体化する。WASI にリンクされたアプリケーションはこれを一度召喚する。
++       列挙はできず、`entries` は `Unset` である。
++   entry .daemonEnvironment   デーモンを起動した呼び出しの環境。`ethereal` が提供する
++       ランチャーはデーモンを独自の消毒した環境で起動し、デーモンの状態がたまたま誰が起動したかに左右されないようにする。そしてランチャー自身が起動されたときの環境をデーモンの標準入力に送る。
++       この given は、メモリに保持したその環境である。
++       現在の呼び出しの環境（`daemonClientEnvironment`）ではなくこれを求めるものは少ない。ランチャーがない場合（JVM を直接実行した場合）、これは JVM 自身の環境である。
++   entry .daemonClientEnvironment   デーモンの現在の呼び出しの環境。`exoskeleton` が提供する
++       スコープ内に呼び出しである `Cli` を必要とし、その環境である。つまり、デーモンを起動したシェルではなく、コマンドを実行したシェルの変数である。
++       デーモンのコマンドハンドラが読むべき環境はこれである。
+
+@ 0 14 0 0d1c0b0d730eae0312b1d558128a0748
++       デーモンの中では、各呼び出しが行われたディレクトリは JVM のものではなく `daemonClientWorkingDirectory` である。
++   entry .javaBaseWorkingDirectory   JVM の `user.dir` プロパティ
++       `systems.javaBaseSystem` に特化した `systemWorkingDirectory` である。
++   entry .systemWorkingDirectory   スコープ内の `System` から読む `user.dir`
++       `System` が必要なので、テストはシステムを固定することで作業ディレクトリを固定できる。
++       プロパティが設定されていなければパニックする。
++   entry .wasiWorkingDirectory   Wasm コンポーネントの初期ディレクトリで、`wasi:cli/environment` の `initial-cwd` から得る
++       `ambience.wasi` のソースセットにあり、召喚された場所で実体化する `inline` の given である。
++       初期ディレクトリを持たないコンポーネントでは `/` になる。
++   entry .daemonClientWorkingDirectory   現在のデーモンの呼び出しが行われたディレクトリ。`ethereal` が提供する
++       スコープ内に呼び出しである `Cli` を必要とし、その作業ディレクトリである。
++       デーモンのクライアントはそれぞれ独自の作業ディレクトリを持ち、JVM の `user.dir`（デーモンが起動されたディレクトリ）はそれについて何も教えない。
+
+@ 0 5 0 1cf185e7706a5ef316c2c42463246b40
++       `Termcap` は端末に何ができるか（ANSI エスケープを受け付けるか、色深度、幅と高さ）を示し、スタイル付きの出力はそれに合わせて描画される。
++       固定されたもの（`basicTermcap`、`xterm256Termcap`、`xtermTrueColorTermcap`）は `anticipation` ライブラリの `termcapDefinitions` パッケージにある。このパッケージの `environmentTermcap` は環境からケイパビリティを割り出す。
+
+@ 0 7 0 1d49c9f4a1e4cb970d6217def81b07d9
++   entry .environmentTermcap   `COLUMNS` と `COLORTERM`、または `tput colors` によって記述される端末
++       `Environment` が必要である。
++       ANSI エスケープは使えるものとみなす。
++       幅は、呼び出し元の文脈が設定していれば `COLUMNS` である。それがないか不正な場合（たとえば出力がファイルやパイプへリダイレクトされている場合）、幅は無制限になり、何も折り返されない。
++       色深度は、`COLORTERM` が `truecolor` なら `TrueColor` であり、そうでなければ `tput colors` を実行して読み、それが失敗すれば `NoColor` になる。
++       どちらも最初に求められたときに一度だけ遅延して計算される。
+
+@ 0 5 0 063781ae1370a98c018282a814eef652
++       WASI のインポートの `call` の実体化処理は、関数のモジュール ID を求めてスコープ内のインターフェースを参照する。
++       `ambience.wasi` のソースセットにだけある。
++   entry .wasiEnvironmentApi   同梱の `/ambience/environment.wit` から得る `wasi:cli/environment` インターフェース
++       クラスパスのリソースから読む `WasiEnvironmentApi` である。
++       `environments.wasiEnvironment` または `workingDirectories.wasiWorkingDirectory` を使うところで名前でインポートする。

@@ -1,0 +1,158 @@
+jiku 2 language
+
+@ 0 1 0 0e05ffd96db91c631e49d73a21790e7c
++ com os seus argumentos, ambiente, diretório de trabalho, streams padrão e sinais, todos
+
+@ 0 1 0 0f312455a8f8a9520aaba1b15641a556
++ [aplicação de linha de comando](cli.md) envolvido em `cli`, em vez de `application`, torna-se
+
+@ 0 2 0 141f584778fd6931122e2cda52dc2334
++ detalhes que decidem se é possível confiar nela. Cada invocação deve comportar-se *exatamente*
++ como um processo novo se comportaria: com o seu próprio ambiente e diretório de trabalho, a sua
+
+@ 0 1 0 08f87b944705bc061eb1d3dcf5afc604
++ daemon. E o daemon deve gerir-se a si mesmo: iniciar a pedido, encerrar quando estiver
+
+@ 0 1 0 179bbfe8f2ad54ae027ec88d07ffe8fa
++ Aqui esses detalhes são tratados num launcher nativo para cada plataforma e num protocolo
+
+@ 0 1 0 0aa0f1f9ae3fbafd1f6a9fb242d601c6
++ muitas invocações ao mesmo tempo, cada uma com o seu próprio contexto fiel. Um daemon que atende
+
+@ 0 2 0 15b1b98f97a2bd0c06922091298b3657
++ `Launcher.schemaText`. Cada ligação que o launcher abre começa com um documento BinTEL desse
++ schema: uma invocação com os seus argumentos e ambiente, um sinal ou um pedido de status de
+
+@ 0 1 0 0a4bc1c3f626e70507c026388742cff1
++ recusam mutuamente, em vez de se interpretarem mal.
+
+@ 0 2 0 0ff4409097c4014800c42600c1479bda
++ A primeira execução inicia o daemon. As execuções seguintes ligam-se a ele e retornam na
++ velocidade de uma ferramenta nativa. A conclusão com tab é a que mais ganha: cada pedido de
+
+@ 0 1 0 12b93ee04f0832100df7d87fe369fc06
++ imprime não chega a nenhum utilizador e normalmente se perde. `Out` e `Err` resolvem o
+
+@ 0 1 0 1a8233b8fa414a39087b35d0e8e6dc47
++ Quando o leitor desse stream vai embora, como em `mytool | head -1` depois de `head` terminar,
+
+@ 0 1 0 13fa8af1543f1d8503f59d25905571dd
++ a invocação com status 141, como `SIGPIPE` encerraria um processo que escreve num pipe.
+
+@ 0 1 0 184e69930b0092d90d4f241cbe56a963
++ thread em que é feito, as threads iniciadas sob ela e cada tarefa criada dentro dele, então um
+
+@ 0 2 0 007431b36465a8b31c25f675bd77779c
++ em qualquer um deles que não seja UTF-8 válido é entregue com U+FFFD no seu lugar. Essa é a
++ substituição que a própria JVM faz para os seus argumentos, então uma aplicação vê o que teria
+
+@ 0 1 0 0fff0c24cd60b5d0092d1fbd78d22782
++ ### O que a invocação sabe sobre o seu cliente
+
+@ 0 1 0 0b0e8eb643cb5d5d155c0dfad5deed61
++ invocação é o que o launcher lhe contou. O `resident` da invocação, um `Resident`, é o seu handle
+
+@ 0 1 0 0b669cbd2a805cb31c1172d3b72a273e
++ row  `resident.umask`  a máscara de criação de ficheiros da invocação
+
+@ 0 1 0 00d1a24902e58f8b109145fbabfd3b76
++ por `invokedAs`, enquanto todos os aliases partilham um único daemon aquecido:
+
+@ 0 1 0 1ec83fa0c276ced3104340a4c37c7fa1
++ O [sistema de ficheiros](filesystem.md#creation-masks) aplica `umask` a tudo o que a invocação
+
+@ 0 1 0 0b18eb7978fd0d601031394ec60937f2
++ [tabelas](tables.md) e texto com quebra de linha ajustam-se ao terminal como ele está agora.
+
+@ 0 1 0 1a184588fed4d62d0df3e8ab7b23bf6b
++ invocação, não ao processo partilhado. Um trap vê um `Signal`: a própria interrupção e o que
+
+@ 0 2 0 147ba1d4c912b082178020dc99d4f37d
++ O daemon aposenta-se após seis horas ocioso, ou quando os seus ficheiros de estado são removidos,
++ ou a pedido, pelo subcomando embutido `'{admin}'`:
+
+@ 0 1 0 17a7c2fcd280d4281bfa2d440c45bff2
++ row  `shutdown`  já não atende nenhuma invocação, deixa as que estão em andamento terminarem e então sai
+
+@ 0 1 0 15890142c0589a270022e8f3ff654e1b
++ precisar de descobrir o seu pid. Um executável que foi reconstruído desloca o seu daemon da mesma
+
+@ 0 1 0 01400c03c57ff11c13addc0e39fbc200
++ ### Pedindo um terminal em modo canónico
+
+@ 0 1 0 0039a936f37463a001e3f9ff0ab9db05
++ O launcher coloca o terminal em modo raw antes de se ligar, para que os pressionamentos de
+
+@ 0 1 0 0c09b6247807444a062170f18cba27a1
++ `cooked` pede ao launcher o modo canónico durante um bloco, e o modo raw é restaurado depois:
+
+@ 0 1 0 0fdb9b94ba6b211d1ad2552ec92ca021
++ esse canal, como um pipe ou um launcher mais antigo, deixa o pedido expirar sem causar dano.
+
+@ 0 1 0 16548d602290d3f10c88c2142c0e2e55
++ Invocações concorrentes de um mesmo daemon partilham um *barramento* tipado. Uma invocação
+
+@ 0 1 0 072e71d4af060e5e170d529ffc0f39c3
++ pequeno registo de configuração e o JAR da aplicação num único ficheiro executável:
+
+@ 0 1 0 16a9c164c8d93264033651cdfe3d4424
++ `xek build --polyglot mytool.jar` constrói um único ficheiro para todas elas, que executa em
+
+@ 0 1 0 04bf4561c304a07003ab90fac46a5718
++ row  `xek build`  `--polyglot`  constrói um único ficheiro para todas as plataformas
+
+@ 0 2 0 17e2fb4c17fb8754084227d00db72833
++ row  `xek build`  `--public-key` *ficheiro*  embute a chave de release
++ row  `xek build`  `--recovery-key` *ficheiro*  embute a chave de recuperação
+
+@ 0 1 0 0d7503e4aec17a370ad2befe11c0a427
++ row  `xek sign`  `--in` *ficheiro*, `--out` *ficheiro*  nomeia o binário a assinar e o resultado assinado
+
+@ 0 1 0 059b6fe297c1c47e06cc890f8688bbd4
++ O launcher encontra ou descarrega uma JVM adequada e inicia o daemon quando nenhum está em execução.
+
+@ 0 1 0 181ed05e6dff909906b8a292a1c9ca45
++ embutidos. O launcher usa-os para verificar qualquer candidato a upgrade, antes de colocá-lo
+
+@ 0 1 0 11b5da54046f42b109f045bdf2216aa4
++ `xek` também assina releases. Os seus subcomandos de assinatura precisam do Java 24 ou posterior.
+
+@ 0 1 0 0fb79d37dca4da7f1ea2a3e9454282b7
++ tenha a semente de release pode distribuir um binário que os launchers dos utilizadores vão aceitar.
+
+@ 0 2 0 0adb2add78c58dde0ee82649818f1f1f
++ Omitir `--public-key` e `--app-id` produz um binário cujo launcher rejeita *qualquer* upgrade, que
++ é a predefinição certa para um build local, onde o caminho de upgrade nunca é exercitado.
+
+@ 0 1 0 07fec9d05010ccac18f6b922ce9e8ae4
++ A assinatura então produz o ficheiro a distribuir:
+
+@ 0 2 0 146e67b92ddea5ca14a85b0831f582fb
++ ficheiro, uma [resposta HTTP](http-client.md), um [stream](streams.md). Ela escreve o candidato
++ como `<name>/.pending`, no diretório de dados da aplicação, e retorna. O launcher verifica-o no
+
+@ 0 1 0 12e321a34b7b7e1008f5a0a5e6c69923
++ `Upgrade.enabled` é falso num build sem chave, ou sem identificador de aplicação, cujo
+
+@ 0 1 0 1bd47bc8454215cb01690f48d58dc29a
++ O launcher regista o que fez com um candidato, e `Upgrade.outcome` lê esse registo de volta:
+
+@ 0 1 0 10e7a4ff029bb94a15cc51e7813c2bc1
++ `Upgrade.acknowledge()` limpa o registo, para que cada resultado seja informado uma única vez:
+
+@ 0 1 0 0a6e4933256d90f81c94f599e10bb1c6
++ O que a assinatura cobre é escolhido para que cada uma das suas partes impeça um ataque
+
+@ 0 3 0 1c20d85c97a935b4169d53c6b0eb53c9
++ row  o identificador da aplicação  instalar a release de outra aplicação no seu lugar
++ row  o byte de flag que permite um downgrade  ativá-lo depois do facto
++ row  as próprias chaves  substituir a chave de release por outra num binário de resto legítimo
+
+@ 0 1 0 1a85179922a5229c005ed8f137d5214e
++ levar uma nova chave como a sua `--public-key`, e a partir daí as releases são assinadas com a
+
+@ 0 1 0 075adb7954864d8e196ed943bf3822d3
++ é aceite e pode substituir qualquer uma das chaves.
+
+@ 0 1 0 153ed41054000ea51119c16e87917c03
++ - [Ambiente](environment.md#overriding-for-a-block) explica como cada invocação vê o seu próprio

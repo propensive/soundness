@@ -59,7 +59,7 @@ Every orphan given is unique across the whole of Soundness, judged as if the pac
 were not there. All of them are exported into `soundness`, and any two may have to
 coexist in one scope, so `import x.enabled` and `import y.enabled` cannot both exist.
 
-The corollary is that there are no toggle members. A switch is named for the behaviour
+The corollary is that there are no toggle members. A switch is named for the behavior
 it selects, on both sides:
 
 ```scala

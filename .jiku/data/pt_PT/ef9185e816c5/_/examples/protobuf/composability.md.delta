@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 03383d2e8c33394c1d0f2c3a807b1fde
++ Uma mensagem é imutável, e os seus campos são conhecidos por número. Uma lente da biblioteca de
++ óptica seleciona um campo pela sua posição, `Prim` para o campo 1, e dá uma nova mensagem com
+
+@ 0 1 0 06cb85fb46fc085015dd54ab988b5c4b
++ [Navegar numa mensagem](../../soundness/modules/protobuf.md#navigating-a-message) diz quando

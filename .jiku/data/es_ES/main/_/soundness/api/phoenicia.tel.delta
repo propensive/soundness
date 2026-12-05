@@ -1,0 +1,134 @@
+jiku 2 language
+
+@ 0 4 0 0c92507de9aed5d90ee106cb82566dec
++       Las tablas de una fuente se leen mediante `#tables`, un `Map` de `Sfnt.Table.Tag` al
++       `TableOffset` de la tabla; las etiquetas que la biblioteca no nombra se descartan.
++       `Sfnt.assemble` es la inversa: serializa un conjunto de tablas como un fichero de fuente,
++       que es como `Truetype#subset` escribe su resultado.
+
+@ 0 13 0 1650c32a890ec4af15fb6873adb25c62
++           `Stat`, `Svg`, `Vdmx`, `Vorg` y `Vvar`. El objeto compañero extrae un caso de su texto
++           (`Sfnt.Table.Otf(t"OS/2")`), con `OS/2` y `CFF ` escritos como los escribe el fichero.
++       entry .extract   la etiqueta `Otf` de un texto de cuatro caracteres, o `Unset`
++   entry .assemble   serializa tablas etiquetadas como un fichero sfnt completo, con sumas de comprobación
++       `Sfnt.assemble(version, tables)` toma la versión de cuatro bytes (los cuatro primeros
++       bytes de una fuente: `0x00010000` para TrueType) y una lista de pares `(tag, bytes)`, y
++       escribe la cabecera, un directorio ordenado por etiqueta con los campos de búsqueda que
++       exige el formato, y las tablas alineadas a cuatro bytes y rellenadas con ceros. Cada
++       entrada del directorio lleva la suma de comprobación de su tabla y, si hay una tabla `head`
++       entre ellas, su ajuste de suma de comprobación se fija para que el fichero entero sume la
++       constante del formato. La tabla `head` debe proporcionarse con su ajuste a cero.
++       `Truetype#subset` construye su resultado de este modo.
++   entry #data   los bytes del fichero de fuente
++   entry #TableOffset   una entrada del directorio: la etiqueta, la suma de comprobación, el desplazamiento y la longitud de una tabla
+
+@ 0 35 0 0d7121c47a1ae3971e23617ee33a90eb
++   entry #leftSideBearing   el espaciado lateral izquierdo de un carácter en las unidades de diseño de la fuente
++       El espaciado del glifo del carácter según `hmtx`, que continúa en su propio array para los
++       glifos más allá del recuento de métricas. Lanza `Font.Error` si falta una tabla necesaria.
++   entry #head   la tabla `head`: unidades por em, caja delimitadora, fechas de creación y el formato de `loca`
++       Desempaquetada como una `HeadTable`; lanza `Font.Error` con `MissingTable` si no está y
++       con `MagicNumber` si la constante de comprobación de la tabla no es la `0x5f0f3cf5` del
++       formato.
++   entry #cmap   la tabla `cmap`: las asignaciones de caracteres a glifos
++       Como una `CmapTable`, cuya subtabla `best` se elige por preferencia de Unicode y cuyo
++       `glyph` resuelve un carácter. Lanza `Font.Error` con `MissingTable` si no está.
++   entry #hhea   la tabla `hhea`: ascendente, descendente, interlineado y el recuento de métricas
++       Desempaquetada como una `HheaTable`; lanza `Font.Error` con `MissingTable` si no está.
++   entry #hmtx   la tabla `hmtx`: anchuras de avance y espaciados laterales izquierdos por glifo
++       Como una `HmtxTable` dimensionada por `hhea.numberOfHMetrics`; lanza `Font.Error` si falta
++       alguna de las dos tablas.
++   entry #maxp   la tabla `maxp`: el recuento de glifos
++       Como una `MaxpTable`; lanza `Font.Error` con `MissingTable` si no está.
++   entry #post   la tabla `post`: ángulo de cursiva, métricas de subrayado y si la fuente es monoespaciada
++       Como una `PostTable`; lanza `Font.Error` con `MissingTable` si no está.
++   entry #os2   la tabla `OS/2`: clases de peso y anchura, métricas tipográficas, derechos de incrustación
++       Como una `Os2Table`; lanza `Font.Error` con `MissingTable` si no está.
++   entry #name   la tabla `name`: los nombres localizados de la fuente, por `Sfnt.NameId`
++       Como una `NameTable`; lanza `Font.Error` con `MissingTable` si no está.
++   entry #fontName   el nombre PostScript de la fuente, o `Unset`
++       `name(Sfnt.NameId.PostScriptName)`, con cualquier `Font.Error` absorbido: el nombre con
++       el que los documentos PDF y PostScript hacen referencia a una fuente. `Unset` para una
++       fuente que no lo registra o que no tiene tabla `name`.
++   entry #familyName   el nombre de familia de la fuente, o `Unset`
++       `name(Sfnt.NameId.Family)`, con cualquier `Font.Error` absorbido.
++   entry #fvar   la tabla `fvar` de una fuente variable, o `Unset` para una fuente estática
++       Los ejes a lo largo de los cuales se mueven los contornos de una fuente variable, cada uno
++       con su rango. `Font.Coverage.of` lee de aquí los rangos de peso y anchura cuando la tabla está
++       presente.
++   entry #features   las características de composición que implementa la fuente, por etiqueta, según `GSUB` y `GPOS`
++       Las listas de características de las dos tablas de composición, como `Face.Feature`, sin
++       duplicados. Una fuente sin ninguna de las dos tablas no implementa ninguna. Son lo que
++       registra `Font.Coverage.of`, de modo que se rechaza un estilo tipográfico que activa una
++       característica de la que carece la fuente.
+
+@ 0 20 0 0e944d5ec2eec0541e55ab3a7ccba2d1
++     entry #offset   el desplazamiento de la tabla dentro del fichero
++     entry #version   la versión de la tabla, que decide qué campos posteriores están presentes
++     entry #weightClass   el peso en la escala 1–1000; `Weight(weightClass)` es el `Weight`
++     entry #widthClass   la clase de anchura, de 1 a 9; la nombra `Stretch.widthClass`
++     entry #fsType   los bits de derechos de incrustación
++     entry #familyClass   la clase y subclase de fuente de IBM
++     entry #selection   los bits `fsSelection`: cursiva, subrayado, negativo, contorneado, tachado, negrita, …
++     entry #typoAscender   el ascendente tipográfico
++     entry #typoDescender   el descendente tipográfico
++     entry #typoLineGap   el interlineado tipográfico
++     entry #winAscent   el ascenso de Windows: la parte superior de la región de recorte
++     entry #winDescent   el descenso de Windows: la parte inferior de la región de recorte
++     entry #xHeight   la altura de la x, desde la versión 2 de la tabla; `Unset` antes
++     entry #capHeight   la altura de las mayúsculas, desde la versión 2 de la tabla; `Unset` antes
++     entry #embeddable   si la fuente puede incrustarse en un documento
++         La incrustación instalable es 0 y, de los bits de restricción, solo `0x0002` prohíbe la
++         incrustación por completo, de modo que las fuentes de vista previa e impresión y las
++         editables cuentan como incrustables.
++     entry #italic   si los bits de selección marcan el estilo tipográfico como cursivo u oblicuo
++         El bit 0 de `fsSelection` marca un estilo tipográfico cursivo y el bit 9 uno oblicuo;
++         ambos se inclinan.
++   entry #NameTable   la tabla de nombres: cadenas localizadas y por plataforma, como los nombres de familia y PostScript
+
+@ 0 30 0 10bd53b315d267e21e0736dd7b8aa133
++           El `format` de la subtabla se analiza una sola vez, en el primer uso, como un `Format`
++           cuyo `glyph` realiza la búsqueda; el análisis se memoiza bajo un mutex para que las
++           lecturas concurrentes lo compartan.
++       entry #platformId   la plataforma de la subtabla
++       entry #encodingId   la codificación de la subtabla
++       entry #offset   el desplazamiento de la subtabla dentro del fichero
++       entry #formatId   el número de formato de la subtabla, leído de forma anticipada
++       entry #format   la subtabla analizada, que lanza `Font.Error` con `UnknownFormat` para un formato que no se lee
++       entry #Segment   un segmento de formato 4: un rango de caracteres con su delta y su desplazamiento de rango
++         entry #start   el primer carácter del segmento
++         entry #end   el último carácter del segmento
++         entry #delta   se suma a un carácter para dar su glifo, cuando el desplazamiento de rango es cero
++         entry #rangeOffset   distinto de cero cuando el segmento pasa indirectamente por el array de ids de glifo
++       entry #Format   lo que puede hacer toda subtabla analizada: asignar a un carácter un glifo de esta fuente
++         entry #glyph   el glifo de un carácter, o el glifo 0 si no está asignado
++       entry #Format0   un array de ids de glifo indexado por bytes, solo para los primeros 256 códigos de carácter
++         entry #start   el desplazamiento del array
++         entry #glyph   el glifo de un carácter inferior a 256 o, si no, el glifo 0
++       entry #Format4   rangos segmentados sobre el Plano Multilingüe Básico, por delta o por indirección
++         entry #idRangeOffsetsStart   el desplazamiento del array de desplazamientos de rango, respecto al que son relativas las indirecciones
++         entry #segments   los segmentos, en el orden de sus caracteres finales
++         entry #glyph   el glifo de un carácter: se encuentra por segmento, y después por delta o mediante el array de ids de glifo
++       entry #Format6   una serie densa de ids de glifo para un rango contiguo de códigos de carácter
++         entry #first   el primer código de carácter de la serie
++         entry #count   el número de códigos de la serie
++         entry #start   el desplazamiento del array de ids de glifo
++         entry #glyph   el glifo de un carácter dentro de la serie o, si no, el glifo 0
++       entry #Format12   grupos de asignaciones secuenciales que cubren todo Unicode, con búsqueda binaria
++         entry #groupCount   el número de grupos
++         entry #start   el desplazamiento del array de grupos
++         entry #glyph   el glifo de un carácter, por búsqueda binaria sobre los grupos
+
+@ 0 4 0 02b6fede37f4de701e90c2f28720ff75
++       Cada representador declara su propio medio como un trait con un objeto compañero, y en
++       ese objeto compañero viven, en el ámbito implícito, las provisiones que ese medio
++       siempre puede satisfacer: el `object Web` de cataclysm contiene las familias genéricas de
++       CSS, y el `object Print` de facsimile las catorce fuentes estándar de PDF. Una prueba o
++       un representador propio declara uno en una línea:
+
+@ 0 5 0 0a50e9ef2b02585b1fd58229342d76d9
++       Una provisión es `Locative`: si se crea a partir de un recurso del classpath
++       (`Typesettable.embedded (cp"/fonts/Inter.ttf")`), conserva la ruta como su `Locus`, y una
++       `Font` creada a partir de ella se comprueba contra el fichero mientras se compila el
++       código. El tipo completo se pone entonces entre paréntesis en un given con nombre, puesto
++       que, de otro modo, una cadena infija con un tipo literal no se admite en el tipo del given:

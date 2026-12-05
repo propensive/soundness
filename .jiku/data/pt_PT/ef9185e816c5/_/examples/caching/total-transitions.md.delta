@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 05eebf650f7d8083131b1a9cc77e2c9b
++ Um `LruCache` pode ter descartado qualquer chave, então uma consulta que só devolvesse o que está

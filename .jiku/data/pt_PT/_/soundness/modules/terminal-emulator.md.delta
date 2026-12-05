@@ -1,0 +1,80 @@
+jiku 2 language
+
+@ 0 2 0 156dcf06bf6b138305512bd7275293ab
++ um terminal. Um `Pty` é um, sem ecrã. Ele consome texto carregado de sequências de escape ANSI e
++ mantém o estado que um terminal real manteria: uma grelha de caracteres com os seus estilos, o
+
+@ 0 2 0 083cdb7cf7ce35661063db378281749a
++ A saída de uma aplicação de terminal não é texto. É um programa na linguagem de controlo do
++ terminal: movimentos do cursor, mudanças de estilo e limpezas do ecrã, misturados com caracteres.
+
+@ 0 2 0 10c461ba271ccb641c752d50a564fcc9
++ o mesmo ecrã. Não fazer asserção alguma deixa o comportamento interativo sem teste. O que um teste
++ quer verificar é o *efeito*: o que o ecrã mostra, onde está o cursor e que cor uma célula
+
+@ 0 1 0 163a024edb9a943f016c07c4a146b5cb
++ Um `Pty` calcula esse efeito. Ele implementa as sequências de controlo do VT100 e do xterm:
+
+@ 0 1 0 1455b7fc4e2d94f80d48d58bd764b6a7
++ grafemas mantidos inteiros. Um ecrã que é um valor imutável, transformado por cada sequência de
+
+@ 0 1 0 19b1f5039f4f622e0165d8ed44b4e02b
++ permite que eles imprimam os seus resultados:
+
+@ 0 1 0 156a148bbf7e4bec14af9135ac80aec8
++ ### Alimentar um terminal
+
+@ 0 1 0 1c6cbb44df91808908f319873e222369
++ As sequências de escape na entrada fazem o que fariam num ecrã. Esta move o cursor para a
+
+@ 0 1 0 1b05169a4315389e0bfbf855d223e753
++ descobre que a sua aplicação emite sequências quebradas, onde um terminal real as estropiaria em
+
+@ 0 1 0 1745d23218fa2c411aaf8fab42364d2b
++ ### Inspecionar o ecrã
+
+@ 0 1 0 1edefcf1989fbe6a1553f0e36bb3c6aa
++ O buffer do ecrã responde por cada célula: o seu carácter, o seu estilo, incluindo negrito, itálico e
+
+@ 0 2 0 173cb603f2120ffc160d4a4137906dd8
++ O título da janela chega por uma sequência de comando do sistema operativo, terminada pelo
++ carácter de campainha ou por um terminador de string. As duas grafias são aceites, já que as
+
+@ 0 1 0 1221d9788974e5601c4bbec1fbd67707
++ row  CR, LF, BS, FF  retorno de carro, avanço de linha, retrocesso e avanço de página, como num terminal
+
+@ 0 1 0 11de8a6e1ea4eb6d08874fdd96aced56
++ row  outros controlos C0  ignorados
+
+@ 0 2 0 0ba2d0a1797be5b406e5293d2ea4dd93
++ row  `CSI J`, `CSI K`, `CSI X`  apagam o ecrã, a linha ou caracteres; `ED 2` limpa o ecrã e `EL 2` a linha
++ row  `CSI @`, `CSI P`, `CSI L`, `CSI M`, `CSI b`  inserem e removem caracteres e linhas, e repetem um carácter
+
+@ 0 1 0 076044eb4ce813280273ba87715028fd
++ row  `ESC 7`, `ESC 8`, `CSI s`, `CSI u`  guardam e restauram o cursor, como `DECSC` e `DECRC`
+
+@ 0 2 0 14a4d91a8bc53429094acd1941b37d51
++ row  `CSI ?1049`, `CSI ?1047`, `CSI ?47`  entram no ecrã alternativo e saem dele
++ row  `CSI ?1004`, `CSI ?2004`  modos de deteção de foco e de bracketed paste
+
+@ 0 3 0 08e6aa6c0094d42e15cbd5f4c95ea34c
++ row  `DCS`, `APC`, `PM`, `SOS`  absorvidos até ao seu terminador
++ row  `ESC c`  `RIS`: redefine o terminal para o seu estado inicial
++ row  designações de conjunto de caracteres, `SS2`, `SS3`  ignoradas: só o conjunto de caracteres predefinido é suportado
+
+@ 0 1 0 0b5f942d07e26e220fb52d06d2707556
++ Os estilos por `SGR` cobrem as flags de atributo, as dezasseis cores da paleta, com as suas
+
+@ 0 1 0 058d0eb76c985f4b09e448ad04302dc7
++ com `SGR 0` afeta as células escritas depois, não as que já estão no ecrã, exatamente como num
+
+@ 0 2 0 1005e081ec0801d606b30614134fc7d4
++ consulta de atributos do dispositivo. Um `Pty` produz essas respostas no seu stream de saída. Uma
++ aplicação que interroga o seu terminal pode, portanto, ser testada contra as respostas que
+
+@ 0 1 0 14aec312ab7ba363140d2c5c8efe8db7
++ [terminal](terminal.md) executa contra um `Pty`, e as asserções leem o ecrã.
+
+@ 0 2 0 08290b265ec5d2880246fa53a6b74212
++ - [Processos](processes.md#on-a-terminal) executa um programa real num pseudoterminal do
++   sistema operativo.

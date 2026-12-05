@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 02794bb9e4c741ec0985fe12a32d162b
++       column  Caso
++       column  Oggetto PDF
++       column  Note
++       row  `Nil`  l'oggetto `null`  una voce di dizionario il cui valore è `Nil` equivale a una chiave assente, cosa che `apply` rispetta
++       row  `Truth(value)`  un booleano
++       row  `Integral(value)`  un intero  come `Long`
++       row  `Real(value)`  un numero reale  come `Double`; `double` legge entrambi i tipi numerici, e la distinzione viene conservata per la scrittura
++       row  `Name(text)`  un nome, come `/Type`  senza la barra
++       row  `Chars(bytes)`  una stringa  come i suoi byte grezzi; la loro interpretazione (PDFDocEncoding, UTF-16, date) è rimandata a `text` e allo strato tipizzato
++       row  `Sequence(elements)`  un array
++       row  `Dictionary(entries)`  un dizionario
++       row  `Body(entries, start)`  uno stream  un *localizzatore*: il suo dizionario e l'offset nel file del suo payload grezzo, che si legge solo tramite `Pdf#payload` o `Pdf#spring`; uno stream creato da `newStream` ha uno `start` negativo, che fa da chiave ai suoi byte nella sovrapposizione di scrittura
++       row  `Ref(number, generation)`  un riferimento indiretto  risolto da `Pdf#apply` o `Pdf#resolved`

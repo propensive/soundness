@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 025b3b7b1c1288dc03ed756799f57236
++ Um prompt não é respondido de imediato. O agente trabalha, transmite o seu progresso, pede
+
+@ 0 1 0 0f065bafc36522fd03a9dad2c59e1555
++ ela devolve o motivo da parada quando o turno termina, e as atualizações vão para um handler

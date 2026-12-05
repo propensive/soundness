@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 3 0 1ebf5f7e3b2127ec11b597d4e67ddb9f
++ - `m` é o número do módulo em que o erro está, conforme dado pela [lista de módulos](modules.md) e
++   por `bolt.tel`: os módulos são numerados numa ordem em que cada um vem depois daqueles de que
++   depende, tal como estavam quando cada um foi numerado, e um novo módulo recebe o próximo número;
+
+@ 0 2 0 1caf6954cd31564c06d35db1f4beb44f
++ `bolt.tel`, ao lado deste ficheiro, é o registo de todos os códigos: o número e o nome de cada
++ módulo, erro e variante, no schema `bolt`. O índice de códigos bolt nomeia-o como sendo o do
+
+@ 0 1 0 17d51da8de85508d0339e53fb3af1805
++ aposentado é registado ali, na mesma alteração. Um nome fica em kebab-case, e escreve por extenso
+
+@ 0 6 0 139a361966905b6516b2764f645c8820
++ Um código nunca é reutilizado. Quando um erro é removido, a sua página permanece, marcada como
++ `(retired)`, dizendo o que aconteceu com ele, e o seu número é marcado como aposentado em
++ `bolt.tel`: uma referência ao código vinda de uma versão mais antiga ainda é resolvida, e o número
++ não pode ser alocado de novo por acidente. Uma página aposentada diz o que substituiu o código em
++ uma tabela `Was` e `Now`, com uma linha para o código e para cada uma das suas variantes que tenha
++ um sucessor, mesmo quando há apenas um.

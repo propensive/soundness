@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 5 0 0d9fb50b0e765b46144f2f79a2990494
++ Um handler que casa pela estrutura é verificado pelo compilador — um motivo renomeado quebra o
++ casamento, e não o comportamento em produção — e pode ser exatamente tão discriminante quanto a
++ situação exige, ao passo que casar strings de mensagens é frágil em todos os sentidos. A mensagem
++ que uma pessoa lê e a estrutura que um programa casa são duas renderizações de um mesmo valor,
++ então nunca podem discordar.
+
+@ 0 4 0 1aa054d31564a2231b06a9c278ca7fef
++ A defesa é que a cerimônia é proporcional à importância do erro e é paga uma vez por tipo de
++ erro, enquanto o benefício é colhido em cada handler — e que a alternativa se degrada de forma
++ previsível: as mensagens em string passam a ser casadas, depois as mensagens são melhoradas, e o
++ casamento quebra em silêncio.

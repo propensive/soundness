@@ -1,0 +1,153 @@
+jiku 2 language
+
+@ 0 1 0 1e07cf5d3cf2e07c0b352ac751381935
++     _Tessellate_ é a camada de layout partilhada pelas bibliotecas de terminal e de tabelas do
+
+@ 0 2 0 0b703f7eb2201d650f1f11a53a42deb8
++     elementos sejam `Char`s — numa grade de células de largura fixa, medindo cada linha pela sua
++     largura de exibição e não pelo seu comprimento, de modo que caracteres largos do leste asiático,
+
+@ 0 1 0 10e772c787e26a6209354afdc454b358
++     As suas peças são pequenas e independentes:
+
+@ 0 1 0 0dd7310e55a1240e0691390da2f67985
++     - `BoxLine`, `LineCharset` e `BoxDrawing` escolhem o carácter de desenho de caixa para uma
+
+@ 0 1 0 0bc86f5667f2a7c70d3c484ec2f2079c
++     Cada método de medição precisa de um `Text is Measurable` no âmbito, que vem de um
+
+@ 0 2 0 0cdc6ccf0fe54b761acc10322079efa1
++     Posições dentro do conteúdo são offsets de char no seu texto puro, de modo que a indexação
++     do próprio conteúdo precisa concordar com os chars do seu texto puro, o que vale para
+
+@ 0 4 0 089de68302de4a300ca103c3fc538173
++       elementos `Char` — `Text`, `Teletype` — e devolvem o mesmo tipo, de modo que um texto com
++       estilo mantém os seus estilos ao longo das linhas em que é quebrado. Cada largura é medida por
++       cluster de grafemas sob o `Text is Measurable` no âmbito: um cluster é tão largo quanto o seu
++       codepoint mais largo, de modo que uma marca combinante acompanha o seu carácter base, e uma
+
+@ 0 1 0 1c3e663292f47b3d10e4052d510e4b1e
++         `Flow.wrap(content, width)` devolve uma `Sequence` de linhas. Uma quebra forçada (`\n` ou
+
+@ 0 4 0 057ecc1feac65678108ddb00e08a411f
++         da palavra que transborda que ainda caiba com `hyphen` (por omissão `t"-"`) acrescentado;
++         não havendo, a linha quebra no seu último espaço; não havendo, a palavra longa demais
++         continua além da largura. Uma largura abaixo de 1 devolve o conteúdo como uma única
++         linha. Sem hifenização no âmbito, usa-se o fallback do objeto companheiro; a hifenização
+
+@ 0 1 0 03e6d24d6952cb1101f598390a032904
++         `e"$Bg(green)( ✓ )"` precisa das três células — e só são cortados até à largura, já que o
+
+@ 0 1 0 18e437288175a88a00be8763dbf757f3
++         `unbreakable` nomeia trechos do conteúdo (como `Interval`s de offsets de char no seu texto
+
+@ 0 1 0 1d191ad19ae95f611feb8ea0e1c22a5e
++         prosa. Os espaços de um trecho não são oportunidades de quebra e os seus pontos de
+
+@ 0 1 0 04db2f6f603293c1153d7c9ebe5dffe6
++         Precisa de um `Text is Measurable` e de uma `Hyphenation` no âmbito.
+
+@ 0 2 0 0a1426376128065d1b816c73db37b5f1
++       (`Alignment.Left` por omissão). `last` é passado ao alinhamento e diz a
++       `Alignment.Justify` se a linha termina o seu parágrafo.
+
+@ 0 4 0 092059ef8b21f36d13c6935280250aa6
++       O conteúdo que já cabe é devolvido sem alteração. Caso contrário, são mantidos tantos
++       clusters de grafemas inteiros quantos couberem com `ellipsis` (por omissão `t"…"`)
++       acrescentado, de modo que um carácter largo nunca fica dividido pelo corte. O resultado
++       pode ser mais estreito que a largura; `.fit` preenche-o.
+
+@ 0 1 0 1968cbc297b057141c27230492160c34
++       Distribuição por carácter, por cluster de grafemas, como o próprio terminal quebra uma
+
+@ 0 2 0 15f7fb27b7a42b78011667c64cfd2344
++   entry .minContent   a menor largura em que o conteúdo pode ser quebrado sem transbordar: a sua palavra mais larga
++       A largura de exibição da sua palavra mais larga, sendo as palavras delimitadas por espaços
+
+@ 0 1 0 0d349b9f8c6b15020c21ddfb96f6c16f
++   entry .natural   a largura que o conteúdo ocupa sem quebra: a sua linha forçada mais larga
+
+@ 0 1 0 0ece561d8dee32321ae422d4d0d77a87
++       de modo que o conteúdo mais largo que a largura é devolvido como está (`Flow.fit` trunca
+
+@ 0 2 0 164390cb2a0c212c15b811343509739b
++       `pad(content, width, last)`, com `last` verdadeiro por omissão; só `Justify` o leva em
++       conta. Precisa de um `Text is Measurable` no âmbito.
+
+@ 0 2 0 1c481c5a4d13a9fd1ddd7e563b0d306f
++       transbordar (a sua palavra mais larga, no caso de texto), e `natural` a extensão que ele ocupa
++       dado espaço ilimitado (a sua linha mais larga). `Flow.metrics` mede texto, e
+
+@ 0 1 0 0ff6a029332d417d0e6aa1e144a05a58
++ entry .Flex   uma trilha que disputa espaço ao longo de um eixo: as suas métricas, o seu peso, o seu limite e o seu comportamento ao recolher
+
+@ 0 2 0 06ee379b333245da0a994686e57c6d9e
++       `#metrics` do seu conteúdo, o `#weight` com que ela demanda espaço sobrando (`1.0` por
++       omissão), um limite superior opcional `#max`, e se ela é `#collapsible`: descartada por
+
+@ 0 2 0 03e869f2fbf5494007886c617f311af3
++   entry .content   uma trilha cujos limites derivam apenas do seu conteúdo
++       Ela encolhe até ao seu mínimo, nunca cresce além da sua largura natural, e demanda espaço
+
+@ 0 1 0 16a007cc34a701621ac1ce8180251702
++         empate) é descartada, e o seu tamanho é `Unset`. Se nada mais puder ser recolhido, os
+
+@ 0 3 0 0c245e2500b046ee199a4df8a054abaa
++         espaçamentos é proporcional ao seu peso. Uma trilha cuja parte ficaria abaixo do seu mínimo
++         é fixada no mínimo, e uma cuja parte excederia o seu `max` é fixada no máximo, com o resto
++         redistribuído entre as outras até que nada mude. As trilhas livres então recebem as suas
+
+@ 0 1 0 0858820436cd117a0e9080b7aa28a8d9
++   entry #metrics   as larguras intrínsecas do conteúdo da trilha; o seu mínimo é um limite inferior
+
+@ 0 1 0 0d742ae59fb7e06e0f0dfea68a322137
++ entry .Reflowable   conteúdo que negocia com um layout retangular: as suas larguras, a sua altura, as suas linhas
+
+@ 0 3 0 0247accc4efdde0607ef477402c4bd20
++       Um `Reflowable` informa as larguras intrínsecas que o seu conteúdo quer (`#metrics`), quantas
++       linhas ele ocupa numa largura candidata (`#height`) e, por fim, dispõe-se em linhas de
++       exatamente a largura acertada (`#flow`). O seu `#Line` é o tipo de uma linha renderizada:
+
+@ 0 1 0 0202e5daa0f3677c1abd87f29427af7b
++       Cada `Textual` com elementos `Char` é reorganizável por meio de `.textual`, no âmbito
+
+@ 0 1 0 1f42f0001b4755ef14755602676062a2
++       As células de tabela do escritoire e os painéis do ultimatum recebem o seu conteúdo por meio
+
+@ 0 3 0 17008aefd89f94900b1a10b386b40632
++   entry .textual   torna reorganizável qualquer `Textual` de elementos `Char`, com linhas do seu próprio tipo
++       As métricas vêm de `Flow.metrics`; as linhas vêm de `Flow.wrap`, cada uma preenchida até à
++       largura conforme o alinhamento, sendo a linha final tratada como a última do seu
+
+@ 0 3 0 125c5501097db2a11ef8ddc418cc129c
++   entry #metrics   as larguras intrínsecas do conteúdo, sob o `Text is Measurable` no âmbito
++   entry #height   quantas linhas o conteúdo ocupa numa largura
++       Por omissão, o número de linhas que `#flow` produz nessa largura, alinhadas à esquerda.
+
+@ 0 1 0 1a102d690dfc2d93181ec1c1187ae87c
++       Precisa de um `Text is Measurable` e de uma `Hyphenation` no âmbito.
+
+@ 0 2 0 11fdec51e93954051fdb581d315da71c
++     Uma enumeração de quatro casos. Um carácter de desenho de caixa é escolhido pelos pesos de
++     os seus quatro braços — em cima, à direita, em baixo e à esquerda — por meio de
+
+@ 0 1 0 1c3a08e151da35f716fa933627237a38
++     em baixo com `Blank` dos dois lados é uma linha vertical.
+
+@ 0 1 0 0793c18a19628e021125e76a17c3dc19
++       `Ascii` aproxima cada carácter com `-`, `|` e `+`, para um terminal sem Unicode.
+
+@ 0 3 0 1066b5e13ca2c1c910ef90d2d3032e4c
++   entry #apply   o carácter de junção para quatro braços, ou a tabela inteira de caracteres
++       `charset(top, right, bottom, left)` dá o carácter cujos braços têm esses pesos de
++       `BoxLine`, cada um `Blank` por omissão. `charset()` dá a tabela inteira do charset, como um
+
+@ 0 1 0 187db5ba45827e4b10d41c8656d724a6
++       Uma combinação sem carácter próprio recebe o mais próximo disponível.
+
+@ 0 2 0 0669d68397f6cdde1a238e63b617b702
++   entry .roundedChars   a tabela de `LineCharset.Rounded`: como a predefinida, com cantos finos arredondados
++   entry .simple   o carácter de uma linha reta ou de um cruzamento, a partir de um peso vertical e um horizontal
+
+@ 0 1 0 12909ea6fdbdffb619c5848c9efb2a84
++       `charset(vertical, horizontal, vertical, horizontal)`: o peso vertical em cima e em baixo,

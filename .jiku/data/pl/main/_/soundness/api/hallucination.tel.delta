@@ -1,0 +1,258 @@
+jiku 2 language
+
+@ 0 7 0 156d20e75e8e7cc6089f97432367616b
++     _Hallucination_ odczytuje i zapisuje obrazy rastrowe – PNG, JPEG, WebP, GIF i BMP – jako
++     wartości `Raster`: niemutowalną siatkę pikseli, która zna swoją szerokość i wysokość,
++     odczytuje każdy piksel jako typowany kolor i niesie swój **format** w typie, tak że
++     `Raster in Png` i `Raster in Jpeg` są różnymi typami, a konwersja między nimi to jedna
++     metoda, `to[Jpeg]`. `BufferedImage` z JVM jest mutowalny, zapomina format, z którego
++     pochodzi, i każdą decyzję o kodowaniu pozostawia wywołaniom sterowanym flagami; `Raster`
++     jest wartością, a odczyt bajtów, które nie są wskazanym formatem, daje typowany
++     `Raster.Error`, a nie null.
+
+@ 0 4 0 1ec6401426790b801efc32b59a09082d
++     Odczyt to ten sam `read[…]`, który oferuje każde inne źródło, ze wskazaniem formatu jako
++     postaci rastra; zapis to odczyt rastra jako `Data`, przez given `Streamable` w obiekcie
++     towarzyszącym `Raster`. Raster o nieznanym formacie jest rozpoznawany po początkowych
++     bajtach przez `Raster(data)`, spośród formatów wskazanych przez `Raster.Formats`
++     w zasięgu.
+
+@ 0 15 0 02503a5d5abeda5f1a900d70dadc6230
++     - `hallucination.core` – `Raster`, `Raster.Error`, `Raster.Formats`, `Rasterizable`,
++       `Descriptor`, `Canvas` oraz rozszerzenia `pixel` i `repack`. Na JVM zawiera też most
++       do `javax.imageio`, z którego korzystają backendy formatów.
++     - `hallucination.bmp`, `hallucination.gif`, `hallucination.jpeg`, `hallucination.png` –
++       po jednym kodeku, z implementacją w czystej Scali kompilowaną na każdej platformie. Na
++       JVM dekodowanie i kodowanie przechodzą przez `javax.imageio`, którego natywne kodeki są
++       szybsze; na Scala.js i WASI używany jest czysty kodek. Każdy dodaje given
++       z `construables` (`pngConstruable`, …) wiążący typ mediów formatu z `Raster in Png`.
++     - `hallucination.webp` – kodek WebP, stratny VP8 i bezstratny VP8L, w czystej Scali na
++       każdej platformie, ponieważ żadne standardowe JRE nie ma czytnika WebP.
++     - `hallucination.formats` – given `allRasterFormats`, `Raster.Formats` ze wszystkimi
++       pięcioma, aby `Raster(data)` rozpoznawał każdy format zaimplementowany w bibliotece;
++       konsoliduje wszystkie kodeki.
++     - `hallucination.canvas` – `CanvasHandle`, `RasterOpenable` i given `canvasOpenable`,
++       nad `Openable` z aperture.
+
+@ 0 3 0 08a478a6961a857d12fa0a8c1ec86d6c
++       Raster buduje się z funkcji pikseli za pomocą `.apply`, dekoduje z bajtów za pomocą
++       `data.read[Raster in Png]` (przez `.aggregable`) lub rozpoznaje po początkowych bajtach
++       za pomocą `Raster(data)`, a zapisuje za pomocą `raster.to[Png].read[Data]` (przez
+
+@ 0 9 0 10aaece98cd5fcb70b32734c86e1a4b6
++       `Raster(input)`, dla dowolnego `input`, które jest `Streamable by Data` (bajty, plik,
++       treść odpowiedzi), odczytuje całe wejście i dekoduje je w tym spośród formatów
++       wskazanych przez `Raster.Formats` w zasięgu, który rozpozna jego początkowe bajty,
++       w kolejności, w jakiej je wskazano. Wymaga `Tactic[Raster.Error]` i zgłasza
++       `Raster.Error` bez formatu (`rasterizable` jest `Unset`), gdy żaden kandydat nie rozpozna
++       danych, albo własny błąd rozpoznanego formatu, gdy jego kodek je odrzuci. Rozpoznać
++       można tylko format, który został skonsolidowany i wskazany: `import
++       soundness.allRasterFormats` (z `hallucination.formats`) wskazuje wszystkie pięć, a given
++       `Raster.Formats(Png(), Jpeg())` zawęża kandydatów do tych, które program kompiluje.
+
+@ 0 11 0 038f7991c877e27d1e03f243888a406a
++       Wynikiem rozpoznającego przeciążenia jest zwykły `Raster`, bez fantomu postaci: format
++       jest faktem czasu wykonania, więc przed zapisem trzeba go rastrowi nadać za pomocą
++       `to[Png]`.
++   entry .streamable   zapisuje `Raster in <format>` jako bajty formatu, jako `raster.read[Data]`
++       Given, który czyni raster z fantomem postaci `Streamable by Data`: odczyt
++       `Raster in Png` jako `Data` koduje go kodekiem `Png`, a ten sam raster odczytany przez
++       `to[Jpeg]` koduje się jako JPEG. Wymaga w zasięgu `<format> is Rasterizable`, które
++       dostarcza obiekt towarzyszący każdego formatu, więc import nie jest potrzebny; rastra bez
++       fantomu postaci nie da się zapisać, dopóki `to[Format]` mu go nie nada. Zakodowana
++       postać to 8-bitowy truecolor, z kanałem alfa tam, gdzie niosą go zarówno układ rastra,
++       jak i format (`Rasterizable#alpha`); JPEG i BMP odrzucają alfę, a GIF kwantyzuje do
++       palety 256 kolorów.
+
+@ 0 8 0 043917d5003344d70f5775541ba3309a
++       Ten sam given odczytuje jako raster plik, zasób ze ścieżki klas lub treść odpowiedzi
++       HTTP, ponieważ każde z nich jest `Streamable by Data`.
++   entry .aggregable2   dekoduje bajty jako zwykły `Raster`, rozpoznając format po początkowych bajtach
++       Given, który czyni sam `Raster` `Aggregable by Data`, więc `data.read[Raster]` działa bez
++       wskazywania formatu. To `Raster(data)` w postaci givena: wymaga w zasięgu
++       `Raster.Formats` (takiego jak `allRasterFormats`) i `Tactic[Raster.Error]`, a gdy żaden
++       kandydat nie rozpozna bajtów, zgłasza `Raster.Error` bez formatu.
++   entry .Error   zgłaszany, gdy bajtów nie da się odczytać jako obrazu rastrowego
+
+@ 0 6 0 159f310335aa987e0b8637920b4f6b6a
++         _unable to read the raster image in `format` format_, gdzie format to
++         `Rasterizable#name` kodeka, który zawiódł (`PNG`, `JPEG`, `WEBP`, `GIF`, `BMP`), lub
++         `unspecified`, gdy `Raster(data)` nie znalazł formatu, który rozpoznałby bajty. Jest
++         zgłaszany przez giveny `Aggregable`, przez `Rasterizable#read` i `Rasterizable#decode`
++         oraz przez `Raster(data)`. Jest klasą case, więc dwa błędy dla tego samego formatu
++         i przyczyny są równe, i w ten sposób test sprawdza, który kodek odrzucił jego wejście:
+
+@ 0 3 0 18068310f7f415861eb7e42a3cddeead
++     entry #rasterizable   format, którego kodek zawiódł, albo `Unset`, gdy nie rozpoznano żadnego formatu
++     entry #reason   `Raster.Error.Reason` z czystego kodeka albo `Unset` z backendu `javax.imageio`
++   entry .Formats   formaty, których `Raster(data)` spróbuje po kolei, gdy format nie został wskazany
+
+@ 0 5 0 0c1808e2d9e615ea1ebad1e4368e3bff
++         `Raster` dekodowany bez wskazanego formatu musi rozpoznać go po początkowych bajtach
++         danych, a rozpoznać może tylko format, którego kodek został skonsolidowany: każdy kodek
++         jest osobnym komponentem. Dlatego kandydaci są wartością kontekstową,
++         `Raster.Formats`, która wymienia elementy `Rasterizable` do wypróbowania po kolei;
++         `#recognise` zwraca pierwszy, którego `sniff` akceptuje dane.
+
+@ 0 32 0 058435afb4537a44060f7893e30c28c3
++         `hallucination.formats` dostarcza `allRasterFormats`, given ze wszystkimi pięcioma,
++         dla programu, któremu nie przeszkadza skonsolidowanie każdego kodeka; program, który
++         konsoliduje mniej, dostarcza własny.
++     entry .apply   `Raster.Formats` z podanych kodeków, w kolejności, w jakiej mają być próbowane
++         `Raster.Formats(Png(), Jpeg(), Gif())`: każdy argument jest `Rasterizable`, które
++         zwraca `apply` obiektu towarzyszącego każdego formatu.
++     entry #candidates   kodeki do wypróbowania, po kolei
++     entry #recognise   pierwszy kandydat, którego `sniff` akceptuje dane, albo `Unset`
++         Odczytuje tylko początkowe bajty: PNG po ośmiobajtowej sygnaturze, JPEG po znaczniku
++         SOI, GIF po `GIF`, BMP po `BM`, WebP po nagłówku `RIFF`/`WEBP`. Puste dane i dane
++         w żadnym ze wskazanych formatów dają `Unset`. Rozpoznanie nie mówi nic o tym, czy
++         reszta danych da się zdekodować.
++   entry #width   szerokość obrazu w pikselach
++   entry #height   wysokość obrazu w pikselach
++   entry #descriptor   opis układu pikseli w czasie wykonania: etykieta i głębia każdego kanału
++       `Descriptor` – osiągany jako `hallucination.Descriptor`, ponieważ nie jest eksportowany
++       do modułu zbiorczego – ustalony podczas budowania rastra z jego statycznego układu.
++       Korzystają z niego operacje niezależne od układu: `descriptor.hasAlpha`,
++       `descriptor.alpha(word)`, `descriptor.chroma(word)`. Deskryptor zdekodowanego obrazu ma
++       kanały ośmiobitowe: `Rgb` lub `Rgba`.
++   entry #Operand   układ pikseli, krotka typów kanałów, gdy typ rastra go określa
++       Składowa typu stojąca za `Raster by Rgba`: `Tuple` typów kanałów z iridescence, takich
++       jak `Channel.Red[8]`. Jest fantomem: układ jest ustalany podczas budowania rastra,
++       a doprecyzowanie zapisuje go dla `pixel` i płótna. Raster odczytany z bajtów nie ma
++       układu w typie; `repack[Rgba]` mu go nadaje.
++   entry #apply   piksel w `(x, y)` jako `Chroma`, niezależnie od układu
++       `raster(x, y)` odczytuje słowo piksela i przeskalowuje jego kanały do 24-bitowego RGB
++       przez deskryptor: kanały układu RGB są przeskalowywane do ośmiu bitów, układ CMYK lub
++       w skali szarości jest konwertowany przez swój model koloru, a alfa jest ignorowana.
++       Współrzędne biegną od lewego górnego rogu, `x` w poprzek, a `y` w dół. Wynikiem jest
++       `Chroma` z iridescence, z `red`, `green` i `blue` jako bajtami. W przypadku rastra
++       z typowanym układem rozszerzenie `pixel` odczytuje typowany `Pixel` bez żadnej
++       konwersji.
+
+@ 0 8 0 01720ea67753f6cc0e77f4c5a4b09f0d
++       `Descriptor` to lista elementów `Descriptor.Entry`, po jednym na kanał, od najbardziej
++       znaczącego, na przykład `red` 8, `green` 8, `blue` 8, `alpha` 8 dla `Rgba`. Każdy
++       `Raster` przechowuje jeden jako swój `descriptor`, ustalony podczas budowania z jego
++       statycznego układu, i napędza on operacje, które nie mogą korzystać z akcesorów inline
++       `Pixel`, ponieważ są generyczne względem układu: `Raster#apply`, `repack`, given
++       `Graphical` i kodeki. Odczytuje dowolne słowo piksela jako kolor (`#chroma`, `#srgb`,
++       `#alpha`) i pakuje kolor do słowa (`#pack`), próbując RGB, potem CMYK, a potem skali
++       szarości, w zależności od tego, które grupy kanałów układ ma w całości.
+
+@ 0 36 0 023f69c6d6882f5b0e21df8536877622
++         `Descriptor.Entry(label, depth)`: etykieta to nazwa kanału taka, jaką podaje
++         `Channel.Label` z iridescence (`red`, `green`, `blue`, `alpha`, `cyan`, `magenta`,
++         `yellow`, `key`, `grey`), a głębia to liczba zajmowanych przez niego bitów.
++     entry #label   nazwa kanału, na przykład `red` lub `alpha`
++     entry #depth   szerokość kanału w bitach
++   entry .rgb   deskryptor ośmiobitowego układu `Rgb`
++   entry .rgba   deskryptor ośmiobitowego układu `Rgba`
++   entry .of   deskryptor statycznego układu: `Descriptor.of[(Channel.Red[5], Channel.Green[6], Channel.Blue[5])]`
++       Metoda inline, która przechodzi krotkę układu podczas kompilacji kodu, odczytując
++       etykietę i głębię każdego kanału z funkcji typów `Channel` z iridescence, i buduje
++       wpisy jako wartości.
++   entry #entries   kanały, od najbardziej znaczącego
++   entry #totalBits   liczba bitów zajmowanych przez jeden piksel: suma głębi kanałów
++   entry #storageBits   szerokość prymitywu, w którym przechowywany jest piksel: 8, 16, 32 lub 64
++       Najmniejszy spośród byte, short, int i long, który mieści `#totalBits`; raster o tym
++       układzie jest płaską tablicą tego prymitywu.
++   entry #locate   przesunięcie i głębia kanału o danej etykiecie albo `Unset`, jeśli układ go nie ma
++       `locate(t"green")` na `Rgba` to `(16, 8)`: kanał zaczyna się szesnaście bitów powyżej
++       najmniej znaczącego bitu i ma osiem bitów szerokości, więc jego wartością jest
++       `(word >>> 16) & 0xff`.
++   entry #has   czy układ ma kanał o danej etykiecie
++   entry #hasAlpha   czy układ ma kanał `alpha`
++       Z tego korzystają kodery, decydując, czy zapisać alfę.
++   entry #alpha   nieprzezroczystość słowa piksela w przedziale jednostkowym; `1.0`, gdy nie ma kanału alfa
++   entry #srgb   kolor słowa piksela jako `Srgb`, przez ten model, który ma układ
++       Najpierw próbuje kanałów RGB, potem CMYK, a potem skali szarości; układ z niepełną
++       grupą (`red`, ale bez `green`) przechodzi do następnej, a układ bez żadnej daje czerń.
++       Wynik jest dokładny przy dowolnej głębi kanału.
++   entry #chroma   kolor słowa piksela przeskalowany do 24-bitowego RGB, jako `Chroma`
++       To zwraca `Raster#apply`: kanały RGB są przeskalowywane do ośmiu bitów z zaokrągleniem,
++       a każdy inny model jest konwertowany przez `#srgb`.
++   entry #pack   słowo piksela zawierające kolor i nieprzezroczystość, w tym układzie
++       `pack(srgb, alpha)` skaluje każdą składową do głębi jej kanału i przesuwa ją na
++       miejsce: do kanałów RGB, z alfą tam, gdzie układ ją ma, albo do kanałów CMYK
++       (przekonwertowaną z koloru), albo do kanału szarości według lumy Rec. 601.
++       Nieprzezroczystość ma domyślnie wartość `1.0`. To odpowiednik `Pixel[layout](color)`
++       w czasie wykonania i tego używa `repack` do konwersji między układami.
+
+@ 0 7 0 08647fe410caac5310a8060287dacb0b
++ entry .repack   kopia rastra w innym układzie pikseli: `raster.repack[Rgba]`
++     Rozszerzenie inline dla dowolnego `Raster`, dające `Raster by layout`. Każdy piksel jest
++     odczytywany jako kolor i nieprzezroczystość przez deskryptor rastra i pakowany do
++     nowego układu: kanały są przeskalowywane tam, gdzie głębie się różnią, kolor jest
++     konwertowany tam, gdzie różnią się modele (RGB, CMYK lub skala szarości), alfa jest
++     przenoszona, gdy oba układy ją mają, i ustawiana na pełną nieprzezroczystość, gdy ma ją
++     tylko układ docelowy. Przepakowanie do układu, który raster już ma, zwraca ten sam
++     raster, więc `decoded.repack[Rgba]` nic nie kosztuje, gdy obraz miał już alfę.
+
+@ 0 9 0 12a35dea78b1654111fea1b99a10b9b0
++       Na JVM `hallucination.png` dekoduje i koduje przez `javax.imageio`. Na Scala.js i WASI
++       używa swojego kodeka w czystej Scali, opartego na `Zlib` z pneumatic: dekodowanie
++       obejmuje każdą krytyczną porcję i każdy typ koloru (skala szarości, truecolor, paleta,
++       z alfą i bez), głębie bitowe od 1 do 16 (szesnastobitowe próbki są redukowane do
++       starszego bajtu), wszystkie pięć filtrów, przezroczystość `tRNS` i przeplot Adam7,
++       a także weryfikuje CRC każdej porcji, zgłaszając przy niezgodności `Raster.Error`
++       z przyczyną `BadCrc`; kodowanie zapisuje ośmiobitowy truecolor, z alfą, gdy układ
++       rastra ją ma, wybierając filtr każdej linii skanowania według najmniejszej sumy
++       bezwzględnych różnic. Obie implementacje zgadzają się piksel w piksel.
+
+@ 0 1 0 144777b1bb121ae805ca32e4f0e5d059
++ entry .Gif   format GIF: paleta 256 kolorów z jednym przezroczystym wpisem; `Raster in Gif`
+
+@ 0 7 0 039d35c46b49b9001ab1142d014daa8f
++       Fantom postaci dla obrazu GIF oraz obiekt towarzyszący, który przechowuje jego kodek.
++       GIF odczytuje się za pomocą `data.read[Raster in Gif]`, zapisuje za pomocą
++       `raster.to[Gif].read[Data]`, a do rozpoznania wskazuje za pomocą `Gif()`. Jego typ
++       mediów to `image/gif`. Zdekodowany GIF ma zawsze układ `Rgba`, ponieważ każdy GIF może
++       zadeklarować kolor przezroczysty; zakodowany zawiera co najwyżej 256 kolorów, więc
++       raster o większej ich liczbie jest kwantyzowany metodą median cut, a raster z alfą ma
++       jeden wpis palety zarezerwowany na przezroczystość, przy czym piksele nieprzezroczyste
++       w mniej niż połowie stają się przezroczyste.
+
+@ 0 6 0 1d2244968e3b4f6e152addbaea34f72f
++       Na JVM `hallucination.gif` dekoduje i koduje przez `javax.imageio`. Na Scala.js i WASI
++       używa swojego kodeka w czystej Scali: dekodowanie odczytuje GIF87a i GIF89a, z globalną
++       i lokalną tablicą kolorów, przeplotem i przezroczystością, nakładając pierwszą klatkę na
++       ekran logiczny – późniejsze klatki animacji są ignorowane – i zgłasza `Raster.Error`
++       z przyczyną `UnsupportedVariant` dla nieznanego mu bloku; kodowanie zapisuje
++       pojedynczą klatkę GIF89a w wariancie LZW dla GIF.
+
+@ 0 7 0 1e0cea007f89c752060aa2ac1e45aaaf
++ entry .allRasterFormats   `Raster.Formats` z każdym formatem zaimplementowanym w bibliotece, jako given
++     Given najwyższego poziomu w `hallucination.formats`, importowany po nazwie jako `import
++     soundness.allRasterFormats`: `Raster.Formats(Bmp(), Gif(), Jpeg(), Png(), Webp())`,
++     w tej kolejności, aby `Raster(data)` i `data.read[Raster]` rozpoznawały każdy z pięciu
++     formatów po początkowych bajtach danych. Zależność od `hallucination.formats` konsoliduje
++     wszystkie pięć kodeków; program, który potrzebuje mniej, powinien zależeć od
++     komponentów tych formatów i dostarczyć własne `Raster.Formats`.
+
+@ 0 9 0 1bc34ecb8ef6cffe01aa7891826dd07f
++       Czysty dekoder odczytuje obrazy bazowe i progresywne z kodowaniem Huffmana, po osiem
++       bitów na próbkę, z jedną, trzema lub czterema składowymi: skala szarości, YCbCr, RGB
++       (według znacznika Adobe), CMYK i YCCK, z dowolnym podpróbkowaniem chrominancji,
++       interwałami restartu oraz segmentami aplikacji JFIF i Adobe. Kodowanie arytmetyczne,
++       tryby bezstratny i hierarchiczny, próbki dwunastobitowe i wysokość definiowana przez
++       DNL to `UnsupportedVariant`. Czysty koder zapisuje bazowy sekwencyjny JPEG z jakością
++       90, z tablicami Huffmana optymalizowanymi dla każdego obrazu i pełną chrominancją 4:4:4;
++       jakość nie jest parametrem publicznego API, więc program, który potrzebuje innej, musi
++       dostarczyć własne `Jpeg is Rasterizable`. Backend JVM zapisuje z ustawieniami
++       domyślnymi `javax.imageio`.
+
+@ 0 12 0 19d3a15d4cc83a7a083084bb7bc363ec
++       Dekoder odczytuje trzy rodzaje kontenerów według pierwszej porcji po nagłówku RIFF:
++       bezstratny obraz `VP8L`, z przekształceniami predyktora, koloru, odejmowania zieleni
++       i indeksowania kolorów, grupami meta-Huffmana, odwołaniami wstecznymi i pamięcią
++       podręczną kolorów, dający raster RGBA; stratną klatkę kluczową `VP8`, z predykcją
++       wewnątrzklatkową, dekwantyzacją i filtrem pętli, dającą nieprzezroczysty raster RGB;
++       oraz rozszerzony kontener `VP8X`, w którym obraz stratny może nieść porcję `ALPH`
++       (surową lub skompresowaną VP8L, z dowolnym z czterech filtrów) i wtedy dekoduje się do
++       RGBA, a animacja dekoduje się tylko do swojej pierwszej klatki, nałożonej na płótno.
++       Koder zapisuje bezstratny VP8L, z przekształceniami odejmowania zieleni i predyktora
++       oraz kodowaniem długości serii, więc raster przechodzi pełny obieg przez `to[Webp]`
++       piksel w piksel, łącznie z alfą: `alpha` jest `true` dla WebP. Stratny koder VP8
++       istnieje w komponencie, ale nie jest osiągalny przez publiczne API, więc każdy WebP
++       zapisany przez program jest bezstratny; program, który potrzebuje wyjścia stratnego,
++       dostarcza własne `Webp is Rasterizable`.

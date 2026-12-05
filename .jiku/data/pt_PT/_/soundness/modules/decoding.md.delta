@@ -1,0 +1,122 @@
+jiku 2 language
+
+@ 0 1 0 11ce0417afcd53870349d8039ec8a3f6
++ ## Descodificação
+
+@ 0 2 0 11f38d98e20b6c4109695c315c1c2943
++ de linha de comando, variáveis de ambiente, ficheiros de configuração, os grupos capturados por
++ uma expressão regular, uma linha digitada num prompt. A descodificação transforma esse texto em
+
+@ 0 1 0 1755685a146fc61c1e87be8370c82e92
++ Cada conversão desse tipo tem um facto em comum: ela pode não ter sucesso. Os tipos dizem isso.
+
+@ 0 1 0 069e6d4072bc71ae02475cfb5d6ef7c0
++ silêncio, é onde os bugs começam. Aqui cada uma tem a sua própria [classe de tipos], de modo que a
+
+@ 0 1 0 15897fb0e23409c71019706b713a4998
++ Os nomes leem-se como inglês e indicam o sentido da conversão. Um valor que
+
+@ 0 1 0 0486325d9d6a74df00c3ffab00c37a1e
++ A superfície do dia a dia é pequena: o método `as` e o extrator `As`. As secções abaixo começam
+
+@ 0 3 0 1960bbd129a0fca314e997263daefde6
++ Tudo vem do pacote `soundness`. A descodificação pode falhar, de modo que precisa de uma
++ [estratégia] no âmbito, e `throwUnsafely` lança uma exceção quando uma descodificação falha. O
++ último import permite que os exemplos imprimam os seus resultados:
+
+@ 0 1 0 1c62a3b788fe333b1791eff3844989a8
++ ### Descodificando um valor
+
+@ 0 1 0 0bebff0cfdb7e6c315d71ecd229d64d9
++ um número fora do intervalo do tipo de destino está *fora do intervalo*. Descodificar para um
+
+@ 0 3 0 1201a7249bde637a0a218268e804fd2a
++ A estratégia que trata uma descodificação que falhou é escolhida por quem chama, e não fixada pelo
++ descodificador. [`safely`](errors.md#choosing-a-strategy) transforma uma falha em `Unset`, de modo
++ que recorrer a um valor predefinido é só mais uma chamada de método:
+
+@ 0 1 0 1fc5aec1fa51fc9f1ab6b14907b619d1
++ Um `Boolean` é descodificado a partir de `true` ou `false`, em qualquer caixa, com ou sem espaços
+
+@ 0 1 0 1ac5caa1012bb4df1e73ff23c14efffd
++ Cada `Truth` no âmbito é aceite além da predefinida. Importar uma acrescenta grafias e não retira
+
+@ 0 2 0 04b91380b060152a042209a01d5e59d4
++ Cada formato de dados que descodifica um campo `Optional` responde às mesmas três perguntas e, por
++ omissão, responde a elas da mesma forma. Isso abrange [JSON](json.md#optional-fields-and-defaults),
+
+@ 0 2 0 0e147278bdcd1e141dbf4c3f66befb81
++ row  como um null explícito  `Unset`  `strictJsonNulls` o entregue ao descodificador interno
++ row  presente mas rejeitado pelo descodificador interno  um erro  `lenientJsonFaults` o leia como `Unset`
+
+@ 0 1 0 165635a3b780bb3b16143df998846731
++ Cada resposta é uma política, indexada pelo formato, com uma predefinição no seu objeto companheiro:
+
+@ 0 1 0 196079cc8309e5541e63e5a82f92e30e
++ estrito onde, no mesmo âmbito, CSV continua tolerante. Estes são os givens que alteram uma predefinição.
+
+@ 0 1 0 0d3d10112cd9ff2d08253570d6dbc9fc
++ column  Null vai para o descodificador
+
+@ 0 2 0 0b15045e117717f704f18821b09ee30f
++ Cada pacote também nomeia as respostas predefinidas, `lenientJsonAbsence`, `strictJsonFaults` e assim
++ por diante, para um âmbito que precise de restaurar uma delas.
+
+@ 0 3 0 0158af795ebc0f561c1f34b2367014a0
++ Uma *falha* tolerante descodifica o valor sob o
++ [`tolerate`](errors.md#tolerating-a-failure) da tática do ambiente, de modo que não regista
++ nada mesmo onde erros estão a ser acumulados. Os campos `Option` seguem as mesmas políticas e dão
+
+@ 0 1 0 183ad060c686b2d5054ec16a0ff8bd9c
++ Esse é o extrator `As`. `As[Int]` tem sucesso quando o valor que está a ser casado produz um
+
+@ 0 2 0 1c6b966a598371c1162520bc71f70dbf
++ se compõe com cada padrão que o Scala oferece. Ele vincula os grupos de uma
++ [expressão regular](patterns.md), transformando o texto capturado em valores tipados num só
+
+@ 0 2 0 03162890e543f7cc026cfb3147ab8919
++ Ele aninha-se dentro de padrões maiores com a mesma liberdade. Este casamento desmonta uma lista e
++ descodifica cada elemento de uma vez:
+
+@ 0 1 0 0903aec7840b8e6f02cd863f704e72c0
++ alargamento sempre tem sucesso: cada `Byte` é um `Int`. O estreitamento só tem sucesso quando o
+
+@ 0 4 0 18ceaee2e501744b12bb2111be674236
++ vezes precisa de saber qual é o caso antes de pedir um valor. Um tipo é *obrigatório* quando uma
++ entrada vazia não consegue produzir um. Isso decorre do descodificador do tipo, de modo que não é
++ preciso uma declaração separada. O descodificador é simplesmente executado sobre o texto vazio, e
++ o facto de ele ter sucesso ou não é a resposta:
+
+@ 0 2 0 09d2867841113b571265490d7a4fa659
++ vazio é um `Text`. Um [formulário](forms.md) marca os seus campos obrigatórios dessa forma, sem uma
++ segunda declaração que poderia discordar do descodificador.
+
+@ 0 1 0 17b60fe1e40aa5a501f3dfba1780b31c
++ Os casos de uma enumeração são conhecidos pelo compilador, de modo que a sua instância de
+
+@ 0 1 0 054b06e14b958c15023af5834322293a
++ baixo do tratamento de enumerações nos codecs derivados de cada formato, de modo que todos eles
+
+@ 0 1 0 1122ae8b05c5ebb215719ed853b78a27
++ base de dados chamada `first_name` e um campo chamado `firstName`, ou um cabeçalho escrito
+
+@ 0 1 0 09667c3a3ce7d4c907855b81901ec0b0
++ nada. Ele pode ser partilhado livremente e aplicado onde quer que a convenção de nomes seja
+
+@ 0 1 0 0e93a9d99987a7c60599eded3f836631
++ As quatro classes de tipos são onde a descodificação é estendida. Escrever uma instância significa
+
+@ 0 2 0 1da726ceb8942f121e37edb9db23b641
++ descodificado com `as`, casado com `As` e composto nos padrões de todos os outros tipos, sem mais
++ ligações. A conversão é nomeada uma vez, e a sua falibilidade vive no seu tipo.
+
+@ 0 2 0 11e68774679b965a04c233378657b106
++ - [JSON](json.md#case-classes-and-enumerations) e os outros formatos descodificam um documento
++   inteiro numa case class, usando uma instância de `Decodable` para cada campo de texto.
+
+@ 0 1 0 1306e953a5a9a1b31d9a3a9530e0fe48
++   descodificados com `as`.
+
+@ 0 2 0 1523d45a14910cb30a6f4b0ae5fc1d11
++ - [Erros](errors.md) cobre as estratégias que decidem o que faz uma descodificação que falhou.
++ - [Internacionalização](internationalization.md), [interpolação](interpolation.md), [caminhos](paths.md), [sockets](sockets.md), [UUIDs](uuid.md) e [versionamento](versioning.md) descodificam os seus valores a partir de texto.

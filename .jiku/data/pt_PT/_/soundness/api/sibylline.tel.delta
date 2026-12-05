@@ -1,0 +1,565 @@
+jiku 2 language
+
+@ 0 1 0 0c63f04cb75b69b7108974e38a851c40
++     qualquer que seja o fornecedor. Um fornecedor e um modelo são um valor simples (`Anthropic`,
+
+@ 0 1 0 081283be38ab190306906bcdee9167dd
++     ajustado por métodos que devolvem cada um um novo valor; uma conversa é uma `Llm.Session`,
+
+@ 0 1 0 004dd3ea19472cdc0e15cabea651c0ed
++     o seu histórico e o seu uso de tokens; um turno devolve um `Llm.Reply`, dados puros que dizem
+
+@ 0 1 0 04425804feb1b1750acbb04fbcd0117c
++     ligação viva; uma ferramenta é um método Scala comum anotado com `@ability`, reunido num
+
+@ 0 1 0 1cb23eb9468dd3a4173759578afc7bc2
++     resposta de um tipo e descodifica o documento que o modelo fornece contra um schema derivado
+
+@ 0 1 0 1aef8eb6a3ae02551e59567706c69846
++     A API de cada fornecedor é um dialeto JSON: um pedido com o modelo, as mensagens até
+
+@ 0 1 0 1357eb19e5038387026372911846281d
++     transmissão por um `Llm.Dialect` privado que o `Sessional` do fornecedor constrói. Um bloco
+
+@ 0 1 0 1082ec75530d4f900330bca53f9d0072
++     devolvidos nem guardados, de modo que uma ligação não pode ser mantida aberta por acidente,
+
+@ 0 2 0 10071a3d608697951278e6d073930e98
++     `Toolkit` no âmbito transforma `ask` no laço de ferramentas inteiro: as chamadas do modelo são
++     executadas, os seus resultados reportados e a conversa continuada até que o modelo responda em
+
+@ 0 1 0 05dc1f7f223dd80d0c9d13d78ec8918b
++     Cada falha é um `Llm.Error` (erro `↯/s.126.1`) cujo `Reason` é um de um conjunto fixo, com o
+
+@ 0 2 0 1acec66f8de62c1b0421414d45f9977f
++     `sessional` do fornecedor obtém todos do âmbito quando `session` é chamado; um `Toolkit` é o
++     único given que uma sessão lê a cada `ask`, e `Toolkit.empty` aplica-se quando nenhum é dado.
+
+@ 0 1 0 11366d5b2c321e47033557f28a0f323a
++     possui, e o seu resultado captura essa sessão, o que o mantém confinado ao bloco.
+
+@ 0 1 0 1e7cba9d2a7716db0633d95a90fd18f8
++ entry .solicit   uma resposta estruturada de um tipo nomeado, descodificada do documento que o modelo fornece
+
+@ 0 2 0 1823026e63b6a0640d20f0abdd19ac6a
++     do utilizador e descodifica a resposta para `T` (`T is Decodable in Json`). Como o schema chega
++     ao modelo é assunto do dialeto: num dialeto cujo protocolo restringe uma resposta
+
+@ 0 2 0 158ecafaf4c5ad77112f9c396b970253
++     cujos argumentos têm esse schema, e os argumentos são descodificados. Quem chama nomeia um
++     tipo e recebe um valor, em qualquer fornecedor, incluindo servidores locais sem modo de saída
+
+@ 0 1 0 1b49937ea14fc82d0f4781c893078f66
++     descodifica para `T` lança `Llm.Error` com o motivo `Malformed`, pela tática da própria
+
+@ 0 1 0 083aef4ff1c0d44c038e53c9584902e8
++     certo. O turno é registado no histórico como qualquer outro.
+
+@ 0 2 0 141d3935dc3fa92c0db0963c88d81996
++     Uma `StaticAnnotation`, escrita `@ability` num método do objeto a partir do qual um
++     `Toolkit` é construído. A primeira lista de parâmetros do método torna-se o schema JSON da
+
+@ 0 3 0 0f6b8e0de13a9aee1e0707337b55aa08
++     `Decodable in Json`), o seu tipo de retorno é codificado como resultado (`Encodable in Json`),
++     e uma segunda lista de parâmetros, contextual, é convocada onde `Toolkit(…)` é escrito. A sua
++     descrição é o `@about(text)` do synesthesia, partilhado com a integração MCP; um método
+
+@ 0 1 0 1c62d6ac102a213e0d87d7dd2e6dc327
++ entry .Toolkit   as ferramentas que uma conversa oferece ao seu modelo: as suas especificações e um despachante
+
+@ 0 1 0 0caa195e45a909e11a54da4283619f74
++       JSON que ele forneceu. Com um given de toolkit no âmbito, `ask` executa o laço inteiro — as
+
+@ 0 2 0 181888bd0c9c19be182fa3c402f3a3ad
++       `Llm.Error(ToolLoopExceeded)`. Sem given no âmbito, `.empty` aplica-se, e uma resposta
++       `ToolCall` é devolvida a quem chama para que a trate.
+
+@ 0 1 0 1acd3a23059946d51b6bb15fe5b4844c
++       ferramenta marcado como erro, a partir do qual ele pode corrigir-se, em vez de encerrar a
+
+@ 0 1 0 1f71be318e2411ca0648f16c4f0aa846
++       Cada turno que o laço faz é registado no histórico da sessão, de modo que o registo
+
+@ 0 1 0 05860c72bd406cbe018f06e3a315cd5a
++       Um toolkit construído onde uma capability está no âmbito captura-a (um parâmetro contextual
+
+@ 0 1 0 160dbf40698597ff042887d853c7479f
++       acordo; um toolkit de métodos puros é um valor simples que pode ser partilhado.
+
+@ 0 1 0 10bf97ed900dc5801ad64f9a449ef49d
++       O given predefinido, no objeto companheiro de `Toolkit`: `specs` é vazio e `invoke` lança
+
+@ 0 1 0 094ef980694c21f5160a013fac0f8203
++       (diretamente, ou num método que ele sobrescreve), ela cria uma `Llm.Tool` com o nome do
+
+@ 0 1 0 1d5e517e1a45e3911a83d630fec8c6a3
++       descodifica cada argumento (`Decodable in Json`), aplica o método e codifica o resultado
+
+@ 0 2 0 1eab545814840777029eafb2bb29bf3a
++       schema JSON ou descodificador, um tipo de retorno sem codificador, um parâmetro contextual
++       que nada no âmbito fornece, ou um método com mais de duas listas de parâmetros.
+
+@ 0 1 0 0b91b64ea4a1d85e043ecf2736364375
++   entry #invoke   executa a ferramenta nomeada com os argumentos JSON do modelo e codifica o seu resultado como JSON
+
+@ 0 2 0 18a77af5e00f71691f009e0791a81e7c
++       um argumento ausente ou que não se descodifica; o laço de ferramentas da sessão transforma
++       um erro assim num `ToolResult` marcado como erro, para o modelo ler.
+
+@ 0 1 0 0129b713360949dd0ad90fba2b949599
++   entry .argument   descodifica um argumento de ferramenta a partir de JSON, ou `Unset` quando ele é malformado
+
+@ 0 1 0 0777fd86e709fc9c1d513da7e376d7e7
++ entry .Llm   o vocabulário neutro em relação ao fornecedor: mensagens, respostas, sessões, streams, ferramentas, uso e erros
+
+@ 0 2 0 174ecc7031baf26b149dfa8b60aee206
++       `Llm` é o objeto que contém tudo o que os dialetos partilham. Uma conversa é uma
++       `.Session`, obtida apenas pelo `session` de um fornecedor e alcançada como `llm`; um turno é
+
+@ 0 1 0 0be0e9c8831c1f98100e1c8c652d0fde
++       concluído é um `.Reply` com o seu motivo `.Stop` e o seu `.Usage`; um turno em streaming é um
+
+@ 0 2 0 01d1c885af7a57970fb2f33a0773d1bc
++       protocolo expressa são `.Settings`; uma falha é um `.Error`. Um adaptador de fornecedor é um
++       `.Dialect`, que codifica uma `.Exchange` para o seu protocolo e traduz de volta a resposta ou
+
+@ 0 1 0 019cc24748a36a2416be05b0e90898e4
++       resposta, um `Llm.Id[Llm.Request]` o de um pedido em lote, um
+
+@ 0 1 0 06c71b5ca6de98a41c1fdebd4e98c87b
++       Um lote de perguntas é uma lista de `.Request`s, e as suas respostas, `.Outcome`s.
+
+@ 0 1 0 087267bafbdc674c0d1f884a17274af8
++       transmitem fora da lista de mensagens —, então ele é definido no valor do fornecedor com
+
+@ 0 1 0 1904302739f8226e06f3509356aa7e57
++   entry .Id   um identificador tipado pelo que nomeia: uma resposta, um pedido em lote ou um lote
+
+@ 0 1 0 0ce1e0e830bafa7a03d81acf624963f7
++         `Llm.Id[subject]` é um tipo opaco sobre `Text`: um fornecedor cunha o de uma resposta
+
+@ 0 2 0 0041d0b6043c77fc18a823d9d3d5ccc5
++         transmitido, e quem chama cunha o de um pedido com `.request`, que o verifica antes
++         que qualquer fornecedor possa rejeitá-lo. O texto é lido de volta com `.text`, e assuntos
+
+@ 0 1 0 0ffb2d4d64a5febd0fc0841cea75cf8e
++         Um `Id` é `Showable` (como o seu texto), codificável e descodificável em `Text` e, portanto,
+
+@ 0 1 0 15c151790d1ff8b40d49c068a85bc45b
++     entry .request   um identificador de pedido escolhido por quem chama, verificado antes do envio
+
+@ 0 1 0 0c53e26f814a7a3c0bcdf69a884d9cde
++         `custom_id` da Anthropic, a mais estrita entre as das APIs, aplicada a cada dialeto — e
+
+@ 0 1 0 11f963c3d34c90a101e079e24f1a8263
++         permitted_, para qualquer outra coisa, de modo que um identificador mau falha antes que um
+
+@ 0 1 0 16d9ff51fc9425f3003e17832ce52ecb
++     entry .showable   mostra um identificador como o seu texto
+
+@ 0 1 0 17f731e0f48053511bfdbb16e2de175c
++     entry .decodable   descodifica qualquer texto como identificador, sem verificação
+
+@ 0 1 0 1ebafa939624808705fff1af42beab9f
++         verificada de cunhar o de um pedido.
+
+@ 0 1 0 097f27ea9ab486621c2fcb588dd4bf0d
++   entry .Request   uma pergunta num lote: o seu identificador e o seu prompt
+
+@ 0 2 0 0a141ebfed0d13c004c856f36c78954f
++         torna-se a sua própria troca, com o prompt de sistema, o priming e as configurações do valor
++         do fornecedor, e o seu `Outcome` é indexado por `#id`, já que o fornecedor devolve os resultados
+
+@ 0 3 0 1194522cac9788e5143bed948ec02618
++     entry #id   o identificador que o seu resultado carregará, criado com `Llm.Id.request`
++     entry #prompt   o turno do utilizador na troca do pedido
++   entry .Outcome   o que aconteceu com um pedido em lote: a sua resposta descodificada, ou o erro que a substitui
+
+@ 0 4 0 14f7675fb70b955b1642e5b60d6e92b7
++         `Anthropic.Batch#outcomes()` devolve um `Outcome[value]` por pedido, na ordem do
++         fornecedor. `#result` é um `value | Llm.Error`: a resposta de um pedido bem-sucedido
++         descodificada para o tipo do lote, ou um `Llm.Error` para uma requisição que deu erro (com
++         o motivo do fornecedor), foi cancelada (`Provider("canceled")`), expirou
+
+@ 0 3 0 01440a3ab193225d0788958f2c07a767
++     entry #id   o identificador próprio do pedido, pelo qual o resultado é associado à sua pergunta
++     entry #result   a resposta descodificada, ou o `Llm.Error` que a substitui
++   entry .Content   um bloco de uma mensagem, no vocabulário de e para o qual cada dialeto traduz
+
+@ 0 3 0 1a274dcdbe3e41550de3c85f6016598a
++         com os seus argumentos como `Json`; `ToolResult(id, content, failure)` a resposta a essa
++         chamada, num turno do utilizador, com `failure = true` marcando um erro do qual o modelo
++         deve recuperar-se; `Thinking(text, signature)` o raciocínio do modelo onde o fornecedor o
+
+@ 0 3 0 080230c7200b35bb06cfc59b9bf24d57
++         bloco do fornecedor que o vocabulário não modela, literalmente. Um dialeto reproduz os
++         blocos opacos do seu próprio fornecedor quando o histórico é reenviado e descarta os de
++         outro fornecedor, de modo que uma transcrição nunca é corrompida e nunca mente.
+
+@ 0 3 0 142b6a48250a15b70146a2b1525c64c0
++         Nem todos os blocos têm uma forma em cada protocolo: o Chat Completions da OpenAI descarta um
++         `Document`, e o Gemini não transmite identificador numa chamada de ferramenta, então ali
++         o nome da ferramenta serve como id do `ToolUse`, e um `ToolResult` endereça a sua chamada por
+
+@ 0 1 0 0343565fed661607074b9fd2064f63fb
++     entry .Source   onde vive o conteúdo binário: bytes embutidos com um tipo de média, ou uma URL
+
+@ 0 2 0 026ea774ac29e2ae0449356f61df4b77
++         transmissão (ou como URL de dados, num protocolo que só aceita URLs); `Remote(url)` é uma
++         `HttpUrl` que o próprio fornecedor busca.
+
+@ 0 1 0 0679ce29f0579f6605209a311e4065d4
++         `Message(role, content)` é um turno de utilizador ou de assistente; `Message(role, text)` cria
+
+@ 0 1 0 0dc950c2e49b9e7f004498d0c343c053
++       que o vocabulário não modela, com o código do fornecedor preservado. A descodificação é
+
+@ 0 1 0 16609dfce09d322c1dbbb98ca39da3da
++       de ferramenta é `ToolCall` em cada dialeto, mesmo onde o protocolo (Gemini) diz que parou
+
+@ 0 1 0 0113101953f7be7b04ab39d159746340
++         saída são universais, e as demais são `Optional`, reportadas apenas por alguns fornecedores
+
+@ 0 1 0 16c7d48b66c8865b1e3dfa8ce73249e8
++         todos os turnos registados, e `.addable` é como ela acumula: uma contagem ausente mais
+
+@ 0 1 0 037af0722d935a4016431c8f42f26917
++     entry #cacheRead   os tokens de entrada lidos do cache de prompts do fornecedor, onde reportados
+
+@ 0 1 0 1afb411c4c400025081e384c1fc031f4
++         cada pedido que o partilha.
+
+@ 0 2 0 11d575391023a39714d10f58526b35cf
++     entry #reasoning   os tokens gastos a pensar, onde reportados
++   entry .Reply   um turno de assistente concluído: a sua mensagem, motivo de parada, uso, modelo e identificador
+
+@ 0 3 0 17468dcaaf3ad67409d07f6067a06924
++         Dados puros, então pode sair do bloco da sessão. `#text` junta os seus blocos textuais, e
++         `#toolCalls` seleciona os seus blocos `ToolUse`; `#stop` diz por que o modelo parou, e
++         `#usage`, quanto o turno custou; `#model` e `#id` são o que o fornecedor reportou, quando
+
+@ 0 2 0 015a74c7043b73701067ebc01fccfe97
++     entry #model   o modelo que o fornecedor reportou, ou `Unset`
++     entry #id   o identificador da resposta como o fornecedor o emitiu, ou `Unset`
+
+@ 0 3 0 165648eaf1f483e1120d5e459a43d84f
++       define `Named("answer")` para o seu único turno forçado num dialeto sem saída estruturada
++       nativa. Cada protocolo suporta os quatro.
++   entry .Settings   os botões de ajuste de pedido que cada protocolo expressa
+
+@ 0 5 0 0e78ce6ec5ca8b011235f088a0eb122e
++         opcional: um ajuste deixado `Unset` é omitido do pedido, de modo que o valor predefinido do
++         próprio fornecedor se aplica, em vez de ser enviado como um valor predefinido da biblioteca. Os
++         métodos `limit`, `warmth`, `sampling`, `stopping` e `iterating` do valor do fornecedor os
++         definem um de cada vez; um ajuste específico de fornecedor (um orçamento de raciocínio,
++         cache, um cabeçalho beta) é um método do valor do fornecedor, não um campo aqui. O protocolo
+
+@ 0 1 0 0be5803705784f4f0139a9a23e11ef0f
++   entry .Tool   uma ferramenta que o modelo pode chamar: o seu nome, a sua descrição e o schema JSON dos seus argumentos
+
+@ 0 1 0 0a6afea6a97d76830a7ff8388e1b4f66
++         `tooled(tools)` de um valor de fornecedor anuncia ferramentas em cada turno sem um toolkit
+
+@ 0 1 0 02cae31ece4c33a8025d65d88d8f4448
++   entry .Exchange   uma descrição pura de um pedido: tudo de que um dialeto precisa para codificar uma chamada
+
+@ 0 2 0 00e37751b2c7fe12047cae13ce90ecf4
++         definido, o schema JSON ao qual o texto da resposta deve conformar-se. A sessão constrói
++         uma por ida e volta, e o dialeto codifica-a; um dialeto que não é `structured` nunca vê um
+
+@ 0 1 0 0314c47ab271284216698cdd1d6edce1
++     entry #history   todas as mensagens até então, terminando com o turno a ser enviado
+
+@ 0 2 0 0f1df70b7e4cabae087a1c3cf0399d37
++     entry #format   o schema JSON ao qual uma resposta estruturada deve conformar-se, ou `Unset`
++   entry .Event   o vocabulário neutro de streaming: blocos abrem-se, crescem por incrementos e fecham-se
+
+@ 0 1 0 0a5e1802663f8cfd0a0e9834a4b77810
++         O stream de eventos de cada protocolo reduz-se à mesma forma, endereçada por índice.
+
+@ 0 2 0 12b1a13d96a8b36d145ea6405a61bb42
++         conteúdo, tal como ele aparece pela primeira vez; `Delta(index, increment)` fá-lo crescer
++         por um `.Increment`; `Closed(index)` fecha-o; `Update(stop, usage)` transporta o estado no
+
+@ 0 2 0 0aa5457f66121f4d0b087dd1d773cb76
++         início e os de saída no fim, e o acumulador soma-os); e `Finished` termina a mensagem.
++         `Response#events` produz estes, e `Response#reply()` acumula-os num `Reply`; um stream
+
+@ 0 1 0 08a174dec9cce1cc19d82d0a2979eab9
++   entry .Dialect   a costura que um adaptador de fornecedor implementa: codificar uma troca, fazer a chamada, traduzir a resposta
+
+@ 0 1 0 04a4a1e9f915a41b098631f29e4c716d
++         Gemini) são privados e são construídos pelo `Sessional` de cada fornecedor, capturando as
+
+@ 0 1 0 0ec5dabf18af7eb60cf52e7721f19058
++         O motor HTTP partilhado por trás dos dialetos reais aplica uma única política de novas
+
+@ 0 1 0 0618a1b5ed249ab71596af71df866aa7
++         `retry-after` quando o fornecedor envia um, e com backoff exponencial (1, 2, 4 segundos)
+
+@ 0 1 0 09268091715d6bf31a9e0bc88dd50d4e
++         O resultado captura o dialeto e o novo estado de streaming que ele faz avançar, então o seu
+
+@ 0 1 0 1132f0915974f9ce1aa4c91ffefb635c
++         um dialeto simulado que o sobrescreve como `true` deve devolver o documento JSON como texto
+
+@ 0 1 0 15d01bd799f158730f5f43e71f2e3bc6
++   entry .Error   lançado quando um pedido ao modelo falha: inalcançável, não autorizado, com limite de taxa, malformado, …
+
+@ 0 1 0 1c2b911b4258d5b3195d144c2f03ef66
++         `reason`: `detail`_. Cada falha que um fornecedor, a rede ou a tradução podem produzir é um
+
+@ 0 1 0 1ee3d4115a553ead03822af0349647e3
++         `retry-after` em segundos num limite de taxa ou sobrecarga — os dois factos de que quem
+
+@ 0 1 0 02f4916bf36c32830e421d34d89f073a
++         chamada da sessão trata cada turno dentro dela:
+
+@ 0 1 0 13b5fd76c5c9c06604d1a5bc6aa4cd38
++         row  `Invalid`  3  _the provider rejected the request as invalid_  também uma ferramenta desconhecida, um argumento malformado ou um identificador de pedido mau
+
+@ 0 1 0 129445261035b01f106b26ce63216a14
++         row  `ToolLoopExceeded`  10  _the tool-use loop exceeded its iteration limit_  o seu limite de `iterations`
+
+@ 0 1 0 1f6bf0f5eb5e406f1a552c058f46f319
++     entry #detail   a mensagem do fornecedor, ou o relato da biblioteca sobre uma falha local
+
+@ 0 2 0 030a2b36a3cc8b9105e954257ce62680
++     entry #retry   o atraso `retry-after` em segundos, num limite de taxa ou sobrecarga que enviou um
++   entry .Response   um turno de assistente em streaming em andamento: os seus eventos, o seu texto e a resposta depois de esgotado
+
+@ 0 4 0 115894843ed892f60c0eef6a10344abe
++         `Session#stream` devolve um. `#text` é um iterador dos fragmentos de texto, puxados
++         sincronamente da ligação à medida que chegam, e `#events`, os `Event`s mais finos;
++         `#reply()` esgota o que resta, acumula tudo num `Reply` e regista juntos os turnos do
++         utilizador e do assistente no histórico da sessão. Cada evento puxado por qualquer um dos três
+
+@ 0 1 0 1f50df642f2da26911030377119765cd
++         Nada é registado até que `reply()` seja chamado: um stream abandonado ou que falhou deixa
+
+@ 0 1 0 0e2030a7bd8e6a971c4dc33515cf2313
++         começar enquanto ela não for esgotada; armazená-la numa variável externa é um erro de
+
+@ 0 1 0 1d97cd4907fb064f1d961e03f22f57de
++     entry #reply   esgota o stream, monta o `Reply` e regista o turno na sessão
+
+@ 0 1 0 0ba2c9f43d9306ea06a022a417434612
++         eram JSON. Uma segunda chamada devolve o mesmo `Reply` sem tocar no stream.
+
+@ 0 1 0 07c80f5e7dd78fcf0c40599598e5212b
++         Uma sessão é aberta sobre um valor de fornecedor com `session` — `claude.session: …` — e
+
+@ 0 2 0 145974b0ad1bc9c31a2ae13976b37875
++         turno e devolve o `Reply`, registando ambos os turnos em `#history`; `#stream` envia um
++         turno e devolve um `Response` para ler à medida que chega; `solicit[T]` pede uma resposta
+
+@ 0 1 0 0ccae3f13d3a16ac0a48163fc61d02c7
++         de todos os turnos registados.
+
+@ 0 1 0 07dbd12b9e5d17010e7c76aa1d876eb7
++         Com um given `Toolkit` no âmbito, `ask` executa o laço de ferramentas, e o histórico cresce
+
+@ 0 1 0 11291e889c39466e137b5936d5986e3b
++         reproduzido pelo cliente em cada protocolo, nunca mantido do lado do servidor.
+
+@ 0 2 0 12beb8ce83fdd78e11952330c3505136
++         atualizações, um `Response` em streaming toma-a emprestada, e o tipo do resultado do bloco
++         `session` é quantificado fora do bloco, de modo que devolver a sessão, ou uma closure
+
+@ 0 1 0 0fb0a5a8665f5d5605a0beed12d2334e
++         `Usage` saem livremente. Cada método lança `Llm.Error` pela tática obtida quando a sessão
+
+@ 0 2 0 0c411f533e1fcedd11677107f4cbcf44
++     entry #history   todas as mensagens registadas até então, como um instantâneo que pode sair do bloco
++     entry #usage   a acumulação dos `Usage` de todos os turnos registados
+
+@ 0 5 0 171512d4784951d41425a1683682ff92
++         Para reproduzir uma transcrição, ou semear contexto: uma mensagem registada é enviada com
++         cada turno posterior, mas não custa nada até lá. O `primed(messages)` de um valor de
++         fornecedor faz o mesmo para cada sessão aberta sobre ele.
++     entry #ask   envia um turno e devolve a resposta, executando o laço de ferramentas se um `Toolkit` for dado
++         `ask(text)` envia um turno de utilizador de um bloco; `ask(message)`, qualquer `Message`, que
+
+@ 0 1 0 005be9f75b099bde04087651a7e70f7d
++         turno do utilizador e a resposta são registados juntos no histórico, quando a chamada
+
+@ 0 4 0 18f4ae3efc91a09713e45452be563d03
++         chamada é invocada, o seu resultado (ou, para uma chamada que falhou ou é desconhecida, um
++         resultado marcado como erro) é enviado como o próximo turno do utilizador, e a troca repete-se
++         até que o modelo pare por outro motivo, com cada turno registado; `Settings#iterations`
++         (`iterating`, por omissão 16) limita as idas e voltas, além das quais
+
+@ 0 1 0 1d93ad7cf4cd12380706807f5dd72bf9
++         `ToolCall` é devolvida para que quem chama a trate.
+
+@ 0 2 0 1c2c091243b0fbf813cc0ef4fcc606fa
++     entry #stream   envia um turno e devolve um `Response` para ler à medida que chega
++         `stream(text)` ou `stream(message)`. Nada é registado até que o `reply()` da resposta seja
+
+@ 0 1 0 14acadc6ea14273d17b6cb3a3f88a791
++         `true` na Anthropic; `solicit` lê-o para escolher entre o formato nativo e uma chamada de
+
+@ 0 3 0 0b57253ed20f4f130aadaa329fca8ef6
++       `Anthropic(model, key)` nomeia um modelo e carrega a chave de API; cada método de ajuste
++       devolve um novo valor, de modo que um modelo configurado é um valor imutável que pode ser um
++       `val`, partilhado e reutilizado entre sessões. É o alvo de `session`, pelo given
+
+@ 0 1 0 1f46b5ff1e07566b0341c7346c6564d6
++       `Tactic[Llm.Error]` no âmbito (`internetAccess.online`, `httpBackends.javaNetHttp`,
+
+@ 0 1 0 1b5f1bc794b0b0bf1eac7888b6c28126
++       estado entre pedidos, então uma sessão é só memória, e o seu dialeto é o que restringe
+
+@ 0 2 0 0ab68d70e0bf99740ceb7531e993d491
++   entry .xApiKey   a diretiva de cabeçalho `x-api-key`, para que `xApiKey = key` a nomeie num pedido HTTP
++       No âmbito implícito pelo objeto companheiro; usada pelo dialeto, e disponível para um
+
+@ 0 2 0 07bb2aa5418ed7b2150584b589264e70
++         e da tática no âmbito e empresta ao bloco uma sessão sobre ele. A capability `Result` é
++         nova a cada chamada, então devolver a sessão, ou qualquer coisa que a capture, a partir do
+
+@ 0 1 0 1a0a050606c389210d7bab65f609065f
++         anónimo, para que o seu tipo `Result` seja declarado exatamente.
+
+@ 0 1 0 0e00a5c705692e1d1de2b68207ce30fd
++       No âmbito implícito pelo objeto companheiro. Precisa de um `Online`, um `Http.Backend`, um
+
+@ 0 3 0 13534daa4749927c086183e3560ed7de
++         `Anthropic#elicitAll[T](requests)` envia um, e `Anthropic#batch[T](id)` encontra-o de
++         novo. Um `Batch[T]` é um registo puro do seu `#id`, `#status` e `#counts`, e do tipo para
++         o qual cada resposta se descodifica; consultar o fornecedor — `#refresh()`, `#await()`,
+
+@ 0 2 0 1538129249a8a8ad11eaaa854bc7bae1
++         ser guardado, repassado ou retomado a partir do seu identificador num processo
++         posterior. A Message Batches API executa os pedidos de forma assíncrona, ao longo de
+
+@ 0 2 0 1f1aecd35ade7cdc0e2ec2c01f7f0bfa
++         Os resultados chegam na ordem do fornecedor, não na ordem de envio, e é por isso que cada um
++         carrega o identificador do seu pedido.
+
+@ 0 3 0 069f08a60c335bc30a2d1c1230f0ae8d
++         A descodificação é total: um status que o vocabulário não modela guarda o código do
++         fornecedor. `await` consulta até `Ended`.
++     entry .Counts   quantas dos pedidos do lote estão em cada estado
+
+@ 0 5 0 02bd8051588a4d8803572e700d72aa0a
++       entry #processing   pedidos ainda em execução
++       entry #succeeded   pedidos que produziram uma resposta
++       entry #errored   pedidos que o fornecedor rejeitou
++       entry #canceled   pedidos cancelados antes de executarem
++       entry #expired   pedidos que o lote expirou antes de executarem
+
+@ 0 1 0 1487e6e52f7f123b07138e9b75a5f73c
++     entry #counts   as contagens de pedidos como vistas pela última vez
+
+@ 0 2 0 182c248d28f7c424171936303edee962
++         que o fornecedor não conhece). O recetor não muda.
++     entry #await   consulta até que o lote tenha terminado, dormindo `seconds` (30 por omissão) entre as consultas
+
+@ 0 3 0 1384d7e771260d3f000f95903b540735
++         `refresh()`; devolve o lote terminado. Um lote já `Ended` retorna de imediato.
++     entry #outcomes   o resultado de cada pedido, na ordem do fornecedor
++         Lê o ficheiro de resultados (JSON Lines) e descodifica cada linha para um
+
+@ 0 1 0 0a3a6bcf062aa4b80f13280975c609e6
++         descodificado para `T`, ou um `Llm.Error` para uma que deu erro, foi cancelada, expirou ou
+
+@ 3 2 0 13505ddc91147338002139d9a869d8ef
++   entry #priming   o histórico a partir do qual começa cada sessão aberta sobre este valor
++   entry #tools   as ferramentas anunciadas em cada turno, definidas por `#tooled`
+
+@ 0 3 0 1be714f55babcaa61628620b930ad4f2
++       Envia o prompt de sistema como bloco de conteúdo com controlo de cache efêmero, de modo
++       que cada pedido que o partilha — cada turno de uma sessão longa, ou cada pedido
++       de um lote — lê o prefixo do cache do fornecedor; `Llm.Usage#cacheRead` em cada resposta
+
+@ 0 1 0 041ec2c4b8d7e2671c6c62392567e2c6
++       Uma resposta que terminou numa delas tem `Llm.Stop.Sequence(text)` como motivo de parada.
+
+@ 0 1 0 0835abe812c3f32119d9d6e382cb8e42
++       Para reproduzir uma transcrição: as mensagens são enviadas com cada turno e não custam
+
+@ 0 1 0 0a41c3e135395593151f7366e72f5697
++   entry #tooled   uma cópia que anuncia as `Llm.Tool`s dadas em cada turno
+
+@ 0 1 0 0e679adb3488bec011fc2178688d2777
++       devolvida a quem chama. Um `Toolkit` dado no bloco da sessão oferece, além destas, as
+
+@ 0 1 0 1f8430615cbbcbe01a46cff122a67f43
++       Para um proxy ou um gateway que fala a Messages API; o valor predefinido é
+
+@ 0 1 0 009a53171deff5961890da85df477392
++   entry #versioned   uma cópia que envia um cabeçalho `anthropic-version` diferente; `2023-06-01` por omissão
+
+@ 0 3 0 1f40df4b0d89536407cf57c271cd61e7
++       priming e as configurações deste valor, o prompt do pedido como turno do utilizador e o
++       schema derivado de `T` como formato da resposta — e envia-as à Message Batches API,
++       devolvendo um `Anthropic.Batch[T]` no seu estado inicial `Processing`. Precisa de
+
+@ 0 1 0 03cfeb9112ccb9d70930a78d1497a1ab
++       uma `Tactic[Llm.Error]`. O identificador de cada pedido deve vir de `Llm.Id.request`,
+
+@ 0 2 0 03b1412a3a85fac51561f6ecf7fbcc0c
++       qual as suas respostas se descodificam, que quem chama deve nomear de novo, já que o fornecedor
++       não o regista. Lança `Llm.Error(NotFound)` para um identificador desconhecido.
+
+@ 0 1 0 113bd8d55af85d04179a69856d975bb8
++       mensagens e um prompt de sistema opcional, e devolve a contagem, para que um programa possa
+
+@ 0 2 0 0316a9bcbb7d82d70f76b4a503dcdb8e
++       chave alguma. Os métodos de ajuste devolvem novos valores, e o valor é o alvo de `session`
++       pelo given `.sessional`. `#responses` é o mesmo modelo, acedido pela Responses API da
+
+@ 0 2 0 1aeb9b6b97c97dc50b64ea077f552657
++       A chave, quando existe, é enviada como bearer token; o prompt de sistema torna-se uma
++       mensagem `system` inicial; um pedido em streaming pede o chunk final de uso; os
+
+@ 0 2 0 01f655a6d3c96d9303b533e068e1f7fc
++         capabilities HTTP e da tática no âmbito e empresta ao bloco uma sessão sobre ele, que o
++         bloco não pode devolver.
+
+@ 1 1 0 05a83114d16d515b147a549cf17c1be5
++       No âmbito implícito pelo objeto companheiro; precisa de um `Online`, um `Http.Backend`, um
+
+@ 0 1 0 0da234e3b60c839908ba9837ce10c98d
++   entry .Responses   um valor `OpenAI` acedido pela Responses API em vez da Chat Completions
+
+@ 0 1 0 07daf5683a1df983080efaa3ff00ee52
++         os outros dialetos; um item de raciocínio na saída é descartado, uma recusa torna-se texto, e
+
+@ 0 1 0 04bc5c853abe9c0d0d0c345eab9bb51d
++         No âmbito implícito pelo objeto companheiro; precisa dos mesmos `Online`,
+
+@ 3 2 0 0183695fb194f7ad04af4ab58384345f
++   entry #priming   o histórico a partir do qual começa cada sessão aberta sobre este valor
++   entry #tools   as ferramentas anunciadas em cada turno, definidas por `#tooled`
+
+@ 4 1 0 0082ef05f54740261b3d6d87891902c0
++   entry #tooled   uma cópia que anuncia as `Llm.Tool`s dadas em cada turno, sem executá-las
+
+@ 0 1 0 103b3ce377168fd811232b41b3e02950
++       chave da API, enviada como cabeçalho `x-goog-api-key`. Os métodos de ajuste devolvem novos
+
+@ 0 1 0 1a31288c18b77c1c0800f73e5d9b44f5
++       As convenções do protocolo são traduzidas: o prompt de sistema torna-se a instrução de
+
+@ 0 1 0 10a1557ad37cf40b133456a763b54a7e
++       `ToolResult` endereça a sua chamada por esse nome. O dialeto não é `structured`, então
+
+@ 0 2 0 1dc004c22e07f9881513eac95c34f05d
++   entry .xGoogApiKey   a diretiva de cabeçalho `x-goog-api-key`, para que `xGoogApiKey = key` a nomeie num pedido HTTP
++       No âmbito implícito pelo objeto companheiro.
+
+@ 0 2 0 1f301362c6d1b181122b51bf4693adec
++         HTTP e da tática no âmbito e empresta ao bloco uma sessão sobre ele, que o bloco não pode
++         devolver.
+
+@ 1 1 0 1b2616f7893f98ca13e6d84b033228a6
++       No âmbito implícito pelo objeto companheiro; precisa de um `Online`, um `Http.Backend`, um
+
+@ 3 2 0 09943874a14ead710529a87faa442c1b
++   entry #priming   o histórico a partir do qual começa cada sessão aberta sobre este valor
++   entry #tools   as ferramentas anunciadas em cada turno, definidas por `#tooled`
+
+@ 4 1 0 1d373495bed195e61069dfb12c04351e
++   entry #tooled   uma cópia que anuncia as `Llm.Tool`s dadas em cada turno, sem executá-las

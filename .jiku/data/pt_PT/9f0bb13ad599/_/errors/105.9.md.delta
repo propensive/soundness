@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 0120e638308ff7ce07569a7b88133e43
++ deve estar dentro do seu período de validade, nomear o seguinte como o seu emissor e ser assinado
++ por ele; cada emissor deve ser uma autoridade certificadora; e o último deve ser uma âncora, ou
+
+@ 0 1 0 0c4d5e33ffa15f600f493636ecea83cb
++ direção à raiz. `Expired` é julgado pelo `Clock` no âmbito.

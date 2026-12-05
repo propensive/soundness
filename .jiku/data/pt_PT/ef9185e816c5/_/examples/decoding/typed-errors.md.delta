@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1b9c826313b1eea50d972421d9f3f1d0
++ dizer isso no seu próprio tipo, com `raises`, ou lidar com a falha. Um que não faz nenhuma das
+
+@ 0 1 0 15fa8f5fbf70dd38183950e19b76ee4d
++ [Declarar que um código pode falhar](../../soundness/modules/errors.md#declaring-that-code-can-fail)

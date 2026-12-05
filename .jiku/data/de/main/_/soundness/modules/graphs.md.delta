@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 4 0 0c6116eacc3d79580791d7aa9f90e04a
++ Ein `Dag` speichert nur die Vorwärtsrichtung. Die Vorgänger eines Knotens zu finden bedeutet, jede
++ Kante abzusuchen, was Kosten in keinem Verhältnis zur Frage verursacht. Die Operationen, die das
++ brauchen, sind `predecessors`, `ancestors`, `lineage`, `bypass` und `-`. Ohne eine Bestätigung der
++ Kosten kompilieren sie nicht:
+
+@ 0 1 0 1fccbd4ca65e749c06d18d427ee6fa15
++ Ein Import gibt die Bestätigung:
+
+@ 0 1 0 0525d872b386b967004632b9e2c3686e
++ `predecessors` braucht hier keine Bestätigung. `frozen.snapshot` gibt einen `Dag` zurück.
+
+@ 0 12 0 0e39f88be623f93716bcfae4ef7e4cc8
++ column  Bearbeitung
++ column  Gibt zurück
++ column  Bestätigung
++ row  `add(a, b)`  einen `Dag` oder löst `Dag.Error` aus
++ row  `remove(a, b)`  einen `Dag`
++ row  `- n`  einen `Dag`  `linearScan`
++ row  `bypass(n)`  einen `Dag`  `linearScan`
++ row  `bypassAll(nodes)`  einen `Dag`  `linearScan`
++ row  `subgraph(nodes)`  einen `Dag`  `linearSize`
++ row  `+ (a -> b)`  einen `Digraph`
++ row  `++ other`  einen `Digraph`
++ row  `map(f)`  einen `Digraph`
+
+@ 0 7 0 01f82b72ee0ab78c14f169b00c6f3ca8
++ - [Bäume](trees.md) zeichnet Bäume und Graphen als Text.
++ - [Collections](collections.md) beschreibt das Vokabular, das ein Graph teilt, und die
++   Kostenbestätigungen in `dysasymptotics`.
++ - [Nebenläufigkeit](concurrency.md) führt die Aufgaben aus, die ein Abhängigkeitsgraph ordnet.
++ - [Unmögliche Zustände](../../philosophy/impossible-states.md) erklärt, warum ein `Dag` keinen
++   Zyklus enthalten kann.
++ - [Diagramme](charts.md) zeichnet einen Graphen als Ringdiagramm, und [Compiler](compiler.md) baut eine Toolchain als einen solchen.

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 00da5de1b21545251c0125ff351a1ae0
++ criptografia não suportado e uma palavra-passe que não abre o documento.
+
+@ 0 2 0 07babf29616f963011cb65ce152bbe55
++ também, e uma falha relatada mesmo assim significa que o ficheiro está danificado além dessa
++ recuperação. Uma palavra-passe errada é relatada no momento em que o documento é aberto, não quando uma

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0d16558ea22d2674074dd8e28d98b2a5
++ valor no lugar de um valor é codificado, uma coleção seguida de `*` é inserida num array, e um
+
+@ 0 1 0 1a7622799fe25b65087421352b64d60a
++ [Construir JSON](../../soundness/modules/json.md#building-json) descreve cada substituição.

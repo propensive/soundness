@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 9 0 0f6144a32db2212a0b94e9d24402e088
++ column  Ergebnis
++ row  `Uuid()`  ein neuer zufälliger Bezeichner, aus dem `Random` im Geltungsbereich
++ row  `uuid"…"`  ein literaler Bezeichner, beim Kompilieren des Codes geprüft
++ row  `Uuid.parse(text)`  der Bezeichner oder ein ausgelöster `Uuid.Error`
++ row  `Uuid.extract(text)`  ein `Optional`-Bezeichner; `Uuid(id)` leistet dasselbe als Pattern
++ row  `id.text`  der kanonische Text
++ row  `id.in[Data]`  die sechzehn Bytes, die höherwertige Hälfte zuerst
++ row  `id.msb`, `id.lsb`  die höchst- und niedrigstwertigen 64 Bits
++ row  `a ^ b`, `~a`  das exklusive Oder zweier Bezeichner und die Inversion eines Bezeichners
+
+@ 0 4 0 1242b0e2d60bf27801eb0b791e38cecb
++ `Uuid()` erzeugt einen neuen zufälligen Bezeichner, jedes Mal einen anderen. Es zieht aus dem
++ `Random` im Geltungsbereich, wird also innerhalb eines `stochastic`-Blocks aufgerufen, dessen
++ Quelle ein Import wählt: eine sichere für einen Bezeichner, der schwer zu erraten sein soll, oder
++ eine mit Seed für einen Bezeichner, den ein Test wiedersehen soll.
+
+% 0 3 0 118da8fef94429a91b6a8b0f6346dde8
