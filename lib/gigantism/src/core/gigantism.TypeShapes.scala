@@ -59,6 +59,25 @@ trait TypeShapes:
     val constructor = Symbols.defn.FunctionType(types.length, isContextual = contextual)
     wrapType(constructor.appliedTo(types :+ result.rawType))
 
+  // The shape of the type of a context function, `(Int, Text) ?=> result`, seen through its
+  // aliases: the types of the given instances it takes, and its result.
+  opaque type Contextual <: Type = Type
+
+  object Contextual:
+    given test: Quotes => TypeTest[Type, Contextual] =
+      val ctx = context
+      typeShapeTest(tpe => Symbols.defn(using ctx).isContextFunctionType(tpe)(using ctx))
+
+    def unapply(tpe: Contextual)(using Quotes): (List[Type], Type) = (tpe.parameters, tpe.result)
+
+    extension (tpe: Contextual)
+      def parameters(using Quotes): List[Type] =
+        val arguments = tpe.rawType.dealias(using context).argInfos(using context)
+        List.from(arguments.init.map(wrapType(_)))
+
+      def result(using Quotes): Type =
+        wrapType(tpe.rawType.dealias(using context).argInfos(using context).last)
+
   // The shape of the type of a method with a clause of parameters: their types, and the type
   // of its application to them, which is another `Type.Method` where there is a further
   // clause. It is what a method's symbol has as its `info`, and what `memberType` gives for a
