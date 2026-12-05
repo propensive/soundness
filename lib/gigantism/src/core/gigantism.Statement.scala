@@ -66,7 +66,7 @@ object Definition extends scala.caps.Pure:
     val symbol = Symbols.newSymbol(context.owner, Names.termName(name.s), flags, tpe.rawType)
     positioned(tpd.ValDef(symbol.asTerm, body.tree.changeNonLocalOwners(symbol)))
 
-  given test: TypeTest[Tree, Definition] = shapeTest(_.isInstanceOf[tpd.MemberDef])
+  given test: TypeTest[Optional[Tree], Definition] = shapeTest(_.isInstanceOf[tpd.MemberDef])
 
   extension (definition: Definition)
     def name: Text = definition.statementTree.asInstanceOf[tpd.MemberDef].name.toString.tt
@@ -75,7 +75,7 @@ object Definition extends scala.caps.Pure:
   opaque type Val <: Definition = Definition
 
   object Val:
-    given test: TypeTest[Tree, Val] = shapeTest(_.isInstanceOf[tpd.ValDef])
+    given test: TypeTest[Optional[Tree], Val] = shapeTest(_.isInstanceOf[tpd.ValDef])
 
     // The definition of a new local `val`, of a name, a type and a value; the terms which
     // follow it refer to it as `definition.ref`.
@@ -108,7 +108,7 @@ object Definition extends scala.caps.Pure:
   opaque type Method <: Definition = Definition
 
   object Method:
-    given test: TypeTest[Tree, Method] = shapeTest(_.isInstanceOf[tpd.DefDef])
+    given test: TypeTest[Optional[Tree], Method] = shapeTest(_.isInstanceOf[tpd.DefDef])
 
     // The definition of a new local method of one clause of parameters, each a name and a
     // type, whose body is made from the terms which refer to them. The terms which follow it
