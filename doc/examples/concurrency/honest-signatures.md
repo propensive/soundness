@@ -20,7 +20,7 @@ frame
   label And is called where there is one
   highlight supervise
   code
-      import threads.virtualThreads, strategies.throwUnsafely
+      import threads.virtualThreads, strategies.throwUnsafely, probates.awaitProbate
 
       def interval()(using Monitor): Unit = snooze(0.2*Second)
 

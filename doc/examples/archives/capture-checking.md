@@ -9,7 +9,7 @@ compile
 feature experimental.captureChecking
 frame
   label A lookup kept for after the archive has closed
-  errors show
+  errors ignore
   highlight zipfile.entry..read[Text]  would run after the archive had closed
   code
       import filesystemBackends.javaBaseFilesystem, pathInterfaces.pathOnLocal

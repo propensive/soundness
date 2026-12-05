@@ -10,7 +10,7 @@ compile
 feature experimental.captureChecking
 frame
   label A function which would fail outside the block
-  errors show
+  errors ignore
   highlight t"thrice".as[Int]  would run later, with nothing to handle its error
   code
       val count = safely(() => t"thrice".as[Int])

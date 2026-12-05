@@ -12,7 +12,7 @@ frame
   code
       import backstops.genericErrorMessageBackstop, executives.completionsExecutive
       import interpreters.posixInterpreter, systems.javaBaseSystem, strategies.throwUnsafely
-      def burn(library: Text)(using Effectful): Unit = ()
+      def burn(library: Text)(using erased effectful: Effectful): Unit = ()
 
       def prospero(args: List[Text]): Unit = application(args):
         val library = Flag[Text](t"library").require()
@@ -24,7 +24,7 @@ frame
   code
       import backstops.genericErrorMessageBackstop, executives.completionsExecutive
       import interpreters.posixInterpreter, systems.javaBaseSystem, strategies.throwUnsafely
-      def burn(library: Text)(using Effectful): Unit = ()
+      def burn(library: Text)(using erased effectful: Effectful): Unit = ()
 
       def prospero(args: List[Text]): Unit = application(args):
         val library = Flag[Text](t"library").require()

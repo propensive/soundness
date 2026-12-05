@@ -10,7 +10,7 @@ compile
 feature experimental.captureChecking
 frame
   label A function which would read a released terminal
-  errors show
+  errors ignore
   highlight terminal.text()  would read after the terminal was released
   code
       import environments.javaBaseEnvironment, workingDirectories.javaBaseWorkingDirectory

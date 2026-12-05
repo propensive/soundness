@@ -20,6 +20,7 @@ frame
   highlight viaDuct
   code
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
+      import strategies.throwUnsafely
 
       val wire = t"Double, double toil and trouble".in[Data].compress[Gzip]
       val gzip = summon[Gzip is Compression]
@@ -30,6 +31,7 @@ frame
   highlight via(summon[Charset])
   code
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
+      import strategies.throwUnsafely
 
       val wire = t"Double, double toil and trouble".in[Data].compress[Gzip]
       val gzip = summon[Gzip is Compression]
@@ -40,6 +42,7 @@ frame
   highlight memoize
   code
       import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
+      import strategies.throwUnsafely
 
       val wire = t"Double, double toil and trouble".in[Data].compress[Gzip]
       val gzip = summon[Gzip is Compression]
