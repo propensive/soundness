@@ -82,7 +82,7 @@ object internal:
     extension (left: Memory)
       def long: Long = left
 
-      def text: Text = (left.toString+" bytes").tt
+      def text: Text = (left.long.tt.s+" bytes").tt
 
   def probe[target: Lucid]: Macro[Nothing] =
     halt(23, 1, m"the type is ${Type[target].dealias.widen.show}")

@@ -87,7 +87,6 @@ enum Decomposition:
   def text: Text =
     Text.build:
       multiline(0)
-      builder.toString.tt
 
   def multiline(indent: Int = 0, newline: Boolean = true)(using TextBuilder aka "builder"): Unit =
     val space = t"  "

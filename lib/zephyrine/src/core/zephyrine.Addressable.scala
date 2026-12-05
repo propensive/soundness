@@ -270,7 +270,7 @@ object Addressable:
     val empty: Text = ""
 
     inline def substrate: Substrate = Substrate.Chars
-    inline def build(target: jl.StringBuilder): Text = target.toString.tt
+    inline def build(target: jl.StringBuilder): Text = String(target).tt
     inline def blank(size: Int): jl.StringBuilder = jl.StringBuilder(size)
     inline def length(text: Text): Int = text.s.length
     inline def address(text: Text, index: Ordinal): Operand = text.s.charAt(index.n0)

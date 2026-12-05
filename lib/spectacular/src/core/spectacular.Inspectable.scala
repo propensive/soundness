@@ -111,10 +111,10 @@ object Inspectable extends Inspectable2:
   // `“…”` toString case rather than failing to compile, so the bound is what keeps a rendering
   // from disappearing when a type is refined.
   given char: [char <: Char] => char is Inspectable = char => ("'"+escape(char).s+"'").tt
-  given int: [int <: Int] => int is Inspectable = int => int.toString.tt
-  given long: [long <: Long] => long is Inspectable = long => (long.toString+"L").tt
-  given byte: [byte <: Byte] => byte is Inspectable = byte => (byte.toString+".toByte").tt
-  given short: [short <: Short] => short is Inspectable = short => (short.toString+".toShort").tt
+  given int: [int <: Int] => int is Inspectable = int => int.tt
+  given long: [long <: Long] => long is Inspectable = long => (long.tt.s+"L").tt
+  given byte: [byte <: Byte] => byte is Inspectable = byte => (byte.tt.s+".toByte").tt
+  given short: [short <: Short] => short is Inspectable = short => (short.tt.s+".toShort").tt
 
   given string: [string <: String] => string is Inspectable = string =>
     text.text(string.tt).s.substring(1).nn.tt
@@ -163,7 +163,7 @@ object Inspectable extends Inspectable2:
 
   // Only for a value statically typed as `reflect.Enum` itself, for which no reflection is
   // available; a value of a known enum type is rendered structurally by `enumeration`, below.
-  given reflectEnum: reflect.Enum is Inspectable = _.toString.show
+  given reflectEnum: reflect.Enum is Inspectable = _.identifier
 
   // Enums reach `Showable`'s `enumeration` instance, which renders them with `toString` and so
   // loses the field labels of a parameterised case — `Circle(5)` rather than `Circle(radius:5)`.
@@ -496,7 +496,7 @@ object Inspectable extends Inspectable2:
         val subscript = index.tt.s.map { digit => (digit + 8272).toChar }.mkString
         (subscript+insp().text(value).s).tt
 
-      . mkString("⦋"+arrayPrefix(array.toString), "∣", "⦌").tt
+      . mkString("⦋"+arrayPrefix(runtimeClass(array).getName.nn), "∣", "⦌").tt
 
   given arraySeq: [element, arraySeq <: scm.ArraySeq[element]]
   =>  ( inspectable: => element is Inspectable )
@@ -537,7 +537,7 @@ object Inspectable extends Inspectable2:
     val insp: () -> (element is Inspectable) = caps.unsafe.unsafeAssumePure: () => inspectable
 
     array =>
-      val builder = TextBuilder().append((arrayPrefix(array.toString)+"⁅").tt)
+      val builder = TextBuilder().append((arrayPrefix(runtimeClass(array).getName.nn)+"⁅").tt)
       var index = 0
 
       while index < array.length do

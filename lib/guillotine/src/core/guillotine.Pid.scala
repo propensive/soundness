@@ -41,7 +41,7 @@ import prepositional.*
 import spectacular.*
 
 object Pid:
-  given showable: Pid is Showable = _.toString.tt
+  given showable: Pid is Showable = pid => ("\u21af"+pid.value.tt.s).tt
   given encodable: Pid is Encodable in Text = _.show
 
   // `Pid`'s `toString` already prefixes the number with `↯`, which distinguishes it from a plain

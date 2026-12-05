@@ -101,7 +101,7 @@ object internal:
       chars =>
         val builder = java.lang.StringBuilder()
         chars.each(builder.append(_))
-        make(builder.toString)
+        make(String(builder))
 
     given inclusive: Text is murmuration.Inclusive by Char =
       (text, char) => text.s.indexOf(char.toInt) >= 0
@@ -111,14 +111,14 @@ object internal:
       self =>
         val builder = java.lang.StringBuilder()
         traversable.traverse(self).each(builder.append(_))
-        make(builder.toString)
+        make(String(builder))
 
     // `StringBuilder#reverse` is surrogate-pair-aware.
     given reversible: [text <: Text] => (text is murmuration.Reversible { type Result = Text }) =
       new murmuration.Reversible:
         type Self = text
         type Result = Text
-        def reverse(value: text): Text = make(StringBuilder(value.s).reverse.nn.toString.nn)
+        def reverse(value: text): Text = make(StringBuilder(value.s).reverse.result())
 
     given fromExpr: (fromExpr: FromExpr[String]) => FromExpr[Text]:
       def unapply(expr: Expr[Text])(using Quotes): Option[Text] = fromExpr.unapply(expr).map(make)

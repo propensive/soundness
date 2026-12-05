@@ -72,7 +72,7 @@ object Showable:
   given boolean: (affirmation: Affirmation) => Boolean is Showable = affirmation(_)
   given option: [value: Showable] => Option[value] is Showable = _.fold("none".tt)(value.text(_))
   given memory: Memory is Showable = _.text
-  given enumeration: [enumeration <: reflect.Enum] => enumeration is Showable = _.toString.tt
+  given enumeration: [enumeration <: reflect.Enum] => enumeration is Showable = _.identifier
 
   given set: [element: Showable] => Set[element] is Showable =
     set => enclose(set.map(_.show), "{", ", ", "}")

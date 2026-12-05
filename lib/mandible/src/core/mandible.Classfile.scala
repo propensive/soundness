@@ -93,7 +93,7 @@ class Classfile private (model: jlc.ClassModel):
         String(attribute.contents.nn, StandardCharsets.UTF_8).tt
 
   class Method(model: jlc.MethodModel):
-    def name: Text = model.methodName.nn.toString.tt
+    def name: Text = model.methodName.nn.stringValue.nn.tt
 
     // The JDK decodes a method's code only when it is asked for, so this is where a malformed
     // code attribute shows: as the JDK's `IllegalArgumentException`, or as one of the failures

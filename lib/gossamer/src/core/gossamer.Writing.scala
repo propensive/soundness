@@ -163,5 +163,5 @@ class WritingBuilder(size: Optional[Int] = Unset) extends Builder[Writing]:
   protected def put(writing: Writing): Unit = builder.append(writing.text.s)
   protected def putChar(char: Char): Unit = builder.append(char)
   protected def wipe(): Unit = builder.setLength(0)
-  protected def result(): Writing = Writing(builder.toString.nn.tt)
+  protected def result(): Writing = Writing(String(builder).tt)
   def length: Int = builder.length

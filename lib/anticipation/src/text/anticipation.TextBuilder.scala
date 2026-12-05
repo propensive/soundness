@@ -44,7 +44,7 @@ final class TextBuilder(size: Int) extends Builder[Text]:
   protected def putChar(char: Char): Unit = builder.append(char)
   def put(char: Char): Unit = builder.append(char)
   protected def wipe(): Unit = builder.setLength(0)
-  protected def result(): Text = builder.toString.nn.tt
+  protected def result(): Text = String(builder).tt
   def length: Int = builder.length
 
   override def append(text: Text): this.type =

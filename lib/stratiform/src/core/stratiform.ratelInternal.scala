@@ -128,8 +128,8 @@ object ratelInternal:
 
     val text: Term of Text = value match
       case '{$text: Text}     => text
-      case '{$number: Int}    => '{$number.toString.tt}
-      case '{$number: Long}   => '{$number.toString.tt}
+      case '{$number: Int}    => '{$number.tt}
+      case '{$number: Long}   => '{$number.tt}
       case '{$number: Double} => '{$number.toString.tt}
 
       case _ =>

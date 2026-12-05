@@ -1263,7 +1263,7 @@ object Html extends Tag.Container
     :   Html =
 
       val buffer: jl.StringBuilder = jl.StringBuilder()
-      def result(): BaseText = buffer.toString.tt.also(buffer.setLength(0))
+      def result(): BaseText = String(buffer).tt.also(buffer.setLength(0))
       var content: BaseText = t""
       var extra: Attributes = Attributes.empty
       // The positions of `extra`'s attributes (tracked parses only; empty for none).

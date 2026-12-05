@@ -3846,7 +3846,7 @@ object Xml extends Tag.Container
         if !more then fail(Issue.ExpectedMore, start)
         appendSlice(segStart, buf)
         advance() // consume closing quote
-        buf.toString.nn.tt
+        String(buf).tt
 
     protected update def readAttributes(tag: BaseText)(using Tactic[Parse.Error]): Attributes =
       // Append into the parser-shared interleaved scratch buffer (laid out as
@@ -3997,7 +3997,7 @@ object Xml extends Tag.Container
       if buf == null then slice(start, ascii)
       else
         appendSlice(segStart, buf.nn)
-        buf.nn.toString.nn.tt
+        String(buf.nn).tt
 
     protected update def readComment()(using Tactic[Parse.Error]): BaseText =
       val start = begin()

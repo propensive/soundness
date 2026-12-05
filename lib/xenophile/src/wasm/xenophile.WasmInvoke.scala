@@ -737,15 +737,15 @@ object WasmInvoke extends Materializer:
     def camel(part: String): String =
       if part.isEmpty then part else part.substring(0, 1).nn.toUpperCase.nn + part.substring(1).nn
 
-    val base = definedIn.s.split("@").nn.head.toString
-    val namespace = base.split(":").nn.head.toString
-    val path = base.split(":").nn.last.toString.replace("/", ".").nn.replace("-", "_").nn
+    val base = definedIn.s.split("@").nn.head.nn
+    val namespace = base.split(":").nn.head.nn
+    val path = base.split(":").nn.last.nn.replace("/", ".").nn.replace("-", "_").nn
     val parts = name.s.split("-").nn
     val className = TextBuilder()
     var index = 0
 
     while index < parts.length do
-      className.append(camel(parts(index).nn.toString).tt)
+      className.append(camel(parts(index).nn).tt)
       index += 1
 
     required(s"scala.scalajs.$namespace.$path.$className".tt)

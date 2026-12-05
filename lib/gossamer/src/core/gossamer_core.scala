@@ -555,7 +555,7 @@ extension (text: Text)
         n += 1
 
       matcher.appendTail(builder)
-      builder.toString.nn.tt
+      String(builder).tt
 
   inline def urlEncode: Text = URLEncoder.encode(text.s, "UTF-8").nn.tt
   inline def urlDecode: Text = URLDecoder.decode(text.s, "UTF-8").nn.tt
@@ -649,11 +649,6 @@ extension [self, element, result](values: self)
           leading.concat[assembly.Part](middle).concat[assembly.Part](trailing)
 
         result
-
-extension (builder: StringBuilder)
-  def add(text: Text): Unit = builder.append(text.s)
-  def add(char: Char): Unit = builder.append(char)
-  def text: Text = builder.toString.tt
 
 package decimalConverters:
   given javaDecimalConverter: DecimalConverter:

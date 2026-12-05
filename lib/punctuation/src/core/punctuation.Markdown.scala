@@ -86,7 +86,7 @@ object Markdown:
     val builder = TextBuilder()
 
     text.urlDecode.chars.each:
-      case char if char >= 128          => builder.append(char.toString.urlEncode)
+      case char if char >= 128          => builder.append(char.tt.urlEncode)
       case char if char.isLetterOrDigit => builder.append(char)
       case ' '                          => builder.append(t"%20")
       case '\\'                         => builder.append(t"%5C")
@@ -97,7 +97,7 @@ object Markdown:
         builder.append(char)
 
       case char =>
-        builder.append(char.toString.urlEncode)
+        builder.append(char.tt.urlEncode)
 
     builder()
 

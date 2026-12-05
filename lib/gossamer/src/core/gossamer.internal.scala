@@ -106,7 +106,7 @@ object internal:
             builder.append(parts(index).nn.replaceAll("\\s\\s*", " ").nn.trim.nn)
             index += 1
 
-          anticipation.Text(builder.toString)
+          anticipation.Text(String(builder))
         }
     else
       '{anticipation.Text($concatenation)}

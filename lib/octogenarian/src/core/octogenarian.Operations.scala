@@ -246,7 +246,7 @@ private[octogenarian] object Operations:
     val commit = backend.editNotes(gitDir, from, edit)
 
     backend.updateRef
-      ( gitDir, ref.encode, commit, Git.Backend.Expectation(from), t"notes: ${edit.toString.tt}" )
+      ( gitDir, ref.encode, commit, Git.Backend.Expectation(from), t"notes: ${edit.identifier}" )
 
     commit
 

@@ -108,7 +108,7 @@ object Sfnt:
       def text: Text = this match
         case Os2   => t"OS/2"
         case Cff   => t"CFF "
-        case table => table.toString.tt.upper
+        case table => table.identifier.upper
 
   // Serialises a table set as an sfnt font file: the header, a directory sorted by tag, and the
   // tables themselves, four-byte aligned and zero-padded, with per-table checksums computed and

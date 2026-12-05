@@ -974,7 +974,7 @@ object Http:
 
           case Body.Fixed(data) =>
             if hasContentLength then ("", "", false)
-            else ("content-length", jl.Integer.toString(data.length).nn, false)
+            else ("content-length", data.length.tt.s, false)
 
           case Body.Flowing(_) =>
             if explicitChunked && chunkable then ("", "", true)

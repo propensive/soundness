@@ -101,7 +101,7 @@ private[hellenism] object Loaders:
   // The entry a `URLClassLoader` URL denotes, or `Unset` for a protocol the model has no case for.
   def entry(url: jn.URL): Optional[Classpath.Entry] = url.getProtocol.nn.tt match
     case t"jrt"             => Classpath.Entry.JavaRuntime
-    case t"http" | t"https" => Classpath.Entry.Url(url.toString.tt)
+    case t"http" | t"https" => Classpath.Entry.Url(url.toExternalForm.nn.tt)
 
     case t"file" =>
       val path: Text = url.getPath.nn.tt

@@ -59,7 +59,7 @@ import zephyrine.*
 // `telekinesis` groups its types under `Http` and under `Http2`.
 object Grpc:
   object Status:
-    given communicable: Status is Communicable = status => m"${status.toString.tt}"
+    given communicable: Status is Communicable = status => m"${status.identifier}"
 
     // The canonical status code (RFC: grpc-status), or `Unset` if unrecognised.
     def of(code: Int): Optional[Status] = values.find(_.code == code).optional

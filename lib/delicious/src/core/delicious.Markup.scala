@@ -108,7 +108,7 @@ object Markup:
     case Prohibits extends Role(t"⊘")
     case Found     extends Role(t"✓")
 
-    def word: Text = toString.tt.lower
+    def word: Text = this.identifier.lower
 
   private def typed(kind: Text, attrs: List[(Text, Text)], children: List[Markup]): Markup =
     def attr(name: Text): Optional[Text] =
