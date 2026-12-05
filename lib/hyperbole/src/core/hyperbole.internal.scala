@@ -517,15 +517,15 @@ object internal:
 
     TreeBuilder.expand(' ', expr.asTerm)
 
-  def semantics[meta: Type]: Macro[Tasty.Symbol] =
+  def semantics[meta: Type](using Quotes): Expr[Tasty.Symbol] =
     import quotes.reflect.*
     introspect(TypeRepr.of[meta].dealias.typeSymbol)
 
-  def semantics(): Macro[Tasty.Symbol] =
+  def semantics()(using Quotes): Expr[Tasty.Symbol] =
     import quotes.reflect.*
     introspect(Symbol.spliceOwner)
 
-  def semantics(expr: Expr[Any]): Macro[Tasty.Symbol] =
+  def semantics(expr: Expr[Any])(using Quotes): Expr[Tasty.Symbol] =
     import quotes.reflect.*
 
     introspect:

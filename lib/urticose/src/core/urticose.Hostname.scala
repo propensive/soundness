@@ -39,7 +39,7 @@ import contingency.*
 import denominative.*, dysasymptotics.linearSize
 import distillate.*
 import fulminate.*
-import gigantism.Lifts
+import gigantism.Term
 import gossamer.*
 import hypotenuse.*
 import prepositional.*
@@ -63,9 +63,9 @@ object Hostname:
     def apply(hostname: Hostname)(using Quotes): Expr[Hostname] =
       // Hoisted from the `map` below: a quote (with its implicit `ToExpr` search) inside a
       // combinator lambda in a macro risks the `wildApprox` crash.
-      def liftLabel(label: DnsLabel): Expr[DnsLabel] = '{DnsLabel(${Expr(label.text.s)}.tt)}
+      def liftLabel(label: DnsLabel): Term of DnsLabel = '{DnsLabel(${Term(label.text.s)}.tt)}
 
-      val labels = Lifts.varargs(List.from(hostname.dnsLabels).map(liftLabel))
+      val labels = Term.varargs[DnsLabel](List.from(hostname.dnsLabels).map(liftLabel))
 
       '{Hostname($labels*)}
 
