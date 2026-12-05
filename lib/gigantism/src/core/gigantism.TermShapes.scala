@@ -36,7 +36,8 @@ import scala.quoted.Quotes
 import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
-import dotty.tools.dotc.core.{Contexts, Types}
+import dotty.tools.dotc.ast.tpd.TreeOps
+import dotty.tools.dotc.core.{Contexts, Symbols, Types}
 import dotty.tools.dotc.typer.Implicits
 
 import anticipation.*
@@ -227,11 +228,18 @@ trait TermShapes:
       given Contexts.Context = context
       val signature = Type.Method(parameters, result).rawType.asInstanceOf[Types.MethodType]
 
-      // The compiler makes the function's method the owner of whatever its body defines.
+      // The function's method becomes the owner of whatever its body defines, as a new
+      // definition's does: of the definitions the macro made, and of those in a term which was
+      // written where the macro is expanded, or was found there by a search, whose owner is
+      // not the macro's own.
+      val method = Symbols.newAnonFun(context.owner, signature)
+
       positioned:
-        tpd.Lambda
-          ( signature,
-            arguments => body(List.from(arguments).asInstanceOf[List[Term]]).tree )
+        tpd.Closure
+          ( method,
+            arguments =>
+              body(List.from(arguments.head).asInstanceOf[List[Term]]).tree
+              . changeNonLocalOwners(method) )
 
     def unapply(term: Lambda)(using Quotes): (List[Symbol.Field], Term) =
       (term.parameters, term.body)
