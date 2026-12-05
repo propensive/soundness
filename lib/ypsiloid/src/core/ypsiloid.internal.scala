@@ -38,7 +38,7 @@ package ypsiloid
 import scala.collection.immutable.IndexedSeq
 import scala.collection.immutable.Seq
 import scala.compiletime.*
-import scala.quoted.{Type, *}
+import scala.quoted.{Expr, Quotes}
 
 import anticipation.*
 import contextual.*
@@ -98,106 +98,55 @@ object internal:
   // at macro-expansion time and, if it fails, the `YamlPath.Error`'s offset is
   // mapped back to a source position so the error points exactly at the
   // offending character. Mirrors `jacinta.internal.jsonPointer`.
-  def yamlPath[parts <: Tuple: Type, origins <: Tuple: Type](insertions: Expr[Seq[Any]])
-  :   Macro[YamlPath] =
+  def yamlPath[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions: Term of Seq[Any])
+    ( using Quotes )
+  :   Term of YamlPath =
 
-    import quotes.reflect.*
-
-    def recur[tuple: Type](strings: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        recur[tail]
-          ( TypeRepr.of[head]
-            . literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: strings )
-
-      case _ => strings
-
-    def firstOrigin[tuple: Type]: Int = Type.of[tuple] match
-      case '[head *: tail] => TypeRepr.of[head].dealias match
-        case AppliedType(_, scala.List(ConstantType(IntConstant(start)), _*)) =>
-          start
-
-        case _ =>
-          0
-
-      case _ => 0
-
-    val parts = recur[parts](Nil)
+    val parts = Interpolation.decodeParts[parts]
 
     val raw: String =
       parts.unique.or(halt(m"a YAML path literal cannot have substitutions"))
 
-    val start: Int = firstOrigin[origins]
+    val start: Int = Interpolation.decodeOrigins[origins] match
+      case (start, _) :: _ => start
+      case _               => 0
 
     recover:
       case error: YamlPath.Error =>
-        val sourceFile = Position.ofMacroExpansion.sourceFile
+        val expansion = Position.expansion
 
-        val position = sourceFile.content match
-          case Some(content: String) if start > 0 && start < content.length =>
+        val position = expansion.content.let(_.s).lay(expansion): content =>
+          if start > 0 && start < content.length then
             val upper = (start + raw.length*6 + 16).min(content.length)
             val mapping = Interpolation.buildMapping(content.substring(start, upper).nn, raw)
             val at = (start + mapping(error.offset.min(raw.length))).min(content.length - 1)
-            Position(sourceFile, at, (at + 1).min(content.length))
-
-          case _ =>
-            Position.ofMacroExpansion
+            expansion.span(at, (at + 1).min(content.length))
+          else
+            expansion
 
         halt(error.message, position)
 
     . protect(raw.tt.as[YamlPath])
 
-    '{YamlPath.unsafeParse(${Expr(raw)}.tt)(using Unsafe)}
+    '{YamlPath.unsafeParse(${Term(raw)}.tt)(using Unsafe)}
 
-  def interpolator[parts <: Tuple: Type, origins <: Tuple: Type]
-    ( insertions0: Expr[Seq[Any]] )
-  :   Macro[Yaml] =
+  def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
+    ( insertions0: Term of Seq[Any] )
+    ( using Quotes )
+  :   Term of Yaml =
 
-    import quotes.reflect.*
+    val parts = Interpolation.decodeParts[parts]
 
-    def recur[tuple: Type](strings: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        recur[tail]
-          ( TypeRepr.of[head]
-            . literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: strings )
+    val partOrigins: List[(Int, Int)] = Interpolation.decodeOrigins[origins]
 
-      case _ => strings
-
-    val parts = recur[parts](Nil)
-
-    def recurOrigins[tuple: Type](acc: List[(Int, Int)]): List[(Int, Int)] =
-      Type.of[tuple] match
-        case '[head *: tail] =>
-          val pair = TypeRepr.of[head].dealias match
-            case AppliedType
-              ( _, scala.List(ConstantType(IntConstant(s)), ConstantType(IntConstant(e))) ) =>
-              (s, e)
-
-            case _ =>
-              (0, 0)
-
-          recurOrigins[tail](pair :: acc)
-
-        // The Origins tuple is built innermost-first, so it is already reversed;
-        // prepend-accumulation restores source order (matching `recur` for the parts).
-        case _ =>
-          acc
-
-    val partOrigins: List[(Int, Int)] = recurOrigins[origins](Nil)
-
-    val insertions: Seq[Expr[Any]] = insertions0.absolve match
-      case Varargs(insertions) => insertions
+    val insertions: IndexedSeq[Term of Any] = insertions0.absolve match
+      case Term.Varargs(insertions) => List.iterator(insertions).toIndexedSeq
 
     val (parts2, spreads) = preprocess(parts)
     val source: String = parts2.stdlib.mkString(MarkerString)
 
-    val sourceFile = Position.ofMacroExpansion.sourceFile
-    val macroPos = Position.ofMacroExpansion
-
-    val sourceContent: Optional[String] = sourceFile.content match
-      case Some(s: String) => s
-      case _               => Unset
+    val macroPos = Position.expansion
+    val sourceContent: Optional[String] = macroPos.content.let(_.s)
 
     val perPart: IndexedSeq[((String, Int, Int), Int -> Int)] =
       parts.stdlib.zip(parts2.stdlib).zip(partOrigins.stdlib).map: pair =>
@@ -230,7 +179,7 @@ object internal:
           val endIn = (inPart + len.max(1)).min(parserPart.length)
           val rawStart = (effectiveStart + mapping(inPart)).max(effectiveStart)
           val rawEnd = (effectiveStart + mapping(endIn)).max(rawStart + 1)
-          return Position(sourceFile, rawStart, rawEnd)
+          return macroPos.span(rawStart, rawEnd)
 
         acc += partLen + MarkerString.length
         i += 1
@@ -260,57 +209,55 @@ object internal:
 
       var holeIndex: Int = 0
 
-      def consumeHole(): Expr[Any] =
-        val expr = insertions(holeIndex)
+      def consumeHole(): Term of Any =
+        val term = insertions(holeIndex)
         holeIndex += 1
-        expr
+        term
 
-      def encodeValue(expr: Expr[Any]): Expr[Yaml.Ast] = expr.absolve match
+      def encodeValue(term: Term of Any): Term of Yaml.Ast = term.absolve match
         case '{$value: tpe} =>
-          Expr.summon[(? >: tpe) is Encodable in Yaml] match
-            case Some('{$enc: Encodable}) =>
-              '{Yaml.unseal($enc.encode($value))}
+          val encodable =
+            Term.summon[(? >: tpe) is Encodable in Yaml].or:
+              halt
+                ( m"a value of ${Type[tpe].show} is not Encodable in Yaml",
+                  term.underlying.position )
+
+          '{Yaml.unseal($encodable.encode($value))}
+
+      def encodeText(term: Term of Any): Term of String = term.absolve match
+        case '{$value: tpe} =>
+          val encodable =
+            Term.summon[(? >: tpe) is Encodable in Text].or:
+              halt
+                ( m"a value of ${Type[tpe].show} is not Encodable in Text",
+                  term.underlying.position )
+
+          '{$encodable.encode($value).s}
+
+      def encodeArraySpread(term: Term of Any): Term of (? <: Iterable[Yaml.Ast]) =
+        term.absolve match
+          case '{$value: tpe} => Type[tpe] match
+            case '[Iterable[t]] =>
+              val encodable =
+                Term.summon[(? >: t) is Encodable in Yaml].or:
+                  halt
+                    ( m"the elements of ${Type[tpe].show} are not Encodable in Yaml",
+                      term.underlying.position )
+
+              ' {
+                  $value.asInstanceOf[Iterable[t]].iterator
+                  . map: item => Yaml.unseal($encodable.encode(item))
+                  . to(Iterable)
+                }
 
             case _ =>
               halt
-                ( m"a value of ${TypeRepr.of[tpe].show} is not Encodable in Yaml",
-                  expr.asTerm.underlyingArgument.pos )
+                ( m"a `*`-spread requires an Iterable, but got ${Type[tpe].show}",
+                  term.underlying.position )
 
-      def encodeText(expr: Expr[Any]): Expr[String] = expr.absolve match
-        case '{$value: tpe} =>
-          Expr.summon[(? >: tpe) is Encodable in Text] match
-            case Some('{$enc: Encodable}) =>
-              '{$enc.encode($value).s}
-
-            case _ =>
-              halt
-                ( m"a value of ${TypeRepr.of[tpe].show} is not Encodable in Text",
-                  expr.asTerm.underlyingArgument.pos )
-
-      def encodeArraySpread(expr: Expr[Any]): Expr[Iterable[Yaml.Ast]] = expr.absolve match
-        case '{$value: tpe} => Type.of[tpe] match
-          case '[Iterable[t]] =>
-            Expr.summon[(? >: t) is Encodable in Yaml] match
-              case Some('{$enc: Encodable}) =>
-                ' {
-                    $value.asInstanceOf[Iterable[t]].iterator
-                    . map: item => Yaml.unseal($enc.encode(item))
-                    . to(Iterable)
-                  }
-
-              case _ =>
-                halt
-                  ( m"the elements of ${TypeRepr.of[tpe].show} are not Encodable in Yaml",
-                    expr.asTerm.underlyingArgument.pos )
-
-          case _ =>
-            halt
-              ( m"a `*`-spread requires an Iterable, but got ${TypeRepr.of[tpe].show}",
-                expr.asTerm.underlyingArgument.pos )
-
-      def encodeObjectRest(expr: Expr[Any]): Expr[Iterable[(String, Yaml.Ast)]] =
-        expr.absolve match
-          case '{$value: tpe} => Type.of[tpe] match
+      def encodeObjectRest(term: Term of Any): Term of (? <: Iterable[(String, Yaml.Ast)]) =
+        term.absolve match
+          case '{$value: tpe} => Type[tpe] match
             case '[Map[Text, Yaml]] =>
               ' {
                   // Staged code: the spliced expression must produce a stdlib `Iterable`.
@@ -324,30 +271,30 @@ object internal:
               halt
                 ( m"""
                     an object rest hole requires a Map[Text, Yaml], but got
-                    ${TypeRepr.of[tpe].show}
+                    ${Type[tpe].show}
                   """,
-                  expr.asTerm.underlyingArgument.pos )
+                  term.underlying.position )
 
-      def serializeString(s: String): Expr[Yaml.Ast] =
-        if !hasMarker(s) then '{Yaml.Ast(${Expr(s)})}
+      def serializeString(s: String): Term of Yaml.Ast =
+        if !hasMarker(s) then '{Yaml.Ast(${Term(s)})}
         else
           val parts: scala.Array[String | Null] = s.split(MarkerString, -1).nn
-          var resultExpr: Expr[String] = Expr(parts(0).nn)
+          var resultExpr: Term of String = Term(parts(0).nn)
           var i = 1
 
           while i < parts.length do
             val fragment = encodeText(consumeHole())
-            val partExpr = Expr(parts(i).nn)
+            val partExpr: Term of String = Term(parts(i).nn)
             resultExpr = '{$resultExpr + $fragment + $partExpr}
             i += 1
 
           '{Yaml.Ast(${resultExpr})}
 
-      def serializeArray(elements: Array[Any]^{}): Expr[Yaml.Ast] =
+      def serializeArray(elements: Array[Any]^{}): Term of Yaml.Ast =
         val n = elements.length
 
-        val pieces: scala.collection.immutable.List[Expr[Iterable[Yaml.Ast]]] =
-          elements.stdlib.zipWithIndex.toList.map: (elem, idx) =>
+        val pieces: List[Term of (? <: Iterable[Yaml.Ast])] =
+          elements.stdlib.zipWithIndex.toList.map[Term of (? <: Iterable[Yaml.Ast])]: (elem, idx) =>
             elem.asMatchable match
               case s: String if s == MarkerString =>
                 if spreads.has(holeIndex) then
@@ -363,18 +310,20 @@ object internal:
                 val v = serialize(other)
                 '{Iterable($v)}
 
+          . to(List)
+
         ' {
             val all =
-              ${Expr.ofList(pieces)}
+              ${Term.varargs[Iterable[Yaml.Ast]](pieces)}
               . foldLeft(scala.collection.immutable.List.empty[Yaml.Ast])(_ ++ _)
             Yaml.Ast.Sequence(Array.from(all))
           }
 
-      def serializeObject(node: Array[Any]^{}): Expr[Yaml.Ast] =
+      def serializeObject(node: Array[Any]^{}): Term of Yaml.Ast =
         val n = node.length/2
 
-        val pieces: scala.collection.immutable.List[Expr[Iterable[(String, Yaml.Ast)]]] =
-          (0 until n).toList.map: i =>
+        val pieces: List[Term of (? <: Iterable[(String, Yaml.Ast)])] =
+          (0 until n).toList.map[Term of (? <: Iterable[(String, Yaml.Ast)])]: i =>
             val k = node.readUnchecked(i*2).asInstanceOf[String]
             val v = node.readUnchecked(i*2 + 1)
 
@@ -389,15 +338,17 @@ object internal:
               v.asMatchable match
                 case s: String if s == MarkerString =>
                   val expr = encodeValue(consumeHole())
-                  '{Iterable((${Expr(k)}, $expr))}
+                  '{Iterable((${Term(k)}, $expr))}
 
                 case other =>
                   val expr = serialize(other)
-                  '{Iterable((${Expr(k)}, $expr))}
+                  '{Iterable((${Term(k)}, $expr))}
+
+          . to(List)
 
         ' {
             val all =
-              ${Expr.ofList(pieces)}
+              ${Term.varargs[Iterable[(String, Yaml.Ast)]](pieces)}
               . foldLeft(scala.collection.immutable.List.empty[(String, Yaml.Ast)])(_ ++ _)
 
             val arr = new scala.Array[Any](all.length*2)
@@ -411,7 +362,7 @@ object internal:
             Yaml.Ast.mapFromAnyArray(arr.asInstanceOf[Array[Any]^{}])
           }
 
-      def serialize(node: Any): Expr[Yaml.Ast] = node.asMatchable match
+      def serialize(node: Any): Term of Yaml.Ast = node.asMatchable match
         case s: String if s == MarkerString =>
           if spreads.has(holeIndex) then halt:
             m"a `*`-spread is only allowed as the last element of a sequence"
@@ -422,13 +373,13 @@ object internal:
           serializeString(s)
 
         case b: Boolean =>
-          '{Yaml.Ast(${Expr(b)})}
+          '{Yaml.Ast(${Term(b)})}
 
         case l: Long =>
-          '{Yaml.Ast(${Expr(l)})}
+          '{Yaml.Ast(${Term(l)})}
 
         case d: Double =>
-          '{Yaml.Ast(${Expr(d)})}
+          '{Yaml.Ast(${Term(d)})}
 
         case null =>
           '{Yaml.Ast.Null}
@@ -439,27 +390,17 @@ object internal:
         case other =>
           halt(m"unexpected YAML AST node ${other.toString.tt}")
 
-      val ofAst: Expr[Yaml.Ast] = serialize(ast)
+      val ofAst: Term of Yaml.Ast = serialize(ast)
 
       '{Yaml.ast($ofAst)}
 
 
-  def extractor[parts <: Tuple: Type, origins <: Tuple: Type]
-    ( scrutinee: Expr[Yaml] )
-  :   Macro[Extrapolation[Yaml]] =
+  def extractor[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
+    ( scrutinee: Term of Yaml )
+    ( using Quotes )
+  :   Term of (? <: Extrapolation[Yaml]) =
 
-    import quotes.reflect.*
-
-    def recur[tuple: Type](strings: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        recur[tail]
-          ( TypeRepr.of[head]
-            . literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: strings )
-
-      case _ => strings
-
-    val parts = recur[parts](Nil)
+    val parts = Interpolation.decodeParts[parts]
 
     abortive:
       val (parts2, spreads) = preprocess(parts)
@@ -470,14 +411,14 @@ object internal:
         Yaml.Parser.parse(source.tt)
 
       var nextHole: Int = 0
-      var types: List[TypeRepr] = Nil
+      var types: List[Type] = Nil
 
       def descend
         ( array: Expr[scala.Array[Any]],
          pattern: Any,
-         scrutinee: Expr[Yaml.Ast],
-         accept: Expr[Boolean] )
-      :   Expr[Boolean] =
+         scrutinee: Term of Yaml.Ast,
+         accept: Term of Boolean )
+      :   Term of Boolean =
 
         pattern.asMatchable match
           case s: String if s == MarkerString =>
@@ -487,8 +428,8 @@ object internal:
               m"a `*`-spread is only allowed as the last element of a sequence"
 
             nextHole += 1
-            types ::= TypeRepr.of[Yaml]
-            '{$accept && {$array(${Expr(idx)}) = Yaml.ast($scrutinee); true}}
+            types ::= Type[Yaml]
+            '{$accept && {$array(${Term(idx)}) = Yaml.ast($scrutinee); true}}
 
           case s: String if hasMarker(s) =>
             halt:
@@ -499,22 +440,22 @@ object internal:
 
           case s: String =>
             ' {
-                $accept && $scrutinee.isString && $scrutinee.asInstanceOf[String] == ${Expr(s)}
+                $accept && $scrutinee.isString && $scrutinee.asInstanceOf[String] == ${Term(s)}
               }
 
           case b: Boolean =>
             ' {
-                $accept && $scrutinee.isBoolean && $scrutinee.asInstanceOf[Boolean] == ${Expr(b)}
+                $accept && $scrutinee.isBoolean && $scrutinee.asInstanceOf[Boolean] == ${Term(b)}
               }
 
           case l: Long =>
             ' {
-                $accept && $scrutinee.isLong && $scrutinee.asInstanceOf[Long] == ${Expr(l)}
+                $accept && $scrutinee.isLong && $scrutinee.asInstanceOf[Long] == ${Term(l)}
               }
 
           case d: Double =>
             ' {
-                $accept && $scrutinee.isDouble && $scrutinee.asInstanceOf[Double] == ${Expr(d)}
+                $accept && $scrutinee.isDouble && $scrutinee.asInstanceOf[Double] == ${Term(d)}
               }
 
           case null =>
@@ -530,9 +471,9 @@ object internal:
       def descendArray
         ( array: Expr[scala.Array[Any]],
          elements: Array[Any]^{},
-         scrutinee: Expr[Yaml.Ast],
-         accept: Expr[Boolean] )
-      :   Expr[Boolean] =
+         scrutinee: Term of Yaml.Ast,
+         accept: Term of Boolean )
+      :   Term of Boolean =
 
         val n = elements.length
 
@@ -545,39 +486,39 @@ object internal:
 
         val prefixLen = if tailSpread then n - 1 else n
 
-        val lengthCheck: Expr[Boolean] =
+        val lengthCheck: Term of Boolean =
           if tailSpread then
-            '{$accept && $scrutinee.isArray && $scrutinee.arrayLength >= ${Expr(prefixLen)}}
+            '{$accept && $scrutinee.isArray && $scrutinee.arrayLength >= ${Term(prefixLen)}}
           else
-            '{$accept && $scrutinee.isArray && $scrutinee.arrayLength == ${Expr(prefixLen)}}
+            '{$accept && $scrutinee.isArray && $scrutinee.arrayLength == ${Term(prefixLen)}}
 
-        var combined: Expr[Boolean] = lengthCheck
+        var combined: Term of Boolean = lengthCheck
         var i = 0
 
         while i < prefixLen do
           val el = elements.readUnchecked(i)
-          val itemExpr = '{$scrutinee.arrayElement(${Expr(i)})}
+          val itemExpr = '{$scrutinee.arrayElement(${Term(i)})}
           combined = descend(array, el, itemExpr, combined)
           i += 1
 
         if tailSpread then
           val idx = nextHole
           nextHole += 1
-          types ::= TypeRepr.of[Yaml]
+          types ::= Type[Yaml]
 
           combined =
             ' {
                 $combined && {
                   val total = $scrutinee.arrayLength
-                  val tailLen = total - ${Expr(prefixLen)}
+                  val tailLen = total - ${Term(prefixLen)}
                   val tail = new scala.Array[Any](tailLen)
                   var k = 0
 
                   while k < tailLen do
-                    tail(k) = $scrutinee.arrayElement(${Expr(prefixLen)} + k).asInstanceOf[Any]
+                    tail(k) = $scrutinee.arrayElement(${Term(prefixLen)} + k).asInstanceOf[Any]
                     k += 1
 
-                  $array(${Expr(idx)}) =
+                  $array(${Term(idx)}) =
                     Yaml.ast(Yaml.Ast.seqFromAnyArray(tail.asInstanceOf[Array[Any]^{}]))
 
                   true
@@ -640,9 +581,9 @@ object internal:
       def descendObject
         ( array: Expr[scala.Array[Any]],
          node: Array[Any]^{},
-         scrutinee: Expr[Yaml.Ast],
-         accept: Expr[Boolean] )
-      :   Expr[Boolean] =
+         scrutinee: Term of Yaml.Ast,
+         accept: Term of Boolean )
+      :   Term of Boolean =
 
         val pairs = node.length/2
 
@@ -654,7 +595,7 @@ object internal:
         val hasRest: Boolean =
           (0 until pairs).exists: i => node.readUnchecked(i*2).asInstanceOf[String] == MarkerString
 
-        val cardinality: Expr[Boolean] =
+        val cardinality: Term of Boolean =
           if hasRest then
             ' {
                 $accept && $scrutinee.isObject &&
@@ -667,7 +608,7 @@ object internal:
                       keysSet = keysSet :+ $scrutinee.objectKey(k)
                       k += 1
 
-                    ${Expr(literalKeys)}.all(keysSet.has(_))
+                    ${Term(literalKeys)}.all(keysSet.has(_))
                   }
               }
           else
@@ -676,7 +617,7 @@ object internal:
                   {
                     val n = $scrutinee.objectSize
 
-                    n == ${Expr(literalKeys.length)} && {
+                    n == ${Term(literalKeys.length)} && {
                       var keysSet = Set.empty[String]
                       var k = 0
 
@@ -684,12 +625,12 @@ object internal:
                         keysSet = keysSet :+ $scrutinee.objectKey(k)
                         k += 1
 
-                      ${Expr(literalKeys)}.all(keysSet.has(_))
+                      ${Term(literalKeys)}.all(keysSet.has(_))
                     }
                   }
               }
 
-        var combined: Expr[Boolean] = cardinality
+        var combined: Term of Boolean = cardinality
         var i = 0
 
         while i < pairs do
@@ -699,8 +640,8 @@ object internal:
           if k == MarkerString then
             val idx = nextHole
             nextHole += 1
-            types ::= TypeRepr.of[Yaml]
-            val literalKeysExpr = Expr(literalKeys)
+            types ::= Type[Yaml]
+            val literalKeysExpr = Term(literalKeys)
 
             combined =
               ' {
@@ -728,14 +669,14 @@ object internal:
                       arr(m*2 + 1) = valsBuf(m)
                       m += 1
 
-                    $array(${Expr(idx)}) =
+                    $array(${Term(idx)}) =
                       Yaml.ast(Yaml.Ast.mapFromAnyArray(arr.asInstanceOf[Array[Any]^{}]))
 
                     true
                   }
                 }
           else
-            val keyLiteral = Expr(k)
+            val keyLiteral = Term(k)
 
             val valueExpr =
               ' {
@@ -757,9 +698,9 @@ object internal:
 
         c
 
-      val result: Expr[Extrapolation[Yaml]] =
+      val result: Term of (? <: Extrapolation[Yaml]) =
         ' {
-            val extracts = new scala.Array[Any](${Expr(numberOfHoles)})
+            val extracts = new scala.Array[Any](${Term(numberOfHoles)})
 
             val matches: Boolean =
               ${descend('extracts, ast, '{Yaml.unseal($scrutinee)}, '{true})}
@@ -774,17 +715,15 @@ object internal:
           }
 
       types match
-        case Nil =>
-          '{$result.asInstanceOf[Boolean]}
-
         case only :: Nil =>
-          only.asType.absolve match
+          only.absolve match
             case '[type result <: Yaml; result] =>
               '{$result.asInstanceOf[Option[result]]}
 
-        case _ =>
-          AppliedType(defn.TupleClass(types.size).info.typeSymbol.typeRef, types.stdlib.reverse)
-          . asType
-          . absolve match
+        case _ :: _ =>
+          Type.tuple(types.reverse*).absolve match
             case '[type result <: Tuple; result] =>
               '{$result.asInstanceOf[Option[result]]}
+
+        case _ =>
+          '{$result.asInstanceOf[Boolean]}
