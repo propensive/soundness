@@ -34,52 +34,7 @@ package gigantism
 
 import scala.quoted.*
 
-type Macro[result] = Quotes ?=> Expr[result]
-
-// The native-typed counterparts of `Expr.ofList` and `Varargs`: macro code holding a native
-// `List` of already-lifted expressions builds the lifted native list (or a varargs splice)
-// directly, with the stdlib hop confined here. `Lifts.Varargs` is the extractor counterpart,
-// yielding a varargs argument's element expressions as a native `List`. (Named `Lifts`, not
-// `Exprs`: the wildcard `scala.quoted.*` import would shadow an `Exprs` here at use sites.)
-object Lifts:
-  def list[element: Type](elements: List[Expr[element]])(using Quotes): Expr[List[element]] =
-    List.quoted(elements)
-
-  def varargs[element: Type](elements: List[Expr[element]])(using Quotes)
-  :   Expr[scala.Seq[element]] =
-
-    // stdlib bridge: `Varargs` takes a stdlib `Seq`; this is the confined hop.
-    scala.quoted.Varargs(elements.stdlib)
-
-  object Varargs:
-    def unapply[element](expr: Expr[scala.Seq[element]])(using Quotes)
-    :   Option[List[Expr[element]]] =
-
-      scala.quoted.Varargs.unapply(expr).map(List.from(_))
-
 inline def every[value]: Every[value] = ${Every.summonAll[value]}
-
-// A type the compiler inferred, where a macro expected one which was written, can arrive marked
-// `@scala.caps.internal.inferred` (Scala 3.11, as Proscala 1.3.0 builds it): the type argument
-// `"library"` as `"library" @inferred`, or an `Optional[value]` as `(Unset | value) @inferred`.
-// The annotation says nothing a macro which reads the type's shape wants to know, and hides the
-// shape from a pattern such as `ConstantType(_)` or `OrType(_, _)`. `uninferred` is the type
-// beneath it, and the type itself where there is no such annotation; a macro applies it to any
-// type whose shape it is about to match on. Other annotations are left in place.
-extension (using quotes: Quotes)(repr: quotes.reflect.TypeRepr)
-  def uninferred: quotes.reflect.TypeRepr =
-    import quotes.reflect.*
-
-    repr match
-      case AnnotatedType(underlying, annotation) =>
-        val symbol = annotation.tpe.typeSymbol
-
-        if symbol.name == "inferred" && symbol.owner.fullName.startsWith("scala.caps.internal")
-        then underlying.uninferred
-        else repr
-
-      case _ =>
-        repr
 
 inline def metaprogramming(using quotes: Quotes): Metaprogramming(quotes) =
   Metaprogramming(quotes)

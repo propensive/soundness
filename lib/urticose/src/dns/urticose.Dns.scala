@@ -44,7 +44,7 @@ import contingency.*
 import denominative.*, dysasymptotics.linearSize
 import distillate.*
 import fulminate.*
-import gigantism.Lifts
+import gigantism.Term
 import gossamer.*
 import hieroglyph.*, codepages.utf8Codepage
 import hypotenuse.*
@@ -97,9 +97,9 @@ object Dns:
       def apply(name: Name)(using Quotes): Expr[Name] =
         // Hoisted from the `map` below: a quote (with its implicit `ToExpr` search) inside a
         // combinator lambda in a macro risks the `wildApprox` crash.
-        def liftLabel(label: Text): Expr[Text] = '{${Expr(label.s)}.tt}
+        def liftLabel(label: Text): Term of Text = '{${Term(label.s)}.tt}
 
-        val labels = Lifts.varargs(name.labels.map(liftLabel))
+        val labels = Term.varargs[Text](name.labels.map(liftLabel))
         '{Name.unchecked(List($labels*))}
 
     // For names whose labels are known to satisfy the limits: the wire parser's and the

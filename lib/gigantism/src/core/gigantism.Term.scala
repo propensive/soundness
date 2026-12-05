@@ -219,12 +219,14 @@ object Term extends scala.caps.Pure, TermShapes:
   def list[element: Lucid](terms: List[Term of (? <: element)])(using Quotes)
   :   Term of List[element] =
 
-    Lifts.list[element](terms.map(_.asInstanceOf[Term of element].expr)).term
+    List.quoted[element](terms.map(_.asInstanceOf[Term of element].expr)).term
 
   def varargs[element: Lucid](terms: List[Term of (? <: element)])(using Quotes)
   :   Term of scala.Seq[element] =
 
-    Lifts.varargs[element](terms.map(_.asInstanceOf[Term of element].expr)).term
+    // `Varargs` takes a stdlib `Seq`: the hop is confined here.
+    val elements = List.iterator(terms).map(_.asInstanceOf[Term of element].expr).toSeq
+    scala.quoted.Varargs(elements).term
 
   extension [topic](term: Term of topic)
     def expr(using Quotes): Expr[topic] =
@@ -319,7 +321,7 @@ object Term extends scala.caps.Pure, TermShapes:
     def unapply[element](term: Term of scala.Seq[element])(using Quotes)
     :   Option[List[Term of element]] =
 
-      Lifts.Varargs.unapply(term.expr).map(_.map(_.term))
+      scala.quoted.Varargs.unapply(term.expr).map(List.from(_).map(_.term))
 
   // The shape of a term which applies a function to one clause of arguments.
   opaque type Apply <: Term = Term
