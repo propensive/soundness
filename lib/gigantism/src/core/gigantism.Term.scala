@@ -432,3 +432,10 @@ extension (term: Term) private[gigantism] def tree: tpd.Tree = term.asInstanceOf
 
 extension [topic](expr: Expr[topic])
   def term: Term of topic = expr.asInstanceOf[ExprImpl].tree.asInstanceOf[Term of topic]
+
+// The same, as a term which does not say what its type is. Under capture checking, a type
+// which captures — a capability, such as a `Tactic`, or an impure function — cannot be a
+// `Topic`, which is invariant, so `expr.term` does not check for an `Expr` of one; this does,
+// as `Type.untyped` does for a type.
+extension (expr: Expr[Any])
+  def untyped: Term = expr.asInstanceOf[ExprImpl].tree.asInstanceOf[Term]

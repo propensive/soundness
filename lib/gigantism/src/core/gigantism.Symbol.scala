@@ -388,6 +388,13 @@ object Symbol extends scala.caps.Pure:
       given Contexts.Context = context
       symbol.raw.show.tt
 
+    // The type a definition is, where it is one — a class, an alias or an abstract type — as
+    // its name alone refers to it, with no arguments; a value has none. A symbol whose kind is
+    // known has it as `tpe`.
+    def reference(using Quotes): Optional[Type] =
+      given Contexts.Context = context
+      if symbol.raw.isType then wrapType(symbol.raw.typeRef) else Unset
+
     // The annotations a definition was written with, each as the term which constructs it.
     def annotations(using Quotes): List[Term] =
       given Contexts.Context = context
